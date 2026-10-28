@@ -9,6 +9,8 @@ uniform int g1_level = 0;
 uniform int g1_debug = 0;
 // Look-dev A/B: a bit mask that switches stages off (1 lamps, 2 gloss, 4 reflection, 8 bloom, 16 rain, 32 sheen, 64 haze, 128 lights, 256 finish).
 uniform int g1_off = 0;
+// True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
+uniform bool g1_finish_2d = false;
 // The map veil (rgb, alpha) the graded city takes as part of its input.
 uniform vec4 g1_veil = vec4(0.09, 0.07, 0.15, 0.22);
 uniform vec3 g1_tone = vec3(1.5, 1.1, 0.95);
@@ -17,6 +19,7 @@ uniform vec3 g1_warm_weights = vec3(0.5, 0.3, 0.2);
 uniform vec3 g1_warm_noise = vec3(1.32, 11.0, 1.2);
 uniform vec4 g1_warm_bias = vec4(0.0016, -0.00063, -338.7, -124.7);
 uniform sampler2D g1_warm_tex : filter_linear, repeat_disable;
+uniform sampler2D g1_lamp_tex : filter_nearest, repeat_disable;
 uniform sampler2D g1_spill_tex : filter_linear, repeat_disable;
 uniform vec4 g1_spill = vec4(0.0174, 0.0221, 0.0711, 0.0);
 uniform vec4 g1_wmap_a = vec4(-338.7, -124.7, 394.59, 0.5625);
@@ -31,7 +34,9 @@ uniform vec3 g1_light_c = vec3(0.15, 0.12, 0.0);
 uniform vec2 g1_pink_hue = vec2(270.0, 340.0);
 uniform vec3 g1_light_warm = vec3(1.0, 0.56, 0.2);
 uniform vec3 g1_light_cool = vec3(0.25, 0.85, 1.0);
-uniform vec4 g1_street = vec4(0.0, 0.0, 0.22, 3.0);
+uniform vec4 g1_street = vec4(1.2, 0.0, 0.22, 3.0);
+uniform sampler2D g1_terrain_tex : filter_linear, repeat_disable;
+uniform vec4 g1_terrain_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec2 g1_green_hue = vec2(70.0, 170.0);
 uniform vec4 g1_lamp_a = vec4(9.0, 0.72, 1.15, 2.18);
 uniform vec4 g1_lamp_b = vec4(0.28, 0.7, 0.5, 0.1);
@@ -41,6 +46,7 @@ uniform vec3 g1_gloss_cool = vec3(0.012, 0.018, 0.030);
 uniform vec3 g1_gloss_warm = vec3(0.030, 0.014, 0.006);
 uniform vec4 g1_wet_a = vec4(14.0, 64.0, 0.955, 1.0);
 uniform vec4 g1_wet_b = vec4(0.44, 0.66, 4.5, 1.1);
+uniform vec3 g1_wet_c = vec3(32.0, 1.5, 1.0);
 uniform vec2 g1_wet_edges = vec2(0.58, 0.68);
 uniform vec4 g1_wet_ripple = vec4(1.0, 0.12, 0.05, 0.9);
 uniform vec3 g1_wet_ripple_b = vec3(2.2, 0.15, 1.6);
@@ -73,7 +79,7 @@ uniform vec2 g1_cone_pos[4];
 uniform vec3 g1_cone_col[4];
 uniform vec4 g1_cone_a = vec4(0.3, 0.1, 330.0, 0.07);
 uniform vec4 g1_cone_b = vec4(3.0, 0.16, 1.2, 30.0);
-uniform vec3 g1_lamp_wall = vec3(1.0, 8.0, 3.0);
+uniform vec3 g1_lamp_wall = vec3(1.0, 9.0, 0.0);
 
 const vec3 G1_LUMW = vec3(0.2126, 0.7152, 0.0722);
 
@@ -161,7 +167,8 @@ float g1_warm_at(vec3 gp, vec3 wp) {
 	return mix(proc, baked, k);
 }
 
-// Sodium lamp pools on the jittered world lattice (the plates lattice: same hash, same cell): the nearest four cells hold every lamp that can reach.
+// Sodium lamp pools on the jittered world lattice: the plates lattice, baked (tools/look_parity/bake_lamps.py), one texel per cell (R, G the jitter, B on); the
+// nearest four cells hold every lamp that can reach.
 float g1_lamp_at(vec2 xz, float sigma) {
 	float cell = g1_lamp_a.x;
 	vec2 cp = xz / cell;
@@ -171,10 +178,14 @@ float g1_lamp_at(vec2 xz, float sigma) {
 	float o = 0.0;
 	for (int i = 0; i < 4; i++) {
 		vec2 c = ci + vec2(float(i & 1) * sg.x, float(i >> 1) * sg.y);
-		float on = step(g1_lamp_a.y, g1_hash(c.x + 3.0, c.y + 5.0));
-		vec2 lp = vec2((c.x + 0.2 + 0.6 * g1_hash(c.x, c.y)) * cell, (c.y + 0.2 + 0.6 * g1_hash(c.y, c.x + 7.0)) * cell);
+		ivec2 ic = ivec2(c) + ivec2(128);
+		if (ic.x < 0 || ic.y < 0 || ic.x > 255 || ic.y > 255) {
+			continue;
+		}
+		vec3 t = texelFetch(g1_lamp_tex, ic, 0).rgb;
+		vec2 lp = vec2((c.x + 0.2 + 0.6 * t.r) * cell, (c.y + 0.2 + 0.6 * t.g) * cell);
 		vec2 d = xz - lp;
-		o = max(o, exp(-dot(d, d) / (2.0 * sigma * sigma)) * on);
+		o = max(o, exp(-dot(d, d) / (2.0 * sigma * sigma)) * step(0.5, t.b));
 	}
 	return o;
 }
@@ -257,7 +268,8 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	vec3 hsv = g1_hsv(a);
 	vec3 hsv_b = g1_hsv(g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_street.w).rgb)));
 	bool green = (hsv.x > g1_green_hue.x && hsv.x < g1_green_hue.y && hsv.y > g1_street.z) || (hsv_b.x > g1_green_hue.x && hsv_b.x < g1_green_hue.y && hsv_b.y > g1_street.z);
-	bool street = !is_bld && !is_water && !green;
+	float terr_y = texture(g1_terrain_tex, (wp.xz - g1_terrain_rect.xy) / g1_terrain_rect.zw).r;
+	bool street = here.w < g1_street.y && !green && abs(wp.y - terr_y) < g1_street.x;
 	if (g1_debug == 4) {
 		return vec3(street ? 1.0 : 0.0, green ? 1.0 : 0.0, 0.0);
 	}
@@ -298,10 +310,26 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 			g += mix(g1_gloss_cool, g1_gloss_warm, wm);
 		}
 	}
-	if (!street && !is_water && (g1_off & 1) == 0) {
-		float hh = max(wp.y - g1_lamp_wall.z, 0.0) / g1_lamp_wall.y;
+	// The lamp pools also light what stands next to the street: the plates blur the lamp field of the street pixels, so a pixel off the street takes the
+	// mean pool of the street pixels round it (a gaussian of sigma g1_lamp_wall.y px over 8 taps).
+	if (!street && !is_water && g1_level >= 2 && (g1_off & 1) == 0) {
+		float sg = g1_lamp_wall.y * sc;
+		float acc = 0.0;
+		float ws = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float rr = sg * 1.3 * sqrt((float(i) + 0.5) / 8.0);
+			float ang = float(i) * 2.399963;
+			vec2 tuv = uv + vec2(cos(ang), sin(ang)) * rr / vps;
+			float tw = texture(nr_tex, tuv).w;
+			float w = exp(-0.5 * rr * rr / (sg * sg));
+			ws += w;
+			if (tw < g1_street.y) {
+				vec3 twp = (iv * vec4(view_pos(tuv, ip), 1.0)).xyz;
+				acc += w * g1_lamp_at(twp.xz, g1_lamp_a.w) * g1_lamp_b.x;
+			}
+		}
 		float wk2 = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
-		g += g1_lamp_color * (g1_lamp_at(wp.xz, g1_lamp_a.w) * g1_lamp_b.x * g1_lamp_b.z * wk2 * g1_lamp_wall.x * exp(-hh * hh));
+		g += g1_lamp_color * (acc / max(ws, 0.0001)) * g1_lamp_b.z * wk2 * g1_lamp_wall.x;
 	}
 	if (is_bld) {
 		vec2 hpp = g1_plate_uv(wp, kf0) * vec2(1920.0, 1080.0);
@@ -330,10 +358,32 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 			float d = reach * f * f;
 			vec2 tuv = uv - vec2(0.0, d / vps.y);
 			vec3 e = g1_emis_at(tuv, lcol) * g1_wet_b.x;
-			vec3 gt = g1_footprint(tuv, wp.y, ip, iv);
-			float lt = g1_lamp_at(gt.xz, g1_lamp_a.z) * g1_wet_b.y;
-			e += g1_lamp_color * lt * (g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow));
 			acc = max(acc, e * pow(g1_wet_a.z, d / sc));
+		}
+		// The lamps: a dense march along the ground line the screen column climbs (the lamp field is analytic, so no screen taps are needed); a lamp only
+		// reflects when its own street pixel is visible (its depth matches the ground there).
+		vec3 dirw = normalize((iv * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
+		float sinp = max(-dirw.y, 0.05);
+		float cosp = length(dirw.xz);
+		vec2 fwd = dirw.xz / max(cosp, 0.0001);
+		float bu_px = ortho_bu / vps.x;
+		float z0 = -view_pos(uv, ip).z;
+		float lt_taps = g1_wet_c.x;
+		for (int i = 0; i < 48; i++) {
+			if (float(i) >= lt_taps) {
+				break;
+			}
+			float d = reach * (float(i) + jit) / lt_taps;
+			float tg = d * bu_px / sinp;
+			vec2 lq = wp.xz + fwd * tg;
+			float lt = max(g1_lamp_at(lq, g1_lamp_a.z), g1_lamp_at(lq, g1_lamp_a.w) * g1_wet_c.z);
+			if (lt > 0.02) {
+				vec2 tuv = uv - vec2(0.0, d / vps.y);
+				float zs = -view_pos(tuv, ip).z;
+				if (abs(zs - (z0 + tg * cosp)) < g1_wet_c.y) {
+					acc = max(acc, g1_lamp_color * (lt * g1_wet_b.y) * pow(g1_wet_a.z, d / sc));
+				}
+			}
 		}
 		g += acc * rip * (1.0 + g1_wet_b.w * pud) * g1_wet_a.w;
 		if ((g1_off & 32) == 0) {
@@ -355,7 +405,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		g += g1_shafts(pp) * kf;
 	}
 	// 7. Bloom of the lit pixels (level 2).
-	if (g1_level >= 2 && (g1_off & 8) == 0) {
+	if (g1_level >= 3 && (g1_off & 8) == 0) {
 		vec3 bl = vec3(0.0);
 		for (int k = 0; k < 3; k++) {
 			float s = g1_bloom_sigma[k] * sc;
@@ -379,7 +429,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		g += to_lin(clamp(bl, 0.0, 1.0));
 	}
 	// 8. Rain streaks (level 2): a drop per cell of a falling, slanted grid, brighter near light.
-	if (g1_level >= 2 && (g1_off & 16) == 0) {
+	if (g1_level >= 3 && (g1_off & 16) == 0) {
 		vec2 p = uv * vps / sc;
 		float cell = sqrt(g1_ref_height * g1_ref_height * 1.7778 / g1_rain_a.x);
 		float yy = p.y + t * 1400.0;
@@ -402,12 +452,14 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	// 9. Filmic tone map, vignette, grain, scanlines (display).
 	g *= g1_aces_de.z;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
-	vec2 q = (uv - 0.5) * 2.0;
-	float vd = length(q);
-	d *= 1.0 - g1_finish_a.x * pow(clamp(vd - g1_finish_a.y, 0.0, 1.2), g1_finish_a.z);
-	float row = floor(uv.y * vps.y / sc);
-	d *= 1.0 - g1_finish_b.z * (mod(floor(row / 1.0), g1_finish_b.w) < 0.5 ? 1.0 : 0.0);
-	vec2 gpx = floor(uv * vps);
-	d += (hash12(gpx) + hash12(gpx + 31.7) + hash12(gpx + 77.3) - 1.5) * 2.0 * g1_finish_b.y;
+	if (!g1_finish_2d) {
+		vec2 q = (uv - 0.5) * 2.0;
+		float vd = length(q);
+		d *= 1.0 - g1_finish_a.x * pow(clamp(vd - g1_finish_a.y, 0.0, 1.2), g1_finish_a.z);
+		float row = floor(uv.y * vps.y / sc);
+		d *= 1.0 - g1_finish_b.z * (mod(floor(row / 1.0), g1_finish_b.w) < 0.5 ? 1.0 : 0.0);
+		vec2 gpx = floor(uv * vps);
+		d += (hash12(gpx) + hash12(gpx + 31.7) + hash12(gpx + 77.3) - 1.5) * 2.0 * g1_finish_b.y;
+	}
 	return to_lin(clamp(d, 0.0, 1.0));
 }

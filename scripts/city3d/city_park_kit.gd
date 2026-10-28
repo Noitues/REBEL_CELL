@@ -11,6 +11,10 @@ const DOME_SIDES := 6
 
 
 ## The park lots (CityA2Builder K_PARK) of seed `city_seed` inside `r` (lots).
+## G1: the vertex alpha a tree dome carries (the lawn is 1): the ground shader reads it as the not-street class tag (city_ground `tag_rough`).
+const TREE_TAG_ALPHA := 0.5
+
+
 static func parks_in(city_seed: int, r: Rect2i) -> Array[Vector2i]:
 	return lots_of(city_seed, r, CityA2Builder.K_PARK)
 
@@ -104,6 +108,7 @@ static func _lawn(cfg: CityConfig, is_park: Dictionary, terrain: CityA2Terrain, 
 
 ## A low cone-dome of radius `w` (BU) and height `h` at `base` (a ring of DOME_SIDES faces to an apex).
 static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color) -> void:
+	col.a = TREE_TAG_ALPHA
 	var apex := base + Vector3(0.0, h * cfg.park_tree_h, 0.0)
 	var mid := base + Vector3(0.0, h * cfg.park_tree_h * 0.45, 0.0)
 	for s in DOME_SIDES:

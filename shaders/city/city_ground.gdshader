@@ -8,6 +8,8 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/kit/toon_bands.gdshaderinc"
 
 // G1: the material class tag this ground writes to ROUGHNESS (0 = street; the outer ground carries the water class, CityGradeConfig.water_class_rough).
+// G1: the class tag of vertices with a vertex alpha under 1 (the park tree domes: not the street).
+uniform float tag_rough = 0.0;
 instance uniform float class_rough : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 ramp_shadow;
 uniform vec3 ramp_mid;
@@ -42,7 +44,7 @@ void vertex() {
 }
 
 void fragment() {
-	ROUGHNESS = class_rough;
+	ROUGHNESS = COLOR.a < 0.99 ? tag_rough : class_rough;
 	v_cloud = cloud_k > 0.0 ? cloud_k * cloud_shadow(v_world.xz) : 0.0;
 	if (lane) {
 		ALBEDO = vec3(0.0);

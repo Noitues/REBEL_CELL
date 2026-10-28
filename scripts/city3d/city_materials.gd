@@ -78,6 +78,7 @@ static func ground(cfg: CityConfig, lane: bool) -> ShaderMaterial:
 	m.shader = GROUND
 	ramp(cfg, m)
 	m.set_shader_parameter("lane", lane)
+	m.set_shader_parameter("tag_rough", CityGradeLook.park_class())
 	return m
 
 

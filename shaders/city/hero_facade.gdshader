@@ -51,6 +51,9 @@ vec4 facade() {
 }
 
 void fragment() {
+	if (!on_wall(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX)) {
+		discard;
+	}
 	vec4 r = facade();
 	ALBEDO = r.rgb;
 	ALPHA = r.a;

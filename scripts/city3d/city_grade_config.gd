@@ -6,9 +6,11 @@ extends Resource
 
 ## Master switch: off = the city post exactly as before (map mode, veil and all).
 @export var enabled: bool = true
-## The grade level per city quality tier (CityConfig.tier_for): 0 off, 1 lite (colour grade, lamp pools, water, tone map), 2 adds the wet-street
-## reflections, bloom, rain, tilt-shift and fringe. Index = tier.
-@export var level_by_tier: Array[int] = [1, 2, 2]
+## The grade level per city quality tier (CityConfig.tier_for): 0 off, 1 lite (colour grade, lamp pools, water, tone map, finish in the 3D post), 2 adds the wet-street
+## reflections and light shafts, 3 adds bloom, rain and the 2D finish. Index = tier.
+@export var level_by_tier: Array[int] = [1, 2, 3]
+## The level from which the 2D finish (tilt-shift, fringe, vignette, scan, grain) runs on the city view instead of in the 3D post.
+@export var finish_level: int = 3
 
 @export_group("Tone")
 ## Display saturation on luma, the pow exponent and the dim (contract 2.1).
@@ -64,11 +66,14 @@ extends Resource
 ## The street is any ground-class pixel (not a building, not the outer land) that is not green (park).
 @export var green_hue: Vector2 = Vector2(70.0, 170.0)
 @export var green_sat_min: float = 0.22
+## A street pixel stands within this height (BU) of the terrain (a bridge deck is above it).
+@export var street_hag_bu: float = 1.2
 ## The mip the park test also reads (a blurred pixel that is green marks the neighbourhood as park).
 @export var green_blur_lod: float = 3.0
 ## Sodium lamp pools on a jittered world lattice: cell BU, share on, sigma BU, the pool wider sigma BU and amplitude.
 @export var lamp_cell_bu: float = 9.0
-@export var lamp_on_above: float = 0.72
+## The baked lattice (tools/look_parity/bake_lamps.py: the plates jittered lamp cells, index -128..127).
+@export var lamp_map: Texture2D = null
 @export var lamp_sigma_bu: float = 1.15
 @export var lamp_pool_sigma_bu: float = 2.18
 @export var lamp_pool_amp: float = 0.28
@@ -85,9 +90,14 @@ extends Resource
 ## Vertical smear of the lights above onto the street (P3 wet2): taps, reach px (at 1080 high), decay per px, strength, puddle gain and the sky sheen.
 @export var wet_taps: int = 14
 @export var wet_reach_px: float = 64.0
+## The lamp streaks march `wet_lamp_taps` steps up the column and accept a lamp whose street pixel depth is within `wet_lamp_depth_tol_bu` of the ground there.
+@export var wet_lamp_taps: int = 32
+@export var wet_lamp_depth_tol_bu: float = 1.5
+## The share of the wider pool (peak 1) that also streaks: it widens the column under a lamp.
+@export var wet_lamp_pool_k: float = 1.0
 @export var wet_decay: float = 0.955
 @export var wet_light_gain: float = 0.44
-@export var wet_lamp_gain: float = 0.66
+@export var wet_lamp_gain: float = 0.528
 @export var wet_strength: float = 1.0
 @export var wet_puddle_cell_bu: float = 4.5
 @export var wet_puddle_edges: Vector2 = Vector2(0.58, 0.68)
@@ -105,6 +115,9 @@ extends Resource
 ## The material class value the outer land (and the sea) writes to ROUGHNESS (a class tag; the post reads it back), its tolerance, and the plate deep teal mirror.
 @export var water_class_rough: float = 0.15
 @export var water_class_tol: float = 0.04
+## The tag the lawns and tree clumps write; the street is the class below `street_class_max`.
+@export var park_class_rough: float = 0.30
+@export var street_class_max: float = 0.08
 @export var water_color: Color = Color(0.006, 0.05, 0.085)
 @export var water_sky_k: float = 1.2
 @export var water_sky_fall: float = 600.0
@@ -174,10 +187,9 @@ extends Resource
 @export var cone_gain: float = 0.10
 @export var cone_fall: float = 1.2
 @export var cone_noise_cell_px: float = 30.0
-## The lamp pools also light what stands next to the street: walls and props within `lamp_wall_height_bu` of the street level `lamp_street_y_bu`, at `lamp_wall_gain` of the street pool.
+## The lamp pools also light what stands next to the street: the mean pool of the street pixels within a gaussian of `lamp_wall_sigma_px` (at 1080 high), at `lamp_wall_gain`.
 @export var lamp_wall_gain: float = 1.0
-@export var lamp_wall_height_bu: float = 8.0
-@export var lamp_street_y_bu: float = 3.0
+@export var lamp_wall_sigma_px: float = 9.0
 
 
 @export_group("Facades")
@@ -186,6 +198,7 @@ extends Resource
 @export var facade_lift_bu: float = 0.06
 @export var facade_priority: int = 5
 @export var facade_ink_bu: float = 0.35
+@export var facade_depth_tol_bu: float = 0.5
 @export var facade_sod: Color = Color(1.0, 0.48, 0.14)
 @export var facade_ice: Color = Color(0.78, 0.92, 1.0)
 @export var facade_jade: Color = Color(0.12, 0.85, 0.62)
@@ -229,6 +242,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_wmap_a": Vector4(warm_map_origin_bu.x, warm_map_origin_bu.y, warm_map_width_bu, warm_map_aspect),
 		&"g1_wmap_b": Vector3(sin(deg_to_rad(warm_map_pitch_deg)), cos(deg_to_rad(warm_map_pitch_deg)), warm_map_feather if warm_map != null else 0.0),
 		&"g1_spill_tex": spill_map,
+		&"g1_lamp_tex": lamp_map,
 		&"g1_spill": Vector4(spill_fallback.r, spill_fallback.g, spill_fallback.b, spill_gain if spill_map != null else 0.0),
 		&"g1_tint_cool": _v3(warm_tint_cool),
 		&"g1_tint_warm": _v3(warm_tint_warm),
@@ -240,9 +254,9 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_pink_hue": pink_hue,
 		&"g1_light_warm": _v3(light_warm),
 		&"g1_light_cool": _v3(light_cool),
-		&"g1_street": Vector4(0.0, 0.0, green_sat_min, green_blur_lod),
+		&"g1_street": Vector4(street_hag_bu, street_class_max, green_sat_min, green_blur_lod),
 		&"g1_green_hue": green_hue,
-		&"g1_lamp_a": Vector4(lamp_cell_bu, lamp_on_above, lamp_sigma_bu, lamp_pool_sigma_bu),
+		&"g1_lamp_a": Vector4(lamp_cell_bu, 0.0, lamp_sigma_bu, lamp_pool_sigma_bu),
 		&"g1_lamp_b": Vector4(lamp_pool_amp, lamp_core_gain, lamp_pool_gain, lamp_warm_floor),
 		&"g1_lamp_pow": lamp_warm_pow,
 		&"g1_lamp_color": _v3(lamp_color),
@@ -250,6 +264,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_gloss_warm": _v3(gloss_warm),
 		&"g1_wet_a": Vector4(float(wet_taps), wet_reach_px, wet_decay, wet_strength),
 		&"g1_wet_b": Vector4(wet_light_gain, wet_lamp_gain, wet_puddle_cell_bu, wet_puddle_gain),
+		&"g1_wet_c": Vector3(float(wet_lamp_taps), wet_lamp_depth_tol_bu, wet_lamp_pool_k),
 		&"g1_wet_edges": wet_puddle_edges,
 		&"g1_wet_ripple": Vector4(wet_ripple_cell_bu.x, wet_ripple_cell_bu.y, wet_ripple_lo, wet_ripple_amp),
 		&"g1_wet_ripple_b": Vector3(wet_ripple_scale, wet_ripple_min_max.x, wet_ripple_min_max.y),
@@ -282,7 +297,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_cone_col": _cone_col(),
 		&"g1_cone_a": Vector4(cone_angle.x, cone_angle.y, cone_len_px, cone_gain * shaft_k),
 		&"g1_cone_b": Vector4(cone_width.x, cone_width.y, cone_fall, cone_noise_cell_px),
-		&"g1_lamp_wall": Vector3(lamp_wall_gain, lamp_wall_height_bu, lamp_street_y_bu),
+		&"g1_lamp_wall": Vector3(lamp_wall_gain, lamp_wall_sigma_px, 0.0),
 	}
 
 
@@ -295,7 +310,7 @@ func facade_uniforms() -> Dictionary:
 		&"sign_a": Vector4(sign_body_alpha, sign_base, sign_gain, sign_hero_breath),
 		&"sign_wave": sign_hero_wave,
 		&"aces": aces, &"aces_de": Vector3(aces_de.x, aces_de.y, exposure),
-		&"border_bu": facade_ink_bu,
+		&"border_bu": facade_ink_bu, &"depth_tol_bu": facade_depth_tol_bu,
 	}
 
 

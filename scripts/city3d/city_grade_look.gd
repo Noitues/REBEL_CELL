@@ -3,6 +3,7 @@ extends RefCounted
 ## G1: applies the raid city grade (CityGradeConfig, content/config/city_grade.tres) to the city post material. A view; the rules never see it.
 
 const CONFIG_PATH := "res://content/config/city_grade.tres"
+const FINISH := preload("res://shaders/city/city_finish.gdshader")
 
 static var _cfg: CityGradeConfig = null
 
@@ -12,6 +13,11 @@ static func config() -> CityGradeConfig:
 	if _cfg == null:
 		_cfg = load(CONFIG_PATH) as CityGradeConfig
 	return _cfg
+
+
+## Replaces the shared config (tools and tests: the parity tuner loads a tuned copy). Call before any view is built.
+static func use(cfg: CityGradeConfig) -> void:
+	_cfg = cfg
 
 
 ## True when the grade runs for city quality tier `tier`.
@@ -36,3 +42,24 @@ static func water_class() -> float:
 ## The same tag for the outer land (id class OUTER, which the plates grade as deep water).
 static func outer_class() -> float:
 	return water_class()
+
+
+## The 2D finish material (tilt-shift, vignette, fringe, scanlines, grain) for a view at city quality tier `tier`, or null when the grade is off or lite (the 3D post then
+## finishes itself). The host draws the 3D view texture through it and tells the view (CityView3D.set_finish_2d).
+static func finish_material(tier: int) -> ShaderMaterial:
+	var c := config()
+	if c.level_for(tier) < c.finish_level:
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = FINISH
+	var u := c.uniforms(tier)
+	m.set_shader_parameter(&"tilt", u[&"g1_tilt"])
+	m.set_shader_parameter(&"finish_a", u[&"g1_finish_a"])
+	m.set_shader_parameter(&"finish_b", u[&"g1_finish_b"])
+	m.set_shader_parameter(&"ref_height", u[&"g1_ref_height"])
+	return m
+
+
+## The tag the lawns and tree clumps write (the ground shader shared with the street): not a building, not the street, not the land past the city; 0 when the grade is off.
+static func park_class() -> float:
+	return config().park_class_rough if config().enabled else 0.0

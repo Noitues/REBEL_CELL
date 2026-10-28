@@ -15,6 +15,9 @@ uniform vec2 sign_wave = vec2(0.22, 0.16);
 uniform vec3 aces = vec3(2.51, 0.03, 2.43);
 uniform vec3 aces_de = vec3(0.59, 0.14, 1.0);
 uniform float border_bu = 0.35;
+// The quad only paints where the scene surface is this close (BU along the view) to it: the wall itself, not what shows through the rect round it.
+uniform float depth_tol_bu = 0.5;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 
 varying vec2 v_uv;
 
@@ -36,4 +39,12 @@ vec3 film(vec3 e) {
 	vec3 d = vec3(aces_f(e.r), aces_f(e.g), aces_f(e.b));
 	vec3 s = mix(d * 12.92, 1.055 * pow(d, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), d));
 	return mix(s / 12.92, pow((s + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), s));
+}
+
+// True when the scene surface under this fragment lies on the quad (view depth within `depth_tol_bu`).
+bool on_wall(vec2 screen_uv, vec3 frag_vertex, mat4 inv_proj) {
+	float d = texture(depth_tex, screen_uv).r;
+	vec4 p = inv_proj * vec4(screen_uv * 2.0 - 1.0, d, 1.0);
+	float zs = -p.z / p.w;
+	return abs(zs - (-frag_vertex.z)) <= depth_tol_bu;
 }

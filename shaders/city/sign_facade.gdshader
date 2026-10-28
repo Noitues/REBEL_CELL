@@ -37,6 +37,9 @@ float pattern(vec2 p, int typ, float seed) {
 }
 
 void fragment() {
+	if (!on_wall(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX)) {
+		discard;
+	}
 	float u = v_uv.x;
 	float v = v_uv.y;
 	vec3 e = vec3(0.0);

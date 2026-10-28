@@ -1228,6 +1228,7 @@ func _build_scene() -> void:
 	outer.visible = _outer_ground_on  # B2: a street-level close-up hides it (show_outer_ground)
 	layer(&"ground").add_child(outer)
 	_post = CityMaterials.post(cfg, quality, _ground_vp.get_texture())
+	_post.set_shader_parameter(&"g1_finish_2d", finish_2d)
 	var qm := QuadMesh.new()
 	qm.size = Vector2(2, 2)
 	var post_mi := MeshInstance3D.new()
@@ -1433,6 +1434,7 @@ func _on_model(m: CityModel) -> void:
 	_build_land(m)
 	_build_features(m)
 	_build_facades()
+	_build_terrain_tex(m)
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1515,6 +1517,20 @@ func _build_land(m: CityModel) -> void:
 		vg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		vg.visible = whole_look
 		land.add_child(vg)
+
+
+## G1: the terrain height over the city rect as a texture (one texel per lot, R = height BU) for the grade post: height above ground tells the street from a bridge deck.
+func _build_terrain_tex(m: CityModel) -> void:
+	if _post == null or not can_render():
+		return
+	var r: Rect2i = cfg.city_rect
+	var img := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			img.set_pixel(x, y, Color(m.ground_at(Vector2(float(r.position.x + x) + 0.5, float(r.position.y + y) + 0.5)), 0.0, 0.0))
+	var o := lot_world(Vector2(r.position))
+	_post.set_shader_parameter(&"g1_terrain_tex", ImageTexture.create_from_image(img))
+	_post.set_shader_parameter(&"g1_terrain_rect", Vector4(o.x, o.z, float(r.size.x) * cfg.lot_bu, float(r.size.y) * cfg.lot_bu))
 
 
 ## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
@@ -1800,6 +1816,22 @@ func set_ink_keep(px_rect: Rect2) -> void:
 	if ink_keep.has_area():
 		_post.set_shader_parameter(&"ink_keep", Vector4(ink_keep.position.x, ink_keep.position.y, ink_keep.end.x, ink_keep.end.y))
 		_post.set_shader_parameter(&"ink_keep_feather", cfg.far_ink_feather_share * float(size.y))
+
+
+## G1: true while the host runs the 2D finish (set_finish_2d).
+var finish_2d: bool = false
+
+
+## G1: the 2D finish material for this view's quality tier (null when the grade is off or lite).
+func finish_material() -> ShaderMaterial:
+	return CityGradeLook.finish_material(int(quality.get("tier", 0)))
+
+
+## G1: tells the post whether the host runs the 2D finish (vignette, scanlines and grain then leave the 3D post).
+func set_finish_2d(on: bool) -> void:
+	finish_2d = on
+	if _post != null:
+		_post.set_shader_parameter(&"g1_finish_2d", on)
 
 
 ## LOOK-TOOLBOX: this view's post material (city_post), for a caller that owns a preset of its own (the combat

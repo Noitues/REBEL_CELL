@@ -1,12 +1,18 @@
-[gd_resource type="Resource" script_class="CityGradeConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="CityGradeConfig" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/city3d/city_grade_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/look/district_warmth.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/look/city_spill.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/look/lamp_lattice.png" id="4"]
 
 [resource]
 script = ExtResource("1")
 warm_map = ExtResource("2")
 spill_map = ExtResource("3")
+lamp_map = ExtResource("4")
 green_sat_min = 0.12
 light_blur_lod = 4.0
+street_hag_bu = 3.0
+wet_lamp_pool_k = 0.35
+wet_ripple_amp = 0.4
+wet_ripple_lo = 0.25

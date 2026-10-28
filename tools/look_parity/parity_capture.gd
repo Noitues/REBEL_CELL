@@ -22,6 +22,8 @@ var _frames := 1
 var _quality := ""
 var _debug := 0
 var _off := 0
+var _level := -1
+var _grade_path := ""
 var _hq: Control = null
 
 
@@ -39,11 +41,17 @@ func _ready() -> void:
 			_debug = int(a.trim_prefix("--g1-debug="))
 		elif a.begins_with("--g1-off="):
 			_off = int(a.trim_prefix("--g1-off="))
+		elif a.begins_with("--g1-level="):
+			_level = int(a.trim_prefix("--g1-level="))
+		elif a.begins_with("--grade="):
+			_grade_path = a.trim_prefix("--grade=")
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
 			_perf = true
 	DirAccess.make_dir_recursive_absolute(_out)
+	if _grade_path != "":
+		CityGradeLook.use(load(_grade_path) as CityGradeConfig)
 	Settings.path = "user://look_parity_settings.json"
 	Settings.reduce_effects = _still
 	Settings.reduce_motion = _still
@@ -135,6 +143,8 @@ func _run() -> void:
 	iso.ortho = iso.ortho / ZOOM
 	v.set_iso(iso)
 	await _settle(60)
+	if _level >= 0:
+		v.post_material().set_shader_parameter(&"g1_level", _level)
 	if _off > 0:
 		v.post_material().set_shader_parameter(&"g1_off", _off)
 	if _debug > 0:
@@ -152,20 +162,35 @@ func _run() -> void:
 	_hq.queue_free()
 
 
-## Wall-clock frame times (ms) over `_frames` frames after a warm-up: mean / p50 / p95 / p99 / max.
+## Frame times over `_frames` frames after a warm-up. The window runs at its 60 Hz cap under run_windowed (vsync cannot be lifted), so wall clock only shows
+## the p95 headroom; the GPU time of the city view and of the window is the number that counts (RenderingServer measured render time).
 func _run_perf() -> void:
+	var v: CityView3D = _hq.wireframe.city.view3d
+	var rids: Array[RID] = [v.get_viewport_rid(), get_tree().root.get_viewport_rid()]
+	for r in rids:
+		RenderingServer.viewport_set_measure_render_time(r, true)
 	await _settle(PERF_WARMUP)
 	var times: Array[float] = []
+	var gpu_city: Array[float] = []
+	var gpu_all: Array[float] = []
 	var last := Time.get_ticks_usec()
 	for i in _frames:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		times.append(float(now - last) / 1000.0)
 		last = now
-	times.sort()
-	var n := times.size()
+		gpu_city.append(RenderingServer.viewport_get_measured_render_time_gpu(rids[0]))
+		gpu_all.append(RenderingServer.viewport_get_measured_render_time_gpu(rids[1]))
+	print("PERF name=%s still=%s frames=%d wall %s" % [_name, _still, times.size(), _stats(times)])
+	print("PERF name=%s gpu_city %s" % [_name, _stats(gpu_city)])
+	print("PERF name=%s gpu_window %s" % [_name, _stats(gpu_all)])
+
+
+func _stats(a: Array[float]) -> String:
+	var t := a.duplicate()
+	t.sort()
+	var n := t.size()
 	var sum := 0.0
-	for t in times:
-		sum += t
-	print("PERF name=%s still=%s frames=%d mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f max_ms=%.2f" % [_name, _still, n, sum / float(maxi(n, 1)),
-		times[n / 2], times[mini(n - 1, int(float(n) * 0.95))], times[mini(n - 1, int(float(n) * 0.99))], times[n - 1]])
+	for x in t:
+		sum += x
+	return "mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f max_ms=%.2f" % [sum / float(maxi(n, 1)), t[n / 2], t[mini(n - 1, int(float(n) * 0.95))], t[mini(n - 1, int(float(n) * 0.99))], t[n - 1]]
