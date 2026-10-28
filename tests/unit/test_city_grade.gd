@@ -111,3 +111,30 @@ func test_facades_build_only_for_their_seed_and_when_graded() -> void:
 	assert_not_null(mi.material_override)
 	assert_eq(mi.layers, 1 << (CityView3D.WORLD_LAYER - 1))
 	root.free()
+
+
+func test_ambient_model_is_the_default_and_is_seed_free() -> void:
+	var c := CityGradeLook.config()
+	assert_false(c.use_fitted_maps, "the generated ambient is the default; the fitted plate maps are the A/B toggle")
+	var u := c.uniforms(2)
+	assert_eq(u[&"g1_baked"], 0.0)
+	for k in [&"g1_amb_up", &"g1_amb_wall", &"g1_amb_up_w", &"g1_amb_wall_w", &"g1_amb_water", &"g1_amb_sky"]:
+		var v: Vector3 = u[k]
+		assert_true(v.x >= 0.0 and v.y >= 0.0 and v.z >= 0.0, "%s is a light, not a shadow" % k)
+	var up: Vector3 = u[&"g1_amb_up"]
+	var wall: Vector3 = u[&"g1_amb_wall"]
+	assert_gt(up.z, wall.z, "up-facing surfaces take more sky than walls")
+	# The ambient reads only the world: no plate-frame or seed-bound input in its uniforms.
+	var text := FileAccess.get_file_as_string("res://shaders/city/city_grade.gdshaderinc")
+	var a := text.find("vec3 g1_ambient(")
+	var b := text.find("vec3 g1_light_col(")
+	assert_gt(a, 0)
+	var body := text.substr(a, b - a)
+	for bad in ["g1_plate_uv", "g1_spill_tex", "g1_warm_tex", "g1_hero", "g1_beacon", "g1_cone"]:
+		assert_false(body.contains(bad), "the ambient must not read %s" % bad)
+
+
+func test_plate_lights_follow_the_facade_seed() -> void:
+	var fs := CityFacadeLook.facade_set()
+	assert_not_null(CityFacadeLook.build(fs.seed, 2))
+	assert_null(CityFacadeLook.build(fs.seed + 1, 2))

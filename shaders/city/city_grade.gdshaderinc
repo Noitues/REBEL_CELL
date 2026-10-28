@@ -24,6 +24,10 @@ uniform vec3 g1_amb_sky = vec3(0.006, 0.012, 0.030);
 uniform vec4 g1_amb_a = vec4(1.0, 30.0, 3.5, 0.5);
 // x lamp bounce reach up a wall (BU), y share of the bounce an up-facing surface gets.
 uniform vec2 g1_amb_b = vec2(10.0, 1.0);
+// Screen-space occlusion of the ambient (x radius px at 1080 high, y depth step BU, z strength, w taps): the street canyons and the foot of a tower take less sky.
+uniform vec4 g1_ao = vec4(16.0, 3.0, 0.6, 12.0);
+// Light bleed of the scene's own bright parts (a wide screen mip of the lit colour): x gain, y mip, z luma floor the bleed starts above.
+uniform vec3 g1_bleed = vec3(0.0, 5.0, 0.15);
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
 uniform bool g1_finish_2d = false;
 // The toon ink under the grade: x alpha multiplier, y wobble multiplier (the plates edges are thin and clean).
@@ -239,6 +243,26 @@ vec3 g1_ambient(vec3 wp, vec3 nw, float wm, bool is_water) {
 		o += g1_lamp_color * lp * reach * wk * g1_amb_a.w;
 	}
 	return o;
+}
+
+// 0..1 share of the sky the pixel at `uv` sees: the share of ring taps (golden spiral, `g1_ao.x` px) whose surface stands more than `g1_ao.y` BU closer to the camera.
+float g1_occlusion(vec2 uv, vec2 vps, float sc, mat4 ip) {
+	if (g1_ao.z <= 0.0) {
+		return 0.0;
+	}
+	float z0 = -view_pos(uv, ip).z;
+	float occ = 0.0;
+	for (int i = 0; i < 16; i++) {
+		if (float(i) >= g1_ao.w) {
+			break;
+		}
+		float rr = g1_ao.x * sc * sqrt((float(i) + 0.5) / g1_ao.w);
+		float a = float(i) * 2.399963;
+		vec2 tuv = uv + vec2(cos(a), sin(a)) * rr / vps;
+		float zt = -view_pos(tuv, ip).z;
+		occ += smoothstep(0.0, g1_ao.y, z0 - zt);
+	}
+	return occ / max(g1_ao.w, 1.0);
 }
 
 vec3 g1_light_col(float wm) {
@@ -507,7 +531,11 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (g1_baked > 0.5) {
 		g += g1_spill_at(wp);
 	} else {
-		g += g1_ambient(wp, nw, wm, is_water);
+		g += g1_ambient(wp, nw, wm, is_water) * (1.0 - g1_ao.z * (g1_level >= 2 ? g1_occlusion(uv, vps, sc, ip) : 0.0));
+	}
+	if (g1_bleed.x > 0.0 && g1_level >= 2 && g1_baked < 0.5) {
+		vec3 bc = to_lin(g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_bleed.y).rgb)));
+		g += max(bc - vec3(g1_bleed.z), vec3(0.0)) * g1_bleed.x;
 	}
 	if (g1_debug == 14) {
 		return max(g, vec3(0.0));

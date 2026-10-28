@@ -196,10 +196,10 @@ extends Resource
 
 @export_group("Ambient")
 ## The generated ambient / bounce light (replaces the fitted spill map: any seed, any camera). Colours are linear.
-@export var amb_up: Color = Color(0.014, 0.020, 0.065)
-@export var amb_wall: Color = Color(0.012, 0.009, 0.030)
-@export var amb_up_warm: Color = Color(0.004, 0.023, 0.060)
-@export var amb_wall_warm: Color = Color(0.007, 0.009, 0.026)
+@export var amb_up: Color = Color(0.012, 0.020, 0.085)
+@export var amb_wall: Color = Color(0.010, 0.010, 0.045)
+@export var amb_up_warm: Color = Color(0.006, 0.020, 0.040)
+@export var amb_wall_warm: Color = Color(0.008, 0.007, 0.014)
 @export var amb_water: Color = Color(0.001, 0.013, 0.064)
 @export var amb_sky: Color = Color(0.0, 0.0, 0.0)
 @export var amb_gain: float = 1.0
@@ -211,6 +211,15 @@ extends Resource
 @export var amb_lamp_amp: float = 0.5
 @export var amb_lamp_wall_reach_bu: float = 10.0
 @export var amb_lamp_up_share: float = 1.0
+## Screen-space occlusion of the ambient: ring radius px (at 1080 high), depth step BU, strength, taps.
+@export var ao_radius_px: float = 16.0
+@export var ao_depth_bu: float = 3.0
+@export var ao_strength: float = 0.6
+@export var ao_taps: int = 12
+## Light bleed of the scene's own bright parts: gain, screen mip, floor.
+@export var bleed_gain: float = 0.0
+@export var bleed_mip: float = 5.0
+@export var bleed_floor: float = 0.15
 ## A/B debug: true uses the fitted plate maps (district warmth, fitted spill) of seed 7 at the plate camera instead of the generated model.
 @export var use_fitted_maps: bool = false
 
@@ -306,6 +315,8 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_amb_up": _v3(amb_up), &"g1_amb_up_w": _v3(amb_up_warm), &"g1_amb_wall_w": _v3(amb_wall_warm) * amb_wall_gain, &"g1_amb_wall": _v3(amb_wall) * amb_wall_gain, &"g1_amb_water": _v3(amb_water) * amb_water_gain, &"g1_amb_sky": _v3(amb_sky) * amb_sky_gain,
 		&"g1_amb_a": Vector4(amb_gain, amb_sky_height_bu, amb_lamp_sigma_bu, amb_lamp_amp),
 		&"g1_amb_b": Vector2(amb_lamp_wall_reach_bu, amb_lamp_up_share),
+		&"g1_ao": Vector4(ao_radius_px, ao_depth_bu, ao_strength, float(ao_taps)),
+		&"g1_bleed": Vector3(bleed_gain, bleed_mip, bleed_floor),
 		&"g1_tint_cool": _v3(warm_tint_cool),
 		&"g1_tint_warm": _v3(warm_tint_warm),
 		&"g1_lift_cool": _v3(lift_cool),
