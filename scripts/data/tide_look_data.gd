@@ -108,6 +108,13 @@ const CONFIG_PATH := "res://content/config/tide_look.tres"
 @export var ribbon_hot_core: float = 0.9
 @export var ribbon_ink_under_bu: float = 0.35
 @export var ribbon_halo_gain: float = 1.0
+## The braided beam (G1 round 9, the plates helix): the fillet radius of every corner (BU), the strand's full width and the offset amplitude of its centre from the beam's centreline (BU), the
+## twist period (BU; a bead sits at every half twist) and the bead's radius along the beam (BU).
+@export var ribbon_fillet_bu: float = 10.0
+@export var ribbon_strand_bu: float = 0.84
+@export var ribbon_helix_amp_bu: float = 1.0
+@export var ribbon_helix_period_bu: float = 9.0
+@export var ribbon_bead_bu: float = 0.9
 @export var ribbon_hot_width: float = 0.45
 @export var ribbon_base_lit_d: float = 0.6
 @export var ribbon_base_lit: float = 0.22
@@ -218,7 +225,7 @@ func validate() -> PackedStringArray:
 		if float(get(f)) < 1.0:
 			errs.append("%s must be >= 1" % f)
 	for f in ["daemon_cruise_bu_f", "daemon_corner_ref_deg", "daemon_corner_cap", "ribbon_core_bu", "ribbon_casing_bu", "ribbon_period_bu", "head_px", "home_ring_bu", "shield_r",
-			"home_star_k", "home_star_w", "head_e_scale", "ribbon_hot_core", "ribbon_base_lit_d", "ribbon_base_lit", "ribbon_halo_gain", "ribbon_hot_width", "home_star_gold_w_k", "home_star_gold_alpha", "home_star_black_alpha", "home_star_black_len_k", "home_star_core_k", "home_chip_r", "head_hit_scale"]:
+			"home_star_k", "home_star_w", "head_e_scale", "ribbon_hot_core", "ribbon_base_lit_d", "ribbon_base_lit", "ribbon_halo_gain", "ribbon_hot_width", "ribbon_fillet_bu", "ribbon_strand_bu", "ribbon_helix_amp_bu", "ribbon_helix_period_bu", "ribbon_bead_bu", "home_star_gold_w_k", "home_star_gold_alpha", "home_star_black_alpha", "home_star_black_len_k", "home_star_core_k", "home_chip_r", "head_hit_scale"]:
 		if float(get(f)) <= 0.0:
 			errs.append("%s must be > 0" % f)
 	for f in ["reduce_flash_cap_alpha", "ribbon_telegraph_alpha", "ribbon_ghost_alpha", "head_glow_alpha", "shield_flash_alpha", "home_dim", "home_dim_reduce",

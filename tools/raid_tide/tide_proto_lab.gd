@@ -31,6 +31,9 @@ var _capture := false
 var _perf := false
 var _baseline := false
 var _plate_cam := false
+## Close-up checks: --zoom=Z (multiplies the plate camera's zoom) and --cen=x,y (plate px brought to the screen centre).
+var _zoom := PLATE_ZOOM
+var _cen := PLATE_CEN
 var _from := 0
 var _stop := "t2_virus"
 var _seed := SEED
@@ -67,6 +70,11 @@ func _ready() -> void:
 			_baseline = true
 		elif a == "--plate-cam":
 			_plate_cam = true
+		elif a.begins_with("--zoom="):
+			_zoom = float(a.trim_prefix("--zoom="))
+		elif a.begins_with("--cen="):
+			var xy := a.trim_prefix("--cen=").split(",")
+			_cen = Vector2(float(xy[0]), float(xy[1]))
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.path = "user://tide_proto_settings.json"
 	Settings.reduce_motion = _reduce
@@ -262,6 +270,8 @@ func _moment_run() -> void:
 		var stop_at := _stop
 		path = _cut(logic, float((r["marks"] as Dictionary)[stop_at]) - lk.stop_block_gap_bu)
 	var dense := _dense(path, DENSE_STEP_BU)
+	# The head and the timing follow the same rounded route the braid is laid on (every corner a fillet arc).
+	path = TideRibbon.fillet(TideRibbon.corners_of(path), lk.ribbon_fillet_bu, 2)
 	var framed := path
 	if _moment == "home":
 		framed = PackedVector3Array()
@@ -283,10 +293,10 @@ func _moment_run() -> void:
 	if _plate_cam:
 		# The golden plates camera (STYLE_CONTRACT 2): zoom 1.5 about plate px (722, 500), as tools/look_parity/parity_capture.gd.
 		var iso: CityIsoCamera = v3.iso.copy()
-		var pa: Vector3 = v3.unproject(PLATE_CEN, 0.0)
+		var pa: Vector3 = v3.unproject(_cen, 0.0)
 		var pb: Vector3 = v3.unproject(Vector2(960, 540), 0.0)
 		iso.target += pa - pb
-		iso.ortho = iso.ortho / PLATE_ZOOM
+		iso.ortho = iso.ortho / _zoom
 		v3.set_iso(iso)
 		await _settle(SETTLE_FRAMES * 2)
 	var ov := TideProtoOverlay.new()

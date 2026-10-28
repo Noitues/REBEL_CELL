@@ -97,19 +97,75 @@ func test_frames_and_seconds_round_trip() -> void:
 	assert_almost_eq(TideFx.frames_secs(30.0), 1.0, 0.0001)
 
 
-func test_ribbon_strip_carries_the_distance_in_uv_x() -> void:
-	var pts := PackedVector3Array([Vector3.ZERO, Vector3(40.0, 0.0, 0.0), Vector3(40.0, 0.0, 30.0)])
-	var mesh := TideRibbon.strip_mesh(pts, 2.0, 0.5)
-	assert_eq(mesh.get_surface_count(), 1)
-	var arr := mesh.surface_get_arrays(0)
-	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	assert_eq(uvs.size(), 6, "one shared vertex pair per point: a single continuous strip, no per-segment overlap")
-	assert_almost_eq(uvs[uvs.size() - 1].x, 70.0, 0.001, "the path's end carries no extension")
-	assert_almost_eq(uvs[2].x, 40.0, 0.001, "the joint carries the distance, not an extension")
-	assert_eq((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), 12, "two triangles per segment")
-	assert_almost_eq(verts[0].y, 0.5, 0.0001, "lifted")
-	assert_eq(TideRibbon.strip_mesh(PackedVector3Array([Vector3.ZERO]), 2.0, 0.5).get_surface_count(), 0)
+func _corner_path() -> PackedVector3Array:
+	return PackedVector3Array([Vector3.ZERO, Vector3(60.0, 0.0, 0.0), Vector3(60.0, 0.0, 40.0), Vector3(100.0, 0.0, 40.0)])
+
+
+func test_fillet_rounds_every_corner_and_clamps_to_half_the_short_segment() -> void:
+	var f := TideRibbon.fillet(_corner_path(), 8.0, -1)
+	# The first corner (60, 0): tangent length = radius (a right angle), the arc stays within `r` of its centre (52, 8).
+	var found := false
+	for q in f:
+		if absf(q.x - 52.0) < 0.001 and absf(q.z) < 0.001:
+			found = true
+		if q.x > 52.0 and q.x < 60.0 and q.z < 8.0:
+			assert_almost_eq(Vector2(q.x - 52.0, q.z - 8.0).length(), 8.0, 0.001, "on the arc")
+	assert_true(found, "the arc starts one radius before the corner")
+	# A short middle segment (4 BU) clamps the radius to half of it.
+	var tight := TideRibbon.fillet(PackedVector3Array([Vector3.ZERO, Vector3(50.0, 0.0, 0.0), Vector3(50.0, 0.0, 4.0), Vector3(100.0, 0.0, 4.0)]), 20.0, 2)
+	for q in tight:
+		assert_true(q.z >= -0.001 and q.z <= 4.001 and q.x >= -0.001, "the clamped arcs never leave the corner box")
+	assert_eq(TideRibbon.fillet(PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)]), 8.0, -1).size(), 2)
+
+
+func test_the_resampled_route_has_no_kinks_and_no_spikes() -> void:
+	var r := TideRibbon.resample(TideRibbon.fillet(_corner_path(), 8.0, -1), TideRibbon.STEP_BU)
+	var p: PackedVector3Array = r["pts"]
+	assert_gt(p.size(), 100)
+	var worst := 0.0
+	for i in range(1, p.size() - 1):
+		var a := Vector2(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)
+		var b := Vector2(p[i + 1].x - p[i].x, p[i + 1].z - p[i].z)
+		worst = maxf(worst, absf(a.angle_to(b)))
+	assert_lt(worst, 0.12, "a turn per half-BU step is a smooth arc, never a mitre")
+
+
+func test_braid_mesh_is_three_continuous_strips_with_one_phase() -> void:
+	var lk := TideFx.look()
+	var mesh := TideRibbon.braid_mesh(_corner_path(), lk)
+	assert_eq(mesh.get_surface_count(), 3, "halo, strand A, strand B")
+	for k in 3:
+		var arr := mesh.surface_get_arrays(k)
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		assert_eq(uvs.size() % 2, 0, "a shared vertex pair per sample")
+		assert_eq((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), (uvs.size() / 2 - 1) * 6)
+		for i in range(2, uvs.size(), 2):
+			assert_gte(uvs[i].x, uvs[i - 2].x - 0.0001, "the route distance never runs back")
+			if k > 0:
+				assert_lt(absf(cols[i].r - cols[i - 2].r), 0.17, "the phase never resets: sin is continuous through the corners")
+				assert_lt(verts[i].distance_to(verts[i - 2]), 1.5, "no jumps in the strand")
+	var arr1 := mesh.surface_get_arrays(1)
+	assert_almost_eq((arr1[Mesh.ARRAY_COLOR] as PackedColorArray)[0].g, 1.0, 0.01, "strands carry kind 1")
+	assert_almost_eq((mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray)[0].g, 0.0, 0.01, "the halo carries kind 0")
+
+
+func test_beads_sit_at_every_half_twist() -> void:
+	var lk := TideFx.look()
+	var total := 120.0
+	var crossings := 0
+	var prev := TideRibbon.strand_offset(8.0, total, lk.ribbon_helix_amp_bu, lk.ribbon_helix_period_bu, 0.0)
+	var s := 8.5
+	while s < total - 8.0:
+		var cur := TideRibbon.strand_offset(s, total, lk.ribbon_helix_amp_bu, lk.ribbon_helix_period_bu, 0.0)
+		if prev * cur < 0.0:
+			crossings += 1
+		prev = cur
+		s += 0.5
+	assert_almost_eq(float(crossings), (total - 16.0) / (lk.ribbon_helix_period_bu * 0.5), 1.5)
+	assert_almost_eq(TideRibbon.strand_offset(30.0, total, 1.0, 10.0, 0.0), -TideRibbon.strand_offset(30.0, total, 1.0, 10.0, PI), 0.0001, "the two strands mirror")
+	assert_eq(TideRibbon.braid_mesh(PackedVector3Array([Vector3.ZERO]), lk).get_surface_count(), 0)
 
 
 func test_the_three_heads_load_as_textures() -> void:
