@@ -7,6 +7,8 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/kit/toon_bands.gdshaderinc"
 
+// G1: the material class tag this ground writes to ROUGHNESS (0 = street; the outer ground carries the water class, CityGradeConfig.water_class_rough).
+instance uniform float class_rough : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 ramp_shadow;
 uniform vec3 ramp_mid;
 uniform vec3 ramp_lit;
@@ -40,7 +42,7 @@ void vertex() {
 }
 
 void fragment() {
-	ROUGHNESS = 0.0;
+	ROUGHNESS = class_rough;
 	v_cloud = cloud_k > 0.0 ? cloud_k * cloud_shadow(v_world.xz) : 0.0;
 	if (lane) {
 		ALBEDO = vec3(0.0);

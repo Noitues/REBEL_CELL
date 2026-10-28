@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CityGradeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/city3d/city_grade_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+wet_light_gain = 0.3
+wet_lamp_gain = 0.25
+rain_k = 0.02
+green_sat_min = 0.12

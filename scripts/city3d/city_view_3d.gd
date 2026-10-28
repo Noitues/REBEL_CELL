@@ -1221,6 +1221,7 @@ func _build_scene() -> void:
 	outer.position = Vector3(0, -0.05, 0)
 	var om := CityMaterials.ground(cfg, false)
 	om.set_shader_parameter(&"band_soft", cfg.outer_land_band_soft)
+	outer.set_instance_shader_parameter(&"class_rough", CityGradeLook.outer_class())
 	_outer_mat = om
 	outer.material_override = om
 	outer.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
@@ -1288,7 +1289,9 @@ func _sync_map_mode() -> void:
 	var g := map_grade(cfg, band_lock)
 	_post.set_shader_parameter(&"map_saturation", g["saturation"])
 	_post.set_shader_parameter(&"map_contrast", g["contrast"])
-	_veil_mi.visible = map_mode and bool(g["veil"])
+	# G1: the graded raid city replaces the map greying and its veil.
+	var graded: bool = CityGradeLook.active(int(quality.get("tier", 0)))
+	_veil_mi.visible = map_mode and bool(g["veil"]) and not graded
 	for m in [_net_mat, _net_xray_mat]:
 		(m as ShaderMaterial).set_shader_parameter(&"halo", cfg.net_halo * (cfg.map_net_halo if map_mode or ring_halos else 1.0))
 		# B3 (D5): no glow discs under the map's nodes, a thin halo ring round each instead.
@@ -1494,6 +1497,7 @@ func _build_land(m: CityModel) -> void:
 	land.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	land.visible = _outer_ground_on
+	land.set_instance_shader_parameter(&"class_rough", CityGradeLook.outer_class())
 	layer(&"ground").add_child(land)
 	_whole_shadows()
 	var outer := layer(&"ground").get_node_or_null(^"OuterGround") as Node3D

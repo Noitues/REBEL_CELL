@@ -117,6 +117,7 @@ static func post(cfg: CityConfig, q: Dictionary, ground_tex: Texture2D) -> Shade
 	m.set_shader_parameter("map_contrast", cfg.map_contrast)
 	m.set_shader_parameter("map_mid", cfg.map_mid)
 	m.set_shader_parameter("map_bloom", cfg.map_bloom)
+	CityGradeLook.apply(m, int(q["tier"]), cfg)
 	return m
 
 

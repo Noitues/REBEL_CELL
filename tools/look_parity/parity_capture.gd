@@ -20,6 +20,8 @@ var _still := false
 var _perf := false
 var _frames := 1
 var _quality := ""
+var _debug := 0
+var _off := 0
 var _hq: Control = null
 
 
@@ -33,6 +35,10 @@ func _ready() -> void:
 			_frames = int(a.trim_prefix("--frames="))
 		elif a.begins_with("--quality="):
 			_quality = a.trim_prefix("--quality=")
+		elif a.begins_with("--g1-debug="):
+			_debug = int(a.trim_prefix("--g1-debug="))
+		elif a.begins_with("--g1-off="):
+			_off = int(a.trim_prefix("--g1-off="))
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -129,6 +135,11 @@ func _run() -> void:
 	iso.ortho = iso.ortho / ZOOM
 	v.set_iso(iso)
 	await _settle(60)
+	if _off > 0:
+		v.post_material().set_shader_parameter(&"g1_off", _off)
+	if _debug > 0:
+		v.post_material().set_shader_parameter(&"g1_debug", _debug)
+		await _settle(10)
 	print("PARITY camera ortho=%s still=%s view=%s" % [v.camera.size, _still, v.size])
 	if _perf:
 		await _run_perf()

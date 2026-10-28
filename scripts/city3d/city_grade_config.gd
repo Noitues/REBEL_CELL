@@ -1,0 +1,201 @@
+class_name CityGradeConfig
+extends Resource
+## G1: the raid city grade, ported from the tide plates offline grade (P2 STYLE_CONTRACT section 2, `p2_grade.py`, `p3_look.py`) into the city post pass.
+## Every number the shader reads is here (content/config/city_grade.tres holds the tuned values); `uniforms(tier)` maps them to `city_post` uniforms
+## (`g1_*`). Read-only at runtime. Colours are display (sRGB) values like the plates Python.
+
+## Master switch: off = the city post exactly as before (map mode, veil and all).
+@export var enabled: bool = true
+## The grade level per city quality tier (CityConfig.tier_for): 0 off, 1 lite (colour grade, lamp pools, water, tone map), 2 adds the wet-street
+## reflections, bloom, rain, tilt-shift and fringe. Index = tier.
+@export var level_by_tier: Array[int] = [1, 2, 2]
+
+@export_group("Tone")
+## Display saturation on luma, the pow exponent and the dim (contract 2.1).
+@export var saturation: float = 1.5
+@export var contrast: float = 1.10
+@export var dim: float = 0.95
+
+@export_group("Warmth field")
+## 0 = cool teal district, 1 = warm sodium district: a noise on the ground footprint plus a bias along the view axes (BU units).
+@export var warm_noise_cells_bu: Vector3 = Vector3(26.0, 9.9, 3.3)
+@export var warm_noise_weights: Vector3 = Vector3(0.5, 0.3, 0.2)
+@export var warm_noise_gain: float = 1.32
+@export var warm_noise_seed: float = 11.0
+## The south / left bias of the lived-in downtown: per BU along the screen-down and screen-right ground axes, about `warm_origin_bu`.
+@export var warm_bias_down_per_bu: float = 0.0016
+@export var warm_bias_right_per_bu: float = -0.00063
+@export var warm_origin_bu: Vector2 = Vector2(-338.7, -124.7)
+@export var warm_tint_cool: Color = Color(0.72, 1.04, 1.14)
+@export var warm_tint_warm: Color = Color(1.22, 0.94, 0.74)
+@export var lift_cool: Color = Color(0.004, 0.022, 0.040)
+@export var lift_warm: Color = Color(0.040, 0.018, 0.012)
+@export var lift_gain: float = 1.2
+
+@export_group("Lights")
+## Local-contrast lights (luma minus its blur above `light_thr`, times `light_gain`) are recoloured by district.
+@export var light_thr: float = 0.03
+@export var light_gain: float = 7.0
+@export var light_blur_lod: float = 2.3
+@export var light_warm: Color = Color(1.0, 0.56, 0.2)
+@export var light_cool: Color = Color(0.25, 0.85, 1.0)
+@export var light_pink_k: float = 0.28
+@export var light_base: float = 0.72
+@export var light_v_base: float = 0.5
+@export var light_v_gain: float = 1.1
+@export var light_mix: float = 0.9
+@export var light_body_keep: float = 0.15
+@export var pink_hue: Vector2 = Vector2(270.0, 340.0)
+@export var pink_sat_min: float = 0.12
+
+@export_group("Street")
+## The street is any ground-class pixel (not a building, not the outer land) that is not green (park).
+@export var green_hue: Vector2 = Vector2(70.0, 170.0)
+@export var green_sat_min: float = 0.22
+## Sodium lamp pools on a jittered world lattice: cell BU, share on, sigma BU, the pool wider sigma BU and amplitude.
+@export var lamp_cell_bu: float = 9.0
+@export var lamp_on_above: float = 0.72
+@export var lamp_sigma_bu: float = 1.15
+@export var lamp_pool_sigma_bu: float = 2.18
+@export var lamp_pool_amp: float = 0.28
+@export var lamp_color: Color = Color(1.0, 0.36, 0.08)
+@export var lamp_core_gain: float = 0.7
+@export var lamp_pool_gain: float = 0.5
+@export var lamp_warm_floor: float = 0.1
+@export var lamp_warm_pow: float = 1.5
+## The wet gloss tint on the street, cool and warm districts.
+@export var gloss_cool: Color = Color(0.012, 0.018, 0.030)
+@export var gloss_warm: Color = Color(0.030, 0.014, 0.006)
+
+@export_group("Wet reflection")
+## Vertical smear of the lights above onto the street (P3 wet2): taps, reach px (at 1080 high), decay per px, strength, puddle gain and the sky sheen.
+@export var wet_taps: int = 14
+@export var wet_reach_px: float = 64.0
+@export var wet_decay: float = 0.955
+@export var wet_light_gain: float = 0.44
+@export var wet_lamp_gain: float = 0.66
+@export var wet_strength: float = 1.0
+@export var wet_puddle_cell_bu: float = 4.5
+@export var wet_puddle_edges: Vector2 = Vector2(0.58, 0.68)
+@export var wet_puddle_gain: float = 1.1
+@export var wet_ripple_cell_bu: Vector2 = Vector2(1.0, 0.12)
+@export var wet_ripple_lo: float = 0.05
+@export var wet_ripple_amp: float = 0.9
+@export var wet_ripple_scale: float = 2.2
+@export var wet_ripple_min_max: Vector2 = Vector2(0.15, 1.6)
+@export var wet_sheen_puddle: float = 0.030
+@export var wet_sheen_top: float = 0.012
+@export var wet_sheen_color: Color = Color(0.35, 0.8, 1.0)
+
+@export_group("Water")
+## The material class value the outer land (and the sea) writes to ROUGHNESS (a class tag; the post reads it back), its tolerance, and the plate deep teal mirror.
+@export var water_class_rough: float = 0.15
+@export var water_class_tol: float = 0.04
+@export var water_color: Color = Color(0.006, 0.05, 0.085)
+@export var water_sky_k: float = 1.2
+@export var water_sky_fall: float = 600.0
+
+@export_group("Atmosphere")
+@export var haze_color: Color = Color(0.035, 0.05, 0.13)
+@export var haze_strength: float = 0.18
+@export var haze_pow: float = 1.3
+@export var haze_body: float = 0.55
+@export var haze_add: float = 1.1
+## The frame depth range the haze spans, as a share of the ortho width.
+@export var haze_range_k: float = 0.7
+## Bloom of the lit pixels (taps at three sigmas, px at 1080 high, weights, threshold in display luma after the grade).
+@export var bloom_sigma_px: Vector3 = Vector3(3.0, 9.0, 26.0)
+@export var bloom_weight: Vector3 = Vector3(0.12, 0.10, 0.08)
+@export var bloom_thr: float = 0.55
+@export var bloom_taps: int = 10
+## Rain streaks (count per frame, length px, slope, strength, brighten near lights).
+@export var rain_count: float = 900.0
+@export var rain_len_px: Vector2 = Vector2(18.0, 46.0)
+@export var rain_slope: float = 0.28
+@export var rain_k: float = 0.05
+@export var rain_glow_gain: float = 7.0
+@export var rain_color: Color = Color(0.55, 0.7, 1.0)
+## Tilt-shift: the soft bands (share of the frame height, top and bottom) and the largest blur (px).
+@export var tilt_top: float = 0.16
+@export var tilt_bottom: float = 0.14
+@export var tilt_px: float = 1.8
+
+@export_group("Finish")
+@export var aces: Vector3 = Vector3(2.51, 0.03, 2.43)
+@export var aces_de: Vector2 = Vector2(0.59, 0.14)
+@export var exposure: float = 1.0
+@export var vignette: float = 0.34
+@export var vignette_from: float = 0.5
+@export var vignette_pow: float = 1.6
+@export var fringe_px: float = 1.6
+@export var fringe_from: float = 0.72
+@export var grain: float = 0.012
+@export var scan: float = 0.04
+@export var scan_every_px: float = 3.0
+## Reference height the px values above are measured at (the plates are 1080 high).
+@export var ref_height: float = 1080.0
+
+
+static func _v3(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
+
+
+## The grade level for city quality tier `tier` (0 off, 1 lite, 2 full); 0 when `enabled` is off.
+func level_for(tier: int) -> int:
+	if not enabled or level_by_tier.is_empty():
+		return 0
+	return level_by_tier[clampi(tier, 0, level_by_tier.size() - 1)]
+
+
+## The `city_post` uniforms (g1_*) for quality tier `tier`.
+func uniforms(tier: int) -> Dictionary:
+	return {
+		&"g1_level": level_for(tier),
+		&"g1_tone": Vector3(saturation, contrast, dim),
+		&"g1_warm_cells": warm_noise_cells_bu,
+		&"g1_warm_weights": warm_noise_weights,
+		&"g1_warm_noise": Vector3(warm_noise_gain, warm_noise_seed, lift_gain),
+		&"g1_warm_bias": Vector4(warm_bias_down_per_bu, warm_bias_right_per_bu, warm_origin_bu.x, warm_origin_bu.y),
+		&"g1_tint_cool": _v3(warm_tint_cool),
+		&"g1_tint_warm": _v3(warm_tint_warm),
+		&"g1_lift_cool": _v3(lift_cool),
+		&"g1_lift_warm": _v3(lift_warm),
+		&"g1_light_a": Vector4(light_thr, light_gain, light_blur_lod, light_pink_k),
+		&"g1_light_b": Vector4(light_base, light_v_base, light_v_gain, light_mix),
+		&"g1_light_c": Vector3(light_body_keep, pink_sat_min, 0.0),
+		&"g1_pink_hue": pink_hue,
+		&"g1_light_warm": _v3(light_warm),
+		&"g1_light_cool": _v3(light_cool),
+		&"g1_street": Vector4(0.0, 0.0, green_sat_min, 0.0),
+		&"g1_green_hue": green_hue,
+		&"g1_lamp_a": Vector4(lamp_cell_bu, lamp_on_above, lamp_sigma_bu, lamp_pool_sigma_bu),
+		&"g1_lamp_b": Vector4(lamp_pool_amp, lamp_core_gain, lamp_pool_gain, lamp_warm_floor),
+		&"g1_lamp_pow": lamp_warm_pow,
+		&"g1_lamp_color": _v3(lamp_color),
+		&"g1_gloss_cool": _v3(gloss_cool),
+		&"g1_gloss_warm": _v3(gloss_warm),
+		&"g1_wet_a": Vector4(float(wet_taps), wet_reach_px, wet_decay, wet_strength),
+		&"g1_wet_b": Vector4(wet_light_gain, wet_lamp_gain, wet_puddle_cell_bu, wet_puddle_gain),
+		&"g1_wet_edges": wet_puddle_edges,
+		&"g1_wet_ripple": Vector4(wet_ripple_cell_bu.x, wet_ripple_cell_bu.y, wet_ripple_lo, wet_ripple_amp),
+		&"g1_wet_ripple_b": Vector3(wet_ripple_scale, wet_ripple_min_max.x, wet_ripple_min_max.y),
+		&"g1_wet_sheen": Vector3(wet_sheen_puddle, wet_sheen_top, 0.0),
+		&"g1_wet_sheen_color": _v3(wet_sheen_color),
+		&"g1_water": Vector4(water_class_rough, water_class_tol, water_sky_k, water_sky_fall),
+		&"g1_water_color": _v3(water_color),
+		&"g1_haze_color": _v3(haze_color),
+		&"g1_haze": Vector4(haze_strength, haze_pow, haze_body, haze_add),
+		&"g1_haze_range": Vector2(haze_range_k, 0.0),
+		&"g1_bloom_sigma": bloom_sigma_px,
+		&"g1_bloom_w": bloom_weight,
+		&"g1_bloom": Vector2(bloom_thr, float(bloom_taps)),
+		&"g1_rain_a": Vector4(rain_count, rain_len_px.x, rain_len_px.y, rain_slope),
+		&"g1_rain_b": Vector2(rain_k, rain_glow_gain),
+		&"g1_rain_color": _v3(rain_color),
+		&"g1_tilt": Vector3(tilt_top, tilt_bottom, tilt_px),
+		&"g1_aces": aces,
+		&"g1_aces_de": Vector3(aces_de.x, aces_de.y, exposure),
+		&"g1_finish_a": Vector4(vignette, vignette_from, vignette_pow, fringe_px),
+		&"g1_finish_b": Vector4(fringe_from, grain, scan, scan_every_px),
+		&"g1_ref_height": ref_height,
+	}

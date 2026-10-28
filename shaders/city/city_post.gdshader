@@ -358,6 +358,8 @@ vec3 aaa_fragment(vec2 uv, vec2 vps, float tt, mat4 ip, mat4 iv) {
 	return to_lin(clamp(d, 0.0, 1.0));
 }
 
+#include "res://shaders/city/city_grade.gdshaderinc"
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	if (aaa_on) {
@@ -425,7 +427,7 @@ void fragment() {
 		// World position (fog height) and the distance past the target (haze).
 		vec3 wp = (INV_VIEW_MATRIX * vec4(vp, 1.0)).xyz;
 		float dep = -vp.z - cam_distance;
-		if (fog_on) {
+		if (fog_on && g1_level == 0) {
 			vec2 q = wp.xz / 160.0 * 6.0 + vec2(t * 0.02, 0.0);
 			float fnz = vnoise(q) * 0.6 + vnoise(q * 2.7 + 3.0) * 0.4;
 			float low = clamp(1.0 - wp.y / 24.0, 0.0, 1.0) * 0.6 + 0.4 * fog_city;
@@ -434,7 +436,7 @@ void fragment() {
 		}
 		float far = pow(clamp((dep - 0.05 * ortho) / (1.2 * ortho), 0.0, 1.0), 1.2);
 		img = mix(img, haze_color, far * haze_k);
-		if (rain_on) {
+		if (rain_on && g1_level == 0) {
 			vec2 r = sp2;
 			r.x -= r.y * 0.2;
 			vec2 cell = vec2(floor(r.x / 6.0), floor((r.y + t * 900.0 * (0.8 + 0.4 * hash12(vec2(floor(r.x / 6.0), 3.0)))) / 70.0));
@@ -450,6 +452,12 @@ void fragment() {
 			img = mix(vec3(grey), img, map_saturation);
 			img = clamp(vec3(map_mid) + (img - vec3(map_mid)) * map_contrast, 0.0, 1.0);
 		}
-		ALBEDO = to_lin(img);
+		if (g1_level > 0) {
+			// G1: the grade takes the map look as its input (the plates were graded from it), the veil laid in linear as the veil quad does.
+			img = to_srgb(mix(to_lin(img), g1_veil.rgb, g1_veil.a));
+			ALBEDO = g1_finish(img, uv, VIEWPORT_SIZE, here, wp, dep, t, ortho, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+		} else {
+			ALBEDO = to_lin(img);
+		}
 	}
 }

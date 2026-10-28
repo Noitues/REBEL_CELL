@@ -173,6 +173,7 @@ static func _water_material(cfg: CityConfig, is_void: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter(&"void_mode", is_void)
+	m.set_shader_parameter(&"class_rough", CityGradeLook.water_class())
 	var cols := {&"deep_night": cfg.water_deep_night, &"deep_day": cfg.water_deep_day, &"shore_night": cfg.water_shore_night,
 		&"shore_day": cfg.water_shore_day, &"void_night": cfg.water_void_night, &"void_day": cfg.water_void_day}
 	for k: StringName in cols:
