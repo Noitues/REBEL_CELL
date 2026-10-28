@@ -22,6 +22,8 @@ extends Resource
 @export_group("Ink")
 @export var ink_alpha_k: float = 0.4
 @export var ink_wobble_k: float = 0.3
+## The share of the ground grime blots kept under the grade (the plates ground is smooth).
+@export var grime_k: float = 0.0
 
 @export_group("Hue")
 ## Rotates blue-violet hues (range deg) by `hue_shift_deg` at the end of the grade; negative = toward the plates cobalt.
@@ -61,6 +63,8 @@ extends Resource
 ## The baked light spill (tools/look_parity/bake_spill.py: the plates blue ambient and light bleed over the same frame), its gain, and what it is outside the frame.
 @export var spill_map: Texture2D = null
 @export var spill_gain: float = 1.0
+## The signed linear range the spill texture encodes (tools/look_parity/fit_spill.py).
+@export var spill_range: Vector2 = Vector2(0.0, 0.75)
 @export var spill_fallback: Color = Color(0.0174, 0.0221, 0.0711)
 @export var warm_tint_cool: Color = Color(0.72, 1.04, 1.14)
 @export var warm_tint_warm: Color = Color(1.22, 0.94, 0.74)
@@ -258,7 +262,7 @@ func uniforms(tier: int) -> Dictionary:
 	return {
 		&"g1_level": level_for(tier),
 		&"g1_clean": Vector4(clean_radius_px, clean_luma_sigma, clean_depth_bu, float(clean_taps)),
-		&"g1_ink": Vector2(ink_alpha_k, ink_wobble_k),
+		&"g1_ink": Vector3(ink_alpha_k, ink_wobble_k, grime_k),
 		&"g1_hue": Vector4(hue_shift_deg, hue_range.x, hue_range.y, hue_soft_deg),
 		&"g1_park": Vector2(park_class_rough, 0.05),
 		&"g1_park_gain": _v3(park_gain),
@@ -273,6 +277,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_wmap_b": Vector3(sin(deg_to_rad(warm_map_pitch_deg)), cos(deg_to_rad(warm_map_pitch_deg)), warm_map_feather if warm_map != null else 0.0),
 		&"g1_spill_tex": spill_map,
 		&"g1_lamp_tex": lamp_map,
+		&"g1_spill_range": spill_range,
 		&"g1_spill": Vector4(spill_fallback.r, spill_fallback.g, spill_fallback.b, spill_gain if spill_map != null else 0.0),
 		&"g1_tint_cool": _v3(warm_tint_cool),
 		&"g1_tint_warm": _v3(warm_tint_warm),

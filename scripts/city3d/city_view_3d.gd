@@ -1513,6 +1513,7 @@ func _build_land(m: CityModel) -> void:
 		vg.name = "Vegetation"
 		vg.multimesh = vm
 		vg.material_override = _ground_mat
+		vg.set_instance_shader_parameter(&"class_rough", CityGradeLook.park_class())
 		vg.layers = 1 << (WORLD_LAYER - 1)
 		vg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		vg.visible = whole_look

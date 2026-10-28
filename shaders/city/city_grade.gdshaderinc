@@ -12,7 +12,7 @@ uniform int g1_off = 0;
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
 uniform bool g1_finish_2d = false;
 // The toon ink under the grade: x alpha multiplier, y wobble multiplier (the plates edges are thin and clean).
-uniform vec2 g1_ink = vec2(0.4, 0.3);
+uniform vec3 g1_ink = vec3(0.4, 0.3, 0.0);
 // Park tree domes (class tag x, tolerance y): a colour gain on the linear grade so the canopy reads bright and varied as in the plates.
 uniform vec2 g1_park = vec2(0.3, 0.05);
 uniform vec3 g1_park_gain = vec3(1.0);
@@ -34,6 +34,8 @@ uniform sampler2D g1_warm_tex : filter_linear, repeat_disable;
 uniform sampler2D g1_lamp_tex : filter_nearest, repeat_disable;
 uniform sampler2D g1_spill_tex : filter_linear, repeat_disable;
 uniform vec4 g1_spill = vec4(0.0174, 0.0221, 0.0711, 0.0);
+// The baked spill is signed, linear: value = range.x + texel * (range.y - range.x).
+uniform vec2 g1_spill_range = vec2(0.0, 0.75);
 uniform vec4 g1_wmap_a = vec4(-338.7, -124.7, 394.59, 0.5625);
 uniform vec3 g1_wmap_b = vec3(0.643, 0.766, 0.0);
 uniform vec3 g1_tint_cool = vec3(0.72, 1.04, 1.14);
@@ -163,7 +165,7 @@ float g1_warm_baked(vec3 wp, out float k) {
 vec3 g1_spill_at(vec3 wp) {
 	float k;
 	vec2 tuv = g1_plate_uv(wp, k);
-	vec3 baked = pow(texture(g1_spill_tex, tuv).rgb, vec3(2.2)) * 2.0;
+	vec3 baked = g1_spill_range.x + texture(g1_spill_tex, tuv).rgb * (g1_spill_range.y - g1_spill_range.x);
 	return mix(g1_spill.rgb, baked, k) * g1_spill.w;
 }
 
@@ -374,7 +376,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	}
 	// The lamp pools also light what stands next to the street: the plates blur the lamp field of the street pixels, so a pixel off the street takes the
 	// mean pool of the street pixels round it (a gaussian of sigma g1_lamp_wall.y px over 8 taps).
-	if (!street && !is_water && g1_level >= 2 && (g1_off & 1) == 0) {
+	if (!street && !is_water && abs(here.w - g1_park.x) > g1_park.y && g1_level >= 2 && (g1_off & 1) == 0) {
 		float sg = g1_lamp_wall.y * sc;
 		float acc = 0.0;
 		float ws = 0.0;
@@ -463,6 +465,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	vec2 ptuv = g1_plate_uv(wp, kf);
 	vec2 pp = ptuv * vec2(1920.0, 1080.0);
 	g += g1_spill_at(wp);
+	if (g1_debug == 14) {
+		return max(g, vec3(0.0));
+	}
 	if (g1_level >= 2) {
 		g += g1_shafts(pp) * kf;
 	}
@@ -512,6 +517,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		g += g1_rain_color * hit * g1_rain_b.x * (0.5 + g1_rain_b.y * glow);
 	}
 	// 9. Filmic tone map, vignette, grain, scanlines (display).
+	g = max(g, vec3(0.0));
 	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
 	d = g1_hue_rot(d, wm);

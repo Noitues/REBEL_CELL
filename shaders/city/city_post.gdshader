@@ -420,7 +420,7 @@ void fragment() {
 		// Grime: low-frequency blots on the unlit surfaces.
 		vec2 sp2 = SCREEN_UV * VIEWPORT_SIZE;
 		float blot = vnoise(sp2 / 90.0) * 0.6 + vnoise(sp2 / 22.0 + 7.0) * 0.4;
-		img *= mix(1.0 - grime * (blot - 0.5) * 1.4, 1.0, emis);
+		img *= mix(1.0 - grime * (g1_level > 0 ? g1_ink.z : 1.0) * (blot - 0.5) * 1.4, 1.0, emis);
 		// Light spill (multiplies the surroundings) and bloom (adds), post40's three blurs.
 		vec3 b1 = glow_at(uv, glow_lod + 1.0);
 		vec3 b2 = glow_at(uv, glow_lod + 3.0);
