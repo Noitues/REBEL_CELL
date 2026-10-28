@@ -20,6 +20,9 @@ const ORTHO_BU := 400.0
 const ORTHO_HOME_BU := 330.0
 ## The home moment frames the last stretch of its route (BU) so HOME and the approach fill the frame.
 const FRAME_TAIL_BU := 150.0
+## The golden plates camera (--plate-cam): zoom about this plate px.
+const PLATE_ZOOM := 1.5
+const PLATE_CEN := Vector2(722.0, 500.0)
 
 var _out := ""
 var _moment := "daemon"
@@ -27,6 +30,7 @@ var _reduce := false
 var _capture := false
 var _perf := false
 var _baseline := false
+var _plate_cam := false
 var _from := 0
 var _stop := "t2_virus"
 var _seed := SEED
@@ -61,6 +65,8 @@ func _ready() -> void:
 			_stop = a.trim_prefix("--stop=")
 		elif a == "--baseline":
 			_baseline = true
+		elif a == "--plate-cam":
+			_plate_cam = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.path = "user://tide_proto_settings.json"
 	Settings.reduce_motion = _reduce
@@ -271,8 +277,18 @@ func _moment_run() -> void:
 		box = box.expand(Vector2(w.x, w.z))
 	var mid := box.get_center()
 	var focus := CityIsoCamera.world_to_lot(v3.cfg, Vector3(mid.x, 0.0, mid.y))
-	_hq._frame_city(CityMapCamera.scale_for_ortho(_hq.size.x, ORTHO_BU if _moment == "daemon" else ORTHO_HOME_BU), focus, Vector2(0.5, 0.5))
+	if not _plate_cam:
+		_hq._frame_city(CityMapCamera.scale_for_ortho(_hq.size.x, ORTHO_BU if _moment == "daemon" else ORTHO_HOME_BU), focus, Vector2(0.5, 0.5))
 	await _settle(SETTLE_FRAMES * 3)
+	if _plate_cam:
+		# The golden plates camera (STYLE_CONTRACT 2): zoom 1.5 about plate px (722, 500), as tools/look_parity/parity_capture.gd.
+		var iso: CityIsoCamera = v3.iso.copy()
+		var pa: Vector3 = v3.unproject(PLATE_CEN, 0.0)
+		var pb: Vector3 = v3.unproject(Vector2(960, 540), 0.0)
+		iso.target += pa - pb
+		iso.ortho = iso.ortho / PLATE_ZOOM
+		v3.set_iso(iso)
+		await _settle(SETTLE_FRAMES * 2)
 	var ov := TideProtoOverlay.new()
 	ov.name = "ProtoOverlay"
 	ov.v3 = v3

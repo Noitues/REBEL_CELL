@@ -66,6 +66,7 @@ uniform vec3 g1_rain_color = vec3(0.55, 0.7, 1.0);
 uniform vec3 g1_tilt = vec3(0.16, 0.14, 1.8);
 uniform vec3 g1_aces = vec3(2.51, 0.03, 2.43);
 uniform vec3 g1_aces_de = vec3(0.59, 0.14, 1.0);
+uniform vec3 g1_trim = vec3(1.0);
 uniform vec4 g1_finish_a = vec4(0.34, 0.5, 1.6, 1.6);
 uniform vec4 g1_finish_b = vec4(0.72, 0.012, 0.04, 3.0);
 uniform float g1_ref_height = 1080.0;
@@ -265,6 +266,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	// 1. Tone, warmth tint and lift.
 	vec3 a = g1_tonecurve(img);
 	float lum = dot(a, G1_LUMW);
+	if (g1_debug == 13) {
+		return to_lin(a);
+	}
 	vec3 hsv = g1_hsv(a);
 	vec3 hsv_b = g1_hsv(g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_street.w).rgb)));
 	bool green = (hsv.x > g1_green_hue.x && hsv.x < g1_green_hue.y && hsv.y > g1_street.z) || (hsv_b.x > g1_green_hue.x && hsv_b.x < g1_green_hue.y && hsv_b.y > g1_street.z);
@@ -380,7 +384,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 			if (lt > 0.02) {
 				vec2 tuv = uv - vec2(0.0, d / vps.y);
 				float zs = -view_pos(tuv, ip).z;
-				if (abs(zs - (z0 + tg * cosp)) < g1_wet_c.y) {
+				if (abs(zs - (z0 + tg * cosp)) < g1_wet_c.y && texture(nr_tex, tuv).w < g1_street.y) {
 					acc = max(acc, g1_lamp_color * (lt * g1_wet_b.y) * pow(g1_wet_a.z, d / sc));
 				}
 			}
@@ -450,7 +454,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		g += g1_rain_color * hit * g1_rain_b.x * (0.5 + g1_rain_b.y * glow);
 	}
 	// 9. Filmic tone map, vignette, grain, scanlines (display).
-	g *= g1_aces_de.z;
+	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
 	if (!g1_finish_2d) {
 		vec2 q = (uv - 0.5) * 2.0;

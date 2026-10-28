@@ -9,6 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 ROOT = "D:/rc_art/godot_look_tide"
+BASH = "C:/Program Files/Git/bin/bash.exe"
 
 
 def read_overrides(path):
@@ -30,7 +31,7 @@ def write_tres(base, overrides, out):
 def trial(n, base, overrides, work, target, plate):
     tres = os.path.join(work, "trial_%d.tres" % n).replace("\\", "/")
     write_tres(base, overrides, tres)
-    cap = subprocess.run(["bash", ROOT + "/tools/look_parity/run_capture.sh", work, "trial_%d" % n, "--grade=" + tres], capture_output=True, text=True)
+    cap = subprocess.run([BASH, ROOT + "/tools/look_parity/run_capture.sh", work, "trial_%d" % n, "--grade=" + tres], capture_output=True, text=True)
     cmp = subprocess.run([sys.executable, ROOT + "/tools/look_parity/parity_compare.py", "--godot", work + "/trial_%d.png" % n, "--target", target, "--plate", plate, "--out", work + "/sheets", "--name", "trial_%d" % n], capture_output=True, text=True)
     m = re.search(r"score ([0-9.]+)", cmp.stdout)
     return float(m.group(1)) if m else 9.0

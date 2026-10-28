@@ -23,6 +23,7 @@ var _quality := ""
 var _debug := 0
 var _off := 0
 var _level := -1
+var _no_finish := false
 var _grade_path := ""
 var _hq: Control = null
 
@@ -45,6 +46,8 @@ func _ready() -> void:
 			_level = int(a.trim_prefix("--g1-level="))
 		elif a.begins_with("--grade="):
 			_grade_path = a.trim_prefix("--grade=")
+		elif a == "--no-finish":
+			_no_finish = true
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -143,6 +146,11 @@ func _run() -> void:
 	iso.ortho = iso.ortho / ZOOM
 	v.set_iso(iso)
 	await _settle(60)
+	if _no_finish:
+		# Look-dev only: the 2D finish off, so the post output can be compared stage by stage with the plates Python (which finishes last).
+		city._view.material = null
+		v.set_finish_2d(false)
+		v.post_material().set_shader_parameter(&"g1_finish_2d", true)
 	if _level >= 0:
 		v.post_material().set_shader_parameter(&"g1_level", _level)
 	if _off > 0:

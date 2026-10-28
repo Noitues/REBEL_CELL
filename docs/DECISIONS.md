@@ -10311,3 +10311,16 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New schema `scripts/data/tide_look_data.gd` (`TideLookData`, rule 8; smoke check `_b082_tide_look`) with the look numbers; palette TIDE_* tokens stay in palette.gd.
 - Art hooks: `CityMapCamera.shake(strength, secs)` (static view state, no-op under reduce motion; `shake_offset()` is what the page that frames the city adds)
   and `TideFx.wash(host, col)` (the CITY LOST overlay uses it). Both default to today's look: the shake strengths are 0 in tide_look.tres.
+
+## G1: the raid city grade (art-pass look work, 2026-10-28, branch art/tide-proto)
+- Art-owned look change, no rules, flow, layout or `scripts/core` touched. The live raid city takes the tide plates' offline grade (P2 STYLE_CONTRACT section 2, P3 look) as real-time post work:
+  `CityGradeConfig` (`content/config/city_grade.tres`, every number) -> `CityGradeLook.apply` -> `g1_*` uniforms of `shaders/city/city_post.gdshader` (include `city_grade.gdshaderinc`).
+  When the grade runs (`level_for(tier) > 0`) it replaces the map mode's grey-down and veil on the raid city (the veil quad is hidden; the grade takes the map look as its input, as the plates did).
+- Quality: city tier 0 = level 1 (colour grade, lamp pools, water, haze, tone map, finish inside the 3D post); tier 1 = level 2 (+ wet-street reflections, light shafts, pool glow on neighbours);
+  tier 2 = level 3 (+ bloom, rain, and the finish moves to a 2D shader on the city view, `city_finish.gdshader`, via `NeonCity._view.material`). `enabled = false` is the old post exactly.
+- Material class tags written to `ROUGHNESS` (all under the building class 0.5 that the ink and see-through read): street 0, the land past the city and the sea 0.15 (`class_rough` instance uniform on the outer ground / land, uniform on the water),
+  park tree domes 0.30 (vertex alpha 0.5 of `CityParkKit` domes, `tag_rough` on the ground shader), buildings 1.0. The post reads the class to tell street from water from trees.
+- Baked plate data (seed-bound, regenerable by the scripts in `tools/look_parity/`): district warmth, light spill (the plates blue ambient / light bleed), the lamp lattice (the plates sin-hash cannot be reproduced in float32), and the 8 hero facades + 15 wordless signs
+  (`content/look/city_facades.tres`, keyed to `CityPlan.current_seed()` of campaign seed 7). Other seeds get the procedural warmth fallback, the mean spill and no facades until build ports the picker (see G1 NOTES, spec items).
+- New 3D parts: `CityFacadeLook` quads (render priority 5, after the post, depth-matched to the wall); a terrain height texture (`CityView3D._build_terrain_tex`) so the street mask can tell a bridge deck from the street.
+- Open for the designer: the plates blue ambient is a baked layer here; a real ambient / AO lighting model for the city would replace it for every seed.

@@ -1,6 +1,7 @@
 // G1: the finish of the graded city as a 2D shader on the city view (NeonCity's CityView draws the 3D view texture through it): tilt-shift (the far and near bands soften),
 // vignette, edge colour fringe, scanlines and grain, all in display values on the already tone-mapped picture, as the plates finish (p1_comp.tiltshift, p1_final.finish).
 // The 3D post skips these when this runs (g1_finish_2d). Every number is a uniform from CityGradeConfig (CityGradeLook.finish_material).
+// TEXTURE only exists inside fragment(), so the whole finish is written there: up to three evaluations (R shifted, G, B shifted) at the screen edge, one inside.
 shader_type canvas_item;
 render_mode blend_disabled;
 
@@ -15,46 +16,42 @@ float h12(vec2 p) {
 	return fract((p3.x + p3.y) * p3.z);
 }
 
-// The picture at `uv`, softened by the tilt-shift band weight `w` (a 13-tap gaussian of sigma tilt.z px).
-vec3 soft(sampler2D tex, vec2 px, vec2 uv, float w, float sc) {
-	vec3 c = texture(tex, uv).rgb;
-	if (w <= 0.001) {
-		return c;
-	}
-	float s = tilt.z * sc;
-	vec3 acc = c;
-	float ws = 1.0;
-	for (int i = 0; i < 12; i++) {
-		float r = (i < 6 ? 1.2 : 2.6) * s * 0.5;
-		float a = float(i) * 1.0471976 + (i < 6 ? 0.0 : 0.5235988);
-		float wt = exp(-0.5 * r * r / (s * s));
-		acc += texture(tex, uv + vec2(cos(a), sin(a)) * r * px).rgb * wt;
-		ws += wt;
-	}
-	return mix(c, acc / ws, w);
-}
-
-vec3 graded(sampler2D tex, vec2 px, vec2 uv, float sc) {
-	float w = max(smoothstep(tilt.x, 0.0, uv.y), smoothstep(1.0 - tilt.y, 1.0, uv.y));
-	vec3 c = soft(tex, px, uv, w, sc);
-	vec2 q = (uv - 0.5) * 2.0;
-	return c * (1.0 - finish_a.x * pow(clamp(length(q) - finish_a.y, 0.0, 1.2), finish_a.z));
-}
-
 void fragment() {
 	vec2 uv = UV;
-	vec2 res = 1.0 / TEXTURE_PIXEL_SIZE;
+	vec2 px = TEXTURE_PIXEL_SIZE;
+	vec2 res = 1.0 / px;
 	float sc = res.y / ref_height;
-	vec3 c = graded(TEXTURE, TEXTURE_PIXEL_SIZE, uv, sc);
 	float edge = clamp(length((uv - 0.5) * 2.0) - finish_b.x, 0.0, 1.0);
 	float k = clamp(edge * 2.0, 0.0, 1.0);
-	if (k > 0.001) {
-		vec2 sh = vec2(round(finish_a.w) * TEXTURE_PIXEL_SIZE.x * sc, 0.0);
-		float r = graded(TEXTURE, TEXTURE_PIXEL_SIZE, uv - sh, sc).r;
-		float b = graded(TEXTURE, TEXTURE_PIXEL_SIZE, uv + sh, sc).b;
-		c.r = mix(c.r, r, k);
-		c.b = mix(c.b, b, k);
+	int evals = k > 0.001 ? 3 : 1;
+	vec3 res3[3];
+	for (int e = 0; e < 3; e++) {
+		res3[e] = vec3(0.0);
+		if (e >= evals) {
+			break;
+		}
+		// Evaluation 0 is the picture shifted for red, 1 the picture itself, 2 shifted for blue (a single evaluation is the picture itself).
+		float off = evals == 1 ? 0.0 : float(e - 1);
+		vec2 u = uv + vec2(off * round(finish_a.w) * px.x * sc, 0.0);
+		float w = max(smoothstep(tilt.x, 0.0, u.y), smoothstep(1.0 - tilt.y, 1.0, u.y));
+		vec3 c = texture(TEXTURE, u).rgb;
+		if (w > 0.001) {
+			float s = tilt.z * sc;
+			vec3 acc = c;
+			float ws = 1.0;
+			for (int i = 0; i < 12; i++) {
+				float r = (i < 6 ? 1.2 : 2.6) * s * 0.5;
+				float a = float(i) * 1.0471976 + (i < 6 ? 0.0 : 0.5235988);
+				float wt = exp(-0.5 * r * r / (s * s));
+				acc += texture(TEXTURE, u + vec2(cos(a), sin(a)) * r * px).rgb * wt;
+				ws += wt;
+			}
+			c = mix(c, acc / ws, w);
+		}
+		vec2 q = (u - 0.5) * 2.0;
+		res3[e] = c * (1.0 - finish_a.x * pow(clamp(length(q) - finish_a.y, 0.0, 1.2), finish_a.z));
 	}
+	vec3 c = evals == 1 ? res3[0] : vec3(mix(res3[1].r, res3[0].r, k), res3[1].g, mix(res3[1].b, res3[2].b, k));
 	float row = floor(uv.y * res.y / sc);
 	c *= 1.0 - finish_b.z * (mod(row, finish_b.w) < 0.5 ? 1.0 : 0.0);
 	vec2 g = floor(uv * res);

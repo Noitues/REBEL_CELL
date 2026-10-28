@@ -132,9 +132,9 @@ def main():
     mt = {b: band_metrics(region(T, box)) for b, box in BANDS.items()}
     mp = {b: band_metrics(region(P, box)) for b, box in BANDS.items()} if a.plate else mt
     bg, bt = blur4(G), blur4(T)
-    sq = float(np.abs(bg - bt).mean() / max(float(bt.mean()), 1e-3))
-    sc = score(mg, mt) + 2.0 * sq
-    res = {"name": a.name, "score": sc, "squint_l1": sq, "godot": mg, "target": mt, "plate": mp}
+    sql1 = float(np.abs(bg - bt).mean() / max(float(bt.mean()), 1e-3))
+    sc = score(mg, mt) + 2.0 * sql1
+    res = {"name": a.name, "score": sc, "squint_l1": sql1, "godot": mg, "target": mt, "plate": mp}
     with open(os.path.join(a.out, a.name + "_metrics.json"), "w") as f:
         json.dump(res, f, indent=1)
     W = 960
@@ -165,7 +165,7 @@ def main():
     sheet.paste(row2, (0, 540))
     sheet.paste(strip, (0, 1080))
     sheet.save(os.path.join(a.out, a.name + "_sheet.jpg"), quality=90)
-    print("score %.4f (squint L1 %.4f)" % (sc, sq))
+    print("score %.4f (squint L1 %.4f)" % (sc, sql1))
     for b in ("all", "top", "mid", "bottom"):
         g, t = mg[b], mt[b]
         print("%-6s luma %.3f/%.3f sat %.3f/%.3f warm %.2f/%.2f lights %d/%d refl %.3f/%.3f" % (b, g["luma"], t["luma"], g["sat"], t["sat"], g["warm"], t["warm"], g["light_points"], t["light_points"], g["refl_energy"], t["refl_energy"]))
