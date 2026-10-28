@@ -420,3 +420,33 @@ func _road(name: String) -> Dictionary:
 		if rd["name"] == name:
 			return rd
 	return {}
+
+
+## G1 round 9: street cars ride the road: every street row point stands street_height over the ground (a bridge: its deck) of a street lot, never over a plaza, park or open water,
+## and none runs on an elevated highway's lots.
+func test_street_cars_ride_the_street_lots_at_road_height() -> void:
+	var m := CityModel.build(CITY_CONFIG, 7, MODEL_RECT)
+	var s := CityMotionSite.from_model(m, CITY_CONFIG)
+	var l := CitySkyLanes.build(cfg, s)
+	assert_gt(l.street_rows.size(), 0)
+	var checked := 0
+	for row: Dictionary in l.street_rows:
+		var pts: PackedVector3Array = row["points"]
+		for k in range(0, pts.size(), 16):
+			var lot := s.world_to_lot(pts[k])
+			var cell := Vector2i(floori(lot.x), floori(lot.y))
+			# Within half a lot of a street lot (the lane side offset moves a point across the lot edge).
+			var near := false
+			for d: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				near = near or s.street_lots.has(cell + d)
+			assert_true(near, "a street car point stands on a street lot")
+			var want := s.road_height(lot, cfg.street_height)
+			assert_almost_eq(pts[k].y, want, 0.35, "at road height (terrain slope across the lane offset)")
+			checked += 1
+	assert_gt(checked, 20)
+	for lot: Vector2i in s.street_lots:
+		assert_false(m.terrain != null and m.terrain.road_class(lot.x, lot.y) in CityMotionSite.HIGHWAY_CLASSES, "highway lots carry no street cars")
+	for a: Dictionary in s.avenues.slice(0, 5):
+		for run: Dictionary in s.avenue_runs(a, 3):
+			var d := (run["b"] as Vector2) - (run["a"] as Vector2)
+			assert_gte(maxf(absf(d.x), absf(d.y)), 3.0, "runs are at least three lots")
