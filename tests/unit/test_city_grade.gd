@@ -1,7 +1,6 @@
 extends GutTest
 ## G1 (tier fast): the raid city grade. The config maps every g1_* uniform the post declares, the levels follow the quality tier, the material class tags
-## (street, water, park, building) are disjoint bands, the baked maps (district warmth, light spill, lamp lattice) have the sizes the shader assumes, the lamp lattice
-## keeps the plates 28 % of lamps on, the 2D finish exists only at the top tier, and the hero facades / signs set is complete and keyed to its city seed.
+## (street, water, park, building) are disjoint bands, the baked maps (district warmth, light spill) have the sizes the shader assumes, the 2D finish exists only at the top tier, and the hero facades / signs set is complete and keyed to its city seed.
 
 const INC := "res://shaders/city/city_grade.gdshaderinc"
 const POST := "res://shaders/city/city_post.gdshader"
@@ -55,15 +54,6 @@ func test_baked_maps_have_the_sizes_the_shader_assumes() -> void:
 	assert_eq(c.warm_map.get_size(), Vector2(960, 540))
 	assert_not_null(c.spill_map)
 	assert_eq(c.spill_map.get_size(), Vector2(1920, 1080))
-	assert_not_null(c.lamp_map)
-	assert_eq(c.lamp_map.get_size(), Vector2(256, 256), "one texel per lamp cell, index -128..127")
-	var img := c.lamp_map.get_image()
-	var on := 0
-	for y in 256:
-		for x in 256:
-			if img.get_pixel(x, y).b > 0.5:
-				on += 1
-	assert_almost_eq(float(on) / 65536.0, 0.28, 0.02, "the plates lamp share")
 
 
 func test_uniforms_are_deterministic() -> void:

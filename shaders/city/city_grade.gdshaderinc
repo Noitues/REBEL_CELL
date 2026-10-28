@@ -66,7 +66,9 @@ uniform vec3 g1_warm_weights = vec3(0.5, 0.3, 0.2);
 uniform vec3 g1_warm_noise = vec3(1.32, 11.0, 1.2);
 uniform vec4 g1_warm_bias = vec4(0.0016, -0.00063, -338.7, -124.7);
 uniform sampler2D g1_warm_tex : filter_linear, repeat_disable;
-uniform sampler2D g1_lamp_tex : filter_nearest, repeat_disable;
+uniform sampler2D g1_lamp_tex : hint_default_black, filter_nearest, repeat_disable;
+// The lamp grid: world x, z of its corner (BU) and its size in texels (the lamps come from the road network, CityLampPlan).
+uniform vec4 g1_lamp_grid = vec4(0.0, 0.0, 1.0, 1.0);
 uniform sampler2D g1_spill_tex : filter_linear, repeat_disable;
 uniform vec4 g1_spill = vec4(0.0174, 0.0221, 0.0711, 0.0);
 // The baked spill is signed, linear: value = range.x + texel * (range.y - range.x).
@@ -241,21 +243,28 @@ float g1_lamp_see(vec2 from_xz, float from_y, vec2 lamp_xz) {
 
 float g1_lamp_at_y(vec2 xz, float sigma, float y) {
 	float cell = g1_lamp_a.x;
-	vec2 cp = xz / cell;
+	vec2 cp = (xz - g1_lamp_grid.xy) / cell;
 	vec2 ci = floor(cp);
-	vec2 fr = cp - ci;
-	vec2 sg = vec2(fr.x > 0.5 ? 1.0 : -1.0, fr.y > 0.5 ? 1.0 : -1.0);
+	// Every lamp within 3 sigma (at most +-2 cells): the texel holds one lamp (R, G its place in the cell, B on).
+	int rad = int(min(2.0, ceil(sigma * 3.0 / cell)));
 	float o = 0.0;
-	for (int i = 0; i < 4; i++) {
-		vec2 c = ci + vec2(float(i & 1) * sg.x, float(i >> 1) * sg.y);
-		ivec2 ic = ivec2(c) + ivec2(128);
-		if (ic.x < 0 || ic.y < 0 || ic.x > 255 || ic.y > 255) {
-			continue;
+	for (int j = -rad; j <= rad; j++) {
+		for (int i = -rad; i <= rad; i++) {
+			vec2 c = ci + vec2(float(i), float(j));
+			if (c.x < 0.0 || c.y < 0.0 || c.x >= g1_lamp_grid.z || c.y >= g1_lamp_grid.w) {
+				continue;
+			}
+			vec4 t = texelFetch(g1_lamp_tex, ivec2(c), 0);
+			if (t.b < 0.5) {
+				continue;
+			}
+			vec2 lp = g1_lamp_grid.xy + (c + t.rg) * cell;
+			vec2 d = xz - lp;
+			float g = exp(-dot(d, d) / (2.0 * sigma * sigma)) * t.a;
+			if (g > 0.01) {
+				o = max(o, g * g1_lamp_see(xz, y, lp));
+			}
 		}
-		vec3 t = texelFetch(g1_lamp_tex, ic, 0).rgb;
-		vec2 lp = vec2((c.x + 0.2 + 0.6 * t.r) * cell, (c.y + 0.2 + 0.6 * t.g) * cell);
-		vec2 d = xz - lp;
-		o = max(o, exp(-dot(d, d) / (2.0 * sigma * sigma)) * step(0.5, t.b) * g1_lamp_see(xz, y, lp));
 	}
 	return o;
 }

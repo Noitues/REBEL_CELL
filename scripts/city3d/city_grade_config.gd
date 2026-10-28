@@ -106,9 +106,11 @@ extends Resource
 ## The mip the park test also reads (a blurred pixel that is green marks the neighbourhood as park).
 @export var green_blur_lod: float = 3.0
 ## Sodium lamp pools on a jittered world lattice: cell BU, share on, sigma BU, the pool wider sigma BU and amplitude.
-@export var lamp_cell_bu: float = 9.0
-## The baked lattice (tools/look_parity/bake_lamps.py: the plates jittered lamp cells, index -128..127).
-@export var lamp_map: Texture2D = null
+@export var lamp_cell_bu: float = 3.0
+## Kerb lamps along a straight street stand every this many lots, alternating sides (CityLampPlan).
+@export var lamp_spacing_lots: int = 2
+## No streetlight within this many lots of an elevated highway (ring, motorway, truck road) or its ramps.
+@export var lamp_highway_reach_lots: int = 2
 @export var lamp_sigma_bu: float = 1.15
 @export var lamp_pool_sigma_bu: float = 2.18
 @export var lamp_pool_amp: float = 0.28
@@ -353,7 +355,6 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_wmap_a": Vector4(warm_map_origin_bu.x, warm_map_origin_bu.y, warm_map_width_bu, warm_map_aspect),
 		&"g1_wmap_b": Vector3(sin(deg_to_rad(warm_map_pitch_deg)), cos(deg_to_rad(warm_map_pitch_deg)), warm_map_feather if warm_map != null else 0.0),
 		&"g1_spill_tex": spill_map,
-		&"g1_lamp_tex": lamp_map,
 		&"g1_spill_range": spill_range,
 		&"g1_spill": Vector4(spill_fallback.r, spill_fallback.g, spill_fallback.b, spill_gain if spill_map != null else 0.0),
 		&"g1_baked": 1.0 if use_fitted_maps else 0.0,

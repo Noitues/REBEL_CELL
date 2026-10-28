@@ -1443,6 +1443,7 @@ func _on_model(m: CityModel) -> void:
 	_build_features(m)
 	_build_facades()
 	_build_terrain_tex(m)
+	_build_lamps(m)
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1554,6 +1555,63 @@ func _build_terrain_tex(m: CityModel) -> void:
 	var o := lot_world(Vector2(r.position))
 	_post.set_shader_parameter(&"g1_terrain_tex", ImageTexture.create_from_image(img))
 	_post.set_shader_parameter(&"g1_terrain_rect", Vector4(o.x, o.z, float(r.size.x) * cfg.lot_bu, float(r.size.y) * cfg.lot_bu))
+
+
+## G1 round 9: the street lamps from the road network (CityLampPlan) as the post's lamp grid: kerb lamps along the streets, the intersection corners, plaza edges, bridge rails and
+## the river quay. None when the grade is off or headless.
+var lamp_lots: PackedVector2Array = PackedVector2Array()
+## The A2 road classes that run on elevated decks.
+const HIGHWAY_CLASSES: Array[StringName] = [&"ring", &"motorway", &"truck"]
+
+
+func _build_lamps(m: CityModel) -> void:
+	if _post == null or not can_render():
+		return
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	var rect: Rect2i = cfg.city_rect
+	var gcfg := CityGradeLook.config()
+	var is_river := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)
+	var is_water := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_water(i, j)
+	var road := {}
+	for st: Dictionary in m.streets:
+		road[st["lot"]] = true
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+		road[pz["lot"]] = true
+	# The lots a building stands on: a street with none beside it runs through open ground and stays dark.
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var bc: Rect2i = pr["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	var lamps := CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_spacing_lots, built, m.city_seed)
+	var river_lots: Array = []
+	if ras != null:
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				if ras.is_river(x, y) and not road.has(Vector2i(x, y)):
+					river_lots.append(Vector2i(x, y))
+	var land_ok := func(i: int, j: int) -> bool: return rect.has_point(Vector2i(i, j)) and ras != null and not ras.is_water(i, j) and not road.has(Vector2i(i, j))
+	lamp_lots = CityLampPlan.merge(lamps, CityLampPlan.quay(river_lots, land_ok, gcfg.lamp_spacing_lots, m.city_seed))
+	# No streetlight on or beside an elevated highway (ring, motorway, truck road) or its ramps.
+	var hw: Array = []
+	if ras != null and ras.a2 != null:
+		for rd: Dictionary in ras.a2.roads:
+			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
+				hw.append_array(ras.road_lots[rd["id"]])
+		for ix: Dictionary in ras.a2.interchanges:
+			for pl: PackedVector2Array in ix["ramps"]:
+				for q in pl:
+					var ll := ras.lot_of(q)
+					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+	lamp_lots = CityLampPlan.without(lamp_lots, CityLampPlan.highway_zone(hw, gcfg.lamp_highway_reach_lots))
+	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed)
+	var o := lot_world(Vector2(rect.position))
+	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))
+	_post.set_shader_parameter(&"g1_lamp_grid", Vector4(o.x, o.z, float(img.get_width()), float(img.get_height())))
 
 
 ## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
