@@ -10,7 +10,6 @@ render_mode cull_disabled, specular_disabled;
 // G1: the material class tag this ground writes to ROUGHNESS (0 = street; the outer ground carries the water class, CityGradeConfig.water_class_rough).
 // G1: the class tag of vertices with a vertex alpha under 1 (the park tree domes: not the street).
 uniform float tag_rough = 0.0;
-uniform float bloom_emit = 0.5;
 instance uniform float class_rough : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 ramp_shadow;
 uniform vec3 ramp_mid;
@@ -45,16 +44,11 @@ void vertex() {
 }
 
 void fragment() {
-	// G1 round 9: a park bloom (vertex alpha under 0.45) is its own light and a sub-class of the park (tag + 0.03) the post leaves its colour alone.
-	bool bloom = COLOR.a < 0.45;
-	ROUGHNESS = COLOR.a < 0.99 ? (bloom && tag_rough > 0.0 ? tag_rough + 0.03 : tag_rough) : class_rough;
+	ROUGHNESS = COLOR.a < 0.99 ? tag_rough : class_rough;
 	v_cloud = cloud_k > 0.0 ? cloud_k * cloud_shadow(v_world.xz) : 0.0;
 	if (lane) {
 		ALBEDO = vec3(0.0);
 		EMISSION = COLOR.rgb * lane_gain;
-	} else if (bloom) {
-		ALBEDO = vec3(0.0);
-		EMISSION = COLOR.rgb * bloom_emit;
 	} else {
 		ALBEDO = COLOR.rgb;
 		// Light spill on the streets (1B's banded spill, the key light's bands).

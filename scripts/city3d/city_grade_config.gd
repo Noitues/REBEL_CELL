@@ -35,8 +35,6 @@ extends Resource
 @export_group("Canopy")
 ## Colour gain on the park tree domes (linear).
 @export var park_gain: Color = Color(1.35, 1.18, 1.06)
-## The bloom clusters (G1 round 9): gain of the tone-curved colour (before the tint is skipped) and the linear gain after.
-@export var park_bloom_gain: Vector2 = Vector2(1.0, 1.0)
 
 @export_group("Buildings")
 ## A/B: true keeps the old see-through buildings (the ground pass shows the roads through them) under the grade.
@@ -118,6 +116,9 @@ extends Resource
 @export var lamp_cell_bu: float = 3.0
 ## Kerb lamps along a straight street stand every this many lots, alternating sides (CityLampPlan).
 @export var lamp_spacing_lots: int = 2
+## G1 round 10: plaza-edge lamps stand every this many lots, and only beside a building. Each lamp's own intensity is a seeded value in lamp_intensity_min .. 1.
+@export var lamp_plaza_spacing_lots: int = 4
+@export var lamp_intensity_min: float = 0.45
 ## No streetlight within this many lots of an elevated highway (ring, motorway, truck road) or its ramps.
 @export var lamp_highway_reach_lots: int = 2
 @export var lamp_sigma_bu: float = 1.15
@@ -228,6 +229,11 @@ extends Resource
 @export var exposure: float = 1.0
 ## Street / ground body multiplier (linear rgb).
 @export var ground_tint: Color = Color(1.0, 1.0, 1.0)
+## G1 round 10: the same multiplier for open land (lots with no building, park, water or street: vacant ground, plazas).
+@export var land_tint: Color = Color(1.0, 1.0, 1.0)
+## G1 round 10: the shadow curve of the finished picture: pixels darker than `darks_y` (display luma) lose up to `darks_k` of their luma (smooth), so the percentiles p1 / p5 / p25 follow the plate.
+@export var darks_k: float = 0.0
+@export var darks_y: float = 0.38
 ## G1 round 9: the shore promenade (street pixels on land lower than `shore_dark_h`.y BU) is multiplied by this colour, fully under .x BU.
 @export var shore_dark: Color = Color(1.0, 1.0, 1.0)
 @export var shore_dark_h: Vector2 = Vector2(1.0, 4.0)
@@ -367,7 +373,6 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_hue": Vector4(hue_shift_deg, hue_range.x, hue_range.y, hue_soft_deg),
 		&"g1_park": Vector2(park_class_rough, 0.05),
 		&"g1_park_gain": _v3(park_gain),
-		&"g1_park_bloom": park_bloom_gain,
 		&"g1_hue_warm": hue_warm_keep,
 		&"g1_tone": Vector3(saturation, contrast, dim),
 		&"g1_warm_cells": warm_noise_cells_bu,
@@ -440,6 +445,8 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_aces_de": Vector3(aces_de.x, aces_de.y, exposure),
 		&"g1_trim": _v3(trim),
 		&"g1_ground": _v3(ground_tint),
+		&"g1_land": _v3(land_tint),
+		&"g1_darks": Vector2(darks_k, darks_y),
 		&"g1_shore_dark": _v3(shore_dark),
 		&"g1_shore_dark_h": shore_dark_h,
 		&"g1_black": Vector2(black_level, black_fade),

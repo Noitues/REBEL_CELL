@@ -1592,15 +1592,7 @@ func _build_lamps(m: CityModel) -> void:
 		for yy in range(bc.position.y, bc.end.y):
 			for xx in range(bc.position.x, bc.end.x):
 				built[Vector2i(xx, yy)] = true
-	var lamps := CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_spacing_lots, built, m.city_seed)
-	var river_lots: Array = []
-	if ras != null:
-		for y in range(rect.position.y, rect.end.y):
-			for x in range(rect.position.x, rect.end.x):
-				if ras.is_river(x, y) and not road.has(Vector2i(x, y)):
-					river_lots.append(Vector2i(x, y))
-	var land_ok := func(i: int, j: int) -> bool: return rect.has_point(Vector2i(i, j)) and ras != null and not ras.is_water(i, j) and not road.has(Vector2i(i, j))
-	lamp_lots = CityLampPlan.merge(lamps, CityLampPlan.quay(river_lots, land_ok, gcfg.lamp_spacing_lots, m.city_seed))
+	lamp_lots = CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_spacing_lots, built, m.city_seed, gcfg.lamp_plaza_spacing_lots)
 	# No streetlight on or beside an elevated highway (ring, motorway, truck road) or its ramps.
 	var hw: Array = []
 	if ras != null and ras.a2 != null:
@@ -1613,7 +1605,7 @@ func _build_lamps(m: CityModel) -> void:
 					var ll := ras.lot_of(q)
 					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
 	lamp_lots = CityLampPlan.without(lamp_lots, CityLampPlan.highway_zone(hw, gcfg.lamp_highway_reach_lots))
-	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed)
+	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min)
 	var o := lot_world(Vector2(rect.position))
 	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))
 	_post.set_shader_parameter(&"g1_lamp_grid", Vector4(o.x, o.z, float(img.get_width()), float(img.get_height())))

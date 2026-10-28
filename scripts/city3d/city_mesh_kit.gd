@@ -459,12 +459,6 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 			var al := 0.55 + 0.35 * hash01(l.x, l.y * 31 + k, 4) + tr * 0.15
 			var c2 := Color(minf(1.0, col.r * al), minf(1.0, col.g * al), minf(1.0, col.b * al))
 			_strip_on(st, cfg, terrain, wa + nrm * lane - dir * 0.35, wb + nrm * lane + dir * 0.35, nrm, cfg.lane_stroke_bu * 0.5, 0.04 + deck, c2 * (0.5 if bridge else 1.0))
-		if bridge:
-			# The parapet's lit top: a warm line along each open side of the deck.
-			var ys := cfg.river_wall_h + cfg.river_deck_h + cfg.river_rail_h + 0.03
-			for sd in [-1.0, 1.0]:
-				_strip_on(st, cfg, terrain, wa + nrm * sd * (cfg.lot_bu * 0.5 - cfg.river_rail_w_bu * 0.5) - dir * 0.3, wb + nrm * sd * (cfg.lot_bu * 0.5 - cfg.river_rail_w_bu * 0.5) + dir * 0.3,
-					nrm, cfg.river_rail_w_bu * 0.4, ys, cfg.river_rail_light * 0.9)
 	return st.commit() if any else null
 
 
