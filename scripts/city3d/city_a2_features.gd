@@ -14,7 +14,7 @@ var parts: Dictionary = {}
 var hidden: int = 0
 var gates: int = 0
 
-const ORDER: Array[String] = ["roads", "road_glow", "ramps", "pillars", "rails", "rail_glow", "stations", "walls",
+const ORDER: Array[String] = ["roads", "road_glow", "ramps", "flyovers", "pillars", "rails", "rail_glow", "stations", "walls",
 	"checkpoints", "port", "piers", "entrances", "drowned"]
 
 
@@ -50,6 +50,7 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 	if plan.a2 != null and plan.terrain != null:
 		var ctx := _Ctx.new(cfg, plan)
 		_roads(ctx, acc)
+		_flyovers(ctx, acc)
 		_rails(ctx, acc)
 		_walls(ctx, acc)
 		_port(ctx, acc)
@@ -225,6 +226,86 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 		for pl: PackedVector2Array in ix["ramps"]:
 			_deck(ctx, acc["ramps"], null, null, pl, cfg.a2_road_min_half_bu, ramp_lift, cfg.street, Color.BLACK, 0.0,
 				[] as Array[PackedVector2Array])
+
+
+## The elevated highways (ring, motorway, truck road) as {"id", "pl", "closed", "lift", "tunnels", "cls"} records in plan order, with the lift the deck is drawn at.
+static func highway_roads(ctx: _Ctx) -> Array:
+	var cfg := ctx.cfg
+	var out: Array = []
+	var seen := {}
+	for r: Dictionary in ctx.a2.roads:
+		var cls: StringName = r["class"]
+		var id: StringName = r["id"]
+		var k: int = seen.get(cls, 0)
+		seen[cls] = k + 1
+		var lift: float = float(cfg.a2_road_lift_ids[id]) if cfg.a2_road_lift_ids.has(id) else _lift_of(cfg.a2_road_lift, cls, k)
+		if cls in [&"ring", &"motorway", &"truck"]:
+			out.append({"id": id, "pl": r["polyline"], "closed": r["closed"], "lift": lift, "tunnels": r["tunnels"], "cls": cls})
+	return out
+
+
+## G1 round 10: the interchange ramps (CityInterchangeKit) as raised decks: each joins one highway deck to the other, with a deck edge, pillars and a thin glow line.
+static func flyover_ramps(ctx: _Ctx) -> Array[Dictionary]:
+	var cfg := ctx.cfg
+	if not cfg.interchange_on:
+		return []
+	var roads := highway_roads(ctx)
+	return CityInterchangeKit.all_ramps(roads, cfg.a2_pillar_from, ctx.metres(cfg.interchange_reach_bu), cfg.interchange_min_sin, cfg.interchange_snap_m, cfg.interchange_snap_m)
+
+
+## The interchange ramp polylines (A2 metres) of `plan`, for callers that need where the ramps lie (the lamp plan keeps streetlights off them).
+static func ramp_polylines(cfg: CityConfig, plan: CityPlan) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if plan.a2 == null or plan.terrain == null:
+		return out
+	for rp: Dictionary in flyover_ramps(_Ctx.new(cfg, plan)):
+		out.append(rp["points"])
+	return out
+
+
+static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
+	var cfg := ctx.cfg
+	var roads := highway_roads(ctx)
+	for rp: Dictionary in flyover_ramps(ctx):
+		var pts: PackedVector2Array = rp["points"]
+		var ra: Dictionary = roads[rp["from"]]
+		var rb: Dictionary = roads[rp["to"]]
+		var la: float = ra["lift"]
+		var lb: float = rb["lift"]
+		var hi: Dictionary = ra if la >= lb else rb
+		var col: Color = cfg.a2_deck_color.get(hi["cls"], cfg.street)
+		var edge := col * cfg.interchange_edge_shade
+		edge.a = 1.0
+		var glow: Color = cfg.a2_road_glow.get(hi["cls"], cfg.street)
+		var half := ctx.metres(cfg.interchange_half_bu)
+		var gm := half * cfg.a2_road_glow_share
+		var n_s := pts.size() - 1
+		var run := 0.0
+		for k in n_s:
+			var a := pts[k]
+			var b := pts[k + 1]
+			var d := (b - a).normalized()
+			var nrm := Vector2(-d.y, d.x)
+			var t0 := float(k) / float(n_s)
+			var t1 := float(k + 1) / float(n_s)
+			var y0 := CityInterchangeKit.lift_at(la, lb, t0)
+			var y1 := CityInterchangeKit.lift_at(la, lb, t1)
+			var ea := a - d * ctx.metres(0.1)
+			var eb := b + d * ctx.metres(0.1)
+			acc["flyovers"].quad(ctx.at(ea + nrm * half, y0), ctx.at(eb + nrm * half, y1), ctx.at(eb - nrm * half, y1), ctx.at(ea - nrm * half, y0), col)
+			for sd: float in [1.0, -1.0]:
+				acc["flyovers"].quad(ctx.at(ea + nrm * half * sd, y0), ctx.at(eb + nrm * half * sd, y1),
+					ctx.at(eb + nrm * half * sd, y1 - cfg.interchange_thick_bu), ctx.at(ea + nrm * half * sd, y0 - cfg.interchange_thick_bu), edge)
+			var gl := cfg.lane_stroke_bu
+			acc["road_glow"].quad(ctx.at(a + nrm * gm, y0 + gl), ctx.at(b + nrm * gm, y1 + gl), ctx.at(b - nrm * gm, y1 + gl), ctx.at(a - nrm * gm, y0 + gl), glow)
+			var seg := ctx.bu(a.distance_to(b))
+			while run <= seg:
+				var m := a + d * ctx.metres(run)
+				var yl := lerpf(y0, y1, run / maxf(seg, 0.0001))
+				if yl >= 1.0:
+					_box(ctx, acc["pillars"], m, d, Vector3(cfg.a2_pillar_bu, cfg.a2_pillar_bu, yl - cfg.interchange_thick_bu), 0.0, col)
+				run += cfg.interchange_pillar_every_bu
+			run -= seg
 
 
 static func _rails(ctx: _Ctx, acc: Dictionary) -> void:

@@ -448,6 +448,18 @@ extends Resource
 ## Facet cell (BU) the walls are split into, and the jitter (share of a cell / BU).
 @export var facet_cell: float = 1.7
 @export var facet_jitter: float = 0.28
+## G1 round 10: building shape variety (CityShapeKit). Weights per territory ("" = the sprawl; the corporation id otherwise) over the kinds plain, setback, L, T, chamfered, rounded, cylinder, podium tower, slanted top
+## (a kind below its least height is dropped); roof features (spire, antenna mast, rooftop units) shares for towers over `shape_roof_tall_from` BU (x spire, y mast, z units) and for low buildings (z units).
+@export var shape_weights: Dictionary = {
+	"": [0.50, 0.04, 0.16, 0.10, 0.10, 0.04, 0.02, 0.0, 0.04],
+	"meridian": [0.50, 0.04, 0.12, 0.08, 0.10, 0.06, 0.0, 0.04, 0.06],
+	"halcyon": [0.30, 0.20, 0.04, 0.04, 0.12, 0.14, 0.04, 0.10, 0.02],
+	"orbital": [0.25, 0.10, 0.0, 0.0, 0.06, 0.12, 0.20, 0.20, 0.07],
+	"rebel_cell": [0.50, 0.05, 0.20, 0.15, 0.06, 0.0, 0.0, 0.0, 0.04],
+	"solace": [0.45, 0.08, 0.10, 0.08, 0.12, 0.10, 0.02, 0.03, 0.02]}
+@export var shape_roof_tall_from: float = 30.0
+@export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)
+@export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.32)
 @export var facet_normal_jitter: float = 0.12
 ## Unit-mesh height classes (BU upper bounds) for the facet rows.
 @export var height_classes: Array[float] = [8.0, 20.0, 45.0, 1000.0]
@@ -864,6 +876,16 @@ extends Resource
 @export var a2_road_width: Dictionary = {&"ring": 6.4, &"motorway": 5.4, &"truck": 4.6}
 @export var a2_road_width_ids: Dictionary = {&"road_001": 5.6}
 @export var a2_pillar_from: float = 3.0
+## G1 round 10: interchange ramps where two elevated highways meet (CityInterchangeKit): on, the join distance from the crossing (BU), the smallest sine of the crossing angle, the snap distance (m) for a road
+## that ends just short of another (a T), the ramp deck's half width, its edge thickness (BU) and edge shade, the pillar spacing (BU).
+@export var interchange_on: bool = true
+@export var interchange_reach_bu: float = 30.0
+@export var interchange_min_sin: float = 0.42
+@export var interchange_snap_m: float = 160.0
+@export var interchange_half_bu: float = 1.0
+@export var interchange_thick_bu: float = 0.5
+@export var interchange_edge_shade: float = 0.7
+@export var interchange_pillar_every_bu: float = 12.0
 @export var a2_pillar_bu: float = 1.2
 @export var a2_pillar_every_bu: float = 18.0
 @export var a2_road_glow: Dictionary = {&"ring": Color(1.0, 0.62, 0.32), &"motorway": Color(0.95, 0.55, 0.30),

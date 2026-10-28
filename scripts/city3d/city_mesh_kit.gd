@@ -580,6 +580,8 @@ static func lod_rows(cfg: CityConfig, hc: int, lod: int) -> int:
 static func family_mesh(cfg: CityConfig, key: int, lod: int) -> ArrayMesh:
 	if CitySolaceKit.is_kit_key(key):
 		return CitySolaceKit.mesh(cfg, key, lod)
+	if CityShapeKit.is_shape_key(key):
+		return CityShapeKit.mesh(cfg, key, lod)
 	var sides := key / 16
 	var hc := key % 16
 	var rows := lod_rows(cfg, hc, lod)
@@ -599,7 +601,8 @@ static func families_of(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedI
 	for n in idx:
 		var key := CitySolaceKit.family_key(cfg, prisms[n], city_seed) if city_seed >= 0 else -1
 		if key < 0:
-			key = family_of(cfg, prisms[n])
+			var sh := CityShapeKit.pick(cfg, prisms[n])
+			key = family_of(cfg, prisms[n]) if sh.is_empty() else CityShapeKit.key_of(int(sh["kind"]), int(sh["roof"]), height_class(cfg, float(prisms[n]["h"])))
 		# Packed arrays are values: append through the dictionary, never a cast copy.
 		if not out.has(key):
 			out[key] = PackedInt32Array()
@@ -642,13 +645,20 @@ const TERR_CORPS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orb
 ## The MultiMesh buffer of prisms `idx` (TRANSFORM_3D + colours + custom data):
 ## transform rows, COLOR = base colour, INSTANCE_CUSTOM = (taper, trim ink slot or 0,
 ## seed, crest).
-static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color]) -> PackedFloat32Array:
+static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color], city_seed: int = -1) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
 	buf.resize(idx.size() * INSTANCE_FLOATS)
 	var o := 0
 	for n in idx:
 		var pr := prisms[n]
-		var t := instance_transform(pr["poly"], pr["y0"], pr["h"])
+		var poly: PackedVector2Array = pr["poly"]
+		var sh := {} if city_seed >= 0 and CitySolaceKit.family_key(cfg, pr, city_seed) >= 0 else CityShapeKit.pick(cfg, pr)
+		if not sh.is_empty() and int(sh["rot"]) > 0:
+			var q := PackedVector2Array()
+			for ci in 4:
+				q.append(poly[(ci + int(sh["rot"])) % 4])
+			poly = q
+		var t := instance_transform(poly, pr["y0"], pr["h"])
 		var b := t.basis
 		var vals := [b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z]
 		for v: float in vals:

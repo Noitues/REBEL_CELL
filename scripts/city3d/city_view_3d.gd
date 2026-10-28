@@ -1550,7 +1550,7 @@ func _build_terrain_tex(m: CityModel) -> void:
 			himg.set_pixel(x, y, Color(img.get_pixel(x, y).r, 0.0, 0.0))
 	for pr: Dictionary in m.prisms:
 		var cell: Rect2i = pr["cell"]
-		var top := float(pr["y0"]) + float(pr["h"])
+		var top := CityShapeKit.field_height(cfg, pr)
 		for yy in range(maxi(cell.position.y, r.position.y), mini(cell.end.y, r.end.y)):
 			for xx in range(maxi(cell.position.x, r.position.x), mini(cell.end.x, r.end.x)):
 				var c := himg.get_pixel(xx - r.position.x, yy - r.position.y)
@@ -1604,6 +1604,11 @@ func _build_lamps(m: CityModel) -> void:
 				for q in pl:
 					var ll := ras.lot_of(q)
 					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+	if ras != null:
+		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
+			for q in rpl:
+				var rl := ras.lot_of(q)
+				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
 	lamp_lots = CityLampPlan.without(lamp_lots, CityLampPlan.highway_zone(hw, gcfg.lamp_highway_reach_lots))
 	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min)
 	var o := lot_world(Vector2(rect.position))
@@ -1791,7 +1796,7 @@ func _add_grit(node: Node3D, n: int, out: Array) -> void:
 	mm.use_custom_data = true
 	mm.mesh = _grit_meshes[mk]
 	mm.instance_count = 1
-	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks)
+	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed)
 	mm.custom_aabb = model.chunk_aabb(pr["chunk"])
 	_inst_of[n] = [mm, 0]
 	if _w_over.has(n):
@@ -1824,7 +1829,7 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.use_custom_data = true
 		mm.mesh = CityMeshKit.family_mesh(cfg, fk, lod)
 		mm.instance_count = ids.size()
-		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks)
+		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed)
 		# A buffer written whole does not refresh the MultiMesh's bounds: the chunk's box
 		# (its prisms) is the cull box.
 		mm.custom_aabb = model.chunk_aabb(key)

@@ -567,7 +567,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		g *= g1_ground;
 		// The shore promenade (low land by the sea) reads darker and bluer, as the plate's land does.
 		g *= mix(g1_shore_dark, vec3(1.0), smoothstep(g1_shore_dark_h.x, g1_shore_dark_h.y, terr_y));
-	} else if (!is_bld && !is_water && abs(here.w - g1_river.x) >= g1_river.y && abs(here.w - g1_park.x) >= g1_park.y) {
+	} else if (!is_bld && !is_water && here.w >= g1_street.y && abs(here.w - g1_river.x) >= g1_river.y && abs(here.w - g1_park.x) >= g1_park.y) {
 		g *= g1_land;
 	}
 	// 3. Water: the deep teal mirror.
