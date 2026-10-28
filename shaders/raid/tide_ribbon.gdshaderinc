@@ -24,6 +24,9 @@ uniform float hot_core = 0.9;
 uniform float ink_under_bu = 0.35;
 uniform float halo_gain = 1.0;
 uniform float hot_width = 0.45;
+// Chain links (D and E): the face-on ring's inner / outer radius shares, the edge-on link's half width share; the helix (N) rung weight.
+uniform vec3 link_ring = vec3(0.55, 0.95, 0.3);
+uniform float rung_gain = 0.15;
 // The unlit part of the pattern as a share of the lit colour: the D tile band stays bright (plates), the N helix keeps its dark gaps.
 uniform float base_lit_d = 0.6;
 uniform float base_lit = 0.22;
@@ -36,13 +39,20 @@ float stripe(float x, float width) {
 float ribbon_pattern(float u, float v) {
 	float ph = (u - scroll) / period_bu;
 	float k = abs(v) / core_bu;
-	if (pattern == 0) {
-		return stripe(fract(ph + k * 0.35), 0.5);
+	if (pattern != 1) {
+		// A chain: face-on rings at whole phases, edge-on links (thin bars) at half phases, each as long as a period.
+		float xa = (fract(ph) - 0.5) * 2.0;
+		float ya = v / core_bu;
+		float ea = length(vec2(xa * 0.62, ya));
+		float ring = smoothstep(link_ring.x, link_ring.x + 0.1, ea) * (1.0 - smoothstep(link_ring.y - 0.1, link_ring.y, ea));
+		float xb = (fract(ph + 0.5) - 0.5) * 2.0;
+		float bar = (1.0 - smoothstep(link_ring.z, link_ring.z + 0.12, abs(ya))) * (1.0 - smoothstep(0.55, 0.7, abs(xb)));
+		return clamp(max(ring, bar), 0.0, 1.0);
 	} else if (pattern == 1) {
 		float w = 6.2831853 * ph;
 		float s1 = 1.0 - smoothstep(0.0, 0.34, abs(v / core_bu - 0.62 * sin(w)));
 		float s2 = 1.0 - smoothstep(0.0, 0.34, abs(v / core_bu + 0.62 * sin(w)));
-		float rung = (1.0 - smoothstep(0.0, 0.07, abs(fract(ph * 2.0) - 0.5))) * 0.7;
+		float rung = (1.0 - smoothstep(0.0, 0.07, abs(fract(ph * 2.0) - 0.5))) * rung_gain;
 		return clamp(max(max(s1, s2), rung), 0.0, 1.0);
 	}
 	return stripe(fract(ph + v / core_bu * 0.5), 0.5);

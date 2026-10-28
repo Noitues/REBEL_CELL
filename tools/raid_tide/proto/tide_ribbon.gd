@@ -44,6 +44,8 @@ func build(pts: PackedVector3Array, type: String) -> void:
 		m.set_shader_parameter(&"hot_width", lk.ribbon_hot_width)
 		m.set_shader_parameter(&"base_lit_d", lk.ribbon_base_lit_d)
 		m.set_shader_parameter(&"base_lit", lk.ribbon_base_lit)
+		m.set_shader_parameter(&"link_ring", lk.ribbon_link_ring)
+		m.set_shader_parameter(&"rung_gain", lk.ribbon_rung_gain)
 		var mi := MeshInstance3D.new()
 		mi.name = "Ghost" if ghost else "Solid"
 		mi.mesh = mesh

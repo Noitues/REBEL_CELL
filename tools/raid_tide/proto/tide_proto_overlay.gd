@@ -177,6 +177,7 @@ func _draw_home() -> void:
 		TideFx.shock_ring(self, hp, r, fh, reduce)
 		if not reduce:
 			TideFx.fracture_star(self, hp, r, fh)
+		TideFx.hit_chip(self, hp + lk.home_chip_off, 6, fh)
 		var fl := TideFx.flash_alpha(fh, lk.home_flash_f, lk.home_hold_f, lk.home_decay_f, lk.home_flash_peak, reduce)
 		TideFx.glow(self, hp, r * lk.home_star_k, Color(1.0, 0.96, 0.85), fl, lk.iso_squash)
 	var peak_end := float(lk.home_flash_f + lk.home_hold_f)

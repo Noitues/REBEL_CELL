@@ -1095,8 +1095,28 @@ static func fracture_star(ci: CanvasItem, p: Vector2, ring_r: float, f: float) -
 		var a_in := d.rotated(-PI / float(lk.home_star_spokes))
 		pts.append(p + a_in * reach * lk.home_star_cream_k.x * grow)
 		pts.append(p + d * (sp[1] as float) * lk.home_star_cream_k.y)
-	ci.draw_colored_polygon(pts, Color(1.0, 0.93, 0.74, fade))
+	ci.draw_colored_polygon(pts, Color(1.0, 0.93, 0.74, fade * lk.home_star_cream_alpha))
 	ci.draw_circle(p, reach * lk.home_star_core_k * (0.5 + 0.5 * grow), Color(1.0, 1.0, 1.0, fade))
+
+
+## The HOME hit chip (the plates amber hex with the damage number) centred at `c`, `f` frames after the hit; it pops in over 3 frames and fades with the star.
+static func hit_chip(ci: CanvasItem, c: Vector2, dmg: int, f: float) -> void:
+	var lk := look()
+	if f < 0.0:
+		return
+	var k := 1.0 - pow(1.0 - clampf(f / 3.0, 0.0, 1.0), 3.0)
+	var fade := 1.0 - clampf((f - float(lk.home_flash_f + lk.home_hold_f + lk.home_decay_f)) / float(lk.after_hold_f), 0.0, 1.0)
+	var r := lk.home_chip_r * k
+	var pts := PackedVector2Array()
+	for i in 6:
+		pts.append(c + Vector2.from_angle(TAU * float(i) / 6.0 + PI / 6.0) * r)
+	ci.draw_colored_polygon(pts, Color(HOME_HIT, fade))
+	pts.append(pts[0])
+	ci.draw_polyline(pts, Color(HEAD_INK, fade), 2.5)
+	var font := ThemeDB.fallback_font
+	var txt := "-%d" % dmg
+	var sz := int(r * 0.9)
+	ci.draw_string(font, c + Vector2(-r * 0.55, r * 0.3), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(HEAD_INK, fade))
 
 
 ## The ticks of the HOME ring a hit throws: the `home_ticks_thrown` slots nearest `arrive` (rad, the direction of the beam's arrival), sorted by slot.
