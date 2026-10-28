@@ -16,6 +16,9 @@ uniform vec3 g1_warm_cells = vec3(26.0, 9.9, 3.3);
 uniform vec3 g1_warm_weights = vec3(0.5, 0.3, 0.2);
 uniform vec3 g1_warm_noise = vec3(1.32, 11.0, 1.2);
 uniform vec4 g1_warm_bias = vec4(0.0016, -0.00063, -338.7, -124.7);
+uniform sampler2D g1_warm_tex : filter_linear, repeat_disable;
+uniform vec4 g1_wmap_a = vec4(-338.7, -124.7, 394.59, 0.5625);
+uniform vec3 g1_wmap_b = vec3(0.643, 0.766, 0.0);
 uniform vec3 g1_tint_cool = vec3(0.72, 1.04, 1.14);
 uniform vec3 g1_tint_warm = vec3(1.22, 0.94, 0.74);
 uniform vec3 g1_lift_cool = vec3(0.004, 0.022, 0.040);
@@ -26,7 +29,7 @@ uniform vec3 g1_light_c = vec3(0.15, 0.12, 0.0);
 uniform vec2 g1_pink_hue = vec2(270.0, 340.0);
 uniform vec3 g1_light_warm = vec3(1.0, 0.56, 0.2);
 uniform vec3 g1_light_cool = vec3(0.25, 0.85, 1.0);
-uniform vec4 g1_street = vec4(0.0, 0.0, 0.22, 0.0);
+uniform vec4 g1_street = vec4(0.0, 0.0, 0.22, 3.0);
 uniform vec2 g1_green_hue = vec2(70.0, 170.0);
 uniform vec4 g1_lamp_a = vec4(9.0, 0.72, 1.15, 2.18);
 uniform vec4 g1_lamp_b = vec4(0.28, 0.7, 0.5, 0.1);
@@ -84,6 +87,17 @@ vec3 g1_hsv(vec3 c) {
 	return vec3(h, mx > 0.000001 ? d / mx : 0.0, mx);
 }
 
+// What the post shows at a pixel before the grade (grade tint, map greying, veil): the grade works on that, so every neighbour read goes through it too.
+vec3 g1_in(vec3 scene_lin) {
+	vec3 c = clamp(to_srgb(scene_lin) * grade, 0.0, 1.0);
+	if (map_on) {
+		float gr = dot(c, vec3(0.2126, 0.7152, 0.0722));
+		c = mix(vec3(gr), c, map_saturation);
+		c = clamp(vec3(map_mid) + (c - vec3(map_mid)) * map_contrast, 0.0, 1.0);
+	}
+	return to_srgb(mix(to_lin(c), g1_veil.rgb, g1_veil.a));
+}
+
 // Contract 2.1: saturation on luma, pow, dim (display values).
 vec3 g1_tonecurve(vec3 c) {
 	float l = dot(c, G1_LUMW);
@@ -99,14 +113,27 @@ vec3 g1_footprint(vec2 uv, float y0, mat4 ip, mat4 iv) {
 	return w - d * ((w.y - y0) / min(d.y, -0.0001));
 }
 
-float g1_warm_at(vec3 gp) {
+// The baked district map at world point `wp`: the point is projected through the plate camera frame the map was baked over.
+float g1_warm_baked(vec3 wp, out float k) {
+	vec2 rel = wp.xz - g1_wmap_a.xy;
+	float up = -dot(rel, vec2(0.70710678, 0.70710678)) * g1_wmap_b.x + wp.y * g1_wmap_b.y;
+	vec2 tuv = vec2(dot(rel, vec2(0.70710678, -0.70710678)) / g1_wmap_a.z + 0.5, 0.5 - up / (g1_wmap_a.z * g1_wmap_a.w));
+	vec2 e = min(tuv, vec2(1.0) - tuv);
+	k = g1_wmap_b.z > 0.0 ? clamp(min(e.x, e.y) / g1_wmap_b.z, 0.0, 1.0) : 0.0;
+	return texture(g1_warm_tex, tuv).r;
+}
+
+float g1_warm_at(vec3 gp, vec3 wp) {
 	vec2 xz = gp.xz;
 	float s = g1_warm_noise.y;
 	float n = vnoise(xz / g1_warm_cells.x + s) * g1_warm_weights.x + vnoise(xz / g1_warm_cells.y + s + 1.7) * g1_warm_weights.y + vnoise(xz / g1_warm_cells.z + s + 3.1) * g1_warm_weights.z;
 	vec2 rel = xz - g1_warm_bias.zw;
 	float down = dot(rel, vec2(0.70710678, 0.70710678));
 	float right = dot(rel, vec2(0.70710678, -0.70710678));
-	return clamp(0.5 + (n - 0.5) * g1_warm_noise.x + g1_warm_bias.x * down + g1_warm_bias.y * right, 0.0, 1.0);
+	float proc = clamp(0.5 + (n - 0.5) * g1_warm_noise.x + g1_warm_bias.x * down + g1_warm_bias.y * right, 0.0, 1.0);
+	float k;
+	float baked = g1_warm_baked(wp, k);
+	return mix(proc, baked, k);
 }
 
 // Sodium lamp pools on the jittered world lattice (the plates lattice: same hash, same cell): the nearest four cells hold every lamp that can reach.
@@ -144,8 +171,8 @@ float g1_pink_of(vec3 a) {
 
 // The emitted (lit) colour of the scene at `tuv`, linear: what the wet street mirrors.
 vec3 g1_emis_at(vec2 tuv, vec3 lcol) {
-	vec3 a = g1_tonecurve(to_srgb(textureLod(screen_tex, tuv, 0.0).rgb));
-	float lb = dot(g1_tonecurve(to_srgb(textureLod(screen_tex, tuv, g1_light_a.z).rgb)), G1_LUMW);
+	vec3 a = g1_tonecurve(g1_in(textureLod(screen_tex, tuv, 0.0).rgb));
+	float lb = dot(g1_tonecurve(g1_in(textureLod(screen_tex, tuv, g1_light_a.z).rgb)), G1_LUMW);
 	float lite = g1_lite_of(a, lb, g1_pink_of(a));
 	float v = max(max(a.r, a.g), a.b);
 	return to_lin(lcol * (g1_light_b.y + g1_light_b.z * v) * g1_light_b.w) * lite;
@@ -158,7 +185,7 @@ float g1_aces_f(float x) {
 vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float t, float ortho_bu, mat4 ip, mat4 iv) {
 	float sc = vps.y / g1_ref_height;
 	vec3 gp = g1_footprint(uv, 0.0, ip, iv);
-	float wm = g1_warm_at(gp);
+	float wm = g1_warm_at(gp, wp);
 	bool is_bld = here.w > 0.5;
 	bool is_water = !is_bld && abs(here.w - g1_water.x) < g1_water.y;
 	// Debug views: 1 world y, 2 class, 3 warmth, 4 street mask.
@@ -171,11 +198,15 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (g1_debug == 3) {
 		return vec3(wm);
 	}
+	if (g1_debug == 12) {
+		return to_lin(img);
+	}
 	// 1. Tone, warmth tint and lift.
 	vec3 a = g1_tonecurve(img);
 	float lum = dot(a, G1_LUMW);
 	vec3 hsv = g1_hsv(a);
-	bool green = hsv.x > g1_green_hue.x && hsv.x < g1_green_hue.y && hsv.y > g1_street.z;
+	vec3 hsv_b = g1_hsv(g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_street.w).rgb)));
+	bool green = (hsv.x > g1_green_hue.x && hsv.x < g1_green_hue.y && hsv.y > g1_street.z) || (hsv_b.x > g1_green_hue.x && hsv_b.x < g1_green_hue.y && hsv_b.y > g1_street.z);
 	bool street = !is_bld && !is_water && !green;
 	if (g1_debug == 4) {
 		return vec3(street ? 1.0 : 0.0, green ? 1.0 : 0.0, 0.0);
@@ -184,15 +215,21 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	vec3 body = a * tint;
 	body += mix(g1_lift_cool, g1_lift_warm, wm) * (1.0 - lum) * g1_warm_noise.z;
 	// 2. Lights: local contrast over the blurred scene, recoloured by district.
-	vec3 ab = g1_tonecurve(to_srgb(textureLod(screen_tex, uv, g1_light_a.z).rgb));
+	vec3 ab = g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_light_a.z).rgb));
 	float lite = g1_lite_of(a, dot(ab, G1_LUMW), g1_pink_of(a));
 	if (is_water || (g1_off & 128) != 0) {
 		lite = 0.0;
+	}
+	if (g1_debug == 5) {
+		return vec3(lite, dot(ab, G1_LUMW), lum);
 	}
 	vec3 lcol = g1_light_col(wm);
 	vec3 lights = lcol * (g1_light_b.y + g1_light_b.z * hsv.z);
 	vec3 a2 = body * (1.0 - lite) + lights * lite * g1_light_b.w + body * lite * g1_light_c.x;
 	vec3 g = to_lin(clamp(a2, 0.0, 1.0));
+	if (g1_debug == 10) {
+		return g;
+	}
 	// 3. Water: the deep teal mirror.
 	if (is_water) {
 		float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
@@ -209,6 +246,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		if ((g1_off & 2) == 0) {
 			g += mix(g1_gloss_cool, g1_gloss_warm, wm);
 		}
+	}
+	if (g1_debug == 11) {
+		return to_lin(to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b))));
 	}
 	// 5. Wet reflection (level 2): the lights above the pixel smear down onto the street, puddles mirror brighter, a cool sheen toward the top.
 	if (street && g1_level >= 2 && (g1_off & 4) == 0) {
@@ -260,7 +300,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 				float rr = 2.2 * s * sqrt((float(i) + 0.5) / g1_bloom.y);
 				float ang = float(i) * 2.399963;
 				float w = exp(-0.5 * rr * rr / (s * s));
-				vec3 c = g1_tonecurve(to_srgb(textureLod(screen_tex, uv + vec2(cos(ang), sin(ang)) * rr / vps, lod).rgb));
+				vec3 c = g1_tonecurve(g1_in(textureLod(screen_tex, uv + vec2(cos(ang), sin(ang)) * rr / vps, lod).rgb));
 				float l = dot(c, G1_LUMW);
 				acc += lcol * max(l - g1_bloom.x, 0.0) * w;
 				ws += w;

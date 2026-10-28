@@ -140,7 +140,7 @@ func _run() -> void:
 	if _debug > 0:
 		v.post_material().set_shader_parameter(&"g1_debug", _debug)
 		await _settle(10)
-	print("PARITY camera ortho=%s still=%s view=%s" % [v.camera.size, _still, v.size])
+	print("PARITY camera ortho=%s still=%s view=%s map_look=%s band_lock=%s" % [v.camera.size, _still, v.size, v.map_look(), v.band_lock])
 	if _perf:
 		await _run_perf()
 	else:

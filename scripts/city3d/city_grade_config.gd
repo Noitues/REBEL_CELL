@@ -26,6 +26,14 @@ extends Resource
 @export var warm_bias_down_per_bu: float = 0.0016
 @export var warm_bias_right_per_bu: float = -0.00063
 @export var warm_origin_bu: Vector2 = Vector2(-338.7, -124.7)
+## The baked district map (tools/look_parity/bake_warmth.py: the plates warmth field over the plate camera frame) and where that frame stands in the world;
+## outside the frame the procedural field above takes over across `warm_map_feather` (share of the frame).
+@export var warm_map: Texture2D = null
+@export var warm_map_origin_bu: Vector2 = Vector2(-338.7, -124.7)
+@export var warm_map_width_bu: float = 394.59
+@export var warm_map_aspect: float = 0.5625
+@export var warm_map_pitch_deg: float = 40.0
+@export var warm_map_feather: float = 0.08
 @export var warm_tint_cool: Color = Color(0.72, 1.04, 1.14)
 @export var warm_tint_warm: Color = Color(1.22, 0.94, 0.74)
 @export var lift_cool: Color = Color(0.004, 0.022, 0.040)
@@ -52,6 +60,8 @@ extends Resource
 ## The street is any ground-class pixel (not a building, not the outer land) that is not green (park).
 @export var green_hue: Vector2 = Vector2(70.0, 170.0)
 @export var green_sat_min: float = 0.22
+## The mip the park test also reads (a blurred pixel that is green marks the neighbourhood as park).
+@export var green_blur_lod: float = 3.0
 ## Sodium lamp pools on a jittered world lattice: cell BU, share on, sigma BU, the pool wider sigma BU and amplitude.
 @export var lamp_cell_bu: float = 9.0
 @export var lamp_on_above: float = 0.72
@@ -156,6 +166,9 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_warm_weights": warm_noise_weights,
 		&"g1_warm_noise": Vector3(warm_noise_gain, warm_noise_seed, lift_gain),
 		&"g1_warm_bias": Vector4(warm_bias_down_per_bu, warm_bias_right_per_bu, warm_origin_bu.x, warm_origin_bu.y),
+		&"g1_warm_tex": warm_map,
+		&"g1_wmap_a": Vector4(warm_map_origin_bu.x, warm_map_origin_bu.y, warm_map_width_bu, warm_map_aspect),
+		&"g1_wmap_b": Vector3(sin(deg_to_rad(warm_map_pitch_deg)), cos(deg_to_rad(warm_map_pitch_deg)), warm_map_feather if warm_map != null else 0.0),
 		&"g1_tint_cool": _v3(warm_tint_cool),
 		&"g1_tint_warm": _v3(warm_tint_warm),
 		&"g1_lift_cool": _v3(lift_cool),
@@ -166,7 +179,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_pink_hue": pink_hue,
 		&"g1_light_warm": _v3(light_warm),
 		&"g1_light_cool": _v3(light_cool),
-		&"g1_street": Vector4(0.0, 0.0, green_sat_min, 0.0),
+		&"g1_street": Vector4(0.0, 0.0, green_sat_min, green_blur_lod),
 		&"g1_green_hue": green_hue,
 		&"g1_lamp_a": Vector4(lamp_cell_bu, lamp_on_above, lamp_sigma_bu, lamp_pool_sigma_bu),
 		&"g1_lamp_b": Vector4(lamp_pool_amp, lamp_core_gain, lamp_pool_gain, lamp_warm_floor),

@@ -24,7 +24,7 @@ static func apply(post: ShaderMaterial, tier: int, city: CityConfig) -> void:
 	var u := config().uniforms(tier)
 	for k: StringName in u:
 		post.set_shader_parameter(k, u[k])
-	var v := city.map_veil
+	var v := city.map_veil.srgb_to_linear()
 	post.set_shader_parameter(&"g1_veil", Vector4(v.r, v.g, v.b, city.map_veil_alpha))
 
 

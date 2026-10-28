@@ -64,7 +64,7 @@ def band_metrics(a):
     tot = max(float(warm.sum() + cool.sum()), 1e-9)
     out["warm"] = float(warm.sum() / tot)
     out["cool"] = float(cool.sum() / tot)
-    lit = lum > LIGHT_THR
+    lit = ndi.gaussian_filter(lum, 1.0) > LIGHT_THR
     lab, n = ndi.label(lit)
     out["light_points"] = int(n)
     out["light_area"] = float(lit.mean())
