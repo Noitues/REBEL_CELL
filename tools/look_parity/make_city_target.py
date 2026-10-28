@@ -1,6 +1,6 @@
 """Builds the city-only graded target: the offline plate pipeline (P3 scripts, read only) run on the Godot raid capture with NO beams, UI or pressure layers.
 That is what the live city has to match per band, without the HUD, beams, rings and tiles the plates add on top. Written as a file on purpose (no python from stdin).
-usage: python make_city_target.py <out.png>   (needs the P3 work dir D:/rc_scratch/tide_concepts/p3_work)"""
+usage: python make_city_target.py <out.png> [beat]   (beat: add that plate beat's Blender light-spill layer, the beams' light on the city, but none of the beams, UI or pressure layers)   (needs the P3 work dir D:/rc_scratch/tide_concepts/p3_work)"""
 import sys
 
 sys.dont_write_bytecode = True
@@ -32,6 +32,9 @@ def main() -> None:
     img = C.haze(img, strength=0.18) + shaft
     refl = P3.wet2(r["emis"] * 0.8 + sg["emis"] * 0.7 + hp["emis"] * 0.6, r["wet"], k=1.0)
     img = img + refl
+    if len(sys.argv) > 2:
+        lay = C.layers(sys.argv[2], passes=('spill',))
+        img = img + lay['spill'][..., :3]
     em2 = np.maximum(r["emis"] + sg["emis"] + hp["emis"] - 0.35, 0)
     img = img + C.bloom(em2) * 0.5
     glow = C.blur(em2.mean(-1), 16)

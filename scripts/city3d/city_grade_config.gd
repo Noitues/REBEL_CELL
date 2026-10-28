@@ -34,6 +34,10 @@ extends Resource
 @export var warm_map_aspect: float = 0.5625
 @export var warm_map_pitch_deg: float = 40.0
 @export var warm_map_feather: float = 0.08
+## The baked light spill (tools/look_parity/bake_spill.py: the plates blue ambient and light bleed over the same frame), its gain, and what it is outside the frame.
+@export var spill_map: Texture2D = null
+@export var spill_gain: float = 1.0
+@export var spill_fallback: Color = Color(0.0174, 0.0221, 0.0711)
 @export var warm_tint_cool: Color = Color(0.72, 1.04, 1.14)
 @export var warm_tint_warm: Color = Color(1.22, 0.94, 0.74)
 @export var lift_cool: Color = Color(0.004, 0.022, 0.040)
@@ -146,6 +150,36 @@ extends Resource
 @export var ref_height: float = 1080.0
 
 
+@export_group("Plate lights")
+## Light features laid out in the plate camera frame (px of the 1920x1080 plate; world-anchored through the frame mapping like the baked maps): the warm
+## glow on the buildings round the hero light, the HOME beacon column and the rooftop searchlight cones of the first four hero towers (P3 shafts).
+@export var hero_px: Vector2 = Vector2(1428.0, 640.0)
+@export var hero_radius_px: float = 120.0
+@export var hero_aspect: float = 1.4
+@export var hero_gain: float = 0.9
+@export var hero_add: float = 0.12
+@export var hero_color: Color = Color(0.9, 0.35, 0.1)
+@export var beacon_px: Vector2 = Vector2(355.8, 788.2)
+@export var beacon_len_px: float = 420.0
+@export var beacon_width_px: Vector2 = Vector2(18.0, 40.0)
+@export var beacon_pow: float = 1.4
+@export var beacon_gain: float = 0.14
+@export var beacon_color: Color = Color(1.0, 0.86, 0.66)
+@export var shaft_k: float = 0.7
+@export var cone_px: Array[Vector2] = [Vector2(595.6, 228.0), Vector2(1145.0, 585.0), Vector2(265.0, 729.0), Vector2(1251.6, 143.0)]
+@export var cone_colors: Array[Color] = [Color(0.78, 0.92, 1.0), Color(1.0, 0.48, 0.14), Color(0.12, 0.85, 0.62), Color(0.78, 0.92, 1.0)]
+@export var cone_angle: Vector2 = Vector2(0.30, 0.10)
+@export var cone_len_px: float = 330.0
+@export var cone_width: Vector2 = Vector2(3.0, 0.16)
+@export var cone_gain: float = 0.10
+@export var cone_fall: float = 1.2
+@export var cone_noise_cell_px: float = 30.0
+## The lamp pools also light what stands next to the street: walls and props within `lamp_wall_height_bu` of the street level `lamp_street_y_bu`, at `lamp_wall_gain` of the street pool.
+@export var lamp_wall_gain: float = 1.0
+@export var lamp_wall_height_bu: float = 8.0
+@export var lamp_street_y_bu: float = 3.0
+
+
 @export_group("Facades")
 ## The plates lit hero facades and wordless signs (CityFacadeLook): quads `facade_lift_bu` off the wall, drawn at render priority `facade_priority` (after the post).
 @export var facades_on: bool = true
@@ -194,6 +228,8 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_warm_tex": warm_map,
 		&"g1_wmap_a": Vector4(warm_map_origin_bu.x, warm_map_origin_bu.y, warm_map_width_bu, warm_map_aspect),
 		&"g1_wmap_b": Vector3(sin(deg_to_rad(warm_map_pitch_deg)), cos(deg_to_rad(warm_map_pitch_deg)), warm_map_feather if warm_map != null else 0.0),
+		&"g1_spill_tex": spill_map,
+		&"g1_spill": Vector4(spill_fallback.r, spill_fallback.g, spill_fallback.b, spill_gain if spill_map != null else 0.0),
 		&"g1_tint_cool": _v3(warm_tint_cool),
 		&"g1_tint_warm": _v3(warm_tint_warm),
 		&"g1_lift_cool": _v3(lift_cool),
@@ -236,6 +272,17 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_finish_a": Vector4(vignette, vignette_from, vignette_pow, fringe_px),
 		&"g1_finish_b": Vector4(fringe_from, grain, scan, scan_every_px),
 		&"g1_ref_height": ref_height,
+		&"g1_hero_a": Vector4(hero_px.x, hero_px.y, hero_radius_px, hero_aspect),
+		&"g1_hero_b": Vector4(hero_gain, hero_add, 0.0, 0.0),
+		&"g1_hero_color": _v3(hero_color),
+		&"g1_beacon_a": Vector4(beacon_px.x, beacon_px.y, beacon_len_px, beacon_gain * shaft_k),
+		&"g1_beacon_b": Vector3(beacon_width_px.x, beacon_width_px.y, beacon_pow),
+		&"g1_beacon_color": _v3(beacon_color),
+		&"g1_cone_pos": _cone_pos(),
+		&"g1_cone_col": _cone_col(),
+		&"g1_cone_a": Vector4(cone_angle.x, cone_angle.y, cone_len_px, cone_gain * shaft_k),
+		&"g1_cone_b": Vector4(cone_width.x, cone_width.y, cone_fall, cone_noise_cell_px),
+		&"g1_lamp_wall": Vector3(lamp_wall_gain, lamp_wall_height_bu, lamp_street_y_bu),
 	}
 
 
@@ -250,3 +297,18 @@ func facade_uniforms() -> Dictionary:
 		&"aces": aces, &"aces_de": Vector3(aces_de.x, aces_de.y, exposure),
 		&"border_bu": facade_ink_bu,
 	}
+
+
+func _cone_pos() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 4:
+		out.append(cone_px[i] if i < cone_px.size() else Vector2(-9999.0, -9999.0))
+	return out
+
+
+func _cone_col() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i in 4:
+		var c: Color = cone_colors[i] if i < cone_colors.size() else Color.BLACK
+		out.append(Vector3(c.r, c.g, c.b))
+	return out

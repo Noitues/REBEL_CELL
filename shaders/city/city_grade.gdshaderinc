@@ -17,6 +17,8 @@ uniform vec3 g1_warm_weights = vec3(0.5, 0.3, 0.2);
 uniform vec3 g1_warm_noise = vec3(1.32, 11.0, 1.2);
 uniform vec4 g1_warm_bias = vec4(0.0016, -0.00063, -338.7, -124.7);
 uniform sampler2D g1_warm_tex : filter_linear, repeat_disable;
+uniform sampler2D g1_spill_tex : filter_linear, repeat_disable;
+uniform vec4 g1_spill = vec4(0.0174, 0.0221, 0.0711, 0.0);
 uniform vec4 g1_wmap_a = vec4(-338.7, -124.7, 394.59, 0.5625);
 uniform vec3 g1_wmap_b = vec3(0.643, 0.766, 0.0);
 uniform vec3 g1_tint_cool = vec3(0.72, 1.04, 1.14);
@@ -61,6 +63,17 @@ uniform vec3 g1_aces_de = vec3(0.59, 0.14, 1.0);
 uniform vec4 g1_finish_a = vec4(0.34, 0.5, 1.6, 1.6);
 uniform vec4 g1_finish_b = vec4(0.72, 0.012, 0.04, 3.0);
 uniform float g1_ref_height = 1080.0;
+uniform vec4 g1_hero_a = vec4(1428.0, 640.0, 120.0, 1.4);
+uniform vec4 g1_hero_b = vec4(0.9, 0.12, 0.0, 0.0);
+uniform vec3 g1_hero_color = vec3(0.9, 0.35, 0.1);
+uniform vec4 g1_beacon_a = vec4(355.8, 788.2, 420.0, 0.1);
+uniform vec3 g1_beacon_b = vec3(18.0, 40.0, 1.4);
+uniform vec3 g1_beacon_color = vec3(1.0, 0.86, 0.66);
+uniform vec2 g1_cone_pos[4];
+uniform vec3 g1_cone_col[4];
+uniform vec4 g1_cone_a = vec4(0.3, 0.1, 330.0, 0.07);
+uniform vec4 g1_cone_b = vec4(3.0, 0.16, 1.2, 30.0);
+uniform vec3 g1_lamp_wall = vec3(1.0, 8.0, 3.0);
 
 const vec3 G1_LUMW = vec3(0.2126, 0.7152, 0.0722);
 
@@ -113,14 +126,26 @@ vec3 g1_footprint(vec2 uv, float y0, mat4 ip, mat4 iv) {
 	return w - d * ((w.y - y0) / min(d.y, -0.0001));
 }
 
-// The baked district map at world point `wp`: the point is projected through the plate camera frame the map was baked over.
-float g1_warm_baked(vec3 wp, out float k) {
+// The plate camera frame (the baked maps cover it): the map uv of world point `wp` and the share (0 at the frame edge, 1 inside) the maps still count.
+vec2 g1_plate_uv(vec3 wp, out float k) {
 	vec2 rel = wp.xz - g1_wmap_a.xy;
 	float up = -dot(rel, vec2(0.70710678, 0.70710678)) * g1_wmap_b.x + wp.y * g1_wmap_b.y;
 	vec2 tuv = vec2(dot(rel, vec2(0.70710678, -0.70710678)) / g1_wmap_a.z + 0.5, 0.5 - up / (g1_wmap_a.z * g1_wmap_a.w));
 	vec2 e = min(tuv, vec2(1.0) - tuv);
 	k = g1_wmap_b.z > 0.0 ? clamp(min(e.x, e.y) / g1_wmap_b.z, 0.0, 1.0) : 0.0;
-	return texture(g1_warm_tex, tuv).r;
+	return tuv;
+}
+
+float g1_warm_baked(vec3 wp, out float k) {
+	return texture(g1_warm_tex, g1_plate_uv(wp, k)).r;
+}
+
+// The baked light spill at `wp` (linear): the plate layer inside the frame, its mean outside.
+vec3 g1_spill_at(vec3 wp) {
+	float k;
+	vec2 tuv = g1_plate_uv(wp, k);
+	vec3 baked = pow(texture(g1_spill_tex, tuv).rgb, vec3(2.2)) * 2.0;
+	return mix(g1_spill.rgb, baked, k) * g1_spill.w;
 }
 
 float g1_warm_at(vec3 gp, vec3 wp) {
@@ -182,6 +207,31 @@ float g1_aces_f(float x) {
 	return clamp((x * (g1_aces.x * x + g1_aces.y)) / (x * (g1_aces.z * x + g1_aces_de.x) + g1_aces_de.y), 0.0, 1.0);
 }
 
+// The beacon column over HOME and the rooftop searchlight cones (P3 shafts), additive linear, in plate-frame pixels `pp` (1920 x 1080).
+vec3 g1_shafts(vec2 pp) {
+	vec3 o = vec3(0.0);
+	vec2 hp = g1_beacon_a.xy;
+	float t = clamp((hp.y - pp.y) / g1_beacon_a.z, 0.0, 1.0);
+	float wd = g1_beacon_b.x + g1_beacon_b.y * t;
+	float dust = 0.6 + 0.6 * (vnoise(pp / 26.0 + 20.0) * 0.7 + 0.3);
+	float col = exp(-pow((pp.x - hp.x) / wd, 2.0)) * pow(1.0 - t, g1_beacon_b.z) * step(pp.y, hp.y) * dust;
+	o += g1_beacon_color * col * g1_beacon_a.w;
+	for (int j = 0; j < 4; j++) {
+		vec2 sp = g1_cone_pos[j];
+		for (int sgn = 0; sgn < 2; sgn++) {
+			float ang = (sgn == 0 ? -1.0 : 1.0) * (g1_cone_a.x + g1_cone_a.y * float(j % 2));
+			vec2 u = vec2(sin(ang), -cos(ang));
+			vec2 d = pp - sp;
+			float along = dot(d, u);
+			float perp = abs(d.x * u.y - d.y * u.x);
+			float wdt = g1_cone_b.x + along * g1_cone_b.y;
+			float c = exp(-pow(perp / wdt, 2.0)) * pow(clamp(1.0 - along / g1_cone_a.z, 0.0, 1.0), g1_cone_b.z) * step(0.0, along) * step(along, g1_cone_a.z);
+			o += g1_cone_col[j] * c * g1_cone_a.w * (0.7 + 0.5 * vnoise(pp / g1_cone_b.w + float(j) * 7.0 + 40.0));
+		}
+	}
+	return o;
+}
+
 vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float t, float ortho_bu, mat4 ip, mat4 iv) {
 	float sc = vps.y / g1_ref_height;
 	vec3 gp = g1_footprint(uv, 0.0, ip, iv);
@@ -230,6 +280,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (g1_debug == 10) {
 		return g;
 	}
+	float kf0;
 	// 3. Water: the deep teal mirror.
 	if (is_water) {
 		float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
@@ -246,6 +297,17 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		if ((g1_off & 2) == 0) {
 			g += mix(g1_gloss_cool, g1_gloss_warm, wm);
 		}
+	}
+	if (!street && !is_water && (g1_off & 1) == 0) {
+		float hh = max(wp.y - g1_lamp_wall.z, 0.0) / g1_lamp_wall.y;
+		float wk2 = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
+		g += g1_lamp_color * (g1_lamp_at(wp.xz, g1_lamp_a.w) * g1_lamp_b.x * g1_lamp_b.z * wk2 * g1_lamp_wall.x * exp(-hh * hh));
+	}
+	if (is_bld) {
+		vec2 hpp = g1_plate_uv(wp, kf0) * vec2(1920.0, 1080.0);
+		float hd = length(vec2(hpp.x - g1_hero_a.x, (hpp.y - g1_hero_a.y) * g1_hero_a.w)) / g1_hero_a.z;
+		float hk = exp(-hd * hd) * kf0;
+		g = g * (1.0 + g1_hero_b.x * hk) + g1_hero_color * (g1_hero_b.y * hk);
 	}
 	if (g1_debug == 11) {
 		return to_lin(to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b))));
@@ -284,6 +346,13 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	float hz = pow(far, g1_haze.y) * g1_haze.x * (0.65 + 0.7 * clamp(vnoise(gp.xz / g1_warm_cells.x + 9.0), 0.0, 1.0) * 1.0);
 	if ((g1_off & 64) == 0) {
 		g = g * (1.0 - hz * g1_haze.z) + g1_haze_color * hz * g1_haze.w;
+	}
+	float kf;
+	vec2 ptuv = g1_plate_uv(wp, kf);
+	vec2 pp = ptuv * vec2(1920.0, 1080.0);
+	g += g1_spill_at(wp);
+	if (g1_level >= 2) {
+		g += g1_shafts(pp) * kf;
 	}
 	// 7. Bloom of the lit pixels (level 2).
 	if (g1_level >= 2 && (g1_off & 8) == 0) {
