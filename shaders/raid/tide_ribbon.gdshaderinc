@@ -19,6 +19,11 @@ uniform float emit = 2.2;
 uniform float glow_emit = 0.9;
 uniform float ghost_alpha = 0.4;
 uniform float tele_dash_bu = 5.0;
+// Neon look (the plates beams): the white-hot share of the core line, the ink under-stroke width (BU), the additive halo gain and how far the core stays hot.
+uniform float hot_core = 0.9;
+uniform float ink_under_bu = 0.35;
+uniform float halo_gain = 1.0;
+uniform float hot_width = 0.45;
 
 float stripe(float x, float width) {
 	return smoothstep(0.0, 0.08, x) * (1.0 - smoothstep(width - 0.08, width, x));
@@ -46,28 +51,25 @@ vec4 ribbon(float u, float v, bool ghost) {
 	if (u > s_head) {
 		if (av > core_bu) { return vec4(0.0); }
 		float on = step(fract(u / (tele_dash_bu * 2.0)), 0.5);
-		return vec4(beam_col * emit * 0.6 * gain, tele_alpha * on * (ghost ? ghost_alpha : 1.0));
+		return vec4(beam_col * emit * 0.6 * gain, tele_alpha * on);
 	}
 	float behind = s_head - u;
 	float kw = clamp(behind / wake_bu, 0.0, 1.0);
 	float bright = mix(wake_head, wake_tail, 1.0 - pow(1.0 - kw, 2.0)) * gain;
 	bright *= 1.0 + 0.8 * (1.0 - smoothstep(0.0, 6.0, behind));
-	if (ghost) {
-		if (av > core_bu * 1.2) { return vec4(0.0); }
-		float gp = ribbon_pattern(u, v);
-		vec3 gcol = mix(beam_col * 0.35 * bright, beam_col * emit * bright, gp);
-		gcol = mix(gcol, ink_col, smoothstep(core_bu * 0.85, core_bu * 1.1, av));
-		return vec4(gcol, ghost_alpha);
-	}
 	if (av <= core_bu) {
 		float p = ribbon_pattern(u, v);
 		vec3 lit = beam_col * emit * bright;
 		vec3 dark = pattern == 2 ? ink_col : beam_col * 0.22 * bright;
-		return vec4(mix(dark, lit, p), 1.0);
+		vec3 c = mix(dark, lit, p);
+		// The white-hot centre line of the neon, over the lit part of the pattern.
+		float hot = (1.0 - smoothstep(0.0, hot_width * core_bu, av)) * hot_core * p;
+		return vec4(c + vec3(hot) * bright, 1.0);
 	}
-	if (av <= casing_bu) {
-		return vec4(ink_col, 0.92);
+	if (av <= core_bu + ink_under_bu) {
+		return vec4(ink_col, 0.9);
 	}
-	float g = 1.0 - smoothstep(casing_bu, glow_bu, av);
-	return vec4(beam_col * glow_emit * bright, g * g * 0.5);
+	// The halo: additive (negative alpha marks it), a soft falloff out to the glow width.
+	float g = 1.0 - smoothstep(core_bu, glow_bu, av);
+	return vec4(beam_col * glow_emit * halo_gain * bright * g * g, -1.0);
 }

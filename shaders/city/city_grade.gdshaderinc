@@ -18,6 +18,8 @@ uniform vec2 g1_park = vec2(0.3, 0.05);
 uniform vec3 g1_park_gain = vec3(1.0);
 // Blue-violet hue rotation of the final picture: x degrees (negative = toward blue), y .. z the hue range (deg) it acts on, softly edged by w deg.
 uniform vec4 g1_hue = vec4(-6.0, 232.0, 330.0, 12.0);
+// How much of the rotation the warm districts keep (0 = none: their violet bodies stay).
+uniform float g1_hue_warm = 1.0;
 // Surface smoothing before the grade (x radius px at 1080 high, y luma sigma in display values, z view-depth tolerance BU, w taps): the toon spill dither and band stipple on a face
 // become the plates smooth Blender shading, while ink edges, lit outlines and windows (large luma steps, other normals, other depths) stay as drawn.
 uniform vec4 g1_clean = vec4(2.2, 0.06, 1.5, 12.0);
@@ -287,12 +289,13 @@ vec3 g1_hsv2rgb(vec3 c) {
 	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
 }
 
-vec3 g1_hue_rot(vec3 d) {
+vec3 g1_hue_rot(vec3 d, float wm) {
 	if (g1_hue.x == 0.0) {
 		return d;
 	}
 	vec3 h = g1_hsv(d);
 	float k = smoothstep(g1_hue.y - g1_hue.w, g1_hue.y, h.x) * (1.0 - smoothstep(g1_hue.z, g1_hue.z + g1_hue.w, h.x));
+	k *= mix(1.0, g1_hue_warm, wm);
 	return g1_hsv2rgb(vec3(mod(h.x + g1_hue.x * k + 360.0, 360.0), h.y, h.z));
 }
 
@@ -511,7 +514,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	// 9. Filmic tone map, vignette, grain, scanlines (display).
 	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
-	d = g1_hue_rot(d);
+	d = g1_hue_rot(d, wm);
 	if (!g1_finish_2d) {
 		vec2 q = (uv - 0.5) * 2.0;
 		float vd = length(q);

@@ -28,6 +28,7 @@ extends Resource
 @export var hue_shift_deg: float = -6.0
 @export var hue_range: Vector2 = Vector2(232.0, 330.0)
 @export var hue_soft_deg: float = 12.0
+@export var hue_warm_keep: float = 1.0
 
 @export_group("Canopy")
 ## Colour gain on the park tree domes (linear).
@@ -261,6 +262,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_hue": Vector4(hue_shift_deg, hue_range.x, hue_range.y, hue_soft_deg),
 		&"g1_park": Vector2(park_class_rough, 0.05),
 		&"g1_park_gain": _v3(park_gain),
+		&"g1_hue_warm": hue_warm_keep,
 		&"g1_tone": Vector3(saturation, contrast, dim),
 		&"g1_warm_cells": warm_noise_cells_bu,
 		&"g1_warm_weights": warm_noise_weights,

@@ -1063,17 +1063,32 @@ static func fracture_star(ci: CanvasItem, p: Vector2, ring_r: float, f: float) -
 	var fade := 1.0 - clampf((f - float(lk.home_flash_f + lk.home_hold_f)) / float(lk.home_decay_f), 0.0, 1.0)
 	if fade <= 0.0:
 		return
+	var reach := ring_r * lk.home_star_k
+	var spokes: Array = []
 	for i in lk.home_star_spokes:
 		var ang := TAU * (float(i) / float(lk.home_star_spokes) + 0.03 * sin(float(i) * 12.9898))
-		var ln := (ring_r * lk.home_star_k) * grow * (0.45 + 0.55 * fposmod(sin(float(i) * 78.233) * 43758.5, 1.0))
-		var d := Vector2.from_angle(ang)
+		var ln := reach * grow * (0.45 + 0.55 * fposmod(sin(float(i) * 78.233) * 43758.5, 1.0))
+		spokes.append([Vector2.from_angle(ang), ln])
+	# Thick gold rays under everything (the plates blurred orange streaks), then the thin black spokes.
+	for sp in spokes:
+		var d: Vector2 = sp[0]
+		var ln: float = sp[1]
 		var n := Vector2(-d.y, d.x)
-		var base := p + d * (ring_r * lk.home_star_k) * 0.12
-		var tip := p + d * ln
-		var sw := ring_r * lk.home_star_w
-		ci.draw_colored_polygon(PackedVector2Array([base + n * sw, tip, base - n * sw]), Color(HOME_HIT, fade))
-		ci.draw_line(base, p + d * ln * 0.55, Color(HOME_WHITE, fade), maxf(2.0, sw * 0.6))
-	ci.draw_circle(p, (ring_r * lk.home_star_k) * 0.14 * (0.5 + 0.5 * grow), Color(1.0, 1.0, 1.0, fade))
+		var sw := ring_r * lk.home_star_w * lk.home_star_gold_w_k
+		var base := p + d * reach * 0.1
+		ci.draw_colored_polygon(PackedVector2Array([base + n * sw, p + d * ln, base - n * sw]), Color(HOME_HIT, fade * lk.home_star_gold_alpha))
+	for sp in spokes:
+		var d: Vector2 = sp[0]
+		ci.draw_line(p + d * reach * 0.12, p + d * (sp[1] as float) * lk.home_star_black_len_k, Color(HEAD_INK, fade * lk.home_star_black_alpha), 1.5)
+	# The cream star polygon: alternating inner / outer points, the outer ones following the spoke lengths.
+	var pts := PackedVector2Array()
+	for sp in spokes:
+		var d: Vector2 = sp[0]
+		var a_in := d.rotated(-PI / float(lk.home_star_spokes))
+		pts.append(p + a_in * reach * lk.home_star_cream_k.x * grow)
+		pts.append(p + d * (sp[1] as float) * lk.home_star_cream_k.y)
+	ci.draw_colored_polygon(pts, Color(1.0, 0.93, 0.74, fade))
+	ci.draw_circle(p, reach * lk.home_star_core_k * (0.5 + 0.5 * grow), Color(1.0, 1.0, 1.0, fade))
 
 
 ## The ticks of the HOME ring a hit throws: the `home_ticks_thrown` slots nearest `arrive` (rad, the direction of the beam's arrival), sorted by slot.

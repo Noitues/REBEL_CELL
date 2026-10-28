@@ -100,6 +100,11 @@ const CONFIG_PATH := "res://content/config/tide_look.tres"
 @export var ribbon_emit: float = 1.3
 @export var ribbon_glow_emit: float = 0.9
 @export var ribbon_e_gain: float = 0.7
+## Neon look of the 3D ribbon (G1, the plates beams): the white-hot core line, the ink under-stroke width (BU), the additive halo gain and the hot line width (share of the core).
+@export var ribbon_hot_core: float = 0.9
+@export var ribbon_ink_under_bu: float = 0.35
+@export var ribbon_halo_gain: float = 1.0
+@export var ribbon_hot_width: float = 0.45
 ## The head sprite: size (px), the E head's scale, the ink halo drawn above a flash (px), the glow alpha.
 @export var head_px: float = 44.0
 @export var head_e_scale: float = 0.852
@@ -127,6 +132,13 @@ const CONFIG_PATH := "res://content/config/tide_look.tres"
 @export var home_star_k: float = 1.35
 @export var home_star_w: float = 0.05
 @export var home_star_spokes: int = 18
+## The plates burst (G1): a cream star polygon (inner / outer radius shares of the star reach), thick gold rays (width x the spoke width), thin black spokes (alpha, length x the spoke).
+@export var home_star_cream_k: Vector2 = Vector2(0.32, 0.8)
+@export var home_star_gold_w_k: float = 2.4
+@export var home_star_gold_alpha: float = 0.6
+@export var home_star_black_alpha: float = 0.9
+@export var home_star_black_len_k: float = 1.25
+@export var home_star_core_k: float = 0.3
 @export var home_ring_ticks: int = 50
 @export var home_ticks_thrown: int = 6
 @export var home_ring_bu: float = 22.0
@@ -189,7 +201,7 @@ func validate() -> PackedStringArray:
 		if float(get(f)) < 1.0:
 			errs.append("%s must be >= 1" % f)
 	for f in ["daemon_cruise_bu_f", "daemon_corner_ref_deg", "daemon_corner_cap", "ribbon_core_bu", "ribbon_casing_bu", "ribbon_period_bu", "head_px", "home_ring_bu", "shield_r",
-			"home_star_k", "home_star_w", "head_e_scale"]:
+			"home_star_k", "home_star_w", "head_e_scale", "ribbon_hot_core", "ribbon_halo_gain", "ribbon_hot_width", "home_star_gold_w_k", "home_star_gold_alpha", "home_star_black_alpha", "home_star_black_len_k", "home_star_core_k"]:
 		if float(get(f)) <= 0.0:
 			errs.append("%s must be > 0" % f)
 	for f in ["reduce_flash_cap_alpha", "ribbon_telegraph_alpha", "ribbon_ghost_alpha", "head_glow_alpha", "shield_flash_alpha", "home_dim", "home_dim_reduce",
