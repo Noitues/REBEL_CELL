@@ -9,6 +9,21 @@ uniform int g1_level = 0;
 uniform int g1_debug = 0;
 // Look-dev A/B: a bit mask that switches stages off (1 lamps, 2 gloss, 4 reflection, 8 bloom, 16 rain, 32 sheen, 64 haze, 128 lights, 256 finish).
 uniform int g1_off = 0;
+// 0 = the generated ambient / bounce model (any seed, any camera); 1 = the fitted plate maps (district warmth map, fitted spill) for this seed and the plate camera: the A/B debug toggle.
+uniform float g1_baked = 0.0;
+// 1 when the plates seed-bound light features (hero glow, HOME beacon, rooftop cones) belong to this city (CityFacadeLook's seed), else 0.
+uniform float g1_plate_lights = 0.0;
+// The ambient model (linear): colours of an up-facing surface, a wall, the sea, the sky fill that climbs with height; x gain, y sky height BU, z lamp bounce sigma BU, w lamp bounce amplitude.
+uniform vec3 g1_amb_up = vec3(0.020, 0.030, 0.100);
+uniform vec3 g1_amb_wall = vec3(0.008, 0.018, 0.080);
+// The same two surfaces in a warm (sodium) district: the bounce takes the district's tint.
+uniform vec3 g1_amb_up_w = vec3(0.045, 0.038, 0.050);
+uniform vec3 g1_amb_wall_w = vec3(0.016, 0.014, 0.035);
+uniform vec3 g1_amb_water = vec3(0.0, 0.017, 0.097);
+uniform vec3 g1_amb_sky = vec3(0.006, 0.012, 0.030);
+uniform vec4 g1_amb_a = vec4(1.0, 30.0, 3.5, 0.5);
+// x lamp bounce reach up a wall (BU), y share of the bounce an up-facing surface gets.
+uniform vec2 g1_amb_b = vec2(10.0, 1.0);
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
 uniform bool g1_finish_2d = false;
 // The toon ink under the grade: x alpha multiplier, y wobble multiplier (the plates edges are thin and clean).
@@ -181,7 +196,7 @@ float g1_warm_at(vec3 gp, vec3 wp) {
 	float proc = clamp(0.5 + (n - 0.5) * g1_warm_noise.x + g1_warm_bias.x * down + g1_warm_bias.y * right, 0.0, 1.0);
 	float k;
 	float baked = g1_warm_baked(wp, k);
-	return mix(proc, baked, k);
+	return mix(proc, baked, k * g1_baked);
 }
 
 // Sodium lamp pools on the jittered world lattice: the plates lattice, baked (tools/look_parity/bake_lamps.py), one texel per cell (R, G the jitter, B on); the
@@ -203,6 +218,25 @@ float g1_lamp_at(vec2 xz, float sigma) {
 		vec2 lp = vec2((c.x + 0.2 + 0.6 * t.r) * cell, (c.y + 0.2 + 0.6 * t.g) * cell);
 		vec2 d = xz - lp;
 		o = max(o, exp(-dot(d, d) / (2.0 * sigma * sigma)) * step(0.5, t.b));
+	}
+	return o;
+}
+
+// The generated ambient / bounce light of a surface at world point `wp` with world normal `nw` (linear, added before the tone map): a cool sky fill (up-facing surfaces more, walls
+// less, the sea its own), a sky term that grows with height, and the street lamps' soft bounce: the same world lamp lattice as the pools, with a wide sigma, tinted sodium by the district
+// warmth, falling off up a wall. It reads the world only, so it follows any seed and any camera.
+vec3 g1_ambient(vec3 wp, vec3 nw, float wm, bool is_water) {
+	float up = clamp(nw.y, 0.0, 1.0);
+	vec3 a = is_water ? g1_amb_water : mix(mix(g1_amb_wall, g1_amb_up, up), mix(g1_amb_wall_w, g1_amb_up_w, up), wm);
+	if (!is_water) {
+		a += g1_amb_sky * smoothstep(0.0, g1_amb_a.y, wp.y);
+	}
+	vec3 o = a * g1_amb_a.x;
+	if (!is_water && g1_amb_a.w > 0.0) {
+		float lp = g1_lamp_at(wp.xz, g1_amb_a.z);
+		float reach = mix(exp(-max(wp.y, 0.0) / max(g1_amb_b.x, 0.001)), g1_amb_b.y, up);
+		float wk = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
+		o += g1_lamp_color * lp * reach * wk * g1_amb_a.w;
 	}
 	return o;
 }
@@ -400,7 +434,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (is_bld) {
 		vec2 hpp = g1_plate_uv(wp, kf0) * vec2(1920.0, 1080.0);
 		float hd = length(vec2(hpp.x - g1_hero_a.x, (hpp.y - g1_hero_a.y) * g1_hero_a.w)) / g1_hero_a.z;
-		float hk = exp(-hd * hd) * kf0;
+		float hk = exp(-hd * hd) * kf0 * g1_plate_lights;
 		g = g * (1.0 + g1_hero_b.x * hk) + g1_hero_color * (g1_hero_b.y * hk);
 	}
 	if (g1_debug == 11) {
@@ -466,12 +500,20 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	float kf;
 	vec2 ptuv = g1_plate_uv(wp, kf);
 	vec2 pp = ptuv * vec2(1920.0, 1080.0);
-	g += g1_spill_at(wp);
+	vec3 nw = normalize((iv * vec4(here.xyz, 0.0)).xyz);
+	if (g1_debug == 15) {
+		return vec3(clamp(nw.y, 0.0, 1.0));
+	}
+	if (g1_baked > 0.5) {
+		g += g1_spill_at(wp);
+	} else {
+		g += g1_ambient(wp, nw, wm, is_water);
+	}
 	if (g1_debug == 14) {
 		return max(g, vec3(0.0));
 	}
 	if (g1_level >= 2) {
-		g += g1_shafts(pp) * kf;
+		g += g1_shafts(pp) * kf * g1_plate_lights;
 	}
 	// 7. Bloom of the lit pixels (level 2).
 	if (g1_level >= 3 && (g1_off & 8) == 0) {

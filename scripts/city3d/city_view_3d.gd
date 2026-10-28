@@ -1545,6 +1545,8 @@ func _build_facades() -> void:
 	if not can_render():
 		return
 	facades = CityFacadeLook.build(city_seed, int(quality.get("tier", 0)))
+	if _post != null:
+		_post.set_shader_parameter(&"g1_plate_lights", 1.0 if facades != null else 0.0)
 	if facades != null:
 		add_to_layer(&"props", facades)
 

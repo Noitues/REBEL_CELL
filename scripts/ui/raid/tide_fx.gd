@@ -990,11 +990,11 @@ static func glow(ci: CanvasItem, c: Vector2, r: float, col: Color, a: float, squ
 
 
 ## The beam head `t` at `p` pointing `heading` (rad, 0 = screen right), alpha `a`. `halo` > 0 draws an ink halo of that many px under it (the head redrawn above a flash).
-static func head(ci: CanvasItem, t: String, p: Vector2, heading: float, a: float = 1.0, halo: float = 0.0) -> void:
+static func head(ci: CanvasItem, t: String, p: Vector2, heading: float, a: float = 1.0, halo: float = 0.0, scale: float = 1.0) -> void:
 	var lk := look()
 	var tex := head_texture(t)
 	var col := type_color(t)
-	var px := lk.head_px * (lk.head_e_scale if t == "E" else 1.0)
+	var px := lk.head_px * (lk.head_e_scale if t == "E" else 1.0) * scale
 	var side := px * HEAD_VIEW_U / HEAD_FOOT_U
 	if tex == null:
 		type_shape(ci, p, t, px * 0.4, Color(col, a))
@@ -1096,6 +1096,8 @@ static func fracture_star(ci: CanvasItem, p: Vector2, ring_r: float, f: float) -
 		pts.append(p + a_in * reach * lk.home_star_cream_k.x * grow)
 		pts.append(p + d * (sp[1] as float) * lk.home_star_cream_k.y)
 	ci.draw_colored_polygon(pts, Color(1.0, 0.93, 0.74, fade * lk.home_star_cream_alpha))
+	if lk.home_flare_alpha > 0.0:
+		glow(ci, p, reach * lk.home_flare_r_k, Color(1.0, 0.97, 0.88), lk.home_flare_alpha * fade, lk.iso_squash)
 	ci.draw_circle(p, reach * lk.home_star_core_k * (0.5 + 0.5 * grow), Color(1.0, 1.0, 1.0, fade))
 
 
@@ -1205,7 +1207,7 @@ static func shock_ring(ci: CanvasItem, c: Vector2, r: float, f: float, reduce: b
 	var life := float(lk.home_shock_f + lk.home_hold_f)
 	var fade := 1.0 - clampf(f / life, 0.0, 1.0)
 	var k := 1.2 if reduce else 1.0 + 0.6 * (1.0 - pow(1.0 - clampf(f / float(lk.home_shock_f), 0.0, 1.0), 4.0))
-	var a := fade * (clampf(f / 4.0, 0.0, 1.0) if reduce else 1.0)
+	var a := fade * (clampf(f / 4.0, 0.0, 1.0) if reduce else 1.0) * lk.home_shock_alpha
 	ci.draw_set_transform(c, 0.0, Vector2(1.0, lk.iso_squash))
 	ci.draw_arc(Vector2.ZERO, r * k, 0.0, TAU, 72, Color(HEAD_INK, 0.7 * a), r * lk.home_ring_w * 2.0)
 	ci.draw_arc(Vector2.ZERO, r * k, 0.0, TAU, 72, Color(HOME_HIT.lightened(0.3), a), r * lk.home_ring_w * 1.1)

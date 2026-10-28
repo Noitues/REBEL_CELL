@@ -12,6 +12,10 @@ const START_HEAT := 80
 const SEED := 7
 const ZOOM := 1.5
 const CEN := Vector2(722.0, 500.0)
+## Sanity runs on other seeds and cameras: --seed=N, --zoom=Z, --cen=x,y (view px to bring to the screen centre).
+var _seed := SEED
+var _zoom := ZOOM
+var _cen := CEN
 const PERF_WARMUP := 60
 
 var _out := ""
@@ -51,6 +55,13 @@ func _ready() -> void:
 			_no_finish = true
 		elif a.begins_with("--post="):
 			_post_set.append(a.trim_prefix("--post="))
+		elif a.begins_with("--seed="):
+			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--zoom="):
+			_zoom = float(a.trim_prefix("--zoom="))
+		elif a.begins_with("--cen="):
+			var xy := a.trim_prefix("--cen=").split(",")
+			_cen = Vector2(float(xy[0]), float(xy[1]))
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -73,7 +84,7 @@ func _ready() -> void:
 
 
 func _setup() -> void:
-	RunManager.new_campaign(SEED)
+	RunManager.new_campaign(_seed)
 	var c := RunManager.campaign
 	var corp := RunManager.corporation
 	var cfg := RunManager.config()
@@ -112,7 +123,7 @@ func _run() -> void:
 	get_tree().root.add_child(_hq)
 	_hq.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
-	_hq.new_campaign(SEED)
+	_hq.new_campaign(_seed)
 	_setup()
 	_hq.show_raid()
 	var city: NeonCity = _hq.wireframe.city
@@ -143,10 +154,10 @@ func _run() -> void:
 		net.visible = false
 	await _settle(10)
 	var iso: CityIsoCamera = v.iso.copy()
-	var a: Vector3 = v.unproject(CEN, 0.0)
+	var a: Vector3 = v.unproject(_cen, 0.0)
 	var b: Vector3 = v.unproject(Vector2(960, 540), 0.0)
 	iso.target += a - b
-	iso.ortho = iso.ortho / ZOOM
+	iso.ortho = iso.ortho / _zoom
 	v.set_iso(iso)
 	await _settle(60)
 	if _no_finish:

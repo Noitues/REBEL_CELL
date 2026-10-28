@@ -194,6 +194,26 @@ extends Resource
 @export var ref_height: float = 1080.0
 
 
+@export_group("Ambient")
+## The generated ambient / bounce light (replaces the fitted spill map: any seed, any camera). Colours are linear.
+@export var amb_up: Color = Color(0.014, 0.020, 0.065)
+@export var amb_wall: Color = Color(0.012, 0.009, 0.030)
+@export var amb_up_warm: Color = Color(0.004, 0.023, 0.060)
+@export var amb_wall_warm: Color = Color(0.007, 0.009, 0.026)
+@export var amb_water: Color = Color(0.001, 0.013, 0.064)
+@export var amb_sky: Color = Color(0.0, 0.0, 0.0)
+@export var amb_gain: float = 1.0
+@export var amb_wall_gain: float = 1.0
+@export var amb_water_gain: float = 1.0
+@export var amb_sky_gain: float = 1.0
+@export var amb_sky_height_bu: float = 30.0
+@export var amb_lamp_sigma_bu: float = 3.5
+@export var amb_lamp_amp: float = 0.5
+@export var amb_lamp_wall_reach_bu: float = 10.0
+@export var amb_lamp_up_share: float = 1.0
+## A/B debug: true uses the fitted plate maps (district warmth, fitted spill) of seed 7 at the plate camera instead of the generated model.
+@export var use_fitted_maps: bool = false
+
 @export_group("Plate lights")
 ## Light features laid out in the plate camera frame (px of the 1920x1080 plate; world-anchored through the frame mapping like the baked maps): the warm
 ## glow on the buildings round the hero light, the HOME beacon column and the rooftop searchlight cones of the first four hero towers (P3 shafts).
@@ -282,6 +302,10 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_lamp_tex": lamp_map,
 		&"g1_spill_range": spill_range,
 		&"g1_spill": Vector4(spill_fallback.r, spill_fallback.g, spill_fallback.b, spill_gain if spill_map != null else 0.0),
+		&"g1_baked": 1.0 if use_fitted_maps else 0.0,
+		&"g1_amb_up": _v3(amb_up), &"g1_amb_up_w": _v3(amb_up_warm), &"g1_amb_wall_w": _v3(amb_wall_warm) * amb_wall_gain, &"g1_amb_wall": _v3(amb_wall) * amb_wall_gain, &"g1_amb_water": _v3(amb_water) * amb_water_gain, &"g1_amb_sky": _v3(amb_sky) * amb_sky_gain,
+		&"g1_amb_a": Vector4(amb_gain, amb_sky_height_bu, amb_lamp_sigma_bu, amb_lamp_amp),
+		&"g1_amb_b": Vector2(amb_lamp_wall_reach_bu, amb_lamp_up_share),
 		&"g1_tint_cool": _v3(warm_tint_cool),
 		&"g1_tint_warm": _v3(warm_tint_warm),
 		&"g1_lift_cool": _v3(lift_cool),

@@ -39,7 +39,7 @@ float stripe(float x, float width) {
 float ribbon_pattern(float u, float v) {
 	float ph = (u - scroll) / period_bu;
 	float k = abs(v) / core_bu;
-	if (pattern != 1) {
+	if (true) {
 		// A chain: face-on rings at whole phases, edge-on links (thin bars) at half phases, each as long as a period.
 		float xa = (fract(ph) - 0.5) * 2.0;
 		float ya = v / core_bu;
@@ -47,6 +47,10 @@ float ribbon_pattern(float u, float v) {
 		float ring = smoothstep(link_ring.x, link_ring.x + 0.1, ea) * (1.0 - smoothstep(link_ring.y - 0.1, link_ring.y, ea));
 		float xb = (fract(ph + 0.5) - 0.5) * 2.0;
 		float bar = (1.0 - smoothstep(link_ring.z, link_ring.z + 0.12, abs(ya))) * (1.0 - smoothstep(0.55, 0.7, abs(xb)));
+		if (pattern == 1) {
+			// N: a thorn-link chain, the edge-on link a barbed diamond, no rungs.
+			bar = 1.0 - smoothstep(0.85, 1.0, abs(xb) * 1.5 + abs(ya) * 0.9);
+		}
 		return clamp(max(ring, bar), 0.0, 1.0);
 	} else if (pattern == 1) {
 		float w = 6.2831853 * ph;

@@ -108,13 +108,13 @@ func _draw() -> void:
 
 
 ## The head at route distance `d` (pulled back `back` BU), heading along the screen tangent, with alpha `a` (halo > 0: above a flash).
-func _draw_head(d: float, back: float, a: float, halo: float) -> void:
+func _draw_head(d: float, back: float, a: float, halo: float, scale: float = 1.0) -> void:
 	var s := TideFx.point_on(path, d)
 	var p: Vector3 = s["p"]
 	var dir: Vector3 = s["dir"]
 	var q := proj(p - dir * back)
 	var tang := proj(p + dir * 2.0) - proj(p)
-	TideFx.head(self, type, q, tang.angle(), a, halo)
+	TideFx.head(self, type, q, tang.angle(), a, halo, scale)
 
 
 func _block_quad() -> PackedVector2Array:
@@ -187,4 +187,4 @@ func _draw_home() -> void:
 		halo = lk.head_halo_px
 		ha *= 1.0 - clampf((fh - peak_end) / float(lk.home_decay_f), 0.0, 1.0)
 	if ha > 0.0:
-		_draw_head(float(hs["d"]), 0.0, ha, halo)
+		_draw_head(float(hs["d"]), 0.0, ha, halo, lk.head_hit_scale if fh >= 0.0 else 1.0)

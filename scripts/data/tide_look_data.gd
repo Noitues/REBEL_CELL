@@ -148,6 +148,11 @@ const CONFIG_PATH := "res://content/config/tide_look.tres"
 @export var home_star_black_len_k: float = 1.25
 @export var home_star_core_k: float = 0.3
 @export var home_star_cream_alpha: float = 1.0
+## The shock ring's alpha share (the plates burst has none), the beam head's scale at the HOME hit (small, over the flare) and the white-hot flare's glow radius (x the star reach) and alpha.
+@export var home_shock_alpha: float = 1.0
+@export var head_hit_scale: float = 1.0
+@export var home_flare_r_k: float = 0.0
+@export var home_flare_alpha: float = 0.0
 ## The HOME hit chip (the plates amber hex with the damage number): radius px and its offset above HOME (px).
 @export var home_chip_r: float = 26.0
 @export var home_chip_off: Vector2 = Vector2(0.0, -72.0)
@@ -213,7 +218,7 @@ func validate() -> PackedStringArray:
 		if float(get(f)) < 1.0:
 			errs.append("%s must be >= 1" % f)
 	for f in ["daemon_cruise_bu_f", "daemon_corner_ref_deg", "daemon_corner_cap", "ribbon_core_bu", "ribbon_casing_bu", "ribbon_period_bu", "head_px", "home_ring_bu", "shield_r",
-			"home_star_k", "home_star_w", "head_e_scale", "ribbon_hot_core", "ribbon_base_lit_d", "ribbon_base_lit", "ribbon_halo_gain", "ribbon_hot_width", "home_star_gold_w_k", "home_star_gold_alpha", "home_star_black_alpha", "home_star_black_len_k", "home_star_core_k", "home_chip_r"]:
+			"home_star_k", "home_star_w", "head_e_scale", "ribbon_hot_core", "ribbon_base_lit_d", "ribbon_base_lit", "ribbon_halo_gain", "ribbon_hot_width", "home_star_gold_w_k", "home_star_gold_alpha", "home_star_black_alpha", "home_star_black_len_k", "home_star_core_k", "home_chip_r", "head_hit_scale"]:
 		if float(get(f)) <= 0.0:
 			errs.append("%s must be > 0" % f)
 	for f in ["reduce_flash_cap_alpha", "ribbon_telegraph_alpha", "ribbon_ghost_alpha", "head_glow_alpha", "shield_flash_alpha", "home_dim", "home_dim_reduce",
