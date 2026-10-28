@@ -83,6 +83,9 @@ vec4 ribbon(float u, float v, bool ghost) {
 		float hot = (1.0 - smoothstep(0.0, hot_width * core_bu, av)) * hot_core * p;
 		return vec4(c + vec3(hot) * bright, 1.0);
 	}
+	if (ghost) {
+		return vec4(0.0);
+	}
 	if (av <= core_bu + ink_under_bu) {
 		return vec4(ink_col, 0.9);
 	}
