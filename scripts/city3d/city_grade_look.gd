@@ -68,3 +68,17 @@ static func park_class() -> float:
 ## True when the graded city draws its buildings opaque (no see-through ground pass); `see_through_buildings` is the A/B toggle back to the old look.
 static func opaque_buildings(tier: int) -> bool:
 	return config().level_for(tier) > 0 and not config().see_through_buildings
+
+
+## The tag the river's seabed writes (distinct from the bay's water class and from the street); 0 when the grade is off.
+static func river_class() -> float:
+	return config().river_class_rough if config().enabled else 0.0
+
+
+## The shore-light reflection smears under the grade: gain and reach multipliers (1 when the grade is off): soft, longer, dimmer streaks, never bright bars.
+static func smear_gain_k() -> float:
+	return config().smear_gain_k if config().enabled else 1.0
+
+
+static func smear_reach_k() -> float:
+	return config().smear_reach_k if config().enabled else 1.0

@@ -477,6 +477,8 @@ extends Resource
 ## G1: smooth the beach corners of the visual ground (CityMeshKit.shore_h) so the shoreline is a smooth curve; corners at or above `shore_beach_bu` (BU) keep the terrain height.
 @export var shore_smooth_on: bool = true
 @export var shore_beach_bu: float = 1.5
+## Relaxation passes on the sea wall / river bank chains (0 = the lot-stepped wall; 28 passes is a Gaussian of about 1.3 lots).
+@export var shore_chaikin: int = 28
 ## Ledge every N BU (the ink catches it at raid zoom).
 @export var ledge_every: float = 6.0
 @export var ledge_bu: float = 0.16

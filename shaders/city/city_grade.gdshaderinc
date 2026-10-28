@@ -40,6 +40,8 @@ uniform vec4 g1_wat_b = vec4(0.5, 90.0, 0.97, 3.0);
 // x bank glow gain, y bank glow width (share of the shore ring), z deep navy tint amount.
 uniform vec3 g1_wat_c = vec3(0.35, 4.0, 0.0);
 uniform vec3 g1_wat_navy = vec3(0.004, 0.025, 0.11);
+// The river class tag (x) and its tolerance (y): the river gets the water body; the bay keeps the plain deep-water colour.
+uniform vec2 g1_river = vec2(0.24, 0.03);
 // Light bleed of the scene's own bright parts (a wide screen mip of the lit colour): x gain, y mip, z luma floor the bleed starts above.
 uniform vec3 g1_bleed = vec3(0.0, 5.0, 0.15);
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
@@ -534,7 +536,11 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		wsm = smoothstep(g1_shore.z, 1.0 - g1_shore.z, (acc + (is_water ? 1.0 : 0.0)) / (g1_shore.y + 1.0));
 	}
 	if (wsm > 0.0) {
-		g = mix(g, g1_water_body(wp, uv, vps, sc, t, wsm, lcol, wm), wsm);
+		float skyb = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
+		g = mix(g, g1_water_color * skyb, wsm);
+	}
+	if (abs(here.w - g1_river.x) < g1_river.y) {
+		g = g1_water_body(wp, uv, vps, sc, t, 1.0, lcol, wm);
 	}
 	if (abs(here.w - g1_park.x) < g1_park.y) {
 		g *= g1_park_gain;

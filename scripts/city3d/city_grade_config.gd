@@ -152,6 +152,10 @@ extends Resource
 @export var water_class_tol: float = 0.04
 ## The tag the lawns and tree clumps write; the street is the class below `street_class_max`.
 @export var park_class_rough: float = 0.30
+## The tag the river water writes (class band 0.24 +- 0.03).
+@export var river_class_rough: float = 0.24
+@export var smear_gain_k: float = 0.3
+@export var smear_reach_k: float = 2.2
 @export var street_class_max: float = 0.08
 @export var water_color: Color = Color(0.006, 0.05, 0.085)
 @export var water_sky_k: float = 1.2
@@ -222,7 +226,7 @@ extends Resource
 
 @export_group("Ambient")
 ## The generated ambient / bounce light (replaces the fitted spill map: any seed, any camera). Colours are linear.
-@export var amb_up: Color = Color(0.004, 0.015, 0.045)
+@export var amb_up: Color = Color(0.003, 0.010, 0.028)
 @export var amb_wall: Color = Color(0.010, 0.010, 0.045)
 @export var amb_up_warm: Color = Color(0.010, 0.020, 0.09)
 @export var amb_wall_warm: Color = Color(0.008, 0.007, 0.014)
@@ -362,6 +366,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_wat_b": Vector4(wat_streak_gain, wat_streak_reach_px, wat_streak_decay, wat_wobble_px),
 		&"g1_wat_c": Vector3(wat_bank_glow, wat_streak_mip, wat_navy_mix),
 		&"g1_wat_navy": _v3(wat_navy),
+		&"g1_river": Vector2(river_class_rough, 0.03),
 		&"g1_shore": Vector3(shore_radius_px, float(shore_taps), shore_soft),
 		&"g1_skyvis_b": Vector2(skyvis_body_dark, skyvis_block_tan),
 		&"g1_ao": Vector4(ao_radius_px, ao_depth_bu, ao_strength, float(ao_taps)),

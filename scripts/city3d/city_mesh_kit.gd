@@ -238,7 +238,7 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 	for j in range(r.position.y, r.end.y):
 		for i in range(r.position.x, r.end.x):
 			# LOOK L5: no floor over a lot under the sea (all corners at or below 0): the seabed shows through the water.
-			if shore_h(cfg, terrain, i, j) <= 0.0 and shore_h(cfg, terrain, i + 1, j) <= 0.0 and shore_h(cfg, terrain, i + 1, j + 1) <= 0.0 and shore_h(cfg, terrain, i, j + 1) <= 0.0:
+			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 and terrain.height_at(i, j + 1) <= 0.0:
 				continue
 			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02)
 	for p: Dictionary in plazas:
@@ -316,7 +316,8 @@ static func _land_quad(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain,
 	var land := false
 	for c: Vector2i in [cell.position, Vector2i(cell.end.x, cell.position.y), cell.end, Vector2i(cell.position.x, cell.end.y)]:
 		var h := shore_h(cfg, terrain, c.x, c.y)
-		land = land or h > 0.0
+		# Which cells are land is the terrain's own answer (the water mask is untouched); only the heights are smoothed.
+		land = land or terrain.height_at(c.x, c.y) > 0.0
 		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), h - 0.02))
 	if land:
 		_quad_c(st, q, _land_cols(cfg, terrain, cell))

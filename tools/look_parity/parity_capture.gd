@@ -27,6 +27,7 @@ var _quality := ""
 var _debug := 0
 var _off := 0
 var _level := -1
+var _probe := Vector2(-1, -1)
 var _opaque := false
 var _post_set: Array[String] = []
 var _no_finish := false
@@ -65,6 +66,9 @@ func _ready() -> void:
 			_cen = Vector2(float(xy[0]), float(xy[1]))
 		elif a == "--opaque":
 			_opaque = true
+		elif a.begins_with("--probe="):
+			var pxy := a.trim_prefix("--probe=").split(",")
+			_probe = Vector2(float(pxy[0]), float(pxy[1]))
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -174,6 +178,20 @@ func _run() -> void:
 		var vs := parts[1].split(",")
 		var val: Variant = float(vs[0]) if vs.size() == 1 else (Vector3(float(vs[0]), float(vs[1]), float(vs[2])) if vs.size() == 3 else Vector2(float(vs[0]), float(vs[1])))
 		v.post_material().set_shader_parameter(StringName(parts[0]), val)
+	if _probe.x >= 0.0:
+		var wp: Vector3 = v.unproject(_probe, 0.0)
+		var lot := CityIsoCamera.world_to_lot(v.cfg, wp)
+		var plan := CityPlan.for_seed(v.city_seed)
+		print("PROBE world=%s lot=%s terrain_h=%s" % [wp, lot, plan.terrain.height_at(lot.x, lot.y) if plan.terrain != null else -1.0])
+		var ids: Array = []
+		for c in v.find_children("*", "MeshInstance3D", true, false):
+			var mi := c as MeshInstance3D
+			if mi.mesh == null or not mi.visible:
+				continue
+			var bb := mi.global_transform * mi.mesh.get_aabb()
+			if Rect2(Vector2(bb.position.x, bb.position.z), Vector2(bb.size.x, bb.size.z)).has_point(Vector2(wp.x, wp.z)) and bb.size.x < 3000.0:
+				ids.append("%s(%s)" % [mi.name, mi.get_parent().name])
+		print("PROBE meshes=", ids)
 	if _opaque:
 		# Look-dev: opaque buildings in the legacy post too, for the plate-target base capture.
 		v.post_material().set_shader_parameter(&"opacity", 1.0)

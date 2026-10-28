@@ -65,12 +65,13 @@ static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: fl
 	if plan.terrain != null:
 		var tr := plan.terrain.coarse_rect
 		w.bed_mat = _bed_material(cfg)
+		w.bed_mat.set_shader_parameter(&"river_class", CityGradeLook.river_class())
 		var wet := _wet_of(plan.terrain, tr)
 		var sp := _sea_terrain(cfg, plan, tr, wet)
 		w.islands = sp["islands"]
 		w._add(sp["mesh"], w.water_mat, "Sea")
 		# LOOK L5: the land under the sea (islands included) and, for the whole-city pose, one transparent water plane over it.
-		w._add(CitySeabedKit.mesh(cfg, plan.terrain, tr, wet, sp["field"], w.islands), w.bed_mat, "Seabed")
+		w._add(CitySeabedKit.mesh(cfg, plan.terrain, tr, wet, sp["field"], w.islands, plan.a2), w.bed_mat, "Seabed")
 		w.plane_mat = _plane_material(cfg)
 		var o := CityIsoCamera.lot_to_world(cfg, Vector2(tr.position))
 		var flood := PackedVector2Array()
@@ -219,8 +220,8 @@ static func _plane_material(cfg: CityConfig) -> ShaderMaterial:
 static func _smear_material(cfg: CityConfig) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SMEAR_SHADER
-	m.set_shader_parameter(&"gain", cfg.water_reflect_gain)
-	m.set_shader_parameter(&"length_bu", cfg.water_reflect_reach_lots * cfg.lot_bu)
+	m.set_shader_parameter(&"gain", cfg.water_reflect_gain * CityGradeLook.smear_gain_k())
+	m.set_shader_parameter(&"length_bu", cfg.water_reflect_reach_lots * cfg.lot_bu * CityGradeLook.smear_reach_k())
 	m.set_shader_parameter(&"ripple_bu", cfg.water_ripple_bu)
 	m.set_shader_parameter(&"ripple_speed", cfg.water_ripple_speed)
 	m.set_shader_parameter(&"look_gain", cfg.water_look_gain)
@@ -523,26 +524,110 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 	var face := MeshArrays.new()
 	var light := MeshArrays.new()
 	var edges := 0
+	# The wall edges as directed segments of lot corners (tangent t = (d.y, -d.x), so the sea is always on the same side of the walk).
+	var out_of: Dictionary = {}
 	for l in plan.shoreline():
 		for d in DIRS:
 			if not plan.is_water(l.x + d.x, l.y + d.y):
 				continue
 			edges += 1
 			var e := _edge(l, d)
-			var a := CityIsoCamera.lot_to_world(cfg, e[0])
-			var b := CityIsoCamera.lot_to_world(cfg, e[1])
-			var n := Vector3(d.x, 0.0, d.y)
-			face.quad([a + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, cfg.seawall_h, 0),
-				a + Vector3(0, cfg.seawall_h, 0)], n, cfg.seawall_color)
-			var o := n * 0.02
-			light.quad([a + o + Vector3(0, cfg.seawall_h - cfg.seawall_light_h, 0), b + o + Vector3(0, cfg.seawall_h - cfg.seawall_light_h, 0),
-				b + o + Vector3(0, cfg.seawall_h + 0.01, 0), a + o + Vector3(0, cfg.seawall_h + 0.01, 0)], n, cfg.seawall_light_color)
-			# The coping's top strip, reaching out over the water by its zoom-scaled width.
-			var wd := coping_width_bu(cfg, scale)
-			var top := cfg.seawall_h + 0.02
-			light.quad([a + n * -wd * 0.25 + Vector3(0, top, 0), b + n * -wd * 0.25 + Vector3(0, top, 0),
-				b + n * wd * 0.75 + Vector3(0, top, 0), a + n * wd * 0.75 + Vector3(0, top, 0)], Vector3.UP, cfg.seawall_light_color)
+			var t := Vector2(d.y, -d.x)
+			var a := Vector2i(e[0])
+			var b := Vector2i(e[1])
+			if (Vector2(b) - Vector2(a)).dot(t) < 0.0:
+				var tmp := a
+				a = b
+				b = tmp
+			if not out_of.has(a):
+				out_of[a] = []
+			(out_of[a] as Array).append(b)
+	var wd := coping_width_bu(cfg, scale)
+	var top := cfg.seawall_h + 0.02
+	# Chain the segments (sorted keys, so the result is deterministic), smooth each chain, then extrude the wall along the smooth curve.
+	var keys: Array = out_of.keys()
+	keys.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))
+	for k: Vector2i in keys:
+		while not (out_of[k] as Array).is_empty():
+			var chain: Array[Vector2] = [Vector2(k)]
+			var cur: Vector2i = k
+			while out_of.has(cur) and not (out_of[cur] as Array).is_empty():
+				var nxt: Vector2i = (out_of[cur] as Array).pop_front()
+				chain.append(Vector2(nxt))
+				cur = nxt
+				if cur == k:
+					break
+			var closed := cur == k
+			var pts := _smooth_chain(chain, cfg.shore_chaikin if cfg.shore_smooth_on else 0, closed)
+			for i in range(pts.size() - 1):
+				var a2 := pts[i]
+				var b2 := pts[i + 1]
+				var tg := (b2 - a2)
+				if tg.length() < 0.0001:
+					continue
+				tg = tg.normalized()
+				var n := Vector3(-tg.y, 0.0, tg.x)
+				var a := CityIsoCamera.lot_to_world(cfg, a2)
+				var b := CityIsoCamera.lot_to_world(cfg, b2)
+				face.quad([a + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, cfg.seawall_h, 0),
+					a + Vector3(0, cfg.seawall_h, 0)], n, cfg.seawall_color)
+				var o := n * 0.02
+				light.quad([a + o + Vector3(0, cfg.seawall_h - cfg.seawall_light_h, 0), b + o + Vector3(0, cfg.seawall_h - cfg.seawall_light_h, 0),
+					b + o + Vector3(0, cfg.seawall_h + 0.01, 0), a + o + Vector3(0, cfg.seawall_h + 0.01, 0)], n, cfg.seawall_light_color)
+				light.quad([a + n * -wd * 0.25 + Vector3(0, top, 0), b + n * -wd * 0.25 + Vector3(0, top, 0),
+					b + n * wd * 0.75 + Vector3(0, top, 0), a + n * wd * 0.75 + Vector3(0, top, 0)], Vector3.UP, cfg.seawall_light_color)
 	return {"face": face.mesh(), "light": light.mesh(), "edges": edges}
+
+
+## A lot-space chain resampled every quarter lot and relaxed `passes` times with a [1 2 1] filter (a Gaussian of about 0.25 x sqrt(passes) lots): the lot staircase of a bank becomes a smooth meander.
+## An open chain keeps its end points; a closed chain wraps. 0 passes = the chain as is. Pure and deterministic.
+static func _smooth_chain(pts: Array[Vector2], passes: int, closed: bool) -> Array[Vector2]:
+	if passes <= 0 or pts.size() < 3:
+		return pts
+	var cur: Array[Vector2] = []
+	var n := pts.size()
+	var segs := n if closed else n - 1
+	for i in segs:
+		var p := pts[i]
+		var q := pts[(i + 1) % n]
+		var steps := maxi(int(round(p.distance_to(q) * 4.0)), 1)
+		for k in steps:
+			cur.append(p.lerp(q, float(k) / float(steps)))
+	if not closed:
+		cur.append(pts[n - 1])
+	for _it in passes:
+		var nxt := cur.duplicate()
+		var m := cur.size()
+		for i in m:
+			if not closed and (i == 0 or i == m - 1):
+				continue
+			nxt[i] = (cur[(i - 1 + m) % m] + cur[i] * 2.0 + cur[(i + 1) % m]) * 0.25
+		cur = nxt
+	if closed:
+		cur.append(cur[0])
+	return cur
+
+
+## Chaikin corner cutting of a lot-space polyline, `iters` times (0 = unchanged). An open chain keeps its end points; a closed chain wraps. Pure and deterministic.
+static func _chaikin(pts: Array[Vector2], iters: int, closed: bool) -> Array[Vector2]:
+	var cur := pts.duplicate()
+	for _it in iters:
+		var nxt: Array[Vector2] = []
+		var n := cur.size()
+		var last := n if closed else n - 1
+		if not closed:
+			nxt.append(cur[0])
+		for i in last:
+			var p: Vector2 = cur[i]
+			var q: Vector2 = cur[(i + 1) % n]
+			nxt.append(p.lerp(q, 0.25))
+			nxt.append(p.lerp(q, 0.75))
+		if not closed:
+			nxt.append(cur[n - 1])
+		elif nxt.size() > 0:
+			nxt.append(nxt[0])
+		cur = nxt
+	return cur
 
 
 ## The two lot-space corners of lot `l`'s edge facing `d`.
