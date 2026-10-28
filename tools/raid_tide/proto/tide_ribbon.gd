@@ -9,6 +9,8 @@ const PATTERN := {"D": 0, "N": 1, "E": 2}
 ## The render priority of the ghost pass and of the solid pass over it.
 const PRIO_GHOST := 10
 const PRIO_SOLID := 11
+## The longest a mitred joint may stretch (x the half width) before it is cut off flat.
+const MITRE_LIMIT := 2.5
 
 var _mats: Array[ShaderMaterial] = []
 var _length: float = 0.0
@@ -78,35 +80,39 @@ func length() -> float:
 ## A strip along `pts`: one quad per segment (a corner never spikes), each end that meets another segment extended by `half_w` so the corner has no gap;
 ## UV.x = distance along (BU), UV.y = -1..1 across `half_w`.
 static func strip_mesh(pts: PackedVector3Array, half_w: float, lift: float) -> ArrayMesh:
+	# One continuous strip: a shared vertex pair at every point, offset along the mitre of the two adjoining segments (length clamped), so the joints neither gap nor overlap
+	# (no stacked alpha) and the whole ribbon is a single triangle strip drawn in one pass.
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
-	var run := 0.0
-	var last := pts.size() - 1
-	for i in range(1, pts.size()):
-		var d := pts[i] - pts[i - 1]
+	var p: Array[Vector3] = []
+	for q in pts:
+		if p.is_empty() or Vector2(q.x - p[p.size() - 1].x, q.z - p[p.size() - 1].z).length() > 0.0001:
+			p.append(q)
+	if p.size() < 2:
+		return ArrayMesh.new()
+	var dirs: Array[Vector3] = []
+	for i in range(p.size() - 1):
+		var d := p[i + 1] - p[i]
 		d.y = 0.0
-		var seg := pts[i - 1].distance_to(pts[i])
-		if d.length() < 0.0001:
-			run += seg
-			continue
-		var dir := d.normalized()
-		var n := Vector3(-dir.z, 0.0, dir.x)
-		var e0 := half_w if i > 1 else 0.0
-		var e1 := half_w if i < last else 0.0
-		var a := pts[i - 1] + Vector3(0.0, lift, 0.0) - dir * e0
-		var b := pts[i] + Vector3(0.0, lift, 0.0) + dir * e1
-		var k := verts.size()
-		verts.append(a + n * half_w)
-		verts.append(a - n * half_w)
-		verts.append(b + n * half_w)
-		verts.append(b - n * half_w)
-		uvs.append(Vector2(run - e0, 1.0))
-		uvs.append(Vector2(run - e0, -1.0))
-		uvs.append(Vector2(run + seg + e1, 1.0))
-		uvs.append(Vector2(run + seg + e1, -1.0))
-		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k + 1, k + 3, k + 2]))
-		run += seg
+		dirs.append(d.normalized())
+	var run := 0.0
+	for i in p.size():
+		var n0 := Vector3(-dirs[maxi(i - 1, 0)].z, 0.0, dirs[maxi(i - 1, 0)].x)
+		var n1 := Vector3(-dirs[mini(i, dirs.size() - 1)].z, 0.0, dirs[mini(i, dirs.size() - 1)].x)
+		var m := (n0 + n1)
+		m = m.normalized() if m.length() > 0.0001 else n0
+		var k := clampf(1.0 / maxf(m.dot(n0), 0.0001), 1.0, MITRE_LIMIT)
+		if i > 0:
+			run += p[i - 1].distance_to(p[i])
+		var c := p[i] + Vector3(0.0, lift, 0.0)
+		verts.append(c + m * half_w * k)
+		verts.append(c - m * half_w * k)
+		uvs.append(Vector2(run, 1.0))
+		uvs.append(Vector2(run, -1.0))
+		if i > 0:
+			var j := (i - 1) * 2
+			idx.append_array(PackedInt32Array([j, j + 1, j + 2, j + 1, j + 3, j + 2]))
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts

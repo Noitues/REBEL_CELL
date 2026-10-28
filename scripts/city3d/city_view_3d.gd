@@ -1042,6 +1042,9 @@ func set_iso(cam: CityIsoCamera) -> void:
 	_post.set_shader_parameter("cam_distance", iso.eye_distance())
 	var lod := view_lod(cfg, iso.ortho, band_lock)
 	var op := CityLod.opacity(cfg, lod)
+	# G1: under the grade the buildings are opaque (the plates are): no ground pass shows the roads through them.
+	if CityGradeLook.opaque_buildings(int(quality.get("tier", 0))):
+		op = 1.0
 	var city := CityLod.city_share(cfg, lod)
 	_post.set_shader_parameter("opacity", op)
 	_post.set_shader_parameter("has_ground", op < 0.999)
@@ -1529,6 +1532,20 @@ func _build_terrain_tex(m: CityModel) -> void:
 	for y in r.size.y:
 		for x in r.size.x:
 			img.set_pixel(x, y, Color(m.ground_at(Vector2(float(r.position.x + x) + 0.5, float(r.position.y + y) + 0.5)), 0.0, 0.0))
+	# The roof height of every lot (the tallest prism over it, else the ground): the height field the sky visibility reads, built from the layout at load, any seed.
+	var himg := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			himg.set_pixel(x, y, Color(img.get_pixel(x, y).r, 0.0, 0.0))
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := float(pr["y0"]) + float(pr["h"])
+		for yy in range(maxi(cell.position.y, r.position.y), mini(cell.end.y, r.end.y)):
+			for xx in range(maxi(cell.position.x, r.position.x), mini(cell.end.x, r.end.x)):
+				var c := himg.get_pixel(xx - r.position.x, yy - r.position.y)
+				if top > c.r:
+					himg.set_pixel(xx - r.position.x, yy - r.position.y, Color(top, 0.0, 0.0))
+	_post.set_shader_parameter(&"g1_height_tex", ImageTexture.create_from_image(himg))
 	var o := lot_world(Vector2(r.position))
 	_post.set_shader_parameter(&"g1_terrain_tex", ImageTexture.create_from_image(img))
 	_post.set_shader_parameter(&"g1_terrain_rect", Vector4(o.x, o.z, float(r.size.x) * cfg.lot_bu, float(r.size.y) * cfg.lot_bu))

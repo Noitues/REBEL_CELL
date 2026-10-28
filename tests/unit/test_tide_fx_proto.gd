@@ -104,9 +104,10 @@ func test_ribbon_strip_carries_the_distance_in_uv_x() -> void:
 	var arr := mesh.surface_get_arrays(0)
 	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	assert_eq(uvs.size(), 8, "one quad per segment")
+	assert_eq(uvs.size(), 6, "one shared vertex pair per point: a single continuous strip, no per-segment overlap")
 	assert_almost_eq(uvs[uvs.size() - 1].x, 70.0, 0.001, "the path's end carries no extension")
-	assert_almost_eq(uvs[2].x, 42.0, 0.001, "an inner end is extended by the half width")
+	assert_almost_eq(uvs[2].x, 40.0, 0.001, "the joint carries the distance, not an extension")
+	assert_eq((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), 12, "two triangles per segment")
 	assert_almost_eq(verts[0].y, 0.5, 0.0001, "lifted")
 	assert_eq(TideRibbon.strip_mesh(PackedVector3Array([Vector3.ZERO]), 2.0, 0.5).get_surface_count(), 0)
 

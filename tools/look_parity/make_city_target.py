@@ -22,7 +22,11 @@ def main() -> None:
     geo = dict(np.load(L.WORK + "geo.npz"))
     Pw = np.load(L.WORK + C.REC)["P"]
     sg = S.signs(geo, Pw)
-    P = C.load_plate()
+    import os
+    if os.environ.get('BASE_IMG'):
+        P = C.lin(np.asarray(Image.open(os.environ['BASE_IMG']).convert('RGB'), np.float32) / 255)
+    else:
+        P = C.load_plate()
     hp = P3.hero_pack(geo, Pw)
     r = G.grade_city(P, geo)
     img = r["img"] * (1 - sg["body"][..., None] * .7) + sg["emis"]

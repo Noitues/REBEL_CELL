@@ -36,6 +36,10 @@ extends Resource
 ## Colour gain on the park tree domes (linear).
 @export var park_gain: Color = Color(1.35, 1.18, 1.06)
 
+@export_group("Buildings")
+## A/B: true keeps the old see-through buildings (the ground pass shows the roads through them) under the grade.
+@export var see_through_buildings: bool = false
+
 @export_group("Tone")
 ## Display saturation on luma, the pow exponent and the dim (contract 2.1).
 @export var saturation: float = 1.5
@@ -216,6 +220,13 @@ extends Resource
 @export var ao_depth_bu: float = 3.0
 @export var ao_strength: float = 0.6
 @export var ao_taps: int = 12
+## Sky visibility from the roof height field (runtime, from the layout, any seed): strength on the ambient, strength on the body colour, first step BU, step growth, how much it darkens the body at zero visibility, the blocking elevation tan.
+@export var skyvis_amb: float = 0.8
+@export var skyvis_body: float = 0.5
+@export var skyvis_step_bu: float = 5.0
+@export var skyvis_growth: float = 1.8
+@export var skyvis_body_dark: float = 0.5
+@export var skyvis_block_tan: float = 8.0
 ## Light bleed of the scene's own bright parts: gain, screen mip, floor.
 @export var bleed_gain: float = 0.0
 @export var bleed_mip: float = 5.0
@@ -315,6 +326,8 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_amb_up": _v3(amb_up), &"g1_amb_up_w": _v3(amb_up_warm), &"g1_amb_wall_w": _v3(amb_wall_warm) * amb_wall_gain, &"g1_amb_wall": _v3(amb_wall) * amb_wall_gain, &"g1_amb_water": _v3(amb_water) * amb_water_gain, &"g1_amb_sky": _v3(amb_sky) * amb_sky_gain,
 		&"g1_amb_a": Vector4(amb_gain, amb_sky_height_bu, amb_lamp_sigma_bu, amb_lamp_amp),
 		&"g1_amb_b": Vector2(amb_lamp_wall_reach_bu, amb_lamp_up_share),
+		&"g1_skyvis": Vector4(skyvis_amb, skyvis_body, skyvis_step_bu, skyvis_growth),
+		&"g1_skyvis_b": Vector2(skyvis_body_dark, skyvis_block_tan),
 		&"g1_ao": Vector4(ao_radius_px, ao_depth_bu, ao_strength, float(ao_taps)),
 		&"g1_bleed": Vector3(bleed_gain, bleed_mip, bleed_floor),
 		&"g1_tint_cool": _v3(warm_tint_cool),

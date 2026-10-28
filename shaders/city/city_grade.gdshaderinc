@@ -26,6 +26,9 @@ uniform vec4 g1_amb_a = vec4(1.0, 30.0, 3.5, 0.5);
 uniform vec2 g1_amb_b = vec2(10.0, 1.0);
 // Screen-space occlusion of the ambient (x radius px at 1080 high, y depth step BU, z strength, w taps): the street canyons and the foot of a tower take less sky.
 uniform vec4 g1_ao = vec4(16.0, 3.0, 0.6, 12.0);
+// Sky visibility from the roof height field (world space, any seed / camera): x strength on the ambient, y strength on the body colour, z first step BU, w growth per step.
+uniform vec4 g1_skyvis = vec4(0.8, 0.5, 5.0, 1.8);
+uniform vec2 g1_skyvis_b = vec2(0.5, 8.0);
 // Light bleed of the scene's own bright parts (a wide screen mip of the lit colour): x gain, y mip, z luma floor the bleed starts above.
 uniform vec3 g1_bleed = vec3(0.0, 5.0, 0.15);
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
@@ -69,6 +72,7 @@ uniform vec3 g1_light_warm = vec3(1.0, 0.56, 0.2);
 uniform vec3 g1_light_cool = vec3(0.25, 0.85, 1.0);
 uniform vec4 g1_street = vec4(1.2, 0.0, 0.22, 3.0);
 uniform sampler2D g1_terrain_tex : filter_linear, repeat_disable;
+uniform sampler2D g1_height_tex : filter_linear, repeat_disable;
 uniform vec4 g1_terrain_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec2 g1_green_hue = vec2(70.0, 170.0);
 uniform vec4 g1_lamp_a = vec4(9.0, 0.72, 1.15, 2.18);
@@ -263,6 +267,37 @@ float g1_occlusion(vec2 uv, vec2 vps, float sc, mat4 ip) {
 		occ += smoothstep(0.0, g1_ao.y, z0 - zt);
 	}
 	return occ / max(g1_ao.w, 1.0);
+}
+
+// The share of the sky a surface point sees (0..1): eight horizon directions march over the roof height field; a direction is blocked by tan(elevation) of the tallest roof it meets
+// (g1_skyvis_b.y = the elevation tan that fully blocks it). A wall counts only the directions in front of it; a flat surface all of them.
+float g1_sky_vis(vec3 wp, vec3 nw) {
+	vec2 sz = g1_terrain_rect.zw;
+	float vis = 0.0;
+	float wsum = 0.0;
+	vec2 nh = normalize(nw.xz + vec2(0.0001));
+	float flat_k = clamp(nw.y, 0.0, 1.0);
+	for (int d = 0; d < 8; d++) {
+		float ang = float(d) * 0.7853982;
+		vec2 dir = vec2(cos(ang), sin(ang));
+		float w = mix(max(dot(dir, nh), 0.0), 1.0, flat_k);
+		if (w <= 0.0) {
+			continue;
+		}
+		float st = g1_skyvis.z;
+		float dist = st;
+		float mt = 0.0;
+		for (int s = 0; s < 6; s++) {
+			vec2 q = wp.xz + dir * dist;
+			float h = texture(g1_height_tex, (q - g1_terrain_rect.xy) / sz).r;
+			mt = max(mt, (h - wp.y - 0.5) / dist);
+			dist += st;
+			st *= g1_skyvis.w;
+		}
+		vis += w * (1.0 - clamp(mt / g1_skyvis_b.y, 0.0, 1.0));
+		wsum += w;
+	}
+	return wsum > 0.0 ? vis / wsum : 1.0;
 }
 
 vec3 g1_light_col(float wm) {
@@ -525,13 +560,15 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	vec2 ptuv = g1_plate_uv(wp, kf);
 	vec2 pp = ptuv * vec2(1920.0, 1080.0);
 	vec3 nw = normalize((iv * vec4(here.xyz, 0.0)).xyz);
+	float svis = g1_skyvis.x + g1_skyvis.y > 0.0 ? g1_sky_vis(wp, nw) : 1.0;
 	if (g1_debug == 15) {
 		return vec3(clamp(nw.y, 0.0, 1.0));
 	}
 	if (g1_baked > 0.5) {
 		g += g1_spill_at(wp);
 	} else {
-		g += g1_ambient(wp, nw, wm, is_water) * (1.0 - g1_ao.z * (g1_level >= 2 ? g1_occlusion(uv, vps, sc, ip) : 0.0));
+		g += g1_ambient(wp, nw, wm, is_water) * (1.0 - g1_ao.z * (g1_level >= 2 ? g1_occlusion(uv, vps, sc, ip) : 0.0)) * mix(1.0, svis, g1_skyvis.x);
+		g *= mix(1.0, mix(1.0, svis, g1_skyvis_b.x), g1_skyvis.y);
 	}
 	if (g1_bleed.x > 0.0 && g1_level >= 2 && g1_baked < 0.5) {
 		vec3 bc = to_lin(g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_bleed.y).rgb)));

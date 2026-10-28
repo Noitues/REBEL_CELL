@@ -27,6 +27,7 @@ var _quality := ""
 var _debug := 0
 var _off := 0
 var _level := -1
+var _opaque := false
 var _post_set: Array[String] = []
 var _no_finish := false
 var _grade_path := ""
@@ -62,6 +63,8 @@ func _ready() -> void:
 		elif a.begins_with("--cen="):
 			var xy := a.trim_prefix("--cen=").split(",")
 			_cen = Vector2(float(xy[0]), float(xy[1]))
+		elif a == "--opaque":
+			_opaque = true
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -171,6 +174,10 @@ func _run() -> void:
 		var vs := parts[1].split(",")
 		var val: Variant = float(vs[0]) if vs.size() == 1 else (Vector3(float(vs[0]), float(vs[1]), float(vs[2])) if vs.size() == 3 else Vector2(float(vs[0]), float(vs[1])))
 		v.post_material().set_shader_parameter(StringName(parts[0]), val)
+	if _opaque:
+		# Look-dev: opaque buildings in the legacy post too, for the plate-target base capture.
+		v.post_material().set_shader_parameter(&"opacity", 1.0)
+		v.post_material().set_shader_parameter(&"has_ground", false)
 	if _level >= 0:
 		v.post_material().set_shader_parameter(&"g1_level", _level)
 	if _off > 0:
