@@ -370,6 +370,9 @@ void fragment() {
 		vec3 lin = textureLod(screen_tex, uv, 0.0).rgb;
 		vec3 vp = view_pos(uv, INV_PROJECTION_MATRIX);
 		vec4 here = nr(uv);
+		if (g1_level > 0) {
+			lin = g1_smooth(lin, uv, VIEWPORT_SIZE, here, VIEWPORT_SIZE.y / g1_ref_height, INV_PROJECTION_MATRIX);
+		}
 		float bld = step(0.5, here.w) * step(-vp.z, cam_distance * 2.0);
 		// See-through buildings (raid / transit band): the ground pass under, the building
 		// darkened and less grey on top.
@@ -391,7 +394,7 @@ void fragment() {
 		}
 		if (ink_on && ink_k > 0.0) {
 			vec2 sp = SCREEN_UV * VIEWPORT_SIZE;
-			vec2 wob = (vec2(vnoise(sp / 7.0), vnoise(sp / 7.0 + 19.0)) - 0.5) * 2.0 * ink_wobble_px * px;
+			vec2 wob = (vec2(vnoise(sp / 7.0), vnoise(sp / 7.0 + 19.0)) - 0.5) * 2.0 * ink_wobble_px * (g1_level > 0 ? g1_ink.y : 1.0) * px;
 			vec2 u2 = uv + wob;
 			vec4 c0 = nr(u2);
 			float zc = -view_pos(u2, INV_PROJECTION_MATRIX).z;
@@ -407,7 +410,7 @@ void fragment() {
 				e = max(e, step(ink_normal_edge, length(cn.xyz - c0.xyz) * 0.5 + abs(cn.w - c0.w)));
 				e = max(e, step(dthr, abs(zn - zc)));
 			}
-			float a = e * ink_alpha * ink_k * (1.0 - ink_fade);
+			float a = e * ink_alpha * (g1_level > 0 ? g1_ink.x : 1.0) * ink_k * (1.0 - ink_fade);
 			if (has_ground && opacity < 0.999) {
 				a *= 1.0 - (1.0 - opacity) * 0.55 * bld;
 			}

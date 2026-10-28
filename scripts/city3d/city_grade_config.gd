@@ -12,6 +12,27 @@ extends Resource
 ## The level from which the 2D finish (tilt-shift, fringe, vignette, scan, grain) runs on the city view instead of in the 3D post.
 @export var finish_level: int = 3
 
+@export_group("Clean")
+## Surface smoothing before the grade: radius px (at 1080 high), luma sigma, depth tolerance BU, taps. Radius 0 = off.
+@export var clean_radius_px: float = 2.2
+@export var clean_luma_sigma: float = 0.06
+@export var clean_depth_bu: float = 1.5
+@export var clean_taps: int = 12
+
+@export_group("Ink")
+@export var ink_alpha_k: float = 0.4
+@export var ink_wobble_k: float = 0.3
+
+@export_group("Hue")
+## Rotates blue-violet hues (range deg) by `hue_shift_deg` at the end of the grade; negative = toward the plates cobalt.
+@export var hue_shift_deg: float = -6.0
+@export var hue_range: Vector2 = Vector2(232.0, 330.0)
+@export var hue_soft_deg: float = 12.0
+
+@export_group("Canopy")
+## Colour gain on the park tree domes (linear).
+@export var park_gain: Color = Color(1.35, 1.18, 1.06)
+
 @export_group("Tone")
 ## Display saturation on luma, the pow exponent and the dim (contract 2.1).
 @export var saturation: float = 1.5
@@ -235,6 +256,11 @@ func level_for(tier: int) -> int:
 func uniforms(tier: int) -> Dictionary:
 	return {
 		&"g1_level": level_for(tier),
+		&"g1_clean": Vector4(clean_radius_px, clean_luma_sigma, clean_depth_bu, float(clean_taps)),
+		&"g1_ink": Vector2(ink_alpha_k, ink_wobble_k),
+		&"g1_hue": Vector4(hue_shift_deg, hue_range.x, hue_range.y, hue_soft_deg),
+		&"g1_park": Vector2(park_class_rough, 0.05),
+		&"g1_park_gain": _v3(park_gain),
 		&"g1_tone": Vector3(saturation, contrast, dim),
 		&"g1_warm_cells": warm_noise_cells_bu,
 		&"g1_warm_weights": warm_noise_weights,

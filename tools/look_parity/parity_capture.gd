@@ -23,6 +23,7 @@ var _quality := ""
 var _debug := 0
 var _off := 0
 var _level := -1
+var _post_set: Array[String] = []
 var _no_finish := false
 var _grade_path := ""
 var _hq: Control = null
@@ -48,6 +49,8 @@ func _ready() -> void:
 			_grade_path = a.trim_prefix("--grade=")
 		elif a == "--no-finish":
 			_no_finish = true
+		elif a.begins_with("--post="):
+			_post_set.append(a.trim_prefix("--post="))
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -151,6 +154,12 @@ func _run() -> void:
 		city._view.material = null
 		v.set_finish_2d(false)
 		v.post_material().set_shader_parameter(&"g1_finish_2d", true)
+	for kv in _post_set:
+		# Look-dev: --post=name=number (or a,b,c for a vector) sets a city_post uniform.
+		var parts := kv.split("=")
+		var vs := parts[1].split(",")
+		var val: Variant = float(vs[0]) if vs.size() == 1 else (Vector3(float(vs[0]), float(vs[1]), float(vs[2])) if vs.size() == 3 else Vector2(float(vs[0]), float(vs[1])))
+		v.post_material().set_shader_parameter(StringName(parts[0]), val)
 	if _level >= 0:
 		v.post_material().set_shader_parameter(&"g1_level", _level)
 	if _off > 0:

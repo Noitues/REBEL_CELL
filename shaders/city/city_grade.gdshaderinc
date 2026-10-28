@@ -11,6 +11,16 @@ uniform int g1_debug = 0;
 uniform int g1_off = 0;
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
 uniform bool g1_finish_2d = false;
+// The toon ink under the grade: x alpha multiplier, y wobble multiplier (the plates edges are thin and clean).
+uniform vec2 g1_ink = vec2(0.4, 0.3);
+// Park tree domes (class tag x, tolerance y): a colour gain on the linear grade so the canopy reads bright and varied as in the plates.
+uniform vec2 g1_park = vec2(0.3, 0.05);
+uniform vec3 g1_park_gain = vec3(1.0);
+// Blue-violet hue rotation of the final picture: x degrees (negative = toward blue), y .. z the hue range (deg) it acts on, softly edged by w deg.
+uniform vec4 g1_hue = vec4(-6.0, 232.0, 330.0, 12.0);
+// Surface smoothing before the grade (x radius px at 1080 high, y luma sigma in display values, z view-depth tolerance BU, w taps): the toon spill dither and band stipple on a face
+// become the plates smooth Blender shading, while ink edges, lit outlines and windows (large luma steps, other normals, other depths) stay as drawn.
+uniform vec4 g1_clean = vec4(2.2, 0.06, 1.5, 12.0);
 // The map veil (rgb, alpha) the graded city takes as part of its input.
 uniform vec4 g1_veil = vec4(0.09, 0.07, 0.15, 0.22);
 uniform vec3 g1_tone = vec3(1.5, 1.1, 0.95);
@@ -245,6 +255,47 @@ vec3 g1_shafts(vec2 pp) {
 	return o;
 }
 
+vec3 g1_smooth(vec3 lin, vec2 uv, vec2 vps, vec4 here, float sc, mat4 ip) {
+	if (g1_clean.x <= 0.0) {
+		return lin;
+	}
+	vec2 px = 1.0 / vps;
+	float l0 = dot(to_srgb(lin), G1_LUMW);
+	float z0 = -view_pos(uv, ip).z;
+	vec3 acc = lin;
+	float ws = 1.0;
+	for (int i = 0; i < 16; i++) {
+		if (float(i) >= g1_clean.w) {
+			break;
+		}
+		float rr = g1_clean.x * sc * sqrt((float(i) + 0.5) / g1_clean.w);
+		float a = float(i) * 2.399963;
+		vec2 tuv = uv + vec2(cos(a), sin(a)) * rr * px;
+		vec3 c = textureLod(screen_tex, tuv, 0.0).rgb;
+		vec4 n = nr(tuv);
+		float dl = dot(to_srgb(c), G1_LUMW) - l0;
+		float dz = abs(-view_pos(tuv, ip).z - z0);
+		float w = exp(-dl * dl / (g1_clean.y * g1_clean.y)) * step(dz, g1_clean.z) * step(0.85, dot(n.xyz, here.xyz)) * step(abs(n.w - here.w), 0.05);
+		acc += c * w;
+		ws += w;
+	}
+	return acc / ws;
+}
+
+vec3 g1_hsv2rgb(vec3 c) {
+	vec3 p = abs(fract(c.x / 360.0 + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+
+vec3 g1_hue_rot(vec3 d) {
+	if (g1_hue.x == 0.0) {
+		return d;
+	}
+	vec3 h = g1_hsv(d);
+	float k = smoothstep(g1_hue.y - g1_hue.w, g1_hue.y, h.x) * (1.0 - smoothstep(g1_hue.z, g1_hue.z + g1_hue.w, h.x));
+	return g1_hsv2rgb(vec3(mod(h.x + g1_hue.x * k + 360.0, 360.0), h.y, h.z));
+}
+
 vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float t, float ortho_bu, mat4 ip, mat4 iv) {
 	float sc = vps.y / g1_ref_height;
 	vec3 gp = g1_footprint(uv, 0.0, ip, iv);
@@ -302,6 +353,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (is_water) {
 		float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
 		g = g1_water_color * sky;
+	}
+	if (abs(here.w - g1_park.x) < g1_park.y) {
+		g *= g1_park_gain;
 	}
 	// 4. Street: sodium lamp pools and the wet gloss.
 	float lamp_core = 0.0;
@@ -457,6 +511,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	// 9. Filmic tone map, vignette, grain, scanlines (display).
 	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
+	d = g1_hue_rot(d);
 	if (!g1_finish_2d) {
 		vec2 q = (uv - 0.5) * 2.0;
 		float vd = length(q);
