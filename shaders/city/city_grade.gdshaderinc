@@ -250,25 +250,33 @@ float g1_lamp_at_y(vec2 xz, float sigma, float y) {
 	float cell = g1_lamp_a.x;
 	vec2 cp = (xz - g1_lamp_grid.xy) / cell;
 	vec2 ci = floor(cp);
-	// Every lamp within 3 sigma (at most +-2 cells): the texel holds one lamp (R, G its place in the cell, B on).
-	int rad = int(min(2.0, ceil(sigma * 3.0 / cell)));
+	vec2 fr = cp - ci;
+	// One lamp per texel: a narrow pool (2 sigma inside half a cell) only ever sees the four nearest texels; a wider one the 3 x 3 around.
+	bool wide = sigma * 2.2 > 0.5 * cell;
+	vec2 sg = vec2(fr.x > 0.5 ? 1.0 : -1.0, fr.y > 0.5 ? 1.0 : -1.0);
 	float o = 0.0;
-	for (int j = -rad; j <= rad; j++) {
-		for (int i = -rad; i <= rad; i++) {
-			vec2 c = ci + vec2(float(i), float(j));
-			if (c.x < 0.0 || c.y < 0.0 || c.x >= g1_lamp_grid.z || c.y >= g1_lamp_grid.w) {
-				continue;
+	for (int k = 0; k < 9; k++) {
+		vec2 c;
+		if (wide) {
+			c = ci + vec2(float(k % 3 - 1), float(k / 3 - 1));
+		} else {
+			if (k > 3) {
+				break;
 			}
-			vec4 t = texelFetch(g1_lamp_tex, ivec2(c), 0);
-			if (t.b < 0.5) {
-				continue;
-			}
-			vec2 lp = g1_lamp_grid.xy + (c + t.rg) * cell;
-			vec2 d = xz - lp;
-			float g = exp(-dot(d, d) / (2.0 * sigma * sigma)) * t.a;
-			if (g > 0.01) {
-				o = max(o, g * g1_lamp_see(xz, y, lp));
-			}
+			c = ci + vec2(float(k & 1) * sg.x, float(k >> 1) * sg.y);
+		}
+		if (c.x < 0.0 || c.y < 0.0 || c.x >= g1_lamp_grid.z || c.y >= g1_lamp_grid.w) {
+			continue;
+		}
+		vec4 t = texelFetch(g1_lamp_tex, ivec2(c), 0);
+		if (t.b < 0.5) {
+			continue;
+		}
+		vec2 lp = g1_lamp_grid.xy + (c + t.rg) * cell;
+		vec2 d = xz - lp;
+		float g = exp(-dot(d, d) / (2.0 * sigma * sigma)) * t.a;
+		if (g > 0.01) {
+			o = max(o, g * g1_lamp_see(xz, y, lp));
 		}
 	}
 	return o;
@@ -670,7 +678,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 			float d = reach * (float(i) + jit) / lt_taps;
 			float tg = d * bu_px / sinp;
 			vec2 lq = wp.xz + fwd * tg;
-			float lt = max(g1_lamp_at(lq, g1_lamp_a.z), g1_lamp_at(lq, g1_lamp_a.w) * g1_wet_c.z);
+			float lt = g1_lamp_at(lq, g1_lamp_a.z);
 			if (lt > 0.02) {
 				vec2 tuv = uv - vec2(0.0, d / vps.y);
 				float zs = -view_pos(tuv, ip).z;
