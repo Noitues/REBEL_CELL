@@ -140,6 +140,7 @@ func _run() -> void:
 	if _debug > 0:
 		v.post_material().set_shader_parameter(&"g1_debug", _debug)
 		await _settle(10)
+	print("PARITY facades=%s seed=%s" % [v.facades.get_child_count() if v.facades != null else -1, v.city_seed])
 	print("PARITY camera ortho=%s still=%s view=%s map_look=%s band_lock=%s" % [v.camera.size, _still, v.size, v.map_look(), v.band_lock])
 	if _perf:
 		await _run_perf()

@@ -146,6 +146,31 @@ extends Resource
 @export var ref_height: float = 1080.0
 
 
+@export_group("Facades")
+## The plates lit hero facades and wordless signs (CityFacadeLook): quads `facade_lift_bu` off the wall, drawn at render priority `facade_priority` (after the post).
+@export var facades_on: bool = true
+@export var facade_lift_bu: float = 0.06
+@export var facade_priority: int = 5
+@export var facade_ink_bu: float = 0.35
+@export var facade_sod: Color = Color(1.0, 0.48, 0.14)
+@export var facade_ice: Color = Color(0.78, 0.92, 1.0)
+@export var facade_jade: Color = Color(0.12, 0.85, 0.62)
+@export var facade_lit_gain: float = 0.30
+@export var facade_strip_gain: float = 0.55
+@export var facade_atrium_gain: float = 0.95
+@export var facade_top_gain: float = 2.4
+@export var facade_mul_base: float = 0.18
+@export var facade_mul_slab: float = 0.38
+@export var facade_rim_gain: float = 0.38
+@export var facade_ink_alpha: float = 0.8
+@export var sign_rose: Color = Color(1.0, 0.30, 0.22)
+@export var sign_body_alpha: float = 0.7
+@export var sign_base: float = 0.12
+@export var sign_gain: float = 2.6
+@export var sign_hero_breath: float = 0.9
+@export var sign_hero_wave: Vector2 = Vector2(0.22, 0.16)
+
+
 static func _v3(c: Color) -> Vector3:
 	return Vector3(c.r, c.g, c.b)
 
@@ -211,4 +236,17 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_finish_a": Vector4(vignette, vignette_from, vignette_pow, fringe_px),
 		&"g1_finish_b": Vector4(fringe_from, grain, scan, scan_every_px),
 		&"g1_ref_height": ref_height,
+	}
+
+
+## The uniforms the facade shaders (hero_facade, sign_facade) share.
+func facade_uniforms() -> Dictionary:
+	return {
+		&"col_sod": _v3(facade_sod), &"col_ice": _v3(facade_ice), &"col_jade": _v3(facade_jade), &"col_rose": _v3(sign_rose),
+		&"gains": Vector4(facade_lit_gain, facade_strip_gain, facade_atrium_gain, facade_top_gain),
+		&"mul_rim": Vector4(facade_mul_base, facade_mul_slab, facade_rim_gain, facade_ink_alpha),
+		&"sign_a": Vector4(sign_body_alpha, sign_base, sign_gain, sign_hero_breath),
+		&"sign_wave": sign_hero_wave,
+		&"aces": aces, &"aces_de": Vector3(aces_de.x, aces_de.y, exposure),
+		&"border_bu": facade_ink_bu,
 	}

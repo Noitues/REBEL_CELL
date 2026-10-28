@@ -6,8 +6,5 @@
 [resource]
 script = ExtResource("1")
 warm_map = ExtResource("2")
-wet_light_gain = 0.3
-wet_lamp_gain = 0.25
-rain_k = 0.02
 green_sat_min = 0.12
 light_blur_lod = 4.0

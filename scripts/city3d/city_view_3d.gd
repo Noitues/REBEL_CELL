@@ -1432,6 +1432,7 @@ func _on_model(m: CityModel) -> void:
 	_build_water(m)
 	_build_land(m)
 	_build_features(m)
+	_build_facades()
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1514,6 +1515,21 @@ func _build_land(m: CityModel) -> void:
 		vg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		vg.visible = whole_look
 		land.add_child(vg)
+
+
+## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
+var facades: Node3D = null
+
+
+func _build_facades() -> void:
+	if facades != null:
+		facades.queue_free()
+		facades = null
+	if not can_render():
+		return
+	facades = CityFacadeLook.build(city_seed, int(quality.get("tier", 0)))
+	if facades != null:
+		add_to_layer(&"props", facades)
 
 
 ## CITY-A2 step 2: A2's roads by class, rails and stations, walls and checkpoints, the port, the drowned quarter and the
