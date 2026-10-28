@@ -7,12 +7,15 @@ extends RefCounted
 
 const SEED_PICK := 7740
 const SEED_TREE := 7741
+const SEED_BLOOM := 7760
 const DOME_SIDES := 6
 
 
 ## The park lots (CityA2Builder K_PARK) of seed `city_seed` inside `r` (lots).
 ## G1: the vertex alpha a tree dome carries (the lawn is 1): the ground shader reads it as the not-street class tag (city_ground `tag_rough`).
 const TREE_TAG_ALPHA := 0.5
+## The vertex alpha a bloom dome carries (under 0.45: the ground shader draws it as its own light, the post a park sub-class).
+const BLOOM_TAG_ALPHA := 0.4
 
 
 static func parks_in(city_seed: int, r: Rect2i) -> Array[Vector2i]:
@@ -81,6 +84,41 @@ static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain
 				var g := lerpf(0.8, 1.15, hs.call(7))
 				_dome(st, cfg, CityIsoCamera.lot_to_world(cfg, at, terrain.height_at(at.x, at.y)), r * cfg.park_tree_w, r,
 						Color(col.r * g, col.g * g, col.b * g))
+	# G1 round 9: the plum edge glow along the park boundary: on every park lot edge that meets non-park ground, two thin emissive strips (a bright inner line, a wider faint one).
+	for l in parks:
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if is_park.has(l + d) or solace_lots.has(l):
+				continue
+			var e0 := Vector2(l) + (Vector2(1.0, 0.0) if d.x > 0 else Vector2.ZERO) if d.x != 0 else Vector2(l) + (Vector2(0.0, 1.0) if d.y > 0 else Vector2.ZERO)
+			var along := Vector2(0, 1) if d.x != 0 else Vector2(1, 0)
+			var inward := -Vector2(d)
+			# One gradient quad: full glow on the boundary, fading to black over park_edge_glow_bu inside the lot (vertex colours interpolate: no hard line).
+			var w: float = cfg.park_edge_glow_bu / cfg.lot_bu
+			var bright := Color(cfg.park_edge_glow.r, cfg.park_edge_glow.g, cfg.park_edge_glow.b, BLOOM_TAG_ALPHA)
+			var dark := Color(0.0, 0.0, 0.0, BLOOM_TAG_ALPHA)
+			var pts: Array[Vector2] = [e0, e0 + along, e0 + along + inward * w, e0 + inward * w]
+			var cols: Array[Color] = [bright, bright, dark, dark]
+			var q: Array[Vector3] = []
+			for pt: Vector2 in pts:
+				q.append(CityIsoCamera.lot_to_world(cfg, pt, terrain.height_at(pt.x, pt.y) + cfg.park_lawn_lift * 2.0))
+			for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+				for e: int in tri:
+					st.set_color(cols[e])
+					st.add_vertex(q[e])
+	# G1 round 9: bloom clusters: small magenta / pink domes along the tree clumps (the plate's flowering parks).
+	for l in parks:
+		if CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
+			continue
+		if CityMeshKit.hash01(SEED_BLOOM, l.x, l.y) >= cfg.park_bloom_share or cfg.park_bloom_colors.is_empty():
+			continue
+		var cu := Vector2(0.15 + 0.7 * CityMeshKit.hash01(SEED_BLOOM + 1, l.x, l.y), 0.15 + 0.7 * CityMeshKit.hash01(SEED_BLOOM + 2, l.x, l.y))
+		var nb := cfg.park_bloom_n.x + int(CityMeshKit.hash01(SEED_BLOOM + 3, l.x, l.y) * float(cfg.park_bloom_n.y - cfg.park_bloom_n.x + 1))
+		for b in nb:
+			var hb := func(sd: int) -> float: return CityMeshKit.hash01(SEED_BLOOM + sd, l.x * 811 + b, l.y * 457 + b * 3)
+			var at := Vector2(l) + cu + Vector2(hb.call(4) - 0.5, hb.call(5) - 0.5) * 0.55
+			var rb := lerpf(cfg.park_bloom_r.x, cfg.park_bloom_r.y, hb.call(6))
+			var cb: Color = cfg.park_bloom_colors[int(hb.call(7) * cfg.park_bloom_colors.size()) % cfg.park_bloom_colors.size()]
+			_dome(st, cfg, CityIsoCamera.lot_to_world(cfg, at, terrain.height_at(at.x, at.y)), rb * 1.3, rb, cb, BLOOM_TAG_ALPHA)
 	st.generate_normals()
 	return st.commit()
 
@@ -107,8 +145,8 @@ static func _lawn(cfg: CityConfig, is_park: Dictionary, terrain: CityA2Terrain, 
 
 
 ## A low cone-dome of radius `w` (BU) and height `h` at `base` (a ring of DOME_SIDES faces to an apex).
-static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color) -> void:
-	col.a = TREE_TAG_ALPHA
+static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color, tag: float = TREE_TAG_ALPHA) -> void:
+	col.a = tag
 	var apex := base + Vector3(0.0, h * cfg.park_tree_h, 0.0)
 	var mid := base + Vector3(0.0, h * cfg.park_tree_h * 0.45, 0.0)
 	for s in DOME_SIDES:

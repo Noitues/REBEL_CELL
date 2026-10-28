@@ -72,3 +72,7 @@ window_gain_k = 1.0
 window_pitch_k = 0.55
 window_share_k = 2.0
 window_size_k = 0.5
+park_gain = Color(2.0, 1.9, 0.9, 1)
+park_bloom_gain = Vector2(1.0, 1.0)
+shore_dark = Color(0.36, 0.38, 0.6, 1)
+shore_dark_h = Vector2(1.5, 6.0)

@@ -35,6 +35,8 @@ extends Resource
 @export_group("Canopy")
 ## Colour gain on the park tree domes (linear).
 @export var park_gain: Color = Color(1.35, 1.18, 1.06)
+## The bloom clusters (G1 round 9): gain of the tone-curved colour (before the tint is skipped) and the linear gain after.
+@export var park_bloom_gain: Vector2 = Vector2(1.0, 1.0)
 
 @export_group("Buildings")
 ## A/B: true keeps the old see-through buildings (the ground pass shows the roads through them) under the grade.
@@ -226,6 +228,9 @@ extends Resource
 @export var exposure: float = 1.0
 ## Street / ground body multiplier (linear rgb).
 @export var ground_tint: Color = Color(1.0, 1.0, 1.0)
+## G1 round 9: the shore promenade (street pixels on land lower than `shore_dark_h`.y BU) is multiplied by this colour, fully under .x BU.
+@export var shore_dark: Color = Color(1.0, 1.0, 1.0)
+@export var shore_dark_h: Vector2 = Vector2(1.0, 4.0)
 ## Black point (display) and the luma it fades out by.
 @export var black_level: float = 0.0
 @export var black_fade: float = 0.35
@@ -362,6 +367,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_hue": Vector4(hue_shift_deg, hue_range.x, hue_range.y, hue_soft_deg),
 		&"g1_park": Vector2(park_class_rough, 0.05),
 		&"g1_park_gain": _v3(park_gain),
+		&"g1_park_bloom": park_bloom_gain,
 		&"g1_hue_warm": hue_warm_keep,
 		&"g1_tone": Vector3(saturation, contrast, dim),
 		&"g1_warm_cells": warm_noise_cells_bu,
@@ -434,6 +440,8 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_aces_de": Vector3(aces_de.x, aces_de.y, exposure),
 		&"g1_trim": _v3(trim),
 		&"g1_ground": _v3(ground_tint),
+		&"g1_shore_dark": _v3(shore_dark),
+		&"g1_shore_dark_h": shore_dark_h,
 		&"g1_black": Vector2(black_level, black_fade),
 		&"g1_finish_a": Vector4(vignette, vignette_from, vignette_pow, fringe_px),
 		&"g1_finish_b": Vector4(fringe_from, grain, scan, scan_every_px),

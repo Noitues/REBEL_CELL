@@ -51,6 +51,8 @@ uniform vec3 g1_ink = vec3(0.4, 0.3, 0.0);
 // Park tree domes (class tag x, tolerance y): a colour gain on the linear grade so the canopy reads bright and varied as in the plates.
 uniform vec2 g1_park = vec2(0.3, 0.05);
 uniform vec3 g1_park_gain = vec3(1.0);
+// The bloom clusters: colour gain of the tone-curved scene colour and the linear gain after.
+uniform vec2 g1_park_bloom = vec2(1.0, 1.0);
 // Blue-violet hue rotation of the final picture: x degrees (negative = toward blue), y .. z the hue range (deg) it acts on, softly edged by w deg.
 uniform vec4 g1_hue = vec4(-6.0, 232.0, 330.0, 12.0);
 // How much of the rotation the warm districts keep (0 = none: their violet bodies stay).
@@ -121,6 +123,9 @@ uniform vec3 g1_aces_de = vec3(0.59, 0.14, 1.0);
 uniform vec3 g1_trim = vec3(1.0);
 // The street / ground body colour multiplier (linear): the plates ground is darker and deeper blue than the toon ramp's lit lavender.
 uniform vec3 g1_ground = vec3(1.0);
+// The promenade: colour multiplier on low shore land and the terrain heights (BU) it fades out between.
+uniform vec3 g1_shore_dark = vec3(1.0);
+uniform vec2 g1_shore_dark_h = vec2(1.0, 4.0);
 // Black point of the finished picture (display values): deep navy gaps between the lit roofs instead of a lifted floor. x level, y the luma it fades out by.
 uniform vec2 g1_black = vec2(0.0, 0.35);
 uniform vec4 g1_finish_a = vec4(0.34, 0.5, 1.6, 1.6);
@@ -551,6 +556,8 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	float kf0;
 	if (street) {
 		g *= g1_ground;
+		// The shore promenade (low land by the sea) reads darker and bluer, as the plate's land does.
+		g *= mix(g1_shore_dark, vec3(1.0), smoothstep(g1_shore_dark_h.x, g1_shore_dark_h.y, terr_y));
 	}
 	// 3. Water: the deep teal mirror.
 	// The shore is the lots' stair-step class edge: the water share is averaged over a ring of taps and thresholded softly, so the colour edge is a smooth curve, not a staircase.
@@ -577,7 +584,13 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		g = g1_water_body(wp, uv, vps, sc, t, 1.0, lcol, wm, ortho_bu, iv, hash12(floor(uv * vps) + 3.7));
 	}
 	if (abs(here.w - g1_park.x) < g1_park.y) {
-		g *= g1_park_gain;
+		// The canopy gain only lifts what is greener than red (a bloom keeps its own pink).
+		float gd = clamp((g.g - g.r) / max(g.g, 0.0001) * 5.0, 0.0, 1.0);
+		g *= mix(vec3(1.0), g1_park_gain, gd);
+		// A bloom (the park sub-class, tag + 0.03) keeps its own colour: the cool district tint never greys the pink.
+		if (here.w > g1_park.x + 0.015) {
+			g = to_lin(clamp(a * g1_park_bloom.x, 0.0, 1.0)) * g1_park_bloom.y;
+		}
 	}
 	// 4. Street: sodium lamp pools and the wet gloss.
 	float lamp_core = 0.0;

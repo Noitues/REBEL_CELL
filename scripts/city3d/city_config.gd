@@ -597,6 +597,14 @@ extends Resource
 @export var park_tree_h: float = 2.1
 @export var park_tree_colors: Array[Color] = [Color(0.12, 0.22, 0.07), Color(0.16, 0.26, 0.09), Color(0.10, 0.18, 0.08),
 	Color(0.20, 0.27, 0.10)]
+## G1 round 9: bloom clusters in the parks (magenta / pink low domes among the trees): per tree lot, clusters of `park_bloom_n` (min, max) blooms of radius `park_bloom_r` BU in these colours.
+@export var park_bloom_share: float = 0.7
+## The plum glow along a park's boundary: colour (emissive, over 1) and the inner strip's width (BU).
+@export var park_edge_glow: Color = Color(0.85, 0.18, 0.7)
+@export var park_edge_glow_bu: float = 2.4
+@export var park_bloom_n: Vector2i = Vector2i(5, 9)
+@export var park_bloom_r: Vector2 = Vector2(0.28, 0.5)
+@export var park_bloom_colors: Array[Color] = [Color(0.95, 0.22, 0.62), Color(1.0, 0.45, 0.78), Color(0.78, 0.18, 0.7), Color(1.0, 0.62, 0.86)]
 @export var terrain_ground_mix: float = 0.0
 
 @export_group("Streets")
