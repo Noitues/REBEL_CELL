@@ -44,6 +44,13 @@ extends Resource
 ## Multipliers on the city window emission and the share of lit windows under the grade.
 @export var window_gain_k: float = 1.0
 @export var window_share_k: float = 1.0
+## G1 round 9: the window lattice's pitch and pane size as shares of the city config's (smaller = more windows per facade, regular rows and columns), and the dimmest window's
+## share of the brightest (the spread of the per-window intensity).
+@export var window_pitch_k: float = 1.0
+@export var window_size_k: float = 1.0
+@export var window_dim_min: float = -1.0
+## Tapered buildings carry the lattice too.
+@export var window_all: bool = false
 
 @export_group("Tone")
 ## Display saturation on luma, the pow exponent and the dim (contract 2.1).

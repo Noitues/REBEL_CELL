@@ -48,6 +48,8 @@ uniform float window_first = 1.6;
 uniform float window_share = 0.3;
 uniform float window_dim_min = 0.5;
 uniform float window_gain = 1.0;
+// G1 round 9: 1 = tapered buildings carry the window lattice too (the grade's denser facades); 0 = only the straight prisms, as before.
+uniform float window_all = 0.0;
 uniform vec3 ink_colors[16];
 uniform float trim_bu = 0.22;
 // LOOK L5: the roof trim's least width in pixels (1.5 keeps it a line at any zoom; 0 lets it fall under a pixel at the
@@ -491,7 +493,7 @@ void fragment() {
 			}
 		}
 		float L = length(v_edge);
-		if ((v_inst.x > 0.99 || look_blend > 0.0) && v_h > 2.4 && L > 1.2) {
+		if ((v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
 			float nx = floor((L - 0.6) / window_pitch.x);
