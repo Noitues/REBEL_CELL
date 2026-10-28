@@ -81,6 +81,8 @@ uniform vec3 g1_tilt = vec3(0.16, 0.14, 1.8);
 uniform vec3 g1_aces = vec3(2.51, 0.03, 2.43);
 uniform vec3 g1_aces_de = vec3(0.59, 0.14, 1.0);
 uniform vec3 g1_trim = vec3(1.0);
+// Black point of the finished picture (display values): deep navy gaps between the lit roofs instead of a lifted floor. x level, y the luma it fades out by.
+uniform vec2 g1_black = vec2(0.0, 0.35);
 uniform vec4 g1_finish_a = vec4(0.34, 0.5, 1.6, 1.6);
 uniform vec4 g1_finish_b = vec4(0.72, 0.012, 0.04, 3.0);
 uniform float g1_ref_height = 1080.0;
@@ -521,6 +523,8 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
 	d = g1_hue_rot(d, wm);
+	float dl = dot(d, G1_LUMW);
+	d = max(d - g1_black.x * (1.0 - smoothstep(0.0, g1_black.y, dl)), vec3(0.0));
 	if (!g1_finish_2d) {
 		vec2 q = (uv - 0.5) * 2.0;
 		float vd = length(q);

@@ -177,6 +177,9 @@ extends Resource
 @export var aces: Vector3 = Vector3(2.51, 0.03, 2.43)
 @export var aces_de: Vector2 = Vector2(0.59, 0.14)
 @export var exposure: float = 1.0
+## Black point (display) and the luma it fades out by.
+@export var black_level: float = 0.0
+@export var black_fade: float = 0.35
 ## A colour trim on the linear picture before the filmic curve (1 = none).
 @export var trim: Color = Color(1.0, 1.0, 1.0)
 @export var vignette: float = 0.34
@@ -320,6 +323,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_aces": aces,
 		&"g1_aces_de": Vector3(aces_de.x, aces_de.y, exposure),
 		&"g1_trim": _v3(trim),
+		&"g1_black": Vector2(black_level, black_fade),
 		&"g1_finish_a": Vector4(vignette, vignette_from, vignette_pow, fringe_px),
 		&"g1_finish_b": Vector4(fringe_from, grain, scan, scan_every_px),
 		&"g1_ref_height": ref_height,
