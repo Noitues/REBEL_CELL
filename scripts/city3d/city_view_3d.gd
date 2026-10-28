@@ -331,6 +331,11 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		_ground_mat.set_shader_parameter(&"cloud_edge", cfg.whole_cloud_edge)
 	_building_mat.set_shader_parameter(&"window_gain", lerpf(float(day["window_gain"]), cfg.window_gain, night_share))
 	_building_mat.set_shader_parameter(&"neon_gain", lerpf(float(day["neon_gain"]), cfg.neon_gain, night_share))
+	if CityGradeLook.active(int(quality.get("tier", 0))):
+		# G1: the plates towers carry bright, dense window grids.
+		var gc := CityGradeLook.config()
+		_building_mat.set_shader_parameter(&"window_gain", lerpf(float(day["window_gain"]), cfg.window_gain * gc.window_gain_k, night_share))
+		_building_mat.set_shader_parameter(&"window_share", cfg.window_share * gc.window_share_k)
 	CitySolaceKit.apply_material(_building_mat, cfg, night_share)
 	# LOOK L5: the whole-city night keeps the plate's neutral charcoal air, not the map's violet haze and grade.
 	var n_haze: Color = cfg.whole_night_haze if whole_look else cfg.haze

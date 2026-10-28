@@ -33,6 +33,13 @@ uniform vec2 g1_skyvis_b = vec2(0.5, 8.0);
 uniform vec3 g1_lamp_occ = vec3(0.0, 6.0, 1.0);
 // Shore smoothing (x ring radius px at 1080 high, y taps, z soft threshold low edge): 0 = the raw class edge.
 uniform vec3 g1_shore = vec3(0.0, 12.0, 0.3);
+// Water body: x flow ripple amount (share of brightness), y ripple cell BU, z flow speed BU/s, w stretch along the flow.
+uniform vec4 g1_wat_a = vec4(0.18, 14.0, 1.2, 4.0);
+// x light-streak gain, y streak reach px (1080 high), z streak decay per px, w x-wobble px.
+uniform vec4 g1_wat_b = vec4(0.5, 90.0, 0.97, 3.0);
+// x bank glow gain, y bank glow width (share of the shore ring), z deep navy tint amount.
+uniform vec3 g1_wat_c = vec3(0.35, 4.0, 0.0);
+uniform vec3 g1_wat_navy = vec3(0.004, 0.025, 0.11);
 // Light bleed of the scene's own bright parts (a wide screen mip of the lit colour): x gain, y mip, z luma floor the bleed starts above.
 uniform vec3 g1_bleed = vec3(0.0, 5.0, 0.15);
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
@@ -108,6 +115,8 @@ uniform vec3 g1_tilt = vec3(0.16, 0.14, 1.8);
 uniform vec3 g1_aces = vec3(2.51, 0.03, 2.43);
 uniform vec3 g1_aces_de = vec3(0.59, 0.14, 1.0);
 uniform vec3 g1_trim = vec3(1.0);
+// The street / ground body colour multiplier (linear): the plates ground is darker and deeper blue than the toon ramp's lit lavender.
+uniform vec3 g1_ground = vec3(1.0);
 // Black point of the finished picture (display values): deep navy gaps between the lit roofs instead of a lifted floor. x level, y the luma it fades out by.
 uniform vec2 g1_black = vec2(0.0, 0.35);
 uniform vec4 g1_finish_a = vec4(0.34, 0.5, 1.6, 1.6);
@@ -419,6 +428,39 @@ vec3 g1_hue_rot(vec3 d, float wm) {
 	return g1_hsv2rgb(vec3(mod(h.x + g1_hue.x * k + 360.0, 360.0), h.y, h.z));
 }
 
+// The river / sea body: the deep navy plate colour with a flow-aligned ripple that breaks the surface up, the city lights smeared down the column (a classic night river: soft vertical
+// streaks, wobbled by the ripple, never a mirror image) and a soft glow where the water meets the bank.
+vec3 g1_water_body(vec3 wp, vec2 uv, vec2 vps, float sc, float t, float wsm, vec3 lcol, float wm) {
+	float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
+	vec3 base = mix(g1_water_color, g1_wat_navy, g1_wat_c.z) * sky;
+	// Ripple: noise stretched along the flow direction (world x-z diagonal), scrolling.
+	vec2 fl = vec2(0.70710678, 0.70710678);
+	vec2 across = vec2(-fl.y, fl.x);
+	vec2 q = vec2(dot(wp.xz, fl) - t * g1_wat_a.z, dot(wp.xz, across) * g1_wat_a.w) / g1_wat_a.y;
+	float rip = vnoise(q) * 0.65 + vnoise(q * 2.7 + 3.0) * 0.35;
+	float rk = 1.0 + (rip - 0.5) * 2.0 * g1_wat_a.x;
+	vec3 o = base * rk;
+	// Light streaks: the reflection of the lit city below on screen, smeared down the column and jittered by the ripple.
+	if (g1_level >= 2 && g1_wat_b.x > 0.0) {
+		float jx = (rip - 0.5) * 2.0 * g1_wat_b.w * sc / vps.x;
+		vec3 acc = vec3(0.0);
+		for (int i = 0; i < 14; i++) {
+			float f = (float(i) + 0.5) / 14.0;
+			float d = g1_wat_b.y * sc * f * f;
+			vec2 tuv = vec2(uv.x + jx, uv.y + d / vps.y);
+			if (tuv.y > 1.0) {
+				break;
+			}
+			// A soft read of the lit city (a coarse mip of the picture, only what is bright), so a roof outline smears to a glow, never a mirrored shape.
+			vec3 cc = g1_tonecurve(g1_in(textureLod(screen_tex, tuv, g1_wat_c.y).rgb));
+			vec3 e = to_lin(lcol * max(dot(cc, G1_LUMW) - g1_wat_navy.x - 0.22, 0.0) * 2.0);
+			acc = max(acc, e * pow(g1_wat_b.z, d / sc));
+		}
+		o += acc * g1_wat_b.x * (0.6 + 0.8 * rip);
+	}
+	return o;
+}
+
 vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float t, float ortho_bu, mat4 ip, mat4 iv) {
 	float sc = vps.y / g1_ref_height;
 	vec3 gp = g1_footprint(uv, 0.0, ip, iv);
@@ -472,6 +514,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		return g;
 	}
 	float kf0;
+	if (street) {
+		g *= g1_ground;
+	}
 	// 3. Water: the deep teal mirror.
 	// The shore is the lots' stair-step class edge: the water share is averaged over a ring of taps and thresholded softly, so the colour edge is a smooth curve, not a staircase.
 	float wsm = is_water ? 1.0 : 0.0;
@@ -489,8 +534,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		wsm = smoothstep(g1_shore.z, 1.0 - g1_shore.z, (acc + (is_water ? 1.0 : 0.0)) / (g1_shore.y + 1.0));
 	}
 	if (wsm > 0.0) {
-		float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
-		g = mix(g, g1_water_color * sky, wsm);
+		g = mix(g, g1_water_body(wp, uv, vps, sc, t, wsm, lcol, wm), wsm);
 	}
 	if (abs(here.w - g1_park.x) < g1_park.y) {
 		g *= g1_park_gain;
@@ -611,6 +655,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (g1_bleed.x > 0.0 && g1_level >= 2 && g1_baked < 0.5) {
 		vec3 bc = to_lin(g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_bleed.y).rgb)));
 		g += max(bc - vec3(g1_bleed.z), vec3(0.0)) * g1_bleed.x;
+	}
+	if (wsm > 0.02 && wsm < 0.98 && g1_wat_c.x > 0.0) {
+		g += vec3(0.04, 0.12, 0.20) * g1_wat_c.x * (1.0 - abs(wsm - 0.5) * 2.0);
 	}
 	if (g1_debug == 14) {
 		return max(g, vec3(0.0));

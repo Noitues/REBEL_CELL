@@ -40,6 +40,11 @@ extends Resource
 ## A/B: true keeps the old see-through buildings (the ground pass shows the roads through them) under the grade.
 @export var see_through_buildings: bool = false
 
+@export_group("Windows")
+## Multipliers on the city window emission and the share of lit windows under the grade.
+@export var window_gain_k: float = 1.0
+@export var window_share_k: float = 1.0
+
 @export_group("Tone")
 ## Display saturation on luma, the pow exponent and the dim (contract 2.1).
 @export var saturation: float = 1.5
@@ -152,6 +157,21 @@ extends Resource
 @export var water_sky_k: float = 1.2
 @export var water_sky_fall: float = 600.0
 
+@export_group("River")
+## The river / sea body under the grade: flow ripple (share, cell BU, speed BU/s, stretch along the flow), city light streaks (gain, reach px at 1080 high, decay per px, x wobble px), bank glow gain, deep navy mix and its colour.
+@export var wat_ripple: float = 0.18
+@export var wat_cell_bu: float = 14.0
+@export var wat_flow_bu_s: float = 1.2
+@export var wat_stretch: float = 4.0
+@export var wat_streak_gain: float = 0.5
+@export var wat_streak_reach_px: float = 90.0
+@export var wat_streak_decay: float = 0.97
+@export var wat_wobble_px: float = 3.0
+@export var wat_bank_glow: float = 0.35
+@export var wat_streak_mip: float = 4.0
+@export var wat_navy_mix: float = 0.0
+@export var wat_navy: Color = Color(0.004, 0.025, 0.11)
+
 @export_group("Atmosphere")
 @export var haze_color: Color = Color(0.035, 0.05, 0.13)
 @export var haze_strength: float = 0.18
@@ -181,6 +201,8 @@ extends Resource
 @export var aces: Vector3 = Vector3(2.51, 0.03, 2.43)
 @export var aces_de: Vector2 = Vector2(0.59, 0.14)
 @export var exposure: float = 1.0
+## Street / ground body multiplier (linear rgb).
+@export var ground_tint: Color = Color(1.0, 1.0, 1.0)
 ## Black point (display) and the luma it fades out by.
 @export var black_level: float = 0.0
 @export var black_fade: float = 0.35
@@ -200,9 +222,9 @@ extends Resource
 
 @export_group("Ambient")
 ## The generated ambient / bounce light (replaces the fitted spill map: any seed, any camera). Colours are linear.
-@export var amb_up: Color = Color(0.012, 0.020, 0.085)
+@export var amb_up: Color = Color(0.004, 0.015, 0.045)
 @export var amb_wall: Color = Color(0.010, 0.010, 0.045)
-@export var amb_up_warm: Color = Color(0.006, 0.020, 0.040)
+@export var amb_up_warm: Color = Color(0.010, 0.020, 0.09)
 @export var amb_wall_warm: Color = Color(0.008, 0.007, 0.014)
 @export var amb_water: Color = Color(0.001, 0.013, 0.064)
 @export var amb_sky: Color = Color(0.0, 0.0, 0.0)
@@ -336,6 +358,10 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_amb_b": Vector2(amb_lamp_wall_reach_bu, amb_lamp_up_share),
 		&"g1_skyvis": Vector4(skyvis_amb, skyvis_body, skyvis_step_bu, skyvis_growth),
 		&"g1_lamp_occ": Vector3(lamp_occ, lamp_head_bu, lamp_occ_margin_bu),
+		&"g1_wat_a": Vector4(wat_ripple, wat_cell_bu, wat_flow_bu_s, wat_stretch),
+		&"g1_wat_b": Vector4(wat_streak_gain, wat_streak_reach_px, wat_streak_decay, wat_wobble_px),
+		&"g1_wat_c": Vector3(wat_bank_glow, wat_streak_mip, wat_navy_mix),
+		&"g1_wat_navy": _v3(wat_navy),
 		&"g1_shore": Vector3(shore_radius_px, float(shore_taps), shore_soft),
 		&"g1_skyvis_b": Vector2(skyvis_body_dark, skyvis_block_tan),
 		&"g1_ao": Vector4(ao_radius_px, ao_depth_bu, ao_strength, float(ao_taps)),
@@ -381,6 +407,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_aces": aces,
 		&"g1_aces_de": Vector3(aces_de.x, aces_de.y, exposure),
 		&"g1_trim": _v3(trim),
+		&"g1_ground": _v3(ground_tint),
 		&"g1_black": Vector2(black_level, black_fade),
 		&"g1_finish_a": Vector4(vignette, vignette_from, vignette_pow, fringe_px),
 		&"g1_finish_b": Vector4(fringe_from, grain, scan, scan_every_px),
