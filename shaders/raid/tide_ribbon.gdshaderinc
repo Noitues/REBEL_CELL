@@ -24,6 +24,9 @@ uniform float hot_core = 0.9;
 uniform float ink_under_bu = 0.35;
 uniform float halo_gain = 1.0;
 uniform float hot_width = 0.45;
+// The unlit part of the pattern as a share of the lit colour: the D tile band stays bright (plates), the N helix keeps its dark gaps.
+uniform float base_lit_d = 0.6;
+uniform float base_lit = 0.22;
 
 float stripe(float x, float width) {
 	return smoothstep(0.0, 0.08, x) * (1.0 - smoothstep(width - 0.08, width, x));
@@ -60,7 +63,7 @@ vec4 ribbon(float u, float v, bool ghost) {
 	if (av <= core_bu) {
 		float p = ribbon_pattern(u, v);
 		vec3 lit = beam_col * emit * bright;
-		vec3 dark = pattern == 2 ? ink_col : beam_col * 0.22 * bright;
+		vec3 dark = pattern == 2 ? ink_col : beam_col * (pattern == 0 ? base_lit_d : base_lit) * bright;
 		vec3 c = mix(dark, lit, p);
 		// The white-hot centre line of the neon, over the lit part of the pattern.
 		float hot = (1.0 - smoothstep(0.0, hot_width * core_bu, av)) * hot_core * p;

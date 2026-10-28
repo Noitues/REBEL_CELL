@@ -38,6 +38,12 @@ func build(pts: PackedVector3Array, type: String) -> void:
 		m.set_shader_parameter(&"emit", lk.ribbon_emit)
 		m.set_shader_parameter(&"glow_emit", lk.ribbon_glow_emit)
 		m.set_shader_parameter(&"ghost_alpha", lk.ribbon_ghost_alpha)
+		m.set_shader_parameter(&"hot_core", lk.ribbon_hot_core)
+		m.set_shader_parameter(&"ink_under_bu", lk.ribbon_ink_under_bu)
+		m.set_shader_parameter(&"halo_gain", lk.ribbon_halo_gain)
+		m.set_shader_parameter(&"hot_width", lk.ribbon_hot_width)
+		m.set_shader_parameter(&"base_lit_d", lk.ribbon_base_lit_d)
+		m.set_shader_parameter(&"base_lit", lk.ribbon_base_lit)
 		var mi := MeshInstance3D.new()
 		mi.name = "Ghost" if ghost else "Solid"
 		mi.mesh = mesh

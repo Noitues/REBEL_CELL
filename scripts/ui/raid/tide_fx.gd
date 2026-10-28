@@ -79,7 +79,15 @@ static func rank(tier: String) -> int:
 
 ## The color of card or beam type `t` (D, N, E).
 static func type_color(t: String) -> Color:
-	return TYPE_COLOR.get(t, GREY)
+	var lk := look()
+	match t:
+		"D":
+			return lk.type_color_d
+		"N":
+			return lk.type_color_n
+		"E":
+			return lk.type_color_e
+	return GREY
 
 
 ## The type shape: triangle D, square N, circle E.
