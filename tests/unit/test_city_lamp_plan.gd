@@ -45,7 +45,7 @@ func test_intersections_get_corner_lamps_when_built_up() -> void:
 		streets.append(_street(5 + 3 * k, 5, true, true))
 		built[Vector2i(4 + 3 * k, 5)] = true
 	var lamps := CityLampPlan.lamps(streets, [], _no, _no, 2, built, 3)
-	assert_between(lamps.size(), 30, 48, "four corners each, about 13 % out")
+	assert_between(lamps.size(), 14, 26, "two opposite corners each, about 13 % out")
 	for q in lamps:
 		assert_almost_eq(absf(fposmod(q.x, 1.0) - 0.5), CityLampPlan.CURB, 0.001)
 		assert_almost_eq(absf(q.y - 5.5), CityLampPlan.CURB, 0.001, "on a corner of the intersection lot")

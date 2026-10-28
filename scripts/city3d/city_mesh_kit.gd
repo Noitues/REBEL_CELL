@@ -243,7 +243,15 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02)
 	for p: Dictionary in plazas:
 		_lot_quad_on(st, cfg, terrain, p["lot"], 0.005, cfg.plaza.lerp(Palette.corp_color(p["terr"]), 0.12))
+	var street_lots := {}
+	for s0: Dictionary in streets:
+		street_lots[s0["lot"]] = true
 	for s: Dictionary in streets:
+		# G1 round 9: a street lot over river water is a bridge: a stone deck just over the water with a parapet along its open sides.
+		var rl: Vector2i = s["lot"]
+		if terrain.is_river_lot(rl.x, rl.y):
+			_deck_on(st, cfg, terrain, s, street_lots)
+			continue
 		# Designer 2026-10-20 (the dark steps along the ring road): a lot under a raised deck (CityA2Features) keeps its
 		# ground, not a street square, so the deck's smooth line is the road.
 		var sl: Vector2i = s["lot"]
@@ -256,6 +264,46 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 		st.index()
 	st.generate_normals()
 	return st.commit()
+
+
+## G1 round 9: the deck of bridge lot `s` (a street lot over river water): top at river_wall_h + river_deck_h, sides down into the water, and a parapet along each open
+## lateral side (the neighbour across is river water that is not itself a street lot).
+static func _deck_on(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, s: Dictionary, street_lots: Dictionary) -> void:
+	var l: Vector2i = s["lot"]
+	var y1 := cfg.river_wall_h + cfg.river_deck_h
+	var lo := Vector2(l)
+	_prism(st, cfg, [lo, lo + Vector2(1, 0), lo + Vector2(1, 1), lo + Vector2(0, 1)], -cfg.seawall_drop, y1, cfg.street)
+	var ai: bool = s["along_i"]
+	var aj: bool = s["along_j"]
+	if ai == aj:
+		return
+	var w := cfg.river_rail_w_bu / cfg.lot_bu
+	for sd in [-1, 1]:
+		var n := l + (Vector2i(sd, 0) if ai else Vector2i(0, sd))
+		if street_lots.has(n) or not terrain.is_river_lot(n.x, n.y):
+			continue
+		var e0 := lo + (Vector2(1.0 if sd > 0 else 0.0, 0.0) if ai else Vector2(0.0, 1.0 if sd > 0 else 0.0))
+		var e1 := e0 + (Vector2(0, 1) if ai else Vector2(1, 0))
+		var inward := Vector2(-sd, 0) if ai else Vector2(0, -sd)
+		_prism(st, cfg, [e0, e1, e1 + inward * w, e0 + inward * w], y1 - 0.02, y1 + cfg.river_rail_h, cfg.river_rail_color)
+
+
+## A prism on the lot-space quad `q` from y0 to y1 (BU): a top and four sides, the sides drawn from both faces.
+static func _prism(st: SurfaceTool, cfg: CityConfig, q: Array, y0: float, y1: float, col: Color) -> void:
+	var lo: Array[Vector3] = []
+	var hi: Array[Vector3] = []
+	for c: Vector2 in q:
+		lo.append(CityIsoCamera.lot_to_world(cfg, c, y0))
+		hi.append(CityIsoCamera.lot_to_world(cfg, c, y1))
+	_quad(st, hi[0], hi[1], hi[2], hi[3], col)
+	for k in 4:
+		var k2 := (k + 1) % 4
+		for tri: Array in [[lo[k], lo[k2], hi[k2]], [lo[k], hi[k2], hi[k]], [lo[k], hi[k2], lo[k2]], [lo[k], hi[k], hi[k2]]]:
+			for p: Vector3 in tri:
+				st.set_color(col)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(p)
+
 
 
 ## CITY-A2 step 2 / r2: the land past the city, one surface with the chunks' ground: a quad per lot over the raster
@@ -396,7 +444,13 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 		var dir := (wb - wa).normalized()
 		var nrm := Vector3(-dir.z, 0, dir.x)
 		var bed := col * (cfg.lane_glow_base + tr * cfg.lane_glow_traffic)
-		_strip_on(st, cfg, terrain, wa - dir * 0.3, wb + dir * 0.3, nrm, half + 0.5, 0.02, bed)
+		var deck := 0.0
+		var bridge := terrain != null and terrain.is_river_lot(l.x, l.y)
+		if bridge:
+			deck = cfg.river_wall_h + cfg.river_deck_h
+			bed *= 0.35
+			half = minf(half, cfg.lot_bu * 0.3)
+		_strip_on(st, cfg, terrain, wa - dir * 0.3, wb + dir * 0.3, nrm, half + 0.5, 0.02 + deck, bed)
 		any = true
 		var nl := mini(strokes, 3 + int(tr * 9.0))
 		for k in nl:
@@ -404,7 +458,13 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 			var lane := t * half * 0.8 + (hash01(l.x * 7919 + l.y, k, 3) - 0.5) * 0.25
 			var al := 0.55 + 0.35 * hash01(l.x, l.y * 31 + k, 4) + tr * 0.15
 			var c2 := Color(minf(1.0, col.r * al), minf(1.0, col.g * al), minf(1.0, col.b * al))
-			_strip_on(st, cfg, terrain, wa + nrm * lane - dir * 0.35, wb + nrm * lane + dir * 0.35, nrm, cfg.lane_stroke_bu * 0.5, 0.04, c2)
+			_strip_on(st, cfg, terrain, wa + nrm * lane - dir * 0.35, wb + nrm * lane + dir * 0.35, nrm, cfg.lane_stroke_bu * 0.5, 0.04 + deck, c2 * (0.5 if bridge else 1.0))
+		if bridge:
+			# The parapet's lit top: a warm line along each open side of the deck.
+			var ys := cfg.river_wall_h + cfg.river_deck_h + cfg.river_rail_h + 0.03
+			for sd in [-1.0, 1.0]:
+				_strip_on(st, cfg, terrain, wa + nrm * sd * (cfg.lot_bu * 0.5 - cfg.river_rail_w_bu * 0.5) - dir * 0.3, wb + nrm * sd * (cfg.lot_bu * 0.5 - cfg.river_rail_w_bu * 0.5) + dir * 0.3,
+					nrm, cfg.river_rail_w_bu * 0.4, ys, cfg.river_rail_light * 0.9)
 	return st.commit() if any else null
 
 

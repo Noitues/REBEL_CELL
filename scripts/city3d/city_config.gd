@@ -1016,6 +1016,23 @@ extends Resource
 @export var seawall_color: Color = Color(0.16, 0.17, 0.2)
 @export var seawall_light_h: float = 0.35
 @export var seawall_light_color: Color = Color(1.0, 0.78, 0.45)
+## G1 round 9: the river's quay. A river bank wall stands this high over the water (BU; the bay keeps `seawall_h`), so the surface lies just under the street, the bridge decks
+## ride at the same level (plus `river_deck_h`), and the river's coping is `river_coping_k` times the sea wall's width.
+@export var river_wall_h: float = 0.55
+@export var river_deck_h: float = 0.04
+@export var river_coping_k: float = 0.5
+## The quay top along the river: stone strip width on the land side (BU) and colour.
+@export var river_quay_bu: float = 1.2
+## Relaxation passes on the river quay chain (0 = it follows the lot edges exactly, so the water, the quay and the ground meet without a gap).
+@export var river_chaikin: int = 12
+## The quay edge stands this far (BU) over the water from the smoothed bank line, so the stone hides the lot staircase of the ground and the water's lot-stepped edge.
+@export var river_out_bu: float = 1.6
+@export var river_quay_color: Color = Color(0.24, 0.25, 0.31)
+## A bridge's parapet (BU high) and its lit top (share of a lot from the deck edge).
+@export var river_rail_h: float = 0.5
+@export var river_rail_w_bu: float = 0.5
+@export var river_rail_color: Color = Color(0.12, 0.13, 0.17)
+@export var river_rail_light: Color = Color(1.0, 0.62, 0.28)
 ## The coping and pier lamps' emission gain (their own, not the streets' lane gain the map zooms step back).
 @export var seawall_light_gain: float = 3.0
 ## NA-12 r3: the coping reads at whole-city zoom. Its top strip is `seawall_coping_bu` wide at `coping_ref_ortho`

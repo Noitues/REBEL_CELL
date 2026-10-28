@@ -1,8 +1,8 @@
 class_name CityLampPlan
 extends RefCounted
 ## G1 round 9: where the street lamps stand, from the road network (never scattered). Pure: lot-space in, lot-space out, no nodes, no RNG.
-## A lamp stands: on every street lot of a straight street at `spacing` lots, alternating sides (`CURB` lots off the centre line); at each of the four corners of an
-## intersection lot; along the edges of a plaza (HQ) lot that meets non-plaza ground; on both rails of a bridge (a street lot over river water); and on the river quay (the land
+## A lamp stands: on every street lot of a straight street at `spacing` lots, alternating sides (`CURB` lots off the centre line); at two opposite corners of an
+## intersection lot (a hashed diagonal); along the edges of a plaza (HQ) lot that meets non-plaza ground; on both rails of a bridge (a street lot over river water); and on the river quay (the land
 ## lot beside a river lot, on the bank). Nothing on open lots away from a road: a street with no building, plaza or quay on either side (a street through open ground) stays dark, so open areas never fill with a lamp lattice.
 ## Streets are irregular on purpose: the kerb lamps' phase differs per street line, their spacing is jittered along the street, a share is dropped (outages, seeded) and each has its own intensity.
 
@@ -37,8 +37,12 @@ static func lamps(streets: Array, plazas: Array, is_river: Callable, is_water: C
 		if ai and aj:
 			if not (open_ok or _built_near(built, plaza_at, l, 1)):
 				continue
+			# Two opposite corners of the four (a hashed diagonal per intersection): a lamp at every corner would stitch the blocks into a light grid.
+			var diag := _h(lamp_seed, l.x, l.y) % 2
 			for sx in [-1.0, 1.0]:
 				for sy in [-1.0, 1.0]:
+					if (1 if sx * sy > 0.0 else 0) != diag:
+						continue
 					var qc: Vector2 = c + Vector2(sx, sy) * CURB
 					if _out(lamp_seed, qc):
 						continue

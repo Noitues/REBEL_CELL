@@ -56,6 +56,7 @@ static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: fl
 	w._cfg = cfg
 	w._plan = plan
 	w.water_mat = _water_material(cfg, false)
+	w.water_mat.set_shader_parameter(&"river_class", CityGradeLook.river_class())
 	w.void_mat = _water_material(cfg, true)
 	w.wall_mat = CityMaterials.ground(cfg, false)
 	w.light_mat = CityMaterials.ground(cfg, true)
@@ -251,7 +252,7 @@ static func _smear_mesh(cfg: CityConfig, plan: CityPlan, lamps: Array[Vector2]) 
 	var lots: Array[Vector2i] = []
 	for l in plan.shoreline():
 		for d in DIRS:
-			if not plan.is_water(l.x + d.x, l.y + d.y):
+			if not plan.is_water(l.x + d.x, l.y + d.y) or is_river_lot(plan, l.x + d.x, l.y + d.y):
 				continue
 			if edge_hash(l, d, 1) >= cfg.water_reflect_share:
 				continue
@@ -354,7 +355,7 @@ static func _sea_mesh(cfg: CityConfig, plan: CityPlan) -> ArrayMesh:
 ## land (a chamfer distance field, capped at `sea_field_cap_lots`), so the shallows and foam hug every shore (the bay,
 ## the lagoon, the coast past the raster), not the old straight coast. Lots whose corners all sit at the cap merge into
 ## runs; the rest are one quad each. UV.y = lot row.
-static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray) -> ArrayMesh:
+static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray, river: Callable = Callable()) -> ArrayMesh:
 	var a := MeshArrays.new()
 	var w := r.size.x
 	var h := r.size.y
@@ -369,7 +370,7 @@ static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray) ->
 			if ii >= 0 and ii < w and jj >= 0 and jj < h:
 				m = minf(m, d[jj * w + ii])
 		return m
-	return _field_quads(cfg, a, r, wet, cd, cap)
+	return _field_quads(cfg, a, r, wet, cd, cap, river)
 
 
 ## The terrain's wet lots over `r` (row order, 1 = sea or lake).
@@ -397,7 +398,8 @@ static func _sea_terrain(cfg: CityConfig, plan: CityPlan, r: Rect2i, wet: Packed
 				var k := Vector2i(i - r.position.x, j - r.position.y)
 				if k.x >= 0 and k.x < r.size.x and k.y >= 0 and k.y < r.size.y and island_rho(cfg, it, Vector2(i + 0.5, j + 0.5)) < ISLAND_CORE:
 					dry[k.y * r.size.x + k.x] = 0
-	return {"mesh": _sea_field_mesh(cfg, r, dry), "islands": isl, "field": field}
+	var is_river := func(i: int, j: int) -> bool: return is_river_lot(plan, i, j)
+	return {"mesh": _sea_field_mesh(cfg, r, dry, is_river), "islands": isl, "field": field}
 
 
 ## LOOK L5: up to `island_count` islands in the open water inside the A2 ring (the plate's bay islands): the field's deepest
@@ -483,7 +485,7 @@ static func shore_field(cfg: CityConfig, w: int, h: int, wet: PackedByteArray) -
 
 
 ## The sea quads over `r` (wet lots of `wet`), UV.x the corner field `cd` (merged runs at `cap`).
-static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedByteArray, cd: Callable, cap: float) -> ArrayMesh:
+static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedByteArray, cd: Callable, cap: float, river: Callable = Callable()) -> ArrayMesh:
 	var w := r.size.x
 	var h := r.size.y
 	for j in h:
@@ -506,7 +508,9 @@ static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedB
 			for c in 4:
 				vs.append(CityIsoCamera.lot_to_world(cfg, corners[c], SEA_Y))
 				uvs.append(Vector2(ev[c], corners[c].y))
-			a.quad(vs, Vector3.UP, Color.BLACK, uvs)
+			# G1 round 9: a river lot carries vertex alpha 0.5 (the water shader tags it as the river class, so the grade paints the river body, not the bay's).
+			var is_riv := river.is_valid() and bool(river.call(r.position.x + i, r.position.y + j))
+			a.quad(vs, Vector3.UP, Color(0.0, 0.0, 0.0, 0.5 if is_riv else 1.0), uvs)
 			i = i1
 	return a.mesh()
 
@@ -524,8 +528,9 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 	var face := MeshArrays.new()
 	var light := MeshArrays.new()
 	var edges := 0
-	# The wall edges as directed segments of lot corners (tangent t = (d.y, -d.x), so the sea is always on the same side of the walk).
-	var out_of: Dictionary = {}
+	# The wall edges as directed segments of lot corners (tangent t = (d.y, -d.x), so the sea is always on the same side of the walk). G1 round 9: the river's edges
+	# (water lot that is river) are their own chains: a low quay (`river_wall_h`) with a narrower coping; the bay keeps the high sea wall.
+	var out_sets: Array[Dictionary] = [{}, {}]
 	for l in plan.shoreline():
 		for d in DIRS:
 			if not plan.is_water(l.x + d.x, l.y + d.y):
@@ -539,44 +544,96 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 				var tmp := a
 				a = b
 				b = tmp
+			var out_of: Dictionary = out_sets[1 if is_river_lot(plan, l.x + d.x, l.y + d.y) else 0]
 			if not out_of.has(a):
 				out_of[a] = []
 			(out_of[a] as Array).append(b)
-	var wd := coping_width_bu(cfg, scale)
-	var top := cfg.seawall_h + 0.02
 	# Chain the segments (sorted keys, so the result is deterministic), smooth each chain, then extrude the wall along the smooth curve.
-	var keys: Array = out_of.keys()
-	keys.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))
-	for k: Vector2i in keys:
-		while not (out_of[k] as Array).is_empty():
-			var chain: Array[Vector2] = [Vector2(k)]
-			var cur: Vector2i = k
-			while out_of.has(cur) and not (out_of[cur] as Array).is_empty():
-				var nxt: Vector2i = (out_of[cur] as Array).pop_front()
-				chain.append(Vector2(nxt))
-				cur = nxt
-				if cur == k:
-					break
-			var closed := cur == k
-			var pts := _smooth_chain(chain, cfg.shore_chaikin if cfg.shore_smooth_on else 0, closed)
-			for i in range(pts.size() - 1):
-				var a2 := pts[i]
-				var b2 := pts[i + 1]
-				var tg := (b2 - a2)
-				if tg.length() < 0.0001:
-					continue
-				tg = tg.normalized()
-				var n := Vector3(-tg.y, 0.0, tg.x)
-				var a := CityIsoCamera.lot_to_world(cfg, a2)
-				var b := CityIsoCamera.lot_to_world(cfg, b2)
-				face.quad([a + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, cfg.seawall_h, 0),
-					a + Vector3(0, cfg.seawall_h, 0)], n, cfg.seawall_color)
-				var o := n * 0.02
-				light.quad([a + o + Vector3(0, cfg.seawall_h - cfg.seawall_light_h, 0), b + o + Vector3(0, cfg.seawall_h - cfg.seawall_light_h, 0),
-					b + o + Vector3(0, cfg.seawall_h + 0.01, 0), a + o + Vector3(0, cfg.seawall_h + 0.01, 0)], n, cfg.seawall_light_color)
-				light.quad([a + n * -wd * 0.25 + Vector3(0, top, 0), b + n * -wd * 0.25 + Vector3(0, top, 0),
-					b + n * wd * 0.75 + Vector3(0, top, 0), a + n * wd * 0.75 + Vector3(0, top, 0)], Vector3.UP, cfg.seawall_light_color)
+	for cls in 2:
+		var out_of: Dictionary = out_sets[cls]
+		var wall_h := cfg.river_wall_h if cls == 1 else cfg.seawall_h
+		var wd := coping_width_bu(cfg, scale) * (cfg.river_coping_k if cls == 1 else 1.0)
+		var top := wall_h + 0.02
+		var keys: Array = out_of.keys()
+		keys.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))
+		for k: Vector2i in keys:
+			while not (out_of[k] as Array).is_empty():
+				var chain: Array[Vector2] = [Vector2(k)]
+				var cur: Vector2i = k
+				while out_of.has(cur) and not (out_of[cur] as Array).is_empty():
+					var nxt: Vector2i = (out_of[cur] as Array).pop_front()
+					chain.append(Vector2(nxt))
+					cur = nxt
+					if cur == k:
+						break
+				var closed := cur == k
+				var pts := _smooth_chain(chain, cfg.river_chaikin if cls == 1 else (cfg.shore_chaikin if cfg.shore_smooth_on else 0), closed)
+				if cls == 1 and cfg.river_out_bu > 0.0:
+					pts = _offset_chain(pts, cfg.river_out_bu / cfg.lot_bu)
+				for i in range(pts.size() - 1):
+					var a2 := pts[i]
+					var b2 := pts[i + 1]
+					var tg := (b2 - a2)
+					if tg.length() < 0.0001:
+						continue
+					tg = tg.normalized()
+					var n := Vector3(-tg.y, 0.0, tg.x)
+					var a := CityIsoCamera.lot_to_world(cfg, a2)
+					var b := CityIsoCamera.lot_to_world(cfg, b2)
+					face.quad([a + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, wall_h, 0),
+						a + Vector3(0, wall_h, 0)], n, cfg.seawall_color)
+					var o := n * 0.02
+					light.quad([a + o + Vector3(0, wall_h - cfg.seawall_light_h, 0), b + o + Vector3(0, wall_h - cfg.seawall_light_h, 0),
+						b + o + Vector3(0, wall_h + 0.01, 0), a + o + Vector3(0, wall_h + 0.01, 0)], n, cfg.seawall_light_color)
+					light.quad([a + n * -wd * 0.25 + Vector3(0, top, 0), b + n * -wd * 0.25 + Vector3(0, top, 0),
+						b + n * wd * 0.75 + Vector3(0, top, 0), a + n * wd * 0.75 + Vector3(0, top, 0)], Vector3.UP, cfg.seawall_light_color)
+				if cls == 1:
+					_quay_strip(face, cfg, pts, wall_h + 0.01)
 	return {"face": face.mesh(), "light": light.mesh(), "edges": edges}
+
+
+## `pts` pushed `d` lots along the wall's normal (toward the water: the face normal of the segment tangent t is (-t.y, t.x)), per-point normals from the mean tangent.
+static func _offset_chain(pts: Array[Vector2], d: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var n := pts.size()
+	for i in n:
+		var t0 := pts[i] - pts[maxi(i - 1, 0)]
+		var t1 := pts[mini(i + 1, n - 1)] - pts[i]
+		var tg := t0.normalized() + t1.normalized()
+		if tg.length() < 0.0001:
+			tg = t1.normalized() if t1.length() > 0.0001 else t0.normalized()
+		tg = tg.normalized()
+		out.append(pts[i] + Vector2(-tg.y, tg.x) * d)
+	return out
+
+
+## G1 round 9: the river's quay top: a stone strip of `river_quay_bu` along the smoothed bank chain `pts` (lot space), on the land side (the wall's normal points to the water), at height `y`.
+## It hides the lot staircase of the ground and the water's lot-stepped edge under the smooth bank line. Per-point normals (the mean of the two segments) leave no gaps at bends.
+static func _quay_strip(face: MeshArrays, cfg: CityConfig, pts: Array[Vector2], y: float) -> void:
+	var n_pts := pts.size()
+	if n_pts < 2:
+		return
+	var nrm: Array[Vector3] = []
+	for i in n_pts:
+		var t0 := pts[i] - pts[maxi(i - 1, 0)]
+		var t1 := pts[mini(i + 1, n_pts - 1)] - pts[i]
+		var tg := (t0.normalized() + t1.normalized())
+		if tg.length() < 0.0001:
+			tg = t1.normalized() if t1.length() > 0.0001 else t0.normalized()
+		tg = tg.normalized()
+		nrm.append(Vector3(-tg.y, 0.0, tg.x))
+	var up := Vector3(0.0, y, 0.0)
+	for i in range(n_pts - 1):
+		var a := CityIsoCamera.lot_to_world(cfg, pts[i]) + up
+		var b := CityIsoCamera.lot_to_world(cfg, pts[i + 1]) + up
+		if a.distance_to(b) < 0.0001:
+			continue
+		face.quad([a - nrm[i] * cfg.river_quay_bu, b - nrm[i + 1] * cfg.river_quay_bu, b + nrm[i + 1] * 0.12, a + nrm[i] * 0.12], Vector3.UP, cfg.river_quay_color)
+
+
+## True when lot (x, y) of the plan is river water (not the bay).
+static func is_river_lot(plan: CityPlan, x: int, y: int) -> bool:
+	return plan.a2 != null and plan.a2.rect.has_point(Vector2i(x, y)) and plan.a2.is_river(x, y)
 
 
 ## A lot-space chain resampled every quarter lot and relaxed `passes` times with a [1 2 1] filter (a Gaussian of about 0.25 x sqrt(passes) lots): the lot staircase of a bank becomes a smooth meander.
@@ -657,7 +714,7 @@ static func _pier_meshes(cfg: CityConfig, plan: CityPlan, model: CityModel) -> D
 			continue  # a crossing (or no direction)
 		var l: Vector2i = s["lot"]
 		for d: Vector2i in ([Vector2i(0, 1), Vector2i(0, -1)] if ai else [Vector2i(1, 0), Vector2i(-1, 0)]):
-			if plan.is_water(l.x + d.x, l.y + d.y):
+			if plan.is_water(l.x + d.x, l.y + d.y) and not is_river_lot(plan, l.x + d.x, l.y + d.y):
 				lots.append([l, d])
 	lots.sort_custom(func(x: Array, y: Array) -> bool:
 		var a: Vector2i = x[0]

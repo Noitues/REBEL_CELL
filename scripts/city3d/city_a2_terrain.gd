@@ -114,6 +114,11 @@ func is_water_at(x: float, y: float) -> bool:
 	return coarse_water[j * _cw + i] != 0
 
 
+## True when lot (i, j) of the raster is river water (not the bay).
+func is_river_lot(i: int, j: int) -> bool:
+	return _ras != null and _ras.rect.has_point(Vector2i(i, j)) and _ras.is_river(i, j)
+
+
 ## The A2 road class over lot (i, j) (&"" = none / a local street).
 func road_class(i: int, j: int) -> StringName:
 	if _ras == null:

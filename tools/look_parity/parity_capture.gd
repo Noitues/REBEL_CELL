@@ -28,6 +28,7 @@ var _debug := 0
 var _off := 0
 var _level := -1
 var _probe := Vector2(-1, -1)
+var _river_probe := false
 var _opaque := false
 var _post_set: Array[String] = []
 var _no_finish := false
@@ -69,6 +70,8 @@ func _ready() -> void:
 		elif a.begins_with("--probe="):
 			var pxy := a.trim_prefix("--probe=").split(",")
 			_probe = Vector2(float(pxy[0]), float(pxy[1]))
+		elif a == "--river-probe":
+			_river_probe = true
 		elif a == "--still":
 			_still = true
 		elif a == "--perf":
@@ -192,6 +195,8 @@ func _run() -> void:
 			if Rect2(Vector2(bb.position.x, bb.position.z), Vector2(bb.size.x, bb.size.z)).has_point(Vector2(wp.x, wp.z)) and bb.size.x < 3000.0:
 				ids.append("%s(%s)" % [mi.name, mi.get_parent().name])
 		print("PROBE meshes=", ids)
+	if _river_probe:
+		_print_river(v)
 	if _opaque:
 		# Look-dev: opaque buildings in the legacy post too, for the plate-target base capture.
 		v.post_material().set_shader_parameter(&"opacity", 1.0)
@@ -247,3 +252,49 @@ func _stats(a: Array[float]) -> String:
 	for x in t:
 		sum += x
 	return "mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f max_ms=%.2f" % [sum / float(maxi(n, 1)), t[n / 2], t[mini(n - 1, int(float(n) * 0.95))], t[mini(n - 1, int(float(n) * 0.99))], t[n - 1]]
+
+
+## G1 round 9: the river lots of the city, their run widths and the terrain height across the first run (stdout, `RIVER ...`).
+func _print_river(v: CityView3D) -> void:
+	var plan := CityPlan.for_seed(v.city_seed)
+	var ras: CityA2Raster = plan.a2
+	if ras == null:
+		return
+	var rect := ras.rect
+	var n := 0
+	for j in range(rect.position.y, rect.end.y):
+		for i in range(rect.position.x, rect.end.x):
+			if ras.is_river(i, j):
+				n += 1
+	print("RIVER lots=%d rect=%s seawall_h=%s lot_bu=%s" % [n, rect, v.cfg.seawall_h, v.cfg.lot_bu])
+	for j in range(rect.position.y, rect.end.y, 5):
+		var line := ""
+		var run := 0
+		for i in range(rect.position.x, rect.end.x):
+			if ras.is_river(i, j):
+				run += 1
+			elif run > 0:
+				line += " [%d at i=%d]" % [run, i - run]
+				run = 0
+		if line != "":
+			print("RIVER j=%d runs:%s" % [j, line])
+	# Screen pixels (at the capture camera) of a few river lots, to aim --cen at.
+	var k := 0
+	for j in range(rect.position.y, rect.end.y):
+		for i in range(rect.position.x, rect.end.x):
+			if ras.is_river(i, j):
+				k += 1
+				if k % 8 == 0:
+					var px := v.project(v.ground_world(Vector2(i + 0.5, j + 0.5)))
+					if px.x > -1000.0 and px.y > -1000.0 and px.x < 3000.0 and px.y < 2000.0:
+						print("RIVER px lot=(%d,%d) at %s" % [i, j, px])
+	var shown := 0
+	for j in range(rect.position.y, rect.end.y, 7):
+		for i in range(rect.position.x, rect.end.x):
+			if ras.is_river(i, j) and shown < 4:
+				shown += 1
+				var t := ""
+				for ii in range(i - 4, i + 8):
+					t += " %d:%s%.2f" % [ii, "R" if ras.is_river(ii, j) else ("W" if ras.is_water(ii, j) else "."), plan.terrain.height_at(ii + 0.5, j + 0.5)]
+				print("RIVER transect j=%d:%s" % [j, t])
+				break

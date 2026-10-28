@@ -177,6 +177,16 @@ extends Resource
 @export var wat_streak_mip: float = 4.0
 @export var wat_navy_mix: float = 0.0
 @export var wat_navy: Color = Color(0.004, 0.025, 0.11)
+## G1 round 9, the river body: its colour (linear, dark blue-teal, edge to edge), the flow ripple share, the broad current bands (share, cell frequency 1/BU), the crest glints, the lamp
+## reflections (gain, reach px at 1080 high, pool width x) smeared along the water.
+@export var river_color: Color = Color(0.003, 0.022, 0.048)
+@export var river_ripple: float = 0.45
+@export var river_band: float = 0.3
+@export var river_glint: float = 0.9
+@export var river_band_freq: float = 0.06
+@export var river_lamp_gain: float = 1.4
+@export var river_lamp_reach_px: float = 70.0
+@export var river_lamp_width_k: float = 1.6
 
 @export_group("Atmosphere")
 @export var haze_color: Color = Color(0.035, 0.05, 0.13)
@@ -367,6 +377,9 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_wat_b": Vector4(wat_streak_gain, wat_streak_reach_px, wat_streak_decay, wat_wobble_px),
 		&"g1_wat_c": Vector3(wat_bank_glow, wat_streak_mip, wat_navy_mix),
 		&"g1_wat_navy": _v3(wat_navy),
+		&"g1_riv_col": _v3(river_color),
+		&"g1_riv_a": Vector4(river_ripple, river_band, river_glint, river_band_freq),
+		&"g1_riv_b": Vector3(river_lamp_gain, river_lamp_reach_px, river_lamp_width_k),
 		&"g1_river": Vector2(river_class_rough, 0.03),
 		&"g1_shore": Vector3(shore_radius_px, float(shore_taps), shore_soft),
 		&"g1_skyvis_b": Vector2(skyvis_body_dark, skyvis_block_tan),

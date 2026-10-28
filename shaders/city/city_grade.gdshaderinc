@@ -439,22 +439,47 @@ vec3 g1_hue_rot(vec3 d, float wm) {
 	return g1_hsv2rgb(vec3(mod(h.x + g1_hue.x * k + 360.0, 360.0), h.y, h.z));
 }
 
-// The river / sea body: the deep navy plate colour with a flow-aligned ripple that breaks the surface up, the city lights smeared down the column (a classic night river: soft vertical
-// streaks, wobbled by the ripple, never a mirror image) and a soft glow where the water meets the bank.
-vec3 g1_water_body(vec3 wp, vec2 uv, vec2 vps, float sc, float t, float wsm, vec3 lcol, float wm) {
-	float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
-	vec3 base = mix(g1_water_color, g1_wat_navy, g1_wat_c.z) * sky;
-	// Ripple: noise stretched along the flow direction (world x-z diagonal), scrolling.
+// The river body (G1 round 9, a night city river, deliberately not the plate's bay): dark blue-teal water edge to edge (no sky fade to black), a gentle flow ripple (noise stretched
+// along the flow and scrolling), broad slow current bands, sparse crest glints, the quay and bridge lamps smeared along the water (an analytic march up the screen column, jittered by
+// the ripple, never a mirror image) and a soft smear of the lit city. `jit` is a per-pixel hash.
+uniform vec3 g1_riv_col = vec3(0.003, 0.022, 0.048);
+uniform vec4 g1_riv_a = vec4(0.45, 0.3, 0.9, 0.06);
+uniform vec3 g1_riv_b = vec3(1.4, 70.0, 1.6);
+vec3 g1_water_body(vec3 wp, vec2 uv, vec2 vps, float sc, float t, float wsm, vec3 lcol, float wm, float ortho_bu, mat4 iv, float jit) {
 	vec2 fl = vec2(0.70710678, 0.70710678);
 	vec2 across = vec2(-fl.y, fl.x);
 	vec2 q = vec2(dot(wp.xz, fl) - t * g1_wat_a.z, dot(wp.xz, across) * g1_wat_a.w) / g1_wat_a.y;
 	float rip = vnoise(q) * 0.65 + vnoise(q * 2.7 + 3.0) * 0.35;
-	float rk = 1.0 + (rip - 0.5) * 2.0 * g1_wat_a.x;
-	vec3 o = base * rk;
+	float rk = 1.0 + (rip - 0.5) * 2.0 * g1_riv_a.x;
+	vec2 qb = vec2(dot(wp.xz, fl) - t * g1_wat_a.z * 0.5, dot(wp.xz, across) * 0.35) * g1_riv_a.w;
+	float band = vnoise(qb);
+	vec3 o = g1_riv_col * rk * (1.0 - g1_riv_a.y + 2.0 * g1_riv_a.y * band);
+	// Crest glints: the brightest ripple crests catch the sky.
+	o += g1_riv_col * 2.2 * pow(clamp(rip, 0.0, 1.0), 6.0) * g1_riv_a.z;
+	// The lamps' reflection: march up the screen column over the ground, lamps within reach glow as soft streaks along the column.
+	if (g1_level >= 2 && g1_riv_b.x > 0.0) {
+		vec3 dirw = normalize((iv * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
+		float sinp = max(-dirw.y, 0.05);
+		float cosp = length(dirw.xz);
+		vec2 fwd = dirw.xz / max(cosp, 0.0001);
+		vec2 side = vec2(-fwd.y, fwd.x);
+		float bu_px = ortho_bu / vps.x;
+		float reach = g1_riv_b.y * sc;
+		float acc = 0.0;
+		for (int i = 0; i < 20; i++) {
+			float d = reach * (float(i) + jit) / 20.0;
+			float tg = d * bu_px / sinp;
+			float wob = (rip - 0.5) * 2.0 * g1_wat_b.w * bu_px * 3.0;
+			vec2 lq = wp.xz + fwd * tg + side * wob;
+			float lt = g1_lamp_at(lq, g1_lamp_a.w * g1_riv_b.z);
+			acc = max(acc, lt * pow(g1_wat_b.z, d / sc));
+		}
+		o += g1_lamp_color * to_lin(vec3(acc * g1_riv_b.x * (0.55 + 0.9 * rip)));
+	}
 	// Light streaks: the reflection of the lit city below on screen, smeared down the column and jittered by the ripple.
 	if (g1_level >= 2 && g1_wat_b.x > 0.0) {
 		float jx = (rip - 0.5) * 2.0 * g1_wat_b.w * sc / vps.x;
-		vec3 acc = vec3(0.0);
+		vec3 acc2 = vec3(0.0);
 		for (int i = 0; i < 14; i++) {
 			float f = (float(i) + 0.5) / 14.0;
 			float d = g1_wat_b.y * sc * f * f;
@@ -462,12 +487,11 @@ vec3 g1_water_body(vec3 wp, vec2 uv, vec2 vps, float sc, float t, float wsm, vec
 			if (tuv.y > 1.0) {
 				break;
 			}
-			// A soft read of the lit city (a coarse mip of the picture, only what is bright), so a roof outline smears to a glow, never a mirrored shape.
 			vec3 cc = g1_tonecurve(g1_in(textureLod(screen_tex, tuv, g1_wat_c.y).rgb));
 			vec3 e = to_lin(lcol * max(dot(cc, G1_LUMW) - g1_wat_navy.x - 0.22, 0.0) * 2.0);
-			acc = max(acc, e * pow(g1_wat_b.z, d / sc));
+			acc2 = max(acc2, e * pow(g1_wat_b.z, d / sc));
 		}
-		o += acc * g1_wat_b.x * (0.6 + 0.8 * rip);
+		o += acc2 * g1_wat_b.x * (0.6 + 0.8 * rip);
 	}
 	return o;
 }
@@ -548,8 +572,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		float skyb = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
 		g = mix(g, g1_water_color * skyb, wsm);
 	}
-	if (abs(here.w - g1_river.x) < g1_river.y) {
-		g = g1_water_body(wp, uv, vps, sc, t, 1.0, lcol, wm);
+	bool is_river = abs(here.w - g1_river.x) < g1_river.y;
+	if (is_river) {
+		g = g1_water_body(wp, uv, vps, sc, t, 1.0, lcol, wm, ortho_bu, iv, hash12(floor(uv * vps) + 3.7));
 	}
 	if (abs(here.w - g1_park.x) < g1_park.y) {
 		g *= g1_park_gain;
@@ -661,7 +686,9 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	if (g1_debug == 15) {
 		return vec3(clamp(nw.y, 0.0, 1.0));
 	}
-	if (g1_baked > 0.5) {
+	if (is_river) {
+		// The river body is its own light (its colour, the lamp and city reflections): no ambient or baked spill on top.
+	} else if (g1_baked > 0.5) {
 		g += g1_spill_at(wp);
 	} else {
 		g += g1_ambient(wp, nw, wm, is_water) * (1.0 - g1_ao.z * (g1_level >= 2 ? g1_occlusion(uv, vps, sc, ip) : 0.0)) * mix(1.0, svis, g1_skyvis.x);
