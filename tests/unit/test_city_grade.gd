@@ -160,3 +160,26 @@ func test_sky_visibility_reads_only_the_height_field() -> void:
 	assert_true(body.contains("g1_height_tex"))
 	for bad in ["g1_plate_uv", "g1_spill_tex", "g1_warm_tex", "screen_tex"]:
 		assert_false(body.contains(bad), "sky visibility must not read %s" % bad)
+
+
+func test_shore_smoothing_keeps_land_and_only_moves_the_beach() -> void:
+	var cfg := CityConfig.new()
+	assert_true(cfg.shore_smooth_on)
+	var plan := CityPlan.for_seed(CityPlan.current_seed())
+	var t := plan.terrain
+	if t == null:
+		pending("no terrain for this seed")
+		return
+	var r := cfg.city_rect
+	var moved := 0
+	for y in range(r.position.y, r.end.y, 3):
+		for x in range(r.position.x, r.end.x, 3):
+			var h := t.height_at(x, y)
+			var s := CityMeshKit.shore_h(cfg, t, x, y)
+			if h >= cfg.shore_beach_bu:
+				assert_eq(s, h, "terrain above the beach is untouched")
+			elif absf(s - h) > 0.001:
+				moved += 1
+			if h >= 0.0:
+				assert_gte(s, 0.0 if h >= 0.0 else -1.0, "real land is never sunk under the sea plane")
+	assert_gt(moved, 0, "the beach corners are smoothed")

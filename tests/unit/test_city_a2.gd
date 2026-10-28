@@ -241,7 +241,7 @@ func test_the_land_is_one_surface_with_the_city() -> void:
 			inside += 1
 		elif (is_equal_approx(l.x, r.position.x) or is_equal_approx(l.y, r.position.y)) and r.grow(1).has_point(Vector2i(l.round())):
 			edge += 1
-			if absf(v.y - (t.height_at(roundf(l.x), roundf(l.y)) - 0.02)) > 0.0005:
+			if absf(v.y - (CityMeshKit.shore_h(cc, t, int(roundf(l.x)), int(roundf(l.y))) - 0.02)) > 0.0005:  # G1: the visual ground's beach is smoothed (shore_h), the same on the chunks' corners
 				off_edge += 1
 	assert_eq(inside, 0, "the chunks draw the city rect's ground")
 	assert_gt(edge, 0, "the land meets the city edge")

@@ -238,7 +238,7 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 	for j in range(r.position.y, r.end.y):
 		for i in range(r.position.x, r.end.x):
 			# LOOK L5: no floor over a lot under the sea (all corners at or below 0): the seabed shows through the water.
-			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 					and terrain.height_at(i, j + 1) <= 0.0:
+			if shore_h(cfg, terrain, i, j) <= 0.0 and shore_h(cfg, terrain, i + 1, j) <= 0.0 and shore_h(cfg, terrain, i + 1, j + 1) <= 0.0 and shore_h(cfg, terrain, i, j + 1) <= 0.0:
 				continue
 			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02)
 	for p: Dictionary in plazas:
@@ -291,11 +291,31 @@ static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> 
 	return st.commit()
 
 
+## G1: the terrain height at lattice corner (x, y) for the VISUAL ground only: the beach (corners under `beach_bu`) is smoothed by a 5x5 binomial over the neighbours, so the
+## shoreline contour (where the ground meets the sea plane) is a smooth curve instead of the lot-stepped staircase. Corners at or above `beach_bu` keep the terrain's own height,
+## so building bases and the ownership / water mask (which read terrain.height_at) are untouched.
+static func shore_h(cfg: CityConfig, terrain: CityA2Terrain, x: int, y: int) -> float:
+	var h := terrain.height_at(x, y)
+	if not cfg.shore_smooth_on or h >= cfg.shore_beach_bu:
+		return h
+	var acc := 0.0
+	var ws := 0.0
+	const W: Array[float] = [1.0, 4.0, 6.0, 4.0, 1.0]
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var w: float = W[dx + 2] * W[dy + 2]
+			acc += w * minf(terrain.height_at(x + dx, y + dy), cfg.shore_beach_bu)
+			ws += w
+	var sm := acc / ws
+	# Never raise a corner above the land that is really there, never sink real land (h >= 0) under the sea plane.
+	return minf(sm, cfg.shore_beach_bu) if h < 0.0 else maxf(sm, minf(h, 0.0))
+
+
 static func _land_quad(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, cell: Rect2i) -> bool:
 	var q: Array[Vector3] = []
 	var land := false
 	for c: Vector2i in [cell.position, Vector2i(cell.end.x, cell.position.y), cell.end, Vector2i(cell.position.x, cell.end.y)]:
-		var h := terrain.height_at(c.x, c.y)
+		var h := shore_h(cfg, terrain, c.x, c.y)
 		land = land or h > 0.0
 		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), h - 0.02))
 	if land:
@@ -307,7 +327,7 @@ static func _land_quad(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain,
 static func _lot_quad_land(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, cell: Rect2i, y: float) -> void:
 	var q: Array[Vector3] = []
 	for c: Vector2i in [cell.position, Vector2i(cell.end.x, cell.position.y), cell.end, Vector2i(cell.position.x, cell.end.y)]:
-		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), terrain.height_at(c.x, c.y) + y))
+		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), shore_h(cfg, terrain, c.x, c.y) + y))
 	_quad_c(st, q, _land_cols(cfg, terrain, cell))
 
 

@@ -474,6 +474,9 @@ extends Resource
 	Color(0.45, 0.9, 1.0), Color(1.0, 0.42, 0.72), Color(0.9, 0.9, 1.0)]
 ## Window emission gain (night).
 @export var window_gain: float = 1.4
+## G1: smooth the beach corners of the visual ground (CityMeshKit.shore_h) so the shoreline is a smooth curve; corners at or above `shore_beach_bu` (BU) keep the terrain height.
+@export var shore_smooth_on: bool = true
+@export var shore_beach_bu: float = 1.5
 ## Ledge every N BU (the ink catches it at raid zoom).
 @export var ledge_every: float = 6.0
 @export var ledge_bu: float = 0.16
