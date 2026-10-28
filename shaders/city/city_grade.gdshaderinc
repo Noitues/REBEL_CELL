@@ -29,6 +29,10 @@ uniform vec4 g1_ao = vec4(16.0, 3.0, 0.6, 12.0);
 // Sky visibility from the roof height field (world space, any seed / camera): x strength on the ambient, y strength on the body colour, z first step BU, w growth per step.
 uniform vec4 g1_skyvis = vec4(0.8, 0.5, 5.0, 1.8);
 uniform vec2 g1_skyvis_b = vec2(0.5, 8.0);
+// Lamp occlusion by the roof height field (x strength 0..1, y lamp head height BU, z margin BU): a lamp lights only what it can see; the pools stop at tower walls and follow the streets.
+uniform vec3 g1_lamp_occ = vec3(0.0, 6.0, 1.0);
+// Shore smoothing (x ring radius px at 1080 high, y taps, z soft threshold low edge): 0 = the raw class edge.
+uniform vec3 g1_shore = vec3(0.0, 12.0, 0.3);
 // Light bleed of the scene's own bright parts (a wide screen mip of the lit colour): x gain, y mip, z luma floor the bleed starts above.
 uniform vec3 g1_bleed = vec3(0.0, 5.0, 0.15);
 // True while the host runs the 2D finish (city_finish.gdshader): the 3D post then leaves vignette, scanlines and grain to it.
@@ -209,7 +213,22 @@ float g1_warm_at(vec3 gp, vec3 wp) {
 
 // Sodium lamp pools on the jittered world lattice: the plates lattice, baked (tools/look_parity/bake_lamps.py), one texel per cell (R, G the jitter, B on); the
 // nearest four cells hold every lamp that can reach.
-float g1_lamp_at(vec2 xz, float sigma) {
+float g1_lamp_see(vec2 from_xz, float from_y, vec2 lamp_xz) {
+	if (g1_lamp_occ.x <= 0.0) {
+		return 1.0;
+	}
+	float vis = 1.0;
+	for (int i = 1; i <= 4; i++) {
+		float t = float(i) * 0.2;
+		vec2 q = mix(from_xz, lamp_xz, t);
+		float h = texture(g1_height_tex, (q - g1_terrain_rect.xy) / g1_terrain_rect.zw).r;
+		float ray = mix(from_y, g1_lamp_occ.y, t);
+		vis *= 1.0 - smoothstep(0.0, 2.0, h - ray - g1_lamp_occ.z);
+	}
+	return mix(1.0, vis, g1_lamp_occ.x);
+}
+
+float g1_lamp_at_y(vec2 xz, float sigma, float y) {
 	float cell = g1_lamp_a.x;
 	vec2 cp = xz / cell;
 	vec2 ci = floor(cp);
@@ -225,9 +244,13 @@ float g1_lamp_at(vec2 xz, float sigma) {
 		vec3 t = texelFetch(g1_lamp_tex, ic, 0).rgb;
 		vec2 lp = vec2((c.x + 0.2 + 0.6 * t.r) * cell, (c.y + 0.2 + 0.6 * t.g) * cell);
 		vec2 d = xz - lp;
-		o = max(o, exp(-dot(d, d) / (2.0 * sigma * sigma)) * step(0.5, t.b));
+		o = max(o, exp(-dot(d, d) / (2.0 * sigma * sigma)) * step(0.5, t.b) * g1_lamp_see(xz, y, lp));
 	}
 	return o;
+}
+
+float g1_lamp_at(vec2 xz, float sigma) {
+	return g1_lamp_at_y(xz, sigma, 0.0);
 }
 
 // The generated ambient / bounce light of a surface at world point `wp` with world normal `nw` (linear, added before the tone map): a cool sky fill (up-facing surfaces more, walls
@@ -241,7 +264,7 @@ vec3 g1_ambient(vec3 wp, vec3 nw, float wm, bool is_water) {
 	}
 	vec3 o = a * g1_amb_a.x;
 	if (!is_water && g1_amb_a.w > 0.0) {
-		float lp = g1_lamp_at(wp.xz, g1_amb_a.z);
+		float lp = g1_lamp_at_y(wp.xz, g1_amb_a.z, wp.y);
 		float reach = mix(exp(-max(wp.y, 0.0) / max(g1_amb_b.x, 0.001)), g1_amb_b.y, up);
 		float wk = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
 		o += g1_lamp_color * lp * reach * wk * g1_amb_a.w;
@@ -450,9 +473,24 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	}
 	float kf0;
 	// 3. Water: the deep teal mirror.
-	if (is_water) {
+	// The shore is the lots' stair-step class edge: the water share is averaged over a ring of taps and thresholded softly, so the colour edge is a smooth curve, not a staircase.
+	float wsm = is_water ? 1.0 : 0.0;
+	if (g1_shore.x > 0.0 && !is_bld) {
+		float acc = 0.0;
+		for (int i = 0; i < 16; i++) {
+			if (float(i) >= g1_shore.y) {
+				break;
+			}
+			float rr = g1_shore.x * sc * sqrt((float(i) + 0.5) / g1_shore.y);
+			float ang = float(i) * 2.399963;
+			vec4 tn = texture(nr_tex, uv + vec2(cos(ang), sin(ang)) * rr / vps);
+			acc += step(0.5, tn.w) < 0.5 && abs(tn.w - g1_water.x) < g1_water.y ? 1.0 : 0.0;
+		}
+		wsm = smoothstep(g1_shore.z, 1.0 - g1_shore.z, (acc + (is_water ? 1.0 : 0.0)) / (g1_shore.y + 1.0));
+	}
+	if (wsm > 0.0) {
 		float sky = max(g1_water.z - uv.y * g1_ref_height / g1_water.w, 0.0);
-		g = g1_water_color * sky;
+		g = mix(g, g1_water_color * sky, wsm);
 	}
 	if (abs(here.w - g1_park.x) < g1_park.y) {
 		g *= g1_park_gain;
@@ -461,8 +499,8 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	float lamp_core = 0.0;
 	float lamp_pool = 0.0;
 	if (street && (g1_off & 1) == 0) {
-		lamp_core = g1_lamp_at(wp.xz, g1_lamp_a.z);
-		lamp_pool = g1_lamp_at(wp.xz, g1_lamp_a.w) * g1_lamp_b.x;
+		lamp_core = g1_lamp_at_y(wp.xz, g1_lamp_a.z, wp.y);
+		lamp_pool = g1_lamp_at_y(wp.xz, g1_lamp_a.w, wp.y) * g1_lamp_b.x;
 		float wk = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
 		g += g1_lamp_color * (lamp_core * g1_lamp_b.y + lamp_pool * g1_lamp_b.z) * wk;
 		if ((g1_off & 2) == 0) {

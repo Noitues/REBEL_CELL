@@ -1109,16 +1109,27 @@ static func hit_chip(ci: CanvasItem, c: Vector2, dmg: int, f: float) -> void:
 	var k := 1.0 - pow(1.0 - clampf(f / 3.0, 0.0, 1.0), 3.0)
 	var fade := 1.0 - clampf((f - float(lk.home_flash_f + lk.home_hold_f + lk.home_decay_f)) / float(lk.after_hold_f), 0.0, 1.0)
 	var r := lk.home_chip_r * k
+	# The plates chip: an amber hexagon with ink edge holding a broken heart (two halves split by a zigzag crack), the damage number beside it.
 	var pts := PackedVector2Array()
 	for i in 6:
 		pts.append(c + Vector2.from_angle(TAU * float(i) / 6.0 + PI / 6.0) * r)
 	ci.draw_colored_polygon(pts, Color(HOME_HIT, fade))
 	pts.append(pts[0])
 	ci.draw_polyline(pts, Color(HEAD_INK, fade), 2.5)
+	var u := r * 0.5
+	var heart := PackedVector2Array()
+	for i in 24:
+		var t := TAU * float(i) / 24.0
+		heart.append(c + Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * u / 17.0 + Vector2(0.0, u * 0.1))
+	ci.draw_colored_polygon(heart, Color(HEAD_INK, fade))
+	var crack := PackedVector2Array([c + Vector2(u * 0.1, -u * 0.95), c + Vector2(-u * 0.25, -u * 0.35), c + Vector2(u * 0.2, u * 0.05), c + Vector2(-u * 0.15, u * 0.5), c + Vector2(u * 0.05, u * 0.95)])
+	ci.draw_polyline(crack, Color(HOME_HIT, fade), maxf(2.0, r * 0.1))
 	var font := ThemeDB.fallback_font
 	var txt := "-%d" % dmg
-	var sz := int(r * 0.9)
-	ci.draw_string(font, c + Vector2(-r * 0.55, r * 0.3), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(HEAD_INK, fade))
+	var sz := int(r * 1.15)
+	var tp := c + Vector2(r * 1.25, r * 0.4)
+	ci.draw_string_outline(font, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 6, Color(HEAD_INK, fade))
+	ci.draw_string(font, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(HOME_HIT.lightened(0.55), fade))
 
 
 ## The ticks of the HOME ring a hit throws: the `home_ticks_thrown` slots nearest `arrive` (rad, the direction of the beam's arrival), sorted by slot.

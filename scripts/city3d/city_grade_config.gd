@@ -227,6 +227,14 @@ extends Resource
 @export var skyvis_growth: float = 1.8
 @export var skyvis_body_dark: float = 0.5
 @export var skyvis_block_tan: float = 8.0
+## Lamp occlusion by the roof height field: strength 0..1 (0 = the old open pools), lamp head height BU, margin BU.
+@export var lamp_occ: float = 1.0
+## Shore smoothing ring radius px (at 1080 high), taps and the soft threshold edge; radius 0 = raw class edge.
+@export var shore_radius_px: float = 14.0
+@export var shore_taps: int = 12
+@export var shore_soft: float = 0.3
+@export var lamp_head_bu: float = 6.0
+@export var lamp_occ_margin_bu: float = 1.0
 ## Light bleed of the scene's own bright parts: gain, screen mip, floor.
 @export var bleed_gain: float = 0.0
 @export var bleed_mip: float = 5.0
@@ -327,6 +335,8 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_amb_a": Vector4(amb_gain, amb_sky_height_bu, amb_lamp_sigma_bu, amb_lamp_amp),
 		&"g1_amb_b": Vector2(amb_lamp_wall_reach_bu, amb_lamp_up_share),
 		&"g1_skyvis": Vector4(skyvis_amb, skyvis_body, skyvis_step_bu, skyvis_growth),
+		&"g1_lamp_occ": Vector3(lamp_occ, lamp_head_bu, lamp_occ_margin_bu),
+		&"g1_shore": Vector3(shore_radius_px, float(shore_taps), shore_soft),
 		&"g1_skyvis_b": Vector2(skyvis_body_dark, skyvis_block_tan),
 		&"g1_ao": Vector4(ao_radius_px, ao_depth_bu, ao_strength, float(ao_taps)),
 		&"g1_bleed": Vector3(bleed_gain, bleed_mip, bleed_floor),

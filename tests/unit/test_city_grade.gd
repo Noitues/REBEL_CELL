@@ -138,3 +138,25 @@ func test_plate_lights_follow_the_facade_seed() -> void:
 	var fs := CityFacadeLook.facade_set()
 	assert_not_null(CityFacadeLook.build(fs.seed, 2))
 	assert_null(CityFacadeLook.build(fs.seed + 1, 2))
+
+
+func test_graded_buildings_are_opaque_and_toggle_back() -> void:
+	assert_true(CityGradeLook.opaque_buildings(2), "no roads through the buildings under the grade")
+	assert_false(CityGradeLook.opaque_buildings(2) and CityGradeConfig.new().see_through_buildings)
+	var c := CityGradeConfig.new()
+	c.see_through_buildings = true
+	CityGradeLook.use(c)
+	assert_false(CityGradeLook.opaque_buildings(2), "the A/B toggle brings the old see-through back")
+	CityGradeLook.use(load(CityGradeLook.CONFIG_PATH) as CityGradeConfig)
+
+
+func test_sky_visibility_reads_only_the_height_field() -> void:
+	var u := CityGradeLook.config().uniforms(2)
+	assert_true(u.has(&"g1_skyvis") and u.has(&"g1_skyvis_b"))
+	var text := FileAccess.get_file_as_string("res://shaders/city/city_grade.gdshaderinc")
+	var a := text.find("float g1_sky_vis(")
+	var b := text.find("vec3 g1_light_col(")
+	var body := text.substr(a, b - a)
+	assert_true(body.contains("g1_height_tex"))
+	for bad in ["g1_plate_uv", "g1_spill_tex", "g1_warm_tex", "screen_tex"]:
+		assert_false(body.contains(bad), "sky visibility must not read %s" % bad)
