@@ -19,6 +19,7 @@ lamp_pool_gain = 0.82
 light_blur_lod = 4.6
 light_gain = 11.0
 light_thr = 0.015
+rain_k = 0.035
 street_hag_bu = 3.0
 wet_lamp_gain = 0.28
 wet_lamp_pool_k = 0.6

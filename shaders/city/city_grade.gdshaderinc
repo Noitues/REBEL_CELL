@@ -226,7 +226,8 @@ vec3 g1_shafts(vec2 pp) {
 	float t = clamp((hp.y - pp.y) / g1_beacon_a.z, 0.0, 1.0);
 	float wd = g1_beacon_b.x + g1_beacon_b.y * t;
 	float dust = 0.6 + 0.6 * (vnoise(pp / 26.0 + 20.0) * 0.7 + 0.3);
-	float col = exp(-pow((pp.x - hp.x) / wd, 2.0)) * pow(1.0 - t, g1_beacon_b.z) * step(pp.y, hp.y) * dust;
+	float bx = (pp.x - hp.x) / wd;
+	float col = exp(-bx * bx) * pow(1.0 - t, g1_beacon_b.z) * smoothstep(0.0, g1_beacon_b.x * 2.0, hp.y - pp.y) * dust;
 	o += g1_beacon_color * col * g1_beacon_a.w;
 	for (int j = 0; j < 4; j++) {
 		vec2 sp = g1_cone_pos[j];
