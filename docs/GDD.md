@@ -33,8 +33,8 @@ skill is making the waves collide before they reach you. Between runs you take g
 corporation answers by infecting it: the Infected Tide.
 
 ### 1.2 Design Pillars
-1. **Foresight is the currency of skill.** Everything incoming is printed in advance: where each wave lands, for how
-   much, and when. You win by reading three turns out and sequencing your answer: turn the tower, bend the waves, or
+1. **Foresight is the currency of skill.** Everything incoming in a fight is printed in advance: where each wave lands,
+   for how much, and when. (A raid's two sealed lines are the one hidden draw, shown as their candidates.) You win by reading three turns out and sequencing your answer: turn the tower, bend the waves, or
    trigger an outer wave into an inner one.
 2. **Escalating, high-stakes campaign.** Difficulty rises with tier and Heat. Death is permanent for the operative and
    pushes the campaign toward defeat through Heat (+10 + tier) and lost tier access.
@@ -52,7 +52,7 @@ PROFILE (permanent): unlocks, ICE records
      ├─ HQ: recruit, station, spend Schematics, pick a Site and an operative
      ├─ NETRUN (one operative, one Site, ~15 min): street map → fights, events, shops, REST, Server Racks;
      │    the Bloom chases the operative through it
-     └─ INFECTED TIDE RAIDS: every 3 netruns, or when Heat crosses a level, plus story and retaliation raids
+     └─ INFECTED TIDE RAIDS: every 13 Heat gained, or when Heat crosses a level (backstop: 5 netruns), plus story and retaliation raids
  Win: breach the Genome Core with 3 Exploits and a Rank 3 operative.
  Loss: home integrity reaches 0 (BREACHED), or INFECTED cards outnumber healthy ones when a raid closes (CITY LOST).
 ```
@@ -239,7 +239,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
 - Each fight also draws 3 challenges, each worth +1 star: at most 1 slice broken, Trigger hits on units, kill the
-  Adjuster, or take 0 HP. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon or a DOSE.
+  Adjuster, or take at most 1 pip. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
+  **PATCH** (+2 run HP at once, at most one PATCH per fight), so skill in a fight also buys survival in the run.
 - Challenge specifics are placeholders, to be tuned in run balance.
 
 ### 2.12 Display (designer rulings)
@@ -265,7 +266,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 ### 3.2 Node types
 | Node | Effect | Install |
 |---|---|---|
-| Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50, relay nest 50). Reaching 0 loses the campaign. | — |
+| Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50 with 3 ghost kit charges instead of 2, relay nest 50 with a third sentry each raid). Reaching 0 loses the campaign. | — |
 | Relay | Extends claim reach | 20 |
 | Firewall Relay | Extends reach. A won reclaim installs one for free. | 30 |
 | Safehouse | One station slot | 20 |
@@ -321,10 +322,10 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Node | Content | Heat |
 |---|---|---|
 | Router | Fight | 0 |
-| Elite Router | Elite fight | +1 |
+| Elite Router | Elite fight | +2 |
 | Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
-| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 60 Cycles | 0 |
+| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 100 Cycles | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
 | WORKSHOP (T2+) | Buy 1 of 3 tower slices to replace one of yours | 0 |
 | CACHE | Cycles and a card offer | 0 |
@@ -340,8 +341,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Jack out:** right after capturing the layer-4 Server Rack, or after the layer-6 node (the last before the final
   Rack; a REST heals first), the operative may end the run. They keep their build and
   everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
-  threshold is below 9 HP at both points; it lifts novice survival from 11 % to 36 % and costs good and okay players
-  about 5 points of clears. A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
+  threshold is below 9 HP at both points; under E12 it lifts novice survival from 10 % to 33 % and costs good and okay
+  players 4-8 points of clears (M1, §2.10). A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
   planner), so the exit is a fallback, not a plan.
 - **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run anywhere else.
   - The operative is lost for good, with everything unbanked: Cycles, cards, Firmware, Daemons and assets.
@@ -357,13 +358,15 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - a Clinic Gate plus 9 rungs of two rooms, WARD and BILLING;
   - moving across to the other tower costs Bloom pace;
   - rung 9 holds mini-bosses;
-  - ward rests on rungs 5 and 8 push the Bloom back.
+  - ward rests on rungs 5 and 8 push the Bloom back and heal 30 % of run HP (9), like a REST;
+  - **budget:** about 5 fights plus the Genome Core and a mini-boss Rack, so a T4 veteran plays it like a netrun
+    (measured in M3).
 
 ### 4.3 The Bloom (Solace's virus front)
 - The Bloom is a front that chases the operative through the netrun. It is measured in thousandths of a layer, and the
   gap is layer minus front.
-  - **Start gap by tier:** 5000 / 4750 / 4500 / 3750 (the HQ ladder: 3000, to be re-run). Tier difficulty comes from
-    the start gap alone.
+  - **Start gap by tier:** 5000 / 4750 / 4500 / 3750 (the HQ ladder: 3000, to be re-run). The Bloom's share of tier
+    difficulty comes from the start gap alone (combat tiers are §11.5).
   - **Movement (one pace):** a flat 400 on every node entry, plus 210 per fight turn when a fight ends. It never moves
     inside a fight.
   - **Heat:** each band speeds it: × 100 / 105 / 110 / 120 / 130 %.
@@ -397,11 +400,17 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
   re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
   level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 43.
-- **Ongoing modifiers** (while at or above):
-  - 25: elites are more frequent;
-  - 50: the Adjuster runs 2 Routers in 3 instead of 1 (§2.5; greedy +11-18 % HP per normal fight by tier). This
-    replaces "units enter grown +1", measured inert.
-- **Heat also scales the Tide** (hand size, beams, home damage, rewards) and the Bloom's pace.
+- **One band table** (the only place band effects live; §4.3 and §7 point here):
+
+| Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
+|---|---|---|---|
+| COOL 0-24 | — | ×100 % | 1 / 5 / 8 |
+| NOTICED 25-49 | Elites more frequent | ×105 % | 1 / 10 / 8 |
+| FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 13 / 12 |
+| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 29 / 18 |
+| PURGE 100 | as HUNTED | ×130 % | 3 / 43 / 25 |
+
+  ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
 
 ---
 
@@ -432,7 +441,6 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   in the structure; their content comes later:
   - an extra live Firmware socket;
   - a tower slice refit, such as SHIELD to BULWARK;
-  - +1 run HP pip (measured nearly inert: +1 / +2 / +3 HP move greedy survival by at most 0.6 points, B1);
   - an upgraded class passive;
   - an upgraded station card, such as a GUARD that shields its Site for 2 beams.
 - **Stake:** a veteran's death loses tier access as well as the build. That is the roster stake.
@@ -525,7 +533,7 @@ frequency and difficulty.
      - **Sealed A and B:** two of 3 candidate ROUTEs, drawn from the paths through the most owned Sites. B is the
        corporation's pick of the remaining two.
      - **A hunter:** a STREET.
-  3. **HAND:** 4 cards from the defense deck, +1 at each of Heat 25 / 50 / 75 (so 4-7).
+  3. **HAND:** 5 cards from the defense deck at every Heat (Heat scales the attack, never the defender's answers).
   4. **PLAN:** place up to 2 hand cards as sentries on live owned Sites on this raid's lines. You may also place the
      ghost on home, which uses a kit charge (2 to start) and adds +5 Heat.
   5. **RESPONSE:** once the known beams show, pick one response, each +2 Heat except HOLD:
@@ -722,7 +730,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Heat | Campaign | §11.4 | Sinks |
 
 ### 11.2 Shop prices (Cycles)
-- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 60 (priced against CLEAN at 10 Schematics, since a DOSE brought home does CLEAN's job).
+- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 100 (equal to CLEAN's 10 Schematics at the 10:1 rate, so buying one to bring home is a wash, not a discount).
 - WORKSHOP: a tower slice for 60.
 - ICE 1-4 raise prices +10 % (§11.8).
 
@@ -744,7 +752,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 |---|---|
 | Final Server Rack capture (the layer-4 Rack adds none) | T1 +2, T2 +3, T3 +5, T4 +8 |
 | Exploit extracted (or re-taken) | +5 |
-| Elite node | +1 |
+| Elite node | +2 |
 | Operative death (incl. CAUGHT, failed breach) | +10 + tier |
 | Clean raid defense | −5 |
 | Raid: ghost / each card response | +5 / +2 |
@@ -756,10 +764,10 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
   and reaches 100 in about 39 % of campaigns, late (about run 23). Raids: fast 3.5, average 9.35 (about 3.2 MAJOR, 0.3
   retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
-- **Agency (M2, R = 15):** a careful player (skips optional Elites and the layer-4 Rack) sees 7.4 raids and ends at 72
-  Heat; a hungry one (every Elite and Rack) 9.8 raids and 98 Heat, mostly through extra deaths. The cheap lever if
-  routing should matter more: Elite Heat (+2 widens the average spread to 7.7 / 10.1 / 12.1 raids).
-- Model assumptions: 60 % of raids clean, half use a response; no COOL, Scrubber or events.
+- **Agency (M2, R = 13):** a careful player (skips optional Elites and the layer-4 Rack) sees 7.9 raids and ends at 71
+  Heat; a hungry one (every Elite and Rack) 10.7 raids and 98 Heat. **Elite Heat is +2** (adopted 2026-10-29, round 4):
+  careful 8.3 vs hungry 13.0 raids, so routing is a real raid choice (to be re-measured with the campaign sim, M3).
+- Model assumptions: every netrun drawn from the T1 okay bank (tier ignored), 60 % of raids clean, half use a response; no COOL, Scrubber or events.
 
 ### 11.5 Scaling and growth levers
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
@@ -769,7 +777,7 @@ one language.
 | Lever | How it scales | Already used by |
 |---|---|---|
 | Lineup length | More waves before the climax | Breach Exploit (−1), ICE 18 (+1) |
-| Wave density | Units per wave and the total width cap (normal 2 / 4; climax 3 / 6) | Opening wave |
+| Wave density | Units per wave and the total width cap (T1: wave 2 / 4; Router climax 2 / 3; boss climax 3 / 6) | Opening wave, T3 / T4 |
 | Unit mix | Kind weights; new kinds per tier (each with one defense glyph) | — |
 | Pre-grown waves | Units enter with +N hit (measured inert at +1; kept as a lever for later kinds) | — |
 | Defenses | Barrier pips, armor, ward; more units carrying them | Glitch, Payload, Adjuster |
@@ -794,8 +802,8 @@ one language.
   direction only): the veteran is at or below T1 at T2 and T4, above at T3.
 - The levers to tune it are the T2 climax width and chip strength (§6.1); open item §13.13.
 - **Q6 retune (M2 screen, veteran greedy; target ×1.2-1.4 of T1):** T3 with waves of 2 units, width 5 lands at ×1.29
-  (3.73 pips) and is adopted provisionally (was 3 units, width 5: ×1.50). T4 is still being screened; E / R pools and
-  the start-deck step for the pick follow.
+  (3.73 pips) and is adopted provisionally (was 3 units, width 5: ×1.50). T4 takes the old T3 wave (3 units, width 5):
+  ×1.21 (3.49 pips; was 3 units, full ring: ×1.61), adopted provisionally. E / R pools and the start-deck step follow.
 - Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
   untested.
 
@@ -824,7 +832,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
 - Fast campaign: 8 runs, about 2 h 15 min. Average: about 24 runs, about 6 h 35 min.
-- About 3-4 raids on the fast path and about 9 on average: the cadence gives 1 per 3 netruns (8 in 24); a MAJOR
+- About 3-4 raids on the fast path and about 9 on average: raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close). To be re-measured with the campaign simulator.
 
@@ -859,8 +867,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 5. **Skill ceiling (E12 adopted 2026-10-29, overnight call):** Router Trigger reach is ring +2 only, the player sets
    next turn's step, and Router climaxes are at most 3 wide (§2.3, §2.7). E12b: lookahead-3 beats lookahead-2 by
    +2.5 points (se 1.05, n 70; seed blocks range -0.3 to +6.7, so the gap is real but thin). Elite and Racks keep
-   ring +1 reach. Still open: good-player survival 87 % (target near 100; E11 also misses), novice 9 % (15-40; jack
-   out lifts it, re-measure N1b under E12), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
+   ring +1 reach. Still open: good-player survival (§2.10: 82.5 % without jack out, 88.4 % with; target near 100), novice 10 % (33 %
+   with jack out; target 15-40), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
    E12's earlier +2.7 gap was mostly a planner that could see unrevealed sectors; the fixed planner is in waves_e12b.
 6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
    the deck after the asset is deployed.

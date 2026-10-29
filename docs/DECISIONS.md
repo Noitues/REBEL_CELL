@@ -10631,3 +10631,27 @@ Source: `docs/design/v2/heat_m2/` (Heat model; 21 rule checks pass). Calls made:
      DOSE at SPREAD removes it before it rides out, so managing the city keeps the next netrun clean.
 2. **T3 retuned (provisional):** waves of 2 units, width 5 (was 3 units). The veteran is now at ×1.29 of T1 (it was
    ×1.50), the smallest lever in band. The E / R pools, the start-deck step and the T4 pick are still running.
+
+## 2026-10-29 v2 critic round 4 (36/60, +1; ceiling 46): fixes chosen under the designer's "make a choice and proceed"
+Review: `docs/design/_reviews/REVIEW_V2_R4.md`. Choices:
+1. **Campaign loss is measured next (M3):** a campaign sim that draws netruns by tier and Rank and plays raids under
+   the v2 Tide rules. It reports BREACHED and CITY LOST rates for careful, okay and hungry players. If a competent
+   player cannot lose, a raid lever gets tuned.
+2. **PATCH star reward:** a challenge can pay +2 run HP at once, at most once per fight, so fight skill buys netrun
+   survival (good and okay players survived alike). "Take 0 HP" becomes "take at most 1 pip". M3 measures it.
+3. **Heat:**
+   - one band table in §4.4;
+   - HUNTED (75) runs the Adjuster in every Router;
+   - **Elite Heat +2** (routing becomes a real raid choice: careful 8.3 vs hungry 13.0 raids);
+   - the raid hand is a fixed 5 (Heat scales the attack, not the defender's answers).
+4. **Breach budget:** ward rests heal 30 %; the ladder is sized like a netrun (about 5 fights plus the Core and a
+   mini-boss). M3 measures T4-veteran survival at 0 / 1 / 2 INFECTED.
+5. **Dead levers:**
+   - the ghost home gets 3 kit charges, and the relay nest a third sentry;
+   - the +1 run HP rank reward is retired (measured inert);
+   - the Mainframe DOSE costs 100 Cycles, equal to CLEAN.
+6. **Text contradictions fixed:** raid cadence (§1.3, §11.7), jack-out figures, §13.5, the wave-density row, the
+   Bloom "start gap alone" line, the Heat-model assumptions, and Pillar 1 (a raid's sealed lines are the one hidden
+   draw).
+7. **T4 tier retune (provisional):** T4 waves are 3 units, width 5 (the old T3 wave), putting the veteran at ×1.21 of
+   T1. The confirmation table is still running.
