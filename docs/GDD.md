@@ -577,6 +577,11 @@ frequency and difficulty.
   INFECTED card in the defense deck, counting at most 2. A Bug (the ICE 11 card) costs 0, takes its draw with no
   replacement, drains 1 RAM that turn and exhausts. They also add +25 % Genome Core HP each at the breach, counting at
   most 2.
+- **Measured (M2, E12, jack out on):** okay play at T1 loses ×1.29 / ×1.32 per normal fight with 1 / 2 Bugs (12.4-12.7 %
+  of run HP, still in the 8-15 % band); survival 86.5 → 82.6 / 85.8 %, clear 79.6 → 73.4 / 73.5 %. At T3 each Bug
+  bites harder (survival 51.7 → 45.5 → 34.8 %). Novice T1: 33 → 27 → 22 %. So a lost Site costs the next netrun about a
+  quarter of a tier step, felt at every tier. CLEAN or a DOSE at SPREAD removes it before it rides out; left alone,
+  INFECTED adds about +0.7 deaths and +1 Heat per average campaign (raid count unchanged).
 
 ### 7.5 HQ step after a raid
 Patch home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−7 Heat for 25 + 5 per
@@ -779,7 +784,7 @@ one language.
 |---|---|---|---|---|---|---|---|
 | T1 | E12 (Router climax 2 units, width 3) | 2.89 | — | 84 % | — | — | — |
 | T2 | Normal climax 3 units, width 6, no Halo | 4.90 | ×1.70 | 74 % | 3.80 (1 chip + 1 soak) | ×1.31 | 81 % |
-| T3 | T2 plus every wave 3 units, width 5 | 8.29 | ×1.69 | 41 % | 4.34 (2 chips + 1 soak) | ×1.50 | 78 % |
+| T3 (M1 levers; being retuned, below) | T2 plus every wave 3 units, width 5 | 8.29 | ×1.69 | 41 % | 4.34 (2 chips + 1 soak) | ×1.50 | 78 % |
 | T4 | T2 plus every wave 3 units, full ring | 12.38 | ×1.49 | 15 % | 4.66 (3 chips + 2 soaks) | ×1.61 | 78 % |
 
 - Read ratios at ±0.2 (n 51-81 per node). Under E11 the steps were ×1.31 / ×1.41 / ×1.36 and the B1 veteran sat at
@@ -788,6 +793,9 @@ one language.
   and survives 78-81 % against T1's 84 %. That is close to the "felt step" §13.13 asks about. Lookahead-2 (n 12,
   direction only): the veteran is at or below T1 at T2 and T4, above at T3.
 - The levers to tune it are the T2 climax width and chip strength (§6.1); open item §13.13.
+- **Q6 retune (M2 screen, veteran greedy; target ×1.2-1.4 of T1):** T3 with waves of 2 units, width 5 lands at ×1.29
+  (3.73 pips) and is adopted provisionally (was 3 units, width 5: ×1.50). T4 is still being screened; E / R pools and
+  the start-deck step for the pick follow.
 - Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
   untested.
 
@@ -874,8 +882,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
     no Bloom nudge; raids by Heat gained (R 13) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
     MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** a veteran should feel each tier, at ×1.2-1.4 of T1's cost
-    per normal fight with okay survival of 80 % or more. Under E12 T2 meets it (×1.31); T3 and T4 (×1.50 / ×1.61) are
-    being tuned (M2).
+    per normal fight with okay survival of 80 % or more. T2 meets it (×1.31); T3 provisionally retuned to waves of
+    2 units, width 5 (×1.29); T4 (×1.61) still being tuned (M2).
 14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
     88 and 39 % touch 100 late; raids fast 3.5 / average 9.35 at R = 13. Still open: Bug-card deaths are not yet fed
     into the Heat model.

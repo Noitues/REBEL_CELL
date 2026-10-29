@@ -10620,3 +10620,14 @@ Source: `docs/design/v2/heat_m2/` (Heat model; 21 rule checks pass). Calls made:
 3. **Elite Heat stays +1.** Routing agency is real but weak (careful 7.4 vs hungry 9.8 raids, mostly via deaths).
    Elite +2 is the cheap lever if playtests say routing feels free.
 4. Pending: Bug cards under E12 and the T3 / T4 tier tuning (M2 tasks 1 and 3, still running).
+
+## 2026-10-29 Bug cards measured under E12; T3 retuned provisionally (M2 tasks 1 and 3)
+1. **Q2 stands.**
+   - At T1, okay play: one Bug costs ×1.29 per normal fight, two cost ×1.32.
+   - Jack-out survival is 86.5 % with no Bugs, 82.6 % with one and 85.8 % with two. The normal fight stays in the
+     8-15 % band.
+   - At T3 Bugs bite harder: survival is 52 % with none, 46 % with one, 35 % with two.
+   - Left unmanaged, INFECTED adds about +0.7 deaths per average campaign and does not change raid count. CLEAN or a
+     DOSE at SPREAD removes it before it rides out, so managing the city keeps the next netrun clean.
+2. **T3 retuned (provisional):** waves of 2 units, width 5 (was 3 units). The veteran is now at ×1.29 of T1 (it was
+   ×1.50), the smallest lever in band. The E / R pools, the start-deck step and the T4 pick are still running.
