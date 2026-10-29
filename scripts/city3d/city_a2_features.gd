@@ -15,7 +15,7 @@ var hidden: int = 0
 var gates: int = 0
 
 const ORDER: Array[String] = ["roads", "road_glow", "wall_light", "ramps", "flyovers", "pillars", "rails", "rail_glow", "stations", "walls",
-	"checkpoints", "port", "piers", "entrances", "drowned", "hwy_light", "hwy_haze"]
+	"checkpoints", "port", "piers", "entrances", "drowned", "hwy_light"]
 
 
 ## The feature node of `plan` (its A2 raster and terrain) for config `cfg`: `ground_mat` for the solid parts, `lane_mat`
@@ -35,10 +35,10 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 		mi.name = k.capitalize().replace(" ", "")
 		mi.mesh = p["mesh"]
 		mi.material_override = water_mat if k == "drowned" else (lane_mat if p["lane"] else ground_mat)
-		if k == "hwy_light" or k == "hwy_haze":
+		if k == "hwy_light":
 			# Round 19: the highways' lights keep their colour through the grade (the neon class) and glow additively around the deck.
 			var hm := ShaderMaterial.new()
-			hm.shader = load("res://shaders/city/city_neon.gdshader" if k == "hwy_light" else "res://shaders/city/city_neon_haze.gdshader")
+			hm.shader = load("res://shaders/city/city_neon.gdshader")
 			mi.material_override = hm
 			mi.layers = 1 << (CityView3D.WORLD_LAYER - 1)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -51,7 +51,7 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 	var acc := {}
 	for k: String in ORDER:
-		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light", "hwy_light", "hwy_haze"])
+		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light", "hwy_light"])
 	var out := {"parts": {}, "hidden": 0, "gates": 0}
 	if plan.a2 != null and plan.terrain != null:
 		var ctx := _Ctx.new(cfg, plan)
@@ -336,23 +336,16 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 
 
 ## G1 round 19 (night-light guide, tokyo_highway): the lit highway. Two tail-light stripes down one half of the deck and two headlight stripes down the other (each direction on its own side, a dark median between),
-## a thin warm lit deck edge on both sides, and a soft additive glow either side of the deck, so the highway is the brightest LINE of the frame at the 320 px squint. `lifts` is the deck height at each vertex of `pl`
-## (metres plane); chunks of `cfg.traffic_dash_bu` vary in brightness by a hash of (`seed_id`, chunk number). Segments in `tunnels` are skipped. Lights go into acc["hwy_light"], the glow into acc["hwy_haze"].
+## a thin warm lit deck edge on both sides, so the highway is the brightest LINE of the frame at the 320 px squint. `lifts` is the deck height at each vertex of `pl`
+## (metres plane); chunks of `cfg.traffic_dash_bu` vary in brightness by a hash of (`seed_id`, chunk number). Segments in `tunnels` are skipped. Lights go into acc["hwy_light"].
 static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array, cls: StringName) -> void:
 	var cfg := ctx.cfg
 	var lit: _Acc = acc["hwy_light"]
-	var hz: _Acc = acc["hwy_haze"]
 	var lane := half * cfg.hwy_lane_share
 	var sw := ctx.metres(maxf(half * cfg.hwy_stripe_half_share, 0.05))
 	var eh := ctx.metres(cfg.hwy_edge_half_bu)
 	var ec: Color = cfg.hwy_edge.get(cls, cfg.hwy_edge[&"ring"])
-	var hbu := cfg.hwy_haze_bu
-	var hcol: Color = cfg.hwy_haze * cfg.hwy_haze_gain
-	hcol.a = 1.0
-	var hin: Color = hcol
-	var hout := Color(0.0, 0.0, 0.0, 1.0)
 	var hm := ctx.metres(half)
-	var hmo := ctx.metres(half + hbu)
 	var offs: Array[float] = [lane * cfg.hwy_stripe_offsets.x, lane * cfg.hwy_stripe_offsets.y]
 	var run := 0.0
 	var n := 0
@@ -373,16 +366,10 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 		var yg0 := lifts[k] + ya * 0.5
 		var yg1 := lifts[k + 1] + ya * 0.5
 		for sd: float in [1.0, -1.0]:
-			# The additive glow quads butt exactly (an overlap would add up to a brighter band at every joint).
-			hz.quadc(ctx.at(a + nrm * hm * sd, yg0), ctx.at(b + nrm * hm * sd, yg1), ctx.at(b + nrm * hmo * sd, yg1), ctx.at(a + nrm * hmo * sd, yg0), hin, hin, hout, hout)
 			var ee := ec * cfg.hwy_edge_gain
 			ee.a = 1.0
 			var ei := hm - eh * 1.6
 			lit.quad(ctx.at(ea + nrm * (ei + eh * 2.0) * sd, yg0 + ya), ctx.at(eb + nrm * (ei + eh * 2.0) * sd, yg1 + ya), ctx.at(eb + nrm * ei * sd, yg1 + ya), ctx.at(ea + nrm * ei * sd, yg0 + ya), ee)
-		# A faint glow across the deck itself (the lit road surface between the streams).
-		var dk := hcol * 0.35
-		dk.a = 1.0
-		hz.quad(ctx.at(a + nrm * hm, yg0), ctx.at(b + nrm * hm, yg1), ctx.at(b - nrm * hm, yg1), ctx.at(a - nrm * hm, yg0), dk)
 		while run < seg:
 			var s0 := run
 			var s1 := minf(run + cfg.traffic_dash_bu, seg)

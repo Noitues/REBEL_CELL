@@ -372,7 +372,7 @@ func test_rails_hidden_and_highway_lights_ride_the_deck() -> void:
 			min_lift = minf(min_lift, f)
 	for id in CITY_CONFIG.a2_road_lift_ids:
 		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
-	for part in ["hwy_light", "hwy_haze"]:
+	for part in ["hwy_light"]:
 		var pa: Dictionary = built["parts"][part]
 		assert_gt(int(pa["quads"]), 100, "%s drawn" % part)
 		var v: PackedVector3Array = (pa["mesh"] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]

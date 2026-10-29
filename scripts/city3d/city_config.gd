@@ -969,16 +969,16 @@ extends Resource
 @export var art_district_on: bool = true
 @export var art_district_cell_lots: float = 26.0
 @export var art_district_jitter: float = 0.3
-@export var art_gap_half_lots: float = 1.3
-@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.60, 0.22, 0.85), Color(1.0, 0.20, 0.65, 0.6),
+@export var art_gap_half_lots: float = 0.5
+@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.60, 0.22, 0.85), Color(0.881, 0.241, 0.60, 0.6),
 	Color(0.15, 0.95, 0.85, 0.85), Color(0.62, 0.42, 1.0, 0.7), Color(0.85, 0.92, 1.0, 0.6), Color(0.2, 0.25, 0.6, 0.6), Color(0.92, 0.96, 1.0, 0.9)])
-@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.30, 1.65, 1.8, 1.0, 0.6, 1.2, 0.12, 2.6])
-@export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.10, 0.16, 0.42, 0.7), Color(0.50, 0.26, 0.14, 0.7), Color(0.42, 0.14, 0.45, 0.6),
+@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.30, 1.65, 1.8, 0.72, 0.6, 1.2, 0.12, 2.6])
+@export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.10, 0.16, 0.42, 0.7), Color(0.50, 0.26, 0.14, 0.7), Color(0.38, 0.157, 0.40, 0.6),
 	Color(0.10, 0.40, 0.45, 0.6), Color(0.30, 0.20, 0.65, 0.6), Color(0.30, 0.35, 0.50, 0.5), Color(0.05, 0.055, 0.12, 0.85), Color(0.70, 0.75, 0.90, 0.5)])
 ## The white-hot towers: how many, the lowest tower (BU), the least distance between two (lots); their lit edge width (BU) and emission.
 @export var art_tower_count: int = 100
 @export var art_tower_min_h: float = 32.0
-@export var art_tower_spacing_lots: float = 16.0
+@export var art_tower_spacing_lots: float = 19.0
 @export var art_edge_bu: float = 0.35
 @export var art_edge_emit: float = 3.2
 ## The faint facade glow of an art district in its hue (x its window gain).
@@ -988,14 +988,11 @@ extends Resource
 @export var hwy_lane_share: float = 0.5
 @export var hwy_stripe_offsets: Vector2 = Vector2(0.7, 1.3)
 @export var hwy_stripe_half_share: float = 0.1
-@export var hwy_tail: Color = Color(3.2, 0.1, 0.05)
-@export var hwy_head: Color = Color(3.0, 2.8, 2.4)
+@export var hwy_tail: Color = Color(4.6, 0.12, 0.05)
+@export var hwy_head: Color = Color(4.2, 3.9, 3.3)
 @export var hwy_edge_half_bu: float = 0.14
 @export var hwy_edge: Dictionary = {&"ring": Color(2.4, 1.1, 0.25), &"motorway": Color(2.4, 0.38, 0.15), &"truck": Color(2.2, 1.0, 0.3)}
-@export var hwy_edge_gain: float = 1.0
-@export var hwy_haze_bu: float = 4.0
-@export var hwy_haze: Color = Color(1.0, 0.5, 0.18)
-@export var hwy_haze_gain: float = 0.38
+@export var hwy_edge_gain: float = 1.5
 @export var interchange_reach_bu: float = 30.0
 @export var interchange_min_sin: float = 0.42
 @export var interchange_snap_m: float = 160.0
