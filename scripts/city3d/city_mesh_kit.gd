@@ -645,7 +645,7 @@ const TERR_CORPS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orb
 ## The MultiMesh buffer of prisms `idx` (TRANSFORM_3D + colours + custom data):
 ## transform rows, COLOR = base colour, INSTANCE_CUSTOM = (taper, trim ink slot or 0,
 ## seed, crest).
-static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color], city_seed: int = -1) -> PackedFloat32Array:
+static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color], city_seed: int = -1, art_look: bool = true) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
 	buf.resize(idx.size() * INSTANCE_FLOATS)
 	var o := 0
@@ -667,7 +667,7 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 		var col := base_color(cfg, pr)
 		var terr_idx := TERR_CORPS.find(StringName(pr.get("terr", &""))) + 1
 		var art := 0
-		if city_seed >= 0 and terr_idx == 0 and cfg.art_district_on:
+		if city_seed >= 0 and terr_idx == 0 and cfg.art_district_on and art_look:
 			var pc: Rect2i = pr["cell"]
 			art = CityArtDistricts.kind_of(cfg, city_seed, Vector2(pc.position) + Vector2(pc.size) * 0.5)
 			if CityArtDistricts.towers.has(int(pr["key"])):
@@ -683,7 +683,7 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 		if String(pr.get("terr", &"")) == "solace":
 			col = col.lerp(cfg.solace_campus_tint, cfg.solace_campus_tint_k) * cfg.solace_body_dark
 		var tn: Variant = CityNeonKit.body_tints.get(int(pr["key"]))
-		if tn != null:
+		if tn != null and art != 2:
 			var tcol: Color = tn
 			col = col.lerp(Color(tcol.r, tcol.g, tcol.b), cfg.neon_body_tint * tcol.a) * (1.0 - cfg.neon_body_dark * tcol.a)
 		buf[o] = col.r

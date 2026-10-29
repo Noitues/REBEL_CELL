@@ -58,6 +58,8 @@ var cfg: CityConfig = CONFIG
 ## The city seed (NeonCity.city_seed; NA-12: the running campaign's city, CityPlan.current_seed).
 var city_seed: int = CityPlan.current_seed()
 var model: CityModel = null
+## Round 23: the raid city's art districts (CityArtDistricts: district bodies, window hues, white towers) are on; the street netrun's view turns them off.
+var art_look: bool = true
 var iso: CityIsoCamera = null
 var camera: Camera3D
 var quality: Dictionary = {}
@@ -832,7 +834,7 @@ func _whole_building() -> void:
 		var pc := Palette.corp_color(corp)
 		tc.append(Vector3(pc.r, pc.g, pc.b))
 	_building_mat.set_shader_parameter(&"terr_colors", tc)
-	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.art_district_on else 0.0)
+	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.art_district_on and art_look else 0.0)
 	var at_: Array[Vector4] = []
 	for ak in cfg.art_district_tint.size():
 		var ac: Color = cfg.art_district_tint[ak]
@@ -841,7 +843,7 @@ func _whole_building() -> void:
 	_building_mat.set_shader_parameter(&"art_gain", cfg.art_district_gain)
 	_building_mat.set_shader_parameter(&"art_share", cfg.art_district_share)
 	_building_mat.set_shader_parameter(&"art_base", cfg.art_base_glow * night_share)
-	_building_mat.set_shader_parameter(&"art_body_cap", cfg.art_body_cap if cfg.art_district_on else 10.0)
+	_building_mat.set_shader_parameter(&"art_amber_spill", cfg.art_amber_spill)
 	_building_mat.set_shader_parameter(&"art_wallk", cfg.art_district_wall)
 	_building_mat.set_shader_parameter(&"art_edge", Vector2(cfg.art_edge_bu, cfg.art_edge_emit))
 	_building_mat.set_shader_parameter(&"art_wall_emit", cfg.art_wall_emit * night_share)
@@ -1452,7 +1454,10 @@ func _on_model(m: CityModel) -> void:
 		_free_chunk(key)
 	_build_pockets(m)
 	_build_wall_skip(m)
-	CityArtDistricts.prepare(cfg, m.prisms)
+	if art_look:
+		CityArtDistricts.prepare(cfg, m.prisms)
+	else:
+		CityArtDistricts.towers.clear()
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
@@ -1989,7 +1994,7 @@ func _add_grit(node: Node3D, n: int, out: Array) -> void:
 	mm.use_custom_data = true
 	mm.mesh = _grit_meshes[mk]
 	mm.instance_count = 1
-	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed)
+	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed, art_look)
 	mm.custom_aabb = model.chunk_aabb(pr["chunk"])
 	_inst_of[n] = [mm, 0]
 	if _w_over.has(n):
@@ -2022,7 +2027,7 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.use_custom_data = true
 		mm.mesh = CityMeshKit.family_mesh(cfg, fk, lod)
 		mm.instance_count = ids.size()
-		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed)
+		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look)
 		# A buffer written whole does not refresh the MultiMesh's bounds: the chunk's box
 		# (its prisms) is the cull box.
 		mm.custom_aabb = model.chunk_aabb(key)

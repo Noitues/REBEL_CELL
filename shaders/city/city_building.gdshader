@@ -44,7 +44,7 @@ uniform vec4 art_tint[9];
 uniform float art_gain[9];
 uniform float art_share[9];
 uniform float art_base = 0.0;
-uniform float art_body_cap = 10.0;
+uniform float art_amber_spill = 0.35;
 uniform float art_wallk[9];
 uniform vec2 art_edge = vec2(0.35, 3.2);
 uniform float art_wall_emit = 0.0;
@@ -433,14 +433,14 @@ void fragment() {
 	float tone = mix(mix(tone_min, tone_max, fract(v_c0.x + seed * 7.13)), 1.0, look_blend);
 	bool roof = v_c0.y > 0.5;
 	vec3 body = COLOR.rgb;
-	if (look_blend > 0.0) {
-		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
-	}
-	body *= min(1.0, art_body_cap / max(max(body.r, max(body.g, body.b)), 1e-3));
-	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
 	int terr_code = int(floor((1.0 - COLOR.a) * 128.0 + 0.5));
 	int terr_i = terr_code % 8;
 	int art_i = art_on > 0.5 ? min(terr_code / 8, 8) : 0;
+	// Round 23: a building of an art district (city path only: art_on is 0 for the netrun) keeps its own dark district body; the shared concrete family (white concrete, pale glass) is only for the rest and the white towers (kind 8).
+	if (look_blend > 0.0 && (art_on < 0.5 || art_i == 8 || (art_i == 0 && terr_i == 0))) {
+		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
+	}
+	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
 	vec3 terr_c = terr_i > 0 ? terr_colors[min(terr_i - 1, 4)] : vec3(0.0);
 	if (terr_i > 0 && terr_albedo_k > 0.0) {
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
@@ -721,7 +721,7 @@ void fragment() {
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 spill = toon_spill(v_world, nw, ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
 	vec3 art_wall = art_i > 0 ? art_tint[art_i].rgb * art_tint[art_i].a * art_gain[art_i] * art_wall_emit * art_wallk[art_i] : vec3(0.0);
-	EMISSION = (em + base * spill * spill_gain + terr_c * terr_wall_emit + art_wall) * emission_multiplier;
+	EMISSION = (em + base * spill * spill_gain * (art_i == 2 ? art_amber_spill : 1.0) + terr_c * terr_wall_emit + art_wall) * emission_multiplier;
 	if (poche_face) {
 		// The open top of a cut building: its back faces show the near-black poche.
 		ALBEDO = poche;
