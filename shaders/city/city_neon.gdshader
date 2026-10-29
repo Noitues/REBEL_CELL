@@ -27,7 +27,16 @@ void fragment() {
 	vec3 c = COLOR.rgb;
 	float k = 1.0;
 	float mode = UV2.y;
-	if (mode > 1.5) {
+	if (mode > 3.5) {
+		// A holo ad: scanlined, semi-transparent (half the lines dropped, rolling), a bright edge, gentle flicker.
+		float roll = fract(UV.y * 36.0 - TIME * 0.6 + UV2.x * 5.0);
+		if (roll < 0.42) {
+			discard;
+		}
+		float e = min(min(UV.x, 1.0 - UV.x), min(UV.y, 1.0 - UV.y));
+		c = mix(c * 0.8, vec3(1.0), 1.0 - smoothstep(0.02, 0.07, e));
+		k = 1.2 * (1.0 - 0.15 * (0.5 + 0.5 * sin(TIME * 2.3 + UV2.x * 20.0)));
+	} else if (mode > 1.5) {
 		float t = fract(h21(floor(FRAGCOORD.xy)) * 0.7 + 0.31 * h21(floor(FRAGCOORD.xy * 0.5)));
 		if (COLOR.a < t) {
 			discard;
@@ -45,7 +54,7 @@ void fragment() {
 		vec3 body = mix(c * 0.7, hot, smoothstep(0.55, 1.0, r) * 0.9 + 0.1 * sin(q.y * 5.0 + TIME * scroll_speed + ph * 6.28));
 		float scan = 1.0 - scan_depth * step(0.5, fract(q.y * scan_lines));
 		float fl = 1.0 - flicker * (0.5 + 0.5 * sin(TIME * 3.1 + ph * 31.4));
-		c = mix(body * blk * scan, vec3(1.0, 0.98, 0.95) * 1.2, frame) * fl;
+		c = mix(body * blk * scan, mix(c, vec3(1.0), 0.5) * 1.3, frame) * fl;
 		k = screen_gain;
 	}
 	EMISSION = c * emit * k;

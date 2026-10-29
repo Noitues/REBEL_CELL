@@ -468,6 +468,12 @@ extends Resource
 @export var pocket_path_bu: float = 0.9
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
+## G1 round 12: background signage outside hotspots: least building height, blade-sign share per avenue wall, roof logo share, holo ads (least height, share).
+@export var neon_bg_min_h: float = 20.0
+@export var neon_blade_share: float = 0.45
+@export var neon_roof_logo_share: float = 0.3
+@export var neon_holo_min_h: float = 60.0
+@export var neon_holo_share: float = 0.5
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
 @export var neon_spill_alpha: float = 1.0
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
@@ -483,10 +489,10 @@ extends Resource
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
-@export var neon_hotspots_per_terr: int = 2
-@export var neon_hotspot_min_traffic: float = 0.6
-@export var neon_hotspot_min_built: int = 12
-@export var neon_hotspot_sep_lots: float = 14.0
+@export var neon_hotspots_per_terr: int = 4
+@export var neon_hotspot_min_traffic: float = 0.4
+@export var neon_hotspot_min_built: int = 9
+@export var neon_hotspot_sep_lots: float = 9.0
 @export var neon_hotspot_radius_lots: float = 7.0
 @export var neon_store_share: float = 0.55
 @export var neon_store_h_bu: float = 2.4
@@ -494,12 +500,12 @@ extends Resource
 @export var neon_screen_min_h: float = 18.0
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
-@export var neon_screen_gain: float = 1.0
+@export var neon_screen_gain: float = 1.25
 @export var neon_roof_share: float = 0.9
 @export var neon_streak_bu: float = 26.0
 @export var neon_streak_gain: float = 0.4
 @export var neon_crown_min_h: float = 40.0
-@export var neon_crown_share: float = 0.6
+@export var neon_crown_share: float = 0.8
 @export var neon_crown_h_bu: float = 1.0
 @export var neon_crown_gain: float = 1.8
 @export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)

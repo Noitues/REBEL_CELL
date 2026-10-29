@@ -9,7 +9,7 @@ extends RefCounted
 
 const SALT := 9300
 ## The neon palette: cyan, magenta, green, orange, cream (linear-ish display values; the neon shader writes them as emission).
-const PALETTE: Array[Color] = [Color(0.10, 0.90, 1.0), Color(1.0, 0.14, 0.62), Color(0.25, 1.0, 0.40), Color(1.0, 0.52, 0.08), Color(1.0, 0.88, 0.62)]
+const PALETTE: Array[Color] = [Color(0.10, 0.90, 1.0), Color(1.0, 0.14, 0.62), Color(0.25, 1.0, 0.40), Color(1.0, 0.52, 0.08), Color(1.0, 0.88, 0.62), Color(0.18, 0.42, 1.0)]
 const PALETTE_W: Array[float] = [0.30, 0.30, 0.14, 0.16, 0.10]
 const WARM := Color(1.0, 0.60, 0.22)
 const COOL := Color(0.55, 0.88, 1.0)
@@ -17,6 +17,8 @@ const COOL := Color(0.55, 0.88, 1.0)
 const FACING := 0.5
 ## The body tint of every building inside a hotspot (prism key -> Color, alpha = strength), refreshed by `plan`; CityMeshKit.instance_buffer lerps the base colour toward it.
 static var body_tints: Dictionary = {}
+## The background signage colours (palette indices, cyan / magenta heavy: the neon pair, with acid green, orange and electric blue accents).
+const BG_COLOURS: Array[int] = [0, 1, 0, 1, 2, 3, 5, 1, 0]
 
 
 ## The hotspot lots: {"lot": Vector2i, "terr": String, "colours": Array[int] (palette indices, the hotspot's main pair first)}. Per territory the best `per_terr` busy intersections
@@ -163,6 +165,25 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var c := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
 		var g0 := float(ground.call(cl))
 		var rpoly := _rotated(poly, shape)
+		# Background signage outside the hotspots (a sparse layer everywhere): blade signs on avenue-facing walls, glowing roof logos, floating holo ads over the tallest towers.
+		if spot < 0 and h >= cfg.neon_bg_min_h and kind in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND, CityShapeKit.Kind.SLANT]:
+			var bgc: Color = PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 50, 0) * 9.0) % 9]]
+			if CityMeshKit.hash01(key, SALT + 51, 0) < cfg.neon_roof_logo_share:
+				var rl := poly[0].distance_to(poly[1]) * 1.05 * taper
+				var rb := bgc * cfg.neon_screen_gain
+				rb.a = 1.0
+				var ry := y0 + h + 0.15
+				quads.append({"pts": [Vector3(c.x - rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y + rl * 0.5), Vector3(c.x - rl * 0.5, ry, c.y + rl * 0.5)],
+					"cols": [rb, rb, rb, rb], "phase": CityMeshKit.hash01(key, SALT + 52, 0), "mode": 1})
+			if h >= cfg.neon_holo_min_h and CityMeshKit.hash01(key, SALT + 53, 0) < cfg.neon_holo_share:
+				var hcol := PALETTE[[0, 1, 5][int(CityMeshKit.hash01(key, SALT + 54, 0) * 3.0) % 3]] * 1.5
+				hcol.a = 1.0
+				var hw := poly[0].distance_to(poly[1]) * 2.2
+				var hh := clampf(h * 0.3, 14.0, 36.0)
+				var hb := y0 + h + 5.0
+				var dx := 0.7071 * hw * 0.5
+				quads.append({"pts": [Vector3(c.x - dx, hb, c.y + dx), Vector3(c.x + dx, hb, c.y - dx), Vector3(c.x + dx, hb + hh, c.y - dx), Vector3(c.x - dx, hb + hh, c.y + dx)],
+					"cols": [hcol, hcol, hcol, hcol], "phase": CityMeshKit.hash01(key, SALT + 55, 0), "mode": 4})
 		# Rooftop decoration: lit edges of stepped roofs, rooftop gardens (green), spire tips.
 		quads.append_array(_roof_lights(cfg, rpoly, shape, key, y0, h, taper, spot >= 0))
 		for e in 4:
@@ -236,6 +257,15 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 					var wk := maxf(sw * 0.45, 1.2)
 					var k0 := Color(col2.r, col2.g, col2.b, cfg.neon_streak_alpha)
 					quads.append({"pts": [base - side3 * wk, base + side3 * wk, base + nrm3 * lenb + side3 * wk * 0.5, base + nrm3 * lenb - side3 * wk * 0.5], "cols": [k0, k0, s1, s1], "phase": 0.0, "mode": 2})
+			# Blade signs along the avenues, outside the hotspots.
+			if spot < 0 and tr >= 0.4 and wall_ok and h >= cfg.neon_bg_min_h and CityMeshKit.hash01(key, SALT + 56, e) < cfg.neon_blade_share:
+				var bcol: Color = PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 57, e) * 9.0) % 9]] * cfg.neon_screen_gain
+				bcol.a = 1.0
+				var bdir := (b - a).normalized()
+				var bshr := lerpf(1.0, taper, 0.4)
+				var bm := c + (mid - c) * bshr + bdir * lw * (CityMeshKit.hash01(key, SALT + 58, e) - 0.5) * 0.5
+				var bh := clampf(h * lerpf(0.35, 0.7, CityMeshKit.hash01(key, SALT + 59, e)), 8.0, 34.0)
+				quads.append(_wall_quad(bm - bdir * 1.4, bm + bdir * 1.4, nrm, y0 + h * 0.2, y0 + h * 0.2 + bh, bcol, bcol, 0.1, CityMeshKit.hash01(key, SALT + 60, e), 1))
 			# A cyan or white LED crown on the tallest towers.
 			if h >= cfg.neon_crown_min_h and wall_ok and kind != CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 16, 0) < cfg.neon_crown_share:
 				var col4 := Color(0.45, 0.95, 1.0) if CityMeshKit.hash01(key, SALT + 17, 0) < 0.6 else Color(1.0, 0.97, 0.9)
