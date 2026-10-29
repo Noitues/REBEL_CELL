@@ -211,7 +211,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var bright := col2 * cfg.neon_screen_gain
 				bright.a = 1.0
 				# The halo on the wall round the screen (two dithered rings): sign spill tinting the facade.
-				for ring: Array in [[1.9, 0.20], [1.35, 0.38]]:
+				for ring: Array in [[2.1, 0.28], [1.4, 0.5]]:
 					var kx: float = ring[0]
 					var al: float = ring[1] * cfg.neon_spill_alpha
 					var hc := Color(col2.r, col2.g, col2.b, al)
