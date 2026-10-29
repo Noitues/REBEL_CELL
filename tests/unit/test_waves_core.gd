@@ -286,7 +286,8 @@ func test_pay_card_is_the_bookkeeping_only() -> void:
 func test_core_has_no_literals_nodes_or_global_rng() -> void:
 	var num := RegEx.create_from_string("(?<![A-Za-z_0-9.])([2-9]|[1-9][0-9]+)(\\.[0-9]+)?(?![A-Za-z_0-9])")
 	var banned := ["extends Node", "get_tree", "SignalBus", "RngService", "randomize(", " randi(", " randf(", "Engine."]
-	for f in ["waves_geometry.gd", "waves_damage.gd", "waves_resolver.gd", "waves_lineup.gd", "waves_rules.gd"]:
+	for f in ["waves_geometry.gd", "waves_damage.gd", "waves_resolver.gd", "waves_lineup.gd", "waves_rules.gd",
+			"waves_action.gd", "waves_build.gd", "waves_forecast.gd", "waves_session.gd", "waves_stars.gd"]:
 		var lines := FileAccess.get_file_as_string("res://scripts/core/" + f).split("\n")
 		for i in lines.size():
 			var code := lines[i].split("#")[0]

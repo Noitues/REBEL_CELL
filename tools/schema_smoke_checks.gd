@@ -1432,4 +1432,17 @@ func _v2_waves_schemas() -> int:
 	var bad_cls: WavesClassData = cls.duplicate()
 	bad_cls.tower = bad_cls.tower.slice(0, 5)
 	if not ",".join(bad_cls.validate_for(cfg)).contains("tower_size"): fails += 1
+	# S1b: card effects and the Stars config group
+	var effects := {}
+	for c in cls.starting_deck:
+		effects[c.effect] = true
+	print("V2 waves card effects ", effects.size(), " star draws ", cfg.star_draws, " weights ", cfg.star_reward_weights, " (expect 8 3 [2, 2, 4])")
+	if effects.size() != WavesCardData.Effect.size() or cfg.star_draws != 3: fails += 1
+	var turn := WavesCardData.new(); turn.kind = &"smoke_turn"; turn.effect = WavesCardData.Effect.TURN
+	if not ",".join(turn.validate()).contains("turn_without_amount"): fails += 1
+	var bad_star: WavesConfigData = cfg.duplicate(true)
+	bad_star.star_reward_weights = PackedInt32Array([1])
+	bad_star.star_draws = 9
+	var star_codes := ",".join(bad_star.validate())
+	if not (star_codes.contains("star_reward_weights_size") and star_codes.contains("star_challenges")): fails += 1
 	return fails

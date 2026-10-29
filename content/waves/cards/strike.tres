@@ -7,3 +7,4 @@ script = ExtResource("1")
 kind = &"strike"
 ram = 1
 amount = 0
+effect = 1

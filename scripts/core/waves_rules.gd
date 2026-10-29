@@ -10,6 +10,8 @@ const ADJUSTER_KIND := &"adjuster"
 
 var config: WavesConfigData
 var class_data: WavesClassData
+## The operative's build hooks (GDD 6); the empty build plays the printed rules.
+var build: WavesBuild = WavesBuild.new()
 var _units: Dictionary = {}
 var _slices: Dictionary = {}
 var _cards: Dictionary = {}

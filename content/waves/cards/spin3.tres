@@ -7,3 +7,4 @@ script = ExtResource("1")
 kind = &"spin3"
 ram = 1
 amount = 3
+effect = 0

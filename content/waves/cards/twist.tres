@@ -7,3 +7,4 @@ script = ExtResource("1")
 kind = &"twist"
 ram = 0
 amount = 0
+effect = 4
