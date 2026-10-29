@@ -468,6 +468,9 @@ extends Resource
 @export var pocket_path_bu: float = 0.9
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
+## G1 round 14: the round-12 neon look (screen content, per-channel tone map, white-hot glow, bloom in the district colour) on (true) or the round-13 look (false); and the dithered glow (true) instead of the smooth additive gradients.
+@export var neon_r12: bool = true
+@export var neon_dither: bool = false
 ## G1 round 13: the full neon avenue strip (a hotspot every N lots along one avenue, at least `min_lots` long) and the avenue glow line's strength.
 @export var neon_strip_every_lots: int = 6
 @export var neon_strip_min_lots: int = 12
@@ -476,8 +479,8 @@ extends Resource
 @export var neon_bg_min_h: float = 20.0
 @export var neon_blade_share: float = 0.45
 @export var neon_roof_logo_share: float = 0.3
-@export var neon_holo_min_h: float = 60.0
-@export var neon_holo_share: float = 0.5
+@export var neon_holo_min_h: float = 30.0
+@export var neon_holo_share: float = 0.25
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
 @export var neon_spill_alpha: float = 1.0
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
@@ -487,7 +490,7 @@ extends Resource
 @export var neon_spill_len_bu: float = 14.0
 @export var neon_streak_alpha: float = 0.9
 @export var neon_cross_radius_lots: float = 4.5
-@export var neon_cross_alpha: float = 0.32
+@export var neon_cross_alpha: float = 0.8
 @export var neon_edge_gain: float = 1.5
 @export var neon_edge_bu: float = 0.35
 @export var neon_garden_share: float = 0.12
@@ -504,7 +507,7 @@ extends Resource
 @export var neon_screen_min_h: float = 18.0
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
-@export var neon_screen_gain: float = 1.0
+@export var neon_screen_gain: float = 1.25
 @export var neon_roof_share: float = 0.9
 @export var neon_streak_bu: float = 26.0
 @export var neon_streak_gain: float = 0.4

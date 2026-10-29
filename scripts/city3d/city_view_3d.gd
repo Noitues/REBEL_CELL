@@ -1776,11 +1776,13 @@ func _build_neon(m: CityModel) -> void:
 		return
 	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed)
 	neon_quads = quads.size()
-	var msh := CityNeonKit.mesh(quads)
+	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:
 		return
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/city/city_neon.gdshader")
+	mat.set_shader_parameter(&"legacy", 1.0 if cfg.neon_r12 else 0.0)
+	_post.set_shader_parameter(&"g1_neon_hue", 0.0 if cfg.neon_r12 else 1.0)
 	neon = MeshInstance3D.new()
 	neon.name = "Neon"
 	neon.mesh = msh

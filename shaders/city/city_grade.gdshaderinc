@@ -127,6 +127,8 @@ uniform vec3 g1_land = vec3(1.0);
 uniform vec3 g1_neon = vec3(0.42, 0.03, 1.4);
 // Gain of the neon's reflection on the wet street (x the wet tap gain).
 uniform float g1_neon_wet = 3.0;
+// 1 = hue-preserving tone map and own-colour bloom for the neon (round 13); 0 = the round-12 character (per-channel tone map, white-hot, bloom in the district light colour).
+uniform float g1_neon_hue = 0.0;
 uniform vec2 g1_darks = vec2(0.0, 0.38);
 // The promenade: colour multiplier on low shore land and the terrain heights (BU) it fades out between.
 uniform vec3 g1_shore_dark = vec3(1.0);
@@ -753,7 +755,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 				vec3 c = g1_tonecurve(g1_in(textureLod(screen_tex, btuv, lod).rgb));
 				float l = dot(c, G1_LUMW);
 				// The neon blooms in its own colour; everything else in the district's light colour.
-				vec3 bcol = abs(texture(nr_tex, btuv).w - g1_neon.x) < g1_neon.y ? c / max(l, 0.0001) : lcol;
+				vec3 bcol = abs(texture(nr_tex, btuv).w - g1_neon.x) < g1_neon.y && g1_neon_hue > 0.5 ? c / max(l, 0.0001) : lcol;
 				acc += bcol * max(l - g1_bloom.x, 0.0) * w;
 				ws += w;
 			}
@@ -786,7 +788,7 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	g = max(g, vec3(0.0));
 	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
-	if (is_neon) {
+	if (is_neon && g1_neon_hue > 0.5) {
 		// Hue-preserving tone map for the city's own neon: the curve acts on the luminance, the colour keeps its hue and saturation (no white-hot clip).
 		float Ln = max(dot(g, G1_LUMW), 0.00001);
 		vec3 gm = g * (g1_aces_f(Ln) / Ln);

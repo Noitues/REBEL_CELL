@@ -14,6 +14,8 @@ uniform float scan_lines = 34.0;
 uniform float scan_depth = 0.07;
 uniform float frame_w = 0.05;
 uniform float flicker = 0.08;
+// 1 = the round-12 screen look (white-hot frame, busy blocks, scanlines, flicker, gain 1.7); 0 = the clean round-13 screens.
+uniform float legacy = 1.0;
 
 float h21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -41,6 +43,22 @@ void fragment() {
 		if (COLOR.a < t) {
 			discard;
 		}
+	} else if (mode > 0.5 && legacy > 0.5) {
+		// The round-12 screen: a white-hot frame, a coarse block pattern that re-rolls, scanlines, flicker.
+		float ph = UV2.x;
+		vec2 q = UV;
+		float fx = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y) * 0.5);
+		float frame = 1.0 - smoothstep(0.035, 0.07, fx);
+		vec2 cell = floor(q * vec2(7.0, 4.0) * vec2(1.0 + floor(ph * 3.0), 1.0));
+		float t = floor(TIME * 0.8 + ph * 7.0);
+		float r = h21(cell + t * 1.7 + ph * 13.0);
+		float blk = mix(0.45, 1.0, step(0.35, r));
+		vec3 hot = mix(c, vec3(1.0), 0.45);
+		vec3 body = mix(c * 0.7, hot, smoothstep(0.55, 1.0, r) * 0.9 + 0.1 * sin(q.y * 5.0 + TIME * scroll_speed + ph * 6.28));
+		float scan = 1.0 - 0.22 * step(0.5, fract(q.y * 34.0));
+		float fl = 1.0 - flicker * (0.5 + 0.5 * sin(TIME * 3.1 + ph * 31.4));
+		c = mix(body * blk * scan, vec3(1.0, 0.98, 0.95) * 1.2, frame) * fl;
+		k = 1.7;
 	} else if (mode > 0.5) {
 		// A clean screen: a crisp lighter frame, large flat colour fields (a few tones of the one hue, big blocks that change slowly), faint scanlines, no noise.
 		float ph = UV2.x;

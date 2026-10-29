@@ -541,7 +541,7 @@ static func _wall_quad(a: Vector2, b: Vector2, nrm: Vector2, y0: float, y1: floa
 
 
 ## The neon mesh of `quads`: vertex colour = emission (alpha = coverage in the dithered mode), UV = (0..1 across, 0..1 up), UV2.x = the scroll phase, UV2.y = the mode (0 plain, 1 screen, 2 dithered glow).
-static func mesh(quads: Array[Dictionary], haze: bool = false) -> ArrayMesh:
+static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = false) -> ArrayMesh:
 	if quads.is_empty():
 		return null
 	var st := SurfaceTool.new()
@@ -550,7 +550,7 @@ static func mesh(quads: Array[Dictionary], haze: bool = false) -> ArrayMesh:
 	var any := false
 	for q: Dictionary in quads:
 		var qm := int(q["mode"])
-		if (qm == 2 or qm == 3) != haze:
+		if ((qm == 2 and not dither) or qm == 3) != haze:
 			continue
 		any = true
 		var pts: Array = q["pts"]
@@ -558,7 +558,7 @@ static func mesh(quads: Array[Dictionary], haze: bool = false) -> ArrayMesh:
 		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
 			for i: int in tri:
 				var cl: Color = cols[i]
-				if qm == 2:
+				if qm == 2 and not dither:
 					cl = Color(cl.r * cl.a, cl.g * cl.a, cl.b * cl.a, 1.0)
 				st.set_color(cl)
 				st.set_uv(uvs[i])

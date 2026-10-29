@@ -59,6 +59,12 @@ func _ready() -> void:
 			_no_finish = true
 		elif a.begins_with("--post="):
 			_post_set.append(a.trim_prefix("--post="))
+		elif a == "--neon-r13":
+			(load("res://content/config/city_config.tres") as Resource).set("neon_r12", false)
+		elif a == "--neon-dither":
+			(load("res://content/config/city_config.tres") as Resource).set("neon_dither", true)
+		elif a == "--no-holo":
+			(load("res://content/config/city_config.tres") as Resource).set("neon_holo_share", 0.0)
 		elif a.begins_with("--seed="):
 			_seed = int(a.trim_prefix("--seed="))
 		elif a.begins_with("--lot="):

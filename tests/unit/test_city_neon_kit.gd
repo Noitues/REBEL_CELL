@@ -18,7 +18,7 @@ func _city() -> Dictionary:
 			else:
 				var x := float(i) * 6.0
 				var z := float(j) * 6.0
-				prisms.append({"poly": PackedVector2Array([Vector2(x + 0.5, z + 0.5), Vector2(x + 5.5, z + 0.5), Vector2(x + 5.5, z + 5.5), Vector2(x + 0.5, z + 5.5)]), "y0": 0.0, "h": 60.0, "taper": 1.0,
+				prisms.append({"poly": PackedVector2Array([Vector2(x + 0.5, z + 0.5), Vector2(x + 5.5, z + 0.5), Vector2(x + 5.5, z + 5.5), Vector2(x + 0.5, z + 5.5)]), "y0": 0.0, "h": 45.0, "taper": 1.0,
 					"terr": &"halcyon", "key": 100 + i * 31 + j, "ink": Color.WHITE, "cell": Rect2i(i, j, 1, 1)})
 	return {"prisms": prisms, "streets": streets}
 
@@ -145,3 +145,18 @@ func test_avenue_strip_is_one_line_of_hotspots() -> void:
 	for sp in strip:
 		assert_eq((sp["lot"] as Vector2i).x, 5, "the northern avenue (lowest j)")
 	assert_eq(strip, CityNeonKit.avenue_strip(streets, 6, 12, 1))
+
+
+func test_default_holo_threshold_is_below_the_tallest_real_building() -> void:
+	# The plan's tallest building is about 53 BU: a threshold above that renders no holo at all (the round 12 / 13 bug).
+	assert_lt(CITY_CONFIG.neon_holo_min_h, 50.0)
+	assert_gt(CITY_CONFIG.neon_holo_share, 0.0)
+	var cfg: CityConfig = CITY_CONFIG.duplicate()
+	cfg.neon_hotspots_per_terr = 0
+	cfg.neon_holo_share = 1.0
+	var c := _city()
+	var holos := 0
+	for q in CityNeonKit.plan(cfg, c["prisms"], c["streets"], func(_l: Vector2) -> float: return 0.0, 3):
+		if int(q["mode"]) == 4:
+			holos += 1
+	assert_gt(holos, 0, "a 45 BU tower with the default threshold carries a holo")
