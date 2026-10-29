@@ -133,7 +133,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 - **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
   route choice sees it). From Heat 50 it runs 2 Routers in 3 and from Heat 75 every Router (§4.4); ICE 7 moves that one band earlier. A fight without it runs to the end of
   its lineup.
-- **HP and cycle:** it has 10 HP and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
+- **HP and cycle:** it has 10 HP (12 at T3 and T4, M8) and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
 - **Lash phase:** it is armored and lashes 2, then 3, on a printed sector.
 - **Ward:** while it lives, every unit covering its sector takes 1 less from each gun shot and Strike. A Trigger hit,
   a Scorch burn and a Shove bump ignore the ward.
@@ -367,8 +367,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - rung 9 holds mini-bosses;
   - ward rests on rungs 5 and 8 push the Bloom back and heal 30 % of run HP (9), like a REST;
   - **budget:** 7 fights (6 Routers with the Adjuster and 1 Elite), then a mini-boss Rack and the Genome Core. A T4
-    veteran (okay) survives 71 % at 0 INFECTED (M3; 5 fights gave 92 %, too easy), and each INFECTED costs about
-    14 points (Core HP and Bugs), so CLEAN before the breach is a real decision.
+    veteran (okay) survives 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8: the breach's waves are T4 at the full ring, 3
+    units, and the Adjuster has 12 HP; with the 2026-10-29 Trigger rule the old ladder gave 96 %). CLEAN before the
+    breach is a real decision.
 
 ### 4.3 The Bloom (Solace's virus front)
 - The Bloom is a front that chases the operative through the netrun. It is measured in thousandths of a layer, and the
@@ -412,8 +413,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | COOL 0-24 | — | ×100 % | 1 / 5 / 8 |
 | NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 10 / 8 |
 | FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 13 / 12 |
-| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 25 / 18 |
-| PURGE 100 | as HUNTED | ×130 % | 3 / 25 / 25 |
+| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 29 / 18 |
+| PURGE 100 | as HUNTED | ×130 % | 3 / 35 / 25 |
 
   ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
 
@@ -570,12 +571,12 @@ frequency and difficulty.
   - DAMAGED: home is lower;
   - SITES LOST: 2 or more Sites newly DOWN, or 1 or more newly TAKEN;
   - otherwise HOLDS.
-- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 25, and 25 for the PURGE raid (monotone; PURGE was 43, which against home 50 decided half of all
+- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 29, and 35 for the PURGE raid (monotone; M8. PURGE was 43, which against home 50 decided half of all
   campaigns, M3). A story raid hits for
   at least 13. A home hit costs integrity only: INFECTED cards come only from lost Sites (and SPREAD), so every Bug
   names a Site the player chose not to guard or repair.
-- **Clean defense** (no Site TAKEN and at most 2 Sites newly DOWN; a home hit still counts as clean, since home is hit
-  in most raids by structure; about 41 % of raids, M6):
+- **Clean defense** (no Site TAKEN and at most 1 Site newly DOWN; a home hit still counts as clean, since home is hit
+  in most raids by structure; M8):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
   - −5 Heat (a clean defense cools the Cell's trail);
   - a raid-win event.
@@ -845,14 +846,11 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - About 3-4 raids on the old 8-run fast path and about 10.7 on average (M6): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
-- **Campaign loss and length (M6 campaign sim, one source; fall rule at the next raid, clean = no TAKEN and at most 2
-  DOWN, Elite and layer-4 Rack chips, COOL −10, Racks 16 / 28 / 47 / 80; 3000 campaigns, 50 % spend):** okay play
-  needs about 14 netrun attempts to the breach (median 12) and loses 11 % (25 / 75 % spend: 8 / 16 %). Careful 10 % <
-  okay 11 % < hungry 13 %. Clean defenses are about 41 % of raids; Sites lost fall from 19 to about 5 per campaign, and
-  repairs at HQ (about 19 per campaign) are the city's main job between raids. M7 / M8 re-measure this with the 2026-10-29
-  rule changes (M7).
-- **Breach survival** (T4 veteran, okay, 7-fight ladder, with Elite chips): 73 / 57 / 45 % at 0 / 1 / 2 INFECTED (good
-  play 96 / 77 / 62 % without chips).
+- **Campaign loss and length (M8 campaign sim with every 2026-10-29 rule; 1000 campaigns per mode, 50 % spend, Racks
+  16 / 28 / 47 / 80):** okay play loses 12.7 % (breached 10.6, city lost 2.1) and wins in about 15.6 runs (median
+  13); careful 11.1 % < okay 12.7 % < hungry 14.5 %. At 25 / 75 % spend okay loses 9.7 / 20.9 %. The fastest win is 10
+  runs (the 8-run floor holds). Deaths are rare (about 0.6 per campaign): the raid is now the main source of loss.
+- **Breach survival** (T4 veteran, okay, 7-fight ladder): 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8).
 - **Still weak (§13.16):** hungry routing wins nothing over okay (the Elite and layer-4 chips are a buff both take);
   Rank 3 never binds the breach (first Rank 3 at about attempt 4); COOL is about neutral.
 - **Home is hit in about 3 raids of 4** (two sealed lines of distinct types against 2 sentries). Kept: a third sentry

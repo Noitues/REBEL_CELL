@@ -10811,3 +10811,24 @@ Source: `docs/design/v2/campaign_m7/` (33 checks; earlier selftests pass).
 5. **Next (M8):** re-run with sockets as capacity. If okay loss is still under 10 %, raise difficulty through the
    existing tier levers (T4 waves, the breach lineup, the Core's HP) until okay loses 10-20 % and averages about 15
    runs. The approved rules are not reverted.
+
+## 2026-10-29 Difficulty re-tuned under the approved rules (M8)
+Source: `docs/design/v2/campaign_m8/` (17 checks; earlier selftests pass). The approved rules stay. Calls made:
+1. **The ease came from the Trigger rule and home-hit INFECTED, not the sockets.** Deaths dropped from 2.2 to 0.6 per
+   campaign; sockets as capacity changed nothing, and no sockets gives the same result. Sockets stay as capacity.
+2. **Adopted (pick Y):**
+   - the breach's waves are T4 at the full ring (3 units);
+   - the Adjuster has 12 HP at T3 and T4;
+   - clean defense = no Site TAKEN and at most 1 newly DOWN (was 2);
+   - home hit by band is 5 / 10 / 13 / 29 / 35 (still monotone).
+3. **Result:**
+   - Okay play loses 12.7 % (9.7 / 20.9 % at 25 / 75 % spend) and wins in about 15.6 runs (median 13).
+   - Careful 11.1 < okay 12.7 < hungry 14.5 %.
+   - The breach is 60 / 38 / 22 % at 0 / 1 / 2 INFECTED.
+   - The fastest win is 10 runs (the 8-run floor holds).
+4. **Flags for the designer:**
+   - Clean ≤ 1 DOWN lowers the clean rate (about 19 % in M6 terms, against the critic's 30-50 %).
+   - Loss now comes mostly from raids (breached 10.6 %); deaths are rare.
+   - The runner-up was one number instead of two (PURGE 43, the rest unchanged): okay 13.5 %, but careful ≈ okay and
+     not monotone.
+   - A failed breach costs only INFECTED and time, so breach odds alone cannot set campaign loss.
