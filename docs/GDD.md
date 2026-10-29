@@ -37,7 +37,7 @@ corporation answers by infecting it: the Infected Tide.
    much, and when. You win by reading three turns out and sequencing your answer: turn the tower, bend the waves, or
    trigger an outer wave into an inner one.
 2. **Escalating, high-stakes campaign.** Difficulty rises with tier and Heat. Death is permanent for the operative and
-   pushes the campaign toward defeat.
+   pushes the campaign toward defeat through Heat (+10 + tier) and lost tier access.
 3. **Three-layer progression.**
    - *Netrun:* power comes from pickups during the run and dies with the operative.
    - *Campaign:* Schematics buy network nodes, recruits, repairs and one-time boosts.
@@ -61,7 +61,7 @@ PROFILE (permanent): unlocks, ICE records
 
 ## 2. Combat: Shifting Waves
 
-The reference implementation is `docs/design/v2/waves_e11/` (E10 is kept beside it as history): `sim.py` holds every number as a `E_*` knob, `play.py`
+The reference implementation is `docs/design/v2/waves_e12b/` (E12 rules; `waves_e11/` and E10 are kept as history): `sim.py` holds every number as a `E_*` knob, `play.py`
 is the prototype, and `census.md` has the skill-tier measurements. Port it to `scripts/core/` with tests (rules 1, 6).
 
 ### 2.1 The board
@@ -296,7 +296,7 @@ fight), and netrun survival with jack out at HP below 9 (§4.2):
   patrolled: a full netrun with no objective that still gives Rank.
 
 ### 3.4 Profile
-- **Permanent unlocks** are paid from the current campaign's Schematics: classes (60-80), home variants (40-80), nodes
+- **Permanent unlocks** are paid from the current campaign's Schematics: classes (80), home variants (40-80), nodes
   (30) and corporations.
 - **ICE records:** the highest ICE cleared, overall and per corporation.
 - In the vertical, only the Breaker and Solace are live.
@@ -324,7 +324,7 @@ fight), and netrun survival with jack out at HP below 9 (§4.2):
 |---|---|---|
 | Router | Fight | 0 |
 | Elite Router | Elite fight | +1 |
-| Server Rack (layers 4 and 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | 2 / 3 / 5 / 8 |
+| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | 2 / 3 / 5 / 8 |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 60 Cycles | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
@@ -730,7 +730,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   - netrun boost 10-20;
   - CLEAN 10;
   - COOL: −7 Heat for 25, +5 per earlier purchase;
-  - class unlocks 60-80.
+  - class unlocks 80.
 
 ### 11.4 Heat sources & sinks
 | Source | Heat |
@@ -744,6 +744,9 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−7), Scrubber, and events.
 - **Targets:** a fast 8-run path (§4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
+  These targets are unmeasured: the v2 round-3 critic's rough budget (about 260 Heat gained against 36 of fixed sinks
+  over 24 runs, before the optional layer-4 Rack is counted) says Heat may reach 100 mid-campaign. A campaign Heat
+  measurement is running (§13.14).
 
 ### 11.5 Scaling and growth levers
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
@@ -766,7 +769,7 @@ one language.
 
 | Tier | Levers | Greedy pips per normal fight | Step | Greedy survival | Novice survival |
 |---|---|---|---|---|---|
-| T1 | E11 (normal climax 2 units, width 4) | 2.87 | — | 84 % | 11 % |
+| T1 | E11 (normal climax 2 units, width 4; E12 makes the Router climax width 3, table not yet re-run) | 2.87 | — | 84 % | 11 % |
 | T2 | Normal climax 3 units, width 6, no Ring | 3.75 | ×1.31 | 80 % | 7 % |
 | T3 | T2 plus every wave 3 units, width 5 | 5.27 | ×1.41 | 61 % | 0 % |
 | T4 | T2 plus every wave 3 units, full ring | 7.18 | ×1.36 | 36 % | 0 % |
@@ -808,8 +811,9 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
 - Fast campaign: 8 runs, about 2 h 15 min. Average: about 24 runs, about 6 h 35 min.
-- About 3-4 raids on the fast path and about 9 on average: the cadence gives 1 per 3 netruns (8 in 24), and each
-  MAJOR crossing adds one and resets the count. To be re-measured with the campaign simulator.
+- About 3-4 raids on the fast path and about 9 on average: the cadence gives 1 per 3 netruns (8 in 24); a MAJOR
+  crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
+  the next netrun's close). To be re-measured with the campaign simulator.
 
 ### 11.8 ICE difficulty (20 cumulative levels; ICE 5 = the average-player tuning target)
 | ICE | Adds |
@@ -827,7 +831,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - A deterministic pure-logic core (RefCounted classes under `scripts/core/`) wrapped by Nodes that follow **Signal Up,
   Call Down**.
 - Content as `Resource` `.tres` files; runtime state in separate state objects; seeded RNG streams; JSON saves.
-- On `game-v2`, the Waves core is ported from `docs/design/v2/waves_e11/sim.py` with tests: preview == resolve, seeded
+- On `game-v2`, the Waves core is ported from `docs/design/v2/waves_e12b/sim.py` (knobs `E_E12=trig2,set`,
+  `E_T2EX=E,K,R`) with tests: preview == resolve, seeded
   replays, rewind never crosses the draw.
 - Full detail: `TECH_SPEC.md`.
 
@@ -864,6 +869,9 @@ The Genome Core's effects are placeholders until the enemy design pass.
 13. **Tier feel for veterans** (B1): with shot chips the typical veteran plays T2-T4 at T1's cost (greedy) or below it
     (lookahead-2). Whether a veteran should still feel each tier as harder is a designer call; the levers are chip
     strength (§6.1) and the §11.5 tier table. B1 ran under E11; re-check under E12 when the chip list exists.
+14. **E12 one-source re-measure** (round-3 critic C2-C4): the §2.10 headline table, jack out (N1b), the §11.5 tier
+    table and B1 were measured under E11; re-run under E12, plus a campaign Heat budget (does Heat reach 100, and
+    when?). Running overnight; results fold in when they land.
 
 ---
 

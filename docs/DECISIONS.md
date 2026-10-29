@@ -10529,3 +10529,30 @@ exhausts. Greedy T1: 1 Bug ×1.04 HP per fight on the same seeds (survival 84 �
 ×1.22 / ×1.32 (survival 61 → 57 / 44 %). Novice: ×1.01-1.21, survival 11 → 5-6 % at T1. So a lost Site would be felt in
 the next netrun at every tier, about as much as a quarter to a third of a tier step at 2 Bugs. Still the designer's
 call (it reopens R-D).
+
+## 2026-10-29 Overnight: v2 critic round 3 (35/60, flat): text fixes, stop, designer questions
+Review: `docs/design/_reviews/REVIEW_V2_R3.md` (fresh auditor; ceiling 48). The score is flat (34 → 35 → 35), so the
+loop stops here. The top 3 changes all need your rulings. Calls made without a ruling:
+1. **Text fixes:**
+   - The reference implementation is now `waves_e12b` (§2, §12).
+   - The layer-4 Rack is optional: one node, and every map has a path around it.
+   - The T1 tier row is marked as measured under E11.
+   - The §11.4 Heat targets are marked unmeasured.
+   - §11.7 now says what the code does: a MAJOR crossing queues the raid early (one pending raid at most).
+   - The class unlock costs 80, as in config.
+   - Pillar 2 now says that death pushes the campaign through Heat.
+2. **Measuring now (M1):** one E12 source for §2.10, jack out, the tier table and the B1 veteran. M1 also builds a
+   campaign Heat budget, with the critic's Heat levers measured one at a time.
+3. **Not changed:** the Elite and Rack Trigger exemption stays until M1 has numbers. The critic's change 4 (one
+   Trigger rule plus a late REST) is measurable, but without the exemption okay survival was 71 %.
+
+**For the designer (new):**
+- **Q3, raid timing by Heat** (critic change 2): raids would come every R Heat gained (R about 15-20) instead of
+  every 3 netruns. This is owned by the raid pass and reopens raid frequency.
+- **Q4, Heat fills to 100** (critic change 1; it pairs with Q1): only the final Rack would add Rack Heat, and a
+  major Heat level would re-arm when Heat falls 10 below it. M1 measures this.
+- **Q5, one vocabulary** (critic change 5): rename the collisions, such as the unit "Ring" vs the rings, the Firewall
+  card vs the Firewall Relay, Strike vs the Adjuster's strike, JAM vs Jammer, SHIELD vs shield pips, and ICE twice.
+  It would also merge DECAY with the unguarded fall, merge REDEPLOY, DEPLOY and DIVERT into SHIFT, and keep either the
+  ghost or SACRIFICE. These are naming and raid calls, so I left them for you.
+- Q1 and Q2 still stand. Q2 now has numbers from B1.
