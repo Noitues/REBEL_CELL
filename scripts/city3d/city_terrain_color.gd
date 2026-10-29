@@ -42,7 +42,12 @@ static func at(cfg: CityConfig, terrain: CityA2Terrain, l: Vector2i) -> Color:
 		else:
 			c = c.lerp(tc["forest"], -q * 0.5)
 		g *= 1.0 + 0.35 * q
-	return Color(c.r * g, c.g * g, c.b * g)
+	var out := Color(c.r * g, c.g * g, c.b * g)
+	if cfg.r6_seabed_on and h < cfg.r6_seabed_from:
+		# Round 31 (designer: the bay stays blue): under and around the water the land colour blends to a blue seabed, so the translucent water reads blue like the river. The colour is pre-divided by the r6 ground multiplier it is drawn through.
+		var sk := clampf((cfg.r6_seabed_from - h) / maxf(cfg.r6_seabed_span, 0.001), 0.0, 1.0)
+		out = out.lerp(Color(cfg.r6_seabed.r / maxf(cfg.r6_ground_mul.r, 0.01), cfg.r6_seabed.g / maxf(cfg.r6_ground_mul.g, 0.01), cfg.r6_seabed.b / maxf(cfg.r6_ground_mul.b, 0.01)), sk)
+	return out
 
 
 ## The ground's slope at corner `l` (rise per BU, central differences over one lot).

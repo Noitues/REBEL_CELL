@@ -996,9 +996,14 @@ extends Resource
 @export var r6_ink_alpha: float = 0.8
 @export var r6_ink_depth: float = 3.0
 @export var r6_ink_wobble: float = 0.7
-@export var r6_ground_mul: Color = Color(0.30, 0.20, 0.10)
+@export var r6_ground_mul: Color = Color(0.21, 0.25, 0.19)
 ## Round 30: the open sea plane / void under the bay (deep water, not the land multiplier).
-@export var r6_sea_mul: Color = Color(0.03, 0.07, 0.16)
+## Round 31: the seabed blue (display colour after the ground multiplier), the height under which the land blends to it and the blend span (BU).
+@export var r6_seabed_on: bool = true
+@export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
+@export var r6_seabed_from: float = 1.5
+@export var r6_seabed_span: float = 3.0
+@export var r6_sea_mul: Color = Color(0.09, 0.30, 0.80)
 @export var r6_bloom: float = 0.3
 @export var r6_ramp: Array[Color] = [Color(0.16, 0.16, 0.34), Color(0.42, 0.40, 0.60), Color(0.80, 0.76, 0.92)]
 @export var r6_grade_level: int = 0
@@ -1012,11 +1017,13 @@ extends Resource
 @export var r6_value: Vector2 = Vector2(0.6, 1.0)
 @export var r6_mast_share: float = 0.4
 @export var r6_mast_h: Vector2 = Vector2(3.0, 9.0)
-@export var r6_avenue_strength: float = 1.2
-@export var r6_avenue_half_lots: float = 0.3
-@export var r6_avenue_core_half_lots: float = 0.08
-@export var r6_avenue_core_gain: float = 2.6
-@export var r6_avenue_halo_gain: float = 0.9
+@export var r6_avenue_strength: float = 1.0
+@export var r6_avenue_half_lots: float = 0.4
+@export var r6_avenue_core_half_lots: float = 0.17
+@export var r6_avenue_core_cap: float = 1.05
+@export var r6_avenue_palette: Array[Color] = [Color(0.05, 1.0, 0.25), Color(0.0, 0.8, 1.0), Color(0.30, 0.22, 1.0), Color(1.0, 0.6, 0.0)]
+@export var r6_avenue_core_gain: float = 1.0
+@export var r6_avenue_halo_gain: float = 0.6
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
 ## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
 @export var hwy_lane_share: float = 0.5
@@ -1103,11 +1110,11 @@ extends Resource
 ## the ripple (world BU per cell, speed, brightness swing), the shore-light reflections (reach into the sea in lots,
 ## gain, streak width along the shore in lots, their colours), the netrun look's gain (look_blend 1), and how far the
 ## sea runs past the city rect (lots).
-@export var water_deep_night: Color = Color(0.006, 0.03, 0.05)
+@export var water_deep_night: Color = Color(0.02, 0.13, 0.42)
 @export var water_deep_day: Color = Color(0.03, 0.15, 0.42)
-@export var water_shore_night: Color = Color(0.01, 0.055, 0.075)
+@export var water_shore_night: Color = Color(0.05, 0.30, 0.62)
 @export var water_shore_day: Color = Color(0.12, 0.42, 0.66)
-@export var water_void_night: Color = Color(0.0, 0.0, 0.0)
+@export var water_void_night: Color = Color(0.02, 0.09, 0.32)
 @export var water_void_day: Color = Color(0.035, 0.05, 0.07)
 @export var water_ripple_bu: float = 9.0
 @export var water_ripple_speed: float = 0.12

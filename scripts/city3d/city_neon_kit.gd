@@ -575,12 +575,7 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 	var out: Array[Dictionary] = []
 	if cfg.r6_avenue_strength <= 0.0:
 		return out
-	var pal: Array[Color] = []
-	for cname in cfg.corp_order:
-		pal.append(cfg.corp_colors[cname])
-	pal.append(Color(0.2, 0.8, 1.0))
-	pal.append(Color(1.0, 0.7, 0.2))
-	pal.append(Color(0.6, 0.35, 1.0))
+	var pal: Array[Color] = cfg.r6_avenue_palette.duplicate()
 	var by_lot := {}
 	for st0: Dictionary in streets:
 		by_lot[st0["lot"]] = st0
@@ -588,7 +583,7 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 		var ai: bool = st["along_i"]
 		var aj: bool = st["along_j"]
 		var l: Vector2i = st["lot"]
-		if zone.has(l) or bool(is_river.call(l.x, l.y)) or _built_around(built, l) < 2:
+		if zone.has(l) or bool(is_river.call(l.x, l.y)) or _open_run(built, by_lot, l):
 			continue
 		# A straight lot carries its own axis; an intersection lot carries each axis whose two neighbours along it are street lots, so the avenue runs through the crossing.
 		var axes: Array[bool] = []
@@ -615,6 +610,9 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 			for v: Vector2 in [c - dr * e - lt * core_hw, c + dr * e - lt * core_hw, c + dr * e + lt * core_hw, c - dr * e + lt * core_hw]:
 				pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
 			var core := col * cfg.r6_avenue_core_gain
+			var mx := maxf(core.r, maxf(core.g, core.b))
+			if mx > cfg.r6_avenue_core_cap:
+				core = core * (cfg.r6_avenue_core_cap / mx)  # keep the hue through the tone map
 			core.a = 1.0
 			out.append({"pts": pts, "cols": [core, core, core, core], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
 			# The halo: two additive gradient quads, black at the outer edge to the colour at the core (the soft glow of the line).
@@ -627,6 +625,17 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 					hp.append(CityIsoCamera.lot_to_world(cfg, v, gy - 0.02))
 				out.append({"pts": hp, "cols": [zc, zc, hc, hc], "phase": 0.0, "mode": 3, "cat": "avenue_strip", "lot": l})
 	return out
+
+
+## Round 31: true when street lot `l` is part of a real open-ground run: it has fewer than two buildings around it AND so does a street neighbour on one side along a street axis (a run of 2 or more lots with no buildings). A single open lot is bridged so the avenue stays continuous.
+static func _open_run(built: Dictionary, by_lot: Dictionary, l: Vector2i) -> bool:
+	if _built_around(built, l) >= 2:
+		return false
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var q: Vector2i = l + d
+		if by_lot.has(q) and _built_around(built, q) < 2:
+			return true
+	return false
 
 
 static func _built_around(built: Dictionary, l: Vector2i) -> int:
@@ -654,7 +663,7 @@ static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dicti
 			bad.append("avenue_strip:highway")
 		elif bool(is_river.call(l.x, l.y)):
 			bad.append("avenue_strip:river")
-		elif _built_around(built, l) < 2:
+		elif _open_run(built, by_lot, l):
 			bad.append("avenue_strip:open_ground")
 	return bad
 
