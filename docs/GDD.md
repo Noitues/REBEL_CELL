@@ -53,7 +53,7 @@ PROFILE (permanent): unlocks, ICE records
      ├─ NETRUN (one operative, one Site, ~15 min): street map → fights, events, shops, REST, Server Racks;
      │    the Bloom chases the operative through it
      └─ INFECTED TIDE RAIDS: every 13 Heat gained, or when Heat crosses a level (backstop: 5 netruns), plus story and retaliation raids
- Win: hold 14 Sites, take 3 Exploits, then breach the Genome Core from a T3 Site with a Rank 3 operative.
+ Win: take 3 Exploits, then breach the Genome Core from an owned T3 Site with a Rank 3 operative.
  Loss: home integrity reaches 0 (BREACHED), or INFECTED cards outnumber healthy ones when a raid closes (CITY LOST).
 ```
 
@@ -171,9 +171,9 @@ Costs are RAM only. Pull, Hold and Twist stay at 0 RAM: each is a single copy an
 
 **Trigger.**
 - **Reach:** in a Router fight, Trigger fires a unit on ring +2 only. Once a wave has dropped to ring +1 it can no
-  longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. **Boss
-  fights** (Elite and Server Rack, where the Adjuster always is): Trigger can also fire ring +1 (E12b: without this exemption okay-player survival falls
-  to about 71 %).
+  longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. **While
+  the Adjuster is on the board**, Trigger can also fire ring +1. That covers every Elite and Rack (as before) and any
+  Router the Adjuster runs (E12b: without ring +1 at the boss fights okay-player survival falls to about 71 %).
 - Pick a unit in reach and it resolves now. For each sector it covers, its hit travels straight inward and
   strikes the first unit in that sector.
 - If the path is clear, the hit lands on the facing tower slice. The triggered unit is consumed.
@@ -243,7 +243,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
   players already survive about 89 % with jack out.) Measured met rates (okay): at most 1 pip 25 %, at most 1 slice
   broken 11 %, kill the Adjuster 3 %, Trigger hits on units 0.5 %; the last two need retuning in run balance.
-- Challenge specifics are placeholders, to be tuned in run balance.
+- Challenge specifics are tuned so okay play meets each one 20-50 % of the time (M7); the take-at-most-1-pip
+  challenge is the model (25 %).
 
 ### 2.12 Display (designer rulings)
 - **Spinner only.** Everything is drawn on the wheel, and nothing restates it as a grid.
@@ -316,8 +317,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Locked cross-links** open all at once when the Intel Exploit is taken.
 - **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a reclaim), or a claimed
   Exploit Site whose Exploit you no longer hold (a re-take run).
-- **Minimum winning path:** about 15 runs (14 Site clears plus the breach; the old locked 8-run target predates the
-  14-Site breach, M6). Designer to confirm the new target.
+- **Minimum winning path: 8 runs (a floor, designer 2026-10-29):** no route may win faster, so speed runners cannot
+  cheese the campaign. It is not a pacing target. **Average campaign: about 15 runs.**
 
 ### 4.2 Netrun map
 - **7 layers**, 2-4 nodes each, and a single final node. Each node has 1-2 forward edges.
@@ -325,8 +326,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Node | Content | Heat |
 |---|---|---|
 | Router | Fight | 0 |
-| Elite Router | Elite fight; its reward always includes one Firmware chip offer (a build-axis pick, §6.1) | +2 |
-| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 22 / 38 / 66 / 112 by tier and banks assets. The layer-4 Rack always offers a Firmware chip and also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
+| Elite Router | Elite fight; its reward always offers a choice: one Firmware chip (§6.1) or one typed defense card (D GUARD, N JAM or E SHIFT) added to the defense deck for the campaign, so a hungry route can protect the network | +2 |
+| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 16 / 28 / 47 / 80 by tier and banks assets. The layer-4 Rack always offers the same chip-or-defense-card choice and also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal (no DOSEs: a DOSE is one object, from the defense deck) | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
@@ -432,7 +433,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   designs stay on main.
 
 ### 5.3 Rank
-- Rank = netruns completed (a jack out does not count), plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
+- Rank = netruns completed at the operative's highest open tier (a lower-tier clear or a jack out does not count),
+  plus clean defenses on post (§5.4). **Rank-up reward (vertical):** Rank 2 and Rank 3 each open one extra Firmware
+  socket (a second chip on a slice). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
   tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured: under E11 a typical
   veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12, with the retuned T3 / T4, it sits at ×1.21-1.31 of T1
@@ -565,9 +568,10 @@ frequency and difficulty.
   - otherwise HOLDS.
 - **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 25, and 25 for the PURGE raid (monotone; PURGE was 43, which against home 50 decided half of all
   campaigns, M3). A story raid hits for
-  at least 13. A home hit adds an INFECTED card tied to home.
+  at least 13. A home hit costs integrity only: INFECTED cards come only from lost Sites (and SPREAD), so every Bug
+  names a Site the player chose not to guard or repair.
 - **Clean defense** (no Site TAKEN and at most 2 Sites newly DOWN; a home hit still counts as clean, since home is hit
-  in most raids by structure; 28 % of raids with the 14-Site path, M6):
+  in most raids by structure; about 41 % of raids, M6):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
   - −5 Heat (a clean defense cools the Cell's trail);
   - a raid-win event.
@@ -738,7 +742,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 - ICE 1-4 raise prices +10 % (§11.8).
 
 ### 11.3 Schematics
-- **Server Rack:** 22 / 38 / 66 / 112 by tier (M6, with Cycles at 40:1 and the 14-Site breach requirement).
+- **Server Rack:** 16 / 28 / 47 / 80 by tier (M6, with Cycles at 40:1).
 - **Clean raid defense:** 8 / 8 / 12 / 18 / 25 by Heat band.
 - **Costs:**
   - rookie 15;
@@ -761,7 +765,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Raid: ghost / each card response | +5 / +2 |
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−10), Scrubber, and events.
-- **Targets:** a fast path (§4.1; measured as 8 runs before the 14-Site breach, to re-measure at about 15) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
+- **Targets:** the fastest path (the 8-run floor, §4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
   **Measured with the adopted rules (M2 Heat model, okay play, 3000 campaigns; clean defense −5, final-Rack-only Rack
   Heat, MAJOR re-arm, raids at R = 13 Heat gained):** the fast path ends at about 51 and reaches 50 in about 60 % of
   campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
@@ -818,8 +822,7 @@ Rewards are base × 1.7^(tier−1).
 - **Difficulty:** the ICE ladder.
 
 ### 11.6 Exploits & the breach
-- **The breach:** it needs 3 Exploits, a Rank 3 operative and a **network of 14 owned Sites** (about 6 T1, 5 T2 and 3
-  T3; the city must be held, not just crossed), and it launches from an owned T3 Site (every T3 links to
+- **The breach:** it needs 3 Exploits, a Rank 3 operative and and it launches from an owned T3 Site (every T3 links to
   the Genome Core), so T3 is on the win path. After one failed breach you can retry. If the retry fails
   too, every held Exploit is spent, and the Exploit Sites become re-take runs.
 - **Genome Core HP:** +25 % per INFECTED card at the breach, counting at most 2 (+50 %).
@@ -834,15 +837,16 @@ The Genome Core's effects are placeholders until the enemy design pass.
 
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
-- Fast campaign: about 15 runs (was 8 before the 14-Site breach), about 4 h. Average: about 24 runs, about 6 h 35 min.
+- Fastest possible campaign: 8 runs (a floor). Average: about 15 runs, about 4 h.
 - About 3-4 raids on the old 8-run fast path and about 10.7 on average (M6): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
 - **Campaign loss and length (M6 campaign sim, one source; fall rule at the next raid, clean = no TAKEN and at most 2
-  DOWN, Elite and layer-4 Rack chips, COOL −10, the 14-Site breach, Racks 22 / 38 / 66 / 112; 3000 campaigns, 50 %
-  spend):** okay play needs about 22 netrun attempts to the breach (median 20) and loses 17 % (25 / 75 % spend: 10 /
-  23 %). Careful 12 % < okay 17 % < hungry 19 %. Clean defenses are 28 % of raids; Sites lost fall from 19 to about 7
-  per campaign, and repairs at HQ (about 34 per campaign) are the city's main job between raids.
+  DOWN, Elite and layer-4 Rack chips, COOL −10, Racks 16 / 28 / 47 / 80; 3000 campaigns, 50 % spend):** okay play
+  needs about 14 netrun attempts to the breach (median 12) and loses 11 % (25 / 75 % spend: 8 / 16 %). Careful 10 % <
+  okay 11 % < hungry 13 %. Clean defenses are about 41 % of raids; Sites lost fall from 19 to about 5 per campaign, and
+  repairs at HQ (about 19 per campaign) are the city's main job between raids. Being re-measured with the 2026-10-29
+  rule changes (M7).
 - **Breach survival** (T4 veteran, okay, 7-fight ladder, with Elite chips): 73 / 57 / 45 % at 0 / 1 / 2 INFECTED (good
   play 96 / 77 / 62 % without chips).
 - **Still weak (§13.16):** hungry routing wins nothing over okay (the Elite and layer-4 chips are a buff both take);
@@ -907,7 +911,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
     Round-5 additions: config `solace_tide_hand_base` / `hand_heat` (hand 4 growing with Heat) → fixed 5; config PURGE
     home hit 43 → 25 and HUNTED 29 → 25; clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
     Round-6 additions: config Cycles 10:1 → 40:1; Rack Schematics 10/17/29/50 → 22/38/66/112; `elite_heat` 1 → 2;
-    COOL 7 → 10; the M6 fall rule and clean rule; the 14-Site breach and T3 launch; the run HP rank reward is retired
+    COOL 7 → 10; the M6 fall rule and clean rule; the T3 launch; the run HP rank reward is retired
     (the §11.5 veteran rows still carry 31 / 32 / 33 from B1); the waves_e12 prototype still draws Jammer / Ring / shield.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
     survival; starting decks ×1.69-2.92. Re-check when the real chip list replaces the B1 placeholders.

@@ -10771,3 +10771,22 @@ Scores by round: 34, 35, 35, 36, 38, 37. Review: `docs/design/_reviews/REVIEW_V2
       socket).
    5. Star challenges met 20-50 % of the time; Trigger reaches ring +1 "while the Adjuster is on the board" (one rule
       instead of a node-type exemption).
+
+## 2026-10-29 Designer rulings: the 8-run floor, ~15-run average, round-6 changes 1-5 approved
+Designer: "ok to unlock the 8run minimum, but again its a minimum to stop speed runners from cheesing the game, not a
+target for you to hit. An average of 15 runs seems reasonable to me. ok with recommendations for 1-5."
+1. **Pacing:** the 8-run minimum is a floor (no faster win), not a target. The average campaign is about 15 runs.
+   The 14-Site breach requirement added in M6 is dropped: it existed only to stretch the average to the old 24-run
+   target. Without it the M6 rules give about 14 attempts (median 12), and Racks return to 16 / 28 / 47 / 80 (okay
+   loses 11 %).
+2. **Round-6 changes adopted:**
+   1. An Elite or layer-4 Rack win offers a Firmware chip or a typed defense card (D GUARD / N JAM / E SHIFT) for the
+      campaign's defense deck.
+   2. A home hit costs integrity only; INFECTED comes only from lost Sites and SPREAD.
+   3. Re-measure (M7) the fastest path against the 8-run floor, the Heat on that path, and the T3 Bug cost at the
+      retuned T3.
+   4. Rank counts clears at the operative's highest open tier, plus clean defenses on post. Rank 2 and Rank 3 each
+      open one extra Firmware socket.
+   5. Trigger reaches ring +1 while the Adjuster is on the board (one rule). Star challenges are tuned so okay play
+      meets each one 20-50 % of the time.
+3. M7 measures all of it on the campaign_m6 sim and the E12b pools, then one more critic round runs.
