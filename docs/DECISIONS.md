@@ -10410,3 +10410,20 @@ Review: `docs/design/_reviews/REVIEW_V2_R1.md` (fresh auditor; ceiling 48). Call
 9. **Running now:** N1 netrun sim (generated map paths C7, extraction at the layer-4 Rack, Adjuster frequency C2,
    per-tier combat table, a working Heat 50 lever C8); Bloom retune (single-count INFECTED, the T3 cliff); E12 combat
    (make the third printed turn matter, C12).
+
+## 2026-10-29 Overnight: Bloom retune for Waves (critic round 1 change 2)
+Source: `docs/design/v2/bloom_n1/` (model over 4000 generated 7-layer paths with E11 fight lengths; it reproduces the
+critic's current-config table). Calls made without a ruling:
+1. **INFECTED counts once, capped:** 200 per INFECTED card off the start gap, at most 2 cards (option a). Option b
+   (offset only at Sites next to infected ones) measured as a lottery that barely matters, so it was not chosen.
+2. **One pace:** a flat 400 per node entry for every tier plus 210 per fight turn, replacing the per-tier entry pace
+   (500-700) and 100 per turn. Start gaps 5000 / 4750 / 4500 / 3750 carry the tier difficulty.
+3. **Heat multiplier softened** to 100 / 105 / 110 / 120 / 130 % (was up to 160 %). No search kept 160 % and met both
+   "T1 COOL is felt" and "T3 HUNTED needs at most 1 DOSE". Heat matters less to the Bloom; its other effects are
+   unchanged. Designer may prefer Heat to weigh more elsewhere.
+4. **Accepted miss:** the typical path closes 42 % of the T1 start gap (target 50 %; the random-path mean is 50 %).
+   A turn pace of about 230 would hit it at the cost of T3 HUNTED at about 1 DOSE.
+5. Config keys to change at the port: `bloom_start_gap_milli_by_tier`, `bloom_pace_turn_milli`, `bloom_pace_heat_pct_by_band`;
+   new `bloom_pace_entry_milli` (replaces `bloom_pace_node_milli_by_tier` and `bloom_hq_pace_node_milli`),
+   `bloom_infected_offset_milli`, `bloom_infected_cap`; `solace_tide_infected_front_step_pct` becomes unused. The HQ
+   ladder needs its own re-run.

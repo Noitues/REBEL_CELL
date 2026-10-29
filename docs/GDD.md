@@ -334,16 +334,21 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
 ### 4.3 The Bloom (Solace's virus front)
 - The Bloom is a front that chases the operative through the netrun. It is measured in thousandths of a layer, and the
   gap is layer minus front.
-  - **Start gap by tier:** 4000 / 3500 / 3000 / 2500 (the HQ ladder: 3000).
-  - **Movement:** it moves only on node entry (500 / 600 / 650 / 700 by tier) and when a fight ends (100 per fight
-    turn). It never moves inside a fight.
-  - **Heat:** each band speeds it: × 100 / 110 / 125 / 140 / 160 %.
+  - **Start gap by tier:** 5000 / 4750 / 4500 / 3750 (the HQ ladder: 3000, to be re-run). Tier difficulty comes from
+    the start gap alone.
+  - **Movement (one pace):** a flat 400 on every node entry, plus 210 per fight turn when a fight ends. It never moves
+    inside a fight.
+  - **Heat:** each band speeds it: × 100 / 105 / 110 / 120 / 130 %.
 - **Bands:**
   - CREEPING;
   - CLOSE: a gap of 2000 or less;
   - CATCHING: 1000 or less;
   - CAUGHT: 0 or less. The operative dies (§4.2).
-- **INFECTED cards** each move the start gap one entry-pace step closer.
+- **INFECTED cards** each move the start gap 200 closer, counting at most 2 cards (400 in all), so a lost Site adds
+  pressure once and cannot cliff.
+- **Measured** (Bloom retune N1, 4000 generated paths, Waves fight lengths): mean DOSEs needed at 0 / 2 / 4 INFECTED:
+  T1 COOL 0 / 0 / 0 (the front closes about half the start gap); T2 FLAGGED 0.04 / 0.14 / 0.14; T3 HUNTED
+  0.44 / 0.84 / 0.84; T4 HUNTED 1.08 / 1.59 / 1.59. PURGE at T3-T4 needs 1.3-2.5.
 - **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
   maximum gap of 5000. The operative carries DOSEs taken from the defense deck at launch (up to 2) or bought at a
   Mainframe; unspent ones return to the deck when the run ends, and a death loses them.
@@ -351,7 +356,7 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
   - Virus: all pace × 75 %;
   - Intel: fight-turn pace × 50 %, and it shows the exact gap at every node;
   - Breach: a one-time setback of 1000 on the first entry, and the cross toll in the HQ ladder is free.
-- **Fight length:** the turn pace is retuned to the Waves fight length set by the netrun census.
+- **Source:** `docs/design/v2/bloom_n1/` (model and tables). Virus and Intel multiply the same paces.
 
 ### 4.4 Heat
 - **The meter:** one campaign-wide meter, 0-100. Netruns, raids and HQ purchases add to it. There is no in-fight
@@ -531,7 +536,7 @@ frequency and difficulty.
   stars, and from Mainframe purchases brought home. Each one is spent once: at DECAY (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
-- **INFECTED cards** also move the Bloom's start closer (§4.3) and add +25 % Genome Core HP each at the breach.
+- **INFECTED cards** also move the Bloom's start closer (capped, §4.3) and add +25 % Genome Core HP each at the breach.
 
 ### 7.5 HQ step after a raid
 Patch home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−7 Heat for 25 + 5 per
