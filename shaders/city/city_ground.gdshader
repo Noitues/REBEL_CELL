@@ -10,6 +10,8 @@ render_mode cull_disabled, specular_disabled;
 // G1: the material class tag this ground writes to ROUGHNESS (0 = street; the outer ground carries the water class, CityGradeConfig.water_class_rough).
 // G1: the class tag of vertices with a vertex alpha under 1 (the park tree domes: not the street).
 uniform float tag_rough = 0.0;
+// Round 29 (round-6 look): a multiplier on the street / lot / land albedo (not the lawn, which carries vertex alpha under 1): near-black navy ground.
+uniform vec3 ground_mul = vec3(1.0);
 instance uniform float class_rough : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 ramp_shadow;
 uniform vec3 ramp_mid;
@@ -50,7 +52,7 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = COLOR.rgb * lane_gain;
 	} else {
-		ALBEDO = COLOR.rgb;
+		ALBEDO = COLOR.a < 0.99 ? COLOR.rgb : COLOR.rgb * ground_mul;
 		// Light spill on the streets (1B's banded spill, the key light's bands).
 		vec3 spill = toon_spill(v_world, vec3(0.0, 1.0, 0.0), ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
 		EMISSION = COLOR.rgb * spill * spill_gain;

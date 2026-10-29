@@ -451,12 +451,12 @@ extends Resource
 ## G1 round 10: building shape variety (CityShapeKit). Weights per territory ("" = the sprawl; the corporation id otherwise) over the kinds plain, setback, L, T, chamfered, rounded, cylinder, podium tower, slanted top
 ## (a kind below its least height is dropped); roof features (spire, antenna mast, rooftop units) shares for towers over `shape_roof_tall_from` BU (x spire, y mast, z units) and for low buildings (z units).
 @export var shape_weights: Dictionary = {
-	"": [0.34, 0.06, 0.24, 0.18, 0.12, 0.04, 0.0, 0.0, 0.02],
-	"meridian": [0.56, 0.12, 0.12, 0.08, 0.06, 0.02, 0.0, 0.02, 0.02],
-	"halcyon": [0.54, 0.18, 0.04, 0.04, 0.06, 0.08, 0.02, 0.02, 0.02],
-	"orbital": [0.54, 0.10, 0.0, 0.0, 0.04, 0.08, 0.12, 0.08, 0.04],
-	"rebel_cell": [0.56, 0.10, 0.14, 0.10, 0.04, 0.0, 0.0, 0.0, 0.06],
-	"solace": [0.5, 0.10, 0.10, 0.08, 0.08, 0.08, 0.02, 0.02, 0.02]}
+	"": [0.28, 0.06, 0.12, 0.08, 0.08, 0.03, 0.02, 0.0, 0.03, 0.14, 0.16],
+	"meridian": [0.56, 0.12, 0.12, 0.08, 0.06, 0.02, 0.0, 0.02, 0.02, 0.0, 0.0],
+	"halcyon": [0.54, 0.18, 0.04, 0.04, 0.06, 0.08, 0.02, 0.02, 0.02, 0.0, 0.0],
+	"orbital": [0.54, 0.10, 0.0, 0.0, 0.04, 0.08, 0.12, 0.08, 0.04, 0.0, 0.0],
+	"rebel_cell": [0.56, 0.10, 0.14, 0.10, 0.04, 0.0, 0.0, 0.0, 0.06, 0.0, 0.0],
+	"solace": [0.5, 0.10, 0.10, 0.08, 0.08, 0.08, 0.02, 0.02, 0.02, 0.0, 0.0]}
 @export var shape_roof_tall_from: float = 30.0
 ## G1 round 10: the city's neon (CityNeonKit): hotspots per territory, the least traffic share and building count at one, their spacing and radius (lots); the storefront strips (share of busy-street walls, height BU, gain);
 ## the hotspot screens (least building height, share of walls, gain), roof screens (share), wet streaks (length BU, gain) and the LED crowns of the tallest towers.
@@ -988,21 +988,30 @@ extends Resource
 ## G1 round 28 (designer: the city returns to the round-6 look): on; the grade level the raid city's post runs at (0 = the cel + ink post, no realism grade); sparse small square windows (pitch, pane size, lit share, gain); the facet tone jitter range;
 ## the ink's base width (px at the plan zoom, scaled up as the camera zooms in); the concrete families (mauve, teal, slate, dusty rose) and their value range; the antenna-mast share and height range (BU).
 @export var r6_look: bool = true
+## Round 29: the r6 post (saturation, contrast, haze, fog, ink alpha / depth threshold / wobble) and the ground multiplier (near-black navy streets and lots).
+@export var r6_saturation: float = 1.3
+@export var r6_contrast: float = 1.15
+@export var r6_haze_k: float = 0.06
+@export var r6_fog: float = 0.04
+@export var r6_ink_alpha: float = 0.8
+@export var r6_ink_depth: float = 3.0
+@export var r6_ink_wobble: float = 0.7
+@export var r6_ground_mul: Color = Color(0.22, 0.28, 0.8)
 @export var r6_bloom: float = 0.3
-@export var r6_ramp: Array[Color] = [Color(0.30, 0.30, 0.48), Color(0.52, 0.50, 0.68), Color(0.82, 0.80, 0.94)]
+@export var r6_ramp: Array[Color] = [Color(0.16, 0.16, 0.34), Color(0.42, 0.40, 0.60), Color(0.80, 0.76, 0.92)]
 @export var r6_grade_level: int = 0
 @export var r6_window_pitch: Vector2 = Vector2(3.0, 3.6)
 @export var r6_window_size: Vector2 = Vector2(1.1, 0.95)
-@export var r6_window_share: float = 0.2
+@export var r6_window_share: float = 0.3
 @export var r6_window_gain: float = 3.0
 @export var r6_tone: Vector2 = Vector2(0.72, 1.22)
-@export var r6_ink_width: float = 1.2
-@export var r6_families: PackedColorArray = PackedColorArray([Color(0.52, 0.34, 0.58), Color(0.20, 0.50, 0.55), Color(0.28, 0.36, 0.62), Color(0.66, 0.36, 0.46), Color(0.34, 0.42, 0.44)])
-@export var r6_value: Vector2 = Vector2(0.75, 1.15)
+@export var r6_ink_width: float = 0.8
+@export var r6_families: PackedColorArray = PackedColorArray([Color(0.50, 0.34, 0.62), Color(0.14, 0.56, 0.52), Color(0.22, 0.34, 0.72), Color(0.62, 0.38, 0.42), Color(0.20, 0.55, 0.40)])
+@export var r6_value: Vector2 = Vector2(0.6, 1.0)
 @export var r6_mast_share: float = 0.4
 @export var r6_mast_h: Vector2 = Vector2(3.0, 9.0)
-@export var r6_avenue_strength: float = 0.8
-@export var r6_avenue_half_lots: float = 0.2
+@export var r6_avenue_strength: float = 0.9
+@export var r6_avenue_half_lots: float = 0.24
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
 ## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
 @export var hwy_lane_share: float = 0.5

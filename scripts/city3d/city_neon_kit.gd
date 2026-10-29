@@ -555,7 +555,7 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 		c /= float(poly.size())
 		var top := float(pr["y0"]) + float(pr["h"])
 		var mh := lerpf(cfg.r6_mast_h.x, cfg.r6_mast_h.y, CityMeshKit.hash01(key, SALT + 72, 0))
-		var col := CityCorpColor.color_of(cfg, int(CityCorpColor.kinds.get(key, 0))) * 1.1
+		var col := CityCorpColor.color_of(cfg, int(CityCorpColor.kinds.get(key, 0))) * 0.8
 		col.a = 1.0
 		var w := 0.08
 		var d := 0.55
@@ -581,25 +581,38 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 	pal.append(Color(0.2, 0.8, 1.0))
 	pal.append(Color(1.0, 0.7, 0.2))
 	pal.append(Color(0.6, 0.35, 1.0))
+	var by_lot := {}
+	for st0: Dictionary in streets:
+		by_lot[st0["lot"]] = st0
 	for st: Dictionary in streets:
 		var ai: bool = st["along_i"]
 		var aj: bool = st["along_j"]
 		var l: Vector2i = st["lot"]
-		if ai == aj or zone.has(l) or bool(is_river.call(l.x, l.y)) or _built_around(built, l) < 2:
+		if zone.has(l) or bool(is_river.call(l.x, l.y)) or _built_around(built, l) < 2:
 			continue
-		var line := l.x if ai else l.y
-		var ci := int(CityMeshKit.hash01(line, SALT + 95 + (0 if ai else 1), city_seed % 89) * float(pal.size())) % pal.size()
-		var col := pal[ci] * (cfg.r6_avenue_strength * lerpf(0.75, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 96)))
-		col.a = 1.0
-		var c := Vector2(l) + Vector2(0.5, 0.5)
-		var dr := Vector2(0, 1) if ai else Vector2(1, 0)
-		var lt := Vector2(1, 0) if ai else Vector2(0, 1)
-		var gy := float(ground.call(c)) + 0.12
-		var hw := cfg.r6_avenue_half_lots
-		var pts: Array = []
-		for v: Vector2 in [c - dr * 1.0 - lt * hw, c + dr * 1.0 - lt * hw, c + dr * 1.0 + lt * hw, c - dr * 1.0 + lt * hw]:
-			pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
-		out.append({"pts": pts, "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
+		# A straight lot carries its own axis; an intersection lot carries each axis whose two neighbours along it are street lots, so the avenue runs through the crossing.
+		var axes: Array[bool] = []
+		if ai != aj:
+			axes.append(ai)
+		else:
+			if by_lot.has(l + Vector2i(0, 1)) and by_lot.has(l - Vector2i(0, 1)):
+				axes.append(true)
+			if by_lot.has(l + Vector2i(1, 0)) and by_lot.has(l - Vector2i(1, 0)):
+				axes.append(false)
+		for along_i in axes:
+			var line := l.x if along_i else l.y
+			var ci := int(CityMeshKit.hash01(line, SALT + 95 + (0 if along_i else 1), city_seed % 89) * float(pal.size())) % pal.size()
+			var col := pal[ci] * (cfg.r6_avenue_strength * lerpf(0.85, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 96)))
+			col.a = 1.0
+			var c := Vector2(l) + Vector2(0.5, 0.5)
+			var dr := Vector2(0, 1) if along_i else Vector2(1, 0)
+			var lt := Vector2(1, 0) if along_i else Vector2(0, 1)
+			var gy := float(ground.call(c)) + 0.12
+			var hw := cfg.r6_avenue_half_lots
+			var pts: Array = []
+			for v: Vector2 in [c - dr * 0.5 - lt * hw, c + dr * 0.5 - lt * hw, c + dr * 0.5 + lt * hw, c - dr * 0.5 + lt * hw]:
+				pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
+			out.append({"pts": pts, "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
 	return out
 
 
@@ -624,8 +637,6 @@ static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dicti
 		var l: Vector2i = q["lot"]
 		if not by_lot.has(l):
 			bad.append("avenue_strip:not_street")
-		elif bool(by_lot[l]["along_i"]) == bool(by_lot[l]["along_j"]):
-			bad.append("avenue_strip:intersection")
 		elif zone.has(l):
 			bad.append("avenue_strip:highway")
 		elif bool(is_river.call(l.x, l.y)):

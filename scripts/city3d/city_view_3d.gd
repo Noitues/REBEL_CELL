@@ -863,6 +863,16 @@ func _whole_building() -> void:
 	_building_mat.set_shader_parameter(&"art_neon", Vector4(cfg.corp_neon_share, cfg.corp_neon_roof_share, cfg.corp_neon_bu, cfg.corp_neon_emit * night_share))
 	if art_look and cfg.r6_look and _post != null:
 		_post.set_shader_parameter(&"bloom", cfg.r6_bloom)
+		_post.set_shader_parameter(&"map_saturation", cfg.r6_saturation)
+		_post.set_shader_parameter(&"map_contrast", cfg.r6_contrast)
+		_post.set_shader_parameter(&"haze_k", cfg.r6_haze_k)
+		_post.set_shader_parameter(&"fog_amount", cfg.r6_fog)
+		_post.set_shader_parameter(&"ink_alpha", cfg.r6_ink_alpha)
+		_post.set_shader_parameter(&"ink_depth_edge", cfg.r6_ink_depth)
+		_post.set_shader_parameter(&"ink_wobble_px", cfg.r6_ink_wobble)
+		for m7: ShaderMaterial in [_ground_mat, _outer_mat]:
+			if m7 != null:
+				m7.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_ground_mul.r, cfg.r6_ground_mul.g, cfg.r6_ground_mul.b))
 		for m6: ShaderMaterial in [_ground_mat, _building_mat]:
 			m6.set_shader_parameter(&"spill_gain", 0.0)  # round 28: no pink street spill; the sign and neon haze fans carry the light spill
 	_whole_road_glow()

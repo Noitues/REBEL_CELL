@@ -6,16 +6,16 @@ extends RefCounted
 ## the streets and the roads are unchanged. Pure: hashes only (no RNG, no global randoms). A shape is a family key BASE + (kind * 4 + roof) * 16 + height class; the rotation (0..3 quarter turns) is carried by the instance transform.
 
 const BASE := 4096
-const KEY_SPAN := 36 * 16
+const KEY_SPAN := 44 * 16
 const SALT := 8800
-enum Kind { PLAIN, SETBACK, L, T, CHAMFER, ROUND, CYL, PODIUM, SLANT }
-const KINDS := 9
+enum Kind { PLAIN, SETBACK, L, T, CHAMFER, ROUND, CYL, PODIUM, SLANT, HEX, OCT }
+const KINDS := 11
 ## Roof feature: 0 none, 1 spire, 2 antenna mast, 3 rooftop units.
 const ROOFS := 4
 ## The share of the full height a building of this kind counts for in the roof height field (the sky visibility reads it): the slender tower on its podium and the stepped / slanted tops are lower over most of the lot.
-const FIELD_SCALE: Array[float] = [1.0, 0.93, 1.0, 1.0, 1.0, 1.0, 1.0, 0.62, 0.93]
+const FIELD_SCALE: Array[float] = [1.0, 0.93, 1.0, 1.0, 1.0, 1.0, 1.0, 0.62, 0.93, 1.0, 1.0]
 ## The least height (BU) a kind is chosen at.
-const MIN_H: Array[float] = [0.0, 20.0, 7.0, 7.0, 6.0, 6.0, 18.0, 36.0, 14.0]
+const MIN_H: Array[float] = [0.0, 20.0, 7.0, 7.0, 6.0, 6.0, 18.0, 36.0, 14.0, 8.0, 8.0]
 const SPIRE_H := 0.2
 const MAST_H := 0.10
 static var _cache: Dictionary = {}
@@ -154,6 +154,13 @@ static func _steps(kind: int) -> Array[Dictionary]:
 			for k in 20:
 				c.append(Vector2(cos(TAU * float(k) / 20.0), sin(TAU * float(k) / 20.0)) * 0.5)
 			out.append({"poly": c, "y0": 0.0, "y1": 1.0, "centre": Vector2.ZERO, "slope": 0.0})
+		Kind.HEX, Kind.OCT:
+			# Round 28 / 29 (round-6 look): hexagon and octagon towers inside the lot's unit square.
+			var ns := 6 if kind == Kind.HEX else 8
+			var hp := PackedVector2Array()
+			for k in ns:
+				hp.append(Vector2(cos(TAU * (float(k) + 0.5) / float(ns)), sin(TAU * (float(k) + 0.5) / float(ns))) * 0.5)
+			out.append({"poly": hp, "y0": 0.0, "y1": 1.0, "centre": Vector2.ZERO, "slope": 0.0})
 		Kind.PODIUM:
 			out.append({"poly": sq, "y0": 0.0, "y1": 0.16, "centre": Vector2.ZERO, "slope": 0.0})
 			out.append({"poly": _scaled(sq, 0.50), "y0": 0.16, "y1": 1.0, "centre": Vector2.ZERO, "slope": 0.0})
