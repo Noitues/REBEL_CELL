@@ -15,8 +15,8 @@ const ROOFS := 4
 ## The share of the full height a building of this kind counts for in the roof height field (the sky visibility reads it): the slender tower on its podium and the stepped / slanted tops are lower over most of the lot.
 const FIELD_SCALE: Array[float] = [1.0, 0.93, 1.0, 1.0, 1.0, 1.0, 1.0, 0.62, 0.93]
 ## The least height (BU) a kind is chosen at.
-const MIN_H: Array[float] = [0.0, 28.0, 7.0, 7.0, 6.0, 6.0, 18.0, 36.0, 14.0]
-const SPIRE_H := 0.13
+const MIN_H: Array[float] = [0.0, 20.0, 7.0, 7.0, 6.0, 6.0, 18.0, 36.0, 14.0]
+const SPIRE_H := 0.2
 const MAST_H := 0.10
 static var _cache: Dictionary = {}
 
@@ -136,15 +136,15 @@ static func _steps(kind: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	match kind:
 		Kind.SETBACK:
-			out.append({"poly": sq, "y0": 0.0, "y1": 0.60, "centre": Vector2.ZERO, "slope": 0.0})
-			out.append({"poly": _scaled(sq, 0.74), "y0": 0.60, "y1": 0.82, "centre": Vector2.ZERO, "slope": 0.0})
+			out.append({"poly": sq, "y0": 0.0, "y1": 0.55, "centre": Vector2.ZERO, "slope": 0.0})
+			out.append({"poly": _scaled(sq, 0.74), "y0": 0.55, "y1": 0.82, "centre": Vector2.ZERO, "slope": 0.0})
 			out.append({"poly": _scaled(sq, 0.50), "y0": 0.82, "y1": 1.0, "centre": Vector2.ZERO, "slope": 0.0})
 		Kind.L:
-			out.append({"poly": PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.05), Vector2(0.05, 0.05), Vector2(0.05, 0.5), Vector2(-0.5, 0.5)]),
-				"y0": 0.0, "y1": 1.0, "centre": Vector2(-0.15, -0.15), "slope": 0.0})
+			out.append({"poly": PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, -0.12), Vector2(-0.12, -0.12), Vector2(-0.12, 0.5), Vector2(-0.5, 0.5)]),
+				"y0": 0.0, "y1": 1.0, "centre": Vector2(-0.3, -0.3), "slope": 0.0})
 		Kind.T:
-			out.append({"poly": PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.0), Vector2(0.25, 0.0), Vector2(0.25, 0.5), Vector2(-0.25, 0.5),
-				Vector2(-0.25, 0.0), Vector2(-0.5, 0.0)]), "y0": 0.0, "y1": 1.0, "centre": Vector2(0.0, -0.2), "slope": 0.0})
+			out.append({"poly": PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, -0.1), Vector2(0.18, -0.1), Vector2(0.18, 0.5), Vector2(-0.18, 0.5),
+				Vector2(-0.18, -0.1), Vector2(-0.5, -0.1)]), "y0": 0.0, "y1": 1.0, "centre": Vector2(0.0, -0.2), "slope": 0.0})
 		Kind.CHAMFER:
 			out.append({"poly": _chamfer(0.17), "y0": 0.0, "y1": 1.0, "centre": Vector2.ZERO, "slope": 0.0})
 		Kind.ROUND:
@@ -252,7 +252,7 @@ class _Builder:
 		var c: Vector2 = st["centre"] if st["centre"] != Vector2.ZERO else Vector2.ZERO
 		match kind:
 			1:
-				var w := 0.045 * sc
+				var w := 0.07 * sc
 				_pyramid(c, w, base_y, base_y + SPIRE_H)
 			2:
 				_box(c, 0.012, 0.012, base_y, base_y + MAST_H)
@@ -273,7 +273,8 @@ class _Builder:
 		for k in 4:
 			_tri_roof(corners[k], corners[(k + 1) % 4], apex)
 
-	func _box(c: Vector2, hx: float, hz: float, y0: float, y1: float) -> void:
+	func _box(c0: Vector2, hx: float, hz: float, y0: float, y1: float) -> void:
+		var c := Vector2(clampf(c0.x, -0.49 + hx, 0.49 - hx), clampf(c0.y, -0.49 + hz, 0.49 - hz))
 		var lo := Vector3(c.x - hx, y0, c.y - hz)
 		var hi := Vector3(c.x + hx, y1, c.y + hz)
 		var p: Array[Vector3] = [Vector3(lo.x, y0, lo.z), Vector3(hi.x, y0, lo.z), Vector3(hi.x, y0, hi.z), Vector3(lo.x, y0, hi.z),

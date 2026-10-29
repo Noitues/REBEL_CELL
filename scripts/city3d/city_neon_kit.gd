@@ -120,6 +120,26 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 	for s: Dictionary in streets:
 		street_at[s["lot"]] = float(s["traffic"])
 		max_tr = maxf(max_tr, float(s["traffic"]))
+	# Hotspot crossings: the intersection lots near a hotspot glow bright white or amber (dithered coverage, so the colour stays saturated and the edge fades).
+	for s: Dictionary in streets:
+		if not (bool(s["along_i"]) and bool(s["along_j"])):
+			continue
+		var l: Vector2i = s["lot"]
+		var sp := hotspot_at(spots, Vector2(l) + Vector2(0.5, 0.5), cfg.neon_cross_radius_lots)
+		if sp < 0:
+			continue
+		var col := Color(1.0, 0.96, 0.88) if CityMeshKit.hash01(l.x, l.y, SALT + 21) < 0.5 else Color(1.0, 0.72, 0.30)
+		var gy := float(ground.call(Vector2(l) + Vector2(0.5, 0.5))) + 0.09
+		for ring: Array in [[0.0, 0.55], [0.18, 1.0]]:
+			var r0: float = ring[0]
+			var al: float = ring[1] * cfg.neon_cross_alpha
+			var lo := Vector2(l) + Vector2(r0, r0)
+			var hi := Vector2(l) + Vector2(1.0 - r0, 1.0 - r0)
+			var pts: Array = []
+			for c: Vector2 in [Vector2(lo.x, lo.y), Vector2(hi.x, lo.y), Vector2(hi.x, hi.y), Vector2(lo.x, hi.y)]:
+				pts.append(CityIsoCamera.lot_to_world(cfg, c, gy))
+			var cc := Color(col.r, col.g, col.b, al)
+			quads.append({"pts": pts, "cols": [cc, cc, cc, cc], "phase": 0.0, "mode": 2})
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
 		var poly: PackedVector2Array = pr["poly"]
@@ -133,18 +153,22 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var taper := float(pr["taper"])
 		var shape := CityShapeKit.pick(cfg, pr)
 		var kind := -1 if shape.is_empty() else int(shape["kind"])
+		var roof := 0 if shape.is_empty() else int(shape["roof"])
 		var wall_ok := kind in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.SLANT, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND, CityShapeKit.Kind.SETBACK]
 		var cell: Rect2i = pr["cell"]
 		var cl := Vector2(cell.position) + Vector2(cell.size) * 0.5
 		var spot := hotspot_at(spots, cl, cfg.neon_hotspot_radius_lots)
 		var c := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+		var g0 := float(ground.call(cl))
+		var rpoly := _rotated(poly, shape)
+		# Rooftop decoration: lit edges of stepped roofs, rooftop gardens (green), spire tips.
+		quads.append_array(_roof_lights(cfg, rpoly, shape, key, y0, h, taper, spot >= 0))
 		for e in 4:
 			var a := poly[e]
 			var b := poly[(e + 1) % 4]
 			var nrm := (b - a).orthogonal().normalized()
 			if nrm.dot((a + b) * 0.5 - c) < 0.0:
 				nrm = -nrm
-			# Only the walls the camera sees (+x or +z faces).
 			if nrm.x < FACING and nrm.y < FACING:
 				continue
 			var mid := (a + b) * 0.5
@@ -154,71 +178,168 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			var tr: float = float(street_at[across]) / max_tr if street_at.has(across) else -1.0
 			var u := CityMeshKit.hash01(key, SALT + 5, e)
 			var g := float(ground.call(Vector2(across) + Vector2(0.5, 0.5)))
-			# Storefront glow along a busy street: a gradient strip at the wall's foot.
-			if tr >= 0.0 and wall_ok and kind != CityShapeKit.Kind.SETBACK:
-				if u < cfg.neon_store_share * (0.4 + tr):
-					var col := WARM
-					var cu := CityMeshKit.hash01(key, SALT + 6, e)
-					if cu < 0.22:
-						col = COOL
-					if spot >= 0:
-						col = col.lerp(_pick(h, spots[spot], cu), 0.6)
-					var sh := cfg.neon_store_h_bu * (1.6 if spot >= 0 else 1.0)
-					var k := cfg.neon_store_gain * (0.55 + 0.45 * tr) * (1.0 + (0.6 if spot >= 0 else 0.0))
-					var inset := lerpf(1.0, taper, 0.0)
-					quads.append(_wall_quad(a, b, nrm, y0 + 0.2, y0 + 0.2 + sh, g, col * k, Color(0, 0, 0), 0.0, 1.0, u))
-			# Hotspot screens and billboards.
+			# Storefront glow at the foot of a wall on a busy street (a dithered gradient up the wall: colour stays, coverage fades).
+			if tr >= 0.0 and wall_ok and kind != CityShapeKit.Kind.SETBACK and u < cfg.neon_store_share * (0.4 + tr):
+				var col := WARM
+				var cu := CityMeshKit.hash01(key, SALT + 6, e)
+				if cu < 0.22:
+					col = COOL
+				if spot >= 0:
+					col = col.lerp(_pick(h, spots[spot], cu), 0.6)
+				var sh := minf(cfg.neon_store_h_bu * (1.6 if spot >= 0 else 1.0), h * 0.22)
+				var k := cfg.neon_store_gain * (0.55 + 0.45 * tr) * (1.0 + (0.6 if spot >= 0 else 0.0))
+				var q := _wall_quad(a, b, nrm, y0 + 0.2, y0 + 0.2 + sh, Color(col.r, col.g, col.b, clampf(k, 0.0, 1.0)), Color(col.r, col.g, col.b, 0.0), 0.0, u, 2)
+				quads.append(q)
+			# Hotspot screens: emissive content in the shader (frame, scanlines, animated blocks), a halo on the wall, spill and a long streak on the street.
 			if spot >= 0 and wall_ok and h >= cfg.neon_screen_min_h and u2(key, e) < cfg.neon_screen_share:
 				var f := lerpf(0.34, 0.70, CityMeshKit.hash01(key, SALT + 8, e))
 				var sh2 := clampf(h * lerpf(0.18, 0.40, CityMeshKit.hash01(key, SALT + 9, e)), 5.0, 18.0)
 				var sw := lw * lerpf(0.8, 0.98, CityMeshKit.hash01(key, SALT + 10, e))
 				if CityMeshKit.hash01(key, SALT + 18, e) < cfg.neon_strip_share:
-					# A tall narrow strip sign (the Shibuya blade signs) instead of a wide screen.
 					sw = lw * 0.16
 					sh2 = clampf(h * lerpf(0.4, 0.7, CityMeshKit.hash01(key, SALT + 19, e)), 8.0, 36.0)
 				var yc := y0 + h * f
 				if kind == CityShapeKit.Kind.SETBACK:
 					yc = y0 + minf(yc - y0, h * 0.5)
-				# A tapered building's wall leans in by the taper over its height.
 				var shrink := lerpf(1.0, taper, clampf((yc - y0) / maxf(h, 1.0), 0.0, 1.0))
 				var col2 := _pick(h, spots[spot], CityMeshKit.hash01(key, SALT + 11, e))
 				var m2 := c + (mid - c) * shrink
 				var dir := (b - a).normalized()
 				var pa := m2 - dir * sw * 0.5
 				var pb := m2 + dir * sw * 0.5
-				quads.append(_wall_quad(pa, pb, nrm, yc - sh2 * 0.5, yc + sh2 * 0.5, g - y0 + y0, col2 * cfg.neon_screen_gain, col2 * cfg.neon_screen_gain, 0.08, 2.0, CityMeshKit.hash01(key, SALT + 12, e), true))
-				# The wet streak of the screen on the street in front of it.
+				var ph := CityMeshKit.hash01(key, SALT + 12, e)
+				var bright := col2 * cfg.neon_screen_gain
+				bright.a = 1.0
+				# The halo on the wall round the screen (two dithered rings): sign spill tinting the facade.
+				for ring: Array in [[1.9, 0.20], [1.35, 0.38]]:
+					var kx: float = ring[0]
+					var al: float = ring[1] * cfg.neon_spill_alpha
+					var hc := Color(col2.r, col2.g, col2.b, al)
+					quads.append(_wall_quad(m2 - dir * sw * 0.5 * kx, m2 + dir * sw * 0.5 * kx, nrm, yc - sh2 * 0.5 * kx, yc + sh2 * 0.5 * kx, hc, hc, -0.04, ph, 2))
+				quads.append(_wall_quad(pa, pb, nrm, yc - sh2 * 0.5, yc + sh2 * 0.5, bright, bright, 0.08, ph, 1))
 				if tr >= 0.0:
-					var lenb := cfg.neon_streak_bu
-					var q0 := m2 - dir * sw * 0.55 + nrm * (cfg.lot_bu * 0.3)
-					var q1 := m2 + dir * sw * 0.55 + nrm * (cfg.lot_bu * 0.3)
 					var gy := g + 0.07
-					var near_c := col2 * cfg.neon_streak_gain
-					quads.append({"pts": [Vector3(q0.x, gy, q0.y), Vector3(q1.x, gy, q1.y), Vector3(q1.x + nrm.x * lenb, gy, q1.y + nrm.y * lenb), Vector3(q0.x + nrm.x * lenb, gy, q0.y + nrm.y * lenb)],
-						"cols": [near_c, near_c, Color(0, 0, 0), Color(0, 0, 0)], "phase": 0.0, "screen": false})
-			# A flat roof screen on some hotspot roofs (once per building, on the first seen wall).
-			if spot >= 0 and e == 1 and h >= cfg.neon_screen_min_h and kind in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND] \
-					and CityMeshKit.hash01(key, SALT + 13, 0) < cfg.neon_roof_share:
-				var col3 := _pick(h, spots[spot], CityMeshKit.hash01(key, SALT + 14, 0))
-				var ty := y0 + h * taper * 0 + h + 0.12
-				var s2 := (a - b).length() * 0.8 * taper
-				var cc := c
-				var p0 := Vector3(cc.x - s2 * 0.5, ty, cc.y - s2 * 0.5)
-				var p1 := Vector3(cc.x + s2 * 0.5, ty, cc.y - s2 * 0.5)
-				var p2 := Vector3(cc.x + s2 * 0.5, ty, cc.y + s2 * 0.5)
-				var p3 := Vector3(cc.x - s2 * 0.5, ty, cc.y + s2 * 0.5)
-				quads.append({"pts": [p0, p1, p2, p3], "cols": [col3 * cfg.neon_screen_gain, col3 * cfg.neon_screen_gain, col3 * cfg.neon_screen_gain, col3 * cfg.neon_screen_gain],
-					"phase": CityMeshKit.hash01(key, SALT + 15, 0), "screen": true})
+					var nrm3 := Vector3(nrm.x, 0.0, nrm.y)
+					var side3 := Vector3(-nrm.y, 0.0, nrm.x)
+					var base := Vector3(m2.x, gy, m2.y) + nrm3 * (cfg.lot_bu * 0.3)
+					# Spill: a wide pool of the screen's colour on the street in front.
+					var w0 := sw * 0.7
+					var w1 := sw * 1.4 + 6.0
+					var ls := cfg.neon_spill_len_bu
+					var s0 := Color(col2.r, col2.g, col2.b, 0.9 * cfg.neon_spill_alpha)
+					var s1 := Color(col2.r, col2.g, col2.b, 0.0)
+					quads.append({"pts": [base - side3 * w0, base + side3 * w0, base + nrm3 * ls + side3 * w1, base + nrm3 * ls - side3 * w1], "cols": [s0, s0, s1, s1], "phase": 0.0, "mode": 2})
+					# Streak: the long vertical wet reflection (a narrow strip running away along the street).
+					var lenb := cfg.neon_streak_bu
+					var wk := maxf(sw * 0.45, 1.2)
+					var k0 := Color(col2.r, col2.g, col2.b, cfg.neon_streak_alpha)
+					quads.append({"pts": [base - side3 * wk, base + side3 * wk, base + nrm3 * lenb + side3 * wk * 0.5, base + nrm3 * lenb - side3 * wk * 0.5], "cols": [k0, k0, s1, s1], "phase": 0.0, "mode": 2})
 			# A cyan or white LED crown on the tallest towers.
 			if h >= cfg.neon_crown_min_h and wall_ok and kind != CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 16, 0) < cfg.neon_crown_share:
 				var col4 := Color(0.45, 0.95, 1.0) if CityMeshKit.hash01(key, SALT + 17, 0) < 0.6 else Color(1.0, 0.97, 0.9)
 				var top := y0 + h
-				var shr := taper
-				var mt := c + (mid - c) * shr
+				var mt := c + (mid - c) * taper
 				var dir2 := (b - a).normalized()
-				var half := lw * 0.5 * shr
-				quads.append(_wall_quad(mt - dir2 * half, mt + dir2 * half, nrm, top - cfg.neon_crown_h_bu, top - 0.1, g - y0 + y0, col4 * cfg.neon_crown_gain, col4 * cfg.neon_crown_gain, 0.08, 1.0, 0.0))
+				var half := lw * 0.5 * taper
+				var cc4 := col4 * cfg.neon_crown_gain
+				cc4.a = 1.0
+				quads.append(_wall_quad(mt - dir2 * half, mt + dir2 * half, nrm, top - cfg.neon_crown_h_bu, top - 0.1, cc4, cc4, 0.08, 0.0, 0))
+	# A flat roof screen on some hotspot roofs (once per building).
+	for n in prisms.size():
+		var pr2: Dictionary = prisms[n]
+		var poly2: PackedVector2Array = pr2["poly"]
+		if poly2.size() != 4:
+			continue
+		var key2 := int(pr2["key"])
+		var cell2: Rect2i = pr2["cell"]
+		var sp2 := hotspot_at(spots, Vector2(cell2.position) + Vector2(cell2.size) * 0.5, cfg.neon_hotspot_radius_lots)
+		var h2 := float(pr2["h"])
+		if sp2 < 0 or h2 < cfg.neon_screen_min_h or key2 >= 7919 and key2 < 7919 + 64:
+			continue
+		var sh2k := CityShapeKit.pick(cfg, pr2)
+		var kind2 := -1 if sh2k.is_empty() else int(sh2k["kind"])
+		if not (kind2 in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND]) or CityMeshKit.hash01(key2, SALT + 13, 0) >= cfg.neon_roof_share:
+			continue
+		var col3 := _pick(h2, spots[sp2], CityMeshKit.hash01(key2, SALT + 14, 0))
+		var cc := (poly2[0] + poly2[1] + poly2[2] + poly2[3]) * 0.25
+		var ty := float(pr2["y0"]) + h2 + 0.12
+		var s2 := poly2[0].distance_to(poly2[1]) * 0.8 * float(pr2["taper"])
+		var bc := col3 * cfg.neon_screen_gain
+		bc.a = 1.0
+		quads.append({"pts": [Vector3(cc.x - s2 * 0.5, ty, cc.y - s2 * 0.5), Vector3(cc.x + s2 * 0.5, ty, cc.y - s2 * 0.5), Vector3(cc.x + s2 * 0.5, ty, cc.y + s2 * 0.5), Vector3(cc.x - s2 * 0.5, ty, cc.y + s2 * 0.5)],
+			"cols": [bc, bc, bc, bc], "phase": CityMeshKit.hash01(key2, SALT + 15, 0), "mode": 1})
 	return quads
+
+
+## The footprint of `poly` turned by the shape's quarter turns (the same turn CityMeshKit.instance_buffer applies).
+static func _rotated(poly: PackedVector2Array, shape: Dictionary) -> PackedVector2Array:
+	if shape.is_empty() or int(shape["rot"]) == 0:
+		return poly
+	var q := PackedVector2Array()
+	for ci in 4:
+		q.append(poly[(ci + int(shape["rot"])) % 4])
+	return q
+
+
+## The world x, z of unit-footprint point `p` (x, z in -0.5..0.5) of a building whose (turned) footprint is `rpoly`, at height share `yk` (the taper pulls it toward the centre).
+static func unit_to_world(rpoly: PackedVector2Array, p: Vector2, taper: float, yk: float) -> Vector2:
+	var e1 := rpoly[1] - rpoly[0]
+	var e3 := rpoly[3] - rpoly[0]
+	var o := rpoly[0] + (e1 + e3) * 0.5
+	if e1.cross(e3) < 0.0:
+		var t := e1
+		e1 = e3
+		e3 = t
+	var w := o + e1 * p.x + e3 * p.y
+	return o + (w - o) * lerpf(1.0, taper, clampf(yk, 0.0, 1.0))
+
+
+## Roof decoration of one building: a lit edge along the seen edges of stepped roofs (setback tiers), a green rooftop garden on some flat roofs (never pink), a bright tip on spires.
+static func _roof_lights(cfg: CityConfig, rpoly: PackedVector2Array, shape: Dictionary, key: int, y0: float, h: float, taper: float, hot: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var kind := -1 if shape.is_empty() else int(shape["kind"])
+	var roof := 0 if shape.is_empty() else int(shape["roof"])
+	var edge_cols: Array[Color] = [Color(0.45, 0.95, 1.0), Color(1.0, 0.95, 0.85), Color(1.0, 0.65, 0.25)]
+	var ec := edge_cols[int(CityMeshKit.hash01(key, SALT + 30, 0) * 3.0) % 3] * cfg.neon_edge_gain
+	ec.a = 1.0
+	if kind == CityShapeKit.Kind.SETBACK:
+		# Tier tops: (half extent, height share).
+		for tier: Array in [[0.37, 0.82], [0.25, 1.0]]:
+			var r: float = tier[0]
+			var yy := y0 + h * float(tier[1]) + 0.1
+			var yk: float = tier[1]
+			var corners: Array[Vector2] = []
+			for pp: Vector2 in [Vector2(-r, -r), Vector2(r, -r), Vector2(r, r), Vector2(-r, r)]:
+				corners.append(unit_to_world(rpoly, pp, taper, yk))
+			for i in 4:
+				var a := corners[i]
+				var b := corners[(i + 1) % 4]
+				var cen := (corners[0] + corners[2]) * 0.5
+				var nrm := (b - a).orthogonal().normalized()
+				if nrm.dot((a + b) * 0.5 - cen) < 0.0:
+					nrm = -nrm
+				if nrm.x < FACING and nrm.y < FACING:
+					continue
+				var w := nrm * cfg.neon_edge_bu
+				out.append({"pts": [Vector3(a.x, yy, a.y), Vector3(b.x, yy, b.y), Vector3(b.x - w.x, yy, b.y - w.y), Vector3(a.x - w.x, yy, a.y - w.y)], "cols": [ec, ec, ec, ec], "phase": 0.0, "mode": 0})
+	elif kind in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND] and h < cfg.neon_garden_max_h and h > 9.0 and CityMeshKit.hash01(key, SALT + 31, 0) < cfg.neon_garden_share and roof == 0:
+		var gcol := Color(0.30, 0.55, 0.06) * cfg.neon_garden_gain
+		gcol.a = 1.0
+		var yy2 := y0 + h + 0.14
+		var pts: Array = []
+		for pp: Vector2 in [Vector2(-0.34, -0.34), Vector2(0.34, -0.34), Vector2(0.34, 0.34), Vector2(-0.34, 0.34)]:
+			var wv := unit_to_world(rpoly, pp, taper, 1.0)
+			pts.append(Vector3(wv.x, yy2, wv.y))
+		out.append({"pts": pts, "cols": [gcol, gcol, gcol, gcol], "phase": 0.0, "mode": 0})
+	if roof == 1 and h >= cfg.shape_roof_tall_from:
+		# A bright tip on the spire so it catches light.
+		var tipc := Color(1.0, 0.97, 0.9) * 1.6
+		tipc.a = 1.0
+		var ap := unit_to_world(rpoly, Vector2.ZERO, taper, 1.0)
+		var ty := y0 + h * (1.0 + CityShapeKit.SPIRE_H) + 0.2
+		var r2 := 0.7
+		out.append({"pts": [Vector3(ap.x - r2, ty, ap.y - r2), Vector3(ap.x + r2, ty, ap.y - r2), Vector3(ap.x + r2, ty, ap.y + r2), Vector3(ap.x - r2, ty, ap.y + r2)], "cols": [tipc, tipc, tipc, tipc], "phase": 0.0, "mode": 0})
+	return out
 
 
 static func u2(key: int, e: int) -> float:
@@ -229,14 +350,14 @@ static func _lot_of(cfg: CityConfig, w: Vector2) -> Vector2:
 	return CityIsoCamera.world_to_lot(cfg, Vector3(w.x, 0.0, w.y))
 
 
-## A vertical quad on a wall: from `a` to `b` (world x, z), y from `y0` to `y1`; colour `c0` at the bottom, `c1` at the top; `lift` out along `nrm`. `screen` quads scroll in the shader.
-static func _wall_quad(a: Vector2, b: Vector2, nrm: Vector2, y0: float, y1: float, _ground: float, c0: Color, c1: Color, lift: float, _scale: float, phase: float, screen: bool = false) -> Dictionary:
+## A vertical quad on a wall: from `a` to `b` (world x, z), y from `y0` to `y1`; colour `c0` at the bottom, `c1` at the top; `lift` out along `nrm`. `mode`: 0 plain, 1 screen (content in the shader), 2 dithered glow (alpha = coverage).
+static func _wall_quad(a: Vector2, b: Vector2, nrm: Vector2, y0: float, y1: float, c0: Color, c1: Color, lift: float, phase: float, mode: int) -> Dictionary:
 	var o := nrm * (0.08 + lift)
 	return {"pts": [Vector3(a.x + o.x, y0, a.y + o.y), Vector3(b.x + o.x, y0, b.y + o.y), Vector3(b.x + o.x, y1, b.y + o.y), Vector3(a.x + o.x, y1, a.y + o.y)],
-		"cols": [c0, c0, c1, c1], "phase": phase, "screen": screen}
+		"cols": [c0, c0, c1, c1], "phase": phase, "mode": mode}
 
 
-## The neon mesh of `quads`: vertex colour = emission, UV = (0..1 across, 0..1 up), UV2.x = the scroll phase, UV2.y = 1 for a screen (scrolling bands), 0 for a plain glow.
+## The neon mesh of `quads`: vertex colour = emission (alpha = coverage in the dithered mode), UV = (0..1 across, 0..1 up), UV2.x = the scroll phase, UV2.y = the mode (0 plain, 1 screen, 2 dithered glow).
 static func mesh(quads: Array[Dictionary]) -> ArrayMesh:
 	if quads.is_empty():
 		return null
@@ -250,7 +371,7 @@ static func mesh(quads: Array[Dictionary]) -> ArrayMesh:
 			for i: int in tri:
 				st.set_color(cols[i])
 				st.set_uv(uvs[i])
-				st.set_uv2(Vector2(float(q["phase"]), 1.0 if bool(q["screen"]) else 0.0))
+				st.set_uv2(Vector2(float(q["phase"]), float(q["mode"])))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(pts[i])
 	return st.commit()

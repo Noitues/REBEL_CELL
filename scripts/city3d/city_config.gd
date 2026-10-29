@@ -451,12 +451,12 @@ extends Resource
 ## G1 round 10: building shape variety (CityShapeKit). Weights per territory ("" = the sprawl; the corporation id otherwise) over the kinds plain, setback, L, T, chamfered, rounded, cylinder, podium tower, slanted top
 ## (a kind below its least height is dropped); roof features (spire, antenna mast, rooftop units) shares for towers over `shape_roof_tall_from` BU (x spire, y mast, z units) and for low buildings (z units).
 @export var shape_weights: Dictionary = {
-	"": [0.50, 0.04, 0.16, 0.10, 0.10, 0.04, 0.02, 0.0, 0.04],
-	"meridian": [0.50, 0.04, 0.12, 0.08, 0.10, 0.06, 0.0, 0.04, 0.06],
-	"halcyon": [0.30, 0.20, 0.04, 0.04, 0.12, 0.14, 0.04, 0.10, 0.02],
-	"orbital": [0.25, 0.10, 0.0, 0.0, 0.06, 0.12, 0.20, 0.20, 0.07],
-	"rebel_cell": [0.50, 0.05, 0.20, 0.15, 0.06, 0.0, 0.0, 0.0, 0.04],
-	"solace": [0.45, 0.08, 0.10, 0.08, 0.12, 0.10, 0.02, 0.03, 0.02]}
+	"": [0.52, 0.06, 0.16, 0.10, 0.08, 0.04, 0.02, 0.0, 0.02],
+	"meridian": [0.56, 0.12, 0.12, 0.08, 0.06, 0.02, 0.0, 0.02, 0.02],
+	"halcyon": [0.54, 0.18, 0.04, 0.04, 0.06, 0.08, 0.02, 0.02, 0.02],
+	"orbital": [0.54, 0.10, 0.0, 0.0, 0.04, 0.08, 0.12, 0.08, 0.04],
+	"rebel_cell": [0.56, 0.10, 0.14, 0.10, 0.04, 0.0, 0.0, 0.0, 0.06],
+	"solace": [0.5, 0.10, 0.10, 0.08, 0.08, 0.08, 0.02, 0.02, 0.02]}
 @export var shape_roof_tall_from: float = 30.0
 ## G1 round 10: the city's neon (CityNeonKit): hotspots per territory, the least traffic share and building count at one, their spacing and radius (lots); the storefront strips (share of busy-street walls, height BU, gain);
 ## the hotspot screens (least building height, share of walls, gain), roof screens (share), wet streaks (length BU, gain) and the LED crowns of the tallest towers.
@@ -468,6 +468,17 @@ extends Resource
 @export var pocket_path_bu: float = 0.9
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
+## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
+@export var neon_spill_alpha: float = 0.9
+@export var neon_spill_len_bu: float = 14.0
+@export var neon_streak_alpha: float = 0.9
+@export var neon_cross_radius_lots: float = 4.5
+@export var neon_cross_alpha: float = 0.8
+@export var neon_edge_gain: float = 1.5
+@export var neon_edge_bu: float = 0.35
+@export var neon_garden_share: float = 0.12
+@export var neon_garden_max_h: float = 40.0
+@export var neon_garden_gain: float = 0.8
 @export var neon_hotspots_per_terr: int = 2
 @export var neon_hotspot_min_traffic: float = 0.6
 @export var neon_hotspot_min_built: int = 12
@@ -481,7 +492,7 @@ extends Resource
 @export var neon_strip_share: float = 0.3
 @export var neon_screen_gain: float = 1.0
 @export var neon_roof_share: float = 0.5
-@export var neon_streak_bu: float = 8.0
+@export var neon_streak_bu: float = 26.0
 @export var neon_streak_gain: float = 0.4
 @export var neon_crown_min_h: float = 50.0
 @export var neon_crown_share: float = 0.4

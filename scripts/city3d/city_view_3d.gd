@@ -1617,9 +1617,14 @@ func _build_lamps(m: CityModel) -> void:
 	var max_tr := 0.001
 	for st2: Dictionary in m.streets:
 		max_tr = maxf(max_tr, float(st2["traffic"]))
+	var mean_h := _local_mean_height(m, rect, gcfg.lamp_area_radius_lots)
 	var street_scale := {}
 	for st2: Dictionary in m.streets:
-		street_scale[st2["lot"]] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0))
+		var sl: Vector2i = st2["lot"]
+		var mh := float(mean_h.get(sl, 0.0))
+		# The surrounding buildings' mean height blends smoothly from the low-rise scale to 1 (never a hard edge).
+		var area := lerpf(gcfg.lamp_low_scale, 1.0, smoothstep(gcfg.lamp_area_h.x, gcfg.lamp_area_h.y, mh))
+		street_scale[sl] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0)) * area * gcfg.lamp_global_gain
 	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
 	var o := lot_world(Vector2(rect.position))
 	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))
@@ -1708,6 +1713,53 @@ func _build_pockets(m: CityModel) -> void:
 	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pocket_node.add_child(pm)
 	add_to_layer(&"props", pocket_node)
+
+
+## The mean height (BU) of the buildings within `radius` lots of each street lot (lot -> float), a box blur of the per-lot tallest roof: the local building height the lamp scale reads.
+func _local_mean_height(m: CityModel, rect: Rect2i, radius: int) -> Dictionary:
+	var w := rect.size.x
+	var hh := rect.size.y
+	var sum := PackedFloat32Array()
+	var cnt := PackedFloat32Array()
+	sum.resize(w * hh)
+	cnt.resize(w * hh)
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := float(pr["y0"]) + float(pr["h"])
+		for yy in range(maxi(cell.position.y, rect.position.y), mini(cell.end.y, rect.end.y)):
+			for xx in range(maxi(cell.position.x, rect.position.x), mini(cell.end.x, rect.end.x)):
+				var i := (yy - rect.position.y) * w + (xx - rect.position.x)
+				sum[i] = maxf(sum[i], top)
+				cnt[i] = 1.0
+	# Separable box blur of sum and count.
+	for pass_i in 2:
+		var ns := PackedFloat32Array()
+		var nc := PackedFloat32Array()
+		ns.resize(w * hh)
+		nc.resize(w * hh)
+		for y in hh:
+			for x in w:
+				var a := 0.0
+				var b := 0.0
+				for d in range(-radius, radius + 1):
+					var xx2 := x + d if pass_i == 0 else x
+					var yy2 := y if pass_i == 0 else y + d
+					if xx2 < 0 or yy2 < 0 or xx2 >= w or yy2 >= hh:
+						continue
+					a += sum[yy2 * w + xx2]
+					b += cnt[yy2 * w + xx2]
+				ns[y * w + x] = a
+				nc[y * w + x] = b
+		sum = ns
+		cnt = nc
+	var out := {}
+	for st: Dictionary in m.streets:
+		var l: Vector2i = st["lot"]
+		if not rect.has_point(l):
+			continue
+		var i2 := (l.y - rect.position.y) * w + (l.x - rect.position.x)
+		out[l] = sum[i2] / cnt[i2] if cnt[i2] > 0.5 else 0.0
+	return out
 
 
 ## G1 round 10: the city's neon (CityNeonKit): hotspot screens, storefront glow, wet streaks, LED crowns, as one emissive mesh that keeps its colour through the grade (the neon class tag).

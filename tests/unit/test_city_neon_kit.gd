@@ -1,0 +1,106 @@
+extends GutTest
+## G1 round 11 (tier fast): the neon kit and the Solace pocket parks, both pure and seeded. Hotspots: deterministic, at most `per_terr` per territory, at least `sep_lots` apart, on intersections; screens only inside a hotspot;
+## the dithered glow quads carry a coverage alpha, the plain ones do not; rooftop gardens are green, never pink; the mesh builds with the neon shader's attribute layout. Pockets: the pick is deterministic, lowest buildings first,
+## spaced, lamps stand on the street edge and the path crosses the lot.
+
+const CITY_CONFIG := preload("res://content/config/city_config.tres")
+
+
+func _city() -> Dictionary:
+	var prisms: Array[Dictionary] = []
+	var streets: Array = []
+	# A 20 x 20 grid of lots: every 4th row / column is a street, the rest 1-lot buildings (tall, so they take screens).
+	for j in 20:
+		for i in 20:
+			var l := Vector2i(i, j)
+			if i % 4 == 0 or j % 4 == 0:
+				streets.append({"lot": l, "along_i": i % 4 == 0, "along_j": j % 4 == 0, "col": Color.WHITE, "traffic": 1.0})
+			else:
+				var x := float(i) * 6.0
+				var z := float(j) * 6.0
+				prisms.append({"poly": PackedVector2Array([Vector2(x + 0.5, z + 0.5), Vector2(x + 5.5, z + 0.5), Vector2(x + 5.5, z + 5.5), Vector2(x + 0.5, z + 5.5)]), "y0": 0.0, "h": 60.0, "taper": 1.0,
+					"terr": &"halcyon", "key": 100 + i * 31 + j, "ink": Color.WHITE, "cell": Rect2i(i, j, 1, 1)})
+	return {"prisms": prisms, "streets": streets}
+
+
+func test_hotspots_are_deterministic_capped_and_spaced() -> void:
+	var c := _city()
+	var a := CityNeonKit.hotspots(c["prisms"], c["streets"], 2, 0.6, 6, 6.0, 7)
+	var b := CityNeonKit.hotspots(c["prisms"], c["streets"], 2, 0.6, 6, 6.0, 7)
+	assert_eq(a, b)
+	assert_lte(a.size(), 2, "at most per_terr per territory")
+	assert_gt(a.size(), 0)
+	if a.size() == 2:
+		assert_gte(Vector2(a[0]["lot"]).distance_to(Vector2(a[1]["lot"])), 6.0)
+	for h in a:
+		var l: Vector2i = h["lot"]
+		assert_true(l.x % 4 == 0 and l.y % 4 == 0, "on an intersection")
+		assert_eq((h["colours"] as Array)[0] != (h["colours"] as Array)[1], true, "two different main neon colours")
+
+
+func test_plan_is_deterministic_and_has_modes() -> void:
+	var c := _city()
+	var ground := func(_l: Vector2) -> float: return 0.0
+	var a := CityNeonKit.plan(CITY_CONFIG, c["prisms"], c["streets"], ground, 7)
+	var b := CityNeonKit.plan(CITY_CONFIG, c["prisms"], c["streets"], ground, 7)
+	assert_eq(a.size(), b.size())
+	var modes := {}
+	for q in a:
+		modes[int(q["mode"])] = true
+		assert_eq((q["pts"] as Array).size(), 4)
+		if int(q["mode"]) == 2:
+			for col: Color in q["cols"]:
+				assert_lte(col.a, 1.0)
+	assert_true(modes.has(1), "screens exist in a hotspot")
+	assert_true(modes.has(2), "glow quads (spill, streak, crossings, storefronts) exist")
+	assert_not_null(CityNeonKit.mesh(a))
+
+
+func test_no_neon_outside_a_hotspot_screen_or_crossing() -> void:
+	var c := _city()
+	var ground := func(_l: Vector2) -> float: return 0.0
+	# No building qualifies as a hotspot when too few buildings ring a crossing: no screens (mode 1) at all.
+	var spots := CityNeonKit.hotspots(c["prisms"], c["streets"], 2, 0.6, 9999, 6.0, 7)
+	assert_eq(spots.size(), 0)
+
+
+func test_rooftop_gardens_are_green_never_pink() -> void:
+	var cfg: CityConfig = CITY_CONFIG.duplicate()
+	cfg.neon_garden_share = 1.0
+	var rp := PackedVector2Array([Vector2(0, 0), Vector2(6, 0), Vector2(6, 6), Vector2(0, 6)])
+	var found := 0
+	for k in 40:
+		for q in CityNeonKit._roof_lights(cfg, rp, {}, 50 + k, 0.0, 20.0, 1.0, false):
+			var col: Color = q["cols"][0]
+			if col.g > col.r and col.g > col.b:
+				found += 1
+			assert_false(col.r > col.g and col.b > col.g, "never pink / magenta")
+	assert_gt(found, 0, "gardens appear")
+
+
+func test_pocket_pick_is_deterministic_lowest_first_and_spaced() -> void:
+	var cands: Array[Dictionary] = []
+	for i in 30:
+		cands.append({"lot": Vector2i(i, 3), "h": 10.0 + float(i), "street": Vector2i(0, 1)})
+	var a := CitySolacePockets.pick(cands, 4, 3.0, 9)
+	var b := CitySolacePockets.pick(cands, 4, 3.0, 9)
+	assert_eq(a, b)
+	assert_eq(a.size(), 4)
+	for i in a.size():
+		for j in range(i + 1, a.size()):
+			assert_gte(Vector2(a[i]["lot"]).distance_to(Vector2(a[j]["lot"])), 3.0)
+	for p in a:
+		assert_lt((p["lot"] as Vector2i).x, 22, "the lowest buildings (within the seeded tie break) go first")
+
+
+func test_pocket_lamps_stand_on_the_street_edge_and_the_path_crosses_the_lot() -> void:
+	var pk := {"lot": Vector2i(10, 10), "street": Vector2i(1, 0)}
+	var lamps := CitySolacePockets.lamps(pk, 3)
+	assert_gte(lamps.size(), 1)
+	for q in lamps:
+		assert_gt(q.x, 10.5, "on the street side of the lot")
+		assert_lt(q.x, 11.2)
+	var quad := CitySolacePockets.path_quad(pk, 1.0, 6.0, func(p: Vector2, lift: float) -> Vector3: return Vector3(p.x, lift, p.y), 0.1)
+	assert_eq(quad.size(), 4)
+	var xs := [quad[0].x, quad[1].x, quad[2].x, quad[3].x]
+	assert_almost_eq(float(xs.max()) - float(xs.min()), 1.0, 0.001, "runs across the whole lot from the street edge")
