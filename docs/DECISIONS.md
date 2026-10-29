@@ -10832,3 +10832,29 @@ Source: `docs/design/v2/campaign_m8/` (17 checks; earlier selftests pass). The a
    - The runner-up was one number instead of two (PURGE 43, the rest unchanged): okay 13.5 %, but careful ≈ okay and
      not monotone.
    - A failed breach costs only INFECTED and time, so breach odds alone cannot set campaign loss.
+
+## 2026-10-29 v2 critic round 7 (38/60; ceiling 49): text fixed, five changes put to the designer
+Scores by round: 34, 35, 35, 36, 38, 37, 38. Review: `docs/design/_reviews/REVIEW_V2_R7.md`.
+1. **Fixed (text):**
+   - fall timing in §7.2 and §7.4 (DOWN falls at the next raid's start);
+   - Rank in §4.2 points to §5.3;
+   - one star-threshold list;
+   - PURGE hit 35 throughout;
+   - the §7 intro no longer says it describes the code as shipped;
+   - M8 numbers: deaths 1.7 including breaches, 7.6 raids, first Rank 3 at about attempt 10, clean 15 %;
+   - stale port-list targets.
+2. **Critic's 5 changes (not applied; put to the designer):**
+   1. Make home hits answerable: print candidate ROUTE types in PLAN, and let a sentry on the last owned Site before
+      home guard home. Targets: home hit 40-60 %, clean 30-40 %.
+   2. Send fight skill and hungry routing into the raid: Elite and Rack defense cards are dealt into the next raid
+      hand, stars lean to defense cards and DOSEs, and the campaign runs with good-player pools (good should lose at
+      least 3 points less than okay).
+   3. Rank-up becomes a choice from the §5.3 list (a socket, a slice refit, an upgraded station card), and wounds fire.
+   4. Cut double counts:
+      - SPREAD only spends DOSEs;
+      - fold Hold into SET;
+      - one jack-out point;
+      - one effect per layer per Exploit;
+      - one Trigger reach rule with the boss climax retuned.
+   5. Nodes get one raid effect each with existing verbs (the Firewall Relay blocks the first beam of one type, a
+      Safehouse keeps its station card in hand, the Proxy Relay takes 1 off a home hit).

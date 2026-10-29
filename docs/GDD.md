@@ -241,8 +241,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
-- Each fight also draws 3 challenges, each worth +1 star: at most 1 slice broken, Trigger hits on units, kill the
-  Adjuster, or take at most 1 pip. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
+- Each fight also draws 3 challenges, each worth +1 star, from the four in the list
+  below. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
   **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
   players already survive about 89 % with jack out.) - **The four challenges (M7, okay / good met rates, unchased):** at most 2 slices broken (37 / 44 %), take at most 1
   pip (28 / 35 %), 4+ Trigger hits on units (43 / 45 %), 5+ damage to the Adjuster or kill it (39 / 38 %; Adjuster
@@ -357,7 +357,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Completion:**
   - The operative returns to full HP and keeps their deck, Firmware and Daemons.
   - Cycles convert to Schematics at 40:1 (Racks are the Schematics source; Cycles are for the run's shops).
-  - Rank +1 for street netruns and re-takes.
+  - Rank +1 if the clear counts for Rank (§5.3: the operative's highest open tier).
 - **Reclaim:** reclaiming a TAKEN Site is a single fight with tiny rewards and no Rank check. It counts toward the raid
   cadence.
 - **The Virus Site** plays a 9-layer culture-garden run: 4 layers outside, 5 inside. The target is the Exploit Rack.
@@ -405,7 +405,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Bands:** COOL 0-24, NOTICED 25-49, FLAGGED 50-74, HUNTED 75-99, PURGE 100 (ICE 17: 90).
 - **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
   re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
-  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 25.
+  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 35.
 - **One band table** (the only place band effects live; §4.3 and §7 point here):
 
 | Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
@@ -517,7 +517,7 @@ Rewards offer choices along these axes, not flat stat increases.
 
 Solace's raid. It is a card-planned defense of your Sites against lines from the Genome Core, and every outcome is
 exact before you commit (**locked**: preview = result). The rules live in `scripts/core/solace_tide_*.gd` and the
-tide keys in `campaign_config.tres`. This section describes them as they ship. The raid design pass owns raid
+tide keys in `campaign_config.tres`. This section describes the v2 rules; the code still has some old ones (§13.12 port list). The raid design pass owns raid
 frequency and difficulty.
 
 ### 7.1 When raids fire
@@ -586,7 +586,7 @@ frequency and difficulty.
   the campaign is lost.
 
 ### 7.4 INFECTED, DOSE, SPREAD
-- **SPREAD** runs at the start of every raid after the first (DOWN Sites now fall at the close, §3.3):
+- **SPREAD** runs at the start of every raid after the first (DOWN Sites still DOWN at this raid's start fall first, §3.3):
   - if 2 or more Sites were lost since the last raid, +1 INFECTED.
   - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
 - **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun and
@@ -843,16 +843,16 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
 - Fastest possible campaign: 8 runs (a floor). Average: about 15 runs, about 4 h.
-- About 3-4 raids on the old 8-run fast path and about 10.7 on average (M6): raids come every 13 Heat gained (§7.1); a MAJOR
+- About 3-4 raids on the old 8-run fast path and about 7.6 on average (M8): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
 - **Campaign loss and length (M8 campaign sim with every 2026-10-29 rule; 1000 campaigns per mode, 50 % spend, Racks
   16 / 28 / 47 / 80):** okay play loses 12.7 % (breached 10.6, city lost 2.1) and wins in about 15.6 runs (median
   13); careful 11.1 % < okay 12.7 % < hungry 14.5 %. At 25 / 75 % spend okay loses 9.7 / 20.9 %. The fastest win is 10
-  runs (the 8-run floor holds). Deaths are rare (about 0.6 per campaign): the raid is now the main source of loss.
+  runs (the 8-run floor holds). Deaths are about 1.7 per campaign, failed breaches included; raids cause about 83 % of campaign loss.
 - **Breach survival** (T4 veteran, okay, 7-fight ladder): 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8).
 - **Still weak (§13.16):** hungry routing wins nothing over okay (the Elite and layer-4 chips are a buff both take);
-  Rank 3 never binds the breach (first Rank 3 at about attempt 4); COOL is about neutral.
+  Rank 3 never binds the breach (first Rank 3 at about attempt 10, M8); COOL is about neutral.
 - **Home is hit in about 3 raids of 4** (two sealed lines of distinct types against 2 sentries). Kept: a third sentry
   does not change it (the hand rarely holds a third matching GUARD), and making sealed B a STREET flattens okay vs
   hungry. The ghost and home repair are the home's answer.
@@ -911,8 +911,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
     no Bloom nudge; raids by Heat gained (R 13) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
     MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
     Round-5 additions: config `solace_tide_hand_base` / `hand_heat` (hand 4 growing with Heat) → fixed 5; config PURGE
-    home hit 43 → 25 and HUNTED 29 → 25; clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
-    Round-6 additions: config Cycles 10:1 → 40:1; Rack Schematics 10/17/29/50 → 22/38/66/112; `elite_heat` 1 → 2;
+    home hit 43 → 35 and HUNTED 29 (unchanged); clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
+    Round-6 additions: config Cycles 10:1 → 40:1; Rack Schematics 10/17/29/50 → 16/28/47/80; Adjuster HP 12 at T3 / T4; breach waves T4 full ring; `elite_heat` 1 → 2;
     COOL 7 → 10; the M6 fall rule and clean rule; the T3 launch; the run HP rank reward is retired
     (the §11.5 veteran rows still carry 31 / 32 / 33 from B1); the waves_e12 prototype still draws Jammer / Ring / shield.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
@@ -922,7 +922,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
     into the Heat model.
 15. **Campaign pacing and the economy:** set (M4, §11.7). Still a model: Cycles spent do not strengthen the deck in the
     sim, so the 75 %-spend loss is overstated; the intended path is a player plan, not a rule.
-16. **Weak campaign links (M6):** clean defense fixed (41 %); still open: a hungry-only reward (the Elite and layer-4
+16. **Weak campaign links (M6):** clean defense 15 % of raids (M8, clean ≤ 1 DOWN); still open: a hungry-only reward (the Elite and layer-4
     chips buff every route), Rank as a gate (it is a reward ladder in practice), and the sim's Rank has no cap.
 
 ---
