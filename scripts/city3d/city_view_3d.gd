@@ -1571,7 +1571,14 @@ func _build_land(m: CityModel) -> void:
 	land = MeshInstance3D.new()
 	land.name = "OuterLand"
 	land.mesh = mesh
-	land.material_override = _ground_mat  # CITY-A2 r2: the city's own ground material (day ramp, spill): one surface, one tone
+	if art_look and cfg.corp_color_on and cfg.r6_look and cfg.r6_bay_on:
+		# Round 34 (designer: the land past the city is the bay): the OuterLand expanse draws as opaque deep water in the river's blue family.
+		var bm := CityMaterials.ground(cfg, false)
+		bm.set_shader_parameter(&"bay", Vector4(cfg.r6_bay.r, cfg.r6_bay.g, cfg.r6_bay.b, 1.0))
+		bm.set_shader_parameter(&"bay_var", cfg.r6_bay_var)
+		land.material_override = bm
+	else:
+		land.material_override = _ground_mat  # CITY-A2 r2: the city's own ground material (day ramp, spill): one surface, one tone
 	land.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	land.visible = _outer_ground_on

@@ -1000,7 +1000,11 @@ extends Resource
 ## Round 30: the open sea plane / void under the bay (deep water, not the land multiplier).
 ## Round 31: the seabed blue (display colour after the ground multiplier), the height under which the land blends to it and the blend span (BU).
 @export var r6_seabed_on: bool = true
-@export var r6_land_mul: Color = Color(0.55, 0.62, 0.55)
+@export var r6_land_mul: Color = Color(1.0, 1.0, 1.0)
+## Round 34: the bay (the OuterLand expanse as water): on, the open-water colour (the river's blue, a little deeper), the variation (x low-frequency, y ripple).
+@export var r6_bay_on: bool = true
+@export var r6_bay: Color = Color(0.07, 0.19, 0.47)
+@export var r6_bay_var: Vector2 = Vector2(0.22, 0.05)
 @export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
 @export var r6_seabed_from: float = 3.0
 @export var r6_seabed_span: float = 2.0
