@@ -1027,6 +1027,9 @@ extends Resource
 @export var r6_avenue_half_lots: float = 0.4
 @export var r6_avenue_core_half_lots: float = 0.17
 @export var r6_avenue_core_cap: float = 1.05
+## Round 36: pieces per lot along an avenue (the band follows the ground) and its lift over the highest ground under it (BU).
+@export var r6_avenue_sub: int = 4
+@export var r6_avenue_lift: float = 0.3
 @export var r6_avenue_palette: Array[Color] = [Color(0.05, 1.0, 0.25), Color(0.0, 0.8, 1.0), Color(0.30, 0.22, 1.0), Color(1.0, 0.6, 0.0)]
 @export var r6_avenue_core_gain: float = 1.0
 @export var r6_avenue_halo_gain: float = 0.6

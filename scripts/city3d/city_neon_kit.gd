@@ -602,28 +602,33 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 			var c := Vector2(l) + Vector2(0.5, 0.5)
 			var dr := Vector2(0, 1) if along_i else Vector2(1, 0)
 			var lt := Vector2(1, 0) if along_i else Vector2(0, 1)
-			var gy := float(ground.call(c)) + 0.12
 			var core_hw := cfg.r6_avenue_core_half_lots
 			var halo_hw := cfg.r6_avenue_half_lots
-			var e := 0.505  # a hair past the lot edge: the line is continuous through the lots and the crossings
-			var pts: Array = []
-			for v: Vector2 in [c - dr * e - lt * core_hw, c + dr * e - lt * core_hw, c + dr * e + lt * core_hw, c - dr * e + lt * core_hw]:
-				pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
 			var core := col * cfg.r6_avenue_core_gain
 			var mx := maxf(core.r, maxf(core.g, core.b))
 			if mx > cfg.r6_avenue_core_cap:
 				core = core * (cfg.r6_avenue_core_cap / mx)  # keep the hue through the tone map
 			core.a = 1.0
-			out.append({"pts": pts, "cols": [core, core, core, core], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
-			# The halo: two additive gradient quads, black at the outer edge to the colour at the core (the soft glow of the line).
 			var hc := col * cfg.r6_avenue_halo_gain
 			hc.a = 1.0
 			var zc := Color(0, 0, 0, 1)
-			for sd in [-1.0, 1.0]:
-				var hp: Array = []
-				for v: Vector2 in [c - dr * e + lt * halo_hw * sd, c + dr * e + lt * halo_hw * sd, c + dr * e + lt * core_hw * sd, c - dr * e + lt * core_hw * sd]:
-					hp.append(CityIsoCamera.lot_to_world(cfg, v, gy - 0.02))
-				out.append({"pts": hp, "cols": [zc, zc, hc, hc], "phase": 0.0, "mode": 3, "cat": "avenue_strip", "lot": l})
+			# Round 36: the strip follows the ground: `cfg.r6_avenue_sub` pieces per lot, each end at the highest ground under the band's width (so a rise or a kerb can never poke through) plus a small constant offset.
+			var nsub := maxi(cfg.r6_avenue_sub, 1)
+			for q in nsub:
+				var t0 := -0.505 + 1.01 * float(q) / float(nsub)
+				var t1 := -0.505 + 1.01 * float(q + 1) / float(nsub)
+				var h0 := _band_ground(ground, c + dr * t0, lt, halo_hw) + cfg.r6_avenue_lift
+				var h1 := _band_ground(ground, c + dr * t1, lt, halo_hw) + cfg.r6_avenue_lift
+				var pts: Array = []
+				for vv: Array in [[t0, -core_hw, h0], [t1, -core_hw, h1], [t1, core_hw, h1], [t0, core_hw, h0]]:
+					pts.append(CityIsoCamera.lot_to_world(cfg, c + dr * float(vv[0]) + lt * float(vv[1]), float(vv[2])))
+				out.append({"pts": pts, "cols": [core, core, core, core], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
+				# The halo: two additive gradient quads, black at the outer edge to the colour at the core (the soft glow of the line).
+				for sd in [-1.0, 1.0]:
+					var hp: Array = []
+					for vv: Array in [[t0, halo_hw * sd, h0 - 0.02], [t1, halo_hw * sd, h1 - 0.02], [t1, core_hw * sd, h1 - 0.02], [t0, core_hw * sd, h0 - 0.02]]:
+						hp.append(CityIsoCamera.lot_to_world(cfg, c + dr * float(vv[0]) + lt * float(vv[1]), float(vv[2])))
+					out.append({"pts": hp, "cols": [zc, zc, hc, hc], "phase": 0.0, "mode": 3, "cat": "avenue_strip", "lot": l})
 	return out
 
 
@@ -631,11 +636,21 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 static func _open_run(built: Dictionary, by_lot: Dictionary, l: Vector2i) -> bool:
 	if _built_around(built, l) >= 2:
 		return false
+	# Round 36: a real open run is 3 or more lots: this lot AND at least two street neighbours have fewer than two buildings around them (a one- or two-lot gap is bridged).
+	var open_n := 0
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		var q: Vector2i = l + d
 		if by_lot.has(q) and _built_around(built, q) < 2:
-			return true
-	return false
+			open_n += 1
+	return open_n >= 2
+
+
+## The highest ground height (BU) across a band of half width `half` lots (perpendicular `lt`) at lot point `at`.
+static func _band_ground(ground: Callable, at: Vector2, lt: Vector2, half: float) -> float:
+	var h := -INF
+	for k in [-1.0, 0.0, 1.0]:
+		h = maxf(h, float(ground.call(at + lt * half * k)))
+	return h
 
 
 static func _built_around(built: Dictionary, l: Vector2i) -> int:
