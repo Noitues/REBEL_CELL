@@ -48,8 +48,6 @@ static func lamps(streets: Array, plazas: Array, is_river: Callable, is_water: C
 		var lat := Vector2(1.0, 0.0) if ai else Vector2(0.0, 1.0)
 		var dir := Vector2(0.0, 1.0) if ai else Vector2(1.0, 0.0)
 		var bridge := bool(is_river.call(l.x, l.y))
-		if not open_ok and bridge and not _built_near(built, plaza_at, l, BRIDGE_REACH):
-			continue
 		for sd in [-1.0, 1.0]:
 			var nb := Vector2i(l.x + int(sd * lat.x), l.y + int(sd * lat.y))
 			if not open_ok and not bridge and not (built.has(nb) or plaza_at.has(nb)):
@@ -74,6 +72,15 @@ static func lamps(streets: Array, plazas: Array, is_river: Callable, is_water: C
 				var q3 := Vector2(pl.x + 0.5, pl.y + 0.5) + Vector2(d) * (0.5 - EDGE_IN)
 				out[_key(q3)] = q3
 	return _sorted(out)
+
+
+## Placement audit: the lamps of `lamp_lots` that do not stand on a street lot (`street_lots`: lot -> true; a lamp on the kerb of a street lot or just outside the lot edge on the neighbouring street lot is fine). Returns the offending lamps.
+static func audit(lamp_lots: PackedVector2Array, street_lots: Dictionary) -> PackedVector2Array:
+	var bad := PackedVector2Array()
+	for q in lamp_lots:
+		if not street_lots.has(Vector2i(floori(q.x), floori(q.y))):
+			bad.append(q)
+	return bad
 
 
 ## The highway zone: `lots` (the lots under elevated roads and their ramps) grown by `reach` lots, as a lot -> true dictionary. No streetlight stands in it.

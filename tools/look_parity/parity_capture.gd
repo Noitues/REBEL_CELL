@@ -16,6 +16,7 @@ const CEN := Vector2(722.0, 500.0)
 var _seed := SEED
 var _lot := Vector2(-99999.0, 0.0)
 var _hide: Array[String] = []
+var _dump_tree := false
 var _zoom := ZOOM
 var _cen := CEN
 const PERF_WARMUP := 60
@@ -69,6 +70,8 @@ func _ready() -> void:
 			(load("res://content/config/city_config.tres") as Resource).set(kvs[0], float(kvs[1]) if kvs[1] != "false" and kvs[1] != "true" else (kvs[1] == "true"))
 		elif a.begins_with("--hide="):
 			_hide.append(a.trim_prefix("--hide="))
+		elif a == "--dump-tree":
+			_dump_tree = true
 		elif a == "--no-holo":
 			(load("res://content/config/city_config.tres") as Resource).set("neon_holo_share", 0.0)
 		elif a.begins_with("--seed="):
@@ -175,7 +178,17 @@ func _run() -> void:
 	for c in hidden:
 		c.visible = false
 	var v: CityView3D = city.view3d
+	if _dump_tree:
+		var f := FileAccess.open(_out + "/tree.txt", FileAccess.WRITE)
+		_dump(v, f, 0)
+		f.store_line("=== HQ ===")
+		_dump2(_hq, f, 0)
+		f.close()
 	for hn in _hide:
+		if hn.begins_with("all:"):
+			for hc in v.find_children(hn.trim_prefix("all:"), "Node3D", true, false):
+				(hc as Node3D).visible = false
+			continue
 		var hparts := hn.split("/")
 		var hnode := v.find_child(hparts[0], true, false)
 		if hnode != null and hparts.size() > 1:
@@ -328,3 +341,22 @@ func _print_river(v: CityView3D) -> void:
 					t += " %d:%s%.2f" % [ii, "R" if ras.is_river(ii, j) else ("W" if ras.is_water(ii, j) else "."), plan.terrain.height_at(ii + 0.5, j + 0.5)]
 				print("RIVER transect j=%d:%s" % [j, t])
 				break
+
+
+func _dump(n: Node, f: FileAccess, d: int) -> void:
+	if d > 6:
+		return
+	var extra := ""
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		extra = " mesh=%s aabb=%s" % [(n as MeshInstance3D).mesh.get_class(), (n as MeshInstance3D).mesh.get_aabb()]
+	f.store_line("%s%s (%s) vis=%s%s" % ["  ".repeat(d), n.name, n.get_class(), str((n as Node3D).visible) if n is Node3D else "-", extra])
+	for c in n.get_children():
+		_dump(c, f, d + 1)
+
+
+func _dump2(n: Node, f: FileAccess, d: int) -> void:
+	if d > 4 or n is SubViewport:
+		return
+	f.store_line("%s%s (%s) vis=%s" % ["  ".repeat(d), n.name, n.get_class(), str((n as CanvasItem).visible) if n is CanvasItem else "-"])
+	for c in n.get_children():
+		_dump2(c, f, d + 1)

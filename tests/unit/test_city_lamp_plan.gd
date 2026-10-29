@@ -95,10 +95,13 @@ func test_bridge_belongs_to_a_street_and_no_quay() -> void:
 	for q in lamps:
 		if q.y >= 12.0 and q.y < 18.0:
 			on_bridge += 1
-	assert_gt(on_bridge, 0, "a bridge between built ends carries street lamps (one per lot, alternating sides)")
+	assert_eq(on_bridge, 12, "a bridge carries a string of lamps: 2 per lot on each of both rails")
 	var far := CityLampPlan.lamps(streets, [], is_river, _no, 1, {Vector2i(6, 0): true}, 1)
+	var rails := {}
 	for q in far:
-		assert_false(q.y >= 12.0 and q.y < 18.0, "a bridge far from any building carries no lamp")
+		if q.y >= 12.0 and q.y < 18.0:
+			rails[snappedf(q.x, 0.01)] = true
+	assert_eq(rails.size(), 2, "both rails, even far from buildings: a bridge that carries a street is lit")
 
 
 func test_plaza_edges_are_sparse_and_need_a_building() -> void:

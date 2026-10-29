@@ -52,7 +52,8 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 		_roads(ctx, acc)
 		_flyovers(ctx, acc)
 		_rails(ctx, acc)
-		_walls(ctx, acc)
+		if cfg.a2_walls_draw:
+			_walls(ctx, acc)
 		_port(ctx, acc)
 		_undercity(ctx, acc)
 		out["hidden"] = ctx.hidden

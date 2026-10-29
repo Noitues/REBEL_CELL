@@ -1625,6 +1625,9 @@ func _build_lamps(m: CityModel) -> void:
 		# The surrounding buildings' mean height blends smoothly from the low-rise scale to 1 (never a hard edge).
 		var area := lerpf(gcfg.lamp_low_scale, gcfg.lamp_high_scale, smoothstep(gcfg.lamp_area_h.x, gcfg.lamp_area_h.y, mh))
 		street_scale[sl] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0)) * area * gcfg.lamp_global_gain
+		if ras != null and ras.is_river(sl.x, sl.y):
+			# A bridge's lamp string is always the full warm amber, whatever the buildings round it.
+			street_scale[sl] = gcfg.lamp_global_gain
 	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
 	var o := lot_world(Vector2(rect.position))
 	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))

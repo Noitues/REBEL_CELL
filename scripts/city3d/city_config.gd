@@ -509,7 +509,7 @@ extends Resource
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
-@export var neon_hotspots_per_terr: int = 3
+@export var neon_hotspots_per_terr: int = 1
 @export var neon_hotspot_min_traffic: float = 0.6
 @export var neon_hotspot_min_built: int = 9
 @export var neon_hotspot_sep_lots: float = 9.0
@@ -517,7 +517,7 @@ extends Resource
 @export var neon_store_share: float = 0.55
 @export var neon_store_h_bu: float = 2.4
 @export var neon_store_gain: float = 0.6
-@export var neon_screen_min_h: float = 18.0
+@export var neon_screen_min_h: float = 12.0
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
 @export var neon_screen_gain: float = 1.25
@@ -990,6 +990,8 @@ extends Resource
 @export var a2_wall_h_bu: float = 2.5
 @export var a2_wall_half_bu: float = 0.25
 @export var a2_wall_color: Color = Color(0.16, 0.16, 0.20)
+## G1 round 15: the corporate district walls are not drawn (a lit brown arc through the core at the plan camera; the walls are plan flavour, not part of the raid view).
+@export var a2_walls_draw: bool = false
 @export var a2_gate_gap_m: float = 160.0
 @export var a2_checkpoint_box: Vector3 = Vector3(2.0, 2.0, 2.2)
 @export var a2_entrance_box: Vector3 = Vector3(1.0, 1.0, 0.6)

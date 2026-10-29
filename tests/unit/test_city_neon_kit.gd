@@ -160,3 +160,38 @@ func test_default_holo_threshold_is_below_the_tallest_real_building() -> void:
 		if int(q["mode"]) == 4:
 			holos += 1
 	assert_gt(holos, 0, "a 45 BU tower with the default threshold carries a holo")
+
+
+func test_placement_audit_catches_a_misplaced_quad() -> void:
+	var c := _city()
+	var q: Array[Dictionary] = [{"pts": [Vector3(500, 10, 500), Vector3(501, 10, 500), Vector3(501, 12, 500), Vector3(500, 12, 500)], "cols": [], "mode": 1, "cat": "screen", "own": 0, "face": Vector2(1, 0)},
+		{"pts": [Vector3(0, 1, 0), Vector3(1, 1, 0), Vector3(1, 2, 0), Vector3(0, 2, 0)], "cols": [], "mode": 4, "cat": "holo", "own": 0}]
+	var r := CityNeonKit.audit(CITY_CONFIG, c["prisms"], c["streets"], q)
+	assert_gt(r["total"], 1, "a screen far off its building and a holo below the roof are both caught")
+
+
+func test_placement_audit_real_cities() -> void:
+	for sd in [1, 3]:
+		var m := CityModel.build(CITY_CONFIG, sd)
+		var ground := func(l: Vector2) -> float: return m.ground_at(l)
+		var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, ground, sd)
+		var r := CityNeonKit.audit(CITY_CONFIG, m.prisms, m.streets, q)
+		gut.p("seed %d neon audit: %s (%d quads)" % [sd, str(r["counts"]), q.size()])
+		assert_eq(r["total"], 0, "seed %d violations: %s" % [sd, str(r["list"])])
+		var streets := {}
+		for s: Dictionary in m.streets:
+			streets[s["lot"]] = true
+		var plan := CityPlan.for_seed(sd)
+		var ras: CityA2Raster = plan.a2
+		var is_river := func(i: int, j: int) -> bool: return ras != null and ras.is_river(i, j)
+		var built := {}
+		for pr: Dictionary in m.prisms:
+			var bc: Rect2i = pr["cell"]
+			for yy in range(bc.position.y, bc.end.y):
+				for xx in range(bc.position.x, bc.end.x):
+					built[Vector2i(xx, yy)] = true
+		var plazas: Array = []
+		for pz: Dictionary in m.plazas:
+			plazas.append(pz["lot"])
+		var lamps := CityLampPlan.lamps(m.streets, plazas, is_river, func(_i: int, _j: int) -> bool: return false, 2, built, sd, 0)
+		assert_eq(CityLampPlan.audit(lamps, streets).size(), 0, "seed %d: every lamp stands on a street lot" % sd)

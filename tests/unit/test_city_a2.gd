@@ -193,6 +193,9 @@ func test_features_are_deterministic_and_complete() -> void:
 	var b := CityA2Features.build(CITY_CONFIG, plan)
 	for k: String in CityA2Features.ORDER:
 		var pa: Dictionary = a["parts"][k]
+		if k == "walls" and not CITY_CONFIG.a2_walls_draw:
+			assert_eq(int(pa["quads"]), 0, "district walls are not drawn")
+			continue
 		if k == "ramps" and CITY_CONFIG.interchange_on and CITY_CONFIG.hide_plan_ramps:
 			# The plan's ground ramp stubs are hidden under the round-10 flyovers: either they are drawn or the flyovers replace them.
 			assert_eq(int(pa["quads"]), 0, "plan ramps hidden")
