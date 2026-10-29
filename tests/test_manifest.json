@@ -757,6 +757,14 @@
 			"seconds": 0.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_waves_core.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_waves_golden.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_settings_extras.gd": {
 			"seconds": 0.6,
 			"tier": "fast"
