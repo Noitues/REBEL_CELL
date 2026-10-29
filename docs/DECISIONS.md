@@ -10569,3 +10569,43 @@ identical). Calls made without a ruling:
 3. **Heat: the §11.4 "peaks 85-90" target is a measured miss.** The average campaign reaches 100 at about run 14 (all
    campaigns). Q1 + Q4 levers together: final Heat 88, 21 % reach 100. Not adopted (each reverses a ruling), but Q1 / Q4
    now have numbers.
+
+## 2026-10-29 Designer: "make a choice for each open question" — choices made
+The designer delegated every open question (Q1-Q6, the final Rack, the critic's change 4, the implant hook). Choices:
+- **Q1 Heat taxes raid skill → adopted.** A clean defense gives −5 Heat (it was +5). Heat gained inside a raid (from
+  the ghost or a response) still counts, but it never flags a MAJOR level. Measured with Q4: final Heat 88 at run 24,
+  against 100 before.
+- **Q2 INFECTED in the combat deck → adopted (this reverses R-D).**
+  - At launch, each INFECTED card adds a Bug to the combat deck, up to 2.
+  - The Bloom nudge (−200 per INFECTED) is removed, so a lost Site is counted once in the netrun, not twice.
+  - The Genome Core +25 % per INFECTED (cap 2) stays.
+  - B1 measured it under E11. M2 re-measures it under E12.
+- **Q3 raid timing → adopted.**
+  - A raid is queued once 15 Heat has been gained since the last raid (config `tide_raid_heat_step`; it counts gains,
+    not net Heat).
+  - A MAJOR crossing also queues one, as now.
+  - Backstop: a raid after 5 netruns with none.
+  - At most one raid pending.
+  - Why: raids follow what the player did, so routing into Elites and Racks brings the next raid closer.
+  - M2 sizes R so the fast path sees 3-4 raids and the average path 8-10.
+- **Q4 Heat fills to 100 → adopted.**
+  - Rack Heat comes from the final Rack only.
+  - A MAJOR level re-arms once Heat falls 10 below it.
+- **Q5 one vocabulary → adopted.**
+  - Renames: the climax unit Ring → **Halo**; the Firewall card → **Scorch** (the Firewall Relay keeps its name); the
+    Adjuster's strike → **lash** (the Strike card keeps its name); the Jammer → **Glitch** (raid JAM keeps its name);
+    unit shield pips → **barrier** (the SHIELD slice keeps its name).
+  - ICE now means only the difficulty ladder.
+  - Raid merges:
+    - one fall rule: a DOWN Site with no sentry falls at the close; a sentried one must be repaired before the next
+      close;
+    - DECAY → SPREAD, which now only spreads and spends DOSEs;
+    - REDEPLOY and DIVERT → **SHIFT**. DEPLOY stays as it is: I could not confirm its effect is a SHIFT;
+    - SACRIFICE is cut, so the ghost is the only home shield.
+- **Q6 tier feel → target set.** A veteran should take ×1.2-1.4 of T1's per-fight cost at T2-T4, with okay survival of
+  80 % or more. T2 already meets it (×1.31). T3 and T4 are tuned by their tier levers in M2.
+- **The final Rack Adjuster stays.** It is the boss, it is printed from launch, and jack out gives the exit.
+- **Critic change 4 (one Trigger rule) → not adopted.** Without the Elite / Rack exemption, okay survival is 71 %. The
+  exemption is now worded as a boss-fight rule.
+- **Implant bricking → played.** Run HP is the implant's integrity; at 0 it bricks, which is the death rule.
+- These are GDD-side choices. The raid and campaign code still has the old rules (GDD §13.12 port list).

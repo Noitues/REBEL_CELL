@@ -27,7 +27,7 @@ and content `.tres` files, never in code (see `TECH_SPEC.md`).
 REBEL_CELL is a roguelite deckbuilder about seeing what is coming. You lead an unseen rebel cell against a biotech
 megacorp that bricks the life-critical implants of anyone who misses a subscription payment. Operatives *jack in* to
 corporate systems on netruns, roguelike runs of about 15 minutes. Each fight is the intrusion seen from inside: the
-operative's rig, a six-slice tower, is their foothold in the corporate system, and the corporation's ICE converges on
+operative's rig, a six-slice tower, is their foothold in the corporate system, and the corporation's security converges on
 it in three rings to flush them out. Every wave is printed turns before it lands, and the
 skill is making the waves collide before they reach you. Between runs you take ground across a digital city, and the
 corporation answers by infecting it: the Infected Tide.
@@ -71,7 +71,7 @@ is the prototype, and `census.md` has the skill-tier measurements. Port it to `s
   - Slices reset between fights.
 - **Three wave rings** surround it, split into the same 6 sectors: **ring NOW** (lands this turn), **ring +1** and
   **ring +2**.
-- **Units** sit in the rings. A unit is 1-6 sectors wide; a 6-wide unit is a **Ring**. A wide unit moves as one block,
+- **Units** sit in the rings. A unit is 1-6 sectors wide; a 6-wide unit is a **Halo**. A wide unit moves as one block,
   and when it lands, its hit lands on every slice it covers.
 - **One shared printed rotation (locked).** At each end turn every ring steps one ring inward and turns by the same
   printed step, drawn from {0, +1, +2}. The next 3 steps are always shown, so where every unit will land can be read
@@ -92,11 +92,11 @@ is the prototype, and `census.md` has the skill-tier measurements. Port it to `s
    this order:
    1. Guns fire, sector 0 to 5.
    2. REPAIR mends.
-   3. Ring NOW lands on every slice it covers, plus the Adjuster's strike.
-   4. Jams tick.
+   3. Ring NOW lands on every slice it covers, plus the Adjuster's lash.
+   4. Glitches tick.
    5. The rings step in and turn.
    6. Growth is applied.
-   7. Firewall burns.
+   7. Scorch burns.
    8. The next wave enters ring +2.
 4. Unplayed cards are discarded. When the draw pile is empty, the discard pile is reshuffled into it.
 5. The fight ends at once when the last wave has resolved (a win), the Adjuster dies (a win), or run HP reaches 0 (the
@@ -109,34 +109,34 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 |---|---|---|---|---|---|
 | Packet | 3 | 2 | plain | 1-3 | — |
 | Worm | 3 | 2 | plain | 2-3 | Wears 1 extra pip off the slice it hits |
-| Jammer | 2 + 1 shield | 1 | shield | 1-2 | Jams the slice it hits: disabled for your next turn and its next landing |
+| Glitch | 2 + 1 barrier | 1 | barrier | 1-2 | Glitches the slice it hits: disabled for your next turn and its next landing |
 | Payload | 4 | 3 | armor | 2 | — |
-| Ring (climax only) | 2 | 2 | plain | 6 | Never a Trigger target; does not grow |
+| Halo (climax only) | 2 | 2 | plain | 6 | Never a Trigger target; does not grow |
 
 - **Wounds:** a unit's hit per slice is the lower of its printed hit and its HP left. Chevrons never outnumber HP
   segments.
 - **Growth:** +1 hit for each ring it travels without being hit, up to 4.
 - **Waves:** a normal wave has 2 units with a total width of at most 4.
-- **Climax:** in a normal fight, 2 units (a Payload plus one), total width at most 3, never a Ring. In an Elite or a
-  Server Rack fight, 3 units, one of them a Payload, up to the full ring; 30 % of the time a single Ring instead.
+- **Climax:** in a normal fight, 2 units (a Payload plus one), total width at most 3, never a Halo. In an Elite or a
+  Server Rack fight, 3 units, one of them a Payload, up to the full ring; 30 % of the time a single Halo instead.
   About 80 % of a fight's HP loss lands on the climax turn, so climax size is the main per-fight difficulty lever.
 - **Opening:** wave 1 is a normal wave. (E10's dense, pre-grown opening doubled a normal fight's cost once HP carried
   over, so it is a knob, not a rule.)
 
 ### 2.4 Defense types (one glyph state each)
 - **Plain:** HP segments drop by the hit.
-- **Shield:** a separate layer of pips that empties before HP. It does not regrow.
+- **Barrier:** a separate layer of pips that empties before HP. It does not regrow.
 - **Armor:** each incoming hit is 1 less, so a gun shot (1) bounces. Armor is the reason to Trigger a Payload.
-- **Order for one hit:** armor and ward first, then shield pips, then HP.
+- **Order for one hit:** armor and ward first, then barrier pips, then HP.
 
 ### 2.5 The Adjuster (the boss)
 - **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
   route choice sees it). Heat 50 and ICE 7 each raise that to 2 Routers in 3 (§4.4); with both, every Router. A fight without it runs to the end of
   its lineup.
 - **HP and cycle:** it has 10 HP and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
-- **Strike phase:** it is armored and strikes 2, then 3, on a printed sector.
+- **Lash phase:** it is armored and lashes 2, then 3, on a printed sector.
 - **Ward:** while it lives, every unit covering its sector takes 1 less from each gun shot and Strike. A Trigger hit,
-  a Firewall burn and a Shove bump ignore the ward.
+  a Scorch burn and a Shove bump ignore the ward.
 - **Kill:** killing it ends the fight at once, as a win, and earns its star.
 
 ### 2.6 Tower slices (the Breaker: BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR)
@@ -158,11 +158,11 @@ remains goes to run HP, unless the slice soaks it (§2.8).
 | Spin2 ×2 | 1 | Turn the tower ±2 |
 | Spin3 | 1 | Turn the tower a half turn |
 | Strike | 1 | 2 damage to any unit, or to the Adjuster in range |
-| Shove | 2 | Move a unit on ring NOW or +1 one sector. Into an occupied cell, both take 1. A Ring can't be shoved. |
+| Shove | 2 | Move a unit on ring NOW or +1 one sector. Into an occupied cell, both take 1. A Halo can't be shoved. |
 | Pull | 0 | Move a unit one ring inward into free cells, or drag the Adjuster into range during its out-of-range turn |
 | Hold | 0 | This turn's printed step becomes 0, and the rest of the schedule shifts one turn later |
 | Twist | 0 | Ring +1 or ring +2, your pick, turns +1 or -1 extra on this end turn's step |
-| Firewall | 2 | Mark a sector: the next 2 units that step into it lose 1 per covered sector |
+| Scorch | 2 | Mark a sector: the next 2 units that step into it lose 1 per covered sector |
 | Trigger ×2 | 1 | Forced early resolution (below) |
 | Brace | 1 | The next landing on a chosen slice this turn is blocked entirely |
 
@@ -171,8 +171,8 @@ Costs are RAM only. Pull, Hold and Twist stay at 0 RAM: each is a single copy an
 
 **Trigger.**
 - **Reach:** in a Router fight, Trigger fires a unit on ring +2 only. Once a wave has dropped to ring +1 it can no
-  longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. In
-  Elite and Server Rack fights, Trigger can also fire ring +1 (E12b: without this exemption okay-player survival falls
+  longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. **Boss
+  fights** (Elite and Server Rack, where the Adjuster always is): Trigger can also fire ring +1 (E12b: without this exemption okay-player survival falls
   to about 71 %).
 - Pick a unit in reach and it resolves now. For each sector it covers, its hit travels straight inward and
   strikes the first unit in that sector.
@@ -191,8 +191,8 @@ printed turn as a fixed fact with a choice; Hold and Twist still act on top of i
 - A Trigger's tower hits never soak.
 
 ### 2.9 Preview, rewind, forecast (locked)
-- Combat is deterministic between draws. Each unit's print already includes your own guns, REPAIR, the ward and the
-  Firewall, assuming you play nothing more. It reads "shot dead" or "lands T+k for N".
+- Combat is deterministic between draws. Each unit's print already includes your own guns, REPAIR, the ward and
+  Scorch, assuming you play nothing more. It reads "shot dead" or "lands T+k for N".
 - The end-turn preview, the Trigger preview and the refund are the exact code that resolves them.
 - **Rewind:** unlimited within a turn, back to the turn's draw. Checkpoints are saved, so quitting and reloading
   cannot reroll the draw.
@@ -210,7 +210,8 @@ These are HP lost per T1 normal fight, as a share of run HP:
 | Okay | 8-15 % |
 | Bad | 12-25 % |
 
-- **Run HP: 30 pips.** A REST heals 30 % (9 pips).
+- **Run HP: 30 pips.** Run HP is the implant's integrity: at 0 the implant bricks and the operative dies (the
+  pitch's implant bricking, played). A REST heals 30 % (9 pips).
 - **Lineups:** a normal fight is 4 waves (§2.3 climax). An **Elite** is the normal lineup with the Elite climax. A
   **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster appears as in §2.5.
 - **Netruns are measured on generated maps** (the §4.2 shape; N1 census, 1000 netruns per cell): 4.6-6.8 fights per run.
@@ -243,7 +244,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 
 ### 2.12 Display (designer rulings)
 - **Spinner only.** Everything is drawn on the wheel, and nothing restates it as a grid.
-- **Display A for units:** cream HP segments, red hit chevrons, a cyan shield bracket and a steel armor cap.
+- **Display A for units:** cream HP segments, red hit chevrons, a cyan barrier bracket and a steel armor cap.
   H's thin slice bars show slice HP.
 - **No raw numbers,** except on hover and the hero "lands → through" digits.
 - The landing preview is a bezel arc spanning the unit's landing sectors, with red diamonds for the HP that gets
@@ -279,10 +280,10 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 
 ### 3.3 Site states
 - **OK:** the node works.
-- **DOWN:** hit once by a raid line. The node loses its effects until repaired at HQ. If it is still DOWN at the next
-  raid it becomes TAKEN (DECAY). A DOWN Site with no sentry on it becomes TAKEN when the raid closes (the unguarded
-  fall).
-- **TAKEN:** hit while DOWN, given up as a SACRIFICE, or lost to DECAY or the unguarded fall.
+- **DOWN:** hit once by a raid line. The node loses its effects until repaired at HQ. **One fall rule:** when a raid
+  closes, every owned Site that is DOWN becomes TAKEN unless a sentry stood on it this raid; a sentried DOWN Site
+  must be repaired before the next raid closes.
+- **TAKEN:** hit while DOWN, or fallen (above).
   - The node, its assets and its stationed operative's post are lost, and the Site returns to the corporation.
   - The Site adds an **INFECTED** card to the defense deck.
   - A TAKEN Site can be **reclaimed** in one fight (§4.2). A win reclaims it at once with a free Firewall Relay, but its
@@ -321,7 +322,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 |---|---|---|
 | Router | Fight | 0 |
 | Elite Router | Elite fight | +1 |
-| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | 2 / 3 / 5 / 8 |
+| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 60 Cycles | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
@@ -371,9 +372,10 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - CLOSE: a gap of 2000 or less;
   - CATCHING: 1000 or less;
   - CAUGHT: 0 or less. The operative dies (§4.2).
-- **INFECTED cards** each move the start gap 200 closer, counting at most 2 cards (400 in all), so a lost Site adds
-  pressure once and cannot cliff.
-- **Measured** (Bloom retune N1, 4000 generated paths, Waves fight lengths): mean DOSEs needed at 0 / 2 / 4 INFECTED:
+- **INFECTED cards no longer move the Bloom** (designer 2026-10-29, Q2): they reach the netrun as Bug cards instead
+  (§7.4), which every tier feels.
+- **Measured** (Bloom retune N1, 4000 generated paths, Waves fight lengths; the 2 / 4 INFECTED columns predate Q2 and
+  now equal the 0 column): mean DOSEs needed at 0 / 2 / 4 INFECTED:
   T1 COOL 0 / 0 / 0 (the front closes about half the start gap); T2 FLAGGED 0.04 / 0.14 / 0.14; T3 HUNTED
   0.44 / 0.84 / 0.84; T4 HUNTED 1.08 / 1.59 / 1.59. PURGE at T3-T4 needs 1.3-2.5.
 - **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
@@ -392,8 +394,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **MINOR levels** (every 10, other than the MAJOR ones) are complications for the next netrun:
   - at 10 / 30 / 60 / 80: one Mainframe item fewer;
   - at 20 / 40 / 70 / 90: one extra Elite on the next netrun's map.
-- **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid once, queued when the netrun closes (§7.1). The
-  first raid after PURGE hits home for 43.
+- **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
+  re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
+  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 43.
 - **Ongoing modifiers** (while at or above):
   - 25: elites are more frequent;
   - 50: the Adjuster runs 2 Routers in 3 instead of 1 (§2.5; greedy +11-18 % HP per normal fight by tier). This
@@ -484,7 +487,7 @@ The vertical ships a thin build on purpose. These are the axes that content will
 | Slice kinds | New abilities, such as RAILGUN, THORN, MIRROR, BUFFER and future slices | WORKSHOP, Mainframe |
 | Firmware | One socket per slice: pips, shots, block, landing or Trigger riders | Fights, Mainframe, Racks |
 | Daemons | Run-wide rules on Waves hooks: Trigger, refund, soak, Brace, growth, lineup, stars | Racks, Mainframe, events |
-| Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Hold, Twist, Firewall, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
+| Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Hold, Twist, Scorch, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
 | Class | Tower, starting deck, 1-2 exclusive cards, a passive on a Waves hook, a station card | Profile unlocks |
 | Star rewards | Each challenge names its reward type, so a player picks which build axis to fight for | Fights |
 
@@ -502,7 +505,9 @@ frequency and difficulty.
 
 ### 7.1 When raids fire
 - After every netrun closes, completed or not, a raid is queued if a MAJOR Heat level was crossed since the last check,
-  or if **3 netruns** have passed since the last raid.
+  or if **R Heat has been gained since the last raid** (R = 15, config `tide_raid_heat_step`; gains only, so sinks and
+  clean defenses don't delay it), or, as a backstop, if **5 netruns** have passed since the last raid. At most one raid
+  is pending. So raids follow what the player did: Elites, Racks and deaths bring the next raid closer.
 - **Story** beats can queue a raid, as can **retaliation**: taking an Exploit at Heat 50 or more.
 - Claiming Sites and building nodes never queue a raid.
 - A raid never interrupts a netrun: it is queued when the netrun closes and plays at HQ. Each raid draws from a stream
@@ -513,7 +518,7 @@ frequency and difficulty.
   - A **ROUTE** ends at home and can hit it, once per raid.
   - A **STREET** stays on one spoke.
 - **Order:**
-  1. **DECAY** (every raid after the first).
+  1. **SPREAD** (every raid after the first, §7.4).
   2. **Draw the lines:**
      - **Known beams:** 1 plus one more at Heat 75 and another at 100. In the first 4 raids they are ROUTEs; after
        that, STREETs aimed at your most-owned paths.
@@ -525,19 +530,16 @@ frequency and difficulty.
      ghost on home, which uses a kit charge (2 to start) and adds +5 Heat.
   5. **RESPONSE:** once the known beams show, pick one response, each +2 Heat except HOLD:
      - HOLD;
-     - REDEPLOY (with a SHIFT card);
+     - SHIFT (with a SHIFT card: move a sentry, or bend a known beam; was REDEPLOY and DIVERT);
      - DEPLOY;
      - JAM (with a JAM card: cancels the hunter);
-     - JAM_B (flips B);
-     - DIVERT (with a SHIFT card: bends a known beam);
-     - SACRIFICE (below).
+     - JAM_B (flips B).
   6. **Resolve:** the known beams, then sealed A, sealed B and the hunter. For each line:
      - A sentry of the same type blocks the line and shields its Site from the next beam.
      - Otherwise each live, unshielded Site on the line is hit: OK becomes DOWN, and DOWN becomes TAKEN.
      - A ROUTE that reaches home hits it.
-  7. **Close:** apply the unguarded fall, record the outcome, then the HQ step.
-- **SACRIFICE:** allowed if the last one was at least 2 raids ago and the ghost is not on home. The cheapest Site goes
-  TAKEN at once and adds an INFECTED card, and home is shielded for the whole raid.
+  7. **Close:** apply the fall rule (§3.3), record the outcome, then the HQ step.
+- **The ghost is the one home shield** (SACRIFICE is cut: two home shields were one too many).
 - **Defense deck:**
   - It starts with 8 cards: D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT and N JAM.
   - Banked assets each add a typed card: Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
@@ -556,23 +558,25 @@ frequency and difficulty.
   at least 13. A home hit adds an INFECTED card tied to home.
 - **Clean defense** (home untouched and no Site changed):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
-  - +5 Heat;
+  - −5 Heat (a clean defense cools the Cell's trail);
   - a raid-win event.
 
   Anything else pays nothing, though ghost and response Heat still apply.
 - **CITY LOST:** checked when a raid closes. If INFECTED cards outnumber the healthy ones (DOSEs count as healthy),
   the campaign is lost.
 
-### 7.4 INFECTED, DOSE, DECAY
-- **DECAY** runs at the start of every raid after the first:
-  - Owned DOWN Sites become TAKEN, each adding 1 INFECTED.
-  - **Spread:** if 2 or more Sites were lost since the last raid, +1 INFECTED.
+### 7.4 INFECTED, DOSE, SPREAD
+- **SPREAD** runs at the start of every raid after the first (DOWN Sites now fall at the close, §3.3):
+  - if 2 or more Sites were lost since the last raid, +1 INFECTED.
   - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
 - **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun, from
-  stars, and from Mainframe purchases brought home. Each one is spent once: at DECAY (above), or carried into a netrun to
+  stars, and from Mainframe purchases brought home. Each one is spent once: at SPREAD (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
-- **INFECTED cards** also move the Bloom's start closer (capped, §4.3) and add +25 % Genome Core HP each at the breach, counting at most 2 cards (as §4.3).
+- **INFECTED cards ride into every netrun as Bug cards:** at launch the operative's combat deck gains one Bug per
+  INFECTED card in the defense deck, counting at most 2. A Bug (the ICE 11 card) costs 0, takes its draw with no
+  replacement, drains 1 RAM that turn and exhausts. They also add +25 % Genome Core HP each at the breach, counting at
+  most 2.
 
 ### 7.5 HQ step after a raid
 Patch home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−7 Heat for 25 + 5 per
@@ -614,8 +618,8 @@ Do not borrow slang from existing cyberpunk IP.
   - Lost districts become INFECTED cards in your own deck.
   - Doses are stolen antidote samples.
   - The Genome Core grows stronger the more the city is infected.
-- **In a fight:** the operative is jacked in, and Solace's medical security software answers in waves of ICE against
-  the rig: Packets, Worms, Jammers, Payloads, the Claims Adjuster. A Solace identity for its units (self-healing,
+- **In a fight:** the operative is jacked in, and Solace's medical security software answers in waves of security programs against
+  the rig: Packets, Worms, Glitches, Payloads, the Claims Adjuster. A Solace identity for its units (self-healing,
   dosage) comes with the enemy design pass.
 - **Exploits:** Intel (pricing memos), Breach (disable the kill switch), Virus (an open-source patch that frees
   implants).
@@ -733,19 +737,19 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 ### 11.4 Heat sources & sinks
 | Source | Heat |
 |---|---|
-| Server Rack capture | T1 +2, T2 +3, T3 +5, T4 +8 |
+| Final Server Rack capture (the layer-4 Rack adds none) | T1 +2, T2 +3, T3 +5, T4 +8 |
 | Exploit extracted (or re-taken) | +5 |
 | Elite node | +1 |
 | Operative death (incl. CAUGHT, failed breach) | +10 + tier |
-| Clean raid defense | +5 |
+| Clean raid defense | −5 |
 | Raid: ghost / each card response | +5 / +2 |
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−7), Scrubber, and events.
 - **Targets:** a fast 8-run path (§4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
   **Measured (M1 Heat model, okay play, 2000 campaigns):** the fast path ends at 84 (crosses 50 at run 6: met). The
   average campaign does **not** peak at 85-90: Heat is about 33 at run 5, 71 at run 10, and reaches 100 at about
-  run 14 in every campaign (ICE 5: run 12), with about 10 raids. Candidate levers (not adopted, designer questions
-  Q1 / Q4): only the final Rack adds Rack Heat → still 98 % reach 100; a clean defense lowers Heat by 5 → 63 %;
+  run 14 in every campaign (ICE 5: run 12), with about 10 raids. Levers (adopted 2026-10-29, Q1 / Q4; M2
+  re-measures with raid timing): only the final Rack adds Rack Heat → still 98 % reach 100; a clean defense lowers Heat by 5 → 63 %;
   both → final Heat 88 (p10-p90 70-99), 21 % reach 100, about 9 raids. Holding Heat under 50 with COOL costs about
   340 Schematics (about 225 with both levers). Model assumptions: 60 % of raids clean, no COOL / Scrubber / events.
 
@@ -760,8 +764,8 @@ one language.
 | Wave density | Units per wave and the total width cap (normal 2 / 4; climax 3 / 6) | Opening wave |
 | Unit mix | Kind weights; new kinds per tier (each with one defense glyph) | — |
 | Pre-grown waves | Units enter with +N hit (measured inert at +1; kept as a lever for later kinds) | — |
-| Defenses | Shield pips, armor, ward; more units carrying them | Jammer, Payload, Adjuster |
-| Boss | Adjuster HP, strike values, ward, and how often it appears; the Genome Core's lineup | Elites, Racks, 1 Router in 3, Heat 50, ICE 7 |
+| Defenses | Barrier pips, armor, ward; more units carrying them | Glitch, Payload, Adjuster |
+| Boss | Adjuster HP, lash values, ward, and how often it appears; the Genome Core's lineup | Elites, Racks, 1 Router in 3, Heat 50, ICE 7 |
 | Rotation schedule | The step mix ({0, +1, +2}, with harsher mixes at higher tiers) | — |
 | Player pressure | Hand size, RAM, Bug cards | ICE 11-12 |
 | Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
@@ -771,7 +775,7 @@ one language.
 | Tier | Levers | Greedy pips per normal fight (starting deck) | Step | Survival (start) | Typical veteran | Veteran vs T1 | Survival (veteran) |
 |---|---|---|---|---|---|---|---|
 | T1 | E12 (Router climax 2 units, width 3) | 2.89 | — | 84 % | — | — | — |
-| T2 | Normal climax 3 units, width 6, no Ring | 4.90 | ×1.70 | 74 % | 3.80 (1 chip + 1 soak) | ×1.31 | 81 % |
+| T2 | Normal climax 3 units, width 6, no Halo | 4.90 | ×1.70 | 74 % | 3.80 (1 chip + 1 soak) | ×1.31 | 81 % |
 | T3 | T2 plus every wave 3 units, width 5 | 8.29 | ×1.69 | 41 % | 4.34 (2 chips + 1 soak) | ×1.50 | 78 % |
 | T4 | T2 plus every wave 3 units, full ring | 12.38 | ×1.49 | 15 % | 4.66 (3 chips + 2 soaks) | ×1.61 | 78 % |
 
@@ -851,24 +855,27 @@ The Genome Core's effects are placeholders until the enemy design pass.
    the deck after the asset is deployed.
 7. **More classes** after the vertical, starting with a class passive on a Waves hook.
 8. **Story path scripts,** voice casting, localization.
-9. **Raid design pass items** (the raid pass owns these; flagged by the v2 round-1 critic, not changed here):
-   DECAY and the unguarded fall are two rules for "DOWN becomes TAKEN"; REDEPLOY, DEPLOY and DIVERT are all SHIFT
-   verbs; a clean defense's +5 Heat taxes raid skill; the INTEGRATION_DECISION oracle numbers predate home 50 and
-   damage 5-43 and need the Phase 1 re-measure.
+9. **Raid rules changed on the GDD side (designer 2026-10-29, Q1 / Q3 / Q5):** one fall rule, SHIFT, SACRIFICE cut,
+   clean defense −5 Heat, raids by Heat gained. The raid code still has the old rules (port list, item 12); the
+   INTEGRATION_DECISION oracle numbers predate home 50 and damage 5-43 and need the Phase 1 re-measure.
 10. **Port notes:** `rank_reward_data.gd` is wheel-shaped; the port adds the §5.3 lever fields (Firmware socket, slice
     refit, HP pip, passive, station card). The Waves sim has no Firmware or Daemon hook points yet, so build growth is
     unmeasured (§6).
-11. **Fiction hook without a mechanic:** implant bricking (§1.1) is told, not played.
+11. **Implant bricking** is now the death rule: run HP is implant integrity (§2.10).
 12. **v2 rules ahead of the code** (port list, round-2 critic): REST 30 % (config 35); the §4.3 Bloom numbers and the
     INFECTED cap; the Heat 50 Adjuster rule (config `ht_50` text still says "+1 resistance"); `ht_75` text promises an
     inert "raids 25 % stronger"; stationing on post, clean-defense Rank and wounds (§5.4); the single DOSE object
     (code keeps `BloomState.doses_held` apart from Tide DOSE cards); the cadence raid's source tag
     `TERRITORY_CLAIM`. INTEGRATION_DECISION's DOSE and early-ROUTE numbers are superseded by §7 and config.
-13. **Tier feel for veterans** (B1): with shot chips the typical veteran plays T2-T4 at T1's cost (greedy) or below it
-    (lookahead-2). Whether a veteran should still feel each tier as harder is a designer call; the levers are chip
-    strength (§6.1) and the §11.5 tier table. B1 ran under E11; re-check under E12 when the chip list exists.
-14. **Heat reaches 100 mid-campaign** (M1, §11.4): the average campaign pins at the cap from about run 14. Q1 / Q4
-    levers together bring it to 88 at run 24. A designer call; until then the §11.4 target is a miss.
+    2026-10-29 additions: the Q5 renames (Halo, Scorch, lash, Glitch, barrier); INFECTED as Bug cards at launch and
+    no Bloom nudge; raids by Heat gained (R 15) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
+    MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
+13. **Tier feel for veterans (designer 2026-10-29, Q6):** a veteran should feel each tier, at ×1.2-1.4 of T1's cost
+    per normal fight with okay survival of 80 % or more. Under E12 T2 meets it (×1.31); T3 and T4 (×1.50 / ×1.61) are
+    being tuned (M2).
+14. **Heat (designer 2026-10-29, Q1 / Q4):** clean defense −5, Rack Heat at the final Rack only, MAJOR levels re-arm
+    10 below, raid-internal Heat never queues. M1 measured the first two together: final Heat 88, 21 % reach 100.
+    The re-arm and raid-by-Heat timing are being measured (M2).
 
 ---
 
@@ -876,14 +883,14 @@ The Genome Core's effects are placeholders until the enemy design pass.
 
 ### A.1 Breaker
 - **Tower:** BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR. Each slice has 2 HP.
-- **Starting deck (14):** Nudge ×2, Spin2 ×2, Spin3, Strike, Shove, Pull, Hold, Twist, Firewall, Trigger ×2, Brace.
+- **Starting deck (14):** Nudge ×2, Spin2 ×2, Spin3, Strike, Shove, Pull, Hold, Twist, Scorch, Trigger ×2, Brace.
 - **Run HP:** 30 pips (§2.10).
 - **Station card:** D GUARD.
 
 ### A.2 Solace units (T1)
 The units are the five in §2.3, plus the Claims Adjuster as the optional boss (§2.5).
-- Normal waves draw Packets 55, Worms 20, Jammers 25 and Payloads 15 (weights).
-- The climax is a Payload plus 1 unit (normal fights), or a Payload plus 2 units or a single Ring 30 % of the time (Elite and Rack, §2.3).
+- Normal waves draw Packets 55, Worms 20, Glitches 25 and Payloads 15 (weights).
+- The climax is a Payload plus 1 unit (normal fights), or a Payload plus 2 units or a single Halo 30 % of the time (Elite and Rack, §2.3).
 
 ### A.3 Defense deck (Tide)
 - **Start (8):** D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT, N JAM.
