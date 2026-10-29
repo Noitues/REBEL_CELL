@@ -60,3 +60,70 @@ static func path_quad(pocket: Dictionary, width_bu: float, lot_bu: float, to_wor
 	var b := c - dir * 0.5
 	var out: Array[Vector3] = [to_world.call(a - across * w, lift), to_world.call(a + across * w, lift), to_world.call(b + across * w, lift), to_world.call(b - across * w, lift)]
 	return out
+
+
+## The pocket picks of city model `m` (pure): single-lot low buildings on a street, within `pocket_park_radius_lots` of the Solace HQ, outside Solace's own territory, off the water.
+static func select(cfg: CityConfig, m: CityModel) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	if ras == null:
+		return out
+	var street := {}
+	for st: Dictionary in m.streets:
+		street[st["lot"]] = true
+	var hq_sum := Vector2.ZERO
+	var hq_n := 0
+	for pr: Dictionary in m.prisms:
+		if pr.get("hq", false) and String(pr["terr"]) == "solace":
+			hq_sum += Vector2((pr["cell"] as Rect2i).get_center())
+			hq_n += 1
+	if hq_n == 0:
+		return out
+	var hq_c := hq_sum / float(hq_n)
+	var cands: Array[Dictionary] = []
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		if cell.size != Vector2i.ONE or pr.get("hq", false) or float(pr["h"]) > cfg.pocket_park_max_h or String(pr["terr"]) == "solace":
+			continue
+		var l := cell.position
+		if ras.is_water(l.x, l.y) or Vector2(l).distance_to(hq_c) > cfg.pocket_park_radius_lots:
+			continue
+		for d in DIRS:
+			if street.has(l + d):
+				cands.append({"lot": l, "h": float(pr["h"]), "street": d})
+				break
+	return pick(cands, cfg.pocket_park_count, cfg.pocket_park_sep_lots, m.city_seed)
+
+
+## PLACEMENT AUDIT of the pockets: each pocket lot holds a single-lot building of the model (the one the view leaves out), has a street lot on its `street` side, and every vertex of the lawn / tree `mesh` lies over
+## a pocket lot (trees may lean `slack` lots over the edge). `to_lot(world) -> Vector2` maps a world point to lot space. Returns the violation count.
+static func audit(picks: Array[Dictionary], m: CityModel, mesh: ArrayMesh, to_lot: Callable, slack: float = 0.45) -> int:
+	var bad := 0
+	var street := {}
+	for st: Dictionary in m.streets:
+		street[st["lot"]] = true
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		if cell.size == Vector2i.ONE:
+			built[cell.position] = true
+	var lots := {}
+	for pk in picks:
+		var l: Vector2i = pk["lot"]
+		lots[l] = true
+		if not built.has(l) or not street.has(l + (pk["street"] as Vector2i)):
+			bad += 1
+	if mesh != null:
+		var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for p in v:
+			var lp: Vector2 = to_lot.call(p)
+			var ok := false
+			for dj in range(-1, 2):
+				for di in range(-1, 2):
+					var l2 := Vector2i(floori(lp.x) + di, floori(lp.y) + dj)
+					if lots.has(l2) and lp.x > l2.x - slack and lp.x < l2.x + 1.0 + slack and lp.y > l2.y - slack and lp.y < l2.y + 1.0 + slack:
+						ok = true
+			if not ok:
+				bad += 1
+	return bad

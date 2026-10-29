@@ -492,8 +492,8 @@ extends Resource
 @export var neon_bg_min_h: float = 20.0
 @export var neon_blade_share: float = 0.45
 @export var neon_roof_logo_share: float = 0.3
-@export var neon_holo_min_h: float = 30.0
-@export var neon_holo_share: float = 0.25
+@export var neon_holo_min_h: float = 24.0
+@export var neon_holo_share: float = 0.85
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
 @export var neon_spill_alpha: float = 0.16
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
@@ -509,18 +509,18 @@ extends Resource
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
-@export var neon_hotspots_per_terr: int = 3
+@export var neon_hotspots_per_terr: int = 5
 @export var neon_hotspot_min_traffic: float = 0.6
 @export var neon_hotspot_min_built: int = 9
-@export var neon_hotspot_sep_lots: float = 8.0
-@export var neon_hotspot_radius_lots: float = 9.0
+@export var neon_hotspot_sep_lots: float = 6.0
+@export var neon_hotspot_radius_lots: float = 11.0
 @export var neon_store_share: float = 0.55
 @export var neon_store_h_bu: float = 2.4
 @export var neon_store_gain: float = 0.6
 @export var neon_screen_min_h: float = 12.0
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
-@export var neon_screen_gain: float = 1.25
+@export var neon_screen_gain: float = 1.6
 @export var neon_roof_share: float = 0.9
 @export var neon_streak_bu: float = 26.0
 @export var neon_streak_gain: float = 0.4
@@ -987,11 +987,17 @@ extends Resource
 ## Corporate walls (height, half thickness BU, their colour), open `a2_gate_gap_m` metres round each gate; checkpoint
 ## boxes on the gates; undercity entrance boxes; a road or rail point within `a2_tunnel_tol_m` metres of a tunnel is
 ## underground.
-@export var a2_wall_h_bu: float = 2.5
+@export var a2_wall_h_bu: float = 5.0
 @export var a2_wall_half_bu: float = 0.25
-@export var a2_wall_color: Color = Color(0.16, 0.16, 0.20)
+@export var a2_wall_color: Color = Color(0.05, 0.055, 0.075)
 ## G1 round 15: the corporate district walls are not drawn (a lit brown arc through the core at the plan camera; the walls are plan flavour, not part of the raid view).
-@export var a2_walls_draw: bool = false
+@export var a2_walls_draw: bool = true
+## The wall's top light strip colours (red / cyan, by wall), its gain, and the gate lights' colour and size (BU).
+@export var a2_wall_strip_red: Color = Color(1.0, 0.12, 0.2)
+@export var a2_wall_strip_cyan: Color = Color(0.1, 0.85, 1.0)
+@export var a2_wall_strip_gain: float = 1.6
+@export var a2_gate_light: Color = Color(0.7, 1.0, 1.0)
+@export var a2_gate_light_bu: float = 1.4
 @export var a2_gate_gap_m: float = 160.0
 @export var a2_checkpoint_box: Vector3 = Vector3(2.0, 2.0, 2.2)
 @export var a2_entrance_box: Vector3 = Vector3(1.0, 1.0, 0.6)

@@ -1648,36 +1648,7 @@ func _build_pockets(m: CityModel) -> void:
 	pocket_lamp_lots = PackedVector2Array()
 	if cfg.pocket_park_count <= 0 or m.terrain == null or not can_render():
 		return
-	var plan := CityPlan.for_seed(m.city_seed)
-	var ras: CityA2Raster = plan.a2
-	if ras == null:
-		return
-	var street := {}
-	for st: Dictionary in m.streets:
-		street[st["lot"]] = true
-	# The Solace sector: the blocks round the Solace garden (within `pocket_park_radius_lots` of its HQ), outside the garden itself.
-	var hq_sum := Vector2.ZERO
-	var hq_n := 0
-	for pr: Dictionary in m.prisms:
-		if pr.get("hq", false) and String(pr["terr"]) == "solace":
-			hq_sum += Vector2((pr["cell"] as Rect2i).get_center())
-			hq_n += 1
-	if hq_n == 0:
-		return
-	var hq_c := hq_sum / float(hq_n)
-	var cands: Array[Dictionary] = []
-	for pr: Dictionary in m.prisms:
-		var cell: Rect2i = pr["cell"]
-		if cell.size != Vector2i.ONE or pr.get("hq", false) or float(pr["h"]) > cfg.pocket_park_max_h or String(pr["terr"]) == "solace":
-			continue
-		var l := cell.position
-		if ras.is_water(l.x, l.y) or Vector2(l).distance_to(hq_c) > cfg.pocket_park_radius_lots:
-			continue
-		for d in CitySolacePockets.DIRS:
-			if street.has(l + d):
-				cands.append({"lot": l, "h": float(pr["h"]), "street": d})
-				break
-	var picks := CitySolacePockets.pick(cands, cfg.pocket_park_count, cfg.pocket_park_sep_lots, m.city_seed)
+	var picks := CitySolacePockets.select(cfg, m)
 	if picks.is_empty():
 		return
 	var lots: Array[Vector2i] = []
@@ -1777,7 +1748,10 @@ func _build_neon(m: CityModel) -> void:
 	neon_quads = 0
 	if not can_render() or not cfg.neon_on or _post == null:
 		return
-	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed)
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
 	neon_quads = quads.size()
 	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:

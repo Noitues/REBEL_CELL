@@ -331,3 +331,26 @@ func test_open_land_corridors_and_sprawl() -> void:
 	CityA2Builder.forget()
 	var again := CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0)
 	assert_eq(again["kind"], kind, "the same lots again")
+
+
+## Placement audit (round 16): highway traffic dashes ride their deck. Every road_glow vertex is either at street level (under 1 BU, the avenue lines) or at or over the lowest elevated deck lift: nothing floats between the ground and a deck.
+func test_highway_traffic_dashes_ride_the_deck() -> void:
+	var plan := CityPlan.for_seed(SEED)
+	var built := CityA2Features.build(CITY_CONFIG, plan)
+	var mesh: ArrayMesh = built["parts"]["road_glow"]["mesh"]
+	var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var min_lift := 1e9
+	for k in CITY_CONFIG.a2_road_lift:
+		var lv: Variant = CITY_CONFIG.a2_road_lift[k]
+		var f := minf((lv as Vector2).x, (lv as Vector2).y) if lv is Vector2 else float(lv)
+		if f >= CITY_CONFIG.a2_pillar_from:
+			min_lift = minf(min_lift, f)
+	for id in CITY_CONFIG.a2_road_lift_ids:
+		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
+	var floating := 0
+	for p in v:
+		var lp := CityIsoCamera.world_to_lot(CITY_CONFIG, p)
+		var above := p.y - plan.terrain.height_at(lp.x, lp.y)
+		if above > 1.0 and above < min_lift - 0.5:
+			floating += 1
+	assert_eq(floating, 0, "no road glow or dash floats between the ground and the lowest deck (%.1f BU over the terrain)" % min_lift)

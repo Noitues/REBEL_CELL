@@ -174,7 +174,7 @@ static func _pick(h: float, spot: Dictionary, u: float) -> Color:
 
 
 ## The quads of the whole city. `cfg` supplies lot_bu and the tuning (`neon_*`); `ground(lot) -> float` is the terrain height.
-static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, ground: Callable, city_seed: int) -> Array[Dictionary]:
+static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, ground: Callable, city_seed: int, plazas: Array = []) -> Array[Dictionary]:
 	var quads: Array[Dictionary] = []
 	var spots := hotspots(prisms, streets, cfg.neon_hotspots_per_terr, cfg.neon_hotspot_min_traffic, cfg.neon_hotspot_min_built, cfg.neon_hotspot_sep_lots, city_seed)
 	if cfg.neon_hotspots_per_terr > 0:
@@ -184,6 +184,9 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 	for s: Dictionary in streets:
 		street_at[s["lot"]] = float(s["traffic"])
 		max_tr = maxf(max_tr, float(s["traffic"]))
+	for pz in plazas:
+		if not street_at.has(pz):
+			street_at[pz] = 0.5 * max_tr
 	# Hotspot crossings: the intersection lots near a hotspot glow bright white or amber (dithered coverage, so the colour stays saturated and the edge fades).
 	for s: Dictionary in streets:
 		if not (bool(s["along_i"]) and bool(s["along_j"])):
@@ -539,10 +542,13 @@ static func _tag(q: Dictionary, cat: String, own: int, face: Vector2) -> Diction
 ## PLACEMENT AUDIT. Checks every tagged quad of `plan(...)` against its building and the street set; returns {"counts": category -> violations, "total": int, "list": Array of strings}.
 ## Wall quads (screen, blade sign, crown): all points inside the owner's footprint box (0.3 BU slack), y between the owner's base and roof, the wall faces a street lot (not a building, not open ground), and the quad is not inside another
 ## building. Roof quads (logo, screen): y at or over the owner's roof and inside the footprint box. Holos: over a building of at least `neon_holo_min_h`, not Solace, floating at or over the roof. Avenue traffic: on a street lot.
-static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, quads: Array[Dictionary]) -> Dictionary:
+static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, quads: Array[Dictionary], plazas: Array = []) -> Dictionary:
 	var street_lots := {}
 	for s: Dictionary in streets:
 		street_lots[s["lot"]] = true
+	var plaza_lots := {}
+	for pz in plazas:
+		plaza_lots[pz] = true
 	var by_lot := {}
 	for n in prisms.size():
 		var cell: Rect2i = prisms[n]["cell"]
@@ -609,7 +615,7 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 		var face: Vector2 = q["face"]
 		var out_lot := _lot_of(cfg, Vector2(cx, cz) + face * cfg.lot_bu * 0.6)
 		var out_cell := Vector2i(floori(out_lot.x), floori(out_lot.y))
-		if not street_lots.has(out_cell):
+		if not street_lots.has(out_cell) and not plaza_lots.has(out_cell):
 			bad.call(cat, "faces_non_street")
 		var here := _lot_of(cfg, Vector2(cx, cz) + face * 0.3)
 		var hc := Vector2i(floori(here.x), floori(here.y))

@@ -83,6 +83,24 @@ static func audit(lamp_lots: PackedVector2Array, street_lots: Dictionary) -> Pac
 	return bad
 
 
+## Placement audit of bridges: every lamp that stands in a bridge lot (a street lot over river water) sits on one of the two rails (RAIL from the centre line); the offenders are returned.
+static func audit_rails(lamp_lots: PackedVector2Array, streets: Array, is_river: Callable) -> PackedVector2Array:
+	var along := {}
+	for s: Dictionary in streets:
+		var l: Vector2i = s["lot"]
+		if bool(is_river.call(l.x, l.y)) and bool(s["along_i"]) != bool(s["along_j"]):
+			along[l] = bool(s["along_i"])
+	var bad := PackedVector2Array()
+	for q in lamp_lots:
+		var l := Vector2i(floori(q.x), floori(q.y))
+		if not along.has(l):
+			continue
+		var lat := absf(q.x - (float(l.x) + 0.5)) if bool(along[l]) else absf(q.y - (float(l.y) + 0.5))
+		if absf(lat - RAIL) > 0.001:
+			bad.append(q)
+	return bad
+
+
 ## The highway zone: `lots` (the lots under elevated roads and their ramps) grown by `reach` lots, as a lot -> true dictionary. No streetlight stands in it.
 static func highway_zone(lots: Array, reach: int) -> Dictionary:
 	var out := {}

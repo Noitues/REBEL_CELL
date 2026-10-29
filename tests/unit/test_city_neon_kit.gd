@@ -174,8 +174,17 @@ func test_placement_audit_real_cities() -> void:
 	for sd in [1, 3]:
 		var m := CityModel.build(CITY_CONFIG, sd)
 		var ground := func(l: Vector2) -> float: return m.ground_at(l)
-		var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, ground, sd)
-		var r := CityNeonKit.audit(CITY_CONFIG, m.prisms, m.streets, q)
+		var plaza_lots: Array = []
+		for pz: Dictionary in m.plazas:
+			plaza_lots.append(pz["lot"])
+		var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, ground, sd, plaza_lots)
+		var r := CityNeonKit.audit(CITY_CONFIG, m.prisms, m.streets, q, plaza_lots)
+		var holos := 0
+		for qq in q:
+			if qq.get("cat", "") == "holo":
+				holos += 1
+		gut.p("seed %d holos %d" % [sd, holos])
+		assert_between(holos, 4, 40, "seed %d: about 10-12 holos over tall towers" % sd)
 		gut.p("seed %d neon audit: %s (%d quads)" % [sd, str(r["counts"]), q.size()])
 		assert_eq(r["total"], 0, "seed %d violations: %s" % [sd, str(r["list"])])
 		var streets := {}
@@ -195,3 +204,13 @@ func test_placement_audit_real_cities() -> void:
 			plazas.append(pz["lot"])
 		var lamps := CityLampPlan.lamps(m.streets, plazas, is_river, func(_i: int, _j: int) -> bool: return false, 2, built, sd, 0)
 		assert_eq(CityLampPlan.audit(lamps, streets).size(), 0, "seed %d: every lamp stands on a street lot" % sd)
+		assert_eq(CityLampPlan.audit_rails(lamps, m.streets, is_river).size(), 0, "seed %d: bridge lamps stand on the rails" % sd)
+		var picks := CitySolacePockets.select(CITY_CONFIG, m)
+		var lots: Array[Vector2i] = []
+		var sol := {}
+		for pk in picks:
+			lots.append(pk["lot"])
+			sol[pk["lot"]] = true
+		var lawn := CityParkKit.mesh(CITY_CONFIG, lots, m.terrain, sol, true)
+		var to_lot := func(w: Vector3) -> Vector2: return CityIsoCamera.world_to_lot(CITY_CONFIG, w)
+		assert_eq(CitySolacePockets.audit(picks, m, lawn, to_lot), 0, "seed %d: pocket lawn and trees stay on pocket lots" % sd)

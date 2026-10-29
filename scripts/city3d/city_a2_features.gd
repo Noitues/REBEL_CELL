@@ -14,7 +14,7 @@ var parts: Dictionary = {}
 var hidden: int = 0
 var gates: int = 0
 
-const ORDER: Array[String] = ["roads", "road_glow", "ramps", "flyovers", "pillars", "rails", "rail_glow", "stations", "walls",
+const ORDER: Array[String] = ["roads", "road_glow", "wall_light", "ramps", "flyovers", "pillars", "rails", "rail_glow", "stations", "walls",
 	"checkpoints", "port", "piers", "entrances", "drowned"]
 
 
@@ -45,7 +45,7 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 	var acc := {}
 	for k: String in ORDER:
-		acc[k] = _Acc.new(k in ["road_glow", "rail_glow"])
+		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light"])
 	var out := {"parts": {}, "hidden": 0, "gates": 0}
 	if plan.a2 != null and plan.terrain != null:
 		var ctx := _Ctx.new(cfg, plan)
@@ -393,11 +393,36 @@ static func _walls(ctx: _Ctx, acc: Dictionary) -> void:
 				ctx.gates += 1
 				continue
 			if cfg.a2_walls_draw:
+				# A dark concrete security wall (side faces to the ground) with a thin red or cyan light strip along its top, one colour per wall.
 				_deck(ctx, acc["walls"], null, null, PackedVector2Array([a, b]), cfg.a2_wall_half_bu, cfg.a2_wall_h_bu, cfg.a2_wall_color,
 					Color.BLACK, 0.0, [] as Array[PackedVector2Array])
+				var sc: Color = (cfg.a2_wall_strip_red if String(id).hash() % 2 == 0 else cfg.a2_wall_strip_cyan) * cfg.a2_wall_strip_gain
+				sc.a = 1.0
+				var d := (b - a).normalized()
+				var n := Vector2(-d.y, d.x)
+				var sh := ctx.metres(cfg.a2_wall_half_bu * 0.5)
+				var yl := cfg.a2_wall_h_bu + 0.12
+				acc["wall_light"].quad(ctx.at(a + n * sh, yl), ctx.at(b + n * sh, yl), ctx.at(b - n * sh, yl), ctx.at(a - n * sh, yl), sc)
 	for c: Dictionary in ctx.a2.checkpoints:
 		var col := cfg.plaza.lerp(Palette.corp_color(c["district"]), cfg.territory_tint)
 		_box(ctx, acc["checkpoints"], c["position"], Vector2.RIGHT, cfg.a2_checkpoint_box, 0.0, col)
+		if cfg.a2_walls_draw:
+			_gate_light(ctx, acc["wall_light"], c["position"])
+	if cfg.a2_walls_draw:
+		for id2: StringName in ids:
+			for g: Vector2 in ctx.a2.walls[id2]["gates"]:
+				_gate_light(ctx, acc["wall_light"], g)
+
+
+## A bright gate light: a small emissive square on a post at the gate or checkpoint point `m` (metres).
+static func _gate_light(ctx: _Ctx, acc: _Acc, m: Vector2) -> void:
+	var cfg := ctx.cfg
+	var h := ctx.metres(cfg.a2_gate_light_bu * 0.5)
+	var y := cfg.a2_wall_h_bu + 2.0
+	var c: Color = cfg.a2_gate_light * 2.2
+	c.a = 1.0
+	acc.quad(ctx.at(m + Vector2(-h, -h), y), ctx.at(m + Vector2(h, -h), y), ctx.at(m + Vector2(h, h), y), ctx.at(m + Vector2(-h, h), y), c)
+	_box(ctx, acc, m, Vector2.RIGHT, Vector3(0.3, 0.3, y), 0.0, c * 0.3)
 
 
 static func _port(ctx: _Ctx, acc: Dictionary) -> void:
