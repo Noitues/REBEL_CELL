@@ -27,7 +27,7 @@ static func tower_kind(cfg: CityConfig) -> int:
 
 ## The district seeds of city `city_seed`: {"pos": Vector2 (lots), "kind": int}, one per cell of a jittered grid over `cfg.city_rect`; a seed never takes a profile of an already assigned neighbour cell (8-neighbourhood).
 static func seeds(cfg: CityConfig, city_seed: int) -> Array[Dictionary]:
-	var ck := "%s|%d|%d|%s" % [cfg.resource_path, city_seed, cfg.art_district_cell_lots, str(cfg.city_rect)]
+	var ck := "%s|%d|%d|%s|%s|%s" % [cfg.resource_path, city_seed, cfg.art_district_cell_lots, str(cfg.city_rect), str(cfg.art_warm_anchor), str(cfg.art_warm_bonus_lots)]
 	if _seeds_cache.has(ck):
 		return _seeds_cache[ck]
 	var out: Array[Dictionary] = []
@@ -37,6 +37,12 @@ static func seeds(cfg: CityConfig, city_seed: int) -> Array[Dictionary]:
 	var ny := int(ceil(r.size.y / cell))
 	var np := profile_count(cfg)
 	var kinds := {}
+	# The warm anchor: the cell holding `cfg.art_warm_anchor` is the warm profile (kind 2) and grows by `art_warm_bonus_lots`.
+	var anchor_cell := Vector2i(-1, -1)
+	if cfg.art_warm_bonus_lots > 0.0:
+		var ac := (cfg.art_warm_anchor - r.position) / cell
+		anchor_cell = Vector2i(clampi(floori(ac.x), 0, nx - 1), clampi(floori(ac.y), 0, ny - 1))
+		kinds[anchor_cell] = 2
 	for gy in ny:
 		for gx in nx:
 			var jx := CityMeshKit.hash01(gx, gy, 9101 + city_seed) - 0.5
@@ -45,7 +51,7 @@ static func seeds(cfg: CityConfig, city_seed: int) -> Array[Dictionary]:
 			var taken := {}
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
-					if kinds.has(Vector2i(gx + dx, gy + dy)):
+					if (dx != 0 or dy != 0) and kinds.has(Vector2i(gx + dx, gy + dy)):
 						taken[int(kinds[Vector2i(gx + dx, gy + dy)])] = true
 			var start := int(CityMeshKit.hash01(gx, gy, 9103 + city_seed) * float(np))
 			var pick := 1 + start % np
@@ -54,8 +60,11 @@ static func seeds(cfg: CityConfig, city_seed: int) -> Array[Dictionary]:
 				if not taken.has(cand):
 					pick = cand
 					break
+			if Vector2i(gx, gy) == anchor_cell:
+				pick = 2
+				pos = cfg.art_warm_anchor
 			kinds[Vector2i(gx, gy)] = pick
-			out.append({"pos": pos, "kind": pick})
+			out.append({"pos": pos, "kind": pick, "bonus": cfg.art_warm_bonus_lots if Vector2i(gx, gy) == anchor_cell else 0.0})
 	_seeds_cache[ck] = out
 	return out
 
@@ -66,7 +75,7 @@ static func classify(cfg: CityConfig, sd: Array[Dictionary], lot: Vector2) -> Di
 	var d2 := INF
 	var k1 := 0
 	for s: Dictionary in sd:
-		var d := lot.distance_to(s["pos"])
+		var d := lot.distance_to(s["pos"]) - float(s.get("bonus", 0.0))
 		if d < d1:
 			d2 = d1
 			d1 = d

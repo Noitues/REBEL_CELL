@@ -321,7 +321,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 					quads.append_array(_fan(pc, ring, Color(col2.r, col2.g, col2.b, 0.7 * cfg.neon_spill_alpha)))
 					# Streak: the long vertical wet reflection (a narrow strip running away along the street).
 					var lenb := cfg.neon_streak_bu
-					var wk := maxf(sw * 0.45, 1.2)
+					var wk := maxf(sw * 0.16, 0.5)
 					var k0 := Color(col2.r, col2.g, col2.b, cfg.neon_streak_alpha)
 					quads.append({"pts": [base - side3 * wk, base + side3 * wk, base + nrm3 * lenb + side3 * wk * 0.5, base + nrm3 * lenb - side3 * wk * 0.5], "cols": [k0, k0, s1, s1], "phase": 0.0, "mode": 2})
 			# Blade signs along the avenues, outside the hotspots.

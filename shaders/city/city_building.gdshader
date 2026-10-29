@@ -620,6 +620,11 @@ void fragment() {
 			base = ink_colors[ii] * 0.3;
 		}
 	}
+	if (terr_i == 1 && kit == 0 && look_blend > 0.0 && roof) {
+		// A Solace campus block's roof: a lit pavilion roof (pale teal glass), like the main campus.
+		em += vec3(0.35, 0.95, 0.9) * 0.9;
+		base = mix(base, vec3(0.55, 0.8, 0.8), 0.4);
+	}
 	if (art_i == 8 && look_blend > 0.0 && roof) {
 		// A white-hot tower's crown: the roof rim and a pale roof.
 		float rd8 = (1.0 - v_rim) * v_half * v_inst.x;
