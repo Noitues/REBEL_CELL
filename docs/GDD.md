@@ -505,7 +505,7 @@ frequency and difficulty.
 
 ### 7.1 When raids fire
 - After every netrun closes, completed or not, a raid is queued if a MAJOR Heat level was crossed since the last check,
-  or if **R Heat has been gained since the last raid** (R = 15, config `tide_raid_heat_step`; gains only, so sinks and
+  or if **R Heat has been gained since the last raid** (R = 13, config `tide_raid_heat_step`; gains only, so sinks and
   clean defenses don't delay it), or, as a backstop, if **5 netruns** have passed since the last raid. At most one raid
   is pending. So raids follow what the player did: Elites, Racks and deaths bring the next raid closer.
 - **Story** beats can queue a raid, as can **retaliation**: taking an Exploit at Heat 50 or more.
@@ -746,12 +746,15 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−7), Scrubber, and events.
 - **Targets:** a fast 8-run path (§4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
-  **Measured (M1 Heat model, okay play, 2000 campaigns):** the fast path ends at 84 (crosses 50 at run 6: met). The
-  average campaign does **not** peak at 85-90: Heat is about 33 at run 5, 71 at run 10, and reaches 100 at about
-  run 14 in every campaign (ICE 5: run 12), with about 10 raids. Levers (adopted 2026-10-29, Q1 / Q4; M2
-  re-measures with raid timing): only the final Rack adds Rack Heat → still 98 % reach 100; a clean defense lowers Heat by 5 → 63 %;
-  both → final Heat 88 (p10-p90 70-99), 21 % reach 100, about 9 raids. Holding Heat under 50 with COOL costs about
-  340 Schematics (about 225 with both levers). Model assumptions: 60 % of raids clean, no COOL / Scrubber / events.
+  **Measured with the adopted rules (M2 Heat model, okay play, 3000 campaigns; clean defense −5, final-Rack-only Rack
+  Heat, MAJOR re-arm, raids at R = 13 Heat gained):** the fast path ends at about 51 and reaches 50 in about 60 % of
+  campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
+  and reaches 100 in about 39 % of campaigns, late (about run 23). Raids: fast 3.5, average 9.35 (about 3.2 MAJOR, 0.3
+  retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
+- **Agency (M2, R = 15):** a careful player (skips optional Elites and the layer-4 Rack) sees 7.4 raids and ends at 72
+  Heat; a hungry one (every Elite and Rack) 9.8 raids and 98 Heat, mostly through extra deaths. The cheap lever if
+  routing should matter more: Elite Heat (+2 widens the average spread to 7.7 / 10.1 / 12.1 raids).
+- Model assumptions: 60 % of raids clean, half use a response; no COOL, Scrubber or events.
 
 ### 11.5 Scaling and growth levers
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
@@ -868,14 +871,14 @@ The Genome Core's effects are placeholders until the enemy design pass.
     (code keeps `BloomState.doses_held` apart from Tide DOSE cards); the cadence raid's source tag
     `TERRITORY_CLAIM`. INTEGRATION_DECISION's DOSE and early-ROUTE numbers are superseded by §7 and config.
     2026-10-29 additions: the Q5 renames (Halo, Scorch, lash, Glitch, barrier); INFECTED as Bug cards at launch and
-    no Bloom nudge; raids by Heat gained (R 15) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
+    no Bloom nudge; raids by Heat gained (R 13) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
     MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** a veteran should feel each tier, at ×1.2-1.4 of T1's cost
     per normal fight with okay survival of 80 % or more. Under E12 T2 meets it (×1.31); T3 and T4 (×1.50 / ×1.61) are
     being tuned (M2).
-14. **Heat (designer 2026-10-29, Q1 / Q4):** clean defense −5, Rack Heat at the final Rack only, MAJOR levels re-arm
-    10 below, raid-internal Heat never queues. M1 measured the first two together: final Heat 88, 21 % reach 100.
-    The re-arm and raid-by-Heat timing are being measured (M2).
+14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
+    88 and 39 % touch 100 late; raids fast 3.5 / average 9.35 at R = 13. Still open: Bug-card deaths are not yet fed
+    into the Heat model.
 
 ---
 

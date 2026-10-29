@@ -10609,3 +10609,14 @@ The designer delegated every open question (Q1-Q6, the final Rack, the critic's 
   exemption is now worded as a boss-fight rule.
 - **Implant bricking → played.** Run HP is the implant's integrity; at 0 it bricks, which is the death rule.
 - These are GDD-side choices. The raid and campaign code still has the old rules (GDD §13.12 port list).
+
+## 2026-10-29 Heat measured with the adopted rules (M2, task 2); R set to 13
+Source: `docs/design/v2/heat_m2/` (Heat model; 21 rule checks pass). Calls made:
+1. **R = 13** (was 15): fast path 3.5 raids, average 9.35, with 0.08 backstop raids. R 12-15 are all inside the band;
+   13 sits mid-band. R 18 or more falls below 3 raids on the fast path.
+2. **Heat no longer pins at 100:** the average campaign ends near 88, and 39 % of campaigns touch 100, late (about run
+   23). The fast path ends near 51. The §11.4 targets are now roughly met (the fast path reaches 50 in about 60 % of
+   campaigns, near the boss).
+3. **Elite Heat stays +1.** Routing agency is real but weak (careful 7.4 vs hungry 9.8 raids, mostly via deaths).
+   Elite +2 is the cheap lever if playtests say routing feels free.
+4. Pending: Bug cards under E12 and the T3 / T4 tier tuning (M2 tasks 1 and 3, still running).
