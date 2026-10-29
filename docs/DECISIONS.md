@@ -10478,3 +10478,17 @@ Review: `docs/design/_reviews/REVIEW_V2_R2.md` (fresh auditor; ceiling 48). Call
 - **Q2, INFECTED in the combat deck** (critic change 3): an INFECTED card would also ride into the next netrun as the
   ICE 11 Bug card (capped at 2) instead of the small Bloom nudge, so a lost Site is felt in the next fight at every
   tier. This reopens ruling R-D (2026-10-25). B1 measures it so you can decide on numbers.
+
+## 2026-10-29 Overnight: jack out moves to the risk point (round 2 change 1, X5)
+Source: `docs/design/v2/netrun_n1b/` (composed netruns over N1 pools, topped up). Calls made without a ruling:
+1. **Jack out after the layer-4 Rack and after the layer-6 node** (last before the final Rack; a REST heals first),
+   same payout (banked haul kept, no clear, no Rank). Threshold below 9 HP at both. Survival / clear: good 92 / 83 %,
+   okay 90 / 81 %, novice 36 / 9 % (was 11 % with no exit).
+2. **The final Rack's lineup is printed on the map from launch** with a low / mid / high danger label. A label-driven
+   exit (leave when the chance to die is 35 % or more) is better for good and okay players but lifts the novice to
+   45-47 %, above the 15-40 band, so the HP rule stays the base rule.
+3. Rejected: jack out at any node after layer 3 (novice 49-63 %, more clears lost) and a layer-6 threshold above 12
+   (the ending becomes a coin flip).
+4. GDD §2.10 now has one source for Router, Elite and final Rack (fight pools, larger n, no survivor bias). The novice
+   final Rack is 54 %; the E11 fixed-path column is dropped.
+5. Design hazard noted: a player who treats the exit as free routes into extra Elites and clears less.

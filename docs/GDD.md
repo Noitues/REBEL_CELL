@@ -206,20 +206,22 @@ These are HP lost per T1 normal fight, as a share of run HP:
   **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster appears as in §2.5.
 - **Netruns are measured on generated maps** (the §4.2 shape; N1 census, 1000 netruns per cell): 4.6-6.8 fights per run.
 
-Measured per fight (E11 census, Adjuster in every fight; % of run HP) and netrun survival on generated maps (N1, the
-§2.5 Adjuster rule, REST, no jack out):
+Measured at T1 (one source: N1 / N1b fight pools on generated maps, the §2.5 Adjuster rule, REST 9; % of run HP per
+fight), and netrun survival with jack out at HP below 9 (§4.2):
 
-| Tier (policy) | Normal | Elite | Rack | Band | Netrun survival |
+| Tier (policy) | Router (mean; no / with Adjuster) | Elite | Final Rack | Band (Router) | Survival / clear |
 |---|---|---|---|---|---|
-| Best (lookahead-3 / rollouts) | 6.5 / 5.6 % | 10 % | 11 % | 0-3 % miss | not run |
-| Good (lookahead-2) | 6.4 % (7.6 % N1) | 9 % | 18 % | 4-10 % ok | 84 % |
-| Okay (greedy) | 10.7 % (9.6 % N1) | 16 % | 27 % | 8-15 % ok | 84 % |
-| Bad (novice) | 27.1 % (22.3 % N1, ok) | 28 % | 30 % | 12-25 % | 11 %; 23 % with jack out |
+| Best (lookahead-3 / rollouts) | 6.5 / 5.6 % (E11, Adjuster every fight) | — | — | 0-3 % miss | not run |
+| Good (lookahead-2) | 7.6 % (7.3 / 8.0) | 9.3 % | 16.4 % | 4-10 % ok | 92 % / 83 % |
+| Okay (greedy) | 9.6 % (8.5 / 11.7) | 17.2 % | 25.8 % | 8-15 % ok | 90 % / 81 % |
+| Bad (novice) | 22.3 % (20.4 / 26.2) | 32.7 % | 54.4 % | 12-25 % ok | 36 % / 9 % |
 
 - Fights last 4.8 turns (normal) and 6 (Rack). Trigger is played on about 40 % of turns; every card on at least 4 %.
-- Most good and okay deaths happen at the final Rack (its Adjuster). Jacking out (§4.2) is the safety valve.
-- **Known misses:** the best tier cannot reach 0-3 % (deeper search ties lookahead-2, §13); good-player survival on
-  generated maps is 84 % (target 85-100); novice survival is 11 % (23 % with jack out; target 15-40).
+- About 70 % of good and okay deaths are still at the final Rack. With jack out, good and okay players leave about 9 %
+  of runs, and those leavers would have cleared 58-62 % of the time, so leaving is a real trade.
+- Chance to die at the final Rack by HP on arrival (good / okay / novice): 9 HP 22 / 37 / 80 %; 15 HP 10 / 20 / 52 %;
+  24 HP 2 / 3 / 25 %.
+- **Known miss:** the best tier cannot reach 0-3 % (deeper search ties lookahead-2, §13.5).
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
@@ -321,9 +323,13 @@ Measured per fight (E11 census, Adjuster in every fight; % of run HP) and netrun
   - A won fight pays Cycles: 15-25, or 30-40 for an elite, × 1.7^(tier−1).
   - It also offers a choice of 3 cards, plus any star rewards (§2.11).
   - 40 % of fights drop an asset, which is unbanked until a Rack capture or the end of the run.
-- **Jack out:** right after capturing the layer-4 Server Rack, the operative may end the run. They keep their build and
+- **The final Rack's lineup is printed on the map from launch** (it is fixed), with a danger label: low, mid or high.
+- **Jack out:** right after capturing the layer-4 Server Rack, or after the layer-6 node (the last before the final
+  Rack; a REST heals first), the operative may end the run. They keep their build and
   everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
-  threshold is about 9 HP (one PATCH); at 1-8 HP a good player who pushes on dies about half the time.
+  threshold is below 9 HP at both points; it lifts novice survival from 11 % to 36 % and costs good and okay players
+  about 5 points of clears. A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
+  planner), so the exit is a fallback, not a plan.
 - **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run anywhere else.
   - The operative is lost for good, with everything unbanked: Cycles, cards, Firmware, Daemons and assets.
   - The campaign gains 10 + tier Heat.
