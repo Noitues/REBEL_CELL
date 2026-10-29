@@ -196,6 +196,9 @@ func test_features_are_deterministic_and_complete() -> void:
 		if k in ["rails", "rail_glow", "stations"] and not CITY_CONFIG.a2_rails_draw:
 			assert_eq(int(pa["quads"]), 0, "rails not drawn")
 			continue
+		if k == "walls":
+			assert_eq(int(pa["quads"]), 0, "round 35: the wall routes draw as highways (roads / road_glow / hwy_light / pillars) or nothing, never as walls")
+			continue
 		if k == "walls" and not CITY_CONFIG.a2_walls_draw:
 			assert_eq(int(pa["quads"]), 0, "district walls are not drawn")
 			continue

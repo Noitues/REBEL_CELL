@@ -45,10 +45,15 @@ static func at(cfg: CityConfig, terrain: CityA2Terrain, l: Vector2i) -> Color:
 	var out := Color(c.r * g, c.g * g, c.b * g)
 	if cfg.r6_seabed_on:
 		out = Color(out.r * cfg.r6_land_mul.r, out.g * cfg.r6_land_mul.g, out.b * cfg.r6_land_mul.b)  # round 33: the land past the city is dark grey-green like the ground (the plan's water mask says it is land)
-	if cfg.r6_seabed_on and h < cfg.r6_seabed_from:
-		# Round 31 (designer: the bay stays blue): under and around the water the land colour blends to a blue seabed, so the translucent water reads blue like the river. The colour is pre-divided by the r6 ground multiplier it is drawn through.
-		var sk := clampf((cfg.r6_seabed_from - h) / maxf(cfg.r6_seabed_span, 0.001), 0.0, 1.0)
-		out = out.lerp(Color(cfg.r6_seabed.r / maxf(cfg.r6_ground_mul.r, 0.01), cfg.r6_seabed.g / maxf(cfg.r6_ground_mul.g, 0.01), cfg.r6_seabed.b / maxf(cfg.r6_ground_mul.b, 0.01)), sk)
+	if cfg.r6_seabed_on:
+		# Round 31 / 35: the translucent water reads blue only over the plan's river and the south sea (terrain at or below `r6_seabed_from`), never over land: the land colour blends to a blue seabed there (pre-divided by the ground multiplier it is drawn through).
+		var sk := 0.0
+		if terrain.near_plan_river(l.x, l.y):
+			sk = 1.0
+		elif h < cfg.r6_seabed_from:
+			sk = clampf((cfg.r6_seabed_from - h) / maxf(cfg.r6_seabed_span, 0.001), 0.0, 1.0)
+		if sk > 0.0:
+			out = out.lerp(Color(cfg.r6_seabed.r / maxf(cfg.r6_ground_mul.r, 0.01), cfg.r6_seabed.g / maxf(cfg.r6_ground_mul.g, 0.01), cfg.r6_seabed.b / maxf(cfg.r6_ground_mul.b, 0.01)), sk)
 	return out
 
 

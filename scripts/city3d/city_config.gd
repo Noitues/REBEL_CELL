@@ -1006,8 +1006,8 @@ extends Resource
 @export var r6_bay: Color = Color(0.07, 0.19, 0.47)
 @export var r6_bay_var: Vector2 = Vector2(0.22, 0.05)
 @export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
-@export var r6_seabed_from: float = 3.0
-@export var r6_seabed_span: float = 2.0
+@export var r6_seabed_from: float = 0.4
+@export var r6_seabed_span: float = 1.2
 @export var r6_ground_ramp: Array[Color] = [Color(0.14, 0.15, 0.13), Color(0.22, 0.24, 0.21), Color(0.34, 0.36, 0.32)]
 @export var r6_sea_mul: Color = Color(0.09, 0.30, 0.80)
 @export var r6_bloom: float = 0.3
@@ -1081,10 +1081,12 @@ extends Resource
 ## boxes on the gates; undercity entrance boxes; a road or rail point within `a2_tunnel_tol_m` metres of a tunnel is
 ## underground.
 @export var a2_wall_h_bu: float = 6.0
-@export var a2_wall_half_bu: float = 0.9
+@export var a2_wall_half_bu: float = 1.4
 @export var a2_wall_color: Color = Color(0.05, 0.055, 0.075)
 ## G1 round 15: the corporate district walls are not drawn (a lit brown arc through the core at the plan camera; the walls are plan flavour, not part of the raid view).
 @export var a2_walls_draw: bool = true
+## Round 35: a wall route draws as an elevated highway at this lift (BU) (the Solace ring is not drawn at all).
+@export var a2_wall_hwy_lift: float = 19.0
 ## Round 17: the plan's elevated rails and their stations are not drawn: they cut through building lots at the plan camera (a thin grey pole on pillars). Build spec: re-route or lower them clear of buildings.
 @export var a2_rails_draw: bool = false
 ## Round 18: the rail deck's cyan underglow half width (BU) and gain; lit station platforms (colour, gain).

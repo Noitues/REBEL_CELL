@@ -127,6 +127,11 @@ class _Ctx:
 					var qid: StringName = q["id"]
 					var ql: float = float(cfg.a2_road_lift_ids[qid]) if cfg.a2_road_lift_ids.has(qid) else 0.0
 					_cover.append({"pl": pl_of(q), "id": String(qid).hash(), "lift": ql, "cls": q["class"], "w": float(cfg.a2_road_width.get(q["class"], 5.0)) * 0.5})
+		if _cover_walls_added == 0 and cfg.a2_walls_draw:
+			_cover_walls_added = 1
+			for wid: StringName in a2.walls:
+				if wid != &"solace":
+					_cover.append({"pl": a2.walls[wid]["wall"], "id": String(wid).hash() + 17, "lift": cfg.a2_wall_hwy_lift, "cls": &"truck", "w": float(cfg.a2_road_width.get(&"truck", 4.6)) * 0.5})
 		for e: Dictionary in _cover:
 			if int(e["id"]) == self_id:
 				continue
@@ -144,6 +149,7 @@ class _Ctx:
 		return false
 
 	var _cover: Array = []
+	var _cover_walls_added: int = 0
 
 	func _init(p_cfg: CityConfig, plan: CityPlan) -> void:
 		cfg = p_cfg
@@ -528,22 +534,24 @@ static func _walls(ctx: _Ctx, acc: Dictionary) -> void:
 			if open:
 				ctx.gates += 1
 				continue
-			if cfg.a2_walls_draw:
-				# A dark concrete security wall (side faces to the ground) with a thin red or cyan light strip along its top, one colour per wall.
-				_deck(ctx, acc["walls"], null, null, PackedVector2Array([a, b]), cfg.a2_wall_half_bu, cfg.a2_wall_h_bu, cfg.a2_wall_color,
-					Color.BLACK, 0.0, [] as Array[PackedVector2Array])
-				var sc: Color = (cfg.a2_wall_strip_red if String(id).hash() % 2 == 0 else cfg.a2_wall_strip_cyan) * cfg.a2_wall_strip_gain
-				sc.a = 1.0
-				var d := (b - a).normalized()
-				var n := Vector2(-d.y, d.x)
-				var sh := ctx.metres(cfg.a2_wall_strip_half_bu)
-				var yl := cfg.a2_wall_h_bu + 0.12
-				acc["wall_light"].quad(ctx.at(a + n * sh, yl), ctx.at(b + n * sh, yl), ctx.at(b - n * sh, yl), ctx.at(a - n * sh, yl), sc)
-				# A dimmer wider band under the strip: the gentle glow on the wall's shoulders.
-				var gh := ctx.metres(cfg.a2_wall_glow_half_bu)
-				var gc := sc * 0.28
-				gc.a = 1.0
-				acc["wall_light"].quad(ctx.at(a + n * gh, yl - 0.05), ctx.at(b + n * gh, yl - 0.05), ctx.at(b - n * gh, yl - 0.05), ctx.at(a - n * gh, yl - 0.05), gc)
+			continue  # round 35: the wall is not drawn as a wall any more (see the highway pass below)
+	# Round 35 (designer): a wall route is a highway now (the Solace HQ ring is removed entirely): an elevated truck-class deck with pylons, a colour rail along both edges, two-way head / tail streaks.
+	if cfg.a2_walls_draw:
+		for id3: StringName in ids:
+			if id3 == &"solace":
+				continue
+			var pw: PackedVector2Array = ctx.a2.walls[id3]["wall"]
+			if pw.size() < 2:
+				continue
+			var half3 := maxf(float(cfg.a2_road_width.get(&"truck", 4.6)) * 0.5, cfg.a2_road_min_half_bu)
+			var lift3 := cfg.a2_wall_hwy_lift
+			var col3: Color = cfg.a2_deck_color.get(&"truck", cfg.street)
+			_deck(ctx, acc["roads"], acc["road_glow"], acc["pillars"], pw, half3, lift3, col3, Color.BLACK, 0.0, [] as Array[PackedVector2Array])
+			if cfg.traffic_on:
+				var lf3 := PackedFloat32Array()
+				lf3.resize(pw.size())
+				lf3.fill(lift3)
+				_traffic(ctx, acc, pw, lf3, half3, String(id3).hash() + 17, [], &"truck", false)
 	for c: Dictionary in ctx.a2.checkpoints:
 		var col := cfg.plaza.lerp(Palette.corp_color(c["district"]), cfg.territory_tint)
 		_box(ctx, acc["checkpoints"], c["position"], Vector2.RIGHT, cfg.a2_checkpoint_box, 0.0, col)
@@ -565,6 +573,8 @@ static func wall_segments(cfg: CityConfig, plan: CityPlan) -> Array[Dictionary]:
 	var ids: Array = ctx.a2.walls.keys()
 	IdSort.sort_ids(ids)
 	for id: StringName in ids:
+		if id == &"solace":
+			continue  # round 35: the Solace HQ ring is removed (nothing drawn, nothing to clear)
 		var w: Dictionary = ctx.a2.walls[id]
 		var pl: PackedVector2Array = w["wall"]
 		for k in pl.size():

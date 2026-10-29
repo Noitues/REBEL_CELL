@@ -67,6 +67,17 @@ static func make(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 
 
 ## The ground (BU) at lot point (x, y).
+## Round 35: true when lot (x, y) is a plan river cell or touches one (within `reach` lots) in the A2 raster; false outside the raster or without one.
+func near_plan_river(x: int, y: int, reach: int = 1) -> bool:
+	if _ras == null:
+		return false
+	for dj in range(-reach, reach + 1):
+		for di in range(-reach, reach + 1):
+			if _ras.rect.has_point(Vector2i(x + di, y + dj)) and _ras.is_river(x + di, y + dj):
+				return true
+	return false
+
+
 func height_at(x: float, y: float) -> float:
 	var c := _bilerp(coarse, _cw, coarse_rect.position, step, x, y)
 	if x < fine_rect.position.x or y < fine_rect.position.y or x > fine_rect.end.x or y > fine_rect.end.y:

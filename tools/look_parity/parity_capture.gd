@@ -19,6 +19,7 @@ var _hide: Array[String] = []
 var _dump_tree := false
 var _dump_prisms := false
 var _dump_mask := false
+var _dump_walls := false
 var _lights_dump := false
 var _sun_k := -1.0
 var _mat_set: Array[String] = []
@@ -86,6 +87,8 @@ func _ready() -> void:
 			_mat_set.append(a.trim_prefix("--mat="))
 		elif a.begins_with("--light-off="):
 			_light_off.append(a.trim_prefix("--light-off="))
+		elif a == "--dump-walls":
+			_dump_walls = true
 		elif a == "--dump-mask":
 			_dump_mask = true
 		elif a == "--dump-prisms":
@@ -272,6 +275,18 @@ func _run() -> void:
 	for mv in _mat_set:
 		var mp := mv.split("=")
 		v._building_mat.set_shader_parameter(StringName(mp[0]), float(mp[1]))
+	if _dump_walls:
+		var pl3 := CityPlan.for_seed(v.city_seed)
+		for wid in pl3.a2.a2.walls:
+			var ww: Dictionary = pl3.a2.a2.walls[wid]
+			var wp: PackedVector2Array = ww["wall"]
+			var lo := Vector2(INF, INF)
+			var hi := Vector2(-INF, -INF)
+			for q in wp:
+				var sp3 := v.project(v.lot_world(pl3.a2.lot_of(q), 0.0))
+				lo = Vector2(minf(lo.x, sp3.x), minf(lo.y, sp3.y))
+				hi = Vector2(maxf(hi.x, sp3.x), maxf(hi.y, sp3.y))
+			print("WALL id=%s pts=%d first=%s last=%s screen_bbox=%s..%s gates=%d keys=%s" % [wid, wp.size(), wp[0], wp[wp.size() - 1], lo, hi, (ww["gates"] as PackedVector2Array).size(), str(ww.keys())])
 	if _dump_mask:
 		# Round 33 look-dev: every lot corner of the terrain rect with the plan's water flags (is_water / is_river) and the terrain height, projected to the screen.
 		var plan2 := CityPlan.for_seed(v.city_seed)
