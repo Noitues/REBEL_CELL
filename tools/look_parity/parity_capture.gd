@@ -307,6 +307,7 @@ func _run() -> void:
 	if _debug > 0:
 		v.post_material().set_shader_parameter(&"g1_debug", _debug)
 		await _settle(10)
+	print("PARITY look lb=%s ink_on=%s ink_alpha=%s g1_ink=%s level=%s" % [v._building_mat.get_shader_parameter(&"look_blend"), v.post_material().get_shader_parameter(&"ink_on"), v.post_material().get_shader_parameter(&"ink_alpha"), v.post_material().get_shader_parameter(&"g1_ink"), v.post_material().get_shader_parameter(&"g1_level")])
 	print("PARITY art whole=%s art_on=%s night=%s gain=%s" % [v.whole_look, v._building_mat.get_shader_parameter(&"art_on"), v.night_share, v._building_mat.get_shader_parameter(&"art_gain")])
 	print("PARITY facades=%s seed=%s" % [v.facades.get_child_count() if v.facades != null else -1, v.city_seed])
 	print("PARITY camera ortho=%s still=%s view=%s map_look=%s band_lock=%s" % [v.camera.size, _still, v.size, v.map_look(), v.band_lock])

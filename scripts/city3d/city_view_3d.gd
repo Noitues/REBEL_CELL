@@ -316,6 +316,9 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		for m in [_building_mat, _ground_mat, _lane_mat, _outer_mat]:
 			if m != null:
 				(m as ShaderMaterial).set_shader_parameter(names[k], Vector3(col.r, col.g, col.b))
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		for k6 in 3:
+			_building_mat.set_shader_parameter(names[k6], Vector3(cfg.r6_ramp[k6].r, cfg.r6_ramp[k6].g, cfg.r6_ramp[k6].b))  # round 28: three hard bands, light enough to read as muted concrete
 	if _compound_aaa.is_empty():
 		_building_mat.set_shader_parameter(&"kit_dark", 1.0)
 		_building_mat.set_shader_parameter(&"kit_band_k", 1.0)
@@ -343,6 +346,16 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		_building_mat.set_shader_parameter(&"window_all", 1.0 if gc.window_all else 0.0)
 		if gc.window_dim_min >= 0.0:
 			_building_mat.set_shader_parameter(&"window_dim_min", gc.window_dim_min)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		# Round 28 (designer: the city returns to the round-6 look): sparse small square windows, hard toon bands with a wide tone jitter per facet.
+		_building_mat.set_shader_parameter(&"window_pitch", cfg.r6_window_pitch)
+		_building_mat.set_shader_parameter(&"window_size", cfg.r6_window_size)
+		_building_mat.set_shader_parameter(&"window_share", cfg.r6_window_share)
+		_building_mat.set_shader_parameter(&"window_all", 1.0)
+		_building_mat.set_shader_parameter(&"window_gain", cfg.r6_window_gain)
+		_building_mat.set_shader_parameter(&"window_dim_min", 0.75)
+		_building_mat.set_shader_parameter(&"tone_min", cfg.r6_tone.x)
+		_building_mat.set_shader_parameter(&"tone_max", cfg.r6_tone.y)
 	CitySolaceKit.apply_material(_building_mat, cfg, night_share)
 	# LOOK L5: the whole-city night keeps the plate's neutral charcoal air, not the map's violet haze and grade.
 	var n_haze: Color = cfg.whole_night_haze if whole_look else cfg.haze
@@ -848,6 +861,10 @@ func _whole_building() -> void:
 	_building_mat.set_shader_parameter(&"art_gain", PackedFloat32Array(ag_))
 	_building_mat.set_shader_parameter(&"art_lit", cfg.corp_window_lit)
 	_building_mat.set_shader_parameter(&"art_neon", Vector4(cfg.corp_neon_share, cfg.corp_neon_roof_share, cfg.corp_neon_bu, cfg.corp_neon_emit * night_share))
+	if art_look and cfg.r6_look and _post != null:
+		_post.set_shader_parameter(&"bloom", cfg.r6_bloom)
+		for m6: ShaderMaterial in [_ground_mat, _building_mat]:
+			m6.set_shader_parameter(&"spill_gain", 0.0)  # round 28: no pink street spill; the sign and neon haze fans carry the light spill
 	_whole_road_glow()
 	for m: ShaderMaterial in [_ground_mat, _outer_mat]:
 		if whole_look:
@@ -1054,6 +1071,8 @@ func set_iso(cam: CityIsoCamera) -> void:
 		return
 	camera.global_transform = iso.transform()
 	camera.size = iso.ortho
+	if _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * (0.6 + 160.0 / maxf(iso.ortho, 20.0)))  # round 28: the ink keeps its weight as the camera zooms
 	_ground_cam.global_transform = camera.global_transform
 	_ground_cam.size = iso.ortho
 	if water != null:
@@ -1254,6 +1273,8 @@ func _build_scene() -> void:
 	outer.visible = _outer_ground_on  # B2: a street-level close-up hides it (show_outer_ground)
 	layer(&"ground").add_child(outer)
 	_post = CityMaterials.post(cfg, quality, _ground_vp.get_texture())
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"g1_level", cfg.r6_grade_level)  # round 28: the cel + ink post, no realism grade
 	_post.set_shader_parameter(&"g1_finish_2d", finish_2d)
 	var qm := QuadMesh.new()
 	qm.size = Vector2(2, 2)
@@ -1773,6 +1794,35 @@ var neon: MeshInstance3D = null
 var neon_quads: int = 0
 
 
+## Round 26: what the warm street strips need to stay off open ground, highways and the river: {"built": lot -> true (a building stands there), "is_river": Callable(i, j), "zone": lots in or beside an elevated highway or ramp}.
+func warm_strip_context(m: CityModel) -> Dictionary:
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	var rect: Rect2i = cfg.city_rect
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var bc: Rect2i = pr["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	var hw: Array = []
+	if ras != null and ras.a2 != null:
+		for rd: Dictionary in ras.a2.roads:
+			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
+				hw.append_array(ras.road_lots[rd["id"]])
+		for ix: Dictionary in ras.a2.interchanges:
+			for pl: PackedVector2Array in ix["ramps"]:
+				for q in pl:
+					var ll := ras.lot_of(q)
+					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
+			for q in rpl:
+				var rl := ras.lot_of(q)
+				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
+	return {"built": built, "zone": CityLampPlan.highway_zone(hw, CityGradeLook.config().lamp_highway_reach_lots),
+		"is_river": func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)}
+
+
 func _build_neon(m: CityModel) -> void:
 	if neon != null:
 		neon.queue_free()
@@ -1784,6 +1834,10 @@ func _build_neon(m: CityModel) -> void:
 	for pz: Dictionary in m.plazas:
 		plaza_lots.append(pz["lot"])
 	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		var sc := warm_strip_context(m)
+		quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
+		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
 	neon_quads = quads.size()
 	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:

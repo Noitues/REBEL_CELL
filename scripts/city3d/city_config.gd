@@ -494,7 +494,7 @@ extends Resource
 ## G1 round 13: the full neon avenue strip (a hotspot every N lots along one avenue, at least `min_lots` long) and the avenue glow line's strength.
 @export var neon_strip_every_lots: int = 6
 @export var neon_strip_min_lots: int = 12
-@export var neon_avenue_alpha: float = 0.5
+@export var neon_avenue_alpha: float = 0.0
 ## G1 round 12: background signage outside hotspots: least building height, blade-sign share per avenue wall, roof logo share, holo ads (least height, share).
 @export var neon_bg_min_h: float = 20.0
 @export var neon_blade_share: float = 0.45
@@ -981,10 +981,28 @@ extends Resource
 @export var corp_window_gain: float = 0.3
 @export var corp_window_lit: Vector2 = Vector2(0.4, 1.0)
 ## The corporation neon outlines: the share of buildings with vertical neon on their corner edges, the share with a roof-top outline, the edge width (BU) and emission.
-@export var corp_neon_share: float = 0.35
-@export var corp_neon_roof_share: float = 0.3
-@export var corp_neon_bu: float = 0.4
-@export var corp_neon_emit: float = 4.0
+@export var corp_neon_share: float = 0.3
+@export var corp_neon_roof_share: float = 0.85
+@export var corp_neon_bu: float = 0.22
+@export var corp_neon_emit: float = 1.0
+## G1 round 28 (designer: the city returns to the round-6 look): on; the grade level the raid city's post runs at (0 = the cel + ink post, no realism grade); sparse small square windows (pitch, pane size, lit share, gain); the facet tone jitter range;
+## the ink's base width (px at the plan zoom, scaled up as the camera zooms in); the concrete families (mauve, teal, slate, dusty rose) and their value range; the antenna-mast share and height range (BU).
+@export var r6_look: bool = true
+@export var r6_bloom: float = 0.3
+@export var r6_ramp: Array[Color] = [Color(0.30, 0.30, 0.48), Color(0.52, 0.50, 0.68), Color(0.82, 0.80, 0.94)]
+@export var r6_grade_level: int = 0
+@export var r6_window_pitch: Vector2 = Vector2(3.0, 3.6)
+@export var r6_window_size: Vector2 = Vector2(1.1, 0.95)
+@export var r6_window_share: float = 0.2
+@export var r6_window_gain: float = 3.0
+@export var r6_tone: Vector2 = Vector2(0.72, 1.22)
+@export var r6_ink_width: float = 1.2
+@export var r6_families: PackedColorArray = PackedColorArray([Color(0.52, 0.34, 0.58), Color(0.20, 0.50, 0.55), Color(0.28, 0.36, 0.62), Color(0.66, 0.36, 0.46), Color(0.34, 0.42, 0.44)])
+@export var r6_value: Vector2 = Vector2(0.75, 1.15)
+@export var r6_mast_share: float = 0.4
+@export var r6_mast_h: Vector2 = Vector2(3.0, 9.0)
+@export var r6_avenue_strength: float = 0.8
+@export var r6_avenue_half_lots: float = 0.2
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
 ## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
 @export var hwy_lane_share: float = 0.5
@@ -993,7 +1011,11 @@ extends Resource
 @export var hwy_tail: Color = Color(6.0, 0.10, 0.04)
 ## Round 27: one car's streak length (BU, min / max) and the gap to the next car on its lane (BU), and whether the highway decks draw their tunnel stretches (the designer sees a tunnel stretch as a random break).
 @export var hwy_car_len: Vector2 = Vector2(1.4, 3.0)
-@export var hwy_car_gap: Vector2 = Vector2(5.0, 22.0)
+@export var hwy_car_gap: Vector2 = Vector2(2.5, 11.0)
+## Round 28: the colour rail along each deck edge (half width BU, gain, the colours a highway picks from).
+@export var hwy_rail_half_bu: float = 0.28
+@export var hwy_rail_gain: float = 1.0
+@export var hwy_rail_colors: PackedColorArray = PackedColorArray([Color(0.25, 0.95, 0.55), Color(0.2, 0.75, 1.0), Color(1.0, 0.62, 0.15), Color(0.65, 0.4, 1.0)])
 @export var a2_highway_tunnels_drawn: bool = true
 ## Round 27: a highway whose end segment crosses another highway within this many BU of its end is cut at the crossing (it overhung the interchange).
 @export var a2_trim_overhang: bool = true

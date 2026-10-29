@@ -286,7 +286,7 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 			var lfs := PackedFloat32Array()
 			lfs.resize(plr.size())
 			lfs.fill(lift)
-			_traffic(ctx, acc, plr, lfs, half, String(id).hash(), tun, cls)
+			_traffic(ctx, acc, plr, lfs, half, String(id).hash(), tun, cls, false)
 	var ramp_lift := _lift_of(cfg.a2_road_lift, &"arterial", 0)
 	for ix: Dictionary in (ctx.a2.interchanges if not (cfg.interchange_on and cfg.hide_plan_ramps) else ([] as Array[Dictionary])):
 		for pl: PackedVector2Array in ix["ramps"]:
@@ -350,7 +350,7 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 			var lfr := PackedFloat32Array()
 			for k in pts.size():
 				lfr.append(CityInterchangeKit.lift_at(la, lb, float(k) / float(n_s)))
-			_traffic(ctx, acc, pts, lfr, cfg.interchange_half_bu, (String(ra["id"]) + String(rb["id"])).hash() + int(pts[0].x), [], hi["cls"])
+			_traffic(ctx, acc, pts, lfr, cfg.interchange_half_bu, (String(ra["id"]) + String(rb["id"])).hash() + int(pts[0].x), [], hi["cls"], true)
 		var run := 0.0
 		for k in n_s:
 			var a := pts[k]
@@ -382,7 +382,7 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 ## G1 round 27 (designer ruling 2): traffic on an elevated deck is INDIVIDUAL thin light streaks, like very fast cars: a red tail-light streak down the lanes of one half of the deck, a white headlight streak down the other half,
 ## each car its own short quad (length `cfg.hwy_car_len` BU range, gap `cfg.hwy_car_gap`, half width `cfg.hwy_stripe_half_share` of the deck half width). The deck itself is plain road colour (no glow line, no edge light).
 ## Each car is a separate entity of its lane (lane, car number) so a later "living city" pass can move them along the lane. `lifts` is the deck height at each vertex of `pl`; segments in `tunnels` are skipped. Lights go into acc["hwy_light"].
-static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array, cls: StringName) -> void:
+static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array, cls: StringName, one_way: bool = false) -> void:
 	var cfg := ctx.cfg
 	var lit: _Acc = acc["hwy_light"]
 	var lane := half * cfg.hwy_lane_share
@@ -404,8 +404,18 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 			continue
 		var d := (b - a).normalized()
 		var nrm := Vector2(-d.y, d.x)
+		if cfg.hwy_rail_gain > 0.0:
+			# Round 28: a colour rail along both deck edges, one colour per highway (a hash of its seed id).
+			var rc: Color = cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()] * cfg.hwy_rail_gain
+			rc.a = 1.0
+			var rh := ctx.metres(cfg.hwy_rail_half_bu)
+			var hm := ctx.metres(half)
+			for sd: float in [1.0, -1.0]:
+				lit.quad(ctx.at(a + nrm * (hm + rh) * sd, lifts[k] + ya), ctx.at(b + nrm * (hm + rh) * sd, lifts[k + 1] + ya), ctx.at(b + nrm * (hm - rh) * sd, lifts[k + 1] + ya), ctx.at(a + nrm * (hm - rh) * sd, lifts[k] + ya), rc)
 		for ln in 4:
 			var side := 1.0 if ln < 2 else -1.0
+			if one_way:
+				side = 1.0 if (seed_id & 1) == 0 else -1.0  # a ramp carries one direction only
 			var om := ctx.metres(offs[ln % 2])
 			while run[ln] < length + seg:
 				var c := num[ln]

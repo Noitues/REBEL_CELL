@@ -539,6 +539,102 @@ static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dic
 	return out
 
 
+## Round 28 (round-6 look): antenna masts with a glowing diamond tip in the building's corporation colour on `cfg.r6_mast_share` of the buildings (a thin crossed pair of quads and two crossed diamonds). No "cat": they sit above the roof by construction.
+static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if cfg.r6_mast_share <= 0.0:
+		return out
+	for pr: Dictionary in prisms:
+		var key := int(pr["key"])
+		if (key >= 7919 and key < 7919 + 64) or float(pr["h"]) < 9.0 or CityMeshKit.hash01(key, SALT + 71, 0) >= cfg.r6_mast_share:
+			continue
+		var poly: PackedVector2Array = pr["poly"]
+		var c := Vector2.ZERO
+		for p in poly:
+			c += p
+		c /= float(poly.size())
+		var top := float(pr["y0"]) + float(pr["h"])
+		var mh := lerpf(cfg.r6_mast_h.x, cfg.r6_mast_h.y, CityMeshKit.hash01(key, SALT + 72, 0))
+		var col := CityCorpColor.color_of(cfg, int(CityCorpColor.kinds.get(key, 0))) * 1.1
+		col.a = 1.0
+		var w := 0.08
+		var d := 0.55
+		var ty := top + mh
+		for ax in 2:
+			var ex := Vector3(1, 0, 0) if ax == 0 else Vector3(0, 0, 1)
+			var b := Vector3(c.x, top, c.y)
+			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0})
+			var t := Vector3(c.x, ty, c.y)
+			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0})
+	return out
+
+
+## Round 28 (round-6 look): coloured glowing avenues. A solid emissive strip down the centreline of each straight street lot with buildings beside it (at least two of the eight neighbours), never in a lot of `zone` (highway and ramp lots and
+## their reach) or a river lot; one colour per street line (the corporation colours plus cyan, amber and violet; no pink), strength `cfg.r6_avenue_strength` (the A/B knob). Each carries cat "avenue_strip" and its lot for `audit_avenues`.
+static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, city_seed: int, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if cfg.r6_avenue_strength <= 0.0:
+		return out
+	var pal: Array[Color] = []
+	for cname in cfg.corp_order:
+		pal.append(cfg.corp_colors[cname])
+	pal.append(Color(0.2, 0.8, 1.0))
+	pal.append(Color(1.0, 0.7, 0.2))
+	pal.append(Color(0.6, 0.35, 1.0))
+	for st: Dictionary in streets:
+		var ai: bool = st["along_i"]
+		var aj: bool = st["along_j"]
+		var l: Vector2i = st["lot"]
+		if ai == aj or zone.has(l) or bool(is_river.call(l.x, l.y)) or _built_around(built, l) < 2:
+			continue
+		var line := l.x if ai else l.y
+		var ci := int(CityMeshKit.hash01(line, SALT + 95 + (0 if ai else 1), city_seed % 89) * float(pal.size())) % pal.size()
+		var col := pal[ci] * (cfg.r6_avenue_strength * lerpf(0.75, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 96)))
+		col.a = 1.0
+		var c := Vector2(l) + Vector2(0.5, 0.5)
+		var dr := Vector2(0, 1) if ai else Vector2(1, 0)
+		var lt := Vector2(1, 0) if ai else Vector2(0, 1)
+		var gy := float(ground.call(c)) + 0.12
+		var hw := cfg.r6_avenue_half_lots
+		var pts: Array = []
+		for v: Vector2 in [c - dr * 1.0 - lt * hw, c + dr * 1.0 - lt * hw, c + dr * 1.0 + lt * hw, c - dr * 1.0 + lt * hw]:
+			pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
+		out.append({"pts": pts, "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
+	return out
+
+
+static func _built_around(built: Dictionary, l: Vector2i) -> int:
+	var n := 0
+	for dj in range(-1, 2):
+		for di in range(-1, 2):
+			if (di != 0 or dj != 0) and built.has(l + Vector2i(di, dj)):
+				n += 1
+	return n
+
+
+## Placement audit of the avenue strips: the offenders among `quads` whose lot is not a straight built-up street lot, lies in `zone`, or in the river.
+static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[String]:
+	var by_lot := {}
+	for st: Dictionary in streets:
+		by_lot[st["lot"]] = st
+	var bad: Array[String] = []
+	for q: Dictionary in quads:
+		if q.get("cat", "") != "avenue_strip":
+			continue
+		var l: Vector2i = q["lot"]
+		if not by_lot.has(l):
+			bad.append("avenue_strip:not_street")
+		elif bool(by_lot[l]["along_i"]) == bool(by_lot[l]["along_j"]):
+			bad.append("avenue_strip:intersection")
+		elif zone.has(l):
+			bad.append("avenue_strip:highway")
+		elif bool(is_river.call(l.x, l.y)):
+			bad.append("avenue_strip:river")
+		elif _built_around(built, l) < 2:
+			bad.append("avenue_strip:open_ground")
+	return bad
+
+
 ## A ground glow of `radius` lots round lot point `at` (flat, at height `gy`).
 static func _ground_fan(cfg: CityConfig, at: Vector2, radius: float, gy: float, col: Color) -> Array[Dictionary]:
 	var ring: Array[Vector3] = []

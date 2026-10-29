@@ -314,3 +314,33 @@ func test_corp_colour_weights_cap_determinism_and_hq_proximity() -> void:
 			assert_eq(code % 8, t, "territory survives the pack")
 			assert_eq(code / 8, k, "kind survives the pack")
 	CityCorpColor.kinds.clear()
+
+
+## Round 28 (round-6 look): the avenue strips obey the placement rules (no intersection, highway zone, river or open ground) and the masts stand on their roofs in the building's corporation colour.
+func test_avenue_strips_audit_and_masts() -> void:
+	for sd in [1, 3]:
+		var m := CityModel.build(CITY_CONFIG, sd)
+		var plan := CityPlan.for_seed(sd)
+		var ras: CityA2Raster = plan.a2
+		var rect: Rect2i = CITY_CONFIG.city_rect
+		var is_river := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)
+		var built := {}
+		for pr: Dictionary in m.prisms:
+			var bc: Rect2i = pr["cell"]
+			for yy in range(bc.position.y, bc.end.y):
+				for xx in range(bc.position.x, bc.end.x):
+					built[Vector2i(xx, yy)] = true
+		var ground := func(l: Vector2) -> float: return m.ground_at(l)
+		var q := CityNeonKit.avenue_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, {})
+		assert_gt(q.size(), 20, "seed %d: avenue strips exist" % sd)
+		assert_eq(CityNeonKit.audit_avenues(q, m.streets, built, is_river, {}).size(), 0, "seed %d: strips on built-up straight street lots only" % sd)
+		var all := {}
+		for s: Dictionary in m.streets:
+			all[s["lot"]] = true
+		assert_eq(CityNeonKit.avenue_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, all).size(), 0, "none inside a highway zone")
+		var fake: Array[Dictionary] = [{"cat": "avenue_strip", "lot": Vector2i(100000, 100000)}]
+		assert_gt(CityNeonKit.audit_avenues(fake, m.streets, built, is_river, {}).size(), 0, "a strip off the streets is caught")
+		CityCorpColor.prepare(CITY_CONFIG, m.hqs, m.prisms, sd)
+		var ms := CityNeonKit.masts(CITY_CONFIG, m.prisms)
+		assert_gt(ms.size(), 100, "seed %d: antenna masts with diamond tips" % sd)
+		CityCorpColor.kinds.clear()

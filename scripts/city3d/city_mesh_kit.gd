@@ -673,10 +673,9 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 		if kind > 0:
 			# Round 27: a dark body (a per-building value in `corp_body_value`) with a slight tint toward the corporation's light colour.
 			var cc := CityCorpColor.color_of(cfg, kind)
-			var vv := lerpf(cfg.corp_body_value.x, cfg.corp_body_value.y, hash01(int(pr["key"]), 9231, 1))
-			var dark := Color(vv, vv * 0.97, vv * 1.18)
-			var cmax := maxf(cc.r, maxf(cc.g, cc.b))
-			col = dark.lerp(Color(cc.r, cc.g, cc.b) * (vv / cmax * 1.4), cfg.corp_body_tint)
+			var fam := cfg.r6_families[int(hash01(int(pr["key"]), 9233, 2) * float(cfg.r6_families.size())) % cfg.r6_families.size()]
+			var vv := lerpf(cfg.r6_value.x, cfg.r6_value.y, hash01(int(pr["key"]), 9231, 1))
+			col = (fam * vv).lerp(Color(cc.r, cc.g, cc.b) * 0.55 * vv, cfg.corp_body_tint)
 		elif dt != null:
 			var dcol: Color = dt
 			col = col.lerp(Color(dcol.r, dcol.g, dcol.b), cfg.district_tint_k)

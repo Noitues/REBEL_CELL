@@ -507,7 +507,7 @@ void fragment() {
 			}
 		}
 		float L = length(v_edge);
-		if (art_i > 0 && look_blend > 0.0 && L > 0.5 && hash1(vec3(seed * 9.1, 3.0, 17.0)) < art_neon.x) {
+		if (art_i > 0 && L > 0.5 && hash1(vec3(seed * 9.1, 3.0, 17.0)) < art_neon.x) {
 			// Corporation neon: the vertical corner edges of this building in its corporation colour.
 			float ea8 = dot(v_world - v_corner, v_edge / L);
 			if (min(ea8, L - ea8) < art_neon.z && z < v_h) {
@@ -628,7 +628,7 @@ void fragment() {
 		em += vec3(0.35, 0.95, 0.9) * 0.9;
 		base = mix(base, vec3(0.55, 0.8, 0.8), 0.4);
 	}
-	if (art_i > 0 && look_blend > 0.0 && roof && hash1(vec3(seed * 7.7, 5.0, 11.0)) < art_neon.y) {
+	if (art_i > 0 && roof && hash1(vec3(seed * 7.7, 5.0, 11.0)) < art_neon.y) {
 		// Corporation neon along the roof top: the roof's rim in the building's corporation colour.
 		float rd8 = (1.0 - v_rim) * v_half * v_inst.x;
 		float rpx8 = fwidth(v_rim) * v_half * v_inst.x;
