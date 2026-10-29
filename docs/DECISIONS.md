@@ -10333,3 +10333,25 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Raid frequency and difficulty** follow the Infected Tide's own rules from the raid design pass. They are not redesigned in the GDD.
 - **Main** stays as the old version. Work starts with the vertical on `game-v2`.
 - **GDD:** rewrite `docs/GDD.md` in place on `game-v2`, with no markup sheet. Main preserves the old text. The plan sheet is removed.
+
+## 2026-10-28 GDD v2.0 draft (game-v2): calls made where the docs were silent
+- **Status:** `docs/GDD.md` has been rewritten in place for the vertical: Solace, the Breaker, Shifting Waves (E10 rules), the shipped Tide and the Bloom. Main keeps v0.9.
+- **Source for the campaign sections:** they follow the shipped code and config, read 2026-10-28. The digest is in `D:/rc_tmp/gdd_v2/SOLACE_CAMPAIGN_DIGEST.md`.
+- **Coordinator calls.** These are the simplest options consistent with the pillars. Each is open for the designer.
+  1. **Heat 50:** the ongoing modifier "+1 resistance" becomes "units enter grown +1".
+  2. **ICE ladder:** the wheel entries are rewritten.
+     - ICE 7: units grown +1.
+     - ICE 12: opening hand −1.
+     - ICE 18: the Genome Core gets +1 wave.
+     - ICE 9: Genome Core +25 % HP.
+     - ICE 5, 14, 15, 19 and 20 are reserved for the Tide.
+  3. **Exploits at the breach:**
+     - Intel reveals the Genome Core's lineup.
+     - Breach removes one wave from it.
+     - Virus makes its waves enter wounded −1.
+     - These are placeholders until the enemy design pass. The Bloom keys are unchanged.
+  4. **Rank:** gives tier access only. The wheel rank rewards (inner ring, hub mk2, segment swap) are cut.
+  5. **Stars:** each challenge names a reward type (Cycles, card, Firmware, Daemon, DOSE). The "heat" challenge (Trace) becomes "take 0 HP".
+  6. **Fiction:** a fight is Solace's ICE answering the operative's intrusion in waves against their rig. The operative is still the intruder; the review flagged this framing.
+  7. **Scaling:** tier scaling for Waves comes through content (lineups, counts, pre-grown waves), not pip multipliers. The enemy design pass sets it.
+- **Pending the E11 netrun census:** run HP, the lineup length (4-5 turns per fight), the 0-RAM card prices, the elite and Rack lineups, and the REST heal (about 30 %; config still says 35).
