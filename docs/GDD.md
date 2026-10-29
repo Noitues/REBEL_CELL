@@ -802,8 +802,12 @@ The Genome Core's effects are placeholders until the enemy design pass.
    tier scaling and Appendix A.
 3. **Build layer content:** Firmware chips and Daemons (§6).
 4. **Stars:** the challenge set and its reward table (§2.11).
-5. **Skill ceiling:** deeper search barely beats lookahead-2 (E10 and E11 census). Hidden or branching information is the
-   suspected lever.
+5. **Skill ceiling (E12 candidate, not adopted yet):** the third printed turn is worth nothing in E11 because every
+   answer stays open until the last turn. E12 (`docs/design/v2/waves_e12/`) found that only removing the later answer
+   opens a gap. Candidate rule: **Trigger fires ring +2 units only**, and at END TURN you may **SET next turn's step**
+   (0, +1 or +2). Measured: lookahead-3 beats lookahead-2 by +2.7 points (se 1.8, n 20), but greedy netrun survival
+   falls to 60 % (target 80-90). The runner-up (a ring +2 Twist plus SET) meets every band with a +1.2 gap. A
+   confirmation run with a Rack fix is pending (E12b).
 6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
    the deck after the asset is deployed.
 7. **More classes** after the vertical, starting with a class passive on a Waves hook.

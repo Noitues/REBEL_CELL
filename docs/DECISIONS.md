@@ -10446,3 +10446,14 @@ against carried runs; selftests PASS). Calls made without a ruling:
    or add a REST before the final Rack.
 6. Census numbers in GDD §2.10 now come from generated maps; the old fixed path overstated survival (lookahead-2 98 %
    → 84 %).
+
+## 2026-10-29 Overnight: E12 third-turn rule held as a candidate (critic round 1 change 5, C12)
+Source: `docs/design/v2/waves_e12/` (selftests PASS). Diagnosis: the third printed step only moved the wave that had
+not entered yet, and every resource and tower turn resets, so turn T+1 could redo anything set up at T. Only removing
+the later answer opened a gap.
+1. **Not adopted yet.** The best candidate, "Trigger fires ring +2 units only, plus SET next turn's step at END TURN"
+   (Router climax width 3), gives lookahead-3 +2.7 points over lookahead-2 per normal fight, but n is 20 (se 1.8),
+   it overlaps the runner-up, and greedy netrun survival drops to 60 %. GDD §2 stays E11; §13.5 records the candidate.
+2. **E12b confirmation launched:** both candidates at 40 seeds, plus a Rack fix for the chosen one (fewer Rack climax
+   units, REST 40 %, or a Rack exemption), on N1 generated maps. Adopt only if the gap holds at ≥ 2 points and greedy
+   survival is back in 80-90 %.
