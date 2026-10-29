@@ -53,7 +53,7 @@ PROFILE (permanent): unlocks, ICE records
      ├─ NETRUN (one operative, one Site, ~15 min): street map → fights, events, shops, REST, Server Racks;
      │    the Bloom chases the operative through it
      └─ INFECTED TIDE RAIDS: every 13 Heat gained, or when Heat crosses a level (backstop: 5 netruns), plus story and retaliation raids
- Win: breach the Genome Core with 3 Exploits and a Rank 3 operative.
+ Win: hold 14 Sites, take 3 Exploits, then breach the Genome Core from a T3 Site with a Rank 3 operative.
  Loss: home integrity reaches 0 (BREACHED), or INFECTED cards outnumber healthy ones when a raid closes (CITY LOST).
 ```
 
@@ -131,7 +131,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 
 ### 2.5 The Adjuster (the boss)
 - **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
-  route choice sees it). Heat 50 and ICE 7 each raise that to 2 Routers in 3 (§4.4); with both, every Router. A fight without it runs to the end of
+  route choice sees it). From Heat 50 it runs 2 Routers in 3 and from Heat 75 every Router (§4.4); ICE 7 moves that one band earlier. A fight without it runs to the end of
   its lineup.
 - **HP and cycle:** it has 10 HP and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
 - **Lash phase:** it is armored and lashes 2, then 3, on a printed sector.
@@ -316,7 +316,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Locked cross-links** open all at once when the Intel Exploit is taken.
 - **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a reclaim), or a claimed
   Exploit Site whose Exploit you no longer hold (a re-take run).
-- **Minimum winning path (locked target):** 8 runs.
+- **Minimum winning path:** about 15 runs (14 Site clears plus the breach; the old locked 8-run target predates the
+  14-Site breach, M6). Designer to confirm the new target.
 
 ### 4.2 Netrun map
 - **7 layers**, 2-4 nodes each, and a single final node. Each node has 1-2 forward edges.
@@ -434,7 +435,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - Rank = netruns completed (a jack out does not count), plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
   tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured: under E11 a typical
-  veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12 the same build sits at ×1.3-1.6 of T1
+  veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12, with the retuned T3 / T4, it sits at ×1.21-1.31 of T1
   (M1, §11.5).
 - The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
 - **Rank levers (future content).** Each rank-up can grant one reward from a class's rank table. These levers exist
@@ -566,7 +567,7 @@ frequency and difficulty.
   campaigns, M3). A story raid hits for
   at least 13. A home hit adds an INFECTED card tied to home.
 - **Clean defense** (no Site TAKEN and at most 2 Sites newly DOWN; a home hit still counts as clean, since home is hit
-  in most raids by structure; about 41 % of raids, M6):
+  in most raids by structure; 28 % of raids with the 14-Site path, M6):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
   - −5 Heat (a clean defense cools the Cell's trail);
   - a raid-win event.
@@ -579,8 +580,8 @@ frequency and difficulty.
 - **SPREAD** runs at the start of every raid after the first (DOWN Sites now fall at the close, §3.3):
   - if 2 or more Sites were lost since the last raid, +1 INFECTED.
   - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
-- **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun, from
-  and stars. They are never sold. Each one is spent once: at SPREAD (above), or carried into a netrun to
+- **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun and
+  from stars. They are never sold. Each one is spent once: at SPREAD (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
 - **INFECTED cards ride into every netrun as Bug cards:** at launch the operative's combat deck gains one Bug per
@@ -760,7 +761,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Raid: ghost / each card response | +5 / +2 |
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−10), Scrubber, and events.
-- **Targets:** a fast 8-run path (§4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
+- **Targets:** a fast path (§4.1; measured as 8 runs before the 14-Site breach, to re-measure at about 15) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
   **Measured with the adopted rules (M2 Heat model, okay play, 3000 campaigns; clean defense −5, final-Rack-only Rack
   Heat, MAJOR re-arm, raids at R = 13 Heat gained):** the fast path ends at about 51 and reaches 50 in about 60 % of
   campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
@@ -833,15 +834,15 @@ The Genome Core's effects are placeholders until the enemy design pass.
 
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
-- Fast campaign: 8 runs, about 2 h 15 min. Average: about 24 runs, about 6 h 35 min.
-- About 3-4 raids on the fast path and about 9 on average: raids come every 13 Heat gained (§7.1); a MAJOR
+- Fast campaign: about 15 runs (was 8 before the 14-Site breach), about 4 h. Average: about 24 runs, about 6 h 35 min.
+- About 3-4 raids on the old 8-run fast path and about 10.7 on average (M6): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
 - **Campaign loss and length (M6 campaign sim, one source; fall rule at the next raid, clean = no TAKEN and at most 2
   DOWN, Elite and layer-4 Rack chips, COOL −10, the 14-Site breach, Racks 22 / 38 / 66 / 112; 3000 campaigns, 50 %
   spend):** okay play needs about 22 netrun attempts to the breach (median 20) and loses 17 % (25 / 75 % spend: 10 /
-  23 %). Careful 12 % < okay 17 % < hungry 19 %. Clean defenses are 41 % of raids; Sites lost fall from 19 to about 5
-  per campaign, and repairs at HQ (about 19 per campaign) are the city's main job between raids.
+  23 %). Careful 12 % < okay 17 % < hungry 19 %. Clean defenses are 28 % of raids; Sites lost fall from 19 to about 7
+  per campaign, and repairs at HQ (about 34 per campaign) are the city's main job between raids.
 - **Breach survival** (T4 veteran, okay, 7-fight ladder, with Elite chips): 73 / 57 / 45 % at 0 / 1 / 2 INFECTED (good
   play 96 / 77 / 62 % without chips).
 - **Still weak (§13.16):** hungry routing wins nothing over okay (the Elite and layer-4 chips are a buff both take);
@@ -905,6 +906,9 @@ The Genome Core's effects are placeholders until the enemy design pass.
     MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
     Round-5 additions: config `solace_tide_hand_base` / `hand_heat` (hand 4 growing with Heat) → fixed 5; config PURGE
     home hit 43 → 25 and HUNTED 29 → 25; clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
+    Round-6 additions: config Cycles 10:1 → 40:1; Rack Schematics 10/17/29/50 → 22/38/66/112; `elite_heat` 1 → 2;
+    COOL 7 → 10; the M6 fall rule and clean rule; the 14-Site breach and T3 launch; the run HP rank reward is retired
+    (the §11.5 veteran rows still carry 31 / 32 / 33 from B1); the waves_e12 prototype still draws Jammer / Ring / shield.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
     survival; starting decks ×1.69-2.92. Re-check when the real chip list replaces the B1 placeholders.
 14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near

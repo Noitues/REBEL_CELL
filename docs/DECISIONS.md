@@ -10749,3 +10749,25 @@ Source: `docs/design/v2/campaign_m6/` (21 new checks; M3-M5 selftests still pass
 6. **COOL is −10 Heat** for 25 + 5 per earlier purchase, and is about neutral.
 7. **Rank 3 stays:** Rank 4 only adds loss. Rank is a reward ladder in practice.
 8. **Open:** a hungry-only reward; the sim does not cap Rank.
+
+## 2026-10-29 v2 critic round 6 (37/60, −1; ceiling 47): the loop stops on a plateau
+Scores by round: 34, 35, 35, 36, 38, 37. Review: `docs/design/_reviews/REVIEW_V2_R6.md`.
+1. **Fixed now (text):**
+   - The win line in §1.3 now names the 14 Sites and the T3 launch.
+   - The minimum path is about 15 runs (the 8-run target predates the 14-Site breach; designer to confirm).
+   - The 14-Site campaign figures are corrected: clean 28 % (not 41 %, which was the 9-Site plan), 7 Sites lost, 34
+     repairs.
+   - The veteran ratio in §5.3 is ×1.21-1.31.
+   - ICE 7 is worded one way.
+   - The DOSE-source sentence is no longer garbled.
+   - Raids are about 10.7.
+   - The port list is completed: config economy, Elite Heat, COOL, the M6 rules and the old prototype names.
+2. **Recommended next (not done; each needs a sim run on campaign_m6):**
+   1. An Elite or layer-4 Rack win offers its chip **or** a typed defense card (Turret D GUARD / ICE Lock N JAM /
+      Decoy E SHIFT), so the hungry route protects the network.
+   2. INFECTED comes only from lost Sites, and a home hit costs integrity only (home hits are structural).
+   3. Re-measure the fast path at the 14-Site rule, and the T3 Bug cost at the retuned T3.
+   4. Rank counts only clears at the operative's highest open tier, plus a wired rank reward (a second Firmware
+      socket).
+   5. Star challenges met 20-50 % of the time; Trigger reaches ring +1 "while the Adjuster is on the board" (one rule
+      instead of a node-type exemption).
