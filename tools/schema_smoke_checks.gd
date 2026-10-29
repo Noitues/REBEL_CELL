@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _raid_model_switch() + _b082_tide_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1397,4 +1397,39 @@ func _b082_tide_look() -> int:
 	var bad: TideLookData = lk.duplicate(true)
 	bad.pulse_tail = 2.0
 	if not ",".join(bad.validate()).contains("pulse_tail"): fails += 1
+	return fails
+
+
+## v2 port S1a: the Waves schemas (WavesConfigData, WavesUnitData, WavesSliceData, WavesCardData, WavesClassData).
+## The shipped config and the Breaker v2 validate; broken copies report their codes; a unit survives a save.
+func _v2_waves_schemas() -> int:
+	var fails := 0
+	var cfg: WavesConfigData = load("res://content/config/waves_config.tres")
+	var cls: WavesClassData = load("res://content/classes/breaker_v2.tres")
+	var errs := cfg.validate() if cfg != null else PackedStringArray(["missing config"])
+	if cls == null: errs.append("missing class")
+	else: errs.append_array(cls.validate_for(cfg))
+	print("V2 waves shipped errors (expect 0): ", errs)
+	if errs.size() != 0: return fails + 1
+	print("V2 waves units ", cfg.units.size(), " deck ", cls.starting_deck.size(), " tower ", cls.tower.size(), " (expect 6 13 6)")
+	if cfg.units.size() != 6 or cls.starting_deck.size() != 13 or cls.tower.size() != 6: fails += 1
+	var bad_cfg: WavesConfigData = cfg.duplicate(true)
+	bad_cfg.node_rack = PackedInt32Array([1, 2])
+	bad_cfg.adjuster_depth_by_phase = PackedInt32Array([2])
+	var codes := ",".join(bad_cfg.validate())
+	if not (codes.contains("node_row_size rack") and codes.contains("adjuster_depth_by_phase_size")): fails += 1
+	var u := WavesUnitData.new()
+	if not ",".join(u.validate()).contains("no_id"): fails += 1
+	u.kind = &"smoke_unit"; u.barrier = 1
+	if not ",".join(u.validate()).contains("barrier_without_barrier_defense"): fails += 1
+	u.defense = WavesUnitData.Defense.BARRIER; u.widths = PackedInt32Array([1, 2]); u.wear = 1; u.glitches = true
+	var err := ResourceSaver.save(u, "user://smoke_waves_unit.tres")
+	var back: WavesUnitData = ResourceLoader.load("user://smoke_waves_unit.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+	if err != OK or back == null or back.kind != &"smoke_unit" or back.widths != PackedInt32Array([1, 2]) or not back.glitches \
+			or back.validate().size() != 0: fails += 1
+	var sl := WavesSliceData.new(); sl.kind = &"smoke_gun"
+	if not ",".join(sl.validate()).contains("gun_without_shots"): fails += 1
+	var bad_cls: WavesClassData = cls.duplicate()
+	bad_cls.tower = bad_cls.tower.slice(0, 5)
+	if not ",".join(bad_cls.validate_for(cfg)).contains("tower_size"): fails += 1
 	return fails
