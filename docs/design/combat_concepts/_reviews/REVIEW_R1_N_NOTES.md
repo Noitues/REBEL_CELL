@@ -1,0 +1,14 @@
+# N notes (scrambled pass, written before readable frames)
+- Reads: two wheels, left=me (pink), right=enemy (green); each has a top pointer; slices carry icon+number (sword/castle/starburst + number). 1/0 slice = unclear (null? empty?).
+- Pointer chip "5 x0.5 -> 3" reads as a modifier on the slice under the pointer (numbers survive scramble). Good.
+- HP bars under wheels: 60/60 green, red "51->60" chip = predicted HP range? Range rather than single value -> predictability unclear.
+- Status chips row under wheels: colored, icons (block-wall, chip) - colors read, meanings do not.
+- Hand: 5 cards, cost pip top-left, big arrow icon (rotate), number bottom. Almost all cards same icon (rotate arrows) - hand looks samey.
+- Aiming: yellow hand-drawn arc from hand to enemy wheel, target slice highlighted pink, a "7" ghost slot. Reads well.
+- SEND IT big pink button bottom right; [SPACE] keycap. Reads as THE button.
+- after: big centered text box covers both wheels - turn ledger; cannot read without words, it blocks the wheels.
+- impact: "12 - 3 = 9" formula pop near player wheel - math readable without words. Strong.
+- lethal: red stamp sits on MY wheel while frame says enemy should wear it; both HPs 1/60 and 1/42 -> confusing who dies.
+- clutter: 12 satellite dials ringing both wheels; tiny numbers, unreadable at a glance; left rail of icons.
+- victory/defeat: wheels grey out, big yellow stamp; enemy wheel vanishes in victory. Reads.
+- Refused: 2/12 RAM bar red - refusal reads via red bar only.

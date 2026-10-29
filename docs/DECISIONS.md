@@ -10311,3 +10311,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New schema `scripts/data/tide_look_data.gd` (`TideLookData`, rule 8; smoke check `_b082_tide_look`) with the look numbers; palette TIDE_* tokens stay in palette.gd.
 - Art hooks: `CityMapCamera.shake(strength, secs)` (static view state, no-op under reduce motion; `shake_offset()` is what the page that frames the city adds)
   and `TideFx.wash(host, col)` (the CITY LOST overlay uses it). Both default to today's look: the shake strengths are 0 in tide_look.tres.
+
+## 2026-10-28 Game v2: full GDD rewrite on branch game-v2 (designer)
+- **Ruling (designer):** the GDD gets a full rewrite on branch `game-v2`. When the branch is ready it replaces main in one
+  swap, and main stays as the old version. Reason: content generation got ahead of a solid core.
+- **Starting rulings for v2:**
+  - Combat is Shifting Waves E10 (`docs/design/v2/waves_e10/`).
+  - HP lost in a fight carries over to the operative's netrun HP, so damage is sized per netrun.
+  - The raid is the shipped Infected Tide.
+  - Only Solace is written.
+- **Evidence:** `docs/design/_reviews/REVIEW_FULL_GAME_2026-10-28.md`. **Plan:** `docs/design/v2/GDD_V2_PLAN.md`
+  (section map, order of work, decisions needed).
