@@ -151,7 +151,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 **Landing:** every landing hit chips the slice it lands on by 1 pip. The slice's block comes off the rest, and what
 remains goes to run HP, unless the slice soaks it (§2.8).
 
-### 2.7 Cards (Breaker starting deck: 14)
+### 2.7 Cards (Breaker starting deck: 13)
 | Card | RAM | Effect |
 |---|---|---|
 | Nudge ×2 | 1 | Turn the tower ±1 |
@@ -160,20 +160,21 @@ remains goes to run HP, unless the slice soaks it (§2.8).
 | Strike | 1 | 2 damage to any unit, or to the Adjuster in range |
 | Shove | 2 | Move a unit on ring NOW or +1 one sector. Into an occupied cell, both take 1. A Halo can't be shoved. |
 | Pull | 0 | Move a unit one ring inward into free cells, or drag the Adjuster into range during its out-of-range turn |
-| Hold | 0 | This turn's printed step becomes 0, and the rest of the schedule shifts one turn later |
 | Twist | 0 | Ring +1 or ring +2, your pick, turns +1 or -1 extra on this end turn's step |
 | Scorch | 2 | Mark a sector: the next 2 units that step into it lose 1 per covered sector |
 | Trigger ×2 | 1 | Forced early resolution (below) |
 | Brace | 1 | The next landing on a chosen slice this turn is blocked entirely |
 
-Costs are RAM only. Pull, Hold and Twist stay at 0 RAM: each is a single copy and works once per turn. Measured
+Costs are RAM only. Pull and Twist stay at 0 RAM: each is a single copy and works once per turn. Measured
 (E11): Pull at 1 RAM halves its use with no HP change, and Twist at 1 RAM drops to 1 % of turns (dead).
 
 **Trigger.**
 - **Reach:** in a Router fight, Trigger fires a unit on ring +2 only. Once a wave has dropped to ring +1 it can no
   longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. **While
   the Adjuster is on the board**, Trigger can also fire ring +1. That covers every Elite and Rack (as before) and any
-  Router the Adjuster runs (E12b: without ring +1 at the boss fights okay-player survival falls to about 71 %).
+  Router the Adjuster runs (E12b: without ring +1 at the boss fights okay-player survival falls to about 71 %). This is
+  the one Trigger reach rule: M9 found Elite, Rack and breach-Core loss identical to the old Rack exemption (the
+  Adjuster dies before the climax in 0-5 % of fights), so the boss climax needs no retune.
 - Pick a unit in reach and it resolves now. For each sector it covers, its hit travels straight inward and
   strikes the first unit in that sector.
 - If the path is clear, the hit lands on the facing tower slice. The triggered unit is consumed.
@@ -181,7 +182,9 @@ Costs are RAM only. Pull, Hold and Twist stay at 0 RAM: each is a single copy an
 
 **Set the step.** At END TURN the player may set next turn's wave step to 0, +1 or +2 (the printed step is the
 default). The wave on ring +2 lands at its sector plus this turn's step plus the step set. This replaces the third
-printed turn as a fixed fact with a choice; Hold and Twist still act on top of it.
+printed turn as a fixed fact with a choice; Twist still acts on top of it. **Hold is cut** (M9, designer "All five"):
+SET 0 does its job, and SET 0 is offered whenever the printed step is not 0. Per-fight loss falls to ×0.79-0.80 at
+Router / Elite / Rack, mostly from the thinner deck (Hold swapped for a Nudge gives only ×0.90-0.97).
 
 ### 2.8 Brace and soak
 - **Brace** blocks one landing completely: no HP lost, no chip, no wear, no jam.
@@ -243,7 +246,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - The win is its own star and pays the standard fight reward (§4.2).
 - Each fight also draws 3 challenges, each worth +1 star, from the four in the list
   below. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
-  **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
+  **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. The hard-play half of the challenges pays DOSE / defense card / other at 2 : 2 : 4, so
+  fight skill feeds the raid (M9). (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
   players already survive about 89 % with jack out.) - **The four challenges (M7, okay / good met rates, unchased):** at most 2 slices broken (37 / 44 %), take at most 1
   pip (28 / 35 %), 4+ Trigger hits on units (43 / 45 %), 5+ damage to the Adjuster or kill it (39 / 38 %; Adjuster
   fights only). All sit in the 20-50 % band.
@@ -273,14 +277,16 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 |---|---|---|
 | Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50 with 3 ghost kit charges instead of 2, relay nest 50 with a third sentry each raid). Reaching 0 loses the campaign. | — |
 | Relay | Extends claim reach | 20 |
-| Firewall Relay | Extends reach. A won reclaim installs one for free. | 30 |
-| Safehouse | One station slot | 20 |
+| Firewall Relay | Extends reach. A won reclaim installs one for free. **Raid:** blocks the first beam of its spoke's type on its own Site (types by spoke: D, N, E, D, N, E …); not a home gate. | 30 |
+| Safehouse | One station slot. **Raid:** its stationed operative's card is always dealt into the hand. | 20 |
 | Compiler Rack | Netruns launched next to it start with a bonus card offer (profile unlock) | 25 |
 | Vault Terminal | +3 Schematics per completed netrun, +2 next to a Firewall Relay (profile unlock) | 25 |
-| Proxy Relay | -1 Heat per completed netrun (profile unlock) | 25 |
+| Proxy Relay | -1 Heat per completed netrun (profile unlock). **Raid:** a home hit costs 1 less. | 25 |
 
 - Repair costs 0.5 × install.
-- Against the Tide, a node matters only as OK, DOWN or TAKEN. Integrity and asset slots have no raid effect.
+- Against the Tide, a node matters as OK, DOWN or TAKEN, and an OK Firewall Relay, Safehouse or Proxy Relay adds its
+  one raid effect (above; M9: the Firewall Relay is the one that moves loss, about 3-6 points; the Safehouse and Proxy
+  Relay effects measure as inert and are flagged for the content pass). Integrity and asset slots have no raid effect.
 - **Upgrades** (30, then 60) raise a node's own effect one step each: Relay reach +1, Safehouse +1 station slot,
   Compiler Rack +1 card in the offer, Vault Terminal +2 Schematics, Proxy Relay −1 Heat more. They have no raid effect.
 
@@ -294,8 +300,10 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - The Site adds an **INFECTED** card to the defense deck.
   - A TAKEN Site can be **reclaimed** in one fight (§4.2). A win reclaims it at once with a free Firewall Relay, but its
     INFECTED card stays.
-- **Stationed operatives:** an operative stationed on a Site that goes TAKEN is **wounded**: they return to the
-  reserves and sit out the next netrun (§5.4).
+- **Stationed operatives:** an operative whose post Site is left DOWN and falls (the fall rule above) is **wounded**:
+  they return to the reserves and sit out the next netrun (§5.4). (M9: under the fall rule nothing goes TAKEN inside a
+  raid, so the old "goes TAKEN" wound fired 0.01 times per campaign; this version fires 0.05-0.09, because HQ usually
+  repairs first. The wound is a repair stake, not a frequent event.)
 - **Home:** the home server is repaired at HQ for 1 Schematic per point. (Patrols are cut: Rank comes from netruns and
   clean defenses on post.)
 
@@ -330,7 +338,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 |---|---|---|
 | Router | Fight | 0 |
 | Elite Router | Elite fight; its reward always offers a choice: one Firmware chip (§6.1) or one typed defense card (D GUARD, N JAM or E SHIFT) added to the defense deck for the campaign, so a hungry route can protect the network | +2 |
-| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 16 / 28 / 47 / 80 by tier and banks assets. The layer-4 Rack always offers the same chip-or-defense-card choice and also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
+| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 16 / 26 / 42 / 74 by tier and banks assets. The layer-4 Rack always offers the same chip-or-defense-card choice and also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal (no DOSEs: a DOSE is one object, from the defense deck) | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
@@ -345,10 +353,11 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - It also offers a choice of 3 cards, plus any star rewards (§2.11).
   - 40 % of fights drop an asset, which is unbanked until a Rack capture or the end of the run.
 - **The final Rack's lineup is printed on the map from launch** (it is fixed), with a danger label: low, mid or high.
-- **Jack out:** right after capturing the layer-4 Server Rack, or after the layer-6 node (the last before the final
-  Rack; a REST heals first), the operative may end the run. They keep their build and
+- **Jack out:** after the layer-6 node (the last before the final Rack; a REST heals first), the operative may end the
+  run. One jack-out point (M9, designer "All five"; the layer-4 point is cut: it carried a third of the novice lift,
+  novice survival 33.8 → 25.6 %, okay 87.9 → 87.1 %). They keep their build and
   everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
-  threshold is below 9 HP at both points; under E12 it lifts novice survival from 10 % to 33 % and costs good and okay
+  threshold is below 9 HP; under E12 it lifts novice survival from 10 % to 33 % and costs good and okay
   players 4-8 points of clears (M1, §2.10). A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
   planner), so the exit is a fallback, not a plan.
 - **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run anywhere else.
@@ -405,16 +414,16 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Bands:** COOL 0-24, NOTICED 25-49, FLAGGED 50-74, HUNTED 75-99, PURGE 100 (ICE 17: 90).
 - **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
   re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
-  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 35.
+  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 44.
 - **One band table** (the only place band effects live; §4.3 and §7 point here):
 
 | Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
 |---|---|---|---|
-| COOL 0-24 | — | ×100 % | 1 / 5 / 8 |
-| NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 10 / 8 |
-| FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 13 / 12 |
-| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 29 / 18 |
-| PURGE 100 | as HUNTED | ×130 % | 3 / 35 / 25 |
+| COOL 0-24 | — | ×100 % | 1 / 8 / 8 |
+| NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 15 / 8 |
+| FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 20 / 12 |
+| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 36 / 18 |
+| PURGE 100 | as HUNTED | ×130 % | 3 / 44 / 25 |
 
   ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
 
@@ -438,9 +447,11 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 
 ### 5.3 Rank
 - Rank = netruns completed at the operative's highest open tier (a lower-tier clear or a jack out does not count),
-  plus clean defenses on post (§5.4). **Rank-up reward (vertical):** Rank 2 and Rank 3 each open one extra Firmware
-  socket (a second chip on a slice). A socket is capacity only: it holds a chip earned from an Elite, a Rack or a
-  shop, so it rewards a build that has chips to place. Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
+  plus clean defenses on post (§5.4). **Rank-up reward (vertical):** at Rank 2 and at Rank 3 the player picks one of:
+  an extra Firmware socket (capacity only: a second chip on a slice); a slice refit (SHIELD → BULWARK, +1 block); or an
+  upgraded station card (a GUARD that shields its Site for 2 beams). M9 (role policy: rank up on post → station card,
+  by running → refit): only the refit moves outcomes (about −1.5 points of loss, ×0.89 later-fight HP per refit); the
+  socket and the 2-beam card measure as inert, so the choice is real in structure and thin in content (content pass). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
   tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured: under E11 a typical
   veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12, with the retuned T3 / T4, it sits at ×1.21-1.31 of T1
@@ -460,7 +471,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - **On post until the next raid:** a stationed operative cannot run netruns, and can be recalled only after the next
     raid closes.
   - **Clean defense:** if that raid is a clean defense (§7.3), each operative on post gains +1 Rank.
-  - **Wounded:** if their Site goes TAKEN, they sit out the next netrun.
+  - **Wounded:** if their post Site is left DOWN and falls, they sit out the next netrun (§3.3).
   - So stationing trades a netrun (Cycles, build, Rank by running) for raid safety and slower, safer Rank.
 - **Start:** 2 Breaker rookies, 20 Schematics and the standard home server.
 - **Recruits:** 15 Schematics at HQ, or free when no one is alive.
@@ -504,7 +515,7 @@ The vertical ships a thin build on purpose. These are the axes that content will
 | Slice kinds | New abilities, such as RAILGUN, THORN, MIRROR, BUFFER and future slices | WORKSHOP, Mainframe |
 | Firmware | One socket per slice: pips, shots, block, landing or Trigger riders | Fights, Mainframe, Racks |
 | Daemons | Run-wide rules on Waves hooks: Trigger, refund, soak, Brace, growth, lineup, stars | Racks, Mainframe, events |
-| Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Hold, Twist, Scorch, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
+| Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Twist, Scorch, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
 | Class | Tower, starting deck, 1-2 exclusive cards, a passive on a Waves hook, a station card | Profile unlocks |
 | Star rewards | Each challenge names its reward type, so a player picks which build axis to fight for | Fights |
 
@@ -542,8 +553,12 @@ frequency and difficulty.
      - **Sealed A and B:** two of 3 candidate ROUTEs, drawn from the paths through the most owned Sites. B is the
        corporation's pick of the remaining two.
      - **A hunter:** a STREET.
-  3. **HAND:** 5 cards from the defense deck at every Heat (Heat scales the attack, never the defender's answers).
-  4. **PLAN:** place up to 2 hand cards as sentries on live owned Sites on this raid's lines. You may also place the
+  3. **HAND:** 5 cards from the defense deck at every Heat (Heat scales the attack, never the defender's answers). A
+     defense card won at an Elite or the layer-4 Rack since the last raid is dealt first (a guaranteed draw), and a
+     Safehouse's station card is always dealt (§3.2).
+  4. **PLAN:** the 3 candidate ROUTEs' types are printed. Place up to 2 hand cards as sentries on live owned Sites on
+     this raid's lines. **Home gate:** a sentry on the last owned Site before home on any of this raid's ROUTEs also
+     guards home against every ROUTE of its type (M9; a literal one-line gate measured inert). You may also place the
      ghost on home, which uses a kit charge (2 to start) and adds +5 Heat.
   5. **RESPONSE:** once the known beams show, pick one response, each +2 Heat except HOLD:
      - HOLD;
@@ -571,12 +586,13 @@ frequency and difficulty.
   - DAMAGED: home is lower;
   - SITES LOST: 2 or more Sites newly DOWN, or 1 or more newly TAKEN;
   - otherwise HOLDS.
-- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 29, and 35 for the PURGE raid (monotone; M8. PURGE was 43, which against home 50 decided half of all
-  campaigns, M3). A story raid hits for
-  at least 13. A home hit costs integrity only: INFECTED cards come only from lost Sites (and SPREAD), so every Bug
+- **Home damage per hit** by Heat band at launch: 8 / 15 / 20 / 36, and 44 for the PURGE raid (monotone; M9 re-tune
+  with the home gate, which brings home hits to about 47 % of raids; M8 was 5 / 10 / 13 / 29 / 35 with home hit in 80 %
+  of raids). A story raid hits for at least 15. A Proxy Relay takes 1 off. A home hit costs integrity only: INFECTED
+  cards come only from lost Sites, so every Bug
   names a Site the player chose not to guard or repair.
-- **Clean defense** (no Site TAKEN and at most 1 Site newly DOWN; a home hit still counts as clean, since home is hit
-  in most raids by structure; M8):
+- **Clean defense** (no Site TAKEN and at most 1 Site newly DOWN; a home hit still counts as clean; M8. M9: clean is
+  24 % of raids under the re-tune; ≤ 2 DOWN would give about 36 % but eases loss about 4 points, so it is kept at ≤ 1):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
   - −5 Heat (a clean defense cools the Cell's trail);
   - a raid-win event.
@@ -587,8 +603,8 @@ frequency and difficulty.
 
 ### 7.4 INFECTED, DOSE, SPREAD
 - **SPREAD** runs at the start of every raid after the first (DOWN Sites still DOWN at this raid's start fall first, §3.3):
-  - if 2 or more Sites were lost since the last raid, +1 INFECTED.
-  - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
+  up to 2 DOSE cards are spent, each removing an INFECTED card. SPREAD adds no INFECTED of its own (M9: a lost Site was
+  counted twice; cutting it drops CITY LOST from 2.1 to 0.2 %).
 - **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun and
   from stars. They are never sold. Each one is spent once: at SPREAD (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
@@ -747,7 +763,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 - ICE 1-4 raise prices +10 % (§11.8).
 
 ### 11.3 Schematics
-- **Server Rack:** 16 / 28 / 47 / 80 by tier (M6, with Cycles at 40:1).
+- **Server Rack:** 16 / 26 / 42 / 74 by tier (M6, with Cycles at 40:1; M9 re-tune ×0.92 from 16 / 28 / 47 / 80).
 - **Clean raid defense:** 8 / 8 / 12 / 18 / 25 by Heat band.
 - **Costs:**
   - rookie 15;
@@ -846,16 +862,18 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - About 3-4 raids on the old 8-run fast path and about 7.6 on average (M8): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
-- **Campaign loss and length (M8 campaign sim with every 2026-10-29 rule; 1000 campaigns per mode, 50 % spend, Racks
-  16 / 28 / 47 / 80):** okay play loses 12.7 % (breached 10.6, city lost 2.1) and wins in about 15.6 runs (median
-  13); careful 11.1 % < okay 12.7 % < hungry 14.5 %. At 25 / 75 % spend okay loses 9.7 / 20.9 %. The fastest win is 10
-  runs (the 8-run floor holds). Deaths are about 1.7 per campaign, failed breaches included; raids cause about 83 % of campaign loss.
+- **Campaign loss and length (M9 campaign sim with every 2026-10-29 rule and round 7's five changes; 1000 campaigns
+  per mode, 50 % spend, home hit 8 / 15 / 20 / 36 / 44, Racks 16 / 26 / 42 / 74):** okay play loses 10.0 % and wins in
+  about 13.6 runs; careful 11.8 %, hungry 11.7 %, good (lookahead-2 fights) 9.9 %. Home is hit in 47 % of raids, clean
+  24 %. The fastest win is 10 runs (the 8-run floor holds). Before the re-tune the five changes together dropped okay
+  loss from 12.7 to 1.6 % (biggest easers: Hold → SET, Firewall Relays on T1 Sites, SPREAD). M8 for reference: okay
+  12.7 %, careful 11.1 < okay < hungry 14.5, good 7.8. Deaths are about 1.7 per campaign, failed breaches included; raids cause about 83 % of campaign loss.
 - **Breach survival** (T4 veteran, okay, 7-fight ladder): 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8).
-- **Still weak (§13.16):** hungry routing wins nothing over okay (the Elite and layer-4 chips are a buff both take);
-  Rank 3 never binds the breach (first Rank 3 at about attempt 10, M8); COOL is about neutral.
-- **Home is hit in about 3 raids of 4** (two sealed lines of distinct types against 2 sentries). Kept: a third sentry
-  does not change it (the hand rarely holds a third matching GUARD), and making sealed B a STREET flattens okay vs
-  hungry. The ghost and home repair are the home's answer.
+- **Still weak (§13.16):** with the five changes the raid is the only lever left that sets loss, and its re-tune
+  erases the careful < okay < hungry order (careful ≈ hungry > okay) and the fight-skill gap (good ≈ okay); hungry
+  routing wins nothing measurable; Rank 3 never binds the breach (M8); COOL is about neutral.
+- **Home is hit in about half the raids** (M9 home gate: a typed sentry before home now answers a ROUTE type; 2
+  sentries cover 2 of the 3 candidate types). Making sealed B a STREET would cut it to 34 % but is an extra rule.
 
 ### 11.8 ICE difficulty (20 cumulative levels; ICE 5 = the average-player tuning target)
 | ICE | Adds |
@@ -922,7 +940,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
     into the Heat model.
 15. **Campaign pacing and the economy:** set (M4, §11.7). Still a model: Cycles spent do not strengthen the deck in the
     sim, so the 75 %-spend loss is overstated; the intended path is a player plan, not a rule.
-16. **Weak campaign links (M6):** clean defense 15 % of raids (M8, clean ≤ 1 DOWN); still open: a hungry-only reward (the Elite and layer-4
+16. **Weak campaign links (M6, M9):** clean defense 24 % of raids (M9, clean ≤ 1 DOWN); the M9 re-tune flattens
+    careful / okay / hungry and good / okay (§11.7); still open: a hungry-only reward (the Elite and layer-4
     chips buff every route), Rank as a gate (it is a reward ladder in practice), and the sim's Rank has no cap.
 
 ---
@@ -931,7 +950,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 
 ### A.1 Breaker
 - **Tower:** BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR. Each slice has 2 HP.
-- **Starting deck (14):** Nudge ×2, Spin2 ×2, Spin3, Strike, Shove, Pull, Hold, Twist, Scorch, Trigger ×2, Brace.
+- **Starting deck (13):** Nudge ×2, Spin2 ×2, Spin3, Strike, Shove, Pull, Twist, Scorch, Trigger ×2, Brace.
 - **Run HP:** 30 pips (§2.10).
 - **Station card:** D GUARD.
 

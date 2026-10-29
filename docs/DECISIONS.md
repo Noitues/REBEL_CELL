@@ -10858,3 +10858,37 @@ Scores by round: 34, 35, 35, 36, 38, 37, 38. Review: `docs/design/_reviews/REVIE
       - one Trigger reach rule with the boss climax retuned.
    5. Nodes get one raid effect each with existing verbs (the Firewall Relay blocks the first beam of one type, a
       Safehouse keeps its station card in hand, the Proxy Relay takes 1 off a home hit).
+
+## 2026-10-29 round 7's five changes measured and adopted (M9; designer "All five")
+Sim: `docs/design/v2/campaign_m9/` (selftest9 PASS, 24 checks; with no M9 lever it replays M8 exactly).
+1. **Home gate (adopted, 'type' version):** PLAN prints the 3 candidate ROUTE types. A sentry on the last owned Site
+   before home on any of this raid's ROUTEs guards home against every ROUTE of its type. The literal one-line gate
+   measured inert.
+2. **Raid fed by fights:**
+   - Elite and layer-4 Rack defense cards are dealt first into the next raid hand.
+   - Stars pay DOSE / defense card / other at 2 : 2 : 4.
+   - Near-neutral alone. Good mode added (lookahead-2 fight pools).
+3. **Rank-up choice** at Rank 2 and Rank 3: socket, SHIELD → BULWARK refit, or 2-beam GUARD station card. Only the refit
+   moves loss (about 1.5 points).
+   - Wounds now fire when a post Site is left DOWN and falls (0.05-0.09 per campaign). The old "goes TAKEN" wound
+     could not fire under the fall rule.
+4. **Double counts cut:**
+   - SPREAD only spends DOSEs: CITY LOST 2.1 → 0.2 %.
+   - Hold cut, SET 0 does its job: per-fight loss ×0.79-0.80.
+   - One jack-out point, after layer 6: novice survival 33.8 → 25.6 %.
+   - One Trigger reach rule: the boss climax is unchanged, so no retune.
+5. **Node raid effects:**
+   - Firewall Relay: blocks the first beam of its spoke's type on its own Site. Not a home gate.
+   - Safehouse: its station card is always dealt.
+   - Proxy Relay: a home hit costs 1 less.
+   - Only the Firewall Relay moves loss. The Safehouse and Proxy Relay effects are inert and kept for the content pass.
+6. **Re-tune:** together the five drop okay loss to 1.6 %.
+   - Picked: home hit 8 / 15 / 20 / 36 / 44, Racks 16 / 26 / 42 / 74 (GDD units).
+   - Result: okay 10.0 %, 13.6 runs, home hit 47 % of raids, clean 24 %, fastest win 10.
+7. **Coordinator calls:**
+   - Clean stays at ≤ 1 DOWN: ≤ 2 gives clean 36 % but about −4 points of loss.
+   - Sealed B as a STREET is not adopted (extra rule).
+8. **Open for the designer:** under this package the raid is the only lever that sets loss. Its re-tune erases the
+   careful < okay < hungry order (11.8 / 10.0 / 11.7) and the fight-skill gap (good 9.9). Hungry still gets nothing
+   measurable.
+   - Not run: 25 / 75 % spend rows for the pick.
