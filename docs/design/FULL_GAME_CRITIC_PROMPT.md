@@ -1,51 +1,23 @@
-# Prompt: full-game design critic (cohesion pass)
+# Prompt: full-game design critic, game v2 (cohesion pass)
 
-Use this as the whole brief for one fresh `auditor` agent (Opus). Run it when the designer asks. It replaces the
-per-system critic loops for one round: it judges whether the layers hold together as one game, not how polished any
-one of them is.
+Use this as the whole brief for one fresh `auditor` agent (Opus), new every round. Replace `<ROUND>` with the round tag
+(for example `v2_r1`). It judges whether the v2 layers hold together as one game. (The v0.9 version of this prompt, which
+compared the shipped wheel against Shifting Waves, is in git history and on main.)
 
 ---
 
-# Brief: fresh full-game design critic for REBEL_CELL
+# Brief: fresh full-game design critic for REBEL_CELL v2
 
-You are a **fresh design critic** for REBEL_CELL, a cyberpunk roguelite deckbuilder in Godot 4.7. A rebel cell's
-operatives jack in to Solace Biosystems, a medical megacorp, through netruns. Each netrun is a string of fights. Between
-runs the cell holds a city network against corp raids. You judge **the whole game as one design**: do combat, netrun,
-campaign, Heat, raid and roster feed each other, or are they separate games sharing a menu?
+You are a **fresh design critic** for REBEL_CELL, a cyberpunk roguelite deckbuilder. A rebel cell's operatives jack in to
+Solace Biosystems, a medical megacorp, through netruns. A netrun is a string of fights; the operative's HP carries across
+it. Between runs the cell holds a city network against Solace's Infected Tide. You judge **the whole game as one
+design**: do combat, netrun, campaign, Heat, raid and roster feed each other, or are they separate games sharing a menu?
 
-You have not seen any earlier review. Do not open `docs/design/*/_reviews/`, any `REVIEW_*.md`, `docs/reviews/`, or
-`D:/rc_tmp/*critic*/` folders other than your own. You MAY read the SCOREBOARD files, but only for their census and
-measured numbers; ignore every score and verdict in them.
+You have not seen any earlier review. Do not open `docs/design/_reviews/`, any `REVIEW_*.md`, `docs/reviews/`, or any
+`D:/rc_tmp/*critic*/` folder other than your own. You MAY read SCOREBOARD files for census numbers only; ignore every
+score and verdict in them.
 
 **Time cap: 90 minutes.** Anything you cannot verify: write "unverified" and move on.
-
-## The game, by layer (read these)
-- **Rules:** `docs/GDD.md`, the source of truth, all sections. Read `docs/DECISIONS.md` for the later rulings and skim
-  its open questions.
-- **Combat:** two combats exist. Judge them as candidates against the rest of the game.
-  - **Shipped:** GDD §2, the wheel with alignment and precision tiers. This is what main plays today.
-  - **Candidate, Shifting Waves E10:** `D:/rc_tmp/combat_concepts/D4_E10/` (`rules.md` E10 header, README,
-    `census.md`). Its plates are in `D:/rc_tmp/combat_critic/plates/waves_e10/` and PLATES.md (E10 section).
-    - The designer favors it for novelty.
-    - Design rulings:
-      - Everything is drawn on the wheel.
-      - The fight is a fixed lineup of waves ending in a climax.
-      - Stars feed rewards.
-      - A full enemy design pass is still to come.
-      - Assume the build and depth layers (cards, daemons, firmware) will supply depth.
-    - The designer's damage bands are HP lost per enemy turn: best 0-5 %, great 3-8 %, good 5-12 %, okay 8-15 %,
-      bad 12-20 %.
-- **Netrun:** GDD §4.2 (the map: combats, events, shops, Server Racks) and §5 (operatives: classes, rank, death).
-- **Campaign and Heat:** GDD §3, §4.1, §4.3-4.5 and §6.3 (acquisition). Cover Schematics, network territory and the
-  profile layer.
-- **Raid:** the Infected Tide is shipped on main.
-  - Decision: `docs/design/raid_concepts/INTEGRATION_DECISION.md`; measured numbers in its census tables.
-  - GDD §7 is the older graph auto-battle and is out of date for Solace. Judge the Tide as the raid, and flag where the
-    GDD and the Tide disagree.
-  - Tide rules: `INTEGRATION_PLAN.md`, the DECISIONS.md "tide" entries (2026-10-19 WH-12 through 2026-10-26 H7c),
-    `docs/handoff/raid_integration/`, and the code `scripts/core/solace_tide_*.gd` (read-only).
-- **Player evidence:** `docs/playtest/` (PT-* reports, FEEDBACK and TRIAGE files) and `docs/playtest/claude/`. Treat
-  these as player voice, not verdicts.
 
 ## Scope: structure, not content (designer, 2026-10-28)
 This pass refines the structure that is already there; it is not a content pass. The vertical slice is thin on
@@ -53,43 +25,49 @@ purpose: one class (the Breaker), one corporation (Solace), a few unit kinds, a 
 Firmware and Daemons. The point is to judge the core gameplay on its own.
 - **Do not** score thin depth, diversity or abilities as a flaw, and do not propose "add more content" as a fix.
 - **Do** judge whether the structure has the **levers** that future content will pull, and whether those levers are
-  wired into the rules:
-  - tier scaling;
-  - rank and veteran growth;
-  - build diversity (tower slices, Firmware, Daemons, cards, classes);
-  - campaign growth.
+  wired into the rules: tier scaling; rank and veteran growth; build diversity (tower slices, Firmware, Daemons, cards,
+  classes); campaign growth. A missing or dead lever is a finding. An unused lever is not.
 
-  A missing or dead lever is a finding. An unused lever is not.
+## The game (read these)
+- **Rules:** `docs/GDD.md` (v2), the source of truth, all sections. `docs/DECISIONS.md`: read the entries dated
+  2026-10-28 and later in full (the v2 rulings and the overnight calls), and skim the open questions.
+- **Combat prototype (Shifting Waves, latest pass):** the newest `docs/design/v2/waves_e*/` folder: `rules.md` (top
+  header), `README.md`, `census.md`, and the netrun numbers. You may run `python sim.py --selftest`, the census or
+  netrun scripts in that folder, and `python play.py --shot <seed> <out.png>` (or as its README says) to see the board.
+  Put any screenshot you make under your own scratch folder.
+- **Raid (the Infected Tide, shipped code):** GDD §7, `docs/design/raid_concepts/INTEGRATION_DECISION.md` and its census
+  tables, and the code `scripts/core/solace_tide_*.gd` (read-only). Flag any place where GDD §7 and the code disagree.
+- **Campaign as shipped:** `scripts/core/` (read-only) for the City Grid, Bloom, Heat and netrun map, where the GDD
+  points to them.
+- **Player evidence:** `docs/playtest/` (PT-* reports, FEEDBACK and TRIAGE files). These played the **old** combat;
+  use them as player voice on the campaign, raid and onboarding, not on combat.
 
 ## What to judge
 Trace **one campaign's stakes chain** end to end, with numbers from the docs and sims:
-1. A fight's HP loss leads to the operative's HP across a netrun, then to operative death or a retreat, and so to
-   roster size.
-2. Fight rewards and stars feed the build (cards, daemons, firmware), which feeds power in later fights.
-3. Netrun results feed Heat and raid triggers. A raid outcome means Sites lost, which means INFECTED cards, which
-   come back into netruns.
-4. Schematics and profile unlocks act across campaigns.
+1. Fight HP loss → run HP across the netrun → a loss or a retreat → operative death or wounds → roster size.
+2. Fight rewards and stars → the build (cards, Daemons, Firmware) → power in later fights.
+3. Netrun results → Heat and raid triggers → Sites lost → INFECTED cards → back into netruns.
+4. Schematics and profile unlocks across campaigns.
 
 For each link: is it **felt** (the player sees the cause when the effect lands), **chosen** (a decision in one layer
-trades against another), and **sized** (one link is not so small that it is noise, or so large that the rest is
-noise)? Mark any link that is missing, one-way or double-counted.
+trades against another), and **sized** (not noise, not drowning the rest)? Mark any link that is missing, one-way or
+double-counted.
 
 Then answer these cohesion questions:
-- **One verb or many?** The pillars say precision and alignment are the skill. Do combat (either candidate), raid
-  planning and the campaign map ask for the same kind of thinking, or for unrelated ones? Is that a strength (variety)
-  or a cost (re-learning)?
-- **Damage bands across a run.** At the designer's bands, how many fights can a good player survive per netrun, and
-  does that fit ~15-minute netruns and the GDD's death rules? Check whether "okay" play loses operatives at a pace the
-  roster and recruit economy can carry.
-- **Heat as the spine.** Does Heat connect every layer, or only some? Can a player ignore it?
-- **Raid versus netrun time.** Is the share of play time and attention right? Does the raid feel like a consequence
-  of netruns, or an interruption?
-- **Combat swap risk.** If Shifting Waves replaces the shipped wheel, what in the GDD, campaign, rewards, firmware,
-  daemons, classes and Heat would break or need redesign? List concretely, by GDD section.
-- **Fiction fit.** Do the operative, the cell, Solace's implant-bricking and the city tide tell one story through
-  mechanics, not only through text?
-- **Onboarding load.** Count the concepts a new player must hold, per layer and in total. Name the ones that could be
-  merged or cut.
+- **One verb or many?** The pillars say foresight is the skill. Do combat, the netrun map, raid planning and the
+  campaign map ask for related thinking? Strength or re-learning cost?
+- **Run HP economy.** With the measured per-fight losses, how many fights does a good, an okay and a novice player
+  survive per netrun? Does that fit ~15-minute netruns, the death and retreat rules, and the roster economy?
+- **Heat as the spine.** Does campaign Heat connect every layer, or only some? Can a player ignore it?
+- **Raid versus netrun time.** Is the share of time and attention right? Does the raid feel like a consequence of
+  netruns, or an interruption?
+- **Internal consistency.** List every place the GDD contradicts itself, its config numbers, the prototype, or the
+  shipped Tide code. Give section and source.
+- **Fiction fit.** Do the operative, the cell, Solace's implant bricking and the city tide tell one story through
+  mechanics?
+- **Onboarding load.** Count the concepts a new player must hold, per layer and in total. Name ones to merge or cut.
+- **Levers.** For tier scaling, rank, build diversity and campaign growth: is each lever written, wired to a rule, and
+  sized so future content can move it? Name dead or missing levers.
 
 ## Rubric (1-10; 7 = "a good shipped game does this about this well")
 | Letter | Meaning |
@@ -101,39 +79,31 @@ Then answer these cohesion questions:
 | **F** | Fiction and mechanics fit. |
 | **A** | Agency across layers: real cross-layer trade-offs, such as risking an operative for a reward that protects the network. |
 
-/60 = L+K+T+V+F+A.
-
-Anchors for the whole game, not combat alone: Slay the Spire ~44, Into the Breach ~46 (squad, island and pilot
-chain), XCOM 2 ~45 (strategy and tactics coupling), Monster Train ~38, Hades ~47 (run, hub and story).
-
-Score twice: **(a)** with the shipped wheel and **(b)** with Shifting Waves E10. Also give a **ceiling** per letter:
-what caps each one, and whether the cap is in rules, content or presentation.
+/60 = L+K+T+V+F+A. Anchors for the whole game: Slay the Spire ~44, Into the Breach ~46, XCOM 2 ~45, Monster Train ~38,
+Hades ~47. Give a **ceiling** per letter: what caps it, and whether the cap is in rules, content or presentation (a
+content cap is expected in the vertical; say so, don't score it down).
 
 ## Order
-1. Read the GDD cold. Write a one-page **cold map** of the loop as you understand it, before anything else.
-2. Read the rest of the inputs. Trace the stakes chain with numbers. Check at least five numbers against their sources
-   (sim, census, decision tables) and mark each pass or fail.
+1. Read the GDD cold. Write a one-page **cold map** of the loop before anything else.
+2. Read the rest. Trace the stakes chain with numbers. Check at least five numbers against their sources and mark each
+   pass or fail.
 3. Answer the cohesion questions.
 4. Score.
 
-## Output: `D:/rc_tmp/full_game_critic/REVIEW_FULL_GAME.md`
+## Output: `D:/rc_tmp/full_game_critic/<ROUND>/REVIEW.md`
 1. `VERDICT:` one sentence.
-2. Score table, (a) and (b), each with its ceiling.
+2. Score table with ceilings.
 3. The cold map.
-4. The stakes chain, as a table with one row per link: felt, chosen, sized, evidence.
+4. The stakes chain table: one row per link; felt, chosen, sized, evidence.
 5. Answers to the cohesion questions.
-6. **Combat swap list:** what the move to Shifting Waves would break, by GDD section.
-7. **The 5 changes that would most raise cohesion,** each tagged with the layer it touches. None may add a new layer
-   or a new currency.
+6. **Contradictions list** (section, source, which side should win in your view).
+7. **The 5 changes that would most raise the score**, ranked. For each: the layer, the GDD section, the letters it
+   raises, and whether a sim can measure it. None may add a new layer, a new currency, or new content volume.
 8. The `unverified` list.
 
 ## Machine rules (strict)
 - **NEVER type `python -` in any form, not even as a no-op filler** (`python - --version`, `python - <<EOF`). It
   hangs. Write a .py file and run it.
-- Scratch only under `D:/rc_tmp/full_game_critic/`. C: is full: set TEMP=TMP=D:/rc_tmp/tmp. Everything else is
-  read-only.
-- **Sims:** you may run them headless only, for example `python sim.py --selftest` or a census script. Run any `play.py`
-  only with `--selftest` or `--shot`.
-- **Godot:** no Godot, unless the designer adds it to this brief. If it is added, use only
-  `python tools/run_windowed.py --log <file> -- <args>` from a worktree. Never pipe Godot output.
-- No git writes, no downloads, US English.
+- Scratch only under `D:/rc_tmp/full_game_critic/<ROUND>/`. C: is full: set TEMP=TMP=D:/rc_tmp/tmp. Everything else
+  is read-only.
+- Sims headless only. No Godot. No git writes, no downloads. US English.
