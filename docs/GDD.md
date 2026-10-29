@@ -130,7 +130,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 
 ### 2.5 The Adjuster (the boss)
 - **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
-  route choice sees it). Heat 50 and ICE 7 raise that to 2 Routers in 3 (§4.4). A fight without it runs to the end of
+  route choice sees it). Heat 50 and ICE 7 each raise that to 2 Routers in 3 (§4.4); with both, every Router. A fight without it runs to the end of
   its lineup.
 - **HP and cycle:** it has 10 HP and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
 - **Strike phase:** it is armored and strikes 2, then 3, on a printed sector.
@@ -145,7 +145,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 | BURST | Fires 2 shots, the same way. |
 | SHIELD | Blocks up to 2 of a landing hit (other slices block 1). |
 | REPAIR | Mends 1 pip per turn on the most hurt other slice. |
-| Reward slices | BULWARK (shield), THORN (shield, deals 1 back), RAILGUN (3 shots), DECOY, CACHE. Bought at a WORKSHOP (§4.2). |
+| Reward slices | BULWARK (shield), THORN (shield, deals 1 back), RAILGUN (3 shots), MIRROR, BUFFER. Bought at a WORKSHOP (§4.2). |
 
 **Landing:** every landing hit chips the slice it lands on by 1 pip. The slice's block comes off the rest, and what
 remains goes to run HP, unless the slice soaks it (§2.8).
@@ -234,7 +234,8 @@ Measured per fight (E11 census, Adjuster in every fight; % of run HP) and netrun
 - **No raw numbers,** except on hover and the hero "lands → through" digits.
 - The landing preview is a bezel arc spanning the unit's landing sectors, with red diamonds for the HP that gets
   through.
-- Pink is for unit screens only, with the unit bodies darkened so the red chevrons stand out (ART_BIBLE §3.22).
+- In combat, pink is for unit screens only, with the unit bodies darkened so the red chevrons stand out (ART_BIBLE
+  §3.22). The Cell's hot pink (§9.1) belongs to the city and HQ screens.
 
 ---
 
@@ -308,7 +309,7 @@ Measured per fight (E11 census, Adjuster in every fight; % of run HP) and netrun
 | Elite Router | Elite fight | +1 |
 | Server Rack (layers 4 and 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | 2 / 3 / 5 / 8 |
 | Terminal | Event | varies |
-| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 15 Cycles | 0 |
+| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 60 Cycles | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
 | WORKSHOP (T2+) | Buy 1 of 3 tower slices to replace one of yours | 0 |
 | CACHE | Cycles and a card offer | 0 |
@@ -400,7 +401,7 @@ Measured per fight (E11 census, Adjuster in every fight; % of run HP) and netrun
   designs stay on main.
 
 ### 5.3 Rank
-- Rank = netruns survived, plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
+- Rank = netruns completed (a jack out does not count), plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
   tier is its Site's tier, and the build is what lets a veteran survive it (§11.5).
 - The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
@@ -456,7 +457,7 @@ The vertical ships a thin build on purpose. These are the axes that content will
 | Lever | What varies | Where it is gained |
 |---|---|---|
 | Tower layout | Slice kinds (gun, shield, utility) and their order around the tower | Class (start), WORKSHOP, rank refits |
-| Slice kinds | New abilities, such as RAILGUN, THORN, DECOY, CACHE and future slices | WORKSHOP, Mainframe |
+| Slice kinds | New abilities, such as RAILGUN, THORN, MIRROR, BUFFER and future slices | WORKSHOP, Mainframe |
 | Firmware | One socket per slice: pips, shots, block, landing or Trigger riders | Fights, Mainframe, Racks |
 | Daemons | Run-wide rules on Waves hooks: Trigger, refund, soak, Brace, growth, lineup, stars | Racks, Mainframe, events |
 | Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Hold, Twist, Firewall, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
@@ -517,7 +518,8 @@ frequency and difficulty.
   - It starts with 8 cards: D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT and N JAM.
   - Banked assets each add a typed card: Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
   - Each stationed operative adds their class card.
-  - INFECTED and DOSE cards are dead draws.
+  - INFECTED and DOSE cards are dead draws. For CITY LOST a DOSE counts as healthy, so carrying DOSEs into a netrun
+    lowers the margin while they are away.
 - **Automatic defense:** with no plan, the least-damage outcome under HOLD is played.
 
 ### 7.3 Outcomes
@@ -534,7 +536,8 @@ frequency and difficulty.
   - a raid-win event.
 
   Anything else pays nothing, though ghost and response Heat still apply.
-- **CITY LOST:** checked when a raid closes. If INFECTED cards outnumber the healthy ones, the campaign is lost.
+- **CITY LOST:** checked when a raid closes. If INFECTED cards outnumber the healthy ones (DOSEs count as healthy),
+  the campaign is lost.
 
 ### 7.4 INFECTED, DOSE, DECAY
 - **DECAY** runs at the start of every raid after the first:
@@ -545,7 +548,7 @@ frequency and difficulty.
   stars, and from Mainframe purchases brought home. Each one is spent once: at DECAY (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
-- **INFECTED cards** also move the Bloom's start closer (capped, §4.3) and add +25 % Genome Core HP each at the breach.
+- **INFECTED cards** also move the Bloom's start closer (capped, §4.3) and add +25 % Genome Core HP each at the breach, counting at most 2 cards (as §4.3).
 
 ### 7.5 HQ step after a raid
 Patch home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−7 Heat for 25 + 5 per
@@ -686,7 +689,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Heat | Campaign | §11.4 | Sinks |
 
 ### 11.2 Shop prices (Cycles)
-- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 15.
+- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 60 (priced against CLEAN at 10 Schematics, since a DOSE brought home does CLEAN's job).
 - WORKSHOP: a tower slice for 60.
 - ICE 1-4 raise prices +10 % (§11.8).
 
@@ -759,7 +762,7 @@ Rewards are base × 1.7^(tier−1).
 ### 11.6 Exploits & the breach
 - **The breach:** it needs 3 Exploits and a Rank 3 operative. After one failed breach you can retry. If the retry fails
   too, every held Exploit is spent, and the Exploit Sites become re-take runs.
-- **Genome Core HP:** +25 % per INFECTED card at the breach.
+- **Genome Core HP:** +25 % per INFECTED card at the breach, counting at most 2 (+50 %).
 
 | Exploit | Effect |
 |---|---|
@@ -796,8 +799,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - Full detail: `TECH_SPEC.md`.
 
 ## 13. Open Items
-1. **Netrun pacing:** the E11 census set run HP, lineups, card prices and the REST (§2.10). Still open: the Bloom's
-   turn pace at 5-turn fights, and whether the REST should sit mid-run (novice deaths spread over fights 2-5).
+1. **Netrun pacing:** the E11 census set run HP, lineups, card prices and the REST (§2.10). The Bloom is retuned
+   to Waves fights (§4.3); still open: the HQ ladder's Bloom re-run.
 2. **Enemy design pass:** Solace units with a corporation identity, the Adjuster and Genome Core as a Waves boss,
    tier scaling and Appendix A.
 3. **Build layer content:** Firmware chips and Daemons (§6).
@@ -820,6 +823,11 @@ The Genome Core's effects are placeholders until the enemy design pass.
     refit, HP pip, passive, station card). The Waves sim has no Firmware or Daemon hook points yet, so build growth is
     unmeasured (§6).
 11. **Fiction hook without a mechanic:** implant bricking (§1.1) is told, not played.
+12. **v2 rules ahead of the code** (port list, round-2 critic): REST 30 % (config 35); the §4.3 Bloom numbers and the
+    INFECTED cap; the Heat 50 Adjuster rule (config `ht_50` text still says "+1 resistance"); `ht_75` text promises an
+    inert "raids 25 % stronger"; stationing on post, clean-defense Rank and wounds (§5.4); the single DOSE object
+    (code keeps `BloomState.doses_held` apart from Tide DOSE cards); the cadence raid's source tag
+    `TERRITORY_CLAIM`. INTEGRATION_DECISION's DOSE and early-ROUTE numbers are superseded by §7 and config.
 
 ---
 

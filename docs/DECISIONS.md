@@ -10457,3 +10457,24 @@ the later answer opened a gap.
 2. **E12b confirmation launched:** both candidates at 40 seeds, plus a Rack fix for the chosen one (fewer Rack climax
    units, REST 40 %, or a Rack exemption), on N1 generated maps. Adopt only if the gap holds at ≥ 2 points and greedy
    survival is back in 80-90 %.
+
+## 2026-10-29 Overnight: v2 critic round 2 (35/60, +1) — fixes, measurements, designer questions
+Review: `docs/design/_reviews/REVIEW_V2_R2.md` (fresh auditor; ceiling 48). Calls made without a ruling:
+1. **Text fixes:** Rank counts netruns completed (a jack out doesn't); a DOSE counts as healthy for CITY LOST (as the
+   code does), so carrying DOSEs lowers the margin while away; the Genome Core's +25 % per INFECTED is capped at 2
+   (one sizing rule with the Bloom); Heat 50 + ICE 7 stacking stated in §2.5; the Bloom open item narrowed to the HQ
+   ladder; pink ownership (combat units vs the Cell's city pink); reward slices DECOY and CACHE renamed MIRROR and
+   BUFFER (they collided with the Decoy asset and the CACHE node).
+2. **Mainframe DOSE 15 → 60 Cycles.** A DOSE brought home does CLEAN's job (10 Schematics); 15 Cycles was a seventh of it.
+3. **Port list** (GDD §13.12): v2 rules that exist only in the GDD, and two stale config texts (`ht_50`, `ht_75`).
+4. **Measuring now:** N1b (jack out before the final Rack, where 85-90 % of good and okay deaths happen; a one-source
+   Elite / Rack table) and B1 (Firmware, Daemon and rank hook points in the sim with a "typical veteran" per tier, and
+   the INFECTED-as-combat-card idea measured only). E12b (third-turn rule) continues.
+
+**For the designer (not changed; each reverses an earlier ruling):**
+- **Q1, Heat taxes raid skill** (critic change 2, raised in both rounds): a clean defense adds +5 Heat, and Heat gained
+  inside a raid can queue the next raid. Proposal: a clean defense lowers Heat, and raid-internal Heat never queues a
+  raid. This touches the Tide rules you asked to keep (2026-10-28 ruling 6), so it waits for you.
+- **Q2, INFECTED in the combat deck** (critic change 3): an INFECTED card would also ride into the next netrun as the
+  ICE 11 Bug card (capped at 2) instead of the small Bloom nudge, so a lost Site is felt in the next fight at every
+  tier. This reopens ruling R-D (2026-10-25). B1 measures it so you can decide on numbers.
