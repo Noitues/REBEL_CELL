@@ -18,6 +18,10 @@ var _lot := Vector2(-99999.0, 0.0)
 var _hide: Array[String] = []
 var _dump_tree := false
 var _dump_prisms := false
+var _lights_dump := false
+var _sun_k := -1.0
+var _mat_set: Array[String] = []
+var _light_off: Array[String] = []
 var _zoom := ZOOM
 var _cen := CEN
 const PERF_WARMUP := 60
@@ -73,6 +77,14 @@ func _ready() -> void:
 			_hide.append(a.trim_prefix("--hide="))
 		elif a == "--dump-tree":
 			_dump_tree = true
+		elif a == "--dump-lights":
+			_lights_dump = true
+		elif a.begins_with("--sun="):
+			_sun_k = float(a.trim_prefix("--sun="))
+		elif a.begins_with("--mat="):
+			_mat_set.append(a.trim_prefix("--mat="))
+		elif a.begins_with("--light-off="):
+			_light_off.append(a.trim_prefix("--light-off="))
 		elif a == "--dump-prisms":
 			_dump_prisms = true
 		elif a == "--no-holo":
@@ -231,6 +243,25 @@ func _run() -> void:
 		var pf := FileAccess.open(_out.path_join(_name + "_prisms.json"), FileAccess.WRITE)
 		pf.store_string(JSON.stringify(rows))
 		pf.close()
+	# Round 24 look-dev: --dump-lights lists every Light3D under the view and the shader spill sources; --sun=k scales the key light; --mat=name=number sets a building-material uniform;
+	# --light-off=<name part> hides the Light3D nodes whose name contains it.
+	if _lights_dump:
+		var lf := FileAccess.open(_out.path_join(_name + "_lights.txt"), FileAccess.WRITE)
+		for ln in v.find_children("*", "Light3D", true, false):
+			var l3 := ln as Light3D
+			lf.store_line("%s %s energy=%s color=%s pos=%s vis=%s" % [l3.name, l3.get_class(), l3.light_energy, l3.light_color, l3.global_position, l3.visible])
+		var bm: ShaderMaterial = v._building_mat
+		lf.store_line("SPILL count=%s lights=%s colors=%s" % [bm.get_shader_parameter(&"spill_count"), bm.get_shader_parameter(&"spill_lights"), bm.get_shader_parameter(&"spill_colors")])
+		lf.close()
+	if _sun_k >= 0.0:
+		for ln in v.find_children("*", "DirectionalLight3D", true, false):
+			(ln as Light3D).light_energy = (ln as Light3D).light_energy * _sun_k
+	for ln2 in _light_off:
+		for l4 in v.find_children("*" + ln2 + "*", "Light3D", true, false):
+			(l4 as Node3D).visible = false
+	for mv in _mat_set:
+		var mp := mv.split("=")
+		v._building_mat.set_shader_parameter(StringName(mp[0]), float(mp[1]))
 	if _no_finish:
 		# Look-dev only: the 2D finish off, so the post output can be compared stage by stage with the plates Python (which finishes last).
 		city._view.material = null

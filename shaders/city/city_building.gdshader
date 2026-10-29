@@ -435,7 +435,7 @@ void fragment() {
 	vec3 body = COLOR.rgb;
 	int terr_code = int(floor((1.0 - COLOR.a) * 128.0 + 0.5));
 	int terr_i = terr_code % 8;
-	int art_i = art_on > 0.5 ? min(terr_code / 8, 8) : 0;
+	int art_i = art_on > 0.5 ? min(terr_code / 8, 9) : 0;
 	// Round 23: a building of an art district (city path only: art_on is 0 for the netrun) keeps its own dark district body; the shared concrete family (white concrete, pale glass) is only for the rest and the white towers (kind 8).
 	if (look_blend > 0.0 && (art_on < 0.5 || art_i == 8 || (art_i == 0 && terr_i == 0))) {
 		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
@@ -540,7 +540,8 @@ void fragment() {
 				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (window_pitch.x - window_size.x);
 				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (window_pitch.y - window_size.y);
 			}
-			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < window_size.x && lv < window_size.y) {
+			vec2 wsz = art_i == 2 ? window_size * 0.62 : window_size;
+			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < wsz.x && lv < wsz.y) {
 				vec3 key = vec3(ui + floor(v_corner.x * 3.0), vi + floor(v_corner.z * 3.0), seed * 977.0);
 				float r = hash1(key);
 				if (look_blend > 0.0) {
@@ -568,6 +569,10 @@ void fragment() {
 				}
 				if (art_i > 0) {
 					share = min(share * art_share[art_i], 1.0);
+				}
+				if (art_i == 2) {
+					// The warm district: a few fully lit floors, many dark ones, and a lit share of its own per building.
+					share = (hash1(vec3(vi, seed * 13.7, 21.0)) < 0.36 ? 0.95 : 0.20) * mix(0.4, 1.0, hash1(vec3(seed * 5.1, 2.0, 8.0)));
 				}
 				if (art_i == 8) {
 					share = 1.0;

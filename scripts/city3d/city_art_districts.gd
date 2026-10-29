@@ -12,7 +12,7 @@ static var _seeds_cache: Dictionary = {}
 
 ## The number of district profiles in `cfg`.
 static func profile_count(cfg: CityConfig) -> int:
-	return cfg.art_district_gain.size() - 3
+	return cfg.art_district_gain.size() - 4
 
 
 ## The kind id of the dark border band.
@@ -23,6 +23,11 @@ static func gap_kind(cfg: CityConfig) -> int:
 ## The kind id of the white-hot towers.
 static func tower_kind(cfg: CityConfig) -> int:
 	return profile_count(cfg) + 2
+
+
+## The kind id of the amber district's feathered edge (amber fading into the core).
+static func feather_kind(cfg: CityConfig) -> int:
+	return profile_count(cfg) + 3
 
 
 ## The district seeds of city `city_seed`: {"pos": Vector2 (lots), "kind": int}, one per cell of a jittered grid over `cfg.city_rect`; a seed never takes a profile of an already assigned neighbour cell (8-neighbourhood).
@@ -90,7 +95,11 @@ static func kind_of(cfg: CityConfig, city_seed: int, lot: Vector2) -> int:
 	if not cfg.art_district_on:
 		return 0
 	var c := classify(cfg, seeds(cfg, city_seed), lot)
-	return gap_kind(cfg) if float(c["edge"]) < cfg.art_gap_half_lots else int(c["kind"])
+	if float(c["edge"]) < cfg.art_gap_half_lots:
+		return gap_kind(cfg)
+	if int(c["kind"]) == 2 and float(c["edge"]) < cfg.art_feather_lots:
+		return feather_kind(cfg)
+	return int(c["kind"])
 
 
 ## Picks the white-hot towers of `prisms` into `towers`: buildings with no territory, at least `cfg.art_tower_min_h` BU high. The candidates are binned into blocks of `cfg.art_tower_spacing_lots` lots (the tallest of each block, ties by a hash

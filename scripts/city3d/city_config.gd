@@ -973,14 +973,16 @@ extends Resource
 @export var art_district_cell_lots: float = 26.0
 @export var art_district_jitter: float = 0.3
 @export var art_gap_half_lots: float = 0.38
-@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.40, 0.04, 1.0), Color(0.881, 0.241, 0.60, 0.6),
-	Color(0.15, 0.95, 0.85, 0.85), Color(0.62, 0.42, 1.0, 0.7), Color(0.85, 0.92, 1.0, 0.6), Color(0.2, 0.25, 0.6, 0.6), Color(0.92, 0.96, 1.0, 0.9)])
+## Round 24: the amber district's last lots toward a neighbouring district take the feather kind (amber fading into the core tone, a few violet and cyan windows).
+@export var art_feather_lots: float = 3.0
+@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.32, 0.02, 1.0), Color(0.881, 0.241, 0.60, 0.6),
+	Color(0.15, 0.95, 0.85, 0.85), Color(0.62, 0.42, 1.0, 0.7), Color(0.85, 0.92, 1.0, 0.6), Color(0.2, 0.25, 0.6, 0.6), Color(0.92, 0.96, 1.0, 0.9), Color(1.0, 0.45, 0.10, 0.45)])
 ## Round 22: per kind, the share of windows lit (x the building's own share) and the facade glow factor (x `art_wall_emit`).
-@export var art_district_share: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.7, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0])
-@export var art_district_wall: PackedFloat32Array = PackedFloat32Array([1.0, 0.5, 0.0, 0.25, 0.5, 0.5, 0.5, 0.0, 0.3])
-@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.04, 20.0, 0.9, 0.12, 0.05, 0.25, 0.03, 4.2])
+@export var art_district_share: PackedFloat32Array = PackedFloat32Array([1.0, 0.3, 1.0, 1.2, 1.0, 0.3, 0.3, 0.3, 1.0, 0.8])
+@export var art_district_wall: PackedFloat32Array = PackedFloat32Array([1.0, 0.5, 0.0, 0.25, 0.5, 0.5, 0.5, 0.0, 0.3, 0.0])
+@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.8, 90.0, 0.9, 0.12, 0.8, 0.6, 0.03, 4.2, 4.0])
 @export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.06, 0.10, 0.26, 1.0), Color(0.03, 0.03, 0.07, 1.0), Color(0.20, 0.08, 0.22, 1.0),
-	Color(0.05, 0.16, 0.19, 1.0), Color(0.12, 0.08, 0.30, 1.0), Color(0.12, 0.15, 0.24, 1.0), Color(0.05, 0.055, 0.12, 1.0), Color(0.70, 0.75, 0.90, 0.5)])
+	Color(0.05, 0.16, 0.19, 1.0), Color(0.12, 0.08, 0.30, 1.0), Color(0.12, 0.15, 0.24, 1.0), Color(0.05, 0.055, 0.12, 1.0), Color(0.70, 0.75, 0.90, 0.5), Color(0.06, 0.05, 0.14, 1.0)])
 ## The white-hot towers: how many, the lowest tower (BU), the least distance between two (lots); their lit edge width (BU) and emission.
 @export var art_tower_count: int = 100
 @export var art_tower_min_h: float = 32.0
@@ -990,7 +992,7 @@ extends Resource
 ## The faint facade glow of an art district in its hue (x its window gain).
 @export var art_wall_emit: float = 0.08
 ## Round 22: the warm district's storefront glow at the base of its buildings (emission strength; fades out over ~9 BU).
-@export var art_base_glow: float = 0.5
+@export var art_base_glow: float = 0.9
 ## Round 23: the share of the lilac street spill the amber district's bodies keep (the plate's warm zone has no pink).
 @export var art_amber_spill: float = 0.1
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
