@@ -1,0 +1,7 @@
+s = open('m1_core.py', encoding='utf-8').read()
+s = s.replace("LAST = 6\n", "LAST = 6\nRUNHP = MAXHP     # run HP (30; a veteran 30 + Rank): set by the caller\n", 1)
+s = s.replace("h = min(MAXHP, h + nr.REST_HEAL)", "h = min(RUNHP, h + nr.REST_HEAL)")
+s = s.replace("if k == 'H': hp = min(MAXHP, hp + nr.REST_HEAL)", "if k == 'H': hp = min(RUNHP, hp + nr.REST_HEAL)")
+s = s.replace("out.append(compose(L, MAXHP,", "out.append(compose(L, RUNHP,")
+open('m1_core.py', 'w', encoding='utf-8').write(s)
+print(s.count('RUNHP'))

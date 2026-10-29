@@ -10556,3 +10556,16 @@ loop stops here. The top 3 changes all need your rulings. Calls made without a r
   It would also merge DECAY with the unguarded fall, merge REDEPLOY, DEPLOY and DIVERT into SHIFT, and keep either the
   ghost or SACRIFICE. These are naming and raid calls, so I left them for you.
 - Q1 and Q2 still stand. Q2 now has numbers from B1.
+
+## 2026-10-29 Morning: E12 one-source numbers and campaign Heat (M1)
+Source: `docs/design/v2/netrun_m1/` (fix-rules, E12b sim; preview == result checked on 2066 fights, seeded replays
+identical). Calls made without a ruling:
+1. **GDD §2.10 now has one E12 source.** With jack out, survival / clear: good 88 / 75, okay 87 / 80, novice 33 / 8.
+   These replace the E11 numbers (92 / 83, 90 / 81, 36 / 9). Under E12 the exit costs good players more clears (-8).
+2. **§11.5 tier table re-run under E12:** the starting-deck steps are now ×1.70 / ×1.69 / ×1.49, and the B1 placeholder
+   veteran sits at ×1.31 / ×1.50 / ×1.61 of T1 with 78-81 % survival. I kept the tier levers as they are. The B1
+   result (a veteran plays at T1's cost) held under E11 only. Under E12 a veteran feels each tier as harder, which is
+   one answer to §13.13, so I didn't tune it away.
+3. **Heat: the §11.4 "peaks 85-90" target is a measured miss.** The average campaign reaches 100 at about run 14 (all
+   campaigns). Q1 + Q4 levers together: final Heat 88, 21 % reach 100. Not adopted (each reverses a ruling), but Q1 / Q4
+   now have numbers.

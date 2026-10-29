@@ -215,28 +215,25 @@ These are HP lost per T1 normal fight, as a share of run HP:
   **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster appears as in §2.5.
 - **Netruns are measured on generated maps** (the §4.2 shape; N1 census, 1000 netruns per cell): 4.6-6.8 fights per run.
 
-Measured at T1 (one source: N1 / N1b fight pools on generated maps, the §2.5 Adjuster rule, REST 9; % of run HP per
-fight), and netrun survival with jack out at HP below 9 (§4.2):
+Measured at T1 under E12 (one source: M1, `docs/design/v2/netrun_m1/`; fight pools on 1000 generated maps per cell,
+the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % of run HP per fight):
 
-| Tier (policy) | Router (mean; no / with Adjuster) | Elite | Final Rack | Band (Router) | Survival / clear |
-|---|---|---|---|---|---|
-| Best (lookahead-3 / rollouts) | 6.5 / 5.6 % (E11, Adjuster every fight) | — | — | 0-3 % miss | not run |
-| Good (lookahead-2) | 7.6 % (7.3 / 8.0) | 9.3 % | 16.4 % | 4-10 % ok | 92 % / 83 % |
-| Okay (greedy) | 9.6 % (8.5 / 11.7) | 17.2 % | 25.8 % | 8-15 % ok | 90 % / 81 % |
-| Bad (novice) | 22.3 % (20.4 / 26.2) | 32.7 % | 54.4 % | 12-25 % ok | 36 % / 9 % |
+| Tier (policy) | Router (mean; no / with Adjuster) | Elite | Final Rack | Band (Router) | Survival / clear, no jack out | With jack out (HP below 9, §4.2) |
+|---|---|---|---|---|---|---|
+| Best (lookahead-3) | beats lookahead-2 by 2.5 points at Routers (E12b) | — | — | 0-3 % miss | not run | not run |
+| Good (lookahead-2) | 8.5 % (7.2 / 11.2) | 11.1 % | 18.4 % | 4-10 % ok | 82.5 / 82.5 % | 88.4 / 74.8 % |
+| Okay (greedy) | 9.7 % (7.9 / 13.2) | 16.4 % | 25.8 % | 8-15 % ok | 84.0 / 84.0 % | 87.0 / 80.4 % |
+| Bad (novice) | 23.4 % (20.9 / 28.3) | 34.6 % | 52.0 % | 12-25 % ok | 9.8 / 9.8 % | 33.1 / 8.0 % |
 
-- Fights last 4.8 turns (normal) and 6 (Rack). Trigger is played on about 40 % of turns; every card on at least 4 %.
-- About 70 % of good and okay deaths are still at the final Rack. With jack out, good and okay players leave about 9 %
-  of runs, and those leavers would have cleared 58-62 % of the time, so leaving is a real trade.
-- Chance to die at the final Rack by HP on arrival (good / okay / novice): 9 HP 22 / 37 / 80 %; 15 HP 10 / 20 / 52 %;
-  24 HP 2 / 3 / 25 %.
-- **E12 rule (adopted 2026-10-29; E12b, `docs/design/v2/waves_e12b/`):** the table above is E11 and stays the jack-out
-  reference until N1b is re-run under E12. Under E12, with planners that cannot see unrevealed sectors, no jack out,
-  REST 9 (survival): good 9.0 % normal / 12.0 % Elite / 25.2 % Rack, 86.7 %; okay 9.5 / 16.9 / 29.5 %, 82.6 %; novice
-  23.4 / 32.8 / 56.8 %, 8.6 %. E11 under the same planners: okay 83.3 %, novice 8.0 %. Trigger is played on about
-  31 % of turns; every card on at least 10 %.
-- **Skill ceiling:** under E12, lookahead-3 beats lookahead-2 at Routers by +2.5 points (se 1.05, n 70); under E11 the
-  gap was 0. The best tier still does not reach 0-3 % (§13.5).
+- Fights last 4.8 turns (normal) and 6 (Rack). Trigger is played on about 31 % of turns; every card on at least 10 %.
+- Pool sizes: good 46-80 per node (the final Rack is the weakest cell, se 3 points), okay and novice 120.
+- Most good and okay deaths are at the final Rack (good 62 of 116, okay 93 of 130 per 1000 runs). Jack out lifts good
+  and okay survival 3-5 points for 4-8 points of clears; leavers would have cleared about 55 % of the time.
+- Chance to die at the final Rack by HP on arrival (good / okay / novice): 9 HP 22 / 36 / 78 %; 15 HP 13 / 22 / 50 %;
+  24 HP 2 / 3 / 22 %.
+- **Skill ceiling:** lookahead-3 beats lookahead-2 at Routers by +2.5 points (se 1.05, n 70); under E11 the gap was 0.
+  Under E12 good and okay lose about the same in Routers without the Adjuster (7.2 vs 7.9 %), so skill shows mostly
+  where the Adjuster is. The best tier still does not reach 0-3 % (§13.5).
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
@@ -424,8 +421,9 @@ fight), and netrun survival with jack out at HP below 9 (§4.2):
 ### 5.3 Rank
 - Rank = netruns completed (a jack out does not count), plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
-  tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured (B1): a typical veteran
-  with one +1-shot Firmware per tier gained (plus FREE SOAK from T3) plays T2-T4 normal fights at T1's cost.
+  tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured: under E11 a typical
+  veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12 the same build sits at ×1.3-1.6 of T1
+  (M1, §11.5).
 - The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
 - **Rank levers (future content).** Each rank-up can grant one reward from a class's rank table. These levers exist
   in the structure; their content comes later:
@@ -459,7 +457,7 @@ refund, soak, Brace, growth, the lineup, stars. Rule-breaking Daemons are expect
   passing through.
 - REST REWIRE swaps the Firmware on two slices.
 - The list is written after the enemy design pass, with the reward slices of §2.6 as the first set.
-- **Sizing rule (B1, placeholder chips):** one +1 gun shot chip is worth about ×0.83 of a normal fight's HP loss at
+- **Sizing rule (B1 under E11, placeholder chips):** one +1 gun shot chip is worth about ×0.83 of a normal fight's HP loss at
   T3 and ×0.64 at T4; a +1 block chip is weaker (a veteran built on block chips is still ×1.26-1.31 above T1). The
   chip list must be written against this: about one shot-chip-equivalent per tier step keeps a veteran level.
 
@@ -744,9 +742,12 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−7), Scrubber, and events.
 - **Targets:** a fast 8-run path (§4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
-  These targets are unmeasured: the v2 round-3 critic's rough budget (about 260 Heat gained against 36 of fixed sinks
-  over 24 runs, before the optional layer-4 Rack is counted) says Heat may reach 100 mid-campaign. A campaign Heat
-  measurement is running (§13.14).
+  **Measured (M1 Heat model, okay play, 2000 campaigns):** the fast path ends at 84 (crosses 50 at run 6: met). The
+  average campaign does **not** peak at 85-90: Heat is about 33 at run 5, 71 at run 10, and reaches 100 at about
+  run 14 in every campaign (ICE 5: run 12), with about 10 raids. Candidate levers (not adopted, designer questions
+  Q1 / Q4): only the final Rack adds Rack Heat → still 98 % reach 100; a clean defense lowers Heat by 5 → 63 %;
+  both → final Heat 88 (p10-p90 70-99), 21 % reach 100, about 9 raids. Holding Heat under 50 with COOL costs about
+  340 Schematics (about 225 with both levers). Model assumptions: 60 % of raids clean, no COOL / Scrubber / events.
 
 ### 11.5 Scaling and growth levers
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
@@ -765,24 +766,21 @@ one language.
 | Player pressure | Hand size, RAM, Bug cards | ICE 11-12 |
 | Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
 
-**Combat tier table** (N1 census; greedy HP per normal fight with the starting deck, and generated-map survival):
+**Combat tier table** (M1, under E12; greedy, generated maps, REST 9, no jack out; veteran run HP 31 / 32 / 33):
 
-| Tier | Levers | Greedy pips per normal fight | Step | Greedy survival | Novice survival |
-|---|---|---|---|---|---|
-| T1 | E11 (normal climax 2 units, width 4; E12 makes the Router climax width 3, table not yet re-run) | 2.87 | — | 84 % | 11 % |
-| T2 | Normal climax 3 units, width 6, no Ring | 3.75 | ×1.31 | 80 % | 7 % |
-| T3 | T2 plus every wave 3 units, width 5 | 5.27 | ×1.41 | 61 % | 0 % |
-| T4 | T2 plus every wave 3 units, full ring | 7.18 | ×1.36 | 36 % | 0 % |
+| Tier | Levers | Greedy pips per normal fight (starting deck) | Step | Survival (start) | Typical veteran | Veteran vs T1 | Survival (veteran) |
+|---|---|---|---|---|---|---|---|
+| T1 | E12 (Router climax 2 units, width 3) | 2.89 | — | 84 % | — | — | — |
+| T2 | Normal climax 3 units, width 6, no Ring | 4.90 | ×1.70 | 74 % | 3.80 (1 chip + 1 soak) | ×1.31 | 81 % |
+| T3 | T2 plus every wave 3 units, width 5 | 8.29 | ×1.69 | 41 % | 4.34 (2 chips + 1 soak) | ×1.50 | 78 % |
+| T4 | T2 plus every wave 3 units, full ring | 12.38 | ×1.49 | 15 % | 4.66 (3 chips + 2 soaks) | ×1.61 | 78 % |
 
-- The steps are 31-41 % for a starting deck. **The build closes them (B1, `docs/design/v2/build_b1/`, measured under
-  E11):** a typical veteran (T2: 2 shot chips + FREE SOAK, T3: 3 chips + soak, T4: 3 chips + 2 soaks; rank HP
-  31 / 32 / 33) plays a greedy normal fight for 2.87 / 2.88 / 2.89 pips at T2 / T3 / T4 against T1's 2.87. Fixed-path
-  survival 97 / 92 / 90 % (T1 91 %); on generated maps 85 / 78 / 81 %, lower because the route chooser spends the
-  saving on extra fights.
-- For lookahead-2 the veteran is over-closed (1.0-1.6 pips at T3-T4, below T1's 2.27; small n). So at higher tiers a
-  veteran's fights get easier for good players, flat for okay ones. A steeper tier table or weaker chips would bring
-  back the felt step; that is a content call (open item).
-- Starting-deck lookahead-2 rises with tier (2.27 → 3.93 pips at T4, n 6-12), more than N1's +30 %.
+- Read ratios at ±0.2 (n 51-81 per node). Under E11 the steps were ×1.31 / ×1.41 / ×1.36 and the B1 veteran sat at
+  ×1.00; E12 made T1 easier (Router climax width 3) while the T2 lever jumps to width 6, so the steps grew.
+- **So under E12 the placeholder build no longer closes the steps:** a veteran feels each tier as harder (×1.3-1.6)
+  and survives 78-81 % against T1's 84 %. That is close to the "felt step" §13.13 asks about. Lookahead-2 (n 12,
+  direction only): the veteran is at or below T1 at T2 and T4, above at T3.
+- The levers to tune it are the T2 climax width and chip strength (§6.1); open item §13.13.
 - Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
   untested.
 
@@ -869,9 +867,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 13. **Tier feel for veterans** (B1): with shot chips the typical veteran plays T2-T4 at T1's cost (greedy) or below it
     (lookahead-2). Whether a veteran should still feel each tier as harder is a designer call; the levers are chip
     strength (§6.1) and the §11.5 tier table. B1 ran under E11; re-check under E12 when the chip list exists.
-14. **E12 one-source re-measure** (round-3 critic C2-C4): the §2.10 headline table, jack out (N1b), the §11.5 tier
-    table and B1 were measured under E11; re-run under E12, plus a campaign Heat budget (does Heat reach 100, and
-    when?). Running overnight; results fold in when they land.
+14. **Heat reaches 100 mid-campaign** (M1, §11.4): the average campaign pins at the cap from about run 14. Q1 / Q4
+    levers together bring it to 88 at run 24. A designer call; until then the §11.4 target is a miss.
 
 ---
 

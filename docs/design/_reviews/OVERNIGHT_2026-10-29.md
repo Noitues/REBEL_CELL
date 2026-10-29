@@ -64,12 +64,18 @@ The text and numbers the loop could fix on its own are done.
 - **Final Rack Adjuster:** about 70 % of good and okay deaths still happen there. It is printed now; is the climax
   plus the Adjuster the boss you want, or should the Rack be lighter?
 
-## Still running
-- **M1** (`D:/rc_tmp/combat_concepts/D4_M1/`, 2 h cap) re-measures under E12:
-  - the §2.10 headline table and jack out;
-  - the tier table and the B1 veteran;
-  - a campaign Heat budget, with the Q1 / Q4 levers measured one at a time.
-- When M1 lands, its numbers replace the E11 rows (GDD §13.14).
+## M1 (landed about 06:25): one E12 source, and Heat measured
+- **§2.10 under E12, with jack out:** good 88 / 75, okay 87 / 80, novice 33 / 8 (survival / clear). These replace the
+  E11 figures quoted above.
+- **Tier table under E12:**
+  - Starting-deck steps are ×1.70 / ×1.69 / ×1.49.
+  - The placeholder veteran now sits at ×1.3-1.6 of T1, with 78-81 % survival. So under E12 a veteran does feel each
+    tier as harder, which bears on Q6. Tier levers are kept as they are.
+- **Heat:** the average campaign reaches 100 at about run 14 (all campaigns), so the §11.4 target of a peak around
+  85-90 is a measured miss.
+  - With the Q1 + Q4 levers together, final Heat is 88 and 21 % of campaigns reach 100.
+  - The fast path is fine: it ends at 84 and crosses 50 at run 6.
+- Files: `docs/design/v2/netrun_m1/` (tables.md).
 
 ## Known misses
 - The best tier cannot reach 0-3 % per fight.
@@ -80,4 +86,4 @@ The text and numbers the loop could fix on its own are done.
 ## Commits (game-v2)
 `6d1a1c72` E11 census · `53024eb1` round 1 fixes · `975020a3` Bloom retune · `915c5c56` N1 netrun census ·
 `f1ecde7c` E12 candidate · `5558b979` round 2 fixes · `e5f941ee` jack out (N1b) · `df6e478e` E12 adopted ·
-`d930ce1e` build hooks (B1) · plus this report and the round-3 fixes.
+`d930ce1e` build hooks (B1) · `78ef305c` round 3 fixes + this report · plus the M1 fold.
