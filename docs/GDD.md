@@ -786,24 +786,22 @@ one language.
 | Player pressure | Hand size, RAM, Bug cards | ICE 11-12 |
 | Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
 
-**Combat tier table** (M1, under E12; greedy, generated maps, REST 9, no jack out; veteran run HP 31 / 32 / 33):
+**Combat tier table** (M2, under E12, adopted 2026-10-29; greedy, generated maps, REST 9; veteran = B1 typical build,
+run HP 31 / 32 / 33; pools 60 per node; read ratios at ±0.2):
 
-| Tier | Levers | Greedy pips per normal fight (starting deck) | Step | Survival (start) | Typical veteran | Veteran vs T1 | Survival (veteran) |
-|---|---|---|---|---|---|---|---|
-| T1 | E12 (Router climax 2 units, width 3) | 2.89 | — | 84 % | — | — | — |
-| T2 | Normal climax 3 units, width 6, no Halo | 4.90 | ×1.70 | 74 % | 3.80 (1 chip + 1 soak) | ×1.31 | 81 % |
-| T3 (M1 levers; being retuned, below) | T2 plus every wave 3 units, width 5 | 8.29 | ×1.69 | 41 % | 4.34 (2 chips + 1 soak) | ×1.50 | 78 % |
-| T4 | T2 plus every wave 3 units, full ring | 12.38 | ×1.49 | 15 % | 4.66 (3 chips + 2 soaks) | ×1.61 | 78 % |
+| Tier | Levers | Starting deck: pips per normal fight (vs T1) | Survival (start) | Typical veteran | Veteran vs T1 | Veteran survival (with jack out: survival / clear) |
+|---|---|---|---|---|---|---|
+| T1 | E12 (Router climax 2 units, width 3) | 2.89 | 83 % | — | — | — |
+| T2 | Normal climax 3 units, width 6, no Halo | 4.90 (×1.69) | 73 % | 3.80 | ×1.31 | 81 % (87 / 73 %) |
+| T3 | Every wave 2 units, width 5 (plus T2) | 5.53 (×1.91) | 64 % | 3.73 | ×1.29 | 80 % (86 / 71 %) |
+| T4 | Every wave 3 units, width 5 (plus T2) | 8.44 (×2.92) | 43 % | 3.49 | ×1.21 | 87 % (93 / 78 %) |
 
-- Read ratios at ±0.2 (n 51-81 per node). Under E11 the steps were ×1.31 / ×1.41 / ×1.36 and the B1 veteran sat at
-  ×1.00; E12 made T1 easier (Router climax width 3) while the T2 lever jumps to width 6, so the steps grew.
-- **So under E12 the placeholder build no longer closes the steps:** a veteran feels each tier as harder (×1.3-1.6)
-  and survives 78-81 % against T1's 84 %. That is close to the "felt step" §13.13 asks about. Lookahead-2 (n 12,
-  direction only): the veteran is at or below T1 at T2 and T4, above at T3.
-- The levers to tune it are the T2 climax width and chip strength (§6.1); open item §13.13.
-- **Q6 retune (M2 screen, veteran greedy; target ×1.2-1.4 of T1):** T3 with waves of 2 units, width 5 lands at ×1.29
-  (3.73 pips) and is adopted provisionally (was 3 units, width 5: ×1.50). T4 takes the old T3 wave (3 units, width 5):
-  ×1.21 (3.49 pips; was 3 units, full ring: ×1.61), adopted provisionally. E / R pools and the start-deck step follow.
+- **Q6 target met:** a typical veteran pays ×1.2-1.4 of T1 at every tier with okay survival of 80 % or more, while a
+  starting deck is clearly harder at each tier (×1.69 → ×1.91 → ×2.92). So a tier is felt, and the build is what
+  makes it survivable.
+- T4 sits at the band's low edge (×1.21); the next step up is 3 units, width 6 with a climax width 5 (measured in the
+  screen, `docs/design/v2/heat_m2/task3_screen.json`).
+- Under E11 the steps were ×1.31 / ×1.41 / ×1.36 and the B1 veteran sat at ×1.00 (history).
 - Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
   untested.
 
@@ -889,9 +887,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
     2026-10-29 additions: the Q5 renames (Halo, Scorch, lash, Glitch, barrier); INFECTED as Bug cards at launch and
     no Bloom nudge; raids by Heat gained (R 13) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
     MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
-13. **Tier feel for veterans (designer 2026-10-29, Q6):** a veteran should feel each tier, at ×1.2-1.4 of T1's cost
-    per normal fight with okay survival of 80 % or more. T2 meets it (×1.31); T3 provisionally retuned to waves of
-    2 units, width 5 (×1.29); T4 (×1.61) still being tuned (M2).
+13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
+    survival; starting decks ×1.69-2.92. Re-check when the real chip list replaces the B1 placeholders.
 14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
     88 and 39 % touch 100 late; raids fast 3.5 / average 9.35 at R = 13. Still open: Bug-card deaths are not yet fed
     into the Heat model.

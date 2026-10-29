@@ -10655,3 +10655,9 @@ Review: `docs/design/_reviews/REVIEW_V2_R4.md`. Choices:
    draw).
 7. **T4 tier retune (provisional):** T4 waves are 3 units, width 5 (the old T3 wave), putting the veteran at ×1.21 of
    T1. The confirmation table is still running.
+
+## 2026-10-29 Tier retune confirmed (M2 task 3)
+T3 = every wave 2 units, width 5; T4 = every wave 3 units, width 5. The typical veteran is at ×1.31 / ×1.29 / ×1.21 of
+T1 at T2 / T3 / T4, with 81 / 80 / 87 % survival (with jack out: 87 / 86 / 93 %). Starting decks are clearly harder
+(×1.69 / ×1.91 / ×2.92). The Q6 target is met. T4 sits at the low edge of the band. Re-check once the real chip list
+exists.
