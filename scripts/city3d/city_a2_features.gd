@@ -367,10 +367,35 @@ static func _rails(ctx: _Ctx, acc: Dictionary) -> void:
 		var glow: Color = cfg.a2_rail_glow.get(kind, cfg.a2_rail_color)
 		_deck(ctx, acc["rails"], acc["rail_glow"], acc["pillars"], r["polyline"], half, _lift_of(cfg.a2_rail_lift, kind, 0),
 			cfg.a2_rail_color, glow, half * cfg.a2_road_glow_share, r["tunnels"])
+	for r2: Dictionary in ctx.a2.rails:
+		# A thin cyan underglow band along the deck (lit from below), in the lane material.
+		var kind2: StringName = r2["kind"]
+		var lift2 := _lift_of(cfg.a2_rail_lift, kind2, 0)
+		var pl2: PackedVector2Array = r2["polyline"]
+		var ug: Color = (cfg.a2_rail_glow.get(kind2, cfg.a2_rail_color) as Color) * cfg.a2_rail_under_gain
+		ug.a = 1.0
+		var uh := ctx.metres(cfg.a2_rail_under_half_bu)
+		for k in pl2.size() - 1:
+			var a := pl2[k]
+			var b := pl2[k + 1]
+			if a.is_equal_approx(b) or (not (r2["tunnels"] as Array).is_empty() and _in_tunnel(a, b, r2["tunnels"], cfg.a2_tunnel_tol_m)):
+				continue
+			var d := (b - a).normalized()
+			var n := Vector2(-d.y, d.x)
+			acc["wall_light"].quad(ctx.at(a + n * uh, lift2 - 0.15), ctx.at(b + n * uh, lift2 - 0.15), ctx.at(b - n * uh, lift2 - 0.15), ctx.at(a - n * uh, lift2 - 0.15), ug * 0.6)
 	for s: Dictionary in ctx.a2.stations:
 		var box: Vector3 = cfg.a2_station_box.get(s["kind"], cfg.a2_station_box[&"rail"])
 		var line: StringName = cfg.a2_station_line.get(s["kind"], &"commuter")
-		_box(ctx, acc["stations"], s["position"], Vector2.RIGHT, box, _lift_of(cfg.a2_rail_lift, line, 0), cfg.plaza)
+		var sl := _lift_of(cfg.a2_rail_lift, line, 0)
+		_box(ctx, acc["stations"], s["position"], Vector2.RIGHT, box, sl, cfg.a2_rail_color)
+		# A lit platform: an emissive slab on top of the station box.
+		var pc: Color = cfg.a2_station_light * 2.2
+		pc.a = 1.0
+		var pm: Vector2 = s["position"]
+		var ph := ctx.metres(box.x * 0.5)
+		var pw := ctx.metres(box.y * 0.5)
+		var py := sl + box.z + 0.1
+		acc["wall_light"].quad(ctx.at(pm + Vector2(-ph, -pw), py), ctx.at(pm + Vector2(ph, -pw), py), ctx.at(pm + Vector2(ph, pw), py), ctx.at(pm + Vector2(-ph, pw), py), pc)
 
 
 static func _walls(ctx: _Ctx, acc: Dictionary) -> void:
@@ -450,11 +475,11 @@ static func wall_segments(cfg: CityConfig, plan: CityPlan) -> Array[Dictionary]:
 
 
 ## The indices of `prisms` whose footprint the wall route crosses (within the wall's half thickness plus `margin` BU): the buildings the view leaves out so the wall never clips one. Sorted ascending.
-static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Array[Dictionary], margin: float = 0.4) -> PackedInt32Array:
+static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Array[Dictionary], margin: float = 0.4, half_override: float = -1.0) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	if segments.is_empty():
 		return out
-	var half := cfg.a2_wall_half_bu + margin
+	var half := (cfg.a2_wall_half_bu if half_override < 0.0 else half_override) + margin
 	for n in prisms.size():
 		var poly: PackedVector2Array = prisms[n]["poly"]
 		var lo := Vector2(INF, INF)
@@ -479,6 +504,26 @@ static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Arr
 				break
 		if hit:
 			out.append(n)
+	return out
+
+
+## The drawn rail segments (world x, z of both ends; tunnels skipped) plus a zero-length segment at every station, for the pierce audit and the view's setback.
+static func rail_segments(cfg: CityConfig, plan: CityPlan) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if plan.a2 == null or plan.terrain == null:
+		return out
+	var ctx := _Ctx.new(cfg, plan)
+	for r: Dictionary in ctx.a2.rails:
+		var pl: PackedVector2Array = r["polyline"]
+		for k in pl.size() - 1:
+			if pl[k].is_equal_approx(pl[k + 1]) or (not (r["tunnels"] as Array).is_empty() and _in_tunnel(pl[k], pl[k + 1], r["tunnels"], cfg.a2_tunnel_tol_m)):
+				continue
+			var wa := ctx.ground(pl[k])
+			var wb := ctx.ground(pl[k + 1])
+			out.append({"a": Vector2(wa.x, wa.z), "b": Vector2(wb.x, wb.z)})
+	for st: Dictionary in ctx.a2.stations:
+		var w := ctx.ground(st["position"])
+		out.append({"a": Vector2(w.x, w.z), "b": Vector2(w.x, w.z)})
 	return out
 
 

@@ -235,11 +235,23 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				quads.append_array(_holo_quads(cfg, pr, n))
 		# Solace campus buildings (the non-HQ Solace blocks): a green roof garden and a lit teal roof edge, so the pavilions read as a campus.
 		if String(pr["terr"]) == "solace" and not pr.get("hq", false) and poly.size() == 4:
-			var gcol := Color(0.2, 0.6, 0.12) * 1.1
-			gcol.a = 1.0
 			var gy := y0 + h + 0.18
 			var gs := minf(absf(poly[1].x - poly[0].x) + absf(poly[1].y - poly[0].y), absf(poly[3].x - poly[0].x) + absf(poly[3].y - poly[0].y)) * 0.5 * taper * 0.8
-			quads.append({"pts": [Vector3(c.x - gs, gy, c.y - gs), Vector3(c.x + gs, gy, c.y - gs), Vector3(c.x + gs, gy, c.y + gs), Vector3(c.x - gs, gy, c.y + gs)], "cols": [gcol, gcol, gcol, gcol], "phase": 0.0, "mode": 0, "cat": "roof_garden", "own": n})
+			var base_c := Color(0.03, 0.10, 0.05)
+			base_c.a = 1.0
+			quads.append({"pts": [Vector3(c.x - gs, gy, c.y - gs), Vector3(c.x + gs, gy, c.y - gs), Vector3(c.x + gs, gy, c.y + gs), Vector3(c.x - gs, gy, c.y + gs)], "cols": [base_c, base_c, base_c, base_c], "phase": 0.0, "mode": 0, "cat": "roof_garden", "own": n})
+			# Tree tufts in varied dark greens (small lit-top domes) and a faint lit path across.
+			for t in 5:
+				var tx := c.x + (CityMeshKit.hash01(key, SALT + 90 + t, 0) - 0.5) * gs * 1.4
+				var tz := c.y + (CityMeshKit.hash01(key, SALT + 100 + t, 0) - 0.5) * gs * 1.4
+				var tg := lerpf(0.12, 0.3, CityMeshKit.hash01(key, SALT + 110 + t, 0))
+				var tc := Color(tg * 0.35, tg, tg * 0.4)
+				tc.a = 1.0
+				var tr2 := gs * 0.2
+				quads.append({"pts": [Vector3(tx - tr2, gy + 0.3, tz - tr2), Vector3(tx + tr2, gy + 0.3, tz - tr2), Vector3(tx + tr2, gy + 0.3, tz + tr2), Vector3(tx - tr2, gy + 0.3, tz + tr2)], "cols": [tc, tc, tc, tc], "phase": 0.0, "mode": 0, "cat": "roof_garden", "own": n})
+			var pc := Color(0.5, 0.75, 0.55) * 0.35
+			pc.a = 1.0
+			quads.append({"pts": [Vector3(c.x - gs, gy + 0.05, c.y - 0.12), Vector3(c.x + gs, gy + 0.05, c.y - 0.12), Vector3(c.x + gs, gy + 0.05, c.y + 0.12), Vector3(c.x - gs, gy + 0.05, c.y + 0.12)], "cols": [pc, pc, pc, pc], "phase": 0.0, "mode": 0, "cat": "roof_garden", "own": n})
 		# Rooftop decoration: lit edges of stepped roofs, rooftop gardens (green), spire tips.
 		quads.append_array(_roof_lights(cfg, rpoly, shape, key, y0, h, taper, spot >= 0))
 		for e in 4:

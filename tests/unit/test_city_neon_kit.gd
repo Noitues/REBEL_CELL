@@ -242,3 +242,21 @@ func test_wall_never_clips_a_building_and_holo_minimum() -> void:
 			if qq.get("cat", "") == "holo":
 				holos += 1
 		assert_gte(holos, 6, "seed %d: at least 6 holos" % sd)
+
+
+func test_rails_and_stations_never_pierce_a_drawn_building() -> void:
+	for sd in [1, 3, 7]:
+		var m := CityModel.build(CITY_CONFIG, sd)
+		var plan := CityPlan.for_seed(sd)
+		var segs := CityA2Features.rail_segments(CITY_CONFIG, plan)
+		var half := CITY_CONFIG.a2_rail_under_half_bu + 2.5
+		var clash := CityA2Features.wall_clash(CITY_CONFIG, segs, m.prisms, 1.0, half)
+		var skip := {}
+		for n in clash:
+			skip[int(n)] = true
+		var kept: Array[Dictionary] = []
+		for n in m.prisms.size():
+			if not skip.has(n):
+				kept.append(m.prisms[n])
+		gut.p("seed %d: the rail / station route crosses %d building lots (%d segments)" % [sd, clash.size(), segs.size()])
+		assert_eq(CityA2Features.wall_clash(CITY_CONFIG, segs, kept, 1.0, half).size(), 0, "seed %d: no drawn building is pierced by a rail or station" % sd)

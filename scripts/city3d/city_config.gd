@@ -508,7 +508,7 @@ extends Resource
 @export var neon_haze_gain: float = 0.05
 @export var neon_body_tint: float = 0.15
 @export var neon_spill_len_bu: float = 14.0
-@export var neon_streak_alpha: float = 0.3
+@export var neon_streak_alpha: float = 0.15
 @export var neon_cross_radius_lots: float = 4.5
 @export var neon_cross_alpha: float = 0.05
 @export var neon_edge_gain: float = 1.5
@@ -983,10 +983,9 @@ extends Resource
 @export var a2_deck_skirt_from: float = 0.3
 ## Rails by kind (lift BU, glow colour), at least `a2_rail_min_half_bu` half wide; their colour; tunnels are not drawn.
 @export var a2_rail_lift: Dictionary = {&"freight": 5.0, &"commuter": 9.0, &"metro": 14.0}
-@export var a2_rail_glow: Dictionary = {&"freight": Color(0.35, 0.30, 0.22), &"commuter": Color(0.30, 0.60, 0.90),
-	&"metro": Color(0.70, 0.40, 0.95)}
+@export var a2_rail_glow: Dictionary = {&"freight": Color(0.2, 0.6, 0.8), &"commuter": Color(0.15, 0.75, 1.0), &"metro": Color(0.2, 0.9, 1.0)}
 @export var a2_rail_min_half_bu: float = 0.4
-@export var a2_rail_color: Color = Color(0.10, 0.10, 0.12)
+@export var a2_rail_color: Color = Color(0.04, 0.045, 0.06)
 ## Station boxes by kind (x along, y across, z high; BU), standing at the lift of their kind's line (`a2_station_line`).
 @export var a2_station_line: Dictionary = {&"rail": &"commuter", &"metro": &"metro", &"hub": &"commuter", &"freight": &"freight"}
 @export var a2_station_box: Dictionary = {&"rail": Vector3(3.0, 1.5, 1.2), &"metro": Vector3(2.0, 1.2, 1.4),
@@ -1000,7 +999,12 @@ extends Resource
 ## G1 round 15: the corporate district walls are not drawn (a lit brown arc through the core at the plan camera; the walls are plan flavour, not part of the raid view).
 @export var a2_walls_draw: bool = true
 ## Round 17: the plan's elevated rails and their stations are not drawn: they cut through building lots at the plan camera (a thin grey pole on pillars). Build spec: re-route or lower them clear of buildings.
-@export var a2_rails_draw: bool = false
+@export var a2_rails_draw: bool = true
+## Round 18: the rail deck's cyan underglow half width (BU) and gain; lit station platforms (colour, gain).
+@export var a2_rail_under_half_bu: float = 1.1
+@export var a2_rail_under_gain: float = 1.3
+@export var a2_station_light: Color = Color(0.3, 0.9, 1.0)
+@export var roof_trim_tint: float = 0.65
 ## The wall's top light strip colours (red / cyan, by wall), its gain, and the gate lights' colour and size (BU).
 @export var a2_wall_strip_red: Color = Color(1.0, 0.12, 0.2)
 @export var a2_wall_strip_cyan: Color = Color(0.1, 0.85, 1.0)

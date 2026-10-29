@@ -54,6 +54,8 @@ uniform vec3 ink_colors[16];
 uniform float trim_bu = 0.22;
 // Round 17: the roof trim's brightness (1 = as before).
 uniform float trim_dim = 1.0;
+// Round 18: how far the roof trim takes the building's own colour (0 = the ink colour).
+uniform float trim_tint = 0.0;
 // LOOK L5: the roof trim's least width in pixels (1.5 keeps it a line at any zoom; 0 lets it fall under a pixel at the
 // whole-city pose, where it otherwise paints whole small roofs in the ink).
 uniform float trim_px_min = 1.5;
@@ -589,6 +591,7 @@ void fragment() {
 		if (dist < tw) {
 			int ii = clamp(int(v_inst.y) - 1, 0, 15);
 			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * trim_dim * mix(1.0, trim_emit, look_blend);
+			em = mix(em, em * (COLOR.rgb / max(max(COLOR.r, max(COLOR.g, COLOR.b)), 0.05)), trim_tint);
 			base = ink_colors[ii] * 0.3;
 		}
 	}

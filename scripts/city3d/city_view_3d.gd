@@ -1645,11 +1645,14 @@ var pocket_node: Node3D = null
 
 func _build_wall_skip(m: CityModel) -> void:
 	wall_skip.clear()
-	if not cfg.a2_walls_draw:
+	if not cfg.a2_walls_draw and not cfg.a2_rails_draw:
 		return
 	var plan := CityPlan.for_seed(m.city_seed)
 	for n in CityA2Features.wall_clash(cfg, CityA2Features.wall_segments(cfg, plan), m.prisms):
 		wall_skip[int(n)] = true
+	if cfg.a2_rails_draw:
+		for n in CityA2Features.wall_clash(cfg, CityA2Features.rail_segments(cfg, plan), m.prisms, 1.0, cfg.a2_rail_under_half_bu + 2.5):
+			wall_skip[int(n)] = true
 
 
 func _build_pockets(m: CityModel) -> void:
