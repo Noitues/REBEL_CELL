@@ -124,7 +124,7 @@ func test_the_same_seed_draws_the_same_raid() -> void:
 	var h2 := SolaceTideRules.draw_hand(st, _cfg, r2)
 	assert_eq(d1, d2)
 	assert_eq(h1, h2)
-	assert_eq(h1.size(), 4)
+	assert_eq(h1.size(), _cfg.solace_tide_hand_base, "GDD v2 7.2: the hand is the base at every Heat")
 	var differs := false
 	for seed_i in range(1, 12):
 		var r3 := RandomNumberGenerator.new()
@@ -217,7 +217,7 @@ func test_a_home_hit_adds_one_infected_card_tied_to_home() -> void:
 	# an N sentry on t1_b: the D route still hits it, and the guarded DOWN Site does not fall (H7c) at the close
 	var res := SolaceTideRules.play(ctx, st, _place({"t1_b": "s2"}), ["HOLD"], 0, 0)
 	var ns: SolaceTideState = res["state"]
-	assert_eq(ns.home, 50 - 5, "HOME is hit once per raid even when several routes arrive")
+	assert_eq(ns.home, 50 - _cfg.solace_tide_home_hit_damage_by_band[0], "HOME is hit once per raid even when several routes arrive")
 	assert_eq(_wounds(ns, "HOME"), 1, "one INFECTED card tied to HOME")
 	assert_eq(ns.lost_since_raid, 0, "a HOME card is not a lost Site: no spread count")
 	assert_eq(ns.last_lost, &"", "and not last_lost")
@@ -514,7 +514,7 @@ func test_clean_defense_pays_heat_and_schematics() -> void:
 	var res := SolaceTideRules.play(_ctx(st, _draw([_line(["t3_c"], "STREET"), _line(["t3_c"], "STREET"), _line(["t3_c"], "STREET")])),
 		st, _place({}, &"HOME"), ["HOLD"], 0, 0)
 	var ns: SolaceTideState = res["state"]
-	assert_eq(ns.heat, _cfg.solace_tide_ghost_heat + _cfg.clean_defense_heat)
+	assert_eq(ns.heat, _cfg.solace_tide_ghost_heat + _cfg.solace_tide_clean_heat)
 	assert_eq(ns.schematics, st.schematics + _cfg.raid_schematics_by_tier[0])
 	assert_eq(ns.ghost, st.ghost - 1)
 	# any damage pays nothing
