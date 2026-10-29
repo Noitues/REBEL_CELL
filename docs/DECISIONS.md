@@ -10918,3 +10918,38 @@ hungry 11.7), and leaves CITY LOST at 0.0 %, so every loss is a raid BREACH.
       wins), one effect per Exploit layer, and make the Safehouse / Proxy Relay raid effects matter or drop them.
 5. **Coordinator:** paper rounds stop here (designer: port after round 8). Whatever is adopted from item 4 lands as
    port slice S9 (config and content, measured in the Godot sim).
+## 2026-10-29 v2 port S0 + S1a: golden exporter, Waves data / state / core (first half)
+Branch `v2-port-s0s1a` (base game-v2 003c5cd5). Plan: `docs/design/v2/PORT_PLAN.md` S0, S1 (S1a).
+1. **Goldens (S0).** `docs/design/v2/waves_port/export_goldens.py` imports `waves_tadj/sim.py` with E12 `trig2,set`,
+   Router climax 2 units / width 3, `E_TADJ=1` (the M7 reach), the 13-card deck (no Hold) and tier T1, and writes 300
+   byte-stable fixtures to `tests/fixtures/waves_golden/` (160 END TURN, 110 card plays, 30 turn starts). Schema:
+   `waves_port/FIXTURES.md`. The sim's own `--selftest` PASSes on its defaults; with `E_TADJ=1` its only problem is
+   E12's "ring +2 only" assertion, which M7 replaces, so the exporter runs its own reach check first (pass).
+   A few fixtures are hand-built (a worn Adjuster at 2 HP) so the kill paths are covered.
+2. **Tiers: T1 only** (coordinator, critic round 8): the sim's tier table is out of date against GDD §11.5 (it has the
+   old T3 / T4 rows). Fixtures and `waves_config.tres` carry T1 only; the §11.5 rows (T3: every wave 2 units width 5;
+   T4: 3 units width 5; Adjuster 12 HP at T3 / T4) are S4's, from the GDD, not the sim.
+3. **Schema additions** (scripts/data, checks in `tools/schema_smoke_checks.gd` `_v2_waves_schemas`):
+   `WavesConfigData` (every Waves number; per-node lineup rows), `WavesUnitData`, `WavesSliceData`, `WavesCardData`,
+   and a fifth, `WavesClassData` (tower, starting deck, RAM, run HP): the v1 `ClassData` is wheel-shaped, so
+   `content/classes/breaker_v2.tres` uses it until S10. Content: `content/config/waves_config.tres`,
+   `content/waves/{units,slices,cards}/`. Units, slices and cards are keyed by `kind`, not a ContentRegistry `id`,
+   because v1 content already owns the ids `pull`, `turret` and `twist`. `test_art_w1_tokens` now skips class files
+   that are not `ClassData`.
+4. **State / core.** `scripts/state/waves_{state,unit_state,slice_state,ring_state}.gd`; `scripts/core/waves_{rules,
+   geometry,damage,resolver,lineup}.gd`. Golden parity 190 / 190 (every END TURN and turn-start fixture); the 110
+   card-play fixtures wait for S1b. API frozen in `docs/design/v2/waves_port/API_S1a.md`. Save format: none yet.
+5. **Sim vs GDD (followed the sim where the GDD is silent; nothing contradicts outright):**
+   - **Turn rider:** the sim cuts the biggest landing by 1 after a tower turn card (E8 "turn rider 1"); the GDD never
+     mentions it. Ported as `WavesConfigData.turn_rider` = 1 (the measured value). Open question below.
+   - **Glitched SHIELD:** a glitched SHIELD blocks 0 and is not chipped, while a glitched TURRET / BURST / REPAIR still
+     blocks 1 and is chipped. GDD 2.3 says only "disabled". Ported as the sim.
+   - **Scorch vs armor and barrier:** a burn goes through armor and barrier like any hit (a Payload takes 0 from a
+     Scorch burn). GDD 2.5 says only that Scorch ignores the ward. Ported as the sim.
+   - **Challenges:** the sim's four (at most 1 slice broken, 8+ Trigger hits, kill the Adjuster, take 0 HP) differ from
+     GDD 2.11's M7 four (at most 2 broken, at most 1 pip, 4+ Trigger hits, 5+ Adjuster damage or a kill; Adjuster
+     fights only). The state keeps the drawn ids (`broken_slices`, `trigger_hits`, `adjuster`, `clean`); S1b follows
+     the GDD wording and numbers.
+- **Open questions for the designer:** (1) keep the turn rider (−1 on the biggest landing after a Nudge / Spin) as a
+  printed rule, or drop it (config 0)? Every band in GDD 2.10 was measured with it on. (2) Should a glitched SHIELD
+  still block 1 like any other slice?

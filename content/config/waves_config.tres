@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="WavesConfigData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/waves_config_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/waves_unit_data.gd" id="2"]
+[ext_resource type="Resource" path="res://content/waves/units/packet.tres" id="u_packet"]
+[ext_resource type="Resource" path="res://content/waves/units/worm.tres" id="u_worm"]
+[ext_resource type="Resource" path="res://content/waves/units/glitch.tres" id="u_glitch"]
+[ext_resource type="Resource" path="res://content/waves/units/payload.tres" id="u_payload"]
+[ext_resource type="Resource" path="res://content/waves/units/halo.tres" id="u_halo"]
+[ext_resource type="Resource" path="res://content/waves/units/adjuster.tres" id="u_adjuster"]
+
+[resource]
+script = ExtResource("1")
+sectors = 6
+rings = 3
+strike_range = 2
+hit_cap = 4
+growth_per_ring = 1
+armor_reduction = 1
+gun_shot_damage = 1
+repair_heal = 1
+strike_damage = 2
+collide_damage = 1
+scorch_damage = 1
+scorch_units = 2
+turn_rider = 1
+glitch_turns = 2
+hand_size = 5
+steps = PackedInt32Array(0, 0, 1, 1, 1, 2)
+set_steps = PackedInt32Array(0, 1, 2)
+step_schedule_length = 60
+adjuster_schedule_length = 20
+refund_ram = 1
+refund_cap = 1
+soak_subset_max = 3
+adjuster_cycle = 3
+adjuster_phase_offset = 2
+adjuster_depth_by_phase = PackedInt32Array(2, 1, 1)
+adjuster_range = 1
+adjuster_lash_phase = 2
+adjuster_armor_phase = 2
+adjuster_lash_hits = PackedInt32Array(2, 3)
+ward = 1
+normal_waves = 4
+wave_units = 2
+wave_width_cap = 4
+lineup_place_tries = 200
+climax_kind = &"payload"
+halo_kind = &"halo"
+node_router = PackedInt32Array(0, 0, 10, 2, 3, 0)
+node_elite = PackedInt32Array(0, 0, 10, 3, 6, 30)
+node_rack = PackedInt32Array(1, 0, 10, 3, 6, 30)
+node_rack_l4 = PackedInt32Array(0, 0, 10, 3, 6, 30)
+units = Array[ExtResource("2")]([ExtResource("u_packet"), ExtResource("u_worm"), ExtResource("u_glitch"), ExtResource("u_payload"), ExtResource("u_halo"), ExtResource("u_adjuster")])

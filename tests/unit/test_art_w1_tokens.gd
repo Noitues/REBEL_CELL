@@ -100,6 +100,8 @@ func test_every_class_in_content_has_its_accent() -> void:
 		if not f.ends_with(".tres"):
 			continue
 		var cls := load("res://content/classes/" + f) as ClassData
+		if cls == null:
+			continue  # game-v2 Waves classes (WavesClassData, e.g. breaker_v2) have no wheel-era accent yet
 		assert_true(Palette.CLASS_ACCENTS.has(cls.id), "%s has an accent" % cls.id)
 		assert_eq(Palette.class_accent(cls.id), Palette.CLASS_ACCENTS[cls.id], "%s accent by lookup" % cls.id)
 		n += 1

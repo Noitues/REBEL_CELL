@@ -1,0 +1,141 @@
+class_name WavesConfigData
+extends Resource
+## Every Shifting Waves number (GDD 2; the adopted sim is docs/design/v2/waves_tadj/sim.py, its knob named after each
+## field). One .tres: content/config/waves_config.tres. Read-only at runtime (rule 3); tier rows are S4's (GDD 11.5).
+
+## Index names for the per-node lineup rows (`node_router` ...): extra waves, entry growth, Adjuster HP,
+## climax units, climax width cap, Halo chance in percent.
+const NODE_EXTRA_WAVES := 0
+const NODE_ENTRY_GROWTH := 1
+const NODE_ADJUSTER_HP := 2
+const NODE_CLIMAX_UNITS := 3
+const NODE_CLIMAX_WIDTH := 4
+const NODE_HALO_PCT := 5
+const NODE_ROW_SIZE := 6
+## Percent rows (the Halo chance) read against a 0-1 draw.
+const PERCENT := 100.0
+const NODE_IDS: Array[StringName] = [&"router", &"elite", &"rack", &"rack_l4"]
+
+@export_group("Board")
+## Sectors around the tower (SECT).
+@export var sectors: int = 6
+## Wave rings: NOW, +1, +2 (NRING).
+@export var rings: int = 3
+## Deepest ring a gun or a Strike reaches (RANGE).
+@export var strike_range: int = 2
+## A unit's hit per slice never exceeds this, growth included (E_HITCAP).
+@export var hit_cap: int = 4
+## +hit per ring a unit travels unhit (E_GROW).
+@export var growth_per_ring: int = 1
+## Armor takes this off each incoming hit (ARMOR).
+@export var armor_reduction: int = 1
+## Every gun shot deals this (SHOT).
+@export var gun_shot_damage: int = 1
+## REPAIR mends this many pips per turn (E_REPH).
+@export var repair_heal: int = 1
+## Strike damage (E_STRIKE).
+@export var strike_damage: int = 2
+## A Shove into an occupied cell hurts both units this much (E_COL).
+@export var collide_damage: int = 1
+## Scorch: damage per burn (E_FWD) and burns per marked sector (E_FWU).
+@export var scorch_damage: int = 1
+@export var scorch_units: int = 2
+## A tower turn played this turn cuts the biggest landing this much (RIDER; GDD silent, DECISIONS S1a).
+@export var turn_rider: int = 1
+## A Glitch landing disables the slice for this many ticks (the jam counter).
+@export var glitch_turns: int = 2
+
+@export_group("Turn")
+@export var hand_size: int = 5
+## The printed step pool, drawn per turn (E_STEPS).
+@export var steps: PackedInt32Array = PackedInt32Array([0, 0, 1, 1, 1, 2])
+## Values END TURN may set for next turn's step (E_SETSTEPS).
+@export var set_steps: PackedInt32Array = PackedInt32Array([0, 1, 2])
+## Printed steps drawn at fight start (rsched) and Adjuster sectors drawn (sched).
+@export var step_schedule_length: int = 60
+@export var adjuster_schedule_length: int = 20
+## Kill refund: RAM per refund (E_REFUND ram) and refunds per turn (E_REFCAP).
+@export var refund_ram: int = 1
+@export var refund_cap: int = 1
+## END TURN soak options: every subset when at most this many slices could soak, else none / all / each one (E_SOAKMAX).
+@export var soak_subset_max: int = 3
+
+@export_group("Adjuster")
+@export var adjuster_cycle: int = 3
+## phase(turn) = (turn + offset) mod cycle (E_AOFF).
+@export var adjuster_phase_offset: int = 2
+## Ring depth per phase (ADJ_DEPTH); in range at depth <= adjuster_range.
+@export var adjuster_depth_by_phase: PackedInt32Array = PackedInt32Array([2, 1, 1])
+@export var adjuster_range: int = 1
+## The phase it lashes in, and the phase it is armored in (E_AARM).
+@export var adjuster_lash_phase: int = 2
+@export var adjuster_armor_phase: int = 2
+## Lash values in turn (E_AH1, E_AH2).
+@export var adjuster_lash_hits: PackedInt32Array = PackedInt32Array([2, 3])
+## Units covering its sector take this less from each gun shot and Strike (E_WARD).
+@export var ward: int = 1
+
+@export_group("Lineup")
+## Waves in a normal fight (E_NW).
+@export var normal_waves: int = 4
+## Units and total width cap of a normal (non-climax) wave (E_WU, E_WMAX).
+@export var wave_units: int = 2
+@export var wave_width_cap: int = 4
+## Placement retries when a wave's units do not fit the ring.
+@export var lineup_place_tries: int = 200
+## The kind every non-Halo climax starts with, and the Halo kind.
+@export var climax_kind: StringName = &"payload"
+@export var halo_kind: StringName = &"halo"
+## Per-node rows (see NODE_*): Router normal E_NODEN, Elite E_ELITE, Server Rack E_RACK, layer-4 Rack E_KRACK.
+@export var node_router: PackedInt32Array = PackedInt32Array([0, 0, 10, 2, 3, 0])
+@export var node_elite: PackedInt32Array = PackedInt32Array([0, 0, 10, 3, 6, 30])
+@export var node_rack: PackedInt32Array = PackedInt32Array([1, 0, 10, 3, 6, 30])
+@export var node_rack_l4: PackedInt32Array = PackedInt32Array([0, 0, 10, 3, 6, 30])
+## Every unit kind (Appendix A.2), the Adjuster included.
+@export var units: Array[WavesUnitData] = []
+
+
+## The lineup row for `node` (one of NODE_IDS); empty for an unknown node.
+func node_row(node: StringName) -> PackedInt32Array:
+	match node:
+		&"router": return node_router
+		&"elite": return node_elite
+		&"rack": return node_rack
+		&"rack_l4": return node_rack_l4
+	return PackedInt32Array()
+
+
+## The unit data with `kind`, or null.
+func unit(kind: StringName) -> WavesUnitData:
+	for u in units:
+		if u != null and u.kind == kind:
+			return u
+	return null
+
+
+## Problems with this config (empty = valid).
+func validate() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if sectors < 1 or rings < 2:
+		errors.append("waves_config: board sectors_or_rings_too_small")
+	if steps.is_empty() or set_steps.is_empty():
+		errors.append("waves_config: steps_empty")
+	if adjuster_depth_by_phase.size() != adjuster_cycle:
+		errors.append("waves_config: adjuster_depth_by_phase_size")
+	if adjuster_lash_hits.is_empty():
+		errors.append("waves_config: adjuster_lash_hits_empty")
+	for n in NODE_IDS:
+		if node_row(n).size() != NODE_ROW_SIZE:
+			errors.append("waves_config: node_row_size %s" % n)
+	for k in [climax_kind, halo_kind, &"adjuster"]:
+		if unit(k) == null:
+			errors.append("waves_config: missing_unit %s" % k)
+	for u in units:
+		if u == null:
+			errors.append("waves_config: null_unit")
+			continue
+		errors.append_array(u.validate())
+		for w in u.widths:
+			if w > sectors:
+				errors.append("waves_config: unit %s wider_than_ring" % u.kind)
+	return errors
