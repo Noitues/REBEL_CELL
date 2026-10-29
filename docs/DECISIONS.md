@@ -10691,3 +10691,23 @@ Source: `docs/design/v2/campaign_m4/` (the M3 sim with two policy fixes; 25 new 
    DOSE would otherwise undercut CLEAN.
 4. **Home coverage unchanged:** home is still hit in about 3 raids of 4. A third sentry doesn't help, and making sealed
    B a STREET flattens risk. Rank gating is not binding (Rank 3 by about attempt 9).
+
+## 2026-10-29 v2 critic round 5 (38/60, +2; ceiling 48): fixes chosen
+Review: `docs/design/_reviews/REVIEW_V2_R5.md`. Choices (designer: "make a choice and proceed"):
+1. **A clean defense now means no Site newly TAKEN.** Home is hit in about 72 % of raids by structure, so "home
+   untouched" made the clean reward (Schematics, −5 Heat, +1 Rank on post) close to unreachable. Option (b) of the
+   critic's three; M5 measures the clean rate.
+2. **Hungry routing gets a build reward:** every Elite's reward includes one Firmware chip offer. M5 re-runs the campaign
+   as one source: the 7-fight breach, the measured clean rate, the B1 build hooks, stationing and COOL.
+3. **The breach launches from an owned T3 Site**, so T3 is on the win path. Rank 3 stays; M5 measures whether it binds.
+4. **Heat top:** home hit by band is 5 / 10 / 13 / 25 / 25 (monotone; HUNTED was 29). At most 2 INFECTED cards are
+   dealt into a raid hand, so a losing city cannot spiral through dead draws.
+5. **Onboarding cuts:**
+   - the star HP reward is renamed MEND, and home "patching" is now repair (PATCH means only the REST heal);
+   - patrols are cut;
+   - DEPLOY and JAM_B are cut (responses: HOLD / SHIFT / JAM);
+   - the MINOR levels fold into the band table (NOTICED: an extra Elite and one Mainframe item fewer);
+   - Bugs are named after their INFECTED Site;
+   - **DOSE is truly one object:** the Mainframe no longer sells DOSEs.
+6. Stale numbers fixed: the §11.4 agency line now uses the M4 numbers, and the M2 Heat model is marked as superseded.
+   The port list gains the raid-hand config and the PURGE / HUNTED config.

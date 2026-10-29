@@ -240,7 +240,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - The win is its own star and pays the standard fight reward (§4.2).
 - Each fight also draws 3 challenges, each worth +1 star: at most 1 slice broken, Trigger hits on units, kill the
   Adjuster, or take at most 1 pip. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
-  **PATCH** (+2 run HP at once, at most one PATCH per fight), a small reward type. (M3: PATCH barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
+  **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
   players already survive about 89 % with jack out.) Measured met rates (okay): at most 1 pip 25 %, at most 1 slice
   broken 11 %, kill the Adjuster 3 %, Trigger hits on units 0.5 %; the last two need retuning in run balance.
 - Challenge specifics are placeholders, to be tuned in run balance.
@@ -293,8 +293,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
     INFECTED card stays.
 - **Stationed operatives:** an operative stationed on a Site that goes TAKEN is **wounded**: they return to the
   reserves and sit out the next netrun (§5.4).
-- **Home and patrols:** the home server is patched at HQ for 1 Schematic per point. Cleared and claimed Sites can be
-  patrolled: a full netrun with no objective that still gives Rank.
+- **Home:** the home server is repaired at HQ for 1 Schematic per point. (Patrols are cut: Rank comes from netruns and
+  clean defenses on post.)
 
 ### 3.4 Profile
 - **Permanent unlocks** are paid from the current campaign's Schematics: classes (80), home variants (40-80), nodes
@@ -324,10 +324,10 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Node | Content | Heat |
 |---|---|---|
 | Router | Fight | 0 |
-| Elite Router | Elite fight | +2 |
+| Elite Router | Elite fight; its reward always includes one Firmware chip offer (a build-axis pick, §6.1) | +2 |
 | Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 14 / 24 / 41 / 70 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
-| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 100 Cycles | 0 |
+| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal (no DOSEs: a DOSE is one object, from the defense deck) | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
 | WORKSHOP (T2+) | Buy 1 of 3 tower slices to replace one of yours | 0 |
 | CACHE | Cycles and a card offer | 0 |
@@ -352,7 +352,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Completion:**
   - The operative returns to full HP and keeps their deck, Firmware and Daemons.
   - Cycles convert to Schematics at 40:1 (Racks are the Schematics source; Cycles are for the run's shops).
-  - Rank +1 for street netruns, patrols and re-takes.
+  - Rank +1 for street netruns and re-takes.
 - **Reclaim:** reclaiming a TAKEN Site is a single fight with tiny rewards and no Rank check. It counts toward the raid
   cadence.
 - **The Virus Site** plays a 9-layer culture-garden run: 4 layers outside, 5 inside. The target is the Exploit Rack.
@@ -385,9 +385,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   T1 COOL 0 / 0 / 0 (the front closes about half the start gap); T2 FLAGGED 0.04 / 0.14 / 0.14; T3 HUNTED
   0.44 / 0.84 / 0.84; T4 HUNTED 1.08 / 1.59 / 1.59. PURGE at T3-T4 needs 1.3-2.5.
 - **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
-  maximum gap of 5000. The operative carries DOSEs taken from the defense deck at launch (up to 2) or bought at a
-  Mainframe. Unspent deck DOSEs return to the deck when the run ends; a Mainframe DOSE is run-only and is lost at
-  the end of the run; a death loses all of them.
+  maximum gap of 5000. The operative carries DOSEs taken from the defense deck at launch (up to 2). Unspent DOSEs return to the deck when the run
+  ends; a death loses them.
 - **Exploit keys:**
   - Virus: all pace × 75 %;
   - Intel: fight-turn pace × 50 %, and it shows the exact gap at every node;
@@ -398,9 +397,6 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **The meter:** one campaign-wide meter, 0-100. Netruns, raids and HQ purchases add to it. There is no in-fight
   meter.
 - **Bands:** COOL 0-24, NOTICED 25-49, FLAGGED 50-74, HUNTED 75-99, PURGE 100 (ICE 17: 90).
-- **MINOR levels** (every 10, other than the MAJOR ones) are complications for the next netrun:
-  - at 10 / 30 / 60 / 80: one Mainframe item fewer;
-  - at 20 / 40 / 70 / 90: one extra Elite on the next netrun's map.
 - **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
   re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
   level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 25.
@@ -409,9 +405,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
 |---|---|---|---|
 | COOL 0-24 | — | ×100 % | 1 / 5 / 8 |
-| NOTICED 25-49 | Elites more frequent | ×105 % | 1 / 10 / 8 |
+| NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 10 / 8 |
 | FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 13 / 12 |
-| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 29 / 18 |
+| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 25 / 18 |
 | PURGE 100 | as HUNTED | ×130 % | 3 / 25 / 25 |
 
   ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
@@ -543,9 +539,8 @@ frequency and difficulty.
   5. **RESPONSE:** once the known beams show, pick one response, each +2 Heat except HOLD:
      - HOLD;
      - SHIFT (with a SHIFT card: move a sentry, or bend a known beam; was REDEPLOY and DIVERT);
-     - DEPLOY;
-     - JAM (with a JAM card: cancels the hunter);
-     - JAM_B (flips B).
+     - JAM (with a JAM card: cancels the hunter).
+     (DEPLOY and JAM_B are cut: three responses, HOLD / SHIFT / JAM.)
   6. **Resolve:** the known beams, then sealed A, sealed B and the hunter. For each line:
      - A sentry of the same type blocks the line and shields its Site from the next beam.
      - Otherwise each live, unshielded Site on the line is hit: OK becomes DOWN, and DOWN becomes TAKEN.
@@ -556,7 +551,8 @@ frequency and difficulty.
   - It starts with 8 cards: D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT and N JAM.
   - Banked assets each add a typed card: Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
   - Each stationed operative adds their class card.
-  - INFECTED and DOSE cards are dead draws. For CITY LOST a DOSE counts as healthy, so carrying DOSEs into a netrun
+  - INFECTED and DOSE cards are dead draws; at most 2 INFECTED cards are dealt into a raid hand (the rest stay in the
+    deck and still count for CITY LOST), so a losing city cannot spiral through its own hand. For CITY LOST a DOSE counts as healthy, so carrying DOSEs into a netrun
     lowers the margin while they are away.
 - **Automatic defense:** with no plan, the least-damage outcome under HOLD is played.
 
@@ -566,9 +562,11 @@ frequency and difficulty.
   - DAMAGED: home is lower;
   - SITES LOST: 2 or more Sites newly DOWN, or 1 or more newly TAKEN;
   - otherwise HOLDS.
-- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 29, and 25 for the PURGE raid (was 43: against home 50 it decided half of all campaigns, M3). A story raid hits for
+- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 25, and 25 for the PURGE raid (monotone; PURGE was 43, which against home 50 decided half of all
+  campaigns, M3). A story raid hits for
   at least 13. A home hit adds an INFECTED card tied to home.
-- **Clean defense** (home untouched and no Site changed):
+- **Clean defense** (no Site newly TAKEN; a home hit or a DOWN Site still counts as clean, since home is hit in most
+  raids by structure):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
   - −5 Heat (a clean defense cools the Cell's trail);
   - a raid-win event.
@@ -582,11 +580,11 @@ frequency and difficulty.
   - if 2 or more Sites were lost since the last raid, +1 INFECTED.
   - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
 - **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun, from
-  and stars (a Mainframe DOSE is run-only, §4.3). Each one is spent once: at SPREAD (above), or carried into a netrun to
+  and stars. They are never sold. Each one is spent once: at SPREAD (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
 - **INFECTED cards ride into every netrun as Bug cards:** at launch the operative's combat deck gains one Bug per
-  INFECTED card in the defense deck, counting at most 2. A Bug (the ICE 11 card) costs 0, takes its draw with no
+  INFECTED card in the defense deck, counting at most 2, each named after its INFECTED Site. A Bug (the ICE 11 card) costs 0, takes its draw with no
   replacement, drains 1 RAM that turn and exhausts. They also add +25 % Genome Core HP each at the breach, counting at
   most 2.
 - **Measured (M2, E12, jack out on):** okay play at T1 loses ×1.29 / ×1.32 per normal fight with 1 / 2 Bugs (12.4-12.7 %
@@ -596,7 +594,7 @@ frequency and difficulty.
   INFECTED adds about +0.7 deaths and +1 Heat per average campaign (raid count unchanged).
 
 ### 7.5 HQ step after a raid
-Patch home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−7 Heat for 25 + 5 per
+Repair home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−7 Heat for 25 + 5 per
 earlier purchase).
 
 ---
@@ -734,7 +732,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Heat | Campaign | §11.4 | Sinks |
 
 ### 11.2 Shop prices (Cycles)
-- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 100 (run-only: it pushes the Bloom back but never reaches the defense deck, so it cannot undercut CLEAN).
+- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time) (no DOSE: DOSEs come only from the defense deck).
 - WORKSHOP: a tower slice for 60.
 - ICE 1-4 raise prices +10 % (§11.8).
 
@@ -768,10 +766,11 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
   and reaches 100 in about 39 % of campaigns, late (about run 23). Raids: fast 3.5, average 9.35 (about 3.2 MAJOR, 0.3
   retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
-- **Agency (M2, R = 13):** a careful player (skips optional Elites and the layer-4 Rack) sees 7.9 raids and ends at 71
-  Heat; a hungry one (every Elite and Rack) 10.7 raids and 98 Heat. **Elite Heat is +2** (adopted 2026-10-29, round 4):
-  careful 8.3 vs hungry 13.0 raids, so routing is a real raid choice (to be re-measured with the campaign sim, M3).
-- Model assumptions: every netrun drawn from the T1 okay bank (tier ignored), 60 % of raids clean, half use a response; no COOL, Scrubber or events.
+- **Agency (M4 campaign sim):** raids per campaign careful 6.0 / okay 8.8 / hungry 8.9; losses careful 8-11 % < okay
+  10-16 % < hungry 13-20 %. Elite Heat is +2. The hungry route's build reward (a Firmware offer per Elite) is being
+  measured (M5).
+- Heat-model assumptions (M2; superseded by the M3 / M4 campaign sim, which measures clean defenses at 25-36 %): every
+  netrun drawn from the T1 okay bank, 60 % of raids clean, half use a response; no COOL, Scrubber or events.
 
 ### 11.5 Scaling and growth levers
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
@@ -819,7 +818,8 @@ Rewards are base × 1.7^(tier−1).
 - **Difficulty:** the ICE ladder.
 
 ### 11.6 Exploits & the breach
-- **The breach:** it needs 3 Exploits and a Rank 3 operative. After one failed breach you can retry. If the retry fails
+- **The breach:** it needs 3 Exploits and a Rank 3 operative, and it launches from an owned T3 Site (every T3 links to
+  the Genome Core), so T3 is on the win path. After one failed breach you can retry. If the retry fails
   too, every held Exploit is spent, and the Exploit Sites become re-take runs.
 - **Genome Core HP:** +25 % per INFECTED card at the breach, counting at most 2 (+50 %).
 
@@ -845,7 +845,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
   add reclaims (one per raid), which were 28 % of attempts at the old length.
 - **Home is hit in about 3 raids of 4** (two sealed lines of distinct types against 2 sentries). Kept: a third sentry
   does not change it (the hand rarely holds a third matching GUARD), and making sealed B a STREET flattens okay vs
-  hungry. The ghost and patching are the home's answer.
+  hungry. The ghost and home repair are the home's answer.
 
 ### 11.8 ICE difficulty (20 cumulative levels; ICE 5 = the average-player tuning target)
 | ICE | Adds |
@@ -900,6 +900,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
     2026-10-29 additions: the Q5 renames (Halo, Scorch, lash, Glitch, barrier); INFECTED as Bug cards at launch and
     no Bloom nudge; raids by Heat gained (R 13) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
     MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
+    Round-5 additions: config `solace_tide_hand_base` / `hand_heat` (hand 4 growing with Heat) → fixed 5; config PURGE
+    home hit 43 → 25 and HUNTED 29 → 25; clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
     survival; starting decks ×1.69-2.92. Re-check when the real chip list replaces the B1 placeholders.
 14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
