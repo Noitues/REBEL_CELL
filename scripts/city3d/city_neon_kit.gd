@@ -195,7 +195,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var col := Color(1.0, 0.96, 0.88) if CityMeshKit.hash01(l.x, l.y, SALT + 21) < 0.5 else Color(1.0, 0.72, 0.30)
 		var gy := float(ground.call(Vector2(l) + Vector2(0.5, 0.5))) + 0.09
 		var hc0: Color = PALETTE[(spots[sp]["colours"] as Array)[0]]
-		var cross_col := col.lerp(hc0, 0.5)
+		var cross_col := col.lerp(hc0, 0.8)
 		quads.append_array(_ground_fan(cfg, Vector2(l) + Vector2(0.5, 0.5), 1.5, gy, Color(cross_col.r, cross_col.g, cross_col.b, cfg.neon_cross_alpha)))
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
