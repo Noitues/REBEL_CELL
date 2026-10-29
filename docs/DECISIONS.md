@@ -10730,3 +10730,22 @@ Source: `docs/design/v2/campaign_m5/` (the M3 and M4 selftests pass, plus one ch
    - A larger layer-4 Rack reward for hungry routing.
    - A cheaper COOL.
    - Rank 3 stays a gate for now. Rank's job is the rank-up rewards (§5.3), not gating.
+
+## 2026-10-29 Weak links revived (M6): fall at the next raid, clean ≤ 2 DOWN, 14-Site breach, Racks 22 / 38 / 66 / 112
+Source: `docs/design/v2/campaign_m6/` (21 new checks; M3-M5 selftests still pass). Calls made:
+1. **Fall rule:** a DOWN Site falls only if it is still DOWN when the next raid starts, so HQ repair saves it. A
+   Site hit again while DOWN falls at once. Sites lost per campaign drop from 19 to about 5.
+2. **Clean defense = no Site TAKEN and at most 2 newly DOWN** (41 % of raids). Under the new fall rule "no Site TAKEN"
+   alone was always true; "every DOWN Site mended" (82 %) is the fallback.
+3. **The breach also needs 14 owned Sites** (about 6 / 5 / 3 by tier). The new fall rule cut reclaims, and campaigns
+   dropped to about 14 attempts. Holding the city restores about 22 attempts (median 20) and makes territory the
+   win path.
+4. **Racks are 22 / 38 / 66 / 112.**
+   - Okay play loses 17 % at 50 % spend (10 / 23 % at 25 / 75 %); careful 12 < okay 17 < hungry 19.
+   - **Unit note:** the sim's base 10 / 17 / 29 / 50 is the GDD's 14 / 24 / 41 / 70 (40:1, ×1.4). M6's ×1.6 pick is
+     22 / 38 / 66 / 112 in GDD units. The M5 figure 16 / 28 / 47 / 80 was correct in GDD units.
+5. **The layer-4 Rack always offers a Firmware chip.** It is a plain buff (−1.4 loss points); it is not a
+   hungry-only reward.
+6. **COOL is −10 Heat** for 25 + 5 per earlier purchase, and is about neutral.
+7. **Rank 3 stays:** Rank 4 only adds loss. Rank is a reward ladder in practice.
+8. **Open:** a hungry-only reward; the sim does not cap Rank.
