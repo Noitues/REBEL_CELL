@@ -40,15 +40,11 @@ uniform vec3 window_colors[6];
 uniform vec3 terr_colors[5];
 // Round 19 art districts: COLOR.a = 1 - (terr + 8 * art kind) / 128. Per kind: a window hue to pull toward (rgb, a = strength), a window gain; the white-hot tower kind (the last) lights every window pale and its edges and crown.
 uniform float art_on = 0.0;
-uniform vec4 art_tint[9];
-uniform float art_gain[9];
-uniform float art_share[9];
-uniform float art_base = 0.0;
-uniform float art_amber_spill = 0.35;
-uniform float art_roof = 1.0;
-uniform float art_wallk[9];
-uniform vec2 art_edge = vec2(0.35, 3.2);
-uniform float art_wall_emit = 0.0;
+uniform vec4 art_tint[8];
+uniform float art_gain[8];
+uniform vec2 art_lit = vec2(0.4, 1.0);
+// Round 27: x share of buildings with vertical corner neon, y share with a roof-top outline, z neon width (BU), w emission.
+uniform vec4 art_neon = vec4(0.3, 0.3, 0.22, 2.6);
 uniform float terr_win_k = 0.0;
 uniform float terr_wall_emit = 0.0;
 // ... and tints the facades toward it at the same brightness (the plate's districts read by colour by day too).
@@ -436,12 +432,12 @@ void fragment() {
 	vec3 body = COLOR.rgb;
 	int terr_code = int(floor((1.0 - COLOR.a) * 128.0 + 0.5));
 	int terr_i = terr_code % 8;
-	int art_i = art_on > 0.5 ? min(terr_code / 8, 9) : 0;
+	int art_i = art_on > 0.5 ? min(terr_code / 8, 7) : 0;
 	// Round 23: a building of an art district (city path only: art_on is 0 for the netrun) keeps its own dark district body; the shared concrete family (white concrete, pale glass) is only for the rest and the white towers (kind 8).
-	if (look_blend > 0.0 && (art_on < 0.5 || art_i == 8 || (art_i == 0 && terr_i == 0))) {
+	if (look_blend > 0.0 && (art_on < 0.5 || (art_i == 0 && terr_i == 0))) {
 		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
 	}
-	vec3 base = body * tone * (roof ? roof_gain * (art_i > 0 && art_i != 8 ? art_roof : 1.0) : 1.0) * mix(1.0, facade_albedo, look_blend);
+	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
 	vec3 terr_c = terr_i > 0 ? terr_colors[min(terr_i - 1, 4)] : vec3(0.0);
 	if (terr_i > 0 && terr_albedo_k > 0.0) {
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
@@ -511,15 +507,12 @@ void fragment() {
 			}
 		}
 		float L = length(v_edge);
-		if (art_i == 2 && look_blend > 0.0) {
-			em += vec3(1.0, 0.55, 0.18) * art_base * (1.0 - smoothstep(0.0, 9.0, z));
-		}
-		if (art_i == 8 && look_blend > 0.0 && L > 0.5) {
-			// A white-hot tower: its vertical corner edges are lit.
+		if (art_i > 0 && look_blend > 0.0 && L > 0.5 && hash1(vec3(seed * 9.1, 3.0, 17.0)) < art_neon.x) {
+			// Corporation neon: the vertical corner edges of this building in its corporation colour.
 			float ea8 = dot(v_world - v_corner, v_edge / L);
-			if (min(ea8, L - ea8) < art_edge.x && z < v_h) {
-				em = vec3(1.0, 0.97, 0.92) * art_edge.y;
-				base = vec3(0.8);
+			if (min(ea8, L - ea8) < art_neon.z && z < v_h) {
+				em = art_tint[art_i].rgb * art_neon.w;
+				base = art_tint[art_i].rgb * 0.3;
 			}
 		}
 		if ((v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
@@ -541,7 +534,7 @@ void fragment() {
 				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (window_pitch.x - window_size.x);
 				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (window_pitch.y - window_size.y);
 			}
-			vec2 wsz = art_i == 2 ? window_size * 0.45 : window_size;
+			vec2 wsz = window_size;
 			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < wsz.x && lv < wsz.y) {
 				vec3 key = vec3(ui + floor(v_corner.x * 3.0), vi + floor(v_corner.z * 3.0), seed * 977.0);
 				float r = hash1(key);
@@ -554,12 +547,12 @@ void fragment() {
 				if (look_blend > 0.0 && v_crest < 0.5) {
 					// NA-23c (art-pass r2_facade.py, repetition.guard): a lit fraction per building, floor bands of 3 floors that are dark
 					// or fully lit, and skipped columns on wide faces. Same window size; the page at 0 keeps its grid.
-					float lit = art_i > 0 && art_i != 2 && art_i != 8 ? mix(0.25, 0.6, hash1(vec3(seed * 5.7, 1.0, 3.0))) : mix(0.55, 1.0, hash1(vec3(seed * 5.7, 1.0, 3.0)));
+					float lit = art_i > 0 ? mix(art_lit.x, art_lit.y, hash1(vec3(seed * 5.7, 1.0, 3.0))) : mix(0.55, 1.0, hash1(vec3(seed * 5.7, 1.0, 3.0)));
 					float band = floor((vi + floor(hash1(vec3(seed * 8.3, 4.0, 2.0)) * 3.0)) / 3.0);
 					float bh = hash1(vec3(band, seed * 13.1, 7.0));
 					float bm = bh < 0.22 ? 0.12 : (bh > 0.8 ? 2.0 : 1.0);
 					float skip = (L > 5.0 && hash1(vec3(ui, band * 0.37, seed * 3.3)) < 0.2) ? 0.0 : 1.0;
-					if (art_i > 0 && art_i != 8 && hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 4.4)) < 0.16) {
+					if (art_i > 0 && hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 4.4)) < 0.16) {
 						skip *= 0.1;  // a dark facet: a whole face with few lit windows
 					}
 					share = mix(share, min(lit * bm, 1.0) * skip, look_blend);
@@ -570,16 +563,6 @@ void fragment() {
 					if (hot) {
 						share = max(share, win_hot_lit);
 					}
-				}
-				if (art_i > 0) {
-					share = min(share * art_share[art_i], 1.0);
-				}
-				if (art_i == 2) {
-					// The warm district: a few fully lit floors, many dark ones, and a lit share of its own per building.
-					share = (hash1(vec3(vi, seed * 13.7, 21.0)) < 0.5 ? 0.95 : 0.30) * mix(0.4, 1.0, hash1(vec3(seed * 5.1, 2.0, 8.0)));
-				}
-				if (art_i == 8) {
-					share = 1.0;
 				}
 				if (r < share) {
 					int ci = int(hash1(key + 17.0) * 6.0) % 6;
@@ -640,28 +623,18 @@ void fragment() {
 			base = ink_colors[ii] * 0.3;
 		}
 	}
-	if (terr_i == 1 && kit == 0 && look_blend > 0.0 && roof) {
+	if (terr_i == 1 && art_i == 0 && kit == 0 && look_blend > 0.0 && roof) {
 		// A Solace campus block's roof: a lit pavilion roof (pale teal glass), like the main campus.
 		em += vec3(0.35, 0.95, 0.9) * 0.9;
 		base = mix(base, vec3(0.55, 0.8, 0.8), 0.4);
 	}
-	if (art_i == 2 && look_blend > 0.0 && roof) {
-		// The warm district's roofs: a lit violet outline (the plate's lit roof outlines).
-		float rd2 = (1.0 - v_rim) * v_half * v_inst.x;
-		float rpx2 = fwidth(v_rim) * v_half * v_inst.x;
-		if (rd2 < max(art_edge.x * 0.8, rpx2 * 1.2)) {
-			em += vec3(0.55, 0.5, 1.0) * 1.6;
-		}
-	}
-	if (art_i == 8 && look_blend > 0.0 && roof) {
-		// A white-hot tower's crown: the roof rim and a pale roof.
+	if (art_i > 0 && look_blend > 0.0 && roof && hash1(vec3(seed * 7.7, 5.0, 11.0)) < art_neon.y) {
+		// Corporation neon along the roof top: the roof's rim in the building's corporation colour.
 		float rd8 = (1.0 - v_rim) * v_half * v_inst.x;
 		float rpx8 = fwidth(v_rim) * v_half * v_inst.x;
-		float ew8 = max(art_edge.x * 1.6, rpx8 * 1.5);
-		if (rd8 < ew8) {
-			em += vec3(1.0, 0.97, 0.92) * art_edge.y * 1.2;
+		if (rd8 < max(art_neon.z * 1.2, rpx8 * 1.5)) {
+			em += art_tint[art_i].rgb * art_neon.w;
 		}
-		base = mix(base, vec3(0.7, 0.75, 0.85), 0.5);
 	}
 	if (look_blend > 0.0) {
 		// NA-22c: street wash and edge trims, chosen per building from its seed (the layout's look seed, never gameplay RNG).
@@ -737,8 +710,7 @@ void fragment() {
 	ALBEDO = base;
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 spill = toon_spill(v_world, nw, ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
-	vec3 art_wall = art_i > 0 ? art_tint[art_i].rgb * art_tint[art_i].a * art_gain[art_i] * art_wall_emit * art_wallk[art_i] : vec3(0.0);
-	EMISSION = (em + base * spill * spill_gain * (art_i == 2 ? art_amber_spill : 1.0) + terr_c * terr_wall_emit + art_wall) * emission_multiplier;
+	EMISSION = (em + base * spill * spill_gain * 1.0 + terr_c * terr_wall_emit) * emission_multiplier;
 	if (poche_face) {
 		// The open top of a cut building: its back faces show the near-black poche.
 		ALBEDO = poche;

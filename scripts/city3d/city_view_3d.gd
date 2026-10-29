@@ -58,7 +58,7 @@ var cfg: CityConfig = CONFIG
 ## The city seed (NeonCity.city_seed; NA-12: the running campaign's city, CityPlan.current_seed).
 var city_seed: int = CityPlan.current_seed()
 var model: CityModel = null
-## Round 23: the raid city's art districts (CityArtDistricts: district bodies, window hues, white towers) are on; the street netrun's view turns them off.
+## Round 23 / 27: the raid city's corporation colours (CityCorpColor: bodies, window hues, neon outlines) are on; the street netrun's view turns them off.
 var art_look: bool = true
 var iso: CityIsoCamera = null
 var camera: Camera3D
@@ -834,23 +834,20 @@ func _whole_building() -> void:
 		var pc := Palette.corp_color(corp)
 		tc.append(Vector3(pc.r, pc.g, pc.b))
 	_building_mat.set_shader_parameter(&"terr_colors", tc)
-	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.art_district_on and art_look else 0.0)
-	var at_: Array[Vector4] = []
-	for ak in cfg.art_district_tint.size():
-		var ac: Color = cfg.art_district_tint[ak]
-		at_.append(Vector4(ac.r, ac.g, ac.b, ac.a))
+	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.corp_color_on and art_look else 0.0)
+	var at_: Array[Vector4] = [Vector4(0, 0, 0, 0)]
+	var ag_: Array[float] = [1.0]
+	for ak in cfg.corp_order.size():
+		var ac := CityCorpColor.color_of(cfg, ak + 1)
+		at_.append(Vector4(ac.r, ac.g, ac.b, 0.95))
+		ag_.append(cfg.corp_window_gain)
+	while at_.size() < 8:
+		at_.append(Vector4(0, 0, 0, 0))
+		ag_.append(1.0)
 	_building_mat.set_shader_parameter(&"art_tint", at_)
-	_building_mat.set_shader_parameter(&"art_gain", cfg.art_district_gain)
-	_building_mat.set_shader_parameter(&"art_share", cfg.art_district_share)
-	_building_mat.set_shader_parameter(&"art_base", cfg.art_base_glow * night_share)
-	_building_mat.set_shader_parameter(&"art_amber_spill", cfg.art_amber_spill)
-	_building_mat.set_shader_parameter(&"art_roof", cfg.art_roof_dark)
-	_building_mat.set_shader_parameter(&"art_wallk", cfg.art_district_wall)
-	_building_mat.set_shader_parameter(&"art_edge", Vector2(cfg.art_edge_bu, cfg.art_edge_emit))
-	_building_mat.set_shader_parameter(&"art_wall_emit", cfg.art_wall_emit * night_share)
-	_building_mat.set_shader_parameter(&"terr_win_k", cfg.whole_terr_win_k * night_share if whole_look else 0.0)
-	_building_mat.set_shader_parameter(&"terr_wall_emit", cfg.whole_terr_wall_emit * night_share if whole_look else 0.0)
-	_building_mat.set_shader_parameter(&"terr_albedo_k", cfg.whole_terr_albedo_k * (1.0 - night_share) if whole_look else 0.0)
+	_building_mat.set_shader_parameter(&"art_gain", PackedFloat32Array(ag_))
+	_building_mat.set_shader_parameter(&"art_lit", cfg.corp_window_lit)
+	_building_mat.set_shader_parameter(&"art_neon", Vector4(cfg.corp_neon_share, cfg.corp_neon_roof_share, cfg.corp_neon_bu, cfg.corp_neon_emit * night_share))
 	_whole_road_glow()
 	for m: ShaderMaterial in [_ground_mat, _outer_mat]:
 		if whole_look:
@@ -1456,9 +1453,9 @@ func _on_model(m: CityModel) -> void:
 	_build_pockets(m)
 	_build_wall_skip(m)
 	if art_look:
-		CityArtDistricts.prepare(cfg, m.prisms)
+		CityCorpColor.prepare(cfg, m.hqs, m.prisms, m.city_seed)
 	else:
-		CityArtDistricts.towers.clear()
+		CityCorpColor.kinds.clear()
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
@@ -1776,35 +1773,6 @@ var neon: MeshInstance3D = null
 var neon_quads: int = 0
 
 
-## Round 26: what the warm street strips need to stay off open ground, highways and the river: {"built": lot -> true (a building stands there), "is_river": Callable(i, j), "zone": lots in or beside an elevated highway or ramp}.
-func warm_strip_context(m: CityModel) -> Dictionary:
-	var plan := CityPlan.for_seed(m.city_seed)
-	var ras: CityA2Raster = plan.a2
-	var rect: Rect2i = cfg.city_rect
-	var built := {}
-	for pr: Dictionary in m.prisms:
-		var bc: Rect2i = pr["cell"]
-		for yy in range(bc.position.y, bc.end.y):
-			for xx in range(bc.position.x, bc.end.x):
-				built[Vector2i(xx, yy)] = true
-	var hw: Array = []
-	if ras != null and ras.a2 != null:
-		for rd: Dictionary in ras.a2.roads:
-			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
-				hw.append_array(ras.road_lots[rd["id"]])
-		for ix: Dictionary in ras.a2.interchanges:
-			for pl: PackedVector2Array in ix["ramps"]:
-				for q in pl:
-					var ll := ras.lot_of(q)
-					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
-		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
-			for q in rpl:
-				var rl := ras.lot_of(q)
-				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
-	return {"built": built, "zone": CityLampPlan.highway_zone(hw, CityGradeLook.config().lamp_highway_reach_lots),
-		"is_river": func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)}
-
-
 func _build_neon(m: CityModel) -> void:
 	if neon != null:
 		neon.queue_free()
@@ -1816,9 +1784,6 @@ func _build_neon(m: CityModel) -> void:
 	for pz: Dictionary in m.plazas:
 		plaza_lots.append(pz["lot"])
 	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
-	if art_look:
-		var strip_ctx := warm_strip_context(m)
-		quads.append_array(CityNeonKit.warm_street_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, strip_ctx["built"], strip_ctx["is_river"], strip_ctx["zone"]))
 	neon_quads = quads.size()
 	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:
@@ -1857,6 +1822,8 @@ func _build_facades() -> void:
 		facades = null
 	if not can_render():
 		return
+	if art_look and cfg.corp_color_on:
+		return  # round 27: the plates' pale hero facades and signs are off (no fully white buildings; signs are the corporation-coloured neon quads)
 	facades = CityFacadeLook.build(city_seed, int(quality.get("tier", 0)))
 	if _post != null:
 		_post.set_shader_parameter(&"g1_plate_lights", 1.0 if facades != null else 0.0)

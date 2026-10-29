@@ -57,7 +57,7 @@ void fragment() {
 		vec3 body = mix(c * 0.85, hot * 1.1, smoothstep(0.55, 1.0, r) * 0.9 + 0.1 * sin(q.y * 5.0 + TIME * scroll_speed + ph * 6.28));
 		float scan = 1.0 - 0.22 * step(0.5, fract(q.y * 34.0));
 		float fl = 1.0 - flicker * (0.5 + 0.5 * sin(TIME * 3.1 + ph * 31.4));
-		c = mix(body * blk * scan, vec3(1.0, 0.98, 0.95) * 1.2, frame) * fl;
+		c = mix(body * blk * scan, mix(c, vec3(1.0), 0.25) * 1.1, frame) * fl;
 		k = 1.7;
 	} else if (mode > 0.5) {
 		// A clean screen: a crisp lighter frame, large flat colour fields (a few tones of the one hue, big blocks that change slowly), faint scanlines, no noise.

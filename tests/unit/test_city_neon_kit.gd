@@ -262,87 +262,55 @@ func test_rails_and_stations_never_pierce_a_drawn_building() -> void:
 		assert_eq(CityA2Features.wall_clash(CITY_CONFIG, segs, kept, 1.0, half).size(), 0, "seed %d: no drawn building is pierced by a rail or station" % sd)
 
 
-## Round 19 (ART CALL 18): the art districts are deterministic, neighbouring cells never share a profile, the border band is the gap kind, the packed COLOR.a round-trips, and the white-hot towers are few, tall and spread.
-func test_art_districts_are_deterministic_distinct_and_the_towers_spread() -> void:
-	var a := CityArtDistricts.seeds(CITY_CONFIG, 7)
-	var b := CityArtDistricts.seeds(CITY_CONFIG, 7)
-	assert_eq(a.size(), b.size())
-	for i in a.size():
-		assert_eq(a[i]["pos"], b[i]["pos"], "same seed positions")
-		assert_eq(a[i]["kind"], b[i]["kind"], "same profiles")
-	var np := CityArtDistricts.profile_count(CITY_CONFIG)
-	assert_gte(np, 5, "at least 5 district profiles")
-	var cell := CITY_CONFIG.art_district_cell_lots
-	for i in a.size():
-		assert_between(int(a[i]["kind"]), 1, np, "a profile id")
-		for j in range(i + 1, a.size()):
-			if (a[i]["pos"] as Vector2).distance_to(a[j]["pos"]) < cell * 1.2:
-				assert_ne(a[i]["kind"], a[j]["kind"], "close neighbouring districts differ in profile")
-	# A point on the border between two seeds is the gap kind; a seed's own position is its profile.
-	var p0: Vector2 = a[0]["pos"]
-	assert_eq(CityArtDistricts.kind_of(CITY_CONFIG, 7, p0), int(a[0]["kind"]), "a district's centre is its profile")
-	var best := Vector2.ZERO
-	var best_edge := INF
-	for k in 400:
-		var pt := p0 + Vector2(float(k % 20) - 10.0, float(k / 20) - 10.0) * 2.0
-		var e: float = CityArtDistricts.classify(CITY_CONFIG, a, pt)["edge"]
-		if e < best_edge:
-			best_edge = e
-			best = pt
-	assert_eq(CityArtDistricts.kind_of(CITY_CONFIG, 7, best), CityArtDistricts.gap_kind(CITY_CONFIG), "a border point lies in the dark gap band")
-	for k in [0, 3, 8]:
-		for t in [0, 1, 4]:
-			var code := int(floor((1.0 - CityArtDistricts.pack(t, k)) * 128.0 + 0.5))
+## Round 27 (designer rulings 9 / 10): the corporation colour of each building is deterministic, only corporations with an HQ are used, no corporation exceeds `corp_max_share` of the weight anywhere, the weight rises toward a corporation's own HQ
+## (smoothly), Solace leads in the case study, and the packed COLOR.a round-trips.
+func test_corp_colour_weights_cap_determinism_and_hq_proximity() -> void:
+	var cfg := CITY_CONFIG
+	var hqs := {&"solace": Rect2i(0, 0, 4, 4), &"halcyon": Rect2i(100, 0, 4, 4), &"meridian": Rect2i(0, 100, 4, 4), &"orbital": Rect2i(100, 100, 4, 4)}
+	var corps := CityCorpColor.present(cfg, hqs)
+	assert_eq(corps.size(), 4, "the four HQ corporations (no aurelian: it has no HQ here)")
+	var hq_at := {}
+	for c in corps:
+		hq_at[c] = Vector2((hqs[c] as Rect2i).get_center())
+	var near_own := 0.0
+	var far_own := 0.0
+	for i in 40:
+		for j in 40:
+			var lot := Vector2(float(i) * 3.0 - 10.0, float(j) * 3.0 - 10.0)
+			var w := CityCorpColor.weights(cfg, corps, hq_at, lot)
+			var sum := 0.0
+			for k in w.size():
+				sum += w[k]
+				assert_lte(w[k], cfg.corp_max_share + 0.0001, "no corporation above the cap at %s" % str(lot))
+				assert_gt(w[k], 0.0, "every corporation keeps some weight")
+			assert_almost_eq(sum, 1.0, 0.0001, "weights sum to 1")
+	var at_halcyon := CityCorpColor.weights(cfg, corps, hq_at, hq_at[&"halcyon"])
+	var mid := CityCorpColor.weights(cfg, corps, hq_at, Vector2(50, 50))
+	var far := CityCorpColor.weights(cfg, corps, hq_at, Vector2(400, 50))
+	near_own = at_halcyon[1]
+	far_own = far[1]
+	assert_gt(near_own, far_own + 0.1, "halcyon weighs more near its own HQ")
+	assert_gt(near_own, mid[1], "and falls off smoothly toward the middle")
+	assert_gt(mid[0], mid[1], "Solace leads where no HQ is near (base weight)")
+	var m := CityModel.build(cfg, 7)
+	var n1 := CityCorpColor.prepare(cfg, m.hqs, m.prisms, 7)
+	var first := CityCorpColor.kinds.duplicate()
+	var n2 := CityCorpColor.prepare(cfg, m.hqs, m.prisms, 7)
+	assert_eq(n1, n2, "deterministic count")
+	assert_eq(first, CityCorpColor.kinds, "deterministic kinds")
+	assert_gt(n1, 1000, "most buildings are coloured")
+	var counts := {}
+	for k in CityCorpColor.kinds.values():
+		counts[k] = int(counts.get(k, 0)) + 1
+	var solace := int(counts.get(1, 0))
+	for k in counts:
+		assert_lte(float(counts[k]) / float(n1), cfg.corp_max_share + 0.02, "no corporation owns the frame (kind %d)" % k)
+		if k != 1:
+			assert_gte(solace, int(counts[k]), "Solace leads overall")
+	assert_gte(counts.size(), 3, "at least three corporation colours in the city")
+	for t in [0, 1, 4]:
+		for k in [0, 1, 5]:
+			var code := int(floor((1.0 - CityCorpColor.pack(t, k)) * 128.0 + 0.5))
 			assert_eq(code % 8, t, "territory survives the pack")
-			assert_eq(code / 8, k, "art kind survives the pack")
-	var m := CityModel.build(CITY_CONFIG, 1)
-	var order := CityArtDistricts.prepare(CITY_CONFIG, m.prisms)
-	var again := CityArtDistricts.prepare(CITY_CONFIG, m.prisms)
-	assert_eq(order, again, "the tower pick is deterministic")
-	assert_gte(order.size(), 6, "at least six white-hot towers")
-	var lots: Array[Vector2] = []
-	for pr: Dictionary in m.prisms:
-		if CityArtDistricts.towers.has(int(pr["key"])):
-			assert_gte(float(pr["h"]), CITY_CONFIG.art_tower_min_h, "a tower is tall")
-			var cl: Rect2i = pr["cell"]
-			lots.append(Vector2(cl.position) + Vector2(cl.size) * 0.5)
-	for i in lots.size():
-		for j in range(i + 1, lots.size()):
-			assert_gt(lots[i].distance_to(lots[j]), 1.0, "two towers never share a lot")
-	CityArtDistricts.towers.clear()
-
-
-## Round 26: the warm street strips stand only on built-up straight street lots, never in a highway zone, the river or open ground; the amber district gets them at full strength, the rest at most 20 %.
-func test_warm_street_strips_audit_and_share() -> void:
-	for sd in [1, 3]:
-		var m := CityModel.build(CITY_CONFIG, sd)
-		var plan := CityPlan.for_seed(sd)
-		var ras: CityA2Raster = plan.a2
-		var rect: Rect2i = CITY_CONFIG.city_rect
-		var is_river := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)
-		var built := {}
-		for pr: Dictionary in m.prisms:
-			var bc: Rect2i = pr["cell"]
-			for yy in range(bc.position.y, bc.end.y):
-				for xx in range(bc.position.x, bc.end.x):
-					built[Vector2i(xx, yy)] = true
-		var zone := {}
-		var ground := func(l: Vector2) -> float: return m.ground_at(l)
-		var q := CityNeonKit.warm_street_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, zone)
-		assert_gt(q.size(), 20, "seed %d: strips exist" % sd)
-		var bad := CityNeonKit.audit_strips(q, m.streets, built, is_river, zone)
-		assert_eq(bad.size(), 0, "seed %d: %s" % [sd, str(bad)])
-		# A highway zone around every strip lot removes them all; a synthetic open lot is caught.
-		for s: Dictionary in m.streets:
-			zone[s["lot"]] = true
-		assert_eq(CityNeonKit.warm_street_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, zone).size(), 0, "no strips inside a highway zone")
-		var fake: Array[Dictionary] = [{"cat": "warm_strip", "lot": Vector2i(100000, 100000)}]
-		assert_gt(CityNeonKit.audit_strips(fake, m.streets, built, is_river, {}).size(), 0, "a strip off the streets is caught")
-		var peak := 0.0
-		for qq in q:
-			var cols: Array = qq["cols"]
-			var lum: float = (cols[1] as Color).r
-			var k := CityArtDistricts.kind_of(CITY_CONFIG, sd, Vector2(qq["lot"]) + Vector2(0.5, 0.5))
-			if k != 2 and k != CityArtDistricts.feather_kind(CITY_CONFIG):
-				peak = maxf(peak, lum)
-		assert_lte(peak, CITY_CONFIG.art_street_glow * CITY_CONFIG.art_strip_city_share + 0.0001, "outside the amber districts at most 20 % of full strength")
+			assert_eq(code / 8, k, "kind survives the pack")
+	CityCorpColor.kinds.clear()

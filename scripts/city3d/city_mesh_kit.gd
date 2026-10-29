@@ -666,30 +666,30 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 			o += 1
 		var col := base_color(cfg, pr)
 		var terr_idx := TERR_CORPS.find(StringName(pr.get("terr", &""))) + 1
-		var art := 0
-		if city_seed >= 0 and terr_idx == 0 and cfg.art_district_on and art_look:
-			var pc: Rect2i = pr["cell"]
-			art = CityArtDistricts.kind_of(cfg, city_seed, Vector2(pc.position) + Vector2(pc.size) * 0.5)
-			if CityArtDistricts.towers.has(int(pr["key"])):
-				art = CityArtDistricts.tower_kind(cfg)
+		var kind := 0
+		if city_seed >= 0 and cfg.corp_color_on and art_look:
+			kind = int(CityCorpColor.kinds.get(int(pr["key"]), 0))
 		var dt: Variant = cfg.district_tints.get(String(pr.get("terr", &"")))
-		if art > 0:
-			# Art district: the body takes the district's own hue and value (the sprawl's flat violet tint is replaced).
-			var ab: Color = cfg.art_district_body[art]
-			col = col.lerp(Color(ab.r, ab.g, ab.b), ab.a)
+		if kind > 0:
+			# Round 27: a dark body (a per-building value in `corp_body_value`) with a slight tint toward the corporation's light colour.
+			var cc := CityCorpColor.color_of(cfg, kind)
+			var vv := lerpf(cfg.corp_body_value.x, cfg.corp_body_value.y, hash01(int(pr["key"]), 9231, 1))
+			var dark := Color(vv, vv * 0.97, vv * 1.18)
+			var cmax := maxf(cc.r, maxf(cc.g, cc.b))
+			col = dark.lerp(Color(cc.r, cc.g, cc.b) * (vv / cmax * 1.4), cfg.corp_body_tint)
 		elif dt != null:
 			var dcol: Color = dt
 			col = col.lerp(Color(dcol.r, dcol.g, dcol.b), cfg.district_tint_k)
-		if String(pr.get("terr", &"")) == "solace":
+		if kind == 0 and String(pr.get("terr", &"")) == "solace":
 			col = col.lerp(cfg.solace_campus_tint, cfg.solace_campus_tint_k) * cfg.solace_body_dark
 		var tn: Variant = CityNeonKit.body_tints.get(int(pr["key"]))
-		if tn != null and art != 2:
+		if tn != null and kind == 0:
 			var tcol: Color = tn
 			col = col.lerp(Color(tcol.r, tcol.g, tcol.b), cfg.neon_body_tint * tcol.a) * (1.0 - cfg.neon_body_dark * tcol.a)
 		buf[o] = col.r
 		buf[o + 1] = col.g
 		buf[o + 2] = col.b
-		buf[o + 3] = CityArtDistricts.pack(terr_idx, art)
+		buf[o + 3] = CityCorpColor.pack(terr_idx, kind)
 		o += 4
 		var key_i := int(pr["key"])
 		var trim := 0.0

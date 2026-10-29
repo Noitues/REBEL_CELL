@@ -527,14 +527,14 @@ extends Resource
 @export var neon_screen_min_h: float = 12.0
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
-@export var neon_screen_gain: float = 1.6
+@export var neon_screen_gain: float = 0.55
 @export var neon_roof_share: float = 0.45
 @export var neon_streak_bu: float = 20.0
 @export var neon_streak_gain: float = 0.4
 @export var neon_crown_min_h: float = 40.0
 @export var neon_crown_share: float = 0.8
 @export var neon_crown_h_bu: float = 1.0
-@export var neon_crown_gain: float = 2.6
+@export var neon_crown_gain: float = 1.2
 @export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)
 @export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.32)
 @export var facet_normal_jitter: float = 0.12
@@ -669,12 +669,12 @@ extends Resource
 ## LOOK L5 (hybrid port, Blender city_preset PARKS + city_world_a2 park_trees): park lawn colour and lift (BU), the share
 ## of park lots with trees, clumps per lot, trees per clump, clump spread (lots), tree radius range (BU), dome width and
 ## height factors, and the tree colours.
-@export var park_lawn: Color = Color(0.16, 0.25, 0.10)
+@export var park_lawn: Color = Color(0.06, 0.34, 0.06)
 @export var park_lawn_lift: float = 0.004
 ## Designer 2026-10-20 (no hard lawn squares): the lawn's cells per lot side, its second tone, the colour it fades to
 ## where the park ends, and its noise (x the scale on lot points, y how far a cell's hash breaks the park's edge).
 @export var park_lawn_div: int = 4
-@export var park_lawn_b: Color = Color(0.24, 0.31, 0.13)
+@export var park_lawn_b: Color = Color(0.10, 0.42, 0.08)
 @export var park_edge: Color = Color(0.15, 0.16, 0.14)
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
@@ -964,55 +964,44 @@ extends Resource
 @export var traffic_dash_width_share: float = 0.34
 @export var traffic_tail: Color = Color(2.2, 0.28, 0.1)
 @export var traffic_head: Color = Color(2.2, 2.1, 1.9)
-## G1 round 19 (ART CALL 18): art districts (CityArtDistricts). On; the Voronoi cell size (lots) and the seed jitter (share of a cell); the dark border band's half width (lots); then per kind (0 none, 1-6 district profiles, 7 the dark gap,
-## 8 a white-hot tower): the window hue the lit windows are pulled toward (rgb, alpha = strength), the window brightness multiplier, and the body colour (rgb) with its share (alpha) the building's own colour is lerped toward.
-@export var art_district_on: bool = true
-## Round 21: the lot the warm (amber) district is anchored at (toward the plate's lower left) and how many lots its reach grows by (0 = no anchor).
-@export var art_warm_anchor: Vector2 = Vector2(-57.0, 6.0)
-@export var art_warm_bonus_lots: float = 1.0
-@export var art_district_cell_lots: float = 26.0
-@export var art_district_jitter: float = 0.3
-@export var art_gap_half_lots: float = 0.38
-## Round 24: the amber district's last lots toward a neighbouring district take the feather kind (amber fading into the core tone, a few violet and cyan windows).
-@export var art_feather_lots: float = 3.0
-@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.55, 0.12, 1.0), Color(0.881, 0.241, 0.60, 0.6),
-	Color(0.15, 0.95, 0.85, 0.85), Color(0.62, 0.42, 1.0, 0.7), Color(0.85, 0.92, 1.0, 0.6), Color(0.2, 0.25, 0.6, 0.6), Color(0.92, 0.96, 1.0, 0.9), Color(1.0, 0.45, 0.10, 0.45)])
-## Round 22: per kind, the share of windows lit (x the building's own share) and the facade glow factor (x `art_wall_emit`).
-@export var art_district_share: PackedFloat32Array = PackedFloat32Array([1.0, 0.3, 1.0, 1.2, 1.0, 0.3, 0.3, 0.3, 1.0, 0.8])
-@export var art_district_wall: PackedFloat32Array = PackedFloat32Array([1.0, 0.5, 0.0, 0.25, 0.5, 0.5, 0.5, 0.0, 0.3, 0.0])
-@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.8, 1.2, 0.9, 0.12, 0.8, 0.6, 0.03, 4.2, 4.0])
-@export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.06, 0.10, 0.26, 1.0), Color(0.24, 0.17, 0.42, 1.0), Color(0.20, 0.08, 0.22, 1.0),
-	Color(0.05, 0.16, 0.19, 1.0), Color(0.12, 0.08, 0.30, 1.0), Color(0.12, 0.15, 0.24, 1.0), Color(0.05, 0.055, 0.12, 1.0), Color(0.70, 0.75, 0.90, 0.5), Color(0.06, 0.05, 0.14, 1.0)])
-## The white-hot towers: how many, the lowest tower (BU), the least distance between two (lots); their lit edge width (BU) and emission.
-@export var art_tower_count: int = 100
-@export var art_tower_min_h: float = 32.0
-@export var art_tower_spacing_lots: float = 19.0
-@export var art_edge_bu: float = 0.35
-@export var art_edge_emit: float = 3.2
-## The faint facade glow of an art district in its hue (x its window gain).
-@export var art_wall_emit: float = 0.08
-## Round 22: the warm district's storefront glow at the base of its buildings (emission strength; fades out over ~9 BU).
-## Round 25: the warm street pools of the amber districts (strength, radius in lots).
-## Round 26: the warm street strips (centreline, dim amber): strength, half width (lots), the share of full strength outside the amber districts, the feather districts' share.
-@export var art_street_glow: float = 1.8
-@export var art_strip_half_lots: float = 0.16
-@export var art_strip_city_share: float = 0.2
-@export var art_strip_feather_share: float = 0.5
-## Round 26: the roof brightness multiplier of art-district buildings (one stop down).
-@export var art_roof_dark: float = 0.5
-@export var art_base_glow: float = 3.0
-## Round 23: the share of the lilac street spill the amber district's bodies keep (the plate's warm zone has no pink).
-@export var art_amber_spill: float = 0.1
+## G1 round 27 (designer rulings 9 / 10): city colour per CORPORATION (CityCorpColor). On; the corporations in colour order (kind = index + 1) and their light colours (ART_BIBLE 2.4 primaries: Solace lime, Halcyon violet, Meridian orange,
+## Orbital ice, Aurelian verdigris); the base weights (uniform, Solace leads in this case study), the HQ boost (weight x (1 + boost x exp(-lots / falloff))), the most one corporation may take at any spot, the share of signs in the
+## corporation's complementary sign colour and those colours. Bodies: a dark value range (x = darkest, y = lightest, per-building hash) tinted toward the light colour by `corp_body_tint`; windows: the lit share range and gain.
+@export var corp_color_on: bool = true
+@export var corp_order: Array[StringName] = [&"solace", &"halcyon", &"meridian", &"orbital", &"aurelian"]
+@export var corp_colors: Dictionary = {&"solace": Color(0.588, 1.0, 0.275), &"halcyon": Color(0.69, 0.43, 1.0), &"meridian": Color(1.0, 0.55, 0.10), &"orbital": Color(0.80, 0.94, 1.0), &"aurelian": Color(0.16, 0.86, 0.65)}
+@export var corp_base_weight: Dictionary = {&"solace": 1.6}
+@export var corp_hq_boost: float = 3.0
+@export var corp_hq_falloff_lots: float = 28.0
+@export var corp_max_share: float = 0.65
+@export var corp_sign_complement: float = 0.25
+@export var corp_complement: Dictionary = {&"solace": Color(0.20, 0.85, 1.0), &"halcyon": Color(0.95, 1.0, 0.30), &"meridian": Color(0.25, 0.60, 1.0), &"orbital": Color(1.0, 0.62, 0.20), &"aurelian": Color(1.0, 0.85, 0.30)}
+@export var corp_body_tint: float = 0.38
+@export var corp_body_value: Vector2 = Vector2(0.10, 0.75)
+@export var corp_window_gain: float = 0.3
+@export var corp_window_lit: Vector2 = Vector2(0.4, 1.0)
+## The corporation neon outlines: the share of buildings with vertical neon on their corner edges, the share with a roof-top outline, the edge width (BU) and emission.
+@export var corp_neon_share: float = 0.35
+@export var corp_neon_roof_share: float = 0.3
+@export var corp_neon_bu: float = 0.4
+@export var corp_neon_emit: float = 4.0
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
 ## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
 @export var hwy_lane_share: float = 0.5
 @export var hwy_stripe_offsets: Vector2 = Vector2(0.75, 1.4)
-@export var hwy_stripe_half_share: float = 0.22
-@export var hwy_tail: Color = Color(7.0, 0.14, 0.0)
-@export var hwy_head: Color = Color(6.7, 5.2, 3.4)
+@export var hwy_stripe_half_share: float = 0.1
+@export var hwy_tail: Color = Color(6.0, 0.10, 0.04)
+## Round 27: one car's streak length (BU, min / max) and the gap to the next car on its lane (BU), and whether the highway decks draw their tunnel stretches (the designer sees a tunnel stretch as a random break).
+@export var hwy_car_len: Vector2 = Vector2(1.4, 3.0)
+@export var hwy_car_gap: Vector2 = Vector2(5.0, 22.0)
+@export var a2_highway_tunnels_drawn: bool = true
+## Round 27: a highway whose end segment crosses another highway within this many BU of its end is cut at the crossing (it overhung the interchange).
+@export var a2_trim_overhang: bool = true
+@export var a2_overhang_max_bu: float = 40.0
+@export var hwy_head: Color = Color(5.0, 4.8, 4.4)
 @export var hwy_edge_half_bu: float = 0.14
 @export var hwy_edge: Dictionary = {&"ring": Color(2.4, 1.1, 0.25), &"motorway": Color(2.4, 0.38, 0.15), &"truck": Color(2.2, 1.0, 0.3)}
-@export var hwy_edge_gain: float = 2.5
+@export var hwy_edge_gain: float = 0.0
 @export var interchange_reach_bu: float = 30.0
 @export var interchange_min_sin: float = 0.42
 @export var interchange_snap_m: float = 160.0
@@ -1022,8 +1011,8 @@ extends Resource
 @export var interchange_pillar_every_bu: float = 12.0
 @export var a2_pillar_bu: float = 1.2
 @export var a2_pillar_every_bu: float = 18.0
-@export var a2_road_glow: Dictionary = {&"ring": Color(1.0, 0.62, 0.32), &"motorway": Color(0.95, 0.55, 0.30),
-	&"truck": Color(0.85, 0.48, 0.25), &"arterial": Color(0.55, 0.45, 0.40), &"collector": Color(0.40, 0.36, 0.34)}
+@export var a2_road_glow: Dictionary = {&"ring": Color(0, 0, 0), &"motorway": Color(0, 0, 0),
+	&"truck": Color(0, 0, 0), &"arterial": Color(0.55, 0.45, 0.40), &"collector": Color(0.40, 0.36, 0.34)}
 ## LOOK L5 (whole-city plate parity): the deck colour by road class (the plate's light concrete ring and motorways); others
 ## keep `street`.
 @export var a2_deck_color: Dictionary = {&"ring": Color(0.16, 0.15, 0.16), &"motorway": Color(0.14, 0.135, 0.15), &"truck": Color(0.12, 0.115, 0.13)}

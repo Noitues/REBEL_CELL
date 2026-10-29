@@ -284,16 +284,16 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			# Hotspot screens: emissive content in the shader (frame, scanlines, animated blocks), a halo on the wall, spill and a long streak on the street.
 			if spot >= 0 and tr >= 0.0 and wall_ok and h >= cfg.neon_screen_min_h and u2(key, e) < cfg.neon_screen_share:
 				var f := lerpf(0.34, 0.70, CityMeshKit.hash01(key, SALT + 8, e))
-				var sh2 := minf(clampf(h * lerpf(0.26, 0.50, CityMeshKit.hash01(key, SALT + 9, e)), 7.0, 28.0), h * 0.7)
+				var sh2 := minf(clampf(h * lerpf(0.26, 0.50, CityMeshKit.hash01(key, SALT + 9, e)), 7.0, 28.0), h * 0.55)
 				var sw := lw * lerpf(0.9, 1.0, CityMeshKit.hash01(key, SALT + 10, e))
 				if CityMeshKit.hash01(key, SALT + 18, e) < cfg.neon_strip_share:
 					sw = lw * 0.16
-					sh2 = clampf(h * lerpf(0.4, 0.7, CityMeshKit.hash01(key, SALT + 19, e)), 8.0, 36.0)
+					sh2 = clampf(h * lerpf(0.35, 0.55, CityMeshKit.hash01(key, SALT + 19, e)), 8.0, minf(36.0, h * 0.6))
 				var yc := clampf(y0 + h * f, y0 + sh2 * 0.5 + 0.8, y0 + h - sh2 * 0.5 - 0.8)
 				if kind == CityShapeKit.Kind.SETBACK:
 					yc = y0 + minf(yc - y0, h * 0.5)
 				var shrink := lerpf(1.0, taper, clampf((yc - y0) / maxf(h, 1.0), 0.0, 1.0))
-				var col2 := _pick(h, spots[spot], CityMeshKit.hash01(key, SALT + 11, e))
+				var col2 := CityCorpColor.sign_color(cfg, key, CityMeshKit.hash01(key, SALT + 61, e), _pick(h, spots[spot], CityMeshKit.hash01(key, SALT + 11, e)))
 				var m2 := c + (mid - c) * shrink
 				var dir := (b - a).normalized()
 				var pa := m2 - dir * sw * 0.5
@@ -326,16 +326,16 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 					quads.append({"pts": [base - side3 * wk, base + side3 * wk, base + nrm3 * lenb + side3 * wk * 0.5, base + nrm3 * lenb - side3 * wk * 0.5], "cols": [k0, k0, s1, s1], "phase": 0.0, "mode": 2})
 			# Blade signs along the avenues, outside the hotspots.
 			if spot < 0 and tr >= 0.4 and wall_ok and h >= cfg.neon_bg_min_h and CityMeshKit.hash01(key, SALT + 56, e) < cfg.neon_blade_share:
-				var bcol: Color = PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 57, e) * 9.0) % 9]] * cfg.neon_screen_gain
+				var bcol: Color = CityCorpColor.sign_color(cfg, key, CityMeshKit.hash01(key, SALT + 62, e), PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 57, e) * 9.0) % 9]]) * cfg.neon_screen_gain
 				bcol.a = 1.0
 				var bdir := (b - a).normalized()
 				var bshr := lerpf(1.0, taper, 0.4)
 				var bm := c + (mid - c) * bshr + bdir * lw * (CityMeshKit.hash01(key, SALT + 58, e) - 0.5) * 0.5
-				var bh := clampf(h * lerpf(0.35, 0.7, CityMeshKit.hash01(key, SALT + 59, e)), 8.0, 34.0)
+				var bh := clampf(h * lerpf(0.3, 0.55, CityMeshKit.hash01(key, SALT + 59, e)), 8.0, minf(34.0, h * 0.6))
 				quads.append(_tag(_wall_quad(bm - bdir * 1.4, bm + bdir * 1.4, nrm, y0 + h * 0.2, y0 + h * 0.2 + bh, bcol, bcol, 0.1, CityMeshKit.hash01(key, SALT + 60, e), 1), "blade", n, nrm))
 			# A cyan or white LED crown on the tallest towers.
 			if tr >= 0.0 and h >= cfg.neon_crown_min_h and wall_ok and kind != CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 16, 0) < cfg.neon_crown_share:
-				var col4 := Color(0.45, 0.95, 1.0) if CityMeshKit.hash01(key, SALT + 17, 0) < 0.6 else Color(1.0, 0.97, 0.9)
+				var col4 := CityCorpColor.sign_color(cfg, key, 1.0, Color(0.45, 0.95, 1.0) if CityMeshKit.hash01(key, SALT + 17, 0) < 0.6 else Color(1.0, 0.97, 0.9))
 				var top := y0 + h
 				var mt := c + (mid - c) * taper
 				var dir2 := (b - a).normalized()
@@ -537,73 +537,6 @@ static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dic
 	for k in ring.size():
 		out.append({"pts": [centre, ring[k], ring[(k + 1) % ring.size()], ring[(k + 1) % ring.size()]], "cols": [col, z, z, z], "phase": 0.0, "mode": 2})
 	return out
-
-
-## Round 26: dim warm strips down the centrelines of built-up street lots (not intersections): full strength in the amber art districts, `art_strip_city_share` of it city-wide with a random strength per segment, so they read as warm streets at night, not a lit grid.
-## A strip stands only on a street lot with at least two buildings beside it, never in a lot of `zone` (highway and ramp lots and their reach) or a river (bridge) lot. Each carries cat "warm_strip" and its lot for `audit_strips`.
-static func warm_street_strips(cfg: CityConfig, streets: Array, ground: Callable, city_seed: int, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if not cfg.art_district_on or cfg.art_street_glow <= 0.0:
-		return out
-	for st: Dictionary in streets:
-		var ai: bool = st["along_i"]
-		var aj: bool = st["along_j"]
-		var l: Vector2i = st["lot"]
-		if ai == aj or zone.has(l) or bool(is_river.call(l.x, l.y)) or _built_around(built, l) < 2:
-			continue
-		var c := Vector2(l) + Vector2(0.5, 0.5)
-		var k := CityArtDistricts.kind_of(cfg, city_seed, c)
-		var w := cfg.art_strip_city_share
-		if k == 2:
-			w = 1.0
-		elif k == CityArtDistricts.feather_kind(cfg):
-			w = cfg.art_strip_feather_share
-		w *= lerpf(0.25, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 91))
-		var dr := Vector2(0, 1) if ai else Vector2(1, 0)
-		var lt := Vector2(1, 0) if ai else Vector2(0, 1)
-		var gy := float(ground.call(c)) + 0.1
-		var col := Color(1.0, 0.5, 0.1) * (cfg.art_street_glow * w)
-		col.a = 1.0
-		var zero := Color(col.r, col.g, col.b, 0.0)
-		var hw := cfg.art_strip_half_lots
-		for sd in [-1.0, 1.0]:
-			var pts: Array = []
-			for v: Vector2 in [c - dr * 0.5 + lt * sd * hw, c - dr * 0.5, c + dr * 0.5, c + dr * 0.5 + lt * sd * hw]:
-				pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
-			out.append({"pts": pts, "cols": [zero, col, col, zero], "phase": 0.0, "mode": 2, "cat": "warm_strip", "lot": l})
-	return out
-
-
-static func _built_around(built: Dictionary, l: Vector2i) -> int:
-	var n := 0
-	for dj in range(-1, 2):
-		for di in range(-1, 2):
-			if (di != 0 or dj != 0) and built.has(l + Vector2i(di, dj)):
-				n += 1
-	return n
-
-
-## Placement audit of the warm strips: the offenders (reason strings) among `quads` whose lot is not a built-up street lot, lies in `zone`, in the river, or is an intersection.
-static func audit_strips(quads: Array[Dictionary], streets: Array, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[String]:
-	var by_lot := {}
-	for st: Dictionary in streets:
-		by_lot[st["lot"]] = st
-	var bad: Array[String] = []
-	for q: Dictionary in quads:
-		if q.get("cat", "") != "warm_strip":
-			continue
-		var l: Vector2i = q["lot"]
-		if not by_lot.has(l):
-			bad.append("warm_strip:not_street")
-		elif bool(by_lot[l]["along_i"]) == bool(by_lot[l]["along_j"]):
-			bad.append("warm_strip:intersection")
-		elif zone.has(l):
-			bad.append("warm_strip:highway")
-		elif bool(is_river.call(l.x, l.y)):
-			bad.append("warm_strip:river")
-		elif _built_around(built, l) < 2:
-			bad.append("warm_strip:open_ground")
-	return bad
 
 
 ## A ground glow of `radius` lots round lot point `at` (flat, at height `gy`).

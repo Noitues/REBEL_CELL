@@ -236,10 +236,17 @@ func _run() -> void:
 			var top := v.project(Vector3(c2.x, float(pr["y0"]) + float(pr["h"]), c2.y))
 			var bot := v.project(Vector3(c2.x, float(pr["y0"]), c2.y))
 			var pcell: Rect2i = pr["cell"]
-			var ak := CityArtDistricts.kind_of(v.cfg, v.city_seed, Vector2(pcell.position) + Vector2(pcell.size) * 0.5)
-			if CityArtDistricts.towers.has(int(pr["key"])):
-				ak = CityArtDistricts.tower_kind(v.cfg)
+			var ak := int(CityCorpColor.kinds.get(int(pr["key"]), 0))
 			rows.append([String(pr.get("terr", &"")), snappedf(float(pr["h"]), 0.1), snappedf(top.x, 0.1), snappedf(top.y, 0.1), snappedf(bot.y, 0.1), int(pr["key"]), ak, snappedf(float(pcell.position.x) + float(pcell.size.x) * 0.5, 0.1), snappedf(float(pcell.position.y) + float(pcell.size.y) * 0.5, 0.1)])
+		var hq_rows: Array = []
+		for hc in v.model.hqs:
+			var hr: Rect2i = v.model.hqs[hc]
+			var hw := v.lot_world(Vector2(hr.get_center()), 0.0)
+			var hp := v.project(hw)
+			hq_rows.append([String(hc), snappedf(hp.x, 0.1), snappedf(hp.y, 0.1)])
+		var hf := FileAccess.open(_out.path_join(_name + "_hqs.json"), FileAccess.WRITE)
+		hf.store_string(JSON.stringify(hq_rows))
+		hf.close()
 		var pf := FileAccess.open(_out.path_join(_name + "_prisms.json"), FileAccess.WRITE)
 		pf.store_string(JSON.stringify(rows))
 		pf.close()

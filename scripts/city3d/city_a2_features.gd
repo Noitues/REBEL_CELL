@@ -77,6 +77,47 @@ class _Ctx:
 	var a2: CityPlanA2
 	var hidden: int = 0
 	var gates: int = 0
+	var _trim: Dictionary = {}
+
+	## Round 27 (designer ruling 1): the polyline of road `r`, a highway's ends trimmed where the end segment crosses another highway within `cfg.a2_overhang_max_bu`: the deck stops where the interchange arcs start instead of overhanging it.
+	func pl_of(r: Dictionary) -> PackedVector2Array:
+		var cls: StringName = r["class"]
+		if not cfg.a2_trim_overhang or not (cls in [&"ring", &"motorway", &"truck"]):
+			return r["polyline"]
+		if _trim.is_empty():
+			var hw: Array = []
+			for q: Dictionary in a2.roads:
+				if q["class"] in [&"ring", &"motorway", &"truck"]:
+					hw.append(q)
+			for q: Dictionary in hw:
+				var pl: PackedVector2Array = q["polyline"]
+				var out := pl.duplicate()
+				for end in 2:
+					if out.size() < 2:
+						break
+					var a := out[0] if end == 0 else out[out.size() - 1]
+					var b := out[1] if end == 0 else out[out.size() - 2]
+					var best := INF
+					var hit := Vector2.ZERO
+					for o: Dictionary in hw:
+						if o["id"] == q["id"]:
+							continue
+						var op: PackedVector2Array = o["polyline"]
+						for k in op.size() - 1:
+							var x: Variant = Geometry2D.segment_intersects_segment(a, b, op[k], op[k + 1])
+							if x != null:
+								var dd: float = a.distance_to(x)
+								if dd < best:
+									best = dd
+									hit = x
+					if best < INF and bu(best) <= cfg.a2_overhang_max_bu:
+						# The end moves to the crossing, along the end segment's own direction (the deck ends on the other highway's line).
+						if end == 0:
+							out[0] = hit
+						else:
+							out[out.size() - 1] = hit
+				_trim[q["id"]] = out
+		return _trim.get(r["id"], r["polyline"])
 
 	func _init(p_cfg: CityConfig, plan: CityPlan) -> void:
 		cfg = p_cfg
@@ -235,14 +276,17 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 		var half := maxf(w * 0.5, cfg.a2_road_min_half_bu)
 		var lift: float = float(cfg.a2_road_lift_ids[id]) if cfg.a2_road_lift_ids.has(id) else _lift_of(cfg.a2_road_lift, cls, k)
 		var glow: Color = cfg.a2_road_glow.get(cls, cfg.street)
-		_deck(ctx, acc["roads"], acc["road_glow"], acc["pillars"], r["polyline"], half, lift, cfg.a2_deck_color.get(cls, cfg.street), glow,
-			half * cfg.a2_road_glow_share, r["tunnels"])
+		var tun: Array[PackedVector2Array] = r["tunnels"]
+		if cfg.a2_highway_tunnels_drawn and cls in [&"ring", &"motorway", &"truck"]:
+			tun = [] as Array[PackedVector2Array]  # round 27: a highway's tunnel stretch is drawn too (it read as a random break in the deck)
+		_deck(ctx, acc["roads"], acc["road_glow"], acc["pillars"], ctx.pl_of(r), half, lift, cfg.a2_deck_color.get(cls, cfg.street), glow,
+			half * cfg.a2_road_glow_share, tun)
 		if cfg.traffic_on and cls in [&"ring", &"motorway", &"truck"]:
-			var plr: PackedVector2Array = r["polyline"]
+			var plr: PackedVector2Array = ctx.pl_of(r)
 			var lfs := PackedFloat32Array()
 			lfs.resize(plr.size())
 			lfs.fill(lift)
-			_traffic(ctx, acc, plr, lfs, half, String(id).hash(), r["tunnels"], cls)
+			_traffic(ctx, acc, plr, lfs, half, String(id).hash(), tun, cls)
 	var ramp_lift := _lift_of(cfg.a2_road_lift, &"arterial", 0)
 	for ix: Dictionary in (ctx.a2.interchanges if not (cfg.interchange_on and cfg.hide_plan_ramps) else ([] as Array[Dictionary])):
 		for pl: PackedVector2Array in ix["ramps"]:
@@ -262,7 +306,7 @@ static func highway_roads(ctx: _Ctx) -> Array:
 		seen[cls] = k + 1
 		var lift: float = float(cfg.a2_road_lift_ids[id]) if cfg.a2_road_lift_ids.has(id) else _lift_of(cfg.a2_road_lift, cls, k)
 		if cls in [&"ring", &"motorway", &"truck"]:
-			out.append({"id": id, "pl": r["polyline"], "closed": r["closed"], "lift": lift, "tunnels": r["tunnels"], "cls": cls})
+			out.append({"id": id, "pl": ctx.pl_of(r), "closed": r["closed"], "lift": lift, "tunnels": r["tunnels"], "cls": cls})
 	return out
 
 
@@ -335,60 +379,55 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 			run -= seg
 
 
-## G1 round 19 (night-light guide, tokyo_highway): the lit highway. Two tail-light stripes down one half of the deck and two headlight stripes down the other (each direction on its own side, a dark median between),
-## a thin warm lit deck edge on both sides, so the highway is the brightest LINE of the frame at the 320 px squint. `lifts` is the deck height at each vertex of `pl`
-## (metres plane); chunks of `cfg.traffic_dash_bu` vary in brightness by a hash of (`seed_id`, chunk number). Segments in `tunnels` are skipped. Lights go into acc["hwy_light"].
+## G1 round 27 (designer ruling 2): traffic on an elevated deck is INDIVIDUAL thin light streaks, like very fast cars: a red tail-light streak down the lanes of one half of the deck, a white headlight streak down the other half,
+## each car its own short quad (length `cfg.hwy_car_len` BU range, gap `cfg.hwy_car_gap`, half width `cfg.hwy_stripe_half_share` of the deck half width). The deck itself is plain road colour (no glow line, no edge light).
+## Each car is a separate entity of its lane (lane, car number) so a later "living city" pass can move them along the lane. `lifts` is the deck height at each vertex of `pl`; segments in `tunnels` are skipped. Lights go into acc["hwy_light"].
 static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array, cls: StringName) -> void:
 	var cfg := ctx.cfg
 	var lit: _Acc = acc["hwy_light"]
 	var lane := half * cfg.hwy_lane_share
-	var sw := ctx.metres(maxf(half * cfg.hwy_stripe_half_share, 0.05))
-	var eh := ctx.metres(cfg.hwy_edge_half_bu)
-	var ec: Color = cfg.hwy_edge.get(cls, cfg.hwy_edge[&"ring"])
-	var hm := ctx.metres(half)
+	var sw := ctx.metres(maxf(half * cfg.hwy_stripe_half_share, 0.03))
 	var offs: Array[float] = [lane * cfg.hwy_stripe_offsets.x, lane * cfg.hwy_stripe_offsets.y]
-	var run := 0.0
-	var n := 0
 	var ya := cfg.lane_stroke_bu * 2.0
+	# One run state per lane: 2 lanes on each of the 2 sides; the distance along the polyline the next car starts at, and its number.
+	var run := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+	var num := PackedInt32Array([0, 0, 0, 0])
+	var length := 0.0
 	for k in pl.size() - 1:
 		var a := pl[k]
 		var b := pl[k + 1]
 		if a.is_equal_approx(b):
 			continue
-		if not tunnels.is_empty() and _in_tunnel(a, b, tunnels, cfg.a2_tunnel_tol_m):
-			continue
 		var seg := ctx.bu(a.distance_to(b))
+		if not tunnels.is_empty() and _in_tunnel(a, b, tunnels, cfg.a2_tunnel_tol_m) and not cfg.a2_highway_tunnels_drawn:
+			length += seg
+			continue
 		var d := (b - a).normalized()
 		var nrm := Vector2(-d.y, d.x)
-		# The glow and the deck edges are one long quad per polyline segment (the joints overlap a little, no gaps at bends).
-		var ea := a - d * hm * 0.25
-		var eb := b + d * hm * 0.25
-		var yg0 := lifts[k] + ya * 0.5
-		var yg1 := lifts[k + 1] + ya * 0.5
-		for sd: float in [1.0, -1.0]:
-			var ee := ec * cfg.hwy_edge_gain
-			ee.a = 1.0
-			var ei := hm - eh * 1.6
-			lit.quad(ctx.at(ea + nrm * (ei + eh * 2.0) * sd, yg0 + ya), ctx.at(eb + nrm * (ei + eh * 2.0) * sd, yg1 + ya), ctx.at(eb + nrm * ei * sd, yg1 + ya), ctx.at(ea + nrm * ei * sd, yg0 + ya), ee)
-		while run < seg:
-			var s0 := run
-			var s1 := minf(run + cfg.traffic_dash_bu, seg)
-			var y0 := lerpf(lifts[k], lifts[k + 1], s0 / maxf(seg, 0.0001)) + ya
-			var y1 := lerpf(lifts[k], lifts[k + 1], s1 / maxf(seg, 0.0001)) + ya
-			var p0 := a + d * ctx.metres(s0)
-			var p1 := a + d * ctx.metres(s1)
-			var br := lerpf(0.85, 1.1, CityMeshKit.hash01(seed_id, n, 71))
-			var tail := cfg.hwy_tail * br
-			var head := cfg.hwy_head * br
-			tail.a = 1.0
-			head.a = 1.0
-			for o: float in offs:
-				var om := ctx.metres(o)
-				lit.quad(ctx.at(p0 + nrm * (om + sw), y0), ctx.at(p1 + nrm * (om + sw), y1), ctx.at(p1 + nrm * (om - sw), y1), ctx.at(p0 + nrm * (om - sw), y0), tail)
-				lit.quad(ctx.at(p0 - nrm * (om - sw), y0), ctx.at(p1 - nrm * (om - sw), y1), ctx.at(p1 - nrm * (om + sw), y1), ctx.at(p0 - nrm * (om + sw), y0), head)
-			n += 1
-			run += cfg.traffic_dash_bu
-		run -= seg
+		for ln in 4:
+			var side := 1.0 if ln < 2 else -1.0
+			var om := ctx.metres(offs[ln % 2])
+			while run[ln] < length + seg:
+				var c := num[ln]
+				var clen := lerpf(cfg.hwy_car_len.x, cfg.hwy_car_len.y, CityMeshKit.hash01(seed_id, c * 4 + ln, 81))
+				var gap := lerpf(cfg.hwy_car_gap.x, cfg.hwy_car_gap.y, CityMeshKit.hash01(seed_id, c * 4 + ln, 82))
+				var s0 := maxf(run[ln] - length, 0.0)
+				var s1 := minf(run[ln] + clen - length, seg)
+				if s1 > s0:
+					var y0 := lerpf(lifts[k], lifts[k + 1], s0 / maxf(seg, 0.0001)) + ya
+					var y1 := lerpf(lifts[k], lifts[k + 1], s1 / maxf(seg, 0.0001)) + ya
+					var p0 := a + d * ctx.metres(s0)
+					var p1 := a + d * ctx.metres(s1)
+					var br := lerpf(0.8, 1.15, CityMeshKit.hash01(seed_id, c * 4 + ln, 83))
+					var col: Color = (cfg.hwy_tail if side > 0.0 else cfg.hwy_head) * br
+					col.a = 1.0
+					var o := om * side
+					lit.quad(ctx.at(p0 + nrm * (o + sw), y0), ctx.at(p1 + nrm * (o + sw), y1), ctx.at(p1 + nrm * (o - sw), y1), ctx.at(p0 + nrm * (o - sw), y0), col)
+				if run[ln] + clen > length + seg:
+					break
+				run[ln] += clen + gap
+				num[ln] += 1
+		length += seg
 
 
 static func _rails(ctx: _Ctx, acc: Dictionary) -> void:

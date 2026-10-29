@@ -63,7 +63,7 @@ static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain
 				var ks: Array[int] = [k, k + 1, k + nd + 2, k + nd + 1]
 				for tri: Array in [[0, 1, 2], [0, 2, 3]]:
 					for e: int in tri:
-						st.set_color(lc[ks[e]])
+						st.set_color(Color(lc[ks[e]].r, lc[ks[e]].g, lc[ks[e]].b, 0.9))  # round 27: the lawn takes the park class tag (green ground under parks), not the street class
 						st.add_vertex(lg[ks[e]])
 		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue
