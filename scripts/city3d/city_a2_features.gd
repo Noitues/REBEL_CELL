@@ -221,6 +221,12 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 		var glow: Color = cfg.a2_road_glow.get(cls, cfg.street)
 		_deck(ctx, acc["roads"], acc["road_glow"], acc["pillars"], r["polyline"], half, lift, cfg.a2_deck_color.get(cls, cfg.street), glow,
 			half * cfg.a2_road_glow_share, r["tunnels"])
+		if cfg.traffic_on and cls in [&"ring", &"motorway", &"truck"]:
+			var plr: PackedVector2Array = r["polyline"]
+			var lfs := PackedFloat32Array()
+			lfs.resize(plr.size())
+			lfs.fill(lift)
+			_traffic(ctx, acc["road_glow"], plr, lfs, half, String(id).hash(), r["tunnels"])
 	var ramp_lift := _lift_of(cfg.a2_road_lift, &"arterial", 0)
 	for ix: Dictionary in ctx.a2.interchanges:
 		for pl: PackedVector2Array in ix["ramps"]:
@@ -280,6 +286,11 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 		var half := ctx.metres(cfg.interchange_half_bu)
 		var gm := half * cfg.a2_road_glow_share
 		var n_s := pts.size() - 1
+		if cfg.traffic_on:
+			var lfr := PackedFloat32Array()
+			for k in pts.size():
+				lfr.append(CityInterchangeKit.lift_at(la, lb, float(k) / float(n_s)))
+			_traffic(ctx, acc["road_glow"], pts, lfr, cfg.interchange_half_bu, (String(ra["id"]) + String(rb["id"])).hash() + int(pts[0].x), [])
 		var run := 0.0
 		for k in n_s:
 			var a := pts[k]
@@ -306,6 +317,45 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 					_box(ctx, acc["pillars"], m, d, Vector3(cfg.a2_pillar_bu, cfg.a2_pillar_bu, yl - cfg.interchange_thick_bu), 0.0, col)
 				run += cfg.interchange_pillar_every_bu
 			run -= seg
+
+
+## G1 round 10 (night-light guide): traffic on an elevated highway deck as two streams of light dashes: red tail lights down one lane, white headlights down the other. `lifts` is the deck height at each vertex of
+## `pl` (metres). Dash length, gap and lane look are `cfg.traffic_*`; brightness varies dash to dash by a hash of (`seed_id`, dash number). Segments in `tunnels` are skipped.
+static func _traffic(ctx: _Ctx, glow: _Acc, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array) -> void:
+	var cfg := ctx.cfg
+	var pitch := cfg.traffic_dash_bu + cfg.traffic_gap_bu
+	var lane := half * cfg.traffic_lane_share
+	var lw := ctx.metres(maxf(half * cfg.traffic_dash_width_share, 0.05))
+	var run := 0.0
+	var n := 0
+	for k in pl.size() - 1:
+		var a := pl[k]
+		var b := pl[k + 1]
+		if a.is_equal_approx(b):
+			continue
+		if not tunnels.is_empty() and _in_tunnel(a, b, tunnels, cfg.a2_tunnel_tol_m):
+			continue
+		var seg := ctx.bu(a.distance_to(b))
+		var d := (b - a).normalized()
+		var nrm := Vector2(-d.y, d.x)
+		while run < seg:
+			var s0 := run
+			var s1 := minf(run + cfg.traffic_dash_bu, seg)
+			var y0 := lerpf(lifts[k], lifts[k + 1], s0 / maxf(seg, 0.0001)) + cfg.lane_stroke_bu * 2.0
+			var y1 := lerpf(lifts[k], lifts[k + 1], s1 / maxf(seg, 0.0001)) + cfg.lane_stroke_bu * 2.0
+			var p0 := a + d * ctx.metres(s0)
+			var p1 := a + d * ctx.metres(s1)
+			var br := lerpf(0.45, 1.0, CityMeshKit.hash01(seed_id, n, 71))
+			var lm := ctx.metres(lane)
+			var tail := cfg.traffic_tail * br
+			var head := cfg.traffic_head * br
+			tail.a = 1.0
+			head.a = 1.0
+			glow.quad(ctx.at(p0 + nrm * (lm + lw), y0), ctx.at(p1 + nrm * (lm + lw), y1), ctx.at(p1 + nrm * (lm - lw), y1), ctx.at(p0 + nrm * (lm - lw), y0), tail)
+			glow.quad(ctx.at(p0 - nrm * (lm - lw), y0), ctx.at(p1 - nrm * (lm - lw), y1), ctx.at(p1 - nrm * (lm + lw), y1), ctx.at(p0 - nrm * (lm + lw), y0), head)
+			n += 1
+			run += pitch
+		run -= seg
 
 
 static func _rails(ctx: _Ctx, acc: Dictionary) -> void:

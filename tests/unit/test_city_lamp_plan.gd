@@ -46,24 +46,39 @@ func test_intersections_get_corner_lamps_when_built_up() -> void:
 		built[Vector2i(4 + 3 * k, 5)] = true
 		built[Vector2i(4 + 3 * k, 6)] = true
 	var lamps := CityLampPlan.lamps(streets, [], _no, _no, 2, built, 3)
-	assert_between(lamps.size(), 14, 26, "two opposite corners each, about 13 % out")
+	assert_eq(lamps.size(), 12 * 4, "all four corners of every built-up intersection")
 	for q in lamps:
 		assert_almost_eq(absf(fposmod(q.x, 1.0) - 0.5), CityLampPlan.CURB, 0.001)
 		assert_almost_eq(absf(q.y - 5.5), CityLampPlan.CURB, 0.001, "on a corner of the intersection lot")
 
 
-func test_lamps_are_deterministic_sorted_and_not_a_lattice() -> void:
+func test_lamps_form_a_line_along_each_built_kerb_and_are_deterministic() -> void:
 	var a := CityLampPlan.lamps(_line(), [], _no, _no, 2, _built_beside(), 7)
 	var b := CityLampPlan.lamps(_line(), [], _no, _no, 2, _built_beside(), 7)
 	assert_eq(a, b)
+	assert_eq(a.size(), 20 * 2, "two lamps per lot on the built kerb: the lamps merge into a continuous line")
 	for i in range(1, a.size()):
-		assert_true(a[i - 1].y < a[i].y or (is_equal_approx(a[i - 1].y, a[i].y) and a[i - 1].x <= a[i].x))
-	var c := CityLampPlan.lamps(_line(), [], _no, _no, 2, _built_beside(), 8)
-	assert_ne(a, c, "another city seed breaks the pattern differently")
-	var gaps := {}
-	for i in range(1, a.size()):
-		gaps[snappedf(a[i].y - a[i - 1].y, 0.05)] = true
-	assert_gt(gaps.size(), 2, "spacing is jittered")
+		assert_true(a[i].y > a[i - 1].y or (a[i].y == a[i - 1].y and a[i].x >= a[i - 1].x), "sorted by (y, x)")
+		assert_almost_eq(a[i].y - a[i - 1].y, 0.5, 0.001, "evenly spaced along the kerb")
+
+
+func test_brightness_drifts_smoothly_and_outages_dim() -> void:
+	var lamps := CityLampPlan.lamps(_line(), [], _no, _no, 2, _built_beside(), 7)
+	var img := CityLampPlan.image(lamps, Rect2i(0, 0, 10, 20), 6.0, Vector2.ZERO, 3.0, 7, 0.45)
+	var vals: Array[float] = []
+	for q in lamps:
+		vals.append(CityLampPlan.intensity(7, q, 0.45))
+	for i in range(1, vals.size()):
+		assert_lt(absf(vals[i] - vals[i - 1]), 0.2, "neighbouring lamps agree (no speckle)")
+	var dim := 0
+	for q in lamps:
+		var px := img.get_pixel(floori(q.x * 2.0), floori(q.y * 2.0))
+		if px.b > 0.5 and px.a < 0.2:
+			dim += 1
+	assert_gt(dim, 0, "some lots are in an outage (dim, not removed)")
+	assert_lt(dim, lamps.size() / 2)
+	var scaled := CityLampPlan.image(lamps, Rect2i(0, 0, 10, 20), 6.0, Vector2.ZERO, 3.0, 7, 0.45, {Vector2i(5, 3): 0.5})
+	assert_lte(scaled.get_pixel(11, 7).a, img.get_pixel(11, 7).a + 0.001, "a dimmer street scales its lamps down")
 
 
 func test_bridge_belongs_to_a_street_and_no_quay() -> void:
@@ -125,6 +140,6 @@ func test_highway_zone_removes_lamps_and_image_marks_the_rest() -> void:
 		for x in img.get_width():
 			if img.get_pixel(x, y).b > 0.5:
 				on += 1
-				assert_gte(img.get_pixel(x, y).a, CityLampPlan.INTENSITY_MIN - 0.01)
+				assert_gte(img.get_pixel(x, y).a, 0.0)
 	assert_gt(on, 0)
 	assert_lte(on, kept.size())

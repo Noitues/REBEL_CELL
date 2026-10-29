@@ -38,7 +38,7 @@ static func lots_of(city_seed: int, r: Rect2i, kind_id: int) -> Array[Vector2i]:
 
 
 ## Lawn quads and tree domes for `parks` on `terrain` (null when there are none).
-static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}) -> ArrayMesh:
+static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false) -> ArrayMesh:
 	if parks.is_empty() or terrain == null:
 		return null
 	var st := SurfaceTool.new()
@@ -65,7 +65,7 @@ static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain
 					for e: int in tri:
 						st.set_color(lc[ks[e]])
 						st.add_vertex(lg[ks[e]])
-		if CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
+		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue
 		var cols: Array = cfg.solace_park_tree_colors if solace_lots.has(l) and not cfg.solace_park_tree_colors.is_empty() else cfg.park_tree_colors  # LOOK Solace park: its trees are green
 		var n := 0

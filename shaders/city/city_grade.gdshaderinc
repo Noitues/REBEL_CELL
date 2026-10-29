@@ -123,6 +123,8 @@ uniform vec3 g1_trim = vec3(1.0);
 uniform vec3 g1_ground = vec3(1.0);
 // Open land (no building, park, water, street): its own body multiplier. And the shadow curve: x share of luma the darkest pixels lose, y the display luma it fades out by.
 uniform vec3 g1_land = vec3(1.0);
+// The neon class tag (x), its tolerance (y) and a gain (z): the city's own neon (CityNeonKit) keeps its colour instead of the district's light recolour.
+uniform vec3 g1_neon = vec3(0.42, 0.03, 1.4);
 uniform vec2 g1_darks = vec2(0.0, 0.38);
 // The promenade: colour multiplier on low shore land and the terrain heights (BU) it fades out between.
 uniform vec3 g1_shore_dark = vec3(1.0);
@@ -247,7 +249,7 @@ float g1_lamp_see(vec2 from_xz, float from_y, vec2 lamp_xz) {
 	return mix(1.0, vis, g1_lamp_occ.x);
 }
 
-float g1_lamp_at_y(vec2 xz, float sigma, float y) {
+float g1_lamp_field(vec2 xz, float sigma, float y, bool occluded) {
 	float cell = g1_lamp_a.x;
 	vec2 cp = (xz - g1_lamp_grid.xy) / cell;
 	vec2 ci = floor(cp);
@@ -277,10 +279,15 @@ float g1_lamp_at_y(vec2 xz, float sigma, float y) {
 		vec2 d = xz - lp;
 		float g = exp(-dot(d, d) / (2.0 * sigma * sigma)) * t.a;
 		if (g > 0.01) {
-			o = max(o, g * g1_lamp_see(xz, y, lp));
+			o += g * (occluded ? g1_lamp_see(xz, y, lp) : 1.0);
 		}
 	}
-	return o;
+	// The lamps of a street line add up to a continuous ribbon (a lone lamp keeps its peak of 1).
+	return min(o, 1.0);
+}
+
+float g1_lamp_at_y(vec2 xz, float sigma, float y) {
+	return g1_lamp_field(xz, sigma, y, true);
 }
 
 float g1_lamp_at(vec2 xz, float sigma) {
@@ -298,8 +305,11 @@ vec3 g1_ambient(vec3 wp, vec3 nw, float wm, bool is_water) {
 	}
 	vec3 o = a * g1_amb_a.x;
 	if (!is_water && g1_amb_a.w > 0.0) {
+		// The bounce falls off with the height above the local ground (never the view or the roof): bright at the street and the foot of the facades, dark by about three floors.
+		float gy = texture(g1_terrain_tex, (wp.xz - g1_terrain_rect.xy) / g1_terrain_rect.zw).r;
+		float fall = exp(-max(wp.y - gy, 0.0) / max(g1_amb_b.x, 0.001));
 		float lp = g1_lamp_at_y(wp.xz, g1_amb_a.z, wp.y);
-		float reach = mix(exp(-max(wp.y, 0.0) / max(g1_amb_b.x, 0.001)), g1_amb_b.y, up);
+		float reach = fall * mix(1.0, g1_amb_b.y, up);
 		float wk = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
 		o += g1_lamp_color * lp * reach * wk * g1_amb_a.w;
 	}
@@ -544,12 +554,13 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 		return vec3(street ? 1.0 : 0.0, green ? 1.0 : 0.0, 0.0);
 	}
 	vec3 tint = mix(g1_tint_cool, g1_tint_warm, wm);
-	vec3 body = a * tint;
+	bool is_neon = !is_bld && abs(here.w - g1_neon.x) < g1_neon.y;
+	vec3 body = is_neon ? a * g1_neon.z : a * tint;
 	body += mix(g1_lift_cool, g1_lift_warm, wm) * (1.0 - lum) * g1_warm_noise.z;
 	// 2. Lights: local contrast over the blurred scene, recoloured by district.
 	vec3 ab = g1_tonecurve(g1_in(textureLod(screen_tex, uv, g1_light_a.z).rgb));
 	float lite = g1_lite_of(a, dot(ab, G1_LUMW), g1_pink_of(a));
-	if (is_water || (g1_off & 128) != 0) {
+	if (is_water || is_neon || (g1_off & 128) != 0) {
 		lite = 0.0;
 	}
 	if (g1_debug == 5) {
@@ -611,26 +622,15 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 			g += mix(g1_gloss_cool, g1_gloss_warm, wm);
 		}
 	}
-	// The lamp pools also light what stands next to the street: the plates blur the lamp field of the street pixels, so a pixel off the street takes the
-	// mean pool of the street pixels round it (a gaussian of sigma g1_lamp_wall.y px over 8 taps).
-	if (!street && !is_water && abs(here.w - g1_park.x) > g1_park.y && g1_level >= 2 && (g1_off & 1) == 0) {
-		float sg = g1_lamp_wall.y * sc;
-		float acc = 0.0;
-		float ws = 0.0;
-		for (int i = 0; i < 8; i++) {
-			float rr = sg * 1.3 * sqrt((float(i) + 0.5) / 8.0);
-			float ang = float(i) * 2.399963;
-			vec2 tuv = uv + vec2(cos(ang), sin(ang)) * rr / vps;
-			float tw = texture(nr_tex, tuv).w;
-			float w = exp(-0.5 * rr * rr / (sg * sg));
-			ws += w;
-			if (tw < g1_street.y) {
-				vec3 twp = (iv * vec4(view_pos(tuv, ip), 1.0)).xyz;
-				acc += w * g1_lamp_at(twp.xz, g1_lamp_a.w) * g1_lamp_b.x;
-			}
+	// The lamps light the street and the foot of the facades beside it (world space): the lamp field at the wall's footprint, fading with the height above the local ground.
+	if (!street && !is_water && abs(here.w - g1_park.x) > g1_park.y && abs(here.w - g1_neon.x) > g1_neon.y && g1_level >= 2 && (g1_off & 1) == 0) {
+		float hg = max(wp.y - terr_y, 0.0);
+		float fallw = exp(-hg / max(g1_lamp_wall.z, 0.01));
+		if (fallw > 0.01) {
+			float wl = g1_lamp_field(wp.xz, g1_lamp_wall.y, wp.y, false) * g1_lamp_b.x;
+			float wk2 = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
+			g += g1_lamp_color * wl * fallw * g1_lamp_b.z * wk2 * g1_lamp_wall.x;
 		}
-		float wk2 = g1_lamp_b.w + (1.0 - g1_lamp_b.w) * pow(wm, g1_lamp_pow);
-		g += g1_lamp_color * (acc / max(ws, 0.0001)) * g1_lamp_b.z * wk2 * g1_lamp_wall.x;
 	}
 	if (is_bld) {
 		vec2 hpp = g1_plate_uv(wp, kf0) * vec2(1920.0, 1080.0);

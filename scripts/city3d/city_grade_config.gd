@@ -114,8 +114,9 @@ extends Resource
 @export var green_blur_lod: float = 3.0
 ## Sodium lamp pools on a jittered world lattice: cell BU, share on, sigma BU, the pool wider sigma BU and amplitude.
 @export var lamp_cell_bu: float = 3.0
-## Kerb lamps along a straight street stand every this many lots, alternating sides (CityLampPlan).
-@export var lamp_spacing_lots: int = 2
+## Kerb lamps per street lot per kerb (CityLampPlan; 2 = one per 3 BU: the lamps merge into a line), the brightness scale of the least busy street (avenues keep 1), and the sparse plaza-edge lamps (0 = none).
+@export var lamp_per_lot: int = 2
+@export var lamp_side_street_scale: float = 0.45
 ## G1 round 10: plaza-edge lamps stand every this many lots, and only beside a building. Each lamp's own intensity is a seeded value in lamp_intensity_min .. 1.
 @export var lamp_plaza_spacing_lots: int = 4
 @export var lamp_intensity_min: float = 0.45
@@ -322,9 +323,11 @@ extends Resource
 @export var cone_gain: float = 0.10
 @export var cone_fall: float = 1.2
 @export var cone_noise_cell_px: float = 30.0
-## The lamp pools also light what stands next to the street: the mean pool of the street pixels within a gaussian of `lamp_wall_sigma_px` (at 1080 high), at `lamp_wall_gain`.
+## G1 round 10: the street lamps light the street and the foot of the facades beside it, in world space: the lamp field at the wall's footprint (gaussian sigma `lamp_wall_sigma_bu` BU: the reach from the kerb into the facade),
+## at `lamp_wall_gain`, falling off exp(-h / `lamp_wall_h0_bu`) with the height above the local ground (about 3 floors to dark). Upper floors are lit by windows, crowns and signs only.
 @export var lamp_wall_gain: float = 1.0
-@export var lamp_wall_sigma_px: float = 9.0
+@export var lamp_wall_sigma_bu: float = 1.8
+@export var lamp_wall_h0_bu: float = 3.0
 
 
 @export_group("Facades")
@@ -463,7 +466,7 @@ func uniforms(tier: int) -> Dictionary:
 		&"g1_cone_col": _cone_col(),
 		&"g1_cone_a": Vector4(cone_angle.x, cone_angle.y, cone_len_px, cone_gain * shaft_k),
 		&"g1_cone_b": Vector4(cone_width.x, cone_width.y, cone_fall, cone_noise_cell_px),
-		&"g1_lamp_wall": Vector3(lamp_wall_gain, lamp_wall_sigma_px, 0.0),
+		&"g1_lamp_wall": Vector3(lamp_wall_gain, lamp_wall_sigma_bu, lamp_wall_h0_bu),
 	}
 
 

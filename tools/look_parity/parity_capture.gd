@@ -14,6 +14,7 @@ const ZOOM := 1.5
 const CEN := Vector2(722.0, 500.0)
 ## Sanity runs on other seeds and cameras: --seed=N, --zoom=Z, --cen=x,y (view px to bring to the screen centre).
 var _seed := SEED
+var _lot := Vector2(-99999.0, 0.0)
 var _zoom := ZOOM
 var _cen := CEN
 const PERF_WARMUP := 60
@@ -60,6 +61,9 @@ func _ready() -> void:
 			_post_set.append(a.trim_prefix("--post="))
 		elif a.begins_with("--seed="):
 			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--lot="):
+			var lxy := a.trim_prefix("--lot=").split(",")
+			_lot = Vector2(float(lxy[0]), float(lxy[1]))
 		elif a.begins_with("--zoom="):
 			_zoom = float(a.trim_prefix("--zoom="))
 		elif a.begins_with("--cen="):
@@ -167,6 +171,11 @@ func _run() -> void:
 	var a: Vector3 = v.unproject(_cen, 0.0)
 	var b: Vector3 = v.unproject(Vector2(960, 540), 0.0)
 	iso.target += a - b
+	if _lot.x > -99999.0:
+		# Look-dev: centre the frame on lot (i, j) (--lot=i,j).
+		var lw := v.lot_world(_lot + Vector2(0.5, 0.5), 0.0)
+		iso.target.x = lw.x
+		iso.target.z = lw.z
 	iso.ortho = iso.ortho / _zoom
 	v.set_iso(iso)
 	await _settle(60)

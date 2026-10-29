@@ -18,6 +18,11 @@ uniform float tele_dash_bu = 5.0;
 // The white-hot centre line of a strand and the additive halo gain.
 uniform float hot_core = 0.9;
 uniform float halo_gain = 1.0;
+// The faint chain-link texture along a strand: link pitch (BU) and depth (share of the brightness the gaps lose).
+uniform float link_bu = 1.1;
+uniform float link_depth = 0.28;
+// Strand edge softness: the profile stays full to this share of the half width, then fades.
+uniform float edge_soft = 0.2;
 
 // The beam colour (rgb, emissive) and alpha at route distance `u`, across position `v` (-1..1), strand phase sine `sn` and strip kind `kind` (0 halo, 1 strand). Negative alpha marks
 // the additive halo. `ghost`: the through-the-city pass (strands only).
@@ -43,7 +48,9 @@ vec4 ribbon(float u, float v, float sn, float kind, bool ghost) {
 	float bright = mix(wake_head, wake_tail, 1.0 - pow(1.0 - kw, 2.0)) * gain;
 	bright *= 1.0 + 0.8 * (1.0 - smoothstep(0.0, 6.0, behind));
 	// The strand: a hot saturated body with a white-hot centre line, edges soft.
-	float prof = 1.0 - smoothstep(0.45, 1.0, av);
+	float prof = 1.0 - smoothstep(edge_soft, 1.0, av);
+	float link = 1.0 - link_depth * (0.5 + 0.5 * cos(u / link_bu * 6.2831853));
+	bright *= link;
 	float hot = (1.0 - smoothstep(0.0, 0.55, av)) * hot_core;
 	vec3 hue = pow(beam_col, vec3(1.7));
 	vec3 c = hue * emit * bright + vec3(hot) * bright * 0.4;

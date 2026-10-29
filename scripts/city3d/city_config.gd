@@ -458,6 +458,35 @@ extends Resource
 	"rebel_cell": [0.50, 0.05, 0.20, 0.15, 0.06, 0.0, 0.0, 0.0, 0.04],
 	"solace": [0.45, 0.08, 0.10, 0.08, 0.12, 0.10, 0.02, 0.03, 0.02]}
 @export var shape_roof_tall_from: float = 30.0
+## G1 round 10: the city's neon (CityNeonKit): hotspots per territory, the least traffic share and building count at one, their spacing and radius (lots); the storefront strips (share of busy-street walls, height BU, gain);
+## the hotspot screens (least building height, share of walls, gain), roof screens (share), wet streaks (length BU, gain) and the LED crowns of the tallest towers.
+## G1 round 10: pocket parks in the Solace sector (CitySolacePockets): how many, the tallest building (BU) that may give way to one, their spacing (lots), the path's width (BU) and colour.
+@export var pocket_park_count: int = 5
+@export var pocket_park_radius_lots: float = 26.0
+@export var pocket_park_max_h: float = 40.0
+@export var pocket_park_sep_lots: float = 5.0
+@export var pocket_path_bu: float = 0.9
+@export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
+@export var neon_on: bool = true
+@export var neon_hotspots_per_terr: int = 2
+@export var neon_hotspot_min_traffic: float = 0.6
+@export var neon_hotspot_min_built: int = 12
+@export var neon_hotspot_sep_lots: float = 14.0
+@export var neon_hotspot_radius_lots: float = 7.0
+@export var neon_store_share: float = 0.55
+@export var neon_store_h_bu: float = 2.4
+@export var neon_store_gain: float = 0.6
+@export var neon_screen_min_h: float = 26.0
+@export var neon_screen_share: float = 0.85
+@export var neon_strip_share: float = 0.3
+@export var neon_screen_gain: float = 1.0
+@export var neon_roof_share: float = 0.5
+@export var neon_streak_bu: float = 8.0
+@export var neon_streak_gain: float = 0.4
+@export var neon_crown_min_h: float = 50.0
+@export var neon_crown_share: float = 0.4
+@export var neon_crown_h_bu: float = 1.0
+@export var neon_crown_gain: float = 1.0
 @export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)
 @export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.32)
 @export var facet_normal_jitter: float = 0.12
@@ -879,6 +908,14 @@ extends Resource
 ## G1 round 10: interchange ramps where two elevated highways meet (CityInterchangeKit): on, the join distance from the crossing (BU), the smallest sine of the crossing angle, the snap distance (m) for a road
 ## that ends just short of another (a T), the ramp deck's half width, its edge thickness (BU) and edge shade, the pillar spacing (BU).
 @export var interchange_on: bool = true
+## G1 round 10: traffic dashes on the elevated highways and their ramps: on, dash and gap length (BU), lane offset (share of the deck half width), dash width (share), tail-light and headlight colours.
+@export var traffic_on: bool = true
+@export var traffic_dash_bu: float = 1.6
+@export var traffic_gap_bu: float = 1.4
+@export var traffic_lane_share: float = 0.45
+@export var traffic_dash_width_share: float = 0.16
+@export var traffic_tail: Color = Color(1.0, 0.16, 0.07)
+@export var traffic_head: Color = Color(1.0, 0.96, 0.86)
 @export var interchange_reach_bu: float = 30.0
 @export var interchange_min_sin: float = 0.42
 @export var interchange_snap_m: float = 160.0

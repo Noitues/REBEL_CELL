@@ -1437,6 +1437,7 @@ func _on_model(m: CityModel) -> void:
 	model = m
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
+	_build_pockets(m)
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
@@ -1449,6 +1450,7 @@ func _on_model(m: CityModel) -> void:
 	_build_facades()
 	_build_terrain_tex(m)
 	_build_lamps(m)
+	_build_neon(m)
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1592,7 +1594,7 @@ func _build_lamps(m: CityModel) -> void:
 		for yy in range(bc.position.y, bc.end.y):
 			for xx in range(bc.position.x, bc.end.x):
 				built[Vector2i(xx, yy)] = true
-	lamp_lots = CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_spacing_lots, built, m.city_seed, gcfg.lamp_plaza_spacing_lots)
+	lamp_lots = CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_per_lot, built, m.city_seed, gcfg.lamp_plaza_spacing_lots)
 	# No streetlight on or beside an elevated highway (ring, motorway, truck road) or its ramps.
 	var hw: Array = []
 	if ras != null and ras.a2 != null:
@@ -1610,10 +1612,130 @@ func _build_lamps(m: CityModel) -> void:
 				var rl := ras.lot_of(q)
 				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
 	lamp_lots = CityLampPlan.without(lamp_lots, CityLampPlan.highway_zone(hw, gcfg.lamp_highway_reach_lots))
-	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min)
+	lamp_lots = CityLampPlan.merge(lamp_lots, pocket_lamp_lots)
+	# Avenues carry more light than side streets: the street's traffic scales its lamps (the busiest = 1).
+	var max_tr := 0.001
+	for st2: Dictionary in m.streets:
+		max_tr = maxf(max_tr, float(st2["traffic"]))
+	var street_scale := {}
+	for st2: Dictionary in m.streets:
+		street_scale[st2["lot"]] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0))
+	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
 	var o := lot_world(Vector2(rect.position))
 	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))
 	_post.set_shader_parameter(&"g1_lamp_grid", Vector4(o.x, o.z, float(img.get_width()), float(img.get_height())))
+
+
+## G1 round 10: pocket parks in the Solace sector (CitySolacePockets), visual only: the lots, the building left out there, the lamps at the street edge.
+var pocket_lots: Dictionary = {}
+var pocket_lamp_lots: PackedVector2Array = PackedVector2Array()
+var pocket_node: Node3D = null
+
+
+func _build_pockets(m: CityModel) -> void:
+	if pocket_node != null:
+		pocket_node.queue_free()
+		pocket_node = null
+	pocket_lots.clear()
+	pocket_lamp_lots = PackedVector2Array()
+	if cfg.pocket_park_count <= 0 or m.terrain == null or not can_render():
+		return
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	if ras == null:
+		return
+	var street := {}
+	for st: Dictionary in m.streets:
+		street[st["lot"]] = true
+	# The Solace sector: the blocks round the Solace garden (within `pocket_park_radius_lots` of its HQ), outside the garden itself.
+	var hq_sum := Vector2.ZERO
+	var hq_n := 0
+	for pr: Dictionary in m.prisms:
+		if pr.get("hq", false) and String(pr["terr"]) == "solace":
+			hq_sum += Vector2((pr["cell"] as Rect2i).get_center())
+			hq_n += 1
+	if hq_n == 0:
+		return
+	var hq_c := hq_sum / float(hq_n)
+	var cands: Array[Dictionary] = []
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		if cell.size != Vector2i.ONE or pr.get("hq", false) or float(pr["h"]) > cfg.pocket_park_max_h or String(pr["terr"]) == "solace":
+			continue
+		var l := cell.position
+		if ras.is_water(l.x, l.y) or Vector2(l).distance_to(hq_c) > cfg.pocket_park_radius_lots:
+			continue
+		for d in CitySolacePockets.DIRS:
+			if street.has(l + d):
+				cands.append({"lot": l, "h": float(pr["h"]), "street": d})
+				break
+	var picks := CitySolacePockets.pick(cands, cfg.pocket_park_count, cfg.pocket_park_sep_lots, m.city_seed)
+	if picks.is_empty():
+		return
+	var lots: Array[Vector2i] = []
+	var sol := {}
+	var lamps := PackedVector2Array()
+	for pk in picks:
+		pocket_lots[pk["lot"]] = true
+		lots.append(pk["lot"])
+		sol[pk["lot"]] = true
+		lamps.append_array(CitySolacePockets.lamps(pk, m.city_seed))
+	pocket_lamp_lots = lamps
+	var lawn := CityParkKit.mesh(cfg, lots, m.terrain, sol, true)
+	pocket_node = Node3D.new()
+	pocket_node.name = "PocketParks"
+	if lawn != null:
+		var mi := MeshInstance3D.new()
+		mi.mesh = lawn
+		mi.material_override = _ground_mat
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pocket_node.add_child(mi)
+	var st2 := SurfaceTool.new()
+	st2.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pcol := cfg.pocket_path_color
+	for pk in picks:
+		var q := CitySolacePockets.path_quad(pk, cfg.pocket_path_bu, cfg.lot_bu, func(p: Vector2, lift: float) -> Vector3: return lot_world(p, m.ground_at(p) + lift), cfg.park_lawn_lift * 3.0)
+		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+			for e: int in tri:
+				st2.set_color(Color(pcol.r, pcol.g, pcol.b, CityParkKit.TREE_TAG_ALPHA))
+				st2.add_vertex(q[e])
+	st2.generate_normals()
+	var pm := MeshInstance3D.new()
+	pm.mesh = st2.commit()
+	pm.material_override = _ground_mat
+	pm.layers = 1 << (WORLD_LAYER - 1)
+	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pocket_node.add_child(pm)
+	add_to_layer(&"props", pocket_node)
+
+
+## G1 round 10: the city's neon (CityNeonKit): hotspot screens, storefront glow, wet streaks, LED crowns, as one emissive mesh that keeps its colour through the grade (the neon class tag).
+var neon: MeshInstance3D = null
+var neon_quads: int = 0
+
+
+func _build_neon(m: CityModel) -> void:
+	if neon != null:
+		neon.queue_free()
+		neon = null
+	neon_quads = 0
+	if not can_render() or not cfg.neon_on or _post == null:
+		return
+	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed)
+	neon_quads = quads.size()
+	var msh := CityNeonKit.mesh(quads)
+	if msh == null:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/city/city_neon.gdshader")
+	neon = MeshInstance3D.new()
+	neon.name = "Neon"
+	neon.mesh = msh
+	neon.material_override = mat
+	neon.layers = 1 << (WORLD_LAYER - 1)
+	neon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_to_layer(&"props", neon)
 
 
 ## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
@@ -1950,7 +2072,7 @@ func _chunk_prisms(key: Vector2i) -> PackedInt32Array:
 		var pr := model.prisms[n]
 		if pr.get("hq", false) and _hidden_hq.has(pr["terr"]):
 			continue
-		if _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
+		if (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
 			continue
 		idx.append(n)
 	return idx

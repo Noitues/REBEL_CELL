@@ -1,9 +1,8 @@
 class_name CityLampPlan
 extends RefCounted
 ## G1 round 9: where the street lamps stand, from the road network (never scattered). Pure: lot-space in, lot-space out, no nodes, no RNG.
-## A lamp stands: on every street lot of a straight street at `spacing` lots, alternating sides (`CURB` lots off the centre line); at two opposite corners of an
-## intersection lot (a hashed diagonal); along the edges of a plaza (HQ) lot that meets non-plaza ground; on a bridge that belongs to a street (a street lot over river water with buildings within BRIDGE_REACH lots: one kerb lamp, no rail rows). Round 10: no quay lamps, no lamps on open plazas. Nothing on open lots away from a road: a street with no building, plaza or quay on either side (a street through open ground) stays dark, so open areas never fill with a lamp lattice.
-## Streets are irregular on purpose: the kerb lamps' phase differs per street line, their spacing is jittered along the street, a share is dropped (outages, seeded) and each has its own intensity.
+## A lamp stands along the kerbs of street lots that have a building beside them, at the four corners of a built-up intersection, and on a bridge that belongs to a street; never on open ground, plazas or the river bank.
+## Streets are irregular on purpose: the line's brightness drifts (smooth seeded noise), side streets are dimmer than avenues, and a share of the lots dim as outages.
 
 ## How far a kerb lamp stands from the street's centre line (share of a lot).
 const CURB := 0.40
@@ -11,20 +10,23 @@ const CURB := 0.40
 const RAIL := 0.46
 ## How far inside the lot a plaza-edge or quay lamp stands from the lot edge (share of a lot).
 const EDGE_IN := 0.14
-## Kerb lamps slide along the street by up to this many lots (spacing jitter).
-const JITTER := 0.35
 ## A bridge lot carries a lamp only when a building or plaza lies within this many lots (the bridge belongs to a street, not to the river).
 const BRIDGE_REACH := 4
 ## The share of lamps that are out (seeded hash, never dice), and the intensity range of the rest.
 const OUT_SHARE := 0.13
 const INTENSITY_MIN := 0.45
+## A lamp in an outage lot keeps this share of its brightness (a dim gap, not a hole), and the noise cell size (lots).
+const OUT_DIM := 0.15
+const NOISE_LOTS := 1.5
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
 ## The lamps (lot space) for `streets` ({"lot", "along_i", "along_j"} records), `plazas` (lots), a river test `is_river(i, j) -> bool` and a water test `is_water(i, j) -> bool`.
-## `spacing` is the gap in lots between kerb lamps along a straight street (alternating sides). Returned sorted by (y, x) so the result never depends on dictionary order.
-static func lamps(streets: Array, plazas: Array, is_river: Callable, is_water: Callable, spacing: int = 2, built: Dictionary = {}, lamp_seed: int = 0, plaza_spacing: int = 4) -> PackedVector2Array:
-	var sp := maxi(spacing, 1)
+## G1 round 10 (night-light guide): from altitude the kerb lamps merge into continuous amber lines, so `per_lot` lamps (2 = one per 3 BU) stand along each kerb of a street lot, on every side that has a building (or, on a
+## bridge, both rails: a string of lights along the span); an intersection lot gets all four corners; plazas and open ground get none (`plaza_spacing` > 0 puts a sparse few on plaza edges beside a building).
+## Returned sorted by (y, x) so the result never depends on dictionary order. Outages and per-lamp intensity are applied by `image` (a dim gap, not a hole).
+static func lamps(streets: Array, plazas: Array, is_river: Callable, is_water: Callable, per_lot: int = 2, built: Dictionary = {}, lamp_seed: int = 0, plaza_spacing: int = 0) -> PackedVector2Array:
+	var n_per := maxi(per_lot, 1)
 	var plaza_at := {}
 	for p in plazas:
 		plaza_at[p] = true
@@ -38,58 +40,38 @@ static func lamps(streets: Array, plazas: Array, is_river: Callable, is_water: C
 		if ai and aj:
 			if not (open_ok or _built_count(built, l, 1) >= 2):
 				continue
-			# Two opposite corners of the four (a hashed diagonal per intersection): a lamp at every corner would stitch the blocks into a light grid.
-			var diag := _h(lamp_seed, l.x, l.y) % 2
 			for sx in [-1.0, 1.0]:
 				for sy in [-1.0, 1.0]:
-					if (1 if sx * sy > 0.0 else 0) != diag:
-						continue
 					var qc: Vector2 = c + Vector2(sx, sy) * CURB
-					if _out(lamp_seed, qc):
-						continue
 					out[_key(qc)] = qc
 			continue
-		var along := l.y if ai else l.x
-		var line := l.x if ai else l.y
 		var lat := Vector2(1.0, 0.0) if ai else Vector2(0.0, 1.0)
 		var dir := Vector2(0.0, 1.0) if ai else Vector2(1.0, 0.0)
 		var bridge := bool(is_river.call(l.x, l.y))
-		var phase := _h(lamp_seed, line, 17) % sp
-		if posmod(along + phase, sp) != 0:
-			continue
-		var side := 1.0 if posmod((along + phase) / sp + _h(lamp_seed, line, 5), 2) == 0 else -1.0
-		var n_side := Vector2i(l.x + int(side * lat.x), l.y + int(side * lat.y))
-		var n_other := Vector2i(l.x - int(side * lat.x), l.y - int(side * lat.y))
 		if not open_ok and bridge and not _built_near(built, plaza_at, l, BRIDGE_REACH):
 			continue
-		if not open_ok and not bridge:
-			var b1 := built.has(n_side) or plaza_at.has(n_side)
-			var b2 := built.has(n_other) or plaza_at.has(n_other)
-			if not (b1 or b2):
+		for sd in [-1.0, 1.0]:
+			var nb := Vector2i(l.x + int(sd * lat.x), l.y + int(sd * lat.y))
+			if not open_ok and not bridge and not (built.has(nb) or plaza_at.has(nb)):
 				continue
-			# The lamp stands on the built side of the street when only one side is built.
-			if b2 and not b1:
-				side = -side
-		var jit := (_hf(lamp_seed, l.x, l.y, 3) - 0.5) * 2.0 * JITTER
-		# A bridge is part of its street: one kerb lamp, alternating sides, as on the street it carries (never a rail row, never a quay row).
-		var q2: Vector2 = c + lat * side * (RAIL if bridge else CURB) + dir * jit
-		if not _out(lamp_seed, q2):
-			out[_key(q2)] = q2
-	var psp := maxi(plaza_spacing, 1)
-	for p in plazas:
-		var pl: Vector2i = p
-		for d in DIRS:
-			var n := pl + d
-			if plaza_at.has(n) or bool(is_water.call(n.x, n.y)):
-				continue
-			# A plaza edge lamp only where a building stands beside it (an open plaza stays dark), and only sparsely.
-			if not open_ok and not built.has(n):
-				continue
-			var along2 := pl.y if d.x != 0 else pl.x
-			if posmod(along2, psp) != 0:
-				continue
-			var q3 := Vector2(pl.x + 0.5, pl.y + 0.5) + Vector2(d) * (0.5 - EDGE_IN)
-			if not _out(lamp_seed, q3):
+			for k in n_per:
+				var f := (float(k) + 0.5) / float(n_per) - 0.5
+				var q: Vector2 = c + lat * sd * (RAIL if bridge else CURB) + dir * f
+				out[_key(q)] = q
+	var psp := plaza_spacing
+	if psp > 0:
+		for p in plazas:
+			var pl: Vector2i = p
+			for d in DIRS:
+				var n := pl + d
+				if plaza_at.has(n) or bool(is_water.call(n.x, n.y)):
+					continue
+				if not open_ok and not built.has(n):
+					continue
+				var along2 := pl.y if d.x != 0 else pl.x
+				if posmod(along2, psp) != 0:
+					continue
+				var q3 := Vector2(pl.x + 0.5, pl.y + 0.5) + Vector2(d) * (0.5 - EDGE_IN)
 				out[_key(q3)] = q3
 	return _sorted(out)
 
@@ -125,8 +107,10 @@ static func merge(a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2
 
 
 ## The lamp texture for the post: one texel per `cell_bu` square over the lot rect `rect`, R / G = the lamp's position inside its texel (0..1), B = on (255).
-## One lamp per texel (a clash keeps the one that sorts first); A = the lamp's own intensity (INTENSITY_MIN..1, a seeded hash of its place). `lot_bu` is the lot size; `centre` the lot at the world origin (CityConfig.district_centre).
-static func image(lamp_lots: PackedVector2Array, rect: Rect2i, lot_bu: float, centre: Vector2, cell_bu: float, lamp_seed: int = 0, intensity_min: float = INTENSITY_MIN) -> Image:
+## One lamp per texel (a clash keeps the one that sorts first). A = the lamp's own brightness: a smooth seeded noise along the street (`intensity_min` .. 1, so the line varies from lamp to lamp without
+## speckle) times its street's scale (`street_scale`: lot -> 0..1, avenues bright, side streets dimmer) and an outage dip over a lot (`OUT_SHARE` of the lots dim to `OUT_DIM`, a gap in the line).
+## `lot_bu` is the lot size; `centre` the lot at the world origin (CityConfig.district_centre).
+static func image(lamp_lots: PackedVector2Array, rect: Rect2i, lot_bu: float, centre: Vector2, cell_bu: float, lamp_seed: int = 0, intensity_min: float = INTENSITY_MIN, street_scale: Dictionary = {}) -> Image:
 	var w := maxi(1, int(ceil(float(rect.size.x) * lot_bu / cell_bu)))
 	var h := maxi(1, int(ceil(float(rect.size.y) * lot_bu / cell_bu)))
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -139,7 +123,9 @@ static func image(lamp_lots: PackedVector2Array, rect: Rect2i, lot_bu: float, ce
 			continue
 		if img.get_pixel(cx, cy).b > 0.5:
 			continue
-		img.set_pixel(cx, cy, Color(wq.x / cell_bu - float(cx), wq.y / cell_bu - float(cy), 1.0, intensity(lamp_seed, q, intensity_min)))
+		var lot := Vector2i(floori(q.x), floori(q.y))
+		var sc: float = street_scale.get(lot, 1.0)
+		img.set_pixel(cx, cy, Color(wq.x / cell_bu - float(cx), wq.y / cell_bu - float(cy), 1.0, intensity(lamp_seed, q, intensity_min) * sc * (OUT_DIM if _out(lamp_seed, q) else 1.0)))
 	return img
 
 
@@ -156,14 +142,23 @@ static func _sorted(d: Dictionary) -> PackedVector2Array:
 	return out
 
 
-## The lamp at lot point `q`'s intensity (INTENSITY_MIN..1), a seeded hash of its place.
+## The lamp at lot point `q`'s brightness (`intensity_min`..1): value noise over the lot plane (a seeded hash on a 1.5-lot grid, smoothly blended), so neighbouring lamps along a street agree and the line drifts.
 static func intensity(lamp_seed: int, q: Vector2, intensity_min: float = INTENSITY_MIN) -> float:
-	return intensity_min + (1.0 - intensity_min) * _hf(lamp_seed, roundi(q.x * 8.0), roundi(q.y * 8.0), 9)
+	var p := q / NOISE_LOTS
+	var i0 := Vector2i(floori(p.x), floori(p.y))
+	var f := p - Vector2(i0)
+	f = f * f * (Vector2(3.0, 3.0) - 2.0 * f)
+	var a := _hf(lamp_seed, i0.x, i0.y, 9)
+	var b := _hf(lamp_seed, i0.x + 1, i0.y, 9)
+	var c := _hf(lamp_seed, i0.x, i0.y + 1, 9)
+	var d := _hf(lamp_seed, i0.x + 1, i0.y + 1, 9)
+	var v := lerpf(lerpf(a, b, f.x), lerpf(c, d, f.x), f.y)
+	return intensity_min + (1.0 - intensity_min) * v
 
 
-## True when the lamp at `q` is out (OUT_SHARE of them, by a seeded hash).
+## True when the lamp at `q` stands in an outage lot (OUT_SHARE of the lots, by a seeded hash): both kerbs of the lot dim together, a gap in the line.
 static func _out(lamp_seed: int, q: Vector2) -> bool:
-	return _hf(lamp_seed, roundi(q.x * 8.0), roundi(q.y * 8.0), 23) < OUT_SHARE
+	return _hf(lamp_seed, floori(q.x), floori(q.y), 23) < OUT_SHARE
 
 
 ## How many built lots lie within `r` lots (8-neighbourhood) of `l`.
