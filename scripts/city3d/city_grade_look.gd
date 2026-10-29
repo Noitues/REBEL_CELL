@@ -31,7 +31,7 @@ static func apply(post: ShaderMaterial, tier: int, city: CityConfig) -> void:
 	for k: StringName in u:
 		post.set_shader_parameter(k, u[k])
 	var v := city.map_veil.srgb_to_linear()
-	post.set_shader_parameter(&"g1_veil", Vector4(v.r, v.g, v.b, city.map_veil_alpha))
+	post.set_shader_parameter(&"g1_veil", Vector4(v.r, v.g, v.b, city.map_veil_alpha * config().veil_k))
 
 
 ## The ROUGHNESS value the water and the land past the city write so the post can tell them from the street (all are "not a building", under 0.5); 0 when the grade is off.

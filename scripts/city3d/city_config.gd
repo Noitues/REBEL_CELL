@@ -468,6 +468,15 @@ extends Resource
 @export var pocket_path_bu: float = 0.9
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
+## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
+@export var district_tints: Dictionary = {"halcyon": Color(0.20, 0.62, 0.66), "meridian": Color(0.72, 0.42, 0.24), "orbital": Color(0.26, 0.36, 0.95), "rebel_cell": Color(0.70, 0.22, 0.60), "": Color(0.45, 0.35, 0.80)}
+@export var district_tint_k: float = 0.3
+## Solace buildings (the blocks round the garden) are darkened so the park stays a dark void (no pale boxes).
+@export var solace_body_dark: float = 0.5
+@export var neon_body_dark: float = 0.4
+## Avenue traffic: dashes of tail / head light per avenue lot (count per kerb lane per lot) and their brightness.
+@export var avenue_traffic_per_lot: int = 2
+@export var avenue_traffic_gain: float = 1.6
 ## G1 round 14: the round-12 neon look (screen content, per-channel tone map, white-hot glow, bloom in the district colour) on (true) or the round-13 look (false); and the dithered glow (true) instead of the smooth additive gradients.
 @export var neon_r12: bool = true
 @export var neon_dither: bool = false
@@ -482,11 +491,11 @@ extends Resource
 @export var neon_holo_min_h: float = 30.0
 @export var neon_holo_share: float = 0.25
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
-@export var neon_spill_alpha: float = 1.0
+@export var neon_spill_alpha: float = 0.6
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
 @export var neon_haze_radius_lots: float = 5.0
 @export var neon_haze_gain: float = 0.16
-@export var neon_body_tint: float = 0.4
+@export var neon_body_tint: float = 0.15
 @export var neon_spill_len_bu: float = 14.0
 @export var neon_streak_alpha: float = 0.9
 @export var neon_cross_radius_lots: float = 4.5
@@ -496,7 +505,7 @@ extends Resource
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
-@export var neon_hotspots_per_terr: int = 2
+@export var neon_hotspots_per_terr: int = 3
 @export var neon_hotspot_min_traffic: float = 0.6
 @export var neon_hotspot_min_built: int = 9
 @export var neon_hotspot_sep_lots: float = 9.0
@@ -531,8 +540,8 @@ extends Resource
 @export var territory_tint: float = 0.28
 @export var roof_gain: float = 1.08
 ## Neon roof trim share and width (BU).
-@export var roof_trim_share: float = 0.42
-@export var roof_trim_bu: float = 0.22
+@export var roof_trim_share: float = 0.2
+@export var roof_trim_bu: float = 0.12
 ## Window grid (BU): pitch, size, first floor, lit share, brightness floor.
 @export var window_pitch: Vector2 = Vector2(1.6, 1.9)
 @export var window_size: Vector2 = Vector2(0.8, 0.7)
@@ -938,12 +947,12 @@ extends Resource
 @export var interchange_on: bool = true
 ## G1 round 10: traffic dashes on the elevated highways and their ramps: on, dash and gap length (BU), lane offset (share of the deck half width), dash width (share), tail-light and headlight colours.
 @export var traffic_on: bool = true
-@export var traffic_dash_bu: float = 1.6
-@export var traffic_gap_bu: float = 1.4
+@export var traffic_dash_bu: float = 2.2
+@export var traffic_gap_bu: float = 0.7
 @export var traffic_lane_share: float = 0.45
-@export var traffic_dash_width_share: float = 0.16
-@export var traffic_tail: Color = Color(1.0, 0.16, 0.07)
-@export var traffic_head: Color = Color(1.0, 0.96, 0.86)
+@export var traffic_dash_width_share: float = 0.28
+@export var traffic_tail: Color = Color(2.2, 0.28, 0.1)
+@export var traffic_head: Color = Color(2.2, 2.1, 1.9)
 @export var interchange_reach_bu: float = 30.0
 @export var interchange_min_sin: float = 0.42
 @export var interchange_snap_m: float = 160.0

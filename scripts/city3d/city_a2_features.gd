@@ -345,7 +345,7 @@ static func _traffic(ctx: _Ctx, glow: _Acc, pl: PackedVector2Array, lifts: Packe
 			var y1 := lerpf(lifts[k], lifts[k + 1], s1 / maxf(seg, 0.0001)) + cfg.lane_stroke_bu * 2.0
 			var p0 := a + d * ctx.metres(s0)
 			var p1 := a + d * ctx.metres(s1)
-			var br := lerpf(0.45, 1.0, CityMeshKit.hash01(seed_id, n, 71))
+			var br := lerpf(0.75, 1.0, CityMeshKit.hash01(seed_id, n, 71))
 			var lm := ctx.metres(lane)
 			var tail := cfg.traffic_tail * br
 			var head := cfg.traffic_head * br

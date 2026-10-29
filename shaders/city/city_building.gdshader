@@ -583,7 +583,7 @@ void fragment() {
 		// Neon roof trim in the building's ink: the rim of the roof fan.
 		float dist = (1.0 - v_rim) * v_half * v_inst.x;
 		float px = fwidth(v_rim) * v_half * v_inst.x;
-		float tw = max(trim_bu, px * trim_px_min);
+		float tw = max(trim_bu * mix(0.5, 1.5, hash1(vec3(v_inst.z * 17.0, 4.0, 9.0))), px * trim_px_min);
 		if (dist < tw) {
 			int ii = clamp(int(v_inst.y) - 1, 0, 15);
 			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * mix(1.0, trim_emit, look_blend);

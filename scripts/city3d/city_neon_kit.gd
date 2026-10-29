@@ -370,6 +370,28 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			for v: Vector2 in [c2 - dr * 0.5 + lt * sd * 0.42, c2 - dr * 0.5, c2 + dr * 0.5, c2 + dr * 0.5 + lt * sd * 0.42]:
 				pts2.append(CityIsoCamera.lot_to_world(cfg, v, gy2))
 			quads.append({"pts": pts2, "cols": [zero, amb, amb, zero], "phase": 0.0, "mode": 2})
+	# Avenue traffic: short tail-light (one lane) and headlight (the other) dashes along every avenue lot, positions hashed.
+	for s3: Dictionary in streets:
+		var ai3: bool = s3["along_i"]
+		var aj3: bool = s3["along_j"]
+		if ai3 == aj3 or float(s3["traffic"]) < 0.8 * max_tr:
+			continue
+		var l3: Vector2i = s3["lot"]
+		var c3 := Vector2(l3) + Vector2(0.5, 0.5)
+		var dr3 := Vector2(0, 1) if ai3 else Vector2(1, 0)
+		var lt3 := Vector2(1, 0) if ai3 else Vector2(0, 1)
+		var gy3b := float(ground.call(c3)) + 0.11
+		for k3 in cfg.avenue_traffic_per_lot:
+			for lane in 2:
+				var u3 := (float(k3) + CityMeshKit.hash01(l3.x * 7 + lane, l3.y * 13 + k3, SALT + 80)) / float(cfg.avenue_traffic_per_lot)
+				var a3 := c3 + dr3 * (u3 - 0.5) * 0.9 + lt3 * (0.13 if lane == 0 else -0.13)
+				var tc3: Color = Color(1.0, 0.18, 0.08) if lane == 0 else Color(1.0, 0.96, 0.85)
+				tc3 = tc3 * cfg.avenue_traffic_gain * lerpf(0.7, 1.0, CityMeshKit.hash01(l3.x, l3.y, SALT + 81 + lane))
+				tc3.a = 1.0
+				var p3: Array = []
+				for v3: Vector2 in [a3 - dr3 * 0.12 - lt3 * 0.025, a3 + dr3 * 0.12 - lt3 * 0.025, a3 + dr3 * 0.12 + lt3 * 0.025, a3 - dr3 * 0.12 + lt3 * 0.025]:
+					p3.append(CityIsoCamera.lot_to_world(cfg, v3, gy3b))
+				quads.append({"pts": p3, "cols": [tc3, tc3, tc3, tc3], "phase": 0.0, "mode": 0})
 	body_tints.clear()
 	for n3 in prisms.size():
 		var pr3: Dictionary = prisms[n3]

@@ -119,6 +119,8 @@ extends Resource
 @export var lamp_side_street_scale: float = 0.3
 ## G1 round 11: the global lamp brightness, and the low-rise scale: the lamps of a street whose surrounding buildings (mean roof height within `lamp_area_radius_lots` lots) are low keep `lamp_low_scale` of the core value, blending to 1 between the heights `lamp_area_h` (x low .. y high, BU).
 @export var lamp_global_gain: float = 0.75
+## G1 round 14: the share of the map veil kept (the mid-tone veil lift off the buildings; 1 = as before).
+@export var veil_k: float = 1.0
 @export var lamp_low_scale: float = 0.4
 ## G1 round 12: the scale in the dense tall core (it reads slightly brighter than the outskirts).
 @export var lamp_high_scale: float = 1.3
