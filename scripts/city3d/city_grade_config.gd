@@ -116,10 +116,12 @@ extends Resource
 @export var lamp_cell_bu: float = 3.0
 ## Kerb lamps per street lot per kerb (CityLampPlan; 2 = one per 3 BU: the lamps merge into a line), the brightness scale of the least busy street (avenues keep 1), and the sparse plaza-edge lamps (0 = none).
 @export var lamp_per_lot: int = 2
-@export var lamp_side_street_scale: float = 0.45
+@export var lamp_side_street_scale: float = 0.3
 ## G1 round 11: the global lamp brightness, and the low-rise scale: the lamps of a street whose surrounding buildings (mean roof height within `lamp_area_radius_lots` lots) are low keep `lamp_low_scale` of the core value, blending to 1 between the heights `lamp_area_h` (x low .. y high, BU).
 @export var lamp_global_gain: float = 0.75
 @export var lamp_low_scale: float = 0.4
+## G1 round 12: the scale in the dense tall core (it reads slightly brighter than the outskirts).
+@export var lamp_high_scale: float = 1.3
 @export var lamp_area_h: Vector2 = Vector2(14.0, 42.0)
 @export var lamp_area_radius_lots: int = 5
 ## G1 round 10: plaza-edge lamps stand every this many lots, and only beside a building. Each lamp's own intensity is a seeded value in lamp_intensity_min .. 1.

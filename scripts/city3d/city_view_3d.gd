@@ -1623,7 +1623,7 @@ func _build_lamps(m: CityModel) -> void:
 		var sl: Vector2i = st2["lot"]
 		var mh := float(mean_h.get(sl, 0.0))
 		# The surrounding buildings' mean height blends smoothly from the low-rise scale to 1 (never a hard edge).
-		var area := lerpf(gcfg.lamp_low_scale, 1.0, smoothstep(gcfg.lamp_area_h.x, gcfg.lamp_area_h.y, mh))
+		var area := lerpf(gcfg.lamp_low_scale, gcfg.lamp_high_scale, smoothstep(gcfg.lamp_area_h.x, gcfg.lamp_area_h.y, mh))
 		street_scale[sl] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0)) * area * gcfg.lamp_global_gain
 	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
 	var o := lot_world(Vector2(rect.position))
@@ -1786,6 +1786,17 @@ func _build_neon(m: CityModel) -> void:
 	neon.mesh = msh
 	neon.material_override = mat
 	neon.layers = 1 << (WORLD_LAYER - 1)
+	var hz := CityNeonKit.mesh(quads, true)
+	if hz != null:
+		var hm := ShaderMaterial.new()
+		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
+		var hi := MeshInstance3D.new()
+		hi.name = "NeonHaze"
+		hi.mesh = hz
+		hi.material_override = hm
+		hi.layers = 1 << (WORLD_LAYER - 1)
+		hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		neon.add_child(hi)
 	neon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_to_layer(&"props", neon)
 

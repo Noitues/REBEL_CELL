@@ -15,6 +15,8 @@ const WARM := Color(1.0, 0.60, 0.22)
 const COOL := Color(0.55, 0.88, 1.0)
 ## How far a wall's normal may point away from +x / +z and still count as seen.
 const FACING := 0.5
+## The body tint of every building inside a hotspot (prism key -> Color, alpha = strength), refreshed by `plan`; CityMeshKit.instance_buffer lerps the base colour toward it.
+static var body_tints: Dictionary = {}
 
 
 ## The hotspot lots: {"lot": Vector2i, "terr": String, "colours": Array[int] (palette indices, the hotspot's main pair first)}. Per territory the best `per_terr` busy intersections
@@ -193,8 +195,8 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			# Hotspot screens: emissive content in the shader (frame, scanlines, animated blocks), a halo on the wall, spill and a long streak on the street.
 			if spot >= 0 and wall_ok and h >= cfg.neon_screen_min_h and u2(key, e) < cfg.neon_screen_share:
 				var f := lerpf(0.34, 0.70, CityMeshKit.hash01(key, SALT + 8, e))
-				var sh2 := clampf(h * lerpf(0.18, 0.40, CityMeshKit.hash01(key, SALT + 9, e)), 5.0, 18.0)
-				var sw := lw * lerpf(0.8, 0.98, CityMeshKit.hash01(key, SALT + 10, e))
+				var sh2 := clampf(h * lerpf(0.26, 0.50, CityMeshKit.hash01(key, SALT + 9, e)), 7.0, 28.0)
+				var sw := lw * lerpf(0.9, 1.0, CityMeshKit.hash01(key, SALT + 10, e))
 				if CityMeshKit.hash01(key, SALT + 18, e) < cfg.neon_strip_share:
 					sw = lw * 0.16
 					sh2 = clampf(h * lerpf(0.4, 0.7, CityMeshKit.hash01(key, SALT + 19, e)), 8.0, 36.0)
@@ -258,16 +260,69 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			continue
 		var sh2k := CityShapeKit.pick(cfg, pr2)
 		var kind2 := -1 if sh2k.is_empty() else int(sh2k["kind"])
-		if not (kind2 in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND]) or CityMeshKit.hash01(key2, SALT + 13, 0) >= cfg.neon_roof_share:
+		if not (kind2 in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND, CityShapeKit.Kind.SLANT, CityShapeKit.Kind.L, CityShapeKit.Kind.T]) or CityMeshKit.hash01(key2, SALT + 13, 0) >= cfg.neon_roof_share:
 			continue
 		var col3 := _pick(h2, spots[sp2], CityMeshKit.hash01(key2, SALT + 14, 0))
 		var cc := (poly2[0] + poly2[1] + poly2[2] + poly2[3]) * 0.25
 		var ty := float(pr2["y0"]) + h2 + 0.12
-		var s2 := poly2[0].distance_to(poly2[1]) * 0.8 * float(pr2["taper"])
+		var s2 := poly2[0].distance_to(poly2[1]) * 1.0 * float(pr2["taper"])
 		var bc := col3 * cfg.neon_screen_gain
 		bc.a = 1.0
 		quads.append({"pts": [Vector3(cc.x - s2 * 0.5, ty, cc.y - s2 * 0.5), Vector3(cc.x + s2 * 0.5, ty, cc.y - s2 * 0.5), Vector3(cc.x + s2 * 0.5, ty, cc.y + s2 * 0.5), Vector3(cc.x - s2 * 0.5, ty, cc.y + s2 * 0.5)],
 			"cols": [bc, bc, bc, bc], "phase": CityMeshKit.hash01(key2, SALT + 15, 0), "mode": 1})
+	body_tints.clear()
+	for n3 in prisms.size():
+		var pr3: Dictionary = prisms[n3]
+		var cell3: Rect2i = pr3["cell"]
+		var cc_l := Vector2(cell3.position) + Vector2(cell3.size) * 0.5
+		var sp3 := hotspot_at(spots, cc_l, cfg.neon_hotspot_radius_lots)
+		if sp3 >= 0:
+			var d3 := cc_l.distance_to(Vector2(spots[sp3]["lot"]) + Vector2(0.5, 0.5)) / cfg.neon_hotspot_radius_lots
+			var tc := _pick(float(pr3["h"]), spots[sp3], CityMeshKit.hash01(int(pr3["key"]), SALT + 40, 0))
+			body_tints[int(pr3["key"])] = Color(tc.r, tc.g, tc.b, clampf(1.0 - d3, 0.0, 1.0))
+	for sp in spots:
+		var cl3 := Vector2(sp["lot"]) + Vector2(0.5, 0.5)
+		var gy3 := float(ground.call(cl3))
+		var cols3: Array = sp["colours"]
+		# A colour haze over the block: two additive fans (mode 3) in the hotspot's two main neon colours.
+		for lv in 2:
+			var hc: Color = PALETTE[cols3[lv]]
+			var hy := gy3 + 10.0 + 14.0 * float(lv)
+			var cen := CityIsoCamera.lot_to_world(cfg, cl3, hy)
+			var rad := cfg.neon_haze_radius_lots * (1.0 - 0.3 * float(lv))
+			var cc3 := Color(hc.r, hc.g, hc.b, 1.0) * cfg.neon_haze_gain
+			cc3.a = 1.0
+			var segs := 14
+			for k in segs:
+				var a0 := TAU * float(k) / float(segs)
+				var a1 := TAU * float(k + 1) / float(segs)
+				var p0 := CityIsoCamera.lot_to_world(cfg, cl3 + Vector2(cos(a0), sin(a0)) * rad, hy)
+				var p1 := CityIsoCamera.lot_to_world(cfg, cl3 + Vector2(cos(a1), sin(a1)) * rad, hy)
+				var kc := Color(0, 0, 0, 1)
+				quads.append({"pts": [cen, p0, p1, p1], "cols": [cc3, kc, kc, kc], "phase": 0.0, "mode": 3})
+		# Street trees at the crossing corners, lit from below (green glow under a dark crown).
+		for dx in [-0.5, 1.5]:
+			for dy in [-0.5, 1.5]:
+				var tl := Vector2(sp["lot"]) + Vector2(dx, dy)
+				var tg := float(ground.call(tl))
+				var tw := CityIsoCamera.lot_to_world(cfg, tl, tg)
+				var glow := Color(0.35, 1.0, 0.45, 0.85)
+				var gp: Array = []
+				for cc2 in [Vector2(-1.8, -1.8), Vector2(1.8, -1.8), Vector2(1.8, 1.8), Vector2(-1.8, 1.8)]:
+					gp.append(Vector3(tw.x + cc2.x, tw.y + 0.1, tw.z + cc2.y))
+				quads.append({"pts": gp, "cols": [glow, glow, glow, glow], "phase": 0.0, "mode": 2})
+				var crown := Color(0.12, 0.42, 0.16)
+				var lo := crown * 0.5
+				lo.a = 1.0
+				var hi := crown * 1.6
+				hi.a = 1.0
+				for k in 6:
+					var a0 := TAU * float(k) / 6.0
+					var a1 := TAU * float(k + 1) / 6.0
+					var q0 := Vector3(tw.x + cos(a0) * 1.5, tw.y + 1.0, tw.z + sin(a0) * 1.5)
+					var q1 := Vector3(tw.x + cos(a1) * 1.5, tw.y + 1.0, tw.z + sin(a1) * 1.5)
+					var ap := Vector3(tw.x, tw.y + 3.2, tw.z)
+					quads.append({"pts": [q0, q1, ap, ap], "cols": [lo, lo, hi, hi], "phase": 0.0, "mode": 0})
 	return quads
 
 
@@ -358,13 +413,17 @@ static func _wall_quad(a: Vector2, b: Vector2, nrm: Vector2, y0: float, y1: floa
 
 
 ## The neon mesh of `quads`: vertex colour = emission (alpha = coverage in the dithered mode), UV = (0..1 across, 0..1 up), UV2.x = the scroll phase, UV2.y = the mode (0 plain, 1 screen, 2 dithered glow).
-static func mesh(quads: Array[Dictionary]) -> ArrayMesh:
+static func mesh(quads: Array[Dictionary], haze: bool = false) -> ArrayMesh:
 	if quads.is_empty():
 		return null
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var any := false
 	for q: Dictionary in quads:
+		if (int(q["mode"]) == 3) != haze:
+			continue
+		any = true
 		var pts: Array = q["pts"]
 		var cols: Array = q["cols"]
 		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
@@ -374,4 +433,4 @@ static func mesh(quads: Array[Dictionary]) -> ArrayMesh:
 				st.set_uv2(Vector2(float(q["phase"]), float(q["mode"])))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(pts[i])
-	return st.commit()
+	return st.commit() if any else null

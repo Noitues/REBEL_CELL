@@ -7,7 +7,7 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
 uniform float scroll_speed = 0.35;
-uniform float screen_gain = 2.2;
+uniform float screen_gain = 1.7;
 uniform vec2 blocks = vec2(7.0, 4.0);
 uniform float block_depth = 0.55;
 uniform float scan_lines = 34.0;

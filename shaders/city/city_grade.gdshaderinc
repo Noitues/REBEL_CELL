@@ -125,6 +125,8 @@ uniform vec3 g1_ground = vec3(1.0);
 uniform vec3 g1_land = vec3(1.0);
 // The neon class tag (x), its tolerance (y) and a gain (z): the city's own neon (CityNeonKit) keeps its colour instead of the district's light recolour.
 uniform vec3 g1_neon = vec3(0.42, 0.03, 1.4);
+// Gain of the neon's reflection on the wet street (x the wet tap gain).
+uniform float g1_neon_wet = 3.0;
 uniform vec2 g1_darks = vec2(0.0, 0.38);
 // The promenade: colour multiplier on low shore land and the terrain heights (BU) it fades out between.
 uniform vec3 g1_shore_dark = vec3(1.0);
@@ -385,6 +387,11 @@ float g1_pink_of(vec3 a) {
 // The emitted (lit) colour of the scene at `tuv`, linear: what the wet street mirrors.
 vec3 g1_emis_at(vec2 tuv, vec3 lcol) {
 	vec3 a = g1_tonecurve(g1_in(textureLod(screen_tex, tuv, 0.0).rgb));
+	// The city's own neon (class tag) reflects in its own colour, long and bright: the hotspot's wet streaks.
+	float ntag = texture(nr_tex, tuv).w;
+	if (abs(ntag - g1_neon.x) < g1_neon.y) {
+		return to_lin(a) * g1_neon_wet;
+	}
 	float lb = dot(g1_tonecurve(g1_in(textureLod(screen_tex, tuv, g1_light_a.z).rgb)), G1_LUMW);
 	float lite = g1_lite_of(a, lb, g1_pink_of(a));
 	float v = max(max(a.r, a.g), a.b);

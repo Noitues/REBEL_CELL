@@ -665,6 +665,10 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 			buf[o] = v
 			o += 1
 		var col := base_color(cfg, pr)
+		var tn: Variant = CityNeonKit.body_tints.get(int(pr["key"]))
+		if tn != null:
+			var tcol: Color = tn
+			col = col.lerp(Color(tcol.r, tcol.g, tcol.b), cfg.neon_body_tint * tcol.a)
 		buf[o] = col.r
 		buf[o + 1] = col.g
 		buf[o + 2] = col.b

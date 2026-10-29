@@ -469,7 +469,11 @@ extends Resource
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
-@export var neon_spill_alpha: float = 0.9
+@export var neon_spill_alpha: float = 1.0
+## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
+@export var neon_haze_radius_lots: float = 5.0
+@export var neon_haze_gain: float = 0.16
+@export var neon_body_tint: float = 0.4
 @export var neon_spill_len_bu: float = 14.0
 @export var neon_streak_alpha: float = 0.9
 @export var neon_cross_radius_lots: float = 4.5
@@ -487,17 +491,17 @@ extends Resource
 @export var neon_store_share: float = 0.55
 @export var neon_store_h_bu: float = 2.4
 @export var neon_store_gain: float = 0.6
-@export var neon_screen_min_h: float = 26.0
-@export var neon_screen_share: float = 0.85
+@export var neon_screen_min_h: float = 18.0
+@export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
 @export var neon_screen_gain: float = 1.0
-@export var neon_roof_share: float = 0.5
+@export var neon_roof_share: float = 0.9
 @export var neon_streak_bu: float = 26.0
 @export var neon_streak_gain: float = 0.4
-@export var neon_crown_min_h: float = 50.0
-@export var neon_crown_share: float = 0.4
+@export var neon_crown_min_h: float = 40.0
+@export var neon_crown_share: float = 0.6
 @export var neon_crown_h_bu: float = 1.0
-@export var neon_crown_gain: float = 1.0
+@export var neon_crown_gain: float = 1.8
 @export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)
 @export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.32)
 @export var facet_normal_jitter: float = 0.12
