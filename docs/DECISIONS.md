@@ -10892,3 +10892,29 @@ Sim: `docs/design/v2/campaign_m9/` (selftest9 PASS, 24 checks; with no M9 lever 
    careful < okay < hungry order (11.8 / 10.0 / 11.7) and the fight-skill gap (good 9.9). Hungry still gets nothing
    measurable.
    - Not run: 25 / 75 % spend rows for the pick.
+
+## 2026-10-29 v2 critic round 8 (35/60; ceiling 49): text fixed, five changes put to the designer
+Scores by round: 34, 35, 35, 36, 38, 37, 38, 35. Review: `docs/design/_reviews/REVIEW_V2_R8.md`. The drop is in K and
+A: the M9 re-tune makes fight skill worth 0.1 points (good 9.9 vs okay 10.0), flattens risk (careful 11.8 / okay 10.0 /
+hungry 11.7), and leaves CITY LOST at 0.0 %, so every loss is a raid BREACH.
+1. **Fixed (text):**
+   - M9 numbers: deaths 0.9, raids 6.7, novice jack-out survival 25.6 %.
+   - The §2.10 / §11.5 tables are flagged as measured with Hold in the deck.
+   - The Rank 3 claim: players wait about 1.7 attempts for it.
+   - `play.py` / `census.md` live in `waves_e12/`.
+   - The `waves_tadj` tier table is stale; tiers come from §11.5 (the port agent was told).
+2. **Clarified:** selftest9 passed in `selftest9_skip8.txt`. The one FAIL in `selftest9_full_run1.txt` was a wrong
+   check (ROUTE b's first owned Site), fixed before the re-run; selftest8 passed in the full run.
+3. **Unverified (flagged):** in `combat9b.json`, netrun survival without jack out stays 85.3 % with Hold cut while
+   per-fight loss falls ×0.8. M9 says the planner spends the margin on Elites; the critic suspects the no-Hold pools.
+   It is re-checked when the port's bots (S3) replay the Hold-less deck.
+4. **Critic's 5 changes (not applied; put to the designer):**
+   1. Stars reveal sealed raid lines in PLAN, so fight skill reaches the raid (good ≥ 3 points below okay).
+   2. Make CITY LOST reachable (about 2-4 %, for example at 3 INFECTED held) or cut it; tighten DOSE supply.
+   3. Raid strength from Heat gained since the last raid, not the band; a hungry payoff (careful ≤ okay − 2 ≤
+      hungry − 4).
+   4. A failed breach queues a Core retaliation raid (≥ 20 % of losses from the breach, okay loss 10-15 %).
+   5. Cut concepts from about 85 to 65 or fewer: fold the Bloom gap into Heat, fix the rank-up pick (the refit always
+      wins), one effect per Exploit layer, and make the Safehouse / Proxy Relay raid effects matter or drop them.
+5. **Coordinator:** paper rounds stop here (designer: port after round 8). Whatever is adopted from item 4 lands as
+   port slice S9 (config and content, measured in the Godot sim).

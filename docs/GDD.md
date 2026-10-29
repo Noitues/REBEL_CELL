@@ -61,8 +61,9 @@ PROFILE (permanent): unlocks, ICE records
 
 ## 2. Combat: Shifting Waves
 
-The reference implementation is `docs/design/v2/waves_e12b/` (E12 rules; `waves_e11/` and E10 are kept as history): `sim.py` holds every number as a `E_*` knob, `play.py`
-is the prototype, and `census.md` has the skill-tier measurements. Port it to `scripts/core/` with tests (rules 1, 6).
+The reference implementation is `docs/design/v2/waves_e12b/` (E12 rules; `waves_e11/` and E10 are kept as history): `sim.py` holds every number as a `E_*` knob; the prototype `play.py`
+and the skill-tier `census.md` are in `waves_e12/`. The adopted Trigger reach is in `waves_tadj/sim.py`, but its tier table
+is stale: tiers come from §11.5. Port it to `scripts/core/` with tests (rules 1, 6).
 
 ### 2.1 The board
 - **The tower** is the operative's rig, at the center: **6 slices**, one per sector. It never turns on its own.
@@ -203,7 +204,8 @@ Router / Elite / Rack, mostly from the thinner deck (Hold swapped for a Nudge gi
   feature.
 
 ### 2.10 Damage sizing (designer bands, 2026-10-28)
-These are HP lost per T1 normal fight, as a share of run HP:
+These are HP lost per T1 normal fight, as a share of run HP (measured with the 14-card deck that still had Hold; the
+Hold cut, §2.7, lowers per-fight loss to about ×0.8, M9):
 
 | Tier | Share of run HP |
 |---|---|
@@ -328,7 +330,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a reclaim), or a claimed
   Exploit Site whose Exploit you no longer hold (a re-take run).
 - **Minimum winning path: 8 runs (a floor, designer 2026-10-29; M7: no policy wins in under 8, a careful rush wins in
-  exactly 8 about half the time, Heat 43 at the end):** no route may win faster, so speed runners cannot
+  exactly 8 about half the time, Heat 43 at the end; the M9 sim's fastest win is 10):** no route may win faster, so speed runners cannot
   cheese the campaign. It is not a pacing target. **Average campaign: about 15 runs.**
 
 ### 4.2 Netrun map
@@ -357,7 +359,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   run. One jack-out point (M9, designer "All five"; the layer-4 point is cut: it carried a third of the novice lift,
   novice survival 33.8 → 25.6 %, okay 87.9 → 87.1 %). They keep their build and
   everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
-  threshold is below 9 HP; under E12 it lifts novice survival from 10 % to 33 % and costs good and okay
+  threshold is below 9 HP; under E12 the two-point version lifted novice survival from 10 % to 33 % (25.6 % with the single layer-6 point, M9) and costs good and okay
   players 4-8 points of clears (M1, §2.10). A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
   planner), so the exit is a fallback, not a plan.
 - **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run anywhere else.
@@ -798,6 +800,9 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   netrun drawn from the T1 okay bank, 60 % of raids clean, half use a response; no COOL, Scrubber or events.
 
 ### 11.5 Scaling and growth levers
+(The tables below were measured with the 14-card deck that still had Hold; the Hold cut, §2.7, lowers per-fight loss
+to about ×0.8, M9.)
+
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
 draw as pips. The enemy design pass sets a table per tier. ICE and Heat pull the same levers, so all difficulty speaks
 one language.
@@ -859,7 +864,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
 - Fastest possible campaign: 8 runs (a floor). Average: about 15 runs, about 4 h.
-- About 3-4 raids on the old 8-run fast path and about 7.6 on average (M8): raids come every 13 Heat gained (§7.1); a MAJOR
+- About 3-4 raids on the old 8-run fast path and about 6.7 on average (M9; 7.6 in M8): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
 - **Campaign loss and length (M9 campaign sim with every 2026-10-29 rule and round 7's five changes; 1000 campaigns
@@ -867,11 +872,12 @@ The Genome Core's effects are placeholders until the enemy design pass.
   about 13.6 runs; careful 11.8 %, hungry 11.7 %, good (lookahead-2 fights) 9.9 %. Home is hit in 47 % of raids, clean
   24 %. The fastest win is 10 runs (the 8-run floor holds). Before the re-tune the five changes together dropped okay
   loss from 12.7 to 1.6 % (biggest easers: Hold → SET, Firewall Relays on T1 Sites, SPREAD). M8 for reference: okay
-  12.7 %, careful 11.1 < okay < hungry 14.5, good 7.8. Deaths are about 1.7 per campaign, failed breaches included; raids cause about 83 % of campaign loss.
+  12.7 %, careful 11.1 < okay < hungry 14.5, good 7.8. Deaths are about 0.9 per campaign, failed breaches included (M9; 1.7 in M8). Every M9 loss is BREACHED in a raid:
+  CITY LOST is 0.0 % in every mode, and a failed breach cannot lose the campaign.
 - **Breach survival** (T4 veteran, okay, 7-fight ladder): 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8).
 - **Still weak (§13.16):** with the five changes the raid is the only lever left that sets loss, and its re-tune
   erases the careful < okay < hungry order (careful ≈ hungry > okay) and the fight-skill gap (good ≈ okay); hungry
-  routing wins nothing measurable; Rank 3 never binds the breach (M8); COOL is about neutral.
+  routing wins nothing measurable; Rank 3 binds the breach mildly (players wait about 1.7 attempts per campaign for it, M9); COOL is about neutral.
 - **Home is hit in about half the raids** (M9 home gate: a typed sentry before home now answers a ROUTE type; 2
   sentries cover 2 of the 3 candidate types). Making sealed B a STREET would cut it to 34 % but is an extra rule.
 
@@ -906,7 +912,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 5. **Skill ceiling (E12 adopted 2026-10-29, overnight call):** Router Trigger reach is ring +2 only, the player sets
    next turn's step, and Router climaxes are at most 3 wide (§2.3, §2.7). E12b: lookahead-3 beats lookahead-2 by
    +2.5 points (se 1.05, n 70; seed blocks range -0.3 to +6.7, so the gap is real but thin). Elite and Racks keep
-   ring +1 reach. Still open: good-player survival (§2.10: 82.5 % without jack out, 88.4 % with; target near 100), novice 10 % (33 %
+   ring +1 reach. Still open: good-player survival (§2.10: 82.5 % without jack out, 88.4 % with; target near 100), novice 10 % (25.6 % with the M9 single jack-out point; it was 33 %
    with jack out; target 15-40), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
    E12's earlier +2.7 gap was mostly a planner that could see unrevealed sectors; the fixed planner is in waves_e12b.
 6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
