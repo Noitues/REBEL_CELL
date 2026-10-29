@@ -325,7 +325,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 |---|---|---|
 | Router | Fight | 0 |
 | Elite Router | Elite fight | +2 |
-| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
+| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 14 / 24 / 41 / 70 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 100 Cycles | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
@@ -351,7 +351,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - The campaign gains 10 + tier Heat.
 - **Completion:**
   - The operative returns to full HP and keeps their deck, Firmware and Daemons.
-  - Cycles convert to Schematics at 10:1.
+  - Cycles convert to Schematics at 40:1 (Racks are the Schematics source; Cycles are for the run's shops).
   - Rank +1 for street netruns, patrols and re-takes.
 - **Reclaim:** reclaiming a TAKEN Site is a single fight with tiny rewards and no Rank check. It counts toward the raid
   cadence.
@@ -386,7 +386,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   0.44 / 0.84 / 0.84; T4 HUNTED 1.08 / 1.59 / 1.59. PURGE at T3-T4 needs 1.3-2.5.
 - **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
   maximum gap of 5000. The operative carries DOSEs taken from the defense deck at launch (up to 2) or bought at a
-  Mainframe; unspent ones return to the deck when the run ends, and a death loses them.
+  Mainframe. Unspent deck DOSEs return to the deck when the run ends; a Mainframe DOSE is run-only and is lost at
+  the end of the run; a death loses all of them.
 - **Exploit keys:**
   - Virus: all pace × 75 %;
   - Intel: fight-turn pace × 50 %, and it shows the exact gap at every node;
@@ -581,7 +582,7 @@ frequency and difficulty.
   - if 2 or more Sites were lost since the last raid, +1 INFECTED.
   - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
 - **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun, from
-  stars, and from Mainframe purchases brought home. Each one is spent once: at SPREAD (above), or carried into a netrun to
+  and stars (a Mainframe DOSE is run-only, §4.3). Each one is spent once: at SPREAD (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
 - **INFECTED cards ride into every netrun as Bug cards:** at launch the operative's combat deck gains one Bug per
@@ -729,16 +730,16 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 |---|---|---|---|
 | Cycles | Netrun | Fights, CACHE, events | In-run purchases |
 | RAM | Combat turn | 4 per turn, +1 per kill refund | Cards |
-| Schematics | Campaign | Server Racks, clean raid defenses, Cycles (10:1), Vault Terminals | Nodes, repairs, recruits, boosts, CLEAN, COOL, profile unlocks |
+| Schematics | Campaign | Server Racks, clean raid defenses, Cycles (40:1), Vault Terminals | Nodes, repairs, recruits, boosts, CLEAN, COOL, profile unlocks |
 | Heat | Campaign | §11.4 | Sinks |
 
 ### 11.2 Shop prices (Cycles)
-- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 100 (equal to CLEAN's 10 Schematics at the 10:1 rate, so buying one to bring home is a wash, not a discount).
+- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 100 (run-only: it pushes the Bloom back but never reaches the defense deck, so it cannot undercut CLEAN).
 - WORKSHOP: a tower slice for 60.
 - ICE 1-4 raise prices +10 % (§11.8).
 
 ### 11.3 Schematics
-- **Server Rack:** 10 / 17 / 29 / 50 by tier.
+- **Server Rack:** 14 / 24 / 41 / 70 by tier (×1.4, M4, with Cycles at 40:1).
 - **Clean raid defense:** 8 / 8 / 12 / 18 / 25 by Heat band.
 - **Costs:**
   - rookie 15;
@@ -832,17 +833,19 @@ The Genome Core's effects are placeholders until the enemy design pass.
 
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
-- **Campaign loss (M3 campaign sim, v2 raid model, 2000 campaigns, PURGE hit 25):** okay play loses about 15 % (BREACHED
-  9 %, CITY LOST 6 %), wins 72 %; careful loses about the same, hungry slightly more (18 %). With PURGE 43 okay lost 48 %.
-  The rate depends on the Schematics economy (assumed: half of all Cycles spent in shops; converting all of them cuts
-  okay losses to 13 % even at PURGE 43). Home is hit in about 3 raids of 4: the 2 sealed lines have distinct types and
-  2 sentries cannot cover both, so the ghost is the only home shield.
-- **Campaign length is a miss:** okay play needs about 45 netrun attempts to reach the breach (target about 24), and
-  14 % of campaigns stall at 80 (§13.15).
 - Fast campaign: 8 runs, about 2 h 15 min. Average: about 24 runs, about 6 h 35 min.
 - About 3-4 raids on the fast path and about 9 on average: raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
-  the next netrun's close). To be re-measured with the campaign simulator.
+  the next netrun's close).
+- **Campaign loss and length (M4 campaign sim, v2 raid model, 3000 campaigns; PURGE hit 25, breach 7 fights, Cycles
+  40:1, Racks ×1.4):** okay play needs about 25 netrun attempts to the breach (median 23-24; the fast path 8-12) and
+  loses 10-16 % of campaigns whether it spends 25, 50 or 75 % of its Cycles in shops. Careful play loses 8-11 %,
+  hungry 13-20 %, so routing risk shows in the outcome. Stalls are under 1 %.
+- **The intended path:** about 4 T1 Sites, the 3 T2 Exploit Sites and 2 T3 Sites, then the breach. Longer plans mostly
+  add reclaims (one per raid), which were 28 % of attempts at the old length.
+- **Home is hit in about 3 raids of 4** (two sealed lines of distinct types against 2 sentries). Kept: a third sentry
+  does not change it (the hand rarely holds a third matching GUARD), and making sealed B a STREET flattens okay vs
+  hungry. The ghost and patching are the home's answer.
 
 ### 11.8 ICE difficulty (20 cumulative levels; ICE 5 = the average-player tuning target)
 | ICE | Adds |
@@ -902,10 +905,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
     88 and 39 % touch 100 late; raids fast 3.5 / average 9.35 at R = 13. Still open: Bug-card deaths are not yet fed
     into the Heat model.
-15. **Campaign pacing and the economy (M3):** about 45 netrun attempts to the breach instead of 24, and loss rates hinge
-    on how many Cycles are spent rather than converted. Next: set the Schematics economy (conversion rate, shop
-    prices) and the Site plan length together, then re-run M3. Careful routing should lose less than okay; today it
-    does not.
+15. **Campaign pacing and the economy:** set (M4, §11.7). Still a model: Cycles spent do not strengthen the deck in the
+    sim, so the 75 %-spend loss is overstated; the intended path is a player plan, not a rule.
 
 ---
 

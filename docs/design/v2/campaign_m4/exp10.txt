@@ -1,0 +1,16 @@
+H_m3econ_plan432_r8_sp75 careful  loss  14.9 win  85.0 stall   0.1 att 19.2 med 18 noRc 14.5 fast 11 runs  20.6 raids  6.0 hh/raid 0.63 D 2.14 R 5.28
+H_m3econ_plan432_r8_sp75 plan     loss  21.2 win  78.4 stall   0.3 att 24.1 med 23 noRc 17.3 fast 12 runs  25.9 raids  8.5 hh/raid 0.72 D 3.07 R 7.58
+H_m3econ_plan432_r8_sp75 hungry   loss  25.0 win  74.6 stall   0.3 att 24.0 med 23 noRc 17.1 fast 12 runs  25.8 raids  8.6 hh/raid 0.72 D 3.06 R 7.66
+E_m3econ_plan432       careful  loss   8.8 win  91.0 stall   0.1 att 19.8 med 18 noRc 14.9 fast 11 runs  21.0 raids  6.0 hh/raid 0.63 D 2.15 R 5.35
+E_m3econ_plan432       plan     loss  10.7 win  88.8 stall   0.5 att 25.6 med 24 noRc 18.2 fast 12 runs  27.0 raids  8.8 hh/raid 0.73 D 3.09 R 7.88
+E_m3econ_plan432       hungry   loss  13.1 win  86.3 stall   0.5 att 25.6 med 24 noRc 18.1 fast 12 runs  26.9 raids  8.9 hh/raid 0.73 D 3.06 R 7.98
+G_pick_plan432_r8      careful  loss   5.2 win  94.7 stall   0.1 att 20.0 med 18 noRc 15.0 fast 11 runs  21.0 raids  6.0 hh/raid 0.63 D 2.10 R 5.35
+G_pick_plan432_r8      plan     loss   7.5 win  91.6 stall   0.8 att 26.1 med 24 noRc 18.6 fast 12 runs  27.3 raids  8.9 hh/raid 0.73 D 3.08 R 7.98
+G_pick_plan432_r8      hungry   loss   8.9 win  90.8 stall   0.4 att 26.1 med 24 noRc 18.5 fast 12 runs  27.0 raids  8.9 hh/raid 0.73 D 3.01 R 8.01
+J_m3econ_plan432_sp75  careful  loss  16.4 win  83.6 stall   0.0 att 19.1 med 18 noRc 14.4 fast 11 runs  20.6 raids  6.0 hh/raid 0.63 D 2.16 R 5.28
+J_m3econ_plan432_sp75  plan     loss  24.0 win  75.6 stall   0.3 att 24.1 med 23 noRc 17.2 fast 12 runs  25.9 raids  8.5 hh/raid 0.72 D 3.08 R 7.55
+J_m3econ_plan432_sp75  hungry   loss  28.8 win  71.1 stall   0.1 att 23.6 med 23 noRc 16.9 fast 12 runs  25.5 raids  8.6 hh/raid 0.72 D 3.06 R 7.59
+I_m3econ_plan432_sp25  careful  loss   3.6 win  96.4 stall   0.0 att 20.0 med 18 noRc 15.0 fast 11 runs  20.8 raids  5.9 hh/raid 0.63 D 2.04 R 5.28
+I_m3econ_plan432_sp25  plan     loss   4.6 win  94.5 stall   0.9 att 26.5 med 24 noRc 18.9 fast 12 runs  27.6 raids  8.9 hh/raid 0.73 D 3.05 R 8.07
+I_m3econ_plan432_sp25  hungry   loss   5.3 win  93.9 stall   0.8 att 26.6 med 24 noRc 18.8 fast 12 runs  27.6 raids  9.0 hh/raid 0.73 D 3.02 R 8.16
+done 113s

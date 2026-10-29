@@ -10678,3 +10678,16 @@ on 300 raids). Calls made under the designer's "make a choice and proceed":
    - Loss rates hinge on the Schematics economy (how many Cycles are spent in shops vs converted).
    - Home is hit in about 3 raids of 4 by structure: 2 sealed lines of distinct types against 2 sentries. I kept that
      for now. The next lever to try is a third sentry or a sealed line that cannot be a ROUTE.
+
+## 2026-10-29 Campaign pacing and economy set (M4)
+Source: `docs/design/v2/campaign_m4/` (the M3 sim with two policy fixes; 25 new checks pass). Calls made:
+1. **Economy:** Cycles convert to Schematics at 40:1 (was 10:1), and Rack Schematics are ×1.4 (14 / 24 / 41 / 70).
+   Okay play then loses 10-16 % of campaigns whether it spends 25, 50 or 75 % of its Cycles in shops (at 10:1 the
+   range was 5-24 %). Careful 8-11 % < okay < hungry 13-20 %.
+2. **The intended path is about 4 T1, the 3 T2 Exploit Sites and 2 T3 Sites:** about 25 attempts to the breach (median
+   23-24), which meets the 24 target. Most of the old 45 was reclaims (one per raid) and sim stalls; the stalls were
+   a reclaim-order bug and are now under 1 %.
+3. **A Mainframe DOSE is run-only:** it pushes the Bloom back but never reaches the defense deck. At 40:1 a 100-Cycle
+   DOSE would otherwise undercut CLEAN.
+4. **Home coverage unchanged:** home is still hit in about 3 raids of 4. A third sentry doesn't help, and making sealed
+   B a STREET flattens risk. Rank gating is not binding (Rank 3 by about attempt 9).
