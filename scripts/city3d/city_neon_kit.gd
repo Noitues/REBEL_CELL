@@ -539,6 +539,29 @@ static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dic
 	return out
 
 
+## Round 25: warm light pooling on the streets of the amber art districts (kinds in `kinds`): one soft ground fan per street lot whose district kind is warm, so lit streets light the gaps between the blocks. Street lots only; no "cat", so the placement audit leaves them out.
+static func warm_street_pools(cfg: CityConfig, streets: Array, ground: Callable, city_seed: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not cfg.art_district_on or cfg.art_street_glow <= 0.0:
+		return out
+	for st: Dictionary in streets:
+		var l: Vector2i = st["lot"]
+		var c := Vector2(l) + Vector2(0.5, 0.5)
+		var k := CityArtDistricts.kind_of(cfg, city_seed, c)
+		var w := 0.0
+		if k == 2:
+			w = 1.0
+		elif k == CityArtDistricts.feather_kind(cfg):
+			w = 0.4
+		if w <= 0.0:
+			continue
+		var h := CityMeshKit.hash01(l.x, l.y, SALT + 91)
+		var col := Color(1.0, 0.5, 0.1) * (cfg.art_street_glow * w * lerpf(0.6, 1.0, h))
+		col.a = 1.0
+		out.append_array(_ground_fan(cfg, c, cfg.art_street_radius_lots, float(ground.call(c)) + 0.14, col))
+	return out
+
+
 ## A ground glow of `radius` lots round lot point `at` (flat, at height `gy`).
 static func _ground_fan(cfg: CityConfig, at: Vector2, radius: float, gy: float, col: Color) -> Array[Dictionary]:
 	var ring: Array[Vector3] = []

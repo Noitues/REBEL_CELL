@@ -1786,6 +1786,8 @@ func _build_neon(m: CityModel) -> void:
 	for pz: Dictionary in m.plazas:
 		plaza_lots.append(pz["lot"])
 	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
+	if art_look:
+		quads.append_array(CityNeonKit.warm_street_pools(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed))
 	neon_quads = quads.size()
 	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:
