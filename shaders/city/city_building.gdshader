@@ -42,6 +42,10 @@ uniform vec3 terr_colors[5];
 uniform float art_on = 0.0;
 uniform vec4 art_tint[9];
 uniform float art_gain[9];
+uniform float art_share[9];
+uniform float art_base = 0.0;
+uniform float art_body_cap = 10.0;
+uniform float art_wallk[9];
 uniform vec2 art_edge = vec2(0.35, 3.2);
 uniform float art_wall_emit = 0.0;
 uniform float terr_win_k = 0.0;
@@ -432,6 +436,7 @@ void fragment() {
 	if (look_blend > 0.0) {
 		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
 	}
+	body *= min(1.0, art_body_cap / max(max(body.r, max(body.g, body.b)), 1e-3));
 	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
 	int terr_code = int(floor((1.0 - COLOR.a) * 128.0 + 0.5));
 	int terr_i = terr_code % 8;
@@ -505,6 +510,9 @@ void fragment() {
 			}
 		}
 		float L = length(v_edge);
+		if (art_i == 2 && look_blend > 0.0) {
+			em += vec3(1.0, 0.55, 0.18) * art_base * (1.0 - smoothstep(0.0, 9.0, z));
+		}
 		if (art_i == 8 && look_blend > 0.0 && L > 0.5) {
 			// A white-hot tower: its vertical corner edges are lit.
 			float ea8 = dot(v_world - v_corner, v_edge / L);
@@ -557,6 +565,9 @@ void fragment() {
 					if (hot) {
 						share = max(share, win_hot_lit);
 					}
+				}
+				if (art_i > 0) {
+					share = min(share * art_share[art_i], 1.0);
 				}
 				if (art_i == 8) {
 					share = 1.0;
@@ -709,7 +720,7 @@ void fragment() {
 	ALBEDO = base;
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 spill = toon_spill(v_world, nw, ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
-	vec3 art_wall = art_i > 0 ? art_tint[art_i].rgb * art_tint[art_i].a * art_gain[art_i] * art_wall_emit : vec3(0.0);
+	vec3 art_wall = art_i > 0 ? art_tint[art_i].rgb * art_tint[art_i].a * art_gain[art_i] * art_wall_emit * art_wallk[art_i] : vec3(0.0);
 	EMISSION = (em + base * spill * spill_gain + terr_c * terr_wall_emit + art_wall) * emission_multiplier;
 	if (poche_face) {
 		// The open top of a cut building: its back faces show the near-black poche.

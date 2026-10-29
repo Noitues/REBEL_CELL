@@ -973,10 +973,13 @@ extends Resource
 @export var art_district_cell_lots: float = 26.0
 @export var art_district_jitter: float = 0.3
 @export var art_gap_half_lots: float = 0.38
-@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.60, 0.22, 0.85), Color(0.881, 0.241, 0.60, 0.6),
+@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.64, 0.14, 1.0), Color(0.881, 0.241, 0.60, 0.6),
 	Color(0.15, 0.95, 0.85, 0.85), Color(0.62, 0.42, 1.0, 0.7), Color(0.85, 0.92, 1.0, 0.6), Color(0.2, 0.25, 0.6, 0.6), Color(0.92, 0.96, 1.0, 0.9)])
-@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.08, 1.75, 1.5, 0.15, 0.10, 0.45, 0.06, 4.2])
-@export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.06, 0.10, 0.26, 0.75), Color(0.50, 0.26, 0.14, 0.7), Color(0.38, 0.157, 0.40, 0.6),
+## Round 22: per kind, the share of windows lit (x the building's own share) and the facade glow factor (x `art_wall_emit`).
+@export var art_district_share: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.7, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0])
+@export var art_district_wall: PackedFloat32Array = PackedFloat32Array([1.0, 0.5, 0.15, 0.25, 0.5, 0.5, 0.5, 0.0, 0.3])
+@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.08, 3.2, 1.5, 0.15, 0.10, 0.45, 0.06, 4.2])
+@export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.06, 0.10, 0.26, 0.75), Color(0.12, 0.09, 0.25, 0.8), Color(0.38, 0.157, 0.40, 0.6),
 	Color(0.06, 0.24, 0.27, 0.7), Color(0.18, 0.12, 0.40, 0.7), Color(0.18, 0.21, 0.30, 0.6), Color(0.05, 0.055, 0.12, 0.85), Color(0.70, 0.75, 0.90, 0.5)])
 ## The white-hot towers: how many, the lowest tower (BU), the least distance between two (lots); their lit edge width (BU) and emission.
 @export var art_tower_count: int = 100
@@ -986,12 +989,16 @@ extends Resource
 @export var art_edge_emit: float = 3.2
 ## The faint facade glow of an art district in its hue (x its window gain).
 @export var art_wall_emit: float = 0.08
+## Round 22: the warm district's storefront glow at the base of its buildings (emission strength; fades out over ~9 BU).
+@export var art_base_glow: float = 0.5
+## Round 22: the brightest channel a building body may have (the pale white-concrete family read as translucent pale pink columns under the lilac spill).
+@export var art_body_cap: float = 10.0
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
 ## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
 @export var hwy_lane_share: float = 0.5
 @export var hwy_stripe_offsets: Vector2 = Vector2(0.75, 1.4)
 @export var hwy_stripe_half_share: float = 0.22
-@export var hwy_tail: Color = Color(5.0, 0.3, 0.06)
+@export var hwy_tail: Color = Color(5.0, 0.10, 0.0)
 @export var hwy_head: Color = Color(4.8, 3.7, 2.4)
 @export var hwy_edge_half_bu: float = 0.14
 @export var hwy_edge: Dictionary = {&"ring": Color(2.4, 1.1, 0.25), &"motorway": Color(2.4, 0.38, 0.15), &"truck": Color(2.2, 1.0, 0.3)}
