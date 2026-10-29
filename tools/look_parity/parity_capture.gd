@@ -18,6 +18,7 @@ var _lot := Vector2(-99999.0, 0.0)
 var _hide: Array[String] = []
 var _dump_tree := false
 var _dump_prisms := false
+var _dump_mask := false
 var _lights_dump := false
 var _sun_k := -1.0
 var _mat_set: Array[String] = []
@@ -85,6 +86,8 @@ func _ready() -> void:
 			_mat_set.append(a.trim_prefix("--mat="))
 		elif a.begins_with("--light-off="):
 			_light_off.append(a.trim_prefix("--light-off="))
+		elif a == "--dump-mask":
+			_dump_mask = true
 		elif a == "--dump-prisms":
 			_dump_prisms = true
 		elif a == "--no-holo":
@@ -269,6 +272,25 @@ func _run() -> void:
 	for mv in _mat_set:
 		var mp := mv.split("=")
 		v._building_mat.set_shader_parameter(StringName(mp[0]), float(mp[1]))
+	if _dump_mask:
+		# Round 33 look-dev: every lot corner of the terrain rect with the plan's water flags (is_water / is_river) and the terrain height, projected to the screen.
+		var plan2 := CityPlan.for_seed(v.city_seed)
+		var ras2: CityA2Raster = plan2.a2
+		var tr2 := plan2.terrain.coarse_rect
+		var mrows: Array = []
+		for j in range(tr2.position.y, tr2.end.y, 2):
+			for i in range(tr2.position.x, tr2.end.x, 2):
+				var wp2 := v.lot_world(Vector2(i + 0.5, j + 0.5), 0.0)
+				var sp2 := v.project(wp2)
+				if sp2.x < -50 or sp2.x > 1970 or sp2.y < -50 or sp2.y > 1130:
+					continue
+				var fl := 0
+				if ras2 != null and tr2.has_point(Vector2i(i, j)):
+					fl = (1 if ras2.is_water(i, j) else 0) + (2 if ras2.is_river(i, j) else 0)
+				mrows.append([snappedf(sp2.x, 0.1), snappedf(sp2.y, 0.1), fl, snappedf(plan2.terrain.height_at(i, j), 0.1)])
+		var mf := FileAccess.open(_out.path_join(_name + "_mask.json"), FileAccess.WRITE)
+		mf.store_string(JSON.stringify({"rows": mrows, "coarse": [tr2.position.x, tr2.position.y, tr2.size.x, tr2.size.y], "city_rect": [v.cfg.city_rect.position.x, v.cfg.city_rect.position.y, v.cfg.city_rect.size.x, v.cfg.city_rect.size.y]}))
+		mf.close()
 	if _no_finish:
 		# Look-dev only: the 2D finish off, so the post output can be compared stage by stage with the plates Python (which finishes last).
 		city._view.material = null

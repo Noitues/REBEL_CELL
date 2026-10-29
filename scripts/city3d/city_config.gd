@@ -1000,6 +1000,7 @@ extends Resource
 ## Round 30: the open sea plane / void under the bay (deep water, not the land multiplier).
 ## Round 31: the seabed blue (display colour after the ground multiplier), the height under which the land blends to it and the blend span (BU).
 @export var r6_seabed_on: bool = true
+@export var r6_land_mul: Color = Color(0.55, 0.62, 0.55)
 @export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
 @export var r6_seabed_from: float = 3.0
 @export var r6_seabed_span: float = 2.0
