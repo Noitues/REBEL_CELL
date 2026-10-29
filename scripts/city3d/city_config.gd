@@ -502,7 +502,7 @@ extends Resource
 @export var neon_holo_min_h: float = 24.0
 @export var neon_holo_share: float = 0.85
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
-@export var neon_spill_alpha: float = 0.16
+@export var neon_spill_alpha: float = 0.08
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
 @export var neon_haze_radius_lots: float = 5.0
 @export var neon_haze_gain: float = 0.05
@@ -996,13 +996,14 @@ extends Resource
 @export var r6_ink_alpha: float = 0.8
 @export var r6_ink_depth: float = 3.0
 @export var r6_ink_wobble: float = 0.7
-@export var r6_ground_mul: Color = Color(0.21, 0.25, 0.19)
+@export var r6_ground_mul: Color = Color(0.9, 1.0, 0.85)
 ## Round 30: the open sea plane / void under the bay (deep water, not the land multiplier).
 ## Round 31: the seabed blue (display colour after the ground multiplier), the height under which the land blends to it and the blend span (BU).
 @export var r6_seabed_on: bool = true
 @export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
-@export var r6_seabed_from: float = 1.5
-@export var r6_seabed_span: float = 3.0
+@export var r6_seabed_from: float = 3.0
+@export var r6_seabed_span: float = 2.0
+@export var r6_ground_ramp: Array[Color] = [Color(0.14, 0.15, 0.13), Color(0.22, 0.24, 0.21), Color(0.34, 0.36, 0.32)]
 @export var r6_sea_mul: Color = Color(0.09, 0.30, 0.80)
 @export var r6_bloom: float = 0.3
 @export var r6_ramp: Array[Color] = [Color(0.16, 0.16, 0.34), Color(0.42, 0.40, 0.60), Color(0.80, 0.76, 0.92)]

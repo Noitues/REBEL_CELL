@@ -317,6 +317,11 @@ func set_night_share(n: float, day: Dictionary) -> void:
 			if m != null:
 				(m as ShaderMaterial).set_shader_parameter(names[k], Vector3(col.r, col.g, col.b))
 	if art_look and cfg.corp_color_on and cfg.r6_look:
+		for gm6: ShaderMaterial in [_ground_mat, _lane_mat, _outer_mat]:
+			if gm6 != null:
+				for k8 in 3:
+					gm6.set_shader_parameter(names[k8], Vector3(cfg.r6_ground_ramp[k8].r, cfg.r6_ground_ramp[k8].g, cfg.r6_ground_ramp[k8].b))  # round 32: a neutral ramp for the ground (the violet building ramp tinted it)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
 		for k6 in 3:
 			_building_mat.set_shader_parameter(names[k6], Vector3(cfg.r6_ramp[k6].r, cfg.r6_ramp[k6].g, cfg.r6_ramp[k6].b))  # round 28: three hard bands, light enough to read as muted concrete
 	if _compound_aaa.is_empty():
@@ -870,6 +875,10 @@ func _whole_building() -> void:
 		_post.set_shader_parameter(&"ink_alpha", cfg.r6_ink_alpha)
 		_post.set_shader_parameter(&"ink_depth_edge", cfg.r6_ink_depth)
 		_post.set_shader_parameter(&"ink_wobble_px", cfg.r6_ink_wobble)
+		for gm: ShaderMaterial in [_ground_mat, _outer_mat]:
+			if gm != null:
+				for k7 in 3:
+					gm.set_shader_parameter([&"ramp_shadow", &"ramp_mid", &"ramp_lit"][k7], Vector3(cfg.r6_ground_ramp[k7].r, cfg.r6_ground_ramp[k7].g, cfg.r6_ground_ramp[k7].b))  # round 32: a neutral ramp (the violet building ramp tinted the ground)
 		if _ground_mat != null:
 			_ground_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_ground_mul.r, cfg.r6_ground_mul.g, cfg.r6_ground_mul.b))
 		if _outer_mat != null:
