@@ -10355,3 +10355,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   6. **Fiction:** a fight is Solace's ICE answering the operative's intrusion in waves against their rig. The operative is still the intruder; the review flagged this framing.
   7. **Scaling:** tier scaling for Waves comes through content (lineups, counts, pre-grown waves), not pip multipliers. The enemy design pass sets it.
 - **Pending the E11 netrun census:** run HP, the lineup length (4-5 turns per fight), the 0-RAM card prices, the elite and Rack lineups, and the REST heal (about 30 %; config still says 35).
+
+## 2026-10-28 GDD v2: designer accepts the coordinator calls; content levers and critic scope
+- **Ruling:** the designer accepts all seven calls in the "GDD v2.0 draft" entry.
+- **Levers:** tier scaling, rank and build diversity keep their future levers in the structure, with no content yet, so
+  that campaign growth and build diversity have room to happen.
+  - GDD §5.3 rank levers;
+  - GDD §6.4 build diversity levers;
+  - GDD §11.5 scaling and campaign growth levers.
+- **Critic scope:** critic passes on game-v2 refine the structure; they do not create content. Thin depth, diversity and
+  abilities are deliberate. Every critic brief says so, and asks the critic to judge whether the levers exist and are
+  wired, not how much content uses them. `docs/design/FULL_GAME_CRITIC_PROMPT.md` now carries that note.

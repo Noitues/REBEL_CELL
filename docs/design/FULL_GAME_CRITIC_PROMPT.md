@@ -47,6 +47,20 @@ measured numbers; ignore every score and verdict in them.
 - **Player evidence:** `docs/playtest/` (PT-* reports, FEEDBACK and TRIAGE files) and `docs/playtest/claude/`. Treat
   these as player voice, not verdicts.
 
+## Scope: structure, not content (designer, 2026-10-28)
+This pass refines the structure that is already there; it is not a content pass. The vertical slice is thin on
+purpose: one class (the Breaker), one corporation (Solace), a few unit kinds, a small card pool, and placeholder
+Firmware and Daemons. The point is to judge the core gameplay on its own.
+- **Do not** score thin depth, diversity or abilities as a flaw, and do not propose "add more content" as a fix.
+- **Do** judge whether the structure has the **levers** that future content will pull, and whether those levers are
+  wired into the rules:
+  - tier scaling;
+  - rank and veteran growth;
+  - build diversity (tower slices, Firmware, Daemons, cards, classes);
+  - campaign growth.
+
+  A missing or dead lever is a finding. An unused lever is not.
+
 ## What to judge
 Trace **one campaign's stakes chain** end to end, with numbers from the docs and sims:
 1. A fight's HP loss leads to the operative's HP across a netrun, then to operative death or a retreat, and so to

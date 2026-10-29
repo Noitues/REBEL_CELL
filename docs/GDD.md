@@ -367,6 +367,14 @@ These are HP lost per T1 normal fight, as a share of run HP:
 - Rank = netruns survived. Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons), and netrun tiers scale to match what they carry.
 - The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
+- **Rank levers (future content).** Each rank-up can grant one reward from a class's rank table. These levers exist
+  in the structure; their content comes later:
+  - an extra live Firmware socket;
+  - a tower slice refit, such as SHIELD to BULWARK;
+  - +1 run HP pip;
+  - an upgraded class passive;
+  - an upgraded station card, such as a GUARD that shields its Site for 2 beams.
+- **Stake:** a veteran's death loses tier access as well as the build. That is the roster stake.
 
 ### 5.4 Stationing & roster
 - **Stationing:** between netruns, a surviving operative can be stationed on a Safehouse instead of running. While
@@ -399,6 +407,22 @@ refund, soak, Brace, growth, the lineup, stars. Rule-breaking Daemons are expect
 - **Mainframes:** everything, for Cycles.
 - **WORKSHOPs:** tower slices.
 - **Server Racks:** a Daemon offer and Schematics.
+
+### 6.4 Build diversity levers (future content)
+The vertical ships a thin build on purpose. These are the axes that content will widen:
+
+| Lever | What varies | Where it is gained |
+|---|---|---|
+| Tower layout | Slice kinds (gun, shield, utility) and their order around the tower | Class (start), WORKSHOP, rank refits |
+| Slice kinds | New abilities, such as RAILGUN, THORN, DECOY, CACHE and future slices | WORKSHOP, Mainframe |
+| Firmware | One socket per slice: pips, shots, block, landing or Trigger riders | Fights, Mainframe, Racks |
+| Daemons | Run-wide rules on Waves hooks: Trigger, refund, soak, Brace, growth, lineup, stars | Racks, Mainframe, events |
+| Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Hold, Twist, Firewall, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
+| Class | Tower, starting deck, 1-2 exclusive cards, a passive on a Waves hook, a station card | Profile unlocks |
+| Star rewards | Each challenge names its reward type, so a player picks which build axis to fight for | Fights |
+
+A build is meant to lean toward one plan, such as turning the tower, bending the waves, Trigger chains or soaking.
+Rewards offer choices along these axes, not flat stat increases.
 
 ---
 
@@ -648,10 +672,31 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−7), Scrubber, and events.
 - **Targets:** a fast 5-run path crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
 
-### 11.5 Scaling
-- Enemy unit HP and hit scale per tier through content (lineups, unit counts, pre-grown waves), not by multiplying
-  pips. The enemy design pass sets the tables.
-- Rewards are base × 1.7^(tier−1).
+### 11.5 Scaling and growth levers
+Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
+draw as pips. The enemy design pass sets a table per tier. ICE and Heat pull the same levers, so all difficulty speaks
+one language.
+
+| Lever | How it scales | Already used by |
+|---|---|---|
+| Lineup length | More waves before the climax | Breach Exploit (−1), ICE 18 (+1) |
+| Wave density | Units per wave and the total width cap (normal 2 / 4; climax 3 / 6) | Opening wave |
+| Unit mix | Kind weights; new kinds per tier (each with one defense glyph) | — |
+| Pre-grown waves | Units enter with +N hit | Opening, Heat 50, ICE 7 |
+| Defenses | Shield pips, armor, ward; more units carrying them | Jammer, Payload, Adjuster |
+| Boss | Adjuster HP, strike values, ward, and how often it appears; the Genome Core's lineup | Elites, Racks |
+| Rotation schedule | The step mix ({0, +1, +2}, with harsher mixes at higher tiers) | — |
+| Player pressure | Hand size, RAM, Bug cards | ICE 11-12 |
+| Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
+
+Rewards are base × 1.7^(tier−1).
+
+**Campaign growth levers** (structure in place, content later):
+- **Territory:** node types and node upgrades. Node upgrades are live as sinks but have no raid effect yet.
+- **Sites:** Site objectives and Exploit kinds.
+- **Raid:** the Tide's defense deck, grown by assets, station cards and star DOSEs.
+- **Profile:** unlocks (classes, home variants, nodes).
+- **Difficulty:** the ICE ladder.
 
 ### 11.6 Exploits & the breach
 - **The breach:** it needs 3 Exploits and a Rank 3 operative. After one failed breach you can retry. If the retry fails
