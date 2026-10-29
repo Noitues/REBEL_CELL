@@ -52,8 +52,7 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 		_roads(ctx, acc)
 		_flyovers(ctx, acc)
 		_rails(ctx, acc)
-		if cfg.a2_walls_draw:
-			_walls(ctx, acc)
+		_walls(ctx, acc)
 		_port(ctx, acc)
 		_undercity(ctx, acc)
 		out["hidden"] = ctx.hidden
@@ -393,8 +392,9 @@ static func _walls(ctx: _Ctx, acc: Dictionary) -> void:
 			if open:
 				ctx.gates += 1
 				continue
-			_deck(ctx, acc["walls"], null, null, PackedVector2Array([a, b]), cfg.a2_wall_half_bu, cfg.a2_wall_h_bu, cfg.a2_wall_color,
-				Color.BLACK, 0.0, [] as Array[PackedVector2Array])
+			if cfg.a2_walls_draw:
+				_deck(ctx, acc["walls"], null, null, PackedVector2Array([a, b]), cfg.a2_wall_half_bu, cfg.a2_wall_h_bu, cfg.a2_wall_color,
+					Color.BLACK, 0.0, [] as Array[PackedVector2Array])
 	for c: Dictionary in ctx.a2.checkpoints:
 		var col := cfg.plaza.lerp(Palette.corp_color(c["district"]), cfg.territory_tint)
 		_box(ctx, acc["checkpoints"], c["position"], Vector2.RIGHT, cfg.a2_checkpoint_box, 0.0, col)
