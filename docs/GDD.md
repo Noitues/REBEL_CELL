@@ -128,7 +128,10 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 - **Armor:** each incoming hit is 1 less, so a gun shot (1) bounces. Armor is the reason to Trigger a Payload.
 - **Order for one hit:** armor and ward first, then shield pips, then HP.
 
-### 2.5 The Adjuster (optional boss)
+### 2.5 The Adjuster (the boss)
+- **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
+  route choice sees it). Heat 50 and ICE 7 raise that to 2 Routers in 3 (§4.4). A fight without it runs to the end of
+  its lineup.
 - **HP and cycle:** it has 10 HP and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
 - **Strike phase:** it is armored and strikes 2, then 3, on a printed sector.
 - **Ward:** while it lives, every unit covering its sector takes 1 less from each gun shot and Strike. A Trigger hit,
@@ -200,21 +203,23 @@ These are HP lost per T1 normal fight, as a share of run HP:
 
 - **Run HP: 30 pips.** A REST heals 30 % (9 pips).
 - **Lineups:** a normal fight is 4 waves (§2.3 climax). An **Elite** is the normal lineup with the Elite climax. A
-  **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster can appear in any of them.
-- **Reference netrun** (the census path): Router, Router, Elite, Router, REST, Server Rack.
+  **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster appears as in §2.5.
+- **Netruns are measured on generated maps** (the §4.2 shape; N1 census, 1000 netruns per cell): 4.6-6.8 fights per run.
 
-Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun survival with the REST):
+Measured per fight (E11 census, Adjuster in every fight; % of run HP) and netrun survival on generated maps (N1, the
+§2.5 Adjuster rule, REST, no jack out):
 
 | Tier (policy) | Normal | Elite | Rack | Band | Netrun survival |
 |---|---|---|---|---|---|
-| Best (lookahead-3 / rollouts) | 6.5 / 5.6 % | 10 % | 11 % | 0-3 % miss | 100 % |
-| Good (lookahead-2) | 6.4 % | 9 % | 18 % | 4-10 % ok | 100 % |
-| Okay (greedy) | 10.7 % | 16 % | 27 % | 8-15 % ok | 90 % |
-| Bad (novice) | 27.1 % | 28 % | 30 % | 12-25 % miss | 15 % |
+| Best (lookahead-3 / rollouts) | 6.5 / 5.6 % | 10 % | 11 % | 0-3 % miss | not run |
+| Good (lookahead-2) | 6.4 % (7.6 % N1) | 9 % | 18 % | 4-10 % ok | 84 % |
+| Okay (greedy) | 10.7 % (9.6 % N1) | 16 % | 27 % | 8-15 % ok | 84 % |
+| Bad (novice) | 27.1 % (22.3 % N1, ok) | 28 % | 30 % | 12-25 % | 11 %; 23 % with jack out |
 
 - Fights last 4.8 turns (normal) and 6 (Rack). Trigger is played on about 40 % of turns; every card on at least 4 %.
-- **Known misses:** the best tier cannot reach 0-3 % (deeper search ties lookahead-2, §13), and the novice loses
-  about twice what greedy does, partly from random soak picks. Both wait on the enemy design pass and onboarding.
+- Most good and okay deaths happen at the final Rack (its Adjuster). Jacking out (§4.2) is the safety valve.
+- **Known misses:** the best tier cannot reach 0-3 % (deeper search ties lookahead-2, §13); good-player survival on
+  generated maps is 84 % (target 85-100); novice survival is 11 % (23 % with jack out; target 15-40).
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
@@ -315,7 +320,10 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
   - A won fight pays Cycles: 15-25, or 30-40 for an elite, × 1.7^(tier−1).
   - It also offers a choice of 3 cards, plus any star rewards (§2.11).
   - 40 % of fights drop an asset, which is unbanked until a Rack capture or the end of the run.
-- **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run.
+- **Jack out:** right after capturing the layer-4 Server Rack, the operative may end the run. They keep their build and
+  everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
+  threshold is about 9 HP (one PATCH); at 1-8 HP a good player who pushes on dies about half the time.
+- **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run anywhere else.
   - The operative is lost for good, with everything unbanked: Cycles, cards, Firmware, Daemons and assets.
   - The campaign gains 10 + tier Heat.
 - **Completion:**
@@ -369,7 +377,8 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
   first raid after PURGE hits home for 43.
 - **Ongoing modifiers** (while at or above):
   - 25: elites are more frequent;
-  - 50: units enter grown +1 (this replaces "+1 resistance", which Waves has no use for).
+  - 50: the Adjuster runs 2 Routers in 3 instead of 1 (§2.5; greedy +11-18 % HP per normal fight by tier). This
+    replaces "units enter grown +1", measured inert.
 - **Heat also scales the Tide** (hand size, beams, home damage, rewards) and the Bloom's pace.
 
 ---
@@ -717,12 +726,26 @@ one language.
 | Lineup length | More waves before the climax | Breach Exploit (−1), ICE 18 (+1) |
 | Wave density | Units per wave and the total width cap (normal 2 / 4; climax 3 / 6) | Opening wave |
 | Unit mix | Kind weights; new kinds per tier (each with one defense glyph) | — |
-| Pre-grown waves | Units enter with +N hit | Opening, Heat 50, ICE 7 |
+| Pre-grown waves | Units enter with +N hit (measured inert at +1; kept as a lever for later kinds) | — |
 | Defenses | Shield pips, armor, ward; more units carrying them | Jammer, Payload, Adjuster |
-| Boss | Adjuster HP, strike values, ward, and how often it appears; the Genome Core's lineup | Elites, Racks |
+| Boss | Adjuster HP, strike values, ward, and how often it appears; the Genome Core's lineup | Elites, Racks, 1 Router in 3, Heat 50, ICE 7 |
 | Rotation schedule | The step mix ({0, +1, +2}, with harsher mixes at higher tiers) | — |
 | Player pressure | Hand size, RAM, Bug cards | ICE 11-12 |
 | Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
+
+**Combat tier table** (N1 census; greedy HP per normal fight with the starting deck, and generated-map survival):
+
+| Tier | Levers | Greedy pips per normal fight | Step | Greedy survival | Novice survival |
+|---|---|---|---|---|---|
+| T1 | E11 (normal climax 2 units, width 4) | 2.87 | — | 84 % | 11 % |
+| T2 | Normal climax 3 units, width 6, no Ring | 3.75 | ×1.31 | 80 % | 7 % |
+| T3 | T2 plus every wave 3 units, width 5 | 5.27 | ×1.41 | 61 % | 0 % |
+| T4 | T2 plus every wave 3 units, full ring | 7.18 | ×1.36 | 36 % | 0 % |
+
+- The steps are 31-41 % for a starting deck; the build is expected to close them (§6, unmeasured: the sim has no build
+  hooks). Lookahead-2 barely moves with tier (about +30 % at T4), so higher tiers widen the skill gap.
+- Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
+  untested.
 
 Rewards are base × 1.7^(tier−1).
 
@@ -756,7 +779,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 | ICE | Adds |
 |---|---|
 | 1-4 | Heat gain +10 %, one Heat-objective Site fewer, more elites, prices +10 % |
-| 6-9 | Heat sinks −15 %, units enter grown +1, death Heat +5, Genome Core +25 % HP |
+| 6-9 | Heat sinks −15 %, the Adjuster in 2 Routers in 3 (as Heat 50; stacks to every Router if both), death Heat +5, Genome Core +25 % HP |
 | 11-13 | A starting Bug card (0 RAM, drains 1 RAM, exhaust; a Mainframe can remove it), opening hand −1, repairs +25 % |
 | 16-18 | Exploits +5 Heat, PURGE at 90, the Genome Core gets one wave more |
 | 5, 10, 14, 15, 19, 20 | Reserved for Tide-side entries, set by the raid design pass |

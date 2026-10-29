@@ -1,0 +1,1970 @@
+{
+ "pools_base": {
+  "look": {
+   "N": {
+    "n": 40,
+    "lost": 2.4,
+    "pct": 8.0,
+    "sd": 2.59,
+    "zero": 28
+   },
+   "N-": {
+    "n": 40,
+    "lost": 2.2,
+    "pct": 7.3,
+    "sd": 2.55,
+    "zero": 32
+   },
+   "E": {
+    "n": 30,
+    "lost": 3.17,
+    "pct": 10.6,
+    "sd": 4.12,
+    "zero": 37
+   },
+   "E-": {
+    "n": 30,
+    "lost": 2.03,
+    "pct": 6.8,
+    "sd": 3.03,
+    "zero": 50
+   },
+   "R": {
+    "n": 30,
+    "lost": 6.53,
+    "pct": 21.8,
+    "sd": 7.01,
+    "zero": 27
+   },
+   "R-": {
+    "n": 30,
+    "lost": 2.47,
+    "pct": 8.2,
+    "sd": 4.14,
+    "zero": 60
+   }
+  },
+  "greedy": {
+   "N": {
+    "n": 150,
+    "lost": 3.52,
+    "pct": 11.7,
+    "sd": 3.39,
+    "zero": 20
+   },
+   "N-": {
+    "n": 150,
+    "lost": 2.55,
+    "pct": 8.5,
+    "sd": 2.38,
+    "zero": 23
+   },
+   "E": {
+    "n": 40,
+    "lost": 5.08,
+    "pct": 16.9,
+    "sd": 5.15,
+    "zero": 28
+   },
+   "E-": {
+    "n": 40,
+    "lost": 2.83,
+    "pct": 9.4,
+    "sd": 4.09,
+    "zero": 42
+   },
+   "R": {
+    "n": 40,
+    "lost": 8.85,
+    "pct": 29.5,
+    "sd": 8.18,
+    "zero": 15
+   },
+   "R-": {
+    "n": 40,
+    "lost": 3.2,
+    "pct": 10.7,
+    "sd": 4.18,
+    "zero": 38
+   }
+  },
+  "novice": {
+   "N": {
+    "n": 60,
+    "lost": 7.85,
+    "pct": 26.2,
+    "sd": 5.12,
+    "zero": 2
+   },
+   "N-": {
+    "n": 100,
+    "lost": 6.13,
+    "pct": 20.4,
+    "sd": 5.0,
+    "zero": 6
+   },
+   "E": {
+    "n": 40,
+    "lost": 9.85,
+    "pct": 32.8,
+    "sd": 6.34,
+    "zero": 0
+   },
+   "E-": {
+    "n": 40,
+    "lost": 7.35,
+    "pct": 24.5,
+    "sd": 7.22,
+    "zero": 8
+   },
+   "R": {
+    "n": 40,
+    "lost": 17.05,
+    "pct": 56.8,
+    "sd": 8.99,
+    "zero": 0
+   },
+   "R-": {
+    "n": 40,
+    "lost": 9.62,
+    "pct": 32.1,
+    "sd": 6.4,
+    "zero": 2
+   }
+  }
+ },
+ "t1": {
+  "look": {
+   "old": {
+    "n": 1000,
+    "survive": 97.8,
+    "clear": 97.8,
+    "extract": 0.0,
+    "died": 2.2,
+    "reach_final": 99.8,
+    "rack4": 0.0,
+    "fights": 5.0,
+    "hp_final_in": 27.0,
+    "hp_end": 21.2,
+    "hp_end_clear": 21.2,
+    "died_at": {
+     "R": 20,
+     "E": 0,
+     "K": 0,
+     "F": 0,
+     "N": 2,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 0
+   },
+   "gen": {
+    "n": 1000,
+    "survive": 84.0,
+    "clear": 84.0,
+    "extract": 0.0,
+    "died": 16.0,
+    "reach_final": 98.4,
+    "rack4": 64.8,
+    "fights": 6.21,
+    "hp_final_in": 17.3,
+    "hp_end": 13.6,
+    "hp_end_clear": 13.6,
+    "died_at": {
+     "R": 8,
+     "E": 6,
+     "K": 2,
+     "F": 144,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.45
+   },
+   "ci": [
+    80,
+    90
+   ],
+   "old_third": {
+    "n": 1000,
+    "survive": 95.6,
+    "clear": 95.6,
+    "extract": 0.0,
+    "died": 4.4,
+    "reach_final": 99.1,
+    "rack4": 0.0,
+    "fights": 4.99,
+    "hp_final_in": 27.3,
+    "hp_end": 21.5,
+    "hp_end_clear": 21.5,
+    "died_at": {
+     "R": 35,
+     "E": 3,
+     "K": 0,
+     "F": 0,
+     "N": 1,
+     "N-": 5,
+     "R-": 0
+    },
+    "normal_lost": 0
+   },
+   "gen_third": {
+    "n": 1000,
+    "survive": 83.5,
+    "clear": 83.5,
+    "extract": 0.0,
+    "died": 16.5,
+    "reach_final": 97.6,
+    "rack4": 64.2,
+    "fights": 6.21,
+    "hp_final_in": 17.6,
+    "hp_end": 13.9,
+    "hp_end_clear": 13.9,
+    "died_at": {
+     "R": 12,
+     "E": 7,
+     "K": 5,
+     "F": 141,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.3
+   }
+  },
+  "greedy": {
+   "old": {
+    "n": 1000,
+    "survive": 86.8,
+    "clear": 86.8,
+    "extract": 0.0,
+    "died": 13.2,
+    "reach_final": 95.0,
+    "rack4": 0.0,
+    "fights": 4.93,
+    "hp_final_in": 23.9,
+    "hp_end": 17.0,
+    "hp_end_clear": 17.0,
+    "died_at": {
+     "R": 82,
+     "E": 20,
+     "K": 0,
+     "F": 0,
+     "N": 30,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 0
+   },
+   "gen": {
+    "n": 1000,
+    "survive": 82.7,
+    "clear": 82.7,
+    "extract": 0.0,
+    "died": 17.3,
+    "reach_final": 96.4,
+    "rack4": 32.9,
+    "fights": 5.23,
+    "hp_final_in": 20.8,
+    "hp_end": 14.8,
+    "hp_end_clear": 14.8,
+    "died_at": {
+     "R": 8,
+     "E": 14,
+     "K": 14,
+     "F": 137,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 3.43
+   },
+   "ci": [
+    74,
+    86
+   ],
+   "old_third": {
+    "n": 1000,
+    "survive": 90.7,
+    "clear": 90.7,
+    "extract": 0.0,
+    "died": 9.3,
+    "reach_final": 97.9,
+    "rack4": 0.0,
+    "fights": 4.97,
+    "hp_final_in": 25.1,
+    "hp_end": 18.0,
+    "hp_end_clear": 18.0,
+    "died_at": {
+     "R": 72,
+     "E": 7,
+     "K": 0,
+     "F": 0,
+     "N": 6,
+     "N-": 8,
+     "R-": 0
+    },
+    "normal_lost": 0
+   },
+   "gen_third": {
+    "n": 1000,
+    "survive": 84.3,
+    "clear": 84.3,
+    "extract": 0.0,
+    "died": 15.7,
+    "reach_final": 98.2,
+    "rack4": 37.9,
+    "fights": 5.36,
+    "hp_final_in": 21.0,
+    "hp_end": 15.2,
+    "hp_end_clear": 15.2,
+    "died_at": {
+     "R": 1,
+     "E": 9,
+     "K": 8,
+     "F": 139,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.79
+   }
+  },
+  "novice": {
+   "old": {
+    "n": 1000,
+    "survive": 17.2,
+    "clear": 17.2,
+    "extract": 0.0,
+    "died": 82.8,
+    "reach_final": 38.9,
+    "rack4": 0.0,
+    "fights": 4.03,
+    "hp_final_in": 15.5,
+    "hp_end": 7.5,
+    "hp_end_clear": 7.5,
+    "died_at": {
+     "R": 217,
+     "E": 250,
+     "K": 0,
+     "F": 0,
+     "N": 361,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 0
+   },
+   "gen": {
+    "n": 1000,
+    "survive": 8.4,
+    "clear": 8.4,
+    "extract": 0.0,
+    "died": 91.6,
+    "reach_final": 34.7,
+    "rack4": 21.2,
+    "fights": 4.28,
+    "hp_final_in": 8.8,
+    "hp_end": 5.8,
+    "hp_end_clear": 5.8,
+    "died_at": {
+     "R": 319,
+     "E": 215,
+     "K": 119,
+     "F": 263,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 7.91
+   },
+   "ci": [
+    4,
+    11
+   ],
+   "old_third": {
+    "n": 1000,
+    "survive": 28.5,
+    "clear": 28.5,
+    "extract": 0.0,
+    "died": 71.5,
+    "reach_final": 52.4,
+    "rack4": 0.0,
+    "fights": 4.29,
+    "hp_final_in": 17.2,
+    "hp_end": 7.6,
+    "hp_end_clear": 7.6,
+    "died_at": {
+     "R": 239,
+     "E": 182,
+     "K": 0,
+     "F": 0,
+     "N": 128,
+     "N-": 166,
+     "R-": 0
+    },
+    "normal_lost": 0
+   },
+   "gen_third": {
+    "n": 1000,
+    "survive": 11.0,
+    "clear": 11.0,
+    "extract": 0.0,
+    "died": 89.0,
+    "reach_final": 41.9,
+    "rack4": 27.0,
+    "fights": 4.58,
+    "hp_final_in": 10.1,
+    "hp_end": 6.2,
+    "hp_end_clear": 6.2,
+    "died_at": {
+     "R": 243,
+     "E": 246,
+     "K": 92,
+     "F": 309,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.64
+   }
+  }
+ },
+ "t2": {
+  "look": {
+   "None": {
+    "n": 1000,
+    "survive": 83.5,
+    "clear": 83.5,
+    "extract": 0.0,
+    "died": 16.5,
+    "reach_final": 97.6,
+    "rack4": 64.2,
+    "fights": 6.21,
+    "hp_final_in": 17.6,
+    "hp_end": 13.9,
+    "hp_end_clear": 13.9,
+    "died_at": {
+     "R": 12,
+     "E": 7,
+     "K": 5,
+     "F": 141,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.3,
+    "ci": [
+     81,
+     92
+    ]
+   },
+   "6": {
+    "n": 1000,
+    "survive": 84.1,
+    "clear": 82.8,
+    "extract": 1.3,
+    "died": 15.9,
+    "reach_final": 96.7,
+    "rack4": 64.5,
+    "fights": 6.19,
+    "hp_final_in": 17.6,
+    "hp_end": 13.8,
+    "hp_end_clear": 14,
+    "died_at": {
+     "R": 8,
+     "E": 7,
+     "K": 5,
+     "F": 139,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.3,
+    "ci": [
+     82,
+     92
+    ]
+   },
+   "9": {
+    "n": 1000,
+    "survive": 84.6,
+    "clear": 81.4,
+    "extract": 3.2,
+    "died": 15.4,
+    "reach_final": 94.8,
+    "rack4": 64.6,
+    "fights": 6.16,
+    "hp_final_in": 17.7,
+    "hp_end": 13.7,
+    "hp_end_clear": 14.0,
+    "died_at": {
+     "R": 8,
+     "E": 7,
+     "K": 5,
+     "F": 134,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.3,
+    "ci": [
+     83,
+     92
+    ]
+   },
+   "12": {
+    "n": 1000,
+    "survive": 85.9,
+    "clear": 78.3,
+    "extract": 7.6,
+    "died": 14.1,
+    "reach_final": 90.7,
+    "rack4": 65.8,
+    "fights": 6.07,
+    "hp_final_in": 18.0,
+    "hp_end": 13.6,
+    "hp_end_clear": 14.2,
+    "died_at": {
+     "R": 8,
+     "E": 5,
+     "K": 4,
+     "F": 124,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.31,
+    "ci": [
+     84,
+     93
+    ]
+   },
+   "15": {
+    "n": 1000,
+    "survive": 87.6,
+    "clear": 74.7,
+    "extract": 12.9,
+    "died": 12.4,
+    "reach_final": 85.4,
+    "rack4": 66.0,
+    "fights": 5.95,
+    "hp_final_in": 18.2,
+    "hp_end": 13.7,
+    "hp_end_clear": 14.3,
+    "died_at": {
+     "R": 8,
+     "E": 5,
+     "K": 4,
+     "F": 107,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.31,
+    "ci": [
+     86,
+     94
+    ]
+   },
+   "18": {
+    "n": 1000,
+    "survive": 88.6,
+    "clear": 70.0,
+    "extract": 18.6,
+    "died": 11.4,
+    "reach_final": 79.8,
+    "rack4": 60.6,
+    "fights": 5.82,
+    "hp_final_in": 18.3,
+    "hp_end": 13.9,
+    "hp_end_clear": 14.3,
+    "died_at": {
+     "R": 8,
+     "E": 3,
+     "K": 5,
+     "F": 98,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.32,
+    "ci": [
+     85,
+     93
+    ]
+   },
+   "bands": {
+    "1-5": {
+     "n": 51,
+     "clear": 51,
+     "fights_left": 1.75,
+     "died": 49
+    },
+    "6-8": {
+     "n": 61,
+     "clear": 57,
+     "fights_left": 2.03,
+     "died": 43
+    },
+    "9-11": {
+     "n": 124,
+     "clear": 69,
+     "fights_left": 2.19,
+     "died": 31
+    },
+    "12-14": {
+     "n": 187,
+     "clear": 73,
+     "fights_left": 2.18,
+     "died": 27
+    },
+    "15-17": {
+     "n": 263,
+     "clear": 83,
+     "fights_left": 2.29,
+     "died": 17
+    },
+    "18-21": {
+     "n": 523,
+     "clear": 81,
+     "fights_left": 2.66,
+     "died": 19
+    },
+    "22-30": {
+     "n": 1446,
+     "clear": 91,
+     "fights_left": 2.77,
+     "died": 9
+    }
+   }
+  },
+  "greedy": {
+   "None": {
+    "n": 1000,
+    "survive": 84.3,
+    "clear": 84.3,
+    "extract": 0.0,
+    "died": 15.7,
+    "reach_final": 98.2,
+    "rack4": 37.9,
+    "fights": 5.36,
+    "hp_final_in": 21.0,
+    "hp_end": 15.2,
+    "hp_end_clear": 15.2,
+    "died_at": {
+     "R": 1,
+     "E": 9,
+     "K": 8,
+     "F": 139,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.79,
+    "ci": [
+     76,
+     88
+    ]
+   },
+   "6": {
+    "n": 1000,
+    "survive": 84.4,
+    "clear": 81.8,
+    "extract": 2.6,
+    "died": 15.6,
+    "reach_final": 94.7,
+    "rack4": 39.0,
+    "fights": 5.33,
+    "hp_final_in": 21.4,
+    "hp_end": 15.0,
+    "hp_end_clear": 15.4,
+    "died_at": {
+     "R": 0,
+     "E": 10,
+     "K": 17,
+     "F": 129,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.78,
+    "ci": [
+     76,
+     88
+    ]
+   },
+   "9": {
+    "n": 1000,
+    "survive": 84.9,
+    "clear": 79.0,
+    "extract": 5.9,
+    "died": 15.1,
+    "reach_final": 91.3,
+    "rack4": 41.1,
+    "fights": 5.28,
+    "hp_final_in": 21.4,
+    "hp_end": 14.7,
+    "hp_end_clear": 15.4,
+    "died_at": {
+     "R": 0,
+     "E": 8,
+     "K": 20,
+     "F": 123,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.79,
+    "ci": [
+     78,
+     88
+    ]
+   },
+   "12": {
+    "n": 1000,
+    "survive": 85.4,
+    "clear": 73.8,
+    "extract": 11.6,
+    "died": 14.6,
+    "reach_final": 85.4,
+    "rack4": 44.5,
+    "fights": 5.21,
+    "hp_final_in": 21.7,
+    "hp_end": 14.5,
+    "hp_end_clear": 15.7,
+    "died_at": {
+     "R": 0,
+     "E": 8,
+     "K": 22,
+     "F": 116,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.79,
+    "ci": [
+     79,
+     89
+    ]
+   },
+   "15": {
+    "n": 1000,
+    "survive": 85.8,
+    "clear": 65.6,
+    "extract": 20.2,
+    "died": 14.2,
+    "reach_final": 76.2,
+    "rack4": 50.1,
+    "fights": 5.09,
+    "hp_final_in": 21.5,
+    "hp_end": 14.0,
+    "hp_end_clear": 15.5,
+    "died_at": {
+     "R": 0,
+     "E": 9,
+     "K": 27,
+     "F": 106,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.83,
+    "ci": [
+     81,
+     90
+    ]
+   },
+   "18": {
+    "n": 1000,
+    "survive": 85.8,
+    "clear": 59.0,
+    "extract": 26.8,
+    "died": 14.2,
+    "reach_final": 69.6,
+    "rack4": 54.0,
+    "fights": 5.0,
+    "hp_final_in": 21.5,
+    "hp_end": 14.1,
+    "hp_end_clear": 15.6,
+    "died_at": {
+     "R": 1,
+     "E": 10,
+     "K": 25,
+     "F": 106,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.82,
+    "ci": [
+     80,
+     90
+    ]
+   },
+   "bands": {
+    "1-5": {
+     "n": 66,
+     "clear": 47,
+     "fights_left": 1.76,
+     "died": 53
+    },
+    "6-8": {
+     "n": 69,
+     "clear": 83,
+     "fights_left": 1.75,
+     "died": 17
+    },
+    "9-11": {
+     "n": 119,
+     "clear": 78,
+     "fights_left": 1.75,
+     "died": 22
+    },
+    "12-14": {
+     "n": 165,
+     "clear": 81,
+     "fights_left": 1.82,
+     "died": 19
+    },
+    "15-17": {
+     "n": 193,
+     "clear": 83,
+     "fights_left": 1.88,
+     "died": 17
+    },
+    "18-21": {
+     "n": 282,
+     "clear": 94,
+     "fights_left": 1.87,
+     "died": 6
+    },
+    "22-30": {
+     "n": 528,
+     "clear": 89,
+     "fights_left": 2.2,
+     "died": 11
+    }
+   }
+  },
+  "novice": {
+   "None": {
+    "n": 1000,
+    "survive": 11.0,
+    "clear": 11.0,
+    "extract": 0.0,
+    "died": 89.0,
+    "reach_final": 41.9,
+    "rack4": 27.0,
+    "fights": 4.58,
+    "hp_final_in": 10.1,
+    "hp_end": 6.2,
+    "hp_end_clear": 6.2,
+    "died_at": {
+     "R": 243,
+     "E": 246,
+     "K": 92,
+     "F": 309,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.64,
+    "ci": [
+     6,
+     16
+    ]
+   },
+   "6": {
+    "n": 1000,
+    "survive": 18.2,
+    "clear": 10.4,
+    "extract": 7.8,
+    "died": 81.8,
+    "reach_final": 37.7,
+    "rack4": 27.0,
+    "fights": 4.47,
+    "hp_final_in": 10.4,
+    "hp_end": 4.8,
+    "hp_end_clear": 6.3,
+    "died_at": {
+     "R": 227,
+     "E": 226,
+     "K": 92,
+     "F": 273,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.65,
+    "ci": [
+     13,
+     23
+    ]
+   },
+   "9": {
+    "n": 1000,
+    "survive": 23.0,
+    "clear": 9.8,
+    "extract": 13.2,
+    "died": 77.0,
+    "reach_final": 35.4,
+    "rack4": 27.0,
+    "fights": 4.39,
+    "hp_final_in": 10.6,
+    "hp_end": 5.4,
+    "hp_end_clear": 6.5,
+    "died_at": {
+     "R": 209,
+     "E": 213,
+     "K": 92,
+     "F": 256,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.65,
+    "ci": [
+     17,
+     28
+    ]
+   },
+   "12": {
+    "n": 1000,
+    "survive": 26.0,
+    "clear": 9.1,
+    "extract": 16.9,
+    "died": 74.0,
+    "reach_final": 33.4,
+    "rack4": 27.0,
+    "fights": 4.33,
+    "hp_final_in": 10.6,
+    "hp_end": 6.0,
+    "hp_end_clear": 6.5,
+    "died_at": {
+     "R": 197,
+     "E": 208,
+     "K": 92,
+     "F": 243,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.63,
+    "ci": [
+     22,
+     31
+    ]
+   },
+   "15": {
+    "n": 1000,
+    "survive": 30.2,
+    "clear": 8.2,
+    "extract": 22.0,
+    "died": 69.8,
+    "reach_final": 29.7,
+    "rack4": 27.0,
+    "fights": 4.22,
+    "hp_final_in": 10.6,
+    "hp_end": 7.2,
+    "hp_end_clear": 6.7,
+    "died_at": {
+     "R": 188,
+     "E": 203,
+     "K": 92,
+     "F": 215,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.64,
+    "ci": [
+     25,
+     33
+    ]
+   },
+   "18": {
+    "n": 1000,
+    "survive": 32.1,
+    "clear": 7.7,
+    "extract": 24.4,
+    "died": 67.9,
+    "reach_final": 27.8,
+    "rack4": 27.0,
+    "fights": 4.17,
+    "hp_final_in": 10.3,
+    "hp_end": 7.8,
+    "hp_end_clear": 6.5,
+    "died_at": {
+     "R": 185,
+     "E": 201,
+     "K": 92,
+     "F": 201,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.63,
+    "ci": [
+     27,
+     36
+    ]
+   },
+   "bands": {
+    "1-5": {
+     "n": 304,
+     "clear": 8,
+     "fights_left": 1.38,
+     "died": 92
+    },
+    "6-8": {
+     "n": 179,
+     "clear": 10,
+     "fights_left": 1.59,
+     "died": 90
+    },
+    "9-11": {
+     "n": 171,
+     "clear": 15,
+     "fights_left": 1.83,
+     "died": 85
+    },
+    "12-14": {
+     "n": 146,
+     "clear": 23,
+     "fights_left": 2.02,
+     "died": 77
+    },
+    "15-17": {
+     "n": 107,
+     "clear": 13,
+     "fights_left": 2.11,
+     "died": 87
+    },
+    "18-21": {
+     "n": 87,
+     "clear": 38,
+     "fights_left": 2.21,
+     "died": 62
+    },
+    "22-30": {
+     "n": 29,
+     "clear": 21,
+     "fights_left": 2.69,
+     "died": 79
+    }
+   }
+  }
+ },
+ "t3": {
+  "look": {
+   "all": {
+    "n": 1000,
+    "survive": 84.0,
+    "clear": 84.0,
+    "extract": 0.0,
+    "died": 16.0,
+    "reach_final": 98.4,
+    "rack4": 64.8,
+    "fights": 6.21,
+    "hp_final_in": 17.3,
+    "hp_end": 13.6,
+    "hp_end_clear": 13.6,
+    "died_at": {
+     "R": 8,
+     "E": 6,
+     "K": 2,
+     "F": 144,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.45,
+    "ci": [
+     80,
+     90
+    ],
+    "normal_pct": 8.0,
+    "fixed": {
+     "n": 1000,
+     "survive": 97.8,
+     "clear": 97.8,
+     "extract": 0.0,
+     "died": 2.2,
+     "reach_final": 99.8,
+     "rack4": 0.0,
+     "fights": 5.0,
+     "hp_final_in": 27.0,
+     "hp_end": 21.2,
+     "hp_end_clear": 21.2,
+     "died_at": {
+      "R": 20,
+      "E": 0,
+      "K": 0,
+      "F": 0,
+      "N": 2,
+      "N-": 0,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   },
+   "big": {
+    "n": 1000,
+    "survive": 83.8,
+    "clear": 83.8,
+    "extract": 0.0,
+    "died": 16.2,
+    "reach_final": 97.9,
+    "rack4": 64.8,
+    "fights": 6.22,
+    "hp_final_in": 17.5,
+    "hp_end": 13.9,
+    "hp_end_clear": 13.9,
+    "died_at": {
+     "R": 8,
+     "E": 9,
+     "K": 4,
+     "F": 141,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.26,
+    "ci": [
+     78,
+     91
+    ],
+    "normal_pct": 7.3,
+    "fixed": {
+     "n": 1000,
+     "survive": 98.5,
+     "clear": 98.5,
+     "extract": 0.0,
+     "died": 1.5,
+     "reach_final": 99.7,
+     "rack4": 0.0,
+     "fights": 5.0,
+     "hp_final_in": 27.3,
+     "hp_end": 21.4,
+     "hp_end_clear": 21.4,
+     "died_at": {
+      "R": 12,
+      "E": 0,
+      "K": 0,
+      "F": 0,
+      "N": 0,
+      "N-": 3,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   },
+   "third": {
+    "n": 1000,
+    "survive": 83.5,
+    "clear": 83.5,
+    "extract": 0.0,
+    "died": 16.5,
+    "reach_final": 97.6,
+    "rack4": 64.2,
+    "fights": 6.21,
+    "hp_final_in": 17.6,
+    "hp_end": 13.9,
+    "hp_end_clear": 13.9,
+    "died_at": {
+     "R": 12,
+     "E": 7,
+     "K": 5,
+     "F": 141,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.3,
+    "ci": [
+     77,
+     91
+    ],
+    "normal_pct": 7.6,
+    "fixed": {
+     "n": 1000,
+     "survive": 95.6,
+     "clear": 95.6,
+     "extract": 0.0,
+     "died": 4.4,
+     "reach_final": 99.1,
+     "rack4": 0.0,
+     "fights": 4.99,
+     "hp_final_in": 27.3,
+     "hp_end": 21.5,
+     "hp_end_clear": 21.5,
+     "died_at": {
+      "R": 35,
+      "E": 3,
+      "K": 0,
+      "F": 0,
+      "N": 1,
+      "N-": 5,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   }
+  },
+  "greedy": {
+   "all": {
+    "n": 1000,
+    "survive": 82.7,
+    "clear": 82.7,
+    "extract": 0.0,
+    "died": 17.3,
+    "reach_final": 96.4,
+    "rack4": 32.9,
+    "fights": 5.23,
+    "hp_final_in": 20.8,
+    "hp_end": 14.8,
+    "hp_end_clear": 14.8,
+    "died_at": {
+     "R": 8,
+     "E": 14,
+     "K": 14,
+     "F": 137,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 3.43,
+    "ci": [
+     74,
+     86
+    ],
+    "normal_pct": 11.7,
+    "fixed": {
+     "n": 1000,
+     "survive": 86.8,
+     "clear": 86.8,
+     "extract": 0.0,
+     "died": 13.2,
+     "reach_final": 95.0,
+     "rack4": 0.0,
+     "fights": 4.93,
+     "hp_final_in": 23.9,
+     "hp_end": 17.0,
+     "hp_end_clear": 17.0,
+     "died_at": {
+      "R": 82,
+      "E": 20,
+      "K": 0,
+      "F": 0,
+      "N": 30,
+      "N-": 0,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   },
+   "big": {
+    "n": 1000,
+    "survive": 85.9,
+    "clear": 85.9,
+    "extract": 0.0,
+    "died": 14.1,
+    "reach_final": 98.3,
+    "rack4": 37.7,
+    "fights": 5.41,
+    "hp_final_in": 21.3,
+    "hp_end": 15.1,
+    "hp_end_clear": 15.1,
+    "died_at": {
+     "R": 1,
+     "E": 6,
+     "K": 10,
+     "F": 124,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.53,
+    "ci": [
+     78,
+     90
+    ],
+    "normal_pct": 8.5,
+    "fixed": {
+     "n": 1000,
+     "survive": 91.8,
+     "clear": 91.8,
+     "extract": 0.0,
+     "died": 8.2,
+     "reach_final": 97.6,
+     "rack4": 0.0,
+     "fights": 4.97,
+     "hp_final_in": 25.6,
+     "hp_end": 18.1,
+     "hp_end_clear": 18.1,
+     "died_at": {
+      "R": 58,
+      "E": 3,
+      "K": 0,
+      "F": 0,
+      "N": 0,
+      "N-": 21,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   },
+   "third": {
+    "n": 1000,
+    "survive": 84.3,
+    "clear": 84.3,
+    "extract": 0.0,
+    "died": 15.7,
+    "reach_final": 98.2,
+    "rack4": 37.9,
+    "fights": 5.36,
+    "hp_final_in": 21.0,
+    "hp_end": 15.2,
+    "hp_end_clear": 15.2,
+    "died_at": {
+     "R": 1,
+     "E": 9,
+     "K": 8,
+     "F": 139,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 2.79,
+    "ci": [
+     76,
+     88
+    ],
+    "normal_pct": 9.6,
+    "fixed": {
+     "n": 1000,
+     "survive": 90.7,
+     "clear": 90.7,
+     "extract": 0.0,
+     "died": 9.3,
+     "reach_final": 97.9,
+     "rack4": 0.0,
+     "fights": 4.97,
+     "hp_final_in": 25.1,
+     "hp_end": 18.0,
+     "hp_end_clear": 18.0,
+     "died_at": {
+      "R": 72,
+      "E": 7,
+      "K": 0,
+      "F": 0,
+      "N": 6,
+      "N-": 8,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   }
+  },
+  "novice": {
+   "all": {
+    "n": 1000,
+    "survive": 8.4,
+    "clear": 8.4,
+    "extract": 0.0,
+    "died": 91.6,
+    "reach_final": 34.7,
+    "rack4": 21.2,
+    "fights": 4.28,
+    "hp_final_in": 8.8,
+    "hp_end": 5.8,
+    "hp_end_clear": 5.8,
+    "died_at": {
+     "R": 319,
+     "E": 215,
+     "K": 119,
+     "F": 263,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 7.91,
+    "ci": [
+     4,
+     11
+    ],
+    "normal_pct": 26.2,
+    "fixed": {
+     "n": 1000,
+     "survive": 17.2,
+     "clear": 17.2,
+     "extract": 0.0,
+     "died": 82.8,
+     "reach_final": 38.9,
+     "rack4": 0.0,
+     "fights": 4.03,
+     "hp_final_in": 15.5,
+     "hp_end": 7.5,
+     "hp_end_clear": 7.5,
+     "died_at": {
+      "R": 217,
+      "E": 250,
+      "K": 0,
+      "F": 0,
+      "N": 361,
+      "N-": 0,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   },
+   "big": {
+    "n": 1000,
+    "survive": 11.8,
+    "clear": 11.8,
+    "extract": 0.0,
+    "died": 88.2,
+    "reach_final": 46.6,
+    "rack4": 29.5,
+    "fights": 4.71,
+    "hp_final_in": 10.4,
+    "hp_end": 6.7,
+    "hp_end_clear": 6.7,
+    "died_at": {
+     "R": 206,
+     "E": 237,
+     "K": 91,
+     "F": 348,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.09,
+    "ci": [
+     7,
+     17
+    ],
+    "normal_pct": 20.4,
+    "fixed": {
+     "n": 1000,
+     "survive": 31.2,
+     "clear": 31.2,
+     "extract": 0.0,
+     "died": 68.8,
+     "reach_final": 58.4,
+     "rack4": 0.0,
+     "fights": 4.36,
+     "hp_final_in": 18.3,
+     "hp_end": 8.5,
+     "hp_end_clear": 8.5,
+     "died_at": {
+      "R": 272,
+      "E": 181,
+      "K": 0,
+      "F": 0,
+      "N": 0,
+      "N-": 235,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   },
+   "third": {
+    "n": 1000,
+    "survive": 11.0,
+    "clear": 11.0,
+    "extract": 0.0,
+    "died": 89.0,
+    "reach_final": 41.9,
+    "rack4": 27.0,
+    "fights": 4.58,
+    "hp_final_in": 10.1,
+    "hp_end": 6.2,
+    "hp_end_clear": 6.2,
+    "died_at": {
+     "R": 243,
+     "E": 246,
+     "K": 92,
+     "F": 309,
+     "N": 0,
+     "N-": 0,
+     "R-": 0
+    },
+    "normal_lost": 6.64,
+    "ci": [
+     6,
+     16
+    ],
+    "normal_pct": 22.3,
+    "fixed": {
+     "n": 1000,
+     "survive": 28.5,
+     "clear": 28.5,
+     "extract": 0.0,
+     "died": 71.5,
+     "reach_final": 52.4,
+     "rack4": 0.0,
+     "fights": 4.29,
+     "hp_final_in": 17.2,
+     "hp_end": 7.6,
+     "hp_end_clear": 7.6,
+     "died_at": {
+      "R": 239,
+      "E": 182,
+      "K": 0,
+      "F": 0,
+      "N": 128,
+      "N-": 166,
+      "R-": 0
+     },
+     "normal_lost": 0
+    }
+   }
+  }
+ },
+ "t4": {
+  "1": {
+   "levers": "E11: normal climax 2 units / width 4 / no Ring; waves of 2 units / width 4; 4 waves",
+   "look": {
+    "N": 2.4,
+    "Nm": 2.2,
+    "mix": 2.27,
+    "mix_pct": 7.6,
+    "n": [
+     40,
+     40
+    ],
+    "E": 3.17,
+    "R": 6.53,
+    "nE": 30,
+    "nR": 30,
+    "run": {
+     "survive": 83.5,
+     "fights": 6.21,
+     "rack4": 64.2,
+     "reach_final": 97.6,
+     "hp_final_in": 17.6,
+     "hp_end": 13.9
+    }
+   },
+   "greedy": {
+    "N": 3.52,
+    "Nm": 2.55,
+    "mix": 2.87,
+    "mix_pct": 9.6,
+    "n": [
+     150,
+     150
+    ],
+    "E": 5.08,
+    "R": 8.85,
+    "nE": 40,
+    "nR": 40,
+    "run": {
+     "survive": 84.3,
+     "fights": 5.36,
+     "rack4": 37.9,
+     "reach_final": 98.2,
+     "hp_final_in": 21.0,
+     "hp_end": 15.2
+    }
+   },
+   "novice": {
+    "N": 7.85,
+    "Nm": 6.13,
+    "mix": 6.7,
+    "mix_pct": 22.3,
+    "n": [
+     60,
+     100
+    ],
+    "E": 9.85,
+    "R": 17.05,
+    "nE": 40,
+    "nR": 40,
+    "run": {
+     "survive": 11.0,
+     "fights": 4.58,
+     "rack4": 27.0,
+     "reach_final": 41.9,
+     "hp_final_in": 10.1,
+     "hp_end": 6.2
+    }
+   }
+  },
+  "2": {
+   "levers": "normal climax 3 units / width 6, no Ring (E_NODEN=0,0,10,3,6,0); Elite / Rack as T1",
+   "look": {
+    "N": null,
+    "Nm": 2.83,
+    "mix": null,
+    "mix_pct": null,
+    "n": [
+     0,
+     12
+    ],
+    "E": 3.17,
+    "R": 6.53,
+    "nE": 30,
+    "nR": 30
+   },
+   "greedy": {
+    "N": 4.97,
+    "Nm": 3.15,
+    "mix": 3.75,
+    "mix_pct": 12.5,
+    "n": [
+     150,
+     150
+    ],
+    "E": 5.08,
+    "R": 8.85,
+    "nE": 40,
+    "nR": 40,
+    "run": {
+     "survive": 79.5,
+     "fights": 5.14,
+     "rack4": 33.8,
+     "reach_final": 95.5,
+     "hp_final_in": 20.6,
+     "hp_end": 15.2
+    }
+   },
+   "novice": {
+    "N": 10.62,
+    "Nm": 8.25,
+    "mix": 9.04,
+    "mix_pct": 30.1,
+    "n": [
+     40,
+     100
+    ],
+    "E": 9.85,
+    "R": 17.05,
+    "nE": 40,
+    "nR": 40,
+    "run": {
+     "survive": 7.1,
+     "fights": 4.02,
+     "rack4": 18.4,
+     "reach_final": 26.9,
+     "hp_final_in": 9.9,
+     "hp_end": 6.0
+    }
+   }
+  },
+  "3": {
+   "levers": "T2 + waves of 3 units / width 5 on every node (E_WU=3 E_WMAX=5)",
+   "look": {
+    "N": null,
+    "Nm": 2.75,
+    "mix": null,
+    "mix_pct": null,
+    "n": [
+     0,
+     12
+    ],
+    "E": null,
+    "R": null,
+    "nE": 0,
+    "nR": 0
+   },
+   "greedy": {
+    "N": 6.97,
+    "Nm": 4.42,
+    "mix": 5.27,
+    "mix_pct": 17.6,
+    "n": [
+     150,
+     150
+    ],
+    "E": 6.3,
+    "R": 13.27,
+    "nE": 30,
+    "nR": 30,
+    "run": {
+     "survive": 60.5,
+     "fights": 4.51,
+     "rack4": 23.0,
+     "reach_final": 84.3,
+     "hp_final_in": 20.0,
+     "hp_end": 12.7
+    }
+   },
+   "novice": {
+    "N": 17.45,
+    "Nm": 12.85,
+    "mix": 14.38,
+    "mix_pct": 47.9,
+    "n": [
+     40,
+     100
+    ],
+    "E": 16.3,
+    "R": 27.4,
+    "nE": 30,
+    "nR": 30,
+    "run": {
+     "survive": 0.4,
+     "fights": 2.71,
+     "rack4": 3.8,
+     "reach_final": 4.9,
+     "hp_final_in": 8.8,
+     "hp_end": 5.5
+    }
+   }
+  },
+  "4": {
+   "levers": "T2 + waves of 3 units / full ring on every node (E_WU=3 E_WMAX=6)",
+   "look": {
+    "N": null,
+    "Nm": 2.9,
+    "mix": null,
+    "mix_pct": null,
+    "n": [
+     0,
+     10
+    ],
+    "E": null,
+    "R": null,
+    "nE": 0,
+    "nR": 0
+   },
+   "greedy": {
+    "N": 9.73,
+    "Nm": 5.9,
+    "mix": 7.18,
+    "mix_pct": 23.9,
+    "n": [
+     60,
+     120
+    ],
+    "E": 10.64,
+    "R": 16.04,
+    "nE": 25,
+    "nR": 25,
+    "run": {
+     "survive": 35.9,
+     "fights": 3.91,
+     "rack4": 15.2,
+     "reach_final": 61.3,
+     "hp_final_in": 18.0,
+     "hp_end": 11.7
+    }
+   },
+   "novice": {
+    "N": 21.87,
+    "Nm": 16.35,
+    "mix": 18.19,
+    "mix_pct": 60.6,
+    "n": [
+     30,
+     60
+    ],
+    "E": 22.48,
+    "R": 31.36,
+    "nE": 25,
+    "nR": 25,
+    "run": {
+     "survive": 0.0,
+     "fights": 2.29,
+     "rack4": 1.0,
+     "reach_final": 1.7,
+     "hp_final_in": 9.5,
+     "hp_end": null
+    }
+   }
+  }
+ },
+ "t5": {
+  "look": {
+   "base": 2.27,
+   "adj_all": {
+    "lost": 2.4,
+    "x": 1.057,
+    "run": 84.0,
+    "run_base": 83.5
+   },
+   "adj_two_thirds": {
+    "lost": 2.33,
+    "x": 1.028
+   },
+   "two_by_tier": {
+    "1": {
+     "base": 2.27,
+     "two": 2.33,
+     "x": 1.028,
+     "run_base": 83.5,
+     "run_two": 83.7
+    }
+   }
+  },
+  "greedy": {
+   "base": 2.87,
+   "adj_all": {
+    "lost": 3.52,
+    "x": 1.226,
+    "run": 82.7,
+    "run_base": 84.3
+   },
+   "adj_two_thirds": {
+    "lost": 3.2,
+    "x": 1.113
+   },
+   "c3w5": {
+    "name": "climax +1 unit +1 width (E_HEATCLX=1)",
+    "lost": 3.19,
+    "x": 1.111,
+    "n": [
+     150,
+     150
+    ]
+   },
+   "wu3": {
+    "name": "waves of 3 units / width 5",
+    "lost": 3.65,
+    "x": 1.272,
+    "n": [
+     40,
+     120
+    ]
+   },
+   "cw5": {
+    "name": "climax width +1 (E_HEATCLW=1)",
+    "lost": 3.08,
+    "x": 1.073,
+    "n": [
+     150,
+     150
+    ]
+   },
+   "pkt3": {
+    "name": "Packet hit +1",
+    "lost": 2.98,
+    "x": 1.038,
+    "n": [
+     150,
+     150
+    ]
+   },
+   "st2": {
+    "name": "step mix 0,1,1,1,2,2",
+    "lost": 2.78,
+    "x": 0.969,
+    "n": [
+     150,
+     150
+    ]
+   },
+   "two_by_tier": {
+    "1": {
+     "base": 2.87,
+     "two": 3.2,
+     "x": 1.113,
+     "run_base": 84.3,
+     "run_two": 83.9
+    },
+    "2": {
+     "base": 3.75,
+     "two": 4.36,
+     "x": 1.163,
+     "run_base": 79.5,
+     "run_two": 77.7
+    },
+    "3": {
+     "base": 5.27,
+     "two": 6.12,
+     "x": 1.161,
+     "run_base": 60.5,
+     "run_two": 55.7
+    },
+    "4": {
+     "base": 7.18,
+     "two": 8.46,
+     "x": 1.178,
+     "run_base": 35.9,
+     "run_two": 29.2
+    }
+   }
+  },
+  "novice": {
+   "base": 6.7,
+   "adj_all": {
+    "lost": 7.85,
+    "x": 1.172,
+    "run": 8.4,
+    "run_base": 11.0
+   },
+   "adj_two_thirds": {
+    "lost": 7.28,
+    "x": 1.086
+   },
+   "c3w5": {
+    "name": "climax +1 unit +1 width (E_HEATCLX=1)",
+    "lost": 8.11,
+    "x": 1.21,
+    "n": [
+     40,
+     100
+    ]
+   },
+   "cw5": {
+    "name": "climax width +1 (E_HEATCLW=1)",
+    "lost": 6.94,
+    "x": 1.036,
+    "n": [
+     40,
+     100
+    ]
+   },
+   "pkt3": {
+    "name": "Packet hit +1",
+    "lost": 7.27,
+    "x": 1.085,
+    "n": [
+     40,
+     100
+    ]
+   },
+   "st2": {
+    "name": "step mix 0,1,1,1,2,2",
+    "lost": 6.91,
+    "x": 1.031,
+    "n": [
+     40,
+     100
+    ]
+   },
+   "two_by_tier": {
+    "1": {
+     "base": 6.7,
+     "two": 7.28,
+     "x": 1.086,
+     "run_base": 11.0,
+     "run_two": 8.9
+    },
+    "2": {
+     "base": 9.04,
+     "two": 9.83,
+     "x": 1.088,
+     "run_base": 7.1,
+     "run_two": 5.1
+    },
+    "3": {
+     "base": 14.38,
+     "two": 15.92,
+     "x": 1.107,
+     "run_base": 0.4,
+     "run_two": 0.2
+    },
+    "4": {
+     "base": 18.19,
+     "two": 20.03,
+     "x": 1.101,
+     "run_base": 0.0,
+     "run_two": 0.0
+    }
+   }
+  }
+ }
+}

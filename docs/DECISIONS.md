@@ -10427,3 +10427,22 @@ critic's current-config table). Calls made without a ruling:
    new `bloom_pace_entry_milli` (replaces `bloom_pace_node_milli_by_tier` and `bloom_hq_pace_node_milli`),
    `bloom_infected_offset_milli`, `bloom_infected_cap`; `solace_tide_infected_front_step_pct` becomes unused. The HQ
    ladder needs its own re-run.
+
+## 2026-10-29 Overnight: N1 netrun census on generated maps (critic round 1 changes 1 and 3, C2, C7, C8)
+Source: `docs/design/v2/netrun_n1/` (fight pools composed into 1000 netruns per cell on generated maps; validated exact
+against carried runs; selftests PASS). Calls made without a ruling:
+1. **Jack out** after capturing the layer-4 Rack: keep build and banked haul, no Site clear, no Rank, no death Heat.
+   It is the novice's safety valve (survival 11 % → 23 % at a 9-HP threshold) and a real gamble for good and okay
+   players at 1-11 HP (9-18 % of their Rack captures).
+2. **Adjuster frequency:** every Elite and both Racks, plus 1 Router in 3, flagged on the map. It puts okay mid-band
+   (9.6 % per normal fight) and the novice inside its band (22.3 %).
+3. **Heat 50 / ICE 7 lever:** the Adjuster runs 2 Routers in 3 (greedy +11-18 % per normal fight by tier), replacing
+   the inert "units enter grown +1".
+4. **Tier table T2-T4** (climax 3/6 at T2; every wave 3 units at width 5 at T3 and full ring at T4). The steps are
+   31-41 %, not the 20-30 % asked: no finer lever moved HP (step mix, unit hit, climax width are inert). Unit HP is
+   untested. Accepted, because the build is meant to close the gap.
+5. **Kept the final Rack's Adjuster** (the climax of the run). Good-player survival is 84 % on generated maps against
+   85-100; removing the final Rack's Adjuster gives lookahead-2 89 % but greedy 79 %. Open for the designer: keep it,
+   or add a REST before the final Rack.
+6. Census numbers in GDD §2.10 now come from generated maps; the old fixed path overstated survival (lookahead-2 98 %
+   → 84 %).
