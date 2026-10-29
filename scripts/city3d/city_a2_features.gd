@@ -119,6 +119,32 @@ class _Ctx:
 				_trim[q["id"]] = out
 		return _trim.get(r["id"], r["polyline"])
 
+	## Round 30 (designer: upper decks hide the traffic below, glow only on the top deck): true when `m` (metres) at deck height `lift` lies under another highway deck that is at least 2 BU higher (within its half width).
+	func covered(m: Vector2, lift: float, self_id: int) -> bool:
+		if _cover.is_empty():
+			for q: Dictionary in a2.roads:
+				if q["class"] in [&"ring", &"motorway", &"truck"]:
+					var qid: StringName = q["id"]
+					var ql: float = float(cfg.a2_road_lift_ids[qid]) if cfg.a2_road_lift_ids.has(qid) else 0.0
+					_cover.append({"pl": pl_of(q), "id": String(qid).hash(), "lift": ql, "cls": q["class"], "w": float(cfg.a2_road_width.get(q["class"], 5.0)) * 0.5})
+		for e: Dictionary in _cover:
+			if int(e["id"]) == self_id:
+				continue
+			var el: float = e["lift"]
+			if el <= 0.0:
+				el = CityA2Features._lift_of(cfg.a2_road_lift, e["cls"], 0)
+				if e["cls"] == &"motorway":
+					el = maxf((cfg.a2_road_lift[&"motorway"] as Vector2).x, (cfg.a2_road_lift[&"motorway"] as Vector2).y)
+			if el < lift + 2.0:
+				continue
+			var pl: PackedVector2Array = e["pl"]
+			for k in pl.size() - 1:
+				if Geometry2D.get_closest_point_to_segment(m, pl[k], pl[k + 1]).distance_to(m) <= metres(float(e["w"]) + 1.0):
+					return true
+		return false
+
+	var _cover: Array = []
+
 	func _init(p_cfg: CityConfig, plan: CityPlan) -> void:
 		cfg = p_cfg
 		ras = plan.a2
@@ -404,6 +430,9 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 			continue
 		var d := (b - a).normalized()
 		var nrm := Vector2(-d.y, d.x)
+		if not one_way and ctx.covered((a + b) * 0.5, lifts[k], seed_id):
+			length += seg
+			continue  # under an upper deck: no rail, no cars
 		if cfg.hwy_rail_gain > 0.0:
 			# Round 28: a colour rail along both deck edges, one colour per highway (a hash of its seed id).
 			var rc: Color = cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()] * cfg.hwy_rail_gain

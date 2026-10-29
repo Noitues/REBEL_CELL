@@ -996,7 +996,9 @@ extends Resource
 @export var r6_ink_alpha: float = 0.8
 @export var r6_ink_depth: float = 3.0
 @export var r6_ink_wobble: float = 0.7
-@export var r6_ground_mul: Color = Color(0.22, 0.28, 0.8)
+@export var r6_ground_mul: Color = Color(0.30, 0.20, 0.10)
+## Round 30: the open sea plane / void under the bay (deep water, not the land multiplier).
+@export var r6_sea_mul: Color = Color(0.03, 0.07, 0.16)
 @export var r6_bloom: float = 0.3
 @export var r6_ramp: Array[Color] = [Color(0.16, 0.16, 0.34), Color(0.42, 0.40, 0.60), Color(0.80, 0.76, 0.92)]
 @export var r6_grade_level: int = 0
@@ -1010,8 +1012,11 @@ extends Resource
 @export var r6_value: Vector2 = Vector2(0.6, 1.0)
 @export var r6_mast_share: float = 0.4
 @export var r6_mast_h: Vector2 = Vector2(3.0, 9.0)
-@export var r6_avenue_strength: float = 0.9
-@export var r6_avenue_half_lots: float = 0.24
+@export var r6_avenue_strength: float = 1.2
+@export var r6_avenue_half_lots: float = 0.3
+@export var r6_avenue_core_half_lots: float = 0.08
+@export var r6_avenue_core_gain: float = 2.6
+@export var r6_avenue_halo_gain: float = 0.9
 ## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
 ## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
 @export var hwy_lane_share: float = 0.5

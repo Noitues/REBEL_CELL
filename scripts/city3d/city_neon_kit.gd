@@ -608,11 +608,24 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 			var dr := Vector2(0, 1) if along_i else Vector2(1, 0)
 			var lt := Vector2(1, 0) if along_i else Vector2(0, 1)
 			var gy := float(ground.call(c)) + 0.12
-			var hw := cfg.r6_avenue_half_lots
+			var core_hw := cfg.r6_avenue_core_half_lots
+			var halo_hw := cfg.r6_avenue_half_lots
+			var e := 0.505  # a hair past the lot edge: the line is continuous through the lots and the crossings
 			var pts: Array = []
-			for v: Vector2 in [c - dr * 0.5 - lt * hw, c + dr * 0.5 - lt * hw, c + dr * 0.5 + lt * hw, c - dr * 0.5 + lt * hw]:
+			for v: Vector2 in [c - dr * e - lt * core_hw, c + dr * e - lt * core_hw, c + dr * e + lt * core_hw, c - dr * e + lt * core_hw]:
 				pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
-			out.append({"pts": pts, "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
+			var core := col * cfg.r6_avenue_core_gain
+			core.a = 1.0
+			out.append({"pts": pts, "cols": [core, core, core, core], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
+			# The halo: two additive gradient quads, black at the outer edge to the colour at the core (the soft glow of the line).
+			var hc := col * cfg.r6_avenue_halo_gain
+			hc.a = 1.0
+			var zc := Color(0, 0, 0, 1)
+			for sd in [-1.0, 1.0]:
+				var hp: Array = []
+				for v: Vector2 in [c - dr * e + lt * halo_hw * sd, c + dr * e + lt * halo_hw * sd, c + dr * e + lt * core_hw * sd, c - dr * e + lt * core_hw * sd]:
+					hp.append(CityIsoCamera.lot_to_world(cfg, v, gy - 0.02))
+				out.append({"pts": hp, "cols": [zc, zc, hc, hc], "phase": 0.0, "mode": 3, "cat": "avenue_strip", "lot": l})
 	return out
 
 

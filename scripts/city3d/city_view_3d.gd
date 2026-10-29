@@ -870,9 +870,10 @@ func _whole_building() -> void:
 		_post.set_shader_parameter(&"ink_alpha", cfg.r6_ink_alpha)
 		_post.set_shader_parameter(&"ink_depth_edge", cfg.r6_ink_depth)
 		_post.set_shader_parameter(&"ink_wobble_px", cfg.r6_ink_wobble)
-		for m7: ShaderMaterial in [_ground_mat, _outer_mat]:
-			if m7 != null:
-				m7.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_ground_mul.r, cfg.r6_ground_mul.g, cfg.r6_ground_mul.b))
+		if _ground_mat != null:
+			_ground_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_ground_mul.r, cfg.r6_ground_mul.g, cfg.r6_ground_mul.b))
+		if _outer_mat != null:
+			_outer_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_sea_mul.r, cfg.r6_sea_mul.g, cfg.r6_sea_mul.b))
 		for m6: ShaderMaterial in [_ground_mat, _building_mat]:
 			m6.set_shader_parameter(&"spill_gain", 0.0)  # round 28: no pink street spill; the sign and neon haze fans carry the light spill
 	_whole_road_glow()
