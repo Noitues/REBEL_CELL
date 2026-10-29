@@ -10322,3 +10322,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   - Only Solace is written.
 - **Evidence:** `docs/design/_reviews/REVIEW_FULL_GAME_2026-10-28.md`. **Plan:** `docs/design/v2/GDD_V2_PLAN.md`
   (section map, order of work, decisions needed).
+
+## 2026-10-28 Game v2: rulings on the plan (designer)
+- **Accepted:**
+  - pillar 1 becomes foresight;
+  - damage bands are per T1 normal fight, as % of run HP (best 0-3, great 2-6, good 4-10, okay 8-15, bad 12-25), with a REST of about 30 %;
+  - the build layer: Firmware is a slice upgrade, Daemons are passives on Waves hooks, and the inner ring is cut.
+- **Scope:** one vertical slice first: Solace, one class (Breaker), Waves combat, the Tide. More classes come after the vertical is great.
+- **Trace is killed.** Only a campaign-wide Heat is tracked, and netruns add to it. Combat has no Trace meter, no lockdown and no Trace-to-Heat conversion.
+- **Raid frequency and difficulty** follow the Infected Tide's own rules from the raid design pass. They are not redesigned in the GDD.
+- **Main** stays as the old version. Work starts with the vertical on `game-v2`.
+- **GDD:** rewrite `docs/GDD.md` in place on `game-v2`, with no markup sheet. Main preserves the old text. The plan sheet is removed.
