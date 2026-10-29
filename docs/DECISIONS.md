@@ -10661,3 +10661,20 @@ T3 = every wave 2 units, width 5; T4 = every wave 3 units, width 5. The typical 
 T1 at T2 / T3 / T4, with 81 / 80 / 87 % survival (with jack out: 87 / 86 / 93 %). Starting decks are clearly harder
 (×1.69 / ×1.91 / ×2.92). The Q6 target is met. T4 sits at the low edge of the band. Re-check once the real chip list
 exists.
+
+## 2026-10-29 Campaign loop measured (M3): PURGE hit 25, breach 7 fights, PATCH kept as a minor reward
+Source: `docs/design/v2/campaign_m3/` (a v2 Tide raid model and a campaign sim; 29 rule checks pass; preview == result
+on 300 raids). Calls made under the designer's "make a choice and proceed":
+1. **The PURGE home hit drops from 43 to 25.** Against home 50, a 43 hit decided the campaign: okay play lost 48 %.
+   At 25 okay play loses about 15 % and wins 72 %, the smallest change that lands the 10-20 % target. Careful play
+   loses about the same as okay (target: less); that stays open.
+2. **The breach is 7 fights (6 Routers and 1 Elite), then a mini-boss Rack and the Genome Core.** A T4 veteran
+   survives 71 % at 0 INFECTED (5 fights gave 92 %). Each INFECTED costs about 14 points.
+3. **PATCH stays as a minor reward type.** It barely moves survival (+0.1-0.4 points), so it is not the survival
+   lever. Two challenges are close to unreachable (Trigger hits 0.5 %, Adjuster kill 3 %) and are marked for run
+   balance.
+4. **Open (GDD §13.15):**
+   - Campaign length is about 45 netrun attempts to the breach (target 24).
+   - Loss rates hinge on the Schematics economy (how many Cycles are spent in shops vs converted).
+   - Home is hit in about 3 raids of 4 by structure: 2 sealed lines of distinct types against 2 sentries. I kept that
+     for now. The next lever to try is a third sentry or a sealed line that cannot be a ROUTE.

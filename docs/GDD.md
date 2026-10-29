@@ -240,7 +240,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - The win is its own star and pays the standard fight reward (§4.2).
 - Each fight also draws 3 challenges, each worth +1 star: at most 1 slice broken, Trigger hits on units, kill the
   Adjuster, or take at most 1 pip. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
-  **PATCH** (+2 run HP at once, at most one PATCH per fight), so skill in a fight also buys survival in the run.
+  **PATCH** (+2 run HP at once, at most one PATCH per fight), a small reward type. (M3: PATCH barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
+  players already survive about 89 % with jack out.) Measured met rates (okay): at most 1 pip 25 %, at most 1 slice
+  broken 11 %, kill the Adjuster 3 %, Trigger hits on units 0.5 %; the last two need retuning in run balance.
 - Challenge specifics are placeholders, to be tuned in run balance.
 
 ### 2.12 Display (designer rulings)
@@ -359,8 +361,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - moving across to the other tower costs Bloom pace;
   - rung 9 holds mini-bosses;
   - ward rests on rungs 5 and 8 push the Bloom back and heal 30 % of run HP (9), like a REST;
-  - **budget:** about 5 fights plus the Genome Core and a mini-boss Rack, so a T4 veteran plays it like a netrun
-    (measured in M3).
+  - **budget:** 7 fights (6 Routers with the Adjuster and 1 Elite), then a mini-boss Rack and the Genome Core. A T4
+    veteran (okay) survives 71 % at 0 INFECTED (M3; 5 fights gave 92 %, too easy), and each INFECTED costs about
+    14 points (Core HP and Bugs), so CLEAN before the breach is a real decision.
 
 ### 4.3 The Bloom (Solace's virus front)
 - The Bloom is a front that chases the operative through the netrun. It is measured in thousandths of a layer, and the
@@ -399,7 +402,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - at 20 / 40 / 70 / 90: one extra Elite on the next netrun's map.
 - **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
   re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
-  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 43.
+  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 25.
 - **One band table** (the only place band effects live; §4.3 and §7 point here):
 
 | Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
@@ -408,7 +411,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | NOTICED 25-49 | Elites more frequent | ×105 % | 1 / 10 / 8 |
 | FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 13 / 12 |
 | HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 29 / 18 |
-| PURGE 100 | as HUNTED | ×130 % | 3 / 43 / 25 |
+| PURGE 100 | as HUNTED | ×130 % | 3 / 25 / 25 |
 
   ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
 
@@ -562,7 +565,7 @@ frequency and difficulty.
   - DAMAGED: home is lower;
   - SITES LOST: 2 or more Sites newly DOWN, or 1 or more newly TAKEN;
   - otherwise HOLDS.
-- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 29, and 43 for the PURGE raid. A story raid hits for
+- **Home damage per hit** by Heat band at launch: 5 / 10 / 13 / 29, and 25 for the PURGE raid (was 43: against home 50 it decided half of all campaigns, M3). A story raid hits for
   at least 13. A home hit adds an INFECTED card tied to home.
 - **Clean defense** (home untouched and no Site changed):
   - +8 / 8 / 12 / 18 / 25 Schematics by band;
@@ -829,6 +832,13 @@ The Genome Core's effects are placeholders until the enemy design pass.
 
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
+- **Campaign loss (M3 campaign sim, v2 raid model, 2000 campaigns, PURGE hit 25):** okay play loses about 15 % (BREACHED
+  9 %, CITY LOST 6 %), wins 72 %; careful loses about the same, hungry slightly more (18 %). With PURGE 43 okay lost 48 %.
+  The rate depends on the Schematics economy (assumed: half of all Cycles spent in shops; converting all of them cuts
+  okay losses to 13 % even at PURGE 43). Home is hit in about 3 raids of 4: the 2 sealed lines have distinct types and
+  2 sentries cannot cover both, so the ghost is the only home shield.
+- **Campaign length is a miss:** okay play needs about 45 netrun attempts to reach the breach (target about 24), and
+  14 % of campaigns stall at 80 (§13.15).
 - Fast campaign: 8 runs, about 2 h 15 min. Average: about 24 runs, about 6 h 35 min.
 - About 3-4 raids on the fast path and about 9 on average: raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
@@ -892,6 +902,10 @@ The Genome Core's effects are placeholders until the enemy design pass.
 14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
     88 and 39 % touch 100 late; raids fast 3.5 / average 9.35 at R = 13. Still open: Bug-card deaths are not yet fed
     into the Heat model.
+15. **Campaign pacing and the economy (M3):** about 45 netrun attempts to the breach instead of 24, and loss rates hinge
+    on how many Cycles are spent rather than converted. Next: set the Schematics economy (conversion rate, shop
+    prices) and the Site plan length together, then re-run M3. Careful routing should lose less than okay; today it
+    does not.
 
 ---
 
