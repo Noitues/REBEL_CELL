@@ -320,10 +320,20 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 			lfs.fill(lift)
 			_traffic(ctx, acc, plr, lfs, half, String(id).hash(), tun, cls, false)
 	var ramp_lift := _lift_of(cfg.a2_road_lift, &"arterial", 0)
-	for ix: Dictionary in (ctx.a2.interchanges if not (cfg.interchange_on and cfg.hide_plan_ramps) else ([] as Array[Dictionary])):
+	# Round 37 (rule 16): the plan's own interchange ramps are used when both ends land on road lots (never a park, the water or off the road), de-duplicated against the view-invented crossings; the rest of the plan ramps stay hidden.
+	var drawn: Array = []
+	if cfg.interchange_on:
+		for rp: Dictionary in flyover_ramps(ctx):
+			drawn.append(rp["points"])
+	for ix: Dictionary in ctx.a2.interchanges:
 		for pl: PackedVector2Array in ix["ramps"]:
-			_deck(ctx, acc["ramps"], null, null, pl, cfg.a2_road_min_half_bu, ramp_lift, cfg.street, Color.BLACK, 0.0,
-				[] as Array[PackedVector2Array])
+			var use := not (cfg.interchange_on and cfg.hide_plan_ramps)
+			if not use and cfg.plan_ramps_on and CityRoadAudit.plan_ramp_ok(ctx.ras, pl, drawn, cfg.plan_ramp_dedup_m):
+				use = true
+			if use:
+				drawn.append(pl)
+				_deck(ctx, acc["ramps"], null, null, pl, cfg.a2_road_min_half_bu, ramp_lift, cfg.street, Color.BLACK, 0.0,
+					[] as Array[PackedVector2Array])
 
 
 ## The elevated highways (ring, motorway, truck road) as {"id", "pl", "closed", "lift", "tunnels", "cls"} records in plan order, with the lift the deck is drawn at.
@@ -348,7 +358,15 @@ static func flyover_ramps(ctx: _Ctx) -> Array[Dictionary]:
 	if not cfg.interchange_on:
 		return []
 	var roads := highway_roads(ctx)
-	return CityInterchangeKit.all_ramps(roads, cfg.a2_pillar_from, ctx.metres(cfg.interchange_reach_bu), cfg.interchange_min_sin, cfg.interchange_snap_m, cfg.interchange_snap_m)
+	var all := CityInterchangeKit.all_ramps(roads, cfg.a2_pillar_from, ctx.metres(cfg.interchange_reach_bu), cfg.interchange_min_sin, cfg.interchange_snap_m, cfg.interchange_snap_m)
+	if not cfg.ramp_road_only:
+		return all
+	var keep: Array[Dictionary] = []
+	for rp: Dictionary in all:
+		# Round 37: a view-invented ramp must land on road lots at both ends (the highway decks' own lots); the others are dropped.
+		if CityRoadAudit.audit_ramp_ends(ctx.ras, [rp["points"]]).is_empty():
+			keep.append(rp)
+	return keep
 
 
 ## The interchange ramp polylines (A2 metres) of `plan`, for callers that need where the ramps lie (the lamp plan keeps streetlights off them).

@@ -142,7 +142,7 @@ func test_traffic_is_seeded_on_the_busiest_avenues() -> void:
 	var a := CityTraffic.build(cfg, district, 7)
 	var b := CityTraffic.build(cfg, district, 7)
 	assert_eq(a.cars.size(), b.cars.size())
-	assert_gt(a.cars.size(), 50)
+	assert_gt(a.cars.size(), 5)  # round 37: only street lots with 2 street neighbours carry cars
 	for k in a.cars.size():
 		assert_eq(a.cars[k]["color"], b.cars[k]["color"], "same seed, same lane colours")
 		assert_true(cfg.lane_colors.has(a.cars[k]["color"]))

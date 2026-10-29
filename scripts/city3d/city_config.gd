@@ -475,6 +475,11 @@ extends Resource
 @export var neon_tree_glow_alpha: float = 0.0
 @export var neon_holo_beam: float = 0.22
 @export var hide_plan_ramps: bool = true
+## Round 37 (rule 16): draw the plan's own interchange ramps whose ends land on road lots (de-duplicated within this many metres of a drawn ramp); drop view-invented ramps that do not land on road lots; the largest deck-to-raster centre offset (BU) the audit accepts.
+@export var plan_ramps_on: bool = true
+@export var plan_ramp_dedup_m: float = 120.0
+@export var ramp_road_only: bool = true
+@export var road_deck_offset_bu: float = 12.0
 ## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
 @export var district_tints: Dictionary = {"halcyon": Color(0.20, 0.62, 0.66), "meridian": Color(0.72, 0.42, 0.24), "orbital": Color(0.26, 0.36, 0.95), "rebel_cell": Color(0.70, 0.22, 0.60), "": Color(0.45, 0.35, 0.80)}
 @export var district_tint_k: float = 0.5

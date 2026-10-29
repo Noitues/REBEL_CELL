@@ -579,56 +579,59 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 	var by_lot := {}
 	for st0: Dictionary in streets:
 		by_lot[st0["lot"]] = st0
+	# Round 37 (rule 18): candidate lots per axis line; a straight lot needs buildings on BOTH sides; an intersection lot is kept when its axis neighbours are street lots.
+	var runs := {}  # Vector3i(axis, line, 0) -> Array[int] along coordinates of kept lots
 	for st: Dictionary in streets:
 		var ai: bool = st["along_i"]
 		var aj: bool = st["along_j"]
 		var l: Vector2i = st["lot"]
 		if zone.has(l) or bool(is_river.call(l.x, l.y)) or _open_run(built, by_lot, l):
 			continue
-		# A straight lot carries its own axis; an intersection lot carries each axis whose two neighbours along it are street lots, so the avenue runs through the crossing.
 		var axes: Array[bool] = []
 		if ai != aj:
-			axes.append(ai)
+			var latv := Vector2i(1, 0) if ai else Vector2i(0, 1)
+			if built.has(l + latv) and built.has(l - latv):
+				axes.append(ai)
 		else:
 			if by_lot.has(l + Vector2i(0, 1)) and by_lot.has(l - Vector2i(0, 1)):
 				axes.append(true)
 			if by_lot.has(l + Vector2i(1, 0)) and by_lot.has(l - Vector2i(1, 0)):
 				axes.append(false)
 		for along_i in axes:
-			var line := l.x if along_i else l.y
-			var ci := int(CityMeshKit.hash01(line, SALT + 95 + (0 if along_i else 1), city_seed % 89) * float(pal.size())) % pal.size()
-			var col := pal[ci] * (cfg.r6_avenue_strength * lerpf(0.85, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 96)))
-			col.a = 1.0
-			var c := Vector2(l) + Vector2(0.5, 0.5)
-			var dr := Vector2(0, 1) if along_i else Vector2(1, 0)
-			var lt := Vector2(1, 0) if along_i else Vector2(0, 1)
-			var core_hw := cfg.r6_avenue_core_half_lots
-			var halo_hw := cfg.r6_avenue_half_lots
-			var core := col * cfg.r6_avenue_core_gain
-			var mx := maxf(core.r, maxf(core.g, core.b))
-			if mx > cfg.r6_avenue_core_cap:
-				core = core * (cfg.r6_avenue_core_cap / mx)  # keep the hue through the tone map
-			core.a = 1.0
-			var hc := col * cfg.r6_avenue_halo_gain
-			hc.a = 1.0
-			var zc := Color(0, 0, 0, 1)
-			# Round 36: the strip follows the ground: `cfg.r6_avenue_sub` pieces per lot, each end at the highest ground under the band's width (so a rise or a kerb can never poke through) plus a small constant offset.
-			var nsub := maxi(cfg.r6_avenue_sub, 1)
-			for q in nsub:
-				var t0 := -0.505 + 1.01 * float(q) / float(nsub)
-				var t1 := -0.505 + 1.01 * float(q + 1) / float(nsub)
-				var h0 := _band_ground(ground, c + dr * t0, lt, halo_hw) + cfg.r6_avenue_lift
-				var h1 := _band_ground(ground, c + dr * t1, lt, halo_hw) + cfg.r6_avenue_lift
-				var pts: Array = []
-				for vv: Array in [[t0, -core_hw, h0], [t1, -core_hw, h1], [t1, core_hw, h1], [t0, core_hw, h0]]:
-					pts.append(CityIsoCamera.lot_to_world(cfg, c + dr * float(vv[0]) + lt * float(vv[1]), float(vv[2])))
-				out.append({"pts": pts, "cols": [core, core, core, core], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l})
-				# The halo: two additive gradient quads, black at the outer edge to the colour at the core (the soft glow of the line).
-				for sd in [-1.0, 1.0]:
-					var hp: Array = []
-					for vv: Array in [[t0, halo_hw * sd, h0 - 0.02], [t1, halo_hw * sd, h1 - 0.02], [t1, core_hw * sd, h1 - 0.02], [t0, core_hw * sd, h0 - 0.02]]:
-						hp.append(CityIsoCamera.lot_to_world(cfg, c + dr * float(vv[0]) + lt * float(vv[1]), float(vv[2])))
-					out.append({"pts": hp, "cols": [zc, zc, hc, hc], "phase": 0.0, "mode": 3, "cat": "avenue_strip", "lot": l})
+			var key := Vector3i(0 if along_i else 1, l.x if along_i else l.y, 0)
+			if not runs.has(key):
+				runs[key] = []
+			(runs[key] as Array).append(l.y if along_i else l.x)
+	for key: Vector3i in runs:
+		var al: Array = runs[key]
+		al.sort()
+		# Split into runs of consecutive lots; trim each run so it starts and ends at an intersection (a lot that is a street on both axes); a run with no intersection is dropped.
+		var seg: Array[int] = []
+		var segs: Array = []
+		for a: int in al:
+			if not seg.is_empty() and a != seg[seg.size() - 1] + 1:
+				segs.append(seg)
+				seg = []
+			seg.append(a)
+		if not seg.is_empty():
+			segs.append(seg)
+		var along_i := key.x == 0
+		for sg_v: Variant in segs:
+			var sg: Array = sg_v
+			var lot_of_a := func(a: int) -> Vector2i: return Vector2i(key.y, a) if along_i else Vector2i(a, key.y)
+			var is_x := func(a: int) -> bool:
+				var sv: Dictionary = by_lot[lot_of_a.call(a)]
+				return bool(sv["along_i"]) and bool(sv["along_j"])
+			var lo := 0
+			var hi := sg.size() - 1
+			while lo <= hi and not is_x.call(sg[lo]):
+				lo += 1
+			while hi >= lo and not is_x.call(sg[hi]):
+				hi -= 1
+			if hi <= lo:
+				continue
+			for q in range(lo, hi + 1):
+				_avenue_lot(cfg, out, ground, city_seed, pal, key, sg[q], along_i)
 	return out
 
 
@@ -643,6 +646,43 @@ static func _open_run(built: Dictionary, by_lot: Dictionary, l: Vector2i) -> boo
 		if by_lot.has(q) and _built_around(built, q) < 2:
 			open_n += 1
 	return open_n >= 2
+
+
+## One avenue strip lot (round 37 helper of `avenue_strips`): the hue of its street line, the ground-following pieces and the halo.
+static func _avenue_lot(cfg: CityConfig, out: Array[Dictionary], ground: Callable, city_seed: int, pal: Array[Color], key: Vector3i, a: int, along_i: bool) -> void:
+	var l := Vector2i(key.y, a) if along_i else Vector2i(a, key.y)
+	var line := key.y
+	var ci := int(CityMeshKit.hash01(line, SALT + 95 + (0 if along_i else 1), city_seed % 89) * float(pal.size())) % pal.size()
+	var col := pal[ci] * (cfg.r6_avenue_strength * lerpf(0.85, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 96)))
+	col.a = 1.0
+	var c := Vector2(l) + Vector2(0.5, 0.5)
+	var dr := Vector2(0, 1) if along_i else Vector2(1, 0)
+	var lt := Vector2(1, 0) if along_i else Vector2(0, 1)
+	var core_hw := cfg.r6_avenue_core_half_lots
+	var halo_hw := cfg.r6_avenue_half_lots
+	var core := col * cfg.r6_avenue_core_gain
+	var mx := maxf(core.r, maxf(core.g, core.b))
+	if mx > cfg.r6_avenue_core_cap:
+		core = core * (cfg.r6_avenue_core_cap / mx)
+	core.a = 1.0
+	var hc := col * cfg.r6_avenue_halo_gain
+	hc.a = 1.0
+	var zc := Color(0, 0, 0, 1)
+	var nsub := maxi(cfg.r6_avenue_sub, 1)
+	for q in nsub:
+		var t0 := -0.505 + 1.01 * float(q) / float(nsub)
+		var t1 := -0.505 + 1.01 * float(q + 1) / float(nsub)
+		var h0 := _band_ground(ground, c + dr * t0, lt, halo_hw) + cfg.r6_avenue_lift
+		var h1 := _band_ground(ground, c + dr * t1, lt, halo_hw) + cfg.r6_avenue_lift
+		var pts: Array = []
+		for vv: Array in [[t0, -core_hw, h0], [t1, -core_hw, h1], [t1, core_hw, h1], [t0, core_hw, h0]]:
+			pts.append(CityIsoCamera.lot_to_world(cfg, c + dr * float(vv[0]) + lt * float(vv[1]), float(vv[2])))
+		out.append({"pts": pts, "cols": [core, core, core, core], "phase": 0.0, "mode": 0, "cat": "avenue_strip", "lot": l, "ai": along_i})
+		for sd in [-1.0, 1.0]:
+			var hp: Array = []
+			for vv: Array in [[t0, halo_hw * sd, h0 - 0.02], [t1, halo_hw * sd, h1 - 0.02], [t1, core_hw * sd, h1 - 0.02], [t0, core_hw * sd, h0 - 0.02]]:
+				hp.append(CityIsoCamera.lot_to_world(cfg, c + dr * float(vv[0]) + lt * float(vv[1]), float(vv[2])))
+			out.append({"pts": hp, "cols": [zc, zc, hc, hc], "phase": 0.0, "mode": 3, "cat": "avenue_strip", "lot": l, "ai": along_i})
 
 
 ## The highest ground height (BU) across a band of half width `half` lots (perpendicular `lt`) at lot point `at`.
@@ -662,24 +702,48 @@ static func _built_around(built: Dictionary, l: Vector2i) -> int:
 	return n
 
 
-## Placement audit of the avenue strips: the offenders among `quads` whose lot is not a straight built-up street lot, lies in `zone`, or in the river.
+## Placement audit of the avenue strips (rules 18): every strip lot is a street lot outside `zone` and the river, not in an open run, and a straight lot has buildings on both sides; each run of consecutive strip lots on one line starts and ends at an intersection.
 static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[String]:
 	var by_lot := {}
 	for st: Dictionary in streets:
 		by_lot[st["lot"]] = st
 	var bad: Array[String] = []
+	var lines := {}
 	for q: Dictionary in quads:
 		if q.get("cat", "") != "avenue_strip":
 			continue
 		var l: Vector2i = q["lot"]
 		if not by_lot.has(l):
 			bad.append("avenue_strip:not_street")
-		elif zone.has(l):
+			continue
+		var ai: bool = q.get("ai", bool(by_lot[l]["along_i"]))
+		var sv: Dictionary = by_lot[l]
+		var straight := bool(sv["along_i"]) != bool(sv["along_j"])
+		if zone.has(l):
 			bad.append("avenue_strip:highway")
 		elif bool(is_river.call(l.x, l.y)):
 			bad.append("avenue_strip:river")
 		elif _open_run(built, by_lot, l):
 			bad.append("avenue_strip:open_ground")
+		elif straight:
+			var latv := Vector2i(1, 0) if ai else Vector2i(0, 1)
+			if not (built.has(l + latv) and built.has(l - latv)):
+				bad.append("avenue_strip:one_sided")
+		var key := Vector3i(0 if ai else 1, l.x if ai else l.y, 0)
+		if not lines.has(key):
+			lines[key] = {}
+		(lines[key] as Dictionary)[l.y if ai else l.x] = l
+	for key: Vector3i in lines:
+		var d: Dictionary = lines[key]
+		var al: Array = d.keys()
+		al.sort()
+		for i in al.size():
+			var first := i == 0 or int(al[i - 1]) != int(al[i]) - 1
+			var last := i == al.size() - 1 or int(al[i + 1]) != int(al[i]) + 1
+			if first or last:
+				var sv2: Dictionary = by_lot[d[al[i]]]
+				if not (bool(sv2["along_i"]) and bool(sv2["along_j"])):
+					bad.append("avenue_strip:end_not_intersection")
 	return bad
 
 
