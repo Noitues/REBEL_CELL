@@ -325,7 +325,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 |---|---|---|
 | Router | Fight | 0 |
 | Elite Router | Elite fight; its reward always includes one Firmware chip offer (a build-axis pick, §6.1) | +2 |
-| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 14 / 24 / 41 / 70 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
+| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 16 / 28 / 47 / 80 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal (no DOSEs: a DOSE is one object, from the defense deck) | 0 |
 | REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
@@ -737,7 +737,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 - ICE 1-4 raise prices +10 % (§11.8).
 
 ### 11.3 Schematics
-- **Server Rack:** 14 / 24 / 41 / 70 by tier (×1.4, M4, with Cycles at 40:1).
+- **Server Rack:** 16 / 28 / 47 / 80 by tier (M5, with Cycles at 40:1).
 - **Clean raid defense:** 8 / 8 / 12 / 18 / 25 by Heat band.
 - **Costs:**
   - rookie 15;
@@ -766,9 +766,8 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
   and reaches 100 in about 39 % of campaigns, late (about run 23). Raids: fast 3.5, average 9.35 (about 3.2 MAJOR, 0.3
   retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
-- **Agency (M4 campaign sim):** raids per campaign careful 6.0 / okay 8.8 / hungry 8.9; losses careful 8-11 % < okay
-  10-16 % < hungry 13-20 %. Elite Heat is +2. The hungry route's build reward (a Firmware offer per Elite) is being
-  measured (M5).
+- **Agency (M5 campaign sim):** raids per campaign careful 6.9 / okay 9.3 / hungry 9.4; losses careful < okay < hungry.
+  Elite chips per campaign: careful 4.8, okay 14.0, hungry 14.9, so the Elite chip pays careful-to-okay, not okay-to-hungry.
 - Heat-model assumptions (M2; superseded by the M3 / M4 campaign sim, which measures clean defenses at 25-36 %): every
   netrun drawn from the T1 okay bank, 60 % of raids clean, half use a response; no COOL, Scrubber or events.
 
@@ -837,10 +836,15 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - About 3-4 raids on the fast path and about 9 on average: raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
-- **Campaign loss and length (M4 campaign sim, v2 raid model, 3000 campaigns; PURGE hit 25, breach 7 fights, Cycles
-  40:1, Racks ×1.4):** okay play needs about 25 netrun attempts to the breach (median 23-24; the fast path 8-12) and
-  loses 10-16 % of campaigns whether it spends 25, 50 or 75 % of its Cycles in shops. Careful play loses 8-11 %,
-  hungry 13-20 %, so routing risk shows in the outcome. Stalls are under 1 %.
+- **Campaign loss and length (M5 campaign sim, one source: v2 raid model with the round-5 rules, the 7-fight breach,
+  Elite Firmware offers, stationing, COOL; 3000 campaigns; Racks 16 / 28 / 47 / 80):** okay play needs about 25 netrun
+  attempts to the breach (median 23) and loses 7 / 11 / 19 % of campaigns at 25 / 50 / 75 % Cycle spend (wins about
+  89 % at 50 %). Careful 9 % < okay 11 % < hungry 12 %. No stalls.
+- **Breach survival** (T4 veteran, okay, 7-fight ladder, with Elite chips): 73 / 57 / 45 % at 0 / 1 / 2 INFECTED (good
+  play 96 / 77 / 62 % without chips).
+- **Weak links (measured, open §13.16):** a clean defense happens in 8 % of raids (an unsentried hit Site falls at the
+  close, so clean needs every hit Site sentried); hungry routing wins nothing back over okay; Rank 3 never binds the
+  breach (first Rank 3 about 18 attempts before it); COOL bought at Heat 75 costs about 4 points of loss for this player.
 - **The intended path:** about 4 T1 Sites, the 3 T2 Exploit Sites and 2 T3 Sites, then the breach. Longer plans mostly
   add reclaims (one per raid), which were 28 % of attempts at the old length.
 - **Home is hit in about 3 raids of 4** (two sealed lines of distinct types against 2 sentries). Kept: a third sentry
@@ -909,6 +913,9 @@ The Genome Core's effects are placeholders until the enemy design pass.
     into the Heat model.
 15. **Campaign pacing and the economy:** set (M4, §11.7). Still a model: Cycles spent do not strengthen the deck in the
     sim, so the 75 %-spend loss is overstated; the intended path is a player plan, not a rule.
+16. **Weak campaign links (M5):** clean defense 8 % of raids; hungry routing no better than okay; Rank 3 does not bind;
+    COOL a net loss. Being measured next (M6): a DOWN Site falls at the next raid if not repaired (not at this raid's
+    close), a larger layer-4 Rack reward, and a cheaper COOL.
 
 ---
 

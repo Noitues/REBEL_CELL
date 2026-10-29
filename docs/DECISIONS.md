@@ -10711,3 +10711,22 @@ Review: `docs/design/_reviews/REVIEW_V2_R5.md`. Choices (designer: "make a choic
    - **DOSE is truly one object:** the Mainframe no longer sells DOSEs.
 6. Stale numbers fixed: the §11.4 agency line now uses the M4 numbers, and the M2 Heat model is marked as superseded.
    The port list gains the raid-hand config and the PURGE / HUNTED config.
+
+## 2026-10-29 One campaign source (M5); Racks 16 / 28 / 47 / 80
+Source: `docs/design/v2/campaign_m5/` (the M3 and M4 selftests pass, plus one check per new rule). Calls made:
+1. **Rack Schematics are 16 / 28 / 47 / 80** (×1.15 on M4). Okay play loses 7 / 11 / 19 % at 25 / 50 / 75 % Cycle
+   spend; careful 9 < okay 11 < hungry 12 % at 50 %. Without it, 75 % spend lost 28 %.
+2. **The 7-fight breach is now in the campaign** (M4 had used the 5-fight numbers): 73 / 57 / 45 % at 0 / 1 / 2
+   INFECTED with Elite chips.
+3. **Measured weak links:**
+   - The clean-defense rule change lifted clean raids only from 2 to 8 %. The cause is the fall rule: an unsentried
+     hit Site falls at the same raid's close.
+   - Hungry routing gains nothing.
+   - Rank 3 never binds.
+   - COOL at Heat 75 is a net loss (about +4 points of loss).
+4. **Next (M6):**
+   - The fall rule becomes "a DOWN Site falls at the next raid unless repaired". That gives HQ repair a job and makes
+     a clean defense reachable.
+   - A larger layer-4 Rack reward for hungry routing.
+   - A cheaper COOL.
+   - Rank 3 stays a gate for now. Rank's job is the rank-up rewards (§5.3), not gating.
