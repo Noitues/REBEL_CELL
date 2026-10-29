@@ -228,7 +228,7 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 			lfs.fill(lift)
 			_traffic(ctx, acc["road_glow"], plr, lfs, half, String(id).hash(), r["tunnels"])
 	var ramp_lift := _lift_of(cfg.a2_road_lift, &"arterial", 0)
-	for ix: Dictionary in ctx.a2.interchanges:
+	for ix: Dictionary in (ctx.a2.interchanges if not (cfg.interchange_on and cfg.hide_plan_ramps) else ([] as Array[Dictionary])):
 		for pl: PackedVector2Array in ix["ramps"]:
 			_deck(ctx, acc["ramps"], null, null, pl, cfg.a2_road_min_half_bu, ramp_lift, cfg.street, Color.BLACK, 0.0,
 				[] as Array[PackedVector2Array])

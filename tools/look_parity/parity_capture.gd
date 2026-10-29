@@ -63,6 +63,9 @@ func _ready() -> void:
 			(load("res://content/config/city_config.tres") as Resource).set("neon_r12", false)
 		elif a == "--neon-dither":
 			(load("res://content/config/city_config.tres") as Resource).set("neon_dither", true)
+		elif a.begins_with("--set="):
+			var kvs := a.trim_prefix("--set=").split("=")
+			(load("res://content/config/city_config.tres") as Resource).set(kvs[0], float(kvs[1]) if kvs[1] != "false" and kvs[1] != "true" else (kvs[1] == "true"))
 		elif a == "--no-holo":
 			(load("res://content/config/city_config.tres") as Resource).set("neon_holo_share", 0.0)
 		elif a.begins_with("--seed="):

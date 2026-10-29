@@ -237,6 +237,12 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var dx := 0.7071 * hw * 0.5
 				quads.append({"pts": [Vector3(c.x - dx, hb, c.y + dx), Vector3(c.x + dx, hb, c.y - dx), Vector3(c.x + dx, hb + hh, c.y - dx), Vector3(c.x - dx, hb + hh, c.y + dx)],
 					"cols": [hcol, hcol, hcol, hcol], "phase": CityMeshKit.hash01(key, SALT + 55, 0), "mode": 4})
+				# A faint vertical projection beam from the roof up to the holo (mode 5).
+				var bw := 0.7
+				var bc := hcol * cfg.neon_holo_beam
+				bc.a = 1.0
+				quads.append({"pts": [Vector3(c.x - bw, y0 + h, c.y - bw), Vector3(c.x + bw, y0 + h, c.y + bw), Vector3(c.x + bw, hb, c.y + bw), Vector3(c.x - bw, hb, c.y - bw)],
+					"cols": [bc, bc, bc, bc], "phase": 0.0, "mode": 5})
 		# Rooftop decoration: lit edges of stepped roofs, rooftop gardens (green), spire tips.
 		quads.append_array(_roof_lights(cfg, rpoly, shape, key, y0, h, taper, spot >= 0))
 		for e in 4:
@@ -428,7 +434,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var tl := Vector2(sp["lot"]) + Vector2(dx, dy)
 				var tg := float(ground.call(tl))
 				var tw := CityIsoCamera.lot_to_world(cfg, tl, tg)
-				var glow := Color(0.35, 1.0, 0.45, 0.8)
+				var glow := Color(0.35, 1.0, 0.45, cfg.neon_tree_glow_alpha)
 				var gring: Array[Vector3] = []
 				for kk in 10:
 					var an := TAU * float(kk) / 10.0
@@ -572,7 +578,7 @@ static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = fa
 	var any := false
 	for q: Dictionary in quads:
 		var qm := int(q["mode"])
-		if ((qm == 2 and not dither) or qm == 3) != haze:
+		if ((qm == 2 and not dither) or qm >= 3) != haze:
 			continue
 		any = true
 		var pts: Array = q["pts"]

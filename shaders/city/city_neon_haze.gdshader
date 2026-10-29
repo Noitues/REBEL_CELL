@@ -1,7 +1,21 @@
-// G1 round 12: the colour haze over a neon hotspot block (CityNeonKit mode 3): additive, unshaded, no depth write; vertex colour = the glow (black at the rim).
+// G1 round 12-14: the additive light shapes of CityNeonKit: the hotspot haze, glows and spill (vertex colour = glow, black at the rim), the holo ads (UV2.y = 4: scanlined,
+// soft-edged, a vertical colour gradient, no outline, drifting) and the holo projection beams (UV2.y = 5: a narrow beam fading upward). Additive, unshaded, no depth write.
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	vec3 c = COLOR.rgb;
+	float mode = UV2.y;
+	if (mode > 4.5) {
+		float e = 1.0 - abs(UV.x * 2.0 - 1.0);
+		c *= smoothstep(0.0, 0.6, e) * (1.0 - UV.y) * (0.8 + 0.2 * sin(TIME * 2.0 + UV.y * 20.0));
+	} else if (mode > 3.5) {
+		float ex = smoothstep(0.0, 0.28, min(UV.x, 1.0 - UV.x));
+		float ey = smoothstep(0.0, 0.3, min(UV.y, 1.0 - UV.y));
+		float line = 0.55 + 0.45 * step(0.5, fract(UV.y * 40.0 - TIME * 0.5 + UV2.x * 7.0));
+		float grad = mix(1.0, 0.45, UV.y);
+		float flick = 0.9 + 0.1 * sin(TIME * 2.3 + UV2.x * 20.0);
+		c *= ex * ey * line * grad * flick * 0.8;
+	}
+	ALBEDO = c;
 }

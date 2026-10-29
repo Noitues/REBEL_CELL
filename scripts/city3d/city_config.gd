@@ -468,6 +468,10 @@ extends Resource
 @export var pocket_path_bu: float = 0.9
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
+## G1 round 14b: the tree underglow alpha, the holo projection beam gain, and whether the plan's own ground interchange stubs are hidden under the new flyovers.
+@export var neon_tree_glow_alpha: float = 0.18
+@export var neon_holo_beam: float = 0.22
+@export var hide_plan_ramps: bool = true
 ## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
 @export var district_tints: Dictionary = {"halcyon": Color(0.20, 0.62, 0.66), "meridian": Color(0.72, 0.42, 0.24), "orbital": Color(0.26, 0.36, 0.95), "rebel_cell": Color(0.70, 0.22, 0.60), "": Color(0.45, 0.35, 0.80)}
 @export var district_tint_k: float = 0.3
@@ -491,15 +495,15 @@ extends Resource
 @export var neon_holo_min_h: float = 30.0
 @export var neon_holo_share: float = 0.25
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
-@export var neon_spill_alpha: float = 0.3
+@export var neon_spill_alpha: float = 0.16
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
 @export var neon_haze_radius_lots: float = 5.0
 @export var neon_haze_gain: float = 0.05
 @export var neon_body_tint: float = 0.15
 @export var neon_spill_len_bu: float = 14.0
-@export var neon_streak_alpha: float = 0.9
+@export var neon_streak_alpha: float = 0.3
 @export var neon_cross_radius_lots: float = 4.5
-@export var neon_cross_alpha: float = 0.22
+@export var neon_cross_alpha: float = 0.1
 @export var neon_edge_gain: float = 1.5
 @export var neon_edge_bu: float = 0.35
 @export var neon_garden_share: float = 0.12
