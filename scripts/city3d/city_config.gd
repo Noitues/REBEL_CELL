@@ -469,7 +469,7 @@ extends Resource
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
 ## G1 round 14b: the tree underglow alpha, the holo projection beam gain, and whether the plan's own ground interchange stubs are hidden under the new flyovers.
-@export var neon_tree_glow_alpha: float = 0.18
+@export var neon_tree_glow_alpha: float = 0.0
 @export var neon_holo_beam: float = 0.22
 @export var hide_plan_ramps: bool = true
 ## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
@@ -503,7 +503,7 @@ extends Resource
 @export var neon_spill_len_bu: float = 14.0
 @export var neon_streak_alpha: float = 0.3
 @export var neon_cross_radius_lots: float = 4.5
-@export var neon_cross_alpha: float = 0.1
+@export var neon_cross_alpha: float = 0.05
 @export var neon_edge_gain: float = 1.5
 @export var neon_edge_bu: float = 0.35
 @export var neon_garden_share: float = 0.12

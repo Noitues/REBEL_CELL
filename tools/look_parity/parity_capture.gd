@@ -15,6 +15,7 @@ const CEN := Vector2(722.0, 500.0)
 ## Sanity runs on other seeds and cameras: --seed=N, --zoom=Z, --cen=x,y (view px to bring to the screen centre).
 var _seed := SEED
 var _lot := Vector2(-99999.0, 0.0)
+var _hide: Array[String] = []
 var _zoom := ZOOM
 var _cen := CEN
 const PERF_WARMUP := 60
@@ -66,6 +67,8 @@ func _ready() -> void:
 		elif a.begins_with("--set="):
 			var kvs := a.trim_prefix("--set=").split("=")
 			(load("res://content/config/city_config.tres") as Resource).set(kvs[0], float(kvs[1]) if kvs[1] != "false" and kvs[1] != "true" else (kvs[1] == "true"))
+		elif a.begins_with("--hide="):
+			_hide.append(a.trim_prefix("--hide="))
 		elif a == "--no-holo":
 			(load("res://content/config/city_config.tres") as Resource).set("neon_holo_share", 0.0)
 		elif a.begins_with("--seed="):
@@ -172,6 +175,15 @@ func _run() -> void:
 	for c in hidden:
 		c.visible = false
 	var v: CityView3D = city.view3d
+	for hn in _hide:
+		var hparts := hn.split("/")
+		var hnode := v.find_child(hparts[0], true, false)
+		if hnode != null and hparts.size() > 1:
+			hnode = hnode.get_node_or_null(hparts[1])
+		if hnode != null:
+			hnode.visible = false
+		else:
+			print("HIDE not found ", hn)
 	var net := v.layer(&"network")
 	if net != null:
 		net.visible = false

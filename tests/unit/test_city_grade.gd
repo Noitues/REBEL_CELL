@@ -126,7 +126,10 @@ func test_ambient_model_is_the_default_and_is_seed_free() -> void:
 
 func test_plate_lights_follow_the_facade_seed() -> void:
 	var fs := CityFacadeLook.facade_set()
-	assert_not_null(CityFacadeLook.build(fs.seed, 2))
+	var fr := CityFacadeLook.build(fs.seed, 2)
+	assert_not_null(fr)
+	if fr != null:
+		fr.free()
 	assert_null(CityFacadeLook.build(fs.seed + 1, 2))
 
 
