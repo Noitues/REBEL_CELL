@@ -26,8 +26,9 @@ and content `.tres` files, never in code (see `TECH_SPEC.md`).
 ### 1.1 Pitch
 REBEL_CELL is a roguelite deckbuilder about seeing what is coming. You lead an unseen rebel cell against a biotech
 megacorp that bricks the life-critical implants of anyone who misses a subscription payment. Operatives *jack in* to
-corporate systems on netruns, roguelike runs of about 15 minutes. Each fight puts the operative's rig, a six-slice
-tower, at the center of three rings of incoming corporate ICE. Every wave is printed turns before it lands, and the
+corporate systems on netruns, roguelike runs of about 15 minutes. Each fight is the intrusion seen from inside: the
+operative's rig, a six-slice tower, is their foothold in the corporate system, and the corporation's ICE converges on
+it in three rings to flush them out. Every wave is printed turns before it lands, and the
 skill is making the waves collide before they reach you. Between runs you take ground across a digital city, and the
 corporation answers by infecting it: the Infected Tide.
 
@@ -41,8 +42,8 @@ corporation answers by infecting it: the Infected Tide.
    - *Netrun:* power comes from pickups during the run and dies with the operative.
    - *Campaign:* Schematics buy network nodes, recruits, repairs and one-time boosts.
    - *Profile:* permanent unlocks carry across campaigns.
-4. **One way of reading.** Combat and the raid both show printed incoming lines, typed blockers and the exact result
-   before you commit. The preview equals the real result everywhere (**locked**).
+4. **One way of reading.** Combat and the raid both show printed incoming lines, the answers that stop them, and the exact
+   result before you commit. The preview equals the real result everywhere (**locked**).
 
 ### 1.3 Structure
 ```
@@ -245,14 +246,16 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
 |---|---|---|
 | Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50, relay nest 50). Reaching 0 loses the campaign. | — |
 | Relay | Extends claim reach | 20 |
-| Firewall Relay | Extends reach. A won retake installs one for free. | 30 |
+| Firewall Relay | Extends reach. A won reclaim installs one for free. | 30 |
 | Safehouse | One station slot | 20 |
 | Compiler Rack | Netruns launched next to it start with a bonus card offer (profile unlock) | 25 |
 | Vault Terminal | +3 Schematics per completed netrun, +2 next to a Firewall Relay (profile unlock) | 25 |
 | Proxy Relay | -1 Heat per completed netrun (profile unlock) | 25 |
 
 - Repair costs 0.5 × install.
-- Against the Tide, a node matters only as OK, DOWN or TAKEN. Integrity, asset slots and upgrades have no raid effect.
+- Against the Tide, a node matters only as OK, DOWN or TAKEN. Integrity and asset slots have no raid effect.
+- **Upgrades** (30, then 60) raise a node's own effect one step each: Relay reach +1, Safehouse +1 station slot,
+  Compiler Rack +1 card in the offer, Vault Terminal +2 Schematics, Proxy Relay −1 Heat more. They have no raid effect.
 
 ### 3.3 Site states
 - **OK:** the node works.
@@ -262,10 +265,10 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
 - **TAKEN:** hit while DOWN, given up as a SACRIFICE, or lost to DECAY or the unguarded fall.
   - The node, its assets and its stationed operative's post are lost, and the Site returns to the corporation.
   - The Site adds an **INFECTED** card to the defense deck.
-  - A TAKEN Site can be retaken in one fight (§4.2). A win reclaims it at once with a free Firewall Relay, but its
+  - A TAKEN Site can be **reclaimed** in one fight (§4.2). A win reclaims it at once with a free Firewall Relay, but its
     INFECTED card stays.
-- **Stationed operatives:** an operative stationed on a DOWN or TAKEN Site returns to the reserves unharmed. Raids never
-  touch operatives.
+- **Stationed operatives:** an operative stationed on a Site that goes TAKEN is **wounded**: they return to the
+  reserves and sit out the next netrun (§5.4).
 - **Home and patrols:** the home server is patched at HQ for 1 Schematic per point. Cleared and claimed Sites can be
   patrolled: a full netrun with no objective that still gives Rank.
 
@@ -287,7 +290,7 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
 - **Exploit Sites:** `t2_intel`, `t2_breach` and `t2_virus`, one Exploit each.
 - **Two T1 Sites** (`t1_i`, `t1_j`) open Heat-objective Sites instead of a T2.
 - **Locked cross-links** open all at once when the Intel Exploit is taken.
-- **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a retake), or a claimed
+- **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a reclaim), or a claimed
   Exploit Site whose Exploit you no longer hold (a re-take run).
 - **Minimum winning path (locked target):** 8 runs.
 
@@ -319,7 +322,7 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
   - The operative returns to full HP and keeps their deck, Firmware and Daemons.
   - Cycles convert to Schematics at 10:1.
   - Rank +1 for street netruns, patrols and re-takes.
-- **Retake:** retaking a TAKEN Site is a single fight with tiny rewards and no Rank check. It counts toward the raid
+- **Reclaim:** reclaiming a TAKEN Site is a single fight with tiny rewards and no Rank check. It counts toward the raid
   cadence.
 - **The Virus Site** plays a 9-layer culture-garden run: 4 layers outside, 5 inside. The target is the Exploit Rack.
 - **The breach** of the Genome Core is an HQ ladder:
@@ -341,7 +344,9 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
   - CATCHING: 1000 or less;
   - CAUGHT: 0 or less. The operative dies (§4.2).
 - **INFECTED cards** each move the start gap one entry-pace step closer.
-- **DOSE:** a DOSE bought at a Mainframe pushes the front back 1000, up to a maximum gap of 5000.
+- **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
+  maximum gap of 5000. The operative carries DOSEs taken from the defense deck at launch (up to 2) or bought at a
+  Mainframe; unspent ones return to the deck when the run ends, and a death loses them.
 - **Exploit keys:**
   - Virus: all pace × 75 %;
   - Intel: fight-turn pace × 50 %, and it shows the exact gap at every node;
@@ -354,7 +359,7 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
 - **Bands:** COOL 0-24, NOTICED 25-49, FLAGGED 50-74, HUNTED 75-99, PURGE 100 (ICE 17: 90).
 - **MINOR levels** (every 10, other than the MAJOR ones) are complications for the next netrun:
   - at 10 / 30 / 60 / 80: one Mainframe item fewer;
-  - at 20 / 40 / 70 / 90: +25 % elite frequency.
+  - at 20 / 40 / 70 / 90: one extra Elite on the next netrun's map.
 - **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid once, queued when the netrun closes (§7.1). The
   first raid after PURGE hits home for 43.
 - **Ongoing modifiers** (while at or above):
@@ -381,8 +386,9 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
   designs stay on main.
 
 ### 5.3 Rank
-- Rank = netruns survived. Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
-- Veterans keep everything they earned (deck, Firmware, Daemons), and netrun tiers scale to match what they carry.
+- Rank = netruns survived, plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
+- Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
+  tier is its Site's tier, and the build is what lets a veteran survive it (§11.5).
 - The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
 - **Rank levers (future content).** Each rank-up can grant one reward from a class's rank table. These levers exist
   in the structure; their content comes later:
@@ -395,7 +401,12 @@ Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun s
 
 ### 5.4 Stationing & roster
 - **Stationing:** between netruns, a surviving operative can be stationed on a Safehouse instead of running. While
-  stationed, they add their class card to the raid's defense deck (§7.2). Recall them any time between runs.
+  stationed, they add their class card to the raid's defense deck (§7.2).
+  - **On post until the next raid:** a stationed operative cannot run netruns, and can be recalled only after the next
+    raid closes.
+  - **Clean defense:** if that raid is a clean defense (§7.3), each operative on post gains +1 Rank.
+  - **Wounded:** if their Site goes TAKEN, they sit out the next netrun.
+  - So stationing trades a netrun (Cycles, build, Rank by running) for raid safety and slower, safer Rank.
 - **Start:** 2 Breaker rookies, 20 Schematics and the standard home server.
 - **Recruits:** 15 Schematics at HQ, or free when no one is alive.
 
@@ -455,8 +466,8 @@ frequency and difficulty.
   or if **3 netruns** have passed since the last raid.
 - **Story** beats can queue a raid, as can **retaliation**: taking an Exploit at Heat 50 or more.
 - Claiming Sites and building nodes never queue a raid.
-- A raid can interrupt a netrun at its next map return. Each raid draws from a stream seeded by the campaign and the
-  raid index, so a reload resumes the same raid.
+- A raid never interrupts a netrun: it is queued when the netrun closes and plays at HQ. Each raid draws from a stream
+  seeded by the campaign and the raid index, so a reload resumes the same raid.
 
 ### 7.2 The raid
 - **Lines:** every line starts at the Genome Core and has a type: D, N or E.
@@ -516,7 +527,9 @@ frequency and difficulty.
   - Owned DOWN Sites become TAKEN, each adding 1 INFECTED.
   - **Spread:** if 2 or more Sites were lost since the last raid, +1 INFECTED.
   - Then up to 2 DOSE cards are spent. Each cancels the spread or removes an INFECTED card.
-- **DOSE** cards are added after every 4th closed netrun, and can also be earned from stars.
+- **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun, from
+  stars, and from Mainframe purchases brought home. Each one is spent once: at DECAY (above), or carried into a netrun to
+  push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
 - **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
 - **INFECTED cards** also move the Bloom's start closer (§4.3) and add +25 % Genome Core HP each at the breach.
 
@@ -661,7 +674,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 ### 11.2 Shop prices (Cycles)
 - Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time), DOSE 15.
 - WORKSHOP: a tower slice for 60.
-- All prices × ICE 4.
+- ICE 1-4 raise prices +10 % (§11.8).
 
 ### 11.3 Schematics
 - **Server Rack:** 10 / 17 / 29 / 50 by tier.
@@ -687,7 +700,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Raid: ghost / each card response | +5 / +2 |
 
 - **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−7), Scrubber, and events.
-- **Targets:** a fast 5-run path crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
+- **Targets:** a fast 8-run path (§4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
 
 ### 11.5 Scaling and growth levers
 Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
@@ -709,7 +722,7 @@ one language.
 Rewards are base × 1.7^(tier−1).
 
 **Campaign growth levers** (structure in place, content later):
-- **Territory:** node types and node upgrades. Node upgrades are live as sinks but have no raid effect yet.
+- **Territory:** node types and node upgrades (§3.2: each upgrade raises the node's own effect a step).
 - **Sites:** Site objectives and Exploit kinds.
 - **Raid:** the Tide's defense deck, grown by assets, station cards and star DOSEs.
 - **Profile:** unlocks (classes, home variants, nodes).
@@ -731,7 +744,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### 11.7 Pacing targets
 - Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
 - Fast campaign: 8 runs, about 2 h 15 min. Average: about 24 runs, about 6 h 35 min.
-- About 3 raids on the fast path, about 7 on average (the Tide cadence gives about 0.4 per netrun).
+- About 3-4 raids on the fast path and about 9 on average: the cadence gives 1 per 3 netruns (8 in 24), and each
+  MAJOR crossing adds one and resets the count. To be re-measured with the campaign simulator.
 
 ### 11.8 ICE difficulty (20 cumulative levels; ICE 5 = the average-player tuning target)
 | ICE | Adds |
@@ -766,6 +780,14 @@ The Genome Core's effects are placeholders until the enemy design pass.
    the deck after the asset is deployed.
 7. **More classes** after the vertical, starting with a class passive on a Waves hook.
 8. **Story path scripts,** voice casting, localization.
+9. **Raid design pass items** (the raid pass owns these; flagged by the v2 round-1 critic, not changed here):
+   DECAY and the unguarded fall are two rules for "DOWN becomes TAKEN"; REDEPLOY, DEPLOY and DIVERT are all SHIFT
+   verbs; a clean defense's +5 Heat taxes raid skill; the INTEGRATION_DECISION oracle numbers predate home 50 and
+   damage 5-43 and need the Phase 1 re-measure.
+10. **Port notes:** `rank_reward_data.gd` is wheel-shaped; the port adds the §5.3 lever fields (Firmware socket, slice
+    refit, HP pip, passive, station card). The Waves sim has no Firmware or Daemon hook points yet, so build growth is
+    unmeasured (§6).
+11. **Fiction hook without a mechanic:** implant bricking (§1.1) is told, not played.
 
 ---
 
@@ -780,7 +802,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### A.2 Solace units (T1)
 The units are the five in §2.3, plus the Claims Adjuster as the optional boss (§2.5).
 - Normal waves draw Packets 55, Worms 20, Jammers 25 and Payloads 15 (weights).
-- The climax is a Payload plus 2 units, or a single Ring 30 % of the time.
+- The climax is a Payload plus 1 unit (normal fights), or a Payload plus 2 units or a single Ring 30 % of the time (Elite and Rack, §2.3).
 
 ### A.3 Defense deck (Tide)
 - **Start (8):** D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT, N JAM.

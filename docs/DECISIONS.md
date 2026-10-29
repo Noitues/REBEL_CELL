@@ -10387,3 +10387,26 @@ Source: `docs/design/v2/waves_e11/` (sim, census, rules header; selftest PASS).
    pass and onboarding, not to more tuning.
 8. **Netrun map mapping (to be checked by the critic round):** the census path is Router, Router, Elite, Router, REST,
    Rack. On the §4.2 map the layer-4 Rack plays the Elite lineup and the layer-7 Rack plays the Rack lineup.
+
+## 2026-10-29 Overnight: v2 critic round 1 (34/60) — text fixes and design calls
+Review: `docs/design/_reviews/REVIEW_V2_R1.md` (fresh auditor; ceiling 48). Calls made without a ruling; reverse freely.
+1. **The raid touches the roster** (critic change 4). A stationed operative stays on post until the next raid closes
+   (no netruns, no recall before then); a clean defense gives each operative on post +1 Rank; an operative whose Site
+   goes TAKEN is wounded and sits out the next netrun. Rank = netruns survived plus clean defenses on post. GDD §3.3,
+   §5.3, §5.4.
+2. **DOSE is one object** (onboarding merge, and a new cross-layer trade): a card in the defense deck, spent once,
+   either at DECAY or carried into a netrun (up to 2 at launch, plus Mainframe buys) to push the Bloom back. Unspent
+   carried DOSEs return home; a death loses them. GDD §4.3, §7.4. Counts are re-tuned by the Bloom retune.
+3. **Retake renamed reclaim** for the one-fight run on a TAKEN Site; "re-take" stays the Exploit-Site netrun (C6).
+4. **Node upgrades get an effect** (dead lever): each upgrade raises the node's own effect a step; still no raid effect.
+5. **Fiction framing:** the rig is the operative's foothold, and ICE converges to flush them, so the intruder defends
+   the foothold (critic F). Pillar 4 no longer claims typed blockers in combat (C11).
+6. **"Tiers scale to what veterans carry" cut** (C13): a netrun's tier is its Site's tier.
+7. **Consistency fixes:** raids never interrupt a netrun (C5, as the code does); MINOR 20/40/70/90 = one extra Elite on
+   the next map (C10, as the event text says); fast path is 8 runs (C3); about 9 raids on average (C4, to re-measure);
+   prices line (C15); Appendix A.2 climax by node (C1); `_common_K/gfx.py` vendored so `play.py --shot` runs (C16).
+8. **Left to the raid design pass** (GDD §13.9): DECAY vs the unguarded fall, the SHIFT response merge, clean-defense
+   Heat, the oracle re-measure (C14).
+9. **Running now:** N1 netrun sim (generated map paths C7, extraction at the layer-4 Rack, Adjuster frequency C2,
+   per-tier combat table, a working Heat 50 lever C8); Bloom retune (single-count INFECTED, the T3 cliff); E12 combat
+   (make the third printed turn matter, C12).
