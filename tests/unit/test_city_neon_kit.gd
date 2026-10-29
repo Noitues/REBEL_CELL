@@ -260,3 +260,53 @@ func test_rails_and_stations_never_pierce_a_drawn_building() -> void:
 				kept.append(m.prisms[n])
 		gut.p("seed %d: the rail / station route crosses %d building lots (%d segments)" % [sd, clash.size(), segs.size()])
 		assert_eq(CityA2Features.wall_clash(CITY_CONFIG, segs, kept, 1.0, half).size(), 0, "seed %d: no drawn building is pierced by a rail or station" % sd)
+
+
+## Round 19 (ART CALL 18): the art districts are deterministic, neighbouring cells never share a profile, the border band is the gap kind, the packed COLOR.a round-trips, and the white-hot towers are few, tall and spread.
+func test_art_districts_are_deterministic_distinct_and_the_towers_spread() -> void:
+	var a := CityArtDistricts.seeds(CITY_CONFIG, 7)
+	var b := CityArtDistricts.seeds(CITY_CONFIG, 7)
+	assert_eq(a.size(), b.size())
+	for i in a.size():
+		assert_eq(a[i]["pos"], b[i]["pos"], "same seed positions")
+		assert_eq(a[i]["kind"], b[i]["kind"], "same profiles")
+	var np := CityArtDistricts.profile_count(CITY_CONFIG)
+	assert_gte(np, 5, "at least 5 district profiles")
+	var cell := CITY_CONFIG.art_district_cell_lots
+	for i in a.size():
+		assert_between(int(a[i]["kind"]), 1, np, "a profile id")
+		for j in range(i + 1, a.size()):
+			if (a[i]["pos"] as Vector2).distance_to(a[j]["pos"]) < cell * 1.2:
+				assert_ne(a[i]["kind"], a[j]["kind"], "close neighbouring districts differ in profile")
+	# A point on the border between two seeds is the gap kind; a seed's own position is its profile.
+	var p0: Vector2 = a[0]["pos"]
+	assert_eq(CityArtDistricts.kind_of(CITY_CONFIG, 7, p0), int(a[0]["kind"]), "a district's centre is its profile")
+	var best := Vector2.ZERO
+	var best_edge := INF
+	for k in 400:
+		var pt := p0 + Vector2(float(k % 20) - 10.0, float(k / 20) - 10.0) * 2.0
+		var e: float = CityArtDistricts.classify(CITY_CONFIG, a, pt)["edge"]
+		if e < best_edge:
+			best_edge = e
+			best = pt
+	assert_eq(CityArtDistricts.kind_of(CITY_CONFIG, 7, best), CityArtDistricts.gap_kind(CITY_CONFIG), "a border point lies in the dark gap band")
+	for k in [0, 3, 8]:
+		for t in [0, 1, 4]:
+			var code := int(floor((1.0 - CityArtDistricts.pack(t, k)) * 128.0 + 0.5))
+			assert_eq(code % 8, t, "territory survives the pack")
+			assert_eq(code / 8, k, "art kind survives the pack")
+	var m := CityModel.build(CITY_CONFIG, 1)
+	var order := CityArtDistricts.prepare(CITY_CONFIG, m.prisms)
+	var again := CityArtDistricts.prepare(CITY_CONFIG, m.prisms)
+	assert_eq(order, again, "the tower pick is deterministic")
+	assert_gte(order.size(), 6, "at least six white-hot towers")
+	var lots: Array[Vector2] = []
+	for pr: Dictionary in m.prisms:
+		if CityArtDistricts.towers.has(int(pr["key"])):
+			assert_gte(float(pr["h"]), CITY_CONFIG.art_tower_min_h, "a tower is tall")
+			var cl: Rect2i = pr["cell"]
+			lots.append(Vector2(cl.position) + Vector2(cl.size) * 0.5)
+	for i in lots.size():
+		for j in range(i + 1, lots.size()):
+			assert_gt(lots[i].distance_to(lots[j]), 1.0, "two towers never share a lot")
+	CityArtDistricts.towers.clear()

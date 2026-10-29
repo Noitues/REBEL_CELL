@@ -17,6 +17,7 @@ var _seed := SEED
 var _lot := Vector2(-99999.0, 0.0)
 var _hide: Array[String] = []
 var _dump_tree := false
+var _dump_prisms := false
 var _zoom := ZOOM
 var _cen := CEN
 const PERF_WARMUP := 60
@@ -72,6 +73,8 @@ func _ready() -> void:
 			_hide.append(a.trim_prefix("--hide="))
 		elif a == "--dump-tree":
 			_dump_tree = true
+		elif a == "--dump-prisms":
+			_dump_prisms = true
 		elif a == "--no-holo":
 			(load("res://content/config/city_config.tres") as Resource).set("neon_holo_share", 0.0)
 		elif a.begins_with("--seed="):
@@ -213,6 +216,21 @@ func _run() -> void:
 	iso.ortho = iso.ortho / _zoom
 	v.set_iso(iso)
 	await _settle(60)
+	if _dump_prisms:
+		# Look-dev (round 19): every building's territory, height and projected screen position, for the district map overlay.
+		var rows: Array = []
+		for pr: Dictionary in v.model.prisms:
+			var c2: Vector2 = pr["centre"]
+			var top := v.project(Vector3(c2.x, float(pr["y0"]) + float(pr["h"]), c2.y))
+			var bot := v.project(Vector3(c2.x, float(pr["y0"]), c2.y))
+			var pcell: Rect2i = pr["cell"]
+			var ak := CityArtDistricts.kind_of(v.cfg, v.city_seed, Vector2(pcell.position) + Vector2(pcell.size) * 0.5)
+			if CityArtDistricts.towers.has(int(pr["key"])):
+				ak = CityArtDistricts.tower_kind(v.cfg)
+			rows.append([String(pr.get("terr", &"")), snappedf(float(pr["h"]), 0.1), snappedf(top.x, 0.1), snappedf(top.y, 0.1), snappedf(bot.y, 0.1), int(pr["key"]), ak])
+		var pf := FileAccess.open(_out.path_join(_name + "_prisms.json"), FileAccess.WRITE)
+		pf.store_string(JSON.stringify(rows))
+		pf.close()
 	if _no_finish:
 		# Look-dev only: the 2D finish off, so the post output can be compared stage by stage with the plates Python (which finishes last).
 		city._view.material = null
@@ -251,6 +269,7 @@ func _run() -> void:
 	if _debug > 0:
 		v.post_material().set_shader_parameter(&"g1_debug", _debug)
 		await _settle(10)
+	print("PARITY art whole=%s art_on=%s night=%s gain=%s" % [v.whole_look, v._building_mat.get_shader_parameter(&"art_on"), v.night_share, v._building_mat.get_shader_parameter(&"art_gain")])
 	print("PARITY facades=%s seed=%s" % [v.facades.get_child_count() if v.facades != null else -1, v.city_seed])
 	print("PARITY camera ortho=%s still=%s view=%s map_look=%s band_lock=%s" % [v.camera.size, _still, v.size, v.map_look(), v.band_lock])
 	if _perf:

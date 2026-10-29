@@ -964,6 +964,38 @@ extends Resource
 @export var traffic_dash_width_share: float = 0.34
 @export var traffic_tail: Color = Color(2.2, 0.28, 0.1)
 @export var traffic_head: Color = Color(2.2, 2.1, 1.9)
+## G1 round 19 (ART CALL 18): art districts (CityArtDistricts). On; the Voronoi cell size (lots) and the seed jitter (share of a cell); the dark border band's half width (lots); then per kind (0 none, 1-6 district profiles, 7 the dark gap,
+## 8 a white-hot tower): the window hue the lit windows are pulled toward (rgb, alpha = strength), the window brightness multiplier, and the body colour (rgb) with its share (alpha) the building's own colour is lerped toward.
+@export var art_district_on: bool = true
+@export var art_district_cell_lots: float = 26.0
+@export var art_district_jitter: float = 0.3
+@export var art_gap_half_lots: float = 1.3
+@export var art_district_tint: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.30, 0.50, 1.0, 0.8), Color(1.0, 0.60, 0.22, 0.85), Color(1.0, 0.20, 0.65, 0.6),
+	Color(0.15, 0.95, 0.85, 0.85), Color(0.62, 0.42, 1.0, 0.7), Color(0.85, 0.92, 1.0, 0.6), Color(0.2, 0.25, 0.6, 0.6), Color(0.92, 0.96, 1.0, 0.9)])
+@export var art_district_gain: PackedFloat32Array = PackedFloat32Array([1.0, 0.30, 1.65, 1.8, 1.0, 0.6, 1.2, 0.12, 2.6])
+@export var art_district_body: PackedColorArray = PackedColorArray([Color(0, 0, 0, 0), Color(0.10, 0.16, 0.42, 0.7), Color(0.50, 0.26, 0.14, 0.7), Color(0.42, 0.14, 0.45, 0.6),
+	Color(0.10, 0.40, 0.45, 0.6), Color(0.30, 0.20, 0.65, 0.6), Color(0.30, 0.35, 0.50, 0.5), Color(0.05, 0.055, 0.12, 0.85), Color(0.70, 0.75, 0.90, 0.5)])
+## The white-hot towers: how many, the lowest tower (BU), the least distance between two (lots); their lit edge width (BU) and emission.
+@export var art_tower_count: int = 100
+@export var art_tower_min_h: float = 32.0
+@export var art_tower_spacing_lots: float = 16.0
+@export var art_edge_bu: float = 0.35
+@export var art_edge_emit: float = 3.2
+## The faint facade glow of an art district in its hue (x its window gain).
+@export var art_wall_emit: float = 0.08
+## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
+## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
+@export var hwy_lane_share: float = 0.5
+@export var hwy_stripe_offsets: Vector2 = Vector2(0.7, 1.3)
+@export var hwy_stripe_half_share: float = 0.1
+@export var hwy_tail: Color = Color(3.2, 0.1, 0.05)
+@export var hwy_head: Color = Color(3.0, 2.8, 2.4)
+@export var hwy_edge_half_bu: float = 0.14
+@export var hwy_edge: Dictionary = {&"ring": Color(2.4, 1.1, 0.25), &"motorway": Color(2.4, 0.38, 0.15), &"truck": Color(2.2, 1.0, 0.3)}
+@export var hwy_edge_gain: float = 1.0
+@export var hwy_haze_bu: float = 4.0
+@export var hwy_haze: Color = Color(1.0, 0.5, 0.18)
+@export var hwy_haze_gain: float = 0.38
 @export var interchange_reach_bu: float = 30.0
 @export var interchange_min_sin: float = 0.42
 @export var interchange_snap_m: float = 160.0
@@ -977,7 +1009,7 @@ extends Resource
 	&"truck": Color(0.85, 0.48, 0.25), &"arterial": Color(0.55, 0.45, 0.40), &"collector": Color(0.40, 0.36, 0.34)}
 ## LOOK L5 (whole-city plate parity): the deck colour by road class (the plate's light concrete ring and motorways); others
 ## keep `street`.
-@export var a2_deck_color: Dictionary = {&"ring": Color(0.40, 0.39, 0.38), &"motorway": Color(0.36, 0.35, 0.34), &"truck": Color(0.30, 0.29, 0.28)}
+@export var a2_deck_color: Dictionary = {&"ring": Color(0.16, 0.15, 0.16), &"motorway": Color(0.14, 0.135, 0.15), &"truck": Color(0.12, 0.115, 0.13)}
 @export var a2_road_glow_share: float = 0.5
 @export var a2_road_min_half_bu: float = 0.6
 @export var a2_deck_skirt_from: float = 0.3
@@ -999,7 +1031,7 @@ extends Resource
 ## G1 round 15: the corporate district walls are not drawn (a lit brown arc through the core at the plan camera; the walls are plan flavour, not part of the raid view).
 @export var a2_walls_draw: bool = true
 ## Round 17: the plan's elevated rails and their stations are not drawn: they cut through building lots at the plan camera (a thin grey pole on pillars). Build spec: re-route or lower them clear of buildings.
-@export var a2_rails_draw: bool = true
+@export var a2_rails_draw: bool = false
 ## Round 18: the rail deck's cyan underglow half width (BU) and gain; lit station platforms (colour, gain).
 @export var a2_rail_under_half_bu: float = 1.1
 @export var a2_rail_under_gain: float = 1.3

@@ -357,3 +357,29 @@ func test_highway_traffic_dashes_ride_the_deck() -> void:
 		if above > 1.0 and above < min_lift - 0.5:
 			floating += 1
 	assert_eq(floating, 0, "no road glow or dash floats between the ground and the lowest deck (%.1f BU over the terrain)" % min_lift)
+
+
+## Round 19: the rails and stations are hidden (A-106 not landed), and the highway lights (lit streams, deck edges, glow) ride the decks like the dashes did: nothing floats between the ground and the lowest deck.
+func test_rails_hidden_and_highway_lights_ride_the_deck() -> void:
+	assert_false(CITY_CONFIG.a2_rails_draw, "rails and stations are not drawn until the plan's rail is rerouted")
+	var plan := CityPlan.for_seed(SEED)
+	var built := CityA2Features.build(CITY_CONFIG, plan)
+	var min_lift := 1e9
+	for k in CITY_CONFIG.a2_road_lift:
+		var lv: Variant = CITY_CONFIG.a2_road_lift[k]
+		var f := minf((lv as Vector2).x, (lv as Vector2).y) if lv is Vector2 else float(lv)
+		if f >= CITY_CONFIG.a2_pillar_from:
+			min_lift = minf(min_lift, f)
+	for id in CITY_CONFIG.a2_road_lift_ids:
+		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
+	for part in ["hwy_light", "hwy_haze"]:
+		var pa: Dictionary = built["parts"][part]
+		assert_gt(int(pa["quads"]), 100, "%s drawn" % part)
+		var v: PackedVector3Array = (pa["mesh"] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floating := 0
+		for p in v:
+			var lp := CityIsoCamera.world_to_lot(CITY_CONFIG, p)
+			var above := p.y - plan.terrain.height_at(lp.x, lp.y)
+			if above > 1.0 and above < min_lift - 0.5:
+				floating += 1
+		assert_eq(floating, 0, "%s: nothing floats between the ground and the lowest deck" % part)

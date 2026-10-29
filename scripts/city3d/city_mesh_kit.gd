@@ -665,8 +665,19 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 			buf[o] = v
 			o += 1
 		var col := base_color(cfg, pr)
+		var terr_idx := TERR_CORPS.find(StringName(pr.get("terr", &""))) + 1
+		var art := 0
+		if city_seed >= 0 and terr_idx == 0 and cfg.art_district_on:
+			var pc: Rect2i = pr["cell"]
+			art = CityArtDistricts.kind_of(cfg, city_seed, Vector2(pc.position) + Vector2(pc.size) * 0.5)
+			if CityArtDistricts.towers.has(int(pr["key"])):
+				art = CityArtDistricts.tower_kind(cfg)
 		var dt: Variant = cfg.district_tints.get(String(pr.get("terr", &"")))
-		if dt != null:
+		if art > 0:
+			# Art district: the body takes the district's own hue and value (the sprawl's flat violet tint is replaced).
+			var ab: Color = cfg.art_district_body[art]
+			col = col.lerp(Color(ab.r, ab.g, ab.b), ab.a)
+		elif dt != null:
 			var dcol: Color = dt
 			col = col.lerp(Color(dcol.r, dcol.g, dcol.b), cfg.district_tint_k)
 		if String(pr.get("terr", &"")) == "solace":
@@ -678,7 +689,7 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 		buf[o] = col.r
 		buf[o + 1] = col.g
 		buf[o + 2] = col.b
-		buf[o + 3] = 1.0 - float(TERR_CORPS.find(StringName(pr.get("terr", &""))) + 1) / 8.0
+		buf[o + 3] = CityArtDistricts.pack(terr_idx, art)
 		o += 4
 		var key_i := int(pr["key"])
 		var trim := 0.0

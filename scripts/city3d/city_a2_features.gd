@@ -15,7 +15,7 @@ var hidden: int = 0
 var gates: int = 0
 
 const ORDER: Array[String] = ["roads", "road_glow", "wall_light", "ramps", "flyovers", "pillars", "rails", "rail_glow", "stations", "walls",
-	"checkpoints", "port", "piers", "entrances", "drowned"]
+	"checkpoints", "port", "piers", "entrances", "drowned", "hwy_light", "hwy_haze"]
 
 
 ## The feature node of `plan` (its A2 raster and terrain) for config `cfg`: `ground_mat` for the solid parts, `lane_mat`
@@ -35,6 +35,12 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 		mi.name = k.capitalize().replace(" ", "")
 		mi.mesh = p["mesh"]
 		mi.material_override = water_mat if k == "drowned" else (lane_mat if p["lane"] else ground_mat)
+		if k == "hwy_light" or k == "hwy_haze":
+			# Round 19: the highways' lights keep their colour through the grade (the neon class) and glow additively around the deck.
+			var hm := ShaderMaterial.new()
+			hm.shader = load("res://shaders/city/city_neon.gdshader" if k == "hwy_light" else "res://shaders/city/city_neon_haze.gdshader")
+			mi.material_override = hm
+			mi.layers = 1 << (CityView3D.WORLD_LAYER - 1)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		f.add_child(mi)
 	return f
@@ -45,7 +51,7 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 	var acc := {}
 	for k: String in ORDER:
-		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light"])
+		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light", "hwy_light", "hwy_haze"])
 	var out := {"parts": {}, "hidden": 0, "gates": 0}
 	if plan.a2 != null and plan.terrain != null:
 		var ctx := _Ctx.new(cfg, plan)
@@ -110,6 +116,15 @@ class _Acc:
 			st.set_color(col)
 			st.set_normal(Vector3.UP)
 			st.add_vertex(p)
+		quads += 1
+
+	func quadc(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
+		var pts: Array[Vector3] = [a, b, c, a, c, d]
+		var cols: Array[Color] = [ca, cb, cc, ca, cc, cd]
+		for i in 6:
+			st.set_color(cols[i])
+			st.set_normal(Vector3.UP)
+			st.add_vertex(pts[i])
 		quads += 1
 
 	func tri(a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
@@ -227,7 +242,7 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 			var lfs := PackedFloat32Array()
 			lfs.resize(plr.size())
 			lfs.fill(lift)
-			_traffic(ctx, acc["road_glow"], plr, lfs, half, String(id).hash(), r["tunnels"])
+			_traffic(ctx, acc, plr, lfs, half, String(id).hash(), r["tunnels"], cls)
 	var ramp_lift := _lift_of(cfg.a2_road_lift, &"arterial", 0)
 	for ix: Dictionary in (ctx.a2.interchanges if not (cfg.interchange_on and cfg.hide_plan_ramps) else ([] as Array[Dictionary])):
 		for pl: PackedVector2Array in ix["ramps"]:
@@ -291,7 +306,7 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 			var lfr := PackedFloat32Array()
 			for k in pts.size():
 				lfr.append(CityInterchangeKit.lift_at(la, lb, float(k) / float(n_s)))
-			_traffic(ctx, acc["road_glow"], pts, lfr, cfg.interchange_half_bu, (String(ra["id"]) + String(rb["id"])).hash() + int(pts[0].x), [])
+			_traffic(ctx, acc, pts, lfr, cfg.interchange_half_bu, (String(ra["id"]) + String(rb["id"])).hash() + int(pts[0].x), [], hi["cls"])
 		var run := 0.0
 		for k in n_s:
 			var a := pts[k]
@@ -320,15 +335,28 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 			run -= seg
 
 
-## G1 round 10 (night-light guide): traffic on an elevated highway deck as two streams of light dashes: red tail lights down one lane, white headlights down the other. `lifts` is the deck height at each vertex of
-## `pl` (metres). Dash length, gap and lane look are `cfg.traffic_*`; brightness varies dash to dash by a hash of (`seed_id`, dash number). Segments in `tunnels` are skipped.
-static func _traffic(ctx: _Ctx, glow: _Acc, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array) -> void:
+## G1 round 19 (night-light guide, tokyo_highway): the lit highway. Two tail-light stripes down one half of the deck and two headlight stripes down the other (each direction on its own side, a dark median between),
+## a thin warm lit deck edge on both sides, and a soft additive glow either side of the deck, so the highway is the brightest LINE of the frame at the 320 px squint. `lifts` is the deck height at each vertex of `pl`
+## (metres plane); chunks of `cfg.traffic_dash_bu` vary in brightness by a hash of (`seed_id`, chunk number). Segments in `tunnels` are skipped. Lights go into acc["hwy_light"], the glow into acc["hwy_haze"].
+static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: PackedFloat32Array, half: float, seed_id: int, tunnels: Array, cls: StringName) -> void:
 	var cfg := ctx.cfg
-	var pitch := cfg.traffic_dash_bu + cfg.traffic_gap_bu
-	var lane := half * cfg.traffic_lane_share
-	var lw := ctx.metres(maxf(half * cfg.traffic_dash_width_share, 0.05))
+	var lit: _Acc = acc["hwy_light"]
+	var hz: _Acc = acc["hwy_haze"]
+	var lane := half * cfg.hwy_lane_share
+	var sw := ctx.metres(maxf(half * cfg.hwy_stripe_half_share, 0.05))
+	var eh := ctx.metres(cfg.hwy_edge_half_bu)
+	var ec: Color = cfg.hwy_edge.get(cls, cfg.hwy_edge[&"ring"])
+	var hbu := cfg.hwy_haze_bu
+	var hcol: Color = cfg.hwy_haze * cfg.hwy_haze_gain
+	hcol.a = 1.0
+	var hin: Color = hcol
+	var hout := Color(0.0, 0.0, 0.0, 1.0)
+	var hm := ctx.metres(half)
+	var hmo := ctx.metres(half + hbu)
+	var offs: Array[float] = [lane * cfg.hwy_stripe_offsets.x, lane * cfg.hwy_stripe_offsets.y]
 	var run := 0.0
 	var n := 0
+	var ya := cfg.lane_stroke_bu * 2.0
 	for k in pl.size() - 1:
 		var a := pl[k]
 		var b := pl[k + 1]
@@ -339,23 +367,40 @@ static func _traffic(ctx: _Ctx, glow: _Acc, pl: PackedVector2Array, lifts: Packe
 		var seg := ctx.bu(a.distance_to(b))
 		var d := (b - a).normalized()
 		var nrm := Vector2(-d.y, d.x)
+		# The glow and the deck edges are one long quad per polyline segment (the joints overlap a little, no gaps at bends).
+		var ea := a - d * hm * 0.25
+		var eb := b + d * hm * 0.25
+		var yg0 := lifts[k] + ya * 0.5
+		var yg1 := lifts[k + 1] + ya * 0.5
+		for sd: float in [1.0, -1.0]:
+			# The additive glow quads butt exactly (an overlap would add up to a brighter band at every joint).
+			hz.quadc(ctx.at(a + nrm * hm * sd, yg0), ctx.at(b + nrm * hm * sd, yg1), ctx.at(b + nrm * hmo * sd, yg1), ctx.at(a + nrm * hmo * sd, yg0), hin, hin, hout, hout)
+			var ee := ec * cfg.hwy_edge_gain
+			ee.a = 1.0
+			var ei := hm - eh * 1.6
+			lit.quad(ctx.at(ea + nrm * (ei + eh * 2.0) * sd, yg0 + ya), ctx.at(eb + nrm * (ei + eh * 2.0) * sd, yg1 + ya), ctx.at(eb + nrm * ei * sd, yg1 + ya), ctx.at(ea + nrm * ei * sd, yg0 + ya), ee)
+		# A faint glow across the deck itself (the lit road surface between the streams).
+		var dk := hcol * 0.35
+		dk.a = 1.0
+		hz.quad(ctx.at(a + nrm * hm, yg0), ctx.at(b + nrm * hm, yg1), ctx.at(b - nrm * hm, yg1), ctx.at(a - nrm * hm, yg0), dk)
 		while run < seg:
 			var s0 := run
 			var s1 := minf(run + cfg.traffic_dash_bu, seg)
-			var y0 := lerpf(lifts[k], lifts[k + 1], s0 / maxf(seg, 0.0001)) + cfg.lane_stroke_bu * 2.0
-			var y1 := lerpf(lifts[k], lifts[k + 1], s1 / maxf(seg, 0.0001)) + cfg.lane_stroke_bu * 2.0
+			var y0 := lerpf(lifts[k], lifts[k + 1], s0 / maxf(seg, 0.0001)) + ya
+			var y1 := lerpf(lifts[k], lifts[k + 1], s1 / maxf(seg, 0.0001)) + ya
 			var p0 := a + d * ctx.metres(s0)
 			var p1 := a + d * ctx.metres(s1)
-			var br := lerpf(0.75, 1.0, CityMeshKit.hash01(seed_id, n, 71))
-			var lm := ctx.metres(lane)
-			var tail := cfg.traffic_tail * br
-			var head := cfg.traffic_head * br
+			var br := lerpf(0.85, 1.1, CityMeshKit.hash01(seed_id, n, 71))
+			var tail := cfg.hwy_tail * br
+			var head := cfg.hwy_head * br
 			tail.a = 1.0
 			head.a = 1.0
-			glow.quad(ctx.at(p0 + nrm * (lm + lw), y0), ctx.at(p1 + nrm * (lm + lw), y1), ctx.at(p1 + nrm * (lm - lw), y1), ctx.at(p0 + nrm * (lm - lw), y0), tail)
-			glow.quad(ctx.at(p0 - nrm * (lm - lw), y0), ctx.at(p1 - nrm * (lm - lw), y1), ctx.at(p1 - nrm * (lm + lw), y1), ctx.at(p0 - nrm * (lm + lw), y0), head)
+			for o: float in offs:
+				var om := ctx.metres(o)
+				lit.quad(ctx.at(p0 + nrm * (om + sw), y0), ctx.at(p1 + nrm * (om + sw), y1), ctx.at(p1 + nrm * (om - sw), y1), ctx.at(p0 + nrm * (om - sw), y0), tail)
+				lit.quad(ctx.at(p0 - nrm * (om - sw), y0), ctx.at(p1 - nrm * (om - sw), y1), ctx.at(p1 - nrm * (om + sw), y1), ctx.at(p0 - nrm * (om + sw), y0), head)
 			n += 1
-			run += pitch
+			run += cfg.traffic_dash_bu
 		run -= seg
 
 

@@ -832,6 +832,15 @@ func _whole_building() -> void:
 		var pc := Palette.corp_color(corp)
 		tc.append(Vector3(pc.r, pc.g, pc.b))
 	_building_mat.set_shader_parameter(&"terr_colors", tc)
+	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.art_district_on else 0.0)
+	var at_: Array[Vector4] = []
+	for ak in cfg.art_district_tint.size():
+		var ac: Color = cfg.art_district_tint[ak]
+		at_.append(Vector4(ac.r, ac.g, ac.b, ac.a))
+	_building_mat.set_shader_parameter(&"art_tint", at_)
+	_building_mat.set_shader_parameter(&"art_gain", cfg.art_district_gain)
+	_building_mat.set_shader_parameter(&"art_edge", Vector2(cfg.art_edge_bu, cfg.art_edge_emit))
+	_building_mat.set_shader_parameter(&"art_wall_emit", cfg.art_wall_emit * night_share)
 	_building_mat.set_shader_parameter(&"terr_win_k", cfg.whole_terr_win_k * night_share if whole_look else 0.0)
 	_building_mat.set_shader_parameter(&"terr_wall_emit", cfg.whole_terr_wall_emit * night_share if whole_look else 0.0)
 	_building_mat.set_shader_parameter(&"terr_albedo_k", cfg.whole_terr_albedo_k * (1.0 - night_share) if whole_look else 0.0)
@@ -1439,6 +1448,7 @@ func _on_model(m: CityModel) -> void:
 		_free_chunk(key)
 	_build_pockets(m)
 	_build_wall_skip(m)
+	CityArtDistricts.prepare(cfg, m.prisms)
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
