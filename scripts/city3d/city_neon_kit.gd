@@ -539,27 +539,71 @@ static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dic
 	return out
 
 
-## Round 25: warm light pooling on the streets of the amber art districts (kinds in `kinds`): one soft ground fan per street lot whose district kind is warm, so lit streets light the gaps between the blocks. Street lots only; no "cat", so the placement audit leaves them out.
-static func warm_street_pools(cfg: CityConfig, streets: Array, ground: Callable, city_seed: int) -> Array[Dictionary]:
+## Round 26: dim warm strips down the centrelines of built-up street lots (not intersections): full strength in the amber art districts, `art_strip_city_share` of it city-wide with a random strength per segment, so they read as warm streets at night, not a lit grid.
+## A strip stands only on a street lot with at least two buildings beside it, never in a lot of `zone` (highway and ramp lots and their reach) or a river (bridge) lot. Each carries cat "warm_strip" and its lot for `audit_strips`.
+static func warm_street_strips(cfg: CityConfig, streets: Array, ground: Callable, city_seed: int, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not cfg.art_district_on or cfg.art_street_glow <= 0.0:
 		return out
 	for st: Dictionary in streets:
+		var ai: bool = st["along_i"]
+		var aj: bool = st["along_j"]
 		var l: Vector2i = st["lot"]
+		if ai == aj or zone.has(l) or bool(is_river.call(l.x, l.y)) or _built_around(built, l) < 2:
+			continue
 		var c := Vector2(l) + Vector2(0.5, 0.5)
 		var k := CityArtDistricts.kind_of(cfg, city_seed, c)
-		var w := 0.0
+		var w := cfg.art_strip_city_share
 		if k == 2:
 			w = 1.0
 		elif k == CityArtDistricts.feather_kind(cfg):
-			w = 0.4
-		if w <= 0.0:
-			continue
-		var h := CityMeshKit.hash01(l.x, l.y, SALT + 91)
-		var col := Color(1.0, 0.5, 0.1) * (cfg.art_street_glow * w * lerpf(0.6, 1.0, h))
+			w = cfg.art_strip_feather_share
+		w *= lerpf(0.25, 1.0, CityMeshKit.hash01(l.x, l.y, SALT + 91))
+		var dr := Vector2(0, 1) if ai else Vector2(1, 0)
+		var lt := Vector2(1, 0) if ai else Vector2(0, 1)
+		var gy := float(ground.call(c)) + 0.1
+		var col := Color(1.0, 0.5, 0.1) * (cfg.art_street_glow * w)
 		col.a = 1.0
-		out.append_array(_ground_fan(cfg, c, cfg.art_street_radius_lots, float(ground.call(c)) + 0.14, col))
+		var zero := Color(col.r, col.g, col.b, 0.0)
+		var hw := cfg.art_strip_half_lots
+		for sd in [-1.0, 1.0]:
+			var pts: Array = []
+			for v: Vector2 in [c - dr * 0.5 + lt * sd * hw, c - dr * 0.5, c + dr * 0.5, c + dr * 0.5 + lt * sd * hw]:
+				pts.append(CityIsoCamera.lot_to_world(cfg, v, gy))
+			out.append({"pts": pts, "cols": [zero, col, col, zero], "phase": 0.0, "mode": 2, "cat": "warm_strip", "lot": l})
 	return out
+
+
+static func _built_around(built: Dictionary, l: Vector2i) -> int:
+	var n := 0
+	for dj in range(-1, 2):
+		for di in range(-1, 2):
+			if (di != 0 or dj != 0) and built.has(l + Vector2i(di, dj)):
+				n += 1
+	return n
+
+
+## Placement audit of the warm strips: the offenders (reason strings) among `quads` whose lot is not a built-up street lot, lies in `zone`, in the river, or is an intersection.
+static func audit_strips(quads: Array[Dictionary], streets: Array, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[String]:
+	var by_lot := {}
+	for st: Dictionary in streets:
+		by_lot[st["lot"]] = st
+	var bad: Array[String] = []
+	for q: Dictionary in quads:
+		if q.get("cat", "") != "warm_strip":
+			continue
+		var l: Vector2i = q["lot"]
+		if not by_lot.has(l):
+			bad.append("warm_strip:not_street")
+		elif bool(by_lot[l]["along_i"]) == bool(by_lot[l]["along_j"]):
+			bad.append("warm_strip:intersection")
+		elif zone.has(l):
+			bad.append("warm_strip:highway")
+		elif bool(is_river.call(l.x, l.y)):
+			bad.append("warm_strip:river")
+		elif _built_around(built, l) < 2:
+			bad.append("warm_strip:open_ground")
+	return bad
 
 
 ## A ground glow of `radius` lots round lot point `at` (flat, at height `gy`).

@@ -45,6 +45,7 @@ uniform float art_gain[9];
 uniform float art_share[9];
 uniform float art_base = 0.0;
 uniform float art_amber_spill = 0.35;
+uniform float art_roof = 1.0;
 uniform float art_wallk[9];
 uniform vec2 art_edge = vec2(0.35, 3.2);
 uniform float art_wall_emit = 0.0;
@@ -440,7 +441,7 @@ void fragment() {
 	if (look_blend > 0.0 && (art_on < 0.5 || art_i == 8 || (art_i == 0 && terr_i == 0))) {
 		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
 	}
-	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
+	vec3 base = body * tone * (roof ? roof_gain * (art_i > 0 && art_i != 8 ? art_roof : 1.0) : 1.0) * mix(1.0, facade_albedo, look_blend);
 	vec3 terr_c = terr_i > 0 ? terr_colors[min(terr_i - 1, 4)] : vec3(0.0);
 	if (terr_i > 0 && terr_albedo_k > 0.0) {
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
@@ -553,11 +554,14 @@ void fragment() {
 				if (look_blend > 0.0 && v_crest < 0.5) {
 					// NA-23c (art-pass r2_facade.py, repetition.guard): a lit fraction per building, floor bands of 3 floors that are dark
 					// or fully lit, and skipped columns on wide faces. Same window size; the page at 0 keeps its grid.
-					float lit = mix(0.55, 1.0, hash1(vec3(seed * 5.7, 1.0, 3.0)));
+					float lit = art_i > 0 && art_i != 2 && art_i != 8 ? mix(0.25, 0.6, hash1(vec3(seed * 5.7, 1.0, 3.0))) : mix(0.55, 1.0, hash1(vec3(seed * 5.7, 1.0, 3.0)));
 					float band = floor((vi + floor(hash1(vec3(seed * 8.3, 4.0, 2.0)) * 3.0)) / 3.0);
 					float bh = hash1(vec3(band, seed * 13.1, 7.0));
 					float bm = bh < 0.22 ? 0.12 : (bh > 0.8 ? 2.0 : 1.0);
 					float skip = (L > 5.0 && hash1(vec3(ui, band * 0.37, seed * 3.3)) < 0.2) ? 0.0 : 1.0;
+					if (art_i > 0 && art_i != 8 && hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 4.4)) < 0.16) {
+						skip *= 0.1;  // a dark facet: a whole face with few lit windows
+					}
 					share = mix(share, min(lit * bm, 1.0) * skip, look_blend);
 				}
 				bool hot = false;

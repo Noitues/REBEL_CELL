@@ -498,7 +498,7 @@ extends Resource
 ## G1 round 12: background signage outside hotspots: least building height, blade-sign share per avenue wall, roof logo share, holo ads (least height, share).
 @export var neon_bg_min_h: float = 20.0
 @export var neon_blade_share: float = 0.45
-@export var neon_roof_logo_share: float = 0.3
+@export var neon_roof_logo_share: float = 0.15
 @export var neon_holo_min_h: float = 24.0
 @export var neon_holo_share: float = 0.85
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
@@ -528,7 +528,7 @@ extends Resource
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
 @export var neon_screen_gain: float = 1.6
-@export var neon_roof_share: float = 0.9
+@export var neon_roof_share: float = 0.45
 @export var neon_streak_bu: float = 20.0
 @export var neon_streak_gain: float = 0.4
 @export var neon_crown_min_h: float = 40.0
@@ -993,8 +993,13 @@ extends Resource
 @export var art_wall_emit: float = 0.08
 ## Round 22: the warm district's storefront glow at the base of its buildings (emission strength; fades out over ~9 BU).
 ## Round 25: the warm street pools of the amber districts (strength, radius in lots).
-@export var art_street_glow: float = 2.0
-@export var art_street_radius_lots: float = 0.55
+## Round 26: the warm street strips (centreline, dim amber): strength, half width (lots), the share of full strength outside the amber districts, the feather districts' share.
+@export var art_street_glow: float = 1.8
+@export var art_strip_half_lots: float = 0.16
+@export var art_strip_city_share: float = 0.2
+@export var art_strip_feather_share: float = 0.5
+## Round 26: the roof brightness multiplier of art-district buildings (one stop down).
+@export var art_roof_dark: float = 0.5
 @export var art_base_glow: float = 3.0
 ## Round 23: the share of the lilac street spill the amber district's bodies keep (the plate's warm zone has no pink).
 @export var art_amber_spill: float = 0.1

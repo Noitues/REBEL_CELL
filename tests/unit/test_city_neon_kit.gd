@@ -310,3 +310,39 @@ func test_art_districts_are_deterministic_distinct_and_the_towers_spread() -> vo
 		for j in range(i + 1, lots.size()):
 			assert_gt(lots[i].distance_to(lots[j]), 1.0, "two towers never share a lot")
 	CityArtDistricts.towers.clear()
+
+
+## Round 26: the warm street strips stand only on built-up straight street lots, never in a highway zone, the river or open ground; the amber district gets them at full strength, the rest at most 20 %.
+func test_warm_street_strips_audit_and_share() -> void:
+	for sd in [1, 3]:
+		var m := CityModel.build(CITY_CONFIG, sd)
+		var plan := CityPlan.for_seed(sd)
+		var ras: CityA2Raster = plan.a2
+		var rect: Rect2i = CITY_CONFIG.city_rect
+		var is_river := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)
+		var built := {}
+		for pr: Dictionary in m.prisms:
+			var bc: Rect2i = pr["cell"]
+			for yy in range(bc.position.y, bc.end.y):
+				for xx in range(bc.position.x, bc.end.x):
+					built[Vector2i(xx, yy)] = true
+		var zone := {}
+		var ground := func(l: Vector2) -> float: return m.ground_at(l)
+		var q := CityNeonKit.warm_street_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, zone)
+		assert_gt(q.size(), 20, "seed %d: strips exist" % sd)
+		var bad := CityNeonKit.audit_strips(q, m.streets, built, is_river, zone)
+		assert_eq(bad.size(), 0, "seed %d: %s" % [sd, str(bad)])
+		# A highway zone around every strip lot removes them all; a synthetic open lot is caught.
+		for s: Dictionary in m.streets:
+			zone[s["lot"]] = true
+		assert_eq(CityNeonKit.warm_street_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, zone).size(), 0, "no strips inside a highway zone")
+		var fake: Array[Dictionary] = [{"cat": "warm_strip", "lot": Vector2i(100000, 100000)}]
+		assert_gt(CityNeonKit.audit_strips(fake, m.streets, built, is_river, {}).size(), 0, "a strip off the streets is caught")
+		var peak := 0.0
+		for qq in q:
+			var cols: Array = qq["cols"]
+			var lum: float = (cols[1] as Color).r
+			var k := CityArtDistricts.kind_of(CITY_CONFIG, sd, Vector2(qq["lot"]) + Vector2(0.5, 0.5))
+			if k != 2 and k != CityArtDistricts.feather_kind(CITY_CONFIG):
+				peak = maxf(peak, lum)
+		assert_lte(peak, CITY_CONFIG.art_street_glow * CITY_CONFIG.art_strip_city_share + 0.0001, "outside the amber districts at most 20 % of full strength")
