@@ -749,9 +749,12 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 				float rr = 2.2 * s * sqrt((float(i) + 0.5) / g1_bloom.y);
 				float ang = float(i) * 2.399963;
 				float w = exp(-0.5 * rr * rr / (s * s));
-				vec3 c = g1_tonecurve(g1_in(textureLod(screen_tex, uv + vec2(cos(ang), sin(ang)) * rr / vps, lod).rgb));
+				vec2 btuv = uv + vec2(cos(ang), sin(ang)) * rr / vps;
+				vec3 c = g1_tonecurve(g1_in(textureLod(screen_tex, btuv, lod).rgb));
 				float l = dot(c, G1_LUMW);
-				acc += lcol * max(l - g1_bloom.x, 0.0) * w;
+				// The neon blooms in its own colour; everything else in the district's light colour.
+				vec3 bcol = abs(texture(nr_tex, btuv).w - g1_neon.x) < g1_neon.y ? c / max(l, 0.0001) : lcol;
+				acc += bcol * max(l - g1_bloom.x, 0.0) * w;
 				ws += w;
 			}
 			bl += acc / max(ws, 0.0001) * g1_bloom_w[k];
@@ -783,6 +786,13 @@ vec3 g1_finish(vec3 img, vec2 uv, vec2 vps, vec4 here, vec3 wp, float dep, float
 	g = max(g, vec3(0.0));
 	g *= g1_aces_de.z * g1_trim;
 	vec3 d = to_srgb(vec3(g1_aces_f(g.r), g1_aces_f(g.g), g1_aces_f(g.b)));
+	if (is_neon) {
+		// Hue-preserving tone map for the city's own neon: the curve acts on the luminance, the colour keeps its hue and saturation (no white-hot clip).
+		float Ln = max(dot(g, G1_LUMW), 0.00001);
+		vec3 gm = g * (g1_aces_f(Ln) / Ln);
+		gm /= max(1.0, max(gm.r, max(gm.g, gm.b)));
+		d = to_srgb(gm);
+	}
 	d = g1_hue_rot(d, wm);
 	float dl = dot(d, G1_LUMW);
 	d = max(d - g1_black.x * (1.0 - smoothstep(0.0, g1_black.y, dl)), vec3(0.0));

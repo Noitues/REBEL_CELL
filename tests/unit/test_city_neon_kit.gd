@@ -104,3 +104,44 @@ func test_pocket_lamps_stand_on_the_street_edge_and_the_path_crosses_the_lot() -
 	assert_eq(quad.size(), 4)
 	var xs := [quad[0].x, quad[1].x, quad[2].x, quad[3].x]
 	assert_almost_eq(float(xs.max()) - float(xs.min()), 1.0, 0.001, "runs across the whole lot from the street edge")
+
+
+func test_blade_signs_roof_logos_and_holos_outside_hotspots_are_deterministic() -> void:
+	var cfg: CityConfig = CITY_CONFIG.duplicate()
+	cfg.neon_hotspots_per_terr = 0
+	cfg.neon_blade_share = 1.0
+	cfg.neon_roof_logo_share = 1.0
+	cfg.neon_holo_share = 1.0
+	var c := _city()
+	var ground := func(_l: Vector2) -> float: return 0.0
+	var a := CityNeonKit.plan(cfg, c["prisms"], c["streets"], ground, 3)
+	var b := CityNeonKit.plan(cfg, c["prisms"], c["streets"], ground, 3)
+	assert_eq(a.size(), b.size())
+	var holos := 0
+	var screens := 0
+	for i in a.size():
+		assert_eq(a[i]["pts"], b[i]["pts"], "deterministic")
+		if int(a[i]["mode"]) == 4:
+			holos += 1
+		if int(a[i]["mode"]) == 1:
+			screens += 1
+	assert_gt(holos, 0, "holo ads float over the tall towers")
+	assert_gt(screens, 0, "blade signs and roof logos exist with no hotspot at all")
+	cfg.neon_holo_share = 0.0
+	cfg.neon_blade_share = 0.0
+	cfg.neon_roof_logo_share = 0.0
+	for q in CityNeonKit.plan(cfg, c["prisms"], c["streets"], ground, 3):
+		assert_ne(int(q["mode"]), 4)
+		assert_ne(int(q["mode"]), 1, "no background signage when the shares are 0")
+
+
+func test_avenue_strip_is_one_line_of_hotspots() -> void:
+	var streets: Array = []
+	for j in 30:
+		streets.append({"lot": Vector2i(5, j), "along_i": true, "along_j": false, "traffic": 1.0})
+		streets.append({"lot": Vector2i(9, j + 40), "along_i": true, "along_j": false, "traffic": 1.0})
+	var strip := CityNeonKit.avenue_strip(streets, 6, 12, 1)
+	assert_gt(strip.size(), 3)
+	for sp in strip:
+		assert_eq((sp["lot"] as Vector2i).x, 5, "the northern avenue (lowest j)")
+	assert_eq(strip, CityNeonKit.avenue_strip(streets, 6, 12, 1))

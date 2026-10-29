@@ -18,6 +18,8 @@ const FACING := 0.5
 ## The body tint of every building inside a hotspot (prism key -> Color, alpha = strength), refreshed by `plan`; CityMeshKit.instance_buffer lerps the base colour toward it.
 static var body_tints: Dictionary = {}
 ## The background signage colours (palette indices, cyan / magenta heavy: the neon pair, with acid green, orange and electric blue accents).
+## The region size (lots) the hotspots are chosen in: each region of a territory gets up to `per_terr`.
+const REGION := 44
 const BG_COLOURS: Array[int] = [0, 1, 0, 1, 2, 3, 5, 1, 0]
 
 
@@ -47,7 +49,7 @@ static func hotspots(prisms: Array[Dictionary], streets: Array, per_terr: int, m
 		var tr := 0.0
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			tr = maxf(tr, float(tr_at.get(l + d, 0.0)))
-		if tr < min_traffic * max_tr:
+		if tr < 0.1 * max_tr:
 			continue
 		var n := 0
 		var t := ""
@@ -58,11 +60,22 @@ static func hotspots(prisms: Array[Dictionary], streets: Array, per_terr: int, m
 					n += 1
 					if t == "":
 						t = terr_at[q]
-		if n < min_built:
+		if n < min_built or t == "solace":
 			continue
-		if not cands.has(t):
-			cands[t] = []
-		cands[t].append({"lot": l, "score": float(n) + 6.0 * CityMeshKit.hash01(l.x, l.y, SALT + city_seed % 97)})
+		var rk := t + "|" + str(floori(float(l.x) / float(REGION))) + "," + str(floori(float(l.y) / float(REGION)))
+		if not cands.has(rk):
+			cands[rk] = []
+		cands[rk].append({"lot": l, "tr": tr, "score": float(n) + 6.0 * CityMeshKit.hash01(l.x, l.y, SALT + city_seed % 97)})
+	# Per region the busiest crossings only (traffic relative to the region's own busiest), so quiet districts get hotspots too.
+	for rk2: String in cands.keys():
+		var rmax := 0.001
+		for cd: Dictionary in cands[rk2]:
+			rmax = maxf(rmax, float(cd["tr"]))
+		var keep: Array = []
+		for cd: Dictionary in cands[rk2]:
+			if float(cd["tr"]) >= min_traffic * rmax:
+				keep.append(cd)
+		cands[rk2] = keep
 	var terrs: Array = cands.keys()
 	terrs.sort()
 	var out: Array[Dictionary] = []
@@ -88,7 +101,52 @@ static func hotspots(prisms: Array[Dictionary], streets: Array, per_terr: int, m
 			# The hotspot's voice: two main neon colours (cyan, magenta, green or orange, never the same twice) and two accents.
 			var m1 := int(CityMeshKit.hash01(l.x, l.y, SALT + 1) * 4.0) % 4
 			var m2 := (m1 + 1 + int(CityMeshKit.hash01(l.x, l.y, SALT + 2) * 3.0) % 3) % 4
-			out.append({"lot": l, "terr": t, "colours": [m1, m2, (m2 + 1) % 5, 4]})
+			out.append({"lot": l, "terr": t.split("|")[0], "colours": [m1, m2, (m2 + 1) % 5, 4]})
+	return out
+
+
+## One full neon avenue strip: the longest straight avenue line (traffic at least 0.8 of the busiest) whose lots lie farthest north (lowest j) among lines of at least `min_lots` lots; a hotspot-like entry every `every` lots along it ("strip": true).
+static func avenue_strip(streets: Array, every: int, min_lots: int, city_seed: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var max_tr := 0.001
+	for s: Dictionary in streets:
+		max_tr = maxf(max_tr, float(s["traffic"]))
+	var lines := {}
+	for s: Dictionary in streets:
+		var ai: bool = s["along_i"]
+		var aj: bool = s["along_j"]
+		if ai == aj or float(s["traffic"]) < 0.8 * max_tr:
+			continue
+		var l: Vector2i = s["lot"]
+		var lk := (1 if ai else 0) * 100000 + (l.x if ai else l.y)
+		if not lines.has(lk):
+			lines[lk] = []
+		lines[lk].append(l)
+	var keys: Array = lines.keys()
+	keys.sort()
+	var best_k := -1
+	var best_j := INF
+	for k: int in keys:
+		var ls: Array = lines[k]
+		if ls.size() < min_lots:
+			continue
+		var mj := 0.0
+		for l: Vector2i in ls:
+			mj += float(l.y)
+		mj /= float(ls.size())
+		if mj < best_j:
+			best_j = mj
+			best_k = k
+	if best_k < 0:
+		return out
+	var lots: Array = lines[best_k]
+	lots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var m1 := int(CityMeshKit.hash01(best_k, SALT + 70, 0) * 4.0) % 4
+	var m2 := (m1 + 1 + int(CityMeshKit.hash01(best_k, SALT + 71, 0) * 3.0) % 3) % 4
+	var i := 0
+	while i < lots.size():
+		out.append({"lot": lots[i], "terr": "", "colours": [m1, m2, (m2 + 1) % 5, 4], "strip": true})
+		i += maxi(every, 1)
 	return out
 
 
@@ -119,6 +177,8 @@ static func _pick(h: float, spot: Dictionary, u: float) -> Color:
 static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, ground: Callable, city_seed: int) -> Array[Dictionary]:
 	var quads: Array[Dictionary] = []
 	var spots := hotspots(prisms, streets, cfg.neon_hotspots_per_terr, cfg.neon_hotspot_min_traffic, cfg.neon_hotspot_min_built, cfg.neon_hotspot_sep_lots, city_seed)
+	if cfg.neon_hotspots_per_terr > 0:
+		spots.append_array(avenue_strip(streets, cfg.neon_strip_every_lots, cfg.neon_strip_min_lots, city_seed))
 	var street_at := {}
 	var max_tr := 0.001
 	for s: Dictionary in streets:
@@ -134,16 +194,9 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			continue
 		var col := Color(1.0, 0.96, 0.88) if CityMeshKit.hash01(l.x, l.y, SALT + 21) < 0.5 else Color(1.0, 0.72, 0.30)
 		var gy := float(ground.call(Vector2(l) + Vector2(0.5, 0.5))) + 0.09
-		for ring: Array in [[0.0, 0.55], [0.18, 1.0]]:
-			var r0: float = ring[0]
-			var al: float = ring[1] * cfg.neon_cross_alpha
-			var lo := Vector2(l) + Vector2(r0, r0)
-			var hi := Vector2(l) + Vector2(1.0 - r0, 1.0 - r0)
-			var pts: Array = []
-			for c: Vector2 in [Vector2(lo.x, lo.y), Vector2(hi.x, lo.y), Vector2(hi.x, hi.y), Vector2(lo.x, hi.y)]:
-				pts.append(CityIsoCamera.lot_to_world(cfg, c, gy))
-			var cc := Color(col.r, col.g, col.b, al)
-			quads.append({"pts": pts, "cols": [cc, cc, cc, cc], "phase": 0.0, "mode": 2})
+		var hc0: Color = PALETTE[(spots[sp]["colours"] as Array)[0]]
+		var cross_col := col.lerp(hc0, 0.5)
+		quads.append_array(_ground_fan(cfg, Vector2(l) + Vector2(0.5, 0.5), 1.5, gy, Color(cross_col.r, cross_col.g, cross_col.b, cfg.neon_cross_alpha)))
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
 		var poly: PackedVector2Array = pr["poly"]
@@ -233,25 +286,24 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var ph := CityMeshKit.hash01(key, SALT + 12, e)
 				var bright := col2 * cfg.neon_screen_gain
 				bright.a = 1.0
-				# The halo on the wall round the screen (two dithered rings): sign spill tinting the facade.
-				for ring: Array in [[2.1, 0.28], [1.4, 0.5]]:
-					var kx: float = ring[0]
-					var al: float = ring[1] * cfg.neon_spill_alpha
-					var hc := Color(col2.r, col2.g, col2.b, al)
-					quads.append(_wall_quad(m2 - dir * sw * 0.5 * kx, m2 + dir * sw * 0.5 * kx, nrm, yc - sh2 * 0.5 * kx, yc + sh2 * 0.5 * kx, hc, hc, -0.04, ph, 2))
+				# The halo on the wall round the screen: one smooth radial falloff (sign spill tinting the facade).
+				quads.append_array(_wall_fan(Vector3(m2.x, yc, m2.y) + Vector3(nrm.x, 0.0, nrm.y) * 0.06, Vector3(dir.x, 0.0, dir.y) * sw * 1.1, Vector3(0, sh2 * 1.1, 0),
+					Color(col2.r, col2.g, col2.b, 0.6 * cfg.neon_spill_alpha)))
 				quads.append(_wall_quad(pa, pb, nrm, yc - sh2 * 0.5, yc + sh2 * 0.5, bright, bright, 0.08, ph, 1))
 				if tr >= 0.0:
 					var gy := g + 0.07
 					var nrm3 := Vector3(nrm.x, 0.0, nrm.y)
 					var side3 := Vector3(-nrm.y, 0.0, nrm.x)
 					var base := Vector3(m2.x, gy, m2.y) + nrm3 * (cfg.lot_bu * 0.3)
-					# Spill: a wide pool of the screen's colour on the street in front.
-					var w0 := sw * 0.7
-					var w1 := sw * 1.4 + 6.0
+					# Spill: a smooth pool of the screen's colour on the street in front.
 					var ls := cfg.neon_spill_len_bu
-					var s0 := Color(col2.r, col2.g, col2.b, 0.9 * cfg.neon_spill_alpha)
 					var s1 := Color(col2.r, col2.g, col2.b, 0.0)
-					quads.append({"pts": [base - side3 * w0, base + side3 * w0, base + nrm3 * ls + side3 * w1, base + nrm3 * ls - side3 * w1], "cols": [s0, s0, s1, s1], "phase": 0.0, "mode": 2})
+					var pc := base + nrm3 * ls * 0.4
+					var ring: Array[Vector3] = []
+					for kk in 12:
+						var an := TAU * float(kk) / 12.0
+						ring.append(pc + side3 * cos(an) * (sw * 0.8 + 3.0) + nrm3 * sin(an) * ls * 0.6)
+					quads.append_array(_fan(pc, ring, Color(col2.r, col2.g, col2.b, 0.7 * cfg.neon_spill_alpha)))
 					# Streak: the long vertical wet reflection (a narrow strip running away along the street).
 					var lenb := cfg.neon_streak_bu
 					var wk := maxf(sw * 0.45, 1.2)
@@ -300,6 +352,24 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		bc.a = 1.0
 		quads.append({"pts": [Vector3(cc.x - s2 * 0.5, ty, cc.y - s2 * 0.5), Vector3(cc.x + s2 * 0.5, ty, cc.y - s2 * 0.5), Vector3(cc.x + s2 * 0.5, ty, cc.y + s2 * 0.5), Vector3(cc.x - s2 * 0.5, ty, cc.y + s2 * 0.5)],
 			"cols": [bc, bc, bc, bc], "phase": CityMeshKit.hash01(key2, SALT + 15, 0), "mode": 1})
+	# A faint continuous amber glow line down every avenue (traffic at least 0.8 of the busiest), a smooth cross-fade, so the grid reads even where towers hide the street.
+	for s2: Dictionary in streets:
+		var ai2: bool = s2["along_i"]
+		var aj2: bool = s2["along_j"]
+		if ai2 == aj2 or float(s2["traffic"]) < 0.8 * max_tr:
+			continue
+		var l2: Vector2i = s2["lot"]
+		var c2 := Vector2(l2) + Vector2(0.5, 0.5)
+		var dr := Vector2(0, 1) if ai2 else Vector2(1, 0)
+		var lt := Vector2(1, 0) if ai2 else Vector2(0, 1)
+		var gy2 := float(ground.call(c2)) + 0.08
+		var amb := Color(1.0, 0.62, 0.2, cfg.neon_avenue_alpha)
+		var zero := Color(1.0, 0.62, 0.2, 0.0)
+		for sd in [-1.0, 1.0]:
+			var pts2: Array = []
+			for v: Vector2 in [c2 - dr * 0.5 + lt * sd * 0.42, c2 - dr * 0.5, c2 + dr * 0.5, c2 + dr * 0.5 + lt * sd * 0.42]:
+				pts2.append(CityIsoCamera.lot_to_world(cfg, v, gy2))
+			quads.append({"pts": pts2, "cols": [zero, amb, amb, zero], "phase": 0.0, "mode": 2})
 	body_tints.clear()
 	for n3 in prisms.size():
 		var pr3: Dictionary = prisms[n3]
@@ -336,11 +406,12 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var tl := Vector2(sp["lot"]) + Vector2(dx, dy)
 				var tg := float(ground.call(tl))
 				var tw := CityIsoCamera.lot_to_world(cfg, tl, tg)
-				var glow := Color(0.35, 1.0, 0.45, 0.85)
-				var gp: Array = []
-				for cc2 in [Vector2(-1.8, -1.8), Vector2(1.8, -1.8), Vector2(1.8, 1.8), Vector2(-1.8, 1.8)]:
-					gp.append(Vector3(tw.x + cc2.x, tw.y + 0.1, tw.z + cc2.y))
-				quads.append({"pts": gp, "cols": [glow, glow, glow, glow], "phase": 0.0, "mode": 2})
+				var glow := Color(0.35, 1.0, 0.45, 0.8)
+				var gring: Array[Vector3] = []
+				for kk in 10:
+					var an := TAU * float(kk) / 10.0
+					gring.append(Vector3(tw.x + cos(an) * 3.2, tw.y + 0.1, tw.z + sin(an) * 3.2))
+				quads.append_array(_fan(Vector3(tw.x, tw.y + 0.1, tw.z), gring, glow))
 				var crown := Color(0.12, 0.42, 0.16)
 				var lo := crown * 0.5
 				lo.a = 1.0
@@ -427,6 +498,33 @@ static func _roof_lights(cfg: CityConfig, rpoly: PackedVector2Array, shape: Dict
 	return out
 
 
+## A smooth radial glow fan: `centre` carries `col` (alpha = strength), the ring points fade to nothing. Additive mode 2.
+static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var z := Color(col.r, col.g, col.b, 0.0)
+	for k in ring.size():
+		out.append({"pts": [centre, ring[k], ring[(k + 1) % ring.size()], ring[(k + 1) % ring.size()]], "cols": [col, z, z, z], "phase": 0.0, "mode": 2})
+	return out
+
+
+## A ground glow of `radius` lots round lot point `at` (flat, at height `gy`).
+static func _ground_fan(cfg: CityConfig, at: Vector2, radius: float, gy: float, col: Color) -> Array[Dictionary]:
+	var ring: Array[Vector3] = []
+	for k in 12:
+		var an := TAU * float(k) / 12.0
+		ring.append(CityIsoCamera.lot_to_world(cfg, at + Vector2(cos(an), sin(an)) * radius, gy))
+	return _fan(CityIsoCamera.lot_to_world(cfg, at, gy), ring, col)
+
+
+## A glow on a wall: `u` and `v` are the half axes of the ellipse (world vectors).
+static func _wall_fan(centre: Vector3, u: Vector3, v: Vector3, col: Color) -> Array[Dictionary]:
+	var ring: Array[Vector3] = []
+	for k in 12:
+		var an := TAU * float(k) / 12.0
+		ring.append(centre + u * cos(an) + v * sin(an))
+	return _fan(centre, ring, col)
+
+
 static func u2(key: int, e: int) -> float:
 	return CityMeshKit.hash01(key, SALT + 7, e)
 
@@ -451,14 +549,18 @@ static func mesh(quads: Array[Dictionary], haze: bool = false) -> ArrayMesh:
 	var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	var any := false
 	for q: Dictionary in quads:
-		if (int(q["mode"]) == 3) != haze:
+		var qm := int(q["mode"])
+		if (qm == 2 or qm == 3) != haze:
 			continue
 		any = true
 		var pts: Array = q["pts"]
 		var cols: Array = q["cols"]
 		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
 			for i: int in tri:
-				st.set_color(cols[i])
+				var cl: Color = cols[i]
+				if qm == 2:
+					cl = Color(cl.r * cl.a, cl.g * cl.a, cl.b * cl.a, 1.0)
+				st.set_color(cl)
 				st.set_uv(uvs[i])
 				st.set_uv2(Vector2(float(q["phase"]), float(q["mode"])))
 				st.set_normal(Vector3.UP)

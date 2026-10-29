@@ -7,12 +7,12 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
 uniform float scroll_speed = 0.35;
-uniform float screen_gain = 1.7;
-uniform vec2 blocks = vec2(7.0, 4.0);
+uniform float screen_gain = 1.2;
+uniform vec2 blocks = vec2(3.0, 2.0);
 uniform float block_depth = 0.55;
 uniform float scan_lines = 34.0;
-uniform float scan_depth = 0.22;
-uniform float frame_w = 0.07;
+uniform float scan_depth = 0.07;
+uniform float frame_w = 0.05;
 uniform float flicker = 0.08;
 
 float h21(vec2 p) {
@@ -42,19 +42,18 @@ void fragment() {
 			discard;
 		}
 	} else if (mode > 0.5) {
+		// A clean screen: a crisp lighter frame, large flat colour fields (a few tones of the one hue, big blocks that change slowly), faint scanlines, no noise.
 		float ph = UV2.x;
 		vec2 q = UV;
 		float fx = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y) * 0.5);
-		float frame = 1.0 - smoothstep(frame_w * 0.5, frame_w, fx);
-		vec2 cell = floor(q * blocks * vec2(1.0 + floor(ph * 3.0), 1.0));
-		float t = floor(TIME * 0.8 + ph * 7.0);
+		float frame = 1.0 - smoothstep(frame_w * 0.8, frame_w, fx);
+		vec2 cell = floor(q * blocks);
+		float t = floor(TIME * 0.35 + ph * 7.0);
 		float r = h21(cell + t * 1.7 + ph * 13.0);
-		float blk = mix(1.0 - block_depth, 1.0, step(0.35, r));
-		vec3 hot = mix(c, vec3(1.0), 0.55);
-		vec3 body = mix(c * 0.7, hot, smoothstep(0.55, 1.0, r) * 0.9 + 0.1 * sin(q.y * 5.0 + TIME * scroll_speed + ph * 6.28));
+		vec3 body = c * mix(0.55, 1.0, step(0.3, r));
+		body = mix(body, mix(c, vec3(1.0), 0.3), step(0.86, r));
 		float scan = 1.0 - scan_depth * step(0.5, fract(q.y * scan_lines));
-		float fl = 1.0 - flicker * (0.5 + 0.5 * sin(TIME * 3.1 + ph * 31.4));
-		c = mix(body * blk * scan, mix(c, vec3(1.0), 0.5) * 1.3, frame) * fl;
+		c = mix(body * scan, mix(c, vec3(1.0), 0.35) * 1.1, frame);
 		k = screen_gain;
 	}
 	EMISSION = c * emit * k;

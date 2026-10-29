@@ -468,6 +468,10 @@ extends Resource
 @export var pocket_path_bu: float = 0.9
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
+## G1 round 13: the full neon avenue strip (a hotspot every N lots along one avenue, at least `min_lots` long) and the avenue glow line's strength.
+@export var neon_strip_every_lots: int = 6
+@export var neon_strip_min_lots: int = 12
+@export var neon_avenue_alpha: float = 0.5
 ## G1 round 12: background signage outside hotspots: least building height, blade-sign share per avenue wall, roof logo share, holo ads (least height, share).
 @export var neon_bg_min_h: float = 20.0
 @export var neon_blade_share: float = 0.45
@@ -483,14 +487,14 @@ extends Resource
 @export var neon_spill_len_bu: float = 14.0
 @export var neon_streak_alpha: float = 0.9
 @export var neon_cross_radius_lots: float = 4.5
-@export var neon_cross_alpha: float = 0.8
+@export var neon_cross_alpha: float = 0.32
 @export var neon_edge_gain: float = 1.5
 @export var neon_edge_bu: float = 0.35
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
-@export var neon_hotspots_per_terr: int = 4
-@export var neon_hotspot_min_traffic: float = 0.4
+@export var neon_hotspots_per_terr: int = 2
+@export var neon_hotspot_min_traffic: float = 0.6
 @export var neon_hotspot_min_built: int = 9
 @export var neon_hotspot_sep_lots: float = 9.0
 @export var neon_hotspot_radius_lots: float = 7.0
@@ -500,7 +504,7 @@ extends Resource
 @export var neon_screen_min_h: float = 18.0
 @export var neon_screen_share: float = 1.0
 @export var neon_strip_share: float = 0.3
-@export var neon_screen_gain: float = 1.25
+@export var neon_screen_gain: float = 1.0
 @export var neon_roof_share: float = 0.9
 @export var neon_streak_bu: float = 26.0
 @export var neon_streak_gain: float = 0.4
