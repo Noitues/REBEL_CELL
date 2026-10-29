@@ -20,7 +20,8 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var cycles_per_schematic: int = 10
 ## Schematics per Server Rack, indexed by tier - 1.
 @export var rack_schematics_by_tier: PackedInt32Array = PackedInt32Array([10, 17, 29, 50])
-@export var raid_schematics_by_tier: PackedInt32Array = PackedInt32Array([8, 12, 18, 25])
+## GDD v2 7.3: Schematics of a clean raid defense by Heat band (COOL, NOTICED, FLAGGED, HUNTED, PURGE); the name is old.
+@export var raid_schematics_by_tier: PackedInt32Array = PackedInt32Array([8, 8, 12, 18, 25])
 @export var node_repair_ratio: float = 0.5
 ## N2 (CONTENT_DESIGN_V2 R2, decision 2026-10-18): tier sets base values only. Enemy slice
 ## output (damage, block, heal, shield, hits) per tier, indexed by tier - 1. One table
@@ -947,9 +948,12 @@ func validate() -> PackedStringArray:
 	if max_replays < 0:
 		errors.append("max_replays must be >= 0 (0 = no cap).")
 	_validate_city_gen(errors)
-	for arr in [rack_heat_by_tier, rack_schematics_by_tier, raid_schematics_by_tier]:
+	for arr in [rack_heat_by_tier, rack_schematics_by_tier]:
 		if arr.size() != 4:
 			errors.append("Per-tier arrays need 4 entries.")
+	if raid_schematics_by_tier.size() != 5:
+		errors.append("raid_schematics_by_tier needs 5 entries (one per Heat band, COOL .. PURGE).")
+	_validate_v2_keys(errors)
 	_validate_enrage(errors)
 	_validate_solace_tide(errors)
 	if easy_normal_fights < 0:
@@ -1156,3 +1160,46 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 		errors.append("exploit_building_lot_w_bu and exploit_building_lot_d_bu must be > 0, exploit_building_clearance_bu >= 0.")
 	if exploit_building_outside_layers < 1 or exploit_building_inside_layers < 3 or exploit_building_max_width < 3:
 		errors.append("exploit_building_outside_layers must be >= 1, exploit_building_inside_layers >= 3, exploit_building_max_width >= 3.")
+
+
+@export_group("Game v2 (C1)")
+## GDD v2 7.3: Heat a clean tide raid defense adds (a sink, -5). The v1 resolver keeps `clean_defense_heat` (a gain).
+@export var solace_tide_clean_heat: int = -5
+## GDD v2 7.1: a raid is queued once this much Heat has been GAINED since the last raid (sinks do not delay it).
+@export var tide_raid_heat_step: int = 13
+## GDD v2 7.1: backstop; a raid is queued once this many netruns have closed since the last raid.
+@export var tide_raid_backstop_netruns: int = 5
+## GDD v2 4.4: a MAJOR Heat level re-arms once Heat falls this far below it.
+@export var major_rearm_drop: int = 10
+## GDD v2 7.4: Bug cards (one per INFECTED card) added to the combat deck at launch, at most this many; the Genome Core
+## HP bonus at the breach counts at most this many too.
+@export var bug_cap: int = 2
+## GDD v2 7.2: INFECTED cards dealt into one raid hand, at most this many.
+@export var raid_hand_infected_cap: int = 2
+## GDD v2 4.2: the jack-out points, as the layer after which the operative may end the run (one point, after layer 6).
+@export var jack_out_layers: PackedInt32Array = PackedInt32Array([6])
+## GDD v2 4.2: the jack-out is offered only below this many run HP (a threshold of "below 9 HP").
+@export var jack_out_hp_threshold: int = 9
+## GDD v2 2.10: run HP, one pool for the whole netrun (fight HP = run HP).
+@export var run_hp: int = 30
+## GDD v2 4.4: the Adjuster plays `adjuster_router_share_by_band[band]` Routers in every `adjuster_router_cycle` Routers
+## (bands COOL .. PURGE: none, none, 2 of 3 at FLAGGED, all at HUNTED and PURGE).
+@export var adjuster_router_share_by_band: PackedInt32Array = PackedInt32Array([0, 0, 2, 3, 3])
+@export var adjuster_router_cycle: int = 3
+
+
+func _validate_v2_keys(errors: PackedStringArray) -> void:
+	if tide_raid_heat_step < 1 or tide_raid_backstop_netruns < 1 or major_rearm_drop < 1:
+		errors.append("tide_raid_heat_step, tide_raid_backstop_netruns and major_rearm_drop must be >= 1.")
+	if bug_cap < 0 or raid_hand_infected_cap < 0 or jack_out_hp_threshold < 0:
+		errors.append("bug_cap, raid_hand_infected_cap and jack_out_hp_threshold must be >= 0.")
+	if run_hp < 1:
+		errors.append("run_hp must be >= 1.")
+	for l in jack_out_layers:
+		if l < 1 or l >= map_layers:
+			errors.append("jack_out_layers entries must be layers 1..%d (before the final Rack)." % (map_layers - 1))
+	if adjuster_router_cycle < 1 or adjuster_router_share_by_band.size() != 5:
+		errors.append("adjuster_router_cycle must be >= 1 and adjuster_router_share_by_band needs 5 entries (COOL .. PURGE).")
+	for n in adjuster_router_share_by_band:
+		if n < 0 or n > adjuster_router_cycle:
+			errors.append("adjuster_router_share_by_band entries must be 0..adjuster_router_cycle.")

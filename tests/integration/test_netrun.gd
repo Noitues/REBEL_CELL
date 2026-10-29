@@ -230,7 +230,7 @@ func test_death_loses_unbanked_loot_keeps_banked_and_adds_heat() -> void:
 	var path := _path_to(s, _is_rack_l4)
 	s.run.unbanked_assets.append(&"turret")
 	_walk(s, path)
-	assert_eq(s.run.banked_schematics, 10)
+	assert_eq(s.run.banked_schematics, _cfg.rack_schematics_by_tier[0])
 	s.run.unbanked_assets.append(&"decoy")
 	var cycles := s.run.cycles
 	var schematics_before := s.campaign.schematics
@@ -263,7 +263,7 @@ func test_death_loses_unbanked_loot_keeps_banked_and_adds_heat() -> void:
 	assert_true(s.run.is_over())
 	assert_eq(s.run.outcome, RunState.Outcome.DIED)
 	assert_false(s.campaign.get_operative(&"op_1").alive, "permadeath")
-	assert_eq(s.campaign.schematics, schematics_before + 10, "banked Schematics kept")
+	assert_eq(s.campaign.schematics, schematics_before + _cfg.rack_schematics_by_tier[0], "banked Schematics kept")
 	assert_true(s.campaign.armory.has(&"turret"), "banked asset kept")
 	assert_false(s.campaign.armory.has(&"decoy"), "unbanked asset lost")
 	assert_eq(s.campaign.heat, heat_before + _cfg.death_heat_base + 1, "10 + tier Heat")

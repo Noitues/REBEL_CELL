@@ -19,15 +19,35 @@ var _naive: bool = false
 
 
 func before_all() -> void:
-	_cfg = load("res://content/config/campaign_config.tres")
 	var f := FileAccess.open(GOLDEN, FileAccess.READ)
 	_g = _norm(JSON.parse_string(f.get_as_text()))
+	_cfg = _oracle_config()
 	_board = SolaceTideBoard.from_dict(_g["graph"], _cfg.solace_tide_route_max_links)
 	_home_max = int(_g["config"]["real"]["home_integrity"])
 
 
 func before_each() -> void:
 	_errs.clear()
+
+
+## The golden is the v1 oracle's world. GDD v2 (C1, 2026-10-29) re-valued some tide keys in the shipped config; the rules code
+## is compared against the oracle with those keys set back to the oracle's own values (unchanged keys stay as shipped).
+func _oracle_config() -> CampaignConfigData:
+	var c := (load("res://content/config/campaign_config.tres") as CampaignConfigData).duplicate() as CampaignConfigData
+	var r: Dictionary = _g["config"]["rules"]
+	var real: Dictionary = _g["config"]["real"]
+	c.solace_tide_hand_base = 4
+	c.solace_tide_hand_heat = PackedInt32Array(_norm(_csv(r["HAND_HEAT"])))
+	c.solace_tide_home_hit_damage_by_band = PackedInt32Array(real["home_hit_damage_by_band"])
+	c.solace_tide_clean_heat = int(real["clean_defense_heat"])
+	var by_band: Array = [int(real["raid_schematics_by_tier"][0])]
+	by_band.append_array(real["raid_schematics_by_tier"])
+	c.raid_schematics_by_tier = PackedInt32Array(by_band)
+	c.rack_schematics_by_tier = PackedInt32Array(real["rack_schematics_by_tier"])
+	c.elite_heat = 1
+	c.bloom_start_gap_milli_by_tier = PackedInt32Array([4000, 3500, 3000, 2500])
+	c.solace_tide_infected_front_step_pct = int(r["INF_STEP_PCT"])
+	return c
 
 
 ## JSON numbers parse as floats: whole numbers become ints.
@@ -143,8 +163,8 @@ func test_config_matches_oracle() -> void:
 	_eq("start deck", c.solace_tide_start_cards(), _g["config"]["lab"]["START_DECK"])
 	# the existing keys the tide reads
 	_eq("heat bands", Array(c.heat_band_levels()), [25, 50, 75, 100])
-	_eq("clean heat", c.clean_defense_heat, real["clean_defense_heat"])
-	_eq("raid schematics", Array(c.raid_schematics_by_tier), real["raid_schematics_by_tier"])
+	_eq("clean heat", c.solace_tide_clean_heat, real["clean_defense_heat"])
+	_eq("raid schematics", Array(c.raid_schematics_by_tier).slice(1), real["raid_schematics_by_tier"])
 	_eq("rack heat", Array(c.rack_heat_by_tier), real["rack_heat_by_tier"])
 	_eq("rack schematics", Array(c.rack_schematics_by_tier), real["rack_schematics_by_tier"])
 	_eq("exploit heat", c.exploit_heat, real["exploit_heat"])

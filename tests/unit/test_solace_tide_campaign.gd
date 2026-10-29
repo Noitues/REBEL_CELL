@@ -138,7 +138,7 @@ func test_story_raid_hits_home_at_least_as_hard_as_its_band() -> void:
 	c.heat = 0
 	var raid := SolaceTideRaid.open(c, _corp, _cfg, {"source": RC.RaidTriggerSource.STORY})
 	assert_eq(raid.st.min_band, _cfg.solace_tide_story_band)
-	assert_eq(SolaceTideRules.launch(raid.ctx, raid.st, raid.place).home_dmg, t[2])
+	assert_eq(SolaceTideRules.launch(raid.ctx, raid.st, raid.place).home_dmg, t[_cfg.solace_tide_story_band])
 
 
 # --------------------------------------------------------------------------------------- the mapping (item 2)

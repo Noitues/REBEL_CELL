@@ -789,8 +789,8 @@ static func close(ctx: Ctx, st: SolaceTideState, place: Dictionary, sw: Sweep, r
 			changed = true
 			break
 	if sw.home >= st.home and not changed:
-		heat += cfg.clean_defense_heat
-		ns.schematics += cfg.raid_schematics_by_tier[maxi(0, band(st.heat, cfg) - 1)]
+		heat += cfg.solace_tide_clean_heat
+		ns.schematics += cfg.raid_schematics_by_tier[clampi(band(st.heat, cfg), 0, cfg.raid_schematics_by_tier.size() - 1)]
 	if CARD_RESPONSES.has(String(resp[0])):
 		heat += cfg.solace_tide_card_response_heat
 	ns.heat = clampi(heat, 0, cfg.heat_max)

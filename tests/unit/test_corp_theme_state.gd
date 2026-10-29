@@ -182,7 +182,7 @@ func test_a_resumed_netrun_keeps_its_theme_block() -> void:
 
 func test_the_config_section_carries_the_tables_defaults() -> void:
 	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	assert_eq(cfg.bloom_start_gap_milli_by_tier, PackedInt32Array([4000, 3500, 3000, 2500]))
+	assert_eq(cfg.bloom_start_gap_milli_by_tier, PackedInt32Array([5000, 4750, 4500, 3750]))  # GDD v2 4.3 (C1)
 	assert_eq(cfg.raid_infection_lost_bp, 10000)
 	assert_eq(cfg.eye_step_deg, 45)
 	assert_eq(cfg.blade_classes_l1, [&"ELITE", &"MINI_BOSS", &"RACK"] as Array[StringName])

@@ -14,8 +14,11 @@ var _cfg: CampaignConfigData
 
 
 func before_all() -> void:
-	_resolver = CombatFixture.resolver()
-	_cfg = _resolver.config
+	# These hub-event pins are the v1 economy (10 Cycles per Schematic); game v2 ships 40 (C1). The v2 events come
+	# with the netrun port (S5), so this file runs on a config copy, never the loaded Resource.
+	_cfg = CombatFixture.config().duplicate() as CampaignConfigData
+	_cfg.cycles_per_schematic = 10
+	_resolver = CombatResolver.new(_cfg, ContentLookup.new().add_registry(ContentRegistry))
 
 
 func before_each() -> void:
@@ -411,7 +414,7 @@ func test_a_raid_won_at_hq_owes_the_hub_one_event() -> void:
 	var before := c.schematics
 	s.choose_event_option(0)  # pay for the details
 	assert_true(s.run.is_over())
-	assert_eq(c.schematics, before - 2)
+	assert_eq(c.schematics, before + EventRules.purse_schematics_delta(-20, 0, s.config.cycles_per_schematic), "20 Cycles at the shipped ratio")
 	assert_true(bool(c.next_raid_mods["scout"]))
 	RunManager.after_step()
 	assert_eq(RunManager.profile.runs_completed, 0, "a hub event is no netrun in the profile")

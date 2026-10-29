@@ -125,10 +125,10 @@ func test_the_final_boss_is_tier_scaled_too() -> void:
 func test_a_threshold_raid_during_a_run_is_fought_as_an_interlude() -> void:
 	RunManager.new_campaign(33)
 	var c := RunManager.campaign
-	c.heat = 24
+	c.heat = 25 - _cfg.elite_heat
 	var s := RunManager.start_run()
 	assert_eq(s.run.phase, RunState.Phase.MAP, "no raid pending at launch")
-	# Find an elite Router (+1 Heat on entry crosses 25 -> raid queued).
+	# Find an elite Router (its entry Heat crosses 25 -> raid queued).
 	var target: StringName = &""
 	var path: Array[StringName] = []
 	var prev := {}

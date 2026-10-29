@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -36,7 +36,7 @@ func _wh02_corp_theme_config() -> int:
 	# RG-01: the run_graph v2 keys (shipped = default).
 	if shipped == null or not shipped.map_v2_enabled or shipped.map_unique_allow != PackedStringArray(["orbital_uplink_dish"]): fails += 1
 	# RG-02: the REST keys (shipped = default).
-	if shipped == null or shipped.rest_heal_pct != 35 or shipped.rest_rewire_swaps != 1 or shipped.node_weight_rest != 100 or shipped.rest_guaranteed_layers != Vector2i(4, 5) or shipped.rest_extra_chance_pct_by_tier != PackedInt32Array([0, 15, 35, 35]) or shipped.rest_max_per_run != 2: fails += 1
+	if shipped == null or shipped.rest_heal_pct != 30 or shipped.rest_rewire_swaps != 1 or shipped.node_weight_rest != 100 or shipped.rest_guaranteed_layers != Vector2i(4, 5) or shipped.rest_extra_chance_pct_by_tier != PackedInt32Array([0, 15, 35, 35]) or shipped.rest_max_per_run != 2: fails += 1
 	# RG-03: the Workshop keys (shipped = default).
 	if shipped == null or shipped.workshop_offers_per_visit != 3 or shipped.workshop_buys_per_visit != 1 or shipped.workshop_slice_price != 60 or shipped.workshop_null_slice_price != 90 or shipped.node_weight_workshop != 90 or shipped.workshop_min_tier != 2 or shipped.workshop_layers != Vector2i(3, 6): fails += 1
 	# RG-04: the Cache keys (shipped = default; the puzzle is off).
@@ -1309,7 +1309,7 @@ func _solace_tide_config() -> int:
 	if d.solace_tide_route_max_links != 5 or d.solace_tide_candidates != 3 or d.solace_tide_hand_base != 4 or d.solace_tide_raid_every != 3: fails += 1  # H7c cadence
 	if not d.solace_tide_home_hit_infects or d.solace_tide_breach_retries != 1 or not d.solace_tide_divert or d.solace_tide_clean_price != 10: fails += 1
 	if d.solace_tide_boss_hp_pct_per_infected != 25 or shipped == null or shipped.solace_tide_boss_hp_pct_per_infected != 25: fails += 1  # R-F, calibrated in Phase 2b
-	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 2: fails += 1  # designer ruling 2026-10-25
+	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 1: fails += 1  # designer ruling 2026-10-25
 	print("Solace tide H6 (expect true true / true true): ", d.solace_tide_city_lost_at_raid_end, " ", d.solace_tide_known_target,
 		" / ", shipped.solace_tide_city_lost_at_raid_end if shipped != null else null, " ", shipped.solace_tide_known_target if shipped != null else null)
 	if not d.solace_tide_city_lost_at_raid_end or not d.solace_tide_known_target or shipped == null \
@@ -1333,27 +1333,14 @@ func _solace_tide_config() -> int:
 	if _tide_errors(bad).is_empty(): fails += 1  # a negative retake price is refused
 	if d.solace_tide_start_cards().size() != 8 or d.solace_tide_start_cards()[7] != ["s7", "N", "JAM"]: fails += 1
 	if not _tide_errors(d).is_empty(): fails += 1
-	if shipped == null or shipped.solace_tide_hand_heat != d.solace_tide_hand_heat or shipped.solace_tide_beam_heat != d.solace_tide_beam_heat 			or shipped.solace_tide_home_hit_damage_by_band != d.solace_tide_home_hit_damage_by_band or shipped.solace_tide_start_deck != d.solace_tide_start_deck:
+	# GDD v2 (C1): the shipped hand is 5 at every Heat (no hand_heat levels) and the home hit is 8 / 15 / 20 / 36 / 44 (monotone);
+	# the beam levels and the start deck are the defaults. The story raid hits at least 15 (band 1).
+	if shipped == null or shipped.solace_tide_hand_base != 5 or not shipped.solace_tide_hand_heat.is_empty() \
+			or shipped.solace_tide_beam_heat != d.solace_tide_beam_heat or shipped.solace_tide_start_deck != d.solace_tide_start_deck:
 		fails += 1
-	# the damage table against the raid content
-	var strength := 0.0
-	for t in shipped.heat_thresholds:
-		if t != null and t.heat == 75:
-			for m in t.ongoing_modifiers:
-				if m != null and m.type == RC.RuleModifierType.RAID_STRENGTH_PCT:
-					strength = m.value
-	var derived: Array[int] = []
-	var names := ["raid_claim", "raid_heat_25", "raid_heat_50", "raid_heat_75", "raid_purge"]
-	for i in names.size():
-		var raid: RaidData = load("res://content/raids/%s.tres" % names[i])
-		var dmg := 0
-		for w in raid.waves:
-			for th in w.threats:
-				dmg += th.damage
-		var scale := 1.0 + (strength / 100.0 if i >= 3 else 0.0)
-		derived.append(int(floor(dmg * scale + 0.5)))
-	print("Solace tide HOME damage table (shipped / derived): ", Array(shipped.solace_tide_home_hit_damage_by_band), " ", derived)
-	if Array(shipped.solace_tide_home_hit_damage_by_band) != derived: fails += 1
+	print("Solace tide HOME damage table (expect 8 15 20 36 44): ", Array(shipped.solace_tide_home_hit_damage_by_band))
+	if Array(shipped.solace_tide_home_hit_damage_by_band) != [8, 15, 20, 36, 44]: fails += 1
+	if shipped.solace_tide_home_hit_damage_by_band[shipped.solace_tide_story_band] < 15: fails += 1
 	return fails
 
 
@@ -1432,4 +1419,42 @@ func _v2_waves_schemas() -> int:
 	var bad_cls: WavesClassData = cls.duplicate()
 	bad_cls.tower = bad_cls.tower.slice(0, 5)
 	if not ",".join(bad_cls.validate_for(cfg)).contains("tower_size"): fails += 1
+	return fails
+
+
+## GDD v2 (C1, 2026-10-29): the new keys ship their v2 values (= defaults), the re-valued old keys ship the GDD numbers, and the
+## config still validates.
+func _game_v2_c1_config() -> int:
+	var fails := 0
+	var d := CampaignConfigData.new()
+	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if c == null:
+		return 1
+	print("Game v2 C1 keys (expect 13 5 10 2 2 [6] 9 30 [0,0,2,3,3] 3 -5): ", c.tide_raid_heat_step, " ", c.tide_raid_backstop_netruns, " ",
+		c.major_rearm_drop, " ", c.bug_cap, " ", c.raid_hand_infected_cap, " ", Array(c.jack_out_layers), " ", c.jack_out_hp_threshold, " ",
+		c.run_hp, " ", Array(c.adjuster_router_share_by_band), " ", c.adjuster_router_cycle, " ", c.solace_tide_clean_heat)
+	for cfg in [d, c]:
+		if cfg.tide_raid_heat_step != 13 or cfg.tide_raid_backstop_netruns != 5 or cfg.major_rearm_drop != 10 or cfg.bug_cap != 2 \
+				or cfg.raid_hand_infected_cap != 2 or cfg.jack_out_layers != PackedInt32Array([6]) or cfg.jack_out_hp_threshold != 9 \
+				or cfg.run_hp != 30 or cfg.adjuster_router_share_by_band != PackedInt32Array([0, 0, 2, 3, 3]) \
+				or cfg.adjuster_router_cycle != 3 or cfg.solace_tide_clean_heat != -5:
+			fails += 1
+	# re-valued old keys (GDD v2 4.2-4.4, 7, 11)
+	if c.rest_heal_pct != 30 or c.cycles_per_schematic != 40 or c.rack_schematics_by_tier != PackedInt32Array([16, 26, 42, 74]) \
+			or c.rack_heat_by_tier != PackedInt32Array([2, 3, 5, 8]) or c.elite_heat != 2 \
+			or c.raid_schematics_by_tier != PackedInt32Array([8, 8, 12, 18, 25]): fails += 1
+	if c.bloom_start_gap_milli_by_tier != PackedInt32Array([5000, 4750, 4500, 3750]) or c.bloom_hq_start_gap_milli != 3000 \
+			or c.bloom_pace_node_milli_by_tier != PackedInt32Array([400, 400, 400, 400]) or c.bloom_hq_pace_node_milli != 400 \
+			or c.bloom_pace_turn_milli != 210 or c.bloom_pace_heat_pct_by_band != PackedInt32Array([100, 105, 110, 120, 130]) \
+			or c.solace_tide_infected_front_step_pct != 0: fails += 1
+	# the validator refuses a bad v2 key
+	var bad := CampaignConfigData.new()
+	bad.tide_raid_heat_step = 0
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := CampaignConfigData.new()
+	bad2.adjuster_router_share_by_band = PackedInt32Array([0, 0, 4, 3, 3])
+	if bad2.validate().is_empty(): fails += 1
+	var errs := c.validate()
+	print("Game v2 C1 validate errors (expect none): ", errs)
+	if not errs.is_empty(): fails += 1
 	return fails

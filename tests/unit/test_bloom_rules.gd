@@ -269,7 +269,7 @@ func test_session_preview_with_intel_lists_every_unvisited_node_in_id_order() ->
 
 func test_theme_chip_value_is_the_gap() -> void:
 	var s := _session(3)
-	assert_eq(s.theme_chip()["value"], "3.0", "gap 3000 at the T3 start")
+	assert_eq(s.theme_chip()["value"], "4.5", "gap 4500 at the T3 start (GDD v2 4.3)")
 	assert_eq(NetrunSession.bloom_gap_text(1850), "1.8")
 	assert_eq(NetrunSession.bloom_gap_text(-50), "0.0")
 	s.enter_node(s.available_nodes()[0])
@@ -367,13 +367,13 @@ func test_heat_band_speeds_the_pace_floored_minimum_one() -> void:
 		assert_eq(BloomRules.gap_milli(b), predicted, "preview == result at band %d" % band)
 	var tiny := BloomState.new()
 	assert_eq(BloomRules.scaled(tiny, _cfg, 1), 1)
-	assert_eq(_cfg.bloom_pace_heat_pct_by_band[4], 160, "SO4: 160 percent at PURGE")
+	assert_eq(_cfg.bloom_pace_heat_pct_by_band[4], 130, "GDD v2 4.3: 130 percent at PURGE")
 
 
 func test_heat_also_scales_the_turn_cost() -> void:
 	var b := BloomState.new()
-	b.heat_pct = 160
-	assert_eq(BloomRules.fight_pace(b, _cfg, 3), 3 * (_cfg.bloom_pace_turn_milli * 160 / 100))
+	b.heat_pct = 130
+	assert_eq(BloomRules.fight_pace(b, _cfg, 3), 3 * (_cfg.bloom_pace_turn_milli * 130 / 100))
 
 
 func test_virus_scales_pace_once_with_heat_no_drift() -> void:
@@ -460,6 +460,14 @@ func test_infected_cards_move_the_start_front_by_the_real_entry_pace() -> void:
 	var g: Dictionary = JSON.parse_string(f.get_as_text())
 	var rows: Array = g["checks"]["bloom_start_gap"]
 	assert_gt(rows.size(), 20)
+	# the golden is the v1 oracle's world: run the real rules with the v1 Bloom numbers (GDD v2 C1 re-valued the shipped ones)
+	var cfg_shipped := _cfg
+	_cfg = cfg_shipped.duplicate() as CampaignConfigData
+	_cfg.bloom_start_gap_milli_by_tier = PackedInt32Array([4000, 3500, 3000, 2500])
+	_cfg.bloom_pace_node_milli_by_tier = PackedInt32Array([500, 600, 650, 700])
+	_cfg.bloom_hq_pace_node_milli = 700
+	_cfg.bloom_pace_heat_pct_by_band = PackedInt32Array([100, 110, 125, 140, 160])
+	_cfg.solace_tide_infected_front_step_pct = 100
 	for row in rows:
 		var tier: int = row[0]
 		var band: int = row[1]
@@ -474,6 +482,7 @@ func test_infected_cards_move_the_start_front_by_the_real_entry_pace() -> void:
 		assert_eq(-b.front_milli, int(row[5]), "start gap %s" % str(row))
 		var s := _cfg.bloom_start_gap_milli_by_tier[tier - 1]
 		assert_eq(BloomRules.start_front_gap(_cfg, tier, false, s, n, band, virus), int(row[5]))
+	_cfg = cfg_shipped
 
 
 func test_zero_infected_changes_nothing_and_a_gap_of_zero_is_caught() -> void:
@@ -483,7 +492,10 @@ func test_zero_infected_changes_nothing_and_a_gap_of_zero_is_caught() -> void:
 	BloomRules.begin(b, _cfg, _solace, 2, false, 0, 4, true)
 	assert_eq(a.front_milli, b.front_milli, "no INFECTED card: the band and key are not read")
 	var c := BloomState.new()
-	BloomRules.begin(c, _cfg, _solace, 1, false, 99, 0, false)
+	# the INFECTED nudge is off in the shipped v2 config (step 0): turn it on for this check of the CAUGHT band
+	var nudged := _cfg.duplicate() as CampaignConfigData
+	nudged.solace_tide_infected_front_step_pct = 100
+	BloomRules.begin(c, nudged, _solace, 1, false, 99, 0, false)
 	c.layer_milli = 0
 	assert_eq(BloomRules.band_for_gap(BloomRules.gap_milli(c), _cfg), BloomRules.Band.CAUGHT, "a start gap of 0 or less is CAUGHT at the first entry")
 	var other := BloomState.new()
