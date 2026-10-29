@@ -232,20 +232,14 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				quads.append({"pts": [Vector3(c.x - rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y + rl * 0.5), Vector3(c.x - rl * 0.5, ry, c.y + rl * 0.5)],
 					"cols": [rb, rb, rb, rb], "phase": CityMeshKit.hash01(key, SALT + 52, 0), "mode": 1, "cat": "roof_logo", "own": n})
 			if h >= cfg.neon_holo_min_h and String(pr["terr"]) != "solace" and CityMeshKit.hash01(key, SALT + 53, 0) < cfg.neon_holo_share:
-				var hcol := PALETTE[[0, 1, 5][int(CityMeshKit.hash01(key, SALT + 54, 0) * 3.0) % 3]] * 1.5
-				hcol.a = 1.0
-				var hw := poly[0].distance_to(poly[1]) * 2.2
-				var hh := clampf(h * 0.3, 14.0, 36.0)
-				var hb := y0 + h + 5.0
-				var dx := 0.7071 * hw * 0.5
-				quads.append({"pts": [Vector3(c.x - dx, hb, c.y + dx), Vector3(c.x + dx, hb, c.y - dx), Vector3(c.x + dx, hb + hh, c.y - dx), Vector3(c.x - dx, hb + hh, c.y + dx)],
-					"cols": [hcol, hcol, hcol, hcol], "phase": CityMeshKit.hash01(key, SALT + 55, 0), "mode": 4, "cat": "holo", "own": n})
-				# A faint vertical projection beam from the roof up to the holo (mode 5).
-				var bw := 0.7
-				var bc := hcol * cfg.neon_holo_beam
-				bc.a = 1.0
-				quads.append({"pts": [Vector3(c.x - bw, y0 + h, c.y - bw), Vector3(c.x + bw, y0 + h, c.y + bw), Vector3(c.x + bw, hb, c.y + bw), Vector3(c.x - bw, hb, c.y - bw)],
-					"cols": [bc, bc, bc, bc], "phase": 0.0, "mode": 5, "cat": "holo_beam", "own": n})
+				quads.append_array(_holo_quads(cfg, pr, n))
+		# Solace campus buildings (the non-HQ Solace blocks): a green roof garden and a lit teal roof edge, so the pavilions read as a campus.
+		if String(pr["terr"]) == "solace" and not pr.get("hq", false) and poly.size() == 4:
+			var gcol := Color(0.2, 0.6, 0.12) * 1.1
+			gcol.a = 1.0
+			var gy := y0 + h + 0.18
+			var gs := minf(absf(poly[1].x - poly[0].x) + absf(poly[1].y - poly[0].y), absf(poly[3].x - poly[0].x) + absf(poly[3].y - poly[0].y)) * 0.5 * taper * 0.8
+			quads.append({"pts": [Vector3(c.x - gs, gy, c.y - gs), Vector3(c.x + gs, gy, c.y - gs), Vector3(c.x + gs, gy, c.y + gs), Vector3(c.x - gs, gy, c.y + gs)], "cols": [gcol, gcol, gcol, gcol], "phase": 0.0, "mode": 0, "cat": "roof_garden", "own": n})
 		# Rooftop decoration: lit edges of stepped roofs, rooftop gardens (green), spire tips.
 		quads.append_array(_roof_lights(cfg, rpoly, shape, key, y0, h, taper, spot >= 0))
 		for e in 4:
@@ -337,6 +331,25 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var cc4 := col4 * cfg.neon_crown_gain
 				cc4.a = 1.0
 				quads.append(_tag(_wall_quad(mt - dir2 * half, mt + dir2 * half, nrm, top - cfg.neon_crown_h_bu, top - 0.1, cc4, cc4, 0.08, 0.0, 0), "crown", n, nrm))
+	# Holo minimum: a plan with fewer than `neon_holo_min_count` holos gets the rest on its tallest non-Solace towers (any height of at least `neon_holo_floor_h`), hotspot or not.
+	var have := {}
+	for q in quads:
+		if q.get("cat", "") == "holo":
+			have[int(q["own"])] = true
+	if have.size() < cfg.neon_holo_min_count:
+		var cand: Array[Vector2i] = []
+		for n4 in prisms.size():
+			var p4: Dictionary = prisms[n4]
+			var k4 := int(p4["key"])
+			if have.has(n4) or (p4["poly"] as PackedVector2Array).size() != 4 or String(p4["terr"]) == "solace" or float(p4["h"]) < cfg.neon_holo_floor_h or (k4 >= 7919 and k4 < 7919 + 64):
+				continue
+			cand.append(Vector2i(int(float(p4["h"]) * 100.0), n4))
+		cand.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return x.x > y.x or (x.x == y.x and x.y < y.y))
+		for cd in cand:
+			if have.size() >= cfg.neon_holo_min_count:
+				break
+			quads.append_array(_holo_quads(cfg, prisms[cd.y], cd.y))
+			have[cd.y] = true
 	# A flat roof screen on some hotspot roofs (once per building).
 	for n in prisms.size():
 		var pr2: Dictionary = prisms[n]
@@ -392,13 +405,13 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var gy3b := float(ground.call(c3)) + 0.11
 		for k3 in cfg.avenue_traffic_per_lot:
 			for lane in 2:
-				var u3 := (float(k3) + CityMeshKit.hash01(l3.x * 7 + lane, l3.y * 13 + k3, SALT + 80)) / float(cfg.avenue_traffic_per_lot)
+				var u3 := (float(k3) + 0.5) / float(cfg.avenue_traffic_per_lot)
 				var a3 := c3 + dr3 * (u3 - 0.5) * 0.9 + lt3 * (0.13 if lane == 0 else -0.13)
 				var tc3: Color = Color(1.0, 0.18, 0.08) if lane == 0 else Color(1.0, 0.96, 0.85)
 				tc3 = tc3 * cfg.avenue_traffic_gain * lerpf(0.7, 1.0, CityMeshKit.hash01(l3.x, l3.y, SALT + 81 + lane))
 				tc3.a = 1.0
 				var p3: Array = []
-				for v3: Vector2 in [a3 - dr3 * 0.12 - lt3 * 0.025, a3 + dr3 * 0.12 - lt3 * 0.025, a3 + dr3 * 0.12 + lt3 * 0.025, a3 - dr3 * 0.12 + lt3 * 0.025]:
+				for v3: Vector2 in [a3 - dr3 * 0.125 - lt3 * 0.03, a3 + dr3 * 0.125 - lt3 * 0.03, a3 + dr3 * 0.125 + lt3 * 0.03, a3 - dr3 * 0.125 + lt3 * 0.03]:
 					p3.append(CityIsoCamera.lot_to_world(cfg, v3, gy3b))
 				quads.append({"pts": p3, "cols": [tc3, tc3, tc3, tc3], "phase": 0.0, "mode": 0, "cat": "avenue_traffic", "lot": l3})
 	body_tints.clear()
@@ -532,6 +545,30 @@ static func _wall_fan(centre: Vector3, u: Vector3, v: Vector3, col: Color) -> Ar
 	return _fan(centre, ring, col)
 
 
+## The holo ad over building `n` (a scanlined board floating 5 BU over the roof) and its faint projection beam.
+static func _holo_quads(cfg: CityConfig, pr: Dictionary, n: int) -> Array[Dictionary]:
+	var poly: PackedVector2Array = pr["poly"]
+	var key := int(pr["key"])
+	var h := float(pr["h"])
+	var y0 := float(pr["y0"])
+	var c := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+	var hcol := PALETTE[[0, 1, 5][int(CityMeshKit.hash01(key, SALT + 54, 0) * 3.0) % 3]] * 1.5
+	hcol.a = 1.0
+	var hw := poly[0].distance_to(poly[1]) * 2.2
+	var hh := clampf(h * 0.3, 14.0, 36.0)
+	var hb := y0 + h + 5.0
+	var dx := 0.7071 * hw * 0.5
+	var bw := 0.7
+	var bc := hcol * cfg.neon_holo_beam
+	bc.a = 1.0
+	var out: Array[Dictionary] = []
+	out.append({"pts": [Vector3(c.x - dx, hb, c.y + dx), Vector3(c.x + dx, hb, c.y - dx), Vector3(c.x + dx, hb + hh, c.y - dx), Vector3(c.x - dx, hb + hh, c.y + dx)],
+		"cols": [hcol, hcol, hcol, hcol], "phase": CityMeshKit.hash01(key, SALT + 55, 0), "mode": 4, "cat": "holo", "own": n})
+	out.append({"pts": [Vector3(c.x - bw, y0 + h, c.y - bw), Vector3(c.x + bw, y0 + h, c.y + bw), Vector3(c.x + bw, hb, c.y + bw), Vector3(c.x - bw, hb, c.y - bw)],
+		"cols": [bc, bc, bc, bc], "phase": 0.0, "mode": 5, "cat": "holo_beam", "own": n})
+	return out
+
+
 static func _tag(q: Dictionary, cat: String, own: int, face: Vector2) -> Dictionary:
 	q["cat"] = cat
 	q["own"] = own
@@ -583,7 +620,7 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 		var y0 := float(pr["y0"])
 		var top := y0 + float(pr["h"])
 		if cat == "holo" or cat == "holo_beam":
-			var ok_h := float(pr["h"]) >= cfg.neon_holo_min_h and String(pr["terr"]) != "solace"
+			var ok_h := float(pr["h"]) >= minf(cfg.neon_holo_min_h, cfg.neon_holo_floor_h) and String(pr["terr"]) != "solace"
 			if not ok_h:
 				bad.call(cat, "tower_too_low_or_solace")
 			for v: Vector3 in pts:

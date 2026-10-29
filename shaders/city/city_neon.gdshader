@@ -53,8 +53,8 @@ void fragment() {
 		float t = floor(TIME * 0.8 + ph * 7.0);
 		float r = h21(cell + t * 1.7 + ph * 13.0);
 		float blk = mix(0.45, 1.0, step(0.35, r));
-		vec3 hot = mix(c, vec3(1.0), 0.45);
-		vec3 body = mix(c * 0.7, hot, smoothstep(0.55, 1.0, r) * 0.9 + 0.1 * sin(q.y * 5.0 + TIME * scroll_speed + ph * 6.28));
+		vec3 hot = mix(c, vec3(1.0), 0.12);
+		vec3 body = mix(c * 0.85, hot * 1.1, smoothstep(0.55, 1.0, r) * 0.9 + 0.1 * sin(q.y * 5.0 + TIME * scroll_speed + ph * 6.28));
 		float scan = 1.0 - 0.22 * step(0.5, fract(q.y * 34.0));
 		float fl = 1.0 - flicker * (0.5 + 0.5 * sin(TIME * 3.1 + ph * 31.4));
 		c = mix(body * blk * scan, vec3(1.0, 0.98, 0.95) * 1.2, frame) * fl;

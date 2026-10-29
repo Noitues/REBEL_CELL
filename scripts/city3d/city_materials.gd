@@ -54,6 +54,7 @@ static func building(cfg: CityConfig, inks: Array[Color]) -> ShaderMaterial:
 	m.set_shader_parameter("window_dim_min", cfg.window_dim_min)
 	m.set_shader_parameter("window_gain", cfg.window_gain)
 	m.set_shader_parameter("trim_bu", cfg.roof_trim_bu)
+	m.set_shader_parameter("trim_dim", cfg.roof_trim_dim)
 	m.set_shader_parameter("neon_gain", cfg.neon_gain)
 	m.set_shader_parameter("ledge_every", cfg.ledge_every)
 	m.set_shader_parameter("ledge_bu", cfg.ledge_bu)

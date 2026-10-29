@@ -51,7 +51,8 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 		var ctx := _Ctx.new(cfg, plan)
 		_roads(ctx, acc)
 		_flyovers(ctx, acc)
-		_rails(ctx, acc)
+		if cfg.a2_rails_draw:
+			_rails(ctx, acc)
 		_walls(ctx, acc)
 		_port(ctx, acc)
 		_undercity(ctx, acc)
@@ -400,9 +401,14 @@ static func _walls(ctx: _Ctx, acc: Dictionary) -> void:
 				sc.a = 1.0
 				var d := (b - a).normalized()
 				var n := Vector2(-d.y, d.x)
-				var sh := ctx.metres(cfg.a2_wall_half_bu * 0.5)
+				var sh := ctx.metres(cfg.a2_wall_strip_half_bu)
 				var yl := cfg.a2_wall_h_bu + 0.12
 				acc["wall_light"].quad(ctx.at(a + n * sh, yl), ctx.at(b + n * sh, yl), ctx.at(b - n * sh, yl), ctx.at(a - n * sh, yl), sc)
+				# A dimmer wider band under the strip: the gentle glow on the wall's shoulders.
+				var gh := ctx.metres(cfg.a2_wall_glow_half_bu)
+				var gc := sc * 0.28
+				gc.a = 1.0
+				acc["wall_light"].quad(ctx.at(a + n * gh, yl - 0.05), ctx.at(b + n * gh, yl - 0.05), ctx.at(b - n * gh, yl - 0.05), ctx.at(a - n * gh, yl - 0.05), gc)
 	for c: Dictionary in ctx.a2.checkpoints:
 		var col := cfg.plaza.lerp(Palette.corp_color(c["district"]), cfg.territory_tint)
 		_box(ctx, acc["checkpoints"], c["position"], Vector2.RIGHT, cfg.a2_checkpoint_box, 0.0, col)
@@ -415,11 +421,72 @@ static func _walls(ctx: _Ctx, acc: Dictionary) -> void:
 
 
 ## A bright gate light: a small emissive square on a post at the gate or checkpoint point `m` (metres).
+## The drawn wall segments in world space (x, z of both ends), for the placement audit and the view's setback: {"a": Vector2, "b": Vector2} per segment that is not inside a gate gap.
+static func wall_segments(cfg: CityConfig, plan: CityPlan) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if plan.a2 == null or plan.terrain == null:
+		return out
+	var ctx := _Ctx.new(cfg, plan)
+	var ids: Array = ctx.a2.walls.keys()
+	IdSort.sort_ids(ids)
+	for id: StringName in ids:
+		var w: Dictionary = ctx.a2.walls[id]
+		var pl: PackedVector2Array = w["wall"]
+		for k in pl.size():
+			var a := pl[k]
+			var b := pl[(k + 1) % pl.size()]
+			var mid := (a + b) * 0.5
+			var open := false
+			for g in w["gates"]:
+				if (g as Vector2).distance_to(mid) <= cfg.a2_gate_gap_m:
+					open = true
+					break
+			if open:
+				continue
+			var wa := ctx.ground(a)
+			var wb := ctx.ground(b)
+			out.append({"a": Vector2(wa.x, wa.z), "b": Vector2(wb.x, wb.z)})
+	return out
+
+
+## The indices of `prisms` whose footprint the wall route crosses (within the wall's half thickness plus `margin` BU): the buildings the view leaves out so the wall never clips one. Sorted ascending.
+static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Array[Dictionary], margin: float = 0.4) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if segments.is_empty():
+		return out
+	var half := cfg.a2_wall_half_bu + margin
+	for n in prisms.size():
+		var poly: PackedVector2Array = prisms[n]["poly"]
+		var lo := Vector2(INF, INF)
+		var hi := -lo
+		for p in poly:
+			lo = lo.min(p)
+			hi = hi.max(p)
+		var hit := false
+		for sg in segments:
+			var a: Vector2 = sg["a"]
+			var b: Vector2 = sg["b"]
+			if maxf(a.x, b.x) < lo.x - half or minf(a.x, b.x) > hi.x + half or maxf(a.y, b.y) < lo.y - half or minf(a.y, b.y) > hi.y + half:
+				continue
+			var len := a.distance_to(b)
+			var steps := maxi(int(len / 0.75), 1)
+			for i in steps + 1:
+				var q := a.lerp(b, float(i) / float(steps))
+				if q.x > lo.x - half and q.x < hi.x + half and q.y > lo.y - half and q.y < hi.y + half:
+					hit = true
+					break
+			if hit:
+				break
+		if hit:
+			out.append(n)
+	return out
+
+
 static func _gate_light(ctx: _Ctx, acc: _Acc, m: Vector2) -> void:
 	var cfg := ctx.cfg
 	var h := ctx.metres(cfg.a2_gate_light_bu * 0.5)
-	var y := cfg.a2_wall_h_bu + 2.0
-	var c: Color = cfg.a2_gate_light * 2.2
+	var y := cfg.a2_wall_h_bu + 5.0
+	var c: Color = cfg.a2_gate_light * 3.0
 	c.a = 1.0
 	acc.quad(ctx.at(m + Vector2(-h, -h), y), ctx.at(m + Vector2(h, -h), y), ctx.at(m + Vector2(h, h), y), ctx.at(m + Vector2(-h, h), y), c)
 	_box(ctx, acc, m, Vector2.RIGHT, Vector3(0.3, 0.3, y), 0.0, c * 0.3)

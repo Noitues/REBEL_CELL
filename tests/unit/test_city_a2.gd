@@ -193,6 +193,9 @@ func test_features_are_deterministic_and_complete() -> void:
 	var b := CityA2Features.build(CITY_CONFIG, plan)
 	for k: String in CityA2Features.ORDER:
 		var pa: Dictionary = a["parts"][k]
+		if k in ["rails", "rail_glow", "stations"] and not CITY_CONFIG.a2_rails_draw:
+			assert_eq(int(pa["quads"]), 0, "rails not drawn (they cut through buildings)")
+			continue
 		if k == "walls" and not CITY_CONFIG.a2_walls_draw:
 			assert_eq(int(pa["quads"]), 0, "district walls are not drawn")
 			continue

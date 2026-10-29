@@ -128,6 +128,7 @@ func test_blade_signs_roof_logos_and_holos_outside_hotspots_are_deterministic() 
 	assert_gt(holos, 0, "holo ads float over the tall towers")
 	assert_gt(screens, 0, "blade signs and roof logos exist with no hotspot at all")
 	cfg.neon_holo_share = 0.0
+	cfg.neon_holo_min_count = 0
 	cfg.neon_blade_share = 0.0
 	cfg.neon_roof_logo_share = 0.0
 	for q in CityNeonKit.plan(cfg, c["prisms"], c["streets"], ground, 3):
@@ -214,3 +215,30 @@ func test_placement_audit_real_cities() -> void:
 		var lawn := CityParkKit.mesh(CITY_CONFIG, lots, m.terrain, sol, true)
 		var to_lot := func(w: Vector3) -> Vector2: return CityIsoCamera.world_to_lot(CITY_CONFIG, w)
 		assert_eq(CitySolacePockets.audit(picks, m, lawn, to_lot), 0, "seed %d: pocket lawn and trees stay on pocket lots" % sd)
+
+
+func test_wall_never_clips_a_building_and_holo_minimum() -> void:
+	for sd in [1, 3, 7]:
+		var m := CityModel.build(CITY_CONFIG, sd)
+		var plan := CityPlan.for_seed(sd)
+		var segs := CityA2Features.wall_segments(CITY_CONFIG, plan)
+		var clash := CityA2Features.wall_clash(CITY_CONFIG, segs, m.prisms)
+		var skip := {}
+		for n in clash:
+			skip[int(n)] = true
+		var kept: Array[Dictionary] = []
+		for n in m.prisms.size():
+			if not skip.has(n):
+				kept.append(m.prisms[n])
+		gut.p("seed %d: the wall route crosses %d building lots (of %d), %d segments" % [sd, clash.size(), m.prisms.size(), segs.size()])
+		assert_eq(CityA2Features.wall_clash(CITY_CONFIG, segs, kept).size(), 0, "seed %d: no drawn building touches the wall" % sd)
+		var ground := func(l: Vector2) -> float: return m.ground_at(l)
+		var plaza_lots: Array = []
+		for pz: Dictionary in m.plazas:
+			plaza_lots.append(pz["lot"])
+		var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, ground, sd, plaza_lots)
+		var holos := 0
+		for qq in q:
+			if qq.get("cat", "") == "holo":
+				holos += 1
+		assert_gte(holos, 6, "seed %d: at least 6 holos" % sd)

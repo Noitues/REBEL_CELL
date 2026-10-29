@@ -1438,6 +1438,7 @@ func _on_model(m: CityModel) -> void:
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
 	_build_pockets(m)
+	_build_wall_skip(m)
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
@@ -1636,8 +1637,19 @@ func _build_lamps(m: CityModel) -> void:
 
 ## G1 round 10: pocket parks in the Solace sector (CitySolacePockets), visual only: the lots, the building left out there, the lamps at the street edge.
 var pocket_lots: Dictionary = {}
+## Prism indices the district wall route crosses: left out of the draw (view only) so the wall never clips a building.
+var wall_skip: Dictionary = {}
 var pocket_lamp_lots: PackedVector2Array = PackedVector2Array()
 var pocket_node: Node3D = null
+
+
+func _build_wall_skip(m: CityModel) -> void:
+	wall_skip.clear()
+	if not cfg.a2_walls_draw:
+		return
+	var plan := CityPlan.for_seed(m.city_seed)
+	for n in CityA2Features.wall_clash(cfg, CityA2Features.wall_segments(cfg, plan), m.prisms):
+		wall_skip[int(n)] = true
 
 
 func _build_pockets(m: CityModel) -> void:
@@ -2114,7 +2126,7 @@ func _chunk_prisms(key: Vector2i) -> PackedInt32Array:
 		var pr := model.prisms[n]
 		if pr.get("hq", false) and _hidden_hq.has(pr["terr"]):
 			continue
-		if (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
+		if wall_skip.has(n) or (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
 			continue
 		idx.append(n)
 	return idx
