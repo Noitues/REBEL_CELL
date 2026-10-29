@@ -10510,3 +10510,22 @@ made without a ruling:
    (both missed under E11 too); the okay-to-good Router gap shrinks from +4.0 to +1.5. Jack out (N1b) was measured
    under E11 and is not yet re-run under E12. If the designer prefers the wider ladder, E11 is one config flip
    (`E_E12=off`).
+
+## 2026-10-29 Overnight: build hooks measured (B1); Q2 numbers
+Source: `docs/design/v2/build_b1/` (fix-rules Opus, E11 sim with hooks, preview == resolve checked on 8 hook sets).
+Calls made without a ruling:
+1. **Placeholders for measurement only:** Firmware = +1 gun shot (RAILGUN-like; +1 block measured as the
+   sensitivity); Daemon = FREE SOAK; rank reward = +1 run HP per rank. No content is added to the GDD's lists.
+2. **The tier table stays as is.** A typical veteran closes the 31-41 % steps exactly for greedy (2.87 / 2.88 / 2.89
+   pips vs T1 2.87); fixed-path survival 97 / 92 / 90 %. The build was meant to close them, and it does.
+3. **Chip sizing rule written into §6.1:** about one shot-chip-equivalent per tier step. Block chips are about half as
+   strong.
+4. **+1 run HP per rank is nearly inert** (at most 0.6 points of survival); noted on the rank lever list, kept as a lever.
+5. **Open (GDD §13.13):** should a veteran still feel each tier as harder? Today flat for greedy, easier for
+   lookahead-2. B1 ran under E11, not E12.
+
+**Q2 numbers (INFECTED as a Bug card in the combat deck; measured, not adopted):** a Bug takes a draw and 1 RAM, then
+exhausts. Greedy T1: 1 Bug ×1.04 HP per fight on the same seeds (survival 84 → 79 %), 2 Bugs ×1.11 (79 %). Greedy T3:
+×1.22 / ×1.32 (survival 61 → 57 / 44 %). Novice: ×1.01-1.21, survival 11 → 5-6 % at T1. So a lost Site would be felt in
+the next netrun at every tier, about as much as a quarter to a third of a tier step at 2 Bugs. Still the designer's
+call (it reopens R-D).

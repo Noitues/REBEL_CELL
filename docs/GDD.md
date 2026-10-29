@@ -424,13 +424,14 @@ fight), and netrun survival with jack out at HP below 9 (§4.2):
 ### 5.3 Rank
 - Rank = netruns completed (a jack out does not count), plus clean defenses on post (§5.4). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
-  tier is its Site's tier, and the build is what lets a veteran survive it (§11.5).
+  tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured (B1): a typical veteran
+  with one +1-shot Firmware per tier gained (plus FREE SOAK from T3) plays T2-T4 normal fights at T1's cost.
 - The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
 - **Rank levers (future content).** Each rank-up can grant one reward from a class's rank table. These levers exist
   in the structure; their content comes later:
   - an extra live Firmware socket;
   - a tower slice refit, such as SHIELD to BULWARK;
-  - +1 run HP pip;
+  - +1 run HP pip (measured nearly inert: +1 / +2 / +3 HP move greedy survival by at most 0.6 points, B1);
   - an upgraded class passive;
   - an upgraded station card, such as a GUARD that shields its Site for 2 beams.
 - **Stake:** a veteran's death loses tier access as well as the build. That is the roster stake.
@@ -458,10 +459,14 @@ refund, soak, Brace, growth, the lineup, stars. Rule-breaking Daemons are expect
   passing through.
 - REST REWIRE swaps the Firmware on two slices.
 - The list is written after the enemy design pass, with the reward slices of §2.6 as the first set.
+- **Sizing rule (B1, placeholder chips):** one +1 gun shot chip is worth about ×0.83 of a normal fight's HP loss at
+  T3 and ×0.64 at T4; a +1 block chip is weaker (a veteran built on block chips is still ×1.26-1.31 above T1). The
+  chip list must be written against this: about one shot-chip-equivalent per tier step keeps a veteran level.
 
 ### 6.2 Daemons
 - **Scrubber** carries over: capturing a Server Rack removes 1 Heat instead of adding it.
-- New Daemons key on Waves events: the first soak of each fight is free, a kill refund also draws a card, a Brace also
+- New Daemons key on Waves events (B1 placeholder FREE SOAK, the first soaked landing each fight costs no chip:
+  ×0.88 at T3): the first soak of each fight is free, a kill refund also draws a card, a Brace also
   chips the unit, a Twist on a Trigger turn costs nothing, and so on.
 - The list is written after the enemy design pass.
 
@@ -766,8 +771,15 @@ one language.
 | T3 | T2 plus every wave 3 units, width 5 | 5.27 | ×1.41 | 61 % | 0 % |
 | T4 | T2 plus every wave 3 units, full ring | 7.18 | ×1.36 | 36 % | 0 % |
 
-- The steps are 31-41 % for a starting deck; the build is expected to close them (§6, unmeasured: the sim has no build
-  hooks). Lookahead-2 barely moves with tier (about +30 % at T4), so higher tiers widen the skill gap.
+- The steps are 31-41 % for a starting deck. **The build closes them (B1, `docs/design/v2/build_b1/`, measured under
+  E11):** a typical veteran (T2: 2 shot chips + FREE SOAK, T3: 3 chips + soak, T4: 3 chips + 2 soaks; rank HP
+  31 / 32 / 33) plays a greedy normal fight for 2.87 / 2.88 / 2.89 pips at T2 / T3 / T4 against T1's 2.87. Fixed-path
+  survival 97 / 92 / 90 % (T1 91 %); on generated maps 85 / 78 / 81 %, lower because the route chooser spends the
+  saving on extra fights.
+- For lookahead-2 the veteran is over-closed (1.0-1.6 pips at T3-T4, below T1's 2.27; small n). So at higher tiers a
+  veteran's fights get easier for good players, flat for okay ones. A steeper tier table or weaker chips would bring
+  back the felt step; that is a content call (open item).
+- Starting-deck lookahead-2 rises with tier (2.27 → 3.93 pips at T4, n 6-12), more than N1's +30 %.
 - Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
   untested.
 
@@ -849,6 +861,9 @@ The Genome Core's effects are placeholders until the enemy design pass.
     inert "raids 25 % stronger"; stationing on post, clean-defense Rank and wounds (§5.4); the single DOSE object
     (code keeps `BloomState.doses_held` apart from Tide DOSE cards); the cadence raid's source tag
     `TERRITORY_CLAIM`. INTEGRATION_DECISION's DOSE and early-ROUTE numbers are superseded by §7 and config.
+13. **Tier feel for veterans** (B1): with shot chips the typical veteran plays T2-T4 at T1's cost (greedy) or below it
+    (lookahead-2). Whether a veteran should still feel each tier as harder is a designer call; the levers are chip
+    strength (§6.1) and the §11.5 tier table. B1 ran under E11; re-check under E12 when the chip list exists.
 
 ---
 

@@ -1,0 +1,500 @@
+{"policy": "greedy", "node": "N-", "seed": 31, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 33, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 32, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 35, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 34, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 36, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 37, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 4.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 38, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 3.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 39, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 40, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 42, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 41, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 3.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 43, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 45, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 44, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 46, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 48, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 47, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 3.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 50, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 49, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 4.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 51, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 53, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 52, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 54, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 55, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 57, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 56, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 58, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 59, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 61, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 60, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 63, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 62, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 64, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 65, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 66, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 67, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 68, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 69, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 3.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 70, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 72, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 71, "lost": 3, "nturns": 4, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 74, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 75, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 76, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 3.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 73, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 8.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 77, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 78, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 79, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 81, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 82, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 80, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 83, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 84, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 85, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 87, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 88, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 86, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 89, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 91, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 92, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 90, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 93, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 95, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 96, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 97, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 98, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 99, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 100, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 94, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 11.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 31, "lost": 5, "nturns": 4, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 32, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 3.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 33, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 35, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 34, "lost": 5, "nturns": 4, "win": true, "adjkill": false, "secs": 3.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 36, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 3.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 38, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 4.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 37, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 7.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 40, "lost": 4, "nturns": 4, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 39, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 41, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 3.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 42, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 3.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 43, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 45, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 44, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 3.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 46, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 47, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 4.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 48, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 50, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 51, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 3.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 52, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 3.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 49, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 11.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 53, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 54, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 56, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 55, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 5.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 57, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 58, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 59, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 4.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 61, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 60, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 63, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 62, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 64, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 66, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 65, "lost": 0, "nturns": 5, "win": true, "adjkill": true, "secs": 5.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 68, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 67, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 70, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 3.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 69, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 6.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 71, "lost": 9, "nturns": 4, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 72, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 73, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 4.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 75, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 74, "lost": 3, "nturns": 4, "win": true, "adjkill": false, "secs": 5.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 76, "lost": 6, "nturns": 4, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 78, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 77, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 4.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 79, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 81, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 80, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 3.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 82, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 84, "lost": 20, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 83, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 85, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 87, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 86, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 88, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 90, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 89, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 3.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 91, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 92, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 93, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 95, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 96, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 97, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 98, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 99, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 100, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 94, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 8.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 27, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 26, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 28, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 29, "lost": 26, "nturns": 5, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 30, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 31, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 33, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 34, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 32, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 35, "lost": 1, "nturns": 4, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 36, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 4.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 37, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 7.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 38, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 4.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 40, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 39, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 27, "lost": 17, "nturns": 6, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 28, "lost": 0, "nturns": 6, "win": true, "adjkill": false, "secs": 5.0, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 26, "lost": 2, "nturns": 6, "win": true, "adjkill": false, "secs": 9.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 29, "lost": 24, "nturns": 6, "win": true, "adjkill": false, "secs": 4.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 30, "lost": 18, "nturns": 6, "win": true, "adjkill": false, "secs": 4.9, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 31, "lost": 10, "nturns": 6, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 33, "lost": 4, "nturns": 6, "win": true, "adjkill": false, "secs": 3.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 32, "lost": 4, "nturns": 6, "win": true, "adjkill": false, "secs": 4.5, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 34, "lost": 19, "nturns": 6, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 35, "lost": 9, "nturns": 6, "win": true, "adjkill": false, "secs": 4.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 36, "lost": 4, "nturns": 6, "win": true, "adjkill": false, "secs": 3.4, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 38, "lost": 6, "nturns": 6, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 39, "lost": 0, "nturns": 6, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 37, "lost": 13, "nturns": 6, "win": true, "adjkill": false, "secs": 6.7, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 40, "lost": 21, "nturns": 6, "win": true, "adjkill": false, "secs": 0.3, "tag": "bug1t1", "env": {"E_BUG": "1", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 32, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 31, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 33, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 35, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 36, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 34, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 38, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 37, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 39, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 40, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 42, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 43, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 41, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 44, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 46, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 45, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 47, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 48, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 50, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 51, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 52, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 49, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 54, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 55, "lost": 1, "nturns": 4, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 56, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 53, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 57, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 58, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 59, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 61, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 60, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 63, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 62, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 65, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 66, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 64, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 68, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 67, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 69, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 70, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 71, "lost": 7, "nturns": 4, "win": true, "adjkill": false, "secs": 0.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 72, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 73, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 75, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 74, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 77, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 76, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 78, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 80, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 81, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 82, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 83, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 84, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 79, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 3.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 85, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 86, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 88, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 87, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 90, "lost": 3, "nturns": 4, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 89, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 92, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 91, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 93, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 94, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 95, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 96, "lost": 6, "nturns": 4, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 97, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 98, "lost": 3, "nturns": 4, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 99, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 100, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 31, "lost": 15, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 32, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 33, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 35, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 34, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 36, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 38, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 39, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 40, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 37, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 42, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 41, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 43, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 44, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 45, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 46, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 47, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 48, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 50, "lost": 22, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 51, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 52, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 49, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 54, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 53, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 56, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 57, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 55, "lost": 1, "nturns": 4, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 58, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 59, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 61, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 60, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 62, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 63, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 65, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 66, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 64, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 68, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 67, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 70, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 71, "lost": 9, "nturns": 4, "win": true, "adjkill": false, "secs": 0.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 69, "lost": 22, "nturns": 5, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 73, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 72, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 75, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 74, "lost": 4, "nturns": 4, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 77, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 78, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 76, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 3.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 80, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 81, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 82, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 79, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 3.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 83, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 84, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 85, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 87, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 86, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 88, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 89, "lost": 13, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 90, "lost": 3, "nturns": 4, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 92, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 91, "lost": 22, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 93, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 95, "lost": 3, "nturns": 4, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 94, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 97, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 96, "lost": 5, "nturns": 4, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 98, "lost": 13, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 100, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N", "seed": 99, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 26, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 28, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 27, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 29, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 30, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 31, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 33, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 32, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 35, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 34, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 36, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 37, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 39, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 0.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 38, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "E", "seed": 40, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 0.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 26, "lost": 3, "nturns": 6, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 27, "lost": 9, "nturns": 6, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 28, "lost": 10, "nturns": 6, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 29, "lost": 4, "nturns": 6, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 31, "lost": 13, "nturns": 6, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 30, "lost": 8, "nturns": 6, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 32, "lost": 6, "nturns": 6, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 33, "lost": 9, "nturns": 6, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 35, "lost": 18, "nturns": 6, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 36, "lost": 3, "nturns": 6, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 34, "lost": 3, "nturns": 6, "win": true, "adjkill": false, "secs": 4.1, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 37, "lost": 12, "nturns": 6, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 38, "lost": 0, "nturns": 6, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 39, "lost": 8, "nturns": 6, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "R", "seed": 40, "lost": 20, "nturns": 6, "win": true, "adjkill": false, "secs": 0.8, "tag": "bug2t1", "env": {"E_BUG": "2", "E_TIER": "1"}}
+{"policy": "greedy", "node": "N-", "seed": 31, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 33, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 32, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 3.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 34, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 4.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 35, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 3.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 37, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 3.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 36, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 4.1, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 38, "lost": 21, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 39, "lost": 18, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 40, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 42, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 43, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 44, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 41, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 8.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 46, "lost": 25, "nturns": 5, "win": true, "adjkill": false, "secs": 1.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 45, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 48, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 47, "lost": 15, "nturns": 5, "win": true, "adjkill": false, "secs": 3.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 50, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 51, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 49, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 52, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 54, "lost": 21, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 53, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 5.4, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 55, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 3.4, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 56, "lost": 2, "nturns": 4, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 57, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 58, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 59, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 60, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 3.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 61, "lost": 1, "nturns": 4, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 63, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 62, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 65, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 66, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 64, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 7.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 67, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 68, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 69, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 71, "lost": 15, "nturns": 5, "win": true, "adjkill": false, "secs": 0.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 70, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 72, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 73, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 75, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 74, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 4.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 77, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 76, "lost": 7, "nturns": 4, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 78, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 80, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 79, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 4.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 31, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 33, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 32, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 4.1, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 34, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 4.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 35, "lost": 19, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 36, "lost": 15, "nturns": 5, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 38, "lost": 22, "nturns": 5, "win": true, "adjkill": false, "secs": 1.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 37, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 4.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 39, "lost": 23, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 40, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 42, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 43, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 41, "lost": 25, "nturns": 5, "win": true, "adjkill": false, "secs": 4.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 44, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 45, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 46, "lost": 30, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 47, "lost": 15, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 48, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 50, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 51, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 4.0, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 49, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 6.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 52, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 54, "lost": 23, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 55, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.9, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 53, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 6.1, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 56, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.7, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 57, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 58, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 1.2, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 59, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 60, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 5.6, "tag": "bug2t3", "env": {"E_BUG": "2", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 31, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 32, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 5.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 33, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 34, "lost": 13, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 35, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 3.9, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 36, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 3.4, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 37, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 39, "lost": 17, "nturns": 5, "win": true, "adjkill": false, "secs": 1.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 40, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 0.9, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 38, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 5.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 42, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 2.9, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 41, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 43, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 44, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 45, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 46, "lost": 21, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 48, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 47, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 3.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 50, "lost": 17, "nturns": 5, "win": true, "adjkill": false, "secs": 4.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 51, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 5.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 49, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 12.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 52, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 3.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 53, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 3.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 54, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 4.5, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 56, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 55, "lost": 0, "nturns": 4, "win": true, "adjkill": false, "secs": 7.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 57, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 6.9, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 58, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 9.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 60, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 5.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 59, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 10.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 61, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 4.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 63, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 1.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 64, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 62, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 18.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 65, "lost": 14, "nturns": 5, "win": true, "adjkill": false, "secs": 12.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 66, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 8.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 67, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 12.9, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 68, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 6.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 70, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 69, "lost": 16, "nturns": 5, "win": true, "adjkill": false, "secs": 6.9, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 71, "lost": 13, "nturns": 5, "win": true, "adjkill": false, "secs": 4.5, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 72, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 73, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 6.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 75, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 1.5, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 74, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 6.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 76, "lost": 8, "nturns": 5, "win": true, "adjkill": false, "secs": 3.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 77, "lost": 5, "nturns": 5, "win": true, "adjkill": false, "secs": 2.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 78, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 1.4, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 79, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 3.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N-", "seed": 80, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 3.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 31, "lost": 4, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 32, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 4.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 33, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 34, "lost": 10, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 36, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 3.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 35, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 4.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 37, "lost": 2, "nturns": 5, "win": true, "adjkill": false, "secs": 5.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 38, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 40, "lost": 11, "nturns": 5, "win": true, "adjkill": false, "secs": 1.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 39, "lost": 25, "nturns": 5, "win": true, "adjkill": false, "secs": 2.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 42, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 3.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 41, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 4.4, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 43, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 1.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 44, "lost": 18, "nturns": 5, "win": true, "adjkill": false, "secs": 3.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 46, "lost": 30, "nturns": 5, "win": true, "adjkill": false, "secs": 1.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 45, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 47, "lost": 15, "nturns": 5, "win": true, "adjkill": false, "secs": 2.4, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 48, "lost": 21, "nturns": 5, "win": true, "adjkill": false, "secs": 2.5, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 50, "lost": 6, "nturns": 5, "win": true, "adjkill": false, "secs": 3.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 51, "lost": 12, "nturns": 5, "win": true, "adjkill": false, "secs": 4.7, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 49, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 10.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 52, "lost": 7, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 53, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.2, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 54, "lost": 21, "nturns": 5, "win": true, "adjkill": false, "secs": 2.8, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 56, "lost": 1, "nturns": 5, "win": true, "adjkill": false, "secs": 2.1, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 55, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 5.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 57, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 2.3, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 58, "lost": 9, "nturns": 5, "win": true, "adjkill": false, "secs": 2.6, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 59, "lost": 0, "nturns": 5, "win": true, "adjkill": false, "secs": 4.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
+{"policy": "greedy", "node": "N", "seed": 60, "lost": 3, "nturns": 5, "win": true, "adjkill": false, "secs": 4.0, "tag": "bug1t3", "env": {"E_BUG": "1", "E_TIER": "3", "E_NODEN": "0,0,10,3,6,0", "E_WU": "3", "E_WMAX": "5"}}
