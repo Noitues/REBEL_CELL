@@ -10492,3 +10492,21 @@ Source: `docs/design/v2/netrun_n1b/` (composed netruns over N1 pools, topped up)
 4. GDD §2.10 now has one source for Router, Elite and final Rack (fight pools, larger n, no survivor bias). The novice
    final Rack is 54 %; the E11 fixed-path column is dropped.
 5. Design hazard noted: a player who treats the exit as free routes into extra Elites and clears less.
+
+## 2026-10-29 Overnight: E12 adopted for the third printed turn (E12b)
+Source: `docs/design/v2/waves_e12b/` (fix-rules Opus, seeded sim, preview == result checked on 1491 fights). Calls
+made without a ruling:
+1. **Adopted:** in Router fights Trigger fires ring +2 only; at END TURN the player may set next turn's step (0 / +1 /
+   +2); Router climax width at most 3. Lookahead-3 beats lookahead-2 by +2.52 points (se 1.05, n 70), which passes
+   the pre-set test (at least 2 points, se under 1.2, okay survival 80-90). E11's gap is 0.0 and the runner-up
+   (ring +2 Twist plus SET) +0.25, so neither gives the third turn any value.
+2. **Elite and both Racks keep ring +1 Trigger reach.** Without it okay survival is 71 %; exempting the Racks alone
+   gives 77.5 %; with Elite and Racks exempt, 82.6 % (E11 under the same planners 83.3 %). Climax-size, extra-wave and
+   Adjuster-HP levers do not get there.
+3. **Planner fix:** E12's +2.7 gap was mostly the planner seeing unrevealed sectors; E12b plans on a guessed copy and
+   replays on the real state. All E12 numbers in the GDD are from the fixed planner.
+4. REST stays 30 % (40 % adds only 1-2 points).
+5. **Known costs, for the designer:** the gap is thin (seed blocks -0.3 to +6.7); good survival 87 % and novice 9 %
+   (both missed under E11 too); the okay-to-good Router gap shrinks from +4.0 to +1.5. Jack out (N1b) was measured
+   under E11 and is not yet re-run under E12. If the designer prefers the wider ladder, E11 is one config flip
+   (`E_E12=off`).

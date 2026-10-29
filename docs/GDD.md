@@ -88,7 +88,8 @@ is the prototype, and `census.md` has the skill-tier measurements. Port it to `s
    over. The draw is the turn's random event and its rewind checkpoint.
 2. **Player phase:** play cards. A Trigger resolves at once. Everything else shows its result in the end-turn preview.
    You can rewind freely back to the start of the turn.
-3. **End turn**, in this order:
+3. **End turn:** first you may **set next turn's step** (0, +1 or +2; the printed step is the default, §2.7). Then, in
+   this order:
    1. Guns fire, sector 0 to 5.
    2. REPAIR mends.
    3. Ring NOW lands on every slice it covers, plus the Adjuster's strike.
@@ -116,7 +117,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
   segments.
 - **Growth:** +1 hit for each ring it travels without being hit, up to 4.
 - **Waves:** a normal wave has 2 units with a total width of at most 4.
-- **Climax:** in a normal fight, 2 units (a Payload plus one), total width at most 4, never a Ring. In an Elite or a
+- **Climax:** in a normal fight, 2 units (a Payload plus one), total width at most 3, never a Ring. In an Elite or a
   Server Rack fight, 3 units, one of them a Payload, up to the full ring; 30 % of the time a single Ring instead.
   About 80 % of a fight's HP loss lands on the climax turn, so climax size is the main per-fight difficulty lever.
 - **Opening:** wave 1 is a normal wave. (E10's dense, pre-grown opening doubled a normal fight's cost once HP carried
@@ -169,10 +170,18 @@ Costs are RAM only. Pull, Hold and Twist stay at 0 RAM: each is a single copy an
 (E11): Pull at 1 RAM halves its use with no HP change, and Twist at 1 RAM drops to 1 % of turns (dead).
 
 **Trigger.**
-- Pick a unit on ring +1 or +2 and it resolves now. For each sector it covers, its hit travels straight inward and
+- **Reach:** in a Router fight, Trigger fires a unit on ring +2 only. Once a wave has dropped to ring +1 it can no
+  longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. In
+  Elite and Server Rack fights, Trigger can also fire ring +1 (E12b: without this exemption okay-player survival falls
+  to about 71 %).
+- Pick a unit in reach and it resolves now. For each sector it covers, its hit travels straight inward and
   strikes the first unit in that sector.
 - If the path is clear, the hit lands on the facing tower slice. The triggered unit is consumed.
 - **Kill refund:** when a Trigger hit kills a unit, gain +1 RAM this turn, at most once per turn.
+
+**Set the step.** At END TURN the player may set next turn's wave step to 0, +1 or +2 (the printed step is the
+default). The wave on ring +2 lands at its sector plus this turn's step plus the step set. This replaces the third
+printed turn as a fixed fact with a choice; Hold and Twist still act on top of it.
 
 ### 2.8 Brace and soak
 - **Brace** blocks one landing completely: no HP lost, no chip, no wear, no jam.
@@ -221,7 +230,13 @@ fight), and netrun survival with jack out at HP below 9 (§4.2):
   of runs, and those leavers would have cleared 58-62 % of the time, so leaving is a real trade.
 - Chance to die at the final Rack by HP on arrival (good / okay / novice): 9 HP 22 / 37 / 80 %; 15 HP 10 / 20 / 52 %;
   24 HP 2 / 3 / 25 %.
-- **Known miss:** the best tier cannot reach 0-3 % (deeper search ties lookahead-2, §13.5).
+- **E12 rule (adopted 2026-10-29; E12b, `docs/design/v2/waves_e12b/`):** the table above is E11 and stays the jack-out
+  reference until N1b is re-run under E12. Under E12, with planners that cannot see unrevealed sectors, no jack out,
+  REST 9 (survival): good 9.0 % normal / 12.0 % Elite / 25.2 % Rack, 86.7 %; okay 9.5 / 16.9 / 29.5 %, 82.6 %; novice
+  23.4 / 32.8 / 56.8 %, 8.6 %. E11 under the same planners: okay 83.3 %, novice 8.0 %. Trigger is played on about
+  31 % of turns; every card on at least 10 %.
+- **Skill ceiling:** under E12, lookahead-3 beats lookahead-2 at Routers by +2.5 points (se 1.05, n 70); under E11 the
+  gap was 0. The best tier still does not reach 0-3 % (§13.5).
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
@@ -811,12 +826,12 @@ The Genome Core's effects are placeholders until the enemy design pass.
    tier scaling and Appendix A.
 3. **Build layer content:** Firmware chips and Daemons (§6).
 4. **Stars:** the challenge set and its reward table (§2.11).
-5. **Skill ceiling (E12 candidate, not adopted yet):** the third printed turn is worth nothing in E11 because every
-   answer stays open until the last turn. E12 (`docs/design/v2/waves_e12/`) found that only removing the later answer
-   opens a gap. Candidate rule: **Trigger fires ring +2 units only**, and at END TURN you may **SET next turn's step**
-   (0, +1 or +2). Measured: lookahead-3 beats lookahead-2 by +2.7 points (se 1.8, n 20), but greedy netrun survival
-   falls to 60 % (target 80-90). The runner-up (a ring +2 Twist plus SET) meets every band with a +1.2 gap. A
-   confirmation run with a Rack fix is pending (E12b).
+5. **Skill ceiling (E12 adopted 2026-10-29, overnight call):** Router Trigger reach is ring +2 only, the player sets
+   next turn's step, and Router climaxes are at most 3 wide (§2.3, §2.7). E12b: lookahead-3 beats lookahead-2 by
+   +2.5 points (se 1.05, n 70; seed blocks range -0.3 to +6.7, so the gap is real but thin). Elite and Racks keep
+   ring +1 reach. Still open: good-player survival 87 % (target near 100; E11 also misses), novice 9 % (15-40; jack
+   out lifts it, re-measure N1b under E12), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
+   E12's earlier +2.7 gap was mostly a planner that could see unrevealed sectors; the fixed planner is in waves_e12b.
 6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
    the deck after the asset is deployed.
 7. **More classes** after the vertical, starting with a class passive on a Waves hook.
