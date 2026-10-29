@@ -1,0 +1,34 @@
+PASS selftest6.py (M6, M5, M4, M3) still passes
+PASS Trigger reach (combat sim): ring +1 only while the Adjuster is on the board, preview == resolve, seeded replay [M7 combat: 822 ring +1 / 854 ring +2 Trigger targets, 1676 previews == resolve, 2127 END previews, 40 turns with a killed Adjuster checked; replay lost 7; problems: none]
+PASS (b) a home hit adds one INFECTED (home_noinf=False; 80 raids with a home hit and no Site lost)
+PASS (b) a home hit adds no INFECTED (home_noinf=True; 80 raids with a home hit and no Site lost)
+PASS (a) mix: 2 D GUARDs in the standing deck -> the run takes 1 card
+PASS (a) mix: 3 D GUARDs -> chips only
+PASS (a) a card won at an Elite joins the defense deck for the campaign (deck +1, healthy +1, a D GUARD)
+PASS (a) card kind auto: D GUARD below 3, then the rarer of N JAM / E SHIFT (start deck: 1 JAM, 2 SHIFT -> JAM)
+PASS (a) pick card / chip: always / never
+PASS (a) compose: card-only turns every chip offer into a card (chips 512 -> 0, cards 509)
+PASS (a) compose: ncard 1 = at most one card per run
+PASS (a) cards instead of chips cost HP in the run (4.630 > 4.292 per fight)
+PASS (c) a T1 clear by a Rank 1 operative (highest open tier T2) gives no Rank
+PASS (c) a T2 clear by a Rank 1 operative gives +1 Rank
+PASS (c) M6 rule (lever off): any completed netrun gives +1 Rank
+PASS (c) a T1 clear by a Rank 0 operative gives +1 Rank
+PASS (c) Rank 1 operative launches with 0 socket chips (got 0)
+PASS (c) Rank 2 operative launches with 1 socket chips (got 1)
+PASS (c) Rank 3 operative launches with 2 socket chips (got 2)
+PASS (c) Rank 5 operative launches with 2 socket chips (got 2)
+PASS (c) 2 sockets scale the first fight of every run by CHIP_F^2 (0.774), same draws
+PASS (d) m7 pools load tier 1 Bug 0 ({'N': 120, 'N-': 120, 'E': 120, 'K': 120, 'R': 120})
+PASS (d) m7 pools load tier 1 Bug 1 ({'N': 120, 'N-': 120, 'E': 80, 'K': 80, 'R': 80})
+PASS (d) m7 pools load tier 1 Bug 2 ({'N': 120, 'N-': 120, 'E': 80, 'K': 80, 'R': 80})
+PASS (d) m7 pools load tier 2 Bug 0 ({'N': 81, 'N-': 81, 'E': 51, 'K': 51, 'R': 51})
+PASS (d) m7 pools load tier 3 Bug 0 ({'N': 60, 'N-': 60, 'E': 60, 'K': 60, 'R': 60})
+PASS (d) m7 pools load tier 3 Bug 1 ({'N': 60, 'N-': 60, 'E': 60, 'K': 60, 'R': 60})
+PASS (d) m7 pools load tier 3 Bug 2 ({'N': 60, 'N-': 60, 'E': 60, 'K': 60, 'R': 60})
+PASS (d) m7 pools load tier 2 Bug 1 ({'N': 81, 'N-': 81, 'E': 51, 'K': 51, 'R': 51})
+PASS (d) N- (no Adjuster) is unchanged by the rule: the new sim replays the old pool seed for seed (20 seeds)
+PASS (d) the new rule changes Router-with-Adjuster fights (42 of 120 seeds differ)
+PASS seeded M7 campaign (all M7 rules) replays identically
+PASS M7 runner with the M7 levers off reproduces the M6 runner (200 campaigns: loss 13.0 / 13.0, att 14.3 / 14.3)
+M7 SELFTEST PASS

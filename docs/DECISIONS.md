@@ -10790,3 +10790,24 @@ target for you to hit. An average of 15 runs seems reasonable to me. ok with rec
    5. Trigger reaches ring +1 while the Adjuster is on the board (one rule). Star challenges are tuned so okay play
       meets each one 20-50 % of the time.
 3. M7 measures all of it on the campaign_m6 sim and the E12b pools, then one more critic round runs.
+
+## 2026-10-29 Round-6 changes measured (M7): the package is too easy as modelled; socket = capacity
+Source: `docs/design/v2/campaign_m7/` (33 checks; earlier selftests pass).
+1. **The measured package:** okay play loses 0.0 % and wins in about 11 runs, against 10-20 % loss and about 15 runs.
+   Rack Schematics cannot restore it (still 0 % at ×1.0-1.3).
+2. **Each part removes risk:**
+   - Trigger reach keyed to the Adjuster cuts T4 Router loss by 43 %, so breach odds go 0.73 → 0.96.
+   - Rank sockets, modelled as two free shot chips, make the breach certain.
+   - With no INFECTED from home hits, CITY LOST goes to 0.
+   - Elite cards or chips add a little more.
+3. **Call: a socket is capacity, not a chip.** It holds a chip earned elsewhere, so it does not double-count. M7 had
+   given every Rank 2 / 3 operative free chips.
+4. **Kept from M7:**
+   - The challenge thresholds: at most 2 slices broken, at most 1 pip, 4+ Trigger hits on units, 5+ Adjuster damage
+     or a kill. All are met 28-43 % by okay play.
+   - The 8-run floor holds: no win under 8.
+   - The T3 Bug cost is 1-4 points per Bug.
+   - Hungry still wins nothing over okay.
+5. **Next (M8):** re-run with sockets as capacity. If okay loss is still under 10 %, raise difficulty through the
+   existing tier levers (T4 waves, the breach lineup, the Core's HP) until okay loses 10-20 % and averages about 15
+   runs. The approved rules are not reverted.

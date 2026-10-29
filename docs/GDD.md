@@ -232,6 +232,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   and okay survival 3-5 points for 4-8 points of clears; leavers would have cleared about 55 % of the time.
 - Chance to die at the final Rack by HP on arrival (good / okay / novice): 9 HP 22 / 36 / 78 %; 15 HP 13 / 22 / 50 %;
   24 HP 2 / 3 / 22 %.
+- **Trigger reach keyed to the Adjuster (M7):** Router-with-Adjuster fights get cheaper (okay 3.96 → 3.03 pips at T1;
+  T4 4.97 → 2.85); Elite, Rack and no-Adjuster fights are unchanged seed for seed. Netrun survival / clear with jack
+  out: good 88 / 79, okay 88 / 82, novice 37 / 9 %.
 - **Skill ceiling:** lookahead-3 beats lookahead-2 at Routers by +2.5 points (se 1.05, n 70); under E11 the gap was 0.
   Under E12 good and okay lose about the same in Routers without the Adjuster (7.2 vs 7.9 %), so skill shows mostly
   where the Adjuster is. The best tier still does not reach 0-3 % (§13.5).
@@ -241,10 +244,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - Each fight also draws 3 challenges, each worth +1 star: at most 1 slice broken, Trigger hits on units, kill the
   Adjuster, or take at most 1 pip. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
   **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
-  players already survive about 89 % with jack out.) Measured met rates (okay): at most 1 pip 25 %, at most 1 slice
-  broken 11 %, kill the Adjuster 3 %, Trigger hits on units 0.5 %; the last two need retuning in run balance.
-- Challenge specifics are tuned so okay play meets each one 20-50 % of the time (M7); the take-at-most-1-pip
-  challenge is the model (25 %).
+  players already survive about 89 % with jack out.) - **The four challenges (M7, okay / good met rates, unchased):** at most 2 slices broken (37 / 44 %), take at most 1
+  pip (28 / 35 %), 4+ Trigger hits on units (43 / 45 %), 5+ damage to the Adjuster or kill it (39 / 38 %; Adjuster
+  fights only). All sit in the 20-50 % band.
 
 ### 2.12 Display (designer rulings)
 - **Spinner only.** Everything is drawn on the wheel, and nothing restates it as a grid.
@@ -317,7 +319,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Locked cross-links** open all at once when the Intel Exploit is taken.
 - **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a reclaim), or a claimed
   Exploit Site whose Exploit you no longer hold (a re-take run).
-- **Minimum winning path: 8 runs (a floor, designer 2026-10-29):** no route may win faster, so speed runners cannot
+- **Minimum winning path: 8 runs (a floor, designer 2026-10-29; M7: no policy wins in under 8, a careful rush wins in
+  exactly 8 about half the time, Heat 43 at the end):** no route may win faster, so speed runners cannot
   cheese the campaign. It is not a pacing target. **Average campaign: about 15 runs.**
 
 ### 4.2 Netrun map
@@ -435,7 +438,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 ### 5.3 Rank
 - Rank = netruns completed at the operative's highest open tier (a lower-tier clear or a jack out does not count),
   plus clean defenses on post (§5.4). **Rank-up reward (vertical):** Rank 2 and Rank 3 each open one extra Firmware
-  socket (a second chip on a slice). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
+  socket (a second chip on a slice). A socket is capacity only: it holds a chip earned from an Elite, a Rack or a
+  shop, so it rewards a build that has chips to place. Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
 - Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
   tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured: under E11 a typical
   veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12, with the retuned T3 / T4, it sits at ×1.21-1.31 of T1
@@ -593,8 +597,8 @@ frequency and difficulty.
   replacement, drains 1 RAM that turn and exhausts. They also add +25 % Genome Core HP each at the breach, counting at
   most 2.
 - **Measured (M2, E12, jack out on):** okay play at T1 loses ×1.29 / ×1.32 per normal fight with 1 / 2 Bugs (12.4-12.7 %
-  of run HP, still in the 8-15 % band); survival 86.5 → 82.6 / 85.8 %, clear 79.6 → 73.4 / 73.5 %. At T3 each Bug
-  bites harder (survival 51.7 → 45.5 → 34.8 %). Novice T1: 33 → 27 → 22 %. So a lost Site costs the next netrun about a
+  of run HP, still in the 8-15 % band); survival 86.5 → 82.6 / 85.8 %, clear 79.6 → 73.4 / 73.5 %. At the retuned
+  T3 (M7) each Bug costs 1-4 points (survival 88 → 87 → 84 %). Novice T1: 33 → 27 → 22 %. So a lost Site costs the next netrun about a
   quarter of a tier step, felt at every tier. CLEAN or a DOSE at SPREAD removes it before it rides out; left alone,
   INFECTED adds about +0.7 deaths and +1 Heat per average campaign (raid count unchanged).
 
@@ -845,7 +849,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
   DOWN, Elite and layer-4 Rack chips, COOL −10, Racks 16 / 28 / 47 / 80; 3000 campaigns, 50 % spend):** okay play
   needs about 14 netrun attempts to the breach (median 12) and loses 11 % (25 / 75 % spend: 8 / 16 %). Careful 10 % <
   okay 11 % < hungry 13 %. Clean defenses are about 41 % of raids; Sites lost fall from 19 to about 5 per campaign, and
-  repairs at HQ (about 19 per campaign) are the city's main job between raids. Being re-measured with the 2026-10-29
+  repairs at HQ (about 19 per campaign) are the city's main job between raids. M7 / M8 re-measure this with the 2026-10-29
   rule changes (M7).
 - **Breach survival** (T4 veteran, okay, 7-fight ladder, with Elite chips): 73 / 57 / 45 % at 0 / 1 / 2 INFECTED (good
   play 96 / 77 / 62 % without chips).
