@@ -10366,3 +10366,24 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Critic scope:** critic passes on game-v2 refine the structure; they do not create content. Thin depth, diversity and
   abilities are deliberate. Every critic brief says so, and asks the critic to judge whether the levers exist and are
   wired, not how much content uses them. `docs/design/FULL_GAME_CRITIC_PROMPT.md` now carries that note.
+
+## 2026-10-29 Overnight (designer asleep): E11 netrun census folded into GDD v2 — calls for AM review
+Designer, 2026-10-28 night: "progress the whole game design via the critic response and fix cycle ... Make decisions
+and log them and I will review in the AM." Every call below is a default made without a ruling; reverse any freely.
+Source: `docs/design/v2/waves_e11/` (sim, census, rules header; selftest PASS).
+1. **Run HP 30 pips; normal fights are 4 waves (about 5 turns).** 5 waves would need run HP of about 45-50 for the
+   same per-fight share; 4 waves fits the 15-minute netrun.
+2. **E10's harder opening is dropped** (dense, pre-grown wave 1; hand of 4 on turns 1-2). With HP carrying over it
+   doubled a normal fight's cost. It stays as a sim knob.
+3. **Climax by node:** Router climax 2 units (Payload + 1), width at most 4, never a Ring; Elite climax = E10's (3 units,
+   full ring, Ring 30 %); Server Rack = Elite + 1 wave. Pre-grown Elite units measured inert, so off.
+4. **Healing:** one REST heals 30 % (9 pips); no post-fight heal. The GDD now says 30 % exactly; the config's 35 % is
+   replaced when the core is ported. Measured netrun survival with the REST: lookahead-2 100 %, greedy 90 %,
+   novice 15 %.
+5. **Pull, Twist and Hold stay at 0 RAM.** Each is one copy and once per turn; 1 RAM halved Pull's use and killed Twist.
+6. **The CLEAN star (take 0 HP)** replaces the Trace star.
+7. **Known misses accepted for now:** the best tier sits at 5.6-6.5 % per normal fight (band 0-3 %), and the novice at
+   27 % (band 12-25 %). Both are structural (search depth; the novice's random soak picks) and go to the enemy design
+   pass and onboarding, not to more tuning.
+8. **Netrun map mapping (to be checked by the critic round):** the census path is Router, Router, Elite, Router, REST,
+   Rack. On the §4.2 map the layer-4 Rack plays the Elite lineup and the layer-7 Rack plays the Rack lineup.

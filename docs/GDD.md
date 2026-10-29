@@ -60,7 +60,7 @@ PROFILE (permanent): unlocks, ICE records
 
 ## 2. Combat: Shifting Waves
 
-The reference implementation is `docs/design/v2/waves_e10/`: `sim.py` holds every number as a `E_*` knob, `play.py`
+The reference implementation is `docs/design/v2/waves_e11/` (E10 is kept beside it as history): `sim.py` holds every number as a `E_*` knob, `play.py`
 is the prototype, and `census.md` has the skill-tier measurements. Port it to `scripts/core/` with tests (rules 1, 6).
 
 ### 2.1 The board
@@ -79,10 +79,11 @@ is the prototype, and `census.md` has the skill-tier measurements. Port it to `s
   - the lineup strip shows every wave's kinds and widths from the start, plus "Waves remaining";
   - a wave's exact sectors show when it enters ring +2.
 
-  The lineup length is tuned by the netrun census (§2.10).
+  A normal fight is **4 waves**, so it lasts about 5 turns (wave k lands at the end of turn k + 1). Elite and Server
+  Rack lineups are in §2.10.
 
 ### 2.2 Turn flow
-1. **Start of turn:** draw to the hand size (5; 4 on turns 1 and 2) and gain **4 RAM**. Unspent RAM does not carry
+1. **Start of turn:** draw to the hand size (5) and gain **4 RAM**. Unspent RAM does not carry
    over. The draw is the turn's random event and its rewind checkpoint.
 2. **Player phase:** play cards. A Trigger resolves at once. Everything else shows its result in the end-turn preview.
    You can rewind freely back to the start of the turn.
@@ -113,9 +114,12 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 - **Wounds:** a unit's hit per slice is the lower of its printed hit and its HP left. Chevrons never outnumber HP
   segments.
 - **Growth:** +1 hit for each ring it travels without being hit, up to 4.
-- **Waves:** a normal wave has 2 units with a total width of at most 4. The climax has 3 units, one of them a
-  Payload, up to the full ring. 30 % of the time the climax is a single Ring instead.
-- **Opening:** wave 1 is a full ring of 3 units that enter already grown +1.
+- **Waves:** a normal wave has 2 units with a total width of at most 4.
+- **Climax:** in a normal fight, 2 units (a Payload plus one), total width at most 4, never a Ring. In an Elite or a
+  Server Rack fight, 3 units, one of them a Payload, up to the full ring; 30 % of the time a single Ring instead.
+  About 80 % of a fight's HP loss lands on the climax turn, so climax size is the main per-fight difficulty lever.
+- **Opening:** wave 1 is a normal wave. (E10's dense, pre-grown opening doubled a normal fight's cost once HP carried
+  over, so it is a knob, not a rule.)
 
 ### 2.4 Defense types (one glyph state each)
 - **Plain:** HP segments drop by the hit.
@@ -157,8 +161,8 @@ remains goes to run HP, unless the slice soaks it (§2.8).
 | Trigger ×2 | 1 | Forced early resolution (below) |
 | Brace | 1 | The next landing on a chosen slice this turn is blocked entirely |
 
-Costs are RAM only. The 0-RAM cards (Pull, Hold, Twist) are re-priced by the netrun census (§2.10) now that Trace is
-gone.
+Costs are RAM only. Pull, Hold and Twist stay at 0 RAM: each is a single copy and works once per turn. Measured
+(E11): Pull at 1 RAM halves its use with no HP change, and Twist at 1 RAM drops to 1 % of turns (dead).
 
 **Trigger.**
 - Pick a unit on ring +1 or +2 and it resolves now. For each sector it covers, its hit travels straight inward and
@@ -193,10 +197,23 @@ These are HP lost per T1 normal fight, as a share of run HP:
 | Okay | 8-15 % |
 | Bad | 12-25 % |
 
-- A REST heals about 30 %.
-- With those bands, okay play should survive a netrun of about 5 fights more often than not.
-- A fight should last about 4-5 turns, so 5 fights fit a 15-minute netrun.
-- The netrun census (`D4_E11`) sets run HP, the lineup length, the 0-RAM card prices, and the elite and Rack lineups.
+- **Run HP: 30 pips.** A REST heals 30 % (9 pips).
+- **Lineups:** a normal fight is 4 waves (§2.3 climax). An **Elite** is the normal lineup with the Elite climax. A
+  **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster can appear in any of them.
+- **Reference netrun** (the census path): Router, Router, Elite, Router, REST, Server Rack.
+
+Measured (E11 census, no heal unless noted; % of run HP per fight, then netrun survival with the REST):
+
+| Tier (policy) | Normal | Elite | Rack | Band | Netrun survival |
+|---|---|---|---|---|---|
+| Best (lookahead-3 / rollouts) | 6.5 / 5.6 % | 10 % | 11 % | 0-3 % miss | 100 % |
+| Good (lookahead-2) | 6.4 % | 9 % | 18 % | 4-10 % ok | 100 % |
+| Okay (greedy) | 10.7 % | 16 % | 27 % | 8-15 % ok | 90 % |
+| Bad (novice) | 27.1 % | 28 % | 30 % | 12-25 % miss | 15 % |
+
+- Fights last 4.8 turns (normal) and 6 (Rack). Trigger is played on about 40 % of turns; every card on at least 4 %.
+- **Known misses:** the best tier cannot reach 0-3 % (deeper search ties lookahead-2, §13), and the novice loses
+  about twice what greedy does, partly from random soak picks. Both wait on the enemy design pass and onboarding.
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
@@ -284,7 +301,7 @@ These are HP lost per T1 normal fight, as a share of run HP:
 | Server Rack (layers 4 and 7) | Elite-strength fight plus capture: banks Schematics 10 / 17 / 29 / 50 by tier and banks assets. The layer-4 Rack also offers a Daemon. The final Rack holds the Site's objective. | 2 / 3 / 5 / 8 |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal, a DOSE for 15 Cycles | 0 |
-| REST (one in layers 4-5, sometimes a second) | PATCH: heal about 30 % of max HP (§2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
+| REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
 | WORKSHOP (T2+) | Buy 1 of 3 tower slices to replace one of yours | 0 |
 | CACHE | Cycles and a card offer | 0 |
 
@@ -732,18 +749,18 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - A deterministic pure-logic core (RefCounted classes under `scripts/core/`) wrapped by Nodes that follow **Signal Up,
   Call Down**.
 - Content as `Resource` `.tres` files; runtime state in separate state objects; seeded RNG streams; JSON saves.
-- On `game-v2`, the Waves core is ported from `docs/design/v2/waves_e10/sim.py` with tests: preview == resolve, seeded
+- On `game-v2`, the Waves core is ported from `docs/design/v2/waves_e11/sim.py` with tests: preview == resolve, seeded
   replays, rewind never crosses the draw.
 - Full detail: `TECH_SPEC.md`.
 
 ## 13. Open Items
-1. **Netrun census (`D4_E11`):** run HP, the lineup length (4-5 turns per fight), the 0-RAM card prices, the elite and
-   Rack lineups, and the REST heal. Then the Bloom's turn pace.
+1. **Netrun pacing:** the E11 census set run HP, lineups, card prices and the REST (§2.10). Still open: the Bloom's
+   turn pace at 5-turn fights, and whether the REST should sit mid-run (novice deaths spread over fights 2-5).
 2. **Enemy design pass:** Solace units with a corporation identity, the Adjuster and Genome Core as a Waves boss,
    tier scaling and Appendix A.
 3. **Build layer content:** Firmware chips and Daemons (§6).
 4. **Stars:** the challenge set and its reward table (§2.11).
-5. **Skill ceiling:** deeper search barely beats lookahead-2 (E10 census). Hidden or branching information is the
+5. **Skill ceiling:** deeper search barely beats lookahead-2 (E10 and E11 census). Hidden or branching information is the
    suspected lever.
 6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
    the deck after the asset is deployed.
@@ -757,7 +774,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 ### A.1 Breaker
 - **Tower:** BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR. Each slice has 2 HP.
 - **Starting deck (14):** Nudge ×2, Spin2 ×2, Spin3, Strike, Shove, Pull, Hold, Twist, Firewall, Trigger ×2, Brace.
-- **Run HP:** set by the netrun census (E10's single-fight value was 15).
+- **Run HP:** 30 pips (§2.10).
 - **Station card:** D GUARD.
 
 ### A.2 Solace units (T1)
