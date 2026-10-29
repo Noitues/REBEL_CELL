@@ -219,7 +219,7 @@ def candidates():
                 pre = S.clone(st); TAGS.clear()
                 drawn, low = begin_turn(st, rng)
                 tg = {'begin_turn'} | state_tags(pre) | ({'reshuffle'} if low else set())
-                out.append(('begin', node, seed, pre, {'type': 'begin_turn', 'draws': sorted(CARD[c] for c in drawn)}, S.clone(st), [], tg))
+                out.append(('begin', node, seed, pre, {'type': 'begin_turn', 'draws': [CARD[c] for c in drawn]}, S.clone(st), [], tg))
                 if seed % 4 == 0 and S.adj_in_range(st) and st['adj']['hp'] > 2:
                     st['adj']['hp'] = 2          # hand-built: a worn Adjuster, so the kill paths (guns, Strike, the lash phase) get fixtures
                 for _p in range(rr.randrange(0, 6)):

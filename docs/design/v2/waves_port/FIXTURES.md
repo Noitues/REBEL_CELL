@@ -23,7 +23,7 @@ Tier: T1 only (the sim's tier table is out of date against GDD §11.5; coordinat
 ## Actions
 - `{"type": "end_turn", "soak": [slice index, ...], "set": -1 | 0 | 1 | 2}`: soak lists the tower slices (indices into
   `tower`, not sectors) that soak; `[]` = none. `set` = next turn's step, `-1` = keep the printed one.
-- `{"type": "begin_turn", "draws": [card id, ...]}`: the start of turn (§2.2 step 1) with the drawn cards named (sorted).
+- `{"type": "begin_turn", "draws": [card id, ...]}`: the start of turn (§2.2 step 1) with the drawn cards named in draw order.
   Each named card is taken from `draw_pile`; when the pile is empty the discard becomes the pile first (the sim's rule).
 - `{"type": "play", "card": card id, "target": ...}`: Nudge / Spin2 / Spin3: the turn (`1`, `-1`, `2`, `-2`, `3`);
   Strike / Trigger / Pull: a unit id (`0` = the Adjuster); Shove: `[unit id, +1 | -1]`; Twist: `[ring, +1 | -1]`;
