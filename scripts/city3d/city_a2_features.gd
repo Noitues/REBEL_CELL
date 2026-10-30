@@ -307,7 +307,7 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 		var w: float = float(cfg.a2_road_width_ids.get(id, cfg.a2_road_width.get(cls, ctx.bu(float(r["width"])))))
 		var half := maxf(w * 0.5, cfg.a2_road_min_half_bu)
 		var lift: float = float(cfg.a2_road_lift_ids[id]) if cfg.a2_road_lift_ids.has(id) else _lift_of(cfg.a2_road_lift, cls, k)
-		var glow: Color = cfg.a2_road_glow.get(cls, cfg.street)
+		var glow: Color = _road_tint(cfg, cfg.a2_road_glow.get(cls, cfg.street))
 		var tun: Array[PackedVector2Array] = r["tunnels"]
 		if cfg.a2_highway_tunnels_drawn and cls in [&"ring", &"motorway", &"truck"]:
 			tun = [] as Array[PackedVector2Array]  # round 27: a highway's tunnel stretch is drawn too (it read as a random break in the deck)
@@ -392,7 +392,7 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 		var col: Color = cfg.a2_deck_color.get(hi["cls"], cfg.street)
 		var edge := col * cfg.interchange_edge_shade
 		edge.a = 1.0
-		var glow: Color = cfg.a2_road_glow.get(hi["cls"], cfg.street)
+		var glow: Color = _road_tint(cfg, cfg.a2_road_glow.get(hi["cls"], cfg.street))
 		var half := ctx.metres(cfg.interchange_half_bu)
 		var gm := half * cfg.a2_road_glow_share
 		var n_s := pts.size() - 1
@@ -459,7 +459,7 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 			continue  # under an upper deck: no rail, no cars
 		if cfg.hwy_rail_gain > 0.0 and not one_way:  # round 42: a ramp stub has no colour rail (the rails merged into flat coloured rectangles)
 			# Round 28: a colour rail along both deck edges, one colour per highway (a hash of its seed id).
-			var rc: Color = cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()] * cfg.hwy_rail_gain
+			var rc: Color = _road_tint(cfg, cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()]) * cfg.hwy_rail_gain
 			rc.a = 1.0
 			var rh := ctx.metres(cfg.hwy_rail_half_bu)
 			var hm := ctx.metres(half)
@@ -483,6 +483,18 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 					var p1 := a + d * ctx.metres(s1)
 					var br := lerpf(0.8, 1.15, CityMeshKit.hash01(seed_id, c * 4 + ln, 83))
 					var col: Color = (cfg.hwy_tail if side > 0.0 else cfg.hwy_head) * br
+					if CityCorpColor.traffic != null:
+						# Art variant (traffic_corp_colour_on): the car's seeded corporation; tail = dark saturated tint, head = white tint, at the deck's HDR gains.
+						var cc := CityCorpColor.traffic.colour_of(CityIsoCamera.world_to_lot(cfg, ctx.at(p0, y0)), seed_id * 100003 + c * 4 + ln)
+						col = (CityTrafficCorp.tail(cfg, cc) * cfg.traffic_hwy_tail_gain if side > 0.0 else CityTrafficCorp.head(cfg, cc) * cfg.traffic_hwy_head_gain) * br * cfg.traffic_glow_gain
+						if cfg.traffic_halo_gain > 0.0:
+							# A soft halo: a wider, longer, dimmer quad a hair under the streak.
+							var hcol := col * cfg.traffic_halo_gain
+							hcol.a = 1.0
+							var hw := sw * cfg.traffic_halo_width
+							var ext := d * ctx.metres(clen * 0.25)
+							var oo := om * side
+							lit.quad(ctx.at(p0 - ext + nrm * (oo + hw), y0 - 0.01), ctx.at(p1 + ext + nrm * (oo + hw), y1 - 0.01), ctx.at(p1 + ext + nrm * (oo - hw), y1 - 0.01), ctx.at(p0 - ext + nrm * (oo - hw), y0 - 0.01), hcol)
 					col.a = 1.0
 					var o := om * side
 					lit.quad(ctx.at(p0 + nrm * (o + sw), y0), ctx.at(p1 + nrm * (o + sw), y1), ctx.at(p1 + nrm * (o - sw), y1), ctx.at(p0 + nrm * (o - sw), y0), col)
@@ -491,6 +503,14 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 				run[ln] += clen + gap
 				num[ln] += 1
 		length += seg
+
+
+## Art variant (traffic_corp_colour_on): a road carries no colour but its cars' lights; a road glow / deck rail colour becomes the neutral grey of the same luminance, scaled by `cfg.traffic_road_neutral_gain`. Unchanged with the switch off.
+static func _road_tint(cfg: CityConfig, c: Color) -> Color:
+	if not cfg.traffic_corp_colour_on:
+		return c
+	var lum := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+	return Color(lum, lum, lum, c.a) * cfg.traffic_road_neutral_gain
 
 
 static func _rails(ctx: _Ctx, acc: Dictionary) -> void:

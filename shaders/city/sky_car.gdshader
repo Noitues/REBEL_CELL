@@ -29,6 +29,12 @@ uniform vec3 taillight = vec3(1.0, 0.15, 0.12);
 // Street cars (a negative streak marks a car showing its tail): the night head light.
 uniform vec3 street_head = vec3(1.0, 0.93, 0.78);
 uniform bool street = false;
+// Art variant (CityTrafficCorp): COLOR is the car's corporation colour; the head light is it lerped toward white, the tail light its hue at `corp_tail_value` / `corp_tail_sat`.
+uniform bool corp_mode = false;
+uniform float corp_head_white = 0.6;
+uniform float corp_tail_value = 0.55;
+uniform float corp_tail_sat = 1.0;
+uniform float corp_glow = 1.0;
 uniform vec3 body_color = vec3(0.10, 0.09, 0.14);
 uniform vec3 to_light = vec3(-0.705, 0.591, 0.392);
 uniform float band_hi = 0.55;
@@ -62,8 +68,24 @@ void vertex() {
 	v_fade = smoothstep(0.0, end_fade, s) * smoothstep(0.0, end_fade, 1.0 - s);
 }
 
+vec3 corp_tail(vec3 c) {
+	float mx = max(c.r, max(c.g, c.b));
+	float mn = min(c.r, min(c.g, c.b));
+	float d = mx - mn;
+	float h = 0.0;
+	if (d > 1e-5) {
+		if (mx == c.r) h = mod((c.g - c.b) / d, 6.0);
+		else if (mx == c.g) h = (c.b - c.r) / d + 2.0;
+		else h = (c.r - c.g) / d + 4.0;
+	}
+	vec3 k = clamp(abs(mod(h + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+	return corp_tail_value * mix(vec3(1.0), k, corp_tail_sat);
+}
+
 void fragment() {
 	vec3 lane = COLOR.rgb;
+	vec3 c_head = corp_mode ? mix(lane, vec3(1.0), corp_head_white) : (street ? street_head : headlight * headlight_gain);
+	vec3 c_tail = corp_mode ? corp_tail(lane) : (street ? taillight : taillight);
 	float a = 1.0;
 	vec3 c;
 	if (v_part < 0.5) {
@@ -74,12 +96,12 @@ void fragment() {
 		}
 		a = body_alpha;
 	} else if (v_part < 1.5) {
-		c = (street ? mix(lane, v_tail > 0.5 ? taillight : street_head, night) : lane) * gain * line_gain;
+		c = (street ? mix(lane, v_tail > 0.5 ? c_tail : c_head, night) : lane) * gain * line_gain * (corp_mode ? corp_glow : 1.0);
 	} else if (v_part < 2.5) {
-		vec3 lamp = street ? (v_tail > 0.5 ? taillight : street_head) : headlight * headlight_gain;
-		c = mix(lane, lamp, night) * gain;
+		vec3 lamp = street ? (v_tail > 0.5 ? c_tail : c_head) : c_head;
+		c = mix(lane, lamp, night) * gain * (corp_mode ? corp_glow : 1.0);
 	} else if (v_part < 3.5) {
-		c = mix(lane, taillight, night) * gain;
+		c = mix(lane, c_tail, night) * gain * (corp_mode ? corp_glow : 1.0);
 	} else if (v_part < 4.5) {
 		c = body_color * 0.45;
 	} else {

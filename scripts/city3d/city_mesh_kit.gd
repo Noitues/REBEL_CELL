@@ -438,6 +438,8 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 		var wa := CityIsoCamera.lot_to_world(cfg, a)
 		var wb := CityIsoCamera.lot_to_world(cfg, b)
 		var col: Color = s["col"]
+		if cfg.traffic_corp_colour_on:
+			col = cfg.traffic_lane_neutral * cfg.traffic_lane_neutral_gain  # art variant: the street lots carry no colour of their own
 		var tr: float = s["traffic"]
 		var strokes := 7 + int(tr * 23.0)
 		var half := (1.5 + strokes * 0.42) / cfg.lane_bed_px * u

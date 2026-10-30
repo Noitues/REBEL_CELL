@@ -1829,6 +1829,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_traffic_corp.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_tide_raid_grade.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

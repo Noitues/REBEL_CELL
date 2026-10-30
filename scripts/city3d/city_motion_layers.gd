@@ -73,6 +73,10 @@ var cfg: CityMotionConfigData
 var site: CityMotionSite
 var lanes: CitySkyLanes
 var traffic: CitySkyTraffic
+## Art variant: when set, every car takes a seeded corporation colour (CityTrafficCorp); the shader derives the head / tail tints. Set before `setup`.
+var corp_cars: CityTrafficCorp = null
+## Street cars' car keys start here so they never share a draw with a sky car.
+const STREET_KEY_BASE: int = 1000000
 var props: CityAmbientProps
 var rig: CityHeatRig
 var clock: CityMotionClock = CityMotionClock.new()
@@ -466,7 +470,20 @@ func _car_mat(tex: Texture2D) -> ShaderMaterial:
 	m.set_shader_parameter(&"shade_mid", ToonInkMaterial.SHADE_MID)
 	m.set_shader_parameter(&"shade_low", ToonInkMaterial.SHADE_LOW)
 	m.render_priority = 10
+	if corp_cars != null:
+		m.set_shader_parameter(&"corp_mode", true)
+		m.set_shader_parameter(&"corp_head_white", corp_cars.cfg.traffic_head_white)
+		m.set_shader_parameter(&"corp_tail_value", corp_cars.cfg.traffic_tail_value)
+		m.set_shader_parameter(&"corp_tail_sat", corp_cars.cfg.traffic_tail_saturation)
+		m.set_shader_parameter(&"corp_glow", corp_cars.cfg.traffic_glow_gain)
 	return m
+
+
+## The colour of car `key` standing at world point `pos`: its corporation colour with the variant on, else `lane_col`.
+func _car_colour(pos: Vector3, key: int, lane_col: Color) -> Color:
+	if corp_cars == null:
+		return lane_col
+	return corp_cars.colour_of(site.world_to_lot(pos), key)
 
 
 static func _v3(c: Color) -> Vector3:
@@ -488,7 +505,7 @@ func _build_sky() -> void:
 		for k in traffic.cars.size():
 			var car: Dictionary = traffic.cars[k]
 			mi.multimesh.set_instance_transform(k, Transform3D.IDENTITY)
-			mi.multimesh.set_instance_color(k, cfg.lane_colors[int(car["color"])])
+			mi.multimesh.set_instance_color(k, _car_colour(lanes.sample(int(car["row"]), float(car["phase"])), k, cfg.lane_colors[int(car["color"])]))
 			mi.multimesh.set_instance_custom_data(k, Color(car["phase"], car["speed"], float(car["row"]), car["streak"]))
 		_car_mmis.append(mi)
 		_car_mats.append(m)
@@ -515,7 +532,7 @@ func _build_street() -> void:
 		_street_mmi.multimesh.set_instance_transform(k, Transform3D.IDENTITY)
 		# Night: head lights one way, tail lights the other (a negative streak marks a tail);
 		# by day the car's own lane colour.
-		_street_mmi.multimesh.set_instance_color(k, cfg.lane_colors[int(car["color"])])
+		_street_mmi.multimesh.set_instance_color(k, _car_colour(lanes.sample(int(car["row"]), float(car["phase"]), lanes.street_rows), STREET_KEY_BASE + k, cfg.lane_colors[int(car["color"])]))
 		var streak := float(car["streak"]) * (-1.0 if bool(car["tail"]) else 1.0)
 		_street_mmi.multimesh.set_instance_custom_data(k, Color(car["phase"], car["speed"], float(car["row"]), streak))
 

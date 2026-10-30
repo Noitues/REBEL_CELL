@@ -32,6 +32,8 @@ var _out := ""
 var _name := "godot"
 var _still := false
 var _perf := false
+## --every=K: frames between two saved frames of a --frames=N loop (traffic gif; default 2).
+var _every := 2
 var _frames := 1
 var _quality := ""
 var _debug := 0
@@ -119,6 +121,8 @@ func _ready() -> void:
 			_still = true
 		elif a == "--perf":
 			_perf = true
+		elif a.begins_with("--every="):
+			_every = int(a.trim_prefix("--every="))
 	DirAccess.make_dir_recursive_absolute(_out)
 	if _grade_path != "":
 		CityGradeLook.use(load(_grade_path) as CityGradeConfig)
@@ -394,7 +398,7 @@ func _run() -> void:
 		for i in _frames:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(_out.path_join("%s_%02d.png" % [_name, i]) if _frames > 1 else _out.path_join(_name + ".png"))
-			await _settle(2)
+			await _settle(_every)
 	_hq.queue_free()
 
 
