@@ -7,7 +7,7 @@ extends GutTest
 
 const SLOT := "gut_abandon"
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 
 
@@ -17,7 +17,6 @@ func before_all() -> void:
 
 
 func before_each() -> void:
-	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RunManager.save_slot = SLOT
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
@@ -25,7 +24,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	RunManager.delete_save()
 	RunManager.reset()
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
@@ -94,7 +92,7 @@ func test_abandon_mid_fight_ends_the_fight_with_the_run() -> void:
 	assert_true(s.in_combat())
 	s.abandon()
 	assert_false(s.in_combat(), "the fight ends")
-	assert_true(s.run.combat.is_empty(), "no fight is saved with the ended run")
+	assert_null(s.waves, "no fight is kept with the ended run")
 	assert_eq(s.run.outcome, RunState.Outcome.DIED)
 
 
@@ -156,7 +154,7 @@ func test_a_preview_leaves_a_seeded_replay_unchanged() -> void:
 		for s in [a, b]:
 			var run: NetrunSession = s
 			if run.in_combat():
-				run.combat_action(CombatAction.end_turn())
+				run.waves_act(run.waves.end_options()[0])
 			elif run.run.phase == RunState.Phase.MAP and not run.available_nodes().is_empty():
 				run.enter_node(run.available_nodes()[0])
 	assert_eq(a.state_hash(), b.state_hash(), "the previewed run replays as the plain one")
@@ -257,7 +255,7 @@ func test_quit_mid_run_saves_exactly_the_live_state_at_every_page() -> void:
 		if not seen.has(phase):
 			seen[phase] = true
 			if phase == RunState.Phase.COMBAT:
-				s.combat_action(CombatAction.end_turn())  # mid-fight, a turn in
+				s.waves_act(s.waves.end_options()[0])  # mid-fight, a turn in
 			var run_hash := s.state_hash()
 			var campaign_hash := RunManager.campaign.state_hash()
 			RunManager.quit_game()
@@ -271,10 +269,7 @@ func test_quit_mid_run_saves_exactly_the_live_state_at_every_page() -> void:
 			RunState.Phase.MAP:
 				s.enter_node(s.available_nodes()[0])
 			RunState.Phase.COMBAT:
-				s.combat.state.player.max_hp = 9999
-				s.combat.state.player.hp = 9999
-				CombatFixture.land(s.combat.state.player, 0)
-				s.combat_action(CombatAction.end_turn())
+				WavesNetrunDriver.play_turn(s, WavesBot.Policy.GREEDY, 5)
 			RunState.Phase.REWARD:
 				s.skip_reward()
 			RunState.Phase.EVENT:

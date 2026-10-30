@@ -8,7 +8,7 @@ const REACH := 8
 const EPS := 0.001
 const HQ_TIER := 4
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _model: CityModel

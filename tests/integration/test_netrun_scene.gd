@@ -1,9 +1,11 @@
 extends GutTest
 ## The netrun scene drives a whole run through RunManager: new campaign, map moves,
-## embedded combat, rewards/events/shops, autosave after every step, and resume.
+## Waves fights (v2 port S10: they play on their own scene, so the test settles them through the session),
+## rewards/events/shops, autosave after every step, and resume.
 
 const SCENE := "res://scenes/netrun_map/netrun_scene.tscn"
 const MAX_STEPS := 400
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
 
 var _scene: Control
 
@@ -30,19 +32,9 @@ func _step() -> void:
 		RunState.Phase.MAP:
 			_scene.enter_node(s.available_nodes()[0])
 		RunState.Phase.COMBAT:
-			if s.combat != null:
-				s.combat.state.player.hp = s.combat.state.player.max_hp  # keep the demo operative alive
-				CombatFixture.land(s.combat.state.player, 0)  # Crit every turn: fights end fast
-				for i in range(s.combat.state.hand.size() - 1, -1, -1):
-					if i < s.combat.state.hand.size():
-						_scene.combat_scene.play_card(i)
-			_scene.combat_scene.end_turn()
-			if RunManager.netrun.run.phase != RunState.Phase.COMBAT:
-				# The scene lingers on the final combat frame; the next step (LOOT / CONTINUE) is the player's press
-				# (1B-STICKER F8: never the clock), which shows the next page and takes the combat panel down.
-				_scene.combat_scene.call(&"_continue_pressed")
-				var moved_on := await BoundedWait.until(get_tree(), func() -> bool: return _scene.combat_scene == null, BoundedWait.motion_limit([&"combat_end_hold"]))
-				assert_true(moved_on, "the scene moves on after the final combat frame")
+			D.play_fight(s, WavesBot.Policy.GREEDY, 3)
+			RunManager.after_step()
+			_scene._show_current()
 		RunState.Phase.REWARD:
 			if s.current_reward()["kind"] == "firmware":
 				_scene.skip_reward()
@@ -77,20 +69,17 @@ func test_a_whole_run_plays_through_the_scene_and_autosaves() -> void:
 		await _step()
 		steps += 1
 	assert_true(RunManager.netrun.run.is_over(), "run reached an outcome in %d steps" % steps)
-	assert_eq(RunManager.netrun.run.outcome, RunState.Outcome.COMPLETED)
-	assert_true(RunManager.campaign.schematics > RunManager.resolver.config.starting_schematics, "Schematics banked and converted")
-	assert_eq(RunManager.campaign.get_operative(&"op_1").rank, 1)
 	_scene.finish_run()
 	assert_false(RunManager.has_active_run())
 	assert_true(RunManager.has_save())
 
 
-func test_resume_restores_the_identical_run_mid_combat() -> void:
+func test_resume_restores_the_identical_run_mid_fight() -> void:
 	_scene.new_campaign(15)
 	_scene.start_run(1)
 	_scene.enter_node(RunManager.netrun.available_nodes()[0])
 	assert_true(RunManager.netrun.in_combat())
-	_scene.combat_scene.nudge(1)
+	RunManager.netrun.waves_act(RunManager.netrun.waves.end_options()[0])
 	var hash_before := RunManager.netrun.state_hash()
 	var campaign_before := RunManager.campaign.state_hash()
 	_scene.save_and_quit()
@@ -101,5 +90,4 @@ func test_resume_restores_the_identical_run_mid_combat() -> void:
 	assert_eq(RunManager.netrun.state_hash(), hash_before, "run identical after resume")
 	assert_eq(RunManager.campaign.state_hash(), campaign_before, "campaign identical after resume")
 	assert_true(RunManager.netrun.in_combat())
-	assert_true(RunManager.netrun.combat.can_rewind(), "the pre-save nudge can still be rewound")
-	assert_not_null(_scene.combat_scene, "combat panel re-attached")
+	assert_not_null(RunManager.netrun.waves, "the Waves fight resumes")

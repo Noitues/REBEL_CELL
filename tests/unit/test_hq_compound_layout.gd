@@ -8,7 +8,7 @@ const CORPS: Array[StringName] = [&"meridian", &"solace", &"halcyon", &"orbital"
 const SEEDS: Array[int] = [1, 7, 42, 2026]
 const HQ_TIER := 4
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _solace: CorporationData

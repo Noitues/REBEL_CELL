@@ -18,7 +18,7 @@ var _points: Dictionary
 var _city: Dictionary
 var _index: Dictionary
 var _prisms: Array
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_all() -> void:

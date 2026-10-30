@@ -402,10 +402,6 @@ func test_mainframe_modals_hold_focus_and_give_it_back() -> void:
 	deck.close()
 	await _frames()
 	assert_eq(get_viewport().gui_get_focus_owner(), shred, "focus back on the tile that opened it")
-	scene.open_overwrite(0)
-	await _assert_modal(scene.get_node("SpinnerView"), "SpinnerView")
-	(scene.get_node("SpinnerView") as SpinnerView).close()
-	await _frames()
 	scene.open_loadout()
 	await _assert_modal(scene.get_node("LoadoutView"), "LoadoutView")
 	(scene.get_node("LoadoutView") as LoadoutView)._view.close()
@@ -446,42 +442,6 @@ func test_hq_viewers_hold_focus_too() -> void:
 	hq.selected_op().daemon_ids.append(&"shield_cache")
 	hq.open_daemons()
 	await _assert_modal(hq.get_node("DaemonTray"), "HQ DaemonTray")
-
-
-# --- #13 the Mainframe's per-slot price ----------------------------------------------------------
-
-func test_upgrade_a_slice_shows_the_picked_slots_own_price() -> void:
-	var scene := _shop_scene()
-	var s := RunManager.netrun
-	var op := s.run.operative
-	var null_slot := -1
-	for i in op.slot_slice_ids.size():
-		var sd := s.lookup.get_content(op.slot_slice_ids[i]) as SliceData
-		if sd != null and sd.slice_type == RC.SliceType.NULL:
-			null_slot = i
-	assert_true(null_slot >= 0, "the starting spinner has a NULL slot")
-	var plain := 0 if null_slot != 0 else 1
-	scene.open_overwrite(0)
-	await _frames()
-	var view := scene.get_node("SpinnerView") as SpinnerView
-	assert_false(view.window.title.contains("CYCLES"), "no single price in the title")
-	view.select(null_slot)
-	assert_eq(view.price_label.text, "%d CYCLES" % s.slice_overwrite_price(null_slot), "the NULL slot's own price")
-	view.select(plain)
-	assert_eq(view.price_label.text, "%d CYCLES" % s.slice_overwrite_price(plain))
-	assert_ne(s.slice_overwrite_price(null_slot), s.slice_overwrite_price(plain), "the NULL slot costs more (config)")
-	view.close()
-	await _frames()
-	s.run.cycles = s.slice_overwrite_price(null_slot) - 1
-	scene.open_overwrite(0)
-	await _frames()
-	view = scene.get_node("SpinnerView") as SpinnerView
-	watch_signals(view)
-	view.select(null_slot)
-	assert_eq(view.price_label.get_theme_color("font_color"), Palette.CELL_PINK, "unaffordable in pink")
-	assert_true(view._action_button.disabled, "UPGRADE is off")
-	view.confirm()
-	assert_signal_not_emitted(view, "slot_picked")
 
 
 # --- #16 key hints ---------------------------------------------------------------------------
@@ -596,33 +556,6 @@ func test_loadout_and_daemons_follow_the_picked_operative() -> void:
 	assert_eq((tray.find_child("Owner", true, false) as Label).text, second.name.to_upper())
 
 
-func test_the_loadout_spinner_shows_hub_and_inner_ring() -> void:
-	var c := RunManager.campaign
-	var op := c.living_operatives()[0]
-	var cls := RunManager.lookup().get_content(op.class_id) as ClassData
-	var ring_rank := 0
-	for r in cls.rank_rewards:
-		if r != null and r.inner_ring != null and (ring_rank == 0 or r.rank < ring_rank):
-			ring_rank = r.rank
-	if ring_rank > 0:
-		op.rank = ring_rank
-	var core := LoadoutView.core_of(op, RunManager.lookup())
-	assert_not_null(core["hub"], "a hub core")
-	var view := LoadoutView.new(op, RunManager.lookup(), RunManager.config().shop_slices)
-	add_child_autofree(view)
-	await _frames()
-	view.show_spinner()
-	await _frames()
-	var spinner := view._view as SpinnerView
-	assert_eq(spinner.hub, core["hub"])
-	assert_not_null(spinner.find_child("HubPad", true, false), "the hub is a pad with its detail")
-	assert_ne((spinner.find_child("HubPad", true, false) as Button).tooltip_text, "")
-	if ring_rank > 0:
-		assert_true((core["ring"] as Array).size() > 0, "a ring class shows its inner ring")
-		assert_eq(spinner.ring.size(), (core["ring"] as Array).size())
-		assert_not_null(spinner.find_child("RingPad0", true, false))
-
-
 func test_every_operative_has_its_own_face() -> void:
 	var a := PortraitArt.operative_subject(&"breaker", &"op_a")
 	assert_eq(a, PortraitArt.operative_subject(&"breaker", &"op_a"), "deterministic")
@@ -668,28 +601,6 @@ func test_demo_slots_keep_a_private_profile() -> void:
 
 
 # --- #15 kit flows and tooltips ---------------------------------------------------------------
-
-func test_deck_and_spinner_pick_flows_reach_the_shop() -> void:
-	var scene := _shop_scene()
-	var s := RunManager.netrun
-	var deck_size := s.run.operative.deck.size()
-	scene.open_remove()
-	await _frames()
-	var deck := scene.get_node("DeckView") as DeckView
-	deck.select(0)
-	deck.confirm()
-	await _frames()
-	assert_eq(s.run.operative.deck.size(), deck_size - 1, "REMOVE removed the picked card")
-	var stock_id := StringName(String(s.run.shop["slices"][0]))
-	var slot := 0
-	scene.open_overwrite(0)
-	await _frames()
-	var spinner := scene.get_node("SpinnerView") as SpinnerView
-	spinner.select(slot)
-	spinner.confirm()
-	await _frames()
-	assert_eq(s.run.operative.slot_slice_ids[slot], stock_id, "UPGRADE installed the slice in the picked slot")
-
 
 func test_daemon_tray_shows_cards_and_closes() -> void:
 	var tray := DaemonTray.new([&"shield_cache", &"zero_day"] as Array[StringName], RunManager.lookup(), 600.0, "Nova")

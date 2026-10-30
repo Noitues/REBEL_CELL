@@ -22,12 +22,10 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.combat_model = &"waves"
 	CityBakeCache.shutdown()
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	CityBakeCache.shutdown()
 	Dialogue.clear()
 	AudioDirector.muted = false
@@ -52,7 +50,6 @@ func _mount(path: String) -> Control:
 ## A v2 netrun on its route page: the page and the session.
 func _route() -> Array:
 	RunManager.focus_corp_override = &"solace"
-	RunManager.next_campaign_model = &"waves"
 	RunManager.new_campaign(1, &"solace")
 	var page: Control = await _mount(NETRUN)
 	page.start_run(1)
@@ -137,11 +134,9 @@ func test_deck_counters_count_the_waves_deck_and_the_toast_names_the_card() -> v
 
 func test_the_raid_countdown_follows_the_v2_rule() -> void:
 	RunManager.focus_corp_override = &"solace"
-	RunManager.next_campaign_model = &"waves"
 	RunManager.new_campaign(1, &"solace")
 	var c := RunManager.campaign
 	var cfg := RunManager.config()
-	assert_true(c.is_v2())
 	var d := RaidCountdown.describe(c, cfg)
 	assert_eq(d["kind"], RaidCountdown.KIND_STORY, "before the first raid: the story raid")
 	assert_eq(d["words"], "STORY RAID after this netrun")
@@ -175,20 +170,6 @@ func test_the_raid_countdown_follows_the_v2_rule() -> void:
 	assert_eq(d["at"], HeatRules.next_raid(c, cfg)["at"])
 	c.pending_raids.append({"raid_id": "x"})
 	assert_true(RaidCountdown.describe(c, cfg).is_empty(), "a queued raid has nothing to count to")
-
-
-func test_a_v1_campaign_keeps_the_threshold_countdown() -> void:
-	RunManager.combat_model = &""
-	RunManager.focus_corp_override = &"solace"
-	RunManager.new_campaign(1, &"solace")
-	var c := RunManager.campaign
-	assert_false(c.is_v2())
-	var d := RaidCountdown.describe(c, RunManager.config())
-	var v1 := HeatRules.next_raid(c, RunManager.config())
-	assert_eq(d.is_empty(), v1.is_empty())
-	if not v1.is_empty():
-		assert_eq(d["at"], v1["at"])
-		assert_eq(d["away"], v1["away"])
 
 
 # --- B8: the DISPATCH bar -----------------------------------------------------------------
@@ -292,7 +273,6 @@ func test_a_v2_screen_sweep_finds_no_wheel_words() -> void:
 
 
 func test_a_v2_hq_and_raid_screen_sweep_finds_no_wheel_words() -> void:
-	RunManager.next_campaign_model = &"waves"
 	var hq: Control = await _mount(HQ)
 	hq.new_campaign(1)
 	hq.show_hq()

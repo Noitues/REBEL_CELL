@@ -3,7 +3,7 @@ extends GutTest
 ## (1) the Safehouse station card is wild, preview == result; (2) the Proxy Relay has no raid effect; (3) an Elite / layer-4 Rack
 ## defense card is no longer dealt first; (4) COOL is cut from the v2 HQ step; (5) CITY LOST at 5 INFECTED cards, DOSEs not counted, a
 ## warning at 3 and 4; (6) a failed breach retry queues a Core raid with a home hit of 50, saved and loaded, seeded replay.
-## v1 campaigns keep their behavior throughout (the same checks on a v1 campaign).
+## Every campaign is a v2 campaign (v2 port S10: the v1 contrasts are gone).
 
 const GRAPH := "res://tests/fixtures/tide_v2_golden/graph.json"
 const OK := SolaceTideState.Cond.OK
@@ -23,11 +23,9 @@ func before_all() -> void:
 	_board = SolaceTideBoard.from_dict(JSON.parse_string(FileAccess.open(GRAPH, FileAccess.READ).get_as_text()), _cfg.solace_tide_route_max_links)
 
 
-func _campaign(v2: bool, seed_value: int = 1) -> CampaignState:
+func _campaign(seed_value: int = 1) -> CampaignState:
 	var c := CampaignRules.new_campaign(_corp, _cfg, _lookup, seed_value, _breaker, GridFixture.home_node())
 	c.schematics = 1000
-	if v2:
-		c.combat_model = NetrunWaves.MODEL_WAVES
 	return c
 
 
@@ -120,36 +118,33 @@ func _stationed(c: CampaignState) -> StringName:
 	return owned[0]
 
 
-func test_the_campaign_loads_the_station_card_wild_on_v2_only() -> void:
-	for v2 in [true, false]:
-		var c := _campaign(v2)
-		_stationed(c)
-		var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
-		var id: String = SolaceTideCampaign.CLASS_CARD_PREFIX + String(c.roster[0].id)
-		assert_true(st.station_cards.has(id), "the station card is dealt (v2=%s)" % v2)
-		assert_eq(st.wild_cards.has(id), v2, "wild only on a v2 campaign (v2=%s)" % v2)
+func test_the_campaign_loads_the_station_card_wild() -> void:
+	var c := _campaign()
+	_stationed(c)
+	var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
+	var id: String = SolaceTideCampaign.CLASS_CARD_PREFIX + String(c.roster[0].id)
+	assert_true(st.station_cards.has(id), "the station card is dealt")
+	assert_true(st.wild_cards.has(id), "and it is wild")
 
 
 # ------------------------------------------------------------------------------------------------ 2. Proxy Relay raid effect cut
-func test_the_proxy_relay_has_no_raid_effect_on_v2_and_keeps_it_on_v1() -> void:
-	for v2 in [true, false]:
-		var c := _campaign(v2)
-		var owned := _own(c, 2)
-		c.grid.site(owned[1])["node_type"] = "proxy_relay"
-		var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
-		assert_eq(st.proxies.size(), 0 if v2 else 1, "v2=%s" % v2)
+func test_the_proxy_relay_has_no_raid_effect() -> void:
+	var c := _campaign()
+	var owned := _own(c, 2)
+	c.grid.site(owned[1])["node_type"] = "proxy_relay"
+	var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
+	assert_eq(st.proxies.size(), 0)
 
 
 # ------------------------------------------------------------------------------------------------ 3. the dealt-first card
-func test_an_elite_rack_defense_card_is_not_dealt_first_on_v2() -> void:
-	for v2 in [true, false]:
-		var c := _campaign(v2)
-		var before := c.corp_theme.solace.tide.next_hand.size()
-		var card := SolaceTideCampaign.asset_banked(c, _cfg, _lookup, &"flak_array", true)
-		assert_false(card.is_empty(), "the card still joins the defense deck")
-		assert_eq(c.corp_theme.solace.tide.next_hand.size(), before if v2 else before + 1, "v2=%s" % v2)
+func test_an_elite_rack_defense_card_is_not_dealt_first() -> void:
+	var c := _campaign()
+	var before := c.corp_theme.solace.tide.next_hand.size()
+	var card := SolaceTideCampaign.asset_banked(c, _cfg, _lookup, &"flak_array", true)
+	assert_false(card.is_empty(), "the card still joins the defense deck")
+	assert_eq(c.corp_theme.solace.tide.next_hand.size(), before)
 	# the Safehouse card is always dealt (v2): station_cards come first in the hand
-	var c2 := _campaign(true)
+	var c2 := _campaign()
 	_stationed(c2)
 	var st := SolaceTideCampaign.load_state(c2, _corp, _cfg)
 	var hand := SolaceTideRules.draw_hand(st, _cfg, RandomNumberGenerator.new())
@@ -157,21 +152,20 @@ func test_an_elite_rack_defense_card_is_not_dealt_first_on_v2() -> void:
 
 
 # ------------------------------------------------------------------------------------------------ 4. COOL cut
-func test_cool_is_not_offered_or_bought_at_the_v2_hq_step() -> void:
-	for v2 in [true, false]:
-		var c := _campaign(v2)
-		c.heat = 40
-		var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
-		var cools := 0
-		for o in SolaceTideRules.between_options(st, _cfg):
-			if o[1] == SolaceTideRules.BUILD_COOL:
-				cools += 1
-		assert_eq(cools > 0, not v2, "COOL options (v2=%s)" % v2)
-		var ns := SolaceTideRules.between(st, ["", SolaceTideRules.BUILD_COOL, false], _cfg)
-		assert_eq(ns.heat == 40, v2, "between() ignores a COOL pick on v2 (v2=%s)" % v2)
-		var schem := c.schematics
-		CampaignRules.tide_hq_step(c, _cfg, _lookup, ["", SolaceTideRules.BUILD_COOL, false])
-		assert_eq(c.heat == 40 and c.schematics == schem, v2, "the campaign HQ step buys nothing on v2 (v2=%s)" % v2)
+func test_cool_is_not_offered_or_bought_at_the_hq_step() -> void:
+	var c := _campaign()
+	c.heat = 40
+	var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
+	var cools := 0
+	for o in SolaceTideRules.between_options(st, _cfg):
+		if o[1] == SolaceTideRules.BUILD_COOL:
+			cools += 1
+	assert_eq(cools, 0, "no COOL options")
+	var ns := SolaceTideRules.between(st, ["", SolaceTideRules.BUILD_COOL, false], _cfg)
+	assert_eq(ns.heat, 40, "between() ignores a COOL pick")
+	var schem := c.schematics
+	CampaignRules.tide_hq_step(c, _cfg, _lookup, ["", SolaceTideRules.BUILD_COOL, false])
+	assert_true(c.heat == 40 and c.schematics == schem, "the campaign HQ step buys nothing")
 
 
 # ------------------------------------------------------------------------------------------------ 5. CITY LOST
@@ -203,11 +197,6 @@ func test_city_lost_at_five_infected_and_doses_do_not_count() -> void:
 	SolaceTideRules.check_loss(lost)
 	assert_eq(lost.lost, SolaceTideState.LOST_CITY, "5 INFECTED lose the city however many DOSEs are held")
 	assert_eq(SolaceTideRules.loss_margin(lost), 0)
-	# v1 / the older rule: 5 INFECTED against 8 healthy cards is not lost
-	var old := _st()
-	_with_infected(old, 5)
-	SolaceTideRules.check_loss(old)
-	assert_eq(old.lost, SolaceTideState.LOST_NONE, "the older rule needs INFECTED to outnumber healthy cards")
 
 
 func test_the_hq_warning_shows_at_three_and_four_infected_only() -> void:
@@ -240,15 +229,14 @@ func test_a_raid_close_applies_city_lost_with_the_forecast_equal_to_the_result()
 			assert_eq(f.lost, p.lost, "preview == result (lost)")
 
 
-func test_the_campaign_loads_the_v2_loss_rule_and_v1_keeps_the_older_one() -> void:
-	for v2 in [true, false]:
-		var st := SolaceTideCampaign.load_state(_campaign(v2), _corp, _cfg)
-		assert_eq(st.city_lost_at, 5 if v2 else 0, "v2=%s" % v2)
+func test_the_campaign_loads_the_loss_rule() -> void:
+	var st := SolaceTideCampaign.load_state(_campaign(), _corp, _cfg)
+	assert_eq(st.city_lost_at, 5)
 
 
 ## Seeded replay: five INFECTED cards at a v2 raid close end the campaign (CITY LOST); the same seed gives the same hash; four do not.
 func _raid_with_infected(n: int, seed_value: int) -> CampaignState:
-	var c := _campaign(true, seed_value)
+	var c := _campaign(seed_value)
 	_own(c, 2)
 	var tide := c.corp_theme.solace.tide
 	var sites: Array = []
@@ -286,7 +274,7 @@ func _failed_breach(c: CampaignState, times: int) -> void:
 
 
 func test_the_failed_breach_retry_queues_a_core_raid_at_once_on_v2() -> void:
-	var c := _campaign(true)
+	var c := _campaign()
 	_failed_breach(c, 1)
 	assert_true(c.pending_raids.is_empty() or int(c.pending_raids[0]["source"]) != RC.RaidTriggerSource.CORE, "the first failure queues no Core raid")
 	_failed_breach(c, 1)
@@ -294,14 +282,10 @@ func test_the_failed_breach_retry_queues_a_core_raid_at_once_on_v2() -> void:
 	assert_eq(c.pending_raids.size(), 1)
 	assert_eq(int(c.pending_raids[0]["source"]), RC.RaidTriggerSource.CORE)
 	assert_eq(String(c.pending_raids[0]["cadence"]), SolaceTideCampaign.REASON_CORE, "the raid's tag")
-	var v1 := _campaign(false)
-	_failed_breach(v1, 2)
-	for p in v1.pending_raids:
-		assert_ne(int(p["source"]), RC.RaidTriggerSource.CORE, "v1 queues no Core raid")
 
 
 func test_a_pending_raid_becomes_the_core_raid_and_the_slot_is_used_once() -> void:
-	var c := _campaign(true)
+	var c := _campaign()
 	c.pending_raids.append({"raid_id": "raid_claim", "source": RC.RaidTriggerSource.HEAT_THRESHOLD, "site_id": "", "corporation": "solace", "model": "tide", "cadence": "HEAT"})
 	_failed_breach(c, 2)
 	assert_eq(c.pending_raids.size(), 1)
@@ -309,7 +293,7 @@ func test_a_pending_raid_becomes_the_core_raid_and_the_slot_is_used_once() -> vo
 
 
 func test_the_core_raid_hits_home_for_the_config_value_and_survives_save_and_load() -> void:
-	var c := _campaign(true, 3)
+	var c := _campaign(3)
 	_failed_breach(c, 2)
 	var loaded := CampaignState.from_dict(c.to_dict())
 	assert_eq(int(loaded.pending_raids[0]["source"]), RC.RaidTriggerSource.CORE, "saved and loaded")
@@ -320,12 +304,12 @@ func test_the_core_raid_hits_home_for_the_config_value_and_survives_save_and_loa
 	for row in raid.preview():
 		assert_eq(int(row["result"]["home_dmg"]), 50, "every outcome of the preview carries the Core hit")
 	# a normal raid is decided by the Heat band
-	var normal := SolaceTideRaid.open(_campaign(true, 3), _corp, _cfg, {"raid_id": "raid_claim", "source": RC.RaidTriggerSource.HEAT_THRESHOLD, "cadence": "HEAT"})
+	var normal := SolaceTideRaid.open(_campaign(3), _corp, _cfg, {"raid_id": "raid_claim", "source": RC.RaidTriggerSource.HEAT_THRESHOLD, "cadence": "HEAT"})
 	assert_eq(normal.st.forced_home, 0)
 
 
 func _core_raid(seed_value: int) -> CampaignState:
-	var c := _campaign(true, seed_value)
+	var c := _campaign(seed_value)
 	_own(c, 2)
 	_failed_breach(c, 2)
 	var pending: Dictionary = c.pending_raids[0]

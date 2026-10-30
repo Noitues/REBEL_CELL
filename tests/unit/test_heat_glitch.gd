@@ -131,13 +131,3 @@ func test_a_burst_is_periodic_short_and_steps() -> void:
 	assert_ne(float(next["seed"]), float(mid["seed"]), "the next burst is a new glitch")
 	assert_eq(float(next["env"]), float(mid["env"]), "with the same envelope")
 
-
-func test_the_combat_scene_puts_it_over_the_backdrop_and_under_the_wheels() -> void:
-	var src := FileAccess.get_file_as_string("res://scripts/ui/combat_scene.gd")
-	var city := src.find("add_child(heat_city)")
-	var glitch := src.find("add_child(heat_glitch)")
-	var root := src.find("add_child(root)", city)
-	assert_gt(city, -1)
-	assert_gt(glitch, city, "after the Heat city (it reads the backdrop)")
-	assert_lt(glitch, root, "before the UI root (wheels, FX and HUD draw above it)")
-	assert_true(src.contains("heat_glitch.set_band(Palette.heat_band(heat, levels)"), "it follows the Heat band")

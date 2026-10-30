@@ -1,11 +1,13 @@
 extends GutTest
-## Plan 2 W2 HQ-LAUNCH (Solace): the HQ breach runs through the GENOME CORE ladder (run kind
+## Plan 2 W2 HQ-LAUNCH (Solace; v2 port S10: every fight is a Waves fight): the HQ breach runs through the GENOME CORE ladder (run kind
 ## "hq"). Entering the Solace HQ starts a ladder session (stream `hq_graph`), a mid-ladder won
 ## fight continues the run, the crown win completes it (campaign WON), CAUGHT abandons by the
 ## Q24.1 path, a save mid-ladder resumes to the same hash, ACROSS previews equal results and the
 ## whole thing is deterministic by seed. Other corporations keep the single-node boss run.
 
-var _resolver: CombatResolver
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
+
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _solace: CorporationData
@@ -30,15 +32,8 @@ func _ladder(seed: int = 5) -> NetrunSession:
 
 
 func _win_fight(s: NetrunSession) -> void:
-	s.combat.state.player.max_hp = 9999
-	var turns := 0
-	while s.in_combat() and turns < 40:
-		turns += 1
-		s.combat.state.player.hp = 9999
-		for e in s.combat.state.living_enemies():
-			e.hp = 1
-		CombatFixture.land(s.combat.state.player, 0, 0)
-		s.combat_action(CombatAction.end_turn())
+	s.waves.state.run_hp = 9999
+	D.play_fight(s, WavesBot.Policy.GREEDY, 3)
 
 
 func _settle(s: NetrunSession) -> void:
@@ -94,7 +89,6 @@ func test_the_crown_win_completes_the_hq_run_and_wins_the_campaign() -> void:
 	s.run.current_node_id = g.layers[g.layer_count() - 2][0]["id"]
 	s.enter_node(crown["id"])
 	assert_true(s.in_combat())
-	assert_eq(s.combat.state.enemies[0].source_id, &"renewal_engine")
 	_win_fight(s)
 	assert_true(s.run.is_over())
 	assert_eq(s.run.outcome, RunState.Outcome.COMPLETED)

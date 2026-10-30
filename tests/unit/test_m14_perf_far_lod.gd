@@ -304,26 +304,6 @@ func test_the_chevron_strip_keeps_its_width_round_the_tip() -> void:
 	assert_almost_eq(m[0], s[1], Vector2(0.0001, 0.0001), "a mirrored frame swaps each pair (Godot's order)")
 
 
-func test_the_wheel_radius_memo_follows_its_inputs() -> void:
-	var v: WheelView = autofree(WheelView.new())
-	v.size = Vector2(900, 700)
-	assert_almost_eq(v._radius(), v._radius_fit(), 0.0001, "the memo is the fit")
-	v.size = Vector2(600, 500)
-	assert_almost_eq(v._radius(), v._radius_fit(), 0.0001, "a new size: fitted again")
-	v.hud_results = not v.hud_results
-	assert_almost_eq(v._radius(), v._radius_fit(), 0.0001, "the HUD's nudge room: fitted again")
-	var was := Settings.text_scale
-	Settings.text_scale = 1.6
-	assert_almost_eq(v._radius(), v._radius_fit(), 0.0001, "a new text scale: fitted again")
-	Settings.text_scale = was
-
-
-func test_the_hud_buttons_redraw_only_when_what_they_draw_changes() -> void:
-	var layer: HudWheelLayer = add_child_autofree(HudWheelLayer.new())
-	var a := layer.draw_signature()
-	assert_eq(layer.draw_signature(), a, "nothing changed: no redraw")
-
-
 func test_the_raid_routes_relay_only_when_what_they_show_changes() -> void:
 	var layer := RaidRouteLayer.new()
 	autofree(layer)

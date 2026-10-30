@@ -4,7 +4,7 @@ extends GutTest
 ## applied Heat, ICE 13 raises home repairs, HQ boosts reach special runs, a Firewall Relay
 ## shares every class's station bonus, and the new config numbers are used.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _corp: CorporationData
@@ -70,7 +70,11 @@ func test_map_heat_labels_match_the_heat_applied() -> void:
 	var checked := 0
 	for node in s.run.map.all_nodes():
 		if int(node["heat"]) != 0:
+			if int(node["type"]) == RC.InfilNodeType.SERVER_RACK and node["id"] != s.run.map.final_node_id():
+				assert_eq(s.node_heat(node["id"]), 0, "v2 (GDD 4.2): Rack Heat at the final Rack only")
+				continue
 			assert_eq(s.node_heat(node["id"]), HeatRules.scaled_delta(c, int(node["heat"]), _cfg))
+
 			assert_eq(int(s.map_heat()[node["id"]]), s.node_heat(node["id"]))
 			checked += 1
 	assert_true(checked > 0, "the map has Heat nodes")
@@ -131,6 +135,6 @@ func test_new_config_numbers_are_used() -> void:
 	var cfg: CampaignConfigData = _cfg.duplicate()
 	cfg.shop_card_stock = 5
 	var c := _campaign()
-	var s := NetrunSession.start(CombatResolver.new(cfg, _lookup), c, c.roster[0].id, 1, &"t1_a", 5, _corp)
+	var s := NetrunSession.start(GameContext.new(cfg, _lookup), c, c.roster[0].id, 1, &"t1_a", 5, _corp)
 	s._open_shop()
 	assert_eq(s.run.shop["cards"].size(), 5)

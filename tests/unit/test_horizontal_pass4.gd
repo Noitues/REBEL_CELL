@@ -1,5 +1,5 @@
 extends GutTest
-## Horizontal pass 4 fixes (GAP_ANALYSIS H4): focus survives card plays, Tab stays Cycle
+## Horizontal pass 4 fixes (GAP_ANALYSIS H4; v2 port S10: the wheel combat scene's focus test is gone): Tab stays Cycle
 ## target, modals take and give back focus, the start panel is pad-reachable, and a built
 ## REBEL_CELL's elite pool holds on resume and special runs.
 
@@ -28,20 +28,6 @@ func _end() -> void:
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
 	RunManager.reset()
 	RunManager.scene_switching_enabled = true
-
-
-func test_focus_survives_a_card_play() -> void:
-	_begin("gut_test_focus_play")
-	RunManager.new_campaign(1)
-	var scene: Control = add_child_autofree(load("res://scenes/combat/combat_scene.tscn").instantiate())
-	scene.start_fight(&"triage_unit", 7)
-	await _frames()
-	scene.play_card(0)
-	await _frames(3)
-	var owner := get_viewport().gui_get_focus_owner()
-	assert_not_null(owner, "something still has focus after the hand rebuilt")
-	assert_false(owner.is_queued_for_deletion())
-	_end()
 
 
 func test_tab_cycles_targets_not_focus() -> void:
@@ -101,7 +87,7 @@ func test_a_built_rebel_cell_pool_holds_on_resume_and_special_runs() -> void:
 	lookup.add(stale)
 	var corp := RebelCellBuilder.build(template, {"classes": ["rigger"], "daemons": [], "nodes": ["relay"], "assets": ["turret"]}, lookup)
 	lookup.add(corp)
-	var resolver := CombatResolver.new(_cfg, lookup)
+	var resolver := GameContext.new(_cfg, lookup)
 	var c := CampaignRules.new_campaign(corp, _cfg, lookup, 3, ContentRegistry.get_content(&"rigger") as ClassData, GridFixture.home_node())
 	var s := NetrunSession.start(resolver, c, c.roster[0].id, 1, &"r1_a", 5, corp)
 	var back := NetrunSession.from_dict(resolver, c, s.to_dict(), corp)

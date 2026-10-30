@@ -124,12 +124,8 @@ func test_the_largest_text_scale_still_fits() -> void:
 	RunManager.delete_save()
 	RunManager.reset()
 	RunManager.new_campaign(1)
-	var combat: Control = add_child_autofree(load("res://scenes/combat/combat_scene.tscn").instantiate())
-	combat.start_fight(&"triage_unit", 7)
-	await _frames()
-	var w: float = combat.controls_row.get_combined_minimum_size().x
-	assert_true(w <= SCREEN_WIDTH, "combat controls %d px at text scale %.1f" % [w, Settings.text_scale])
-	combat.queue_free()
+	# v2 port S10: the wheel combat scene's controls row is gone.
+
 	var hq: Control = add_child_autofree(load("res://scenes/hq/hq_scene.tscn").instantiate())
 	hq.show_grid()
 	await _frames()

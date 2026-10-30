@@ -1,7 +1,9 @@
 extends GutTest
 ## Gap analysis pass 2 (V1-V3): Rank gating uses the operative's own class, clicking a
 ## Site on the Grid map selects it and lists its actions first, and the netrun reward,
-## event, shop and end panels are zine-styled.
+## event, shop and end panels are zine-styled. v2 port S10: the wheel card reward / shop stickers and the
+## enemy damage scaling are gone; the event and end panels stay.
+
 
 const HQ := "res://scenes/hq/hq_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
@@ -68,17 +70,7 @@ func test_netrun_panels_are_zine_styled() -> void:
 	scene.new_campaign(7)
 	scene.start_run(1)
 	var s := RunManager.netrun
-	# Reward: stickers.
-	s.run.pending_rewards.append({"kind": "card", "options": ["twist", "jam", "cache"]})
-	s.run.phase = RunState.Phase.REWARD
-	scene._show_current()
-	scene.open_reward(0)  # ruling 3 (2026-10-14): a single pick shows the list first
-	var stickers: Node = scene._panel.find_child("Stickers", true, false)
-	assert_not_null(stickers)
-	assert_eq(stickers.get_child_count(), 3)
-	assert_true(stickers.get_child(0) is ZineCard)
-	(stickers.get_child(0) as ZineCard).pressed.emit()
-	assert_true(s.run.operative.deck.has(&"twist"), "clicking the sticker takes the card")
+	# v2 port S10: the wheel card reward and shop stickers are gone with the wheel deck.
 	# Event (ART-9 4A, bible v2 §4.11): a CRT terminal (corp paper only for a corp memo), none zined.
 	s.run.event_id = &"ev_leash_on_the_floor"
 	s.run.phase = RunState.Phase.EVENT
@@ -88,16 +80,9 @@ func test_netrun_panels_are_zine_styled() -> void:
 	scene._show_current()
 	var strip: Node = scene._panel.find_child("EventPanel", true, false)
 	assert_true(strip is PanelContainer and not (strip is ZinePanel), "DISPATCH is never zined")
-	# Shop: stickers with prices.
 	s.run.event_id = &""
-	s._open_shop()
-	scene._show_current()
-	var shop_stickers: Node = scene._panel.find_child("Stickers", true, false)
-	assert_true(shop_stickers.get_child_count() >= 3)
-	var first: ZineCard = shop_stickers.get_child(0)
-	assert_eq(first.price, int(s.run.shop["card_prices"][0]), "the price tag shows the price (H21 #12)")
-	assert_eq(first.cost, (s.lookup.get_content(StringName(String(s.run.shop["cards"][0]))) as CardData).ram_cost, "the circle keeps the RAM cost")
 	# End: a stamp.
+
 	s.run.outcome = RunState.Outcome.COMPLETED
 	s.run.phase = RunState.Phase.ENDED
 	scene._show_current()
@@ -138,20 +123,3 @@ func test_patrols_rank_operatives_up_without_touching_the_grid() -> void:
 	assert_true(c.grid.is_claimed(&"t1_a"))
 	assert_false(CampaignRules.is_patrol(c, CampaignRules.site_data(corp, &"the_genome_core")), "never the boss")
 
-
-func test_enemy_damage_scales_separately_from_hp() -> void:
-	var cfg := CombatFixture.config()
-	var c := CampaignState.new()
-	c.campaign_seed = 3
-	c.recruit(ContentRegistry.get_content(&"breaker") as ClassData, "Vex")
-	var s := NetrunSession.start(CombatFixture.resolver(), c, &"op_1", 3, &"t3_core", 5)
-	assert_almost_eq(s.enemy_scale(), cfg.enemy_hp_scale(3), 0.0001)
-	assert_almost_eq(s.enemy_output_scale(), cfg.enemy_damage_factor(3), 0.0001)
-	s.enter_node(s.available_nodes()[0])
-	var e := s.combat.state.get_combatant(&"enemy_0")
-	var data := ContentRegistry.get_content(e.source_id) as EnemyData
-	assert_eq(e.max_hp, roundi(data.hp * s.enemy_scale()))
-	assert_almost_eq(e.output_scale, s.enemy_output_scale(), 0.0001)
-	for sat in s.combat.state.satellites_of(e.id):
-		assert_almost_eq(sat.output_scale, s.enemy_output_scale(), 0.0001, "satellites inherit the damage scale")
-		assert_almost_eq(sat.hp_scale, s.enemy_scale(), 0.0001, "and the HP scale")

@@ -1,8 +1,9 @@
 extends GutTest
 ## M12 polish and reach (GAP_ANALYSIS P1 10, P2 11-13): controller bindings, share codes and
-## the daily seed, assist mode, three more home-server variants.
+## the daily seed, assist mode, three more home-server variants. v2 port S10: no wheel fight in this script.
 
-var _resolver: CombatResolver
+
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 
@@ -66,7 +67,7 @@ func test_the_same_code_gives_the_same_campaign() -> void:
 	assert_eq(CampaignCode.of(a, &"breaker"), "RC1-solace-0-777-home_standard-breaker")
 
 
-func test_assist_mode_raises_hp_and_free_nudges() -> void:
+func test_assist_mode_raises_hp() -> void:
 	var corp := ContentRegistry.get_content(&"solace") as CorporationData
 	var cls := ContentRegistry.get_content(&"breaker") as ClassData
 	var c := CampaignRules.new_campaign(corp, _cfg, _lookup, 3, cls, GridFixture.home_node())
@@ -77,9 +78,7 @@ func test_assist_mode_raises_hp_and_free_nudges() -> void:
 	assert_eq(later.max_hp, roundi(cls.base_hp * _cfg.assist_hp_multiplier), "recruits get it too")
 	var back := CampaignState.from_dict(c.to_dict())
 	assert_true(back.is_assisted(), "saved with the campaign")
-	var s := NetrunSession.start(_resolver, c, c.roster[0].id, 1, &"t1_a", 5, corp)
-	s.enter_node(s.available_nodes()[0])
-	assert_eq(s.combat.state.free_nudges, cls.free_nudges_per_turn + _cfg.assist_free_nudges)
+	# v2 port S10: the wheel's free nudges are gone; the assist keeps the HP rule.
 
 
 func test_assisted_wins_set_no_ice_record() -> void:

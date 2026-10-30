@@ -1,10 +1,7 @@
 extends GutTest
-## Style rules (M4 acceptance): the combat, Grid and HQ screens follow STYLE_GUIDE
-## component rules that can be checked automatically: zine elements never cover the
-## wheels; player wheel cell_pink, enemy wheels corp colour; the three worlds are
-## present per screen; performance budget for the core.
+## Style rules (M4 acceptance): the Grid and HQ screens follow STYLE_GUIDE component rules that can be checked
+## automatically (v2 port S10: the combat scene and the wheel timing tests are gone).
 
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const HQ := "res://scenes/hq/hq_scene.tscn"
 
 
@@ -35,43 +32,6 @@ func _open(path: String) -> Control:
 
 func _layout(_scene: Control) -> void:
 	await wait_process_frames(2)
-
-
-func test_combat_zine_elements_never_cover_the_wheels() -> void:
-	var scene := _open(COMBAT)
-	await _layout(scene)
-	assert_eq(scene.layout_violations(), [], "no zine element or card over a wheel")
-	assert_eq(scene.player_wheel_color(), Palette.CELL_PINK, "player wheel is cell_pink")
-	for c in scene.enemy_wheel_colors():
-		assert_eq(c, Palette.CORP_SOLACE, "enemy wheels use the corporation colour")
-	assert_true(scene.background is WireframeBackground, "combat arena is wireframe")
-	for name in ["Polaroid", "RamTally", "HeatChip", "SendIt"]:  # B2: the Heat corner chip (Q1 c)
-		assert_not_null(scene.find_child(name, true, false), "%s present" % name)
-	# Combat pass (owner's direction): no log strip or preview wall on screen; what will
-	# resolve is a tag over each spinner; actions are stickers around the player spinner;
-	# SEND IT is drip lettering, not a stamp.
-	assert_false(scene.log_note.is_visible_in_tree(), "no log strip")
-	assert_false(scene.preview_note.is_visible_in_tree(), "no preview wall")
-	assert_ne(String(scene._player_view.intent.get("text", "")), "", "player spinner shows what resolves")
-	for v in scene._enemy_views.values():
-		assert_ne(String(v.intent.get("text", "")), "", "enemy spinner shows what resolves")
-	# H20: nudges are the curved arrows on every wheel; RESPIN and UNDO stay stickers.
-	for key in ["respin", "undo"]:
-		assert_true(scene._stickers[key] is StickerButton and scene._stickers[key].is_visible_in_tree(), "%s sticker" % key)
-	assert_eq(scene._player_view.arrows().size(), 2 if not scene._player_view.combatant.wheel.has_inner_ring() else 4, "nudge arrows on the player wheel")
-	for v in scene._enemy_views.values():
-		assert_true(v.arrows().size() >= 2, "nudge arrows on every enemy wheel")
-	assert_false(scene.controls_row.is_visible_in_tree(), "no dropdown row")
-	assert_true(scene._end_turn_button is DripButton, "SEND IT in drip lettering")
-	assert_true(scene._hand_box.get_child_count() > 0 and scene._hand_box.get_child(0) is ZineCard, "cards are zine stickers")
-	# Everything fits the 1280x720 canvas: the controls row and the left column never push
-	# the preview/log strips or the cards off-screen.
-	assert_true(scene.controls_row.get_combined_minimum_size().x <= 1280, "controls row %.0f px" % scene.controls_row.get_combined_minimum_size().x)
-	assert_true(scene.get_combined_minimum_size().y <= 720 - 80, "scene min height %.0f px leaves room for the netrun bars" % scene.get_combined_minimum_size().y)
-	# Fight a bigger board (satellites) and re-check.
-	scene.start_fight(&"collections_agent", 3)
-	await _layout(scene)
-	assert_eq(scene.layout_violations(), [])
 
 
 func test_hq_is_a_cyberdeck_and_the_grid_is_wireframe() -> void:
@@ -114,34 +74,6 @@ func _descendants(node: Node) -> Array[Node]:
 	return out
 
 
-func test_core_resolution_stays_well_under_a_millisecond_per_turn() -> void:
-	# TECH_SPEC 10: resolution logic must run well under 1 ms per turn.
-	# The best of several batches: other processes on a busy machine (parallel test runs,
-	# captures) only ever add time, so the fastest batch is the resolver's own cost (the
-	# Animation pass saw 1.11 ms once under full-suite load; 4/4 alone).
-	var resolver := CombatFixture.resolver()
-	var best := INF
-	var seed := 4
-	for batch in TIMING_BATCHES:
-		var s := CombatSession.start(resolver, &"breaker", [&"claims_adjuster"], seed, &"rank:1")
-		var turns := 0
-		var start := Time.get_ticks_usec()  # fixed-wait-ok: a performance bound (TECH_SPEC 10), the best of many short batches
-		while turns < TIMING_TURNS:
-			if s.state.is_over():
-				seed += 1
-				s = CombatSession.start(resolver, &"breaker", [&"claims_adjuster"], seed, &"rank:1")
-			s.apply(CombatAction.end_turn())
-			turns += 1
-		best = minf(best, (Time.get_ticks_usec() - start) / 1000.0 / turns)  # fixed-wait-ok: as above
-		seed += 1
-	assert_true(best < 1.0, "%.3f ms per turn in the fastest batch (apply incl. preview-grade duplication)" % best)
-
-
-## Batches and turns per batch for the resolver timing: many short batches (Test suite
-## optimization: with parallel shards the machine is busy for seconds at a time, and the
-## fastest of many short windows still finds the resolver's own cost; same 300 turns).
-const TIMING_BATCHES := 20
-const TIMING_TURNS := 15
 
 
 func test_system_log_strip_shows_only_when_toggled_in_options() -> void:

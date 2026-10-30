@@ -17,7 +17,7 @@ const VIEWS: Array[Vector2] = [Vector2(1280, 720), Vector2(1920, 1080)]
 const SEEDS: Array[int] = [1, 7, 42]
 const HQ_TIER := 4
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _solace: CorporationData
@@ -279,8 +279,8 @@ func test_the_perspective_camera_projects_and_picks_consistently() -> void:
 
 func _gate(held: Array[int]) -> CentralServerGate:
 	var g := CentralServerGate.new()
-	var s := _breach(5)
-	g.setup(&"meridian", "Meridian Freight Systems", "THE MASTER MANIFEST", HQ_TIER, held, _cfg.min_exploits_for_breach, s.breach_preview(), _lookup)
+	g.setup(&"meridian", "Meridian Freight Systems", "THE MASTER MANIFEST", HQ_TIER, held, _cfg.min_exploits_for_breach)
+
 	add_child_autofree(g)
 	return g
 
@@ -313,8 +313,9 @@ func test_gate_01_breach_under_the_panel_and_everything_fits_at_every_text_size(
 			host.size = view
 			add_child_autofree(host)
 			var g := CentralServerGate.new()
-			var s := _breach(5)
-			g.setup(&"solace", "Solace Biosystems", "THE GENOME CORE", HQ_TIER, all, _cfg.min_exploits_for_breach, s.breach_preview(), _lookup)
+			g.setup(
+&"solace", "Solace Biosystems", "THE GENOME CORE", HQ_TIER, all, _cfg.min_exploits_for_breach)
+
 			host.add_child(g)
 			await _frames()
 			var r := g.layout_rects()
@@ -323,9 +324,8 @@ func test_gate_01_breach_under_the_panel_and_everything_fits_at_every_text_size(
 				assert_true(page.grow(0.5).encloses(r[key]), "%s at %.1f: %s on the page (%s)" % [view, k, key, r[key]])
 			assert_gt(r["breach"].position.y, r["panel"].end.y - 0.5, "%s at %.1f: BREACH under the panel" % [view, k])
 			assert_true(r["panel"].has_point(Vector2(r["breach"].get_center().x, r["panel"].get_center().y)), "BREACH within the panel's width")
-			for a: String in ["panel", "breach", "back"]:
-				assert_false(r[a].intersects(r["wheel"]), "%s at %.1f: %s clear of the wheel" % [view, k, a])
-			assert_gt(r["wheel"].get_center().x, view.x * 0.5, "the wheel right of centre")
+			assert_false(r.has("wheel"), "v2 port S10: the gate holds no boss wheel")
+
 			host.free()
 
 

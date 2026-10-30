@@ -1,10 +1,12 @@
 extends GutTest
-## Plan 2 WH-11 (Solace THE BLOOM), fast tier: the virus front is integer milli, moves on node
+## Plan 2 WH-11 (Solace THE BLOOM), fast tier (v2 port S10: its fights are Waves fights): the virus front is integer milli, moves on node
 ## entry and when a fight ends (frozen inside fights), CAUGHT is the Q24.1 operative loss (the
 ## raid is untouched), the preview is the result with nothing random, numbers only from config,
 ## and the block round-trips the (v5, additive) save.
 
-var _resolver: CombatResolver
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
+
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _solace: CorporationData
@@ -38,14 +40,11 @@ func _first_of_type(s: NetrunSession, type: int) -> StringName:
 
 
 func _win_fight(s: NetrunSession) -> int:
-	for e in s.combat.state.living_enemies():
-		e.hp = 1
-	s.combat.state.player.hp = 20
+	s.waves.state.run_hp = 9999
 	var turns := 0
-	while s.in_combat() and turns < 10:
+	while s.in_combat() and turns < D.STEP_CAP:
 		turns += 1
-		CombatFixture.land(s.combat.state.player, 0, 0)
-		s.combat_action(CombatAction.end_turn())
+		D.play_turn(s, WavesBot.Policy.GREEDY, 3)
 	return turns
 
 
@@ -105,10 +104,9 @@ func test_front_is_frozen_in_a_fight_and_advances_turns_times_pace_at_its_end() 
 	s.enter_node(router)
 	assert_true(s.in_combat())
 	var at_entry := b.front_milli
-	s.combat_action(CombatAction.end_turn())
+	s.waves_act(s.waves.end_options()[0])
 	assert_eq(b.front_milli, at_entry, "frozen inside the fight")
 	assert_false(b.caught, "a fight never latches CAUGHT")
-	s.combat.state.turn = 4  # the fight's turn count at its end
 	_win_fight(s)
 
 	assert_false(s.in_combat())
@@ -191,7 +189,6 @@ func test_t1_starts_with_zero_doses_and_a_bought_dose_is_used_and_counted() -> v
 	s.enter_node(s.available_nodes()[0])
 	if s.run.phase != RunState.Phase.MAP:
 		s.run.phase = RunState.Phase.MAP
-		s.combat = null
 	var preview := s.dose_preview()
 	var gap := BloomRules.gap_milli(b)
 	s.use_dose()
@@ -329,7 +326,7 @@ func _heat_to_band(s: NetrunSession, band: int) -> void:
 
 func test_every_fight_class_pays_the_turn_cost_bosses_included() -> void:
 	# S3: there is no class exemption. The same fight (4 turns) costs the same front for a normal,
-	# an elite, a mini-boss and a boss node.
+	# an elite, a mini-boss and a boss node (the same Waves fight, played the same).
 	var cost := {}
 	for cls in ["normal", "elite", "mini_boss", "boss"]:
 		var s := _session(3)
@@ -344,7 +341,6 @@ func test_every_fight_class_pays_the_turn_cost_bosses_included() -> void:
 		node["boss"] = cls == "boss"
 		var b := _bloom(s)
 		var at := b.front_milli
-		s.combat.state.turn = 4
 		_win_fight(s)
 		cost[cls] = b.front_milli - at
 	for cls in cost:

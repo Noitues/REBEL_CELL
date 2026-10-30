@@ -1,7 +1,7 @@
 extends GutTest
 ## Animation pass ANIM-4 (HQ drag and drop): every drag applies exactly the state change
 ## its button path makes (raid assets, placed assets, crew posts, JACK IN, recruits,
-## boosts, Rank 3 ring segments); a refused or cancelled drop changes nothing and the item
+## boosts; v2 port S10: the wheel ring segments are gone); a refused or cancelled drop changes nothing and the item
 ## glides home; the keyboard and pad reach every target; reduce effects and headless show
 ## the end state at once; the new pieces keep the layout at 1.0 / 1.3 / TEXT_SCALE_MAX; the views
 ## never change game state; raid asset drops call the ANIM-5 landing and update the
@@ -227,9 +227,16 @@ func test_crew_station_and_recall_match_their_buttons() -> void:
 	assert_eq(_drag(hq.drops, dossier, "station:%s" % safe), "dropped")
 	assert_eq(_hash(), expect.state_hash(), "the same change as Station on it")
 	await _frames(2)
+	# v2 port S10: a stationed operative is on post until the next raid closes, and a recall is refused meanwhile.
+	var home: StringName = RunManager.campaign.grid.home_site_id
+	dossier = hq._panel.find_child("Crew_%s" % op.id, true, false) as Control
+	var on_post_hash := _hash()
+	assert_eq(_drag(hq.drops, dossier, "recall:%s" % home), "refused", "an operative on post can't be recalled")
+	assert_eq(_hash(), on_post_hash, "a refusal changes nothing")
+	RunManager.campaign.get_operative(op.id).on_post = false
+	expect.get_operative(op.id).on_post = false
 	CampaignRules.recall(expect, op.id)
 	dossier = hq._panel.find_child("Crew_%s" % op.id, true, false) as Control
-	var home: StringName = RunManager.campaign.grid.home_site_id
 	assert_eq(_drag(hq.drops, dossier, "recall:%s" % home), "dropped", "CORE takes a stationed operative back")
 	assert_eq(_hash(), expect.state_hash(), "the same change as Recall")
 	await _frames(2)
@@ -302,37 +309,6 @@ func test_recruit_and_boost_drops_match_their_buttons() -> void:
 			await _close(hq)
 			RunManager.reset()
 		assert_eq(hashes[1], hashes[0], "a %s dropped on its target = its button" % kind)
-
-
-func test_a_ring_segment_dropped_on_the_ring_matches_the_segment_list() -> void:
-	var hashes := []
-	for use_drag in [false, true]:
-		var hq := _scene()
-		_campaign(hq)
-		var op: OperativeState = RunManager.campaign.living_operatives()[0]
-		op.rank = 3
-		var options := CampaignRules.ring_segment_options(op, RunManager.lookup().get_content(op.class_id) as ClassData)
-		assert_false(options.is_empty(), "Rank 3 has segment swaps")
-		if use_drag:
-			hq.open_loadout(op)
-			await _frames(2)
-			var view := hq.get_node("LoadoutView") as LoadoutView
-			view.show_spinner()
-			await _frames(3)
-			var chip := view.find_child("Swap_%s" % options[1], true, false) as Control
-			assert_not_null(chip, "the swaps sit beside the wheel")
-			assert_true(view.drops.targets.size() >= 3, "every inner ring segment is a target")
-			assert_eq(_drag(view.drops, chip, "ring:1"), "dropped")
-			var shown := view.find_child("RingPad1", true, false)
-			assert_not_null(shown, "the spinner shows again")
-		else:
-			hq.show_hq()
-			await _frames(2)
-			hq.swap_segment(op.id, 1, options[1])  # the dossier's "seg 1" list
-		hashes.append(_hash())
-		await _close(hq)
-		RunManager.reset()
-	assert_eq(hashes[1], hashes[0], "the same swap as the dossier's segment list")
 
 
 # --- Refusals and cancels ------------------------------------------------------------------------
@@ -527,25 +503,6 @@ func test_the_new_pieces_keep_the_layout_at_each_text_size() -> void:
 		var market := hq._panel.find_child("Boosts", true, false) as Control
 		assert_true(market.get_global_rect().grow(0.5).encloses(queue.get_global_rect()), "the next run's kit sits with the boosts at %.1f" % scale)
 		assert_true(hq._panel.get_combined_minimum_size().x <= SCREEN.size.x, "the HQ page stays inside the screen width at %.1f" % scale)
-		var op: OperativeState = RunManager.campaign.living_operatives()[0]
-		op.rank = 3
-		hq.open_loadout(op)
-		await _frames(2)
-		var view := hq.get_node("LoadoutView") as LoadoutView
-		view.show_spinner()
-		await _frames(4)
-		var side := view.find_child("Side", true, false) as Control
-		var window: Control = (view._view as SpinnerView).window
-		assert_true(window.get_global_rect().grow(0.5).encloses(side.get_global_rect()), "the swaps sit inside the spinner window at %.1f" % scale)
-		for pad in view.find_children("*", "Button", true, false):
-			if String(pad.name).begins_with("RingPad") or String(pad.name).begins_with("HubPad"):
-				assert_false(side.get_global_rect().intersects((pad as Control).get_global_rect()), "the swaps cover no ring pad at %.1f" % scale)
-		# After a drop, nothing of the layer stays on screen.
-		var chip := view.find_child("Swap_default", true, false) as Control
-		view.drops.begin_drag(chip, chip.get_meta(DropLayer.SOURCE_META))
-		view.drops.drop_on("ring:0")
-		assert_false(view.drops.busy(), "the end state leaves no flight or mark")
-		assert_eq(view.drops.mode, DropLayer.Mode.IDLE)
 		await _close(hq)
 		RunManager.reset()
 

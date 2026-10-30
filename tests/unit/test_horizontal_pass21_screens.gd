@@ -279,17 +279,6 @@ func test_subtitles_cover_no_control_and_no_stat_tag_on_any_screen() -> void:
 		await _frames(2)
 
 
-func test_a_fight_gets_its_height_back_and_its_own_dock() -> void:
-	var scene := _netrun()
-	await _frames()
-	assert_true(scene.subtitle_strip.visible, "the route has the band")
-	scene.enter_node(RunManager.netrun.available_nodes()[0])
-	await _frames()
-	if scene.combat_scene != null:
-		assert_false(scene.subtitle_strip.visible, "a fight docks its own subtitles and keeps the height")
-		assert_true(scene.hud.stats.get_combined_minimum_size().y <= HudBar.BAND_HEIGHT + 0.5, "the tags keep the top bar's height in a fight")
-
-
 func test_the_mainframe_shows_the_wallet() -> void:
 	for scale in TestScope.scales([1.0, Settings.TEXT_SCALE_MAX]):
 		Settings.set_text_scale(scale)
@@ -309,57 +298,6 @@ func test_the_mainframe_shows_the_wallet() -> void:
 
 
 # --- #12 price tags, RAM circles, slot names ------------------------------------------------
-
-func test_mainframe_prices_hang_on_tags_and_the_circle_keeps_the_ram_cost() -> void:
-	var scene := _netrun()
-	_shop(scene)
-	await _frames()
-	var s := RunManager.netrun
-	var stickers: Node = scene._panel.find_child("Stickers", true, false)
-	for i in stickers.get_child_count():
-		var card := stickers.get_child(i) as ZineCard
-		var data := s.lookup.get_content(StringName(String(s.run.shop["cards"][i]))) as CardData
-		assert_eq(card.price, int(s.run.shop["card_prices"][i]), "%s: the price is on its tag" % data.id)
-		assert_eq(card.cost, data.ram_cost, "%s: the circle is the RAM cost" % data.id)
-		assert_false(card.pictos.is_empty() and not ZineCard.pictos_of(data).is_empty(), "%s: pictograms (with_card)" % data.id)
-		var tag := card.price_tag_rect()
-		assert_true(Rect2(Vector2.ZERO, card.size).encloses(tag), "%s: the tag sits on the card" % data.id)
-	for n in _all(scene._panel):
-		if n is ZineCard and (n as ZineCard).look != ZineCard.Look.STICKER:
-			assert_true((n as ZineCard).price >= 0, "%s: every tile shows its price" % (n as ZineCard).card_title)
-			assert_eq((n as ZineCard).cost, -1, "%s: no price in a cost circle" % (n as ZineCard).card_title)
-	var shred := scene._panel.find_child("RemoveCard", true, false) as ZineCard
-	assert_eq(shred.price, s.card_removal_price())
-
-
-func test_socket_lists_name_slots_not_ids() -> void:
-	var scene := _netrun()
-	_shop(scene)
-	await _frames()
-	var op := RunManager.netrun.run.operative
-	op.slot_firmware_ids[0] = &"barbed_wire" if RunManager.lookup().get_content(&"barbed_wire") != null else op.slot_firmware_ids[0]
-	scene._show_current()
-	await _frames()
-	var raw := _raw_ids(op)
-	var pick := scene._panel.find_child("SpinnerMini", true, false) as SpinnerMini  # parity SHOP-06
-	if pick != null:
-		for i in pick.slices.size():
-			var t := pick.pad(i).tooltip_text
-			assert_string_contains(t, "Slot %d" % (i + 1))
-			for id in raw:
-				assert_false(t.contains(id), "no raw id '%s' in '%s'" % [id, t])
-	for k in op.slot_slice_ids.size():
-		var t: String = scene.slot_name(op, k)
-		for id in raw:
-			assert_false(t.contains(id), "slot name without '%s': %s" % [id, t])
-	_loot(scene, "firmware", [String(RunManager.lookup().ids_of_class(&"FirmwareData")[0])])
-	await _frames()
-	var slot_pick := scene._panel.find_child("SpinnerMini", true, false) as SpinnerMini  # parity SHOP-06
-	assert_not_null(slot_pick, "the loot's socket choice")
-	for i in slot_pick.slices.size():
-		for id in raw:
-			assert_false(slot_pick.pad(i).tooltip_text.contains(id), "loot socket choice without '%s'" % id)
-
 
 # --- #13 event outcomes as icons; icons on menus ---------------------------------------------
 
