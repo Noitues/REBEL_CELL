@@ -31,7 +31,7 @@ var profile: ProfileState = ProfileState.new()
 var campaign: CampaignState = null
 var corporation: CorporationData = null
 var netrun: NetrunSession = null
-var resolver: CombatResolver = null
+var resolver: GameContext = null  # v2 port S10: the content + config context (was the wheel CombatResolver)
 ## Save slot name; tests use their own so they never touch a player's save.
 var save_slot: String = DEFAULT_SLOT
 ## Tests switch this off so scene changes never replace the test runner.
@@ -54,7 +54,7 @@ var focus_corp_override: StringName = &""
 func _ready() -> void:
 	focus_corp_override = focus_corp_arg(OS.get_cmdline_user_args())
 	if resolver == null and ContentRegistry.config != null:
-		resolver = CombatEngine.make_resolver()
+		resolver = _make_context()
 	load_profile()
 
 
@@ -103,7 +103,6 @@ func reset() -> void:
 	campaign = null
 	netrun = null
 	street_link = {}
-	next_campaign_model = &""
 	launch_doses = 0
 	_restore_lookup()
 	load_profile()
@@ -118,7 +117,7 @@ func reset() -> void:
 func _restore_lookup() -> void:
 	if _generated_in_lookup:
 		_generated_in_lookup = false
-		resolver = CombatEngine.make_resolver()
+		resolver = _make_context()
 
 
 ## True while the lookup holds a built corporation (build_generated).
@@ -214,10 +213,6 @@ func new_campaign(campaign_seed: int, corporation_id: StringName = DEFAULT_CORPO
 		start_class = class_data()
 	campaign = CampaignRules.new_campaign(corporation, config(), lookup(), campaign_seed, start_class, home.core if home != null else null, ice, home)
 	campaign.generated = snap
-	# v2 port S7: the title's New campaign asks for a v2 campaign (Waves fights, the v2 HQ rules); consumed here.
-	if next_campaign_model != &"":
-		campaign.combat_model = next_campaign_model
-		next_campaign_model = &""
 	if has_node("/root/Settings") and get_node("/root/Settings").assist_mode:
 		campaign.enable_assist(config().assist_free_nudges, config().assist_hp_multiplier)
 	netrun = null
@@ -299,7 +294,7 @@ func start_run(operative_id: StringName = &"", site_id: StringName = &"") -> Net
 			# EX-11: a netrun at an Exploit Site with a built exploit building plays that building's run.
 			var building := CampaignRules.exploit_building_for(corporation, site, config()) if kind_now == "netrun" else &""
 			netrun = NetrunSession.start(resolver, campaign, operative_id, site.tier, site_id, run_seed, corporation, building,
-				launch_model(), launch_doses)
+				launch_doses)
 	launch_doses = 0
 	_history_recorded = false
 	run_changed.emit(netrun)
@@ -322,24 +317,12 @@ func _switch_to_netrun() -> void:
 	change_scene(NETRUN_SCENE)
 
 
-## v2 port S5: the fight model new netruns launch with; empty = config netrun_combat_model. The config ships "wheel"
-## until S7's v2 campaign path selects Waves (the v1 screen tests still drive the wheel); v2 tests set &"waves".
-var combat_model: StringName = &""
-## v2 port S7: the model the next `new_campaign` stamps on the campaign (`CampaignState.combat_model`); the title's New
-## campaign sets &"waves", tests that call `new_campaign` directly leave it empty and get a v1 campaign.
-var next_campaign_model: StringName = &""
 ## v2 port S7 (GDD 4.3): DOSEs the next `start_run` carries from the defense deck (the HQ launch sets it; reset after).
 var launch_doses: int = 0
-
-
-## v2 port S7: the fight model a launch uses: this override (tests), else the campaign's own (a v2 campaign: waves),
-## else config `netrun_combat_model` (the shipped wheel).
-func launch_model() -> StringName:
-	if combat_model != &"":
-		return combat_model
-	if campaign != null and campaign.combat_model != &"":
-		return campaign.combat_model
-	return config().netrun_combat_model
+## v2 port S10: why the last `resume` refused the save ("" when it loaded or there was nothing to load): a save from the
+## old wheel version (no v2 marker) cannot be loaded.
+var resume_error: String = ""
+const OLD_SAVE_ERROR := "This save is from the old version of REBEL_CELL and cannot be loaded. Start a new campaign."
 
 
 ## v2 port S5: routes a Waves netrun's live fight to its own scene (WAVES_SCENE); true when it did.
@@ -575,7 +558,8 @@ func slot_summary(slot: String) -> Dictionary:
 	var outcome := int(c.get("outcome", 0))
 	return {"corporation": String(data.get("corporation_id", "")), "heat": int(c.get("heat", 0)), "ice": int(c.get("ice_level", 0)),
 		"runs": int(c.get("runs_completed", 0)), "state": state_word(outcome),
-		"in_run": not data.get("run", {}).is_empty(), "saved_at": float(data.get("saved_at", 0.0))}
+		"in_run": not data.get("run", {}).is_empty(), "saved_at": float(data.get("saved_at", 0.0)),
+		"old_version": CampaignState.is_old_version(c)}
 
 
 ## A campaign outcome as a slot summary's "state" word (title_scene STATE_WORDS).
@@ -672,10 +656,14 @@ func abandon_campaign_preview() -> Dictionary:
 
 func resume() -> bool:
 	_ensure_resolver()
+	resume_error = ""
 	if not has_save():
 		return false
 	var data := SaveService.load_dict(save_path())
 	if data.is_empty() or not data.has("campaign"):
+		return false
+	if CampaignState.is_old_version(data["campaign"]):
+		resume_error = OLD_SAVE_ERROR  # v2 port S10: a wheel-era save is refused, never half-loaded
 		return false
 	_restore_lookup()
 	campaign = CampaignState.from_dict(data["campaign"])
@@ -896,4 +884,9 @@ func jack_note() -> String:
 
 func _ensure_resolver() -> void:
 	if resolver == null:
-		resolver = CombatEngine.make_resolver()
+		resolver = _make_context()
+
+
+## v2 port S10: the game context (the registry content and config) netruns and the campaign rules run on.
+static func _make_context() -> GameContext:
+	return GameContext.new(ContentRegistry.config, ContentLookup.new().add_registry(ContentRegistry))

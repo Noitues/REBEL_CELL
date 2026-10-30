@@ -23,7 +23,8 @@ extends Resource
 @export var slice_pick: RC.SlicePick = RC.SlicePick.UNDER_POINTER
 ## 0 = instant or permanent.
 @export var duration_turns: int = 0
-## Only used when type is CUSTOM (rule-breaking behaviour lives in code).
+## Only used when type is CUSTOM (rule-breaking behaviour lived in code). v2 port S10: the wheel handlers are deleted, so
+## a CUSTOM effect with no handler is valid content (no Shifting Waves rule reads it).
 @export var custom_handler: Script
 ## The Undock keyword (designer 2026-10-18, Q7): satellites and drones are fixed to their slice,
 ## and only an effect carrying this keyword may move one (its slice or its mini-wheel).
@@ -40,8 +41,6 @@ func validate(stack_cap: int = 0) -> PackedStringArray:
 		errors.append("NUDGE must target OUTER or INNER ring.")
 	if type == RC.EffectType.APPLY_STATUS and status == RC.Status.NONE:
 		errors.append("APPLY_STATUS needs a status.")
-	if type == RC.EffectType.CUSTOM and custom_handler == null:
-		errors.append("CUSTOM effect needs a custom_handler script.")
 	if (type == RC.EffectType.LOCK_NUDGE or type == RC.EffectType.LOCK_RESPIN) and amount < 1:
 		errors.append("lock_turns_lt_1: %s lasts %d turns; at least 1." % [RC.EffectType.keys()[type], amount])
 	errors.append_array(amount_mode_errors())

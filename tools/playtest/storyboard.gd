@@ -134,42 +134,7 @@ func _run() -> void:
 	await _settle(2)
 	net.start_run(1)
 	await _shot("route", "A run: choosing where to go next.")
-	net.enter_node(RunManager.netrun.available_nodes()[0])
-	# The route move plays first (Animation pass ANIM-5), then the fight opens: wait for it.
-	for i in FIGHT_WAIT_FRAMES:
-		if net.combat_scene != null:
-			break
-		await get_tree().process_frame
-	await _settle(4)
-	var combat: Control = net.combat_scene
-	if combat == null:
-		push_error("storyboard: the fight never opened")
-	if combat != null:
-		await _shot("fight", "A fight starts.")
-		combat._preview_card(0)
-		await _shot("fight_card_hover", "The mouse is over the first card in the hand.")
-		for i in combat.engine.state().hand.size():
-			if CardTargeting.options(combat.engine.resolver, combat.engine.state(), i).size() > 1:
-				combat.select_card(i)
-				await _shot("fight_aiming", "A card was clicked and is waiting to be aimed.")
-				combat.cancel_selection()
-				break
-		combat.nudge_wheel(&"player", 1)
-		await _shot("fight_after_nudge", "The player clicked the right arrow above their wheel once.")
-		combat.end_turn()
-		await _shot("fight_resolving", "The player pressed SEND IT once; the turn is still playing out.")
-		for i in FIGHT_WAIT_FRAMES:
-			if not combat.motion_busy():
-				break
-			await get_tree().process_frame
-		await _shot("fight_after_send_it", "The same turn after it has finished playing out.")
-		# Spend RAM the honest way (respins) until the next one is refused.
-		for i in 8:
-			if combat.engine.state().ram < combat.engine.resolver.config.respin_ram_cost:
-				break
-			combat.respin()
-		combat.respin()
-		await _shot("fight_refused", "The player tried to respin with no RAM.")
+	# v2 port S10: the wheel fight shots are gone with the wheel (a Shifting Waves fight plays on its own scene).
 	# 5. The shop, an event and a reward.
 	RunManager.netrun.run.cycles = 120
 	RunManager.netrun._open_shop()

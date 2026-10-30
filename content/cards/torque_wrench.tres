@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data/card_data.gd" id="main_script"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="e1"]
-[ext_resource type="Script" path="res://scripts/core/handlers/calibrate_handler.gd" id="e2"]
 
 [sub_resource type="Resource" id="fx_spin"]
 script = ExtResource("e1")
@@ -16,7 +15,6 @@ script = ExtResource("e1")
 type = 24
 target = 0
 amount = 1
-custom_handler = ExtResource("e2")
 
 [resource]
 script = ExtResource("main_script")

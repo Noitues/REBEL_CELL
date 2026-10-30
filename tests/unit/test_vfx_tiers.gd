@@ -154,7 +154,7 @@ func test_every_shake_fits_its_tier() -> void:
 	# ART-0 audit E1 (ART_BIBLE v2 5.3): Motion.shake holds every shake to its tier, and the
 	# shipped amplitudes already fit, so the clamp changes nothing on screen.
 	var ids := _shake_ids()
-	for id in [&"hit_shake", &"heat_letters_shake", &"precision_weak"]:
+	for id in [&"heat_letters_shake"]:  # v2 port S10: hit_shake and precision_weak left with the combat scene
 		assert_true(ids.has(id), "%s is shaken through Motion.shake" % id)
 	for id in ids:
 		assert_true(Motion.has(id), "%s is in the table" % id)
@@ -338,14 +338,6 @@ func test_a_disc_flash_is_held_to_its_tier_and_limited() -> void:
 	var tier := VfxTier.of(&"victory_flash")
 	assert_true(float(discs[0]["alpha"]) <= VfxTier.MAX_FLASH_ALPHA[tier] + 0.0001, "the VICTORY disc is held to its tier's alpha")
 	layer.clear()
-
-
-func test_the_combat_scene_flashes_its_wheels_not_the_screen() -> void:
-	var src := FileAccess.get_file_as_string("res://scripts/ui/combat_scene.gd")
-	assert_false(src.contains("Fx.flash("), "no full-screen flash left in combat")
-	assert_true(src.contains("wheel_burst(view.global_center(), view.disc_radius(), CombatFxLayer.BURST_PERFECT)"), "Perfect bursts on its wheel")
-	# ART-2 2C: and its orange bits stream from the crossed phase pip (the HP ring spot).
-	assert_true(src.contains("CombatFxLayer.BURST_PHASE, hue, bv.hp_ring_spot())"), "a phase bursts on the boss's wheel in its corp hue")
 
 
 # --- Raid FX ------------------------------------------------------------------------------------

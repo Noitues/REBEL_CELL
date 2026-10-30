@@ -231,10 +231,10 @@ static func max_tier_for(op: OperativeState, class_data: ClassData) -> int:
 	return tier
 
 
-## Whether a completed netrun at `tier` raises `op`'s Rank. v1 campaigns: always. v2 (GDD 5.3): only a clear at the
-## operative's highest open tier (Rank 0 / 1 / 2 / 3 -> T1 / T2 / T3 / T4); a lower-tier clear does not count.
-static func clear_counts_for_rank(campaign: CampaignState, op: OperativeState, class_data: ClassData, tier: int) -> bool:
-	if not campaign.is_v2() or class_data == null:
+## Whether a completed netrun at `tier` raises `op`'s Rank (GDD 5.3): only a clear at the operative's highest open tier
+## (Rank 0 / 1 / 2 / 3 -> T1 / T2 / T3 / T4); a lower-tier clear does not count.
+static func clear_counts_for_rank(_campaign: CampaignState, op: OperativeState, class_data: ClassData, tier: int) -> bool:
+	if class_data == null:
 		return true
 	return tier >= max_tier_for(op, class_data)
 
@@ -272,9 +272,9 @@ static func launch_error(campaign: CampaignState, corp: CorporationData, config:
 
 
 ## v2 port S7 (GDD 5.4): why `op` cannot run a netrun now ("" when it can): on post until the next raid closes, or
-## wounded (sits out the next netrun). v1 campaigns have neither.
-static func busy_error(campaign: CampaignState, op: OperativeState) -> String:
-	if not campaign.is_v2() or op == null:
+## wounded (sits out the next netrun).
+static func busy_error(_campaign: CampaignState, op: OperativeState) -> String:
+	if op == null:
 		return ""
 	if op.on_post:
 		return "%s is on post until the next raid closes." % op.name
@@ -887,7 +887,7 @@ static func available_classes(profile: ProfileState, lookup: ContentLookup) -> A
 ## v2 port S7: in a v2 campaign the emergency price also holds when every living operative is on post or wounded (no
 ## netrun could run, and a post only ends with a raid that needs a netrun: the campaign would stall).
 static func rookie_price(campaign: CampaignState, config: CampaignConfigData) -> int:
-	var stalled := campaign.living_operatives().is_empty() or (campaign.is_v2() and ready_operatives(campaign).is_empty())
+	var stalled := campaign.living_operatives().is_empty() or ready_operatives(campaign).is_empty()
 	return mini(config.rookie_cost, config.emergency_rookie_cost) if stalled else config.rookie_cost
 
 
@@ -924,13 +924,12 @@ static func station(campaign: CampaignState, lookup: ContentLookup, op_id: Strin
 	if locked != "" and stationed_site(campaign, op_id) != site_id:
 		events.append({"type": "refused", "text": locked})
 		return events
-	if campaign.is_v2() and op.wounded:
+	if op.wounded:
 		events.append({"type": "refused", "text": "%s is wounded and sits out until the next netrun closes." % op.name})
 		return events
 	recall(campaign, op_id)
 	campaign.grid.site(site_id)["stationed"] = String(op_id)
-	if campaign.is_v2():
-		op.on_post = true  # GDD 5.4: on post until the next raid closes
+	op.on_post = true  # GDD 5.4: on post until the next raid closes
 	events.append({"type": "stationed", "operative": op_id, "site": site_id, "text": "%s is stationed on %s." % [op.name, site_id]})
 	return events
 
@@ -980,12 +979,12 @@ static func ring_segment_options(op: OperativeState, cls: ClassData) -> Array[St
 ## v2 port S7 (GDD 5.4): why `op_id` cannot leave its post now ("" when it can): on post until the next raid closes.
 static func recall_error(campaign: CampaignState, op_id: StringName) -> String:
 	var op := campaign.get_operative(op_id)
-	if campaign.is_v2() and op != null and op.alive and op.on_post:
+	if op != null and op.alive and op.on_post:
 		return "%s is on post until the next raid closes." % op.name
 	return ""
 
 
-## Takes `op_id` off its post. v2: refused (nothing changes) while it is on post (`recall_error`).
+## Takes `op_id` off its post: refused (nothing changes) while it is on post (`recall_error`).
 static func recall(campaign: CampaignState, op_id: StringName) -> void:
 	if campaign.grid == null:  # a netrun-only campaign has no Grid
 		return
@@ -997,11 +996,9 @@ static func recall(campaign: CampaignState, op_id: StringName) -> void:
 
 
 ## v2 port S7 (GDD 5.4): a raid closed: on a clean defense every operative still stationed gains +1 Rank, and every post
-## ends (a stationed operative may now be recalled; it stays stationed until moved). v1 campaigns: nothing. Returns events.
+## ends (a stationed operative may now be recalled; it stays stationed until moved). Returns events.
 static func close_posts(campaign: CampaignState, clean: bool) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if not campaign.is_v2():
-		return events
 	for o in campaign.living_operatives():
 		if clean and stationed_site(campaign, o.id) != &"":
 			o.rank += 1
@@ -1012,9 +1009,9 @@ static func close_posts(campaign: CampaignState, clean: bool) -> Array[Dictionar
 
 
 ## v2 port S7 (GDD 5.3): how many rank-up picks `op` is owed (the ranks of config rank_pick_ranks reached, less the picks
-## made). Always 0 in a v1 campaign.
-static func rank_picks_due(campaign: CampaignState, config: CampaignConfigData, op: OperativeState) -> int:
-	if not campaign.is_v2() or op == null or not op.alive:
+## made).
+static func rank_picks_due(_campaign: CampaignState, config: CampaignConfigData, op: OperativeState) -> int:
+	if op == null or not op.alive:
 		return 0
 	var reached := 0
 	for r in config.rank_pick_ranks:
@@ -1086,33 +1083,15 @@ static func heat_purchase_price(campaign: CampaignState, config: CampaignConfigD
 	return config.heat_purchase_cost + config.heat_purchase_increment * campaign.heat_purchases
 
 
-## W3-GRID (C3): why Heat Scrub is unavailable now ("" when it can be bought). A v2 campaign has no Heat purchase (COOL is
-## cut, GDD 7.5 / M10).
-static func scrub_error(campaign: CampaignState, config: CampaignConfigData) -> String:
-	if campaign.is_v2():
-		return "Buying Heat down is cut: clean defenses and Heat Sites lower Heat."
-	var price := heat_purchase_price(campaign, config)
-	if campaign.heat <= 0:
-		return "Heat is already 0: there is nothing to scrub."
-	if campaign.schematics < price:
-		return "Not enough Schematics (%d needed, %d held)." % [price, campaign.schematics]
-	return ""
+## W3-GRID (C3): why Heat Scrub is unavailable: there is no Heat purchase (COOL is cut, GDD 7.5 / M10).
+static func scrub_error(_campaign: CampaignState, _config: CampaignConfigData) -> String:
+	return "Buying Heat down is cut: clean defenses and Heat Sites lower Heat."
 
 
-## Buys -heat_purchase_amount Heat (GDD 11.4: 25 Schematics, +10 per purchase).
-static func buy_heat_reduction(campaign: CampaignState, config: CampaignConfigData) -> Array[Dictionary]:
+## Heat cannot be bought down (GDD 7.5, M10: COOL is cut): always refused, nothing changes.
+static func buy_heat_reduction(_campaign: CampaignState, _config: CampaignConfigData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if campaign.is_v2():  # GDD 7.5 (M10): COOL is cut from v2
-		events.append({"type": "refused", "text": "Buying Heat down is cut."})
-		return events
-	var price := heat_purchase_price(campaign, config)
-	if campaign.schematics < price:
-		events.append({"type": "refused", "text": "Not enough Schematics (%d needed)." % price})
-		return events
-	campaign.schematics -= price
-	campaign.heat_purchases += 1
-	events.append({"type": "purchase", "price": price, "text": "Paid %d Schematics to scrub Heat." % price})
-	events.append_array(HeatRules.add_heat(campaign, -config.heat_purchase_amount, config, "Heat purchase"))
+	events.append({"type": "refused", "text": "Buying Heat down is cut."})
 	return events
 
 

@@ -8,9 +8,6 @@
 		"font_size_assign"
 	],
 	"files": {
-		"res://scripts/ui/combat_scene.gd": {
-			"font_const": 1
-		},
 		"res://scripts/ui/hq_scene.gd": {
 			"color": 1
 		},
@@ -110,11 +107,6 @@
 		},
 		"res://scripts/ui/kit/zine_panel.gd": {
 			"draw_size": 1
-		},
-		"res://scripts/ui/wheel_view.gd": {
-			"color": 3,
-			"draw_size": 2,
-			"font_const": 2
 		}
 	}
 }

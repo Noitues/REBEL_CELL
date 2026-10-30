@@ -254,16 +254,10 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var dispatch_drift_late: int = 6
 ## Rookie price when no operative is alive (decision 2026-09-24): the cell can always rebuild.
 @export var emergency_rookie_cost: int = 0
-## ART-0 S0 (ruling 5): where saves and replays go. A run from source saves in the project's
-## own git-ignored folder, an exported build in the user folder; finished combats write a
-## replay into `replay_subdir` of the save folder when `write_replays` (source runs only).
+## ART-0 S0 (ruling 5): where saves go. A run from source saves in the project's own git-ignored folder, an exported
+## build in the user folder. (v2 port S10: the wheel's combat replays and their keys are gone.)
 @export var save_dir_source: String = "res://saves"
 @export var save_dir_export: String = "user://saves"
-@export var replay_subdir: String = "replays"
-@export var write_replays: bool = true
-## ART-0 audit B4: the most replay files the replay folder keeps; writing one more deletes
-## the oldest (storyboard, demo and harness runs would pile them up). 0 = no cap.
-@export var max_replays: int = 50
 @export_group("Corp theme")
 ## Plan 2 WH-02 (REPLAN 2026-10-19 A 2.4): the W2 corporation themes' numbers, one section,
 ## keys and defaults from the WH-01 tables (docs/handoff/plan2/drafts/themes/tables/). WH-02
@@ -945,8 +939,7 @@ func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	_validate_tier_tables(errors)
 	errors.append_array(config_errors())  # N9
-	if max_replays < 0:
-		errors.append("max_replays must be >= 0 (0 = no cap).")
+
 	_validate_city_gen(errors)
 	for arr in [rack_heat_by_tier, rack_schematics_by_tier]:
 		if arr.size() != 4:
@@ -1190,9 +1183,7 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export var adjuster_router_cycle: int = 3
 
 @export_group("Game v2 netrun (S5)")
-## v2 port S5: the fight model RunManager launches netruns with (&"waves"; &"wheel" is the v1 wheel, kept behind the
-## NetrunSession seam for the old tests until S10 deletes it).
-@export var netrun_combat_model: StringName = &"wheel"
+
 ## v2 port S5: the v2 class a Waves netrun plays (the vertical has the Breaker only).
 @export var waves_class_path: String = "res://content/classes/breaker_v2.tres"
 ## GDD 2.11: MEND, a star's small reward: this much run HP at once, at most `star_mend_per_fight` per fight.
@@ -1244,8 +1235,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 	for n in adjuster_router_share_by_band:
 		if n < 0 or n > adjuster_router_cycle:
 			errors.append("adjuster_router_share_by_band entries must be 0..adjuster_router_cycle.")
-	if not [&"wheel", &"waves"].has(netrun_combat_model) or waves_class_path == "":
-		errors.append("netrun_combat_model must be wheel or waves, and waves_class_path set.")
+	if waves_class_path == "":
+		errors.append("waves_class_path must be set (the v2 class netruns play).")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():
 		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
 	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:

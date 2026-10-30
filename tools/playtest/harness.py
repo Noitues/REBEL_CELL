@@ -401,7 +401,7 @@ class Tester:
         self.combat_escalation = bool(a.combat_escalation)
         rules = games.rules_text(RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, ""), self.game)
         # The shared playbook was learned on the wheel game: a v2 tester starts without it until v2 sessions fill one.
-        playbook = playbook_text(tier["playbook"]) if self.game == games.DEFAULT_GAME else ""
+        playbook = playbook_text(tier["playbook"]) if self.game == games.V1_GAME else ""
         self.system = [{"type": "text", "text": rules + "\n\n# Your brief\n\n" + self.persona + coaching
                         + playbook, "cache_control": {"type": "ephemeral"}}]
         self.session = bb.Session(self.dir)

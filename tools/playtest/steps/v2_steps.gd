@@ -41,7 +41,6 @@ func _ready() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.combat_model = &"waves"
 	RunManager.focus_corp_override = &"solace"
 	AudioDirector.muted = true
 	await _run("H1", _h1)
@@ -56,7 +55,6 @@ func _ready() -> void:
 	f.store_string(JSON.stringify({"steps": steps}, "  "))
 	f.close()
 	RunManager.delete_save()
-	RunManager.combat_model = &""
 	RunManager.focus_corp_override = &""
 	get_tree().quit()
 
@@ -225,13 +223,12 @@ func _n5() -> void:
 func _h1() -> void:
 	_begin("H1", "HQ", "Title's New campaign path (a v2 Solace campaign), the HQ opens",
 		"The HQ shows two Breakers, 20 Schematics and home at 50.")
-	RunManager.next_campaign_model = &"waves"
 	var hq: Control = await _mount(HQ)
 	hq.new_campaign(SEED)
 	hq.show_hq()
 	await _frames(3)
 	var c := RunManager.campaign
-	_fact("is_v2", c.is_v2())
+	_fact("is_v2", not CampaignState.is_old_version(c.to_dict()))
 	_fact("operatives", c.living_operatives().size())
 	_fact("schematics", c.schematics)
 	_fact("home_max", c.grid.home_max_integrity)
@@ -244,7 +241,6 @@ func _r1() -> void:
 	_begin("R1", "Raid", "Story raid after netrun 1: DECAY, DRAW, PLAN, FORECAST, RESPONSE, resolve (the screen's own methods)",
 		"The raid shows the lines, the sentries and the outcome tier; the aftermath follows.")
 	RunManager.reset()
-	RunManager.next_campaign_model = &"waves"
 	RunManager.new_campaign(SEED, &"solace")
 	var c := RunManager.campaign
 	c.runs_completed += 1

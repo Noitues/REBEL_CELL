@@ -138,11 +138,11 @@ static func null_wheel(passive_resistance: int = 0, p_hub: HubCoreData = null, p
 
 
 ## Resolver over the real content registry plus any custom resources.
-static func resolver(custom: Array = []) -> CombatResolver:
+static func resolver(custom: Array = []) -> GameContext:
 	var lookup := ContentLookup.new().add_registry(ContentRegistry)
 	for res in custom:
 		lookup.add(res)
-	return CombatResolver.new(config(), lookup)
+	return GameContext.new(config(), lookup)
 
 
 static func rng(seed: int) -> RandomNumberGenerator:
@@ -150,30 +150,3 @@ static func rng(seed: int) -> RandomNumberGenerator:
 	r.seed = seed
 	return r
 
-
-## Parks pointer `pointer_index` of `c` on slice `slot` at `offset` ticks from its centre.
-static func land(c: CombatantState, slot: int, offset: int = 0, pointer_index: int = 0) -> void:
-	# N12: an equal wheel keeps the legacy centre (slot * 30 / count); an uneven one its centre tick.
-	var centre := slot * WheelMath.ticks_per_slice(c.wheel.slice_count) if WheelMath.is_uniform(c.wheel.layout()) else c.wheel.slot_center_tick(slot)
-	c.wheel.rotation = centre + offset - c.wheel.pointer_ticks[pointer_index]
-
-
-## Parks the inner ring so `segment_index` sits under pointer `pointer_index`.
-static func land_inner(c: CombatantState, segment_index: int, pointer_index: int = 0) -> void:
-	c.wheel.inner_rotation = segment_index * RC.TICKS_PER_RING_SEGMENT - c.wheel.pointer_ticks[pointer_index]
-
-
-static func events_of(result: CombatResult, type: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for e in result.events:
-		if e.get("type", "") == type:
-			out.append(e)
-	return out
-
-
-static func index_of_event(result: CombatResult, type: String, key: String = "", value: Variant = null) -> int:
-	for i in result.events.size():
-		var e := result.events[i]
-		if e.get("type", "") == type and (key == "" or e.get(key) == value):
-			return i
-	return -1

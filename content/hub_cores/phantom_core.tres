@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data/hub_core_data.gd" id="main_script"]
 [ext_resource type="Script" path="res://scripts/data/triggered_effect_data.gd" id="e1"]
-[ext_resource type="Script" path="res://scripts/core/handlers/calibrate_handler.gd" id="e2"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="e3"]
 
 ; Phantom Core: Ghost alternative (decision 2026-09-24). The turn-start nudge reuses the Calibrate handler.
@@ -12,7 +11,6 @@ script = ExtResource("e3")
 type = 24
 target = 0
 amount = 1
-custom_handler = ExtResource("e2")
 
 [sub_resource type="Resource" id="te_nudge"]
 script = ExtResource("e1")

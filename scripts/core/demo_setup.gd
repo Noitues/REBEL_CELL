@@ -79,18 +79,6 @@ static func set_rank(op: OperativeState, rank: int) -> void:
 		op.rank = rank
 
 
-## The combat end demo: the side that should lose ("win": the first enemy, else the
-## operative) is left one hit from 0 on the live fight state.
-static func one_hit_from_end(st: CombatState, win: bool) -> void:
-	if st == null:
-		return
-	if win:
-		if not st.enemies.is_empty():
-			st.enemies[0].hp = 1
-	elif st.player != null:
-		st.player.hp = 1
-
-
 # --- ANIM-R6 C16 (the HQ's dev flags) ---------------------------------------------------------
 
 ## The campaign's roster becomes one operative of each of `classes` (`--demo-classes`).

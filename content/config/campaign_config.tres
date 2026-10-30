@@ -493,9 +493,6 @@ rebel_cell_unlock_ice = 10
 new_corp_ice_offset = 5
 save_dir_source = "res://saves"
 save_dir_export = "user://saves"
-replay_subdir = "replays"
-write_replays = true
-max_replays = 50
 city_gen_edge_lots = 6
 city_gen_coast_clear = 4
 city_gen_aim_step_deg = 15.0
@@ -640,7 +637,6 @@ run_hp = 30
 adjuster_router_share_by_band = PackedInt32Array(1, 1, 2, 3, 3)
 adjuster_router_cycle = 3
 ; ---- Game v2 netrun (S5): fight model, v2 class, MEND, final Rack danger, Elite defense-card choice (GDD v2 2.11, 4.2) ----
-netrun_combat_model = &"wheel"
 waves_class_path = "res://content/classes/breaker_v2.tres"
 star_mend_run_hp = 2
 star_mend_per_fight = 1

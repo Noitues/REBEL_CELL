@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/data/hub_core_data.gd" id="main_script"]
 [ext_resource type="Script" path="res://scripts/data/triggered_effect_data.gd" id="e1"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="e2"]
-[ext_resource type="Script" path="res://scripts/core/handlers/parasite_handler.gd" id="e3"]
 [ext_resource type="Resource" path="res://content/enemies/botnet_drone.tres" id="e4"]
 
 ; Swarm Core (GDD 5.2).
@@ -18,7 +17,6 @@ multiplier = 0.5
 script = ExtResource("e2")
 type = 24
 target = 3
-custom_handler = ExtResource("e3")
 
 [sub_resource type="Resource" id="hook"]
 script = ExtResource("e1")

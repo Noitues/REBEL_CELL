@@ -1078,7 +1078,6 @@ func new_in_slot(slot: String) -> void:
 		return
 	RunManager.save_slot = slot
 	RunManager.reset()
-	RunManager.next_campaign_model = NetrunWaves.MODEL_WAVES  # v2 port S7: the title's New campaign is a v2 campaign
 	# D-UX5: building the HQ takes about a second; say so at once, and let the overlay draw before the scene loads.
 	show_loading()
 	await get_tree().process_frame
@@ -1133,6 +1132,14 @@ func load_slot(slot: String) -> void:
 			RunManager.change_scene(RunManager.HQ_SCENE)
 	else:
 		show_slots()
+		if RunManager.resume_error != "":
+			show_old_save_notice()
+
+
+## v2 port S10: a save from the old (wheel) version is refused with a clear notice (one OK, nothing is loaded or changed).
+func show_old_save_notice() -> void:
+	var d := ConfirmDialog.new(tr(RunManager.OLD_SAVE_ERROR), "OK", "BACK", tr("OLD SAVE")) # TR
+	_open_confirm(d, func() -> void: pass)
 
 
 ## The delete-slot confirm: the round 33 abandon dialog (AbandonDialog) with the slot's costs.

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data/card_data.gd" id="main_script"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="e1"]
-[ext_resource type="Script" path="res://scripts/core/handlers/calibrate_handler.gd" id="e2"]
 
 ; Shared card (M7 pool, decision 2026-09-24).
 
@@ -11,7 +10,6 @@ script = ExtResource("e1")
 type = 24
 target = 0
 amount = 3
-custom_handler = ExtResource("e2")
 
 [resource]
 script = ExtResource("main_script")

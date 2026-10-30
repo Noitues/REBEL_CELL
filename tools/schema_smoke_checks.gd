@@ -7,7 +7,7 @@ extends RefCounted
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
-		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
+		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
 		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
 
 
@@ -432,7 +432,7 @@ func _n22_normal_pool() -> int:
 
 
 ## Plan 2 N21 (rulings Q16, Q31): the config's per-class resistance ranges; a normal at 3 and
-## a boss at 4 are refused by name; CombatantState.resistance_gain survives a save round trip.
+## a boss at 4 are refused by name (v2 port S10: the wheel's CombatantState round trip is gone).
 func _n21_resistance() -> int:
 	var fails := 0
 	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
@@ -440,10 +440,6 @@ func _n21_resistance() -> int:
 	if cfg.resistance_min_by_class != PackedInt32Array([1, 3, 3, 5]) or cfg.resistance_max_by_class != PackedInt32Array([2, 4, 4, 6]): fails += 1
 	var n := EnemyData.new(); n.id = &"smoke_res"; n.wheel = WheelData.new(); n.wheel.passive_resistance = 3
 	if not ",".join(n.validate(cfg)).contains("resistance_out_of_range"): fails += 1
-	var c := CombatantState.new(); c.resistance_gain = 2
-	var back := CombatantState.from_dict(c.to_dict())
-	print("N21 resistance_gain round trip (expect 2): ", back.resistance_gain)
-	if back.resistance_gain != 2 or CombatantState.new().to_dict().has("resistance_gain"): fails += 1
 	return fails
 
 func _n4_enrage() -> int:
@@ -507,30 +503,6 @@ func _n1_amount_mode() -> int:
 	var back: SliceData = load("user://smoke_amount_mode.tres")
 	print("N1 slice save=", err, " mode ", back.amount_mode if back != null else -1)
 	if err != OK or back == null or back.amount_mode != RC.AmountMode.PERCENT or back.validate().size() != 0: fails += 1
-	return fails
-
-
-## Tooling 1 T2: HeuristicStrategistConfigData (the playtest strategist's thresholds): the shipped
-## one validates; a 3-turn lookahead and an unknown HQ action are each refused; a save keeps its values.
-func _t2_heuristic_strategist() -> int:
-	var fails := 0
-	var shipped := HeuristicStrategistConfigData.shipped()
-	var se := shipped.validate() if shipped != null else PackedStringArray(["missing"])
-	print("T2 shipped heuristic strategist config errors (expect 0): ", se)
-	if se.size() != 0: fails += 1
-	var bad := HeuristicStrategistConfigData.new()
-	bad.lookahead_turns = 3
-	bad.hq_priority = ["scrub", "buy_everything"]
-	var be := bad.validate()
-	print("T2 bad heuristic strategist config errors (expect 2): ", be)
-	if be.size() != 2: fails += 1
-	var t := HeuristicStrategistConfigData.new()
-	t.breach_max_heat = 7
-	t.hq_priority = ["recruit", "scrub"]
-	var err := ResourceSaver.save(t, "user://smoke_heuristic_strategist.tres")
-	var back: HeuristicStrategistConfigData = load("user://smoke_heuristic_strategist.tres")
-	print("T2 heuristic strategist config save=", err, " breach_max_heat ", back.breach_max_heat if back != null else -1)
-	if err != OK or back == null or back.breach_max_heat != 7 or back.hq_priority != ["recruit", "scrub"] or back.validate().size() != 0: fails += 1
 	return fails
 
 
@@ -769,12 +741,6 @@ func _batch4() -> int:
 	var loaded: HubCoreData = load("user://smoke_hub.tres")
 	print("Hub save=", err, " drone=", loaded.drone.id, " max=", loaded.max_drones, " rank3 options=", r3.ring_segment_options.size())
 	if err != OK or loaded.drone == null or loaded.max_drones != 3: fails += 1
-	var w := WheelState.from_wheel_data(drone.wheel)
-	w.pending_pointer_ticks = PackedInt32Array([5, 20])
-	var back := WheelState.from_dict(w.to_dict())
-	print("WheelState pending pointers round trip: ", back.pending_pointer_ticks)
-	if back.pending_pointer_ticks != PackedInt32Array([5, 20]): fails += 1
-	if not back.apply_pending_pointers() or back.pointer_ticks != PackedInt32Array([5, 20]): fails += 1
 	return fails + _batch5()
 
 
@@ -840,10 +806,6 @@ func _m6() -> int:
 	var rb := RunState.from_dict(r.to_dict())
 	print("RunState drones round trip: ", rb.drones)
 	if rb.drones.size() != 1 or int(rb.drones[0]["hp"]) != 4: fails += 1
-	var w := WheelState.new(); w.respin_skipped = true
-	var wb := WheelState.from_dict(w.to_dict())
-	print("WheelState respin_skipped round trip: ", wb.respin_skipped)
-	if not wb.respin_skipped: fails += 1
 	return fails + _m8()
 
 
@@ -1049,16 +1011,11 @@ func _art0() -> int:
 	print("ART-0 D8: weak_multiplier ", cfg.weak_multiplier, " shipped ", shipped.weak_multiplier if shipped != null else -1.0, " tiers ", RC.PrecisionTier.keys())
 	if not names.has("weak_multiplier") or names.has("par" + "tial_multiplier") or not is_equal_approx(cfg.weak_multiplier, 0.5): fails += 1
 	if shipped == null or not is_equal_approx(shipped.weak_multiplier, 0.5) or RC.PrecisionTier.keys() != ["WEAK", "GOOD", "PERFECT"]: fails += 1
-	# ART-0 S0: the save locations and the replay switch (CampaignConfigData).
-	print("ART-0 S0: saves ", cfg.save_dir_source, " / ", cfg.save_dir_export, " replays ", cfg.replay_subdir, " on ", cfg.write_replays)
-	if cfg.save_dir_source != "res://saves" or cfg.save_dir_export != "user://saves" or cfg.replay_subdir != "replays" or not cfg.write_replays: fails += 1
-	if shipped == null or shipped.save_dir_source != cfg.save_dir_source or shipped.save_dir_export != cfg.save_dir_export or shipped.replay_subdir != cfg.replay_subdir or shipped.write_replays != cfg.write_replays: fails += 1
-	# ART-0 audit B4: the replay folder's cap (0 = none; negative is an error).
-	print("ART-0 audit B4: max_replays ", cfg.max_replays, " shipped ", shipped.max_replays if shipped != null else -1)
-	if not names.has("max_replays") or cfg.max_replays != 50 or shipped == null or shipped.max_replays != 50: fails += 1
-	var neg := CampaignConfigData.new()
-	neg.max_replays = -1
-	if neg.validate().is_empty(): fails += 1
+	# ART-0 S0: the save locations (CampaignConfigData). v2 port S10: the wheel's replay keys are removed.
+	print("ART-0 S0: saves ", cfg.save_dir_source, " / ", cfg.save_dir_export)
+	if cfg.save_dir_source != "res://saves" or cfg.save_dir_export != "user://saves": fails += 1
+	if shipped == null or shipped.save_dir_source != cfg.save_dir_source or shipped.save_dir_export != cfg.save_dir_export: fails += 1
+	if names.has("replay_subdir") or names.has("write_replays") or names.has("max_replays"): fails += 1
 	# ART-0 B3: the slice programs SANDBOX / TROJAN / NULL; the config fields follow the words.
 	print("ART-0 B3: null_slice_overwrite_price ", cfg.null_slice_overwrite_price, " shipped ", shipped.null_slice_overwrite_price if shipped != null else -1,
 		" mirror_trojan_base ", cfg.mirror_trojan_base, " slices ", RC.SliceType.keys())
@@ -1531,10 +1488,8 @@ func _s7_hq_loop_config() -> int:
 	var p1c := CampaignConfigData.new()
 	p1c.core_raid_home_hit = 0
 	if p1c.validate().is_empty(): fails += 1
-	var camp := CampaignState.new()
-	if camp.to_dict().has("combat_model"): fails += 1
-	camp.combat_model = &"waves"
-	if not CampaignState.from_dict(camp.to_dict()).is_v2(): fails += 1
+	var camp := CampaignState.new()  # v2 port S10: every campaign saves the v2 marker; a dict without it is old
+	if CampaignState.is_old_version(camp.to_dict()) or not CampaignState.is_old_version({}): fails += 1
 	var o := OperativeState.new()
 	var od := o.to_dict()
 	if od.has("on_post") or od.has("wounded") or od.has("rank_picks"): fails += 1
@@ -1551,14 +1506,14 @@ func _s5_netrun_config() -> int:
 	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")
 	if c == null:
 		return 1
-	print("S5 netrun keys (expect wheel breaker_v2 2 1 [39,43] 3): ", c.netrun_combat_model, " ", c.waves_class_path.get_file(), " ",
+	print("S5 netrun keys (expect breaker_v2 2 1 [39,43] 3; S10: no netrun_combat_model): ", c.waves_class_path.get_file(), " ",
 		c.star_mend_run_hp, " ", c.star_mend_per_fight, " ", Array(c.final_rack_danger_cuts), " ", c.defense_card_choice_assets.size())
-	if c.netrun_combat_model != &"wheel" or c.star_mend_run_hp != 2 or c.star_mend_per_fight != 1 \
+	if "netrun_combat_model" in c or c.star_mend_run_hp != 2 or c.star_mend_per_fight != 1 \
 			or c.final_rack_danger_cuts != PackedInt32Array([39, 43]) or c.defense_card_choice_assets.size() != 3 \
 			or not (load(c.waves_class_path) is WavesClassData):
 		fails += 1
 	var bad := CampaignConfigData.new()
-	bad.netrun_combat_model = &"lanes"
+	bad.waves_class_path = ""
 	if bad.validate().is_empty(): fails += 1
 	var bad2 := CampaignConfigData.new()
 	bad2.final_rack_danger_cuts = PackedInt32Array([5])

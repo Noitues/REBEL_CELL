@@ -33,7 +33,6 @@ const ALLOWED := {
 	"scripts/autoload/fx.gd": [5, "SEMANTIC: the CONNECTING readout, its bar, the tier site and the lattice are the jack into the net (net / hack cyan)"],
 	"scripts/city3d/city_network_data.gd": [3, SEM_NET],
 	"scripts/ui/campaign_end/dossier_photo.gd": [1, SEM_WORLD],
-	"scripts/ui/combat_scene.gd": [1, SEM_PROTECT],
 	"scripts/ui/fx/heat_city.gd": [1, "SEMANTIC: the cool (negative Heat) blue of the city's Heat recolour"],
 	"scripts/ui/hq_scene.gd": [7, "SEMANTIC: Heat -/ Schematics / opens-one badges, map marks and the Site accent are data colours (net meaning)"],
 	"scripts/ui/kit/asset_icon.gd": [1, SEM_BADGE],
@@ -72,7 +71,6 @@ const ALLOWED := {
 	"scripts/ui/kit/zine_panel.gd": [1, "CHROME, routed: the glass's first colour; _draw_terminal re-values it through PaletteSkins.chrome"],
 	"scripts/ui/netrun_scene.gd": [7, "SEMANTIC: net-map nodes and edges, the result colour and chip tiles (net cyan); five more are the accent of a CrtWindow (loot, payout, clerk, info, the event RUN terminal), which routes it through the skin (CrtWindow.skin_accent, CrtTerminalPanel.accent)"],
 	"scripts/ui/kit/chrome/crt_window.gd": [1, "CHROME, routed: kind_for only compares the accent to pick the Cell's CRT kind, which follows the skin"],
-	"scripts/ui/wheel_view.gd": [15, SEM_PROTECT],  # B2: + FROZEN and LOCKDOWN as standing chips (status colour as data)
 }
 ## The kit's own definitions (not uses).
 const DEFINITIONS: Array[String] = ["scripts/ui/kit/palette.gd", "scripts/ui/kit/palette_skins.gd"]
