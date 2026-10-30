@@ -10343,3 +10343,20 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Side effects (not P0, measured): bare lots in the dense zone and buildings with no street frontage rise (corridors and pruned stubs open land). They are P1 inputs.
 - Open questions for the designer: (a) A2 roads running along the shore are treated as quays; moving them 1 lot inland needs a plan JSON change. (b) Solace Sites keep
   their lawn ring and have no street (A-069).
+
+## City layout P1 (art-pass branch art/city-layout-p1, 2026-10-29)
+- CITY_GEN_EVAL section 3 rules 5-12, behind `city_a2_*` config (script defaults off, shipped config on; schema smoke check `City layout P1`).
+  1. Street hierarchy: one global grid, arterials every 8-12 lots across all districts, local streets splitting each cell with a period of 4-6 lots that drifts by at most one per
+     cell; arterials carry the arterial traffic class. A ground lot with no street beside it merges with an east/south neighbour that has one (1 x 2 building).
+  2. Height field: smooth value noise over 8-lot blocks, the neighbouring territory's range blended across territory borders, a falloff from the Old City centre, a step-down beside
+     parks and water (none inside the Solace lawn), low breaks steered into 3-4% of the dense core (`CityLowRise` is the one definition; core = dense zone, 4+ lots from water and parks,
+     Solace excluded). The steering runs before the Solace pass so nothing outside Solace depends on its layout flag.
+  3. Waterfront and river: first lot from the sea / a river is a promenade / embankment park (bare lots in the band too), the next lots are low-rise; lone buildings within 8 lots of
+     the sea stay open; sprawl thins in 4 x 4 blocks; dense-zone open land (under decks, hillsides, given-back streets) is park, never bare; a one-lot park sliver between two streets is
+     built on (a service lane under a deck).
+  4. Ramp ends: the lot under a ramp end is a flagged street lot. 5. The corridor exemption shrank: a Site keeps a corridor building only when no ground lot outside the corridors lies
+     within `art_site_bid_reach_lots` of it (the view's wall skip list is empty on seeds 1 and 3).
+- Side effects in tests: building counts fell about 15% (merged and park-bounded blocks), so three "enough buildings" thresholds were lowered (test_m14_perf_far_lod, test_city_motion,
+  test_city3d_spike). Solace: a gate whose street lot is a Site lot is dropped, and pond points are clamped to 1.45 lots (both latent, exposed by the new grid). Neon kit: two bare sorts fixed earlier.
+- Open for the designer: the Solace lawn, the Site rule (Sites on A2 road / park lots, 773 over 25 seeds, none moved), and whether park strips under decks should be surface parking or yards (a new lot kind
+  the view would have to draw) instead of lawn.

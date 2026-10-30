@@ -140,6 +140,30 @@ static func open_kind(plan: CityPlan, cfg: CampaignConfigData, l: Vector2i) -> i
 	return CityA2Builder.K_BARE
 
 
+## The lots under both ends of every interchange ramp (the plan's own and the view's), inside `rect`, in plan order, no repeats.
+static func ramp_ends(plan: CityPlan, vcfg: CityConfig, rect: Rect2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if plan.a2 == null:
+		return out
+	var ras: CityA2Raster = plan.a2
+	var ends: Array[Vector2] = []
+	for ix: Dictionary in ras.a2.interchanges:
+		for rp: PackedVector2Array in ix["ramps"]:
+			if rp.size() >= 2:
+				ends.append(ras.lot_of(rp[0]))
+				ends.append(ras.lot_of(rp[rp.size() - 1]))
+	for cor: Dictionary in polylines(plan, vcfg):
+		if cor["class"] == &"ramp":
+			var pts: PackedVector2Array = cor["points"]
+			ends.append(pts[0])
+			ends.append(pts[pts.size() - 1])
+	for p in ends:
+		var l := Vector2i(floori(p.x), floori(p.y))
+		if rect.has_point(l) and not out.has(l):
+			out.append(l)
+	return out
+
+
 ## The lots of the plan's stations (rail, metro, hub, freight) inside `rect`, in plan order.
 static func station_lots(plan: CityPlan, rect: Rect2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []

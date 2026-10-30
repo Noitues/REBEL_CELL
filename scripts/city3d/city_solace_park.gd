@@ -50,6 +50,10 @@ static func build(lots: Dictionary, ras: CityA2Raster, cfg: CampaignConfigData, 
 	var out := {"lots": park_list, "outline": _outline(inside, city_seed, cfg), "paths": [], "ponds": [], "plinth": {}}
 	# Gates: park lots touching a street lot, spaced along the edge (by angle round the park's middle).
 	var gates := _gates(park_list, kind, R, centre, cfg.city_sol_gate_spacing)
+	# A gate whose street lot is a Site's lot is dropped: no stair or path ends on a Site (the street grid may put a Site on the border).
+	var site_lots: Dictionary = lots.get("sites", {})
+	if not site_lots.is_empty():
+		gates = gates.filter(func(g: Dictionary) -> bool: return not site_lots.has(Vector2i(g["street"])))
 	var avoid := {}
 	var paths: Array = []
 	var net := {}  # lot -> true, the lots a path already runs over
@@ -418,7 +422,7 @@ static func _ponds(park: Dictionary, paths: Array, centre: Vector2, r_l: float, 
 		var poly := PackedVector2Array()
 		for k in 14:
 			var a := TAU * float(k) / 14.0
-			var rr := r0 * (0.85 + 0.3 * CityMeshKit.hash01(SALT_POND + 2, int(c[2]) * 31 + k, int(c[1])))
+			var rr := minf(r0 * (0.85 + 0.3 * CityMeshKit.hash01(SALT_POND + 2, int(c[2]) * 31 + k, int(c[1]))), 1.45)  # stays inside the lot's 8 lawn neighbours
 			poly.append(at + Vector2(cos(a), sin(a)) * rr)
 		out.append({"centre": at, "points": poly})
 	return out

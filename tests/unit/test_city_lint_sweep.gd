@@ -42,7 +42,9 @@ func _write_report(by_seed: Dictionary, out_path: String) -> void:
 	assert_not_null(f, "report file %s opens" % out_path)
 	if f == null:
 		return
-	f.store_string(CityLintReport.markdown(by_seed, CityLintSweep.SEEDS, "City lint sweep", before))
+	var p1 := OS.get_environment("CITY_LINT_NOTES") == "p1"
+	f.store_string(CityLintReport.markdown(by_seed, CityLintSweep.SEEDS, "City lint sweep, after the P1 layout rules" if p1 else "City lint sweep", before,
+		CityLintReport.P1_NOTES if p1 else CityLintReport.P0_NOTES))
 	f.close()
 	var tj := FileAccess.open(out_path.get_basename() + "_totals.json", FileAccess.WRITE)
 	if tj != null:
