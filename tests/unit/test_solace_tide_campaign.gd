@@ -418,6 +418,27 @@ func test_the_raid_tag_is_what_the_close_queues() -> void:
 	assert_eq(c.pending_raids[0]["cadence"], "HEAT", "the tag was right")
 
 
+## GDD 3.3: the Grid's Firewall Relay and Proxy Relay nodes reach the raid as a fixed sentry (a type by spoke) and a home-hit cut; the
+## stationed operative's class card is dealt first.
+func test_the_grids_node_effects_and_station_cards_reach_the_raid_state() -> void:
+	var c := _campaign()
+	var owned := _own(c, 3)
+	c.grid.site(owned[0])["node_type"] = "firewall_relay"
+	c.grid.site(owned[1])["node_type"] = "proxy_relay"
+	var st := SolaceTideCampaign.load_state(c, _corp, _cfg)
+	assert_eq(st.relays.keys(), [owned[0]] as Array)
+	assert_true(SolaceTideRules.TYPES.has(st.relays[owned[0]]), "a fixed type D, N or E")
+	assert_eq(st.proxies, [owned[1]] as Array[StringName])
+	assert_true(st.station_cards.is_empty(), "nobody is stationed")
+	# an OK Relay blocks, a DOWN one does not
+	assert_eq(SolaceTideRules.launch(SolaceTideRules.make_ctx(SolaceTideCampaign.board_for(_corp, _cfg), st, _cfg,
+		{"known": [], "cands": [], "hunters": [], "real_a": 0, "hunter_real": 0}, [], 1), st, {"sentries": {}, "ghost": &""}).fixed.size(), 1)
+	c.grid.site(owned[0])["condition"] = GridState.Condition.DOWN
+	var down := SolaceTideCampaign.load_state(c, _corp, _cfg)
+	assert_eq(SolaceTideRules.launch(SolaceTideRules.make_ctx(SolaceTideCampaign.board_for(_corp, _cfg), down, _cfg,
+		{"known": [], "cands": [], "hunters": [], "real_a": 0, "hunter_real": 0}, [], 1), down, {"sentries": {}, "ghost": &""}).fixed.size(), 0)
+
+
 func test_a_dose_arrives_every_fourth_netrun_deaths_included() -> void:
 	var c := _campaign()
 	var tide := c.corp_theme.solace.tide

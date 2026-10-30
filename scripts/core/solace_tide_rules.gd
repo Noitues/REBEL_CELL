@@ -181,8 +181,8 @@ static func move_levels(st: SolaceTideState, old: int, new: int, levels: Array[i
 static func add_heat(st: SolaceTideState, delta: int, cfg: CampaignConfigData) -> bool:
 	var old := st.heat
 	st.heat = clampi(st.heat + delta, 0, cfg.heat_max)
-	if st.heat > old:
-		st.heat_gained += st.heat - old
+	if delta > 0:
+		st.heat_gained += delta  # gains count in full, even where the meter is capped
 	return not move_levels(st, old, st.heat, cfg.heat_band_levels(), cfg, true).is_empty()
 
 

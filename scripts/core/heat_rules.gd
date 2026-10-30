@@ -52,10 +52,10 @@ static func add_heat(campaign: CampaignState, delta: int, config: CampaignConfig
 	delta = scaled_delta(campaign, delta, config)
 	var applied := campaign.add_heat(delta, config)
 	var tide := campaign.corp_theme.solace.tide
-	if tide != null and applied != 0:
-		if applied > 0:
-			tide.heat_gained += applied
-		if not tide_levels_moved(campaign, before, campaign.heat, config, true).is_empty():
+	if tide != null:
+		if delta > 0:
+			tide.heat_gained += delta  # gains count in full, even where the meter is capped (GDD 7.1: "Heat gained")
+		if applied != 0 and not tide_levels_moved(campaign, before, campaign.heat, config, true).is_empty():
 			tide.heat_crossed = true
 	if applied == 0 and delta != 0:
 		events.append({"type": "heat", "amount": 0, "reason": reason, "before": before, "after": campaign.heat, "text": "Heat unchanged (%s) at %d." % [reason, campaign.heat]})

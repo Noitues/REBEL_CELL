@@ -137,7 +137,7 @@ def random_city(rng, idx):
 
 
 def make_case(rng, k):
-    idx = rng.randint(1, 12)
+    idx = rng.randint(2, 12)        # SPREAD and the fall rule run at the start of every raid after the first
     heat = rng.choice([0, 3, 10, 24, 25, 30, 49, 50, 60, 74, 75, 80, 99, 100])
     c = random_city(rng, idx)
     pre = snapshot(c, heat)

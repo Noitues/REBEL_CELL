@@ -236,7 +236,7 @@ func test_add_heat_queues_purge_on_a_crossing_while_armed_only() -> void:
 	assert_false(SolaceTideRules.add_heat(st, 3, _cfg), "100 is used up until Heat falls 10 below it")
 	assert_false(st.purge_queued)
 	assert_eq(st.heat, 100, "clamped to heat_max")
-	assert_eq(st.heat_gained, 5, "only the Heat that was added counts")
+	assert_eq(st.heat_gained, 8, "gains count in full, even where the meter is capped")
 
 
 func test_shift_bends_a_known_beam_and_a_card_response_costs_heat() -> void:
