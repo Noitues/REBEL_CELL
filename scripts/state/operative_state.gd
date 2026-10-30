@@ -20,6 +20,10 @@ var ring_segment_ids: Array[StringName] = []
 var alive: bool = true
 ## Netruns survived with this operative (informational; Rank is the rule value).
 var runs_completed: int = 0
+## v2 port S5: the Shifting Waves build (WavesCardData / WavesSliceData kinds). Empty = not yet on Waves; the first
+## Waves netrun fills them from the v2 class (NetrunWaves.init_operative). Absent from the dict while empty.
+var waves_deck: Array[StringName] = []
+var waves_tower: Array[StringName] = []
 
 
 static func from_class(class_data: ClassData, p_id: StringName, p_name: String = "") -> OperativeState:
@@ -79,7 +83,7 @@ func duplicate_state() -> OperativeState:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"id": String(id), "name": name, "class_id": String(class_id), "rank": rank,
 		"hp": hp, "max_hp": max_hp,
 		"deck": _strings(deck), "slot_slice_ids": _strings(slot_slice_ids),
@@ -87,6 +91,10 @@ func to_dict() -> Dictionary:
 		"ring_segment_ids": _strings(ring_segment_ids),
 		"alive": alive, "runs_completed": runs_completed,
 	}
+	if not waves_deck.is_empty() or not waves_tower.is_empty():
+		out["waves_deck"] = _strings(waves_deck)
+		out["waves_tower"] = _strings(waves_tower)
+	return out
 
 
 static func from_dict(d: Dictionary) -> OperativeState:
@@ -104,6 +112,8 @@ static func from_dict(d: Dictionary) -> OperativeState:
 	o.ring_segment_ids = _names(d.get("ring_segment_ids", []))
 	o.alive = bool(d.get("alive", true))
 	o.runs_completed = int(d.get("runs_completed", 0))
+	o.waves_deck = _names(d.get("waves_deck", []))
+	o.waves_tower = _names(d.get("waves_tower", []))
 	return o
 
 

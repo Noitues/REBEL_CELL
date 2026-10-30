@@ -6,8 +6,9 @@ extends RefCounted
 ## RAID = a mid-run raid interlude between map nodes (GDD 4.4, designer ruling 2026-09-24).
 ## RG-02/03: REST and WORKSHOP are the node pages of those kinds (appended, saved ints survive).
 enum Phase { MAP, COMBAT, REWARD, EVENT, SHOP, ENDED, RAID, REST, WORKSHOP }
-## ABORTED = the campaign ended (home server lost) during the run.
-enum Outcome { NONE, COMPLETED, DIED, ABORTED }
+## ABORTED = the campaign ended (home server lost) during the run. JACKED_OUT = the v2 jack out (GDD 4.2): the run
+## ended early by choice; build and banked kept, no clear, no Rank, no death Heat (appended, saved ints survive).
+enum Outcome { NONE, COMPLETED, DIED, ABORTED, JACKED_OUT }
 
 var run_seed: int = 0
 var tier: int = 1
@@ -79,6 +80,11 @@ var node_state: Dictionary = {}
 ## EV-02 hosts: a hub event session (kind "event") starts with Cycles bought from Schematics at the
 ## config ratio; this is that purse (the Cycles it opened with). 0 on every other run.
 var purse_cycles: int = 0
+## v2 port S5: the Shifting Waves netrun data (empty for a wheel run, so v1 runs hash as before). Keys: "model"
+## ("waves"), "adjuster_nodes" (Router ids the Adjuster runs), "final_seed" (the final Rack's fight seed, a string),
+## "danger" (its danger label index), "bugs" (Bug cards at launch), "fight" (the live fight, NetrunSession._waves_dict),
+## "guaranteed" (asset ids dealt first into the next raid), "doses" (unbanked star DOSEs), "mend_used" (this fight).
+var v2: Dictionary = {}
 
 
 func current_node() -> Dictionary:
@@ -134,6 +140,8 @@ func _raw_dict() -> Dictionary:
 		out["purse_cycles"] = purse_cycles
 	if exploit_building != &"":  # EX-11: absent for a street netrun
 		out["exploit_building"] = String(exploit_building)
+	if not v2.is_empty():  # v2 port S5: absent for a wheel run
+		out["v2"] = v2.duplicate(true)
 	return out
 
 
@@ -186,6 +194,7 @@ static func from_dict(d: Dictionary) -> RunState:
 	r.event_wheel = d.get("event_wheel", {}).duplicate(true)
 	r.closed_nodes = _names(d.get("closed_nodes", []))
 	r.revealed_nodes = _names(d.get("revealed_nodes", []))
+	r.v2 = d.get("v2", {}).duplicate(true)
 	return r
 
 

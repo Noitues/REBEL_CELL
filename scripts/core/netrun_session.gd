@@ -28,6 +28,12 @@ var corporation: CorporationData = null
 var run: RunState
 var streams: RngStreams
 var combat: CombatSession = null
+## v2 port S5 (the combat_model seam): the live Shifting Waves fight of a Waves netrun (null outside one), the rules
+## it runs on (made from the operative's build at the run's tier) and its own fight stream (saved with the fight).
+var waves: WavesSession = null
+var waves_rules: WavesRules = null
+var _waves_stream: RandomNumberGenerator = null
+var _waves_class: WavesClassData = null
 var last_events: Array[Dictionary] = []
 ## Tooling hook (tools/balance): called with (action, result, combat state) after every accepted combat
 ## action, before a finished fight is settled. Empty in the game; it observes and never changes state.
@@ -41,7 +47,10 @@ var _pools: Dictionary = {}
 ## complications queued on the campaign are consumed here (shop stock, elite frequency).
 ## EX-11: `building` (a kind from `CampaignRules.exploit_building_for`) plays the exploit building's graph instead of the
 ## generated map (stream `exploit_graph`; the `map` stream is not drawn).
-static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, tier: int, site_id: StringName, run_seed: int, corp: CorporationData = null, building: StringName = &"") -> NetrunSession:
+## v2 port S5: `model` is the fight seam (NetrunWaves.MODEL_*): &"waves" plays Shifting Waves fights on run HP
+## (config run_hp), marks the map (Adjuster flags, the final Rack's fixed lineup) and deals the INFECTED Bug cards;
+## the default &"wheel" is the v1 wheel, kept for the old tests until S10 deletes it.
+static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, tier: int, site_id: StringName, run_seed: int, corp: CorporationData = null, building: StringName = &"", model: StringName = NetrunWaves.MODEL_WHEEL) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -85,7 +94,10 @@ static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operati
 	p_campaign.runs_started += 1
 	s.last_events = [{"type": "run_start", "text": "Netrun started: %s, tier %d, seed %d." % [op.name, tier, run_seed]}]
 	s.last_events.append_array(left_post)
-	s._apply_bug_cards()
+	if model == NetrunWaves.MODEL_WAVES:
+		s._waves_begin()
+	else:
+		s._apply_bug_cards()
 	s._apply_boosts()
 	s._compiler_rack_bonus()
 	s._maybe_raid_interlude()
@@ -111,6 +123,8 @@ func node_heat(node_id: StringName) -> int:
 		return 0
 	var heat := int(node.get("heat", 0))
 	if int(node["type"]) == RC.InfilNodeType.SERVER_RACK:
+		if is_waves() and node_id != run.map.final_node_id():
+			return 0  # GDD 4.2: Rack Heat at the final Rack only
 		heat = _rack_heat_override(heat)
 	return HeatRules.scaled_delta(campaign, heat, config)
 
@@ -535,6 +549,7 @@ static func from_dict(p_resolver: CombatResolver, p_campaign: CampaignState, d: 
 	s.streams = RngStreams.from_dict(s.run.streams)
 	if not s.run.combat.is_empty():
 		s.combat = CombatSession.from_dict(p_resolver, s.run.combat)
+	s._waves_load()
 	return s
 
 
@@ -751,6 +766,9 @@ func _bind(p_resolver: CombatResolver, p_campaign: CampaignState) -> void:
 func _sync() -> void:
 	run.streams = streams.to_dict()
 	run.combat = combat.to_dict() if combat != null else {}
+	if waves != null:
+		run.v2["fight"]["session"] = waves.to_dict()
+		run.v2["fight"]["stream_state"] = str(_waves_stream.state)
 
 
 # --- Map -------------------------------------------------------------------------
@@ -841,12 +859,12 @@ func enter_node(node_id: StringName) -> Array[Dictionary]:
 # --- Combat ------------------------------------------------------------------------
 
 func in_combat() -> bool:
-	return run.phase == RunState.Phase.COMBAT and combat != null
+	return run.phase == RunState.Phase.COMBAT and (combat != null or waves != null)
 
 
 ## Forwards a player action to the live combat; settles the fight when it ends.
 func combat_action(action: CombatAction) -> CombatResult:
-	if not in_combat():
+	if not in_combat() or combat == null:
 		var r := CombatResult.new()
 		r.error = "Not in combat."
 		return r
@@ -863,7 +881,7 @@ func combat_action(action: CombatAction) -> CombatResult:
 
 
 func combat_rewind() -> CombatResult:
-	if not in_combat():
+	if not in_combat() or combat == null:
 		var r := CombatResult.new()
 		r.error = "Not in combat."
 		return r
@@ -876,6 +894,9 @@ func combat_rewind() -> CombatResult:
 ## elite nodes an elite, Routers a normal enemy; special runs force theirs.
 func _start_combat(elite: bool) -> void:
 	var final_rack := (run.kind == "netrun" and run.current_node_id == run.map.final_node_id()) or bool(run.current_node().get("mini_boss", false))
+	if is_waves():
+		_start_waves(NetrunWaves.fight_kind(run.current_node(), final_rack))
+		return
 	var setup := _combat_setup(elite, final_rack, streams.get_stream(&"combat"))
 	var enemy_id: StringName = setup["enemy_id"]
 	if not elite and not final_rack:
@@ -1117,9 +1138,14 @@ func _capture_rack() -> void:
 	run.racks_captured += 1
 	run.banked_assets.append_array(run.unbanked_assets)
 	run.unbanked_assets.clear()
+	if is_waves():
+		run.v2["banked_doses"] = int(run.v2.get("banked_doses", 0)) + int(run.v2.get("doses", 0))
+		run.v2["doses"] = 0
 	last_events.append({"type": "rack_captured", "schematics": schematics,
 		"text": "Server Rack captured: %d Schematics banked (%d total), assets banked." % [schematics, run.banked_schematics]})
 	var heat := config.rack_heat_by_tier[tier_index]
+	if is_waves() and run.current_node_id != run.map.final_node_id():
+		heat = 0  # GDD 4.2: the layer-4 Rack adds no Heat
 	var hooks := _run_daemon_hooks(RC.Trigger.ON_SERVER_RACK_CAPTURE)
 	for e in hooks:
 		if e.get("type", "") == "heat_override":
@@ -1219,8 +1245,19 @@ func _after_reward() -> void:
 func _grant(kind: String, id: StringName, slot: int) -> String:
 	match kind:
 		"card":
-			run.operative.deck.append(id)
+			if is_waves():
+				run.operative.waves_deck.append(id)
+			else:
+				run.operative.deck.append(id)
 			last_events.append({"type": "card_gained", "card": id, "text": "Added %s to the deck." % id})
+		"defense_card":
+			# GDD 4.2: the Elite / layer-4 Rack choice; the card is the campaign's at once and is dealt first into the
+			# next raid hand (SolaceTideCampaign.asset_banked guaranteed, when the run banks).
+			run.banked_assets.append(id)
+			var g: Array = run.v2.get("guaranteed", [])
+			g.append(String(id))
+			run.v2["guaranteed"] = g
+			last_events.append({"type": "defense_card_gained", "asset": id, "text": "Defense card for the campaign: %s (dealt first into the next raid)." % id})
 		"firmware":
 			var why := firmware_slot_error(id, slot)
 			if why != "":
@@ -1345,6 +1382,9 @@ func _start_event_fight(fight: EventFightData) -> void:
 		"win_heat": fight.win_heat, "win_firmware": fight.win_common_firmware}
 	if fight.win_daemon:  # additive: absent unless the fight pays a Daemon
 		run.event_fight["win_daemon"] = true
+	if is_waves():
+		_start_waves(NetrunWaves.KIND_ROUTER)  # S5: an event fight is a Router fight on Waves (no event combat mods yet)
+		return
 	var setup := _combat_setup(false, false, streams.get_stream(&"combat"), fight)
 	combat = _combat_from(setup)
 	run.phase = RunState.Phase.COMBAT
@@ -1727,6 +1767,9 @@ func _rescue_class(fallback: ClassData) -> ClassData:
 
 func _open_shop() -> void:
 	var rng := streams.get_stream(&"rewards")
+	if is_waves():
+		_open_waves_shop(rng)
+		return
 	var stock := {"cards": [], "card_prices": [], "firmware": [], "firmware_prices": [], "daemons": [], "daemon_prices": [], "slices": []}
 	var card_count := maxi(1, config.shop_card_stock + int(run.combat_overrides.get("shop_stock_delta", 0)))
 	_stock(stock, "cards", "card_prices", _card_pool(), card_count, config.card_price_range, rng)
@@ -1770,6 +1813,8 @@ func card_removal_price() -> int:
 
 
 func slice_overwrite_price(slot: int) -> int:
+	if is_waves():
+		return roundi(config.slice_overwrite_price * _price_scale())
 	var slice := lookup.get_content(run.operative.slot_slice_ids[slot]) as SliceData
 	var base := config.null_slice_overwrite_price if slice.slice_type == RC.SliceType.NULL else config.slice_overwrite_price
 	return roundi(base * _price_scale())
@@ -1804,13 +1849,14 @@ func remove_card(deck_index: int) -> Array[Dictionary]:
 	last_events = []
 	if run.phase != RunState.Phase.SHOP:
 		return _refuse("No shop open.")
-	if deck_index < 0 or deck_index >= run.operative.deck.size():
+	var deck: Array[StringName] = run.operative.waves_deck if is_waves() else run.operative.deck
+	if deck_index < 0 or deck_index >= deck.size():
 		return _refuse("No such card.")
 	var price := card_removal_price()
 	if run.cycles < price:
 		return _refuse("Not enough Cycles (%d needed)." % price)
-	var removed := run.operative.deck[deck_index]
-	run.operative.deck.remove_at(deck_index)
+	var removed: StringName = deck[deck_index]
+	deck.remove_at(deck_index)
 	run.cycles -= price
 	run.card_removals += 1
 	last_events.append({"type": "card_removed", "card": removed, "price": price, "text": "Removed %s for %d Cycles." % [removed, price]})
@@ -1824,6 +1870,8 @@ func overwrite_slice(slot: int, stock_index: int) -> Array[Dictionary]:
 	if run.phase != RunState.Phase.SHOP:
 		return _refuse("No shop open.")
 	var slices: Array = run.shop.get("slices", [])
+	if is_waves():
+		return _overwrite_waves_slice(slot, stock_index, slices)
 	if slot < 0 or slot >= run.operative.slot_slice_ids.size() or stock_index < 0 or stock_index >= slices.size():
 		return _refuse("No such slot or slice.")
 	var price := slice_overwrite_price(slot)
@@ -2259,6 +2307,7 @@ func abandon() -> Array[Dictionary]:
 	last_events.append({"type": "run_abandoned", "operative": String(run.operative.id),
 		"text": "%s abandons the run." % run.operative.name})
 	combat = null
+	_waves_clear()
 	_die()
 	_sync()
 	return last_events
@@ -2322,13 +2371,336 @@ func _replace_in_roster(op: OperativeState) -> void:
 
 
 func _bank_assets_to_armory() -> void:
+	var guaranteed: Array = run.v2.get("guaranteed", [])
 	for a in run.banked_assets:
+		var gi := guaranteed.find(String(a))
+		if gi >= 0:
+			guaranteed.remove_at(gi)
 		if campaign.armory.size() >= config.armory_capacity:
 			last_events.append({"type": "armory_full", "asset": a, "text": "Armory full (%d): %s discarded." % [config.armory_capacity, a]})
 			continue
 		campaign.armory.append(a)
-		SolaceTideCampaign.asset_banked(campaign, config, lookup, a)  # R-C: an Armory asset is a defense card of the tide
+		# R-C: an Armory asset is a defense card of the tide; S5: an Elite / layer-4 Rack choice is dealt first next raid.
+		SolaceTideCampaign.asset_banked(campaign, config, lookup, a, gi >= 0)
 	run.banked_assets.clear()
+	if is_waves():
+		run.v2["guaranteed"] = []
+		_bank_doses()
+
+
+# --- Shifting Waves netrun (v2 port S5: the combat_model seam) --------------------------------------------
+
+## Whether this run plays Shifting Waves fights (the seam; false for the v1 wheel).
+func is_waves() -> bool:
+	return String(run.v2.get("model", "")) == String(NetrunWaves.MODEL_WAVES)
+
+
+func _wclass() -> WavesClassData:
+	if _waves_class == null:
+		_waves_class = NetrunWaves.load_class(config)
+	return _waves_class
+
+
+## The rules the next (or live) fight runs on: the operative's Waves build at the run's tier.
+func _waves_rules_now() -> WavesRules:
+	return NetrunWaves.rules_for(run.operative, _wclass(), load(WavesRules.CONFIG_PATH) as WavesConfigData, run.tier)
+
+
+## Launch on Waves (GDD 2.10, 4.2, 7.4): the operative's Waves build, run HP at full (config run_hp), the map marks from
+## the `map` stream (the Adjuster flag per Router by the Heat band, the final Rack's fight seed), the final Rack's danger
+## label, and one Bug card per INFECTED card of the defense deck, at most config bug_cap.
+func _waves_begin() -> void:
+	run.v2 = {"model": String(NetrunWaves.MODEL_WAVES)}
+	NetrunWaves.init_operative(run.operative, _wclass())
+	run.operative.max_hp = config.run_hp
+	run.operative.hp = config.run_hp
+	NetrunWaves.mark_map(run.v2, run.map, config, SolaceRaidRules.heat_band_index(campaign, config), streams.get_stream(&"map"))
+	run.v2["danger"] = NetrunWaves.danger_index(NetrunWaves.danger_score(final_rack_lineup(), _waves_rules_now()), config)
+	var bugs := mini(SolaceTideCampaign.infected_count(campaign), config.bug_cap)
+	run.v2["bugs"] = bugs
+	if bugs > 0:
+		last_events.append({"type": "bug_cards", "amount": bugs, "text": "INFECTED: %d Bug card(s) ride into every fight." % bugs})
+
+
+## Whether the Adjuster runs the fight at `node_id` (GDD 2.5: every Elite and Rack, the flagged Routers); shown on the map.
+func node_has_adjuster(node_id: StringName) -> bool:
+	var node := run.map.get_node(node_id) if run.map != null else {}
+	if not is_waves() or node.is_empty() or not [RC.InfilNodeType.ROUTER, RC.InfilNodeType.SERVER_RACK].has(int(node["type"])):
+		return false
+	return NetrunWaves.has_adjuster(NetrunWaves.fight_kind(node, node_id == run.map.final_node_id()), node_id, run.v2)
+
+
+## The final Rack's lineup, fixed and printed from launch (GDD 4.2): the waves its fight will play, in order.
+func final_rack_lineup() -> Array:
+	return NetrunWaves.final_lineup(_waves_rules_now(), run.v2) if is_waves() else []
+
+
+## The final Rack's danger label index (NetrunWaves.DANGER_KEYS); -1 off Waves.
+func final_rack_danger() -> int:
+	return int(run.v2.get("danger", -1)) if is_waves() else -1
+
+
+## Bug cards in every fight of this run (GDD 7.4).
+func bug_cards() -> int:
+	return int(run.v2.get("bugs", 0))
+
+
+func _start_waves(kind: StringName) -> void:
+	var final := kind == NetrunWaves.KIND_RACK
+	var seed_value := int(String(run.v2.get("final_seed", "0"))) if final else streams.get_stream(&"combat").randi()
+	var adj := NetrunWaves.has_adjuster(kind, run.current_node_id, run.v2)
+	if not run.event_fight.is_empty():
+		adj = false  # an event fight is a plain Router fight
+	waves_rules = _waves_rules_now()
+	_waves_stream = NetrunWaves.fight_stream(seed_value)
+	waves = WavesSession.start(waves_rules, kind, adj, run.operative.hp, _waves_stream, bug_cards())
+	run.v2["fight"] = {"kind": String(kind), "adjuster": adj, "seed": str(seed_value)}
+	run.v2["mend_used"] = 0
+	run.phase = RunState.Phase.COMBAT
+	last_events.append({"type": "combat_start", "waves": true, "kind": kind, "adjuster": adj, "elite": kind != NetrunWaves.KIND_ROUTER,
+		"mini_boss": final, "text": "Fight: %s%s." % [kind, ", the Adjuster runs it" if adj else ""]})
+
+
+## Takes `action` in the live Waves fight (a card play, or END TURN and the next draw), then settles a finished fight.
+## False (nothing changes) when there is no fight or the action is not legal.
+func waves_act(action: WavesAction) -> bool:
+	if waves == null or run.phase != RunState.Phase.COMBAT or not waves.act(action):
+		return false
+	waves_after_change()
+	return true
+
+
+## Undoes this turn's last play (never past the draw).
+func waves_undo() -> bool:
+	if waves == null or not waves.can_rewind():
+		return false
+	var ok := waves.undo()
+	_sync()
+	return ok
+
+
+## Rewinds the turn to its draw (never across it).
+func waves_rewind() -> bool:
+	if waves == null or not waves.can_rewind():
+		return false
+	var ok := waves.rewind()
+	_sync()
+	return ok
+
+
+## After the live fight changed (waves_act, or a fight view acting on `waves` itself): settles it when it is over,
+## and syncs the run (the save). last_events holds the settlement.
+func waves_after_change() -> void:
+	last_events = []
+	if waves != null and waves.is_over():
+		_finish_waves()
+	_sync()
+
+
+func _waves_clear() -> void:
+	waves = null
+	waves_rules = null
+	_waves_stream = null
+	run.v2.erase("fight")
+
+
+## A finished Waves fight (GDD 2.10, 2.11, 4.2, 4.3): run HP carries; a loss (or 0 HP) is death; a win moves the Bloom
+## by the fight's turns, pays Cycles, the 40 % asset drop, the star rewards, the 3-card offer, the Elite / layer-4 Rack
+## defense-card choice, and a Rack's capture.
+func _finish_waves() -> void:
+	var won := waves.status() == WavesResolver.Status.WIN
+	var turns := waves.record.size()
+	var met: Array[StringName] = []
+	if won:
+		for c in waves.state.challenges:
+			if WavesStars.progress(waves.state, waves.rules, c, true) == WavesStars.Progress.MET:
+				met.append(c)
+	var reward_types: Array[StringName] = waves.rewards.duplicate()
+	var challenges: Array[StringName] = waves.state.challenges.duplicate()
+	var stars := waves.stars()
+	run.operative.hp = clampi(waves.state.run_hp, 0, run.operative.max_hp)
+	_waves_clear()
+	last_events.append({"type": "waves_end", "won": won, "turns": turns, "stars": stars, "hp": run.operative.hp,
+		"text": "%s in %d turns: %d star(s), %d/%d run HP." % ["Won" if won else "Lost", turns, stars, run.operative.hp, run.operative.max_hp]})
+	if not won or run.operative.hp <= 0:
+		run.event_fight = {}
+		_die()
+		return
+	_bloom_refresh_heat()
+	if run.corp_theme.solace.enabled and BloomRules.end_fight(run.corp_theme.solace, config, turns):
+		_bloom_caught()
+		return
+	run.combats_won += 1
+	run.combat_mods = EventRules.spend(run.combat_mods)
+	var node := run.current_node()
+	var elite: bool = node.get("elite", false)
+	var is_rack: bool = node.get("type", -1) == RC.InfilNodeType.SERVER_RACK
+	var final := is_rack and run.current_node_id == run.map.final_node_id()
+	if elite:
+		run.elites_defeated += 1
+	var rewards := streams.get_stream(&"rewards")
+	var normal := run.event_fight.is_empty() or bool(run.event_fight.get("normal", true))
+	if normal:
+		var range_: Vector2i = config.cycles_elite_range if elite else config.cycles_router_range
+		var cycles := roundi(rewards.randi_range(range_.x, range_.y) * reward_scale())
+		run.cycles += cycles
+		last_events.append({"type": "cycles", "amount": cycles, "text": "Won the fight: +%d Cycles (%d)." % [cycles, run.cycles]})
+		if rewards.randf() < config.asset_drop_chance and not _pools["assets"].is_empty():
+			var asset: StringName = _pools["assets"][rewards.randi_range(0, _pools["assets"].size() - 1)]
+			run.unbanked_assets.append(asset)
+			last_events.append({"type": "asset_drop", "asset": asset, "text": "Found a defense asset: %s (unbanked until a Server Rack)." % asset})
+	for i in challenges.size():
+		if met.has(challenges[i]):
+			_waves_star_reward(challenges[i], reward_types[i], rewards)
+	_event_fight_payout()
+	if normal:
+		_offer(&"card", NetrunWaves.card_pool(_wclass()), config.card_reward_choices, rewards)
+		if (elite and not is_rack) or (is_rack and not final):
+			_offer_defense_card()
+	if is_rack:
+		_capture_rack()
+	if final:
+		if run.pending_rewards.is_empty():
+			_complete_run()
+		else:
+			run.phase = RunState.Phase.REWARD  # the run completes once the Rack's offers are resolved
+		return
+	run.phase = RunState.Phase.REWARD if not run.pending_rewards.is_empty() else RunState.Phase.MAP
+	_maybe_raid_interlude()
+
+
+## A met challenge pays its typed reward (GDD 2.11): a DOSE (banked with the assets), a defense card (an unbanked
+## asset), or "other": MEND (+config star_mend_run_hp run HP, at most star_mend_per_fight a fight), then a card offer.
+func _waves_star_reward(challenge: StringName, reward: StringName, rng: RandomNumberGenerator) -> void:
+	match reward:
+		&"dose":
+			run.v2["doses"] = int(run.v2.get("doses", 0)) + 1
+			last_events.append({"type": "star_dose", "challenge": challenge, "text": "Star (%s): a DOSE (banked with the assets)." % challenge})
+		&"defense_card":
+			if _pools["assets"].is_empty():
+				return
+			var asset: StringName = _pools["assets"][rng.randi_range(0, _pools["assets"].size() - 1)]
+			run.unbanked_assets.append(asset)
+			last_events.append({"type": "star_defense_card", "challenge": challenge, "asset": asset, "text": "Star (%s): defense card %s (unbanked)." % [challenge, asset]})
+		_:
+			if int(run.v2.get("mend_used", 0)) < config.star_mend_per_fight:
+				run.v2["mend_used"] = int(run.v2.get("mend_used", 0)) + 1
+				var heal := mini(config.star_mend_run_hp, run.operative.max_hp - run.operative.hp)
+				run.operative.hp += heal
+				last_events.append({"type": "star_mend", "challenge": challenge, "heal": heal, "text": "Star (%s): MEND +%d run HP (%d)." % [challenge, heal, run.operative.hp]})
+			else:
+				_offer(&"card", NetrunWaves.card_pool(_wclass()), config.card_reward_choices, rng)
+
+
+## The Elite / layer-4 Rack choice (GDD 4.2): one typed defense card (D GUARD, N JAM, E SHIFT) for the campaign. The
+## Firmware-chip side waits for the Waves chips (parked with the enemy design pass), so only the cards are offered.
+func _offer_defense_card() -> void:
+	var options := []
+	for a in config.defense_card_choice_assets:
+		if lookup.has(StringName(a)):
+			options.append(a)
+	if options.is_empty():
+		return
+	run.pending_rewards.append({"kind": "defense_card", "options": options})
+	last_events.append({"type": "reward_offer", "kind": &"defense_card", "options": options,
+		"text": "Choose a defense card for the campaign: %s (or skip)." % ", ".join(options)})
+
+
+func _waves_load() -> void:
+	var f: Dictionary = run.v2.get("fight", {})
+	if not is_waves() or not f.has("session"):
+		return
+	waves_rules = _waves_rules_now()
+	_waves_stream = NetrunWaves.fight_stream(int(String(f["seed"])))
+	_waves_stream.state = int(String(f["stream_state"]))
+	waves = WavesSession.from_dict(f["session"], waves_rules, _waves_stream)
+
+
+## The Mainframe on Waves (GDD 4.2, 11.2): Waves cards, tower slices (BULWARK, THORN, RAILGUN and the class's own) and
+## card removal; no Firmware or Daemons yet (no Waves chips ship) and never a DOSE.
+func _open_waves_shop(rng: RandomNumberGenerator) -> void:
+	var stock := {"cards": [], "card_prices": [], "firmware": [], "firmware_prices": [], "daemons": [], "daemon_prices": [], "slices": []}
+	var card_count := maxi(1, config.shop_card_stock + int(run.combat_overrides.get("shop_stock_delta", 0)))
+	_stock(stock, "cards", "card_prices", NetrunWaves.card_pool(_wclass()), card_count, config.card_price_range, rng)
+	var remaining: Array = NetrunWaves.slice_pool(_wclass(), load(WavesRules.CONFIG_PATH) as WavesConfigData)
+	for i in mini(config.shop_slice_choices, remaining.size()):
+		var idx := rng.randi_range(0, remaining.size() - 1)
+		stock["slices"].append(String(remaining[idx]))
+		remaining.remove_at(idx)
+	run.shop = stock
+	run.phase = RunState.Phase.SHOP
+	last_events.append({"type": "shop", "text": "Mainframe: %d cards, %d tower slices for sale." % [stock["cards"].size(), stock["slices"].size()]})
+
+
+func _overwrite_waves_slice(slot: int, stock_index: int, slices: Array) -> Array[Dictionary]:
+	if slot < 0 or slot >= run.operative.waves_tower.size() or stock_index < 0 or stock_index >= slices.size():
+		return _refuse("No such slot or slice.")
+	var price := slice_overwrite_price(slot)
+	if run.cycles < price:
+		return _refuse("Not enough Cycles (%d needed)." % price)
+	var new_id := StringName(String(slices[stock_index]))
+	run.operative.waves_tower[slot] = new_id
+	run.cycles -= price
+	slices.remove_at(stock_index)
+	last_events.append({"type": "slice_overwritten", "slot": slot, "slice": new_id, "price": price, "text": "Slice %d is now %s (%d Cycles)." % [slot, new_id, price]})
+	_sync()
+	return last_events
+
+
+## Banked star DOSEs join the defense deck (GDD 7.4) when the run banks.
+func _bank_doses() -> void:
+	var n := int(run.v2.get("banked_doses", 0))
+	run.v2["banked_doses"] = 0
+	if n <= 0 or not SolaceTideCampaign.active(campaign):
+		return
+	for i in n:
+		SolaceTideRules.add_dose(campaign.corp_theme.solace.tide)
+	last_events.append({"type": "doses_banked", "amount": n, "text": "%d DOSE(s) join the defense deck." % n})
+
+
+## Whether the operative may jack out now (GDD 4.2): on the map after a jack-out layer's node (config jack_out_layers;
+## one point, after layer 6), with run HP below config jack_out_hp_threshold.
+func can_jack_out() -> bool:
+	if not is_waves() or run.is_over() or run.phase != RunState.Phase.MAP or run.current_node_id == &"":
+		return false
+	return config.jack_out_layers.has(int(run.current_node()["layer"])) and run.operative.hp < config.jack_out_hp_threshold
+
+
+## Jack out (GDD 4.2): the run ends here. The operative keeps the build and everything banked (Schematics and assets
+## banked at a Rack, the campaign's defense cards); the Site is not cleared, Rank does not rise, no death Heat. The
+## unbanked loot (Cycles, unbanked assets, unbanked star DOSEs) stays behind. The Tide counts the netrun.
+func jack_out() -> Array[Dictionary]:
+	last_events = []
+	if not can_jack_out():
+		return _refuse("No jack-out point here.")
+	run.outcome = RunState.Outcome.JACKED_OUT
+	run.phase = RunState.Phase.ENDED
+	campaign.schematics += run.banked_schematics
+	var op := run.operative.duplicate_state()
+	op.hp = op.max_hp
+	for card in run.temp_cards:
+		op.deck.erase(card)
+	_replace_in_roster(op)
+	_bank_assets_to_armory()
+	run.unbanked_assets.clear()
+	last_events.append({"type": "jacked_out", "schematics": run.banked_schematics,
+		"text": "%s jacks out: build and %d banked Schematics kept; the Site is not cleared." % [op.name, run.banked_schematics]})
+	if corporation != null:
+		last_events.append_array(CampaignRules.on_run_closed(campaign, corporation, config, lookup, false))
+	_sync()
+	return last_events
+
+
+## What jack_out does, worked out on a copy of the run and the campaign (preview == result); {} when it is not offered.
+## Keys: hp, schematics_kept, cycles_lost, assets_lost, heat (the change).
+func jack_out_preview() -> Dictionary:
+	if not can_jack_out():
+		return {}
+	var c := campaign.duplicate_state()
+	var copy := NetrunSession.from_dict(resolver, c, to_dict(), corporation)
+	copy.jack_out()
+	return {"hp": run.operative.hp, "schematics_kept": c.schematics - campaign.schematics, "cycles_lost": run.cycles,
+		"assets_lost": run.unbanked_assets.size(), "heat": c.heat - campaign.heat}
 
 
 # --- Heat and Daemon hooks -----------------------------------------------------------------
@@ -2467,6 +2839,8 @@ func _build_pools() -> void:
 
 
 func _card_pool() -> Array:
+	if run != null and is_waves():
+		return NetrunWaves.card_pool(_wclass())  # S5: every card offer of a Waves run is a Waves card
 	var out: Array = _pools["shared_cards"].duplicate()
 	var cls := lookup.get_content(run.operative.class_id) as ClassData
 	out.append_array(_pools["class_cards"].get(cls.pool_class_id() if cls != null else run.operative.class_id, []))

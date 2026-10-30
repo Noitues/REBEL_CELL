@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1496,4 +1496,36 @@ func _game_v2_c1_config() -> int:
 	var errs := c.validate()
 	print("Game v2 C1 validate errors (expect none): ", errs)
 	if not errs.is_empty(): fails += 1
+	return fails
+
+
+## v2 port S5 (2026-10-29): the netrun keys ship (fight model waves, the v2 class, MEND 2 once a fight, danger cuts, the
+## defense-card choice assets), the v2 run / operative fields round-trip, and the validator refuses bad values.
+func _s5_netrun_config() -> int:
+	var fails := 0
+	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if c == null:
+		return 1
+	print("S5 netrun keys (expect waves breaker_v2 2 1 [39,43] 3): ", c.netrun_combat_model, " ", c.waves_class_path.get_file(), " ",
+		c.star_mend_run_hp, " ", c.star_mend_per_fight, " ", Array(c.final_rack_danger_cuts), " ", c.defense_card_choice_assets.size())
+	if c.netrun_combat_model != &"waves" or c.star_mend_run_hp != 2 or c.star_mend_per_fight != 1 \
+			or c.final_rack_danger_cuts != PackedInt32Array([39, 43]) or c.defense_card_choice_assets.size() != 3 \
+			or not (load(c.waves_class_path) is WavesClassData):
+		fails += 1
+	var bad := CampaignConfigData.new()
+	bad.netrun_combat_model = &"lanes"
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := CampaignConfigData.new()
+	bad2.final_rack_danger_cuts = PackedInt32Array([5])
+	if bad2.validate().is_empty(): fails += 1
+	var r := RunState.new()
+	if r.to_dict().has("v2"): fails += 1  # a wheel run hashes as before
+	r.v2 = {"model": "waves", "bugs": 2}
+	if int(RunState.from_dict(r.to_dict()).v2.get("bugs", 0)) != 2: fails += 1
+	var o := OperativeState.new()
+	if o.to_dict().has("waves_deck"): fails += 1
+	o.waves_deck = [&"nudge", &"trigger"]
+	o.waves_tower = [&"burst"]
+	var o2 := OperativeState.from_dict(o.to_dict())
+	if o2.waves_deck != o.waves_deck or o2.waves_tower != o.waves_tower: fails += 1
 	return fails
