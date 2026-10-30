@@ -11235,3 +11235,19 @@ Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 
 - `SolaceTideRules.placements` lists each placed wild card once per type; a wild card is its own (type, verb) signature.
 - PLAN asks for the type (the three printed candidate types, mouse or keys 1-3, Esc cancels). The ghost / Core-raid warning is one line,
   shown while the forecast under HOLD has HOME falling on some outcome, the ghost is not placed and the kit has a charge; no rule reads it.
+
+### 2026-10-30 — V1e built: the story raid teaches sentries, raid numbers made true (v2-v1e)
+Critic r10 raid findings. Coordinator call (logged): the story raid (first raid, source STORY) is dealt so that up to 2 sentries from the hand change
+the forecast tier with no ghost needed (config `story_raid_teach_sentries` 2, `story_raid_teach_tries` 24; tries 0 = off). `SolaceTideRaid.open` re-rolls
+the draw (lines, then hand) from the raid's own `raids` stream up to `tries` times until `SolaceTideTally.teaches_sentries` holds (some plan of at most 2
+sentries lowers the tier score of the 12 outcomes under HOLD and leaves no BREACHED outcome; not a forced Core raid). A city of one owned Site cannot
+hold two sentries, so when no natural draw teaches, the first draw gets its candidate and known ROUTEs set to one GUARD type the hand holds (sorted
+by type letter), and the single matching sentry (the home gate) answers every ROUTE. Only raid 0 from the STORY source changes; later raids,
+non-story sources and the tide goldens are untouched. Measured over 50 seeds (the demo setup, 3 claims): a 2-sentry plan changes the tier in 100 %,
+the ghost is required in 0 %; before, 0 % and 100 % (one owned Site, forecast always 12 of 12 DAMAGED). The story raid always offers RESPONSE
+(`TideRaidFlow.fast` stays off, HOLD at least).
+Presentation fixes: CITY LOST header and meter read `city_lost_infected_at` (HUD key `lost_at`); the ghost warning shows only when some outcome is BREACHED
+(HOME 0) or a forced Core raid's hit lands; the useless-sentry reason "another guard already covers it" needs a guard on another Site, else "the beams it
+stops are not the ones that decide this raid"; a LOCKED plan says "Only the ghost changes this" when the ghost changes its tiers; the aftermath lists the
+Heat by cause (`heat_parts`: ghost, clean defense, card response, Heat limit). No save format change (`last_raid` is untouched; parts are read from the played plan).
+Not done (other old-rule words remain in tide_raid_screen: "outnumbers the healthy cards" in the loss banners and tooltips).

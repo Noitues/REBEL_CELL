@@ -648,6 +648,8 @@ final_rack_danger_cuts = PackedInt32Array(39, 43)
 defense_card_choice_assets = PackedStringArray("flak_array", "ice_lock", "decoy")
 ; ---- Game v2 HQ loop (S7): first story raid, rank-up picks, DOSE carry (GDD v2 4.3, 5.3; coordinator call for V1) ----
 story_raid_after_netruns = 1
+story_raid_teach_tries = 24
+story_raid_teach_sentries = 2
 rank_pick_ranks = PackedInt32Array(2, 3)
 rank_refit_from = &"shield"
 rank_refit_to = &"bulwark"

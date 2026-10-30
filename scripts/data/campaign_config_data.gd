@@ -1207,6 +1207,11 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## v2 port S7 (coordinator call for V1): a v2 campaign's first raid is a story raid, queued when this many netruns have
 ## closed with no raid fought yet (at `solace_tide_story_band`); later raids follow the cadence. 0 = off.
 @export var story_raid_after_netruns: int = 1
+## V1e (coordinator call, r10 change 1): the story raid is dealt so that up to `story_raid_teach_sentries` sentries from the hand change the
+## forecast tier with no ghost needed; its draw (lines and hand, from its own `raids` stream) is re-rolled up to `story_raid_teach_tries` more
+## times until one does. 0 tries = off. Later raids are never re-rolled.
+@export var story_raid_teach_tries: int = 24
+@export var story_raid_teach_sentries: int = 2
 ## GDD 5.3: the Ranks at which the operative picks a rank-up reward (socket / refit / 2-beam station card).
 @export var rank_pick_ranks: PackedInt32Array = PackedInt32Array([2, 3])
 ## GDD 5.3: the refit pick turns the first `rank_refit_from` slice of the Waves tower into `rank_refit_to` (SHIELD -> BULWARK).
@@ -1250,6 +1255,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
 	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:
 		errors.append("final_rack_danger_cuts needs 2 ascending entries (low / mid).")
+	if story_raid_teach_tries < 0 or story_raid_teach_sentries < 1:
+		errors.append("story_raid_teach_tries must be >= 0 and story_raid_teach_sentries >= 1.")
 	if story_raid_after_netruns < 0 or rank_guard_shield_beams < 1 or dose_carry_max < 0:
 		errors.append("story_raid_after_netruns and dose_carry_max must be >= 0, rank_guard_shield_beams >= 1.")
 	if city_lost_infected_at < 1 or city_lost_warn_at < 0 or city_lost_warn_at > city_lost_infected_at or core_raid_home_hit < 1:

@@ -1519,6 +1519,11 @@ func _s7_hq_loop_config() -> int:
 	var bad2 := CampaignConfigData.new()
 	bad2.story_raid_after_netruns = -1
 	if bad2.validate().is_empty(): fails += 1
+	# V1e: the story raid's teaching keys
+	if c.story_raid_teach_tries != 24 or c.story_raid_teach_sentries != 2: fails += 1
+	var v1e := CampaignConfigData.new()
+	v1e.story_raid_teach_sentries = 0
+	if v1e.validate().is_empty(): fails += 1
 	# P1 / M10 Q5w_B keys: shipped values and validation
 	print("P1 keys (expect 5 3 50): ", c.city_lost_infected_at, " ", c.city_lost_warn_at, " ", c.core_raid_home_hit)
 	if c.city_lost_infected_at != 5 or c.city_lost_warn_at != 3 or c.core_raid_home_hit != 50: fails += 1

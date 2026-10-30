@@ -152,6 +152,47 @@ static func sentry_check(ctx: SolaceTideRules.Ctx, st: SolaceTideState, place: D
 	return out
 
 
+## V1e (r10 change 1): the tier score of a forecast under HOLD: the sum over its outcomes of the tier rank (0 HOLDS, 1 SITES LOST, 2 DAMAGED,
+## 3 BREACHED, 4 CITY LOST). Lower is better; two forecasts differ in tier when their scores differ.
+static func tier_score(rows: Array) -> int:
+	var total := 0
+	for r in ladder(rows):
+		total += TIERS_WORST_FIRST.size() - 1 - TIERS_WORST_FIRST.find(String(r["tier"]))
+	return total
+
+
+## V1e: the best plan of at most `max_sentries` sentries (no ghost) for a raid's context under HOLD, against the empty plan:
+## {base (tier score of no sentry), best (lowest score of a sentry plan), breached (the best plan still has a BREACHED or worse outcome, so the ghost
+## would be needed), plan (the best place dictionary)}. Ties break by the first plan in the oracle's order.
+static func best_sentry_plan(ctx: SolaceTideRules.Ctx, st: SolaceTideState, max_sentries: int) -> Dictionary:
+	var base := tier_score(SolaceTideRules.forecast(ctx, st, {"sentries": {}, "ghost": &""}, ["HOLD"]))
+	var best := base
+	var best_breached := true
+	var best_plan: Dictionary = {}
+	for p in SolaceTideRules.placements(ctx, st):
+		if p["ghost"] != &"" or (p["sentries"] as Dictionary).is_empty() or (p["sentries"] as Dictionary).size() > max_sentries:
+			continue
+		var rows := ladder(SolaceTideRules.forecast(ctx, st, p, ["HOLD"]))
+		var score := tier_score(rows)
+		if score < best:
+			best = score
+			best_plan = p
+			best_breached = false
+			for r in rows:
+				if (r["result"]["state"] as SolaceTideState).home <= 0 or String(r["tier"]) == TIER_CITY_LOST:
+					best_breached = true
+	return {"base": base, "best": best, "breached": best_breached, "plan": best_plan}
+
+
+## V1e: does this raid teach the sentry (the story raid's rule)? Some plan of at most `max_sentries` sentries beats the empty plan's tier score
+## and leaves no BREACHED outcome, and the raid is not a forced Core raid (`forced_home`): the ghost is not the only answer.
+static func teaches_sentries(ctx: SolaceTideRules.Ctx, st: SolaceTideState, max_sentries: int) -> bool:
+	if st.forced_home > 0:
+		return false
+	var b := best_sentry_plan(ctx, st, max_sentries)
+	return int(b["best"]) < int(b["base"]) and not bool(b["breached"])
+
+
 ## True when no response can save the city: the INFECTED cards already outnumber the healthy ones (or HOME is gone) when the raid opens, and
 ## the raid only adds INFECTED cards, so every placement, every response and every outcome ends the campaign.
 static func forced_loss(st: SolaceTideState) -> bool:

@@ -105,7 +105,9 @@ func test_the_ghost_warning_shows_while_home_falls_and_clears_when_the_ghost_is_
 	var env := _plan_flow()
 	var f: TideRaidFlow = env["flow"]
 	assert_gt(f.raid.st.ghost, 0, "the kit has a charge")
-	assert_lt(f.min_home(f.forecast()), f.raid.st.home, "no guard: HOME falls on some outcome")
+	f.raid.st.home = 1  # V1e: the warning needs a BREACHED outcome (HOME 0), so HOME stands at 1
+	f._fc_key = ""
+	assert_lte(f.min_home(f.forecast()), 0, "no guard: HOME is breached on some outcome")
 	var w := f.ghost_warning()
 	assert_false(w.is_empty(), "the warning appears")
 	assert_eq(int(w["heat"]), f.cfg.solace_tide_ghost_heat)

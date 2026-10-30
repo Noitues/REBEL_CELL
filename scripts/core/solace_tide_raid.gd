@@ -65,7 +65,45 @@ static func open(p_campaign: CampaignState, p_corp: CorporationData, p_cfg: Camp
 	var draw := SolaceTideRules.draw_lines(board, start, p_cfg, rng)
 	var hand := SolaceTideRules.draw_hand(start, p_cfg, rng)
 	r.ctx = SolaceTideRules.make_ctx(board, start, p_cfg, draw, hand, r.raid_idx)
+	# V1e (r10 change 1): the story raid teaches the sentry (see `_teach_story`).
+	if int(p_pending.get("source", -1)) == RC.RaidTriggerSource.STORY and r.raid_idx == 0 and p_cfg.story_raid_teach_tries > 0:
+		r.ctx = _teach_story(board, start, p_cfg, rng, r.ctx, r.raid_idx)
 	return r
+
+
+## V1e (coordinator call, r10 change 1): the story raid is dealt so that up to `story_raid_teach_sentries` sentries from the hand change the forecast
+## tier with no ghost needed. A draw that does not is re-rolled from the raid's own stream, at most `story_raid_teach_tries` times. When no natural draw does (a city of one
+## owned Site cannot hold two sentries), the first draw gets the second try: its candidate and known ROUTEs take one type, a
+## GUARD type the hand holds, so a single matching sentry answers all of them (the home gate guards every ROUTE of its type). If no draw teaches, the
+## first draw stands. Deterministic: only the raid's stream and the hand's ids decide.
+static func _teach_story(board: SolaceTideBoard, start: SolaceTideState, cfg: CampaignConfigData, rng: RandomNumberGenerator,
+		first: SolaceTideRules.Ctx, raid_idx: int) -> SolaceTideRules.Ctx:
+	var n := cfg.story_raid_teach_sentries
+	var ctx := first
+	for _i in cfg.story_raid_teach_tries + 1:
+		if SolaceTideTally.teaches_sentries(ctx, start, n):
+			return ctx
+		var d2 := SolaceTideRules.draw_lines(board, start, cfg, rng)
+		var h2 := SolaceTideRules.draw_hand(start, cfg, rng)
+		ctx = SolaceTideRules.make_ctx(board, start, cfg, d2, h2, raid_idx)
+	# No natural draw teaches: one type for the candidates, on the first draw.
+	var types: Array[String] = []
+	for id in first.hand:
+		var card: Array = first.cards[String(id)]
+		if card[1] == SolaceTideState.VERB_GUARD and not types.has(String(card[0])):
+			types.append(String(card[0]))
+	IdSort.sort_ids(types)
+	for t in types:
+		var draw: Dictionary = (first.draw as Dictionary).duplicate(true)
+		for ln in draw["cands"]:
+			ln["type"] = t
+		for ln in draw["known"]:  # a known ROUTE reaches home too: it takes the type as well
+			if ln["kind"] == "ROUTE":
+				ln["type"] = t
+		var alt := SolaceTideRules.make_ctx(board, start, cfg, draw, first.hand, raid_idx)
+		if SolaceTideTally.teaches_sentries(alt, start, n):
+			return alt
+	return first
 
 
 ## Every legal placement of the hand (SolaceTideRules.placements).

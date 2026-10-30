@@ -4082,3 +4082,12 @@ Or pick it up and move it onto a slot of your tower: the slice replaces that slo
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 "HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 "Pick one of the three printed types.","Pick one of the three printed types."
+CITY LOST: %d INFECTED cards at a raid's close (DOSE cards do not count). The flagged cell of the meter is the line.,CITY LOST: %d INFECTED cards at a raid's close (DOSE cards do not count). The flagged cell of the meter is the line.
+changes no outcome: the beams it stops are not the ones that decide this raid,changes no outcome: the beams it stops are not the ones that decide this raid
+"Only the ghost changes this: 1 kit charge, +%d Heat.","Only the ghost changes this: 1 kit charge, +%d Heat."
+ghost %+d,ghost %+d
+clean defense %+d,clean defense %+d
+card response %+d,card response %+d
+Heat limit %+d,Heat limit %+d
+Heat by cause: %s,Heat by cause: %s
+A guard on a beam's path changes this.,A guard on a beam's path changes this.
