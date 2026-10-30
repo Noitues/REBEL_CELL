@@ -11313,3 +11313,17 @@ Not done (other old-rule words remain in tide_raid_screen: "outnumbers the healt
   (`CityWater._geometry`, `CityView3D._land_cache`) and shared. Windowed, this machine: fight -> loot first frame 11.4 s -> 2.1 s; cold jack-in page 25.8 s -> 20.9 s.
   Jack-in stays over 10 s: the first view of a city still builds ~6 s of sea and land, and the cold scene load is ~7.6 s. Open: build that geometry on a worker
   thread while the HQ shows (needs the art-pass owner of `scripts/city3d`).
+
+## 2026-10-30 R2: layer-4 jack-out returns, home hit 12 / 20 / 26 / 44 / 48 (M11 `PK_j12_Y`)
+- **Ruling (designer 2026-10-30, coordinator call adopt `PK_j12_Y`):** "bring the layer-4 jack-out back if it is right for balance." Measured by M11
+  (`D4_M11/m11_mk.py` `PK_j12_Y`: `jack4=True`, `JACK4_ANY=12`, `home_table=[12, 20, 26, 44, 48]`): careful 11.0 %, okay 15.6 %, hungry 22.5 %, good 8.3 % campaign
+  loss, about 17.4 runs; novice deaths -22 points against the M11 base. This reverses the M9 cut of the layer-4 point.
+- **Rule (matches `m11_bots.py` `compose11`, line 81):** after ANY node of layer 4 (a REST heals first) with run HP below 12, or after the layer-6 node below 9, the
+  jack-out is offered; same outcome as before (build and banked kept, no clear, no Rank, no death Heat). Config: `jack_out_layers = (4, 6)` with the parallel
+  `jack_out_hp_thresholds = (12, 9)` (replaces the single `jack_out_hp_threshold`); validated one threshold per layer. The netrun screen reuses the existing JACK OUT
+  button and preview. Tests: `test_v2_netrun_waves` (points, thresholds, preview == result, seeded replay).
+- **Home hit:** `solace_tide_home_hit_damage_by_band` 8 / 15 / 20 / 36 / 44 -> 12 / 20 / 26 / 44 / 48 (config only). The story raid (band 2) now hits for 26 (was 20) and
+  the retaliation raid (band 0) for 12 (was 8): the sim has no story raid, so these two floors ride the table unmeasured. Tide goldens in `tools/raid_concepts/data`
+  carry their own tables (the parity test loads them), so none changed.
+- **Dead config keys removed** (read by no rule since S10): `respin_ram_cost`, `weak_multiplier`, `extra_nudge_ram_cost`, `boss_extra_pointer_offsets`.
+  `hq_alert_gain_eye_fight` stays (Halcyon Eye; R1 hibernates Halcyon).

@@ -348,8 +348,8 @@ func _n11_pointer_ticks() -> int:
 	print("N11 phase duplicate: ", p.validate())
 	if not "pointer_ticks_duplicate" in " ".join(p.validate()): fails += 1
 	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N11 config cap / offsets: ", cfg.max_pointers, " ", cfg.boss_extra_pointer_offsets)
-	if cfg.max_pointers != 4 or cfg.boss_extra_pointer_offsets != PackedInt32Array([15, 10, 20, 5, 25]): fails += 1
+	print("N11 config cap: ", cfg.max_pointers)
+	if cfg.max_pointers != 4: fails += 1
 	return fails
 
 
@@ -718,8 +718,8 @@ func _batch3() -> int:
 	if ce.size() != 2: fails += 1
 	var err := ResourceSaver.save(cfg, "user://smoke_config.tres")
 	var loaded: CampaignConfigData = load("user://smoke_config.tres")
-	print("Save=", err, " reload card_price_range=", loaded.card_price_range, " respin=", loaded.respin_ram_cost)
-	if loaded.card_price_range != Vector2i(75, 50) or loaded.respin_ram_cost != 4: fails += 1
+	print("Save=", err, " reload card_price_range=", loaded.card_price_range)
+	if loaded.card_price_range != Vector2i(75, 50): fails += 1
 	return fails + _batch4()
 
 
@@ -1008,9 +1008,8 @@ func _art0() -> int:
 	if shipped == null or shipped.map_mainframe_layers != Vector2i(3, 5): fails += 1
 	if RC.InfilNodeType.keys().has("MO" + "DEM"): fails += 1
 	# ART-0 D8: the precision tier is WEAK (was Partial); its multiplier follows.
-	print("ART-0 D8: weak_multiplier ", cfg.weak_multiplier, " shipped ", shipped.weak_multiplier if shipped != null else -1.0, " tiers ", RC.PrecisionTier.keys())
-	if not names.has("weak_multiplier") or names.has("par" + "tial_multiplier") or not is_equal_approx(cfg.weak_multiplier, 0.5): fails += 1
-	if shipped == null or not is_equal_approx(shipped.weak_multiplier, 0.5) or RC.PrecisionTier.keys() != ["WEAK", "GOOD", "PERFECT"]: fails += 1
+	print("ART-0 D8: tiers ", RC.PrecisionTier.keys())
+	if names.has("weak_multiplier") or names.has("par" + "tial_multiplier") or RC.PrecisionTier.keys() != ["WEAK", "GOOD", "PERFECT"]: fails += 1
 	# ART-0 S0: the save locations (CampaignConfigData). v2 port S10: the wheel's replay keys are removed.
 	print("ART-0 S0: saves ", cfg.save_dir_source, " / ", cfg.save_dir_export)
 	if cfg.save_dir_source != "res://saves" or cfg.save_dir_export != "user://saves": fails += 1
@@ -1295,8 +1294,8 @@ func _solace_tide_config() -> int:
 	if shipped == null or shipped.solace_tide_hand_base != 5 or not shipped.solace_tide_hand_heat.is_empty() \
 			or shipped.solace_tide_beam_heat != d.solace_tide_beam_heat or shipped.solace_tide_start_deck != d.solace_tide_start_deck:
 		fails += 1
-	print("Solace tide HOME damage table (expect 8 15 20 36 44): ", Array(shipped.solace_tide_home_hit_damage_by_band))
-	if Array(shipped.solace_tide_home_hit_damage_by_band) != [8, 15, 20, 36, 44]: fails += 1
+	print("Solace tide HOME damage table (expect 12 20 26 44 48): ", Array(shipped.solace_tide_home_hit_damage_by_band))
+	if Array(shipped.solace_tide_home_hit_damage_by_band) != [12, 20, 26, 44, 48]: fails += 1
 	if shipped.solace_tide_home_hit_damage_by_band[shipped.solace_tide_story_band] < 15: fails += 1
 	return fails
 
@@ -1423,12 +1422,12 @@ func _game_v2_c1_config() -> int:
 	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")
 	if c == null:
 		return 1
-	print("Game v2 C1 keys (expect 13 5 10 2 2 [6] 9 30 [1,1,2,3,3] 3 -5): ", c.tide_raid_heat_step, " ", c.tide_raid_backstop_netruns, " ",
-		c.major_rearm_drop, " ", c.bug_cap, " ", c.raid_hand_infected_cap, " ", Array(c.jack_out_layers), " ", c.jack_out_hp_threshold, " ",
+	print("Game v2 C1 keys (expect 13 5 10 2 2 [4,6] [12,9] 30 [1,1,2,3,3] 3 -5): ", c.tide_raid_heat_step, " ", c.tide_raid_backstop_netruns, " ",
+		c.major_rearm_drop, " ", c.bug_cap, " ", c.raid_hand_infected_cap, " ", Array(c.jack_out_layers), " ", Array(c.jack_out_hp_thresholds), " ",
 		c.run_hp, " ", Array(c.adjuster_router_share_by_band), " ", c.adjuster_router_cycle, " ", c.solace_tide_clean_heat)
 	for cfg in [d, c]:
 		if cfg.tide_raid_heat_step != 13 or cfg.tide_raid_backstop_netruns != 5 or cfg.major_rearm_drop != 10 or cfg.bug_cap != 2 \
-				or cfg.raid_hand_infected_cap != 2 or cfg.jack_out_layers != PackedInt32Array([6]) or cfg.jack_out_hp_threshold != 9 \
+				or cfg.raid_hand_infected_cap != 2 or cfg.jack_out_layers != PackedInt32Array([4, 6]) or cfg.jack_out_hp_thresholds != PackedInt32Array([12, 9]) \
 				or cfg.run_hp != 30 or cfg.adjuster_router_share_by_band != PackedInt32Array([1, 1, 2, 3, 3]) \
 				or cfg.adjuster_router_cycle != 3 or cfg.solace_tide_clean_heat != -5 or cfg.solace_tide_clean_max_down != 1:
 			fails += 1

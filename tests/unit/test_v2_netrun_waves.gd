@@ -165,12 +165,13 @@ func test_jack_out_after_layer_6_below_the_threshold_keeps_the_build() -> void:
 	var s := D.start(c, 7)
 	s.run.current_node_id = _node_in_layer(s, 6)
 	s.run.phase = RunState.Phase.MAP
-	s.run.operative.hp = _cfg.jack_out_hp_threshold
+	var t6: int = _cfg.jack_out_hp_thresholds[_cfg.jack_out_layers.find(6)]
+	s.run.operative.hp = t6
 	assert_false(s.can_jack_out(), "not at the threshold")
-	s.run.operative.hp = _cfg.jack_out_hp_threshold - 1
+	s.run.operative.hp = t6 - 1
 	assert_true(s.can_jack_out())
 	s.run.current_node_id = _node_in_layer(s, 5)
-	assert_false(s.can_jack_out(), "one point only, after layer 6")
+	assert_false(s.can_jack_out(), "no jack-out point after layer 5")
 	s.run.current_node_id = _node_in_layer(s, 6)
 	s.run.banked_schematics = 16
 	s.run.cycles = 90
@@ -189,6 +190,61 @@ func test_jack_out_after_layer_6_below_the_threshold_keeps_the_build() -> void:
 	assert_true(c.roster[0].alive)
 	assert_eq(c.roster[0].rank, rank, "no Rank")
 	assert_eq(c.roster[0].waves_deck.count(&"trigger"), s.run.operative.waves_deck.count(&"trigger"), "the build is kept")
+
+
+func test_the_jack_out_points_are_layers_4_and_6_with_their_own_thresholds() -> void:
+	# R2 (M11 PK_j12_Y, m11_bots.py compose11 any4): after ANY layer-4 node below 12 HP; layer 6 below 9.
+	assert_eq(Array(_cfg.jack_out_layers), [4, 6])
+	assert_eq(Array(_cfg.jack_out_hp_thresholds), [12, 9])
+	assert_true(_cfg.validate().is_empty(), "the shipped config validates")
+	var s := D.start(D.campaign(), 7)
+	s.run.phase = RunState.Phase.MAP
+	var l4_nodes := 0
+	for node in s.run.map.all_nodes():
+		if int(node["layer"]) != 4:
+			continue
+		l4_nodes += 1
+		s.run.current_node_id = node["id"]
+		s.run.operative.hp = 12
+		assert_false(s.can_jack_out(), "layer 4 at 12 HP: not below the threshold (%s)" % node["id"])
+		s.run.operative.hp = 11
+		assert_true(s.can_jack_out(), "layer 4 at 11 HP: offered after any node (%s)" % node["id"])
+	assert_gt(l4_nodes, 0)
+	s.run.current_node_id = _node_in_layer(s, 6)
+	s.run.operative.hp = 10
+	assert_false(s.can_jack_out(), "layer 6 keeps its own threshold (9): 10 HP is not offered")
+	for layer in [1, 2, 3, 5]:
+		s.run.current_node_id = _node_in_layer(s, layer)
+		s.run.operative.hp = 1
+		assert_false(s.can_jack_out(), "no jack-out point at layer %d" % layer)
+
+
+func test_a_layer_4_jack_out_keeps_the_build_preview_equals_result_and_replays() -> void:
+	var outcomes: Array = []
+	for pass_i in 2:
+		var c := D.campaign()
+		var s := D.start(c, 7)
+		s.run.current_node_id = _node_in_layer(s, 4)
+		s.run.phase = RunState.Phase.MAP
+		s.run.operative.hp = 11
+		s.run.banked_schematics = 12
+		s.run.cycles = 40
+		s.run.operative.waves_deck.append(&"trigger")
+		var pv := s.jack_out_preview()
+		var heat := c.heat
+		var schem := c.schematics
+		var rank := c.roster[0].rank
+		s.jack_out()
+		assert_eq(s.run.outcome, RunState.Outcome.JACKED_OUT)
+		assert_eq(c.schematics - schem, 12, "banked kept; the Cycles stay behind")
+		assert_eq(int(pv["schematics_kept"]), c.schematics - schem, "preview == result")
+		assert_eq(c.heat - heat, int(pv["heat"]))
+		assert_eq(c.heat, heat, "no death Heat")
+		assert_true(c.roster[0].alive)
+		assert_eq(c.roster[0].rank, rank, "no Rank")
+		assert_eq(c.roster[0].waves_deck.count(&"trigger"), 1, "the build is kept")
+		outcomes.append([c.schematics, c.heat, c.roster[0].waves_deck.size()])
+	assert_eq(outcomes[0], outcomes[1], "a seeded replay gives the same jack-out result")
 
 
 func test_the_bloom_moves_by_the_fight_turns_when_a_fight_ends() -> void:
