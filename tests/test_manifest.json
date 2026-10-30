@@ -85,10 +85,6 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_wheel_layout_validation.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_codex_terms.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -921,10 +917,6 @@
 			"seconds": 2.0,
 			"tier": "full"
 		},
-		"res://tests/unit/test_phase_validation.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_art_seed.gd": {
 			"seconds": 0.5,
 			"tier": "fast"
@@ -981,14 +973,6 @@
 			"seconds": 725.0,
 			"tier": "full"
 		},
-		"res://tests/unit/test_enrage_data.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resistance_class_ranges.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_slice_riders_data.gd": {
 			"seconds": 0.2,
 			"tier": "fast"
@@ -1039,10 +1023,6 @@
 		},
 		"res://tests/unit/test_na23_route_view.gd": {
 			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_content.gd": {
-			"seconds": 0.5,
 			"tier": "fast"
 		},
 		"res://tests/netrun_art/test_na11_layout_rules.gd": {
@@ -1245,7 +1225,15 @@
 			"seconds": 45.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_v1d_bugs.gd": {
+			"seconds": 150.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_p1_package1.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_p2_wild_ghost_flow.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
 		},

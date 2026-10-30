@@ -283,7 +283,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50 with 3 ghost kit charges instead of 2, relay nest 50 with a third sentry each raid). Reaching 0 loses the campaign. | — |
 | Relay | Extends claim reach | 20 |
 | Firewall Relay | Extends reach. A won reclaim installs one for free. **Raid:** blocks the first beam of its spoke's type on its own Site (types by spoke: D, N, E, D, N, E …); not a home gate. | 30 |
-| Safehouse | One station slot. **Raid:** its stationed operative's card is always dealt into the hand and is wild: it answers a line of any type. | 20 |
+| Safehouse | One station slot. **Raid:** its stationed operative's card is always dealt into the hand and is wild: the player names its type when placing it as a sentry, and it then answers lines of that type (M11). | 20 |
 | Compiler Rack | Netruns launched next to it start with a bonus card offer (profile unlock) | 25 |
 | Vault Terminal | +3 Schematics per completed netrun, +2 next to a Firewall Relay (profile unlock) | 25 |
 | Proxy Relay | -1 Heat per completed netrun (profile unlock). | 25 |
@@ -870,11 +870,19 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - About 3-4 raids on the old 8-run fast path and about 6.7 on average (M9; 7.6 in M8): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
-- **Campaign loss and length, current (M10 `Q5w_B`, chip-free as the build ships; 1000 campaigns per mode):** okay
-  loses 16.0 % (19.8 % with Godot-measured fight costs), careful 11.7, hungry 18.1, good 13.5; about 15.7 runs; home
-  hit in 37 % of raids, clean 37 %; CITY LOST 3.4 %; the Core raid gives 52 % of okay losses. Without Firmware chips
-  the M9 rules lose 28.8 % (okay), so the package is also the chip-free difficulty fix. Run length assumes the bots'
-  claim policy. Still weak: hungry routes like okay in the bots, so the hungry target is unmeasured.
+- **Campaign loss and length, current (M11 bots on M10 `Q5w_B`, chip-free as the build ships; 1000 campaigns per
+  mode):** careful loses 10.2 %, okay 16.0 %, hungry 23.6 %, good 7.4 %; about 15.7 runs. The four M11 bots are the
+  measuring standard from here: careful skips Elites and claims little, hungry takes every Elite and claims wide, good
+  plays lookahead fights and spends the ghost on the raids it would otherwise lose. Most of the good-vs-okay raid gap
+  is ghost use. The wild Safehouse card names its type at placement (§3.2); resolved as any-type instead, okay loses
+  17.9 % and good 11.1 % (a smaller skill gap), so the named rule is kept.
+- **Still open (M11):** no hungry payoff measured met its target: each Elite's +2 Heat brings raids that cost more
+  than the rewards tried. An optional layer-4 jack-out below 12 (M9 cut it) cuts novice deaths by 22 points; with it
+  and home hit 12 / 20 / 26 / 44 / 48, okay loses 15.6 % in about 16.6 runs. Both are designer calls.
+- **M10 (bots before M11, for reference):** okay 16.0 % (19.8 % with Godot-measured fight costs), careful 11.7,
+  hungry 18.1, good 13.5; home hit in 37 % of raids, clean 37 %; CITY LOST 3.4 %; the Core raid gives 52 % of okay
+  losses. Without Firmware chips the M9 rules lose 28.8 % (okay), so the package is also the chip-free difficulty
+  fix.
 - **History (M9 campaign sim with every 2026-10-29 rule and round 7's five changes, chips on; 1000 campaigns
   per mode, 50 % spend, home hit 8 / 15 / 20 / 36 / 44, Racks 16 / 26 / 42 / 74):** okay play loses 10.0 % and wins in
   about 13.6 runs; careful 11.8 %, hungry 11.7 %, good (lookahead-2 fights) 9.9 %. Home is hit in 47 % of raids, clean

@@ -78,38 +78,71 @@ func _place(site: StringName, card: String) -> Dictionary:
 	return {"sentries": {site: card}, "ghost": &""}
 
 
-# ------------------------------------------------------------------------------------------------ 1. the wild Safehouse card
-## s0 is a D GUARD; the known beam is type N through t1_b. Wild, it blocks it; not wild, the type does not match and the Site falls.
-func test_a_wild_card_answers_a_line_of_any_type_and_the_forecast_equals_the_result() -> void:
+# ------------------------------------------------------------------------------------------------ 1. the wild Safehouse card (named at placement, P2)
+func _place_named(site: StringName, card: String, t: String) -> Dictionary:
+	return {"sentries": {site: card}, "ghost": &"", "names": {card: t}}
+
+
+## s0 is a D GUARD; the known beam is type N through t1_b. A wild s0 named N blocks it; named D (or E) does not; a plain D card does not.
+## Preview == result for every case.
+func test_a_named_wild_card_answers_its_type_and_not_another_and_the_forecast_equals_the_result() -> void:
 	var beam := _line(["t3_b", "t2_breach", "t1_b"], "ROUTE", "N")
-	for wild in [true, false]:
+	for mode in ["N", "D", "E", "plain"]:
 		var st := _st({"t1_b": OK})
-		if wild:
-			st.wild_cards = ["s0"]
-		var ctx := SolaceTideRules.make_ctx(_board, st, _cfg, _draw([beam]), ["s0", "s2", "s4", "s5", "s7"], 2)
 		var place := _place(&"t1_b", "s0")
+		if mode != "plain":
+			st.wild_cards = ["s0"]
+			place = _place_named(&"t1_b", "s0", mode)
+		var ctx := SolaceTideRules.make_ctx(_board, st, _cfg, _draw([beam]), ["s0", "s2", "s4", "s5", "s7"], 2)
 		var res := SolaceTideRules.play(ctx, st, place, ["HOLD"], 0, 0)
 		var after: SolaceTideState = res["state"]
-		assert_eq(after.owned[&"t1_b"], OK if wild else SolaceTideState.Cond.DOWN, "wild=%s" % wild)
+		assert_eq(after.owned[&"t1_b"], OK if mode == "N" else SolaceTideState.Cond.DOWN, "mode=%s" % mode)
 		for row in SolaceTideRules.forecast(ctx, st, place, ["HOLD"]):
 			var played := SolaceTideRules.play(ctx, st, place, ["HOLD"], int(row["a"]), int(row["hunter"]))
 			var f: SolaceTideState = row["result"]["state"]
 			var p: SolaceTideState = played["state"]
-			assert_eq(f.owned, p.owned, "preview == result (owned) wild=%s" % wild)
-			assert_eq([f.home, f.heat, f.lost, row["tier"]], [p.home, p.heat, p.lost, played["tier"]], "preview == result wild=%s" % wild)
+			assert_eq(f.owned, p.owned, "preview == result (owned) mode=%s" % mode)
+			assert_eq([f.home, f.heat, f.lost, row["tier"]], [p.home, p.heat, p.lost, played["tier"]], "preview == result mode=%s" % mode)
 
 
-func test_a_wild_sentry_guards_no_home_gate_and_the_plan_check_does_not_call_it_useless() -> void:
+## The sim's rule (raid.py fits / gates_of): a named wild sentry is a sentry of the named type, so on the last Site before home it guards
+## home against ROUTEs of that type, like any typed sentry; an unnamed wild card stands as its own type.
+func test_a_named_wild_sentry_guards_the_home_gate_of_its_type_and_the_plan_check_follows_the_name() -> void:
 	var st := _st({"t1_b": OK})
 	st.wild_cards = ["s0"]
 	var beam := _line(["t3_b", "t2_breach", "t1_b"], "ROUTE", "N")
 	var ctx := SolaceTideRules.make_ctx(_board, st, _cfg, _draw([beam]), ["s0", "s2", "s4", "s5", "s7"], 2)
-	assert_eq(SolaceTideRules.launch(ctx, st, _place(&"t1_b", "s0")).gates, [] as Array[String], "a type-less sentry names no home gate (reference model)")
-	var chk := SolaceTideTally.sentry_check(ctx, st, _place(&"t1_b", "s0"), &"t1_b", "s0")
-	assert_false(bool(chk["useless"]), "an N beam reaches t1_b and the wild D card answers it")
+	assert_eq(SolaceTideRules.launch(ctx, st, _place_named(&"t1_b", "s0", "N")).gates, ["N"] as Array[String], "named N guards the N gate")
+	assert_eq(SolaceTideRules.launch(ctx, st, _place(&"t1_b", "s0")).gates, ["D"] as Array[String], "unnamed: its own type")
+	assert_false(bool(SolaceTideTally.sentry_check(ctx, st, _place_named(&"t1_b", "s0", "N"), &"t1_b", "s0")["useless"]), "named N: an N beam reaches t1_b")
+	var bad := SolaceTideTally.sentry_check(ctx, st, _place_named(&"t1_b", "s0", "E"), &"t1_b", "s0")
+	assert_eq(String(bad["why"]), "type", "named E does not stop the N beam")
 	st.wild_cards = []
 	var ctx2 := SolaceTideRules.make_ctx(_board, st, _cfg, _draw([beam]), ["s0", "s2", "s4", "s5", "s7"], 2)
 	assert_eq(String(SolaceTideTally.sentry_check(ctx2, st, _place(&"t1_b", "s0"), &"t1_b", "s0")["why"]), "type", "the plain D card is useless against N")
+
+
+## placements() lists a wild card once per type and only the wild card; a plan with names is deterministic (same list twice).
+func test_placements_name_every_wild_card_in_each_type_and_leave_other_plans_unchanged() -> void:
+	var st := _st({"t1_b": OK})
+	st.wild_cards = ["s0"]
+	var beam := _line(["t3_b", "t2_breach", "t1_b"], "ROUTE", "N")
+	var ctx := SolaceTideRules.make_ctx(_board, st, _cfg, _draw([beam]), ["s0", "s2", "s4", "s5", "s7"], 2)
+	var all := SolaceTideRules.placements(ctx, st)
+	var named := 0
+	for p in all:
+		var names: Dictionary = p.get("names", {})
+		var has_wild := false
+		for card in (p["sentries"] as Dictionary).values():
+			if card == "s0":
+				has_wild = true
+		assert_eq(names.is_empty(), not has_wild, "names appear exactly when the wild card is placed")
+		if has_wild:
+			named += 1
+			assert_true(SolaceTideRules.TYPES.has(names["s0"]))
+	assert_gt(named, 0)
+	assert_eq(named % SolaceTideRules.TYPES.size(), 0, "each wild placement is listed once per type")
+	assert_eq(str(SolaceTideRules.placements(ctx, st)), str(all), "deterministic")
 
 
 func _stationed(c: CampaignState) -> StringName:
