@@ -55,3 +55,33 @@ static func head(cfg_: CityConfig, corp_col: Color) -> Color:
 ## Taillight: the corporation hue at value `cfg.traffic_tail_value`, saturation `cfg.traffic_tail_saturation`.
 static func tail(cfg_: CityConfig, corp_col: Color) -> Color:
 	return Color.from_hsv(corp_col.h, cfg_.traffic_tail_saturation, cfg_.traffic_tail_value)
+
+
+## Speed of a street car in BU per second: the base (`lot_bu` per `lot_s` seconds) times `cfg.traffic_street_speed`.
+static func street_speed_bu(cfg_: CityConfig, lot_bu: float, lot_s: float) -> float:
+	return lot_bu / maxf(lot_s, 0.01) * cfg_.traffic_street_speed
+
+
+## Speed of a deck car in BU per second: `cfg.traffic_deck_speed_mult` times the street car's.
+static func deck_speed_bu(cfg_: CityConfig, lot_bu: float, lot_s: float) -> float:
+	return street_speed_bu(cfg_, lot_bu, lot_s) * cfg_.traffic_deck_speed_mult
+
+
+## The moving cars of the deck lane rows `rows` ({"points": PackedVector3Array (uniform arc samples), "length": BU, "tail": bool}): one car every `cfg.traffic_deck_gap` BU, a seeded offset per row, each with its corporation
+## from `picker` at its start point (`lot_of`: world -> lot point). Car: {"row", "phase", "speed" (loops per second along the row), "streak" (BU), "tail", "color" (corporation colour), "key"}. Pure.
+static func deck_cars(cfg_: CityConfig, rows: Array[Dictionary], lot_bu: float, lot_s: float, picker: CityTrafficCorp, lot_of: Callable) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var v := deck_speed_bu(cfg_, lot_bu, lot_s)
+	for r in rows.size():
+		var row: Dictionary = rows[r]
+		var length := float(row["length"])
+		var n := maxi(1, roundi(length / maxf(cfg_.traffic_deck_gap, 0.1)))
+		var off := CityMeshKit.hash01(r, 4409 + picker.city_seed % 997, 7)
+		var pts: PackedVector3Array = row["points"]
+		for c in n:
+			var phase := fposmod((float(c) + off) / float(n), 1.0)
+			var key := 2000000 + r * 4001 + c
+			var p := pts[clampi(int(phase * float(pts.size() - 1)), 0, pts.size() - 1)]
+			out.append({"row": r, "phase": phase, "speed": v / maxf(length, 0.01), "streak": cfg_.traffic_deck_streak, "tail": bool(row["tail"]),
+				"color": picker.colour_of(lot_of.call(p), key), "key": key})
+	return out

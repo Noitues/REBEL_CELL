@@ -53,6 +53,8 @@ func _attach() -> void:
 	layers.spill_changed.connect(_on_spill)
 	if view.cfg.traffic_corp_colour_on:
 		layers.corp_cars = CityTrafficCorp.make(view.cfg, view.model.hqs, view.city_seed)
+		if view.features != null:
+			layers.deck_lanes = view.features.deck_lanes
 	layers.setup(motion_cfg, site, view.city_seed)
 	for name_ in CityMotionLayers.GROUPS:
 		var g: Node3D = layers.groups[name_]

@@ -720,17 +720,19 @@ extends Resource
 @export var traffic_tail_value: float = 0.55
 @export var traffic_tail_saturation: float = 1.0
 @export var traffic_corp_salt: int = 7331
-## The deck cars' HDR gains for the corp tints (the r43 red / white were about 6 / 5 at their peak), so a 0.55-value tail still glows.
-@export var traffic_hwy_head_gain: float = 5.0
-@export var traffic_hwy_tail_gain: float = 6.0
-## Glow (designer follow-up): a multiplier on every car light's emission (deck streaks, street cars, avenue dashes) and a soft halo quad under each deck streak / avenue dash: its half width is the core's times `traffic_halo_width`, its strength `traffic_halo_gain` of the core's.
-@export var traffic_glow_gain: float = 1.3
-@export var traffic_halo_width: float = 2.0
-@export var traffic_halo_gain: float = 0.18
+## Glow (designer follow-up 2): a multiplier on every car light's emission (street and deck cars, avenue dashes; intensity, not size) and a soft halo quad under each avenue dash: its half width is the core's times `traffic_halo_width`, its strength `traffic_halo_gain` of the core's.
+@export var traffic_glow_gain: float = 2.6
+@export var traffic_halo_width: float = 1.6
+@export var traffic_halo_gain: float = 0.12
 ## Roads carry no colour but the car lights: the lane glow strips of the street lots become this neutral (a dim white-grey, brightness `traffic_lane_neutral_gain`), and the road glow / highway rail colours their own luminance in grey times `traffic_road_neutral_gain`.
 @export var traffic_lane_neutral: Color = Color(0.80, 0.82, 0.90)
 @export var traffic_lane_neutral_gain: float = 0.45
 @export var traffic_road_neutral_gain: float = 0.8
+## Speeds (designer follow-up 2): street cars run `traffic_street_speed` x the base street speed; deck cars (moving, the same thin car as the street's) run `traffic_deck_speed_mult` x the street cars' speed, one car every `traffic_deck_gap` BU per lane, speed streak `traffic_deck_streak` BU.
+@export var traffic_street_speed: float = 1.4
+@export var traffic_deck_speed_mult: float = 3.5
+@export var traffic_deck_gap: float = 8.0
+@export var traffic_deck_streak: float = 5.0
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
 @export var park_clumps: int = 2

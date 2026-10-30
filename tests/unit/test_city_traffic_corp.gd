@@ -1,6 +1,6 @@
 extends GutTest
 ## Art variant "traffic carries the corporation colour": the switch is off by default (r43 look), a car's corporation is deterministic per city seed and car key, cars near an HQ lean to its corporation,
-## and the head / tail tints follow the config (head = corp lerped to white, tail = corp hue at the tail value, saturated).
+## the head / tail tints follow the config (head = corp lerped to white, tail = corp hue at the tail value, saturated).
 
 var _cfg: CityConfig
 const HQS := {&"solace": Rect2i(0, 0, 4, 4), &"halcyon": Rect2i(100, 0, 4, 4), &"meridian": Rect2i(0, 100, 4, 4)}
@@ -81,3 +81,32 @@ func test_roads_carry_no_colour_with_switch_on() -> void:
 	var t := CityA2Features._road_tint(on, glow)
 	assert_almost_eq(t.r, t.g, 0.0001)
 	assert_almost_eq(t.g, t.b, 0.0001)
+
+
+func _rows() -> Array[Dictionary]:
+	var pts := PackedVector3Array()
+	for i in 65:
+		pts.append(Vector3(float(i) * 4.0, 10.0, 0.0))
+	return [{"points": pts, "length": 256.0, "tail": true}, {"points": pts, "length": 256.0, "tail": false}]
+
+
+func test_deck_cars_move_and_are_faster_than_street_cars() -> void:
+	var lot_bu := 6.0
+	var lot_s := 3.0
+	var street := CityTrafficCorp.street_speed_bu(_cfg, lot_bu, lot_s)
+	var deck := CityTrafficCorp.deck_speed_bu(_cfg, lot_bu, lot_s)
+	assert_almost_eq(street, lot_bu / lot_s * _cfg.traffic_street_speed, 0.0001, "street cars: base speed x the config factor")
+	assert_gt(_cfg.traffic_street_speed, 1.2, "street cars are faster than the base")
+	assert_gte(deck / street, 3.0, "deck cars are 3 to 4 times the street speed")
+	assert_lte(deck / street, 4.0)
+	var picker := CityTrafficCorp.make(_cfg, HQS, 9)
+	var rows := _rows()
+	var cars := CityTrafficCorp.deck_cars(_cfg, rows, lot_bu, lot_s, picker, func(w: Vector3) -> Vector2: return Vector2(w.x, w.z) / lot_bu)
+	assert_eq(cars.size(), 2 * roundi(256.0 / _cfg.traffic_deck_gap), "one car every traffic_deck_gap BU per row")
+	var c: Dictionary = cars[0]
+	var moved := fposmod(float(c["phase"]) + 1.0 * float(c["speed"]), 1.0)
+	assert_ne(moved, float(c["phase"]), "a car's place on its row changes with time")
+	assert_almost_eq(float(c["speed"]) * 256.0, deck, 0.001, "the loop rate is the deck speed over the row length")
+	assert_true(bool(cars[0]["tail"]) != bool(cars[cars.size() - 1]["tail"]), "both directions")
+	var again := CityTrafficCorp.deck_cars(_cfg, rows, lot_bu, lot_s, picker, func(w: Vector3) -> Vector2: return Vector2(w.x, w.z) / lot_bu)
+	assert_eq(cars[3]["color"], again[3]["color"], "deterministic corp colour")
