@@ -1852,6 +1852,8 @@ func warm_strip_context(m: CityModel) -> Dictionary:
 
 
 var park_dress_nodes: Array[Node3D] = []
+## Round 43: the bare lots the view dresses as lawn (BareDressLawn), so their chunk ground can sink under the lawn like a park lot's.
+var _dress_lawn_lots: Dictionary = {}
 
 
 ## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
@@ -1860,6 +1862,7 @@ func _build_park_dress(m: CityModel) -> void:
 		if is_instance_valid(nd):
 			nd.queue_free()
 	park_dress_nodes.clear()
+	_dress_lawn_lots.clear()
 	CityParkDress.no_tree.clear()
 	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
 		return
@@ -1888,14 +1891,8 @@ func _build_park_dress(m: CityModel) -> void:
 					for xx9 in range(bc9.position.x, bc9.end.x):
 						tall_built[Vector2i(xx9, yy9)] = true
 		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
-		var live_streets := {}
-		for sl9: Vector2i in street_set:
-			var nn9 := 0
-			for d9 in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if street_set.has(sl9 + d9):
-					nn9 += 1
-			if nn9 >= 1:
-				live_streets[sl9] = true
+		# Round 43: a street lot under a raised deck draws no street quad (the deck is the road), so its ground stayed bare grey; it counts as bare and is dressed with the lots around it.
+		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
 		var bare := CityApronDress.bare_lots(cfg.city_rect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
 		for bl: Vector2i in bare:
 			if (ctx["zone"] as Dictionary).has(bl):
@@ -1904,6 +1901,8 @@ func _build_park_dress(m: CityModel) -> void:
 		var lots_l: Array[Vector2i] = []
 		lots_l.append_array(ap["lawn_lots"])
 		lots_l.append_array(ap["tree_lots"])
+		for dl: Vector2i in lots_l:
+			_dress_lawn_lots[dl] = true
 		if not lots_l.is_empty():
 			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true)
 			if lawn_mesh != null:
@@ -1995,6 +1994,8 @@ func _build_neon(m: CityModel) -> void:
 	if hz != null:
 		var hm := ShaderMaterial.new()
 		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
+		_neon_haze_mat = hm
+		hm.set_shader_parameter(&"raid_k", lerpf(1.0, _raid_haze, _raid_k))
 		var hi := MeshInstance3D.new()
 		hi.name = "NeonHaze"
 		hi.mesh = hz
@@ -2065,6 +2066,23 @@ func _chunk_centre(key: Vector2i) -> Vector2:
 	return Vector2(w.x, w.z)
 
 
+## Round 43: lot -> BU the chunk ground of each lawn lot in `r` (the park lots `parks` and the dressed bare lots) sinks under its lawn (CityParkKit.ground_sink).
+func lawn_sink(r: Rect2i, parks: Array[Vector2i]) -> Dictionary:
+	var out := {}
+	if model == null or model.terrain == null:
+		return out
+	var lots: Array[Vector2i] = []
+	lots.append_array(parks)
+	for dl: Vector2i in _dress_lawn_lots:
+		if r.has_point(dl):
+			lots.append(dl)
+	for l: Vector2i in lots:
+		var d := CityParkKit.ground_sink(cfg, model.terrain, l)
+		if d > 0.0:
+			out[l] = d
+	return out
+
+
 func _build_chunk(key: Vector2i) -> void:
 	var ch: Dictionary = model.chunks[key]
 	var idx := _chunk_prisms(key)
@@ -2098,13 +2116,14 @@ func _build_chunk(key: Vector2i) -> void:
 	for n: int in ch["streets"]:
 		streets.append(model.streets[n])
 	var g := MeshInstance3D.new()
-	g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain) if model.terrain != null 		else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
+	var chunk_parks := CityParkKit.parks_in(model.city_seed, r)
+	g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain, lawn_sink(r, chunk_parks)) if model.terrain != null 		else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
 	g.material_override = _ground_mat
 	g.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(g)
 	# LOOK L5: the chunk's park lots as lawn and tree clumps (CityParkKit, the Blender plate's parks).
-	var pm := CityParkKit.mesh(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
+	var pm := CityParkKit.mesh(cfg, chunk_parks, model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
 	if pm != null:
 		var pk := MeshInstance3D.new()
 		pk.name = "Parks"
@@ -2320,6 +2339,52 @@ func dress_node() -> Node3D:
 
 func post_material() -> ShaderMaterial:
 	return _post
+
+
+## Round 43: the raid-mode grade. While a raid is forecast, revealed and played the city steps back so the raid marks lead (a view-only dim: it changes no game state). `on` blends the grade in (or out)
+## over `look.raid_grade_secs`; `immediate` jumps (tests, captures). The numbers are TideLookData `raid_grade_*`. What draws after the post pass (the tide ribbon, the raid FX, the UI) stays ungraded.
+func set_raid_grade(on: bool, look: TideLookData, immediate: bool = false) -> void:
+	_raid_look = look
+	_raid_target = 1.0 if on else 0.0
+	if _raid_tween != null and _raid_tween.is_valid():
+		_raid_tween.kill()
+	_raid_tween = null
+	if look == null or immediate or look.raid_grade_secs <= 0.0 or not is_inside_tree() or not can_render():
+		_apply_raid_k(_raid_target)
+		return
+	_raid_tween = create_tween()
+	_raid_tween.tween_method(_apply_raid_k, _raid_k, _raid_target, look.raid_grade_secs * absf(_raid_target - _raid_k))
+
+
+## The raid grade's blend now (0 = off, 1 = full) and where it is heading.
+func raid_grade_k() -> float:
+	return _raid_k
+
+
+func raid_grade_target() -> float:
+	return _raid_target
+
+
+var _raid_k: float = 0.0
+var _raid_target: float = 0.0
+var _raid_haze: float = 1.0
+var _raid_look: TideLookData = null
+var _raid_tween: Tween = null
+var _neon_haze_mat: ShaderMaterial = null
+
+
+func _apply_raid_k(k: float) -> void:
+	_raid_k = clampf(k, 0.0, 1.0)
+	if _raid_look != null:
+		_raid_haze = _raid_look.raid_grade_haze
+	if _post != null and _raid_look != null:
+		_post.set_shader_parameter(&"raid_mix", _raid_k)
+		_post.set_shader_parameter(&"raid_building", _raid_look.raid_grade_building)
+		_post.set_shader_parameter(&"raid_neon", _raid_look.raid_grade_neon)
+		_post.set_shader_parameter(&"raid_ground", _raid_look.raid_grade_ground)
+		_post.set_shader_parameter(&"raid_water", _raid_look.raid_grade_water)
+	if _neon_haze_mat != null:
+		_neon_haze_mat.set_shader_parameter(&"raid_k", lerpf(1.0, _raid_haze, _raid_k))
 
 
 ## The ink weight (0..1) the post pass gives view pixel `p` (CPU mirror of city_post's ink box).

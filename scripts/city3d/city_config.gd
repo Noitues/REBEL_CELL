@@ -708,6 +708,8 @@ extends Resource
 ## Round 42: the least lawn share of a park lot's corners (1 = all lawn; the edge fade made grey diamonds).
 @export var park_lawn_floor: float = 0.9
 @export var park_edge: Color = Color(0.15, 0.16, 0.14)
+## Round 43: the chunk ground under a lawn lot is sunk by how far its two-triangle surface rises over the lawn's terrain samples, plus this margin (BU), so the asphalt never pokes through as a grey diamond.
+@export var park_ground_sink_margin: float = 0.02
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
 @export var park_clumps: int = 2

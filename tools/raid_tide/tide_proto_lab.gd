@@ -42,6 +42,8 @@ var _frames := 0
 var _hq: Control = null
 var _screen: TideRaidScreen = null
 var _city: NeonCity = null
+## Round 43: the raid-mode city grade (the forecast, reveal, impact and home-hit beats wear it in the game: TideRaidGrade).
+var _raid_grade := false
 
 
 func _ready() -> void:
@@ -70,6 +72,8 @@ func _ready() -> void:
 			_baseline = true
 		elif a == "--plate-cam":
 			_plate_cam = true
+		elif a == "--raid-grade":
+			_raid_grade = true
 		elif a.begins_with("--zoom="):
 			_zoom = float(a.trim_prefix("--zoom="))
 		elif a.begins_with("--cen="):
@@ -299,6 +303,9 @@ func _moment_run() -> void:
 		iso.ortho = iso.ortho / _zoom
 		v3.set_iso(iso)
 		await _settle(SETTLE_FRAMES * 2)
+	if _raid_grade:
+		v3.set_raid_grade(true, lk, true)
+		await _settle(SETTLE_FRAMES)
 	var ov := TideProtoOverlay.new()
 	ov.name = "ProtoOverlay"
 	ov.v3 = v3

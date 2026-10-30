@@ -39,6 +39,7 @@ var _off := 0
 var _level := -1
 var _probe := Vector2(-1, -1)
 var _river_probe := false
+var _lot_dump := ""
 var _opaque := false
 var _post_set: Array[String] = []
 var _no_finish := false
@@ -110,6 +111,8 @@ func _ready() -> void:
 		elif a.begins_with("--probe="):
 			var pxy := a.trim_prefix("--probe=").split(",")
 			_probe = Vector2(float(pxy[0]), float(pxy[1]))
+		elif a.begins_with("--lot-dump="):
+			_lot_dump = a.trim_prefix("--lot-dump=")
 		elif a == "--river-probe":
 			_river_probe = true
 		elif a == "--still":
@@ -331,6 +334,43 @@ func _run() -> void:
 			if Rect2(Vector2(bb.position.x, bb.position.z), Vector2(bb.size.x, bb.size.z)).has_point(Vector2(wp.x, wp.z)) and bb.size.x < 3000.0:
 				ids.append("%s(%s)" % [mi.name, mi.get_parent().name])
 		print("PROBE meshes=", ids)
+	if _lot_dump != "":
+		# Round 43 look-dev: every lot of the city rect with its class (street, plaza, built, park, bare ...) and its screen pixel, to a json.
+		var lrows: Array = []
+		var lstreets := {}
+		for s0: Dictionary in v.model.streets:
+			lstreets[s0["lot"]] = true
+		var lplazas := {}
+		for p0: Dictionary in v.model.plazas:
+			lplazas[p0["lot"]] = true
+		var lpark := {}
+		for q0 in CityParkKit.parks_in(v.city_seed, v.cfg.city_rect):
+			lpark[q0] = true
+		var lbuilt := {}
+		for pr0: Dictionary in v.model.prisms:
+			var bc0: Rect2i = pr0["cell"]
+			for yy0 in range(bc0.position.y, bc0.end.y):
+				for xx0 in range(bc0.position.x, bc0.end.x):
+					lbuilt[Vector2i(xx0, yy0)] = float(pr0["h"])
+		var lzone: Dictionary = v.warm_strip_context(v.model)["zone"]
+		var lplan := CityPlan.for_seed(v.city_seed)
+		for jj in range(v.cfg.city_rect.position.y, v.cfg.city_rect.end.y):
+			for ii in range(v.cfg.city_rect.position.x, v.cfg.city_rect.end.x):
+				var lt := Vector2i(ii, jj)
+				var sp0 := v.project(v.lot_world(Vector2(ii + 0.5, jj + 0.5), v.model.ground_at(Vector2(ii + 0.5, jj + 0.5))))
+				if sp0.x < -40 or sp0.x > 1960 or sp0.y < -40 or sp0.y > 1120:
+					continue
+				var cls := ""
+				cls += "S" if lstreets.has(lt) else ""
+				cls += "P" if lplazas.has(lt) else ""
+				cls += "K" if lpark.has(lt) else ""
+				cls += "B" if lbuilt.has(lt) else ""
+				cls += "Z" if lzone.has(lt) else ""
+				cls += "W" if lplan.a2 != null and lplan.a2.is_water(ii, jj) else ""
+				lrows.append([ii, jj, int(sp0.x), int(sp0.y), cls, lbuilt.get(lt, 0.0)])
+		var lf := FileAccess.open(_lot_dump, FileAccess.WRITE)
+		lf.store_string(JSON.stringify(lrows))
+		lf.close()
 	if _river_probe:
 		_print_river(v)
 	if _opaque:

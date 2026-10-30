@@ -54,6 +54,13 @@ uniform float rain_density = 0.1;
 uniform float rain_keep_blacks = 0.0;
 uniform vec3 grade = vec3(0.94, 0.92, 1.04);
 uniform float time_scale = 1.0;
+// Round 43: the raid-mode grade (CityView3D.set_raid_grade, TideLookData raid_grade_*): 0 = off, 1 = the full dim. Per class (the roughness tag the materials write): x brightness, y saturation.
+// Everything drawn after this pass (the tide ribbon, the raid FX, the 2D UI) is not in this image and stays ungraded.
+uniform float raid_mix = 0.0;
+uniform vec2 raid_building = vec2(1.0);
+uniform vec2 raid_neon = vec2(1.0);
+uniform vec2 raid_ground = vec2(1.0);
+uniform vec2 raid_water = vec2(1.0);
 // S-MAPVIEW: map mode (raid and netrun views): the city greyed toward its own grey and its
 // contrast lowered round `map_mid`, after the night grade (display values), its bloom cut to
 // `map_bloom`. CityView3D.map_graded mirrors it on the CPU for the tests.
@@ -454,6 +461,20 @@ void fragment() {
 			float grey = dot(img, vec3(0.2126, 0.7152, 0.0722));
 			img = mix(vec3(grey), img, map_saturation);
 			img = clamp(vec3(map_mid) + (img - vec3(map_mid)) * map_contrast, 0.0, 1.0);
+		}
+		if (raid_mix > 0.0) {
+			float rtag = here.w;
+			vec2 rf = raid_ground;
+			if (rtag >= 0.5) {
+				rf = raid_building;
+			} else if (abs(rtag - g1_neon.x) < g1_neon.y) {
+				rf = raid_neon;
+			} else if (abs(rtag - g1_water.x) < g1_water.y || abs(rtag - g1_river.x) < g1_river.y) {
+				rf = raid_water;
+			}
+			rf = mix(vec2(1.0), rf, raid_mix);
+			float rgrey = dot(img, vec3(0.2126, 0.7152, 0.0722));
+			img = mix(vec3(rgrey), img, rf.y) * rf.x;
 		}
 		if (g1_level > 0) {
 			// G1: the grade takes the map look as its input (the plates were graded from it), the veil laid in linear as the veil quad does.
