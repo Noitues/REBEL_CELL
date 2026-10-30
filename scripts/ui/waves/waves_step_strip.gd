@@ -53,7 +53,7 @@ func _draw() -> void:
 	draw_string(_font, Vector2(cell * 2.0 + 8.0, 46), "%s %+d" % [tr("THEN"), _step_at(state.turn + 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.text_dim)
 	var printed := _step_at(state.turn)
-	draw_string(_font, Vector2(cell + 8.0, 18), tr("SET NEXT"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.font_small,
+	draw_string(_font, Vector2(cell + 8.0, 18), tr("SET NEXT [Q W E]"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.font_small,
 		look.accent)
 	_dial = []
 	var vals := rules.config.set_steps

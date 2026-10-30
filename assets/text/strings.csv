@@ -4037,3 +4037,5 @@ SHIELD: blocks %d of a landing,SHIELD: blocks %d of a landing
 REPAIR: mends the tower,REPAIR: mends the tower
 "%s, %d damage back","%s, %d damage back"
 "%s (%d HP)","%s (%d HP)"
+SET NEXT [Q W E],SET NEXT [Q W E]
+Shift+%d: soak,Shift+%d: soak

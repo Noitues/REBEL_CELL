@@ -63,3 +63,30 @@ func test_scene_loads_and_three_fights_play_to_an_end() -> void:
 		lab.fight.play(plays[0])
 	lab.fight.rewind()
 	assert_eq(lab.fight.session.state.hand, hand_before)
+
+
+## S7 (coordinator call, GDD 9.5): Q / W / E pick next turn's SET step, the same key again returns to printed, and
+## Shift+1..6 toggles soak on that tower slice, all from the keyboard.
+func test_set_and_soak_have_keys() -> void:
+	var lab: Node = LAB.instantiate()
+	add_child_autofree(lab)
+	await get_tree().process_frame
+	lab._node_pick.select(0)
+	lab._seed_box.value = 1
+	lab.restart_fight()
+	var fight: WavesFight = lab.fight
+	var choices := WavesResolver.set_choices(fight.session.state, fight.rules)
+	var vals: PackedInt32Array = fight.rules.config.set_steps
+	var idx := vals.find(choices[0]) if not choices.is_empty() else -1
+	if idx >= 0:
+		fight._unhandled_input(_key(WavesFight.SET_KEYS[idx]))
+		assert_eq(fight.end_set, vals[idx], "the key sets the step")
+		fight._unhandled_input(_key(WavesFight.SET_KEYS[idx]))
+		assert_eq(fight.end_set, -1, "again: back to printed")
+	var soaks := WavesResolver.soak_slices(fight.session.state, fight.rules)
+	if not soaks.is_empty():
+		fight._unhandled_input(_key(KEY_1 + soaks[0], true))
+		assert_true(fight.end_soak.has(soaks[0]), "Shift+N marks slice N to soak")
+		fight._unhandled_input(_key(KEY_1 + soaks[0], true))
+		assert_false(fight.end_soak.has(soaks[0]), "again: unmarked")
+	assert_eq(fight.armed, -1, "Shift+N never arms a card")
