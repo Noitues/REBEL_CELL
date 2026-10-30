@@ -2,7 +2,7 @@ extends GutTest
 ## M8 corporation selection and Meridian Freight Systems (GAP_ANALYSIS P0 3, P1 8):
 ## unlock gating, per-corporation raids, pools, boss hub, Priority slice, voice, picker.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _meridian: CorporationData
@@ -82,45 +82,6 @@ func test_meridian_netruns_use_meridian_pools() -> void:
 	assert_false(pools["events"].has(&"ev_wellness_kiosk"), "Solace-only events stay in Solace")
 	assert_true(pools["events"].has(&"ev_rival_crew"), "corporation-neutral events are shared")
 
-
-## ART-0 (ruling 6.1): the Manifest's hub is the Customs Seal (`customs_seal`); rules unchanged.
-func test_the_manifest_customs_seal_gains_4_shield_each_turn_unless_breached() -> void:
-	var hub: HubCoreData = (_lookup.get_content(&"the_manifest") as EnemyData).wheel.hub
-	assert_eq(hub.id, &"customs_seal")
-	assert_eq(hub.display_name, "Customs Seal")
-	var s := CombatSession.start(_resolver, &"breaker", [&"the_manifest"], 4)
-	CombatFixture.land(s.state.player, 5)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 5)
-	var r := s.apply(CombatAction.end_turn())
-	assert_eq(_shield_on_boss(r), 4, "Customs Seal: +4 shield at turn start")
-	var events: Array[Dictionary] = []
-	_resolver.fx.hub_breach(s.state.get_combatant(&"enemy_0"), 1, events)
-	CombatFixture.land(s.state.player, 5)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 5)
-	r = s.apply(CombatAction.end_turn())
-	assert_eq(_shield_on_boss(r), 0, "breached: no shield this turn")
-
-
-func _shield_on_boss(r: CombatResult) -> int:
-	var total := 0
-	for e in CombatFixture.events_of(r, "shield"):
-		if e["target"] == &"enemy_0":
-			total += int(e.get("amount", 0))
-	return total
-
-
-func test_priority_drains_ram() -> void:
-	var s := CombatSession.start(_resolver, &"breaker", [&"customs_scanner"], 4)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 1)  # Priority
-	CombatFixture.land(s.state.player, 5)
-	var r := s.apply(CombatAction.end_turn())
-	var drained := false
-	for e in CombatFixture.events_of(r, "ram"):
-		if int(e["amount"]) < 0:
-			drained = true
-	assert_true(drained, "Priority drains RAM")
-
-
 func test_meridian_voice_and_briefings() -> void:
 	assert_ne(Dialogue.briefing(&"meridian", &"m1_a"), "")
 	assert_ne(Dialogue.briefing(&"meridian", &"the_master_manifest"), "")
@@ -187,53 +148,6 @@ func test_every_generated_corporation_is_complete() -> void:
 				assert_ne(Dialogue.briefing(id, s.id), "", "%s briefing for %s" % [id, s.id])
 		var s := NetrunSession.start(_resolver, c, c.roster[0].id, 1, corp.city_grid.get_site(corp.city_grid.home_site_id).links[0], 5, corp)
 		assert_eq(s.pools()["mini_bosses"].size(), 1, "%s mini-boss" % id)
-
-
-func test_citations_plant_a_parasite_on_your_wheel() -> void:
-	var s := CombatSession.start(_resolver, &"breaker", [&"parking_warden"], 4)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 1)  # Citation
-	CombatFixture.land(s.state.player, 5)
-	s.apply(CombatAction.end_turn())
-	assert_true(s.state.player.wheel.count_status(RC.Status.OUTPUT_DOWN) > 0, "a Citation halves one of your slices (OUTPUT_DOWN x2)")
-
-
-func test_the_civic_core_heals_and_blocks_unless_breached() -> void:
-	var s := CombatSession.start(_resolver, &"breaker", [&"civic_core"], 4)
-	s.state.get_combatant(&"enemy_0").hp -= 50
-	CombatFixture.land(s.state.player, 5)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 5)
-	var r := s.apply(CombatAction.end_turn())
-	var healed := false
-	var blocked := false
-	for e in CombatFixture.events_of(r, "heal"):
-		healed = healed or e["target"] == &"enemy_0"
-	for e in CombatFixture.events_of(r, "block"):
-		blocked = blocked or e["target"] == &"enemy_0"
-	assert_true(healed and blocked, "Emergency Powers: heal and block at turn start")
-
-
-func test_solar_flares_overclock_your_slice() -> void:
-	var s := CombatSession.start(_resolver, &"breaker", [&"uplink_relay"], 4)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 1)  # Solar Flare
-	CombatFixture.land(s.state.player, 5)
-	s.apply(CombatAction.end_turn())
-	assert_true(s.state.player.wheel.count_status(RC.Status.OVERCLOCKED) > 0, "a Solar Flare overclocks one of your slices")
-
-
-func test_the_commons_array_repairs_and_shields_unless_breached() -> void:
-	var s := CombatSession.start(_resolver, &"breaker", [&"commons_array"], 4)
-	s.state.get_combatant(&"enemy_0").hp -= 50
-	CombatFixture.land(s.state.player, 5)
-	CombatFixture.land(s.state.get_combatant(&"enemy_0"), 5)
-	var r := s.apply(CombatAction.end_turn())
-	var healed := false
-	var shielded := false
-	for e in CombatFixture.events_of(r, "heal"):
-		healed = healed or e["target"] == &"enemy_0"
-	for e in CombatFixture.events_of(r, "shield"):
-		shielded = shielded or e["target"] == &"enemy_0"
-	assert_true(healed and shielded, "Station Keeping: repair and shield at turn start")
-
 
 func test_the_orbital_finale_foreshadows_rebel_cell() -> void:
 	var corp := ContentRegistry.get_content(&"orbital") as CorporationData

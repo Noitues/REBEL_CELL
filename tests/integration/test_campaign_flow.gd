@@ -1,8 +1,10 @@
 extends GutTest
 ## Whole-campaign flow through RunManager and the HQ scene (M3 acceptance): win with
 ## 3 Exploits, lose at home integrity 0, profile records, campaign save/load exactness.
+## v2 port S10: fights are Waves fights played by the greedy bot.
 
 const HQ := "res://scenes/hq/hq_scene.tscn"
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
 
 var _hq: Control
 
@@ -36,11 +38,9 @@ func _finish_run() -> void:
 					s.run.corp_theme.solace.front_milli = -999999  # the Bloom is not what this flow tests
 				s.enter_node(s.available_nodes()[0])
 			RunState.Phase.COMBAT:
-				# Invincible test operative: tier-scaled bosses hit far harder than 60 HP.
-				s.combat.state.player.max_hp = 9999
-				s.combat.state.player.hp = 9999
-				CombatFixture.land(s.combat.state.player, 0)
-				s.combat_action(CombatAction.end_turn())
+				s.waves.state.run_hp = 9999  # an invincible test operative: tier-scaled bosses hit hard
+				D.play_turn(s, WavesBot.Policy.GREEDY, 7)  # v2 port S10: every fight is a Waves fight
+
 			RunState.Phase.REWARD:
 				s.skip_reward()
 			RunState.Phase.EVENT:
@@ -93,8 +93,7 @@ func test_winning_the_breach_with_three_exploits_wins_the_campaign_and_records_i
 	ladder.run.corp_theme.solace.front_milli = -999999
 	ladder.run.current_node_id = ladder.run.map.layers[ladder.run.map.layer_count() - 2][0]["id"]
 	ladder.enter_node(ladder.run.map.final_node_id())
-	assert_eq(ladder.combat.state.get_combatant(&"enemy_0").source_id, &"renewal_engine")
-	assert_eq(RunManager.netrun.combat.state.get_combatant(&"enemy_0").wheel.count_status(RC.Status.CORRUPTED), 2, "Virus")
+	assert_true(ladder.in_combat(), "the crown fight is a Waves fight")
 	_finish_run()
 	assert_eq(c.outcome, CampaignState.Outcome.WON)
 	assert_eq(RunManager.profile.campaigns_won, 1, "profile records the win")

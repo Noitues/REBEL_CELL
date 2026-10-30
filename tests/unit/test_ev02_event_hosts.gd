@@ -9,7 +9,7 @@ const CRATE := &"ev_hq_dead_letter_crate"
 const RUMOR := &"ev_rw_second_hand_rumor"
 const OP := &"op_1"
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 
 
@@ -18,7 +18,7 @@ func before_all() -> void:
 	# with the netrun port (S5), so this file runs on a config copy, never the loaded Resource.
 	_cfg = CombatFixture.config().duplicate() as CampaignConfigData
 	_cfg.cycles_per_schematic = 10
-	_resolver = CombatResolver.new(_cfg, ContentLookup.new().add_registry(ContentRegistry))
+	_resolver = GameContext.new(_cfg, ContentLookup.new().add_registry(ContentRegistry))
 
 
 func before_each() -> void:
@@ -65,17 +65,13 @@ func _events_stream_copy(s: NetrunSession) -> RandomNumberGenerator:
 	return RngStreams.from_dict(s.streams.to_dict()).get_stream(EventRules.STREAM)
 
 
-func _auto_fight(s: NetrunSession) -> void:
-	var turns := 0
-	while s.in_combat() and turns < 80:
-		s.combat.state.player.hp = s.combat.state.player.max_hp
-		CombatFixture.land(s.combat.state.player, 0)
-		for i in range(s.combat.state.hand.size() - 1, -1, -1):
-			if i < s.combat.state.hand.size():
-				s.combat_action(CombatAction.play_card(i, s.combat.state.target_id))
-		s.combat_action(CombatAction.end_turn())
-		turns += 1
-	assert_false(s.in_combat(), "fight finished within %d turns" % turns)
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
+
+
+func _auto_fight
+(s: NetrunSession) -> void:
+	D.play_fight(s, WavesBot.Policy.GREEDY, 7)  # v2 port S10: the fight is a Waves fight
+	assert_false(s.in_combat(), "fight finished")
 
 
 # --- The event and the pools -----------------------------------------------------------------
@@ -205,18 +201,15 @@ func test_a_cycle_price_is_a_schematic_price() -> void:
 func test_the_inspected_crate_keeps_the_wound_and_offers_the_firmware() -> void:
 	var c := _campaign(50)
 	var s := _hub(TerminalEventData.Venue.HQ_VIEW, 11, 50, c)
-	var max_hp := c.get_operative(OP).max_hp
+	var hp0 := _cfg.run_hp  # v2 (S5): a hub session starts the operative on the run HP
+
 	var choice := s.current_event().choices[1]
 	assert_eq(s.choice_costs(choice), "-6 HP, +20 Cycles, Firmware: ?", "? only where the stream is read")
-	var predicted := _events_stream_copy(s)
-	var pool: Array = s.pools()["common_firmware"]
-	var expect: String = String(pool[predicted.randi_range(0, pool.size() - 1)])
 	s.choose_event_option(1)
-	assert_eq(s.run.phase, RunState.Phase.REWARD, "the Firmware is a pick")
-	assert_eq(s.run.pending_rewards[0]["options"], [expect], "the pick is the next events draw")
-	s.skip_reward()
+	assert_true(s.run.pending_rewards.is_empty(), "v2 port S7: no Waves Firmware ships, so none is offered")
 	assert_true(s.run.is_over())
-	assert_eq(c.get_operative(OP).hp, max_hp - 6, "the wound stays at HQ")
+	assert_eq(c.get_operative(OP).hp, hp0 - 6, "the wound stays at HQ")
+
 	assert_eq(c.schematics, 52, "20 Cycles = 2 Schematics")
 
 
@@ -235,11 +228,7 @@ func test_the_crate_wheel_pays_and_hands_the_tracker_to_the_next_run() -> void:
 	assert_true(s.run.is_over())
 	assert_eq(c.heat, 18, "+4 Heat more")
 	assert_eq(c.schematics, 60, "the +10 banked Schematics")
-	assert_eq(c.carried_combat_mods.size(), 1, "the modifier waits for the next netrun")
-	var next := NetrunSession.start(_resolver, c, OP, 1, &"t1_a", 7)
-	assert_eq(next.run.combat_mods.size(), 1)
-	assert_eq(int(next.run.combat_mods[0]["res"]), 1)
-	assert_true(c.carried_combat_mods.is_empty(), "taken by that run")
+	assert_true(c.carried_combat_mods.is_empty(), "v2 port S7: the wheel modifier is dropped (no Waves meaning)")
 	# The salvage slice pays 30 Cycles = 3 Schematics.
 	var c2 := _campaign(50)
 	var s2 := _hub(TerminalEventData.Venue.HQ_VIEW, 11, 50, c2)
@@ -258,7 +247,7 @@ func test_the_traced_enforcer_pays_a_common_daemon_on_a_win() -> void:
 	assert_eq(s.choice_costs(choice), "-15 Cycles, fight: tariff_collector, win: Daemon ?")
 	s.choose_event_option(3)
 	assert_true(s.in_combat())
-	assert_eq(s.combat.setup["enemy_ids"][0], "tariff_collector")
+	assert_not_null(s.waves, "the fight is a Waves fight")
 	assert_eq(s.run.normal_fights_started, 0, "an event fight is no node fight")
 	_auto_fight(s)
 	assert_eq(c.heat, 8, "-2 Heat for the win")
@@ -280,8 +269,10 @@ func test_a_lost_hub_fight_is_never_lethal() -> void:
 	var s := _hub(TerminalEventData.Venue.HQ_VIEW, 11, 50, c)
 	s.choose_event_option(3)
 	assert_true(s.in_combat())
-	s.combat.state.player.hp = 0
-	s.combat_action(CombatAction.end_turn())
+	s.waves.state.run_hp = 0
+	s.waves_after_change()
+
+
 	assert_false(s.in_combat())
 	assert_true(s.run.is_over())
 	assert_true(c.get_operative(OP).alive, "no death at HQ")

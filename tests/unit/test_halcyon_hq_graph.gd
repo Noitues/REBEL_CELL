@@ -3,7 +3,7 @@ extends GutTest
 ## seed and phase, is deterministic in its stream, holds the mini-boss gate and the vault boss, the
 ## Power Room and the climbs, and the HQ launches as a ladder session (run kind hq).
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _halcyon: CorporationData

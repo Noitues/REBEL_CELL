@@ -1,7 +1,10 @@
 extends GutTest
 ## Designer answers to M3 (2026-09-24): tier scaling hits mini-bosses and the boss, the
 ## final Rack holds a mini-boss, raids interrupt a run between map nodes, station bonuses
-## scale with Rank, and the Breaker Rank 2 Hub Core exists.
+## scale with Rank. v2 port S10: the wheel-fight tests (tier-scaled enemy HP, the Mk2 core) are gone; fights are Waves.
+
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
+
 
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
@@ -17,7 +20,6 @@ func before_all() -> void:
 
 
 func before_each() -> void:
-	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RaidModelFixture.use_resolver()  # Phase 2b: Solace is the resolver's carrier here (raid views of the tide are Phase 3)
 	RunManager.save_slot = "gut_test"
 	RunManager.scene_switching_enabled = false
@@ -26,7 +28,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	RaidModelFixture.restore()
 	RunManager.delete_save()
 	RunManager.reset()
@@ -61,10 +62,7 @@ func _settle(s: NetrunSession) -> void:
 		guard += 1
 		match s.run.phase:
 			RunState.Phase.COMBAT:
-				s.combat.state.player.max_hp = 9999
-				s.combat.state.player.hp = 9999
-				CombatFixture.land(s.combat.state.player, 0)
-				s.combat_action(CombatAction.end_turn())
+				D.play_turn(s, WavesBot.Policy.GREEDY, 7)
 			RunState.Phase.REWARD:
 				s.skip_reward()
 			RunState.Phase.EVENT:
@@ -77,52 +75,6 @@ func _settle(s: NetrunSession) -> void:
 				s.leave_workshop()
 			RunState.Phase.RAID:
 				s.raid_fight()
-
-
-func test_final_rack_is_a_mini_boss_scaled_by_tier() -> void:
-	RunManager.new_campaign(31)
-	var s := RunManager.start_run()
-	assert_true(s.pools()["mini_bosses"].has(&"account_manager"))
-	assert_false(s.pools()["elites"].has(&"account_manager"), "mini-bosses are not ordinary elites")
-	var path := _path_to_final(s)
-	for id in path:
-		s.enter_node(id)
-		if id == path[path.size() - 1]:
-			break
-		_settle(s)
-	assert_true(s.in_combat())
-	var enemy := s.combat.state.get_combatant(&"enemy_0")
-	assert_eq(enemy.source_id, &"account_manager")
-	assert_eq(enemy.max_hp, 128, "tier 1: unscaled (120 +25% in the M7 pass, 128 by SOLACE_BAL_r1)")
-	assert_eq(enemy.resistance, 3, "N21: a mini-boss regains 3-4 per turn")
-	# Tier 2 run: the mini-boss (and everything else) scales x1.6.
-	var c := RunManager.campaign
-	c.living_operatives()[0].rank = 3
-	CampaignRules.on_run_completed(c, _corp, _cfg, _demo_run(&"t1_a"))
-	var op := c.living_operatives()[0]
-	RunManager.clear_run()
-	var t2 := RunManager.start_run(op.id, &"t2_intel")
-	assert_eq(t2.enemy_scale(), 1.6)
-
-
-func test_the_final_boss_is_tier_scaled_too() -> void:
-	RunManager.new_campaign(32)
-	var c := RunManager.campaign
-	c.exploits = [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS]
-	for id in [&"t1_a", &"t2_intel", &"t3_core"]:
-		c.grid.sites[id]["status"] = GridState.SiteStatus.CLEARED
-	var op := c.living_operatives()[0]
-	op.rank = 3
-	var s := RunManager.start_run(op.id, &"the_genome_core")
-	assert_eq(s.run.kind, "hq", "W2 HQ-LAUNCH: the Solace breach is the ladder")
-	assert_almost_eq(s.enemy_scale(), pow(1.6, 3), 0.0001)
-	s.run.corp_theme.solace.front_milli = -999999
-	s.run.current_node_id = s.run.map.layers[s.run.map.layer_count() - 2][0]["id"]
-	s.enter_node(s.run.map.final_node_id())
-	var boss := s.combat.state.get_combatant(&"enemy_0")
-	assert_eq(boss.max_hp, roundi(400 * pow(1.6, 3)), "1638 HP at T4")
-	assert_almost_eq(boss.output_scale, _cfg.enemy_damage_factor(4), 0.0001, "damage scales with its own factor (N2 table)")
-
 
 func test_a_threshold_raid_during_a_run_is_fought_as_an_interlude() -> void:
 	RunManager.new_campaign(33)
@@ -165,10 +117,7 @@ func test_a_threshold_raid_during_a_run_is_fought_as_an_interlude() -> void:
 	while (s.in_combat() or s.run.phase == RunState.Phase.REWARD) and guard < 100:
 		guard += 1
 		if s.in_combat():
-			s.combat.state.player.max_hp = 9999
-			s.combat.state.player.hp = 9999
-			CombatFixture.land(s.combat.state.player, 0)
-			s.combat_action(CombatAction.end_turn())
+			D.play_turn(s, WavesBot.Policy.GREEDY, 7)
 		else:
 			s.skip_reward()
 	assert_eq(s.run.phase, RunState.Phase.RAID, "raid interlude between map nodes")
@@ -248,27 +197,6 @@ func test_station_bonus_scales_asset_damage_with_rank() -> void:
 	c2.grid.site(&"s1")["stationed"] = "op_1"
 	assert_eq(RaidResolver.station_damage_multiplier(c2, c2.grid, grid2, _lookup, &"f1"), 1.5, "Firewall Relay next to the Safehouse")
 	assert_eq(RaidResolver.station_damage_multiplier(c2, c2.grid, grid2, _lookup, &"home"), 1.0, "home is not a Firewall Relay")
-
-
-func test_rank_2_breaker_fights_with_the_mk2_core() -> void:
-	var op := OperativeState.from_class(_breaker, &"op_x", "Vex")
-	assert_eq(op.hub_id(_breaker), &"")
-	op.rank = 2
-	assert_eq(op.hub_id(_breaker), &"breaker_core_mk2")
-	assert_eq(op.station_multiplier(_breaker), 1.5)
-	var resolver := CombatFixture.resolver()
-	var s := CombatSession.start(resolver, &"breaker", [&"compliance_officer"], 3, &"rank:1", 0, {"hub_id": "breaker_core_mk2"})
-	assert_eq(s.state.player.wheel.hub_id, &"breaker_core_mk2")
-	assert_eq(resolver.fx.spin_bonus_of(s.state.player), 2, "+2 spin")
-	var dummy := CombatFixture.enemy(&"mk_dummy", 200, CombatFixture.null_wheel())
-	var s2 := CombatSession.start(CombatFixture.resolver([dummy]), &"breaker", [&"mk_dummy"], 3, &"rank:1", 0, {"hub_id": "breaker_core_mk2"})
-	CombatFixture.land(s2.state.player, 1, 0)
-	CombatFixture.land_inner(s2.state.player, 2)
-	var ram := s2.state.ram
-	var r := s2.apply(CombatAction.end_turn())
-	assert_eq(CombatFixture.events_of(r, "damage").size(), 2, "Perfect still resolves twice")
-	assert_eq(s2.state.ram, mini(ram + 2 + 4, 12), "+1 RAM per resolution, then regen")
-
 
 func _demo_run(site_id: StringName) -> RunState:
 	var r := RunState.new()

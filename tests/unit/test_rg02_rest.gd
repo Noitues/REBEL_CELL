@@ -5,7 +5,7 @@ extends GutTest
 
 const FIRMWARE := [&"leech", &"mirror", &"burner", &"power_cell", &"bulkhead", &"overvolt", &"hardened", &"shunt"]
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _corp: CorporationData

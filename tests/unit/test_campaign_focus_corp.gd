@@ -63,14 +63,6 @@ func test_focus_on_grid_is_solace_only() -> void:
 	for s in CampaignRules.launchable_sites(c, corp, _focus_cfg):
 		assert_true(corp.city_grid.get_site(s.id) != null)
 
-
-func test_simulator_with_focus_plays_solace_content() -> void:
-	var sim := CampaignSimulator.new(CombatResolver.new(_focus_cfg, ContentLookup.new().add_registry(ContentRegistry)), &"meridian")
-	assert_eq(sim.corp.id, &"solace")
-	var off := CampaignSimulator.new(CombatResolver.new(_cfg, ContentLookup.new().add_registry(ContentRegistry)), &"meridian")
-	assert_eq(off.corp.id, &"meridian")
-
-
 func test_launch_override_forces_the_focus_corp_over_shipped_off() -> void:
 	for id in [&"solace", &"meridian", &"halcyon"]:
 		assert_eq(CampaignRules.focused_corporation_id(_cfg, _lookup, id, &"solace"), &"solace")
