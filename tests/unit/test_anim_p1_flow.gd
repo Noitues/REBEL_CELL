@@ -89,41 +89,6 @@ func _rewards(scene: Control, n: int) -> void:
 
 # --- M5 ---------------------------------------------------------------------------------------
 
-func test_a_fight_dissolves_in_over_the_route_and_the_city_goes_when_it_is_whole() -> void:
-	var scene := _netrun()
-	await _frames(3)
-	_live()
-	scene._demo_enter_fight()
-	if scene._travelling:
-		scene._end_travel()  # the move's pulse lands: the fight opens
-	assert_not_null(scene.combat_scene, "the fight is the page")
-	assert_true(scene.combat_entering(), "it dissolves in")
-	assert_lt(scene.combat_scene.modulate.a, 1.0, "it starts clear")
-	assert_true(scene.background.visible, "the route's city shows through it, not a dark frame")
-	var whole := await _until(func() -> bool: return not scene.combat_entering())
-	assert_true(whole, "the dissolve ends")
-	await BoundedWait.frozen_frames(get_tree(), 1)
-	assert_eq(scene.combat_scene.modulate.a, 1.0, "whole")
-	assert_false(scene.background.visible, "the arena draws its own world once it is whole")
-
-
-func test_a_fight_is_whole_at_once_without_motion() -> void:
-	var scene := _netrun()
-	await _frames(3)
-	scene._demo_enter_fight()
-	assert_not_null(scene.combat_scene)
-	assert_false(scene.combat_entering(), "headless never waits")
-	assert_eq(scene.combat_scene.modulate.a, 1.0)
-	assert_false(scene.background.visible, "the end state in 0 frames")
-	Settings.set_reduce_effects(true)
-	Fx.apply_settings()
-	Motion.force_live = true  # a real display with reduce effects on
-	scene.combat_scene.queue_free()
-	scene._show_current()
-	assert_false(scene.combat_entering(), "reduce effects: the end state in 0 frames")
-	assert_eq(scene.combat_scene.modulate.a, 1.0)
-
-
 func test_a_move_to_a_fight_ends_as_the_pulse_lands() -> void:
 	var scene := _netrun()
 	await _frames(4)

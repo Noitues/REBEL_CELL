@@ -1,10 +1,9 @@
 extends GutTest
-## Change plan 1, wave 0, V2: headless repros of the PB-010 / PB-012 B-bugs (docs/handoff/plan1/B_REPRO.md).
+## Change plan 1, wave 0, V2 (v2 port S10: the wheel combat repros B1, B3 and B6 are gone): headless repros of the PB-010 / PB-012 B-bugs (docs/handoff/plan1/B_REPRO.md).
 ## Verify only: each test replays the tester's steps and, when the bug shows, ends in `pending(...)` naming it, so the
 ## suite never fails on a known bug (a test that finds the bug gone asserts instead). Real engine input
 ## (`Input.parse_input_event`) is used wherever the bug is an input one (B3, B5).
 
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const HQ := "res://scenes/hq/hq_scene.tscn"
 const TITLE := "res://scenes/menu/title_scene.tscn"
@@ -54,17 +53,6 @@ func _holder() -> Control:
 	return holder
 
 
-func _combat(enemy: StringName = &"collections_agent", combat_seed: int = 5) -> Control:
-	RunManager.new_campaign(1)
-	var holder := _holder()
-	var scene: Control = load(COMBAT).instantiate()
-	scene.auto_start = false
-	holder.add_child(scene)
-	scene.start_fight(enemy, combat_seed)
-	await _frames()
-	return scene
-
-
 func _key(keycode: int, pressed: bool = true) -> InputEventKey:
 	var e := InputEventKey.new()
 	e.keycode = keycode as Key
@@ -98,48 +86,6 @@ func _click_at(at: Vector2) -> void:
 		b.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 		get_viewport().push_input(b, false)
 		await _frames(2)
-
-
-# --- B1: the tutorial's FIGHT WON has no way on ------------------------------------------------------------------
-
-## PB-010 B1 / PB-012 B1. The tutorial ("SIMULATE") is the stand-alone combat scene, not a netrun: it never calls
-## `show_continue` (only `netrun_scene._on_combat_state_changed` does), so a won fight shows FIGHT WON with no
-## next-step control.
-func test_b1_tutorial_fight_won_has_no_continue() -> void:
-	RunManager.new_campaign(1)
-	RunManager.pending_tutorial = true
-	var holder := _holder()
-	var scene: Control = load(COMBAT).instantiate()
-	scene.auto_start = false
-	holder.add_child(scene)
-	scene.start_fight(&"collections_agent", 5)
-	await _frames(3)
-	assert_not_null(scene.tutorial, "the tutorial overlay is up (pending_tutorial)")
-	var st: CombatState = scene.engine.state()
-	st.enemies[0].hp = 1
-	var won := false
-	for s in 40:
-		scene.start_fight(&"collections_agent", 100 + s)
-		scene.skip_motion()
-		st = scene.engine.state()
-		st.enemies[0].hp = 1
-		if scene.engine.preview_end_turn().state.outcome == CombatState.Outcome.VICTORY:
-			won = true
-			break
-	assert_true(won, "found a seed where one SEND IT wins")
-	scene.end_turn()
-	scene.skip_motion()
-	await _frames(6)
-	assert_eq(scene.engine.state().outcome, CombatState.Outcome.VICTORY, "the sim fight is won")
-	var shown: bool = scene.continue_shown()
-	var buttons: Array[String] = []
-	for c in scene.find_children("*", "BaseButton", true, false):
-		var b := c as BaseButton
-		if b.is_visible_in_tree() and not b.disabled and b.get_global_rect().has_area():
-			buttons.append(String(b.name))
-	assert_true(shown, "B1: the tutorial's won fight shows a way on (live buttons: %s)" % [buttons])
-	scene.get_parent().queue_free()
-	await _frames(2)
 
 
 # --- B2: the loot sheet's CONTINUE refused for a Firmware chip that does not fit ---------------------------------
@@ -215,97 +161,7 @@ func _find_mini(n: Node) -> SpinnerMini:
 	return null
 
 
-# --- B3: the aim sticks after Esc / Z / undo ---------------------------------------------------------------------
-
 ## What the aim leaves behind: `selecting`, the lit zones, the RAM bar's pending cost and aiming blink.
-func _aim_state(scene: Control) -> String:
-	var zones := 0
-	for v in scene._views():
-		zones += v.valid_zones.size()
-	return "selecting=%d zones=%d ram_pending=%d aiming=%s dragging=%s" % [scene.selecting, zones, scene.ram_note.pending, scene.ram_note.aiming, scene._dragging]
-
-
-## PB-010 B3. Aim a wheel card (Fine Tune, Brute Spin), then leave with real Esc / Z and the UNDO sticker; the aim,
-## the lit zones and the RAM "(-N)" must be gone. CombatScene._input cancels on ui_cancel / open_settings; `rewind()`
-## calls cancel_selection() first.
-func test_b3_aim_clears_on_esc_z_and_undo_with_real_input() -> void:
-	var scene := await _combat()
-	var findings: Array[String] = []
-	for card_id in [&"fine_tune", &"brute_spin"]:
-		for way in ["esc", "z", "undo_sticker"]:
-			scene.start_fight(&"collections_agent", 5)
-			scene.skip_motion()
-			var st: CombatState = scene.engine.state()
-			st.hand[0] = card_id
-			scene._refresh(st)
-			await _frames(2)
-			var base_pending: int = scene.ram_note.pending
-			scene.select_card(0)
-			await _frames(2)
-			var aimed: bool = scene.selecting >= 0
-			if not aimed:
-				findings.append("%s/%s: card did not enter an aim (one legal play or refused): %s" % [card_id, way, _aim_state(scene)])
-				continue
-			var during := _aim_state(scene)
-			match way:
-				"esc":
-					await _real_key(KEY_ESCAPE)
-				"z":
-					await _real_key(KEY_Z)
-				"undo_sticker":
-					scene._rewind_button.pressed.emit()
-					await _frames(3)
-			var after := _aim_state(scene)
-			var clear: bool = scene.selecting < 0 and scene.ram_note.pending == base_pending and not scene.ram_note.aiming
-			if not clear:
-				findings.append("%s/%s: STUCK  during[%s] after[%s] base_pending=%d" % [card_id, way, during, after, base_pending])
-			else:
-				findings.append("%s/%s: ok (after[%s])" % [card_id, way, after])
-	var stuck := findings.filter(func(f: String) -> bool: return f.contains("STUCK"))
-	print("B3 findings:\n  " + "\n  ".join(findings))
-	if not stuck.is_empty():
-		pending("B3 REPRODUCED (real input): %s" % ["; ".join(stuck)])
-	else:
-		assert_true(stuck.is_empty(), "B3 not reproduced headless: " + "; ".join(findings))
-	scene.get_parent().queue_free()
-	await _frames(2)
-
-
-## B3 variant: the pointer rests on a random card (its hover sets the RAM bar's pending cost), the hand is rebuilt under it
-## (a card played / Z), so the card's `mouse_exited` never fires; `cancel_selection` / Esc then has no aim to cancel
-## (selecting < 0) and the "(-N)" could stay. Checked: after play + Z with the pointer parked on card 0.
-func test_b3_hover_preview_pending_ram_survives_a_hand_rebuild() -> void:
-	var scene := await _combat()
-	scene.start_fight(&"collections_agent", 5)
-	scene.skip_motion()
-	var st: CombatState = scene.engine.state()
-	st.hand[0] = &"brute_spin"
-	scene._refresh(st)
-	await _frames(2)
-	var card0 := scene._card_node(0) as Control
-	assert_not_null(card0, "card 0 is on screen")
-	card0.mouse_entered.emit()
-	await _frames(2)
-	var hovered: int = scene.ram_note.pending
-	scene.nudge(1)
-	scene.skip_motion()
-	await _frames(3)
-	var after_nudge: int = scene.ram_note.pending
-	scene.rewind()
-	scene.skip_motion()
-	await _frames(3)
-	var after_rewind: int = scene.ram_note.pending
-	await _real_key(KEY_ESCAPE)
-	var after_esc: int = scene.ram_note.pending
-	print("B3 hover variant: hovered=%d after_nudge=%d after_rewind=%d after_esc=%d selecting=%d" % [hovered, after_nudge, after_rewind, after_esc, scene.selecting])
-	if after_rewind != 0 and not Input.is_anything_pressed():
-		pending("B3 PARTLY: hover preview left RAM pending %d after hand rebuild + Z (esc -> %d)" % [after_rewind, after_esc])
-	else:
-		assert_eq(after_rewind, 0, "no stale pending RAM after a rebuild (hovered=%d)" % hovered)
-	scene.get_parent().queue_free()
-	await _frames(2)
-
-
 # --- B5: the Quit confirm ignores clicks / keys --------------------------------------------------------------------
 
 ## Control for the B5 repros: a plain Button takes the same real click, so a miss below is the game's, not the harness's.
@@ -403,102 +259,6 @@ func test_b5_pause_quit_confirm_takes_a_real_click_and_enter_cancels_by_default_
 	else:
 		assert_eq(probe2["confirmed"], 1, "B5 pause: SAVE & QUIT pressed confirms")
 	holder.queue_free()
-	await _frames(2)
-
-
-# --- B6: UNDO blocked after a random event, but the tutorial teaches it as free and unlimited -----------------------
-
-## PB-010 B6 / PB-012 B2. `CombatSession.can_rewind` is `not actions_since_checkpoint.is_empty()`; every action that
-## consumes combat RNG (a random pick: Brute Spin, a Respin) is a checkpoint, and the turn's start respin is one too.
-## The tutorial's UNDO step (`tutorial_overlay.gd` STEPS[9], until "rewind") says "free and unlimited within a turn".
-func test_b6_undo_is_blocked_at_turn_start_and_after_a_random_pick_while_the_tutorial_teaches_it_as_free() -> void:
-	var scene := await _combat()
-	scene.start_fight(&"collections_agent", 5)
-	scene.skip_motion()
-	var eng: CombatEngine = scene.engine
-	var log_lines: Array[String] = []
-	log_lines.append("turn start: can_rewind=%s" % eng.can_rewind())
-	var st: CombatState = eng.state()
-	st.hand[0] = &"brute_spin"
-	scene._refresh(st)
-	await _frames(2)
-	var brute: CardData = eng.content(&"brute_spin") as CardData
-	var random_pick := CardTargeting.is_random(brute)
-	log_lines.append("brute_spin is_random=%s" % random_pick)
-	scene.nudge(1)
-	scene.skip_motion()
-	var after_nudge := eng.can_rewind()
-	log_lines.append("after a nudge: can_rewind=%s" % after_nudge)
-	scene.play_card(0)
-	scene.skip_motion()
-	await _frames(3)
-	var after_random := eng.can_rewind()
-	log_lines.append("after Brute Spin: can_rewind=%s" % after_random)
-	var rewound_hand := eng.state().hand.size()
-	scene.rewind()
-	await _frames(2)
-	log_lines.append("Z after Brute Spin: hand %d -> %d (unchanged = blocked)" % [rewound_hand, eng.state().hand.size()])
-	var teaches_free := false
-	for step in TutorialOverlay.STEPS:
-		if String(step["title"]) == "UNDO" and String(step["text"]).contains("free and unlimited"):
-			teaches_free = true
-	print("B6: " + " | ".join(log_lines) + " | tutorial text says free and unlimited: %s" % teaches_free)
-	# W1-TUT B6 (ruling 1): the rule stays; the copy stops promising a free, unlimited undo.
-	assert_false(teaches_free, "B6: the tutorial no longer calls undo free and unlimited")
-	assert_true(after_nudge, "B6: the step stays completable, a nudge can be undone")
-	var undo_text := ""
-	for step in TutorialOverlay.STEPS:
-		if String(step["title"]) == "UNDO":
-			undo_text = String(step["text"])
-	assert_true(undo_text.contains("Respin") and undo_text.contains("random"), "B6: the step names what stops undo")
-	scene.get_parent().queue_free()
-	await _frames(2)
-
-
-## B6 variant: the random events themselves (a random-slice card, a Respin) make UNDO unavailable, and the turn
-## starts blocked (the start-of-turn respin is a checkpoint).
-func test_b6_random_cards_and_respin_block_undo() -> void:
-	var scene := await _combat()
-	var eng: CombatEngine = scene.engine
-	var notes: Array[String] = []
-	var blocked_by_card := false
-	for cid in [&"armor_plate", &"cleanse", &"encrypt", &"hot_patch", &"malware_drop", &"sanitize"]:
-		scene.start_fight(&"collections_agent", 5)
-		scene.skip_motion()
-		var st: CombatState = eng.state()
-		st.hand[0] = cid
-		st.ram = st.max_ram
-		scene._refresh(st)
-		var card := eng.content(cid) as CardData
-		if card == null or not CardTargeting.is_random(card):
-			notes.append("%s not random" % cid)
-			continue
-		scene.nudge(1)
-		scene.skip_motion()
-		var before := eng.can_rewind()
-		scene.play_card(0)
-		scene.skip_motion()
-		await _frames(2)
-		var after := eng.can_rewind()
-		notes.append("%s: can_rewind %s -> %s" % [cid, before, after])
-		if before and not after:
-			blocked_by_card = true
-			break
-	scene.start_fight(&"collections_agent", 5)
-	scene.skip_motion()
-	eng.state().ram = eng.state().max_ram
-	scene.nudge(1)
-	scene.skip_motion()
-	var pre_respin := eng.can_rewind()
-	scene.respin()
-	scene.skip_motion()
-	await _frames(2)
-	var post_respin := eng.can_rewind()
-	notes.append("respin: can_rewind %s -> %s" % [pre_respin, post_respin])
-	print("B6 variant: " + " | ".join(notes))
-	# The rule stays (W1-TUT B6): a random event is a checkpoint, undo does not cross it.
-	assert_true(blocked_by_card or (pre_respin and not post_respin), "B6 variant: a random event blocks UNDO: " + " | ".join(notes))
-	scene.get_parent().queue_free()
 	await _frames(2)
 
 

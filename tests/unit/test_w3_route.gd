@@ -1,12 +1,13 @@
 extends GutTest
-## W3-ROUTE (C7 + 7A, R5 static): node types differ by shape, every link between drawn nodes is
+## W3-ROUTE (C7 + 7A, R5 static; v2 port S10: the fights are Waves fights): node types differ by shape, every link between drawn nodes is
 ## drawn, a click selects and a confirm travels, and the HP the route shows is the run's HP.
 
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const SCREEN := Vector2(1280, 720)
 const NetrunScript := preload("res://scripts/ui/netrun_scene.gd")
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_all() -> void:
@@ -123,15 +124,8 @@ func _walk_hp(seed: int) -> void:
 		assert_eq(int(arrive["max_hp"]), s.run.operative.max_hp)
 		s.enter_node(s.available_nodes()[0])
 		if s.in_combat():
-			assert_eq(s.combat.state.player.hp, int(arrive["hp"]), "the fight starts with the HP shown")
-			var turns := 0
-			while s.in_combat() and turns < 80:
-				CombatFixture.land(s.combat.state.player, 0)
-				for i in range(s.combat.state.hand.size() - 1, -1, -1):
-					if i < s.combat.state.hand.size():
-						s.combat_action(CombatAction.play_card(i, s.combat.state.target_id))
-				s.combat_action(CombatAction.end_turn())
-				turns += 1
+			assert_eq(s.waves.state.run_hp, int(arrive["hp"]), "the fight starts with the HP shown")
+			D.play_fight(s, WavesBot.Policy.GREEDY, seed)
 		while s.run.phase == RunState.Phase.REWARD:
 			s.skip_reward()
 		if s.run.phase == RunState.Phase.EVENT:

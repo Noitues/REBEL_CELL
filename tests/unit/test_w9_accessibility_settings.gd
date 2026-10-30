@@ -394,38 +394,6 @@ func test_a_fast_forward_press_never_completes_a_motion() -> void:
 	assert_true(MotionSkip.is_press(other), "any other key still skips")
 
 
-func test_the_combat_replay_runs_on_the_resolve_clock_and_gives_it_back() -> void:
-	var before := Engine.time_scale
-	RunManager.save_slot = "gut_w9_clock"
-	RunManager.scene_switching_enabled = false
-	RunManager.delete_save()
-	RunManager.reset()
-	RunManager.new_campaign(1)
-	var combat: Control = add_child_autofree(load("res://scenes/combat/combat_scene.tscn").instantiate())
-	combat.start_fight(&"triage_unit", 7)
-	await _frames()
-	Settings.set_resolve_speed(&"x2")
-	combat._apply_resolve_speed()
-	assert_almost_eq(Engine.time_scale, before * 2.0, 0.001, "2x: the clock runs twice as fast")
-	Input.action_press(Motion.FAST_FORWARD_ACTION)
-	combat._apply_resolve_speed()
-	assert_almost_eq(Engine.time_scale, before * Motion.SPEED_MAX, 0.001, "held: 4x")
-	Input.action_release(Motion.FAST_FORWARD_ACTION)
-	combat.skip_motion()
-	assert_eq(Engine.time_scale, before, "a skip gives the clock back")
-	Settings.set_resolve_speed(&"x1")
-	combat._apply_resolve_speed()
-	assert_eq(Engine.time_scale, before, "1x never touches the clock")
-	combat.queue_free()
-	await _frames()
-	assert_eq(Engine.time_scale, before)
-	RunManager.delete_save()
-	DirAccess.remove_absolute(RunManager.profile_path())
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.reset()
-	RunManager.scene_switching_enabled = true
-
-
 # --- 6. Pad glyph set -------------------------------------------------------------------
 
 func test_glyph_set_detection_from_joy_names() -> void:
