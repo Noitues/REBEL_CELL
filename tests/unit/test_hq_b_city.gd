@@ -260,9 +260,11 @@ func test_station_recall_and_patch_from_the_node_card() -> void:
 	assert_eq(CampaignRules.stationed_site(c, op.id), safehouse, "stationed")
 	var recall := _page(hq).find_child("Recall_%s" % op.id, true, false) as Button
 	assert_not_null(recall, "RECALL beside the posted runner's card")
+	# v2 port S10: an operative stationed is on post until the next raid closes: recall is refused.
+	assert_ne(CampaignRules.recall_error(c, op.id), "", "on post")
 	recall.pressed.emit()
 	await _frames(2)
-	assert_eq(CampaignRules.stationed_site(c, op.id), &"", "back at HQ")
+	assert_eq(CampaignRules.stationed_site(c, op.id), safehouse, "recall is refused: still on post")
 	c.grid.home_integrity = c.grid.home_max_integrity - 5
 	hq.select_site(c.grid.home_site_id)
 	await _frames(2)

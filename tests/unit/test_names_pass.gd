@@ -326,9 +326,10 @@ func test_part3_no_code_keeps_an_old_name() -> void:
 
 
 ## The kept meanings stay: the shield resource, the deploy verb, miss in prose.
+## v2 port S10: the wheel HUD string "+%d SHIELD" left with the wheel.
 func test_part3_the_kept_meanings_stay() -> void:
 	var all := "\n".join(_csv_strings())
-	for kept in ["+%d SHIELD", "Gain 4 shield.", "Shield Wall", "Deploy armory asset", "Miss a payment"]:
+	for kept in ["Gain 4 shield.", "Shield Wall", "Deploy armory asset", "Miss a payment"]:
 		assert_string_contains(all, kept, "%s keeps its meaning" % kept)
 	assert_true(RC.EffectType.keys().has("DEPLOY_DRONE"), "deploying a drone is a verb, not the program")
 

@@ -120,17 +120,17 @@ func test_heat_scrub_says_why_it_is_unavailable() -> void:
 	RunManager.new_campaign(1)
 	var c := RunManager.campaign
 	var cfg := RunManager.config()
-	c.heat = 0
-	c.schematics = 1000
-	assert_ne(CampaignRules.scrub_error(c, cfg), "", "no Heat, nothing to scrub")
+	# v2 port S10: COOL is cut, so Scrub is never available and always says why.
+	for heat in [0, 30]:
+		for schem in [0, 1000]:
+			c.heat = heat
+			c.schematics = schem
+			assert_eq(CampaignRules.scrub_error(c, cfg), "Buying Heat down is cut: clean defenses and Heat Sites lower Heat.")
 	c.heat = 30
-	c.schematics = 0
-	assert_true(CampaignRules.scrub_error(c, cfg).begins_with("Not enough Schematics"))
-	c.schematics = CampaignRules.heat_purchase_price(c, cfg)
-	assert_eq(CampaignRules.scrub_error(c, cfg), "", "available exactly when the purchase would go through")
-	var before := c.heat
+	c.schematics = 1000
 	CampaignRules.buy_heat_reduction(c, cfg)
-	assert_lt(c.heat, before)
+	assert_eq(c.heat, 30, "a refused purchase moves no Heat")
+	assert_eq(c.schematics, 1000, "and costs nothing")
 
 
 func test_grid_view_draws_the_active_run_path() -> void:

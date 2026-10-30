@@ -75,10 +75,12 @@ func test_keys_select_z_flips_enter_confirms() -> void:
 	assert_eq(v.current_view(), StreetRouteRules.View.HOVER, "a selected option shows in HOVER")
 	assert_true(RunManager.netrun.available_nodes().has(StringName(v.selected_id)), "the selection is a node of the graph the session offers")
 	assert_eq(_scene.route_selected(), StringName(opts[0]), "the ROUTE window confirm names it")
+	# v2 port S10: a Waves netrun's Z opens the host's layered-map OVERVIEW (the camera view stays); Z again closes it.
 	v._unhandled_key_input(_key(KEY_Z))
-	assert_eq(v.base_view, StreetRouteRules.View.OVERVIEW)
-	assert_ne(v.current_view(), StreetRouteRules.View.HOVER, "OVERVIEW has no hover camera")
+	assert_not_null(_scene.route_overview, "Z opens the host's OVERVIEW")
+	assert_eq(v.base_view, StreetRouteRules.View.DECISION, "the camera's base view is untouched")
 	v._unhandled_key_input(_key(KEY_Z))
+	assert_null(_scene.route_overview, "Z closes it")
 	assert_eq(v.base_view, StreetRouteRules.View.DECISION)
 
 

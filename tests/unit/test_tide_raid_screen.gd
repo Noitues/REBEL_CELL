@@ -207,7 +207,7 @@ func test_the_top_bar_and_the_panels_agree_at_every_beat_and_the_hq_step_lists_e
 	screen.cont()
 	if flow.phase == TideRaidFlow.Phase.HQ_STEP:
 		_bar_agrees(hq, flow, "HQ step")
-		for k in ["Hq_patch", "Hq_clean", "Hq_cool", "Hq_install"]:
+		for k in ["Hq_patch", "Hq_clean", "Hq_install"]:  # v2 port S10: no Hq_cool (COOL is cut)
 			assert_not_null(screen.body.find_child(k, true, false), "the HQ step lists " + k)
 		screen.done_hq()
 	assert_eq(flow.phase, TideRaidFlow.Phase.DONE)
@@ -577,7 +577,7 @@ func test_the_hq_step_shows_the_decay_warning_and_the_fix() -> void:
 	c.grid.site(ring[0])["condition"] = GridState.Condition.DOWN
 	var st := SolaceTideCampaign.load_state(c, corp, cfg)
 	var ids: Array = []
-	for i in (st.deck.size() - st.wound_count()) - st.wound_count():
+	for i in (cfg.city_lost_infected_at - 1) - st.wound_count():  # v2 port S10: one short of the fixed loss count
 		ids.append(&"t1_a")
 	SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids)
 	_pending(c)

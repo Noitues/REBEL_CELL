@@ -110,8 +110,6 @@ func test_it_is_flash_limiter_safe_and_exempt_from_vfx_tier() -> void:
 	assert_not_null(e, "a ui_motion.tres entry")
 	assert_eq(int(e.kind), UiMotionEntryData.Kind.LOOP, "a loop, not an effect length")
 	assert_true(UiMotionData.REQUIRED_IDS.has(HeatGlitchLayer.MOTION), "in REQUIRED_IDS")
-	var lab := FileAccess.get_file_as_string("res://tools/design_lab/motion_lab.gd")
-	assert_true(lab.contains("&\"heat_glitch\": [\"scene\", \"fx_glitch\"]"), "a motion-lab demo on the live fight")
 	assert_false(FileAccess.get_file_as_string("res://shaders/heat_glitch.gdshader").contains("TIME"), "the script drives it (no clock of its own)")
 
 

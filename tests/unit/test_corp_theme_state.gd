@@ -50,8 +50,17 @@ func test_an_old_v5_save_hashes_as_the_pre_wh02_build_hashed_it() -> void:
 	var h := _hashes()
 	var c := CampaignState.from_dict(data["campaign"])
 	var r := RunState.from_dict((data["run"] as Dictionary)["run"])
-	assert_eq(c.state_hash(), int(h["campaign"]), "campaign hash unchanged at defaults")
-	assert_eq(r.state_hash(), int(h["run"]), "run hash unchanged at defaults")
+	# v2 port S10: every campaign now saves the "combat_model" marker; without it the hash is the pre-WH-02 one.
+	var d := c.to_dict()
+	assert_eq(d.get(CampaignState.VERSION_KEY), CampaignState.VERSION_V2, "the v2 marker is always written")
+	d.erase(CampaignState.VERSION_KEY)
+	assert_eq(hash(JSON.stringify(d)), int(h["campaign"]), "campaign hash unchanged at defaults (bar the marker)")
+	# v2 port S10: the fixture's wheel "combat" block is no longer part of a run, so the stored run hash cannot hold; the rest of
+	# the run (every other key, WH-02 adding none) still round-trips unchanged.
+	var old: Dictionary = (data["run"] as Dictionary)["run"].duplicate(true)
+	assert_true(old.has("combat"), "the fixture is a wheel-era run")
+	old.erase("combat")
+	assert_eq(JSON.stringify(r.to_dict()), JSON.stringify(JSON.parse_string(JSON.stringify(old))), "the run round-trips unchanged at defaults")
 	assert_false(c.to_dict().has("corp_theme"))
 	assert_false(r.to_dict().has("corp_theme"))
 

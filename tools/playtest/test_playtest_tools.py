@@ -66,9 +66,9 @@ class GateProfiles(unittest.TestCase):
         flow = gate.make_plan("flow", args(at="title"))
         self.assertTrue(all(r["start"] == "title" for r in flow["testers"]))
         flow = gate.make_plan("flow", args())
-        self.assertTrue(all(r["start"] == "route to_netrun" for r in flow["testers"]))
+        self.assertTrue(all(r["start"] == "route v2_to_netrun" for r in flow["testers"]))  # S10: v2 is the only game
         bal = gate.make_plan("balance", args())
-        self.assertEqual(bal["testers"][0]["start"], "save heat>=25")
+        self.assertEqual(bal["testers"][0]["start"], "route v2_to_netrun")  # S10: no v2 save library, a save: start plays the netrun route
 
     def test_caps_and_budget(self) -> None:
         for name in gate.PROFILES:
@@ -104,10 +104,6 @@ class GateProfiles(unittest.TestCase):
         src = (Path(gate.__file__)).read_text(encoding="utf-8")
         self.assertIn('"--llm-sweep", action="store_true"', src)
         self.assertNotIn("--state-mode", src)
-
-    def test_balance_sweep_uses_the_two_turn_lookahead(self) -> None:
-        self.assertEqual(gate.state_cmd("heuristic", "x", "1000-1019", 0.0, gate.PROFILES["balance"].get("lookahead", 0))[-2:], ["--lookahead", "2"])
-        self.assertNotIn("--lookahead", gate.state_cmd("heuristic", "x", "1000-1019", 0.0, gate.PROFILES["flow"].get("lookahead", 0)))
 
     def test_access_profile_pins_focus_and_keyboard_persona(self) -> None:
         roster = json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
@@ -209,9 +205,10 @@ class MixAndStarts(unittest.TestCase):
     def test_start_specs(self) -> None:
         t = {"tier": "intermediate", "persona": "", "focus": "raids"}
         self.assertEqual(run_batch.start_for(t, None, {"intermediate": "title"}), ("", ""))
-        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "route:to_netrun"}), ("to_netrun", ""))
-        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "save:heat>=25"}), ("continue", "heat>=25"))
-        self.assertEqual(run_batch.start_for(t, None, {"keyboard_only": "title", "default": "route:x"}), ("x", ""))
+        # S10: v2 is the only game, so route names carry the v2_ prefix and a save: start plays the netrun route.
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "route:to_netrun"}), ("v2_to_netrun", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "save:heat>=25"}), ("v2_to_netrun", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"keyboard_only": "title", "default": "route:x"}), ("v2_x", ""))
 
     def test_limits(self) -> None:
         self.assertEqual(run_batch.parse_limits("expert=30:3.0,novice=40:1"), {"expert": (30, 3.0), "novice": (40, 1.0)})
@@ -223,12 +220,11 @@ class GameV2(unittest.TestCase):
     def roster(self) -> dict:
         return json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
 
-    def test_main_roster_is_unchanged(self) -> None:
-        raw = self.roster()
-        main = games.apply_roster(raw, "main")
-        self.assertEqual(main["focuses"], raw["focuses"])
-        self.assertEqual(main["tiers"], raw["tiers"])
-        self.assertIn("wheel_combat", [f["id"] for f in main["focuses"]])
+    def test_v2_is_the_only_game(self) -> None:
+        self.assertEqual(games.DEFAULT_GAME, "v2")
+        self.assertEqual(list(games.GAMES), ["v2"])
+        with self.assertRaises(SystemExit):
+            games.check(games.V1_GAME)
 
     def test_v2_roster_has_no_wheel_left_in_what_a_tester_reads(self) -> None:
         v2 = games.apply_roster(self.roster(), "v2")
@@ -246,7 +242,6 @@ class GameV2(unittest.TestCase):
         roll_testers.parse_mix("novice=1,intermediate=1,keyboard_only=1:raids", v2)
 
     def test_route_names_and_the_key_routes_exist(self) -> None:
-        self.assertEqual(games.route_name("to_netrun", "main"), "to_netrun")
         self.assertEqual(games.route_name("to_netrun", "v2"), "v2_to_netrun")
         self.assertEqual(games.route_name("v2_continue", "v2"), "v2_continue")
         import routes
@@ -278,20 +273,18 @@ class GameV2(unittest.TestCase):
         self.assertIn("CLAUDE_PLAYTEST_FEEDBACK_V2.md", text)
         self.assertIn("Adjuster", text)
         self.assertIn("INFECTED", text)
-        main = roll_testers.brief_text("PB-T", "h", raw["personas"][0], raw["focuses"][0], ["q"], "a" * 40, Path("s"), Path("r.md"), 1.0)
-        self.assertIn("`main @ aaaaaaaa`", main)
-        self.assertNotIn("Adjuster", main)
+        default = roll_testers.brief_text("PB-T", "h", persona, focus, ["q"], "a" * 40, Path("s"), Path("r.md"), 1.0)
+        self.assertIn("game-v2 @ aaaaaaaa", default, "S10: v2 is the default game")
 
     def test_v2_template_keeps_the_summary_keys(self) -> None:
         keys = lambda p: [l.split(":")[0] for l in p.read_text(encoding="utf-8").split("SUMMARY", 1)[1].splitlines() if ":" in l]
-        self.assertEqual(keys(games.template_path("v2")), keys(games.template_path("main")))
+        self.assertEqual(keys(games.template_path("v2")), keys(games.TEMPLATES / "CLAUDE_PLAYTEST_FEEDBACK.md"))
 
     def test_rules_text_for_v2_drops_the_perfects(self) -> None:
         v2 = games.rules_text(harness.RULES, "v2")
         self.assertNotIn("SEND IT", v2)
         self.assertNotIn("your own Perfects", v2)
         self.assertIn("Shift+Z", v2)
-        self.assertEqual(games.rules_text(harness.RULES, "main"), harness.RULES)
 
 
 if __name__ == "__main__":

@@ -234,13 +234,14 @@ func test_upgrade_reads_its_price_on_one_tag() -> void:
 		return
 	scene.open_overwrite(0)
 	await _frames(3)
-	var sv := scene.get_node("SpinnerView") as SpinnerView
-	sv.select(1)
-	var tag := sv.find_child("ActionButton", true, false) as DripButton
-	assert_eq(tag.tag_text, SpinnerView.action_words(tr("UPGRADE"), s.slice_overwrite_price(1)), "SHOP-08: UPGRADE · price on one line")
-	assert_string_contains(tag.tag_text, str(s.slice_overwrite_price(1)), "the slot's own price")
-	assert_false(sv.price_label.visible, "the price is not shown twice")
-	sv.close()
+	# v2 port S10: the SPINNER view is gone; the Waves overwrite view lists one button per tower slot at the one price.
+	var view := scene.get_node("WavesOverwriteView")
+	var price := s.slice_overwrite_price(0)
+	var slot0 := view.find_child("Slot0", true, false) as Button
+	assert_not_null(slot0, "a slot to upgrade")
+	assert_eq(slot0.disabled, s.run.cycles < price, "UPGRADE is off exactly when the price is out of reach")
+	assert_eq(s.slice_overwrite_price(1), price, "one Waves price for every slot")
+	(view.find_child("Close", true, false) as Button).pressed.emit()
 	await _close(scene)
 
 
