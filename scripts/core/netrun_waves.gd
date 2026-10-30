@@ -11,6 +11,9 @@ const KIND_ROUTER := &"router"
 const KIND_ELITE := &"elite"
 const KIND_RACK := &"rack"
 const KIND_RACK_L4 := &"rack_l4"
+## R1 (GDD 11.6): the Genome Core's fight, the breach and the HQ ladder's crown. It plays the rack_l4 lineup row (a
+## placeholder until the enemy design pass) with the Exploit and INFECTED mods of `genome_core_mods`.
+const KIND_GENOME_CORE := &"genome_core"
 ## The danger label of the final Rack, by index (GDD 4.2: low, mid or high). Text keys in strings.csv.
 const DANGER_KEYS: Array[String] = ["DANGER_LOW", "DANGER_MID", "DANGER_HIGH"]
 
@@ -57,28 +60,30 @@ static func rules_for(op: OperativeState, cls: WavesClassData, wcfg: WavesConfig
 ## Marks a fresh map into `v2` from the `map` stream (after the map's own draws): every plain Router rolls the
 ## Adjuster flag, `share` in `cycle` (config adjuster_router_share_by_band at `band`, adjuster_router_cycle; one draw
 ## per Router in map order, so the draw count never depends on the band), then the final Rack's fight seed.
-static func mark_map(v2: Dictionary, graph: MapGraph, cfg: CampaignConfigData, band: int, rng: RandomNumberGenerator, netrun_no: int = 0) -> void:
+static func mark_map(v2: Dictionary, graph: MapGraph, cfg: CampaignConfigData, band: int, rng: RandomNumberGenerator, tier: int = 0) -> void:
 	var shares := cfg.adjuster_router_share_by_band
 	var share: int = shares[clampi(band, 0, shares.size() - 1)] if not shares.is_empty() else 0
 	var ids: Array = []
 	for node in graph.all_nodes():
 		if int(node["type"]) == RC.InfilNodeType.ROUTER and not bool(node["elite"]):
 			var flagged := rng.randi_range(0, cfg.adjuster_router_cycle - 1) < share
-			if flagged and not gentle_first_fight(cfg, netrun_no, int(node["layer"])):
+			if flagged and not gentle_first_fight(cfg, tier, int(node["layer"])):
 				ids.append(String(node["id"]))
 	v2["adjuster_nodes"] = ids
 	v2["final_seed"] = str(rng.randi())
 
 
-## V1f (GDD 2.5): whether a Router in `layer` of the campaign's `netrun_no`-th netrun (1-based; 0 = unknown, never gentle)
-## is spared the Adjuster: the first config.adjuster_free_netruns netruns, layers 1..config.adjuster_free_first_layers.
-static func gentle_first_fight(cfg: CampaignConfigData, netrun_no: int, layer: int) -> bool:
-	return netrun_no >= 1 and netrun_no <= cfg.adjuster_free_netruns and layer <= cfg.adjuster_free_first_layers
+## R1 (designer 2026-10-30, GDD 2.5): whether a Router in `layer` of a netrun at `tier` (0 = unknown, never gentle) is
+## spared the Adjuster: every Tier 1 netrun (tier <= config.adjuster_free_max_tier), layers 1..config.adjuster_free_first_layers.
+static func gentle_first_fight(cfg: CampaignConfigData, tier: int, layer: int) -> bool:
+	return tier >= 1 and tier <= cfg.adjuster_free_max_tier and layer <= cfg.adjuster_free_first_layers
 
 
 ## The Waves node kind of a fight at `node` (GDD 2.10): the final Rack, the layer-4 Rack (the Elite lineup), an Elite
 ## or a Router.
 static func fight_kind(node: Dictionary, final_rack: bool) -> StringName:
+	if bool(node.get("boss", false)):
+		return KIND_GENOME_CORE
 	if final_rack:
 		return KIND_RACK
 	if int(node.get("type", -1)) == RC.InfilNodeType.SERVER_RACK:
@@ -86,6 +91,64 @@ static func fight_kind(node: Dictionary, final_rack: bool) -> StringName:
 	if bool(node.get("elite", false)):
 		return KIND_ELITE
 	return KIND_ROUTER
+
+
+## The lineup row (WavesConfigData.NODE_IDS) a fight of `kind` draws: every kind is its own row, the Genome Core's is rack_l4.
+static func node_for_kind(kind: StringName) -> StringName:
+	return KIND_RACK_L4 if kind == KIND_GENOME_CORE else kind
+
+
+## R1: the fight kind a forced enemy (a Reclaim run's) gives, by what the enemy is: a boss the Genome Core, a mini-boss a
+## layer-4 Rack, an Elite an Elite, anything else a Router. Null reads as a Router.
+static func kind_for_enemy(e: EnemyData) -> StringName:
+	if e == null:
+		return KIND_ROUTER
+	if e.is_boss:
+		return KIND_GENOME_CORE
+	if e.is_mini_boss:
+		return KIND_RACK_L4
+	if e.is_elite:
+		return KIND_ELITE
+	return KIND_ROUTER
+
+
+## R1 (GDD 11.6): the Genome Core fight's mods (WavesResolver.MOD_*): +config solace_tide_boss_hp_pct_per_infected percent
+## Adjuster HP per INFECTED card (at most config bug_cap of them), one wave fewer with the Breach Exploit held, units
+## entering wounded by config genome_core_virus_wound with the Virus Exploit. Pure; `corp` may be null.
+static func genome_core_mods(campaign: CampaignState, corp: CorporationData, cfg: CampaignConfigData) -> Dictionary:
+	var mods := {}
+	var pct := mini(SolaceTideCampaign.infected_count(campaign), cfg.bug_cap) * cfg.solace_tide_boss_hp_pct_per_infected
+	if pct > 0:
+		mods[WavesResolver.MOD_HP_PCT] = pct
+	if corp != null:
+		for ex in corp.exploits:
+			if ex == null or not campaign.has_exploit(ex.exploit_type):
+				continue
+			if ex.bloom_setback:
+				mods[WavesResolver.MOD_WAVES_FEWER] = cfg.genome_core_breach_waves_fewer
+			if ex.bloom_pace_cut and cfg.genome_core_virus_wound > 0:
+				mods[WavesResolver.MOD_WOUND] = cfg.genome_core_virus_wound
+	return mods
+
+
+## R1: whether the Intel Exploit (the Bloom's turn cut) is held, which reveals the Genome Core's lineup at the breach.
+static func intel_held(campaign: CampaignState, corp: CorporationData) -> bool:
+	if corp == null:
+		return false
+	for ex in corp.exploits:
+		if ex != null and ex.bloom_turn_cut and campaign.has_exploit(ex.exploit_type):
+			return true
+	return false
+
+
+## The seed of the Genome Core's fight, fixed from launch from the map's `final_seed` (so Intel can print the lineup before it).
+static func genome_core_seed(v2: Dictionary) -> int:
+	return ("genome_core:" + String(v2.get("final_seed", "0"))).hash()
+
+
+## The Genome Core's lineup as its fight will draw it (the same draw its fight makes first from its seed): preview == result.
+static func genome_core_lineup(rules: WavesRules, v2: Dictionary, mods: Dictionary) -> Array:
+	return WavesLineup.generate(node_for_kind(KIND_GENOME_CORE), rules, fight_stream(genome_core_seed(v2)), int(mods.get(WavesResolver.MOD_WAVES_FEWER, 0)))["lineup"]
 
 
 ## Whether the Adjuster runs a fight of `kind` at `node_id` (GDD 2.5): every Elite and Rack, and the flagged Routers.

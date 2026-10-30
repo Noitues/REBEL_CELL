@@ -1,4 +1,5 @@
 extends GutTest
+## HIBERNATED (R1, designer 2026-10-30): Halcyon is not part of the vertical slice; every test here is pending until the Halcyon design.
 ## Plan 2 WH-20 (Halcyon HQ, THE LONG WAY ROUND): the graph passes the HQ validator for every
 ## seed and phase, is deterministic in its stream, holds the mini-boss gate and the vault boss, the
 ## Power Room and the climbs, and the HQ launches as a ladder session (run kind hq).
@@ -21,6 +22,8 @@ func _graph(seed: int, phase: int) -> MapGraph:
 
 
 func test_graph_is_valid_deterministic_and_has_13_layers() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	for seed in range(1, 41):
 		var phase := seed % 8
 		var g := _graph(seed, phase)
@@ -32,6 +35,8 @@ func test_graph_is_valid_deterministic_and_has_13_layers() -> void:
 
 
 func test_mini_boss_gate_vault_power_room_and_climbs() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var g := _graph(5, 3)
 	assert_true(bool(g.layers[11][0].get("mini_boss", false)), "layer 12 is the Antechamber")
 	assert_true(bool(g.layers[12][0].get("boss", false)), "layer 13 is the vault")
@@ -52,6 +57,8 @@ func test_mini_boss_gate_vault_power_room_and_climbs() -> void:
 
 
 func test_validator_rejects_a_broken_graph() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var g := _graph(5, 3)
 	g.layers[11][0].erase("mini_boss")
 	assert_false(HalcyonHqGraph.validate(g, _cfg, 3).is_empty())
@@ -61,6 +68,8 @@ func test_validator_rejects_a_broken_graph() -> void:
 
 
 func test_hq_launches_as_a_ladder_session() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var c := CampaignRules.new_campaign(_halcyon, _cfg, _lookup, 1, ContentRegistry.get_content(&"breaker") as ClassData, GridFixture.home_node())
 	c.corp_theme.halcyon.eye_index = 6
 	var s := NetrunSession.start_hq_ladder(_resolver, c, c.roster[0].id, &"t1_a", 4, 7, _halcyon)
@@ -74,6 +83,8 @@ func test_hq_launches_as_a_ladder_session() -> void:
 
 
 func test_rest_and_cache_rooms_work_and_mini_boss_is_a_fight() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var c := CampaignRules.new_campaign(_halcyon, _cfg, _lookup, 1, ContentRegistry.get_content(&"breaker") as ClassData, GridFixture.home_node())
 	var s := NetrunSession.start_hq_ladder(_resolver, c, c.roster[0].id, &"t1_a", 4, 7, _halcyon)
 	var rest: Dictionary = {}
@@ -101,6 +112,8 @@ func test_rest_and_cache_rooms_work_and_mini_boss_is_a_fight() -> void:
 
 
 func test_hq_graph_reachable_over_1000_seeds() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	for seed in range(1, 1001):
 		var phase := seed % 8
 		var g := _graph(seed, phase)

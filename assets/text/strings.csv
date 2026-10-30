@@ -1058,6 +1058,7 @@ GUARD,GUARD
 GUARD: stands on a district and blocks a beam of its own type.,GUARD: stands on a district and blocks a beam of its own type.
 GUN: %d shot(s) per END TURN,GUN: %d shot(s) per END TURN
 Genome Core,Genome Core
+Genome Core fight,Genome Core fight
 Go,Go
 "Go to HQ (City Grid, raids, roster)","Go to HQ (City Grid, raids, roster)"
 Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.,Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.

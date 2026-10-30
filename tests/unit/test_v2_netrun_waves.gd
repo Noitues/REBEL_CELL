@@ -62,8 +62,7 @@ func test_the_adjuster_flag_follows_the_heat_band_share() -> void:
 	var share_cool: int = _cfg.adjuster_router_share_by_band[0]
 	var hunted := D.campaign()
 	hunted.heat = 80
-	hunted.runs_started = _cfg.adjuster_free_netruns  # not the first netrun (the gentle first fight is its own test)
-	var h := D.start(hunted, 9)
+	var h := D.start_at_tier(hunted, 9, _cfg.adjuster_free_max_tier + 1)  # not Tier 1 (the gentle first fight is its own test)
 	var routers := 0
 	for node in h.run.map.all_nodes():
 		if int(node["type"]) == RC.InfilNodeType.ROUTER and not bool(node["elite"]):
@@ -74,7 +73,7 @@ func test_the_adjuster_flag_follows_the_heat_band_share() -> void:
 	assert_eq((h.run.v2["adjuster_nodes"] as Array).size(), routers)
 	if share_cool == 0:
 		assert_eq((a.run.v2["adjuster_nodes"] as Array).size(), 0, "COOL share 0: no flagged Router")
-	assert_eq(a.run.map.to_dict(), h.run.map.to_dict(), "the flags never change the map's own draws")
+	assert_eq(D.start_at_tier(D.campaign(), 9, _cfg.adjuster_free_max_tier + 1).run.map.to_dict(), h.run.map.to_dict(), "the flags never change the map's own draws")
 	var flagged: StringName = &""
 	for id in h.available_nodes():
 		if h.node_has_adjuster(id):
@@ -83,31 +82,36 @@ func test_the_adjuster_flag_follows_the_heat_band_share() -> void:
 	assert_true(h.waves.state.has_adjuster, "a flagged Router's fight runs the Adjuster")
 
 
-func test_the_first_netruns_layer_one_routers_never_run_the_adjuster() -> void:
-	# V1f (critic r10, GDD 2.5): HUNTED would flag every Router; netrun 1's layer-1 Routers are spared, nothing else is.
+func test_every_tier_one_netruns_layer_one_routers_never_run_the_adjuster() -> void:
+	# R1 (designer 2026-10-30, GDD 2.5): HUNTED would flag every Router; a Tier 1 netrun's layer-1 Routers are spared,
+	# nothing else is, and a Tier 2 netrun spares none. Not the campaign's first netrun only: the tier decides.
 	var first := D.campaign()
 	first.heat = 80
+	first.runs_started = 5  # the 6th netrun of the campaign is still gentle at Tier 1
 	var f := D.start(first, 9)
 	var later := D.campaign()
 	later.heat = 80
-	later.runs_started = _cfg.adjuster_free_netruns
-	var l := D.start(later, 9)
-	assert_eq(f.run.map.to_dict(), l.run.map.to_dict(), "the gentle rule never changes the map's own draws")
-	assert_eq(f.run.v2["final_seed"], l.run.v2["final_seed"], "nor the stream after the flags (one draw per Router)")
+	var l := D.start_at_tier(later, 9, 2)
+	var m1 := {}
+	var m2 := {}
+	NetrunWaves.mark_map(m1, f.run.map, _cfg, 4, NetrunWaves.fight_stream(3), 1)
+	NetrunWaves.mark_map(m2, f.run.map, _cfg, 4, NetrunWaves.fight_stream(3), 2)
+	assert_eq(m1["final_seed"], m2["final_seed"], "the gentle rule never changes the draws (one per Router)")
+	assert_lt((m1["adjuster_nodes"] as Array).size(), (m2["adjuster_nodes"] as Array).size(), "Tier 1 drops the layer-1 flags, Tier 2 keeps them")
 	var spared := 0
 	for node in f.run.map.all_nodes():
 		if int(node["type"]) != RC.InfilNodeType.ROUTER or bool(node["elite"]):
 			continue
 		var in_free_layer: bool = int(node["layer"]) <= _cfg.adjuster_free_first_layers
 		assert_eq(f.node_has_adjuster(node["id"]), not in_free_layer, "first netrun: only the free layers lose the Adjuster")
-		assert_true(l.node_has_adjuster(node["id"]), "a later netrun at HUNTED: every Router has it")
+		assert_true(l.node_has_adjuster(node["id"]), "a Tier 2 netrun at HUNTED: every Router has it")
 		if in_free_layer:
 			spared += 1
 	assert_gt(spared, 0, "the map has layer-1 Routers")
 	for n in f.available_nodes():
 		f.enter_node(n)
 		if f.in_combat():
-			assert_false(f.waves.state.has_adjuster, "the first fight of the first netrun has no Adjuster")
+			assert_false(f.waves.state.has_adjuster, "the first fight of a Tier 1 netrun has no Adjuster")
 			break
 
 

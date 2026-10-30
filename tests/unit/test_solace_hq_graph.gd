@@ -169,7 +169,7 @@ func test_the_crown_fights_the_genome_core_and_the_mini_boss_rung_a_mini_boss() 
 	s2.run.current_node_id = s2.run.map.layers[s2.run.map.layer_count() - 2][0]["id"]
 	s2.enter_node(crown["id"])
 	assert_true(s2.in_combat())
-	assert_eq(s2.run.v2["fight"]["kind"], "rack", "the crown is the final Rack fight")
+	assert_eq(s2.run.v2["fight"]["kind"], "genome_core", "the crown is the Genome Core fight (R1)")
 
 
 func test_the_boss_keeps_at_least_three_phases_and_the_mini_boss_stands() -> void:

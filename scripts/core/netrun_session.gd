@@ -200,6 +200,8 @@ static func start_special(p_resolver: GameContext, p_campaign: CampaignState, op
 	var graph := MapGraph.new()
 	graph.layers.append([{"id": MapGraph.make_id(1, 0), "layer": 1, "index": 0, "type": RC.InfilNodeType.SERVER_RACK,
 		"elite": true, "next": [] as Array[StringName], "heat": 0}])
+	if kind == "boss":
+		graph.layers[0][0]["boss"] = true  # the Genome Core's fight (R1; the HQ ladder's crown carries the same mark)
 	s.run.map = graph
 	if kind == "boss":
 		var fa := SolaceTideCampaign.front_args(p_campaign, corp, s.config)
@@ -859,7 +861,16 @@ func _start_combat(elite: bool) -> void:
 	var final_rack := (run.kind == "netrun" and run.current_node_id == run.map.final_node_id()) or bool(run.current_node().get("mini_boss", false))
 	if not elite and not final_rack:
 		run.normal_fights_started += 1
-	_start_waves(NetrunWaves.fight_kind(run.current_node(), final_rack))
+	_start_waves(_fight_kind_at(run.current_node(), run.current_node_id))
+
+
+## R1: the Waves fight kind at `node` (preview == result): a Reclaim run's forced enemy gives its kind (a normal enemy a
+## Router, GDD 3.3); every other node by NetrunWaves.fight_kind (the breach and the HQ ladder's crown the Genome Core).
+func _fight_kind_at(node: Dictionary, node_id: StringName) -> StringName:
+	if run.kind == "reclaim":
+		return NetrunWaves.kind_for_enemy(lookup.get_content(run.forced_enemy_id) as EnemyData)
+	var final_rack := (run.kind == "netrun" and node_id == run.map.final_node_id()) or bool(node.get("mini_boss", false))
+	return NetrunWaves.fight_kind(node, final_rack)
 
 
 func reward_scale() -> float:
@@ -2160,7 +2171,7 @@ func _waves_begin() -> void:
 	NetrunWaves.init_operative(run.operative, _wclass())
 	run.operative.max_hp = config.run_hp
 	run.operative.hp = config.run_hp
-	NetrunWaves.mark_map(run.v2, run.map, config, SolaceRaidRules.heat_band_index(campaign, config), streams.get_stream(&"map"), campaign.runs_started)
+	NetrunWaves.mark_map(run.v2, run.map, config, SolaceRaidRules.heat_band_index(campaign, config), streams.get_stream(&"map"), run.tier)
 	run.v2["danger"] = NetrunWaves.danger_index(NetrunWaves.danger_score(final_rack_lineup(), _waves_rules_now()), config)
 	var bugs := mini(SolaceTideCampaign.infected_count(campaign), config.bug_cap)
 	run.v2["bugs"] = bugs
@@ -2210,7 +2221,7 @@ func node_has_adjuster(node_id: StringName) -> bool:
 	var node := run.map.get_node(node_id) if run.map != null else {}
 	if not is_waves() or node.is_empty() or not [RC.InfilNodeType.ROUTER, RC.InfilNodeType.SERVER_RACK].has(int(node["type"])):
 		return false
-	return NetrunWaves.has_adjuster(NetrunWaves.fight_kind(node, node_id == run.map.final_node_id()), node_id, run.v2)
+	return NetrunWaves.has_adjuster(_fight_kind_at(node, node_id), node_id, run.v2)
 
 
 ## The final Rack's lineup, fixed and printed from launch (GDD 4.2): the waves its fight will play, in order.
@@ -2223,6 +2234,19 @@ func final_rack_danger() -> int:
 	return int(run.v2.get("danger", -1)) if is_waves() else -1
 
 
+## The Genome Core fight's mods now (NetrunWaves.genome_core_mods): the INFECTED cards, and the Exploits held.
+func genome_core_mods() -> Dictionary:
+	return NetrunWaves.genome_core_mods(campaign, corporation, config)
+
+
+## The Genome Core's lineup when the Intel Exploit reveals it (GDD 11.6) at a breach or an HQ ladder; empty otherwise.
+## The fight draws exactly this lineup (preview == result).
+func genome_core_preview() -> Array:
+	if not is_waves() or run.kind not in ["boss", HQ_LADDER_KIND] or not NetrunWaves.intel_held(campaign, corporation):
+		return []
+	return NetrunWaves.genome_core_lineup(_waves_rules_now(), run.v2, genome_core_mods())
+
+
 ## Bug cards in every fight of this run (GDD 7.4).
 func bug_cards() -> int:
 	return int(run.v2.get("bugs", 0))
@@ -2230,13 +2254,19 @@ func bug_cards() -> int:
 
 func _start_waves(kind: StringName) -> void:
 	var final := kind == NetrunWaves.KIND_RACK
+	var core := kind == NetrunWaves.KIND_GENOME_CORE
 	var seed_value := int(String(run.v2.get("final_seed", "0"))) if final else streams.get_stream(&"combat").randi()
+	if core:
+		seed_value = NetrunWaves.genome_core_seed(run.v2)  # fixed from launch, so Intel can print the lineup
+	elif run.kind == "reclaim" and run.forced_enemy_id != &"":
+		seed_value = (str(seed_value) + ":" + String(run.forced_enemy_id)).hash()  # the forced enemy shapes its lineup
 	var adj := NetrunWaves.has_adjuster(kind, run.current_node_id, run.v2)
 	if not run.event_fight.is_empty():
 		adj = false  # an event fight is a plain Router fight
 	waves_rules = _waves_rules_now()
 	_waves_stream = NetrunWaves.fight_stream(seed_value)
-	waves = WavesSession.start(waves_rules, kind, adj, run.operative.hp, _waves_stream, bug_cards())
+	var mods := genome_core_mods() if core else {}
+	waves = WavesSession.start(waves_rules, NetrunWaves.node_for_kind(kind), adj, run.operative.hp, _waves_stream, bug_cards(), mods)
 	run.v2["fight"] = {"kind": String(kind), "adjuster": adj, "seed": str(seed_value)}
 	run.v2["mend_used"] = 0
 	run.phase = RunState.Phase.COMBAT

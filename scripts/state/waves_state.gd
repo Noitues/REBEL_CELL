@@ -7,6 +7,8 @@ extends RefCounted
 var node: StringName = &"router"
 var has_adjuster: bool = true
 var entry_growth: int = 0
+## R1 (Genome Core, GDD 11.6 Virus Exploit): every unit enters this many HP down. Saved only when above 0 (the golden fixtures are unchanged).
+var entry_wound: int = 0
 var run_hp: int = 0
 var run_hp_start: int = 0
 var turn: int = 1
@@ -59,7 +61,7 @@ var events: Array[Dictionary] = []
 ## A deep copy (the event log is not copied).
 func duplicate_state() -> WavesState:
 	var s := WavesState.new()
-	s.node = node; s.has_adjuster = has_adjuster; s.entry_growth = entry_growth
+	s.node = node; s.has_adjuster = has_adjuster; s.entry_growth = entry_growth; s.entry_wound = entry_wound
 	s.run_hp = run_hp; s.run_hp_start = run_hp_start; s.turn = turn; s.ram = ram
 	s.hand = hand.duplicate(); s.draw_pile = draw_pile.duplicate(); s.discard = discard.duplicate()
 	for sl in tower:
@@ -106,7 +108,7 @@ func to_dict() -> Dictionary:
 		for e in wave:
 			w.append({"kind": String(e["kind"]), "width": int(e["width"]), "sector": int(e["sector"])})
 		lu.append(w)
-	return {
+	var out := {
 		"node": String(node), "has_adjuster": has_adjuster, "entry_growth": entry_growth,
 		"run_hp": run_hp, "run_hp_start": run_hp_start, "turn": turn, "ram": ram,
 		"hand": _names(hand), "draw_pile": _names(draw_pile), "discard": _names(discard),
@@ -120,12 +122,15 @@ func to_dict() -> Dictionary:
 		"refunds": refunds, "refund_kinds": _names(refund_kinds), "challenges": _names(challenges),
 		"set_step": set_step, "done": done,
 	}
+	if entry_wound > 0:
+		out["entry_wound"] = entry_wound
+	return out
 
 
 ## Reads a FIXTURES.md state dict (JSON numbers may arrive as floats; card piles are re-sorted).
 static func from_dict(d: Dictionary) -> WavesState:
 	var s := WavesState.new()
-	s.node = StringName(d["node"]); s.has_adjuster = bool(d["has_adjuster"]); s.entry_growth = int(d["entry_growth"])
+	s.node = StringName(d["node"]); s.has_adjuster = bool(d["has_adjuster"]); s.entry_growth = int(d["entry_growth"]); s.entry_wound = int(d.get("entry_wound", 0))
 	s.run_hp = int(d["run_hp"]); s.run_hp_start = int(d["run_hp_start"]); s.turn = int(d["turn"]); s.ram = int(d["ram"])
 	s.hand = _pile(d["hand"]); s.draw_pile = _pile(d["draw_pile"]); s.discard = _pile(d["discard"])
 	for td in d["tower"]:

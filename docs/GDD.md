@@ -134,7 +134,7 @@ Unit counts are small, and every count is drawn as a pip. These are T1 base valu
 ### 2.5 The Adjuster (the boss)
 - **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
   route choice sees it). From Heat 50 it runs 2 Routers in 3 and from Heat 75 every Router (§4.4); ICE 7 moves that one band earlier. A fight without it runs to the end of
-  its lineup.
+  its lineup. **Gentle first fight:** on every Tier 1 netrun the Adjuster never runs a layer-1 Router (R1, designer 2026-10-30).
 - **HP and cycle:** it has 10 HP (12 at T3 and T4, M8) and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
 - **Lash phase:** it is armored and lashes 2, then 3, on a printed sector.
 - **Ward:** while it lives, every unit covering its sector takes 1 less from each gun shot and Strike. A Trigger hit,
@@ -685,7 +685,7 @@ Do not borrow slang from existing cyberpunk IP.
 
 ### 8.5 Other corporations (parked)
 Meridian Freight Systems, Halcyon Civic, Orbital Commons and the REBEL_CELL finale are parked until the vertical is
-great. Their v0.9 designs, built on the wheel, stay on main for reference.
+great. Their v0.9 designs, built on the wheel, stay on main for reference. **Halcyon hibernates** (R1, 2026-10-30): its Eye rules (including rule 16, Heat alert for a fight won inside the Eye), content and tests stay in the tree, not ported to Waves and unreachable from a Solace campaign, until the Halcyon design.
 
 ### 8.6 Delivery
 Exploit beats and the finale are fully voiced. There are also Terminal events, DISPATCH briefings, operative barks,

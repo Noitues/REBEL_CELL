@@ -25,11 +25,11 @@ var _stream: RandomNumberGenerator
 ## A new fight at `node` with `run_hp` coming in: the lineup and schedules (WavesResolver.create_fight), the
 ## challenges and their rewards (WavesStars.draw), then turn 1's draw, all from `stream`, in that order.
 static func start(p_rules: WavesRules, node: StringName, has_adjuster: bool, run_hp: int,
-		stream: RandomNumberGenerator, bugs: int = 0) -> WavesSession:
+		stream: RandomNumberGenerator, bugs: int = 0, mods: Dictionary = {}) -> WavesSession:
 	var s := WavesSession.new()
 	s.rules = p_rules
 	s._stream = stream
-	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream, bugs)
+	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream, bugs, mods)
 	s.rewards = WavesStars.draw(s.state, p_rules, stream)
 	s._draw()
 	return s
@@ -38,11 +38,11 @@ static func start(p_rules: WavesRules, node: StringName, has_adjuster: bool, run
 ## Replays a fight from its `p_record` (see `record`): the fight is created from `stream` as in start(), then each
 ## turn draws the recorded cards (no RNG) and repeats the recorded actions. A seeded replay ends in the same state.
 static func replay(p_rules: WavesRules, node: StringName, has_adjuster: bool, run_hp: int,
-		stream: RandomNumberGenerator, p_record: Array[Dictionary], bugs: int = 0) -> WavesSession:
+		stream: RandomNumberGenerator, p_record: Array[Dictionary], bugs: int = 0, mods: Dictionary = {}) -> WavesSession:
 	var s := WavesSession.new()
 	s.rules = p_rules
 	s._stream = stream
-	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream, bugs)
+	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream, bugs, mods)
 	s.rewards = WavesStars.draw(s.state, p_rules, stream)
 	for t in p_record:
 		var draws: Array[StringName] = []

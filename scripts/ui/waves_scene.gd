@@ -119,6 +119,8 @@ static func kind_word(kind: String) -> String:
 			return TranslationServer.translate("Server Rack fight")
 		"rack":
 			return TranslationServer.translate("Final Server Rack fight")
+		"genome_core":
+			return TranslationServer.translate("Genome Core fight")
 	return TranslationServer.translate("Router fight")
 
 

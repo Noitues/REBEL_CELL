@@ -1,4 +1,5 @@
 extends GutTest
+## HIBERNATED (R1, designer 2026-10-30): Halcyon is not part of the vertical slice; every test here is pending until the Halcyon design.
 ## Halcyon v2 THE EYE, HQ slices 5-8 (fast; v2 port S10: its fights are Waves fights): the gaze is a pure function of (phase, step), a climb adds
 ## 2 and a Stall 1, fight nodes in the eye are SPOTTED, non-fight nodes (Annex included) SHUTTERED and
 ## the beam BLOCKED; Alert starts at the launch level, gains per rule 16 and Lockdown doubles the beam
@@ -31,6 +32,8 @@ func _node(az: int, fight: bool = true) -> Dictionary:
 
 
 func test_hq_gaze_pure() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	for phase in 8:
 		for step in 20:
 			assert_eq(EyeRules.gaze_centre(phase, step, _cfg), EyeRules.gaze_centre(phase + 8, step, _cfg))
@@ -50,6 +53,8 @@ func test_hq_gaze_pure() -> void:
 
 
 func test_climb_adds_two_steps() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(0)
 	var g := s.run.map
 	var from_node: Dictionary = {}
@@ -70,6 +75,8 @@ func test_climb_adds_two_steps() -> void:
 
 
 func test_hq_node_states() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var centre := EyeRules.gaze_centre(2, 3, _cfg)
 	var fight_in := _node(centre + 30)
 	var rest_in := _node(centre - 30, false)
@@ -93,6 +100,8 @@ func test_hq_node_states() -> void:
 
 
 func test_a_shuttered_or_blocked_option_cannot_be_entered() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(0)
 	var id: StringName = s.available_nodes()[0]
 	var node := s.run.map.get_node(id)
@@ -109,6 +118,8 @@ func test_a_shuttered_or_blocked_option_cannot_be_entered() -> void:
 
 
 func test_hq_alert_lockdown() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(0)
 	var h := s.run.corp_theme.halcyon
 	assert_eq(h.hq_alert, h.spotted_level, "Alert starts at the launch level")
@@ -137,6 +148,8 @@ func test_hq_alert_lockdown() -> void:
 
 
 func test_a_fight_won_in_the_eye_adds_alert() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	# S10 triage KEPT-FAIL: rule 16 (+hq_alert_gain_eye_fight per fight won IN THE EYE) lived only in the deleted wheel
 	# finish path; NetrunSession._finish_waves never applies it. Remove this pending once the rules apply it.
 	pending("rule 16 lost with the wheel: _finish_waves does not add Alert for a fight won in the eye")
@@ -156,6 +169,8 @@ func test_a_fight_won_in_the_eye_adds_alert() -> void:
 
 
 func test_stall_once_per_layer_and_preview_equals_result() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(0)
 	var h := s.run.corp_theme.halcyon
 	var prev := s.stall_preview()
@@ -178,6 +193,8 @@ func test_stall_once_per_layer_and_preview_equals_result() -> void:
 
 
 func test_at_most_seven_stalls_open_any_node() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	for az in range(0, 360, 7):
 		var node := _node(az, false)
 		var opened := false
@@ -197,6 +214,8 @@ func test_at_most_seven_stalls_open_any_node() -> void:
 
 
 func test_cut_the_power() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(0)
 	var h := s.run.corp_theme.halcyon
 	var power: Dictionary = {}
@@ -226,6 +245,8 @@ func test_cut_the_power() -> void:
 
 
 func test_no_blade_while_asleep() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(0)
 	var h := s.run.corp_theme.halcyon
 	h.hq_asleep_left = 2
@@ -237,6 +258,8 @@ func test_no_blade_while_asleep() -> void:
 
 
 func test_eye_save_roundtrip() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(5)
 	var h := s.run.corp_theme.halcyon
 	h.eye_step = 4
@@ -254,6 +277,8 @@ func test_eye_save_roundtrip() -> void:
 
 
 func test_the_eye_chip_and_dial() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var s := _hq(3)
 	assert_eq(s.hq_dial().size(), _cfg.hq_dial_steps)
 	assert_eq(s.hq_dial()[0]["centre"], EyeRules.gaze_centre(3, 0, _cfg))
