@@ -382,7 +382,9 @@ func show_main() -> void:
 	var rows := VBoxContainer.new()
 	rows.name = "Verbs"
 	rows.add_theme_constant_override("separation", 0)  # the concept's row pitch (PencilPlan.row_pitch)
-	plan.add_child(PencilPlan.new(rows))
+	var pencil_plan := PencilPlan.new(rows)
+	pencil_plan.modulate.a = 0.0  # v1c: its baked art numbers three verbs; the v2 title has two (the numbers come back with a third verb)
+	plan.add_child(pencil_plan)
 	plan.add_child(rows)
 	left.add_child(plan)
 	verbs.clear()
