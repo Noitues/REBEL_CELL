@@ -1,0 +1,648 @@
+class_name WavesFight
+extends Control
+## The Shifting Waves fight controller (GDD 2, 9.5). It owns one WavesSession and calls only the session (Call Down);
+## the views (spinner, strips, hand, HUD) emit signals up to it and never change the fight (Signal Up). It computes
+## the exact previews through the session, rewinds within the turn, offers the END TURN options (soak x SET) with their
+## previews, and maps the keyboard and mouse onto actions.
+##
+## Input (GDD 9.5): number keys pick a card, Tab cycles its targets (or the units when no card is picked), Enter plays the
+## focused target, Space ends the turn with the chosen soak / SET, Z undoes the last play (Shift+Z or Backspace rewinds to
+## the draw), Escape puts the card back, hover previews, right-click inspects, a click on a tower slice marks it to soak.
+## Text 1.0, mouse / keyboard only.
+
+## The fight ended (won, stars).
+signal fight_over(won: bool, stars: int)
+
+const LIST_CAP := 40
+const SIZE_PX := Vector2(1280, 688)
+
+var look: WavesLookData
+var rules: WavesRules
+var session: WavesSession
+var spinner: WavesSpinner
+var step_strip: WavesStepStrip
+var lineup_strip: WavesLineupStrip
+var hand: WavesHand
+var hud: WavesHud
+## Plays and END TURNs whose preview was compared with the result, and the ones that differed (must stay 0).
+var previews_checked: int = 0
+var preview_mismatches: int = 0
+## The armed hand index (-1 none), its legal actions and the focused one.
+var armed: int = -1
+var armed_actions: Array[WavesAction] = []
+var focus: int = -1
+## The chosen END TURN soak and SET (-1 = printed).
+var end_soak: PackedInt32Array = PackedInt32Array()
+var end_set: int = -1
+
+var _targets_box: HFlowContainer
+var _end_list: VBoxContainer
+var _end_btn: Button
+var _undo_btn: Button
+var _rewind_btn: Button
+var _hover_action: WavesAction
+var _hover_hit: Dictionary = {}
+var _inspect_text: String = ""
+var _unit_focus: int = -1
+var _hand_sig: String = ""
+var _list_sig: String = ""
+var _over_sent: bool = false
+
+
+func _ready() -> void:
+	if look == null:
+		look = load(WavesLookData.CONFIG_PATH)
+	custom_minimum_size = SIZE_PX
+	size = SIZE_PX
+	focus_mode = Control.FOCUS_ALL
+
+
+## Starts a fight: `seed_value` seeds the combat stream; the views are built once.
+func start_fight(node: StringName, has_adjuster: bool, run_hp: int, seed_value: int, p_rules: WavesRules = null) -> void:
+	rules = p_rules if p_rules != null else WavesRules.load_default()
+	if look == null:
+		look = load(WavesLookData.CONFIG_PATH)
+	var stream := RandomNumberGenerator.new()
+	stream.seed = seed_value
+	session = WavesSession.start(rules, node, has_adjuster, run_hp, stream)
+	armed = -1
+	armed_actions = []
+	focus = -1
+	end_soak = PackedInt32Array()
+	end_set = -1
+	previews_checked = 0
+	preview_mismatches = 0
+	_inspect_text = ""
+	_unit_focus = -1
+	_hand_sig = ""
+	_list_sig = ""
+	_over_sent = false
+	_hover_action = null
+	if spinner == null:
+		_build()
+	spinner.setup(look, rules)
+	step_strip.setup(look, rules)
+	lineup_strip.setup(look, rules)
+	hand.setup(look, rules)
+	refresh()
+
+
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = look.bg
+	bg.size = SIZE_PX
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	hud = WavesHud.new()
+	hud.size = SIZE_PX
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hud)
+	hud.setup(look)
+	hud.layout_parts(Rect2(8, 3, 820, 22), Rect2(840, 250, 430, 70), Rect2(840, 100, 430, 148))
+	lineup_strip = WavesLineupStrip.new()
+	lineup_strip.position = Vector2(0, 28)
+	lineup_strip.size = Vector2(820, 40)
+	add_child(lineup_strip)
+	spinner = WavesSpinner.new()
+	spinner.position = Vector2(0, 70)
+	spinner.size = Vector2(820, 520)
+	add_child(spinner)
+	spinner.hovered.connect(_on_spinner_hovered)
+	spinner.clicked.connect(_on_spinner_clicked)
+	spinner.inspected.connect(_on_spinner_inspected)
+	hand = WavesHand.new()
+	hand.position = Vector2(0, 596)
+	hand.size = Vector2(820, 90)
+	add_child(hand)
+	hand.card_pressed.connect(arm_card)
+	hand.card_hovered.connect(_on_card_hovered)
+	step_strip = WavesStepStrip.new()
+	step_strip.position = Vector2(836, 28)
+	step_strip.size = Vector2(436, 64)
+	add_child(step_strip)
+	step_strip.set_picked.connect(_on_set_picked)
+	_targets_box = HFlowContainer.new()
+	_targets_box.position = Vector2(836, 322)
+	_targets_box.size = Vector2(436, 62)
+	add_child(_targets_box)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(836, 388)
+	scroll.size = Vector2(436, 204)
+	add_child(scroll)
+	_end_list = VBoxContainer.new()
+	_end_list.custom_minimum_size = Vector2(420, 0)
+	scroll.add_child(_end_list)
+	var row := HBoxContainer.new()
+	row.position = Vector2(836, 598)
+	row.size = Vector2(436, 40)
+	add_child(row)
+	_end_btn = _button(row, tr("END TURN [Space]"), end_turn)
+	_undo_btn = _button(row, tr("UNDO [Z]"), undo)
+	_rewind_btn = _button(row, tr("REWIND"), rewind)
+	_end_btn.mouse_entered.connect(func() -> void: _set_hover_action(_chosen_end()))
+	_end_btn.mouse_exited.connect(func() -> void: _set_hover_action(null))
+
+
+func _button(parent: Node, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(140, 36)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+# ---- actions (every one goes through the session) -------------------------------------------------------------------
+
+## Plays or arms hand card `index` (number keys 1-9). One legal target plays at once; several arm the card.
+func arm_card(index: int) -> void:
+	if session == null or session.is_over() or index < 0 or index >= session.state.hand.size():
+		return
+	if armed == index:
+		disarm()
+		return
+	var kind := session.state.hand[index]
+	var acts: Array[WavesAction] = []
+	for a in session.legal_plays():
+		if a.card == kind:
+			acts.append(a)
+	if acts.is_empty():
+		_inspect_text = tr("Not playable now.")
+		refresh()
+		return
+	if acts.size() == 1:
+		play(acts[0])
+		return
+	armed = index
+	armed_actions = acts
+	focus = 0
+	_unit_focus = -1
+	_inspect_text = ""
+	refresh()
+
+
+## Puts the armed card back.
+func disarm() -> void:
+	armed = -1
+	armed_actions = []
+	focus = -1
+	refresh()
+
+
+## Plays `a` (a legal card play) after comparing its preview with the result (rule 6).
+func play(a: WavesAction) -> bool:
+	if session == null or session.is_over() or not session.is_legal(a):
+		return false
+	var pv := session.preview(a)
+	var ok := session.act(a)
+	if ok:
+		previews_checked += 1
+		var after := session.state.state_hash()
+		var shown: WavesState = pv["state"]
+		if shown.state_hash() != after:
+			preview_mismatches += 1
+			push_warning("waves_fight: play preview differs from the result (%s)" % a.key())
+	armed = -1
+	armed_actions = []
+	focus = -1
+	_inspect_text = ""
+	_sanitize_end()
+	refresh()
+	return ok
+
+
+## Ends the turn with the chosen soak and SET (Space).
+func end_turn() -> bool:
+	if session == null or session.is_over():
+		return false
+	var a := _chosen_end()
+	var pv := session.preview(a)
+	var ok := session.act(a)
+	if ok:
+		previews_checked += 1
+		var ps: WavesState = pv["state"]
+		var s := session.state
+		# The next draw only touches the hand, piles and RAM: the board, the tower and run HP are the preview's.
+		var same := ps.run_hp == s.run_hp and str(ps.to_dict()["rings"]) == str(s.to_dict()["rings"]) \
+			and str(ps.to_dict()["tower"]) == str(s.to_dict()["tower"])
+		if not same:
+			preview_mismatches += 1
+			push_warning("waves_fight: END TURN preview differs from the result")
+	armed = -1
+	armed_actions = []
+	focus = -1
+	end_soak = PackedInt32Array()
+	end_set = -1
+	_inspect_text = ""
+	_hover_action = null
+	refresh()
+	return ok
+
+
+## Undoes the last play this turn (Z).
+func undo() -> void:
+	if session != null and session.can_rewind():
+		session.undo()
+		_after_rewind()
+
+
+## Rewinds to the turn's draw (Shift+Z, Backspace); never past it.
+func rewind() -> void:
+	if session != null and session.can_rewind():
+		session.rewind()
+		_after_rewind()
+
+
+func _after_rewind() -> void:
+	armed = -1
+	armed_actions = []
+	focus = -1
+	_inspect_text = ""
+	_sanitize_end()
+	refresh()
+
+
+func _find_end(soak: PackedInt32Array, set_step: int) -> WavesAction:
+	var want := soak.duplicate()
+	want.sort()
+	for o in session.end_options():
+		if o.set_step == set_step and o.soak == want:
+			return o
+	return null
+
+
+func _chosen_end() -> WavesAction:
+	var a := _find_end(end_soak, end_set)
+	return a if a != null else WavesAction.end()
+
+
+func _sanitize_end() -> void:
+	if session == null or session.is_over():
+		return
+	if _find_end(end_soak, end_set) == null:
+		if _find_end(PackedInt32Array(), end_set) != null:
+			end_soak = PackedInt32Array()
+		else:
+			end_soak = PackedInt32Array()
+			end_set = -1
+
+
+# ---- input ----------------------------------------------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if session == null or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k: int = event.keycode
+	if k >= KEY_1 and k <= KEY_9:
+		arm_card(k - KEY_1)
+	elif k == KEY_SPACE:
+		end_turn()
+	elif k == KEY_Z:
+		if event.shift_pressed:
+			rewind()
+		else:
+			undo()
+	elif k == KEY_BACKSPACE:
+		rewind()
+	elif k == KEY_TAB:
+		cycle_focus(-1 if event.shift_pressed else 1)
+	elif k == KEY_ENTER or k == KEY_KP_ENTER:
+		play_focused()
+	elif k == KEY_ESCAPE:
+		disarm()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## Tab: the next target of the armed card, or the next unit to inspect when no card is armed.
+func cycle_focus(dir: int) -> void:
+	if armed >= 0:
+		focus = posmod(focus + dir, armed_actions.size())
+	else:
+		var ids: Array[int] = []
+		for p in WavesGeometry.board_units(session.state):
+			ids.append(p[1].id)
+		if WavesGeometry.adj_alive(session.state) and session.state.has_adjuster:
+			ids.append(session.state.adjuster.id)
+		if ids.is_empty():
+			return
+		_unit_focus = posmod(_unit_focus + dir, ids.size())
+		_inspect_text = _unit_info(ids[_unit_focus])
+	refresh()
+
+
+## Enter: plays the focused target of the armed card.
+func play_focused() -> void:
+	if armed >= 0 and focus >= 0 and focus < armed_actions.size():
+		play(armed_actions[focus])
+
+
+func _on_card_hovered(index: int) -> void:
+	if index < 0 or index >= session.state.hand.size():
+		_set_hover_action(null)
+		return
+	var kind := session.state.hand[index]
+	var acts: Array[WavesAction] = []
+	for a in session.legal_plays():
+		if a.card == kind:
+			acts.append(a)
+	_set_hover_action(acts[0] if acts.size() == 1 else null)
+
+
+func _on_set_picked(value: int) -> void:
+	end_set = value
+	_sanitize_end()
+	refresh()
+
+
+func _on_spinner_hovered(hit: Dictionary) -> void:
+	_hover_hit = hit
+	var a := _action_for_hit(hit)
+	if a != null:
+		_set_hover_action(a)
+	else:
+		_set_hover_action(null)
+
+
+func _on_spinner_clicked(hit: Dictionary) -> void:
+	if session == null or session.is_over():
+		return
+	var a := _action_for_hit(hit)
+	if a != null:
+		play(a)
+		return
+	if hit["kind"] == WavesSpinner.KIND_SLICE and armed < 0:
+		_toggle_soak(int(hit["id"]))
+
+
+func _on_spinner_inspected(hit: Dictionary) -> void:
+	if hit["kind"] == WavesSpinner.KIND_UNIT:
+		_inspect_text = _unit_info(int(hit["id"]))
+	elif hit["kind"] == WavesSpinner.KIND_SLICE:
+		_inspect_text = _slice_info(int(hit["id"]))
+	else:
+		_inspect_text = ""
+	refresh()
+
+
+func _toggle_soak(slice_index: int) -> void:
+	var next := PackedInt32Array()
+	var found := false
+	for s in end_soak:
+		if s == slice_index:
+			found = true
+		else:
+			next.append(s)
+	if not found:
+		next.append(slice_index)
+	if _find_end(next, end_set) != null:
+		end_soak = next
+	elif _find_end(PackedInt32Array([slice_index]), end_set) != null and not found:
+		end_soak = PackedInt32Array([slice_index])
+	else:
+		end_soak = PackedInt32Array()
+	refresh()
+
+
+## The armed card's action a spinner hit stands for (null when none).
+func _action_for_hit(hit: Dictionary) -> WavesAction:
+	if armed < 0:
+		return null
+	for a in armed_actions:
+		var d := rules.card(a.card)
+		match d.effect:
+			WavesCardData.Effect.STRIKE, WavesCardData.Effect.TRIGGER, WavesCardData.Effect.PULL, \
+					WavesCardData.Effect.SHOVE:
+				if hit["kind"] == WavesSpinner.KIND_UNIT and int(hit["id"]) == a.target:
+					return a
+			WavesCardData.Effect.TWIST:
+				if int(hit["ring"]) == a.target:
+					return a
+			WavesCardData.Effect.SCORCH:
+				if int(hit["ring"]) >= 0 and int(hit["sector"]) == a.target:
+					return a
+			WavesCardData.Effect.BRACE:
+				if hit["kind"] == WavesSpinner.KIND_SLICE and int(hit["id"]) == a.target:
+					return a
+	return null
+
+
+func _set_hover_action(a: WavesAction) -> void:
+	_hover_action = a
+	refresh()
+
+
+# ---- view refresh ---------------------------------------------------------------------------------------------------
+
+## Redraws every view from the session (and the current preview).
+func refresh() -> void:
+	if session == null or spinner == null:
+		return
+	var s := session.state
+	var shown := s
+	var fates := session.unit_fates()
+	spinner.clear_overlays()
+	var info := _inspect_text
+	var pa: WavesAction = _hover_action
+	if pa == null and armed >= 0 and focus >= 0 and focus < armed_actions.size():
+		pa = armed_actions[focus]
+	if pa != null and not session.is_over():
+		var pv := session.preview(pa)
+		if pa.is_end():
+			var land: Array[Dictionary] = []
+			for e in pv["events"]:
+				if e["type"] == "land":
+					land.append(e)
+			spinner.landing_events = land
+			info = _end_text(pa, pv)
+		else:
+			shown = pv["state"]
+			fates = WavesForecast.unit_fates(shown, rules)
+			spinner.preview_mode = true
+			var d := rules.card(pa.card)
+			if d.effect == WavesCardData.Effect.TRIGGER:
+				var f := WavesResolver.find_unit(s, pa.target, rules)
+				if not f.is_empty():
+					spinner.trigger_events = pv["events"]
+					spinner.trigger_source = {"ring": f[0], "sector": f[1].sector}
+			info = _play_text(pa, pv)
+	elif _inspect_text == "" and _hover_hit.get("kind", &"none") == WavesSpinner.KIND_UNIT:
+		info = _unit_info(int(_hover_hit["id"]))
+	spinner.show_state(shown, fates)
+	spinner.soak = end_soak
+	spinner.targets = _target_specs()
+	spinner.focus_target = focus
+	step_strip.show_state(s, end_set)
+	lineup_strip.show_state(s)
+	var playable := {}
+	for a in session.legal_plays():
+		playable[a.card] = true
+	var sig := "%s|%s|%d" % [",".join(PackedStringArray(s.hand)), ",".join(PackedStringArray(playable.keys())), armed]
+	if sig != _hand_sig:
+		_hand_sig = sig
+		hand.show_hand(s.hand, playable, armed)
+	_rebuild_targets()
+	_rebuild_end_list()
+	_undo_btn.disabled = not session.can_rewind() or session.turn_actions().is_empty()
+	_rewind_btn.disabled = _undo_btn.disabled
+	_end_btn.disabled = session.is_over()
+	if session.is_over():
+		info = "%s\n%s" % [tr("WON") if session.status() == WavesResolver.Status.WIN else tr("LOST"), info]
+	hud.show_session(session, info)
+	if session.is_over() and not _over_sent:
+		_over_sent = true
+		fight_over.emit(session.status() == WavesResolver.Status.WIN, session.stars())
+
+
+func _target_specs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for a in armed_actions:
+		var d := rules.card(a.card)
+		match d.effect:
+			WavesCardData.Effect.STRIKE, WavesCardData.Effect.TRIGGER, WavesCardData.Effect.PULL, \
+					WavesCardData.Effect.SHOVE:
+				out.append({"kind": WavesSpinner.KIND_UNIT, "id": a.target, "ring": -1})
+			WavesCardData.Effect.TWIST:
+				out.append({"kind": &"ring", "id": a.target, "ring": a.target})
+			WavesCardData.Effect.SCORCH:
+				out.append({"kind": WavesSpinner.KIND_CELL, "id": a.target, "ring": -1})
+			WavesCardData.Effect.BRACE:
+				out.append({"kind": WavesSpinner.KIND_SLICE, "id": a.target, "ring": -1})
+			_:
+				out.append({"kind": &"none", "id": -1, "ring": -1})
+	return out
+
+
+func _rebuild_targets() -> void:
+	for c in _targets_box.get_children():
+		_targets_box.remove_child(c)
+		c.queue_free()
+	for i in armed_actions.size():
+		var a := armed_actions[i]
+		var b := Button.new()
+		b.text = describe(a)
+		b.toggle_mode = true
+		b.button_pressed = i == focus
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func() -> void: play(a))
+		b.mouse_entered.connect(func() -> void: _set_hover_action(a))
+		b.mouse_exited.connect(func() -> void: _set_hover_action(null))
+		_targets_box.add_child(b)
+
+
+func _rebuild_end_list() -> void:
+	var s := session.state
+	var sig := "%s|%s|%d|%s" % [s.state_hash(), ",".join(PackedStringArray(Array(end_soak))), end_set, str(session.is_over())]
+	if sig == _list_sig:
+		return
+	_list_sig = sig
+	for c in _end_list.get_children():
+		_end_list.remove_child(c)
+		c.queue_free()
+	if session.is_over():
+		return
+	var cur := _chosen_end()
+	var n := 0
+	for e in session.end_previews():
+		if n >= LIST_CAP:
+			break
+		n += 1
+		var a: WavesAction = e["action"]
+		var pv: Dictionary = e["preview"]
+		var b := Button.new()
+		var mark := "> " if a.equals(cur) else "   "
+		b.text = mark + _end_label(a, pv)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", look.font_small + 1)
+		b.pressed.connect(func() -> void:
+			end_soak = a.soak.duplicate()
+			end_set = a.set_step
+			refresh())
+		b.mouse_entered.connect(func() -> void: _set_hover_action(a))
+		b.mouse_exited.connect(func() -> void: _set_hover_action(null))
+		_end_list.add_child(b)
+
+
+# ---- text -----------------------------------------------------------------------------------------------------------
+
+## A one-line name of an action (placeholder wording).
+func describe(a: WavesAction) -> String:
+	var d := rules.card(a.card)
+	var title := tr(String(a.card).capitalize())
+	match d.effect:
+		WavesCardData.Effect.TURN:
+			return "%s %+d" % [title, a.target]
+		WavesCardData.Effect.TWIST:
+			return "%s R+%d %+d" % [title, a.target, a.direction]
+		WavesCardData.Effect.SCORCH:
+			return "%s S%d" % [title, a.target]
+		WavesCardData.Effect.BRACE:
+			return "%s %s" % [title, String(session.state.tower[a.target].kind)]
+		WavesCardData.Effect.SHOVE:
+			return "%s %s %+d" % [title, _unit_name(a.target), a.direction]
+	return "%s %s" % [title, _unit_name(a.target)]
+
+
+func _unit_name(uid: int) -> String:
+	var f := WavesResolver.find_unit(session.state, uid, rules)
+	if f.is_empty():
+		return "?"
+	var u: WavesUnitState = f[1]
+	return "%s@%d" % [String(u.kind), u.sector]
+
+
+func _end_label(a: WavesAction, pv: Dictionary) -> String:
+	var soak_txt := tr("no soak")
+	if not a.soak.is_empty():
+		var names := PackedStringArray()
+		for i in a.soak:
+			names.append(String(session.state.tower[i].kind).left(3))
+		soak_txt = tr("soak") + " " + ",".join(names)
+	var set_txt := tr("printed") if a.set_step < 0 else "%s %+d" % [tr("SET"), a.set_step]
+	return "%s | %s | %s -%d  %s %d  %s %d  %s -%d" % [soak_txt, set_txt, tr("HP"), pv["run_hp_lost"], tr("dealt"),
+		pv["dealt"], tr("kills"), pv["kills"], tr("slices"), pv["slice_pips_lost"]]
+
+
+func _end_text(a: WavesAction, pv: Dictionary) -> String:
+	var status := ""
+	match int(pv["status"]):
+		WavesResolver.Status.WIN:
+			status = "\n" + tr("This END TURN wins the fight.")
+		WavesResolver.Status.LOSE:
+			status = "\n" + tr("This END TURN loses the fight.")
+	return "%s\n%s%s" % [tr("END TURN preview"), _end_label(a, pv), status]
+
+
+func _play_text(a: WavesAction, pv: Dictionary) -> String:
+	var refund := "  " + tr("kill refund +1 RAM") if pv["refund"] else ""
+	return "%s\n%s %d   %s -%d   %s %d%s" % [describe(a), tr("RAM left"), pv["ram"], tr("run HP"), pv["run_hp_lost"],
+		tr("dealt"), pv["dealt"], refund]
+
+
+func _unit_info(uid: int) -> String:
+	var f := WavesResolver.find_unit(session.state, uid, rules)
+	if f.is_empty():
+		return ""
+	var u: WavesUnitState = f[1]
+	var fates := session.unit_fates()
+	var line := "%s  w%d  %s %d/%d" % [String(u.kind), u.width, tr("HP"), u.hp, u.max_hp]
+	if u.barrier_max > 0:
+		line += "  %s %d/%d" % [tr("barrier"), u.barrier, u.barrier_max]
+	if uid != session.state.adjuster.id:
+		line += "  %s %d  %s +%d" % [tr("hit"), WavesDamage.unit_hit(u, rules), tr("growth"), u.growth]
+	else:
+		line += "  %s %d" % [tr("lash"), WavesDamage.hit_value(session.state, u, rules)]
+	if WavesGeometry.warded(session.state, u, rules):
+		line += "  " + tr("warded")
+	return line + "\n" + WavesSpinner.fate_text(fates.get(uid, {}))
+
+
+func _slice_info(i: int) -> String:
+	var sl := session.state.tower[i]
+	var line := "%s  %s %d/%d" % [String(sl.kind), tr("HP"), sl.hp, sl.max_hp]
+	if sl.glitched:
+		line += "  " + tr("glitched")
+	return line

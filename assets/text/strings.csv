@@ -3932,3 +3932,51 @@ yours,yours
 ×%d,×%d
 ×%d: %d stacks of %s on this slice.,×%d: %d stacks of %s on this slice.
 — STEP %d —,— STEP %d —
+2 damage to a unit,2 damage to a unit
+ADJ,ADJ
+ADJ (out of range),ADJ (out of range)
+Block one slice's landing,Block one slice's landing
+CHALLENGES,CHALLENGES
+END TURN [Space],END TURN [Space]
+END TURN preview,END TURN preview
+Fire a unit now,Fire a unit now
+HeatThresholdData.heat_50.event_text,"A raid is queued. While Heat stays at 50 or more, the Adjuster runs 2 Routers in 3."
+HeatThresholdData.heat_75.event_text,"A raid is queued. While Heat stays at 75 or more, the Adjuster runs every Router."
+LASH,LASH
+Mark a sector to burn,Mark a sector to burn
+Move a unit 1 sector,Move a unit 1 sector
+Not playable now.,Not playable now.
+Pull a unit one ring in,Pull a unit one ring in
+RAM left,RAM left
+REWIND,REWIND
+RUN HP,RUN HP
+SET,SET
+SET NEXT,SET NEXT
+STEP STRIP,STEP STRIP
+THEN,THEN
+THIS END,THIS END
+TURN,TURN
+This END TURN loses the fight.,This END TURN loses the fight.
+This END TURN wins the fight.,This END TURN wins the fight.
+Turn a ring +1 / -1 extra,Turn a ring +1 / -1 extra
+Turn the tower %d,Turn the tower %d
+UNDO [Z],UNDO [Z]
+WAVES LEFT,WAVES LEFT
+barrier,barrier
+dealt,dealt
+glitched,glitched
+growth,growth
+hit,hit
+kill refund +1 RAM,kill refund +1 RAM
+kills,kills
+lands T+%d for %d,lands T+%d for %d
+lands this turn for %d,lands this turn for %d
+lash,lash
+no soak,no soak
+printed,printed
+run HP,run HP
+shot dead,shot dead
+slices,slices
+soak,soak
+waits,waits
+warded,warded
