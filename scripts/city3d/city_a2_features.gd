@@ -82,6 +82,7 @@ class _Ctx:
 	var hidden: int = 0
 	var gates: int = 0
 	var deck_lanes: Array[Dictionary] = []
+	var lane_groups: int = 0
 	var _trim: Dictionary = {}
 
 	## Round 27 (designer ruling 1): the polyline of road `r`, a highway's ends trimmed where the end segment crosses another highway within `cfg.a2_overhang_max_bu`: the deck stops where the interchange arcs start instead of overhanging it.
@@ -513,13 +514,14 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 
 ## Art variant: ends the open lane runs of a deck (a tunnel, an upper deck or the end of the road) into `ctx.deck_lanes`, one record per lane (side from the lane number, one direction on a ramp).
 static func _flush_lanes(ctx: _Ctx, runs: Array[PackedVector3Array], seed_id: int, one_way: bool) -> void:
+	ctx.lane_groups += 1
 	for ln in 4:
 		var rl := runs[ln]
 		if rl.size() >= 2 and not (one_way and ln >= 2):  # a ramp's lanes 2 and 3 repeat lanes 0 and 1 (one direction)
 			var side := 1.0 if ln < 2 else -1.0
 			if one_way:
 				side = 1.0 if (seed_id & 1) == 0 else -1.0
-			ctx.deck_lanes.append({"points": rl, "side": side, "seed": seed_id, "lane": ln})
+			ctx.deck_lanes.append({"points": rl, "side": side, "seed": seed_id, "lane": ln, "group": ctx.lane_groups})
 		runs[ln] = PackedVector3Array()
 
 

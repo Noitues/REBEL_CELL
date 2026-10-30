@@ -196,7 +196,7 @@ func set_ortho(p_ortho: float, viewport_width: float = 1920.0) -> void:
 		return
 	car_tier = CitySkyTraffic.car_tier(cfg, ortho, car_tier)
 	_apply_visibility()
-	for m: ShaderMaterial in [_guide_mat, _aviation_mat, _strobe_mat, _alarm_mat, _node_mat, _air_light_mat]:
+	for m: ShaderMaterial in [_street_mat, _deck_mat, _guide_mat, _aviation_mat, _strobe_mat, _alarm_mat, _node_mat, _air_light_mat]:
 		if m != null:
 			m.set_shader_parameter(&"bu_per_px", _bu_per_px)
 
@@ -482,7 +482,13 @@ func _car_mat(tex: Texture2D) -> ShaderMaterial:
 	m.render_priority = 10
 	if corp_cars != null:
 		m.set_shader_parameter(&"corp_mode", true)
-		m.set_shader_parameter(&"corp_head_white", corp_cars.cfg.traffic_head_white)
+		m.set_shader_parameter(&"corp_head_value", corp_cars.cfg.traffic_head_value)
+		m.set_shader_parameter(&"corp_tail_gain", corp_cars.cfg.traffic_tail_gain)
+		m.set_shader_parameter(&"streak_px", corp_cars.cfg.traffic_streak_px_per_s)
+		m.set_shader_parameter(&"streak_blend", corp_cars.cfg.traffic_streak_blend)
+		m.set_shader_parameter(&"streak_time", corp_cars.cfg.traffic_streak_time)
+		m.set_shader_parameter(&"streak_base_alpha", corp_cars.cfg.traffic_streak_base_alpha)
+		m.set_shader_parameter(&"bu_per_px", _bu_per_px)
 		m.set_shader_parameter(&"corp_tail_value", corp_cars.cfg.traffic_tail_value)
 		m.set_shader_parameter(&"corp_tail_sat", corp_cars.cfg.traffic_tail_saturation)
 		m.set_shader_parameter(&"corp_glow", corp_cars.cfg.traffic_glow_gain)
@@ -533,6 +539,9 @@ func _build_sky() -> void:
 func _build_street() -> void:
 	if lanes.street_rows.is_empty():
 		return
+	if corp_cars != null:
+		_build_street_corp()
+		return
 	_street_mat = _car_mat(_path_texture(lanes.street_rows))
 	_street_mat.set_shader_parameter(&"street", true)
 	_street_mmi = _mmi(CityMotionMeshes.street_car(cfg), traffic.street_cars.size(), _street_mat, "StreetCars",
@@ -547,10 +556,30 @@ func _build_street() -> void:
 		_street_mmi.multimesh.set_instance_custom_data(k, Color(car["phase"], float(car["speed"]) * (corp_cars.cfg.traffic_street_speed if corp_cars != null else 1.0), float(car["row"]), streak))
 
 
-## Art variant: the moving deck cars. Each deck lane becomes a row (the lane's tail cars travel with the polyline, the head cars against it), the cars are the street's thin car at `traffic_deck_speed_mult` times its speed.
+## Art variant: the street cars as random traffic (CityTrafficGen): each street row becomes two lane rows (a small lateral spread), the cars are generated per direction pool with random gaps, platoons, density and lane speed.
+func _build_street_corp() -> void:
+	var tc := corp_cars.cfg
+	var rows: Array[Dictionary] = []
+	for r in lanes.street_rows.size():
+		var src: Dictionary = lanes.street_rows[r]
+		for k in 2:
+			var row := lanes._resampled(-1, src["points"], tc.traffic_lane_spread * (-0.5 if k == 0 else 0.5), int(src["dir"]))
+			row["tail"] = int(src["dir"]) < 0
+			row["run"] = int(r * 0.5)
+			row["pool"] = r
+			rows.append(row)
+	var cars := CityTrafficGen.cars(tc, rows, _seed, CityTrafficGen.Kind.STREET, CityTrafficCorp.street_speed_bu(tc, site.lot_bu, _period(STREET_CARS)))
+	_street_mat = _car_mat(_path_texture(rows))
+	_street_mat.set_shader_parameter(&"street", true)
+	_street_mmi = _fill_cars(rows, cars, _street_mat, "StreetCars")
+
+
+## Art variant: the moving deck cars. Each deck lane becomes a row (the lane's tail cars travel with the polyline, the head cars against it); the two lanes of one side of one carriageway form a pool; the cars are the street's thin car
+## at `traffic_deck_speed_mult` times its speed, random like the street's.
 func _build_deck() -> void:
 	if corp_cars == null or deck_lanes.is_empty():
 		return
+	var tc := corp_cars.cfg
 	var rows: Array[Dictionary] = []
 	for dl: Dictionary in deck_lanes:
 		var pts: PackedVector3Array = dl["points"]
@@ -559,21 +588,30 @@ func _build_deck() -> void:
 			pts = pts.duplicate()
 			pts.reverse()
 		var row := lanes._resampled(-1, pts, 0.0, 1)
-		if float(row["length"]) < corp_cars.cfg.traffic_deck_gap:
+		if float(row["length"]) < tc.traffic_min_gap.y * 2.0:
 			continue
 		row["tail"] = tail
+		row["run"] = int(dl["seed"])
+		row["pool"] = int(dl["group"]) * 2 + (0 if tail else 1)
 		rows.append(row)
 	if rows.is_empty():
 		return
-	var cars := CityTrafficCorp.deck_cars(corp_cars.cfg, rows, site.lot_bu, _period(STREET_CARS), corp_cars, site.world_to_lot)
+	var cars := CityTrafficGen.cars(tc, rows, _seed, CityTrafficGen.Kind.DECK, CityTrafficCorp.deck_speed_bu(tc, site.lot_bu, _period(STREET_CARS)))
 	_deck_mat = _car_mat(_path_texture(rows))
 	_deck_mat.set_shader_parameter(&"street", true)
-	_deck_mmi = _mmi(CityMotionMeshes.street_car(cfg), cars.size(), _deck_mat, "DeckCars", groups[&"traffic"])
+	_deck_mmi = _fill_cars(rows, cars, _deck_mat, "DeckCars")
+
+
+## One MultiMesh of the street car over `rows` with the generated `cars`, each car in its corporation colour (at its start point on the row).
+func _fill_cars(rows: Array[Dictionary], cars: Array[Dictionary], mat: ShaderMaterial, name_: String) -> MultiMeshInstance3D:
+	var mmi := _mmi(CityMotionMeshes.street_car(cfg), cars.size(), mat, name_, groups[&"traffic"])
 	for k in cars.size():
 		var car: Dictionary = cars[k]
-		_deck_mmi.multimesh.set_instance_transform(k, Transform3D.IDENTITY)
-		_deck_mmi.multimesh.set_instance_color(k, car["color"])
-		_deck_mmi.multimesh.set_instance_custom_data(k, Color(car["phase"], car["speed"], float(car["row"]), float(car["streak"]) * (-1.0 if bool(car["tail"]) else 1.0)))
+		var p := lanes.sample(int(car["row"]), float(car["phase"]), rows)
+		mmi.multimesh.set_instance_transform(k, Transform3D.IDENTITY)
+		mmi.multimesh.set_instance_color(k, corp_cars.colour_of(site.world_to_lot(p), int(car["key"])))
+		mmi.multimesh.set_instance_custom_data(k, Color(car["phase"], car["speed"], float(car["row"]), cfg.street_streak * (-1.0 if bool(car["tail"]) else 1.0)))
+	return mmi
 
 
 ## An aircraft node (`CityMotionMeshes.aircraft`'s model): the toon body in `toon`, and the concept's

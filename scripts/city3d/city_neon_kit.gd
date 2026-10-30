@@ -435,7 +435,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				if CityCorpColor.traffic != null:
 					# Art variant: the dash takes a seeded corporation (weighted by the lot), the tail in its dark tint, the head in its white tint.
 					var cc3 := CityCorpColor.traffic.colour_of(c3, l3.x * 7919 + l3.y * 104729 + k3 * 31 + lane)
-					tc3 = CityTrafficCorp.tail(cfg, cc3) if lane == 0 else CityTrafficCorp.head(cfg, cc3)
+					tc3 = CityTrafficCorp.tail(cfg, cc3) * cfg.traffic_tail_gain if lane == 0 else CityTrafficCorp.head(cfg, cc3)
 				tc3 = tc3 * cfg.avenue_traffic_gain * lerpf(0.7, 1.0, CityMeshKit.hash01(l3.x, l3.y, SALT + 81 + lane))
 				if CityCorpColor.traffic != null:
 					tc3 = tc3 * cfg.traffic_glow_gain
