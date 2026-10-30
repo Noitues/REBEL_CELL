@@ -1,12 +1,11 @@
 extends GutTest
 ## M14 parity PAUSE-01..03 (designer 2026-10-05): the pause menu blurs and darkens the page
-## behind it (GlassScrim) over the HQ, the route and a fight; no PAUSED sticker; `Resume [Esc]`
+## behind it (GlassScrim) over the HQ and the route (v2 port S10: the wheel fight scene is gone); no PAUSED sticker; `Resume [Esc]`
 ## is the top left sticker, the one pink one, and takes focus; two columns of stickers in their colours; the
 ## campaign code sits in a field whose copy button copies it; it all fits at every text scale.
 
 const HQ := "res://scenes/hq/hq_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const SCALES: Array[float] = [1.0, 1.6, 2.0]
 
 var _text_scale_before: float = 1.0
@@ -18,7 +17,6 @@ func before_all() -> void:
 
 
 func before_each() -> void:
-	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RunManager.save_slot = "gut_test_parity_pause"
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
@@ -29,7 +27,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	CodeField.clipboard_writer = Callable()
 	Settings.set_text_scale(_text_scale_before)
 	RunManager.delete_save()
@@ -70,29 +67,13 @@ func test_the_pause_menu_has_a_scrim_over_the_hq() -> void:
 	hq.open_settings()
 
 
-func test_the_pause_menu_has_a_scrim_over_the_route_and_a_fight() -> void:
+func test_the_pause_menu_has_a_scrim_over_the_route() -> void:
 	var scene: Control = add_child_autofree(load(NETRUN).instantiate())
 	scene.start_run(1)
 	await _frames()
 	scene.open_settings()
 	await _frames()
 	_assert_scrim(scene._settings_panel, "route")
-	scene.open_settings()
-	scene.enter_node(RunManager.netrun.available_nodes()[0])
-	await _frames()
-	var combat: Control = scene.combat_scene
-	combat.open_settings()
-	await _frames()
-	_assert_scrim(combat._settings_panel, "fight")
-	combat.open_settings()
-
-
-func test_a_fight_alone_pauses_over_a_scrim() -> void:
-	var scene: Control = add_child_autofree(load(COMBAT).instantiate())
-	scene.start_fight(&"triage_unit", 7)
-	scene.open_settings()
-	await _frames()
-	_assert_scrim(scene._settings_panel, "fight")
 	scene.open_settings()
 
 

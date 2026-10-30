@@ -3,7 +3,7 @@ extends GutTest
 ## entry declares a valid tier (T0-T4) in ui_motion.tres; the tier limits live in one place
 ## (VfxTier) and clamp; Fx.flash is full screen and T4 only (refused below T4, nothing under
 ## reduce effects) and the one limiter governs every flash; no code path asks for a
-## full-screen flash below T4; the Perfect and a boss phase burst on their own wheel. And
+## full-screen flash below T4 (v2 port S10: the wheel burst tests are gone). And
 ## the shader side: every shader reads the one `reduce_effects` global shader uniform
 ## (rc_common, registered in project.godot), and Fx sets it from the setting (ART-0 E2).
 
@@ -275,57 +275,6 @@ func _layer() -> CombatFxLayer:
 	var layer := CombatFxLayer.new()
 	holder.add_child(layer)
 	return layer
-
-
-func _bursts(layer: CombatFxLayer) -> Array:
-	return layer.sprites.filter(func(s: Dictionary) -> bool: return s["kind"] == "wheel_burst")
-
-
-func test_wheel_burst_is_the_end_state_at_once_headless_and_under_reduce_effects() -> void:
-	var layer := _layer()
-	var shown := Fx.flashes_shown.size()
-	assert_false(layer.wheel_burst(Vector2(400, 300), 120.0, CombatFxLayer.BURST_PERFECT), "headless: nothing plays")
-	assert_true(_bursts(layer).is_empty())
-	Motion.force_live = true
-	Settings.set_reduce_effects(true)
-	assert_false(layer.wheel_burst(Vector2(400, 300), 120.0, CombatFxLayer.BURST_PHASE, Palette.CORP_SOLACE), "reduce effects: nothing")
-	assert_true(_bursts(layer).is_empty())
-	assert_false(layer.busy(), "nothing left running")
-	assert_eq(Fx.flashes_shown.size(), shown, "no flash counted")
-
-
-func test_wheel_burst_stays_on_its_wheel_within_t3() -> void:
-	var layer := _layer()
-	Motion.force_live = true
-	Fx.limiter.enabled = false
-	for kind in [CombatFxLayer.BURST_PERFECT, CombatFxLayer.BURST_PHASE]:
-		assert_true(layer.wheel_burst(Vector2(400, 300), 120.0, kind, Palette.CORP_SOLACE if kind == CombatFxLayer.BURST_PHASE else Palette.AUTO), "%s plays" % kind)
-	var bursts := _bursts(layer)
-	assert_eq(bursts.size(), 2)
-	for s in bursts:
-		assert_true(float(s["alpha"]) <= VfxTier.MAX_FLASH_ALPHA[VfxTier.T3] + 0.0001, "<= 70% alpha")
-		assert_true(float(s["dur"]) <= VfxTier.MAX_SECONDS[VfxTier.T3] + 0.0001, "<= 1.2 s")
-		assert_true(float(s["reach"]) <= 120.0 * CombatFxLayer.WHEEL_REGION + 0.001, "inside the wheel's region, never the screen")
-	assert_eq(bursts[0]["color"], Palette.CELL_PINK, "Perfect in the Cell's pink")
-	assert_eq(bursts[1]["color"], Palette.CORP_SOLACE, "a phase in the boss's corp hue")
-	assert_false(layer.wheel_burst(Vector2(400, 300), 120.0, &"nope"), "an unknown kind plays nothing")
-	# It draws (a frame with the bursts on) without an error.
-	layer.queue_redraw()
-	await get_tree().process_frame
-	layer.clear()
-
-
-func test_wheel_bursts_go_through_the_one_limiter() -> void:
-	var layer := _layer()
-	Motion.force_live = true
-	Fx.limiter.enabled = true
-	Fx.limiter.reset()
-	var played := 0
-	for k in 5:
-		if layer.wheel_burst(Vector2(400, 300), 120.0, CombatFxLayer.BURST_PERFECT):
-			played += 1
-	assert_eq(played, 3, "at most 3 flashes a second, local ones too")
-	layer.clear()
 
 
 func test_a_disc_flash_is_held_to_its_tier_and_limited() -> void:

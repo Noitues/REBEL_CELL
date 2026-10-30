@@ -88,25 +88,3 @@ func test_the_radio_is_one_on_air_line() -> void:
 	assert_almost_eq(ticker.get_global_rect().end.y, hq._panel.get_global_rect().end.y, HqLayout.MARGIN + 0.5, "one line in the page's foot")
 	assert_null(hq._panel.find_child("PirateRadio", true, false), "no radio panel")
 
-
-func test_the_inner_ring_swaps_live_in_the_loadouts_spinner_tab() -> void:
-	var c := RunManager.campaign
-	var op := c.living_operatives()[0]
-	op.rank = 3
-	var hq := await _hq()
-	for n in hq._panel.find_children("*", "OptionButton", true, false):
-		fail_test("no OptionButton on the HQ page (the dossiers' segment lists went): %s" % n.name)
-	hq.open_loadout(op)
-	await _frames(2)
-	var view := hq.get_node("LoadoutView") as LoadoutView
-	view.show_spinner()
-	await _frames(2)
-	var options := CampaignRules.ring_segment_options(op, RunManager.lookup().get_content(op.class_id) as ClassData)
-	if options.is_empty():
-		pending("this class has no Rank 3 segment options")
-		return
-	assert_not_null(view.find_child("Swap_%s" % options[0], true, false), "the SPINNER tab offers the swap (Q13)")
-	# The drop (mouse drag or the pad's pick-up then the segment) is the rules' swap.
-	hq._on_dropped({"kind": "segment", "op": op.id, "segment": options[0]}, {"kind": "ring", "value": 1})
-	await _frames(2)
-	assert_eq(c.get_operative(op.id).ring_segment_ids[1], options[0], "swapped through the rules")

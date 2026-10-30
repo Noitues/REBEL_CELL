@@ -1,7 +1,7 @@
 extends GutTest
 ## Horizontal pass 12 fixes (GAP_ANALYSIS H12): one profile for every campaign slot, a
 ## patrol stays a patrol when its Site is TAKEN mid-run, an Exploit is never held twice,
-## Daemon tuning and raid pacing come from content and config, Twin Pointer's NULL spoils
+## Daemon tuning and raid pacing come from content and config (v2 port S10: the wheel Twin Pointer test is removed)
 ## Cold Exit, and long HQ / title panels wrap. (The final Rack's rewards: test_netrun.gd.)
 
 var _cfg: CampaignConfigData
@@ -85,11 +85,6 @@ func test_daemon_tuning_comes_from_the_daemon() -> void:
 	for id in expect:
 		var d := ContentRegistry.get_content(id) as DaemonData
 		assert_eq(d.amount, expect[id], String(id))
-	var d: DaemonData = (ContentRegistry.get_content(&"cold_exit") as DaemonData).duplicate()
-	d.amount = 7
-	var run := RunState.new()
-	var out: Array = d.custom_handler.new().handle({"trigger": RC.Trigger.ON_NETRUN_COMPLETE, "daemon": d}, run, null)
-	assert_eq(int(out[0]["amount"]), -7)
 
 
 func test_raid_pacing_comes_from_the_config() -> void:
@@ -103,19 +98,6 @@ func test_raid_pacing_comes_from_the_config() -> void:
 	var steps := waves.keys()
 	steps.sort()
 	assert_eq(steps, [1, 1 + cfg.raid_wave_interval], "waves start every raid_wave_interval steps")
-
-
-func test_twin_pointers_null_spoils_cold_exit() -> void:
-	var atk := CombatFixture.slice(&"h12_atk", RC.SliceType.SHIM, 6)
-	var null_slice := CombatFixture.slice(&"h12_null", RC.SliceType.NULL, 0, RC.TargetRule.SELF)
-	var hub := CombatFixture.hub(&"h12_hub")
-	var deck: Array[CardData] = [CombatFixture.card(&"h12_noop", [CombatFixture.effect(RC.EffectType.GAIN_RAM, RC.EffectTarget.SELF, 0)])]
-	var cls := CombatFixture.operative_class(&"h12_class", 60, CombatFixture.wheel([atk, atk, atk, atk, atk, null_slice], hub), deck)
-	var enemy := CombatFixture.enemy(&"h12_dummy", 300, CombatFixture.null_wheel())
-	var s := CombatSession.start(CombatFixture.resolver([cls, enemy]), cls.id, [enemy.id], 9, &"", 0, {"daemon_ids": ["twin_pointer"]})
-	CombatFixture.land(s.state.player, 2)  # pointer 0 on Shim (slot 2), pointer 1 on the NULL (slot 5)
-	s.apply(CombatAction.end_turn())
-	assert_true(s.state.null_resolved, "the second read head resolved the NULL")
 
 
 func _width(panel: Control) -> float:

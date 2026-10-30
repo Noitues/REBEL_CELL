@@ -118,32 +118,6 @@ func _pool_factor(d: float) -> float:
 	return UiScrimPools.wheel_factor(d)
 
 
-func test_hud_and_wheel_rims_keep_their_contrast_over_the_backdrop() -> void:
-	var accents: Array[Color] = [Palette.CELL_PINK]
-	for corp in CORPS:
-		accents.append(Palette.corp_color(corp))
-	for shot in SHOTS:
-		var img := _fixture(shot)
-		if img == null:
-			continue
-		# What is behind a word or a rim: the backdrop's local mean (the pool blurs it).
-		var mean_l := _mid_luma(img, 1)
-		var hp_l := mean_l * _pool_factor(HP_AT)
-		var rim_l := mean_l * _pool_factor(RIM_AT)
-		assert_gte(_contrast_l(Palette.luminance(WheelView.HP_COLOR), hp_l), TEXT_MIN,
-			"%s: the HP number over the backdrop under its wheel" % shot)
-		for a in accents:
-			# A wheel's edge marks: its accent ring, its HP arc (WheelView.HP_COLOR) and its ink
-			# frame; the disc reads when the best of them reaches 3:1 (WCAG 1.4.11).
-			var edge := 0.0
-			for mark: Color in [a, WheelView.HP_COLOR, Palette.INK]:
-				edge = maxf(edge, _contrast_l(Palette.luminance(mark), rim_l))
-			assert_gte(edge, EDGE_MIN, "%s: a %s wheel's edge against the backdrop" % [shot, a.to_html()])
-		# The slice words (white on the slice fills, which only darken) over the pool's middle.
-		var slice_l := mean_l * _pool_factor(0.0)
-		assert_gte(_contrast_l(1.0, slice_l), TEXT_MIN, "%s: the slice numbers over the pool" % shot)
-
-
 static func _contrast_l(a: float, b: float) -> float:
 	return (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
 

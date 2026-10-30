@@ -1,5 +1,5 @@
 extends GutTest
-## Plan 1 wave 1b, 1B-STICKER (PT-002a F1, F2, F4, F5, F8), on the real netrun scene at text 1.0 / 1.6 / 2.0.
+## Plan 1 wave 1b, 1B-STICKER (PT-002a F1, F2, F4, F5; v2 port S10: F8, the wheel fight, is removed), on the real netrun scene at text 1.0 / 1.6 / 2.0.
 ## Headless drops pushed mouse events, so hover is the handlers called directly (`grow_hover`, `mouse_entered`).
 
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
@@ -148,36 +148,3 @@ func test_f5_the_loot_foot_is_on_screen_and_stays_after_the_room_shrinks() -> vo
 			await _close(scene)
 
 
-# --- F8: a won fight leaves by the player's press, never by the clock --------------------------------------------
-
-func test_f8_a_won_fight_waits_for_the_loot_press() -> void:
-	Settings.set_text_scale(1.0)
-	RunManager.new_campaign(1)
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = SCREEN.size
-	var scene: Control = load(NETRUN).instantiate()
-	holder.add_child(scene)
-	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scene.start_run(1)
-	await _frames(2)
-	var s := RunManager.netrun
-	scene.enter_node(s.available_nodes()[0])
-	await _frames(3)
-	var guard := 0
-	while s.run.phase == RunState.Phase.COMBAT and guard < 60 and scene.combat_scene != null:
-		s.combat.state.player.hp = s.combat.state.player.max_hp
-		CombatFixture.land(s.combat.state.player, 0)
-		for i in range(s.combat.state.hand.size() - 1, -1, -1):
-			if i < s.combat.state.hand.size():
-				scene.combat_scene.play_card(i)
-		scene.combat_scene.end_turn()
-		guard += 1
-	assert_ne(s.run.phase, RunState.Phase.COMBAT, "the fight is won")
-	assert_true(scene.combat_scene != null and scene.combat_scene.continue_shown(), "LOOT / CONTINUE shows")
-	var gone := await BoundedWait.until(get_tree(), func() -> bool: return scene.combat_scene == null, Motion.seconds(&"combat_end_hold") * 2.0 + BoundedWait.SLACK)
-	assert_false(gone, "F8: past the hold the fight still shows (nothing opened the loot sheet)")
-	assert_not_null(scene._panel.find_child("Continue", true, false), "the fight's step is still on screen")
-	scene.combat_scene.call(&"_continue_pressed")
-	var moved := await BoundedWait.until(get_tree(), func() -> bool: return scene.combat_scene == null, BoundedWait.motion_limit([&"combat_end_hold"]))
-	assert_true(moved, "F8: the press moves on")
-	await _close(scene)
