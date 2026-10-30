@@ -6,7 +6,7 @@ extends GutTest
 var _cfg: CampaignConfigData
 var _corp: CorporationData
 var _lookup: ContentLookup
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_all() -> void:
