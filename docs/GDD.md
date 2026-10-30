@@ -54,7 +54,8 @@ PROFILE (permanent): unlocks, ICE records
      │    the Bloom chases the operative through it
      └─ INFECTED TIDE RAIDS: every 13 Heat gained, or when Heat crosses a level (backstop: 5 netruns), plus story and retaliation raids
  Win: take 3 Exploits, then breach the Genome Core from an owned T3 Site with a Rank 3 operative.
- Loss: home integrity reaches 0 (BREACHED), or INFECTED cards outnumber healthy ones when a raid closes (CITY LOST).
+ Loss: home integrity reaches 0 (BREACHED; a failed breach retry queues a Core raid that hits home for 50), or 5+
+ INFECTED cards are held when a raid closes (CITY LOST).
 ```
 
 ---
@@ -282,15 +283,15 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50 with 3 ghost kit charges instead of 2, relay nest 50 with a third sentry each raid). Reaching 0 loses the campaign. | — |
 | Relay | Extends claim reach | 20 |
 | Firewall Relay | Extends reach. A won reclaim installs one for free. **Raid:** blocks the first beam of its spoke's type on its own Site (types by spoke: D, N, E, D, N, E …); not a home gate. | 30 |
-| Safehouse | One station slot. **Raid:** its stationed operative's card is always dealt into the hand. | 20 |
+| Safehouse | One station slot. **Raid:** its stationed operative's card is always dealt into the hand and is wild: it answers a line of any type. | 20 |
 | Compiler Rack | Netruns launched next to it start with a bonus card offer (profile unlock) | 25 |
 | Vault Terminal | +3 Schematics per completed netrun, +2 next to a Firewall Relay (profile unlock) | 25 |
-| Proxy Relay | -1 Heat per completed netrun (profile unlock). **Raid:** a home hit costs 1 less. | 25 |
+| Proxy Relay | -1 Heat per completed netrun (profile unlock). | 25 |
 
 - Repair costs 0.5 × install.
-- Against the Tide, a node matters as OK, DOWN or TAKEN, and an OK Firewall Relay, Safehouse or Proxy Relay adds its
-  one raid effect (above; M9: the Firewall Relay is the one that moves loss, about 3-6 points; the Safehouse and Proxy
-  Relay effects measure as inert and are flagged for the content pass). Integrity and asset slots have no raid effect.
+- Against the Tide, a node matters as OK, DOWN or TAKEN, and an OK Firewall Relay or Safehouse adds its one raid
+  effect (above). M10: the wild Safehouse card is what puts careful play below okay (the M9 "always dealt" version
+  was inert); the Proxy Relay's raid line was inert and is cut. Integrity and asset slots have no raid effect.
 - **Upgrades** (30, then 60) raise a node's own effect one step each: Relay reach +1, Safehouse +1 station slot,
   Compiler Rack +1 card in the offer, Vault Terminal +2 Schematics, Proxy Relay −1 Heat more. They have no raid effect.
 
@@ -558,8 +559,7 @@ frequency and difficulty.
        corporation's pick of the remaining two.
      - **A hunter:** a STREET.
   3. **HAND:** 5 cards from the defense deck at every Heat (Heat scales the attack, never the defender's answers). A
-     defense card won at an Elite or the layer-4 Rack since the last raid is dealt first (a guaranteed draw), and a
-     Safehouse's station card is always dealt (§3.2).
+     Safehouse's station card is always dealt (§3.2). (M10: dealing Elite / Rack cards first was inert and is cut.)
   4. **PLAN:** the 3 candidate ROUTEs' types are printed. Place up to 2 hand cards as sentries on live owned Sites on
      this raid's lines. **Home gate:** a sentry on the last owned Site before home on any of this raid's ROUTEs also
      guards home against every ROUTE of its type (M9; a literal one-line gate measured inert). You may also place the
@@ -580,8 +580,7 @@ frequency and difficulty.
   - Banked assets each add a typed card: Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
   - Each stationed operative adds their class card.
   - INFECTED and DOSE cards are dead draws; at most 2 INFECTED cards are dealt into a raid hand (the rest stay in the
-    deck and still count for CITY LOST), so a losing city cannot spiral through its own hand. For CITY LOST a DOSE counts as healthy, so carrying DOSEs into a netrun
-    lowers the margin while they are away.
+    deck and still count for CITY LOST), so a losing city cannot spiral through its own hand. DOSEs do not shield the city from CITY LOST; they are spent at SPREAD or carried into a netrun.
 - **Automatic defense:** with no plan, the least-damage outcome under HOLD is played.
 
 ### 7.3 Outcomes
@@ -594,7 +593,7 @@ frequency and difficulty.
   clean (home hits are structural, M8).
 - **Home damage per hit** by Heat band at launch: 8 / 15 / 20 / 36, and 44 for the PURGE raid (monotone; M9 re-tune
   with the home gate, which brings home hits to about 47 % of raids; M8 was 5 / 10 / 13 / 29 / 35 with home hit in 80 %
-  of raids). A story raid hits for at least 15. A Proxy Relay takes 1 off. A home hit costs integrity only: INFECTED
+  of raids). A story raid hits for at least 15. A home hit costs integrity only: INFECTED
   cards come only from lost Sites, so every Bug
   names a Site the player chose not to guard or repair.
 - **Clean defense** (no Site TAKEN and at most 1 Site newly DOWN; a home hit still counts as clean; M8. M9: clean is
@@ -604,8 +603,8 @@ frequency and difficulty.
   - a raid-win event.
 
   Anything else pays nothing, though ghost and response Heat still apply.
-- **CITY LOST:** checked when a raid closes. If INFECTED cards outnumber the healthy ones (DOSEs count as healthy),
-  the campaign is lost.
+- **CITY LOST:** checked when a raid closes: 5 or more INFECTED cards in the defense deck lose the campaign (M10: 3-4 %
+  of campaigns; ≥ 4 gave 5-7 %). The HQ step warns at 3 and 4, and CLEAN is the answer.
 
 ### 7.4 INFECTED, DOSE, SPREAD
 - **SPREAD** runs at the start of every raid after the first (DOWN Sites still DOWN at this raid's start fall first, §3.3):
@@ -626,8 +625,8 @@ frequency and difficulty.
   INFECTED adds about +0.7 deaths and +1 Heat per average campaign (raid count unchanged).
 
 ### 7.5 HQ step after a raid
-Repair home (1 Schematic per point), repair DOWN Sites (0.5 × install), CLEAN (10), or COOL (−10 Heat for 25 + 5 per
-earlier purchase).
+Repair home (1 Schematic per point), repair DOWN Sites (0.5 × install), or CLEAN (10). (COOL is cut, M10: buying
+Heat down was inert at campaign scale; Heat falls through clean defenses and Heat-objective Sites.)
 
 ---
 
@@ -760,7 +759,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 |---|---|---|---|
 | Cycles | Netrun | Fights, CACHE, events | In-run purchases |
 | RAM | Combat turn | 4 per turn, +1 per kill refund | Cards |
-| Schematics | Campaign | Server Racks, clean raid defenses, Cycles (40:1), Vault Terminals | Nodes, repairs, recruits, boosts, CLEAN, COOL, profile unlocks |
+| Schematics | Campaign | Server Racks, clean raid defenses, Cycles (40:1), Vault Terminals | Nodes, repairs, recruits, boosts, CLEAN, profile unlocks |
 | Heat | Campaign | §11.4 | Sinks |
 
 ### 11.2 Shop prices (Cycles)
@@ -778,7 +777,6 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   - repair 0.5 × install;
   - netrun boost 10-20;
   - CLEAN 10;
-  - COOL: −10 Heat for 25, +5 per earlier purchase;
   - class unlocks 80.
 
 ### 11.4 Heat sources & sinks
@@ -791,7 +789,7 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
 | Clean raid defense | −5 |
 | Raid: ghost / each card response | +5 / +2 |
 
-- **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), COOL (−10), Scrubber, and events.
+- **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), clean defenses (−5), Scrubber, and events.
 - **Targets:** the fastest path (the 8-run floor, §4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
   **Measured with the adopted rules (M2 Heat model, okay play, 3000 campaigns; clean defense −5, final-Rack-only Rack
   Heat, MAJOR re-arm, raids at R = 13 Heat gained):** the fast path ends at about 51 and reaches 50 in about 60 % of
@@ -854,7 +852,8 @@ Rewards are base × 1.7^(tier−1).
 ### 11.6 Exploits & the breach
 - **The breach:** it needs 3 Exploits, a Rank 3 operative, and it launches from an owned T3 Site (every T3 links to
   the Genome Core), so T3 is on the win path. After one failed breach you can retry. If the retry fails
-  too, every held Exploit is spent, and the Exploit Sites become re-take runs.
+  too, every held Exploit is spent, the Exploit Sites become re-take runs, and the Genome Core answers: a **Core raid**
+  is queued at once with a home hit of 50 (M10: it supplies 39-52 % of campaign losses, so the climax can lose).
 - **Genome Core HP:** +25 % per INFECTED card at the breach, counting at most 2 (+50 %).
 
 | Exploit | Effect |
@@ -871,7 +870,12 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - About 3-4 raids on the old 8-run fast path and about 6.7 on average (M9; 7.6 in M8): raids come every 13 Heat gained (§7.1); a MAJOR
   crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
   the next netrun's close).
-- **Campaign loss and length (M9 campaign sim with every 2026-10-29 rule and round 7's five changes; 1000 campaigns
+- **Campaign loss and length, current (M10 `Q5w_B`, chip-free as the build ships; 1000 campaigns per mode):** okay
+  loses 16.0 % (19.8 % with Godot-measured fight costs), careful 11.7, hungry 18.1, good 13.5; about 15.7 runs; home
+  hit in 37 % of raids, clean 37 %; CITY LOST 3.4 %; the Core raid gives 52 % of okay losses. Without Firmware chips
+  the M9 rules lose 28.8 % (okay), so the package is also the chip-free difficulty fix. Run length assumes the bots'
+  claim policy. Still weak: hungry routes like okay in the bots, so the hungry target is unmeasured.
+- **History (M9 campaign sim with every 2026-10-29 rule and round 7's five changes, chips on; 1000 campaigns
   per mode, 50 % spend, home hit 8 / 15 / 20 / 36 / 44, Racks 16 / 26 / 42 / 74):** okay play loses 10.0 % and wins in
   about 13.6 runs; careful 11.8 %, hungry 11.7 %, good (lookahead-2 fights) 9.9 %. Home is hit in 47 % of raids, clean
   24 %. The fastest win is 10 runs (the 8-run floor holds). Before the re-tune the five changes together dropped okay
@@ -881,7 +885,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
 - **Breach survival** (T4 veteran, okay, 7-fight ladder): 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8).
 - **Still weak (§13.16):** with the five changes the raid is the only lever left that sets loss, and its re-tune
   erases the careful < okay < hungry order (careful ≈ hungry > okay) and the fight-skill gap (good ≈ okay); hungry
-  routing wins nothing measurable; Rank 3 binds the breach mildly (players wait about 1.7 attempts per campaign for it, M9); COOL is about neutral.
+  routing wins nothing measurable; Rank 3 binds the breach mildly (players wait about 1.7 attempts per campaign for it, M9). M10 fixes careful < okay and gives the breach and CITY LOST teeth (above).
 - **Home is hit in about half the raids** (M9 home gate: a typed sentry before home now answers a ROUTE type; 2
   sentries cover 2 of the 3 candidate types). Making sealed B a STREET would cut it to 34 % but is an extra rule.
 
@@ -940,7 +944,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
     Round-5 additions: config `solace_tide_hand_base` / `hand_heat` (hand 4 growing with Heat) → fixed 5; config PURGE
     home hit 43 → 35 and HUNTED 29 (unchanged); clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
     Round-6 additions: config Cycles 10:1 → 40:1; Rack Schematics 10/17/29/50 → 16/28/47/80; Adjuster HP 12 at T3 / T4; breach waves T4 full ring; `elite_heat` 1 → 2;
-    COOL 7 → 10; the M6 fall rule and clean rule; the T3 launch; the run HP rank reward is retired
+    COOL cut (M10); the M6 fall rule and clean rule; the T3 launch; the run HP rank reward is retired
     (the §11.5 veteran rows still carry 31 / 32 / 33 from B1); the waves_e12 prototype still draws Jammer / Ring / shield.
 13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
     survival; starting decks ×1.69-2.92. Re-check when the real chip list replaces the B1 placeholders.

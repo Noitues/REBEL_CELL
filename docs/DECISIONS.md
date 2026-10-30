@@ -11118,3 +11118,33 @@ Branch `v2-port-s7` (rules d4f19c7c, screens e5defe8d from `v2-port-s7-ui`). GDD
   changed (no rule changes in the port). Rank still rises on every completed netrun (S5), not only at the highest open tier.
 - **Open questions for the designer:** (1) COOL -7 or -10? (2) The stall guard above. (3) A stationed operative stays stationed
   after its post ends; should a raid's close send it back to the reserves instead?
+
+## 2026-10-29 post-port analysis, first package adopted (M10 / M10b `Q5w_B`; overnight call)
+Inventory: `D:/rc_tmp/gdd_v2/postport/CANDIDATES.md` (77 proposals from rounds 1-8 and the port). Sim:
+`D:/rc_tmp/combat_concepts/D4_M10/` (selftest10 PASS 23, full chain to M3; with the levers off it replays M9 exactly).
+1. **Finding: the shipped build has no Firmware chips,** and without them the M9 rules lose 28.8 % (okay), not 10 %.
+   The package below is also the chip-free difficulty fix.
+2. **Adopted:**
+   - **Safehouse station card is wild** (answers any line type). It puts careful play below okay for the first time.
+   - **Failed breach retry queues a Core raid** with home hit 50. It supplies 39-52 % of losses, so the climax can lose.
+   - **CITY LOST at 5+ INFECTED held** at a raid close, with DOSEs no longer counting as healthy and a CLEAN warning
+     at 3-4. It lands at 3.0-4.0 %; a threshold of 4 gave 5-7 %.
+   - **Cut** (each inert alone, so −3 concepts): COOL; the Proxy Relay raid effect; Elite / Rack cards dealt first.
+   - **Kept:** wound-on-fall (free, under 0.2 points); home hit 8 / 15 / 20 / 36 / 44. The 12 / 20 / 26 / 44 / 48
+     re-tune is about 3.6 points too harsh without chips.
+3. **Result (sim fold; Godot-measured fight costs in brackets):**
+   - Loss by mode: careful 11.7 (12.4), okay 16.0 (19.8), hungry 18.1 (19.4), good 13.5 (14.3).
+   - Runs 15.7 (16.4), home hit 37 % of raids, clean 37 %, CITY LOST 3.4 %, Core raids 0.16 per campaign.
+4. **Not adopted, with M10 evidence:**
+   - **Stars reveal raid lines (round 8 #1):** reveals cut raid cost, but loss moves ≤ 1.7 points. The 5-card hand and
+     2 sentries bind, not information.
+   - **Raid strength from Heat gained (round 8 #3):** the 13-Heat trigger equalizes Heat gained across play styles.
+   - **Core raid at hit 36 / 44:** inert, because HQ repairs home first.
+   - **Station-card home gate:** inert.
+   - **DOSE every 5th netrun:** inert.
+5. **Still open:**
+   - The hungry and good-skill targets need bots that route differently. Hungry routes like okay; good is 2.5-5.5
+     points better than okay.
+   - Bloom-into-Heat and one-effect-per-Exploit-layer: the sim cannot measure them; candidates for text cuts.
+   - The socket rank pick waits for chips; the refit dominates without them.
+   - Run length near 15 rests on the bots' claim policy.
