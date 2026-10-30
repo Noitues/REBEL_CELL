@@ -4091,3 +4091,11 @@ card response %+d,card response %+d
 Heat limit %+d,Heat limit %+d
 Heat by cause: %s,Heat by cause: %s
 A guard on a beam's path changes this.,A guard on a beam's path changes this.
+STAR,STAR
+MEND,MEND
+a defense card to pick,a defense card to pick
+"%s, %d wide","%s, %d wide"
+Break at most %d slices,Break at most %d slices
+Take at most %d pip of damage,Take at most %d pip of damage
+Trigger %d or more units,Trigger %d or more units
+"Hit the Adjuster for %d, or kill it","Hit the Adjuster for %d, or kill it"

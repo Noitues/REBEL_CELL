@@ -68,7 +68,7 @@ func test_number_key_only_arms_and_slots_stay_fixed() -> void:
 	assert_eq(f.slot_kinds(), slots_before, "undo restores the slots")
 
 
-func test_enter_plays_the_highlighted_chip_and_click_highlights() -> void:
+func test_enter_plays_the_highlighted_chip_and_click_plays() -> void:
 	var f: WavesFight = await _fight(0, 5)
 	var found := false
 	for i in f.slot_kinds().size():
@@ -79,13 +79,10 @@ func test_enter_plays_the_highlighted_chip_and_click_highlights() -> void:
 		f._unhandled_input(_key(KEY_1 + i))
 		assert_eq(f.armed, i)
 		var acts := f.armed_actions.duplicate()
-		# A click on chip 2 highlights it (does not play); Enter then plays exactly that chip.
+		# V1f: a click on chip 2 plays exactly that chip, in one click.
 		f.click_chip(1)
-		assert_eq(f.focus, 1)
-		assert_eq(_plays(f), 0, "a click on a chip only highlights it")
-		f._unhandled_input(_key(KEY_ENTER))
-		assert_eq(_plays(f), 1)
-		assert_true(f.session.turn_actions()[0].equals(acts[1]), "Enter played the chip that was clicked")
+		assert_eq(_plays(f), 1, "one click on a chip plays it")
+		assert_true(f.session.turn_actions()[0].equals(acts[1]), "the click played the chip clicked")
 		break
 	assert_true(found, "the seeded hand has a multi-target card")
 
@@ -225,8 +222,8 @@ func test_hover_shows_the_end_turn_result_after_the_play_for_every_card_kind() -
 				assert_eq(got["dealt"], want["dealt"])
 				assert_eq(got["kills"], want["kills"])
 				assert_eq(f.end_after(a)["broken"], WavesForecast.broken_slices(f.session.state, want["state"]))
-				var line := "%s HP -%d (now -%d)  %s -%d" % [tr("END TURN after this:"), want["run_hp_lost"],
-					f.end_after(a)["now"]["run_hp_lost"], tr("slices"), want["slice_pips_lost"]]
+				var line := "%s HP %s (now %s)  %s %s" % [tr("END TURN after this:"), WavesFight.lost_text(want["run_hp_lost"]),
+					WavesFight.lost_text(f.end_after(a)["now"]["run_hp_lost"]), tr("slices"), WavesFight.lost_text(want["slice_pips_lost"])]
 				# Arm path: the card armed and the action highlighted.
 				f.armed = 0
 				f.armed_actions = [a]

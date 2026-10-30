@@ -1188,6 +1188,10 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## (bands COOL .. PURGE: none, none, 2 of 3 at FLAGGED, all at HUNTED and PURGE).
 @export var adjuster_router_share_by_band: PackedInt32Array = PackedInt32Array([1, 1, 2, 3, 3])
 @export var adjuster_router_cycle: int = 3
+## V1f (critic r10, GDD 2.5 gentle first fight): in the campaign's first `adjuster_free_netruns` netruns the Adjuster never runs a Router
+## in layers 1..`adjuster_free_first_layers` (0 = off). The share draws are unchanged; the flag is only dropped.
+@export var adjuster_free_first_layers: int = 1
+@export var adjuster_free_netruns: int = 1
 
 @export_group("Game v2 netrun (S5)")
 ## v2 port S5: the fight model RunManager launches netruns with (&"waves"; &"wheel" is the v1 wheel, kept behind the
@@ -1249,6 +1253,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 	for n in adjuster_router_share_by_band:
 		if n < 0 or n > adjuster_router_cycle:
 			errors.append("adjuster_router_share_by_band entries must be 0..adjuster_router_cycle.")
+	if adjuster_free_first_layers < 0 or adjuster_free_netruns < 0:
+		errors.append("adjuster_free_first_layers and adjuster_free_netruns must be >= 0.")
 	if not [&"wheel", &"waves"].has(netrun_combat_model) or waves_class_path == "":
 		errors.append("netrun_combat_model must be wheel or waves, and waves_class_path set.")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():

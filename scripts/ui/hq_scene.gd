@@ -1699,9 +1699,11 @@ func show_start() -> void:
 	var locked_classes: Array[Resource] = []
 	for cls in classes:
 		class_tiles.append({"name": TextDb.t(cls, "display_name"), "class": cls.id, "tip": TextDb.t(cls, "description")})
+	# V1f: a v2 (Waves) campaign lists no parked v1 classes: only the available ones.
+	var v2_campaign := RunManager.next_campaign_model == NetrunWaves.MODEL_WAVES or RunManager.launch_model() == NetrunWaves.MODEL_WAVES
 	for id in lookup.ids_of_class(&"ClassData"):
 		var cls := lookup.get_content(id) as ClassData
-		if cls != null and not classes.has(cls):
+		if cls != null and not classes.has(cls) and not v2_campaign:
 			locked_classes.append(cls)
 	locked_classes.sort_custom(locked_order)
 	for res in locked_classes:

@@ -1473,6 +1473,8 @@ func _build_water(m: CityModel) -> void:
 ## CITY-A2 step 2: the land past the city (CityMeshKit.land_mesh over the terrain's coarse grid), in the chunks' ground material;
 ## none without terrain or headless. It shows and hides with the outer ground plane (`show_outer_ground`).
 var land: MeshInstance3D = null
+## V1f: the land mesh and vegetation of a city, by "config|seed" (read-only resources shared by its views).
+static var _land_cache: Dictionary = {}
 
 
 func _build_land(m: CityModel) -> void:
@@ -1484,7 +1486,14 @@ func _build_land(m: CityModel) -> void:
 			o.visible = _outer_ground_on
 	if m.terrain == null or not can_render():
 		return
-	var mesh := CityMeshKit.land_mesh(cfg, m.terrain, cfg.city_rect)
+	var lkey := "%s|%d" % [cfg.resource_path, m.city_seed]
+	var cached: Dictionary = _land_cache.get(lkey, {}) if cfg.resource_path != "" else {}
+	if cached.is_empty():
+		cached = {"mesh": CityMeshKit.land_mesh(cfg, m.terrain, cfg.city_rect),
+			"veg": CityVegetationKit.multimesh(cfg, m.terrain, m.city_seed, cfg.city_rect)}
+		if cfg.resource_path != "":
+			_land_cache[lkey] = cached  # V1f: built once per city, shared by every view of it
+	var mesh: ArrayMesh = cached["mesh"]
 	if mesh == null:
 		return
 	land = MeshInstance3D.new()
@@ -1500,7 +1509,7 @@ func _build_land(m: CityModel) -> void:
 	if outer != null:
 		outer.visible = false  # CITY-A2 r2: the land replaces the flat plane (no second slab under it)
 	# LOOK L5: light vegetation on the green land, shown at the whole-city pose.
-	var vm := CityVegetationKit.multimesh(cfg, m.terrain, m.city_seed, cfg.city_rect)
+	var vm: MultiMesh = cached["veg"]
 	if vm != null:
 		var vg := MultiMeshInstance3D.new()
 		vg.name = "Vegetation"
