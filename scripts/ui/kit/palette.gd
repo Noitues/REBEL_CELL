@@ -697,6 +697,13 @@ const RING_PLATE_FILL := Color("#0C0A12", 0.95)
 
 
 # --- Phase 3: the Solace Infected Tide raid screen (ported from the raid lab, L14 to L17) -------------------------------
+## The daemon travel and the HOME hit (P3 STYLE_CONTRACT 1): warm HOME white, the DAMAGED amber, a dead gauge tick, the head ink, and the cream of the HOME star / its flare.
+const TIDE_HOME_WHITE := Color(0.9647, 0.9451, 0.8941)
+const TIDE_HOME_HIT := Color(1.0, 0.6039, 0.0)
+const TIDE_TICK_DEAD := Color(0.1647, 0.1922, 0.3137)
+const TIDE_HEAD_INK := Color(0.0549, 0.0314, 0.1098)
+const TIDE_STAR_CREAM := Color(1.0, 0.93, 0.74)
+const TIDE_FLARE_CREAM := Color(1.0, 0.97, 0.88)
 ## The three beam / card types: D drone, N netrunner, E enforcer.
 const TIDE_TYPE_D := Color8(92, 225, 255)
 const TIDE_TYPE_N := Color8(255, 64, 214)

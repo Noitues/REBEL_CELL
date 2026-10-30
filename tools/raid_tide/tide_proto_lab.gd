@@ -177,7 +177,7 @@ func _route(ln: Dictionary) -> Dictionary:
 	var logic := PackedVector3Array()
 	var dist := {}
 	var cut_idx: Array = keep.keys()
-	cut_idx.sort()
+	cut_idx.sort_custom(func(a: int, b: int) -> bool: return a < b)  # cut indices, ascending (not ids)
 	var run := 0.0
 	logic.append(raw[0])
 	for ci in range(1, cut_idx.size()):
@@ -372,7 +372,7 @@ func _run_perf(ov: TideProtoOverlay, total: int) -> void:
 		ov.set_frame(f)
 		times_ms.append(float(now - last) / 1000.0)
 		last = now
-	times_ms.sort()
+	times_ms.sort_custom(func(a: float, b: float) -> bool: return a < b)  # frame times, ascending (not ids)
 	var n := times_ms.size()
 	var sum := 0.0
 	for t in times_ms:

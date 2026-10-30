@@ -4,6 +4,7 @@
 // TEXTURE only exists inside fragment(), so the whole finish is written there: up to three evaluations (R shifted, G, B shifted) at the screen edge, one inside.
 shader_type canvas_item;
 render_mode blend_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 uniform vec3 tilt = vec3(0.16, 0.14, 1.8);
 uniform vec4 finish_a = vec4(0.34, 0.5, 1.6, 1.6);
