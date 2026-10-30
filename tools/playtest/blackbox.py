@@ -264,6 +264,9 @@ def click(hwnd: int, x: int, y: int, right: bool, double: bool) -> None:
         time.sleep(0.06)
 
 
+SIDED = {0x10: 0xA0, 0x11: 0xA2, 0x12: 0xA4}  # shift / ctrl / alt -> the left-hand virtual key
+
+
 class HeldKeys:
     """Makes the game thread's GetKeyState() report keys as held while posting messages.
 
@@ -283,6 +286,8 @@ class HeldKeys:
         user32.GetKeyboardState(state)
         for vk in self.vks:
             state[vk] = 0x80 if down else 0
+            if vk in SIDED:  # Godot asks GetKeyState for the left / right key, not the generic one
+                state[SIDED[vk]] = 0x80 if down else 0
         user32.SetKeyboardState(state)
 
     def __enter__(self):
