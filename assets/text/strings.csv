@@ -4099,3 +4099,13 @@ Break at most %d slices,Break at most %d slices
 Take at most %d pip of damage,Take at most %d pip of damage
 Trigger %d or more units,Trigger %d or more units
 "Hit the Adjuster for %d, or kill it","Hit the Adjuster for %d, or kill it"
+The INFECTED cards have reached the CITY LOST line.,The INFECTED cards have reached the CITY LOST line.
+The INFECTED cards have reached the CITY LOST line. Nothing you play can change that: the raid will take the city.,The INFECTED cards have reached the CITY LOST line. Nothing you play can change that: the raid will take the city.
+"The INFECTED cards have reached the CITY LOST line: the city falls when this raid closes, unless HOME falls first.","The INFECTED cards have reached the CITY LOST line: the city falls when this raid closes, unless HOME falls first."
+One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.,One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.
+the INFECTED cards reach the CITY LOST line,the INFECTED cards reach the CITY LOST line
+ENDS RUN: the INFECTED cards reach the CITY LOST line.,ENDS RUN: the INFECTED cards reach the CITY LOST line.
+ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.,ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.
+The INFECTED cards reached the CITY LOST line.,The INFECTED cards reached the CITY LOST line.
+"The raid was %s, but the INFECTED cards reached the CITY LOST line.","The raid was %s, but the INFECTED cards reached the CITY LOST line."
+%d INFECTED cards reached the CITY LOST line (%d),%d INFECTED cards reached the CITY LOST line (%d)
