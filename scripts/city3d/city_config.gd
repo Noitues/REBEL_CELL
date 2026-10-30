@@ -710,6 +710,9 @@ extends Resource
 @export var park_edge: Color = Color(0.15, 0.16, 0.14)
 ## Round 43: the chunk ground under a lawn lot is sunk by how far its two-triangle surface rises over the lawn's terrain samples, plus this margin (BU), so the asphalt never pokes through as a grey diamond.
 @export var park_ground_sink_margin: float = 0.02
+## Round 43 switches (A/B captures: `--set=name=false`): the ground sink under lawn lots, and the dressing of the street lots under a raised deck.
+@export var park_ground_sink_on: bool = true
+@export var deck_street_dress_on: bool = true
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
 @export var park_clumps: int = 2

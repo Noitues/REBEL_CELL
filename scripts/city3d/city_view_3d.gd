@@ -1892,7 +1892,7 @@ func _build_park_dress(m: CityModel) -> void:
 						tall_built[Vector2i(xx9, yy9)] = true
 		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
 		# Round 43: a street lot under a raised deck draws no street quad (the deck is the road), so its ground stayed bare grey; it counts as bare and is dressed with the lots around it.
-		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
+		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.deck_street_dress_on and cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
 		var bare := CityApronDress.bare_lots(cfg.city_rect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
 		for bl: Vector2i in bare:
 			if (ctx["zone"] as Dictionary).has(bl):
@@ -2069,7 +2069,7 @@ func _chunk_centre(key: Vector2i) -> Vector2:
 ## Round 43: lot -> BU the chunk ground of each lawn lot in `r` (the park lots `parks` and the dressed bare lots) sinks under its lawn (CityParkKit.ground_sink).
 func lawn_sink(r: Rect2i, parks: Array[Vector2i]) -> Dictionary:
 	var out := {}
-	if model == null or model.terrain == null:
+	if model == null or model.terrain == null or not cfg.park_ground_sink_on:
 		return out
 	var lots: Array[Vector2i] = []
 	lots.append_array(parks)
