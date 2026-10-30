@@ -88,13 +88,11 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 
 @export_group("Combat")
 @export var hand_size: int = 5
-@export var draw_per_turn: int = 5
 ## RAM per turn, starting RAM and the RAM cap (6 / +4 / 12, GDD 2.2 and 5.2) live on
 ## ClassData (starting_ram, ram_regen, max_ram) because classes vary them.
 ## RAM cost of a Respin (11.3). Cards cost 0-3 RAM each (content); first nudge is free.
 @export var respin_ram_cost: int = 4
 @export var weak_multiplier: float = 0.5
-@export var overclock_multiplier: float = 1.5
 ## N8 (R8): each OUTPUT_DOWN stack takes this share off the slice's output; the stacks add
 ## (one signed sum, ruling Q35 b) and the factor never goes below 0: 1 - share x stacks.
 @export var output_down_per_stack: float = 0.25
@@ -104,7 +102,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## N8: the most stacks one status may hold on one slot (placeholder, designer 2026-10-18).
 ## RC.UNCAPPED_STATUSES (ENCRYPTED, CORRUPTED) ignore it.
 @export var status_stack_cap: int = 5
-@export var shield_cap: int = 15
 ## N14 (ruling Q39): SANDBOX charges a DETOUR slice gives when it resolves at WEAK or GOOD,
 ## and at PERFECT. Each charge negates one incoming hit whole; charges add up.
 @export var sandbox_charges: int = 1
@@ -184,11 +181,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var map_terminal_ratio: float = 0.25
 @export var elite_heat: int = 1
 @export var card_reward_choices: int = 3
-@export var elite_firmware_choices: int = 2
-## Routers drop common Firmware this often (GDD 6.3); elites always offer Firmware.
-@export var router_firmware_chance: float = 0.35
-@export var router_firmware_choices: int = 2
-@export var rack_daemon_choices: int = 3
 @export var asset_drop_chance: float = 0.4
 
 @export_group("Defense")

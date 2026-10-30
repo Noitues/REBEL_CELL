@@ -3,7 +3,7 @@ extends GutTest
 ## corporation order, codex spoilers, rescue classes, cores and home servers in raids,
 ## Mirror threats, REBEL_CELL resume mid-netrun, every corporation's events.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 const CORPS := [&"solace", &"meridian", &"halcyon", &"orbital", &"rebel_cell"]
@@ -118,35 +118,6 @@ func test_breaker_has_two_exclusives_shared_with_the_wrecker() -> void:
 	var w := ContentRegistry.get_content(&"wrecker") as ClassData
 	assert_eq(b.exclusive_cards.size(), 2)
 	assert_eq(w.exclusive_cards.size(), 2)
-
-
-func _hub_session(class_id: StringName, hub_id: String) -> CombatSession:
-	return CombatSession.start(_resolver, class_id, [&"triage_unit"], 3, &"", 0, {"hub_id": hub_id})
-
-
-func test_alternative_and_mk2_cores() -> void:
-	var cls := ContentRegistry.get_content(&"rigger") as ClassData
-	assert_eq(_hub_session(&"overclocker", "overclock_core").state.max_ram, cls.max_ram + 2)
-	assert_eq(_hub_session(&"overclocker", "overclock_core_mk2").state.max_ram, cls.max_ram + 3)
-	var s := _hub_session(&"overclocker", "overclock_core")
-	CombatFixture.land(s.state.player, 0, 0)
-	var r := s.apply(CombatAction.end_turn())
-	var gains := 0
-	for e in CombatFixture.events_of(r, "ram"):
-		if int(e["amount"]) == 2:
-			gains += 1
-	assert_true(gains >= 1, "an Overclock Perfect gains 2 RAM")
-	assert_eq((ContentRegistry.get_content(&"ghost_core_mk2") as HubCoreData).free_resistance_nudges, 2)
-	assert_eq((ContentRegistry.get_content(&"swarm_core_mk2") as HubCoreData).max_drones, 4)
-	assert_eq((ContentRegistry.get_content(&"hive_core_mk2") as HubCoreData).max_drones, 5)
-	var phantom := _hub_session(&"phantom", "phantom_core_mk2")
-	CombatFixture.land(phantom.state.player, 5)
-	phantom.apply(CombatAction.end_turn())
-	var ghost := ContentRegistry.get_content(&"phantom") as ClassData
-	assert_eq(phantom.state.free_nudges, ghost.free_nudges_per_turn + 2, "Phantom Mk2: two turn-start nudges")
-	var wrecker := _hub_session(&"wrecker", "wrecker_core_mk2")
-	assert_eq(_resolver.fx.spin_bonus_of(wrecker.state.player), 1, "Wrecker Mk2 regains the spin bonus")
-	assert_eq(_resolver.fx.spin_bonus_of(_hub_session(&"wrecker", "wrecker_core").state.player), 0)
 
 
 func _home_campaign(variant_id: StringName) -> Array:

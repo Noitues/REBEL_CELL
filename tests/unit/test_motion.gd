@@ -315,6 +315,8 @@ func test_the_motion_lab_shows_every_id() -> void:
 	var lab: Script = load("res://tools/design_lab/motion_lab.gd")
 	var demos: Dictionary = lab.get_script_constant_map()["DEMOS"]
 	for id in UiMotionData.REQUIRED_IDS:
+		if DroppedWheelDemos.IDS.has(id):
+			continue
 		assert_true(demos.has(id), "the lab has a demo for %s" % id)
 
 

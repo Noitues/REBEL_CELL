@@ -6,13 +6,12 @@ extends GutTest
 
 const HQ := "res://scenes/hq/hq_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const TITLE := "res://scenes/menu/title_scene.tscn"
 const HARNESS := "res://tools/visual_qa/review_pack.gd"
 const SCREEN := Rect2(0, 0, 1280, 720)
 ## The review pack's screens this test reaches headless (the rest need the harness's window:
 ## bakes, captures, scripted drags).
-const SCREENS: Array[String] = ["title", "hq", "raid_setup", "route", "combat_start"]
+const SCREENS: Array[String] = ["title", "hq", "raid_setup", "route"]
 ## Text this see-through or less is fading (a motion), not resting: not measured.
 const FADED := 0.99
 ## A box at least this opaque is a panel's fill.
@@ -327,21 +326,6 @@ func test_every_screen_the_pack_reaches_headless_keeps_the_promise_under_high_co
 		found.append_array(_hc_violations(net, where + " route"))
 		await _close(net)
 		RunManager.reset()
-		# combat_start
-		RunManager.new_campaign(1)
-		var holder := _holder()
-		var combat: Control = load(COMBAT).instantiate()
-		combat.auto_start = false
-		holder.add_child(combat)
-		combat.start_fight(&"collections_agent", 5)
-		await _settle_hc(combat)
-		combat.skip_motion()
-		await _frames(2)
-		HighContrastWalk.flush()
-		found.append_array(_hc_violations(combat, where + " combat_start"))
-		holder.queue_free()
-		await _frames(2)
-		RunManager.reset()
 	assert_gt(_measured, 100, "the sweep read the screens' words (%d)" % _measured)
 	assert_eq(found, [] as Array[String], "high contrast: opaque panels and 7:1 words on every screen reached")
 
@@ -370,43 +354,6 @@ func _redraw_all(root: Node) -> void:
 		(n as CanvasItem).queue_redraw()
 	if root is CanvasItem:
 		(root as CanvasItem).queue_redraw()
-
-
-func test_drawn_words_keep_the_promise_under_high_contrast_combat_numbers_and_card_names() -> void:
-	Settings.set_high_contrast(true)
-	for k in [1.0, 2.0]:
-		Settings.set_text_scale(k)
-		RunManager.new_campaign(1)
-		var holder := _holder()
-		var combat: Control = load(COMBAT).instantiate()
-		combat.auto_start = false
-		holder.add_child(combat)
-		combat.start_fight(&"collections_agent", 5)
-		await _settle_hc(combat)
-		combat.skip_motion()
-		Motion.force_live = true
-		var drawn: Array = []
-		HighContrast.drawn = drawn
-		combat.fx_layer.number(Vector2(400, 300), "-11", Palette.HARM, &"number_float")
-		combat.fx_layer.number(Vector2(800, 300), "+3", Palette.CELL_ACID, &"number_float")
-		_redraw_all(combat)
-		await _frames(2)
-		HighContrast.drawn = null
-		Motion.force_live = false
-		var texts: Array = drawn.map(func(d: Dictionary) -> String: return String(d["text"]))
-		assert_has(texts, "-11", "x%.1f: the FX damage number is drawn through the kit" % k)
-		assert_has(texts, "+3", "x%.1f: and a gain" % k)
-		var cards: Array[Node] = combat.find_children("*", "ZineCard", true, false)
-		assert_gt(cards.size(), 0, "a hand to read")
-		for c: Node in cards:
-			if (c as CanvasItem).is_visible_in_tree():
-				assert_has(texts, String(c.card_title).to_upper(), "x%.1f: card name %s drawn through the kit" % [k, c.card_title])
-		assert_gt(drawn.size(), 30, "x%.1f: the fight's drawn words were read (%d)" % [k, drawn.size()])
-		assert_eq(_drawn_violations(drawn), [] as Array[String], "x%.1f: every drawn word at 7:1 on its backing" % k)
-		combat.skip_motion()
-		holder.queue_free()
-		await _frames(2)
-		RunManager.reset()
 
 
 # --- L80, L81: SAVED and the tutorial's Next --------------------------------------------------------

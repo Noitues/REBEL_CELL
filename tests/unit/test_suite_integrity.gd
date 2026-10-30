@@ -14,11 +14,14 @@ const TIERS: Array[String] = ["fast", "full", "deferred"]
 ## The guards the fast tier must always run (CLAUDE.md rule 6 and TECH_SPEC 9): preview ==
 ## result, rewind never crosses a checkpoint, seeded replay, determinism, save round trip.
 const FAST_GUARDS: Array[String] = [
-	"res://tests/unit/test_preview.gd",
-	"res://tests/unit/test_rewind.gd",
-	"res://tests/unit/test_replay.gd",
+	# v2 port S10: the wheel's preview / rewind / replay / wheel-math guards are deleted with the wheel; the Waves
+	# session (preview == result, rewind never crosses the draw), the parity goldens and the seeded netrun replay
+	# guard the same rules now.
+	"res://tests/unit/test_waves_session.gd",
+	"res://tests/unit/test_waves_core.gd",
+	"res://tests/unit/test_waves_golden.gd",
+	"res://tests/unit/test_v2_netrun_replay.gd",
 	"res://tests/unit/test_rng_service.gd",
-	"res://tests/unit/test_wheel_math.gd",
 	"res://tests/unit/test_raid_resolver.gd",
 	"res://tests/unit/test_map_generator.gd",
 	"res://tests/integration/test_save_service.gd",

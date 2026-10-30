@@ -1,11 +1,11 @@
 extends "res://tools/visual_qa/review_pack.gd"
 ## ART-12 12p: the windowed frame-time profile of every screen (dev tool, never exported). It
 ## walks the review pack's screens (the same drivers, so every screen is reached the way the QA
-## matrix reaches it) plus the profile's own (the HQ run's page and gate, the worst-case combat
-## fixture of `tools/design_lab/arena_lab.gd` with and without wheels + FX), once per city
+## matrix reaches it) plus the profile's own (the HQ run's page and gate, the HQ run
+## page), once per city
 ## quality tier, in ONE launch. Per screen, once it is reached and its picture taken, it turns
 ## v-sync off, warms up, then times frames for `--perf` seconds and prints one PERF line:
-## the frame time (mean, p95, max), the GPU time of the root viewport (the 2D layers: HUD, wheels,
+## the frame time (mean, p95, max), the GPU time of the root viewport (the 2D layers: HUD,
 ## FX, the composited city), of the 3D city (every CityView3D) and of every live SubViewport,
 ## the render CPU, draw calls and primitives. Needs a renderer: windowed only,
 ## through tools/run_windowed.py:
@@ -21,29 +21,16 @@ extends "res://tools/visual_qa/review_pack.gd"
 const PERF_SCREENS := [
 	["hq_run", "_s_hq_run", "ART-8 8w: the HQ run's page on the corp's compound (boss run)."],
 	["hq_run_gate", "_s_hq_run_gate", "ART-8 8w: the Central Server's gate over the HQ run's page."],
-	["combat_worst", "_s_combat_worst", "arena_lab worst fixture: boss on the city backdrop, every slot docked, firmware, Daemons, bloom, a card hovered."],
-	["combat_worst_fx", "_s_combat_worst_fx", "The worst fixture with FX firing all through the timing (Perfect bursts, precision landings, numbers)."],
-	["combat_worst_send", "_s_combat_worst_send", "The worst fixture with SEND IT pressed as the timing starts (the real turn's replay and FX on every docked drone)."],
-	["combat_worst_bare","_s_combat_worst_bare", "The worst fixture with the wheels and the FX layer hidden (the wheels + FX cost is the difference)."],
 ]
 ## Run only when named in --screens: the worst fixture with one part hidden at a time (a
 ## PROBE line per part: its frame time against the whole screen's), to find what costs.
 const PROBE_SCREENS := [
-	["combat_worst_probe", "_s_combat_worst_probe", "The worst fixture, each part of the combat scene hidden in turn."],
-	["combat_worst_redraw", "_s_combat_worst_redraw", "The worst fixture, every wheel view redrawn every frame (its own drawing's cost)."],
-	["combat_worst_fxlayer", "_s_combat_worst_fxlayer", "The worst fixture, the FX layer's volley alone (no precision landing on the wheels)."],
 	["scrim_probe_hq", "_s_scrim_probe_hq", "B1a: the HQ page with and without its UiScrimPools layer (pools, shadows, spill)."],
 	["scrim_probe_route", "_s_scrim_probe_route", "B1a: the route page with and without its UiScrimPools layer."],
-	["scrim_probe_combat", "_s_scrim_probe_combat", "B1a b: a fight's frame with and without its UiScrimPools layer."],
 	["city_probe_hq", "_s_city_probe_hq", "PERF slice: the HQ idle's 3D city, each part switched off in turn (frame and city GPU)."],
-	["city_probe_combat", "_s_city_probe_combat", "PERF slice: a Site fight's close-up city, each part switched off in turn."],
 	["cpu_probe_hq", "_s_cpu_probe_hq", "PERF slice: the HQ idle's frame with each script class's processing off in turn, and its redraws."],
-	["cpu_probe_combat", "_s_cpu_probe_combat", "PERF slice: a Site fight's frame with each script class's processing off in turn, and its redraws."],
-	["hud_probe_combat", "_s_hud_probe_combat", "PERF slice: a Site fight's HUD layer, each step of its process frame timed."],
 	["map_probe_hq", "_s_map_probe_hq", "PERF slice: the HQ idle's map overlay and raid pencil, each layer hidden in turn."],
 	["flow_diff_hq", "_s_flow_diff_hq", "PERF slice: the HQ idle's flow layer batched vs one command per dash and wing (reduce motion: a still frame), pixel diff."],
-	["scrim_luma_combat_start", "_s_scrim_luma_combat_start", "B1a b: the fight's world luma in the wheel pools vs between the wheels (+ fixture)."],
-	["scrim_luma_combat_aiming", "_s_scrim_luma_combat_aiming", "B1a b: the same while a card is aimed."],
 	["scrim_luma_hq", "_s_scrim_luma_hq", "B1a b: the HQ's city luma in the panels' pool margins and under the foot band vs open (+ fixture)."],
 	["scrim_luma_raid_setup", "_s_scrim_luma_raid_setup", "B1a b: the same on the raid setup (+ fixture)."],
 	["scrim_luma_route", "_s_scrim_luma_route", "B1a b: the same on the route page (+ fixture)."],
@@ -60,8 +47,6 @@ const PERF_DEFAULT_S := 4.0
 const SPIKE_MS := 16.7
 const MAX_SPIKES := 40
 const WARMUP_DEFAULT := 60
-## Frames between two FX volleys in combat_worst_fx.
-const FX_EVERY := 12
 
 var _perf_s := PERF_DEFAULT_S
 var _warmup := WARMUP_DEFAULT
@@ -72,11 +57,8 @@ var _size := Vector2i(1920, 1080)
 var _census := false
 const CENSUS_TOP := 15
 var _tier := -1
-## Called every timed frame (combat_worst_fx fires its FX from it).
+## Called every timed frame (a probe may set it).
 var _tick: Callable = Callable()
-var _combat: Control = null
-## combat_worst_fx's volley lands a precision landing on every wheel too (off: the FX layer alone).
-var _fx_precision := true
 
 
 func _ready() -> void:
@@ -141,8 +123,6 @@ func _ready() -> void:
 
 func _capture(screen: String, method: String, what: String) -> void:
 	_tick = Callable()
-	_combat = null
-	_fx_precision = true
 	await super(screen, method, what)
 	var status: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(out_dir.path_join(screen + ".status.json")))
 	if status == null or String(status.get("status", "")) != "ok":
@@ -313,99 +293,6 @@ func _s_hq_run_gate() -> void:
 	await _settle(net)
 
 
-## The boss fight dressed as arena_lab's worst fixture (ClutterFixture: every slot docked on both
-## wheels, firmware in every slot, every Daemon, the dock bloomed, a card hovered).
-func _worst() -> Control:
-	var combat := await _boss_fight()
-	if combat == null:
-		return null
-	ClutterFixture.dress(combat)
-	await _settle(combat.get_parent())
-	_combat = combat
-	return combat
-
-
-func _s_combat_worst() -> void:
-	await _worst()
-
-
-func _s_combat_worst_fx() -> void:
-	var combat := await _worst()
-	if combat == null:
-		return
-	_tick = _fx_volley
-
-
-## Every FX_EVERY frames: a Perfect burst and a precision landing on every wheel, a damage
-## number and a hit line from the player's wheel to the boss's.
-func _fx_volley(frame: int) -> void:
-	if _combat == null or not is_instance_valid(_combat) or frame % FX_EVERY != 0:
-		return
-	var fx: CombatFxLayer = _combat.fx_layer
-	var views: Array = _combat._views()
-	var k := frame / FX_EVERY
-	for v: WheelView in views:
-		if _fx_precision:
-			v.play_precision(k % 3, k % 6, 0)
-		if fx != null:
-			fx.wheel_burst(v.global_center(), v.disc_radius(), CombatFxLayer.BURST_PERFECT)
-	if fx != null and views.size() >= 2:
-		var a: Vector2 = (views[0] as WheelView).global_center()
-		var b: Vector2 = (views[1] as WheelView).global_center()
-		fx.hit_line(a, b, Palette.HARM, "12", "")
-		fx.number(b, "-12", Palette.HARM, &"number_float", Vector2.UP, k % 2 == 0)
-
-
-func _s_combat_worst_bare() -> void:
-	var combat := await _worst()
-	if combat == null:
-		return
-	for v: WheelView in combat._views():
-		v.visible = false
-	if combat.fx_layer != null:
-		combat.fx_layer.visible = false
-	await _frames(4)
-
-
-func _s_combat_worst_probe() -> void:
-	var combat := await _worst()
-	if combat == null:
-		return
-	var parts: Array[CanvasItem] = []
-	for n in combat.get_children():
-		if n is CanvasItem:
-			parts.append(n)
-	for v: WheelView in combat._views():
-		for n in v.find_children("*", "CanvasItem", true, false):
-			if n.get_parent() == v or n.get_parent().get_parent() == v:
-				parts.append(n)
-	# What redraws: every CanvasItem's draw count over one probe window.
-	var counts := {}
-	var items: Array[Node] = combat.find_children("*", "CanvasItem", true, false)
-	var hooks: Array[Callable] = []
-	for ci in items:
-		var cb := _count_draw.bind(counts, ci.get_instance_id())
-		hooks.append(cb)
-		(ci as CanvasItem).draw.connect(cb)
-	var whole := await _probe_ms()
-	for i in items.size():
-		if is_instance_valid(items[i]):
-			(items[i] as CanvasItem).draw.disconnect(hooks[i])
-	var frames := int(PROBE_S * 1000.0 / maxf(0.1, whole))
-	for ci in items:
-		var k: int = counts.get(ci.get_instance_id(), 0)
-		if is_instance_valid(ci) and k > frames / 4:
-			print("PROBE redraws=%d of ~%d frames: %s class=%s" % [k, frames, combat.get_path_to(ci), _cls(ci) if _cls(ci) != "" else ci.get_class()])
-	print("PROBE whole frame_ms=%.2f" % whole)
-	for p in parts:
-		if not is_instance_valid(p) or not p.visible:
-			continue
-		p.visible = false
-		var ms := await _probe_ms()
-		p.visible = true
-		print("PROBE hidden=%s class=%s frame_ms=%.2f saves_ms=%.2f" % [combat.get_path_to(p), _cls(p) if _cls(p) != "" else p.get_class(), ms, whole - ms])
-
-
 ## B1a: the HQ page's frame with its UiScrimPools layer shown and hidden (one PROBE line each).
 func _s_scrim_probe_hq() -> void:
 	var hq: Node = await _hq_with_campaign()
@@ -417,12 +304,6 @@ func _s_scrim_probe_hq() -> void:
 func _s_scrim_probe_route() -> void:
 	await _s_route()
 	await _scrim_probe(get_tree().current_scene if get_tree().current_scene != null else self)
-
-
-## B1a b: a fight's frame with its UiScrimPools layer shown and hidden.
-func _s_scrim_probe_combat() -> void:
-	await _s_combat_start()
-	await _scrim_probe(get_tree().root)
 
 
 func _scrim_probe(root: Node) -> void:
@@ -444,16 +325,6 @@ func _scrim_probe(root: Node) -> void:
 		(s as UiScrimPools).keep_enabled = true
 	print("PROBE scrim layers=%d frame_ms=%.2f without=%.2f costs_ms=%.2f no_keep=%.2f keep_costs_ms=%.2f" % [scrims.size(), whole, bare,
 		whole - bare, no_keep, whole - no_keep])
-
-
-func _s_scrim_luma_combat_start() -> void:
-	await _s_combat_start()
-	await _scrim_luma("combat_start")
-
-
-func _s_scrim_luma_combat_aiming() -> void:
-	await _s_combat_aiming()
-	await _scrim_luma("combat_aiming")
 
 
 func _s_scrim_luma_hq() -> void:
@@ -541,45 +412,10 @@ func _s_city_probe_hq() -> void:
 	await _city_probe()
 
 
-## PERF slice: a Site fight's close-up with its city's parts switched off in turn.
-func _s_city_probe_combat() -> void:
-	await _s_combat_start()
-	await _city_probe()
-
-
 ## PERF slice: the HQ idle's CPU side (see _cpu_probe).
 func _s_cpu_probe_hq() -> void:
 	await _s_b4_idle()
 	await _cpu_probe()
-
-
-## PERF slice: a Site fight's CPU side (see _cpu_probe).
-func _s_cpu_probe_combat() -> void:
-	await _s_combat_start()
-	await _cpu_probe()
-
-
-## PERF slice: the fight's HudWheelLayer, each step of its process frame (and the wheel views'
-## calls they make) timed over HUD_PROBE_N calls (PROBE hud lines, us per call).
-const HUD_PROBE_N := 200
-
-
-func _s_hud_probe_combat() -> void:
-	await _s_combat_start()
-	for h: HudWheelLayer in get_tree().root.find_children("*", "HudWheelLayer", true, false):
-		var steps := {"place_rows": h.place_rows, "place_glyphs": h._place_glyphs, "draw_signature": h.draw_signature, "buttons": h.buttons}
-		for v in h._views():
-			var wv := v as WheelView
-			steps["standing_chips"] = wv.standing_chips
-			steps["hp_layout"] = wv.hp_layout
-			steps["arrows"] = wv.arrows
-			break
-		for key: String in steps:
-			var f: Callable = steps[key]
-			var t0 := Time.get_ticks_usec()
-			for i in HUD_PROBE_N:
-				f.call()
-			print("PROBE hud %s us=%.1f" % [key, float(Time.get_ticks_usec() - t0) / HUD_PROBE_N])
 
 
 ## PERF slice: the HQ idle's map overlay layers and the raid pencil, each hidden in turn (and
@@ -808,32 +644,3 @@ func _count_draw(counts: Dictionary, id: int) -> void:
 	counts[id] = int(counts.get(id, 0)) + 1
 
 
-func _s_combat_worst_redraw() -> void:
-	if await _worst() == null:
-		return
-	_tick = _redraw_views
-
-
-func _redraw_views(_frame: int) -> void:
-	if _combat != null and is_instance_valid(_combat):
-		for v: WheelView in _combat._views():
-			v.queue_redraw()
-
-
-func _s_combat_worst_fxlayer() -> void:
-	if await _worst() == null:
-		return
-	_fx_precision = false
-	_tick = _fx_volley
-
-
-func _s_combat_worst_send() -> void:
-	if await _worst() == null:
-		return
-	_tick = _send_once
-
-
-## SEND IT on the timing's first frame (its warm-up): the replay plays through the timing.
-func _send_once(frame: int) -> void:
-	if frame == 0 and _combat != null and is_instance_valid(_combat):
-		_combat.end_turn()

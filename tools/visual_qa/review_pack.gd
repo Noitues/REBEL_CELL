@@ -27,11 +27,9 @@ extends Node
 
 const TITLE := preload("res://scenes/menu/title_scene.tscn")
 const HQ := preload("res://scenes/hq/hq_scene.tscn")
-const COMBAT := preload("res://scenes/combat/combat_scene.tscn")
 const NETRUN := preload("res://scenes/netrun_map/netrun_scene.tscn")
 const FILTER_SHADER := preload("res://tools/visual_qa/cvd_filter.gdshader")
 const ErrorLog := preload("res://tools/visual_qa/review_pack_log.gd")
-const ClutterFixture := preload("res://tools/visual_qa/clutter_fixture.gd")
 
 const SLOT := "gut_review_pack"
 const SAVE_DIR := "user://saves/review_pack"
@@ -59,11 +57,6 @@ const TEXT_CLASSES: Array[String] = ["Label", "Button", "RichTextLabel", "LineEd
 const LINT_TEXT_MAX := 120
 ## Seeds tried for a Mainframe that stocks Firmware (the socket picker needs one).
 const SOCKET_SEEDS := 12
-## Boss HP shares for the phase screens (content phases are at 66% and 33%).
-const BOSS_P2_SHARE := 0.6
-const BOSS_P3_SHARE := 0.25
-## Frames into a SEND IT replay / raid playout for the "mid" pictures.
-const MID_REPLAY_FRAMES := 24
 const MID_PLAYOUT_STEP := 2
 ## Frames into a scripted drag (the HQ's ANIM-4 drag demo: layout, pick-up, then the pointer
 ## path) at which the item is carried mid-way.
@@ -95,7 +88,6 @@ const SCREENS := [
 	["hq_black_market", "_s_hq_black_market", "HQ-B: the HQ's MARKET hand."],
 	["hq_crew", "_s_hq_crew", "HQ-B: the CREW hand with four classes."],
 	["hq_loadout_deck", "_s_hq_loadout_deck", "Loadout modal, DECK tab."],
-	["hq_loadout_spinner", "_s_hq_loadout_spinner", "Loadout modal, SPINNER tab, rank-3 operative."],
 	["hq_pause", "_s_hq_pause", "Pause menu over the HQ."],
 	["hq_pause_codex", "_s_hq_pause_codex", "Parity CODEX-01: the Codex opened from the HQ's pause menu (STORY first)."],
 	["hq_pause_options", "_s_hq_pause_options", "Parity OPT-01: the Options opened from the HQ's pause menu."],
@@ -138,30 +130,6 @@ const SCREENS := [
 	["route", "_s_route", "Netrun route: choosing where to go."],
 	["route_focus", "_s_route_focus", "Parity ROUTE-04: the pad's focus on the route's last choice sticker."],
 	["route_meridian", "_s_route_meridian", "Netrun route against Meridian (the dossier's letterhead)."],
-	["a3_legend", "_s_a3_legend", "W2-A3: the combat legend open."],
-	["v1_hover", "_s_v1_hover", "V1: one card hovered."],
-	["v1_aim", "_s_v1_aim", "V1: one card selected and aimed."],
-	["v1_chain2", "_s_v1_chain2", "V1: one card played, a second hovered."],
-	["v1_chain3", "_s_v1_chain3", "V1: two cards played, a third hovered."],
-	["v1_nudge", "_s_v1_nudge", "V1: a nudge made, the forecast after it."],
-	["v1_kill", "_s_v1_kill", "V1: a damaging card hovered on a 1 HP enemy."],
-	["v1_kill_you", "_s_v1_kill_you", "V1: the player at 5 HP, a card hovered."],
-	["v1_nudge_hover", "_s_v1_nudge_hover", "V1: a nudge arrow hovered."],
-	["v1_enemy", "_s_v1_enemy", "V1: nothing hovered, the enemy side of SEND IT."],
-	["v1_enemy_fx", "_s_v1_enemy_fx", "V1: a status card hovered."],
-	["v1_null", "_s_v1_null", "V1: the pointer on the NULL slice."],
-	["combat_start", "_s_combat_start", "A fight starts."],
-	["combat_hover", "_s_combat_hover", "The pointer over the first card."],
-	["combat_aiming", "_s_combat_aiming", "A card selected, waiting to be aimed."],
-	["combat_resolving", "_s_combat_resolving", "SEND IT pressed, the turn mid-replay."],
-	["combat_after", "_s_combat_after", "The turn after it has played out."],
-	["combat_refused", "_s_combat_refused", "A respin refused for lack of RAM."],
-	["combat_boss_p2", "_s_combat_boss_p2", "Boss fight in phase 2."],
-	["combat_boss_p3", "_s_combat_boss_p3", "Boss fight in phase 3."],
-	["combat_clutter", "_s_combat_clutter", "ART-2 acceptance: the worst-case clutter fixture (arena_lab worst: every slot docked on both wheels, Firmware everywhere, every Daemon, the docks bloomed, a card hovered)."],
-	["combat_ring_busy", "_s_combat_ring_busy", "plan1 W2-A6: the player's inner ring busy (three different segments, statuses on slices, a card hovered): the ring's labels and the active segment."],
-	["combat_victory", "_s_combat_victory", "The killing turn: VICTORY."],
-	["combat_defeat", "_s_combat_defeat", "The losing turn: DEFEAT."],
 	["loot", "_s_loot", "Picking a card reward."],
 	["loot_hover_continue", "_s_loot_hover_continue", "1B-STICKER F1: the loot sheet's CONTINUE focused (its fold beside the word)."],
 	["loot_hover_skip", "_s_loot_hover_skip", "1B-STICKER F2: the loot sheet's SKIP focused (no mark over its S)."],
@@ -189,15 +157,8 @@ const SCREENS := [
 	["deck_view", "_s_deck_view", "VIEW LOADOUT in a netrun: the deck viewer."],
 	["card_detail", "_s_card_detail", "A card's detail over the deck viewer."],
 	["daemon_tray", "_s_daemon_tray", "The Daemon tray with an installed Daemon."],
-	["tutorial", "_s_tutorial", "The tutorial's first step over its fight."],
-	["tutorial_undo", "_s_tutorial_undo", "The tutorial's UNDO step (W1-TUT B6 copy)."],
-	["tutorial_won", "_s_tutorial_won", "The tutorial fight won: its way on (W1-TUT B1)."],
 	["jack_in", "_s_jack_in", "The jack-in transition, its cover up."],
 	["pause_netrun", "_s_pause_netrun", "The pause menu over a netrun's route."],
-	["pause_fight", "_s_pause_fight", "The pause menu over a fight."],
-	["pause_fight_quit", "_s_pause_fight_quit", "ART-2 2D: the quit confirm (the dialog kit) over a fight's pause menu."],
-	["pause_fight_abandon", "_s_pause_fight_abandon", "ABANDON-QUIT: the in-run pause's Abandon run dialog over a fight (round 33 abandon_dialog)."],
-	["pause_fight_abandon_hold", "_s_pause_fight_abandon_hold", "ABANDON-QUIT: the same with BURN IT focused and held halfway (the lime ring half full)."],
 	["hq_pause_abandon", "_s_hq_pause_abandon", "ABANDON-QUIT: the HQ pause's Abandon campaign dialog."],
 	["hq_pause_quit", "_s_hq_pause_quit", "ABANDON-QUIT: the HQ pause's quit confirm with its key hints."],
 ]
@@ -680,67 +641,6 @@ func _netrun_against(corp: StringName, seed: int = 7) -> Node:
 	return net
 
 
-## A netrun with its first fight open and settled; null (with an error) when none opened.
-func _fight(seed: int = 7) -> Control:
-	var net: Node = await _netrun(seed)
-	await _until(func() -> bool: return net.arrival_ready(), "the route camera")
-	net.enter_node(RunManager.netrun.available_nodes()[0])
-	await _until(func() -> bool: return not is_instance_valid(net) or net.combat_scene != null, "the fight to open")
-	var combat: Control = net.combat_scene
-	if combat == null:
-		push_error("review_pack: the fight never opened")
-		return null
-	await _until(func() -> bool: return not PageTransition.running(net), "the fight page to enter")
-	await _settle(net)
-	return combat
-
-
-## A boss fight inside a netrun (the Breach), past the launch checks (screens only).
-func _boss_fight() -> Control:
-	RunManager.new_campaign(5)
-	var c := RunManager.campaign
-	var corp := RunManager.corporation
-	var boss_site: SiteData = null
-	for sd in corp.city_grid.sites:
-		if CampaignRules.run_kind_for(c, sd) == "boss":
-			boss_site = sd
-			break
-	if boss_site == null:
-		push_error("review_pack: no boss site")
-		return null
-	RunManager._ensure_resolver()
-	var op_id: StringName = c.living_operatives()[0].id
-	RunManager.netrun = NetrunSession.start_special(RunManager.resolver, c, op_id, "boss", boss_site.id, boss_site.tier,
-		c.campaign_seed, corp.final_boss.id, CampaignRules.boss_overrides(c, corp), corp)
-	RunManager.run_changed.emit(RunManager.netrun)
-	var net: Node = _open(NETRUN)
-	await _frames(2)
-	await _until(func() -> bool: return net.arrival_ready(), "the route camera")
-	net.enter_node(RunManager.netrun.available_nodes()[0])
-	await _until(func() -> bool: return net.combat_scene != null, "the boss fight to open")
-	var combat: Control = net.combat_scene
-	if combat == null:
-		push_error("review_pack: the boss fight never opened")
-		return null
-	await _until(func() -> bool: return not PageTransition.running(net), "the fight page to enter")
-	await _settle(net)
-	return combat
-
-
-func _boss_phase(share: float) -> void:
-	var combat := await _boss_fight()
-	if combat == null:
-		return
-	var st: CombatState = combat.engine.state()
-	st.player.hp = st.player.max_hp
-	st.enemies[0].hp = int(st.enemies[0].max_hp * share)
-	combat.end_turn()
-	await _frames(2)
-	combat.skip_motion()
-	await _until(func() -> bool: return not combat.motion_busy(), "the phase turn to play out")
-	await _settle(combat.get_parent())
-
-
 # --- Screens ---------------------------------------------------------------------------
 
 func _s_title() -> void:
@@ -912,22 +812,6 @@ func _s_hq_loadout_deck() -> void:
 	var hq: Node = await _hq_with_campaign()
 	await _settle(hq)
 	hq.open_loadout()
-	await _settle(hq)
-
-
-func _s_hq_loadout_spinner() -> void:
-	var hq: Node = await _hq_with_campaign()
-	var op: OperativeState = RunManager.campaign.living_operatives()[0]
-	DemoSetup.set_rank(op, 3)
-	hq.swap_segment(op.id, 0, &"seg_echo")
-	await _settle(hq)
-	hq.open_loadout(op)
-	await _frames(2)
-	var view := hq.get_node_or_null("LoadoutView")
-	if view == null:
-		push_error("review_pack: no LoadoutView")
-		return
-	view.show_spinner()
 	await _settle(hq)
 
 
@@ -1423,147 +1307,6 @@ func _s_route_meridian() -> void:
 	await _settle(net)
 
 
-func _s_a3_legend() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat.open_legend()
-	await _frames(SETTLE_FRAMES)
-
-
-func _s_combat_start() -> void:
-	await _fight()
-
-
-func _s_combat_hover() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat._preview_card(0)
-	# S-CARDFACE b: the pointer's own effects on the card too (lift, growth with every word, neighbours aside)
-	for c in combat._hand_box.get_children():
-		if c is ZineCard:
-			(c as ZineCard).mouse_entered.emit()
-			break
-	await _frames(SETTLE_FRAMES)
-
-
-func _s_combat_aiming() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	for i in combat.engine.state().hand.size():
-		if CardTargeting.options(combat.engine.resolver, combat.engine.state(), i).size() > 1:
-			combat.select_card(i)
-			await _frames(SETTLE_FRAMES)
-			return
-	_warnings.append("no card in the hand has more than one target; showing the first selected")
-	combat.select_card(0)
-	await _frames(SETTLE_FRAMES)
-
-
-func _s_combat_resolving() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat.end_turn()
-	if reduce_effects:
-		_warnings.append("reduce effects: the replay may already be at its end")
-	await _frames(MID_REPLAY_FRAMES)
-
-
-func _s_combat_after() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat.end_turn()
-	await _frames(2)
-	combat.skip_motion()
-	await _until(func() -> bool: return not combat.motion_busy(), "the replay to end")
-	await _settle(combat.get_parent())
-
-
-func _s_combat_refused() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	for i in 8:
-		if combat.engine.state().ram < combat.engine.resolver.config.respin_ram_cost:
-			break
-		combat.respin()
-	await _frames(4)
-	combat.skip_motion()
-	await _frames(4)
-	combat.respin()
-	await _frames(SETTLE_FRAMES)
-
-
-func _s_combat_boss_p2() -> void:
-	await _boss_phase(BOSS_P2_SHARE)
-
-
-func _s_combat_boss_p3() -> void:
-	await _boss_phase(BOSS_P3_SHARE)
-
-
-## ART-2 acceptance: the boss fight dressed as the worst-case clutter fixture (ClutterFixture).
-func _s_combat_clutter() -> void:
-	var combat := await _boss_fight()
-	if combat == null:
-		return
-	ClutterFixture.dress(combat)
-	await _settle(combat.get_parent())
-
-
-func _s_combat_ring_busy() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var st: CombatState = combat.engine.state()
-	var w := st.player.wheel
-	w.ring_segment_ids = [&"seg_x2", &"seg_pierce", &"seg_corrupt"]
-	w.inner_rotation = 4
-	w.set_status(1, RC.Status.CORRUPTED)
-	w.set_status(3, RC.Status.ENCRYPTED)
-	combat._refresh(st)
-	combat._preview_card(0)
-	await _settle(combat.get_parent())
-
-
-func _combat_end(kind: String) -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var net := combat.get_parent()
-	while net != null and not net.has_method(&"_demo_combat_end"):
-		net = net.get_parent()
-	if net == null:
-		push_error("review_pack: no netrun scene above the fight")
-		return
-	# Main's combat end demo (ANIM-R6 B3) sets the fight one hit from its end and presses
-	# SEND IT a few frames later, through one-shot frame connections.
-	net._demo_combat_end(kind)
-	await _until(func() -> bool: return not is_instance_valid(combat) or combat.engine.state().outcome != CombatState.Outcome.NONE, "the ending turn")
-	# The replay is skipped to its end: the held outcome (DEFEATED stamp, status word, the
-	# LOOT / JACK OUT verb) is the picture, not the wheel breaking mid-way.
-	await _frames(2)
-	if is_instance_valid(combat):
-		combat.skip_motion()
-	await _until(func() -> bool: return not is_instance_valid(combat) or combat.continue_shown(), "the outcome to land")
-	await _frames(SETTLE_FRAMES)
-	# The DISPATCH line the outcome brings is shown whole (not caught mid-typing).
-	Typing.finish_all(get_tree())
-	await _frames(2)
-
-
-func _s_combat_victory() -> void:
-	await _combat_end("win")
-
-
-func _s_combat_defeat() -> void:
-	await _combat_end("lose")
-
-
 func _s_loot() -> void:
 	await _loot_of(["twist", "jam", "cache"], "card")
 
@@ -1845,47 +1588,6 @@ func _s_daemon_tray() -> void:
 	await _settle(net)
 
 
-func _s_tutorial() -> void:
-	RunManager.new_campaign(7)
-	Settings.tutorial_done = false
-	RunManager.pending_tutorial = true
-	var combat: Node = _open(COMBAT)
-	await _frames(4)
-	await _settle(combat)
-	Settings.tutorial_done = true
-
-
-func _s_tutorial_undo() -> void:
-	RunManager.new_campaign(7)
-	Settings.tutorial_done = false
-	RunManager.pending_tutorial = true
-	var combat: Node = _open(COMBAT)
-	await _frames(4)
-	combat.tutorial.step = 4
-	combat.tutorial.page = 0
-	combat.tutorial._show()
-	await _settle(combat)
-	Settings.tutorial_done = true
-
-
-func _s_tutorial_won() -> void:
-	RunManager.new_campaign(7)
-	Settings.tutorial_done = false
-	RunManager.pending_tutorial = true
-	var combat: Node = _open(COMBAT)
-	await _frames(4)
-	for sd in 40:
-		combat.start_fight(&"collections_agent", 100 + sd)
-		combat.skip_motion()
-		combat.engine.state().enemies[0].hp = 1
-		if combat.engine.preview_end_turn().state.outcome == CombatState.Outcome.VICTORY:
-			break
-	combat.end_turn()
-	combat.skip_motion()
-	await _settle(combat)
-	Settings.tutorial_done = true
-
-
 func _s_jack_in() -> void:
 	var hq: Node = await _hq_with_campaign()
 	await _settle(hq)
@@ -1900,57 +1602,6 @@ func _s_pause_netrun() -> void:
 	var net: Node = await _route_page()
 	net.open_settings()
 	await _settle(net)
-
-
-func _s_pause_fight() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat.open_settings()
-	await _settle(combat.get_parent())
-
-
-## ART-2 2D: the pause menu's Quit to desktop opens its confirm (nothing is confirmed).
-func _s_pause_fight_quit() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat.open_settings()
-	await _settle(combat.get_parent())
-	var menu := get_tree().root.find_children("*", "PauseMenu", true, false)
-	if not menu.is_empty():
-		(menu[0] as PauseMenu).confirm_quit()
-	await _settle(combat.get_parent())
-
-
-## ABANDON-QUIT: the in-run pause's Abandon run opens its dialog (nothing is confirmed).
-func _s_pause_fight_abandon() -> void:
-	await _pause_fight_dialog(false)
-
-
-## ABANDON-QUIT: the same, BURN IT focused and held for half the hold.
-func _s_pause_fight_abandon_hold() -> void:
-	await _pause_fight_dialog(true)
-
-
-func _pause_fight_dialog(hold: bool) -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat.open_settings()
-	await _settle(combat.get_parent())
-	var menu := get_tree().root.find_children("*", "PauseMenu", true, false)
-	if menu.is_empty() or (menu[0] as PauseMenu).abandon_run_button == null:
-		push_error("review_pack: no Abandon run row")
-		return
-	(menu[0] as PauseMenu).abandon_run_button.pressed.emit()
-	await _settle(combat.get_parent())
-	var d := (menu[0] as PauseMenu).exit_dialog as AbandonDialog
-	if hold and d != null:
-		d.yes_button.grab_focus()
-		d.set_process(false)  # the picture holds the ring where it is
-		d.advance_hold(AbandonDialog.hold_seconds() * 0.5)
-		await _frames(2)
 
 
 ## ABANDON-QUIT: the HQ pause's Abandon campaign opens its dialog (nothing is confirmed).
@@ -2344,240 +1995,4 @@ func _write_text(path: String, text: String) -> void:
 
 # --- V1 (plan1): what the live preview shows versus the real result -----------------------
 
-## Everything the preview shows now, per combatant (chips, tag title, forecast HP, pointer) and the RAM bar.
-func _v1_shown(combat: Control) -> Dictionary:
-	var st: CombatState = combat.engine.state()
-	var rows := []
-	for v in combat._views():
-		var c: CombatantState = v.combatant
-		var row: HudResultChips = combat.hud_layer.row_for(v)
-		var labels := []
-		for ch in row.chips:
-			labels.append(ResultChipModel.label(ch))
-		var ptr := []
-		for r in combat.engine.resolver.pointer_readouts(st, c):
-			ptr.append("%s/%s" % [RC.SliceType.keys()[(r["slice"] as SliceData).slice_type], RC.PrecisionTier.keys()[int(r["tier"])]])
-		rows.append({"who": String(c.id), "name": c.display_name, "hp": c.hp, "max_hp": c.max_hp, "block": c.block, "shield": c.shield,
-			"chips": labels, "title": String(v.intent.get("text", "")), "hp_after": v.outcome.get("hp_after", null),
-			"alive_after": v.outcome.get("alive_after", null), "pointer": ptr})
-	return {"rows": rows, "ram": st.ram, "ram_pending": combat.ram_note.pending, "selecting": combat.selecting,
-		"hand": Array(st.hand).map(func(h: StringName) -> String: return String(h)),
-		"notes": combat.preview_note.label.get_parsed_text() if combat.preview_note != null else ""}
 
-
-func _v1_real(combat: Control) -> Dictionary:
-	var st: CombatState = combat.engine.state()
-	var rows := []
-	var all: Array = [st.player]
-	all.append_array(st.enemies)
-	for c in all:
-		var cs: CombatantState = c
-		var sl := []
-		if cs.wheel != null:
-			for i in cs.wheel.slice_stacks.size():
-				for stt in cs.wheel.statuses_at(i):
-					sl.append("%d:%s x%d" % [i, RC.Status.keys()[stt], cs.wheel.stacks_of(i, stt)])
-		rows.append({"who": String(cs.id), "hp": cs.hp, "block": cs.block, "shield": cs.shield, "alive": cs.is_alive(), "statuses": sl})
-	return {"rows": rows, "ram": st.ram}
-
-
-## Dumps the shown preview, then (after the picture) really plays `action` (when valid) and SEND IT, and dumps the result.
-func _v1_finish(combat: Control, name: String, extra: Dictionary, action: CombatAction) -> void:
-	await _frames(SETTLE_FRAMES)
-	var base := {"case": name, "shown": _v1_shown(combat), "before": _v1_real(combat), "extra": extra}
-	_after_capture = func() -> void:
-		combat.cancel_selection()
-		var played := "none"
-		if action != null:
-			played = "refused: " + combat.engine.validate(action)
-			if combat.engine.validate(action) == "":
-				combat._submit(action)
-				played = "played"
-		var mid := _v1_real(combat)
-		combat.end_turn()
-		await _frames(2)
-		combat.skip_motion()
-		await _until(func() -> bool: return not combat.motion_busy(), "the replay to end")
-		await _frames(SETTLE_FRAMES)
-		base["action"] = played
-		base["after_play"] = mid
-		base["real"] = _v1_real(combat)
-		_write_json(out_dir.path_join("%s.v1.json" % name), base)
-
-
-func _v1_pick(combat: Control, want_multi: bool = false) -> int:
-	var st: CombatState = combat.engine.state()
-	for i in st.hand.size():
-		var card := combat.engine.content(st.hand[i]) as CardData
-		var opts := CardTargeting.options(combat.engine.resolver, st, i)
-		if opts.is_empty() or combat.engine.validate(opts[0]) != "":
-			continue
-		if want_multi and opts.size() < 2:
-			continue
-		if card != null and card.ram_cost <= st.ram:
-			return i
-	return -1
-
-
-func _s_v1_hover() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var i := _v1_pick(combat)
-	combat._preview_card(i)
-	await _v1_finish(combat, "v1_hover", {"card": String(combat.engine.state().hand[i])}, combat._card_action(i))
-
-
-func _s_v1_aim() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var i := _v1_pick(combat, true)
-	if i < 0:
-		_warnings.append("no multi-target card; hovering instead")
-		i = _v1_pick(combat)
-		combat._preview_card(i)
-		await _v1_finish(combat, "v1_aim", {"fallback": "hover"}, combat._card_action(i))
-		return
-	combat.select_card(i)
-	await _frames(SETTLE_FRAMES)
-	await _v1_finish(combat, "v1_aim", {"card": String(combat.engine.state().hand[i]), "options": combat.selection_options().size()}, combat.aimed_action())
-
-
-func _v1_chain(n_played: int, name: String) -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var log_ := []
-	for k in n_played:
-		var i := _v1_pick(combat)
-		if i < 0:
-			break
-		log_.append(String(combat.engine.state().hand[i]))
-		combat.play_card(i)
-		await _frames(4)
-		combat.skip_motion()
-		await _until(func() -> bool: return not combat.motion_busy(), "the card to play")
-		await _frames(SETTLE_FRAMES)
-	var j := _v1_pick(combat)
-	if j >= 0:
-		combat._preview_card(j)
-		log_.append("hover:" + String(combat.engine.state().hand[j]))
-	await _v1_finish(combat, name, {"sequence": log_, "ram_now": combat.engine.state().ram}, combat._card_action(j) if j >= 0 else null)
-
-
-func _s_v1_chain2() -> void:
-	await _v1_chain(1, "v1_chain2")
-
-
-func _s_v1_chain3() -> void:
-	await _v1_chain(2, "v1_chain3")
-
-
-func _s_v1_nudge() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var pid: StringName = combat.engine.state().player.id
-	combat.nudge_wheel(pid, 1, RC.RingScope.OUTER)
-	await _frames(4)
-	combat.skip_motion()
-	await _until(func() -> bool: return not combat.motion_busy(), "the nudge")
-	await _frames(SETTLE_FRAMES)
-	await _v1_finish(combat, "v1_nudge", {"nudged": String(pid)}, null)
-
-
-## V1: the player's pointer set on a damaging OVERFLOW slice and the foe at `foe_hp`; `you_hp` > 0 sets the player's HP.
-func _v1_kill_case(name: String, foe_hp: int, you_hp: int, hover_jolt: bool) -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var st: CombatState = combat.engine.state()
-	var foe: CombatantState = st.living_enemies(false)[0]
-	if foe_hp > 0:
-		foe.hp = foe_hp
-	if you_hp > 0:
-		st.player.hp = you_hp
-	var found := false
-	if foe_hp > 0:
-		for rot in 30:
-			st.player.wheel.rotation = rot
-			var rs: Array = combat.engine.resolver.pointer_readouts(st, st.player)
-			if not rs.is_empty() and (rs[0]["slice"] as SliceData).slice_type == RC.SliceType.OVERFLOW and int(rs[0]["tier"]) == RC.PrecisionTier.PERFECT:
-				found = true
-				break
-	var act: CombatAction = null
-	if hover_jolt:
-		var i := _v1_pick(combat)
-		combat._preview_card(i)
-		act = combat._card_action(i)
-	else:
-		combat._show_end_turn_preview()
-	await _v1_finish(combat, name, {"foe_hp": foe_hp, "you_hp": you_hp, "overflow_perfect": found, "rotation": st.player.wheel.rotation}, act)
-
-
-func _s_v1_kill() -> void:
-	await _v1_kill_case("v1_kill", 1, 0, false)
-
-
-func _s_v1_kill_you() -> void:
-	await _v1_kill_case("v1_kill_you", 0, 5, true)
-
-
-func _s_v1_nudge_hover() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var pid: StringName = combat.engine.state().player.id
-	var zone := {"direction": 1, "ring": RC.RingScope.OUTER}
-	combat._preview_nudge(pid, zone)
-	await _v1_finish(combat, "v1_nudge_hover", {}, CombatAction.nudge(pid, 1, RC.RingScope.OUTER))
-
-
-func _s_v1_enemy() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	combat._show_end_turn_preview()
-	await _v1_finish(combat, "v1_enemy", {}, null)
-
-
-func _s_v1_enemy_fx() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var st: CombatState = combat.engine.state()
-	var pick := -1
-	for i in st.hand.size():
-		var card := combat.engine.content(st.hand[i]) as CardData
-		var opts := CardTargeting.options(combat.engine.resolver, st, i)
-		if card == null or opts.is_empty() or combat.engine.validate(opts[0]) != "":
-			continue
-		for e in card.effects:
-			if e != null and ("status" in e) and int(e.status) != RC.Status.NONE:
-				pick = i
-		if pick >= 0:
-			break
-	if pick < 0:
-		_warnings.append("no status card in this hand; the first playable card shown")
-		pick = _v1_pick(combat)
-	combat._preview_card(pick)
-	await _v1_finish(combat, "v1_enemy_fx", {"card": String(st.hand[pick])}, combat._card_action(pick))
-
-
-func _s_v1_null() -> void:
-	var combat := await _fight()
-	if combat == null:
-		return
-	var st: CombatState = combat.engine.state()
-	var found := false
-	for rot in 30:
-		st.player.wheel.rotation = rot
-		var rs: Array = combat.engine.resolver.pointer_readouts(st, st.player)
-		if not rs.is_empty() and (rs[0]["slice"] as SliceData).slice_type == RC.SliceType.NULL:
-			found = true
-			break
-	if not found:
-		_warnings.append("no rotation puts the pointer on NULL")
-	combat._show_end_turn_preview()
-	await _v1_finish(combat, "v1_null", {"found": found, "rotation": st.player.wheel.rotation}, null)

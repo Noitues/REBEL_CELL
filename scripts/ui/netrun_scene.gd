@@ -1755,8 +1755,8 @@ func _show_map() -> void:
 	win.body.add_child(row)
 	_route_selected = &""
 	_fill_route_choices(row)
-	var waves_box := waves_route_box(s)
-	if waves_box != null and not _grid_zoomed:
+	var waves_box := waves_route_box(s) if not _grid_zoomed else null  # S10: never built unparented (it leaked in GRID VIEW)
+	if waves_box != null:
 		win.body.add_child(waves_box)
 	_route_prompt = null
 	_route_confirm = null

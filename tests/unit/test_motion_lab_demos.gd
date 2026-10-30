@@ -59,11 +59,6 @@ const ASKING_HELPERS: Array[String] = ["live", "seconds_live", "switched_on", "r
 ## owns (DECISIONS "Animation pass — ANIM-R6 rules", D3). Each must still be caught: once
 ## its view asks, the test says to remove it here (the list only shrinks).
 const AWAITING_FIX := {
-	&"dead_wheel_fade": "wheel_view.play_break (fix agent A combat)",
-	&"heal_number": "combat_scene (fix agent A combat)",
-	&"hit_absorb": "combat_scene (fix agent A combat)",
-	&"hp_lag": "wheel_view (fix agent A combat)",
-	&"number_float": "combat_scene (fix agent A combat)",
 	&"beacon_blink": "neon_city (fix agent C city/raid)",
 	&"city_sign_pick": "neon_city (fix agent C city/raid)",
 	&"raid_outcome_stagger": "raid_fx_layer (fix agent C city/raid)",
@@ -167,6 +162,8 @@ func test_every_lab_demo_exercises_its_own_entry() -> void:
 	var all_reads := {}
 	Motion.start_recording()
 	for id in cfg.ids():
+		if DroppedWheelDemos.IDS.has(id):
+			continue  # S10: its demo drove the wheel fight
 		var demo: Array = demos.get(id, ["pop", "sticker"])
 		var kind := String(demo[0])
 		var stand_in := STAND_IN_HELPERS.has(kind)
@@ -320,7 +317,6 @@ func test_the_check_catches_the_stand_ins_that_misrepresented() -> void:
 	assert_false(_game_plays_with(sources, &"forecast_change_fade", "run"), "the fade share is no lift")
 	assert_false(_game_plays_with(sources, &"forecast_road_pulse", "loop_pulse"), "the road pulse is no alpha loop")
 	assert_false(_game_plays_with(sources, &"raid_incoming_hold", "fade"), "the stamp's hold is no panel fade")
-	assert_true(_game_plays_with(sources, &"card_pickup", "pop"), "a pickup is a pop in the game too (a fair stand-in)")
 	var demos: Dictionary = (load(LAB_SCRIPT) as GDScript).get_script_constant_map()["DEMOS"]
 	for id in [&"forecast_change_fade", &"forecast_road_pulse", &"raid_incoming_hold"]:
 		assert_false(STAND_IN_HELPERS.has(String((demos[id] as Array)[0])), "%s plays on its real piece (%s)" % [id, demos[id]])

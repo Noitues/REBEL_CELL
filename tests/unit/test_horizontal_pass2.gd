@@ -1,10 +1,10 @@
 extends GutTest
 ## Horizontal pass 2 fixes (GAP_ANALYSIS H2): raid names and warning keys per corporation,
-## held-at-home threats deal no damage, the combat scene records met enemies, DISPATCH's
+## held-at-home threats deal no damage, DISPATCH's
 ## boss line, ICE records and the start panel cap, Shatter, share codes after a death,
 ## Heat bands from the config, no Solace text in shared content.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 
@@ -63,21 +63,6 @@ func test_a_threat_held_at_home_does_no_damage_while_held() -> void:
 	assert_true(damage_steps.min() >= held_steps.max(), "no home damage while the hold lasts (%s vs %s)" % [damage_steps, held_steps])
 
 
-func test_the_combat_scene_records_met_enemies_for_the_codex() -> void:
-	RunManager.save_slot = "gut_test_seen"
-	RunManager.scene_switching_enabled = false
-	RunManager.new_campaign(1)
-	RunManager.profile.stats.erase("use_seen:triage_unit")
-	var scene: Control = add_child_autofree(load("res://scenes/combat/combat_scene.tscn").instantiate())
-	scene.start_fight(&"triage_unit", 7)
-	assert_true(RunManager.profile.stats.has("use_seen:triage_unit"))
-	RunManager.delete_save()
-	DirAccess.remove_absolute(RunManager.profile_path())
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.reset()
-	RunManager.scene_switching_enabled = true
-
-
 func test_dispatch_speaks_its_boss_line_when_a_boss_run_starts() -> void:
 	RunManager.save_slot = "gut_test_boss_line"
 	RunManager.scene_switching_enabled = false
@@ -122,19 +107,6 @@ func test_ice_records_and_the_start_panel_cap() -> void:
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
 	RunManager.reset()
 	RunManager.scene_switching_enabled = true
-
-
-func test_shatter_breaches_and_strips() -> void:
-	var s := CombatSession.start(_resolver, &"breaker", [&"compliance_officer"], 4)
-	s.state.hand[0] = &"shatter"
-	s.state.ram = s.state.max_ram
-	var e := s.state.get_combatant(&"enemy_0")
-	var res_before := e.resistance
-	var r := s.apply(CombatAction.play_card(0, &"enemy_0"))
-	assert_true(r.ok(), r.error)
-	e = s.state.get_combatant(&"enemy_0")
-	assert_true(e.is_hub_breached())
-	assert_true(e.resistance <= maxi(0, res_before - 1), "strip 1 (and the breached Hub drops its own resistance)")
 
 
 func test_the_share_code_survives_the_first_operative() -> void:
