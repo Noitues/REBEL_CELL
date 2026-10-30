@@ -3,7 +3,7 @@ extends GutTest
 
 const CITY_CONFIG := preload("res://content/config/city_config.tres")
 ## The r36 baselines (seed -> sizes). A list may shrink; it may not grow until build's corridor rule (A-110) lands.
-const SKIP_BASELINE := {1: {"wall_skip": 11, "pockets": 5}, 3: {"wall_skip": 12, "pockets": 5}}  # r38 (after the layout P0 merge)
+const SKIP_BASELINE := {1: {"wall_skip": 0, "pockets": 5}, 3: {"wall_skip": 0, "pockets": 5}}  # r40 (after layout P1)
 
 
 func test_ramps_land_on_road_lots_and_decks_follow_the_raster() -> void:

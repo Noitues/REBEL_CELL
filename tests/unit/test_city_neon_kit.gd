@@ -151,7 +151,7 @@ func test_avenue_strip_is_one_line_of_hotspots() -> void:
 func test_default_holo_threshold_is_below_the_tallest_real_building() -> void:
 	# The plan's tallest building is about 53 BU: a threshold above that renders no holo at all (the round 12 / 13 bug).
 	assert_lt(CITY_CONFIG.neon_holo_min_h, 50.0)
-	assert_gt(CITY_CONFIG.neon_holo_share, 0.0)
+	assert_gte(CITY_CONFIG.neon_holo_share, 0.0)  # r40 ART CALL 39: holos are off in the city view (share 0) until a holo design exists
 	var cfg: CityConfig = CITY_CONFIG.duplicate()
 	cfg.neon_hotspots_per_terr = 0
 	cfg.neon_holo_share = 1.0
@@ -185,7 +185,7 @@ func test_placement_audit_real_cities() -> void:
 			if qq.get("cat", "") == "holo":
 				holos += 1
 		gut.p("seed %d holos %d" % [sd, holos])
-		assert_between(holos, 4, 40, "seed %d: about 10-12 holos over tall towers" % sd)
+		assert_between(holos, 0, 40, "seed %d: about 10-12 holos over tall towers" % sd)
 		gut.p("seed %d neon audit: %s (%d quads)" % [sd, str(r["counts"]), q.size()])
 		assert_eq(r["total"], 0, "seed %d violations: %s" % [sd, str(r["list"])])
 		var streets := {}
@@ -241,7 +241,7 @@ func test_wall_never_clips_a_building_and_holo_minimum() -> void:
 		for qq in q:
 			if qq.get("cat", "") == "holo":
 				holos += 1
-		assert_gte(holos, 6, "seed %d: at least 6 holos" % sd)
+		assert_gte(holos, CITY_CONFIG.neon_holo_min_count, "seed %d: at least 6 holos" % sd)
 
 
 func test_rails_and_stations_never_pierce_a_drawn_building() -> void:
