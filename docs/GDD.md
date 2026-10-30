@@ -543,7 +543,9 @@ frequency and difficulty.
   is pending. So raids follow what the player did: Elites, Racks and deaths bring the next raid closer.
 - **Story** beats can queue a raid, as can **retaliation**: taking an Exploit at Heat 50 or more.
 - Claiming Sites and building nodes never queue a raid.
-- A raid never interrupts a netrun: it is queued when the netrun closes and plays at HQ. Each raid draws from a stream
+- A raid never interrupts a netrun: it is queued (when the netrun closes, or at a map return mid-run) and the netrun only says
+  a raid is waiting. The player meets it by zooming out to the city (GRID VIEW), where the same tide screen plays it; zooming back
+  in resumes the run where it was. A raid never opened mid-run plays at HQ. Each raid draws from a stream
   seeded by the campaign and the raid index, so a reload resumes the same raid.
 
 ### 7.2 The raid

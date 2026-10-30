@@ -1278,7 +1278,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 	var screen := screen_name(s) if screen_as == "" else screen_as
 	# ART-7 7w: the route page is the unified 3D city at the NETRUN band (GRID VIEW: the
 	# Grid's band); the other pages keep the 2D city until their own views move onto it.
-	if screen == "netrun_raid" or screen == RAID_PLAYOUT_SCREEN:
+	if screen == "netrun_raid" or screen == RAID_PLAYOUT_SCREEN or screen == TIDE_SCREEN:
 		# Parity RAID-13: the mid-run raid (its setup and its playout) is the unified 3D city at
 		# the RAID band, as every other raid view (the HQ's setup, playout and report).
 		use_route_city(true, CityLod.Band.RAID)
@@ -1709,6 +1709,11 @@ func _show_start() -> void:
 ## Keyboard: 1-9 pick the reachable nodes in order.
 func _show_map() -> void:
 	var s := RunManager.netrun
+	if tide_screen != null and is_instance_valid(tide_screen) and _grid_zoomed:
+		return  # the raid is on screen; a refresh must not open it twice
+	if s != null and _grid_zoomed and s.tide_raid_waiting():
+		_show_tide_raid()  # V1g: zoomed out to the city, the queued tide raid is met here
+		return
 	if s != null and _street_map_ok(s):
 		_show_street_map(s)
 		return
@@ -1760,6 +1765,7 @@ func _show_map() -> void:
 		win.body.add_child(waves_box)
 	_route_prompt = null
 	_route_confirm = null
+	_add_tide_waiting_note(win.body)
 	var zoom_btn := _button(tr("GRID VIEW") if not _grid_zoomed else tr("ROUTE VIEW"), func() -> void:
 		_grid_zoomed = not _grid_zoomed
 		# NA-25b: the way back down to the street plays the dive (the street page's view is built anew and plays it once drawn).
@@ -1797,6 +1803,121 @@ func _show_map() -> void:
 	# ANIM-R2 R1 / R2: the next screen is a fight's arena, the Mainframe, an event or loot, all on
 	# the default frame of this city's look: baked now, behind the route (after its own view).
 	_prebake_backdrops.call_deferred()
+
+
+# --- V1g: a queued tide raid is met by zooming out to the city (designer 2026-10-30) -------------
+## The page name of the tide raid hosted in the netrun's GRID VIEW.
+const TIDE_SCREEN := "netrun_tide"
+## The gap round the tide screen's panels in the map's free part (px).
+const TIDE_FREE_MARGIN := 16.0
+## The tide raid screen (TideRaidScreen) while one is open in GRID VIEW (null otherwise).
+var tide_screen: TideRaidScreen = null
+## The flow it plays (TideRaidFlow; the HQ's, so the raid is the HQ's).
+var tide_flow: TideRaidFlow = null
+
+
+## The route windows say a raid is waiting (the Heat gauge already counts it down): zoom out to meet it.
+func _add_tide_waiting_note(parent: Control) -> void:
+	var s := RunManager.netrun
+	if s == null or not s.tide_raid_waiting():
+		return
+	var note := _label(tr("A RAID IS WAITING: zoom out (GRID VIEW) to meet it. The run resumes here after."))
+	note.name = "TideWaiting"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD
+	note.custom_minimum_size.x = 260.0
+	note.add_theme_color_override("font_color", Palette.TEXT_HI)
+	parent.add_child(note)
+
+
+## Opens the queued tide raid on the tide screen over the city (GRID VIEW): the HQ's flow, DECAY to the HQ step. The run's state is
+## untouched until it ends; ROUTE VIEW (the screen's end) comes back to the run where it was.
+func _show_tide_raid() -> void:
+	var c := RunManager.campaign
+	var flow := TideRaidFlow.open(c, RunManager.corporation, RunManager.config(), RunManager.pending_raid())
+	if flow == null:
+		_grid_zoomed = false
+		_show_map()
+		return
+	tide_flow = flow
+	var screen := TideRaidScreen.new()
+	tide_screen = screen
+	_fit_tide_screen()
+	var host_box := _panel_host.get_parent() as Control
+	if host_box != null and not host_box.resized.is_connected(_fit_tide_screen):
+		host_box.resized.connect(_fit_tide_screen)
+	screen.finished.connect(_tide_done)
+	screen.beat.connect(func(_label: String) -> void: _refresh_status())
+	screen.hud_changed.connect(_refresh_status)
+	_set_panel(screen, false, TIDE_SCREEN)
+	var g := tide_graph(flow)
+	_mount_route(g["nodes"], g["edges"], CityMapOverlay.Look.ISOLATE, raid_zoom(), Vector2(0.36, 0.5), Vector2.INF, true)
+	city_overlay.tag_rule = CityMapOverlay.TagRule.LIT
+	screen.setup(flow, city_overlay)
+	_refresh_status()
+	get_tree().process_frame.connect(_frame_tide, CONNECT_ONE_SHOT)
+
+
+## The tide screen fills the page's visible room.
+func _fit_tide_screen() -> void:
+	if tide_screen == null or not is_instance_valid(tide_screen):
+		return
+	var host_box := _panel_host.get_parent() as Control
+	tide_screen.custom_minimum_size = Vector2(size.x, host_box.size.y - 2.0) if host_box != null and host_box.size.y > 200.0 \
+		else Vector2(size.x, maxf(size.y - hud.get_global_rect().end.y, 200.0))
+
+
+## The city graph of the tide raid (as the HQ draws it): the Cell's network and every Site on a raid line.
+func tide_graph(flow: TideRaidFlow) -> Dictionary:
+	var c := RunManager.campaign
+	var want := {}
+	var board := flow.board()
+	want[board.home] = true
+	want[board.core] = true
+	for id in c.grid.sites.keys():
+		var status := c.grid.status_of(id)
+		if status == GridState.SiteStatus.CLAIMED or status == GridState.SiteStatus.TAKEN:
+			want[id] = true
+	for l in flow.lines():
+		for cell in l["line"]["cells"]:
+			want[cell] = true
+	var g := CityLayout.grid_graph(c, RunManager.corporation, [], &"")
+	var nodes: Array[Dictionary] = []
+	for n in g["nodes"]:
+		if want.has(n["id"]):
+			n["assets"] = []
+			nodes.append(n)
+	var edges: Array[Dictionary] = []
+	for e in g["edges"]:
+		if want.has(e["a"]) and want.has(e["b"]):
+			edges.append(e)
+	return {"nodes": nodes, "edges": edges}
+
+
+## Fits the raid's Sites into the map's free part (the page minus the tide screen's panels).
+func _frame_tide() -> void:
+	if _shown_screen != TIDE_SCREEN or city_overlay == null or not is_instance_valid(city_overlay) or tide_screen == null or not is_instance_valid(tide_screen):
+		return
+	var pts := PackedVector2Array()
+	for n in city_overlay.nodes:
+		pts.append(Vector2(city_overlay.lot_of(n["id"])) + Vector2(0.5, 0.5))
+	var scr := tide_screen.get_global_rect()
+	var top := scr.position.y + TideRaidScreen.HUD_H + TIDE_FREE_MARGIN * 1.5
+	var left := scr.position.x + TideRaidScreen.DECK_W + TIDE_FREE_MARGIN * 2.0
+	var area := Rect2(Vector2(left, top), Vector2(scr.end.x - TideRaidScreen.PANEL_W - TIDE_FREE_MARGIN * 3.0 - left, scr.end.y - TideRaidScreen.HAND_H - TIDE_FREE_MARGIN * 2.0 - top))
+	background.frame_points(pts, area, raid_zoom(), raid_min_zoom())
+
+
+## The tide raid and its HQ step are over: a lost campaign goes to the HQ (its end page), else ROUTE VIEW (zoom back in) with the run
+## where it was.
+func _tide_done() -> void:
+	tide_screen = null
+	tide_flow = null
+	_grid_zoomed = false
+	if RunManager.campaign.is_over():
+		RunManager.go_to_hq()
+		return
+	_zoom_in_wanted = _street_data != null and _street_data.error == "" and force_street_error == ""
+	_show_current()
 
 
 var _street_data: StreetRouteData = null
@@ -1906,6 +2027,7 @@ func _show_street_map(s: NetrunSession) -> void:
 	var waves_box := waves_route_box(s)
 	if waves_box != null:
 		win.body.add_child(waves_box)
+	_add_tide_waiting_note(win.body)
 	var zoom_btn := _button(tr("GRID VIEW"), _zoom_out_to_grid)
 	zoom_btn.name = "GridZoom"
 	zoom_btn.tooltip_text = UiTip.fold(tr("Zoom out to the whole City Grid."))
@@ -6452,9 +6574,12 @@ func _refresh_status() -> void:
 	# HEAT-ALL (designer ruling Q1 / Q2): Heat is the gauge in the bar's first slot on every screen
 	# (the HEAT stat tag gave it its place); in a run it opens the Heat terminal read-only.
 	var cfg := RunManager.resolver.config
-	hud.set_heat(c.heat if hud_heat_shown < 0 else hud_heat_shown, cfg.heat_max, HeatRules.band_levels(c, cfg), true, heat_tip())
+	# V1g: the tide raid screen owns the numbers while it plays (the HQ's rule): the bar matches its strip at every beat.
+	var tide: Dictionary = tide_flow.hud() if tide_screen != null and tide_flow != null else {}
+	hud.stats.snap_numbers = not tide.is_empty()
+	hud.set_heat(int(tide["heat"]) if not tide.is_empty() else (c.heat if hud_heat_shown < 0 else hud_heat_shown), cfg.heat_max, HeatRules.band_levels(c, cfg), true, heat_tip())
 	hud.heat_gauge.raid_next = RaidCountdown.describe(c, cfg)  # v1c (critic r9 B6): the v2 raid rule
-	var stats := [[TextDb.mark("SCHEMATICS"), str(c.schematics), "", tr("Schematics: the campaign's currency, spent at HQ.")]]
+	var stats := [[TextDb.mark("SCHEMATICS"), str(int(tide["schematics"]) if not tide.is_empty() else c.schematics), "", tr("Schematics: the campaign's currency, spent at HQ.")]]
 	# H24 S16: whose numbers these are: the campaign's, then this run's.
 	var captions := [[0, tr("CAMPAIGN"), tr("The campaign's numbers: they stay between runs.")]]
 	if route_strip_only(s) and _held_bar.is_empty():  # B5: a leaving loot page keeps its own strip (its pick flies to CARDS)

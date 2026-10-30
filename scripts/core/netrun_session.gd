@@ -1884,12 +1884,20 @@ func _maybe_raid_interlude() -> void:
 	if corporation == null or run.phase != RunState.Phase.MAP or campaign.pending_raids.is_empty() or run.is_over():
 		return
 	if CampaignRules.uses_tide(corporation):
-		return  # V1d B1: a tide raid is played on the HQ's tide screen; the netrun has no page for it (it left a blank panel)
+		return  # V1d B1 / V1g: a tide raid has no RAID page; it waits queued until the player zooms out (GRID VIEW, `tide_raid_waiting`) or reaches the HQ
 	run.phase = RunState.Phase.RAID
 	var raid := CampaignRules.raid_data(campaign.pending_raids[0], lookup)
 	last_events.append({"type": "raid_interlude", "raid_id": raid.id if raid != null else &"",
 		"queued_raid_id": String(campaign.pending_raids[0].get("raid_id", "")),
 		"text": "RAID INTERLUDE: %s. %s" % [raid.display_name if raid != null else "?", raid.warning_text if raid != null else ""]})
+
+
+## V1g: true when a Solace tide raid is queued and the run stands on its map, so zooming out to the city (GRID VIEW)
+## meets the raid on the tide screen (the HQ's flow). The raid and its RNG are the HQ's; nothing here changes state.
+func tide_raid_waiting() -> bool:
+	if corporation == null or run.phase != RunState.Phase.MAP or run.is_over() or campaign.pending_raids.is_empty():
+		return false
+	return CampaignRules.uses_tide(corporation) and SolaceTideCampaign.active(campaign)
 
 
 func in_raid() -> bool:

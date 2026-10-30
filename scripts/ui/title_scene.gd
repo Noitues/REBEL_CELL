@@ -833,7 +833,13 @@ func show_codex() -> void:
 	head.minimum_size_changed.connect(_codex_room.bind(book, head, back, page))
 	book.section_shown.connect(func(_n: String) -> void: if _panel == page: UiFocus.link_layout(page))
 	_set_panel(page, "codex")
-	_codex_room.call_deferred(book, head, back, page)
+	# Weak references: a page closed this frame is freed, and a freed argument or capture fails the deferred call itself.
+	var refs: Array[WeakRef] = [weakref(book), weakref(head), weakref(back), weakref(page)]
+	(func() -> void:
+		for r in refs:
+			if not is_instance_valid(r.get_ref()):
+				return
+		_codex_room(refs[0].get_ref(), refs[1].get_ref(), refs[2].get_ref(), refs[3].get_ref())).call_deferred()
 
 
 ## The codex book's height: the page's room less its title sticker, Back and their gaps.
