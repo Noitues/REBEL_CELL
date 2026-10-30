@@ -600,6 +600,19 @@ city_a2_corridor = {
 &"ring": 1,
 &"truck": 1
 }
+city_a2_corridor_m = {
+&"highway": 45.0,
+&"ramp": 40.0,
+&"rail": 30.0,
+&"wall": 45.0
+}
+city_a2_hygiene_sweeps = 64
+city_a2_connect_reach = 40
+city_a2_site_street_reach = 12
+city_a2_park_clear = true
+city_a2_site_strict = true
+city_a2_fill_depth = 2.0
+city_a2_cul_de_sac_max = 8
 city_sol_layout = true
 city_sol_block_lots = Vector2i(2, 3)
 city_sol_gap_lots = 1

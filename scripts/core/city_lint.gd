@@ -17,6 +17,9 @@ extends RefCounted
 ##   "cells": Array of {"cell": Rect2i, "h": float (BU, roof top)}
 ##   "sites": Dictionary Vector2i -> true
 ##   "bridge_lots": Dictionary Vector2i -> true   street lots allowed to touch the sea (bridges, quays)
+##   "flagged": Dictionary Vector2i -> String     street ends the layout declares (plaza, cul_de_sac, quay, plan_end): exempt from
+##                                                the sea, park and dead-end rules
+##   "site_exempt": Dictionary Vector2i -> true   Site lots that need no street (the Solace lawn)
 ##   "corridors": Array of {"class": &"highway"|&"rail"|&"ramp"|&"wall", "id": StringName, "points": PackedVector2Array (lots)}
 ##   "ramps": Array of {"id": StringName, "src": String, "a": Vector2, "b": Vector2} (lot coordinates of both ends)
 ##   "interchanges": Array of {"id": StringName, "at": Vector2} (lot coordinates)
@@ -45,7 +48,7 @@ const RULES: Array[StringName] = [
 	&"corridor_highway", &"corridor_rail", &"corridor_ramp", &"corridor_wall",
 	&"ramp_end_off_land", &"interchange_off_land", &"park_street_both_sides", &"bare_in_dense",
 	&"singleton_building", &"height_cliff", &"low_rise_share", &"no_frontage",
-	&"site_on_road_or_park", &"view_skip_lists",
+	&"site_on_road_or_park", &"site_without_street", &"view_skip_lists",
 ]
 
 ## Tuning. Clearances are lots from the polyline to the building's lot square (a 40 m deck is 0.33 lot wide).
@@ -83,9 +86,9 @@ static func run(inputs: Dictionary) -> Dictionary:
 	var g := _context(inputs)
 	var out := {}
 	out[&"street_touches_sea"] = _street_touches_sea(g, inputs, cfg)
-	out[&"street_in_park"] = _street_in_park(g, cfg)
-	out[&"dead_end"] = _dead_end(g, cfg)
-	out[&"street_components"] = _components(g, cfg)
+	out[&"street_in_park"] = _street_in_park(g, inputs, cfg)
+	out[&"dead_end"] = _dead_end(g, inputs, cfg)
+	out[&"street_components"] = _components(g, inputs, cfg)
 	for cls: StringName in [&"highway", &"rail", &"ramp", &"wall"]:
 		out[StringName("corridor_%s" % cls)] = _corridor(g, inputs, cfg, cls)
 	out[&"ramp_end_off_land"] = _ramp_ends(g, inputs, cfg)
@@ -97,6 +100,7 @@ static func run(inputs: Dictionary) -> Dictionary:
 	out[&"low_rise_share"] = _low_rise(g, cfg)
 	out[&"no_frontage"] = _no_frontage(g, cfg)
 	out[&"site_on_road_or_park"] = _sites(g, inputs, cfg)
+	out[&"site_without_street"] = _site_frontage(g, inputs, cfg)
 	out[&"view_skip_lists"] = _skip_lists(inputs, cfg)
 	return out
 
@@ -208,6 +212,7 @@ static func _count_kind(g: Dictionary, want: int) -> int:
 ## Check 1: a street lot that is sea or has a sea lot as a 4-neighbour, unless it is declared a bridge or quay lot.
 static func _street_touches_sea(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
 	var bridge: Dictionary = inp.get("bridge_lots", {})
+	var flagged: Dictionary = inp.get("flagged", {})
 	var out: Array = []
 	var streets := 0
 	var kind: PackedByteArray = g["kind"]
@@ -216,7 +221,7 @@ static func _street_touches_sea(g: Dictionary, inp: Dictionary, cfg: Dictionary)
 			continue
 		streets += 1
 		var l := _lot_at(g, k)
-		if bridge.has(l):
+		if bridge.has(l) or flagged.has(l):
 			continue
 		var sides := 0
 		for d in DIRS:
@@ -233,7 +238,8 @@ static func _flag_eq(g: Dictionary, key: String, x: int, y: int, v: int) -> bool
 
 
 ## Check 2: a street lot strictly inside a park polygon (its park flag and all four neighbours'); `info.touching` counts the lenient test.
-static func _street_in_park(g: Dictionary, cfg: Dictionary) -> Dictionary:
+static func _street_in_park(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
+	var flagged: Dictionary = inp.get("flagged", {})
 	var out: Array = []
 	var touching := 0
 	var streets := 0
@@ -246,6 +252,8 @@ static func _street_in_park(g: Dictionary, cfg: Dictionary) -> Dictionary:
 		if not _flag(g, "park", l.x, l.y):
 			continue
 		touching += 1
+		if (g["road"] as PackedByteArray)[k] != 0 or flagged.has(l):
+			continue  # an A2 road crosses the park by the plan; a flagged end is a declared one
 		var inside := true
 		for d in DIRS:
 			if _in(g, l.x + d.x, l.y + d.y) and not _flag(g, "park", l.x + d.x, l.y + d.y):
@@ -267,7 +275,8 @@ static func _road_neighbours(g: Dictionary, l: Vector2i) -> int:
 
 
 ## Check 3: a street lot with at most one street / plaza neighbour. Score 2 for a lone lot, 1 for a stub end.
-static func _dead_end(g: Dictionary, cfg: Dictionary) -> Dictionary:
+static func _dead_end(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
+	var flagged: Dictionary = inp.get("flagged", {})
 	var out: Array = []
 	var streets := 0
 	var kind: PackedByteArray = g["kind"]
@@ -277,13 +286,14 @@ static func _dead_end(g: Dictionary, cfg: Dictionary) -> Dictionary:
 		streets += 1
 		var l := _lot_at(g, k)
 		var n := _road_neighbours(g, l)
-		if n <= 1:
+		if n <= 1 and not flagged.has(l):
 			out.append(_off(l, 2.0 if n == 0 else 1.0, "isolated" if n == 0 else "stub end"))
 	return _result(out, streets, _budget("dead_end_budget_frac", streets, cfg), {"streets": streets}, cfg)
 
 
 ## Check 4: 4-connected components of street + plaza lots. Offenders: one lot per component beyond the largest (score = its size).
-static func _components(g: Dictionary, cfg: Dictionary) -> Dictionary:
+static func _components(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
+	var bridge: Dictionary = inp.get("bridge_lots", {})
 	var n: int = g["n"]
 	var kind: PackedByteArray = g["kind"]
 	var label := PackedInt32Array()
@@ -298,12 +308,18 @@ static func _components(g: Dictionary, cfg: Dictionary) -> Dictionary:
 		var stack := PackedInt32Array([s])
 		label[s] = id
 		var size := 0
+		var exempt := false
+		var has_street := false
 		while not stack.is_empty():
 			var k := stack[stack.size() - 1]
 			stack.remove_at(stack.size() - 1)
 			size += 1
+			has_street = has_street or kind[k] == K_STREET
 			var x := k % w
 			var y := k / w
+			# An island that reaches the grid edge goes on beyond it; one over water or a declared bridge is a bridge island.
+			if x == 0 or y == 0 or x == w - 1 or y == int(g["h"]) - 1 or (g["water"] as PackedByteArray)[k] != 0 or bridge.has(_lot_at(g, k)):
+				exempt = true
 			for d in DIRS:
 				var nx := x + d.x
 				var ny := y + d.y
@@ -313,7 +329,7 @@ static func _components(g: Dictionary, cfg: Dictionary) -> Dictionary:
 				if label[q] < 0 and _is_road_kind(kind[q]):
 					label[q] = id
 					stack.append(q)
-		comps.append({"size": size, "first": s})
+		comps.append({"size": size, "first": s, "exempt": exempt or not has_street})  # a plaza with no street (the Solace HQ in its lawn) is no network
 	var main := -1
 	var main_size := -1
 	for ci in comps.size():
@@ -324,10 +340,9 @@ static func _components(g: Dictionary, cfg: Dictionary) -> Dictionary:
 	var sizes: Array[int] = []
 	for ci in comps.size():
 		sizes.append(int(comps[ci]["size"]))
-		if ci != main:
+		if ci != main and not bool(comps[ci]["exempt"]):
 			out.append(_off(_lot_at(g, int(comps[ci]["first"])), float(comps[ci]["size"]), "island of %d lots" % int(comps[ci]["size"])))
-	sizes.sort()
-	sizes.reverse()
+	sizes.sort_custom(func(a: int, b: int) -> bool: return a > b)
 	return _result(out, comps.size(), 0, {"components": comps.size(), "main_size": maxi(main_size, 0), "sizes": sizes.slice(0, 12)}, cfg)
 
 
@@ -359,6 +374,7 @@ static func _seg_square_dist(a: Vector2, b: Vector2, x0: int, y0: int) -> float:
 static func _corridor(g: Dictionary, inp: Dictionary, cfg: Dictionary, cls: StringName) -> Dictionary:
 	var clr: float = float((cfg["clearance_lots"] as Dictionary)[cls])
 	var owner: PackedInt32Array = g["owner"]
+	var sites: Dictionary = inp.get("sites", {})
 	var best := {}  # cell index -> [dist, lot]
 	var segs := 0
 	for cor: Dictionary in inp.get("corridors", []):
@@ -388,12 +404,25 @@ static func _corridor(g: Dictionary, inp: Dictionary, cfg: Dictionary, cls: Stri
 					if cur.is_empty() or d < float(cur[0]) or (d == float(cur[0]) and _lot_less(l, cur[1])):
 						best[ci] = [d, l]
 	var ids: Array = best.keys()
-	ids.sort()
+	ids.sort_custom(func(a: int, b: int) -> bool: return a < b)
 	var out: Array = []
 	for ci: int in ids:
 		var e: Array = best[ci]
+		if _cell_has_site(g, ci, sites):
+			continue  # a Site's building stays where the plan put it
 		out.append(_off(e[1], clr - float(e[0]), "%.2f lots from the %s line" % [float(e[0]), cls]))
 	return _result(out, (g["cells"] as Array).size(), int(cfg["corridor_budget"]), {"segments": segs, "clearance_lots": clr}, cfg)
+
+
+static func _cell_has_site(g: Dictionary, ci: int, sites: Dictionary) -> bool:
+	if sites.is_empty():
+		return false
+	var c: Rect2i = (((g["cells"] as Array)[ci] as Dictionary)["cell"] as Rect2i).grow(1)  # a Site and its 8 neighbours are exempt
+	for j in range(c.position.y, c.end.y):
+		for i in range(c.position.x, c.end.x):
+			if sites.has(Vector2i(i, j)):
+				return true
+	return false
 
 
 static func _lot_less(a: Vector2i, b: Vector2i) -> bool:
@@ -579,7 +608,7 @@ static func _low_rise(g: Dictionary, cfg: Dictionary) -> Dictionary:
 		for dj in range(-1, 2):
 			for di in range(-1, 2):
 				hs.append_array(blocks.get(b + Vector2i(di, dj), []))
-		hs.sort()
+		hs.sort_custom(func(a: float, b: float) -> bool: return a < b)
 		med[b] = float(hs[hs.size() / 2]) if not hs.is_empty() else 0.0
 	var low := 0
 	var out: Array = []
@@ -620,37 +649,60 @@ static func _no_frontage(g: Dictionary, cfg: Dictionary) -> Dictionary:
 	return _result(out, cells.size(), _budget("no_frontage_budget_frac", cells.size(), cfg), {}, cfg)
 
 
-## Check 12: a Site lot on an A2 road, an A2 park, a street, a park or water.
+## Check 12: a Site lot on an A2 road, in an A2 park (the Solace lawn, `site_exempt`, aside) or on water. A Site on a LOCAL street lot is
+## not an offender: Sites are laid out from the corporation's Site layout before the street grid exists, the grid then runs through
+## them and the Site's building stands beside it (A2 `_aim`, `art_site_bid_reach_lots`); `info.on_local_street` counts them.
 static func _sites(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
 	var sites: Dictionary = inp.get("sites", {})
+	var exempt: Dictionary = inp.get("site_exempt", {})
 	var keys: Array = sites.keys()
 	keys.sort_custom(_lot_less)
 	var out: Array = []
+	var on_local := 0
 	for l: Vector2i in keys:
 		if not _in(g, l.x, l.y):
 			continue
 		var why: Array[String] = []
 		if (g["road"] as PackedByteArray)[_idx(g, l.x, l.y)] != 0:
 			why.append("A2 road")
-		if _flag(g, "park", l.x, l.y):
+		if _flag(g, "park", l.x, l.y) and not exempt.has(l):
 			why.append("A2 park")
 		var k := _kind(g, l.x, l.y)
-		if k == K_STREET:
-			why.append("street lot")
-		elif k == K_PARK:
-			why.append("park lot")
-		elif k == K_WATER:
+		if k == K_WATER:
 			why.append("water")
+		elif k == K_STREET and why.is_empty():
+			on_local += 1
 		if not why.is_empty():
 			out.append(_off(l, float(why.size()), ", ".join(why)))
-	return _result(out, keys.size(), 0, {}, cfg)
+	return _result(out, keys.size(), 0, {"on_local_street": on_local}, cfg)
+
+
+## Check 17 (CITY_GEN_EVAL rule 17): a Site lot with no street / plaza 4-neighbour (and not itself a street), unless `site_exempt`.
+static func _site_frontage(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
+	var sites: Dictionary = inp.get("sites", {})
+	var exempt: Dictionary = inp.get("site_exempt", {})
+	var keys: Array = sites.keys()
+	keys.sort_custom(_lot_less)
+	var out: Array = []
+	var pop := 0
+	for l: Vector2i in keys:
+		if not _in(g, l.x, l.y) or exempt.has(l):
+			continue
+		pop += 1
+		var ok := _is_road_kind(_kind(g, l.x, l.y))
+		for d in DIRS:
+			if _is_road_kind(_kind(g, l.x + d.x, l.y + d.y)):
+				ok = true
+		if not ok:
+			out.append(_off(l, 1.0, "no street beside the Site"))
+	return _result(out, pop, 0, {}, cfg)
 
 
 ## Check 13: the view's skip lists (wall_skip, pocket_lots; `skip_lots`): every lot in them is an offender.
 static func _skip_lists(inp: Dictionary, cfg: Dictionary) -> Dictionary:
 	var skip: Dictionary = inp.get("skip_lots", {})
 	var names: Array = skip.keys()
-	names.sort()
+	names.sort_custom(func(a: String, b: String) -> bool: return a < b)
 	var out: Array = []
 	var sizes := {}
 	for nm: String in names:

@@ -10324,3 +10324,22 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   (`content/look/city_facades.tres`, keyed to `CityPlan.current_seed()` of campaign seed 7). Other seeds get the procedural warmth fallback, the mean spill and no facades until build ports the picker (see G1 NOTES, spec items).
 - New 3D parts: `CityFacadeLook` quads (render priority 5, after the post, depth-matched to the wall); a terrain height texture (`CityView3D._build_terrain_tex`) so the street mask can tell a bridge deck from the street.
 - Open for the designer: the plates blue ambient is a baked layer here; a real ambient / AO lighting model for the city would replace it for every seed.
+
+## City layout P0 and CityLint (art-pass branch art/city-layout-p0, 2026-10-29)
+- New pure audit `CityLint` (`scripts/core/city_lint.gd`, 19 rules; `CityLintFeed` reads a seed's layout into plain data; `tests/unit/test_city_lint*.gd`;
+  report by `python tools/city_lint_report.py`). Thresholds are `CityLint.DEFAULTS` (the campaign config has no lint section: lint tooling, not a game rule).
+  Baseline and after sweeps over 25 seeds: `docs/concepts/tide_raid/city_gen_eval/lint_sweep.md` (art-pass worktree).
+- Layout rules from CITY_GEN_EVAL section 3 (rules 1-4, 17), each behind config (schema: `city_a2_corridor_m`, `city_a2_hygiene_sweeps`, `city_a2_connect_reach`,
+  `city_a2_site_street_reach`, `city_a2_park_clear`, `city_a2_site_strict`; all off in the script default, on in the shipped config):
+  1. Corridors in metres (`CityA2Corridors`): the drawn highway / rail / wall / view-ramp polylines (tunnel stretches and wall gate gaps left out) clear every lot whose
+     square is within the class distance (K_GROUND -> K_BARE, a Site lot exempt). Seed-independent, cached.
+  2. Grid lines stop at park edges and never bridge a river inside a park; local street lots touching the sea are given back to the land (`CityA2Streets`).
+  3. Dead ends are pruned to a fixed point; street islands are joined by a carved street (<= `city_a2_connect_reach` lots) or dropped; islands that reach the rect edge
+     or lie over water (bridges) stay. Allowed ends are flagged in `lots["flagged"]`: plaza (A2 stations), cul_de_sac (a Site's street end), quay (an A2 road on the water or
+     along the shore: the plan owns those roads; no plan JSON was edited), plan_end (an A2 road ending on its own), site_street.
+  4. Plan contracts kept: HQ spots, Sites, river, parks, Solace re-lay (streets inside the Solace interior are ignored by the pass, as that district re-lays them).
+     Sites avoid A2 road / park / corridor lots when any heading allows it (`city_a2_site_strict`, else the old soft score); each Site outside the Solace lawn gets a street beside
+     it. The street records moved after the hygiene pass, so seeds draw their random numbers in the same stream order but over the tidied street set (layouts differ from before).
+- Side effects (not P0, measured): bare lots in the dense zone and buildings with no street frontage rise (corridors and pruned stubs open land). They are P1 inputs.
+- Open questions for the designer: (a) A2 roads running along the shore are treated as quays; moving them 1 lot inland needs a plan JSON change. (b) Solace Sites keep
+  their lawn ring and have no street (A-069).

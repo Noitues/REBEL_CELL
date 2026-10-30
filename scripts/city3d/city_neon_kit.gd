@@ -7,6 +7,9 @@ extends RefCounted
 ## 3. Crowns: tall towers get a thin cyan or white LED band round the top.
 ## Only the walls the raid camera sees (outward normal toward +x or +z) are drawn. Quads are (4 world points, 4 vertex colours = emission, a phase for the screen shader's scroll).
 
+## A blade sign is 2 x BLADE_HALF BU wide: walls narrower than BLADE_MIN_WALL (quarter-lot buildings) carry none, wider ones keep it on the wall.
+const BLADE_HALF := 1.4
+const BLADE_MIN_WALL := 4.4
 const SALT := 9300
 ## The neon palette: cyan, magenta, green, orange, cream (linear-ish display values; the neon shader writes them as emission).
 const PALETTE: Array[Color] = [Color(0.10, 0.90, 1.0), Color(1.0, 0.14, 0.62), Color(0.25, 1.0, 0.40), Color(1.0, 0.52, 0.08), Color(1.0, 0.88, 0.62), Color(0.18, 0.42, 1.0)]
@@ -77,7 +80,7 @@ static func hotspots(prisms: Array[Dictionary], streets: Array, per_terr: int, m
 				keep.append(cd)
 		cands[rk2] = keep
 	var terrs: Array = cands.keys()
-	terrs.sort()
+	IdSort.sort_ids(terrs)
 	var out: Array[Dictionary] = []
 	for t: String in terrs:
 		var list: Array = cands[t]
@@ -123,7 +126,7 @@ static func avenue_strip(streets: Array, every: int, min_lots: int, city_seed: i
 			lines[lk] = []
 		lines[lk].append(l)
 	var keys: Array = lines.keys()
-	keys.sort()
+	keys.sort_custom(func(a: int, b: int) -> bool: return a < b)
 	var best_k := -1
 	var best_j := INF
 	for k: int in keys:
@@ -200,6 +203,13 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var hc0: Color = PALETTE[(spots[sp]["colours"] as Array)[0]]
 		var cross_col := col.lerp(hc0, 0.8)
 		quads.append_array(_ground_fan(cfg, Vector2(l) + Vector2(0.5, 0.5), 1.5, gy, Color(cross_col.r, cross_col.g, cross_col.b, cfg.neon_cross_alpha)))
+	# Lots a building stands on: a sign never faces one (an HQ compound on a plaza, a neighbour across a one-lot gap).
+	var occupied := {}
+	for pr0: Dictionary in prisms:
+		var c0: Rect2i = pr0["cell"]
+		for yy in range(c0.position.y, c0.end.y):
+			for xx in range(c0.position.x, c0.end.x):
+				occupied[Vector2i(xx, yy)] = true
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
 		var poly: PackedVector2Array = pr["poly"]
@@ -282,7 +292,8 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var q := _wall_quad(a, b, nrm, y0 + 0.2, y0 + 0.2 + sh, Color(col.r, col.g, col.b, clampf(k, 0.0, 1.0)), Color(col.r, col.g, col.b, 0.0), 0.0, u, 2)
 				quads.append(q)
 			# Hotspot screens: emissive content in the shader (frame, scanlines, animated blocks), a halo on the wall, spill and a long streak on the street.
-			if spot >= 0 and tr >= 0.0 and wall_ok and h >= cfg.neon_screen_min_h and u2(key, e) < cfg.neon_screen_share:
+			var faced := occupied.has(across) and not cell.has_point(across)
+			if spot >= 0 and tr >= 0.0 and wall_ok and not faced and h >= cfg.neon_screen_min_h and u2(key, e) < cfg.neon_screen_share:
 				var f := lerpf(0.34, 0.70, CityMeshKit.hash01(key, SALT + 8, e))
 				var sh2 := minf(clampf(h * lerpf(0.26, 0.50, CityMeshKit.hash01(key, SALT + 9, e)), 7.0, 28.0), h * 0.55)
 				var sw := lw * lerpf(0.9, 1.0, CityMeshKit.hash01(key, SALT + 10, e))
@@ -325,12 +336,13 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 					var k0 := Color(col2.r, col2.g, col2.b, cfg.neon_streak_alpha)
 					quads.append({"pts": [base - side3 * wk, base + side3 * wk, base + nrm3 * lenb + side3 * wk * 0.5, base + nrm3 * lenb - side3 * wk * 0.5], "cols": [k0, k0, s1, s1], "phase": 0.0, "mode": 2})
 			# Blade signs along the avenues, outside the hotspots.
-			if spot < 0 and tr >= 0.4 and wall_ok and h >= cfg.neon_bg_min_h and CityMeshKit.hash01(key, SALT + 56, e) < cfg.neon_blade_share:
+			if spot < 0 and tr >= 0.4 and wall_ok and not faced and lw >= BLADE_MIN_WALL and h >= cfg.neon_bg_min_h and CityMeshKit.hash01(key, SALT + 56, e) < cfg.neon_blade_share:
 				var bcol: Color = CityCorpColor.sign_color(cfg, key, CityMeshKit.hash01(key, SALT + 62, e), PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 57, e) * 9.0) % 9]]) * cfg.neon_screen_gain
 				bcol.a = 1.0
 				var bdir := (b - a).normalized()
 				var bshr := lerpf(1.0, taper, 0.4)
-				var bm := c + (mid - c) * bshr + bdir * lw * (CityMeshKit.hash01(key, SALT + 58, e) - 0.5) * 0.5
+				var boff := clampf(lw * (CityMeshKit.hash01(key, SALT + 58, e) - 0.5) * 0.5, -(lw * 0.5 - BLADE_HALF), lw * 0.5 - BLADE_HALF)  # the blade stays on the wall
+				var bm := c + (mid - c) * bshr + bdir * boff
 				var bh := clampf(h * lerpf(0.3, 0.55, CityMeshKit.hash01(key, SALT + 59, e)), 8.0, minf(34.0, h * 0.6))
 				quads.append(_tag(_wall_quad(bm - bdir * 1.4, bm + bdir * 1.4, nrm, y0 + h * 0.2, y0 + h * 0.2 + bh, bcol, bcol, 0.1, CityMeshKit.hash01(key, SALT + 60, e), 1), "blade", n, nrm))
 			# A cyan or white LED crown on the tallest towers.
