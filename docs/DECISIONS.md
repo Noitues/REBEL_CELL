@@ -11313,3 +11313,29 @@ Not done (other old-rule words remain in tide_raid_screen: "outnumbers the healt
   (`CityWater._geometry`, `CityView3D._land_cache`) and shared. Windowed, this machine: fight -> loot first frame 11.4 s -> 2.1 s; cold jack-in page 25.8 s -> 20.9 s.
   Jack-in stays over 10 s: the first view of a city still builds ~6 s of sea and land, and the cold scene load is ~7.6 s. Open: build that geometry on a worker
   thread while the HQ shows (needs the art-pass owner of `scripts/city3d`).
+
+### 2026-10-30 - Jack-in prewarm (art branch art/jackin-prewarm, B-083 / A-113)
+- **Measured** (windowed through `tools/run_windowed.py`, `tools/jackin_probe.gd`: the HQ on a demo campaign, JACK IN pressed 28 s in, probe times the frames; this machine,
+  loaded by other sessions, so about +-1.5 s): JACK IN to a calm first netrun page 23.6 s -> 10.1 s and 11.4 s (two runs). Where the baseline's time went: the jack's cover
+  4 s; the cold netrun scene load 2.7 s; the page's `_ready` 5.7 s (the street dressing 3.0 s, street data 0.8 s, the street view's city model landing 0.9 s); then 9.8 s
+  of chunk frames (6 chunks a frame at 0.3-1.7 s each). The sea and land (6.2 s) were not in that window: the HQ built them on its main thread (one 7.2 s frame).
+- **Fix 1, sea and land off the main thread:** `CityPrewarm` (new) builds `CityWater.base_geometry` (void, sea, seabed, depth image, plane, wall), the piers and smears
+  (`CityWater.pier_geometry`, once the model is there) and the outer land + vegetation on `WorkerThreadPool`, started by the HQ's `_ready` and by `go_to_netrun`
+  (`CityView3D` starts them itself otherwise). `CityView3D` makes the sea's node and materials at once and adds the meshes (`CityWater.populate`, `_attach_land`)
+  when the jobs land; `model_ready` waits for them. Workers build plain arrays only (`MeshBlueprint`); every Mesh, MultiMesh and ImageTexture is made on the main
+  thread. (First try: meshes made on the workers; the process segfaulted at exit once a finished task was never released. Arrays-only plus `finish_all` in
+  `RunManager._exit_tree` fixed it.)
+- **Fix 2, the chunk frames:** the 9.8 s were the street view rebuilding, on the main thread, every chunk's ground, park and lane meshes (about 8.4 s of it; the HQ's own view
+  had done the same for 4.6 s). They are pure functions of config, chunk lots and terrain, so `CityChunkGeometry` (new) caches them per city and chunk as blueprints and
+  a worker group task builds all chunks of a city once its model lands; `_build_chunk` realises them, and takes the chunks whose geometry is ready first. Both views share the
+  cache. The street view's chunks now take about 1.2 s.
+- **Fix 3, the cold scene load:** `ScenePrewarm` (new) calls `ResourceLoader.load_threaded_request` for the netrun scene from the HQ's `_ready` and keeps the PackedScene, so
+  the switch finds it cached (about 2.5 s). The instantiate (`_ready`) stays on the main thread. Skipped headless.
+- **Still on the main thread:** the netrun page's street dressing (`RouteRig._build_dressing`, 3.0 s) and street data (0.8 s) depend on the run, so they cannot start before
+  JACK IN; the HQ's first model landing (landmarks 0.5 s, features 0.2 s) is one 1.5 s frame; the jack's cover is 3-4 s. Open: build the dressing's geometry on a worker
+  after the run exists, under the cover.
+- **Look:** unchanged; same arrays (test_city_prewarm.gd compares threaded and synchronous builds). On the HQ's first view the sea and land appear a moment after the buildings.
+- **Tests:** `test_city_prewarm.gd` (full tier). `test_city_a2.gd` and `test_city_water_look.gd` realise the blueprints their calls now return (same assertions).
+- **Gates (this branch, loaded machine):** full suite 312 scripts / 2686 tests: 15 failures, all present on unmodified game-v2 (`test_anim4b_run_drag_drop` 8, `test_b5_netrun_pages`,
+  `test_pt_p1_loot_clicks`, `test_anim_r1_campaign`, `test_anim_r5_netrun`, `test_anim6_screen_motion` 2, `test_b3_raid_map_route`: v2 changed those pages); the one new failure
+  (`test_suite_integrity`, a wall-clock wait in the new test) is fixed with BoundedWait. Schema smoke and content validation pass. `tools/jackin_probe.gd` is the timing probe.

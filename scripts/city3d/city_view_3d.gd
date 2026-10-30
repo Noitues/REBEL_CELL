@@ -1364,13 +1364,28 @@ func _process(_delta: float) -> void:
 	if model == null:
 		_poll_model()
 		return
+	_poll_prewarm()
 	var n := 0
 	while not _pending.is_empty() and n < CHUNKS_PER_FRAME:
-		_build_chunk(_pending.pop_front())
+		var next := _next_chunk_index()
+		if next < 0:
+			break  # the workers have not built any waiting chunk's geometry yet: a frame without a hitch
+		_build_chunk(_pending.pop_at(next))
 		n += 1
-	if _pending.is_empty():
+	if _pending.is_empty() and _sea_wait == null and _land_wait == null:
 		set_process(false)
 		model_ready.emit()
+
+
+## Jack-in prewarm: the index in `_pending` of the next chunk to build: the first whose geometry the worker threads have built,
+## or the first when no worker job is running for this city (the chunk then builds its own); -1 when the workers have none ready.
+func _next_chunk_index() -> int:
+	if model == null or not CityChunkGeometry.caches(cfg, model) or not CityChunkGeometry.building(cfg, model.city_seed):
+		return 0
+	for i in _pending.size():
+		if CityChunkGeometry.ready(cfg, model, _pending[i]):
+			return i
+	return -1
 
 
 func _poll_model() -> void:
@@ -1429,6 +1444,8 @@ func _on_model(m: CityModel) -> void:
 	_build_water(m)
 	_build_land(m)
 	_build_features(m)
+	if can_render():
+		CityChunkGeometry.start(cfg, m)  # jack-in prewarm: every chunk's ground, parks and lanes on worker threads
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1456,10 +1473,17 @@ func _build_water(m: CityModel) -> void:
 	if water != null:
 		water.queue_free()
 		water = null
+	_sea_wait = null
 	var plan := CityPlan.for_seed(m.city_seed)
 	if plan.coast.is_empty() or not can_render():
 		return
-	water = CityWater.make(cfg, plan, m, OUTER_GROUND_BU)
+	# Jack-in prewarm: the sea's node and materials are made at once (the A2 features, the day ramp and the look take them); its
+	# meshes are added when the worker job that builds them (started by the HQ ahead, or here) has landed.
+	water = CityWater.make_shell(cfg, plan)
+	CityPrewarm.start_piers(cfg, m, OUTER_GROUND_BU)
+	var now := cfg.resource_path == "" or _sea_landed(plan)
+	if now:
+		water.populate(m, OUTER_GROUND_BU)
 	add_to_layer(&"ground", water, true)
 	water.set_night(night_share)
 	water.set_look_blend(look_blend)
@@ -1468,13 +1492,45 @@ func _build_water(m: CityModel) -> void:
 		water.set_zoom(iso.ortho)
 	if not _last_day.is_empty():
 		_ramp_water(_last_day)
+	if not now:
+		CityPrewarm.start(cfg, m.city_seed, OUTER_GROUND_BU)
+		_sea_wait = m
+		set_process(true)
+
+
+## True when the worker jobs of the city's sea (base geometry, piers and smears) have landed.
+func _sea_landed(plan: CityPlan) -> bool:
+	return CityPrewarm.sea_ready(cfg, plan, OUTER_GROUND_BU) and CityPrewarm.piers_ready(cfg, plan.city_seed, OUTER_GROUND_BU)
+
+
+## The model whose sea / land is waiting for its worker job (null: none).
+var _sea_wait: CityModel = null
+var _land_wait: CityModel = null
+
+
+## Jack-in prewarm: adds the sea and land whose worker jobs have landed, and says the city is ready once they are in.
+func _poll_prewarm() -> void:
+	var late := false
+	if _sea_wait != null:
+		var plan := CityPlan.for_seed(_sea_wait.city_seed)
+		if _sea_landed(plan):
+			var m := _sea_wait
+			_sea_wait = null
+			if water != null and not water.populated:
+				water.populate(m, OUTER_GROUND_BU)
+				late = true
+	if _land_wait != null and CityPrewarm.land_ready(cfg, _land_wait.city_seed):
+		var m := _land_wait
+		_land_wait = null
+		_attach_land(m)
+		late = true
+	if late and not _last_day.is_empty():
+		set_night_share(night_share, _last_day)  # the whole-city look, shadows and ramp reach the meshes that arrived late
 
 
 ## CITY-A2 step 2: the land past the city (CityMeshKit.land_mesh over the terrain's coarse grid), in the chunks' ground material;
 ## none without terrain or headless. It shows and hides with the outer ground plane (`show_outer_ground`).
 var land: MeshInstance3D = null
-## V1f: the land mesh and vegetation of a city, by "config|seed" (read-only resources shared by its views).
-static var _land_cache: Dictionary = {}
 
 
 func _build_land(m: CityModel) -> void:
@@ -1484,15 +1540,21 @@ func _build_land(m: CityModel) -> void:
 		var o := layer(&"ground").get_node_or_null(^"OuterGround") as Node3D
 		if o != null:
 			o.visible = _outer_ground_on
+	_land_wait = null
 	if m.terrain == null or not can_render():
 		return
-	var lkey := "%s|%d" % [cfg.resource_path, m.city_seed]
-	var cached: Dictionary = _land_cache.get(lkey, {}) if cfg.resource_path != "" else {}
-	if cached.is_empty():
-		cached = {"mesh": CityMeshKit.land_mesh(cfg, m.terrain, cfg.city_rect),
-			"veg": CityVegetationKit.multimesh(cfg, m.terrain, m.city_seed, cfg.city_rect)}
-		if cfg.resource_path != "":
-			_land_cache[lkey] = cached  # V1f: built once per city, shared by every view of it
+	if cfg.resource_path != "" and not CityPrewarm.land_ready(cfg, m.city_seed):
+		# Jack-in prewarm: the land is built on a worker (started by the HQ ahead, or here); `_poll_prewarm` adds it when it lands.
+		CityPrewarm.start(cfg, m.city_seed, OUTER_GROUND_BU)
+		_land_wait = m
+		set_process(true)
+		return
+	_attach_land(m)
+
+
+## Adds the outer land (and its vegetation) of `m`'s city from the per-city cache (V1f: built once per city, shared by every view).
+func _attach_land(m: CityModel) -> void:
+	var cached := CityPrewarm.land_geometry(cfg, m.terrain, m.city_seed)
 	var mesh: ArrayMesh = cached["mesh"]
 	if mesh == null:
 		return
@@ -1587,20 +1649,26 @@ func _build_chunk(key: Vector2i) -> void:
 	var a := lot_world(Vector2(r.position))
 	var b := lot_world(Vector2(r.end))
 	var area := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(b.x - a.x), absf(b.z - a.z)))
+	# Jack-in prewarm: with terrain the chunk's ground, park and lane arrays come from CityChunkGeometry (shared by every view of the
+	# city; built by worker threads once the model is there, or here when they are not); the fixed city builds its own.
+	var geo: Dictionary = {}
 	var plazas: Array = []
-	for n: int in ch["plazas"]:
-		plazas.append(model.plazas[n])
 	var streets: Array = []
-	for n: int in ch["streets"]:
-		streets.append(model.streets[n])
+	if model.terrain != null:
+		geo = CityChunkGeometry.chunk_geometry(cfg, model, key, CityChunkGeometry.caches(cfg, model))
+	else:
+		for n: int in ch["plazas"]:
+			plazas.append(model.plazas[n])
+		for n: int in ch["streets"]:
+			streets.append(model.streets[n])
 	var g := MeshInstance3D.new()
-	g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain) if model.terrain != null 		else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
+	g.mesh = (geo["ground"] as MeshBlueprint).to_mesh() if not geo.is_empty() else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
 	g.material_override = _ground_mat
 	g.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(g)
 	# LOOK L5: the chunk's park lots as lawn and tree clumps (CityParkKit, the Blender plate's parks).
-	var pm := CityParkKit.mesh(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
+	var pm: ArrayMesh = (MeshBlueprint.realize(geo["parks"]) as ArrayMesh) if not geo.is_empty() else CityParkKit.mesh(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
 	if pm != null:
 		var pk := MeshInstance3D.new()
 		pk.name = "Parks"
@@ -1609,7 +1677,7 @@ func _build_chunk(key: Vector2i) -> void:
 		pk.layers = 1 << (WORLD_LAYER - 1)
 		pk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(pk)
-	var lm := CityMeshKit.lane_mesh_of(cfg, streets, model.terrain)
+	var lm: ArrayMesh = (MeshBlueprint.realize(geo["lanes"]) as ArrayMesh) if not geo.is_empty() else CityMeshKit.lane_mesh_of(cfg, streets, model.terrain)
 	if lm != null:
 		var l := MeshInstance3D.new()
 		l.name = "Lanes"

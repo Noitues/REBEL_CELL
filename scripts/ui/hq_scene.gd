@@ -141,6 +141,7 @@ func _ready() -> void:
 	MotionDemo.apply_args()
 	# Subtitles sit in the top band, clear of every control on these screens (H20).
 	Dialogue.dock_default()
+	_prewarm_for_jack_in()
 	_build_ui()
 	var args := OS.get_cmdline_user_args()
 	for a in args:
@@ -7824,6 +7825,16 @@ func _report(events: Array[Dictionary]) -> void:
 				notify(String(e["text"]), true)
 			elif String(e.get("type", "")) in TOAST_NEWS_EVENTS:
 				notify(String(e["text"]))
+
+
+## Jack-in prewarm (art/jackin-prewarm, B-083): while the HQ shows, the city's sea and land are built on worker threads and the
+## netrun scene is loaded in the background, so the JACK IN that follows finds both ready. View-only: it reads the campaign's city
+## seed and builds cached geometry; no game state, no randomness.
+func _prewarm_for_jack_in() -> void:
+	if not CityView3D.can_render():
+		return
+	CityPrewarm.start(CityView3D.CONFIG, CityPlan.current_seed(), CityView3D.OUTER_GROUND_BU)
+	ScenePrewarm.request(get_tree(), RunManager.NETRUN_SCENE)
 
 
 func _build_ui() -> void:

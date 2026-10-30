@@ -51,6 +51,14 @@ var wall_edges: int = 0
 
 ## The sea of `plan` on `model`'s city (CityConfig `cfg`), the void spanning `outer_bu` BU round the origin.
 static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: float) -> CityWater:
+	var w := make_shell(cfg, plan)
+	w.populate(model, outer_bu)
+	return w
+
+
+## Jack-in prewarm: the sea's node with its materials and no meshes yet (cheap; the materials do not depend on the geometry, so
+## the A2 features and the day ramp can take them at once). `populate` adds the meshes when the geometry is built.
+static func make_shell(cfg: CityConfig, plan: CityPlan) -> CityWater:
 	var w := CityWater.new()
 	w.name = "Water"
 	w._cfg = cfg
@@ -61,6 +69,19 @@ static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: fl
 	w.light_mat = CityMaterials.ground(cfg, true)
 	w.light_mat.set_shader_parameter(&"lane_gain", cfg.seawall_light_gain)
 	w.smear_mat = _smear_material(cfg)
+	return w
+
+
+## True once `populate` has added the meshes.
+var populated: bool = false
+
+
+## Adds the sea's meshes for `model`'s city (the geometry is cached per city; on the main thread: it makes the depth texture).
+func populate(model: CityModel, outer_bu: float) -> void:
+	var cfg := _cfg
+	var plan := _plan
+	var w := self
+	populated = true
 	var g := _geometry(cfg, plan, model, outer_bu)
 	w._add(g["void"], w.void_mat, "Void")
 	if plan.terrain != null:
@@ -83,6 +104,8 @@ static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: fl
 	w.wall_edges = int(wall["edges"])
 	w._add(wall["face"], w.wall_mat, "SeaWall")
 	w._light_mi = w._add(wall["light"], w.light_mat, "SeaWallLight")
+	if _light_mi != null and not is_equal_approx(coping_scale, 1.0):
+		_light_mi.mesh = MeshBlueprint.realize(_wall_meshes(cfg, plan, coping_scale)["light"]) as Mesh  # the zoom came before the meshes (set_zoom had none to widen)
 	var pier: Dictionary = g["pier"]
 	w.piers = int(pier["count"])
 	w._add(pier["deck"], w.wall_mat, "Piers")
@@ -91,19 +114,42 @@ static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: fl
 	w.smears = int(sm["count"])
 	w.smear_lots = sm["lots"]
 	w._add(sm["mesh"], w.smear_mat, "ShoreReflections")
-	return w
 
 
 ## V1f (critic r10 dead time): the sea's meshes and depth texture, built once per city (config, seed, void span) and shared by every
 ## view of it: each page that shows a 3D city (the route, the blurred backdrop on loot, the title's) used to rebuild them (about 4 s).
 ## Meshes and the texture are read-only resources, so views share them.
 static var _geometry_cache: Dictionary = {}
+## Jack-in prewarm: the part of that geometry that needs only the city's seed (void, sea, seabed, depth image, plane, wall), by
+## the same key. It is built on a worker thread (CityPrewarm) while the HQ shows, or here on first need; `_base_mutex` guards it.
+static var _base_cache: Dictionary = {}
+static var _base_mutex: Mutex = Mutex.new()
 
 
-static func _geometry(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: float) -> Dictionary:
-	var key := "%s|%d|%s" % [cfg.resource_path, model.city_seed, str(outer_bu)]
-	if cfg.resource_path != "" and _geometry_cache.has(key):
-		return _geometry_cache[key]
+## The cache key of a city's sea geometry (config, seed, void span).
+static func geometry_key(cfg: CityConfig, city_seed: int, outer_bu: float) -> String:
+	return "%s|%d|%s" % [cfg.resource_path, city_seed, str(outer_bu)]
+
+
+## True when the seed-only part of `plan`'s sea is built and cached.
+static func base_ready(cfg: CityConfig, plan: CityPlan, outer_bu: float) -> bool:
+	_base_mutex.lock()
+	var has := _base_cache.has(geometry_key(cfg, plan.city_seed, outer_bu))
+	_base_mutex.unlock()
+	return has
+
+
+## The seed-only part of the sea (everything but the piers and smears, which read the model's streets): no random stream, no
+## Node, so it can run on a worker thread. Cached per city when the config is a saved resource; the depth image stays an Image
+## here ("bed_img"): the texture is made on the main thread (`_geometry`).
+static func base_geometry(cfg: CityConfig, plan: CityPlan, outer_bu: float) -> Dictionary:
+	var key := geometry_key(cfg, plan.city_seed, outer_bu)
+	if cfg.resource_path != "":
+		_base_mutex.lock()
+		var hit: Dictionary = _base_cache.get(key, {})
+		_base_mutex.unlock()
+		if not hit.is_empty():
+			return hit
 	var g := {"void": _void_mesh(outer_bu)}
 	if plan.terrain != null:
 		var tr := plan.terrain.coarse_rect
@@ -117,15 +163,59 @@ static func _geometry(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_b
 		if plan.a2 != null:
 			for p: Vector2 in plan.a2.a2.drowned:
 				flood.append(plan.a2.lot_of(p))
-		g["bed_tex"] = ImageTexture.create_from_image(
-				CitySeabedKit.depth_image(cfg, plan.terrain, tr, wet, sp["field"], islands, flood, plan.a2))
+		g["bed_img"] = CitySeabedKit.depth_image(cfg, plan.terrain, tr, wet, sp["field"], islands, flood, plan.a2)
 		g["plane"] = CitySeabedKit.plane_mesh(outer_bu, SEA_Y)
 	else:
 		g["sea"] = _sea_mesh(cfg, plan)
 	g["wall"] = _wall_meshes(cfg, plan, 1.0)
+	if cfg.resource_path != "":
+		_base_mutex.lock()
+		_base_cache[key] = g
+		_base_mutex.unlock()
+	return g
+
+
+## The piers and the shore-light smears of `model`'s city (they read the model's streets, so they wait for the model): the
+## geometry only, cached per city like the base (`_base_mutex` guards it) and buildable on a worker thread (CityPrewarm).
+static var _pier_cache: Dictionary = {}
+
+
+## True when the piers and smears of the city are built and cached.
+static func pier_ready(cfg: CityConfig, city_seed: int, outer_bu: float) -> bool:
+	_base_mutex.lock()
+	var has := _pier_cache.has(geometry_key(cfg, city_seed, outer_bu))
+	_base_mutex.unlock()
+	return has
+
+
+static func pier_geometry(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: float) -> Dictionary:
+	var key := geometry_key(cfg, model.city_seed, outer_bu)
+	if cfg.resource_path != "":
+		_base_mutex.lock()
+		var hit: Dictionary = _pier_cache.get(key, {})
+		_base_mutex.unlock()
+		if not hit.is_empty():
+			return hit
 	var pier := _pier_meshes(cfg, plan, model)
-	g["pier"] = pier
-	g["smear"] = _smear_mesh(cfg, plan, pier["lamp_lots"])
+	var built := {"pier": pier, "smear": _smear_mesh(cfg, plan, pier["lamp_lots"])}
+	if cfg.resource_path != "":
+		_base_mutex.lock()
+		_pier_cache[key] = built
+		_base_mutex.unlock()
+	return built
+
+
+static func _geometry(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: float) -> Dictionary:
+	var key := geometry_key(cfg, model.city_seed, outer_bu)
+	if cfg.resource_path != "" and _geometry_cache.has(key):
+		return _geometry_cache[key]
+	var g: Dictionary = MeshBlueprint.realize(base_geometry(cfg, plan, outer_bu))  # the meshes are made here, on the main thread
+	if g.has("bed_img"):
+		g["bed_tex"] = ImageTexture.create_from_image(g["bed_img"])
+		g.erase("bed_img")
+	var p := pier_geometry(cfg, plan, model, outer_bu)
+	g["pier"] = MeshBlueprint.realize(p["pier"])
+	g["smear"] = MeshBlueprint.realize(p["smear"])
 	if cfg.resource_path != "":
 		_geometry_cache[key] = g
 	return g
@@ -185,7 +275,7 @@ func set_zoom(ortho: float) -> void:
 	coping_scale = sc
 	light_mat.set_shader_parameter(&"lane_gain", coping_gain(_cfg, sc))
 	if _light_mi != null:
-		_light_mi.mesh = _wall_meshes(_cfg, _plan, sc)["light"]
+		_light_mi.mesh = MeshBlueprint.realize(_wall_meshes(_cfg, _plan, sc)["light"]) as Mesh
 
 
 func _add(mesh: Mesh, mat: Material, node_name: String) -> MeshInstance3D:
@@ -297,7 +387,7 @@ static func _smear_mesh(cfg: CityConfig, plan: CityPlan, lamps: Array[Vector2]) 
 		var pick := edge_hash(Vector2i(lc.floor()), Vector2i.ZERO, 5)
 		if _add_smear(a, cfg, plan, start, pick, edge_hash(Vector2i(lc.floor()), Vector2i.ZERO, 6)):
 			count += 1
-	return {"mesh": a.mesh(), "count": count, "lots": lots}
+	return {"mesh": a.blueprint(), "count": count, "lots": lots}
 
 
 ## One smear quad from world point `start` straight down the screen, clipped where the water ends; false when it would
@@ -326,20 +416,20 @@ static func _add_smear(a: MeshArrays, cfg: CityConfig, plan: CityPlan, start: Ve
 	return true
 
 
-static func _void_mesh(outer_bu: float) -> ArrayMesh:
+static func _void_mesh(outer_bu: float) -> MeshBlueprint:
 	var a := MeshArrays.new()
 	var h := outer_bu * 0.5
 	var far := Vector2(1000.0, 0.0)  # deep water when the whole-city look draws the void as sea
 	a.quad([Vector3(-h, VOID_Y, -h), Vector3(h, VOID_Y, -h), Vector3(h, VOID_Y, h), Vector3(-h, VOID_Y, h)], Vector3.UP, Color.BLACK,
 			[far, far, far, far])
-	return a.mesh()
+	return a.blueprint()
 
 
 ## The sea lots of the city rect grown by `water_extend_lots`, as runs along the inland axis (rows for a west / east sea,
 ## columns for a north / south one): UV.x the lots from the shore (exact: the shore distance is linear along a run),
 ## UV.y the lots along the shore. CITY-A2 r2: with terrain, over the terrain's whole land (its coarse rect), wet where the
 ## terrain says (A2's coastline out to the extent, the land wrapping round it).
-static func _sea_mesh(cfg: CityConfig, plan: CityPlan) -> ArrayMesh:
+static func _sea_mesh(cfg: CityConfig, plan: CityPlan) -> MeshBlueprint:
 	var a := MeshArrays.new()
 	var t := plan.terrain
 	var r := t.coarse_rect if t != null else plan.rect.grow(cfg.water_extend_lots)
@@ -376,14 +466,14 @@ static func _sea_mesh(cfg: CityConfig, plan: CityPlan) -> ArrayMesh:
 				vs.append(CityIsoCamera.lot_to_world(cfg, c, SEA_Y))
 				uvs.append(Vector2(maxf(-plan.land_depth(c.x, c.y), 0.0), c.y if side < 2 else c.x))
 			a.quad(vs, Vector3.UP, Color.BLACK, uvs)
-	return a.mesh()
+	return a.blueprint()
 
 
 ## LOOK L5 (A2 plate): the sea over the terrain's wet lots `wet` (row order over `r`) with UV.x the lots to the nearest
 ## land (a chamfer distance field, capped at `sea_field_cap_lots`), so the shallows and foam hug every shore (the bay,
 ## the lagoon, the coast past the raster), not the old straight coast. Lots whose corners all sit at the cap merge into
 ## runs; the rest are one quad each. UV.y = lot row.
-static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray) -> ArrayMesh:
+static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray) -> MeshBlueprint:
 	var a := MeshArrays.new()
 	var w := r.size.x
 	var h := r.size.y
@@ -512,7 +602,7 @@ static func shore_field(cfg: CityConfig, w: int, h: int, wet: PackedByteArray) -
 
 
 ## The sea quads over `r` (wet lots of `wet`), UV.x the corner field `cd` (merged runs at `cap`).
-static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedByteArray, cd: Callable, cap: float) -> ArrayMesh:
+static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedByteArray, cd: Callable, cap: float) -> MeshBlueprint:
 	var w := r.size.x
 	var h := r.size.y
 	for j in h:
@@ -537,7 +627,7 @@ static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedB
 				uvs.append(Vector2(ev[c], corners[c].y))
 			a.quad(vs, Vector3.UP, Color.BLACK, uvs)
 			i = i1
-	return a.mesh()
+	return a.blueprint()
 
 
 static func _lot_of(r: Rect2i, rows: bool, o: int, k: int) -> Vector2i:
@@ -572,7 +662,7 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 			var top := cfg.seawall_h + 0.02
 			light.quad([a + n * -wd * 0.25 + Vector3(0, top, 0), b + n * -wd * 0.25 + Vector3(0, top, 0),
 				b + n * wd * 0.75 + Vector3(0, top, 0), a + n * wd * 0.75 + Vector3(0, top, 0)], Vector3.UP, cfg.seawall_light_color)
-	return {"face": face.mesh(), "light": light.mesh(), "edges": edges}
+	return {"face": face.blueprint(), "light": light.blueprint(), "edges": edges}
 
 
 ## The two lot-space corners of lot `l`'s edge facing `d`.
@@ -625,7 +715,7 @@ static func _pier_meshes(cfg: CityConfig, plan: CityPlan, model: CityModel) -> D
 			cfg.pier_h + cfg.pier_lamp_bu, cfg.pier_lamp_color)
 		lamp_lots.append(lc)
 		count += 1
-	return {"deck": deck.mesh(), "lamp": lamp.mesh(), "count": count, "lamp_lots": lamp_lots}
+	return {"deck": deck.blueprint(), "lamp": lamp.blueprint(), "count": count, "lamp_lots": lamp_lots}
 
 
 ## A prism on lot-space quad `q` (4 corners) from y0 to y1 (BU): its top and four sides.
@@ -655,7 +745,8 @@ class MeshArrays:
 			c.append(col)
 			uv.append(uvs[k] if not uvs.is_empty() else Vector2.ZERO)
 
-	func mesh() -> ArrayMesh:
+	## The arrays as a blueprint (null when empty); safe on a worker thread.
+	func blueprint() -> MeshBlueprint:
 		if v.is_empty():
 			return null
 		var arr := []
@@ -664,6 +755,9 @@ class MeshArrays:
 		arr[Mesh.ARRAY_NORMAL] = n
 		arr[Mesh.ARRAY_COLOR] = c
 		arr[Mesh.ARRAY_TEX_UV] = uv
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		return m
+		return MeshBlueprint.of(arr)
+
+	## The ArrayMesh (null when empty); main thread.
+	func mesh() -> ArrayMesh:
+		var b := blueprint()
+		return b.to_mesh() if b != null else null

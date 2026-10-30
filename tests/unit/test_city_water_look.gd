@@ -70,7 +70,7 @@ func test_smears_hang_down_within_reach_and_are_deterministic() -> void:
 		var b := CityWater._smear_mesh(_cfg, plan, [])
 		assert_eq(a["count"], b["count"], "seed %d: same plan, same smears" % s)
 		total += int(a["count"])
-		var mesh: ArrayMesh = a["mesh"]
+		var mesh: ArrayMesh = MeshBlueprint.realize(a["mesh"]) as ArrayMesh
 		if mesh == null:
 			continue
 		var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]

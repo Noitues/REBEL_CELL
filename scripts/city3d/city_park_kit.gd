@@ -34,7 +34,7 @@ static func lots_of(city_seed: int, r: Rect2i, kind_id: int) -> Array[Vector2i]:
 
 
 ## Lawn quads and tree domes for `parks` on `terrain` (null when there are none).
-static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}) -> ArrayMesh:
+static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}) -> MeshBlueprint:
 	if parks.is_empty() or terrain == null:
 		return null
 	var st := SurfaceTool.new()
@@ -78,7 +78,13 @@ static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain
 				_dome(st, cfg, CityIsoCamera.lot_to_world(cfg, at, terrain.height_at(at.x, at.y)), r * cfg.park_tree_w, r,
 						Color(col.r * g, col.g * g, col.b * g))
 	st.generate_normals()
-	return st.commit()
+	return MeshBlueprint.of(st.commit_to_arrays())
+
+
+## The lawn and trees of `blueprint` as a mesh (main thread; null when there are no parks).
+static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}) -> ArrayMesh:
+	var b := blueprint(cfg, parks, terrain, solace_lots)
+	return b.to_mesh() if b != null else null
 
 
 ## The lawn colour at lot point `at`: the park field there (1 deep in a park, 0 off it), noise-broken, between
