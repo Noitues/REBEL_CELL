@@ -25,11 +25,11 @@ var _stream: RandomNumberGenerator
 ## A new fight at `node` with `run_hp` coming in: the lineup and schedules (WavesResolver.create_fight), the
 ## challenges and their rewards (WavesStars.draw), then turn 1's draw, all from `stream`, in that order.
 static func start(p_rules: WavesRules, node: StringName, has_adjuster: bool, run_hp: int,
-		stream: RandomNumberGenerator) -> WavesSession:
+		stream: RandomNumberGenerator, bugs: int = 0) -> WavesSession:
 	var s := WavesSession.new()
 	s.rules = p_rules
 	s._stream = stream
-	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream)
+	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream, bugs)
 	s.rewards = WavesStars.draw(s.state, p_rules, stream)
 	s._draw()
 	return s
@@ -38,11 +38,11 @@ static func start(p_rules: WavesRules, node: StringName, has_adjuster: bool, run
 ## Replays a fight from its `p_record` (see `record`): the fight is created from `stream` as in start(), then each
 ## turn draws the recorded cards (no RNG) and repeats the recorded actions. A seeded replay ends in the same state.
 static func replay(p_rules: WavesRules, node: StringName, has_adjuster: bool, run_hp: int,
-		stream: RandomNumberGenerator, p_record: Array[Dictionary]) -> WavesSession:
+		stream: RandomNumberGenerator, p_record: Array[Dictionary], bugs: int = 0) -> WavesSession:
 	var s := WavesSession.new()
 	s.rules = p_rules
 	s._stream = stream
-	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream)
+	s.state = WavesResolver.create_fight(p_rules, node, has_adjuster, run_hp, stream, bugs)
 	s.rewards = WavesStars.draw(s.state, p_rules, stream)
 	for t in p_record:
 		var draws: Array[StringName] = []
@@ -214,6 +214,43 @@ static func from_dict(d: Dictionary, p_rules: WavesRules, stream: RandomNumberGe
 			else WavesResolver.apply(s.state, p_rules, a)
 		s._turn_actions.append(a)
 	return s
+
+
+## A planning copy (bots, planners): the live state, this turn's checkpoint and plays, and `p_stream` for any later
+## draw. The record is not copied (the copy's own plays are not a fight's record). The original is never changed.
+func fork(p_stream: RandomNumberGenerator = null) -> WavesSession:
+	var s := WavesSession.new()
+	s.rules = rules
+	s._stream = p_stream if p_stream != null else _stream
+	s.state = state.duplicate_state()
+	s.checkpoint = checkpoint
+	s.rewards = rewards
+	s.record = [{"turn": state.turn, "draws": [], "actions": []}]
+	return s
+
+
+## For planners: takes `action` without the legality check or the next draw. `action` must come from this very state's
+## legal_actions() (END TURN included); the fight is not drawn on, so the copy rests at the end of the turn.
+func apply_planned(action: WavesAction) -> void:
+	if action.is_end():
+		last_events = WavesResolver.end_turn(state, rules, action.soak, action.set_step)
+	else:
+		last_events = WavesResolver.apply(state, rules, action)
+
+
+## For planners: the next turn's draw for a session rested by apply_planned(END TURN), from `p_stream`. False when the
+## fight is over or the turn has not been ended.
+func draw_next(p_stream: RandomNumberGenerator) -> bool:
+	if is_over() or not state.done:
+		return false
+	_stream = p_stream
+	_draw()
+	return true
+
+
+## The landings of the next END TURN if nothing more is played (WavesForecast.next_landings), from this state.
+func next_landings() -> Array[Dictionary]:
+	return WavesForecast.next_landings(state, rules)
 
 
 ## The turn's draw from the stream, then a new checkpoint.

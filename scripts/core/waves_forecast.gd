@@ -84,6 +84,22 @@ static func unit_fates(state: WavesState, rules: WavesRules, turns: int = -1) ->
 	return res
 
 
+## The `land` events of the next plain END TURN if nothing more is played (from a state at the end of its turn the
+## following turn; from a live turn, this one): the sim's `landing`, guns firing first, the Adjuster's lash included.
+## The state passed in is never changed.
+static func next_landings(state: WavesState, rules: WavesRules) -> Array[Dictionary]:
+	var s := state.duplicate_state()
+	if s.done:
+		_advance(s, rules)
+	var out: Array[Dictionary] = []
+	if WavesResolver.status(s) != WavesResolver.Status.ONGOING:
+		return out
+	for e in WavesResolver.end_turn(s, rules, PackedInt32Array(), -1):
+		if e["type"] == "land":
+			out.append(e)
+	return out
+
+
 ## The tower's HP left over all slices.
 static func tower_pips(state: WavesState) -> int:
 	var n := 0

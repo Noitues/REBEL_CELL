@@ -119,6 +119,39 @@ const NODE_IDS: Array[StringName] = [&"router", &"elite", &"rack", &"rack_l4"]
 ## Every unit kind (Appendix A.2), the Adjuster included.
 @export var units: Array[WavesUnitData] = []
 
+@export_group("Tiers and extras")
+## The combat tier rows (GDD 11.5; WavesTierData.TIER_IDS order), overriding the T1 numbers above. `tier(id)`.
+@export var tiers: Array[WavesTierData] = []
+## Reward slices a WORKSHOP sells (GDD 2.6): BULWARK, THORN, RAILGUN. A refit swaps one into a class's tower.
+@export var reward_slices: Array[WavesSliceData] = []
+## Cards no class deck holds (the Bug, GDD 6); they join a fight's draw pile by the caller.
+@export var extra_cards: Array[WavesCardData] = []
+## The Bug card's kind (one of extra_cards).
+@export var bug_kind: StringName = &"bug"
+
+@export_group("Bot")
+## Planner numbers (WavesBot; the sim's census score, HP first): per HP lost, per slice pip lost, the tie-break weight
+## on (damage x dmg_weight + kills x kill_weight), the set-up weight that picks extra lookahead candidates, and the
+## set-up term's own weights (RAM and slice HP; shield cover; a gun facing the Adjuster).
+@export var bot_hp_weight: float = 1000.0
+@export var bot_pip_weight: float = 50.0
+@export var bot_tie_weight: float = 0.25
+@export var bot_dmg_weight: float = 4.0
+@export var bot_kill_weight: float = 25.0
+@export var bot_setup_weight: float = 2.0
+@export var bot_setup_slice_weight: float = 0.4
+@export var bot_setup_cover_weight: float = 0.25
+@export var bot_setup_adjuster_gun: float = 1.0
+## A gun slice with at least this many shots counts as a BURST for the set-up term.
+@export var bot_burst_shots: int = 2
+## Most distinct end states one turn's planner keeps.
+@export var bot_plan_cap: int = 5000
+## Lookahead: top lines taken per ordering, and next-turn draws averaged per candidate.
+@export var bot_look_k: int = 6
+@export var bot_look_draws: int = 2
+## A bot gives a fight up after the lineup length plus this many turns.
+@export var bot_turn_cap_extra: int = 8
+
 
 ## The lineup row for `node` (one of NODE_IDS); empty for an unknown node.
 func node_row(node: StringName) -> PackedInt32Array:
@@ -128,6 +161,14 @@ func node_row(node: StringName) -> PackedInt32Array:
 		&"rack": return node_rack
 		&"rack_l4": return node_rack_l4
 	return PackedInt32Array()
+
+
+## The tier row with `id` (WavesTierData.TIER_IDS), or null.
+func tier(id: StringName) -> WavesTierData:
+	for t in tiers:
+		if t != null and t.id == id:
+			return t
+	return null
 
 
 ## The unit data with `kind`, or null.
@@ -159,6 +200,32 @@ func validate() -> PackedStringArray:
 	for k in [climax_kind, halo_kind, &"adjuster"]:
 		if unit(k) == null:
 			errors.append("waves_config: missing_unit %s" % k)
+	for tid in WavesTierData.TIER_IDS:
+		if tier(tid) == null:
+			errors.append("waves_config: missing_tier %s" % tid)
+	for t in tiers:
+		if t == null:
+			errors.append("waves_config: null_tier")
+		else:
+			errors.append_array(t.validate())
+	for sl in reward_slices:
+		if sl == null:
+			errors.append("waves_config: null_reward_slice")
+		else:
+			errors.append_array(sl.validate())
+	for c in extra_cards:
+		if c == null:
+			errors.append("waves_config: null_extra_card")
+		else:
+			errors.append_array(c.validate())
+	var bug: WavesCardData = null
+	for c in extra_cards:
+		if c != null and c.kind == bug_kind:
+			bug = c
+	if bug == null or bug.effect != WavesCardData.Effect.BUG:
+		errors.append("waves_config: bug_card")
+	if bot_plan_cap < 1 or bot_look_k < 1 or bot_look_draws < 1 or bot_turn_cap_extra < 0:
+		errors.append("waves_config: bot_counts")
 	for u in units:
 		if u == null:
 			errors.append("waves_config: null_unit")

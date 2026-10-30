@@ -122,3 +122,17 @@ final = false)`, `stars(state, rules) -> int` (0 unless won; 1 + challenges met)
 
 ## Lineup (`WavesLineup`)
 `generate(node, rules, stream) -> {lineup, adjuster_sectors, steps}`, `pick_kind(rules, stream)`.
+
+## Tiers, reward slices, Bug, bots (S3 + S4; additive)
+- **Tier** (GDD 11.5): `WavesRules.make(config, class, tier = &"t1")` / `load_default(class_path, tier)`; `rules.tier_id`, `rules.tier_data`.
+  Tier ids: `WavesTierData.TIER_IDS` = t1, t2, t3, t4, breach. Rows are `WavesTierData` in `config.tiers` (`config.tier(id)`, files `content/waves/tiers/*.tres`),
+  as overrides of the T1 config numbers, 0 = keep: `wave_units`, `wave_width_cap` (every node), `router_climax_units`, `router_climax_width`, `adjuster_hp` (every node).
+  A session for a tier is created from rules made for that tier: `WavesSession.start(WavesRules.load_default(path, &"t3"), ...)`. `rules.node_row(node)`,
+  `rules.wave_units()`, `rules.wave_width_cap()` give the effective numbers; the lineup and `create_fight` read them. The lab lists `config.tiers`.
+- **Reward slices**: `config.reward_slices` (bulwark: shield block 3; thorn: shield block 2, 1 back; railgun: gun 3 shots), registered in `rules.slice(kind)`; a refit puts one in a class tower.
+- **Bug card** (`config.extra_cards`, `config.bug_kind`; `WavesCardData.Effect.BUG`, ram 0, `amount` = RAM drained): `create_fight(..., bugs)` / `WavesSession.start(..., bugs)` / `replay(..., bugs)` add `bugs` Bugs to the draw pile.
+  A drawn Bug takes its draw slot, is not replaced, drains `amount` RAM that turn and is gone for the fight.
+- **Session planning helpers**: `fork(stream = null)`, `apply_planned(action)` (no legality check, no draw), `draw_next(stream)`, `next_landings()` (`WavesForecast.next_landings`).
+- **Bots** (`WavesBot`): `make(rules, Policy.GREEDY | LOOKAHEAD | NOVICE, stream)`, `play_turn(session)`, `play_fight(session)`, and
+  `best_line(session, hidden = true) -> {plan: Array[WavesAction], taken, dealt, kills, slost}` for the lab BEST LINE (empty for NOVICE or a finished fight).
+  Numbers: `config.bot_*`. GREEDY is about 1 s per turn, LOOKAHEAD about 30 s per turn: call it off the UI thread or on demand.
