@@ -4039,3 +4039,14 @@ REPAIR: mends the tower,REPAIR: mends the tower
 "%s (%d HP)","%s (%d HP)"
 SET NEXT [Q W E],SET NEXT [Q W E]
 Shift+%d: soak,Shift+%d: soak
+ring,ring
+sector,sector
+next turn,next turn
+total,total
+breaks,breaks
+ends the fight,ends the fight
+Pick a target (%d).,Pick a target (%d).
+END TURN after this: HP,END TURN after this: HP
+END TURN after this:,END TURN after this:
+now,now
+Breaks:,Breaks:

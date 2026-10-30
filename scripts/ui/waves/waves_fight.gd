@@ -45,6 +45,12 @@ var _end_btn: Button
 var _undo_btn: Button
 var _rewind_btn: Button
 var _hover_action: WavesAction
+## The target chip the mouse is on (-1 none): Enter plays the chip shown, so this wins over the highlight.
+var _chip_hover: int = -1
+var _hover_card_text: String = ""
+var _targets_sig: String = ""
+## The readout text the HUD shows now (tests and captures read it).
+var info_text: String = ""
 var _hover_hit: Dictionary = {}
 var _inspect_text: String = ""
 var _unit_focus: int = -1
@@ -126,7 +132,7 @@ func _build() -> void:
 	hand.position = Vector2(0, 596)
 	hand.size = Vector2(820, 90)
 	add_child(hand)
-	hand.card_pressed.connect(arm_card)
+	hand.card_pressed.connect(click_slot)
 	hand.card_hovered.connect(_on_card_hovered)
 	step_strip = WavesStepStrip.new()
 	step_strip.position = Vector2(836, 28)
@@ -167,14 +173,47 @@ func _button(parent: Node, text: String, cb: Callable) -> Button:
 
 # ---- actions (every one goes through the session) -------------------------------------------------------------------
 
-## Plays or arms hand card `index` (number keys 1-9). One legal target plays at once; several arm the card.
-func arm_card(index: int) -> void:
-	if session == null or session.is_over() or index < 0 or index >= session.state.hand.size():
+## The turn's hand in fixed slots (V1b, R9 B2): the cards in the order they were drawn, a played card leaving an empty
+## slot (&"") until the next draw; an undo puts it back in its own slot. Slot numbers are the number keys.
+func slot_kinds() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var left: Array[StringName] = session.state.hand.duplicate()
+	for k in session.checkpoint.hand:
+		var at := left.find(k)
+		if at >= 0:
+			out.append(k)
+			left.remove_at(at)
+		else:
+			out.append(&"")
+	out.append_array(left)  # a card that joined the hand mid-turn
+	return out
+
+
+## A number key (slot `index`, 0-based): ONLY arms the card (V1b, R9 B2). The same key again plays the armed card's
+## highlighted target; a card with no target arms too and plays on Enter or the second press. An empty slot does nothing.
+func press_slot(index: int) -> void:
+	if session == null or session.is_over():
 		return
-	if armed == index:
+	if index == armed and armed >= 0:
+		play_focused()
+		return
+	arm_card(index)
+
+
+## A mouse click on a hand card: arms it, or puts it back when it is armed already.
+func click_slot(index: int) -> void:
+	if index == armed:
 		disarm()
+	else:
+		arm_card(index)
+
+
+## Arms the card in slot `index` and highlights its first target; nothing is played.
+func arm_card(index: int) -> void:
+	var slots := slot_kinds() if session != null else []
+	if session == null or session.is_over() or index < 0 or index >= slots.size() or slots[index] == &"":
 		return
-	var kind := session.state.hand[index]
+	var kind: StringName = slots[index]
 	var acts: Array[WavesAction] = []
 	for a in session.legal_plays():
 		if a.card == kind:
@@ -182,9 +221,6 @@ func arm_card(index: int) -> void:
 	if acts.is_empty():
 		_inspect_text = tr("Not playable now.")
 		refresh()
-		return
-	if acts.size() == 1:
-		play(acts[0])
 		return
 	armed = index
 	armed_actions = acts
@@ -218,6 +254,8 @@ func play(a: WavesAction) -> bool:
 	armed = -1
 	armed_actions = []
 	focus = -1
+	_chip_hover = -1
+	_hover_action = null
 	_inspect_text = ""
 	_sanitize_end()
 	refresh()
@@ -317,7 +355,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif set_index >= 0:
 		key_set(set_index)  # S7: Q / W / E set next turn's step
 	elif k >= KEY_1 and k <= KEY_9:
-		arm_card(k - KEY_1)
+		press_slot(k - KEY_1)
 	elif k == KEY_SPACE:
 		end_turn()
 	elif k == KEY_Z:
@@ -355,22 +393,42 @@ func cycle_focus(dir: int) -> void:
 	refresh()
 
 
-## Enter: plays the focused target of the armed card.
+## Enter: plays the target of the armed card that the readout shows: the chip under the mouse, else the highlighted one.
 func play_focused() -> void:
-	if armed >= 0 and focus >= 0 and focus < armed_actions.size():
-		play(armed_actions[focus])
+	var at := _chip_hover if _chip_hover >= 0 and _chip_hover < armed_actions.size() else focus
+	if armed >= 0 and at >= 0 and at < armed_actions.size():
+		play(armed_actions[at])
+
+
+## A click on target chip `i` highlights it (Enter then plays it); a click on the highlighted chip plays it.
+func click_chip(i: int) -> void:
+	if i < 0 or i >= armed_actions.size():
+		return
+	if focus == i:
+		play(armed_actions[i])
+		return
+	focus = i
+	refresh()
 
 
 func _on_card_hovered(index: int) -> void:
-	if index < 0 or index >= session.state.hand.size():
+	var slots := slot_kinds()
+	_hover_card_text = ""
+	if index < 0 or index >= slots.size() or slots[index] == &"" or session.is_over():
 		_set_hover_action(null)
 		return
-	var kind := session.state.hand[index]
+	var acts := _plays_of(slots[index])
+	if acts.size() > 1:
+		_hover_card_text = _range_text(slots[index], acts)
+	_set_hover_action(acts[0] if acts.size() == 1 else null)
+
+
+func _plays_of(kind: StringName) -> Array[WavesAction]:
 	var acts: Array[WavesAction] = []
 	for a in session.legal_plays():
 		if a.card == kind:
 			acts.append(a)
-	_set_hover_action(acts[0] if acts.size() == 1 else null)
+	return acts
 
 
 ## S7 (coordinator call, GDD 9.5 keyboard path): Q / W / E pick SET value `index` of config set_steps (+0 / +1 / +2) for
@@ -478,6 +536,7 @@ func refresh() -> void:
 	var fates := session.unit_fates()
 	spinner.clear_overlays()
 	var info := _inspect_text
+	var ghost := PackedInt32Array()
 	var pa: WavesAction = _hover_action
 	if pa == null and armed >= 0 and focus >= 0 and focus < armed_actions.size():
 		pa = armed_actions[focus]
@@ -490,6 +549,7 @@ func refresh() -> void:
 					land.append(e)
 			spinner.landing_events = land
 			info = _end_text(pa, pv)
+			ghost = PackedInt32Array(WavesForecast.broken_slices(s, pv["state"]))
 		else:
 			shown = pv["state"]
 			fates = WavesForecast.unit_fates(shown, rules)
@@ -500,9 +560,14 @@ func refresh() -> void:
 				if not f.is_empty():
 					spinner.trigger_events = pv["events"]
 					spinner.trigger_source = {"ring": f[0], "sector": f[1].sector}
-			info = _play_text(pa, pv)
+			var chain := end_after(pa)
+			info = _play_text(pa, pv, chain)
+			ghost = PackedInt32Array(chain["broken"])
+	elif _inspect_text == "" and _hover_card_text != "":
+		info = _hover_card_text
 	elif _inspect_text == "" and _hover_hit.get("kind", &"none") == WavesSpinner.KIND_UNIT:
 		info = _unit_info(int(_hover_hit["id"]))
+	spinner.ghost_slices = ghost
 	spinner.show_state(shown, fates)
 	spinner.soak = end_soak
 	spinner.targets = _target_specs()
@@ -512,10 +577,11 @@ func refresh() -> void:
 	var playable := {}
 	for a in session.legal_plays():
 		playable[a.card] = true
-	var sig := "%s|%s|%d" % [",".join(PackedStringArray(s.hand)), ",".join(PackedStringArray(playable.keys())), armed]
+	var slots := slot_kinds()
+	var sig := "%s|%s|%d" % [",".join(PackedStringArray(slots)), ",".join(PackedStringArray(playable.keys())), armed]
 	if sig != _hand_sig:
 		_hand_sig = sig
-		hand.show_hand(s.hand, playable, armed)
+		hand.show_hand(slots, playable, armed)
 	_rebuild_targets()
 	_rebuild_end_list()
 	_undo_btn.disabled = not session.can_rewind() or session.turn_actions().is_empty()
@@ -523,6 +589,7 @@ func refresh() -> void:
 	_end_btn.disabled = session.is_over()
 	if session.is_over():
 		info = "%s\n%s" % [tr("WON") if session.status() == WavesResolver.Status.WIN else tr("LOST"), info]
+	info_text = info
 	hud.show_session(session, info)
 	if session.is_over() and not _over_sent:
 		_over_sent = true
@@ -548,21 +615,48 @@ func _target_specs() -> Array[Dictionary]:
 	return out
 
 
+## The target chips of the armed card. Rebuilt only when the armed targets change (a rebuild under the mouse lost the
+## click, R9 B4); the highlight is updated in place.
 func _rebuild_targets() -> void:
-	for c in _targets_box.get_children():
-		_targets_box.remove_child(c)
-		c.queue_free()
-	for i in armed_actions.size():
-		var a := armed_actions[i]
-		var b := Button.new()
-		b.text = describe(a)
-		b.toggle_mode = true
-		b.button_pressed = i == focus
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func() -> void: play(a))
-		b.mouse_entered.connect(func() -> void: _set_hover_action(a))
-		b.mouse_exited.connect(func() -> void: _set_hover_action(null))
-		_targets_box.add_child(b)
+	var names := chip_names()
+	var sig := "%d|%s" % [armed, "|".join(names)]
+	if sig != _targets_sig:
+		_targets_sig = sig
+		_chip_hover = -1
+		for c in _targets_box.get_children():
+			_targets_box.remove_child(c)
+			c.queue_free()
+		for i in armed_actions.size():
+			var a := armed_actions[i]
+			var b := Button.new()
+			b.text = "%d  %s" % [i + 1, names[i]]
+			b.toggle_mode = true
+			b.focus_mode = Control.FOCUS_NONE
+			b.pressed.connect(func() -> void: click_chip(i))
+			b.mouse_entered.connect(func() -> void:
+				_chip_hover = i
+				_set_hover_action(a))
+			b.mouse_exited.connect(func() -> void:
+				_chip_hover = -1
+				_set_hover_action(null))
+			_targets_box.add_child(b)
+	for i in _targets_box.get_child_count():
+		(_targets_box.get_child(i) as Button).set_pressed_no_signal(i == focus)
+
+
+## The armed card's target chips, named by position and kind and never by raw id; twins are told apart (R9 B2).
+func chip_names() -> Array[String]:
+	var out: Array[String] = []
+	for a in armed_actions:
+		out.append(describe(a))
+	for i in out.size():
+		var twins: Array[int] = []
+		for j in out.size():
+			if out[j] == out[i]:
+				twins.append(j)
+		if twins.size() > 1:
+			out[i] = "%s (#%d)" % [out[i], twins.find(i) + 1]
+	return out
 
 
 func _rebuild_end_list() -> void:
@@ -601,7 +695,8 @@ func _rebuild_end_list() -> void:
 
 # ---- text -----------------------------------------------------------------------------------------------------------
 
-## A one-line name of an action (placeholder wording).
+## A one-line name of an action, "Card: target" by position and kind, never a raw id (R9 B2): "Strike: Payload, sector
+## 5", "Brace: slice 2 BURST", "Twist: ring +2, +1".
 func describe(a: WavesAction) -> String:
 	var d := rules.card(a.card)
 	var title := tr(String(a.card).capitalize())
@@ -609,25 +704,35 @@ func describe(a: WavesAction) -> String:
 		WavesCardData.Effect.TURN:
 			return "%s %+d" % [title, a.target]
 		WavesCardData.Effect.TWIST:
-			return "%s R+%d %+d" % [title, a.target, a.direction]
+			return "%s: %s +%d, %+d" % [title, tr("ring"), a.target, a.direction]
 		WavesCardData.Effect.SCORCH:
-			return "%s S%d" % [title, a.target]
+			return "%s: %s %d" % [title, tr("sector"), a.target]
 		WavesCardData.Effect.BRACE:
-			return "%s %s" % [title, String(session.state.tower[a.target].kind)]
+			return "%s: %s" % [title, slice_name(a.target)]
 		WavesCardData.Effect.SHOVE:
-			return "%s %s %+d" % [title, _unit_name(a.target), a.direction]
-	return "%s %s" % [title, _unit_name(a.target)]
+			return "%s: %s, %+d" % [title, _unit_name(a.target), a.direction]
+	return "%s: %s" % [title, _unit_name(a.target)]
 
 
+## "slice 2 BURST": the tower slice `i` by position and kind.
+func slice_name(i: int) -> String:
+	return "%s %d %s" % [tr("slice"), i + 1, String(session.state.tower[i].kind).to_upper()]
+
+
+## "Payload, sector 5": a board unit by kind and position.
 func _unit_name(uid: int) -> String:
 	var f := WavesResolver.find_unit(session.state, uid, rules)
 	if f.is_empty():
 		return "?"
 	var u: WavesUnitState = f[1]
-	return "%s@%d" % [String(u.kind), u.sector]
+	return "%s, %s %d" % [WavesHand.card_name(u.kind), tr("sector"), u.sector]
 
 
 func _end_label(a: WavesAction, pv: Dictionary) -> String:
+	return "%s\n%s" % [_end_head(a, pv), _price_line(a)]
+
+
+func _end_head(a: WavesAction, pv: Dictionary) -> String:
 	var soak_txt := tr("no soak")
 	if not a.soak.is_empty():
 		var names := PackedStringArray()
@@ -637,6 +742,38 @@ func _end_label(a: WavesAction, pv: Dictionary) -> String:
 	var set_txt := tr("printed") if a.set_step < 0 else "%s %+d" % [tr("SET"), a.set_step]
 	return "%s | %s | %s -%d  %s %d  %s %d  %s -%d" % [soak_txt, set_txt, tr("HP"), pv["run_hp_lost"], tr("dealt"),
 		pv["dealt"], tr("kills"), pv["kills"], tr("slices"), pv["slice_pips_lost"]]
+
+
+## R9 change 1: one turn out. "next turn HP -3 (total -5), breaks slice 2 BURST" from WavesForecast.next_price.
+func _price_line(a: WavesAction) -> String:
+	var p := WavesForecast.next_price(session.state, rules, a)
+	if p["over"]:
+		return "   " + tr("ends the fight")
+	var line := "   %s: %s -%d (%s -%d)" % [tr("next turn"), tr("HP"), p["next_hp"], tr("total"), p["total_hp"]]
+	if not p["broken"].is_empty():
+		var names := PackedStringArray()
+		for i in p["broken"]:
+			names.append(slice_name(i))
+		line += ", %s %s" % [tr("breaks"), ", ".join(names)]
+	return line
+
+
+## The END TURN result after playing `a` with the current soak / SET choice (WavesForecast.end_after_play): what the
+## hover / armed readout shows next to the play's own effect.
+func end_after(a: WavesAction) -> Dictionary:
+	return WavesForecast.end_after_play(session.state, rules, a, end_soak, end_set)
+
+
+## The hover line of a card with several targets: the END TURN HP over its targets.
+func _range_text(kind: StringName, acts: Array[WavesAction]) -> String:
+	var lo := 1 << 30
+	var hi := -(1 << 30)
+	for a in acts:
+		var lost: int = end_after(a)["end"]["run_hp_lost"]
+		lo = mini(lo, lost)
+		hi = maxi(hi, lost)
+	var span := "-%d" % lo if lo == hi else "-%d .. -%d" % [lo, hi]
+	return "%s\n%s\n%s %s" % [WavesHand.card_name(kind), tr("Pick a target (%d).") % acts.size(), tr("END TURN after this: HP"), span]
 
 
 func _end_text(a: WavesAction, pv: Dictionary) -> String:
@@ -649,10 +786,22 @@ func _end_text(a: WavesAction, pv: Dictionary) -> String:
 	return "%s\n%s%s" % [tr("END TURN preview"), _end_label(a, pv), status]
 
 
-func _play_text(a: WavesAction, pv: Dictionary) -> String:
+## The readout of a card play (R9 B3): its own effect, then the END TURN result after it (HP, slices, kills; against
+## the END TURN now), then the slices that END TURN would break (also ghosted on the wheel).
+func _play_text(a: WavesAction, pv: Dictionary, chain: Dictionary) -> String:
 	var refund := "  " + tr("kill refund +1 RAM") if pv["refund"] else ""
-	return "%s\n%s %d   %s -%d   %s %d%s" % [describe(a), tr("RAM left"), pv["ram"], tr("run HP"), pv["run_hp_lost"],
-		tr("dealt"), pv["dealt"], refund]
+	var e: Dictionary = chain["end"]
+	var n: Dictionary = chain["now"]
+	var line := "%s\n%s %d   %s -%d   %s %d%s\n%s %s -%d (%s -%d)  %s -%d  %s %d  %s %d" % [describe(a), tr("RAM left"),
+		pv["ram"], tr("run HP"), pv["run_hp_lost"], tr("dealt"), pv["dealt"], refund, tr("END TURN after this:"),
+		tr("HP"), e["run_hp_lost"], tr("now"), n["run_hp_lost"], tr("slices"), e["slice_pips_lost"], tr("dealt"),
+		e["dealt"], tr("kills"), e["kills"]]
+	if not chain["broken"].is_empty():
+		var names := PackedStringArray()
+		for i in chain["broken"]:
+			names.append(slice_name(i))
+		line += "\n%s %s" % [tr("Breaks:"), ", ".join(names)]
+	return line
 
 
 func _unit_info(uid: int) -> String:
