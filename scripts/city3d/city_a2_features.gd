@@ -457,7 +457,7 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 		if not one_way and ctx.covered((a + b) * 0.5, lifts[k], seed_id):
 			length += seg
 			continue  # under an upper deck: no rail, no cars
-		if cfg.hwy_rail_gain > 0.0:
+		if cfg.hwy_rail_gain > 0.0 and not one_way:  # round 42: a ramp stub has no colour rail (the rails merged into flat coloured rectangles)
 			# Round 28: a colour rail along both deck edges, one colour per highway (a hash of its seed id).
 			var rc: Color = cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()] * cfg.hwy_rail_gain
 			rc.a = 1.0

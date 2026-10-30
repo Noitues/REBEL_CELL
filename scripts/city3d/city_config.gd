@@ -503,6 +503,8 @@ extends Resource
 @export var plan_ramp_dedup_m: float = 120.0
 @export var ramp_road_only: bool = true
 @export var road_deck_offset_bu: float = 12.0
+## Round 42: the deck underside is this many BU under its walking surface (the clearance audit).
+@export var deck_thick_bu: float = 1.0
 ## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
 @export var district_tints: Dictionary = {"halcyon": Color(0.20, 0.62, 0.66), "meridian": Color(0.72, 0.42, 0.24), "orbital": Color(0.26, 0.36, 0.95), "rebel_cell": Color(0.70, 0.22, 0.60), "": Color(0.45, 0.35, 0.80)}
 @export var district_tint_k: float = 0.5
@@ -703,6 +705,8 @@ extends Resource
 ## where the park ends, and its noise (x the scale on lot points, y how far a cell's hash breaks the park's edge).
 @export var park_lawn_div: int = 4
 @export var park_lawn_b: Color = Color(0.10, 0.42, 0.08)
+## Round 42: the least lawn share of a park lot's corners (1 = all lawn; the edge fade made grey diamonds).
+@export var park_lawn_floor: float = 0.9
 @export var park_edge: Color = Color(0.15, 0.16, 0.14)
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
@@ -1057,6 +1061,8 @@ extends Resource
 @export var r6_avenue_core_cap: float = 1.05
 ## Round 36: pieces per lot along an avenue (the band follows the ground) and its lift over the highest ground under it (BU).
 @export var r6_avenue_sub: int = 4
+## Round 42: a street lot with traffic of at least this share of the busiest is an arterial: its avenue strip needs no buildings beside it and bridges open stretches (water, parks and highway zones still stop it).
+@export var r6_arterial_frac: float = 0.6
 @export var r6_avenue_lift: float = 0.3
 @export var r6_avenue_palette: Array[Color] = [Color(0.05, 1.0, 0.25), Color(0.0, 0.8, 1.0), Color(0.30, 0.22, 1.0), Color(1.0, 0.6, 0.0)]
 @export var r6_avenue_core_gain: float = 1.0

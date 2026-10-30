@@ -95,3 +95,57 @@ static func skip_sizes(cfg: CityConfig, m: CityModel) -> Dictionary:
 	if cfg.pocket_park_count > 0 and m.terrain != null:
 		pockets = CitySolacePockets.select(cfg, m).size()
 	return {"wall_skip": skip.size(), "pockets": pockets}
+
+
+## Round 42 (ART CALL 43): the 3D clearance audit. For every highway deck (ring, motorway, truck road and the wall routes drawn as highways), samples the deck centre line every `step_bu` BU and returns the buildings whose footprint contains the sample's xz and whose top is above the deck's underside (`deck_y - cfg.deck_thick_bu`): [{"prism": index, "key", "x", "z", "deck_y", "top", "road"}]. Pure and read-only.
+static func deck_clearance(cfg: CityConfig, plan: CityPlan, prisms: Array[Dictionary], step_bu: float = 3.0, margin: float = 0.0, side_bu: float = 0.0) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if plan.a2 == null or plan.terrain == null:
+		return out
+	var ctx := CityA2Features._Ctx.new(cfg, plan)
+	# Prism footprints in a coarse grid of lot cells for a fast lookup.
+	var grid := {}
+	for n in prisms.size():
+		var poly: PackedVector2Array = prisms[n]["poly"]
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for p in poly:
+			lo = lo.min(p)
+			hi = hi.max(p)
+		for gx in range(floori(lo.x / 24.0), floori(hi.x / 24.0) + 1):
+			for gy in range(floori(lo.y / 24.0), floori(hi.y / 24.0) + 1):
+				var k := Vector2i(gx, gy)
+				if not grid.has(k):
+					grid[k] = []
+				(grid[k] as Array).append(n)
+	var roads: Array = CityA2Features.highway_roads(ctx).duplicate()
+	if cfg.a2_walls_draw:
+		for wid: StringName in plan.a2.a2.walls:
+			if wid != &"solace":
+				roads.append({"id": wid, "pl": plan.a2.a2.walls[wid]["wall"], "lift": cfg.a2_wall_hwy_lift, "cls": &"truck"})
+	for r: Dictionary in roads:
+		var pl: PackedVector2Array = r["pl"]
+		var lift: float = r["lift"]
+		var half := maxf(float(cfg.a2_road_width.get(r["cls"], 5.0)) * 0.5, cfg.a2_road_min_half_bu)
+		for k in pl.size() - 1:
+			var a := pl[k]
+			var b := pl[k + 1]
+			var seg := ctx.bu(a.distance_to(b))
+			var steps := maxi(int(seg / step_bu), 1)
+			var dir := (b - a).normalized()
+			var nrm := Vector2(-dir.y, dir.x)
+			for s in steps + 1:
+				for off_k in [-1.0 - side_bu / half, -1.0, 0.0, 1.0, 1.0 + side_bu / half]:
+					var m := a.lerp(b, float(s) / float(steps)) + nrm * ctx.metres(half * off_k)
+					var w := ctx.at(m, lift)
+					var gk := Vector2i(floori(w.x / 24.0), floori(w.z / 24.0))
+					if not grid.has(gk):
+						continue
+					for n: int in grid[gk]:
+						var pr := prisms[n]
+						var top := float(pr["y0"]) + float(pr["h"])
+						if top <= w.y - cfg.deck_thick_bu + margin:
+							continue
+						if Geometry2D.is_point_in_polygon(Vector2(w.x, w.z), pr["poly"]):
+							out.append({"prism": n, "key": int(pr["key"]), "x": w.x, "z": w.z, "deck_y": w.y, "top": top, "road": r["id"]})
+	return out

@@ -1875,12 +1875,32 @@ func _build_park_dress(m: CityModel) -> void:
 		var park_set := {}
 		for pl9 in park_list:
 			park_set[pl9] = true
-		for pz9: Dictionary in m.plazas:
-			street_set[pz9["lot"]] = true
 		var plan9 := CityPlan.for_seed(m.city_seed)
 		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
-		var bare := CityApronDress.bare_lots(cfg.city_rect, ctx["built"], street_set, park_set, ctx["zone"], is_w)
-		var ap := CityApronDress.plan(cfg, m.city_seed, cfg.city_rect, bare)
+		var tall_built := {}
+		for n10 in m.prisms.size():
+			var pr9: Dictionary = m.prisms[n10]
+			if wall_skip.has(n10) or _in_cleared(pr9["centre"]) or (pocket_lots.has((pr9["cell"] as Rect2i).position) and (pr9["cell"] as Rect2i).size == Vector2i.ONE):
+				continue  # round 42: a building the view does not draw leaves a bare lot
+			if float(pr9["h"]) >= 2.5:
+				var bc9: Rect2i = pr9["cell"]
+				for yy9 in range(bc9.position.y, bc9.end.y):
+					for xx9 in range(bc9.position.x, bc9.end.x):
+						tall_built[Vector2i(xx9, yy9)] = true
+		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
+		var live_streets := {}
+		for sl9: Vector2i in street_set:
+			var nn9 := 0
+			for d9 in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if street_set.has(sl9 + d9):
+					nn9 += 1
+			if nn9 >= 1:
+				live_streets[sl9] = true
+		var bare := CityApronDress.bare_lots(cfg.city_rect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
+		for bl: Vector2i in bare:
+			if (ctx["zone"] as Dictionary).has(bl):
+				CityParkDress.no_tree[bl] = true  # lawn, no trees, under and beside the decks
+		var ap := CityApronDress.plan(cfg, m.city_seed, cfg.city_rect, bare, ctx["zone"])
 		var lots_l: Array[Vector2i] = []
 		lots_l.append_array(ap["lawn_lots"])
 		lots_l.append_array(ap["tree_lots"])

@@ -21,7 +21,7 @@ static func edge_dist(rect: Rect2i, l: Vector2i) -> int:
 
 
 ## The plan: {"quay": Array[PackedVector2Array] (promenade centre lines, lot points), "tree_lots": Array[Vector2i], "lawn_lots": Array[Vector2i] (lawn + clumps), "boxes": Array[Dictionary {"lot", "h", "col"}], "lamps": Array[Vector2]}.
-static func plan(cfg: CityConfig, city_seed: int, rect: Rect2i, bare: Dictionary) -> Dictionary:
+static func plan(cfg: CityConfig, city_seed: int, rect: Rect2i, bare: Dictionary, zone: Dictionary = {}) -> Dictionary:
 	var quay: Array[PackedVector2Array] = []
 	var tree_lots: Array[Vector2i] = []
 	var lawn: Array[Vector2i] = []
@@ -44,7 +44,7 @@ static func plan(cfg: CityConfig, city_seed: int, rect: Rect2i, bare: Dictionary
 				lamps.append(c)
 		elif d == 1:
 			tree_lots.append(l)
-		elif h < cfg.apron_warehouse_share:
+		elif h < cfg.apron_warehouse_share and not zone.has(l):
 			boxes.append({"lot": l, "h": lerpf(3.0, 6.5, CityMeshKit.hash01(l.x, l.y, 9802)), "col": h})
 		else:
 			lawn.append(l)

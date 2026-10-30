@@ -105,7 +105,7 @@ static func _lawn(cfg: CityConfig, is_park: Dictionary, terrain: CityA2Terrain, 
 	var h := CityMeshKit.hash01(SEED_PICK + 9, floori(at.x * 3.0), floori(at.y * 3.0))
 	var s := smoothstep(0.15, 0.85, f + (h - 0.5) * cfg.park_lawn_noise.y)
 	var lawn := cfg.park_lawn.lerp(cfg.park_lawn_b, clampf(n * 1.4 - 0.2, 0.0, 1.0))
-	return cfg.park_edge.lerp(lawn, s)
+	return cfg.park_edge.lerp(lawn, maxf(s, cfg.park_lawn_floor))  # round 42: no grey diamonds at the lawn's edge
 
 
 ## A low cone-dome of radius `w` (BU) and height `h` at `base` (a ring of DOME_SIDES faces to an apex).
