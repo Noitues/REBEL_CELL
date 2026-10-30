@@ -35,6 +35,14 @@ uniform vec4 ink_keep = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float ink_keep_feather = 24.0;
 uniform float ortho = 440.0;
 uniform float cam_distance = 2600.0;
+// ART zoom rules (docs ZOOM_RULES.md 4.1, 4.4): zr_on 0 = the shader as before. Above 0: the sky gradient where no geometry is, and the distance fog curve f(d) = 1 - exp(-(d / D)^p) on geometry.
+uniform float zr_on = 0.0;
+uniform vec3 zr_sky_zenith = vec3(0.10, 0.05, 0.16);
+uniform vec3 zr_sky_mid = vec3(0.17, 0.07, 0.20);
+uniform vec3 zr_sky_horizon = vec3(0.35, 0.16, 0.31);
+uniform vec3 zr_fog_col = vec3(0.23, 0.12, 0.33);
+uniform vec4 zr_fog = vec4(130.0, 1.4, 0.9, 15.0);   // D (BU), exponent, clamp, height (BU) the fog colour turns to the sky colour over
+uniform vec2 zr_k = vec2(0.0, 0.0);                    // x sky visibility, y fog visibility
 uniform float grime = 0.15;
 uniform float spill = 0.5;
 uniform float bloom = 0.75;
@@ -445,7 +453,22 @@ void fragment() {
 			img = mix(img, fog_color + b3 * 1.2, fa);
 		}
 		float far = pow(clamp((dep - 0.05 * ortho) / (1.2 * ortho), 0.0, 1.0), 1.2);
-		img = mix(img, haze_color, far * haze_k);
+		img = mix(img, haze_color, far * haze_k * (1.0 - zr_on * zr_k.y));
+		if (zr_on > 0.0 && (zr_k.x > 0.0 || zr_k.y > 0.0)) {
+			float zdr = texture(depth_tex, uv).r;
+			vec3 zdir = normalize((INV_VIEW_MATRIX * vec4(vp, 0.0)).xyz);
+			vec3 zwp = (INV_VIEW_MATRIX * vec4(vp, 1.0)).xyz;
+			float zel = clamp(zdir.y / 0.6, 0.0, 1.0);
+			vec3 zsky = mix(zr_sky_horizon, zr_sky_mid, smoothstep(0.0, 0.25, zel));
+			zsky = mix(zsky, zr_sky_zenith, smoothstep(0.2, 1.0, zel));
+			if (zdr < 0.00001) {
+				img = mix(img, zsky, zr_k.x);
+			} else {
+				float zf = min(1.0 - exp(-pow(length(vp) / zr_fog.x, zr_fog.y)), zr_fog.z) * zr_k.y;
+				vec3 zfc = mix(zr_fog_col, zr_sky_mid, smoothstep(0.0, zr_fog.w * 2.0, zwp.y));
+				img = mix(img, zfc, zf);
+			}
+		}
 		if (rain_on && g1_level == 0) {
 			vec2 r = sp2;
 			r.x -= r.y * 0.2;

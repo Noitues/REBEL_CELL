@@ -38,6 +38,12 @@ var _frames := 400
 var _path := 0
 var _hq: Control = null
 var _plan: CityIsoCamera = null
+var _zr := false
+var _front := Vector2(-37.0, -23.0)
+var _look := "S"
+var _dolly := 0
+var _probe := false
+var _freeze := false
 
 
 func _ready() -> void:
@@ -58,6 +64,19 @@ func _ready() -> void:
 			_frames = int(a.trim_prefix("--frames="))
 		elif a.begins_with("--path="):
 			_path = int(a.trim_prefix("--path="))
+		elif a == "--zr":
+			_zr = true
+		elif a.begins_with("--front="):
+			var fp := a.trim_prefix("--front=").split(",")
+			_front = Vector2(float(fp[0]), float(fp[1]))
+		elif a.begins_with("--look="):
+			_look = a.trim_prefix("--look=")
+		elif a.begins_with("--dolly="):
+			_dolly = int(a.trim_prefix("--dolly="))
+		elif a == "--freeze":
+			_freeze = true
+		elif a == "--probe":
+			_probe = true
 		elif a == "--perf":
 			_perf = true
 		elif a.begins_with("--set="):
@@ -66,7 +85,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.path = "user://nr_zoom_settings.json"
 	Settings.reduce_effects = false
-	Settings.reduce_motion = false
+	Settings.reduce_motion = _freeze
 	SaveService.save_dir = "user://saves/nr_zoom"
 	RunManager.save_slot = "gut_nr_zoom"
 	RunManager.scene_switching_enabled = false
@@ -144,6 +163,8 @@ func _run() -> void:
 	for c in hidden:
 		c.visible = false
 	var v: CityView3D = city.view3d
+	if _freeze:
+		v.post_material().set_shader_parameter("time_scale", 0.0)
 	var net := v.layer(&"network")
 	if net != null:
 		net.visible = false
@@ -155,7 +176,12 @@ func _run() -> void:
 	iso.ortho = iso.ortho / ZOOM
 	_plan = iso
 	print("NRZOOM plan ortho=%s target=%s lod=%s" % [iso.ortho, iso.target, v.building_lod])
-	if _path > 0:
+	if _probe:
+		_dump(v)
+		_scan2(v)
+	elif _dolly > 0:
+		await _run_dolly(v)
+	elif _path > 0:
 		await _run_path(v)
 	elif _perf:
 		await _run_perf(v)
@@ -176,6 +202,10 @@ func _run() -> void:
 
 ## Hook for the view-only detail layers (CityView3D.set_zoom_layers; absent on the base).
 func _set_layers(v: CityView3D, on: bool) -> void:
+	if v.has_method(&"set_zoom_rules"):
+		v.call(&"set_zoom_rules", on and _zr)
+	if _zr:
+		return
 	if v.has_method(&"set_zoom_layers"):
 		v.call(&"set_zoom_layers", on)
 	elif on:
@@ -183,7 +213,12 @@ func _set_layers(v: CityView3D, on: bool) -> void:
 
 
 func _report(v: CityView3D, st: int) -> void:
+	if v.zoom_street != null:
+		print("NRZOOM zr band=%d classes=%d hidden=%d flat=%d melt=%.2f chunks=%d eye=%s" % [v.zoom_street.band, v.zoom_street.classes.size(), v.zr_hidden.size(), v.zr_flat.size(), v.zoom_street.melt, v.chunks_built(), str(v.iso.eye())])
+		print("NRZOOM neon screens=%d dropped=%d dress_quads=%d road_lots=%d streaks=%d" % [v.zoom_street.neon_screens, v.zoom_street.neon_dropped, v.zoom_street.child_quads(), v.zoom_street.child_lots(), v.zoom_street.child_streaks()])
 	var i := v.iso
+	var pj := v.camera.get_camera_projection()
+	print("NRZOOM proj P00=%.3f P11=%.3f Pz_x=%.3f Pz_y=%.3f near=%.3f size=%.3f off=%s mode=%d" % [pj.x.x, pj.y.y, pj.z.x, pj.z.y, v.camera.near, v.camera.size, str(v.camera.frustum_offset), v.camera.projection])
 	print("NRZOOM stage=%d ortho=%.1f fov=%.1f yaw=%.1f pitch=%.1f eye=%s lod=%d band=%d bu_per_px=%.4f" % [st, i.ortho, i.fov_deg, i.yaw_deg, i.pitch_deg, i.eye(), v.building_lod, v.band, i.bu_per_px()])
 
 
@@ -202,6 +237,8 @@ func stage_cam(v: CityView3D, st: int) -> CityIsoCamera:
 		c.target = blockw
 		c.target.y = 0.0
 		return c
+	if _zr and st >= 4:
+		return zr_stage_cam(v, st)
 	if st == 4:
 		return _persp(v, NEAR_EYE, NEAR_YAW, NEAR_PITCH, STREET_FOV)
 	return _persp(v, STREET_EYE, STREET_YAW, STREET_PITCH, STREET_FOV)
@@ -330,3 +367,122 @@ func _modes() -> Array[String]:
 	else:
 		m.append(_layers)
 	return m
+
+
+## The lot -> look vector table for --look=N|S|E|W (world X/Z; lot y is world Z).
+func _look_vec() -> Vector2:
+	match _look:
+		"N":
+			return Vector2(0.0, -1.0)
+		"E":
+			return Vector2(1.0, 0.0)
+		"W":
+			return Vector2(-1.0, 0.0)
+	return Vector2(0.0, 1.0)
+
+
+## The final street camera (CityZoomRules.street_cam) at --front=lotx,loty looking --look=.
+func street_final(v: CityView3D) -> CityIsoCamera:
+	var g := v.model.ground_at(_front)
+	var fw := v.lot_world(_front, g)
+	var cfg := v.cfg
+	var cam := CityZoomRules.street_cam(cfg, fw, _look_vec(), _plan.viewport)
+	var e := cam.eye()
+	var ge := v.model.ground_at(CityIsoCamera.world_to_lot(cfg, e))
+	cam.target.y += (ge + cfg.zr_eye_bu) - e.y
+	print("NRZOOM street ground front=%.2f eye=%.2f" % [g, ge])
+	return cam
+
+
+## Stage 4 under the rules: the dolly zoom caught at the Near-street band; stage 5: the final street camera.
+func zr_stage_cam(v: CityView3D, st: int) -> CityIsoCamera:
+	var fin := street_final(v)
+	if st == 5:
+		return fin
+	var c3 := stage_cam(v, 3)
+	return CityZoomRules.dolly_cam(v.cfg, c3, fin, 0.45)
+
+
+## The dolly as N frames (jpg) from the district camera to the street camera.
+func _run_dolly(v: CityView3D) -> void:
+	_set_layers(v, true)
+	var fin := street_final(v)
+	var c3 := stage_cam(v, 3)
+	await _settle(30)
+	for f in _dolly:
+		var t := float(f) / float(maxi(_dolly - 1, 1))
+		var cam: CityIsoCamera
+		if t < 0.25:
+			var k := smoothstep(0.0, 1.0, t / 0.25)
+			var c1 := stage_cam(v, 1)
+			cam = c1.copy()
+			cam.ortho = exp(lerpf(log(c1.ortho), log(c3.ortho), k))
+			cam.target = c1.target.lerp(c3.target, k)
+		else:
+			cam = CityZoomRules.dolly_cam(v.cfg, c3, fin, (t - 0.25) / 0.75)
+		v.set_iso(cam)
+		await _settle(4)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(_out.path_join("dolly_%03d.jpg" % f), 0.88)
+		if f % 10 == 0:
+			print("NRZOOM dolly %d ppb=%.1f band=%d" % [f, CityZoomLayers.focus_ppb(v.iso), v.zoom_street.band if v.zoom_street != null else -1])
+
+
+## Prints the prisms round the block (lot cell, key, height) to choose a frontage.
+func _dump(v: CityView3D) -> void:
+	for pr: Dictionary in v.model.prisms:
+		var c: Vector2 = pr["centre"]
+		var lot := CityIsoCamera.world_to_lot(v.cfg, Vector3(c.x, 0.0, c.y))
+		if absf(lot.x - BLOCK_LOT.x) < 14.0 and absf(lot.y - BLOCK_LOT.y) < 8.0:
+			print("PRISM lot=(%.1f,%.1f) key=%d h=%.1f y0=%.1f hq=%s" % [lot.x, lot.y, int(pr["key"]), float(pr["h"]), float(pr["y0"]), str(pr.get("hq", false))])
+	for st in v.model.streets:
+		var l: Vector2i = st["lot"]
+		if absf(float(l.x) - BLOCK_LOT.x) < 14.0 and absf(float(l.y) - BLOCK_LOT.y) < 8.0:
+			print("STREET lot=%s" % [str(l)])
+
+
+## --probe: the ground height at the frontage and at the eye for frontages along the street rows (to choose a flat street).
+func _scan(v: CityView3D) -> void:
+	var cfg := v.cfg
+	for fy in [-16.0, -18.0, -21.0, -22.0, -15.0]:
+		for fx in range(-50, -26, 2):
+			var f := Vector2(float(fx), fy)
+			var g := v.model.ground_at(f)
+			var fw := v.lot_world(f, g)
+			var lk := Vector2(0.0, -1.0) if fy in [-18.0, -22.0] else Vector2(0.0, 1.0)
+			var cam := CityZoomRules.street_cam(cfg, fw, lk, _plan.viewport)
+			var ge := v.model.ground_at(CityIsoCamera.world_to_lot(cfg, cam.eye()))
+			print("SCAN front=(%.0f,%.0f) look=%s g=%.2f eye_g=%.2f d=%.2f" % [f.x, f.y, "N" if lk.y < 0.0 else "S", g, ge, ge - g])
+
+
+## --probe: flat street frames anywhere near the block: |eye ground - frontage ground| small and a row of tall buildings across the frame; prints the best.
+func _scan2(v: CityView3D) -> void:
+	var cfg := v.cfg
+	var dirs := {"N": Vector2(0.0, -1.0), "S": Vector2(0.0, 1.0), "E": Vector2(1.0, 0.0), "W": Vector2(-1.0, 0.0)}
+	var rows: Array = []
+	for fy in range(-34, -6):
+		for fx in range(-62, -18):
+			for dn: String in dirs:
+				var lk: Vector2 = dirs[dn]
+				var f := Vector2(float(fx), float(fy))
+				var g := v.model.ground_at(f)
+				var fw := v.lot_world(f, g)
+				var cam := CityZoomRules.street_cam(cfg, fw, lk, _plan.viewport)
+				var ge := v.model.ground_at(CityIsoCamera.world_to_lot(cfg, cam.eye()))
+				if absf(ge - g) > 0.25:
+					continue
+				var cnt := 0
+				var tall := 0.0
+				var f2 := Vector2(fw.x, fw.z)
+				var ax := lk.orthogonal()
+				for pr: Dictionary in v.model.prisms:
+					var c: Vector2 = pr["centre"]
+					var s := (c - f2).dot(lk)
+					var a := (c - f2).dot(ax)
+					if s > 0.0 and s < 16.0 and absf(a) < 26.0 and float(pr["h"]) > 12.0:
+						cnt += 1
+						tall += minf(float(pr["h"]), 40.0)
+				rows.append([-tall, "SCAN2 front=%d,%d look=%s dg=%.2f frontage=%d tall=%.0f" % [fx, fy, dn, ge - g, cnt, tall]])
+	rows.sort()
+	for i in mini(rows.size(), 25):
+		print(rows[i][1])

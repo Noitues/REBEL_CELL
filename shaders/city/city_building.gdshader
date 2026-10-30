@@ -283,6 +283,8 @@ vec3 id_lin(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
+#include "res://shaders/city/zr_facade.gdshaderinc"
+
 void vertex() {
 	float taper = INSTANCE_CUSTOM.x;
 	if (CUSTOM0.w > 0.5) {
@@ -343,7 +345,7 @@ void fragment() {
 	int bits = iw >> 1;
 	float v_crest = float(iw & 1);
 	// Cut share, ghost code (16 - drawn Bayer levels), edge strength, dissolve share; none below look_blend > 0.
-	vec4 v_occ = look_blend > 0.0 ? vec4(float(bits & 511) / 511.0, float((bits >> 9) & 31), float((bits >> 14) & 7) / 7.0, float((bits >> 17) & 31) / 16.0) : vec4(0.0);
+	vec4 v_occ = (look_blend > 0.0 || zr_on > 0.5) ? vec4(float(bits & 511) / 511.0, float((bits >> 9) & 31), float((bits >> 14) & 7) / 7.0, float((bits >> 17) & 31) / 16.0) : vec4(0.0);
 	float zl = v_world.y - v_h0;
 	bool occ_cut = v_occ.x > 0.0;
 	bool ghosted = v_occ.y > 0.0;
@@ -442,6 +444,9 @@ void fragment() {
 	float zk = zl_on * smoothstep(zl_win_ppb.x, zl_win_ppb.y, zl_ppb);
 	float zcalm = zl_on * smoothstep(zl_win_ppb.x * 0.4, zl_win_ppb.y * 0.7, zl_ppb) * zl_win_calm;
 	float tone = mix(mix(tone_min, tone_max, fract(v_c0.x + seed * 7.13)), 1.0, look_blend);
+	float zrf = zr_on * smoothstep(zr_fade_facade.x, zr_fade_facade.y, zl_ppb);
+	bool zr_street = zr_on > 0.5 && zr_fac > 0.5 && zl_ppb >= zr_sub_ppb;
+	zcalm = max(zcalm, zrf);
 	tone = mix(tone, 1.0, zcalm);
 	bool roof = v_c0.y > 0.5;
 	vec3 body = COLOR.rgb;
@@ -530,7 +535,14 @@ void fragment() {
 				base = art_tint[art_i].rgb * 0.3;
 			}
 		}
-		if ((v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
+		bool zr_win = zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
+		if (zr_win) {
+			// ART zoom rules: the street-scale facade (subdivided cells, panel kinds, tone steps, floor lines, mechanical bands) and the corner neon.
+			float zal = dot(v_world - v_corner, v_edge / L);
+			zr_facade(base, em, zal, z, L, v_h, seed, v_corner, window_pitch, window_first, mix(window_share, win_share, look_blend), zrf, window_gain, neon_px);
+			em += zr_edge_neon(zal, L, z, v_h, seed, neon_px, zrf);
+		}
+		if (!zr_win && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
 			float nx = floor((L - 0.6) / window_pitch.x);

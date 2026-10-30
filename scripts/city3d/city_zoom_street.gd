@@ -1,0 +1,230 @@
+class_name CityZoomStreet
+extends Node3D
+## ART zoom rules (art/netrun-zoom round 1, docs ZOOM_RULES.md): the view node of the street-level rules. View only: it reads the model and the camera and writes shader uniforms,
+## per-instance occlusion state and its own child nodes (sky/haze/beams, street dressing, wet road). Built by CityView3D.set_zoom_rules; absent (and every uniform 0) when the switch is off.
+## The City band is the r43 pixels: every effect gates on the focus ppb through CityZoomRules, and nothing is built below the District band.
+
+var _view: CityView3D = null
+var _cfg: CityConfig = null
+var _band_tracker: int = 0
+var _band_t: float = -10.0
+var _applied_w: Dictionary = {}  # prism index -> packed w last written
+var _hosts: Dictionary = {}
+var _last_key: String = ""
+var _skip_hidden: Dictionary = {}
+var _skip_flat: Dictionary = {}
+var _children: Array = []
+## The current band (hysteresis and dwell applied), the last classification and the last melt amount (tests, notes).
+var band: int = 0
+var classes: Dictionary = {}
+var melt: float = 0.0
+var rebuilds: int = 0
+## Screens the hero rule dropped from the last neon build, and the screens it saw (tests, notes).
+var neon_dropped: int = 0
+var neon_screens: int = 0
+
+
+## Binds the view and the config.
+func setup(view: CityView3D) -> void:
+	_view = view
+	_cfg = view.cfg
+	name = "ZoomStreet"
+	apply_building_uniforms(view.building_material(), _cfg, true)
+	for ctor: Callable in [CityZoomSky.new, CityZoomDress.new, CityZoomRoad.new]:
+		var n: Node = ctor.call()
+		add_child(n)
+		n.call(&"setup", view)
+		_children.append(n)
+
+
+## The street-facade uniforms of a building material from `cfg` (the switch `on`).
+static func apply_building_uniforms(mat: ShaderMaterial, cfg: CityConfig, on: bool) -> void:
+	if mat == null:
+		return
+	mat.set_shader_parameter(&"zr_on", 1.0 if on else 0.0)
+	mat.set_shader_parameter(&"zr_fac", 1.0 if cfg.zr_facade_on else 0.0)
+	if not on:
+		return
+	mat.set_shader_parameter(&"zr_sub_ppb", cfg.zr_band_edges.y * 1.25)
+	mat.set_shader_parameter(&"zr_fade_facade", cfg.zr_fade_facade)
+	mat.set_shader_parameter(&"zr_tone_h", cfg.zr_tone_h_bu)
+	mat.set_shader_parameter(&"zr_tone_k", cfg.zr_tone_k)
+	mat.set_shader_parameter(&"zr_mech", cfg.zr_mech_every_bu)
+	mat.set_shader_parameter(&"zr_lit_zone", cfg.zr_lit_zone)
+	mat.set_shader_parameter(&"zr_kinds", cfg.zr_panel_kinds)
+	mat.set_shader_parameter(&"zr_ribbon_every", float(cfg.zr_ribbon_every))
+	mat.set_shader_parameter(&"zr_neon_share", cfg.zr_neon_share)
+
+
+## The frontage the rules look at for camera `cam`: the point on the ground where the optical axis' horizontal line ends (world) and the unit look direction (X/Z).
+static func frontage_of(cam: CityIsoCamera, ground_y: float) -> Dictionary:
+	var f := cam.forward()
+	var l := Vector2(f.x, f.z)
+	l = l.normalized() if l.length() > 0.001 else Vector2(1.0, 0.0)
+	var d := cam.eye_distance()
+	var e := cam.eye()
+	return {"focus": Vector3(e.x + l.x * d, ground_y, e.z + l.y * d), "look": l}
+
+
+## Called by the view on every camera change.
+func sync(cam: CityIsoCamera) -> void:
+	var ppb := CityZoomLayers.focus_ppb(cam)
+	var now := Time.get_ticks_msec() / 1000.0
+	var nb := CityZoomRules.band_next(_cfg, _band_tracker, ppb)
+	if nb != _band_tracker and CityZoomRules.dwell_ok(_cfg, now - _band_t):
+		_band_tracker = nb
+		_band_t = now
+	band = _band_tracker
+	_post(cam, ppb)
+	_occluders(cam, ppb)
+	for c: Node in _children:
+		c.call(&"sync", cam, ppb)
+
+
+func _post(cam: CityIsoCamera, ppb: float) -> void:
+	var p := _view.post_material()
+	if p == null:
+		return
+	var on := cam.perspective() and ppb >= _cfg.zr_band_edges.y * (1.0 - _cfg.zr_fade_zone)
+	p.set_shader_parameter(&"zr_on", 1.0 if on else 0.0)
+	var gm := _view.ground_material()
+	if gm != null:
+		var e := cam.eye()
+		gm.set_shader_parameter(&"zr_clear", Vector4(e.x, e.z, cam.eye_distance() * 1.0, 1.0 if (on and CityZoomOcclude.amount(_cfg, ppb) > 0.5) else 0.0))
+	if not on:
+		p.set_shader_parameter(&"zr_k", Vector2.ZERO)
+		return
+	p.set_shader_parameter(&"zr_k", Vector2(CityZoomRules.sky_k(_cfg, ppb, cam.pitch_deg), CityZoomRules.fade(_cfg.zr_fade_sky, ppb)))
+	p.set_shader_parameter(&"zr_sky_zenith", Vector3(_cfg.zr_sky_zenith.r, _cfg.zr_sky_zenith.g, _cfg.zr_sky_zenith.b))
+	p.set_shader_parameter(&"zr_sky_mid", Vector3(_cfg.zr_sky_mid.r, _cfg.zr_sky_mid.g, _cfg.zr_sky_mid.b))
+	p.set_shader_parameter(&"zr_sky_horizon", Vector3(_cfg.zr_sky_horizon.r, _cfg.zr_sky_horizon.g, _cfg.zr_sky_horizon.b))
+	p.set_shader_parameter(&"zr_fog_col", Vector3(_cfg.zr_fog_color.r, _cfg.zr_fog_color.g, _cfg.zr_fog_color.b))
+	p.set_shader_parameter(&"zr_fog", Vector4(_cfg.zr_fog_d_bu, _cfg.zr_fog_pow, _cfg.zr_fog_max, _cfg.zr_fog_sky_h_bu))
+
+
+## Hide / flatten the occluders for `cam` (docs 5.2): the classification is recomputed when the pose changes by a half BU or a degree; the melt amount follows the focus ppb.
+func _occluders(cam: CityIsoCamera, ppb: float) -> void:
+	var m := _view.model
+	if m == null or not cam.perspective():
+		_apply({}, 0.0)
+		return
+	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
+	if amt <= 0.0:
+		_apply({}, 0.0)
+		return
+	var e := cam.eye()
+	var key := "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
+	if key != _last_key:
+		_last_key = key
+		var fr := frontage_of(cam, 0.0)
+		var fl := CityIsoCamera.world_to_lot(_cfg, fr["focus"])
+		fr["focus"].y = m.ground_at(fl)
+		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg)
+	_apply(classes, amt)
+
+
+func _apply(cl: Dictionary, amt: float) -> void:
+	melt = amt
+	var q := roundf(amt * 16.0) / 16.0
+	var w_new := {}
+	var hidden := {}
+	var flat := {}
+	for n: int in cl:
+		var c: Dictionary = cl[n]
+		var t: int = c["treat"]
+		if t == CityZoomOcclude.Treat.KEEP:
+			continue
+		w_new[n] = CityZoomOcclude.packed_w(_cfg, _view.model.prisms[n], t, q)
+		if q >= 1.0:
+			if t == CityZoomOcclude.Treat.HIDE:
+				hidden[n] = true
+			else:
+				flat[n] = true
+	for n: int in _applied_w.keys():
+		if not w_new.has(n):
+			_view.set_prism_w(n, 0.0)
+			_applied_w.erase(n)
+	for n: int in w_new:
+		if not _applied_w.has(n) or float(_applied_w[n]) != float(w_new[n]):
+			_view.set_prism_w(n, float(w_new[n]))
+			_applied_w[n] = w_new[n]
+	if hidden.size() != _skip_hidden.size() or flat.size() != _skip_flat.size() or not _same(hidden, _skip_hidden) or not _same(flat, _skip_flat):
+		_skip_hidden = hidden
+		_skip_flat = flat
+		rebuilds += 1
+		_view.zr_set_skip(hidden, flat)
+
+
+static func _same(a: Dictionary, b: Dictionary) -> bool:
+	for k in a:
+		if not b.has(k):
+			return false
+	return true
+
+
+## Restores every building this node touched (the switch went off).
+func release() -> void:
+	for n: int in _applied_w.keys():
+		_view.set_prism_w(n, 0.0)
+	_applied_w.clear()
+	_view.zr_set_skip({}, {})
+	var gm := _view.ground_material()
+	if gm != null:
+		gm.set_shader_parameter(&"zr_clear", Vector4())
+
+
+## docs 2.1.5: at the street camera the existing ad screens obey the sign hierarchy: at most ONE hero screen per frame and its projected area at most zr_hero_cap of the frame; the others
+## (and any screen over the cap) are dropped from the neon mesh. Pure function of the quads and the camera; the quads keep their order.
+func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
+	var cam := _view.iso
+	if cam == null or not cam.perspective() or CityZoomOcclude.amount(_cfg, CityZoomLayers.focus_ppb(cam)) < 1.0:
+		return quads
+	var screens: Array = []
+	for i in quads.size():
+		var q: Dictionary = quads[i]
+		var cat := String(q.get("cat", ""))
+		if cat in ["roof_screen", "holo", "holo_beam", "roof_logo", "screen"]:
+			screens.append([-screen_area(cam, q), i])
+	screens.sort()
+	neon_screens = screens.size()
+	var keep := {}
+	for s: Array in screens:
+		var area := -float(s[0])
+		if area <= _cfg.zr_hero_cap and keep.is_empty():
+			keep[int(s[1])] = true
+	var out: Array[Dictionary] = []
+	for i in quads.size():
+		var cat := String(quads[i].get("cat", ""))
+		if cat in ["roof_screen", "holo", "holo_beam", "roof_logo", "screen"] and not keep.has(i):
+			continue
+		out.append(quads[i])
+	neon_dropped = quads.size() - out.size()
+	return out
+
+
+## The projected area of a quad as a share of the frame (bounding box of the four corners, 0 when any corner is behind the eye).
+static func screen_area(cam: CityIsoCamera, q: Dictionary) -> float:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p: Vector3 in q["pts"]:
+		var s := cam.project(p)
+		if s == Vector2.INF:
+			return 0.0
+		lo = lo.min(s)
+		hi = hi.max(s)
+	var w := clampf(hi.x, 0.0, cam.viewport.x) - clampf(lo.x, 0.0, cam.viewport.x)
+	var h := clampf(hi.y, 0.0, cam.viewport.y) - clampf(lo.y, 0.0, cam.viewport.y)
+	return maxf(w, 0.0) * maxf(h, 0.0) / (cam.viewport.x * cam.viewport.y)
+
+
+## Counters of the child layers (tests and notes).
+func child_quads() -> int:
+	return int(_children[1].quad_count) if _children.size() > 1 else 0
+
+
+func child_lots() -> int:
+	return int(_children[2].rebuilds) if _children.size() > 2 else 0
+
+
+func child_streaks() -> int:
+	return int(_children[2].streak_count) if _children.size() > 2 else 0

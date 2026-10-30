@@ -1462,6 +1462,121 @@ extends Resource
 ## Ink width in perspective views under the layers, as a factor on r6_ink_width (the ortho formula 0.6 + 160 / ortho over-thickens a low camera).
 @export var zl_ink_persp: float = 1.6
 
+## ART switch 2 (art/netrun-zoom round 1, docs ZOOM_RULES.md): the street-level zoom RULES, view only, OFF by default. With it off every view (and the City band of a view with it on) is the r43 pixels.
+## Bands by focus ppb (px per BU at a 1080 px viewport): CITY < x, DISTRICT < y, NEAR < z, STREET < w, else CLOSE. Cross-fade zone = +-20% of an edge.
+@export var zoom_rules_on: bool = false
+@export var zr_band_edges: Vector4 = Vector4(8.0, 16.0, 28.0, 56.0)
+@export var zr_fade_zone: float = 0.2
+## Hysteresis on the way out (share of the edge) and the least dwell (s) before a band may change again.
+@export var zr_hyst_out: float = 0.12
+@export var zr_dwell_s: float = 0.5
+## The final street camera: vertical fov (deg), eye height (BU), horizon as a share of the frame height from the top, near plane (BU), the ppb wanted at the far frontage.
+@export var zr_fov: float = 40.0
+@export var zr_eye_bu: float = 2.0
+@export var zr_horizon: float = 0.74
+@export var zr_near: float = 0.25
+@export var zr_ppb_target: float = 38.0
+## The dolly: the perspective swap starts at this focus ppb with this fov (deg), the street pose is reached at zr_dolly_ppb.y.
+@export var zr_dolly_fov0: float = 8.0
+@export var zr_dolly_ppb: Vector2 = Vector2(13.0, 24.0)
+## Ink width in px at 1080p per band (city/district, near, street, close) and the r43 ink px it is measured against (r6_ink_width).
+@export var zr_ink_px: Vector4 = Vector4(2.0, 1.6, 1.4, 1.2)
+## Occluders: route window half length along the street (BU), hide distance from the eye (BU), corridor padding (BU), footprint share in the corridor that hides (else flattens), podium height (BU), the focus ppb range the hide/flatten melts over.
+@export var zr_window_bu: float = 30.0
+@export var zr_occ_on: bool = true
+## Per-item switches for the before / after sheets (all on by default): the facade grammar (item 4), the storefront band, signs and lamps (items 5, 7, 8), the wet road (item 6).
+@export var zr_facade_on: bool = true
+@export var zr_store_on: bool = true
+@export var zr_road_on: bool = true
+@export var zr_hide_dist_bu: float = 12.0
+@export var zr_corridor_pad_bu: float = 3.0
+@export var zr_hide_share: float = 0.25
+@export var zr_podium_bu: float = 4.0
+@export var zr_occ_ppb: Vector2 = Vector2(16.0, 26.0)
+## Lens clutter: suppress depth (BU), central frame share, height share, near distance (BU); push-aside central share.
+@export var zr_lens_depth_bu: float = 6.0
+@export var zr_lens_centre: float = 0.6
+@export var zr_lens_tall: float = 0.35
+@export var zr_lens_near_bu: float = 12.5
+@export var zr_lens_push: float = 0.4
+## Sky (3 stops), fade by ppb and pitch (deg), fog curve (D in BU, exponent, clamp), fog colour, horizon height tint.
+@export var zr_sky_zenith: Color = Color(0.102, 0.047, 0.157)
+@export var zr_sky_mid: Color = Color(0.173, 0.071, 0.2)
+@export var zr_sky_horizon: Color = Color(0.345, 0.161, 0.31)
+@export var zr_fade_sky: Vector2 = Vector2(16.0, 28.0)
+@export var zr_sky_pitch: Vector2 = Vector2(8.0, 40.0)
+@export var zr_fog_d_bu: float = 130.0
+@export var zr_fog_pow: float = 1.4
+@export var zr_fog_max: float = 0.9
+@export var zr_fog_color: Color = Color(0.231, 0.122, 0.333)
+@export var zr_fog_sky_h_bu: float = 15.0
+## Haze cards: distances (BU) behind the focus, height (BU), additive colour and gain.
+@export var zr_haze_d: PackedFloat32Array = PackedFloat32Array([30.0, 90.0, 225.0])
+@export var zr_haze_h_bu: float = 24.0
+@export var zr_haze_color: Color = Color(0.30, 0.12, 0.42)
+@export var zr_haze_gain: Vector3 = Vector3(0.10, 0.08, 0.06)
+## Ambient searchlights (not the Heat rig): count, colours, off-vertical range (deg), length and widths (BU), alpha, sway amplitude (deg) and period range (s).
+@export var zr_beam_count: int = 2
+@export var zr_beam_colors: Array[Color] = [Color(0.2, 0.9, 1.0), Color(1.0, 0.25, 0.65), Color(1.0, 0.95, 0.9)]
+@export var zr_beam_angle: Vector2 = Vector2(8.0, 20.0)
+@export var zr_beam_len_bu: float = 150.0
+@export var zr_beam_width_bu: Vector2 = Vector2(1.5, 10.0)
+@export var zr_beam_alpha: float = 0.5
+@export var zr_beam_sway: float = 6.0
+@export var zr_beam_period: Vector2 = Vector2(60.0, 90.0)
+## Facade grammar: wall tone steps by height (BU, share of the wall colour), the cell of the street-scale window module (BU), mechanical band period (BU) and height, lit share per zone.
+@export var zr_tone_h_bu: PackedFloat32Array = PackedFloat32Array([4.0, 9.0, 16.0, 24.0, 36.0])
+@export var zr_tone_k: PackedFloat32Array = PackedFloat32Array([1.0, 0.8, 0.62, 0.48, 0.38, 0.30])
+@export var zr_cell_bu: Vector2 = Vector2(1.5, 1.8)
+@export var zr_mech_every_bu: Vector2 = Vector2(11.0, 15.0)
+@export var zr_lit_zone: Vector4 = Vector4(0.6, 0.38, 0.24, 0.12)
+@export var zr_panel_kinds: PackedFloat32Array = PackedFloat32Array([0.56, 0.15, 0.06, 0.04, 0.05, 0.04, 0.04, 0.06])
+@export var zr_fade_facade: Vector2 = Vector2(22.4, 33.6)
+@export var zr_ribbon_every: int = 8
+## Storefront band: bay width range (BU), pilaster (BU), fascia height (BU), neon bay share, lantern share, door share.
+@export var zr_bay_w: Vector2 = Vector2(1.8, 2.6)
+@export var zr_pilaster_bu: float = 0.15
+@export var zr_fascia_h: float = 0.9
+@export var zr_door_share: float = 0.33
+@export var zr_open_share: float = 0.25
+@export var zr_lantern_share: float = 0.2
+@export var zr_pave_w_bu: float = 1.25
+@export var zr_kerb_h_bu: float = 0.075
+@export var zr_fade_store: Vector2 = Vector2(22.4, 33.6)
+## Signs: hero billboard share of tall towers, hero screen cap (share of the frame), tier caps per frame (T2 roof, T3 blade, T4 panel, T6 small), text min px, neon share.
+@export var zr_hero_share: float = 0.125
+@export var zr_hero_cap: float = 0.04
+@export var zr_sign_caps: Vector4 = Vector4(4.0, 14.0, 10.0, 30.0)
+@export var zr_text_min_px: float = 7.0
+@export var zr_neon_share: float = 0.34
+@export var zr_lit_box_k: float = 0.35
+## Road: wetness map (periods in BU, puddle threshold, gutter boost), cross-section widths, markings, plate spacing (BU), fade by ppb, reflection (viewport scale, gain, smear, warp).
+@export var zr_wet_period: Vector2 = Vector2(12.0, 3.0)
+@export var zr_wet_thresh: float = 0.62
+@export var zr_gutter_bu: Vector2 = Vector2(0.3, 0.3)
+@export var zr_fade_road: Vector2 = Vector2(14.0, 28.0)
+@export var zr_refl_scale: float = 0.25
+@export var zr_refl_gain: float = 0.9
+@export var zr_refl_smear: float = 3.0
+@export var zr_refl_warp: float = 0.15
+@export var zr_plate_every_bu: float = 7.5
+@export var zr_streak_count: int = 24
+@export var zr_streak_len_bu: Vector2 = Vector2(6.0, 15.0)
+@export var zr_streak_colors: Array[Color] = [Color(1.0, 0.55, 0.15), Color(1.0, 0.12, 0.1), Color(1.0, 0.95, 0.85), Color(1.0, 0.85, 0.2), Color(0.75, 0.55, 1.0)]
+@export var zr_streak_w: PackedFloat32Array = PackedFloat32Array([0.28, 0.22, 0.2, 0.15, 0.15])
+## Lamps and clutter (real size in BU; min px): pole height, head size, pole width, spacing along a frontage, jitter, min px head/pole/wire.
+@export var zr_lamp_h_bu: float = 3.5
+@export var zr_lamp_head_bu: Vector2 = Vector2(0.4, 0.15)
+@export var zr_lamp_every_bu: float = 9.0
+@export var zr_lamp_cap: int = 60
+@export var zr_min_px: Vector3 = Vector3(3.0, 1.5, 1.2)
+@export var zr_lamp_outage: float = 0.083
+@export var zr_prop_cap: int = 80
+## Emission gains of the street dressing: shop window, neon tube sign, lit-box face, text.
+@export var zr_gain_window: float = 1.2
+@export var zr_gain_neon: float = 2.6
+@export var zr_gain_box: float = 0.9
+@export var zr_gain_text: float = 3.0
 
 ## The quality tier for a Settings.city_quality value (-1 = default).
 func tier_for(city_quality: int) -> int:

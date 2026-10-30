@@ -34,6 +34,8 @@ uniform float cloud_k = 0.0;
 uniform float cloud_scale = 45.0;
 uniform vec2 cloud_off = vec2(0.0);
 uniform vec2 cloud_edge = vec2(0.5, 0.62);
+// ART zoom rules (docs 5.3): trees (the vertex tag alpha 0.5) inside this disc (x, z, radius BU; w = 1 on) are not drawn: the street camera clears its forecourt. 0 = off.
+uniform vec4 zr_clear = vec4(0.0);
 varying vec3 v_world;
 varying float v_cloud;
 
@@ -49,6 +51,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (zr_clear.w > 0.5 && COLOR.a < 0.99 && COLOR.a > 0.3 && length(v_world.xz - zr_clear.xy) < zr_clear.z) {
+		discard;
+	}
 	ROUGHNESS = COLOR.a < 0.99 ? tag_rough : class_rough;
 	v_cloud = cloud_k > 0.0 ? cloud_k * cloud_shadow(v_world.xz) : 0.0;
 	if (bay.w > 0.0 && !lane) {
