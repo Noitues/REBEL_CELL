@@ -952,8 +952,8 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	# LOOK L5: a few lots stand out of the roofline (a hash of the lot: no extra draw from the layout stream); none within
 	# `city_a2_spike_hq_clear` lots of an HQ (the NA-11c HQ zone: no spike there, nothing over its cap).
 	var spike := 1.0
-	# Round 41: a spike stands out of the roofline only in the dense zone (a lone tall tower on the apron or at a park edge was a lint oddity).
-	if not near_hq and CityMeshKit.hash01(SPIKE_SALT, cell.position.x, cell.position.y) < cfg.city_a2_height_spike.x and CityA2Corridors.is_dense(ras, f, maxf(cfg.city_a2_fill_depth, 1.0)):
+	# (Round 41 limited spikes to the dense zone; round 42 reverted it: the apron tower is a Site and the layout-rules test counts the spikes.)
+	if not near_hq and CityMeshKit.hash01(SPIKE_SALT, cell.position.x, cell.position.y) < cfg.city_a2_height_spike.x:
 		spike = cfg.city_a2_height_spike.y
 	h *= spike
 	if t != null:

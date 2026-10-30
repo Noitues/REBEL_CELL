@@ -35,7 +35,7 @@ func test_tall_only_kinds_never_on_low_buildings() -> void:
 	for k in 400:
 		var sh := CityShapeKit.pick(CITY_CONFIG, _pr(77 + k * 11, 9.0, &"halcyon"))
 		if not sh.is_empty():
-			assert_false(int(sh["kind"]) in [CityShapeKit.Kind.SETBACK, CityShapeKit.Kind.PODIUM, CityShapeKit.Kind.CYL, CityShapeKit.Kind.SLANT])
+			assert_false(int(sh["kind"]) in [CityShapeKit.Kind.SETBACK, CityShapeKit.Kind.PODIUM, CityShapeKit.Kind.CYL])  # r41: slanted tops are a low-rise variant from 5 BU
 
 
 func test_meshes_fit_the_unit_square_and_carry_the_building_layout() -> void:
