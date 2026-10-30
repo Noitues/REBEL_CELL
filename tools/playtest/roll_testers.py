@@ -28,7 +28,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import games  # noqa: E402
+
+ROOT =Path(__file__).resolve().parent.parent.parent
 BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
 SESSIONS = ROOT / ".playtest_sessions"
 REPORTS = ROOT / "docs" / "playtest" / "claude"
@@ -104,7 +107,8 @@ def pick(rng: random.Random, items: list[dict], wanted: str | None) -> dict:
 
 
 def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list[str],
-               sha: str, session: Path, report: Path, hours: float) -> str:
+               sha: str, session: Path, report: Path, hours: float, game: str = games.DEFAULT_GAME,
+               vocab: list[str] | None = None) -> str:
     bb = "python %s --session %s" % (BLACKBOX.as_posix(), session.as_posix())
     settings = "; ".join(focus["settings"]) if focus["settings"] else "leave every option at its default"
     q = "\n".join("- %s" % x for x in quirks)
@@ -113,6 +117,12 @@ def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list
                 if persona["tutorial"] == "take" else
                 "Skip the tutorial: go straight to NEW CAMPAIGN (you may open it later if you are lost).")
     tier = persona["tier"]
+    template = games.template_path(game)
+    build_name = games.GAMES[game]["build_name"]
+    words = ""
+    if vocab:  # names of things on the screen, for the report: never rules (the tester stays black-box)
+        words = ("\n- Names you will see on the screen (use them in the report when you meet them): "
+                 + ", ".join(vocab) + ". What they do, you learn from the game.")
     return f"""# Playtester brief — {handle} ({batch})
 
 You are **{handle}**, a human playtester. You have never seen this game's code, design
@@ -138,8 +148,8 @@ Focus questions to answer in section 5 of the report:
 {fq}
 
 ## What to play
-- The game is REBEL_CELL, build `main @ {sha[:8]}`, a cyberpunk roguelite deckbuilder.
-  That sentence is all you know about it; learn the rest from the game.
+- The game is REBEL_CELL, build `{build_name} @ {sha[:8]}`, a cyberpunk roguelite deckbuilder.
+  That sentence is all you know about it; learn the rest from the game.{words}
 - Settings before you start: {settings}.
 - {tutorial}
 - Play **one full campaign from NEW CAMPAIGN to its end screen: won, lost, or truly stuck**.
@@ -166,7 +176,7 @@ Every action prints the path of a fresh screenshot: Read it to see the result.
 - Session folder: `{session.as_posix()}` (shots/, actions.log, godot.log).
 - Journal (your memory, keep it current): `{(session / 'journal.md').as_posix()}`
 - Report (the deliverable): `{report.as_posix()}`, from the template
-  `{TEMPLATE.relative_to(ROOT).as_posix()}`.
+  `{template.relative_to(ROOT).as_posix()}`.
 """
 
 
@@ -182,6 +192,9 @@ def main() -> int:
     ap.add_argument("--hours", type=float, default=4.0, help="wall-clock time box per tester")
     ap.add_argument("--build", metavar="REF", help="point the shared game copy at REF and import it first")
     ap.add_argument("--godot", default="godot")
+    ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
+                    help="which game the batch targets: main (default) or v2 (point --build at game-v2); sets the roster "
+                         "overlay, vocabulary, report template and route names (tools/playtest/games.py)")
     a = ap.parse_args()
 
     if a.build:
@@ -192,7 +205,9 @@ def main() -> int:
 
     seed = a.seed if a.seed is not None else int(dt.datetime.now().timestamp())
     rng = random.Random("%s/%d" % (a.batch, seed))
-    roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+    raw_roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+    roster = games.apply_roster(raw_roster, a.game)
+    vocab = games.vocabulary(raw_roster, a.game)
     handles = list(roster["handles"])
     rng.shuffle(handles)
     batch_dir = SESSIONS / a.batch
@@ -230,7 +245,7 @@ def main() -> int:
         report = REPORTS / a.batch / ("%s.md" % handle)
         report.parent.mkdir(parents=True, exist_ok=True)
         brief = session / "brief.md"
-        brief.write_text(brief_text(a.batch, handle, persona, focus, quirks, sha, session, report, a.hours),
+        brief.write_text(brief_text(a.batch, handle, persona, focus, quirks, sha, session, report, a.hours, a.game, vocab),
                          encoding="utf-8")
         manifest.append({"handle": handle, "persona": persona["id"], "tier": persona["tier"], "focus": focus["id"],
                          "quirks": quirks, "brief": brief.as_posix(), "report": report.as_posix()})
@@ -239,7 +254,7 @@ def main() -> int:
     earlier = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else {}
     rolls = earlier.get("rolls", []) + [{"seed": seed, "mix": a.mix or "", "count": a.count,
                                          "rolled": dt.datetime.now().isoformat(timespec="seconds")}]
-    mf.write_text(json.dumps({"batch": a.batch, "build": sha, "rolls": rolls,
+    mf.write_text(json.dumps({"batch": a.batch, "build": sha, "game": a.game, "rolls": rolls,
                               "testers": earlier.get("testers", []) + manifest}, indent=1), encoding="utf-8")
     print("seed: %d | build: %s | %d tester(s) in %s" % (seed, sha[:8], a.count, batch_dir.as_posix()))
     return 0

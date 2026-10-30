@@ -1,0 +1,113 @@
+"""Which game a playtest batch targets: `main` (the shipped wheel game, the default) or `v2` (Shifting Waves, Tide raids).
+
+    --game v2   on roll_testers.py, run_batch.py and harness.py
+
+A game profile changes four things and nothing else:
+  1. the roster: personas.json "games.<game>" overlays tier coaching and close-ups, persona bios, focuses and quirks;
+  2. the brief and the report template (the tester's vocabulary and checklist);
+  3. the route names (`v2_new_campaign`, `v2_to_netrun`, ...; keyboard routes, `routes/_keys/`, see routes.py);
+  4. the harness rules text (no wheels, no Perfects) and the extra Godot arguments (REBEL_PLAYTEST_GAME_ARGS).
+
+The batch's game is written to batch.json, so `run_batch.py --resume` and the harness follow it. Black-box rule: the
+vocabulary here is the names of things on the screen (for reports), never rules.
+
+Written as a file on purpose: never run Python from stdin on this machine.
+"""
+
+from __future__ import annotations
+
+import copy
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+TEMPLATES = ROOT / "docs" / "process" / "templates"
+
+DEFAULT_GAME = "main"
+GAMES: dict[str, dict] = {
+    "main": {
+        "label": "main (wheel game)",
+        "build_name": "main",
+        "route_prefix": "",
+        "template": "CLAUDE_PLAYTEST_FEEDBACK.md",
+        "game_args": [],
+    },
+    "v2": {
+        "label": "game v2 (Shifting Waves, Tide raids)",
+        "build_name": "game-v2",
+        "route_prefix": "v2_",
+        "template": "CLAUDE_PLAYTEST_FEEDBACK_V2.md",
+        # Extra Godot arguments for the v2 build. None while the shipped config launches wheel netruns until the S7
+        # campaign path; if S7 adds a launch switch, put it here (or set REBEL_PLAYTEST_GAME_ARGS, which is added after).
+        "game_args": [],
+    },
+}
+
+# Lines of harness.RULES that talk about the wheel game, and what a v2 tester reads in their place.
+RULES_V2 = (
+    ("a spin or nudge, SEND IT,", "a card played, a turn ended,"),
+    ("FIGHT won|lost turns=N hp_lost=N perfects=N (your own Perfects\n  you saw land), then anything else about the fight.",
+     "FIGHT won|lost turns=N hp_lost=N perfects=0 (write perfects=0), then\n  anything else about the fight."),
+)
+KEYS_V2 = (
+    "\n- In a fight the keys are: 1-9 pick a card, Tab moves between targets, Enter plays, Space ends the turn, Z undoes "
+    "one play, Shift+Z or Backspace rewinds the turn, Esc puts a card back. Anything without a key (the SET step "
+    "buttons, tapping a slice) needs the mouse.\n"
+)
+
+
+def check(game: str) -> str:
+    if game not in GAMES:
+        raise SystemExit("games: unknown game %r (have %s)" % (game, ", ".join(sorted(GAMES))))
+    return game
+
+
+def route_name(base: str, game: str) -> str:
+    """`to_netrun` -> `v2_to_netrun` for v2; names that already carry the prefix are kept."""
+    pre = GAMES[check(game)]["route_prefix"]
+    return base if (not pre or base.startswith(pre)) else pre + base
+
+
+def template_path(game: str) -> Path:
+    return TEMPLATES / GAMES[check(game)]["template"]
+
+
+def game_args(game: str) -> list[str]:
+    return list(GAMES[check(game)]["game_args"]) + [a for a in os.environ.get("REBEL_PLAYTEST_GAME_ARGS", "").split() if a]
+
+
+def apply_roster(roster: dict, game: str) -> dict:
+    """The roster for `game`: a deep copy with the personas.json `games.<game>` overlay applied (main = unchanged)."""
+    out = copy.deepcopy(roster)
+    ov = roster.get("games", {}).get(check(game))
+    if not ov:
+        return out
+    for tier, patch in ov.get("tiers", {}).items():
+        out["tiers"][tier].update(patch)
+    by_id = {p["id"]: p for p in out["personas"]}
+    for pid, patch in ov.get("personas", {}).items():
+        by_id[pid].update(patch)
+    fo = ov.get("focuses", {})
+    out["focuses"] = [f for f in out["focuses"] if f["id"] not in fo.get("drop", [])]
+    for rep in fo.get("replace", []):
+        out["focuses"] = [rep if f["id"] == rep["id"] else f for f in out["focuses"]]
+    out["focuses"] += fo.get("add", [])
+    swap = ov.get("quirks", {}).get("replace", {})
+    out["quirks"] = [swap.get(q, q) for q in out["quirks"]]
+    return out
+
+
+def rules_text(rules: str, game: str) -> str:
+    """The harness's system rules for `game`."""
+    if check(game) != "v2":
+        return rules
+    for a, b in RULES_V2:
+        if a not in rules:
+            raise SystemExit("games: harness.RULES no longer contains %r; update RULES_V2" % a[:40])
+        rules = rules.replace(a, b)
+    marker = "- Cards cannot be dragged: click the card, then click its target.\n"
+    return rules.replace(marker, marker.rstrip("\n") + KEYS_V2, 1) if marker in rules else rules
+
+
+def vocabulary(roster: dict, game: str) -> list[str]:
+    return list(roster.get("games", {}).get(check(game), {}).get("vocabulary", []))

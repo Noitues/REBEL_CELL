@@ -327,5 +327,72 @@
     "tinroof",
     "mothball",
     "openloop"
-  ]
+  ],
+  "games": {
+    "v2": {
+      "_doc": "Overlay for the game v2 build (Shifting Waves, Tide raids), applied by tools/playtest/games.py when a batch is rolled with --game v2. Tiers: coaching and close-ups replaced (there are no wheels). Personas: bio text replaced by id where it names the wheel. Focuses: 'drop' removes a focus, 'replace' swaps one by id, 'add' appends. Tester-facing words only: names of things on the screen, never the rules (testers stay black-box).",
+      "label": "Game v2",
+      "tiers": {
+        "novice": {"coaching": "", "wheel_closeup": []},
+        "intermediate": {
+          "coaching": "How you fight (advice from the designer, who has played a lot): the tower in the middle is yours and the three rings around it are what is coming. Before you end the turn, read where each unit will land and what the preview says it will do; play your cards so the units that would hurt most are dealt with first (a Trigger card on a target resolves at once, everything else shows its result in the end-turn preview). Use Z or the rewind to try another line when the preview is poor. The next steps of the rotation are printed, and you can set next turn's step before you end the turn: use that to line a wave up with a sturdy slice. If you cannot find or trust the shown result, that is worth a note.",
+          "wheel_closeup": []
+        },
+        "expert": {
+          "coaching": "How you fight (advice from the designer, who has played a lot): read the rings, the printed steps and the lineup strip before every turn and plan the whole fight, not one turn: which slice takes which wave, what a Trigger should kill before it lands, when to soak, what to spend RAM on, and what the climax wave needs. Check the end-turn preview against the board and use the SET step to move a wave onto a sturdy or braced slice. Rewind freely to compare lines. On a node with the Adjuster, plan around its lash. Note any line that is clearly dominant, and any turn where no line was good.",
+          "wheel_closeup": []
+        }
+      },
+      "personas": {
+        "optimizer": {"bio": "Spreadsheets their runs. Wants to know the exact math, tests whether previews are trustworthy, counts what lands on each slice by hand."}
+      },
+      "focuses": {
+        "drop": ["wheel_combat"],
+        "replace": [
+          {
+            "id": "raids",
+            "label": "Tide raids and cell defense",
+            "brief": "Pay closest attention to the raids: the warning, the PLAN (lines, your hand, placing sentries), the RESPONSE (HOLD / SHIFT / JAM), the resolve and the outcome. Then the HQ step after it.",
+            "questions": [
+              "Did the outcome you expected after PLAN match the resolve? Give the lines and the Sites.",
+              "Did you understand why a Site went DOWN or TAKEN, and what INFECTED and DOSE mean?",
+              "Did a raid feel like a puzzle you could solve, or a tax?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "campaign_layer",
+            "label": "City Grid, HQ and Heat",
+            "brief": "Focus on the campaign: choosing Sites, the City Grid, the HQ step (repair, CLEAN, COOL, recruit, install, station), and Heat. Judge whether campaign choices feel meaningful and whether Heat is understandable.",
+            "questions": [
+              "Could you predict how much Heat an action would add or remove before doing it?",
+              "Did you ever feel stuck with no good Site to take?",
+              "What did you spend Schematics on, and did it feel worth it?"
+            ],
+            "settings": []
+          }
+        ],
+        "add": [
+          {
+            "id": "waves_combat",
+            "label": "Waves fights and the tower",
+            "brief": "Live in the fights. Judge whether reading the rings, playing cards, setting the step and ending the turn feels like skill, whether the end-turn preview predicts what happens exactly, whether rewind (Z) feels safe, and whether you can tell what each slice of the tower does.",
+            "questions": [
+              "Did what happened at the end of a turn ever differ from the preview? Give the turn and numbers.",
+              "How often were you choosing between real alternatives, and how often was there one obvious play?",
+              "Could you read where every unit would land, and what the Adjuster would do?"
+            ],
+            "settings": []
+          }
+        ]
+      },
+      "quirks": {
+        "replace": {
+          "Uses UNDO to experiment with alternative plays most turns.": "Uses Z (undo) and rewind to experiment with alternative plays most turns.",
+          "Never uses UNDO; commits to each action.": "Never uses undo or rewind; commits to each play."
+        }
+      },
+      "vocabulary": ["Waves", "tower", "slice", "ring", "Trigger", "SET", "Adjuster", "RAM", "Heat", "Tide raid", "sentry", "HOLD", "SHIFT", "JAM", "DOSE", "INFECTED", "Bug card", "Mainframe", "Server Rack", "REST", "jack out"]
+    }
+  }
 }

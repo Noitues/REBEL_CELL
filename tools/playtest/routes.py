@@ -86,9 +86,21 @@ def do_action(hwnd: int, act: dict) -> None:
         time.sleep(act["seconds"])
 
 
+KEYS_DIR = "_keys"
+
+
+def keys_file(name: str) -> Path:
+    return ROUTES / KEYS_DIR / ("%s.json" % name)
+
+
 def load(name: str, build: str | None = None) -> dict | None:
+    """The route recorded for `build`, else the build-independent keyboard route of that name (routes/_keys/NAME.json:
+    steps without checkpoint frames, so no pixel comparison and nothing to re-record when the art changes; game v2)."""
     f = route_file(name, build)
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
+    k = keys_file(name)
+    return json.loads(k.read_text(encoding="utf-8")) if k.exists() else None
 
 
 def play(hwnd_fn, name: str, build: str, log=print, fail_dir: str = "") -> tuple[bool, str]:
