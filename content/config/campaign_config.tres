@@ -430,6 +430,7 @@ netrun_boosts = Array[ExtResource("6_boost")]([ExtResource("boost_cache"), ExtRe
 heat_purchase_amount = 7
 heat_purchase_cost = 25
 heat_purchase_increment = 5
+v2_cool_heat = -10
 home_repair_cost_per_point = 1.0
 class_unlock_cost = 80
 hand_size = 5

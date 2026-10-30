@@ -2175,7 +2175,7 @@ func _hq_row(act: Dictionary, fix: bool = false) -> Control:
 		"clean":
 			label = tr("CLEAN an INFECTED card")
 		"cool":
-			label = tr("COOL: Heat -%d") % flow.cfg.heat_purchase_amount
+			label = tr("COOL: Heat -%d") % -CampaignRules.cool_heat_delta(flow.campaign, flow.cfg)
 		"install":
 			label = tr("INSTALL %d cleared districts") % int(act["points"])
 	var picked := bool(act["picked"])

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -34,7 +35,7 @@ import blackbox as bb  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 ROUTES = ROOT / "tools" / "playtest" / "routes"
-BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
+BUILD = Path(os.environ.get("REBEL_PLAYTEST_BUILD") or (ROOT / ".claude" / "worktrees" / "playtest-build"))  # env: test a route against another worktree
 REC_SESSIONS = ROOT / ".playtest_sessions" / "_routes"
 MIN_TOL = 0.06
 

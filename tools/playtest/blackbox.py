@@ -363,7 +363,7 @@ def type_text(hwnd: int, text: str) -> None:
 
 # ---------------------------------------------------------------- commands
 
-COPY_SKIP = {"saves", ".quiet_runs", ".git", "override.cfg", "import.log"}
+COPY_SKIP = {"saves", ".quiet_runs", ".git", "override.cfg", "import.log", ".playtest_sessions"}
 
 
 def private_copy(build: Path, dest: Path) -> Path:

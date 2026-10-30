@@ -2253,7 +2253,7 @@ func _complete_run() -> void:
 	op.hp = op.max_hp
 	# Rank = full netruns survived (decision 2026-09-24): Reclaim runs are one fight and do
 	# not count; the final breach ends the campaign.
-	if run.kind == "netrun":
+	if run.kind == "netrun" and CampaignRules.clear_counts_for_rank(campaign, op, lookup.get_content(op.class_id) as ClassData, run.tier):
 		op.rank += 1
 	op.runs_completed += 1
 	for card in run.temp_cards:

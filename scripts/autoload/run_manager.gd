@@ -346,13 +346,13 @@ func launch_model() -> StringName:
 func go_to_waves_fight() -> bool:
 	if netrun == null or not netrun.is_waves() or netrun.waves == null:
 		return false
-	change_scene(WAVES_SCENE)
+	change_scene.call_deferred(WAVES_SCENE)  # deferred: the caller sits inside the netrun scene's own tree (no remove_child mid-signal)
 	return true
 
 
 ## v2 port S5: back from a settled Waves fight to the netrun page (the reward, the map or the run's end).
 func leave_waves_fight() -> void:
-	change_scene(NETRUN_SCENE)
+	change_scene.call_deferred(NETRUN_SCENE)
 
 
 ## Called by the UI after any run step; saves, records outcomes, announces the end.

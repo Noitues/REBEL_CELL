@@ -74,7 +74,7 @@ func _init(c: CampaignState = null, cfg: CampaignConfigData = null, p_read_only:
 	if read_only:
 		_row(rows, "ReadOnly", "", TranslationServer.translate(READ_ONLY_LINE), Palette.TEXT_MID)
 		return
-	var amount := HeatRules.scaled_delta(c, -cfg.heat_purchase_amount, cfg)
+	var amount := HeatRules.scaled_delta(c, CampaignRules.cool_heat_delta(c, cfg), cfg)
 	var price := CampaignRules.heat_purchase_price(c, cfg)
 	scrub = MenuChip.new(TranslationServer.translate(SCRUB) % TextDb.signed(amount),
 		TranslationServer.translate(SCRUB_LINE) % [price, price + cfg.heat_purchase_increment], Palette.HEAT_FLAGGED)

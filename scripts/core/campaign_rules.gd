@@ -231,6 +231,14 @@ static func max_tier_for(op: OperativeState, class_data: ClassData) -> int:
 	return tier
 
 
+## Whether a completed netrun at `tier` raises `op`'s Rank. v1 campaigns: always. v2 (GDD 5.3): only a clear at the
+## operative's highest open tier (Rank 0 / 1 / 2 / 3 -> T1 / T2 / T3 / T4); a lower-tier clear does not count.
+static func clear_counts_for_rank(campaign: CampaignState, op: OperativeState, class_data: ClassData, tier: int) -> bool:
+	if not campaign.is_v2() or class_data == null:
+		return true
+	return tier >= max_tier_for(op, class_data)
+
+
 ## Empty when `op` may launch at `site`; otherwise why not. `run_in_progress`: a netrun
 ## is already under way (ANIM-R1 M1: a second JACK IN during the jack, or a launch from HQ
 ## while a saved run waits, must never start a second run and change the campaign).
@@ -1098,8 +1106,13 @@ static func buy_heat_reduction(campaign: CampaignState, config: CampaignConfigDa
 	campaign.schematics -= price
 	campaign.heat_purchases += 1
 	events.append({"type": "purchase", "price": price, "text": "Paid %d Schematics to scrub Heat." % price})
-	events.append_array(HeatRules.add_heat(campaign, -config.heat_purchase_amount, config, "Heat purchase"))
+	events.append_array(HeatRules.add_heat(campaign, cool_heat_delta(campaign, config), config, "Heat purchase"))
 	return events
+
+
+## The Heat delta of one COOL / Heat purchase (negative): v2 campaigns -10 (GDD 4.4 / 11.4, config v2_cool_heat), v1 -heat_purchase_amount.
+static func cool_heat_delta(campaign: CampaignState, config: CampaignConfigData) -> int:
+	return config.v2_cool_heat if campaign.is_v2() else -config.heat_purchase_amount
 
 
 # --- Armory and assets -------------------------------------------------------------------------
