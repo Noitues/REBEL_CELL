@@ -5,7 +5,7 @@ Branch `game-v2` only; `main` untouched; nothing pushed. Every call below is log
 ## Where it stands
 - **The v2 port is complete and playable:** Waves fights, the v2 netrun, the Bloom Tide raid, HQ, saves and the
   playtest profile all run on `game-v2`. The title's New campaign starts a v2 campaign.
-- **Still running at the time of writing:** see "Merges after this draft" at the end.
+- **S10 is merged:** the wheel is gone from game-v2; every fight is a Waves fight. Nothing is running.
 
 ## Merged on game-v2 (in order)
 | Merge | What |
@@ -31,6 +31,8 @@ Branch `game-v2` only; `main` untouched; nothing pushed. Every call below is log
 | 522ba826 | V1f: fight / netrun fixes (player words, stars on loot, one-click chips, gentle first fight, fight→loot 11.4 s → 2.1 s) |
 | ea68ab3c | Raid loss texts say the v2 CITY LOST line |
 | a2948bd3 | T1: playtest harness sent every letter / digit key twice (and dropped Shift / Ctrl); fixed, with `tools/playtest/check_keys.py` |
+| 4c4aa2fd | This report (draft) |
+| eeb31c17 | S10: the wheel is retired (Waves is the only fight model) |
 
 **T1 matters for PB-V2-001:** the testers' "4" armed and played in one press and "z" undid twice, so the batch's
 keyboard findings (and maybe some of "cards don't play") are partly harness artifacts. Mouse findings stand.
@@ -91,5 +93,26 @@ keyboard findings (and maybe some of "cards don't play") are partly harness arti
 - Agents typed `python -` seven more times tonight (S2, S6 ×2, V1c ×2, M9, T1; 29 total); each stopped its own process.
 - A `python -` hang under PID 8656 belongs to the art-pass session; left alone.
 
-## Merges after this draft
-(filled in at the end of the night)
+
+## S10: the wheel is retired on game-v2
+- Waves is the only fight model: netrun, Reclaim, breach, HQ ladder and hub-event fights all play Waves.
+  `combat_model`, `is_v2()` and the wheel core / session / state / effects / bot / simulator / UI are gone (about 230
+  scripts, 155 wheel-only test scripts, 9 fixtures, 11 config keys; list in DECISIONS "2026-10-30 Port slice S10").
+- Old saves: every campaign now writes a version marker; a save without it is refused with an OLD SAVE notice on the
+  title.
+- Kept: v1 content and schemas (cards, enemies, classes, Firmware, Daemons) that recruiting, the Mainframe, events and
+  the Codex still read — removing them is its own content pass. Five config keys now read by no rule.
+- Checks: S10's fast tier ran 2175 tests with 1 failure (fixed, passes alone; the fast tier was not re-run after the
+  fix, machine busy). After my merge: focused tests (strings, sort guard, suite integrity, parity, V1d/V1e/P2/v2
+  netrun/V1c) 70 pass, and the merge commit's precommit.
+- **Questions:** Rule 16 (Heat alert for a fight won inside the Halcyon Eye) lived only in the wheel fight-end code:
+  port to Waves or cut? Reclaim / breach / HQ-ladder fights play the node's plain Waves fight (forced enemy ignored)
+  until the Genome Core / enemy pass. `test_pad_reachability` left pending (v2 HQ hides CREW / MARKET / DEFENSE while a
+  raid is pending). `tools/art_pipeline/city/{hq_compound_lab, landmark_review}.gd` don't parse (CitySpikeConfig
+  missing) — already broken before S10.
+- Leftover branches you can delete: s10-triage-1..4, s10-fastfix, s10-tools (all folded into v2-s10).
+
+## Next (when you're up)
+- A fresh playtest batch (PB-V2-002) on this build: the harness key fix means the batch would finally test the
+  keyboard. Needs one tooling fix first: the judge must write a v2 playbook, not the shared one.
+- Jack-in time (city prewarm in `scripts/city3d`) with the art-pass session.
