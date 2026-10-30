@@ -61,43 +61,74 @@ static func make(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: fl
 	w.light_mat = CityMaterials.ground(cfg, true)
 	w.light_mat.set_shader_parameter(&"lane_gain", cfg.seawall_light_gain)
 	w.smear_mat = _smear_material(cfg)
-	w._add(_void_mesh(outer_bu), w.void_mat, "Void")
+	var g := _geometry(cfg, plan, model, outer_bu)
+	w._add(g["void"], w.void_mat, "Void")
 	if plan.terrain != null:
 		var tr := plan.terrain.coarse_rect
 		w.bed_mat = _bed_material(cfg)
-		var wet := _wet_of(plan.terrain, tr)
-		var sp := _sea_terrain(cfg, plan, tr, wet)
-		w.islands = sp["islands"]
-		w._add(sp["mesh"], w.water_mat, "Sea")
+		w.islands = g["islands"]
+		w._add(g["sea"], w.water_mat, "Sea")
 		# LOOK L5: the land under the sea (islands included) and, for the whole-city pose, one transparent water plane over it.
-		w._add(CitySeabedKit.mesh(cfg, plan.terrain, tr, wet, sp["field"], w.islands), w.bed_mat, "Seabed")
+		w._add(g["seabed"], w.bed_mat, "Seabed")
 		w.plane_mat = _plane_material(cfg)
 		var o := CityIsoCamera.lot_to_world(cfg, Vector2(tr.position))
-		var flood := PackedVector2Array()
-		if plan.a2 != null:
-			for p: Vector2 in plan.a2.a2.drowned:
-				flood.append(plan.a2.lot_of(p))
-		w.plane_mat.set_shader_parameter(&"bed_tex", ImageTexture.create_from_image(
-				CitySeabedKit.depth_image(cfg, plan.terrain, tr, wet, sp["field"], w.islands, flood, plan.a2)))
+		w.plane_mat.set_shader_parameter(&"bed_tex", g["bed_tex"])
 		w.plane_mat.set_shader_parameter(&"bed_origin", Vector2(o.x, o.z))
 		w.plane_mat.set_shader_parameter(&"bed_size", Vector2(tr.size) * cfg.lot_bu)
-		var pl := w._add(CitySeabedKit.plane_mesh(outer_bu, SEA_Y), w.plane_mat, "WaterPlane")
+		var pl := w._add(g["plane"], w.plane_mat, "WaterPlane")
 		pl.visible = false
 	else:
-		w._add(_sea_mesh(cfg, plan), w.water_mat, "Sea")
-	var wall := _wall_meshes(cfg, plan, 1.0)
+		w._add(g["sea"], w.water_mat, "Sea")
+	var wall: Dictionary = g["wall"]
 	w.wall_edges = int(wall["edges"])
 	w._add(wall["face"], w.wall_mat, "SeaWall")
 	w._light_mi = w._add(wall["light"], w.light_mat, "SeaWallLight")
-	var pier := _pier_meshes(cfg, plan, model)
+	var pier: Dictionary = g["pier"]
 	w.piers = int(pier["count"])
 	w._add(pier["deck"], w.wall_mat, "Piers")
 	w._add(pier["lamp"], w.light_mat, "PierLamps")
-	var sm := _smear_mesh(cfg, plan, pier["lamp_lots"])
+	var sm: Dictionary = g["smear"]
 	w.smears = int(sm["count"])
 	w.smear_lots = sm["lots"]
 	w._add(sm["mesh"], w.smear_mat, "ShoreReflections")
 	return w
+
+
+## V1f (critic r10 dead time): the sea's meshes and depth texture, built once per city (config, seed, void span) and shared by every
+## view of it: each page that shows a 3D city (the route, the blurred backdrop on loot, the title's) used to rebuild them (about 4 s).
+## Meshes and the texture are read-only resources, so views share them.
+static var _geometry_cache: Dictionary = {}
+
+
+static func _geometry(cfg: CityConfig, plan: CityPlan, model: CityModel, outer_bu: float) -> Dictionary:
+	var key := "%s|%d|%s" % [cfg.resource_path, model.city_seed, str(outer_bu)]
+	if cfg.resource_path != "" and _geometry_cache.has(key):
+		return _geometry_cache[key]
+	var g := {"void": _void_mesh(outer_bu)}
+	if plan.terrain != null:
+		var tr := plan.terrain.coarse_rect
+		var wet := _wet_of(plan.terrain, tr)
+		var sp := _sea_terrain(cfg, plan, tr, wet)
+		var islands: Array[Dictionary] = sp["islands"]
+		g["islands"] = islands
+		g["sea"] = sp["mesh"]
+		g["seabed"] = CitySeabedKit.mesh(cfg, plan.terrain, tr, wet, sp["field"], islands)
+		var flood := PackedVector2Array()
+		if plan.a2 != null:
+			for p: Vector2 in plan.a2.a2.drowned:
+				flood.append(plan.a2.lot_of(p))
+		g["bed_tex"] = ImageTexture.create_from_image(
+				CitySeabedKit.depth_image(cfg, plan.terrain, tr, wet, sp["field"], islands, flood, plan.a2))
+		g["plane"] = CitySeabedKit.plane_mesh(outer_bu, SEA_Y)
+	else:
+		g["sea"] = _sea_mesh(cfg, plan)
+	g["wall"] = _wall_meshes(cfg, plan, 1.0)
+	var pier := _pier_meshes(cfg, plan, model)
+	g["pier"] = pier
+	g["smear"] = _smear_mesh(cfg, plan, pier["lamp_lots"])
+	if cfg.resource_path != "":
+		_geometry_cache[key] = g
+	return g
 
 
 ## The materials CityView3D's day ramp updates with the ground's (the sea wall and pier decks).

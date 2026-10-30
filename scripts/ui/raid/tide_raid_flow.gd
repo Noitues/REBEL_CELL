@@ -105,7 +105,7 @@ func board() -> SolaceTideBoard:
 func hud_of(st: SolaceTideState) -> Dictionary:
 	var wounds := st.wound_count()
 	var healthy := st.deck.size() - wounds
-	return {"infected": wounds, "healthy": healthy, "margin": SolaceTideRules.loss_margin(st), "doses": st.dose_cards().size(), "home": st.home, "home_max": st.home_max, "heat": st.heat,
+	return {"infected": wounds, "healthy": healthy, "margin": SolaceTideRules.loss_margin(st), "lost_at": st.city_lost_at, "doses": st.dose_cards().size(), "home": st.home, "home_max": st.home_max, "heat": st.heat,
 		"band": SolaceTideRules.band(st.heat, cfg), "hand": SolaceTideRules.hand_size(st.heat, cfg), "beams": SolaceTideRules.known_count(st.heat, cfg),
 		"ghost": st.ghost, "deck": st.deck.duplicate(true), "schematics": st.schematics}
 
@@ -455,13 +455,17 @@ func toggle_ghost() -> bool:
 	return true
 
 
-## P2 (M11): the ghost / Core-raid warning on PLAN. Non-empty ({core, heat, charges}) when the forecast under HOLD says HOME falls on some outcome
-## with this plan, the ghost is not placed and the kit has a charge: the ghost is the answer. Presentation only; no rule reads it.
+## P2 (M11) / V1e: the ghost / Core-raid warning on PLAN. Non-empty ({core, heat, charges}) when the forecast under HOLD says HOME falls (BREACHED,
+## HOME 0) on some outcome with this plan, or a forced Core raid's hit lands, the ghost is not placed and the kit has a charge: the ghost is the
+## answer. A plain HOME hit that leaves HOME standing (DAMAGED) does not warn. Presentation only; no rule reads it.
 func ghost_warning() -> Dictionary:
 	if phase != Phase.PLAN or raid.ctx == null or raid.place["ghost"] != &"" or raid.st.ghost <= 0:
 		return {}
 	var rows := forecast()
-	if rows.is_empty() or min_home(rows) >= raid.st.home:
+	if rows.is_empty():
+		return {}
+	var lo := min_home(rows)
+	if not (lo <= 0 or (raid.st.forced_home > 0 and lo < raid.st.home)):
 		return {}
 	return {"core": raid.st.forced_home > 0, "heat": cfg.solace_tide_ghost_heat, "charges": raid.st.ghost}
 
@@ -622,9 +626,14 @@ func launch() -> String:
 		return "confirm"
 	launch_armed = false
 	_build_responses()
-	fast = _uniform()
+	fast = _uniform() and not is_story()  # V1e: the story raid always offers its RESPONSE step (HOLD at least)
 	phase = Phase.REVEAL
 	return "launched"
+
+
+## True for the story raid (the first raid, queued by the story cadence): it teaches the steps, so no step is skipped.
+func is_story() -> bool:
+	return int(raid.pending.get("source", -1)) == RC.RaidTriggerSource.STORY
 
 
 ## The real sealed route A (an index into the candidates) the REVEAL shows.
@@ -816,8 +825,9 @@ func ghost_checks() -> Dictionary:
 	return out
 
 
-## The words of a useless sentry's reason, for the label over it: "DRONE does not stop an ENFORCER beam".
-func useless_reason(chk: Dictionary) -> String:
+## The words of a useless sentry's reason, for the label over it: "DRONE does not stop an ENFORCER beam". `site` is the Site the card stands on
+## (or would): the "another guard" reason is only true when a guard stands on some other Site (V1e).
+func useless_reason(chk: Dictionary, site: StringName = &"") -> String:
 	var beams := PackedStringArray()
 	for t in chk["beam_types"]:
 		beams.append(type_name(String(t)))
@@ -827,8 +837,33 @@ func useless_reason(chk: Dictionary) -> String:
 		"none":
 			return tr("no beam reaches this district")
 		"same":
-			return tr("changes no outcome: another guard already covers it")
+			var others: Dictionary = (raid.place["sentries"] as Dictionary).duplicate()
+			others.erase(site)
+			if not others.is_empty():
+				return tr("changes no outcome: another guard already covers it")
+			return tr("changes no outcome: the beams it stops are not the ones that decide this raid")
 	return ""
+
+
+## V1e: the lever that would unlock a LOCKED plan (one tier on every outcome under HOLD): "sentry" when no guard is placed yet and some guard plan from
+## the hand changes the tiers; else "ghost" when the ghost is available (not placed, a charge in the kit) and placing it changes them; "" when the plan
+## is not locked or no lever changes it.
+func unlock_lever() -> String:
+	if phase != Phase.PLAN or raid.ctx == null or not bool(plan_summary()["locked"]):
+		return ""
+	if (raid.place["sentries"] as Dictionary).is_empty() and raid.place["ghost"] == &"":
+		var b := SolaceTideTally.best_sentry_plan(raid.ctx, raid.st, cfg.solace_tide_max_placed)
+		if int(b["best"]) < int(b["base"]):
+			return "sentry"
+	if raid.place["ghost"] != &"" or raid.st.ghost <= 0:
+		return ""
+	var with_ghost := {"sentries": raid.place["sentries"], "ghost": SolaceTideRules.HOME_WORD}
+	if raid.place.has("names"):
+		with_ghost["names"] = raid.place["names"]
+	var rows := SolaceTideTally.ladder(SolaceTideRules.forecast(raid.ctx, raid.st, with_ghost, [HOLD]))
+	var now: Array = tier_range(forecast())
+	var then: Array = tier_range(rows)
+	return "ghost" if then[0] != now[0] or then[1] != now[1] else ""
 
 
 ## The next DECAY's threat after the HQ picks `sel` ([repair Site or &"", build, patch]): SolaceTideTally.next_decay on the state the step leaves.
@@ -1239,9 +1274,30 @@ func aftermath() -> Dictionary:
 		banner = "BREACHED"
 	return {"tier": tier_word, "banner": banner, "home_before": int(lr.get("home_before", 0)), "home_after": int(lr.get("home_after", 0)),
 		"down": lr.get("down", []), "taken": lr.get("taken", []), "infected": int(lr.get("infected", 0)),
-		"heat_delta": int(lr.get("heat_delta", 0)), "schematics_delta": int(lr.get("schematics_delta", 0)), "lost": String(lr.get("lost", "")),
+		"heat_delta": int(lr.get("heat_delta", 0)), "heat_parts": heat_parts(), "schematics_delta": int(lr.get("schematics_delta", 0)), "lost": String(lr.get("lost", "")),
 		"campaign_lost": bool(lr.get("campaign_lost", false)), "tally": infected_tally(), "raided": raid.resolved and not raid.over,
 		"events": aftermath_events(), "counts": aftermath_counts()}
+
+
+## V1e: the raid's Heat change by cause, read from the plan that was played and the config: [{cause ("ghost" | "clean" | "response" | "cap"), delta}]
+## in that order. The parts add up to `heat_delta` (a "cap" part carries what the Heat ceiling or floor took). Empty before the raid is played.
+func heat_parts() -> Array:
+	var out: Array = []
+	if result.is_empty() or not raid.resolved or raid.over:
+		return out
+	if raid.place["ghost"] != &"":
+		out.append({"cause": "ghost", "delta": cfg.solace_tide_ghost_heat})
+	if bool(result["clean"]):
+		out.append({"cause": "clean", "delta": cfg.solace_tide_clean_heat})
+	if SolaceTideRules.CARD_RESPONSES.has(String(raid.resp[0])):
+		out.append({"cause": "response", "delta": cfg.solace_tide_card_response_heat})
+	var sum := 0
+	for p in out:
+		sum += int(p["delta"])
+	var rest := int(last_raid.get("heat_delta", 0)) - sum
+	if rest != 0:
+		out.append({"cause": "cap", "delta": rest})
+	return out
 
 
 ## The owned Sites as the aftermath map shows them: the campaign's state once the raid is played, the state after DECAY when DECAY ended the campaign.

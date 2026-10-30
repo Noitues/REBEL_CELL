@@ -1450,6 +1450,11 @@ func _game_v2_c1_config() -> int:
 	var bad2 := CampaignConfigData.new()
 	bad2.adjuster_router_share_by_band = PackedInt32Array([0, 0, 4, 3, 3])
 	if bad2.validate().is_empty(): fails += 1
+	# V1f: the gentle first fight keys (defaults 1 layer, 1 netrun) and the validator refuses a negative
+	if d.adjuster_free_first_layers != 1 or d.adjuster_free_netruns != 1 or c.adjuster_free_first_layers != 1 or c.adjuster_free_netruns != 1: fails += 1
+	var bad_free := CampaignConfigData.new()
+	bad_free.adjuster_free_first_layers = -1
+	if bad_free.validate().is_empty(): fails += 1
 	var errs := c.validate()
 	print("Game v2 C1 validate errors (expect none): ", errs)
 	if not errs.is_empty(): fails += 1
@@ -1476,6 +1481,11 @@ func _s7_hq_loop_config() -> int:
 	var bad2 := CampaignConfigData.new()
 	bad2.story_raid_after_netruns = -1
 	if bad2.validate().is_empty(): fails += 1
+	# V1e: the story raid's teaching keys
+	if c.story_raid_teach_tries != 24 or c.story_raid_teach_sentries != 2: fails += 1
+	var v1e := CampaignConfigData.new()
+	v1e.story_raid_teach_sentries = 0
+	if v1e.validate().is_empty(): fails += 1
 	# P1 / M10 Q5w_B keys: shipped values and validation
 	print("P1 keys (expect 5 3 50): ", c.city_lost_infected_at, " ", c.city_lost_warn_at, " ", c.core_raid_home_hit)
 	if c.city_lost_infected_at != 5 or c.city_lost_warn_at != 3 or c.core_raid_home_hit != 50: fails += 1

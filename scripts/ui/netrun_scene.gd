@@ -2492,6 +2492,7 @@ const HEAT_SHOP_WORDS := "HEAT: SHOP STOCK %d" # TR
 ## The node panel's reward words (keys; numbers from the config).
 const REWARD_CYCLES := "%d-%d Cycles, a card" # TR
 const REWARD_FIRMWARE := "a Firmware chip to pick" # TR
+const REWARD_DEFENSE_CARD := "a defense card to pick" # TR
 const REWARD_FIRMWARE_MAYBE := "maybe a Firmware chip" # TR
 const REWARD_RACK := "+%d Schematics banked, assets banked" # TR
 const REWARD_DAEMON := "a Daemon to pick" # TR
@@ -2611,7 +2612,10 @@ func node_panel_data(id: StringName) -> Dictionary:
 		RC.InfilNodeType.ROUTER:
 			var pay: Vector2i = cfg.cycles_elite_range if _is_elite(node) else cfg.cycles_router_range
 			rewards.append(tr(REWARD_CYCLES) % [roundi(pay.x * scale), roundi(pay.y * scale)])
-			rewards.append(tr(REWARD_FIRMWARE) if _is_elite(node) else tr(REWARD_FIRMWARE_MAYBE))
+			if not s.is_waves():
+				rewards.append(tr(REWARD_FIRMWARE) if _is_elite(node) else tr(REWARD_FIRMWARE_MAYBE))
+			elif _is_elite(node):  # V1f: no Waves chips ship; an Elite offers a defense card (GDD 4.2)
+				rewards.append(tr(REWARD_DEFENSE_CARD))
 		RC.InfilNodeType.SERVER_RACK:
 			var ti := clampi(s.run.tier - 1, 0, cfg.rack_schematics_by_tier.size() - 1)
 			rewards.append(tr(REWARD_RACK) % cfg.rack_schematics_by_tier[ti])
@@ -3129,7 +3133,7 @@ static func lineup_words(lineup: Array) -> String:
 	for i in lineup.size():
 		var units := PackedStringArray()
 		for e in lineup[i]:
-			units.append("%s x%d" % [String(e["kind"]), int(e["width"])])
+			units.append(TranslationServer.translate("%s, %d wide") % [String(e["kind"]), int(e["width"])])  # V1f: a width, not a count
 		lines.append("W%d %s" % [i + 1, ", ".join(units)])
 	return "\n".join(lines)
 
@@ -3286,8 +3290,16 @@ func _read_reward_auto(s: NetrunSession) -> void:
 	if bool(pay["paid"]):
 		_reward_auto.append({"word": "CYCLES", "value": TextDb.signed(int(pay["cycles"]))})
 	for e in s.last_events:
-		if String(e.get("type", "")) == "rack_captured":
-			_reward_auto.append({"word": "SCHEMATICS", "value": TextDb.signed(int(e.get("schematics", 0)))})
+		match String(e.get("type", "")):
+			"rack_captured":
+				_reward_auto.append({"word": "SCHEMATICS", "value": TextDb.signed(int(e.get("schematics", 0)))})
+			# V1f: what each met star challenge paid (the rules bank it; the sheet says so)
+			"star_dose":
+				_reward_auto.append({"word": "STAR", "value": tr("DOSE")})
+			"star_defense_card":
+				_reward_auto.append({"word": "STAR", "value": tr("defense card") + " " + String(e.get("asset", ""))})
+			"star_mend":
+				_reward_auto.append({"word": "STAR", "value": tr("MEND") + " " + TextDb.signed(int(e.get("heal", 0))) + " " + tr("HP")})
 
 
 ## PROCEED: leaves the screen; the picks still untaken are given up, so it asks first.

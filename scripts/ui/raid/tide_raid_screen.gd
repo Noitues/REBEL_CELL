@@ -341,14 +341,17 @@ func _build_hud() -> void:
 	gv.word = "WOUND"
 	gv.custom_minimum_size = Vector2(20, 20)
 	in_row.add_child(gv)
-	var danger := int(h["infected"]) > int(h["healthy"])
+	# V1e: the v2 rule (GDD 7.3): CITY LOST at `city_lost_at` INFECTED cards (config), DOSEs do not count. 0 = the older healthy + 1 line.
+	var line := int(h.get("lost_at", 0))
+	var bear := line - 1 if line > 0 else int(h["healthy"])
+	var danger := int(h["infected"]) > bear
 	in_row.add_child(_lab(tr("INFECTED %d  healthy %d") % [h["infected"], h["healthy"]], TXT, TideFx.RED if danger else INK, false))
 	inf.add_child(in_row)
 	# The meter: one cell per INFECTED card the city bears, the last cell (flagged) is the CITY LOST line.
 	var mrow := _hrow(6)
-	var cells := int(h["healthy"]) + 1
+	var cells := bear + 1
 	var mw := minf(METER_MAX_W, float(cells) * METER_CELL_W)
-	var meter := TideGlyphView.meter(int(h["infected"]), int(h["healthy"]), Vector2(mw, METER_H))
+	var meter := TideGlyphView.meter(int(h["infected"]), bear, Vector2(mw, METER_H))
 	meter.name = "InfectedMeter"
 	mrow.add_child(meter)
 	var margin := flow.loss_margin(h)
@@ -357,9 +360,9 @@ func _build_hud() -> void:
 		wl.name = "LossWarning"
 		mrow.add_child(wl)
 	else:
-		mrow.add_child(_lab(tr("CITY LOST at %d") % (int(h["healthy"]) + 1), SMALL, DIM, false))
+		mrow.add_child(_lab(tr("CITY LOST at %d") % (bear + 1), SMALL, DIM, false))
 	inf.add_child(mrow)
-	inf.tooltip_text = tr("CITY LOST: the INFECTED cards outnumber the healthy ones (DOSE counts as healthy). The flagged cell of the meter is the line.")
+	inf.tooltip_text = tr("CITY LOST: %d INFECTED cards at a raid's close (DOSE cards do not count). The flagged cell of the meter is the line.") % (bear + 1) if line > 0 		else tr("CITY LOST: the INFECTED cards outnumber the healthy ones (DOSE counts as healthy). The flagged cell of the meter is the line.")
 	inf.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(inf)
 	# HOME integrity.
@@ -479,7 +482,7 @@ func _build_hand() -> void:
 		cv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		if useless:
 			cv.modulate = TideFx.useless_tint()
-			cv.tooltip_text += "\n" + flow.useless_reason(_checks[StringName(c["site"])])
+			cv.tooltip_text += "\n" + flow.useless_reason(_checks[StringName(c["site"])], StringName(c["site"]))
 		var id: String = c["id"]
 		cv.gui_input.connect(func(ev: InputEvent) -> void:
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -643,10 +646,10 @@ func _sync_layer() -> void:
 	layer.bad_sentries = {}
 	for s in _checks:
 		if bool(_checks[s]["useless"]):
-			layer.bad_sentries[s] = flow.useless_reason(_checks[s])
+			layer.bad_sentries[s] = flow.useless_reason(_checks[s], StringName(s))
 	layer.ghost_sites = {}
 	for s in _ghosts:
-		layer.ghost_sites[s] = {"useless": bool(_ghosts[s]["useless"]), "reason": flow.useless_reason(_ghosts[s])}
+		layer.ghost_sites[s] = {"useless": bool(_ghosts[s]["useless"]), "reason": flow.useless_reason(_ghosts[s], StringName(s))}
 	layer.fc_marks = _fc_marks()
 	if f.raid.ctx != null and f.phase >= TideRaidFlow.Phase.PLAN and f.phase <= TideRaidFlow.Phase.RESPONSE:
 		layer.ghost_home = f.raid.place["ghost"] != &""
@@ -1323,7 +1326,7 @@ func _page_decay() -> void:
 		body.add_child(_lab(tr("Districts left DOWN since the last raid fall to the Tide."), TXT))
 		_tally_block(flow.infected_tally(), true)
 	if flow.raid.over:
-		body.add_child(_lab(tr("The infection now outnumbers the healthy cards."), TXT, TideFx.RED))
+		body.add_child(_lab(tr("The INFECTED cards have reached the CITY LOST line."), TXT, TideFx.RED))
 	if flow.forced():
 		# No response can save the city: no PLAN, no RESPONSE, no confirms. The raid plays straight through to CITY LOST.
 		var fr := _hrow(6)
@@ -1331,7 +1334,7 @@ func _page_decay() -> void:
 		fr.add_child(TideGlyphView.tier("BREACHED", 28.0))
 		fr.add_child(_lab(tr("THE CITY FALLS"), BIG, TideFx.RED, false))
 		body.add_child(fr)
-		body.add_child(_lab(tr("The infection now outnumbers the healthy cards. Nothing you play can change that: the raid will take the city."), TXT, TideFx.RED))
+		body.add_child(_lab(tr("The INFECTED cards have reached the CITY LOST line. Nothing you play can change that: the raid will take the city."), TXT, TideFx.RED))
 		var fall_btn := _btn(tr("THE CITY FALLS"), city_falls, true, TideFx.RED)
 		fall_btn.name = "CityFallsButton"
 		body.add_child(fall_btn)
@@ -1490,8 +1493,8 @@ func _loss_banner() -> void:
 	var fallen := flow.loss_margin() == 0
 	r.add_child(_lab(tr("CITY FALLS AT RAID END") if fallen else tr("1 more = CITY LOST"), BIG if not fallen else TXT, TideFx.RED, false))
 	chip.add_child(r)
-	chip.tooltip_text = tr("The infection already outnumbers the healthy cards: the city falls when this raid closes, unless HOME falls first.") if fallen \
-		else tr("One more INFECTED card and the infection outnumbers the healthy cards: the campaign ends when this raid resolves.")
+	chip.tooltip_text = tr("The INFECTED cards have reached the CITY LOST line: the city falls when this raid closes, unless HOME falls first.") if fallen \
+		else tr("One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.")
 	body.add_child(chip)
 
 
@@ -1618,7 +1621,7 @@ func _tier_cause(t: String) -> String:
 		"BREACHED":
 			return tr("HOME falls to 0")
 		"CITY LOST":
-			return tr("the INFECTED cards outnumber the healthy ones")
+			return tr("the INFECTED cards reach the CITY LOST line")
 	return ""
 
 
@@ -1648,6 +1651,12 @@ func _summary_lines() -> void:
 		r.add_child(TideGlyphView.tier(String(s["worst"]), 18.0))
 		r.add_child(_lab(tr("LOCKED: every outcome is %s (%s) under HOLD.") % [_tierw(String(s["worst"])), _tier_cause(String(s["worst"]))], TXT, GOLD, true))
 		body.add_child(r)
+		var lever_kind := flow.unlock_lever()
+		if lever_kind != "":
+			var lever := _lab(tr("A guard on a beam's path changes this.") if lever_kind == "sentry" \
+				else tr("Only the ghost changes this: 1 kit charge, +%d Heat.") % flow.cfg.solace_tide_ghost_heat, SMALL, DIM, true)
+			lever.name = "UnlockLever"
+			body.add_child(lever)
 	_refresh_checks()
 	for site in _checks:
 		var chk: Dictionary = _checks[site]
@@ -1656,7 +1665,7 @@ func _summary_lines() -> void:
 		var wr := _hrow(4)
 		wr.name = "Mismatch_%s" % site
 		wr.add_child(TideGlyphView.tier("BREACHED", 18.0))
-		wr.add_child(_lab(tr("%s: %s") % [flow.site_short(StringName(site), 20), flow.useless_reason(chk)], SMALL, TideFx.RED, true))
+		wr.add_child(_lab(tr("%s: %s") % [flow.site_short(StringName(site), 20), flow.useless_reason(chk, StringName(site))], SMALL, TideFx.RED, true))
 		body.add_child(wr)
 
 
@@ -1689,7 +1698,7 @@ func _page_forecast() -> void:
 			tile.name = "Tile_%s_%d" % [t["tier"], int(t["inf"])]
 			var tip := tr("%d of %d outcomes of route %s end %s, +%d INFECTED.") % [t["n"], total, ["A", "B", "C"][a], _tierw(String(t["tier"])), t["inf"]]
 			if bool(t["lethal"]):
-				tip += "\n" + tr("ENDS RUN: the infection outnumbers the healthy cards.")
+				tip += "\n" + tr("ENDS RUN: the INFECTED cards reach the CITY LOST line.")
 			tile.tooltip_text = tip + "\n" + tr("Point at it to see on the map what it does; click to keep it.")
 			var fc_pick := {"a": a, "tier": String(t["tier"]), "inf": int(t["inf"])}
 			tile.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1927,7 +1936,7 @@ func _group_tip(g: Dictionary) -> String:
 	if (g["members"] as Array).size() > 1:
 		lines.append(tr("x%d: %d ways to play it end alike; pick one below.") % [(g["members"] as Array).size(), (g["members"] as Array).size()])
 	if bool(g["lethal_any"]):
-		lines.append(tr("ENDS RUN on %s of the outcomes: the infection outnumbers the healthy cards.") % (tr("every one") if bool(g["lethal_all"]) else tr("some")))
+		lines.append(tr("ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.") % (tr("every one") if bool(g["lethal_all"]) else tr("some")))
 	if bool(g["better"]):
 		lines.append(tr("Better than doing nothing."))
 	return "\n".join(lines)
@@ -2011,6 +2020,11 @@ func _page_aftermath() -> void:
 		_aftermath_counts(a)
 		if int(a["heat_delta"]) != 0 or int(a["schematics_delta"]) != 0:
 			body.add_child(_lab(tr("Heat %+d for the whole raid, Schematics %+d") % [a["heat_delta"], a["schematics_delta"]], TXT, DIM))
+		var parts := _heat_parts_text(a["heat_parts"])
+		if parts != "":
+			var hl := _lab(parts, SMALL, DIM, true)
+			hl.name = "HeatBreakdown"
+			body.add_child(hl)
 		if flow.raids_before >= 0 and not banner_is_loss(a):
 			var rq := _lab(tr("Raids queued: %d to %d. This raid is dealt with, so it leaves the queue.") % [flow.raids_before, flow.campaign.pending_raids.size()], SMALL, DIM)
 			rq.name = "RaidsQueuedNote"
@@ -2024,13 +2038,24 @@ func _page_aftermath() -> void:
 		_show_city_lost(a)
 
 
+## V1e: the aftermath's Heat by cause: "Heat: ghost +5, clean -5" ("" when no part).
+func _heat_parts_text(parts: Array) -> String:
+	if parts.is_empty():
+		return ""
+	var words := {"ghost": tr("ghost %+d"), "clean": tr("clean defense %+d"), "response": tr("card response %+d"), "cap": tr("Heat limit %+d")}
+	var out := PackedStringArray()
+	for p in parts:
+		out.append(String(words[String(p["cause"])]) % int(p["delta"]))
+	return tr("Heat by cause: %s") % ", ".join(out)
+
+
 ## The line under the aftermath headline. It agrees with the headline: CITY LOST names the raid's own tier as its subline, any other headline names
 ## what the raid did to HOME and to the Sites, with its cause.
 func _aftermath_subline(a: Dictionary, tier_word: String) -> String:
 	if String(a["banner"]) == "CITY LOST":
 		if tier_word == "" or tier_word == TideFx.TIER_CITY_LOST:
-			return tr("The INFECTED cards outnumber the healthy ones.")
-		return tr("The raid was %s, but the INFECTED cards outnumber the healthy ones.") % _tierw(tier_word)
+			return tr("The INFECTED cards reached the CITY LOST line.")
+		return tr("The raid was %s, but the INFECTED cards reached the CITY LOST line.") % _tierw(tier_word)
 	match tier_word:
 		"BREACHED":
 			return tr("HOME fell to 0.")
@@ -2100,7 +2125,7 @@ func _show_city_lost(a: Dictionary) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var h := flow.hud()
-	var sub := _lab(tr("INFECTED %d outnumber the healthy cards (%d)") % [int(a["infected"]), int(h["healthy"])], BIG, INK, false)
+	var sub := _lab(tr("%d INFECTED cards reached the CITY LOST line (%d)") % [int(a["infected"]), int(h.get("lost_at", 0))], BIG, INK, false)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
 	var go := _btn(tr("CONTINUE"), _dismiss_city_lost, true, TideFx.RED)

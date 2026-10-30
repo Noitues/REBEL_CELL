@@ -62,6 +62,7 @@ func test_the_adjuster_flag_follows_the_heat_band_share() -> void:
 	var share_cool: int = _cfg.adjuster_router_share_by_band[0]
 	var hunted := D.campaign()
 	hunted.heat = 80
+	hunted.runs_started = _cfg.adjuster_free_netruns  # not the first netrun (the gentle first fight is its own test)
 	var h := D.start(hunted, 9)
 	var routers := 0
 	for node in h.run.map.all_nodes():
@@ -80,6 +81,62 @@ func test_the_adjuster_flag_follows_the_heat_band_share() -> void:
 			flagged = id
 	h.enter_node(flagged)
 	assert_true(h.waves.state.has_adjuster, "a flagged Router's fight runs the Adjuster")
+
+
+func test_the_first_netruns_layer_one_routers_never_run_the_adjuster() -> void:
+	# V1f (critic r10, GDD 2.5): HUNTED would flag every Router; netrun 1's layer-1 Routers are spared, nothing else is.
+	var first := D.campaign()
+	first.heat = 80
+	var f := D.start(first, 9)
+	var later := D.campaign()
+	later.heat = 80
+	later.runs_started = _cfg.adjuster_free_netruns
+	var l := D.start(later, 9)
+	assert_eq(f.run.map.to_dict(), l.run.map.to_dict(), "the gentle rule never changes the map's own draws")
+	assert_eq(f.run.v2["final_seed"], l.run.v2["final_seed"], "nor the stream after the flags (one draw per Router)")
+	var spared := 0
+	for node in f.run.map.all_nodes():
+		if int(node["type"]) != RC.InfilNodeType.ROUTER or bool(node["elite"]):
+			continue
+		var in_free_layer: bool = int(node["layer"]) <= _cfg.adjuster_free_first_layers
+		assert_eq(f.node_has_adjuster(node["id"]), not in_free_layer, "first netrun: only the free layers lose the Adjuster")
+		assert_true(l.node_has_adjuster(node["id"]), "a later netrun at HUNTED: every Router has it")
+		if in_free_layer:
+			spared += 1
+	assert_gt(spared, 0, "the map has layer-1 Routers")
+	for n in f.available_nodes():
+		f.enter_node(n)
+		if f.in_combat():
+			assert_false(f.waves.state.has_adjuster, "the first fight of the first netrun has no Adjuster")
+			break
+
+
+func test_a_met_dose_star_is_banked_and_reported_for_the_loot_sheet() -> void:
+	# V1f item 2: the DOSE a met challenge names is banked (run.v2 doses) and the step's events say so (the sheet reads them).
+	var s := D.start(D.campaign(), 5)
+	s.last_events = []
+	s._waves_star_reward(&"broken_slices", &"dose", NetrunWaves.fight_stream(1))
+	assert_eq(int(s.run.v2["doses"]), 1, "banked")
+	var types := []
+	for e in s.last_events:
+		types.append(String(e["type"]))
+	assert_true(types.has("star_dose"), "reported")
+
+
+func test_fight_words_have_no_ids_or_double_minus() -> void:
+	for id in _cfg_waves().star_challenges:
+		var t := WavesHud.challenge_text(id, _cfg_waves())
+		assert_false(t.contains("_"), "no internal id in: " + t)
+	for r in _cfg_waves().star_reward_types:
+		assert_eq(WavesHud.reward_word(r), WavesHud.reward_word(r).strip_edges())
+		assert_ne(WavesHud.reward_word(r), String(r))
+	assert_eq(WavesFight.lost_text(3), "-3")
+	assert_eq(WavesFight.lost_text(0), "0")
+	assert_eq(WavesFight.lost_text(-1), "+1", "a gain is not '--1'")
+
+
+func _cfg_waves() -> WavesConfigData:
+	return load(WavesRules.CONFIG_PATH) as WavesConfigData
 
 
 func test_the_final_rack_is_printed_from_launch_and_fought_as_printed() -> void:

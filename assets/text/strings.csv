@@ -28,6 +28,7 @@ keys,en
 %d IN %d WAVE,%d IN %d WAVE
 %d IN %d WAVES,%d IN %d WAVES
 %d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.,%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.
+%d INFECTED cards reached the CITY LOST line (%d),%d INFECTED cards reached the CITY LOST line (%d)
 %d NODES,%d NODES
 %d SCHEM.,%d SCHEM.
 %d SCHEMATICS,%d SCHEMATICS
@@ -141,6 +142,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s's integrity (HP) now and after the raid: %s → %s. %s,%s's integrity (HP) now and after the raid: %s → %s. %s
 "%s, %d damage back","%s, %d damage back"
 "%s, %d runs","%s, %d runs"
+"%s, %d wide","%s, %d wide"
 "%s, Heat %d, ICE %d, %d runs, %s%s","%s, Heat %d, ICE %d, %d runs, %s%s"
 "%s, a T%d %s","%s, a T%d %s"
 "%s, your home server","%s, your home server"
@@ -208,6 +210,7 @@ A TAKEN Site next to your territory: the next raid can enter from it.,A TAKEN Si
 A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.,A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.
 A district left DOWN since the last raid is TAKEN and adds an INFECTED card.,A district left DOWN since the last raid is TAKEN and adds an INFECTED card.
 A failed run still moves the Eye.,A failed run still moves the Eye.
+A guard on a beam's path changes this.,A guard on a beam's path changes this.
 A hit on HOME infects a card.,A hit on HOME infects a card.
 "A patrol: loot, Heat and Rank from the run, no objective.","A patrol: loot, Heat and Rank from the run, no objective."
 A play's RAM leaves at once and comes back with the next refill: there is no debt. A RESPIN locks the plays before it.,A play's RAM leaves at once and comes back with the next refill: there is no debt. A RESPIN locks the plays before it.
@@ -313,6 +316,7 @@ Boss Extra Pointer,Boss Extra Pointer
 Boss Phase Early,Boss Phase Early
 Boss Strength,Boss Strength
 Breach,Breach
+Break at most %d slices,Break at most %d slices
 Breaks:,Breaks:
 Bridge: the other tower's next rung; free with the Breach key.,Bridge: the other tower's next rung; free with the Breach key.
 Bridge: the other tower's next rung; the front gains extra pace.,Bridge: the other tower's next rung; the front gains extra pace.
@@ -347,6 +351,7 @@ CITY FALLS AT RAID END,CITY FALLS AT RAID END
 CITY LOST,CITY LOST
 CITY LOST at %d,CITY LOST at %d
 CITY LOST at step %d.,CITY LOST at step %d.
+CITY LOST: %d INFECTED cards at a raid's close (DOSE cards do not count). The flagged cell of the meter is the line.,CITY LOST: %d INFECTED cards at a raid's close (DOSE cards do not count). The flagged cell of the meter is the line.
 CITY LOST: the INFECTED cards outnumber the healthy ones (DOSE counts as healthy). The flagged cell of the meter is the line.,CITY LOST: the INFECTED cards outnumber the healthy ones (DOSE counts as healthy). The flagged cell of the meter is the line.
 CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE,CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE
 CLAIM,CLAIM
@@ -800,8 +805,8 @@ END TURN after this:,END TURN after this:
 END TURN after this: HP,END TURN after this: HP
 END TURN preview,END TURN preview
 ENDS RUN,ENDS RUN
-ENDS RUN on %s of the outcomes: the infection outnumbers the healthy cards.,ENDS RUN on %s of the outcomes: the infection outnumbers the healthy cards.
-ENDS RUN: the infection outnumbers the healthy cards.,ENDS RUN: the infection outnumbers the healthy cards.
+ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.,ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.
+ENDS RUN: the INFECTED cards reach the CITY LOST line.,ENDS RUN: the INFECTED cards reach the CITY LOST line.
 ENFORCER,ENFORCER
 ENTRY POINT,ENTRY POINT
 ENTRY SITES,ENTRY SITES
@@ -1158,9 +1163,11 @@ Heat +0: this run added no Heat.,Heat +0: this run added no Heat.
 Heat Gain,Heat Gain
 Heat Objective Sites,Heat Objective Sites
 Heat Sink,Heat Sink
+Heat by cause: %s,Heat by cause: %s
 "Heat glitch (screen-wide Heat distortion, pulsing harder as Heat rises. Off by default.)","Heat glitch (screen-wide Heat distortion, pulsing harder as Heat rises. Off by default.)"
 Heat is already 0.,Heat is already 0.
 "Heat levels: a beam icon adds one known beam, a card icon adds one card to the hand.","Heat levels: a beam icon adds one known beam, a card icon adds one card to the hand."
+Heat limit %+d,Heat limit %+d
 Heat objective Sites (the cooling mark on the map),Heat objective Sites (the cooling mark on the map)
 Heat reduction,Heat reduction
 Heat reduction Site,Heat reduction Site
@@ -1184,6 +1191,7 @@ HeatThresholdData.heat_75.event_text,"A raid is queued. While Heat stays at 75 o
 HeatThresholdData.heat_80.event_text,The next netrun's Mainframe carries one item fewer.
 HeatThresholdData.heat_90.event_text,An extra elite patrols the next netrun.
 "High contrast (opaque panels, 7:1 text and thick edges)","High contrast (opaque panels, 7:1 text and thick edges)"
+"Hit the Adjuster for %d, or kill it","Hit the Adjuster for %d, or kill it"
 Home +%d,Home +%d
 Home server,Home server
 Home server integrity before and after the raid.,Home server integrity before and after the raid.
@@ -1267,7 +1275,6 @@ INFC,INFC
 INFECT,INFECT
 INFECTED,INFECTED
 INFECTED %d  healthy %d,INFECTED %d  healthy %d
-INFECTED %d outnumber the healthy cards (%d),INFECTED %d outnumber the healthy cards (%d)
 INFECTED %d to %d,INFECTED %d to %d
 INFECTED %d%% → %d%%,INFECTED %d%% → %d%%
 INFECTED TIDE RAID,INFECTED TIDE RAID
@@ -1729,6 +1736,7 @@ MANIFEST MF-0041-C,MANIFEST MF-0041-C
 MAP KEY,MAP KEY
 MARKET,MARKET
 "MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics.","MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics."
+MEND,MEND
 MENU,MENU
 MID,MID
 MINI BOSS,MINI BOSS
@@ -1914,9 +1922,10 @@ OVFL,OVFL
 Off (no correction),Off (no correction)
 "On the map: %d DOWN, %d TAKEN","On the map: %d DOWN, %d TAKEN"
 "Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for.","Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for."
-One more INFECTED card and the infection outnumbers the healthy cards: the campaign ends when this raid resolves.,One more INFECTED card and the infection outnumbers the healthy cards: the campaign ends when this raid resolves.
+One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.,One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.
 One nudge per turn costs no RAM. It refreshes at the start of every turn. Extra nudges cost 1 RAM each.,One nudge per turn costs no RAM. It refreshes at the start of every turn. Extra nudges cost 1 RAM each.
 Only %d cards can stand guard.,Only %d cards can stand guard.
+"Only the ghost changes this: 1 kit charge, +%d Heat.","Only the ghost changes this: 1 kit charge, +%d Heat."
 Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.,Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.
 Open this reward and pick from it.,Open this reward and pick from it.
 Operative,Operative
@@ -3099,6 +3108,7 @@ TUTORIAL,TUTORIAL
 TYPE,TYPE
 Tabs,Tabs
 Take,Take
+Take at most %d pip of damage,Take at most %d pip of damage
 Take nothing from this payout.,Take nothing from this payout.
 Take the lit sticker and go on.,Take the lit sticker and go on.
 Taken Raid Strength,Taken Raid Strength
@@ -3391,7 +3401,10 @@ The Eye moves to octant %d after this turn.,The Eye moves to octant %d after thi
 The Eye stays FIXED after this turn: %d left.,The Eye stays FIXED after this turn: %d left.
 The Heat a lost raid adds.,The Heat a lost raid adds.
 The Heat terminal's next page: the rest of its rows.,The Heat terminal's next page: the rest of its rows.
-The INFECTED cards outnumber the healthy ones.,The INFECTED cards outnumber the healthy ones.
+The INFECTED cards have reached the CITY LOST line.,The INFECTED cards have reached the CITY LOST line.
+The INFECTED cards have reached the CITY LOST line. Nothing you play can change that: the raid will take the city.,The INFECTED cards have reached the CITY LOST line. Nothing you play can change that: the raid will take the city.
+"The INFECTED cards have reached the CITY LOST line: the city falls when this raid closes, unless HOME falls first.","The INFECTED cards have reached the CITY LOST line: the city falls when this raid closes, unless HOME falls first."
+The INFECTED cards reached the CITY LOST line.,The INFECTED cards reached the CITY LOST line.
 The Schematics a clean defense pays.,The Schematics a clean defense pays.
 The Schematics do not cover that.,The Schematics do not cover that.
 The boosts bought for the next run. Drag a boost here to buy it.,The boosts bought for the next run. Drag a boost here to buy it.
@@ -3415,9 +3428,6 @@ The hand's next page: the rest of the cards and offers.,The hand's next page: th
 The highest ICE level cleared (— until you clear one). Each corporation keeps its own ladder.,The highest ICE level cleared (— until you clear one). Each corporation keeps its own ladder.
 The home server fell: the campaign is lost.,The home server fell: the campaign is lost.
 The home server is BREACHED. Campaign lost.,The home server is BREACHED. Campaign lost.
-"The infection already outnumbers the healthy cards: the city falls when this raid closes, unless HOME falls first.","The infection already outnumbers the healthy cards: the city falls when this raid closes, unless HOME falls first."
-The infection now outnumbers the healthy cards.,The infection now outnumbers the healthy cards.
-The infection now outnumbers the healthy cards. Nothing you play can change that: the raid will take the city.,The infection now outnumbers the healthy cards. Nothing you play can change that: the raid will take the city.
 The infection rises +%d%% per step; the Cell's defense takes %d%% off if CELL HOLDS (no node TAKEN). Exact: the playout matches it.,The infection rises +%d%% per step; the Cell's defense takes %d%% off if CELL HOLDS (no node TAKEN). Exact: the playout matches it.
 The installed Daemons. Opens the tray: each sigil shows what its Daemon does.,The installed Daemons. Opens the tray: each sigil shows what its Daemon does.
 "The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too.","The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too."
@@ -3427,7 +3437,7 @@ The operative on %s patches it: %s.,The operative on %s patches it: %s.
 The operative's Waves deck and tower (refits included).,The operative's Waves deck and tower (refits included).
 The operative's deck and spinner (hub core and inner ring included).,The operative's deck and spinner (hub core and inner ring included).
 "The other page of THREAT INTEL: the threats, or their routes and the scanned strip.","The other page of THREAT INTEL: the threats, or their routes and the scanned strip."
-"The raid was %s, but the INFECTED cards outnumber the healthy ones.","The raid was %s, but the INFECTED cards outnumber the healthy ones."
+"The raid was %s, but the INFECTED cards reached the CITY LOST line.","The raid was %s, but the INFECTED cards reached the CITY LOST line."
 "The rest of the work order: the forecast, what it would cost.","The rest of the work order: the forecast, what it would cost."
 The seed builds the campaign's city and runs: the same seed gives the same campaign. Share it with a friend to play the same city.,The seed builds the campaign's city and runs: the same seed gives the same campaign. Share it with a friend to play the same city.
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
@@ -3486,6 +3496,7 @@ Threats your network destroyed.,Threats your network destroyed.
 Threats your nodes destroy: %d of the %d that come. The rest reach your nodes or the home server.,Threats your nodes destroy: %d of the %d that come. The rest reach your nodes or the home server.
 Tick,Tick
 "Today's HQ run is the breach: one node, the Central Server. Its gate takes %d Exploits; each extra one weakens the boss further.","Today's HQ run is the breach: one node, the Central Server. Its gate takes %d Exploits; each extra one weakens the boss further."
+Trigger %d or more units,Trigger %d or more units
 Tritan (blue-weak),Tritan (blue-weak)
 Try the next city: the seed goes up by one.,Try the next city: the seed goes up by one.
 Turn a ring +1 / -1 extra,Turn a ring +1 / -1 extra
@@ -3576,6 +3587,7 @@ a Rack,a Rack
 a Shop,a Shop
 a T%d %s,a T%d %s
 "a choice, and its price","a choice, and its price"
+a defense card to pick,a defense card to pick
 "a full run, no objective","a full run, no objective"
 a new street,a new street
 a threat,a threat
@@ -3599,9 +3611,12 @@ breaks,breaks
 calibrate_handler,calibrate_handler
 card,card
 card %d-%d · slice %d (NULL %d) · bin %d,card %d-%d · slice %d (NULL %d) · bin %d
+card response %+d,card response %+d
 changes no outcome: another guard already covers it,changes no outcome: another guard already covers it
+changes no outcome: the beams it stops are not the ones that decide this raid,changes no outcome: the beams it stops are not the ones that decide this raid
 chip,chip
 claimed,claimed
+clean defense %+d,clean defense %+d
 cleared,cleared
 close,close
 codex,codex
@@ -3640,6 +3655,7 @@ first in path,first in path
 flagged,flagged
 flatlined,flatlined
 from %s,from %s
+ghost %+d,ghost %+d
 glitched,glitched
 good aim,good aim
 growth,growth
@@ -3766,7 +3782,7 @@ target,target
 the %s Exploit,the %s Exploit
 the Adjuster runs it,the Adjuster runs it
 the Bloom front goes back %s layers,the Bloom front goes back %s layers
-the INFECTED cards outnumber the healthy ones,the INFECTED cards outnumber the healthy ones
+the INFECTED cards reach the CITY LOST line,the INFECTED cards reach the CITY LOST line
 the Site's objective,the Site's objective
 the home server falls and the campaign is lost,the home server falls and the campaign is lost
 the net,the net

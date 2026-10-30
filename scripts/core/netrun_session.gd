@@ -2152,7 +2152,7 @@ func _waves_begin() -> void:
 	NetrunWaves.init_operative(run.operative, _wclass())
 	run.operative.max_hp = config.run_hp
 	run.operative.hp = config.run_hp
-	NetrunWaves.mark_map(run.v2, run.map, config, SolaceRaidRules.heat_band_index(campaign, config), streams.get_stream(&"map"))
+	NetrunWaves.mark_map(run.v2, run.map, config, SolaceRaidRules.heat_band_index(campaign, config), streams.get_stream(&"map"), campaign.runs_started)
 	run.v2["danger"] = NetrunWaves.danger_index(NetrunWaves.danger_score(final_rack_lineup(), _waves_rules_now()), config)
 	var bugs := mini(SolaceTideCampaign.infected_count(campaign), config.bug_cap)
 	run.v2["bugs"] = bugs

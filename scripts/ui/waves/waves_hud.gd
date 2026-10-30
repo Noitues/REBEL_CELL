@@ -59,6 +59,30 @@ func show_session(s: WavesSession, info: String) -> void:
 				p = "[-]"
 			_:
 				p = "[ ]"
-		lines.append("%s %s -> %s" % [p, String(c["id"]), String(c["reward"])])
+		lines.append("%s %s -> %s" % [p, challenge_text(c["id"], s.rules.config), reward_word(c["reward"])])
 	_challenges.text = "\n".join(lines)
 	_info.text = info
+
+
+## V1f (GDD 2.11, 2.12): a challenge in player words, the number from the Stars config.
+static func challenge_text(id: StringName, cfg: WavesConfigData) -> String:
+	match id:
+		WavesStars.BROKEN_SLICES:
+			return TranslationServer.translate("Break at most %d slices") % cfg.star_max_broken
+		WavesStars.CLEAN:
+			return TranslationServer.translate("Take at most %d pip of damage") % cfg.star_max_pips_lost
+		WavesStars.TRIGGER_HITS:
+			return TranslationServer.translate("Trigger %d or more units") % cfg.star_trigger_hits
+		WavesStars.ADJUSTER:
+			return TranslationServer.translate("Hit the Adjuster for %d, or kill it") % cfg.star_adjuster_damage
+	return String(id).capitalize()
+
+
+## V1f: a star reward type (WavesConfigData.star_reward_types) as the player's word.
+static func reward_word(reward: StringName) -> String:
+	match reward:
+		&"dose":
+			return TranslationServer.translate("DOSE")
+		&"defense_card":
+			return TranslationServer.translate("defense card")
+	return TranslationServer.translate("MEND")
