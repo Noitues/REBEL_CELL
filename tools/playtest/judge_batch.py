@@ -39,7 +39,7 @@ import harness as hz  # noqa: E402
 
 ROOT = hz.ROOT
 SESSIONS = ROOT / ".playtest_sessions"
-PLAYBOOK = ROOT / "docs" / "playtest" / "claude" / "playbook.json"
+PLAYBOOK = ROOT / "docs" / "playtest" / "claude" / "playbook.json"  # the wheel game's; see playbook_of()
 REPORTS = ROOT / "docs" / "playtest" / "claude"
 FINDINGS_TEMPLATE = ROOT / "docs" / "process" / "templates" / "PLAYTEST_FINDINGS.md"
 SYNTH_RULES = """You turn a batch of game playtest reports into one findings document for the development
@@ -137,6 +137,13 @@ duplicates (confirmations += number of sessions that state it), count contradict
 "inferred" to "observed" when a session observed it, keep the build ids each rule was seen on, and
 drop a rule only when contradictions clearly outweigh confirmations. Keep ids stable (new ids:
 category-short-slug). At most 150 rules, most useful first within each category."""
+
+
+def playbook_of(batch: str) -> Path:
+    """The playbook this batch's game reads and merges into (batch.json "game"; games.playbook_path)."""
+    mf = SESSIONS / batch / "batch.json"
+    game = json.loads(mf.read_text(encoding="utf-8")).get("game", hz.games.DEFAULT_GAME) if mf.exists() else hz.games.DEFAULT_GAME
+    return hz.games.playbook_path(game)
 
 
 def client():
@@ -260,14 +267,15 @@ def stage_b(batch: str) -> tuple[list[dict], dict]:
             end = json.loads((s / "session_end.json").read_text(encoding="utf-8"))
             lessons[s.name] = {"build": end["build"][:8], "lessons": json.loads(lf.read_text(encoding="utf-8"))["lessons"]}
     if lessons:
-        current = PLAYBOOK.read_text(encoding="utf-8") if PLAYBOOK.exists() else '{"rules": []}'
+        book = playbook_of(batch)
+        current = book.read_text(encoding="utf-8") if book.exists() else '{"rules": []}'
         reqs.append({"custom_id": "p-merge", "params": dict(
             model=hz.MODELS["sonnet"], max_tokens=32000,
             system=[{"type": "text", "text": PLAYBOOK_RULES}],
             messages=[{"role": "user", "content": "Existing playbook:\n%s\n\nNew sessions' lessons:\n%s" % (
                 current, json.dumps(lessons, indent=1))}],
             output_config={"effort": "medium", "format": {"type": "json_schema", "schema": PLAYBOOK_SCHEMA}})})
-        index["p-merge"] = {"session": "", "kind": "playbook"}
+        index["p-merge"] = {"session": "", "kind": "playbook", "path": str(book)}
     return reqs, index
 
 
@@ -423,8 +431,9 @@ def ingest(results: list[dict], index: dict, cost: dict) -> None:
         elif meta["kind"] == "findings":
             (REPORTS / meta["batch"] / "_FINDINGS.md").write_text(text, encoding="utf-8")
         elif meta["kind"] == "playbook":
-            PLAYBOOK.parent.mkdir(parents=True, exist_ok=True)
-            PLAYBOOK.write_text(json.dumps(data, indent=1), encoding="utf-8")
+            book = Path(meta.get("path") or PLAYBOOK)
+            book.parent.mkdir(parents=True, exist_ok=True)
+            book.write_text(json.dumps(data, indent=1), encoding="utf-8")
 
 
 def write_audit_md(session: Path) -> None:

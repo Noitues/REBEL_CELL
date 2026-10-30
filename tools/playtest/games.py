@@ -37,6 +37,8 @@ GAMES: dict[str, dict] = {
         # Extra Godot arguments for the v2 build. None while the shipped config launches wheel netruns until the S7
         # campaign path; if S7 adds a launch switch, put it here (or set REBEL_PLAYTEST_GAME_ARGS, which is added after).
         "game_args": [],
+        # PB-V2-002: v2 testers learn their own playbook; the shared playbook.json was learned on the wheel game.
+        "playbook": "playbook_v2.json",
     },
 }
 
@@ -51,6 +53,11 @@ KEYS_V2 = (
     "one play, Shift+Z or Backspace rewinds the turn, Esc puts a card back. Anything without a key (the SET step "
     "buttons, tapping a slice) needs the mouse.\n"
 )
+
+
+def playbook_path(game: str) -> Path:
+    """The playbook a batch of `game` reads and the judge merges into (the wheel game keeps playbook.json)."""
+    return ROOT / "docs" / "playtest" / "claude" / GAMES.get(game, {}).get("playbook", "playbook.json")
 
 
 def check(game: str) -> str:

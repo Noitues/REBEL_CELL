@@ -61,11 +61,11 @@ PRICES = {
 }
 
 
-def playbook_text(level: str) -> str:
-    """The shared playbook as prompt text: 'observed' rules confirmed by 2+ sessions, or 'all'."""
-    if level == "none" or not PLAYBOOK.exists():
+def playbook_text(level: str, path: Path = PLAYBOOK) -> str:
+    """The game's playbook (`path`) as prompt text: 'observed' rules confirmed by 2+ sessions, or 'all'."""
+    if level == "none" or not path.exists():
         return ""
-    rules = json.loads(PLAYBOOK.read_text(encoding="utf-8")).get("rules", [])
+    rules = json.loads(path.read_text(encoding="utf-8")).get("rules", [])
     if level == "observed":
         rules = [r for r in rules if r["certainty"] == "observed" and r["confirmations"] >= 2]
     rules = [r for r in rules if r["confirmations"] > r["contradictions"]]
@@ -400,8 +400,8 @@ class Tester:
         self.closeups = tier.get("wheel_closeup", [])
         self.combat_escalation = bool(a.combat_escalation)
         rules = games.rules_text(RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, ""), self.game)
-        # The shared playbook was learned on the wheel game: a v2 tester starts without it until v2 sessions fill one.
-        playbook = playbook_text(tier["playbook"]) if self.game == games.V1_GAME else ""
+        # Each game has its own playbook (games.playbook_path): a v2 tester never reads the wheel game's lessons.
+        playbook = playbook_text(tier["playbook"], games.playbook_path(self.game))
         self.system = [{"type": "text", "text": rules + "\n\n# Your brief\n\n" + self.persona + coaching
                         + playbook, "cache_control": {"type": "ephemeral"}}]
         self.session = bb.Session(self.dir)
