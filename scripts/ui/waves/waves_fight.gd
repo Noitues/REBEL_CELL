@@ -400,15 +400,12 @@ func play_focused() -> void:
 		play(armed_actions[at])
 
 
-## A click on target chip `i` highlights it (Enter then plays it); a click on the highlighted chip plays it.
+## A click on target chip `i` plays it (V1f, GDD 9.2: hover previews, click plays; the keys are unchanged).
 func click_chip(i: int) -> void:
 	if i < 0 or i >= armed_actions.size():
 		return
-	if focus == i:
-		play(armed_actions[i])
-		return
 	focus = i
-	refresh()
+	play(armed_actions[i])
 
 
 func _on_card_hovered(index: int) -> void:
@@ -737,11 +734,16 @@ func _end_head(a: WavesAction, pv: Dictionary) -> String:
 	if not a.soak.is_empty():
 		var names := PackedStringArray()
 		for i in a.soak:
-			names.append(String(session.state.tower[i].kind).left(3))
+			names.append(WavesHand.slice_name(session.state.tower[i].kind))
 		soak_txt = tr("soak") + " " + ",".join(names)
 	var set_txt := tr("printed") if a.set_step < 0 else "%s %+d" % [tr("SET"), a.set_step]
-	return "%s | %s | %s -%d  %s %d  %s %d  %s -%d" % [soak_txt, set_txt, tr("HP"), pv["run_hp_lost"], tr("dealt"),
-		pv["dealt"], tr("kills"), pv["kills"], tr("slices"), pv["slice_pips_lost"]]
+	return "%s | %s | %s %s  %s %d  %s %d  %s %s" % [soak_txt, set_txt, tr("HP"), lost_text(pv["run_hp_lost"]), tr("dealt"),
+		pv["dealt"], tr("kills"), pv["kills"], tr("slices"), lost_text(pv["slice_pips_lost"])]
+
+
+## V1f: a loss as a signed number ("-3"; "+1" when it is a gain; "0"), never the double minus of "-%d" on a negative.
+static func lost_text(n: int) -> String:
+	return "0" if n == 0 else "%+d" % -n
 
 
 ## R9 change 1: one turn out. "next turn HP -3 (total -5), breaks slice 2 BURST" from WavesForecast.next_price.
@@ -749,7 +751,7 @@ func _price_line(a: WavesAction) -> String:
 	var p := WavesForecast.next_price(session.state, rules, a)
 	if p["over"]:
 		return "   " + tr("ends the fight")
-	var line := "   %s: %s -%d (%s -%d)" % [tr("next turn"), tr("HP"), p["next_hp"], tr("total"), p["total_hp"]]
+	var line := "   %s: %s %s (%s %s)" % [tr("next turn"), tr("HP"), lost_text(p["next_hp"]), tr("total"), lost_text(p["total_hp"])]
 	if not p["broken"].is_empty():
 		var names := PackedStringArray()
 		for i in p["broken"]:
@@ -772,7 +774,7 @@ func _range_text(kind: StringName, acts: Array[WavesAction]) -> String:
 		var lost: int = end_after(a)["end"]["run_hp_lost"]
 		lo = mini(lo, lost)
 		hi = maxi(hi, lost)
-	var span := "-%d" % lo if lo == hi else "-%d .. -%d" % [lo, hi]
+	var span := lost_text(lo) if lo == hi else "%s .. %s" % [lost_text(lo), lost_text(hi)]
 	return "%s\n%s\n%s %s" % [WavesHand.card_name(kind), tr("Pick a target (%d).") % acts.size(), tr("END TURN after this: HP"), span]
 
 
@@ -792,9 +794,9 @@ func _play_text(a: WavesAction, pv: Dictionary, chain: Dictionary) -> String:
 	var refund := "  " + tr("kill refund +1 RAM") if pv["refund"] else ""
 	var e: Dictionary = chain["end"]
 	var n: Dictionary = chain["now"]
-	var line := "%s\n%s %d   %s -%d   %s %d%s\n%s %s -%d (%s -%d)  %s -%d  %s %d  %s %d" % [describe(a), tr("RAM left"),
-		pv["ram"], tr("run HP"), pv["run_hp_lost"], tr("dealt"), pv["dealt"], refund, tr("END TURN after this:"),
-		tr("HP"), e["run_hp_lost"], tr("now"), n["run_hp_lost"], tr("slices"), e["slice_pips_lost"], tr("dealt"),
+	var line := "%s\n%s %d   %s %s   %s %d%s\n%s %s %s (%s %s)  %s %s  %s %d  %s %d" % [describe(a), tr("RAM left"),
+		pv["ram"], tr("run HP"), lost_text(pv["run_hp_lost"]), tr("dealt"), pv["dealt"], refund, tr("END TURN after this:"),
+		tr("HP"), lost_text(e["run_hp_lost"]), tr("now"), lost_text(n["run_hp_lost"]), tr("slices"), lost_text(e["slice_pips_lost"]), tr("dealt"),
 		e["dealt"], tr("kills"), e["kills"]]
 	if not chain["broken"].is_empty():
 		var names := PackedStringArray()

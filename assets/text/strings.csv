@@ -4082,3 +4082,11 @@ Or pick it up and move it onto a slot of your tower: the slice replaces that slo
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 "HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 "Pick one of the three printed types.","Pick one of the three printed types."
+STAR,STAR
+MEND,MEND
+a defense card to pick,a defense card to pick
+"%s, %d wide","%s, %d wide"
+Break at most %d slices,Break at most %d slices
+Take at most %d pip of damage,Take at most %d pip of damage
+Trigger %d or more units,Trigger %d or more units
+"Hit the Adjuster for %d, or kill it","Hit the Adjuster for %d, or kill it"

@@ -58,16 +58,23 @@ static func rules_for(op: OperativeState, cls: WavesClassData, wcfg: WavesConfig
 ## Marks a fresh map into `v2` from the `map` stream (after the map's own draws): every plain Router rolls the
 ## Adjuster flag, `share` in `cycle` (config adjuster_router_share_by_band at `band`, adjuster_router_cycle; one draw
 ## per Router in map order, so the draw count never depends on the band), then the final Rack's fight seed.
-static func mark_map(v2: Dictionary, graph: MapGraph, cfg: CampaignConfigData, band: int, rng: RandomNumberGenerator) -> void:
+static func mark_map(v2: Dictionary, graph: MapGraph, cfg: CampaignConfigData, band: int, rng: RandomNumberGenerator, netrun_no: int = 0) -> void:
 	var shares := cfg.adjuster_router_share_by_band
 	var share: int = shares[clampi(band, 0, shares.size() - 1)] if not shares.is_empty() else 0
 	var ids: Array = []
 	for node in graph.all_nodes():
 		if int(node["type"]) == RC.InfilNodeType.ROUTER and not bool(node["elite"]):
-			if rng.randi_range(0, cfg.adjuster_router_cycle - 1) < share:
+			var flagged := rng.randi_range(0, cfg.adjuster_router_cycle - 1) < share
+			if flagged and not gentle_first_fight(cfg, netrun_no, int(node["layer"])):
 				ids.append(String(node["id"]))
 	v2["adjuster_nodes"] = ids
 	v2["final_seed"] = str(rng.randi())
+
+
+## V1f (GDD 2.5): whether a Router in `layer` of the campaign's `netrun_no`-th netrun (1-based; 0 = unknown, never gentle)
+## is spared the Adjuster: the first config.adjuster_free_netruns netruns, layers 1..config.adjuster_free_first_layers.
+static func gentle_first_fight(cfg: CampaignConfigData, netrun_no: int, layer: int) -> bool:
+	return netrun_no >= 1 and netrun_no <= cfg.adjuster_free_netruns and layer <= cfg.adjuster_free_first_layers
 
 
 ## The Waves node kind of a fight at `node` (GDD 2.10): the final Rack, the layer-4 Rack (the Elite lineup), an Elite
