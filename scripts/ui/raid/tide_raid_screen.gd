@@ -538,7 +538,10 @@ func _card_tip(c: Dictionary) -> String:
 		return verb_tip["WOUND"]
 	var tip := "%s (%s)" % [verb_tip.get(c["verb"], ""), _type_name(String(c["type"]))]
 	if bool(c.get("wild", false)):
-		tip += "\n" + tr("WILD: the Safehouse card answers a beam of any type.")
+		if String(c["site"]) != "":
+			tip += "\n" + tr("WILD: named %s, it answers beams of that type only.") % _type_name(String(c["type"]))
+		else:
+			tip += "\n" + tr("WILD: you name its type when you place it; it then answers beams of that type only.")
 	if SolaceTideRules.PLACEABLE.has(String(c["verb"])):
 		tip +="\n" + tr("Standing guard is free; playing it at the RESPONSE adds %d Heat.") % flow.cfg.solace_tide_card_response_heat
 	return tip
@@ -708,7 +711,7 @@ func _sentries_now() -> Dictionary:
 	elif flow.phase == TideRaidFlow.Phase.RESPONSE and flow.resp_sel >= 0 and not _preview.is_empty():
 		SolaceTideRules.respond(flow.raid.ctx, sw, _preview)
 	for s in sw.sent:
-		var c: Array = flow.raid.ctx.cards[sw.sent[s]]
+		var c: Array = [flow.named_type(String(sw.sent[s])), flow.raid.ctx.cards[sw.sent[s]][1]]  # a wild card shows its named type (P2)
 		out[s] = c
 	return out
 
@@ -917,8 +920,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_G:
 			ghost()
 			get_viewport().set_input_as_handled()
+		KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3:
+			if flow.is_naming():
+				var n := key - (KEY_KP_1 if key >= KEY_KP_1 and key <= KEY_KP_3 else KEY_1)
+				var ch := flow.name_choices()
+				if n >= 0 and n < ch.size():
+					name_wild(ch[n])
+					get_viewport().set_input_as_handled()
 		KEY_ESCAPE:
-			if flow.phase == TideRaidFlow.Phase.FORECAST:
+			if flow.is_naming():
+				flow.cancel_naming()
+				_rebuild()
+				get_viewport().set_input_as_handled()
+			elif flow.phase == TideRaidFlow.Phase.FORECAST:
 				back()
 				get_viewport().set_input_as_handled()
 
@@ -1409,8 +1423,10 @@ func _page_plan() -> void:
 	body.add_child(_lab(tr("Pick a card, then a district on a beam's path. Up to %d guards. The ghost shields HOME for a Heat cost.") % flow.cfg.solace_tide_max_placed, TXT))
 	_loss_banner()
 	_beam_legend()
+	_naming_prompt()
 	body.add_child(_guard_line())
 	_summary_lines()
+	_ghost_warning()
 	var row := _hrow(6)
 	var ghost_on: bool = flow.raid.place["ghost"] != &""
 	row.add_child(_btn(tr("GHOST OFF") if ghost_on else tr("GHOST ON HOME (+%d Heat)") % flow.cfg.solace_tide_ghost_heat, ghost, ghost_on or flow.raid.st.ghost > 0))
@@ -1420,6 +1436,45 @@ func _page_plan() -> void:
 	var fc_btn := _btn(tr("FORECAST"), to_forecast)
 	fc_btn.name = "ForecastButton"
 	foot.add_child(fc_btn)
+
+
+## P2 (M11): a wild card aimed at a district asks for its type: the three printed candidate types, by mouse or number key.
+func _naming_prompt() -> void:
+	if not flow.is_naming():
+		return
+	var box := VBoxContainer.new()
+	box.name = "NamingPrompt"
+	box.add_theme_constant_override("separation", 2)
+	box.add_child(_lab(tr("NAME THE WILD CARD: which beam type does it answer? Keys 1-3, Esc to cancel."), TXT, GOLD, true))
+	var r := _hrow(6)
+	var i := 0
+	for t in flow.name_choices():
+		i += 1
+		var b := _btn("%d  %s" % [i, _type_name(t)], name_wild.bind(t))
+		b.name = "Name_%s" % t
+		r.add_child(b)
+	box.add_child(r)
+	body.add_child(box)
+
+
+func name_wild(t: String) -> void:
+	var err := flow.name_wild(t)
+	_status = tr(err) if err != "" else ""
+	_rebuild()
+
+
+## P2 (M11): one line when this plan lets HOME fall and the ghost is the answer (presentation only).
+func _ghost_warning() -> void:
+	var w := flow.ghost_warning()
+	if w.is_empty():
+		return
+	var r := _hrow(4)
+	r.name = "GhostWarning"
+	r.add_child(TideGlyphView.tier("BREACHED", 18.0))
+	var txt := tr("CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.") if bool(w["core"]) \
+		else tr("HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat.")
+	r.add_child(_lab(txt % int(w["heat"]), SMALL, GOLD, true))
+	body.add_child(r)
 
 
 ## The PLAN legend. Each row names a beam; the one under the mouse (or clicked) stays lit on the map and every other route dims.
@@ -1773,7 +1828,7 @@ func _group_row(gi: int) -> Control:
 	row.offset_right = -2
 	var sent_t := ""
 	if String(m["head"]) == "SHIFT_MOVE":
-		sent_t = String(flow.raid.ctx.cards[(flow.raid.place["sentries"] as Dictionary).get(m["resp"][1], "")][0]) if (flow.raid.place["sentries"] as Dictionary).has(m["resp"][1]) else ""
+		sent_t = flow.named_type(String((flow.raid.place["sentries"] as Dictionary).get(m["resp"][1], ""))) if (flow.raid.place["sentries"] as Dictionary).has(m["resp"][1]) else ""
 	var gl := TideGlyphView.resp(m["resp"], 30.0, sent_t, false)
 	gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(gl)
@@ -1906,7 +1961,7 @@ func _set_layer_preview(r: Array) -> void:
 	if not r.is_empty() and SolaceTideRules.ui_head(r) == "SHIFT_MOVE":
 		var sent: Dictionary = flow.raid.place["sentries"]
 		if sent.has(r[1]):
-			layer.preview_type = String(flow.raid.ctx.cards[sent[r[1]]][0])
+			layer.preview_type = flow.named_type(String(sent[r[1]]))
 
 
 func select_group(gi: int, mi: int = 0) -> void:

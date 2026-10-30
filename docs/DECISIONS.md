@@ -11216,3 +11216,13 @@ Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 
   deaths; with home 12/20/26/44/48 okay 15.6 % in 16.6 runs). No hungry payoff met its target (Elite +2 Heat costs
   more raids than any reward tried); hungry stays the risky line.
 - Sim files: D:/rc_tmp/combat_concepts/D4_M11/ (m11_bots.py, m11_a/b/c, m11_jack).
+
+### 2026-10-30 — P2 built: named wild card, ghost warning (v2-p2)
+- **Rule matched to the sim** (`D4_M11/raid.py` `City.fits` line 223 and `gates_of` line 186, with `m11_bots.py` `options` line 166 for the
+  `wild_res=False` default): the wild card is a sentry that stands as the type it is named, so it answers lines of that type only and,
+  on the last Site before home, guards the home gate of that type like any typed sentry. (`wild_res=True`, '*' = any type, was the old
+  build rule and is gone.) The name is `place["names"] = {card_id: type}`, part of the placement, saved with the raid plan; absent when no
+  wild card is placed, so the tide v2 goldens (which never place a wild card) are unchanged. An unnamed wild card stands as its own type.
+- `SolaceTideRules.placements` lists each placed wild card once per type; a wild card is its own (type, verb) signature.
+- PLAN asks for the type (the three printed candidate types, mouse or keys 1-3, Esc cancels). The ghost / Core-raid warning is one line,
+  shown while the forecast under HOLD has HOME falling on some outcome, the ghost is not placed and the kit has a charge; no rule reads it.
