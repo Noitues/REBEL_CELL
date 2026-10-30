@@ -10999,3 +10999,6 @@ Branch `v2-port-s1b` (base game-v2 b11ded8d). Plan: `docs/design/v2/PORT_PLAN.md
 - **Open questions for the designer:** (1) should the easy half of the challenges (broken slices, clean) pay the
   same DOSE / defense card / other 2 : 2 : 4 as the hard half, or draw uniformly over the small reward types as in
   the M9 sim? Config only either way (`star_reward_weights`; a per-challenge table would be a small schema add).
+
+## 2026-10-29 v2 port S2: the Waves fight lab
+Branch `v2-port-s2` (base game-v2 ab4af30c). `tools/design_lab/waves_lab.tscn` plays a Router / Elite / Rack through `scripts/ui/waves/` (spinner, step strip with the SET dial, lineup strip, hand, HUD, `WavesFight` controller that only calls `WavesSession`). One look resource, `WavesLookData` (`scripts/data/waves_look_data.gd`, `content/config/waves_look.tres`), schema smoke check added. Choices: the Adjuster is drawn in its own orbit outside ring +2 (bright and pointing at the tower in range, dim out of range, lash line on its lash turn) so it never overlaps ring units; the tier picker lists T1 and any `tiers` the config later carries (core has no tier input yet: S4); BEST LINE waits for S3. Z undoes one play, Shift+Z / Backspace rewinds to the draw. Core gaps: none. Flow test `tests/unit/test_waves_lab_flow.gd`.

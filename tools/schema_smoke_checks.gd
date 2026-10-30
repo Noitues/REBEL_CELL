@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1385,6 +1385,16 @@ func _b082_tide_look() -> int:
 	bad.pulse_tail = 2.0
 	if not ",".join(bad.validate()).contains("pulse_tail"): fails += 1
 	return fails
+
+
+## v2 port S2: WavesLookData (the Waves fight screen's look): the shipped one validates, a bad radius is refused by name.
+func _s2_waves_look() -> int:
+	var lk: WavesLookData = load(WavesLookData.CONFIG_PATH)
+	if lk == null or lk.validate().size() != 0:
+		return 1
+	var bad: WavesLookData = lk.duplicate(true)
+	bad.tower_r = 0.0
+	return 0 if ",".join(bad.validate()).contains("radii") else 1
 
 
 ## v2 port S1a: the Waves schemas (WavesConfigData, WavesUnitData, WavesSliceData, WavesCardData, WavesClassData).
