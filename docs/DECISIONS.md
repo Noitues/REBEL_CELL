@@ -11235,3 +11235,18 @@ Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 
 - `SolaceTideRules.placements` lists each placed wild card once per type; a wild card is its own (type, verb) signature.
 - PLAN asks for the type (the three printed candidate types, mouse or keys 1-3, Esc cancels). The ghost / Core-raid warning is one line,
   shown while the forecast under HOLD has HOME falling on some outcome, the ghost is not placed and the kit has a charge; no rule reads it.
+
+### 2026-10-30 - V1f: fight / netrun fixes from critic r10 (coordinator call, v2-v1f)
+- **Gentle first fight (GDD 2.5, 4.2):** in the campaign's first `adjuster_free_netruns` (1) netruns the Adjuster never runs a Router in layers
+  1..`adjuster_free_first_layers` (1). `NetrunWaves.mark_map` still draws the Adjuster share once per Router (the stream and the map are unchanged);
+  `gentle_first_fight` only drops the flag. Elites and Racks are untouched. Target (critic): the novice bot's first-fight loss at most 20 % of run HP.
+- **Stars (rule side was right):** a met challenge's DOSE is banked (`run.v2["doses"]`, then `banked_doses`) and its defense card or MEND is applied; the loot
+  sheet simply never listed them. The rewards list now shows one STAR row per met challenge (DOSE / defense card / MEND +n HP) from the step's events.
+- **Player words:** challenges read "Take at most 1 pip of damage -> DOSE" (numbers from the Stars config); `slices --1` was `"-%d"` on a negative: a signed
+  `lost_text`. Soak names are full slice names. A target chip click now plays at once (hover previews; keys unchanged).
+- **P3:** Waves room cards drop "maybe a Firmware chip" (an Elite says "a defense card to pick"); the Rack lineup says "worm, 3 wide"; the v2 setup page lists
+  no parked v1 classes. The title's version is already read from project settings (0.9.0); changing the number is a `project.godot` edit, left to the designer.
+- **Dead time:** every page with a 3D city rebuilt the sea (4 s) and the outer land (1.5 s) for the same city. They are now built once per city
+  (`CityWater._geometry`, `CityView3D._land_cache`) and shared. Windowed, this machine: fight -> loot first frame 11.4 s -> 2.1 s; cold jack-in page 25.8 s -> 20.9 s.
+  Jack-in stays over 10 s: the first view of a city still builds ~6 s of sea and land, and the cold scene load is ~7.6 s. Open: build that geometry on a worker
+  thread while the HQ shows (needs the art-pass owner of `scripts/city3d`).
