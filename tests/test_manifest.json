@@ -1845,6 +1845,10 @@
 			"seconds": 45.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_v1d_bugs.gd": {
+			"seconds": 150.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_p1_package1.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
