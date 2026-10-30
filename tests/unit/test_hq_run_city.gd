@@ -11,7 +11,7 @@ const SEEDS: Array[int] = [1, 7, 42]
 const HQ_TIER := 4
 const VIEW := Vector2(1920, 1080)
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _solace: CorporationData
@@ -103,30 +103,6 @@ func test_a_full_run_map_lands_inside_the_compound() -> void:
 				assert_true(fp.has_point(Vector2(p.x, p.z)), "%s seed %d: %s inside the compound" % [corp, run_seed, id])
 
 
-# --- The breach preview equals the fight start ------------------------------------------------
-
-func test_the_breach_preview_equals_the_fight_start_and_changes_nothing() -> void:
-	for run_seed in SEEDS:
-		var s := _breach(run_seed, [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS])
-		var before := s.state_hash()
-		var campaign_before := s.campaign.to_dict()
-		var preview := s.breach_preview()
-		assert_not_null(preview, "seed %d: the breach has a preview" % run_seed)
-		assert_eq(s.state_hash(), before, "seed %d: the preview leaves the run and its streams" % run_seed)
-		assert_eq(s.campaign.to_dict(), campaign_before, "seed %d: the preview leaves the campaign" % run_seed)
-		assert_eq(s.breach_preview().to_dict(), preview.to_dict(), "seed %d: the preview is deterministic" % run_seed)
-		s.enter_node(s.available_nodes()[0])
-		assert_true(s.in_combat(), "the breach starts its fight")
-		assert_eq(preview.to_dict(), s.combat.to_dict(), "seed %d: the gate preview equals the fight start" % run_seed)
-		assert_null(s.breach_preview(), "no preview once the fight is on")
-
-
-func test_a_netrun_has_no_breach_preview() -> void:
-	var c := CampaignRules.new_campaign(_solace, _cfg, _lookup, 3, ContentRegistry.get_content(&"breaker") as ClassData, GridFixture.home_node())
-	var s := NetrunSession.start(_resolver, c, c.roster[0].id, 1, &"t1_a", 5, _solace)
-	assert_null(s.breach_preview(), "only the HQ breach has a gate")
-
-
 # --- The HQ-run page --------------------------------------------------------------------------
 
 func test_the_hq_run_page_marks_the_central_server_and_the_live_link() -> void:
@@ -177,18 +153,16 @@ func test_a_walked_server_shows_walked() -> void:
 
 # --- The gate ---------------------------------------------------------------------------------
 
-func _gate(held: Array[int], with_preview: bool) -> CentralServerGate:
+func _gate(held: Array[int]) -> CentralServerGate:
 	var g := CentralServerGate.new()
-	var s := _breach(5, [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS])
-	g.setup(&"solace", "Solace", "THE GENOME CORE", HQ_TIER, held, _cfg.min_exploits_for_breach,
-		s.breach_preview() if with_preview else null, _lookup)
+	g.setup(&"solace", "Solace", "THE GENOME CORE", HQ_TIER, held, _cfg.min_exploits_for_breach)
 	add_child_autofree(g)
 	return g
 
 
 func test_the_gate_with_every_exploit_lands_ready_headless() -> void:
 	var all: Array[int] = [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS]
-	var g := _gate(all, true)
+	var g := _gate(all)
 	assert_false(g.motion_running(), "headless never waits: the end state at once")
 	for st in g.socket_states():
 		assert_true(st["filled"], "every socket holds its card")
@@ -196,8 +170,6 @@ func test_the_gate_with_every_exploit_lands_ready_headless() -> void:
 		assert_eq(st["ring"], 1.0, "the socket rang")
 	assert_eq(g.breach_t, 1.0, "BREACH is pink")
 	assert_false(g.breach_button.disabled, "BREACH works")
-	assert_not_null(g.wheel, "the boss wheel shows the preview")
-	assert_eq(g.wheel.combatant.source_id, _solace.final_boss.id, "the preview's boss")
 	for k in CentralServerGate.KINDS:
 		assert_true(ResourceLoader.exists(g.keycard_path(k)), "the generator's keycard for %s" % k)
 	watch_signals(g)
@@ -207,7 +179,7 @@ func test_the_gate_with_every_exploit_lands_ready_headless() -> void:
 
 func test_the_gate_short_of_exploits_stays_locked() -> void:
 	var one: Array[int] = [RC.ExploitType.BREACH]
-	var g := _gate(one, false)
+	var g := _gate(one)
 	var st := g.socket_states()
 	assert_false(st[0]["filled"], "INTEL's socket is empty")
 	assert_true(st[1]["filled"], "BREACH's card is in")
@@ -215,13 +187,12 @@ func test_the_gate_short_of_exploits_stays_locked() -> void:
 	assert_eq(st[0]["ring"], 0.0, "an empty socket stays dashed")
 	assert_eq(g.breach_t, 0.0, "BREACH stays grey")
 	assert_true(g.breach_button.disabled, "BREACH is locked under the minimum")
-	assert_null(g.wheel, "no preview, no wheel")
 
 
 func test_the_gate_completes_on_one_press_and_reduce_effects_is_the_end_state() -> void:
 	var all: Array[int] = [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS]
 	Motion.force_live = true
-	var g := _gate(all, false)
+	var g := _gate(all)
 	assert_true(g.motion_running(), "the cards slap in when motion plays")
 	assert_lt(g.breach_t, 1.0, "BREACH turns pink at the end")
 	g.complete_motion()
@@ -230,7 +201,7 @@ func test_the_gate_completes_on_one_press_and_reduce_effects_is_the_end_state() 
 	Motion.force_live = false
 	var was := Settings.reduce_effects
 	Settings.reduce_effects = true
-	var r := _gate(all, false)
+	var r := _gate(all)
 	assert_false(r.motion_running(), "reduce effects: no motion")
 	assert_eq(r.breach_t, 1.0, "reduce effects: the end state")
 	Settings.reduce_effects = was

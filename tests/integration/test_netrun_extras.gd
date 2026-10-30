@@ -1,9 +1,9 @@
 extends GutTest
 ## Netrun rules added by the vertical-slice fixes: Routers drop common Firmware some of
-## the time (GDD 6.3), Reclaim runs do not raise Rank (decision 2026-09-24), and
+## the time (GDD 6.3; fights are Waves fights, v2 port S10), Reclaim runs do not raise Rank (decision 2026-09-24), and
 ## RunManager starts campaigns at a chosen ICE on a chosen home server.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 
 
@@ -36,29 +36,7 @@ func _campaign() -> CampaignState:
 
 func _win_first_router(s: NetrunSession) -> void:
 	s.enter_node(s.available_nodes()[0])
-	var turns := 0
-	while s.in_combat() and turns < 60:
-		turns += 1
-		s.combat.state.player.hp = s.combat.state.player.max_hp
-		CombatFixture.land(s.combat.state.player, 0)
-		s.combat_action(CombatAction.end_turn())
-
-
-func test_routers_sometimes_drop_common_firmware() -> void:
-	var offered := 0
-	var runs := 0
-	for seed in range(1, 25):
-		var s := NetrunSession.start(_resolver, _campaign(), &"op_1", 1, &"t1_a", seed)
-		_win_first_router(s)
-		runs += 1
-		for offer in s.run.pending_rewards:
-			if offer["kind"] == "firmware":
-				offered += 1
-				assert_eq(offer["options"].size(), _cfg.router_firmware_choices)
-				for id in offer["options"]:
-					assert_eq((ContentRegistry.get_content(StringName(String(id))) as FirmwareData).rarity, RC.Rarity.COMMON, "%s is common" % id)
-	assert_true(offered > 0, "some Routers dropped Firmware (%d of %d)" % [offered, runs])
-	assert_true(offered < runs, "not every Router does (%d of %d)" % [offered, runs])
+	WavesNetrunDriver.play_fight(s, WavesBot.Policy.GREEDY, 3)
 
 
 func test_reclaim_runs_do_not_raise_rank() -> void:

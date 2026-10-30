@@ -13,7 +13,7 @@ var _meridian: CorporationData
 var _points: Dictionary
 var _city: Dictionary
 var _index: Dictionary
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_all() -> void:

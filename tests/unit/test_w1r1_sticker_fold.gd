@@ -3,7 +3,6 @@ extends GutTest
 ## raid result; BACK TO HQ on the run end) keeps its fold room (no glyph under the focus fold's square) and stands
 ## inside the B5c safe margin, at text 1.0 / 1.6 / 2.0, on the real screens.
 
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const HQ := "res://scenes/hq/hq_scene.tscn"
 const SCREEN := Rect2(0, 0, 1280, 720)
@@ -91,32 +90,6 @@ func _check(c: Node, what: String, scale: float) -> void:
 	assert_eq(_glyphs_on_fold(v), [], "%s x%.1f: no letter under the fold" % [what, scale])
 	var r := Fx.sticker_rect(v)
 	assert_true(Fx.sticker_safe_rect(SCREEN).grow(0.5).encloses(r), "%s x%.1f: inside the safe margin (%s)" % [what, scale, r])
-
-
-func test_tutorial_win_continue() -> void:
-	for scale in TestScope.scales(SCALES):
-		Settings.set_text_scale(scale)
-		Settings.set_tutorial_done(false)
-		RunManager.new_campaign(1)
-		RunManager.pending_tutorial = true
-		var scene := _mount(COMBAT)
-		scene.auto_start = false
-		scene.start_fight(&"collections_agent", 5)
-		await _frames(3)
-		for s in 40:
-			scene.start_fight(&"collections_agent", 100 + s)
-			scene.skip_motion()
-			scene.engine.state().enemies[0].hp = 1
-			if scene.engine.preview_end_turn().state.outcome == CombatState.Outcome.VICTORY:
-				break
-		scene.end_turn()
-		scene.skip_motion()
-		await _frames(6)
-		_check(scene._continue_button, "tutorial win CONTINUE", scale)
-		scene.get_parent().queue_free()
-		await _frames(2)
-		RunManager.pending_tutorial = false
-		RunManager.reset()
 
 
 func test_loot_continue() -> void:
