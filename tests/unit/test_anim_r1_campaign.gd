@@ -569,6 +569,8 @@ func test_mainframe_items_show_their_whole_text_and_keep_their_places_after_a_bu
 			var holder: Node = scene._panel.find_child(row, true, false)
 			for c in holder.get_children():
 				var zc := c as ZineCard
+				if zc == null:
+					continue  # V1h: the v2 Mainframe sells no Firmware or Daemons: those rows hold no card
 				assert_true(zc.fit_whole, "x%.1f %s: fits its text" % [scale, zc.card_title])
 				assert_true(zc.text_whole(), "x%.1f %s: the whole text shows" % [scale, zc.card_title])
 		var stickers: Node = scene._panel.find_child("Stickers", true, false)

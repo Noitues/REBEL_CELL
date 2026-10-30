@@ -11323,3 +11323,21 @@ Not done (other old-rule words remain in tide_raid_screen: "outnumbers the healt
 - `_maybe_raid_interlude` still returns early for a tide corporation: there is no RAID run phase for it, so a raid never opened mid-run stays queued and plays at
   the HQ (nothing is lost). A save made on the tide screen resumes on the route with the raid queued (the HQ's rule: a raid replays from DECAY).
 - Needs a windowed check: the tide screen's layout over the netrun's city (fit, top bar numbers, the zoom back in).
+
+### V1h (PB-V2-002 bugs, 2026-10-30)
+- B1/B7 (fight input): the pause MENU button and CONTINUE took keyboard focus, so Enter / Space / Tab went to the GUI and not the fight (Enter reopened the
+  pause menu); the fight now takes its keys from `_gui_input` as well as `_unhandled_input`, MENU takes no focus and the fight gets it back when the menu
+  closes. A hovered target is previewed (a Trigger target consumed, a Shove target moved) and the spinner hit-tested the previewed board, so a click on the
+  unit under the pointer found an empty ring and only played after a mouse jiggle; the spinner now hit-tests and outlines the REAL state.
+- B2 (route picker): hovering a room glides the camera and the sticker slid from under the pointer (the click found nothing); the view holds the hover while
+  the pointer is within 2.5 sticker radii and a click takes the held room. `node_at` prefers the pickable rooms and the nearest sticker. A rebuilt route page
+  clears its own selection while the view kept one (CONFIRM grey, Enter confirmed the Elite): the page takes the view's selection back.
+- B3: no TUTORIAL entry is correct. The v1 wheel tutorial was removed from the title on purpose (critic r9 B12); a v2 tutorial is a design item, not built.
+- B4 (end-turn preview): a SET changes next turn's landings, not this turn's HP, so "END TURN now" never moved. The readout with nothing hovered now shows the
+  END TURN the player has set up (SET / soak), and a card's readout adds the turn after it (`next turn: HP ...`, `WavesForecast.next_price`); both equal
+  the real next turn (test_v1h_bugs).
+- B6 (run HP): the star MEND (+2) lands after the session's last frame, so the fight HUD read 10 while the bar read 12. The settled fight's HUD shows the run's HP.
+  Not reproduced: the map HUD's 4 vs 14 first frame (the top bar's numbers roll up to the new value; the run has one HP) and LOST then WON (single report).
+
+### 2026-10-30 — Designer: no tutorial in the v2 vertical slice
+- Ruling (designer, after PB-V2-002 B3): keep a tutorial out of the vertical slice. The wheel tutorial stays removed (critic r9 B12); no v2 tutorial is built. Critic and playtest briefs say "no tutorial by design"; in-game legibility (soak, end-turn preview, SET) still counts.

@@ -20,6 +20,10 @@ signal view_changed(view: int)
 ## The rig finished drawing the city.
 signal ready_to_show
 
+## V1h B2: how many sticker radii from the hovered option the pointer may stray (the sticker glides as the camera moves) and
+## the hover and a click still count as on it.
+const HOVER_HOLD_RADII := 2.5
+
 var rig: RouteRig = null
 var overlay: StreetRouteOverlay = null
 var data: StreetRouteData = null
@@ -365,16 +369,31 @@ func _on_hit_input(ev: InputEvent) -> void:
 	if entry_active:
 		return
 	if ev is InputEventMouseMotion:
-		var id := overlay.node_at((ev as InputEventMouseMotion).position)
+		var at := (ev as InputEventMouseMotion).position
+		var id := overlay.node_at(at, _state["options"])
+		# V1h B2: hovering a room glides the camera, and the sticker slides from under the pointer; the hover is held while the
+		# pointer is near it (else the hover let go, the camera came back and the next click found the sticker moving).
+		if id == "" and _holds_hover(at):
+			return
 		_set_hover(id)
 	elif ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			var id := overlay.node_at(mb.position)
+			var id := overlay.node_at(mb.position, _state["options"])
+			if id == "" and _holds_hover(mb.position):
+				id = hover_id  # V1h B2: the room the pointer was on when the camera moved it away is the one clicked
 			if id != "":
 				if (_state["options"] as Array).has(id):
 					select(id)
 				accept_event()
+
+
+## True when `at` is near the hovered option's sticker (within HOVER_HOLD_RADII sticker radii).
+func _holds_hover(at: Vector2) -> bool:
+	if hover_id == "" or not (_state["options"] as Array).has(hover_id):
+		return false
+	var s := overlay.sticker_pos(hover_id)
+	return s.is_finite() and s.distance_to(at) <= overlay.sticker_radius() * HOVER_HOLD_RADII
 
 
 func _on_mouse_exit() -> void:

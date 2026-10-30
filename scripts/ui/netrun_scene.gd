@@ -390,6 +390,8 @@ func _demo_run_end(kind: String) -> void:
 
 ## ANIM-R5 B7 (dev flag only): the most SEND ITs the route demo's first fight may take.
 const DEMO_FIGHT_TURNS := 60
+## The seed of the demo bot's own stream (its hidden-sector guesses); a demo only.
+const DEMO_BOT_SEED := 7
 
 
 ## ANIM-R5 B7: moves the demo run onto its first node through NetrunSession only (enter_node,
@@ -401,7 +403,11 @@ static func demo_first_node(s: NetrunSession) -> bool:
 	var turns := 0
 	while s.in_combat() and turns < DEMO_FIGHT_TURNS:
 		turns += 1
-		s.waves_act(s.waves.end_options()[0])  # v2 port S10: END TURN with the plain soak (a Waves fight)
+		# V1h: the greedy bot plays the turn (plain END TURNs lost the first Router on seed 1: the demo run died there).
+		var bot_stream := RandomNumberGenerator.new()
+		bot_stream.seed = DEMO_BOT_SEED
+		WavesBot.make(s.waves_rules, WavesBot.Policy.GREEDY, bot_stream).play_turn(s.waves)
+		s.waves_after_change()
 	while s.run.phase == RunState.Phase.REWARD:
 		s.skip_reward()
 	return s.run.phase == RunState.Phase.MAP and not s.available_nodes().is_empty()
@@ -2087,6 +2093,10 @@ func _show_street_map(s: NetrunSession) -> void:
 	else:
 		street_view.set_run_state(current, visited, options)
 		_sync_bloom()
+		# V1h B2: the page was rebuilt (`_route_selected` cleared) while the view kept its selection: Enter then confirmed a room
+		# CONFIRM did not name (the Elite). The page takes the view's selection back.
+		if street_view.selected_id != "":
+			select_route_node(StringName(street_view.selected_id))
 	_apply_ladder_marks(s)
 	_apply_waves_marks(s)
 	route_legend.show_links_hovered.connect(func(on: bool) -> void:

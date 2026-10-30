@@ -22,6 +22,16 @@ var _scale: float
 
 const NetrunRouteScript := preload("res://scripts/ui/netrun_scene.gd")
 
+
+## A netrun test earlier in the shard can end with RunManager's deferred change to the Waves fight scene still landing:
+## that scene stays at the root and its fight (it takes the mouse since V1h) covers this script's panels. Not ours: free it.
+func before_all() -> void:
+	var stray := get_tree().current_scene
+	if stray != null and stray is WavesScene:
+		stray.queue_free()
+		await get_tree().process_frame
+
+
 func before_each() -> void:
 	RaidModelFixture.use_resolver()  # Phase 2b: Solace is the resolver's carrier here (raid views of the tide are Phase 3)
 	# The street cannot be derived here (test seam): this test reads the fallback route-window page.

@@ -378,7 +378,7 @@ func test_a_mainframe_purchase_flies_and_the_state_is_the_purchase() -> void:
 	var s := RunManager.netrun
 	var price := int(s.run.shop["card_prices"][0])
 	var card_id := StringName(String(s.run.shop["cards"][0]))
-	var deck := s.run.operative.deck.size()
+	var deck := s.run.operative.waves_deck.size()
 	var cycles := s.run.cycles
 	scene.buy("cards", 0)
 	assert_eq(FlightFx.active_count(scene), 1, "the card flies")
@@ -387,8 +387,8 @@ func test_a_mainframe_purchase_flies_and_the_state_is_the_purchase() -> void:
 	assert_true(flight["node"].find_child("Stamp", true, false) != null, "SOLD stamps on it")
 	var after := _state()
 	assert_eq(s.run.cycles, cycles - price, "paid")
-	assert_eq(s.run.operative.deck.size(), deck + 1, "the card is in the deck")
-	assert_true(s.run.operative.deck.has(card_id))
+	assert_eq(s.run.operative.waves_deck.size(), deck + 1, "the card is in the deck")
+	assert_true(s.run.operative.waves_deck.has(card_id))
 	assert_true(scene.find_child("MainframeSign", true, false).warming() == false, "the Mainframe does not warm up again")
 	var took := await _until(func() -> bool: return FlightFx.active_count(scene) == 0)
 	_assert_in_time(took, SETTLE_WAIT, "the flight")
@@ -402,7 +402,7 @@ func test_a_loot_pick_ends_in_the_deck() -> void:
 	_to_loot(scene)
 	PageTransition.settle(scene)
 	await _frames()
-	var deck := RunManager.netrun.run.operative.deck.size()
+	var deck := RunManager.netrun.run.operative.waves_deck.size()
 	# B5 (review section f): the loot's bar shows CARDS; the page after it (the route) does not, so read it first.
 	var cards_at := scene.hud.stats.icon_point(StatIcon.CARDS) as Vector2
 	scene.choose_reward(1)
@@ -413,8 +413,8 @@ func test_a_loot_pick_ends_in_the_deck() -> void:
 	assert_eq(rejects.size(), 2, "the others fall away")
 	var flight: Dictionary = picks[0]
 	assert_eq(flight["to"], cards_at, "to the deck (CARDS) icon")
-	assert_eq(RunManager.netrun.run.operative.deck.size(), deck + 1)
-	assert_true(RunManager.netrun.run.operative.deck.has(&"jam"), "the picked card is in the deck")
+	assert_eq(RunManager.netrun.run.operative.waves_deck.size(), deck + 1)
+	assert_true(RunManager.netrun.run.operative.waves_deck.has(&"jam"), "the picked card is in the deck")
 	var took := await _until(func() -> bool: return FlightFx.active_count(scene) == 0)
 	_assert_in_time(took, SETTLE_WAIT, "the loot flight")
 	assert_eq(FlightFx.active_count(scene), 0, "it lands")

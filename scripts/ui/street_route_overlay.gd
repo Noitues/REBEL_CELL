@@ -167,15 +167,35 @@ func sticker_radius() -> float:
 	return float(_cfg().stickers["radius_px"]) * k()
 
 
-## The node under pixel `p` (a sticker first, then a room's front), "" when none. Ties go to the lowest id.
-func node_at(p: Vector2) -> String:
+## The node under pixel `p` (a sticker first, then a room's front), "" when none. A sticker is hit by the nearest centre in
+## reach, ties to the lowest id. V1h B2: with `prefer` (the rooms the player can pick) those are tried first, so a farther
+## room's sticker or front drawn over an option never takes its click (PB-V2-002: the click selected nothing).
+func node_at(p: Vector2, prefer: Array = []) -> String:
 	var ids: Array = data.rooms().keys()
 	IdSort.sort_ids(ids)
+	if not prefer.is_empty():
+		var first: Array = []
+		for id: String in ids:
+			if prefer.has(id):
+				first.append(id)
+		var hit := _node_among(p, first)
+		if hit != "":
+			return hit
+	return _node_among(p, ids)
+
+
+## `node_at` over the rooms `ids` (sorted).
+func _node_among(p: Vector2, ids: Array) -> String:
 	var r := sticker_radius()
+	var best := ""
+	var best_d := INF
 	for id: String in ids:
 		var s := sticker_pos(id)
-		if s.is_finite() and s.distance_to(p) <= r:
-			return id
+		if s.is_finite() and s.distance_to(p) <= r and s.distance_to(p) < best_d:
+			best = id
+			best_d = s.distance_to(p)
+	if best != "":
+		return best
 	for id: String in ids:
 		var c := rig.room_corners_px(id)
 		if c.size() == 4 and Geometry2D.is_point_in_polygon(p, _ordered(c)):

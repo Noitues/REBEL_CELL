@@ -160,7 +160,7 @@ func test_picking_a_card_by_click_lands_and_the_screen_goes_on() -> void:
 	await _settle(1.6)
 	var sheet := scene._panel.find_child("LootSheet", true, false) as LootSheet
 	assert_not_null(sheet, "the loot sheet")
-	var deck: int = s.run.operative.deck.size()
+	var deck: int = _deck_size(s)
 	var stickers: Node = scene._panel.find_child("Stickers", true, false)
 	var pick: Control = null
 	if stickers != null:
@@ -174,12 +174,17 @@ func test_picking_a_card_by_click_lands_and_the_screen_goes_on() -> void:
 		# The pick flies to the deck and the page leaves: the hold is bounded.
 		var left := await BoundedWait.until(get_tree(), _page_left.bind(scene), BoundedWait.motion_limit([&"loot_pick", &"loot_reject"], 4.0))
 		assert_true(left, "the loot page's hold ends on its own")
-		if s.run.operative.deck.size() != deck + 1:
-			failures.append("the card click did not take the card (deck %d -> %d)" % [deck, s.run.operative.deck.size()])
+		if _deck_size(s) != deck + 1:
+			failures.append("the card click did not take the card (deck %d -> %d)" % [deck, _deck_size(s)])
 		if s.run.phase == RunState.Phase.REWARD:
 			failures.append("the screen stayed on the rewards after the only pick")
 	print("PT-P1 pick failures: ", failures)
 	assert_eq(failures, [] as Array[String], "a click takes the card")
+
+
+## V1h: a v2 (Waves) run keeps its cards in the Waves deck; the wheel deck stays as it was.
+func _deck_size(s: NetrunSession) -> int:
+	return s.run.operative.waves_deck.size() if s.is_waves() else s.run.operative.deck.size()
 
 
 func _page_left(scene: Control) -> bool:

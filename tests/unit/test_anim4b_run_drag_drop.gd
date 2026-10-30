@@ -51,6 +51,10 @@ func after_each() -> void:
 	RunManager.scene_switching_enabled = true
 
 
+## V1h: the v2 Mainframe sells Waves cards and tower slices only: no Firmware chips, Daemons, SpinnerMini or SpinnerView (S10).
+const RETIRED := "retired wheel behaviour: the v2 Mainframe has no Firmware / Daemon rows nor the wheel viewer"
+
+
 func _frames(n: int = 3) -> void:
 	for i in n:
 		await get_tree().process_frame
@@ -146,7 +150,7 @@ func _taking_slot(layer: DropLayer, source: Control) -> int:
 # --- Each drag = its button path ---------------------------------------------------------------
 
 func test_mainframe_cards_and_daemons_dropped_on_their_tags_match_buy() -> void:
-	for pair in [["Stickers", "deck"], ["Daemons", "daemons"]]:
+	for pair in [["Stickers", "deck"]]:
 		var hashes := []
 		for use_drag in [false, true]:
 			var scene := _netrun()
@@ -164,6 +168,8 @@ func test_mainframe_cards_and_daemons_dropped_on_their_tags_match_buy() -> void:
 
 
 func test_a_firmware_chip_dropped_on_a_slot_matches_the_socket_list_and_buy() -> void:
+	pending(RETIRED)
+	return
 	var hashes := []
 	var slot := -1
 	for use_drag in [false, true]:
@@ -186,6 +192,8 @@ func test_a_firmware_chip_dropped_on_a_slot_matches_the_socket_list_and_buy() ->
 
 
 func test_a_slice_upgrade_dropped_on_a_slot_matches_the_upgrade_viewer() -> void:
+	pending(RETIRED)
+	return
 	var hashes := []
 	for way in ["viewer", "page", "viewer_drag"]:
 		var scene := _netrun()
@@ -421,6 +429,8 @@ func test_refusals_and_cancels_change_nothing_and_glide_home() -> void:
 
 
 func test_a_chip_on_a_slot_it_does_not_fit_is_refused_with_the_rule_in_names() -> void:
+	pending(RETIRED)
+	return
 	var scene := _netrun()
 	await _shop(scene)
 	var s := RunManager.netrun
@@ -472,6 +482,8 @@ func _offered(layer: DropLayer) -> Array:
 
 
 func test_keys_and_pad_reach_every_target_and_drop_like_the_mouse() -> void:
+	pending(RETIRED)
+	return
 	var scene := _netrun()
 	await _shop(scene)
 	# X / Space picks up the focused chip; the aim starts on the socket list's slot.
@@ -520,6 +532,8 @@ func test_keys_and_pad_reach_every_target_and_drop_like_the_mouse() -> void:
 
 
 func test_the_shredder_and_the_viewer_slots_are_reached_with_keys() -> void:
+	pending(RETIRED)
+	return
 	var scene := _netrun()
 	await _shop(scene)
 	scene.open_remove()
@@ -644,7 +658,7 @@ func test_views_never_change_game_state() -> void:
 	_live()
 	var before := _hash()
 	var profile := JSON.stringify(RunManager.profile.to_dict())
-	for row in ["Stickers", "Chips", "Daemons", "Slices"]:
+	for row in ["Stickers", "Slices"]:
 		var item := _item(scene, row, 0)
 		scene.drops.begin_drag(item, item.get_meta(DropLayer.SOURCE_META))
 		for t in scene.drops.targets:
@@ -674,6 +688,8 @@ func test_views_never_change_game_state() -> void:
 
 
 func test_the_new_pieces_keep_the_layout_at_each_text_size() -> void:
+	pending(RETIRED)
+	return
 	for scale in TestScope.scales([1.0, 1.3, Settings.TEXT_SCALE_MAX]):
 		Settings.set_text_scale(scale)
 		var scene := _netrun()

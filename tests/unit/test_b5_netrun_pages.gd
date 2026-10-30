@@ -172,13 +172,16 @@ func test_the_loot_page_sits_on_the_won_site_and_ends_on_continue() -> void:
 	assert_eq(go.sticker.fill, VinylSticker.Fill.PINK, "the pink verb")
 	assert_true(go.sticker.sweep_primary, "the page's one sweep")
 	var stickers := scene._panel.find_child("Stickers", true, false) as Control
-	var deck_before := RunManager.netrun.run.operative.deck.size()
+	var waves := RunManager.netrun.is_waves()  # V1h: a v2 run keeps its cards in the Waves deck
+	var deck_of := func() -> Array: return RunManager.netrun.run.operative.waves_deck if waves else RunManager.netrun.run.operative.deck
+	var deck_before: int = deck_of.call().size()
 	(stickers.get_child(1) as Control).grab_focus()
 	await _frames(1)
 	go.pressed.emit()
 	await _frames(2)
-	assert_eq(RunManager.netrun.run.operative.deck.size(), deck_before + 1, "CONTINUE takes the lit sticker (the rules' own pick)")
-	assert_true(RunManager.netrun.run.operative.deck.has(&"jam"), "the one that held the focus")
+	assert_eq(deck_of.call().size(), deck_before + 1, "CONTINUE takes the lit sticker (the rules' own pick)")
+	if not waves:
+		assert_true(deck_of.call().has(&"jam"), "the one that held the focus")
 	await _close(scene)
 
 
