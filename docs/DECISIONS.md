@@ -11371,3 +11371,24 @@ Designer adopted (2026-10-30): "Each Elite you defeat adds one GUARD card to you
 - **Existing Elite choice kept:** the Elite's chip-or-defense-card choice (S5) is unchanged; the sim's payoff 3 sits on top of it (T1), as the adoption says.
 - **Tests:** `test_r3_elite_guard` (card on an Elite win only, cap, type from the deck's GUARD types and weighted, seeded replay, save round trip continuing the sequence, deck counter, raid preview == result with added cards).
 - **Open (designer):** hungry still wins in more runs than okay (18.9 vs 17.5) in every M12 variant (GDD 11.7).
+
+### V1i (PB-V2-002 bugs not in V1h, 2026-10-30)
+- B5 (Heat "lag of 11"): not a lag. Every gauge reads `campaign.heat` (test_v1i_bugs: HQ, run, after a flatline, HQ again). The "44 / 61 / 77" the testers saw is the Site card's
+  FLATLINE row, a forecast ("HEAT +11 -> 44" = death Heat 10 + tier, from the Heat now), read as the Heat after JACK IN (jack-in adds none). The row is now "IF FLATLINED";
+  the loot PAYOUT's "HEAT 0" (the Heat the fight added) is "HEAT ADDED". HUD 0 vs menu 11 was the flatline landing between the two readings.
+- B8: "0 living" beside a READY Breaker did not reproduce (the CREW tag follows the hire in the same frame, test). The silent half was real: a greyed JACK IN is a disabled
+  Button, so a click did nothing. `VerbSticker.blocked_pressed` fires on a press while disabled; the HQ toasts `jack_blocked_why` (nobody alive: hire the free rookie;
+  on post / wounded: the rule's words plus "hire a rookie in the MARKET (free when no one can run)").
+- B10 (HQ step DONE ignores the mouse): not reproduced. A real `Input.parse_input_event` click on DONE (with and without a prior motion, press and release in one frame)
+  ends the step. The tester's logged clicks (838,375 / 855,375) lie left of and above DONE (886..1262 x 414..443 in shot 0740), so most likely a mis-aim from a scaled shot.
+- B13 (raid 1 PLAN "soft-lock"): not a lock. Every tray card takes a real click (picks it: gold outline), SHIFT / JAM read "held for response" by design and are played at the
+  RESPONSE step; the plan was LOCKED because only the ghost changes it, and FORECAST was always available. The lock now always names its lever (a guard, the ghost, or "nothing in
+  your hand or kit") and says the plan may go on without placing anything.
+- B12 / C10: roster wipe is not the end (a free rookie keeps the campaign going, GDD 5.4); the tide raid's DECAY and HQ STEP pages now say so while nobody is alive, and a lost
+  fight's banner says "FLATLINED: the run ends here, the campaign goes on". The real end (home BREACHED / CITY LOST) shows the audit dossier; with a long roster (9 operatives) its
+  MAIN MENU / NEW CAMPAIGN stickers sat at y 791 on 1280x720, under MORE BELOW. The personnel rows now scroll inside their sheet (3 rows shown), so the stickers stay on screen.
+- B7: the route key's REST / WORKSHOP / CACHE read "placeholder text": they now use the node tips' words. The star's defense card names the asset (Honeypot), not its content id.
+  The proceed confirm reads "Leave 1 reward behind?" / "Leave N rewards behind?". The "blank loot faces" are the unpicked stickers fading after a pick (shots 0147): not blank
+  content; the card art in the faces is still the placeholder triangles (art-pass owns it).
+- B3: on the head the fight banner, the fight HUD and the run HP agree after a win and after a loss (six seeds, test); the 0679 case (4 vs 2) was the MEND the V1h settle fixed.
+  The soak rows vs "END TURN after this" differ by design (the rows are the turn as it stands, the readout is after the card).

@@ -2752,8 +2752,11 @@ func _verb_slot(site: SiteData, launchable: Array[SiteData], raid_mode: bool = f
 			sticker.pressed.connect(press_verb.bind(v, sid))
 			# W3-HQ C6: enabled exactly when the rules let a living operative launch there.
 			sticker.disabled = not CampaignRules.can_deploy(c, RunManager.corporation, RunManager.config(), RunManager.lookup(), site)
-			if CampaignRules.needs_crew(c):
-				sticker.tooltip_text = UiTip.fold(tr(WHY_CREW))
+			if sticker.disabled:
+				# V1i B8: a press on the greyed JACK IN says why (it was silent), and what recovers the crew.
+				var blocked_why := jack_blocked_why(site)
+				sticker.tooltip_text = UiTip.fold(blocked_why)
+				sticker.blocked_pressed.connect(func() -> void: notify(blocked_why, true))
 	else:
 		sticker.tooltip_text = UiTip.fold(verb_tip(v, site))
 		sticker.pressed.connect(press_verb.bind(v, sid))
@@ -4722,7 +4725,29 @@ const MIN_NOTE_WIDTH := 120.0
 const WHY_CORE := "This is your HOME SERVER: you defend it in raids; you never run it." # TR
 const WHY_BREACH := "The Central Server's breach needs %d Exploits; you hold %d. Clear the Exploit Sites (gold keys) first." # TR
 const WHY_FROM := "Not reachable yet. Clear a Site linked to it first: %s (ringed on the map). Then it opens with an orange ring and JACK IN shows here." # TR
-const WHY_FAR := "Not reachable yet. Clear the Sites between it and your network first; it opens when a linked Site is yours." # TR
+## V1i B8: why JACK IN at `site` cannot work now, in words that also name what fixes it: nobody alive (hire the free rookie),
+## the runner is on post / wounded (hire a rookie, or wait), or the Site's own rule. Never "".
+func jack_blocked_why(site: SiteData) -> String:
+	var c := RunManager.campaign
+	if CampaignRules.needs_crew(c):
+		return tr(WHY_CREW)
+	var cfg := RunManager.config()
+	var lookup := RunManager.lookup()
+	var first := ""
+	for op in c.living_operatives():
+		var cls := lookup.get_content(op.class_id) as ClassData
+		var err := CampaignRules.launch_error(c, RunManager.corporation, cfg, op, cls, site)
+		if err == "":
+			return ""
+		if first == "":
+			first = err
+	if CampaignRules.ready_operatives(c).is_empty():
+		return first + " " + tr(WHY_BUSY_CREW)
+	return first
+
+
+const WHY_BUSY_CREW := "Hire a rookie in the MARKET to run now (free when no one can run)." # TR
+const WHY_FAR :="Not reachable yet. Clear the Sites between it and your network first; it opens when a linked Site is yours." # TR
 const WHY_CREW := "No operative is alive. Open the CREW tab and hire a rookie (free when nobody is left), then JACK IN." # TR
 
 
@@ -4765,7 +4790,9 @@ func lock_line(site: SiteData) -> String:
 	return tr(LOCK_FAR)
 
 
-const ROW_FLATLINE := "FLATLINE" # TR
+## V1i B5 (PB-V2-002: three testers read this row as the Heat the HQ would show after JACK IN): the row is a forecast of a flatline, not a
+## jack-in cost; the gauge in the top bar is the Heat now.
+const ROW_FLATLINE := "IF FLATLINED" # TR
 const FLATLINE_WORDS := "HEAT %s -> %d" # TR
 const FLATLINE_RAID := "RAID AT HEAT %d" # TR
 ## W3-POLISH F3: the no-break space that keeps "HEAT +11 -> 33" in one piece.

@@ -3432,7 +3432,7 @@ func _read_reward_auto(s: NetrunSession) -> void:
 			"star_dose":
 				_reward_auto.append({"word": "STAR", "value": tr("DOSE")})
 			"star_defense_card":
-				_reward_auto.append({"word": "STAR", "value": tr("defense card") + " " + String(e.get("asset", ""))})
+				_reward_auto.append({"word": "STAR", "value": tr("defense card") + " " + _content_name(e.get("asset", ""))})  # V1i B7: its name, never the content id
 			"star_mend":
 				_reward_auto.append({"word": "STAR", "value": tr("MEND") + " " + TextDb.signed(int(e.get("heal", 0))) + " " + tr("HP")})
 
@@ -3444,7 +3444,8 @@ func proceed_rewards(confirmed: bool = false) -> void:
 		return
 	if not confirmed and not s.run.pending_rewards.is_empty():
 		var n := s.run.pending_rewards.size()
-		var d := ConfirmDialog.new(tr("Leave %d reward(s) behind?") % n, "PROCEED", "BACK", "REWARDS", # TR
+		var leave_words := tr("Leave 1 reward behind?") if n == 1 else tr("Leave %d rewards behind?") % n  # V1i B7: singular / plural, no "(s)"
+		var d := ConfirmDialog.new(leave_words, "PROCEED", "BACK", "REWARDS", # TR
 			tr("What you do not take is lost."), false, "", "")
 		d.name = "ProceedConfirm"
 		d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
@@ -3577,7 +3578,8 @@ func _show_reward_page(offer_i: int) -> void:
 		wallet.add_theme_color_override(&"font_color", Palette.TEXT_MID)
 		payout.body.add_child(wallet)
 	pay_rows.add_child(_payout_row(TextDb.mark("HP"), "%d/%d" % [_shown_operative_hp(op.hp), op.max_hp], Palette.CELL_PINK))
-	var heat_row := _payout_row(TextDb.mark("HEAT"), TextDb.signed(int(pay["heat"])), Palette.HARM if int(pay["heat"]) > 0 else Palette.TEXT_MID)
+	# V1i B5: this row is what the fight added (the bar's gauge is the Heat now), so it says "added", never a bare HEAT 0.
+	var heat_row := _payout_row(tr(PAYOUT_HEAT_WORD), TextDb.signed(int(pay["heat"])), Palette.HARM if int(pay["heat"]) > 0 else Palette.TEXT_MID)
 	heat_row.name = "PayoutHeat"
 	pay_rows.add_child(heat_row)
 	heat_row.visible = ts < LOOT_SIDE_FROM or int(pay["heat"]) != 0
@@ -3873,6 +3875,7 @@ const LOOT_STRIP := "LOOT // NETRUN: %s // %s %d OF %d" # TR
 const LOOT_STRIP_SITE := "LOOT // NETRUN: %s" # TR
 const LOOT_STRIP_SHORT := "%s // %s %d OF %d" # TR
 const PAYOUT_WALLET := "wallet %d -> %d" # TR
+const PAYOUT_HEAT_WORD := "HEAT ADDED" # TR
 ## Parity LOOT-03: from this text size the DECK counter and SKIP stand beside the sheet (the
 ## concept's foot row would push SKIP under the screen's edge).
 const LOOT_SIDE_FROM := 1.25

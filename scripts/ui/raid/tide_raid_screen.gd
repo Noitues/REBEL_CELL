@@ -1318,6 +1318,7 @@ func done_hq() -> void:
 func _page_decay() -> void:
 	body.add_child(_title(tr("DECAY")))
 	body.add_child(_lab(tr("Raid %d") % flow.raid_number(), TXT, DIM))
+	_crew_wiped_note()
 	if flow.raid.raid_idx == 0:
 		body.add_child(_lab(tr("Nothing decays before the first raid."), TXT))
 	elif flow.decay_tally.is_empty() or _tally_parts(flow.decay_tally, {}).is_empty():
@@ -1644,6 +1645,11 @@ func _arrow_view(col: Color) -> Control:
 	return a
 
 
+## V1i B13: the lock's two lines (translation keys): what it takes to lift it when nothing does, and that going on is allowed.
+const LOCK_NO_LEVER := "Nothing in your hand or kit changes this raid." # TR
+const LOCK_GO_ON := "You can go on without placing anything: SHIFT and JAM wait for the RESPONSE step." # TR
+
+
 func _summary_lines() -> void:
 	var s := flow.plan_summary()
 	if bool(s["locked"]):
@@ -1651,12 +1657,20 @@ func _summary_lines() -> void:
 		r.add_child(TideGlyphView.tier(String(s["worst"]), 18.0))
 		r.add_child(_lab(tr("LOCKED: every outcome is %s (%s) under HOLD.") % [_tierw(String(s["worst"])), _tier_cause(String(s["worst"]))], TXT, GOLD, true))
 		body.add_child(r)
+		# V1i B13 / C2 (PB-V2-002: a tester sat 15 minutes on this page): the lock always says what unlocks it, and that the plan can
+		# simply go on (the hand cards are not a toll: SHIFT and JAM wait for the RESPONSE step).
 		var lever_kind := flow.unlock_lever()
-		if lever_kind != "":
-			var lever := _lab(tr("A guard on a beam's path changes this.") if lever_kind == "sentry" \
-				else tr("Only the ghost changes this: 1 kit charge, +%d Heat.") % flow.cfg.solace_tide_ghost_heat, SMALL, DIM, true)
-			lever.name = "UnlockLever"
-			body.add_child(lever)
+		var lever_text := ""
+		match lever_kind:
+			"sentry":
+				lever_text = tr("A guard on a beam's path changes this.")
+			"ghost":
+				lever_text = tr("Only the ghost changes this: 1 kit charge, +%d Heat.") % flow.cfg.solace_tide_ghost_heat
+			_:
+				lever_text = tr(LOCK_NO_LEVER)
+		var lever := _lab(lever_text + " " + tr(LOCK_GO_ON), SMALL, GOLD, true)
+		lever.name = "UnlockLever"
+		body.add_child(lever)
 	_refresh_checks()
 	for site in _checks:
 		var chk: Dictionary = _checks[site]
@@ -2179,8 +2193,21 @@ func _dismiss_city_lost() -> void:
 	_lost_overlay = null
 
 
+## V1i B12 / C10 (PB-V2-002: raids kept coming after the roster wipe with no word): while nobody is alive, the raid pages say the
+## campaign goes on and what recovers the crew.
+const CREW_WIPED := "Every operative is flatlined. The raid still comes and the campaign goes on: after it, hire a free rookie at the HQ (CREW tab), then JACK IN." # TR
+
+
+func _crew_wiped_note() -> void:
+	if flow.campaign != null and CampaignRules.needs_crew(flow.campaign):
+		var note := _lab(tr(CREW_WIPED), SMALL, GOLD, true)
+		note.name = "CrewWipedNote"
+		body.add_child(note)
+
+
 func _page_hq() -> void:
 	body.add_child(_title(tr("HQ STEP")))
+	_crew_wiped_note()
 	var m := flow.hq_menu()
 	var sel: Array = [_hq_repair, _hq_build, _hq_patch]
 	body.add_child(_lab(tr("Schematics: %d. One repair, one build and a patch. Every price is in Schematics.") % int(m["schematics"]), TXT, DIM))
