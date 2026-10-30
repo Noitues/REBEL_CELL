@@ -90,9 +90,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var hand_size: int = 5
 ## RAM per turn, starting RAM and the RAM cap (6 / +4 / 12, GDD 2.2 and 5.2) live on
 ## ClassData (starting_ram, ram_regen, max_ram) because classes vary them.
-## RAM cost of a Respin (11.3). Cards cost 0-3 RAM each (content); first nudge is free.
-@export var respin_ram_cost: int = 4
-@export var weak_multiplier: float = 0.5
 ## N8 (R8): each OUTPUT_DOWN stack takes this share off the slice's output; the stacks add
 ## (one signed sum, ruling Q35 b) and the factor never goes below 0: 1 - share x stacks.
 @export var output_down_per_stack: float = 0.25
@@ -115,7 +112,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## N9 (ruling Q37): manipulating an enemy wheel whose needle touches a CORRUPTED slice costs
 ## this many times less (halved, rounded up). At least 1.
 @export var corrupted_enemy_ram_divisor: int = 2
-@export var extra_nudge_ram_cost: int = 1
 ## Phases per enemy class (plan 2 R1), counting the base phase, indexed by RC.EnemyClass
 ## (normal, elite, mini-boss, boss): EnemyData.validate holds `phases.size() + 1` inside
 ## [min, max]. The boss minimum is 3 until the boss design passes author 4-5 (R1 says 4; N3
@@ -125,9 +121,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## N11 (GDD 2.1, Q27): the most pointers a wheel or phase layout may author (validate:
 ## too_many_pointers). Pointers sit on any tick 0-29, at least 1 tick apart.
 @export var max_pointers: int = 4
-## N11: where an ICE BOSS_EXTRA_POINTER pointer goes, in ticks after pointer 0, tried in
-## order; the first tick no pointer holds wins (the legacy evenly spaced 15 / 10 / ...).
-@export var boss_extra_pointer_offsets: PackedInt32Array = PackedInt32Array([15, 10, 20, 5, 25])
 ## Plan 2 N12 (R11, ruling Q20; designer W1 N12): slice sizes run 0-30 and every wheel sums
 ## to 30, so the ticks are the only size cap. The slot-count caps stay (an empty 0-size slot
 ## does not count): an operative wheel holds at most operative_slice_cap slices, an enemy
@@ -1163,10 +1156,12 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export var bug_cap: int = 2
 ## GDD v2 7.2: INFECTED cards dealt into one raid hand, at most this many.
 @export var raid_hand_infected_cap: int = 2
-## GDD v2 4.2: the jack-out points, as the layer after which the operative may end the run (one point, after layer 6).
-@export var jack_out_layers: PackedInt32Array = PackedInt32Array([6])
-## GDD v2 4.2: the jack-out is offered only below this many run HP (a threshold of "below 9 HP").
-@export var jack_out_hp_threshold: int = 9
+## GDD v2 4.2 (R2, M11 PK_j12_Y): the jack-out points, as the layer after which the operative may end the run
+## (layer 4 after any of its nodes, and layer 6).
+@export var jack_out_layers: PackedInt32Array = PackedInt32Array([4, 6])
+## GDD v2 4.2: parallel to `jack_out_layers`: the jack-out is offered at that layer only below this many run HP
+## (layer 4 below 12 HP, layer 6 below 9 HP).
+@export var jack_out_hp_thresholds: PackedInt32Array = PackedInt32Array([12, 9])
 ## GDD v2 2.10: run HP, one pool for the whole netrun (fight HP = run HP).
 @export var run_hp: int = 30
 ## GDD v2 4.4: the Adjuster plays `adjuster_router_share_by_band[band]` Routers in every `adjuster_router_cycle` Routers
@@ -1189,6 +1184,9 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export var final_rack_danger_cuts: PackedInt32Array = PackedInt32Array([39, 43])
 ## GDD 4.2: the typed defense cards an Elite / layer-4 Rack choice offers, one asset per type (D GUARD, N JAM, E SHIFT).
 @export var defense_card_choice_assets: PackedStringArray = PackedStringArray(["flak_array", "ice_lock", "decoy"])
+## R3 (GDD 7.2, designer 2026-10-30, M12 payoff 3): each Elite fight won adds one GUARD card to the defense deck, at most this many
+## per campaign (0 = off). Its type is drawn from the GUARD types already in the deck.
+@export var elite_guard_cap: int = 8
 
 @export_group("Game v2 HQ loop (S7)")
 ## v2 port S7 (coordinator call for V1): a v2 campaign's first raid is a story raid, queued when this many netruns have
@@ -1222,8 +1220,13 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 func _validate_v2_keys(errors: PackedStringArray) -> void:
 	if tide_raid_heat_step < 1 or tide_raid_backstop_netruns < 1 or major_rearm_drop < 1:
 		errors.append("tide_raid_heat_step, tide_raid_backstop_netruns and major_rearm_drop must be >= 1.")
-	if bug_cap < 0 or raid_hand_infected_cap < 0 or jack_out_hp_threshold < 0:
-		errors.append("bug_cap, raid_hand_infected_cap and jack_out_hp_threshold must be >= 0.")
+	if bug_cap < 0 or raid_hand_infected_cap < 0:
+		errors.append("bug_cap and raid_hand_infected_cap must be >= 0.")
+	if jack_out_hp_thresholds.size() != jack_out_layers.size():
+		errors.append("jack_out_hp_thresholds needs one entry per jack_out_layers entry.")
+	for t in jack_out_hp_thresholds:
+		if t < 0:
+			errors.append("jack_out_hp_thresholds entries must be >= 0.")
 	if run_hp < 1:
 		errors.append("run_hp must be >= 1.")
 	if solace_tide_clean_max_down < 0:
@@ -1240,6 +1243,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("adjuster_free_first_layers and adjuster_free_netruns must be >= 0.")
 	if waves_class_path == "":
 		errors.append("waves_class_path must be set (the v2 class netruns play).")
+	if elite_guard_cap < 0:
+		errors.append("elite_guard_cap must be >= 0.")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():
 		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
 	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:

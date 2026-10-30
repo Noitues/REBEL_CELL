@@ -33,6 +33,8 @@ var deck: Array = []
 var inf_n: int = 0
 var dose_n: int = 0
 var asset_n: int = 0
+## R3 (GDD 7.2, designer 2026-10-30): GUARD cards the campaign's Elite wins have added to the deck so far (capped by config `elite_guard_cap`).
+var guard_cards_gained: int = 0
 var ghost: int = 0
 var raid_n: int = 0
 var netruns_since_raid: int = 0
@@ -166,6 +168,7 @@ func duplicate_state() -> SolaceTideState:
 	s.inf_n = inf_n
 	s.dose_n = dose_n
 	s.asset_n = asset_n
+	s.guard_cards_gained = guard_cards_gained
 	s.ghost = ghost
 	s.raid_n = raid_n
 	s.netruns_since_raid = netruns_since_raid
@@ -236,7 +239,7 @@ func to_dict() -> Dictionary:
 		"held": _strings(held), "pending": _strings(pending), "obj_done": _strings(obj_done), "deaths": deaths,
 		"lost": lost, "won": won, "purge_queued": purge_queued,
 		"inf_n": inf_n, "dose_n": dose_n,
-		"asset_n": asset_n, "cools": cools, "infected_total": infected_total,
+		"asset_n": asset_n, "guard_cards_gained": guard_cards_gained, "cools": cools, "infected_total": infected_total,
 		"sites_lost": sites_lost, "dose_spent": dose_spent, "breach_fails": breach_fails, "raid_n": raid_n,
 		"netruns_since_raid": netruns_since_raid, "home_max": home_max, "heat_gained": heat_gained,
 		"disarmed": disarmed.duplicate(), "next_hand": next_hand.duplicate()}
@@ -249,7 +252,7 @@ func block_dict() -> Dictionary:
 	var d_deck: Array = []
 	for c in deck:
 		d_deck.append([String(c[0]), String(c[1]), String(c[2])])
-	return {"deck": d_deck, "inf_n": inf_n, "dose_n": dose_n, "asset_n": asset_n, "ghost": ghost,
+	return {"deck": d_deck, "inf_n": inf_n, "dose_n": dose_n, "asset_n": asset_n, "guard_cards_gained": guard_cards_gained, "ghost": ghost,
 		"raid_n": raid_n, "netruns_since_raid": netruns_since_raid, "heat_gained": heat_gained, "disarmed": disarmed.duplicate(),
 		"next_hand": next_hand.duplicate(), "purge_queued": purge_queued, "dose_spent": dose_spent,
 		"breach_fails": breach_fails, "heat_crossed": heat_crossed, "decayed": decayed}
@@ -263,6 +266,7 @@ static func from_block(d: Dictionary) -> SolaceTideState:
 	s.inf_n = int(d.get("inf_n", 0))
 	s.dose_n = int(d.get("dose_n", 0))
 	s.asset_n = int(d.get("asset_n", 0))
+	s.guard_cards_gained = int(d.get("guard_cards_gained", 0))
 	s.ghost = int(d.get("ghost", 0))
 	s.raid_n = int(d.get("raid_n", 0))
 	s.netruns_since_raid = int(d.get("netruns_since_raid", 0))
@@ -300,6 +304,7 @@ static func from_dict(d: Dictionary) -> SolaceTideState:
 	s.inf_n = int(d.get("inf_n", 0))
 	s.dose_n = int(d.get("dose_n", 0))
 	s.asset_n = int(d.get("asset_n", 0))
+	s.guard_cards_gained = int(d.get("guard_cards_gained", 0))
 	s.cools = int(d.get("cools", 0))
 	s.infected_total = int(d.get("infected_total", 0))
 	s.sites_lost = int(d.get("sites_lost", 0))

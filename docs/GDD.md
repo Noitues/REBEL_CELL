@@ -342,7 +342,7 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 | Node | Content | Heat |
 |---|---|---|
 | Router | Fight | 0 |
-| Elite Router | Elite fight; its reward always offers a choice: one Firmware chip (§6.1) or one typed defense card (D GUARD, N JAM or E SHIFT) added to the defense deck for the campaign, so a hungry route can protect the network | +2 |
+| Elite Router | Elite fight; every Elite you defeat also adds one GUARD card to your raid defense deck (§7.2); its reward always offers a choice: one Firmware chip (§6.1) or one typed defense card (D GUARD, N JAM or E SHIFT) added to the defense deck for the campaign, so a hungry route can protect the network | +2 |
 | Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 16 / 26 / 42 / 74 by tier and banks assets. The layer-4 Rack always offers the same chip-or-defense-card choice and also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
 | Terminal | Event | varies |
 | Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal (no DOSEs: a DOSE is one object, from the defense deck) | 0 |
@@ -358,9 +358,10 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - It also offers a choice of 3 cards, plus any star rewards (§2.11).
   - 40 % of fights drop an asset, which is unbanked until a Rack capture or the end of the run.
 - **The final Rack's lineup is printed on the map from launch** (it is fixed), with a danger label: low, mid or high.
-- **Jack out:** after the layer-6 node (the last before the final Rack; a REST heals first), the operative may end the
-  run. One jack-out point (M9, designer "All five"; the layer-4 point is cut: it carried a third of the novice lift,
-  novice survival 33.8 → 25.6 %, okay 87.9 → 87.1 %). They keep their build and
+- **Jack out:** two points (R2, designer 2026-10-30, M11 `PK_j12_Y`): after ANY node of layer 4 (a REST heals first)
+  with run HP below 12, and after the layer-6 node (the last before the final Rack; a REST heals first) with run HP
+  below 9. The operative may end the run. (M9 had cut the layer-4 point: it carried a third of the novice lift, novice
+  survival 33.8 → 25.6 %, okay 87.9 → 87.1 %; it is back, with the home hit re-tuned, §7.) They keep their build and
   everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
   threshold is below 9 HP; under E12 the two-point version lifted novice survival from 10 % to 33 % (25.6 % with the single layer-6 point, M9) and costs good and okay
   players 4-8 points of clears (M1, §2.10). A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
@@ -424,11 +425,11 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 
 | Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
 |---|---|---|---|
-| COOL 0-24 | — | ×100 % | 1 / 8 / 8 |
-| NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 15 / 8 |
-| FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 20 / 12 |
-| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 36 / 18 |
-| PURGE 100 | as HUNTED | ×130 % | 3 / 44 / 25 |
+| COOL 0-24 | — | ×100 % | 1 / 12 / 8 |
+| NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 20 / 8 |
+| FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 26 / 12 |
+| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 44 / 18 |
+| PURGE 100 | as HUNTED | ×130 % | 3 / 48 / 25 |
 
   ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
 
@@ -580,6 +581,7 @@ frequency and difficulty.
 - **Defense deck:**
   - It starts with 8 cards: D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT and N JAM.
   - Banked assets each add a typed card: Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
+  - **Each Elite you defeat adds one GUARD card to your raid defense deck (its type drawn at random from the types of GUARD cards already in the deck), up to 8 per campaign; the card is dealt by the normal draw** (R3, M12 payoff 3; the post-fight reward sheet names it).
   - Each stationed operative adds their class card.
   - INFECTED and DOSE cards are dead draws; at most 2 INFECTED cards are dealt into a raid hand (the rest stay in the
     deck and still count for CITY LOST), so a losing city cannot spiral through its own hand. DOSEs do not shield the city from CITY LOST; they are spent at SPREAD or carried into a netrun.
@@ -593,9 +595,9 @@ frequency and difficulty.
   - otherwise HOLDS.
   The tier names the worst thing that happened; "clean" (below) is a separate test, so a DAMAGED raid can still be
   clean (home hits are structural, M8).
-- **Home damage per hit** by Heat band at launch: 8 / 15 / 20 / 36, and 44 for the PURGE raid (monotone; M9 re-tune
-  with the home gate, which brings home hits to about 47 % of raids; M8 was 5 / 10 / 13 / 29 / 35 with home hit in 80 %
-  of raids). A story raid hits for at least 15. A home hit costs integrity only: INFECTED
+- **Home damage per hit** by Heat band at launch: 13 / 20 / 26 / 44, and 48 for the PURGE raid (monotone; R3 raised the first band 12 -> 13 with the Elite GUARD card; R2 re-tune
+  with the layer-4 jack-out (§4.2), M11 `PK_j12_Y`; M9 was 8 / 15 / 20 / 36 / 44 and M8 5 / 10 / 13 / 29 / 35 with home
+  hit in 80 % of raids). A story raid hits for at least the band-2 value (26). A home hit costs integrity only: INFECTED
   cards come only from lost Sites, so every Bug
   names a Site the player chose not to guard or repair.
 - **Clean defense** (no Site TAKEN and at most 1 Site newly DOWN; a home hit still counts as clean; M8. M9: clean is
@@ -879,8 +881,16 @@ The Genome Core's effects are placeholders until the enemy design pass.
   is ghost use. The wild Safehouse card names its type at placement (§3.2); resolved as any-type instead, okay loses
   17.9 % and good 11.1 % (a smaller skill gap), so the named rule is kept.
 - **Still open (M11):** no hungry payoff measured met its target: each Elite's +2 Heat brings raids that cost more
-  than the rewards tried. An optional layer-4 jack-out below 12 (M9 cut it) cuts novice deaths by 22 points; with it
-  and home hit 12 / 20 / 26 / 44 / 48, okay loses 15.6 % in about 16.6 runs. Both are designer calls.
+  than the rewards tried.
+- **R2 adopted (M11 `PK_j12_Y`, designer 2026-10-30):** the layer-4 jack-out below 12 HP is back (§4.2; it cuts novice
+  deaths by 22 points against the M11 base) and the home hit is 12 / 20 / 26 / 44 / 48 (§7). Campaign loss: careful
+  11.0 %, okay 15.6 %, hungry 22.5 %, good 8.3 %; about 17.4 runs per campaign.
+- **R3 adopted (M12 `T1_P3c8`, designer 2026-10-30):** each Elite win adds one typed GUARD card to the raid defense deck (up to 8 per
+  campaign, §7.2) and the first home-hit band is 13 (table 13 / 20 / 26 / 44 / 48). Campaign loss: careful 8.9 %, okay 14.4 %,
+  hungry 17.5 %, good 6.6 %; runs per campaign 18.1 / 17.5 / 18.9 / 16.8; raids 6.7 / 7.9 / 8.9 / 7.8. The risk ladder is held
+  (hungry loses about 3 points more than okay). **Still open:** hungry wins in more runs than okay in every M12 variant (18.9 vs
+  17.5): no defense-side payoff shortens hungry's campaign, because it dies more and every payoff is spent after the fact; fewer
+  runs would need a netrun-side payoff (Rank, Schematics), which M11 showed fails on the raid axis.
 - **M10 (bots before M11, for reference):** okay 16.0 % (19.8 % with Godot-measured fight costs), careful 11.7,
   hungry 18.1, good 13.5; home hit in 37 % of raids, clean 37 %; CITY LOST 3.4 %; the Core raid gives 52 % of okay
   losses. Without Firmware chips the M9 rules lose 28.8 % (okay), so the package is also the chip-free difficulty

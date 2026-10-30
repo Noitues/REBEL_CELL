@@ -2328,6 +2328,12 @@ func _finish_waves() -> void:
 	var final := is_rack and run.current_node_id == run.map.final_node_id()
 	if elite:
 		run.elites_defeated += 1
+		if not is_rack and run.kind != EVENT_KIND:
+			# R3 (GDD 7.2): each Elite won adds a GUARD card to the campaign's defense deck, the normal draw deals it
+			var guard := SolaceTideCampaign.elite_won(campaign, config)
+			if not guard.is_empty():
+				last_events.append({"type": "guard_card_added", "card": String(guard[0]), "card_type": String(guard[1]),
+					"text": "GUARD card added to your defense deck (%s GUARD)." % String(guard[1])})
 	var rewards := streams.get_stream(&"rewards")
 	var normal := run.event_fight.is_empty() or bool(run.event_fight.get("normal", true))
 	if normal:
@@ -2456,12 +2462,14 @@ func _bank_doses() -> void:
 	last_events.append({"type": "doses_banked", "amount": n, "text": "%d DOSE(s) join the defense deck." % n})
 
 
-## Whether the operative may jack out now (GDD 4.2): on the map after a jack-out layer's node (config jack_out_layers;
-## one point, after layer 6), with run HP below config jack_out_hp_threshold.
+## Whether the operative may jack out now (GDD 4.2; M11 PK_j12_Y, m11_bots.py compose11 `any4`): on the map after ANY
+## node of a jack-out layer (config jack_out_layers: 4 and 6; a REST heals first), with run HP below that layer's
+## config jack_out_hp_thresholds entry (12 at layer 4, 9 at layer 6).
 func can_jack_out() -> bool:
 	if not is_waves() or run.is_over() or run.phase != RunState.Phase.MAP or run.current_node_id == &"":
 		return false
-	return config.jack_out_layers.has(int(run.current_node()["layer"])) and run.operative.hp < config.jack_out_hp_threshold
+	var i := config.jack_out_layers.find(int(run.current_node()["layer"]))
+	return i >= 0 and i < config.jack_out_hp_thresholds.size() and run.operative.hp < config.jack_out_hp_thresholds[i]
 
 
 ## Jack out (GDD 4.2): the run ends here. The operative keeps the build and everything banked (Schematics and assets

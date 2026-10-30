@@ -322,8 +322,8 @@ def stage_c(batch: str, compare: str, audit_all: bool = False) -> tuple[list[dic
                         "Use this, not the testers' own counts, for every skill and difficulty statement.\n" + truth)
     prompt = "\n\n".join(parts) + "\n\n# Template\n" + FINDINGS_TEMPLATE.read_text(encoding="utf-8")
     req = {"custom_id": "s-findings", "params": dict(
-        model=AUDIT_MODELS["opus"], max_tokens=32000, system=[{"type": "text", "text": SYNTH_RULES}],
-        messages=[{"role": "user", "content": prompt}], output_config={"effort": "medium"})}
+        model=AUDIT_MODELS["opus"], max_tokens=64000, system=[{"type": "text", "text": SYNTH_RULES}],
+        messages=[{"role": "user", "content": prompt}], output_config={"effort": "low"})}  # PB-V2-002: medium thought past 32k and cut the findings
     return [req], {"s-findings": {"session": "", "kind": "findings", "batch": batch}}
 
 

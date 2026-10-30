@@ -15,8 +15,11 @@ var _errs: Array[String] = []
 
 
 func before_all() -> void:
-	_cfg = load("res://content/config/campaign_config.tres")
+	_cfg = (load("res://content/config/campaign_config.tres") as CampaignConfigData).duplicate() as CampaignConfigData
 	_raids = _read("raid_cases.json")
+	# the golden model has its own home table (M9); the shipped table is re-tuned by the sim rounds (R2, R3), so the replay uses the model's
+	if _raids.has("lever") and (_raids["lever"] as Dictionary).has("home_table"):
+		_cfg.solace_tide_home_hit_damage_by_band = PackedInt32Array(_raids["lever"]["home_table"])
 	_cadence = _read("cadence_cases.json")
 	_board = SolaceTideBoard.from_dict(_read("graph.json"), _cfg.solace_tide_route_max_links)
 

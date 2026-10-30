@@ -11341,3 +11341,27 @@ Not done (other old-rule words remain in tide_raid_screen: "outnumbers the healt
 
 ### 2026-10-30 — Designer: no tutorial in the v2 vertical slice
 - Ruling (designer, after PB-V2-002 B3): keep a tutorial out of the vertical slice. The wheel tutorial stays removed (critic r9 B12); no v2 tutorial is built. Critic and playtest briefs say "no tutorial by design"; in-game legibility (soak, end-turn preview, SET) still counts.
+## 2026-10-30 R2: layer-4 jack-out returns, home hit 12 / 20 / 26 / 44 / 48 (M11 `PK_j12_Y`)
+- **Ruling (designer 2026-10-30, coordinator call adopt `PK_j12_Y`):** "bring the layer-4 jack-out back if it is right for balance." Measured by M11
+  (`D4_M11/m11_mk.py` `PK_j12_Y`: `jack4=True`, `JACK4_ANY=12`, `home_table=[12, 20, 26, 44, 48]`): careful 11.0 %, okay 15.6 %, hungry 22.5 %, good 8.3 % campaign
+  loss, about 17.4 runs; novice deaths -22 points against the M11 base. This reverses the M9 cut of the layer-4 point.
+- **Rule (matches `m11_bots.py` `compose11`, line 81):** after ANY node of layer 4 (a REST heals first) with run HP below 12, or after the layer-6 node below 9, the
+  jack-out is offered; same outcome as before (build and banked kept, no clear, no Rank, no death Heat). Config: `jack_out_layers = (4, 6)` with the parallel
+  `jack_out_hp_thresholds = (12, 9)` (replaces the single `jack_out_hp_threshold`); validated one threshold per layer. The netrun screen reuses the existing JACK OUT
+  button and preview. Tests: `test_v2_netrun_waves` (points, thresholds, preview == result, seeded replay).
+- **Home hit:** `solace_tide_home_hit_damage_by_band` 8 / 15 / 20 / 36 / 44 -> 12 / 20 / 26 / 44 / 48 (config only). The story raid (band 2) now hits for 26 (was 20) and
+  the retaliation raid (band 0) for 12 (was 8): the sim has no story raid, so these two floors ride the table unmeasured. Tide goldens in `tools/raid_concepts/data`
+  carry their own tables (the parity test loads them), so none changed.
+- **Dead config keys removed** (read by no rule since S10): `respin_ram_cost`, `weak_multiplier`, `extra_nudge_ram_cost`, `boss_extra_pointer_offsets`.
+  `hq_alert_gain_eye_fight` stays (Halcyon Eye; R1 hibernates Halcyon).
+
+## 2026-10-30 R3: Elite wins add GUARD cards to the raid defense deck, first home band 13 (M12 `T1_P3c8`)
+Designer adopted (2026-10-30): "Each Elite you defeat adds one GUARD card to your raid defense deck (its type drawn at random from the GUARD types already in the deck), up to 8 per campaign; the card is dealt by the normal draw." And the first home-hit band 12 -> 13 (table 13 / 20 / 26 / 44 / 48). Sim: `combat_concepts/D4_M12/M12_REPORT.md` (T1 + P3 cap 8: careful 8.9, okay 14.4, hungry 17.5, good 6.6 % loss; runs 18.1 / 17.5 / 18.9 / 16.8).
+- **Rule (matches `m12_bots.py` `Camp12.m10_run`, lines 37-45):** per Elite won, if cards gained < cap: weights `w[g]` = GUARD cards of type D, N, E in the standing deck (start deck, assets and earlier campaign cards; the station card is derived and not in the deck, as in the sim's `City.count`, `raid.py:133`), `x = rand * sum(w)`, walk D, N, E subtracting weights; append that GUARD card; count it. Godot: `SolaceTideRules.elite_guard_type` / `add_elite_guard`, `SolaceTideCampaign.elite_won`, called from `NetrunSession._finish_waves` on a won Elite Router (a Rack is not an Elite here, as in the sim, where only `f[0] == 'E'` counts). The card is added when the fight is won (the sim adds at the run's close; the count is the same, a dead run keeps the cards of the Elites it won). Not dealt first (no `next_hand`): the normal draw.
+- **RNG:** its own stream made on demand from the campaign seed, `elite_guard_<n>` with n = cards added so far (`RngStreams.ELITE_GUARD_STREAM_PREFIX`), like the sim's separate `prng`; it never advances another stream and needs no saved state beyond the count. Dealt as the deck is.
+- **State / save:** `SolaceTideState.guard_cards_gained` (in the saved tide block, `block_dict` / `from_block` / `from_dict`; an older save reads 0). Save format gains one key; compatibility is not required.
+- **Config:** `elite_guard_cap = 8` (`CampaignConfigData`, validated >= 0, 0 = off); `solace_tide_home_hit_damage_by_band` 12 -> 13 first band. Smoke checks updated (`_tide` table, `elite_guard_cap`). The story raid (band 2) still hits 26; the retaliation raid (band 0) hits 13.
+- **Show it:** the rewards screen lists "GUARD card added to your defense deck   D GUARD   TAKEN" (event `guard_card_added`); the HQ and raid deck counters read the tide deck, so the card counts at once.
+- **Existing Elite choice kept:** the Elite's chip-or-defense-card choice (S5) is unchanged; the sim's payoff 3 sits on top of it (T1), as the adoption says.
+- **Tests:** `test_r3_elite_guard` (card on an Elite win only, cap, type from the deck's GUARD types and weighted, seeded replay, save round trip continuing the sequence, deck counter, raid preview == result with added cards).
+- **Open (designer):** hungry still wins in more runs than okay (18.9 vs 17.5) in every M12 variant (GDD 11.7).
