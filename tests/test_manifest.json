@@ -1589,6 +1589,14 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_lod_lab_plan.gd": {
+			"seconds": 25.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_lod_lab_math.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_zoom_rules.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
