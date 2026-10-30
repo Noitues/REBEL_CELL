@@ -1734,6 +1734,9 @@ func _show_map() -> void:
 	win.body.add_child(row)
 	_route_selected = &""
 	_fill_route_choices(row)
+	var waves_box := waves_route_box(s)
+	if waves_box != null and not _grid_zoomed:
+		win.body.add_child(waves_box)
 	_route_prompt = null
 	_route_confirm = null
 	var zoom_btn := _button(tr("GRID VIEW") if not _grid_zoomed else tr("ROUTE VIEW"), func() -> void:
@@ -1879,6 +1882,9 @@ func _show_street_map(s: NetrunSession) -> void:
 	_route_confirm.name = "RouteConfirm"
 	_route_confirm.disabled = true
 	win.body.add_child(_route_confirm)
+	var waves_box := waves_route_box(s)
+	if waves_box != null:
+		win.body.add_child(waves_box)
 	var zoom_btn := _button(tr("GRID VIEW"), _zoom_out_to_grid)
 	zoom_btn.name = "GridZoom"
 	zoom_btn.tooltip_text = UiTip.fold(tr("Zoom out to the whole City Grid."))
@@ -2051,6 +2057,8 @@ func _fill_route_choices(row: VBoxContainer) -> void:
 		# beyond: the enemy is rolled on entry) says so, on the button and on the map.
 		if twins.has(id):
 			text += "  " + tr(TWIN_WORDS) % (int(twins[id]) + 1)
+		if s.node_has_adjuster(id):
+			text += "  " + tr("[ADJUSTER]")  # v2 port S5: the flag, so the route choice sees the boss
 		var b := _button(text, func() -> void: _route_press(id))
 		b.name = "Node%d" % (i + 1)
 		b.gui_input.connect(func(ev: InputEvent) -> void:
@@ -2948,6 +2956,9 @@ func _instant_playout() -> bool:
 
 func _show_combat() -> void:
 	var s := RunManager.netrun
+	if s.is_waves():
+		RunManager.go_to_waves_fight()  # v2 port S5: a Waves fight plays on its own scene (RunManager.WAVES_SCENE)
+		return
 	var scene: Control = COMBAT_SCENE.instantiate()
 	scene.auto_start = false
 	scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2974,6 +2985,78 @@ func _show_combat() -> void:
 		scene.connect(&"continue_requested", _leave_fight)
 	if scene.has_signal(&"shown_hp_changed"):
 		scene.connect(&"shown_hp_changed", _on_combat_hp_shown)
+
+
+## v2 port S5: a Waves netrun's notes in the route window: the final Rack's printed lineup and its danger label, the
+## Bug cards, the next nodes the Adjuster runs, and the jack-out prompt (its preview in the tooltip) when it is offered.
+## Null off Waves.
+func waves_route_box(s: NetrunSession) -> VBoxContainer:
+	if s == null or not s.is_waves():
+		return null
+	var box := VBoxContainer.new()
+	box.name = "WavesRouteBox"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rack := _waves_note("FinalRack", tr("FINAL RACK: %s danger") % danger_word(s.final_rack_danger()))
+	rack.tooltip_text = UiTip.fold(tr("The final Server Rack's waves, fixed from launch:") + "\n" + lineup_words(s.final_rack_lineup()))
+	box.add_child(rack)
+	if s.bug_cards() > 0:
+		box.add_child(_waves_note("BugCards", tr("%d Bug card(s) in every fight (INFECTED).") % s.bug_cards()))
+	var adj := PackedStringArray()
+	for id in s.available_nodes():
+		if s.node_has_adjuster(id):
+			adj.append(String(id))
+	if not adj.is_empty():
+		box.add_child(_waves_note("AdjusterNodes", tr("The Adjuster runs: %s") % ", ".join(adj)))
+	box.add_child(_waves_note("RunHp", tr("Run HP %d / %d") % [s.run.operative.hp, s.run.operative.max_hp]))
+	if s.can_jack_out():
+		var pv := s.jack_out_preview()
+		box.add_child(_waves_note("JackOutPrompt", tr("Run HP is low: you may jack out here.")))
+		var jack := _button(tr("JACK OUT"), jack_out)
+		jack.name = "JackOut"
+		jack.tooltip_text = UiTip.fold(tr("End the run: keep the build and %d banked Schematics; lose %d Cycles and %d unbanked asset(s). No clear, no Rank, no death Heat.") % [int(pv["schematics_kept"]), int(pv["cycles_lost"]), int(pv["assets_lost"])])
+		box.add_child(jack)
+	return box
+
+
+func _waves_note(node_name: String, text: String) -> Label:
+	var l := Label.new()
+	l.name = node_name
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.custom_minimum_size.x = 260.0
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
+
+
+## The danger label's word (NetrunWaves.DANGER_KEYS index).
+static func danger_word(i: int) -> String:
+	match i:
+		0:
+			return TranslationServer.translate("LOW")
+		1:
+			return TranslationServer.translate("MID")
+	return TranslationServer.translate("HIGH")
+
+
+## A lineup as one line per wave: "W1 packet x2, worm".
+static func lineup_words(lineup: Array) -> String:
+	var lines := PackedStringArray()
+	for i in lineup.size():
+		var units := PackedStringArray()
+		for e in lineup[i]:
+			units.append("%s x%d" % [String(e["kind"]), int(e["width"])])
+		lines.append("W%d %s" % [i + 1, ", ".join(units)])
+	return "\n".join(lines)
+
+
+## v2 port S5: JACK OUT (GDD 4.2): the run ends here; the run's end page follows.
+func jack_out() -> void:
+	var s := RunManager.netrun
+	if s == null or not s.can_jack_out():
+		return
+	_report(s.jack_out())
+	RunManager.after_step()
+	_show_current()
 
 
 ## Plan 1 M5: the dissolve of the fight over the route's city (null when none runs).
@@ -5194,7 +5277,8 @@ func _open_modal(view: Control) -> void:
 ## Deck viewer in pick mode: the chosen card is removed for the shop's price.
 func open_remove() -> void:
 	var s := RunManager.netrun
-	var view := DeckView.new(s.run.operative.deck, s.lookup, tr("RECYCLE BIN // REMOVE A CARD // %d CYCLES") % s.card_removal_price(), TextDb.mark("REMOVE"))
+	var deck: Array[StringName] = s.run.operative.waves_deck if s.is_waves() else s.run.operative.deck  # S5: the deck the removal acts on
+	var view := DeckView.new(deck, s.lookup, tr("RECYCLE BIN // REMOVE A CARD // %d CYCLES") % s.card_removal_price(), TextDb.mark("REMOVE"))
 	view.card_picked.connect(remove_card)
 	_open_modal(view)
 	# ANIM-4b: the cards drag onto the SHRED tile (select + REMOVE stays).
@@ -5738,6 +5822,8 @@ static func end_verdict(outcome: int) -> String:
 			return "JACKED OUT" # TR
 		RunState.Outcome.ABORTED:
 			return "HOME FELL" # TR
+		RunState.Outcome.JACKED_OUT:
+			return "LEFT EARLY" # TR
 	return "FLATLINED" # TR
 
 
@@ -5748,6 +5834,8 @@ static func end_title(outcome: int) -> String:
 			return "NETRUN // JACK OUT" # TR
 		RunState.Outcome.ABORTED:
 			return "NETRUN // HOME FELL" # TR
+		RunState.Outcome.JACKED_OUT:
+			return "NETRUN // LEFT EARLY" # TR
 	return "NETRUN // FLATLINED" # TR
 
 
@@ -5760,6 +5848,8 @@ static func end_fate(s: NetrunSession) -> String:
 			return TranslationServer.translate("%s is back at HQ, healed, keeping the deck, Firmware and Daemons. Unspent Cycles became Schematics.") % who
 		RunState.Outcome.ABORTED:
 			return TranslationServer.translate("The home server fell: the campaign is lost.")
+		RunState.Outcome.JACKED_OUT:
+			return TranslationServer.translate("%s jacked out early and is back at HQ with the build and everything banked. The Site is not cleared; no Rank.") % who
 	return TranslationServer.translate("%s is gone for good (permadeath): an operative who flatlines never comes back. Banked Schematics are kept; Cycles and unbanked loot are lost.") % who
 
 

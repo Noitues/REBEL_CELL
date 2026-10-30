@@ -31,6 +31,7 @@ func before_all() -> void:
 const NetrunRouteScript := preload("res://scripts/ui/netrun_scene.gd")
 
 func before_each() -> void:
+	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	# The street cannot be derived here (test seam): this test reads the fallback route-window page.
 	NetrunRouteScript.force_street_error = "test seam: no street"
 	AudioDirector.muted = true
@@ -47,6 +48,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.combat_model = &""
 	NetrunRouteScript.force_street_error = ""
 	Motion.force_live = false
 	Motion.set_speed(1.0)

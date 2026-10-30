@@ -20,6 +20,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	AudioDirector.muted = true
 	RunManager.save_slot = SLOT
 	RunManager.scene_switching_enabled = false
@@ -29,6 +30,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.combat_model = &""
 	Motion.force_live = false
 	AudioDirector.muted = false
 	RunManager.delete_save()

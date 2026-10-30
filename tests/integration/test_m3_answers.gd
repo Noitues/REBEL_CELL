@@ -17,6 +17,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RaidModelFixture.use_resolver()  # Phase 2b: Solace is the resolver's carrier here (raid views of the tide are Phase 3)
 	RunManager.save_slot = "gut_test"
 	RunManager.scene_switching_enabled = false
@@ -25,6 +26,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.combat_model = &""
 	RaidModelFixture.restore()
 	RunManager.delete_save()
 	RunManager.reset()

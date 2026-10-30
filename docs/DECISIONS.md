@@ -11023,3 +11023,57 @@ Branch `v2-port-s6`. Rules are GDD §3.3, §4.4, §7 as of game-v2 1d320908; gol
 - **Tier rows (GDD 11.5):** T2 Router climax 3 units width 6; T3 adds waves of 2 units width 5 and Adjuster 12; T4 waves of 3 units width 5; breach waves of 3 units at the full ring (width 6), Adjuster 12. Elite and Rack climaxes keep their node rows. The sim tier table (T3 3 units) is stale, the GDD wins.
 - **Reward slices:** BULWARK = shield block 3 (SHIELD + 1, GDD 4.2 refit text; the sim gave it no extra block), THORN = shield block 2 with 1 damage back, RAILGUN = gun, 3 shots. Prices and shop wiring are S5/S7.
 - **Bots:** the sim bots ported (greedy, lookahead-2 with guessed hidden sectors, novice). Like the sim they never use the SET step. Throughput: greedy about 4 s per fight, lookahead about 2 minutes (GDScript); worker threads gave no speed-up, so big samples are split across processes (`tools/waves_bot_measure.gd`).
+
+
+### 2026-10-29 Port slice S5: netruns on Shifting Waves (the combat_model seam)
+- **The seam:** `NetrunSession.start(..., model)`; `&"waves"` (what `RunManager.start_run` launches, config
+  `netrun_combat_model`) plays every fight as a `WavesSession` at the netrun's tier (`NetrunWaves.tier_id`, t1-t4), on
+  rules made from the operative's Waves build (`OperativeState.waves_deck` / `waves_tower`, filled from config
+  `waves_class_path` = `breaker_v2` on the first Waves run; a runtime class, the loaded one is never changed). The
+  default `&"wheel"` keeps the v1 wheel for the old tests (`RunManager.combat_model = &"wheel"` does the same through
+  RunManager); S10 deletes it. `RunState.v2` and the operative's Waves fields are absent on wheel runs, so v1 hashes and
+  saves are unchanged. Save format: a Waves run saves `run.v2` (fight = the session's checkpoint dict + this turn's
+  actions + the fight stream's seed and state as strings); a reload replays the turn on the checkpoint, never redraws.
+- **Run HP:** config `run_hp` (30) at launch, carried fight to fight on `run.operative.hp` / `max_hp`; REST heals
+  `rest_heal_pct` (30 %, 9). A lost fight or 0 HP is death (`_die`, unchanged).
+- **Map marks (from the `map` stream, after the map's own draws, one draw per plain Router whatever the band):** each
+  Router rolls the Adjuster flag `share` in `adjuster_router_cycle` at the campaign's Heat band, then the final Rack's
+  fight seed is drawn. The final Rack's fight uses that seed as its own stream, so its lineup is printed from launch
+  and is the lineup fought (test). Danger label: the lineup's hit x width summed, cut by config
+  `final_rack_danger_cuts` [39, 43] (the T1 terciles of 2000 seeds: p33 39, p67 43; T3 median 44, T4 51, so a T4 Rack
+  reads HIGH almost always). Other fights take a seed from the `combat` stream.
+- **Fight kinds:** Router / Elite (`elite`) / layer-4 Rack (`rack_l4`, the Elite lineup) / final Rack (`rack`). The
+  Adjuster runs every Elite and Rack and the flagged Routers; an event fight is a plain Router fight on Waves (the event
+  combat modifiers do not reach Waves yet: gap for S7 / S9).
+- **Rewards:** Cycles as before (15-25 / 30-40 x tier scale), 40 % asset drop, the 3-card offer from the class's
+  distinct Waves cards (every card offer of a Waves run: fights, CACHE, Compiler Rack), stars: `dose` -> a DOSE banked
+  with the assets (at a Rack or the close; added to the defense deck by `SolaceTideRules.add_dose`), `defense_card` ->
+  an unbanked asset, `other` -> MEND +`star_mend_run_hp` (2) run HP at most `star_mend_per_fight` (1) a fight, after
+  that a card offer. The Elite / layer-4 Rack choice offers the typed defense cards (`defense_card_choice_assets`:
+  flak_array D, ice_lock N, decoy E); the pick is banked at once and passed as `guaranteed` to `asset_banked`, so it
+  is dealt first into the next raid. The Firmware-chip side of that choice is not offered (no Waves chips ship; parked
+  with the enemy design pass). The layer-4 Rack's Daemon offer is not made on Waves (no Waves Daemons).
+- **Heat:** Rack Heat at the final Rack only on Waves (the layer-4 Rack shows and adds 0).
+- **Bloom:** unchanged rules; the Waves fight's turns (`record.size()`, turns drawn) feed `BloomRules.end_fight` when
+  a won fight ends; it never moves inside a fight.
+- **Jack out:** offered on the map after a `jack_out_layers` node (layer 6) while run HP < `jack_out_hp_threshold` (9).
+  The run ends (`RunState.Outcome.JACKED_OUT`, appended): the operative goes home at full HP with the build; banked
+  Schematics and banked assets are kept; Cycles, unbanked assets and unbanked DOSEs stay behind (call: "keeps everything
+  banked" read literally, so Cycles do not convert); no clear, no Rank, no death Heat; the Tide counts the netrun.
+  `jack_out_preview()` runs the rule on a copy (preview == result).
+- **Mainframe on Waves:** Waves cards (`card_price_range`), tower slices from the reward slices + the class's own
+  (`slice_overwrite_price`, one slice per buy), card removal; no Firmware, no Daemons, never a DOSE.
+- **Open questions for the designer:** (1) `adjuster_router_share_by_band` ships [0, 0, 2, 3, 3] (C1), so at COOL and
+  NOTICED no Router runs the Adjuster, while GDD 2.5 says "1 Router in 3" as the base. S5 reads the config as is;
+  [1, 1, 2, 3, 3] would match the GDD (a C1 value change, not made here). (2) Jack out: should unspent Cycles convert
+  at 40:1 like a close? (3) The danger label is absolute (T1 terciles); per-tier cuts would keep LOW / MID / HIGH
+  meaningful at T3-T4.
+
+## 2026-10-29 port S5 merge: coordinator calls on S5's open questions
+1. **Router Adjuster share at COOL / NOTICED:** GDD §2.5 says the Adjuster runs 1 Router in 3 below Heat 50. C1
+   shipped `adjuster_router_share_by_band` [0, 0, 2, 3, 3], which meant none. Fixed to [1, 1, 2, 3, 3] in the config,
+   the class default and the schema smoke check. This is a port bug, not a rule change.
+2. **Cycles on a jack out:** they do not convert to Schematics (S5's call, kept). GDD §4.2 says a jack out keeps the
+   build and what is banked; Cycles are unbanked run money. Listed for the post-port analysis.
+3. **Final Rack danger cuts:** one set of cuts ([39, 43], the T1 terciles) for every tier, so a T4 Rack reads HIGH
+   almost always. Per-tier cuts are listed for the post-port analysis.

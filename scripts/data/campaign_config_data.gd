@@ -1186,8 +1186,22 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export var run_hp: int = 30
 ## GDD v2 4.4: the Adjuster plays `adjuster_router_share_by_band[band]` Routers in every `adjuster_router_cycle` Routers
 ## (bands COOL .. PURGE: none, none, 2 of 3 at FLAGGED, all at HUNTED and PURGE).
-@export var adjuster_router_share_by_band: PackedInt32Array = PackedInt32Array([0, 0, 2, 3, 3])
+@export var adjuster_router_share_by_band: PackedInt32Array = PackedInt32Array([1, 1, 2, 3, 3])
 @export var adjuster_router_cycle: int = 3
+
+@export_group("Game v2 netrun (S5)")
+## v2 port S5: the fight model RunManager launches netruns with (&"waves"; &"wheel" is the v1 wheel, kept behind the
+## NetrunSession seam for the old tests until S10 deletes it).
+@export var netrun_combat_model: StringName = &"wheel"
+## v2 port S5: the v2 class a Waves netrun plays (the vertical has the Breaker only).
+@export var waves_class_path: String = "res://content/classes/breaker_v2.tres"
+## GDD 2.11: MEND, a star's small reward: this much run HP at once, at most `star_mend_per_fight` per fight.
+@export var star_mend_run_hp: int = 2
+@export var star_mend_per_fight: int = 1
+## GDD 4.2: the final Rack's danger label: a NetrunWaves.danger_score up to cut 0 is low, up to cut 1 mid, above high.
+@export var final_rack_danger_cuts: PackedInt32Array = PackedInt32Array([39, 43])
+## GDD 4.2: the typed defense cards an Elite / layer-4 Rack choice offers, one asset per type (D GUARD, N JAM, E SHIFT).
+@export var defense_card_choice_assets: PackedStringArray = PackedStringArray(["flak_array", "ice_lock", "decoy"])
 
 
 func _validate_v2_keys(errors: PackedStringArray) -> void:
@@ -1207,3 +1221,9 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 	for n in adjuster_router_share_by_band:
 		if n < 0 or n > adjuster_router_cycle:
 			errors.append("adjuster_router_share_by_band entries must be 0..adjuster_router_cycle.")
+	if not [&"wheel", &"waves"].has(netrun_combat_model) or waves_class_path == "":
+		errors.append("netrun_combat_model must be wheel or waves, and waves_class_path set.")
+	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():
+		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
+	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:
+		errors.append("final_rack_danger_cuts needs 2 ascending entries (low / mid).")

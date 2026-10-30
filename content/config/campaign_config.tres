@@ -634,8 +634,15 @@ raid_hand_infected_cap = 2
 jack_out_layers = PackedInt32Array(6)
 jack_out_hp_threshold = 9
 run_hp = 30
-adjuster_router_share_by_band = PackedInt32Array(0, 0, 2, 3, 3)
+adjuster_router_share_by_band = PackedInt32Array(1, 1, 2, 3, 3)
 adjuster_router_cycle = 3
+; ---- Game v2 netrun (S5): fight model, v2 class, MEND, final Rack danger, Elite defense-card choice (GDD v2 2.11, 4.2) ----
+netrun_combat_model = &"wheel"
+waves_class_path = "res://content/classes/breaker_v2.tres"
+star_mend_run_hp = 2
+star_mend_per_fight = 1
+final_rack_danger_cuts = PackedInt32Array(39, 43)
+defense_card_choice_assets = PackedStringArray("flak_array", "ice_lock", "decoy")
 map_unique_allow = PackedStringArray("orbital_uplink_dish")
 rest_heal_pct = 30
 rest_rewire_swaps = 1
