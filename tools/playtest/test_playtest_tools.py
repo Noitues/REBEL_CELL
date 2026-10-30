@@ -81,17 +81,17 @@ class GateProfiles(unittest.TestCase):
         for name, prof in gate.PROFILES.items():
             off = gate.make_plan(name, args(llm_sweep=False))["state_runs"]
             on = gate.make_plan(name, args(llm_sweep=True))["state_runs"]
-            if prof["state"] == "none":
+            if prof["state"] == "none" or not (gate.TOOLS / "state_agent.py").exists():  # S10: no state agent on game-v2
                 self.assertEqual((off, on), ([], []), name)
             else:
                 self.assertEqual(off, ["heuristic"], name)
                 self.assertEqual(on, ["heuristic", "llm"], name)
         flow_h = gate.make_plan("flow", args(llm_sweep=False))
-        self.assertEqual(flow_h["state_est"]["heuristic"], 0.0)
+        self.assertEqual(flow_h["state_est"].get("heuristic", 0.0), 0.0)
         self.assertNotIn("llm", flow_h["state_est"])
         self.assertLess(flow_h["est_typical"], 4.0)
         milestone = gate.make_plan("milestone", args(llm_sweep=False))
-        self.assertEqual(milestone["state_runs"], ["heuristic"])
+        self.assertEqual(milestone["state_runs"], [] if not (gate.TOOLS / "state_agent.py").exists() else ["heuristic"])
         self.assertEqual(milestone["state_cap"].get("llm", 0.0), 0.0)
 
     def test_dry_run_prints_without_running(self) -> None:
