@@ -9,7 +9,7 @@ extends RefCounted
 ## {lineup: Array (per wave an Array of {kind, width, sector}), adjuster_sectors: PackedInt32Array, steps: PackedInt32Array}.
 static func generate(node: StringName, rules: WavesRules, stream: RandomNumberGenerator) -> Dictionary:
 	var cfg := rules.config
-	var row := cfg.node_row(node)
+	var row := rules.node_row(node)
 	var nw := cfg.normal_waves + row[WavesConfigData.NODE_EXTRA_WAVES]
 	var lineup: Array = []
 	for i in nw:
@@ -48,8 +48,8 @@ static func _pick_width(kind: StringName, rules: WavesRules, stream: RandomNumbe
 
 static func _wave(climax: bool, row: PackedInt32Array, rules: WavesRules, stream: RandomNumberGenerator) -> Array:
 	var cfg := rules.config
-	var n := row[WavesConfigData.NODE_CLIMAX_UNITS] if climax else cfg.wave_units
-	var wmax := row[WavesConfigData.NODE_CLIMAX_WIDTH] if climax else cfg.wave_width_cap
+	var n := row[WavesConfigData.NODE_CLIMAX_UNITS] if climax else rules.wave_units()
+	var wmax := row[WavesConfigData.NODE_CLIMAX_WIDTH] if climax else rules.wave_width_cap()
 	var specs: Array = []      # [kind, width]
 	var halo := false
 	if climax:

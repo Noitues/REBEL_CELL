@@ -1434,7 +1434,7 @@ func _v2_waves_schemas() -> int:
 	for c in cls.starting_deck:
 		effects[c.effect] = true
 	print("V2 waves card effects ", effects.size(), " star draws ", cfg.star_draws, " weights ", cfg.star_reward_weights, " (expect 8 3 [2, 2, 4])")
-	if effects.size() != WavesCardData.Effect.size() or cfg.star_draws != 3: fails += 1
+	if effects.size() != WavesCardData.Effect.size() - 1 or cfg.star_draws != 3: fails += 1   # the Bug (S4) is in no deck
 	var turn := WavesCardData.new(); turn.kind = &"smoke_turn"; turn.effect = WavesCardData.Effect.TURN
 	if not ",".join(turn.validate()).contains("turn_without_amount"): fails += 1
 	var bad_star: WavesConfigData = cfg.duplicate(true)
@@ -1442,6 +1442,19 @@ func _v2_waves_schemas() -> int:
 	bad_star.star_draws = 9
 	var star_codes := ",".join(bad_star.validate())
 	if not (star_codes.contains("star_reward_weights_size") and star_codes.contains("star_challenges")): fails += 1
+	# S4: tier rows, reward slices, the Bug card; S3: the bot group
+	print("V2 waves tiers ", cfg.tiers.size(), " reward slices ", cfg.reward_slices.size(), " bug ", cfg.bug_kind, " (expect 5 3 bug)")
+	if cfg.tiers.size() != WavesTierData.TIER_IDS.size() or cfg.reward_slices.size() != 3 or cfg.bug_kind != &"bug": fails += 1
+	var bad_tier: WavesConfigData = cfg.duplicate(true)
+	bad_tier.tiers = bad_tier.tiers.slice(0, 3)
+	bad_tier.extra_cards = []
+	bad_tier.bot_plan_cap = 0
+	var tier_codes := ",".join(bad_tier.validate())
+	if not (tier_codes.contains("missing_tier t4") and tier_codes.contains("bug_card") and tier_codes.contains("bot_counts")): fails += 1
+	var tr := WavesTierData.new(); tr.id = &"t9"
+	if not ",".join(tr.validate()).contains("unknown_id"): fails += 1
+	var bug := WavesCardData.new(); bug.kind = &"smoke_bug"; bug.effect = WavesCardData.Effect.BUG
+	if not ",".join(bug.validate()).contains("bug_shape"): fails += 1
 	return fails
 
 

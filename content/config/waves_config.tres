@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WavesConfigData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="WavesConfigData" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/waves_config_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/waves_unit_data.gd" id="2"]
@@ -8,6 +8,18 @@
 [ext_resource type="Resource" path="res://content/waves/units/payload.tres" id="u_payload"]
 [ext_resource type="Resource" path="res://content/waves/units/halo.tres" id="u_halo"]
 [ext_resource type="Resource" path="res://content/waves/units/adjuster.tres" id="u_adjuster"]
+[ext_resource type="Script" path="res://scripts/data/waves_tier_data.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/data/waves_slice_data.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/data/waves_card_data.gd" id="5"]
+[ext_resource type="Resource" path="res://content/waves/tiers/t1.tres" id="t_1"]
+[ext_resource type="Resource" path="res://content/waves/tiers/t2.tres" id="t_2"]
+[ext_resource type="Resource" path="res://content/waves/tiers/t3.tres" id="t_3"]
+[ext_resource type="Resource" path="res://content/waves/tiers/t4.tres" id="t_4"]
+[ext_resource type="Resource" path="res://content/waves/tiers/breach.tres" id="t_breach"]
+[ext_resource type="Resource" path="res://content/waves/slices/bulwark.tres" id="s_bulwark"]
+[ext_resource type="Resource" path="res://content/waves/slices/thorn.tres" id="s_thorn"]
+[ext_resource type="Resource" path="res://content/waves/slices/railgun.tres" id="s_railgun"]
+[ext_resource type="Resource" path="res://content/waves/cards/bug.tres" id="c_bug"]
 
 [resource]
 script = ExtResource("1")
@@ -66,3 +78,21 @@ node_elite = PackedInt32Array(0, 0, 10, 3, 6, 30)
 node_rack = PackedInt32Array(1, 0, 10, 3, 6, 30)
 node_rack_l4 = PackedInt32Array(0, 0, 10, 3, 6, 30)
 units = Array[ExtResource("2")]([ExtResource("u_packet"), ExtResource("u_worm"), ExtResource("u_glitch"), ExtResource("u_payload"), ExtResource("u_halo"), ExtResource("u_adjuster")])
+tiers = Array[ExtResource("3")]([ExtResource("t_1"), ExtResource("t_2"), ExtResource("t_3"), ExtResource("t_4"), ExtResource("t_breach")])
+reward_slices = Array[ExtResource("4")]([ExtResource("s_bulwark"), ExtResource("s_thorn"), ExtResource("s_railgun")])
+extra_cards = Array[ExtResource("5")]([ExtResource("c_bug")])
+bug_kind = &"bug"
+bot_hp_weight = 1000.0
+bot_pip_weight = 50.0
+bot_tie_weight = 0.25
+bot_dmg_weight = 4.0
+bot_kill_weight = 25.0
+bot_setup_weight = 2.0
+bot_setup_slice_weight = 0.4
+bot_setup_cover_weight = 0.25
+bot_setup_adjuster_gun = 1.0
+bot_burst_shots = 2
+bot_plan_cap = 5000
+bot_look_k = 6
+bot_look_draws = 2
+bot_turn_cap_extra = 8

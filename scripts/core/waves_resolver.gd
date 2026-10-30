@@ -10,12 +10,12 @@ enum Status { ONGOING, WIN, LOSE }
 
 ## A fresh fight at `node` (WavesConfigData.NODE_IDS) for the rules' class, with `run_hp` coming in. The lineup and the
 ## printed schedules are drawn from `stream`; the Adjuster joins when `has_adjuster`. Ring NOW starts empty, ring +1
-## holds wave 1 and ring +2 wave 2.
+## holds wave 1 and ring +2 wave 2. `bugs` Bug cards (GDD 6, INFECTED) join the draw pile.
 static func create_fight(rules: WavesRules, node: StringName, has_adjuster: bool, run_hp: int,
-		stream: RandomNumberGenerator) -> WavesState:
+		stream: RandomNumberGenerator, bugs: int = 0) -> WavesState:
 	var cfg := rules.config
 	var drawn := WavesLineup.generate(node, rules, stream)
-	var row := cfg.node_row(node)
+	var row := rules.node_row(node)
 	var s := WavesState.new()
 	s.node = node
 	s.has_adjuster = has_adjuster
@@ -26,6 +26,8 @@ static func create_fight(rules: WavesRules, node: StringName, has_adjuster: bool
 	s.ram = rules.class_data.ram_per_turn
 	for c in rules.class_data.starting_deck:
 		s.draw_pile.append(c.kind)
+	for _b in bugs:
+		s.draw_pile.append(rules.config.bug_kind)
 	WavesState.sort_pile(s.draw_pile)
 	for sd in rules.class_data.tower:
 		var sl := WavesSliceState.new()
@@ -89,6 +91,7 @@ static func begin_turn_with_draws(state: WavesState, rules: WavesRules, draws: A
 static func _begin_turn(state: WavesState, rules: WavesRules, pick: Callable) -> Array[StringName]:
 	var hand: Array[StringName] = []
 	var drawn: Array[StringName] = []
+	var drain := 0
 	for k in rules.config.hand_size:
 		if state.draw_pile.is_empty():
 			state.draw_pile = state.discard.duplicate()
@@ -99,12 +102,18 @@ static func _begin_turn(state: WavesState, rules: WavesRules, pick: Callable) ->
 		var j: int = pick.call(state.draw_pile, k)
 		if j < 0:
 			break
-		hand.append(state.draw_pile[j])
-		drawn.append(state.draw_pile[j])
+		var c: StringName = state.draw_pile[j]
+		drawn.append(c)
 		state.draw_pile.remove_at(j)
+		var data := rules.card(c)
+		if data != null and data.effect == WavesCardData.Effect.BUG:
+			# a Bug takes its draw with no replacement, drains RAM this turn and exhausts (never in hand or discard)
+			drain += data.amount
+			continue
+		hand.append(c)
 	WavesState.sort_pile(hand)
 	state.hand = hand
-	state.ram = rules.class_data.ram_per_turn
+	state.ram = maxi(0, rules.class_data.ram_per_turn - drain)
 	state.dealt = 0; state.taken = 0; state.kills = 0; state.raw = 0
 	state.done = false
 	state.events = []
