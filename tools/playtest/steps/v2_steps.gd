@@ -7,8 +7,7 @@ extends Node
 ## is called and the step's "action" says so.
 ##
 ## Steps: N1 netrun route window, N2 first Waves fight opens, N3 play a card with the keys (1, Tab, Enter), N4 end the
-## turn (Space) and rewind (Z), N5 play the fight out with the bot, then CONTINUE. H1 HQ and R1-R3 the story raid wait for
-## the S7 campaign path (marked SKIP until then; flip WAIT_FOR_S7 when it lands).
+## turn (Space) and rewind (Z), N5 play the fight out with the bot, then CONTINUE. H1 the HQ of a new v2 campaign, R1 the story raid, H2 the HQ step after it (S7 path).
 ##
 ## Headless: python is not involved; `godot --headless --path . res://tools/playtest/steps/v2_steps.tscn -- --out=D:/rc_tmp/s8/steps`.
 
@@ -18,7 +17,7 @@ const SLOT := "v2_steps"
 const SEED := 11
 const BOT_SEED := 5
 const TURN_GUARD := 60
-const WAIT_FOR_S7 := true
+const HQ := "res://scenes/hq/hq_scene.tscn"
 
 var out: String = ""
 var holder: Control
@@ -45,18 +44,14 @@ func _ready() -> void:
 	RunManager.combat_model = &"waves"
 	RunManager.focus_corp_override = &"solace"
 	AudioDirector.muted = true
-	_skip("H1", "HQ", "Title, new v2 Solace campaign, HQ", "The HQ shows two Breakers, 20 Schematics and home at 50.",
-		"SKIP (waits for the S7 v2 campaign path; the shipped config still starts wheel netruns from the title)")
+	await _run("H1", _h1)
 	await _run("N1", _n1)
 	await _run("N2", _n2)
 	await _run("N3", _n3)
 	await _run("N4", _n4)
 	await _run("N5", _n5)
-	_skip("R1", "Raid", "Story raid after netrun 1: PLAN (sentries), RESPONSE (HOLD / SHIFT / JAM), resolve",
-		"The raid shows the lines, the sentries and the outcome tier; every dialog answers to the keys.",
-		"SKIP (waits for S7)")
-	_skip("H2", "HQ", "HQ step after the raid (repair, CLEAN, COOL) and the next launch", "The next netrun launches.",
-		"SKIP (waits for S7)")
+	await _run("R1", _r1)
+	await _run("H2", _h2)
 	var f := FileAccess.open(out.path_join("steps.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"steps": steps}, "  "))
 	f.close()
@@ -222,4 +217,94 @@ func _n5() -> void:
 	_fact("continue_visible", cont != null and cont.visible)
 	_fact("run_hp_after", s.run.operative.hp)
 	await _shot("fight_over")
+	_end()
+
+
+# --- HQ and raid (S7 path) ------------------------------------------------------------------
+
+func _h1() -> void:
+	_begin("H1", "HQ", "Title's New campaign path (a v2 Solace campaign), the HQ opens",
+		"The HQ shows two Breakers, 20 Schematics and home at 50.")
+	RunManager.next_campaign_model = &"waves"
+	var hq: Control = await _mount(HQ)
+	hq.new_campaign(SEED)
+	hq.show_hq()
+	await _frames(3)
+	var c := RunManager.campaign
+	_fact("is_v2", c.is_v2())
+	_fact("operatives", c.living_operatives().size())
+	_fact("schematics", c.schematics)
+	_fact("home_max", c.grid.home_max_integrity)
+	_fact("panel", String(hq.panel_name))
+	await _shot("hq")
+	_end()
+
+
+func _r1() -> void:
+	_begin("R1", "Raid", "Story raid after netrun 1: DECAY, DRAW, PLAN, FORECAST, RESPONSE, resolve (the screen's own methods)",
+		"The raid shows the lines, the sentries and the outcome tier; the aftermath follows.")
+	RunManager.reset()
+	RunManager.next_campaign_model = &"waves"
+	RunManager.new_campaign(SEED, &"solace")
+	var c := RunManager.campaign
+	c.runs_completed += 1
+	SolaceTideCampaign.netrun_closed(c, RunManager.corporation, RunManager.config(), false)
+	_fact("raid_queued", c.pending_raids.size())
+	var hq: Control = await _mount(HQ)
+	hq.show_raid()
+	await _frames(3)
+	_fact("panel", String(hq.panel_name))
+	var screen: TideRaidScreen = hq.tide_screen
+	_fact("tide_screen", screen != null)
+	if screen == null:
+		_end()
+		return
+	var flow: TideRaidFlow = screen.flow
+	screen.cont()
+	screen.cont()
+	await _shot("plan")
+	screen.to_forecast()
+	screen.launch()
+	if flow.phase == TideRaidFlow.Phase.FORECAST:
+		screen.launch()
+	if flow.phase == TideRaidFlow.Phase.REVEAL:
+		flow.reveal_done()
+		screen._rebuild()
+	if flow.phase == TideRaidFlow.Phase.RESPONSE and flow.groups.size() > 0:
+		screen.select_group(0)
+		screen.commit()
+		if flow.phase == TideRaidFlow.Phase.RESPONSE:
+			screen.commit()
+	await _frames(3)
+	if flow.phase == TideRaidFlow.Phase.PLAYOUT:
+		flow.playout_done()
+		screen._rebuild()
+	_fact("phase", int(flow.phase))
+	_fact("resolved", c.pending_raids.is_empty())
+	_fact("tier", String(c.last_raid.get("tier", "")))
+	await _shot("aftermath")
+	_end()
+
+
+func _h2() -> void:
+	_begin("H2", "HQ", "HQ step after the raid, then the next launch", "The HQ step closes and the next netrun launches.")
+	var hq: Control = holder.get_child(0) if holder != null and holder.get_child_count() > 0 else null
+	var screen: TideRaidScreen = hq.tide_screen if hq != null else null
+	if screen != null:
+		var flow: TideRaidFlow = screen.flow
+		screen.cont()
+		if flow.phase == TideRaidFlow.Phase.HQ_STEP:
+			screen.done_hq()
+		_fact("flow_done", flow.phase == TideRaidFlow.Phase.DONE)
+	await _frames(2)
+	var c := RunManager.campaign
+	var ready := CampaignRules.ready_operatives(c)
+	var sites := RunManager.launchable_sites()
+	_fact("ready", ready.size())
+	_fact("sites", sites.size())
+	var launched := false
+	if hq != null and not ready.is_empty() and not sites.is_empty():
+		launched = hq.launch(sites[0].id, ready[0].id)
+	_fact("launched", launched)
+	await _shot("after_launch")
 	_end()

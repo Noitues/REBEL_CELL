@@ -11148,3 +11148,16 @@ Inventory: `D:/rc_tmp/gdd_v2/postport/CANDIDATES.md` (77 proposals from rounds 1
    - Bloom-into-Heat and one-effect-per-Exploit-layer: the sim cannot measure them; candidates for text cuts.
    - The socket rank pick waits for chips; the refit dominates without them.
    - Run length near 15 rests on the bots' claim policy.
+### 2026-10-29 V1a: pre-gate fixes for the playable vertical (branch v2-v1a)
+- **Rank (GDD 5.3):** on a v2 campaign a completed netrun raises Rank only when its tier is the operative's highest open tier
+  (`CampaignRules.clear_counts_for_rank`, via `max_tier_for`); a lower-tier clear does not count. Clean defenses on post still +1.
+  v1 campaigns: every netrun clear counts, as before. Test: `test_v1a_rank_cool`.
+- **COOL:** a v2 key `v2_cool_heat` (-10) and `CampaignRules.cool_heat_delta` were added (v2 -10, v1 `heat_purchase_amount`). The
+  coordinator then cut COOL from v2 (GDD 7.5, commit 7e9997a8); P1 removes the key and the helper. Nothing else depends on them.
+- **Stall guard:** kept as S7 left it (entry above, "Stall guard (S7's call)"); the GDD is not edited.
+- **Scene swap:** `RunManager.go_to_waves_fight` and `leave_waves_fight` defer the change (`call_deferred`), which removes the
+  "remove_child can't be called now" error; the flow test awaits one frame.
+- **Playtest routes:** `v2_new_campaign` / `v2_to_netrun` now reach the v2 HQ and the route window from the title (hover before
+  click, longer waits for the slow first load; the private copy must start without saves, else the title has a CONTINUE layout).
+  `routes.py` honors `REBEL_PLAYTEST_BUILD`; `blackbox.private_copy` skips `.playtest_sessions` (a build inside its own sessions
+  folder copied itself forever). `v2_steps.gd` H1, R1, H2 are live (WAIT_FOR_S7 removed).

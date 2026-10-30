@@ -1519,6 +1519,9 @@ func _s7_hq_loop_config() -> int:
 	var bad2 := CampaignConfigData.new()
 	bad2.story_raid_after_netruns = -1
 	if bad2.validate().is_empty(): fails += 1
+	var bad3 := CampaignConfigData.new()
+	bad3.v2_cool_heat = 5
+	if bad3.validate().is_empty() or c.v2_cool_heat != -10: fails += 1
 	var camp := CampaignState.new()
 	if camp.to_dict().has("combat_model"): fails += 1
 	camp.combat_model = &"waves"

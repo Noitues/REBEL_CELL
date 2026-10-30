@@ -70,6 +70,7 @@ func test_a_waves_netrun_fight_plays_on_the_waves_scene_and_returns() -> void:
 			fight_id = id
 	netrun_page.enter_node(fight_id)
 	assert_true(s.in_combat())
+	await get_tree().process_frame  # the scene swap is deferred (no remove_child mid-signal)
 	assert_true(_asked.has(WAVES), "the fight routes to the Waves scene")
 	var page: WavesScene = await _mount(WAVES)
 	assert_eq(page.fight.session, s.waves, "the S2 views host the netrun's own session")
@@ -95,5 +96,6 @@ func test_a_waves_netrun_fight_plays_on_the_waves_scene_and_returns() -> void:
 	assert_true(cont.visible, "CONTINUE once the fight is over")
 	_asked.clear()
 	cont.pressed.emit()
+	await get_tree().process_frame
 	assert_true(_asked.has(NETRUN), "back to the netrun page")
 	assert_true(s.run.is_over() or [RunState.Phase.REWARD, RunState.Phase.MAP].has(s.run.phase))

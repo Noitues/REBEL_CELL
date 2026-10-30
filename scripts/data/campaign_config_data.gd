@@ -81,6 +81,8 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var heat_purchase_amount: int = 5
 @export var heat_purchase_cost: int = 25
 @export var heat_purchase_increment: int = 10
+## v2 campaigns (GDD 4.4 / 11.4): COOL removes this much Heat (a negative delta); v1 campaigns keep heat_purchase_amount.
+@export var v2_cool_heat: int = -10
 ## Patching the home server at HQ: Schematics per integrity point restored (decision
 ## 2026-09-24, found by the balance simulation: home damage was otherwise permanent).
 @export var home_repair_cost_per_point: float = 1.0
@@ -1244,6 +1246,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("final_rack_danger_cuts needs 2 ascending entries (low / mid).")
 	if story_raid_after_netruns < 0 or rank_guard_shield_beams < 1 or dose_carry_max < 0:
 		errors.append("story_raid_after_netruns and dose_carry_max must be >= 0, rank_guard_shield_beams >= 1.")
+	if v2_cool_heat >= 0:
+		errors.append("v2_cool_heat is a Heat delta and must be negative.")
 	for r in rank_pick_ranks:
 		if r < 1:
 			errors.append("rank_pick_ranks entries must be >= 1.")

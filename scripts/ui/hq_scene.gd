@@ -4618,7 +4618,7 @@ func _node_rows(card: TerminalWindow, site: SiteData, facts: HFlowContainer) -> 
 	head.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	head.add_theme_color_override("font_color", PaletteSkins.chrome(Palette.NET_CYAN))
 	card.body.add_child(head)
-	var amount := HeatRules.scaled_delta(c, -cfg.heat_purchase_amount, cfg)
+	var amount := HeatRules.scaled_delta(c, CampaignRules.cool_heat_delta(c, cfg), cfg)
 	var price := CampaignRules.heat_purchase_price(c, cfg)
 	var scrub := MenuChip.new(tr("HEAT SCRUB  %s HEAT") % TextDb.signed(amount), tr("%d SCHEMATICS") % price)
 	scrub.pre_translated = true
