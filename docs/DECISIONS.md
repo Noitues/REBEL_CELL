@@ -11313,3 +11313,13 @@ Not done (other old-rule words remain in tide_raid_screen: "outnumbers the healt
   (`CityWater._geometry`, `CityView3D._land_cache`) and shared. Windowed, this machine: fight -> loot first frame 11.4 s -> 2.1 s; cold jack-in page 25.8 s -> 20.9 s.
   Jack-in stays over 10 s: the first view of a city still builds ~6 s of sea and land, and the cold scene load is ~7.6 s. Open: build that geometry on a worker
   thread while the HQ shows (needs the art-pass owner of `scripts/city3d`).
+
+### V1g (a raid during a netrun is reached by zooming out, designer 2026-10-30)
+- Ruling: "the raid screen is reached by zooming out from the active netrun to the city-wide view. No separate button inside the netrun view; the player zooms out first."
+- A queued Solace tide raid no longer waits blindly for the HQ (V1d B1). On the netrun's map (`NetrunSession.tide_raid_waiting`) the route windows say
+  A RAID IS WAITING (the Heat gauge's countdown is unchanged). GRID VIEW, the city-wide zoom-out, then hosts the HQ's tide screen (`TideRaidScreen` /
+  `TideRaidFlow`, DECAY to the HQ step) over the city at the RAID band, as page `netrun_tide`; its end is ROUTE VIEW with the run untouched. The raid's
+  rules and stream (`SolaceTideCampaign.raid_streams`, campaign seed and raid index) are the HQ's, so the result is the same (test_v1g_midrun_raid).
+- `_maybe_raid_interlude` still returns early for a tide corporation: there is no RAID run phase for it, so a raid never opened mid-run stays queued and plays at
+  the HQ (nothing is lost). A save made on the tide screen resumes on the route with the raid queued (the HQ's rule: a raid replays from DECAY).
+- Needs a windowed check: the tide screen's layout over the netrun's city (fit, top bar numbers, the zoom back in).
