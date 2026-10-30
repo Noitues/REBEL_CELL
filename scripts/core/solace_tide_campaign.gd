@@ -13,6 +13,9 @@ extends RefCounted
 
 ## The id prefix of a derived class card (an operative stationed on a Site): the card is never saved in the deck.
 const CLASS_CARD_PREFIX := "c_"
+## The node ids whose raid effect the tide reads (GDD 3.3): a Firewall Relay is a fixed sentry, a Proxy Relay takes 1 off a home hit.
+const NODE_FIREWALL_RELAY := &"firewall_relay"
+const NODE_PROXY_RELAY := &"proxy_relay"
 
 ## Boards by (City Grid instance, route length): a board is pure data built from the grid, never from a state.
 static var _boards: Dictionary = {}
@@ -101,6 +104,17 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 				st.owned[id] = SolaceTideState.Cond.TAKEN
 			GridState.SiteStatus.CLEARED:
 				st.pending.append(id)
+	var board := board_for(corp, cfg)
+	var spokes: Array = board.chain.keys()
+	IdSort.sort_ids(spokes)
+	for id in ids:
+		if id == grid.home_site_id or grid.status_of(id) != GridState.SiteStatus.CLAIMED:
+			continue
+		var node := StringName(String(grid.site(id).get("node_type", "")))
+		if node == NODE_FIREWALL_RELAY and board.spoke_of.has(id):
+			st.relays[id] = SolaceTideRules.TYPES[spokes.find(board.spoke_of[id]) % SolaceTideRules.TYPES.size()]
+		elif node == NODE_PROXY_RELAY:
+			st.proxies.append(id)
 	for s in corp.city_grid.sites:
 		if s == null:
 			continue
@@ -110,14 +124,12 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 			st.obj_done.append(s.id)
 	IdSort.sort_ids(st.held)
 	IdSort.sort_ids(st.obj_done)
-	for lv in cfg.heat_band_levels():
-		if campaign.thresholds_fired.has(lv):
-			st.crossed_heat.append(lv)
 	for o in campaign.living_operatives():
 		var site := CampaignRules.stationed_site(campaign, o.id)
 		var card := cfg.solace_tide_class_card(o.class_id)
 		if site != &"" and not card.is_empty():
 			st.deck.append([CLASS_CARD_PREFIX + String(o.id), card[1], card[2]])
+			st.station_cards.append(CLASS_CARD_PREFIX + String(o.id))
 	st.sort_deck()
 	return st
 
@@ -300,7 +312,6 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	if cfg.solace_tide_dose_every > 0 and n % cfg.solace_tide_dose_every == 0:
 		SolaceTideRules.add_dose(tide)
 		events.append({"type": "dose", "text": "A stolen antidote sample (DOSE) joins the defense deck."})
-	sweep_crossings(campaign, cfg)
 	var st := load_state(campaign, corp, cfg)
 	if not cfg.solace_tide_city_lost_at_raid_end:  # R-I: only a raid's close checks CITY LOST
 		SolaceTideRules.check_loss(st)
@@ -310,37 +321,32 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	var crossed := tide.heat_crossed
 	tide.heat_crossed = false
 	st = SolaceTideState.from_block(tide.block_dict())
-	if SolaceTideRules.note_netrun(st, cfg, crossed):
-		if campaign.pending_raids.is_empty():
-			var raid := CampaignRules.tide_raid_for(corp, crossed)
-			campaign.pending_raids.append({"raid_id": String(raid.id) if raid != null else "", "source": RC.RaidTriggerSource.HEAT_THRESHOLD \
-				if crossed else RC.RaidTriggerSource.TERRITORY_CLAIM, "site_id": "", "corporation": String(campaign.corporation_id), "model": "tide"})
-			events.append({"type": "raid_pending", "raid_id": raid.id if raid != null else &"",
-				"text": "A tide raid is coming (%s)." % ("Heat level crossed" if crossed else "%d netruns since the last raid" % st.netruns_since_raid)})
+	var reason := SolaceTideRules.raid_reason(st, cfg, crossed) if SolaceTideRules.note_netrun(st, cfg, crossed) else ""
+	if reason != "" and campaign.pending_raids.is_empty():  # at most one raid is pending
+		var raid := CampaignRules.tide_raid_for(corp, crossed)
+		campaign.pending_raids.append({"raid_id": String(raid.id) if raid != null else "", "source": RC.RaidTriggerSource.HEAT_THRESHOLD \
+			if crossed else RC.RaidTriggerSource.TERRITORY_CLAIM, "site_id": "", "corporation": String(campaign.corporation_id), "model": "tide",
+			"cadence": reason})
+		events.append({"type": "raid_pending", "raid_id": raid.id if raid != null else &"", "cadence": reason,
+			"text": "A tide raid is coming (%s)." % _reason_text(reason, cfg, st)})
 	tide.netruns_since_raid = st.netruns_since_raid
 	return events
 
 
-## Fires every raid Heat level the Heat has reached and that has not fired (SolaceTideRules.add_heat's rule, by state): the
-## threshold's one-time effects run (complications) and `tide.heat_crossed` is set; crossing the PURGE level queues the PURGE
-## raid's damage. A level reached during a raid (clean-defense Heat, ghost Heat) therefore fires at the next netrun's close.
-static func sweep_crossings(campaign: CampaignState, cfg: CampaignConfigData) -> Array[Dictionary]:
-	var events: Array[Dictionary] = []
-	var levels: Array = []
-	for t in cfg.heat_thresholds:
-		if t != null and (t.kind == RC.ThresholdKind.MAJOR or t.kind == RC.ThresholdKind.PURGE):
-			levels.append(t)
-	levels.sort_custom(func(a: HeatThresholdData, b: HeatThresholdData) -> bool: return a.heat < b.heat)
-	for t in levels:
-		if campaign.heat >= t.heat and not campaign.thresholds_fired.has(t.heat):
-			campaign.thresholds_fired.append(t.heat)
-			events.append_array(HeatRules.fire_threshold(campaign, t))
-	return events
+static func _reason_text(reason: String, cfg: CampaignConfigData, st: SolaceTideState) -> String:
+	match reason:
+		"MAJOR":
+			return "Heat level crossed"
+		"HEAT":
+			return "%d Heat gained since the last raid" % st.heat_gained
+	return "%d netruns since the last raid" % cfg.tide_raid_backstop_netruns
 
 
 # ------------------------------------------------------------------------------------------------ the Armory (R-C)
-## An Armory asset becomes a defense card (R-C): the type and verb come from its asset type (config). Returns the card or [].
-static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, lookup: ContentLookup, asset_id: StringName) -> Array:
+## An Armory asset becomes a defense card (R-C): the type and verb come from its asset type (config). `guaranteed`: the asset was
+## won at an Elite or the layer-4 Rack, so the card is dealt first into the next raid hand (GDD 7.2). Returns the card or [].
+static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, lookup: ContentLookup, asset_id: StringName,
+		guaranteed: bool = false) -> Array:
 	if not active(campaign) or lookup == null:
 		return []
 	var asset := lookup.get_content(asset_id) as DefenseAssetData
@@ -348,7 +354,7 @@ static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, looku
 		return []
 	var tide := campaign.corp_theme.solace.tide
 	var tv := cfg.solace_tide_asset_card(int(asset.asset_type))
-	SolaceTideRules.add_asset(tide, String(tv[0]), String(tv[1]))
+	SolaceTideRules.add_asset(tide, String(tv[0]), String(tv[1]), guaranteed)
 	return _newest_asset_card(tide)
 
 

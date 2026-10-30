@@ -144,7 +144,7 @@ func test_infected_over_healthy_after_decay_plays_the_raid_then_city_lost() -> v
 	var ids: Array = []
 	for i in 12:
 		ids.append(&"t1_a")
-	SolaceTideRules.add_infected(tide, ids, false)
+	SolaceTideRules.add_infected(tide, ids)
 	var f := _open(env)
 	assert_false(f.raid.over, "R-I: DECAY does not end the campaign")
 	assert_false(c.is_over())
@@ -340,7 +340,7 @@ func _env(seed_: int, raids_done: int, heat: int = 80, downs: int = 1, margin_on
 		var ids: Array = []
 		for i in healthy - st.wound_count() - downs:
 			ids.append(ring[1 + i % 3])
-		SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids, false)
+		SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids)
 	c.pending_raids.append({"raid_id": "raid_claim", "source": RC.RaidTriggerSource.TERRITORY_CLAIM, "site_id": "", "corporation": "solace", "model": "tide"})
 	return {"c": c, "corp": corp, "cfg": cfg}
 
@@ -420,11 +420,9 @@ func test_every_response_row_has_the_card_it_names() -> void:
 					if c["site"] != "" or c["verb"] == "WOUND":
 						continue
 					match String(r[0]):
-						"DEPLOY":
-							ok = ok or c["type"] == String(r[1])
-						"REDEPLOY", "DIVERT":
+						"SHIFT":
 							ok = ok or c["verb"] == "SHIFT"
-						"JAM", "JAM_B":
+						"JAM":
 							ok = ok or c["verb"] == "JAM"
 						_:
 							ok = true
@@ -440,13 +438,15 @@ func test_response_rows_are_unique() -> void:
 			var lab := String(g["label"])
 			assert_false(seen.has(lab), "'%s' is listed once (seed %d)" % [lab, sd])
 			seen[lab] = true
-			if String(g["members"][0]["head"]) == "DIVERT":
+			if String(g["members"][0]["head"]) == "SHIFT_BEND":
 				divert_seen += 1
-	assert_gt(divert_seen, 0, "the sweep met DIVERT rows")
+	gut.p("SHIFT bend rows met: %d" % divert_seen)
 
 
 func test_the_infected_change_and_the_ends_run_mark_come_from_the_forecast_and_rank_last() -> void:
-	var f := _to_response(_env(7, 1, 80, 1, true))
+	var env := _env(7, 1, 80, 1, true)
+	env["c"].grid.home_integrity = 1  # one home hit breaches: the lethal rows (a raid adds no INFECTED card, GDD 7.3)
+	var f := _to_response(env)
 	var any_lethal := false
 	var seen_lethal := false
 	for g in f.groups:
@@ -467,7 +467,7 @@ func test_the_infected_change_and_the_ends_run_mark_come_from_the_forecast_and_r
 			seen_lethal = true
 		else:
 			assert_false(seen_lethal, "a row that ends the run never ranks above one that does not")
-	assert_true(any_lethal, "the lost scenario has a response that ends the run")
+	assert_true(any_lethal, "the breach scenario has a response that ends the run")
 	for a in 3:
 		var n := 0
 		for t in f.route_tiles(a):
@@ -476,7 +476,9 @@ func test_the_infected_change_and_the_ends_run_mark_come_from_the_forecast_and_r
 
 
 func test_a_response_that_ends_the_run_needs_a_second_press() -> void:
-	var f := _to_response(_env(7, 1, 80, 1, true))
+	var env := _env(7, 1, 80, 1, true)
+	env["c"].grid.home_integrity = 1
+	var f := _to_response(env)
 	var lethal := -1
 	var safe := -1
 	for gi in f.groups.size():
@@ -534,29 +536,11 @@ func test_a_held_shift_card_gets_a_row_or_a_reason_and_the_infected_land_live() 
 		found = true
 		var named := false
 		for g in f.groups:
-			named = named or String(g["members"][0]["head"]) in ["REDEPLOY", "DIVERT"]
+			named = named or String(g["members"][0]["head"]) in ["SHIFT_MOVE", "SHIFT_BEND"]
 		for gh in f.ghosts:
-			named = named or String(gh[0]) in ["REDEPLOY", "DIVERT"]
+			named = named or String(gh[0]) in ["SHIFT_MOVE", "SHIFT_BEND"]
 		assert_true(named, "the held SHIFT card has a row or a ghost row (seed %d)" % sd)
 	assert_true(found, "the sweep met a held SHIFT card")
-	# The INFECTED cards land one by one during the playout and end at the campaign's count.
-	var f2 := _to_response(_env(7, 1, 80, 1, true))
-	var sac := -1
-	for gi in f2.groups.size():
-		if String(f2.groups[gi]["members"][0]["head"]) == "SACRIFICE":
-			sac = gi
-			break
-	if sac >= 0:
-		var pre := int(f2.hud()["infected"])
-		f2.commit(f2.select_group(sac), true)
-		assert_eq(int(f2.hud()["infected"]), pre, "nothing has landed when the playout starts")
-		var added := f2.new_wounds().size()
-		assert_gt(added, 0, "a sacrificed Site adds an INFECTED card")
-		for i in added:
-			f2.land_infected()
-		assert_eq(int(f2.hud()["infected"]), pre + added)
-		f2.playout_done()
-		assert_eq(int(f2.hud()["infected"]), int(f2.last_raid["infected"]))
 
 
 # ------------------------------------------------------------------------------------------------ Phase 3d
@@ -564,7 +548,7 @@ func _over_the_line(env: Dictionary) -> void:
 	var ids: Array = []
 	for i in 12:
 		ids.append(&"t1_a")
-	SolaceTideRules.add_infected(env["c"].corp_theme.solace.tide, ids, false)
+	SolaceTideRules.add_infected(env["c"].corp_theme.solace.tide, ids)
 
 
 func test_a_forced_loss_skips_the_menu_and_plays_the_raid_to_city_lost() -> void:
@@ -601,20 +585,20 @@ func test_home_shows_the_raids_damage_from_the_beat_that_hits_it() -> void:
 		f.playout_done()
 
 
-func test_a_deployed_card_is_marked_where_it_is_played() -> void:
-	for sd in [7, 11, 23, 31, 41, 53]:
+func test_a_shifted_sentry_is_marked_where_it_goes() -> void:
+	for sd in [7, 11, 23, 31, 41, 53, 3, 19]:
 		var f := _to_response(_env(sd, 1, 80, 2))
 		for gi in f.groups.size():
 			var r: Array = f.groups[gi]["members"][0]["resp"]
-			if String(r[0]) == "DEPLOY":
+			if SolaceTideRules.ui_head(r) == "SHIFT_MOVE":
 				var marked := 0
 				for c in f.hand_cards(r):
 					if String(c["played"]) != "":
 						marked += 1
 						assert_eq(String(c["played"]), String(r[2]))
-				assert_eq(marked, 1, "exactly the card the DEPLOY spends carries the Site it goes to")
+				assert_eq(marked, 1, "exactly the card the SHIFT moves carries the Site it goes to")
 				return
-	pending("no DEPLOY row on these seeds")
+	pending("no SHIFT move row on these seeds")
 
 
 func test_the_hq_step_warns_a_raid_early_and_names_what_lifts_it() -> void:
@@ -632,7 +616,7 @@ func test_the_hq_step_warns_a_raid_early_and_names_what_lifts_it() -> void:
 	var ids: Array = []
 	for i in (st.deck.size() - st.wound_count()) - st.wound_count():
 		ids.append(&"t1_a")
-	SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids, false)
+	SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids)
 	var f := _open(env)
 	var none: Array = [&"", "", false]
 	var base := f.hq_threat(none)

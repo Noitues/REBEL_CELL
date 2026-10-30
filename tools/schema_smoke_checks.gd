@@ -1307,7 +1307,7 @@ func _solace_tide_config() -> int:
 		" ", d.solace_tide_hand_base, " ", d.solace_tide_raid_every, " ", d.solace_tide_home_hit_infects,
 		" ", d.solace_tide_breach_retries, " ", d.solace_tide_divert, " ", d.solace_tide_clean_price)
 	if d.solace_tide_route_max_links != 5 or d.solace_tide_candidates != 3 or d.solace_tide_hand_base != 4 or d.solace_tide_raid_every != 3: fails += 1  # H7c cadence
-	if not d.solace_tide_home_hit_infects or d.solace_tide_breach_retries != 1 or not d.solace_tide_divert or d.solace_tide_clean_price != 10: fails += 1
+	if d.solace_tide_home_hit_infects or d.solace_tide_breach_retries != 1 or not d.solace_tide_divert or d.solace_tide_clean_price != 10: fails += 1
 	if d.solace_tide_boss_hp_pct_per_infected != 25 or shipped == null or shipped.solace_tide_boss_hp_pct_per_infected != 25: fails += 1  # R-F, calibrated in Phase 2b
 	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 1: fails += 1  # designer ruling 2026-10-25
 	print("Solace tide H6 (expect true true / true true): ", d.solace_tide_city_lost_at_raid_end, " ", d.solace_tide_known_target,
@@ -1460,7 +1460,7 @@ func _game_v2_c1_config() -> int:
 		if cfg.tide_raid_heat_step != 13 or cfg.tide_raid_backstop_netruns != 5 or cfg.major_rearm_drop != 10 or cfg.bug_cap != 2 \
 				or cfg.raid_hand_infected_cap != 2 or cfg.jack_out_layers != PackedInt32Array([6]) or cfg.jack_out_hp_threshold != 9 \
 				or cfg.run_hp != 30 or cfg.adjuster_router_share_by_band != PackedInt32Array([0, 0, 2, 3, 3]) \
-				or cfg.adjuster_router_cycle != 3 or cfg.solace_tide_clean_heat != -5:
+				or cfg.adjuster_router_cycle != 3 or cfg.solace_tide_clean_heat != -5 or cfg.solace_tide_clean_max_down != 1:
 			fails += 1
 	# re-valued old keys (GDD v2 4.2-4.4, 7, 11)
 	if c.rest_heal_pct != 30 or c.cycles_per_schematic != 40 or c.rack_schematics_by_tier != PackedInt32Array([16, 26, 42, 74]) \
@@ -1474,6 +1474,9 @@ func _game_v2_c1_config() -> int:
 	var bad := CampaignConfigData.new()
 	bad.tide_raid_heat_step = 0
 	if bad.validate().is_empty(): fails += 1
+	var bad_cmd := CampaignConfigData.new()
+	bad_cmd.solace_tide_clean_max_down = -1
+	if bad_cmd.validate().is_empty(): fails += 1
 	var bad2 := CampaignConfigData.new()
 	bad2.adjuster_router_share_by_band = PackedInt32Array([0, 0, 4, 3, 3])
 	if bad2.validate().is_empty(): fails += 1

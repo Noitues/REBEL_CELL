@@ -3,7 +3,8 @@ extends RefCounted
 ## The Solace raid's state (the Infected Tide, H5; SOLACE_RAID_SPEC.md sections 1 and 9). It replaces `infection_bp`
 ## (R-G). Two parts:
 ## - the tide block proper (saved inside SolaceCampaignTheme in Phase 2b): the defense deck and its id counters, the
-##   ghost kit, the cadence and sacrifice counters, `purge_queued`, `dose_spent`, `breach_fails`;
+##   ghost kit, the cadence counters (Heat gained and netruns since the last raid, the Heat levels used up), `purge_queued`,
+##   `dose_spent`, `breach_fails`;
 ## - the working view of the campaign fields the tide reads and writes (heat, Schematics, HOME integrity, the Sites'
 ##   condition, the Exploits held, ...). Phase 2b loads them from CampaignState before a raid and writes them back
 ##   after, so the core is testable without a campaign.
@@ -33,12 +34,16 @@ var inf_n: int = 0
 var dose_n: int = 0
 var asset_n: int = 0
 var ghost: int = 0
-var lost_since_raid: int = 0
-var last_lost: StringName = &""
-## Raid index of the last SACRIFICE; -9 = never.
-var last_sac: int = -9
 var raid_n: int = 0
 var netruns_since_raid: int = 0
+## GDD 7.1: Heat gained (gains only) since the last raid; a raid is due when it reaches `tide_raid_heat_step`.
+var heat_gained: int = 0
+## GDD 4.4: the raid Heat levels (25 / 50 / 75 / PURGE, by their config Heat) that flagged a raid and are used up until Heat
+## falls `major_rearm_drop` below them. Heat gained inside a raid uses a level up without flagging.
+var disarmed: Array[int] = []
+## GDD 7.2: card ids dealt first into the next raid hand (a defense card won at an Elite or the layer-4 Rack since the last
+## raid). The stationed operatives' class cards are dealt first too (derived at load, never saved).
+var next_hand: Array[String] = []
 var purge_queued: bool = false
 var dose_spent: int = 0
 ## Failed Genome Core breaches since the Exploits were last (re-)taken.
@@ -51,6 +56,12 @@ var heat_crossed: bool = false
 var decayed: bool = false
 ## Not saved: the weakest Heat band this raid's HOME hit may have (a story or retaliation raid, 0 = the Heat decides).
 var min_band: int = 0
+## Not saved: the node effects the campaign loads from the Grid (GDD 3.3): Firewall Relay Site -> its fixed sentry type
+## (OK Sites only) and the OK Proxy Relay Sites (they take 1 off a home hit on their route).
+var relays: Dictionary = {}
+var proxies: Array[StringName] = []
+## Not saved: card ids of the stationed operatives' class cards (dealt first).
+var station_cards: Array[String] = []
 
 # --- the working view of the campaign ---
 var heat: int = 0
@@ -71,8 +82,6 @@ var deaths: int = 0
 var lost: String = LOST_NONE
 ## The Genome Core breach succeeded.
 var won: bool = false
-## The Heat levels (raid thresholds, the PURGE level included) already crossed.
-var crossed_heat: Array[int] = []
 var cools: int = 0
 ## INFECTED cards ever added, and Sites ever lost (statistics; the golden carries them).
 var infected_total: int = 0
@@ -146,11 +155,14 @@ func duplicate_state() -> SolaceTideState:
 	s.dose_n = dose_n
 	s.asset_n = asset_n
 	s.ghost = ghost
-	s.lost_since_raid = lost_since_raid
-	s.last_lost = last_lost
-	s.last_sac = last_sac
 	s.raid_n = raid_n
 	s.netruns_since_raid = netruns_since_raid
+	s.heat_gained = heat_gained
+	s.disarmed = disarmed.duplicate()
+	s.next_hand = next_hand.duplicate()
+	s.relays = relays.duplicate()
+	s.proxies = proxies.duplicate()
+	s.station_cards = station_cards.duplicate()
 	s.purge_queued = purge_queued
 	s.dose_spent = dose_spent
 	s.breach_fails = breach_fails
@@ -168,7 +180,6 @@ func duplicate_state() -> SolaceTideState:
 	s.deaths = deaths
 	s.lost = lost
 	s.won = won
-	s.crossed_heat = crossed_heat.duplicate()
 	s.cools = cools
 	s.infected_total = infected_total
 	s.sites_lost = sites_lost
@@ -206,11 +217,12 @@ func to_dict() -> Dictionary:
 		d_deck.append([String(c[0]), String(c[1]), String(c[2])])
 	return {"heat": heat, "bank": schematics, "home": home, "owned": own, "deck": d_deck, "ghost": ghost,
 		"held": _strings(held), "pending": _strings(pending), "obj_done": _strings(obj_done), "deaths": deaths,
-		"lost": lost, "won": won, "crossed_heat": crossed_heat.duplicate(), "purge_queued": purge_queued,
-		"lost_since_raid": lost_since_raid, "last_lost": String(last_lost), "inf_n": inf_n, "dose_n": dose_n,
-		"asset_n": asset_n, "last_sac": last_sac, "cools": cools, "infected_total": infected_total,
+		"lost": lost, "won": won, "purge_queued": purge_queued,
+		"inf_n": inf_n, "dose_n": dose_n,
+		"asset_n": asset_n, "cools": cools, "infected_total": infected_total,
 		"sites_lost": sites_lost, "dose_spent": dose_spent, "breach_fails": breach_fails, "raid_n": raid_n,
-		"netruns_since_raid": netruns_since_raid, "home_max": home_max}
+		"netruns_since_raid": netruns_since_raid, "home_max": home_max, "heat_gained": heat_gained,
+		"disarmed": disarmed.duplicate(), "next_hand": next_hand.duplicate()}
 
 
 ## The block the campaign saves (SOLACE_RAID_SPEC.md section 9, plus `heat_crossed`): the deck as [[id, type, verb], ...] and
@@ -221,8 +233,8 @@ func block_dict() -> Dictionary:
 	for c in deck:
 		d_deck.append([String(c[0]), String(c[1]), String(c[2])])
 	return {"deck": d_deck, "inf_n": inf_n, "dose_n": dose_n, "asset_n": asset_n, "ghost": ghost,
-		"lost_since_raid": lost_since_raid, "last_lost": String(last_lost), "last_sac": last_sac, "raid_n": raid_n,
-		"netruns_since_raid": netruns_since_raid, "purge_queued": purge_queued, "dose_spent": dose_spent,
+		"raid_n": raid_n, "netruns_since_raid": netruns_since_raid, "heat_gained": heat_gained, "disarmed": disarmed.duplicate(),
+		"next_hand": next_hand.duplicate(), "purge_queued": purge_queued, "dose_spent": dose_spent,
 		"breach_fails": breach_fails, "heat_crossed": heat_crossed, "decayed": decayed}
 
 
@@ -235,11 +247,13 @@ static func from_block(d: Dictionary) -> SolaceTideState:
 	s.dose_n = int(d.get("dose_n", 0))
 	s.asset_n = int(d.get("asset_n", 0))
 	s.ghost = int(d.get("ghost", 0))
-	s.lost_since_raid = int(d.get("lost_since_raid", 0))
-	s.last_lost = StringName(String(d.get("last_lost", "")))
-	s.last_sac = int(d.get("last_sac", -9))
 	s.raid_n = int(d.get("raid_n", 0))
 	s.netruns_since_raid = int(d.get("netruns_since_raid", 0))
+	s.heat_gained = int(d.get("heat_gained", 0))
+	for h in d.get("disarmed", []):
+		s.disarmed.append(int(h))
+	for c in d.get("next_hand", []):
+		s.next_hand.append(String(c))
 	s.purge_queued = bool(d.get("purge_queued", false))
 	s.dose_spent = int(d.get("dose_spent", 0))
 	s.breach_fails = int(d.get("breach_fails", 0))
@@ -265,15 +279,10 @@ static func from_dict(d: Dictionary) -> SolaceTideState:
 	s.deaths = int(d.get("deaths", 0))
 	s.lost = String(d.get("lost", ""))
 	s.won = bool(d.get("won", false))
-	for h in d.get("crossed_heat", []):
-		s.crossed_heat.append(int(h))
 	s.purge_queued = bool(d.get("purge_queued", false))
-	s.lost_since_raid = int(d.get("lost_since_raid", 0))
-	s.last_lost = StringName(String(d.get("last_lost", "")))
 	s.inf_n = int(d.get("inf_n", 0))
 	s.dose_n = int(d.get("dose_n", 0))
 	s.asset_n = int(d.get("asset_n", 0))
-	s.last_sac = int(d.get("last_sac", -9))
 	s.cools = int(d.get("cools", 0))
 	s.infected_total = int(d.get("infected_total", 0))
 	s.sites_lost = int(d.get("sites_lost", 0))
@@ -281,6 +290,15 @@ static func from_dict(d: Dictionary) -> SolaceTideState:
 	s.breach_fails = int(d.get("breach_fails", 0))
 	s.raid_n = int(d.get("raid_n", 0))
 	s.netruns_since_raid = int(d.get("netruns_since_raid", 0))
+	s.heat_gained = int(d.get("heat_gained", 0))
+	for h in d.get("disarmed", []):
+		s.disarmed.append(int(h))
+	for c in d.get("next_hand", []):
+		s.next_hand.append(String(c))
+	for site in d.get("relays", {}).keys():
+		s.relays[StringName(String(site))] = String(d["relays"][site])
+	for site in d.get("proxies", []):
+		s.proxies.append(StringName(String(site)))
 	return s
 
 

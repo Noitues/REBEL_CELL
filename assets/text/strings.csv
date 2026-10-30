@@ -3980,3 +3980,13 @@ slices,slices
 soak,soak
 waits,waits
 warded,warded
+HOME guarded by a gate sentry,HOME guarded by a gate sentry
+SHIFT %s,SHIFT %s
+SHIFT %s > %s,SHIFT %s > %s
+SHIFT beam %d,SHIFT beam %d
+SHIFT beam %d via %s,SHIFT beam %d via %s
+SHIFT: no SHIFT card in hand,SHIFT: no SHIFT card in hand
+SHIFT: no beam to bend,SHIFT: no beam to bend
+SHIFT: no free district,SHIFT: no free district
+SHIFT: no sentry on the board,SHIFT: no sentry on the board
+The corp picks route %s,The corp picks route %s

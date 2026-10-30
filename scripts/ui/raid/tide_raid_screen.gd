@@ -742,10 +742,10 @@ func _plan_beams() -> void:
 
 
 func _preview_beam() -> void:
-	var head := String(_preview[0])
-	if head == "DIVERT":
+	var head := SolaceTideRules.ui_head(_preview)
+	if head == "SHIFT_BEND":
 		var ln: Dictionary = flow.raid.ctx.draw["known"][int(_preview[1])]
-		layer.beams.append({"cells": _preview[2], "type": ln["type"], "role": "known", "label": tr("DIVERT"), "alpha": 0.9, "dashed": true,
+		layer.beams.append({"cells": _preview[2], "type": ln["type"], "role": "known", "label": tr("SHIFT"), "alpha": 0.9, "dashed": true,
 			"width": 4.0, "route": String(ln["kind"]) == "ROUTE", "home": bool(ln["home"])})
 
 
@@ -1262,8 +1262,8 @@ func _beat_line(b: Dictionary) -> String:
 				parts.append(tr("BLOCKED at %s: shielded from the next beam") % flow.site_name(StringName(e[1])))
 			"home":
 				parts.append(tr("HOME hit"))
-			"shield":
-				parts.append(tr("HOME shielded by the SACRIFICE"))
+			"gate":
+				parts.append(tr("HOME guarded by a gate sentry"))
 	for s in b.get("shielded", []):
 		parts.append(tr("%s shielded") % flow.site_name(StringName(String(s))))
 	for s in b.get("shield_gone", []):
@@ -1282,9 +1282,8 @@ func _beat_line(b: Dictionary) -> String:
 func _beat_extra(b: Dictionary) -> String:
 	if String(b["kind"]) == "sealed_b":
 		var others := SolaceTideRules._others(flow.raid.ctx, flow.real_a())
-		var lean: String = ["A", "B", "C"][int(others[int(b["lean"])])]
 		var pick: String = ["A", "B", "C"][int(others[int(b["pick"])])]
-		return (tr("The corp leans to route %s") % lean) + "\n" + (tr("JAM flips the pick: route %s") % pick if bool(b.get("flipped", false)) else tr("It picks route %s") % pick)
+		return tr("The corp picks route %s") % pick
 	if String(b["kind"]) == "hunter":
 		return tr("HUNTER REVEAL: street %d") % (int(flow.raid.ctx.draw["hunter_real"]) + 1)
 	return ""
@@ -1771,7 +1770,7 @@ func _group_row(gi: int) -> Control:
 	row.offset_left = 4
 	row.offset_right = -2
 	var sent_t := ""
-	if String(m["head"]) == "REDEPLOY":
+	if String(m["head"]) == "SHIFT_MOVE":
 		sent_t = String(flow.raid.ctx.cards[(flow.raid.place["sentries"] as Dictionary).get(m["resp"][1], "")][0]) if (flow.raid.place["sentries"] as Dictionary).has(m["resp"][1]) else ""
 	var gl := TideGlyphView.resp(m["resp"], 30.0, sent_t, false)
 	gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1852,12 +1851,10 @@ func _row_note(g: Dictionary) -> Label:
 
 ## What a response needs from the hand, in words (the row's tooltip carries it; the row itself stays short).
 func _card_need(r: Array) -> String:
-	match String(r[0]):
-		"REDEPLOY", "DIVERT":
+	match SolaceTideRules.ui_head(r):
+		"SHIFT_MOVE", "SHIFT_BEND":
 			return tr("needs a SHIFT card")
-		"DEPLOY":
-			return tr("uses a %s card") % flow.type_name(String(r[1]))
-		"JAM", "JAM_B":
+		"JAM":
 			return tr("needs a JAM card")
 	return ""
 
@@ -1904,7 +1901,7 @@ func _hover_group(gi: int) -> void:
 func _set_layer_preview(r: Array) -> void:
 	layer.preview = r
 	layer.preview_type = ""
-	if not r.is_empty() and String(r[0]) == "REDEPLOY":
+	if not r.is_empty() and SolaceTideRules.ui_head(r) == "SHIFT_MOVE":
 		var sent: Dictionary = flow.raid.place["sentries"]
 		if sent.has(r[1]):
 			layer.preview_type = String(flow.raid.ctx.cards[sent[r[1]]][0])

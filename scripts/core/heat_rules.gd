@@ -1,9 +1,14 @@
 class_name HeatRules
 extends RefCounted
-## Heat (GDD 4.3): one campaign meter. Threshold *events* fire the first time a
+## Heat (GDD 4.4): one campaign meter. Threshold *events* fire the first time a
 ## threshold is crossed upward and never again; *modifiers* apply only while Heat is at
 ## or above the threshold (CampaignState.rule_modifier reads them live, so they switch
 ## off by themselves when Heat drops).
+##
+## The Infected Tide's raid cadence (GDD 7.1, 4.4) lives here and in `SolaceTideRules`: every positive Heat change counts toward
+## `tide_raid_heat_step` (gains only); a MAJOR / PURGE level crossed upward while armed flags a raid when the netrun closes and
+## is used up until Heat falls `major_rearm_drop` below it; Heat that crosses a level inside a raid (`after_raid`) uses it up
+## without flagging. The band table (known beams, home hit, clean Schematics) is the one in `campaign_config.tres`.
 
 
 ## Heat gain scaled by HEAT_GAIN_PCT, sinks by HEAT_SINK_PCT (ICE 1 / ICE 6). A non-zero
@@ -46,6 +51,12 @@ static func add_heat(campaign: CampaignState, delta: int, config: CampaignConfig
 	var before := campaign.heat
 	delta = scaled_delta(campaign, delta, config)
 	var applied := campaign.add_heat(delta, config)
+	var tide := campaign.corp_theme.solace.tide
+	if tide != null:
+		if delta > 0:
+			tide.heat_gained += delta  # gains count in full, even where the meter is capped (GDD 7.1: "Heat gained")
+		if applied != 0 and not tide_levels_moved(campaign, before, campaign.heat, config, true).is_empty():
+			tide.heat_crossed = true
 	if applied == 0 and delta != 0:
 		events.append({"type": "heat", "amount": 0, "reason": reason, "before": before, "after": campaign.heat, "text": "Heat unchanged (%s) at %d." % [reason, campaign.heat]})
 		return events
@@ -70,11 +81,7 @@ static func fire_threshold(campaign: CampaignState, t: HeatThresholdData) -> Arr
 		"text": "Heat threshold %d (%s): %s" % [t.heat, RC.ThresholdKind.keys()[t.kind], t.event_text]})
 	var tide := campaign.corp_theme.solace.tide
 	if tide != null and (t.kind == RC.ThresholdKind.MAJOR or t.kind == RC.ThresholdKind.PURGE):
-		# The Infected Tide: a raid Heat level does not queue a raid itself. The netrun's close reads the flag and counts it
-		# with the cadence (SolaceTideCampaign.netrun_closed); the PURGE level queues the PURGE raid's HOME damage.
-		tide.heat_crossed = true
-		if t.kind == RC.ThresholdKind.PURGE:
-			tide.purge_queued = true
+		pass  # The Infected Tide: `tide_levels_moved` flags the raid (re-arm, GDD 4.4); only the one-time effects below fire here.
 	elif t.event_raid != null:
 		campaign.pending_raids.append({"raid_id": String(t.event_raid.id), "source": RC.RaidTriggerSource.HEAT_THRESHOLD, "heat": t.heat,
 			"corporation": String(campaign.corporation_id)})
@@ -88,6 +95,37 @@ static func fire_threshold(campaign: CampaignState, t: HeatThresholdData) -> Arr
 			events.append({"type": "complication", "modifier": m.type, "value": m.value,
 				"text": "Next netrun complication: %s %+.0f." % [RC.RuleModifierType.keys()[m.type], m.value]})
 	return events
+
+
+## The raid Heat levels (as they fire, ascending) that Heat moving from `old` to `new` crosses while armed and that flag a raid
+## (`flag`), and the re-arm of the levels `major_rearm_drop` below `new` (GDD 4.4). With `flag` false (Heat gained inside a raid)
+## a crossed level is used up and nothing flags. Tide campaigns only; [] otherwise.
+static func tide_levels_moved(campaign: CampaignState, old: int, new: int, config: CampaignConfigData, flag: bool) -> Array[int]:
+	var tide := campaign.corp_theme.solace.tide
+	if tide == null:
+		return []
+	return SolaceTideRules.move_levels(tide, old, new, band_levels(campaign, config), config, flag)
+
+
+## After a tide raid has been stored: the Heat it moved (ghost, responses, clean defense) crosses or frees levels without ever
+## flagging a raid (GDD 4.4: "Heat gained inside a raid never queues one").
+static func after_raid(campaign: CampaignState, heat_before: int, config: CampaignConfigData) -> void:
+	tide_levels_moved(campaign, heat_before, campaign.heat, config, false)
+
+
+## The cadence tag (GDD 7.1) of adding `delta` Heat and closing the netrun now, worked out on a copy: "MAJOR", "HEAT" (the
+## Heat gained since the last raid would reach `tide_raid_heat_step`), "BACKSTOP" (this netrun is the `tide_raid_backstop_netruns`th
+## since the last raid) or "" (no tide, or no raid). The Site card's RAID tag reads it.
+static func raid_tag(campaign: CampaignState, delta: int, config: CampaignConfigData) -> String:
+	var tide := campaign.corp_theme.solace.tide
+	if tide == null:
+		return ""
+	var copy := campaign.duplicate_state()
+	var ctide := copy.corp_theme.solace.tide
+	add_heat(copy, delta, config, "forecast")
+	var crossed := ctide.heat_crossed
+	ctide.netruns_since_raid += 1
+	return SolaceTideRules.raid_reason(ctide, config, crossed)
 
 
 ## Ongoing modifiers active at the current Heat, for HUDs.

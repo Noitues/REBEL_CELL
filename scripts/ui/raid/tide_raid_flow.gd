@@ -244,7 +244,7 @@ func site_short(id: StringName, max_chars: int = 12) -> String:
 
 
 ## Hand cards in drawn order: {id, type, verb, site (the Site it stands on or ""), extra (the card a Heat level dealt), played (the Site the response
-## `resp` plays it on, or "")}. `resp` is the response picked or committed ([] = none): a DEPLOY marks the hand card it spends, a REDEPLOY the card it moves.
+## `resp` plays it on, or "")}. `resp` is the response picked or committed ([] = none): a SHIFT that moves a sentry marks the card it moves.
 func hand_cards(resp: Array = []) -> Array:
 	var out: Array = []
 	if raid.ctx == null:
@@ -254,12 +254,7 @@ func hand_cards(resp: Array = []) -> Array:
 		on[raid.place["sentries"][s]] = s
 	var played := {}
 	if not resp.is_empty():
-		if String(resp[0]) == "DEPLOY":
-			var sw := SolaceTideRules.launch(raid.ctx, raid.st, raid.place)
-			var did := SolaceTideRules._deploy_card(sw.rhand, String(resp[1]))
-			if did != "":
-				played[did] = String(resp[2])
-		elif String(resp[0]) == "REDEPLOY" and (raid.place["sentries"] as Dictionary).has(resp[1]):
+		if SolaceTideRules.ui_head(resp) == "SHIFT_MOVE" and (raid.place["sentries"] as Dictionary).has(resp[1]):
 			played[(raid.place["sentries"] as Dictionary)[resp[1]]] = String(resp[2])
 	var i := 0
 	for id in raid.ctx.hand:
@@ -569,7 +564,7 @@ func _build_responses() -> void:
 		var r: Array = opts[i]
 		var fc := SolaceTideTally.ladder(SolaceTideRules.forecast(raid.ctx, raid.st, raid.place, r))
 		var rng := tier_range(fc)
-		var row := {"resp": r, "head": String(r[0]), "worst": rng[0], "best": rng[1], "mean": mean_damage(fc), "min_home": min_home(fc),
+		var row := {"resp": r, "head": SolaceTideRules.ui_head(r), "worst": rng[0], "best": rng[1], "mean": mean_damage(fc), "min_home": min_home(fc),
 			"sig": _signature(fc), "index": i, "odds": SolaceTideTally.tier_odds(fc)}
 		row.merge(outcome_stats(fc))
 		rows.append(row)
@@ -579,10 +574,8 @@ func _build_responses() -> void:
 	groups = []
 	for row in rows:
 		var key := String(row["head"]) + "|" + String(row["sig"])
-		if row["head"] == HOLD or row["head"] == "JAM" or row["head"] == "JAM_B":
+		if row["head"] == HOLD or row["head"] == "JAM":
 			key += "|%d" % int(row["index"])
-		if row["head"] == "DEPLOY":
-			key += "|" + String(row["resp"][1])
 		if by_key.has(key):
 			(groups[by_key[key]]["members"] as Array).append(row)
 		else:
@@ -816,35 +809,26 @@ func type_name(t: String) -> String:
 
 ## The short text of response `r`: the verb and where (the row's glyph and chips carry the rest).
 func resp_label(r: Array) -> String:
-	match String(r[0]):
+	match SolaceTideRules.ui_head(r):
 		"HOLD":
 			return tr("HOLD")
 		"JAM":
 			return tr("JAM hunter")
-		"JAM_B":
-			return tr("JAM sealed B")
-		"DEPLOY":
-			return tr("DEPLOY > %s") % site_name(StringName(r[2]))
-		"SACRIFICE":
-			return tr("SACRIFICE %s") % site_name(StringName(r[1]))
-		"REDEPLOY":
-			return tr("MOVE %s > %s") % [site_name(StringName(r[1])), site_name(StringName(r[2]))]
-		"DIVERT":
-			return tr("DIVERT beam %d") % (int(r[1]) + 1)
+		"SHIFT_MOVE":
+			return tr("SHIFT %s > %s") % [site_name(StringName(r[1])), site_name(StringName(r[2]))]
+		"SHIFT_BEND":
+			return tr("SHIFT beam %d") % (int(r[1]) + 1)
 	return String(r[0])
 
 
 ## The long text of response `r`: names the card or the path too, so two rows never read alike.
 func resp_label_long(r: Array) -> String:
-	match String(r[0]):
-		"DEPLOY":
-			return tr("DEPLOY %s > %s") % [type_name(String(r[1])), site_name(StringName(r[2]))]
-		"DIVERT":
-			return tr("DIVERT beam %d via %s") % [int(r[1]) + 1, _divert_via(r)]
+	if SolaceTideRules.ui_head(r) == "SHIFT_BEND":
+		return tr("SHIFT beam %d via %s") % [int(r[1]) + 1, _divert_via(r)]
 	return resp_label(r)
 
 
-## The district a DIVERT's new path goes through that the beam's own line does not (its last cell when none differs).
+## The district a SHIFT bend's new path goes through that the beam's own line does not (its last cell when none differs).
 func _divert_via(r: Array) -> String:
 	var known: Array = raid.ctx.draw["known"][int(r[1])]["cells"]
 	var path: Array = r[2]
@@ -888,15 +872,11 @@ func _multi_label(g: Dictionary) -> String:
 
 
 func _multi_base(r0: Array, long: bool) -> String:
-	match String(r0[0]):
-		"REDEPLOY":
-			return tr("MOVE %s") % site_name(StringName(r0[1]))
-		"DEPLOY":
-			return tr("DEPLOY %s") % type_name(String(r0[1]))
-		"SACRIFICE":
-			return tr("SACRIFICE")
-		"DIVERT":
-			return tr("DIVERT beam %d via %s") % [int(r0[1]) + 1, _divert_via(r0)] if long else tr("DIVERT beam %d") % (int(r0[1]) + 1)
+	match SolaceTideRules.ui_head(r0):
+		"SHIFT_MOVE":
+			return tr("SHIFT %s") % site_name(StringName(r0[1]))
+		"SHIFT_BEND":
+			return tr("SHIFT beam %d via %s") % [int(r0[1]) + 1, _divert_via(r0)] if long else tr("SHIFT beam %d") % (int(r0[1]) + 1)
 	return String(r0[0])
 
 
@@ -904,14 +884,11 @@ func _multi_base(r0: Array, long: bool) -> String:
 ## which offer a row only when the card is in the response hand; this reads it back so the screen can name the card and a test can pin it.
 func resp_need(r: Array) -> Dictionary:
 	var sw := SolaceTideRules.launch(raid.ctx, raid.st, raid.place)
-	match String(r[0]):
-		"REDEPLOY", "DIVERT":
+	match SolaceTideRules.ui_head(r):
+		"SHIFT_MOVE", "SHIFT_BEND":
 			return {"kind": SolaceTideState.VERB_SHIFT, "have": SolaceTideRules._has_verb(sw.rhand, SolaceTideState.VERB_SHIFT)}
-		"JAM", "JAM_B":
+		"JAM":
 			return {"kind": SolaceTideState.VERB_JAM, "have": SolaceTideRules._has_verb(sw.rhand, SolaceTideState.VERB_JAM)}
-		"DEPLOY":
-			var id := SolaceTideRules._deploy_card(sw.rhand, String(r[1]))
-			return {"kind": String(r[1]), "have": id != "", "card": id}
 	return {"kind": "", "have": true}
 
 
@@ -949,7 +926,7 @@ func _build_ghosts(opts: Array) -> void:
 	ghosts = []
 	var heads := {}
 	for r in opts:
-		heads[String(r[0])] = true
+		heads[SolaceTideRules.ui_head(r)] = true
 	var sw := SolaceTideRules.launch(raid.ctx, raid.st, raid.place)
 	var has_shift := false
 	var has_jam := false
@@ -957,26 +934,22 @@ func _build_ghosts(opts: Array) -> void:
 		has_shift = has_shift or c[2] == SolaceTideState.VERB_SHIFT
 		has_jam = has_jam or c[2] == SolaceTideState.VERB_JAM
 	var sent_n := (raid.place["sentries"] as Dictionary).size()
-	if not heads.has("REDEPLOY"):
+	if not heads.has("SHIFT_MOVE"):
 		if not has_shift:
-			ghosts.append(["REDEPLOY", TextDb.mark("REDEPLOY: no SHIFT card in hand")])
+			ghosts.append(["SHIFT_MOVE", TextDb.mark("SHIFT: no SHIFT card in hand")])
 		elif sent_n == 0:
-			ghosts.append(["REDEPLOY", TextDb.mark("REDEPLOY: no sentry on the board")])
+			ghosts.append(["SHIFT_MOVE", TextDb.mark("SHIFT: no sentry on the board")])
 		else:
-			ghosts.append(["REDEPLOY", TextDb.mark("REDEPLOY: no free district")])
-	if not heads.has("DEPLOY"):
-		ghosts.append(["DEPLOY", TextDb.mark("DEPLOY: no card left in hand") if sw.rhand.is_empty() else TextDb.mark("DEPLOY: no free district")])
+			ghosts.append(["SHIFT_MOVE", TextDb.mark("SHIFT: no free district")])
 	if not heads.has("JAM"):
 		ghosts.append(["JAM", TextDb.mark("JAM: no JAM card in hand")])
-	if cfg.solace_tide_divert and not heads.has("DIVERT"):
-		ghosts.append(["DIVERT", TextDb.mark("DIVERT: no SHIFT card in hand") if not has_shift else TextDb.mark("DIVERT: no beam to bend")])
-	if not heads.has("SACRIFICE"):
-		ghosts.append(["SACRIFICE", TextDb.mark("SACRIFICE: not available this raid")])
+	if not heads.has("SHIFT_BEND"):
+		ghosts.append(["SHIFT_BEND", TextDb.mark("SHIFT: no SHIFT card in hand") if not has_shift else TextDb.mark("SHIFT: no beam to bend")])
 	# A card the player holds for the RESPONSE always gets a row or a reason: the rows that fold into HOLD say so.
 	var shown := {}
 	for g in groups:
 		shown[String(g["members"][0]["head"])] = true
-	var words := {"REDEPLOY": "MOVE", "DEPLOY": "DEPLOY", "DIVERT": "DIVERT", "JAM": "JAM", "JAM_B": "JAM sealed B"}
+	var words := {"SHIFT_MOVE": "SHIFT", "SHIFT_BEND": "SHIFT beam", "JAM": "JAM"}
 	var hs: Array = folded.keys()
 	IdSort.sort_ids(hs)
 	for h in hs:
@@ -1098,14 +1071,14 @@ func _make_beats(res: Dictionary) -> Array:
 	var trace: Array = res["trace"]
 	for i in sw.n_known:
 		var ln: Dictionary = d["known"][i]
-		if not sw.divert.is_empty() and int(sw.divert[0]) == i:
-			ln = SolaceTideRules._line(ln["kind"], sw.divert[1], ln["type"], ln["home"])
+		if not sw.bend.is_empty() and int(sw.bend[0]) == i:
+			ln = SolaceTideRules._line(ln["kind"], sw.bend[1], ln["type"], ln["home"])
 		out.append({"beam": "known%d" % i, "kind": "known", "line": ln, "trace": _of(trace, "known%d" % i)})
 	var a := int(d["real_a"])
 	out.append({"beam": "sealed_a", "kind": "sealed_a", "line": d["cands"][a], "trace": _of(trace, "sealed_a")})
 	var others := SolaceTideRules._others(raid.ctx, a)
 	out.append({"beam": "sealed_b", "kind": "sealed_b", "line": d["cands"][others[sw.bpick]], "trace": _of(trace, "sealed_b"),
-		"lean": res["lean"], "pick": res["b_pick"], "flipped": sw.jam_b})
+		"lean": res["lean"], "pick": res["b_pick"], "flipped": false})
 	if raid.resp[0] != "JAM":
 		out.append({"beam": "hunter", "kind": "hunter", "line": d["hunters"][int(d["hunter_real"])], "trace": _of(trace, "hunter")})
 	else:

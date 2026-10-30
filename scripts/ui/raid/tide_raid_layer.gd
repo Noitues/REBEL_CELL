@@ -624,22 +624,18 @@ func _draw_flights() -> void:
 func _draw_preview() -> void:
 	if preview.is_empty():
 		return
-	var head := String(preview[0])
+	var head := SolaceTideRules.ui_head(preview)
 	var p := Vector2.INF
 	var q := Vector2.INF
 	var hunters := PackedVector2Array()
 	match head:
-		"DEPLOY":
-			p = at(StringName(preview[2]))
-		"REDEPLOY":
+		"SHIFT_MOVE":
 			p = at(StringName(preview[1]))
 			q = at(StringName(preview[2]))
-		"SACRIFICE":
-			p = at(StringName(preview[1]))
-		"JAM", "JAM_B":
+		"JAM":
 			for b in beams:
 				if String(b["role"]) == "hunter":
 					var pts := path(_beam_ids(b))
 					if pts.size() > 1:
 						hunters.append(pts[0])
-	TideFx.preview_ghost(self, head, String(preview[1]) if head == "DEPLOY" else "", preview_type, p, q, at(home), hunters)
+	TideFx.preview_ghost(self, head, "", preview_type, p, q, at(home), hunters)

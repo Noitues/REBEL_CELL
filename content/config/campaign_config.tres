@@ -625,6 +625,7 @@ bloom_pace_turn_milli = 210
 bloom_pace_heat_pct_by_band = PackedInt32Array(100, 105, 110, 120, 130)
 ; ---- Game v2 (C1): raid cadence, Bugs, jack-out, run HP, Adjuster share (GDD v2 4.2, 4.4, 7) ----
 tide_raid_heat_step = 13
+solace_tide_clean_max_down = 1
 solace_tide_clean_heat = -5
 tide_raid_backstop_netruns = 5
 major_rearm_drop = 10
@@ -675,7 +676,7 @@ solace_tide_dose_every = 4
 solace_tide_sacrifice_gap = 2
 solace_tide_clean_price = 10
 solace_tide_raid_every = 3
-solace_tide_home_hit_infects = true
+solace_tide_home_hit_infects = false
 solace_tide_breach_retries = 1
 solace_tide_divert = true
 solace_tide_city_lost_at_raid_end = true
