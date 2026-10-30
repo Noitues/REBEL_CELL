@@ -11204,3 +11204,15 @@ Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 
   label and printed lineup. A v1 run keeps the camera's own Z (the street view calls `overview_hook` only when the host sets it).
 - **Title:** the v1 SIMULATE / TUTORIAL verb is gone from the title (a v2 campaign has no tutorial yet; `start_tutorial` stays for
   harnesses), the Halcyon ticker line is a Solace one, and the pad glyph rows show only while a pad is the active device.
+
+### 2026-10-30 — M11 package 2 adopted: differing bots, named wild card, ghost warning (coordinator, overnight)
+- **M11 bots are the measuring standard** (GDD §11.7). On M10 `Q5w_B` they finally differ: careful 10.2 % loss,
+  okay 16.0, hungry 23.6, good 7.4 (1000 campaigns each). Most of good's raid edge is ghost use.
+- **Wild Safehouse card: the player names its type at placement** (GDD §3.2). Every M10 / M11 number assumed it; the
+  build's any-type rule measured okay 17.9 / good 11.1 (a narrower skill gap). Build change goes in slice P2.
+- **Teach the ghost:** raid PLAN shows a Core-raid / ghost warning when the forecast says home falls without it
+  (presentation only; slice P2).
+- **Not adopted, open for the designer:** the layer-4 jack-out below 12 (reverses the M9 cut; −22 points novice
+  deaths; with home 12/20/26/44/48 okay 15.6 % in 16.6 runs). No hungry payoff met its target (Elite +2 Heat costs
+  more raids than any reward tried); hungry stays the risky line.
+- Sim files: D:/rc_tmp/combat_concepts/D4_M11/ (m11_bots.py, m11_a/b/c, m11_jack).
