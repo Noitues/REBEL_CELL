@@ -1135,6 +1135,10 @@ func set_iso(cam: CityIsoCamera) -> void:
 	if band_now != band:
 		band = band_now
 		band_changed.emit(band)
+	if zoom_layers_on and iso.perspective() and _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * cfg.zl_ink_persp)  # art/netrun-zoom: a low perspective camera keeps a fine ink line
+	if zoom_layers != null:
+		zoom_layers.sync(iso)
 	camera_changed.emit(iso)
 
 
@@ -1489,6 +1493,11 @@ func _poll_model() -> void:
 ## Takes model `m` and queues its chunks, nearest the camera first.
 func _on_model(m: CityModel) -> void:
 	model = m
+	if zoom_layers != null:
+		zoom_layers.queue_free()
+		zoom_layers = null
+	if cfg.zoom_layers_on:
+		zoom_layers_on = true
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
 	_build_pockets(m)
@@ -1511,6 +1520,7 @@ func _on_model(m: CityModel) -> void:
 	_build_lamps(m)
 	_build_neon(m)
 	_build_park_dress(m)
+	_apply_zoom_layers()
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1527,6 +1537,38 @@ func _on_model(m: CityModel) -> void:
 		model_ready.emit()
 		return
 	set_process(true)
+
+
+## ART per-zoom layers (art/netrun-zoom): the view switch (starts at CityConfig.zoom_layers_on, default off), the dressing node and the shader switch of the building material.
+## View only: no game state is read or written. With the switch off the building shader's zl_on stays 0 and no node exists, so every existing view is unchanged.
+var zoom_layers_on: bool = false
+var zoom_layers: CityZoomLayers = null
+
+
+## Switches the per-zoom detail layers on or off at runtime (a capture or a settings toggle).
+func set_zoom_layers(on: bool) -> void:
+	zoom_layers_on = on
+	_apply_zoom_layers()
+	if iso != null:
+		set_iso(iso)
+
+
+func _apply_zoom_layers() -> void:
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"zl_on", 1.0 if zoom_layers_on else 0.0)
+		_building_mat.set_shader_parameter(&"zl_win_ppb", cfg.zl_win_ppb)
+		_building_mat.set_shader_parameter(&"zl_win_grow", cfg.zl_win_grow)
+		_building_mat.set_shader_parameter(&"zl_win_calm", cfg.zl_win_calm)
+		_building_mat.set_shader_parameter(&"zl_pane_mullion", cfg.zl_pane_mullion)
+		_building_mat.set_shader_parameter(&"zl_win_lit", cfg.zl_win_lit)
+		_building_mat.set_shader_parameter(&"zl_win_low", cfg.zl_win_low)
+	if zoom_layers_on and zoom_layers == null and model != null and can_render():
+		zoom_layers = CityZoomLayers.new()
+		add_child(zoom_layers)
+		zoom_layers.setup(self)
+	elif not zoom_layers_on and zoom_layers != null:
+		zoom_layers.queue_free()
+		zoom_layers = null
 
 
 ## NA-12 r2: the sea of a generated city (CityWater: sea, void, sea wall, piers) for model `m`; none for the fixed city

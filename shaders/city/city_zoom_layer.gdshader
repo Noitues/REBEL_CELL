@@ -1,0 +1,29 @@
+// ART per-zoom layers (art/netrun-zoom, CityZoomPlan): the storefront bays, signs, roof boards, kerbs and lamps as flat emissive quads. Vertex colour = emission, no albedo
+// (like city_neon; the roughness writes the neon class tag so the grade leaves the colour alone). UV2.x = the layer class; each class fades in by the screen scale of the
+// fragment, in pixels per BU (ppb): fade = smoothstep(in.x, in.y, ppb) * (1 - smoothstep(out.x, out.y, ppb)), so a building shows the same signs at every zoom, only more of them.
+shader_type spatial;
+render_mode cull_disabled, specular_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
+const int CLASSES = 8;
+uniform float neon_tag = 0.42;
+uniform float emit = 1.0;
+uniform vec4 fades[8];
+
+void fragment() {
+	ALBEDO = vec3(0.0);
+	ROUGHNESS = neon_tag;
+	bool persp = PROJECTION_MATRIX[3][3] < 0.5;
+	float view_d = length(VERTEX);
+	float ppb = max(abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5 / (persp ? view_d : 1.0), 0.001);
+	int ci = clamp(int(UV2.x + 0.5), 0, CLASSES - 1);
+	vec4 f = fades[ci];
+	float k = smoothstep(f.x, f.y, ppb);
+	if (f.w > f.z) {
+		k *= 1.0 - smoothstep(f.z, f.w, ppb);
+	}
+	if (k <= 0.003) {
+		discard;
+	}
+	EMISSION = COLOR.rgb * emit * k;
+}

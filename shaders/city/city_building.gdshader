@@ -100,6 +100,17 @@ uniform float wet_spec = 0.7;
 // (rough, metal, spec) of this fragment for light().
 varying vec3 v_pbr;
 
+// ART per-zoom layers (art/netrun-zoom, CityConfig zl_*): zl_on 0 = the shader as before. Above 0 the windows grow and split into panes with mullions as the
+// screen scale (px per BU, ppb) rises from zl_win_ppb.x to .y (same cell, same lit state: a building keeps its identity), the per-facet tone jitter calms to
+// zl_win_calm and a fine panel grime plus floor lines replace it. All view only.
+uniform float zl_on = 0.0;
+uniform vec2 zl_win_ppb = vec2(16.0, 36.0);
+uniform float zl_win_grow = 2.0;
+uniform float zl_win_calm = 0.8;
+uniform float zl_pane_mullion = 0.07;
+uniform vec2 zl_win_lit = vec2(0.18, 0.3);
+uniform vec2 zl_win_low = vec2(2.0, 14.0);
+
 // NA-22. 0 = the mainline page, 1 = the netrun (AAA-2) look. The per-instance cut / ghost / dissolve start above 0.
 uniform float look_blend = 0.0;
 // Scales every emissive output (windows, trims, shopfronts, spill, ghost edges); 1 = as before.
@@ -427,7 +438,11 @@ void fragment() {
 	bool poche_face = !FRONT_FACING && was_cut && !ghosted;
 	float seed = v_inst.z;
 	// AAA-2: the per-triangle tone jitter is Eevee-only in the plates (Cycles ignores it): the facets show by their own light.
+	float zl_ppb = max(abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5 / (persp ? view_d : 1.0), 0.001);
+	float zk = zl_on * smoothstep(zl_win_ppb.x, zl_win_ppb.y, zl_ppb);
+	float zcalm = zl_on * smoothstep(zl_win_ppb.x * 0.4, zl_win_ppb.y * 0.7, zl_ppb) * zl_win_calm;
 	float tone = mix(mix(tone_min, tone_max, fract(v_c0.x + seed * 7.13)), 1.0, look_blend);
+	tone = mix(tone, 1.0, zcalm);
 	bool roof = v_c0.y > 0.5;
 	vec3 body = COLOR.rgb;
 	int terr_code = int(floor((1.0 - COLOR.a) * 128.0 + 0.5));
@@ -528,13 +543,16 @@ void fragment() {
 			float lu = along - 0.7 - ui * window_pitch.x;
 			float vi = floor((z - window_first) / window_pitch.y);
 			float lv = z - window_first - vi * window_pitch.y;
+			vec2 wsz = window_size;
+			if (zk > 0.0) {
+				wsz = min(window_size * mix(1.0, zl_win_grow, zk), window_pitch * 0.82);
+			}
 			if (look_blend > 0.0) {
 				// NA-23c bay rhythm: each window sits at its own offset inside its cell (per column and 3-floor band), the same size.
 				float bnd = floor((vi + floor(hash1(vec3(seed * 8.3, 4.0, 2.0)) * 3.0)) / 3.0);
-				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (window_pitch.x - window_size.x);
-				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (window_pitch.y - window_size.y);
+				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (window_pitch.x - wsz.x);
+				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (window_pitch.y - wsz.y);
 			}
-			vec2 wsz = window_size;
 			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < wsz.x && lv < wsz.y) {
 				vec3 key = vec3(ui + floor(v_corner.x * 3.0), vi + floor(v_corner.z * 3.0), seed * 977.0);
 				float r = hash1(key);
@@ -564,6 +582,8 @@ void fragment() {
 						share = max(share, win_hot_lit);
 					}
 				}
+				vec3 zl_wall = base;
+				share = min(share + zk * (zl_win_lit.x + zl_win_lit.y * (1.0 - smoothstep(zl_win_low.x, zl_win_low.y, z))), 1.0);
 				if (r < share) {
 					int ci = int(hash1(key + 17.0) * 6.0) % 6;
 					vec3 wc = v_crest > 0.5 && hash1(key + 5.0) < 0.8 ? vec3(0.95, 0.24, 0.22) : window_colors[ci];
@@ -585,7 +605,33 @@ void fragment() {
 					}
 					base = wc * s * 0.25;
 				}
+				if (zk > 0.0) {
+					// Panes: a frame, a centre mullion and a transom; each pane its own light (curtains, a lamp on); unlit glass gets a sheen.
+					vec2 q = vec2(lu / wsz.x, lv / wsz.y);
+					float mh = zl_pane_mullion * 0.5;
+					float frm = step(min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)), zl_pane_mullion);
+					float crs = max(step(abs(q.x - 0.5), mh), step(abs(q.y - 0.55), mh * 1.3));
+					float mull = clamp(frm + crs, 0.0, 1.0) * zk;
+					float ph = hash1(vec3(floor(q * 2.0), key.x * 3.1 + key.y * 7.7 + seed * 11.0));
+					if (r < share) {
+						em *= mix(1.0, 0.35 + 1.0 * ph, zk);
+					} else {
+						em += vec3(0.04, 0.06, 0.11) * smoothstep(0.7, 1.0, ph) * zk;
+						base *= 1.0 + zk * 0.7 * (q.y - 0.3);
+					}
+					em *= 1.0 - mull;
+					base = mix(base, zl_wall * 0.55, mull);
+				}
 			}
+		}
+		if (zk > 0.0 || zcalm > 0.0) {
+			// Fine panel grime and floor lines (the plates' painted breakup) in place of the big facets.
+			float gz = floor(z * 0.5);
+			float gx = floor(dot(v_world.xz, vec2(1.0, 1.0)) * 1.4);
+			float gr = hash1(vec3(gx, gz, seed * 9.0));
+			base *= mix(1.0, 0.78 + 0.4 * gr, zcalm);
+			float fl = abs(fract(z / window_pitch.y) - 0.04);
+			base *= 1.0 - 0.35 * zk * (1.0 - smoothstep(0.0, 0.04, fl));
 		}
 		if (sign_share > 0.0 && look_blend > 0.0 && terr_i == 0 && L > sign_w + 0.4 && v_h > 3.0) {
 			float hs = hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 53.0));

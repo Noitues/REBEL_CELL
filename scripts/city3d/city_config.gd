@@ -1394,6 +1394,75 @@ extends Resource
 @export var solace_plinth_stair: Vector2 = Vector2(0.1486, 1.0286)
 
 
+## ART switch (art/netrun-zoom): per-zoom detail layers, view only (CityZoomPlan quads, the building shader's window panes). OFF by default: nothing in an existing view changes.
+## Every layer fades in by the screen scale of the fragment, in pixels per BU (`ppb`): fade = smoothstep(in.x, in.y, ppb) * (1 - smoothstep(out.x, out.y, ppb)); (x, y, z, w) = (in lo, in hi, out lo, out hi).
+@export var zoom_layers_on: bool = false
+## Below this ppb at the camera focus no layer geometry is built at all (the plan frame costs nothing).
+@export var zl_build_ppb: float = 7.0
+## Half size (BU) of the square of buildings dressed round the eye (perspective) and the margin added to an orthographic view's footprint.
+@export var zl_radius_bu: float = 150.0
+@export var zl_ortho_margin_bu: float = 30.0
+## Radius (BU) of the near classes (storefront bays, blade signs, props, wet streaks, haze) round the eye / the view centre.
+@export var zl_near_bu: float = 90.0
+## Share of the buildings that carry neon (sign frames, blade neon, roof neon, awning glow); the rest get unlit signs. 1 in 3 per the v2 notes.
+@export var zl_neon_share: float = 0.34
+## Per-class fades, see above. Classes: strip, roof sign, storefront, blade sign, props, wet streaks, haze.
+@export var zl_fade_strip: Vector4 = Vector4(8.0, 14.0, 30.0, 42.0)
+@export var zl_fade_roof: Vector4 = Vector4(8.0, 14.0, 0.0, 0.0)
+@export var zl_fade_store: Vector4 = Vector4(24.0, 38.0, 0.0, 0.0)
+@export var zl_fade_blade: Vector4 = Vector4(14.0, 26.0, 0.0, 0.0)
+@export var zl_fade_props: Vector4 = Vector4(16.0, 30.0, 0.0, 0.0)
+@export var zl_fade_wet: Vector4 = Vector4(18.0, 34.0, 0.0, 0.0)
+@export var zl_fade_haze: Vector4 = Vector4(18.0, 36.0, 0.0, 0.0)
+## Storefront geometry (BU; 1 BU = 2 m): bay width range, ground floor height, sign board height, awning depth, the least wall width that takes bays, the lift off the wall.
+@export var zl_bay_w: Vector2 = Vector2(1.8, 2.6)
+@export var zl_floor_h: float = 2.1
+@export var zl_sign_h: float = 0.8
+@export var zl_awning_d: float = 0.8
+@export var zl_min_wall: float = 3.0
+@export var zl_lift: float = 0.06
+## Shares per street-facing wall: a shop front (else a blank wall), a shutter among the shops, a blade sign; per building: a roof sign (needs a roof at least `zl_roof_min_h` high).
+@export var zl_store_share: float = 0.8
+@export var zl_shutter_share: float = 0.16
+@export var zl_blade_share: float = 0.4
+@export var zl_roof_share: float = 0.5
+@export var zl_roof_min_h: float = 18.0
+## Blade sign size (width, height, projection) BU and the height of its foot over the ground.
+@export var zl_blade_size: Vector3 = Vector3(1.1, 4.4, 1.2)
+@export var zl_blade_foot: float = 3.2
+## Emission gains: a lit shop window, a neon sign frame, the unlit sign (share of the neon colour), the awning, the ground strip.
+@export var zl_gain_window: float = 1.5
+@export var zl_gain_neon: float = 2.6
+@export var zl_gain_dim: float = 0.22
+@export var zl_gain_awning: float = 0.55
+@export var zl_gain_strip: float = 1.0
+## Street props: a lamp every `zl_lamp_every` street lots (by lot hash), height and head size (BU), the kerb strip width and colour, lamp head colour.
+@export var zl_lamp_every: int = 3
+@export var zl_lamp_h: float = 4.2
+@export var zl_lamp_head: float = 0.5
+@export var zl_kerb_w: float = 0.35
+@export var zl_kerb_color: Color = Color(0.20, 0.18, 0.30)
+@export var zl_lamp_color: Color = Color(1.0, 0.72, 0.38)
+## Wet street: length (BU) of a window's streak along the ground and its strength; ground haze height (BU), colour and strength.
+@export var zl_wet_len: float = 5.0
+@export var zl_wet_gain: float = 1.1
+@export var zl_haze_h: float = 1.0
+@export var zl_haze_color: Color = Color(0.16, 0.07, 0.26)
+@export var zl_haze_gain: float = 0.35
+## Building shader: windows grow (size x) and split into panes with mullions as the screen scale rises (ppb in .x -> full at .y); the facet tone jitter calms to this share; pane mullion width as a share of the window.
+@export var zl_win_ppb: Vector2 = Vector2(16.0, 36.0)
+@export var zl_win_grow: float = 2.0
+@export var zl_win_calm: float = 0.8
+@export var zl_pane_mullion: float = 0.07
+## Extra lit share of the windows at full zoom: (everywhere, added at street level fading out by 14 BU), air-conditioner / pipe clutter height (BU over the shop floor).
+@export var zl_win_lit: Vector2 = Vector2(0.18, 0.3)
+@export var zl_clutter_h: float = 14.0
+## The street-level window boost fades out between these heights (BU over the building base).
+@export var zl_win_low: Vector2 = Vector2(2.0, 14.0)
+## Ink width in perspective views under the layers, as a factor on r6_ink_width (the ortho formula 0.6 + 160 / ortho over-thickens a low camera).
+@export var zl_ink_persp: float = 1.6
+
+
 ## The quality tier for a Settings.city_quality value (-1 = default).
 func tier_for(city_quality: int) -> int:
 	if city_quality < 0:
