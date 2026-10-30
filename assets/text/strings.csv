@@ -3990,3 +3990,27 @@ SHIFT: no beam to bend,SHIFT: no beam to bend
 SHIFT: no free district,SHIFT: no free district
 SHIFT: no sentry on the board,SHIFT: no sentry on the board
 The corp picks route %s,The corp picks route %s
+No fight.,No fight.
+the Adjuster runs it,the Adjuster runs it
+%d Bug card(s),%d Bug card(s)
+Fight over: %d / %d run HP.,Fight over: %d / %d run HP.
+Server Rack fight,Server Rack fight
+Final Server Rack fight,Final Server Rack fight
+Router fight,Router fight
+[ADJUSTER],[ADJUSTER]
+FINAL RACK: %s danger,FINAL RACK: %s danger
+"The final Server Rack's waves, fixed from launch:","The final Server Rack's waves, fixed from launch:"
+%d Bug card(s) in every fight (INFECTED).,%d Bug card(s) in every fight (INFECTED).
+The Adjuster runs: %s,The Adjuster runs: %s
+Run HP %d / %d,Run HP %d / %d
+Run HP is low: you may jack out here.,Run HP is low: you may jack out here.
+"End the run: keep the build and %d banked Schematics; lose %d Cycles and %d unbanked asset(s). No clear, no Rank, no death Heat.","End the run: keep the build and %d banked Schematics; lose %d Cycles and %d unbanked asset(s). No clear, no Rank, no death Heat."
+LOW,LOW
+MID,MID
+HIGH,HIGH
+LEFT EARLY,LEFT EARLY
+NETRUN // LEFT EARLY,NETRUN // LEFT EARLY
+%s jacked out early and is back at HQ with the build and everything banked. The Site is not cleared; no Rank.,%s jacked out early and is back at HQ with the build and everything banked. The Site is not cleared; no Rank.
+BEST LINE,BEST LINE
+"BEST: %s (takes %d, deals %d)","BEST: %s (takes %d, deals %d)"
+END TURN,END TURN

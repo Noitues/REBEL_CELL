@@ -17,6 +17,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RunManager.save_slot = SLOT
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
@@ -24,6 +25,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.combat_model = &""
 	RunManager.delete_save()
 	RunManager.reset()
 	RunManager.save_slot = RunManager.DEFAULT_SLOT

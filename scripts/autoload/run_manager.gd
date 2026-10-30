@@ -21,6 +21,8 @@ const HQ_SCENE := "res://scenes/hq/hq_scene.tscn"
 const NETRUN_SCENE := "res://scenes/netrun_map/netrun_scene.tscn"
 const TITLE_SCENE := "res://scenes/menu/title_scene.tscn"
 const COMBAT_SCENE := "res://scenes/combat/combat_scene.tscn"
+## v2 port S5: a Waves netrun's fights play here (it hosts the S2 views); back to NETRUN_SCENE when one is settled.
+const WAVES_SCENE := "res://scenes/waves/waves_scene.tscn"
 const DEFAULT_CORPORATION := &"solace"
 const DEFAULT_CLASS := &"breaker"
 const DEFAULT_HOME := &"home_standard"
@@ -290,7 +292,8 @@ func start_run(operative_id: StringName = &"", site_id: StringName = &"") -> Net
 		var kind_now:
 			# EX-11: a netrun at an Exploit Site with a built exploit building plays that building's run.
 			var building := CampaignRules.exploit_building_for(corporation, site, config()) if kind_now == "netrun" else &""
-			netrun = NetrunSession.start(resolver, campaign, operative_id, site.tier, site_id, run_seed, corporation, building)
+			netrun = NetrunSession.start(resolver, campaign, operative_id, site.tier, site_id, run_seed, corporation, building,
+				combat_model if combat_model != &"" else config().netrun_combat_model)
 	_history_recorded = false
 	run_changed.emit(netrun)
 	autosave()
@@ -309,6 +312,24 @@ func _switch_to_netrun() -> void:
 	_before_switch = Callable()
 	if todo.is_valid():
 		todo.call()
+	change_scene(NETRUN_SCENE)
+
+
+## v2 port S5: the fight model new netruns launch with; empty = config netrun_combat_model (Waves). Tests that drive
+## the v1 wheel through RunManager set &"wheel" (and restore it).
+var combat_model: StringName = &""
+
+
+## v2 port S5: routes a Waves netrun's live fight to its own scene (WAVES_SCENE); true when it did.
+func go_to_waves_fight() -> bool:
+	if netrun == null or not netrun.is_waves() or netrun.waves == null:
+		return false
+	change_scene(WAVES_SCENE)
+	return true
+
+
+## v2 port S5: back from a settled Waves fight to the netrun page (the reward, the map or the run's end).
+func leave_waves_fight() -> void:
 	change_scene(NETRUN_SCENE)
 
 

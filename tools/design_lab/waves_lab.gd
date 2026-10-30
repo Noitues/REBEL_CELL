@@ -1,7 +1,8 @@
 extends Control
 ## The Waves fight lab (v2 port S2): the first playable Shifting Waves fight. Pick the node kind (Router / Elite / Rack),
-## the tier (T1 now; more once S4's content lands), the seed and the run HP, then play it with the mouse and keyboard
-## (see WavesFight for the input map). Dev tool, not exported.
+## the tier (config.tiers: T1-T4 and the breach, S5), the seed and the run HP, then play it with the mouse and keyboard
+## (see WavesFight for the input map). BEST LINE (S5) shows the greedy bot's plan for this turn, on demand (greedy only,
+## about a second; lookahead is too slow for the UI thread). Dev tool, not exported.
 ##
 ##   godot --path . res://tools/design_lab/waves_lab.tscn
 ## Screenshots (windowed, only through the quiet runner):
@@ -21,6 +22,7 @@ var _seed_box: SpinBox
 var _hp_box: SpinBox
 var _adj_box: CheckBox
 var _rules: WavesRules
+var _best_label: Label
 
 
 func _ready() -> void:
@@ -37,7 +39,7 @@ func _ready() -> void:
 	bar.add_child(_node_pick)
 	_tier_pick = OptionButton.new()
 	for t in _tier_ids():
-		_tier_pick.add_item(t)
+		_tier_pick.add_item(String(t).to_upper())
 	_tier_pick.focus_mode = Control.FOCUS_NONE
 	bar.add_child(_label(tr("Tier")))
 	bar.add_child(_tier_pick)
@@ -63,6 +65,17 @@ func _ready() -> void:
 	restart.focus_mode = Control.FOCUS_NONE
 	restart.pressed.connect(restart_fight)
 	bar.add_child(restart)
+	var best := Button.new()
+	best.name = "BestLine"
+	best.text = tr("BEST LINE")
+	best.focus_mode = Control.FOCUS_NONE
+	best.pressed.connect(show_best_line)
+	bar.add_child(best)
+	_best_label = Label.new()
+	_best_label.name = "BestLineText"
+	_best_label.clip_text = true
+	_best_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_best_label)
 	fight = WavesFight.new()
 	fight.position = Vector2(0, BAR_H)
 	add_child(fight)
@@ -82,17 +95,14 @@ func _label(t: String) -> Label:
 	return l
 
 
-## Tier names: T1 always; any more the config carries (S4 adds the T2-T4 rows) are listed, never assumed.
-func _tier_ids() -> PackedStringArray:
-	var out := PackedStringArray(["T1"])
-	if "tiers" in _rules.config:
-		var tiers: Variant = _rules.config.get("tiers")
-		if tiers is Array or tiers is PackedStringArray:
-			out = PackedStringArray()
-			for t in tiers:
-				out.append(str(t))
+## Tier ids, as the config lists them (config.tiers: t1-t4 and the breach); t1 when it lists none.
+func _tier_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for t in _rules.config.tiers:
+		if t != null:
+			out.append(t.id)
 	if out.is_empty():
-		out.append("T1")
+		out.append(WavesRules.DEFAULT_TIER)
 	return out
 
 
@@ -101,7 +111,25 @@ func restart_fight() -> void:
 	get_viewport().gui_release_focus()
 	var node := NODES[_node_pick.selected]
 	var adj := _adj_box.button_pressed or node != &"router"
+	var tier: StringName = _tier_ids()[clampi(_tier_pick.selected, 0, _tier_ids().size() - 1)]
+	if tier != _rules.tier_id:
+		_rules = WavesRules.load_default(WavesRules.DEFAULT_CLASS_PATH, tier)
+	if _best_label != null:
+		_best_label.text = ""
 	fight.start_fight(node, adj, int(_hp_box.value), int(_seed_box.value), _rules)
+
+
+## BEST LINE: the greedy bot's plan for the rest of this turn (WavesBot.best_line), as words; computed on demand.
+func show_best_line() -> void:
+	if fight.session == null or fight.session.is_over():
+		_best_label.text = ""
+		return
+	var bot := WavesBot.make(_rules, WavesBot.Policy.GREEDY, RandomNumberGenerator.new())
+	var line := bot.best_line(fight.session)
+	var words := PackedStringArray()
+	for a in line.get("plan", []):
+		words.append(tr("END TURN") if a.is_end() else fight.describe(a))
+	_best_label.text = tr("BEST: %s (takes %d, deals %d)") % [" > ".join(words), int(line.get("taken", 0)), int(line.get("dealt", 0))]
 
 
 # ---- screenshots ----------------------------------------------------------------------------------------------------

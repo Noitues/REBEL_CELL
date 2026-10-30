@@ -12,6 +12,8 @@ extends Control
 
 ## The fight ended (won, stars).
 signal fight_over(won: bool, stars: int)
+## v2 port S5: the session changed (a play, END TURN, undo or rewind); a host that owns the fight (the netrun) syncs it.
+signal acted
 
 const LIST_CAP := 40
 const SIZE_PX := Vector2(1280, 688)
@@ -64,7 +66,15 @@ func start_fight(node: StringName, has_adjuster: bool, run_hp: int, seed_value: 
 		look = load(WavesLookData.CONFIG_PATH)
 	var stream := RandomNumberGenerator.new()
 	stream.seed = seed_value
-	session = WavesSession.start(rules, node, has_adjuster, run_hp, stream)
+	attach_session(WavesSession.start(rules, node, has_adjuster, run_hp, stream), rules)
+
+
+## v2 port S5: shows a fight someone else owns (the netrun's live WavesSession, on `p_rules`); the views are built once.
+func attach_session(p_session: WavesSession, p_rules: WavesRules) -> void:
+	rules = p_rules
+	if look == null:
+		look = load(WavesLookData.CONFIG_PATH)
+	session = p_session
 	armed = -1
 	armed_actions = []
 	focus = -1
@@ -209,6 +219,8 @@ func play(a: WavesAction) -> bool:
 	_inspect_text = ""
 	_sanitize_end()
 	refresh()
+	if ok:
+		acted.emit()
 	return ok
 
 
@@ -237,6 +249,8 @@ func end_turn() -> bool:
 	_inspect_text = ""
 	_hover_action = null
 	refresh()
+	if ok:
+		acted.emit()
 	return ok
 
 
@@ -261,6 +275,7 @@ func _after_rewind() -> void:
 	_inspect_text = ""
 	_sanitize_end()
 	refresh()
+	acted.emit()
 
 
 func _find_end(soak: PackedInt32Array, set_step: int) -> WavesAction:

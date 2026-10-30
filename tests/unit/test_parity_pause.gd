@@ -18,6 +18,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RunManager.save_slot = "gut_test_parity_pause"
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
@@ -28,6 +29,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.combat_model = &""
 	CodeField.clipboard_writer = Callable()
 	Settings.set_text_scale(_text_scale_before)
 	RunManager.delete_save()
