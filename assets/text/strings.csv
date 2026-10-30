@@ -4054,7 +4054,6 @@ CORE RAID,CORE RAID
 Buying Heat down is cut: clean defenses and Heat Sites lower Heat.,Buying Heat down is cut: clean defenses and Heat Sites lower Heat.
 Buying Heat down is cut.,Buying Heat down is cut.
 %d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.,%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.
-WILD: the Safehouse card answers a beam of any type.,WILD: the Safehouse card answers a beam of any type.
 LOADOUT // %s // TOWER,LOADOUT // %s // TOWER
 %s // %d SLICES,%s // %d SLICES
 TOWER SHEET  //  %d SLICES,TOWER SHEET  //  %d SLICES
@@ -4077,3 +4076,9 @@ The operative's Waves deck and tower (refits included).,The operative's Waves de
 Or drag it onto a slot of your tower: the slice replaces that slot.,Or drag it onto a slot of your tower: the slice replaces that slot.
 Or pick it up and move it onto a slot of your tower: the slice replaces that slot.,Or pick it up and move it onto a slot of your tower: the slice replaces that slot.
 "Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.","Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers."
+"WILD: named %s, it answers beams of that type only.","WILD: named %s, it answers beams of that type only."
+"WILD: you name its type when you place it; it then answers beams of that type only.","WILD: you name its type when you place it; it then answers beams of that type only."
+"NAME THE WILD CARD: which beam type does it answer? Keys 1-3, Esc to cancel.","NAME THE WILD CARD: which beam type does it answer? Keys 1-3, Esc to cancel."
+"CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
+"HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","HOME falls with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
+"Pick one of the three printed types.","Pick one of the three printed types."

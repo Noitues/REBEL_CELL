@@ -28,6 +28,8 @@ var cfg: CampaignConfigData
 var phase: int = Phase.DECAY
 ## The hand card the player picked (not yet placed), "" when none.
 var sel_card: String = ""
+## P2 (M11): the Site a picked wild card was aimed at; it stands there once its player names a type (`name_wild`).
+var naming_site: StringName = &""
 ## The HUD numbers as they stood after DECAY (kept until the aftermath shows the result).
 var hud_pre: Dictionary = {}
 ## True when every response row yields one tier on every outcome (LOCKED): the raid resolves fast, no RESPONSE panel.
@@ -259,7 +261,7 @@ func hand_cards(resp: Array = []) -> Array:
 	var i := 0
 	for id in raid.ctx.hand:
 		var c: Array = raid.ctx.cards[id]
-		out.append({"id": id, "type": c[0], "verb": c[1], "wild": raid.ctx.wild.has(id), "site": String(on.get(id, "")), "extra": i >= cfg.solace_tide_hand_base, "played": String(played.get(id, ""))})
+		out.append({"id": id, "type": named_type(id), "verb": c[1], "wild": raid.ctx.wild.has(id), "site": String(on.get(id, "")), "extra": i >= cfg.solace_tide_hand_base, "played": String(played.get(id, ""))})
 		i += 1
 	return out
 
@@ -330,6 +332,7 @@ func pick_card(id: String) -> bool:
 	for c in hand_cards():
 		if c["id"] == id and c["site"] == "" and SolaceTideRules.PLACEABLE.has(c["verb"]):
 			sel_card = id if sel_card != id else ""
+			naming_site = &""
 			return true
 	return false
 
@@ -358,9 +361,76 @@ func place_on(site: StringName) -> String:
 		return err
 	var sent: Dictionary = (raid.place["sentries"] as Dictionary).duplicate()
 	sent[site] = sel_card
+	if raid.ctx.wild.has(sel_card):
+		naming_site = site  # a wild card asks for its type before it stands (P2)
+		return ""
 	sel_card = ""
-	raid.set_place({"sentries": normalize(sent), "ghost": raid.place["ghost"]})
+	_set_place(sent, raid.place["ghost"], _names_by_site())
 	return ""
+
+
+## True while a wild card waits for the type its player names.
+func is_naming() -> bool:
+	return phase == Phase.PLAN and naming_site != &"" and sel_card != "" and raid.ctx.wild.has(sel_card)
+
+
+## The types a wild card can be named: the three candidate ROUTE types printed on PLAN, in their order.
+func name_choices() -> Array[String]:
+	var out: Array[String] = []
+	for ln in (raid.ctx.draw["cands"] as Array):
+		if not out.has(String(ln["type"])):
+			out.append(String(ln["type"]))
+	return out
+
+
+## Names the waiting wild card `t` and stands it on its Site. Returns the error ("" = placed).
+func name_wild(t: String) -> String:
+	if not is_naming():
+		return TextDb.mark("Not now.")
+	if not name_choices().has(t):
+		return TextDb.mark("Pick one of the three printed types.")
+	var sent: Dictionary = (raid.place["sentries"] as Dictionary).duplicate()
+	var names := _names_by_site()
+	sent[naming_site] = sel_card
+	names[naming_site] = t
+	naming_site = &""
+	sel_card = ""
+	_set_place(sent, raid.place["ghost"], names)
+	return ""
+
+
+## Lets the wild card go without a name (the card stays picked).
+func cancel_naming() -> void:
+	naming_site = &""
+
+
+## The type a card stands as: a wild card's named type once placed, else its own.
+func named_type(id: String) -> String:
+	return SolaceTideRules.placed_type(raid.ctx, raid.place.get("names", {}), id)
+
+
+## site -> named type of the wild cards standing now.
+func _names_by_site() -> Dictionary:
+	var out := {}
+	var names: Dictionary = raid.place.get("names", {})
+	var sent: Dictionary = raid.place["sentries"]
+	for s in sent:
+		if names.has(sent[s]):
+			out[s] = names[sent[s]]
+	return out
+
+
+## Sets the placement: the sentries normalized, the names (site -> type) moved onto the card ids the placement ends up with.
+func _set_place(sent: Dictionary, ghost: StringName, names_site: Dictionary) -> void:
+	var norm := normalize(sent)
+	var p := {"sentries": norm, "ghost": ghost}
+	var names := {}
+	for s in norm:
+		if names_site.has(s) and raid.ctx.wild.has(norm[s]):
+			names[norm[s]] = names_site[s]
+	if not names.is_empty():
+		p["names"] = names
+	raid.set_place(p)
 
 
 ## Takes the sentry on `site` back to the hand.
@@ -369,7 +439,9 @@ func unplace(site: StringName) -> void:
 		return
 	var sent: Dictionary = (raid.place["sentries"] as Dictionary).duplicate()
 	sent.erase(site)
-	raid.set_place({"sentries": normalize(sent), "ghost": raid.place["ghost"]})
+	var names := _names_by_site()
+	names.erase(site)
+	_set_place(sent, raid.place["ghost"], names)
 
 
 ## The ghost on HOME (+Heat when launched) or off it. False when the kit has none.
@@ -379,8 +451,19 @@ func toggle_ghost() -> bool:
 	var on: bool = raid.place["ghost"] != &""
 	if not on and raid.st.ghost <= 0:
 		return false
-	raid.set_place({"sentries": (raid.place["sentries"] as Dictionary).duplicate(), "ghost": &"" if on else SolaceTideRules.HOME_WORD})
+	_set_place((raid.place["sentries"] as Dictionary).duplicate(), &"" if on else SolaceTideRules.HOME_WORD, _names_by_site())
 	return true
+
+
+## P2 (M11): the ghost / Core-raid warning on PLAN. Non-empty ({core, heat, charges}) when the forecast under HOLD says HOME falls on some outcome
+## with this plan, the ghost is not placed and the kit has a charge: the ghost is the answer. Presentation only; no rule reads it.
+func ghost_warning() -> Dictionary:
+	if phase != Phase.PLAN or raid.ctx == null or raid.place["ghost"] != &"" or raid.st.ghost <= 0:
+		return {}
+	var rows := forecast()
+	if rows.is_empty() or min_home(rows) >= raid.st.home:
+		return {}
+	return {"core": raid.st.forced_home > 0, "heat": cfg.solace_tide_ghost_heat, "charges": raid.st.ghost}
 
 
 ## The placement as SolaceTideRules.placements lists it: in Site order each sentry takes the lowest free card id of its
@@ -391,7 +474,7 @@ func normalize(sent: Dictionary) -> Dictionary:
 	var used: Array = []
 	var out := {}
 	for s in sites:
-		var sig: Array = raid.ctx.cards[sent[s]]
+		var sig: Array = [raid.ctx.cards[sent[s]][0], raid.ctx.cards[sent[s]][1], raid.ctx.wild.has(sent[s])]
 		var pick := SolaceTideRules._pick(raid.ctx, raid.ctx.hand, sig, used)
 		used.append(pick)
 		out[s] = pick
@@ -406,6 +489,7 @@ func undo() -> bool:
 	if not can_undo():
 		return false
 	sel_card = ""
+	naming_site = &""
 	return raid.rewind()
 
 
@@ -419,6 +503,8 @@ func place_is_legal() -> bool:
 
 static func _same_place(a: Dictionary, b: Dictionary) -> bool:
 	if a["ghost"] != b["ghost"]:
+		return false
+	if (a.get("names", {}) as Dictionary) != (b.get("names", {}) as Dictionary):
 		return false
 	var sa: Dictionary = a["sentries"]
 	var sb: Dictionary = b["sentries"]
@@ -723,7 +809,7 @@ func sentry_checks() -> Dictionary:
 ## The check of the picked (not yet placed) card on every Site it could stand on: site -> sentry_check. Empty without a picked card.
 func ghost_checks() -> Dictionary:
 	var out := {}
-	if sel_card == "" or phase != Phase.PLAN:
+	if sel_card == "" or phase != Phase.PLAN or raid.ctx.wild.has(sel_card):  # a wild card has no type until it is named (P2)
 		return out
 	for s in placeable_sites():
 		out[s] = SolaceTideTally.sentry_check(raid.ctx, raid.st, raid.place, s, sel_card)

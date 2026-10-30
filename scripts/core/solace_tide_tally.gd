@@ -116,7 +116,8 @@ static func outcome_signature(rows: Array) -> String:
 ## beam that fires reaches it; "same" = every outcome ends alike with or without the card. A card not yet in the placement is tried as if it stood
 ## on `site` (the ghost shown before it is placed); when that placement would hold more cards than the rules allow, only the type rule is applied.
 static func sentry_check(ctx: SolaceTideRules.Ctx, st: SolaceTideState, place: Dictionary, site: StringName, card_id: String) -> Dictionary:
-	var ctype := String(ctx.cards[card_id][0])
+	var names: Dictionary = place.get("names", {})
+	var ctype := SolaceTideRules.placed_type(ctx, names, card_id)
 	var types := {}
 	var lines: Array = []
 	for i in ctx.n_known:
@@ -133,7 +134,7 @@ static func sentry_check(ctx: SolaceTideRules.Ctx, st: SolaceTideState, place: D
 		out["useless"] = true
 		out["why"] = "none"
 		return out
-	if not types.has(ctype) and not ctx.wild.has(card_id):  # a wild card answers any beam type
+	if not types.has(ctype):
 		out["useless"] = true
 		out["why"] = "type"
 		return out
@@ -143,8 +144,8 @@ static func sentry_check(ctx: SolaceTideRules.Ctx, st: SolaceTideState, place: D
 		return out
 	var without_s := with_s.duplicate()
 	without_s.erase(site)
-	var a := SolaceTideRules.forecast(ctx, st, {"sentries": with_s, "ghost": place["ghost"]}, ["HOLD"])
-	var b := SolaceTideRules.forecast(ctx, st, {"sentries": without_s, "ghost": place["ghost"]}, ["HOLD"])
+	var a := SolaceTideRules.forecast(ctx, st, {"sentries": with_s, "ghost": place["ghost"], "names": names}, ["HOLD"])
+	var b := SolaceTideRules.forecast(ctx, st, {"sentries": without_s, "ghost": place["ghost"], "names": names}, ["HOLD"])
 	if outcome_signature(a) == outcome_signature(b):
 		out["useless"] = true
 		out["why"] = "same"

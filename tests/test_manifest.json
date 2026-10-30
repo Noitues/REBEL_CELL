@@ -1853,6 +1853,10 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_p2_wild_ghost_flow.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_v1a_rank_cool.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

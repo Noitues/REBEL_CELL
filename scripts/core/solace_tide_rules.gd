@@ -15,7 +15,7 @@ extends RefCounted
 ##
 ## Data forms (plain, JSON-compatible; the goldens use the same):
 ##   line     {"kind": "ROUTE"|"STREET", "cells": Array[StringName] (scan order), "type": "D"|"N"|"E", "home": bool}
-##   place    {"sentries": {site: card_id}, "ghost": &"" (none) | &"HOME"}
+##   place    {"sentries": {site: card_id}, "ghost": &"" (none) | &"HOME", "names": {wild card_id: type} (optional; P2)}
 ##   response ["HOLD"] | ["SHIFT", from, to] (move a sentry) | ["SHIFT", known_index, cells] (bend a known beam) | ["JAM"]
 ##   trace    [[beam, site_or_"HOME", "block"|"hit"|"home"|"gate"], ...]
 
@@ -39,6 +39,8 @@ const TIER_HOLDS := "HOLDS"
 class Sweep extends RefCounted:
 	## site -> card id of the sentry the player placed there.
 	var sent: Dictionary = {}
+	## P2 (M11): wild card id -> the type its player named when placing it as a sentry (place["names"]).
+	var names: Dictionary = {}
 	## site -> type of a Firewall Relay's fixed sentry (OK Relays at the raid's start; GDD 3.3).
 	var fixed: Dictionary = {}
 	## The OK Proxy Relay Sites at the raid's start (a ROUTE through one takes 1 off the home hit).
@@ -76,6 +78,7 @@ class Sweep extends RefCounted:
 	func duplicate_sweep() -> Sweep:
 		var o := Sweep.new()
 		o.sent = sent.duplicate()
+		o.names = names.duplicate()
 		o.fixed = fixed.duplicate()
 		o.proxies = proxies.duplicate()
 		o.gates = gates.duplicate()
@@ -117,7 +120,7 @@ class Ctx extends RefCounted:
 	var nbrs: Array = []
 	## v2 port S7: card id -> shield beams after a block (SolaceTideState.shield_beams; the upgraded station card).
 	var shield_beams: Dictionary = {}
-	## P1 (M10 Q5w_B): card id -> true for a card that answers a line of any type as a sentry (SolaceTideState.wild_cards).
+	## P1 (M10 Q5w_B): card id -> true for a card whose player names its sentry type at placement (SolaceTideState.wild_cards; P2).
 	var wild: Dictionary = {}
 
 
@@ -486,10 +489,10 @@ static func placements(ctx: Ctx, st: SolaceTideState) -> Array:
 			hids.append(i)
 	var sigs: Array = []
 	for i in hids:
-		var sig: Array = ctx.cards[i]
+		var sig: Array = [ctx.cards[i][0], ctx.cards[i][1], ctx.wild.has(i)]  # a wild card is its own signature (P2)
 		var known := false
 		for s in sigs:
-			if s[0] == sig[0] and s[1] == sig[1]:
+			if s[0] == sig[0] and s[1] == sig[1] and s[2] == sig[2]:
 				known = true
 				break
 		if not known:
@@ -517,8 +520,39 @@ static func placements(ctx: Ctx, st: SolaceTideState) -> Array:
 	var out: Array = []
 	for g in ghosts:
 		for m in maps:
-			out.append({"sentries": m, "ghost": g})
+			for nm in _name_options(ctx, m):
+				var p := {"sentries": m, "ghost": g}
+				if not nm.is_empty():
+					p["names"] = nm
+				out.append(p)
 	return out
+
+
+## P2 (M11): the namings of the wild cards in the sentry map `m`: every placed wild card takes, in turn, each of the three types
+## (the sim's rule: the wild sentry stands as the type it is needed for). [{}] when no wild card is placed.
+static func _name_options(ctx: Ctx, m: Dictionary) -> Array:
+	var opts: Array = [{}]
+	var sites: Array = m.keys()
+	IdSort.sort_ids(sites)
+	for site in sites:
+		var cid: String = m[site]
+		if not ctx.wild.has(cid):
+			continue
+		var next: Array = []
+		for o in opts:
+			for t in TYPES:
+				var o2: Dictionary = (o as Dictionary).duplicate()
+				o2[cid] = t
+				next.append(o2)
+		opts = next
+	return opts
+
+
+## The type a placed card stands as: a wild card's named type (place["names"]); a card without a name, or any other card, its own type.
+static func placed_type(ctx: Ctx, names: Dictionary, card_id: String) -> String:
+	if ctx.wild.has(card_id) and names.has(card_id) and TYPES.has(String(names[card_id])):
+		return String(names[card_id])
+	return String(ctx.cards[card_id][0])
 
 
 static func _pick(ctx: Ctx, hids: Array, sig: Array, used: Array) -> String:
@@ -527,7 +561,7 @@ static func _pick(ctx: Ctx, hids: Array, sig: Array, used: Array) -> String:
 		if used.has(i):
 			continue
 		var c: Array = ctx.cards[i]
-		if c[0] == sig[0] and c[1] == sig[1] and (best == "" or String(i) < best):
+		if c[0] == sig[0] and c[1] == sig[1] and ctx.wild.has(i) == bool(sig[2]) and (best == "" or String(i) < best):
 			best = i
 	return best
 
@@ -550,9 +584,7 @@ static func gates_of(ctx: Ctx, sw: Sweep) -> Array[String]:
 				last = c
 		if last == &"" or not sw.sent.has(last):
 			continue
-		if ctx.wild.has(sw.sent[last]):
-			continue  # a wild sentry names no type, so it guards no home gate (M10 reference model)
-		var t: String = ctx.cards[sw.sent[last]][0]
+		var t: String = placed_type(ctx, sw.names, sw.sent[last])  # a named wild sentry guards its named type's gate (P2, the sim's rule)
 		if not out.has(t):
 			out.append(t)
 	IdSort.sort_ids(out)
@@ -568,6 +600,7 @@ static func launch(ctx: Ctx, st: SolaceTideState, place: Dictionary) -> Sweep:
 	sw.ghost = place["ghost"]
 	sw.heat = st.heat + (cfg.solace_tide_ghost_heat if sw.ghost != &"" else 0)
 	sw.sent = (place["sentries"] as Dictionary).duplicate()
+	sw.names = (place.get("names", {}) as Dictionary).duplicate()
 	sw.owned = st.owned.duplicate()
 	sw.home = st.home
 	sw.home_dmg = st.forced_home if st.forced_home > 0 else home_damage(st.heat, st.purge_queued, cfg, st.min_band)
@@ -674,15 +707,13 @@ static func b_rule(ctx: Ctx, owned: Dictionary, a: int) -> int:
 ## The type of the sentry standing on `cell` ("" when none): a placed card over a Firewall Relay's fixed sentry.
 static func sentry_type(ctx: Ctx, sw: Sweep, cell: StringName) -> String:
 	if sw.sent.has(cell):
-		return String(ctx.cards[sw.sent[cell]][0])
+		return placed_type(ctx, sw.names, sw.sent[cell])
 	return String(sw.fixed.get(cell, ""))
 
 
-## Does the sentry on `cell` answer a line of `line_type`? A placed wild card (the Safehouse station card, v2) answers any type; else the
-## sentry's type must equal the line's. Scan, forecast and the PLAN's sentry check all read this one test.
+## Does the sentry on `cell` answer a line of `line_type`? The sentry's type (a placed wild card, the Safehouse station card on v2, stands as
+## the type its player named) must equal the line's. Scan, forecast and the PLAN's sentry check all read this one test.
 static func sentry_answers(ctx: Ctx, sw: Sweep, cell: StringName, line_type: String) -> bool:
-	if sw.sent.has(cell) and ctx.wild.has(sw.sent[cell]):
-		return true
 	return sentry_type(ctx, sw, cell) == line_type
 
 
