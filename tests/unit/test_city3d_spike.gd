@@ -120,7 +120,7 @@ func test_quality_tiers_and_the_deck() -> void:
 
 func test_instances_map_the_unit_footprint_onto_the_layout() -> void:
 	var checked := 0
-	for n in range(0, district.prisms.size(), 31):  # CITY-A2 r2: fewer prisms (the deck corridors), the same coverage
+	for n in range(0, district.prisms.size(), 24):  # a stride that keeps over 50 samples as the layout gains parks and bigger buildings
 		var pr: Dictionary = district.prisms[n]
 		var poly: PackedVector2Array = pr["poly"]
 		var xf := CityMeshKit.instance_transform(poly, pr["y0"], pr["h"])
@@ -135,7 +135,7 @@ func test_instances_map_the_unit_footprint_onto_the_layout() -> void:
 		assert_almost_eq((xf * Vector3(0, 1, 0)).y, float(pr["y0"]) + float(pr["h"]), 0.001)
 		assert_gt(xf.basis.determinant(), 0.0, "never mirrored (culling)")
 		checked += 1
-	assert_gt(checked, 40)  # P1: about 15% fewer buildings
+	assert_gt(checked, 50)
 
 
 func test_traffic_is_seeded_on_the_busiest_avenues() -> void:

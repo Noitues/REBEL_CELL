@@ -110,32 +110,10 @@ func test_rows_are_uniform_by_arc_length_and_the_bake_matches_the_cpu() -> void:
 	assert_almost_eq(lanes.sample(rows[0], 0.0).distance_to(lanes.sample(rows[1], 1.0)), cfg.lane_side * 2.0, 0.05, "reversed")
 
 
-## The `size` x `size` window of seed `city_seed`'s layout (corners on a 4-lot step, row order on a tie) holding the most building lots.
-func _densest_rect(city_seed: int, size: int) -> Rect2i:
-	var plan := CityPlan.for_seed(city_seed)
-	var lots := CityA2Builder.lots_for(plan, CityPlan.plan_config(), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
-	var R: Rect2i = lots["rect"]
-	var kind: PackedByteArray = lots["kind"]
-	var best := Rect2i(R.position, Vector2i(size, size))
-	var best_n := -1
-	for y0 in range(R.position.y, R.end.y - size + 1, 4):
-		for x0 in range(R.position.x, R.end.x - size + 1, 4):
-			var n := 0
-			for j in range(y0, y0 + size):
-				var row := (j - R.position.y) * R.size.x - R.position.x
-				for i in range(x0, x0 + size):
-					if kind[row + i] == CityA2Builder.K_BUILDING:
-						n += 1
-			if n > best_n:
-				best_n = n
-				best = Rect2i(x0, y0, size, size)
-	return best
-
-
 func test_the_lanes_on_the_city_model_are_deterministic() -> void:
 	# The model rect is the densest built 48-lot window of the layout (the P1 layout turned the old fixed rect into park), so the avenues
 	# the lanes follow are really there whatever the layout does; the terrain-slope test below keeps MODEL_RECT.
-	var m := CityModel.build(CITY_CONFIG, 7, _densest_rect(7, MODEL_RECT.size.x))
+	var m := CityModel.build(CITY_CONFIG, 7, CityWindow.densest(7, MODEL_RECT.size.x))
 	var s1 := CityMotionSite.from_model(m, CITY_CONFIG)
 	var l1 := CitySkyLanes.build(cfg, s1)
 	var l2 := CitySkyLanes.build(cfg, CityMotionSite.from_model(m, CITY_CONFIG))
