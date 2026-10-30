@@ -121,15 +121,22 @@ static func end_after_play(state: WavesState, rules: WavesRules, play: WavesActi
 ## TURN, when the choice is not offered.
 static func fit_end(state: WavesState, rules: WavesRules, soak: PackedInt32Array, set_step: int) -> WavesAction:
 	var opts := WavesResolver.end_options(state, rules)
-	var want := soak.duplicate()
-	want.sort()
 	for o in opts:
-		if int(o["set"]) == set_step and o["soak"] == want:
+		if int(o["set"]) == set_step and _same_slices(o["soak"], soak):
 			return WavesAction.end(o["soak"], set_step)
 	for o in opts:
 		if int(o["set"]) == set_step and o["soak"].is_empty():
 			return WavesAction.end(PackedInt32Array(), set_step)
 	return WavesAction.end()
+
+
+static func _same_slices(a: PackedInt32Array, b: PackedInt32Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for x in a:
+		if not b.has(x):
+			return false
+	return true
 
 
 ## The slice indices alive in `before` and broken (0 HP) in `after`.
