@@ -60,6 +60,13 @@ const EVENT_GAP_MAX_SCALE := 1.6
 ## The event's choice column keeps this far from the screen's right edge at text scale 1.0
 ## (px; H24 S9: its buttons ran to x=1280, the right border cut).
 const EVENT_RIGHT_GAP := 16.0
+## The loot kind `kind` as the LOOT title words it (translated); v2 port S7: the Waves defense card too.
+static func _loot_word(kind: String) -> String:
+	if kind == "defense_card":
+		return TranslationServer.translate("defense card")
+	return TranslationServer.translate(String(LOOT_WORDS.get(kind, kind)))
+
+
 ## The loot and reward kinds as the LOOT title words them (keys).
 const LOOT_WORDS := {"card": "card", "firmware": "Firmware chip", "daemon": "Daemon", "slice": "slice"} # TR
 ## The slice tiles in the Mainframe at text scale 1.0 (px): they widen with the text as far as
@@ -241,6 +248,8 @@ func _ready() -> void:
 	if args.has("--demo-run") or args.has("--demo-combat") or args.has("--demo-tutorial"):
 		# Dev shortcut for screenshots: godot --path . -- --demo-run (uses its own save slot)
 		RunManager.save_slot = "demo"
+		if args.has("--demo-v2"):
+			RunManager.next_campaign_model = &"waves"  # v2 port S7: a v2 campaign's run (Waves route and fights)
 		new_campaign(1)
 		for a in args:
 			if a.begins_with("--demo-class="):
@@ -3399,7 +3408,7 @@ func _build_reward_list(s: NetrunSession, ts: float, os: float) -> Control:
 	for d in _reward_done:
 		var done := Button.new()
 		done.name = "RewardDone"
-		var kind_word := tr(String(LOOT_WORDS.get(String(d["kind"]), String(d["kind"])))).to_upper()
+		var kind_word := _loot_word(String(d["kind"])).to_upper()
 		done.text = (tr("%s   TAKEN: %s") % [kind_word, String(d["name"])]) if bool(d["taken"]) else (tr("%s   SKIPPED") % kind_word)
 		done.disabled = true
 		done.focus_mode = Control.FOCUS_NONE
@@ -3412,7 +3421,7 @@ func _build_reward_list(s: NetrunSession, ts: float, os: float) -> Control:
 		var offer := s.run.pending_rewards[i]
 		var row := Button.new()
 		row.name = "Reward%d" % (i + 1)
-		var kind_word := tr(String(LOOT_WORDS.get(String(offer["kind"]), String(offer["kind"])))).to_upper()
+		var kind_word := _loot_word(String(offer["kind"])).to_upper()
 		row.text = tr("%s   PICK 1 OF %d   >") % [kind_word, (offer["options"] as Array).size()]
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.tooltip_text = tr("Open this reward and pick from it.")
@@ -3439,7 +3448,7 @@ func _show_reward_page(offer_i: int) -> void:
 	var offer: Dictionary = {} if list_mode else s.reward_at(offer_i)
 	var ts := Settings.text_scale
 	var os := minf(ts, ShopItem.OBJECT_MAX_SCALE)
-	var kind_word := "" if list_mode else tr(String(LOOT_WORDS.get(String(offer["kind"]), String(offer["kind"]))))
+	var kind_word := "" if list_mode else _loot_word(String(offer["kind"]))
 	var source := tr(loot_source(s))
 	var n: int = 0 if list_mode else offer["options"].size()
 	var page := VBoxContainer.new()
@@ -3546,6 +3555,14 @@ func _show_reward_page(offer_i: int) -> void:
 	side.name = "LootSide"
 	side.add_theme_constant_override("separation", roundi(12 * os))
 	loot_row.add_child(side)
+	if s.is_waves() and String(offer["kind"]) == "defense_card":
+		# v2 port S7 (S5 gap b): the Elite / layer-4 Rack choice offers only the defense card on Waves
+		var only := _label(tr("Defense card for the next raid (no Shifting Waves chips yet)"))
+		only.name = "DefenseCardOnly"
+		only.custom_minimum_size.x = LOOT_SIDE_W * os
+		UiWrap.whole_words(only)
+		only.add_theme_color_override(&"font_color", Palette.TEXT_MID)
+		side.add_child(only)
 	# Big words (LOOT_SIDE_FROM up): the sheet takes the height, so the DECK counter and SKIP stand
 	# in the column beside it (as ART-9 4A placed them) and stay on the screen.
 	var foot := HBoxContainer.new()
@@ -3583,9 +3600,14 @@ func _show_reward_page(offer_i: int) -> void:
 	stickers.add_theme_constant_override("separation", roundi(LOOT_GAP + LOOT_CARD.y * ls * tilt))
 	for i in n:
 		var id := StringName(String(offer["options"][i]))
-		var res := s.lookup.get_content(id)
-		var cost := int(res.get("ram_cost")) if res is CardData else -1
-		var sticker := ZineCard.new(TextDb.t(res, "display_name"), cost, FaceText.offer_text(res), i).scaled(ls)
+		var wc: WavesCardData = _waves_view_rules(s).card(id) if s.is_waves() and offer["kind"] == "card" else null
+		var res := s.lookup.get_content(id) if wc == null else null
+		var cost := int(res.get("ram_cost")) if res is CardData else (wc.ram if wc != null else -1)
+		var sticker: ZineCard
+		if wc != null:
+			sticker = ZineCard.new(WavesHand.card_name(id), cost, WavesHand.effect_text(wc, id), i).scaled(ls)  # v2 port S7: a Waves card, by kind
+		else:
+			sticker = ZineCard.new(TextDb.t(res, "display_name"), cost, FaceText.offer_text(res), i).scaled(ls)
 		if res is CardData:
 			sticker.with_card(res as CardData)
 		elif res is FirmwareData or res is DaemonData:
@@ -3596,7 +3618,8 @@ func _show_reward_page(offer_i: int) -> void:
 		sticker.hotkey = ""  # rewards are picked by click or focus, not number keys
 		# H24 S17: the whole text on hover and, for a pad or keyboard, on focus (FocusTip).
 		var drag_kind := String({"card": "card", "firmware": "chip", "daemon": "daemon"}.get(String(offer["kind"]), ""))
-		sticker.tooltip_text = UiTip.fold(loot_tip(res) + ("\n" + drag_tip(drag_kind) if drag_kind != "" else ""))
+		var tip := loot_tip(res) if wc == null else "%s\n%s" % [WavesHand.card_name(id), WavesHand.effect_text(wc, id)]
+		sticker.tooltip_text = UiTip.fold(tip + ("\n" + drag_tip(drag_kind) if drag_kind != "" else ""))
 		FocusTip.attach(sticker)
 		sticker.grown_top_limit = _page_top  # 1B-STICKER F4: the zoom stays whole under the page's clip
 		var index: int = i
@@ -4544,30 +4567,35 @@ func _show_shop() -> void:
 		for slot: Array in shop_slots(seen[kind], shop.get(kind, [])):
 			var i: int = slot[1]
 			var id := StringName(String(slot[0]))
-			var res := s.lookup.get_content(id)
+			var wc: WavesCardData = _waves_view_rules(s).card(id) if s.is_waves() and kind == "cards" else null
+			var res := s.lookup.get_content(id) if wc == null else null
+			var shown_name := WavesHand.card_name(id) if wc != null else TextDb.t(res, "display_name")
+			var shown_text := WavesHand.effect_text(wc, id) if wc != null else shop_text(res)
 			if i < 0:
-				var stub := _sold_stub(TextDb.t(res, "display_name"), (res as CardData).ram_cost if res is CardData else -1, n, kind, cs, ts)
+				var stub := _sold_stub(shown_name, (res as CardData).ram_cost if res is CardData else (wc.ram if wc != null else -1), n, kind, cs, ts)
 				_shop_shelf_look(stub, kind, res, id)
 				({"cards": stickers, "firmware": chips}.get(kind, daemon_row) as Control).add_child(stub)
 				n += 1
 				continue
 			# H21 #12: the circle shows a card's real RAM cost; the price hangs on its kraft tag.
-			var ram := (res as CardData).ram_cost if res is CardData else -1
-			var item := ShopItem.new(TextDb.t(res, "display_name"), ram, shop_text(res), n)
+			var ram := (res as CardData).ram_cost if res is CardData else (wc.ram if wc != null else -1)
+			var item := ShopItem.new(shown_name, ram, shown_text, n)
 			item.fit_whole = true  # ANIM-R1 M10: the whole text on a card
 			item.hotkey = ""
 			item.with_price(int(prices[i]))
 			if kind == "cards":
-				item.scaled(cs).with_card(res as CardData)
+				item.scaled(cs)
+				if res is CardData:
+					item.with_card(res as CardData)
 				item.set_meta(BuyButton.TAG_BELOW, true)
 			_shop_shelf_look(item, kind, res, id)
-			item.tooltip_text = UiTip.fold(tr("%s\n%s\nBuy: %d Cycles (you have %d).") % [TextDb.t(res, "display_name"), shop_text(res), int(prices[i]), s.run.cycles]
+			item.tooltip_text = UiTip.fold(tr("%s\n%s\nBuy: %d Cycles (you have %d).") % [shown_name, shown_text, int(prices[i]), s.run.cycles]
 				+ "\n" + drag_tip(String({"cards": "card", "firmware": "chip", "daemons": "daemon"}[kind])))
 			item.disabled = int(prices[i]) > s.run.cycles
 			# H23 S8: a clear buy button on every item (its kraft tag), the whole text on focus.
 			item.with_buy(TextDb.mark("BUY"))
 			FocusTip.attach(item)
-			_shop_info_on(item, info_text, "%s  %s" % [TextDb.t(res, "display_name").to_upper(), shop_text(res)])
+			_shop_info_on(item, info_text, "%s  %s" % [shown_name.to_upper(), shown_text])
 			var index: int = i
 			var k: String = kind
 			var price_i := int(prices[i])
@@ -4613,6 +4641,9 @@ func _show_shop() -> void:
 	for j in slice_slots.size():
 		var slot: Array = slice_slots[j]
 		var i: int = slot[1]
+		if s.is_waves():
+			_add_waves_slice_tile(s, slot, slice_slots.size(), ts, info_text, wheel)  # v2 port S7: a tower slice, by kind
+			continue
 		var sd := s.lookup.get_content(StringName(String(slot[0]))) as SliceData
 		if sd == null:
 			continue
@@ -4646,7 +4677,7 @@ func _show_shop() -> void:
 	shred.with_price(s.card_removal_price())
 	shred.name = "RemoveCard"
 	shred.hotkey = ""
-	shred.disabled = s.run.cycles < s.card_removal_price() or op.deck.is_empty()
+	shred.disabled = s.run.cycles < s.card_removal_price() or (op.waves_deck if s.is_waves() else op.deck).is_empty()
 	shred.icon_kind = "shred"
 	shred.tooltip_text = UiTip.fold(tr("Remove a card from your deck: %d Cycles (you have %d).") % [s.card_removal_price(), s.run.cycles])
 	shred.pressed.connect(open_remove)
@@ -5264,6 +5295,85 @@ static func fit_chip_tile(tile: ZineCard, most: Vector2) -> void:
 	tile.custom_minimum_size = sz
 
 
+## v2 port S7: the view-side rules of a Waves run (content only: names, RAM, effect lines). Cached per session.
+func _waves_view_rules(s: NetrunSession) -> WavesRules:
+	if _waves_view == null:
+		_waves_view = WavesRules.make(load(WavesRules.CONFIG_PATH) as WavesConfigData, NetrunWaves.load_class(s.config), NetrunWaves.tier_id(s.run.tier))
+	return _waves_view
+
+
+var _waves_view: WavesRules = null
+
+
+## v2 port S7: one tower slice for sale on the Mainframe's stock wheel (resolved by kind, not through the v1 lookup).
+func _add_waves_slice_tile(s: NetrunSession, slot: Array, count: int, ts: float, info_text: Label, wheel: SliceStockWheel) -> void:
+	var sd: WavesSliceData = _waves_view_rules(s).slice(StringName(String(slot[0])))
+	if sd == null:
+		return
+	var i: int = slot[1]
+	var title := WavesHand.slice_name(sd.kind)
+	var words := WavesHand.slice_text(sd)
+	var j := wheel.get_child_count()
+	var tile: ShopItem
+	if i < 0:
+		tile = _sold_stub(title, -1, count, "slices", 1.0, ts)
+	else:
+		tile = ShopItem.new(title, -1, words, i)
+		tile.set_meta(STOCK_META, i)
+		tile.hotkey = ""
+		var price := s.slice_overwrite_price(0)
+		tile.with_price(price)
+		tile.tooltip_text = UiTip.fold(tr("Overwrite a slot of your tower with this slice. Price: %s Cycles (you have %d).\n") % [tile.price_words(), s.run.cycles] + words
+			+ "\n" + drag_tip("slice"))
+		tile.with_buy(TextDb.mark("BUY"))
+		FocusTip.attach(tile)
+		_shop_info_on(tile, info_text, "%s  %s" % [title, words])
+		var si := i
+		tile.pressed.connect(func() -> void: open_overwrite(si))
+	tile.on_shelf(ShopItem.Shelf.SLICE, ts, sd.kind)
+	wheel.add_item(tile, j, count)
+
+
+## v2 port S7: the tower slot to overwrite, as a list of buttons (the v1 spinner viewer shows the wheel, not the tower).
+func _open_waves_overwrite(s: NetrunSession, stock_index: int) -> void:
+	var rules := _waves_view_rules(s)
+	var new_kind := StringName(String(s.run.shop["slices"][stock_index]))
+	var price := s.slice_overwrite_price(0)
+	var view := Control.new()
+	view.name = "WavesOverwriteView"
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view.mouse_filter = Control.MOUSE_FILTER_STOP
+	view.add_child(GlassScrim.full_screen())
+	TextDb.shown_as_given(view)
+	var window := CrtWindow.new(tr("UPGRADE A SLICE // INSTALL %s // %d CYCLES") % [WavesHand.slice_name(new_kind).to_upper(), price], Palette.CELL_ACID)
+	window.position = Vector2(190.0, SubtitleStrip.top_below(70.0))
+	view.add_child(window)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	window.body.add_child(col)
+	var tower := s.run.operative.waves_tower
+	var first: Button = null
+	for k in tower.size():
+		var b := Button.new()
+		b.name = "Slot%d" % k
+		b.text = tr("Slot %d: %s  %s") % [k + 1, WavesHand.slice_name(tower[k]), WavesHand.slice_text(rules.slice(tower[k]))]
+		b.disabled = s.run.cycles < price
+		var slot := k
+		b.pressed.connect(func() -> void:
+			view.queue_free()
+			overwrite_slice(slot, stock_index))
+		col.add_child(b)
+		if first == null:
+			first = b
+	var close := Button.new()
+	close.name = "Close"
+	close.text = tr("Close")
+	close.pressed.connect(func() -> void: view.queue_free())
+	col.add_child(close)
+	_open_modal(view)
+	UiFocus.focus_first.call_deferred(view)
+
+
 ## Opens a modal viewer over the netrun screen. The viewers hold focus themselves
 ## (UiFocus.hold: the D-pad and A can't reach the Mainframe behind them; focus returns to the
 ## tile that opened them on close).
@@ -5278,7 +5388,8 @@ func _open_modal(view: Control) -> void:
 func open_remove() -> void:
 	var s := RunManager.netrun
 	var deck: Array[StringName] = s.run.operative.waves_deck if s.is_waves() else s.run.operative.deck  # S5: the deck the removal acts on
-	var view := DeckView.new(deck, s.lookup, tr("RECYCLE BIN // REMOVE A CARD // %d CYCLES") % s.card_removal_price(), TextDb.mark("REMOVE"))
+	var view := DeckView.new(deck, s.lookup, tr("RECYCLE BIN // REMOVE A CARD // %d CYCLES") % s.card_removal_price(), TextDb.mark("REMOVE"),
+		_waves_view_rules(s) if s.is_waves() else null)
 	view.card_picked.connect(remove_card)
 	_open_modal(view)
 	# ANIM-4b: the cards drag onto the SHRED tile (select + REMOVE stays).
@@ -5288,6 +5399,9 @@ func open_remove() -> void:
 ## Spinner viewer in pick mode: the chosen slot is overwritten with stock slice `stock_index`.
 func open_overwrite(stock_index: int) -> void:
 	var s := RunManager.netrun
+	if s.is_waves():
+		_open_waves_overwrite(s, stock_index)
+		return
 	var sd := s.lookup.get_content(StringName(String(s.run.shop["slices"][stock_index]))) as SliceData
 	var name_text := "%s %d" % [tr(String(Palette.SLICE_NAMES.get(sd.slice_type, "?"))), sd.base_output] if sd != null else "?"
 	# The price depends on the slot (the NULL slot costs more): the view shows the picked

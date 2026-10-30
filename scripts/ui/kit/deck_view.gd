@@ -11,6 +11,8 @@ signal closed
 
 var deck: Array[StringName] = []
 var lookup: ContentLookup
+## v2 port S7: the rules of a Waves run; the deck then holds Waves card kinds (set by `_init`).
+var waves: WavesRules = null
 var action: String = ""
 var selected: int = -1
 var window: TerminalWindow
@@ -48,9 +50,10 @@ const TITLE_SLACK: float = 2.0
 const ROW_TOLERANCE: float = 0.5
 
 
-func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String = "DECK", p_action: String = "") -> void:
+func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String = "DECK", p_action: String = "", p_waves: WavesRules = null) -> void:
 	deck = p_deck
 	lookup = p_lookup
+	waves = p_waves
 	action = p_action
 	name = "DeckView"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -108,9 +111,12 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 	_card_scale = ds
 	grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	for i in deck.size():
-		var card := lookup.get_content(deck[i]) as CardData
-		var sticker := ZineCard.new(TextDb.t(card, "display_name") if card != null else String(deck[i]), card.ram_cost if card != null else 0,
-			FaceText.card_text(card) if card != null else "", i).scaled(ds).with_card(card)
+		var wc: WavesCardData = waves.card(deck[i]) if waves != null else null
+		var card := lookup.get_content(deck[i]) as CardData if waves == null else null
+		var sticker := ZineCard.new(WavesHand.card_name(deck[i]) if wc != null else (TextDb.t(card, "display_name") if card != null else String(deck[i])),
+			wc.ram if wc != null else (card.ram_cost if card != null else 0), WavesHand.effect_text(wc, deck[i]) if wc != null else (FaceText.card_text(card) if card != null else ""), i).scaled(ds)
+		if card != null:
+			sticker.with_card(card)
 		sticker.fit_whole = true  # S-CARDFACE: the whole text on the face
 		sticker.hotkey = ""
 		var index := i
@@ -121,7 +127,7 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 			if ev.is_action_pressed(&"inspect"):
 				open_card(index)
 				sticker.accept_event())
-		sticker.tooltip_text = UiTip.fold(Codex.describe(card)) if card != null else ""
+		sticker.tooltip_text = UiTip.fold(Codex.describe(card)) if card != null else (WavesHand.effect_text(wc, deck[i]) if wc != null else "")
 		grid.add_child(sticker)
 		_cards.append(sticker)
 	var bottom := HBoxContainer.new()
@@ -342,7 +348,8 @@ func close() -> void:
 func open_card(index: int) -> void:
 	if _popup != null and is_instance_valid(_popup):
 		_popup.queue_free()
-	var card := lookup.get_content(deck[index]) as CardData
+	var card := lookup.get_content(deck[index]) as CardData if waves == null else null
+	var wc: WavesCardData = waves.card(deck[index]) if waves != null else null
 	var pop := TerminalWindow.new(tr("CARD DETAIL"), Palette.CELL_ACID)
 	pop.name = "CardDetail"
 	# S-CARDFACE (DECK-02, the art pass build's detail): the card at twice the hand's size, its face
@@ -350,8 +357,8 @@ func open_card(index: int) -> void:
 	# when they outgrow the screen.
 	var s := Settings.text_scale
 	var notes_h := ZineCard.STICKER_SIZE.y * InspectPopup.DETAIL_CARD
-	pop.body.add_child(InspectPopup.card_detail(card, TextDb.t(card, "display_name") if card != null else String(deck[index]),
-		FaceText.card_text(card) if card != null else "", s, notes_h))
+	pop.body.add_child(InspectPopup.card_detail(card, WavesHand.card_name(deck[index]) if wc != null else (TextDb.t(card, "display_name") if card != null else String(deck[index])),
+		WavesHand.effect_text(wc, deck[index]) if wc != null else (FaceText.card_text(card) if card != null else ""), s, notes_h))
 	var close_btn := Button.new()
 	close_btn.name = "Close"
 	close_btn.text = tr("Close")

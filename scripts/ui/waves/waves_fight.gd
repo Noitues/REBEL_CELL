@@ -35,6 +35,8 @@ var armed_actions: Array[WavesAction] = []
 var focus: int = -1
 ## The chosen END TURN soak and SET (-1 = printed).
 var end_soak: PackedInt32Array = PackedInt32Array()
+## S7: the keys that pick SET value 0 / 1 / 2 of config set_steps.
+const SET_KEYS: Array[int] = [KEY_Q, KEY_W, KEY_E]
 var end_set: int = -1
 
 var _targets_box: HFlowContainer
@@ -309,7 +311,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if session == null or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var k: int = event.keycode
-	if k >= KEY_1 and k <= KEY_9:
+	var set_index := SET_KEYS.find(k)
+	if event.shift_pressed and k >= KEY_1 and k < KEY_1 + session.state.tower.size():
+		_toggle_soak(k - KEY_1)  # S7 (coordinator call): Shift+1..6 toggles soak on tower slice 1..6
+	elif set_index >= 0:
+		key_set(set_index)  # S7: Q / W / E set next turn's step
+	elif k >= KEY_1 and k <= KEY_9:
 		arm_card(k - KEY_1)
 	elif k == KEY_SPACE:
 		end_turn()
@@ -364,6 +371,17 @@ func _on_card_hovered(index: int) -> void:
 		if a.card == kind:
 			acts.append(a)
 	_set_hover_action(acts[0] if acts.size() == 1 else null)
+
+
+## S7 (coordinator call, GDD 9.5 keyboard path): Q / W / E pick SET value `index` of config set_steps (+0 / +1 / +2) for
+## next turn's step; pressing the current one again, or the printed value, returns to printed.
+func key_set(index: int) -> void:
+	var vals := rules.config.set_steps
+	if index < 0 or index >= vals.size():
+		return
+	var v := vals[index]
+	var legal := WavesResolver.set_choices(session.state, rules).has(v)
+	_on_set_picked(-1 if end_set == v or not legal else v)
 
 
 func _on_set_picked(value: int) -> void:
@@ -657,7 +675,7 @@ func _unit_info(uid: int) -> String:
 
 func _slice_info(i: int) -> String:
 	var sl := session.state.tower[i]
-	var line := "%s  %s %d/%d" % [String(sl.kind), tr("HP"), sl.hp, sl.max_hp]
+	var line := "%s  %s %d/%d  [%s]" % [String(sl.kind), tr("HP"), sl.hp, sl.max_hp, tr("Shift+%d: soak") % (i + 1)]
 	if sl.glitched:
 		line += "  " + tr("glitched")
 	return line

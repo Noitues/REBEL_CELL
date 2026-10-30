@@ -1056,6 +1056,7 @@ func new_in_slot(slot: String) -> void:
 		return
 	RunManager.save_slot = slot
 	RunManager.reset()
+	RunManager.next_campaign_model = NetrunWaves.MODEL_WAVES  # v2 port S7: the title's New campaign is a v2 campaign
 	# D-UX5: building the HQ takes about a second; say so at once, and let the overlay draw before the scene loads.
 	show_loading()
 	await get_tree().process_frame

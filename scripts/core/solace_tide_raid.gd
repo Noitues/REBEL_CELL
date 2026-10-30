@@ -168,4 +168,5 @@ func resolve() -> Array[Dictionary]:
 			"text": "Clean defense: +%d Schematics." % (ns.schematics - schem_before)})
 	else:
 		campaign.raids_lost += 1
+	events.append_array(CampaignRules.close_posts(campaign, clean and ns.lost == SolaceTideState.LOST_NONE))
 	return events

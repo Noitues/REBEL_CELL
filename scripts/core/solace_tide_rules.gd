@@ -115,6 +115,8 @@ class Ctx extends RefCounted:
 	var n_known: int = 0
 	## Per known beam, its SHIFT bend targets.
 	var nbrs: Array = []
+	## v2 port S7: card id -> shield beams after a block (SolaceTideState.shield_beams; the upgraded station card).
+	var shield_beams: Dictionary = {}
 
 
 # ------------------------------------------------------------------------------------------------ small rules
@@ -425,6 +427,7 @@ static func make_ctx(board: SolaceTideBoard, st: SolaceTideState, cfg: CampaignC
 	ctx.n_known = mini(known_count(st.heat, cfg), (draw["known"] as Array).size())
 	for c in st.deck:
 		ctx.cards[String(c[0])] = [String(c[1]), String(c[2])]
+	ctx.shield_beams = st.shield_beams.duplicate()
 	var on_lines := {}
 	var lines: Array = []
 	lines.append_array((draw["known"] as Array).slice(0, ctx.n_known))
@@ -666,7 +669,7 @@ static func scan(ctx: Ctx, sw: Sweep, ln: Dictionary) -> void:
 		if sentry_type(ctx, sw, cell) == ln["type"] and not sw.used.has(cell):
 			sw.used[cell] = true
 			if ctx.cfg.solace_tide_sentry_shields:
-				sw.shl[cell] = ctx.cfg.solace_tide_sentry_shield_beams
+				sw.shl[cell] = int(ctx.shield_beams.get(String(sw.sent.get(cell, "")), ctx.cfg.solace_tide_sentry_shield_beams))
 			sw.trace.append([sw.beam, String(cell), "block"])
 			return
 		if int(sw.shl.get(cell, 0)) > 0:

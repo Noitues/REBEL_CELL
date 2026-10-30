@@ -17,6 +17,13 @@ const RUN_IN_PROGRESS := "A run is already in progress: finish it first." # TR
 ## `ice_level` applies the ICE ladder from the start (HEAT_OBJECTIVE_SITES switches off
 ## that many Heat-objective Sites, the last by id); `home_variant` (GDD 3.1) adds its
 ## internal nodes' integrity, asset slots and built-in defenses to the home server.
+## v2 port S7 (GDD 5.3): the rank-up rewards an operative picks from at each rank of config rank_pick_ranks.
+const RANK_PICK_SOCKET := &"socket"
+const RANK_PICK_REFIT := &"refit"
+const RANK_PICK_GUARD := &"guard2"
+const RANK_PICKS: Array[StringName] = [RANK_PICK_SOCKET, RANK_PICK_REFIT, RANK_PICK_GUARD]
+
+
 static func new_campaign(corp: CorporationData, config: CampaignConfigData, lookup: ContentLookup, campaign_seed: int, class_data: ClassData, home_node: NetworkNodeData, ice_level: int = 0, home_variant: HomeServerVariantData = null) -> CampaignState:
 	var c := CampaignState.new()
 	c.corporation_id = corp.id
@@ -234,6 +241,9 @@ static func launch_error(campaign: CampaignState, corp: CorporationData, config:
 		return RUN_IN_PROGRESS
 	if op == null or not op.alive:
 		return "That operative is not available."
+	var busy := busy_error(campaign, op)
+	if busy != "":
+		return busy
 	var allowed := is_patrol(campaign, site)
 	for s in launchable_sites(campaign, corp, config):
 		if s.id == site.id:
@@ -251,6 +261,27 @@ static func launch_error(campaign: CampaignState, corp: CorporationData, config:
 	if site.tier > max_tier_for(op, class_data):
 		return "%s is Rank %d: Tier %d needs a higher Rank." % [op.name, op.rank, site.tier]
 	return ""
+
+
+## v2 port S7 (GDD 5.4): why `op` cannot run a netrun now ("" when it can): on post until the next raid closes, or
+## wounded (sits out the next netrun). v1 campaigns have neither.
+static func busy_error(campaign: CampaignState, op: OperativeState) -> String:
+	if not campaign.is_v2() or op == null:
+		return ""
+	if op.on_post:
+		return "%s is on post until the next raid closes." % op.name
+	if op.wounded:
+		return "%s is wounded and sits out this netrun." % op.name
+	return ""
+
+
+## v2 port S7: the living operatives who may launch a netrun now (not on post, not wounded), roster order.
+static func ready_operatives(campaign: CampaignState) -> Array[OperativeState]:
+	var out: Array[OperativeState] = []
+	for o in campaign.living_operatives():
+		if busy_error(campaign, o) == "":
+			out.append(o)
+	return out
 
 
 ## W3-HQ C6: true when at least one living operative may launch at `site` (JACK IN is enabled
@@ -845,8 +876,11 @@ static func available_classes(profile: ProfileState, lookup: ContentLookup) -> A
 
 ## Rookie price: rookie_cost, or emergency_rookie_cost when no operative is alive (the
 ## campaign can't stall with an empty roster and too few Schematics).
+## v2 port S7: in a v2 campaign the emergency price also holds when every living operative is on post or wounded (no
+## netrun could run, and a post only ends with a raid that needs a netrun: the campaign would stall).
 static func rookie_price(campaign: CampaignState, config: CampaignConfigData) -> int:
-	return mini(config.rookie_cost, config.emergency_rookie_cost) if campaign.living_operatives().is_empty() else config.rookie_cost
+	var stalled := campaign.living_operatives().is_empty() or (campaign.is_v2() and ready_operatives(campaign).is_empty())
+	return mini(config.rookie_cost, config.emergency_rookie_cost) if stalled else config.rookie_cost
 
 
 static func recruit(campaign: CampaignState, config: CampaignConfigData, class_data: ClassData) -> Array[Dictionary]:
@@ -878,8 +912,17 @@ static func station(campaign: CampaignState, lookup: ContentLookup, op_id: Strin
 	if campaign.grid.stationed_on(site_id) != &"" and campaign.grid.stationed_on(site_id) != op_id:
 		events.append({"type": "refused", "text": "%s is already occupied." % site_id})
 		return events
+	var locked := recall_error(campaign, op_id)
+	if locked != "" and stationed_site(campaign, op_id) != site_id:
+		events.append({"type": "refused", "text": locked})
+		return events
+	if campaign.is_v2() and op.wounded:
+		events.append({"type": "refused", "text": "%s is wounded and sits out until the next netrun closes." % op.name})
+		return events
 	recall(campaign, op_id)
 	campaign.grid.site(site_id)["stationed"] = String(op_id)
+	if campaign.is_v2():
+		op.on_post = true  # GDD 5.4: on post until the next raid closes
 	events.append({"type": "stationed", "operative": op_id, "site": site_id, "text": "%s is stationed on %s." % [op.name, site_id]})
 	return events
 
@@ -926,12 +969,100 @@ static func ring_segment_options(op: OperativeState, cls: ClassData) -> Array[St
 	return out
 
 
+## v2 port S7 (GDD 5.4): why `op_id` cannot leave its post now ("" when it can): on post until the next raid closes.
+static func recall_error(campaign: CampaignState, op_id: StringName) -> String:
+	var op := campaign.get_operative(op_id)
+	if campaign.is_v2() and op != null and op.alive and op.on_post:
+		return "%s is on post until the next raid closes." % op.name
+	return ""
+
+
+## Takes `op_id` off its post. v2: refused (nothing changes) while it is on post (`recall_error`).
 static func recall(campaign: CampaignState, op_id: StringName) -> void:
 	if campaign.grid == null:  # a netrun-only campaign has no Grid
+		return
+	if recall_error(campaign, op_id) != "":
 		return
 	for id in campaign.grid.sites:
 		if campaign.grid.site(id).get("stationed", "") == String(op_id):
 			campaign.grid.site(id)["stationed"] = ""
+
+
+## v2 port S7 (GDD 5.4): a raid closed: on a clean defense every operative still stationed gains +1 Rank, and every post
+## ends (a stationed operative may now be recalled; it stays stationed until moved). v1 campaigns: nothing. Returns events.
+static func close_posts(campaign: CampaignState, clean: bool) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if not campaign.is_v2():
+		return events
+	for o in campaign.living_operatives():
+		if clean and stationed_site(campaign, o.id) != &"":
+			o.rank += 1
+			events.append({"type": "rank_up", "operative": o.id, "rank": o.rank,
+				"text": "Clean defense on post: %s is now Rank %d." % [o.name, o.rank]})
+		o.on_post = false
+	return events
+
+
+## v2 port S7 (GDD 5.3): how many rank-up picks `op` is owed (the ranks of config rank_pick_ranks reached, less the picks
+## made). Always 0 in a v1 campaign.
+static func rank_picks_due(campaign: CampaignState, config: CampaignConfigData, op: OperativeState) -> int:
+	if not campaign.is_v2() or op == null or not op.alive:
+		return 0
+	var reached := 0
+	for r in config.rank_pick_ranks:
+		if op.rank >= r:
+			reached += 1
+	return maxi(0, reached - op.rank_picks.size())
+
+
+## The first living operative owed a rank-up pick (roster order), else null: the HQ shows its pick screen.
+static func rank_pick_operative(campaign: CampaignState, config: CampaignConfigData) -> OperativeState:
+	for o in campaign.living_operatives():
+		if rank_picks_due(campaign, config, o) > 0:
+			return o
+	return null
+
+
+## The picks `op` may take now (RANK_PICKS order): the socket always; the refit while its Waves tower still has a
+## `rank_refit_from` slice; the 2-beam station card once. [] when no pick is owed.
+static func rank_pick_options(campaign: CampaignState, config: CampaignConfigData, op: OperativeState) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if rank_picks_due(campaign, config, op) <= 0:
+		return out
+	out.append(RANK_PICK_SOCKET)
+	var tower := op.waves_tower if not op.waves_tower.is_empty() else _class_tower(config)
+	if tower.has(config.rank_refit_from):
+		out.append(RANK_PICK_REFIT)
+	if not op.rank_picks.has(RANK_PICK_GUARD):
+		out.append(RANK_PICK_GUARD)
+	return out
+
+
+static func _class_tower(config: CampaignConfigData) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var cls := NetrunWaves.load_class(config)
+	if cls != null:
+		for s in cls.tower:
+			out.append(s.kind)
+	return out
+
+
+## Takes the rank-up pick `pick` for `op_id` (GDD 5.3): SOCKET is capacity only (a second chip on a slice; no Waves chips
+## ship yet); REFIT turns the first `rank_refit_from` slice of the Waves tower into `rank_refit_to`; GUARD makes the
+## station card's sentry shield its Site for `rank_guard_shield_beams` beams. Returns events.
+static func take_rank_pick(campaign: CampaignState, config: CampaignConfigData, op_id: StringName, pick: StringName) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var op := campaign.get_operative(op_id)
+	if op == null or not rank_pick_options(campaign, config, op).has(pick):
+		events.append({"type": "refused", "text": "No such rank-up pick now."})
+		return events
+	if pick == RANK_PICK_REFIT:
+		NetrunWaves.init_operative(op, NetrunWaves.load_class(config))
+		op.waves_tower[op.waves_tower.find(config.rank_refit_from)] = config.rank_refit_to
+	op.rank_picks.append(pick)
+	events.append({"type": "rank_pick", "operative": op_id, "pick": pick,
+		"text": "%s takes the Rank %d reward: %s." % [op.name, op.rank, String(pick)]})
+	return events
 
 
 static func stationed_site(campaign: CampaignState, op_id: StringName) -> StringName:

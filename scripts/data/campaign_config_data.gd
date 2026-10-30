@@ -1203,6 +1203,21 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## GDD 4.2: the typed defense cards an Elite / layer-4 Rack choice offers, one asset per type (D GUARD, N JAM, E SHIFT).
 @export var defense_card_choice_assets: PackedStringArray = PackedStringArray(["flak_array", "ice_lock", "decoy"])
 
+@export_group("Game v2 HQ loop (S7)")
+## v2 port S7 (coordinator call for V1): a v2 campaign's first raid is a story raid, queued when this many netruns have
+## closed with no raid fought yet (at `solace_tide_story_band`); later raids follow the cadence. 0 = off.
+@export var story_raid_after_netruns: int = 1
+## GDD 5.3: the Ranks at which the operative picks a rank-up reward (socket / refit / 2-beam station card).
+@export var rank_pick_ranks: PackedInt32Array = PackedInt32Array([2, 3])
+## GDD 5.3: the refit pick turns the first `rank_refit_from` slice of the Waves tower into `rank_refit_to` (SHIELD -> BULWARK).
+@export var rank_refit_from: StringName = &"shield"
+@export var rank_refit_to: StringName = &"bulwark"
+## GDD 5.3: the upgraded station card's sentry shields its Site for this many beams after it blocks (a plain one:
+## `solace_tide_sentry_shield_beams`).
+@export var rank_guard_shield_beams: int = 2
+## GDD 4.3: DOSEs the operative may carry from the defense deck into a netrun at launch.
+@export var dose_carry_max: int = 2
+
 
 func _validate_v2_keys(errors: PackedStringArray) -> void:
 	if tide_raid_heat_step < 1 or tide_raid_backstop_netruns < 1 or major_rearm_drop < 1:
@@ -1227,3 +1242,10 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
 	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:
 		errors.append("final_rack_danger_cuts needs 2 ascending entries (low / mid).")
+	if story_raid_after_netruns < 0 or rank_guard_shield_beams < 1 or dose_carry_max < 0:
+		errors.append("story_raid_after_netruns and dose_carry_max must be >= 0, rank_guard_shield_beams >= 1.")
+	for r in rank_pick_ranks:
+		if r < 1:
+			errors.append("rank_pick_ranks entries must be >= 1.")
+	if rank_refit_from == &"" or rank_refit_to == &"":
+		errors.append("rank_refit_from and rank_refit_to must be slice kinds.")

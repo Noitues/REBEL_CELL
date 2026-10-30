@@ -164,6 +164,10 @@ func _ready() -> void:
 		RunManager.save_slot = "demo"
 		show_start()
 		return
+	for a in args:
+		if a.begins_with("--demo-v2="):
+			_demo_v2(a.trim_prefix("--demo-v2="))  # v2 port S7: a v2 campaign's screens for the capture sheets
+			return
 	if args.has("--demo-hq") or args.has("--demo-grid") or args.has("--demo-raid") or args.has("--demo-playout"):
 		# Dev shortcut for screenshots: godot --path . -- --demo-grid (own save slot)
 		RunManager.save_slot = "demo"
@@ -231,6 +235,48 @@ func _ready() -> void:
 		show_end()
 	elif not RunManager.open_due_venue_event():  # EV-02 hosts: an HQ_VIEW event owed after a netrun waits here
 		show_hq()
+
+
+## v2 port S7 capture shortcut (`--demo-v2=hq|raid`): a fresh v2 campaign (Waves fights), its HQ, or the story raid's PLAN
+## beat on the tide screen (a few claimed districts, the story raid pending). The Waves route and fight are the netrun
+## scene's own (`--demo-run --demo-v2`, with `--demo-combat` for the fight). Own save slot.
+const DEMO_V2_FRAMES := 60
+
+
+func _demo_v2(kind: String) -> void:
+	RunManager.save_slot = "demo"
+	RunManager.next_campaign_model = &"waves"
+	new_campaign(1)
+	if kind != "raid":
+		return
+	var c := RunManager.campaign
+	var corp := RunManager.corporation
+	var cfg := RunManager.config()
+	var ring: Array[StringName] = []
+	for l in corp.city_grid.get_site(corp.city_grid.home_site_id).links:
+		ring.append(l)
+	IdSort.sort_ids(ring)
+	for id in ring.slice(0, 3):
+		var run := RunState.new()
+		run.site_id = id
+		CampaignRules.on_run_completed(c, corp, cfg, run)
+		CampaignRules.claim(c, corp, cfg, RunManager.lookup(), id, &"relay")
+	c.pending_raids.clear()
+	# the story raid, as SolaceTideCampaign queues it after the first netruns (demo only: the capture needs it at once)
+	c.pending_raids.append({"raid_id": "raid_claim", "source": RC.RaidTriggerSource.STORY, "site_id": "", "corporation": String(c.corporation_id),
+		"model": "tide", "cadence": SolaceTideCampaign.REASON_STORY})
+	show_hq()
+	MotionDemo.after_frames(self, DEMO_V2_FRAMES, _demo_tide_to_plan)
+
+
+## Steps the tide screen from DECAY / DRAW on to the PLAN beat (capture only).
+func _demo_tide_to_plan() -> void:
+	if tide_screen == null or not is_instance_valid(tide_screen):
+		return
+	var tries := 0
+	while tide_screen.flow.phase != TideRaidFlow.Phase.PLAN and tries < 4:
+		tide_screen.cont()
+		tries += 1
 
 
 # --- Public API (buttons and the integration tests) ---------------------------------------
@@ -847,7 +893,7 @@ func drop_error(payload: Dictionary, target: Dictionary) -> String:
 			var op := c.get_operative(payload["op"])
 			if CampaignRules.stationed_site(c, payload["op"]) == &"":
 				return tr("%s is at HQ already.") % (op.name if op != null else String(payload["op"]))
-			return ""
+			return CampaignRules.recall_error(c, payload["op"])
 		["crew", "jack"]:
 			# ANIM-R1 (designer ruling 2026-09-27): a chip on JACK IN only picks who runs
 			# it; the operative's own eligibility, not whether a run could start now.
@@ -1886,6 +1932,10 @@ func _build_hq_page(page_name: String) -> void:
 	if tide_raid_pending():  # Phase 3: a Solace raid is played on its own screen
 		show_tide_raid()
 		return
+	# v2 port S7 (GDD 5.3): a rank-up pick is owed: its page comes before the HQ.
+	if page_name == "hq" and RunManager.campaign.is_v2() and CampaignRules.rank_pick_operative(RunManager.campaign, RunManager.config()) != null:
+		show_rank_pick()
+		return
 	# CITY-A2 r2: the city takes the campaign's city seed before the page lays out and fits on it (the poll would switch
 	# it a moment later: the Sites' lots, and so the fit, moved under a framing that should hold).
 	if wireframe != null and wireframe.city != null:
@@ -2284,6 +2334,116 @@ func open_hand(tab: int) -> void:
 	show_hq()
 
 
+## v2 port S7 (GDD 7.4): the DOSEs the next netrun carries from the defense deck: held, and a 0..min(carry max, held)
+## choice that sets `RunManager.launch_doses`. Null when the campaign is not v2 or no DOSE is held.
+func _dose_row(c: CampaignState) -> Control:
+	if not c.is_v2() or not SolaceTideCampaign.active(c):
+		return null
+	var held: int = c.corp_theme.solace.tide.dose_cards().size()
+	var top := mini(RunManager.config().dose_carry_max, held)
+	if held <= 0 or top <= 0:
+		RunManager.launch_doses = 0
+		return null
+	RunManager.launch_doses = clampi(RunManager.launch_doses, 0, top)
+	var row := HBoxContainer.new()
+	row.name = "DoseCarry"
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 6)
+	var word := _label(tr("DOSE: %d held, carry") % held)
+	word.name = "DoseHeld"
+	word.add_theme_color_override(&"font_color", HudSkin.TERMINAL_TEXT)
+	row.add_child(word)
+	var count := _label(str(RunManager.launch_doses))
+	count.name = "DoseCount"
+	var less := _button("-", Callable())
+	var more := _button("+", Callable())
+	less.name = "DoseLess"
+	more.name = "DoseMore"
+	var sync := func() -> void:
+		count.text = str(RunManager.launch_doses)
+		less.disabled = RunManager.launch_doses <= 0
+		more.disabled = RunManager.launch_doses >= top
+	less.pressed.connect(func() -> void:
+		RunManager.launch_doses = maxi(0, RunManager.launch_doses - 1)
+		sync.call())
+	more.pressed.connect(func() -> void:
+		RunManager.launch_doses = mini(top, RunManager.launch_doses + 1)
+		sync.call())
+	less.tooltip_text = UiTip.fold(tr("Carry one DOSE fewer into the next netrun."))
+	more.tooltip_text = UiTip.fold(tr("Carry one more DOSE from the defense deck into the next netrun (at most %d).") % top)
+	row.add_child(less)
+	row.add_child(count)
+	row.add_child(more)
+	sync.call()
+	return row
+
+
+## v2 port S7 (GDD 5.3): the rank-up pick page. The operative who is owed a pick chooses SOCKET, REFIT or GUARD on
+## reward stickers; a press takes the pick (`CampaignRules.take_rank_pick`), autosaves and returns to the HQ (or the
+## next owed pick).
+func show_rank_pick() -> void:
+	var c := RunManager.campaign
+	var cfg := RunManager.config()
+	var op := CampaignRules.rank_pick_operative(c, cfg)
+	if op == null:
+		show_hq()
+		return
+	var options := CampaignRules.rank_pick_options(c, cfg, op)
+	var ts := Settings.text_scale
+	var page := VBoxContainer.new()
+	page.name = "RankPickPage"
+	page.alignment = BoxContainer.ALIGNMENT_CENTER
+	page.add_theme_constant_override("separation", 14)
+	var title := _label(tr("RANK %d // %s // CHOOSE A REWARD") % [op.rank, op.name.to_upper()])
+	title.name = "RankPickTitle"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page.add_child(title)
+	var row := HBoxContainer.new()
+	row.name = "RankPickRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	page.add_child(row)
+	var first: Control = null
+	for i in options.size():
+		var pick := options[i]
+		var sticker := ZineCard.new(tr(String(RANK_PICK_NAMES.get(pick, String(pick)))), -1, _rank_pick_text(pick, cfg), i).scaled(ts)
+		sticker.name = "RankPick_%s" % pick
+		sticker.fit_whole = true
+		sticker.hotkey = ""
+		sticker.custom_minimum_size = RANK_PICK_CARD * ts
+		sticker.tooltip_text = UiTip.fold(_rank_pick_text(pick, cfg))
+		sticker.pressed.connect(take_rank_pick.bind(op.id, pick))
+		row.add_child(sticker)
+		if first == null:
+			first = sticker
+	_set_panel(page, "rank_pick")
+	if first != null:
+		UiFocus.focus_first.call_deferred(page)
+
+
+## The rank-up picks' sticker names and the words under them (a translation key each).
+const RANK_PICK_NAMES := {&"socket": "SOCKET", &"refit": "REFIT", &"guard2": "GUARD"} # TR
+const RANK_PICK_CARD := Vector2(210, 260)
+
+
+func _rank_pick_text(pick: StringName, cfg: CampaignConfigData) -> String:
+	match pick:
+		CampaignRules.RANK_PICK_SOCKET:
+			return tr("an extra Firmware socket (capacity)")
+		CampaignRules.RANK_PICK_REFIT:
+			return tr("%s -> %s, +1 block") % [WavesHand.slice_name(cfg.rank_refit_from).to_upper(), WavesHand.slice_name(cfg.rank_refit_to).to_upper()]
+		CampaignRules.RANK_PICK_GUARD:
+			return tr("your station card shields its Site for %d beams") % cfg.rank_guard_shield_beams
+	return ""
+
+
+## A rank-up pick pressed: the rules take it, the campaign saves, the HQ shows (or the next owed pick).
+func take_rank_pick(operative_id: StringName, pick: StringName) -> void:
+	_report(CampaignRules.take_rank_pick(RunManager.campaign, RunManager.config(), operative_id, pick))
+	RunManager.autosave()
+	show_hq()
+
+
 ## HQ-B: the crew as cards in roster order, the flatlined last (Q12); the runner's card is
 ## lifted; a card that can't run the selected Site is greyed with the rule's reason. A press
 ## picks the runner (VIEW LOADOUT and DAEMONS follow); a drag stations them on one of your
@@ -2312,6 +2472,12 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 		if not op.alive:
 			card.status = tr(CrewHandCard.FLATLINED)
 			card.status_color = Palette.TEXT_MID
+		elif c.is_v2() and op.on_post:
+			card.status = tr(ON_POST_WORD)  # v2 port S7: on post until the next raid closes
+			card.status_color = Palette.RESIST_GOLD
+		elif c.is_v2() and op.wounded:
+			card.status = tr(WOUNDED_WORD)  # v2 port S7: sits out the next netrun
+			card.status_color = Palette.END_STAMP_RED
 		elif where != &"":
 			card.status = tr(CrewHandCard.ON_SITE) % site_name(where).to_upper()
 			card.status_color = PaletteSkins.chrome(Palette.NET_CYAN)
@@ -2344,6 +2510,10 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 			recall_chip.size_flags_vertical = Control.SIZE_SHRINK_END
 			recall_chip.set_meta(HandPager.GLUE, true)  # 12Q-HQ: on its card's page
 			recall_chip.tooltip_text = UiTip.fold(tr("Bring %s back from %s.") % [op.name, site_name(where)])
+			var no_recall := CampaignRules.recall_error(c, oid)
+			if no_recall != "":
+				recall_chip.disabled = true  # v2 port S7: on post, the rules refuse the recall
+				recall_chip.tooltip_text = UiTip.fold(no_recall)
 			recall_chip.pressed.connect(recall.bind(oid))
 			cards.add_child(recall_chip)
 
@@ -2367,6 +2537,9 @@ func _fill_recover_cards(cards: HBoxContainer) -> void:
 
 
 const RECOVER_FREE := "FREE" # TR
+## v2 port S7: a crew card's status chip for an operative on post / wounded (CampaignRules.busy_error says why in full).
+const ON_POST_WORD := "ON POST" # TR
+const WOUNDED_WORD := "WOUNDED" # TR
 const RECOVER_TIP := "Every operative is flatlined. Press to hire a %s rookie (%s); then JACK IN." # TR
 
 
@@ -2596,6 +2769,10 @@ func _verb_slot(site: SiteData, launchable: Array[SiteData], raid_mode: bool = f
 		slot.add_child(tag)
 	if verb != VERB_JACK_IN:
 		return slot
+	if not resume:
+		var doses := _dose_row(c)
+		if doses != null:
+			slot.add_child(doses)
 	var word := Label.new()
 	word.name = "SystemWord"
 	word.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -4239,6 +4416,10 @@ func _site_card(site: SiteData, launchable: Array[SiteData], living: Array[Opera
 			var rb := _button(tr("Recall %s") % who.name, func() -> void: recall(oid))
 			rb.name = "RecallHere"
 			_add_tip(row, rb, tr("Bring %s back from %s.") % [who.name, site_name(site.id)])
+			var no_recall := CampaignRules.recall_error(c, oid)
+			if no_recall != "":
+				rb.disabled = true  # v2 port S7
+				rb.tooltip_text = UiTip.fold(no_recall)
 		elif node_data != null and node_data.station_slots > 0 and c.grid.stationed_on(site.id) == &"":
 			var oid := who.id
 			var sid := site.id
@@ -5235,6 +5416,10 @@ func _station_crew_button() -> Button:
 		b = _crt_line(tr(RECALL_LINE) % who.name.to_upper(), func() -> void: recall(oid))
 		b.name = "RecallCrew"
 		b.tooltip_text = UiTip.fold(tr("Bring %s back from %s.") % [who.name, site_name(sid)])
+		var no_recall := CampaignRules.recall_error(c, oid)
+		if no_recall != "":
+			b.disabled = true  # v2 port S7
+			b.tooltip_text = UiTip.fold(no_recall)
 		return b
 	var node_data := RunManager.lookup().get_content(c.grid.node_type_of(sid)) as NetworkNodeData
 	if node_data == null or node_data.station_slots <= 0 or (c.grid.stationed_on(sid) != &"" and c.grid.stationed_on(sid) != oid):
@@ -7516,6 +7701,10 @@ func selected_op() -> OperativeState:
 	for op in living:
 		if op.id == selected_operative:
 			return op
+	# v2 port S7: the default runner is a ready operative (not on post, not wounded)
+	var ready := CampaignRules.ready_operatives(c)
+	if not ready.is_empty():
+		return ready[0]
 	return living[0] if not living.is_empty() else null
 
 

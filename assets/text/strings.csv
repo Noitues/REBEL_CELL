@@ -4014,3 +4014,28 @@ NETRUN // LEFT EARLY,NETRUN // LEFT EARLY
 BEST LINE,BEST LINE
 "BEST: %s (takes %d, deals %d)","BEST: %s (takes %d, deals %d)"
 END TURN,END TURN
+ON POST,ON POST
+WOUNDED,WOUNDED
+"DOSE: %d held, carry","DOSE: %d held, carry"
+Carry one DOSE fewer into the next netrun.,Carry one DOSE fewer into the next netrun.
+Carry one more DOSE from the defense deck into the next netrun (at most %d).,Carry one more DOSE from the defense deck into the next netrun (at most %d).
+RANK %d // %s // CHOOSE A REWARD,RANK %d // %s // CHOOSE A REWARD
+SOCKET,SOCKET
+REFIT,REFIT
+an extra Firmware socket (capacity),an extra Firmware socket (capacity)
+"%s -> %s, +1 block","%s -> %s, +1 block"
+your station card shields its Site for %d beams,your station card shields its Site for %d beams
+Defense card for the next raid (no Shifting Waves chips yet),Defense card for the next raid (no Shifting Waves chips yet)
+defense card,defense card
+"Overwrite a slot of your tower with this slice. Price: %s Cycles (you have %d).
+","Overwrite a slot of your tower with this slice. Price: %s Cycles (you have %d).
+"
+UPGRADE A SLICE // INSTALL %s // %d CYCLES,UPGRADE A SLICE // INSTALL %s // %d CYCLES
+Slot %d: %s  %s,Slot %d: %s  %s
+GUN: %d shot(s) per END TURN,GUN: %d shot(s) per END TURN
+SHIELD: blocks %d of a landing,SHIELD: blocks %d of a landing
+REPAIR: mends the tower,REPAIR: mends the tower
+"%s, %d damage back","%s, %d damage back"
+"%s (%d HP)","%s (%d HP)"
+SET NEXT [Q W E],SET NEXT [Q W E]
+Shift+%d: soak,Shift+%d: soak

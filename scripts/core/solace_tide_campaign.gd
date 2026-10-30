@@ -130,6 +130,8 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 		if site != &"" and not card.is_empty():
 			st.deck.append([CLASS_CARD_PREFIX + String(o.id), card[1], card[2]])
 			st.station_cards.append(CLASS_CARD_PREFIX + String(o.id))
+			if campaign.is_v2() and o.rank_picks.has(CampaignRules.RANK_PICK_GUARD):  # GDD 5.3: the 2-beam station card
+				st.shield_beams[CLASS_CARD_PREFIX + String(o.id)] = cfg.rank_guard_shield_beams
 	st.sort_deck()
 	return st
 
@@ -157,7 +159,15 @@ static func store_state(campaign: CampaignState, st: SolaceTideState) -> Array[D
 		var cond := int(st.owned[id])
 		if cond == SolaceTideState.Cond.TAKEN:
 			if grid.is_claimed(id):
-				if String(s.get("stationed", "")) != "":
+				if String(s.get("stationed", "")) != "" and campaign.is_v2():
+					# v2 port S7 (GDD 3.3, 5.4): the post Site was left DOWN and fell: the operative is wounded.
+					var hurt := campaign.get_operative(StringName(String(s["stationed"])))
+					if hurt != null:
+						hurt.wounded = true
+						hurt.on_post = false
+					events.append({"type": "wounded", "operative": s["stationed"], "site": id,
+						"text": "%s is wounded on TAKEN %s: back to the reserves, sits out the next netrun." % [s["stationed"], id]})
+				elif String(s.get("stationed", "")) != "":
 					events.append({"type": "recalled", "operative": s["stationed"], "text": "%s returns to the reserves from TAKEN %s." % [s["stationed"], id]})
 				s["status"] = GridState.SiteStatus.TAKEN
 				s["node_type"] = ""
@@ -171,7 +181,7 @@ static func store_state(campaign: CampaignState, st: SolaceTideState) -> Array[D
 			if cond == SolaceTideState.Cond.DOWN and int(s.get("condition", GridState.Condition.OK)) != GridState.Condition.DOWN:
 				s["condition"] = GridState.Condition.DOWN
 				s["integrity"] = 0
-				if String(s.get("stationed", "")) != "":
+				if String(s.get("stationed", "")) != "" and not campaign.is_v2():  # v2 (GDD 5.4): on post until the next raid
 					events.append({"type": "recalled", "operative": s["stationed"], "text": "%s returns to the reserves from DOWN %s." % [s["stationed"], id]})
 					s["stationed"] = ""
 				events.append({"type": "down", "site": id, "text": "%s goes DOWN." % id})
@@ -299,6 +309,9 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	if not active(campaign) or campaign.is_over():
 		return events
 	var tide := campaign.corp_theme.solace.tide
+	if campaign.is_v2():  # v2 port S7 (GDD 5.4): a wounded operative sat this netrun out
+		for o in campaign.roster:
+			o.wounded = false
 	if breach_failed:
 		var scratch := SolaceTideState.new()
 		scratch.breach_fails = tide.breach_fails
@@ -322,19 +335,36 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	tide.heat_crossed = false
 	st = SolaceTideState.from_block(tide.block_dict())
 	var reason := SolaceTideRules.raid_reason(st, cfg, crossed) if SolaceTideRules.note_netrun(st, cfg, crossed) else ""
+	var source := RC.RaidTriggerSource.HEAT_THRESHOLD if crossed else RC.RaidTriggerSource.TERRITORY_CLAIM
+	if story_raid_due(campaign, cfg, st):  # v2 port S7 (coordinator call for V1): the first raid is a story raid
+		reason = REASON_STORY
+		source = RC.RaidTriggerSource.STORY
 	if reason != "" and campaign.pending_raids.is_empty():  # at most one raid is pending
 		var raid := CampaignRules.tide_raid_for(corp, crossed)
-		campaign.pending_raids.append({"raid_id": String(raid.id) if raid != null else "", "source": RC.RaidTriggerSource.HEAT_THRESHOLD \
-			if crossed else RC.RaidTriggerSource.TERRITORY_CLAIM, "site_id": "", "corporation": String(campaign.corporation_id), "model": "tide",
-			"cadence": reason})
+		campaign.pending_raids.append({"raid_id": String(raid.id) if raid != null else "", "source": source,
+			"site_id": "", "corporation": String(campaign.corporation_id), "model": "tide", "cadence": reason})
 		events.append({"type": "raid_pending", "raid_id": raid.id if raid != null else &"", "cadence": reason,
 			"text": "A tide raid is coming (%s)." % _reason_text(reason, cfg, st)})
 	tide.netruns_since_raid = st.netruns_since_raid
 	return events
 
 
+## v2 port S7: the cadence word of the story raid (the first raid of a v2 campaign).
+const REASON_STORY := "STORY"
+
+
+## v2 port S7 (coordinator call for V1, config story_raid_after_netruns): a v2 campaign that has fought no raid queues a
+## story raid once that many netruns have closed (`st` = the tide block after this netrun was counted). It hits at the
+## story band (`trigger_band`); the raid's start resets the cadence, so later raids follow it.
+static func story_raid_due(campaign: CampaignState, cfg: CampaignConfigData, st: SolaceTideState) -> bool:
+	return campaign.is_v2() and cfg.story_raid_after_netruns > 0 and raids_fought(campaign) == 0 \
+		and st.netruns_since_raid >= cfg.story_raid_after_netruns
+
+
 static func _reason_text(reason: String, cfg: CampaignConfigData, st: SolaceTideState) -> String:
 	match reason:
+		REASON_STORY:
+			return "the corporation answers the first netrun"
 		"MAJOR":
 			return "Heat level crossed"
 		"HEAT":

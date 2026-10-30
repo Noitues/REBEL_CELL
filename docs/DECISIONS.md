@@ -11077,3 +11077,44 @@ Branch `v2-port-s6`. Rules are GDD §3.3, §4.4, §7 as of game-v2 1d320908; gol
    build and what is banked; Cycles are unbanked run money. Listed for the post-port analysis.
 3. **Final Rack danger cuts:** one set of cuts ([39, 43], the T1 terciles) for every tier, so a T4 Rack reads HIGH
    almost always. Per-tier cuts are listed for the post-port analysis.
+
+## 2026-10-29 Port slice S7: the v2 HQ loop (HQ -> netrun -> raid -> HQ) and S5's gaps
+Branch `v2-port-s7` (rules d4f19c7c, screens e5defe8d from `v2-port-s7-ui`). GDD §3, §4.3, §5.3-5.4, §7.1, §7.5 at game-v2 10ebcdf0.
+- **v2 campaign path:** `CampaignState.combat_model` (saved only when set; absent = v1 / old save). The title's New campaign sets
+  `RunManager.next_campaign_model = &"waves"`, which `new_campaign` stamps on the campaign; `RunManager.launch_model()` = the test
+  override `RunManager.combat_model`, else the campaign's, else config `netrun_combat_model` (still `wheel`, so the v1 screen tests
+  keep the wheel). 2 Breaker rookies, 20 Schematics, home 50 (unchanged config). Every v2 HQ rule below runs only when
+  `campaign.is_v2()`; v1 campaigns keep the old ones (recall on DOWN, a launch leaves a post) until S10.
+- **First raid (coordinator call for V1):** a v2 campaign that has fought no raid queues a STORY raid once
+  `story_raid_after_netruns` (new key, 1) netruns have closed, at `solace_tide_story_band`; the raid start resets the cadence, so
+  later raids follow S6 (MAJOR / 13 Heat / 5-netrun backstop).
+- **On post / Rank / wounds (GDD 5.3-5.4, 3.3):** stationing sets `OperativeState.on_post`; until the next raid closes the operative
+  cannot launch, be recalled or move (`busy_error`, `recall_error`). A raid's close (`CampaignRules.close_posts`) gives every
+  stationed operative +1 Rank on a clean defense and ends every post (the operative stays stationed until moved). A post Site left
+  DOWN stays manned (S6's recall on DOWN is gone in v2); when it falls at the next raid's start the operative is `wounded`
+  (back to the reserves) and sits out the next netrun (cleared when any netrun closes).
+- **Rank-up picks (GDD 5.3):** at each rank of `rank_pick_ranks` (2, 3) the HQ shows a pick page: SOCKET (capacity only, no Waves
+  chips ship), REFIT (first `rank_refit_from` slice -> `rank_refit_to`, SHIELD -> BULWARK), GUARD2 (once: the station card's
+  sentry shields its Site for `rank_guard_shield_beams` = 2 beams after it blocks; `SolaceTideState.shield_beams` -> `Ctx`, read by
+  `scan`, so the forecast and the play use it alike).
+- **DOSE carry (GDD 4.3, 7.4):** `RunManager.launch_doses` -> `NetrunSession.start(..., doses)`: up to `dose_carry_max` (2) DOSE cards
+  leave the defense deck (lowest ids) as held doses; while carried they are not in the deck (so not healthy for CITY LOST); a
+  completed run or a jack out puts the unspent back (the same cards), a death loses them. Saved in `run.v2.carried_doses`.
+- **Stall guard (S7's call, open question):** in a v2 campaign the emergency rookie price (free) also holds when every living
+  operative is on post or wounded: no netrun could run, and a post only ends with a raid that needs a netrun.
+- **S5 gaps:** (a) Waves cards and slices on the reward, Mainframe and removal pages resolve by kind (no v1 id collision, no
+  content renamed). (b) The Elite / layer-4 Rack choice says "defense card for the next raid (no Shifting Waves chips yet)". (c) On a
+  Waves run an event's card grant is the 3-card Waves offer; its Firmware / Daemon grants and the event combat modifiers (frozen
+  wheel, resistance, free nudges, phases, enemy HP %, tier delta, extra enemy) are dropped with a line in the log: none has a Waves
+  meaning yet (HP % / tier / extra enemy need a Waves hook: content pass). (d) DOSE carry above. (e) skipped (the route window lists
+  Adjuster nodes already).
+- **Keyboard (coordinator call, GDD 9.5):** in the Waves fight, Q / W / E set next turn's step to set_steps[0..2] (+0 / +1 / +2);
+  the same key again, or an illegal value, returns to printed. Shift+1..6 toggles soak on tower slice 1..6. The step strip reads
+  "SET NEXT [Q W E]", a slice's info line "Shift+N: soak".
+- **Demo args (for S8):** `--demo-v2=hq` / `--demo-v2=raid` (hq_scene) and `--demo-run --demo-v2` (+ `--demo-combat` for a fight;
+  netrun_scene) build a v2 campaign. The real path is the title's New campaign.
+- **Save format:** campaign `combat_model`, operative `on_post` / `wounded` / `rank_picks`, run `v2.carried_doses` (all additive).
+- **NOTICED:** COOL is -7 Heat in the config and the sims (`heat_purchase_amount` 7, SOLACE_BAL_r2); GDD §7.5 / §11.3 say -10. Not
+  changed (no rule changes in the port). Rank still rises on every completed netrun (S5), not only at the highest open tier.
+- **Open questions for the designer:** (1) COOL -7 or -10? (2) The stall guard above. (3) A stationed operative stays stationed
+  after its post ends; should a raid's close send it back to the reserves instead?
