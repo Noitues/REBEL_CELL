@@ -172,7 +172,7 @@ static func avenue_lines(streets_: Array[Dictionary]) -> Array[Dictionary]:
 	for key: Vector2i in acc:
 		var dd: Dictionary = acc[key]
 		var al: Array = dd.keys()
-		al.sort()
+		al.sort_custom(func(a: int, b: int) -> bool: return a < b)  # lot coordinates (not ids)
 		# Round 39: a line is split wherever its street lots are not consecutive (a line never bridges a bare stretch, a park or the bay).
 		var i := 0
 		while i < al.size():

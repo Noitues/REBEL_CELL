@@ -616,7 +616,7 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 			(runs[key] as Array).append(l.y if along_i else l.x)
 	for key: Vector3i in runs:
 		var al: Array = runs[key]
-		al.sort()
+		al.sort_custom(func(a: int, b: int) -> bool: return a < b)  # lot coordinates (not ids)
 		# Split into runs of consecutive lots; trim each run so it starts and ends at an intersection (a lot that is a street on both axes); a run with no intersection is dropped.
 		var seg: Array[int] = []
 		var segs: Array = []
@@ -792,7 +792,7 @@ static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dicti
 	for key: Vector3i in lines:
 		var d: Dictionary = lines[key]
 		var al: Array = d.keys()
-		al.sort()
+		al.sort_custom(func(a: int, b: int) -> bool: return a < b)  # lot coordinates (not ids)
 		var ai_line := key.x == 0
 		# A crossing the other avenue won has no strip of this axis: a one-lot hole at an intersection lot does not break the run.
 		var hole := func(a: int) -> bool:
