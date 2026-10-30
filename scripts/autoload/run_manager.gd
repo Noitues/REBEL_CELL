@@ -103,6 +103,8 @@ func reset() -> void:
 	campaign = null
 	netrun = null
 	street_link = {}
+	next_campaign_model = &""
+	launch_doses = 0
 	_restore_lookup()
 	load_profile()
 
@@ -212,6 +214,10 @@ func new_campaign(campaign_seed: int, corporation_id: StringName = DEFAULT_CORPO
 		start_class = class_data()
 	campaign = CampaignRules.new_campaign(corporation, config(), lookup(), campaign_seed, start_class, home.core if home != null else null, ice, home)
 	campaign.generated = snap
+	# v2 port S7: the title's New campaign asks for a v2 campaign (Waves fights, the v2 HQ rules); consumed here.
+	if next_campaign_model != &"":
+		campaign.combat_model = next_campaign_model
+		next_campaign_model = &""
 	if has_node("/root/Settings") and get_node("/root/Settings").assist_mode:
 		campaign.enable_assist(config().assist_free_nudges, config().assist_hp_multiplier)
 	netrun = null
@@ -255,7 +261,7 @@ func start_run(operative_id: StringName = &"", site_id: StringName = &"") -> Net
 		push_error("RunManager: no campaign.")
 		return null
 	if operative_id == &"":
-		var living := campaign.living_operatives()
+		var living := CampaignRules.ready_operatives(campaign)  # v2: not on post, not wounded
 		if living.is_empty():
 			push_error("RunManager: no living operative.")
 			return null
@@ -293,7 +299,8 @@ func start_run(operative_id: StringName = &"", site_id: StringName = &"") -> Net
 			# EX-11: a netrun at an Exploit Site with a built exploit building plays that building's run.
 			var building := CampaignRules.exploit_building_for(corporation, site, config()) if kind_now == "netrun" else &""
 			netrun = NetrunSession.start(resolver, campaign, operative_id, site.tier, site_id, run_seed, corporation, building,
-				combat_model if combat_model != &"" else config().netrun_combat_model)
+				launch_model(), launch_doses)
+	launch_doses = 0
 	_history_recorded = false
 	run_changed.emit(netrun)
 	autosave()
@@ -318,6 +325,21 @@ func _switch_to_netrun() -> void:
 ## v2 port S5: the fight model new netruns launch with; empty = config netrun_combat_model. The config ships "wheel"
 ## until S7's v2 campaign path selects Waves (the v1 screen tests still drive the wheel); v2 tests set &"waves".
 var combat_model: StringName = &""
+## v2 port S7: the model the next `new_campaign` stamps on the campaign (`CampaignState.combat_model`); the title's New
+## campaign sets &"waves", tests that call `new_campaign` directly leave it empty and get a v1 campaign.
+var next_campaign_model: StringName = &""
+## v2 port S7 (GDD 4.3): DOSEs the next `start_run` carries from the defense deck (the HQ launch sets it; reset after).
+var launch_doses: int = 0
+
+
+## v2 port S7: the fight model a launch uses: this override (tests), else the campaign's own (a v2 campaign: waves),
+## else config `netrun_combat_model` (the shipped wheel).
+func launch_model() -> StringName:
+	if combat_model != &"":
+		return combat_model
+	if campaign != null and campaign.combat_model != &"":
+		return campaign.combat_model
+	return config().netrun_combat_model
 
 
 ## v2 port S5: routes a Waves netrun's live fight to its own scene (WAVES_SCENE); true when it did.

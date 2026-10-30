@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1501,6 +1501,39 @@ func _game_v2_c1_config() -> int:
 
 ## v2 port S5 (2026-10-29): the netrun keys ship (fight model waves, the v2 class, MEND 2 once a fight, danger cuts, the
 ## defense-card choice assets), the v2 run / operative fields round-trip, and the validator refuses bad values.
+## v2 port S7 (2026-10-29): the HQ loop keys ship (story raid after 1 netrun, rank picks at 2 and 3, SHIELD -> BULWARK refit,
+## a 2-beam station card, 2 DOSEs carried), the validator refuses bad values, and the new campaign / operative fields
+## round-trip and stay absent at their defaults (a v1 campaign hashes as before).
+func _s7_hq_loop_config() -> int:
+	var fails := 0
+	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if c == null:
+		return 1
+	print("S7 HQ loop keys (expect 1 [2,3] shield bulwark 2 2): ", c.story_raid_after_netruns, " ", Array(c.rank_pick_ranks), " ",
+		c.rank_refit_from, " ", c.rank_refit_to, " ", c.rank_guard_shield_beams, " ", c.dose_carry_max)
+	if c.story_raid_after_netruns != 1 or c.rank_pick_ranks != PackedInt32Array([2, 3]) or c.rank_refit_from != &"shield" 			or c.rank_refit_to != &"bulwark" or c.rank_guard_shield_beams != 2 or c.dose_carry_max != 2:
+		fails += 1
+	var bad := CampaignConfigData.new()
+	bad.rank_guard_shield_beams = 0
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := CampaignConfigData.new()
+	bad2.story_raid_after_netruns = -1
+	if bad2.validate().is_empty(): fails += 1
+	var camp := CampaignState.new()
+	if camp.to_dict().has("combat_model"): fails += 1
+	camp.combat_model = &"waves"
+	if not CampaignState.from_dict(camp.to_dict()).is_v2(): fails += 1
+	var o := OperativeState.new()
+	var od := o.to_dict()
+	if od.has("on_post") or od.has("wounded") or od.has("rank_picks"): fails += 1
+	o.on_post = true
+	o.wounded = true
+	o.rank_picks = [&"refit"]
+	var o2 := OperativeState.from_dict(o.to_dict())
+	if not o2.on_post or not o2.wounded or o2.rank_picks != o.rank_picks: fails += 1
+	return fails
+
+
 func _s5_netrun_config() -> int:
 	var fails := 0
 	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")

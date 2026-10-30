@@ -62,6 +62,9 @@ var relays: Dictionary = {}
 var proxies: Array[StringName] = []
 ## Not saved: card ids of the stationed operatives' class cards (dealt first).
 var station_cards: Array[String] = []
+## Not saved (v2 port S7, GDD 5.3): card id -> beams its sentry's shield stops after it blocks (an upgraded station card);
+## a card not listed uses config solace_tide_sentry_shield_beams.
+var shield_beams: Dictionary = {}
 
 # --- the working view of the campaign ---
 var heat: int = 0

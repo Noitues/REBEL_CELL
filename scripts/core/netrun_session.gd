@@ -50,7 +50,9 @@ var _pools: Dictionary = {}
 ## v2 port S5: `model` is the fight seam (NetrunWaves.MODEL_*): &"waves" plays Shifting Waves fights on run HP
 ## (config run_hp), marks the map (Adjuster flags, the final Rack's fixed lineup) and deals the INFECTED Bug cards;
 ## the default &"wheel" is the v1 wheel, kept for the old tests until S10 deletes it.
-static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, tier: int, site_id: StringName, run_seed: int, corp: CorporationData = null, building: StringName = &"", model: StringName = NetrunWaves.MODEL_WHEEL) -> NetrunSession:
+## v2 port S7: `doses` = DOSE cards the operative carries from the defense deck (GDD 4.3; Waves runs only, at most
+## config dose_carry_max).
+static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, tier: int, site_id: StringName, run_seed: int, corp: CorporationData = null, building: StringName = &"", model: StringName = NetrunWaves.MODEL_WHEEL, doses: int = 0) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -96,6 +98,7 @@ static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operati
 	s.last_events.append_array(left_post)
 	if model == NetrunWaves.MODEL_WAVES:
 		s._waves_begin()
+		s._carry_doses(doses)
 	else:
 		s._apply_bug_cards()
 	s._apply_boosts()
@@ -1333,7 +1336,7 @@ func choose_event_option(index: int) -> Array[Dictionary]:
 	if choice.reward != null:
 		_grant_resource(choice.reward)
 	_apply_map_edits(choice.map_edits)
-	if choice.common_firmware:
+	if choice.common_firmware and not is_waves():  # v2 port S7: no Waves Firmware ships
 		_offer_common_firmware()
 	if choice.next_combat_overrides != null:
 		_queue_combat_mods(choice.next_combat_overrides)
@@ -1417,6 +1420,11 @@ func _event_fight_payout() -> void:
 ## EV-01: stores a next_combat_overrides entry; a random-normal escort is drawn now from the
 ## `events` stream (the corporation's normal pool, ids in pool order).
 func _queue_combat_mods(mods: EventCombatModsData) -> void:
+	if is_waves():
+		# v2 port S7: the event combat modifiers are wheel rules (frozen wheel, resistance, free nudges, phases, HP %,
+		# tier, extra enemy); none has a Waves meaning yet, so a Waves run drops them (DECISIONS 2026-10-29 S7).
+		last_events.append({"type": "event_mods_dropped", "text": "The next fight is unchanged (no Shifting Waves effect)."})
+		return
 	var drawn: StringName = &""
 	if mods.extra_enemy_random_normal:
 		var pool: Array = normal_pool()
@@ -1735,8 +1743,13 @@ func _apply_run_effect(e: EffectData) -> void:
 
 
 func _grant_resource(res: Resource) -> void:
-	if res is CardData:
+	if res is CardData and is_waves():
+		# v2 port S7: an event card on a Waves run is a Waves card: the 3-card Waves offer, from the `rewards` stream.
+		_offer(&"card", _card_pool(), config.card_reward_choices, streams.get_stream(&"rewards"))
+	elif res is CardData:
 		_grant("card", res.id, -1)
+	elif (res is FirmwareData or res is DaemonData) and is_waves():
+		last_events.append({"type": "event_chip_dropped", "text": "No Shifting Waves chip ships yet: the reward is lost."})
 	elif res is FirmwareData:
 		run.pending_rewards.append({"kind": "firmware", "options": [String(res.id)]})
 	elif res is DaemonData:
@@ -2248,6 +2261,7 @@ func _complete_run() -> void:
 	_replace_in_roster(op)
 	_bank_assets_to_armory()
 	campaign.runs_completed += 1
+	_return_doses()
 	if run.kind == "netrun":
 		_mark_hq_event_due()
 	last_events.append({"type": "run_complete", "schematics": run.banked_schematics + converted, "rank": op.rank,
@@ -2420,6 +2434,43 @@ func _waves_begin() -> void:
 	run.v2["bugs"] = bugs
 	if bugs > 0:
 		last_events.append({"type": "bug_cards", "amount": bugs, "text": "INFECTED: %d Bug card(s) ride into every fight." % bugs})
+
+
+## v2 port S7 (GDD 4.3, 7.4): the operative takes up to `n` DOSE cards (at most config dose_carry_max, lowest ids first)
+## out of the defense deck; each is a held dose (`use_dose` pushes the Bloom back). While carried they are out of the
+## deck, so they do not count as healthy for CITY LOST. `_return_doses` puts the unspent ones back; a death loses them.
+func _carry_doses(n: int) -> void:
+	if n <= 0 or not is_waves() or not SolaceTideCampaign.active(campaign):
+		return
+	var tide := campaign.corp_theme.solace.tide
+	var cards := tide.dose_cards()
+	var take := mini(mini(n, config.dose_carry_max), cards.size())
+	if take <= 0:
+		return
+	var carried: Array = []
+	for i in take:
+		carried.append((cards[i] as Array).duplicate())
+		tide.remove_card(String(cards[i][0]))
+	run.v2["carried_doses"] = carried
+	run.corp_theme.solace.doses_held += take
+	last_events.append({"type": "doses_carried", "amount": take,
+		"text": "%d DOSE(s) carried from the defense deck: each pushes the Bloom back once." % take})
+
+
+## The carried DOSEs not spent go back to the defense deck (a completed run or a jack out; GDD 4.3). The run's held
+## doses are the carried ones (a Waves Mainframe never sells one), so the unspent count is the doses still held.
+func _return_doses() -> void:
+	var carried: Array = run.v2.get("carried_doses", []) if is_waves() else []
+	if carried.is_empty() or not SolaceTideCampaign.active(campaign):
+		return
+	var back := mini(carried.size(), run.corp_theme.solace.doses_held)
+	var tide := campaign.corp_theme.solace.tide
+	for i in back:
+		tide.deck.append((carried[i] as Array).duplicate())
+	tide.sort_deck()
+	run.v2["carried_doses"] = []
+	if back > 0:
+		last_events.append({"type": "doses_returned", "amount": back, "text": "%d unspent DOSE(s) return to the defense deck." % back})
 
 
 ## Whether the Adjuster runs the fight at `node_id` (GDD 2.5: every Elite and Rack, the flagged Routers); shown on the map.
@@ -2683,6 +2734,7 @@ func jack_out() -> Array[Dictionary]:
 	_replace_in_roster(op)
 	_bank_assets_to_armory()
 	run.unbanked_assets.clear()
+	_return_doses()
 	last_events.append({"type": "jacked_out", "schematics": run.banked_schematics,
 		"text": "%s jacks out: build and %d banked Schematics kept; the Site is not cleared." % [op.name, run.banked_schematics]})
 	if corporation != null:
