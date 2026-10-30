@@ -430,7 +430,6 @@ netrun_boosts = Array[ExtResource("6_boost")]([ExtResource("boost_cache"), ExtRe
 heat_purchase_amount = 7
 heat_purchase_cost = 25
 heat_purchase_increment = 5
-v2_cool_heat = -10
 home_repair_cost_per_point = 1.0
 class_unlock_cost = 80
 hand_size = 5
@@ -626,6 +625,9 @@ bloom_pace_turn_milli = 210
 bloom_pace_heat_pct_by_band = PackedInt32Array(100, 105, 110, 120, 130)
 ; ---- Game v2 (C1): raid cadence, Bugs, jack-out, run HP, Adjuster share (GDD v2 4.2, 4.4, 7) ----
 tide_raid_heat_step = 13
+city_lost_infected_at = 5
+city_lost_warn_at = 3
+core_raid_home_hit = 50
 solace_tide_clean_max_down = 1
 solace_tide_clean_heat = -5
 tide_raid_backstop_netruns = 5

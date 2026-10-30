@@ -259,7 +259,7 @@ func hand_cards(resp: Array = []) -> Array:
 	var i := 0
 	for id in raid.ctx.hand:
 		var c: Array = raid.ctx.cards[id]
-		out.append({"id": id, "type": c[0], "verb": c[1], "site": String(on.get(id, "")), "extra": i >= cfg.solace_tide_hand_base, "played": String(played.get(id, ""))})
+		out.append({"id": id, "type": c[0], "verb": c[1], "wild": raid.ctx.wild.has(id), "site": String(on.get(id, "")), "extra": i >= cfg.solace_tide_hand_base, "played": String(played.get(id, ""))})
 		i += 1
 	return out
 
@@ -1232,6 +1232,12 @@ func hq_options() -> Array:
 	return SolaceTideRules.between_options(st, cfg)
 
 
+## GDD 7.3 (v2): the HQ step's CITY LOST warning, {show (3 or 4 INFECTED held), infected, at}; CLEAN is the answer.
+func hq_city_warning() -> Dictionary:
+	var st := SolaceTideCampaign.load_state(campaign, corp, cfg)
+	return {"show": SolaceTideRules.city_lost_warning(st, cfg), "infected": st.wound_count(), "at": st.city_lost_at}
+
+
 ## The pieces of the HQ step the campaign offers: {downs, can_clean, can_cool, can_patch, cleared (Sites waiting to be installed),
 ## prices}.
 func hq_menu() -> Dictionary:
@@ -1241,7 +1247,7 @@ func hq_menu() -> Dictionary:
 		if int(st.owned[s]) == SolaceTideState.Cond.DOWN:
 			downs.append(s)
 	IdSort.sort_ids(downs)
-	return {"downs": downs, "can_clean": st.wound_count() > 0, "can_cool": st.heat > 0, "can_patch": st.home < st.home_max,
+	return {"downs": downs, "can_clean": st.wound_count() > 0, "can_cool": st.heat > 0 and not st.cool_cut, "can_patch": st.home < st.home_max,
 		"cleared": st.pending.duplicate(), "schematics": st.schematics, "repair_cost": SolaceTideRules.repair_cost(cfg),
 		"clean_price": cfg.solace_tide_clean_price, "cool_price": SolaceTideRules.cool_price(st, cfg),
 		"patch": SolaceTideRules.patch_cost(st, cfg)}
@@ -1297,12 +1303,13 @@ func hq_actions(sel: Array) -> Array:
 	elif not c["picked"] and clean_c + spend_patch + spend_repair > have:
 		_refuse(c, TextDb.mark("Needs %d Schematics with the rest of your picks, %d held."), [clean_c + spend_patch + spend_repair, have])
 	out.append(c)
-	var k := {"kind": "cool", "site": &"", "cost": cool_c, "points": 0, "picked": build == SolaceTideRules.BUILD_COOL, "enabled": true, "why": "", "why_args": []}
-	if st.heat <= 0:
-		_refuse(k, TextDb.mark("Heat is already 0."))
-	elif not k["picked"] and cool_c + spend_patch + spend_repair > have:
-		_refuse(k, TextDb.mark("Needs %d Schematics with the rest of your picks, %d held."), [cool_c + spend_patch + spend_repair, have])
-	out.append(k)
+	if not st.cool_cut:  # v2 (GDD 7.5): COOL is cut from the HQ step
+		var k := {"kind": "cool", "site": &"", "cost": cool_c, "points": 0, "picked": build == SolaceTideRules.BUILD_COOL, "enabled": true, "why": "", "why_args": []}
+		if st.heat <= 0:
+			_refuse(k, TextDb.mark("Heat is already 0."))
+		elif not k["picked"] and cool_c + spend_patch + spend_repair > have:
+			_refuse(k, TextDb.mark("Needs %d Schematics with the rest of your picks, %d held."), [cool_c + spend_patch + spend_repair, have])
+		out.append(k)
 	# INSTALL: the cleared districts are installed at the HQ map, not by this step.
 	var inst := {"kind": "install", "site": &"", "cost": cfg.node_base_cost, "points": st.pending.size(), "picked": false, "enabled": false, "why": "", "why_args": []}
 	_refuse(inst, TextDb.mark("Installed at the HQ map after this step.") if st.pending.size() > 0 else TextDb.mark("No cleared district waits to be installed."))

@@ -117,6 +117,8 @@ class Ctx extends RefCounted:
 	var nbrs: Array = []
 	## v2 port S7: card id -> shield beams after a block (SolaceTideState.shield_beams; the upgraded station card).
 	var shield_beams: Dictionary = {}
+	## P1 (M10 Q5w_B): card id -> true for a card that answers a line of any type as a sentry (SolaceTideState.wild_cards).
+	var wild: Dictionary = {}
 
 
 # ------------------------------------------------------------------------------------------------ small rules
@@ -188,7 +190,8 @@ static func add_heat(st: SolaceTideState, delta: int, cfg: CampaignConfigData) -
 	return not move_levels(st, old, st.heat, cfg.heat_band_levels(), cfg, true).is_empty()
 
 
-## CITY LOST / BREACHED check (R-E): HOME at 0, or INFECTED cards outnumber healthy cards (DOSE counts as healthy).
+## CITY LOST / BREACHED check (R-E): HOME at 0, or INFECTED cards outnumber healthy cards (DOSE counts as healthy); a v2 state
+## (`city_lost_at` > 0, GDD 7.3) is lost at that many INFECTED cards, DOSEs not counted.
 static func check_loss(st: SolaceTideState) -> void:
 	if st.lost != SolaceTideState.LOST_NONE:
 		return
@@ -196,16 +199,29 @@ static func check_loss(st: SolaceTideState) -> void:
 		st.lost = SolaceTideState.LOST_BREACHED
 		return
 	var w := st.wound_count()
+	if st.city_lost_at > 0:  # v2 (GDD 7.3): a fixed count of INFECTED cards; DOSEs do not count as healthy
+		if w >= st.city_lost_at:
+			st.lost = SolaceTideState.LOST_CITY
+		return
 	if w > st.deck.size() - w:
 		st.lost = SolaceTideState.LOST_CITY
 
 
 ## How many more INFECTED cards end the city (for the PLAN banner "1 more = CITY LOST"): the smallest k with
-## INFECTED + k > healthy (DOSE counts as healthy). 0 when INFECTED already outnumber healthy cards: the raid's close
+## INFECTED + k > healthy (DOSE counts as healthy); a v2 state: `city_lost_at` less the INFECTED cards held. 0 when INFECTED already outnumber healthy cards: the raid's close
 ## will end the campaign unless HOME falls first (BREACHED is checked first).
 static func loss_margin(st: SolaceTideState) -> int:
 	var w := st.wound_count()
+	if st.city_lost_at > 0:  # v2: the INFECTED cards still missing from the fixed count
+		return maxi(0, st.city_lost_at - w)
 	return maxi(0, st.deck.size() - 2 * w + 1)
+
+
+## The HQ step's CITY LOST warning (GDD 7.3, v2): true while the INFECTED cards held are at or past `city_lost_warn_at` but short of the
+## loss count, where CLEAN is the answer. Always false under the older rule (`city_lost_at` 0).
+static func city_lost_warning(st: SolaceTideState, cfg: CampaignConfigData) -> bool:
+	var w := st.wound_count()
+	return st.city_lost_at > 0 and w >= cfg.city_lost_warn_at and w < st.city_lost_at
 
 
 ## Adds one INFECTED card per Site (id "w%03d"; `type` = the Site).
@@ -428,6 +444,8 @@ static func make_ctx(board: SolaceTideBoard, st: SolaceTideState, cfg: CampaignC
 	for c in st.deck:
 		ctx.cards[String(c[0])] = [String(c[1]), String(c[2])]
 	ctx.shield_beams = st.shield_beams.duplicate()
+	for w in st.wild_cards:
+		ctx.wild[w] = true
 	var on_lines := {}
 	var lines: Array = []
 	lines.append_array((draw["known"] as Array).slice(0, ctx.n_known))
@@ -532,6 +550,8 @@ static func gates_of(ctx: Ctx, sw: Sweep) -> Array[String]:
 				last = c
 		if last == &"" or not sw.sent.has(last):
 			continue
+		if ctx.wild.has(sw.sent[last]):
+			continue  # a wild sentry names no type, so it guards no home gate (M10 reference model)
 		var t: String = ctx.cards[sw.sent[last]][0]
 		if not out.has(t):
 			out.append(t)
@@ -550,7 +570,7 @@ static func launch(ctx: Ctx, st: SolaceTideState, place: Dictionary) -> Sweep:
 	sw.sent = (place["sentries"] as Dictionary).duplicate()
 	sw.owned = st.owned.duplicate()
 	sw.home = st.home
-	sw.home_dmg = home_damage(st.heat, st.purge_queued, cfg, st.min_band)
+	sw.home_dmg = st.forced_home if st.forced_home > 0 else home_damage(st.heat, st.purge_queued, cfg, st.min_band)
 	sw.n_known = ctx.n_known
 	for s in st.relays.keys():
 		if int(st.owned.get(s, -1)) == SolaceTideState.Cond.OK:
@@ -658,6 +678,14 @@ static func sentry_type(ctx: Ctx, sw: Sweep, cell: StringName) -> String:
 	return String(sw.fixed.get(cell, ""))
 
 
+## Does the sentry on `cell` answer a line of `line_type`? A placed wild card (the Safehouse station card, v2) answers any type; else the
+## sentry's type must equal the line's. Scan, forecast and the PLAN's sentry check all read this one test.
+static func sentry_answers(ctx: Ctx, sw: Sweep, cell: StringName, line_type: String) -> bool:
+	if sw.sent.has(cell) and ctx.wild.has(sw.sent[cell]):
+		return true
+	return sentry_type(ctx, sw, cell) == line_type
+
+
 ## SCAN one line: walk the cells in order. A live Site's sentry of the line's type blocks and stops the line (once per raid) and
 ## shields its Site from the next `solace_tide_sentry_shield_beams` beams (the beam goes on past a shielded Site); otherwise a live
 ## Site not yet hit this raid is hit (OK -> DOWN, DOWN -> TAKEN) and the beam goes on. A ROUTE that reaches home hits it once per
@@ -666,7 +694,7 @@ static func scan(ctx: Ctx, sw: Sweep, ln: Dictionary) -> void:
 	for cell in ln["cells"]:
 		if not _live(sw.owned, cell):
 			continue
-		if sentry_type(ctx, sw, cell) == ln["type"] and not sw.used.has(cell):
+		if sentry_answers(ctx, sw, cell, String(ln["type"])) and not sw.used.has(cell):
 			sw.used[cell] = true
 			if ctx.cfg.solace_tide_sentry_shields:
 				sw.shl[cell] = int(ctx.shield_beams.get(String(sw.sent.get(cell, "")), ctx.cfg.solace_tide_sentry_shield_beams))
@@ -875,7 +903,7 @@ static func between_options(st: SolaceTideState, cfg: CampaignConfigData) -> Arr
 	var builds: Array = [""]
 	if st.wound_count() > 0:
 		builds.append(BUILD_CLEAN)
-	if st.heat > 0:
+	if st.heat > 0 and not st.cool_cut:  # v2 (GDD 7.5): COOL is cut from the HQ step
 		builds.append(BUILD_COOL)
 	var patches: Array = [false]
 	if st.home < st.home_max:
@@ -911,7 +939,7 @@ static func between(st: SolaceTideState, opt: Array, cfg: CampaignConfigData) ->
 	if rep != &"" and ns.owned.get(rep, -1) == SolaceTideState.Cond.DOWN and ns.schematics >= repair_cost(cfg):
 		ns.schematics -= repair_cost(cfg)
 		ns.owned[rep] = SolaceTideState.Cond.OK
-	if build == BUILD_COOL and ns.schematics >= cool_price(ns, cfg):
+	if build == BUILD_COOL and not ns.cool_cut and ns.schematics >= cool_price(ns, cfg):
 		ns.schematics -= cool_price(ns, cfg)
 		ns.cools += 1
 		add_heat(ns, -cfg.heat_purchase_amount, cfg)

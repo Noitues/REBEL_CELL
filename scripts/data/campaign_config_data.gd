@@ -81,8 +81,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var heat_purchase_amount: int = 5
 @export var heat_purchase_cost: int = 25
 @export var heat_purchase_increment: int = 10
-## v2 campaigns (GDD 4.4 / 11.4): COOL removes this much Heat (a negative delta); v1 campaigns keep heat_purchase_amount.
-@export var v2_cool_heat: int = -10
 ## Patching the home server at HQ: Schematics per integrity point restored (decision
 ## 2026-09-24, found by the balance simulation: home damage was otherwise permanent).
 @export var home_repair_cost_per_point: float = 1.0
@@ -1220,6 +1218,14 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## GDD 4.3: DOSEs the operative may carry from the defense deck into a netrun at launch.
 @export var dose_carry_max: int = 2
 
+@export_group("Post-port package 1 (M10 Q5w_B)")
+## GDD 7.3: a v2 campaign is lost (CITY LOST) when a raid closes with this many INFECTED cards in the defense deck; DOSEs do not count.
+@export var city_lost_infected_at: int = 5
+## GDD 7.3: the HQ step warns (and points to CLEAN) from this many INFECTED cards up to one short of `city_lost_infected_at`.
+@export var city_lost_warn_at: int = 3
+## GDD 11.6: the HOME hit of the Core raid a failed breach retry queues at once.
+@export var core_raid_home_hit: int = 50
+
 
 func _validate_v2_keys(errors: PackedStringArray) -> void:
 	if tide_raid_heat_step < 1 or tide_raid_backstop_netruns < 1 or major_rearm_drop < 1:
@@ -1246,8 +1252,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("final_rack_danger_cuts needs 2 ascending entries (low / mid).")
 	if story_raid_after_netruns < 0 or rank_guard_shield_beams < 1 or dose_carry_max < 0:
 		errors.append("story_raid_after_netruns and dose_carry_max must be >= 0, rank_guard_shield_beams >= 1.")
-	if v2_cool_heat >= 0:
-		errors.append("v2_cool_heat is a Heat delta and must be negative.")
+	if city_lost_infected_at < 1 or city_lost_warn_at < 0 or city_lost_warn_at > city_lost_infected_at or core_raid_home_hit < 1:
+		errors.append("city_lost_infected_at and core_raid_home_hit must be >= 1; city_lost_warn_at 0..city_lost_infected_at.")
 	for r in rank_pick_ranks:
 		if r < 1:
 			errors.append("rank_pick_ranks entries must be >= 1.")

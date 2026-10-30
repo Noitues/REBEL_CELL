@@ -179,6 +179,7 @@ func test_bug_cards_ride_in_from_infected_capped() -> void:
 
 func test_rewards_cycles_cards_mend_and_the_guaranteed_defense_card() -> void:
 	var c := D.campaign()
+	c.combat_model = NetrunWaves.MODEL_WAVES  # a v2 campaign (P1: its defense card is not dealt first)
 	var s := D.start(c, 5)
 	_first_fight(s)
 	D.play_fight(s, WavesBot.Policy.GREEDY, BOT_SEED)
@@ -202,7 +203,7 @@ func test_rewards_cycles_cards_mend_and_the_guaranteed_defense_card() -> void:
 	s._waves_star_reward(&"clean", &"other", NetrunWaves.fight_stream(1))
 	assert_eq(s.run.operative.hp, 20 + _cfg.star_mend_run_hp, "at most one MEND a fight")
 	assert_eq(s.run.pending_rewards.size(), offers + 1)
-	# the Elite / layer-4 Rack choice: the defense card is dealt first in the next raid
+	# the Elite / layer-4 Rack choice: the defense card joins the defense deck (P1 / M10: no longer dealt first)
 	s._offer_defense_card()
 	s.run.phase = RunState.Phase.REWARD
 	var last := s.run.pending_rewards.size() - 1
@@ -210,7 +211,7 @@ func test_rewards_cycles_cards_mend_and_the_guaranteed_defense_card() -> void:
 	s.choose_reward(1, -1, last)
 	var before := c.corp_theme.solace.tide.next_hand.size()
 	s._bank_assets_to_armory()
-	assert_eq(c.corp_theme.solace.tide.next_hand.size(), before + 1, "passed as guaranteed to asset_banked")
+	assert_eq(c.corp_theme.solace.tide.next_hand.size(), before, "a v2 campaign deals it like any card")
 	# a star DOSE banked at a Rack joins the defense deck
 	s.run.v2["doses"] = 1
 	s._capture_rack()

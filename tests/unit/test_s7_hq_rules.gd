@@ -65,8 +65,9 @@ func test_the_hq_step_prices_repair_clean_cool_recruit() -> void:
 	c.heat = 40
 	assert_eq(CampaignRules.heat_purchase_price(c, _cfg), 25)
 	CampaignRules.buy_heat_reduction(c, _cfg)
-	assert_eq(CampaignRules.heat_purchase_price(c, _cfg), 30, "COOL is 25 + 5 per earlier purchase")
-	assert_eq(c.schematics, 145)
+	assert_eq(CampaignRules.heat_purchase_price(c, _cfg), 25, "COOL is cut from v2 (P1, GDD 7.5): nothing is bought")
+	assert_eq(c.heat, 40)
+	assert_eq(c.schematics, 170)
 	assert_eq(CampaignRules.rookie_price(c, _cfg), 15)
 	for o in c.roster:
 		o.wounded = true
