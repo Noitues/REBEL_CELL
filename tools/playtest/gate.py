@@ -239,7 +239,7 @@ def main() -> int:
 
     # 1. build + routes
     run([sys.executable, str(TOOLS / "roll_testers.py"), "--batch", "_gate_build", "--count", "0", "--build", a.build], work / "build.log")
-    routes = sorted({p.stem for p in (TOOLS / "routes").glob("*/*.json")})
+    routes = sorted({p.stem for p in (TOOLS / "routes").glob("*/*.json") if p.parent.name != "_keys"})  # _keys: game v2
     sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT / ".claude" / "worktrees" / "playtest-build",
                          capture_output=True, text=True).stdout.strip()
     want = subprocess.run(["git", "rev-parse", a.build], cwd=ROOT, capture_output=True, text=True).stdout.strip()

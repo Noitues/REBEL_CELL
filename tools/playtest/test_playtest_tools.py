@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import games  # noqa: E402
 import gate  # noqa: E402
 import harness  # noqa: E402
 import parity  # noqa: E402
@@ -214,6 +215,83 @@ class MixAndStarts(unittest.TestCase):
 
     def test_limits(self) -> None:
         self.assertEqual(run_batch.parse_limits("expert=30:3.0,novice=40:1"), {"expert": (30, 3.0), "novice": (40, 1.0)})
+
+
+class GameV2(unittest.TestCase):
+    """--game v2 (games.py): the roster overlay, route names, brief, rules text; main stays as it was."""
+
+    def roster(self) -> dict:
+        return json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
+
+    def test_main_roster_is_unchanged(self) -> None:
+        raw = self.roster()
+        main = games.apply_roster(raw, "main")
+        self.assertEqual(main["focuses"], raw["focuses"])
+        self.assertEqual(main["tiers"], raw["tiers"])
+        self.assertIn("wheel_combat", [f["id"] for f in main["focuses"]])
+
+    def test_v2_roster_has_no_wheel_left_in_what_a_tester_reads(self) -> None:
+        v2 = games.apply_roster(self.roster(), "v2")
+        ids = [f["id"] for f in v2["focuses"]]
+        self.assertNotIn("wheel_combat", ids)
+        self.assertIn("waves_combat", ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        for tier in v2["tiers"].values():
+            self.assertEqual(tier["wheel_closeup"], [])
+            for word in ("wheel", "needle", "Perfect", "SEND IT"):
+                self.assertNotIn(word, tier["coaching"])
+        for q in v2["quirks"]:
+            self.assertNotIn("UNDO", q)
+        # every mix key the gate profiles use must still resolve against the v2 roster
+        roll_testers.parse_mix("novice=1,intermediate=1,keyboard_only=1:raids", v2)
+
+    def test_route_names_and_the_key_routes_exist(self) -> None:
+        self.assertEqual(games.route_name("to_netrun", "main"), "to_netrun")
+        self.assertEqual(games.route_name("to_netrun", "v2"), "v2_to_netrun")
+        self.assertEqual(games.route_name("v2_continue", "v2"), "v2_continue")
+        import routes
+
+        for name in ("v2_new_campaign", "v2_to_netrun", "v2_continue"):
+            r = routes.load(name, "0" * 40)  # any build: key routes carry no checkpoint frames
+            self.assertIsNotNone(r, name)
+            self.assertTrue(r["steps"], name)
+            self.assertTrue(all("expect" not in s for s in r["steps"]), name)
+
+    def test_start_for_follows_the_game(self) -> None:
+        t = {"tier": "intermediate", "persona": "", "focus": "raids"}
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "route:to_netrun"}, "v2"), ("v2_to_netrun", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "save:heat>=25"}, "v2"), ("v2_to_netrun", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "title"}, "v2"), ("", ""))
+        self.assertEqual(run_batch.start_for(t, "0" * 40, None, "v2"), ("v2_to_netrun", ""))  # auto: a key route needs no build
+        novice = {"tier": "novice", "persona": "", "focus": "raids"}
+        self.assertEqual(run_batch.start_for(novice, "0" * 40, None, "v2"), ("", ""))  # novices play the opening
+        plan = run_batch.plan_for([dict(t, handle="h")], None, None, 0,{"intermediate": "route:to_netrun"}, None, "v2")
+        self.assertEqual((plan[0]["game"], plan[0]["route"]), ("v2", "v2_to_netrun"))
+
+    def test_brief_names_the_game_template_and_vocabulary(self) -> None:
+        raw = self.roster()
+        v2 = games.apply_roster(raw, "v2")
+        persona, focus = v2["personas"][0], v2["focuses"][-1]
+        text = roll_testers.brief_text("PB-T", "h", persona, focus, ["q"], "a" * 40, Path("s"), Path("r.md"), 1.0, "v2",
+                                       games.vocabulary(raw, "v2"))
+        self.assertIn("game-v2 @ aaaaaaaa", text)
+        self.assertIn("CLAUDE_PLAYTEST_FEEDBACK_V2.md", text)
+        self.assertIn("Adjuster", text)
+        self.assertIn("INFECTED", text)
+        main = roll_testers.brief_text("PB-T", "h", raw["personas"][0], raw["focuses"][0], ["q"], "a" * 40, Path("s"), Path("r.md"), 1.0)
+        self.assertIn("`main @ aaaaaaaa`", main)
+        self.assertNotIn("Adjuster", main)
+
+    def test_v2_template_keeps_the_summary_keys(self) -> None:
+        keys = lambda p: [l.split(":")[0] for l in p.read_text(encoding="utf-8").split("SUMMARY", 1)[1].splitlines() if ":" in l]
+        self.assertEqual(keys(games.template_path("v2")), keys(games.template_path("main")))
+
+    def test_rules_text_for_v2_drops_the_perfects(self) -> None:
+        v2 = games.rules_text(harness.RULES, "v2")
+        self.assertNotIn("SEND IT", v2)
+        self.assertNotIn("your own Perfects", v2)
+        self.assertIn("Shift+Z", v2)
+        self.assertEqual(games.rules_text(harness.RULES, "main"), harness.RULES)
 
 
 if __name__ == "__main__":

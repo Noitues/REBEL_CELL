@@ -1,0 +1,14 @@
+{
+ "name": "v2_to_netrun",
+ "build": "any",
+ "game": "v2",
+ "start": "title",
+ "provisional": "Same as v2_new_campaign, plus the HQ's jack-in control (main build position 1175,620). Re-check when S7 lands the v2 HQ. Dialogs on the way (a confirm, an operative pick) take the keyboard: Tab or arrows move the highlight, Enter presses, Esc cancels.",
+ "steps": [
+  {"do": [{"type": "wait", "seconds": 3.0}], "timeout": 12, "note": "title settled"},
+  {"do": [{"type": "move", "x": 500, "y": 410}, {"type": "click", "x": 500, "y": 410}], "timeout": 10, "note": "OVERTHROW (new campaign): the setup page"},
+  {"do": [{"type": "wait", "seconds": 1.5}, {"type": "click", "x": 1210, "y": 68}], "timeout": 14, "note": "START: the HQ"},
+  {"do": [{"type": "wait", "seconds": 1.5}, {"type": "click", "x": 1175, "y": 620}], "timeout": 16, "note": "jack in: the netrun route window"}
+ ],
+ "end": "netrun route window, layer 1, first fight nodes to pick (Waves fights; an Adjuster flag marks its Router)"
+}

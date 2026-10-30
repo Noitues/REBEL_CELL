@@ -40,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blackbox as bb  # noqa: E402
+import games  # noqa: E402
 import routes  # noqa: E402
 import streamline  # noqa: E402
 
@@ -349,8 +350,11 @@ def motion_digest(session_dir: Path) -> str:
 def report_request(session_dir: Path, extra: str = "") -> dict:
     """Messages API params that write a session's report from its journal (live call or batch request)."""
     end = json.loads((session_dir / "session_end.json").read_text(encoding="utf-8"))
-    brief = (session_dir / "brief.md").read_text(encoding="utf-8").split("## Your tools")[0].strip()
-    template = (MOTION_TEMPLATE if end.get("motion") else TEMPLATE).read_text(encoding="utf-8")
+    brief_full = (session_dir / "brief.md").read_text(encoding="utf-8")
+    brief = brief_full.split("## Your tools")[0].strip()
+    named = re.search(r"from the template\s+`([^`]+)`", brief_full)  # the brief names its game's template (games.py)
+    tpl = ROOT / named.group(1) if named and (ROOT / named.group(1)).exists() else TEMPLATE
+    template = (MOTION_TEMPLATE if end.get("motion") else tpl).read_text(encoding="utf-8")
     prompt = ("You were the playtester described below. Your journal from the session follows. Write your "
               "feedback report by filling the template exactly (all sections, the SUMMARY block keys "
               "unchanged). Opinions in your persona's voice; facts only from the journal; write 'not "
@@ -366,10 +370,13 @@ def report_request(session_dir: Path, extra: str = "") -> dict:
 
 # ---------------------------------------------------------------- the tester
 
+GAME = games.DEFAULT_GAME  # set by --game in main()
+
+
 def game_args() -> list:
     """Extra Godot arguments for every tester from REBEL_PLAYTEST_GAME_ARGS (space-separated), e.g.
-    `-- --focus-corp=solace` for a Solace-only batch (running sheet D20)."""
-    return os.environ.get("REBEL_PLAYTEST_GAME_ARGS", "").split()
+    `-- --focus-corp=solace` for a Solace-only batch (running sheet D20), after the --game profile's own (games.py)."""
+    return games.game_args(GAME)
 
 
 class Tester:
@@ -384,16 +391,19 @@ class Tester:
         m = re.search(r"Report \(the deliverable\): `([^`]+)`", brief)
         self.report = Path(m.group(1)) if m else self.dir / "report.md"
         self.persona = brief.split("## Your tools")[0].strip()
-        tiers = json.loads(ROSTER.read_text(encoding="utf-8"))["tiers"]
+        self.game = a.game
+        tiers = games.apply_roster(json.loads(ROSTER.read_text(encoding="utf-8")), self.game)["tiers"]
         m = re.search(r"^Skill tier: (\w+)", brief, re.M)
         self.tier = a.tier or (m.group(1) if m else "intermediate")
         tier = tiers[self.tier]
         coaching = ("\n\n# Coaching\n" + tier["coaching"]) if tier.get("coaching") else ""
         self.closeups = tier.get("wheel_closeup", [])
         self.combat_escalation = bool(a.combat_escalation)
-        rules = RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, "")
+        rules = games.rules_text(RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, ""), self.game)
+        # The shared playbook was learned on the wheel game: a v2 tester starts without it until v2 sessions fill one.
+        playbook = playbook_text(tier["playbook"]) if self.game == games.DEFAULT_GAME else ""
         self.system = [{"type": "text", "text": rules + "\n\n# Your brief\n\n" + self.persona + coaching
-                        + playbook_text(tier["playbook"]), "cache_control": {"type": "ephemeral"}}]
+                        + playbook, "cache_control": {"type": "ephemeral"}}]
         self.session = bb.Session(self.dir)
         self.actor = MODELS[a.actor or tier["actor"]]
         self.escalate_to = MODELS[tier["escalate_to"]] if tier["escalate_to"] and not a.actor else (
@@ -711,7 +721,7 @@ class Tester:
         self.session.state["launcher_pid"] = 0
         self.ensure_game()
         has_save = (self.dir / "game" / "saves" / streamline.SAVE_FILES[0]).exists()
-        plan = ["continue"] if has_save else self.routes[:1]
+        plan = [games.route_name("continue", self.game)] if has_save else self.routes[:1]
         for name in plan:
             ok, where = routes.play(self.session.hwnd, name, self.build, log=lambda m: None)
             self.log.append("%5.1fm [system] recovery route %s: %s" % (self.elapsed_min(), name, "ok" if ok else "broke at " + where))
@@ -732,7 +742,7 @@ class Tester:
                 self.log.append("0.0m [system] started from a saved campaign (%s, Heat %s): you have played up to here "
                                 "before; press on from where it is." % (Path(save["path"]).name, save["heat"]))
                 self.now = "Resuming a campaign you were playing: " + save.get("state", "")[:400]
-                self.routes = ["continue"]
+                self.routes = [games.route_name("continue", self.game)]
             else:
                 self.log.append("0.0m [system] no library save matches %r; starting fresh" % self.start_save)
         self.ensure_game()
@@ -843,6 +853,8 @@ def main() -> int:
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--brief", required=True)
+    ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
+                    help="which game this session plays (run_batch passes the batch's): main (default) or v2")
     ap.add_argument("--minutes", type=float, default=240)
     ap.add_argument("--max-usd", type=float, default=15.0, help="stop (in-game Quit) when the session costs this much")
     ap.add_argument("--max-steps", type=int, default=5000)
@@ -864,6 +876,8 @@ def main() -> int:
     ap.add_argument("--defer", action="store_true",
                     help="play only: queue motion sheets and leave the report to tools/playtest/judge_batch.py (Batch API, half price)")
     a = ap.parse_args()
+    global GAME
+    GAME = a.game
     t = Tester(a)
     t.cost["elapsed_min_before"] = t.cost.get("elapsed_min", 0.0)
     outcome = t.play()

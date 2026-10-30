@@ -6,7 +6,7 @@ scenes, content, the GDD or any design doc, and nothing in the game is instrumen
 tester is rolled with a **skill tier**, a **persona**, a **focus** and **quirks**, so a batch
 plays differently and reports from different angles, in the studio feedback format
 (`templates/CLAUDE_PLAYTEST_FEEDBACK.md`; motion testers: `templates/CLAUDE_MOTION_FEEDBACK.md`).
-A batch rolls up into one page.
+A batch rolls up into one page. Testing the v2 build (Waves): `--game v2`, §14.
 
 It complements the Human Playtest gate (doc 04); it does not replace it. Audio, drag-and-drop
 feel and "does it look right" stay with the designer and the art-direction session.
@@ -311,3 +311,55 @@ For a playtest plan's step table (PT-003 first) a script, not a tester, drives t
    (haiku vision), JSON verdict PASS / FAIL / PARTIAL, then `docs/playtest/claude/steps/PT-003_steps.md` with the PT feedback block.
    `report` re-ingests the stored results without an API call.
 The judge's verdict is evidence; motion steps need the designer's eyes. No unit tests (tools, rule 6).
+
+## 14. Game v2 (Shifting Waves, Tide raids): `--game v2` (port slice S8)
+
+The tooling targets two games. **`main` is the default and unchanged**; `--game v2` (on `roll_testers.py`, `run_batch.py`,
+`harness.py`) switches one batch to the v2 build. `tools/playtest/games.py` holds the profile; the batch's game is written to
+`batch.json`, so `run_batch.py --resume` and the harness follow it. Nothing else changes: same black-box rule (testers never read
+code or docs), same tiers, escalation, budget and judging.
+
+**Launch a v2 batch** (the build is the `game-v2` branch; the title starts a v2 campaign only once S7's campaign path is in):
+
+```
+python tools/playtest/run_batch.py --batch PB-V2-001 --game v2 --build game-v2 --mix novice=2,intermediate=2 --budget 20
+python tools/playtest/run_batch.py --batch PB-V2-001 --resume          # follows the game in batch.json
+python tools/playtest/roll_testers.py --batch PB-V2-001 --game v2 --build game-v2 --count 2    # the agent path (§4)
+```
+
+What `--game v2` changes:
+
+| Part | v2 |
+|---|---|
+| Roster (`personas.json` `games.v2`) | tier coaching rewritten (read the rings and the printed steps, SET, Trigger, rewind with Z; no wheels, no Perfects) and no wheel close-ups; focus `wheel_combat` is replaced by `waves_combat`; `raids` and `campaign_layer` are reworded (Tide raid, HQ step); the UNDO quirks say Z / rewind |
+| Brief | build line `game-v2 @ sha`; one line naming what the screen shows (Waves, tower, slice, ring, Trigger, SET, Adjuster, RAM, Heat, Tide raid, sentry, HOLD, SHIFT, JAM, DOSE, INFECTED, Bug card, Mainframe, Server Rack, REST, jack out): names only, no rules |
+| Report template | `templates/CLAUDE_PLAYTEST_FEEDBACK_V2.md` (the checklist below; the SUMMARY keys are unchanged, so `aggregate.py` reads both) |
+| Harness rules | no SEND IT / Perfects wording; the fight keys are given (below); the shared playbook is not loaded (it was learned on the wheel game; v2 fills its own later); fight lines read `perfects=0` |
+| Routes | `v2_` names, build-independent keyboard routes in `routes/_keys/` (below) |
+| Replay audit, Perfect probe, state tester | wheel only; not run for v2 (the v2 bot netrun is `WavesBot` in the GUT suite) |
+
+**Fight keys (GDD 9.5):** 1-9 pick a card, Tab and Shift+Tab cycle targets, Enter plays, Space ends the turn, Z undoes one play,
+Shift+Z or Backspace rewinds the turn, Esc disarms. **No key yet:** the SET step buttons and tapping a slice to soak (mouse only);
+dialogs take Tab or the arrows, Enter and Esc. A `keyboard_only` tester lists every action without a key.
+
+**Routes** (`tools/playtest/routes/_keys/`, found by name for any build, no checkpoint frames, so the art never breaks them):
+`v2_new_campaign` (title, new v2 Solace campaign, HQ), `v2_to_netrun` (adds the jack-in: the route window), `v2_continue`.
+Their coordinates are the main build's title / setup / HQ positions and are **provisional until S7 lands the v2 campaign path**;
+re-check with `python tools/playtest/routes.py test --name v2_to_netrun` and fix the JSON by hand. From the route window on a tester
+plays: route window (Adjuster flags, final Rack danger label), Waves fights, REST, Mainframe, final Rack, jack out, the story raid
+after netrun 1 (PLAN: place sentries; RESPONSE: HOLD / SHIFT / JAM; resolve), the HQ step (repair, CLEAN, COOL, recruit, install,
+station), the next launch. The raid and HQ steps wait for S7.
+
+**Scripted steps:** `tools/playtest/steps/v2_steps.tscn` (same shape as §13; headless it writes facts only, windowed it adds shots):
+`godot --headless --path . res://tools/playtest/steps/v2_steps.tscn -- --out=<abs dir>` runs N1 route window, N2 first Waves fight,
+N3 a card by keys (1, Tab, Enter), N4 rewind and end turn, N5 the fight out with the bot. H1 (HQ), R1 (raid) and H2 (HQ step) are
+SKIP until S7 (then set `WAIT_FOR_S7` false and fill them in).
+
+**v2 checklist (what the report template asks):** Waves fights (board readable, preview equals result, rewind and SET feel safe,
+brace and soak, the Adjuster's lash, stars and the lineup strip); Tide raids (PLAN, RESPONSE HOLD / SHIFT / JAM, resolve, outcome
+tier HOLDS / SITES LOST / DAMAGED / BREACHED, why a Site went DOWN or TAKEN); INFECTED, DOSE and Bug cards (where one came from,
+what a DOSE does, what a Bug cost); the HQ step; Heat; actions with no key.
+
+**Persona notes for v2:** `optimizer` checks the end-turn preview against what landed; `keyboard_only` lists SET, soak and raid
+placement if they have no key; `story_fan` and the `story_world` focus read the Solace and Tide text; `casual_evening` and
+`genre_newcomer` report which of the names above they never understood. Novices get no coaching and no playbook.

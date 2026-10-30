@@ -1,0 +1,13 @@
+{
+ "name": "v2_new_campaign",
+ "build": "any",
+ "game": "v2",
+ "start": "title",
+ "provisional": "Coordinates are the main build's title and campaign setup (1280x720). The shipped config still starts the wheel game from the title until S7 adds the v2 Solace new-campaign path (2 Breakers, 20 Schematics, home 50); re-check the setup START position then (routes.py test --name v2_new_campaign shows the end screen). No checkpoint frames on purpose: the steps do not depend on the art.",
+ "steps": [
+  {"do": [{"type": "wait", "seconds": 3.0}], "timeout": 12, "note": "title settled"},
+  {"do": [{"type": "move", "x": 500, "y": 410}, {"type": "click", "x": 500, "y": 410}], "timeout": 10, "note": "OVERTHROW (new campaign): the setup page"},
+  {"do": [{"type": "wait", "seconds": 1.5}, {"type": "click", "x": 1210, "y": 68}], "timeout": 14, "note": "START: the HQ"}
+ ],
+ "end": "HQ of a fresh v2 Solace campaign (two Breakers, 20 Schematics, home 50)"
+}
