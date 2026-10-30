@@ -11216,3 +11216,12 @@ Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 
   deaths; with home 12/20/26/44/48 okay 15.6 % in 16.6 runs). No hungry payoff met its target (Elite +2 Heat costs
   more raids than any reward tried); hungry stays the risky line.
 - Sim files: D:/rc_tmp/combat_concepts/D4_M11/ (m11_bots.py, m11_a/b/c, m11_jack).
+### V1d (PB-V2-001 playtest P1 bugs, 2026-10-30)
+- **B1 blank netrun panel:** a queued Solace tide raid met at a map return put the run in `Phase.RAID`; the netrun scene's `_show_raid` is the
+  v1 resolver page (`_raid_forecast` on a Nil projection), so it failed halfway and left an empty panel. A tide corporation no longer
+  starts the mid-run interlude (`NetrunSession._maybe_raid_interlude`): the raid stays queued and the HQ's tide screen plays it after the run.
+  Open question for the designer: should a tide raid still interrupt a netrun (the digest says "at the next map return")? That needs the
+  tide screen hosted in the netrun scene.
+- **B9:** the Waves fight page had no pause menu. It has a MENU button and Esc opens `PauseMenu` (Esc with a card armed still puts it back).
+- **B11:** the fight bar's "the Adjuster runs it" leaves when the Adjuster is down.
+- **B6:** not a forecast bug: "12 of 12 DAMAGED" is the count of forecast outcomes, not HOME points. `test_v1d_bugs` pins forecast == playout.

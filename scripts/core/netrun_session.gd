@@ -2149,6 +2149,8 @@ func _open_cache() -> void:
 func _maybe_raid_interlude() -> void:
 	if corporation == null or run.phase != RunState.Phase.MAP or campaign.pending_raids.is_empty() or run.is_over():
 		return
+	if CampaignRules.uses_tide(corporation):
+		return  # V1d B1: a tide raid is played on the HQ's tide screen; the netrun has no page for it (it left a blank panel)
 	run.phase = RunState.Phase.RAID
 	var raid := CampaignRules.raid_data(campaign.pending_raids[0], lookup)
 	last_events.append({"type": "raid_interlude", "raid_id": raid.id if raid != null else &"",

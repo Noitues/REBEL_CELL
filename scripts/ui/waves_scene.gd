@@ -14,6 +14,8 @@ const SUBTITLE_DOCK := Rect2(520, 0, 620, BAR_H)
 var fight: WavesFight
 var _title: Label
 var _continue: Button
+var _menu_button: Button
+var _settings_panel: PauseMenu = null
 var _netrun: NetrunSession
 var _fight_info: Dictionary = {}
 
@@ -36,6 +38,12 @@ func _ready() -> void:
 	_continue.visible = false
 	_continue.pressed.connect(continue_run)
 	bar.add_child(_continue)
+	_menu_button = Button.new()  # V1d B9: the gear of this scene (the fight has no HUD chip): Esc does the same
+	_menu_button.name = "Menu"
+	_menu_button.text = tr("MENU")
+	_menu_button.pressed.connect(open_settings)
+	bar.add_child(_menu_button)
+	RunManager.run_abandoned.connect(_on_run_abandoned)
 	fight = WavesFight.new()
 	fight.name = "WavesFight"
 	fight.position = Vector2(0, BAR_H)
@@ -51,7 +59,35 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if RunManager.run_abandoned.is_connected(_on_run_abandoned):
+		RunManager.run_abandoned.disconnect(_on_run_abandoned)
 	Dialogue.dock_default()  # the next screen's strip takes the bar back
+
+
+## V1d B9: the pause menu (Esc, the MENU button): resume, options, abandon run, quit.
+func open_settings() -> void:
+	if _settings_panel != null:
+		_settings_panel.queue_free()
+		_settings_panel = null
+		return
+	_settings_panel = PauseMenu.new()
+	_settings_panel.position = ((get_viewport_rect().size - PauseMenu.MENU_SIZE) / 2.0).floor()
+	_settings_panel.resumed.connect(open_settings)
+	_settings_panel.quit_to_title.connect(func() -> void: open_settings(); RunManager.go_to_title())
+	add_child(_settings_panel)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("open_settings"):
+		open_settings()
+		get_viewport().set_input_as_handled()
+
+
+## An abandoned run ends the fight: the pause closes and the netrun page shows the run's end.
+func _on_run_abandoned(_events: Array[Dictionary]) -> void:
+	if _settings_panel != null:
+		open_settings()
+	RunManager.leave_waves_fight()
 
 
 ## The bar's words: the node kind, the Adjuster and Bugs, run HP.
@@ -60,7 +96,9 @@ func _refresh_title() -> void:
 	if _netrun.run.v2.has("fight"):  # kept once the fight is settled (the run's fight entry is gone then)
 		_fight_info = _netrun.run.v2["fight"].duplicate()
 	parts.append(kind_word(String(_fight_info.get("kind", ""))))
-	if bool(_fight_info.get("adjuster", false)):
+	# V1d B11: the words go with the Adjuster itself (they stayed on the bar after it fell).
+	var adj_up: bool = _netrun.waves == null or WavesGeometry.adj_alive(_netrun.waves.state)
+	if bool(_fight_info.get("adjuster", false)) and adj_up:
 		parts.append(tr("the Adjuster runs it"))
 	if _netrun.bug_cards() > 0:
 		parts.append(tr("%d Bug card(s)") % _netrun.bug_cards())

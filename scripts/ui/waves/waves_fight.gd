@@ -369,8 +369,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		cycle_focus(-1 if event.shift_pressed else 1)
 	elif k == KEY_ENTER or k == KEY_KP_ENTER:
 		play_focused()
-	elif k == KEY_ESCAPE:
-		disarm()
+	elif k == KEY_ESCAPE and armed >= 0:
+		disarm()  # V1d B9: Esc with nothing armed goes on up to the scene's pause menu
 	else:
 		return
 	get_viewport().set_input_as_handled()
