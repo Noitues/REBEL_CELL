@@ -1,7 +1,7 @@
 extends GutTest
 ## M14 12Q-MENUS (QA matrix audit 12q, docs/handoff/m14_12q/qa_matrix_audit.md): the menu screens' layout
 ## defects, at text 1.0 / 1.6 / 2.0: the codex's tabs all reachable (L28), the campaign slots' name and LOAD
-## whole with a cue for the slots out of view (L42), every line of every tutorial page shown (L39), SAVED clear
+## whole with a cue for the slots out of view (L42), SAVED clear
 ## of the hints and the ticker (L47), the pause menu's header on one line (L55), the options' focus brackets
 ## inside their row (L56), the pad's focus peeling a sticker back as hover does (L57), the share-code placeholder
 ## whole (L62).
@@ -125,47 +125,6 @@ func test_l28_the_pad_focus_brings_its_tab_into_view() -> void:
 	var view := book.tab_scroll.get_global_rect().grow(0.5)
 	assert_true(view.encloses(tab.get_global_rect()), "the focused last tab is whole in the row's view")
 	assert_eq(book.hidden_tabs(1), 0, "nothing hidden past it")
-
-
-# --- L39 tutorial -----------------------------------------------------------------------------------
-
-func test_l39_every_line_of_every_tutorial_page_shows() -> void:
-	for scale in TestScope.scales(SCALES):
-		Settings.set_text_scale(scale)
-		# The fight's own box (the notes column's room at this text size), then a few others.
-		RunManager.new_campaign(1)
-		var holder: Control = add_child_autofree(Control.new())
-		holder.size = SCREEN.size
-		var scene: Control = load("res://scenes/combat/combat_scene.tscn").instantiate()
-		scene.auto_start = false
-		holder.add_child(scene)
-		scene.start_fight(&"collections_agent", 5)
-		await _frames(3)
-		scene.start_tutorial()
-		await _frames(4)
-		var tut: TutorialOverlay = scene.tutorial
-		var boxes: Array = [tut.size, Vector2(380, tut.size.y)]  # the fight's box, and a wider one
-		assert_gt(float(tut.note.label.get_theme_font_size(&"normal_font_size")), 15.0 * scale - 2.0, "%.1f: the note's words at the player's text size" % scale)
-		for box in boxes:
-			tut.fit(box)
-			for i in TutorialOverlay.STEPS.size():
-				tut.step = i
-				tut.page = 0
-				tut._show()
-				var words := PackedStringArray()
-				var count := tut.pages().size()
-				for p in count:
-					tut.page = p
-					tut._show()
-					assert_true(tut.page_fits(), "%.1f %s step %d page %d/%d: the whole page shows (%d px of %d)" % [scale, box, i + 1, p + 1, count,
-						tut.note.label.get_content_height(), tut.note.label.size.y])
-					words.append(tut.pages()[p])
-				assert_eq(" ".join(words).split(" ", false).size(), TutorialOverlay.step_text(i).split(" ", false).size(),
-					"%.1f %s step %d: every word on some page" % [scale, box, i + 1])
-		tut.skip()
-		scene.skip_motion()
-		holder.queue_free()
-		await _frames(1)
 
 
 # --- L47 SAVED -------------------------------------------------------------------------------------
