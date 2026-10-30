@@ -20,6 +20,8 @@ extends RefCounted
 ##   "flagged": Dictionary Vector2i -> String     street ends the layout declares (plaza, cul_de_sac, quay, plan_end): exempt from
 ##                                                the sea, park and dead-end rules
 ##   "site_exempt": Dictionary Vector2i -> true   Site lots that need no street (the Solace lawn)
+##   "corridor_kept": Dictionary Vector2i -> true  corridor lots the layout left built for a Site (their cells are exempt)
+##   "lawn": PackedByteArray                      1 = lot in the Solace lawn, whose blocks stand apart by design (singleton rule)
 ##   "corridors": Array of {"class": &"highway"|&"rail"|&"ramp"|&"wall", "id": StringName, "points": PackedVector2Array (lots)}
 ##   "ramps": Array of {"id": StringName, "src": String, "a": Vector2, "b": Vector2} (lot coordinates of both ends)
 ##   "interchanges": Array of {"id": StringName, "at": Vector2} (lot coordinates)
@@ -48,7 +50,7 @@ const RULES: Array[StringName] = [
 	&"corridor_highway", &"corridor_rail", &"corridor_ramp", &"corridor_wall",
 	&"ramp_end_off_land", &"interchange_off_land", &"park_street_both_sides", &"bare_in_dense",
 	&"singleton_building", &"height_cliff", &"low_rise_share", &"no_frontage",
-	&"site_on_road_or_park", &"site_without_street", &"view_skip_lists",
+	&"site_on_road_or_park", &"site_without_street", &"apron_singleton", &"view_skip_lists",
 ]
 
 ## Tuning. Clearances are lots from the polyline to the building's lot square (a 40 m deck is 0.33 lot wide).
@@ -60,12 +62,14 @@ const DEFAULTS: Dictionary = {
 	"bare_dense_budget_frac": 0.02,
 	"singleton_radius": 2,
 	"singleton_budget_frac": 0.01,
+	"apron_lots": 8,
 	"cliff_ratio": 2.5,
 	"cliff_min_delta_bu": 25.0,
 	"cliff_budget_frac": 0.02,
 	"low_rise_frac": 0.5,
 	"low_rise_band": Vector2(0.03, 0.04),
 	"median_block_lots": 8,
+	"low_rise_exclude_lots": 4,
 	"no_frontage_budget_frac": 0.0,
 	"skip_budget": 0,
 }
@@ -95,12 +99,13 @@ static func run(inputs: Dictionary) -> Dictionary:
 	out[&"interchange_off_land"] = _interchange_centres(g, inputs, cfg)
 	out[&"park_street_both_sides"] = _park_both_sides(g, cfg)
 	out[&"bare_in_dense"] = _bare_dense(g, cfg)
-	out[&"singleton_building"] = _singletons(g, cfg)
+	out[&"singleton_building"] = _singletons(g, inputs, cfg)
 	out[&"height_cliff"] = _height_cliffs(g, cfg)
-	out[&"low_rise_share"] = _low_rise(g, cfg)
+	out[&"low_rise_share"] = _low_rise(g, inputs, cfg)
 	out[&"no_frontage"] = _no_frontage(g, cfg)
 	out[&"site_on_road_or_park"] = _sites(g, inputs, cfg)
 	out[&"site_without_street"] = _site_frontage(g, inputs, cfg)
+	out[&"apron_singleton"] = _apron_singletons(g, inputs, cfg)
 	out[&"view_skip_lists"] = _skip_lists(inputs, cfg)
 	return out
 
@@ -408,7 +413,7 @@ static func _corridor(g: Dictionary, inp: Dictionary, cfg: Dictionary, cls: Stri
 	var out: Array = []
 	for ci: int in ids:
 		var e: Array = best[ci]
-		if _cell_has_site(g, ci, sites):
+		if _cell_kept(g, ci, inp.get("corridor_kept", {})):
 			continue  # a Site's building stays where the plan put it
 		out.append(_off(e[1], clr - float(e[0]), "%.2f lots from the %s line" % [float(e[0]), cls]))
 	return _result(out, (g["cells"] as Array).size(), int(cfg["corridor_budget"]), {"segments": segs, "clearance_lots": clr}, cfg)
@@ -421,6 +426,17 @@ static func _cell_has_site(g: Dictionary, ci: int, sites: Dictionary) -> bool:
 	for j in range(c.position.y, c.end.y):
 		for i in range(c.position.x, c.end.x):
 			if sites.has(Vector2i(i, j)):
+				return true
+	return false
+
+
+static func _cell_kept(g: Dictionary, ci: int, kept: Dictionary) -> bool:
+	if kept.is_empty():
+		return false
+	var c: Rect2i = ((g["cells"] as Array)[ci] as Dictionary)["cell"]
+	for j in range(c.position.y, c.end.y):
+		for i in range(c.position.x, c.end.x):
+			if kept.has(Vector2i(i, j)):
 				return true
 	return false
 
@@ -511,8 +527,10 @@ static func _bare_dense(g: Dictionary, cfg: Dictionary) -> Dictionary:
 
 
 ## Check 9: a building cell inside the ring with no other building lot within `singleton_radius` lots.
-static func _singletons(g: Dictionary, cfg: Dictionary) -> Dictionary:
+static func _singletons(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
 	var rad: int = int(cfg["singleton_radius"])
+	var sites: Dictionary = inp.get("sites", {})
+	var lawn: PackedByteArray = inp.get("lawn", PackedByteArray())
 	var owner: PackedInt32Array = g["owner"]
 	var cells: Array = g["cells"]
 	var out: Array = []
@@ -523,6 +541,8 @@ static func _singletons(g: Dictionary, cfg: Dictionary) -> Dictionary:
 		var f := _cell_front(c)
 		if not _in(g, f.x, f.y) or ring[_idx(g, f.x, f.y)] == 0:
 			continue
+		if (lawn.size() == ring.size() and lawn[_idx(g, f.x, f.y)] != 0) or _cell_has_site(g, ci, sites):
+			continue  # the Solace lawn blocks and a Site's building stand alone by design
 		pop += 1
 		var alone := true
 		for j in range(c.position.y - rad, c.end.y + rad):
@@ -582,49 +602,70 @@ static func _height_cliffs(g: Dictionary, cfg: Dictionary) -> Dictionary:
 	return _result(out, pairs, _budget("cliff_budget_frac", pairs, cfg), {"adjacent_pairs": pairs}, cfg)
 
 
-## Check 10b: the share of dense-zone buildings under `low_rise_frac` of their local median height (the median over the
-## 3 x 3 blocks of `median_block_lots` round them). Passes inside `low_rise_band`. `lots` stays empty; the share is in info.
-static func _low_rise(g: Dictionary, cfg: Dictionary) -> Dictionary:
-	var cells: Array = g["cells"]
-	var dn: PackedByteArray = g["dense"]
-	var bl: int = int(cfg["median_block_lots"])
-	var r: Rect2i = g["rect"]
-	var blocks := {}  # Vector2i -> Array of heights
-	var members: Array = []  # [cell index, block]
-	for ci in cells.size():
-		var f := _cell_front((cells[ci] as Dictionary)["cell"])
-		if not _in(g, f.x, f.y) or dn[_idx(g, f.x, f.y)] == 0:
-			continue
-		var b := Vector2i(floori(float(f.x - r.position.x) / bl), floori(float(f.y - r.position.y) / bl))
-		if not blocks.has(b):
-			blocks[b] = []
-		(blocks[b] as Array).append(_cell_h(cells, ci))
-		members.append([ci, b])
-	var med := {}
-	var keys: Array = blocks.keys()
-	keys.sort_custom(_lot_less)
-	for b: Vector2i in keys:
-		var hs: Array = []
-		for dj in range(-1, 2):
-			for di in range(-1, 2):
-				hs.append_array(blocks.get(b + Vector2i(di, dj), []))
-		hs.sort_custom(func(a: float, b: float) -> bool: return a < b)
-		med[b] = float(hs[hs.size() / 2]) if not hs.is_empty() else 0.0
-	var low := 0
-	var out: Array = []
-	for m: Array in members:
-		if _cell_h(cells, m[0]) < float(cfg["low_rise_frac"]) * float(med[m[1]]):
-			low += 1
-	var share := float(low) / float(members.size()) if not members.is_empty() else 0.0
+## Check 10b: the share of dense-core buildings (the dense zone, `low_rise_exclude_lots` or more from the water and any park, where low
+## rise is by rule) under `low_rise_frac` of their local median height (the median over the 3 x 3 blocks of `median_block_lots`
+## round them). Passes inside `low_rise_band`. `lots` stays empty; the share is in info.
+static func _low_rise(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
+	var dense: PackedByteArray = (g["dense"] as PackedByteArray).duplicate()
+	var lawn: PackedByteArray = inp.get("lawn", PackedByteArray())
+	if lawn.size() == dense.size():
+		for k in dense.size():
+			if lawn[k] != 0:
+				dense[k] = 0  # the Solace lawn has its own heights
+	var core := CityLowRise.core_mask(g["rect"], g["kind"], g["water"], dense, K_PARK, int(cfg["low_rise_exclude_lots"]))
+	var res := CityLowRise.analyse(g["rect"], g["cells"], core, int(cfg["median_block_lots"]), float(cfg["low_rise_frac"]))
+	var members: Array = res["members"]
+	var low: Array = res["low"]
+	var share := float(low.size()) / float(members.size()) if not members.is_empty() else 0.0
 	var band: Vector2 = cfg["low_rise_band"]
 	var ok := members.is_empty() or (share >= band.x and share <= band.y)
-	var res := _result(out, members.size(), 0, {"share": share, "low": low, "band": band}, cfg)
-	res["count"] = 0 if ok else 1
-	res["ok"] = ok
-	return res
+	var out := _result([], members.size(), 0, {"share": share, "low": low.size(), "band": band}, cfg)
+	out["count"] = 0 if ok else 1
+	out["ok"] = ok
+	return out
 
 
 # --- Frontage, sites, view ---------------------------------------------------------------------------
+
+## A lone building on the shore apron: a building cell within `apron_lots` of the sea (any zone) with no other building within
+## `singleton_radius` lots. Sites' cells and the Solace lawn are exempt as for `singleton_building`.
+static func _apron_singletons(g: Dictionary, inp: Dictionary, cfg: Dictionary) -> Dictionary:
+	var rad: int = int(cfg["singleton_radius"])
+	var sites: Dictionary = inp.get("sites", {})
+	var lawn: PackedByteArray = inp.get("lawn", PackedByteArray())
+	var water: PackedByteArray = g["water"]
+	var sea := PackedByteArray()
+	sea.resize(int(g["n"]))
+	for k in int(g["n"]):
+		if water[k] == SEA:
+			sea[k] = 1
+	var dist := CityLowRise.dist_field(g["rect"], sea, int(cfg["apron_lots"]) + 1)
+	var owner: PackedInt32Array = g["owner"]
+	var cells: Array = g["cells"]
+	var out: Array = []
+	var pop := 0
+	for ci in cells.size():
+		var c: Rect2i = (cells[ci] as Dictionary)["cell"]
+		var f := _cell_front(c)
+		if not _in(g, f.x, f.y) or dist[_idx(g, f.x, f.y)] > int(cfg["apron_lots"]):
+			continue
+		if (lawn.size() == owner.size() and lawn[_idx(g, f.x, f.y)] != 0) or _cell_has_site(g, ci, sites):
+			continue
+		pop += 1
+		var alone := true
+		for j in range(c.position.y - rad, c.end.y + rad):
+			for i in range(c.position.x - rad, c.end.x + rad):
+				if _in(g, i, j):
+					var o := owner[_idx(g, i, j)]
+					if o >= 0 and o != ci:
+						alone = false
+						break
+			if not alone:
+				break
+		if alone:
+			out.append(_off(f, 1.0, "no building within %d lots on the shore apron" % rad))
+	return _result(out, pop, 0, {}, cfg)
+
 
 ## Check 11: a building cell none of whose lots has a street / plaza 4-neighbour outside the cell.
 static func _no_frontage(g: Dictionary, cfg: Dictionary) -> Dictionary:

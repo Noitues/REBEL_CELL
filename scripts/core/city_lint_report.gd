@@ -5,6 +5,15 @@ extends RefCounted
 
 const WORST_PER_RULE := 5
 
+## The P1 layout rules (street hierarchy, height field, waterfront band, ramp ends): what each count means after them.
+const P1_NOTES: Array[String] = [
+	"Street hierarchy: one global grid, arterials every 8-12 lots (continuous across districts), local streets splitting each cell with a period of 4-6 lots that drifts by at most one lot per cell. A ground lot with no street beside it merges with a neighbour that has one (a 1 x 2 building). no_frontage falls by about 85% against the P0 layout.",
+	"Height field: block-scale value noise, the neighbouring territory's range blended across territory borders, a falloff from the Old City centre, a step-down beside parks and water, and low breaks steered into the 3-4% band of the dense core (CityLowRise is the one definition of a low break; the core excludes lots within 4 of water or a park, where low rise is by rule). height_cliff falls by about 90%.",
+	"Waterfront and river: the first lot from the sea / a river is a promenade / embankment park, the lots within 2 (sea) and 3 (river) are low-rise. Dense-zone open land (under decks, hillsides, given-back streets) is park, never bare grey: bare_in_dense is 0. A one-lot park strip between two streets is built on (or, under a deck, becomes a service lane).",
+	"Sprawl thins in whole 4 x 4 blocks. Ramp ends: a ground, bare or park lot under a ramp end becomes a flagged street lot.",
+	"singleton_building excludes the Solace lawn blocks and a Site's own building (both stand apart by design); site_on_road_or_park is unchanged by P1 (Sites were not moved).",
+]
+
 ## Read with the before / after table: what changed with the P0 layout rules and why a count may not be zero.
 const P0_NOTES: Array[String] = [
 	"P0 rules cleared: corridors (all four classes), street_touches_sea, street_in_park, street_components, dead_end, site_without_street are at 0 or inside budget on every seed.",
@@ -53,7 +62,7 @@ static func ranked(by_seed: Dictionary, seeds: Array) -> Array:
 
 
 ## The markdown report.
-static func markdown(by_seed: Dictionary, seeds: Array, title: String, before: Dictionary = {}) -> String:
+static func markdown(by_seed: Dictionary, seeds: Array, title: String, before: Dictionary = {}, notes: Array = P0_NOTES) -> String:
 	var L: Array[String] = []
 	L.append("# %s" % title)
 	L.append("")
@@ -89,9 +98,9 @@ static func markdown(by_seed: Dictionary, seeds: Array, title: String, before: D
 	L.append("")
 	if not before.is_empty():
 		L.append(before_after(before, by_seed, seeds))
-		L.append("### Notes on the P0 layout rules")
+		L.append("### Notes on the layout rules")
 		L.append("")
-		for note in P0_NOTES:
+		for note in notes:
 			L.append("- " + note)
 		L.append("")
 	L.append("## Worst offenders (paste into a build ask)")

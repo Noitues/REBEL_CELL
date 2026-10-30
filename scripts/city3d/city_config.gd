@@ -469,7 +469,7 @@ extends Resource
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
 ## G1 round 17: at least this many holo ads per city (the tallest non-Solace towers of at least `neon_holo_floor_h` BU get the rest).
-@export var neon_holo_min_count: int = 8
+@export var neon_holo_min_count: int = 0
 ## Round 39: the bay bank highlight (gain, half width in lots).
 @export var bay_bank_gain: float = 1.0
 @export var bay_bank_half_lots: float = 0.06
@@ -518,7 +518,7 @@ extends Resource
 @export var neon_blade_share: float = 0.45
 @export var neon_roof_logo_share: float = 0.15
 @export var neon_holo_min_h: float = 24.0
-@export var neon_holo_share: float = 0.85
+@export var neon_holo_share: float = 0.0
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
 @export var neon_spill_alpha: float = 0.08
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).

@@ -25,7 +25,8 @@ static func inputs(city_seed: int, with_view: bool = true) -> Dictionary:
 	var road := PackedByteArray()
 	var dense := PackedByteArray()
 	var ring := PackedByteArray()
-	for a: PackedByteArray in [water, park, road, dense, ring]:
+	var lawn := PackedByteArray()
+	for a: PackedByteArray in [water, park, road, dense, ring, lawn]:
 		a.resize(n)
 	for k in n:
 		var i := R.position.x + k % R.size.x
@@ -38,15 +39,17 @@ static func inputs(city_seed: int, with_view: bool = true) -> Dictionary:
 			dense[k] = 1
 		if plan.terrain != null and plan.terrain.outside_ring(i + 0.5, j + 0.5) <= 0.0:
 			ring[k] = 1
+		if cfg.city_sol_layout and ras.territory(i, j) == CitySolaceDistrict.TERR:
+			lawn[k] = 1
 	var cells: Array = []
 	for c: Dictionary in lots["cells"]:
 		var top := 0.0
 		for e: Dictionary in c["extrusions"]:
 			top = maxf(top, float(e["z0"]) + float(e["h"]))
 		cells.append({"cell": c["cell"], "h": top})
-	var out := {"rect": R, "kind": lots["kind"], "water": water, "park": park, "road": road, "dense": dense, "in_ring": ring,
+	var out := {"rect": R, "kind": lots["kind"], "water": water, "park": park, "road": road, "dense": dense, "in_ring": ring, "lawn": lawn,
 		"cells": cells, "sites": plan.a2_sites, "bridge_lots": _bridge_lots(plan, R), "corridors": CityA2Corridors.polylines(plan, vcfg),
-		"flagged": lots.get("flagged", {}), "site_exempt": _solace_sites(plan, cfg), "config": _lint_config(cfg, ras),
+		"flagged": lots.get("flagged", {}), "corridor_kept": lots.get("corridor_kept", {}), "site_exempt": _solace_sites(plan, cfg), "config": _lint_config(cfg, ras),
 		"ramps": [], "interchanges": [], "skip_lots": {}}
 	var ramps: Array = []
 	for rp: PackedVector2Array in CityA2Features.ramp_polylines(vcfg, plan):
