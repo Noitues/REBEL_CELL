@@ -11,7 +11,8 @@ extends RefCounted
 ## `lots_for` result: {"rect": Rect2i (the city rect), "kind": PackedByteArray (K_* per lot, row order), "streets":
 ## Dictionary index -> street record, "plazas": Dictionary index -> corp id, "cells": Array of {"cell": Rect2i,
 ## "extrusions": Array (CityLayoutRecorder's extrusion form)}, "front": Dictionary index -> cells index (the cell's
-## front lot, `cell.end - 1`), "sites": Dictionary Vector2i -> true}.
+## front lot, `cell.end - 1`), "sites": Dictionary Vector2i -> true, "flagged": Dictionary Vector2i -> String (the street ends that
+## are allowed: plaza, cul_de_sac, quay, plan_end; CityA2Streets), "street_info": counts of the street hygiene}.
 
 const K_GROUND := 0
 const K_STREET := 1
@@ -116,11 +117,12 @@ static func make_plan(p_seed: int, cfg: CampaignConfigData, city_rect: Rect2i, c
 		p.hills.append({"centre": ras.lot_of(h["centre"]), "sigma_x": s.x / cfg.city_a2_metres_per_lot,
 			"sigma_y": s.y / cfg.city_a2_metres_per_lot, "height": float(h["height"]) * scale, "rotation": -float(h["rotation"])})
 	var uvs: Dictionary = frame.get("uvs", {})
+	var corridor := CityA2Corridors.lot_set(p, cfg, CityView3D.CONFIG, city_rect) if cfg.city_a2_site_strict else {}
 	for id: StringName in ids:
 		if not rects.has(id) or not uvs.has(id):
 			continue
 		var plinth_r := plinth_lots(cfg, id, lot_bu)
-		var aim := _aim(ras, cfg, city_rect, id, rects, frame, uvs[id], hq_lots, rng, plinth_r)
+		var aim := _aim(ras, cfg, city_rect, id, rects, frame, uvs[id], hq_lots, rng, plinth_r, corridor)
 		if aim.is_empty():
 			p.fallback = true
 			p.failure = "%s: no Site heading" % id
@@ -206,7 +208,7 @@ static func _hq_ok(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i
 ## Site on an A2 road or park lot, whose building then stands next to it; ties: the earlier in the seeded order).
 ## [] when none fits.
 static func _aim(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, id: StringName, rects: Dictionary, frame: Dictionary,
-		uv: PackedVector2Array, hq_lots: int, rng: RandomNumberGenerator, plinth_r: float = 0.0) -> Array:
+		uv: PackedVector2Array, hq_lots: int, rng: RandomNumberGenerator, plinth_r: float = 0.0, corridor: Dictionary = {}) -> Array:
 	var cands: Array = []
 	var steps := maxi(roundi(360.0 / cfg.city_gen_aim_step_deg), 1)
 	for m in [false, true]:
@@ -221,8 +223,12 @@ static func _aim(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 	var centre := _centre(rects[id], hq_lots)
 	var best: Array = []
 	var best_score := -INF_SCORE
+	# City layout P0 (`city_a2_site_strict`): a heading with no Site on an A2 road, park or corridor lot wins over any score.
+	var best_clean: Array = []
+	var best_clean_score := -INF_SCORE
 	for c: Array in cands:
 		var score := 0
+		var clean := true
 		for q: Vector2 in site_points_at(centre, c[0], c[1], frame, uv, plinth_r):
 			var l := Vector2i(q.floor())
 			if not inner.has_point(l) or ras.depth_at(q.x, q.y) < float(cfg.city_gen_coast_clear) or _on_hq(l, rects, id):
@@ -232,9 +238,17 @@ static func _aim(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 				score += 1
 			if ras.road_rank(l.x, l.y) > 0 or ras.is_park(l.x, l.y):
 				score -= 1
+				clean = false
+			if corridor.has(l):
+				clean = false
 		if score > best_score and score > -INF_SCORE:
 			best_score = score
 			best = c
+		if clean and score > best_clean_score and score > -INF_SCORE:
+			best_clean_score = score
+			best_clean = c
+	if cfg.city_a2_site_strict and not best_clean.is_empty():
+		return best_clean
 	return best
 
 
@@ -333,6 +347,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			# CITY-A2 r2: open Sprawl land past the suburbs gets no local streets either (no street grid to the rect's edge;
 			# within `city_a2_sprawl_streets` lots of the ring the streets stay, the Sites' routes run on them).
 			kind[k] = K_BARE
+	var base := kind.duplicate()  # the kinds before the local grid is painted (what a street given back returns to)
 	var rng := RngStreams.make_stream(plan.city_seed, RngStreams.CITY_BLOCKS_STREAM)
 	# Local streets: a seeded spacing and phase per A2 district (index 0 = outside every district).
 	var grid: Array[Vector4i] = []
@@ -344,7 +359,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	# districts meet on it, so the streets stay one network).
 	for k in n:
 		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
-		if not (kind[k] == K_GROUND or kind[k] == K_PARK or (kind[k] == K_WATER and ras.is_river(l.x, l.y))):
+		if not (kind[k] == K_GROUND or (kind[k] == K_PARK and not cfg.city_a2_park_clear) or (kind[k] == K_WATER and ras.is_river(l.x, l.y) and not (cfg.city_a2_park_clear and ras.is_park(l.x, l.y)))):
 			continue
 		var di :=int(ras.district[ras.index(l.x, l.y)])
 		var g := grid[di]
@@ -363,28 +378,6 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 				var q := l + Vector2i(di, dj)
 				if R.has_point(q) and kind[(q.y - R.position.y) * w + (q.x - R.position.x)] == K_PARK:
 					kind[(q.y - R.position.y) * w + (q.x - R.position.x)] = K_GROUND
-	# Streets: their axis from their street neighbours, ink and traffic.
-	var streets := {}
-	var traffic_of := {}
-	for c: StringName in CityPlanA2.ROAD_CLASSES:
-		traffic_of[CityPlanA2.ROAD_CLASSES.find(c) + 1] = float(cfg.city_a2_traffic.get(c, cfg.city_a2_traffic[&"local"]))
-	traffic_of[0] = float(cfg.city_a2_traffic[&"local"])
-	for k in n:
-		if kind[k] != K_STREET:
-			continue
-		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
-		var ai := _street(kind, R, l + Vector2i(0, 1)) or _street(kind, R, l + Vector2i(0, -1))
-		var aj := _street(kind, R, l + Vector2i(1, 0)) or _street(kind, R, l + Vector2i(-1, 0))
-		if not ai and not aj:
-			aj = true
-		var rec := {"lot": l, "along_i": ai, "along_j": aj, "col": Color.BLACK, "traffic": 0.0}
-		var t := ras.territory(l.x, l.y)
-		var corp := t != &"" and t != cell_id and rng.randf() < cfg.city_a2_corp_ink_share
-		var ink := Palette.corp_color(t) if corp else NeonCity.INKS[rng.randi() % NeonCity.INKS.size()]
-		if not (ai and aj):
-			rec["col"] = ink
-			rec["traffic"] = traffic_of[int(rank[k])]
-		streets[k] = rec
 	# CITY-A2 r2: open land (no building; the streets stay, the Sites' routes need them): high or steep ground, the sprawl
 	# thinning past the outer ring.
 	if plan.terrain != null:
@@ -407,6 +400,13 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 						var kq := (q.y - R.position.y) * w + (q.x - R.position.x)
 						if kind[kq] == K_GROUND and not _near_site(plan, q):
 							kind[kq] = K_BARE
+	# City layout P0 rule 1: no building within `city_a2_corridor_m` metres of a drawn highway, rail, wall or ramp polyline
+	# (a Site's own lot keeps its building; the cleared lots are open land, the streets under the decks stay).
+	var corr := CityA2Corridors.lot_set(plan, cfg, CityView3D.CONFIG, R)
+	for l: Vector2i in corr:
+		var kc := (l.y - R.position.y) * w + (l.x - R.position.x)
+		if kind[kc] == K_GROUND and not _site_ring(plan, l):
+			kind[kc] = CityA2Corridors.open_kind(plan, cfg, l)
 	# LOOK L5 (designer 2026-10-20): the buildings back off the sea: no building within `city_a2_coast_setback` lots of a
 	# sea lot (rivers keep their frontage; a Site keeps its building).
 	var sb := cfg.city_a2_coast_setback
@@ -458,7 +458,35 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 				drop.append(k)
 		for k in drop:
 			kind[k] = K_BARE
-			streets.erase(k)
+	# City layout P0 rules 2-4 and 17: street hygiene (sea, dead ends, islands, Sites, stations), then the street records.
+	var flagged := {}
+	var street_info := {}
+	if cfg.city_a2_hygiene_sweeps > 0:
+		var tidy := CityA2Streets.tidy(plan, cfg, kind, rank, base, corr, zone)
+		flagged = tidy["flagged"]
+		street_info = tidy["info"]
+	# Streets: their axis from their street neighbours, ink and traffic.
+	var streets := {}
+	var traffic_of := {}
+	for c: StringName in CityPlanA2.ROAD_CLASSES:
+		traffic_of[CityPlanA2.ROAD_CLASSES.find(c) + 1] = float(cfg.city_a2_traffic.get(c, cfg.city_a2_traffic[&"local"]))
+	traffic_of[0] = float(cfg.city_a2_traffic[&"local"])
+	for k in n:
+		if kind[k] != K_STREET:
+			continue
+		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		var ai := _street(kind, R, l + Vector2i(0, 1)) or _street(kind, R, l + Vector2i(0, -1))
+		var aj := _street(kind, R, l + Vector2i(1, 0)) or _street(kind, R, l + Vector2i(-1, 0))
+		if not ai and not aj:
+			aj = true
+		var rec := {"lot": l, "along_i": ai, "along_j": aj, "col": Color.BLACK, "traffic": 0.0}
+		var t := ras.territory(l.x, l.y)
+		var corp := t != &"" and t != cell_id and rng.randf() < cfg.city_a2_corp_ink_share
+		var ink := Palette.corp_color(t) if corp else NeonCity.INKS[rng.randi() % NeonCity.INKS.size()]
+		if not (ai and aj):
+			rec["col"] = ink
+			rec["traffic"] = traffic_of[int(rank[k])]
+		streets[k] = rec
 	# Buildings: row order; a lot may merge with its east or south neighbour.
 	var cells: Array = []
 	var front := {}
@@ -499,7 +527,8 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 				break
 		cells.append({"cell": cell, "extrusions": _extrusions(ras, cfg, cell, cell_id, hq_centres, px_per_bu, rng, plan.terrain, plan.a2_sites,
 			on_street, near_hq)})
-	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites}
+	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
+		"flagged": flagged, "street_info": street_info}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
 	CitySolaceDistrict.apply(res, plan, cfg, hq_lots, cell_id, px_per_bu)
 	return res
@@ -559,6 +588,16 @@ static func _site_zone(plan: CityPlan, reach: int) -> Dictionary:
 			for di in range(-reach, reach + 1):
 				out[s + Vector2i(di, dj)] = true
 	return out
+
+
+## True when lot `l` is a Site's lot or one of its 8 neighbours (the corridor pass leaves them built: a Site on a street still needs
+## a building beside it).
+static func _site_ring(plan: CityPlan, l: Vector2i) -> bool:
+	for dj in range(-1, 2):
+		for di in range(-1, 2):
+			if plan.a2_sites.has(l + Vector2i(di, dj)):
+				return true
+	return false
 
 
 ## True when lot `l` is within SITE_KEEP lots of a Site's lot (its buildings stay).
