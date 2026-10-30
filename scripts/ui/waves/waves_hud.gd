@@ -38,8 +38,9 @@ func layout_parts(bar: Rect2, challenges: Rect2, info: Rect2) -> void:
 	_info.size = info.size
 
 
-## Refreshes the bar and the challenges from `s`; `info` is the free text.
-func show_session(s: WavesSession, info: String) -> void:
+## Refreshes the bar and the challenges from `s`; `info` is the free text. `shown_hp` >= 0 is the run's HP once the fight is
+## settled (V1h B6: the star MEND and the clamp change it after the session's own last frame; one number on every screen).
+func show_session(s: WavesSession, info: String, shown_hp: int = -1) -> void:
 	var st := s.state
 	var status := ""
 	match s.status():
@@ -48,7 +49,7 @@ func show_session(s: WavesSession, info: String) -> void:
 		WavesResolver.Status.LOSE:
 			status = "  " + tr("LOST")
 	_bar.text = "%s %d/%d    %s %d    %s %d%s" % [tr("RAM"), st.ram, s.rules.class_data.ram_per_turn, tr("RUN HP"),
-		st.run_hp, tr("TURN"), st.turn, status]
+		st.run_hp if shown_hp < 0 else shown_hp, tr("TURN"), st.turn, status]
 	var lines := PackedStringArray([tr("CHALLENGES")])
 	for c in s.challenges():
 		var p := ""

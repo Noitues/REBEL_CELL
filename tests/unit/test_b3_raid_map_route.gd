@@ -202,7 +202,8 @@ func test_the_route_window_keeps_grid_view_and_save_and_quit_only() -> void:
 			shown.append(btn.name)
 	shown.sort()
 	# W3-ROUTE (C7): plus the confirm button of the pick-then-confirm prompt.
-	assert_eq(shown, ["GridZoom", "RouteConfirm", "SaveQuit"] as Array[String], "GRID VIEW, CONFIRM and Save & quit only")
+	# V1c: plus the OVERVIEW toggle of the v2 street route page.
+	assert_eq(shown, ["GridZoom", "OverviewButton", "RouteConfirm", "SaveQuit"] as Array[String], "GRID VIEW, OVERVIEW, CONFIRM and Save & quit only")
 	# Round 44's top strip: Heat (the gauge), HP and Cycles.
 	assert_true(scene.route_strip_only(RunManager.netrun))
 	var marks: Array[String] = []

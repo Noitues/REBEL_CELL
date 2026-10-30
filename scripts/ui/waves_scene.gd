@@ -42,6 +42,7 @@ func _ready() -> void:
 	_menu_button.name = "Menu"
 	_menu_button.text = tr("MENU")
 	_menu_button.pressed.connect(open_settings)
+	_menu_button.focus_mode = Control.FOCUS_NONE  # V1h B1: a focused MENU opened the pause menu on Enter / Space
 	bar.add_child(_menu_button)
 	RunManager.run_abandoned.connect(_on_run_abandoned)
 	fight = WavesFight.new()
@@ -69,6 +70,8 @@ func open_settings() -> void:
 	if _settings_panel != null:
 		_settings_panel.queue_free()
 		_settings_panel = null
+		if fight != null and is_instance_valid(fight) and fight.is_inside_tree() and not _continue.visible:
+			fight.grab_focus()  # V1h B1: the keys go back to the fight, not to a button the menu left focused
 		return
 	_settings_panel = PauseMenu.new()
 	_settings_panel.position = ((get_viewport_rect().size - PauseMenu.MENU_SIZE) / 2.0).floor()
@@ -127,6 +130,7 @@ func _on_acted() -> void:
 	if _netrun.waves == null:
 		_continue.visible = true
 		_continue.grab_focus()
+		fight.settle_hp(_netrun.run.operative.hp)  # V1h B6: the HUD and the bar read the same settled HP
 	_refresh_title()
 
 

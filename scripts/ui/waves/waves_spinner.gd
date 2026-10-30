@@ -23,6 +23,9 @@ var look: WavesLookData
 var rules: WavesRules
 ## The state drawn (the real one, or the state after a previewed play).
 var state: WavesState
+## V1h B1: the real (un-previewed) state. The mouse and the target outlines read it: the previewed `state` has the target
+## of a Trigger consumed (a kill) or moved (a Shove / Pull), so a click on the unit under the pointer found an empty ring.
+var live_state: WavesState
 ## WavesForecast.unit_fates for `state`.
 var fates: Dictionary = {}
 ## A previewed END TURN's `land` events, drawn as the strong landing arcs.
@@ -62,8 +65,9 @@ func setup(p_look: WavesLookData, p_rules: WavesRules) -> void:
 
 
 ## Shows `p_state` with its unit prints; overlays are cleared by `clear_overlays`.
-func show_state(p_state: WavesState, p_fates: Dictionary) -> void:
+func show_state(p_state: WavesState, p_fates: Dictionary, p_live: WavesState = null) -> void:
 	state = p_state
+	live_state = p_live
 	fates = p_fates
 	queue_redraw()
 
@@ -103,20 +107,21 @@ func sector_at(p: Vector2) -> int:
 ## What is under a local point.
 func hit_test(p: Vector2) -> Dictionary:
 	var out := {"kind": KIND_NONE, "id": -1, "ring": -1, "sector": -1}
-	if state == null or rules == null:
+	var st := _ref()
+	if st == null or rules == null:
 		return out
 	var r := (p - _center()).length()
 	var s := sector_at(p)
 	out["sector"] = s
 	if r <= look.tower_r:
 		out["kind"] = KIND_SLICE
-		out["id"] = WavesGeometry.slice_at(state, s, rules)
+		out["id"] = WavesGeometry.slice_at(st, s, rules)
 		return out
-	for d in state.rings.size():
+	for d in st.rings.size():
 		var b := _band(d)
 		if r >= b.x and r <= b.y:
 			out["ring"] = d
-			for u in state.rings[d].units:
+			for u in st.rings[d].units:
 				if WavesGeometry.covers_sector(u, s, rules):
 					out["kind"] = KIND_UNIT
 					out["id"] = u.id
@@ -125,10 +130,10 @@ func hit_test(p: Vector2) -> Dictionary:
 			out["id"] = s
 			return out
 	var ob := _orbit()
-	if state.has_adjuster and WavesGeometry.adj_alive(state) and r >= ob.x and r <= ob.y \
-			and s == WavesGeometry.adj_sector(state):
+	if st.has_adjuster and WavesGeometry.adj_alive(st) and r >= ob.x and r <= ob.y \
+			and s == WavesGeometry.adj_sector(st):
 		out["kind"] = KIND_UNIT
-		out["id"] = state.adjuster.id
+		out["id"] = st.adjuster.id
 	return out
 
 
@@ -155,6 +160,11 @@ func _notification(what: int) -> void:
 
 
 # ---- geometry helpers ---------------------------------------------------------------------------------------------
+
+## The state the mouse and the target outlines read: the real one when the view draws a preview.
+func _ref() -> WavesState:
+	return live_state if live_state != null else state
+
 
 func _n() -> int:
 	return rules.config.sectors
@@ -499,13 +509,14 @@ func _draw_trigger_path() -> void:
 
 
 func _unit_poly(hit: Dictionary) -> PackedVector2Array:
+	var st := _ref()
 	var id := int(hit["id"])
-	if id == state.adjuster.id and state.has_adjuster:
+	if id == st.adjuster.id and st.has_adjuster:
 		var o := _orbit()
-		var s := WavesGeometry.adj_sector(state)
+		var s := WavesGeometry.adj_sector(st)
 		return _arc_poly(o.x, o.y, _ang(float(s)), _ang(float(s + 1)))
-	for d in state.rings.size():
-		var u := state.rings[d].find(id)
+	for d in st.rings.size():
+		var u := st.rings[d].find(id)
 		if u != null:
 			var b := _band(d)
 			return _arc_poly(b.x, b.y, _ang(float(u.sector)), _ang(float(u.sector + u.width)))
@@ -517,7 +528,7 @@ func _target_poly(t: Dictionary) -> PackedVector2Array:
 		KIND_UNIT:
 			return _unit_poly(t)
 		KIND_SLICE:
-			var sec := WavesGeometry.sector_of(state, int(t["id"]), rules)
+			var sec := WavesGeometry.sector_of(_ref(), int(t["id"]), rules)
 			return _arc_poly(14.0, look.tower_r, _ang(float(sec)), _ang(float(sec + 1)))
 		KIND_CELL:
 			var s := int(t["id"])

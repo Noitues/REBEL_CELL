@@ -38,6 +38,8 @@ var end_soak: PackedInt32Array = PackedInt32Array()
 ## S7: the keys that pick SET value 0 / 1 / 2 of config set_steps.
 const SET_KEYS: Array[int] = [KEY_Q, KEY_W, KEY_E]
 var end_set: int = -1
+## V1h B6: the run's HP once the fight is settled by the run (-1 while it is live); the HUD shows it instead of the session's.
+var settled_hp: int = -1
 
 var _targets_box: HFlowContainer
 var _end_list: VBoxContainer
@@ -96,6 +98,7 @@ func attach_session(p_session: WavesSession, p_rules: WavesRules) -> void:
 	_list_sig = ""
 	_over_sent = false
 	_hover_action = null
+	settled_hp = -1
 	if spinner == null:
 		_build()
 	spinner.setup(look, rules)
@@ -346,8 +349,22 @@ func _sanitize_end() -> void:
 # ---- input ----------------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _handle_key(event):
+		get_viewport().set_input_as_handled()
+
+
+## V1h B1: the fight keeps keyboard focus (WavesScene), and a focused Control's keys go through the GUI first: Tab moved the
+## focus to the scene's other buttons and Enter / Space pressed them (the MENU button opened the pause menu). The fight now
+## takes its own keys from the GUI stage too.
+func _gui_input(event: InputEvent) -> void:
+	if _handle_key(event):
+		accept_event()
+
+
+## One key press: true when the fight used it.
+func _handle_key(event: InputEvent) -> bool:
 	if session == null or not (event is InputEventKey) or not event.pressed or event.echo:
-		return
+		return false
 	var k: int = event.keycode
 	var set_index := SET_KEYS.find(k)
 	if event.shift_pressed and k >= KEY_1 and k < KEY_1 + session.state.tower.size():
@@ -372,8 +389,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif k == KEY_ESCAPE and armed >= 0:
 		disarm()  # V1d B9: Esc with nothing armed goes on up to the scene's pause menu
 	else:
-		return
-	get_viewport().set_input_as_handled()
+		return false
+	return true
 
 
 ## Tab: the next target of the armed card, or the next unit to inspect when no card is armed.
@@ -524,6 +541,12 @@ func _set_hover_action(a: WavesAction) -> void:
 
 # ---- view refresh ---------------------------------------------------------------------------------------------------
 
+## V1h B6: the run settled the fight (HP after the star MEND): the HUD shows the run's number, as the bar and the map do.
+func settle_hp(run_hp: int) -> void:
+	settled_hp = run_hp
+	refresh()
+
+
 ## Redraws every view from the session (and the current preview).
 func refresh() -> void:
 	if session == null or spinner == null:
@@ -537,6 +560,10 @@ func refresh() -> void:
 	var pa: WavesAction = _hover_action
 	if pa == null and armed >= 0 and focus >= 0 and focus < armed_actions.size():
 		pa = armed_actions[focus]
+	# V1h B4: with nothing else to read, the readout shows the END TURN the player has set up (a SET value, a soak): a SET
+	# changes next turn's landings, so it never moved the card readouts' "END TURN now" line (PB-V2-002 B4).
+	if pa == null and (end_set >= 0 or not end_soak.is_empty()) and _inspect_text == "" and _hover_card_text == "" 			and _hover_hit.get("kind", &"none") != WavesSpinner.KIND_UNIT:
+		pa = _chosen_end()
 	if pa != null and not session.is_over():
 		var pv := session.preview(pa)
 		if pa.is_end():
@@ -565,7 +592,7 @@ func refresh() -> void:
 	elif _inspect_text == "" and _hover_hit.get("kind", &"none") == WavesSpinner.KIND_UNIT:
 		info = _unit_info(int(_hover_hit["id"]))
 	spinner.ghost_slices = ghost
-	spinner.show_state(shown, fates)
+	spinner.show_state(shown, fates, s)
 	spinner.soak = end_soak
 	spinner.targets = _target_specs()
 	spinner.focus_target = focus
@@ -587,7 +614,7 @@ func refresh() -> void:
 	if session.is_over():
 		info = "%s\n%s" % [tr("WON") if session.status() == WavesResolver.Status.WIN else tr("LOST"), info]
 	info_text = info
-	hud.show_session(session, info)
+	hud.show_session(session, info, settled_hp)
 	if session.is_over() and not _over_sent:
 		_over_sent = true
 		fight_over.emit(session.status() == WavesResolver.Status.WIN, session.stars())
@@ -798,6 +825,11 @@ func _play_text(a: WavesAction, pv: Dictionary, chain: Dictionary) -> String:
 		pv["ram"], tr("run HP"), lost_text(pv["run_hp_lost"]), tr("dealt"), pv["dealt"], refund, tr("END TURN after this:"),
 		tr("HP"), lost_text(e["run_hp_lost"]), tr("now"), lost_text(n["run_hp_lost"]), tr("slices"), lost_text(e["slice_pips_lost"]), tr("dealt"),
 		e["dealt"], tr("kills"), e["kills"]]
+	# V1h B4: and the turn after it (next_price): what a SET or a Pull changes, when this turn's HP does not move.
+	var np := WavesForecast.next_price(pv["state"], rules, chain["end_action"])
+	if not np["over"]:
+		line += "
+%s: %s %s (%s %s)" % [tr("next turn"), tr("HP"), lost_text(np["next_hp"]), tr("total"), lost_text(int(e["run_hp_lost"]) + int(np["next_hp"]))]
 	if not chain["broken"].is_empty():
 		var names := PackedStringArray()
 		for i in chain["broken"]:
