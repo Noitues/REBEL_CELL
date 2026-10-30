@@ -7,6 +7,9 @@ extends Control
 ## page once the fight is settled. Headless never waits: nothing here animates.
 
 const BAR_H := 32.0
+## v1c (critic r9 B8): the subtitle bar's own place in this scene: the fight bar's row to the right of its words (the default
+## dock covered the fight's RAM / RUN HP / TURN line), one line, clear of CONTINUE at the right edge.
+const SUBTITLE_DOCK := Rect2(520, 0, 620, BAR_H)
 
 var fight: WavesFight
 var _title: Label
@@ -17,6 +20,7 @@ var _fight_info: Dictionary = {}
 
 func _ready() -> void:
 	_netrun = RunManager.netrun
+	Dialogue.dock_at(SUBTITLE_DOCK, 1)
 	var bar := HBoxContainer.new()
 	bar.name = "FightBar"
 	bar.position = Vector2(8, 2)
@@ -44,6 +48,10 @@ func _ready() -> void:
 	fight.acted.connect(_on_acted)
 	_refresh_title()
 	fight.grab_focus()
+
+
+func _exit_tree() -> void:
+	Dialogue.dock_default()  # the next screen's strip takes the bar back
 
 
 ## The bar's words: the node kind, the Adjuster and Bugs, run HP.

@@ -103,6 +103,15 @@ func _instant() -> bool:
 	return DisplayServer.get_name() == "headless" or Settings.reduce_effects
 
 
+## v1c: the host's own OVERVIEW (a v2 netrun's whole layered map): Z, Esc and the OVERVIEW button call it first; it returns true
+## when it took the press (`key` &"z" or &"esc"), so the camera's own overview stays for v1 runs.
+var overview_hook: Callable = Callable()
+
+
+func _hooked(key: StringName) -> bool:
+	return overview_hook.is_valid() and bool(overview_hook.call(key))
+
+
 func _build_toggle() -> void:
 	var box := HBoxContainer.new()
 	box.name = "ViewToggle"
@@ -128,7 +137,11 @@ func _build_toggle() -> void:
 	_toggle_ov.text = tr("OVERVIEW")
 	_toggle_ov.toggle_mode = true
 	_toggle_ov.tooltip_text = tr("Z flips between OVERVIEW and DECISION.")
-	_toggle_ov.pressed.connect(set_base_view.bind(StreetRouteRules.View.OVERVIEW))
+	_toggle_ov.pressed.connect(func() -> void:
+		if _hooked(&"z"):
+			_sync_toggle()
+		else:
+			set_base_view(StreetRouteRules.View.OVERVIEW))
 	box.add_child(_toggle_ov)
 	_sync_toggle()
 
@@ -388,14 +401,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_Z:
-			set_base_view(StreetRouteRules.toggled(base_view))
+			if not _hooked(&"z"):
+				set_base_view(StreetRouteRules.toggled(base_view))
 			get_viewport().set_input_as_handled()
 		KEY_ENTER, KEY_KP_ENTER:
 			if selected_id != "":
 				confirm()
 				get_viewport().set_input_as_handled()
 		KEY_ESCAPE:
-			_escape(true)
+			if _hooked(&"esc"):
+				get_viewport().set_input_as_handled()
+			else:
+				_escape(true)
 
 
 ## What Esc does (`StreetRouteRules.esc_action`); `consume` marks the key handled when the view used it.

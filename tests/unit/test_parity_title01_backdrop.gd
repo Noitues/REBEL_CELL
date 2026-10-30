@@ -276,7 +276,7 @@ func test_the_menu_reads_over_both_backdrops() -> void:
 	var glass_alphas: Array[Color] = [Palette.TERMINAL_BG, Color(Palette.CRT_GLASS_TOP, 0.94)]
 	var city_2d := Palette.over(WORST_CITY, Color(Palette.NET_BG_OUTER, float(title.CITY_DIM)))
 	var checked := 0
-	for row_name in ["Breach", "Simulate", "Overthrow"]:
+	for row_name in ["Breach", "Overthrow"]:
 		var sticker := title.find_child(row_name, true, false) as Control
 		assert_not_null(sticker, row_name)
 		if sticker == null:

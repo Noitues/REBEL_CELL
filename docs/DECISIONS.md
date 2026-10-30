@@ -11161,3 +11161,22 @@ Inventory: `D:/rc_tmp/gdd_v2/postport/CANDIDATES.md` (77 proposals from rounds 1
   click, longer waits for the slow first load; the private copy must start without saves, else the title has a CONTINUE layout).
   `routes.py` honors `REBEL_PLAYTEST_BUILD`; `blackbox.private_copy` skips `.playtest_sessions` (a build inside its own sessions
   folder copied itself forever). `v2_steps.gd` H1, R1, H2 are live (WAIT_FOR_S7 removed).
+
+## V1c: the v1 seams closed in the v2 shell (critic r9 B1, B6-B10, B12)
+
+- **Loadout:** `LoadoutView` detects a Waves operative (a Waves deck) and shows DECK (the 13+ Waves cards, faces from `WavesHand`) and
+  TOWER (the six slices, refits included, as `DeckView` stickers with no RAM circle); no SPINNER tab. `LoadoutView.deck_size_of`
+  feeds every deck counter (top bar CARDS, the loot page's DECK, crew tooltips); the reward toast names the card via
+  `option_name`. Test: `test_v1c_shell`.
+- **Raid countdown:** new pure `RaidCountdown.describe` (scripts/core, no rule changes): a v2 tide campaign reads "STORY RAID after
+  this netrun" until its first raid, then "RAID in N Heat, or in M netruns" (the `tide_raid_heat_step` cadence and the backstop),
+  "... or after this netrun" on the backstop's last netrun, or "MAJOR RAID AT 25" when the next MAJOR level lands before the cadence.
+  v1 campaigns keep `HeatRules.next_raid`. The netrun's gauge shows it too (v2 only).
+- **DISPATCH bar:** `WavesScene` docks the subtitle bar in its own fight bar row (x 520 to 1140, one line) and gives the default dock
+  back on exit; `scripts/ui/waves/*` untouched.
+- **Adjuster and OVERVIEW:** the street overlay draws a red ADJ flag on each Adjuster room (`flags`), the room's tag and file carry
+  it, and the route window no longer prints node ids. OVERVIEW (Z, Esc closes, an OVERVIEW button in the Waves notes) opens
+  `NetrunMapOverview`: all layers, kinds (REST, Mainframe, Final Rack), Adjuster flags, walked / next shading, the final Rack's danger
+  label and printed lineup. A v1 run keeps the camera's own Z (the street view calls `overview_hook` only when the host sets it).
+- **Title:** the v1 SIMULATE / TUTORIAL verb is gone from the title (a v2 campaign has no tutorial yet; `start_tutorial` stays for
+  harnesses), the Halcyon ticker line is a Solace one, and the pad glyph rows show only while a pad is the active device.

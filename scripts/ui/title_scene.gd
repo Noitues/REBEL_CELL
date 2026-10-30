@@ -61,7 +61,7 @@ const SLOTS_TRIM_PASSES := 3
 ## The gap between a slot's lines and its buttons (px): the focus brackets reach above a button.
 const SLOT_ROW_GAP := 8
 ## The ON AIR ticker's words (keys; round 33's ticker).
-const TICKER_WORDS := ["PIRATE RADIO 88.1", "HALCYON RAISES FARES AGAIN"] # TR
+const TICKER_WORDS := ["PIRATE RADIO 88.1", "SOLACE DENIES THE OUTBREAK"] # TR
 ## The confirm's caption under CANCEL (a key).
 const CONFIRM_WORDS := ["keep going [B]"] # TR
 ## The verbs, their chips' labels and the page titles (keys, translated where they are shown).
@@ -111,6 +111,20 @@ var _confirm: ConfirmDialog = null
 var continue_slot: String = ""
 ## The three verb stickers on the main page (BREACH, SIMULATE, OVERTHROW), for tests.
 var verbs: Array[VerbSticker] = []
+
+
+## v1c: the main page's foot prompts (pad glyphs), shown only while a pad is the active device.
+var _foot_prompts: Control = null
+
+
+func _sync_pad_prompts() -> void:
+	if _foot_prompts != null and is_instance_valid(_foot_prompts):
+		_foot_prompts.visible = Settings.pad_active
+
+
+func _exit_tree() -> void:
+	if Settings.hints_changed.is_connected(_sync_pad_prompts):
+		Settings.hints_changed.disconnect(_sync_pad_prompts)
 
 
 func _ready() -> void:
@@ -298,6 +312,7 @@ func _set_sub_foot(page_name: String) -> void:
 	row.add_theme_constant_override("separation", roundi(PadPrompts.GAP * Settings.text_scale))
 	for p in prompts:
 		row.add_child(PadPrompts.make_pair(int(p[0]), tr(String(p[1]))))
+	row.visible = Settings.pad_active  # v1c: no pad glyphs on a mouse / keyboard build
 	sub_foot.add_child(row)
 
 
@@ -378,8 +393,8 @@ func show_main() -> void:
 		(func() -> void: load_slot(latest)) if not summary.is_empty() else Callable(),
 		"%s\n%s" % [tr("Pick up the campaign saved most recently."), slot_words(latest, summary)] if not summary.is_empty() else tr("No campaign is saved yet: OVERTHROW starts one."))
 	breach.name = "Breach"
-	_verb(rows, "SIMULATE", VerbSticker.Fill.GLITCH, -1, "Tutorial", tr("a practice run in a simulated net"), start_tutorial,
-		tr("A guided first fight in a simulated net.")).name = "Simulate"
+	# v1c (critic r9 B12): no SIMULATE here. The tutorial teaches the v1 wheel and a v2 campaign has no tutorial of its own yet;
+	# `start_tutorial` stays for the v1 test harness and comes back as a v2 verb when one exists.
 	_verb(rows, "OVERTHROW", VerbSticker.Fill.BLUE, "OVERTHROW".length() - 2, "New campaign", tr("pick a corporation to bring down"), new_campaign,
 		tr("Start a new campaign: pick the corporation to bring down.")).name = "Overthrow"
 	_align_verbs(rows)
@@ -560,6 +575,11 @@ func _foot() -> HBoxContainer:
 	prompts.add_theme_constant_override("separation", FOOT_PROMPT_GAP)
 	for p in [[JOY_BUTTON_A, tr("select")], [JOY_BUTTON_B, tr("back")], [JOY_BUTTON_Y, tr("codex")]]:
 		prompts.add_child(PadPrompts.make_pair(int(p[0]), String(p[1])))
+	# v1c (critic r9 B12): mouse / keyboard scope: the pad glyphs show only while a pad is the active device.
+	_foot_prompts = prompts
+	_sync_pad_prompts()
+	if not Settings.hints_changed.is_connected(_sync_pad_prompts):
+		Settings.hints_changed.connect(_sync_pad_prompts)
 	foot.add_child(prompts)
 	return foot
 

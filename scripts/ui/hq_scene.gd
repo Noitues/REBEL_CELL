@@ -2491,7 +2491,7 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 		var cls := lookup.get_content(op.class_id) as ClassData
 		# B4 (orchestrator relay): the card's words translated once (the line was a bare literal).
 		card.tooltip_text = UiTip.fold("%s%s%s%s" % [tr(CREW_CARD_TIP) % [op.name, op.rank, TextDb.t(cls, "display_name") if cls != null else String(op.class_id),
-			op.hp, op.max_hp, op.deck.size(), op.daemon_ids.size()],
+			op.hp, op.max_hp, LoadoutView.deck_size_of(op), op.daemon_ids.size()],
 			(" " + tr("Stationed on %s.") % site_name(where)) if where != &"" else "",
 			("\n" + card.refusal) if card.refusal != "" else "",
 			("\n" + UiTip.for_input(tr("Press to pick them as the runner. Drag the card onto one of your nodes to station them there, or onto your HOME SERVER to bring them back."),
@@ -7549,7 +7549,7 @@ func _refresh_status() -> void:
 	var schem_now: int = int(tide["schematics"]) if not tide.is_empty() else c.schematics
 	var home_now: int = int(tide["home"]) if not tide.is_empty() else (c.grid.home_integrity if hud_home_shown < 0 else hud_home_shown)
 	hud.set_heat(heat_now, cfg.heat_max, HeatRules.band_levels(c, cfg), panel_name in HEAT_BUTTON_PAGES, heat_tip())
-	hud.heat_gauge.raid_next = HeatRules.next_raid(c, cfg) if panel_name in HEAT_BUTTON_PAGES else {}  # RAID-FIX C4
+	hud.heat_gauge.raid_next = RaidCountdown.describe(c, cfg) if panel_name in HEAT_BUTTON_PAGES else {}  # RAID-FIX C4
 	# H24 S3: the tags' names are keys (translated where drawn); the tooltips translated here.
 	hud.stats.snap_numbers = not tide.is_empty()  # the tide raid's strip shows these numbers without a roll: the bar must match it at every beat
 	hud.set_stats([[TextDb.mark("SCHEMATICS"), str(schem_now), "", tr("Schematics: the campaign's currency. Recruit, claim and upgrade nodes, repair, scrub Heat, buy boosts and Profile unlocks.")],
@@ -7562,6 +7562,7 @@ func _refresh_status() -> void:
 		[[0, tr("CAMPAIGN"), tr("The campaign's numbers: they stay between runs.")]])
 	var op := selected_op()
 	hud.loadout_button.visible = op != null
+	hud.set_loadout_words(c.is_v2())
 	if op != null:
 		hud.set_daemons(op.daemon_ids)
 
