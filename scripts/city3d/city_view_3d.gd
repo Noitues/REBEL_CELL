@@ -1864,7 +1864,56 @@ func _build_park_dress(m: CityModel) -> void:
 	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
 		return
 	var zone: Dictionary = warm_strip_context(m)["zone"]
-	var dress := CityParkDress.plan(cfg, m.city_seed, CityParkKit.parks_in(m.city_seed, cfg.city_rect), zone, CitySolaceParkKit.lot_set(m.city_seed))
+	var park_list := CityParkKit.parks_in(m.city_seed, cfg.city_rect)
+	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, CitySolaceParkKit.lot_set(m.city_seed))
+	if cfg.apron_dress_on:
+		# Round 41: the bare lots of the city rect (the bay apron, plazas, empty slabs) are dressed view-side: quay + tree line + warehouses on the apron, lawn with trees elsewhere.
+		var ctx := warm_strip_context(m)
+		var street_set := {}
+		for st9: Dictionary in m.streets:
+			street_set[st9["lot"]] = true
+		var park_set := {}
+		for pl9 in park_list:
+			park_set[pl9] = true
+		for pz9: Dictionary in m.plazas:
+			street_set[pz9["lot"]] = true
+		var plan9 := CityPlan.for_seed(m.city_seed)
+		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
+		var bare := CityApronDress.bare_lots(cfg.city_rect, ctx["built"], street_set, park_set, ctx["zone"], is_w)
+		var ap := CityApronDress.plan(cfg, m.city_seed, cfg.city_rect, bare)
+		var lots_l: Array[Vector2i] = []
+		lots_l.append_array(ap["lawn_lots"])
+		lots_l.append_array(ap["tree_lots"])
+		if not lots_l.is_empty():
+			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true)
+			if lawn_mesh != null:
+				var lmi := MeshInstance3D.new()
+				lmi.name = "BareDressLawn"
+				lmi.mesh = lawn_mesh
+				lmi.material_override = _ground_mat
+				lmi.layers = 1 << (WORLD_LAYER - 1)
+				lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_to_layer(&"props", lmi)
+				park_dress_nodes.append(lmi)
+		var am := CityApronDress.meshes(cfg, ap, m.terrain)
+		if am["ground"] != null:
+			var ami := MeshInstance3D.new()
+			ami.name = "ApronDress"
+			ami.mesh = am["ground"]
+			ami.material_override = _ground_mat
+			ami.layers = 1 << (WORLD_LAYER - 1)
+			ami.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_to_layer(&"props", ami)
+			park_dress_nodes.append(ami)
+		if am["glow"] != null:
+			var agi := MeshInstance3D.new()
+			agi.name = "ApronDressGlow"
+			agi.mesh = am["glow"]
+			agi.material_override = _lane_mat
+			agi.layers = 1 << (WORLD_LAYER - 1)
+			agi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_to_layer(&"props", agi)
+			park_dress_nodes.append(agi)
 	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
 	if ms["ground"] != null:
 		var mi := MeshInstance3D.new()

@@ -535,9 +535,11 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			var lone: Array[int] = []
 			var rad := cfg.city_a2_apron_radius
 			for k in n:
-				if kind[k] != K_GROUND or d_sea[k] > cfg.city_a2_apron_lots:
-					continue
 				var al := Vector2i(R.position.x + k % w, R.position.y + k / w)
+				# Round 41: the edge of the raster counts as the shore too (the bay is the land past it): a lone building within `apron_lots` of the rect edge stays open.
+				var edge_d := mini(mini(al.x - R.position.x, R.end.x - 1 - al.x), mini(al.y - R.position.y, R.end.y - 1 - al.y))
+				if kind[k] != K_GROUND or (d_sea[k] > cfg.city_a2_apron_lots and edge_d > cfg.city_a2_apron_lots):
+					continue
 				if plan.a2_sites.has(al):
 					continue
 				var alone := true
@@ -698,6 +700,8 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 					dp = mini(dp, d_park[kk2])
 					dsea = mini(dsea, d_sea[kk2])
 					driv = mini(driv, d_riv[kk2])
+			# Round 41: the raster's edge is the bay's shore (the land past it is the bay): the outermost lots step down like a waterfront.
+			dsea = mini(dsea, maxi(mini(mini(cell.position.x - R.position.x, R.end.x - cell.end.x), mini(cell.position.y - R.position.y, R.end.y - cell.end.y)), 0) + 1)
 			var es := cfg.city_a2_edge_step
 			var de := maxi(mini(dp, mini(dsea, driv)), 1)
 			hmul = lerpf(es.x, 1.0, clampf(float(de - 1) / maxf(es.y - 1.0, 1.0), 0.0, 1.0))
@@ -937,7 +941,8 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	# LOOK L5: a few lots stand out of the roofline (a hash of the lot: no extra draw from the layout stream); none within
 	# `city_a2_spike_hq_clear` lots of an HQ (the NA-11c HQ zone: no spike there, nothing over its cap).
 	var spike := 1.0
-	if not near_hq and CityMeshKit.hash01(SPIKE_SALT, cell.position.x, cell.position.y) < cfg.city_a2_height_spike.x:
+	# Round 41: a spike stands out of the roofline only in the dense zone (a lone tall tower on the apron or at a park edge was a lint oddity).
+	if not near_hq and CityMeshKit.hash01(SPIKE_SALT, cell.position.x, cell.position.y) < cfg.city_a2_height_spike.x and CityA2Corridors.is_dense(ras, f, maxf(cfg.city_a2_fill_depth, 1.0)):
 		spike = cfg.city_a2_height_spike.y
 	h *= spike
 	if t != null:

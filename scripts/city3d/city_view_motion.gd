@@ -47,6 +47,7 @@ func _ready() -> void:
 func _attach() -> void:
 	var site := CityMotionSite.from_model(view.model, view.cfg, home_lot)
 	layers = CityMotionLayers.new()
+	layers.plan_hide_bu_per_px = 0.15  # round 41: no stray white sky-car dots at plan zoom (plan is about 0.2 BU per px)
 	view.add_to_layer(&"fx", layers)
 	layers.night_share_changed.connect(_on_night_share)
 	layers.spill_changed.connect(_on_spill)

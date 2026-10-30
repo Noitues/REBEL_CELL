@@ -15,7 +15,7 @@ const ROOFS := 4
 ## The share of the full height a building of this kind counts for in the roof height field (the sky visibility reads it): the slender tower on its podium and the stepped / slanted tops are lower over most of the lot.
 const FIELD_SCALE: Array[float] = [1.0, 0.93, 1.0, 1.0, 1.0, 1.0, 1.0, 0.62, 0.93, 1.0, 1.0]
 ## The least height (BU) a kind is chosen at.
-const MIN_H: Array[float] = [0.0, 20.0, 7.0, 7.0, 6.0, 6.0, 18.0, 36.0, 14.0, 8.0, 8.0]
+const MIN_H: Array[float] = [0.0, 12.0, 3.0, 3.0, 3.0, 3.0, 18.0, 36.0, 5.0, 3.0, 3.0]  # round 41: low-rise variants from 3 BU
 const SPIRE_H := 0.2
 const MAST_H := 0.10
 static var _cache: Dictionary = {}

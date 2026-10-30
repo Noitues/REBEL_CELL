@@ -451,7 +451,7 @@ extends Resource
 ## G1 round 10: building shape variety (CityShapeKit). Weights per territory ("" = the sprawl; the corporation id otherwise) over the kinds plain, setback, L, T, chamfered, rounded, cylinder, podium tower, slanted top
 ## (a kind below its least height is dropped); roof features (spire, antenna mast, rooftop units) shares for towers over `shape_roof_tall_from` BU (x spire, y mast, z units) and for low buildings (z units).
 @export var shape_weights: Dictionary = {
-	"": [0.28, 0.06, 0.12, 0.08, 0.08, 0.03, 0.02, 0.0, 0.03, 0.14, 0.16],
+	"": [0.18, 0.08, 0.14, 0.10, 0.10, 0.04, 0.02, 0.0, 0.06, 0.12, 0.16],
 	"meridian": [0.56, 0.12, 0.12, 0.08, 0.06, 0.02, 0.0, 0.02, 0.02, 0.0, 0.0],
 	"halcyon": [0.54, 0.18, 0.04, 0.04, 0.06, 0.08, 0.02, 0.02, 0.02, 0.0, 0.0],
 	"orbital": [0.54, 0.10, 0.0, 0.0, 0.04, 0.08, 0.12, 0.08, 0.04, 0.0, 0.0],
@@ -481,6 +481,16 @@ extends Resource
 @export var park_path_color: Color = Color(0.34, 0.38, 0.30)
 @export var park_path_glow: Color = Color(0.55, 0.95, 0.5)
 @export var park_pond_color: Color = Color(0.04, 0.2, 0.42)
+## Round 41: the path lit core (width factor, lamp spacing in lots, lamp colour) and the apron waterfront (CityApronDress): reach in lots from the rect edge, warehouse share, quay colour, warehouse colours, lamp colour.
+@export var park_path_glow_k: float = 0.4
+@export var park_path_lamp_every: float = 1.6
+@export var park_lamp_color: Color = Color(1.0, 0.85, 0.5)
+@export var apron_dress_on: bool = true
+@export var apron_dress_reach: int = 6
+@export var apron_warehouse_share: float = 0.35
+@export var apron_quay_color: Color = Color(0.42, 0.44, 0.46)
+@export var apron_warehouse_colors: PackedColorArray = PackedColorArray([Color(0.24, 0.27, 0.34), Color(0.30, 0.24, 0.30), Color(0.20, 0.30, 0.30)])
+@export var apron_lamp_color: Color = Color(1.0, 0.8, 0.45)
 ## Round 39: the gap (BU) between a holo ad's base and its host's roof (the mount).
 @export var neon_holo_gap_bu: float = 0.6
 @export var neon_holo_floor_h: float = 14.0
@@ -554,7 +564,7 @@ extends Resource
 @export var neon_crown_h_bu: float = 1.0
 @export var neon_crown_gain: float = 1.2
 @export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)
-@export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.32)
+@export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.55)
 @export var facet_normal_jitter: float = 0.12
 ## Unit-mesh height classes (BU upper bounds) for the facet rows.
 @export var height_classes: Array[float] = [8.0, 20.0, 45.0, 1000.0]
