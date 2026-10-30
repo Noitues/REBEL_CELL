@@ -1,0 +1,532 @@
+{
+ "rules": [
+  {
+   "id": "combat-hp-carries",
+   "rule": "Run HP does not heal between fights or rooms; only a REST node, a heal event, or the run's end restores it. Each fight's HP loss carries forward, and low HP makes every later room (especially Elite/Adjuster) very likely to be lost, so conserve HP early.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-end-turn-preview",
+   "rule": "Read the end-turn preview every turn: it lists HP loss per option (no soak vs soak Turret/Shield/Burst), slices that break and next-turn totals. Choosing the lowest-loss soak row saves HP, and 'ends the fight' lines are accurate warnings. Rows are sometimes clipped at the right edge, and totals can stay flat across plays, so don't rely on it alone.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 1,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-ram-per-turn",
+   "rule": "RAM is 4 per turn and refills at turn start; cards cost RAM (Pull and Twist 0, Nudge/Brace/Spin/Trigger 1, Scorch 2) and grey out as unplayable once RAM hits 0.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-challenges-list",
+   "rule": "Read the CHALLENGES list at fight start; it holds optional goals (break at most 2 slices, Trigger 4+ units, take at most 1 pip) that give starred bonuses and are shown on the result screen. Text may be clipped.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-low-hp-lethal",
+   "rule": "At very low HP (about 10 or less) previews turn lethal, cards may be unplayable and rewind greyed, so there is no last stand; Router fights cost 6-28 HP and Elite fights at low HP were all lost.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-use-ram",
+   "rule": "Use your RAM on cards each turn rather than skipping plays; skipping turns let the Router keep hitting.",
+   "category": "combat",
+   "certainty": "inferred",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-brace-target",
+   "rule": "Brace (1 RAM) blocks one slice's landing; targeting it on the outer-ring Adjuster slice failed repeatedly, so target other slices.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-card-commit",
+   "rule": "Card plays are committed with no undo, so read the card tooltip first.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-set-next",
+   "rule": "The SET NEXT +0/+1/+2 chips (keys Q/W/E) and THIS END/THEN strip set the tower step for next turn; their effect on the preview was unclear and is not in the Codex.",
+   "category": "combat",
+   "certainty": "inferred",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "combat-fight-length",
+   "rule": "Fights typically run about 6 turns.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-elite-adj-flag",
+   "rule": "Rooms flagged red ADJ are Adjuster fights and Elite rooms cost +2 Heat and are much harder; avoid them at low HP and take the plain fight. The ADJ flag is the main way to tell rooms apart.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-check-confirm-label",
+   "rule": "Check the side panel/CONFIRM label (e.g. 'Elite fight') before pressing Enter, because number keys can select an Elite you did not intend.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-wellness-kiosk",
+   "rule": "Wellness Kiosk event heals +10 HP for +2 Heat; take it when low on HP.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-clinic-gate-fight",
+   "rule": "Clinic Gate is a T1 fight and does not heal despite its name.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-cache-room",
+   "rule": "Cache rooms give Cycles (e.g. 65) plus a card pick with no fight, a safe pick at low HP; they do not heal.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-rest-patch",
+   "rule": "REST offers PATCH (+9 HP) or a Firmware REWIRE; take the patch when low on HP.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-overview-z",
+   "rule": "Press Z or the OVERVIEW button to see all node types per level (Rest, Rack, Mainframe, Elite, Final Rack) and plan a path to REST; close with CLOSE [Z]. Repeated Z can have side effects.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-select-confirm",
+   "rule": "On the route map, clicking tiny nodes often fails or leaves CONFIRM greyed; number keys select rooms and Enter or a click on CONFIRM then enters. Clicking a node marked with a pink X (not reachable) does not enable CONFIRM.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-jack-in-button",
+   "rule": "JACK IN is a small pink button at the bottom right; select a route first. It sometimes needs repeat presses, and the routing transition can be skipped with Space.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-room-detail-card",
+   "rule": "Hover or select a room to read its detail card (type, rewards, arrival HP) and then press CONFIRM.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "map-grid-view",
+   "rule": "The isometric grid/city view cannot confirm the next node; use BACK TO ROUTE VIEW to pick it.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "cards-loot-pick",
+   "rule": "After a win, loot gives Cycles (+15 to 25) and a pick 1 of 3 cards; click a card (or press Enter) to take it, then CONTINUE. Leaving unpicked rewards prompts a warning. Check below PROCEED for a second card pick.",
+   "category": "cards_and_pickups",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "cards-effects",
+   "rule": "Strike deals direct damage (preview marks lethal hits), Trigger fires a unit now, Brace blocks one slice's landing; Brace or Trigger are more useful picks than filler commons.",
+   "category": "cards_and_pickups",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "cards-empty-slot",
+   "rule": "A hand slot showing a dash is empty; use another slot. Greyed cards (e.g. Trigger) may be unaffordable or unplayable.",
+   "category": "cards_and_pickups",
+   "certainty": "inferred",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "economy-shop-prices",
+   "rule": "Mainframe shop prices (cards 56-74, bin 50-75, slices 100) are out of reach at low Cycles and fights pay only 15-25, so save Cycles before visiting.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "economy-breaker-cost",
+   "rule": "Hiring a Breaker in MARKET costs 15 Schematics and fails with fewer; after a crew wipe the CREW tab offers a free rookie.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "economy-patch-home",
+   "rule": "Patch Home at the HQ step costs 15 Schematics for +15 HOME (one repair, build and patch per raid); other options are greyed with red reasons. Raids give about +8 Schematics, so don't overspend.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "economy-rumor-event",
+   "rule": "In the Second-Hand Rumor event, waving him off gives +25 Cycles with no Heat cost.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "heat-flatline-carry",
+   "rule": "Flatlining or jacking in adds about 11 Heat, and Heat carries over and rises across lost runs (11, 22, 30, 36...). Elite rooms add +2 Heat, and ghosting adds +5.",
+   "category": "heat",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "heat-thresholds",
+   "rule": "Heat thresholds trigger raids ('RAID in 2 Heat, or in 4 netruns', major raid at 25 or 75) and raise elite frequency at 25; watch the Heat bar.",
+   "category": "heat",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "heat-high-adjuster",
+   "rule": "Heat of 75 or more makes the Adjuster run every Router fight.",
+   "category": "heat",
+   "certainty": "inferred",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "raids-ghost-home",
+   "rule": "Ghosting HOME in a Tide raid plan (+5 Heat) usually turns the forecast from 12/12 DAMAGED to 12/12 HOLDS, keeping HOME at full; guards, shifts and jams did not change it. Not guaranteed (raid 3 for one tester stayed damaged).",
+   "category": "raids",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 1,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "raids-forecast-reliable",
+   "rule": "Check the raid FORECAST before launching; it matched the aftermath every time. Without the ghost, HOME lost 15-20 HP (50 to 35). A weakened HOME can be BREACHED (25 to 0), ending the campaign.",
+   "category": "raids",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "raids-flow",
+   "rule": "A raid runs DECAY, DRAW, PLAN, FORECAST, RESPONSE, AFTERMATH; select a response row before COMMIT enables, and SKIP fast-forwards the playout. Raid cards (GUARD, JAM, SHIFT) are held for response; city is lost at 5 infected.",
+   "category": "raids",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "raids-after-loss",
+   "rule": "Raids can resolve right after a lost netrun, sometimes with no HQ stop in between.",
+   "category": "raids",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "raids-tray-unresponsive",
+   "rule": "Raid plan tray cards sometimes ignore clicks; only FORECAST and BACK responded, so a different input may be needed.",
+   "category": "raids",
+   "certainty": "inferred",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "hq-lost-run-continues",
+   "rule": "Losing a netrun does not end the campaign: CONTINUE leads to the campaign menu (resume, start a netrun, HQ) with Heat carried over.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "hq-hire-before-jack-in",
+   "rule": "JACK IN silently does nothing with no living ready operative; open CREW/MARKET and hire a rookie Breaker (free after a wipe) first.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "hq-step-options",
+   "rule": "The HQ step offers patch, repair, clean and install, greyed with a red reason when unusable; Patch Home is usually the only affordable one after a raid.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "hq-campaign-defaults",
+   "rule": "New campaign defaults are Solace, Standard Home Server, Breaker and ICE 0, and the first netrun is the T1 Site (opens 2 sites).",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "controls-mouse-over-keys",
+   "rule": "Mouse clicks are generally more reliable than Enter or number keys for playing cards and picking targets (click the target label in the right-hand list), though keys sometimes work; behavior is inconsistent.",
+   "category": "controls",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 1,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "controls-end-turn-space",
+   "rule": "Press Space to end the turn; the END TURN button click sometimes does nothing.",
+   "category": "controls",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "controls-esc-pause",
+   "rule": "Esc in a fight opens the pause menu (Resume, Options, Codex, Abandon Run, Quit) rather than cancelling a selection; it is sometimes unreliable, and the top-left MENU button works. Esc on title opens a Quit confirm (KEEP GOING stays). Use on-screen BACK buttons to leave Codex.",
+   "category": "controls",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "controls-inspect",
+   "rule": "Right-click can inspect a room or card, but sometimes shows no tooltip; hover or use the side panel instead.",
+   "category": "controls",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "ui-codex",
+   "rule": "The Codex (about 220-228 entries, tabs for Slices, Statuses, Cards, Ring Segments, Threats, Lexicon, Corporations, plus search) is under MORE or the pause menu, but it does not define soak, SET NEXT, HOLD, SHIFT or JAM. There is no tutorial.",
+   "category": "ui",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "ui-quit-save",
+   "rule": "To exit mid-run use Save & quit on the map side panel or the pause menu; the title MORE-menu QUIT took many presses. The SAVED chip is not a button.",
+   "category": "ui",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "ui-text-scale",
+   "rule": "Text Scale is at the bottom of Options > Accessibility; set it with arrow keys since clicks at the slider end miss. Large text crowds the map and clips previews.",
+   "category": "ui",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  },
+  {
+   "id": "ui-dark-map-and-done",
+   "rule": "After a fight win the map can render near-black briefly before the route appears, and DONE in the HQ step sometimes ignores clicks, so use the keyboard as fallback.",
+   "category": "ui",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d"
+   ]
+  }
+ ]
+}
