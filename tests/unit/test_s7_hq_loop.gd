@@ -11,14 +11,14 @@ const BOT_SEED := 3
 
 var _cfg: CampaignConfigData
 var _corp: CorporationData
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_all() -> void:
 	_cfg = CombatFixture.config().duplicate() as CampaignConfigData
 	_cfg.tide_raid_backstop_netruns = 1
 	_corp = ContentRegistry.get_content(&"solace") as CorporationData
-	_resolver = CombatResolver.new(_cfg, GridFixture.lookup())
+	_resolver = GameContext.new(_cfg, GridFixture.lookup())
 
 
 func _netrun(c: CampaignState, n: int) -> NetrunSession:
@@ -27,7 +27,7 @@ func _netrun(c: CampaignState, n: int) -> NetrunSession:
 		CampaignRules.recruit(c, _cfg, ContentRegistry.get_content(&"breaker") as ClassData)
 		ready = CampaignRules.ready_operatives(c)
 	var site := D.site_id(c)
-	var s := NetrunSession.start(_resolver, c, ready[0].id, 1, site, 1000 + n, _corp, &"", NetrunWaves.MODEL_WAVES)
+	var s := NetrunSession.start(_resolver, c, ready[0].id, 1, site, 1000 + n, _corp, &"")
 	D.play_run(s, WavesBot.Policy.GREEDY, BOT_SEED + n)
 	return s
 
@@ -77,7 +77,6 @@ func _raid(c: CampaignState, log: Array) -> Dictionary:
 func _play() -> Array:
 	var c := CampaignRules.new_campaign(_corp, _cfg, _resolver.lookup, CAMPAIGN_SEED,
 		ContentRegistry.get_content(&"breaker") as ClassData, GridFixture.home_node())
-	c.combat_model = NetrunWaves.MODEL_WAVES
 	var log: Array = [c.state_hash()]
 	var raids: Array = []
 	for n in 2:
@@ -106,6 +105,5 @@ func test_a_seeded_v2_hq_loop_with_two_raids_reproduces() -> void:
 	assert_eq(c.raids_won + c.raids_lost, raids.size())
 	assert_eq(a[1], b[1], "every step's hash reproduces")
 	assert_eq(c.state_hash(), (b[0] as CampaignState).state_hash())
-	assert_true(c.is_v2())
 	gut.p("S7 loop: runs %d done %d deaths %d raids won %d lost %d heat %d schematics %d" % [c.runs_started, c.runs_completed,
 		c.deaths, c.raids_won, c.raids_lost, c.heat, c.schematics])

@@ -3,7 +3,7 @@ extends GutTest
 ## config-weighted; offers come from the existing rewards stream at entry; the refit uses the Mainframe's socket
 ## rule at the Workshop price; preview == result; one buy per visit; the page round-trips a save.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _corp: CorporationData
