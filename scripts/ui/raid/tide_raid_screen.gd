@@ -537,8 +537,10 @@ func _card_tip(c: Dictionary) -> String:
 	if c["verb"] == "WOUND":
 		return verb_tip["WOUND"]
 	var tip := "%s (%s)" % [verb_tip.get(c["verb"], ""), _type_name(String(c["type"]))]
+	if bool(c.get("wild", false)):
+		tip += "\n" + tr("WILD: the Safehouse card answers a beam of any type.")
 	if SolaceTideRules.PLACEABLE.has(String(c["verb"])):
-		tip += "\n" + tr("Standing guard is free; playing it at the RESPONSE adds %d Heat.") % flow.cfg.solace_tide_card_response_heat
+		tip +="\n" + tr("Standing guard is free; playing it at the RESPONSE adds %d Heat.") % flow.cfg.solace_tide_card_response_heat
 	return tip
 
 
@@ -2105,6 +2107,11 @@ func _page_hq() -> void:
 	# The warning one raid early: when the next DECAY could end the city, say so here, where REPAIR and CLEAN are the way out.
 	var fixes := flow.hq_fixes(sel)
 	_hq_threat_banner(sel)
+	var cw := flow.hq_city_warning()
+	if bool(cw["show"]):  # GDD 7.3: 3 or 4 INFECTED cards held, and CLEAN is the way out
+		var warn := _lab(tr("%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.") % [int(cw["infected"]), int(cw["at"])], TXT, TideFx.RED)
+		warn.name = "CityLostWarning"
+		body.add_child(warn)
 	# Every action the step offers: the ones the Cell cannot take now stay on the list, greyed, with the reason under them.
 	for act in flow.hq_actions(sel):
 		var key := "repair:%s" % act["site"] if String(act["kind"]) == "repair" else String(act["kind"])
@@ -2175,7 +2182,7 @@ func _hq_row(act: Dictionary, fix: bool = false) -> Control:
 		"clean":
 			label = tr("CLEAN an INFECTED card")
 		"cool":
-			label = tr("COOL: Heat -%d") % -CampaignRules.cool_heat_delta(flow.campaign, flow.cfg)
+			label = tr("COOL: Heat -%d") % flow.cfg.heat_purchase_amount
 		"install":
 			label = tr("INSTALL %d cleared districts") % int(act["points"])
 	var picked := bool(act["picked"])

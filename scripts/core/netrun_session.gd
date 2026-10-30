@@ -1254,13 +1254,13 @@ func _grant(kind: String, id: StringName, slot: int) -> String:
 				run.operative.deck.append(id)
 			last_events.append({"type": "card_gained", "card": id, "text": "Added %s to the deck." % id})
 		"defense_card":
-			# GDD 4.2: the Elite / layer-4 Rack choice; the card is the campaign's at once and is dealt first into the
-			# next raid hand (SolaceTideCampaign.asset_banked guaranteed, when the run banks).
+			# GDD 4.2: the Elite / layer-4 Rack choice; the card is the campaign's at once (P1 / M10: it is no longer dealt
+			# first, asset_banked ignores `guaranteed` on a v2 campaign).
 			run.banked_assets.append(id)
 			var g: Array = run.v2.get("guaranteed", [])
 			g.append(String(id))
 			run.v2["guaranteed"] = g
-			last_events.append({"type": "defense_card_gained", "asset": id, "text": "Defense card for the campaign: %s (dealt first into the next raid)." % id})
+			last_events.append({"type": "defense_card_gained", "asset": id, "text": "Defense card for the campaign: %s." % id})
 		"firmware":
 			var why := firmware_slot_error(id, slot)
 			if why != "":

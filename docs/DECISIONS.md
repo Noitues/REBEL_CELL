@@ -11161,3 +11161,28 @@ Inventory: `D:/rc_tmp/gdd_v2/postport/CANDIDATES.md` (77 proposals from rounds 1
   click, longer waits for the slow first load; the private copy must start without saves, else the title has a CONTINUE layout).
   `routes.py` honors `REBEL_PLAYTEST_BUILD`; `blackbox.private_copy` skips `.playtest_sessions` (a build inside its own sessions
   folder copied itself forever). `v2_steps.gd` H1, R1, H2 are live (WAIT_FOR_S7 removed).
+
+### 2026-10-30 P1: post-port package 1 (M10 `Q5w_B`) in the Godot build (branch v2-p1)
+Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 tests are unchanged. Numbers are config:
+`city_lost_infected_at` 5, `city_lost_warn_at` 3, `core_raid_home_hit` 50 (schema smoke checks added).
+- **Wild Safehouse card:** `SolaceTideCampaign.load_state` fills `SolaceTideState.wild_cards` (not saved) with the stationed
+  operatives' class cards; `SolaceTideRules.sentry_answers` is the one test scan, forecast and the PLAN check read. The card keeps
+  its printed type for display. **Call (reference model):** a wild sentry names no type, so it makes **no home gate** (the sim's `'*'`
+  gate never equals a line type). The hand tooltip says WILD.
+- **Proxy Relay:** v2 `load_state` no longer lists Proxy Relays as raid proxies; the -1 Heat per netrun is untouched.
+- **Dealt first:** `SolaceTideCampaign.asset_banked` ignores `guaranteed` on a v2 campaign (the card still joins the defense deck);
+  the Safehouse (station) card is always dealt. The reward text no longer says "dealt first".
+- **COOL cut (v2):** `SolaceTideState.cool_cut` hides COOL from `between_options`, `between`, the tide HQ step rows and `hq_menu`;
+  `CampaignRules.buy_heat_reduction` refuses on v2 and `scrub_error` says why (the Heat terminal / HQ-card Scrub shows disabled with
+  that reason; a hide-it pass is view polish). V1a's `v2_cool_heat` key, `CampaignRules.cool_heat_delta`, its smoke check and its
+  test assert are **removed** (v1 reads `heat_purchase_amount` again).
+- **CITY LOST:** `SolaceTideState.city_lost_at` (5 on v2, 0 = the older "INFECTED outnumber healthy" rule) drives `check_loss` and
+  `loss_margin`; DOSEs no longer count. The HQ step shows `CityLostWarning` at 3 and 4 INFECTED (`SolaceTideRules.city_lost_warning`).
+- **Core raid:** new `RC.RaidTriggerSource.CORE` (appended) and cadence tag `CORE`. In `netrun_closed` a v2 failed retry that spends
+  the Exploits queues it at once; if a raid is already pending that raid becomes the Core raid (the slot is used once). `SolaceTideRaid.open`
+  sets `SolaceTideState.forced_home` (50), which replaces the band's home hit in `launch`. Pending raids already saved their source and
+  cadence, so save / load needs no format change.
+- **Goldens:** `test_solace_tide_v2_parity` is unchanged: its fixtures build states without the v2 flags, so they keep replaying the M9
+  rules. The Q5w_B levers are tested by `test_p1_package1` against the rules directly.
+- **Open for the designer:** the wild card's missing home gate (above) could be given a "line" gate later; the Core raid on a pending
+  raid replaces its Heat-band strength rather than adding a second raid.

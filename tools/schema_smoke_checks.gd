@@ -1519,9 +1519,18 @@ func _s7_hq_loop_config() -> int:
 	var bad2 := CampaignConfigData.new()
 	bad2.story_raid_after_netruns = -1
 	if bad2.validate().is_empty(): fails += 1
-	var bad3 := CampaignConfigData.new()
-	bad3.v2_cool_heat = 5
-	if bad3.validate().is_empty() or c.v2_cool_heat != -10: fails += 1
+	# P1 / M10 Q5w_B keys: shipped values and validation
+	print("P1 keys (expect 5 3 50): ", c.city_lost_infected_at, " ", c.city_lost_warn_at, " ", c.core_raid_home_hit)
+	if c.city_lost_infected_at != 5 or c.city_lost_warn_at != 3 or c.core_raid_home_hit != 50: fails += 1
+	var p1a := CampaignConfigData.new()
+	p1a.city_lost_infected_at = 0
+	if p1a.validate().is_empty(): fails += 1
+	var p1b := CampaignConfigData.new()
+	p1b.city_lost_warn_at = p1b.city_lost_infected_at + 1
+	if p1b.validate().is_empty(): fails += 1
+	var p1c := CampaignConfigData.new()
+	p1c.core_raid_home_hit = 0
+	if p1c.validate().is_empty(): fails += 1
 	var camp := CampaignState.new()
 	if camp.to_dict().has("combat_model"): fails += 1
 	camp.combat_model = &"waves"

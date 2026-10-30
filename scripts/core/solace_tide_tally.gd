@@ -133,7 +133,7 @@ static func sentry_check(ctx: SolaceTideRules.Ctx, st: SolaceTideState, place: D
 		out["useless"] = true
 		out["why"] = "none"
 		return out
-	if not types.has(ctype):
+	if not types.has(ctype) and not ctx.wild.has(card_id):  # a wild card answers any beam type
 		out["useless"] = true
 		out["why"] = "type"
 		return out

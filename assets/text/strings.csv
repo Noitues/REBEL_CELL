@@ -4039,3 +4039,8 @@ REPAIR: mends the tower,REPAIR: mends the tower
 "%s (%d HP)","%s (%d HP)"
 SET NEXT [Q W E],SET NEXT [Q W E]
 Shift+%d: soak,Shift+%d: soak
+CORE RAID,CORE RAID
+Buying Heat down is cut: clean defenses and Heat Sites lower Heat.,Buying Heat down is cut: clean defenses and Heat Sites lower Heat.
+Buying Heat down is cut.,Buying Heat down is cut.
+%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.,%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.
+WILD: the Safehouse card answers a beam of any type.,WILD: the Safehouse card answers a beam of any type.

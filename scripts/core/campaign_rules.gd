@@ -1086,8 +1086,11 @@ static func heat_purchase_price(campaign: CampaignState, config: CampaignConfigD
 	return config.heat_purchase_cost + config.heat_purchase_increment * campaign.heat_purchases
 
 
-## W3-GRID (C3): why Heat Scrub is unavailable now ("" when it can be bought).
+## W3-GRID (C3): why Heat Scrub is unavailable now ("" when it can be bought). A v2 campaign has no Heat purchase (COOL is
+## cut, GDD 7.5 / M10).
 static func scrub_error(campaign: CampaignState, config: CampaignConfigData) -> String:
+	if campaign.is_v2():
+		return "Buying Heat down is cut: clean defenses and Heat Sites lower Heat."
 	var price := heat_purchase_price(campaign, config)
 	if campaign.heat <= 0:
 		return "Heat is already 0: there is nothing to scrub."
@@ -1099,6 +1102,9 @@ static func scrub_error(campaign: CampaignState, config: CampaignConfigData) -> 
 ## Buys -heat_purchase_amount Heat (GDD 11.4: 25 Schematics, +10 per purchase).
 static func buy_heat_reduction(campaign: CampaignState, config: CampaignConfigData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	if campaign.is_v2():  # GDD 7.5 (M10): COOL is cut from v2
+		events.append({"type": "refused", "text": "Buying Heat down is cut."})
+		return events
 	var price := heat_purchase_price(campaign, config)
 	if campaign.schematics < price:
 		events.append({"type": "refused", "text": "Not enough Schematics (%d needed)." % price})
@@ -1106,13 +1112,8 @@ static func buy_heat_reduction(campaign: CampaignState, config: CampaignConfigDa
 	campaign.schematics -= price
 	campaign.heat_purchases += 1
 	events.append({"type": "purchase", "price": price, "text": "Paid %d Schematics to scrub Heat." % price})
-	events.append_array(HeatRules.add_heat(campaign, cool_heat_delta(campaign, config), config, "Heat purchase"))
+	events.append_array(HeatRules.add_heat(campaign, -config.heat_purchase_amount, config, "Heat purchase"))
 	return events
-
-
-## The Heat delta of one COOL / Heat purchase (negative): v2 campaigns -10 (GDD 4.4 / 11.4, config v2_cool_heat), v1 -heat_purchase_amount.
-static func cool_heat_delta(campaign: CampaignState, config: CampaignConfigData) -> int:
-	return config.v2_cool_heat if campaign.is_v2() else -config.heat_purchase_amount
 
 
 # --- Armory and assets -------------------------------------------------------------------------

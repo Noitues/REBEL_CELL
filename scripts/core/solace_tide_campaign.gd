@@ -60,6 +60,11 @@ static func trigger_band(source: int, cfg: CampaignConfigData) -> int:
 	return 0
 
 
+## The fixed HOME hit of a raid queued by `source` (0 = the Heat band decides): the Core raid hits for `core_raid_home_hit` (GDD 11.6).
+static func forced_home_hit(source: int, cfg: CampaignConfigData) -> int:
+	return cfg.core_raid_home_hit if source == RC.RaidTriggerSource.CORE else 0
+
+
 ## Raids fought so far (each one adds to exactly one of the two counters).
 static func raids_fought(campaign: CampaignState) -> int:
 	return campaign.raids_won + campaign.raids_lost
@@ -113,7 +118,7 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 		var node := StringName(String(grid.site(id).get("node_type", "")))
 		if node == NODE_FIREWALL_RELAY and board.spoke_of.has(id):
 			st.relays[id] = SolaceTideRules.TYPES[spokes.find(board.spoke_of[id]) % SolaceTideRules.TYPES.size()]
-		elif node == NODE_PROXY_RELAY:
+		elif node == NODE_PROXY_RELAY and not campaign.is_v2():  # v2 (GDD 3.2, M10): the Proxy Relay has no raid effect
 			st.proxies.append(id)
 	for s in corp.city_grid.sites:
 		if s == null:
@@ -130,8 +135,13 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 		if site != &"" and not card.is_empty():
 			st.deck.append([CLASS_CARD_PREFIX + String(o.id), card[1], card[2]])
 			st.station_cards.append(CLASS_CARD_PREFIX + String(o.id))
+			if campaign.is_v2():  # M10 Q5w_B: the Safehouse station card is wild (GDD 3.2)
+				st.wild_cards.append(CLASS_CARD_PREFIX + String(o.id))
 			if campaign.is_v2() and o.rank_picks.has(CampaignRules.RANK_PICK_GUARD):  # GDD 5.3: the 2-beam station card
 				st.shield_beams[CLASS_CARD_PREFIX + String(o.id)] = cfg.rank_guard_shield_beams
+	if campaign.is_v2():  # M10 Q5w_B: CITY LOST at a fixed INFECTED count, COOL cut (GDD 7.3, 7.5)
+		st.city_lost_at = cfg.city_lost_infected_at
+		st.cool_cut = true
 	st.sort_deck()
 	return st
 
@@ -312,11 +322,13 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	if campaign.is_v2():  # v2 port S7 (GDD 5.4): a wounded operative sat this netrun out
 		for o in campaign.roster:
 			o.wounded = false
+	var core_raid := false
 	if breach_failed:
 		var scratch := SolaceTideState.new()
 		scratch.breach_fails = tide.breach_fails
 		if SolaceTideRules.breach_retry(scratch, cfg):
 			campaign.exploits.clear()
+			core_raid = campaign.is_v2()  # GDD 11.6: the Genome Core answers the failed retry with a raid at once
 			events.append({"type": "exploits_spent", "text": "The breach failed again: Solace patched the Exploits. Take them again."})
 		else:
 			events.append({"type": "breach_retry", "text": "The breach failed. One more attempt is allowed."})
@@ -339,6 +351,14 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	if story_raid_due(campaign, cfg, st):  # v2 port S7 (coordinator call for V1): the first raid is a story raid
 		reason = REASON_STORY
 		source = RC.RaidTriggerSource.STORY
+	if core_raid:  # M10 NR6: a Core raid at the next raid slot; one already pending becomes it (the raid slot is taken once)
+		reason = REASON_CORE
+		source = RC.RaidTriggerSource.CORE
+		if not campaign.pending_raids.is_empty():
+			campaign.pending_raids[0]["source"] = source
+			campaign.pending_raids[0]["cadence"] = reason
+			events.append({"type": "raid_pending", "raid_id": campaign.pending_raids[0].get("raid_id", ""), "cadence": reason,
+				"text": "The Genome Core answers: the coming raid is a Core raid (%s)." % _reason_text(reason, cfg, st)})
 	if reason != "" and campaign.pending_raids.is_empty():  # at most one raid is pending
 		var raid := CampaignRules.tide_raid_for(corp, crossed)
 		campaign.pending_raids.append({"raid_id": String(raid.id) if raid != null else "", "source": source,
@@ -351,6 +371,8 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 
 ## v2 port S7: the cadence word of the story raid (the first raid of a v2 campaign).
 const REASON_STORY := "STORY"
+## P1 (GDD 11.6): the cadence tag of the Core raid a failed breach retry queues.
+const REASON_CORE := "CORE"
 
 
 ## v2 port S7 (coordinator call for V1, config story_raid_after_netruns): a v2 campaign that has fought no raid queues a
@@ -365,6 +387,8 @@ static func _reason_text(reason: String, cfg: CampaignConfigData, st: SolaceTide
 	match reason:
 		REASON_STORY:
 			return "the corporation answers the first netrun"
+		REASON_CORE:
+			return "the Genome Core answers the failed breach, HOME takes %d" % cfg.core_raid_home_hit
 		"MAJOR":
 			return "Heat level crossed"
 		"HEAT":
@@ -374,7 +398,7 @@ static func _reason_text(reason: String, cfg: CampaignConfigData, st: SolaceTide
 
 # ------------------------------------------------------------------------------------------------ the Armory (R-C)
 ## An Armory asset becomes a defense card (R-C): the type and verb come from its asset type (config). `guaranteed`: the asset was
-## won at an Elite or the layer-4 Rack, so the card is dealt first into the next raid hand (GDD 7.2). Returns the card or [].
+## won at an Elite or the layer-4 Rack, so the card is dealt first into the next raid hand (GDD 7.2; v1 only, a v2 campaign ignores it). Returns the card or [].
 static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, lookup: ContentLookup, asset_id: StringName,
 		guaranteed: bool = false) -> Array:
 	if not active(campaign) or lookup == null:
@@ -384,7 +408,8 @@ static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, looku
 		return []
 	var tide := campaign.corp_theme.solace.tide
 	var tv := cfg.solace_tide_asset_card(int(asset.asset_type))
-	SolaceTideRules.add_asset(tide, String(tv[0]), String(tv[1]), guaranteed)
+	# v2 (GDD 7.2, M10): an Elite / layer-4 Rack card goes to the defense deck but is no longer dealt first.
+	SolaceTideRules.add_asset(tide, String(tv[0]), String(tv[1]), guaranteed and not campaign.is_v2())
 	return _newest_asset_card(tide)
 
 

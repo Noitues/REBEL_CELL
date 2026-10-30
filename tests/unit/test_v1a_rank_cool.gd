@@ -1,6 +1,6 @@
 extends GutTest
 ## V1a (rules tier fast): on a v2 campaign a completed netrun raises Rank only at the operative's highest open tier
-## (GDD 5.3: Rank 0 / 1 / 2 / 3 -> T1 / T2 / T3 / T4), and COOL removes 10 Heat (GDD 4.4 / 11.4, config v2_cool_heat).
+## (GDD 5.3: Rank 0 / 1 / 2 / 3 -> T1 / T2 / T3 / T4), and COOL is cut (GDD 7.5, P1).
 ## v1 campaigns keep their behavior (every netrun clear is a Rank, COOL is heat_purchase_amount).
 
 const D := preload("res://tests/helpers/waves_netrun_driver.gd")
@@ -50,17 +50,17 @@ func test_the_rank_rule_is_the_highest_open_tier() -> void:
 		assert_eq(CampaignRules.max_tier_for(op, cls), rank + 1, "Rank %d opens T%d" % [rank, rank + 1])
 
 
-func test_cool_is_minus_10_heat_on_v2_and_the_v1_amount_on_v1() -> void:
-	assert_eq(_cfg.v2_cool_heat, -10)
+func test_cool_is_cut_on_v2_and_v1_keeps_its_amount() -> void:
 	var v2 := D.campaign(6)
 	v2.combat_model = NetrunWaves.MODEL_WAVES
 	v2.schematics = 100
 	v2.heat = 40
 	CampaignRules.buy_heat_reduction(v2, _cfg)
-	assert_eq(v2.heat, 30, "COOL: -10 Heat on a v2 campaign")
+	assert_eq(v2.heat, 40, "COOL is cut from v2 (GDD 7.5): nothing is bought")
+	assert_eq(v2.schematics, 100)
+	assert_ne(CampaignRules.scrub_error(v2, _cfg), "", "the preview says why")
 	var v1 := D.campaign(6)
 	v1.schematics = 100
 	v1.heat = 40
 	CampaignRules.buy_heat_reduction(v1, _cfg)
 	assert_eq(v1.heat, 40 - _cfg.heat_purchase_amount, "v1 keeps heat_purchase_amount")
-	assert_eq(CampaignRules.cool_heat_delta(v2, _cfg), -10, "the preview reads the same delta")

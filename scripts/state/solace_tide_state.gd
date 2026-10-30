@@ -65,6 +65,15 @@ var station_cards: Array[String] = []
 ## Not saved (v2 port S7, GDD 5.3): card id -> beams its sentry's shield stops after it blocks (an upgraded station card);
 ## a card not listed uses config solace_tide_sentry_shield_beams.
 var shield_beams: Dictionary = {}
+## Not saved (P1 / M10 Q5w_B, v2 campaigns only; the campaign loads them): card ids that answer a line of ANY type when
+## placed as a sentry (the Safehouse station card, GDD 3.2).
+var wild_cards: Array[String] = []
+## Not saved (P1): INFECTED cards held at a raid close that lose the city (GDD 7.3); 0 = the older rule (INFECTED outnumber healthy).
+var city_lost_at: int = 0
+## Not saved (P1): COOL is not offered at the HQ step (GDD 7.5).
+var cool_cut: bool = false
+## Not saved (P1): a Core raid's fixed HOME hit (GDD 11.6); 0 = the Heat band decides.
+var forced_home: int = 0
 
 # --- the working view of the campaign ---
 var heat: int = 0
@@ -172,6 +181,11 @@ func duplicate_state() -> SolaceTideState:
 	s.heat_crossed = heat_crossed
 	s.decayed = decayed
 	s.min_band = min_band
+	s.shield_beams = shield_beams.duplicate()
+	s.wild_cards = wild_cards.duplicate()
+	s.city_lost_at = city_lost_at
+	s.cool_cut = cool_cut
+	s.forced_home = forced_home
 	s.heat = heat
 	s.schematics = schematics
 	s.home = home
