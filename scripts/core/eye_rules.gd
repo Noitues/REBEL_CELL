@@ -3,6 +3,8 @@ extends RefCounted
 ## Halcyon v2 THE EYE (themes/v2/halcyon.md): pure rules. Sector and bearing maths, the campaign
 ## turn move and fix, the launch snapshot, the Blade (slot, level, class), the HQ gaze (node
 ## states, beam, Alert, Lockdown) and the raid wedge. Every number is config.
+## HIBERNATED (R1, designer 2026-10-30): Halcyon is not part of the vertical slice. Rule 16 (Alert for a fight won in
+## the Eye) is not ported to Waves, and nothing here runs for a Solace campaign (`applies`). Tests are pending.
 ## Bearings are integer degrees 0-359, 0 = up on the Grid map, clockwise.
 
 const HALCYON_ID := &"halcyon"

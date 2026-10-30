@@ -1,4 +1,5 @@
 extends GutTest
+## HIBERNATED (R1, designer 2026-10-30): Halcyon is not part of the vertical slice; every test here is pending until the Halcyon design.
 ## Halcyon v2 THE EYE, slices 1-4 (fast): bearings and the half-open sector, the Eye moves each
 ## campaign turn (win, death, abandon), an Exploit fixes it for two turns after that turn's tick, the
 ## launch snapshot, the Blade rules (level, slot; v2 port S10: the wheel fight tests are gone) and the
@@ -28,6 +29,8 @@ func _street(c: CampaignState, site: StringName = &"t1_a") -> NetrunSession:
 # --- Slice 1: the pure Eye ---------------------------------------------------------------------
 
 func test_bearing_deterministic_and_clockwise_from_up() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var grid := _halcyon.city_grid
 	for s in grid.sites:
 		assert_eq(EyeRules.bearing_deg(grid, s.id), EyeRules.bearing_deg(grid, s.id))
@@ -42,6 +45,8 @@ func test_bearing_deterministic_and_clockwise_from_up() -> void:
 
 
 func test_sector_membership_edges_are_half_open() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	assert_true(EyeRules.in_sector(315, 0, _cfg), "centre - 45 is in")
 	assert_false(EyeRules.in_sector(45, 0, _cfg), "centre + 45 is out")
 	assert_true(EyeRules.in_sector(44, 0, _cfg))
@@ -53,6 +58,8 @@ func test_sector_membership_edges_are_half_open() -> void:
 
 
 func test_eye_start_is_drawn_once_and_saved() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var c := _campaign(11)
 	assert_eq(c.corp_theme.halcyon.eye_index, EyeRules.draw_start(11, _cfg), "stream eye_start")
 	assert_eq(_campaign(11).corp_theme.halcyon.eye_index, c.corp_theme.halcyon.eye_index, "same seed, same draw")
@@ -64,6 +71,8 @@ func test_eye_start_is_drawn_once_and_saved() -> void:
 
 
 func test_eye_moves_each_campaign_turn_win_death_abandon() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var c := _campaign()
 	c.corp_theme.halcyon.eye_index = 7
 	var s := _street(c)
@@ -80,6 +89,8 @@ func test_eye_moves_each_campaign_turn_win_death_abandon() -> void:
 
 
 func test_exploit_fixes_two_turns_after_the_tick() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var h := HalcyonCampaignTheme.new()
 	h.eye_index = 0
 	EyeRules.campaign_turn(h, _cfg, 90)
@@ -99,6 +110,8 @@ func test_exploit_fixes_two_turns_after_the_tick() -> void:
 
 
 func test_a_real_exploit_run_fixes_the_eye() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var c := _campaign()
 	var site: SiteData = null
 	for s in _halcyon.city_grid.sites:
@@ -115,6 +128,8 @@ func test_a_real_exploit_run_fixes_the_eye() -> void:
 # --- Slice 2: the launch snapshot ---------------------------------------------------------------
 
 func test_spotted_level_is_0_1_2_and_constant_mid_run() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var h := HalcyonCampaignTheme.new()
 	h.eye_index = 0
 	assert_eq(EyeRules.spotted_level(h, 10, _cfg), 1, "inside, moving")
@@ -139,6 +154,8 @@ func test_spotted_level_is_0_1_2_and_constant_mid_run() -> void:
 
 
 func test_launch_preview_equals_the_turn() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var c := _campaign()
 	c.corp_theme.halcyon.eye_index = 3
 	var p := EyeRules.launch_preview(c, _halcyon, _cfg, &"h1_a")
@@ -153,6 +170,8 @@ func test_launch_preview_equals_the_turn() -> void:
 # --- Slice 3: the Blade -----------------------------------------------------------------------
 
 func test_blade_levels_classes_and_heat() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var normal := {"type": RC.InfilNodeType.ROUTER, "elite": false}
 	var elite := {"type": RC.InfilNodeType.ROUTER, "elite": true}
 	var rack := {"type": RC.InfilNodeType.SERVER_RACK, "elite": true}
@@ -172,6 +191,8 @@ func test_blade_levels_classes_and_heat() -> void:
 
 
 func test_blade_slot_skips_empty_slots_and_is_pure() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var sizes := PackedInt32Array([5, 0, 5, 5, 0, 5])
 	assert_eq(EyeRules.blade_slot(sizes, 1), 0)
 	assert_eq(EyeRules.blade_slot(sizes, 2), 2)
@@ -201,6 +222,8 @@ func _first_hit(r: RaidResolver.RaidResult) -> int:
 
 
 func test_raid_wedge_damage_inside_and_outside_and_fixed_holds() -> void:
+	pending("hibernated until the Halcyon design")
+	return
 	var inside := _wedge_raid(0)
 	var outside := _wedge_raid(4)
 	assert_true(inside.eye_wedge.has("r1"), "r1 is due north: inside the octant 0 sector")

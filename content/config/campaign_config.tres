@@ -630,7 +630,9 @@ run_hp = 30
 adjuster_router_share_by_band = PackedInt32Array(1, 1, 2, 3, 3)
 adjuster_router_cycle = 3
 adjuster_free_first_layers = 1
-adjuster_free_netruns = 1
+adjuster_free_max_tier = 1
+genome_core_breach_waves_fewer = 1
+genome_core_virus_wound = 1
 ; ---- Game v2 netrun (S5): fight model, v2 class, MEND, final Rack danger, Elite defense-card choice (GDD v2 2.11, 4.2) ----
 waves_class_path = "res://content/classes/breaker_v2.tres"
 star_mend_run_hp = 2

@@ -7,19 +7,27 @@ extends RefCounted
 
 enum Status { ONGOING, WIN, LOSE }
 
+## create_fight `mods` keys (the Genome Core's Exploit and INFECTED effects).
+const MOD_HP_PCT := "hp_pct"
+const MOD_WAVES_FEWER := "waves_fewer"
+const MOD_WOUND := "wound"
+
 
 ## A fresh fight at `node` (WavesConfigData.NODE_IDS) for the rules' class, with `run_hp` coming in. The lineup and the
 ## printed schedules are drawn from `stream`; the Adjuster joins when `has_adjuster`. Ring NOW starts empty, ring +1
-## holds wave 1 and ring +2 wave 2. `bugs` Bug cards (GDD 6, INFECTED) join the draw pile.
+## holds wave 1 and ring +2 wave 2. `bugs` Bug cards (GDD 6, INFECTED) join the draw pile. `mods` (R1, the Genome Core,
+## GDD 11.6; all optional): MOD_HP_PCT raises the Adjuster's HP by that percent (rounded up), MOD_WAVES_FEWER takes waves
+## off the lineup, MOD_WOUND makes every unit enter that many HP down (at least 1 HP stays).
 static func create_fight(rules: WavesRules, node: StringName, has_adjuster: bool, run_hp: int,
-		stream: RandomNumberGenerator, bugs: int = 0) -> WavesState:
+		stream: RandomNumberGenerator, bugs: int = 0, mods: Dictionary = {}) -> WavesState:
 	var cfg := rules.config
-	var drawn := WavesLineup.generate(node, rules, stream)
+	var drawn := WavesLineup.generate(node, rules, stream, int(mods.get(MOD_WAVES_FEWER, 0)))
 	var row := rules.node_row(node)
 	var s := WavesState.new()
 	s.node = node
 	s.has_adjuster = has_adjuster
 	s.entry_growth = row[WavesConfigData.NODE_ENTRY_GROWTH]
+	s.entry_wound = maxi(0, int(mods.get(MOD_WOUND, 0)))
 	s.run_hp = run_hp
 	s.run_hp_start = run_hp
 	s.turn = 1
@@ -39,6 +47,9 @@ static func create_fight(rules: WavesRules, node: StringName, has_adjuster: bool
 	s.adjuster = WavesUnitState.new()
 	s.adjuster.id = 0; s.adjuster.kind = WavesRules.ADJUSTER_KIND; s.adjuster.width = 1
 	var ahp: int = row[WavesConfigData.NODE_ADJUSTER_HP] if has_adjuster else 0
+	if ahp > 0 and int(mods.get(MOD_HP_PCT, 0)) > 0:
+		var pct_base := int(WavesConfigData.PERCENT)
+		ahp = (ahp * (pct_base + int(mods[MOD_HP_PCT])) + pct_base - 1) / pct_base
 	s.adjuster.hp = ahp; s.adjuster.max_hp = ahp
 	s.brace = _zeros(cfg.sectors)
 	s.scorch = _zeros(cfg.sectors)
@@ -58,6 +69,8 @@ static func enter_wave(state: WavesState, i: int, rules: WavesRules) -> WavesRin
 		state.next_uid += 1
 		if state.entry_growth > 0 and rules.unit(u.kind).grows:
 			u.growth = mini(rules.config.hit_cap, u.growth + state.entry_growth)
+		if state.entry_wound > 0:
+			u.hp = maxi(1, u.hp - state.entry_wound)
 		r.units.append(u)
 	return r
 

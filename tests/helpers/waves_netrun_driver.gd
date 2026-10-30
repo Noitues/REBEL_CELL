@@ -28,6 +28,12 @@ static func start(c: CampaignState, run_seed: int) -> NetrunSession:
 	return NetrunSession.start(CombatFixture.resolver(), c, c.roster[0].id, SITE_TIER, site_id(c), run_seed, corp)
 
 
+## A netrun at an explicit `tier` (the site stays the Tier 1 one: the tier is what the run rules read).
+static func start_at_tier(c: CampaignState, run_seed: int, tier: int) -> NetrunSession:
+	var corp := ContentRegistry.get_content(&"solace") as CorporationData
+	return NetrunSession.start(CombatFixture.resolver(), c, c.roster[0].id, tier, site_id(c), run_seed, corp)
+
+
 ## Plays one turn of the live fight with `policy` (the bot seeded from the run's progress, so a resumed run plays the
 ## same turn) and lets the netrun settle it.
 static func play_turn(s: NetrunSession, policy: WavesBot.Policy, bot_seed: int) -> void:

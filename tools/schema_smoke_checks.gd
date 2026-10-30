@@ -1450,8 +1450,13 @@ func _game_v2_c1_config() -> int:
 	var bad2 := CampaignConfigData.new()
 	bad2.adjuster_router_share_by_band = PackedInt32Array([0, 0, 4, 3, 3])
 	if bad2.validate().is_empty(): fails += 1
-	# V1f: the gentle first fight keys (defaults 1 layer, 1 netrun) and the validator refuses a negative
-	if d.adjuster_free_first_layers != 1 or d.adjuster_free_netruns != 1 or c.adjuster_free_first_layers != 1 or c.adjuster_free_netruns != 1: fails += 1
+	# R1: the gentle first fight keys (defaults 1 layer, tier 1) and the validator refuses a negative
+	if d.adjuster_free_first_layers != 1 or d.adjuster_free_max_tier != 1 or c.adjuster_free_first_layers != 1 or c.adjuster_free_max_tier != 1: fails += 1
+	# R1: the Genome Core fight mods (defaults 1 wave fewer, 1 HP wound) and the validator refuses a negative
+	if d.genome_core_breach_waves_fewer != 1 or d.genome_core_virus_wound != 1 or c.genome_core_breach_waves_fewer != 1 or c.genome_core_virus_wound != 1: fails += 1
+	var bad_gc := CampaignConfigData.new()
+	bad_gc.genome_core_virus_wound = -1
+	if bad_gc.validate().is_empty(): fails += 1
 	var bad_free := CampaignConfigData.new()
 	bad_free.adjuster_free_first_layers = -1
 	if bad_free.validate().is_empty(): fails += 1

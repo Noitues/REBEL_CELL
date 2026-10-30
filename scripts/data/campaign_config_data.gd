@@ -1173,10 +1173,14 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## (bands COOL .. PURGE: none, none, 2 of 3 at FLAGGED, all at HUNTED and PURGE).
 @export var adjuster_router_share_by_band: PackedInt32Array = PackedInt32Array([1, 1, 2, 3, 3])
 @export var adjuster_router_cycle: int = 3
-## V1f (critic r10, GDD 2.5 gentle first fight): in the campaign's first `adjuster_free_netruns` netruns the Adjuster never runs a Router
-## in layers 1..`adjuster_free_first_layers` (0 = off). The share draws are unchanged; the flag is only dropped.
+## R1 (designer 2026-10-30, GDD 2.5 gentle first fight): on every netrun of tier <= `adjuster_free_max_tier` (Tier 1) the Adjuster never
+## runs a Router in layers 1..`adjuster_free_first_layers` (0 = off). The share draws are unchanged; the flag is only dropped.
 @export var adjuster_free_first_layers: int = 1
-@export var adjuster_free_netruns: int = 1
+@export var adjuster_free_max_tier: int = 1
+## R1 (GDD 11.6): the Genome Core fight with the Breach Exploit plays this many waves fewer; with the Virus Exploit its units
+## enter this many HP down (0 = off). The HP per INFECTED card is solace_tide_boss_hp_pct_per_infected, counted up to bug_cap.
+@export var genome_core_breach_waves_fewer: int = 1
+@export var genome_core_virus_wound: int = 1
 
 @export_group("Game v2 netrun (S5)")
 
@@ -1236,8 +1240,10 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 	for n in adjuster_router_share_by_band:
 		if n < 0 or n > adjuster_router_cycle:
 			errors.append("adjuster_router_share_by_band entries must be 0..adjuster_router_cycle.")
-	if adjuster_free_first_layers < 0 or adjuster_free_netruns < 0:
-		errors.append("adjuster_free_first_layers and adjuster_free_netruns must be >= 0.")
+	if adjuster_free_first_layers < 0 or adjuster_free_max_tier < 0:
+		errors.append("adjuster_free_first_layers and adjuster_free_max_tier must be >= 0.")
+	if genome_core_breach_waves_fewer < 0 or genome_core_virus_wound < 0:
+		errors.append("genome_core_breach_waves_fewer and genome_core_virus_wound must be >= 0.")
 	if waves_class_path == "":
 		errors.append("waves_class_path must be set (the v2 class netruns play).")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():

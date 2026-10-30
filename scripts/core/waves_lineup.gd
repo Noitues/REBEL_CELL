@@ -7,10 +7,11 @@ extends RefCounted
 
 ## Draws a fight's printed data for `node` (WavesConfigData.NODE_IDS):
 ## {lineup: Array (per wave an Array of {kind, width, sector}), adjuster_sectors: PackedInt32Array, steps: PackedInt32Array}.
-static func generate(node: StringName, rules: WavesRules, stream: RandomNumberGenerator) -> Dictionary:
+## `waves_fewer` takes that many waves off the lineup (the Genome Core with the Breach Exploit, GDD 11.6; at least one wave stays).
+static func generate(node: StringName, rules: WavesRules, stream: RandomNumberGenerator, waves_fewer: int = 0) -> Dictionary:
 	var cfg := rules.config
 	var row := rules.node_row(node)
-	var nw := cfg.normal_waves + row[WavesConfigData.NODE_EXTRA_WAVES]
+	var nw := maxi(1, cfg.normal_waves + row[WavesConfigData.NODE_EXTRA_WAVES] - waves_fewer)
 	var lineup: Array = []
 	for i in nw:
 		lineup.append(_wave(i == nw - 1, row, rules, stream))
