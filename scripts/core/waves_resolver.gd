@@ -3,7 +3,7 @@ extends RefCounted
 ## Shifting Waves turn rules (GDD 2.2): a new fight, the start of turn (the draw), the card-play bookkeeping, END TURN
 ## (guns, REPAIR, landing and lash, Glitch tick, rings step and turn, growth, Scorch, the next wave), its options
 ## (soak x SET) and the fight's status. Port of docs/design/v2/waves_tadj/sim.py (adopted knobs; FIXTURES.md).
-## Cards (S1b) build on pay_card and the WavesDamage helpers. Pure static functions; RNG only from passed-in streams.
+## Cards (GDD 2.7): legal_plays and apply (pay_card, then the effect; Trigger and its refund). Pure static functions; RNG only from passed-in streams.
 
 enum Status { ONGOING, WIN, LOSE }
 
@@ -73,7 +73,12 @@ static func make_unit(uid: int, kind: StringName, width: int, sector: int, rules
 ## Start of turn (GDD 2.2 step 1): draw to the hand size from `stream` (the turn's random event and its rewind
 ## checkpoint), gain the class's RAM, reset this turn's counters.
 static func begin_turn(state: WavesState, rules: WavesRules, stream: RandomNumberGenerator) -> void:
-	_begin_turn(state, rules, func(pile: Array[StringName], _k: int) -> int: return stream.randi_range(0, pile.size() - 1))
+	begin_turn_drawn(state, rules, stream)
+
+
+## begin_turn that returns the cards drawn, in draw order (what begin_turn_with_draws replays).
+static func begin_turn_drawn(state: WavesState, rules: WavesRules, stream: RandomNumberGenerator) -> Array[StringName]:
+	return _begin_turn(state, rules, func(pile: Array[StringName], _k: int) -> int: return stream.randi_range(0, pile.size() - 1))
 
 
 ## begin_turn with the drawn cards named in order (a replay, or a golden fixture). Each must be in the pile when drawn.
@@ -81,8 +86,9 @@ static func begin_turn_with_draws(state: WavesState, rules: WavesRules, draws: A
 	_begin_turn(state, rules, func(pile: Array[StringName], k: int) -> int: return pile.find(draws[k]) if k < draws.size() else -1)
 
 
-static func _begin_turn(state: WavesState, rules: WavesRules, pick: Callable) -> void:
+static func _begin_turn(state: WavesState, rules: WavesRules, pick: Callable) -> Array[StringName]:
 	var hand: Array[StringName] = []
+	var drawn: Array[StringName] = []
 	for k in rules.config.hand_size:
 		if state.draw_pile.is_empty():
 			state.draw_pile = state.discard.duplicate()
@@ -94,6 +100,7 @@ static func _begin_turn(state: WavesState, rules: WavesRules, pick: Callable) ->
 		if j < 0:
 			break
 		hand.append(state.draw_pile[j])
+		drawn.append(state.draw_pile[j])
 		state.draw_pile.remove_at(j)
 	WavesState.sort_pile(hand)
 	state.hand = hand
@@ -106,6 +113,8 @@ static func _begin_turn(state: WavesState, rules: WavesRules, pick: Callable) ->
 	state.adjuster_pulled = false
 	state.refunds = 0
 	state.refund_kinds = []
+	rules.build.on_turn_start(state)
+	return drawn
 
 
 ## The non-card part of playing `card`: it leaves the hand, its RAM is paid and it goes to the discard. False (and no
@@ -119,6 +128,252 @@ static func pay_card(state: WavesState, rules: WavesRules, card: StringName) -> 
 	state.ram -= data.ram
 	WavesState.insert_sorted(state.discard, card)
 	return true
+
+
+# --- cards (GDD 2.7) ------------------------------------------------------------------------------------------------
+
+## Every legal card play now, in hand order (one entry per distinct card in hand that RAM covers), each card's targets
+## in the sim's order. Empty once END TURN has resolved or the fight is over.
+static func legal_plays(state: WavesState, rules: WavesRules) -> Array[WavesAction]:
+	var out: Array[WavesAction] = []
+	if state.done or status(state) != Status.ONGOING:
+		return out
+	var seen := {}
+	for c in state.hand:
+		var data := rules.card(c)
+		if seen.has(c) or data == null or data.ram > state.ram:
+			continue
+		seen[c] = true
+		out.append_array(_targets(state, rules, data))
+	return out
+
+
+## True when `action` is a card play in legal_plays.
+static func is_legal(state: WavesState, rules: WavesRules, action: WavesAction) -> bool:
+	if action == null or action.is_end():
+		return false
+	for a in legal_plays(state, rules):
+		if a.equals(action):
+			return true
+	return false
+
+
+## The rings a Trigger can fire now (GDD 2.7): ring +2, plus ring +1 while the Adjuster is on the board; ascending.
+static func trigger_rings(state: WavesState, rules: WavesRules) -> PackedInt32Array:
+	var out := PackedInt32Array([rules.config.trigger_ring])
+	if state.has_adjuster and WavesGeometry.adj_alive(state):
+		out.append(rules.config.trigger_adjuster_ring)
+	out.sort()
+	return out
+
+
+## Plays `action` (a legal card play): pays it (pay_card), then resolves its effect. Returns the play's event log (a
+## Trigger's unit / tower hits and refund; [] for the rest), also left in state.events. An illegal action changes
+## nothing and returns [].
+static func apply(state: WavesState, rules: WavesRules, action: WavesAction) -> Array[Dictionary]:
+	var log: Array[Dictionary] = []
+	if not is_legal(state, rules, action):
+		return log
+	var cfg := rules.config
+	var data := rules.card(action.card)
+	pay_card(state, rules, action.card)
+	match data.effect:
+		WavesCardData.Effect.TURN:
+			state.rotation = posmod(state.rotation + action.target, cfg.sectors)
+			state.turn_rider = true
+		WavesCardData.Effect.STRIKE:
+			var f := find_unit(state, action.target, rules)
+			WavesDamage.dmg_unit(state, f[0], f[1], cfg.strike_damage, WavesDamage.Source.STRIKE, rules)
+		WavesCardData.Effect.SHOVE:
+			_shove(state, rules, action.target, action.direction)
+		WavesCardData.Effect.PULL:
+			_pull(state, action.target, rules)
+		WavesCardData.Effect.TWIST:
+			state.twist_ring = action.target
+			state.twist_amount = action.direction
+		WavesCardData.Effect.SCORCH:
+			state.scorch[action.target] = cfg.scorch_units
+		WavesCardData.Effect.TRIGGER:
+			_trigger(state, rules, action.target, log)
+		WavesCardData.Effect.BRACE:
+			state.brace[action.target] = 1
+	state.events = log
+	rules.build.on_card_played(state, action)
+	return log
+
+
+## [ring depth, unit] for unit id `uid` (0 = the Adjuster, at its depth this turn), or [] when it is not on the board.
+static func find_unit(state: WavesState, uid: int, rules: WavesRules) -> Array:
+	if uid == state.adjuster.id:
+		return [WavesGeometry.adj_depth(state, rules), state.adjuster]
+	for d in state.rings.size():
+		var u := state.rings[d].find(uid)
+		if u != null:
+			return [d, u]
+	return []
+
+
+## The targets of one card (its effect's rule for what it may be played on).
+static func _targets(state: WavesState, rules: WavesRules, data: WavesCardData) -> Array[WavesAction]:
+	var cfg := rules.config
+	var c := data.kind
+	var out: Array[WavesAction] = []
+	match data.effect:
+		WavesCardData.Effect.TURN:
+			out.append(WavesAction.play(c, data.amount))
+			if posmod(data.amount + data.amount, cfg.sectors) != 0:
+				out.append(WavesAction.play(c, -data.amount))
+		WavesCardData.Effect.STRIKE:
+			for p in WavesGeometry.board_units(state):
+				if p[0] <= cfg.strike_range:
+					out.append(WavesAction.play(c, p[1].id))
+			if WavesGeometry.adj_in_range(state, rules):
+				out.append(WavesAction.play(c, state.adjuster.id))
+		WavesCardData.Effect.SHOVE:
+			for d in mini(cfg.shove_max_ring + 1, state.rings.size()):
+				for u in state.rings[d].units:
+					if u.width < cfg.sectors:
+						out.append(WavesAction.play(c, u.id, cfg.shove_step))
+						out.append(WavesAction.play(c, u.id, -cfg.shove_step))
+		WavesCardData.Effect.PULL:
+			for d in range(1, state.rings.size()):
+				for u in state.rings[d].units:
+					if WavesGeometry.fits(state.rings[d - 1], u, u.sector, -1, rules):
+						out.append(WavesAction.play(c, u.id))
+			if _adjuster_pullable(state, rules):
+				out.append(WavesAction.play(c, state.adjuster.id))
+		WavesCardData.Effect.TWIST:
+			if state.twist_ring == 0 and state.twist_amount == 0:
+				for d in range(1, state.rings.size()):
+					if not state.rings[d].units.is_empty():
+						out.append(WavesAction.play(c, d, cfg.twist_step))
+						out.append(WavesAction.play(c, d, -cfg.twist_step))
+		WavesCardData.Effect.SCORCH:
+			var nxt := {}
+			for d in range(1, state.rings.size()):
+				var x := WavesGeometry.step(state, 0, d)
+				for u in state.rings[d].units:
+					for s in WavesGeometry.covers(u, rules):
+						nxt[posmod(s + x, cfg.sectors)] = true
+			for s in cfg.sectors:
+				if state.scorch[s] == 0 and nxt.has(s):
+					out.append(WavesAction.play(c, s))
+		WavesCardData.Effect.TRIGGER:
+			var reach := trigger_rings(state, rules)
+			for d in state.rings.size():
+				if not reach.has(d):
+					continue
+				for u in state.rings[d].units:
+					if rules.unit(u.kind).trigger_target:
+						out.append(WavesAction.play(c, u.id))
+		WavesCardData.Effect.BRACE:
+			for i in state.tower.size():
+				if state.brace[i] == 0:
+					out.append(WavesAction.play(c, i))
+	return out
+
+
+## Pull can drag the Adjuster: it lives, it stands out of range this turn by its printed cycle, and no Pull has yet.
+static func _adjuster_pullable(state: WavesState, rules: WavesRules) -> bool:
+	if not WavesGeometry.adj_alive(state) or state.adjuster_pulled:
+		return false
+	var printed: int = rules.config.adjuster_depth_by_phase[WavesGeometry.adj_phase(state.turn, rules)]
+	return printed > rules.config.adjuster_range
+
+
+## Shove (GDD 2.7): unit `uid` moves `dir` sectors on its ring; into an occupied cell it stays put and both it and the
+## first unit it bumps take the collide damage (the ward does not cut a bump).
+static func _shove(state: WavesState, rules: WavesRules, uid: int, dir: int) -> void:
+	var f := find_unit(state, uid, rules)
+	var d: int = f[0]
+	var u: WavesUnitState = f[1]
+	var ring := state.rings[d]
+	var t := posmod(u.sector + dir, rules.config.sectors)
+	if WavesGeometry.fits(ring, u, t, u.id, rules):
+		u.sector = t
+		return
+	var old := WavesGeometry.covers(u, rules)
+	var occ := {}
+	for i in u.width:
+		var s := (t + i) % rules.config.sectors
+		if not old.has(s):
+			occ[s] = true
+	var other: WavesUnitState = null
+	for x in ring.units:
+		if x.id == u.id:
+			continue
+		for s in WavesGeometry.covers(x, rules):
+			if occ.has(s):
+				other = x
+				break
+		if other != null:
+			break
+	for x: WavesUnitState in [u, other]:
+		WavesDamage.hurt(state, x, rules.config.collide_damage, WavesDamage.Source.BUMP, rules)
+		if x.hp <= 0 and rules.unit(x.kind).counts_kill:
+			state.kills += 1
+	var alive: Array[WavesUnitState] = []
+	for x in ring.units:
+		if x.hp > 0:
+			alive.append(x)
+	ring.units = alive
+
+
+## Pull (GDD 2.7): unit `uid` moves one ring inward at its sector (the legal list checked the cells are free); 0 drags
+## the Adjuster into range this turn.
+static func _pull(state: WavesState, uid: int, rules: WavesRules) -> void:
+	if uid == state.adjuster.id:
+		state.adjuster_pulled = true
+		return
+	var f := find_unit(state, uid, rules)
+	var d: int = f[0]
+	var u: WavesUnitState = f[1]
+	state.rings[d].remove(uid)
+	var inner := state.rings[d - 1]
+	inner.units.append(u)
+	if inner.wave < 0:
+		inner.wave = state.rings[d].wave
+
+
+## Trigger (GDD 2.7): unit `uid` resolves now and is consumed. For each sector it covers, its hit travels inward and
+## strikes the first unit in that sector (ignoring the ward); with nothing in the way it lands on the facing slice
+## (never soaked). A kill pays the refund. Appends trigger_unit / refund / trigger_tower events to `log`.
+static func _trigger(state: WavesState, rules: WavesRules, uid: int, log: Array[Dictionary]) -> void:
+	var f := find_unit(state, uid, rules)
+	var d0: int = f[0]
+	var u: WavesUnitState = f[1]
+	var v := WavesDamage.unit_hit(u, rules)
+	state.rings[d0].remove(uid)
+	for s in WavesGeometry.covers(u, rules):
+		var struck := false
+		for d in range(d0 - 1, -1, -1):
+			var x: WavesUnitState = WavesGeometry.cells(state.rings[d], rules)[s]
+			if x == null:
+				continue
+			var h0 := x.hp
+			var b0 := x.barrier
+			var pips := WavesDamage.dmg_unit(state, d, x, v, WavesDamage.Source.TRIGGER, rules)
+			state.trigger_hits += 1
+			log.append({"type": "trigger_unit", "sector": s, "ring": d, "target_id": x.id, "target": String(x.kind),
+				"pips": pips, "hp_before": h0, "hp_after": x.hp, "barrier_before": b0, "barrier_after": x.barrier})
+			if x.hp <= 0:
+				_refund(state, rules, x.kind, log)
+			struck = true
+			break
+		if not struck:
+			var i := WavesGeometry.slice_at(state, s, rules)
+			var land := WavesDamage.land_on_slice(state, u, s, v, 0, PackedInt32Array(), rules)
+			log.append({"type": "trigger_tower", "sector": s, "slice_index": i, "hit": v, "land": land})
+
+
+## The kill refund (GDD 2.7): +refund_ram RAM this turn, at most refund_cap times per turn.
+static func _refund(state: WavesState, rules: WavesRules, kind: StringName, log: Array[Dictionary]) -> void:
+	if state.refunds >= rules.config.refund_cap:
+		return
+	state.refunds += 1
+	state.ram += rules.config.refund_ram
+	state.refund_kinds.append(kind)
+	log.append({"type": "refund", "kind": String(kind)})
 
 
 ## The fight's status: LOSE at 0 run HP; WIN when the Adjuster is down or the lineup is spent.
@@ -221,7 +476,7 @@ static func end_turn(state: WavesState, rules: WavesRules, soak: PackedInt32Arra
 		var sd := rules.slice(sl.kind)
 		if not WavesDamage.active(sl) or sd.role != WavesSliceData.Role.GUN:
 			continue
-		for _shot in sd.shots:
+		for _shot in sd.shots + rules.build.extra_shots(state, i):
 			var hit := _nearest(state, s, rules)
 			if hit.is_empty():
 				log.append({"type": "fire", "sector": s, "slice": String(sl.kind), "target": "", "pips": 0, "ring": -1, "target_id": -1})

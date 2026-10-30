@@ -10960,3 +10960,42 @@ Branch `v2-port-c1`. Only `content/config/campaign_config.tres` and `scripts/dat
 - **New keys (class default = v2 value, shipped, validated, smoke-checked):** `tide_raid_heat_step` 13, `tide_raid_backstop_netruns` 5, `major_rearm_drop` 10, `bug_cap` 2, `raid_hand_infected_cap` 2, `jack_out_layers` [6], `jack_out_hp_threshold` 9, `run_hp` 30, `adjuster_router_share_by_band` [0,0,2,3,3] with `adjuster_router_cycle` 3 (FLAGGED 2 of 3 Routers, HUNTED / PURGE all), and `solace_tide_clean_heat` -5. The last one is new on purpose: the v1 resolver still reads `clean_defense_heat` (+5 gain) and its tests pin that; the tide rules read the new sink. S6 removes the old key.
 - **Code touched (two one-line reads):** `SolaceTideRules` reads `solace_tide_clean_heat` and indexes `raid_schematics_by_tier` by band. Nothing else reads the new keys yet (S5 / S6 wire them).
 - **Tests:** `test_campaign_config` (elite Heat, Cycles ratio, Rack and raid Schematics), `test_solace_tide_rules` (clean-defense Heat key), `test_solace_tide_parity` (the v1 oracle golden now runs against the shipped config with the re-valued tide keys set back to the oracle's own values), `test_bloom_rules` (v2 Bloom numbers pinned; the golden start-gap rows and the CAUGHT check run with the v1 Bloom numbers and the nudge on), `test_corp_theme_state` (start gap), `test_solace_tide_campaign` (story raid damage reads the story band), `integration/test_netrun` (Rack Schematics read from config), `tools/schema_smoke_checks.gd` (REST 30, story band, hand and home-hit tables, new `_game_v2_c1_config`).
+## 2026-10-29 v2 port S1b: Waves cards, Trigger, session, forecast, stars (second half)
+Branch `v2-port-s1b` (base game-v2 b11ded8d). Plan: `docs/design/v2/PORT_PLAN.md` S1 (S1b). Rules as of game-v2
+5177ea47; nothing added or changed (port first).
+1. **Core.** `WavesResolver.legal_plays / is_legal / apply / trigger_rings / find_unit` (the 10 cards of the 13-card
+   Breaker deck, no Hold), `scripts/core/waves_{action,forecast,session,stars,build}.gd`. Golden parity 300 / 300 (the
+   110 card-play fixtures join S1a's 190). API frozen for S2 / S3 / S5 in `docs/design/v2/waves_port/API_CORE.md`
+   (was `API_S1a.md`; S1a signatures unchanged, two extended with defaulted or new functions:
+   `WavesDamage.hit_slice(..., extra_block = 0)`, `WavesResolver.begin_turn_drawn`).
+2. **Schema additions** (checks in `tools/schema_smoke_checks.gd` `_v2_waves_schemas`): `WavesCardData.effect`
+   (`Effect.TURN / STRIKE / SHOVE / PULL / TWIST / SCORCH / TRIGGER / BRACE`; the core resolves a card by its effect, not
+   its id), and two `WavesConfigData` groups: Cards (`trigger_ring` 2, `trigger_adjuster_ring` 1, `shove_max_ring` 1,
+   `shove_step` 1, `twist_step` 1) and Stars (the four challenge ids, 3 drawn, the GDD 2.11 thresholds, reward types
+   and weights).
+3. **Build hooks:** `WavesBuild` (on `WavesRules.build`) names the Firmware / Daemon extension points (extra shots,
+   extra block, soak cost, turn start, card played); the default build is empty, so every fixture still matches. No
+   chips ship.
+4. **Session:** the draw at turn start is the checkpoint; rewind and undo restore it and replay the turn's plays, never
+   crossing it. The saved session is the checkpoint dict + this turn's actions + the challenge rewards + the whole-fight
+   record; a reload replays on the checkpoint, so it cannot reroll the draw. The `combat` stream's state stays with
+   RngService. New save format (v2 had none).
+5. **Challenge draw:** from the same stream right after `create_fight`: 3 of the 4 in config order; a fight without
+   the Adjuster has only 3 eligible, so it gets all three. Each challenge then draws its reward type by weight.
+6. **GDD vs sim (followed the GDD where they differ; the sim where the GDD is silent):**
+   - **Challenges:** GDD 2.11's M7 four and numbers (at most 2 slices broken, at most 1 pip lost, 4+ Trigger hits on
+     units, 5+ damage to the Adjuster or its kill; Adjuster fights only), not the sim's (at most 1 broken, 8+ hits,
+     kill only, 0 HP). A "reach it" challenge reached mid-fight reads MET and holds on a win; a loss pays no stars.
+   - **Reward weights:** the brief gives every challenge DOSE / defense card / other at 2 : 2 : 4; GDD 2.11 says that is
+     the hard-play half (the M9 sim: Trigger hits and Adjuster damage; the other half drew uniformly over the small
+     reward types). Built as the brief (one config table). `other` stands for Cycles / card / Firmware / Daemon / MEND,
+     resolved by the reward slices (S4 / S5). Open question below.
+   - **Scorch targets:** the sim offers only unmarked sectors that a ring +1 / +2 unit steps into at this END TURN;
+     GDD 2.7 says only "mark a sector". Ported as the sim (the legal list; fixtures agree).
+   - **Brace:** a slice already braced this turn is not a target (sim); GDD silent.
+   - **Strike reach:** every ring (the sim's RANGE 2) plus the Adjuster in range; GDD "any unit" agrees.
+   - **Trigger reach:** ring +2, plus ring +1 exactly while the Adjuster is alive in a fight that has it (M7, `E_TADJ`);
+     the Halo never (unit data `trigger_target` false).
+- **Open questions for the designer:** (1) should the easy half of the challenges (broken slices, clean) pay the
+  same DOSE / defense card / other 2 : 2 : 4 as the hard half, or draw uniformly over the small reward types as in
+  the M9 sim? Config only either way (`star_reward_weights`; a per-challenge table would be a small schema add).

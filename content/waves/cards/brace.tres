@@ -7,3 +7,4 @@ script = ExtResource("1")
 kind = &"brace"
 ram = 1
 amount = 0
+effect = 7

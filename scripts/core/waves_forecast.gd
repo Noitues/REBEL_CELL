@@ -1,0 +1,115 @@
+class_name WavesForecast
+extends RefCounted
+## The exact previews of Shifting Waves (GDD 2.9): a card play, each END TURN option, and every unit's print ("shot
+## dead" / "lands T+k for N") if the player plays nothing more. Every preview runs the resolver's own code on a copy of
+## the state, so a preview is the result (rule 6); the state passed in is never changed.
+
+## A unit's fate in its print.
+enum Fate { LANDS, SHOT_DEAD, WAITS }
+
+
+## The preview of `action` (a card play or END TURN) from `state`: see preview_play / preview_end.
+static func preview(state: WavesState, rules: WavesRules, action: WavesAction) -> Dictionary:
+	return preview_end(state, rules, action) if action.is_end() else preview_play(state, rules, action)
+
+
+## A card play's preview: {legal, state (the state after it), events (its log: a Trigger's hits and refund), ram (RAM
+## left), run_hp_lost (a Trigger's tower hits), dealt (pips dealt by it), refund (true when it pays the kill refund)}.
+## An illegal play previews as no change.
+static func preview_play(state: WavesState, rules: WavesRules, action: WavesAction) -> Dictionary:
+	var s := state.duplicate_state()
+	var legal := WavesResolver.is_legal(s, rules, action)
+	var events := WavesResolver.apply(s, rules, action)
+	var refund := false
+	for e in events:
+		if e["type"] == "refund":
+			refund = true
+	return {"legal": legal, "state": s, "events": events, "ram": s.ram, "run_hp_lost": state.run_hp - s.run_hp,
+		"dealt": s.dealt - state.dealt, "refund": refund}
+
+
+## An END TURN option's preview: {state, events (the END TURN log), run_hp_lost, dealt, kills, raw (landing pips before
+## blocks), slice_pips_lost (tower HP lost net of REPAIR), adjuster_hp, status (WavesResolver.Status after it)}.
+static func preview_end(state: WavesState, rules: WavesRules, action: WavesAction) -> Dictionary:
+	var s := state.duplicate_state()
+	var events := WavesResolver.end_turn(s, rules, action.soak, action.set_step)
+	return {"state": s, "events": events, "run_hp_lost": state.run_hp - s.run_hp, "dealt": s.dealt - state.dealt,
+		"kills": s.kills - state.kills, "raw": s.raw - state.raw, "slice_pips_lost": tower_pips(state) - tower_pips(s),
+		"adjuster_hp": s.adjuster.hp, "status": WavesResolver.status(s)}
+
+
+## Every END TURN option (WavesResolver.end_options order) with its preview: [{action: WavesAction, preview}].
+static func end_previews(state: WavesState, rules: WavesRules) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for o in WavesResolver.end_options(state, rules):
+		var a := WavesAction.end(o["soak"], int(o["set"]))
+		out.append({"action": a, "preview": preview_end(state, rules, a)})
+	return out
+
+
+## Each board unit's print if the player plays nothing more this turn and the next (`turns` END TURNs, default the ring
+## count; plain END TURNs, no soak, printed steps): unit id -> {fate: Fate, turns_ahead (0 = this END TURN; -1 for
+## WAITS), run_hp (pips it costs, after blocks), hits: [{sector, slice, hit, to_hp}]}. Run HP never runs out in the
+## forecast. The Adjuster is not a board unit.
+static func unit_fates(state: WavesState, rules: WavesRules, turns: int = -1) -> Dictionary:
+	var n := rules.config.rings if turns < 0 else turns
+	var s := state.duplicate_state()
+	var hp_floor := maxi(state.run_hp, 1)
+	if s.done:
+		_advance(s, rules)
+	var res := {}
+	for k in n:
+		s.run_hp = hp_floor
+		if WavesResolver.status(s) != WavesResolver.Status.ONGOING:
+			break
+		var before := _ids(s)
+		var events := WavesResolver.end_turn(s, rules, PackedInt32Array(), -1)
+		var after := _ids(s)
+		for uid in before:
+			if after.has(uid) or res.has(uid):
+				continue
+			var hits: Array[Dictionary] = []
+			var lost := 0
+			for e in events:
+				if e["type"] == "land" and int(e["unit_id"]) == uid:
+					hits.append({"sector": e["sector"], "slice": e["slice"], "hit": e["hit"], "to_hp": e["to_hp"]})
+					lost += int(e["to_hp"])
+			var fate := Fate.LANDS if not hits.is_empty() else Fate.SHOT_DEAD
+			res[uid] = {"fate": fate, "turns_ahead": k, "run_hp": lost, "hits": hits}
+		_advance(s, rules)
+	for p in WavesGeometry.board_units(state):
+		var uid: int = p[1].id
+		if not res.has(uid):
+			res[uid] = {"fate": Fate.WAITS, "turns_ahead": -1, "run_hp": 0, "hits": []}
+	return res
+
+
+## The tower's HP left over all slices.
+static func tower_pips(state: WavesState) -> int:
+	var n := 0
+	for sl in state.tower:
+		n += sl.hp
+	return n
+
+
+## The next turn of a forecast copy with an empty hand (the player plays nothing more; no draw).
+static func _advance(s: WavesState, rules: WavesRules) -> void:
+	s.hand.clear()
+	s.done = false
+	s.events = []
+	s.dealt = 0; s.taken = 0; s.kills = 0; s.raw = 0
+	s.brace = PackedInt32Array()
+	s.brace.resize(rules.config.sectors)
+	s.brace.fill(0)
+	s.turn_rider = false
+	s.adjuster_pulled = false
+	s.refunds = 0
+	s.refund_kinds = []
+	rules.build.on_turn_start(s)
+
+
+static func _ids(s: WavesState) -> Dictionary:
+	var out := {}
+	for p in WavesGeometry.board_units(s):
+		out[p[1].id] = true
+	return out

@@ -7,3 +7,4 @@ script = ExtResource("1")
 kind = &"scorch"
 ram = 2
 amount = 0
+effect = 5

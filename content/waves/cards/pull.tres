@@ -7,3 +7,4 @@ script = ExtResource("1")
 kind = &"pull"
 ram = 0
 amount = 0
+effect = 3

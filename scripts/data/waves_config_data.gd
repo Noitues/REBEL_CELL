@@ -60,6 +60,31 @@ const NODE_IDS: Array[StringName] = [&"router", &"elite", &"rack", &"rack_l4"]
 ## END TURN soak options: every subset when at most this many slices could soak, else none / all / each one (E_SOAKMAX).
 @export var soak_subset_max: int = 3
 
+@export_group("Cards")
+## Trigger reach (GDD 2.7): the ring it always fires, and the ring it also fires while the Adjuster is on the board.
+@export var trigger_ring: int = 2
+@export var trigger_adjuster_ring: int = 1
+## Shove: the deepest ring it reaches (ring NOW = 0) and the sectors it moves a unit.
+@export var shove_max_ring: int = 1
+@export var shove_step: int = 1
+## Twist: the extra turn it adds to its ring's next step (played as + or -).
+@export var twist_step: int = 1
+
+@export_group("Stars")
+## GDD 2.11: the challenge pool (in display order), how many a fight draws, and the Adjuster-only challenge.
+@export var star_challenges: Array[StringName] = [&"broken_slices", &"trigger_hits", &"adjuster", &"clean"]
+@export var star_draws: int = 3
+@export var star_adjuster_challenge: StringName = &"adjuster"
+## Thresholds: at most this many slices broken, at most this many run HP pips lost, this many Trigger hits on units,
+## this much damage to the Adjuster (or its kill).
+@export var star_max_broken: int = 2
+@export var star_max_pips_lost: int = 1
+@export var star_trigger_hits: int = 4
+@export var star_adjuster_damage: int = 5
+## The reward type each challenge names, drawn by weight (M9: DOSE / defense card / other at 2 : 2 : 4).
+@export var star_reward_types: Array[StringName] = [&"dose", &"defense_card", &"other"]
+@export var star_reward_weights: PackedInt32Array = PackedInt32Array([2, 2, 4])
+
 @export_group("Adjuster")
 @export var adjuster_cycle: int = 3
 ## phase(turn) = (turn + offset) mod cycle (E_AOFF).
@@ -124,6 +149,10 @@ func validate() -> PackedStringArray:
 		errors.append("waves_config: adjuster_depth_by_phase_size")
 	if adjuster_lash_hits.is_empty():
 		errors.append("waves_config: adjuster_lash_hits_empty")
+	if star_reward_types.size() != star_reward_weights.size() or star_reward_types.is_empty():
+		errors.append("waves_config: star_reward_weights_size")
+	if star_draws > star_challenges.size() or not star_challenges.has(star_adjuster_challenge):
+		errors.append("waves_config: star_challenges")
 	for n in NODE_IDS:
 		if node_row(n).size() != NODE_ROW_SIZE:
 			errors.append("waves_config: node_row_size %s" % n)

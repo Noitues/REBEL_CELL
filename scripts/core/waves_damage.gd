@@ -79,14 +79,15 @@ static func active(sl: WavesSliceState) -> bool:
 
 
 ## One landing hit of `dmg` on slice `sl` -> Vector2i(blocked, to run HP). A broken slice, or a glitched SHIELD,
-## blocks nothing and is not chipped; otherwise the slice blocks up to its block and is chipped 1 pip.
-static func hit_slice(sl: WavesSliceState, dmg: int, rules: WavesRules) -> Vector2i:
+## blocks nothing and is not chipped; otherwise the slice blocks up to its block (+ `extra_block`, a build hook) and is
+## chipped 1 pip.
+static func hit_slice(sl: WavesSliceState, dmg: int, rules: WavesRules, extra_block: int = 0) -> Vector2i:
 	var data := rules.slice(sl.kind)
 	if sl.hp <= 0 or (sl.glitched > 0 and data.role == WavesSliceData.Role.SHIELD):
 		return Vector2i(0, dmg)
 	if dmg <= 0:
 		return Vector2i.ZERO
-	var ab := mini(dmg, data.block)
+	var ab := mini(dmg, data.block + extra_block)
 	sl.hp -= 1
 	return Vector2i(ab, dmg - ab)
 
@@ -106,13 +107,13 @@ static func land_on_slice(state: WavesState, u: WavesUnitState, sector: int, v: 
 		state.brace[i] = 0
 	else:
 		v2 = maxi(0, v - rider)
-		res = hit_slice(sl, v2, rules)
+		res = hit_slice(sl, v2, rules, rules.build.extra_block(state, i))
 	var to_hp := res.y
 	var soaked := 0
 	if to_hp > 0 and sl.hp > 0 and soak.has(i):
 		soaked = mini(to_hp, sl.hp)
 		to_hp -= soaked
-		sl.hp -= soaked
+		sl.hp -= rules.build.soak_cost(state, i, soaked)
 	var ud := rules.unit(u.kind)
 	var wear := 0
 	if ud.wear > 0 and sl.hp > 0 and not braced:
