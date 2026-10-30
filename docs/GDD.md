@@ -246,13 +246,15 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 
 ### 2.11 Stars
 - The win is its own star and pays the standard fight reward (§4.2).
-- Each fight also draws 3 challenges, each worth +1 star, from the four in the list
-  below. Each challenge names its reward type: Cycles, a card, Firmware, a Daemon, a DOSE or
-  **MEND** (+2 run HP at once, at most one MEND per fight), a small reward type. The hard-play half of the challenges pays DOSE / defense card / other at 2 : 2 : 4, so
-  fight skill feeds the raid (M9). (M3: MEND barely moves survival, +0.1-0.4 points, so it is not the survival lever; good
-  players already survive about 89 % with jack out.) - **The four challenges (M7, okay / good met rates, unchased):** at most 2 slices broken (37 / 44 %), take at most 1
+- Each fight also draws 3 challenges, each worth +1 star, from the four below (a fight without the Adjuster has
+  exactly 3 eligible, so it gets all three).
+- **The four challenges (M7, okay / good met rates, unchased):** at most 2 slices broken (37 / 44 %), take at most 1
   pip (28 / 35 %), 4+ Trigger hits on units (43 / 45 %), 5+ damage to the Adjuster or kill it (39 / 38 %; Adjuster
   fights only). All sit in the 20-50 % band.
+- **Rewards:** each drawn challenge names its reward type, drawn DOSE / defense card / other at 2 : 2 : 4 so fight
+  skill feeds the raid (M9; the port applies the weights to every challenge, logged as an open question). "Other" is
+  Cycles, a card, Firmware, a Daemon or **MEND** (+2 run HP at once, at most one MEND per fight). M3: MEND barely
+  moves survival (+0.1-0.4 points), so it is not the survival lever.
 
 ### 2.12 Display (designer rulings)
 - **Spinner only.** Everything is drawn on the wheel, and nothing restates it as a grid.
@@ -397,8 +399,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   - CAUGHT: 0 or less. The operative dies (§4.2).
 - **INFECTED cards no longer move the Bloom** (designer 2026-10-29, Q2): they reach the netrun as Bug cards instead
   (§7.4), which every tier feels.
-- **Measured** (Bloom retune N1, 4000 generated paths, Waves fight lengths; the 2 / 4 INFECTED columns predate Q2 and
-  now equal the 0 column): mean DOSEs needed at 0 / 2 / 4 INFECTED:
+- **Measured** (Bloom retune N1, 4000 generated paths, Waves fight lengths; the 2 / 4 INFECTED columns predate Q2;
+  since Q2 INFECTED no longer moves the front, so only the 0 column applies): mean DOSEs needed at 0 / 2 / 4 INFECTED:
   T1 COOL 0 / 0 / 0 (the front closes about half the start gap); T2 FLAGGED 0.04 / 0.14 / 0.14; T3 HUNTED
   0.44 / 0.84 / 0.84; T4 HUNTED 1.08 / 1.59 / 1.59. PURGE at T3-T4 needs 1.3-2.5.
 - **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
@@ -588,6 +590,8 @@ frequency and difficulty.
   - DAMAGED: home is lower;
   - SITES LOST: 2 or more Sites newly DOWN, or 1 or more newly TAKEN;
   - otherwise HOLDS.
+  The tier names the worst thing that happened; "clean" (below) is a separate test, so a DAMAGED raid can still be
+  clean (home hits are structural, M8).
 - **Home damage per hit** by Heat band at launch: 8 / 15 / 20 / 36, and 44 for the PURGE raid (monotone; M9 re-tune
   with the home gate, which brings home hits to about 47 % of raids; M8 was 5 / 10 / 13 / 29 / 35 with home hit in 80 %
   of raids). A story raid hits for at least 15. A Proxy Relay takes 1 off. A home hit costs integrity only: INFECTED
@@ -606,7 +610,7 @@ frequency and difficulty.
 ### 7.4 INFECTED, DOSE, SPREAD
 - **SPREAD** runs at the start of every raid after the first (DOWN Sites still DOWN at this raid's start fall first, §3.3):
   up to 2 DOSE cards are spent, each removing an INFECTED card. SPREAD adds no INFECTED of its own (M9: a lost Site was
-  counted twice; cutting it drops CITY LOST from 2.1 to 0.2 %).
+  counted twice; cutting it alone drops CITY LOST from 2.1 to 0.2 %; with the whole M9 package it is 0.0 %).
 - **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun and
   from stars. They are never sold. Each one is spent once: at SPREAD (above), or carried into a netrun to
   push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
@@ -792,8 +796,8 @@ Values that change never sit on a sticker. The Cell's color is **hot pink**, and
   **Measured with the adopted rules (M2 Heat model, okay play, 3000 campaigns; clean defense −5, final-Rack-only Rack
   Heat, MAJOR re-arm, raids at R = 13 Heat gained):** the fast path ends at about 51 and reaches 50 in about 60 % of
   campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
-  and reaches 100 in about 39 % of campaigns, late (about run 23). Raids: fast 3.5, average 9.35 (about 3.2 MAJOR, 0.3
-  retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
+  and reaches 100 in about 39 % of campaigns, late (about run 23). Raids (M2 Heat model, superseded: M9 measures 6.7 per average campaign, §11.7): fast 3.5, average 9.35 (about 3.2
+  MAJOR, 0.3 retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
 - **Agency (M5 campaign sim):** raids per campaign careful 6.9 / okay 9.3 / hungry 9.4; losses careful < okay < hungry.
   Elite chips per campaign: careful 4.8, okay 14.0, hungry 14.9, so the Elite chip pays careful-to-okay, not okay-to-hungry.
 - Heat-model assumptions (M2; superseded by the M3 / M4 campaign sim, which measures clean defenses at 25-36 %): every
@@ -820,7 +824,7 @@ one language.
 | Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
 
 **Combat tier table** (M2, under E12, adopted 2026-10-29; greedy, generated maps, REST 9; veteran = B1 typical build,
-run HP 31 / 32 / 33; pools 60 per node; read ratios at ±0.2):
+run HP 31 / 32 / 33 from the retired +1 HP rank reward (v2 run HP is 30, so veteran rows read about 1 HP generous); pools 60 per node; read ratios at ±0.2):
 
 | Tier | Levers | Starting deck: pips per normal fight (vs T1) | Survival (start) | Typical veteran | Veteran vs T1 | Veteran survival (with jack out: survival / clear) |
 |---|---|---|---|---|---|---|
@@ -848,7 +852,7 @@ Rewards are base × 1.7^(tier−1).
 - **Difficulty:** the ICE ladder.
 
 ### 11.6 Exploits & the breach
-- **The breach:** it needs 3 Exploits, a Rank 3 operative and and it launches from an owned T3 Site (every T3 links to
+- **The breach:** it needs 3 Exploits, a Rank 3 operative, and it launches from an owned T3 Site (every T3 links to
   the Genome Core), so T3 is on the win path. After one failed breach you can retry. If the retry fails
   too, every held Exploit is spent, and the Exploit Sites become re-take runs.
 - **Genome Core HP:** +25 % per INFECTED card at the breach, counting at most 2 (+50 %).
@@ -911,9 +915,8 @@ The Genome Core's effects are placeholders until the enemy design pass.
 4. **Stars:** the challenge set and its reward table (§2.11).
 5. **Skill ceiling (E12 adopted 2026-10-29, overnight call):** Router Trigger reach is ring +2 only, the player sets
    next turn's step, and Router climaxes are at most 3 wide (§2.3, §2.7). E12b: lookahead-3 beats lookahead-2 by
-   +2.5 points (se 1.05, n 70; seed blocks range -0.3 to +6.7, so the gap is real but thin). Elite and Racks keep
-   ring +1 reach. Still open: good-player survival (§2.10: 82.5 % without jack out, 88.4 % with; target near 100), novice 10 % (25.6 % with the M9 single jack-out point; it was 33 %
-   with jack out; target 15-40), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
+   +2.5 points (se 1.05, n 70; seed blocks range -0.3 to +6.7, so the gap is real but thin). Ring +1 reach holds
+   while the Adjuster is on the board (§2.7), which covers every Elite and Rack. Still open: good-player survival (§2.10: 82.5 % without jack out, 88.4 % with; target near 100), novice 10 % (25.6 % with the M9 single jack-out point; 33 % with the old two points; target 15-40), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
    E12's earlier +2.7 gap was mostly a planner that could see unrevealed sectors; the fixed planner is in waves_e12b.
 6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
    the deck after the asset is deployed.
@@ -923,7 +926,7 @@ The Genome Core's effects are placeholders until the enemy design pass.
    clean defense −5 Heat, raids by Heat gained. The raid code still has the old rules (port list, item 12); the
    INTEGRATION_DECISION oracle numbers predate home 50 and damage 5-43 and need the Phase 1 re-measure.
 10. **Port notes:** `rank_reward_data.gd` is wheel-shaped; the port adds the §5.3 lever fields (Firmware socket, slice
-    refit, HP pip, passive, station card). The Waves sim has no Firmware or Daemon hook points yet, so build growth is
+    refit, passive, station card; the HP pip reward is retired, §13.12). The Waves sim has no Firmware or Daemon hook points yet, so build growth is
     unmeasured (§6).
 11. **Implant bricking** is now the death rule: run HP is implant integrity (§2.10).
 12. **v2 rules ahead of the code** (port list, round-2 critic): REST 30 % (config 35); the §4.3 Bloom numbers and the
