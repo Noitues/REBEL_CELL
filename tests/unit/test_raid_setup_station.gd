@@ -75,9 +75,11 @@ func test_the_raid_setup_stations_the_runner_on_the_target_and_recalls_them() ->
 	assert_string_contains((hq._panel.find_child("CrewCount", true, false) as Label).text, "Stationed: 1")
 	var recall_btn := hq._panel.find_child("RecallCrew", true, false) as Button
 	assert_not_null(recall_btn, "RECALL replaces STATION on the same node")
+	# v2 port S10: an operative stationed is on post until the next raid closes, so RECALL is disabled and refuses.
+	assert_true(recall_btn.disabled, "RECALL is off while the operative is on post")
 	recall_btn.pressed.emit()
 	await _frames(4)
-	assert_eq(CampaignRules.stationed_count(c), 0, "recalled")
+	assert_eq(CampaignRules.stationed_count(c), 1, "still stationed: recall is refused")
 	assert_eq(hq.panel_name, "raid")
 
 

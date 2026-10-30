@@ -172,24 +172,6 @@ func test_rm_the_tide_tier_is_sites_lost_not_the_old_word() -> void:
 	assert_eq(hits, [] as Array[String], "BATT" + "ERED is named SITES LOST (R-M)")
 	assert_true(TideFx.TIER_LADDER.has("SITES LOST"))
 
-
-## ART-0 audit B3: BREACHED is the home server falling (ruling 6.2); a Hub Breach reads
-## LOCKDOWN (ART_BIBLE v2 3.3, Appendix C #11) in the combat log and on the hub line.
-func test_a_hub_breach_says_lockdown_not_breached() -> void:
-	var fx := EffectInterpreter.new(null, null)
-	var c := CombatantState.new()
-	c.display_name = "Gate"
-	var events: Array[Dictionary] = []
-	fx.hub_breach(c, 2, events)
-	assert_eq(events.size(), 1)
-	var text := String(events[0]["text"])
-	assert_true(text.contains("LOCKDOWN"), "the log says LOCKDOWN: %s" % text)
-	assert_false(text.to_upper().contains("BREACH" + "ED"), "never the home server's word: %s" % text)
-	var view := FileAccess.get_file_as_string("res://scripts/ui/wheel_view.gd")
-	assert_true(view.contains("tr(\"LOCKDOWN\")"), "the hub says LOCKDOWN (B2: its standing chip)")
-	assert_false(view.contains("(BREACH" + "ED)"), "and never the home server's word")
-
-
 # --- Part 2 (DECISIONS "2026-10-05 — Designer rulings: names for M14", D2–D8, D11–D12) -----------
 # Each entry: the item, a regex over player strings (strings.csv English, content .tres strings),
 # a regex over code lines (scripts / scenes / tests / tools / content; this file is skipped), and
@@ -344,9 +326,10 @@ func test_part3_no_code_keeps_an_old_name() -> void:
 
 
 ## The kept meanings stay: the shield resource, the deploy verb, miss in prose.
+## v2 port S10: the wheel HUD string "+%d SHIELD" left with the wheel.
 func test_part3_the_kept_meanings_stay() -> void:
 	var all := "\n".join(_csv_strings())
-	for kept in ["+%d SHIELD", "Gain 4 shield.", "Shield Wall", "Deploy armory asset", "Miss a payment"]:
+	for kept in ["Gain 4 shield.", "Shield Wall", "Deploy armory asset", "Miss a payment"]:
 		assert_string_contains(all, kept, "%s keeps its meaning" % kept)
 	assert_true(RC.EffectType.keys().has("DEPLOY_DRONE"), "deploying a drone is a verb, not the program")
 

@@ -70,14 +70,15 @@ var carried_combat_mods: Array[Dictionary] = []
 ## as "corp_theme" only when a field is not default, so older saves load it as defaults and a
 ## campaign without theme data hashes as before.
 var corp_theme: CampaignThemeState = CampaignThemeState.new()
-## v2 port S7: the campaign's fight model (NetrunWaves.MODEL_*): &"waves" for a v2 campaign (the title's New campaign),
-## &"" on old saves and v1 campaigns (RunManager then reads config netrun_combat_model). Saved only when set.
-var combat_model: StringName = &""
+## v2 port S10: every campaign is a v2 campaign (Shifting Waves fights). The save marks it with this key and value; a
+## save without it is from the old (wheel) version and is refused at load (`is_old_version`).
+const VERSION_KEY := "combat_model"
+const VERSION_V2 := "waves"
 
 
-## v2 port S7: true for a v2 campaign (fights on Shifting Waves; the v2 HQ rules: on post, wounds, rank picks, DOSE carry).
-func is_v2() -> bool:
-	return combat_model == NetrunWaves.MODEL_WAVES
+## v2 port S10: true when a saved campaign dict is from the old wheel version (no v2 marker): it cannot be loaded.
+static func is_old_version(d: Dictionary) -> bool:
+	return String(d.get(VERSION_KEY, "")) != VERSION_V2
 
 
 func is_over() -> bool:
@@ -211,8 +212,7 @@ func _raw_dict() -> Dictionary:
 		out["venue_event_due"] = venue_event_due
 	if not carried_combat_mods.is_empty():
 		out["carried_combat_mods"] = carried_combat_mods.duplicate(true)
-	if combat_model != &"":  # v2 port S7: additive, absent on v1 campaigns
-		out["combat_model"] = String(combat_model)
+	out[VERSION_KEY] = VERSION_V2  # v2 port S10: the v2 save marker (always)
 	return out
 
 
@@ -263,7 +263,6 @@ static func from_dict(d: Dictionary) -> CampaignState:
 	c.venue_event_due = int(d.get("venue_event_due", -1))
 	for m in d.get("carried_combat_mods", []):
 		c.carried_combat_mods.append(m.duplicate(true))
-	c.combat_model = StringName(String(d.get("combat_model", "")))
 	var raid_mods: Variant = d.get("next_raid_mods", {})
 	if raid_mods is Dictionary:
 		c.next_raid_mods = {}

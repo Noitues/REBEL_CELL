@@ -71,7 +71,7 @@ func test_no_wanted_poster_and_no_cell_status_at_the_hq() -> void:
 	assert_null(hq._panel.find_child("ScrubHeat", true, false), "SCRUB HEAT left the deck menu for the Heat terminal")
 
 
-func test_pressing_the_gauge_drops_the_heat_terminal_and_scrub_matches_its_preview() -> void:
+func test_pressing_the_gauge_drops_the_heat_terminal_and_scrub_is_refused() -> void:
 	var c := RunManager.campaign
 	var cfg := RunManager.config()
 	c.heat = 58
@@ -88,16 +88,14 @@ func test_pressing_the_gauge_drops_the_heat_terminal_and_scrub_matches_its_previ
 		assert_string_contains(in_force, HeatTerminal.modifier_text(m), "every rule in force is listed")
 	assert_true(term.get_global_rect().position.y >= hq.hud.heat_gauge.get_global_rect().end.y, "it drops under the tag")
 	assert_not_null(term.scrub, "SCRUB HEAT at the HQ")
-	var amount := HeatRules.scaled_delta(c, -cfg.heat_purchase_amount, cfg)
-	var price := CampaignRules.heat_purchase_price(c, cfg)
-	assert_string_contains(term.scrub.text, TextDb.signed(amount), "the amount shown")
-	assert_string_contains(term.scrub.line, str(price), "the price shown")
+	# v2 port S10: COOL is cut; SCRUB HEAT stays on the terminal, disabled, and buys nothing.
+	assert_true(term.scrub.disabled, "the cut purchase is disabled")
 	var heat_before := c.heat
 	var sch_before := c.schematics
 	term.scrub.pressed.emit()
 	await _frames()
-	assert_eq(c.heat, heat_before + amount, "preview == result: Heat")
-	assert_eq(c.schematics, sch_before - price, "preview == result: price")
+	assert_eq(c.heat, heat_before, "refused: Heat unchanged")
+	assert_eq(c.schematics, sch_before, "refused: no price paid")
 	assert_not_null(hq.heat_terminal, "the terminal opens again on the new numbers")
 	assert_true(is_instance_valid(hq.heat_terminal) and hq.heat_terminal.scrub != null)
 	hq.toggle_heat_terminal()

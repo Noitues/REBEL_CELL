@@ -17,7 +17,7 @@ const KIND_THRESHOLD := "THRESHOLD"
 ## key (translated by the gauge, filled with "args")}; {} when no raid is ahead. `args` are the numbers the words take.
 static func describe(campaign: CampaignState, config: CampaignConfigData) -> Dictionary:
 	var v1 := HeatRules.next_raid(campaign, config)
-	if not campaign.is_v2() or not SolaceTideCampaign.active(campaign):
+	if not SolaceTideCampaign.active(campaign):
 		if v1.is_empty():
 			return {}
 		return {"kind": KIND_THRESHOLD, "at": int(v1["at"]), "away": int(v1["away"]), "args": [int(v1["at"]), int(v1["away"])],

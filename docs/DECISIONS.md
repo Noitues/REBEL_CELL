@@ -11236,6 +11236,54 @@ Seven rules on v2 campaigns only (`CampaignState.is_v2()`); v1 campaigns and v1 
 - PLAN asks for the type (the three printed candidate types, mouse or keys 1-3, Esc cancels). The ghost / Core-raid warning is one line,
   shown while the forecast under HOLD has HOME falling on some outcome, the ghost is not placed and the kit has a charge; no rule reads it.
 
+### 2026-10-30 Port slice S10: the wheel is retired on game-v2 (branch v2-s10)
+- **One model:** every netrun kind (netrun, Reclaim, breach, the HQ ladder, hub events) plays Shifting Waves fights
+  (`NetrunSession._waves_begin` in every start path; `_finish_waves` now also settles hub-event fights (lost = 1 HP, no
+  payout) and single-fight / ladder-crown runs). `NetrunSession.start` lost its `model` argument. Gone:
+  `CampaignState.combat_model` / `is_v2()` (every v2 rule now always applies), `RunManager.combat_model`,
+  `next_campaign_model`, `launch_model()`, `NetrunWaves.MODEL_WHEEL`, `RunState.combat`, the event combat-mod queue
+  (always dropped with its log line), `rule_overrides`, `enemy_scale`, `normal_pool`, `breach_preview`.
+- **Old saves:** a campaign dict always saves `"combat_model": "waves"` as the v2 marker
+  (`CampaignState.VERSION_KEY` / `VERSION_V2`); `CampaignState.is_old_version(d)` is true without it.
+  `RunManager.resume()` refuses such a save (`resume_error`, never half-loaded) and the title's slot load shows an
+  OLD SAVE notice; `slot_summary` carries `old_version`. Save format: the marker is now always written.
+- **Context:** `CombatResolver`'s role as the content context is `GameContext` (config + lookup, no rules);
+  `RunManager.resolver` keeps its name and is a GameContext; `CombatFixture.resolver()` returns one.
+- **Deleted scripts:** core `combat_action`, `combat_bot`, `combat_outcome`, `combat_replay`, `combat_resolver`,
+  `combat_result`, `combat_session`, `card_targeting`, `effect_interpreter`, `ram_cost`, `campaign_simulator`,
+  `handlers/*` (14); state `combat_state`, `combatant_state`, `wheel_state`, `preview_result`; data
+  `heuristic_strategist_config_data` (+ `content/config/heuristic_strategist.tres`); UI `combat_engine`,
+  `combat_scene` (+ `scenes/combat/combat_scene.tscn`), `wheel_view`, `ui/wheel/{wheel_disc, wheel_kit,
+  wheel_telemetry, wheel_wedge}`, `ui/wheel/attach/*` (11), kit `listener_chip`, `enrage_badge`, `enrage_buff`,
+  `hud_result_chips`, `hud_wheel_layer`, `turn_queue`, `turn_queue_panel`, `result_chip_model`, `resolve_beats`,
+  `forecast_ticks`, `pointer_tag`, fx `combat_beat_fx`; SaveService's replay functions. Tools: `tools/agent/*`,
+  `tools/balance/*`, `tools/simulate_campaign.gd`, `tools/raid_tide/{response_census, tide_sim}`,
+  `tools/screens/pt_p1_capture`, `tools/playtest/steps/pt003_steps.gd`, `tools/playtest/state_agent.py`,
+  `tools/visual_qa/clutter_fixture.gd`, 14 wheel captures / labs in `tools/design_lab` (+ scenes). motion_lab,
+  review_pack and perf_pack lose their wheel demos and captures (`tests/helpers/dropped_wheel_demos.gd` lists the ids).
+- **Rewired, kept:** LoadoutView is DECK / TOWER only (`waves_build`: a display copy with the class's starting Waves
+  build before the first run); SpinnerView (the v1 Mainframe slice page) without the D4 wheel; CentralServerGate
+  without the boss wheel preview (`setup` lost `preview, lookup`); CombatBackdrop without the wheel pools;
+  `demo_first_node` ends Waves turns; `campaign_simulator` is deleted, not rewired (its fights were the wheel bot;
+  the Waves bots are `WavesBot` / `tools/waves_bot_measure.gd`).
+- **Content:** the 21 card / daemon / hub-core `.tres` that named a handler script lose that reference;
+  `EffectData.validate` no longer requires a CUSTOM handler (schema rule relaxed, smoke checks kept). The v1 content
+  (cards, enemies, classes, wheels, Firmware, Daemons) and its schemas stay: ClassData, the v1 Mainframe / event /
+  HQ paths and the Codex still read them (a content pass, not this slice).
+- **Config keys removed:** `netrun_combat_model`, `replay_subdir`, `write_replays`, `max_replays`, `draw_per_turn`,
+  `overclock_multiplier`, `shield_cap`, `elite_firmware_choices`, `router_firmware_chance`, `router_firmware_choices`,
+  `rack_daemon_choices` (their schema smoke checks removed or inverted). Kept though now read by no rule:
+  `respin_ram_cost`, `weak_multiplier`, `extra_nudge_ram_cost`, `boss_extra_pointer_offsets`,
+  `hq_alert_gain_eye_fight` (still asserted by smoke checks / tests; the next config pass).
+- **Tests:** 155 wheel-only scripts and 9 wheel fixtures deleted with their manifest entries; about 96 live scripts
+  moved to the Waves path (triage branches s10-triage-1..4). Pending with a note: `test_halcyon_hq_eye`
+  (rule 16, +hq alert per fight won in the Eye, lived only in the wheel finish path) and `test_pad_reachability`
+  (the v2 HQ has no CREW / MARKET / DEFENCE tabs while a raid is pending).
+- **Playtest:** the main (wheel) profile read deleted tools (`tools/agent/replay_audit.gd`), so on this branch `v2` is
+  the only game and the default (`games.V1_GAME` names the old one); run_batch's replay audit is gone.
+- **Open for the designer:** (1) rule 16 (Eye fight alert) has no Waves home: port it to `_finish_waves` or cut it.
+  (2) Reclaim / breach / HQ-ladder fights play the plain Waves kind of their node (the forced enemy is ignored) until
+  the Genome Core ladder (S9 / enemy pass) gives them their own lineups.
 ### 2026-10-30 — V1e built: the story raid teaches sentries, raid numbers made true (v2-v1e)
 Critic r10 raid findings. Coordinator call (logged): the story raid (first raid, source STORY) is dealt so that up to 2 sentries from the hand change
 the forecast tier with no ghost needed (config `story_raid_teach_sentries` 2, `story_raid_teach_tries` 24; tries 0 = off). `SolaceTideRaid.open` re-rolls

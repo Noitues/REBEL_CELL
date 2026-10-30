@@ -118,8 +118,7 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 		var node := StringName(String(grid.site(id).get("node_type", "")))
 		if node == NODE_FIREWALL_RELAY and board.spoke_of.has(id):
 			st.relays[id] = SolaceTideRules.TYPES[spokes.find(board.spoke_of[id]) % SolaceTideRules.TYPES.size()]
-		elif node == NODE_PROXY_RELAY and not campaign.is_v2():  # v2 (GDD 3.2, M10): the Proxy Relay has no raid effect
-			st.proxies.append(id)
+		# v2 (GDD 3.2, M10): a Proxy Relay has no raid effect (no raid proxies).
 	for s in corp.city_grid.sites:
 		if s == null:
 			continue
@@ -135,13 +134,12 @@ static func load_state(campaign: CampaignState, corp: CorporationData, cfg: Camp
 		if site != &"" and not card.is_empty():
 			st.deck.append([CLASS_CARD_PREFIX + String(o.id), card[1], card[2]])
 			st.station_cards.append(CLASS_CARD_PREFIX + String(o.id))
-			if campaign.is_v2():  # M10 Q5w_B: the Safehouse station card is wild (GDD 3.2)
-				st.wild_cards.append(CLASS_CARD_PREFIX + String(o.id))
-			if campaign.is_v2() and o.rank_picks.has(CampaignRules.RANK_PICK_GUARD):  # GDD 5.3: the 2-beam station card
+			st.wild_cards.append(CLASS_CARD_PREFIX + String(o.id))  # M10 Q5w_B: the Safehouse station card is wild (GDD 3.2)
+			if o.rank_picks.has(CampaignRules.RANK_PICK_GUARD):  # GDD 5.3: the 2-beam station card
 				st.shield_beams[CLASS_CARD_PREFIX + String(o.id)] = cfg.rank_guard_shield_beams
-	if campaign.is_v2():  # M10 Q5w_B: CITY LOST at a fixed INFECTED count, COOL cut (GDD 7.3, 7.5)
-		st.city_lost_at = cfg.city_lost_infected_at
-		st.cool_cut = true
+	# M10 Q5w_B: CITY LOST at a fixed INFECTED count, COOL cut (GDD 7.3, 7.5)
+	st.city_lost_at = cfg.city_lost_infected_at
+	st.cool_cut = true
 	st.sort_deck()
 	return st
 
@@ -169,7 +167,7 @@ static func store_state(campaign: CampaignState, st: SolaceTideState) -> Array[D
 		var cond := int(st.owned[id])
 		if cond == SolaceTideState.Cond.TAKEN:
 			if grid.is_claimed(id):
-				if String(s.get("stationed", "")) != "" and campaign.is_v2():
+				if String(s.get("stationed", "")) != "":
 					# v2 port S7 (GDD 3.3, 5.4): the post Site was left DOWN and fell: the operative is wounded.
 					var hurt := campaign.get_operative(StringName(String(s["stationed"])))
 					if hurt != null:
@@ -177,8 +175,6 @@ static func store_state(campaign: CampaignState, st: SolaceTideState) -> Array[D
 						hurt.on_post = false
 					events.append({"type": "wounded", "operative": s["stationed"], "site": id,
 						"text": "%s is wounded on TAKEN %s: back to the reserves, sits out the next netrun." % [s["stationed"], id]})
-				elif String(s.get("stationed", "")) != "":
-					events.append({"type": "recalled", "operative": s["stationed"], "text": "%s returns to the reserves from TAKEN %s." % [s["stationed"], id]})
 				s["status"] = GridState.SiteStatus.TAKEN
 				s["node_type"] = ""
 				s["integrity"] = 0
@@ -191,9 +187,7 @@ static func store_state(campaign: CampaignState, st: SolaceTideState) -> Array[D
 			if cond == SolaceTideState.Cond.DOWN and int(s.get("condition", GridState.Condition.OK)) != GridState.Condition.DOWN:
 				s["condition"] = GridState.Condition.DOWN
 				s["integrity"] = 0
-				if String(s.get("stationed", "")) != "" and not campaign.is_v2():  # v2 (GDD 5.4): on post until the next raid
-					events.append({"type": "recalled", "operative": s["stationed"], "text": "%s returns to the reserves from DOWN %s." % [s["stationed"], id]})
-					s["stationed"] = ""
+				# GDD 5.4: a post Site left DOWN stays manned (on post until the next raid).
 				events.append({"type": "down", "site": id, "text": "%s goes DOWN." % id})
 	grid.frozen_links.clear()
 	if st.lost != SolaceTideState.LOST_NONE:
@@ -319,16 +313,15 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 	if not active(campaign) or campaign.is_over():
 		return events
 	var tide := campaign.corp_theme.solace.tide
-	if campaign.is_v2():  # v2 port S7 (GDD 5.4): a wounded operative sat this netrun out
-		for o in campaign.roster:
-			o.wounded = false
+	for o in campaign.roster:  # v2 port S7 (GDD 5.4): a wounded operative sat this netrun out
+		o.wounded = false
 	var core_raid := false
 	if breach_failed:
 		var scratch := SolaceTideState.new()
 		scratch.breach_fails = tide.breach_fails
 		if SolaceTideRules.breach_retry(scratch, cfg):
 			campaign.exploits.clear()
-			core_raid = campaign.is_v2()  # GDD 11.6: the Genome Core answers the failed retry with a raid at once
+			core_raid = true  # GDD 11.6: the Genome Core answers the failed retry with a raid at once
 			events.append({"type": "exploits_spent", "text": "The breach failed again: Solace patched the Exploits. Take them again."})
 		else:
 			events.append({"type": "breach_retry", "text": "The breach failed. One more attempt is allowed."})
@@ -379,7 +372,7 @@ const REASON_CORE := "CORE"
 ## story raid once that many netruns have closed (`st` = the tide block after this netrun was counted). It hits at the
 ## story band (`trigger_band`); the raid's start resets the cadence, so later raids follow it.
 static func story_raid_due(campaign: CampaignState, cfg: CampaignConfigData, st: SolaceTideState) -> bool:
-	return campaign.is_v2() and cfg.story_raid_after_netruns > 0 and raids_fought(campaign) == 0 \
+	return cfg.story_raid_after_netruns > 0 and raids_fought(campaign) == 0 \
 		and st.netruns_since_raid >= cfg.story_raid_after_netruns
 
 
@@ -409,7 +402,7 @@ static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, looku
 	var tide := campaign.corp_theme.solace.tide
 	var tv := cfg.solace_tide_asset_card(int(asset.asset_type))
 	# v2 (GDD 7.2, M10): an Elite / layer-4 Rack card goes to the defense deck but is no longer dealt first.
-	SolaceTideRules.add_asset(tide, String(tv[0]), String(tv[1]), guaranteed and not campaign.is_v2())
+	SolaceTideRules.add_asset(tide, String(tv[0]), String(tv[1]), false)
 	return _newest_asset_card(tide)
 
 

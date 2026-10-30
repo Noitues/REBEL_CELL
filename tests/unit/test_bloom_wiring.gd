@@ -7,7 +7,7 @@ const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const SCRIPT := preload("res://scripts/ui/netrun_scene.gd")
 const HQ_TIER := 4
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 

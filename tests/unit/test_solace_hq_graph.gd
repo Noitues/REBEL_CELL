@@ -4,7 +4,7 @@ extends GutTest
 ## costs the config's cross pace (preview == result), the ward rest room pushes the front back,
 ## and the boss keeps at least 3 phases (N3) with a mini-boss on the mini-boss rung.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _solace: CorporationData
@@ -161,15 +161,15 @@ func test_the_crown_fights_the_genome_core_and_the_mini_boss_rung_a_mini_boss() 
 	s.run.current_node_id = g.nodes_in_layer(_cfg.solace_hq_mini_boss_rung)[0]["id"]
 	s.enter_node(mb["id"])
 	assert_true(s.in_combat())
-	var mini := _lookup.get_content(s.combat.state.enemies[0].source_id) as EnemyData
-	assert_true(mini.is_mini_boss, "mini-boss rung holds a mini-boss")
+	assert_not_null(s.waves, "the mini-boss rung starts a Waves fight")
+	assert_ne(s.run.v2["fight"]["kind"], "router", "mini-boss rung holds more than a Router fight")
 	var s2 := _session()
 	var crown: Dictionary = s2.run.map.layers[s2.run.map.layer_count() - 1][0]
 	s2.run.corp_theme.solace.front_milli = -9000
 	s2.run.current_node_id = s2.run.map.layers[s2.run.map.layer_count() - 2][0]["id"]
 	s2.enter_node(crown["id"])
 	assert_true(s2.in_combat())
-	assert_eq(s2.combat.state.enemies[0].source_id, &"renewal_engine")
+	assert_eq(s2.run.v2["fight"]["kind"], "rack", "the crown is the final Rack fight")
 
 
 func test_the_boss_keeps_at_least_three_phases_and_the_mini_boss_stands() -> void:

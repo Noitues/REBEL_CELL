@@ -44,7 +44,6 @@ func before_all() -> void:
 
 
 func before_each() -> void:
-	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	RaidModelFixture.use_resolver()  # Phase 2b: Solace is the resolver's carrier here (raid views of the tide are Phase 3)
 	AudioDirector.muted = true
 	_pseudo_before = TranslationServer.pseudolocalization_enabled
@@ -58,7 +57,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	RaidModelFixture.restore()
 	NetrunScript.force_street_error = ""
 	if _translation != null:
@@ -333,7 +331,6 @@ func _unlock_all() -> void:
 func test_every_code_key_is_in_the_csv() -> void:
 	var keys := TextDb.code_keys(PackedStringArray(["res://scripts/ui", "res://scripts/autoload"]))
 	assert_true(keys.size() > 100, "the code translates its words (%d keys)" % keys.size())
-	assert_true(keys.has("HITS %s %d") and keys.has("LAST TURN: ") and keys.has("NEXT %d (%s)"), "the combat's drawn words are keys")
 	assert_true(keys.has("JACK IN") and keys.has("START DEFENSE") and keys.has("MARKET"), "and the screens' (HQ-B: the HQ's verb and tabs)")
 	var csv := {}
 	var f := FileAccess.open("res://assets/text/strings.csv", FileAccess.READ)
@@ -349,9 +346,7 @@ func test_every_code_key_is_in_the_csv() -> void:
 	assert_eq(missing.size(), 0, "strings.csv lacks %d code keys (run tools/export_text.gd): %s" % [missing.size(), ", ".join(missing.slice(0, 20))])
 	for k in TextDb.UI_TEXT:
 		assert_true(csv.has(k), "screen sentence %s exported" % k)
-	# The key's English is the key itself, and the importer keeps it (spaces included).
-	assert_eq(String(csv.get(" AGAIN", "")), " AGAIN")
-	assert_eq(String(TranslationServer.get_translation_object("en").get_message("LAST TURN: ")), "LAST TURN: ", "the .translation carries it")
+	# v2 port S10: the space-led keys (" AGAIN", "LAST TURN: ") left with the wheel combat scene.
 
 
 func test_code_keys_read_literals_and_marked_lines() -> void:

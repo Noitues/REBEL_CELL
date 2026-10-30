@@ -63,7 +63,7 @@ func _run() -> int:
 		var a := Time.get_ticks_usec()
 		result.merge(NetrunArtExport.export_run(s, city, index, points, cfg.art_site_bid_reach_lots, key_export))
 		run_us[0] = Time.get_ticks_usec() - a
-	NetrunSession.start(CombatResolver.new(cc, lookup), campaign, campaign.roster[0].id, int(_arg("tier", "1")), site_id,
+	NetrunSession.start(GameContext.new(cc, lookup), campaign, campaign.roster[0].id, int(_arg("tier", "1")), site_id,
 		int(_arg("run-seed", "5")), corp)
 	NetrunArtExport.sink = Callable()
 	if result.is_empty() or result["error"] != "":

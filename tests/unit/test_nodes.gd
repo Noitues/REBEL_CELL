@@ -7,7 +7,7 @@ var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _corp: CorporationData
 var _breaker: ClassData
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_each() -> void:
@@ -120,9 +120,10 @@ func test_compiler_rack_gives_a_bonus_card_offer_at_run_start() -> void:
 	assert_eq(s.run.phase, RunState.Phase.REWARD, "bonus offer first")
 	assert_eq(s.current_reward()["kind"], "card")
 	assert_eq(s.current_reward()["options"].size(), _cfg.card_reward_choices)
+	var waves_deck := s.run.operative.waves_deck.size()
 	s.choose_reward(0)
 	assert_eq(s.run.phase, RunState.Phase.MAP)
-	assert_eq(s.run.operative.deck.size(), _breaker.starting_deck.size() + 1)
+	assert_eq(s.run.operative.waves_deck.size(), waves_deck + 1, "a Waves card joins the Waves deck")
 	var elsewhere := NetrunSession.start(_resolver, c, c.roster[0].id, 1, &"t1_c", 7, _corp)
 	assert_eq(elsewhere.run.phase, RunState.Phase.MAP, "t1_c is not next to the Rack")
 
@@ -192,7 +193,6 @@ func test_netrun_boosts_are_bought_at_hq_and_consumed_by_the_next_run() -> void:
 	assert_eq(s.run.operative.deck.size(), deck_size + 2)
 	assert_eq(s.run.temp_cards, [&"jolt", &"jolt"])
 	s.enter_node(s.available_nodes()[0])
-	assert_eq(s.combat.state.max_ram, _breaker.max_ram + 2, "Field Kit")
 	# Complete the run: temp cards leave the deck.
 	s._complete_run()
 	assert_eq(c.get_operative(c.roster[0].id).deck.size(), deck_size)

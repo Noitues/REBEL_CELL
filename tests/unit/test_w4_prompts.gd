@@ -77,10 +77,9 @@ func test_backdrop_click_resumes_the_real_menu() -> void:
 	assert_true(got[0], "the backdrop closes the menu")
 
 
-## W4-PROMPTS-2 (D-UX2): the combat and HQ scenes put their key hints in the shared chip too. The only
-## prompt text left is the nudge arrows' glyphs drawn by the wheel view itself (arrow_hints).
-func test_combat_and_hq_scenes_put_key_hints_in_the_chip() -> void:
-	for path in ["res://scripts/ui/combat_scene.gd", "res://scripts/ui/hq_scene.gd"]:
+## W4-PROMPTS-2 (D-UX2): the HQ scene puts its key hints in the shared chip too (v2 port S10: the wheel combat scene is gone).
+func test_hq_scene_puts_key_hints_in_the_chip() -> void:
+	for path in ["res://scripts/ui/hq_scene.gd"]:
 		for line in FileAccess.get_file_as_string(path).split("\n"):
 			if line.contains("Settings.hint(") and not line.contains("arrow_hints"):
 				fail_test("%s builds prompt text: %s" % [path, line.strip_edges()])

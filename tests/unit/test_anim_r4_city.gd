@@ -5,7 +5,6 @@ extends GutTest
 
 const HQ := "res://scenes/hq/hq_scene.tscn"
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 const NetrunScript := preload("res://scripts/ui/netrun_scene.gd")
 const SCREEN := Rect2(0, 0, 1280, 720)
 const CORPORATIONS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orbital", &"rebel_cell"]
@@ -316,33 +315,6 @@ func test_the_heat_banner_box_fits_both_posters_at_every_text_size_and_long_word
 					p.free()
 	TranslationServer.set_locale(locale)
 	TranslationServer.remove_translation(tr_long)
-
-
-func test_the_combat_heat_banner_never_spills_over_the_daemon_row() -> void:
-	for scale in TestScope.scales([1.0, 1.3, Settings.TEXT_SCALE_MAX]):
-		Settings.set_text_scale(scale)
-		RunManager.new_campaign(1)
-		var combat := _scene(COMBAT)
-		combat.start_fight(&"triage_unit", 7)
-		await _frames(4)
-		var p: HeatPoster = combat.heat_poster
-		p.heat = 80
-		p._banner_at = 75
-		# ART-2 2D (HUD v4, §3.1 / §3.15): the fight shows Heat on its backdrop (2C's HeatCity);
-		# B2 (designer Q1 c): plus the small Heat chip in the top-left corner (the shared gauge,
-		# whose banner stays inside its own tag).
-		assert_true(p is HeatGauge and p.is_visible_in_tree(), "%.1f: the Heat corner chip" % scale)
-		assert_not_null(combat.heat_city, "%.1f: Heat is on the backdrop" % scale)
-		# ART-2 2B: the Daemons are the rack on the operative's wheel's left edge (ART_BIBLE v2 §3.13).
-		var rack: Control = combat._player_view.get_node("DaemonRack")
-		var row: Rect2 = rack.get_global_rect()
-		var xf := p.get_global_transform()
-		for c in p.banner_corners():
-			assert_false(row.has_point(xf * c), "%.1f: the banner never spills over the Daemons" % scale)
-		# ANIM-R5 P9: the consequence is the flat note beside the poster now.
-		assert_false(p.note_lines().is_empty(), "%.1f: the consequence still shows, in the note" % scale)
-		combat.get_parent().queue_free()
-		await _frames(1)
 
 
 ## Every text control's box under `root` inside what clips it, across (a word cut at the

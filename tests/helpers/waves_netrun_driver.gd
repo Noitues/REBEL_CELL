@@ -23,9 +23,9 @@ static func site_id(c: CampaignState) -> StringName:
 	return CampaignRules.launchable_sites(c, corp, CombatFixture.config())[0].id
 
 
-static func start(c: CampaignState, run_seed: int, model: StringName = NetrunWaves.MODEL_WAVES) -> NetrunSession:
+static func start(c: CampaignState, run_seed: int) -> NetrunSession:
 	var corp := ContentRegistry.get_content(&"solace") as CorporationData
-	return NetrunSession.start(CombatFixture.resolver(), c, c.roster[0].id, SITE_TIER, site_id(c), run_seed, corp, &"", model)
+	return NetrunSession.start(CombatFixture.resolver(), c, c.roster[0].id, SITE_TIER, site_id(c), run_seed, corp)
 
 
 ## Plays one turn of the live fight with `policy` (the bot seeded from the run's progress, so a resumed run plays the

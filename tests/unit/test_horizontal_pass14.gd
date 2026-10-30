@@ -1,9 +1,6 @@
 extends GutTest
-## Horizontal pass 14 fixes (GAP_ANALYSIS H14): boss phases keep their pointer layout, the
-## ICE extra pointer and bonus resistance; Audit rides attacks only; Mirror hubs and
-## Daemons work on their own; Rig Core's free nudge arrives; Ghost Core covers card
-## nudges; Firmware limits count per slot; Terminal Firmware that fits nothing is refused;
-## start-of-turn kills end fights; achievements read the config; modals trap focus;
+## Horizontal pass 14 fixes (GAP_ANALYSIS H14; v2 port S10: the wheel fight tests are gone): Terminal Firmware
+## that fits nothing is refused; achievements read the config; modals trap focus;
 ## netrun screens fit at text scale 1.6; closing the window saves; resumed runs record.
 
 var _cfg: CampaignConfigData
@@ -25,86 +22,6 @@ func _frames(n: int = 3) -> void:
 		await get_tree().process_frame
 
 
-func _boss(id: StringName, overrides: Dictionary = {}) -> CombatSession:
-	return CombatSession.start(CombatFixture.resolver(), &"breaker", [id], 7, &"", 0, overrides)
-
-
-## Drops the boss to `pct` of its HP and resolves a turn so its phases fire.
-func _to_hp(s: CombatSession, pct: float) -> CombatantState:
-	s.state.get_combatant(&"enemy_0").hp = int(s.state.get_combatant(&"enemy_0").max_hp * pct)
-	s.apply(CombatAction.end_turn())
-	return s.state.get_combatant(&"enemy_0")
-
-
-func test_an_orbit_phase_sets_its_pointers() -> void:
-	var boss := _to_hp(_boss(&"commons_array"), 0.6)
-	assert_eq(boss.wheel.pointer_ticks.size(), 2, "the 66% phase has two readers")
-	assert_eq(boss.wheel.pointer_orbit, 4)
-
-
-func test_the_ice_extra_pointer_survives_multiply() -> void:
-	var plain := _to_hp(_boss(&"renewal_engine"), 0.6)
-	var hard := _to_hp(_boss(&"renewal_engine", {"boss_extra_pointer": 1}), 0.6)
-	assert_eq(hard.wheel.pointer_ticks.size(), plain.wheel.pointer_ticks.size() + 1)
-
-
-func test_a_wheel_swap_keeps_bonus_resistance() -> void:
-	var boss := _to_hp(_boss(&"renewal_engine", {"enemy_resistance": 1}), 0.3)
-	assert_true(boss.wheel.passive_resistance >= 1, "ICE / Heat resistance survives the swap")
-
-
-func test_audit_rides_attack_slices_only() -> void:
-	var r := CombatFixture.resolver()
-	var s := CombatSession.start(r, &"breaker", [&"compliance_officer"], 4, &"", 0, {"heat": 50})
-	var officer := s.state.get_combatant(&"enemy_0")
-	var atk: SliceData = null
-	var def: SliceData = null
-	for id in officer.wheel.slot_slice_ids:
-		var sl := r.lookup.get_content(id) as SliceData
-		if sl.slice_type == RC.SliceType.SHIM:
-			atk = sl
-		elif sl.slice_type == RC.SliceType.DEFRAG:
-			def = sl
-	assert_eq(r._heat_listeners(s.state, officer, def).size(), 0, "no Audit on a Defend")
-	assert_eq(r._heat_listeners(s.state, officer, atk).size(), 1, "Audit on an attack")
-
-
-func test_mirror_hubs_run_their_combat_start_daemons() -> void:
-	var template := ContentRegistry.get_content(&"rebel_cell") as CorporationData
-	var lookup := GridFixture.lookup()
-	var corp := RebelCellBuilder.build(template, {"classes": ["breaker"], "daemons": ["shield_cache"], "nodes": ["relay"], "assets": ["turret"]}, lookup)
-	lookup.add(corp)
-	var s := CombatSession.start(CombatResolver.new(_cfg, lookup), &"breaker", [corp.elites[0].id], 3)
-	assert_true(s.state.get_combatant(&"enemy_0").shield > 0, "Shield Cache fired for the Mirror")
-
-
-func test_enemy_perfect_hooks_need_no_player_streak() -> void:
-	var r := CombatFixture.resolver()
-	var s := _boss(&"renewal_engine")
-	var te := CombatFixture.triggered(RC.Trigger.ON_PERFECT, [CombatFixture.effect(RC.EffectType.HEAL, RC.EffectTarget.SELF, 2)])
-	s.state.consecutive_perfects = 0
-	assert_true(r.fx.trigger_matches(s.state, te, RC.Trigger.ON_PERFECT, {"owner": s.state.get_combatant(&"enemy_0"), "tier": RC.PrecisionTier.PERFECT}))
-
-
-func test_rig_core_banks_its_free_nudge_for_next_turn() -> void:
-	var s := CombatSession.start(CombatFixture.resolver(), &"rigger", [&"triage_unit"], 5)
-	var cls := ContentRegistry.get_content(&"rigger") as ClassData
-	CombatFixture.land(s.state.player, 0)  # dead centre: Perfect
-	s.apply(CombatAction.end_turn())
-	assert_true(s.state.free_nudges > cls.free_nudges_per_turn, "the Perfect's free nudge arrives (%d)" % s.state.free_nudges)
-
-
-func test_ghost_core_covers_card_nudges() -> void:
-	var deck := ["fine_tune", "fine_tune", "fine_tune", "fine_tune", "fine_tune"]
-	var s := CombatSession.start(CombatFixture.resolver(), &"ghost", [&"compliance_officer"], 4, &"", 0, {"deck": deck})
-	var a := CombatAction.play_card(0, &"enemy_0")
-	a.ring = RC.RingScope.OUTER
-	a.direction = 1
-	var r := s.apply(a)
-	assert_true(r.ok(), r.error)
-	assert_eq(CombatFixture.events_of(r, "ghost_nudge").size(), 1, "the first nudge slips past resistance")
-
-
 func _netrun() -> NetrunSession:
 	var corp := ContentRegistry.get_content(&"solace") as CorporationData
 	var c := CampaignRules.new_campaign(corp, _cfg, GridFixture.lookup(), 3, ContentRegistry.get_content(&"breaker") as ClassData, GridFixture.home_node())
@@ -119,18 +36,6 @@ func test_terminal_choices_refuse_unfit_firmware_and_missing_cycles() -> void:
 	var pricey := EventChoiceData.new()
 	pricey.cycle_cost = s.run.cycles + 1
 	assert_string_contains(s.choice_error(pricey), "Not enough Cycles")
-
-
-func test_a_start_of_turn_kill_ends_the_fight() -> void:
-	var zap := CombatFixture.triggered(RC.Trigger.ON_TURN_START, [CombatFixture.effect(RC.EffectType.DEAL_DAMAGE, RC.EffectTarget.ALL_ENEMIES, 999)])
-	var hub := CombatFixture.hub(&"h14_zap", 0, [zap])
-	var atk := CombatFixture.slice(&"h14_atk", RC.SliceType.SHIM, 6)
-	var deck: Array[CardData] = [CombatFixture.card(&"h14_noop", [CombatFixture.effect(RC.EffectType.GAIN_RAM, RC.EffectTarget.SELF, 0)])]
-	var cls := CombatFixture.operative_class(&"h14_class", 60, CombatFixture.wheel([atk, atk, atk, atk, atk, atk], hub), deck)
-	var enemy := CombatFixture.enemy(&"h14_dummy", 50, CombatFixture.null_wheel())
-	var s := CombatSession.start(CombatFixture.resolver([cls, enemy]), cls.id, [enemy.id], 3)
-	assert_true(s.state.is_over(), "the turn-start zap won the fight")
-	assert_eq(s.state.outcome, CombatState.Outcome.VICTORY)
 
 
 func test_achievement_thresholds_come_from_the_config() -> void:

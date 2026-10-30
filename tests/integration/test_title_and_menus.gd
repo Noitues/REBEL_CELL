@@ -1,10 +1,9 @@
 extends GutTest
-## Title screen, save slots, pause menu, confirm dialogs and the tutorial overlay
-## (gap analysis 2.5). Scene switching is off so nothing replaces the test runner.
+## Title screen, save slots, pause menu and confirm dialogs (gap analysis 2.5; v2 port S10: the wheel tutorial
+## overlay test is gone). Scene switching is off so nothing replaces the test runner.
 
 const TITLE := "res://scenes/menu/title_scene.tscn"
 const HQ := "res://scenes/hq/hq_scene.tscn"
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 
 var _saved_settings: Dictionary
 
@@ -101,48 +100,3 @@ func test_pause_menu_opens_from_hq_with_options_and_codex() -> void:
 	hq.open_settings()
 	hq._settings_panel.quit_to_title.emit()
 	assert_null(hq._settings_panel)
-
-
-## Next until the tutorial's step changes (ANIM-R6 A16: a longer step turns its pages first).
-func _next_step(t: TutorialOverlay) -> void:
-	var at := t.step
-	for i in 10:
-		t.advance()
-		if t.step != at:
-			return
-
-
-func test_tutorial_overlay_advances_on_events_and_skip_marks_it_done() -> void:
-	Settings.set_tutorial_done(false)
-	RunManager.pending_tutorial = true
-	var scene: Control = add_child_autofree(load(COMBAT).instantiate())
-	assert_not_null(scene.tutorial, "pending tutorial starts it")
-	assert_false(RunManager.pending_tutorial)
-	var t: TutorialOverlay = scene.tutorial
-	assert_eq(t.current_title(), "THE WHEEL")
-	_next_step(t)
-	assert_eq(t.current_title(), "THE TAGS")
-	_next_step(t)
-	assert_eq(t.current_title(), "AIM")
-	var ev: Array[Dictionary] = [{"type": TutorialOverlay.AIM_PERFECT}]
-	t.on_events(ev)
-	assert_eq(t.current_title(), "FREE NUDGE", "a PERFECT aim advances the aim step")
-	scene.nudge(1)
-	assert_eq(t.current_title(), "SWITCHES", "a nudge advances the free-nudge step")
-	_next_step(t)
-	_next_step(t)
-	assert_eq(t.current_title(), "CARDS")
-	assert_eq(t.current_title(), "CARDS")
-	scene.play_card(0)
-	assert_eq(t.current_title(), "STAGED")
-	_next_step(t)
-	_next_step(t)
-	assert_eq(t.current_title(), "UNDO")
-	scene.rewind()
-	assert_eq(t.current_title(), "SEND IT", "a rewind advances")
-	scene.end_turn()
-	assert_eq(t.current_title(), "HEAT & BANKING")
-	t.skip()
-	await get_tree().process_frame
-	assert_true(Settings.tutorial_done)
-	assert_null(scene.tutorial)

@@ -1,10 +1,10 @@
 extends GutTest
 ## Halcyon v2 THE EYE, slices 1-4 (fast): bearings and the half-open sector, the Eye moves each
 ## campaign turn (win, death, abandon), an Exploit fixes it for two turns after that turn's tick, the
-## launch snapshot, the Blade (slot, level, ENCRYPTED, preview == result, replay, rewind) and the
+## launch snapshot, the Blade rules (level, slot; v2 port S10: the wheel fight tests are gone) and the
 ## raid wedge (+25 percent, preview == result). Numbers only from config.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _halcyon: CorporationData
@@ -171,19 +171,6 @@ func test_blade_levels_classes_and_heat() -> void:
 	assert_eq(EyeRules.spotted_heat(2, &"NORMAL", _cfg), 0)
 
 
-func test_the_session_turns_the_blade_on_by_level_and_adds_elite_heat() -> void:
-	var c := _campaign()
-	var s := _street(c)
-	s.run.corp_theme.halcyon.spotted_level = 1
-	s.run.map = MapGenerator.generate(1, _cfg, s.streams.get_stream(&"map"), 0)
-	s.run.current_node_id = s.run.map.layers[0][0]["id"]
-	assert_true(s._blade_overrides(false).is_empty(), "level 1: a Router is a normal fight")
-	s.run.corp_theme.halcyon.spotted_level = 2
-	assert_true(bool(s._blade_overrides(false).get("blade", false)), "level 2: every fight")
-	s.run.corp_theme.halcyon.spotted_level = 0
-	assert_true(s._blade_overrides(false).is_empty())
-
-
 func test_blade_slot_skips_empty_slots_and_is_pure() -> void:
 	var sizes := PackedInt32Array([5, 0, 5, 5, 0, 5])
 	assert_eq(EyeRules.blade_slot(sizes, 1), 0)
@@ -191,65 +178,6 @@ func test_blade_slot_skips_empty_slots_and_is_pure() -> void:
 	assert_eq(EyeRules.blade_slot(sizes, 4), 5)
 	assert_eq(EyeRules.blade_slot(sizes, 5), 0, "wraps over the four non-empty slots")
 	assert_eq(EyeRules.blade_slot(PackedInt32Array([0, 0]), 1), -1)
-
-
-func _combat(blade: bool, seed: int = 4242) -> CombatSession:
-	var atk := CombatFixture.slice(&"bl_atk", RC.SliceType.SHIM, 8)
-	var nul := CombatFixture.slice(&"bl_null", RC.SliceType.NULL, 0, RC.TargetRule.SELF)
-	var cls := CombatFixture.operative_class(&"bl_class", 60, CombatFixture.wheel([atk, atk, atk, atk, atk, nul]), [] as Array[CardData])
-	var enemy := CombatFixture.enemy(&"bl_enemy", 500, CombatFixture.wheel([nul, nul, nul, nul, nul, nul]))
-	var res := CombatFixture.resolver([cls, enemy])
-	var s := CombatSession.start(res, cls.id, [enemy.id], seed, &"", 0, {"blade": true} if blade else {})
-	CombatFixture.land(s.state.player, 0, 1)
-	return s
-
-
-func test_the_scan_marks_slot_turn_minus_one_and_clears_after_the_resolve() -> void:
-	var s := _combat(true)
-	assert_eq(int(s.state.flags.get("blade_slot", 0)) - 1, 0, "turn 1 scans slot 0")
-	assert_eq(s.state.player.wheel.stacks_of(0, RC.Status.TIER_DOWN), 1)
-	s.apply(CombatAction.end_turn())
-	assert_eq(s.state.turn, 2)
-	assert_eq(int(s.state.flags.get("blade_slot", 0)) - 1, 1, "turn 2 scans slot 1")
-	assert_eq(s.state.player.wheel.stacks_of(0, RC.Status.TIER_DOWN), 0, "the mark lasted the one resolve")
-	assert_eq(s.state.player.wheel.stacks_of(1, RC.Status.TIER_DOWN), 1)
-	var off := _combat(false)
-	assert_false(off.state.flags.has("blade_slot"), "no Blade, no scan")
-
-
-func test_encrypted_absorbs_the_blade_and_is_consumed() -> void:
-	var s := _combat(true)
-	s.state.player.wheel.set_status(1, RC.Status.ENCRYPTED, 1)
-	s.apply(CombatAction.end_turn())
-	assert_eq(s.state.player.wheel.stacks_of(1, RC.Status.TIER_DOWN), 0, "absorbed")
-	assert_eq(s.state.player.wheel.stacks_of(1, RC.Status.ENCRYPTED), 0, "consumed")
-	assert_eq(int(s.state.flags.get("blade_stacks", 0)), 0)
-
-
-func test_blade_preview_equals_result_and_lowers_the_hit() -> void:
-	var a := _combat(true)
-	var preview := a.preview_end_turn()
-	var result := a.apply(CombatAction.end_turn())
-	assert_eq(preview.resolved_state.get_combatant(&"enemy_0").hp, result.resolved_state.get_combatant(&"enemy_0").hp, "preview == result")
-	var b := _combat(false)
-	var plain := b.apply(CombatAction.end_turn())
-	assert_gt(result.resolved_state.get_combatant(&"enemy_0").hp, plain.resolved_state.get_combatant(&"enemy_0").hp, "the Blade lowered the tier")
-
-
-func test_blade_replay_and_rewind() -> void:
-	var a := _combat(true, 99)
-	var b := _combat(true, 99)
-	for s in [a, b]:
-		s.apply(CombatAction.end_turn())
-		s.apply(CombatAction.end_turn())
-	assert_eq(a.state_hash(), b.state_hash(), "seeded replay matches")
-	var c := _combat(true)
-	c._set_checkpoint()
-	var before := c.state_hash()
-	c.apply(CombatAction.nudge(&"enemy_0", 1))
-	assert_true(c.rewind().ok())
-	assert_eq(c.state_hash(), before)
-	assert_eq(int(c.state.flags.get("blade_slot", 0)), 1, "the scanned slot is the same after undo")
 
 
 # --- Slice 4: the raid wedge ------------------------------------------------------------------

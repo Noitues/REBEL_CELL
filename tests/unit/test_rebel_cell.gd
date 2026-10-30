@@ -134,16 +134,3 @@ func test_final_final_needs_every_corporation_and_rebel_cell_at_ice_20() -> void
 	assert_true(Achievements.check(p, null, corps).has(&"final_final"))
 	p.best_ice_by_corp["halcyon"] = 19
 	assert_false(Achievements.check(p, null, corps).has(&"final_final"))
-
-
-func test_mirror_elites_fight() -> void:
-	var snap := RebelCellBuilder.snapshot(_profile(), &"breaker")
-	var corp := RebelCellBuilder.build(_template, snap, _lookup)
-	var lookup := GridFixture.lookup([corp])
-	var resolver := CombatResolver.new(CombatFixture.config(), lookup)
-	var s := CombatSession.start(resolver, &"breaker", [&"rc_mirror_breaker"], 4)
-	var e := s.state.get_combatant(&"enemy_0")
-	assert_eq(e.wheel.pointer_ticks.size(), 1, "one pointer, like your own wheel")
-	CombatFixture.land(s.state.player, 5)
-	var r := s.apply(CombatAction.end_turn())
-	assert_true(r.ok(), r.error)

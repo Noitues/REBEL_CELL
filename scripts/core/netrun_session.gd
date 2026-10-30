@@ -21,13 +21,12 @@ const EVENT_KIND := "event"
 
 var config: CampaignConfigData
 var lookup: ContentLookup
-var resolver: CombatResolver
+var resolver: GameContext
 var campaign: CampaignState
 ## The corporation being run against (null in bare rule tests: no Grid effects then).
 var corporation: CorporationData = null
 var run: RunState
 var streams: RngStreams
-var combat: CombatSession = null
 ## v2 port S5 (the combat_model seam): the live Shifting Waves fight of a Waves netrun (null outside one), the rules
 ## it runs on (made from the operative's build at the run's tier) and its own fight stream (saved with the fight).
 var waves: WavesSession = null
@@ -35,9 +34,6 @@ var waves_rules: WavesRules = null
 var _waves_stream: RandomNumberGenerator = null
 var _waves_class: WavesClassData = null
 var last_events: Array[Dictionary] = []
-## Tooling hook (tools/balance): called with (action, result, combat state) after every accepted combat
-## action, before a finished fight is settled. Empty in the game; it observes and never changes state.
-var combat_observer: Callable = Callable()
 var _pools: Dictionary = {}
 
 
@@ -47,12 +43,10 @@ var _pools: Dictionary = {}
 ## complications queued on the campaign are consumed here (shop stock, elite frequency).
 ## EX-11: `building` (a kind from `CampaignRules.exploit_building_for`) plays the exploit building's graph instead of the
 ## generated map (stream `exploit_graph`; the `map` stream is not drawn).
-## v2 port S5: `model` is the fight seam (NetrunWaves.MODEL_*): &"waves" plays Shifting Waves fights on run HP
-## (config run_hp), marks the map (Adjuster flags, the final Rack's fixed lineup) and deals the INFECTED Bug cards;
-## the default &"wheel" is the v1 wheel, kept for the old tests until S10 deletes it.
-## v2 port S7: `doses` = DOSE cards the operative carries from the defense deck (GDD 4.3; Waves runs only, at most
-## config dose_carry_max).
-static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, tier: int, site_id: StringName, run_seed: int, corp: CorporationData = null, building: StringName = &"", model: StringName = NetrunWaves.MODEL_WHEEL, doses: int = 0) -> NetrunSession:
+## Every fight is Shifting Waves (v2 port S10: the only model): run HP (config run_hp), the map marks (Adjuster flags,
+## the final Rack's fixed lineup) and the INFECTED Bug cards. v2 port S7: `doses` = DOSE cards the operative carries
+## from the defense deck (GDD 4.3; at most config dose_carry_max).
+static func start(p_resolver: GameContext, p_campaign: CampaignState, operative_id: StringName, tier: int, site_id: StringName, run_seed: int, corp: CorporationData = null, building: StringName = &"", doses: int = 0) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -96,11 +90,8 @@ static func start(p_resolver: CombatResolver, p_campaign: CampaignState, operati
 	p_campaign.runs_started += 1
 	s.last_events = [{"type": "run_start", "text": "Netrun started: %s, tier %d, seed %d." % [op.name, tier, run_seed]}]
 	s.last_events.append_array(left_post)
-	if model == NetrunWaves.MODEL_WAVES:
-		s._waves_begin()
-		s._carry_doses(doses)
-	else:
-		s._apply_bug_cards()
+	s._waves_begin()
+	s._carry_doses(doses)
 	s._apply_boosts()
 	s._compiler_rack_bonus()
 	s._maybe_raid_interlude()
@@ -186,7 +177,7 @@ func _compiler_rack_bonus() -> void:
 
 
 ## A single-combat run (GDD 3.3 Reclaim, 11.7 final breach): one node, one fight.
-static func start_special(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, kind: String, site_id: StringName, tier: int, run_seed: int, enemy_id: StringName, overrides: Dictionary, corp: CorporationData = null) -> NetrunSession:
+static func start_special(p_resolver: GameContext, p_campaign: CampaignState, operative_id: StringName, kind: String, site_id: StringName, tier: int, run_seed: int, enemy_id: StringName, overrides: Dictionary, corp: CorporationData = null) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -217,7 +208,7 @@ static func start_special(p_resolver: CombatResolver, p_campaign: CampaignState,
 	p_campaign.runs_started += 1
 	s.last_events = [{"type": "run_start", "text": "%s run started: %s vs %s." % [kind.capitalize(), op.name, enemy_id]}]
 	s.last_events.append_array(left_post)
-	s._apply_bug_cards()
+	s._waves_begin()
 	s._apply_boosts()  # HQ boosts apply to the final breach and Reclaim runs too
 	s._sync()
 	return s
@@ -228,7 +219,7 @@ static func start_special(p_resolver: CombatResolver, p_campaign: CampaignState,
 ## `venue_event_due`. The session starts with Cycles bought from Schematics at the config ratio (its purse);
 ## the Cycles left at the end convert back (whole Schematics, rounded down). Null (and the due mark cleared)
 ## when no event of the venue can be drawn.
-static func start_venue_event(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, venue: int, tier: int, run_seed: int, corp: CorporationData = null) -> NetrunSession:
+static func start_venue_event(p_resolver: GameContext, p_campaign: CampaignState, operative_id: StringName, venue: int, tier: int, run_seed: int, corp: CorporationData = null) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -257,6 +248,7 @@ static func start_venue_event(p_resolver: CombatResolver, p_campaign: CampaignSt
 	s._take_carried_mods()
 	s.run.event_id = chosen
 	s.run.phase = RunState.Phase.EVENT
+	s._waves_begin()
 	var ev := s.lookup.get_content(chosen) as TerminalEventData
 	s.last_events = [{"type": "event", "event_id": chosen, "venue": venue, "text": "%s: %s" % [TerminalEventData.Venue.keys()[venue], ev.title]}]
 	s._sync()
@@ -278,7 +270,7 @@ func _take_carried_mods() -> void:
 ## WH-HQ-LAUNCH: the Solace HQ breach as the GENOME CORE ladder (run kind "hq"): a map from
 ## SolaceHqGraph.generate (stream `hq_graph` of the run seed), the crown fight is the final boss,
 ## winning it completes the HQ run (campaign WON). A mid-ladder won fight continues the run.
-static func start_hq_ladder(p_resolver: CombatResolver, p_campaign: CampaignState, operative_id: StringName, site_id: StringName, tier: int, run_seed: int, corp: CorporationData) -> NetrunSession:
+static func start_hq_ladder(p_resolver: GameContext, p_campaign: CampaignState, operative_id: StringName, site_id: StringName, tier: int, run_seed: int, corp: CorporationData) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -307,7 +299,7 @@ static func start_hq_ladder(p_resolver: CombatResolver, p_campaign: CampaignStat
 	p_campaign.runs_started += 1
 	s.last_events = [{"type": "run_start", "text": "HQ ladder started: %s, tier %d, seed %d." % [op.name, tier, run_seed]}]
 	s.last_events.append_array(left_post)
-	s._apply_bug_cards()
+	s._waves_begin()
 	s._apply_boosts()
 	s._sync()
 	return s
@@ -541,7 +533,7 @@ static func uses_hq_ladder(corp: CorporationData) -> bool:
 	return corp != null and (corp.id == BloomRules.SOLACE_ID or corp.id == EyeRules.HALCYON_ID)
 
 
-static func from_dict(p_resolver: CombatResolver, p_campaign: CampaignState, d: Dictionary, corp: CorporationData = null) -> NetrunSession:
+static func from_dict(p_resolver: GameContext, p_campaign: CampaignState, d: Dictionary, corp: CorporationData = null) -> NetrunSession:
 	var s := NetrunSession.new()
 	s._bind(p_resolver, p_campaign)
 	s.corporation = corp
@@ -550,8 +542,6 @@ static func from_dict(p_resolver: CombatResolver, p_campaign: CampaignState, d: 
 	if s.run.normal_fights_started < 0:
 		s.run.normal_fights_started = legacy_normal_fights(s.run, s.config)
 	s.streams = RngStreams.from_dict(s.run.streams)
-	if not s.run.combat.is_empty():
-		s.combat = CombatSession.from_dict(p_resolver, s.run.combat)
 	s._waves_load()
 	return s
 
@@ -710,7 +700,6 @@ func exploit_key_chip() -> Dictionary:
 ## CAUGHT's consequence: the operative is lost and the netrun abandoned (Q24.1), the same
 ## path as 0 HP. The raid is untouched.
 func _bloom_caught() -> void:
-	combat = null
 	last_events.append({"type": "bloom_caught", "text": "THE BLOOM CAUGHT %s." % run.operative.name})
 	_die()
 	_sync()
@@ -758,7 +747,7 @@ func bloom_ward_rest() -> void:
 	_sync()
 
 
-func _bind(p_resolver: CombatResolver, p_campaign: CampaignState) -> void:
+func _bind(p_resolver: GameContext, p_campaign: CampaignState) -> void:
 	resolver = p_resolver
 	lookup = p_resolver.lookup
 	config = p_resolver.config
@@ -768,7 +757,6 @@ func _bind(p_resolver: CombatResolver, p_campaign: CampaignState) -> void:
 
 func _sync() -> void:
 	run.streams = streams.to_dict()
-	run.combat = combat.to_dict() if combat != null else {}
 	if waves != null:
 		run.v2["fight"]["session"] = waves.to_dict()
 		run.v2["fight"]["stream_state"] = str(_waves_stream.state)
@@ -862,269 +850,20 @@ func enter_node(node_id: StringName) -> Array[Dictionary]:
 # --- Combat ------------------------------------------------------------------------
 
 func in_combat() -> bool:
-	return run.phase == RunState.Phase.COMBAT and (combat != null or waves != null)
-
-
-## Forwards a player action to the live combat; settles the fight when it ends.
-func combat_action(action: CombatAction) -> CombatResult:
-	if not in_combat() or combat == null:
-		var r := CombatResult.new()
-		r.error = "Not in combat."
-		return r
-	var result := combat.apply(action)
-	if result.ok():
-		if combat_observer.is_valid():
-			combat_observer.call(action, result, combat.state)
-		_apply_campaign_effects(result.events)
-		if combat.state.is_over():
-			last_events = []
-			_finish_combat()
-		_sync()
-	return result
-
-
-func combat_rewind() -> CombatResult:
-	if not in_combat() or combat == null:
-		var r := CombatResult.new()
-		r.error = "Not in combat."
-		return r
-	var result := combat.rewind()
-	_sync()
-	return result
+	return run.phase == RunState.Phase.COMBAT and waves != null
 
 
 ## Picks the enemy: the final Rack gets a mini-boss (designer ruling 2026-09-24), other
 ## elite nodes an elite, Routers a normal enemy; special runs force theirs.
 func _start_combat(elite: bool) -> void:
 	var final_rack := (run.kind == "netrun" and run.current_node_id == run.map.final_node_id()) or bool(run.current_node().get("mini_boss", false))
-	if is_waves():
-		_start_waves(NetrunWaves.fight_kind(run.current_node(), final_rack))
-		return
-	var setup := _combat_setup(elite, final_rack, streams.get_stream(&"combat"))
-	var enemy_id: StringName = setup["enemy_id"]
 	if not elite and not final_rack:
 		run.normal_fights_started += 1
-	combat = _combat_from(setup)
-	run.phase = RunState.Phase.COMBAT
-	if run.corp_theme.halcyon.hq or run.corp_theme.halcyon.spotted_level > 0:
-		_add_heat(EyeRules.spotted_heat(eye_blade_level(), _eye_fight_class(final_rack), config), "the Eye's Blade")
-	last_events.append({"type": "combat_start", "enemy_id": enemy_id, "elite": elite, "mini_boss": final_rack,
-		"text": "Combat: %s%s." % [enemy_id, " (mini-boss)" if final_rack else (" (elite)" if elite else "")]})
-	_apply_campaign_effects(combat.last_events)
-
-
-## The fight a node would start: the foe and the fight seed drawn from `combat_rng` (the
-## run's combat stream, or a copy of it for a preview), and the operative's overrides.
-func _combat_setup(elite: bool, final_rack: bool, combat_rng: RandomNumberGenerator, fight: EventFightData = null) -> Dictionary:
-	var boss_exploits := {}
-	var pool: Array = _pools["elites"] if elite else normal_pool()
-	if final_rack and not _pools["mini_bosses"].is_empty():
-		pool = _pools["mini_bosses"]
-	if pool.is_empty():
-		pool = _pools["enemies"] if elite else _pools["elites"]
-	var enemy_id: StringName = pool[combat_rng.randi_range(0, pool.size() - 1)]
-	if fight != null:
-		enemy_id = fight.enemy_id  # EV-01: the fight an event opens (the pool draw above is still made)
-	elif run.forced_enemy_id != &"":
-		enemy_id = run.forced_enemy_id
-	elif bool(run.current_node().get("boss", false)) and corporation != null and corporation.final_boss != null:
-		enemy_id = corporation.final_boss.id  # WH-10: the HQ ladder's crown is the final boss
-		if run.kind == HQ_LADDER_KIND:
-			boss_exploits = CampaignRules.breach_overrides(campaign, corporation, config)  # the Exploits bite the crown only
-	var seed := combat_rng.randi()
-	var op := run.operative
-	var cls := lookup.get_content(op.class_id) as ClassData
-	var overrides := boss_exploits.duplicate(true)
-	overrides.merge(_blade_overrides(final_rack))
-	overrides.merge({
-		"slot_slice_ids": _strings(op.slot_slice_ids), "slot_firmware_ids": _strings(op.slot_firmware_ids),
-		"ring_segment_ids": _strings(op.ring_segment_ids),
-		"deck": _strings(op.deck), "daemon_ids": _strings(op.daemon_ids),
-		"hp": op.hp, "max_hp": op.max_hp, "enemy_scale": enemy_scale(), "enemy_output_scale": enemy_output_scale(), "tier": run.tier, "hub_id": String(op.hub_id(cls)),
-	}, true)
-	for k in rule_overrides():
-		overrides[k] = rule_overrides()[k]
-	if campaign.is_assisted():
-		overrides["extra_free_nudges"] = int(campaign.assist.get("free_nudges", 0))
-	if not run.drones.is_empty():
-		overrides["drones"] = run.drones.duplicate(true)
-	for k in run.combat_overrides:
-		if k != "shop_stock_delta":
-			overrides[k] = run.combat_overrides[k]
-	# EV-01: pending next_combat_overrides and the opened fight's own modifiers.
-	var folded := EventRules.fold(run.combat_mods, fight.combat_overrides if fight != null else null)
-	if not EventRules.fold_is_empty(folded):
-		var event_overrides := EventRules.combat_overrides(folded, run.tier, config.event_fight_tier_cap)
-		for k in event_overrides:
-			overrides[k] = event_overrides[k]
-		if int(folded["nudges"]) != 0:
-			overrides["extra_free_nudges"] = int(overrides.get("extra_free_nudges", 0)) + int(folded["nudges"])
-	return {"enemy_id": enemy_id, "seed": seed, "overrides": overrides, "class_id": op.class_id, "ring_id": op.ring_id(cls),
-		"extra_enemy_ids": _strings(folded["extras"])}
-
-
-func _combat_from(setup: Dictionary) -> CombatSession:
-	var enemy_ids: Array[StringName] = [setup["enemy_id"]]
-	for extra in setup.get("extra_enemy_ids", []):
-		enemy_ids.append(StringName(String(extra)))
-	return CombatSession.start(resolver, setup["class_id"], enemy_ids, int(setup["seed"]), setup["ring_id"],
-		campaign.heat_majors_crossed(config), setup["overrides"])
-
-
-## ART-8 8w (bible 4.9 "the gate preview equals the fight start"): the fight the Central
-## Server's breach would start, without starting it: the same setup drawn from a COPY of the
-## combat stream, so the run, its streams and the campaign stay as they were. Null outside
-## an HQ breach run or when its node is not open.
-func breach_preview() -> CombatSession:
-	if run.kind != "boss" or run.phase != RunState.Phase.MAP or available_nodes().is_empty():
-		return null
-	var copy := RngStreams.from_dict(streams.to_dict())
-	return _combat_from(_combat_setup(true, false, copy.get_stream(&"combat")))
-
-
-## N22 (ruling Q12): the normal enemies the next Router fight draws from: the EASY pool while
-## fewer than config.easy_normal_fights normal fights have started this run, else HARD; an
-## empty pool falls back to the other one (both sorted by content id).
-func normal_pool() -> Array:
-	var easy: Array = _pools["easy_enemies"]
-	var hard: Array = _pools["hard_enemies"]
-	var want_easy := run.normal_fights_started < config.easy_normal_fights
-	var first := easy if want_easy else hard
-	return first if not first.is_empty() else (hard if want_easy else easy)
-
-
-## N2 (R2): the legacy HP multiplier at this run's tier (config enemy_hp_scale_by_tier),
-## used only by enemies without hp_by_tier / hp_bands; those read their own table in
-## CombatResolver.create_combat.
-func enemy_scale() -> float:
-	return config.enemy_hp_scale(run.tier)
-
-
-## N2 (R2): the enemy output factor at this run's tier (config enemy_damage_by_tier), for
-## every enemy including mini-bosses and the final boss. Flat enemy amounts read it (N1).
-func enemy_output_scale() -> float:
-	return config.enemy_damage_factor(run.tier)
-
-
-## Combat-side ICE and Heat rule modifiers (GDD 11.9, 4.3) as CombatResolver overrides:
-## enemy resistance (Heat 50 / ICE 7), boss strength (ICE 9), the extra boss pointer
-## (ICE 18), no free nudge on turn 1 (ICE 12) and the campaign Heat for gated behaviour.
-func rule_overrides() -> Dictionary:
-	return {
-		"enemy_resistance": int(campaign.rule_modifier(config, RC.RuleModifierType.ENEMY_RESISTANCE)),
-		"boss_strength_pct": campaign.rule_modifier(config, RC.RuleModifierType.BOSS_STRENGTH_PCT),
-		"boss_extra_pointer": int(campaign.rule_modifier(config, RC.RuleModifierType.BOSS_EXTRA_POINTER)),
-		"no_first_turn_free_nudge": campaign.rule_modifier(config, RC.RuleModifierType.NO_FIRST_TURN_FREE_NUDGE) > 0.0,
-		"heat": campaign.heat,
-	}
-
-
-## ICE 11 STARTING_BUG_CARD: the working deck carries at least N Bug cards (a Mainframe can
-## remove them; removal is the counterplay). Applied at run start.
-func _apply_bug_cards() -> void:
-	var wanted := int(campaign.rule_modifier(config, RC.RuleModifierType.STARTING_BUG_CARD))
-	if wanted <= 0 or not lookup.has(BUG_CARD_ID):
-		return
-	var have := run.operative.deck.count(BUG_CARD_ID)
-	for i in wanted - have:
-		run.operative.deck.append(BUG_CARD_ID)
-	if wanted > have:
-		last_events.append({"type": "bug_cards", "amount": wanted - have, "text": "ICE: %d Bug card(s) infest the deck." % (wanted - have)})
+	_start_waves(NetrunWaves.fight_kind(run.current_node(), final_rack))
 
 
 func reward_scale() -> float:
 	return pow(config.reward_scale_per_tier, run.tier - 1)
-
-
-func _finish_combat() -> void:
-	var cs := combat.state
-	var node := run.current_node()
-	if cs.outcome == CombatState.Outcome.DEFEAT:
-		combat = null
-		run.event_fight = {}
-		if run.kind == EVENT_KIND:
-			# EV-02 hosts: a hub fight is never lethal; the operative walks away at 1 HP and the payout is lost.
-			run.operative.hp = 1
-			last_events.append({"type": "event_fight_lost", "text": "%s loses the fight and walks away at 1 HP." % run.operative.name})
-			_after_event_step()
-			return
-		_die()
-		return
-	run.operative.hp = cs.player.hp
-	_bloom_refresh_heat()
-	if run.corp_theme.solace.enabled and BloomRules.end_fight(run.corp_theme.solace, config, cs.turn):
-		_bloom_caught()
-		return
-	run.null_resolved = run.null_resolved or cs.null_resolved
-	# Daemons with ON_COMBAT_END effects (salvage, field repairs) after a won fight.
-	_apply_hook_effects(_run_daemon_hooks(RC.Trigger.ON_COMBAT_END))
-	# Botnet (GDD 5.2): surviving drones ride along to the next fight of the run.
-	run.drones.clear()
-	var hub := lookup.get_content(cs.player.wheel.hub_id) as HubCoreData if cs.player.wheel.hub_id != &"" else null
-	if hub != null and hub.drones_persist:
-		for d in cs.living_drones():
-			run.drones.append({"source_id": String(d.source_id), "hp": d.hp, "dock_slot": d.dock_slot})
-	run.combats_won += 1
-	if run.corp_theme.halcyon.hq and run.corp_theme.halcyon.entered_state == EyeRules.NodeState.SPOTTED:
-		run.corp_theme.halcyon.hq_alert += config.hq_alert_gain_eye_fight  # rule 16: a fight completed IN THE EYE
-	run.combat_mods = EventRules.spend(run.combat_mods)  # EV-01: a completed fight spends one charge
-	var elite: bool = node.get("elite", false)  # a hub event session stands on no node
-	var ladder := run.kind == HQ_LADDER_KIND
-	var is_rack: bool = node.get("type", -1) == RC.InfilNodeType.SERVER_RACK and not ladder  # the ladder has no Rack captures
-	if elite:
-		run.elites_defeated += 1
-	var rewards := streams.get_stream(&"rewards")
-	# EV-01: an event fight with normal_rewards false pays only its own payload.
-	var normal := run.event_fight.is_empty() or bool(run.event_fight.get("normal", true))
-	if normal:
-		var range_: Vector2i = config.cycles_elite_range if elite else config.cycles_router_range
-		if run.kind == "reclaim":
-			range_ = config.cycles_combat_range  # tiny rewards (GDD 3.3)
-		var cycles := roundi(rewards.randi_range(range_.x, range_.y) * reward_scale())
-		run.cycles += cycles
-		last_events.append({"type": "cycles", "amount": cycles, "text": "Won the fight: +%d Cycles (%d)." % [cycles, run.cycles]})
-		if rewards.randf() < config.asset_drop_chance and not _pools["assets"].is_empty():
-			var asset: StringName = _pools["assets"][rewards.randi_range(0, _pools["assets"].size() - 1)]
-			run.unbanked_assets.append(asset)
-			last_events.append({"type": "asset_drop", "asset": asset, "text": "Found a defense asset: %s (unbanked until a Server Rack)." % asset})
-	_event_fight_payout()
-	if run.kind == EVENT_KIND:
-		combat = null  # EV-02 hosts: no card offers or Rack rules at HQ; only what the fight's payload queued
-		_after_event_step()
-		return
-	if run.kind != "netrun" and not ladder:
-		combat = null
-		_complete_run()
-		return
-	if ladder and bool(node.get("boss", false)):
-		combat = null  # the crown is down: the HQ run completes (campaign WON)
-		_complete_run()
-		return
-	if normal:
-		_offer(&"card", _card_pool(), config.card_reward_choices, rewards)
-		if elite and not is_rack:
-			_offer(&"firmware", _pools["firmware"], config.elite_firmware_choices, rewards)
-		elif not elite and rewards.randf() < config.router_firmware_chance:
-			_offer(&"firmware", _pools["common_firmware"], config.router_firmware_choices, rewards)
-	if is_rack:
-		_capture_rack()
-		# The layer-4 Rack offers a Daemon; the final Rack's prize is the Site's objective
-		# (GDD 4.2) plus the fight's card offer (decision 2026-09-24, H12).
-		if not _at_final_rack():
-			var daemons: Array = []
-			for d in _pools["daemons"]:
-				if not run.operative.daemon_ids.has(d):
-					daemons.append(d)
-			_offer(&"daemon", daemons, config.rack_daemon_choices, rewards)
-	combat = null
-	if is_rack and _at_final_rack():
-		if run.pending_rewards.is_empty():
-			_complete_run()
-		else:
-			run.phase = RunState.Phase.REWARD  # the run completes once the Rack's offers are resolved
-		return
-	run.phase = RunState.Phase.REWARD if not run.pending_rewards.is_empty() else RunState.Phase.MAP
-	_maybe_raid_interlude()
 
 
 ## Whether the operative stands on the captured final Server Rack of a netrun.
@@ -1385,15 +1124,7 @@ func _start_event_fight(fight: EventFightData) -> void:
 		"win_heat": fight.win_heat, "win_firmware": fight.win_common_firmware}
 	if fight.win_daemon:  # additive: absent unless the fight pays a Daemon
 		run.event_fight["win_daemon"] = true
-	if is_waves():
-		_start_waves(NetrunWaves.KIND_ROUTER)  # S5: an event fight is a Router fight on Waves (no event combat mods yet)
-		return
-	var setup := _combat_setup(false, false, streams.get_stream(&"combat"), fight)
-	combat = _combat_from(setup)
-	run.phase = RunState.Phase.COMBAT
-	last_events.append({"type": "combat_start", "enemy_id": fight.enemy_id, "elite": false, "mini_boss": false, "event_fight": true,
-		"text": "Combat: %s." % fight.enemy_id})
-	_apply_campaign_effects(combat.last_events)
+	_start_waves(NetrunWaves.KIND_ROUTER)  # S5: an event fight is a Router fight on Waves (no event combat mods yet)
 
 
 ## EV-01: the win payload of an event fight (a won fight only), stake permitting.
@@ -1419,18 +1150,10 @@ func _event_fight_payout() -> void:
 
 ## EV-01: stores a next_combat_overrides entry; a random-normal escort is drawn now from the
 ## `events` stream (the corporation's normal pool, ids in pool order).
-func _queue_combat_mods(mods: EventCombatModsData) -> void:
-	if is_waves():
-		# v2 port S7: the event combat modifiers are wheel rules (frozen wheel, resistance, free nudges, phases, HP %,
-		# tier, extra enemy); none has a Waves meaning yet, so a Waves run drops them (DECISIONS 2026-10-29 S7).
-		last_events.append({"type": "event_mods_dropped", "text": "The next fight is unchanged (no Shifting Waves effect)."})
-		return
-	var drawn: StringName = &""
-	if mods.extra_enemy_random_normal:
-		var pool: Array = normal_pool()
-		if not pool.is_empty():
-			drawn = pool[streams.get_stream(EventRules.STREAM).randi_range(0, pool.size() - 1)]
-	run.combat_mods.append(EventRules.mods_entry(mods, drawn))
+func _queue_combat_mods(_mods: EventCombatModsData) -> void:
+	# v2 port S7: the event combat modifiers are wheel rules (frozen wheel, resistance, free nudges, phases, HP %,
+	# tier, extra enemy); none has a Waves meaning yet, so they are dropped (DECISIONS 2026-10-29 S7).
+	last_events.append({"type": "event_mods_dropped", "text": "The next fight is unchanged (no Shifting Waves effect)."})
 
 
 ## EV-01: one common Firmware from the `events` stream, queued as a pick (socket it or skip).
@@ -2322,7 +2045,6 @@ func abandon() -> Array[Dictionary]:
 		return _refuse("There is nothing to abandon at HQ: pick a choice.")
 	last_events.append({"type": "run_abandoned", "operative": String(run.operative.id),
 		"text": "%s abandons the run." % run.operative.name})
-	combat = null
 	_waves_clear()
 	_die()
 	_sync()
@@ -2577,6 +2299,12 @@ func _finish_waves() -> void:
 		"text": "%s in %d turns: %d star(s), %d/%d run HP." % ["Won" if won else "Lost", turns, stars, run.operative.hp, run.operative.max_hp]})
 	if not won or run.operative.hp <= 0:
 		run.event_fight = {}
+		if run.kind == EVENT_KIND:
+			# EV-02 hosts: a hub fight is never lethal; the operative walks away at 1 HP and the payout is lost.
+			run.operative.hp = 1
+			last_events.append({"type": "event_fight_lost", "text": "%s loses the fight and walks away at 1 HP." % run.operative.name})
+			_after_event_step()
+			return
 		_die()
 		return
 	_bloom_refresh_heat()
@@ -2586,8 +2314,9 @@ func _finish_waves() -> void:
 	run.combats_won += 1
 	run.combat_mods = EventRules.spend(run.combat_mods)
 	var node := run.current_node()
-	var elite: bool = node.get("elite", false)
-	var is_rack: bool = node.get("type", -1) == RC.InfilNodeType.SERVER_RACK
+	var elite: bool = node.get("elite", false)  # a hub event session stands on no node
+	var ladder := run.kind == HQ_LADDER_KIND
+	var is_rack: bool = node.get("type", -1) == RC.InfilNodeType.SERVER_RACK and not ladder  # the ladder has no Rack captures
 	var final := is_rack and run.current_node_id == run.map.final_node_id()
 	if elite:
 		run.elites_defeated += 1
@@ -2595,6 +2324,8 @@ func _finish_waves() -> void:
 	var normal := run.event_fight.is_empty() or bool(run.event_fight.get("normal", true))
 	if normal:
 		var range_: Vector2i = config.cycles_elite_range if elite else config.cycles_router_range
+		if run.kind == "reclaim":
+			range_ = config.cycles_combat_range  # tiny rewards (GDD 3.3)
 		var cycles := roundi(rewards.randi_range(range_.x, range_.y) * reward_scale())
 		run.cycles += cycles
 		last_events.append({"type": "cycles", "amount": cycles, "text": "Won the fight: +%d Cycles (%d)." % [cycles, run.cycles]})
@@ -2606,6 +2337,12 @@ func _finish_waves() -> void:
 		if met.has(challenges[i]):
 			_waves_star_reward(challenges[i], reward_types[i], rewards)
 	_event_fight_payout()
+	if run.kind == EVENT_KIND:
+		_after_event_step()  # EV-02 hosts: no card offers or Rack rules at HQ; only what the fight's payload queued
+		return
+	if (run.kind != "netrun" and not ladder) or (ladder and bool(node.get("boss", false))):
+		_complete_run()  # a single-fight run (Reclaim, breach) or the ladder's crown: the run completes
+		return
 	if normal:
 		_offer(&"card", NetrunWaves.card_pool(_wclass()), config.card_reward_choices, rewards)
 		if (elite and not is_rack) or (is_rack and not final):

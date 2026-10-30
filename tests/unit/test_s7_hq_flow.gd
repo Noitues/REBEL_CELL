@@ -7,13 +7,11 @@ const HQ := "res://scenes/hq/hq_scene.tscn"
 const SCREEN := Vector2(1280, 720)
 
 var _reduce: bool
-var _model: StringName
 
 
 func before_each() -> void:
 	RaidModelFixture.use_resolver()
 	_reduce = Settings.reduce_effects
-	_model = RunManager.combat_model
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_s7_hq"
 	RunManager.scene_switching_enabled = false
@@ -23,7 +21,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RaidModelFixture.restore()
-	RunManager.combat_model = _model
 	if Settings.reduce_effects != _reduce:
 		Settings.set_reduce_effects(_reduce)
 	Dialogue.clear()
@@ -50,11 +47,9 @@ func _frames(n: int = 3) -> void:
 
 
 func test_rank_pick_page_then_refit_changes_the_tower() -> void:
-	RunManager.next_campaign_model = &"waves"
 	var hq := _hq()
 	hq.new_campaign(1)
 	var c := RunManager.campaign
-	assert_true(c.is_v2(), "a v2 campaign")
 	var op := c.living_operatives()[0]
 	op.rank = 2
 	hq.show_hq()
@@ -71,7 +66,6 @@ func test_rank_pick_page_then_refit_changes_the_tower() -> void:
 
 
 func test_an_on_post_operative_cannot_jack_in() -> void:
-	RunManager.next_campaign_model = &"waves"
 	var hq := _hq()
 	hq.new_campaign(1)
 	var c := RunManager.campaign

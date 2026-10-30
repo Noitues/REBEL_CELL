@@ -15,7 +15,6 @@ const HELPERS: Array[String] = [
 	"res://scripts/ui/kit/flight_fx.gd",
 	"res://scripts/ui/kit/page_transition.gd",
 	"res://scripts/ui/netrun_scene.gd",
-	"res://scripts/ui/combat_scene.gd",
 ]
 
 var _reduce: bool = false
@@ -347,11 +346,6 @@ func test_switched_off_parts_reach_the_views_that_read_them() -> void:
 	assert_eq(MainframeSign.flicker_share(), 0.0, "mainframe_sign_flicker off: no flicker")
 	_table_with_off(&"forecast_change_fade")
 	assert_almost_eq(CityMapOverlay.change_fade_share(), 0.01, 0.0001, "forecast_change_fade off: no fade (the view's floor)")
-	var combat: GDScript = load("res://scripts/ui/combat_scene.gd")
-	_table_with_off(&"resolve_side_gap")
-	assert_eq(float(combat.beat_timing()["side_gap"]), 0.0, "resolve_side_gap off: no gap between the sides")
-	_table_with_off(&"resolve_attacker_gap")
-	assert_eq(float(combat.beat_timing()["attacker_gap"]), 0.0, "resolve_attacker_gap off: no gap between attackers")
 	_table_with_off(&"ride_perfect")
 	assert_eq(Motion.amplitude(&"ride_perfect"), 1.0, "ride_perfect off: a PERFECT rides at its own size")
 	Motion.use_config(null)

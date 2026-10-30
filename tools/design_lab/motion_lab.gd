@@ -1,7 +1,7 @@
 extends Control
 ## Motion lab (dev tool, not exported; ANIMATION_HANDOFF 3): loops any animation id from
-## content/config/ui_motion.tres on real UI pieces (a ZineCard, a WheelView with a live
-## combatant, a StickerButton, SEND IT, a ZinePanel, a number) with sliders for duration,
+## content/config/ui_motion.tres on real UI pieces (a ZineCard, a
+## StickerButton, SEND IT, a ZinePanel, a number) with sliders for duration,
 ## delay and amplitude, ease/trans pickers, enabled, and a 0.25x-2x speed control. "Copy
 ## values" prints the entry's .tres lines (and puts them on the clipboard) to paste back.
 ## The lab tunes a duplicate of the table (Motion.use_config); the file never changes.
@@ -15,7 +15,7 @@ extends Control
 ##
 ## ANIM-R5: every demo shows its id's real motion. A motion the game plays with a Motion
 ## helper on a piece (a pop, a fade, a slide) plays with that helper on a lab piece; every
-## other motion plays on the real piece that reads it: a live combat scene ("scene"), a
+## other motion plays on the real piece that reads it: a
 ## fresh kit piece ("screen": the drop layer, the Heat poster, a toast, the top bar), Fx
 ## (the flash, the jack and its CONNECTING bar and RAID INCOMING stamp), the HQ scene on a
 ## demo campaign in the lab's own save slot ("hq": its city map's selection, a defence
@@ -48,18 +48,9 @@ const TRANSES := ["LINEAR", "SINE", "QUINT", "QUART", "QUAD", "EXPO", "ELASTIC",
 
 ## How each id is shown (kind) and on what (target). Unlisted ids pop the sticker.
 const DEMOS := {
-	&"screen_flash": ["fx_flash", "stage"], &"hit_freeze": ["freeze", "wheel"],
+	&"screen_flash": ["fx_flash", "stage"],
 	&"saved_stamp": ["screen", "saved"], &"toast": ["screen", "toast"],
 	&"jack_in": ["jack_in", "stage"], &"jack_out": ["jack_out", "stage"], &"jack_fade_reduced": ["jack_reduced", "stage"],
-	&"wheel_spin": ["view", "turn"], &"wheel_spin_blur": ["view", "turn"], &"wheel_nudge": ["view", "nudge"],
-	&"precision_perfect": ["scene", "perfect"], &"precision_good_ring": ["view", "good"],
-	&"precision_weak": ["shake", "wheel"], &"precision_blink": ["blink", "wheel"], &"precision_null_static": ["view", "null"],
-	&"card_hover": ["view", "hover"], &"card_play": ["scene", "play"], &"card_effect_lead": ["scene", "play"], &"hp_chip_pulse": ["scene", "send_hit"], &"card_draw": ["scene", "deal"], &"card_exhaust": ["scene", "exhaust"],
-	&"send_it_press": ["view", "press"], &"send_it_drips": ["view", "press"], &"resolve_pass": ["scene", "send_hit"], &"resolve_pulse": ["view", "pulse"],
-	&"number_float": ["scene", "numbers"], &"number_crit": ["scene", "numbers"], &"hp_lag": ["view", "hp"],
-	&"intent_flip": ["view", "tag"], &"rewind_scrub": ["scene", "rewind"],
-	&"pointer_flicker": ["pulse_pointer", "wheel"], &"orbit_trail": ["view", "orbit"],
-	&"enemy_break": ["scene", "send_kill"], &"hub_shatter": ["scene", "shatter"],
 	&"heat_pulse": ["heat", "stage"], &"heat_letters_shake": ["shake", "number"], &"poster_stamp": ["screen", "poster"],
 	&"hq_crt_hum": ["screen", "hum"], &"radio_type": ["screen", "radio"], &"jack_ring_breathe": ["screen", "jack"], &"polaroid_tilt": ["screen", "dossier"],
 	&"site_outline_draw": ["hq", "select"], &"map_camera_ease": ["hq", "select"], &"route_crawl": ["netrun", "route"], &"asset_drop": ["hq", "drop"],
@@ -75,28 +66,10 @@ const DEMOS := {
 	&"sticky_bump": ["screen", "hud"], &"number_roll": ["screen", "hud"],
 	&"ice_lock_ring": ["hq", "raid_ice"], &"decoy_fire": ["hq", "raid"], &"raid_hit_effect": ["hq", "raid"],
 	&"node_damage_number": ["hq", "raid"], &"forecast_stamp_resolve": ["pop", "panel"],
-	&"card_pickup": ["pop", "card"], &"drag_ghost_follow": ["scene", "drag"], &"drop_zone_pulse": ["scene", "aim"],
-	&"aim_line_draw": ["scene", "aim"], &"target_snap": ["scene", "aim"], &"drag_cancel_return": ["scene", "cancel"],
-	&"card_stamp": ["scene", "play_fx"], &"effect_burst": ["scene", "play_fx"], &"card_discard": ["scene", "send"],
-	&"resolve_beat": ["scene", "send"], &"block_number": ["scene", "beat_block"], &"heal_number": ["scene", "beat_heal"],
-	&"hp_drain": ["view", "hp"], &"status_stamp": ["scene", "send"], &"last_turn_reveal": ["scene", "send"],
-	&"wheel_respin": ["view", "respin"], &"inner_ring_turn": ["view", "nudge_inner"], &"pointer_migrate": ["view", "migrate"],
-	&"pointer_orbit": ["view", "orbit"], &"enemy_turn_spin": ["view", "respin"],
 	&"drag_pickup": ["pop", "sticker"], &"drag_follow": ["screen", "drop_carry"], &"drop_settle": ["screen", "drop_land"],
 	&"drop_reject": ["screen", "drop_refuse"], &"loadout_swap": ["screen", "drop_land"], &"crew_assign": ["pop", "card"],
 	&"influence_crossfade": ["hq", "influence"], &"influence_spread": ["hq", "influence"],
-	# ANIM-2 / ANIM-3 (combat): "view" plays on the lab's wheel / card / SEND IT; "scene"
-	# plays in a live combat scene over the whole lab (1280x720).
-	&"resolve_sequence": ["scene", "send_hit"], &"hit_line": ["scene", "send_hit"], &"victory_stamp": ["scene", "victory"],
-	&"combat_end_hold": ["netrun", "fight_won"],
-	# Plan 1 ANIM-FLOW: the fight dissolves in over the route (a real fight), the loot sheet dims and the rewards
-	# page rebuilds on a real pick, a menu's lines dip and its rows come in.
-	&"combat_enter": ["netrun", "fight_won"], &"backdrop_reveal": ["netrun", "fight_won"],
-	&"loot_page_dim": ["netrun", "loot_pick"], &"reward_page_in": ["netrun", "loot_pick"],
 	&"press_dip": ["screen", "rows"], &"menu_page_in": ["screen", "rows"], &"raid_continue_in": ["hq", "raid"],
-	&"wheel_flip": ["view", "flip"], &"dead_wheel_fade": ["scene", "break"],
-	&"drag_ghost_tilt": ["scene", "drag"], &"card_pile": ["scene", "deal"], &"hand_reflow": ["scene", "play"],
-	&"ram_tick": ["scene", "ram"], &"ram_pending_blink": ["scene", "aim"],
 	# ANIM-5 (map, raid, jack and Heat):
 	&"jack_scanlines": ["jack_in", "stage"], &"raid_step_gap": ["hq", "raid"], &"raid_step_beat": ["hq", "raid"], &"raid_phase_gap": ["hq", "raid"], &"raid_approach": ["hq", "raid"], &"raid_settle": ["hq", "raid"], &"home_lag": ["hq", "raid"],
 	&"minimap_pulse": ["hq", "grid"], &"select_ring_ease": ["hq", "select"], &"legend_fold": ["hq", "legend"],
@@ -113,34 +86,17 @@ const DEMOS := {
 	# ANIM-R1 (the first fix batch; in context: hq_scene / netrun_scene --demo-anim=<id>):
 	&"jack_arrive": ["jack_in", "stage"], &"jack_arrival_wait": ["jack_in", "stage"],
 	&"select_ring_pulse": ["hq", "select"], &"loot_reject": ["screen", "reject"], &"home_number_fly": ["hq", "raid_ice"], &"influence_mark": ["hq", "influence"], &"territory_stamp_hold": ["hq", "influence"], &"territory_stamp_wipe": ["hq", "influence"], &"heat_number_pop": ["screen", "poster"], &"heat_banner": ["screen", "poster"],
-	# ANIM-R1 (combat and input): the SEND IT replay's pieces play in a live SEND IT.
-	&"resolve_landing_hold": ["scene", "send"], &"landing_pulse": ["scene", "send"], &"resolve_result_hold": ["scene", "send"],
-	&"result_caption": ["scene", "send"], &"result_stamp": ["scene", "send"], &"number_to_hp": ["scene", "numbers"],
-	&"hit_flash": ["scene", "beat_hit"], &"hit_shake": ["scene", "beat_hit"], &"enemy_enter": ["scene", "enter"],
-	&"victory_flash": ["scene", "victory"], &"boss_phase_flash": ["scene", "boss_phase"],
-	&"ram_refusal": ["scene", "refuse"], &"ram_refusal_pop": ["scene", "refuse"], &"send_it_ready": ["view", "ready"],
-	&"send_it_drips_share": ["view", "press"], &"drag_ghost_tilt_speed": ["scene", "drag"],
-	&"satellite_refusal": ["scene", "refuse_sat"], &"toast_note_hold": ["screen", "toast_note"], &"stamp_fade_in": ["screen", "stamp"],
+	&"toast_note_hold": ["screen", "toast_note"], &"stamp_fade_in": ["screen", "stamp"],
 	# ANIM-R2 (city, maps and transitions; in context: hq_scene / netrun_scene --demo-anim=<id>):
 	&"city_bake_fade": ["hq", "influence"], &"jack_connect": ["jack_in", "stage"], &"raid_outcome_stagger": ["hq", "raid"], &"raid_result_banner": ["hq", "raid"], &"asset_drop_stamp": ["hq", "drop"], &"influence_tint": ["hq", "influence"], &"route_target_pulse": ["netrun", "route"],
-	# ANIM-R2 (combat, events and screens):
-	&"hit_absorb": ["scene", "send_hit"], &"ram_spend_float": ["scene", "ram_spend"], &"price_refusal": ["screen", "refusal"],
+	&"price_refusal": ["screen", "refusal"],
 	# ANIM-R3 (city, raid, jack, heat and route; in context: hq_scene --demo-raid --demo-anim=asset_drop):
 	&"asset_drop_wait": ["hq", "drop_wait"], &"asset_drop_grow": ["hq", "drop"], &"forecast_change": ["hq", "drop"], &"jack_dissolve": ["jack_in", "stage"],
-	# ANIM-R3 (combat, input and screens): each plays in a live SEND IT.
-	&"impact_mark": ["scene", "send_block"], &"forecast_tick": ["scene", "send_hit"], &"forecast_fade": ["scene", "send_hit"],
-	&"status_mark": ["scene", "beat_status"],
 	# ANIM-R4 (city, raid, Heat, route and HQ):
 	&"forecast_change_fade": ["hq", "drop"], &"raid_incoming_hold": ["jack_in", "stage"], &"forecast_road_pulse": ["hq", "drop"],
-	# ANIM-R4 (combat, input and screens): the shares that were inline play where they act (a
-	# live SEND IT, the break, the MAINFRAME sign); the two sides one after the other in a SEND IT
-	# where both hit; the RAM refill in the RAM demo.
-	&"hit_line_flight": ["scene", "send_hit"], &"ride_swap": ["scene", "send_hit"], &"ride_shrink": ["scene", "send_hit"],
-	&"ride_perfect": ["scene", "beat_hit"], &"break_crack": ["scene", "send_kill"], &"mainframe_sign_strike": ["screen", "mainframe"],
-	&"mainframe_sign_flicker": ["screen", "mainframe"], &"resolve_side_gap": ["scene", "send_both"], &"resolve_attacker_gap": ["scene", "send_both"],
-	&"ram_refill_float": ["scene", "ram"], &"event_type": ["screen", "radio"],
-	# ANIM-R5 combat: the lost fight's DEFEAT stamp (a SEND IT the operative does not survive).
-	&"defeat_stamp": ["scene", "send_lose"],
+	&"mainframe_sign_strike": ["screen", "mainframe"],
+	&"mainframe_sign_flicker": ["screen", "mainframe"],
+	&"event_type": ["screen", "radio"],
 	# ANIM-R5 (netrun screens; in context: netrun_scene --demo-shop --demo-buy): the top bar
 	# CARDS tag a flight lands on (HudStats.land_pulse).
 	&"flight_land_pulse": ["screen", "land_pulse"],
@@ -151,49 +107,6 @@ const DEMOS := {
 	&"raid_shot_stagger": ["hq", "raid"], &"heat_pulse_rise": ["heat", "stage"], &"raid_threat_withdraw": ["hq", "raid"],
 	# ANIM-R6 combat: the tutorial's Next (TutorialOverlay plays it with Motion.loop_pulse).
 	&"tutorial_next_pulse": ["pulse", "sticker"],
-	# ART-0 E (ported from art-pass W6): the wheel-local T3 bursts on the fight's wheels (the
-	# Perfect's on the operative's, a boss phase's on an enemy's in the corp hue).
-	&"wheel_burst_perfect": ["scene", "perfect"], &"wheel_burst_phase": ["scene", "phase_burst"],
-	# ART-2 2B (wheel attachments and the arena): on the live fight's wheels and backdrop.
-	&"backdrop_won_lights": ["scene", "arena_won"], &"drone_bloom": ["scene", "attach_bloom"],
-	&"preview_chevron_chase": ["scene", "attach_preview"], &"preview_ghost": ["scene", "attach_preview"],
-	# Q19 / N7 (art-pass 3.17, 18.1): the respin ghost's chevron chase and the lock slash's refused re-scribble.
-	&"respin_ghost_chase": ["scene", "respin_ghost"], &"nudge_lock_scribble": ["scene", "nudge_lock"],
-	&"daemon_rack_scan": ["scene", "attach_rack"],
-	# ART-2 2C (ART_BIBLE v2 §3.15, §3.18, §3.20): each effect on the fight's real wheels, through
-	# the scene's own _play_beat where a beat plays it (CombatBeatFx), else the FX layer's call.
-	# MOTION-TIMINGS: each share plays with the effect it tunes.
-	&"hit_blocked_wall_lead": ["scene", "fx_blocked"],
-	&"wall_stagger_share": ["scene", "fx_block"],
-	&"wall_travel_share": ["scene", "fx_block"],
-	&"corrupt_apply_stagger": ["scene", "fx_corrupt"],
-	&"corrupt_apply_travel": ["scene", "fx_corrupt"],
-	&"corrupt_tick_free_share": ["scene", "fx_corrupt_tick"],
-	&"drone_destroyed_stagger": ["scene", "fx_drone_down"],
-	&"drone_destroyed_travel": ["scene", "fx_drone_down"],
-	&"nudge_resist_stagger": ["scene", "fx_resist"],
-	&"nudge_resist_travel": ["scene", "fx_resist"],
-	&"trigger_lens_share": ["scene", "fx_daemon"],
-	&"trigger_bits_lead": ["scene", "fx_daemon"],
-	&"temp_label_stagger": ["scene", "fx_label"],
-	&"temp_label_travel": ["scene", "fx_label"],
-	&"defeat_shock_share": ["scene", "fx_defeat"],
-	&"defeat_bits_stagger": ["scene", "fx_defeat"],
-	&"defeat_bits_travel": ["scene", "fx_defeat"],
-	&"defeat_word_lead": ["scene", "fx_defeat"],
-	&"precision_word_hold": ["view", "landing_word"],
-	&"card_peel": ["scene", "play_fx"], &"card_slap_ring": ["scene", "play_fx"],
-	&"hit_shards": ["scene", "fx_hit"], &"hit_crit_streaks": ["scene", "fx_crit"], &"hit_blocked_wall": ["scene", "fx_blocked"],
-	&"block_wall": ["scene", "fx_block"], &"shield_hex": ["scene", "fx_shield"], &"heal_inflow": ["scene", "fx_heal"],
-	&"evade_token": ["scene", "fx_evade"], &"corrupt_apply": ["scene", "fx_corrupt"], &"corrupt_tick": ["scene", "fx_corrupt_tick"],
-	&"drone_deploy": ["scene", "fx_drone"], &"drone_attack": ["scene", "fx_drone_attack"], &"drone_destroyed": ["scene", "fx_drone_down"],
-	&"enemy_defeated_bits": ["scene", "fx_defeat"], &"phase_change_bits": ["scene", "fx_phase"], &"respin_bits": ["scene", "fx_respin"],
-	&"nudge_resist_bits": ["scene", "fx_resist"], &"ram_gain_bits": ["scene", "fx_ram"], &"temp_label": ["scene", "fx_label"],
-	&"daemon_trigger": ["scene", "fx_daemon"], &"firmware_trigger": ["scene", "fx_firmware"],
-	&"heat_city_beacon": ["scene", "fx_heat"], &"heat_city_sweep": ["scene", "fx_heat"],
-	# ART-0 audit B1: the Heat glitch extra on the live fight at HUNTED (forced on in the lab's
-	# layer only; the player's Settings never change).
-	&"heat_glitch": ["scene", "fx_glitch"],
 
 	# ART-1 1B material kit: each entry on a fresh real piece (KitDemo: a VinylSticker, a
 	# CrtTerminalPanel, a GreasePencilMark, a DecryptedHoloPanel, a LightSpill, BinaryBits).
@@ -229,8 +142,6 @@ const DEMOS := {
 	&"raid_dock_circle": ["hq", "raid_drag"], &"raid_drag_arrow": ["hq", "raid_drag"],
 	# B3 (review section c): the mid-run raid's INCOMING transition, from the route page.
 	&"raid_incoming": ["netrun", "raid_interlude"],
-	# ART-2 2A: the wheel stack.
-	&"wheel_screen_loop": ["view", "screens"], &"wheel_telemetry_scroll": ["view", "telemetry"], &"precision_latch": ["view", "perfect_latch"], &"precision_word": ["view", "landing_word"], &"precision_stutter": ["view", "weak_stutter"], &"hub_defeat_drain": ["view", "defeat_drain"], &"hub_lockdown_drain": ["view", "lockdown"],
 
 	# ART-11 4D: the campaign lost lock (RansomLock over the stage), the audit dossier
 	# (AuditDossier), each the real piece.
@@ -289,10 +200,6 @@ const CONTEXT_SETTLE := 20
 ## Plan 1 M10: the menu-rows demo presses its first line this many seconds in, for this long.
 const PRESS_DEMO_AT := 0.5
 const PRESS_DEMO_HOLD := 0.15
-## Plan 1 ANIM-FLOW: the loot demo waits at most this many frames for the reward page, then this
-## many after opening a list row before it picks.
-const LOOT_DEMO_WAIT := 900
-const LOOT_DEMO_BEAT := 30
 const CONTEXT_BAKE_FRAMES := 240
 const CONTEXT_LOOP := 6.0
 ## NA-25: the entry demo's replay gap (s) and the step its timeline is driven with (s of game time per call).
@@ -315,9 +222,6 @@ const RAID_CORP := &"solace"
 static func _raid_note() -> String:
 	var corp := RunManager.lookup().get_content(RAID_CORP)
 	return TranslationServer.translate(RAID_NOTE) % (TextDb.t(corp, "display_name") if corp != null else "")
-## Screen demos: the RAM a spend float shows, the Heat before and after a crossing and its
-## thresholds, the refusal's words, the toast's words.
-const DEMO_RAM_SPEND := 2
 const HEAT_FROM := 20
 const HEAT_TO := 30
 const HEAT_MAX := 100
@@ -325,10 +229,6 @@ const HEAT_MARKS: Array[int] = [25, 50, 75]
 const REFUSAL_TAG := "CYCLES"
 const REFUSAL_TEXT := "NEED 40 CYCLES"
 const TOAST_TEXT := "NOT ENOUGH RAM"
-## Beat demos: the amount a made beat carries.
-const DEMO_BEAT_AMOUNT := 6
-## ART-2 2C: the Heat band the Heat city demo shows (HUNTED: police lights and searchlights).
-const DEMO_HEAT_BAND := 3
 
 ## ANIM-R5 HQ demos: the demo campaign's Schematics and the raid demo's defences (a turret
 ## shoots, a decoy draws fire, an ICE lock holds).
@@ -340,37 +240,7 @@ const DEMO_ICE_DEFENCES: Array[StringName] = [&"ice_lock"]
 const DEMO_FORECAST_FROM := 50
 const DEMO_FORECAST_TO := 45
 
-## Scene demos: the fight they run, and what the wheel demos turn and shift.
-const SCENE_ENEMY := &"collections_agent"
-const SCENE_SEED := 5
-## Frames a fresh scene fight lays out before its motion starts.
-const SCENE_SETTLE := 3
-const DEMO_SPIN_TICKS := 9.0
-const DEMO_RESPIN_TICKS := 70.0
-const DEMO_POINTER_SHIFT := 5
-const DEMO_HP_LOSS := 12
-## ANIM-R1 captures: nudges tried to make the SEND IT land a hit, and the enemy HP the
-## kill capture starts from.
-const DEMO_NUDGE_TRIES := 12
-const DEMO_KILL_HP := 3
-## ANIM-R3 "send_block": fights tried until the enemy's forecast hits the operative, and
-## the guard the operative is given so the hit is soaked whole (lab only).
-const DEMO_BLOCK_SEEDS := 24
-const DEMO_BLOCK := 99
-## Drag demo: the ghost's path (from, to) over DRAG_FRAMES frames, in 1280x720 space.
-const DRAG_FROM := Vector2(260, 620)
-const DRAG_TO := Vector2(820, 300)
-const DRAG_FRAMES := 18
-## Aim demo: frames between aim steps.
-const AIM_STEP_FRAMES := 8
-## ANIM-R4 C6e: the number demo gives the enemy a guard of this fraction (1/N) of the hit.
-const DEMO_GUARD_SHARE := 3
-## The cancel demo lets go here.
-const CANCEL_AT := Vector2(760, 330)
-## A number rises at most this share of its hub (as in the combat scene).
-const NUMBER_RISE_SHARE := 0.7
 
-var _scene: Control = null
 ## ANIM-R5: the HQ or netrun scene a context demo plays in (and its host).
 var _context: Control = null
 var _context_host: Control = null
@@ -378,12 +248,8 @@ var _context_host: Control = null
 var _entry_host: Control = null
 var _entry_view: StreetRouteView = null
 var _entry_cover: EntryCover = null
-var _scene_host: Control = null
 var _screen_host: Control = null
 var _hud: HudStats = null
-var _drag_ghost: DragGhost = null
-var _drag_frame: int = -1
-var _aim_frame: int = -1
 
 var _cfg: UiMotionData
 var _id: StringName = &"card_hover"
@@ -396,8 +262,6 @@ var _check_at := -1
 
 var _pieces: Dictionary = {}  # target name -> Control
 var _rest: Dictionary = {}    # target name -> {position, scale, rotation, modulate}
-var _engine: CombatEngine
-var _wheel: WheelView
 var _number: Label
 var _typed: Label
 var _stage: Control
@@ -482,18 +346,6 @@ func _process(_delta: float) -> void:
 		print("motion_lab: %s read by %s" % [_id, Motion.readers(_id)])
 		Motion.stop_recording()
 	_frames += 1
-	if _drag_frame >= 0 and is_instance_valid(_drag_ghost):
-		_drag_frame += 1
-		var t := clampf(float(_drag_frame) / DRAG_FRAMES, 0.0, 1.0)
-		_drag_ghost.position = DRAG_FROM.lerp(DRAG_TO, t * t * (3.0 - 2.0 * t))
-		if _drag_frame > DRAG_FRAMES * 2:
-			_drag_frame = -1
-	if _aim_frame >= 0 and _scene != null:
-		_aim_frame += 1
-		if _aim_frame % AIM_STEP_FRAMES == 0 and _aim_frame <= AIM_STEP_FRAMES * 3:
-			_scene.step_selection(1)
-		if _aim_frame > AIM_STEP_FRAMES * 3:
-			_aim_frame = -1
 
 
 # --- Stage ------------------------------------------------------------------------------
@@ -529,17 +381,6 @@ func _build_stage() -> void:
 	send.position = Vector2(600, 540)
 	send.size = send.custom_minimum_size
 	_add_piece("send", send)
-	_wheel = WheelView.new()
-	_wheel.position = Vector2(300, 120)
-	_wheel.size = Vector2(380, 380)
-	_add_piece("wheel", _wheel)
-	_engine = CombatEngine.new()
-	add_child(_engine)
-	var enemies: Array[StringName] = [&"collections_agent"]
-	_engine.start_fight(&"breaker", enemies, 1, &"rank:1")
-	var player := _engine.state().player
-	var sats: Array[CombatantState] = []
-	_wheel.show_combatant(player, sats, _engine.readouts(player), _engine.resolver.lookup)
 	_pieces["stage"] = _stage
 
 
@@ -590,15 +431,6 @@ func _reset_stage() -> void:
 			c.rotation = r["rotation"]
 			c.modulate = r["modulate"]
 		c.pivot_offset = c.size * 0.5
-	_wheel.stop_motion()
-	_wheel.shake = Vector2.ZERO
-	_wheel.pointer_alpha = 1.0
-	_drag_frame = -1
-	_aim_frame = -1
-	if is_instance_valid(_drag_ghost):
-		_drag_ghost.queue_free()
-	_drag_ghost = null
-	_wheel.queue_redraw()
 	_number.text = "HEAT 42"
 	_typed.visible_ratio = 1.0
 
@@ -613,8 +445,7 @@ func _play() -> void:
 	if e == null:
 		return
 	var demo: Array = DEMOS.get(_id, ["pop", "sticker"])
-	# "view" and "scene" demos name an action, not a piece.
-	var target: Control = _pieces.get(demo[1], _wheel)
+	var target: Control = _pieces.get(demo[1], _pieces["sticker"])
 	var amp := e.amplitude
 	var length := Motion.delay_of(_id) + Motion.seconds(_id)
 	match String(demo[0]):
@@ -633,14 +464,11 @@ func _play() -> void:
 		"fly":
 			Motion.run(_id, target, ^"position", target.position + Vector2(DEMO_TRAVEL * 2.0, -DEMO_TRAVEL))
 		"shake":
-			Motion.shake(target, _id, ^"shake" if target is WheelView else ^"position")
+			Motion.shake(target, _id, ^"position")
 		"blink":
 			Motion.blink(target, _id)
 		"pulse":
 			Motion.loop_pulse(target, ^"modulate:a", _id)
-			length = LOOP_HOLD * 2.0
-		"pulse_pointer":
-			Motion.loop_pulse(target, ^"pointer_alpha", _id)
 			length = LOOP_HOLD * 2.0
 		"fade_out":
 			Motion.fade(target, 0.0, _id)
@@ -672,9 +500,6 @@ func _play() -> void:
 		"heat":
 			# ANIM-R2 R8 / ANIM-R3 B9: a Heat crossing distorts round the poster only.
 			Fx.heat_pulse_at(target.get_global_rect())
-		"freeze":
-			Fx.freeze_frames()
-			length = LOOP_HOLD
 		"jack_in":
 			# ANIM-R5: with its CONNECTING line (and the raid interlude's stamp for its id).
 			Fx.jack_in(func() -> void: pass, -1.0, JACK_DESTINATION, _raid_note() if _id == &"raid_incoming_hold" else "")
@@ -687,14 +512,9 @@ func _play() -> void:
 			Fx.jack_in_link(func() -> void: pass, {"from": "RELAY_4", "to": "DEPOT_15",
 				"points": PackedVector2Array([Vector2(PANEL_W + 160, 520), Vector2(PANEL_W + 560, 300)])}, JACK_DESTINATION)
 			length = JACK_LINK_LOOP
-		"view":
-			length = _play_view(String(demo[1]))
 		"screen":
 			_play_screen(String(demo[1]))
 			length = SCREEN_LOOP
-		"scene":
-			_play_scene(String(demo[1]))
-			length = maxf(LOOP_HOLD, Motion.seconds(&"resolve_sequence"))
 		"hq", "netrun":
 			_play_context(String(demo[0]), String(demo[1]))
 			length = CONTEXT_LOOP
@@ -715,14 +535,12 @@ func _replay_later(seconds: float) -> void:
 			_play())
 
 
-# --- Combat demos (ANIM-2 / ANIM-3) --------------------------------------------------------
 
 # --- Screen demos (ANIM-6) -------------------------------------------------------------------
 
 ## ART-1 1B: a material-kit motion on a fresh real piece (KitDemo) over the stage. Returns
 ## its length (s).
 func _play_kit(id: StringName) -> float:
-	_show_scene(false)
 	if _screen_host != null:
 		_screen_host.queue_free()
 	_screen_host = Control.new()
@@ -742,7 +560,6 @@ func _play_kit(id: StringName) -> float:
 ## until it ends. `zoom`: the Grid / Route toggle's timeline (NA-25b) instead of the street entry's.
 func _play_entry(reverse: bool, zoom: bool = false) -> void:
 	var gen := _generation
-	_show_scene(false)
 	_clear_screen()
 	if _entry_view == null or not is_instance_valid(_entry_view):
 		RunManager.scene_switching_enabled = false
@@ -783,7 +600,6 @@ func _play_entry(reverse: bool, zoom: bool = false) -> void:
 ## A screen motion on a fresh piece over the stage (the stage's own pieces hide). Returns
 ## its length (s).
 func _play_screen(what: String) -> void:
-	_show_scene(false)
 	if _screen_host != null:
 		_screen_host.queue_free()
 	_screen_host = Control.new()
@@ -1324,7 +1140,6 @@ func _play_drop(what: String) -> void:
 ## ANIM-R5: a motion in the HQ or the netrun scene (the real screen, on a demo campaign in
 ## the lab's own save slot): `what` names what it plays.
 func _play_context(scene: String, what: String) -> void:
-	_show_scene(false)
 	_clear_screen()
 	_clear_context()
 	RunManager.scene_switching_enabled = false
@@ -1341,18 +1156,14 @@ func _play_context(scene: String, what: String) -> void:
 		_context.new_campaign(DEMO_CAMPAIGN_SEED)
 		_context.start_run(1)
 		var s := RunManager.netrun
-		if what == "fight_won" or what == "loot_pick":
-			# ANIM-R6 A15: the run's first node is a fight (as --demo-combat); it is won there.
-			_context.enter_node(s.available_nodes()[0])
-		else:
-			var first: StringName = s.available_nodes()[0]
-			s.run.current_node_id = first
-			s.run.visited.append(first)
-			if what == "route":
-				# NA-26: the run's route is the street view; the map motions (pulse, node pop, dim, target pulse, hover reach)
-				# play on the City Grid view's CityMapOverlay, which the zoom-out shows.
-				_context._grid_zoomed = true
-			_context._show_map()
+		var first: StringName = s.available_nodes()[0]
+		s.run.current_node_id = first
+		s.run.visited.append(first)
+		if what == "route":
+			# NA-26: the run's route is the street view; the map motions (pulse, node pop, dim, target pulse, hover reach)
+			# play on the City Grid view's CityMapOverlay, which the zoom-out shows.
+			_context._grid_zoomed = true
+		_context._show_map()
 	else:
 		_demo_campaign(what)
 		_context = load(HQ_SCENE).instantiate()
@@ -1374,14 +1185,6 @@ func _play_context(scene: String, what: String) -> void:
 	var hq := _context
 	var c := RunManager.campaign
 	match what:
-		"loot_pick":
-			# Plan 1 ANIM-FLOW: won, then the first reward is picked (a list opens its first row first).
-			hq._demo_combat_end("win")
-			_pick_first_reward(hq)
-		"fight_won":
-			# The fight is won by SEND IT; VICTORY stands until the netrun opens the loot after
-			# `combat_end_hold`. The scene waits for its fight itself (the jack may still run).
-			hq._demo_combat_end("win")
 		"route":
 			# Plan 1 M5 made a fight open as the pulse lands, so entering a fight can leave the route before
 			# the landing's own motions (node_pop, visited_dim) start. The demo plays the move on the route
@@ -1500,39 +1303,6 @@ func _defended_site(c: CampaignState) -> StringName:
 const REPAIR_DEMO_INTEGRITY := 15
 
 
-## Plan 1 ANIM-FLOW: once the won fight's reward page is up, opens the first row of a list and
-## picks the first option, as a player does (the offers not taken fall, the page dims, the page rebuilds).
-func _pick_first_reward(net: Node) -> void:
-	for f in LOOT_DEMO_WAIT:
-		if not is_instance_valid(net) or net != _context:
-			return
-		var s := RunManager.netrun
-		if s != null and s.run.phase == RunState.Phase.REWARD and not PageTransition.running(net):
-			break
-		await get_tree().process_frame
-	if not is_instance_valid(net) or RunManager.netrun == null or RunManager.netrun.run.phase != RunState.Phase.REWARD:
-		return
-	var s2 := RunManager.netrun
-	if s2.run.pending_rewards.size() < 2:
-		# One payout: a second offer makes the list (the page the pick returns to).
-		var rng := RandomNumberGenerator.new()
-		rng.seed = DEMO_CAMPAIGN_SEED
-		s2._offer(&"card", s2._card_pool(), 3, rng)
-		net._show_current()
-		PageTransition.settle(net)
-		for f in LOOT_DEMO_BEAT:
-			await get_tree().process_frame
-		if not is_instance_valid(net):
-			return
-	if net.rewards_list_on():
-		net.open_reward(0)
-		for f in LOOT_DEMO_BEAT:
-			await get_tree().process_frame
-		if not is_instance_valid(net):
-			return
-	net.choose_reward(0)
-
-
 func _demo_campaign(what: String) -> void:
 	RunManager.new_campaign(DEMO_CAMPAIGN_SEED)
 	var c := RunManager.campaign
@@ -1563,477 +1333,6 @@ func _demo_campaign(what: String) -> void:
 		CampaignRules.station(c, RunManager.lookup(), c.living_operatives()[0].id, first)
 	if c.pending_raids.is_empty():
 		CampaignRules.queue_raid(c, corp, RC.RaidTriggerSource.STORY, &"", "motion lab")
-
-
-## A motion on the lab's own wheel, card or SEND IT. Returns its length (s).
-func _play_view(what: String) -> float:
-	_show_scene(false)
-	_clear_screen()
-	var c := _wheel.combatant
-	var rot := float(c.wheel.rotation)
-	match what:
-		"turn":
-			_wheel.play_turn(_id if _id != &"wheel_spin_blur" else &"wheel_spin", rot - DEMO_SPIN_TICKS, float(c.wheel.inner_rotation) - DEMO_SPIN_TICKS)
-		"respin":
-			_wheel.play_turn(_id, rot - DEMO_RESPIN_TICKS, float(c.wheel.inner_rotation) - DEMO_RESPIN_TICKS)
-		"nudge":
-			for k in 3:
-				_wheel.play_nudge(RC.RingScope.OUTER, 1)
-		"nudge_inner":
-			_wheel.play_nudge(RC.RingScope.INNER, 1)
-		"good":
-			_wheel.play_good_ring()
-		"null":
-			_wheel.play_null_static(0)
-		"pulse":
-			_wheel.play_pulse(0)
-		"hp":
-			_wheel.anim_hp = float(c.hp)
-			_wheel.play_hp(float(c.hp - DEMO_HP_LOSS))
-		"migrate", "orbit":
-			var from: Array = []
-			for p in c.wheel.pointer_ticks:
-				from.append(posmod(p - DEMO_POINTER_SHIFT, RC.TICKS))
-			_wheel.play_pointers(from, _id if _id != &"orbit_trail" else &"pointer_orbit", what == "orbit")
-		"flip":
-			_wheel.play_flip()
-		"tag":
-			_wheel.intent = {"type": RC.SliceType.SHIM, "text": "SHIM · GOOD %d" % _generation, "chips": [{"text": "HITS 8", "color": Palette.CELL_PINK, "ink": Palette.INK}]}
-			_wheel.queue_redraw()
-		"hover":
-			var card: ZineCard = _pieces["card"]
-			card.grab_focus()
-			get_tree().create_timer(Motion.seconds(_id) * 3.0).timeout.connect(card.release_focus)
-		"press":
-			(_pieces["send"] as DripButton).press_motion()
-		"screens":
-			_wheel.disc.run_screens()
-		"telemetry":
-			_wheel.queue_redraw()
-		"perfect_latch":
-			_wheel.play_precision(RC.PrecisionTier.PERFECT, 0)
-		"landing_word":
-			_wheel.play_precision(RC.PrecisionTier.GOOD, 0)
-		"weak_stutter":
-			_wheel.play_precision(RC.PrecisionTier.WEAK, 0)
-		"defeat_drain":
-			_wheel.play_defeat_drain()
-		"lockdown":
-			_wheel.lockdown_level = 1.0
-			_wheel.play_lockdown_drain()
-		"ready":
-			var send := _pieces["send"] as DripButton
-			send.glyph = true
-			send.set_ready(false)
-			send.set_ready(true)
-	return LOOP_HOLD
-
-
-func _show_scene(on: bool) -> void:
-	if on and _scene == null:
-		_scene_host = Control.new()
-		_scene_host.size = Vector2(1280, 720)
-		add_child(_scene_host)
-		_scene = load("res://scenes/combat/combat_scene.tscn").instantiate()
-		_scene.auto_start = false
-		_scene_host.add_child(_scene)
-		_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if _scene_host != null:
-		_scene_host.visible = on
-
-
-## A motion in a live combat scene (a fresh fight each time, laid out for SCENE_SETTLE
-## frames before the motion starts).
-## ART-2 2B demos on the live fight (lab only: the fight's state is dressed directly): a drone's
-## band blooms, a spin card's animated preview, the Daemon rack's idle scan, the won backdrop.
-func _play_attach(what: String) -> void:
-	var st: CombatState = _scene.engine.state()
-	var pv: WheelView = _scene._player_view
-	match what:
-		"attach_bloom":
-			if st.drones.is_empty():
-				var d := EffectInterpreter.make_combatant(_scene.engine.content(LAB_DRONE) as EnemyData, &"lab_drone", true)
-				d.is_player = true
-				d.host_id = st.player.id
-				d.dock_slot = 1
-				st.drones.append(d)
-			_scene._refresh(st)
-			pv.attachments.dock.force_bloom = false
-			await get_tree().process_frame
-			pv.attachments.dock.force_bloom = true
-		"attach_preview":
-			st.hand[0] = LAB_SPIN_CARD
-			_scene._refresh(st)
-			_scene._preview_card(0)
-		"attach_rack":
-			st.daemon_ids.clear()
-			st.daemon_ids.append_array(LAB_DAEMONS)
-			_scene._refresh(st)
-		"arena_won":
-			_scene.arena_backdrop.won = 0.0
-			_scene.arena_backdrop.play_won()
-
-
-## The ART-2 2B demos' drone, spin card and Daemons.
-const LAB_DRONE := &"botnet_drone"
-const LAB_SPIN_CARD := &"heavy_spin"
-const LAB_DAEMONS: Array[StringName] = [&"clean_signal", &"cascade", &"botnet_seed"]
-
-
-func _play_scene(what: String) -> void:
-	_show_scene(true)
-	_clear_screen()
-	_scene.skip_motion()
-	_scene.cancel_selection()
-	_scene.start_fight(SCENE_ENEMY, SCENE_SEED)
-	_scene.skip_motion()
-	for k in SCENE_SETTLE:
-		await get_tree().process_frame
-	print("motion_lab: scene %s, player view %s" % [_scene.size, _scene._player_view.size])
-	var enemy: StringName = _scene.engine.state().enemies[0].id
-	var ev: WheelView = _scene._view_of(enemy)
-	match what:
-		"attach_bloom", "attach_preview", "attach_rack", "arena_won":
-			_play_attach(what)
-		"respin_ghost":
-			_scene._show_respin_odds()
-		"nudge_lock":
-			_scene.engine.state().player.wheel.add_lock(WheelState.LOCK_NUDGE, &"lab_lock", 1)
-			for k in SCENE_SETTLE:
-				await get_tree().process_frame
-			_scene._on_action_refused(CombatResolver.NUDGE_LOCKED)
-		"send":
-			_scene.end_turn()
-		"send_hit", "send_kill":
-			# ANIM-R1 captures: a SEND IT whose hits land (the operative's wheel nudged until
-			# the preview deals damage), and one that breaks the enemy (lab only: its HP set
-			# low first, so the kill turn is the first one).
-			for k in DEMO_NUDGE_TRIES:
-				if _preview_hits(enemy):
-					break
-				_scene.nudge_wheel(&"player", 1)
-			if what == "send_kill":
-				_scene.engine.state().get_combatant(enemy).hp = DEMO_KILL_HP
-				_scene._refresh(_scene.engine.state())
-			_scene.skip_motion()
-			await get_tree().process_frame
-			_scene.end_turn()
-		"send_lose":
-			# ANIM-R5 combat: a SEND IT the operative does not survive (lab only: fights tried
-			# until the enemy hits, the operative's HP set to 1): DEFEAT lands on its wheel and stays.
-			for s in DEMO_BLOCK_SEEDS:
-				if _enemy_hits_player():
-					break
-				_scene.start_fight(SCENE_ENEMY, SCENE_SEED + s + 1)
-				_scene.skip_motion()
-			_scene.engine.state().player.hp = 1
-			# ANIM-R6 A18: a deterministic fallback when no fight tried has the enemy hitting
-			# (lab only): the enemy's wheel is turned tick by tick until SEND IT loses.
-			var st: CombatState = _scene.engine.state()
-			var foe: CombatantState = st.enemies[0]
-			var base_rot := foe.wheel.rotation
-			for k in RC.TICKS:
-				if _scene.engine.preview_end_turn().state.outcome == CombatState.Outcome.DEFEAT:
-					break
-				foe.wheel.rotation = (base_rot + k + 1) % RC.TICKS
-			if _scene.engine.preview_end_turn().state.outcome != CombatState.Outcome.DEFEAT:
-				push_warning("motion_lab: send_lose found no losing SEND IT")
-			_scene._refresh(_scene.engine.state())
-			_scene.skip_motion()
-			await get_tree().process_frame
-			_scene.end_turn()
-		"send_both":
-			# ANIM-R4 C6a: a SEND IT where both sides land hits (fights and nudges tried until
-			# the preview has the operative hitting the enemy and the enemy hitting back): the
-			# operative's land in full, a gap, then the enemy's.
-			var found := false
-			for s in DEMO_BLOCK_SEEDS:
-				for k in DEMO_NUDGE_TRIES:
-					if _preview_hits(enemy) and _enemy_hits_player():
-						found = true
-						break
-					_scene.nudge_wheel(&"player", 1)
-				if found:
-					break
-				_scene.start_fight(SCENE_ENEMY, SCENE_SEED + s + 1)
-				_scene.skip_motion()
-				enemy = _scene.engine.state().enemies[0].id
-			_scene.skip_motion()
-			await get_tree().process_frame
-			_scene.end_turn()
-		"send_block":
-			# ANIM-R3: a SEND IT where the enemy's hit reaches the operative and is soaked whole
-			# (lab only: a fight whose enemy lands a hit, the operative given the guard for it):
-			# the red projectile, 0 with a shield where it struck, ALL BLOCKED on impact.
-			for s in DEMO_BLOCK_SEEDS:
-				if _enemy_hits_player():
-					break
-				_scene.start_fight(SCENE_ENEMY, SCENE_SEED + s + 1)
-				_scene.skip_motion()
-			_scene.engine.state().player.block = DEMO_BLOCK
-			_scene._refresh(_scene.engine.state())
-			_scene.skip_motion()
-			await get_tree().process_frame
-			_scene.end_turn()
-		"play":
-			# ANIM-R5: the first hand card that plays (card 0 may want RAM or a target it lacks).
-			var n: int = _scene.engine.state().hand.size()
-			for i in n:
-				_scene.select_card(i)
-				if _scene.selecting >= 0:
-					_scene.confirm_selection()
-				if _scene.engine.state().hand.size() < n:
-					break
-				_scene.cancel_selection()
-		"exhaust":
-			var cap: Dictionary = _scene._card_copy(0)
-			_scene.fx_layer.play_card(cap["copy"], cap["rect"], float(cap["rot"]), ev.global_center(), true)
-		"deal":
-			_scene._deal_hand(0)
-		"aim", "drag", "cancel":
-			var i := _multi_target_card()
-			if what == "drag":
-				_scene._dragging = true
-			_scene._begin_targeting(i, CardTargeting.options(_scene.engine.resolver, _scene.engine.state(), i))
-			if what == "aim":
-				_aim_frame = 0
-				var picked: ZineCard = _scene._card_node(i)
-				if picked != null:
-					Motion.pop(picked, &"card_pickup")
-			elif what == "drag":
-				var cap: Dictionary = _scene._card_copy(i)
-				if is_instance_valid(_drag_ghost):
-					_drag_ghost.queue_free()
-				_drag_ghost = DragGhost.new(cap["copy"])
-				_drag_ghost.position = DRAG_FROM
-				_scene.add_child(_drag_ghost)
-				_drag_frame = 0
-			else:
-				_scene._cancel_drag(i, CANCEL_AT)
-		"numbers":
-			# ANIM-R4 C6e: a real SEND IT (the ANIM-R2 demo played made-up beats over the live
-			# fight, so its tag read "NULL · half power" while a 14 flew). The operative's hits
-			# pierce (its ring), so the guarded hit is the enemy's: fights tried until the enemy
-			# hits the operative, who is given a block of a third of that hit (lab only), and the
-			# forecast refreshed, so the tag says what then happens: the raw hit rides, meets
-			# the guard where it strikes (sword - shield = through) and the rest pops and travels.
-			var pl: StringName = _scene.engine.state().player.id
-			for s in DEMO_BLOCK_SEEDS:
-				var raw := _preview_raw_hit(pl)
-				if raw > 1:
-					_scene.engine.state().player.block = maxi(1, raw / DEMO_GUARD_SHARE)
-					if _preview_guarded(pl):
-						break
-					_scene.engine.state().player.block = 0
-				_scene.start_fight(SCENE_ENEMY, SCENE_SEED + s + 1)
-				_scene.skip_motion()
-				pl = _scene.engine.state().player.id
-			_scene._refresh(_scene.engine.state())
-			_scene.skip_motion()
-			await get_tree().process_frame
-			_scene.end_turn()
-		"enter":
-			ev.play_enter()
-		"refuse_sat":
-			# W0 ARTFIX: a docked drone aimed at, its move refused: the ring shakes, the drone flashes red.
-			var st: CombatState = _scene.engine.state()
-			if st.drones.is_empty():
-				var d := EffectInterpreter.make_combatant(_scene.engine.content(LAB_DRONE) as EnemyData, &"lab_drone", true)
-				d.is_player = true
-				d.host_id = st.player.id
-				d.dock_slot = 1
-				st.drones.append(d)
-			_scene._player_view.targeted_satellite = st.drones[0].id
-			_scene._refresh(st)
-			await get_tree().process_frame
-			_scene._player_view.play_satellite_refusal()
-		"refuse":
-			_scene.engine.state().ram = 0
-			_scene._refresh(_scene.engine.state())
-			# ANIM-R4 C6h: the lab set RAM to 0; that is no spend (no "-N RAM" float before the refusal).
-			_scene.ram_note.finish_motion()
-			_scene.select_card(0)
-			_scene.respin()
-		"break":
-			_scene.demo_break(enemy)
-		"shatter":
-			_scene.fx_layer.glass(ev.global_center(), ev.hub_radius(), ev.wheel_color)
-		"victory":
-			_scene._victory_flash()
-			_scene._end_beat(CombatState.Outcome.VICTORY)
-		"rewind":
-			_scene.nudge_wheel(&"player", 1)
-			_scene.nudge_wheel(&"player", 1)
-			_scene.skip_motion()
-			_scene._player_view.stop_motion()
-			_scene.rewind()
-		"ram":
-			_scene.ram_note.hold(0)
-			_scene.ram_note.play_refill()
-		"ram_spend":
-			_scene.ram_note.float_spend(DEMO_RAM_SPEND)
-		"perfect":
-			_scene._perfect_feedback(_scene._player_view)
-		"boss_phase":
-			_scene._boss_phase_feedback(_scene.engine.state())
-		"phase_burst":
-			# ART-0 E: the burst a boss's phase plays on its wheel (the demo fight has no boss
-			# in a later phase, so it plays on the enemy's wheel as _boss_phase_feedback does).
-			_scene.fx_layer.wheel_burst(ev.global_center(), ev.disc_radius(), CombatFxLayer.BURST_PHASE, Palette.CORP_SOLACE)
-		"play_fx":
-			var cap: Dictionary = _scene._card_copy(0)
-			_scene.fx_layer.play_card(cap["copy"], cap["rect"], float(cap["rot"]), ev.global_center(), false)
-		"beat_block", "beat_heal", "beat_status", "beat_hit":
-			# ANIM-R5: a beat as a SEND IT plays it (the scene's own _play_beat): the operative's
-			# guard, a heal, a status landing on the enemy's slice, a PERFECT hit riding to it.
-			var s: CombatState = _scene.engine.state()
-			var pl: StringName = s.player.id
-			var b := _beat(what.trim_prefix("beat_"), pl, pl if what in ["beat_block", "beat_heal"] else enemy)
-			if what == "beat_heal":
-				b["hp_after"] = s.player.hp
-			elif what == "beat_hit":
-				b["hp_after"] = maxi(0, s.get_combatant(enemy).hp - DEMO_BEAT_AMOUNT)
-				b["source_tier"] = RC.PrecisionTier.PERFECT
-			# The replay's own snapshot of each wheel (a status lands on the shown slice).
-			for id in [pl, enemy]:
-				var view: WheelView = _scene._view_of(id)
-				if view != null:
-					view.shown_state = s.get_combatant(id).duplicate_state()
-			_scene._play_beat(b, s, s)
-		"fx_hit", "fx_crit", "fx_blocked", "fx_block", "fx_shield", "fx_heal", "fx_evade", "fx_corrupt", "fx_corrupt_tick":
-			_fx_beat(what, enemy)
-		_:
-			_fx_call(what, ev)
-
-
-## ART-2 2C: an effect a beat plays, as a SEND IT plays it (the scene's own _play_beat and
-## CombatBeatFx): a hit (crit, blocked), the operative's block / shield / heal, an evaded
-## hit, CORRUPTED put on the enemy's slice and its tick.
-func _fx_beat(what: String, enemy: StringName) -> void:
-	var s: CombatState = _scene.engine.state()
-	var pl: StringName = s.player.id
-	var mine := what in ["fx_block", "fx_shield", "fx_heal"]
-	var b := _beat("block" if mine and what != "fx_heal" else ("heal" if what == "fx_heal" else ("status" if what == "fx_corrupt" else "damage")),
-		pl, pl if mine else enemy)
-	match what:
-		"fx_shield":
-			b["kind"] = "shield"
-		"fx_heal":
-			b["hp_after"] = s.player.hp
-		"fx_evade":
-			b["kind"] = "evaded"
-			b["source"] = enemy
-			b["target"] = pl
-		"fx_corrupt_tick":
-			b["kind"] = "corrupted"
-			b["hp_after"] = maxi(0, s.get_combatant(enemy).hp - DEMO_BEAT_AMOUNT)
-		"fx_hit", "fx_crit", "fx_blocked":
-			b["hp_after"] = maxi(0, s.get_combatant(enemy).hp - DEMO_BEAT_AMOUNT)
-			b["crit"] = what == "fx_crit"
-			if what == "fx_blocked":
-				b["blocked"] = DEMO_BEAT_AMOUNT
-				b["raw"] = DEMO_BEAT_AMOUNT * 2
-	for id in [pl, enemy]:
-		var view: WheelView = _scene._view_of(id)
-		if view != null:
-			view.shown_state = s.get_combatant(id).duplicate_state()
-	_scene._play_beat(b, s, s)
-
-
-## ART-2 2C: an effect the FX layer plays from a scene call (a drone, the defeat, a phase, a
-## respin, a resisted nudge, RAM gain, a label, a trigger, the Heat city) on the live fight.
-func _fx_call(what: String, ev: WheelView) -> void:
-	var fx: CombatFxLayer = _scene.fx_layer
-	var pv: WheelView = _scene._player_view
-	match what:
-		"fx_drone":
-			fx.drone_deploy(pv.global_center() + Vector2(pv.disc_radius() * 1.1, -pv.disc_radius() * 0.6), pv.global_center(), Palette.SLICE_TROJAN)
-		"fx_drone_attack":
-			fx.drone_attack(pv.global_center() + Vector2(pv.disc_radius() * 1.1, -pv.disc_radius() * 0.6), Palette.SLICE_TROJAN)
-		"fx_drone_down":
-			fx.drone_destroyed(ev.global_center() + Vector2(-ev.disc_radius() * 1.1, -ev.disc_radius() * 0.6), Palette.SLICE_TROJAN)
-		"fx_defeat":
-			fx.shards(ev.slice_pieces(), tr("DELETED"))
-			ev.play_break()
-		"fx_phase":
-			fx.wheel_burst(ev.global_center(), ev.disc_radius(), CombatFxLayer.BURST_PHASE, Palette.CORP_SOLACE, ev.hp_ring_spot())
-			fx.temp_label(ev.global_center(), tr("PHASE %d") % 2, Palette.RESIST_GOLD)
-		"fx_respin":
-			fx.respin_bits(CombatBeatFx.ram_pips(_scene.ram_note, 0, DEMO_RAM_SPEND), pv.global_center(), tr("RESPIN"))
-		"fx_resist":
-			fx.nudge_resist(ev.pointer_spot(0), tr("RESIST"))
-		"fx_ram":
-			fx.ram_gain(Vector2(_scene.get_global_rect().get_center().x, _scene.get_global_rect().position.y), CombatBeatFx.ram_pips(_scene.ram_note, 0, DEMO_RAM_SPEND))
-		"fx_label":
-			fx.temp_label(ev.global_center(), tr("SANDBOXED"), Palette.GAIN)
-		"fx_daemon":
-			fx.trigger_fx(_scene.daemon_row.get_global_rect().get_center(), pv.global_center(), Palette.NEON_VIOLET, &"daemon_trigger")
-		"fx_firmware":
-			fx.trigger_fx(pv.global_center() + Vector2(0, pv.hub_radius() * 0.5), pv.slot_spot(0), Palette.RESIST_GOLD, &"firmware_trigger")
-		"fx_heat":
-			_scene.heat_city.set_band(DEMO_HEAT_BAND, ev.global_center())
-		"fx_glitch":
-			_scene.heat_city.set_band(DEMO_HEAT_BAND, ev.global_center())
-			_scene.heat_glitch.force_on = true
-			_scene.heat_glitch.set_band(DEMO_HEAT_BAND, _scene._hunting_corp_color())
-
-
-
-## ANIM-R5: a resolve beat of `kind` from `source` to `target` with every key a SEND IT's
-## beat carries (ResolveBeats), for the scene's own _play_beat.
-func _beat(kind: String, source: StringName, target: StringName) -> Dictionary:
-	return {"kind": "block" if kind == "block" else ("heal" if kind == "heal" else ("status" if kind == "status" else "damage")),
-		"event_index": 0, "phase": "resolve", "pass": "", "source": source, "pointer_index": 0, "target": target,
-		"amount": DEMO_BEAT_AMOUNT, "crit": false, "hp_after": -1, "slot": 0, "status": RC.Status.CORRUPTED, "tier": -1,
-		"soaked": 0, "host": &"", "source_slot": 0, "source_tier": -1, "raw": DEMO_BEAT_AMOUNT, "blocked": 0, "shielded": 0,
-		"side": "player", "wheel_source": true}
-
-
-## True when SEND IT would have the enemy hit the operative now (the engine's own preview).
-func _enemy_hits_player() -> bool:
-	var result: CombatResult = _scene.engine.preview_end_turn()
-	if result == null:
-		return false
-	for e in result.events:
-		if String(e.get("type", "")) == "damage" and StringName(String(e.get("target", ""))) == _scene.engine.state().player.id:
-			return true
-	return false
-
-
-## The biggest raw hit SEND IT would land on `enemy` (any combatant) now that a guard can
-## meet (no pierce; 0 when none), from the preview.
-func _preview_raw_hit(enemy: StringName) -> int:
-	var best := 0
-	for e in _scene.engine.preview_end_turn().events:
-		if String(e.get("type", "")) == "damage" and StringName(String(e.get("target", ""))) == enemy and not bool(e.get("pierce", false)):
-			best = maxi(best, int(e.get("amount", 0)))
-	return best
-
-
-## True when SEND IT would land a hit on `enemy` (any combatant) that its guard partly
-## takes (the preview).
-func _preview_guarded(enemy: StringName) -> bool:
-	for e in _scene.engine.preview_end_turn().events:
-		if String(e.get("type", "")) == "damage" and StringName(String(e.get("target", ""))) == enemy and int(e.get("blocked", 0)) + int(e.get("shielded", 0)) > 0 and int(e.get("hp_damage", 0)) > 0:
-			return true
-	return false
-
-
-## True when SEND IT would take HP off `enemy` now (the engine's own preview).
-func _preview_hits(enemy: StringName) -> bool:
-	for e in _scene.engine.preview_end_turn().events:
-		if String(e.get("type", "")) == "damage" and StringName(String(e.get("target", ""))) == enemy and int(e.get("hp_damage", 0)) > 0:
-			return true
-	return false
-
-
-## The first hand card with several legal targets (else card 0).
-func _multi_target_card() -> int:
-	var s: CombatState = _scene.engine.state()
-	for i in s.hand.size():
-		if CardTargeting.options(_scene.engine.resolver, s, i).size() > 1:
-			return i
-	return 0
 
 
 # --- Controls ---------------------------------------------------------------------------

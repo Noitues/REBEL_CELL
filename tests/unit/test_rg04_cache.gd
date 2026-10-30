@@ -3,7 +3,7 @@ extends GutTest
 ## configured range (reward scale applied) and queues a card offer on the rewards stream; the same seed pays the
 ## same; the puzzle switch cannot turn a puzzle on while none is vetted; the payout page is the existing REWARD page.
 
-var _resolver: CombatResolver
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _corp: CorporationData
@@ -81,9 +81,9 @@ func test_entering_pays_cycles_in_range_and_offers_cards_and_the_same_seed_pays_
 
 func test_taking_the_card_adds_it_and_returns_to_the_map() -> void:
 	var s := _session()
-	var deck := s.run.operative.deck.size()
+	var deck := s.run.operative.waves_deck.size()
 	s.choose_reward(0)
-	assert_eq(s.run.operative.deck.size(), deck + 1, "taking the card adds it")
+	assert_eq(s.run.operative.waves_deck.size(), deck + 1, "taking the card adds it to the Waves deck")
 	assert_eq(s.run.phase, RunState.Phase.MAP)
 
 

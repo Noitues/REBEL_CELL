@@ -19,14 +19,12 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.combat_model = &"waves"
 	CityBakeCache.shutdown()
 	_asked.clear()
 	SignalBus.scene_change_requested.connect(_on_scene_asked)
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	SignalBus.scene_change_requested.disconnect(_on_scene_asked)
 	CityBakeCache.shutdown()
 	AudioDirector.muted = false
@@ -60,7 +58,7 @@ func test_a_waves_netrun_fight_plays_on_the_waves_scene_and_returns() -> void:
 	await get_tree().process_frame
 	var s := RunManager.netrun
 	assert_not_null(s)
-	assert_true(s.is_waves(), "RunManager launches Waves netruns (combat_model waves)")
+	assert_true(s.is_waves(), "RunManager launches Waves netruns ")
 	var box: Control = netrun_page.find_child("WavesRouteBox", true, false)
 	assert_not_null(box, "the route window carries the Waves notes")
 	assert_not_null(box.find_child("FinalRack", true, false), "the final Rack's danger label, from launch")

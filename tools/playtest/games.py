@@ -23,15 +23,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATES = ROOT / "docs" / "process" / "templates"
 
-DEFAULT_GAME = "main"
+# v2 port S10: on branch game-v2 the wheel game is deleted (its profile read deleted tools: tools/agent/replay_audit.gd,
+# the wheel routes), so v2 is the only game here and the default. `V1_GAME` names the old game for the code paths that
+# still tell them apart (main keeps its own copy of this file with both games).
+V1_GAME = "main"
+DEFAULT_GAME = "v2"
 GAMES: dict[str, dict] = {
-    "main": {
-        "label": "main (wheel game)",
-        "build_name": "main",
-        "route_prefix": "",
-        "template": "CLAUDE_PLAYTEST_FEEDBACK.md",
-        "game_args": [],
-    },
     "v2": {
         "label": "game v2 (Shifting Waves, Tide raids)",
         "build_name": "game-v2",

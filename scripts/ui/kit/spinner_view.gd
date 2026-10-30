@@ -84,8 +84,6 @@ const WHEEL_CENTRE := Vector2(335, 220)
 const CORE_PAD_PX: int = 44
 
 ## B5: the combat's own wheel in the loadout's SPINNER tab (null: the drawn wheel of the Mainframe's pickers).
-var d4: WheelView = null
-var _d4_combatant: CombatantState = null
 var _rows: VBoxContainer = null
 ## The pinned section under the scrolling rows (the loadout's sub-tick map).
 var _pinned: VBoxContainer = null
@@ -165,107 +163,8 @@ func _init(p_slices: Array[StringName], p_firmware: Array[StringName], p_lookup:
 		bottom.add_child(price_label)
 
 
-## B5 (review section c, round 44 `deck_viewer_spinner.png`): the loadout's SPINNER tab shows the combat's own D4
-## wheel (WheelView, `c` the operative's display combatant: LoadoutView.display_combatant) at combat size in a dimmed
-## pool of the city, and beside it the slices as glyph rows (read clockwise from the needle), then FIRMWARE // HUB.
-## The slot pads (details), the hub and inner ring pads (details, the Rank 3 swaps' drop targets) sit over the D4
-## wheel's own slices and plates. Call before the view enters the tree.
-func use_d4(c: CombatantState) -> void:
-	_d4_combatant = c
-	var crt := window as CrtWindow
-	window.custom_minimum_size = D4_WINDOW
-	window.position = Vector2((1280.0 - D4_WINDOW.x) * 0.5, minf(SubtitleStrip.top_below(50.0), CANVAS_BOTTOM - D4_WINDOW.y))
-	var row := HBoxContainer.new()
-	row.name = "D4Row"
-	row.add_theme_constant_override(&"separation", UiTheme.SP_L)
-	var at := _wheel.get_index()
-	window.body.remove_child(_wheel)
-	window.body.add_child(row)
-	window.body.move_child(row, at)
-	row.add_child(_wheel)
-	_wheel.custom_minimum_size = D4_POOL
-	for pad in _pads:
-		pad.remove_theme_stylebox_override("focus")  # the theme's lime brackets over the D4 wheel's slice
-	d4 = WheelView.new()
-	d4.name = "D4Wheel"
-	d4.show_arrows = false
-	d4.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wheel.add_child(d4)
-	_wheel.move_child(d4, 0)
-	d4.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	d4.offset_top = -D4_WHEEL_GROW
-	d4.offset_bottom = D4_WHEEL_GROW
-	_rows = VBoxContainer.new()
-	_rows.name = "Rows"
-	_rows.custom_minimum_size.x = D4_ROWS_W
-	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rows.add_theme_constant_override(&"separation", UiTheme.SP_S)
-	# The rows scroll beside the pool when they outgrow it (big text, a ring class).
-	var rows_scroll := ScrollContainer.new()
-	rows_scroll.name = "RowsScroll"
-	rows_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rows_scroll.follow_focus = true
-	rows_scroll.custom_minimum_size = Vector2(D4_ROWS_W, D4_POOL.y - D4_MAP_H)
-	rows_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rows_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows_scroll.add_child(_rows)
-	var column := VBoxContainer.new()
-	column.name = "RowsColumn"
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(rows_scroll)
-	_pinned = VBoxContainer.new()
-	_pinned.name = "Pinned"
-	_pinned.custom_minimum_size.y = D4_MAP_H
-	column.add_child(_pinned)
-	row.add_child(column)
-	_rows_scroll = rows_scroll
-	_rows.add_child(_caption(tr("SLICES  //  read clockwise from the needle")))
-	_slice_rows = VBoxContainer.new()
-	_slice_rows.name = "SliceRows"
-	_rows.add_child(_slice_rows)
-	for i in slices.size():
-		if _d4_combatant != null and _d4_combatant.wheel.slot_size(i) <= 0:
-			continue  # N12b: an empty arc has no row
-		var s := _slice(i)
-		var type := s.slice_type if s != null else RC.SliceType.NULL
-		var words := tr(String(Codex.SLICE_TYPE_TEXT.get(type, ""))) if s != null else ""  # what the slice does (round 44)
-		_slice_rows.add_child(_glyph_row(CodexBook.atlas_glyph("Slices", {"slice": type}), Palette.slice_color(type), _slice_text(i), words))
-	_rows.add_child(_caption(tr("FIRMWARE  //  HUB")))
-	_core_rows = VBoxContainer.new()
-	_core_rows.name = "CoreRows"
-	_rows.add_child(_core_rows)
-	for i in firmware.size():
-		if firmware[i] == &"":
-			continue
-		var fw := lookup.get_content(firmware[i])
-		_core_rows.add_child(_glyph_row(CodexBook.atlas_glyph("Firmware", {"id": firmware[i]}), Palette.CELL_ACID,
-			"%s  //  %s" % [TextDb.t(fw, "display_name") if fw != null else String(firmware[i]), _slice_text(i)], _rule_line(fw)))
-	if crt != null:
-		crt.tag_label.text = ""
-
-
 ## The rows' scroll beside the pool on the D4 tab (null otherwise).
 var _rows_scroll: ScrollContainer = null
-
-
-## M14 12Q-MAIN (audit L35: at 1.6 / 2.0 the HP gauge and Close [Esc] were under the screen's foot): the
-## D4 window keeps to the canvas: the pool and the rows beside it give up the height the header and the
-## words take at big text (the wheel is drawn to the smaller pool, never under D4_POOL_MIN_H), and the
-## window stays centred.
-func _fit_d4_window() -> void:
-	if d4 == null or not is_inside_tree():
-		return
-	var view := get_viewport_rect().size
-	var top := minf(SubtitleStrip.top_below(50.0), CANVAS_BOTTOM - D4_WINDOW.y)
-	var over := top + window.get_combined_minimum_size().y - CANVAS_BOTTOM
-	if over > 0.0:
-		var h := maxf(D4_POOL_MIN_H, _wheel.custom_minimum_size.y - over)
-		_wheel.custom_minimum_size.y = h
-		if _rows_scroll != null:
-			_rows_scroll.custom_minimum_size.y = h - D4_MAP_H
-		window.custom_minimum_size.y = maxf(0.0, window.custom_minimum_size.y - over)
-	window.size = window.get_combined_minimum_size()
-	window.position = Vector2(maxf(0.0, (view.x - window.size.x) * 0.5), maxf(0.0, minf(top, CANVAS_BOTTOM - window.size.y)))
 
 
 ## What a part does in one line: its Codex description past its name line ("" when none).
@@ -339,14 +238,9 @@ func _ready() -> void:
 	# Modal for keys and the pad (H20); inside the loadout view, the loadout view holds.
 	if not (get_parent() is LoadoutView):
 		UiFocus.hold(self)
-	if d4 != null:
-		d4.show_combatant(_d4_combatant, [], [], lookup)
-		d4.resized.connect(_place_pads)
 	Settings.hints_changed.connect(_relabel)
 	_relabel()
 	_place_pads.call_deferred()
-	if d4 != null:
-		_fit_d4_window.call_deferred()
 	if not _pads.is_empty():
 		_pads[0].grab_focus.call_deferred()
 	else:
@@ -420,8 +314,7 @@ func set_core(p_hub: HubCoreData, p_ring: Array[RingSegmentData]) -> void:
 		pad.name = "HubPad" if part is HubCoreData else "RingPad%d" % (k - (1 if hub != null else 0))
 		pad.custom_minimum_size = Vector2(CORE_PAD_PX, CORE_PAD_PX)
 		pad.size = Vector2(CORE_PAD_PX, CORE_PAD_PX)
-		if d4 == null:
-			pad.add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # the drawn wheel lights its own focus
+		pad.add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # the drawn wheel lights its own focus
 		pad.tooltip_text = UiTip.fold(Codex.describe(part))
 		pad.pressed.connect(func() -> void: open_part(part))
 		pad.focus_entered.connect(_wheel.queue_redraw)
@@ -459,7 +352,7 @@ const SIDE_INSET := 2.0
 ## Adds `control` to the column right of the wheel.
 ## The side column's x in the wheel area: SIDE_X, or on the D4 tab the pool's right edge less its width.
 func side_x() -> float:
-	return _wheel.custom_minimum_size.x - side_w - SIDE_GAP if d4 != null else SIDE_X
+	return SIDE_X
 
 
 func add_side(control: Control) -> void:
@@ -518,8 +411,6 @@ func fit_side() -> void:
 	var holder: Control = scroll if scroll != null else _side
 	holder.position.x = side_x()
 	holder.size.x = w
-	if d4 != null:
-		d4.offset_right = -maxf(0.0, w - SIDE_W)
 
 
 ## Slot `k`'s pad (null when there is no such slot).
@@ -586,9 +477,6 @@ func _angle(i: int) -> float:
 
 
 func _place_pads() -> void:
-	if d4 != null:
-		_place_d4_pads()
-		return
 	for i in _pads.size():
 		_pads[i].position = _centre() + Vector2(cos(_angle(i)), sin(_angle(i))) * SLOT_PAD_RADIUS - Vector2(SLOT_PAD_HALF_PX, SLOT_PAD_HALF_PX)
 	var k0 := 0
@@ -598,30 +486,6 @@ func _place_pads() -> void:
 	for k in range(k0, _core_pads.size()):
 		var a := _ring_angle(k - k0)
 		_core_pads[k].position = _centre() + Vector2(cos(a), sin(a)) * (RING_INNER + RING_OUTER) * 0.5 - _core_pads[k].size * 0.5
-
-
-## B5: the pads over the D4 wheel: a slot pad on each slice (WheelView.slot_spot), the hub's at the centre, an inner
-## ring pad on each segment plate (where WheelView draws it: RING_PLATE_R at the segment's angle).
-func _place_d4_pads() -> void:
-	if not d4.is_inside_tree() or d4.combatant == null:
-		return
-	var origin := _wheel.global_position
-	for i in _pads.size():
-		_pads[i].custom_minimum_size = Vector2.ONE * D4_PAD
-		_pads[i].size = Vector2.ONE * D4_PAD
-		_pads[i].position = d4.slot_spot(i) - origin - _pads[i].size * 0.5
-	var k0 := 0
-	if hub != null and not _core_pads.is_empty():
-		_core_pads[0].position = d4.global_center() - origin - _core_pads[0].size * 0.5
-		k0 = 1
-	var irot := d4.shown_inner_rotation()
-	for k in range(k0, _core_pads.size()):
-		var seg := k - k0
-		var deg := fposmod((irot - seg * float(RC.TICKS) / float(RC.RING_SEGMENTS)) * WheelView.DEG_PER_TICK, 360.0)
-		var at := WheelFace.at(d4.global_center(), d4.art_scale(), WheelView.RING_PLATE_R, deg)
-		_core_pads[k].custom_minimum_size = Vector2.ONE * D4_RING_PAD
-		_core_pads[k].size = Vector2.ONE * D4_RING_PAD
-		_core_pads[k].position = at - origin - _core_pads[k].size * 0.5
 
 
 ## Middle angle of inner ring segment `k` (the segments share the circle evenly).
@@ -661,12 +525,6 @@ func close() -> void:
 
 
 func _draw_wheel() -> void:
-	if d4 != null:
-		# B5: the D4 wheel draws itself; under it the dimmed pool the window opens onto, its edge in the accent.
-		var r := Rect2(Vector2.ZERO, _wheel.size)
-		_wheel.draw_rect(r, D4_POOL_DIM)
-		_wheel.draw_rect(r.grow(-0.5), Color(PaletteSkins.chrome(Palette.CELL_PINK), 0.35), false, 1.0)
-		return
 	var c := _centre()
 	var n := slices.size()
 	var r0 := 100.0

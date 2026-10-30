@@ -94,7 +94,6 @@ func _mount(path: String) -> Control:
 
 ## A Router fight on the Waves page of a Solace v2 campaign.
 func _fight_page() -> WavesScene:
-	RunManager.combat_model = &"waves"
 	RunManager.focus_corp_override = &"solace"
 	RunManager.new_campaign(1, &"solace")
 	var netrun_page: Control = await _mount(NETRUN)
@@ -146,7 +145,6 @@ func _click(at: Vector2) -> void:
 
 
 func _end_fight() -> void:
-	RunManager.combat_model = &""
 	RunManager.focus_corp_override = &""
 
 
@@ -349,7 +347,6 @@ func test_continue_after_a_waves_fight_and_the_loot_rows_take_a_real_click() -> 
 
 
 func test_a_netrun_that_meets_a_queued_tide_raid_shows_a_page_not_a_blank_panel() -> void:
-	RunManager.combat_model = &"waves"
 	RunManager.focus_corp_override = &"solace"
 	RunManager.new_campaign(1, &"solace")
 	var c := RunManager.campaign

@@ -31,8 +31,6 @@ var banked_schematics: int = 0
 ## Defense assets found this run: safe once a Rack banks them.
 var banked_assets: Array[StringName] = []
 var unbanked_assets: Array[StringName] = []
-## Live combat, serialised (CombatSession.to_dict()); empty when not fighting.
-var combat: Dictionary = {}
 ## Queue of offers: {"kind": "card"|"firmware"|"daemon", "options": [ids]}.
 var pending_rewards: Array[Dictionary] = []
 var event_id: StringName = &""
@@ -112,7 +110,7 @@ func _raw_dict() -> Dictionary:
 		"current_node_id": String(current_node_id), "visited": _strings(visited),
 		"phase": phase, "outcome": outcome,
 		"banked_schematics": banked_schematics, "banked_assets": _strings(banked_assets),
-		"unbanked_assets": _strings(unbanked_assets), "combat": combat.duplicate(true),
+		"unbanked_assets": _strings(unbanked_assets),
 		"pending_rewards": rewards, "event_id": String(event_id), "shop": shop.duplicate(true),
 		"combats_won": combats_won, "normal_fights_started": normal_fights_started, "elites_defeated": elites_defeated, "racks_captured": racks_captured, "patrol": patrol,
 		"null_resolved": null_resolved, "card_removals": card_removals,
@@ -165,7 +163,6 @@ static func from_dict(d: Dictionary) -> RunState:
 	r.banked_schematics = int(d.get("banked_schematics", 0))
 	r.banked_assets = _names(d.get("banked_assets", []))
 	r.unbanked_assets = _names(d.get("unbanked_assets", []))
-	r.combat = d.get("combat", {}).duplicate(true)
 	for rd in d.get("pending_rewards", []):
 		r.pending_rewards.append(rd.duplicate(true))
 	r.event_id = StringName(String(d.get("event_id", "")))

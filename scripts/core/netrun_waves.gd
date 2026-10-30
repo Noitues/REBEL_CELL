@@ -5,7 +5,6 @@ extends RefCounted
 ## flag per Router by the Heat band share, the final Rack's fixed fight seed and its danger label), the fight node kind,
 ## and the Waves-shaped reward / shop pools. RefCounted, no Node use (rule 1); RNG only from passed-in streams.
 
-const MODEL_WHEEL := &"wheel"
 const MODEL_WAVES := &"waves"
 ## Waves node kinds (WavesConfigData.NODE_IDS).
 const KIND_ROUTER := &"router"

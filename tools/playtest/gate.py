@@ -130,7 +130,8 @@ def seeds_for(mode: str, seeds: str) -> str:
 
 def state_runs(profile: dict, llm_sweep: bool) -> list[str]:
     """The state sweeps this profile runs: the free 'heuristic' one, plus 'llm' only when `llm_sweep` (opt-in, every profile)."""
-    if profile["state"] == "none":
+    # v2 port S10: the state sweep drove the wheel campaign agent (state_agent.py / tools/agent), deleted with the wheel.
+    if profile["state"] == "none" or not (TOOLS / "state_agent.py").exists():
         return []
     return ["heuristic", "llm"] if llm_sweep else ["heuristic"]
 

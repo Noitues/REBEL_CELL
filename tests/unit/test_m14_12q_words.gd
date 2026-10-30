@@ -1,5 +1,5 @@
 extends GutTest
-## M14 12Q-WORDS (DECISIONS "M14 12Q-WORDS"; QA matrix audit docs/handoff/m14_12q/qa_matrix_audit.md):
+## M14 12Q-WORDS (DECISIONS "M14 12Q-WORDS"; QA matrix audit docs/handoff/m14_12q/qa_matrix_audit.md): (v2 port S10: the fight-scene items L40, L61 and the fight banner/address are removed with the wheel scene.)
 ## L40 the fight's subtitle box pages by its room (the outcome's line whole at 1.0 / 1.6 / 2.0);
 ## L41 the campaign end's DISPATCH band holds two lines; L48 VOICE ONLY // NO FEED stands whole in
 ## its feed; L54 the route key wraps instead of being scaled down; L59 a terminal window's glass
@@ -9,12 +9,10 @@ extends GutTest
 
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const HQ := "res://scenes/hq/hq_scene.tscn"
-const COMBAT := preload("res://scripts/ui/combat_scene.gd")
 const NETRUN_SCRIPT := preload("res://scripts/ui/netrun_scene.gd")
 const SCREEN := Rect2(0, 0, 1280, 720)
 const SCALES: Array[float] = [1.0, 1.6, 2.0]
 ## The won fight's operative line (the audit's "Perfect. Tell the board the …").
-const VICTORY_LINE := "Perfect. Tell the board the invoice is in the mail."
 
 var _scale: float = 1.0
 var _reduce: bool = false
@@ -73,24 +71,6 @@ func _netrun(scale: float) -> Control:
 	return scene
 
 
-## A won fight, its outcome landed (the review pack's combat_victory).
-func _won_fight(scale: float) -> Control:
-	var scene := await _netrun(scale)
-	scene.enter_node(RunManager.netrun.available_nodes()[0])
-	await _frames(5)
-	var combat: Control = scene.combat_scene
-	assert_not_null(combat, "x%.1f: a fight" % scale)
-	scene._demo_combat_end("win")
-	for i in 300:
-		await get_tree().process_frame
-		if not is_instance_valid(combat) or combat.engine.state().outcome != CombatState.Outcome.NONE:
-			break
-	await _frames(2)
-	combat.skip_motion()
-	await _frames(5)
-	return combat
-
-
 ## The WCAG relative luminance (sRGB channels linearised).
 static func _lum(c: Color) -> float:
 	var l := c.srgb_to_linear()
@@ -111,41 +91,6 @@ static func _on_steps(px: int, scale: float) -> bool:
 
 
 # --- L40 / L61: the fight's subtitle box and OURS NOW -------------------------------------------
-
-func test_the_fight_box_pages_by_its_room_and_ours_now_stands_clear_of_it() -> void:
-	for scale in TestScope.scales([1.0, 1.6]):
-		var combat := await _won_fight(scale)
-		var dock: Rect2 = combat._subtitle_dock
-		assert_true(dock.has_area(), "x%.1f: the box's rect is kept" % scale)
-		assert_eq(Dialogue.dock_lines, maxi(COMBAT.SUBTITLE_LINES, Dialogue.page_lines_in(dock)), "x%.1f: pages hold the box's room" % scale)
-		assert_gte(Dialogue.dock_lines, COMBAT.SUBTITLE_LINES, "x%.1f: never fewer lines than before" % scale)
-		# The won fight's operative line, in this box: one page, whole, and inside the box.
-		Dialogue.clear()
-		Dialogue.say(RC.Voice.STREET_MERC, VICTORY_LINE, 0.0, &"", true, "", &"breaker")
-		Dialogue.finish_typing()
-		await _frames(2)
-		var shown := Dialogue.text_label.get_parsed_text()
-		assert_false(shown.ends_with(Dialogue.CONTINUED_MARK), "x%.1f: the line is not cut to a next page: '%s'" % [scale, shown])
-		assert_eq(Dialogue.current_text(), VICTORY_LINE, "x%.1f: the whole line on one page" % scale)
-		assert_lte(Dialogue._page_height(VICTORY_LINE), Dialogue._dock_text_room() + 0.5, "x%.1f: the page fits the box" % scale)
-		# OURS NOW (the won backdrop's pencil) is clear of the box.
-		var ours: GreasePencilWord = combat.arena_backdrop.ours_now()
-		if ours.visible:
-			assert_false(ours.global_rect().intersects(dock), "x%.1f: OURS NOW clear of the subtitle box: %s vs %s" % [scale, ours.global_rect(), dock])
-		_holder.queue_free()
-		await _frames(3)
-
-
-func test_page_lines_in_counts_the_lines_under_the_name_row() -> void:
-	for scale in TestScope.scales(SCALES):
-		Settings.set_text_scale(scale)
-		var h := (COMBAT.SUBTITLE_CHROME_PX + COMBAT.SUBTITLE_LINES * COMBAT.SUBTITLE_LINE_PX) * scale
-		var n := Dialogue.page_lines_in(Rect2(0, 0, 300, h))
-		var line := UiTheme.line_px(Palette.mono(), roundi(Dialogue.TEXT_FONT_SIZE * scale))
-		assert_gte(n, COMBAT.SUBTITLE_LINES, "x%.1f: at least the box's nominal lines" % scale)
-		assert_lte(n * line, h - Dialogue.BAR_PADDING, "x%.1f: the lines fit the box under its padding" % scale)
-	assert_eq(Dialogue.page_lines_in(Rect2(0, 0, 300, 4)), 1, "at least one line")
-
 
 # --- L41: the campaign end's DISPATCH band -------------------------------------------------------
 
@@ -271,28 +216,3 @@ func test_paper_and_manila_soft_ink_read_at_four_and_a_half_to_one() -> void:
 	assert_false(src.contains("Palette.INK.lerp(Palette.PAPER, 0.42)"), "the sub line uses the token")
 	assert_false(src.contains("Palette.INK.lerp(Palette.PAPER, 0.5)"), "the footer uses the token")
 
-
-func test_saved_connecting_and_the_fight_banner_are_on_the_type_scale() -> void:
-	for scale in TestScope.scales(SCALES):
-		Settings.set_text_scale(scale)
-		assert_true(_on_steps(UiTheme.font_px(Fx.SAVED_FONT), scale), "x%.1f: SAVED" % scale)
-		assert_true(_on_steps(UiTheme.font_px(Fx.CONNECT_FONT), scale), "x%.1f: CONNECTING" % scale)
-		assert_gte(UiTheme.font_px(Fx.SAVED_FONT), 20, "x%.1f: SAVED never smaller than before" % scale)
-		var title: int = COMBAT.banner_title_px()
-		assert_true(_on_steps(title, scale), "x%.1f: the banner title (%d px) on the type scale" % [scale, title])
-		assert_lte(title, COMBAT.BANNER_TITLE_MAX_PX, "x%.1f: never past its cap" % scale)
-		assert_gte(title, 20, "x%.1f: never smaller than at 1.0 before" % scale)
-		for step in COMBAT.ADDRESS_STEPS:
-			assert_gte(UiTheme.font_px(step), roundi(UiTheme.CAPTION * scale), "x%.1f: the address never under the floor" % scale)
-
-
-func test_the_fight_address_keeps_the_outcome_word_and_the_floor() -> void:
-	for scale in TestScope.scales([1.6, 2.0]):
-		var combat := await _won_fight(scale)
-		var address := combat._address as Label
-		var fs := address.get_theme_font_size(&"font_size")
-		assert_gte(fs, roundi(UiTheme.CAPTION * scale), "x%.1f: the address at or over the floor (%d px)" % [scale, fs])
-		assert_true(_on_steps(fs, scale), "x%.1f: on the type scale" % scale)
-		assert_string_contains(address.text, combat._status.text, "x%.1f: the outcome's word stays" % scale)
-		_holder.queue_free()
-		await _frames(3)

@@ -205,8 +205,9 @@ func test_the_hq_step_lists_every_action_with_a_price_and_a_reason_when_it_canno
 	var c: CampaignState = env["c"]
 	var f := _open(env)
 	var acts := f.hq_actions([&"", "", false])
-	for k in ["patch", "repair", "clean", "cool", "install"]:
+	for k in ["patch", "repair", "clean", "install"]:
 		assert_false(_action(acts, k).is_empty(), "the %s action is listed" % k)
+	assert_true(_action(acts, "cool").is_empty(), "v2 port S10: COOL is cut from the HQ step")
 	assert_false(bool(_action(acts, "patch")["enabled"]), "HOME is full: no patch")
 	assert_ne(String(_action(acts, "patch")["why"]), "", "and it says why")
 	assert_false(bool(_action(acts, "repair")["enabled"]), "no district is DOWN")
@@ -227,14 +228,11 @@ func test_the_hq_step_lists_every_action_with_a_price_and_a_reason_when_it_canno
 	assert_eq(int(_action(acts, "patch")["points"]), 6)
 	assert_true(bool(_action(acts, "repair", ring[0])["enabled"]))
 	assert_eq(int(_action(acts, "repair", ring[0])["cost"]), SolaceTideRules.repair_cost(env["cfg"]))
-	assert_true(bool(_action(acts, "cool")["enabled"]))
-	assert_eq(int(_action(acts, "cool")["cost"]), SolaceTideRules.cool_price(SolaceTideCampaign.load_state(c, env["corp"], env["cfg"]), env["cfg"]))
 	# Too few Schematics: the price is shown, the action is off and the reason names the need.
 	c.schematics = SolaceTideRules.repair_cost(env["cfg"]) + 1
 	acts = f.hq_actions([ring[0], "", false])
 	assert_true(bool(_action(acts, "repair", ring[0])["picked"]))
-	assert_false(bool(_action(acts, "cool")["enabled"]), "a repair and a cool do not both fit")
-	assert_string_contains(String(_action(acts, "cool")["why"]), "Needs")
+	assert_false(bool(_action(acts, "clean")["enabled"]), "a repair and a clean do not both fit")
 	assert_eq(f.hq_total([ring[0], "", false]), SolaceTideRules.repair_cost(env["cfg"]))
 	# Every pick the screen can make is one the rules list as legal.
 	c.schematics = 300
@@ -304,7 +302,8 @@ func test_the_loss_warning_shows_at_a_margin_of_one() -> void:
 	var env := _campaign()
 	var f := _open(env)
 	var h := f.hud()
-	assert_eq(f.loss_margin(h), int(h["healthy"]) - int(h["infected"]) + 1)
+	# v2 port S10: the city falls at a fixed INFECTED count, so the margin is what is still missing.
+	assert_eq(f.loss_margin(h), SolaceTideRules.loss_margin(SolaceTideCampaign.load_state(env["c"], env["corp"], env["cfg"])))
 	assert_false(f.loss_warning() and int(h["infected"]) < int(h["healthy"]), "no warning while the city has room")
 	var near := {"infected": 5, "healthy": 5, "margin": 1}
 	assert_eq(f.loss_margin(near), 1, "the flow reads the margin from the HUD snapshot")
@@ -611,10 +610,10 @@ func test_the_hq_step_warns_a_raid_early_and_names_what_lifts_it() -> void:
 		ring.append(l)
 	ring.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	c.grid.site(ring[0])["condition"] = GridState.Condition.DOWN
-	# INFECTED equal to the healthy cards: the DOWN Site that falls at the next DECAY is the card that ends the city.
+	# v2 port S10: one INFECTED card short of the fixed loss count: the DOWN Site that falls at the next DECAY ends the city.
 	var st := SolaceTideCampaign.load_state(c, corp, cfg)
 	var ids: Array = []
-	for i in (st.deck.size() - st.wound_count()) - st.wound_count():
+	for i in (cfg.city_lost_infected_at - 1) - st.wound_count():
 		ids.append(&"t1_a")
 	SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids)
 	var f := _open(env)

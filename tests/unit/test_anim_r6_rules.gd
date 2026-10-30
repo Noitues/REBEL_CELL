@@ -342,7 +342,7 @@ func test_every_script_that_animates_registers_or_says_why_not() -> void:
 		if not p.contains("/motion"):
 			assert_true(style.contains("`%s`" % p.get_file().get_basename()), "STYLE_GUIDE 5.5 names %s" % p.get_file())
 	for p in ["res://scripts/ui/kit/mainframe_sign.gd", "res://scripts/ui/kit/hud_stats.gd", "res://scripts/ui/kit/hud_bar.gd", "res://scripts/ui/kit/drip_button.gd",
-			"res://scripts/ui/kit/zine_card.gd", "res://scripts/ui/wheel_view.gd", "res://scripts/ui/campaign_end/rubber_stamp.gd"]:
+			"res://scripts/ui/kit/zine_card.gd", "res://scripts/ui/campaign_end/rubber_stamp.gd"]:
 		assert_true(FileAccess.get_file_as_string(p).contains("MotionSkip.register_passive("), "%s's short motion joins the group" % p)
 
 
@@ -440,25 +440,6 @@ func test_the_subtitle_types_under_typings_one_cap() -> void:
 	var total := Dialogue.text_label.get_total_character_count()
 	assert_true(Dialogue.typing(), "the subtitle types")
 	assert_lte(Typing.seconds_for(total, &"dispatch_type"), cap + 0.0001, "the subtitle's page under the same cap")
-
-
-## ANIM-R6 D8: a hit's number that doesn't travel (number_to_hp off) takes no time in the
-## replay's settle or a death's lead, as it takes none in "arrive".
-func test_a_number_that_does_not_travel_takes_no_time_anywhere() -> void:
-	var combat: GDScript = load("res://scripts/ui/combat_scene.gd")
-	Motion.force_live = true
-	if Settings.reduce_effects:
-		Settings.set_reduce_effects(false)
-	var travel := Motion.delay_of(&"number_to_hp") + Motion.seconds(&"number_to_hp")
-	assert_gt(travel, 0.0, "the number travels")
-	var on: Dictionary = combat.beat_timing()
-	assert_almost_eq(float(on["settle"]), travel + Motion.seconds(&"hp_drain"), 0.0001, "on: settle counts the travel")
-	assert_almost_eq(float(on["arrive"]), travel, 0.0001, "and arrive")
-	_table_with_off(&"number_to_hp")
-	var off: Dictionary = combat.beat_timing()
-	assert_eq(float(off["arrive"]), 0.0, "off: no arrival time")
-	assert_almost_eq(float(off["settle"]), Motion.seconds(&"hp_drain"), 0.0001, "off: settle is the HP roll alone (it counted the travel)")
-	assert_almost_eq(combat.death_lead(), Motion.seconds(&"hp_drain") + Motion.delay_of(&"enemy_break"), 0.0001, "and the death's lead")
 
 
 ## ANIM-R6 D11: the system log strip (an Options switch, so a player may read it) writes no

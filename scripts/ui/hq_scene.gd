@@ -245,7 +245,6 @@ const DEMO_V2_FRAMES := 60
 
 func _demo_v2(kind: String) -> void:
 	RunManager.save_slot = "demo"
-	RunManager.next_campaign_model = &"waves"
 	new_campaign(1)
 	if kind != "raid":
 		return
@@ -1032,10 +1031,6 @@ func _on_dropped(payload: Dictionary, target: Dictionary) -> void:
 			_market_apply(payload, flight, func() -> void: buy_boost(payload["boost"]))
 		["segment", "ring"]:
 			swap_segment(payload["op"], int(value), payload["segment"])
-			var view := get_node_or_null("LoadoutView") as LoadoutView
-			if view != null:
-				view.show_spinner()
-				view.focus_ring(int(value))
 
 
 ## A drop the target refuses: nothing changes; the rules' reason shows, as a button's
@@ -1700,7 +1695,7 @@ func show_start() -> void:
 	for cls in classes:
 		class_tiles.append({"name": TextDb.t(cls, "display_name"), "class": cls.id, "tip": TextDb.t(cls, "description")})
 	# V1f: a v2 (Waves) campaign lists no parked v1 classes: only the available ones.
-	var v2_campaign := RunManager.next_campaign_model == NetrunWaves.MODEL_WAVES or RunManager.launch_model() == NetrunWaves.MODEL_WAVES
+	var v2_campaign := true  # S10: every campaign is a v2 (Waves) campaign
 	for id in lookup.ids_of_class(&"ClassData"):
 		var cls := lookup.get_content(id) as ClassData
 		if cls != null and not classes.has(cls) and not v2_campaign:
@@ -1935,7 +1930,7 @@ func _build_hq_page(page_name: String) -> void:
 		show_tide_raid()
 		return
 	# v2 port S7 (GDD 5.3): a rank-up pick is owed: its page comes before the HQ.
-	if page_name == "hq" and RunManager.campaign.is_v2() and CampaignRules.rank_pick_operative(RunManager.campaign, RunManager.config()) != null:
+	if page_name == "hq" and CampaignRules.rank_pick_operative(RunManager.campaign, RunManager.config()) != null:
 		show_rank_pick()
 		return
 	# CITY-A2 r2: the city takes the campaign's city seed before the page lays out and fits on it (the poll would switch
@@ -2339,7 +2334,7 @@ func open_hand(tab: int) -> void:
 ## v2 port S7 (GDD 7.4): the DOSEs the next netrun carries from the defense deck: held, and a 0..min(carry max, held)
 ## choice that sets `RunManager.launch_doses`. Null when the campaign is not v2 or no DOSE is held.
 func _dose_row(c: CampaignState) -> Control:
-	if not c.is_v2() or not SolaceTideCampaign.active(c):
+	if not SolaceTideCampaign.active(c):
 		return null
 	var held: int = c.corp_theme.solace.tide.dose_cards().size()
 	var top := mini(RunManager.config().dose_carry_max, held)
@@ -2474,10 +2469,10 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 		if not op.alive:
 			card.status = tr(CrewHandCard.FLATLINED)
 			card.status_color = Palette.TEXT_MID
-		elif c.is_v2() and op.on_post:
+		elif op.on_post:
 			card.status = tr(ON_POST_WORD)  # v2 port S7: on post until the next raid closes
 			card.status_color = Palette.RESIST_GOLD
-		elif c.is_v2() and op.wounded:
+		elif op.wounded:
 			card.status = tr(WOUNDED_WORD)  # v2 port S7: sits out the next netrun
 			card.status_color = Palette.END_STAMP_RED
 		elif where != &"":
@@ -7413,7 +7408,6 @@ func _demo_drag(id: String) -> void:
 		var op := c.living_operatives()[0]
 		DemoSetup.set_rank(op, 3)  # ANIM-R6 B2: dev flag only; views never write state
 		open_loadout(op)
-		(get_node("LoadoutView") as LoadoutView).show_spinner()
 	# ANIM-R6 C16: one-shot waits (see _demo_wait).
 	_demo_wait(DEMO_LAYOUT_FRAMES, _demo_drag_pick.bind(id))
 
@@ -7566,7 +7560,7 @@ func _refresh_status() -> void:
 		[[0, tr("CAMPAIGN"), tr("The campaign's numbers: they stay between runs.")]])
 	var op := selected_op()
 	hud.loadout_button.visible = op != null
-	hud.set_loadout_words(c.is_v2())
+	hud.set_loadout_words(true)
 	if op != null:
 		hud.set_daemons(op.daemon_ids)
 

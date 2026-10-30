@@ -146,8 +146,7 @@ func _load(state: String) -> void:
 				var g := CentralServerGate.new()
 				var held: Array[int] = []
 				held.assign(CentralServerGate.KINDS)
-				g.setup(corp, TextDb.t(RunManager.corporation, "display_name"),HqCompoundStage.server_name(HqCompoundStage.manifest(corp)), 4, held, 3,
-					s.breach_preview(), RunManager.lookup())
+				g.setup(corp, TextDb.t(RunManager.corporation, "display_name"),HqCompoundStage.server_name(HqCompoundStage.manifest(corp)), 4, held, 3)
 				_host.add_child(g)
 		"pov", "pod":
 			var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/hq_%s_%s_capture.json" % [String(_args.get("plates", "")),

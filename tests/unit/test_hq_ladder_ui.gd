@@ -3,9 +3,12 @@ extends GutTest
 ## playable in the netrun scene. Walks Clinic Gate -> UP -> ACROSS -> rest -> mini-boss -> crown with fixture
 ## fights and asserts the words, icons, bridge links, tower captions, Bloom gap preview and fight labels the scene
 ## shows equal what the session says (the preview is exact: gap_milli equals the real enter_node result).
+## v2 port S10: the fights are Waves fights played by the greedy bot (the wheel combat scene's address line is gone).
+
 
 const SCENE := "res://scenes/netrun_map/netrun_scene.tscn"
 const SEED := 5
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
 
 var _scene: Control
 var _s: NetrunSession
@@ -35,15 +38,7 @@ func after_each() -> void:
 
 ## Wins the fight in the session (fixture), takes the payout and shows the page again.
 func _win_fight() -> void:
-	_s.combat.state.player.max_hp = 9999
-	var turns := 0
-	while _s.in_combat() and turns < 40:
-		turns += 1
-		_s.combat.state.player.hp = 9999
-		for e in _s.combat.state.living_enemies():
-			e.hp = 1
-		CombatFixture.land(_s.combat.state.player, 0, 0)
-		_s.combat_action(CombatAction.end_turn())
+	D.play_fight(_s, WavesBot.Policy.GREEDY, 7)
 	if _s.run.phase == RunState.Phase.REWARD:
 		_s.proceed_rewards()
 
@@ -181,8 +176,7 @@ func test_the_ladder_walk_shows_what_the_session_says() -> void:
 	_scene.enter_node(mb["id"])
 	await get_tree().process_frame
 	assert_true(_s.in_combat())
-	assert_true(_scene.combat_scene.address_line().contains("MINI-BOSS: "), _scene.combat_scene.address_line())
-	assert_false(_scene.combat_scene.address_line().contains(" BOSS: "))
+	assert_true(HqLadderWords.fight_label(_s.run).begins_with("MINI-BOSS"), HqLadderWords.fight_label(_s.run))
 	_win_fight()
 	_scene._show_current()
 	await get_tree().process_frame
@@ -196,8 +190,6 @@ func test_the_ladder_walk_shows_what_the_session_says() -> void:
 	_scene.enter_node(crown["id"])
 	await get_tree().process_frame
 	assert_true(_s.in_combat())
-	var line: String = _scene.combat_scene.address_line()
-	assert_true(line.contains("BOSS: ") and not line.contains("MINI-BOSS"), line)
 	assert_true(HqLadderWords.fight_label(_s.run).begins_with("BOSS"))
 
 

@@ -19,7 +19,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	RunManager.next_campaign_model = &""
 	Dialogue.clear()
 	RunManager.delete_save()
 	DirAccess.remove_absolute(RunManager.profile_path())
@@ -36,7 +35,6 @@ func _frames(n: int = 3) -> void:
 
 ## A fresh v2 Solace campaign with three claimed districts around home and the story raid pending (the demo's setup).
 func _story_campaign(seed_n: int, source: int = RC.RaidTriggerSource.STORY) -> CampaignState:
-	RunManager.next_campaign_model = &"waves"
 	RunManager.new_campaign(seed_n)
 	var c := RunManager.campaign
 	var corp := RunManager.corporation

@@ -9,7 +9,8 @@ extends GutTest
 ## the loot window naming what paid out, RAM with its icon (B10); the Mainframe's glyphs (B11);
 ## the event's story off the subtitle bar and its outcome stamped on its own page (B12); the
 ## jack's destination large with its tier (B13); a twin route choice that says what it is
-## (B14).
+## (B14). v2 port S10: the tests that needed the wheel combat scene or the wheel motion lab are gone.
+
 
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
 const LAB := "res://tools/design_lab/motion_lab.tscn"
@@ -31,7 +32,6 @@ func before_all() -> void:
 const NetrunRouteScript := preload("res://scripts/ui/netrun_scene.gd")
 
 func before_each() -> void:
-	RunManager.combat_model = &"wheel"  # v2 port S5: these tests drive the v1 wheel through RunManager
 	# The street cannot be derived here (test seam): this test reads the fallback route-window page.
 	NetrunRouteScript.force_street_error = "test seam: no street"
 	AudioDirector.muted = true
@@ -48,7 +48,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	RunManager.combat_model = &""
 	NetrunRouteScript.force_street_error = ""
 	Motion.force_live = false
 	Motion.set_speed(1.0)
@@ -195,111 +194,9 @@ func test_the_netrun_view_writes_no_game_state() -> void:
 	var hq := FileAccess.get_file_as_string("res://scripts/ui/hq_scene.gd")
 	assert_false(hq.contains("op.rank = "), "the HQ's loadout demo sets the Rank through DemoSetup")
 
-
-func test_demo_setup_reaches_the_states_the_dev_flags_ask_for() -> void:
-	RunManager.new_campaign(1)
-	RunManager.start_run()
-	var s := RunManager.netrun
-	DemoSetup.open_shop(s, 77)
-	assert_eq(s.run.phase, RunState.Phase.SHOP)
-	assert_eq(s.run.cycles, 77)
-	DemoSetup.open_event(s, EVENT)
-	assert_eq(s.run.phase, RunState.Phase.EVENT)
-	assert_eq(s.current_event().id, EVENT)
-	DemoSetup.offer_loot(s, [CHIP], "firmware")
-	assert_eq(s.run.phase, RunState.Phase.REWARD)
-	assert_eq(String(s.current_reward()["kind"]), "firmware")
-	DemoSetup.end_run(s, "died")
-	assert_eq(s.run.outcome, RunState.Outcome.DIED, "the session's own flatline")
-	assert_false(s.last_events.is_empty(), "with its events")
-	var st := CombatState.new()
-	st.player = CombatantState.new()
-	st.player.hp = 30
-	DemoSetup.one_hit_from_end(st, false)
-	assert_eq(st.player.hp, 1)
-
-
 # --- B3: frame waits end with the scene -------------------------------------------------------
 
-func test_freeing_the_scene_mid_wait_logs_nothing() -> void:
-	var scene := await _netrun()
-	scene._raid_map_area = Control.new()
-	scene.add_child(scene._raid_map_area)
-	scene._frame_raid_map()
-	assert_true(scene._raid_map_framing, "the framing waits a frame")
-	assert_true(get_tree().process_frame.is_connected(scene._frame_raid_map_now), "on a one-shot connection")
-	scene.get_parent().free()
-	await _frames(3)
-	assert_engine_error_count(0, "nothing resumed on the freed scene")
-	# The combat end demo's waits too.
-	var again := await _netrun()
-	again.enter_node(RunManager.netrun.available_nodes()[0])
-	again._demo_combat_end("win")
-	await _frames(2)
-	again.get_parent().free()
-	await _frames(4)
-	assert_engine_error_count(0, "the demo's waits went with the scene")
-
-
-# --- B4: the flatline's run end bakes during the fight -----------------------------------------
-
-func test_a_lost_fight_bakes_the_run_end_look_before_its_page() -> void:
-	CityBakeCache.simulate = true
-	CityBakeCache.clear()
-	var scene := await _netrun()
-	scene.enter_node(RunManager.netrun.available_nodes()[0])
-	assert_not_null(scene.combat_scene, "a fight")
-	scene._demo_combat_end("lose")
-	var over := await BoundedWait.until(get_tree(), func() -> bool: return RunManager.netrun.run.is_over(), 5.0)
-	assert_true(over, "the fight was lost")
-	if not over:
-		await _close(scene)
-		return
-	assert_eq(RunManager.netrun.run.outcome, RunState.Outcome.DIED)
-	assert_ne(scene.run_end_prebake, "", "the run end's look was asked for as the fight ended")
-	assert_eq(scene._shown_screen, "combat", "while the fight still shows")
-	var key: String = scene.run_end_prebake
-	scene._leave_fight()
-	await _frames(3)
-	assert_eq(scene._shown_screen, "run_end")
-	var city: NeonCity = scene.background.city
-	assert_true(CityBakeCache.is_pending(key) or CityBakeCache.has(key), "the bake is running or done")
-	assert_eq(CityBakeCache.find_pending(city.look_key(), city.view_rect()), key, "and it covers the run end's view, in its look")
-	# A city that was hidden (the fight) shows a bake that landed meanwhile at once: the sky it
-	# showed before is off the screen (it faded in over the silhouette).
-	city.set(&"_sky_shown", true)
-	scene.background.visible = false
-	assert_false(bool(city.get(&"_sky_shown")), "hidden, no sky is on screen to fade from")
-	scene.background.visible = true
-	await _close(scene)
-
-
 # --- B5: the run end agrees with its verdict ----------------------------------------------------
-
-func test_the_run_end_title_and_lines_agree_with_the_verdict() -> void:
-	var script: GDScript = load("res://scripts/ui/netrun_scene.gd")
-	assert_eq(script.end_title(RunState.Outcome.DIED), "NETRUN // FLATLINED")
-	assert_eq(script.end_title(RunState.Outcome.COMPLETED), "NETRUN // JACK OUT")
-	assert_eq(script.end_title(RunState.Outcome.ABORTED), "NETRUN // HOME FELL")
-	var scene := await _netrun()
-	var s := RunManager.netrun
-	scene.enter_node(s.available_nodes()[0])
-	await _frames(2)
-	# The fight's defeat bark (its scope: the fight), then DISPATCH's line for the run's end.
-	Dialogue.clear()
-	var combat: GDScript = load("res://scripts/ui/combat_scene.gd")
-	Dialogue.bark(s.run.operative.class_id, "defeat", 1, combat.BARK_SCOPE)
-	assert_true(Dialogue.is_showing(), "the operative's defeat bark shows in the fight")
-	DemoSetup.end_run(s, "died")
-	scene._report(s.last_events)
-	scene._show_current()
-	await _frames(2)
-	assert_eq(scene.hud._title, tr("NETRUN // FLATLINED"), "the title says what the stamp says")
-	assert_eq(Dialogue.shown_scope(), "run_end", "DISPATCH's line shows on the run's end")
-	for l in Dialogue._queue:
-		assert_ne(int(l.get("speaker", -1)), RC.Voice.STREET_MERC, "the dead operative never speaks after it: %s" % l)
-	await _close(scene)
-
 
 # --- B7: the toast at a slow speed, the landing pulse ------------------------------------------
 
@@ -330,27 +227,6 @@ func test_the_landing_pulse_waits_its_delay() -> void:
 	assert_eq(float(l["t"]), 0.0, "still waiting its delay")
 	tw.custom_step(0.1)
 	assert_gt(float(l["t"]), 0.0, "then the pulse plays")
-
-
-func test_the_lab_demo_plays_the_pops_on_the_real_bar() -> void:
-	_live()
-	var lab: Control = load(LAB).instantiate()
-	lab.set("_loop", false)
-	add_child_autofree(lab)
-	await _frames(1)
-	lab.set("_id", &"flight_land_pulse")
-	lab.call("_play")
-	var seen := [false]
-	var popped := await BoundedWait.until(get_tree(), func() -> bool:
-		var b := lab.find_child("LandBar", true, false) as HudBar
-		if b == null or b.daemon_button.scale == Vector2.ONE or b.loadout_button.scale == Vector2.ONE:
-			return false
-		seen[0] = not b.stats.landing().is_empty()
-		return true,
-		BoundedWait.motion_limit([&"flight_land_pulse"]))
-	assert_true(popped, "the DAEMONS icon and VIEW LOADOUT pop (the netrun's own path)")
-	assert_true(seen[0], "and CARDS pulses")
-
 
 # --- B8 / B10: the loot's words ----------------------------------------------------------------
 

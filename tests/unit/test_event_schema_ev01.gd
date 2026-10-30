@@ -1,5 +1,5 @@
 extends GutTest
-## Plan 2 EV-01 (Solace vertical): the event schema extension. Map edits (preview == result, never
+## Plan 2 EV-01 (Solace vertical): the event schema extension (v2 port S10: Waves fights, the wheel-fight mods tests removed). Map edits (preview == result, never
 ## strand the run), pending combat modifiers (shape the next fight, spent per completed fight, the
 ## setup equals the fight), event fights (stake, payout, no normal-fight count), the event wheel
 ## (start tick from the `events` stream, nudges, commit == preview), the common-Firmware draw,
@@ -10,7 +10,9 @@ extends GutTest
 const SOLACE_EVENTS: Array[StringName] = [&"ev_sol_courtesy_waiver", &"ev_solace_wellness_hold", &"ev_witness_statement",
 	&"ev_sol_payment_plan", &"ev_service_hatch", &"ev_toll_ledger_debt", &"ev_rw_second_hand_rumor"]
 
-var _resolver: CombatResolver
+const D := preload("res://tests/helpers/waves_netrun_driver.gd")
+
+var _resolver: GameContext
 var _cfg: CampaignConfigData
 
 
@@ -53,17 +55,10 @@ func _texts(results: Array[Dictionary]) -> Array:
 	return out
 
 
+## Plays the live Waves fight to its end with the greedy bot (v2 port S10).
 func _auto_fight(s: NetrunSession) -> void:
-	var turns := 0
-	while s.in_combat() and turns < 80:
-		s.combat.state.player.hp = s.combat.state.player.max_hp
-		CombatFixture.land(s.combat.state.player, 0)
-		for i in range(s.combat.state.hand.size() - 1, -1, -1):
-			if i < s.combat.state.hand.size():
-				s.combat_action(CombatAction.play_card(i, s.combat.state.target_id))
-		s.combat_action(CombatAction.end_turn())
-		turns += 1
-	assert_false(s.in_combat(), "fight finished within %d turns" % turns)
+	D.play_fight(s, WavesBot.Policy.GREEDY, 5)
+	assert_false(s.in_combat(), "fight finished")
 
 
 func _final_reachable(s: NetrunSession) -> bool:
@@ -226,48 +221,6 @@ func test_skip_layer_bypasses_the_next_layer_unless_it_holds_a_rack() -> void:
 
 # --- Pending combat modifiers --------------------------------------------------------------
 
-func _first_fight(s: NetrunSession) -> CombatState:
-	s.enter_node(s.available_nodes()[0])
-	assert_true(s.in_combat())
-	return s.combat.state
-
-
-func test_next_combat_overrides_shape_the_fight_and_the_setup_equals_it() -> void:
-	var base_hp := _first_fight(_session(8)).enemies[0].max_hp
-	var s := _session(8)
-	var hp_mods := _event(&"ev_sol_courtesy_waiver").choices[1].next_combat_overrides
-	s.run.combat_mods = [EventRules.mods_entry(hp_mods)] as Array[Dictionary]
-	var copy := RngStreams.from_dict(s.streams.to_dict()).get_stream(&"combat")
-	var setup := s._combat_setup(false, false, copy)
-	var state := _first_fight(s)
-	assert_eq(state.enemies[0].max_hp, maxi(1, roundi(base_hp * 0.85)), "HP -15%")
-	assert_eq(state.enemies[0].hp, state.enemies[0].max_hp)
-	assert_eq(String(s.combat.setup["enemy_ids"][0]), String(setup["enemy_id"]), "the previewed foe is the fought foe")
-	assert_eq(int(s.combat.setup["overrides"]["event_hp_pct"]), -15)
-	assert_eq(s.combat.setup["overrides"]["event_resistance_delta"], -1.0)
-
-
-func test_frozen_nudge_reveal_tier_and_escort_mods() -> void:
-	var s := _session(8)
-	s.run.combat_mods = [EventRules.mods_entry(_event(&"ev_sol_courtesy_waiver").choices[0].next_combat_overrides),
-		EventRules.mods_entry(_event(&"ev_sol_courtesy_waiver").choices[2].next_combat_overrides),
-		EventRules.mods_entry(_event(&"ev_witness_statement").choices[1].next_combat_overrides)] as Array[Dictionary]
-	var state := _first_fight(s)
-	assert_true(state.enemies[0].wheel.respin_skipped, "the enemy starts Frozen: turn 1 skips its respin")
-	assert_eq(int(state.flags.get("extra_free_nudges", 0)), 1)
-	assert_eq(int(state.flags.get("reveal_phases", 0)), 1)
-	var foes := state.enemies.filter(func(e: CombatantState) -> bool: return not e.is_satellite)
-	assert_eq(foes.size(), 2, "the escort joins")
-	assert_eq(foes[1].source_id, &"collections_agent")
-	# Tier delta clamps to the cap.
-	var t4 := _session(8, 4)
-	var up := EventCombatModsData.new()
-	up.tier_delta = 1
-	t4.run.combat_mods = [EventRules.mods_entry(up)] as Array[Dictionary]
-	_first_fight(t4)
-	assert_eq(int(t4.combat.setup["overrides"]["tier"]), _cfg.event_fight_tier_cap)
-
-
 func test_a_completed_fight_spends_one_charge() -> void:
 	var entries := [{"left": 3, "hp_pct": -15}, {"left": 1, "frozen": true}] as Array[Dictionary]
 	var after := EventRules.spend(entries)
@@ -311,8 +264,6 @@ func test_an_event_fight_pays_its_payload_and_not_the_normal_rewards() -> void:
 	var cycles := s.run.cycles
 	s.choose_event_option(0)
 	assert_true(s.in_combat())
-	assert_eq(String(s.combat.setup["enemy_ids"][0]), "collections_agent")
-	assert_eq(int(s.combat.setup["overrides"]["tier"]), 2, "tier +1")
 	assert_eq(s.run.normal_fights_started, normal_started, "an event fight is not a normal fight")
 	assert_eq(s.run.event_id, &"")
 	_auto_fight(s)
@@ -447,7 +398,6 @@ func test_committing_the_wheel_resolves_the_slice_under_the_pointer() -> void:
 	assert_true(r.in_combat())
 	assert_eq(r.campaign.heat, 10 + HeatRules.scaled_delta(r.campaign, 1, _cfg), "+1 Heat on entry")
 	assert_true(bool(r.run.event_fight["normal"]), "the Referral pays the normal rewards")
-	assert_eq(String(r.combat.setup["enemy_ids"][0]), "collections_agent")
 
 
 func test_the_hatch_wheel_skip_and_firmware_slices() -> void:
@@ -474,7 +424,6 @@ func test_the_hatch_wheel_skip_and_firmware_slices() -> void:
 	gp.run.event_wheel["tick"] = 22  # Guard post (ticks 20..25)
 	gp.event_wheel_commit()
 	assert_true(gp.in_combat())
-	assert_eq(String(gp.combat.setup["enemy_ids"][0]), "patrol_unit")
 	assert_false(bool(gp.run.event_fight["normal"]))
 
 

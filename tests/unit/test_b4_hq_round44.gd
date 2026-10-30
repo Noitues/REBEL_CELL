@@ -206,16 +206,16 @@ func test_a_corporate_site_is_a_holo_file_and_cores_card_is_a_terminal_with_heat
 	assert_eq(readout.value, c.grid.home_integrity)
 	assert_eq(readout.most, c.grid.home_max_integrity)
 	var scrub := card.find_child("CoreHeatScrub", true, false) as MenuChip
-	assert_not_null(scrub, "HEAT SCRUB as CORE's terminal action (review section c)")
-	var cfg := RunManager.config()
-	var price := CampaignRules.heat_purchase_price(c, cfg)
-	var amount := HeatRules.scaled_delta(c, -cfg.heat_purchase_amount, cfg)
+	assert_not_null(scrub, "HEAT SCRUB is still CORE's terminal action (review section c)")
+	# v2 port S10: COOL is cut, so the chip is disabled, says why, and pressing it buys nothing.
+	assert_true(scrub.disabled, "the cut purchase is disabled")
+	assert_not_null(card.find_child("CoreHeatScrubWhy", true, false), "and it says why")
 	var sch := c.schematics
 	var heat := c.heat
 	scrub.pressed.emit()
 	await _frames(2)
-	assert_eq(c.schematics, sch - price, "preview == result: the shown price")
-	assert_eq(c.heat, heat + amount, "and the shown Heat")
+	assert_eq(c.schematics, sch, "a refused Scrub costs nothing")
+	assert_eq(c.heat, heat, "and moves no Heat")
 
 
 func test_the_corp_news_is_a_holo_toast_at_the_foot_not_a_band() -> void:

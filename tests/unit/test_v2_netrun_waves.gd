@@ -1,6 +1,6 @@
 extends GutTest
-## v2 port S5 (rules tier fast): netruns on Shifting Waves through NetrunSession's combat_model seam. The seam (Waves
-## fights on Waves runs, the wheel kept behind it), run HP carried fight to fight, the Adjuster flag by the Heat band,
+## v2 port S5, S10 (rules tier fast): netruns on Shifting Waves (the only fight model since v2 port S10). Waves
+## fights on every run, run HP carried fight to fight, the Adjuster flag by the Heat band,
 ## the final Rack fixed from launch, jack out, the Bloom's turn pace, Bug cards at launch, the rewards (Cycles 40:1,
 ## the 3-card offer, MEND once, the guaranteed defense card), the Waves Mainframe, and save / resume mid-fight.
 
@@ -25,7 +25,7 @@ func _node_in_layer(s: NetrunSession, layer: int) -> StringName:
 	return s.run.map.nodes_in_layer(layer)[0]["id"]
 
 
-func test_the_seam_waves_runs_fight_on_waves_and_the_wheel_stays_behind_it() -> void:
+func test_waves_runs_fight_on_waves() -> void:
 	var w := D.start(D.campaign(), 5)
 	assert_true(w.is_waves(), "a Waves run")
 	assert_eq(w.run.operative.hp, _cfg.run_hp, "run HP starts full at config run_hp")
@@ -34,16 +34,8 @@ func test_the_seam_waves_runs_fight_on_waves_and_the_wheel_stays_behind_it() -> 
 	_first_fight(w)
 	assert_true(w.in_combat())
 	assert_not_null(w.waves, "the fight is a WavesSession")
-	assert_null(w.combat, "no wheel fight")
 	assert_eq(w.waves.state.run_hp, _cfg.run_hp)
 	assert_eq(w.waves.rules.tier_id, &"t1", "the netrun's tier")
-	assert_false(w.combat_action(CombatAction.new()).ok(), "the wheel API refuses a Waves fight")
-	var v1 := D.start(D.campaign(), 5, NetrunWaves.MODEL_WHEEL)
-	assert_false(v1.is_waves())
-	assert_false(v1.run.to_dict().has("v2"), "a wheel run carries no v2 data")
-	_first_fight(v1)
-	assert_not_null(v1.combat, "the wheel stays reachable behind the seam")
-	assert_null(v1.waves)
 
 
 func test_run_hp_carries_fight_to_fight_and_rest_heals_30_percent() -> void:
@@ -236,7 +228,6 @@ func test_bug_cards_ride_in_from_infected_capped() -> void:
 
 func test_rewards_cycles_cards_mend_and_the_guaranteed_defense_card() -> void:
 	var c := D.campaign()
-	c.combat_model = NetrunWaves.MODEL_WAVES  # a v2 campaign (P1: its defense card is not dealt first)
 	var s := D.start(c, 5)
 	_first_fight(s)
 	D.play_fight(s, WavesBot.Policy.GREEDY, BOT_SEED)

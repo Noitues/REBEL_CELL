@@ -79,6 +79,10 @@ func test_the_pickers_are_tiles_showing_locked_choices_with_their_costs() -> voi
 	for pick_name in PICKERS:
 		var p := _pick(hq, pick_name)
 		assert_not_null(p, "%s is a tile picker" % pick_name)
+		if pick_name == "ClassPicker":
+			# V1f / S10: every campaign is v2, so the class picker lists only the available classes (no parked v1 ones).
+			assert_false(p.is_locked(p.selected()), "the class picker starts on an open choice")
+			continue
 		assert_eq(p.tiles.size(), lookup.ids_of_class(counts[pick_name]).size(), "%s shows every choice" % pick_name)
 		var locked := 0
 		for i in p.tiles.size():
@@ -96,11 +100,9 @@ func test_the_pickers_are_tiles_showing_locked_choices_with_their_costs() -> voi
 	var homes := _pick(hq, "HomePicker")
 	for i in homes.tiles.size():
 		assert_eq(StringName(homes.tiles[i]["icon"]), StatIcon.HOME, "every home tile wears the house")
+	# V1f / S10: the parked v1 classes (Ghost ...) are not listed on a v2 campaign, so no class tile shows a price.
 	var classes := _pick(hq, "ClassPicker")
-	var ghost := _index_of(classes, "class", &"ghost")
-	assert_true(classes.is_locked(ghost))
-	var gu := CampaignRules.unlock_for(lookup, lookup.get_content(&"ghost"))
-	assert_true(classes.shown_meta(ghost).contains(str(gu.schematic_cost)), "Ghost's tile shows its price")
+	assert_eq(_index_of(classes, "class", &"ghost"), -1, "Ghost (a parked v1 class) is not listed")
 	# REBEL_CELL stays a secret while locked (no spoiler, as the ICE records).
 	var rc := _index_of(corps, "corp", &"rebel_cell")
 	assert_true(rc >= 0 and corps.is_locked(rc))

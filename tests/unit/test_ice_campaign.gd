@@ -8,7 +8,7 @@ var _cfg: CampaignConfigData
 var _lookup: ContentLookup
 var _corp: CorporationData
 var _breaker: ClassData
-var _resolver: CombatResolver
+var _resolver: GameContext
 
 
 func before_each() -> void:
@@ -81,19 +81,12 @@ func test_ice_8_adds_5_heat_to_deaths_and_ice_16_adds_5_to_exploits() -> void:
 	var c := _campaign(8)
 	var s := NetrunSession.start(_resolver, c, c.roster[0].id, 2, &"t1_a", 3)
 	s.enter_node(s.available_nodes()[0])
-	s.combat.state.player.hp = 1
-	CombatFixture.land(s.combat.state.player, 5)
-	var e := s.combat.state.get_combatant(&"enemy_0")
-	for i in e.wheel.slot_slice_ids.size():
-		if (_lookup.get_content(e.wheel.slot_slice_ids[i]) as SliceData).slice_type == RC.SliceType.SHIM:
-			CombatFixture.land(e, i)
-			break
+	assert_true(s.in_combat())
+	s.waves.state.run_hp = 1
 	var guard := 0
 	while s.in_combat() and guard < 20:
 		guard += 1
-		s.combat.state.player.hp = 1
-		CombatFixture.land(s.combat.state.player, 5)
-		s.combat_action(CombatAction.end_turn())
+		s.waves_act(s.waves.end_options()[0])
 	assert_eq(s.run.outcome, RunState.Outcome.DIED)
 	assert_eq(c.heat, roundi((10 + 2 + 5) * 1.1), "death: (10 + tier + ICE 8) x ICE 1 gain")
 	var c16 := _campaign(16)
@@ -107,7 +100,6 @@ func test_ice_4_raises_every_mainframe_price_by_10_percent() -> void:
 	var c := _campaign(4)
 	var s := NetrunSession.start(_resolver, c, c.roster[0].id, 1, &"t1_a", 3)
 	assert_eq(s.card_removal_price(), 55)
-	assert_eq(s.slice_overwrite_price(5), 165, "NULL slot 150 x 1.1")
 	assert_eq(s.slice_overwrite_price(0), 110)
 	s._open_shop()
 	for p in s.run.shop["card_prices"]:

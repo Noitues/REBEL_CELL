@@ -132,7 +132,8 @@ var breach_t: float = 0.0:
 		if _breach_on != null:
 			_breach_on.modulate.a = v
 
-var wheel: WheelView = null
+## v2 port S10: the boss wheel is gone with the wheel (no preview of a Waves fight here yet); always null.
+var wheel: Control = null
 var breach_button: TextureButton = null
 var back_button: Button = null
 ## The panel (the concept's bordered card) and the page's blur behind the gate.
@@ -179,8 +180,7 @@ func ready_to_breach() -> bool:
 ## Builds the gate for `corp` (`corp_name`, the Central Server `server_name` at `tier`) with
 ## the Exploit kinds `p_held` of the `p_needed` the breach takes, and the boss of `preview`
 ## (NetrunSession.breach_preview(); null: no wheel).
-func setup(p_corp: StringName, corp_name: String, server_name: String, tier: int, p_held: Array[int], p_needed: int,
-		preview: CombatSession, lookup: ContentLookup) -> void:
+func setup(p_corp: StringName, corp_name: String, server_name: String, tier: int, p_held: Array[int], p_needed: int) -> void:
 	corp = p_corp
 	held = p_held.duplicate()
 	needed = p_needed
@@ -328,15 +328,6 @@ func setup(p_corp: StringName, corp_name: String, server_name: String, tier: int
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_stretch_ratio = WHEEL_RIGHT_RATIO
 	row.add_child(right)
-	if preview != null and lookup != null:
-		var boss := _boss_of(preview)
-		if boss != null:
-			wheel = WheelView.new()
-			wheel.name = "BossWheel"
-			wheel.custom_minimum_size = WHEEL_SIZE
-			wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_wheel_box.add_child(wheel)
-			wheel.show_combatant(boss, preview.state.satellites_of(boss.id), [], lookup)
 	_wheel_box.resized.connect(_shade.queue_redraw)
 	_card_t.resize(KINDS.size())
 	_ring_t.resize(KINDS.size())
@@ -363,13 +354,6 @@ func _ready() -> void:
 	if breach_button != null and not breach_button.disabled:
 		breach_button.grab_focus.call_deferred()
 
-
-## The boss the preview's fight opens on (its first enemy that is not a satellite).
-static func _boss_of(preview: CombatSession) -> CombatantState:
-	for e in preview.state.enemies:
-		if not e.is_satellite:
-			return e
-	return null
 
 
 ## The keycard art of `kind` for this corp (the generator's card, at 2x).

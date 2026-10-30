@@ -246,7 +246,7 @@ func test_shop_sweep_items_out_of_reach_say_so_twice() -> void:
 				if row != "Slices":
 					assert_eq(it.disabled, it.price > s.run.cycles, "%s at %d Cycles: out of reach iff price %d > Cycles" % [it.card_title, cycles, it.price])
 		var bin := scene._panel.find_child("RemoveCard", true, false) as ShopItem
-		assert_eq(bin.disabled, s.run.cycles < s.card_removal_price() or s.run.operative.deck.is_empty(), "the bin is the current removal rule")
+		assert_eq(bin.disabled, s.run.cycles < s.card_removal_price() or LoadoutView.deck_size_of(s.run.operative) == 0, "the bin is the current removal rule")
 		await _close(scene)
 
 
@@ -254,7 +254,7 @@ func test_the_bin_opens_the_deck_viewer_and_removes_one_card_at_the_current_pric
 	var scene := await _netrun()
 	await _shop(scene, 400)
 	var s := RunManager.netrun
-	var deck := s.run.operative.deck.size()
+	var deck := LoadoutView.deck_size_of(s.run.operative)
 	var cycles := s.run.cycles
 	var price := s.card_removal_price()
 	(scene._panel.find_child("RemoveCard", true, false) as ShopItem).pressed.emit()
@@ -265,7 +265,7 @@ func test_the_bin_opens_the_deck_viewer_and_removes_one_card_at_the_current_pric
 	view.select(0)
 	view.confirm()
 	await _frames(2)
-	assert_eq(s.run.operative.deck.size(), deck - 1, "one card removed")
+	assert_eq(LoadoutView.deck_size_of(s.run.operative), deck - 1, "one card removed")
 	assert_eq(s.run.cycles, cycles - price, "at the current price")
 	await _close(scene)
 
@@ -280,12 +280,12 @@ func test_loot_is_a_sheet_and_the_pick_peels_into_the_deck() -> void:
 	assert_eq(sheet.row.name, &"Stickers")
 	assert_eq(sheet.row.get_child_count(), 3)
 	assert_eq(scene.loot_window_rect(sheet.row.get_child(0)), sheet.get_global_rect(), "a sticker's window is its sheet")
-	var deck := RunManager.netrun.run.operative.deck.size()
+	var deck := LoadoutView.deck_size_of(RunManager.netrun.run.operative)
 	var note := scene._panel.find_child("DeckNote", true, false) as PencilNote
 	assert_eq(note.text, tr("+1 = %d") % (deck + 1), "the pencil says what taking a card does")
 	(sheet.row.get_child(1) as ZineCard).pressed.emit()
 	await _frames(2)
-	assert_eq(RunManager.netrun.run.operative.deck.size(), deck + 1, "the pencil was true")
+	assert_eq(LoadoutView.deck_size_of(RunManager.netrun.run.operative), deck + 1, "the pencil was true")
 	await _close(scene)
 
 

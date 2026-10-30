@@ -3,7 +3,6 @@ extends Control
 ## CombatScene), rewards, Terminal events, Mainframe shop and the run summary. Every
 ## action goes through RunManager's NetrunSession; the scene only displays state.
 
-const COMBAT_SCENE := preload("res://scenes/combat/combat_scene.tscn")
 ## What each route node holds (the route buttons' tooltips).
 ## H24 S3: the words in these constants are translation keys ("# TR"), translated where
 ## shown; every page but the fight shows its words as given (TextDb.shown_as_given).
@@ -106,7 +105,6 @@ var site_copy: BackBufferCopy = null
 var site_dim: ColorRect = null
 var _log: RichTextLabel
 var _panel: Control = null
-var combat_scene: Control = null
 var background: WireframeBackground
 ## B1a (review D19, section d): the world's darkening under the UI, the panels' shadows and the
 ## light spill (UiScrimPools), over the city (and the HQ run's compound) and under every page. A
@@ -248,8 +246,6 @@ func _ready() -> void:
 	if args.has("--demo-run") or args.has("--demo-combat") or args.has("--demo-tutorial"):
 		# Dev shortcut for screenshots: godot --path . -- --demo-run (uses its own save slot)
 		RunManager.save_slot = "demo"
-		if args.has("--demo-v2"):
-			RunManager.next_campaign_model = &"waves"  # v2 port S7: a v2 campaign's run (Waves route and fights)
 		new_campaign(1)
 		for a in args:
 			if a.begins_with("--demo-class="):
@@ -278,8 +274,6 @@ func _ready() -> void:
 			# ANIM-R2 R2 profiling: the route shows, then N frames in the first fight on it opens.
 			if a.begins_with("--demo-run-fight="):
 				MotionDemo.after_frames(self, int(a.trim_prefix("--demo-run-fight=")), _demo_enter_fight)
-			elif a.begins_with("--demo-end="):
-				_demo_combat_end(a.trim_prefix("--demo-end="))  # ANIM-R5 combat: win / lose
 		return
 	if RunManager.has_active_run():
 		_show_current()
@@ -407,7 +401,7 @@ static func demo_first_node(s: NetrunSession) -> bool:
 	var turns := 0
 	while s.in_combat() and turns < DEMO_FIGHT_TURNS:
 		turns += 1
-		s.combat_action(CombatAction.end_turn())
+		s.waves_act(s.waves.end_options()[0])  # v2 port S10: END TURN with the plain soak (a Waves fight)
 	while s.run.phase == RunState.Phase.REWARD:
 		s.skip_reward()
 	return s.run.phase == RunState.Phase.MAP and not s.available_nodes().is_empty()
@@ -1246,7 +1240,6 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 	if _panel != null:
 		_panel.queue_free()
 	_panel = p
-	combat_scene = null
 	# ANIM-4b: the old page's drop targets go with it (flights in the air keep going).
 	if drops != null:
 		drops.reset()
@@ -1343,7 +1336,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 		background.corp_color = Palette.corp_color(RunManager.campaign.corporation_id)
 		background.set_district(RunManager.campaign.corporation_id)
 	# The combat panel brings its own log; give it the height instead.
-	_log.custom_minimum_size = Vector2(0, 50 if p.get_script() == COMBAT_SCENE.get_script() or p.has_method("attach_netrun") else 110)
+	_log.custom_minimum_size = Vector2(0, 50 if p.has_method("attach_netrun") else 110)
 
 
 ## ANIM-R5 B4: a page settles (its first focus lands) once its entrance has ended AND the
@@ -1762,8 +1755,8 @@ func _show_map() -> void:
 	win.body.add_child(row)
 	_route_selected = &""
 	_fill_route_choices(row)
-	var waves_box := waves_route_box(s)
-	if waves_box != null and not _grid_zoomed:
+	var waves_box := waves_route_box(s) if not _grid_zoomed else null  # S10: never built unparented (it leaked in GRID VIEW)
+	if waves_box != null:
 		win.body.add_child(waves_box)
 	_route_prompt = null
 	_route_confirm = null
@@ -2812,7 +2805,7 @@ func open_gate(id: StringName) -> void:
 	gate = CentralServerGate.new()
 	var site := CampaignRules.site_data(corp, s.run.site_id)
 	gate.setup(c.corporation_id, TextDb.t(corp, "display_name"), server_label(), site.tier if site != null else s.run.tier,
-		held, RunManager.config().min_exploits_for_breach, s.breach_preview(), RunManager.lookup())
+		held, RunManager.config().min_exploits_for_breach)
 	gate.breach_pressed.connect(func() -> void:
 		close_gate()
 		enter_node(id))
@@ -3007,35 +3000,8 @@ func _instant_playout() -> bool:
 
 func _show_combat() -> void:
 	var s := RunManager.netrun
-	if s.is_waves():
+	if s != null:
 		RunManager.go_to_waves_fight()  # v2 port S5: a Waves fight plays on its own scene (RunManager.WAVES_SCENE)
-		return
-	var scene: Control = COMBAT_SCENE.instantiate()
-	scene.auto_start = false
-	scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_set_panel(scene)
-	# Plan 1 M5: the fight dissolves in over the city the route left (no dark frame, no pop of the
-	# backdrop); the city goes once the fight is whole. Reduce effects / headless: the end state now.
-	_combat_dissolve = null
-	if Motion.live(&"combat_enter"):
-		scene.modulate.a = 0.0
-		_combat_dissolve = Motion.fade(scene, 1.0, &"combat_enter")
-	if _combat_dissolve != null:
-		_combat_dissolve.finished.connect(_end_combat_dissolve.bind(scene), CONNECT_ONE_SHOT)
-	else:
-		background.visible = false  # the arena draws its own wireframe world
-	# ANIM-R6 B4: the city's default frame bakes behind the fight (a fight can be the first page
-	# of a session: a resumed run, a capture), so the page after it, the run's end after a
-	# flatline included, never waits for the session's first bake; a flatline's own look is
-	# asked for again when the fight is lost (`_on_combat_state_changed`).
-	fight_prebake = prebake_run_end()
-	combat_scene = scene
-	scene.attach_netrun(s)
-	scene.engine.state_changed.connect(_on_combat_state_changed)
-	if scene.has_signal(&"continue_requested"):
-		scene.connect(&"continue_requested", _leave_fight)
-	if scene.has_signal(&"shown_hp_changed"):
-		scene.connect(&"shown_hp_changed", _on_combat_hp_shown)
 
 
 ## v2 port S5: a Waves netrun's notes in the route window: the final Rack's printed lineup and its danger label, the
@@ -3182,21 +3148,6 @@ func jack_out() -> void:
 	_show_current()
 
 
-## Plan 1 M5: the dissolve of the fight over the route's city (null when none runs).
-var _combat_dissolve: Tween = null
-
-
-## Plan 1 M5: true while the fight dissolves in over the city.
-func combat_entering() -> bool:
-	return _combat_dissolve != null and _combat_dissolve.is_valid() and _combat_dissolve.is_running()
-
-
-func _end_combat_dissolve(scene: Control) -> void:
-	_combat_dissolve = null
-	if combat_scene == scene and is_instance_valid(scene):
-		background.visible = false  # the arena draws its own wireframe world
-
-
 ## HEAT-ALL (Q2): the Heat terminal the gauge dropped, read-only in a run (null when closed).
 var heat_terminal: HeatTerminal = null
 
@@ -3244,88 +3195,6 @@ func heat_tip() -> String:
 	return "\n".join(lines)
 
 
-## ANIM-R6 A5 (combat, a minimal change here): a SEND IT replay landed its turn: the top bar's
-## HP follows the fight (never before an outcome that still waits for its beat).
-func _on_combat_hp_shown() -> void:
-	if combat_scene != null and combat_scene.has_method(&"outcome_pending") and bool(combat_scene.call(&"outcome_pending")):
-		return
-	_refresh_status()
-
-
-func _on_combat_state_changed(state: CombatState, _events: Array[Dictionary]) -> void:
-	# ANIM-R5 combat 1: a SEND IT that ends the fight keeps the top bar (HP, CYCLES, Heat...)
-	# and the run's report (its DISPATCH line) until the replay lands VICTORY / DEFEAT.
-	var held := state.is_over() and combat_scene != null and combat_scene.has_method(&"outcome_pending") and bool(combat_scene.call(&"outcome_pending"))
-	if not held:
-		_refresh_status()
-	if state.is_over():
-		RunManager.after_step()
-		# ANIM-R6 B4: a lost fight's run end is known now (the rules ran at SEND IT), seconds
-		# before its page: its look (the flatline's Heat) bakes behind the replay and the hold
-		# (the page opened on the silhouette, 24+ frames).
-		if RunManager.netrun != null and RunManager.netrun.run.is_over():
-			run_end_prebake = prebake_run_end()
-		var report: Array[Dictionary] = RunManager.netrun.last_events.duplicate()
-		if held:
-			combat_scene.connect(&"outcome_landed", _on_combat_outcome_landed.bind(report), CONNECT_ONE_SHOT)
-		else:
-			_report(report)
-		# ANIM-R3 A6h: the fight's next step shows in SEND IT's place (LOOT when a payout
-		# waits, else CONTINUE; ANIM-R5 combat 2: JACK OUT when the operative flatlined);
-		# pressing it moves on now. The fight shows it once its outcome lands.
-		if combat_scene != null and combat_scene.has_method(&"show_continue"):
-			var phase := RunManager.netrun.run.phase if RunManager.netrun != null else RunState.Phase.MAP
-			var next := TextDb.mark("LOOT") if phase == RunState.Phase.REWARD else TextDb.mark("CONTINUE")
-			if state.outcome == CombatState.Outcome.DEFEAT:
-				next = TextDb.mark("JACK OUT")
-			combat_scene.call(&"show_continue", next)
-		# Leave the final combat state visible for a moment, then move on: once the combat
-		# replay (the last hits, the break, VICTORY) has played out or been skipped.
-		_leave_generation += 1
-		if state.outcome == CombatState.Outcome.DEFEAT and combat_scene != null and combat_scene.has_method(&"show_continue"):
-			# ANIM-R6 A6 (combat, a minimal change here): a lost fight stays until JACK OUT is
-			# pressed (DEFEAT and its stamp "stay until JACK OUT"; the hold left it ~0.7 s).
-			return
-		if combat_scene != null and combat_scene.has_method("motion_seconds_left") and float(combat_scene.call("motion_seconds_left")) > 0.0:
-			combat_scene.connect("motion_settled", _hold_then_show.bind(_leave_generation), CONNECT_ONE_SHOT)
-		else:
-			_hold_then_show(_leave_generation)
-
-
-## ANIM-R5 combat 1: the fight's outcome has landed: the top bar moves on and the run's
-## report (a flatline's DISPATCH line) plays.
-func _on_combat_outcome_landed(report: Array[Dictionary]) -> void:
-	_refresh_status()
-	_report(report)
-
-
-## The pause on the final combat state (`combat_end_hold`) before the netrun moves on.
-func _hold_then_show(generation: int = -1) -> void:
-	var timer := get_tree().create_timer(Motion.seconds(&"combat_end_hold"))
-	timer.timeout.connect(_leave_after_hold.bind(generation if generation >= 0 else _leave_generation))
-
-
-## The hold ran out: the netrun moves on, unless the player already did. 1B-STICKER F8: when the fight shows its next
-## step (LOOT / CONTINUE) the player's press leaves, never the clock (the loot sheet opened on its own while the
-## pointer was on its way to LOOT, which read as opening on hover).
-func _leave_after_hold(generation: int) -> void:
-	if generation == _leave_generation and combat_scene != null:
-		if combat_scene.has_method(&"continue_shown") and bool(combat_scene.call(&"continue_shown")):
-			return
-		_show_current()
-
-
-## ANIM-R5 combat captures (dev shortcut, `--demo-combat --demo-end=win|lose`): once the
-## fight's page has settled, the enemy (win) or the operative (lose) is set one hit from 0
-## (demo run only) and the wheels nudged until the forecast ends the fight; then SEND IT.
-## ANIM-R6 B3: every wait is a one-shot frame connection to this scene's own methods (it
-## awaited frames and resumed on a freed scene); ANIM-R6 B2: the fight is set one hit from its
-## end by DemoSetup (the view wrote the live fight's HP itself).
-func _demo_combat_end(kind: String) -> void:
-	_when_ready(func() -> bool: return combat_scene != null and is_instance_valid(combat_scene) and not PageTransition.running(self),
-		_after_frames_here.bind(DEMO_SETTLE_FRAMES, _demo_combat_end_now.bind(kind)))
-
-
 ## ANIM-R6 B3: calls `step` once `ready_now` is true, checking once a frame through a one-shot
 ## connection to this scene (gone with the scene; stops when it leaves the tree).
 func _when_ready(ready_now: Callable, step: Callable) -> void:
@@ -3346,64 +3215,6 @@ func _after_frames_here(n: int, step: Callable) -> void:
 		step.call()
 		return
 	get_tree().process_frame.connect(_after_frames_here.bind(n - 1, step), CONNECT_ONE_SHOT)
-
-
-func _demo_combat_end_now(kind: String) -> void:
-	var scene := combat_scene
-	if scene == null or not is_instance_valid(scene):
-		return
-	var eng: CombatEngine = scene.get(&"engine")
-	var st := eng.state()
-	if kind == "hover":
-		# ANIM-R5 combat 7: a card hover that changes a tag (its WAS row shows).
-		for i in st.hand.size():
-			scene.call(&"_preview_card", i)
-			for v in scene.call(&"_views"):
-				if not (v as WheelView).was_tag.is_empty():
-					print("MotionDemo: r5 combat hover card %d on frame %d" % [i, Engine.get_frames_drawn()])
-					return
-		return
-	var want := CombatState.Outcome.VICTORY if kind == "win" else CombatState.Outcome.DEFEAT
-	DemoSetup.one_hit_from_end(st, kind == "win")
-	for k in DEMO_END_TRIES:
-		if eng.preview_end_turn().state.outcome == want:
-			break
-		if k % DEMO_END_NUDGES == DEMO_END_NUDGES - 1:
-			# Nudges didn't do it: a turn passes (at once) and the fight is set up again.
-			scene.call(&"end_turn")
-			scene.call(&"skip_motion")
-			st = eng.state()
-			DemoSetup.one_hit_from_end(st, kind == "win")
-		else:
-			scene.call(&"nudge_wheel", &"player" if kind == "win" or k % 2 == 0 else st.enemies[0].id, 1)
-	scene.call(&"skip_motion")
-	scene.call(&"_refresh", eng.state())
-	_after_frames_here(MotionDemo.START_FRAME, _demo_combat_send.bind(kind))
-
-
-func _demo_combat_send(kind: String) -> void:
-	if combat_scene == null or not is_instance_valid(combat_scene):
-		return
-	print("MotionDemo: r5 combat SEND IT (%s) on frame %d" % [kind, Engine.get_frames_drawn()])
-	combat_scene.call(&"end_turn")
-
-
-## Nudges the combat end demo tries before sending anyway.
-const DEMO_END_TRIES := 24
-const DEMO_END_NUDGES := 4
-
-
-## ANIM-R3 A6h: the fight's next-step action was pressed: on now (the hold is dropped).
-func _leave_fight() -> void:
-	if combat_scene == null:
-		return
-	_leave_generation += 1
-	_show_current()
-
-
-## Counts fight endings and early leaves (a hold that ran out after the player moved on
-## does nothing).
-var _leave_generation: int = 0
 
 
 # ==== ART-9 4A: loot (owner 4A) ====
@@ -6482,7 +6293,6 @@ func dry_session() -> NetrunSession:
 	var s := RunManager.netrun
 	var d := s.run.to_dict()
 	d["streams"] = s.streams.to_dict()
-	d["combat"] = s.combat.to_dict() if s.combat != null else {}
 	return NetrunSession.from_dict(s.resolver, s.campaign.duplicate_state(), {"run": d}, s.corporation)
 
 
@@ -6643,7 +6453,7 @@ func _refresh_status() -> void:
 	# (the HEAT stat tag gave it its place); in a run it opens the Heat terminal read-only.
 	var cfg := RunManager.resolver.config
 	hud.set_heat(c.heat if hud_heat_shown < 0 else hud_heat_shown, cfg.heat_max, HeatRules.band_levels(c, cfg), true, heat_tip())
-	hud.heat_gauge.raid_next = RaidCountdown.describe(c, cfg) if c.is_v2() else {}  # v1c (critic r9 B6): the v2 raid rule
+	hud.heat_gauge.raid_next = RaidCountdown.describe(c, cfg)  # v1c (critic r9 B6): the v2 raid rule
 	var stats := [[TextDb.mark("SCHEMATICS"), str(c.schematics), "", tr("Schematics: the campaign's currency, spent at HQ.")]]
 	# H24 S16: whose numbers these are: the campaign's, then this run's.
 	var captions := [[0, tr("CAMPAIGN"), tr("The campaign's numbers: they stay between runs.")]]
@@ -6660,7 +6470,7 @@ func _refresh_status() -> void:
 		stats.append_array([[TextDb.mark("HP"), str(_shown_operative_hp(op.hp)), "/%d" % op.max_hp, tr("%s's HP. At 0 the operative flatlines.") % op.name],
 			[TextDb.mark("CYCLES"), str(s.run.cycles), "", tr("Cycles: this run's money, spent in the Mainframe.")],
 			[TextDb.mark("CARDS"), str(LoadoutView.deck_size_of(op)), "", tr("Cards in %s's deck (VIEW LOADOUT shows them).") % op.name],
-			[TextDb.mark("RANK"), str(op.rank), "", tr("Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.") if c.is_v2() else tr("Rank: runs survived. It brings wheel upgrades and higher netrun tiers.")],
+			[TextDb.mark("RANK"), str(op.rank), "", tr("Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.")],
 			[TextDb.mark("BANKED"), str(s.run.banked_schematics), "", tr("Schematics this run has banked for the campaign.")],
 			[TextDb.mark("CREW"), str(c.living_operatives().size()), "", tr("The crew still standing.")]])
 	# B5 (review section f, round 44 `topbar_by_page.png`): each netrun page's bar shows only what it is about (the
@@ -6675,7 +6485,7 @@ func _refresh_status() -> void:
 		stats.pop_back()  # CREW: only the event's bar names it
 	hud.set_stats(stats, captions)
 	hud.loadout_button.visible = s != null and not s.run.is_over()
-	hud.set_loadout_words(c.is_v2())
+	hud.set_loadout_words(true)
 	if s != null and not s.run.is_over():
 		hud.set_daemons(s.run.operative.daemon_ids)
 	_show_theme_chip(s)
@@ -6748,10 +6558,6 @@ func route_strip_only(s: NetrunSession) -> bool:
 ## ANIM-R6 A5 (combat, a minimal change here): the operative's HP for the top bar: during a
 ## fight, the fight's (the run's is written only when it ends), as its replay has landed it.
 func _shown_operative_hp(run_hp: int) -> int:
-	if combat_scene != null and is_instance_valid(combat_scene) and combat_scene.has_method(&"top_bar_hp"):
-		var hp := int(combat_scene.call(&"top_bar_hp"))
-		if hp >= 0:
-			return hp
 	return run_hp
 
 
@@ -6865,7 +6671,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if kc == KEY_ESCAPE and _overview_key(&"esc"):
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed("open_settings") and combat_scene == null:
+	if event.is_action_pressed("open_settings"):
 		open_settings()
 		get_viewport().set_input_as_handled()
 		return
