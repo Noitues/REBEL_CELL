@@ -2,6 +2,7 @@
 // every seventh floor, a lit atrium, a rooftop sign band, a corner rim light and an ink line round it. Premultiplied over the graded city.
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/city/facade_common.gdshaderinc"
 // Floor height, mullion pitch and width, slab share, share of lit panes, rim width (BU).
 uniform vec4 floors = vec4(2.3, 1.25, 0.07, 0.09);

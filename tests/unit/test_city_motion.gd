@@ -111,17 +111,18 @@ func test_rows_are_uniform_by_arc_length_and_the_bake_matches_the_cpu() -> void:
 
 
 func test_the_lanes_on_the_city_model_are_deterministic() -> void:
-	var m := CityModel.build(CITY_CONFIG, 7, MODEL_RECT)
+	# The model rect is the densest built 48-lot window of the layout (the P1 layout turned the old fixed rect into park), so the avenues
+	# the lanes follow are really there whatever the layout does; the terrain-slope test below keeps MODEL_RECT.
+	var m := CityModel.build(CITY_CONFIG, 7, CityWindow.densest(7, MODEL_RECT.size.x))
 	var s1 := CityMotionSite.from_model(m, CITY_CONFIG)
 	var l1 := CitySkyLanes.build(cfg, s1)
 	var l2 := CitySkyLanes.build(cfg, CityMotionSite.from_model(m, CITY_CONFIG))
-	assert_gte(l1.roads.size(), 0,  # r40: after layout P1 this rect is park, no avenue spans it (was 6, then 4)
-		 "the busiest avenues carry the straight roads (round 39: lines no longer bridge gaps, so a model rect keeps at least four)")
+	assert_gte(l1.roads.size(), 4, "the busiest avenues carry the straight roads (round 39: lines no longer bridge gaps, so a dense model rect keeps at least four)")
 	assert_eq(l1.rows.size(), l2.rows.size())
 	for r in l1.rows.size():
 		assert_eq(l1.rows[r]["points"], l2.rows[r]["points"], "row %d the same each build" % r)
 	assert_gt(l1.street_rows.size(), 0, "busy avenues carry street traffic")
-	assert_gt(s1.roofs.size(), 380, "every building's roof reaches the layers")  # P1: about 15% fewer, larger buildings
+	assert_gt(s1.roofs.size(), 500, "every building's roof reaches the layers")  # the densest window holds about 750
 	assert_true(s1.bounds.has_point(s1.home), "home inside the city's bounds")
 
 

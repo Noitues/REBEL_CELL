@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, cull_disabled, blend_premul_alpha, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/raid/tide_ribbon.gdshaderinc"
 
 varying vec2 v_uv;

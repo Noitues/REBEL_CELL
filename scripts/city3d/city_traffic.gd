@@ -68,7 +68,7 @@ static func avenue_lines(d: CityDistrict) -> Array[Dictionary]:
 	for key: Vector2i in lots:
 		var dd: Dictionary = lots[key]
 		var al: Array = dd.keys()
-		al.sort()
+		al.sort_custom(func(a: int, b: int) -> bool: return a < b)  # lot coordinates (not ids)
 		# Round 37 (rule 19): a line is split wherever its street lots are not consecutive, and only street lots with at least 2 street neighbours carry cars.
 		var i := 0
 		while i < al.size():

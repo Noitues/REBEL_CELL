@@ -856,10 +856,10 @@ static func odds_bar(ci: CanvasItem, odds: Array, segs: Array[Rect2], lit: Strin
 
 # ================================================================================================ P3 prototype: the daemon travel and the HOME hit
 ## Warm HOME white, the DAMAGED amber, a dead gauge tick and the head's ink (STYLE_CONTRACT 1).
-const HOME_WHITE := Color(0.9647, 0.9451, 0.8941)
-const HOME_HIT := Color(1.0, 0.6039, 0.0)
-const TICK_DEAD := Color(0.1647, 0.1922, 0.3137)
-const HEAD_INK := Color(0.0549, 0.0314, 0.1098)
+const HOME_WHITE := Palette.TIDE_HOME_WHITE
+const HOME_HIT := Palette.TIDE_HOME_HIT
+const TICK_DEAD := Palette.TIDE_TICK_DEAD
+const HEAD_INK := Palette.TIDE_HEAD_INK
 ## The heads' SVG viewBox is 2.6 u wide and the N / D footprint is 2.1 u of it.
 const HEAD_VIEW_U := 2.6
 const HEAD_FOOT_U := 2.1
@@ -1006,7 +1006,7 @@ static func head(ci: CanvasItem, t: String, p: Vector2, heading: float, a: float
 		for k in 8:
 			var d := Vector2.from_angle(TAU * float(k) / 8.0) * halo
 			ci.draw_texture_rect(tex, Rect2(rect.position + d, rect.size), false, Color(HEAD_INK, a))
-	ci.draw_texture_rect(tex, rect, false, Color(1.0, 1.0, 1.0, a))
+	ci.draw_texture_rect(tex, rect, false, Color(Palette.WHITE_HOT, a))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -1030,7 +1030,7 @@ static func shield_flash(ci: CanvasItem, p: Vector2, f: float, col: Color, reduc
 	var grow := 1.0 if reduce else 1.0 - pow(1.0 - clampf(f / float(lk.shield_ripple_f), 0.0, 1.0), 4.0)
 	var r := lk.shield_r * grow
 	var fl := flash_alpha(f, lk.shield_flash_f, lk.shield_peak_hold_f, lk.shield_decay_f, lk.shield_flash_alpha, reduce)
-	glow(ci, p, lk.shield_r * 1.25, Color(1.0, 1.0, 1.0), fl, lk.iso_squash)
+	glow(ci, p, lk.shield_r * 1.25, Palette.WHITE_HOT, fl, lk.iso_squash)
 	if f <= life:
 		hex_ring(ci, p, r, Color(HEAD_INK, 0.8 * fade), 7.0, lk.iso_squash)
 		hex_ring(ci, p, r, Color(col.lightened(0.35), fade), 4.0, lk.iso_squash)
@@ -1095,10 +1095,10 @@ static func fracture_star(ci: CanvasItem, p: Vector2, ring_r: float, f: float) -
 		var a_in := d.rotated(-PI / float(lk.home_star_spokes))
 		pts.append(p + a_in * reach * lk.home_star_cream_k.x * grow)
 		pts.append(p + d * (sp[1] as float) * lk.home_star_cream_k.y)
-	ci.draw_colored_polygon(pts, Color(1.0, 0.93, 0.74, fade * lk.home_star_cream_alpha))
+	ci.draw_colored_polygon(pts, Color(Palette.TIDE_STAR_CREAM, fade * lk.home_star_cream_alpha))
 	if lk.home_flare_alpha > 0.0:
-		glow(ci, p, reach * lk.home_flare_r_k, Color(1.0, 0.97, 0.88), lk.home_flare_alpha * fade, lk.iso_squash)
-	ci.draw_circle(p, reach * lk.home_star_core_k * (0.5 + 0.5 * grow), Color(1.0, 1.0, 1.0, fade))
+		glow(ci, p, reach * lk.home_flare_r_k, Palette.TIDE_FLARE_CREAM, lk.home_flare_alpha * fade, lk.iso_squash)
+	ci.draw_circle(p, reach * lk.home_star_core_k * (0.5 + 0.5 * grow), Color(Palette.WHITE_HOT, fade))
 
 
 ## The HOME hit chip (the plates amber hex with the damage number) centred at `c`, `f` frames after the hit; it pops in over 3 frames and fades with the star.
@@ -1144,8 +1144,9 @@ static func thrown_slots(arrive: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for k in mini(lk.home_ticks_thrown, n):
 		out.append(int(scored[k][1]))
-	out.sort()
-	return out
+	var sorted_ticks := Array(out)
+	sorted_ticks.sort_custom(func(a: int, b: int) -> bool: return a < b)  # tick indices, ascending (not ids)
+	return PackedInt32Array(sorted_ticks)
 
 
 ## The HOME ring (radius `r` px on the ground ellipse) and its tick gauge at `c`. `f` = frames since the hit (< 0: not hit). The thrown ticks fly off in `home_sparks_f`

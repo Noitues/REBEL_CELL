@@ -2,6 +2,7 @@
 // facade breathes warm. Premultiplied over the graded city.
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/city/facade_common.gdshaderinc"
 uniform vec4 sign_rect = vec4(0.0, 1.0, 0.0, 1.0);
 uniform int sign_typ = 0;

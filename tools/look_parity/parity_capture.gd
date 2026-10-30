@@ -384,7 +384,7 @@ func _run_perf() -> void:
 
 func _stats(a: Array[float]) -> String:
 	var t := a.duplicate()
-	t.sort()
+	t.sort_custom(func(x: float, y: float) -> bool: return x < y)  # frame times, ascending (not ids)
 	var n := t.size()
 	var sum := 0.0
 	for x in t:
