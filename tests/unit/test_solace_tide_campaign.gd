@@ -250,7 +250,7 @@ func test_a_campaign_resumes_identically_through_save_and_load() -> void:
 func test_a_saved_tide_block_has_the_spec_fields() -> void:
 	var c := _campaign()
 	var d: Dictionary = c.to_dict()["corp_theme"]["solace"]["tide"]
-	for k in ["deck", "inf_n", "dose_n", "asset_n", "ghost", "lost_since_raid", "last_lost", "last_sac", "raid_n", "netruns_since_raid",
+	for k in ["deck", "inf_n", "dose_n", "asset_n", "ghost", "raid_n", "netruns_since_raid", "heat_gained", "disarmed", "next_hand",
 			"purge_queued", "dose_spent", "breach_fails"]:
 		assert_true(d.has(k), k)
 	assert_false(c.to_dict()["corp_theme"]["solace"].has("infection_bp"), "R-G: infection_bp is gone")
@@ -319,49 +319,103 @@ func test_an_opened_raid_does_not_decay_twice_after_a_save() -> void:
 
 
 # --------------------------------------------------------------------------------------- the raid queue (cadence + Heat)
-func test_the_cadence_queues_a_raid_every_nth_netrun_and_a_raid_resets_it() -> void:
+func _close(c: CampaignState) -> void:
+	c.runs_completed += 1
+	CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
+
+
+## GDD 7.1: a backstop raid after `tide_raid_backstop_netruns` netruns with none, and a raid resets the counters.
+func test_the_backstop_queues_a_raid_after_five_netruns_and_a_raid_resets_the_cadence() -> void:
 	var c := _campaign()
-	assert_eq(_cfg.solace_tide_raid_every, 3, "H7c cadence: a raid every third netrun")
-	for i in _cfg.solace_tide_raid_every - 1:
-		c.runs_completed += 1
-		CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
+	assert_eq(_cfg.tide_raid_backstop_netruns, 5)
+	for i in _cfg.tide_raid_backstop_netruns - 1:
+		_close(c)
 		assert_true(c.pending_raids.is_empty(), "netrun %d" % (i + 1))
-	c.runs_completed += 1
-	CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
-	assert_eq(c.pending_raids.size(), 1, "the Nth netrun queues a raid (solace_tide_raid_every)")
+	_close(c)
+	assert_eq(c.pending_raids.size(), 1, "the 5th netrun queues a raid")
 	assert_eq(c.pending_raids[0]["model"], "tide")
-	c.runs_completed += 1
-	CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
+	assert_eq(c.pending_raids[0]["cadence"], "BACKSTOP")
+	_close(c)
 	assert_eq(c.pending_raids.size(), 1, "at most one raid waits")
 	_fight(c)
-	assert_eq(c.corp_theme.solace.tide.netruns_since_raid, 0, "a raid resets the cadence")
+	var tide := c.corp_theme.solace.tide
+	assert_eq(tide.netruns_since_raid, 0, "a raid resets the netrun count")
+	assert_eq(tide.heat_gained, 0, "and the Heat gained")
 
 
-func test_a_heat_level_queues_a_raid_at_once_and_resets_the_cadence() -> void:
+## GDD 7.1: R Heat gained since the last raid queues one (gains only: a sink does not delay it).
+func test_heat_gained_queues_a_raid_and_sinks_do_not_delay_it() -> void:
 	var c := _campaign()
-	c.runs_completed += 1
-	HeatRules.add_heat(c, 30, _cfg, "test")
-	var events := CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
-	assert_eq(c.pending_raids.size(), 1, "crossing 25 queues a raid after the first netrun")
-	assert_eq(c.pending_raids[0]["source"], RC.RaidTriggerSource.HEAT_THRESHOLD)
-	assert_false(c.corp_theme.solace.tide.heat_crossed, "the flag is spent")
-	assert_gt(events.size(), 0)
+	HeatRules.add_heat(c, _cfg.tide_raid_heat_step - 1, _cfg, "test")
+	_close(c)
+	assert_true(c.pending_raids.is_empty(), "12 Heat gained is short of R = 13")
+	HeatRules.add_heat(c, -5, _cfg, "sink")
+	HeatRules.add_heat(c, 1, _cfg, "test")
+	_close(c)
+	assert_eq(c.pending_raids.size(), 1, "13 gained in all, whatever the sink took off")
+	assert_eq(c.pending_raids[0]["cadence"], "HEAT")
 	c.pending_raids.clear()
 	_fight(c)
-	assert_eq(c.corp_theme.solace.tide.netruns_since_raid, 0, "a Heat raid resets the cadence too (Phase 1 rule)")
-	c.runs_completed += 1
-	CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
-	assert_true(c.pending_raids.is_empty(), "no second raid from the same level")
+	_close(c)
+	assert_true(c.pending_raids.is_empty(), "the count restarted at the raid")
 
 
-func test_a_level_reached_during_a_raid_fires_at_the_next_netruns_close() -> void:
+## GDD 4.4: a MAJOR level crossed in a netrun flags a raid; the level is used up until Heat falls 10 below it.
+func test_a_major_level_flags_once_then_rearms_ten_below() -> void:
 	var c := _campaign()
-	c.heat = 26  # a raid's clean-defense Heat put the Heat past 25 without a threshold firing
-	assert_false(c.thresholds_fired.has(25))
-	c.runs_completed += 1
-	CampaignRules.on_run_closed(c, _corp, _cfg, _lookup, false)
-	assert_true(c.thresholds_fired.has(25))
+	HeatRules.add_heat(c, 26, _cfg, "test")  # crosses 25 (and the Heat step)
+	_close(c)
 	assert_eq(c.pending_raids.size(), 1)
+	assert_eq(c.pending_raids[0]["cadence"], "MAJOR")
+	assert_eq(c.pending_raids[0]["source"], RC.RaidTriggerSource.HEAT_THRESHOLD)
+	assert_false(c.corp_theme.solace.tide.heat_crossed, "the flag is spent")
+	var tide := c.corp_theme.solace.tide
+	assert_true(tide.disarmed.has(25))
+	c.pending_raids.clear()
+	_fight(c)
+	tide = c.corp_theme.solace.tide  # the raid stored a new block
+	# Down to 16 (still above 25 - 10) and up again: the level is still used up.
+	HeatRules.add_heat(c, -(c.heat - 16), _cfg, "sink")
+	assert_true(tide.disarmed.has(25), "16 is not 10 below 25")
+	HeatRules.add_heat(c, 12, _cfg, "test")
+	assert_false(tide.heat_crossed, "crossing a used-up level flags nothing")
+	# Down to 15: re-armed. Up again: flagged.
+	HeatRules.add_heat(c, -(c.heat - 15), _cfg, "sink")
+	assert_false(tide.disarmed.has(25), "it re-arms once Heat is 10 below it")
+	HeatRules.add_heat(c, 12, _cfg, "test")
+	assert_true(tide.heat_crossed, "and flags again")
+
+
+## GDD 4.4: Heat gained inside a raid never queues one; the level it crosses is used up.
+func test_heat_crossed_inside_a_raid_flags_nothing() -> void:
+	var c := _campaign()
+	c.heat = 20
+	c.heat = 30  # the raid's own Heat (ghost, response) took it past 25
+	HeatRules.after_raid(c, 20, _cfg)
+	var tide := c.corp_theme.solace.tide
+	assert_true(tide.disarmed.has(25), "the level is used up")
+	assert_false(tide.heat_crossed)
+	_close(c)
+	assert_true(c.pending_raids.is_empty(), "no raid from a level crossed inside a raid")
+	# The PURGE level crossed inside a raid still sets the next raid's 44-point home hit.
+	c.heat = 99
+	c.heat = 100
+	HeatRules.after_raid(c, 99, _cfg)
+	assert_true(tide.purge_queued)
+
+
+## The Site card's RAID tag is the real result: the cadence tag says why the next close would queue a raid.
+func test_the_raid_tag_is_what_the_close_queues() -> void:
+	var c := _campaign()
+	assert_eq(HeatRules.raid_tag(c, 3, _cfg), "")
+	assert_eq(HeatRules.raid_tag(c, _cfg.tide_raid_heat_step, _cfg), "HEAT")
+	assert_eq(HeatRules.raid_tag(c, 26, _cfg), "MAJOR")
+	var before := c.corp_theme.solace.tide.block_dict()
+	HeatRules.raid_tag(c, 26, _cfg)
+	assert_eq(c.corp_theme.solace.tide.block_dict(), before, "the forecast does not change the campaign")
+	HeatRules.add_heat(c, _cfg.tide_raid_heat_step, _cfg, "test")
+	_close(c)
+	assert_eq(c.pending_raids[0]["cadence"], "HEAT", "the tag was right")
 
 
 func test_a_dose_arrives_every_fourth_netrun_deaths_included() -> void:

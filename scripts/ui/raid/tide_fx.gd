@@ -280,21 +280,17 @@ static func sentry(cv: CanvasItem, c: Vector2, t: String, v: String, scale: floa
 		type_shape(cv, c + Vector2(9.0, -9.0) * s, t, 4.5 * s, col)
 
 
-## A response's large verb glyph: HOLD (two bars), REDEPLOY (curved arrow), DEPLOY (an arrow dropping on a pad), SACRIFICE (a dome over
-## a cracked base), JAM and JAM_B (a struck-out hound), DIVERT (a bent arrow). `r` is the response array (its head and arguments).
+## A response's large verb glyph: HOLD (two bars), SHIFT_MOVE (curved arrow), JAM (a struck-out hound), SHIFT_BEND (a bent arrow). `r` is the
+## response array (SolaceTideRules.ui_head names its head).
 static func response(cv: CanvasItem, c: Vector2, r: Array, rad: float, dim: bool, sent_type: String = "") -> void:
-	var head := "HOLD" if r.is_empty() else String(r[0])
+	var head := "HOLD" if r.is_empty() else SolaceTideRules.ui_head(r)
 	var col := INK
 	match head:
-		"REDEPLOY":
+		"SHIFT_MOVE":
 			col = type_color(sent_type) if sent_type != "" else ACID
-		"DEPLOY":
-			col = type_color(String(r[1])) if r.size() > 1 else ACID
-		"SACRIFICE":
-			col = COBALT_HOT
-		"JAM", "JAM_B":
+		"JAM":
 			col = RED
-		"DIVERT":
+		"SHIFT_BEND":
 			col = ACID
 	if dim:
 		col = LATER
@@ -303,20 +299,12 @@ static func response(cv: CanvasItem, c: Vector2, r: Array, rad: float, dim: bool
 		"HOLD":
 			cv.draw_rect(Rect2(c + Vector2(-rad * 0.6, -rad * 0.75), Vector2(rad * 0.4, rad * 1.5)), col)
 			cv.draw_rect(Rect2(c + Vector2(rad * 0.2, -rad * 0.75), Vector2(rad * 0.4, rad * 1.5)), col)
-		"REDEPLOY":
+		"SHIFT_MOVE":
 			verb(cv, c, "SHIFT", rad, col)
-		"DIVERT":
+		"SHIFT_BEND":
 			verb(cv, c, "SHIFT", rad, col)
 			cv.draw_line(c + Vector2(-rad, rad * 0.9), c + Vector2(rad, rad * 0.9), col, lw)
-		"DEPLOY":
-			cv.draw_line(c + Vector2(0.0, -rad), c + Vector2(0.0, rad * 0.15), col, lw)
-			cv.draw_colored_polygon(PackedVector2Array([c + Vector2(-rad * 0.45, rad * 0.05), c + Vector2(rad * 0.45, rad * 0.05), c + Vector2(0.0, rad * 0.6)]), col)
-			cv.draw_line(c + Vector2(-rad * 0.8, rad * 0.85), c + Vector2(rad * 0.8, rad * 0.85), col, lw)
-		"SACRIFICE":
-			cv.draw_arc(c + Vector2(0.0, rad * 0.45), rad * 0.9, PI, TAU, 16, col, lw)
-			cv.draw_line(c + Vector2(-rad, rad * 0.5), c + Vector2(rad, rad * 0.5), col, lw)
-			crack(cv, c + Vector2(0.0, rad * 0.1), rad * 0.4, col, maxf(1.5, lw * 0.6))
-		"JAM", "JAM_B":
+		"JAM":
 			hound(cv, c, COBALT_HOT.darkened(0.3) if not dim else LATER)
 			cv.draw_line(c + Vector2(-rad, rad * 0.8), c + Vector2(rad, -rad * 0.8), col, lw)
 
@@ -663,22 +651,12 @@ static func preview_ghost(ci: CanvasItem, head: String, type: String, sent_type:
 	var lk := look()
 	var ghost_col := Color(GOLD, lk.ghost_alpha)
 	match head:
-		"DEPLOY":
-			if p.x != INF:
-				sentry(ci, p + Vector2(0.0, -24.0), type, "GUARD", lk.sentry_scale)
-				ci.draw_arc(p, 20.0, 0.0, TAU, 20, ghost_col, 2.0)
-		"REDEPLOY":
+		"SHIFT_MOVE":
 			if p.x != INF and q.x != INF:
 				ci.draw_line(p + Vector2(0.0, -24.0), q + Vector2(0.0, -24.0), ghost_col, 3.0)
 				sentry(ci, q + Vector2(0.0, -24.0), sent_type, "SHIFT", lk.sentry_scale)
 				ci.draw_arc(q, 20.0, 0.0, TAU, 20, ghost_col, 2.0)
-		"SACRIFICE":
-			if p.x != INF:
-				ci.draw_circle(p, lk.front_r, Palette.TIDE_TAKEN_FILL)
-				ci.draw_arc(p, 20.0, 0.0, TAU, 20, COBALT_HOT, 3.0)
-			if hp.x != INF:
-				ci.draw_arc(hp + Vector2(0.0, 6.0), 30.0, PI, TAU, 20, COBALT_HOT, 3.0)
-		"JAM", "JAM_B":
+		"JAM":
 			for hpt in hunter_pts:
 				ci.draw_line(hpt + Vector2(-12, -12), hpt + Vector2(12, 12), RED, 4.0)
 

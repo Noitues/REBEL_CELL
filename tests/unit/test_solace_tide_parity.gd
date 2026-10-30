@@ -1,4 +1,9 @@
 extends GutTest
+## GDD v2 (S6): the raid rules moved on to the M9 model and are pinned by test_solace_tide_v2_parity (fixtures from campaign_m9/raid.py).
+## What stays here is the part of the v1 oracle golden that still describes live behavior: the board and route pool, the Heat / band /
+## hand tables, the netrun and breach steps, the HQ step ("between") and the known-beam candidate rule. The raid steps of the oracle
+## (its outcomes, DIVERT / REDEPLOY / SACRIFICE, the shield and fall rules) are cut rules and are not replayed.
+##
 ## Solace tide, Phase 2a (SOLACE_RAID_SPEC.md section 10, item 1): golden parity. The port (SolaceTideBoard,
 ## SolaceTideRules, SolaceTideState) replays tools/raid_concepts/data/solace_raid_golden.json, written by the oracle
 ## (tools/raid_concepts/sweep_g1.py, variant H7C = H5 + R-I CITY LOST at raid end + R-J known beams aim at owned Sites
@@ -101,21 +106,10 @@ func _state(d: Dictionary) -> SolaceTideState:
 func _state_eq(label: String, got: SolaceTideState, want: Dictionary) -> void:
 	var gd := got.to_dict()
 	for k in want.keys():
+		if not gd.has(k):
+			continue  # a field of the oracle's state that the v2 state dropped (last_sac, lost_since_raid, ...)
 		if gd[k] != want[k]:
 			_bad("%s: state.%s got %s want %s" % [label, k, str(gd[k]).left(200), str(want[k]).left(200)])
-
-
-func _find_place(places: Array, want: Dictionary) -> bool:
-	for p in places:
-		if p["ghost"] == want["ghost"] and (p["sentries"] as Dictionary).size() == (want["sentries"] as Dictionary).size():
-			var same := true
-			for k in want["sentries"].keys():
-				if not (p["sentries"] as Dictionary).has(k) or p["sentries"][k] != want["sentries"][k]:
-					same = false
-					break
-			if same:
-				return true
-	return false
 
 
 # ------------------------------------------------------------------------------------------------ board and tables
@@ -148,7 +142,6 @@ func test_config_matches_oracle() -> void:
 	_eq("sac gap", c.solace_tide_sacrifice_gap, r["SAC_GAP"])
 	_eq("clean", c.solace_tide_clean_price, r["CLEAN"])
 	_eq("raid every", c.solace_tide_raid_every, r["RAID_EVERY"])
-	_eq("home infects", c.solace_tide_home_hit_infects, r["HOME_INF"] == 1)
 	_eq("retries", c.solace_tide_breach_retries, r["BREACH_RETRY"])
 	_eq("divert", c.solace_tide_divert, r["DIVERT"] == 1)
 	_eq("city lost at raid end (R-I)", c.solace_tide_city_lost_at_raid_end, r["CITY_END"] == 1)
@@ -212,7 +205,6 @@ func test_check_tables() -> void:
 # ------------------------------------------------------------------------------------------------ campaigns
 func test_campaign_phases() -> void:
 	var rules: Dictionary = _g["config"]["rules"]
-	var n_raid := 0
 	var n_net := 0
 	var n_breach := 0
 	for camp in _g["campaigns"]:
@@ -226,11 +218,8 @@ func test_campaign_phases() -> void:
 				"BREACH":
 					_check_breach(label + " n%d" % step["netrun"], step)
 					n_breach += 1
-				"RAID":
-					_check_raid_step(label + " r%d" % step["raid"], step)
-					n_raid += 1
-	gut.p("campaign phases: %d netruns, %d breaches, %d raids" % [n_net, n_breach, n_raid])
-	assert_gt(n_raid, 20)
+	gut.p("campaign phases: %d netruns, %d breaches" % [n_net, n_breach])
+	assert_gt(n_net, 20)
 	_done()
 
 
@@ -238,12 +227,11 @@ func _check_netrun(label: String, step: Dictionary, rules: Dictionary) -> void:
 	var st := _state(step["before"])
 	var site: StringName = &"" if step["site"] == null else StringName(String(step["site"]))
 	var tier := 1 if site == &"" else int(_board.tier[site])
-	var crossed: bool
 	if step["died"]:
-		crossed = SolaceTideRules.netrun_death(st, _cfg, tier)
+		SolaceTideRules.netrun_death(st, _cfg, tier)
 	else:
 		# the oracle's abstractions: ELITE_RUN elites per netrun, CYCLE_SCHEM Schematics from unspent Cycles
-		crossed = SolaceTideRules.netrun_complete(st, _board, _cfg, site, int(rules["ELITE_RUN"]) * _cfg.elite_heat,
+		SolaceTideRules.netrun_complete(st, _board, _cfg, site, int(rules["ELITE_RUN"]) * _cfg.elite_heat,
 			int(rules["CYCLE_SCHEM"]))
 		var want_asset: int = int(step["after"]["asset_n"])
 		if want_asset > st.asset_n:
@@ -251,8 +239,7 @@ func _check_netrun(label: String, step: Dictionary, rules: Dictionary) -> void:
 				if String(c[0]) == "a%02d" % st.asset_n:
 					SolaceTideRules.add_asset(st, String(c[1]))
 	SolaceTideRules.end_netrun(st, _cfg, int(step["netrun"]))
-	_state_eq(label, st, step["after"])
-	_eq(label + " raid queued", crossed, step["raid_queued"])
+	_state_eq(label, st, step["after"])  # the oracle's "raid queued" mixed its old cadence in: the v2 cadence is pinned in test_solace_tide_campaign
 
 
 func _check_breach(label: String, step: Dictionary) -> void:
@@ -261,105 +248,7 @@ func _check_breach(label: String, step: Dictionary) -> void:
 		st.won = true
 	else:
 		SolaceTideRules.breach_failed(st, _cfg, int(step["netrun"]))
-	_state_eq(label, st, step["after"])
-
-
-func _check_raid_step(label: String, step: Dictionary) -> void:
-	var st := _state(step["before"])
-	var idx: int = int(step["raid"])
-	if idx > 0:
-		SolaceTideRules.decay(st, _cfg)
-		_state_eq(label + " decay", st, step["after_decay"])
-		if st.lost != "":
-			return
-	st.raid_n = idx
-	_state_eq(label + " at draw", st, step["after_discard"])
-	_check_raid(label, st, idx, step, true)
-	if not _errs.is_empty():
-		return
-	if step.has("between"):
-		var ns := _after_raid(st, step)
-		_check_between(label, ns, step)
-
-
-func _after_raid(st: SolaceTideState, step: Dictionary) -> SolaceTideState:
-	var draw := SolaceTideRules.draw_from_json(step["draw"])
-	var hand: Array = step["hand"]
-	var ctx := SolaceTideRules.make_ctx(_board, st, _cfg, draw, hand, int(step["raid"]))
-	var res := SolaceTideRules.play(ctx, st, SolaceTideRules.place_from_json(step["place"]),
-		SolaceTideRules.response_from_json(step["response"]), int(draw["real_a"]), int(draw["hunter_real"]))
-	var ns: SolaceTideState = res["state"]
-	SolaceTideRules.finish_raid(ns, SolaceTideRules.response_from_json(step["response"]), int(step["raid"]))
-	return ns
-
-
-func _check_between(label: String, ns: SolaceTideState, step: Dictionary) -> void:
-	if ns.lost != "":
-		return
-	var opts := SolaceTideRules.between_options(ns, _cfg)
-	_eq(label + " between options", opts, step["between_options"].map(func(o: Array) -> Array: return [o[0] if o[0] != null else "", o[1] if o[1] != null else "", o[2]]))
-	var b: Dictionary = step["between"]
-	var opt: Array = [&"" if b["repair"] == null else StringName(String(b["repair"])), "" if b["build"] == null else String(b["build"]), b["patch"]]
-	var out := SolaceTideRules.between(ns, opt, _cfg)
-	_state_eq(label + " between", out, step["after"])
-
-
-## Checks one raid record (a campaign step or a random raid) against the port. `st` is the state at the draw.
-func _check_raid(label: String, st: SolaceTideState, idx: int, rec: Dictionary, in_campaign: bool) -> void:
-	var draw := SolaceTideRules.draw_from_json(rec["draw"])
-	var hand: Array = rec["hand"]
-	var ctx := SolaceTideRules.make_ctx(_board, st, _cfg, draw, hand, idx)
-	var place := SolaceTideRules.place_from_json(rec["place"])
-	var places := SolaceTideRules.placements(ctx, st)
-	if rec.has("n_placements"):
-		_eq(label + " n placements", places.size(), rec["n_placements"])
-	if not _naive and not _find_place(places, place):
-		_bad(label + " place not in placements")
-	if rec.has("divert_neighbors"):
-		_eq(label + " divert neighbors", ctx.nbrs, rec["divert_neighbors"])
-	var resp := SolaceTideRules.response_from_json(rec["response"])
-	var sw := SolaceTideRules.launch(ctx, st, place)
-	var opts := SolaceTideRules.response_options(ctx, sw)
-	if rec.has("response_options"):
-		_eq(label + " response options", opts, rec["response_options"])
-	else:
-		var found := false
-		for o in opts:
-			if _plain(o) == _plain(resp):
-				found = true
-		if not found:
-			_bad(label + " response %s not in options" % str(rec["response"]))
-	var a: int = int(rec["a"]) if rec.has("a") else int(draw["real_a"])
-	var h: int = int(rec["hunter"]) if rec.has("hunter") else int(draw["hunter_real"])
-	var res := SolaceTideRules.play(ctx, st, place, resp, a, h)
-	_eq(label + " lean", res["lean"], rec["lean"])
-	_eq(label + " b pick", res["b_pick"], rec["b_pick"])
-	_eq(label + " home dmg", res["home_dmg"], rec["home_dmg"])
-	_eq(label + " trace", res["trace"], rec["trace"])
-	_eq(label + " tier", res["tier"], rec["tier"])
-	var want_after: Dictionary = rec["after_raid"] if rec.has("after_raid") else rec["after"]
-	_state_eq(label + " after raid", res["state"], want_after)
-	if rec.has("forecast_hold"):
-		var rows := SolaceTideRules.forecast(ctx, st, place, ["HOLD"])
-		var tiers: Array = []
-		for r in rows:
-			tiers.append(r["tier"])
-		_eq(label + " forecast hold", tiers, rec["forecast_hold"])
-	if rec.has("divert"):
-		var d: Array = res["sweep"].divert
-		_eq(label + " divert", d, rec["divert"] if rec["divert"] != null else [])
-
-
-# ------------------------------------------------------------------------------------------------ random raids
-func test_random_raids() -> void:
-	_naive = false
-	var n := 0
-	for rec in _g["random_raids"]:
-		var st := _state(rec["before"])
-		_check_raid("random raid %d" % n, st, int(rec["raid"]), rec, false)
-		n += 1
-	assert_eq(n, 120)
-	_done()
+	_state_eq(label, st, step["after"])  # the oracle's "raid queued" mixed its old cadence in: the v2 cadence is pinned in test_solace_tide_campaign
 
 
 ## R-J: every known beam the oracle drew (campaign raids and random raids) is a path of its pool that `most_owned` keeps:

@@ -1,7 +1,7 @@
 class_name SolaceTideRaid
 extends RefCounted
-## One Infected Tide raid of a campaign, as the player lives it (SOLACE_RAID_SPEC.md section 2 and 10 item 4): `open` runs
-## DECAY and draws the lines and the hand; PLAN (`set_place`) and RESPONSE (`set_response`) can be changed and undone
+## One Infected Tide raid of a campaign, as the player lives it (GDD v2 section 7): `open` runs
+## the raid's start (the fall rule and SPREAD) and draws the lines and the hand; PLAN (`set_place`) and RESPONSE (`set_response`) can be changed and undone
 ## (`rewind`) any number of times; `resolve` plays the raid and applies it to the campaign. The raid is ONE checkpoint:
 ## nothing before `resolve` touches the campaign except DECAY, and DECAY is never undone (it is part of the campaign the
 ## moment the raid opens, and an opened raid that is saved and loaded does not decay twice); after `resolve` nothing rewinds.
@@ -18,8 +18,7 @@ var ctx: SolaceTideRules.Ctx = null
 ## The current setup: the placement ({"sentries": {site: card}, "ghost": &"" | HOME}) and the response (["HOLD"], ...).
 var place: Dictionary = {"sentries": {}, "ghost": &""}
 var resp: Array = ["HOLD"]
-## True once DECAY ended the campaign (CITY LOST; only with `solace_tide_city_lost_at_raid_end` off, the H5 rule: under
-## R-I DECAY never ends it and the raid is always played) or the raid was resolved.
+## True once the raid was resolved (or, rarely, ended before it was played).
 var over: bool = false
 var resolved: bool = false
 ## Events DECAY produced when the raid opened.
@@ -41,6 +40,7 @@ static func open(p_campaign: CampaignState, p_corp: CorporationData, p_cfg: Camp
 	var start := SolaceTideCampaign.load_state(p_campaign, p_corp, p_cfg)
 	if r.raid_idx > 0 and not tide.decayed:
 		start.netruns_since_raid = 0
+		start.heat_gained = 0
 		SolaceTideRules.decay(start, p_cfg)
 		start.decayed = true
 		r.open_events = SolaceTideCampaign.store_state(p_campaign, start)  # DECAY is committed here
@@ -55,6 +55,7 @@ static func open(p_campaign: CampaignState, p_corp: CorporationData, p_cfg: Camp
 			return r
 		start = SolaceTideCampaign.load_state(p_campaign, p_corp, p_cfg)
 	start.netruns_since_raid = 0
+	start.heat_gained = 0
 	start.raid_n = r.raid_idx
 	start.min_band = SolaceTideCampaign.trigger_band(int(p_pending.get("source", -1)), p_cfg)
 	r.st = start
@@ -137,7 +138,7 @@ func resolve() -> Array[Dictionary]:
 	var ns: SolaceTideState = res["state"]
 	SolaceTideRules.finish_raid(ns, resp, raid_idx)
 	ns.decayed = false
-	var clean := ns.home >= home_before and SolaceTideCampaign.owned_same(st.owned, ns.owned)
+	var clean: bool = res["clean"]
 	var taken: Array[String] = []
 	var down: Array[String] = []
 	var ids: Array = ns.owned.keys()
@@ -149,13 +150,12 @@ func resolve() -> Array[Dictionary]:
 			taken.append(String(id))
 		elif now == SolaceTideState.Cond.DOWN and was == SolaceTideState.Cond.OK:
 			down.append(String(id))
-	var fell: Array[String] = []
-	for id in (res["sweep"] as SolaceTideRules.Sweep).fell:
-		fell.append(String(id))
+	var fell: Array[String] = []  # nothing falls at a raid's close (GDD 3.3: the fall rule runs at the next raid's start)
 	var tier_word := String(res["tier"])
 	events.append({"type": "raid_end", "won": clean, "tier": tier_word,
 		"text": "Tide raid %d: %s. HOME %d -> %d, %d DOWN, %d TAKEN, %d INFECTED." % [raid_idx + 1, tier_word, home_before, ns.home, down.size(), taken.size(), ns.wound_count()]})
 	events.append_array(SolaceTideCampaign.store_state(campaign, ns))
+	HeatRules.after_raid(campaign, heat_before, cfg)  # Heat gained inside a raid never queues one (GDD 4.4)
 	campaign.last_raid = {"raid_id": String(pending.get("raid_id", "")), "model": "tide", "raid": raid_idx, "tier": tier_word, "won": clean,
 		"campaign_lost": ns.lost != SolaceTideState.LOST_NONE, "lost": ns.lost, "home_before": home_before, "home_after": ns.home,
 		"heat_delta": ns.heat - heat_before, "schematics_delta": ns.schematics - schem_before, "taken": taken, "down": down,

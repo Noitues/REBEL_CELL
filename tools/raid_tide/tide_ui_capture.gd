@@ -84,7 +84,7 @@ func _setup() -> void:
 		var ids: Array = []
 		for i in healthy - st.wound_count() - (1 if _scn == "lost" else 0):
 			ids.append(ring[1 + i % 3])
-		SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids, false)
+		SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids)
 	if _scn == "warn":
 		# The first raid, with INFECTED a few cards short of the line: the HQ step warns about the next DECAY (the DOWN districts left fall to it).
 		var st2 := SolaceTideCampaign.load_state(c, corp, cfg)
@@ -92,7 +92,7 @@ func _setup() -> void:
 		var ids2: Array = []
 		for i in healthy2 - st2.wound_count() - WARN_SHORT:
 			ids2.append(ring[1 + i % 3])
-		SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids2, false)
+		SolaceTideRules.add_infected(c.corp_theme.solace.tide, ids2)
 	c.pending_raids.append({"raid_id": "raid_claim", "source": RC.RaidTriggerSource.TERRITORY_CLAIM, "site_id": "", "corporation": "solace", "model": "tide"})
 
 

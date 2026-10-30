@@ -370,8 +370,8 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## (R-L lowered the skilled loss to 0.05); H7c (designer 2026-10-26): back to 3, the one-beam shield and the unguarded fall
 ## keep the skilled loss in 0.08-0.15.
 @export var solace_tide_raid_every: int = 3
-## H5: a HOME hit adds an INFECTED card tied to HOME.
-@export var solace_tide_home_hit_infects: bool = true
+## H5: a HOME hit adds an INFECTED card tied to HOME. GDD v2 7.3: cut ("a home hit costs integrity only"); no code reads it.
+@export var solace_tide_home_hit_infects: bool = false
 ## H5: failed Genome Core breaches allowed before the Exploits are spent (one retry = 1).
 @export var solace_tide_breach_retries: int = 1
 ## H5: a SHIFT card may bend a known beam (DIVERT).
@@ -1165,6 +1165,8 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export_group("Game v2 (C1)")
 ## GDD v2 7.3: Heat a clean tide raid defense adds (a sink, -5). The v1 resolver keeps `clean_defense_heat` (a gain).
 @export var solace_tide_clean_heat: int = -5
+## GDD v2 7.3: a clean tide defense has no Site TAKEN and at most this many Sites newly DOWN (a home hit still counts as clean).
+@export var solace_tide_clean_max_down: int = 1
 ## GDD v2 7.1: a raid is queued once this much Heat has been GAINED since the last raid (sinks do not delay it).
 @export var tide_raid_heat_step: int = 13
 ## GDD v2 7.1: backstop; a raid is queued once this many netruns have closed since the last raid.
@@ -1195,6 +1197,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("bug_cap, raid_hand_infected_cap and jack_out_hp_threshold must be >= 0.")
 	if run_hp < 1:
 		errors.append("run_hp must be >= 1.")
+	if solace_tide_clean_max_down < 0:
+		errors.append("solace_tide_clean_max_down must be >= 0.")
 	for l in jack_out_layers:
 		if l < 1 or l >= map_layers:
 			errors.append("jack_out_layers entries must be layers 1..%d (before the final Rack)." % (map_layers - 1))

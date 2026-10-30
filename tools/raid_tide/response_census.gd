@@ -196,7 +196,7 @@ func _census_core(raid: SolaceTideRaid, policy: String, campaign_seed: int, mode
 	var hold_best := _best(hold_fc)
 	var hold_cells := _traced_cells(raid, hold_fc)
 	var rec := {"mode": mode, "seed": campaign_seed, "raid": raid.raid_idx, "heat": st.heat, "n_opts": opts.size(), "locked": hold_tiers.size() == 1,
-		"sac_ok": ctx.sac_ok, "ghost": String(place["ghost"]), "n_sent": (place["sentries"] as Dictionary).size(),
+		"ghost": String(place["ghost"]), "n_sent": (place["sentries"] as Dictionary).size(),
 		"hand": ctx.hand.size(), "hold_tier": hold_real["tier"], "pick_tier": pick_real["tier"], "pick": opts[pick][0],
 		"lab_decides": String(pick_real["tier"]) != String(hold_real["tier"]),
 		"decides_state": _out_sig(raid, pick_real) != _out_sig(raid, hold_real)}

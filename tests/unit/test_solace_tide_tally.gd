@@ -1,6 +1,6 @@
 extends GutTest
-## Phase 3b (tier fast): the INFECTED tally the raid screen shows (SolaceTideTally). DECAY's tally adds up to the real DECAY on every mix of DOWN
-## Sites, spread and DOSE cards; the raid's tally splits the added cards into Sites lost and HOME hits; the loss margin counts the INFECTED cards
+## Phase 3b (tier fast): the INFECTED tally the raid screen shows (SolaceTideTally). The start tally adds up to the real start (the fall rule and
+## SPREAD, GDD 7.4: DOSEs only) on every mix of DOWN Sites and DOSE cards; the raid's tally splits the added cards into Sites lost and HOME hits; the loss margin counts the INFECTED cards
 ## that still fit before the city is lost.
 
 var _cfg: CampaignConfigData
@@ -46,11 +46,11 @@ func _ctx(st: SolaceTideState) -> SolaceTideRules.Ctx:
 
 func test_the_odds_count_every_row_worst_tier_first() -> void:
 	var rows: Array = []
-	for t in ["HOLDS", "HOLDS", "SITES LOST", "BREACHED", "HOLDS", "EVADED"]:
+	for t in ["HOLDS", "HOLDS", "SITES LOST", "BREACHED", "HOLDS"]:
 		rows.append({"tier": t})
 	var odds := SolaceTideTally.tier_odds(rows)
-	assert_eq(odds.map(func(o: Dictionary) -> String: return String(o["tier"])), ["BREACHED", "SITES LOST", "HOLDS"], "EVADED folds into HOLDS")
-	assert_eq(int(odds[2]["n"]), 4)
+	assert_eq(odds.map(func(o: Dictionary) -> String: return String(o["tier"])), ["BREACHED", "SITES LOST", "HOLDS"])
+	assert_eq(int(odds[2]["n"]), 3)
 	var sum := 0
 	for o in odds:
 		sum += int(o["n"])
@@ -63,12 +63,9 @@ func test_the_outcome_marks_are_what_the_forecast_rows_do_to_the_board() -> void
 	var rows := SolaceTideRules.forecast(ctx, st, {"sentries": {}, "ghost": &""}, ["HOLD"])
 	assert_eq(rows.size(), 12)
 	var all := SolaceTideTally.outcome_marks(rows, st)
-	# H7c: with no sentry anywhere every Site a beam leaves DOWN falls at the close: the marks say "falls", not DOWN
-	assert_true((all["down"] as Array).is_empty(), "no unguarded Site stays DOWN")
-	assert_false((all["falls"] as Array).is_empty(), "an unguarded raid's hit Sites fall")
-	for r in rows:
-		for s in (r["result"]["sweep"] as SolaceTideRules.Sweep).fell:
-			assert_true((all["falls"] as Array).has(s) or (all["taken"] as Array).has(s), "every fallen Site is marked")
+	# GDD 3.3: nothing falls at a raid's close; a Site a beam leaves DOWN stays DOWN until the next raid starts
+	assert_false((all["down"] as Array).is_empty(), "an unguarded raid's hit Sites stay DOWN")
+	assert_true((all["falls"] as Array).is_empty(), "nothing falls at the close")
 	var worst_home := 0
 	for r in rows:
 		worst_home = maxi(worst_home, st.home - (r["result"]["state"] as SolaceTideState).home)
@@ -125,7 +122,7 @@ func test_a_forced_loss_is_the_city_already_over_the_line_and_it_holds_on_every_
 	var ids: Array = []
 	for i in healthy + 1:
 		ids.append(StringName("w_%02d" % i))
-	SolaceTideRules.add_infected(st, ids, false)
+	SolaceTideRules.add_infected(st, ids)
 	assert_eq(SolaceTideRules.loss_margin(st), 0)
 	assert_true(SolaceTideTally.forced_loss(st))
 	# Every placement and every response ends the run on every outcome.
@@ -150,12 +147,12 @@ func test_the_next_decay_warns_when_the_downs_would_end_the_city() -> void:
 	var ids: Array = []
 	for i in healthy - 1:
 		ids.append(StringName("w_%02d" % i))
-	SolaceTideRules.add_infected(st, ids, false)
+	SolaceTideRules.add_infected(st, ids)
 	st.owned[&"d1"] = SolaceTideState.Cond.DOWN
 	var t := SolaceTideTally.next_decay(st, _cfg)
 	var run := st.duplicate_state()
 	SolaceTideRules.decay(run, _cfg)
-	assert_eq(int(t["added"]), run.wound_count() - st.wound_count(), "it is the real DECAY")
+	assert_eq(int(t["added"]), run.wound_count() - st.wound_count(), "it is the real start")
 	assert_eq(int(t["margin"]), SolaceTideRules.loss_margin(run))
 	assert_eq(bool(t["fatal"]), SolaceTideRules.loss_margin(run) == 0)
 	assert_eq(t["downs"], [&"d1"])
@@ -165,17 +162,16 @@ func test_the_next_decay_warns_when_the_downs_would_end_the_city() -> void:
 	assert_true(int(fixed["margin"]) > int(t["margin"]) or not bool(t["fatal"]))
 
 
-func _state(downs: int, wounds: int, doses: int, lost_since: int = 0) -> SolaceTideState:
+func _state(downs: int, wounds: int, doses: int) -> SolaceTideState:
 	var st := SolaceTideState.start(_cfg, 50)
 	for i in downs:
 		st.owned[StringName("s%02d" % i)] = SolaceTideState.Cond.DOWN
 	var ids: Array = []
 	for i in wounds:
 		ids.append(StringName("w_%02d" % i))
-	SolaceTideRules.add_infected(st, ids, false)
+	SolaceTideRules.add_infected(st, ids)
 	for i in doses:
 		SolaceTideRules.add_dose(st)
-	st.lost_since_raid = lost_since
 	return st
 
 
@@ -183,27 +179,23 @@ func test_the_decay_tally_adds_up_to_the_real_decay() -> void:
 	for downs in [0, 1, 2, 3]:
 		for wounds in [0, 1, 4]:
 			for doses in [0, 1, 2, 3]:
-				for lost_since in [0, 1]:
-					var pre := _state(downs, wounds, doses, lost_since)
-					var t := SolaceTideTally.decay_tally(pre, _cfg)
-					var run := pre.duplicate_state()
-					SolaceTideRules.decay(run, _cfg)
-					var tag := "downs %d wounds %d doses %d lost %d" % [downs, wounds, doses, lost_since]
-					assert_eq(int(t["before"]), pre.wound_count(), tag)
-					assert_eq(int(t["after"]), run.wound_count(), "after is the real DECAY's count: " + tag)
-					var sum := int(t["before"]) + int(t["taken"]) + (1 if bool(t["spread"]) else 0) - int(t["cured"])
-					assert_eq(sum, int(t["after"]), "the parts add up: " + tag)
-					assert_eq(int(t["taken"]), downs, tag)
+				var pre := _state(downs, wounds, doses)
+				var t := SolaceTideTally.decay_tally(pre, _cfg)
+				var run := pre.duplicate_state()
+				SolaceTideRules.decay(run, _cfg)
+				var tag := "downs %d wounds %d doses %d" % [downs, wounds, doses]
+				assert_eq(int(t["before"]), pre.wound_count(), tag)
+				assert_eq(int(t["after"]), run.wound_count(), "after is the real start's count: " + tag)
+				assert_false(bool(t["spread"]), "SPREAD adds no INFECTED card: " + tag)
+				assert_eq(int(t["before"]) + int(t["taken"]) - int(t["cured"]), int(t["after"]), "the parts add up: " + tag)
+				assert_eq(int(t["taken"]), downs, tag)
 
 
-func test_a_dose_stops_the_spread_instead_of_curing_a_card() -> void:
+func test_a_dose_cures_a_card_and_two_lost_sites_spread_nothing() -> void:
 	var t := SolaceTideTally.decay_tally(_state(2, 3, 1), _cfg)
-	assert_true(bool(t["cancelled"]), "two Sites lost spread the Tide and the DOSE stops it")
-	assert_false(bool(t["spread"]))
-	assert_eq(int(t["cured"]), 0)
-	var t2 := SolaceTideTally.decay_tally(_state(1, 3, 1), _cfg)
-	assert_false(bool(t2["cancelled"]), "one Site lost does not spread")
-	assert_eq(int(t2["cured"]), 1, "the DOSE cures a card")
+	assert_false(bool(t["spread"]), "SPREAD adds no INFECTED of its own (GDD 7.4)")
+	assert_eq(int(t["cured"]), 1, "the DOSE removes an INFECTED card")
+	assert_eq(int(t["after"]), 3 + 2 - 1)
 
 
 func test_the_raid_tally_splits_sites_from_home_hits() -> void:
@@ -224,11 +216,11 @@ func test_the_loss_margin_counts_the_cards_that_end_the_city() -> void:
 	var ids: Array = []
 	for i in healthy:
 		ids.append(StringName("w_%02d" % i))
-	SolaceTideRules.add_infected(st, ids, false)
+	SolaceTideRules.add_infected(st, ids)
 	assert_eq(SolaceTideRules.loss_margin(st), 1)
 	SolaceTideRules.check_loss(st)
 	assert_eq(st.lost, SolaceTideState.LOST_NONE, "equal counts are not lost")
-	SolaceTideRules.add_infected(st, [&"w_x"], false)
+	SolaceTideRules.add_infected(st, [&"w_x"])
 	SolaceTideRules.check_loss(st)
 	assert_eq(st.lost, SolaceTideState.LOST_CITY, "one more INFECTED card ends the city")
 
@@ -250,8 +242,8 @@ func test_the_ladder_puts_a_run_ending_row_on_the_city_lost_tier_and_leaves_tier
 
 func test_the_next_decay_forecast_lists_every_card_it_adds() -> void:
 	for downs in [1, 2, 3]:
-		var st := _state(downs, 2, 0, 1)
+		var st := _state(downs, 2, 1)
 		var t := SolaceTideTally.next_decay(st, _cfg)
 		var d: Dictionary = t["tally"]
-		var sum := int(d["taken"]) + (1 if bool(d["spread"]) else 0) - int(d["cured"])
+		var sum := int(d["taken"]) - int(d["cured"])
 		assert_eq(sum, int(t["added"]), "the warning's lines (DOWN to TAKEN, spread, DOSE) add up to its +N: downs %d" % downs)
