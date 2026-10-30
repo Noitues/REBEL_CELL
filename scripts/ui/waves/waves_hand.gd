@@ -8,6 +8,9 @@ signal card_pressed(index: int)
 ## The mouse entered (index) or left (-1) a card.
 signal card_hovered(index: int)
 
+## How faint a played card's empty slot is drawn.
+const EMPTY_SLOT_ALPHA := 0.35
+
 var look: WavesLookData
 var rules: WavesRules
 
@@ -76,7 +79,8 @@ static func slice_text(d: WavesSliceData) -> String:
 	return TranslationServer.translate("%s (%d HP)") % [line, d.hp]
 
 
-## Rebuilds the buttons: `playable` holds the card kinds with a legal play, `armed` is the armed hand index (-1 none).
+## Rebuilds the buttons: `hand` is the turn's fixed slots (V1b: a played card leaves an empty slot, &""), `playable`
+## holds the card kinds with a legal play, `armed` is the armed slot (-1 none).
 func show_hand(hand: Array[StringName], playable: Dictionary, armed: int) -> void:
 	for c in get_children():
 		remove_child(c)
@@ -86,7 +90,15 @@ func show_hand(hand: Array[StringName], playable: Dictionary, armed: int) -> voi
 		var d := rules.card(kind)
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(150, 84)
+		if kind == &"":
+			b.text = "%d  -" % (i + 1)
+			b.disabled = true
+			b.focus_mode = Control.FOCUS_NONE
+			b.modulate = Color(look.text, EMPTY_SLOT_ALPHA)
+			add_child(b)
+			continue
 		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE  # a focused button would press again on Enter / Space (unintended plays)
 		b.button_pressed = i == armed
 		b.disabled = not playable.has(kind)
 		b.text = "%d  %s  (%d RAM)\n%s" % [i + 1, card_name(kind), d.ram if d != null else 0, card_text(kind)]

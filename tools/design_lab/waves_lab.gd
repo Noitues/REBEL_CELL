@@ -165,7 +165,67 @@ func _play_until(until: Callable) -> void:
 			return
 
 
+## V1b captures: an armed card with the END TURN ghost, a soak option with its next-turn price, keyboard target chips.
+func _run_v1b_shots(dir: String) -> void:
+	_hp_box.value = SHOT_RUN_HP
+	_node_pick.select(1)
+	_seed_box.value = 5
+	_adj_box.button_pressed = false
+	restart_fight()
+	var f := fight
+	var guard := 0
+	var armed_done := false
+	var soak_done := false
+	var chips_done := false
+	while not f.session.is_over() and guard < 40 and not (armed_done and soak_done and chips_done):
+		guard += 1
+		var slots := f.slot_kinds()
+		if not chips_done:
+			for i in slots.size():
+				if slots[i] != &"" and f._plays_of(slots[i]).size() > 1:
+					f.press_slot(i)
+					f.cycle_focus(1)
+					await _save(dir, "keyboard_chips")
+					f.disarm()
+					chips_done = true
+					break
+		if not armed_done:
+			for i in slots.size():
+				if slots[i] == &"":
+					continue
+				for a in f._plays_of(slots[i]):
+					if not f.end_after(a)["broken"].is_empty():
+						f.press_slot(i)
+						for k in f.armed_actions.size():
+							if f.armed_actions[k].equals(a):
+								f.focus = k
+						f.refresh()
+						await _save(dir, "armed_end_turn_ghost")
+						f.disarm()
+						armed_done = true
+						break
+				if armed_done:
+					break
+		if not soak_done:
+			for o in f.session.end_options():
+				if not o.soak.is_empty():
+					f.end_soak = o.soak.duplicate()
+					f.end_set = o.set_step
+					f._set_hover_action(o)
+					await _save(dir, "soak_next_turn_price")
+					f._set_hover_action(null)
+					f.end_soak = PackedInt32Array()
+					f.end_set = -1
+					soak_done = true
+					break
+		f.end_turn()
+	get_tree().quit()
+
+
 func _run_shots(dir: String) -> void:
+	if OS.get_cmdline_user_args().has("--v1b"):
+		await _run_v1b_shots(dir)
+		return
 	_hp_box.value = SHOT_RUN_HP
 	_node_pick.select(0)
 	_seed_box.value = 3

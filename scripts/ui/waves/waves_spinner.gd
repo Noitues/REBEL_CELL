@@ -36,6 +36,8 @@ var targets: Array[Dictionary] = []
 var focus_target: int = -1
 ## Slice indices marked to soak at END TURN.
 var soak: PackedInt32Array = PackedInt32Array()
+## V1b: slice indices the previewed play's END TURN would break (a red ghost cross over them).
+var ghost_slices: PackedInt32Array = PackedInt32Array()
 ## Drawing a previewed state (tinted).
 var preview_mode: bool = false
 
@@ -71,6 +73,7 @@ func clear_overlays() -> void:
 	landing_events = []
 	trigger_events = []
 	trigger_source = {}
+	ghost_slices = PackedInt32Array()
 	preview_mode = false
 	queue_redraw()
 
@@ -435,6 +438,10 @@ func _draw_tower() -> void:
 			_arc_line(look.tower_r + 1.0, a0, a1, look.hover, 4.0)
 		if soak.has(i):
 			_text(_pt(look.tower_r * 0.5 + 22.0, mid), "S", look.soak_mark, look.font_small)
+		if ghost_slices.has(i):
+			draw_colored_polygon(poly, Color(look.bad, 0.35))
+			_outline(poly, look.bad, 3.0)
+			_text(_pt(look.tower_r * 0.5 - 10.0, mid), "X", look.bad, look.font_normal)
 	draw_arc(_center(), 14.0, 0.0, TAU, 16, look.ring_line, 1.5)
 	_arc_line(look.tower_r + look.bezel_w, _ang(0.0), _ang(float(n)), Color(look.ring_line, 0.5), 1.0)
 

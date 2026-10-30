@@ -100,6 +100,78 @@ static func next_landings(state: WavesState, rules: WavesRules) -> Array[Diction
 	return out
 
 
+## v2 V1b (R9 B3): the END TURN result after a card play, for the hover / armed readout (GDD 9.2 "card hover shows the
+## end-turn result"). `soak` / `set_step` are the player's current END TURN choice; when the play makes that choice
+## illegal (a soaked slice is gone) it falls back to the same SET without soak, then to the printed END TURN. Returns
+## {play (preview_play), now (preview_end of the current state with its own fitted choice), end_action (the choice
+## used after the play), end (preview_end after the play), broken (slice indices alive now and broken by the play's
+## END TURN)}. The state passed in is never changed.
+static func end_after_play(state: WavesState, rules: WavesRules, play: WavesAction, soak: PackedInt32Array,
+		set_step: int) -> Dictionary:
+	var pv := preview_play(state, rules, play)
+	var after: WavesState = pv["state"]
+	var now_action := fit_end(state, rules, soak, set_step)
+	var end_action := fit_end(after, rules, soak, set_step)
+	var end := preview_end(after, rules, end_action)
+	return {"play": pv, "now": preview_end(state, rules, now_action), "end_action": end_action, "end": end,
+		"broken": broken_slices(state, end["state"])}
+
+
+## The END TURN action of `soak` / `set_step` made legal for `state`: the same SET without soak, then the printed END
+## TURN, when the choice is not offered.
+static func fit_end(state: WavesState, rules: WavesRules, soak: PackedInt32Array, set_step: int) -> WavesAction:
+	var opts := WavesResolver.end_options(state, rules)
+	for o in opts:
+		if int(o["set"]) == set_step and _same_slices(o["soak"], soak):
+			return WavesAction.end(o["soak"], set_step)
+	for o in opts:
+		if int(o["set"]) == set_step and o["soak"].is_empty():
+			return WavesAction.end(PackedInt32Array(), set_step)
+	return WavesAction.end()
+
+
+static func _same_slices(a: PackedInt32Array, b: PackedInt32Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for x in a:
+		if not b.has(x):
+			return false
+	return true
+
+
+## The slice indices alive in `before` and broken (0 HP) in `after`.
+static func broken_slices(before: WavesState, after: WavesState) -> Array[int]:
+	var out: Array[int] = []
+	for i in before.tower.size():
+		if before.tower[i].hp > 0 and after.tower[i].hp <= 0:
+			out.append(i)
+	return out
+
+
+## v2 V1b (R9 change 1): what an END TURN option costs one turn out. The option is resolved on a copy; then the next
+## turn's printed landings (plain END TURN, nothing played, the lineup already printed) hit the tower it leaves, so
+## slices the option broke let their landings through. Returns {over (the option ends the fight), broken (slice
+## indices this END TURN breaks), this_hp (run HP lost by this END TURN), next_hp (run HP lost by the next plain END
+## TURN), total_hp, next_landings (its `land` events)}. Pure; `state` is never changed.
+static func next_price(state: WavesState, rules: WavesRules, end_action: WavesAction) -> Dictionary:
+	var pv := preview_end(state, rules, end_action)
+	var s: WavesState = pv["state"]
+	var res := {"over": WavesResolver.status(s) != WavesResolver.Status.ONGOING, "broken": broken_slices(state, s),
+		"this_hp": pv["run_hp_lost"], "next_hp": 0, "total_hp": pv["run_hp_lost"], "next_landings": []}
+	if res["over"]:
+		return res
+	_advance(s, rules)
+	var hp0 := s.run_hp
+	var lands: Array[Dictionary] = []
+	for e in WavesResolver.end_turn(s, rules, PackedInt32Array(), -1):
+		if e["type"] == "land":
+			lands.append(e)
+	res["next_hp"] = hp0 - s.run_hp
+	res["total_hp"] = int(res["this_hp"]) + int(res["next_hp"])
+	res["next_landings"] = lands
+	return res
+
+
 ## The tower's HP left over all slices.
 static func tower_pips(state: WavesState) -> int:
 	var n := 0
