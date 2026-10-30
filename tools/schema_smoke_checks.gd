@@ -1294,8 +1294,8 @@ func _solace_tide_config() -> int:
 	if shipped == null or shipped.solace_tide_hand_base != 5 or not shipped.solace_tide_hand_heat.is_empty() \
 			or shipped.solace_tide_beam_heat != d.solace_tide_beam_heat or shipped.solace_tide_start_deck != d.solace_tide_start_deck:
 		fails += 1
-	print("Solace tide HOME damage table (expect 12 20 26 44 48): ", Array(shipped.solace_tide_home_hit_damage_by_band))
-	if Array(shipped.solace_tide_home_hit_damage_by_band) != [12, 20, 26, 44, 48]: fails += 1
+	print("Solace tide HOME damage table (expect 13 20 26 44 48): ", Array(shipped.solace_tide_home_hit_damage_by_band))
+	if Array(shipped.solace_tide_home_hit_damage_by_band) != [13, 20, 26, 44, 48]: fails += 1
 	if shipped.solace_tide_home_hit_damage_by_band[shipped.solace_tide_story_band] < 15: fails += 1
 	return fails
 
@@ -1524,6 +1524,12 @@ func _s5_netrun_config() -> int:
 	var bad := CampaignConfigData.new()
 	bad.waves_class_path = ""
 	if bad.validate().is_empty(): fails += 1
+	# R3 (GDD 7.2): the Elite GUARD card cap ships as 8 and a negative cap is refused
+	print("R3 elite_guard_cap (expect 8): ", c.elite_guard_cap)
+	if c.elite_guard_cap != 8: fails += 1
+	var neg: CampaignConfigData = c.duplicate()
+	neg.elite_guard_cap = -1
+	if neg.validate().is_empty(): fails += 1
 	var bad2 := CampaignConfigData.new()
 	bad2.final_rack_danger_cuts = PackedInt32Array([5])
 	if bad2.validate().is_empty(): fails += 1

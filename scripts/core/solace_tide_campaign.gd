@@ -406,6 +406,14 @@ static func asset_banked(campaign: CampaignState, cfg: CampaignConfigData, looku
 	return _newest_asset_card(tide)
 
 
+## R3 (GDD 7.2): an Elite fight was won; one GUARD card joins the campaign's defense deck (cap `elite_guard_cap`). Returns the card
+## [id, type, verb] or [] (no tide, cap reached).
+static func elite_won(campaign: CampaignState, cfg: CampaignConfigData) -> Array:
+	if not active(campaign):
+		return []
+	return SolaceTideRules.add_elite_guard(campaign.corp_theme.solace.tide, cfg, campaign.campaign_seed)
+
+
 static func _newest_asset_card(tide: SolaceTideState) -> Array:
 	var id := "a%02d" % (tide.asset_n - 1)
 	for c in tide.deck:

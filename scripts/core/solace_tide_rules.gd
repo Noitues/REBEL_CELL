@@ -254,6 +254,50 @@ static func add_asset(st: SolaceTideState, card_type: String, verb: String = Sol
 	st.sort_deck()
 
 
+## The GUARD types an Elite win may add, in the sim's order (D, N, E).
+const GUARD_TYPES: Array[String] = ["D", "N", "E"]
+
+
+## R3 (GDD 7.2, M12 payoff 3): the type the next Elite GUARD card takes, drawn at random from the GUARD cards already in the deck,
+## weighted by how many of each type it holds (the sim's `x = rand * sum(w)` walk over D, N, E). "" when the deck holds no GUARD
+## card. The draw comes from its own stream of the campaign seed and the cards added so far, so it is a pure function of both.
+static func elite_guard_type(st: SolaceTideState, campaign_seed: int) -> String:
+	var w: Array[int] = [0, 0, 0]
+	var total := 0
+	for c in st.deck:
+		if String(c[2]) == SolaceTideState.VERB_GUARD:
+			var i := GUARD_TYPES.find(String(c[1]))
+			if i >= 0:
+				w[i] += 1
+				total += 1
+	if total == 0:
+		return ""
+	var rng := RngStreams.make_stream(campaign_seed, StringName("%s%d" % [RngStreams.ELITE_GUARD_STREAM_PREFIX, st.guard_cards_gained]))
+	var x := rng.randf() * float(total)
+	var k := 0
+	while k < 2 and x >= float(w[k]):
+		x -= float(w[k])
+		k += 1
+	return GUARD_TYPES[k]
+
+
+## R3: one Elite fight won adds one GUARD card to the deck (not dealt first: the normal draw), at most `cfg.elite_guard_cap` per
+## campaign. Returns the new card [id, type, verb], or [] when the cap is reached or the deck has no GUARD type to copy.
+static func add_elite_guard(st: SolaceTideState, cfg: CampaignConfigData, campaign_seed: int) -> Array:
+	if st.guard_cards_gained >= cfg.elite_guard_cap:
+		return []
+	var t := elite_guard_type(st, campaign_seed)
+	if t == "":
+		return []
+	add_asset(st, t, SolaceTideState.VERB_GUARD, false)
+	st.guard_cards_gained += 1
+	var id := "a%02d" % (st.asset_n - 1)
+	for c in st.deck:
+		if c[0] == id:
+			return c
+	return []
+
+
 static func _live(owned: Dictionary, site: StringName) -> bool:
 	return owned.has(site) and int(owned[site]) != SolaceTideState.Cond.TAKEN
 

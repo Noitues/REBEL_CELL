@@ -20,6 +20,9 @@ const EXPLOIT_GRAPH_STREAM: StringName = &"exploit_graph"
 const CITY_BLOCKS_STREAM: StringName = &"city_blocks"
 ## CITY-A2 step 2: the A2 terrain's noise lattice (CityA2Terrain), from the config's fixed terrain seed (no campaign seed).
 const CITY_TERRAIN_STREAM: StringName = &"city_terrain"
+## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
+## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).
+const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"
 ## Halcyon v2: the Eye's first octant, drawn once at campaign start and stored.
 const EYE_START_STREAM: StringName = &"eye_start"
 

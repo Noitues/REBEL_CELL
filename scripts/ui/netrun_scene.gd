@@ -3294,6 +3294,9 @@ func _read_reward_auto(s: NetrunSession) -> void:
 			"rack_captured":
 				_reward_auto.append({"word": "SCHEMATICS", "value": TextDb.signed(int(e.get("schematics", 0)))})
 			# V1f: what each met star challenge paid (the rules bank it; the sheet says so)
+			# R3: an Elite win adds a GUARD card to the raid defense deck (the type glyph is the Tide's D / N / E)
+			"guard_card_added":
+				_reward_auto.append({"word": "GUARD card added to your defense deck", "value": "%s GUARD" % String(e.get("card_type", ""))})
 			"star_dose":
 				_reward_auto.append({"word": "STAR", "value": tr("DOSE")})
 			"star_defense_card":

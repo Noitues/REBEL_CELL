@@ -1184,6 +1184,9 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export var final_rack_danger_cuts: PackedInt32Array = PackedInt32Array([39, 43])
 ## GDD 4.2: the typed defense cards an Elite / layer-4 Rack choice offers, one asset per type (D GUARD, N JAM, E SHIFT).
 @export var defense_card_choice_assets: PackedStringArray = PackedStringArray(["flak_array", "ice_lock", "decoy"])
+## R3 (GDD 7.2, designer 2026-10-30, M12 payoff 3): each Elite fight won adds one GUARD card to the defense deck, at most this many
+## per campaign (0 = off). Its type is drawn from the GUARD types already in the deck.
+@export var elite_guard_cap: int = 8
 
 @export_group("Game v2 HQ loop (S7)")
 ## v2 port S7 (coordinator call for V1): a v2 campaign's first raid is a story raid, queued when this many netruns have
@@ -1240,6 +1243,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("adjuster_free_first_layers and adjuster_free_netruns must be >= 0.")
 	if waves_class_path == "":
 		errors.append("waves_class_path must be set (the v2 class netruns play).")
+	if elite_guard_cap < 0:
+		errors.append("elite_guard_cap must be >= 0.")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():
 		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
 	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:

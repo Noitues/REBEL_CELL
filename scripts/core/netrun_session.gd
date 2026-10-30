@@ -2320,6 +2320,12 @@ func _finish_waves() -> void:
 	var final := is_rack and run.current_node_id == run.map.final_node_id()
 	if elite:
 		run.elites_defeated += 1
+		if not is_rack and run.kind != EVENT_KIND:
+			# R3 (GDD 7.2): each Elite won adds a GUARD card to the campaign's defense deck, the normal draw deals it
+			var guard := SolaceTideCampaign.elite_won(campaign, config)
+			if not guard.is_empty():
+				last_events.append({"type": "guard_card_added", "card": String(guard[0]), "card_type": String(guard[1]),
+					"text": "GUARD card added to your defense deck (%s GUARD)." % String(guard[1])})
 	var rewards := streams.get_stream(&"rewards")
 	var normal := run.event_fight.is_empty() or bool(run.event_fight.get("normal", true))
 	if normal:
