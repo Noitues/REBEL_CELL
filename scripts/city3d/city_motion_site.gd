@@ -112,7 +112,25 @@ static func _from(prisms: Array[Dictionary], streets_: Array[Dictionary], cfg: C
 	var s := CityMotionSite.new()
 	s.lot_bu = cfg.lot_bu
 	s.origin_lot = cfg.district_centre
-	s.avenues = avenue_lines(streets_)
+	# Round 39 (rule 19): the sky lanes and street rows follow only street lots that have at least two street neighbours and at least one building round them (no bare lots, no dead stubs into the bay).
+	var built := {}
+	for pr0 in prisms:
+		var bc: Rect2i = pr0["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	var valid := CityTraffic.valid_street_lots(streets_)
+	var lane_streets: Array[Dictionary] = []
+	for st0 in streets_:
+		var l0: Vector2i = st0["lot"]
+		var nb := 0
+		for dj in range(-1, 2):
+			for di in range(-1, 2):
+				if (di != 0 or dj != 0) and built.has(l0 + Vector2i(di, dj)):
+					nb += 1
+		if nb >= 1 or (bool(st0["along_i"]) and bool(st0["along_j"])):
+			lane_streets.append(st0)
+	s.avenues = avenue_lines(lane_streets)
 	var tops := {}
 	for pr in prisms:
 		var b := int(pr["building"])
@@ -135,6 +153,10 @@ static func _from(prisms: Array[Dictionary], streets_: Array[Dictionary], cfg: C
 ## grouped by their line, each from its first to its last lot (1D's CityTraffic rule).
 static func avenue_lines(streets_: Array[Dictionary]) -> Array[Dictionary]:
 	var acc := {}
+	var crossings := {}
+	for stx in streets_:
+		if stx["along_i"] and stx["along_j"]:
+			crossings[stx["lot"]] = true
 	for st in streets_:
 		if st["along_i"] == st["along_j"]:
 			continue
@@ -144,19 +166,29 @@ static func avenue_lines(streets_: Array[Dictionary]) -> Array[Dictionary]:
 		var along := l.y if axis == 0 else l.x
 		var key := Vector2i(axis, line)
 		if not acc.has(key):
-			acc[key] = {"axis": axis, "line": line, "lo": along, "hi": along, "sum": 0.0, "n": 0}
-		var e: Dictionary = acc[key]
-		e["lo"] = mini(e["lo"], along)
-		e["hi"] = maxi(e["hi"], along)
-		e["sum"] = float(e["sum"]) + float(st["traffic"])
-		e["n"] = int(e["n"]) + 1
+			acc[key] = {}
+		(acc[key] as Dictionary)[along] = float(st["traffic"])
 	var out: Array[Dictionary] = []
 	for key: Vector2i in acc:
-		var e: Dictionary = acc[key]
-		var c := float(e["line"]) + 0.5
-		var a := Vector2(c, e["lo"]) if e["axis"] == 0 else Vector2(e["lo"], c)
-		var b := Vector2(c, int(e["hi"]) + 1) if e["axis"] == 0 else Vector2(int(e["hi"]) + 1, c)
-		out.append({"axis": e["axis"], "line": e["line"], "a": a, "b": b, "traffic": float(e["sum"]) / int(e["n"]), "n": e["n"]})
+		var dd: Dictionary = acc[key]
+		var al: Array = dd.keys()
+		al.sort()
+		# Round 39: a line is split wherever its street lots are not consecutive (a line never bridges a bare stretch, a park or the bay).
+		var i := 0
+		while i < al.size():
+			var j := i
+			while j + 1 < al.size() and (int(al[j + 1]) == int(al[j]) + 1 or (int(al[j + 1]) == int(al[j]) + 2 and crossings.has(Vector2i(key.y, int(al[j]) + 1) if key.x == 0 else Vector2i(int(al[j]) + 1, key.y)))):
+				j += 1
+			var sum := 0.0
+			for q in range(i, j + 1):
+				sum += float(dd[al[q]])
+			var c := float(key.y) + 0.5
+			var lo: int = al[i]
+			var hi: int = al[j]
+			var a := Vector2(c, lo) if key.x == 0 else Vector2(lo, c)
+			var b := Vector2(c, hi + 1) if key.x == 0 else Vector2(hi + 1, c)
+			out.append({"axis": key.x, "line": key.y, "a": a, "b": b, "traffic": sum / float(j - i + 1), "n": hi - lo + 1})
+			i = j + 1
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
 		var tx: float = float(x["traffic"]) * int(x["n"])
 		var ty: float = float(y["traffic"]) * int(y["n"])
@@ -164,7 +196,9 @@ static func avenue_lines(streets_: Array[Dictionary]) -> Array[Dictionary]:
 			return tx > ty
 		if x["axis"] != y["axis"]:
 			return x["axis"] < y["axis"]
-		return x["line"] < y["line"])
+		if x["line"] != y["line"]:
+			return x["line"] < y["line"]
+		return (x["a"] as Vector2).x + (x["a"] as Vector2).y < (y["a"] as Vector2).x + (y["a"] as Vector2).y)
 	return out
 
 

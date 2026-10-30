@@ -470,6 +470,19 @@ extends Resource
 @export var neon_on: bool = true
 ## G1 round 17: at least this many holo ads per city (the tallest non-Solace towers of at least `neon_holo_floor_h` BU get the rest).
 @export var neon_holo_min_count: int = 8
+## Round 39: the bay bank highlight (gain, half width in lots).
+@export var bay_bank_gain: float = 1.0
+@export var bay_bank_half_lots: float = 0.06
+## Round 39: park dressing (CityParkDress): on, the least connected park lots to dress, the share of park lots left as tree-free clearings, path half width (lots) / colour / lit core colour, pond colour.
+@export var park_dress_on: bool = true
+@export var park_dress_min_lots: int = 20
+@export var park_clearing_share: float = 0.22
+@export var park_path_half_lots: float = 0.1
+@export var park_path_color: Color = Color(0.34, 0.38, 0.30)
+@export var park_path_glow: Color = Color(0.55, 0.95, 0.5)
+@export var park_pond_color: Color = Color(0.04, 0.2, 0.42)
+## Round 39: the gap (BU) between a holo ad's base and its host's roof (the mount).
+@export var neon_holo_gap_bu: float = 0.6
 @export var neon_holo_floor_h: float = 14.0
 ## G1 round 14b: the tree underglow alpha, the holo projection beam gain, and whether the plan's own ground interchange stubs are hidden under the new flyovers.
 @export var neon_tree_glow_alpha: float = 0.0

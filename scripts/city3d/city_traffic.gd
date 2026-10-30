@@ -51,6 +51,10 @@ static func build(cfg: CityConfig, d: CityDistrict, seed: int) -> CityTraffic:
 static func avenue_lines(d: CityDistrict) -> Array[Dictionary]:
 	var valid := valid_street_lots(d.streets)
 	var lots := {}
+	var crossings := {}
+	for sx in d.streets:
+		if sx["along_i"] and sx["along_j"]:
+			crossings[sx["lot"]] = true
 	for s in d.streets:
 		if s["along_i"] == s["along_j"] or not valid.has(s["lot"]):
 			continue
@@ -69,7 +73,7 @@ static func avenue_lines(d: CityDistrict) -> Array[Dictionary]:
 		var i := 0
 		while i < al.size():
 			var j := i
-			while j + 1 < al.size() and int(al[j + 1]) == int(al[j]) + 1:
+			while j + 1 < al.size() and (int(al[j + 1]) == int(al[j]) + 1 or (int(al[j + 1]) == int(al[j]) + 2 and crossings.has(Vector2i(key.y, int(al[j]) + 1) if key.x == 0 else Vector2i(int(al[j]) + 1, key.y)))):
 				j += 1
 			var sum := 0.0
 			for q in range(i, j + 1):
@@ -79,7 +83,7 @@ static func avenue_lines(d: CityDistrict) -> Array[Dictionary]:
 			var hi: int = al[j]
 			var a := Vector2(c, lo) if key.x == 0 else Vector2(lo, c)
 			var b := Vector2(c, hi + 1) if key.x == 0 else Vector2(hi + 1, c)
-			out.append({"axis": key.x, "line": key.y, "a": a, "b": b, "traffic": sum / float(j - i + 1), "n": j - i + 1})
+			out.append({"axis": key.x, "line": key.y, "a": a, "b": b, "traffic": sum / float(j - i + 1), "n": hi - lo + 1})
 			i = j + 1
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
 		var tx: float = float(x["traffic"]) * int(x["n"])

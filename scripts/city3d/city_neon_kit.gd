@@ -643,6 +643,10 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 			if hi <= lo:
 				continue
 			for q in range(lo, hi + 1):
+				var l_q: Vector2i = lot_of_a.call(sg[q])
+				var sq: Dictionary = by_lot[l_q]
+				if bool(sq["along_i"]) and bool(sq["along_j"]) and not _wins_crossing(cfg, city_seed, pal, l_q, along_i):
+					continue  # round 39: at a crossing the brighter avenue runs over the other (one rule, no colour overlap)
 				_avenue_lot(cfg, out, ground, city_seed, pal, key, sg[q], along_i)
 	return out
 
@@ -658,6 +662,46 @@ static func _open_run(built: Dictionary, by_lot: Dictionary, l: Vector2i) -> boo
 		if by_lot.has(q) and _built_around(built, q) < 2:
 			open_n += 1
 	return open_n >= 2
+
+
+## Round 39: true when the avenue along axis `along_i` wins the crossing at intersection lot `l`: the brighter hue (luma of its palette colour) wins, ties go to the axis along i.
+static func _wins_crossing(cfg: CityConfig, city_seed: int, pal: Array[Color], l: Vector2i, along_i: bool) -> bool:
+	var ci_i := int(CityMeshKit.hash01(l.x, SALT + 95, city_seed % 89) * float(pal.size())) % pal.size()
+	var ci_j := int(CityMeshKit.hash01(l.y, SALT + 96, city_seed % 89) * float(pal.size())) % pal.size()
+	var li := pal[ci_i].r * 0.2126 + pal[ci_i].g * 0.7152 + pal[ci_i].b * 0.0722
+	var lj := pal[ci_j].r * 0.2126 + pal[ci_j].g * 0.7152 + pal[ci_j].b * 0.0722
+	return (li >= lj) if along_i else (lj > li)
+
+
+## Round 39: the bank highlight where the bay (the OuterLand expanse) meets the city: a thin bright line (the river bank's white-cyan) along every edge of the city rect whose outside lot is bay land (terrain above 0.4 BU there; the south sea is left to its own shore). Segments follow the ground. Each is cat "bay_bank".
+static func bay_bank(cfg: CityConfig, terrain: CityA2Terrain, rect: Rect2i) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if cfg.bay_bank_gain <= 0.0 or terrain == null:
+		return out
+	var col := Color(0.75, 0.95, 1.0) * cfg.bay_bank_gain
+	col.a = 1.0
+	var hw := cfg.bay_bank_half_lots
+	# Walk the four sides of the rect in 1-lot steps; an edge lot counts when the lot just outside it is bay land.
+	var edges: Array = []
+	for x in range(rect.position.x, rect.end.x):
+		edges.append([Vector2(x, rect.position.y), Vector2(x + 1, rect.position.y), Vector2i(x, rect.position.y - 1)])
+		edges.append([Vector2(x, rect.end.y), Vector2(x + 1, rect.end.y), Vector2i(x, rect.end.y)])
+	for y in range(rect.position.y, rect.end.y):
+		edges.append([Vector2(rect.position.x, y), Vector2(rect.position.x, y + 1), Vector2i(rect.position.x - 1, y)])
+		edges.append([Vector2(rect.end.x, y), Vector2(rect.end.x, y + 1), Vector2i(rect.end.x, y)])
+	for e: Array in edges:
+		var o: Vector2i = e[2]
+		if terrain.height_at(o.x, o.y) <= cfg.r6_seabed_from:
+			continue
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var d := (b - a).normalized()
+		var nrm := Vector2(-d.y, d.x)
+		var pts: Array = []
+		for v: Vector2 in [a + nrm * hw, b + nrm * hw, b - nrm * hw, a - nrm * hw]:
+			pts.append(CityIsoCamera.lot_to_world(cfg, v, terrain.height_at(v.x, v.y) + 0.35))
+		out.append({"pts": pts, "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "cat": "bay_bank"})
+	return out
 
 
 ## One avenue strip lot (round 37 helper of `avenue_strips`): the hue of its street line, the ground-following pieces and the halo.
@@ -749,12 +793,22 @@ static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dicti
 		var d: Dictionary = lines[key]
 		var al: Array = d.keys()
 		al.sort()
+		var ai_line := key.x == 0
+		# A crossing the other avenue won has no strip of this axis: a one-lot hole at an intersection lot does not break the run.
+		var hole := func(a: int) -> bool:
+			var hl := Vector2i(key.y, a) if ai_line else Vector2i(a, key.y)
+			if not by_lot.has(hl):
+				return false
+			var hv: Dictionary = by_lot[hl]
+			return bool(hv["along_i"]) and bool(hv["along_j"])
 		for i in al.size():
-			var first := i == 0 or int(al[i - 1]) != int(al[i]) - 1
-			var last := i == al.size() - 1 or int(al[i + 1]) != int(al[i]) + 1
+			var first: bool = i == 0 or (int(al[i - 1]) != int(al[i]) - 1 and not (int(al[i - 1]) == int(al[i]) - 2 and hole.call(int(al[i]) - 1)))
+			var last: bool = i == al.size() - 1 or (int(al[i + 1]) != int(al[i]) + 1 and not (int(al[i + 1]) == int(al[i]) + 2 and hole.call(int(al[i]) + 1)))
 			if first or last:
 				var sv2: Dictionary = by_lot[d[al[i]]]
-				if not (bool(sv2["along_i"]) and bool(sv2["along_j"])):
+				var at_x := bool(sv2["along_i"]) and bool(sv2["along_j"])
+				var beside_hole: bool = (first and hole.call(int(al[i]) - 1)) or (last and hole.call(int(al[i]) + 1))
+				if not (at_x or beside_hole):
 					bad.append("avenue_strip:end_not_intersection")
 	return bad
 
@@ -788,7 +842,7 @@ static func _holo_quads(cfg: CityConfig, pr: Dictionary, n: int) -> Array[Dictio
 	hcol.a = 1.0
 	var hw := poly[0].distance_to(poly[1]) * 2.2
 	var hh := clampf(h * 0.3, 14.0, 36.0)
-	var hb := y0 + h + 5.0
+	var hb := y0 + h + cfg.neon_holo_gap_bu  # round 39: the holo stands on its host's roof (no gap: nothing floats)
 	var dx := 0.7071 * hw * 0.5
 	var bw := 0.7
 	var bc := hcol * cfg.neon_holo_beam
@@ -855,10 +909,14 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 			var ok_h := float(pr["h"]) >= minf(cfg.neon_holo_min_h, cfg.neon_holo_floor_h) and String(pr["terr"]) != "solace"
 			if not ok_h:
 				bad.call(cat, "tower_too_low_or_solace")
+			var low := INF
 			for v: Vector3 in pts:
+				low = minf(low, v.y)
 				if v.y < top - 0.01:
 					bad.call(cat, "below_roof")
 					break
+			if cat == "holo" and low > top + cfg.neon_holo_gap_bu + 0.5:
+				bad.call(cat, "floating")  # round 39: the holo's base must sit within 0.5 BU of its host's roof (plus the mount gap)
 			continue
 		var is_roof := cat.begins_with("roof")
 		var inside_box := true
