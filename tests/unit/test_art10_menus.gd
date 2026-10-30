@@ -62,7 +62,7 @@ func _saved_campaign() -> void:
 
 # --- Title option A (D10) ---------------------------------------------------------------------
 
-func test_the_title_shows_breach_simulate_overthrow_with_their_chips() -> void:
+func test_the_title_shows_breach_and_overthrow_with_their_chips_and_no_v1_tutorial() -> void:
 	_saved_campaign()
 	var t := _title()
 	t.continue_slot = "gut_art10"
@@ -71,15 +71,19 @@ func test_the_title_shows_breach_simulate_overthrow_with_their_chips() -> void:
 	var words: Array[String] = []
 	for v in t.verbs:
 		words.append(v.shown_text())
-	assert_eq(words, ["BREACH", "SIMULATE", "OVERTHROW"], "D10: the three verbs in order")
+	assert_eq(words, ["BREACH", "OVERTHROW"], "v1c (critic r9 B12): a v2 title has no v1 SIMULATE / TUTORIAL verb")
 	assert_eq(t.verbs[0].fill, VerbSticker.Fill.PINK, "BREACH is the pink verb")
-	assert_eq(t.verbs[1].fill, VerbSticker.Fill.GLITCH, "SIMULATE carries the CORRUPTED glitch")
-	assert_eq(t.verbs[2].fill, VerbSticker.Fill.BLUE, "OVERTHROW is blue")
-	assert_eq(t.verbs[2].fist_at, "OVERTHROW".length() - 2, "its last O is the rebel fist")
+	assert_eq(t.verbs[1].fill, VerbSticker.Fill.BLUE, "OVERTHROW is blue")
+	assert_eq(t.verbs[1].fist_at, "OVERTHROW".length() - 2, "its last O is the rebel fist")
 	var cont := t._panel.find_child("Continue", true, false) as MenuChip
 	assert_not_null(cont, "BREACH's chip reads CONTINUE")
 	assert_string_contains(cont.line, "Heat", "the chip carries the slot summary")
-	assert_not_null(t._panel.find_child("Tutorial", true, false) as MenuChip)
+	assert_null(t._panel.find_child("Tutorial", true, false) as MenuChip, "no v1 TUTORIAL chip")
+	Settings.pad_active = false
+	var foot := t._panel.find_child("Prompts", true, false) as Control
+	assert_not_null(foot)
+	if foot != null:
+		assert_false(foot.visible, "no gamepad glyphs on a mouse / keyboard title")
 	assert_not_null(t._panel.find_child("Newcampaign", true, false) as MenuChip)
 
 
@@ -96,15 +100,12 @@ func test_breach_is_the_default_focus_and_continues_the_saved_campaign() -> void
 	assert_eq(RunManager.save_slot, "gut_art10")
 
 
-func test_simulate_starts_the_tutorial_and_overthrow_a_new_campaign() -> void:
+func test_overthrow_starts_a_new_v2_campaign() -> void:
 	var t := _title()
 	await _frames(2)
 	assert_true(t.verbs[0].disabled, "no campaign saved: BREACH is the grey disabled sticker")
 	assert_eq(t._default_focus(t._panel), t.verbs[1], "the first live verb takes the focus")
 	t.verbs[1].pressed.emit()
-	assert_true(RunManager.pending_tutorial, "SIMULATE = the tutorial")
-	RunManager.pending_tutorial = false
-	t.verbs[2].pressed.emit()
 	assert_eq(RunManager.save_slot, "1", "OVERTHROW starts a campaign in the first empty slot")
 
 
@@ -189,7 +190,7 @@ func test_the_more_panel_keeps_a_clear_gap_under_overthrow() -> void:
 		var page := t._panel as Control
 		var more := (page.find_child("More", true, false) as Control).get_global_rect()
 		var verbs := (page.find_child("Verbs", true, false) as Control).get_global_rect()
-		var overthrow: Rect2 = (t.verbs[2] as Control).get_global_rect()
+		var overthrow: Rect2 = (t.verbs[t.verbs.size() - 1] as Control).get_global_rect()
 		if more.position.x < verbs.end.x:  # MORE under the verbs (not beside them, big text)
 			assert_gte(more.position.y - maxf(verbs.end.y, overthrow.end.y), t.MORE_GAP - 0.5,
 				"MORE %s a clear gap under OVERTHROW %s at %.1f" % [more, overthrow, scale])
@@ -287,8 +288,7 @@ func test_load_and_delete_are_stickers_and_delete_says_cant_undo_in_pencil() -> 
 		assert_lte(del.size.y, c.load_button.size.y, "smaller than LOAD")
 		var note := c.cant_undo
 		assert_not_null(note, "Can't Undo in grease pencil at 1.0")
-		assert_eq(note.text.replace("
-", " "), "Can't Undo")
+		assert_eq(note.text.replace("\r\n", " ").replace("\n", " "), "Can't Undo")
 		assert_eq(note.colour, Palette.PENCIL_THREAT, "red pencil: a loss")
 		var arrow := note.get_node("Arrow") as GreasePencilMark
 		assert_gt(arrow.strokes().size(), 0, "with its arrow")

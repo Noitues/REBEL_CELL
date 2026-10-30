@@ -13,6 +13,8 @@ var deck: Array[StringName] = []
 var lookup: ContentLookup
 ## v2 port S7: the rules of a Waves run; the deck then holds Waves card kinds (set by `_init`).
 var waves: WavesRules = null
+## v1c: the list holds tower slice kinds (the Waves rig), not cards: the stickers are slices with no RAM circle.
+var tower: bool = false
 var action: String = ""
 var selected: int = -1
 var window: TerminalWindow
@@ -50,8 +52,9 @@ const TITLE_SLACK: float = 2.0
 const ROW_TOLERANCE: float = 0.5
 
 
-func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String = "DECK", p_action: String = "", p_waves: WavesRules = null) -> void:
+func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String = "DECK", p_action: String = "", p_waves: WavesRules = null, p_tower: bool = false) -> void:
 	deck = p_deck
+	tower = p_tower
 	lookup = p_lookup
 	waves = p_waves
 	action = p_action
@@ -65,7 +68,7 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 	# is a key ("REMOVE") translated where shown.
 	TextDb.shown_as_given(self)
 	var accent := Palette.CELL_ACID if p_action == "REMOVE" else Palette.CELL_PINK
-	window = CrtWindow.new(tr("%s // %d CARDS") % [p_title, deck.size()], accent).with_kind(CrtWindow.kind_for(accent), accent)
+	window = CrtWindow.new((tr("%s // %d SLICES") if p_tower else tr("%s // %d CARDS")) % [p_title, deck.size()], accent).with_kind(CrtWindow.kind_for(accent), accent)
 	window.custom_minimum_size = WINDOW_MIN_SIZE
 	window.position = Vector2(WINDOW_POS_X, SubtitleStrip.top_below(WINDOW_TOP_GAP))  # under the subtitles (H21)
 	add_child(window)
@@ -83,7 +86,7 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 	scroll.follow_focus = true
 	# B5 (review section c / f: "Put the cards on the white liner sheet"; round 44 `deck_viewer.png`): the deck's
 	# stickers sit in kiss-cut slots on the white liner, its print naming the sheet.
-	liner = LinerPanel.new(tr("LOADOUT SHEET  //  %d STICKERS") % deck.size(), tr("PEEL TO INSPECT"))
+	liner = LinerPanel.new((tr("TOWER SHEET  //  %d SLICES") if p_tower else tr("LOADOUT SHEET  //  %d STICKERS")) % deck.size(), tr("PEEL TO INSPECT"))
 	liner.name = "DeckLiner"
 	window.body.add_child(liner)
 	liner.body.add_child(scroll)
@@ -111,10 +114,8 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 	_card_scale = ds
 	grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	for i in deck.size():
-		var wc: WavesCardData = waves.card(deck[i]) if waves != null else null
 		var card := lookup.get_content(deck[i]) as CardData if waves == null else null
-		var sticker := ZineCard.new(WavesHand.card_name(deck[i]) if wc != null else (TextDb.t(card, "display_name") if card != null else String(deck[i])),
-			wc.ram if wc != null else (card.ram_cost if card != null else 0), WavesHand.effect_text(wc, deck[i]) if wc != null else (FaceText.card_text(card) if card != null else ""), i).scaled(ds)
+		var sticker := ZineCard.new(face_name(i), face_cost(i), face_text(i), i).scaled(ds)
 		if card != null:
 			sticker.with_card(card)
 		sticker.fit_whole = true  # S-CARDFACE: the whole text on the face
@@ -127,7 +128,7 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 			if ev.is_action_pressed(&"inspect"):
 				open_card(index)
 				sticker.accept_event())
-		sticker.tooltip_text = UiTip.fold(Codex.describe(card)) if card != null else (WavesHand.effect_text(wc, deck[i]) if wc != null else "")
+		sticker.tooltip_text = UiTip.fold(Codex.describe(card)) if card != null else face_text(i)
 		grid.add_child(sticker)
 		_cards.append(sticker)
 	var bottom := HBoxContainer.new()
@@ -339,6 +340,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()  # no hotkey reaches the screen behind
 
 
+## v1c: the name, RAM cost (-1: none) and text a sticker of the list shows, for a v1 card, a Waves card or a tower slice.
+func face_name(i: int) -> String:
+	if waves != null:
+		return WavesHand.slice_name(deck[i]) if tower else WavesHand.card_name(deck[i])
+	var card := lookup.get_content(deck[i]) as CardData
+	return TextDb.t(card, "display_name") if card != null else String(deck[i])
+
+
+## The RAM cost a sticker shows (-1: no circle, a tower slice).
+func face_cost(i: int) -> int:
+	if waves != null:
+		if tower:
+			return -1
+		var wc := waves.card(deck[i])
+		return wc.ram if wc != null else 0
+	var card := lookup.get_content(deck[i]) as CardData
+	return card.ram_cost if card != null else 0
+
+
+## The words on a sticker.
+func face_text(i: int) -> String:
+	if waves != null:
+		return WavesHand.slice_text(waves.slice(deck[i])) if tower else WavesHand.effect_text(waves.card(deck[i]), deck[i])
+	var card := lookup.get_content(deck[i]) as CardData
+	return FaceText.card_text(card) if card != null else ""
+
+
 func close() -> void:
 	closed.emit()
 	UiFocus.release(self)
@@ -349,7 +377,6 @@ func open_card(index: int) -> void:
 	if _popup != null and is_instance_valid(_popup):
 		_popup.queue_free()
 	var card := lookup.get_content(deck[index]) as CardData if waves == null else null
-	var wc: WavesCardData = waves.card(deck[index]) if waves != null else null
 	var pop := TerminalWindow.new(tr("CARD DETAIL"), Palette.CELL_ACID)
 	pop.name = "CardDetail"
 	# S-CARDFACE (DECK-02, the art pass build's detail): the card at twice the hand's size, its face
@@ -357,8 +384,7 @@ func open_card(index: int) -> void:
 	# when they outgrow the screen.
 	var s := Settings.text_scale
 	var notes_h := ZineCard.STICKER_SIZE.y * InspectPopup.DETAIL_CARD
-	pop.body.add_child(InspectPopup.card_detail(card, WavesHand.card_name(deck[index]) if wc != null else (TextDb.t(card, "display_name") if card != null else String(deck[index])),
-		WavesHand.effect_text(wc, deck[index]) if wc != null else (FaceText.card_text(card) if card != null else ""), s, notes_h))
+	pop.body.add_child(InspectPopup.card_detail(card, face_name(index), face_text(index), s, notes_h))
 	var close_btn := Button.new()
 	close_btn.name = "Close"
 	close_btn.text = tr("Close")

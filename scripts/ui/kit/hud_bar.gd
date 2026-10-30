@@ -290,3 +290,9 @@ func _draw_daemon_icon() -> void:
 	var badge := c + BADGE_OFFSET
 	daemon_button.draw_circle(badge, BADGE_RADIUS, Palette.CELL_ACID if hot else Palette.NEON_VIOLET)
 	HighContrast.draw_text(daemon_button, Palette.display(), badge + BADGE_TEXT_OFFSET, str(daemon_ids.size()), HORIZONTAL_ALIGNMENT_CENTER, BADGE_TEXT_WIDTH, 13, Palette.INK)
+
+
+## v1c: VIEW LOADOUT's tooltip in the words of the campaign's rules (a v2 operative has a Waves deck and a tower, no spinner).
+func set_loadout_words(v2: bool) -> void:
+	loadout_button.tooltip_text = UiTip.fold(tr("The operative's Waves deck and tower (refits included).") if v2
+		else tr("The operative's deck and spinner (hub core and inner ring included)."))

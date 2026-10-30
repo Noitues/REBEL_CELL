@@ -49,6 +49,11 @@ var branch: Array = []
 ## by form only: one stroke that lifts into a raised arc over the gap between the towers and lands.
 var kind_overrides: Dictionary = {}
 var across_keys: Dictionary = {}
+## v1c (critic r9 B9): id -> true for the rooms the Adjuster runs (a v2 netrun): a red flag on the sticker itself.
+var flags: Dictionary = {}
+## The flag's size (px at 1.0) and its word (a translation key).
+const FLAG_SIZE := Vector2(34.0, 14.0)
+const FLAG_WORD := "ADJ" # TR
 ## The bridge arc's lift at its middle, as a share of the link's drawn length (px follow the link, so it scales with the view).
 const ACROSS_LIFT := 0.28
 ## The bridge stroke's density: one point per this many px of link length, never fewer than the minimum.
@@ -523,6 +528,19 @@ func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
 	else:
 		_draw_d4(kind_id, p, cut, dim, kk)
 	_ring(p, ring_r, st, kk, dim, ring_col)
+	if flags.has(id) and st != StreetRouteRules.STATE_CUT:
+		_draw_flag(p, r, kk, dim)
+
+
+## v1c: the Adjuster's flag: a red tab over the sticker's upper left with its word.
+func _draw_flag(p: Vector2, r: float, kk: float, dim: float) -> void:
+	var sz := FLAG_SIZE * kk
+	var box := Rect2(p + Vector2(-r * 0.2, -r * 1.15) - Vector2(0.0, sz.y * 0.5), sz)
+	draw_rect(box.grow(kk), Color(RouteInk.KEYLINE, 0.9 * dim))
+	draw_rect(box, Color(Palette.HARM, dim))
+	var f := Palette.mono()
+	var fs := maxi(1, roundi(10.0 * kk * 1.4))
+	draw_string(f, Vector2(box.position.x, box.position.y + (sz.y + fs * 0.7) * 0.5), TranslationServer.translate(FLAG_WORD), HORIZONTAL_ALIGNMENT_CENTER, sz.x, fs, Palette.PAPER)
 
 
 ## Provisional D4 stickers (9.3 rule 1): REST a crescent, WORKSHOP a hexagon, CACHE a notched crate square.

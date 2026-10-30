@@ -1837,6 +1837,10 @@
 			"seconds": 62.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_v1c_shell.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_v2_netrun_flow.gd": {
 			"seconds": 45.0,
 			"tier": "fast"

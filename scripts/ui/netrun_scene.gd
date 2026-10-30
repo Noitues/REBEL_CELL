@@ -266,6 +266,15 @@ func _ready() -> void:
 			DemoSetup.queue_raid_interlude(RunManager.netrun, RunManager.config())
 			_show_current()
 		for a in args:
+			# v1c capture shortcuts: the v2 loadout (deck / tower tab) and the route OVERVIEW, opened once the page has come in.
+			if a == "--demo-open=loadout":
+				MotionDemo.after_frames(self, DEMO_ACTION_FRAMES, open_loadout)
+			elif a == "--demo-open=tower":
+				MotionDemo.after_frames(self, DEMO_ACTION_FRAMES, func() -> void:
+					open_loadout()
+					(find_child("LoadoutView", true, false) as LoadoutView).show_tower())
+			elif a == "--demo-open=overview":
+				MotionDemo.after_frames(self, DEMO_ACTION_FRAMES, toggle_route_overview)
 			# ANIM-R2 R2 profiling: the route shows, then N frames in the first fight on it opens.
 			if a.begins_with("--demo-run-fight="):
 				MotionDemo.after_frames(self, int(a.trim_prefix("--demo-run-fight=")), _demo_enter_fight)
@@ -560,7 +569,7 @@ func _choose_reward(index: int, slot: int, fly: bool) -> void:
 	var left := s.run.pending_rewards.size()
 	var picked_name := ""
 	if not offer.is_empty() and index >= 0 and index < (offer["options"] as Array).size():
-		picked_name = TextDb.t(s.lookup.get_content(StringName(String(offer["options"][index]))), "display_name")
+		picked_name = option_name(s, String(offer["kind"]), StringName(String(offer["options"][index])))
 		# G14: a Firmware chip into an occupied socket destroys the old one: ask first, naming it.
 		if String(offer["kind"]) == "firmware" and _ask_socket_overwrite(StringName(String(offer["options"][index])), slot,
 				func() -> void: _choose_reward(index, slot, fly)):
@@ -757,6 +766,16 @@ func _ask_socket_overwrite(id: StringName, slot: int, go: Callable) -> bool:
 	d.confirmed.connect(go)
 	add_child(d)
 	return true
+
+
+## v1c (critic r9 B7): the display name of loot option `id` of `kind`: a v2 card or slice kind by its Waves helper (the v1
+## lookup knows no such id: the toast read "Taken: , added to your deck."), else the content's name.
+static func option_name(s: NetrunSession, kind: String, id: StringName) -> String:
+	if s.is_waves() and kind == "card":
+		return WavesHand.card_name(id)
+	if s.is_waves() and kind == "slice":
+		return WavesHand.slice_name(id)
+	return TextDb.t(s.lookup.get_content(id), "display_name")
 
 
 ## C8: the line that confirms a loot pick: what was taken and where it went (`slot_number` is 1-based, for Firmware).
@@ -1684,7 +1703,7 @@ func _show_start() -> void:
 		var info := tr("Campaign: Heat %d, Schematics %d, roster %d living.") % [RunManager.campaign.heat, RunManager.campaign.schematics, living.size()]
 		box.add_child(_label(info))
 		for op in living:
-			box.add_child(_label(tr("  %s (%s) Rank %d, HP %d/%d, deck %d, daemons %d") % [op.name, _content_name(op.class_id), op.rank, op.hp, op.max_hp, op.deck.size(), op.daemon_ids.size()]))
+			box.add_child(_label(tr("  %s (%s) Rank %d, HP %d/%d, deck %d, daemons %d") % [op.name, _content_name(op.class_id), op.rank, op.hp, op.max_hp, LoadoutView.deck_size_of(op), op.daemon_ids.size()]))
 		if RunManager.has_active_run():
 			box.add_child(_icon_button(tr("Continue the current run"), _show_current, StatIcon.CONTINUE))
 		elif not living.is_empty():
@@ -1935,6 +1954,7 @@ func _show_street_map(s: NetrunSession) -> void:
 		street_view.name = "StreetRoute"
 		background.add_child(street_view)
 		street_view.tag_text = _street_tag
+		street_view.overview_hook = _overview_key
 		street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), current, visited, options)
 		_sync_bloom()
 		street_view.node_hovered.connect(func(id: String) -> void:
@@ -1953,6 +1973,7 @@ func _show_street_map(s: NetrunSession) -> void:
 		street_view.set_run_state(current, visited, options)
 		_sync_bloom()
 	_apply_ladder_marks(s)
+	_apply_waves_marks(s)
 	route_legend.show_links_hovered.connect(func(on: bool) -> void:
 		if street_view != null and is_instance_valid(street_view):
 			street_view.set_lit_all(on)
@@ -1965,6 +1986,18 @@ func _show_street_map(s: NetrunSession) -> void:
 
 const LADDER_KEY := "UP: same tower, next rung.  ACROSS (a raised arc): the other tower's next rung, at extra Bloom pace (free with the Breach key)." # TR
 const LADDER_KEY_TIP := "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves." # TR
+
+
+## v1c (critic r9 B9): the Adjuster's red flag on the street stickers of the rooms it runs. View state only.
+func _apply_waves_marks(s: NetrunSession) -> void:
+	if not s.is_waves() or street_view == null or not is_instance_valid(street_view) or street_view.overlay == null:
+		return
+	var flags := {}
+	for node in s.run.map.all_nodes():
+		if s.node_has_adjuster(node["id"]):
+			flags[String(node["id"])] = true
+	street_view.overlay.flags = flags
+	street_view.overlay.mark_dirty()
 
 
 ## HQ-LADDER-UI: the Solace ladder's marks on the street overlay: ACROSS bridges as raised arcs in the UP pencil, and the rest / mini-boss stickers. View state only; nothing for any other run.
@@ -1991,6 +2024,8 @@ func _street_tag(id: String) -> String:
 	var heat := s.node_heat(StringName(id))
 	if heat != 0:
 		text += tr(" %s Heat") % TextDb.signed(heat)
+	if s.node_has_adjuster(StringName(id)):
+		text += "  " + tr("[ADJUSTER]")
 	return text
 
 
@@ -2512,7 +2547,7 @@ func dossier_data() -> Dictionary:
 		"corp_color": Palette.corp_color(c.corporation_id),
 		"subject": op.name, "class_word": TextDb.t(cls, "display_name") if cls != null else "", "class_id": op.class_id,
 		"operative_id": op.id, "rank": op.rank, "hp": op.hp, "max_hp": op.max_hp, "ram": ram, "wheel": wheel,
-		"hub": TextDb.t(hub, "display_name") if hub != null else "", "deck": op.deck.size(), "station": station}
+		"hub": TextDb.t(hub, "display_name") if hub != null else "", "deck": LoadoutView.deck_size_of(op), "station": station}
 
 
 ## Calm Heat (4.3): the effect line each node type Heat has made harder carries (type ->
@@ -2597,6 +2632,9 @@ func node_panel_data(id: StringName) -> Dictionary:
 		if HqLadderWords.room_kind(node) == &"rest":
 			rewards = [tr(REWARD_WARD_REST) % NetrunSession.bloom_gap_text(cfg.bloom_dose_push_milli)]
 		extra = HqLadderWords.panel_rows(s, id)
+	if s.node_has_adjuster(id):
+		extra = extra.duplicate()
+		extra.append([tr("ADJUSTER"), tr("The Adjuster runs this fight.")])
 	var heat := s.node_heat(id)
 	var heat_words := tr(PANEL_HEAT) % TextDb.signed(heat) if heat != 0 else ""
 	var mark := String(route_heat_marks(s).get(int(node["type"]), ""))
@@ -3010,12 +3048,14 @@ func waves_route_box(s: NetrunSession) -> VBoxContainer:
 	box.add_child(rack)
 	if s.bug_cards() > 0:
 		box.add_child(_waves_note("BugCards", tr("%d Bug card(s) in every fight (INFECTED).") % s.bug_cards()))
-	var adj := PackedStringArray()
-	for id in s.available_nodes():
-		if s.node_has_adjuster(id):
-			adj.append(String(id))
-	if not adj.is_empty():
-		box.add_child(_waves_note("AdjusterNodes", tr("The Adjuster runs: %s") % ", ".join(adj)))
+	# v1c (critic r9 B9): the Adjuster is flagged on its rooms (the street's stickers, the room's tag and file, the overview), not
+	# listed here as node ids.
+	if adjuster_rooms(s) > 0:
+		box.add_child(_waves_note("AdjusterNodes", tr("A red ADJ flag marks a room the Adjuster runs.")))
+	var overview_btn := _button(tr("OVERVIEW [Z]"), toggle_route_overview)
+	overview_btn.name = "OverviewButton"
+	overview_btn.tooltip_text = UiTip.fold(tr("The whole netrun on one page: every layer, the Adjuster's rooms, REST, the Mainframe and the final Rack's printed lineup."))
+	box.add_child(overview_btn)
 	box.add_child(_waves_note("RunHp", tr("Run HP %d / %d") % [s.run.operative.hp, s.run.operative.max_hp]))
 	if s.can_jack_out():
 		var pv := s.jack_out_preview()
@@ -3025,6 +3065,76 @@ func waves_route_box(s: NetrunSession) -> VBoxContainer:
 		jack.tooltip_text = UiTip.fold(tr("End the run: keep the build and %d banked Schematics; lose %d Cycles and %d unbanked asset(s). No clear, no Rank, no death Heat.") % [int(pv["schematics_kept"]), int(pv["cycles_lost"]), int(pv["assets_lost"])])
 		box.add_child(jack)
 	return box
+
+
+## v1c: how many rooms of the whole map the Adjuster runs (0 off Waves).
+static func adjuster_rooms(s: NetrunSession) -> int:
+	var n := 0
+	if s == null or not s.is_waves() or s.run.map == null:
+		return 0
+	for node in s.run.map.all_nodes():
+		if s.node_has_adjuster(node["id"]):
+			n += 1
+	return n
+
+
+## v1c (critic r9 change 4): the data the OVERVIEW draws: every layer's rooms ({id, word, adjuster, state, next}), the final
+## Rack's header (its danger label) and its printed lineup. {} off Waves.
+static func overview_data(s: NetrunSession) -> Dictionary:
+	if s == null or not s.is_waves() or s.run.map == null:
+		return {}
+	var avail := s.available_nodes()
+	var layers: Array = []
+	for li in s.run.map.layer_count():
+		var row: Array = []
+		for node in s.run.map.nodes_in_layer(li + 1):
+			var id: StringName = node["id"]
+			var state := "ahead"
+			if id == s.run.current_node_id:
+				state = "current"
+			elif s.run.visited.has(id):
+				state = "walked"
+			elif avail.has(id):
+				state = "next"
+			var word := node_word(node)
+			if int(node["type"]) == RC.InfilNodeType.MAINFRAME:
+				word = TranslationServer.translate("Mainframe")
+			elif node["id"] == s.run.map.final_node_id():
+				word = TranslationServer.translate("Final Rack")
+			row.append({"id": String(id), "word": word, "adjuster": s.node_has_adjuster(id), "state": state,
+				"next": (node.get("next", []) as Array).map(func(n: Variant) -> String: return String(n))})
+		layers.append(row)
+	return {"layers": layers, "final": TranslationServer.translate("FINAL RACK: %s danger") % danger_word(s.final_rack_danger()),
+		"lineup": lineup_words(s.final_rack_lineup())}
+
+
+## v1c: opens the OVERVIEW, or closes it when it is open (Z, the OVERVIEW button). A v1 run has none (false).
+func toggle_route_overview() -> bool:
+	var s := RunManager.netrun
+	if s == null or not s.is_waves() or s.run.phase != RunState.Phase.MAP:
+		return false
+	if route_overview != null and is_instance_valid(route_overview):
+		route_overview.close()
+		route_overview = null
+		return true
+	route_overview = NetrunMapOverview.new(overview_data(s))
+	route_overview.closed.connect(func() -> void: route_overview = null)
+	add_child(route_overview)
+	return true
+
+
+## The street view's hook for Z / Esc on a v2 netrun: Z toggles the OVERVIEW; Esc closes it when open (false: not taken).
+func _overview_key(key: StringName) -> bool:
+	if key == &"esc":
+		if route_overview != null and is_instance_valid(route_overview):
+			route_overview.close()
+			route_overview = null
+			return true
+		return false
+	return toggle_route_overview()
+
+
+var route_overview: NetrunMapOverview = null
 
 
 func _waves_note(node_name: String, text: String) -> Label:
@@ -3643,13 +3753,13 @@ func _show_reward_page(offer_i: int) -> void:
 		deck_word.add_theme_color_override(&"font_color", Palette.CELL_PINK)
 		deck_word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		deck_row.add_child(deck_word)
-		var count := _label(str(op.deck.size()))
+		var count := _label(str(LoadoutView.deck_size_of(op)))
 		count.name = "DeckCount"
 		count.add_theme_font_override(&"font", Palette.display())
 		count.add_theme_color_override(&"font_color", Palette.CELL_PINK)
 		deck_row.add_child(count)
 		foot_left.add_child(deck)
-		var plus := PencilNote.new(tr("+1 = %d") % (op.deck.size() + 1), Palette.PENCIL_PLAN, -0.12, roundi(PencilNote.FONT_PX * os))
+		var plus := PencilNote.new(tr("+1 = %d") % (LoadoutView.deck_size_of(op) + 1), Palette.PENCIL_PLAN, -0.12, roundi(PencilNote.FONT_PX * os))
 		plus.name = "DeckNote"
 		plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		plus.with_arrow(Vector2(0, plus.custom_minimum_size.y * 0.6), Vector2(-28.0, plus.custom_minimum_size.y * 0.9), 4.0)
@@ -4718,6 +4828,7 @@ func _show_shop() -> void:
 	var mini := fw_slot
 	mini.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	info_row.add_child(mini)
+	mini.visible = not s.is_waves()  # v1c (critic r9): the v1 spinner and its slots have no place on a v2 (tower) Mainframe
 	if wide:
 		# big words: the wallet joins the info strip and the clerk steps aside (the prices are
 		# on every tag)
@@ -5999,6 +6110,10 @@ const DEATH_HEAT_REASON := "operative death"
 # button makes (Signal Up, Call Down). Whether a target takes an item is the rules' own
 # answer, asked of a copy of the run and the campaign (`_dry`): nothing here decides a rule.
 
+## v1c: the drag lines of a tower slice on a v2 Mainframe (mouse words, pad words).
+const DRAG_TIP_TOWER := "Or drag it onto a slot of your tower: the slice replaces that slot." # TR
+const DRAG_TIP_TOWER_PAD := "Or pick it up and move it onto a slot of your tower: the slice replaces that slot." # TR
+
 ## What an item's tooltip adds about dragging it, by item kind (keys).
 const DRAG_TIPS := {"card": "Or drag it onto the CARDS tag: the card goes into your deck.", # TR
 	"chip": "Or drag it onto a slot of your spinner: the chip goes into that slot.", # TR
@@ -6029,6 +6144,8 @@ const DRAG_TIPS_PAD := {"card": "Or pick it up and move it onto the CARDS tag: t
 ## ART-0 F (ported from art-pass W8c / W9F): the drag line of item kind `kind` in the words
 ## of the device in use (UiTip.for_input), translated; "" for an unknown kind.
 func drag_tip(kind: String) -> String:
+	if kind == "slice" and RunManager.netrun != null and RunManager.netrun.is_waves():
+		return UiTip.for_input(tr(DRAG_TIP_TOWER), tr(DRAG_TIP_TOWER_PAD))  # v1c: a v2 slice goes into the tower, not a spinner slot
 	var mouse := String(DRAG_TIPS.get(kind, DRAG_TIPS_MORE.get(kind, "")))
 	if mouse == "":
 		return ""
@@ -6514,6 +6631,7 @@ func _refresh_status() -> void:
 	# (the HEAT stat tag gave it its place); in a run it opens the Heat terminal read-only.
 	var cfg := RunManager.resolver.config
 	hud.set_heat(c.heat if hud_heat_shown < 0 else hud_heat_shown, cfg.heat_max, HeatRules.band_levels(c, cfg), true, heat_tip())
+	hud.heat_gauge.raid_next = RaidCountdown.describe(c, cfg) if c.is_v2() else {}  # v1c (critic r9 B6): the v2 raid rule
 	var stats := [[TextDb.mark("SCHEMATICS"), str(c.schematics), "", tr("Schematics: the campaign's currency, spent at HQ.")]]
 	# H24 S16: whose numbers these are: the campaign's, then this run's.
 	var captions := [[0, tr("CAMPAIGN"), tr("The campaign's numbers: they stay between runs.")]]
@@ -6529,8 +6647,8 @@ func _refresh_status() -> void:
 		captions.append([stats.size(), tr("THIS RUN"), tr("This run's numbers: the operative's HP, the Cycles to spend, the deck, rank and what the run has banked.")])
 		stats.append_array([[TextDb.mark("HP"), str(_shown_operative_hp(op.hp)), "/%d" % op.max_hp, tr("%s's HP. At 0 the operative flatlines.") % op.name],
 			[TextDb.mark("CYCLES"), str(s.run.cycles), "", tr("Cycles: this run's money, spent in the Mainframe.")],
-			[TextDb.mark("CARDS"), str(op.deck.size()), "", tr("Cards in %s's deck (VIEW LOADOUT shows them).") % op.name],
-			[TextDb.mark("RANK"), str(op.rank), "", tr("Rank: runs survived. It brings wheel upgrades and higher netrun tiers.")],
+			[TextDb.mark("CARDS"), str(LoadoutView.deck_size_of(op)), "", tr("Cards in %s's deck (VIEW LOADOUT shows them).") % op.name],
+			[TextDb.mark("RANK"), str(op.rank), "", tr("Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.") if c.is_v2() else tr("Rank: runs survived. It brings wheel upgrades and higher netrun tiers.")],
 			[TextDb.mark("BANKED"), str(s.run.banked_schematics), "", tr("Schematics this run has banked for the campaign.")],
 			[TextDb.mark("CREW"), str(c.living_operatives().size()), "", tr("The crew still standing.")]])
 	# B5 (review section f, round 44 `topbar_by_page.png`): each netrun page's bar shows only what it is about (the
@@ -6545,6 +6663,7 @@ func _refresh_status() -> void:
 		stats.pop_back()  # CREW: only the event's bar names it
 	hud.set_stats(stats, captions)
 	hud.loadout_button.visible = s != null and not s.run.is_over()
+	hud.set_loadout_words(c.is_v2())
 	if s != null and not s.run.is_over():
 		hud.set_daemons(s.run.operative.daemon_ids)
 	_show_theme_chip(s)
@@ -6725,6 +6844,15 @@ func complete_motion() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# v1c: Z / Esc for the OVERVIEW on a v2 route page that has no street camera (the street view calls `_overview_key` itself).
+	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var kc := (event as InputEventKey).keycode
+		if kc == KEY_Z and (street_view == null or not is_instance_valid(street_view)) and toggle_route_overview():
+			get_viewport().set_input_as_handled()
+			return
+		if kc == KEY_ESCAPE and _overview_key(&"esc"):
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("open_settings") and combat_scene == null:
 		open_settings()
 		get_viewport().set_input_as_handled()

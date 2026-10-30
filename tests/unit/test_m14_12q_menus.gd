@@ -194,7 +194,8 @@ func test_l47_saved_keeps_clear_of_the_ticker_and_the_prompts() -> void:
 					t.show_slots()
 			await _frames(4)
 			var hints := _hint_rects(t)
-			assert_gt(hints.size(), 0, "%.1f %s: hints on the page" % [scale, page])
+			if page != "codex":  # V1c: the codex page's hints are pad glyphs, shown only while a pad is active
+				assert_gt(hints.size(), 0, "%.1f %s: hints on the page" % [scale, page])
 			var r := Fx.place_saved(SCREEN)
 			for h in hints:
 				assert_false(r.intersects(h), "%.1f %s: SAVED %s clear of the hint %s" % [scale, page, r, h])

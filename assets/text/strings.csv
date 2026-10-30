@@ -4055,3 +4055,25 @@ Buying Heat down is cut: clean defenses and Heat Sites lower Heat.,Buying Heat d
 Buying Heat down is cut.,Buying Heat down is cut.
 %d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.,%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.
 WILD: the Safehouse card answers a beam of any type.,WILD: the Safehouse card answers a beam of any type.
+LOADOUT // %s // TOWER,LOADOUT // %s // TOWER
+%s // %d SLICES,%s // %d SLICES
+TOWER SHEET  //  %d SLICES,TOWER SHEET  //  %d SLICES
+STORY RAID after this netrun,STORY RAID after this netrun
+STORY RAID after %d netruns,STORY RAID after %d netruns
+MAJOR RAID AT %d · %d AWAY,MAJOR RAID AT %d · %d AWAY
+RAID after this netrun,RAID after this netrun
+"RAID in %d Heat, or after this netrun","RAID in %d Heat, or after this netrun"
+"RAID in %d Heat, or in %d netruns","RAID in %d Heat, or in %d netruns"
+A red ADJ flag marks a room the Adjuster runs.,A red ADJ flag marks a room the Adjuster runs.
+OVERVIEW [Z],OVERVIEW [Z]
+"The whole netrun on one page: every layer, the Adjuster's rooms, REST, the Mainframe and the final Rack's printed lineup.","The whole netrun on one page: every layer, the Adjuster's rooms, REST, the Mainframe and the final Rack's printed lineup."
+Final Rack,Final Rack
+OVERVIEW // THE WHOLE NETRUN,OVERVIEW // THE WHOLE NETRUN
+CLOSE [Z],CLOSE [Z]
+ADJUSTER,ADJUSTER
+The Adjuster runs this fight.,The Adjuster runs this fight.
+SOLACE DENIES THE OUTBREAK,SOLACE DENIES THE OUTBREAK
+The operative's Waves deck and tower (refits included).,The operative's Waves deck and tower (refits included).
+Or drag it onto a slot of your tower: the slice replaces that slot.,Or drag it onto a slot of your tower: the slice replaces that slot.
+Or pick it up and move it onto a slot of your tower: the slice replaces that slot.,Or pick it up and move it onto a slot of your tower: the slice replaces that slot.
+"Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.","Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers."

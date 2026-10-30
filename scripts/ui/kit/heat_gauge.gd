@@ -136,6 +136,9 @@ func banner_room_wide() -> Rect2:
 func chip_words() -> String:
 	if raid_next.is_empty():
 		return ""
+	if raid_next.has("words"):  # v1c: a v2 campaign's countdown names its cause (RaidCountdown.describe)
+		var args: Array = raid_next.get("args", [])
+		return tr(String(raid_next["words"])) % args if not args.is_empty() else tr(String(raid_next["words"]))
 	return tr(RAID_NEXT) % [int(raid_next["at"]), int(raid_next["away"])]
 
 
@@ -248,7 +251,7 @@ func _draw() -> void:
 	_draw_strip(strip, g)
 	if not raid_next.is_empty() and mpx > 0:
 		# RAID-FIX D5: the top row carries only "(24)" after "/max"; the words hang under the bar at the tick.
-		var compact := RAID_AWAY_COMPACT % int(raid_next["away"])
+		var compact := RAID_AWAY_COMPACT % int(raid_next["away"]) if int(raid_next["away"]) > 0 else ""
 		var mw2 := mono.get_string_size(max_text, HORIZONTAL_ALIGNMENT_LEFT, -1, mpx).x
 		var cw := mono.get_string_size(compact, HORIZONTAL_ALIGNMENT_LEFT, -1, mpx).x
 		HighContrast.draw_text(self, mono, Vector2(strip.end.x - mw2 - cw - look.pad.x * g * 0.5, look.pad.y * g + mono.get_ascent(mpx)), compact, HORIZONTAL_ALIGNMENT_LEFT, -1, mpx, Palette.HARM)

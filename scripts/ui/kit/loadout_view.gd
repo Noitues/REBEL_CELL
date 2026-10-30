@@ -15,6 +15,9 @@ var upgrades: Array[SliceData] = []
 ## Operatives the NEXT OPERATIVE tab cycles through (empty = just `op`).
 var crew: Array[OperativeState] = []
 var tab: String = "DECK"
+## v1c: the rules of a Waves run when the operative carries a Waves deck: the DECK tab then shows its 13+ Waves cards and the
+## TOWER tab its slices (no wheel, no SPINNER tab). Null for a v1 operative.
+var waves: WavesRules = null
 var _view: Control = null
 ## ANIM-4: drag and drop inside the view (the screen wires its check and its drops): at
 ## Rank 3 the ring segment swaps sit beside the wheel as chips to drag onto a segment.
@@ -36,6 +39,7 @@ func _init(p_op: OperativeState, p_lookup: ContentLookup, p_upgrades: Array[Slic
 	lookup = p_lookup
 	upgrades = p_upgrades
 	crew = p_crew
+	waves = waves_rules_for(p_op)
 	name = "LoadoutView"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -59,7 +63,32 @@ func _ready() -> void:
 
 func show_deck() -> void:
 	tab = "DECK"
-	_swap(DeckView.new(op.deck, lookup, tr("LOADOUT // %s // DECK") % op.name.to_upper()))
+	waves = waves_rules_for(op)
+	if waves != null:
+		_swap(DeckView.new(op.waves_deck, lookup, tr("LOADOUT // %s // DECK") % op.name.to_upper(), "", waves))
+	else:
+		_swap(DeckView.new(op.deck, lookup, tr("LOADOUT // %s // DECK") % op.name.to_upper()))
+	_add_tabs()
+
+
+## v1c (critic r9 B7): how many cards the operative's deck holds: the Waves deck on a v2 run, else the wheel deck.
+static func deck_size_of(p_op: OperativeState) -> int:
+	return p_op.waves_deck.size() if not p_op.waves_deck.is_empty() else p_op.deck.size()
+
+
+## v1c: the Waves rules for a Waves operative (one with a Waves deck), content only; null for a v1 operative.
+static func waves_rules_for(p_op: OperativeState) -> WavesRules:
+	if p_op == null or p_op.waves_deck.is_empty():
+		return null
+	var cfg := RunManager.config()
+	return WavesRules.make(load(WavesRules.CONFIG_PATH) as WavesConfigData, NetrunWaves.load_class(cfg))
+
+
+## v1c: the Waves tower tab: the operative's six slices (refits included, as the rig holds them) as stickers.
+func show_tower() -> void:
+	tab = "TOWER"
+	waves = waves_rules_for(op)
+	_swap(DeckView.new(op.waves_tower, lookup, tr("LOADOUT // %s // TOWER") % op.name.to_upper(), "", waves, true))
 	_add_tabs()
 
 
@@ -206,7 +235,9 @@ func next_operative() -> void:
 			i = k
 	op = crew[(i + 1) % crew.size()]
 	operative_changed.emit(op.id)
-	if tab == "SPINNER":
+	if tab == "TOWER":
+		show_tower()
+	elif tab == "SPINNER":
 		show_spinner()
 	else:
 		show_deck()
@@ -214,7 +245,10 @@ func next_operative() -> void:
 
 func _add_tabs() -> void:
 	_view.add_tab("DECK", show_deck, tab == "DECK") # TR
-	_view.add_tab("SPINNER", show_spinner, tab == "SPINNER") # TR
+	if waves != null:
+		_view.add_tab("TOWER", show_tower, tab == "TOWER") # TR
+	else:
+		_view.add_tab("SPINNER", show_spinner, tab == "SPINNER") # TR
 	if crew.size() > 1:
 		_view.add_tab("NEXT OPERATIVE >", next_operative) # TR
 
