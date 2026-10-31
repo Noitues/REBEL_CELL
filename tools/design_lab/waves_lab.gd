@@ -222,9 +222,45 @@ func _run_v1b_shots(dir: String) -> void:
 	get_tree().quit()
 
 
+## V1k: the SET readout for two SET values on one board (a turn where two values land differently).
+func _run_v1k_shots(dir: String) -> void:
+	_hp_box.value = SHOT_RUN_HP
+	_node_pick.select(0)
+	_adj_box.button_pressed = false
+	for seed_value in [3, 1, 2, 4, 5]:
+		_seed_box.value = seed_value
+		restart_fight()
+		var guard := 0
+		while not fight.session.is_over() and guard < 12:
+			guard += 1
+			var picks: Array[int] = []
+			var lines := {}
+			for v in WavesResolver.set_choices(fight.session.state, _rules):
+				fight.end_set = v
+				fight.refresh()
+				if not lines.has(fight.landing_text):
+					lines[fight.landing_text] = true
+					picks.append(v)
+			if picks.size() >= 2 and not fight.session.state.rings[1].units.is_empty():
+				fight.end_set = picks[0]
+				fight.refresh()
+				await _save(dir, "set_%+d" % picks[0])
+				fight.end_set = picks[1]
+				fight.refresh()
+				await _save(dir, "set_%+d" % picks[1])
+				get_tree().quit()
+				return
+			fight.end_set = -1
+			fight.end_turn()
+	get_tree().quit()
+
+
 func _run_shots(dir: String) -> void:
 	if OS.get_cmdline_user_args().has("--v1b"):
 		await _run_v1b_shots(dir)
+		return
+	if OS.get_cmdline_user_args().has("--v1k"):
+		await _run_v1k_shots(dir)
 		return
 	_hp_box.value = SHOT_RUN_HP
 	_node_pick.select(0)

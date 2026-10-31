@@ -5,13 +5,22 @@ extends Control
 
 ## The player clicked a SET value; -1 = the printed step (clears the choice).
 signal set_picked(value: int)
+## V1k: the pointer is over a SET value (-1 = the printed one) or left the dial (NO_HOVER).
+signal set_hovered(value: int)
+
+const NO_HOVER := -2
+## V1k: the readout line takes the top of the strip; the rest sits TOP lower.
+const TOP := 24.0
 
 var look: WavesLookData
 var rules: WavesRules
 var state: WavesState
 ## The chosen SET value (-1 = printed).
 var chosen: int = -1
+## V1k: the one-line readout of where next turn's landings fall under the chosen / hovered SET.
+var landing_text: String = ""
 var _font: Font
+var _hover: int = NO_HOVER
 var _dial: Array[Rect2] = []
 
 
@@ -26,9 +35,10 @@ func setup(p_look: WavesLookData, p_rules: WavesRules) -> void:
 
 
 ## Shows `p_state` and the chosen SET value.
-func show_state(p_state: WavesState, p_chosen: int) -> void:
+func show_state(p_state: WavesState, p_chosen: int, p_landing_text: String = "") -> void:
 	state = p_state
 	chosen = p_chosen
+	landing_text = p_landing_text
 	queue_redraw()
 
 
@@ -44,22 +54,22 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), look.panel)
 	draw_rect(Rect2(Vector2.ZERO, size), look.panel_edge, false, 1.0)
 	var fs := look.font_normal
-	draw_string(_font, Vector2(8, 18), tr("STEP STRIP"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.font_small, look.text_dim)
+	draw_string(_font, Vector2(8, 18 + TOP), tr("STEP STRIP"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.font_small, look.text_dim)
 	var cell := size.x / 3.0
 	var now := _step_at(state.turn - 1)
 	if state.twist_ring > 0:
 		now += state.twist_amount
-	draw_string(_font, Vector2(8, 46), "%s %+d" % [tr("THIS END"), now], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.text)
-	draw_string(_font, Vector2(cell * 2.0 + 8.0, 46), "%s %+d" % [tr("THEN"), _step_at(state.turn + 1)],
+	draw_string(_font, Vector2(8, 46 + TOP), "%s %+d" % [tr("THIS END"), now], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.text)
+	draw_string(_font, Vector2(cell * 2.0 + 8.0, 46 + TOP), "%s %+d" % [tr("THEN"), _step_at(state.turn + 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.text_dim)
 	var printed := _step_at(state.turn)
-	draw_string(_font, Vector2(cell + 8.0, 18), tr("SET NEXT [Q W E]"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.font_small,
+	draw_string(_font, Vector2(cell + 8.0, 18 + TOP), tr("SET NEXT [Q W E]"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.font_small,
 		look.accent)
 	_dial = []
 	var vals := rules.config.set_steps
 	var bw := (cell - 12.0) / float(vals.size())
 	for i in vals.size():
-		var r := Rect2(cell + 6.0 + bw * float(i), 24.0, bw - 4.0, size.y - 30.0)
+		var r := Rect2(cell + 6.0 + bw * float(i), 24.0 + TOP, bw - 4.0, size.y - TOP - 30.0)
 		_dial.append(r)
 		var v := vals[i]
 		var is_printed := v == printed
@@ -69,11 +79,28 @@ func _draw() -> void:
 		var col := look.bg if picked else look.text
 		draw_string(_font, r.position + Vector2(r.size.x * 0.5 - 8.0, r.size.y * 0.5 + 6.0), "%+d" % v,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	if landing_text != "":
+		draw_string(_font, Vector2(8, 17), landing_text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16.0, look.font_small, look.text)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _hover != NO_HOVER:
+		_hover = NO_HOVER
+		set_hovered.emit(NO_HOVER)
 
 
 func _gui_input(event: InputEvent) -> void:
 	if state == null:
 		return
+	if event is InputEventMouseMotion:
+		var h := NO_HOVER
+		for i in _dial.size():
+			if _dial[i].has_point(event.position):
+				var hv := rules.config.set_steps[i]
+				h = -1 if hv == _step_at(state.turn) else hv
+		if h != _hover:
+			_hover = h
+			set_hovered.emit(h)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for i in _dial.size():
 			if _dial[i].has_point(event.position):
