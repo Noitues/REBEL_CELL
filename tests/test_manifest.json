@@ -1233,6 +1233,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_t2_save_resume.gd": {
+			"seconds": 100.0,
+			"tier": "full"
+		},
 		"res://tests/unit/test_v2_netrun_flow.gd": {
 			"seconds": 45.0,
 			"tier": "fast"
