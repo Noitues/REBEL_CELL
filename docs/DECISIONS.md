@@ -11392,3 +11392,31 @@ Designer adopted (2026-10-30): "Each Elite you defeat adds one GUARD card to you
   content; the card art in the faces is still the placeholder triangles (art-pass owns it).
 - B3: on the head the fight banner, the fight HUD and the run HP agree after a win and after a loss (six seeds, test); the 0679 case (4 vs 2) was the MEND the V1h settle fixed.
   The soak rows vs "END TURN after this" differ by design (the rows are the turn as it stands, the readout is after the card).
+
+### V1j (critic round 11 fixes, 2026-10-30)
+- **Death page (S1).** Root cause: `netrun_scene._ready` showed the developer lobby (`_show_start`: campaign seed, Resume saved game, "HP 60/60" of the v1 stat)
+  whenever the run was not ACTIVE, and a run that ended on the Waves page comes back to this scene over. A finished run now shows the existing run-end page
+  (operative lost, run tags, why the Heat rose, BACK TO HQ), plus a line naming a queued Tide raid ("A Tide raid is queued: it hits the HQ as soon as you are back").
+  The HQ crew card's tooltip read the v1 operative stat ("HP 60/60"); it says "Run HP 30" (config `run_hp`). Test: `test_v1j_r11` (lose a fight, CONTINUE, real click BACK TO HQ, HQ).
+- **First raid (S1): option A (the simpler).** The first raid of a campaign (any source but the Core raid) is not queued while no claimed Site stands OK
+  (`SolaceTideCampaign.first_raid_has_site`): PLAN places sentries on live owned Sites, so a raid with none has one outcome and no decision. The story raid is
+  still due after `story_raid_after_netruns` and the cadence keeps counting, so it queues at the first netrun close with a Site claimed. GDD 7.1 is unchanged in
+  spirit (raids follow what the player did; claiming never queues one). Option B (grant the story raid sentry spots) needs a new mechanic. A finished netrun leaves
+  its Site CLEARED, not claimed (the claim is the player's action at the HQ), so the story raid comes at the first close after a Site is claimed.
+  Rule test: a single claimed Site, 30 seeds, a 2-sentry plan changes the forecast tier in >= 80 % (forecast == playout checked).
+- **Story raid hit (contradiction).** GDD 7.3 and R2/R3 say "at least the band-2 value (26)", and the R2 / R3 entries say "story raid (band 2) hits 26", but the shipped
+  `solace_tide_story_band = 1` (a leftover of the M9 table 8/15/20, where band 1 = 15) indexed 20. The GDD is the source of truth: config set to 2 (hit 26);
+  smoke check updated. Test: the table entry at the story band is 26.
+- **RESPONSE Heat (S2).** Not a contradiction. The row's Heat is the raid's net Heat: card response +2 (`solace_tide_card_response_heat`, none for HOLD), a clean
+  defense -5 (a DAMAGED raid can be clean, GDD 7.3) and the ghost +5. HOLD -5, JAM -3, SHIFT -3 on a clean raid is exactly the GDD. Fixed the words: the GDD 7.2 says
+  so, and the row's tooltip lists the three causes from the config. No code change to the rule.
+- **Fight guard rails (S2).** The armed card's target list shares the soak rows' slot (right column, below CHALLENGES; the rows return when it is put down), so the
+  two never overlap. A previewed END TURN that leaves run HP <= 0 shows "This END TURN loses the fight" under the buttons and END TURN asks twice (Space or click;
+  any change of board, soak or SET asks again). Hover names every ring unit by display name and lineup code ("Payload (PAY)"); the Adjuster too (the readout read the raw id).
+- **Card offers (S2).** A Waves card offer skips kinds the deck holds `card_offer_max_copies` (2) times or more, the rest filling it only when fewer than 3 remain.
+  Same `rewards` stream draws; with the key at 0 the draw is the old one. **Open (designer):** the offer pool is the starting deck's own 10 kinds, so no card is ever new
+  to the deck; the target "2 of 3 new" cannot be met without new card content (not added). With the rule the first offer can no longer hold a kind that is already a pair.
+- **Hub event (S2).** The Terminal event after the HQ step is the defined RAID_WIN hub event (GDD 7.3 "a raid-win event"; `venue_event_due`): its wallet is the
+  Schematics at `cycles_per_schematic` (320 = 8 x 40) and the change comes back as Schematics. The top bar says "HQ EVENT" and the page carries a note saying so.
+  The top bar scrolled off for a moment (0103) was not reproduced.
+- Not done (designer): a guaranteed damage card in the opening hand (R11 change 1).

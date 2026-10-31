@@ -2488,7 +2488,7 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 		var cls := lookup.get_content(op.class_id) as ClassData
 		# B4 (orchestrator relay): the card's words translated once (the line was a bare literal).
 		card.tooltip_text = UiTip.fold("%s%s%s%s" % [tr(CREW_CARD_TIP) % [op.name, op.rank, TextDb.t(cls, "display_name") if cls != null else String(op.class_id),
-			op.hp, op.max_hp, LoadoutView.deck_size_of(op), op.daemon_ids.size()],
+			RunManager.config().run_hp, LoadoutView.deck_size_of(op), op.daemon_ids.size()],
 			(" " + tr("Stationed on %s.") % site_name(where)) if where != &"" else "",
 			("\n" + card.refusal) if card.refusal != "" else "",
 			("\n" + UiTip.for_input(tr("Press to pick them as the runner. Drag the card onto one of your nodes to station them there, or onto your HOME SERVER to bring them back."),
@@ -2541,7 +2541,7 @@ const RECOVER_TIP := "Every operative is flatlined. Press to hire a %s rookie (%
 
 
 ## A crew card's tooltip: name, rank, class, HP, deck and Daemons (a translation key).
-const CREW_CARD_TIP := "%s R%d, %s. HP %d/%d, DECK %d, DAEMONS %d." # TR
+const CREW_CARD_TIP := "%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d." # TR
 
 
 ## HQ-B: picks operative `operative_id` as the runner (the lifted card); nothing starts.

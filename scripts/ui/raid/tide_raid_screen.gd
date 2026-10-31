@@ -1944,6 +1944,8 @@ func _group_tip(g: Dictionary) -> String:
 	var lines := PackedStringArray([flow.resp_label_long(m["resp"])])
 	lines.append(tr("Worst %s, best %s over the remaining outcomes.") % [_tierw(String(m["worst"])), _tierw(String(m["best"]))])
 	lines.append(tr("Heat %s, INFECTED %s.") % [_range_txt(int(m["heat_lo"]), int(m["heat_hi"])), _range_txt(int(m["inf_lo"]), int(m["inf_hi"]))])
+	# V1j (R11 #4): the Heat is the sum of its causes (GDD 7.2, 7.3): say which, from the config.
+	lines.append(tr("Heat adds up: a card response %+d (HOLD has none), a clean defense %+d, the ghost %+d.") % [flow.cfg.solace_tide_card_response_heat, flow.cfg.solace_tide_clean_heat, flow.cfg.solace_tide_ghost_heat])
 	var need := _card_need(m["resp"])
 	if need != "":
 		lines.append(need)

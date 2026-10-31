@@ -352,6 +352,8 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 			campaign.pending_raids[0]["cadence"] = reason
 			events.append({"type": "raid_pending", "raid_id": campaign.pending_raids[0].get("raid_id", ""), "cadence": reason,
 				"text": "The Genome Core answers: the coming raid is a Core raid (%s)." % _reason_text(reason, cfg, st)})
+	if reason == REASON_STORY and not first_raid_has_site(campaign, corp, cfg):
+		reason = ""  # V1j (R11): the first raid waits for a live Site (a raid with no Site is a flat hit with no decision, GDD 7.2 PLAN)
 	if reason != "" and campaign.pending_raids.is_empty():  # at most one raid is pending
 		var raid := CampaignRules.tide_raid_for(corp, crossed)
 		campaign.pending_raids.append({"raid_id": String(raid.id) if raid != null else "", "source": source,
@@ -366,6 +368,21 @@ static func netrun_closed(campaign: CampaignState, corp: CorporationData, cfg: C
 const REASON_STORY := "STORY"
 ## P1 (GDD 11.6): the cadence tag of the Core raid a failed breach retry queues.
 const REASON_CORE := "CORE"
+
+
+## V1j (R11, coordinator call): false while no raid has been fought and no claimed Site stands OK. The first raid (the story raid
+## or any other) is then not queued yet: PLAN places sentries on live owned Sites, so a raid with none has one outcome and no
+## decision. The cadence keeps counting, so the raid comes at the first netrun close with a Site claimed. True once a raid was fought.
+static func first_raid_has_site(campaign: CampaignState, corp: CorporationData, cfg: CampaignConfigData) -> bool:
+	if raids_fought(campaign) > 0:
+		return true
+	var st := load_state(campaign, corp, cfg)
+	if st == null:
+		return true
+	for id in st.owned:
+		if int(st.owned[id]) == SolaceTideState.Cond.OK:
+			return true
+	return false
 
 
 ## v2 port S7 (coordinator call for V1, config story_raid_after_netruns): a v2 campaign that has fought no raid queues a

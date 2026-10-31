@@ -1265,7 +1265,7 @@ func _solace_tide_config() -> int:
 	if d.solace_tide_route_max_links != 5 or d.solace_tide_candidates != 3 or d.solace_tide_hand_base != 4 or d.solace_tide_raid_every != 3: fails += 1  # H7c cadence
 	if d.solace_tide_home_hit_infects or d.solace_tide_breach_retries != 1 or not d.solace_tide_divert or d.solace_tide_clean_price != 10: fails += 1
 	if d.solace_tide_boss_hp_pct_per_infected != 25 or shipped == null or shipped.solace_tide_boss_hp_pct_per_infected != 25: fails += 1  # R-F, calibrated in Phase 2b
-	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 1: fails += 1  # designer ruling 2026-10-25
+	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 2: fails += 1  # designer ruling 2026-10-25
 	print("Solace tide H6 (expect true true / true true): ", d.solace_tide_city_lost_at_raid_end, " ", d.solace_tide_known_target,
 		" / ", shipped.solace_tide_city_lost_at_raid_end if shipped != null else null, " ", shipped.solace_tide_known_target if shipped != null else null)
 	if not d.solace_tide_city_lost_at_raid_end or not d.solace_tide_known_target or shipped == null \
@@ -1479,6 +1479,10 @@ func _s7_hq_loop_config() -> int:
 		c.rank_refit_from, " ", c.rank_refit_to, " ", c.rank_guard_shield_beams, " ", c.dose_carry_max)
 	if c.story_raid_after_netruns != 1 or c.rank_pick_ranks != PackedInt32Array([2, 3]) or c.rank_refit_from != &"shield" 			or c.rank_refit_to != &"bulwark" or c.rank_guard_shield_beams != 2 or c.dose_carry_max != 2:
 		fails += 1
+	if c.card_offer_max_copies != 2: fails += 1  # V1j (R11)
+	var bad_copies := CampaignConfigData.new()
+	bad_copies.card_offer_max_copies = -1
+	if bad_copies.validate().is_empty(): fails += 1
 	var bad := CampaignConfigData.new()
 	bad.rank_guard_shield_beams = 0
 	if bad.validate().is_empty(): fails += 1

@@ -266,6 +266,9 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
   through.
 - In combat, pink is for unit screens only, with the unit bodies darkened so the red chevrons stand out (ART_BIBLE
   §3.22). The Cell's hot pink (§9.1) belongs to the city and HQ screens.
+- **Fight guard rails (V1j, critic R11):** an armed card's target list takes the soak rows' place (the two never overlap);
+  an END TURN whose preview leaves run HP at 0 or less shows "This END TURN loses the fight" and asks twice; hovering any
+  ring unit names it (display name and lineup code).
 
 ---
 
@@ -355,7 +358,8 @@ the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % 
 - **Pacing:** about 5 fights plus events, about 15 minutes in all.
 - **Rewards:**
   - A won fight pays Cycles: 15-25, or 30-40 for an elite, × 1.7^(tier−1).
-  - It also offers a choice of 3 cards, plus any star rewards (§2.11).
+  - It also offers a choice of 3 cards, plus any star rewards (§2.11). An offer skips the card kinds the deck already holds
+    twice (config `card_offer_max_copies`); it fills from them only when fewer than 3 kinds are left (V1j).
   - 40 % of fights drop an asset, which is unbanked until a Rack capture or the end of the run.
 - **The final Rack's lineup is printed on the map from launch** (it is fixed), with a danger label: low, mid or high.
 - **Jack out:** two points (R2, designer 2026-10-30, M11 `PK_j12_Y`): after ANY node of layer 4 (a REST heals first)
@@ -544,6 +548,10 @@ frequency and difficulty.
   is pending. So raids follow what the player did: Elites, Racks and deaths bring the next raid closer.
 - **Story** beats can queue a raid, as can **retaliation**: taking an Exploit at Heat 50 or more.
 - Claiming Sites and building nodes never queue a raid.
+- **The first raid waits for a live Site** (V1j, critic R11): while no claimed Site stands OK the first raid (story or
+  otherwise, not the Core raid) is not queued, because PLAN places sentries on live owned Sites and a raid with none is a
+  flat hit with no decision. The cadence keeps counting, so the story raid queues at the first netrun close after a Site is
+  claimed.
 - A raid never interrupts a netrun: it is queued (when the netrun closes, or at a map return mid-run) and the netrun only says
   a raid is waiting. The player meets it by zooming out to the city (GRID VIEW), where the same tide screen plays it; zooming back
   in resumes the run where it was. A raid never opened mid-run plays at HQ. Each raid draws from a stream
@@ -572,6 +580,9 @@ frequency and difficulty.
      - SHIFT (with a SHIFT card: move a sentry, or bend a known beam; was REDEPLOY and DIVERT);
      - JAM (with a JAM card: cancels the hunter).
      (DEPLOY and JAM_B are cut: three responses, HOLD / SHIFT / JAM.)
+     The Heat a RESPONSE row shows is the raid's net Heat, not the card's +2 alone: the card response +2, a clean
+     defense −5 (§7.3, a DAMAGED raid can be clean) and the ghost +5 are summed (V1j, critic R11: HOLD −5, JAM −3,
+     SHIFT −3 on a clean raid is HOLD 0 + clean −5, or +2 − 5). The row's tooltip names the three causes.
   6. **Resolve:** the known beams, then sealed A, sealed B and the hunter. For each line:
      - A sentry of the same type blocks the line and shields its Site from the next beam.
      - Otherwise each live, unshielded Site on the line is hit: OK becomes DOWN, and DOWN becomes TAKEN.

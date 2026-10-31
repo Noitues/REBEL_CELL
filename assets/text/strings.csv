@@ -37,6 +37,7 @@ keys,en
 %d Sites TAKEN,%d Sites TAKEN
 %d Sites fall (no sentry),%d Sites fall (no sentry)
 %d TAKEN,%d TAKEN
+%d Tide raids are queued: they hit the HQ as soon as you are back.,%d Tide raids are queued: they hit the HQ as soon as you are back.
 %d beams,%d beams
 %d beams change nothing: %s,%d beams change nothing: %s
 %d cards,%d cards
@@ -97,7 +98,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s HEAT,%s HEAT
 %s Heat on entry,%s Heat on entry
 %s R%d,%s R%d
-"%s R%d, %s. HP %d/%d, DECK %d, DAEMONS %d.","%s R%d, %s. HP %d/%d, DECK %d, DAEMONS %d."
+"%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d.","%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d."
 %s SCHEMATICS,%s SCHEMATICS
 %s SECURITY,%s SECURITY
 %s Schematics,%s Schematics
@@ -208,6 +209,7 @@ A Firmware chip upgrades one slot of your spinner: it works on the slice in that
 A Firmware chip upgrades one slot of your spinner: it works on the slice in that slot whenever the slice lands. Pick here which slot the chip you take goes into.,A Firmware chip upgrades one slot of your spinner: it works on the slice in that slot whenever the slice lands. Pick here which slot the chip you take goes into.
 A RAID IS WAITING: zoom out (GRID VIEW) to meet it. The run resumes here after.,A RAID IS WAITING: zoom out (GRID VIEW) to meet it. The run resumes here after.
 A TAKEN Site next to your territory: the next raid can enter from it.,A TAKEN Site next to your territory: the next raid can enter from it.
+A Tide raid is queued: it hits the HQ as soon as you are back.,A Tide raid is queued: it hits the HQ as soon as you are back.
 A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.,A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.
 A district left DOWN since the last raid is TAKEN and adds an INFECTED card.,A district left DOWN since the last raid is TAKEN and adds an INFECTED card.
 A failed run still moves the Eye.,A failed run still moves the Eye.
@@ -259,6 +261,7 @@ Achievements earned (Stats & achievements lists them).,Achievements earned (Stat
 "Aim for PERFECT, then SEND IT {end_turn}. Every needle resolves at once: defense, then offense, then statuses.","Aim for PERFECT, then SEND IT {end_turn}. Every needle resolves at once: defense, then offense, then statuses."
 Aim for PERFECT. The round buttons above a wheel turn it one tick. {nudge_keys} Nudge until the tag says PERFECT.,Aim for PERFECT. The round buttons above a wheel turn it one tick. {nudge_keys} Nudge until the tag says PERFECT.
 An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).,An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).
+"An event at the HQ, not on a route (a held raid or the netruns owe one). Your Schematics stand in as Cycles (1 Schematic = %d Cycles); the change comes back as Schematics.","An event at the HQ, not on a route (a held raid or the netruns owe one). Your Schematics stand in as Cycles (1 Schematic = %d Cycles); the change comes back as Schematics."
 An operative is stationed here: their class's station bonus helps the node in raids.,An operative is stationed here: their class's station bonus helps the node in raids.
 Armory,Armory
 Armory empty: runs bank assets from their drops.,Armory empty: runs bank assets from their drops.
@@ -1138,6 +1141,7 @@ HP %s → %s %s,HP %s → %s %s
 HP is full,HP is full
 HQ,HQ
 HQ BOSS,HQ BOSS
+HQ EVENT,HQ EVENT
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ: %s,HQ: %s
@@ -1167,6 +1171,7 @@ Heat +0: this run added no Heat.,Heat +0: this run added no Heat.
 Heat Gain,Heat Gain
 Heat Objective Sites,Heat Objective Sites
 Heat Sink,Heat Sink
+"Heat adds up: a card response %+d (HOLD has none), a clean defense %+d, the ghost %+d.","Heat adds up: a card response %+d (HOLD has none), a clean defense %+d, the ghost %+d."
 Heat by cause: %s,Heat by cause: %s
 "Heat glitch (screen-wide Heat distortion, pulsing harder as Heat rises. Off by default.)","Heat glitch (screen-wide Heat distortion, pulsing harder as Heat rises. Off by default.)"
 Heat is already 0.,Heat is already 0.
@@ -3458,6 +3463,8 @@ Then you can go to: %s.,Then you can go to: %s.
 "There is more further down this page: scroll, or press this.","There is more further down this page: scroll, or press this."
 "There is more further up this page: scroll, or press this.","There is more further up this page: scroll, or press this."
 This END TURN loses the fight.,This END TURN loses the fight.
+This END TURN loses the fight. END TURN asks twice; change the soak or SET to survive.,This END TURN loses the fight. END TURN asks twice; change the soak or SET to survive.
+"This END TURN loses the fight. Press END TURN again to confirm, or change the soak or SET.","This END TURN loses the fight. Press END TURN again to confirm, or change the soak or SET."
 This END TURN wins the fight.,This END TURN wins the fight.
 This REST is spent.,This REST is spent.
 This Site's Heat objective is switched off at this ICE level.,This Site's Heat objective is switched off at this ICE level.

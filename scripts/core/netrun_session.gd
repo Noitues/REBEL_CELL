@@ -910,6 +910,8 @@ func _capture_rack() -> void:
 func _offer(kind: StringName, pool: Array, count: int, rng: RandomNumberGenerator) -> void:
 	if pool.is_empty() or count <= 0:
 		return
+	if kind == &"card" and run != null and is_waves():
+		pool = _cards_not_held_twice(pool, count)
 	var remaining: Array = pool.duplicate()
 	var options := []
 	for i in mini(count, remaining.size()):
@@ -919,6 +921,33 @@ func _offer(kind: StringName, pool: Array, count: int, rng: RandomNumberGenerato
 	run.pending_rewards.append({"kind": String(kind), "options": options})
 	last_events.append({"type": "reward_offer", "kind": kind, "options": options,
 		"text": "Choose a %s: %s (or skip)." % [kind, ", ".join(options)]})
+
+
+## V1j (R11 S2, GDD 4.2, 6.3): a Waves card offer skips the kinds the deck already holds `card_offer_max_copies` times or more
+## (the first offer was three cards the starting deck had). When fewer than `count` kinds are left the fullest-held kinds fill
+## the offer, fewest copies first (ties by id, the pool is id-sorted). 0 = off. Pure: the rewards stream is drawn from after.
+func _cards_not_held_twice(pool: Array, count: int) -> Array:
+	var cap := config.card_offer_max_copies
+	if cap <= 0:
+		return pool
+	var held := {}
+	for k in run.operative.waves_deck:
+		held[k] = int(held.get(k, 0)) + 1
+	var fresh: Array = []
+	var rest: Array = []
+	for k in pool:
+		if int(held.get(StringName(String(k)), 0)) < cap:
+			fresh.append(k)
+		else:
+			rest.append(k)
+	if fresh.size() >= count:
+		return fresh
+	rest.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var ca := int(held.get(StringName(String(a)), 0))
+		var cb := int(held.get(StringName(String(b)), 0))
+		return ca < cb if ca != cb else String(a) < String(b))
+	fresh.append_array(rest)
+	return fresh
 
 
 # --- Rewards -----------------------------------------------------------------------
