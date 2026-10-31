@@ -90,6 +90,7 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 	if not stg.is_empty():
 		var sl := CityZoomStage.lamps(_cfg, cam, ppb, func(l: Vector2) -> float: return m.ground_at(l))
 		quads.append_array(sl)
+		quads.append_array(CityZoomStage.markers(_cfg, cam, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed))
 	quad_count = quads.size()
 	_solid.mesh = CityZoomPlan.mesh(quads, false)
 	for cls: int in _glow:

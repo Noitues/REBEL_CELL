@@ -575,9 +575,9 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 		for ax in 2:
 			var ex := Vector3(1, 0, 0) if ax == 0 else Vector3(0, 0, 1)
 			var b := Vector3(c.x, top, c.y)
-			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0})
+			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true})
 			var t := Vector3(c.x, ty, c.y)
-			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0})
+			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true})
 	return out
 
 

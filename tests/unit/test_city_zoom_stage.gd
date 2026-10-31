@@ -85,3 +85,55 @@ func test_nodes_and_markers_use_only_floors_the_frame_shows() -> void:
 func test_the_staging_defaults() -> void:
 	assert_true(_cfg.zr_stage_on)
 	assert_false(_cfg.zoom_rules_on, "the zoom rules (and so the staging) stay off by default")
+
+
+# --- round 4: one target street, every pose derives from it ------------------------------------------
+
+func _dolly_poses(t: CityZoomTarget, n: int) -> Array[CityIsoCamera]:
+	var cw := t.centre_world(_cfg, 0.0)
+	var fw := CityIsoCamera.lot_to_world(_cfg, t.frontage_lot(), 0.0)
+	var fin := CityZoomRules.street_cam(_cfg, fw, Vector2(float(t.look.x), float(t.look.y)))
+	var c3 := CityIsoCamera.new()
+	c3.ortho = 131.0
+	c3.target = cw
+	var out: Array[CityIsoCamera] = []
+	for i in n:
+		out.append(CityZoomRules.dolly_cam(_cfg, c3, fin, float(i) / float(n - 1)))
+	return out
+
+
+func test_the_target_street_defines_the_frontage_and_the_camera_axis() -> void:
+	var t := CityZoomTarget.make(_cfg)
+	assert_eq(t.frontage_lot(), Vector2(34.5, -9.0), "the frontage line of the staged rows: the lot the street camera was chosen on")
+	assert_eq(t.heading(), Vector2i(1, 0), "looking N across the street: the street runs along X")
+	var ends := t.end_lots()
+	assert_eq(ends[0].y, t.centre.y)
+	assert_almost_eq(ends[0].x + ends[1].x, 2.0 * t.centre.x, 0.001, "the end lots are symmetric about the centre")
+	var cam := CityZoomRules.street_cam(_cfg, CityIsoCamera.lot_to_world(_cfg, t.frontage_lot(), 0.0), Vector2(float(t.look.x), float(t.look.y)))
+	var cells := CityZoomStage.cells(_cfg, CityIsoCamera.world_to_lot(_cfg, cam.eye()), CityZoomStage.look_of(cam), cam.eye_distance() / _cfg.lot_bu)
+	var ys := {}
+	for c: Vector2i in cells:
+		ys[c.y] = true
+	assert_true(ys.has(int(floorf(t.centre.y))), "the staged rows contain the centre of the target segment")
+
+
+func test_every_dolly_pose_looks_at_the_target() -> void:
+	var t := CityZoomTarget.make(_cfg)
+	var cw := t.centre_world(_cfg, 0.0)
+	for cam in _dolly_poses(t, 75):
+		assert_lt(CityZoomTarget.angle_to(cam, cw), 14.0, "the camera looks at the target segment centre within 14 degrees")
+
+
+func test_the_dolly_heading_changes_smoothly_by_the_shortest_arc() -> void:
+	var t := CityZoomTarget.make(_cfg)
+	var poses := _dolly_poses(t, 75)
+	var total := 0.0
+	var worst := 0.0
+	for i in range(1, poses.size()):
+		var d := CityZoomTarget.yaw_step(poses[i - 1].yaw_deg, poses[i].yaw_deg)
+		worst = maxf(worst, absf(d))
+		total += d
+	assert_lt(worst, 3.0, "no frame turns more than 3 degrees (no sudden swing)")
+	assert_lt(absf(total), 180.0, "the whole dolly turns by the shortest arc")
+	assert_almost_eq(total, CityZoomTarget.yaw_step(poses[0].yaw_deg, poses[poses.size() - 1].yaw_deg), 0.5, "monotone: no overshoot")
+	assert_almost_eq(poses[poses.size() - 1].yaw_deg, 90.0, 0.01, "it ends looking N")

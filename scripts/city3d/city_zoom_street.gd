@@ -14,6 +14,8 @@ var _last_key: String = ""
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
 var _pillar_node: Node3D = null
+var _black0: Vector2 = Vector2(0.0, 0.35)
+var _black_saved: bool = false
 var _children: Array = []
 ## The current band (hysteresis and dwell applied), the last classification and the last melt amount (tests, notes).
 var band: int = 0
@@ -57,6 +59,7 @@ static func apply_building_uniforms(mat: ShaderMaterial, cfg: CityConfig, on: bo
 	mat.set_shader_parameter(&"zr_neon_share", cfg.zr_neon_share)
 	mat.set_shader_parameter(&"zr_kit_k", cfg.zr_kit_k)
 	mat.set_shader_parameter(&"zr_dim", cfg.zr_body_dim)
+	mat.set_shader_parameter(&"zr_plum", Vector4(cfg.zr_plum_color.r, cfg.zr_plum_color.g, cfg.zr_plum_color.b, cfg.zr_plum_k))
 	mat.set_shader_parameter(&"zr_dim_h", cfg.zr_body_dim_h)
 	mat.set_shader_parameter(&"zr_tf_h", cfg.zr_tfade_h_bu)
 	mat.set_shader_parameter(&"zr_tf_d", cfg.zr_tfade_dist_bu)
@@ -96,6 +99,11 @@ func _post(cam: CityIsoCamera, ppb: float) -> void:
 		return
 	var on := cam.perspective() and ppb >= _cfg.zr_band_edges.y * (1.0 - _cfg.zr_fade_zone)
 	p.set_shader_parameter(&"zr_on", 1.0 if on else 0.0)
+	# round 4: the grade black point at the street camera (dark glossy asphalt and near-black plum shafts instead of a lifted lilac floor); restored when the rules leave the street
+	if not _black_saved:
+		_black0 = p.get_shader_parameter(&"g1_black") if p.get_shader_parameter(&"g1_black") is Vector2 else Vector2(0.0, 0.35)
+		_black_saved = true
+	p.set_shader_parameter(&"g1_black", _cfg.zr_black if (on and CityZoomStage.active(_cfg, cam, true)) else _black0)
 	var gm := _view.ground_material()
 	if gm != null:
 		var e := cam.eye()
@@ -202,6 +210,13 @@ func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 	var cam := _view.iso
 	if cam == null or not cam.perspective() or CityZoomOcclude.amount(_cfg, CityZoomLayers.focus_ppb(cam)) < 1.0:
 		return quads
+	if CityZoomStage.active(_cfg, cam, true):
+		# round 4: the toy diamonds on tall poles (the antenna masts) give way to quiet ground markers in the staged street
+		var kept: Array[Dictionary] = []
+		for q: Dictionary in quads:
+			if not bool(q.get("mast", false)):
+				kept.append(q)
+		quads = kept
 	var screens: Array[Dictionary] = []
 	for i in quads.size():
 		var q: Dictionary = quads[i]

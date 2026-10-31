@@ -245,9 +245,9 @@ func test_plaza_lots_are_the_open_wedge_in_front_of_the_frontage() -> void:
 
 func test_the_mirror_renders_every_frame_while_the_camera_moves_and_rarely_when_still() -> void:
 	assert_eq(CityZoomRoad.reflect_mode(_cfg, 0, 7), SubViewport.UPDATE_ALWAYS, "moving")
-	assert_eq(CityZoomRoad.reflect_mode(_cfg, 2, 7), SubViewport.UPDATE_ALWAYS, "just stopped")
-	assert_eq(CityZoomRoad.reflect_mode(_cfg, 10, 7), SubViewport.UPDATE_DISABLED, "still: held")
-	assert_eq(CityZoomRoad.reflect_mode(_cfg, 10, _cfg.zr_refl_idle_frames * 4), SubViewport.UPDATE_ONCE, "still: refreshed on the idle beat")
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 12, 7), SubViewport.UPDATE_ALWAYS, "just stopped: 12 frames of grace")
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 20, 7), SubViewport.UPDATE_DISABLED, "still: held")
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 20, _cfg.zr_refl_idle_frames * 4), SubViewport.UPDATE_ONCE, "still: refreshed on the idle beat")
 	assert_gt(_cfg.zr_refl_far_k, 1.0, "the mirror reaches past the frontage")
 
 
@@ -256,11 +256,12 @@ func test_the_mirror_renders_every_frame_while_the_camera_moves_and_rarely_when_
 func test_car_lights_follow_the_corp_colour_rule() -> void:
 	var corp := Color(1.0, 0.55, 0.10)
 	var head := CityZoomRoad.car_head(_cfg, corp)
-	assert_almost_eq(head.r, lerpf(corp.r, 1.0, 0.6), 0.001, "head = lerp(corp, white, 0.6)")
-	assert_almost_eq(head.b, lerpf(corp.b, 1.0, 0.6), 0.001)
+	assert_almost_eq(head.v, 0.55, 0.01, "head = the corp hue at V 0.55 (round 4)")
+	assert_almost_eq(head.h, corp.h, 0.01)
 	var tail := CityZoomRoad.car_tail(_cfg, corp)
-	assert_almost_eq(tail.v, 0.55, 0.01, "tail = corp hue at V 0.55")
-	assert_almost_eq(tail.h, corp.h, 0.01)
+	assert_almost_eq(tail.v, 0.38, 0.01, "tail = the corp hue at V 0.38")
+	assert_almost_eq(tail.h, corp.h, 0.01, "both lights keep the corp hue")
+	assert_gt(_cfg.zr_car_gain, 1.0, "the head is drawn at a higher gain")
 
 
 func test_car_streaks_are_deterministic_corp_coloured_and_capped() -> void:

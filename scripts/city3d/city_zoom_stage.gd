@@ -89,7 +89,7 @@ static func lamps(cfg: CityConfig, cam: CityIsoCamera, ppb: float, ground: Calla
 	var half := d * tan(deg_to_rad(CityZoomRules.fov_h_of(cfg.zr_fov)) * 0.5) * (1.0 + (cfg.zr_stage_margin_lots * cfg.lot_bu) / maxf(d, 1.0)) + cfg.zr_lamp_every_bu
 	var n := int(floorf(half / cfg.zr_lamp_every_bu))
 	var steel := Color(0.12, 0.11, 0.18)
-	var pw := CityZoomRules.min_px_size(0.08, cfg.zr_min_px.y, ppb)
+	var pw := CityZoomRules.min_px_size(0.2, cfg.zr_stage_pole_px, ppb)
 	var hs := CityZoomRules.min_px_size(cfg.zr_lamp_head_bu.x, cfg.zr_min_px.x, ppb)
 	var ht := CityZoomRules.min_px_size(cfg.zr_lamp_head_bu.y, cfg.zr_min_px.x, ppb)
 	var hh := cfg.zr_lamp_h_bu
@@ -100,9 +100,47 @@ static func lamps(cfg: CityConfig, cam: CityIsoCamera, ppb: float, ground: Calla
 		var lamp_out := CityMeshKit.hash01(k + 1000, 9871, 0) < cfg.zr_lamp_outage
 		for dir: Vector3 in [ax, l3]:
 			CityZoomPlan._rect(out, p - dir * pw * 0.5, dir, Vector3.UP, 0.0, pw, 0.0, hh, steel, steel, CityZoomPlan.Cls.PROPS, 0)
-		var hc := Color(0.04, 0.035, 0.05) if lamp_out else Color(cfg.zl_lamp_color.r * 3.2, cfg.zl_lamp_color.g * 3.2, cfg.zl_lamp_color.b * 3.2, 1.0)
+		var hc := Color(0.04, 0.035, 0.05) if lamp_out else Color(cfg.zr_lamp_head_color.r * 3.6, cfg.zr_lamp_head_color.g * 3.6, cfg.zr_lamp_head_color.b * 3.6, 1.0)
 		for dir: Vector3 in [ax, l3]:
 			CityZoomPlan._rect(out, p - dir * hs * 0.5, dir, Vector3.UP, 0.0, hs, hh - ht, hh, hc, hc, CityZoomPlan.Cls.PROPS, 0)
 		if not lamp_out:
-			out.append_array(CityZoomPlan._pool(p + Vector3.UP * 0.03, cfg.zr_pool_r_bu * 1.6, Color(cfg.zl_lamp_color.r, cfg.zl_lamp_color.g, cfg.zl_lamp_color.b) * cfg.zr_pool_gain, CityZoomPlan.Cls.PROPS, 0))
+			out.append_array(CityZoomPlan._pool(p + Vector3.UP * 0.03, cfg.zr_pool_r_bu * 1.6, Color(cfg.zr_lamp_head_color.r, cfg.zr_lamp_head_color.g, cfg.zr_lamp_head_color.b) * cfg.zr_pool_gain, CityZoomPlan.Cls.PROPS, 0))
+	return out
+
+
+## The route markers of the staged street (view only): zr_marker_count quiet discs on the middle row of the widened road, joined by a flat ribbon, the selected one (index by a hash of `seed`) a larger
+## pole-less glow with a soft vertical column and no pole; no toy diamonds. Quads in the CityZoomPlan format. Deterministic.
+static func markers(cfg: CityConfig, cam: CityIsoCamera, ground: Callable, seed: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not active(cfg, cam, true) or cfg.zr_marker_count <= 0:
+		return out
+	var look := look_of(cam)
+	var l3 := Vector3(float(look.x), 0.0, float(look.y))
+	var ax := Vector3(-l3.z, 0.0, l3.x)
+	var e := cam.eye()
+	var d := cam.eye_distance()
+	var mid := e + l3 * (d - cfg.lot_bu * 1.5)
+	var span := 22.0
+	var sel := int(CityMeshKit.hash01(seed, 9880, 0) * float(cfg.zr_marker_count)) % cfg.zr_marker_count
+	var pts: Array[Vector3] = []
+	for k in cfg.zr_marker_count:
+		var p := mid + ax * ((float(k) - float(cfg.zr_marker_count - 1) * 0.5) * span)
+		p.y = float(ground.call(CityIsoCamera.world_to_lot(cfg, p))) + 0.06
+		pts.append(p)
+	var rib := Color(cfg.zr_pink_color.r, cfg.zr_pink_color.g, cfg.zr_pink_color.b, 1.0) * (cfg.zr_marker_gain * 0.35)
+	var rw_ := 0.18
+	for k in range(pts.size() - 1):
+		var a := pts[k]
+		var b := pts[k + 1]
+		out.append({"pts": [a - l3 * rw_, b - l3 * rw_, b + l3 * rw_, a + l3 * rw_], "cols": [rib, rib, rib, rib], "mode": 2, "cls": CityZoomPlan.Cls.PROPS, "own": 0})
+	for k in pts.size():
+		var c := Color(cfg.zr_cyan_color.r, cfg.zr_cyan_color.g, cfg.zr_cyan_color.b, 1.0) * cfg.zr_marker_gain
+		var r := cfg.zr_marker_r_bu
+		if k == sel:
+			c = Color(cfg.zr_pink_color.r, cfg.zr_pink_color.g, cfg.zr_pink_color.b, 1.0) * (cfg.zr_marker_gain * 1.6)
+			r *= 1.9
+			var top := Color(0, 0, 0, 1)
+			for dir: Vector3 in [ax, l3]:
+				out.append({"pts": [pts[k] - dir * 0.6, pts[k] + dir * 0.6, pts[k] + dir * 0.2 + Vector3.UP * 4.0, pts[k] - dir * 0.2 + Vector3.UP * 4.0], "cols": [c * 0.25, c * 0.25, top, top], "mode": 2, "cls": CityZoomPlan.Cls.PROPS, "own": 0})
+		out.append_array(CityZoomPlan._pool(pts[k], r, c, CityZoomPlan.Cls.PROPS, 0))
 	return out

@@ -62,6 +62,12 @@ static func fascia_text(key: int, e: int, bay: int) -> String:
 
 ## The sign hue of bay `bay`: the building's corp colour or a palette colour (CityZoomPlan.sign_hue), a second hue for alternate bays (never more than 2 per building).
 static func bay_hue(cfg: CityConfig, key: int, e: int, bay: int) -> Color:
+	# round 4: the palette leans to the plate magenta / pink with cyan accents (a hash of the ids, per building and bay); the rest keep the corp / neon palette colour
+	var pu := CityMeshKit.hash01(key, SALT + 34, bay + 3)
+	if pu < cfg.zr_pink_share:
+		return cfg.zr_pink_color
+	if pu < cfg.zr_pink_share + cfg.zr_cyan_share:
+		return cfg.zr_cyan_color
 	var base := CityZoomPlan.sign_hue(cfg, key, e)
 	if CityMeshKit.hash01(key, SALT + 32, bay) < 0.4:
 		return CityZoomPlan.sign_hue(cfg, key, e + 4)

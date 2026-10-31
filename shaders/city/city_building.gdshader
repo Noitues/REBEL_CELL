@@ -769,6 +769,7 @@ void fragment() {
 	if (zr_tf.w > 0.5 && zrf > 0.0 && persp) {
 		// the body above the storefront zone sits darker than the band (the plate: the band is 2.5x the facade): base and lit emission scale by zr_dim (x base, y emission)
 		float dimk = smoothstep(zr_dim_h.x, zr_dim_h.y, zl) * zrf;
+		base = mix(base, zr_plum.rgb, zr_plum.a * dimk);
 		base *= mix(1.0, zr_dim.x, dimk);
 		em *= mix(1.0, zr_dim.y, dimk);
 		// Round 2 tower fade: the upper shaft of a tall tower and whole distant towers sit behind as dark, fogged silhouettes (sparse lit windows, crown accents kept).

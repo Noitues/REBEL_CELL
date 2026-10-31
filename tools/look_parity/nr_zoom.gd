@@ -40,6 +40,7 @@ var _hq: Control = null
 var _plan: CityIsoCamera = null
 var _zr := false
 var _front := Vector2(-37.0, -23.0)
+var _target: CityZoomTarget = null
 var _look := "S"
 var _dolly := 0
 var _probe := false
@@ -49,6 +50,8 @@ var _scan_n := 40
 var _auto := false
 var _hide: Array[String] = []
 var _tree := false
+var _use_target := false
+var _track: Array[String] = []
 var _settle_n := 60
 var _multi: Array[String] = []
 
@@ -91,6 +94,8 @@ func _ready() -> void:
 				_multi.append(mm)
 		elif a.begins_with("--settle="):
 			_settle_n = int(a.trim_prefix("--settle="))
+		elif a == "--target":
+			_use_target = true
 		elif a == "--tree":
 			_tree = true
 		elif a == "--scan":
@@ -186,6 +191,10 @@ func _run() -> void:
 	for c in hidden:
 		c.visible = false
 	var v: CityView3D = city.view3d
+	if _zr and _use_target:
+		_target = CityZoomTarget.make(v.cfg)
+		_front = _target.frontage_lot()
+		_look = "N" if _target.look.y < 0 else ("S" if _target.look.y > 0 else ("E" if _target.look.x > 0 else "W"))
 	if _freeze:
 		v.set_zoom_freeze(true)
 		v.post_material().set_shader_parameter("time_scale", 0.0)
@@ -346,8 +355,12 @@ func _report(v: CityView3D, st: int) -> void:
 func stage_cam(v: CityView3D, st: int) -> CityIsoCamera:
 	var c := _plan.copy()
 	if st == 1:
+		if _zr and _target != null:
+			c.target = _target.centre_world(v.cfg, 0.0)  # the plan frame centred on the target street (the city-view highlight)
 		return c
 	var blockw := v.lot_world(BLOCK_LOT, 0.0)
+	if _zr and _target != null:
+		blockw = _target.centre_world(v.cfg, 0.0)
 	var px := _plan.project(blockw)
 	if st == 2:
 		c.zoom_about(px, 0.5, 20.0, 2000.0)
@@ -544,6 +557,13 @@ func _run_dolly(v: CityView3D) -> void:
 		await _settle(4)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(_out.path_join("dolly_%03d.jpg" % f), 0.88)
+		if _target != null:
+			var cw := _target.centre_world(v.cfg, 0.0)
+			var ends := _target.end_lots()
+			var e0 := v.lot_world(ends[0], 0.0)
+			var e1 := v.lot_world(ends[1], 0.0)
+			var cm := v.camera
+			print("TRACK %d yaw=%.3f ppb=%.2f c=%s e0=%s e1=%s ang=%.2f" % [f, v.iso.yaw_deg, CityZoomLayers.focus_ppb(v.iso), str(cm.unproject_position(cw)), str(cm.unproject_position(e0)), str(cm.unproject_position(e1)), CityZoomTarget.angle_to(v.iso, cw)])
 		if f % 10 == 0:
 			print("NRZOOM dolly %d ppb=%.1f band=%d" % [f, CityZoomLayers.focus_ppb(v.iso), v.zoom_street.band if v.zoom_street != null else -1])
 

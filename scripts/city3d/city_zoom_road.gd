@@ -222,14 +222,12 @@ static func car_corp_colour(cfg: CityConfig, corps: Array[StringName], hq_at: Di
 	return cfg.corp_colors.get(pick, Color.WHITE)
 
 
-## Headlight: the corporation colour lerped toward white by zr_car_head_white (0.6).
+## Headlight (round 4 rule): the corporation hue at value zr_car_head_v (0.55), drawn at a higher gain than the tail.
 static func car_head(cfg: CityConfig, corp_col: Color) -> Color:
-	var c := corp_col.lerp(Color.WHITE, cfg.zr_car_head_white)
-	c.a = 1.0
-	return c
+	return Color.from_hsv(corp_col.h, 1.0, cfg.zr_car_head_v)
 
 
-## Taillight: the corporation hue at value zr_car_tail_v (0.55), saturated.
+## Taillight: the corporation hue at value zr_car_tail_v (0.38), saturated.
 static func car_tail(cfg: CityConfig, corp_col: Color) -> Color:
 	return Color.from_hsv(corp_col.h, 1.0, cfg.zr_car_tail_v)
 
@@ -248,7 +246,8 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		return
 	var rect := CityZoomDress.rect_for(_cfg, cam)
 	var ctr := rect.get_center()
-	var hid := _view.zr_hidden.size()
+	var stg := CityZoomStage.for_cam(_cfg, cam, true)
+	var hid := _view.zr_hidden.size() + stg.size() * 13  # the staged road appearing or leaving rebuilds the mesh (the dolly reaches the street band after the road was built)
 	if _built_at == Vector2.INF or ctr.distance_to(_built_at) > rect.size.x * 0.125 or hid != _built_hidden:
 		_built_hidden = hid
 		_built_at = ctr
@@ -278,7 +277,6 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 			var s_along := (Vector2(pl) + Vector2(0.5, 0.5) - eye_lot).dot(look3.normalized())
 			if absf(s_along - cam.eye_distance() / _cfg.lot_bu) <= _cfg.zr_plaza_cars_lots:
 				strip[pl] = true
-		var stg := CityZoomStage.for_cam(_cfg, cam, true)
 		_mesh_node.mesh = mesh_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), rect, fc, stg)
 		if not stg.is_empty():
 			strip = stg
@@ -299,7 +297,7 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 ## Round 2 perf: the reflection only changes with the camera, so once the camera has been still for a few frames the mirror re-renders every zr_refl_idle_frames frames (not every frame).
 ## `idle` frames since the last camera change; returns the update mode (SubViewport.UPDATE_*). Pure.
 static func reflect_mode(cfg: CityConfig, idle: int, frame: int) -> int:
-	if idle <= 2 or cfg.zr_refl_idle_frames <= 0:
+	if idle <= 12 or cfg.zr_refl_idle_frames <= 0:
 		return SubViewport.UPDATE_ALWAYS
 	return SubViewport.UPDATE_ONCE if frame % cfg.zr_refl_idle_frames == 0 else SubViewport.UPDATE_DISABLED
 
@@ -325,9 +323,12 @@ func _mirror(cam: CityIsoCamera) -> void:
 	_cam.far = maxf(cam.eye_distance() * _cfg.zr_refl_far_k, _cam.near * 8.0)  # the mirror draws the frontage and a little behind it, not the whole city (round 2 perf)
 	var asp := float(_vp.size.x) / float(_vp.size.y)
 	if cam.perspective() and cam.shift_y != 0.0:
+		# round 4 fix: the mirror always keeps its HEIGHT in the frustum branch (size = the frame height at the near plane, offset = shift x height); the dolly's perspective branch below sets
+		# KEEP_WIDTH, and the street frame inherited it (a 1.8x zoomed reflection, the pink floor, whenever the dolly reached the street).
 		var fv := CityZoomRules.fov_v_of(cam.fov_deg, asp)
 		var fsz := 2.0 * _cam.near * tan(deg_to_rad(fv) * 0.5)
 		_cam.projection = Camera3D.PROJECTION_FRUSTUM
+		_cam.keep_aspect = Camera3D.KEEP_HEIGHT
 		_cam.size = fsz
 		_cam.frustum_offset = Vector2(0.0, cam.shift_y * fsz)
 	else:
