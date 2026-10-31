@@ -1557,7 +1557,7 @@ extends Resource
 @export var zr_gutter_bu: Vector2 = Vector2(0.3, 0.3)
 @export var zr_fade_road: Vector2 = Vector2(14.0, 28.0)
 @export var zr_refl_scale: float = 0.25
-@export var zr_refl_gain: float = 0.9
+@export var zr_refl_gain: float = 1.8
 @export var zr_refl_smear: float = 3.0
 ## The mirror camera's far plane as a share of the eye distance (the reflection of what lies far behind the frontage is lost in the fog anyway).
 @export var zr_refl_far_k: float = 1.9
@@ -1599,6 +1599,16 @@ extends Resource
 ## The plaza the camera makes: the wedge between the eye and the frontage that no visible prism covers is wet forecourt (margin lots either side of the frame); cars run on the lots within `zr_plaza_cars_lots` of the frontage line.
 @export var zr_plaza_on: bool = true
 @export var zr_clear_k: float = 1.12
+## Round 3 staged street (ART CALL 48): in the street-level netrun view only, the road in front of the frontage is `zr_stage_rows` lots wide (3 x a one-lot street), margin lots either side of the frame;
+## the lots under it lose their buildings (view only); nodes and markers use floors the frame shows (`zr_floor_bu` per floor, `zr_node_floor_margin_bu` under the frame top); the highway pillars are hidden.
+@export var zr_stage_on: bool = true
+@export var zr_stage_rows: int = 3
+@export var zr_stage_margin_lots: float = 2.0
+@export var zr_floor_bu: float = 1.8
+@export var zr_node_floor_margin_bu: float = 1.0
+@export var zr_stage_hide_pillars: bool = true
+@export var zr_stage_kerb_bu: float = 1.0
+@export var zr_car_gain: float = 3.0
 @export var zr_plaza_margin_lots: float = 1.0
 @export var zr_plaza_cars_lots: float = 2.0
 @export var zr_frame_void_k: float = 0.4
@@ -1615,15 +1625,15 @@ extends Resource
 ## The Solace kit body (ribbon bands, the one white-hot slab of the round-1 street frame; ~5.7 % of the frame, so under the 6 % hero cap but blown out) keeps this share of its emission at the street camera.
 @export var zr_kit_k: float = 0.3
 ## The facade body above the storefront zone (ramping over zr_body_dim_h BU over the base) keeps this share of its albedo (x) and lit emission (y): the band is the brightest horizontal.
-@export var zr_body_dim: Vector2 = Vector2(0.8, 0.7)
+@export var zr_body_dim: Vector2 = Vector2(0.4, 0.4)
 @export var zr_body_dim_h: Vector2 = Vector2(3.0, 8.0)
 @export var zr_tfade_color: Color = Color(0.13, 0.065, 0.17)
 ## Text at real scale: the letter height range (BU; 0.4-0.6 m = 0.2-0.3 BU); the fascia board that carries it is zr_fascia_h tall.
 @export var zr_text_h_bu: Vector2 = Vector2(0.2, 0.3)
 ## Brightness: the storefront band gain (x the shop window gains) and the wet reflection gain over the road, the pavement spill gain, the lamp pool gain and radius (BU), the ground mist
 ## (height BU, alpha, colour) and the car lights (corp-colour traffic: head = lerp(corp, white, zr_car_head_white), tail = corp at value zr_car_tail_v).
-@export var zr_band_gain: float = 1.6
-@export var zr_pool_gain: float = 0.9
+@export var zr_band_gain: float = 3.0
+@export var zr_pool_gain: float = 1.8
 @export var zr_pool_r_bu: float = 4.0
 @export var zr_mist_h_bu: float = 3.0
 @export var zr_mist_alpha: float = 0.16

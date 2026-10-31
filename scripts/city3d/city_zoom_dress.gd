@@ -73,6 +73,8 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 	var ctr := rect.get_center()
 	var step := rect.size.x * 0.125
 	var hid := _view.zr_hidden.size() * 7 + _view.zr_flat.size()
+	var stg := CityZoomStage.for_cam(_cfg, cam, true)
+	hid += stg.size() * 13
 	if _built_at != Vector2.INF and ctr.distance_to(_built_at) <= step and absf(log(ppb / maxf(_built_ppb, 0.01))) < 0.12 and hid == _built_hidden:
 		_fade(ppb)
 		return
@@ -81,7 +83,13 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 	_built_hidden = hid
 	rebuilds += 1
 	var m := _view.model
-	var quads := CityStreetPlan.plan(_cfg, m.prisms, _street_at, func(l: Vector2) -> float: return m.ground_at(l), rect, ppb, cam, _view.zr_hidden)
+	var street_now := _street_at.duplicate()
+	for sc: Vector2i in stg:
+		street_now[sc] = true
+	var quads := CityStreetPlan.plan(_cfg, m.prisms, street_now, func(l: Vector2) -> float: return m.ground_at(l), rect, ppb, cam, _view.zr_hidden)
+	if not stg.is_empty():
+		var sl := CityZoomStage.lamps(_cfg, cam, ppb, func(l: Vector2) -> float: return m.ground_at(l))
+		quads.append_array(sl)
 	quad_count = quads.size()
 	_solid.mesh = CityZoomPlan.mesh(quads, false)
 	for cls: int in _glow:

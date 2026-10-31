@@ -1109,10 +1109,12 @@ func set_iso(cam: CityIsoCamera) -> void:
 			# ART zoom rules: the street camera's near plane (0.25 BU) and vertical lens shift (frustum projection, size = width at the near plane).
 			c.near = iso.near_bu if iso.near_bu > 0.0 else 1.0
 			if iso.perspective() and iso.shift_y != 0.0:
-				var fsz := 2.0 * c.near * tan(deg_to_rad(CityZoomRules.fov_v_of(iso.fov_deg, float(size.x) / float(size.y))) * 0.5)  # frustum size = the frame HEIGHT at the near plane
+				# Round 3 fix: the camera keeps its WIDTH (KEEP_WIDTH), so the frustum size is the frame WIDTH at the near plane (rounds 1-2 passed the height: the render was 1.8x zoomed, 22 degrees vertical,
+				# and the frontage sat below the frame); the lens shift is a share of the frame HEIGHT.
+				var fsz_w := 2.0 * c.near * tan(deg_to_rad(iso.fov_deg) * 0.5)
 				c.projection = Camera3D.PROJECTION_FRUSTUM
-				c.size = fsz
-				c.frustum_offset = Vector2(0.0, iso.shift_y * fsz)
+				c.size = fsz_w
+				c.frustum_offset = Vector2(0.0, iso.shift_y * fsz_w * float(size.y) / float(size.x))
 	_post.set_shader_parameter("cam_distance", iso.eye_distance())
 	var lod := view_lod(cfg, iso.ortho, band_lock)
 	var op := CityLod.opacity(cfg, lod)

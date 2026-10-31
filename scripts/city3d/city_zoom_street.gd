@@ -13,6 +13,7 @@ var _hosts: Dictionary = {}
 var _last_key: String = ""
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
+var _pillar_node: Node3D = null
 var _children: Array = []
 ## The current band (hysteresis and dwell applied), the last classification and the last melt amount (tests, notes).
 var band: int = 0
@@ -84,6 +85,7 @@ func sync(cam: CityIsoCamera) -> void:
 	band = _band_tracker
 	_post(cam, ppb)
 	_occluders(cam, ppb)
+	_pillars(cam)
 	for c: Node in _children:
 		c.call(&"sync", cam, ppb)
 
@@ -127,6 +129,9 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		var fl := CityIsoCamera.world_to_lot(_cfg, fr["focus"])
 		fr["focus"].y = m.ground_at(fl)
 		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg)
+		for n: int in CityZoomStage.hidden_prisms(m.prisms, CityZoomStage.for_cam(_cfg, cam, true)):
+			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
+				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
 	_apply(classes, amt)
 
 
@@ -169,8 +174,19 @@ static func _same(a: Dictionary, b: Dictionary) -> bool:
 	return true
 
 
+## The staged street hides the highway pillars (the pylon that cut the right third of the round-2 frame); they come back when the staging ends.
+func _pillars(cam: CityIsoCamera) -> void:
+	var want := _cfg.zr_stage_hide_pillars and CityZoomStage.active(_cfg, cam, true)
+	if _pillar_node == null:
+		_pillar_node = _view.find_child("Pillars", true, false) as Node3D
+	if _pillar_node != null and _pillar_node.visible == want:
+		_pillar_node.visible = not want
+
+
 ## Restores every building this node touched (the switch went off).
 func release() -> void:
+	if _pillar_node != null:
+		_pillar_node.visible = true
 	for n: int in _applied_w.keys():
 		_view.set_prism_w(n, 0.0)
 	_applied_w.clear()

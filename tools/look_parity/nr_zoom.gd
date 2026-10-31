@@ -278,6 +278,37 @@ func _report(v: CityView3D, st: int) -> void:
 					if sp2 != Vector2.INF and sp2.x > 100.0 and sp2.x < 200.0 and sp2.y > 950.0 and sp2.y < 985.0 and shown < 8:
 						shown += 1
 						print("DRESSV world=%s screen=%s cam3d=%s dist=%.1f lot=%s" % [str(vs[vi]), str(sp2), str(v.camera.unproject_position(vs[vi])), v.iso.eye().distance_to(vs[vi]), str(CityIsoCamera.world_to_lot(v.cfg, vs[vi]))])
+		if _tree:
+			var m3 := v.model
+			var rect3 := CityZoomDress.rect_for(v.cfg, v.iso)
+			var qs := CityStreetPlan.plan(v.cfg, m3.prisms, CityZoomPlan.street_set(m3.streets, m3.plazas), func(l: Vector2) -> float: return m3.ground_at(l), rect3, CityZoomLayers.focus_ppb(v.iso), v.iso, v.zr_hidden)
+			var shown3 := 0
+			print("PLANQ total=%d dress_quads=%d hidden=%d" % [qs.size(), v.zoom_street.child_quads(), v.zr_hidden.size()])
+			for q in qs:
+				if shown3 >= 6 or int(q["cls"]) != CityStreetPlan.TEXT_CLS:
+					continue
+				var sp3 := v.iso.project((q["pts"] as Array)[0])
+				if sp3 != Vector2.INF and sp3.x > 100.0 and sp3.x < 520.0 and sp3.y > 940.0 and sp3.y < 990.0:
+					shown3 += 1
+					var pr3: Dictionary = m3.prisms[int(q["own"])]
+					print("PLANQ screen=%s own=%d cell=%s h=%.1f hidden=%s pt=%s" % [str(sp3), int(q["own"]), str(pr3["cell"]), float(pr3["h"]), str(v.zr_hidden.has(int(q["own"]))), str((q["pts"] as Array)[0])])
+		if _tree:
+			var mk := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.4, 40.0, 0.4)
+			mk.mesh = bm
+			var mm := StandardMaterial3D.new()
+			mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mm.albedo_color = Color(1, 0, 0)
+			mk.material_override = mm
+			mk.layers = 1 << (CityView3D.WORLD_LAYER - 1)
+			mk.position = fw0 + Vector3(0, 20.0, 0)
+			v.add_child(mk)
+			var mk2 := mk.duplicate() as MeshInstance3D
+			mk2.position = fw0 + Vector3(0, 20.0, 0) + (v.iso.eye() - fw0).normalized() * 20.0
+			mk2.position.y = fw0.y + 20.0
+			v.add_child(mk2)
+			print("MARKER front=%s near=%s" % [str(v.iso.project(fw0)), str(v.iso.project(Vector3(mk2.position.x, fw0.y, mk2.position.z)))])
 		var cam3: Camera3D = v.camera
 		print("NRZOOM CAM3D pos=%s iso_eye=%s unproject_front=%s fov=%.2f size=%.3f keep=%d" % [str(cam3.global_position), str(v.iso.eye()), str(cam3.unproject_position(fw0)), cam3.fov, cam3.size, cam3.keep_aspect])
 		print("NRZOOM frontpt screen=%s dist=%.1f  left=%s right=%s" % [str(v.iso.project(fw0)), v.iso.eye().distance_to(fw0), str(v.iso.project(fw0 + Vector3(ax.x, 0, ax.y) * -20.0)), str(v.iso.project(fw0 + Vector3(ax.x, 0, ax.y) * 20.0))])

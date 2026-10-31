@@ -103,21 +103,24 @@ static func lot_info(street_at: Dictionary, lot: Vector2i) -> Dictionary:
 
 
 ## The road mesh for the street lots inside `rect` (world X/Z); ground(lot: Vector2) -> height.
-static func mesh_for(cfg: CityConfig, street_at: Dictionary, ground: Callable, rect: Rect2, forecourt: Dictionary = {}) -> ArrayMesh:
+static func mesh_for(cfg: CityConfig, street_at: Dictionary, ground: Callable, rect: Rect2, forecourt: Dictionary = {}, infos: Dictionary = {}) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lots: Array = street_at.keys()
 	for fl: Vector2i in forecourt:
 		if not street_at.has(fl):
 			lots.append(fl)
+	for il: Vector2i in infos:
+		if not street_at.has(il) and not forecourt.has(il):
+			lots.append(il)
 	lots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
 	var any := false
 	for l: Vector2i in lots:
 		var w0 := CityIsoCamera.lot_to_world(cfg, Vector2(l))
 		if not rect.has_point(Vector2(w0.x + cfg.lot_bu * 0.5, w0.z + cfg.lot_bu * 0.5)):
 			continue
-		var fore := not street_at.has(l)
-		var inf := {"axis": 0, "off": 0, "w": 1, "cross": 0} if fore else lot_info(street_at, l)
+		var fore := not street_at.has(l) and not infos.has(l)
+		var inf: Dictionary = infos[l] if infos.has(l) else ({"axis": 0, "off": 0, "w": 1, "cross": 0} if fore else lot_info(street_at, l))
 		var w := int(inf["w"])
 		var col := Color(float(int(inf["axis"])), float(int(inf["off"])) / float(w), 1.0 / float(w), 1.0 if fore else 0.0)
 		var u2 := Vector2(float(int(inf["cross"])), CityMeshKit.hash01(l.x * 7919 + l.y, 9890, 0))
@@ -192,7 +195,7 @@ static func streaks_for(cfg: CityConfig, street_at: Dictionary, ground: Callable
 				corp_col = car_corp_colour(cfg, corps, hq_at, city_seed, Vector2(l) + Vector2(0.5, 0.5), key * 7 + k)
 			var head := car_head(cfg, corp_col)
 			var tail := car_tail(cfg, corp_col)
-			head = Color(head.r * 1.5, head.g * 1.5, head.b * 1.5, 1.0)
+			head = Color(head.r * cfg.zr_car_gain, head.g * cfg.zr_car_gain, head.b * cfg.zr_car_gain, 1.0)
 			var black := Color(0.0, 0.0, 0.0, 1.0)
 			var n3 := Vector3(nrm.x, 0.0, nrm.y) * half
 			# the car runs from `tail_end` (behind) to `head_end` (front): the head half is the front 40 %
@@ -268,19 +271,24 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		var eye_lot := CityIsoCamera.world_to_lot(_cfg, cam.eye())
 		var plaza := CityZoomFrame.plaza_lots(_cfg, eye_lot, look3, occ, cam.eye_distance() / _cfg.lot_bu) if _cfg.zr_plaza_on else {}
 		var strip := {}
+		var stage_axis := -1
 		for pl: Vector2i in plaza:
 			if not _street_at.has(pl):
 				fc[pl] = true
 			var s_along := (Vector2(pl) + Vector2(0.5, 0.5) - eye_lot).dot(look3.normalized())
 			if absf(s_along - cam.eye_distance() / _cfg.lot_bu) <= _cfg.zr_plaza_cars_lots:
 				strip[pl] = true
-		_mesh_node.mesh = mesh_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), rect, fc)
+		var stg := CityZoomStage.for_cam(_cfg, cam, true)
+		_mesh_node.mesh = mesh_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), rect, fc, stg)
+		if not stg.is_empty():
+			strip = stg
+			stage_axis = int((stg.values()[0] as Dictionary)["axis"])
 		var corps := CityCorpColor.present(_cfg, m.hqs)
 		var hq_at := {}
 		for c: StringName in corps:
 			var r: Rect2i = m.hqs[c] if m.hqs.has(c) else m.hqs[String(c)]
 			hq_at[c] = Vector2(r.get_center())
-		var q := streaks_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5, corps, hq_at, m.city_seed, CityZoomLayers.focus_ppb(cam), strip, 1 if absf(look3.x) >= absf(look3.y) else 0)
+		var q := streaks_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5, corps, hq_at, m.city_seed, CityZoomLayers.focus_ppb(cam), strip, (stage_axis if stage_axis >= 0 else (1 if absf(look3.x) >= absf(look3.y) else 0)))
 		streak_count = q.size()
 		_streaks.mesh = CityZoomPlan.mesh(q, true, CityZoomPlan.Cls.WET)
 		((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", 1.0)

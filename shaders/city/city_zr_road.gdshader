@@ -109,7 +109,7 @@ void fragment() {
 	float gut = smoothstep(gutter.x * 3.0, 0.0, min(m - pave_bu, W - pave_bu - m)) * 0.3;
 	float wet = clamp(wmap + gut, 0.0, 1.0);
 	float puddle = smoothstep(wet_thresh - 0.04, wet_thresh + 0.06, wet);
-	float gloss = clamp(0.35 + 0.65 * puddle, 0.0, 1.0);
+	float gloss = clamp(0.6 + 0.4 * puddle, 0.0, 1.0);
 	// reflection: the scene under the plane, ripple-warped and smeared vertically
 	vec3 refl = vec3(0.0);
 	if (refl_on > 0.5) {
