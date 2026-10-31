@@ -181,7 +181,7 @@ func scan() -> Array[Dictionary]:
 			reason = b.tooltip_text.strip_edges()
 		# A button nothing listens to (a title or slogan sticker built as a Button) is not a control: listed `inert`, not offered.
 		var inert := b.get_signal_connection_list("pressed").is_empty() and b.get_signal_connection_list("toggled").is_empty() \
-				and b.get_signal_connection_list("gui_input").is_empty() and not b.has_method("_pressed") and b.button_group == null
+				and b.get_signal_connection_list("gui_input").is_empty() and not b.has_method("_pressed") and b.button_group == null and not b.disabled
 		rows.append({"label": label, "kind": "inert" if inert else kind, "enabled": not b.disabled, "reason": reason, "rect": r2,
 				"owner": b, "invoke": _button_invoke(b), "sig": Callable()})
 	# Ids: slug of the label plus the occurrence number of that slug, so they hold still while the list does.

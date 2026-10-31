@@ -29,6 +29,13 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SCENE = "res://tools/playtest/click_coverage.tscn"
 SCREENS = ["title", "setup", "hq", "hq_crew", "hq_market", "hq_defense", "route", "fight", "fight_armed", "fight_set", "loot",
            "shop", "raid_plan", "raid_forecast", "raid_response", "end", "pause"]
+# Clicks that legitimately change nothing (checked by hand, A1 2026-10-30): (screen, label prefix) -> why. Reported as NOOP, never dead.
+KNOWN_NOOP = {
+    ("hq_market", "MARKET"): "the tab that is already open",
+    ("hq_defense", "DEFENSE"): "the tab that is already open",
+    ("hq_crew", "Breaker 1"): "the runner that is already picked",
+    ("end", "Main menu"): "the driver runs with scene switching off (RunManager.go_to_title does nothing)",
+}
 READY_TIMEOUT = 240
 SETTLE_AFTER_CLICK = 0.9
 RETRY_PAUSE = 1.6
@@ -82,7 +89,7 @@ def rows_sig(actions: list[dict]) -> str:
 
 def check_screen(name: str, work: Path, project: str) -> dict:
     sc = Screen(name, work, project)
-    out = {"screen": name, "controls": 0, "clicked": 0, "reacted": 0, "dead": [], "disabled": 0, "notes": [], "exited": []}
+    out = {"screen": name, "controls": 0, "clicked": 0, "reacted": 0, "dead": [], "disabled": 0, "notes": [], "exited": [], "noop": []}
     try:
         if not sc.start():
             out["notes"].append("screen never became ready")
@@ -137,7 +144,11 @@ def check_screen(name: str, work: Path, project: str) -> dict:
             if reacted:
                 out["reacted"] += 1
             else:
-                out["dead"].append("%s (%s)" % (ident, label))
+                why = next((w for (scr, pre), w in KNOWN_NOOP.items() if scr == name and label.startswith(pre)), "")
+                if why:
+                    out["noop"].append("%s (%s): %s" % (ident, label[:30], why))
+                else:
+                    out["dead"].append("%s (%s)" % (ident, label))
             if not sc.alive():
                 sc.stop()
                 if not sc.start():
@@ -174,12 +185,14 @@ def main() -> int:
     print("%-16s %8s %8s %8s %5s %9s  %s" % ("screen", "controls", "clicked", "reacted", "dead", "disabled", "notes"))
     bad = 0
     for r in results:
-        print("%-16s %8d %8d %8d %5d %9d  %s" % (r["screen"], r["controls"], r["clicked"], r["reacted"], len(r["dead"]), r["disabled"],
+        print("%-16s %8d %8d %8d %5d %9d  %s" % (r["screen"], r["controls"], r["clicked"], r["reacted"] + len(r["noop"]), len(r["dead"]), r["disabled"],
                                                   "; ".join(r["notes"])))
         bad += len(r["dead"])
     for r in results:
         for d in r["dead"]:
             print("DEAD  %-14s %s" % (r["screen"], d))
+        for d in r["noop"]:
+            print("NOOP  %-14s %s" % (r["screen"], d))
         for d in r["exited"]:
             print("EXIT  %-14s %s (the game quit: a Quit control working as meant)" % (r["screen"], d))
     print("dead enabled controls:", bad)
