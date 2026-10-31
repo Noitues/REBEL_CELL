@@ -40,6 +40,11 @@ var end_soak: PackedInt32Array = PackedInt32Array()
 ## S7: the keys that pick SET value 0 / 1 / 2 of config set_steps.
 const SET_KEYS: Array[int] = [KEY_Q, KEY_W, KEY_E]
 var end_set: int = -1
+## V1k: the SET value under the pointer (-1 = printed, WavesStepStrip.NO_HOVER = none) and the landing line it shows.
+var _hover_set: int = WavesStepStrip.NO_HOVER
+var landing_text: String = ""
+## V1k: landings named in the line before "and n more" (keeps it one line in the strip).
+const LANDING_SHOWN := 3
 ## V1h B6: the run's HP once the fight is settled by the run (-1 while it is live); the HUD shows it instead of the session's.
 var settled_hp: int = -1
 
@@ -145,10 +150,11 @@ func _build() -> void:
 	hand.card_pressed.connect(click_slot)
 	hand.card_hovered.connect(_on_card_hovered)
 	step_strip = WavesStepStrip.new()
-	step_strip.position = Vector2(836, 28)
-	step_strip.size = Vector2(436, 64)
+	step_strip.position = Vector2(836, 4)
+	step_strip.size = Vector2(436, 88)
 	add_child(step_strip)
 	step_strip.set_picked.connect(_on_set_picked)
+	step_strip.set_hovered.connect(_on_set_hovered)
 	# V1j (R11 S2): the armed card's target list takes the soak rows' slot below the CHALLENGES block (it drew over both); the
 	# rows come back when the card is played or put down.
 	_targets_scroll = ScrollContainer.new()
@@ -515,6 +521,27 @@ func _on_set_picked(value: int) -> void:
 	refresh()
 
 
+## V1k: the pointer is over a SET value (-1 = printed) or left the dial; the landing line previews it without choosing it.
+func _on_set_hovered(value: int) -> void:
+	_hover_set = value
+	refresh()
+
+
+## V1k: "SET +1: lands in 2 turns: s3 Burst, s5 Gun" (at most LANDING_SHOWN landings, then "and n more"); the sectors are the
+## ones on the board. `sv` is the SET value shown (-1 = printed).
+func _landing_line(lands: Array[Dictionary], sv: int) -> String:
+	var head := tr("printed") if sv < 0 else "%s %+d" % [tr("SET"), sv]
+	if lands.is_empty():
+		return "%s: %s" % [head, tr("nothing lands in 2 turns")]
+	var parts := PackedStringArray()
+	for i in mini(lands.size(), LANDING_SHOWN):
+		parts.append("s%d %s" % [int(lands[i]["sector"]), WavesHand.slice_name(StringName(lands[i]["slice"]))])
+	var line := "%s: %s: %s" % [head, tr("lands in 2 turns"), ", ".join(parts)]
+	if lands.size() > LANDING_SHOWN:
+		line += ", " + tr("and %d more") % (lands.size() - LANDING_SHOWN)
+	return line
+
+
 func _on_spinner_hovered(hit: Dictionary) -> void:
 	_hover_hit = hit
 	var a := _action_for_hit(hit)
@@ -649,7 +676,13 @@ func refresh() -> void:
 	spinner.soak = end_soak
 	spinner.targets = _target_specs()
 	spinner.focus_target = focus
-	step_strip.show_state(s, end_set)
+	landing_text = ""
+	if not session.is_over() and not s.done:
+		var sv := _hover_set if _hover_set != WavesStepStrip.NO_HOVER else end_set
+		var lands := WavesForecast.set_landings(s, rules, end_soak, sv)
+		spinner.set_landing_events = lands
+		landing_text = _landing_line(lands, sv)
+	step_strip.show_state(s, end_set, landing_text)
 	lineup_strip.show_state(s)
 	var playable := {}
 	for a in session.legal_plays():

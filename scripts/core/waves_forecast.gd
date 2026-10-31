@@ -172,6 +172,25 @@ static func next_price(state: WavesState, rules: WavesRules, end_action: WavesAc
 	return res
 
 
+## v2 V1k (designer 2026-10-30): where the landings that SET moves fall. END TURN steps rings +1 / +2 inward by THIS
+## turn's step; SET names the step of the END TURN after (it turns ring +1 into ring NOW), so it never moves next turn's
+## landing: it moves the turn AFTER next's. `soak` / `set_step` are fitted like fit_end; the result is the `land` events
+## of the second plain END TURN after this one (nothing played, the lineup already printed): sector, slice kind, HP
+## through. Empty when the fight ends before it. Pure; `state` is never changed.
+static func set_landings(state: WavesState, rules: WavesRules, soak: PackedInt32Array, set_step: int) -> Array[Dictionary]:
+	var s: WavesState = preview_end(state, rules, fit_end(state, rules, soak, set_step))["state"]
+	var out: Array[Dictionary] = []
+	for _turn in rules.config.rings - 1:  # the outermost ring reaches NOW after rings - 1 plain END TURNs: SET acts that far out
+		if WavesResolver.status(s) != WavesResolver.Status.ONGOING:
+			return []
+		_advance(s, rules)
+		out = []
+		for e in WavesResolver.end_turn(s, rules, PackedInt32Array(), -1):
+			if e["type"] == "land":
+				out.append(e)
+	return out
+
+
 ## The tower's HP left over all slices.
 static func tower_pips(state: WavesState) -> int:
 	var n := 0

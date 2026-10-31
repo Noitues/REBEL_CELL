@@ -30,6 +30,8 @@ var live_state: WavesState
 var fates: Dictionary = {}
 ## A previewed END TURN's `land` events, drawn as the strong landing arcs.
 var landing_events: Array[Dictionary] = []
+## V1k: next turn's `land` events under the chosen / hovered SET, drawn as an outer accent arc per landing sector.
+var set_landing_events: Array[Dictionary] = []
 ## A previewed Trigger's log and where it was fired from: {ring, sector}.
 var trigger_events: Array[Dictionary] = []
 var trigger_source: Dictionary = {}
@@ -75,6 +77,7 @@ func show_state(p_state: WavesState, p_fates: Dictionary, p_live: WavesState = n
 ## Clears the previewed overlays (landing arcs of an END TURN, the Trigger path).
 func clear_overlays() -> void:
 	landing_events = []
+	set_landing_events = []
 	trigger_events = []
 	trigger_source = {}
 	ghost_slices = PackedInt32Array()
@@ -460,6 +463,8 @@ func _draw_tower() -> void:
 ## later turns faint), with red diamonds for the HP that gets through.
 func _draw_landings() -> void:
 	var r0 := look.tower_r + look.bezel_w + 2.0
+	for e in set_landing_events:
+		_land_arc(int(e["sector"]), 1, int(e["to_hp"]), r0 + 14.0, 0.8)
 	if not landing_events.is_empty():
 		for e in landing_events:
 			_land_arc(int(e["sector"]), 1, int(e["to_hp"]), r0, 1.0)

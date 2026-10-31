@@ -11424,3 +11424,7 @@ Designer adopted (2026-10-30): "Each Elite you defeat adds one GUARD card to you
   Schematics at `cycles_per_schematic` (320 = 8 x 40) and the change comes back as Schematics. The top bar says "HQ EVENT" and the page carries a note saying so.
   The top bar scrolled off for a moment (0103) was not reproduced.
 - Not done (designer): a guaranteed damage card in the opening hand (R11 change 1).
+
+### 2026-10-30 — V1k: SET previews the landings two turns out (designer ruling: readable)
+- Finding: SET does not move next turn's landings. END TURN steps the rings by THIS turn's step; SET names the following END TURN's step, so it moves the landings of the turn AFTER next. That is why testers read SET as dead. The readout now says "lands in 2 turns" (WavesForecast.set_landings; preview == real, tested), with bezel arcs on those sectors.
+- Open for the designer: the GDD / HUD wording of SET ("SET NEXT") may deserve a look; the control acts two turns out.

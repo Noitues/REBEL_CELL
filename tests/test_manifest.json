@@ -501,6 +501,10 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_waves_v1k_set_landings.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_waves_session.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
