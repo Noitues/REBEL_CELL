@@ -161,8 +161,8 @@ Focus questions to answer in section 5 of the report:
 ```
 {bb} start --private-copy --project {BUILD.as_posix()}
 {bb} shot [--grid]            # look (add --grid when you need coordinates)
-{bb} move X Y                 # hover (tooltips)
-{bb} click X Y [--right] [--double]
+{bb} actions                  # ACTION MODE: what you can press on this screen (id, printed words, kind, can it be pressed)
+{bb} do ID                    # press it, as a click would (never aim the mouse: you read the board, you act by name)
 {bb} key NAME [NAME ...]      # e.g. space, esc, enter, tab, q, e, z, ctrl+z, x
 {bb} type "text"
 {bb} scroll X Y N             # N>0 up, N<0 down
@@ -171,6 +171,11 @@ Focus questions to answer in section 5 of the report:
 {bb} stop                     # only at the very end
 ```
 Every action prints the path of a fresh screenshot: Read it to see the result.
+
+Action mode: the screenshot shows you the board (cards, numbers, wheels, rooms); `actions` names what you can press, and `do ID`
+presses it. Read `actions` after every screen change (ids hold still while a screen stays the same). A control marked "cannot
+press" says why when the game printed a reason. Keys and `scroll` work as before; `click`, `move` and `drag` are off. Fewer failed
+clicks means shorter sessions.
 
 ## Your files
 - Session folder: `{session.as_posix()}` (shots/, actions.log, godot.log).

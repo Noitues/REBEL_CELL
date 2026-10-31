@@ -477,6 +477,8 @@ func _build_hand() -> void:
 			heat_cost = flow.cfg.solace_tide_card_response_heat if played else 0
 		var cv := TideGlyphView.card_face(card, Vector2(CARD_W, CARD_H - 22.0), placed, bool(c["extra"]), _verb_title(String(c["verb"])), heat_cost)
 		cv.name = "Card_%s" % c["id"]
+		if flow.phase == TideRaidFlow.Phase.PLAN:  # A1: action mode lists the cards only where a press picks one
+			PlaytestBridge.mark(cv, "card %s" % _verb_title(String(c["verb"])))
 		cv.mouse_filter = Control.MOUSE_FILTER_STOP
 		cv.tooltip_text = _card_tip(c)
 		cv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1541,6 +1543,7 @@ func _beam_legend() -> void:
 func _legend_hot(row: Control, beam: String) -> Control:
 	var box := PanelContainer.new()
 	box.name = "Legend_%s" % beam
+	PlaytestBridge.mark(box, "legend row %s" % beam) # A1
 	var pinned := _focus_pin == beam
 	TideFx.style_legend_row(box, pinned)
 	box.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1710,6 +1713,7 @@ func _page_forecast() -> void:
 		for t in flow.route_tiles(a):
 			var tile := TideGlyphView.tile(String(t["tier"]), Vector2(TILE_W, TILE_H), int(t["n"]), int(t["inf"]), bool(t["lethal"]))
 			tile.name = "Tile_%s_%d" % [t["tier"], int(t["inf"])]
+			PlaytestBridge.mark(tile, "forecast route %s %s +%d INFECTED" % [["A", "B", "C"][a], _tierw(String(t["tier"])), int(t["inf"])]) # A1
 			var tip := tr("%d of %d outcomes of route %s end %s, +%d INFECTED.") % [t["n"], total, ["A", "B", "C"][a], _tierw(String(t["tier"])), t["inf"]]
 			if bool(t["lethal"]):
 				tip += "\n" + tr("ENDS RUN: the INFECTED cards reach the CITY LOST line.")

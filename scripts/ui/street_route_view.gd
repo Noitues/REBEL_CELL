@@ -87,6 +87,7 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	_hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hit.mouse_filter = Control.MOUSE_FILTER_STOP
 	_hit.add_to_group(MotionSkip.CLICK_GROUP)  # I1: a click on a room is not eaten by the ambient motion
+	add_to_group(PlaytestBridge.GROUP)
 	_hit.gui_input.connect(_on_hit_input)
 	_hit.mouse_exited.connect(_on_mouse_exit)
 	add_child(_hit)
@@ -245,6 +246,22 @@ func select(id: String) -> void:
 	overlay.selected = id
 	_refresh(true, rig.t_hover_in_seconds())
 	node_selected.emit(id)
+
+
+## A1 (action mode): the rooms you can pick as pressable actions; invoking one calls `select`, the click's own path.
+func playtest_actions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if overlay == null or entry_active:
+		return out
+	for id: String in _state["options"]:
+		var p := overlay.sticker_pos(id)
+		var rad := overlay.sticker_radius()
+		var tag := String(overlay.tags.get(id, ""))
+		out.append({"label": "room %s" % (tag if tag != "" else id), "kind": "room", "enabled": true,
+			"rect": Rect2(overlay.get_global_transform() * p - Vector2(rad, rad), Vector2(rad, rad) * 2.0),
+			"invoke": func() -> void: select(id),
+			"sig": func() -> String: return selected_id})
+	return out
 
 
 ## Confirms the selected option (Enter, the host's confirm button).

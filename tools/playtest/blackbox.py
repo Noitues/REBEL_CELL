@@ -8,15 +8,22 @@ game window's pixels, and posts mouse and keyboard messages to that window.
 
     python tools/playtest/blackbox.py --session <dir> start --project <worktree or copy>
     python tools/playtest/blackbox.py --session <dir> shot [--name n] [--grid]
-    python tools/playtest/blackbox.py --session <dir> click X Y [--right] [--double]
-    python tools/playtest/blackbox.py --session <dir> move X Y          (hover)
-    python tools/playtest/blackbox.py --session <dir> drag X1 Y1 X2 Y2
+    python tools/playtest/blackbox.py --session <dir> actions [--rects]   (what can be pressed on this screen)
+    python tools/playtest/blackbox.py --session <dir> do ID              (press it, as a click would)
+    python tools/playtest/blackbox.py --session <dir> --raw-input click X Y [--right] [--double]
+    python tools/playtest/blackbox.py --session <dir> --raw-input move X Y          (hover)
+    python tools/playtest/blackbox.py --session <dir> --raw-input drag X1 Y1 X2 Y2
     python tools/playtest/blackbox.py --session <dir> scroll X Y N      (N > 0 up, < 0 down)
     python tools/playtest/blackbox.py --session <dir> key NAME [NAME ...] (e.g. space, esc, ctrl+z, q)
     python tools/playtest/blackbox.py --session <dir> type "text"
     python tools/playtest/blackbox.py --session <dir> wait SECONDS
     python tools/playtest/blackbox.py --session <dir> status
     python tools/playtest/blackbox.py --session <dir> stop
+
+ACTION MODE (A1, designer 2026-10-30): a tester does not aim the mouse. `actions` prints the controls on the screen (id, the
+words printed on it, kind, whether it can be pressed and why not) and `do ID` presses one the way a click would (the game's own
+button or handler, no pixels). `click`, `move` and `drag` are refused unless --raw-input is given (the click-coverage check,
+tools/playtest/check_all_clicks.py, and anyone testing the mouse path itself). Keys, `type`, `scroll` and `shot` are unchanged.
 
 Coordinates are pixels of the last screenshot (the game's client area, 1280x720 by
 default). Every action but `wait`/`status` ends with a fresh screenshot (shots/NNNN.png)
@@ -366,6 +373,46 @@ def type_text(hwnd: int, text: str) -> None:
         time.sleep(0.02)
 
 
+# ---------------------------------------------------------------- action mode (PlaytestBridge, scripts/ui/kit/playtest_bridge.gd)
+
+def bridge_dir(s: "Session") -> Path:
+    return s.path / "bridge"
+
+
+def bridge_call(s: "Session", op: str, ident: str = "", timeout: float = 10.0) -> dict:
+    """Sends one command to the game's PlaytestBridge through the session's bridge folder and waits for its answer."""
+    d = bridge_dir(s)
+    d.mkdir(parents=True, exist_ok=True)
+    seq = int(s.state.get("bridge_seq", 0)) + 1
+    s.state["bridge_seq"] = seq
+    s.save()
+    tmp = d / "command.json.tmp"
+    tmp.write_text(json.dumps({"seq": seq, "op": op, "id": ident}), encoding="utf-8")
+    os.replace(tmp, d / "command.json")
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(0.05)
+        try:
+            res = json.loads((d / "result.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if res.get("seq") == seq:
+            return res
+    return {"seq": seq, "ok": False, "reacted": False, "blocked_reason": "the game did not answer (still loading?)",
+            "id": ident, "actions": []}
+
+
+def format_actions(actions: list[dict], rects: bool = False) -> str:
+    lines = []
+    for a in actions:
+        if a.get("kind") == "inert":
+            continue  # a sticker that looks like a button but has no handler: nothing to press
+        state = "" if a.get("enabled") else "  [cannot press%s]" % ((": " + a["reason"]) if a.get("reason") else "")
+        where = "  @%d,%d %dx%d" % tuple(a["rect"]) if rects else ""
+        lines.append("%-26s %-9s %s%s%s" % (a["id"], a["kind"], a["label"], state, where))
+    return "\n".join(lines) if lines else "(nothing pressable on this screen: look at the screenshot, try a key, or wait)"
+
+
 # ---------------------------------------------------------------- commands
 
 COPY_SKIP = {"saves", ".quiet_runs", ".git", "override.cfg", "import.log", ".playtest_sessions"}
@@ -430,6 +477,12 @@ def cmd_start(s: Session, a) -> None:
     appdata = s.path / "appdata"
     appdata.mkdir(parents=True, exist_ok=True)
     env["APPDATA"] = str(appdata)
+    bd = bridge_dir(s)  # A1 action mode: the game's PlaytestBridge reads commands from, and answers into, this folder
+    bd.mkdir(parents=True, exist_ok=True)
+    for stale in ("command.json", "result.json", "actions.json"):
+        (bd / stale).unlink(missing_ok=True)
+    s.state["bridge_seq"] = 0
+    env["REBEL_PLAYTEST_ACTIONS"] = str(bd)
     flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     p = subprocess.Popen(cmd, cwd=str(project), creationflags=flags, env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
@@ -465,6 +518,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", required=True, help="folder for this playtest session (shots, logs)")
     ap.add_argument("--no-shot", action="store_true", help="skip the screenshot after an action")
+    ap.add_argument("--raw-input", action="store_true",
+                    help="allow click / move / drag (aimed mouse); otherwise act by name with `actions` and `do`")
     ap.add_argument("--settle", type=float, default=0.6, help="seconds to let the game react before the shot")
     sub = ap.add_subparsers(dest="cmd", required=True)
     st = sub.add_parser("start")
@@ -500,6 +555,10 @@ def main() -> int:
     w.add_argument("seconds", type=float)
     sub.add_parser("status")
     sub.add_parser("stop")
+    ac = sub.add_parser("actions")
+    ac.add_argument("--rects", action="store_true", help="also print each control's rectangle")
+    do = sub.add_parser("do")
+    do.add_argument("id")
     a = ap.parse_args()
     s = Session(Path(a.session).resolve())
 
@@ -522,7 +581,26 @@ def main() -> int:
         print(capture(s.hwnd(), s.next_shot(None), False))
         return 0
 
+    if a.cmd in ("click", "move", "drag") and not a.raw_input:
+        sys.exit("blackbox: %s is off in action mode. Read the board from the screenshot and act by name: `actions` lists what "
+                 "can be pressed, `do ID` presses it. (--raw-input turns the mouse back on.)" % a.cmd)
     hwnd = s.hwnd()
+    if a.cmd == "actions":
+        res = bridge_call(s, "scan")
+        s.log("actions")
+        print(format_actions(res.get("actions", []), a.rects))
+        return 0
+    if a.cmd == "do":
+        res = bridge_call(s, "do", a.id)
+        s.log("do %s -> %s" % (a.id, "ok" if res.get("ok") else "refused: " + str(res.get("blocked_reason"))))
+        if res.get("ok"):
+            print("pressed %s%s" % (a.id, "" if res.get("reacted") else " (the screen did not visibly react)"))
+        else:
+            print("not pressed: %s" % res.get("blocked_reason"))
+        if not a.no_shot:
+            time.sleep(a.settle)
+            print(capture(hwnd, s.next_shot(None), False))
+        return 0
     if a.cmd == "shot":
         s.log("shot")
         print(capture(hwnd, s.next_shot(a.name), a.grid))

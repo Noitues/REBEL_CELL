@@ -33,6 +33,7 @@ func setup(p_look: WavesLookData, p_rules: WavesRules) -> void:
 		_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_to_group(MotionSkip.CLICK_GROUP)  # I1: a click on a SET value is not eaten by a running subtitle
+	add_to_group(PlaytestBridge.GROUP)
 
 
 ## Shows `p_state` and the chosen SET value.
@@ -82,6 +83,21 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	if landing_text != "":
 		draw_string(_font, Vector2(8, 17), landing_text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16.0, look.font_small, look.text)
+
+
+## A1 (action mode): the SET values as pressable actions; invoking one emits `set_picked` exactly as a click on its chip does.
+func playtest_actions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state == null or rules == null:
+		return out
+	var printed := _step_at(state.turn)
+	for i in _dial.size():
+		var v: int = rules.config.set_steps[i]
+		var r := Rect2(get_global_position() + _dial[i].position, _dial[i].size)
+		out.append({"label": "SET NEXT %+d" % v, "kind": "set_chip", "enabled": true, "rect": r,
+			"invoke": func() -> void: set_picked.emit(-1 if v == printed or v == chosen else v),
+			"sig": func() -> String: return str(chosen)})
+	return out
 
 
 func _notification(what: int) -> void:

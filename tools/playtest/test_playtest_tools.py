@@ -287,5 +287,40 @@ class GameV2(unittest.TestCase):
         self.assertIn("Shift+Z", v2)
 
 
+class ActionMode(unittest.TestCase):
+    """A1 (2026-10-30): testers press listed controls by name; the pointer actions are a flag away."""
+
+    def test_schema_swaps_the_pointer_actions_for_do(self) -> None:
+        sch = harness.decision_schema(True)
+        item = sch["properties"]["actions"]["items"]
+        self.assertEqual(item["properties"]["type"]["enum"], harness.ACTION_MODE_TYPES)
+        self.assertNotIn("click", item["properties"]["type"]["enum"])
+        self.assertIn("id", item["required"])
+        raw = harness.decision_schema(False)
+        self.assertIn("click", raw["properties"]["actions"]["items"]["properties"]["type"]["enum"])
+        self.assertNotIn("id", raw["properties"]["actions"]["items"]["properties"], "the raw schema is untouched")
+
+    def test_action_list_prints_id_kind_words_and_why_not(self) -> None:
+        import blackbox
+        text = blackbox.format_actions([
+            {"id": "end_turn_0", "kind": "button", "label": "END TURN [Space]", "enabled": True, "reason": "", "rect": [1, 2, 3, 4]},
+            {"id": "buy_0", "kind": "button", "label": "BUY", "enabled": False, "reason": "Not enough money", "rect": [1, 2, 3, 4]},
+        ])
+        self.assertIn("end_turn_0", text)
+        self.assertIn("END TURN [Space]", text)
+        self.assertIn("[cannot press: Not enough money]", text)
+        self.assertNotIn("@", text, "no rectangles unless asked for: a tester does not aim")
+        self.assertIn("@1,2 3x4", blackbox.format_actions([{"id": "a", "kind": "k", "label": "L", "enabled": True, "rect": [1, 2, 3, 4]}], True))
+
+    def test_the_brief_names_actions_not_clicks(self) -> None:
+        raw = json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
+        v2 = games.apply_roster(raw, "v2")
+        text = roll_testers.brief_text("PB-T", "h", v2["personas"][0], v2["focuses"][-1], ["q"], "a" * 40, Path("s"),
+                                       Path("r.md"), 1.0, "v2", games.vocabulary(raw, "v2"))
+        self.assertIn(" actions ", text)
+        self.assertIn(" do ID", text)
+        self.assertNotIn(" click X Y", text)
+
+
 if __name__ == "__main__":
     unittest.main()

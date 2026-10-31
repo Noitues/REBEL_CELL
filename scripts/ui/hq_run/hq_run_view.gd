@@ -510,6 +510,21 @@ func _mount_city() -> void:
 
 func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)
+	add_to_group(PlaytestBridge.GROUP)
+
+
+## A1 (action mode): the selectable map nodes as pressable actions; invoking one emits `node_pressed`, as a click on it does.
+func playtest_actions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: StringName in available:
+		var at := screen_of(id)
+		if at == Vector2.INF:
+			continue
+		var rad := node_radius(id)
+		out.append({"label": "map node %s" % tab_text(id), "kind": "node", "enabled": true,
+			"rect": Rect2(get_global_position() + at - Vector2(rad, rad), Vector2(rad, rad) * 2.0),
+			"invoke": func() -> void: node_pressed.emit(id)})
+	return out
 
 
 ## A new text size rebuilds the chrome at its scale.

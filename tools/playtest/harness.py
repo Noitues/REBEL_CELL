@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import base64
 import io
+import copy
 import json
 import os
 import re
@@ -77,6 +78,18 @@ def playbook_text(level: str, path: Path = PLAYBOOK) -> str:
             + "\n".join(lines))
 
 ACTION_TYPES = ["click", "right_click", "double_click", "move", "key", "type", "scroll", "wait"]
+# A1 action mode (designer 2026-10-30): the tester presses controls by name (`do`) instead of aiming a mouse. The pointer
+# actions stay out of its schema; `--raw-input` brings the old schema back (the click-coverage check and mouse-path probes).
+ACTION_MODE_TYPES = ["do", "key", "type", "scroll", "wait"]
+ACTION_MODE_RULES = """
+Action mode: you do NOT aim the mouse. The screenshot shows the board; the block "Pressable now" in each message lists what
+you can press, one per line: `id  kind  the words printed on it`. To press one, use an action of type `do` with that id (and
+0 for x, y, amount, seconds and empty keys, text). It presses the control exactly as a click would; the next message tells you
+whether the screen changed. A line marked [cannot press: ...] cannot be pressed right now (the reason is what the game printed).
+Read the ids from the list every step: they hold still while a screen stays the same. Keys, `type`, `scroll` and `wait` work as
+before; there is no click or move. Where these rules say "click", use `do`. If nothing in the list does what you want, say so
+in your note (a control you can see but cannot find in the list is a finding) and try a key.
+"""
 SCREEN_KINDS = ["menu", "dialog_or_tutorial_text", "combat_turn_start", "combat_mid_turn", "combat_result",
                 "reward_choice", "shop", "map_choice", "event_choice", "hq_or_city", "raid_setup",
                 "raid_playout", "summary_or_end", "pause_menu", "other"]
@@ -207,6 +220,19 @@ Notes (your memory; you see only these and the screenshot):
   menu, the title and Continue cannot get you playing again; "time" after you used the in-game Quit
   when told time is up.
 """
+
+
+def decision_schema(action_mode: bool) -> dict:
+    """The decision schema: in action mode a `do` action with a control id replaces the pointer actions."""
+    if not action_mode:
+        return DECISION_SCHEMA
+    sch = copy.deepcopy(DECISION_SCHEMA)
+    item = sch["properties"]["actions"]["items"]
+    item["properties"]["type"]["enum"] = ACTION_MODE_TYPES
+    item["properties"]["id"] = {"type": "string", "description": "for do: the id from the Pressable now list"}
+    item["required"] = item["required"] + ["id"]
+    sch["properties"]["actions"]["description"] = "1-6 actions run in order; `do` presses a listed control by its id"
+    return sch
 
 
 def should_escalate(d: dict, fresh: bool, stuck: bool, combat_escalation: bool) -> bool:
@@ -399,9 +425,14 @@ class Tester:
         coaching = ("\n\n# Coaching\n" + tier["coaching"]) if tier.get("coaching") else ""
         self.closeups = tier.get("wheel_closeup", [])
         self.combat_escalation = bool(a.combat_escalation)
+        self.action_mode = not a.raw_input
+        self.schema = decision_schema(self.action_mode)
         rules = games.rules_text(RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, ""), self.game)
         # Each game has its own playbook (games.playbook_path): a v2 tester never reads the wheel game's lessons.
         playbook = playbook_text(tier["playbook"], games.playbook_path(self.game))
+        if self.action_mode:
+            rules += ACTION_MODE_RULES
+        self.pressable = ""
         self.system = [{"type": "text", "text": rules + "\n\n# Your brief\n\n" + self.persona + coaching
                         + playbook, "cache_control": {"type": "ephemeral"}}]
         self.session = bb.Session(self.dir)
@@ -483,7 +514,7 @@ class Tester:
             kind: str = "decide") -> dict | None:
         kwargs = dict(model=model, max_tokens=4000, system=system or self.system,
                       messages=[{"role": "user", "content": content}],
-                      output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema or DECISION_SCHEMA}})
+                      output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema or self.schema}})
         try:
             if model in (MODELS["sonnet"], MODELS["opus"]):
                 r = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"],
@@ -526,6 +557,8 @@ class Tester:
             parts.append(known)
         if time_up:
             parts.append("TIME IS UP: open the pause menu, use the in-game Quit (it saves), then set done=\"time\".")
+        if self.action_mode:
+            parts.append("## Pressable now\n" + (self.pressable or "(not read yet)"))
         parts.append("## NOW\n" + self.now)
         parts.append("## Recent log\n" + ("\n".join(self.log[-15:]) or "(empty)"))
         parts.append("## Your last actions and what happened\n" + ("\n".join(self.last_actions[-8:]) or "(none yet)"))
@@ -536,7 +569,18 @@ class Tester:
         out = []
         for act in actions[:6]:
             t = act["type"]
-            x, y = int(act["x"] * SCALE), int(act["y"] * SCALE)
+            x, y = int(act.get("x", 0) * SCALE), int(act.get("y", 0) * SCALE)
+            if t == "do":
+                res = bb.bridge_call(self.session, "do", act.get("id", ""))
+                if res.get("ok"):
+                    desc = "do %s%s" % (act.get("id", ""), "" if res.get("reacted") else " (the control did not visibly react)")
+                else:
+                    desc = "do %s REFUSED: %s" % (act.get("id", ""), res.get("blocked_reason"))
+                self.session.log(desc)
+                self.cost["actions"] += 1
+                out.append(desc)
+                time.sleep(0.25)
+                continue
             if t in ("click", "right_click", "double_click"):
                 bb.click(hwnd, x, y, right=(t == "right_click"), double=(t == "double_click"))
                 desc = "%s %d,%d" % (t, act["x"], act["y"])
@@ -571,9 +615,15 @@ class Tester:
         verdict = "screen changed a lot" if frac > 0.25 else "screen changed" if frac > 0.02 else "NO visible change"
         return ["%s -> %s" % (" ; ".join(out), verdict)]
 
+    def read_pressable(self) -> None:
+        """Action mode: the controls on this screen, read from the game's bridge once the frame is still."""
+        if self.action_mode:
+            self.pressable = bb.format_actions(bb.bridge_call(self.session, "scan", timeout=6.0).get("actions", []))
+
     def step(self, time_up: bool) -> str:
         hwnd = self.session.hwnd()
         frame = stable_frame(hwnd)
+        self.read_pressable()
         shot = self.session.next_shot(None)
         frame.save(shot)
         content = [{"type": "text", "text": self.context_text(time_up)},
@@ -862,6 +912,9 @@ def main() -> int:
                     help="skill tier (default: the brief's 'Skill tier:' line)")
     ap.add_argument("--actor", choices=["haiku", "sonnet"], help="override the tier's actor model (escalation to Sonnet when haiku)")
     ap.add_argument("--no-report", action="store_true")
+    ap.add_argument("--raw-input", action="store_true",
+                    help="old input: the tester aims the mouse (click / move) instead of pressing listed controls by name "
+                         "(action mode is the default, A1)")
     ap.add_argument("--combat-escalation", action="store_true",
                     help="escalate combat turn starts to the stronger model (off by default: the replay audit measures combat skill)")
     ap.add_argument("--probe-perfect", type=int, default=0,
