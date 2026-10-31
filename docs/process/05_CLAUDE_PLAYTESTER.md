@@ -40,6 +40,35 @@ drops a click after that is a harness artifact until a flow test reproduces it; 
 mouse before filing a game bug. Remaining known limit: dialogs over a `GlassScrim` can still lose
 posted clicks (use Esc, or the keyboard answers the dialog offers).
 
+### Action mode (A1, designer 2026-10-30): testers act by name, not by aim
+
+Haiku testers' aim errors (scaled screenshots, tiny chips) drowned real findings (PB-V2-003); I1 measured that the controls and
+the harness are fine. So a tester reads the board from screenshots and presses controls by name: `blackbox.py actions` prints what
+can be pressed on this screen (`id  kind  the words printed on it`, plus `[cannot press: <the reason the game printed>]`) and
+`blackbox.py do ID` runs the control's own activation path (a Button's `pressed`, a custom control's click handler: the SET chips,
+the route rooms, the Tide cards, the HQ map nodes) exactly as a click would, then reports whether the screen visibly reacted.
+`click`, `move` and `drag` are refused unless `--raw-input` is given; keys, `type`, `scroll` and `shot` are unchanged. The harness
+(`harness.py`) is in action mode by default: each step's message carries a "Pressable now" block, the decision schema has a `do`
+action instead of the pointer actions, and `--raw-input` brings the old mouse schema back. The game side is
+`scripts/ui/kit/playtest_bridge.gd`: it exists only when `REBEL_PLAYTEST_ACTIONS` is set (`blackbox.py start` sets it to
+`<session>/bridge`; a normal run never has it), talks through three files in that folder (`command.json`, `result.json`,
+`actions.json`) and no network. Ids are the printed words plus an occurrence number, and hold still while a screen stays the same.
+A control covered by a modal is listed as not pressable ("covered by ..."). Actions replace many failed clicks, so sessions should
+get shorter. Black-box rule unchanged: the words are what is ON SCREEN; testers still never read code or docs.
+
+### Click coverage (`tools/playtest/check_all_clicks.py`): the mouse path, tested without an LLM
+
+```bash
+python tools/playtest/check_all_clicks.py [--only title,hq,fight] [--list] [--keep <dir>]   # about 20 minutes, all screens
+```
+For each main screen (title, setup, HQ with its three tabs, the route window, the Waves fight plain / with a card armed / with a SET
+picked, loot, the Mainframe shop, the raid PLAN / FORECAST / RESPONSE, run end, pause) `tools/playtest/click_coverage.tscn` mounts the
+screen, the bridge lists its controls, and the script REAL-clicks each enabled control's centre through `blackbox.py` (the posted
+messages a tester's `click` sends), then asks the bridge whether the screen reacted (text, a button state, a custom control's own
+state, or the list of controls changed). No reaction twice (the second after a pause, so a motion that eats a press is not blamed)
+is DEAD. It prints controls / clicked / reacted / dead / disabled per screen and exits 1 on a dead enabled control. A control that
+reacts by quitting the game is reported as EXIT, not dead. Run it from a worktree, never the main checkout; it needs an imported project.
+
 ## 2. Tiers, personas, focuses, quirks (`tools/playtest/personas.json`)
 
 **The skill tier is the main axis**: random, blind play does not get far, so how well a tester
