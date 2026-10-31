@@ -116,3 +116,17 @@ keyboard findings (and maybe some of "cards don't play") are partly harness arti
 - A fresh playtest batch (PB-V2-002) on this build: the harness key fix means the batch would finally test the
   keyboard. Needs one tooling fix first: the judge must write a v2 playbook, not the shared one.
 - Jack-in time (city prewarm in `scripts/city3d`) with the art-pass session.
+
+## Update 2026-10-30 evening (after the overnight report)
+Merged on game-v2 since: R1, R2+R3 (layer-4 jack-out, home table 13/20/26/44/48, Elite GUARD-card reward), V1g (raid via
+zoom-out), V1h, V1i, V1j (critic r11 fixes), V1k (SET previews landings two turns out), T1 (harness keys), T2 (save/resume
+tests), I1 (clicks no longer eaten during ambient motion). Head 91fa4e53.
+- Scores: critic r10 35/60 (Opus), critic r11 33/60 (Sonnet, not comparable; ceiling ~42). PB-V2-002 enjoyment 3.2, PB-V2-003
+  (Haiku testers, $3.56) 2.6, nobody finished a netrun: cheap testers are noise on input findings (I1 measured the controls
+  and the harness; only a small motion-eats-click bug was real).
+- Designer rulings: no tutorial in the slice; no safe first fight; SET may preview landings; motion pass after the
+  Saturday token reset.
+- Open for the designer: SET acts two turns out (GDD wording "SET NEXT"?); hungry still wins in more runs than okay;
+  card pool is only the starting kinds (offers cannot be "new"); Genome Core + six Solace enemies are placeholders.
+- Cleanup for you: stray processes 9748, 14236, 17000; stuck worktree folders agent-a7e0ab583fc31ee0c and
+  agent-a48fd2cbf43024dd3; leftover s10-* branches.
