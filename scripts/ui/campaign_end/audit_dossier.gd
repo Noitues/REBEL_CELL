@@ -50,6 +50,8 @@ const LETTERHEAD_SEAL := 58.0
 const LETTERHEAD_RULE := 3.0
 ## The personnel rows' portrait prints (px at 1.0).
 const BUST_PRINT := Vector2(28, 32)
+## V1i B12: the personnel list shows this many rows before it scrolls (a long campaign has a dozen flatlined operatives).
+const CREW_VIEW_ROWS := 3
 ## The typed fields' size at text scale 1.0 (bible §2.9: 20 px fields at 1080p, ÷1.5).
 const FIELD_PX := 13
 ## Leader dots after a field name up to this many characters (the typed column).
@@ -110,6 +112,8 @@ var _poster_slapped: bool = false
 ## Annex A's story view (null without a story), its MORE BELOW tag, and the typed fields of
 ## the report.
 var story_view: ScrollContainer = null
+## V1i B12: the personnel rows' scroll view.
+var crew_view: ScrollContainer = null
 var story_hint: ScrollHint = null
 var fields: Label = null
 ## 12p (perf): built ahead and held still (the HQ builds it in the ransom lock's reading hold);
@@ -334,12 +338,27 @@ func _build_personnel() -> void:
 	personnel = PaperSheet.new(Palette.END_REPORT, PaperLie.tilt_deg(SHEET_SEED), UiTheme.SP_M)  # B5 (D24): a seeded 1-2 degree tilt
 	personnel.name = "Personnel"
 	personnel.add_theme_constant_override(&"margin_right", roundi(PostIt.SIDE.x * NOTE_ROOM * s))
-	left_page.add_child(TiltBox.new(personnel.tilt, personnel))
+	var sheet_box := TiltBox.new(personnel.tilt, personnel)
+	sheet_box.size_flags_vertical = Control.SIZE_EXPAND_FILL  # V1i B12: the sheet takes the page's room, its list scrolls inside it
+	left_page.add_child(sheet_box)
+	var sheet_col := VBoxContainer.new()
+	sheet_col.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
+	sheet_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	personnel.add_child(sheet_col)
+	sheet_col.add_child(_typed(tr("PERSONNEL  //  IDENTIFIED OPERATIVES"), UiTheme.BODY, true))
+	sheet_col.add_child(_rule(Palette.END_TYPE_INK))
+	# V1i B12 (PB-V2-002: nine flatlined operatives pushed MAIN MENU / NEW CAMPAIGN off the screen): the rows scroll inside the
+	# sheet, which never asks for more height than CREW_VIEW_ROWS rows; the report's page sets the file's height.
+	crew_view = ScrollContainer.new()
+	crew_view.name = "CrewView"
+	crew_view.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	crew_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	crew_view.custom_minimum_size.y = CREW_VIEW_ROWS * (BUST_PRINT.y + UiTheme.SP_XS) * s
+	sheet_col.add_child(crew_view)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
-	personnel.add_child(col)
-	col.add_child(_typed(tr("PERSONNEL  //  IDENTIFIED OPERATIVES"), UiTheme.BODY, true))
-	col.add_child(_rule(Palette.END_TYPE_INK))
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	crew_view.add_child(col)
 	for r in facts.crew:
 		var row := HBoxContainer.new()
 		row.name = "Operative_%s" % String(r["name"]).validate_node_name()

@@ -251,6 +251,21 @@ func refuse() -> void:
 	KitState.refuse(self)
 
 
+## V1i B8: a press (left click, or accept while focused) on a DISABLED sticker: the screen says why it cannot work (a disabled
+## Button never emits `pressed`, so the click was silent).
+signal blocked_pressed
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not disabled:
+		return
+	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
+		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	if click or event.is_action_pressed(&"ui_accept"):
+		refuse()
+		blocked_pressed.emit()
+
+
 ## The lettering as drawn (translated unless given).
 func shown_text() -> String:
 	return text if pre_translated else tr(text)

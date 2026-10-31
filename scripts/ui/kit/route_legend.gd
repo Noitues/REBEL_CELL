@@ -21,9 +21,9 @@ const MEANINGS := {CityMapOverlay.KIND_FIGHT: "Fight: win it for Cycles and loot
 	CityMapOverlay.KIND_EVENT: "Event: a choice, and its price", # TR
 	CityMapOverlay.KIND_SHOP: "Shop: spend Cycles (Mainframe)", # TR
 	CityMapOverlay.KIND_RACK: "Rack: fight, then bank Schematics and assets", # TR
-	CityMapOverlay.KIND_REST: "Rest: placeholder text", # TR
-	CityMapOverlay.KIND_WORKSHOP: "Workshop: placeholder text", # TR
-	CityMapOverlay.KIND_CACHE: "Cache: placeholder text"} # TR
+	CityMapOverlay.KIND_REST: "Rest: patch some HP, or rewire a Firmware chip to another slot", # TR
+	CityMapOverlay.KIND_WORKSHOP: "Workshop: refit a wheel slice for Cycles", # TR
+	CityMapOverlay.KIND_CACHE: "Cache: a stash of Cycles and a card"} # TR
 ## The strip's word for each kind (round 44 `route_page.png`: FIGHT, ELITE, EVENT, SHOP, RACK).
 const SHORT := {CityMapOverlay.KIND_FIGHT: "FIGHT", CityMapOverlay.KIND_ELITE: "ELITE", # TR
 	CityMapOverlay.KIND_EVENT: "EVENT", CityMapOverlay.KIND_SHOP: "SHOP", CityMapOverlay.KIND_RACK: "RACK", # TR

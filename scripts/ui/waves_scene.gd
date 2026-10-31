@@ -107,7 +107,12 @@ func _refresh_title() -> void:
 		parts.append(tr("%d Bug card(s)") % _netrun.bug_cards())
 	if _netrun.waves == null:
 		parts.append(tr("Fight over: %d / %d run HP.") % [_netrun.run.operative.hp, _netrun.run.operative.max_hp])
+		if _netrun.run.outcome == RunState.Outcome.DIED:  # V1i B3 / C10: a lost fight says the run ends and the campaign does not
+			parts.append(tr(FLATLINED_WORDS))
 	_title.text = "  ·  ".join(parts)
+
+
+const FLATLINED_WORDS := "FLATLINED: the run ends here, the campaign goes on (CONTINUE)." # TR
 
 
 ## The fight's node words (NetrunWaves.KIND_*).

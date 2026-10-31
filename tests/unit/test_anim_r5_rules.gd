@@ -56,6 +56,7 @@ class FakeHelper extends Node:
 
 
 func before_all() -> void:
+	await StrayScene.clear(get_tree())  # a netrun test earlier in the shard can leave a Waves fight over the menu
 	_reduce = Settings.reduce_effects
 	_typing = Settings.subtitle_typing
 

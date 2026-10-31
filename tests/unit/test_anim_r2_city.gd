@@ -26,10 +26,7 @@ const NetrunRouteScript := preload("res://scripts/ui/netrun_scene.gd")
 ## A netrun test earlier in the shard can end with RunManager's deferred change to the Waves fight scene still landing:
 ## that scene stays at the root and its fight (it takes the mouse since V1h) covers this script's panels. Not ours: free it.
 func before_all() -> void:
-	var stray := get_tree().current_scene
-	if stray != null and stray is WavesScene:
-		stray.queue_free()
-		await get_tree().process_frame
+	await StrayScene.clear(get_tree())
 
 
 func before_each() -> void:
