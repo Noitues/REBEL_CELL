@@ -11392,3 +11392,8 @@ Designer adopted (2026-10-30): "Each Elite you defeat adds one GUARD card to you
   content; the card art in the faces is still the placeholder triangles (art-pass owns it).
 - B3: on the head the fight banner, the fight HUD and the run HP agree after a win and after a loss (six seeds, test); the 0679 case (4 vs 2) was the MEND the V1h settle fixed.
   The soak rows vs "END TURN after this" differ by design (the rows are the turn as it stands, the readout is after the card).
+
+### 2026-10-30 — Designer rulings after critic r11
+- No safe first fight: R11 change 1 (guaranteed damage card, first-fight loss cap) is rejected; the Tier 1 gentle first fight (no Adjuster) stays as is.
+- SET may preview next turn's landings in the end-turn readout if that eases confusion (goal: readable, clear). Slice V1k.
+- The motion / animation pass is deprioritized until after the Saturday token reset.
