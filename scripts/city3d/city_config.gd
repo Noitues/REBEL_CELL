@@ -1536,7 +1536,7 @@ extends Resource
 ## Storefront band: bay width range (BU), pilaster (BU), fascia height (BU), neon bay share, lantern share, door share.
 @export var zr_bay_w: Vector2 = Vector2(1.8, 2.6)
 @export var zr_pilaster_bu: float = 0.15
-@export var zr_fascia_h: float = 0.9
+@export var zr_fascia_h: float = 0.6
 @export var zr_door_share: float = 0.33
 @export var zr_open_share: float = 0.25
 @export var zr_lantern_share: float = 0.2
@@ -1545,7 +1545,8 @@ extends Resource
 @export var zr_fade_store: Vector2 = Vector2(22.4, 33.6)
 ## Signs: hero billboard share of tall towers, hero screen cap (share of the frame), tier caps per frame (T2 roof, T3 blade, T4 panel, T6 small), text min px, neon share.
 @export var zr_hero_share: float = 0.125
-@export var zr_hero_cap: float = 0.04
+@export var zr_hero_cap: float = 0.06
+@export var zr_hero_max_bu: float = 8.0
 @export var zr_sign_caps: Vector4 = Vector4(4.0, 14.0, 10.0, 30.0)
 @export var zr_text_min_px: float = 7.0
 @export var zr_neon_share: float = 0.34
@@ -1558,6 +1559,8 @@ extends Resource
 @export var zr_refl_scale: float = 0.25
 @export var zr_refl_gain: float = 0.9
 @export var zr_refl_smear: float = 3.0
+## The mirror camera's far plane as a share of the eye distance (the reflection of what lies far behind the frontage is lost in the fog anyway).
+@export var zr_refl_far_k: float = 1.9
 @export var zr_refl_warp: float = 0.15
 @export var zr_plate_every_bu: float = 7.5
 @export var zr_streak_count: int = 24
@@ -1569,7 +1572,7 @@ extends Resource
 @export var zr_lamp_head_bu: Vector2 = Vector2(0.4, 0.15)
 @export var zr_lamp_every_bu: float = 9.0
 @export var zr_lamp_cap: int = 60
-@export var zr_min_px: Vector3 = Vector3(3.0, 1.5, 1.2)
+@export var zr_min_px: Vector3 = Vector3(4.5, 1.5, 1.2)
 @export var zr_lamp_outage: float = 0.083
 @export var zr_prop_cap: int = 80
 ## Emission gains of the street dressing: shop window, neon tube sign, lit-box face, text.
@@ -1577,6 +1580,68 @@ extends Resource
 @export var zr_gain_neon: float = 2.6
 @export var zr_gain_box: float = 0.9
 @export var zr_gain_text: float = 3.0
+
+## ---- Round 2 (art/netrun-zoom, DIRECTION_REVIEW "Zoom rules round 1 review"): framing, tower fade, text scale, hero cap, brightness, traffic, tiers, capture. ----
+## Framing (CityZoomFrame): the plate's frontage is a row of ~33 m mid-rises (target height BU, spread BU), towers (>= zr_frame_tower_bu) behind it in `zr_frame_back_rows` rows covering about
+## `zr_frame_tower_share` of the frame width; the weights are (frontage row, open wedge, road width, backdrop). A frame is gated out when the eye lot is a prism, the wedge between the eye
+## and the facade is less than `zr_frame_min_open` clear (a void lot counts `zr_frame_void_k`), or the ground differs by more than `zr_frame_flat_bu` between the eye and the frontage.
+@export var zr_frame_h_bu: float = 16.5
+@export var zr_frame_h_spread_bu: float = 6.0
+@export var zr_frame_tower_bu: float = 22.0
+@export var zr_frame_tower_share: float = 0.5
+@export var zr_frame_back_rows: int = 5
+@export var zr_frame_w: Vector4 = Vector4(0.35, 0.2, 0.2, 0.25)
+@export var zr_frame_min_open: float = 0.9
+@export var zr_frame_min_fill: float = 0.6
+@export var zr_frame_near_lots: float = 4.0
+## The plaza the camera makes: the wedge between the eye and the frontage that no visible prism covers is wet forecourt (margin lots either side of the frame); cars run on the lots within `zr_plaza_cars_lots` of the frontage line.
+@export var zr_plaza_on: bool = true
+@export var zr_clear_k: float = 1.12
+@export var zr_plaza_margin_lots: float = 1.0
+@export var zr_plaza_cars_lots: float = 2.0
+@export var zr_frame_void_k: float = 0.4
+@export var zr_frame_wide_extra: float = 2.0
+@export var zr_frame_flat_bu: float = 0.25
+@export var zr_frame_row_flat_bu: float = 0.6
+## Tower fade (the plate's towers sit behind as dark fogged silhouettes): tower bodies above `zr_tfade_h_bu` (35 m) blend toward the sky value with height (x: from, y: full, BU over
+## the ground) and with distance from the eye (BU); `zr_tfade_k` is the largest share, `zr_tfade_lit` the lit-window share multiplier at full fade, `zr_tfade_crown` keeps crown accents.
+@export var zr_tfade_h_bu: Vector2 = Vector2(17.5, 40.0)
+@export var zr_tfade_dist_bu: Vector2 = Vector2(30.0, 150.0)
+@export var zr_tfade_k: float = 0.8
+@export var zr_tfade_lit: float = 0.35
+@export var zr_tfade_crown_bu: float = 3.0
+## The Solace kit body (ribbon bands, the one white-hot slab of the round-1 street frame; ~5.7 % of the frame, so under the 6 % hero cap but blown out) keeps this share of its emission at the street camera.
+@export var zr_kit_k: float = 0.3
+## The facade body above the storefront zone (ramping over zr_body_dim_h BU over the base) keeps this share of its albedo (x) and lit emission (y): the band is the brightest horizontal.
+@export var zr_body_dim: Vector2 = Vector2(0.8, 0.7)
+@export var zr_body_dim_h: Vector2 = Vector2(3.0, 8.0)
+@export var zr_tfade_color: Color = Color(0.13, 0.065, 0.17)
+## Text at real scale: the letter height range (BU; 0.4-0.6 m = 0.2-0.3 BU); the fascia board that carries it is zr_fascia_h tall.
+@export var zr_text_h_bu: Vector2 = Vector2(0.2, 0.3)
+## Brightness: the storefront band gain (x the shop window gains) and the wet reflection gain over the road, the pavement spill gain, the lamp pool gain and radius (BU), the ground mist
+## (height BU, alpha, colour) and the car lights (corp-colour traffic: head = lerp(corp, white, zr_car_head_white), tail = corp at value zr_car_tail_v).
+@export var zr_band_gain: float = 1.6
+@export var zr_pool_gain: float = 0.9
+@export var zr_pool_r_bu: float = 4.0
+@export var zr_mist_h_bu: float = 3.0
+@export var zr_mist_alpha: float = 0.16
+@export var zr_mist_color: Color = Color(0.42, 0.16, 0.5)
+@export var zr_car_count: int = 64
+@export var zr_car_head_white: float = 0.6
+@export var zr_car_tail_v: float = 0.55
+@export var zr_car_len_bu: Vector2 = Vector2(8.0, 30.0)
+@export var zr_car_w_bu: float = 0.1
+## Sign tiers T2 roof / T3 blade / T4 wall panel: minimum building height (BU), shares (roof, blade per wall, panel per wall), real sizes (BU, width x height of each) and caps per frame come
+## from zr_sign_caps. A neon tube frame only on `zr_neon_share` of the buildings; the rest are lit boxes.
+@export var zr_tier_roof_min_h: float = 18.0
+@export var zr_tier_roof_share: float = 0.5
+@export var zr_tier_blade_share: float = 0.4
+@export var zr_tier_panel_share: float = 0.17
+@export var zr_tier_roof_size: Vector2 = Vector2(3.5, 1.2)
+@export var zr_tier_blade_size: Vector2 = Vector2(0.55, 2.6)
+@export var zr_tier_panel_size: Vector2 = Vector2(2.4, 0.9)
+## Deterministic capture (`CityView3D.zr_freeze`): the motion clock, rain, traffic and the post time stand still so two renders of one pose are bit-identical.
+@export var zr_freeze: bool = false
 
 ## The quality tier for a Settings.city_quality value (-1 = default).
 func tier_for(city_quality: int) -> int:

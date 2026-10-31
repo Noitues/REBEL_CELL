@@ -105,6 +105,20 @@ static func text_rects(text: String, cell: float, u: float, v: float, max_w: flo
 	return out
 
 
+## The cell size (BU) of the fascia text of bay `bay` of wall `e` of building `key`: the letter (5 cells) is zr_text_h_bu tall (0.4-0.6 m at the defaults), a hash of the ids picks it in the range.
+static func fascia_cell(cfg: CityConfig, key: int, e: int, bay: int) -> float:
+	return lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, CityMeshKit.hash01(key, SALT + 33, e * 32 + bay)) / 5.0
+
+
+## The glyph rects of `text`, or one bar the width of the text and two cells tall when `bars` (the letters are under the minimum pixel height).
+static func _text_or_bar(text: String, cell: float, u: float, v: float, width: float, bars: bool) -> Array[Vector4]:
+	if not bars:
+		return text_rects(text, cell, u, v)
+	var out: Array[Vector4] = []
+	out.append(Vector4(u, u + width, v + cell * 1.5, v + cell * 3.5))
+	return out
+
+
 ## The width (BU) the text needs at `cell`.
 static func text_width(text: String, cell: float) -> float:
 	return maxf(float(text.length()) * 4.0 * cell - cell, 0.0)
@@ -114,7 +128,7 @@ static func text_width(text: String, cell: float) -> float:
 ## `caps` counts blade signs / panels already placed (dictionary key "blade", "panel") so the per-frame caps hold.
 static func plan(cfg: CityConfig, prisms: Array[Dictionary], street_at: Dictionary, ground: Callable, rect: Rect2, ppb: float, cam: CityIsoCamera = null, skip: Dictionary = {}) -> Array[Dictionary]:
 	var quads: Array[Dictionary] = []
-	var counts := {"blade": 0, "lamp": 0, "prop": 0, "small": 0}
+	var counts := {"blade": 0, "lamp": 0, "prop": 0, "small": 0, "roof": 0, "panel": 0}
 	var order: Array = []
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
@@ -136,6 +150,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], street_at: Dictiona
 		var neon := is_neon(cfg, key)
 		var y0 := float(pr["y0"])
 		var h := float(pr["h"])
+		counts["roof_e"] = int(walls[0]["e"]) if not walls.is_empty() else 0
 		for w: Dictionary in walls:
 			wall(cfg, quads, w, key, n, neon, y0, h, ppb, cam, counts)
 	return quads
@@ -181,7 +196,7 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 				var v := 0.15 + float(r) * (fh - 0.7) / 7.0
 				_q(out, o, du, Vector3.UP, nv, 2, u0 + 0.04, u1 - 0.04, v, v + 0.05, seam, seam, CityZoomPlan.Cls.STORE, own)
 		else:
-			var glow := cfg.zr_gain_window * (1.25 if neon else 0.85)
+			var glow := cfg.zr_gain_window * cfg.zr_band_gain * (1.25 if neon else 0.85)
 			var lit := _em(shop_c, glow)
 			var dim := lit * 0.4
 			var wu0 := u0 + 0.08
@@ -221,14 +236,17 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 				for r: Vector4 in text_rects(otxt, ccell, wu1 - tw - 0.1, 0.35):
 					_q(out, o, du, Vector3.UP, nv, 4, r.x, r.y, r.z, r.w, oc, oc, CityZoomPlan.Cls.STORE, own)
 		# fascia sign: the sign board above the shop window (docs tier T5): lit box or neon tube frame, with text
-		var v0 := fh - 0.45
-		var v1 := fh + cfg.zr_fascia_h
+		var v0 := fh - 0.3
+		var v1 := v0 + cfg.zr_fascia_h
 		var txt := fascia_text(key, e, i)
-		var cell := (v1 - v0 - 0.3) / 5.0
+		var cell := fascia_cell(cfg, key, e, i)
+		var tv0 := v0 + (cfg.zr_fascia_h - 5.0 * cell) * 0.5
 		var need := text_width(txt, cell)
 		while need > (u1 - u0) - 0.2 and txt.length() > 3:
 			txt = txt.substr(0, txt.length() - 1)
 			need = text_width(txt, cell)
+		# below the minimum text height in pixels the letters fall back to one glyph bar (a sign never shows unreadable specks)
+		var bars := 5.0 * cell * ppb < cfg.zr_text_min_px
 		var fc := _em(hue, cfg.zr_gain_neon)
 		if neon:
 			var board := Color(0.02, 0.015, 0.04)
@@ -237,13 +255,13 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 			for sd: Array in [[u0, u1, v0, v0 + fw], [u0, u1, v1 - fw, v1], [u0, u0 + fw, v0, v1], [u1 - fw, u1, v0, v1]]:
 				_q(out, o, du, Vector3.UP, nv, 6, sd[0], sd[1], sd[2], sd[3], fc, fc, CityZoomPlan.Cls.STORE, own)
 			var tc := _em(hue.lerp(Color.WHITE, 0.35), cfg.zr_gain_text)
-			for r: Vector4 in text_rects(txt, cell, (u0 + u1) * 0.5 - need * 0.5, v0 + 0.15):
+			for r: Vector4 in _text_or_bar(txt, cell, (u0 + u1) * 0.5 - need * 0.5, tv0, need, bars):
 				_q(out, o, du, Vector3.UP, nv, 7, r.x, r.y, r.z, r.w, tc, tc, TEXT_CLS, own)
 		else:
 			var face := _em(hue, cfg.zr_gain_box)
 			_q(out, o, du, Vector3.UP, nv, 5, u0, u1, v0, v1, face, face * 0.8, CityZoomPlan.Cls.STORE, own)
 			var tcol := Color(0.03, 0.02, 0.05)
-			for r: Vector4 in text_rects(txt, cell, (u0 + u1) * 0.5 - need * 0.5, v0 + 0.15):
+			for r: Vector4 in _text_or_bar(txt, cell, (u0 + u1) * 0.5 - need * 0.5, tv0, need, bars):
 				_q(out, o, du, Vector3.UP, nv, 7, r.x, r.y, r.z, r.w, tcol, tcol, TEXT_CLS, own)
 		# hanging lanterns: a cord and 3 warm dots under the fascia on 1 in 5 bays
 		if CityMeshKit.hash01(key, SALT + 29, e * 64 + i) < cfg.zr_lantern_share:
@@ -273,7 +291,96 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 			sq["mode"] = 2
 			out.append(sq)
 			uu += bw2
+	signs(cfg, out, w, key, own, y0, h, neon, ppb, cam, counts)
 	lamps(cfg, out, w, key, own, y0, ppb, cam, counts)
+
+
+## The upper sign tiers of one street wall (docs 2.1.5): T3 vertical blade (0.55 x 2.6 BU), T4 horizontal wall panel (2.4 x 0.9 BU) at floors 3-12, T2 roof sign (3.5 x 1.2 BU on posts) on roofs of at
+## least zr_tier_roof_min_h. Shares and sizes are zr_tier_*; the caps per frame are zr_sign_caps (T2, T3, T4) over `counts` ("roof", "blade", "panel"); signs outside the frame (with `cam`) are not placed
+## and do not count. Neon tube frame only on a `neon` building (1 in 3, zr_neon_share); the others are lit boxes at zr_lit_box_k of the tube gain. Never more than 2 hues per building (bay_hue). Deterministic.
+static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: int, own: int, y0: float, h: float, neon: bool, ppb: float, cam: CityIsoCamera, counts: Dictionary) -> void:
+	var lw := float(w["lw"])
+	var e := int(w["e"])
+	var o := CityZoomPlan._wall_o(w, y0, cfg.zl_lift)
+	var du := CityZoomPlan._du(w)
+	var nv := CityZoomPlan._nv(w)
+	var hue := bay_hue(cfg, key, e, 1)
+	var gain := cfg.zr_gain_neon if neon else cfg.zr_gain_neon * cfg.zr_lit_box_k
+	var fh := 2.4
+	# T3 blade: a vertical board near one end of the wall, floors 2-8
+	if lw > 2.0 and h > 8.0 and CityMeshKit.hash01(key, SALT + 40, e) < cfg.zr_tier_blade_share and int(counts["blade"]) < int(cfg.zr_sign_caps.y):
+		var bu := lerpf(0.8, maxf(lw - 0.8 - cfg.zr_tier_blade_size.x, 0.8), CityMeshKit.hash01(key, SALT + 41, e))
+		var bv := lerpf(fh + 1.0, maxf(minf(h - cfg.zr_tier_blade_size.y - 1.0, 14.0), fh + 1.0), CityMeshKit.hash01(key, SALT + 42, e))
+		if _in_frame(cam, o + du * (bu + cfg.zr_tier_blade_size.x * 0.5) + Vector3.UP * (bv + cfg.zr_tier_blade_size.y * 0.5)):
+			counts["blade"] = int(counts["blade"]) + 1
+			_board(cfg, out, o + nv * EPS * 8.0, du, nv, bu, bu + cfg.zr_tier_blade_size.x, bv, bv + cfg.zr_tier_blade_size.y, hue, gain, neon, own)
+			var txt := fascia_text(key, e + 7, 0)
+			var cell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 0.6) / 5.0
+			var tc := _em(hue.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
+			var rows := mini(txt.length(), int(floorf((cfg.zr_tier_blade_size.y - 0.2) / (cell * 6.0))))
+			for r in rows:
+				var v := bv + cfg.zr_tier_blade_size.y - 0.15 - float(r + 1) * cell * 6.0 + cell
+				for rc: Vector4 in text_rects(txt.substr(r, 1), cell, bu + (cfg.zr_tier_blade_size.x - 3.0 * cell) * 0.5, v):
+					_q(out, o + nv * EPS * 8.0, du, Vector3.UP, nv, 14, rc.x, rc.y, rc.z, rc.w, tc, tc, TEXT_CLS, own)
+	# T4 wall panel: a horizontal board at floors 3-12
+	if lw > cfg.zr_tier_panel_size.x + 0.6 and h > 7.0 and CityMeshKit.hash01(key, SALT + 43, e) < cfg.zr_tier_panel_share and int(counts["panel"]) < int(cfg.zr_sign_caps.z):
+		var pu := lerpf(0.3, lw - cfg.zr_tier_panel_size.x - 0.3, CityMeshKit.hash01(key, SALT + 44, e))
+		var pv := lerpf(fh + 2.0, maxf(minf(h - 2.0, 12.0), fh + 2.0), CityMeshKit.hash01(key, SALT + 45, e))
+		if _in_frame(cam, o + du * (pu + cfg.zr_tier_panel_size.x * 0.5) + Vector3.UP * (pv + cfg.zr_tier_panel_size.y * 0.5)):
+			counts["panel"] = int(counts["panel"]) + 1
+			var ph := bay_hue(cfg, key, e, 2)
+			_board(cfg, out, o + nv * EPS * 8.0, du, nv, pu, pu + cfg.zr_tier_panel_size.x, pv, pv + cfg.zr_tier_panel_size.y, ph, gain, neon, own)
+			var ptxt := fascia_text(key, e + 11, 0)
+			var pcell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 0.8) / 5.0
+			var pneed := text_width(ptxt, pcell)
+			while pneed > cfg.zr_tier_panel_size.x - 0.3 and ptxt.length() > 3:
+				ptxt = ptxt.substr(0, ptxt.length() - 1)
+				pneed = text_width(ptxt, pcell)
+			var ptc := _em(ph.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
+			for rc: Vector4 in text_rects(ptxt, pcell, pu + (cfg.zr_tier_panel_size.x - pneed) * 0.5, pv + (cfg.zr_tier_panel_size.y - 5.0 * pcell) * 0.5):
+				_q(out, o + nv * EPS * 8.0, du, Vector3.UP, nv, 14, rc.x, rc.y, rc.z, rc.w, ptc, ptc, TEXT_CLS, own)
+	# T2 roof sign: on posts above the roof edge of a tall building (first wall only, so one per building)
+	if h >= cfg.zr_tier_roof_min_h and e == int(counts.get("roof_e", 0)) and lw > cfg.zr_tier_roof_size.x + 0.4 and CityMeshKit.hash01(key, SALT + 46, 0) < cfg.zr_tier_roof_share and int(counts["roof"]) < int(cfg.zr_sign_caps.x):
+		var ru := (lw - cfg.zr_tier_roof_size.x) * CityMeshKit.hash01(key, SALT + 47, 0)
+		var rv := h + 0.75
+		if _in_frame(cam, o + du * (ru + cfg.zr_tier_roof_size.x * 0.5) + Vector3.UP * (rv + cfg.zr_tier_roof_size.y * 0.5)):
+			counts["roof"] = int(counts["roof"]) + 1
+			var rh := bay_hue(cfg, key, e, 3)
+			var post := Color(0.10, 0.09, 0.15)
+			for pu2: float in [ru + 0.2, ru + cfg.zr_tier_roof_size.x - 0.28]:
+				_q(out, o + nv * 0.1, du, Vector3.UP, nv, 12, pu2, pu2 + 0.08, h, rv, post, post, CityZoomPlan.Cls.ROOF, own)
+			var ro := o + nv * 0.15
+			_board(cfg, out, ro, du, nv, ru, ru + cfg.zr_tier_roof_size.x, rv, rv + cfg.zr_tier_roof_size.y, rh, gain, neon, own, CityZoomPlan.Cls.ROOF)
+			var rtxt := fascia_text(key, e + 13, 0)
+			var rcell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 1.0) / 5.0 * 2.0
+			var rneed := text_width(rtxt, rcell)
+			while rneed > cfg.zr_tier_roof_size.x - 0.3 and rtxt.length() > 3:
+				rtxt = rtxt.substr(0, rtxt.length() - 1)
+				rneed = text_width(rtxt, rcell)
+			var rtc := _em(rh.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
+			for rc: Vector4 in text_rects(rtxt, rcell, ru + (cfg.zr_tier_roof_size.x - rneed) * 0.5, rv + (cfg.zr_tier_roof_size.y - 5.0 * rcell) * 0.5):
+				_q(out, ro, du, Vector3.UP, nv, 14, rc.x, rc.y, rc.z, rc.w, rtc, rtc, TEXT_CLS, own)
+
+
+## A sign board: a dark back with a lit face (a lit box at `gain`), or on a neon building a dark board with a tube frame.
+static func _board(cfg: CityConfig, out: Array[Dictionary], o: Vector3, du: Vector3, nv: Vector3, u0: float, u1: float, v0: float, v1: float, hue: Color, gain: float, neon: bool, own: int, cls: int = CityZoomPlan.Cls.BLADE) -> void:
+	var fc := _em(hue, gain)
+	if neon:
+		var board := Color(0.02, 0.015, 0.04)
+		_q(out, o, du, Vector3.UP, nv, 10, u0, u1, v0, v1, board, board, cls, own)
+		var fw := 0.05
+		for sd: Array in [[u0, u1, v0, v0 + fw], [u0, u1, v1 - fw, v1], [u0, u0 + fw, v0, v1], [u1 - fw, u1, v0, v1]]:
+			_q(out, o, du, Vector3.UP, nv, 11, sd[0], sd[1], sd[2], sd[3], fc, fc, cls, own)
+	else:
+		_q(out, o, du, Vector3.UP, nv, 10, u0, u1, v0, v1, fc, fc * 0.8, cls, own)
+
+
+## True when the world point `p` projects inside the frame (always true without a camera).
+static func _in_frame(cam: CityIsoCamera, p: Vector3) -> bool:
+	if cam == null:
+		return true
+	var sp := cam.project(p)
+	return sp != Vector2.INF and sp.x > cam.viewport.x * 0.03 and sp.x < cam.viewport.x * 0.97 and sp.y > -cam.viewport.y * 0.2 and sp.y < cam.viewport.y * 1.0
 
 
 ## Street lamps along the kerb of a wall: real scale with the minimum-pixel rule (pole 7 m, head 0.8 x 0.3 m), spacing zr_lamp_every_bu with a hash jitter, 1 in 12 out, none within the lens.
@@ -309,7 +416,7 @@ static func lamps(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 		for dir: Vector3 in [tv, nv]:
 			CityZoomPlan._rect(out, hp - dir * hs * 0.5, dir, Vector3.UP, 0.0, hs, hh - ht, hh, hc, hc, CityZoomPlan.Cls.PROPS, own)
 		if not out_:
-			out.append_array(CityZoomPlan._pool(lp + nv * 0.8 + Vector3.UP * 0.05, 3.0, Color(cfg.zl_lamp_color.r, cfg.zl_lamp_color.g, cfg.zl_lamp_color.b) * 0.5, CityZoomPlan.Cls.PROPS, own))
+			out.append_array(CityZoomPlan._pool(lp + nv * 0.8 + Vector3.UP * 0.05, cfg.zr_pool_r_bu, Color(cfg.zl_lamp_color.r, cfg.zl_lamp_color.g, cfg.zl_lamp_color.b) * cfg.zr_pool_gain, CityZoomPlan.Cls.PROPS, own))
 
 
 ## One flat or upright quad of a wall frame: `layer` offsets it along the normal (EPS each) against z-fighting.
@@ -328,7 +435,7 @@ static func build_for_band(element: StringName, band: int, seed: int, cfg: CityC
 	var out: Array[Dictionary] = []
 	var ppb := band_ppb(cfg, band)
 	var w := {"e": 0, "a": Vector2.ZERO, "t": Vector2(1.0, 0.0), "n": Vector2(0.0, 1.0), "lw": 9.0}
-	var counts := {"blade": 0, "lamp": 0, "prop": 0, "small": 0}
+	var counts := {"blade": 0, "lamp": 0, "prop": 0, "small": 0, "roof": 0, "panel": 0}
 	match element:
 		&"storefront", &"fascia":
 			if band >= CityZoomRules.Band.NEAR:

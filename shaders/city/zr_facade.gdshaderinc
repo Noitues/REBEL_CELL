@@ -175,3 +175,12 @@ vec3 zr_edge_neon(float along, float L, float z, float h, float seed, float neon
 	vec3 c = hash1(vec3(seed, 9850.0, 9.0)) < 0.4 ? zr_neon_a : (hash1(vec3(seed, 9850.0, 10.0)) < 0.5 ? zr_neon_b : zr_neon_c);
 	return c * k * 2.4 * zf;
 }
+// Round 2 tower fade: bodies above zr_tf_h.x (height over the ground, BU) and whole towers (building height over zr_tf_h.x) seen from beyond zr_tf_d.x blend toward the sky value;
+// x: largest share, y: lit emission multiplier at full fade, z: crown height kept bright (BU), w: switch.
+uniform vec2 zr_tf_h = vec2(17.5, 40.0);
+uniform vec2 zr_tf_d = vec2(30.0, 150.0);
+uniform vec4 zr_tf = vec4(0.8, 0.35, 3.0, 0.0);
+uniform vec3 zr_tf_col = vec3(0.13, 0.065, 0.17);
+uniform float zr_kit_k = 1.0;   // round 2: Solace kit emission factor at the street camera (the one hero slab, not white-hot)
+uniform vec2 zr_dim = vec2(0.8, 0.7);       // round 2: facade body above the storefront zone: base and emission factors
+uniform vec2 zr_dim_h = vec2(3.0, 8.0);      // ... ramping in over these heights (BU over the base)

@@ -468,6 +468,7 @@ void fragment() {
 	bool edge_px = false;
 	v_pbr = pbr_concrete;
 	int kit = int(floor(v_c0.w + 0.5));
+	float zr_kit_f = mix(1.0, zr_kit_k, zrf);  // round 2: the Solace kit body is the white-hot slab of the street frame; its bands dim at the street camera
 	if (kit > 0) {
 		vec3 kb = kit_body;
 		if (kit == 1) {
@@ -477,7 +478,7 @@ void fragment() {
 			float bh = hash1(vec3(bi, seed * 31.0, 5.0));
 			if (bf < kit_band.y && bh >= kit_band.w) {
 				vec3 bc = hash1(vec3(bi, seed * 17.0, 9.0)) < kit_band.z ? kit_pink : kit_lime;
-				em = bc * kit_emit * kit_band_k * (0.85 + 0.3 * hash1(vec3(bi, seed, 3.0)));
+				em = bc * (kit_emit * zr_kit_f) * kit_band_k * (0.85 + 0.3 * hash1(vec3(bi, seed, 3.0)));
 				kb = bc * 0.3;
 			}
 			base = kb * tone;
@@ -485,29 +486,29 @@ void fragment() {
 			// LOOK Solace cells: dark green glass, shaded, a lime rim light (the concept's cells), not a flat lime blob.
 			float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.2);
 			base = kit_leaf * 0.2 * tone;
-			em = kit_lime * kit_emit * kit_glass_emit * (0.10 + 1.1 * rim) * (0.85 + 0.3 * tone);
+			em = kit_lime * (kit_emit * zr_kit_f) * kit_glass_emit * (0.10 + 1.1 * rim) * (0.85 + 0.3 * tone);
 		} else if (kit == 3) {
 			base = kit_pink * 0.18 * tone;
-			em = kit_pink * kit_emit * kit_nucleus_emit * 0.7;
+			em = kit_pink * (kit_emit * zr_kit_f) * kit_nucleus_emit * 0.7;
 		} else if (kit == 4) {
 			base = kit_porcelain * tone;
-			em = kit_porcelain * kit_porcelain_glow * kit_emit * kit_dark;
+			em = kit_porcelain * kit_porcelain_glow * (kit_emit * zr_kit_f) * kit_dark;
 		} else if (kit == 5) {
 			float cp = max(kit_clinic_band.x, 0.1);
 			float cf = fract(zl / cp + seed * 5.0);
 			if (cf < kit_clinic_band.y && zl > 0.8) {
 				base = kit_leaf * 0.55 * tone;
-				em = kit_leaf * kit_emit * kit_clinic_emit;
+				em = kit_leaf * (kit_emit * zr_kit_f) * kit_clinic_emit;
 			} else {
 				base = kit_porcelain * tone;
-				em = kit_porcelain * kit_porcelain_glow * kit_emit * kit_dark;
+				em = kit_porcelain * kit_porcelain_glow * (kit_emit * zr_kit_f) * kit_dark;
 			}
 		} else if (kit == 6) {
 			base = kit_dome * tone;
-			em = kit_lime * kit_emit * 0.05;
+			em = kit_lime * (kit_emit * zr_kit_f) * 0.05;
 		} else if (kit == 7) {
 			base = kit_lime * 0.4;
-			em = kit_lime * kit_emit * 1.6;
+			em = kit_lime * (kit_emit * zr_kit_f) * 1.6;
 		} else {
 			base = kit_terrace * tone;
 		}
@@ -764,6 +765,19 @@ void fragment() {
 	if (hq_pool.w > 0.0) {
 		float pf = clamp(1.0 - length(v_world - hq_pool.xyz) / hq_pool.w, 0.0, 1.0);
 		em += hq_pool_col * pf * pf * look_blend;
+	}
+	if (zr_tf.w > 0.5 && zrf > 0.0 && persp) {
+		// the body above the storefront zone sits darker than the band (the plate: the band is 2.5x the facade): base and lit emission scale by zr_dim (x base, y emission)
+		float dimk = smoothstep(zr_dim_h.x, zr_dim_h.y, zl) * zrf;
+		base *= mix(1.0, zr_dim.x, dimk);
+		em *= mix(1.0, zr_dim.y, dimk);
+		// Round 2 tower fade: the upper shaft of a tall tower and whole distant towers sit behind as dark, fogged silhouettes (sparse lit windows, crown accents kept).
+		float tfh = smoothstep(zr_tf_h.x, zr_tf_h.y, zl);
+		float tfd = smoothstep(zr_tf_d.x, zr_tf_d.y, view_d) * smoothstep(zr_tf_h.x, zr_tf_h.y, v_h);
+		float tf = zr_tf.x * clamp(max(tfh, tfd), 0.0, 1.0) * zrf;
+		float crown = (roof || (v_h - zl) < zr_tf.z) ? 1.0 : 0.0;
+		base = mix(base, zr_tf_col, tf);
+		em *= mix(1.0, zr_tf.y, tf * (1.0 - crown));
 	}
 	ALBEDO = base;
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);

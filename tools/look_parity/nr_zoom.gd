@@ -44,6 +44,13 @@ var _look := "S"
 var _dolly := 0
 var _probe := false
 var _freeze := false
+var _area := Rect2i(-60, -40, 50, 50)
+var _scan_n := 40
+var _auto := false
+var _hide: Array[String] = []
+var _tree := false
+var _settle_n := 60
+var _multi: Array[String] = []
 
 
 func _ready() -> void:
@@ -73,6 +80,22 @@ func _ready() -> void:
 			_look = a.trim_prefix("--look=")
 		elif a.begins_with("--dolly="):
 			_dolly = int(a.trim_prefix("--dolly="))
+		elif a.begins_with("--area="):
+			var ap := a.trim_prefix("--area=").split(",")
+			_area = Rect2i(int(ap[0]), int(ap[1]), int(ap[2]), int(ap[3]))
+		elif a.begins_with("--hide="):
+			for hn in a.trim_prefix("--hide=").split(","):
+				_hide.append(hn)
+		elif a.begins_with("--multi="):
+			for mm in a.trim_prefix("--multi=").split(";"):
+				_multi.append(mm)
+		elif a.begins_with("--settle="):
+			_settle_n = int(a.trim_prefix("--settle="))
+		elif a == "--tree":
+			_tree = true
+		elif a == "--scan":
+			_probe = true
+			_auto = true
 		elif a == "--freeze":
 			_freeze = true
 		elif a == "--probe":
@@ -164,11 +187,19 @@ func _run() -> void:
 		c.visible = false
 	var v: CityView3D = city.view3d
 	if _freeze:
+		v.set_zoom_freeze(true)
 		v.post_material().set_shader_parameter("time_scale", 0.0)
 	var net := v.layer(&"network")
 	if net != null:
 		net.visible = false
 	await _settle(10)
+	if _tree:
+		_print_tree(v, 0)
+	for hn in _hide:
+		var hnode := v.find_child(hn, true, false)
+		print("NRZOOM hide %s -> %s" % [hn, str(hnode)])
+		if hnode is Node3D:
+			(hnode as Node3D).visible = false
 	var iso: CityIsoCamera = v.iso.copy()
 	var a: Vector3 = v.unproject(CEN, 0.0)
 	var b: Vector3 = v.unproject(Vector2(960, 540), 0.0)
@@ -176,7 +207,9 @@ func _run() -> void:
 	iso.ortho = iso.ortho / ZOOM
 	_plan = iso
 	print("NRZOOM plan ortho=%s target=%s lod=%s" % [iso.ortho, iso.target, v.building_lod])
-	if _probe:
+	if _probe and _auto:
+		_scan_frames(v)
+	elif _probe:
 		_dump(v)
 		_scan2(v)
 	elif _dolly > 0:
@@ -185,13 +218,25 @@ func _run() -> void:
 		await _run_path(v)
 	elif _perf:
 		await _run_perf(v)
+	elif not _multi.is_empty():
+		_set_layers(v, true)
+		for k in _multi.size():
+			var mp := _multi[k].split(",")
+			_front = Vector2(float(mp[0]), float(mp[1]))
+			_look = mp[2]
+			v.set_iso(stage_cam(v, 5))
+			await _settle(_settle_n)
+			_report(v, 5)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(_out.path_join("%s_m%d.png" % [_name, k]))
+			await _settle(2)
 	else:
 		var modes: Array[String] = _modes()
 		for mode in modes:
 			_set_layers(v, mode == "1")
 			for st in _stages:
 				v.set_iso(stage_cam(v, st))
-				await _settle(60)
+				await _settle(_settle_n)
 				_report(v, st)
 				await RenderingServer.frame_post_draw
 				var f := "%s_%d_%s.png" % [_name, st, "layers" if mode == "1" else "base"]
@@ -213,6 +258,50 @@ func _set_layers(v: CityView3D, on: bool) -> void:
 
 
 func _report(v: CityView3D, st: int) -> void:
+	if st == 5:
+		var g0 := v.model.ground_at(_front)
+		var fw0 := v.lot_world(_front, g0)
+		var ax := Vector2(-_look_vec().y, _look_vec().x)
+		var lk := Vector2i(int(_look_vec().x), int(_look_vec().y))
+		var fs := CityZoomFrame.score(v.cfg, CityZoomFrame.occupancy(v.model.prisms), CityZoomPlan.street_set(v.model.streets, v.model.plazas), _front, lk, v.model.ground_at(CityIsoCamera.world_to_lot(v.cfg, v.iso.eye())) - g0, func(l: Vector2) -> float: return v.model.ground_at(l))
+		print("NRZOOM FRAMESCORE front=%s look=%s score=%.3f gated=%s row=%.2f fill=%.2f open=%.2f wide=%.2f(%d) back=%.2f mean_h=%.1f tower_share=%.2f eye_ok=%s slope=%.2f" % [str(_front), _look, fs["score"], str(fs["gated"]), fs["row"], fs["fill"], fs["open"], fs["wide"], fs["wide_lots"], fs["backdrop"], fs["mean_h"], fs["tower_share"], str(fs["eye_ok"]), fs["slope"]])
+		if _tree and v.zoom_street != null:
+			var dress: Node3D = v.zoom_street.get_child(1)
+			var sm := (dress.get_child(0) as MeshInstance3D).mesh
+			var shown := 0
+			print("DRESSV mesh=%s verts=%d" % [str(sm), (sm.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if sm != null else -1])
+			if sm != null:
+				var arr := sm.surface_get_arrays(0)
+				var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				for vi in vs.size():
+					var sp2 := v.iso.project(vs[vi])
+					if sp2 != Vector2.INF and sp2.x > 100.0 and sp2.x < 200.0 and sp2.y > 950.0 and sp2.y < 985.0 and shown < 8:
+						shown += 1
+						print("DRESSV world=%s screen=%s cam3d=%s dist=%.1f lot=%s" % [str(vs[vi]), str(sp2), str(v.camera.unproject_position(vs[vi])), v.iso.eye().distance_to(vs[vi]), str(CityIsoCamera.world_to_lot(v.cfg, vs[vi]))])
+		var cam3: Camera3D = v.camera
+		print("NRZOOM CAM3D pos=%s iso_eye=%s unproject_front=%s fov=%.2f size=%.3f keep=%d" % [str(cam3.global_position), str(v.iso.eye()), str(cam3.unproject_position(fw0)), cam3.fov, cam3.size, cam3.keep_aspect])
+		print("NRZOOM frontpt screen=%s dist=%.1f  left=%s right=%s" % [str(v.iso.project(fw0)), v.iso.eye().distance_to(fw0), str(v.iso.project(fw0 + Vector3(ax.x, 0, ax.y) * -20.0)), str(v.iso.project(fw0 + Vector3(ax.x, 0, ax.y) * 20.0))])
+	if _tree:
+		for n in v.model.prisms.size():
+			var pr: Dictionary = v.model.prisms[n]
+			var c: Vector2 = pr["centre"]
+			var bs := v.iso.project(Vector3(c.x, float(pr["y0"]), c.y))
+			if bs != Vector2.INF and bs.x > 0.0 and bs.x < 1920.0 and v.iso.eye().distance_to(Vector3(c.x, 0.0, c.y)) < 90.0 and (c - Vector2(v.iso.eye().x, v.iso.eye().z)).dot(Vector2(v.iso.forward().x, v.iso.forward().z)) > 0.0:
+				var cl: Dictionary = v.zoom_street.classes.get(n, {}) if v.zoom_street != null else {}
+				print("PRISMVIEW n=%d key=%d h=%.1f cell=%s basey=%.0f x=%.0f dist=%.1f cls=%s treat=%s hidden=%s flat=%s" % [n, int(pr["key"]), float(pr["h"]), str(pr["cell"]), bs.y, bs.x, v.iso.eye().distance_to(Vector3(c.x, 0.0, c.y)), str(cl.get("cls", "-")), str(cl.get("treat", "-")), str(v.zr_hidden.has(n)), str(v.zr_flat.has(n))])
+	if st == 5:
+		var g0 := v.model.ground_at(_front)
+		var fw0 := v.lot_world(_front, g0)
+		var ax := Vector2(-_look_vec().y, _look_vec().x)
+		print("NRZOOM frontpt screen=%s dist=%.1f  left=%s right=%s" % [str(v.iso.project(fw0)), v.iso.eye().distance_to(fw0), str(v.iso.project(fw0 + Vector3(ax.x, 0, ax.y) * -20.0)), str(v.iso.project(fw0 + Vector3(ax.x, 0, ax.y) * 20.0))])
+	if _tree:
+		for n in v.model.prisms.size():
+			var pr: Dictionary = v.model.prisms[n]
+			var c: Vector2 = pr["centre"]
+			var top := Vector3(c.x, float(pr["y0"]) + float(pr["h"]) * 0.5, c.y)
+			var sp := v.iso.project(top)
+			if sp != Vector2.INF and sp.x > 400.0 and sp.x < 950.0 and sp.y > -2000.0 and float(pr["h"]) > 25.0 and v.iso.eye().distance_to(top) < 140.0:
+				print("PRISMVIEW n=%d key=%d h=%.1f hq=%s terr=%s ink=%s screen=(%.0f,%.0f) dist=%.1f" % [n, int(pr["key"]), float(pr["h"]), str(pr.get("hq", false)), str(pr["terr"]), str(pr["ink"]), sp.x, sp.y, v.iso.eye().distance_to(top)])
 	if v.zoom_street != null:
 		print("NRZOOM zr band=%d classes=%d hidden=%d flat=%d melt=%.2f chunks=%d eye=%s" % [v.zoom_street.band, v.zoom_street.classes.size(), v.zr_hidden.size(), v.zr_flat.size(), v.zoom_street.melt, v.chunks_built(), str(v.iso.eye())])
 		print("NRZOOM neon screens=%d dropped=%d dress_quads=%d road_lots=%d streaks=%d" % [v.zoom_street.neon_screens, v.zoom_street.neon_dropped, v.zoom_street.child_quads(), v.zoom_street.child_lots(), v.zoom_street.child_streaks()])
@@ -486,3 +575,31 @@ func _scan2(v: CityView3D) -> void:
 	rows.sort()
 	for i in mini(rows.size(), 25):
 		print(rows[i][1])
+
+
+## --scan: the best street frames of the real lots in --area (CityZoomFrame.best).
+func _scan_frames(v: CityView3D) -> void:
+	var occ := CityZoomFrame.occupancy(v.model.prisms)
+	var road := CityZoomPlan.street_set(v.model.streets, v.model.plazas)
+	print("NRZOOM city_rect=%s area=%s prisms=%d road_lots=%d" % [str(v.cfg.city_rect), str(_area), v.model.prisms.size(), road.size()])
+	var hs: Array[float] = []
+	for pr: Dictionary in v.model.prisms:
+		hs.append(float(pr["h"]))
+	hs.sort()
+	print("NRZOOM heights p10=%.1f p25=%.1f p50=%.1f p75=%.1f p90=%.1f max=%.1f" % [hs[hs.size() / 10], hs[hs.size() / 4], hs[hs.size() / 2], hs[hs.size() * 3 / 4], hs[hs.size() * 9 / 10], hs[hs.size() - 1]])
+	var t0 := Time.get_ticks_msec()
+	var rows := CityZoomFrame.best(v.cfg, occ, road, _area, func(l: Vector2) -> float: return v.model.ground_at(l), _scan_n)
+	print("NRZOOM scan ms=%d" % (Time.get_ticks_msec() - t0))
+	for r: Dictionary in rows:
+		print("FRAME front=%s look=%s score=%.3f row=%.2f fill=%.2f open=%.2f wide=%.2f(%d) back=%.2f mean_h=%.1f tower_share=%.2f" % [str(r["front"]), r["name"], r["score"], r["row"], r["fill"], r["open"], r["wide"], r["wide_lots"], r["backdrop"], r["mean_h"], r["tower_share"]])
+
+
+func _print_tree(n: Node, depth: int) -> void:
+	if depth > 3:
+		return
+	var extra := ""
+	if n is MultiMeshInstance3D:
+		extra = " mm=%d" % (n as MultiMeshInstance3D).multimesh.instance_count
+	print("TREE %s%s (%s)%s" % ["  ".repeat(depth), n.name, n.get_class(), extra])
+	for c in n.get_children():
+		_print_tree(c, depth + 1)

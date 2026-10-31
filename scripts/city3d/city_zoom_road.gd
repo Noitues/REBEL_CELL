@@ -135,49 +135,98 @@ static func mesh_for(cfg: CityConfig, street_at: Dictionary, ground: Callable, r
 	return st.commit() if any else null
 
 
-## The car streaks (docs 2.4): long exposures along the lanes of the street lots near the focus, seeded by the lot. Quads in the haze format (colour at the head, black at the tail).
-static func streaks_for(cfg: CityConfig, street_at: Dictionary, ground: Callable, focus: Vector2, radius: float) -> Array[Dictionary]:
+## The car light streaks (docs 2.4, DIRECTION_REVIEW "corp-colour traffic adopted"): long exposures along the lanes of the street lots near `focus`, nearest lots first, seeded by the lot. Each car takes ONE
+## corporation (CityCorpColor.weights at the lot, the seeded draw of CityTrafficCorp.corp_of); head = lerp(corp, white, zr_car_head_white), tail = the corp hue at value zr_car_tail_v. A car is two quads in the haze
+## format (additive; colour at the lit end, black at the far end): the head half and the tail half, the head at the front by lane direction. `px_per_bu` keeps a streak at least 2.5 px thick. Pure and seeded.
+static func streaks_for(cfg: CityConfig, street_at: Dictionary, ground: Callable, focus: Vector2, radius: float, corps: Array[StringName] = [], hq_at: Dictionary = {}, city_seed: int = 0, px_per_bu: float = 38.0, extra: Dictionary = {}, extra_axis: int = 0) -> Array[Dictionary]:
 	var quads: Array[Dictionary] = []
-	var lots: Array = street_at.keys()
-	lots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var lots: Array = []
+	var all_lots: Array = street_at.keys()
+	for l2: Vector2i in extra:
+		if not street_at.has(l2):
+			all_lots.append(l2)
+	for l: Vector2i in all_lots:
+		var w0 := CityIsoCamera.lot_to_world(cfg, Vector2(l))
+		var d := Vector2(w0.x + cfg.lot_bu * 0.5, w0.z + cfg.lot_bu * 0.5).distance_to(focus)
+		if d <= radius:
+			lots.append([d, l.x, l.y])
+	lots.sort()
 	var total := 0.0
 	for x in cfg.zr_streak_w:
 		total += x
-	for l: Vector2i in lots:
+	var half := maxf(cfg.zr_car_w_bu * 0.5, 1.25 / maxf(px_per_bu, 1.0))
+	for rec: Array in lots:
+		var l := Vector2i(int(rec[1]), int(rec[2]))
+		if quads.size() >= cfg.zr_car_count * 2:
+			break
 		var w0 := CityIsoCamera.lot_to_world(cfg, Vector2(l))
-		var c := Vector2(w0.x + cfg.lot_bu * 0.5, w0.z + cfg.lot_bu * 0.5)
-		if c.distance_to(focus) > radius or quads.size() >= cfg.zr_streak_count:
-			continue
-		var inf := lot_info(street_at, l)
+		var inf := lot_info(street_at, l) if street_at.has(l) else {"axis": extra_axis}
 		var key := l.x * 7919 + l.y
-		for k in 2:
-			if CityMeshKit.hash01(key, 9891, k) > 0.55:
+		var along_z := int(inf["axis"]) == 1
+		for k in 4:
+			if quads.size() >= cfg.zr_car_count * 2:
+				break
+			if CityMeshKit.hash01(key, 9891, k) > 0.7:
 				continue
-			var len_bu := lerpf(cfg.zr_streak_len_bu.x, cfg.zr_streak_len_bu.y, CityMeshKit.hash01(key, 9892, k))
+			var len_bu := lerpf(cfg.zr_car_len_bu.x, cfg.zr_car_len_bu.y, CityMeshKit.hash01(key, 9892, k))
 			var across := lerpf(0.9, cfg.lot_bu - 0.9, CityMeshKit.hash01(key, 9893, k))
 			var t0 := CityMeshKit.hash01(key, 9894, k) * (cfg.lot_bu - 1.0)
-			var along_z := int(inf["axis"]) == 1
 			var base := Vector2(w0.x, w0.z)
 			var p0 := base + (Vector2(across, t0) if along_z else Vector2(t0, across))
-			var dir := Vector2(0.0, 1.0) if along_z else Vector2(1.0, 0.0)
+			var fwd := 1.0 if CityMeshKit.hash01(key, 9898, k) < 0.5 else -1.0
+			var dir := (Vector2(0.0, 1.0) if along_z else Vector2(1.0, 0.0)) * fwd
 			var nrm := Vector2(-dir.y, dir.x)
 			var y: float = float(ground.call(Vector2(l) + Vector2(0.5, 0.5))) + 0.3 + 0.2 * CityMeshKit.hash01(key, 9895, k)
-			var u := CityMeshKit.hash01(key, 9896, k) * total
-			var colr := cfg.zr_streak_colors[0]
-			for i in cfg.zr_streak_w.size():
-				if u < cfg.zr_streak_w[i]:
-					colr = cfg.zr_streak_colors[i]
-					break
-				u -= cfg.zr_streak_w[i]
-			var head := Color(colr.r, colr.g, colr.b, 1.0) * 1.6
-			head.a = 1.0
-			var tail := Color(0.0, 0.0, 0.0, 1.0)
-			var th := 0.05
-			var a := Vector3(p0.x, y, p0.y)
-			var b := Vector3(p0.x + dir.x * len_bu, y, p0.y + dir.y * len_bu)
-			var n3 := Vector3(nrm.x, 0.0, nrm.y) * th
-			quads.append({"pts": [a - n3, b - n3, b + n3, a + n3], "cols": [head, tail, tail, head], "mode": 2, "cls": CityZoomPlan.Cls.WET, "own": 0})
+			var col: Color
+			var corp_col := cfg.zr_streak_colors[0]
+			if corps.is_empty():
+				var u := CityMeshKit.hash01(key, 9896, k) * total
+				for i in cfg.zr_streak_w.size():
+					if u < cfg.zr_streak_w[i]:
+						corp_col = cfg.zr_streak_colors[i]
+						break
+					u -= cfg.zr_streak_w[i]
+			else:
+				corp_col = car_corp_colour(cfg, corps, hq_at, city_seed, Vector2(l) + Vector2(0.5, 0.5), key * 7 + k)
+			var head := car_head(cfg, corp_col)
+			var tail := car_tail(cfg, corp_col)
+			head = Color(head.r * 1.5, head.g * 1.5, head.b * 1.5, 1.0)
+			var black := Color(0.0, 0.0, 0.0, 1.0)
+			var n3 := Vector3(nrm.x, 0.0, nrm.y) * half
+			# the car runs from `tail_end` (behind) to `head_end` (front): the head half is the front 40 %
+			var head_end := Vector3(p0.x + dir.x * len_bu, y, p0.y + dir.y * len_bu)
+			var mid := Vector3(p0.x + dir.x * len_bu * 0.6, y, p0.y + dir.y * len_bu * 0.6)
+			var tail_end := Vector3(p0.x, y, p0.y)
+			quads.append({"pts": [mid - n3, head_end - n3, head_end + n3, mid + n3], "cols": [tail * 1.2, head, head, tail * 1.2], "mode": 2, "cls": CityZoomPlan.Cls.WET, "own": 0})
+			quads.append({"pts": [tail_end - n3, mid - n3, mid + n3, tail_end + n3], "cols": [black, tail * 1.2, tail * 1.2, black], "mode": 2, "cls": CityZoomPlan.Cls.WET, "own": 0})
 	return quads
+
+
+## The corporation colour of the car `key` at lot point `lot` (the seeded draw of CityTrafficCorp.corp_of over CityCorpColor.weights); white for a city without corporations.
+static func car_corp_colour(cfg: CityConfig, corps: Array[StringName], hq_at: Dictionary, city_seed: int, lot: Vector2, key: int) -> Color:
+	if corps.is_empty():
+		return Color.WHITE
+	var w := CityCorpColor.weights(cfg, corps, hq_at, lot)
+	var u := CityMeshKit.hash01(key, 4409 + city_seed % 997, 5)
+	var pick := corps[corps.size() - 1]
+	for i in corps.size():
+		if u < w[i]:
+			pick = corps[i]
+			break
+		u -= w[i]
+	return cfg.corp_colors.get(pick, Color.WHITE)
+
+
+## Headlight: the corporation colour lerped toward white by zr_car_head_white (0.6).
+static func car_head(cfg: CityConfig, corp_col: Color) -> Color:
+	var c := corp_col.lerp(Color.WHITE, cfg.zr_car_head_white)
+	c.a = 1.0
+	return c
+
+
+## Taillight: the corporation hue at value zr_car_tail_v (0.55), saturated.
+static func car_tail(cfg: CityConfig, corp_col: Color) -> Color:
+	return Color.from_hsv(corp_col.h, 1.0, cfg.zr_car_tail_v)
 
 
 func sync(cam: CityIsoCamera, ppb: float) -> void:
@@ -204,8 +253,30 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 			for yy in range(cell.position.y, cell.end.y):
 				for xx in range(cell.position.x, cell.end.x):
 					fc[Vector2i(xx, yy)] = true
+		# the plaza: lots in the wedge between the eye and the frontage that no visible prism covers (a park, a lawn) become wet forecourt too
+		var vis: Array = []
+		for n in m.prisms.size():
+			if not _view.zr_hidden.has(n) and not _view.zr_flat.has(n):
+				vis.append(m.prisms[n])
+		var occ := CityZoomFrame.occupancy(vis)
+		var f3 := cam.forward()
+		var look3 := Vector2(f3.x, f3.z)
+		var eye_lot := CityIsoCamera.world_to_lot(_cfg, cam.eye())
+		var plaza := CityZoomFrame.plaza_lots(_cfg, eye_lot, look3, occ, cam.eye_distance() / _cfg.lot_bu) if _cfg.zr_plaza_on else {}
+		var strip := {}
+		for pl: Vector2i in plaza:
+			if not _street_at.has(pl):
+				fc[pl] = true
+			var s_along := (Vector2(pl) + Vector2(0.5, 0.5) - eye_lot).dot(look3.normalized())
+			if absf(s_along - cam.eye_distance() / _cfg.lot_bu) <= _cfg.zr_plaza_cars_lots:
+				strip[pl] = true
 		_mesh_node.mesh = mesh_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), rect, fc)
-		var q := streaks_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5)
+		var corps := CityCorpColor.present(_cfg, m.hqs)
+		var hq_at := {}
+		for c: StringName in corps:
+			var r: Rect2i = m.hqs[c] if m.hqs.has(c) else m.hqs[String(c)]
+			hq_at[c] = Vector2(r.get_center())
+		var q := streaks_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5, corps, hq_at, m.city_seed, CityZoomLayers.focus_ppb(cam), strip, 1 if absf(look3.x) >= absf(look3.y) else 0)
 		streak_count = q.size()
 		_streaks.mesh = CityZoomPlan.mesh(q, true, CityZoomPlan.Cls.WET)
 		((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", 1.0)
@@ -224,6 +295,7 @@ func _mirror(cam: CityIsoCamera) -> void:
 	var u2 := Vector3(up.x, -up.y, up.z)
 	_cam.global_transform = Transform3D(Basis.looking_at(f2, u2), e2)
 	_cam.near = maxf(cam.near_bu, 0.25) if cam.near_bu > 0.0 else 1.0
+	_cam.far = maxf(cam.eye_distance() * _cfg.zr_refl_far_k, _cam.near * 8.0)  # the mirror draws the frontage and a little behind it, not the whole city (round 2 perf)
 	var asp := float(_vp.size.x) / float(_vp.size.y)
 	if cam.perspective() and cam.shift_y != 0.0:
 		var fv := CityZoomRules.fov_v_of(cam.fov_deg, asp)

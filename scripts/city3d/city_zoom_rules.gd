@@ -154,3 +154,19 @@ static func sky_k(cfg: CityConfig, ppb: float, pitch_deg: float) -> float:
 ## True when the zoom rules apply to `cam`: a perspective camera in the Near-street band or closer (the City and District reading is the r43 pixels).
 static func active_for(cfg: CityConfig, cam: CityIsoCamera) -> bool:
 	return cfg.zoom_rules_on and cam.perspective() and CityZoomLayers.focus_ppb(cam) >= cfg.zr_band_edges.y * (1.0 - cfg.zr_fade_zone)
+
+
+## Round 2 tower fade (the CPU mirror of city_building.gdshader): the share (0..1) a fragment `zl_bu` over its building's base, on a building `bld_h_bu` tall, seen from `view_d_bu`, blends toward the sky
+## value. The upper shaft above zr_tfade_h_bu fades with height; a whole tall building fades with distance; a body under the gate height (35 m) at any distance is untouched. `gate` is the rules'
+## facade fade (0..1).
+static func tower_fade(cfg: CityConfig, zl_bu: float, bld_h_bu: float, view_d_bu: float, gate: float = 1.0) -> float:
+	var by_h := smoothstep(cfg.zr_tfade_h_bu.x, cfg.zr_tfade_h_bu.y, zl_bu)
+	var by_d := smoothstep(cfg.zr_tfade_dist_bu.x, cfg.zr_tfade_dist_bu.y, view_d_bu) * smoothstep(cfg.zr_tfade_h_bu.x, cfg.zr_tfade_h_bu.y, bld_h_bu)
+	return cfg.zr_tfade_k * clampf(maxf(by_h, by_d), 0.0, 1.0) * gate
+
+
+## The lit-window emission multiplier at tower fade share `tf` (crown accents within zr_tfade_crown_bu of the roof keep their light).
+static func tower_lit(cfg: CityConfig, tf: float, below_roof_bu: float) -> float:
+	if below_roof_bu < cfg.zr_tfade_crown_bu:
+		return 1.0
+	return lerpf(1.0, cfg.zr_tfade_lit, tf)

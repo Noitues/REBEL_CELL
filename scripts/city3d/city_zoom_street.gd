@@ -54,6 +54,13 @@ static func apply_building_uniforms(mat: ShaderMaterial, cfg: CityConfig, on: bo
 	mat.set_shader_parameter(&"zr_kinds", cfg.zr_panel_kinds)
 	mat.set_shader_parameter(&"zr_ribbon_every", float(cfg.zr_ribbon_every))
 	mat.set_shader_parameter(&"zr_neon_share", cfg.zr_neon_share)
+	mat.set_shader_parameter(&"zr_kit_k", cfg.zr_kit_k)
+	mat.set_shader_parameter(&"zr_dim", cfg.zr_body_dim)
+	mat.set_shader_parameter(&"zr_dim_h", cfg.zr_body_dim_h)
+	mat.set_shader_parameter(&"zr_tf_h", cfg.zr_tfade_h_bu)
+	mat.set_shader_parameter(&"zr_tf_d", cfg.zr_tfade_dist_bu)
+	mat.set_shader_parameter(&"zr_tf", Vector4(cfg.zr_tfade_k, cfg.zr_tfade_lit, cfg.zr_tfade_crown_bu, 1.0 if cfg.zr_tfade_k > 0.0 else 0.0))
+	mat.set_shader_parameter(&"zr_tf_col", Vector3(cfg.zr_tfade_color.r, cfg.zr_tfade_color.g, cfg.zr_tfade_color.b))
 
 
 ## The frontage the rules look at for camera `cam`: the point on the ground where the optical axis' horizontal line ends (world) and the unit look direction (X/Z).
@@ -90,7 +97,7 @@ func _post(cam: CityIsoCamera, ppb: float) -> void:
 	var gm := _view.ground_material()
 	if gm != null:
 		var e := cam.eye()
-		gm.set_shader_parameter(&"zr_clear", Vector4(e.x, e.z, cam.eye_distance() * 1.0, 1.0 if (on and CityZoomOcclude.amount(_cfg, ppb) > 0.5) else 0.0))
+		gm.set_shader_parameter(&"zr_clear", Vector4(e.x, e.z, cam.eye_distance() * _cfg.zr_clear_k, 1.0 if (on and CityZoomOcclude.amount(_cfg, ppb) > 0.5) else 0.0))
 	if not on:
 		p.set_shader_parameter(&"zr_k", Vector2.ZERO)
 		return
@@ -179,19 +186,18 @@ func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 	var cam := _view.iso
 	if cam == null or not cam.perspective() or CityZoomOcclude.amount(_cfg, CityZoomLayers.focus_ppb(cam)) < 1.0:
 		return quads
-	var screens: Array = []
+	var screens: Array[Dictionary] = []
 	for i in quads.size():
 		var q: Dictionary = quads[i]
 		var cat := String(q.get("cat", ""))
 		if cat in ["roof_screen", "holo", "holo_beam", "roof_logo", "screen"]:
-			screens.append([-screen_area(cam, q), i])
-	screens.sort()
+			# the hero is a T1 billboard: at most zr_hero_max_bu on a side (12-16 x 5-7 m), and its WHOLE projected area (not the part inside the frame) under the cap
+			if CityZoomHero.size_ok(_cfg, quad_size(q)):
+				screens.append({"area": screen_area(cam, q, false), "id": i})
 	neon_screens = screens.size()
 	var keep := {}
-	for s: Array in screens:
-		var area := -float(s[0])
-		if area <= _cfg.zr_hero_cap and keep.is_empty():
-			keep[int(s[1])] = true
+	for id: int in CityZoomHero.pick(_cfg, screens):
+		keep[id] = true
 	var out: Array[Dictionary] = []
 	for i in quads.size():
 		var cat := String(quads[i].get("cat", ""))
@@ -202,8 +208,16 @@ func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 	return out
 
 
+## The world extent (BU) of a quad: the longest edge (width) and the vertical or second edge (height), as a Vector2 sorted (long, short).
+static func quad_size(q: Dictionary) -> Vector2:
+	var p: Array = q["pts"]
+	var a := ((p[1] as Vector3) - (p[0] as Vector3)).length()
+	var b := ((p[3] as Vector3) - (p[0] as Vector3)).length()
+	return Vector2(maxf(a, b), minf(a, b))
+
+
 ## The projected area of a quad as a share of the frame (bounding box of the four corners, 0 when any corner is behind the eye).
-static func screen_area(cam: CityIsoCamera, q: Dictionary) -> float:
+static func screen_area(cam: CityIsoCamera, q: Dictionary, clip: bool = true) -> float:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for p: Vector3 in q["pts"]:
@@ -212,8 +226,8 @@ static func screen_area(cam: CityIsoCamera, q: Dictionary) -> float:
 			return 0.0
 		lo = lo.min(s)
 		hi = hi.max(s)
-	var w := clampf(hi.x, 0.0, cam.viewport.x) - clampf(lo.x, 0.0, cam.viewport.x)
-	var h := clampf(hi.y, 0.0, cam.viewport.y) - clampf(lo.y, 0.0, cam.viewport.y)
+	var w := (clampf(hi.x, 0.0, cam.viewport.x) - clampf(lo.x, 0.0, cam.viewport.x)) if clip else (hi.x - lo.x)
+	var h := (clampf(hi.y, 0.0, cam.viewport.y) - clampf(lo.y, 0.0, cam.viewport.y)) if clip else (hi.y - lo.y)
 	return maxf(w, 0.0) * maxf(h, 0.0) / (cam.viewport.x * cam.viewport.y)
 
 

@@ -9,6 +9,7 @@ const HAZE := preload("res://shaders/city/city_zoom_haze.gdshader")
 var _view: CityView3D = null
 var _cfg: CityConfig = null
 var _cards: Array[MeshInstance3D] = []
+var _mist: Array[MeshInstance3D] = []
 var _beams: Array[Node3D] = []
 var _beam_key: String = ""
 var beam_count: int = 0
@@ -29,6 +30,18 @@ func setup(view: CityView3D) -> void:
 		mi.extra_cull_margin = 4096.0
 		add_child(mi)
 		_cards.append(mi)
+	# the ground mist (docs 4.4, round 2): two low camera-facing gradient cards, in front of and at the facade, that separate the depth layers at the foot
+	for j in 2:
+		var mm := MeshInstance3D.new()
+		mm.name = "Mist_%d" % j
+		var m2 := ShaderMaterial.new()
+		m2.shader = HAZE
+		mm.material_override = m2
+		mm.layers = 1 << (CityZoomLayers.WORLD_LAYER - 1)
+		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mm.extra_cull_margin = 4096.0
+		add_child(mm)
+		_mist.append(mm)
 
 
 ## The tallest towers (prism indices) in front of the camera between `d0` and `d1` BU of the eye, tallest first, ties by key: the beam bases. Pure.
@@ -76,12 +89,42 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		mi.mesh = _card(c, Vector2(-look.y, look.x), d)
 		var g := _cfg.zr_haze_gain[mini(i, 2)]
 		(mi.material_override as ShaderMaterial).set_shader_parameter(&"fade", k * g / maxf(_cfg.zr_haze_gain.x, 0.001))
+	for j in _mist.size():
+		var mm := _mist[j]
+		mm.visible = k > 0.01 and _cfg.zr_mist_alpha > 0.0
+		if not mm.visible:
+			continue
+		var dm := cam.eye_distance() * MIST_AT[j]
+		var cm := Vector3(e.x + look.x * dm, _view.model.ground_at(CityIsoCamera.world_to_lot(_cfg, Vector3(e.x + look.x * dm, 0.0, e.z + look.y * dm))) + 0.05, e.z + look.y * dm)
+		mm.mesh = mist_card(_cfg, cm, Vector2(-look.y, look.x), dm, 1.0 if j == 1 else 0.6)
+		(mm.material_override as ShaderMaterial).set_shader_parameter(&"fade", k)
 	var key := "%d_%d_%d" % [roundi(e.x * 0.25), roundi(e.z * 0.25), roundi(cam.yaw_deg / 5.0)]
 	if k > 0.01 and key != _beam_key:
 		_beam_key = key
 		_rebuild_beams(e, look)
 	for b in _beams:
 		b.visible = k > 0.01
+
+
+## The mist cards stand at these shares of the eye distance (nearer to the camera than the facade, and just in front of it).
+const MIST_AT: Array[float] = [0.55, 0.94]
+
+
+## A ground mist card: `c` its foot centre, `side` the unit sideways vector, width 1.6 d, height zr_mist_h_bu, bright at the foot (zr_mist_color x zr_mist_alpha x `k`) fading to black at the top (additive). Pure.
+static func mist_card(cfg: CityConfig, c: Vector3, side: Vector2, d: float, k: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base := Color(cfg.zr_mist_color.r, cfg.zr_mist_color.g, cfg.zr_mist_color.b, 1.0) * (cfg.zr_mist_alpha * k)
+	base.a = 1.0
+	var top := Color(0, 0, 0, 1)
+	var s3 := Vector3(side.x, 0.0, side.y) * d * 0.8
+	var pts := [c - s3, c + s3, c + s3 + Vector3.UP * cfg.zr_mist_h_bu, c - s3 + Vector3.UP * cfg.zr_mist_h_bu]
+	var cols := [base, base, top, top]
+	for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+		for i: int in tri:
+			st.set_color(cols[i])
+			st.add_vertex(pts[i])
+	return st.commit()
 
 
 func _card(c: Vector3, side: Vector2, d: float) -> ArrayMesh:
@@ -163,7 +206,7 @@ func _beam_mesh(col: Color) -> ArrayMesh:
 
 
 func _process(_dt: float) -> void:
-	if Settings.reduce_motion:
+	if Settings.reduce_motion or _view.zr_freeze:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	for b in _beams:

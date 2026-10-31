@@ -1220,7 +1220,7 @@ func set_network(d: CityNetworkData) -> void:
 # --- Ambient (pause, reduce effects / motion) -----------------------------------------------
 
 func _sync_ambient() -> void:
-	var live := not covered and _focused and not Settings.reduce_effects and not Settings.reduce_motion
+	var live := not covered and _focused and not Settings.reduce_effects and not Settings.reduce_motion and not zr_freeze
 	var s := 1.0 if live else 0.0
 	if _post != null:
 		_post.set_shader_parameter("time_scale", s)
@@ -1600,6 +1600,18 @@ var zr_hidden: Dictionary = {}
 var zr_flat: Dictionary = {}
 
 
+## ART zoom rules round 2: deterministic capture. On: the post and water clocks, the motion layers (street cars included), the neon screens' rc_time (the global reduce_effects shader switch) and the
+## ambient sky sway stand still, so two renders of one pose are bit-identical. Off (default) restores them. View only; nothing of the game state changes.
+var zr_freeze: bool = false
+
+
+func set_zoom_freeze(on: bool) -> void:
+	zr_freeze = on
+	CityMotionClock.frozen = on
+	RenderingServer.global_shader_parameter_set(&"reduce_effects", 1.0 if (on or Settings.reduce_effects) else 0.0)
+	_sync_ambient()
+
+
 ## Switches the street-level zoom rules on or off at runtime (a capture or a settings toggle).
 func set_zoom_rules(on: bool) -> void:
 	zoom_rules_on = on
@@ -1609,6 +1621,8 @@ func set_zoom_rules(on: bool) -> void:
 
 
 func _apply_zoom_rules() -> void:
+	if cfg.zr_freeze and not zr_freeze:
+		set_zoom_freeze(true)
 	if _building_mat != null and not zoom_rules_on:
 		CityZoomStreet.apply_building_uniforms(_building_mat, cfg, false)
 	if zoom_rules_on and zoom_street == null and model != null and can_render():
