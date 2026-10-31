@@ -243,6 +243,14 @@ func test_plaza_lots_are_the_open_wedge_in_front_of_the_frontage() -> void:
 	assert_eq(p.size(), q.size(), "deterministic")
 
 
+func test_the_mirror_renders_every_frame_while_the_camera_moves_and_rarely_when_still() -> void:
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 0, 7), SubViewport.UPDATE_ALWAYS, "moving")
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 2, 7), SubViewport.UPDATE_ALWAYS, "just stopped")
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 10, 7), SubViewport.UPDATE_DISABLED, "still: held")
+	assert_eq(CityZoomRoad.reflect_mode(_cfg, 10, _cfg.zr_refl_idle_frames * 4), SubViewport.UPDATE_ONCE, "still: refreshed on the idle beat")
+	assert_gt(_cfg.zr_refl_far_k, 1.0, "the mirror reaches past the frontage")
+
+
 # --- cars and mist ---------------------------------------------------------------------------------
 
 func test_car_lights_follow_the_corp_colour_rule() -> void:

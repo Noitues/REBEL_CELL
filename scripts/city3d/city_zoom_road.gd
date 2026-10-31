@@ -24,6 +24,8 @@ var reflect_on: bool = true
 var lot_count: int = 0
 var streak_count: int = 0
 var rebuilds: int = 0
+var _last_sync_frame: int = 0
+var _road_on: bool = false
 
 
 func setup(view: CityView3D) -> void:
@@ -235,7 +237,9 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 	var on := k > 0.01 and cam.perspective() and _cfg.zr_road_on
 	_mesh_node.visible = on
 	_streaks.visible = on
-	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if (on and reflect_on) else SubViewport.UPDATE_DISABLED
+	_last_sync_frame = Engine.get_process_frames()
+	_road_on = on and reflect_on
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _road_on else SubViewport.UPDATE_DISABLED
 	_mat.set_shader_parameter(&"refl_on", 1.0 if (on and reflect_on) else 0.0)
 	if not on:
 		return
@@ -282,6 +286,21 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", 1.0)
 	((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", k * 0.8)
 	_mirror(cam)
+
+
+## Round 2 perf: the reflection only changes with the camera, so once the camera has been still for a few frames the mirror re-renders every zr_refl_idle_frames frames (not every frame).
+## `idle` frames since the last camera change; returns the update mode (SubViewport.UPDATE_*). Pure.
+static func reflect_mode(cfg: CityConfig, idle: int, frame: int) -> int:
+	if idle <= 2 or cfg.zr_refl_idle_frames <= 0:
+		return SubViewport.UPDATE_ALWAYS
+	return SubViewport.UPDATE_ONCE if frame % cfg.zr_refl_idle_frames == 0 else SubViewport.UPDATE_DISABLED
+
+
+func _process(_dt: float) -> void:
+	if not _road_on:
+		return
+	var f := Engine.get_process_frames()
+	_vp.render_target_update_mode = reflect_mode(_cfg, f - _last_sync_frame, f)  # type: ignore
 
 
 ## Places the mirrored camera (about the street plane) and gives the road shader its view-projection.

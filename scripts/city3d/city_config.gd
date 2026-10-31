@@ -1561,6 +1561,8 @@ extends Resource
 @export var zr_refl_smear: float = 3.0
 ## The mirror camera's far plane as a share of the eye distance (the reflection of what lies far behind the frontage is lost in the fog anyway).
 @export var zr_refl_far_k: float = 1.9
+## Frames between mirror renders once the camera is still (0 = every frame).
+@export var zr_refl_idle_frames: int = 30
 @export var zr_refl_warp: float = 0.15
 @export var zr_plate_every_bu: float = 7.5
 @export var zr_streak_count: int = 24
