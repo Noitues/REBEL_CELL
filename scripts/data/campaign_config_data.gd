@@ -1184,6 +1184,8 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## GDD 2.11: MEND, a star's small reward: this much run HP at once, at most `star_mend_per_fight` per fight.
 @export var star_mend_run_hp: int = 2
 @export var star_mend_per_fight: int = 1
+## V1j (R11): a Waves card offer skips the kinds the deck already holds this many times (0 = off).
+@export var card_offer_max_copies: int = 2
 ## GDD 4.2: the final Rack's danger label: a NetrunWaves.danger_score up to cut 0 is low, up to cut 1 mid, above high.
 @export var final_rack_danger_cuts: PackedInt32Array = PackedInt32Array([39, 43])
 ## GDD 4.2: the typed defense cards an Elite / layer-4 Rack choice offers, one asset per type (D GUARD, N JAM, E SHIFT).
@@ -1253,6 +1255,8 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("elite_guard_cap must be >= 0.")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():
 		errors.append("star_mend_run_hp and star_mend_per_fight must be >= 0; defense_card_choice_assets needs an entry.")
+	if card_offer_max_copies < 0:
+		errors.append("card_offer_max_copies must be >= 0.")
 	if final_rack_danger_cuts.size() != 2 or final_rack_danger_cuts[0] > final_rack_danger_cuts[1]:
 		errors.append("final_rack_danger_cuts needs 2 ascending entries (low / mid).")
 	if story_raid_teach_tries < 0 or story_raid_teach_sentries < 1:

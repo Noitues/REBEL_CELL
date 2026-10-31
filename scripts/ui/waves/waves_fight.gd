@@ -16,6 +16,8 @@ signal fight_over(won: bool, stars: int)
 signal acted
 
 const LIST_CAP := 40
+## V1j: the right column's lower slot (target list or soak rows).
+const END_SLOT := Rect2(836, 388, 436, 204)
 const SIZE_PX := Vector2(1280, 688)
 
 var look: WavesLookData
@@ -44,6 +46,11 @@ var settled_hp: int = -1
 var _targets_box: HFlowContainer
 var _end_list: VBoxContainer
 var _end_btn: Button
+## V1j (R11 S2): the target list and the soak rows share one slot (the list shows while a card is armed), and the lethal-END TURN banner.
+var _targets_scroll: ScrollContainer
+var _end_scroll: ScrollContainer
+var _lethal_label: Label
+var _lethal_confirm_sig: String = ""
 var _undo_btn: Button
 var _rewind_btn: Button
 var _hover_action: WavesAction
@@ -142,17 +149,34 @@ func _build() -> void:
 	step_strip.size = Vector2(436, 64)
 	add_child(step_strip)
 	step_strip.set_picked.connect(_on_set_picked)
+	# V1j (R11 S2): the armed card's target list takes the soak rows' slot below the CHALLENGES block (it drew over both); the
+	# rows come back when the card is played or put down.
+	_targets_scroll = ScrollContainer.new()
+	_targets_scroll.name = "TargetsScroll"
+	_targets_scroll.position = END_SLOT.position
+	_targets_scroll.size = END_SLOT.size
+	_targets_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_targets_scroll.visible = false
+	add_child(_targets_scroll)
 	_targets_box = HFlowContainer.new()
-	_targets_box.position = Vector2(836, 322)
-	_targets_box.size = Vector2(436, 62)
-	add_child(_targets_box)
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(836, 388)
-	scroll.size = Vector2(436, 204)
-	add_child(scroll)
+	_targets_box.custom_minimum_size = Vector2(END_SLOT.size.x - 16.0, 0)
+	_targets_scroll.add_child(_targets_box)
+	_end_scroll = ScrollContainer.new()
+	_end_scroll.name = "EndScroll"
+	_end_scroll.position = END_SLOT.position
+	_end_scroll.size = END_SLOT.size
+	add_child(_end_scroll)
 	_end_list = VBoxContainer.new()
 	_end_list.custom_minimum_size = Vector2(420, 0)
-	scroll.add_child(_end_list)
+	_end_scroll.add_child(_end_list)
+	_lethal_label = Label.new()
+	_lethal_label.name = "LethalBanner"
+	_lethal_label.position = Vector2(836, 642)
+	_lethal_label.size = Vector2(436, 44)
+	UiWrap.whole_words(_lethal_label)
+	_lethal_label.add_theme_color_override("font_color", look.bad)
+	_lethal_label.visible = false
+	add_child(_lethal_label)
 	var row := HBoxContainer.new()
 	row.position = Vector2(836, 598)
 	row.size = Vector2(436, 40)
@@ -273,6 +297,14 @@ func end_turn() -> bool:
 		return false
 	var a := _chosen_end()
 	var pv := session.preview(a)
+	# V1j (R11 S2): an END TURN that loses the fight asks twice (the banner says so); any change to the board, soak or SET asks again.
+	if _end_loses(pv):
+		var sig := _end_sig()
+		if _lethal_confirm_sig != sig:
+			_lethal_confirm_sig = sig
+			refresh()
+			return false
+	_lethal_confirm_sig = ""
 	var ok := session.act(a)
 	if ok:
 		previews_checked += 1
@@ -295,6 +327,27 @@ func end_turn() -> bool:
 	if ok:
 		acted.emit()
 	return ok
+
+
+## True when the previewed END TURN leaves the run at 0 HP or less (it loses the fight).
+func _end_loses(pv: Dictionary) -> bool:
+	return (pv["state"] as WavesState).run_hp <= 0
+
+
+## Names the END TURN as chosen now (the board, the soak and SET): a lethal END TURN is confirmed against it.
+func _end_sig() -> String:
+	return "%s|%s|%d" % [session.state.state_hash(), ",".join(PackedStringArray(Array(end_soak))), end_set]
+
+
+## The lethal-END TURN banner's words ("" when the chosen END TURN does not lose the fight).
+func lethal_banner_text() -> String:
+	if session == null or session.is_over():
+		return ""
+	if not _end_loses(session.preview(_chosen_end())):
+		return ""
+	if _lethal_confirm_sig == _end_sig():
+		return tr("This END TURN loses the fight. Press END TURN again to confirm, or change the soak or SET.")
+	return tr("This END TURN loses the fight. END TURN asks twice; change the soak or SET to survive.")
 
 
 ## Undoes the last play this turn (Z).
@@ -608,6 +661,12 @@ func refresh() -> void:
 		hand.show_hand(slots, playable, armed)
 	_rebuild_targets()
 	_rebuild_end_list()
+	var listing := armed >= 0 and not armed_actions.is_empty() and not session.is_over()
+	_targets_scroll.visible = listing
+	_end_scroll.visible = not listing
+	var lethal := lethal_banner_text()
+	_lethal_label.text = lethal
+	_lethal_label.visible = lethal != ""
 	_undo_btn.disabled = not session.can_rewind() or session.turn_actions().is_empty()
 	_rewind_btn.disabled = _undo_btn.disabled
 	_end_btn.disabled = session.is_over()
@@ -844,7 +903,8 @@ func _unit_info(uid: int) -> String:
 		return ""
 	var u: WavesUnitState = f[1]
 	var fates := session.unit_fates()
-	var line := "%s  w%d  %s %d/%d" % [String(u.kind), u.width, tr("HP"), u.hp, u.max_hp]
+	# V1j (R11 S2): the unit by name and by the lineup strip's code ("Payload (PAY)"), not the raw id.
+	var line := "%s (%s)  w%d  %s %d/%d" % [WavesHand.card_name(u.kind), String(u.kind).left(3).to_upper(), u.width, tr("HP"), u.hp, u.max_hp]
 	if u.barrier_max > 0:
 		line += "  %s %d/%d" % [tr("barrier"), u.barrier, u.barrier_max]
 	if uid != session.state.adjuster.id:

@@ -275,7 +275,9 @@ func _ready() -> void:
 			if a.begins_with("--demo-run-fight="):
 				MotionDemo.after_frames(self, int(a.trim_prefix("--demo-run-fight=")), _demo_enter_fight)
 		return
-	if RunManager.has_active_run():
+	# V1j (R11 S1): a run that ended on the Waves page comes back here with its run over: the run-end page (operative lost, Heat,
+	# the raid queued), never the developer lobby.
+	if RunManager.has_active_run() or (RunManager.netrun != null and RunManager.netrun.run.is_over()):
 		_show_current()
 	else:
 		_show_start()
@@ -1668,7 +1670,7 @@ func _title_screen(s: NetrunSession, screen: String = "") -> void:
 		RunState.Phase.EVENT:
 			# ANIM-R2 E2: a title as short as the Mainframe's, so the top bar keeps one row at 1.6
 			# (the long one wrapped the tags onto two rows and pushed the page down).
-			hud.set_screen("04", tr("TERMINAL EVENT"))
+			hud.set_screen("04", tr("HQ EVENT") if s.is_event_session() else tr("TERMINAL EVENT"))
 		RunState.Phase.SHOP:
 			hud.set_screen("05", tr("MAINFRAME SHOP"))
 		RunState.Phase.REST:
@@ -4262,6 +4264,13 @@ func _show_event() -> void:
 	node_sticker.rotation = -0.06
 	node_sticker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	side.add_child(node_sticker)
+	if s.is_event_session():
+		# V1j (R11 #7): a hub event (GDD 7.3: a held raid owes one) says why it is here and where its Cycles come from.
+		var why := _label(tr("An event at the HQ, not on a route (a held raid or the netruns owe one). Your Schematics stand in as Cycles (1 Schematic = %d Cycles); the change comes back as Schematics.") % s.config.cycles_per_schematic)
+		why.name = "HubEventNote"
+		UiWrap.whole_words(why)
+		why.add_theme_color_override("font_color", Palette.TERMINAL_TEXT)
+		side.add_child(why)
 	if calm != null:
 		var note := PencilNote.new(tr("PLAY IT\nSAFE??"), Palette.PENCIL_PLAN, -0.06, roundi(PencilNote.FONT_PX * 1.2 * os))
 		note.name = "EventNote"
@@ -5948,6 +5957,13 @@ func _show_end() -> void:
 	why_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	why.add_child(why_text)
 	col_box.add_child(why)
+	var queued := _queued_raid_words(s)
+	if queued != "":
+		var raid_line := _label(queued)
+		raid_line.name = "RaidQueued"
+		UiWrap.whole_words(raid_line)
+		raid_line.add_theme_color_override("font_color", Palette.TERMINAL_TEXT)
+		col_box.add_child(raid_line)
 	# BACK TO HQ: the screen's one verb, a pink sticker under the verdict.
 	var foot := HBoxContainer.new()
 	foot.name = "RunEndFoot"
@@ -6057,6 +6073,16 @@ static func heat_reason(s: NetrunSession) -> String:
 	if death >= total:
 		return TranslationServer.translate("Heat %s: flatlined on a run.") % signed
 	return TranslationServer.translate("Heat %s: %s for flatlining on a run, %s from the route's nodes and events.") % [signed, TextDb.signed(death), TextDb.signed(total - death)]
+
+
+## V1j (R11 S1): the run-end page's raid line: a Tide raid waits for the campaign after this run ("" when none is queued).
+static func _queued_raid_words(s: NetrunSession) -> String:
+	if s.campaign == null or s.campaign.pending_raids.is_empty():
+		return ""
+	var n := s.campaign.pending_raids.size()
+	if n == 1:
+		return TranslationServer.translate("A Tide raid is queued: it hits the HQ as soon as you are back.")
+	return TranslationServer.translate("%d Tide raids are queued: they hit the HQ as soon as you are back.") % n
 
 
 ## The reason the session gives the Heat a flatline adds (NetrunSession._die).
