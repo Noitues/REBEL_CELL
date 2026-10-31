@@ -86,6 +86,7 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	_hit.name = "Hit"
 	_hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hit.add_to_group(MotionSkip.CLICK_GROUP)  # I1: a click on a room is not eaten by the ambient motion
 	_hit.gui_input.connect(_on_hit_input)
 	_hit.mouse_exited.connect(_on_mouse_exit)
 	add_child(_hit)

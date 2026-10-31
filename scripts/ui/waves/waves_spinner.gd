@@ -53,6 +53,7 @@ var _mono: Font
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group(MotionSkip.CLICK_GROUP)  # I1: a click on the wheel is not eaten by a running subtitle
 	if look == null:
 		look = load(WavesLookData.CONFIG_PATH)
 	_load_fonts()

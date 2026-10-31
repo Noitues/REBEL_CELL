@@ -32,6 +32,7 @@ func setup(p_look: WavesLookData, p_rules: WavesRules) -> void:
 	if _font == null:
 		_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group(MotionSkip.CLICK_GROUP)  # I1: a click on a SET value is not eaten by a running subtitle
 
 
 ## Shows `p_state` and the chosen SET value.

@@ -405,6 +405,10 @@
 			"seconds": 4.2,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_i1_clicks.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_ice_campaign.gd": {
 			"seconds": 0.2,
 			"tier": "fast"
