@@ -202,6 +202,8 @@ func test_pad_focus_reaches_every_tile_and_the_start_verb() -> void:
 	var seen := _reachable()
 	for n in PICKERS + ["StartCampaign", "IceDown", "IceUp", "SeedNext", "DailyRunButton", "CodesToggle"]:
 		var c := hq._panel.find_child(n, true, false) as Control
+		if KitState.is_disabled(c):
+			continue  # D1: the ICE - chip at 0 is disabled (nothing to step); pad focus skips a disabled control
 		assert_true(seen.has(c), "%s is reachable by pad" % n)
 	# Inside a picker the D-pad walks its cursor over every tile (locked ones too: their
 	# words say how they open); at an edge the move is left to the focus.

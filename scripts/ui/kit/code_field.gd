@@ -18,8 +18,12 @@ signal refused
 ## The field's least width in characters of the mono face (a seed or code fits).
 const MIN_CHARS := 12
 
+## D1 (A1 click coverage): how long the copy button says COPIED after a copy (seconds).
+const COPIED_SECONDS := 1.6
+
 var field: LineEdit
 var copy_button: Button
+var _copied_tag: int = 0
 
 ## The field's text.
 var value: String:
@@ -83,7 +87,25 @@ func copy() -> void:
 		clipboard_writer.call(field.text)
 	else:
 		DisplayServer.clipboard_set(field.text)
+	_show_copied()
 	copied.emit(field.text)
+
+
+## True while the copy button says COPIED.
+func says_copied() -> bool:
+	return copy_button.text != ""
+
+
+## D1: the copy button reads COPIED for COPIED_SECONDS, so the player can tell the copy happened.
+func _show_copied() -> void:
+	copy_button.text = tr("COPIED")
+	_copied_tag += 1
+	if not is_inside_tree():
+		return
+	var tag := _copied_tag
+	get_tree().create_timer(COPIED_SECONDS).timeout.connect(func() -> void:
+		if tag == _copied_tag and is_instance_valid(copy_button):
+			copy_button.text = "")
 
 
 ## Shows the refused state (§6) on the field and emits `refused`.

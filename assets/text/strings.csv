@@ -391,6 +391,7 @@ CONNECTING TO,CONNECTING TO
 CONTAINMENT OFFICE,CONTAINMENT OFFICE
 CONTINUE,CONTINUE
 COOL: Heat -%d,COOL: Heat -%d
+COPIED,COPIED
 CORE RAID,CORE RAID
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 CORP DOWN,CORP DOWN
@@ -3615,6 +3616,7 @@ an Elite fight,an Elite fight
 an Event,an Event
 an extra Firmware socket (capacity),an extra Firmware socket (capacity)
 an operative,an operative
+and %d more,and %d more
 armory: %s,armory: %s
 "ask about the
 back room","ask about the
@@ -3703,6 +3705,7 @@ kill refund +1 RAM,kill refund +1 RAM
 kills,kills
 kills %d of %d,kills %d of %d
 lands T+%d for %d,lands T+%d for %d
+lands in 2 turns,lands in 2 turns
 lands this turn for %d,lands this turn for %d
 lash,lash
 launch anyway?,launch anyway?
@@ -3741,6 +3744,7 @@ none left at large.,none left at large.
 none yet (buy them at HQ with campaign Schematics),none yet (buy them at HQ with campaign Schematics)
 not here; the run's end heals fully,not here; the run's end heals fully
 not yet,not yet
+nothing lands in 2 turns,nothing lands in 2 turns
 nothing yet,nothing yet
 noticed,noticed
 notyet,notyet
@@ -3843,6 +3847,3 @@ yours,yours
 "{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.","{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it."
 ×%d: %d stacks of %s on this slice.,×%d: %d stacks of %s on this slice.
 — STEP %d —,— STEP %d —
-lands in 2 turns,lands in 2 turns
-nothing lands in 2 turns,nothing lands in 2 turns
-and %d more,and %d more
