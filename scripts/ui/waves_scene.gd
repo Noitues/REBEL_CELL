@@ -4,7 +4,7 @@ extends Control
 ## netrun's own live WavesSession: the views act on the session (Call Down), every change goes back up through
 ## NetrunSession.waves_after_change (which settles a finished fight: HP, Bloom, rewards) and RunManager.after_step (the
 ## save). A bar above the fight names the node, the Adjuster, the Bug cards and run HP; CONTINUE returns to the netrun
-## page once the fight is settled. Headless never waits: nothing here animates.
+## page once the fight is settled and its result has landed (MO1: the fight's motion; headless never waits).
 
 const BAR_H := 32.0
 ## v1c (critic r9 B8): the subtitle bar's own place in this scene: the fight bar's row to the right of its words (the default
@@ -135,10 +135,19 @@ func _on_acted() -> void:
 	_netrun.waves_after_change()
 	RunManager.after_step()
 	if _netrun.waves == null:
-		_continue.visible = true
-		_continue.grab_focus()
+		# MO1 (M6): the result (VICTORY / DEFEAT, the stars) lands before CONTINUE shows; at once when nothing plays.
+		if fight.motion != null and fight.motion.playing():
+			if not fight.motion.finished.is_connected(_show_continue):
+				fight.motion.finished.connect(_show_continue, CONNECT_ONE_SHOT)
+		else:
+			_show_continue()
 		fight.settle_hp(_netrun.run.operative.hp)  # V1h B6: the HUD and the bar read the same settled HP
 	_refresh_title()
+
+
+func _show_continue() -> void:
+	_continue.visible = true
+	_continue.grab_focus()
 
 
 ## CONTINUE: back to the netrun page (the payout, the map or the run's end).
