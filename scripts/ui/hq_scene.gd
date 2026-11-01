@@ -292,7 +292,7 @@ func ice_records_text() -> String:
 	var corp_ids := lookup.ids_of_class(&"CorporationData")
 	for id in corp_ids:
 		var corp := lookup.get_content(id) as CorporationData
-		if corp == null:
+		if corp == null or RunManager.is_hibernated(corp.id):
 			continue
 		if corp.generated_from_profile and not CampaignRules.corporation_available(p, lookup, corp):
 			continue
@@ -1607,7 +1607,7 @@ func show_start() -> void:
 	var locked_corps: Array[Resource] = []
 	for id in lookup.ids_of_class(&"CorporationData"):
 		var corp := lookup.get_content(id) as CorporationData
-		if corp != null and not open_ids.has(corp.id):
+		if corp != null and not open_ids.has(corp.id) and not RunManager.is_hibernated(corp.id):
 			locked_corps.append(corp)
 	locked_corps.sort_custom(locked_order)
 	for res in locked_corps:

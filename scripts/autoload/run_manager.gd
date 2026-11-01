@@ -175,6 +175,11 @@ func available_corporations() -> Array[CorporationData]:
 	return CampaignRules.available_corporations(profile, lookup(), config(), focus_corp_override)
 
 
+## N1: whether the slice hides corporation `corp_id` (a focus corporation is set and it is another one).
+func is_hibernated(corp_id: StringName) -> bool:
+	return CampaignRules.is_hibernated(corp_id, config(), focus_corp_override)
+
+
 func available_classes() -> Array[ClassData]:
 	return CampaignRules.available_classes(profile, lookup())
 

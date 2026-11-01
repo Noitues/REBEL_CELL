@@ -28,6 +28,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	# An invoke settles over frames after it answers: let it end while its page and the bridge still exist, so its error is
+	# not charged to the next script in the shard (test_parity_netrun failed ORDER-DEPENDENT behind this one, 2026-11-01).
+	await _frames(PlaytestBridge.SETTLE_FRAMES + PlaytestBridge.POLL_FRAMES)
 	if _gut_layer != null and is_instance_valid(_gut_layer):
 		_gut_layer.visible = _gut_layer_was
 	RunManager.focus_corp_override = &""

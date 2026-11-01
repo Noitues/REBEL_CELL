@@ -842,6 +842,13 @@ static func focus_corp(config: CampaignConfigData, override: StringName = &"") -
 	return config.campaign_focus_corp if config != null else &""
 
 
+## N1 (Solace-only slice): whether `corp_id` hibernates, i.e. a focus corporation is set and it is another one.
+## A hibernated corporation keeps its content but is never named by a screen the slice shows.
+static func is_hibernated(corp_id: StringName, config: CampaignConfigData, override: StringName = &"") -> bool:
+	var focus := focus_corp(config, override)
+	return focus != &"" and focus != corp_id
+
+
 ## Corporations a new campaign may target, by id. With `config.campaign_focus_corp` set, only that corporation
 ## (whatever the profile has unlocked).
 static func available_corporations(profile: ProfileState, lookup: ContentLookup, config: CampaignConfigData = null, override: StringName = &"") -> Array[CorporationData]:
