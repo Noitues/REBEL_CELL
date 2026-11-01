@@ -14,14 +14,15 @@
   },
   {
    "id": "combat-end-turn-preview",
-   "rule": "Read the end-turn preview every turn: it lists HP loss per option (no soak vs soak Turret/Shield/Burst/Repair), slices that break and next-turn totals. Choosing the lowest-loss soak row saves HP (usually only 1-2 HP), and a red 'END TURN loses the fight' warning or 'ends the fight' lines are usually accurate, especially at low HP. Rows are sometimes clipped, totals can stay flat, and at mid HP (13-20) lethal warnings were sometimes wrong, so treat it as a guide.",
+   "rule": "Read the end-turn preview every turn: it lists HP loss per option (no soak vs soak Turret/Shield/Burst/Repair), slices that break and next-turn totals. Choosing the lowest-loss soak row saves HP (usually only 1-2 HP, e.g. the -6 Burst soak), and a red 'END TURN loses the fight' warning or 'ends the fight' lines are usually accurate, especially at low HP. Rows are sometimes clipped, totals can stay flat, and at mid HP (13-20) lethal warnings were sometimes wrong, so treat it as a guide.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 12,
+   "confirmations": 13,
    "contradictions": 3,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
@@ -50,14 +51,15 @@
   },
   {
    "id": "combat-low-hp-lethal",
-   "rule": "At very low HP (about 10 or less) previews turn lethal, cards may be unplayable and rewind greyed, so there is no last stand; Router fights cost 6-28 HP and Elite fights at low HP were all lost. Do not fight at 1-2 HP.",
+   "rule": "At very low HP (about 10 or less) previews turn lethal, cards may be unplayable and rewind greyed, so there is no last stand; Router fights cost 6-28 HP and Elite fights at low HP were all lost. Do not fight at 1-2 HP, and do not reach Router turn 5 at about 4 HP with RAM 1/4, where END TURN was flagged a loss.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 8,
+   "confirmations": 9,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
@@ -98,14 +100,15 @@
   },
   {
    "id": "combat-set-next",
-   "rule": "The SET NEXT +0/+1/+2 chips (keys Q/W/E) set the tower step for next turn; they change the top-right preview (e.g. 'SET +2: nothing lands in 2 turns') and the END TURN warning, so test them and read the preview, though at very low HP every choice may still be lethal. Not defined in the Codex.",
+   "rule": "The SET NEXT +0/+1/+2 chips (keys Q/W/E) set the tower step for next turn; they change the top-right preview (e.g. 'SET +2: nothing lands in 2 turns') and the END TURN warning, so test them and read the preview, though at very low HP every choice may still be lethal. One tester saw no visible change from the chips at all. Not defined in the Codex.",
    "category": "combat",
    "certainty": "inferred",
    "confirmations": 7,
-   "contradictions": 0,
+   "contradictions": 1,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
@@ -122,13 +125,14 @@
   },
   {
    "id": "combat-soak-breaks-slice",
-   "rule": "Soaking breaks a named slice (e.g. SHIELD or BURST) as the price of less damage, so check which slice each soak breaks before ending turn.",
+   "rule": "Soaking breaks a named slice (e.g. SHIELD or BURST) as the price of less damage, so check which slice each soak breaks and the text under each soak line before ending turn.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 3,
+   "confirmations": 4,
    "contradictions": 0,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
@@ -205,11 +209,12 @@
    "rule": "Clinic Gate is a T1 fight (15-25 Cycles, card, +1 Resistance heat) and does not heal despite its name; it can cost 14-28 HP.",
    "category": "map_and_nodes",
    "certainty": "observed",
-   "confirmations": 8,
+   "confirmations": 9,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
@@ -250,14 +255,15 @@
   },
   {
    "id": "map-select-confirm",
-   "rule": "On the route map, clicking tiny nodes often fails or leaves CONFIRM greyed; pick a room (number keys work) and then Enter or click CONFIRM. CONFIRM stays grey until a valid room is selected, and a pink X node is not reachable.",
+   "rule": "On the route map, pick a room, then press Enter or click CONFIRM. Clicking tiny nodes often fails or leaves CONFIRM greyed; number keys work. CONFIRM stays grey until a valid room is selected, and a pink X node is not reachable.",
    "category": "map_and_nodes",
    "certainty": "observed",
-   "confirmations": 9,
+   "confirmations": 10,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
@@ -582,14 +588,26 @@
   },
   {
    "id": "hq-campaign-defaults",
-   "rule": "New campaign defaults are Solace, Standard Home Server, Breaker and ICE 0, and the first netrun is the T1 Site (flatline +11 Heat, opens 2 sites). On the setup screen START is in the top right corner.",
+   "rule": "New campaign defaults are Solace, Standard Home Server, Breaker and ICE 0, and the first netrun is the T1 Site (flatline +11 Heat, opens 2 sites) at Heat 0. On the setup screen START is in the top right corner.",
    "category": "hq_and_campaign",
    "certainty": "observed",
-   "confirmations": 4,
+   "confirmations": 5,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
+   ]
+  },
+  {
+   "id": "hq-continue-restores-fight",
+   "rule": "Quitting to the main menu mid-fight and using Continue restores the same fight state, so it does not reset a bad turn.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "8ce2fb87"
    ]
   },
   {
@@ -641,13 +659,14 @@
   },
   {
    "id": "controls-space-skip",
-   "rule": "Press Space to skip routing, dispatch intros and raid playouts.",
+   "rule": "Press Space to skip routing, the netrun intro cityscape, dispatch intros and raid playouts.",
    "category": "controls",
    "certainty": "observed",
-   "confirmations": 4,
+   "confirmations": 5,
    "contradictions": 0,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "8ce2fb87"
    ]
   },
   {
