@@ -4,8 +4,9 @@
     python tools/playtest/harness.py --brief <...> --minutes 30 --max-usd 3 --actor haiku
 
 Same black box as the `playtester` agent (docs/process/05_CLAUDE_PLAYTESTER.md): the game is
-launched quietly through blackbox.py, seen only as screenshots and driven only by mouse and
-keyboard messages. What changes is who holds the context. Instead of one long conversation
+launched quietly through blackbox.py, seen only as screenshots and played only through GAME MOVES
+(GA1, designer 2026-11-01: the game's own list of legal moves, made by id; no clicks, no keys).
+What changes is who holds the context. Instead of one long conversation
 that re-reads every past screenshot, each step is a fresh, stateless request:
 
     cached system prompt (rules + persona from the brief)
@@ -47,7 +48,8 @@ import streamline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = ROOT / "docs" / "process" / "templates" / "CLAUDE_PLAYTEST_FEEDBACK.md"
-BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
+# The game the testers play: the shared build copy (roll_testers.py --build), or REBEL_PLAYTEST_BUILD (a worktree's smoke run).
+BUILD = Path(os.environ["REBEL_PLAYTEST_BUILD"]) if os.environ.get("REBEL_PLAYTEST_BUILD") else ROOT / ".claude" / "worktrees" / "playtest-build"
 SEND_W, SEND_H = 960, 540
 SCALE = bb.GAME_W / SEND_W
 
@@ -78,18 +80,11 @@ def playbook_text(level: str, path: Path = PLAYBOOK) -> str:
             + "\n".join(lines))
 
 ACTION_TYPES = ["click", "right_click", "double_click", "move", "key", "type", "scroll", "wait"]
-# A1 action mode (designer 2026-10-30): the tester presses controls by name (`do`) instead of aiming a mouse. The pointer
-# actions stay out of its schema; `--raw-input` brings the old schema back (the click-coverage check and mouse-path probes).
-ACTION_MODE_TYPES = ["do", "key", "type", "scroll", "wait"]
-ACTION_MODE_RULES = """
-Action mode: you do NOT aim the mouse. The screenshot shows the board; the block "Pressable now" in each message lists what
-you can press, one per line: `id  kind  the words printed on it`. To press one, use an action of type `do` with that id (and
-0 for x, y, amount, seconds and empty keys, text). It presses the control exactly as a click would; the next message tells you
-whether the screen changed. A line marked [cannot press: ...] cannot be pressed right now (the reason is what the game printed).
-Read the ids from the list every step: they hold still while a screen stays the same. Keys, `type`, `scroll` and `wait` work as
-before; there is no click or move. Where these rules say "click", use `do`. If nothing in the list does what you want, say so
-in your note (a control you can see but cannot find in the list is a finding) and try a key.
-"""
+# GA1 (designer 2026-11-01: "Remove the click and keyboard altogether from the playtesters. They should just invoke function calls
+# to progress and take action. Separate the gameplay from the interactibility."): a tester's decision has only `act` (a game move
+# by id, with its arguments) and `wait`, plus the decision's `zoom`. `--raw-input` brings the mouse-and-keyboard schema back for
+# our own interactivity probes (check_all_clicks, mouse paths), never for testers.
+MOVE_TYPES = ["act", "wait"]
 SCREEN_KINDS = ["menu", "dialog_or_tutorial_text", "combat_turn_start", "combat_mid_turn", "combat_result",
                 "reward_choice", "shop", "map_choice", "event_choice", "hq_or_city", "raid_setup",
                 "raid_playout", "summary_or_end", "pause_menu", "other"]
@@ -175,7 +170,7 @@ DECISION_SCHEMA = {
     "additionalProperties": False,
 }
 
-RULES = """You are a human playtester for a video game. You only see the screen and use the mouse and
+RAW_RULES = """You are a human playtester for a video game. You only see the screen and use the mouse and
 keyboard: you know nothing about the game's code or design documents, only what the game has
 shown you and what your notes say. Each message gives you your notes and the current screenshot
 (960x540; give coordinates in that image). You answer with one JSON decision.
@@ -222,17 +217,72 @@ Notes (your memory; you see only these and the screenshot):
 """
 
 
-def decision_schema(action_mode: bool) -> dict:
-    """The decision schema: in action mode a `do` action with a control id replaces the pointer actions."""
-    if not action_mode:
+MOVE_HEAD = """You are a human playtester for a video game. You see the screen (one screenshot each step) and you play by choosing
+GAME MOVES: you know nothing about the game's code or design documents, only what the game has shown you and what your notes
+say. Each message gives you your notes, the current screenshot (960x540) and the block "Moves now": every move you can make on
+this screen, one per line: `id  the screen's own words  [arguments]  (the number the screen previews)`. You answer with one
+JSON decision.
+
+How to play:
+- Do what your persona would do. Play to win, at your persona's skill and habits.
+- The list is every move you can make; pick one. An action of type `act` makes the move with that `id` (copy the id exactly).
+  A move with [arguments] takes them in `args` as NAME=VALUE pairs separated by spaces, each value one of the listed ones; a
+  missing argument takes its default. The board is in the screenshot; the list uses the screen's own words.
+- Plan 1-6 actions per decision only when you are sure of each (two card plays you planned, say). Ids can change once a move
+  changed the board: after a move that changes the screen, stop the chain; you will see the new screen and list next.
+- Each move is reported back: the screen it led to, REFUSED with the game's reason (the move was no longer legal), or NOTHING
+  CHANGED. A listed move that changes nothing is a real game bug: note it with the move id and what you expected.
+- There is no mouse and no keyboard: you cannot misclick, hover, or miss a key, and nothing can be covered or out of reach.
+  Clicks, keys, hit areas and focus are tested separately: never report them. Report what the screen shows (is it readable,
+  does it explain what will happen, did the result match the preview) and how the game plays.
+- When the list says the screen is waiting (a raid playout, a transition), use wait 2-10.
+- Use zoom to read small numbers or text before acting (it costs one step; do not overuse it).
+- escalate=true hands this screen to a stronger player who will act instead of you. Escalate on
+  decisions that shape the run: planning a combat turn (at its start), card/Firmware/Daemon
+  rewards, shop purchases, map path or Site choice, event choices with costs, raid setup, HQ
+  spending. Do not escalate for menus, confirmations, Next buttons, or carrying out a plan
+  already in your notes.
+- Keep playing the campaign to its end screen (won or lost). An operative's death is not the end.
+
+"""
+RAW_STUCK = """- When you cannot find a way forward: note it as a possible bug with what you tried, then get out
+  the way a player would: the pause menu (Esc or the gear icon), back to the title or HQ, Continue,
+  and carry on with the campaign. Being stuck on one screen is a finding, not the end of the test."""
+MOVE_STUCK = """- When you cannot find a way forward: note it as a possible bug with what you tried, then get out
+  the way a player would: the move `pause` (the pause menu), quit_to_main, then the title's continue,
+  and carry on with the campaign. Being stuck on one screen is a finding, not the end of the test."""
+# The tester's rules: the moves' head and RAW_RULES' own Notes section (its fight-note and watch lines are games.RULES_V2's).
+RULES = MOVE_HEAD + "Notes" + RAW_RULES.split("\nNotes", 1)[1].replace(RAW_STUCK, MOVE_STUCK).replace(
+    "false for plain menu clicks", "false for plain menu moves")
+
+
+def decision_schema(move_mode: bool) -> dict:
+    """The decision schema: in move mode (the default, GA1) an action is `act` (a move id and its args) or `wait`; --raw-input
+    keeps the mouse-and-keyboard schema for our own probes."""
+    if not move_mode:
         return DECISION_SCHEMA
     sch = copy.deepcopy(DECISION_SCHEMA)
-    item = sch["properties"]["actions"]["items"]
-    item["properties"]["type"]["enum"] = ACTION_MODE_TYPES
-    item["properties"]["id"] = {"type": "string", "description": "for do: the id from the Pressable now list"}
-    item["required"] = item["required"] + ["id"]
-    sch["properties"]["actions"]["description"] = "1-6 actions run in order; `do` presses a listed control by its id"
+    sch["properties"]["actions"] = {
+        "type": "array",
+        "description": "1-6 actions run in order: `act` makes a listed move by its id; `wait` lets a waiting screen play on",
+        "items": {
+            "type": "object",
+            "properties": {
+                "type": {"type": "string", "enum": MOVE_TYPES},
+                "id": {"type": "string", "description": "for act: the move's id from the Moves now list, exactly"},
+                "args": {"type": "string", "description": "for act: NAME=VALUE pairs for a move with arguments, or empty"},
+                "seconds": {"type": "number", "description": "for wait: 1-10"},
+            },
+            "required": ["type", "id", "args", "seconds"],
+            "additionalProperties": False,
+        },
+    }
     return sch
+
+
+def parse_args(text: str) -> dict:
+    """`NAME=VALUE NAME=VALUE` as a dict (pairs without '=' are dropped)."""
+    return dict(kv.split("=", 1) for kv in (text or "").split() if "=" in kv)
 
 
 def should_escalate(d: dict, fresh: bool, stuck: bool, combat_escalation: bool) -> bool:
@@ -425,14 +475,13 @@ class Tester:
         coaching = ("\n\n# Coaching\n" + tier["coaching"]) if tier.get("coaching") else ""
         self.closeups = tier.get("wheel_closeup", [])
         self.combat_escalation = bool(a.combat_escalation)
-        self.action_mode = not a.raw_input
-        self.schema = decision_schema(self.action_mode)
-        rules = games.rules_text(RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, ""), self.game)
+        self.move_mode = not a.raw_input
+        self.schema = decision_schema(self.move_mode)
+        base = RULES if self.move_mode else RAW_RULES
+        rules = games.rules_text(base if self.combat_escalation else base.replace(COMBAT_ESCALATION_LINE, ""), self.game)
         # Each game has its own playbook (games.playbook_path): a v2 tester never reads the wheel game's lessons.
         playbook = playbook_text(tier["playbook"], games.playbook_path(self.game))
-        if self.action_mode:
-            rules += ACTION_MODE_RULES
-        self.pressable = ""
+        self.moves_text = ""
         self.system = [{"type": "text", "text": rules + "\n\n# Your brief\n\n" + self.persona + coaching
                         + playbook, "cache_control": {"type": "ephemeral"}}]
         self.session = bb.Session(self.dir)
@@ -549,16 +598,21 @@ class Tester:
                          "fight is not the end of the campaign. Keep playing. Set done again only if this is the "
                          "campaign's final screen." % self.end_claimed)
         if self.no_change >= STUCK_STEPS:
-            parts.append("You have had %d steps in a row with NO visible change. Note it once as a possible bug, then get out through the pause menu (Esc or the gear icon, top right) to the title or HQ and carry on." % self.no_change)
+            way = "the move `pause`, then quit_to_main" if self.move_mode else "the pause menu (Esc or the gear icon, top right)"
+            parts.append("You have had %d steps in a row with NO change. Note it once as a possible bug, then get out through %s to "
+                         "the title or HQ and carry on." % (self.no_change, way))
         if self.wd_level:
             parts.append(streamline.hint(self.wd_level, self.watchdog.reason))
         known = self.blockers.others()
         if known:
             parts.append(known)
         if time_up:
-            parts.append("TIME IS UP: open the pause menu, use the in-game Quit (it saves), then set done=\"time\".")
-        if self.action_mode:
-            parts.append("## Pressable now\n" + (self.pressable or "(not read yet)"))
+            if self.move_mode:
+                parts.append("TIME IS UP: act pause, then quit (Quit to desktop; it saves) and yes, then set done=\"time\".")
+            else:
+                parts.append("TIME IS UP: open the pause menu, use the in-game Quit (it saves), then set done=\"time\".")
+        if self.move_mode:
+            parts.append("## Moves now\n" + (self.moves_text or "(not read yet)"))
         parts.append("## NOW\n" + self.now)
         parts.append("## Recent log\n" + ("\n".join(self.log[-15:]) or "(empty)"))
         parts.append("## Your last actions and what happened\n" + ("\n".join(self.last_actions[-8:]) or "(none yet)"))
@@ -567,21 +621,22 @@ class Tester:
     # -- actions
     def run_actions(self, hwnd: int, actions: list[dict], before_sig: bytes, watch_kind: str = "") -> list[str]:
         out = []
+        changed: list[bool] = []
         for act in actions[:6]:
             t = act["type"]
             x, y = int(act.get("x", 0) * SCALE), int(act.get("y", 0) * SCALE)
-            if t == "do":
-                # F3 (PB-V2-004 M1-M3): a watched action answers at once, so the frame burst starts with the motion.
-                res = bb.bridge_call(self.session, "do_now" if watch_kind else "do", act.get("id", ""))
-                if res.get("ok"):
-                    desc = "do %s%s" % (act.get("id", ""), "" if res.get("reacted") else " (the control did not visibly react)")
-                else:
-                    desc = "do %s REFUSED: %s" % (act.get("id", ""), res.get("blocked_reason"))
+            if t == "act":
+                # GA1: the game move by id; a watched move answers at once (act_now), so the frame burst starts with the motion.
+                args = parse_args(act.get("args", ""))
+                res = bb.bridge_call(self.session, "act_now" if watch_kind else "act", act.get("id", ""),
+                                     timeout=bb.ACT_TIMEOUT, args=args)
+                desc = bb.act_line(act.get("id", "") + "".join(" %s=%s" % kv for kv in args.items()), res)
+                changed.append(bool(res.get("ok") and res.get("changed")))
                 self.session.log(desc)
                 self.cost["actions"] += 1
                 out.append(desc)
-                if not watch_kind:
-                    time.sleep(0.25)
+                if not res.get("ok"):
+                    break  # the list changed under the plan: the next message shows the new one
                 continue
             if t in ("click", "right_click", "double_click"):
                 bb.click(hwnd, x, y, right=(t == "right_click"), double=(t == "double_click"))
@@ -614,18 +669,22 @@ class Tester:
         else:
             frame = stable_frame(hwnd)
         frac = changed_fraction(before_sig, _sig(frame))
-        verdict = "screen changed a lot" if frac > 0.25 else "screen changed" if frac > 0.02 else "NO visible change"
+        if self.move_mode and changed:
+            # GA1: the game says whether a move changed anything (the pixels cannot tell a changed number in a corner).
+            verdict = "the game changed" if any(changed) else "NO change"
+        else:
+            verdict = "screen changed a lot" if frac > 0.25 else "screen changed" if frac > 0.02 else "NO visible change"
         return ["%s -> %s" % (" ; ".join(out), verdict)]
 
-    def read_pressable(self) -> None:
-        """Action mode: the controls on this screen, read from the game's bridge once the frame is still."""
-        if self.action_mode:
-            self.pressable = bb.format_actions(bb.bridge_call(self.session, "scan", timeout=6.0).get("actions", []))
+    def read_moves(self) -> None:
+        """Move mode: the screen's game moves, read from the game's bridge once the frame is still."""
+        if self.move_mode:
+            self.moves_text = bb.format_moves(bb.bridge_call(self.session, "moves", timeout=6.0).get("listing", {}))
 
     def step(self, time_up: bool) -> str:
         hwnd = self.session.hwnd()
         frame = stable_frame(hwnd)
-        self.read_pressable()
+        self.read_moves()
         shot = self.session.next_shot(None)
         frame.save(shot)
         content = [{"type": "text", "text": self.context_text(time_up)},
@@ -702,7 +761,7 @@ class Tester:
             self.log_combat_step(d, shot)
             result = self.run_actions(hwnd, d["actions"], _sig(frame), watch_kind)
             self.last_actions += result
-            self.no_change = self.no_change + 1 if result[0].endswith("NO visible change") else 0
+            self.no_change = self.no_change + 1 if result[0].endswith(("NO visible change", "NO change")) else 0
         self.save_journal()
         self.cost["elapsed_min"] = round(self.elapsed_min(), 2)
         (self.dir / "cost.json").write_text(json.dumps(self.cost, indent=1))
@@ -713,8 +772,9 @@ class Tester:
         parity.py can pair the first screenshot of each turn with the replay's turn (doc 05 §11)."""
         if d["kind"] not in COMBAT_KINDS and d["kind"] != "combat_result":
             return
-        sends = any((a["type"] == "key" and "space" in (a["keys"] or "").split())
-                    or (a["type"] == "click" and 790 <= a["x"] <= 935 and 440 <= a["y"] <= 500)  # SEND IT (960x540)
+        sends = any((a["type"] == "act" and str(a.get("id", "")).startswith("end:"))  # GA1: an END TURN move
+                    or (a["type"] == "key" and "space" in (a.get("keys") or "").split())
+                    or (a["type"] == "click" and 790 <= a.get("x", 0) <= 935 and 440 <= a.get("y", 0) <= 500)  # SEND IT (960x540)
                     for a in d["actions"])
         with open(self.dir / "combat_steps.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"step": self.cost["steps"], "shot": shot.name, "kind": d["kind"], "sends": sends,
@@ -926,8 +986,8 @@ def main() -> int:
     ap.add_argument("--actor", choices=["haiku", "sonnet"], help="override the tier's actor model (escalation to Sonnet when haiku)")
     ap.add_argument("--no-report", action="store_true")
     ap.add_argument("--raw-input", action="store_true",
-                    help="old input: the tester aims the mouse (click / move) instead of pressing listed controls by name "
-                         "(action mode is the default, A1)")
+                    help="our own interactivity probes only: the mouse-and-keyboard schema instead of game moves (GA1: testers "
+                         "play through game moves, the default)")
     ap.add_argument("--combat-escalation", action="store_true",
                     help="escalate combat turn starts to the stronger model (off by default: the replay audit measures combat skill)")
     ap.add_argument("--probe-perfect", type=int, default=0,

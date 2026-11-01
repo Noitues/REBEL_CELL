@@ -50,6 +50,7 @@ RULES_V2 = (
     ("FIGHT won|lost turns=N hp_lost=N perfects=N (your own Perfects\n  you saw land), then anything else about the fight.",
      "FIGHT won|lost turns=N hp_lost=N perfects=0 (write perfects=0), then\n  anything else about the fight."),
 )
+# The fight's keys, for the --raw-input rules only (our own probes); GA1 testers play through game moves and read no keys.
 KEYS_V2 = (
     "\n- In a fight the keys are: 1-9 pick a card, Tab moves between targets, Enter plays, Space ends the turn, Z undoes "
     "one play, Shift+Z or Backspace rewinds the turn, Esc puts a card back. Anything without a key (the SET step "
@@ -90,6 +91,8 @@ def apply_roster(roster: dict, game: str) -> dict:
         return out
     for tier, patch in ov.get("tiers", {}).items():
         out["tiers"][tier].update(patch)
+    # GA1: `drop_personas` removes personas (keyboard_only: testers play through game moves, never keys).
+    out["personas"] = [p for p in out["personas"] if p["id"] not in ov.get("drop_personas", [])]
     by_id = {p["id"]: p for p in out["personas"]}
     for pid, patch in ov.get("personas", {}).items():
         by_id[pid].update(patch)

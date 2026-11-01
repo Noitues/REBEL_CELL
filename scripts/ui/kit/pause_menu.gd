@@ -143,10 +143,7 @@ func _init() -> void:
 		abandon_campaign_button = _cell(_right, "AbandonCampaign", tr("Abandon campaign"), VinylSticker.Fill.PINK, ROW_PX, confirm_abandon_campaign,
 			tr("No Going Back"), Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
 	_gap_under_abandon()
-	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, func() -> void:
-		if RunManager.campaign != null:
-			RunManager.autosave()
-		quit_to_title.emit())
+	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, quit_to_main)
 	_cell(_right, "Quit", tr("Quit to desktop"), VinylSticker.Fill.WHITE, ROW_PX, confirm_quit,
 		tr("Come Back Soon"), Palette.PENCIL_PLAN, QUIT_NOTE_TILT)
 	_link_columns()
@@ -477,6 +474,13 @@ func confirm_abandon_campaign() -> void:
 		resumed.emit()
 		RunManager.abandon_campaign()
 		RunManager.change_scene(RunManager.HQ_SCENE))
+
+
+## Quit to Main Menu: saves the campaign, then asks the screen for the title (its sticker's press, and GA1's `act`).
+func quit_to_main() -> void:
+	if RunManager.campaign != null:
+		RunManager.autosave()
+	quit_to_title.emit()
 
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.

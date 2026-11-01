@@ -96,7 +96,7 @@ class GateProfiles(unittest.TestCase):
 
     def test_dry_run_prints_without_running(self) -> None:
         text = gate.print_plan(gate.make_plan("combat", args()))
-        self.assertIn("keyboard_only", text)
+        self.assertNotIn("keyboard_only", text, "GA1: testers play through game moves, no keyboard persona")
         self.assertIn("Estimated spend", text)
 
     def test_llm_sweep_flag_exists_and_default_profile_is_milestone(self) -> None:
@@ -109,7 +109,7 @@ class GateProfiles(unittest.TestCase):
         roster = json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
         plan = roll_testers.parse_mix(gate.PROFILES["access"]["mix"], roster)
         self.assertEqual(plan, [("novice", "", "readability_accessibility"),
-                                ("intermediate", "keyboard_only", "readability_accessibility")])
+                                ("intermediate", "", "readability_accessibility")])
 
 
 class Escalation(unittest.TestCase):
@@ -239,7 +239,10 @@ class GameV2(unittest.TestCase):
         for q in v2["quirks"]:
             self.assertNotIn("UNDO", q)
         # every mix key the gate profiles use must still resolve against the v2 roster
-        roll_testers.parse_mix("novice=1,intermediate=1,keyboard_only=1:raids", v2)
+        roll_testers.parse_mix("novice=1,intermediate=1:raids", v2)
+        for name, prof in gate.PROFILES.items():
+            roll_testers.parse_mix(prof["mix"], v2)  # GA1: no profile names a persona the v2 overlay dropped
+        self.assertNotIn("keyboard_only", [p["id"] for p in v2["personas"]], "GA1: the keyboard-first persona is dropped")
 
     def test_route_names_and_the_key_routes_exist(self) -> None:
         self.assertEqual(games.route_name("to_netrun", "v2"), "v2_to_netrun")
@@ -284,21 +287,49 @@ class GameV2(unittest.TestCase):
         v2 = games.rules_text(harness.RULES, "v2")
         self.assertNotIn("SEND IT", v2)
         self.assertNotIn("your own Perfects", v2)
-        self.assertIn("Shift+Z", v2)
+        self.assertNotIn("Shift+Z", v2, "GA1: the tester's rules name no keys")
+        self.assertIn("Shift+Z", games.rules_text(harness.RAW_RULES, "v2"), "the raw (probe) rules keep the fight's keys")
 
 
-class ActionMode(unittest.TestCase):
-    """A1 (2026-10-30): testers press listed controls by name; the pointer actions are a flag away."""
+class GameMoves(unittest.TestCase):
+    """GA1 (designer 2026-11-01): testers act through game moves only; clicks and keys are our own probes' (--raw-input)."""
 
-    def test_schema_swaps_the_pointer_actions_for_do(self) -> None:
+    def test_the_tester_schema_has_only_act_and_wait(self) -> None:
         sch = harness.decision_schema(True)
         item = sch["properties"]["actions"]["items"]
-        self.assertEqual(item["properties"]["type"]["enum"], harness.ACTION_MODE_TYPES)
-        self.assertNotIn("click", item["properties"]["type"]["enum"])
-        self.assertIn("id", item["required"])
+        self.assertEqual(item["properties"]["type"]["enum"], ["act", "wait"])
+        self.assertEqual(sorted(item["properties"]), ["args", "id", "seconds", "type"], "no x, y, keys, text or amount")
+        self.assertIn("zoom", sch["properties"], "zoom stays (reading a screen region)")
         raw = harness.decision_schema(False)
         self.assertIn("click", raw["properties"]["actions"]["items"]["properties"]["type"]["enum"])
         self.assertNotIn("id", raw["properties"]["actions"]["items"]["properties"], "the raw schema is untouched")
+
+    def test_the_tester_rules_name_no_input(self) -> None:
+        for word in ("click the", "Esc or", "keyboard shortcut", "Tab ", "gear icon", "right-click", "menu clicks"):
+            self.assertNotIn(word, harness.RULES, word)
+        self.assertIn("the move `pause`", harness.RULES)
+        self.assertNotIn("Esc or the gear icon", harness.RULES)
+
+    def test_moves_print_ids_words_args_and_previews(self) -> None:
+        import blackbox
+        text = blackbox.format_moves({"screen": "fight", "moves": [
+            {"id": "end:1:0", "name": "END TURN soak BURST | SET +0", "preview": "next turn: HP 10 -> 9 (-1)"},
+            {"id": "start", "name": "START", "args": [{"name": "ice", "values": [{"value": 0, "name": "ICE 0"}], "default": 0}]}]})
+        self.assertIn("screen: fight", text)
+        self.assertIn("end:1:0", text)
+        self.assertIn("(next turn: HP 10 -> 9 (-1))", text)
+        self.assertIn("[ice: 0=ICE 0; default 0]", text)
+        self.assertIn("waiting", blackbox.format_moves({"screen": "raid_tide", "waiting": "raid playout"}))
+        self.assertIn("NOTHING CHANGED", blackbox.act_line("x", {"ok": True, "changed": False, "screen": "hq"}))
+        self.assertIn("REFUSED: gone", blackbox.act_line("x", {"ok": False, "reason": "gone"}))
+        self.assertEqual(harness.parse_args("ice=2 seed=7 junk"), {"ice": "2", "seed": "7"})
+
+    def test_input_commands_need_raw_input(self) -> None:
+        import blackbox
+        for cmd in ("click", "move", "drag", "key", "type", "scroll", "actions", "do"):
+            self.assertIn(cmd, blackbox.INPUT_CMDS)
+        for cmd in ("moves", "act", "shot", "wait"):
+            self.assertNotIn(cmd, blackbox.INPUT_CMDS)
 
     def test_action_list_prints_id_kind_words_and_why_not(self) -> None:
         import blackbox
@@ -312,14 +343,15 @@ class ActionMode(unittest.TestCase):
         self.assertNotIn("@", text, "no rectangles unless asked for: a tester does not aim")
         self.assertIn("@1,2 3x4", blackbox.format_actions([{"id": "a", "kind": "k", "label": "L", "enabled": True, "rect": [1, 2, 3, 4]}], True))
 
-    def test_the_brief_names_actions_not_clicks(self) -> None:
+    def test_the_brief_names_moves_not_clicks(self) -> None:
         raw = json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
         v2 = games.apply_roster(raw, "v2")
         text = roll_testers.brief_text("PB-T", "h", v2["personas"][0], v2["focuses"][-1], ["q"], "a" * 40, Path("s"),
                                        Path("r.md"), 1.0, "v2", games.vocabulary(raw, "v2"))
-        self.assertIn(" actions ", text)
-        self.assertIn(" do ID", text)
-        self.assertNotIn(" click X Y", text)
+        self.assertIn(" moves ", text)
+        self.assertIn(" act ID", text)
+        for word in (" click X Y", " key NAME", " do ID", " scroll X Y"):
+            self.assertNotIn(word, text)
 
 
 if __name__ == "__main__":

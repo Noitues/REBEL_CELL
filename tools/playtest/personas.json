@@ -330,10 +330,13 @@
   ],
   "games": {
     "v2": {
-      "_doc": "Overlay for the game v2 build (Shifting Waves, Tide raids), applied by tools/playtest/games.py when a batch is rolled with --game v2. Tiers: coaching and close-ups replaced (there are no wheels). Personas: bio text replaced by id where it names the wheel. Focuses: 'drop' removes a focus, 'replace' swaps one by id, 'add' appends. Tester-facing words only: names of things on the screen, never the rules (testers stay black-box).",
+      "_doc": "Overlay for the game v2 build (Shifting Waves, Tide raids), applied by tools/playtest/games.py when a batch is rolled with --game v2. Tiers: coaching and close-ups replaced (there are no wheels). Personas: bio text replaced by id where it names the wheel. Focuses: 'drop' removes a focus, 'replace' swaps one by id, 'add' appends. Tester-facing words only: names of things on the screen, never the rules (testers stay black-box). GA1 (designer 2026-11-01): testers play through game moves (the game's own list of legal moves, made by id), never clicks or keys: 'drop_personas' removes the keyboard-first persona, and no focus, quirk or bio asks about input or controls (readability of what the screen shows stays).",
       "label": "Game v2",
       "tiers": {
-        "novice": {"coaching": "", "wheel_closeup": []},
+        "novice": {
+          "coaching": "",
+          "wheel_closeup": []
+        },
         "intermediate": {
           "coaching": "How you fight (advice from the designer, who has played a lot): the tower in the middle is yours and the three rings around it are what is coming. Before you end the turn, read where each unit will land and what the preview says it will do; play your cards so the units that would hurt most are dealt with first (a Trigger card on a target resolves at once, everything else shows its result in the end-turn preview). Use Z or the rewind to try another line when the preview is poor. The next steps of the rotation are printed, and you can set next turn's step before you end the turn: use that to line a wave up with a sturdy slice. If you cannot find or trust the shown result, that is worth a note.",
           "wheel_closeup": []
@@ -344,10 +347,21 @@
         }
       },
       "personas": {
-        "optimizer": {"bio": "Spreadsheets their runs. Wants to know the exact math, tests whether previews are trustworthy, counts what lands on each slice by hand."}
+        "optimizer": {
+          "bio": "Spreadsheets their runs. Wants to know the exact math, tests whether previews are trustworthy, counts what lands on each slice by hand."
+        },
+        "genre_newcomer": {
+          "pace": "Slow and deliberate; zooms in to read things before acting."
+        },
+        "impatient": {
+          "bio": "Plays on a lunch break, takes the first move that looks like progress, mashes through text. Quits games that waste their time.",
+          "reading": "Almost never reads. Learns by doing."
+        }
       },
       "focuses": {
-        "drop": ["wheel_combat"],
+        "drop": [
+          "wheel_combat"
+        ],
         "replace": [
           {
             "id": "raids",
@@ -370,6 +384,39 @@
               "What did you spend Schematics on, and did it feel worth it?"
             ],
             "settings": []
+          },
+          {
+            "id": "readability_accessibility",
+            "label": "Readability of what the screens show",
+            "brief": "Judge whether every screen shows what you need to decide: can you read every number and word, does a move's preview match what then happens, does the screen say why a thing happened. Text size and contrast settings are out of scope.",
+            "questions": [
+              "Which screen did you have to zoom on most to decide, and what was hard to read?",
+              "Did any result differ from what the screen previewed? Give the screen and the numbers.",
+              "Which number or word did you need and not find on the screen?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "ui_flow",
+            "label": "Screens, information and the way through",
+            "brief": "Judge every screen's information and flow: can you always find your deck, your operative's state, the route, the pause menu, and a way back? Note dead ends, screens that wait with nothing to do, and moves that took several steps to do something simple.",
+            "questions": [
+              "Which piece of information did you look for and fail to find?",
+              "Which screen took the most moves to do something simple?",
+              "Did the move list ever offer something the screen did not explain?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "bug_hunt",
+            "label": "Rules bugs and edge cases",
+            "brief": "Play the full campaign normally, but at every new screen try one odd thing a real player might do: open the pause menu mid-fight, undo and rewind, Quit to the main menu and continue, take the unusual option. Report every crash, hang, stuck state, move that changed nothing, preview that differed from the result, or 'KEY_' / placeholder text.",
+            "questions": [
+              "List every bug with its exact steps (the actions.log lines).",
+              "Did Quit then Continue ever restore a different state from the one you left?",
+              "Did a move ever change nothing, or change something other than what it said?"
+            ],
+            "settings": []
           }
         ],
         "add": [
@@ -388,11 +435,38 @@
       },
       "quirks": {
         "replace": {
-          "Uses UNDO to experiment with alternative plays most turns.": "Uses Z (undo) and rewind to experiment with alternative plays most turns.",
-          "Never uses UNDO; commits to each action.": "Never uses undo or rewind; commits to each play."
+          "Uses UNDO to experiment with alternative plays most turns.": "Uses undo and rewind to experiment with alternative plays most turns.",
+          "Never uses UNDO; commits to each action.": "Never uses undo or rewind; commits to each play.",
+          "Always right-click a new card or icon to inspect it before using it.": "Always zooms on a new card or icon to read it before using it.",
+          "Prefers the keyboard shortcut whenever one is shown on screen.": "Reads every move in the list before picking one."
         }
       },
-      "vocabulary": ["Waves", "tower", "slice", "ring", "Trigger", "SET", "Adjuster", "RAM", "Heat", "Tide raid", "sentry", "HOLD", "SHIFT", "JAM", "DOSE", "INFECTED", "Bug card", "Mainframe", "Server Rack", "REST", "jack out"]
+      "vocabulary": [
+        "Waves",
+        "tower",
+        "slice",
+        "ring",
+        "Trigger",
+        "SET",
+        "Adjuster",
+        "RAM",
+        "Heat",
+        "Tide raid",
+        "sentry",
+        "HOLD",
+        "SHIFT",
+        "JAM",
+        "DOSE",
+        "INFECTED",
+        "Bug card",
+        "Mainframe",
+        "Server Rack",
+        "REST",
+        "jack out"
+      ],
+      "drop_personas": [
+        "keyboard_only"
+      ]
     }
   }
 }

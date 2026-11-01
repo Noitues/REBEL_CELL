@@ -40,7 +40,31 @@ drops a click after that is a harness artifact until a flow test reproduces it; 
 mouse before filing a game bug. Remaining known limit: dialogs over a `GlassScrim` can still lose
 posted clicks (use Esc, or the keyboard answers the dialog offers).
 
-### Action mode (A1, designer 2026-10-30): testers act by name, not by aim
+### Game moves, not input (GA1, designer ruling 2026-11-01)
+
+Ruling: "Remove the click and keyboard altogether from the playtesters. They should just invoke function calls to progress and
+take action. Separate the gameplay from the interactibility." Testers judge GAMEPLAY (rules, choices, pacing, feel, readability
+of what the screen shows); interactivity (clicks, keys, hit areas, covering, focus) is checked by our own tools only
+(`check_all_clicks.py`, `check_keys.py`, the flow tests), never by testers. So:
+- `blackbox.py moves` prints every legal game move on the screen: a stable id (from model ids, never a label), the screen's own
+  words, each argument's legal values (and its default), the number the screen previews (an END TURN row's next-turn line), or
+  "the screen is waiting" (a raid playout, a transition). `blackbox.py act ID [NAME=VALUE ...]` makes the move through the
+  screen's own intent (the function its buttons and keys call: Signal Up, Call Down), waits for the screen to settle, and answers
+  the screen it led to, REFUSED (the game's reason) or NOTHING CHANGED. Every input command (`actions`, `do`, `click`, `move`,
+  `drag`, `scroll`, `key`, `type`) needs `--raw-input`, which only our probes pass.
+- The harness's tester decision has only `act` (id + args) and `wait`, plus `zoom`; each step's message carries a "Moves now"
+  block. The motion tester's burst keys off `act_now` (the answer comes on the next frame, the burst starts with the motion).
+- Game side: `GameMoves` (`scripts/ui/kit/game_moves.gd`) finds the screen (an open confirm, the pause menu, the tide raid, the
+  fight, the netrun page, the HQ, the title) and its provider (`moves_*.gd`) lists the moves from the model (WavesSession,
+  NetrunSession, CampaignRules, TideRaidFlow). PlaytestBridge ops: `moves`, `act`, `act_now` (testers), `scan`, `do` (probes).
+- A listed move that did nothing is now a real gameplay bug, reproducible by replaying the session's `act` lines (`actions.log`);
+  the findings template has no unconfirmed-input class. The v2 roster drops the keyboard-first persona and every quirk, bio or
+  focus about input or controls (readability of what is shown stays).
+- Coverage without an LLM: `python tools/playtest/check_moves.py` walks the title through a whole netrun with game moves only
+  (MovesWalk, seeded) and prints screen -> moves -> acted -> changed -> dead (exit 1 on a dead screen or a move that changed
+  nothing); `tests/unit/test_ga1_game_moves.gd` is the same walk plus an event, the queued tide raid and preview == result.
+
+### Action mode (A1, designer 2026-10-30; testers' path until GA1, now our probes' only)
 
 Haiku testers' aim errors (scaled screenshots, tiny chips) drowned real findings (PB-V2-003); I1 measured that the controls and
 the harness are fine. So a tester reads the board from screenshots and presses controls by name: `blackbox.py actions` prints what

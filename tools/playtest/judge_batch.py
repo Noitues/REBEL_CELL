@@ -47,8 +47,12 @@ team, by filling the template exactly. Rules:
 - Deduplicate across testers: one finding per underlying problem, listing every tester who hit it.
 - Every finding cites evidence that exists in the inputs (tester handle + report section, shot file,
   or contact sheet). Never invent a finding, a number or a repro step.
-- A click, drag or key press that "did nothing" is confidence unconfirmed-input unless another
-  tester got past the same control: the testers' input is simulated and some controls ignore it.
+- GA1 (designer 2026-11-01): the testers play through GAME MOVES (the game's own list of legal moves, made
+  by id), never clicks or keys. There is no input class of finding: never report a click, key, hover,
+  focus, covered control or hit area as a bug (our own tools test those). A listed move that "did
+  nothing" (the tester's actions.log line says NOTHING CHANGED) or was REFUSED right after it was listed
+  is a real gameplay bug, reproducible by replaying the session's moves log (actions.log): give its
+  move id and the log lines as the repro, confidence confirmed when the log shows it.
 - Screen-audit items count only when they are blocker/major or a tester also tripped on them;
   merge repeats of the same issue on near-identical screens.
 - Balance and design opinions go to section 4 as questions with options for the designer; never

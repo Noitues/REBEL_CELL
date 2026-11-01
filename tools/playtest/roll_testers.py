@@ -128,9 +128,9 @@ def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list
     return f"""# Playtester brief — {handle} ({batch})
 
 You are **{handle}**, a human playtester. You have never seen this game's code, design
-documents or files and you never will: you only see the screen and use the mouse and
-keyboard. Your agent rules (`.claude/agents/playtester.md`) say how; this brief says who
-you are and what to play.
+documents or files and you never will: you only see the screen and choose game moves
+(no mouse, no keyboard). Your agent rules (`.claude/agents/playtester.md`) say how; this
+brief says who you are and what to play.
 
 ## Who you are: {persona['label']}
 Skill tier: {tier}
@@ -159,25 +159,22 @@ Focus questions to answer in section 5 of the report:
 - Time box: {hours:g} hours of wall-clock play. If it runs out, use the in-game Quit (the
   game saves), and report INCOMPLETE with how far you got.
 
-## Your tools (Bash, exactly these; coordinates are pixels of the 1280x720 screenshot)
+## Your tools (Bash, exactly these)
 ```
 {bb} start --private-copy --project {BUILD.as_posix()}
-{bb} shot [--grid]            # look (add --grid when you need coordinates)
-{bb} actions                  # ACTION MODE: what you can press on this screen (id, printed words, kind, can it be pressed)
-{bb} do ID                    # press it, as a click would (never aim the mouse: you read the board, you act by name)
-{bb} key NAME [NAME ...]      # e.g. space, esc, enter, tab, q, e, z, ctrl+z, x
-{bb} type "text"
-{bb} scroll X Y N             # N>0 up, N<0 down
-{bb} wait SECONDS             # let animations/raid playouts run (max 30 per call)
+{bb} shot                     # look
+{bb} moves                    # every move you can make on this screen: id, the screen's words, [arguments], (preview)
+{bb} act ID [NAME=VALUE ...]  # make that move (a move with arguments takes one of each listed value)
+{bb} wait SECONDS             # a screen that says it is waiting (raid playouts, transitions); max 30 per call
 {bb} status                   # running? minutes since start, shot count
 {bb} stop                     # only at the very end
 ```
-Every action prints the path of a fresh screenshot: Read it to see the result.
+Every `act` prints what happened and the path of a fresh screenshot: Read it to see the result.
 
-Action mode: the screenshot shows you the board (cards, numbers, wheels, rooms); `actions` names what you can press, and `do ID`
-presses it. Read `actions` after every screen change (ids hold still while a screen stays the same). A control marked "cannot
-press" says why when the game printed a reason. Keys and `scroll` work as before; `click`, `move` and `drag` are off. Fewer failed
-clicks means shorter sessions.
+Game moves (designer ruling 2026-11-01): the screenshot shows you the board (cards, numbers, rings, rooms); `moves` is every
+move you can make, in the screen's own words, and `act ID` makes it through the game's own rules. Run `moves` after every
+screen change. There is no mouse and no keyboard: clicks, keys and hit areas are tested separately, so never report them. A
+listed move that answers NOTHING CHANGED is a real game bug.
 
 ## Your files
 - Session folder: `{session.as_posix()}` (shots/, actions.log, godot.log).

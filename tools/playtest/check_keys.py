@@ -38,7 +38,7 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="check_keys_"))
     session, log = work / "sess", work / "keys.txt"
     bb = [sys.executable, str(ROOT / "tools" / "playtest" / "blackbox.py"), "--session", str(session),
-          "--no-shot", "--settle", "2"]
+          "--no-shot", "--raw-input", "--settle", "2"]  # GA1: our own interactivity probe (testers have no input commands)
 
     def run(*args: str) -> None:
         subprocess.run(bb + list(args), capture_output=True, text=True, timeout=120)

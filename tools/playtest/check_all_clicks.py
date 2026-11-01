@@ -51,7 +51,7 @@ class Screen:
         self.project = project
         self.sess: bb.Session | None = None
         self.cli = [sys.executable, str(ROOT / "tools" / "playtest" / "blackbox.py"), "--session", str(self.session_dir), "--no-shot",
-                    "--settle", "1"]
+                    "--raw-input", "--settle", "1"]  # GA1: our own interactivity probe (testers have no input commands)
 
     def run(self, *args: str) -> None:
         subprocess.run(self.cli + list(args), capture_output=True, text=True, timeout=240)
