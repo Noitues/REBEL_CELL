@@ -329,13 +329,16 @@ const OLD_SAVE_ERROR := "This save is from the old version of REBEL_CELL and can
 func go_to_waves_fight() -> bool:
 	if netrun == null or not netrun.is_waves() or netrun.waves == null:
 		return false
-	change_scene.call_deferred(WAVES_SCENE)  # deferred: the caller sits inside the netrun scene's own tree (no remove_child mid-signal)
+	# deferred: the caller sits inside the netrun scene's own tree (no remove_child mid-signal). MO2 M3: under a short dark cover
+	# (`combat_enter`), not a hard cut; headless and reduce effects switch at once.
+	Fx.cover_switch(func() -> void: change_scene.call_deferred(WAVES_SCENE), &"combat_enter")
 	return true
 
 
 ## v2 port S5: back from a settled Waves fight to the netrun page (the reward, the map or the run's end).
 func leave_waves_fight() -> void:
-	change_scene.call_deferred(NETRUN_SCENE)
+	# MO2 M5: under the short cover that waits for the netrun page to be built (no near-empty dark screen between the two).
+	Fx.cover_switch(func() -> void: change_scene.call_deferred(NETRUN_SCENE), &"combat_enter")
 
 
 ## Called by the UI after any run step; saves, records outcomes, announces the end.
