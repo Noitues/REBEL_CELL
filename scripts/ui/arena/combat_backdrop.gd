@@ -73,6 +73,8 @@ var _still: Control
 var _won_still: Control
 var _ink: Control
 var _ours: GreasePencilWord = null
+## F1 (R12 C4): the pencilled word: OURS NOW only when the Site is taken (its last node cleared), else CLEARED.
+var ours_taken: bool = true
 ## A-093: OURS NOW's fitted size (share) and side (offset in word widths / heights), from `fit_ours`; 1 / zero = its spot.
 var _ours_k: float = 1.0
 var _ours_side: Vector2 = Vector2.ZERO
@@ -311,7 +313,7 @@ func _place_ours() -> void:
 	if show:
 		var k := size.y / DESIGN_HEIGHT
 		var s := k / maxf(Settings.text_scale, 0.01) * _ours_k
-		_ours.text = tr("OURS NOW")
+		_ours.text = tr("OURS NOW") if ours_taken else tr("CLEARED")
 		_ours.scale = Vector2(s, s)
 		_ours.rotation = OURS_NOW_TILT
 		var px := UiTheme.font_px(OURS_NOW_PX) * s

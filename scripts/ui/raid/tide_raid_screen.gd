@@ -1055,6 +1055,9 @@ func _after_launch() -> void:
 
 
 func commit() -> void:
+	if flow.resp_sel < 0 and flow.nothing_to_decide():
+		_commit_now([TideRaidFlow.HOLD], false)  # F1: nothing to decide, the one COMMIT is HOLD
+		return
 	if flow.resp_sel < 0:
 		_status = tr("Pick a response first.")
 		_rebuild()
@@ -1783,16 +1786,24 @@ func _page_response() -> void:
 	body.add_child(_guard_line(_preview if not _preview.is_empty() else [TideRaidFlow.HOLD], false))
 	if flow.fast:
 		body.add_child(_fast_chip())
-	var shown := mini(MAX_GROUPS, flow.groups.size()) if not _more_open else flow.groups.size()
+	var collapsed := flow.nothing_to_decide()
+	if collapsed:
+		# F1 (R12 F8): every response gives the same outcome: no rows to pick from, one line saying why, one COMMIT (HOLD).
+		var why := _lab(tr("Every response holds: there is nothing to decide. COMMIT launches the raid."), TXT, DIM, true)
+		why.name = "NothingToDecide"
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD
+		why.custom_minimum_size.x = 10.0
+		body.add_child(why)
+	var shown := 0 if collapsed else (mini(MAX_GROUPS, flow.groups.size()) if not _more_open else flow.groups.size())
 	for gi in shown:
 		body.add_child(_group_row(gi))
 		if flow.resp_sel == gi and (flow.groups[gi]["members"] as Array).size() > 1:
 			body.add_child(_variants(gi))
-	if flow.groups.size() > MAX_GROUPS:
+	if flow.groups.size() > MAX_GROUPS and not collapsed:
 		body.add_child(_btn(tr("fewer") if _more_open else tr("more (%d)") % (flow.groups.size() - MAX_GROUPS), func() -> void:
 			_more_open = not _more_open
 			_rebuild()))
-	for g in flow.ghosts:
+	for g in ([] if collapsed else flow.ghosts):
 		var gr := _hrow(6)
 		gr.add_child(TideGlyphView.resp([g[0]], 20.0, "", true))
 		gr.add_child(_lab(tr(String(g[1])), 11, TideFx.OFF, true))
@@ -1824,7 +1835,7 @@ func _page_response() -> void:
 	elif flow.hold_armed:
 		word = tr("CONFIRM HOLD")
 		accent = GOLD
-	var commit_btn := _btn(word, commit, flow.resp_sel >= 0, accent)
+	var commit_btn := _btn(word, commit, flow.resp_sel >= 0 or collapsed, accent)
 	commit_btn.name = "Commit"
 	foot.add_child(commit_btn)
 	if armed:
@@ -1920,7 +1931,7 @@ func _stat_chip(kind: String, lo: int, hi: int) -> Control:
 func _row_note_text(g: Dictionary) -> String:
 	var parts := PackedStringArray()
 	if int(g.get("same", 0)) > 0:
-		parts.append(tr("%d more choices change nothing") % int(g["same"]))
+		parts.append(tr("1 more choice changes nothing") if int(g["same"]) == 1 else tr("%d more choices change nothing") % int(g["same"]))
 	if bool(g["lethal_any"]):
 		parts.append(tr("ENDS RUN") if bool(g["lethal_all"]) else tr("may END RUN"))
 	return ", ".join(parts)

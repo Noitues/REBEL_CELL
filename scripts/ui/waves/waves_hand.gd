@@ -8,8 +8,8 @@ signal card_pressed(index: int)
 ## The mouse entered (index) or left (-1) a card.
 signal card_hovered(index: int)
 
-## How faint a played card's empty slot is drawn.
-const EMPTY_SLOT_ALPHA := 0.35
+## The size of a card button (a played card's gap keeps its width).
+const CARD_SIZE := Vector2(150, 84)
 
 var look: WavesLookData
 var rules: WavesRules
@@ -88,15 +88,16 @@ func show_hand(hand: Array[StringName], playable: Dictionary, armed: int) -> voi
 	for i in hand.size():
 		var kind := hand[i]
 		var d := rules.card(kind)
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(150, 84)
 		if kind == &"":
-			b.text = "%d  -" % (i + 1)
-			b.disabled = true
-			b.focus_mode = Control.FOCUS_NONE
-			b.modulate = Color(look.text, EMPTY_SLOT_ALPHA)
-			add_child(b)
+			# F1 (R12 F5): a played card leaves the row. Only an unseen spacer keeps the others on their number keys.
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(CARD_SIZE.x, 0)
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gap.focus_mode = Control.FOCUS_NONE
+			add_child(gap)
 			continue
+		var b := Button.new()
+		b.custom_minimum_size = CARD_SIZE
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE  # a focused button would press again on Enter / Space (unintended plays)
 		b.button_pressed = i == armed

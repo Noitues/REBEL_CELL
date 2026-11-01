@@ -489,8 +489,10 @@ func test_a_change_that_is_none_shows_no_number() -> void:
 	e.amount = 5
 	heal.effects = [e] as Array[EffectData]
 	var items := OutcomeRow.of_choice(s, heal)
-	assert_eq(OutcomeRow.shown(items).size(), 0, "no +0 HP")
-	assert_eq(OutcomeRow.words(items), "", "no words for nothing")
+	# F1 (critic r12 F6, 2026-11-01) narrows H24 S9: a heal at full HP shows, grey, with its reason, so the option does not
+	# read as cost only; every other zero change still shows nothing.
+	assert_eq(OutcomeRow.shown(items).size(), 1, "the full-HP heal shows")
+	assert_string_contains(OutcomeRow.words(items), "HP is full", "and says why it gives nothing")
 	assert_string_contains(OutcomeRow.describe(items), "no change", "the tooltip still says why")
 	s.campaign.heat = 0
 	_event(scene)
@@ -498,12 +500,13 @@ func test_a_change_that_is_none_shows_no_number() -> void:
 	var ev := s.current_event()
 	for i in ev.choices.size():
 		var b := scene._panel.find_child("Choice%d" % (i + 1), true, false) as Button
-		assert_false(b.text.contains("+0") or b.text.contains("-0"), "choice %d shows no zero: '%s'" % [i, b.text])
+		var zero := b.text.contains("+0") or b.text.contains("-0")
+		assert_true(not zero or b.text.contains("HP is full"), "choice %d shows no bare zero: '%s'" % [i, b.text])
 		var row := b.find_child("OutcomeRow", false, false) as OutcomeRow
 		if row != null:
 			for it in row.items:
 				# H24 S9: a choice that changes nothing shows the neutral "no change" mark.
-				if StringName(it["kind"]) != OutcomeRow.NO_CHANGE:
+				if StringName(it["kind"]) != OutcomeRow.NO_CHANGE and not bool(it.get("neutral", false)):
 					assert_ne(int(it["amount"]), 0, "choice %d's row has no zero" % i)
 	await _close(scene)
 

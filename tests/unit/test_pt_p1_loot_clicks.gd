@@ -11,6 +11,11 @@ var _gut_layer: CanvasLayer
 var _gut_layer_was: bool = true
 
 
+func before_all() -> void:
+	# A leftover Waves fight scene from an earlier script covers the rewards page (ORDER-DEPENDENT, 2026-11-01).
+	await StrayScene.clear(get_tree())
+
+
 func before_each() -> void:
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_pt_p1_loot_clicks"

@@ -110,7 +110,7 @@ func test_the_gate_page_labels_the_towers_and_marks_the_bridges() -> void:
 			assert_lt(turn, deg_to_rad(15.0), "no corner: the stroke bends gently at %d" % i)
 	# The gate itself is named.
 	var gate := g.first_layer_ids()[0]
-	assert_eq(_word(g.get_node(gate)), "Clinic Gate")
+	assert_eq(_word(g.get_node(gate)), "%s · Clinic Gate" % tr("Fight"), "the gate keeps its site name and leads with its type (F1)")
 	var ids := _s.available_nodes()
 	assert_eq(ids, [gate] as Array[StringName])
 
