@@ -165,6 +165,10 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"cell_fist_reveal",
 	# ABANDON-QUIT (designer ruling 2026-10-05): the hold on an abandon dialog's verb (AbandonDialog).
 	&"dialog_hold_confirm",
+	# MO1 (v2 motion pass): the Waves fight's card plays, END TURN replay and result (WavesMotion).
+	&"waves_hit_flash", &"waves_card_fade", &"waves_turn", &"waves_twist_nudge", &"waves_unit_slide", &"waves_bump_shake",
+	&"waves_fire_gap", &"waves_land_gap", &"waves_phase_gap", &"waves_ring_step", &"waves_slice_pulse", &"waves_star_stagger",
+	&"waves_result_hold", &"waves_replay_dim",
 ]
 
 ## ANIM-R5: what switching an entry off (`enabled = false`) does, by kind of entry.

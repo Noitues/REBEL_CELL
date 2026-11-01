@@ -513,6 +513,14 @@
 			"seconds": 8.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_mo1_fight_motion.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_waves_lethal_all_lose.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_waves_v1b_fight.gd": {
 			"seconds": 10.0,
 			"tier": "fast"

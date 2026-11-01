@@ -28,6 +28,8 @@ var step_strip: WavesStepStrip
 var lineup_strip: WavesLineupStrip
 var hand: WavesHand
 var hud: WavesHud
+## MO1: the fight's motion (card plays, the END TURN replay, the result stamp); view only.
+var motion: WavesMotion
 ## Plays and END TURNs whose preview was compared with the result, and the ones that differed (must stay 0).
 var previews_checked: int = 0
 var preview_mismatches: int = 0
@@ -114,6 +116,7 @@ func attach_session(p_session: WavesSession, p_rules: WavesRules) -> void:
 	if spinner == null:
 		_build()
 	spinner.setup(look, rules)
+	motion.reset(rules)
 	step_strip.setup(look, rules)
 	lineup_strip.setup(look, rules)
 	hand.setup(look, rules)
@@ -192,6 +195,12 @@ func _build() -> void:
 	_rewind_btn = _button(row, tr("REWIND"), rewind)
 	_end_btn.mouse_entered.connect(func() -> void: _set_hover_action(_chosen_end()))
 	_end_btn.mouse_exited.connect(func() -> void: _set_hover_action(null))
+	motion = WavesMotion.new()
+	motion.name = "WavesMotion"
+	motion.size = SIZE_PX
+	add_child(motion)
+	motion.setup(spinner, hud, hand, look, self)
+	motion.shown_changed.connect(refresh)
 
 
 func _button(parent: Node, text: String, cb: Callable) -> Button:
@@ -276,6 +285,10 @@ func play(a: WavesAction) -> bool:
 	if session == null or session.is_over() or not session.is_legal(a):
 		return false
 	var pv := session.preview(a)
+	var before := session.state.duplicate_state()  # MO1: the motion runs from here to the result
+	var card := _card_button(a.card)
+	var from := card.get_global_rect() if card != null else Rect2(hand.get_global_rect().get_center(), Vector2.ZERO)
+	var copy: Control = card.duplicate(0) as Control if card != null else null
 	var ok := session.act(a)
 	if ok:
 		previews_checked += 1
@@ -292,6 +305,10 @@ func play(a: WavesAction) -> bool:
 	_inspect_text = ""
 	_sanitize_end()
 	refresh()
+	if ok:
+		motion.card_play(before, session.state, a, session.last_events, from, copy, _result())
+	elif copy != null:
+		copy.free()
 	if ok:
 		acted.emit()
 	return ok
@@ -311,6 +328,7 @@ func end_turn() -> bool:
 			refresh()
 			return false
 	_lethal_confirm_sig = ""
+	var before := session.state.duplicate_state()  # MO1: the replay runs from here to the result
 	var ok := session.act(a)
 	if ok:
 		previews_checked += 1
@@ -331,8 +349,23 @@ func end_turn() -> bool:
 	_hover_action = null
 	refresh()
 	if ok:
+		motion.end_turn(before, session.state, session.last_events, _result())
 		acted.emit()
 	return ok
+
+
+## MO1: {won, stars} once the fight is over (the motion stamps it), else {}.
+func _result() -> Dictionary:
+	if session == null or not session.is_over():
+		return {}
+	return {"won": session.status() == WavesResolver.Status.WIN, "stars": session.stars()}
+
+
+## MO1: the hand button of a card of `kind` (the armed slot first), or null.
+func _card_button(kind: StringName) -> Control:
+	var slots := slot_kinds()
+	var at := armed if armed >= 0 and armed < slots.size() and slots[armed] == kind else slots.find(kind)
+	return hand.get_child(at) as Control if at >= 0 and at < hand.get_child_count() else null
 
 
 ## True when the previewed END TURN leaves the run at 0 HP or less (it loses the fight).
@@ -351,9 +384,24 @@ func lethal_banner_text() -> String:
 		return ""
 	if not _end_loses(session.preview(_chosen_end())):
 		return ""
+	# PB-V2-004a: when no soak x SET survives, the banner says so (a tester toggled ~70 times for a line that did not exist).
+	if every_end_loses():
+		if _lethal_confirm_sig == _end_sig():
+			return tr("Every soak and SET loses this fight. Press END TURN again to confirm.")
+		return tr("Every soak and SET loses this fight. Press END TURN again to take the loss.")
 	if _lethal_confirm_sig == _end_sig():
 		return tr("This END TURN loses the fight. Press END TURN again to confirm, or change the soak or SET.")
 	return tr("This END TURN loses the fight. END TURN asks twice; change the soak or SET to survive.")
+
+
+## True when every END TURN option now (each soak x SET, previewed through the session) loses the fight.
+func every_end_loses() -> bool:
+	if session == null or session.is_over():
+		return false
+	for o in session.end_options():
+		if not _end_loses(session.preview(o)):
+			return false
+	return true
 
 
 ## Undoes the last play this turn (Z).
@@ -371,6 +419,7 @@ func rewind() -> void:
 
 
 func _after_rewind() -> void:
+	motion.complete_motion()
 	armed = -1
 	armed_actions = []
 	focus = -1
@@ -638,11 +687,15 @@ func refresh() -> void:
 	var info := _inspect_text
 	var ghost := PackedInt32Array()
 	var pa: WavesAction = _hover_action
+	# MO1: while a motion replays a play or END TURN, the board shows that, not a preview.
+	var moving := motion != null and motion.playing()
+	if moving:
+		pa = null
 	if pa == null and armed >= 0 and focus >= 0 and focus < armed_actions.size():
 		pa = armed_actions[focus]
 	# V1h B4: with nothing else to read, the readout shows the END TURN the player has set up (a SET value, a soak): a SET
 	# changes next turn's landings, so it never moved the card readouts' "END TURN now" line (PB-V2-002 B4).
-	if pa == null and (end_set >= 0 or not end_soak.is_empty()) and _inspect_text == "" and _hover_card_text == "" 			and _hover_hit.get("kind", &"none") != WavesSpinner.KIND_UNIT:
+	if pa == null and not moving and (end_set >= 0 or not end_soak.is_empty()) and _inspect_text == "" and _hover_card_text == "" 			and _hover_hit.get("kind", &"none") != WavesSpinner.KIND_UNIT:
 		pa = _chosen_end()
 	if pa != null and not session.is_over():
 		var pv := session.preview(pa)
@@ -682,8 +735,13 @@ func refresh() -> void:
 		var lands := WavesForecast.set_landings(s, rules, end_soak, sv)
 		spinner.set_landing_events = lands
 		landing_text = _landing_line(lands, sv)
-	step_strip.show_state(s, end_set, landing_text)
-	lineup_strip.show_state(s)
+	var strip_s := motion.strip_state() if moving else null
+	if strip_s != null:
+		step_strip.show_state(strip_s, -1, "")
+		lineup_strip.show_state(strip_s)
+	else:
+		step_strip.show_state(s, end_set, landing_text)
+		lineup_strip.show_state(s)
 	var playable := {}
 	for a in session.legal_plays():
 		playable[a.card] = true

@@ -3847,3 +3847,7 @@ yours,yours
 "{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.","{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it."
 ×%d: %d stacks of %s on this slice.,×%d: %d stacks of %s on this slice.
 — STEP %d —,— STEP %d —
+Every soak and SET loses this fight. Press END TURN again to confirm.,Every soak and SET loses this fight. Press END TURN again to confirm.
+Every soak and SET loses this fight. Press END TURN again to take the loss.,Every soak and SET loses this fight. Press END TURN again to take the loss.
+VICTORY,VICTORY
+DEFEAT,DEFEAT

@@ -14,6 +14,10 @@ const SHOT_FRAMES := 8
 const SHOT_RUN_HP := 40
 const FRAME_CAP := 2000
 const TURN_CAP := 30
+## MO1 capture (--mo1): frames before the first play, an armed card shows, and a rest after each motion.
+const MO1_SETTLE := 20
+const MO1_ARMED := 12
+const MO1_REST := 12
 
 var fight: WavesFight
 var _node_pick: OptionButton
@@ -255,7 +259,51 @@ func _run_v1k_shots(dir: String) -> void:
 	get_tree().quit()
 
 
+## MO1: the motion pass's evidence run (under Movie Maker: --write-movie <dir>/f.png --fixed-fps 30): one card of each kind
+## (Strike, Nudge / Spin, Pull, Shove, Twist, Scorch, Brace, Trigger) played as soon as a hand holds it, each motion left to
+## play out, and the END TURN replays between them; quits when every kind has played (or at the turn cap).
+func _run_motion_capture() -> void:
+	_hp_box.value = SHOT_RUN_HP
+	_node_pick.select(1)
+	_seed_box.value = 5
+	restart_fight()
+	var f := fight
+	var shown := {}
+	await _frames(MO1_SETTLE)
+	while not f.session.is_over() and f.session.state.turn <= TURN_CAP and shown.size() < WavesCardData.Effect.BUG:
+		var played := false
+		for a in f.session.legal_plays():
+			var eff := f.rules.card(a.card).effect
+			if shown.has(eff):
+				continue
+			shown[eff] = true
+			f.click_slot(f.slot_kinds().find(a.card))
+			await _frames(MO1_ARMED)
+			print("MO1 PLAY ", a.card, " at frame ", Engine.get_frames_drawn())
+			f.play(a)
+			await _until_still(f)
+			played = true
+			break
+		if played:
+			continue
+		print("MO1 END TURN ", f.session.state.turn, " at frame ", Engine.get_frames_drawn())
+		f.end_turn()
+		await _until_still(f)
+	get_tree().quit()
+
+
+func _until_still(f: WavesFight) -> void:
+	var n := 0
+	while f.motion.playing() and n < FRAME_CAP:
+		n += 1
+		await get_tree().process_frame
+	await _frames(MO1_REST)
+
+
 func _run_shots(dir: String) -> void:
+	if OS.get_cmdline_user_args().has("--mo1"):
+		await _run_motion_capture()
+		return
 	if OS.get_cmdline_user_args().has("--v1b"):
 		await _run_v1b_shots(dir)
 		return
