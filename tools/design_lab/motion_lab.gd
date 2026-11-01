@@ -165,7 +165,18 @@ const DEMOS := {
 	&"cell_fist_reveal": ["screen", "cell_fist_reveal"],
 	# ABANDON-QUIT: the abandon-run dialog with its verb held (the lime ring fills, then it confirms).
 	&"dialog_hold_confirm": ["screen", "hold_confirm"],
+	# MO1: the Waves fight's own motion (WavesMotion) on a real WavesFight: a card play by kind, an END TURN, a lost fight.
+	&"waves_hit_flash": ["waves", "strike"], &"waves_card_fade": ["waves", "strike"], &"waves_bump_shake": ["waves", "strike"],
+	&"waves_turn": ["waves", "turn"], &"waves_twist_nudge": ["waves", "twist"], &"waves_unit_slide": ["waves", "slide"],
+	&"waves_fire_gap": ["waves", "end"], &"waves_land_gap": ["waves", "end"], &"waves_phase_gap": ["waves", "end"],
+	&"waves_ring_step": ["waves", "end"], &"waves_slice_pulse": ["waves", "end"], &"waves_replay_dim": ["waves", "end"],
+	&"waves_star_stagger": ["waves", "result"], &"waves_result_hold": ["waves", "result"],
 }
+## MO1: the Waves demos' fights (seeds tried for a hand that holds the card), the END TURN demo's fight, and the turns a
+## lost fight's demo may take.
+const WAVES_SEED_CAP := 30
+const WAVES_END_SEED := 5
+const WAVES_TURN_CAP := 24
 ## ART-11 4D: the lock demo's nodes on the stage (px from its top-left; the first is home).
 const RANSOM_NODES: Array[Vector2] = [Vector2(450, 300), Vector2(250, 180), Vector2(640, 170), Vector2(180, 430), Vector2(700, 420)]
 
@@ -523,6 +534,8 @@ func _play() -> void:
 			length = ENTRY_LOOP
 		"kit":
 			length = maxf(_play_kit(StringName(demo[1])), LOOP_HOLD)
+		"waves":
+			length = maxf(_play_waves(String(demo[1])), LOOP_HOLD)
 	_show_values()
 	if _loop:
 		_replay_later(maxf(length, 0.0) + LOOP_GAP)
@@ -537,6 +550,44 @@ func _replay_later(seconds: float) -> void:
 
 
 # --- Screen demos (ANIM-6) -------------------------------------------------------------------
+
+## MO1: the Waves fight's motion on a fresh real WavesFight over the stage: `what` = strike / turn / twist / slide (a card
+## of that kind played from the hand), end (an END TURN replay) or result (a fight lost to its stamp). Returns its length (s).
+func _play_waves(what: String) -> float:
+	if _screen_host != null:
+		_screen_host.queue_free()
+	_screen_host = Control.new()
+	_screen_host.name = "WavesDemo"
+	_screen_host.position = Vector2(PANEL_W, 0)
+	_screen_host.size = Vector2(1280 - PANEL_W, 720)
+	add_child(_screen_host)
+	var f := WavesFight.new()
+	_screen_host.add_child(f)
+	var effects := {"strike": [WavesCardData.Effect.STRIKE], "turn": [WavesCardData.Effect.TURN],
+		"twist": [WavesCardData.Effect.TWIST], "slide": [WavesCardData.Effect.PULL, WavesCardData.Effect.SHOVE]}
+	if effects.has(what):
+		for seed_value in range(1, WAVES_SEED_CAP):
+			f.start_fight(&"router", true, WavesRules.load_default().class_data.run_hp, seed_value)
+			for a in f.session.legal_plays():
+				if (effects[what] as Array).has(f.rules.card(a.card).effect):
+					f.click_slot(f.slot_kinds().find(a.card))
+					f.play(a)
+					return f.motion.seconds_total
+		return 0.0
+	f.start_fight(&"elite", true, WavesRules.load_default().class_data.run_hp, WAVES_END_SEED)
+	if what == "result":
+		f.session.state.run_hp = 1  # dev demo: a fight about to be lost
+		for i in WAVES_TURN_CAP:
+			if f.session.is_over():
+				break
+			f.motion.complete_motion()
+			if f.lethal_banner_text() != "":
+				f.end_turn()  # the first press asks
+			f.end_turn()
+		return f.motion.seconds_total
+	f.end_turn()
+	return f.motion.seconds_total
+
 
 ## ART-1 1B: a material-kit motion on a fresh real piece (KitDemo) over the stage. Returns
 ## its length (s).

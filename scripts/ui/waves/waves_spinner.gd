@@ -46,6 +46,21 @@ var ghost_slices: PackedInt32Array = PackedInt32Array()
 ## Drawing a previewed state (tinted).
 var preview_mode: bool = false
 
+## MO1 (WavesMotion drives these; view only): the board a running motion draws instead of `state` (a copy the motion
+## owns, stepped from the state before a play or END TURN to the one after it); null = draw `state`.
+var motion_state: WavesState = null
+## MO1: a flash over a unit (unit id -> alpha) or over a tower slice (slice index -> alpha).
+var unit_flash: Dictionary = {}
+var slice_flash: Dictionary = {}
+## MO1: units sliding (unit id -> {from: Vector2(ring, sector), to: Vector2(ring, sector)}, fractional) at `slide_p` (0..1).
+var slides: Dictionary = {}
+var slide_p: float = 1.0
+## MO1: a unit's sideways shake (unit id -> px).
+var unit_shake: Dictionary = {}
+## MO1: the tower's drawn turn and each ring's (ring -> sectors) on top of the state's.
+var tower_turn: float = 0.0
+var ring_turn: Dictionary = {}
+
 var _hover: Dictionary = {"kind": KIND_NONE, "id": -1, "ring": -1, "sector": -1}
 var _font: Font
 var _mono: Font
@@ -84,6 +99,78 @@ func clear_overlays() -> void:
 	ghost_slices = PackedInt32Array()
 	preview_mode = false
 	queue_redraw()
+
+
+## MO1: drops every motion override (the board draws `state` again).
+func clear_motion() -> void:
+	motion_state = null
+	unit_flash = {}
+	slice_flash = {}
+	slides = {}
+	slide_p = 1.0
+	unit_shake = {}
+	tower_turn = 0.0
+	ring_turn = {}
+	queue_redraw()
+
+
+## MO1: true while a motion override is drawn.
+func in_motion() -> bool:
+	return motion_state != null
+
+
+## The state drawn now (a running motion's board, else `state`).
+func drawn() -> WavesState:
+	return motion_state if motion_state != null else state
+
+
+## MO1: the global point at the middle of unit `uid` as drawn now (the Adjuster on its orbit); Vector2.INF when it is
+## not on the drawn board.
+func unit_point(uid: int) -> Vector2:
+	var st := drawn()
+	if st == null or rules == null:
+		return Vector2.INF
+	if uid == st.adjuster.id:
+		if not (st.has_adjuster and WavesGeometry.adj_alive(st)):
+			return Vector2.INF
+		var o := _orbit()
+		return get_global_transform() * _pt((o.x + o.y) * 0.5, _ang(float(WavesGeometry.adj_sector(st)) + 0.5))
+	for d in st.rings.size():
+		var u := st.rings[d].find(uid)
+		if u != null:
+			var pl := _placement(d, u)
+			var b := _band_f(pl.x)
+			return get_global_transform() * _pt((b.x + b.y) * 0.5, _ang(pl.y + float(u.width) * 0.5))
+	return Vector2.INF
+
+
+## MO1: the global point at the middle of tower slice `i` as drawn now.
+func slice_point(i: int) -> Vector2:
+	var st := drawn()
+	var sec := float(WavesGeometry.sector_of(st, i, rules)) + tower_turn
+	return get_global_transform() * _pt(look.tower_r * 0.5 + 6.0, _ang(sec + 0.5))
+
+
+## MO1: the global point on the tower bezel at `sector` (where a landing or a gun's shot meets the rings).
+func bezel_point(sector: int) -> Vector2:
+	return get_global_transform() * _pt(look.tower_r + look.bezel_w, _ang(float(sector) + 0.5))
+
+
+## MO1: the global point in the middle of ring `ring`'s cell at `sector`.
+func cell_point(sector: int, ring: int) -> Vector2:
+	var b := _band(ring)
+	return get_global_transform() * _pt((b.x + b.y) * 0.5, _ang(float(sector) + 0.5))
+
+
+## MO1: the global point on ring `ring` nearest the hand (its bottom).
+func ring_point(ring: int) -> Vector2:
+	var b := _band(ring)
+	return get_global_transform() * (_center() + Vector2(0.0, (b.x + b.y) * 0.5))
+
+
+## MO1: the tower's hub (global).
+func hub_point() -> Vector2:
+	return get_global_transform() * _center()
 
 
 ## "shot dead" / "lands T+k for N" / "waits" for one unit_fates entry.
@@ -188,6 +275,21 @@ func _band(d: int) -> Vector2:
 	return Vector2(inner, inner + look.ring_w)
 
 
+## MO1: `_band` at a fractional depth (a unit sliding between rings; the ring past the last is where a wave enters from).
+func _band_f(df: float) -> Vector2:
+	var inner := look.tower_r + look.ring_gap + df * (look.ring_w + look.ring_gap)
+	return Vector2(inner, inner + look.ring_w)
+
+
+## MO1: where unit `u` on ring `d` is drawn now, Vector2(ring, sector) and fractional: sliding (`slides` at `slide_p`), or
+## its cell turned by its ring's drawn turn.
+func _placement(d: int, u: WavesUnitState) -> Vector2:
+	if slides.has(u.id):
+		var s: Dictionary = slides[u.id]
+		return (s["from"] as Vector2).lerp(s["to"] as Vector2, slide_p)
+	return Vector2(float(d), float(u.sector) + float(ring_turn.get(d, 0.0)))
+
+
 ## The Adjuster's orbit band, outside the last ring.
 func _orbit() -> Vector2:
 	var outer := _band(rules.config.rings - 1).y
@@ -246,6 +348,12 @@ func _draw() -> void:
 		return
 	if _font == null:
 		_load_fonts()
+	# MO1: a running motion draws its own board (and no prints: they are the result's, read once it lands).
+	var real := state
+	var real_fates := fates
+	if motion_state != null:
+		state = motion_state
+		fates = {}
 	_draw_rings()
 	_draw_ward_column()
 	_draw_scorch()
@@ -254,8 +362,11 @@ func _draw() -> void:
 			_draw_unit(d, u)
 	_draw_orbit()
 	_draw_tower()
-	_draw_landings()
-	_draw_trigger_path()
+	if motion_state == null:
+		_draw_landings()
+		_draw_trigger_path()
+	state = real
+	fates = real_fates
 	_draw_targets()
 	_draw_hover()
 
@@ -301,9 +412,11 @@ func _unit_colors(u: WavesUnitState) -> Array[Color]:
 
 
 func _draw_unit(d: int, u: WavesUnitState) -> void:
-	var b := _band(d)
-	var a0 := _ang(float(u.sector)) + look.unit_pad
-	var a1 := _ang(float(u.sector + u.width)) - look.unit_pad
+	var pl := _placement(d, u)
+	var b := _band_f(pl.x)
+	var a0 := _ang(pl.y) + look.unit_pad
+	var a1 := _ang(pl.y + float(u.width)) - look.unit_pad
+	draw_set_transform(Vector2(float(unit_shake.get(u.id, 0.0)), 0.0))
 	var poly := _arc_poly(b.x + 2.0, b.y - 2.0, a0, a1)
 	var cols := _unit_colors(u)
 	var fill := cols[0]
@@ -313,7 +426,7 @@ func _draw_unit(d: int, u: WavesUnitState) -> void:
 	draw_colored_polygon(poly, fill)
 	_outline(poly, edge, 1.5)
 	_draw_pips(u, b, a0, a1)
-	_draw_chevrons(u, b, a0, a1)
+	_draw_chevrons(u, b, pl.y)
 	var df := WavesDamage.defense(state, u, rules)
 	if df == WavesUnitData.Defense.ARMOR:
 		_arc_line(b.y - 2.5, a0 + 0.01, a1 - 0.01, look.armor, 5.0)
@@ -326,6 +439,9 @@ func _draw_unit(d: int, u: WavesUnitState) -> void:
 		draw_line(c + Vector2(-9, 9), c + Vector2(9, -9), look.good, 3.0)
 	if WavesGeometry.warded(state, u, rules):
 		_text(_pt(b.y - 8.0, (a0 + a1) * 0.5), "W", look.barrier, look.font_small)
+	if unit_flash.has(u.id):
+		draw_colored_polygon(poly, Color(look.hover, float(unit_flash[u.id])))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_pips(u: WavesUnitState, b: Vector2, a0: float, a1: float) -> void:
@@ -340,13 +456,13 @@ func _draw_pips(u: WavesUnitState, b: Vector2, a0: float, a1: float) -> void:
 			draw_arc(p, look.pip_r, 0.0, TAU, 10, look.pip_empty, 1.0)
 
 
-func _draw_chevrons(u: WavesUnitState, b: Vector2, a0: float, a1: float) -> void:
+func _draw_chevrons(u: WavesUnitState, b: Vector2, sector_f: float) -> void:
 	var hit := WavesDamage.unit_hit(u, rules)
 	if hit <= 0:
 		return
 	var r := b.x + 8.0
 	for s in range(u.width):
-		var mid := _ang(float(u.sector + s) + 0.5)
+		var mid := _ang(sector_f + float(s) + 0.5)
 		for k in hit:
 			var a := mid + (float(k) - float(hit - 1) * 0.5) * 0.085
 			var p := _pt(r, a)
@@ -386,6 +502,8 @@ func _draw_orbit() -> void:
 		edge = Color(edge, 0.5)
 	draw_colored_polygon(poly, fill)
 	_outline(poly, edge, 2.0)
+	if unit_flash.has(state.adjuster.id):
+		draw_colored_polygon(poly, Color(look.hover, float(unit_flash[state.adjuster.id])))
 	var adj := state.adjuster
 	var n := maxi(adj.max_hp, 1)
 	for i in n:
@@ -425,12 +543,14 @@ func _draw_tower() -> void:
 	var n := _n()
 	for i in state.tower.size():
 		var sl := state.tower[i]
-		var sec := WavesGeometry.sector_of(state, i, rules)
-		var a0 := _ang(float(sec)) + 0.03
-		var a1 := _ang(float(sec + 1)) - 0.03
+		var sec := float(WavesGeometry.sector_of(state, i, rules)) + tower_turn  # MO1: the drawn turn of a Nudge / Spin
+		var a0 := _ang(sec) + 0.03
+		var a1 := _ang(sec + 1.0) - 0.03
 		var poly := _arc_poly(14.0, look.tower_r - 2.0, a0, a1)
 		var col := _slice_color(sl)
 		draw_colored_polygon(poly, Color(col, 0.45 if sl.hp > 0 else 0.8))
+		if slice_flash.has(i):
+			draw_colored_polygon(poly, Color(look.hover, float(slice_flash[i])))
 		var edge := col
 		if soak.has(i):
 			edge = look.soak_mark

@@ -218,7 +218,8 @@ static func works_ui(event: InputEvent, node: Node, keep: Array = []) -> bool:
 		var mb := event as InputEventMouseButton
 		b = button_at(vp, mb.global_position, mb.button_index)
 		if b == null and mb.button_index == MOUSE_BUTTON_LEFT and on_clicker(vp, mb.global_position):
-			return true
+			# MO1: a clicker inside a kept node (the Waves wheel under its END TURN replay) is kept like a button.
+			return not kept(vp.gui_get_hovered_control(), keep)
 	elif event.is_action(&"ui_accept"):
 		b = usable_button(vp.gui_get_focus_owner())
 	return b != null and not kept(b, keep)
