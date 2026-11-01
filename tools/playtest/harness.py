@@ -836,6 +836,13 @@ class Tester:
                                                             m["notes"][:200], sheet_path.name))
 
     # -- the session
+    def closed_by_quit(self) -> bool:
+        """F2 B5: the game window is gone and the tester's last press was a Quit control: the game quit as asked. It is not restarted
+        (PB-V2-004 testers saw ~8 relaunches and read them as a quit loop)."""
+        st = self.session.state
+        gone = not (st.get("launcher_pid") and bb._alive(st["launcher_pid"]))
+        return gone and any("quit" in a.lower() for a in self.last_actions[-3:])
+
     def ensure_game(self) -> None:
         st = self.session.state
         if st.get("launcher_pid") and bb._alive(st["launcher_pid"]):
@@ -863,6 +870,10 @@ class Tester:
                 done = self.step(time_up)
             except SystemExit as e:  # game window gone
                 print("harness: %s" % e, file=sys.stderr)
+                if self.closed_by_quit():
+                    self.log.append("%5.1fm [system] the game closed right after a Quit press: the quit worked, the session ends here"
+                                    % self.elapsed_min())
+                    return "quit"
                 self.ensure_game()
                 continue
             if self.wd_level >= 3 and not done:
