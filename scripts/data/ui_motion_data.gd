@@ -171,6 +171,7 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"waves_result_hold", &"waves_replay_dim",
 	&"waves_mark_lead", &"waves_hit_hold", &"waves_hit_number", &"waves_kill_fade", &"waves_shot", &"waves_beat", &"waves_replay_budget",
 	&"waves_turn_lead", &"waves_turn_ghost", &"waves_wave_enter", &"waves_hp_beat", &"waves_guard", &"waves_hurt",
+	&"waves_key_miss_out", &"waves_key_miss_back",
 ]
 
 ## ANIM-R5: what switching an entry off (`enabled = false`) does, by kind of entry.

@@ -39,7 +39,7 @@ func test_number_key_only_arms_and_slots_stay_fixed() -> void:
 		if f._plays_of(slots_before[i]).is_empty():
 			continue
 		var n := _plays(f)
-		f._unhandled_input(_key(KEY_1 + i))
+		f.arm_card(i)
 		assert_eq(_plays(f), n, "a number key never plays (slot %d)" % (i + 1))
 		assert_eq(f.armed, i, "it arms the card in the slot")
 		f._unhandled_input(_key(KEY_ESCAPE))
@@ -51,9 +51,9 @@ func test_number_key_only_arms_and_slots_stay_fixed() -> void:
 		if not f._plays_of(slots_before[i]).is_empty():
 			pick = i
 			break
-	f._unhandled_input(_key(KEY_1 + pick))
-	f._unhandled_input(_key(KEY_1 + pick))  # the same key again plays the highlighted target
-	assert_eq(_plays(f), 1, "the second press of the same key plays")
+	f.arm_card(pick)
+	f._unhandled_input(_key(KEY_ENTER))  # Enter plays the highlighted target (F5: the same key again puts the card back)
+	assert_eq(_plays(f), 1, "Enter plays")
 	var after := f.slot_kinds()
 	assert_eq(after.size(), slots_before.size(), "the hand does not re-index")
 	assert_eq(after[pick], &"", "the played card leaves a gap")
@@ -76,7 +76,7 @@ func test_enter_plays_the_highlighted_chip_and_click_plays() -> void:
 		if f._plays_of(kind).size() < 2:
 			continue
 		found = true
-		f._unhandled_input(_key(KEY_1 + i))
+		f.arm_card(i)
 		assert_eq(f.armed, i)
 		var acts := f.armed_actions.duplicate()
 		# V1f: a click on chip 2 plays exactly that chip, in one click.
@@ -94,7 +94,7 @@ func test_chips_are_named_by_position_and_kind_and_twins_differ() -> void:
 		var kind: StringName = f.slot_kinds()[i]
 		if f._plays_of(kind).size() < 2:
 			continue
-		f._unhandled_input(_key(KEY_1 + i))
+		f.arm_card(i)
 		var names := f.chip_names()
 		var seen := {}
 		for n in names:
@@ -120,8 +120,8 @@ func test_one_z_is_one_play() -> void:
 			var kind: StringName = f.slot_kinds()[i]
 			if kind == &"" or f._plays_of(kind).is_empty():
 				continue
-			f._unhandled_input(_key(KEY_1 + i))
-			f._unhandled_input(_key(KEY_1 + i))
+			f.arm_card(i)
+			f._unhandled_input(_key(KEY_ENTER))
 			n = _plays(f)
 			if n >= 2:
 				break
@@ -157,7 +157,7 @@ func test_keyboard_only_fight_has_no_unintended_plays() -> void:
 			if roll < 5 and not f.slot_kinds().is_empty():
 				var slot := bot.randi_range(0, f.slot_kinds().size() - 1)
 				var was := f.armed
-				f._unhandled_input(_key(KEY_1 + slot))
+				f.arm_card(slot)
 				if was != slot and _plays(f) != n:
 					unintended += 1
 			elif roll < 7:

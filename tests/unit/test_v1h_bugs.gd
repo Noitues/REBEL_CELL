@@ -192,7 +192,7 @@ func test_tab_cycles_the_targets_and_enter_plays_with_a_button_clicked_before() 
 	await _key(KEY_ESCAPE)
 	var slot := _unit_card_slot(f)
 	assert_gte(slot, 0, "a card that aims at a unit")
-	await _key(KEY_1 + slot)
+	f.arm_card(slot)
 	assert_eq(f.armed, slot, "the number key arms")
 	if f.armed_actions.size() > 1:
 		var before := f.focus
@@ -217,7 +217,7 @@ func test_esc_returns_a_picked_card_and_only_then_opens_the_pause_menu() -> void
 	await _key(KEY_ESCAPE)
 	assert_eq(f.armed, -1, "Esc returns the card")
 	assert_null(page._settings_panel, "and opens no pause menu")
-	await _key(KEY_1 + slot)
+	f.arm_card(slot)
 	assert_eq(f.armed, slot, "picked by a key")
 	await _key(KEY_ESCAPE)
 	assert_eq(f.armed, -1)

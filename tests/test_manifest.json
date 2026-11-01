@@ -1301,6 +1301,14 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_f5_fight_keys.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_f5_screen_keys.gd": {
+			"seconds": 90.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_v1h_bugs.gd": {
 			"seconds": 120.0,
 			"tier": "fast"

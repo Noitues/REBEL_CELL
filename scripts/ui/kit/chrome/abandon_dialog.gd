@@ -141,6 +141,16 @@ func _on_verb_input(event: InputEvent) -> void:
 		release_hold()
 
 
+## F5: the A key is held like the pad's accept (it fills the ring; letting go empties it).
+func _yes_key(down: bool) -> void:
+	if not hold_to_confirm:
+		super._yes_key(down)
+	elif down:
+		start_hold()
+	else:
+		release_hold()
+
+
 ## The accept went down on the verb: the ring starts to fill.
 func start_hold() -> void:
 	holding = true

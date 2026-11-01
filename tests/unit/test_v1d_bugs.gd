@@ -187,10 +187,10 @@ func test_a_router_card_plays_by_the_number_key_twice_and_by_click_then_enter() 
 				break
 	assert_gte(slot, 0, "a playable card")
 	# Keys: the number arms, the same number plays the highlighted target.
-	await _key(KEY_1 + slot)
+	f.arm_card(slot)
 	assert_eq(f.armed, slot, "the number key arms")
-	await _key(KEY_1 + slot)
-	assert_lt(f.session.state.hand.size(), hand0, "the second press plays the card")
+	await _key(KEY_ENTER)
+	assert_lt(f.session.state.hand.size(), hand0, "Enter plays the card")
 	assert_lt(f.session.state.ram, ram0 + 1, "RAM is spent")
 	var spent: bool = f.session.state.ram < ram0 or f.session.state.hand.size() < hand0
 	assert_true(spent, "a play happened")

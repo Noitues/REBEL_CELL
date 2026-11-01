@@ -145,7 +145,7 @@ func test_number_key_highlights_its_card() -> void:
 	var f := page.fight
 	for slot in f.slot_kinds().size():
 		f.disarm()
-		f.press_slot(slot)
+		f.arm_card(slot)
 		await _frames(2)
 		for i in f.hand.get_child_count():
 			var b := f.hand.get_child(i) as Button
@@ -157,7 +157,7 @@ func test_number_key_highlights_its_card() -> void:
 func test_escape_puts_the_card_back_first() -> void:
 	var page := await _fight_page()
 	var f := page.fight
-	f.press_slot(0)
+	f.arm_card(0)
 	assert_true(f.armed >= 0 or f.slot_kinds()[0] == &"")
 	await _key(KEY_ESCAPE)
 	assert_eq(f.armed, -1, "Esc disarms")
@@ -247,18 +247,18 @@ func test_lethal_rows_end_on_zero() -> void:
 		assert_false((r as Button).text.contains("-> -"), "no HP below 0")
 
 
-## B6: Esc puts back a card that is ARMED. A number key pressed twice PLAYS the card (the second press), so the next Esc
-## has nothing to put back and opens the pause menu: the tester's "Esc with a card armed" was this case.
+## B6: Esc puts back a card that is ARMED. Arm + Enter PLAYS the card (F5: a second press of the number key puts it back
+## instead), so the next Esc has nothing to put back and opens the pause menu.
 func test_escape_after_a_double_press_is_the_pause_menu() -> void:
 	var page := await _fight_page()
 	var f := page.fight
-	f.press_slot(0)
+	f.arm_card(0)
 	if f.armed < 0:
 		pending("slot 0 empty")
 		return
 	var hand_before := f.session.state.hand.size()
-	f.press_slot(0)
-	assert_eq(f.armed, -1, "the second press played the card")
+	f.play_focused()
+	assert_eq(f.armed, -1, "Enter played the card")
 	assert_lt(f.session.state.hand.size(), hand_before, "so it left the hand")
 	await _key(KEY_ESCAPE)
 	assert_not_null(page._settings_panel, "nothing armed: Esc is the pause menu")

@@ -62,7 +62,8 @@ func test_clicking_a_site_on_the_map_selects_it_and_lists_its_actions_first() ->
 	var picked: Node = hq._panel.find_child("SelectedSite", true, false)
 	assert_not_null(picked, "the selected Site's card is shown")
 	var launch := hq._panel.find_child("Launch", true, false) as VerbSticker
-	assert_true(launch != null and launch.text == "JACK IN", "its launch action is right there (H21 #21: one name)")
+	# F5 (2026-11-01): the sticker prints its key, "JACK IN [J]".
+	assert_true(launch != null and launch.text.trim_suffix(" [J]") == "JACK IN", "its launch action is right there (H21 #21: one name)")
 
 
 func test_netrun_panels_are_zine_styled() -> void:

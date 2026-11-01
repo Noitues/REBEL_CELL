@@ -2468,6 +2468,16 @@ func take_rank_pick(operative_id: StringName, pick: StringName) -> void:
 	show_hq()
 
 
+## F5 (PB-V2-005 B8): the next number key (1-9) presses a hand card, printed on it; `group` counts the keys already given.
+func _key_next(group: Control, card: Control) -> void:
+	var n := 0
+	for k in group.get_children():
+		if k.has_meta(KeyBind.META):
+			n += 1
+	if n < 9:
+		KeyBind.attach(group, card, (KEY_1 + n) as Key)
+
+
 ## HQ-B: the crew as cards in roster order, the flatlined last (Q12); the runner's card is
 ## lifted; a card that can't run the selected Site is greyed with the rule's reason. A press
 ## picks the runner (VIEW LOADOUT and DAEMONS follow); a drag stations them on one of your
@@ -2526,6 +2536,8 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 		if op.alive:
 			drops.add_source(card, {"kind": "crew", "op": op.id, "motion": &"crew_assign", "prefer": where})  # a press picks the runner; a drag or the pick-up key carries
 		card.rest_tilt = CrewHandCard.rest_tilt_for(cards.get_child_count())
+		if op.alive:
+			_key_next(cards, card)
 		cards.add_child(card)
 		if op.alive and where != &"" and op.id == selected_operative:
 			var recall_chip := MenuChip.new(tr("RECALL"), site_name(where).to_upper())
@@ -2557,6 +2569,7 @@ func _fill_recover_cards(cards: HBoxContainer) -> void:
 		card.status_color = Palette.RESIST_GOLD
 		card.tooltip_text = UiTip.fold(tr(RECOVER_TIP) % [TextDb.t(cls, "display_name"), card.status])
 		card.pressed.connect(recruit.bind(cid))
+		_key_next(cards, card)
 		cards.add_child(card)
 
 
@@ -2603,6 +2616,7 @@ func _fill_market_hand(cards: HBoxContainer) -> void:
 		var ref: Array = [card]
 		card.pressed.connect(func() -> void: _market_buy(ref[0], pay, func() -> void: recruit(cid)))
 		drops.add_source(card, pay)
+		_key_next(recruits, card)
 		recruits.add_child(card)
 	var boosts := _market_group(cards, "Boosts", tr("NEXT RUN'S BOOSTS"))
 	for b in cfg.netrun_boosts:
@@ -2788,6 +2802,8 @@ func _verb_slot(site: SiteData, launchable: Array[SiteData], raid_mode: bool = f
 		sticker.tooltip_text = UiTip.fold(verb_tip(v, site))
 		sticker.pressed.connect(press_verb.bind(v, sid))
 	slot.add_child(sticker)
+	if verb == VERB_JACK_IN:
+		KeyBind.attach(slot, sticker, KEY_J)  # F5 (PB-V2-005 B8): JACK IN [J]
 	# Q11: the price in a gold tag under the sticker (bible 1.2: never on the sticker).
 	if int(v.get("price", -1)) >= 0:
 		var tag := PriceTag.new(tr(PRICE_WORDS) % int(v["price"]))
@@ -6852,6 +6868,7 @@ func show_raid_summary() -> void:
 	back.pressed.connect(_leave_raid_report)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_add_tip(side, back, tr("Back to the HQ."))
+	KeyBind.attach(side, back, KEY_B)  # F5 (PB-V2-005 B8): BACK TO THE GRID [B]
 	# M14 12Q-RAID: the war table is the page's visible height (below), not the column's: MAP KEY,
 	# pinned to its foot and the page's first focus, stays in view (at 2.0 the scroll followed it
 	# down the column's foot and put the paper's letterhead under the top bar).

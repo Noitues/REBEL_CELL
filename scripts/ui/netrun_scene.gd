@@ -2154,6 +2154,7 @@ func _show_street_map(s: NetrunSession) -> void:
 		win.body.add_child(ladder_key)
 	_route_confirm = _button(tr(ROUTE_CONFIRM_NONE), confirm_route_node)
 	_route_confirm.name = "RouteConfirm"
+	_route_confirm.set_meta(PlaytestBridge.META_LABEL, "Confirm route [Enter]")  # F5 B8: a fixed bridge id (the text names the room)
 	_route_confirm.disabled = true
 	win.body.add_child(_route_confirm)
 	var waves_box := waves_route_box(s)
@@ -3660,6 +3661,8 @@ func _build_reward_list(s: NetrunSession, ts: float, os: float) -> Control:
 		var index: int = i
 		row.pressed.connect(func() -> void: open_reward(index))
 		list.add_child(row)
+		if i < 9:
+			KeyBind.attach(list, row, (KEY_1 + i) as Key)  # F5: reward row i+1 has its number key
 		rise_rows.append(row)
 		if first == null:
 			first = row
@@ -3760,6 +3763,7 @@ func _show_reward_page(offer_i: int) -> void:
 		go_list.pressed.connect(func() -> void: proceed_rewards())
 		go_list.size_flags_horizontal = Control.SIZE_SHRINK_END
 		page.add_child(go_list)
+		KeyBind.attach(page, go_list, KEY_P)  # F5 (PB-V2-005 B8): PROCEED [P]
 		_set_panel(page, false)
 		return
 	# The loot sheet; beside it PAYOUT, a Firmware drop's terminal, the deck and Skip.
@@ -3861,6 +3865,8 @@ func _show_reward_page(offer_i: int) -> void:
 		if slot_option != null and res is FirmwareData:
 			_mark_socket_fits(sticker, slot_option, id)
 		stickers.add_child(sticker)
+		if i < 9:
+			KeyBind.attach(stickers, sticker, (KEY_1 + i) as Key)  # F5 (PB-V2-005 B8): loot pick i+1 has its number key
 	# The deck counter (a card goes there: "+1 = N" in pencil), then Skip as a sticker.
 	if offer["kind"] == "card":
 		# a small counter (round 31: DECK and the count on one line), no header strip
@@ -3928,6 +3934,9 @@ func _show_reward_page(offer_i: int) -> void:
 		back.tooltip_text = tr("Back to the rewards.")
 		back.pressed.connect(close_reward_row)
 		sheet.add_head_chip(back)
+		KeyBind.attach(page, back, KEY_B)
+	KeyBind.attach(page, skip, KEY_S)  # F5 (PB-V2-005 B8): SKIP [S], CONTINUE [C]
+	KeyBind.attach(page, go, KEY_C)
 	if side.get_child_count() == 0:
 		side.visible = false
 	_set_panel(page, false)
@@ -6137,6 +6146,7 @@ func _show_end() -> void:
 	back.pressed.connect(finish_run)
 	back.tooltip_text = UiTip.fold(tr("Back to HQ: the campaign, the City Grid and the crew."))
 	foot.add_child(back)
+	KeyBind.attach(foot, back, KEY_B)  # F5 (PB-V2-005 B8): BACK TO HQ [B]
 	# In the middle of the screen, the city round it (a page of windows, not a glass sheet);
 	# parity END-01: a lost run (FLATLINED, HOME FELL) greys the city behind it (the build's
 	# flatline context; a clean exit keeps its colour).

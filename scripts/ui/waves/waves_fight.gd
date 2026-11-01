@@ -44,6 +44,8 @@ var focus: int = -1
 var end_soak: PackedInt32Array = PackedInt32Array()
 ## S7: the keys that pick SET value 0 / 1 / 2 of config set_steps.
 const SET_KEYS: Array[int] = [KEY_Q, KEY_W, KEY_E]
+## F5 (PB-V2-005 B8): with a card armed, its target rows (a Twist's directions) take these keys, in row order; they play it.
+const CHIP_KEYS: Array[int] = [KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H, KEY_J, KEY_K, KEY_L]
 var end_set: int = -1
 ## V1k: the SET value under the pointer (-1 = printed, WavesStepStrip.NO_HOVER = none) and the landing line it shows.
 var _hover_set: int = WavesStepStrip.NO_HOVER
@@ -196,7 +198,7 @@ func _build() -> void:
 	add_child(row)
 	_end_btn = _button(row, tr("END TURN [Space]"), end_turn)
 	_undo_btn = _button(row, tr("UNDO [Z]"), undo)
-	_rewind_btn = _button(row, tr("REWIND"), rewind)
+	_rewind_btn = _button(row, tr("REWIND [Shift+Z]"), rewind)
 	_end_btn.mouse_entered.connect(func() -> void: _set_hover_action(_chosen_end()))
 	_end_btn.mouse_exited.connect(func() -> void: _set_hover_action(null))
 	motion = WavesMotion.new()
@@ -235,15 +237,58 @@ func slot_kinds() -> Array[StringName]:
 	return out
 
 
-## A number key (slot `index`, 0-based): ONLY arms the card (V1b, R9 B2). The same key again plays the armed card's
-## highlighted target; a card with no target arms too and plays on Enter or the second press. An empty slot does nothing.
+## A number key (slot `index`, 0-based): PLAYS that card at the mouse (F5, designer ruling 2026-11-01): one press, no arm step.
+## The target is what the cursor is over on the wheel (the same target a click on it picks). A card with no target plays at
+## once. With the cursor off every legal target nothing is played (the card flies to the cursor and back). An empty slot says so.
 func press_slot(index: int) -> void:
 	if session == null or session.is_over():
 		return
-	if index == armed and armed >= 0:
-		play_focused()
+	var slots := slot_kinds()
+	if index < 0 or index >= slots.size() or slots[index] == &"":
+		_say(tr("No card in slot %d.") % (index + 1))  # F5 (PB-V2-005 B9): a dead key says why
 		return
-	arm_card(index)
+	var acts := _plays_of(slots[index])
+	if acts.is_empty():
+		_say(tr("Not playable now."))
+		return
+	var a := _key_play_target(acts)
+	if a == null:
+		_key_miss(slots[index])  # designer 2026-11-01: no message; the card flies to the cursor and back
+		return
+	play(a)
+
+
+## F5: a number key with the cursor off every legal target: nothing is played; the card's picture flies from its slot to the
+## cursor and back (FlightFx; reduce effects and headless: no flight, the card stays in its slot).
+func _key_miss(kind: StringName) -> void:
+	var card := _card_button(kind)
+	if card == null or not card.is_inside_tree() or not Motion.live(&"waves_key_miss_out"):
+		return
+	var home := card.get_global_rect()
+	var cursor := get_global_mouse_position()
+	var back := func() -> void:
+		if is_instance_valid(card) and card.is_inside_tree():
+			FlightFx.fly_node(self, FlightFx.picture_of(card), Rect2(cursor - home.size * 0.5, home.size), home.get_center(), &"waves_key_miss_back")
+	FlightFx.fly(self, card, cursor, &"waves_key_miss_out", "", 0.0, Rect2(), back)
+
+
+## The play a number key would make now (null: none), for the hover preview and the tests.
+func key_play_preview(index: int) -> WavesAction:
+	var slots := slot_kinds()
+	if session == null or index < 0 or index >= slots.size() or slots[index] == &"":
+		return null
+	return _key_play_target(_plays_of(slots[index]))
+
+
+func _key_play_target(acts: Array[WavesAction]) -> WavesAction:
+	if acts.is_empty():
+		return null
+	var d := rules.card(acts[0].card)
+	if d.effect == WavesCardData.Effect.TURN or d.effect == WavesCardData.Effect.BUG:
+		return acts[0]
+	if spinner == null or not Rect2(Vector2.ZERO, spinner.size).has_point(spinner.get_local_mouse_position()):
+		return null
+	return _action_in(acts, spinner.hit_test(spinner.get_local_mouse_position()))
 
 
 ## A mouse click on a hand card: arms it, or puts it back when it is armed already.
@@ -257,7 +302,10 @@ func click_slot(index: int) -> void:
 ## Arms the card in slot `index` and highlights its first target; nothing is played.
 func arm_card(index: int) -> void:
 	var slots := slot_kinds() if session != null else []
-	if session == null or session.is_over() or index < 0 or index >= slots.size() or slots[index] == &"":
+	if session == null or session.is_over():
+		return
+	if index < 0 or index >= slots.size() or slots[index] == &"":
+		_say(tr("No card in slot %d.") % (index + 1))  # F5 (PB-V2-005 B9): a dead key says why
 		return
 	var kind: StringName = slots[index]
 	var acts: Array[WavesAction] = []
@@ -408,18 +456,39 @@ func every_end_loses() -> bool:
 	return true
 
 
+## Shows `text` in the readout (a key that did nothing says why; F5, PB-V2-005 B9).
+func _say(text: String) -> void:
+	_inspect_text = text
+	refresh()
+
+
+## Why UNDO / REWIND is greyed ("" when it is not).
+func rewind_blocked_reason() -> String:
+	if session == null:
+		return ""
+	if session.is_over():
+		return tr("The fight is over.")
+	if not session.can_rewind() or session.turn_actions().is_empty():
+		return tr("Nothing to take back: you have played no card this turn.")
+	return ""
+
+
 ## Undoes the last play this turn (Z).
 func undo() -> void:
-	if session != null and session.can_rewind():
+	if session != null and session.can_rewind() and not session.turn_actions().is_empty():
 		session.undo()
 		_after_rewind()
+	elif session != null:
+		_say(rewind_blocked_reason())
 
 
 ## Rewinds to the turn's draw (Shift+Z, Backspace); never past it.
 func rewind() -> void:
-	if session != null and session.can_rewind():
+	if session != null and session.can_rewind() and not session.turn_actions().is_empty():
 		session.rewind()
 		_after_rewind()
+	elif session != null:
+		_say(rewind_blocked_reason())
 
 
 func _after_rewind() -> void:
@@ -481,6 +550,8 @@ func _handle_key(event: InputEvent) -> bool:
 	var set_index := SET_KEYS.find(k)
 	if event.shift_pressed and k >= KEY_1 and k < KEY_1 + session.state.tower.size():
 		_toggle_soak(k - KEY_1)  # S7 (coordinator call): Shift+1..6 toggles soak on tower slice 1..6
+	elif armed >= 0 and not event.shift_pressed and CHIP_KEYS.find(k) >= 0 and CHIP_KEYS.find(k) < armed_actions.size():
+		click_chip(CHIP_KEYS.find(k))  # F5: the row's printed key plays that target
 	elif set_index >= 0:
 		key_set(set_index)  # S7: Q / W / E set next turn's step
 	elif k >= KEY_1 and k <= KEY_9:
@@ -648,7 +719,12 @@ func _toggle_soak(slice_index: int) -> void:
 func _action_for_hit(hit: Dictionary) -> WavesAction:
 	if armed < 0:
 		return null
-	for a in armed_actions:
+	return _action_in(armed_actions, hit)
+
+
+## The play of `acts` that the wheel hit `hit` aims at (null when none).
+func _action_in(acts: Array[WavesAction], hit: Dictionary) -> WavesAction:
+	for a in acts:
 		var d := rules.card(a.card)
 		match d.effect:
 			WavesCardData.Effect.STRIKE, WavesCardData.Effect.TRIGGER, WavesCardData.Effect.PULL, \
@@ -766,11 +842,7 @@ func refresh() -> void:
 	_rewind_btn.disabled = _undo_btn.disabled
 	_end_btn.disabled = session.is_over()
 	# F3 (PB-V2-004 C5): a greyed UNDO / REWIND says why.
-	var why := ""
-	if session.is_over():
-		why = tr("The fight is over.")
-	elif _undo_btn.disabled:
-		why = tr("Nothing to take back: you have played no card this turn.")
+	var why := rewind_blocked_reason()
 	_undo_btn.tooltip_text = why
 	_rewind_btn.tooltip_text = why
 	# F3 (PB-V2-004 C4): the first END TURN on a losing turn asks; the button itself says it is waiting for the second press.
@@ -825,7 +897,7 @@ func _rebuild_targets() -> void:
 		for i in armed_actions.size():
 			var a := armed_actions[i]
 			var b := Button.new()
-			b.text = "%d  %s" % [i + 1, names[i]]
+			b.text = "%s  %s" % [chip_key_label(i), names[i]] # F5 (B8): the printed key works (the numbers are the cards')
 			b.toggle_mode = true
 			b.focus_mode = Control.FOCUS_NONE
 			b.pressed.connect(func() -> void: click_chip(i))
@@ -838,6 +910,11 @@ func _rebuild_targets() -> void:
 			_targets_box.add_child(b)
 	for i in _targets_box.get_child_count():
 		(_targets_box.get_child(i) as Button).set_pressed_no_signal(i == focus)
+
+
+## Row `i`'s key as printed on it: "[A]" (rows past the ninth have none).
+static func chip_key_label(i: int) -> String:
+	return "[%s]" % OS.get_keycode_string(CHIP_KEYS[i]) if i < CHIP_KEYS.size() else ""
 
 
 ## The armed card's target chips, named by position and kind and never by raw id; twins are told apart (R9 B2).

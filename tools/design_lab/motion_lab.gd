@@ -177,6 +177,7 @@ const DEMOS := {
 	&"waves_replay_budget": ["waves", "end"], &"waves_wave_enter": ["waves", "end"], &"waves_hp_beat": ["waves", "result"],
 	&"waves_hurt": ["waves", "result"],&"waves_turn_lead": ["waves", "turn"], &"waves_turn_ghost": ["waves", "turn"],
 	&"waves_guard": ["waves", "brace"],
+	&"waves_key_miss_out": ["waves", "keymiss"], &"waves_key_miss_back": ["waves", "keymiss"],
 }
 ## MO1: the Waves demos' fights (seeds tried for a hand that holds the card), the END TURN demo's fight, and the turns a
 ## lost fight's demo may take.
@@ -569,6 +570,15 @@ func _play_waves(what: String) -> float:
 	add_child(_screen_host)
 	var f := WavesFight.new()
 	_screen_host.add_child(f)
+	if what == "keymiss":
+		# F5: a number key with the cursor off every target: the card flies to the cursor and back (nothing is played).
+		f.start_fight(&"router", true, WavesRules.load_default().class_data.run_hp, 1)
+		for i in f.slot_kinds().size():
+			var kind: StringName = f.slot_kinds()[i]
+			if kind != &"" and not f._plays_of(kind).is_empty():
+				f._key_miss(kind)
+				return Motion.seconds(&"waves_key_miss_out") + Motion.seconds(&"waves_key_miss_back")
+		return 0.0
 	var effects := {"strike": [WavesCardData.Effect.STRIKE], "turn": [WavesCardData.Effect.TURN],
 		"twist": [WavesCardData.Effect.TWIST], "slide": [WavesCardData.Effect.PULL, WavesCardData.Effect.SHOVE],
 		"brace": [WavesCardData.Effect.BRACE]}

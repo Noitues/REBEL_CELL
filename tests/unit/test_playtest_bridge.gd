@@ -13,6 +13,11 @@ var _gut_layer: CanvasLayer
 var _gut_layer_was: bool = true
 
 
+func before_all() -> void:
+	# A leftover Waves fight scene from an earlier script covers the bridge's controls (ORDER-DEPENDENT, 2026-11-01).
+	await StrayScene.clear(get_tree())
+
+
 func before_each() -> void:
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_playtest_bridge"
