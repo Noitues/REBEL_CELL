@@ -49,8 +49,23 @@ Branch `game-v2` only; `main` untouched except mailbox B-084; nothing pushed. Ev
   still shows nothing.
 
 ## Not done / not verified
-- **B1 is not solved.** PB-V2-005 on the final head still reads the preview as contradicting the result. F4 (branch
-  `v2-f4`, unmerged) maps each tester claim to the screen text and what landed. Merge it only after you look.
+- **B1: F4 done on branch `v2-f4` (95e5a6ae), not merged — your look first.** F4 found no numbers mismatch: the
+  preview equals the result. The claims were wording or misreads, plus two real display defects:
+  - **Defeat bar:** after a lethal END TURN it read "RUN HP -3 TURN 4". It now clamps at 0 and shows the played turn.
+  - **Overkill:** losses read "-13" with 1 HP left. They are now capped at the HP there was.
+
+  **Rows** now read one path: "END TURN after this: HP 19 -> 6 (-13)", then "next turn: HP 6 -> 2". The old
+  "HP n (now n) / total / path" triple is gone.
+
+  **Card readouts** add "this play HP a -> b" when a card itself costs HP. That cost was why one tester saw "-1"
+  while losing 4.
+
+  **B6 and B10** are not bugs. B6: a second press of the same number key PLAYS the card, so nothing was armed at Esc.
+  B10: the no-soak row is in the list but scrolled away.
+
+  **Checks:** precommit passed, 0 dead clicks, no capture.
+
+  **Your call:** testers expect a second number press to toggle the card the way a click does.
 - PB-V2-005's next-batch advice: an expert tester told to align for Perfects, a bug-hunt tester for B1 and
   Quit/Continue mid-fight, keep the motion tester, hold the raid tester until testers survive past L3.
 - **F3 open items:** END TURN's "outer arc jump" at about 1.4-1.7 s (the next wave slides in while the ring steps; a
