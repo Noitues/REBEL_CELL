@@ -104,9 +104,9 @@ func bar_parts() -> PackedStringArray:
 	if not held.get("frozen", false):
 		match s.status():
 			WavesResolver.Status.WIN:
-				status = tr("WON") + "  *" + str(s.stars())
+				status = tr("FIGHT WON") + "  *" + str(s.stars())
 			WavesResolver.Status.LOSE:
-				status = tr("LOST")
+				status = tr("FIGHT LOST")
 	var hp := st.run_hp if _shown_hp < 0 else _shown_hp
 	return PackedStringArray(["%s %d/%d" % [tr("RAM"), int(held.get("ram", st.ram)), s.rules.class_data.ram_per_turn],
 		"%s %d" % [tr("RUN HP"), int(held.get("hp", hp))], "%s %d" % [tr("TURN"), int(held.get("turn", st.turn))], status])

@@ -313,7 +313,8 @@ func _marked_invoke(c: Control) -> Callable:
 
 ## Runs action `id` the way a click would and says what happened: {ok, reacted, blocked_reason, id}.
 ## `ok` = the control was invoked; `reacted` = the screen's text/state changed or the control's own feedback fired.
-func invoke(id: String) -> Dictionary:
+## `settle` false (op do_now, the motion tester) answers on the next frame: the caller's frame burst then starts with the motion.
+func invoke(id: String, settle: bool = true) -> Dictionary:
 	var rows := scan()
 	if not _live.has(id):
 		return {"ok": false, "reacted": false, "blocked_reason": "no such action on this screen", "id": id}
@@ -327,6 +328,9 @@ func invoke(id: String) -> Dictionary:
 	var sig0 := _screen_sig
 	var rows0 := _rows_sig(rows)
 	inv.call()
+	if not settle:
+		await get_tree().process_frame
+		return {"ok": true, "reacted": true, "blocked_reason": "", "id": id}
 	var t0 := Time.get_ticks_msec()
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
@@ -407,8 +411,8 @@ func _write_if_changed() -> void:
 func _run_command(cmd: Dictionary) -> void:
 	var op := String(cmd.get("op", "scan"))
 	var res: Dictionary = {"seq": int(cmd["seq"]), "ok": true, "reacted": false, "blocked_reason": "", "id": String(cmd.get("id", ""))}
-	if op == "do":
-		res = await invoke(String(cmd.get("id", "")))
+	if op == "do" or op == "do_now":
+		res = await invoke(String(cmd.get("id", "")), op == "do")
 		res["seq"] = int(cmd["seq"])
 	elif op == "reset" and reset_hook.is_valid():
 		await reset_hook.call()

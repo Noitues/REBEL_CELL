@@ -130,6 +130,10 @@ func test_the_bridge_end_turn_goes_through_the_same_ask() -> void:
 	assert_true(res["ok"])
 	assert_false(f.session.is_over(), "the bridge's first END TURN only asks, like a click")
 	assert_true(f._lethal_label.visible)
+	# F3 (C4): the asking button is re-labelled CONFIRM, so its id changes: a tester reads the list again, as after any press.
+	for r in bridge.scan():
+		if String(r["kind"]) == "button" and String(r["label"]).containsn("CONFIRM"):
+			end_id = String(r["id"])
 	var res2: Dictionary = await bridge.invoke(end_id)
 	assert_true(res2["ok"])
 	assert_true(f.session.is_over(), "its second takes the loss")

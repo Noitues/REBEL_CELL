@@ -3863,3 +3863,8 @@ Mainframe: spend Cycles,Mainframe: spend Cycles
 "NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).","NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s)."
 "Orange outline: open now (pick it on the map). Every other room opens only from the room before it.","Orange outline: open now (pick it on the map). Every other room opens only from the room before it."
 JACKING IN...,JACKING IN...
+CONFIRM: LOSE THE FIGHT [Space],CONFIRM: LOSE THE FIGHT [Space]
+FIGHT LOST,FIGHT LOST
+Nothing to take back: you have played no card this turn.,Nothing to take back: you have played no card this turn.
+Run HP %d -> %d after the fight's rewards.,Run HP %d -> %d after the fight's rewards.
+The fight is over.,The fight is over.
