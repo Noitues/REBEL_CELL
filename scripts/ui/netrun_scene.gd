@@ -7042,6 +7042,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		confirm_route_node()
 		get_viewport().set_input_as_handled()
 		return
+	# F2 B12: an event's choices carry numbered stickers; their number keys take them (the Wellness Kiosk had no key to go on with).
+	if RunManager.netrun != null and RunManager.netrun.run.phase == RunState.Phase.EVENT and _panel != null and is_instance_valid(_panel) \
+			and not _modal_open() and not _travelling:
+		for i in mini(9, RunManager.netrun.current_event().choices.size()):
+			if event.is_action_pressed("card_%d" % (i + 1)):
+				var pick := _panel.find_child("Choice%d" % (i + 1), true, false) as Button
+				if pick != null and pick.is_visible_in_tree() and not pick.disabled:
+					_press_choice(i)
+					get_viewport().set_input_as_handled()
+					return
 	if map_view != null and is_instance_valid(map_view) and RunManager.netrun != null and RunManager.netrun.run.phase == RunState.Phase.MAP:
 		var available := RunManager.netrun.available_nodes()
 		for i in mini(9, available.size()):

@@ -575,7 +575,7 @@ func slot_summary(slot: String) -> Dictionary:
 		return {}
 	var outcome := int(c.get("outcome", 0))
 	return {"corporation": String(data.get("corporation_id", "")), "heat": int(c.get("heat", 0)), "ice": int(c.get("ice_level", 0)),
-		"runs": int(c.get("runs_completed", 0)), "state": state_word(outcome),
+		"runs": int(c.get("runs_completed", 0)), "started": int(c.get("runs_started", 0)), "state": state_word(outcome),
 		"in_run": not data.get("run", {}).is_empty(), "saved_at": float(data.get("saved_at", 0.0)),
 		"old_version": CampaignState.is_old_version(c)}
 

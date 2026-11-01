@@ -3862,3 +3862,4 @@ Mainframe: spend Cycles,Mainframe: spend Cycles
 "ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).","ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s)."
 "NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).","NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s)."
 "Orange outline: open now (pick it on the map). Every other room opens only from the room before it.","Orange outline: open now (pick it on the map). Every other room opens only from the room before it."
+JACKING IN...,JACKING IN...
