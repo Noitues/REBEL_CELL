@@ -11,6 +11,8 @@ extends Control
 signal node_hovered(id: String)
 ## An option was selected (click or number key).
 signal node_selected(id: String)
+## A room that is not an option was clicked (the host says why it cannot be picked).
+signal node_blocked(id: String)
 ## The selected option was confirmed (Enter, the confirm button of the host, `confirm()`).
 signal node_confirmed(id: String)
 ## Esc with nothing left to back out of: the host opens the pause menu.
@@ -404,6 +406,8 @@ func _on_hit_input(ev: InputEvent) -> void:
 			if id != "":
 				if (_state["options"] as Array).has(id):
 					select(id)
+				else:
+					node_blocked.emit(id)
 				accept_event()
 
 

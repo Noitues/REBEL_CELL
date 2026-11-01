@@ -18,6 +18,8 @@ const HEAD_PX := 12
 ## The flag on an Adjuster room: its size (px) and its word.
 const FLAG := Vector2(34.0, 13.0)
 const FLAG_WORD := "ADJ" # TR
+## F2 C2: what the shading means (the same rule the street map applies: only a room linked from the current one can be picked).
+const OPEN_NOTE := "Orange outline: open now (pick it on the map). Every other room opens only from the room before it." # TR
 
 var data: Dictionary = {}
 var window: TerminalWindow
@@ -55,6 +57,15 @@ func _ready() -> void:
 	lineup_label.add_theme_font_override("font", Palette.mono())
 	lineup_label.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	window.body.add_child(lineup_label)
+	var note := Label.new()
+	note.name = "OpenNote"
+	note.text = tr(OPEN_NOTE)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD
+	note.custom_minimum_size.x = canvas.custom_minimum_size.x
+	note.add_theme_font_override("font", Palette.mono())
+	note.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	note.add_theme_color_override("font_color", Palette.TEXT_MID)
+	window.body.add_child(note)
 	close_button = Button.new()
 	close_button.name = "CloseOverview"
 	close_button.text = tr("CLOSE [Z]")

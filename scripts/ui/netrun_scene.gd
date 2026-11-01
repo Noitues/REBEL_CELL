@@ -2206,7 +2206,9 @@ func _show_street_map(s: NetrunSession) -> void:
 		_sync_bloom()
 		street_view.node_hovered.connect(func(id: String) -> void:
 			if id != "":
-				show_node_panel(StringName(id)))
+				show_node_panel(StringName(id))
+			route_hint(id))
+		street_view.node_blocked.connect(route_hint)
 		street_view.node_selected.connect(func(id: String) -> void: select_route_node(StringName(id)))
 		street_view.node_confirmed.connect(func(id: String) -> void:
 			_route_selected = StringName(id)
@@ -2233,6 +2235,36 @@ func _show_street_map(s: NetrunSession) -> void:
 	show_node_panel(StringName(options[0]) if not options.is_empty() else &"")
 	AudioDirector.prewarm_music(["combat", "boss", "raid"], RunManager.campaign.corporation_id)
 	_prebake_backdrops.call_deferred()
+
+
+const BLOCKED_HERE := "YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s)." # TR
+const BLOCKED_DONE := "ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s)." # TR
+const BLOCKED_UNLINKED := "NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s)." # TR
+
+
+## F2 B3 / C2: why street room `id` cannot be picked ("" when it can, or for no room): the current room, a cleared one, or one
+## the current room does not link to. Words only; the rules stay `available_nodes`.
+func route_blocked_reason(id: String) -> String:
+	var s := RunManager.netrun
+	if s == null or id == "" or s.run.phase != RunState.Phase.MAP:
+		return ""
+	var open := s.available_nodes()
+	if open.is_empty() or open.has(StringName(id)):
+		return ""
+	var keys := "1" if open.size() == 1 else "1-%d" % mini(open.size(), 9)
+	if id == String(s.run.current_node_id):
+		return tr(BLOCKED_HERE) % keys
+	if s.run.visited.has(StringName(id)):
+		return tr(BLOCKED_DONE) % keys
+	return tr(BLOCKED_UNLINKED) % keys
+
+
+## F2 B3 / C2: the ROUTE window's prompt line says why a hovered or clicked room is not pickable; any other room (or none) restores it.
+func route_hint(id: String) -> void:
+	if _route_prompt == null or not is_instance_valid(_route_prompt):
+		return
+	var why := route_blocked_reason(id)
+	_route_prompt.text = why if why != "" else tr(STREET_PROMPT)
 
 
 const LADDER_KEY := "UP: same tower, next rung.  ACROSS (a raised arc): the other tower's next rung, at extra Bloom pace (free with the Breach key)." # TR
