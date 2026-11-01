@@ -1536,7 +1536,7 @@ extends Resource
 ## Storefront band: bay width range (BU), pilaster (BU), fascia height (BU), neon bay share, lantern share, door share.
 @export var zr_bay_w: Vector2 = Vector2(1.8, 2.6)
 @export var zr_pilaster_bu: float = 0.15
-@export var zr_fascia_h: float = 0.6
+@export var zr_fascia_h: float = 1.2
 @export var zr_door_share: float = 0.33
 @export var zr_open_share: float = 0.25
 @export var zr_lantern_share: float = 0.2
@@ -1557,7 +1557,7 @@ extends Resource
 @export var zr_gutter_bu: Vector2 = Vector2(0.3, 0.3)
 @export var zr_fade_road: Vector2 = Vector2(14.0, 28.0)
 @export var zr_refl_scale: float = 0.25
-@export var zr_refl_gain: float = 2.6
+@export var zr_refl_gain: float = 1.6
 @export var zr_refl_smear: float = 3.0
 ## The mirror camera's far plane as a share of the eye distance (the reflection of what lies far behind the frontage is lost in the fog anyway).
 @export var zr_refl_far_k: float = 1.9
@@ -1649,10 +1649,10 @@ extends Resource
 ## Brightness: the storefront band gain (x the shop window gains) and the wet reflection gain over the road, the pavement spill gain, the lamp pool gain and radius (BU), the ground mist
 ## (height BU, alpha, colour) and the car lights (corp-colour traffic: head = lerp(corp, white, zr_car_head_white), tail = corp at value zr_car_tail_v).
 @export var zr_band_gain: float = 3.0
-@export var zr_pool_gain: float = 2.6
+@export var zr_pool_gain: float = 1.3
 @export var zr_pool_r_bu: float = 2.6
 @export var zr_mist_h_bu: float = 2.0
-@export var zr_mist_alpha: float = 0.14
+@export var zr_mist_alpha: float = 0.1
 @export var zr_mist_color: Color = Color(0.42, 0.16, 0.5)
 @export var zr_car_count: int = 260
 @export var zr_car_head_white: float = 0.6
@@ -1672,6 +1672,31 @@ extends Resource
 @export var zr_tier_roof_size: Vector2 = Vector2(3.5, 1.2)
 @export var zr_tier_blade_size: Vector2 = Vector2(0.55, 2.6)
 @export var zr_tier_panel_size: Vector2 = Vector2(2.4, 0.9)
+## Round 6 shop band layout (street camera): the brightest horizontal moves UP from the window bottoms / base props / kerb to the fascia sign row. Window glow gradient (bottom, top share of the
+## lit colour; round 5 was 1.0 / 0.4), goods share, fascia gain multiplier (sign faces, tube frames), pavement spill and kerb multipliers, the ground floor height (BU).
+## The staged street hides the r43 street cars (toy boxes on the kerb; the car streaks replace them).
+@export var zr_stage_hide_cars: bool = true
+## The facade foot (under zr_body_dim_h.x over the base) keeps this share of its albedo (a) and lit emission (e) in the street; 1 = round 5.
+@export var zr_base_dim_a: float = 0.5
+@export var zr_base_dim_e: float = 0.4
+@export var zr_win_bot: float = 0.1
+@export var zr_win_top: float = 0.3
+@export var zr_goods_k: float = 0.3
+@export var zr_fascia_gain: float = 3.0
+@export var zr_spill_k: float = 0.3
+@export var zr_kerb_k: float = 0.3
+@export var zr_shop_h_bu: float = 2.4
+## Round 6 far towers: in the staged street the near-black plum / dim rule (zr_far_dim) and the tower fade (zr_far_tf) also apply to the far, low-ppb towers, which the facade fade left in their
+## blue city look. Weights at a fragment whose facade fade is 0 (the shader takes max(fade, weight)).
+@export var zr_far_dim: float = 0.4
+@export var zr_far_tf: float = 0.0
+## Round 6 city-view highlight of the target street (CityZoomTarget), only when a target is set on the zoom node (`CityZoomStreet.set_target`): outline width (px, minimum), fill gain, colour gain,
+## beam height (BU), the focus ppb range over which it fades out (the District band start).
+@export var zr_hl_line_px: float = 3.0
+@export var zr_hl_fill: float = 0.35
+@export var zr_hl_gain: float = 2.2
+@export var zr_hl_beam_bu: float = 60.0
+@export var zr_hl_fade: Vector2 = Vector2(8.0, 16.0)
 ## Deterministic capture (`CityView3D.zr_freeze`): the motion clock, rain, traffic and the post time stand still so two renders of one pose are bit-identical.
 @export var zr_freeze: bool = false
 

@@ -766,16 +766,21 @@ void fragment() {
 		float pf = clamp(1.0 - length(v_world - hq_pool.xyz) / hq_pool.w, 0.0, 1.0);
 		em += hq_pool_col * pf * pf * look_blend;
 	}
-	if (zr_tf.w > 0.5 && zrf > 0.0 && persp) {
+	float zr_fd = max(zrf, zr_far.x * zr_on);  // round 6: the far, low-ppb towers join the plum / dim rule in the staged street (zr_far is 0 elsewhere)
+	float zr_ft = max(zrf, zr_far.y * zr_on);
+	if (zr_tf.w > 0.5 && zr_fd > 0.0 && persp) {
 		// the body above the storefront zone sits darker than the band (the plate: the band is 2.5x the facade): base and lit emission scale by zr_dim (x base, y emission)
-		float dimk = smoothstep(zr_dim_h.x, zr_dim_h.y, zl) * zrf;
+		float dimk = smoothstep(zr_dim_h.x, zr_dim_h.y, zl) * zr_fd;
+		float lowk = (1.0 - smoothstep(zr_dim_h.x, zr_dim_h.y, zl)) * zr_fd;  // round 6: the foot of the facade (under the shop band) dims too, so the sign row is the brightest
+		base *= mix(1.0, zr_base_dim.x, lowk);
+		em *= mix(1.0, zr_base_dim.y, lowk);
 		base = mix(base, zr_plum.rgb, zr_plum.a * dimk);
 		base *= mix(1.0, zr_dim.x, dimk);
 		em *= mix(1.0, zr_dim.y, dimk);
 		// Round 2 tower fade: the upper shaft of a tall tower and whole distant towers sit behind as dark, fogged silhouettes (sparse lit windows, crown accents kept).
 		float tfh = smoothstep(zr_tf_h.x, zr_tf_h.y, zl);
 		float tfd = smoothstep(zr_tf_d.x, zr_tf_d.y, view_d) * smoothstep(zr_tf_h.x, zr_tf_h.y, v_h);
-		float tf = zr_tf.x * clamp(max(tfh, tfd), 0.0, 1.0) * zrf;
+		float tf = zr_tf.x * clamp(max(tfh, tfd), 0.0, 1.0) * zr_ft;
 		float crown = (roof || (v_h - zl) < zr_tf.z) ? 1.0 : 0.0;
 		base = mix(base, zr_tf_col, tf);
 		em *= mix(1.0, zr_tf.y, tf * (1.0 - crown));

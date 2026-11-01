@@ -171,7 +171,7 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 	var du := CityZoomPlan._du(w)
 	var nv := CityZoomPlan._nv(w)
 	var kind := CityZoomPlan.wall_kind(cfg, key, e)
-	var fh := 2.4  # the ground floor (4.8 m)
+	var fh := cfg.zr_shop_h_bu  # the ground floor (4.8 m)
 	var widths := bay_widths(cfg, key, e, lw)
 	var u := 0.0
 	var wall_hue := bay_hue(cfg, key, e, 0)
@@ -204,7 +204,8 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 		else:
 			var glow := cfg.zr_gain_window * cfg.zr_band_gain * (1.25 if neon else 0.85)
 			var lit := _em(shop_c, glow)
-			var dim := lit * 0.4
+			var dim := lit * cfg.zr_win_top
+			var lit_b := lit * cfg.zr_win_bot
 			var wu0 := u0 + 0.08
 			var wu1 := u1 - 0.08
 			if door:
@@ -215,7 +216,7 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 				_q(out, o, du, Vector3.UP, nv, 2, wu0, wu0 + 0.05, 0.0, 1.05, fr, fr, CityZoomPlan.Cls.STORE, own)
 				_q(out, o, du, Vector3.UP, nv, 2, wu0 + dw - 0.05, wu0 + dw, 0.0, 1.05, fr, fr, CityZoomPlan.Cls.STORE, own)
 				wu0 += dw + 0.06
-			_q(out, o, du, Vector3.UP, nv, 1, wu0, wu1, 0.28, fh - 0.5, lit, dim, CityZoomPlan.Cls.STORE, own)
+			_q(out, o, du, Vector3.UP, nv, 1, wu0, wu1, 0.28, fh - 0.5, lit_b, dim, CityZoomPlan.Cls.STORE, own)
 			# goods: two shelves with blocks; mullion
 			var alt: Color = CityZoomPlan.SHOP_HUES[int(CityMeshKit.hash01(key, SALT + 22, e * 64 + i) * 6.0) % 6]
 			for sh in 2:
@@ -225,7 +226,7 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 				for g in gcount:
 					var gu := wu0 + 0.08 + (float(g) + CityMeshKit.hash01(key, SALT + 23, e * 4096 + i * 64 + sh * 16 + g) * 0.4) * (wu1 - wu0 - 0.2) / float(gcount)
 					var gh := 0.12 + CityMeshKit.hash01(key, SALT + 24, e * 4096 + i * 64 + sh * 16 + g) * 0.22
-					_q(out, o, du, Vector3.UP, nv, 3, gu, gu + 0.14, v + 0.05, v + 0.05 + gh, _em(alt, glow * 0.8), _em(alt, glow * 0.6), CityZoomPlan.Cls.STORE, own)
+					_q(out, o, du, Vector3.UP, nv, 3, gu, gu + 0.14, v + 0.05, v + 0.05 + gh, _em(alt, glow * 0.8 * cfg.zr_goods_k), _em(alt, glow * 0.6 * cfg.zr_goods_k), CityZoomPlan.Cls.STORE, own)
 			var mid := (wu0 + wu1) * 0.5
 			_q(out, o, du, Vector3.UP, nv, 3, mid - 0.025, mid + 0.025, 0.28, fh - 0.5, back, back, CityZoomPlan.Cls.STORE, own)
 			# awning on half the bays, two-tone and slanted (neon rim on neon buildings)
@@ -253,7 +254,7 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 			need = text_width(txt, cell)
 		# below the minimum text height in pixels the letters fall back to one glyph bar (a sign never shows unreadable specks)
 		var bars := 5.0 * cell * ppb < cfg.zr_text_min_px
-		var fc := _em(hue, cfg.zr_gain_neon)
+		var fc := _em(hue, cfg.zr_gain_neon * cfg.zr_fascia_gain)
 		if neon:
 			var board := Color(0.02, 0.015, 0.04)
 			_q(out, o, du, Vector3.UP, nv, 5, u0, u1, v0, v1, board, board, CityZoomPlan.Cls.STORE, own)
@@ -264,7 +265,7 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 			for r: Vector4 in _text_or_bar(txt, cell, (u0 + u1) * 0.5 - need * 0.5, tv0, need, bars):
 				_q(out, o, du, Vector3.UP, nv, 7, r.x, r.y, r.z, r.w, tc, tc, TEXT_CLS, own)
 		else:
-			var face := _em(hue, cfg.zr_gain_box)
+			var face := _em(hue, cfg.zr_gain_box * cfg.zr_fascia_gain)
 			_q(out, o, du, Vector3.UP, nv, 5, u0, u1, v0, v1, face, face * 0.8, CityZoomPlan.Cls.STORE, own)
 			var tcol := Color(0.03, 0.02, 0.05)
 			for r: Vector4 in _text_or_bar(txt, cell, (u0 + u1) * 0.5 - need * 0.5, tv0, need, bars):
@@ -285,14 +286,14 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 	var gut := Color(0.02, 0.016, 0.035)
 	_q(out, po, du, nv, Vector3.UP, 0, 0.0, lw, 0.0, pw, slab, slab * 0.8, CityZoomPlan.Cls.PROPS, own)
 	_q(out, po + Vector3.UP * 0.004, du, nv, Vector3.UP, 0, 0.0, lw, pw, pw + 0.18, gut, gut, CityZoomPlan.Cls.PROPS, own)
-	var kc := cfg.zl_kerb_color * 1.4
+	var kc := cfg.zl_kerb_color * 1.4 * cfg.zr_kerb_k
 	_q(out, po + Vector3.UP * 0.008, du, nv, Vector3.UP, 0, 0.0, lw, pw - 0.06, pw + 0.0, kc, kc, CityZoomPlan.Cls.PROPS, own)
 	# a lit shop spill on the pavement in front of lit bays
 	if kind == CityZoomPlan.Wall.SHOP:
 		var uu := 0.0
 		for i in widths.size():
 			var bw2 := widths[i]
-			var sc := _em(CityZoomPlan.shop_hue(key, e, i), 0.22 if neon else 0.12)
+			var sc := _em(CityZoomPlan.shop_hue(key, e, i), (0.22 if neon else 0.12) * cfg.zr_spill_k)
 			var sq := CityZoomPlan._rect_q(po + Vector3.UP * 0.012, du, nv, uu + 0.2, uu + bw2 - 0.2, 0.0, pw, sc, Color(0, 0, 0, 1), CityZoomPlan.Cls.WET, own)
 			sq["mode"] = 2
 			out.append(sq)
@@ -312,7 +313,7 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 	var nv := CityZoomPlan._nv(w)
 	var hue := bay_hue(cfg, key, e, 1)
 	var gain := cfg.zr_gain_neon if neon else cfg.zr_gain_neon * cfg.zr_lit_box_k
-	var fh := 2.4
+	var fh := cfg.zr_shop_h_bu
 	# T3 blade: a vertical board near one end of the wall, floors 2-8
 	if lw > 2.0 and h > 8.0 and CityMeshKit.hash01(key, SALT + 40, e) < cfg.zr_tier_blade_share and int(counts["blade"]) < int(cfg.zr_sign_caps.y):
 		var bu := lerpf(0.8, maxf(lw - 0.8 - cfg.zr_tier_blade_size.x, 0.8), CityMeshKit.hash01(key, SALT + 41, e))

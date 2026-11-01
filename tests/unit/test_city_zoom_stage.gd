@@ -137,3 +137,53 @@ func test_the_dolly_heading_changes_smoothly_by_the_shortest_arc() -> void:
 	assert_lt(absf(total), 180.0, "the whole dolly turns by the shortest arc")
 	assert_almost_eq(total, CityZoomTarget.yaw_step(poses[0].yaw_deg, poses[poses.size() - 1].yaw_deg), 0.5, "monotone: no overshoot")
 	assert_almost_eq(poses[poses.size() - 1].yaw_deg, 90.0, 0.01, "it ends looking N")
+
+
+## Round 6: the shop band's brightest horizontal is the fascia sign row, not the window bottoms (area-weighted emission of the storefront quads by height).
+func _band_light(quads: Array[Dictionary], y0: float, y1: float) -> float:
+	var sum := 0.0
+	for q: Dictionary in quads:
+		if int(q["cls"]) != CityZoomPlan.Cls.STORE and int(q["cls"]) != CityStreetPlan.TEXT_CLS:
+			continue
+		var p: Array = q["pts"]
+		var cy := ((p[0] as Vector3).y + (p[2] as Vector3).y) * 0.5
+		if cy < y0 or cy >= y1:
+			continue
+		var w := ((p[1] as Vector3) - (p[0] as Vector3)).length()
+		var h := ((p[3] as Vector3) - (p[0] as Vector3)).length()
+		var c: Color = (q["cols"] as Array)[0]
+		sum += w * h * (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b)
+	return sum
+
+
+func test_the_sign_row_outshines_the_window_row() -> void:
+	for seed_i in [3, 11, 29, 57]:
+		var q := CityStreetPlan.build_for_band(&"storefront", CityZoomRules.Band.STREET, seed_i, _cfg)
+		var fh := _cfg.zr_shop_h_bu
+		var windows := _band_light(q, 0.2, fh - 0.4)
+		var signs := _band_light(q, fh - 0.3, fh - 0.3 + _cfg.zr_fascia_h + 0.01)
+		assert_gt(signs, windows, "seed %d: the fascia row carries more light than the window row" % seed_i)
+
+
+func test_the_round_6_defaults_darken_the_foot_and_the_far_towers() -> void:
+	assert_lt(_cfg.zr_win_bot, _cfg.zr_win_top, "window glow rises toward the sign row")
+	assert_lt(_cfg.zr_base_dim_a, 1.0, "the facade foot dims in the street")
+	assert_gt(_cfg.zr_far_dim, 0.0, "the far towers take the plum / dim rule")
+	assert_true(_cfg.zr_stage_hide_cars, "the staged street hides the r43 kerb cars")
+
+
+func test_the_target_highlight_is_additive_inside_the_segment_and_fades_out_of_the_city_band() -> void:
+	var t := CityZoomTarget.make(_cfg)
+	var ground := func(_l: Vector2) -> float: return 0.0
+	var a := CityZoomHighlight.quads_for(_cfg, t, 4.9, ground)
+	var b := CityZoomHighlight.quads_for(_cfg, t, 4.9, ground)
+	assert_gt(a.size(), 6, "fill, outline, end markers and the column")
+	assert_eq(a.size(), b.size())
+	var c0 := t.centre_world(_cfg, 0.0)
+	var reach := (t.half_len_lots + 1.0) * _cfg.lot_bu
+	for q: Dictionary in a:
+		assert_eq(int(q["mode"]), 2, "additive")
+		for p: Vector3 in q["pts"]:
+			assert_lt(Vector2(p.x - c0.x, p.z - c0.z).length(), reach * 1.5, "inside the segment")
+	assert_almost_eq(CityZoomHighlight.fade_at(_cfg, 4.9), 1.0, 0.001, "full in the City band")
+	assert_almost_eq(CityZoomHighlight.fade_at(_cfg, _cfg.zr_hl_fade.y), 0.0, 0.001, "gone from the District band")

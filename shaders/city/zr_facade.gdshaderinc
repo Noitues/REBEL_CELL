@@ -183,5 +183,7 @@ uniform vec4 zr_tf = vec4(0.8, 0.35, 3.0, 0.0);
 uniform vec3 zr_tf_col = vec3(0.13, 0.065, 0.17);
 uniform float zr_kit_k = 1.0;   // round 2: Solace kit emission factor at the street camera (the one hero slab, not white-hot)
 uniform vec2 zr_dim = vec2(0.8, 0.7);       // round 2: facade body above the storefront zone: base and emission factors
+uniform vec2 zr_far = vec2(0.0, 0.0);      // round 6: weight of the plum / dim rule (x) and the tower fade (y) on fragments the facade fade leaves at 0 (staged street only)
+uniform vec2 zr_base_dim = vec2(1.0, 1.0);   // round 6: albedo / emission share the facade foot (under zr_dim_h.x) keeps in the staged street
 uniform vec2 zr_dim_h = vec2(3.0, 8.0);      // ... ramping in over these heights (BU over the base)
 uniform vec4 zr_plum = vec4(0.11, 0.035, 0.14, 0.7);  // round 4: near-black plum the body above the shop zone blends toward (rgb, share)

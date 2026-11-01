@@ -51,6 +51,9 @@ var _auto := false
 var _hide: Array[String] = []
 var _tree := false
 var _use_target := false
+var _hl := false
+var _hide2: Array[String] = []
+var _who := Vector2(-1.0, -1.0)
 var _track: Array[String] = []
 var _settle_n := 60
 var _multi: Array[String] = []
@@ -94,6 +97,14 @@ func _ready() -> void:
 				_multi.append(mm)
 		elif a.begins_with("--settle="):
 			_settle_n = int(a.trim_prefix("--settle="))
+		elif a.begins_with("--who="):
+			var wp := a.trim_prefix("--who=").split(",")
+			_who = Vector2(float(wp[0]), float(wp[1]))  # round 6: print the visual instances whose box holds the ground point under this screen pixel
+		elif a.begins_with("--hide2="):
+			for hn2 in a.trim_prefix("--hide2=").split(","):
+				_hide2.append(hn2)  # round 6: hide every node of this name after the zoom nodes exist (diagnostic)
+		elif a == "--hl":
+			_hl = true  # round 6: the city-view highlight of the target street (needs --zr --target)
 		elif a == "--target":
 			_use_target = true
 		elif a == "--tree":
@@ -243,10 +254,19 @@ func _run() -> void:
 		var modes: Array[String] = _modes()
 		for mode in modes:
 			_set_layers(v, mode == "1")
+			if _hl and _target != null and v.zoom_street != null:
+				v.zoom_street.set_target(_target)
 			for st in _stages:
 				v.set_iso(stage_cam(v, st))
 				await _settle(_settle_n)
 				_report(v, st)
+				for hn3 in _hide2:
+					for nd in v.find_children(hn3, "Node3D", true, false):
+						(nd as Node3D).visible = false
+				if _hide2.size() > 0:
+					await _settle(3)
+				if _who.x >= 0.0:
+					_print_who(v)
 				await RenderingServer.frame_post_draw
 				var f := "%s_%d_%s.png" % [_name, st, "layers" if mode == "1" else "base"]
 				get_viewport().get_texture().get_image().save_png(_out.path_join(f))
@@ -654,3 +674,20 @@ func _print_tree(n: Node, depth: int) -> void:
 	print("TREE %s%s (%s)%s" % ["  ".repeat(depth), n.name, n.get_class(), extra])
 	for c in n.get_children():
 		_print_tree(c, depth + 1)
+
+
+## Round 6 diagnostic: the visual instances whose world box (grown 1.5 BU) holds the ground point under screen pixel `_who` (names, class, box size).
+func _print_who(v: CityView3D) -> void:
+	var p := v.unproject(_who, 0.0)
+	print("WHO point=%s" % str(p))
+	_who_walk(v, p)
+
+
+func _who_walk(n: Node, p: Vector3) -> void:
+	if n is VisualInstance3D:
+		var vi := n as VisualInstance3D
+		var bb := vi.global_transform * vi.get_aabb()
+		if bb.grow(1.5).has_point(p) and bb.size.length() < 600.0 and vi.is_visible_in_tree():
+			print("WHO %s (%s) parent=%s size=%s" % [n.name, n.get_class(), n.get_parent().name, str(bb.size)])
+	for c in n.get_children():
+		_who_walk(c, p)

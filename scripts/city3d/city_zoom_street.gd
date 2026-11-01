@@ -14,6 +14,7 @@ var _last_key: String = ""
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
 var _pillar_node: Node3D = null
+var _hl: CityZoomHighlight = null
 var _black0: Vector2 = Vector2(0.0, 0.35)
 var _black_saved: bool = false
 var _children: Array = []
@@ -61,6 +62,7 @@ static func apply_building_uniforms(mat: ShaderMaterial, cfg: CityConfig, on: bo
 	mat.set_shader_parameter(&"zr_dim", cfg.zr_body_dim)
 	mat.set_shader_parameter(&"zr_plum", Vector4(cfg.zr_plum_color.r, cfg.zr_plum_color.g, cfg.zr_plum_color.b, cfg.zr_plum_k))
 	mat.set_shader_parameter(&"zr_dim_h", cfg.zr_body_dim_h)
+	mat.set_shader_parameter(&"zr_base_dim", Vector2(cfg.zr_base_dim_a, cfg.zr_base_dim_e))
 	mat.set_shader_parameter(&"zr_tf_h", cfg.zr_tfade_h_bu)
 	mat.set_shader_parameter(&"zr_tf_d", cfg.zr_tfade_dist_bu)
 	mat.set_shader_parameter(&"zr_tf", Vector4(cfg.zr_tfade_k, cfg.zr_tfade_lit, cfg.zr_tfade_crown_bu, 1.0 if cfg.zr_tfade_k > 0.0 else 0.0))
@@ -77,6 +79,17 @@ static func frontage_of(cam: CityIsoCamera, ground_y: float) -> Dictionary:
 	return {"focus": Vector3(e.x + l.x * d, ground_y, e.z + l.y * d), "look": l}
 
 
+## Round 6: show the target street (CityZoomTarget) as a highlight in the city view. Off unless called (the City band stays the r43 pixels); the highlight node lives on this node, so it
+## exists only while the zoom rules are on, and it fades out over zr_hl_fade (focus ppb).
+func set_target(t: CityZoomTarget) -> void:
+	if _hl == null:
+		_hl = CityZoomHighlight.new()
+		add_child(_hl)
+		_hl.setup(_view)
+		_children.append(_hl)
+	_hl.set_target(t)
+
+
 ## Called by the view on every camera change.
 func sync(cam: CityIsoCamera) -> void:
 	var ppb := CityZoomLayers.focus_ppb(cam)
@@ -89,6 +102,7 @@ func sync(cam: CityIsoCamera) -> void:
 	_post(cam, ppb)
 	_occluders(cam, ppb)
 	_pillars(cam)
+	_cars(cam)
 	for c: Node in _children:
 		c.call(&"sync", cam, ppb)
 
@@ -104,6 +118,11 @@ func _post(cam: CityIsoCamera, ppb: float) -> void:
 		_black0 = p.get_shader_parameter(&"g1_black") if p.get_shader_parameter(&"g1_black") is Vector2 else Vector2(0.0, 0.35)
 		_black_saved = true
 	p.set_shader_parameter(&"g1_black", _cfg.zr_black if (on and CityZoomStage.active(_cfg, cam, true)) else _black0)
+	# round 6: the far towers join the plum / dim rule (and the tower fade) in the staged street only; 0 everywhere else
+	var bm := _view.building_material()
+	if bm != null:
+		var staged := on and CityZoomStage.active(_cfg, cam, true)
+		bm.set_shader_parameter(&"zr_far", Vector2(_cfg.zr_far_dim, _cfg.zr_far_tf) if staged else Vector2.ZERO)
 	var gm := _view.ground_material()
 	if gm != null:
 		var e := cam.eye()
@@ -191,8 +210,24 @@ func _pillars(cam: CityIsoCamera) -> void:
 		_pillar_node.visible = not want
 
 
+## Round 6: the staged street hides the r43 street cars (the toy boxes that sat on the frontage kerb as the brightest blocks of the base line); the wet road's car streaks carry the traffic there.
+func _cars(cam: CityIsoCamera) -> void:
+	var tl := _view.layer(&"traffic")
+	if tl == null:
+		return
+	var want := _cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)
+	if tl.visible == want:
+		tl.visible = not want
+
+
 ## Restores every building this node touched (the switch went off).
 func release() -> void:
+	var tl0 := _view.layer(&"traffic")
+	if tl0 != null:
+		tl0.visible = true
+	var bm0 := _view.building_material()
+	if bm0 != null:
+		bm0.set_shader_parameter(&"zr_far", Vector2.ZERO)
 	if _pillar_node != null:
 		_pillar_node.visible = true
 	for n: int in _applied_w.keys():
