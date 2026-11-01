@@ -223,6 +223,47 @@ func _unhandled_input(event: InputEvent) -> void:
 		cancelled.emit()
 		get_viewport().set_input_as_handled()
 		_close()
+		return
+	# F5 (PB-V2-005 B8): the printed [A] / [B] work from the keyboard too: A answers yes, B answers no.
+	var k := event as InputEventKey
+	if k == null or k.echo or k.ctrl_pressed or k.alt_pressed or k.meta_pressed or is_queued_for_deletion():
+		return
+	if k.keycode == KEY_A:
+		get_viewport().set_input_as_handled()
+		_yes_key(k.pressed)
+	elif k.keycode == KEY_B and k.pressed:
+		get_viewport().set_input_as_handled()
+		no_button.pressed.emit()
+
+
+## F5: an answer whose caption does not print its key ("[A]" / "[B]") gets the key hint printed on it.
+func _print_answer_keys() -> void:
+	if yes_button != null and not _prints(self, "A]"):
+		KeyBind.print_hint(yes_button, KEY_A)
+	if no_button != null and not _prints(self, "B]"):
+		KeyBind.print_hint(no_button, KEY_B)
+
+
+static func _prints(n: Node, needle: String) -> bool:
+	var t := ""
+	if n is Button:
+		t = (n as Button).text
+	elif n is Label:
+		t = (n as Label).text
+	elif n.has_method("_line_words"):
+		t = String(n.call("_line_words"))
+	if t.contains(needle):
+		return true
+	for k in n.get_children():
+		if _prints(k, needle):
+			return true
+	return false
+
+
+## The A key went down (`down`) or up: the same as a press of the yes answer (AbandonDialog holds it instead).
+func _yes_key(down: bool) -> void:
+	if down and yes_button != null and not yes_button.disabled:
+		yes_button.pressed.emit()
 
 
 ## Closes the dialog: through PageTransition.close_modal (it fades out, then frees) unless it
@@ -249,6 +290,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	_print_answer_keys()
 	_return_focus = UiFocus.owner_of(self)
 	# ART-0 F: a modal over a SCRIM (the page behind blurred and dimmed; it takes the clicks
 	# meant for the page), opened with the modal motion.

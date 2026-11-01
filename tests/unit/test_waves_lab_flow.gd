@@ -27,7 +27,7 @@ func _play_fight(lab: Node, node_index: int, seed_value: int) -> void:
 		steps += 1
 		var roll := bot.randi_range(0, 9)
 		if roll < 6 and not fight.session.state.hand.is_empty():
-			fight._unhandled_input(_key(KEY_1 + bot.randi_range(0, fight.session.state.hand.size() - 1)))
+			fight.arm_card(bot.randi_range(0, fight.session.state.hand.size() - 1))
 			if fight.armed >= 0:
 				for t in bot.randi_range(0, 2):
 					fight._unhandled_input(_key(KEY_TAB))

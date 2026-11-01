@@ -150,6 +150,7 @@ func _init() -> void:
 	_cell(_right, "Quit", tr("Quit to desktop"), VinylSticker.Fill.WHITE, ROW_PX, confirm_quit,
 		tr("Come Back Soon"), Palette.PENCIL_PLAN, QUIT_NOTE_TILT)
 	_link_columns()
+	_bind_keys()
 	# H24 S11 / PAUSE-02: the campaign's share code in a mono field with a copy button (it
 	# read like debug output on the HQ's Pirate Radio note, then as a plain line here).
 	var code := share_code()
@@ -404,6 +405,17 @@ func _cell(col: VBoxContainer, p_name: String, word: String, fill: int, px: int,
 		row.add_child(n)
 		_notes.append(n)
 	return b
+
+
+## F5 (PB-V2-005 B8): every row has a key, printed on it and working (Resume's is Esc, its chip). The keys rest while a confirm
+## or the Options / Codex page is open (their own keys, A / B in a confirm, Esc, take over).
+func _bind_keys() -> void:
+	var idle := func() -> bool:
+		return (exit_dialog == null or not is_instance_valid(exit_dialog)) and settings_panel == null and codex_note == null
+	for row in [["Options", KEY_O], ["Codex", KEY_X], ["AbandonRun", KEY_A], ["AbandonCampaign", KEY_A], ["QuitMain", KEY_M], ["Quit", KEY_Q]]:
+		var b := find_child(String(row[0]), true, false) as Control
+		if b != null:
+			KeyBind.attach(self, b, int(row[1]) as Key).active = idle
 
 
 ## C6 (PB-PT-003b): the destructive row stands apart from the quit rows: a blank gap under its cell.

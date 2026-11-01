@@ -239,6 +239,9 @@ func _covered_by(owner_n: Node, p: Vector2, order: Array[Control], keys: Diction
 
 func _text_of(c: Control) -> String:
 	var t := ""
+	# F5 (B8): a button whose words change with the screen (the route's CONFIRM names the room) lists under a fixed label, so its id holds still.
+	if c is BaseButton and c.has_meta(META_LABEL):
+		return _clean(String(c.get_meta(META_LABEL)))
 	if c is BaseButton:
 		t = (c as Button).text if c is Button else ""
 	if t.strip_edges() == "":
@@ -247,11 +250,19 @@ func _text_of(c: Control) -> String:
 		t = c.tooltip_text
 	if t.strip_edges() == "":
 		t = String(c.name)
-	return _clean(t)
+	# F5: a bound control reads "LABEL [K]" (the key survives the length cut)
+	var hint := KeyBind.hint_of(c)
+	if hint == "":
+		return _clean(t)
+	if t.ends_with(hint):
+		t = t.left(t.length() - hint.length()).strip_edges()
+	return _clean(t.left(LABEL_MAX - hint.length() - 1)) + " " + hint
 
 
 func _first_label(c: Node) -> String:
 	for k in c.get_children():
+		if k.name == KeyBind.HINT_NAME:
+			continue
 		if k is Label and (k as Label).text.strip_edges() != "":
 			return (k as Label).text
 		if k is RichTextLabel and (k as RichTextLabel).get_parsed_text().strip_edges() != "":

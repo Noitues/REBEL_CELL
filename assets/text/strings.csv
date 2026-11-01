@@ -3870,3 +3870,5 @@ Run HP %d -> %d after the fight's rewards.,Run HP %d -> %d after the fight's rew
 The fight is over.,The fight is over.
 this play,this play
 END TURN without it:,END TURN without it:
+No card in slot %d.,No card in slot %d.
+REWIND [Shift+Z],REWIND [Shift+Z]

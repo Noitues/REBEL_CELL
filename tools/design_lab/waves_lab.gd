@@ -187,7 +187,7 @@ func _run_v1b_shots(dir: String) -> void:
 		if not chips_done:
 			for i in slots.size():
 				if slots[i] != &"" and f._plays_of(slots[i]).size() > 1:
-					f.press_slot(i)
+					f.arm_card(i)
 					f.cycle_focus(1)
 					await _save(dir, "keyboard_chips")
 					f.disarm()
@@ -199,7 +199,7 @@ func _run_v1b_shots(dir: String) -> void:
 					continue
 				for a in f._plays_of(slots[i]):
 					if not f.end_after(a)["broken"].is_empty():
-						f.press_slot(i)
+						f.arm_card(i)
 						for k in f.armed_actions.size():
 							if f.armed_actions[k].equals(a):
 								f.focus = k
