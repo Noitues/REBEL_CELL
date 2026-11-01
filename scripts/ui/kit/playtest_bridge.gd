@@ -13,6 +13,13 @@ extends Node
 ## folder, no network: `command.json` (the harness writes {seq, op, id}; op = scan | do | reset), `result.json` (the answer
 ## to that seq: {seq, ok, reacted, blocked_reason, id, actions}) and `actions.json` (rewritten when the screen's list changes).
 ##
+## GA1 (designer 2026-11-01: "Remove the click and keyboard altogether from the playtesters. They should just invoke function
+## calls to progress and take action."): the testers play through GAME MOVES, not controls. Op `moves` answers the screen's
+## legal moves (GameMoves: read from the model and intent layer, never the Control tree) and op `act` (id, args) performs one
+## through the screen's own intent, waits for the screen to settle and answers {ok, screen, changed, reason, moves}; `act_now`
+## answers on the next frame (the motion tester's frame burst starts with the motion). `scan` / `do` stay for our own
+## interactivity tools (check_all_clicks.py), never for testers.
+##
 ## Custom clickables register by joining the group `GROUP` and providing `playtest_actions() -> Array[Dictionary]`, each
 ## {label, kind, enabled, rect (global), invoke (Callable), sig (Callable -> String, optional), blocked_reason (optional)},
 ## or by `mark` (a Control whose click handler is its `gui_input`).
@@ -36,6 +43,10 @@ const SCAN_FRAMES := 15
 const RECT_REWRITE_SECONDS := 0.5
 ## Longest label kept (characters).
 const LABEL_MAX := 90
+## GA1: the longest `act` waits for its screen to settle (a transition, a screen with nothing to decide yet): real seconds in a
+## window, frames headless. The tester asks again (or waits) past that.
+const ACT_SETTLE_MAX_S := 12.0
+const ACT_SETTLE_MAX_FRAMES := 240
 
 var dir: String = ""
 var _last_seq: int = 0
@@ -356,6 +367,76 @@ func invoke(id: String, settle: bool = true) -> Dictionary:
 	return {"ok": true, "reacted": reacted, "blocked_reason": "", "id": id}
 
 
+# --- GA1: game moves ---------------------------------------------------------------------------------------------------
+
+## The legal game moves on the screen now, as plain data: {screen, moves: [{id, name, args?, preview?}]} or {screen, waiting}.
+func moves() -> Dictionary:
+	return GameMoves.to_data(GameMoves.read(get_tree().root))
+
+
+## Performs game move `id` (with `args`, each one of its listed values; a missing one takes its default) through the screen's own
+## intent, as a player's press would (a running motion completes first, as a press completes it), and says what happened:
+## {ok, screen, changed, reason, id}. `ok` false: the move is not legal now (`reason` says why; the list never offers it).
+## `changed`: the screen's moves or the game's state differ after it (a move that changes nothing is a gameplay bug).
+## `settle` false (op act_now) answers on the next frame.
+func act(id: String, args: Dictionary = {}, settle: bool = true) -> Dictionary:
+	var root := get_tree().root
+	var listing := GameMoves.read(root)
+	var m := GameMoves.find(listing, id)
+	if m.is_empty():
+		var why := "no such move on this screen now"
+		if listing.has("waiting"):
+			why += " (the screen is waiting: %s)" % listing["waiting"]
+		return {"ok": false, "screen": String(listing.get("screen", "")), "changed": false, "reason": why, "id": id}
+	var filled := GameMoves.fill_args(m, args)
+	if filled.has("error"):
+		return {"ok": false, "screen": String(listing.get("screen", "")), "changed": false, "reason": String(filled["error"]), "id": id}
+	var before := GameMoves.signature(listing) + GameMoves.state_signature()
+	MotionSkip.complete_all(root)
+	_scene_asked = false
+	if not SignalBus.scene_change_requested.is_connected(_on_scene_asked):
+		SignalBus.scene_change_requested.connect(_on_scene_asked)
+	var run: Callable = m["run"]
+	var err := String(run.call(filled["args"]))
+	if err != "":
+		return {"ok": false, "screen": String(listing.get("screen", "")), "changed": false, "reason": err, "id": id}
+	if not settle:
+		await get_tree().process_frame
+		return {"ok": true, "screen": String(listing.get("screen", "")), "changed": true, "reason": "", "id": id}
+	await settle_screen()
+	var after := GameMoves.read(root)
+	# A move that asked for another scene changed the screen (with scene changes off, tests and tools mount it themselves).
+	var changed := _scene_asked or GameMoves.signature(after) + GameMoves.state_signature() != before
+	return {"ok": true, "screen": String(after.get("screen", "")), "changed": changed, "reason": "", "id": id}
+
+
+## GA1: set when a scene change was asked for since the last `act` began.
+var _scene_asked: bool = false
+
+
+func _on_scene_asked(_path: String) -> void:
+	_scene_asked = true
+
+
+## Waits until the screen has settled after a move: SETTLE_FRAMES (and SETTLE_SECONDS in a window), then until no transition runs
+## and the screen is no longer waiting, at most ACT_SETTLE_MAX_S (ACT_SETTLE_MAX_FRAMES headless).
+func settle_screen() -> void:
+	var root := get_tree().root
+	var headless := DisplayServer.get_name() == "headless"
+	var t0 := Time.get_ticks_msec()
+	var frames := 0
+	while true:
+		await get_tree().process_frame
+		frames += 1
+		if frames < SETTLE_FRAMES or (not headless and Time.get_ticks_msec() - t0 < int(SETTLE_SECONDS * 1000.0)):
+			continue
+		var busy := Fx.transitioning() or RunManager.scene_change_pending() or GameMoves.read(root).has("waiting")
+		if not busy:
+			return
+		if (headless and frames >= ACT_SETTLE_MAX_FRAMES) or (not headless and Time.get_ticks_msec() - t0 > int(ACT_SETTLE_MAX_S * 1000.0)):
+			return
+
+
 func _rows_sig(rows: Array[Dictionary]) -> String:
 	var parts := PackedStringArray()
 	for r in rows:
@@ -422,6 +503,16 @@ func _write_if_changed() -> void:
 func _run_command(cmd: Dictionary) -> void:
 	var op := String(cmd.get("op", "scan"))
 	var res: Dictionary = {"seq": int(cmd["seq"]), "ok": true, "reacted": false, "blocked_reason": "", "id": String(cmd.get("id", ""))}
+	if op == "moves" or op == "act" or op == "act_now":
+		# GA1: the testers' path: game moves only (no control scan).
+		if op != "moves":
+			var a: Variant = cmd.get("args", {})
+			res = await act(String(cmd.get("id", "")), a if a is Dictionary else {}, op == "act")
+		res["seq"] = int(cmd["seq"])
+		res["listing"] = moves()
+		_write_json("result.json", res)
+		_busy = false
+		return
 	if op == "do" or op == "do_now":
 		res = await invoke(String(cmd.get("id", "")), op == "do")
 		res["seq"] = int(cmd["seq"])

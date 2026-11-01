@@ -47,6 +47,9 @@ const FIT_SLACK := 2.0
 ## question; `destructive` marks the panel CANNOT UNDO in HARM.
 func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL", title: String = "ARE YOU SURE?", # TR
 		body: String = "", destructive: bool = false, yes_note: String = "", no_note: String = "") -> void:
+	question_words = question
+	yes_word = yes_text
+	no_word = no_text
 	var s := Settings.text_scale
 	custom_minimum_size = Vector2(DIALOG_W * minf(s, MAX_SCALE), 0)
 
@@ -100,10 +103,10 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	room.add_child(row)
 	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_YELLOW)
 	no_button.name = "No"
-	no_button.pressed.connect(func() -> void: cancelled.emit(); _close())
+	no_button.pressed.connect(decline)
 	yes_button = _sticker(row, yes_text, yes_note, HudSkin.VINYL_PINK)
 	yes_button.name = "Yes"
-	yes_button.pressed.connect(func() -> void: confirmed.emit(); _close())
+	yes_button.pressed.connect(accept)
 	# W0 SCREENSFIX: the stickers keep room under them (their fold and tilt) from the panel's bottom edge.
 	var pad := Control.new()
 	pad.name = "StickerPad"
@@ -204,7 +207,8 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 	b.theme_type_variation = UiTheme.TERMINAL_BUTTON
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.tooltip_text = b.text
-	b.pressed.connect(func() -> void: confirmed.emit(); _close())
+	yes_word = word
+	b.pressed.connect(accept)
 	row.add_child(b)
 	row.move_child(b, at)
 	yes_button = b
@@ -264,6 +268,24 @@ static func _prints(n: Node, needle: String) -> bool:
 func _yes_key(down: bool) -> void:
 	if down and yes_button != null and not yes_button.disabled:
 		yes_button.pressed.emit()
+
+
+## GA1: the dialog's question and its two answers as given (the answers are keys), for the game-move list.
+var question_words: String = ""
+var yes_word: String = ""
+var no_word: String = ""
+
+
+## The yes answer (its sticker's press, and GA1's `act`): confirmed, then the dialog closes.
+func accept() -> void:
+	confirmed.emit()
+	_close()
+
+
+## The no answer (its sticker's press, and GA1's `act`): cancelled, then the dialog closes.
+func decline() -> void:
+	cancelled.emit()
+	_close()
 
 
 ## Closes the dialog: through PageTransition.close_modal (it fades out, then frees) unless it

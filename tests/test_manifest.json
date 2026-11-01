@@ -1348,6 +1348,10 @@
 		"res://tests/unit/test_s7_hq_loop.gd": {
 			"seconds": 190.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_ga1_game_moves.gd": {
+			"seconds": 120.0,
+			"tier": "full"
 		}
 	}
 }

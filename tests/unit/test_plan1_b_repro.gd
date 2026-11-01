@@ -239,13 +239,17 @@ func test_b5_pause_quit_confirm_takes_a_real_click_and_enter_cancels_by_default_
 	var probe := _confirm_probe(d)
 	var focus := hq.get_viewport().gui_get_focus_owner()
 	var focus_name: String = String(focus.name) if focus != null else "<none>"
-	# Enter / the "A" key (keyboard 'a' is not the pad's A): which answer takes it?
-	await _real_key(KEY_A)
+	# F5 (2026-11-01): the dialog's printed keys work, A = yes (it would quit and free the menu), B = no. Press B.
+	await _real_key(KEY_B)
 	var after_a: Dictionary = probe.duplicate()
 	await _real_key(KEY_ENTER)
 	var after_enter: Dictionary = probe.duplicate()
 	print("B5 pause: focus=%s after 'a'=%s after Enter=%s dialog_alive=%s" % [focus_name, after_a, after_enter, is_instance_valid(d) and not d.is_queued_for_deletion()])
-	# Re-open and click QUIT with the mouse.
+	# Re-open and click QUIT with the mouse (the B key's "back" may have closed the pause menu too: F5 keys).
+	if not is_instance_valid(menu) or menu.is_queued_for_deletion():
+		hq.open_settings()
+		await _frames(10)
+		menu = hq._settings_panel
 	menu.confirm_quit()
 	await _frames(12)
 	d = menu.exit_dialog

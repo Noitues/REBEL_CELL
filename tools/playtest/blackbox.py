@@ -1,29 +1,28 @@
 """Black-box eyes and hands for the Claude playtester (docs/process/05_CLAUDE_PLAYTESTER.md).
 
-The playtester plays REBEL_CELL the way a person does: it looks at the screen and uses the
-mouse and keyboard. This tool is the only thing it touches. It knows nothing about the
-game's code or scenes: it launches the game quietly (through tools/run_windowed.py, so the
-window never takes the desktop's focus, plays no sound and sits off the screen), grabs the
-game window's pixels, and posts mouse and keyboard messages to that window.
+The playtester plays REBEL_CELL the way a person decides: it looks at the screen and picks a game move. This tool is the
+only thing it touches. It knows nothing about the game's code or scenes: it launches the game quietly (through
+tools/run_windowed.py, so the window never takes the desktop's focus, plays no sound and sits off the screen), grabs the game
+window's pixels, and asks the game for its moves.
 
     python tools/playtest/blackbox.py --session <dir> start --project <worktree or copy>
     python tools/playtest/blackbox.py --session <dir> shot [--name n] [--grid]
-    python tools/playtest/blackbox.py --session <dir> actions [--rects]   (what can be pressed on this screen)
-    python tools/playtest/blackbox.py --session <dir> do ID              (press it, as a click would)
-    python tools/playtest/blackbox.py --session <dir> --raw-input click X Y [--right] [--double]
-    python tools/playtest/blackbox.py --session <dir> --raw-input move X Y          (hover)
-    python tools/playtest/blackbox.py --session <dir> --raw-input drag X1 Y1 X2 Y2
-    python tools/playtest/blackbox.py --session <dir> scroll X Y N      (N > 0 up, < 0 down)
-    python tools/playtest/blackbox.py --session <dir> key NAME [NAME ...] (e.g. space, esc, ctrl+z, q)
-    python tools/playtest/blackbox.py --session <dir> type "text"
+    python tools/playtest/blackbox.py --session <dir> moves                     (every move you can make on this screen)
+    python tools/playtest/blackbox.py --session <dir> act ID [NAME=VALUE ...]   (make it)
     python tools/playtest/blackbox.py --session <dir> wait SECONDS
     python tools/playtest/blackbox.py --session <dir> status
     python tools/playtest/blackbox.py --session <dir> stop
+  our own interactivity probes only (check_all_clicks.py, mouse paths), with --raw-input:
+    python tools/playtest/blackbox.py --session <dir> --raw-input actions [--rects] | do ID
+    python tools/playtest/blackbox.py --session <dir> --raw-input click X Y [--right] [--double] | move X Y | drag X1 Y1 X2 Y2
+    python tools/playtest/blackbox.py --session <dir> --raw-input scroll X Y N | key NAME [NAME ...] | type "text"
 
-ACTION MODE (A1, designer 2026-10-30): a tester does not aim the mouse. `actions` prints the controls on the screen (id, the
-words printed on it, kind, whether it can be pressed and why not) and `do ID` presses one the way a click would (the game's own
-button or handler, no pixels). `click`, `move` and `drag` are refused unless --raw-input is given (the click-coverage check,
-tools/playtest/check_all_clicks.py, and anyone testing the mouse path itself). Keys, `type`, `scroll` and `shot` are unchanged.
+GAME MOVES (GA1, designer 2026-11-01: "Remove the click and keyboard altogether from the playtesters. They should just invoke
+function calls to progress and take action. Separate the gameplay from the interactibility."): `moves` prints every legal move
+on the screen (id, the screen's own words, its arguments' values, the number it previews) or says the screen is waiting;
+`act ID` makes one through the game's own rules path and says whether it changed anything. Clicks, keys, hit areas and focus are
+checked by our own tools (check_all_clicks.py, check_keys.py, flow tests), never by testers: every input command needs
+--raw-input.
 
 Coordinates are pixels of the last screenshot (the game's client area, 1280x720 by
 default). Every action but `wait`/`status` ends with a fresh screenshot (shots/NNNN.png)
@@ -379,7 +378,7 @@ def bridge_dir(s: "Session") -> Path:
     return s.path / "bridge"
 
 
-def bridge_call(s: "Session", op: str, ident: str = "", timeout: float = 10.0) -> dict:
+def bridge_call(s: "Session", op: str, ident: str = "", timeout: float = 10.0, args: dict | None = None) -> dict:
     """Sends one command to the game's PlaytestBridge through the session's bridge folder and waits for its answer."""
     d = bridge_dir(s)
     d.mkdir(parents=True, exist_ok=True)
@@ -387,7 +386,7 @@ def bridge_call(s: "Session", op: str, ident: str = "", timeout: float = 10.0) -
     s.state["bridge_seq"] = seq
     s.save()
     tmp = d / "command.json.tmp"
-    tmp.write_text(json.dumps({"seq": seq, "op": op, "id": ident}), encoding="utf-8")
+    tmp.write_text(json.dumps({"seq": seq, "op": op, "id": ident, "args": args or {}}), encoding="utf-8")
     # Windows refuses the rename while the game has the old command.json open for reading: retry briefly.
     for attempt in range(40):
         try:
@@ -406,8 +405,38 @@ def bridge_call(s: "Session", op: str, ident: str = "", timeout: float = 10.0) -
             continue
         if res.get("seq") == seq:
             return res
-    return {"seq": seq, "ok": False, "reacted": False, "blocked_reason": "the game did not answer (still loading?)",
-            "id": ident, "actions": []}
+    return {"seq": seq, "ok": False, "reacted": False, "changed": False, "blocked_reason": "the game did not answer (still loading?)",
+            "reason": "the game did not answer (still loading?)", "id": ident, "actions": [], "listing": {}}
+
+
+# GA1: the game moves (PlaytestBridge ops moves / act / act_now; GameMoves). An act waits for its screen to settle (up to 12 s).
+ACT_TIMEOUT = 25.0
+
+
+def format_moves(listing: dict) -> str:
+    """The screen's moves as prompt text: one per line, `id  the screen's words  [args]  (preview)`."""
+    if not listing:
+        return "(the game did not answer: wait a moment)"
+    if listing.get("waiting"):
+        return "screen: %s is waiting (%s): nothing to decide now, use wait" % (listing.get("screen", "?"), listing["waiting"])
+    lines = ["screen: %s" % listing.get("screen", "?")]
+    for m in listing.get("moves", []):
+        extra = ""
+        for spec in m.get("args", []):
+            vals = ", ".join("%s=%s" % (v["value"], v["name"]) if str(v["value"]) != v["name"] else str(v["value"]) for v in spec["values"])
+            extra += "  [%s: %s%s]" % (spec["name"], vals, ("; default %s" % spec["default"]) if "default" in spec else "")
+        prev = "  (%s)" % m["preview"] if m.get("preview") else ""
+        lines.append("%-28s %s%s%s" % (m["id"], m["name"], extra, prev))
+    if len(lines) == 1:
+        lines.append("(no move listed: wait)")
+    return "\n".join(lines)
+
+
+def act_line(ident: str, res: dict) -> str:
+    """One line for an act's answer: made (and whether anything changed) or refused (why)."""
+    if not res.get("ok"):
+        return "act %s REFUSED: %s" % (ident, res.get("reason") or res.get("blocked_reason") or "?")
+    return "act %s -> %s%s" % (ident, res.get("screen", "?"), "" if res.get("changed") else " (NOTHING CHANGED: a possible bug)")
 
 
 def format_actions(actions: list[dict], rects: bool = False) -> str:
@@ -522,12 +551,16 @@ def cmd_stop(s: Session, _a) -> None:
     print("stopped")
 
 
+# GA1: the input commands, for our own interactivity probes only (--raw-input); a tester's moves are `moves` / `act`.
+INPUT_CMDS = ("actions", "do", "click", "move", "drag", "scroll", "key", "type")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", required=True, help="folder for this playtest session (shots, logs)")
     ap.add_argument("--no-shot", action="store_true", help="skip the screenshot after an action")
     ap.add_argument("--raw-input", action="store_true",
-                    help="allow click / move / drag (aimed mouse); otherwise act by name with `actions` and `do`")
+                    help="our own interactivity probes only: allow actions / do / click / move / drag / scroll / key / type")
     ap.add_argument("--settle", type=float, default=0.6, help="seconds to let the game react before the shot")
     sub = ap.add_subparsers(dest="cmd", required=True)
     st = sub.add_parser("start")
@@ -567,6 +600,10 @@ def main() -> int:
     ac.add_argument("--rects", action="store_true", help="also print each control's rectangle")
     do = sub.add_parser("do")
     do.add_argument("id")
+    sub.add_parser("moves")
+    mv = sub.add_parser("act")
+    mv.add_argument("id")
+    mv.add_argument("args", nargs="*", help="NAME=VALUE for a move with arguments (each one of its listed values)")
     a = ap.parse_args()
     s = Session(Path(a.session).resolve())
 
@@ -589,10 +626,24 @@ def main() -> int:
         print(capture(s.hwnd(), s.next_shot(None), False))
         return 0
 
-    if a.cmd in ("click", "move", "drag") and not a.raw_input:
-        sys.exit("blackbox: %s is off in action mode. Read the board from the screenshot and act by name: `actions` lists what "
-                 "can be pressed, `do ID` presses it. (--raw-input turns the mouse back on.)" % a.cmd)
+    if a.cmd in INPUT_CMDS and not a.raw_input:
+        sys.exit("blackbox: %s is not a game move. Read the board from the screenshot, then `moves` lists every move you can "
+                 "make and `act ID` makes one. (--raw-input is for our own interactivity probes.)" % a.cmd)
     hwnd = s.hwnd()
+    if a.cmd == "moves":
+        res = bridge_call(s, "moves")
+        s.log("moves")
+        print(format_moves(res.get("listing", {})))
+        return 0
+    if a.cmd == "act":
+        args = dict(kv.split("=", 1) for kv in a.args if "=" in kv)
+        res = bridge_call(s, "act", a.id, timeout=ACT_TIMEOUT, args=args)
+        line = act_line(a.id + "".join(" %s=%s" % kv for kv in args.items()), res)
+        s.log(line)
+        print(line)
+        if not a.no_shot:
+            print(capture(hwnd, s.next_shot(None), False))
+        return 0
     if a.cmd == "actions":
         res = bridge_call(s, "scan")
         s.log("actions")
