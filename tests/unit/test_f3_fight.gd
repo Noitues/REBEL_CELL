@@ -106,10 +106,10 @@ func test_rows_name_the_hp_the_turn_leaves() -> void:
 		var ends := f.session.end_previews()
 		for i in mini(rows.size(), ends.size()):
 			var pv: Dictionary = ends[i]["preview"]
-			var want := "run HP %d -> %d" % [hp, hp - int(pv["run_hp_lost"])]
+			var want := WavesFight.hp_step(hp, int(pv["run_hp_lost"]))
 			assert_string_contains((rows[i] as Button).text, want, "turn %d row %d" % [turn, i])
 		var chosen := f._chosen_end()
-		var after := hp - int(f.session.preview(chosen)["run_hp_lost"])
+		var after := WavesFight.hp_after(hp, int(f.session.preview(chosen)["run_hp_lost"]))
 		if f.lethal_banner_text() != "":
 			f.end_turn()
 		f.end_turn()
@@ -205,3 +205,60 @@ func test_result_status_words() -> void:
 	f.session.state.done = true
 	var text := f.hud.bar_text()
 	assert_string_contains(text, "FIGHT LOST", "the status is FIGHT LOST, not a bare LOST after TURN")
+
+
+# ---- F4 (PB-V2-005): the preview's words ------------------------------------------------------------------------------
+
+## B1: an HP step is in the HUD's numbers and never below 0 (an overkill reads "HP 1 -> 0 (-1)", not "-13").
+func test_hp_step_words() -> void:
+	assert_eq(WavesFight.hp_step(11, 0), "HP 11 -> 11")
+	assert_eq(WavesFight.hp_step(11, 1), "HP 11 -> 10 (-1)")
+	assert_eq(WavesFight.hp_step(1, 13), "HP 1 -> 0 (-1)", "the loss is capped at the HP there was")
+	assert_eq(WavesFight.hp_after(3, 99), 0)
+
+
+## B1: the bar never shows a negative run HP, and after the last END TURN it names the turn that was played.
+func test_bar_after_a_lethal_end_turn() -> void:
+	var page := await _fight_page()
+	var f := page.fight
+	var played := f.session.state.turn
+	f.session.state.run_hp = 1
+	f.session.state.turn = played + 3
+	f.refresh()
+	assert_string_contains(f.hud.bar_text(), "TURN %d" % (played + 3), "mid-fight the bar names the turn being played")
+	f.session.state.run_hp = -3
+	f.session.state.done = true
+	var text := f.hud.bar_text()
+	assert_string_contains(text, "RUN HP 0", "no negative HP on the bar")
+	assert_string_contains(text, "TURN %d" % (played + 2), "the turn played, not the one after it")
+
+
+## B1: a lethal row names the HP the player is left with, and the next-turn line is not there when the fight ends.
+func test_lethal_rows_end_on_zero() -> void:
+	var page := await _fight_page()
+	var f := page.fight
+	f.session.state.run_hp = 1
+	f.refresh()
+	var rows := f._end_list.get_children()
+	var ends := f.session.end_previews()
+	assert_eq(rows.size(), mini(ends.size(), WavesFight.LIST_CAP), "every END TURN option is a row, none dropped")
+	for r in rows:
+		assert_false((r as Button).text.contains("-13"), "no overkill figure")
+		assert_false((r as Button).text.contains("-> -"), "no HP below 0")
+
+
+## B6: Esc puts back a card that is ARMED. A number key pressed twice PLAYS the card (the second press), so the next Esc
+## has nothing to put back and opens the pause menu: the tester's "Esc with a card armed" was this case.
+func test_escape_after_a_double_press_is_the_pause_menu() -> void:
+	var page := await _fight_page()
+	var f := page.fight
+	f.press_slot(0)
+	if f.armed < 0:
+		pending("slot 0 empty")
+		return
+	var hand_before := f.session.state.hand.size()
+	f.press_slot(0)
+	assert_eq(f.armed, -1, "the second press played the card")
+	assert_lt(f.session.state.hand.size(), hand_before, "so it left the hand")
+	await _key(KEY_ESCAPE)
+	assert_not_null(page._settings_panel, "nothing armed: Esc is the pause menu")

@@ -938,13 +938,26 @@ func _end_head(a: WavesAction, pv: Dictionary) -> String:
 			names.append(WavesHand.slice_name(session.state.tower[i].kind))
 		soak_txt = tr("soak") + " " + ",".join(names)
 	var set_txt := tr("printed") if a.set_step < 0 else "%s %+d" % [tr("SET"), a.set_step]
-	return "%s | %s | %s %s  %s %d  %s %d  %s %s" % [soak_txt, set_txt, tr("HP"), lost_text(pv["run_hp_lost"]), tr("dealt"),
+	return "%s | %s | %s  %s %d  %s %d  %s %s" % [soak_txt, set_txt, hp_step(session.state.run_hp, int(pv["run_hp_lost"])), tr("dealt"),
 		pv["dealt"], tr("kills"), pv["kills"], tr("slices"), lost_text(pv["slice_pips_lost"])]
 
 
 ## V1f: a loss as a signed number ("-3"; "+1" when it is a gain; "0"), never the double minus of "-%d" on a negative.
 static func lost_text(n: int) -> String:
 	return "0" if n == 0 else "%+d" % -n
+
+
+## F4 (PB-V2-005 B1): the run HP left after losing `lost` from `hp`, never below 0 (the HUD never shows less either).
+static func hp_after(hp: int, lost: int) -> int:
+	return maxi(0, hp - lost)
+
+
+## F4 (PB-V2-005 B1): one turn's HP in the HUD's own numbers: "HP 11 -> 10 (-1)"; the loss is capped at the HP there was, so
+## an overkill reads "HP 1 -> 0 (-1)", never "-13".
+static func hp_step(hp: int, lost: int) -> String:
+	var after := hp_after(hp, lost)
+	var line := "%s %d -> %d" % [TranslationServer.translate("HP"), hp, after]
+	return line if after == hp else "%s (%s)" % [line, lost_text(hp - after)]
 
 
 ## F3 (PB-V2-004 B1): the run HP an END TURN leads to, in the numbers the HUD shows: "run HP 30 -> 26 -> 23" from `start`
@@ -958,14 +971,14 @@ static func hp_path(start: int, losses: Array) -> String:
 	return "%s %s" % [TranslationServer.translate("run HP"), " -> ".join(parts)]
 
 
-## R9 change 1: one turn out. "next turn HP -3 (total -5), breaks slice 2 BURST" from WavesForecast.next_price.
+## R9 change 1 / F4: one turn out. "next turn: HP 11 -> 10 (-1), breaks slice 2 BURST" from WavesForecast.next_price; the
+## row's first line ends on the HP this END TURN leaves, so the two lines read as one path with no second "current" HP.
 func _price_line(a: WavesAction) -> String:
 	var p := WavesForecast.next_price(session.state, rules, a)
 	if p["over"]:
-		return "   %s  %s" % [tr("ends the fight"), hp_path(session.state.run_hp, [int(p["this_hp"])])]
-	var line := "   %s: %s %s (%s %s)" % [tr("next turn"), tr("HP"), lost_text(p["next_hp"]), tr("total"), lost_text(p["total_hp"])]
-	# F3 (PB-V2-004 B1): "HP 0" is HP LOST and testers read it as HP left: the row also says the run HP it leads to.
-	line += "  " + hp_path(session.state.run_hp, [int(p["this_hp"]), int(p["next_hp"])])
+		return "   %s" % tr("ends the fight")
+	var here := hp_after(session.state.run_hp, int(p["this_hp"]))
+	var line := "   %s: %s" % [tr("next turn"), hp_step(here, int(p["next_hp"]))]
 	if not p["broken"].is_empty():
 		var names := PackedStringArray()
 		for i in p["broken"]:
@@ -984,12 +997,15 @@ func end_after(a: WavesAction) -> Dictionary:
 func _range_text(kind: StringName, acts: Array[WavesAction]) -> String:
 	var lo := 1 << 30
 	var hi := -(1 << 30)
+	var hp: int = session.state.run_hp
 	for a in acts:
-		var lost: int = end_after(a)["end"]["run_hp_lost"]
-		lo = mini(lo, lost)
-		hi = maxi(hi, lost)
-	var span := lost_text(lo) if lo == hi else "%s .. %s" % [lost_text(lo), lost_text(hi)]
-	return "%s\n%s\n%s %s" % [WavesHand.card_name(kind), tr("Pick a target (%d).") % acts.size(), tr("END TURN after this: HP"), span]
+		var left := hp_after(hp, int(end_after(a)["end"]["run_hp_lost"]))
+		lo = mini(lo, left)
+		hi = maxi(hi, left)
+	var span := "%d" % lo if lo == hi else "%d .. %d" % [lo, hi]
+	return "%s
+%s
+%s %s" % [WavesHand.card_name(kind), tr("Pick a target (%d).") % acts.size(), tr("END TURN after this: HP"), span]
 
 
 func _end_text(a: WavesAction, pv: Dictionary) -> String:
@@ -1008,22 +1024,31 @@ func _play_text(a: WavesAction, pv: Dictionary, chain: Dictionary) -> String:
 	var refund := "  " + tr("kill refund +1 RAM") if pv["refund"] else ""
 	var e: Dictionary = chain["end"]
 	var n: Dictionary = chain["now"]
-	var line := "%s\n%s %d   %s %s   %s %d%s\n%s %s %s (%s %s)  %s %s  %s %d  %s %d" % [describe(a), tr("RAM left"),
-		pv["ram"], tr("run HP"), lost_text(pv["run_hp_lost"]), tr("dealt"), pv["dealt"], refund, tr("END TURN after this:"),
-		tr("HP"), lost_text(e["run_hp_lost"]), tr("now"), lost_text(n["run_hp_lost"]), tr("slices"), lost_text(e["slice_pips_lost"]), tr("dealt"),
-		e["dealt"], tr("kills"), e["kills"]]
+	var hp: int = session.state.run_hp
+	var own_lost := int(pv["run_hp_lost"])
+	# F4 (PB-V2-005 B1): every HP is a number the HUD shows. The play's own cost (when it has one), then this END TURN's HP
+	# path from where the play leaves the fight, then the turn after; "END TURN without it" only when the play changes it.
+	var cost := "   %s %s" % [tr("this play"), hp_step(hp, own_lost)] if own_lost != 0 else ""
+	var here := hp_after(hp, own_lost)
+	var line := "%s
+%s %d%s   %s %d%s
+%s %s  %s %s  %s %d  %s %d" % [describe(a), tr("RAM left"), pv["ram"], cost,
+		tr("dealt"), pv["dealt"], refund, tr("END TURN after this:"), hp_step(here, int(e["run_hp_lost"])), tr("slices"),
+		lost_text(e["slice_pips_lost"]), tr("dealt"), e["dealt"], tr("kills"), e["kills"]]
+	if hp_after(here, int(e["run_hp_lost"])) != hp_after(hp, int(n["run_hp_lost"])):
+		line += "
+%s %s" % [tr("END TURN without it:"), hp_step(hp, int(n["run_hp_lost"]))]
 	# V1h B4: and the turn after it (next_price): what a SET or a Pull changes, when this turn's HP does not move.
 	var np := WavesForecast.next_price(pv["state"], rules, chain["end_action"])
 	if not np["over"]:
 		line += "
-%s: %s %s (%s %s)" % [tr("next turn"), tr("HP"), lost_text(np["next_hp"]), tr("total"), lost_text(int(e["run_hp_lost"]) + int(np["next_hp"]))]
+%s: %s" % [tr("next turn"), hp_step(hp_after(here, int(e["run_hp_lost"])), int(np["next_hp"]))]
 	if not chain["broken"].is_empty():
 		var names := PackedStringArray()
 		for i in chain["broken"]:
 			names.append(slice_name(i))
-		line += "\n%s %s" % [tr("Breaks:"), ", ".join(names)]
-	line += "
-" + hp_path(session.state.run_hp - int(pv["run_hp_lost"]), [int(e["run_hp_lost"]), 0 if np["over"] else int(np["next_hp"])])
+		line += "
+%s %s" % [tr("Breaks:"), ", ".join(names)]
 	return line
 
 
