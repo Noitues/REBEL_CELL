@@ -82,6 +82,8 @@ static func of_choice(s: NetrunSession, choice: EventChoiceData) -> Array[Dictio
 				hp += healed
 				var it := _item(StatIcon.HP, healed, true)
 				it["capped"] = healed != e.amount
+				# F1 (R12 F6): a heal that gives nothing (HP is full) still shows, grey, so the option reads "gives +0, costs ...".
+				it["neutral"] = healed == 0
 				out.append(it)
 			RC.EffectType.DEAL_DAMAGE:
 				hp = maxi(0, hp - e.amount)
@@ -118,7 +120,7 @@ static func of_choice(s: NetrunSession, choice: EventChoiceData) -> Array[Dictio
 static func shown(p_items: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for it in p_items:
-		if int(it.get("amount", 0)) != 0:
+		if int(it.get("amount", 0)) != 0 or (bool(it.get("neutral", false)) and bool(it.get("capped", false))):
 			out.append(it)
 	return out
 
@@ -135,7 +137,10 @@ static func words(p_items: Array[Dictionary]) -> String:
 		elif String(it.get("name", "")) != "":
 			parts.append("%s: %s" % [TranslationServer.translate(String(REWARD_WORDS.get(kind, StatIcon.NAMES.get(kind, String(kind))))), it["name"]])
 		else:
-			parts.append("%s %s" % [it["text"], _name_of(kind)])
+			var part := "%s %s" % [it["text"], _name_of(kind)]
+			if int(it.get("amount", 0)) == 0 and bool(it.get("capped", false)):
+				part += " (%s)" % TranslationServer.translate(String(CAPPED_WORDS.get(kind, "capped")))
+			parts.append(part)
 	return ", ".join(parts)
 
 

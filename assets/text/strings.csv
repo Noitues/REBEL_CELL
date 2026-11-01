@@ -3854,3 +3854,7 @@ DEFEAT,DEFEAT
 %s HP,%s HP
 %s Cycles,%s Cycles
 %s Heat,%s Heat
+MAINFRAME,MAINFRAME
+Mainframe: spend Cycles,Mainframe: spend Cycles
+"Every response holds: there is nothing to decide. COMMIT launches the raid.","Every response holds: there is nothing to decide. COMMIT launches the raid."
+1 more choice changes nothing,1 more choice changes nothing

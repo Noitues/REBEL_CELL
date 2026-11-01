@@ -17,7 +17,7 @@ const NODE_TIPS := {RC.InfilNodeType.ROUTER: "Router: a fight. Win it for Cycles
 ## What each route node is, in a word (H21 #14: two "Router" buttons looked the same) and
 ## as an icon; an elite Router is an "Elite fight" with the crown.
 const NODE_WORDS := {RC.InfilNodeType.ROUTER: "Fight", RC.InfilNodeType.TERMINAL: "Event", # TR
-	RC.InfilNodeType.MAINFRAME: "Shop", RC.InfilNodeType.SERVER_RACK: "Rack", RC.InfilNodeType.REST: "Rest", # TR
+	RC.InfilNodeType.MAINFRAME: "Mainframe", RC.InfilNodeType.SERVER_RACK: "Rack", RC.InfilNodeType.REST: "Rest", # TR
 	RC.InfilNodeType.WORKSHOP: "Workshop", RC.InfilNodeType.CACHE: "Cache"} # TR
 const NODE_ICONS := {RC.InfilNodeType.ROUTER: StatIcon.FIGHT, RC.InfilNodeType.TERMINAL: StatIcon.TERMINAL,
 	RC.InfilNodeType.MAINFRAME: StatIcon.SHOP, RC.InfilNodeType.SERVER_RACK: StatIcon.RACK}
@@ -1564,6 +1564,9 @@ func _show_site_backdrop(screen: String, s: NetrunSession) -> void:
 	site_backdrop.offset_top = 0.0
 	site_backdrop.offset_right = 0.0
 	site_backdrop.offset_bottom = 0.0
+	# F1 (R12 C4): the Site is ours only when its last node is cleared; a room mid-run reads CLEARED.
+	var cur := s.run.current_node() if s.run.current_node_id != &"" else {}
+	site_backdrop.ours_taken = cur.is_empty() or s.run.map == null or int(cur["layer"]) >= s.run.map.layer_count()
 	site_backdrop.show_place(BackdropCatalog.place(corp, false, BackdropCatalog.is_day(RunManager.campaign), s.run.site_id))
 	# OURS NOW only where it has its room (no UI may cover pencil): from LOOT_SIDE_FROM the loot's side column and
 	# its sheet take the screen's foot, so the won Site shows without its word.
@@ -2466,7 +2469,11 @@ func _prebake_backdrops() -> void:
 static func node_word(node: Dictionary) -> String:
 	var ladder := HqLadderWords.special_word(node)
 	if ladder != "":
-		return ladder  # the HQ ladder's gate, rest, mini-boss and crown rooms
+		if HqLadderWords.room_kind(node) == &"gate":
+			# F1 (R12 C3): the gate keeps its site name but the node's TYPE leads it ("Fight · Clinic Gate").
+			var type_word := TranslationServer.translate(ELITE_WORD if _is_elite(node) else String(NODE_WORDS.get(node["type"], "?")))
+			return "%s · %s" % [type_word, ladder]
+		return ladder  # the HQ ladder's rest, mini-boss and crown rooms
 	return TranslationServer.translate(ELITE_WORD if _is_elite(node) else String(NODE_WORDS.get(node["type"], "?")))
 
 
@@ -2690,7 +2697,7 @@ func _ahead_row(i: int, kinds: Array, heat: int) -> Control:
 
 ## ANIM-R5 B9: the word beside each reward and risk icon under a route choice (keys: the
 ## route's own node words, so the button, the map and this row name a node alike).
-const AHEAD_SHORT := {StatIcon.ELITE: ELITE_WORD, StatIcon.SHOP: "Shop", StatIcon.TERMINAL: "Event", # TR
+const AHEAD_SHORT := {StatIcon.ELITE: ELITE_WORD, StatIcon.SHOP: "Mainframe", StatIcon.TERMINAL: "Event", # TR
 	StatIcon.RACK: "Rack", StatIcon.HEAT: "Heat"} # TR
 
 

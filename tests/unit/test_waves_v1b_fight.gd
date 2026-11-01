@@ -106,7 +106,7 @@ func test_chips_are_named_by_position_and_kind_and_twins_differ() -> void:
 	assert_gt(checked, 0)
 	var s := f.session.state
 	var u: WavesUnitState = WavesGeometry.board_units(s)[0][1]
-	assert_eq(f._unit_name(u.id), "%s, sector %d" % [WavesHand.card_name(u.kind), u.sector])
+	assert_eq(f._unit_name(u.id), "%s, sector %d" % [WavesHand.card_name(u.kind), u.sector + 1])
 	assert_eq(f.slice_name(1), "slice 2 %s" % String(s.tower[1].kind).to_upper())
 
 

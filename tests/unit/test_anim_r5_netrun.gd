@@ -336,7 +336,7 @@ func test_then_icons_carry_their_words() -> void:
 	add_child_autofree(row)
 	var shop := row.find_child("Ahead_%s" % StatIcon.SHOP, true, false)
 	assert_not_null(shop)
-	assert_eq((shop.get_node("Word") as Label).text, tr("Shop"), "then: [bag] Shop")
+	assert_eq((shop.get_node("Word") as Label).text, tr("Mainframe"), "then: [bag] Mainframe")
 	assert_eq((row.find_child("Ahead_%s" % StatIcon.ELITE, true, false).get_node("Word") as Label).text, tr("Elite fight"))
 	assert_true(row is HFlowContainer, "a long row wraps in its window")
 	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")

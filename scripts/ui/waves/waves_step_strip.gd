@@ -50,6 +50,13 @@ func _step_at(i: int) -> int:
 	return state.steps[i]
 
 
+## F1 (R12 C7): the SET value the dial highlights: the chosen one, else the printed step of next turn (never another).
+func picked_value() -> int:
+	if state == null:
+		return -1
+	return chosen if chosen >= 0 else _step_at(state.turn)
+
+
 func _draw() -> void:
 	if state == null or look == null:
 		return
@@ -75,12 +82,16 @@ func _draw() -> void:
 		_dial.append(r)
 		var v := vals[i]
 		var is_printed := v == printed
-		var picked := (chosen == v) or (chosen < 0 and is_printed)
+		var picked := v == picked_value()
 		draw_rect(r, look.accent if picked else look.ring_fill)
 		draw_rect(r, look.panel_edge if not is_printed else look.hover, false, 2.0 if is_printed else 1.0)
 		var col := look.bg if picked else look.text
-		draw_string(_font, r.position + Vector2(r.size.x * 0.5 - 8.0, r.size.y * 0.5 + 6.0), "%+d" % v,
+		draw_string(_font, r.position + Vector2(r.size.x * 0.5 - 8.0, r.size.y * 0.5 + 2.0), "%+d" % v,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		if is_printed:
+			# F1 (R12 C7): the printed step is marked on its chip, so the default highlight reads as "the step as printed".
+			draw_string(_font, r.position + Vector2(2.0, r.size.y - 3.0), tr("printed"), HORIZONTAL_ALIGNMENT_LEFT,
+				r.size.x - 2.0, look.font_small, col)
 	if landing_text != "":
 		draw_string(_font, Vector2(8, 17), landing_text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16.0, look.font_small, look.text)
 

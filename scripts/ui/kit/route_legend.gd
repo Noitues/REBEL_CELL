@@ -19,14 +19,14 @@ signal kind_hovered(kind: String)
 const MEANINGS := {CityMapOverlay.KIND_FIGHT: "Fight: win it for Cycles and loot", # TR
 	CityMapOverlay.KIND_ELITE: "Elite fight: harder, better loot", # TR
 	CityMapOverlay.KIND_EVENT: "Event: a choice, and its price", # TR
-	CityMapOverlay.KIND_SHOP: "Shop: spend Cycles (Mainframe)", # TR
+	CityMapOverlay.KIND_SHOP: "Mainframe: spend Cycles", # TR
 	CityMapOverlay.KIND_RACK: "Rack: fight, then bank Schematics and assets", # TR
 	CityMapOverlay.KIND_REST: "Rest: patch some HP, or rewire a Firmware chip to another slot", # TR
 	CityMapOverlay.KIND_WORKSHOP: "Workshop: refit a wheel slice for Cycles", # TR
 	CityMapOverlay.KIND_CACHE: "Cache: a stash of Cycles and a card"} # TR
 ## The strip's word for each kind (round 44 `route_page.png`: FIGHT, ELITE, EVENT, SHOP, RACK).
 const SHORT := {CityMapOverlay.KIND_FIGHT: "FIGHT", CityMapOverlay.KIND_ELITE: "ELITE", # TR
-	CityMapOverlay.KIND_EVENT: "EVENT", CityMapOverlay.KIND_SHOP: "SHOP", CityMapOverlay.KIND_RACK: "RACK", # TR
+	CityMapOverlay.KIND_EVENT: "EVENT", CityMapOverlay.KIND_SHOP: "MAINFRAME", CityMapOverlay.KIND_RACK: "RACK", # TR
 	CityMapOverlay.KIND_REST: "REST", CityMapOverlay.KIND_WORKSHOP: "WORKSHOP", CityMapOverlay.KIND_CACHE: "CACHE"} # TR
 ## ART-7 3B: the state rings the key names (option A), and their words. B3 (round 44): only the
 ## rings the map draws by default (walked, next).

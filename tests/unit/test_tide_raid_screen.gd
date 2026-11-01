@@ -789,3 +789,31 @@ func test_one_label_per_site_the_newest_state_replaces_the_old() -> void:
 	layer._add_tag({"kind": "note", "anchor": Vector2(300, 100), "text": "HIT: B", "col": Color.RED, "own": true, "state": 2})
 	assert_eq(layer._tags.size(), 2, "one tag per Site")
 	assert_eq(layer._tags[0]["text"], "falls", "the later state wins and an earlier one never comes back")
+
+
+func test_a_response_with_nothing_to_decide_collapses_to_one_commit() -> void:
+	# F1 (R12 F8): when every row gives the same outcome the rows go and one COMMIT (HOLD) stays, with a line saying why.
+	var o := await _open_tide(30, false)
+	var screen: TideRaidScreen = o[1]
+	var flow := screen.flow
+	_to_response_screen(screen, true, true)
+	assert_eq(flow.phase, TideRaidFlow.Phase.RESPONSE)
+	var hold: Dictionary = {}
+	for g in flow.groups:
+		if g["members"][0]["head"] == TideRaidFlow.HOLD:
+			hold = g["members"][0]
+	assert_false(hold.is_empty(), "HOLD is a row")
+	# Make every row's outcome HOLD's (the rules are untouched: only the rows the view reads).
+	for g in flow.groups:
+		for k in ["worst", "best", "heat_lo", "heat_hi", "inf_lo", "inf_hi", "lethal_any", "lethal_all", "min_home", "odds"]:
+			(g["members"][0] as Dictionary)[k] = hold[k]
+		g["lethal_any"] = hold["lethal_any"]
+	assert_true(flow.nothing_to_decide(), "identical outcomes: nothing to decide")
+	screen._rebuild()
+	assert_null(screen.body.find_child("Resp_0", true, false), "no rows to pick from")
+	assert_not_null(screen.body.find_child("NothingToDecide", true, false), "a line says why")
+	var commit_btn := screen.foot.find_child("Commit", true, false) as Button
+	assert_false(commit_btn.disabled, "COMMIT is live without a pick")
+	screen.commit()
+	await _frames()
+	assert_ne(flow.phase, TideRaidFlow.Phase.RESPONSE, "the raid launched on HOLD")

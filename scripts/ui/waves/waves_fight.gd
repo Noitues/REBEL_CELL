@@ -584,7 +584,7 @@ func _landing_line(lands: Array[Dictionary], sv: int) -> String:
 		return "%s: %s" % [head, tr("nothing lands in 2 turns")]
 	var parts := PackedStringArray()
 	for i in mini(lands.size(), LANDING_SHOWN):
-		parts.append("s%d %s" % [int(lands[i]["sector"]), WavesHand.slice_name(StringName(lands[i]["slice"]))])
+		parts.append("s%d %s" % [int(lands[i]["sector"]) + 1, WavesHand.slice_name(StringName(lands[i]["slice"]))])
 	var line := "%s: %s: %s" % [head, tr("lands in 2 turns"), ", ".join(parts)]
 	if lands.size() > LANDING_SHOWN:
 		line += ", " + tr("and %d more") % (lands.size() - LANDING_SHOWN)
@@ -880,7 +880,7 @@ func describe(a: WavesAction) -> String:
 		WavesCardData.Effect.TWIST:
 			return "%s: %s +%d, %+d" % [title, tr("ring"), a.target, a.direction]
 		WavesCardData.Effect.SCORCH:
-			return "%s: %s %d" % [title, tr("sector"), a.target]
+			return "%s: %s %d" % [title, tr("sector"), a.target + 1]
 		WavesCardData.Effect.BRACE:
 			return "%s: %s" % [title, slice_name(a.target)]
 		WavesCardData.Effect.SHOVE:
@@ -899,7 +899,7 @@ func _unit_name(uid: int) -> String:
 	if f.is_empty():
 		return "?"
 	var u: WavesUnitState = f[1]
-	return "%s, %s %d" % [WavesHand.card_name(u.kind), tr("sector"), u.sector]
+	return "%s, %s %d" % [WavesHand.card_name(u.kind), tr("sector"), u.sector + 1]
 
 
 func _end_label(a: WavesAction, pv: Dictionary) -> String:

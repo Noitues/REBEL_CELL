@@ -24,12 +24,17 @@ func show_state(p_state: WavesState) -> void:
 	queue_redraw()
 
 
+## F1 (R12 C2): the count the strip prints: waves not yet resolved (still to enter plus still on the rings), the rules' count.
+func waves_left() -> int:
+	return WavesResolver.waves_left(state) if state != null else 0
+
+
 func _draw() -> void:
 	if state == null or look == null:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), look.panel)
 	draw_rect(Rect2(Vector2.ZERO, size), look.panel_edge, false, 1.0)
-	var left := state.lineup.size() - state.next_wave
+	var left := waves_left()
 	draw_string(_font, Vector2(6, 15), "%s %d" % [tr("WAVES LEFT"), left], HORIZONTAL_ALIGNMENT_LEFT, -1,
 		look.font_small, look.accent)
 	var x := 100.0

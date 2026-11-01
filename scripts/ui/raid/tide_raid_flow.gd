@@ -1131,6 +1131,25 @@ func hold_worse_group() -> int:
 	return best
 
 
+## F1 (R12 F8): true when HOLD is on offer and every response row gives the same outcome (tiers and odds, Heat, INFECTED, HOME
+## floor, end-of-run flags): there is nothing to decide, and the screen shows one COMMIT (HOLD). View-side only: no rule changes.
+func nothing_to_decide() -> bool:
+	if phase != Phase.RESPONSE or groups.is_empty() or hold_worse_group() >= 0:
+		return false
+	var has_hold := false
+	var first := ""
+	for g in groups:
+		var m: Dictionary = g["members"][0]
+		has_hold = has_hold or m["head"] == HOLD
+		var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [m["worst"], m["best"], m["heat_lo"], m["heat_hi"], m["inf_lo"], m["inf_hi"],
+			m["lethal_any"], m["lethal_all"], m["min_home"], str(m["odds"]), g["lethal_any"]]
+		if first == "":
+			first = sig
+		elif sig != first:
+			return false
+	return has_hold
+
+
 ## Picks response group `gi` (and, with several variants, member `mi`); the board previews it. Returns the response array.
 func select_group(gi: int, mi: int = 0) -> Array:
 	if phase != Phase.RESPONSE or gi < 0 or gi >= groups.size():
