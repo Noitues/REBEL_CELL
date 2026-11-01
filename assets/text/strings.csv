@@ -2784,17 +2784,17 @@ StoryBeatData.gps_tax_bonus_2.text,"The rate doubles in an emergency. Demand is 
 StoryBeatData.gps_tax_bonus_2.title,Positioning Tax: The Rate
 StoryBeatData.gps_tax_f.text,"Launch Control falls and positioning goes free for the whole planet. Every map in the city is suddenly, exactly right."
 StoryBeatData.gps_tax_f.title,Positioning Tax: Finale
-StoryBeatData.hostile_takeover_1.text,The pricing memos were leaked to the Cell by a Solace board member. The board member's other seat is at Meridian Freight Systems.
+StoryBeatData.hostile_takeover_1.text,The pricing memos were leaked to the Cell by a Solace board member. The board member's other seat is at a freight carrier with a bid ready.
 StoryBeatData.hostile_takeover_1.title,Hostile Takeover I
-StoryBeatData.hostile_takeover_2.text,"Meridian's autonomous fleet carries Solace's implants. The kill-switch authority is licensed, quietly, to Meridian's logistics AI, in case a shipment is stolen."
+StoryBeatData.hostile_takeover_2.text,"The Continuum's autonomous delivery fleet carries Solace's implants. The kill-switch authority is licensed, quietly, to the carrier's logistics AI, in case a shipment is stolen."
 StoryBeatData.hostile_takeover_2.title,Hostile Takeover II
-StoryBeatData.hostile_takeover_3.text,"The patch was seeded onto Meridian trucks first. Meridian wants the leash gone: their own subscription is the route, not the heart."
+StoryBeatData.hostile_takeover_3.text,"The patch was seeded onto the carrier's trucks first. The carrier wants the leash gone: its own subscription is the route, not the heart."
 StoryBeatData.hostile_takeover_3.title,Hostile Takeover III
-StoryBeatData.hostile_takeover_bonus_1.text,Meridian has offered to buy the Continuum at a discount the day after the Engine falls. The Cell is doing their due diligence for them.
+StoryBeatData.hostile_takeover_bonus_1.text,The carrier has offered to buy the Continuum at a discount the day after the Engine falls. The Cell is doing their due diligence for them.
 StoryBeatData.hostile_takeover_bonus_1.title,Hostile Takeover: The Offer
-StoryBeatData.hostile_takeover_bonus_2.text,Every Meridian truck in the district runs the same handler protocol the Cell uses. The next corporation already knows the Cell's voice.
+StoryBeatData.hostile_takeover_bonus_2.text,Every carrier truck in the district runs the same handler protocol the Cell uses. The next corporation already knows the Cell's voice.
 StoryBeatData.hostile_takeover_bonus_2.title,Hostile Takeover: The Fleet
-StoryBeatData.hostile_takeover_f.text,The Genome Core goes dark and Meridian's bid clears before the sun comes up. Solace is gone. The leash is not; it changed hands. The Cell's next target names itself.
+StoryBeatData.hostile_takeover_f.text,The Genome Core goes dark and the carrier's bid clears before the sun comes up. Solace is gone. The leash is not; it changed hands. The Cell's next target names itself.
 StoryBeatData.hostile_takeover_f.title,Hostile Takeover: Finale
 StoryBeatData.last_mile_1.text,"Every drone films its route. Every route is kept. The archive is sold by the street, by the hour, to anyone with a login."
 StoryBeatData.last_mile_1.title,Last Mile I

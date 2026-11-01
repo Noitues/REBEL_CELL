@@ -37,10 +37,10 @@ const LEXICON := {
 	"Heat": "How hard the corporation is looking for you. Thresholds fire raids and complications.",
 	"ICE": "Difficulty ladder, 20 cumulative levels.",
 	"DISPATCH": "The Cell's handler. Clean system text, always.",
-	"Priority": "Meridian's fast lane: an enemy slice that bills your RAM for it.",
+	"Priority": "The fast lane: an enemy slice that bills your RAM for it.",
 	"Citation": "Halcyon's fine: a Parasite on one of your slices until you cleanse it.",
 	"Solar Flare": "Orbital's gift: your slice runs hot once (1.5x), then corrupts.",
-	"Weight": "Heavy freight resists nudges; some Meridian slices add resistance as they hit.",
+	"Weight": "Heavy freight resists nudges; some slices add resistance as they hit.",
 	"Mirror": "A copy of one of your own operatives. You will know it when you meet it.",
 	# Plan 2 B-CODEX: the combat words the Codex never defined (PB-PT-003b C3). Drafted from GDD 2.1-2.7, 4.3, 11.1.
 	"Nudge": "Moves one ring one tick (Q/E). The first nudge each turn is free, then each costs 1 RAM. Each tick is absorbed by 1 resistance.", # TR
@@ -191,6 +191,8 @@ static func entries(lookup: ContentLookup, profile: ProfileState = null) -> Dict
 			("\nAlternative of %s." % cls.alternative_of) if cls.alternative_of != &"" else ""], "hub": hub.id if hub != null else &""})
 	for id in lookup.ids_of_class(&"CorporationData"):
 		var corp := lookup.get_content(id) as CorporationData
+		if RunManager.is_hibernated(corp.id):
+			continue  # N1: a hibernated corporation's file stays out of the slice
 		if corp.generated_from_profile and profile != null and profile.best_ice_for(corp.id) < 0 and not profile.stats.has("use_seen:%s" % corp.final_boss.id):
 			out["Corporations"].append({"title": "???", "text": "Something is waiting behind the other four."})
 			continue
@@ -216,6 +218,8 @@ static func entries(lookup: ContentLookup, profile: ProfileState = null) -> Dict
 				continue
 			if res is EnemyData and (res as EnemyData).corporation_id == &"":
 				continue  # templates and class drones
+			if res is EnemyData and RunManager.is_hibernated((res as EnemyData).corporation_id):
+				continue  # N1
 			var entry := {"title": String(res.get("display_name")) if res.get("display_name") != "" else String(id), "text": describe(res), "id": id}
 			if res is EnemyData:
 				entry["corporation"] = (res as EnemyData).corporation_id

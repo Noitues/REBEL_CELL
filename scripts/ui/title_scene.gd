@@ -997,7 +997,7 @@ static func best_ice_by_corp(p: ProfileState) -> PackedStringArray:
 	var out := PackedStringArray()
 	for cid in RunManager.lookup().ids_of_class(&"CorporationData"):
 		var corp := RunManager.lookup().get_content(cid) as CorporationData
-		if corp != null and (not corp.generated_from_profile or CampaignRules.corporation_available(p, RunManager.lookup(), corp)):
+		if corp != null and not RunManager.is_hibernated(corp.id) and (not corp.generated_from_profile or CampaignRules.corporation_available(p, RunManager.lookup(), corp)):
 			out.append("%s %s" % [TextDb.t(corp, "display_name"), HudStats.ice_value(p.best_ice_for(corp.id))])
 	return out
 

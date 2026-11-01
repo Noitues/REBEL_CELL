@@ -646,40 +646,40 @@ script = ExtResource("6")
 id = &"hostile_takeover_1"
 title = "Hostile Takeover I"
 speaker = 3
-text = "The pricing memos were leaked to the Cell by a Solace board member. The board member's other seat is at Meridian Freight Systems."
+text = "The pricing memos were leaked to the Cell by a Solace board member. The board member's other seat is at a freight carrier with a bid ready."
 
 [sub_resource type="Resource" id="b_hostile_takeover_2"]
 script = ExtResource("6")
 id = &"hostile_takeover_2"
 title = "Hostile Takeover II"
 speaker = 2
-text = "Meridian's autonomous fleet carries Solace's implants. The kill-switch authority is licensed, quietly, to Meridian's logistics AI, in case a shipment is stolen."
+text = "The Continuum's autonomous delivery fleet carries Solace's implants. The kill-switch authority is licensed, quietly, to the carrier's logistics AI, in case a shipment is stolen."
 
 [sub_resource type="Resource" id="b_hostile_takeover_3"]
 script = ExtResource("6")
 id = &"hostile_takeover_3"
 title = "Hostile Takeover III"
 speaker = 3
-text = "The patch was seeded onto Meridian trucks first. Meridian wants the leash gone: their own subscription is the route, not the heart."
+text = "The patch was seeded onto the carrier's trucks first. The carrier wants the leash gone: its own subscription is the route, not the heart."
 
 [sub_resource type="Resource" id="b_hostile_takeover_bonus_1"]
 script = ExtResource("6")
 id = &"hostile_takeover_bonus_1"
 title = "Hostile Takeover: The Offer"
 speaker = 2
-text = "Meridian has offered to buy the Continuum at a discount the day after the Engine falls. The Cell is doing their due diligence for them."
+text = "The carrier has offered to buy the Continuum at a discount the day after the Engine falls. The Cell is doing their due diligence for them."
 
 [sub_resource type="Resource" id="b_hostile_takeover_bonus_2"]
 script = ExtResource("6")
 id = &"hostile_takeover_bonus_2"
 title = "Hostile Takeover: The Fleet"
-text = "Every Meridian truck in the district runs the same handler protocol the Cell uses. The next corporation already knows the Cell's voice."
+text = "Every carrier truck in the district runs the same handler protocol the Cell uses. The next corporation already knows the Cell's voice."
 
 [sub_resource type="Resource" id="b_hostile_takeover_f"]
 script = ExtResource("6")
 id = &"hostile_takeover_f"
 title = "Hostile Takeover: Finale"
-text = "The Genome Core goes dark and Meridian's bid clears before the sun comes up. Solace is gone. The leash is not; it changed hands. The Cell's next target names itself."
+text = "The Genome Core goes dark and the carrier's bid clears before the sun comes up. Solace is gone. The leash is not; it changed hands. The Cell's next target names itself."
 
 [sub_resource type="Resource" id="sp_hostile_takeover"]
 script = ExtResource("5")
