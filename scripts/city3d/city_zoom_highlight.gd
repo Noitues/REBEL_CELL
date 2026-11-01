@@ -88,9 +88,8 @@ static func quads_for(cfg: CityConfig, t: CityZoomTarget, ppb: float, ground: Ca
 	var g := float(ground.call(t.centre))
 	var lift := 0.35
 	var pink := Color(cfg.zr_pink_color.r, cfg.zr_pink_color.g, cfg.zr_pink_color.b, 1.0)
-	var cyan := Color(cfg.zr_cyan_color.r, cfg.zr_cyan_color.g, cfg.zr_cyan_color.b, 1.0)
 	var fill := pink * (cfg.zr_hl_gain * cfg.zr_hl_fill)
-	var edge := cyan * cfg.zr_hl_gain
+	var edge := Color(cfg.zr_hl_edge_color.r, cfg.zr_hl_edge_color.g, cfg.zr_hl_edge_color.b, 1.0) * cfg.zr_hl_gain
 	if cfg.zr_hl_fill_roads:
 		_road_fill(out, cfg, t, h, l, g + lift, along, across, fill, road)
 	elif fill.r > 0.0:

@@ -1692,8 +1692,8 @@ extends Resource
 @export var zr_far_tf: float = 0.0
 ## Round 6 city-view highlight of the target street (CityZoomTarget), only when a target is set on the zoom node (`CityZoomStreet.set_target`): outline width (px, minimum), fill gain, colour gain,
 ## beam height (BU), the focus ppb range over which it fades out (the District band start).
-@export var zr_hl_line_px: float = 3.0
-@export var zr_hl_fill: float = 0.14
+@export var zr_hl_line_px: float = 4.0
+@export var zr_hl_fill: float = 0.22
 @export var zr_hl_gain: float = 2.2
 @export var zr_hl_beam_bu: float = 60.0
 @export var zr_hl_fade: Vector2 = Vector2(8.0, 16.0)
@@ -1701,7 +1701,9 @@ extends Resource
 ## (`zr_hl_fill_roads`; false = the old whole-segment rect, drawn depth tested); the light column is `zr_hl_beam_px` px half-width (was 1.5 x line px) at `zr_hl_beam_k` x the colour gain.
 @export var zr_hl_fill_roads: bool = true
 @export var zr_hl_beam_px: float = 2.5
-@export var zr_hl_beam_k: float = 1.5
+@export var zr_hl_beam_k: float = 3.0
+## Round 7b: the outline colour (default cyan, as before); set apart from the highway cyan line.
+@export var zr_hl_edge_color: Color = Color(1.0, 0.18, 0.62)
 ## Round 7 motion pass: neon sign flicker (CityZoomFlicker; shaders/lib/zr_flicker.gdshaderinc). Street set: `share` of the neon signs flicker; per sign per `slot_s` seconds one event at most: a dip with
 ## probability `p_dip` (to 1 - `depth`, `dip_s` long) or, rarely (`p_dead`), one letter in `dead_frac` drops to 1 - `dead_depth`. The City band uses the slower `zr_flick_city_*` set (no dead letters).
 ## At most one event per slot and the slot is never under 0.5 s: no strobe (photosensitivity). `zr_flick_on` false, or reduce motion with `zr_flick_reduce_off`, or a frozen capture: no flicker at all.

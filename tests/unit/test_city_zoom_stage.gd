@@ -190,7 +190,7 @@ func test_the_target_highlight_is_additive_inside_the_segment_and_fades_out_of_t
 
 
 func test_round_7_highlight_fill_is_faint_and_only_on_the_road_cells() -> void:
-	assert_lte(_cfg.zr_hl_fill, 0.2, "O-16: the fill is much lower than round 6 (0.35)")
+	assert_lte(_cfg.zr_hl_fill, 0.25, "O-16: the fill is well below round 6 (0.35); round 7b middle value 0.22")
 	assert_true(_cfg.zr_hl_fill_roads)
 	var t := CityZoomTarget.make(_cfg)
 	var ground := func(_l: Vector2) -> float: return 0.0
