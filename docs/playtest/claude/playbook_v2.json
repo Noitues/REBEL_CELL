@@ -5,24 +5,26 @@
    "rule": "Run HP does not heal between fights or rooms; only a REST node, a heal event, or the run's end restores it. Each fight's HP loss carries forward, and low HP makes every later room (especially Elite/Adjuster) very likely to be lost, so conserve HP early. A new netrun starts at 30/30 HP.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 12,
+   "confirmations": 15,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "combat-end-turn-preview",
-   "rule": "Read the end-turn preview every turn: it lists HP loss per option (no soak vs soak Turret/Shield/Burst/Repair), slices that break and next-turn totals. Choosing the lowest-loss soak row saves HP (usually only 1-2 HP, e.g. the -6 Burst soak), and a red 'END TURN loses the fight' warning or 'ends the fight' lines are usually accurate, especially at low HP. Rows are sometimes clipped, totals can stay flat, and at mid HP (13-20) lethal warnings were sometimes wrong, so treat it as a guide.",
+   "rule": "Read the end-turn preview every turn: it lists HP loss per option (no soak vs soak Turret/Shield/Burst/Repair), slices that break and next-turn totals. Choosing the lowest-loss soak row saves HP (usually only 1-2 HP, e.g. the -6 Burst soak), and a red 'END TURN loses the fight' warning or 'ends the fight' lines are usually accurate, especially at low HP. Rows are sometimes clipped, totals can stay flat, and the numbers sometimes disagree with real results (lethal warnings at mid HP, HP 0 shown while surviving), so treat it as a guide.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 13,
-   "contradictions": 3,
+   "confirmations": 18,
+   "contradictions": 6,
    "builds": [
     "b09f9b9d",
     "3dc8fe70",
-    "8ce2fb87"
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
@@ -30,109 +32,118 @@
    "rule": "RAM is 4 per turn and refills at turn start; cards cost RAM (Pull and Twist 0, Nudge/Brace/Spin/Trigger 1, Scorch/Shove 2) and grey out as unplayable ('Not playable now') once RAM hits 0; then only 0-RAM cards like Twist work, so end the turn.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 9,
+   "confirmations": 10,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "combat-challenges-list",
-   "rule": "Read the CHALLENGES list at fight start; it holds optional goals (break at most 2 slices, Trigger 4+ units, take at most 1 pip) that give starred bonuses and are shown on the result screen as perfects. Text may be clipped.",
+   "rule": "Read the CHALLENGES list at fight start; it holds optional goals (break at most 2 slices, Trigger 4+ units, take at most 1 pip) that give starred bonuses (e.g. MEND) and are shown on the result screen as perfects. Text may be clipped, and testers often never met them.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 6,
+   "confirmations": 8,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "combat-low-hp-lethal",
-   "rule": "At very low HP (about 10 or less) previews turn lethal, cards may be unplayable and rewind greyed, so there is no last stand; Router fights cost 6-28 HP and Elite fights at low HP were all lost. Do not fight at 1-2 HP, and do not reach Router turn 5 at about 4 HP with RAM 1/4, where END TURN was flagged a loss.",
+   "rule": "At very low HP (about 10 or less) previews turn lethal, cards may be unplayable and rewind greyed, so there is no last stand; Router fights cost 6-28 HP and Elite fights at low HP were all lost. Do not fight at 1-2 HP, and a red warning that every soak and SET loses means the fight is lost: END TURN then needs a second press and flatlines you. Avoid reaching that state.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 9,
+   "confirmations": 16,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
     "3dc8fe70",
-    "8ce2fb87"
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
    "id": "combat-use-ram",
-   "rule": "Use your RAM on cards and soak rows each turn rather than ending turns empty; skipping plays let the Router keep hitting (one no-card fight went 30 to 2 HP).",
-   "category": "combat",
-   "certainty": "observed",
-   "confirmations": 2,
-   "contradictions": 0,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70"
-   ]
-  },
-  {
-   "id": "combat-brace-target",
-   "rule": "Brace (1 RAM) blocks one slice's landing and once cut the end-turn loss from -10 to -6, but targeting it on the outer-ring Adjuster slice failed repeatedly and some testers saw hits land despite Brace, so do not count on it to cancel damage.",
-   "category": "combat",
-   "certainty": "observed",
-   "confirmations": 4,
-   "contradictions": 1,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70"
-   ]
-  },
-  {
-   "id": "combat-card-commit",
-   "rule": "Card plays are mostly committed, so read the card tooltip first (hover shows effect text). Some testers got Undo or Z to take back a play in the same turn; targeted cards can be cancelled before spending.",
-   "category": "combat",
-   "certainty": "observed",
-   "confirmations": 4,
-   "contradictions": 2,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70"
-   ]
-  },
-  {
-   "id": "combat-set-next",
-   "rule": "The SET NEXT +0/+1/+2 chips (keys Q/W/E) set the tower step for next turn; they change the top-right preview (e.g. 'SET +2: nothing lands in 2 turns') and the END TURN warning, so test them and read the preview, though at very low HP every choice may still be lethal. One tester saw no visible change from the chips at all. Not defined in the Codex.",
-   "category": "combat",
-   "certainty": "inferred",
-   "confirmations": 7,
-   "contradictions": 1,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70",
-    "8ce2fb87"
-   ]
-  },
-  {
-   "id": "combat-fight-length",
-   "rule": "Fights typically run about 6 turns, and incoming damage ramps from about -2 to -3 early to -10 to -13 by turns 4-5, so save HP early.",
+   "rule": "Use your RAM on cards and soak rows each turn rather than ending turns empty; skipping plays let the Router keep hitting (one no-card fight went 30 to 2 HP; fights ending turns at 4/4 RAM drained HP fastest).",
    "category": "combat",
    "certainty": "observed",
    "confirmations": 3,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "combat-brace-target",
+   "rule": "Brace (1 RAM) blocks one slice's landing and once cut the end-turn loss from -10 to -6 (or -7 to -4/-5), but targeting it on the outer-ring Adjuster slice failed repeatedly and some testers saw hits land despite Brace, so do not count on it to rescue a bad turn.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 1,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "combat-card-commit",
+   "rule": "Card plays are mostly committed, so read the card tooltip first (hover shows effect text). Some testers got Undo or Z to take back a play in the same turn, but others found Undo/Rewind greyed after some plays and Z did nothing; targeted cards can be cancelled before spending.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 7,
+   "contradictions": 4,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "combat-set-next",
+   "rule": "The SET NEXT +0/+1/+2 chips (keys Q/W/E) set the tower step for next turn; they change the top-right preview (e.g. 'SET +2: nothing lands in 2 turns') and the END TURN warning, so test them and read the preview, though at very low HP every choice may still be lethal. Some testers saw no visible change from the chips at all. Not defined in the Codex.",
+   "category": "combat",
+   "certainty": "inferred",
+   "confirmations": 9,
+   "contradictions": 2,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "8ce2fb87",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "combat-fight-length",
+   "rule": "Fights typically run about 6 turns, and incoming damage ramps from about -2 to -3 early to -10 to -13 by turns 4-5, with hits mostly landing from turn 3; Router/Clinic Gate fights cost roughly 15-30 HP, so arrive at the first fight at full HP and save HP early.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "combat-soak-breaks-slice",
-   "rule": "Soaking breaks a named slice (e.g. SHIELD or BURST) as the price of less damage, so check which slice each soak breaks and the text under each soak line before ending turn.",
+   "rule": "Soaking breaks a named slice (e.g. SHIELD or BURST) as the price of less damage, and rows usually differ from no-soak by only 1-2 HP, so check which slice each soak breaks and the text under each soak line before ending turn.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 4,
+   "confirmations": 6,
    "contradictions": 0,
    "builds": [
     "3dc8fe70",
-    "8ce2fb87"
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
@@ -159,111 +170,153 @@
   },
   {
    "id": "combat-elite-avoid",
-   "rule": "Do not enter Elite (ADJ) fights at low HP; they killed the Breaker at 10-19 HP in several runs.",
+   "rule": "Do not enter Elite (ADJ) fights at low or even moderate HP; they killed the Breaker at 3-19 HP in many runs, and some were lost even at 28-30 HP. The Elite fight is run by the Adjuster.",
    "category": "combat",
    "certainty": "observed",
-   "confirmations": 3,
+   "confirmations": 8,
    "contradictions": 0,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "combat-trigger-greyed",
+   "rule": "Trigger can be greyed out when no unit is in range, so plan the turn around cards that can actually be used.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "combat-preview-win-accurate",
+   "rule": "When the preview says a soak row ends the fight in your favour (e.g. Burst soak -9 vs -11 at turn 5), it can be accurate; one such fight was won at 2 HP.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
    ]
   },
   {
    "id": "map-elite-adj-flag",
-   "rule": "Rooms flagged red ADJ are Adjuster fights and Elite rooms cost +2 Heat and are much harder; avoid them at low HP and take the plain fight or a Cache. The ADJ flag is the main way to tell rooms apart; the final rack is HIGH danger.",
+   "rule": "Rooms flagged red ADJ are Adjuster fights and Elite rooms cost +2 Heat and are much harder; avoid them at low HP and take the plain fight or a Cache. The ADJ flag is the main way to tell rooms apart; the final rack danger can be LOW or HIGH and differs between visits.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 13,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "map-forced-elite",
+   "rule": "The route map sometimes offers only one pressable room (often an Elite ADJ) at L3, so you may be forced into it; check the overview and keep HP high before that node so a safe branch exists.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "map-check-confirm-label",
+   "rule": "Check the side panel/CONFIRM label (e.g. 'Elite fight') before pressing Enter, because number keys or clicks can select an Elite you did not intend, and Enter starts the fight immediately with no second confirmation.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "map-wellness-kiosk",
+   "rule": "Wellness Kiosk event heals +10 HP for +2 Heat ('Take the scan'); 'Jam the scanner' costs 3 HP for 15 Cycles (greyed if it would flatline you). Take the scan when low on HP, jam only near full HP. Other events can heal too (Unlicensed Medbay +20 HP for 20 Cycles).",
    "category": "map_and_nodes",
    "certainty": "observed",
    "confirmations": 10,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
-   ]
-  },
-  {
-   "id": "map-check-confirm-label",
-   "rule": "Check the side panel/CONFIRM label (e.g. 'Elite fight') before pressing Enter, because number keys or clicks can select an Elite you did not intend, even when the panel shows a plain fight.",
-   "category": "map_and_nodes",
-   "certainty": "observed",
-   "confirmations": 4,
-   "contradictions": 0,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70"
-   ]
-  },
-  {
-   "id": "map-wellness-kiosk",
-   "rule": "Wellness Kiosk event heals +10 HP for +2 Heat ('Take the scan'); 'Jam the scanner' costs 3 HP for 15 Cycles. Take the scan when low on HP.",
-   "category": "map_and_nodes",
-   "certainty": "observed",
-   "confirmations": 6,
-   "contradictions": 0,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "map-clinic-gate-fight",
-   "rule": "Clinic Gate is a T1 fight (15-25 Cycles, card, +1 Resistance heat) and does not heal despite its name; it can cost 14-28 HP.",
+   "rule": "Clinic Gate is a T1 fight (15-25 Cycles, card, +1 Resistance heat) and does not heal despite its name; it can cost 14-28 HP. Plain Fight rooms do not heal either.",
    "category": "map_and_nodes",
    "certainty": "observed",
-   "confirmations": 9,
+   "confirmations": 14,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
     "3dc8fe70",
-    "8ce2fb87"
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
    "id": "map-cache-room",
-   "rule": "Cache rooms give Cycles (e.g. 65) plus a card pick with no fight, a safe pick at low HP; they do not heal.",
+   "rule": "Cache rooms give Cycles (e.g. 52-65) plus a card pick with no fight, a safe pick at low HP; they do not heal.",
    "category": "map_and_nodes",
    "certainty": "observed",
-   "confirmations": 4,
+   "confirmations": 8,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "map-rest-patch",
-   "rule": "REST offers PATCH (+9 HP) or a Firmware REWIRE; take the patch when low on HP. REST nodes sit deep (L4-L5), so plan a route to one early.",
-   "category": "map_and_nodes",
-   "certainty": "observed",
-   "confirmations": 3,
-   "contradictions": 0,
-   "builds": [
-    "b09f9b9d",
-    "3dc8fe70"
-   ]
-  },
-  {
-   "id": "map-overview-z",
-   "rule": "Press Z or the OVERVIEW button to see all node types per level (Rest, Rack, Mainframe, Elite, Final Rack) and plan a path to REST; close with CLOSE [Z]. Repeated Z can have side effects.",
+   "rule": "REST offers PATCH (+9 HP, or e.g. 24 to 30) or a Firmware REWIRE; take the patch when low on HP. REST nodes sit deep (L4-L5), often behind Rack/Elite/Fight nodes, so plan a route to one early.",
    "category": "map_and_nodes",
    "certainty": "observed",
    "confirmations": 7,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
-   "id": "map-select-confirm",
-   "rule": "On the route map, pick a room, then press Enter or click CONFIRM. Clicking tiny nodes often fails or leaves CONFIRM greyed; number keys work. CONFIRM stays grey until a valid room is selected, and a pink X node is not reachable.",
+   "id": "map-overview-z",
+   "rule": "Press Z or the OVERVIEW button to see all node types per level (L1 to Final Rack at L7; Rest, Rack, Mainframe, Elite) and plan a path to REST; close with CLOSE [Z]. Z toggling is unreliable, so use the CLOSE button, and close it before choosing a room since it can hide the room list.",
    "category": "map_and_nodes",
    "certainty": "observed",
-   "confirmations": 10,
+   "confirmations": 13,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
     "3dc8fe70",
-    "8ce2fb87"
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "map-select-confirm",
+   "rule": "On the route map, pick a room, then press Enter or click CONFIRM. Clicking tiny nodes often fails or leaves CONFIRM greyed; number keys work (key 1 is leftmost). CONFIRM stays grey until a valid room is selected, sometimes needing repeat picks, and a pink X node is not reachable.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 15,
+   "contradictions": 0,
+   "builds": [
+    "b09f9b9d",
+    "3dc8fe70",
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
@@ -315,26 +368,39 @@
   },
   {
    "id": "cards-loot-pick",
-   "rule": "After a win, loot gives Cycles (+15 to 25) and a pick 1 of 3 cards; click a card (or press Enter) to take it (drag is not needed), then CONTINUE, which may stay greyed until the pick registers. Leaving unpicked rewards prompts a warning. Picks go straight to the deck (14 cards). Check below PROCEED for a second pick.",
+   "rule": "After a win, loot gives Cycles (+15 to 25) and a pick 1 of 3 cards (seen: Strike, Shove, Pull, Spin 3, Twist, Scorch, Brace); click a card button (Enter sometimes does nothing) to take it, then CONTINUE, which may stay greyed until the pick registers. Leaving unpicked rewards prompts a warning. Picks go straight to the deck (14 cards). Check below PROCEED for a second pick.",
    "category": "cards_and_pickups",
    "certainty": "observed",
-   "confirmations": 12,
-   "contradictions": 0,
+   "confirmations": 18,
+   "contradictions": 1,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "cards-effects",
-   "rule": "Strike deals direct damage (preview marks lethal hits), Trigger fires a unit now, Nudge/Spin turn the tower, Brace blocks one slice's landing; Brace or Trigger are more useful picks than filler commons.",
+   "rule": "Strike deals direct damage (preview marks lethal hits), Trigger fires a unit now, Nudge/Spin turn the tower ring and change which sectors hit you, Brace blocks one slice's landing; Brace or Trigger are more useful picks than filler commons.",
    "category": "cards_and_pickups",
    "certainty": "observed",
-   "confirmations": 5,
+   "confirmations": 6,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "cards-free-zero-ram",
+   "rule": "Pull, Twist and Nudge cost 0 RAM per the tester's plays, so play them for free to reposition ring units each turn before ending it.",
+   "category": "cards_and_pickups",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
    ]
   },
   {
@@ -351,24 +417,26 @@
   },
   {
    "id": "cards-targeting",
-   "rule": "Targeted cards (e.g. Twist) go into an armed state asking for a target; Esc cancels without spending. Clicking the tower ring often fails, so use keys or the target list.",
+   "rule": "Targeted cards (e.g. Twist) go into an armed state asking for a target; Esc cancels without spending (though one tester's Esc opened the pause menu instead). Clicking the tower ring often fails, so use keys or the target list.",
    "category": "cards_and_pickups",
    "certainty": "observed",
-   "confirmations": 2,
-   "contradictions": 0,
+   "confirmations": 4,
+   "contradictions": 1,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "economy-shop-prices",
-   "rule": "Mainframe shop prices (cards 56-74, bin 50-75, slices 100) are out of reach at low Cycles and fights pay only 15-25, so save Cycles before visiting.",
+   "rule": "Mainframe shop prices (cards 54-74, bin 50-75, slices 100) are out of reach at low Cycles and fights pay only 15-25, so save Cycles (Caches help) before visiting.",
    "category": "economy",
    "certainty": "observed",
-   "confirmations": 2,
+   "confirmations": 4,
    "contradictions": 0,
    "builds": [
-    "b09f9b9d"
+    "b09f9b9d",
+    "3517f50c"
    ]
   },
   {
@@ -376,11 +444,12 @@
    "rule": "Hiring a Breaker in MARKET costs 15 Schematics and fails with fewer; after a crew wipe the CREW tab offers a free rookie.",
    "category": "economy",
    "certainty": "observed",
-   "confirmations": 6,
+   "confirmations": 7,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -418,48 +487,52 @@
   },
   {
    "id": "economy-lost-run-loot",
-   "rule": "Losing a netrun also loses the Cycles and unbanked loot gathered in that run.",
+   "rule": "Losing a netrun also loses the Cycles and unbanked loot gathered in that run (Banked stays 0), while Schematics are kept.",
    "category": "economy",
    "certainty": "observed",
-   "confirmations": 2,
+   "confirmations": 6,
    "contradictions": 0,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "economy-fight-pay",
-   "rule": "Winning a fight pays about +18 to +25 Cycles and adds 0 Heat.",
+   "rule": "Winning a fight pays about +15 to +25 Cycles and adds 0 Heat.",
    "category": "economy",
    "certainty": "observed",
-   "confirmations": 2,
+   "confirmations": 5,
    "contradictions": 0,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "heat-flatline-carry",
-   "rule": "Flatlining or jacking in adds about 11 Heat (later losses 11-15), and Heat carries over and rises across lost runs (11, 22/26, 39, 50, 61... up to 100). Flatline is permadeath for that Breaker. Elite rooms add +2 Heat, ghosting adds +5, abandoning adds about 11-13.",
+   "rule": "Flatlining or jacking in adds about 11 Heat (later losses 11-15), and Heat carries over and rises across lost runs (11, 22/26, 39, 50, 61, 72, 83, 94, 100). Flatline is permadeath for that Breaker. Elite rooms add +2 Heat, ghosting adds +5, abandoning adds about 11-13. The site card shows the Heat you would reach if flatlined, so check it before jacking in.",
    "category": "heat",
    "certainty": "observed",
-   "confirmations": 12,
+   "confirmations": 19,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "heat-thresholds",
-   "rule": "Heat thresholds trigger raids ('RAID in 2 Heat, or in 4 netruns', major raid at 25 or 75) and raise elite frequency at 25; tiers are COOL, NOTICED (26-39), FLAGGED (50+). Watch the Heat bar.",
+   "rule": "Heat thresholds trigger raids ('RAID in 2 Heat, or in 4 netruns', major raid at 25 or 75) and raise elite frequency at 25; tiers are COOL, NOTICED (26-39), FLAGGED (50+), HUNTED (83), PURGE (100, cap). A STORY RAID is queued after the netrun. Watch the Heat bar.",
    "category": "heat",
    "certainty": "observed",
-   "confirmations": 7,
+   "confirmations": 11,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -520,13 +593,14 @@
   },
   {
    "id": "raids-story-queued",
-   "rule": "At Heat 26+ a 'STORY RAID after this netrun' chip appears under the heat bar; expect the raid to play out after the netrun.",
+   "rule": "At Heat 26+ a 'STORY RAID after this netrun' chip appears under the heat bar; repeated flatlining queues it, so expect the raid to play out after the netrun.",
    "category": "raids",
    "certainty": "observed",
-   "confirmations": 4,
+   "confirmations": 9,
    "contradictions": 0,
    "builds": [
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -553,14 +627,15 @@
   },
   {
    "id": "hq-lost-run-continues",
-   "rule": "Losing a netrun does not end the campaign: CONTINUE leads to the campaign menu (resume, start a netrun, HQ) with Heat carried over. Save & Quit then Continue returns to the HQ city map and the netrun restarts from jack-in.",
+   "rule": "Losing a netrun does not end the campaign: CONTINUE leads to the campaign menu (resume, start a netrun, HQ) with Heat carried over. Save & Quit then Continue returns to the HQ city map and the netrun restarts from jack-in (a route in progress is not resumed, though one tester resumed into the netrun at saved HP).",
    "category": "hq_and_campaign",
    "certainty": "observed",
-   "confirmations": 8,
-   "contradictions": 0,
+   "confirmations": 11,
+   "contradictions": 1,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -568,11 +643,12 @@
    "rule": "JACK IN silently does nothing with no living ready operative; open CREW/MARKET and hire a rookie Breaker (free after a wipe) first.",
    "category": "hq_and_campaign",
    "certainty": "observed",
-   "confirmations": 9,
+   "confirmations": 14,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -588,15 +664,16 @@
   },
   {
    "id": "hq-campaign-defaults",
-   "rule": "New campaign defaults are Solace, Standard Home Server, Breaker and ICE 0, and the first netrun is the T1 Site (flatline +11 Heat, opens 2 sites) at Heat 0. On the setup screen START is in the top right corner.",
+   "rule": "New campaign defaults are Solace, Standard Home Server, Breaker and ICE 0, and the first netrun is the T1 Site (flatline +11 Heat, opens 2 sites) at Heat 0. On the setup screen START is in the top right corner. Sites flagged CAN BE YOUR NODE are the jack-in targets.",
    "category": "hq_and_campaign",
    "certainty": "observed",
-   "confirmations": 5,
+   "confirmations": 7,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
     "3dc8fe70",
-    "8ce2fb87"
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
@@ -611,27 +688,62 @@
    ]
   },
   {
+   "id": "hq-defense-armory",
+   "rule": "The HQ DEFENSE tab shows an Armory of 0/6 that fills from assets banked from runs' drops; nothing can be placed early on.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "hq-map-key",
+   "rule": "The HQ MAP KEY lists next, cleared, yours, DOWN, TAKEN, exploit, heat obj. and locked link; Tide raid icons were not listed.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
+   ]
+  },
+  {
+   "id": "hq-abandon-run",
+   "rule": "Do not use Abandon Run to escape a stuck run; it is believed to cost the Breaker.",
+   "category": "hq_and_campaign",
+   "certainty": "inferred",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "3517f50c"
+   ]
+  },
+  {
    "id": "controls-mouse-over-keys",
-   "rule": "Input is inconsistent: clicks are often more reliable for cards and targets (click the target label in the right-hand list), but number keys plus Enter worked when clicks on cards, soak rows, SET chips or event rows were ignored. Try the other input when one fails.",
+   "rule": "Input is inconsistent: clicks are often more reliable for cards and targets (click the target label in the right-hand list), but number keys plus Enter worked when clicks on cards, soak rows, SET chips or event rows were ignored; SET and soak clicks may show their highlight only later. Try the other input when one fails.",
    "category": "controls",
    "certainty": "observed",
-   "confirmations": 10,
+   "confirmations": 12,
    "contradictions": 1,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
    "id": "controls-end-turn-space",
-   "rule": "Press Space to end the turn; the END TURN button click sometimes does nothing.",
+   "rule": "Press Space to end the turn; the END TURN button click sometimes does nothing. On a losing line the first press only shows a red confirmation and a second press is needed to commit.",
    "category": "controls",
    "certainty": "observed",
-   "confirmations": 5,
+   "confirmations": 12,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -639,11 +751,12 @@
    "rule": "Esc in a fight cancels target select or opens the pause menu (Resume, Options, Codex, Abandon Run, Quit to Main Menu); it is sometimes unreliable, and the top-left MENU button works. Esc on title opens a Quit confirm. Use on-screen BACK buttons to leave Codex. The campaign autosaves.",
    "category": "controls",
    "certainty": "observed",
-   "confirmations": 9,
-   "contradictions": 0,
+   "confirmations": 10,
+   "contradictions": 1,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
@@ -659,14 +772,15 @@
   },
   {
    "id": "controls-space-skip",
-   "rule": "Press Space to skip routing, the netrun intro cityscape, dispatch intros and raid playouts.",
+   "rule": "Press Space to skip routing, the netrun intro cityscape, story dispatches and cutscenes, and raid playouts.",
    "category": "controls",
    "certainty": "observed",
-   "confirmations": 5,
+   "confirmations": 10,
    "contradictions": 0,
    "builds": [
     "3dc8fe70",
-    "8ce2fb87"
+    "8ce2fb87",
+    "3517f50c"
    ]
   },
   {
@@ -705,14 +819,15 @@
   },
   {
    "id": "ui-quit-save",
-   "rule": "To exit mid-run use Save & quit on the map side panel or the pause menu; the title MORE-menu QUIT took many presses. The SAVED chip is not a button. Do not use ABANDON RUN to escape a fight: it costs the Breaker, Heat and Cycles.",
+   "rule": "To exit mid-run use Save & quit on the map side panel or the pause menu (the campaign is autosaved; title Continue shows run and Heat); the title MORE-menu QUIT took many presses. The SAVED chip is not a button. Do not use ABANDON RUN to escape a fight: it costs the Breaker, Heat and Cycles.",
    "category": "ui",
    "certainty": "observed",
-   "confirmations": 4,
+   "confirmations": 6,
    "contradictions": 0,
    "builds": [
     "b09f9b9d",
-    "3dc8fe70"
+    "3dc8fe70",
+    "3517f50c"
    ]
   },
   {
