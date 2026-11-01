@@ -286,6 +286,7 @@ func set_opened(value: bool, by_hover: bool = false) -> void:
 	_fit_columns()
 	update_minimum_size()
 	fold_changed.emit()
+	_settle_later()
 	if site_markers:
 		show_all_changed.emit(opened)  # ART-5 5d: the opened key (pad, pointer) shows every Site
 
@@ -346,6 +347,29 @@ func _slide_rows(opening: bool) -> void:
 		_rows_folded()
 	else:
 		tw.finished.connect(_rows_folded)
+
+
+## F2 C8: whatever the slide did (a tween ended early by a rebuild or a pause), the key ends in its state: open = rows shown, folded =
+## rows hidden and the one-line size (PB-V2-004: the MAP KEY stayed a big empty box after Esc).
+func _settle_later() -> void:
+	if not is_inside_tree():
+		return
+	_settle_token += 1
+	var token := _settle_token
+	await get_tree().create_timer(Motion.seconds(FOLD_MOTION) + SETTLE_GRACE).timeout
+	if token != _settle_token or not is_instance_valid(self) or _grid == null:
+		return
+	if opened or not foldable():
+		fold_slide = 1.0
+		_grid.visible = true
+		_fit_columns()
+		update_minimum_size()
+	else:
+		_rows_folded()
+
+
+const SETTLE_GRACE := 0.15
+var _settle_token: int = 0
 
 
 ## The fold's slide ended: the rows hide and the key takes its one-line size.

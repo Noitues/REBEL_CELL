@@ -373,7 +373,7 @@ func _enter_page_now() -> void:
 
 func launch(site_id: StringName, operative_id: StringName) -> bool:
 	# ANIM-R1 M1: a press during the jack (a second JACK IN) does nothing.
-	if RunManager.scene_change_pending():
+	if RunManager.scene_change_pending() or _jack_starting:
 		return false
 	var err := RunManager.launch_error(operative_id, site_id)
 	if err != "":
@@ -382,8 +382,34 @@ func launch(site_id: StringName, operative_id: StringName) -> bool:
 		return false
 	# ANIM-R3 B1: the run is built (and saved) at the jack's scene switch, under its opaque
 	# cover (at once when no jack plays): it took ~45 ms of the cover's first frame.
+	if _jack_pressed():
+		RenderingServer.frame_post_draw.connect(_jack_on_drawn.bind(RunManager.go_to_netrun.bind(_start_launched.bind(operative_id, site_id), site_id)),
+			CONNECT_ONE_SHOT)
+		return true
 	RunManager.go_to_netrun(_start_launched.bind(operative_id, site_id), site_id)
 	return RunManager.netrun != null or RunManager.scene_change_pending()
+
+
+## F2 B9: JACK IN shows its press state at once. The jack's first frames wait on the netrun scene and the city's loading (the first
+## press looked dead for a second): the sticker reads JACKING IN... and the jack starts after that frame was drawn. Scene changes off
+## (tests, tools): nothing here, the jack starts at once. True when the start was deferred.
+func _jack_pressed() -> bool:
+	if not RunManager.scene_switching_enabled or DisplayServer.get_name() == "headless":
+		return false  # nothing is drawn headless: the jack starts at once
+	_jack_starting = true
+	if _jack_button != null and is_instance_valid(_jack_button) and _jack_button is VerbSticker:
+		(_jack_button as VerbSticker).set_label(tr(JACKING_IN))
+	return true
+
+
+func _jack_on_drawn(start: Callable) -> void:
+	_jack_starting = false
+	if is_inside_tree():
+		start.call()
+
+
+const JACKING_IN := "JACKING IN..." # TR
+var _jack_starting := false
 
 
 ## ANIM-R3 B1: starts the launched run (RunManager.go_to_netrun calls it at the switch).
@@ -2872,8 +2898,12 @@ func resume_site() -> StringName:
 ## HQ-B (e): JACK IN while a saved run waits: back into it (one run at a time) with the same
 ## link jack (4.6) from its Site (the deck monitor's CRT push is gone with the deck).
 func resume_run() -> void:
-	if not RunManager.scene_change_pending():
-		RunManager.go_to_netrun(Callable(), resume_site())
+	if RunManager.scene_change_pending() or _jack_starting:
+		return
+	if _jack_pressed():
+		RenderingServer.frame_post_draw.connect(_jack_on_drawn.bind(RunManager.go_to_netrun.bind(Callable(), resume_site())), CONNECT_ONE_SHOT)
+		return
+	RunManager.go_to_netrun(Callable(), resume_site())
 
 
 ## HQ-B: the HQ's map graph: every Site as the Grid draws it (v4 markers, links, threat

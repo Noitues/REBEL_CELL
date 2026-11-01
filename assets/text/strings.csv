@@ -3858,3 +3858,8 @@ MAINFRAME,MAINFRAME
 Mainframe: spend Cycles,Mainframe: spend Cycles
 "Every response holds: there is nothing to decide. COMMIT launches the raid.","Every response holds: there is nothing to decide. COMMIT launches the raid."
 1 more choice changes nothing,1 more choice changes nothing
+"YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s).","YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s)."
+"ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).","ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s)."
+"NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).","NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s)."
+"Orange outline: open now (pick it on the map). Every other room opens only from the room before it.","Orange outline: open now (pick it on the map). Every other room opens only from the room before it."
+JACKING IN...,JACKING IN...

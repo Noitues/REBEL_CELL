@@ -1261,13 +1261,20 @@ func slot_text(slot: String, summary: Dictionary) -> String:
 	if slot in SLOTS:
 		parts.append(tr("slot %s") % slot)
 	parts.append(corporation_name(String(summary.get("corporation", ""))))
-	parts.append(tr("run %d") % (int(summary.get("runs", 0)) + 1))
+	# F2 B7: the run the campaign is on = the netruns started (a flatlined one counts; "completed" stayed 0 and read "run 1" at Heat 100).
+	parts.append(tr("run %d") % current_run_number(summary))
 	parts.append(tr("Heat %d") % int(summary.get("heat", 0)))
 	if bool(summary.get("in_run", false)):
 		parts.append(tr("in a run"))
 	elif String(summary.get("state", "active")) != "active":
 		parts.append(tr(String(summary.get("state", "active"))))
 	return " // ".join(parts)
+
+
+## The number of the run the saved campaign is on: the netruns started, +1 when none is in progress.
+static func current_run_number(summary: Dictionary) -> int:
+	var started := int(summary.get("started", int(summary.get("runs", 0))))
+	return started if bool(summary.get("in_run", false)) else started + 1
 
 
 ## The saved campaign in words (the Continue tooltip).
