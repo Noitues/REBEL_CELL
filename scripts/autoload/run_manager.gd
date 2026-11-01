@@ -597,6 +597,10 @@ func delete_slot(slot: String) -> void:
 
 ## Closing the window (or Alt+F4) saves like the Quit button, so a fight in progress
 ## resumes where it was instead of at its first turn.
+func _exit_tree() -> void:
+	CityPrewarm.finish_all()  # jack-in prewarm: release the finished worker tasks before shutdown
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_on_close()
@@ -765,6 +769,10 @@ func go_to_netrun(before_switch: Callable = Callable(), site_id: StringName = &"
 	if scene_change_pending():
 		return
 	AudioDirector.play_sfx("jack_in")
+	# Jack-in prewarm: the netrun scene and the city's sea and land load during the cover's run-in if the HQ did not start them.
+	ScenePrewarm.request(get_tree(), NETRUN_SCENE)
+	if CityView3D.can_render():
+		CityPrewarm.start(CityView3D.CONFIG, CityPlan.current_seed(), CityView3D.OUTER_GROUND_BU)
 	_before_switch = before_switch
 	if scene_switching_enabled:
 		# ART-7 3B: along the link on the City Grid when the jack starts from one (4.6). NA-25: the

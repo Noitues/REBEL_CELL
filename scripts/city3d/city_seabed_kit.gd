@@ -12,9 +12,10 @@ const COAST_KERNEL: Array[int] = [1, 4, 6, 4, 1]
 
 
 ## The seabed over `r` (lots) of `terrain`: `wet` and the shore field `d` (CityWater.shore_field) in row order over `r`,
-## `islands` from CityWater.islands_of; null when nothing is wet.
+## `islands` from CityWater.islands_of; null when nothing is wet. A MeshBlueprint (plain arrays: a worker thread builds it; the
+## main thread makes the mesh with `to_mesh`).
 static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: PackedByteArray, d: PackedFloat32Array,
-		islands: Array[Dictionary]) -> ArrayMesh:
+		islands: Array[Dictionary]) -> MeshBlueprint:
 	var g := maxi(cfg.seabed_step, 1)
 	var w := r.size.x
 	var h := r.size.y
@@ -88,9 +89,7 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 	arr[Mesh.ARRAY_NORMAL] = nrm
 	arr[Mesh.ARRAY_COLOR] = cols
 	arr[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+	return MeshBlueprint.of(arr)
 
 
 ## The bed's height (BU, below 0 under water) at lot point `at`: shore field `dc` lots, `wt` when it touches water.
@@ -164,13 +163,11 @@ static func depth_image(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet:
 
 
 ## The water plane: one quad `outer_bu` wide at `y`, round the origin.
-static func plane_mesh(outer_bu: float, y: float) -> ArrayMesh:
+static func plane_mesh(outer_bu: float, y: float) -> MeshBlueprint:
 	var hw := outer_bu * 0.5
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-hw, y, -hw), Vector3(hw, y, -hw), Vector3(hw, y, hw), Vector3(-hw, y, hw)])
 	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
 	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+	return MeshBlueprint.of(arr)

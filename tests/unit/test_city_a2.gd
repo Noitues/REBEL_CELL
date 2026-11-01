@@ -268,7 +268,7 @@ func test_the_sea_follows_the_coast_to_the_extent() -> void:
 				past_dry += 1
 	assert_gt(past_wet, 0, "sea past the raster")
 	assert_gt(past_dry, 0, "land wraps round past the raster")
-	var sea := CityWater._sea_mesh(CITY_CONFIG, p)
+	var sea := MeshBlueprint.realize(CityWater._sea_mesh(CITY_CONFIG, p)) as ArrayMesh
 	assert_gte(sea.get_aabb().size.x, float(t.coarse_rect.size.x - 2 * t.step) * CITY_CONFIG.lot_bu, "the sea spans the land's extent")
 
 

@@ -232,17 +232,20 @@ static func ground_mesh_of(cfg: CityConfig, area: Rect2, plazas: Array, streets:
 
 ## CITY-A2 step 2: the ground of lots `r` on `terrain`: one asphalt quad per lot at its corners' heights (so the ground,
 ## the streets and the plazas follow the hills and stay one surface), then plazas and street lots over them.
-static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain) -> ArrayMesh:
+static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var added := 0
 	for j in range(r.position.y, r.end.y):
 		for i in range(r.position.x, r.end.x):
 			# LOOK L5: no floor over a lot under the sea (all corners at or below 0): the seabed shows through the water.
 			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 					and terrain.height_at(i, j + 1) <= 0.0:
 				continue
 			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02)
+			added += 1
 	for p: Dictionary in plazas:
 		_lot_quad_on(st, cfg, terrain, p["lot"], 0.005, cfg.plaza.lerp(Palette.corp_color(p["terr"]), 0.12))
+		added += 1
 	for s: Dictionary in streets:
 		# Designer 2026-10-20 (the dark steps along the ring road): a lot under a raised deck (CityA2Features) keeps its
 		# ground, not a street square, so the deck's smooth line is the road.
@@ -250,12 +253,20 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 		if cfg.ground_deck_classes.has(terrain.road_class(sl.x, sl.y)):
 			continue
 		_lot_quad_on(st, cfg, terrain, sl, 0.01, cfg.street)
+		added += 1
+	if added == 0:
+		return MeshBlueprint.of([])  # SurfaceTool.commit_to_arrays reports an error on an empty surface
 	# LOOK L5 (designer 2026-10-20, "the stepped ground edge"): shared corners weld, so the slope shades smooth rather
 	# than as each lot's two flat triangles (the shore's sawtooth).
 	if cfg.ground_smooth_normals:
 		st.index()
 	st.generate_normals()
-	return st.commit()
+	return MeshBlueprint.of(st.commit_to_arrays())
+
+
+## The ground of `ground_blueprint_on` as a mesh (main thread).
+static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain) -> ArrayMesh:
+	return ground_blueprint_on(cfg, r, plazas, streets, terrain).to_mesh()
 
 
 ## CITY-A2 step 2 / r2: the land past the city, one surface with the chunks' ground: a quad per lot over the raster
@@ -263,7 +274,8 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 ## corners), a quad per coarse cell past it; a quad with a land corner only, at its corners' heights (the sea mesh covers
 ## the water corners at sea level). The fine / coarse boundary lies where the heights are the coarse grid's own, so the
 ## two meet without a crack.
-static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> ArrayMesh:
+## (As a MeshBlueprint: plain arrays a worker thread builds; `land_mesh` makes the mesh, on the main thread.)
+static func land_blueprint(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var s := terrain.step
@@ -288,7 +300,13 @@ static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> 
 	if cfg.ground_smooth_normals:
 		st.index()
 	st.generate_normals()
-	return st.commit()
+	return MeshBlueprint.of(st.commit_to_arrays())
+
+
+## The land mesh of `land_blueprint` (main thread; null when there is no land).
+static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> ArrayMesh:
+	var b := land_blueprint(cfg, terrain, hole)
+	return b.to_mesh() if b != null else null
 
 
 static func _land_quad(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, cell: Rect2i) -> bool:
@@ -354,7 +372,7 @@ static func lane_mesh(cfg: CityConfig, d: CityDistrict) -> ArrayMesh:
 
 ## ART-5 5a: lane glow strips of street lots `streets` (one chunk's).
 ## CITY-A2 step 2: with `terrain`, each strip's corners stand on the ground under them.
-static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain = null) -> ArrayMesh:
+static func lane_blueprint_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain = null) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var u := cfg.lot_bu
@@ -384,7 +402,13 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 			var al := 0.55 + 0.35 * hash01(l.x, l.y * 31 + k, 4) + tr * 0.15
 			var c2 := Color(minf(1.0, col.r * al), minf(1.0, col.g * al), minf(1.0, col.b * al))
 			_strip_on(st, cfg, terrain, wa + nrm * lane - dir * 0.35, wb + nrm * lane + dir * 0.35, nrm, cfg.lane_stroke_bu * 0.5, 0.04, c2)
-	return st.commit() if any else null
+	return MeshBlueprint.of(st.commit_to_arrays()) if any else null
+
+
+## The lane strips of `lane_blueprint_of` as a mesh (main thread; null when there are none).
+static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain = null) -> ArrayMesh:
+	var b := lane_blueprint_of(cfg, streets, terrain)
+	return b.to_mesh() if b != null else null
 
 
 ## Car part ids (CUSTOM0.x): body, lane-colour light, headlight, tail light.
