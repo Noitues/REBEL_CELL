@@ -351,9 +351,24 @@ func lethal_banner_text() -> String:
 		return ""
 	if not _end_loses(session.preview(_chosen_end())):
 		return ""
+	# PB-V2-004a: when no soak x SET survives, the banner says so (a tester toggled ~70 times for a line that did not exist).
+	if every_end_loses():
+		if _lethal_confirm_sig == _end_sig():
+			return tr("Every soak and SET loses this fight. Press END TURN again to confirm.")
+		return tr("Every soak and SET loses this fight. Press END TURN again to take the loss.")
 	if _lethal_confirm_sig == _end_sig():
 		return tr("This END TURN loses the fight. Press END TURN again to confirm, or change the soak or SET.")
 	return tr("This END TURN loses the fight. END TURN asks twice; change the soak or SET to survive.")
+
+
+## True when every END TURN option now (each soak x SET, previewed through the session) loses the fight.
+func every_end_loses() -> bool:
+	if session == null or session.is_over():
+		return false
+	for o in session.end_options():
+		if not _end_loses(session.preview(o)):
+			return false
+	return true
 
 
 ## Undoes the last play this turn (Z).

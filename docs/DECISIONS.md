@@ -11428,3 +11428,6 @@ Designer adopted (2026-10-30): "Each Elite you defeat adds one GUARD card to you
 ### 2026-10-30 — V1k: SET previews the landings two turns out (designer ruling: readable)
 - Finding: SET does not move next turn's landings. END TURN steps the rings by THIS turn's step; SET names the following END TURN's step, so it moves the landings of the turn AFTER next. That is why testers read SET as dead. The readout now says "lands in 2 turns" (WavesForecast.set_landings; preview == real, tested), with bezel arcs on those sectors.
 - Open for the designer: the GDD / HUD wording of SET ("SET NEXT") may deserve a look; the control acts two turns out.
+
+### 2026-10-31 — MO1 extra: the lethal banner says when every soak and SET loses (PB-V2-004a)
+- When every END TURN option (each soak x SET, each previewed through the session) leaves the run at 0 HP, the lethal banner says "Every soak and SET loses this fight. Press END TURN again to take the loss." (then "... to confirm.") instead of sending the player to change the soak or SET (tester nullpoint toggled ~70 times for a line that did not exist). The two-press ask is kept. Test: `test_waves_lethal_all_lose`.
