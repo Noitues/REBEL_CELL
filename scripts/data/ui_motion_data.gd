@@ -169,6 +169,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"waves_hit_flash", &"waves_card_fade", &"waves_turn", &"waves_twist_nudge", &"waves_unit_slide", &"waves_bump_shake",
 	&"waves_fire_gap", &"waves_land_gap", &"waves_phase_gap", &"waves_ring_step", &"waves_slice_pulse", &"waves_star_stagger",
 	&"waves_result_hold", &"waves_replay_dim",
+	&"waves_mark_lead", &"waves_hit_hold", &"waves_hit_number", &"waves_kill_fade", &"waves_shot", &"waves_beat", &"waves_replay_budget",
+	&"waves_turn_lead", &"waves_turn_ghost", &"waves_wave_enter", &"waves_hp_beat", &"waves_guard", &"waves_hurt",
 ]
 
 ## ANIM-R5: what switching an entry off (`enabled = false`) does, by kind of entry.

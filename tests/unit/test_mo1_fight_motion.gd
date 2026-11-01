@@ -226,7 +226,7 @@ func test_item3_the_end_turn_replay_plays_the_log_and_a_click_completes_it_once(
 	var hp := f.session.state.run_hp
 	assert_true(f.end_turn(), "END TURN")
 	assert_true(f.motion.playing() and f.motion.replaying, "the replay plays")
-	assert_lt(f.motion.seconds_total, REPLAY_BUDGET + 0.0001, "within the replay budget at 1x")
+	assert_lt(f.motion.seconds_total, maxf(REPLAY_BUDGET, Motion.seconds(&"waves_replay_budget")) + 0.0001, "within the replay budget at 1x")
 	assert_eq(int(f.hud.held.get("turn", -1)), turn, "the HUD still shows the turn the board shows")
 	assert_eq(int(f.hud.held.get("hp", -1)), hp, "and run HP until a landing hits")
 	assert_not_null(f.motion.strip_state(), "the strips show the board's turn")

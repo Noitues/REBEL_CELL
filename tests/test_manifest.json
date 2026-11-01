@@ -525,6 +525,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_mo3_hit_readability.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_waves_lethal_all_lose.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

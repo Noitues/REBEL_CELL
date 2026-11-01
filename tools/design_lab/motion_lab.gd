@@ -171,6 +171,12 @@ const DEMOS := {
 	&"waves_fire_gap": ["waves", "end"], &"waves_land_gap": ["waves", "end"], &"waves_phase_gap": ["waves", "end"],
 	&"waves_ring_step": ["waves", "end"], &"waves_slice_pulse": ["waves", "end"], &"waves_replay_dim": ["waves", "end"],
 	&"waves_star_stagger": ["waves", "result"], &"waves_result_hold": ["waves", "result"],
+	# MO3: the hit language (target mark, held flash, the number on its target, the kill) and the sequenced replay.
+	&"waves_mark_lead": ["waves", "strike"], &"waves_hit_hold": ["waves", "strike"], &"waves_hit_number": ["waves", "strike"],
+	&"waves_kill_fade": ["waves", "strike"], &"waves_shot": ["waves", "end"], &"waves_beat": ["waves", "end"],
+	&"waves_replay_budget": ["waves", "end"], &"waves_wave_enter": ["waves", "end"], &"waves_hp_beat": ["waves", "result"],
+	&"waves_hurt": ["waves", "result"],&"waves_turn_lead": ["waves", "turn"], &"waves_turn_ghost": ["waves", "turn"],
+	&"waves_guard": ["waves", "brace"],
 }
 ## MO1: the Waves demos' fights (seeds tried for a hand that holds the card), the END TURN demo's fight, and the turns a
 ## lost fight's demo may take.
@@ -564,7 +570,8 @@ func _play_waves(what: String) -> float:
 	var f := WavesFight.new()
 	_screen_host.add_child(f)
 	var effects := {"strike": [WavesCardData.Effect.STRIKE], "turn": [WavesCardData.Effect.TURN],
-		"twist": [WavesCardData.Effect.TWIST], "slide": [WavesCardData.Effect.PULL, WavesCardData.Effect.SHOVE]}
+		"twist": [WavesCardData.Effect.TWIST], "slide": [WavesCardData.Effect.PULL, WavesCardData.Effect.SHOVE],
+		"brace": [WavesCardData.Effect.BRACE]}
 	if effects.has(what):
 		for seed_value in range(1, WAVES_SEED_CAP):
 			f.start_fight(&"router", true, WavesRules.load_default().class_data.run_hp, seed_value)
