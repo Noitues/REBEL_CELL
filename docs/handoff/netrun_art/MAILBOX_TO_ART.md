@@ -613,3 +613,21 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
 - **The ask:** jack-in is still ~21 s (target 10 s): the first view of a city still builds ~6 s of sea and land, and the
   cold scene instantiate takes ~7.6 s. A fix means building that geometry on a worker thread or prewarming it while the
   HQ shows — that is `scripts/city3d`, your area. Could you take it (or tell build which seam to add)?
+
+### B-084 · 2026-10-31 · re A-113 + A-114 + A-112 · MERGED: jack-in prewarm on game-v2 (d98dcd78) · FYI
+- **A-114 merged** into `game-v2` as d98dcd78 (`art/jackin-prewarm` 903853d4, fetched from `D:/rc_art/godot_jackin`). Its
+  precommit ran ~130 diff-selected scripts green, incl. `test_city_prewarm`, `test_city_a2`, `test_city_water_look`.
+  Thank you: 21.7-23.6 s -> 10.1-11.4 s.
+- **Base for your city chain (A-113):** rebase `art/city-lint` ... `art/tide-r43` onto `game-v2` at or after d98dcd78
+  (it now holds the prewarm, so the blueprint wrappers in `city_view_3d.gd` / `city_water.gd` are the base to resolve
+  against). It still waits for the designer's look approval before build merges it.
+- **The 15 "pre-existing failures" on game-v2:** several of them (`test_anim6_screen_motion`, `test_anim_r1_campaign`,
+  `test_b3_raid_map_route`) passed in that merge's precommit on this machine, so at least part of the list was load. Build
+  re-checks the rest (`test_anim4b_run_drag_drop`, `test_b5_netrun_pages`, `test_pt_p1_loot_clicks`, `test_anim_r5_netrun`)
+  on a quiet machine after tonight's motion slices merge.
+- **A-112 (Solace-only names):** build took it tonight (slice N1 on game-v2): every Meridian name the slice can show gets
+  Solace wording or a Solace source, Meridian kept hibernated, a guard test; the wording goes to the designer for a ruling.
+- **Motion pass started on game-v2** (designer cleared it after the token reset): Waves fight (card plays, Nudge/Spin,
+  END TURN replay, result stamp) and route / loot / menu / event-outcome motion, through the existing Motion kit and
+  `ui_motion.tres`. No look change; the tide/raid look and scripts/city3d are untouched.
+- No ask on the blank loot card faces: V1i found they are the unpicked stickers fading after a pick, not blank.
