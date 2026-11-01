@@ -258,12 +258,17 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 		if neon:
 			var board := Color(0.02, 0.015, 0.04)
 			_q(out, o, du, Vector3.UP, nv, 5, u0, u1, v0, v1, board, board, CityZoomPlan.Cls.STORE, own)
+			var fl_sid := CityZoomFlicker.sign_id(key, e, i)  # round 7: the neon tube frame and letters flicker (CityZoomFlicker)
+			var fl_from := out.size()
 			var fw := 0.05
 			for sd: Array in [[u0, u1, v0, v0 + fw], [u0, u1, v1 - fw, v1], [u0, u0 + fw, v0, v1], [u1 - fw, u1, v0, v1]]:
 				_q(out, o, du, Vector3.UP, nv, 6, sd[0], sd[1], sd[2], sd[3], fc, fc, CityZoomPlan.Cls.STORE, own)
+			CityZoomFlicker.tag(out, fl_from, fl_sid)
 			var tc := _em(hue.lerp(Color.WHITE, 0.35), cfg.zr_gain_text)
-			for r: Vector4 in _text_or_bar(txt, cell, (u0 + u1) * 0.5 - need * 0.5, tv0, need, bars):
+			var tu0 := (u0 + u1) * 0.5 - need * 0.5
+			for r: Vector4 in _text_or_bar(txt, cell, tu0, tv0, need, bars):
 				_q(out, o, du, Vector3.UP, nv, 7, r.x, r.y, r.z, r.w, tc, tc, TEXT_CLS, own)
+				out[out.size() - 1]["fl"] = CityZoomFlicker.code(fl_sid, 0 if bars else int((r.x - tu0) / (4.0 * cell)))
 		else:
 			var face := _em(hue, cfg.zr_gain_box * cfg.zr_fascia_gain)
 			_q(out, o, du, Vector3.UP, nv, 5, u0, u1, v0, v1, face, face * 0.8, CityZoomPlan.Cls.STORE, own)
@@ -320,7 +325,11 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 		var bv := lerpf(fh + 1.0, maxf(minf(h - cfg.zr_tier_blade_size.y - 1.0, 14.0), fh + 1.0), CityMeshKit.hash01(key, SALT + 42, e))
 		if _in_frame(cam, o + du * (bu + cfg.zr_tier_blade_size.x * 0.5) + Vector3.UP * (bv + cfg.zr_tier_blade_size.y * 0.5)):
 			counts["blade"] = int(counts["blade"]) + 1
+			var bsid := CityZoomFlicker.sign_id(key, e, 1)
+			var bn0 := out.size()
 			_board(cfg, out, o + nv * EPS * 8.0, du, nv, bu, bu + cfg.zr_tier_blade_size.x, bv, bv + cfg.zr_tier_blade_size.y, hue, gain, neon, own)
+			if neon:
+				CityZoomFlicker.tag(out, bn0 + 1, bsid)
 			var txt := fascia_text(key, e + 7, 0)
 			var cell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 0.6) / 5.0
 			var tc := _em(hue.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
@@ -329,6 +338,8 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 				var v := bv + cfg.zr_tier_blade_size.y - 0.15 - float(r + 1) * cell * 6.0 + cell
 				for rc: Vector4 in text_rects(txt.substr(r, 1), cell, bu + (cfg.zr_tier_blade_size.x - 3.0 * cell) * 0.5, v):
 					_q(out, o + nv * EPS * 8.0, du, Vector3.UP, nv, 14, rc.x, rc.y, rc.z, rc.w, tc, tc, TEXT_CLS, own)
+					if neon:
+						out[out.size() - 1]["fl"] = CityZoomFlicker.code(bsid, r)
 	# T4 wall panel: a horizontal board at floors 3-12
 	if lw > cfg.zr_tier_panel_size.x + 0.6 and h > 7.0 and CityMeshKit.hash01(key, SALT + 43, e) < cfg.zr_tier_panel_share and int(counts["panel"]) < int(cfg.zr_sign_caps.z):
 		var pu := lerpf(0.3, lw - cfg.zr_tier_panel_size.x - 0.3, CityMeshKit.hash01(key, SALT + 44, e))
@@ -336,7 +347,11 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 		if _in_frame(cam, o + du * (pu + cfg.zr_tier_panel_size.x * 0.5) + Vector3.UP * (pv + cfg.zr_tier_panel_size.y * 0.5)):
 			counts["panel"] = int(counts["panel"]) + 1
 			var ph := bay_hue(cfg, key, e, 2)
+			var psid := CityZoomFlicker.sign_id(key, e, 2)
+			var pn0 := out.size()
 			_board(cfg, out, o + nv * EPS * 8.0, du, nv, pu, pu + cfg.zr_tier_panel_size.x, pv, pv + cfg.zr_tier_panel_size.y, ph, gain, neon, own)
+			if neon:
+				CityZoomFlicker.tag(out, pn0 + 1, psid)  # the tube frame (the first quad is the dark board)
 			var ptxt := fascia_text(key, e + 11, 0)
 			var pcell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 0.8) / 5.0
 			var pneed := text_width(ptxt, pcell)
@@ -344,8 +359,11 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 				ptxt = ptxt.substr(0, ptxt.length() - 1)
 				pneed = text_width(ptxt, pcell)
 			var ptc := _em(ph.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
-			for rc: Vector4 in text_rects(ptxt, pcell, pu + (cfg.zr_tier_panel_size.x - pneed) * 0.5, pv + (cfg.zr_tier_panel_size.y - 5.0 * pcell) * 0.5):
+			var ptu0 := pu + (cfg.zr_tier_panel_size.x - pneed) * 0.5
+			for rc: Vector4 in text_rects(ptxt, pcell, ptu0, pv + (cfg.zr_tier_panel_size.y - 5.0 * pcell) * 0.5):
 				_q(out, o + nv * EPS * 8.0, du, Vector3.UP, nv, 14, rc.x, rc.y, rc.z, rc.w, ptc, ptc, TEXT_CLS, own)
+				if neon:
+					out[out.size() - 1]["fl"] = CityZoomFlicker.code(psid, int((rc.x - ptu0) / (4.0 * pcell)))
 	# T2 roof sign: on posts above the roof edge of a tall building (first wall only, so one per building)
 	if h >= cfg.zr_tier_roof_min_h and e == int(counts.get("roof_e", 0)) and lw > cfg.zr_tier_roof_size.x + 0.4 and CityMeshKit.hash01(key, SALT + 46, 0) < cfg.zr_tier_roof_share and int(counts["roof"]) < int(cfg.zr_sign_caps.x):
 		var ru := (lw - cfg.zr_tier_roof_size.x) * CityMeshKit.hash01(key, SALT + 47, 0)
@@ -353,11 +371,15 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 		if _in_frame(cam, o + du * (ru + cfg.zr_tier_roof_size.x * 0.5) + Vector3.UP * (rv + cfg.zr_tier_roof_size.y * 0.5)):
 			counts["roof"] = int(counts["roof"]) + 1
 			var rh := bay_hue(cfg, key, e, 3)
+			var rsid := CityZoomFlicker.sign_id(key, e, 3)
 			var post := Color(0.10, 0.09, 0.15)
 			for pu2: float in [ru + 0.2, ru + cfg.zr_tier_roof_size.x - 0.28]:
 				_q(out, o + nv * 0.1, du, Vector3.UP, nv, 12, pu2, pu2 + 0.08, h, rv, post, post, CityZoomPlan.Cls.ROOF, own)
 			var ro := o + nv * 0.15
+			var rn0 := out.size()
 			_board(cfg, out, ro, du, nv, ru, ru + cfg.zr_tier_roof_size.x, rv, rv + cfg.zr_tier_roof_size.y, rh, gain, neon, own, CityZoomPlan.Cls.ROOF)
+			if neon:
+				CityZoomFlicker.tag(out, rn0 + 1, rsid)
 			var rtxt := fascia_text(key, e + 13, 0)
 			var rcell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 1.0) / 5.0 * 2.0
 			var rneed := text_width(rtxt, rcell)
@@ -365,8 +387,11 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 				rtxt = rtxt.substr(0, rtxt.length() - 1)
 				rneed = text_width(rtxt, rcell)
 			var rtc := _em(rh.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
-			for rc: Vector4 in text_rects(rtxt, rcell, ru + (cfg.zr_tier_roof_size.x - rneed) * 0.5, rv + (cfg.zr_tier_roof_size.y - 5.0 * rcell) * 0.5):
+			var rtu0 := ru + (cfg.zr_tier_roof_size.x - rneed) * 0.5
+			for rc: Vector4 in text_rects(rtxt, rcell, rtu0, rv + (cfg.zr_tier_roof_size.y - 5.0 * rcell) * 0.5):
 				_q(out, ro, du, Vector3.UP, nv, 14, rc.x, rc.y, rc.z, rc.w, rtc, rtc, TEXT_CLS, own)
+				if neon:
+					out[out.size() - 1]["fl"] = CityZoomFlicker.code(rsid, int((rc.x - rtu0) / (4.0 * rcell)))
 
 
 ## A sign board: a dark back with a lit face (a lit box at `gain`), or on a neon building a dark board with a tube frame.

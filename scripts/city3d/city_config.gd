@@ -1693,10 +1693,32 @@ extends Resource
 ## Round 6 city-view highlight of the target street (CityZoomTarget), only when a target is set on the zoom node (`CityZoomStreet.set_target`): outline width (px, minimum), fill gain, colour gain,
 ## beam height (BU), the focus ppb range over which it fades out (the District band start).
 @export var zr_hl_line_px: float = 3.0
-@export var zr_hl_fill: float = 0.35
+@export var zr_hl_fill: float = 0.14
 @export var zr_hl_gain: float = 2.2
 @export var zr_hl_beam_bu: float = 60.0
 @export var zr_hl_fade: Vector2 = Vector2(8.0, 16.0)
+## Round 7 (ART ruling O-16): the highlight reads ON the street. The faint fill (zr_hl_fill, was 0.35 over the whole segment) covers only the road cells of the segment, at ground level, depth tested
+## (`zr_hl_fill_roads`; false = the old whole-segment rect, drawn depth tested); the light column is `zr_hl_beam_px` px half-width (was 1.5 x line px) at `zr_hl_beam_k` x the colour gain.
+@export var zr_hl_fill_roads: bool = true
+@export var zr_hl_beam_px: float = 2.5
+@export var zr_hl_beam_k: float = 1.5
+## Round 7 motion pass: neon sign flicker (CityZoomFlicker; shaders/lib/zr_flicker.gdshaderinc). Street set: `share` of the neon signs flicker; per sign per `slot_s` seconds one event at most: a dip with
+## probability `p_dip` (to 1 - `depth`, `dip_s` long) or, rarely (`p_dead`), one letter in `dead_frac` drops to 1 - `dead_depth`. The City band uses the slower `zr_flick_city_*` set (no dead letters).
+## At most one event per slot and the slot is never under 0.5 s: no strobe (photosensitivity). `zr_flick_on` false, or reduce motion with `zr_flick_reduce_off`, or a frozen capture: no flicker at all.
+@export var zr_flick_on: bool = true
+@export var zr_flick_reduce_off: bool = true
+@export var zr_flick_share: float = 0.3
+@export var zr_flick_p_dip: float = 0.3
+@export var zr_flick_p_dead: float = 0.1
+@export var zr_flick_depth: float = 0.45
+@export var zr_flick_dead_depth: float = 0.85
+@export var zr_flick_dead_frac: float = 0.3
+@export var zr_flick_dip_s: float = 0.14
+@export var zr_flick_slot_s: float = 1.0
+@export var zr_flick_city_share: float = 0.2
+@export var zr_flick_city_slot_s: float = 2.5
+@export var zr_flick_city_dip_s: float = 0.4
+@export var zr_flick_city_depth: float = 0.3
 ## Deterministic capture (`CityView3D.zr_freeze`): the motion clock, rain, traffic and the post time stand still so two renders of one pose are bit-identical.
 @export var zr_freeze: bool = false
 

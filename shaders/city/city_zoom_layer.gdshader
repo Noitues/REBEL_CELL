@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/lib/zr_flicker.gdshaderinc"
 
 const int CLASSES = 8;
 uniform float neon_tag = 0.42;
@@ -25,5 +26,10 @@ void fragment() {
 	if (k <= 0.003) {
 		discard;
 	}
-	EMISSION = COLOR.rgb * emit * k;
+	float fl = 1.0;  // round 7: a neon sign quad carries UV2.y = 1 + sid + 1024 * (glyph + 1); fl_on = 0 leaves the factor at exactly 1
+	if (fl_on > 0.5 && UV2.y > 0.5) {
+		int code = int(floor(UV2.y + 0.5)) - 1;
+		fl = zr_flick(uint(code & 1023), (code >> 10) - 1);
+	}
+	EMISSION = COLOR.rgb * emit * k * fl;
 }

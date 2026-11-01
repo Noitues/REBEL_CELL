@@ -1607,6 +1607,18 @@ var zr_flat: Dictionary = {}
 var zr_freeze: bool = false
 
 
+## ART round 7: the neon sign flicker clock (CityZoomFlicker), made on first use; the City neon material and the street dressing register their shader materials with it.
+var flicker: CityZoomFlicker = null
+
+
+func flicker_clock() -> CityZoomFlicker:
+	if flicker == null:
+		flicker = CityZoomFlicker.new()
+		add_child(flicker)
+		flicker.setup(self)
+	return flicker
+
+
 func set_zoom_freeze(on: bool) -> void:
 	zr_freeze = on
 	CityMotionClock.frozen = on
@@ -2120,6 +2132,7 @@ func _build_neon(m: CityModel) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/city/city_neon.gdshader")
 	mat.set_shader_parameter(&"legacy", 1.0 if cfg.neon_r12 else 0.0)
+	flicker_clock().register(mat, false)
 	_post.set_shader_parameter(&"g1_neon_hue", 0.0 if cfg.neon_r12 else 1.0)
 	neon = MeshInstance3D.new()
 	neon.name = "Neon"

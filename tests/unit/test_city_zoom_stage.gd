@@ -187,3 +187,24 @@ func test_the_target_highlight_is_additive_inside_the_segment_and_fades_out_of_t
 			assert_lt(Vector2(p.x - c0.x, p.z - c0.z).length(), reach * 1.5, "inside the segment")
 	assert_almost_eq(CityZoomHighlight.fade_at(_cfg, 4.9), 1.0, 0.001, "full in the City band")
 	assert_almost_eq(CityZoomHighlight.fade_at(_cfg, _cfg.zr_hl_fade.y), 0.0, 0.001, "gone from the District band")
+
+
+func test_round_7_highlight_fill_is_faint_and_only_on_the_road_cells() -> void:
+	assert_lte(_cfg.zr_hl_fill, 0.2, "O-16: the fill is much lower than round 6 (0.35)")
+	assert_true(_cfg.zr_hl_fill_roads)
+	var t := CityZoomTarget.make(_cfg)
+	var ground := func(_l: Vector2) -> float: return 0.0
+	var none := CityZoomHighlight.quads_for(_cfg, t, 4.9, ground, {})
+	for q: Dictionary in none:
+		assert_false(q.get("fill", false), "no road cell, no fill")
+	var road := {Vector2i(34, -8): true, Vector2i(35, -8): true, Vector2i(80, 80): true}
+	var some := CityZoomHighlight.quads_for(_cfg, t, 4.9, ground, road)
+	var fills := 0
+	var c0 := t.centre_world(_cfg, 0.0)
+	for q: Dictionary in some:
+		if q.get("fill", false):
+			fills += 1
+			for p: Vector3 in q["pts"]:
+				assert_lt(Vector2(p.x - c0.x, p.z - c0.z).length(), 3.0 * _cfg.lot_bu, "the fill sits on the two road cells, not on the far one")
+	assert_eq(fills, 2, "one flat quad per road cell of the segment")
+	assert_eq(some.size(), none.size() + 2)

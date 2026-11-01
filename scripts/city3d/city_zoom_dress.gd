@@ -27,6 +27,7 @@ func setup(view: CityView3D) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SOLID
 	mat.set_shader_parameter(&"fades", CityStreetPlan.fades(_cfg))
+	view.flicker_clock().register(mat, true)
 	_solid = MeshInstance3D.new()
 	_solid.name = "Solid"
 	_solid.material_override = mat

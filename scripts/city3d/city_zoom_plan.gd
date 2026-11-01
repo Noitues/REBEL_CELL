@@ -399,7 +399,7 @@ static func mesh(quads: Array[Dictionary], glow: bool, glow_cls: int = -1) -> Ar
 			for i: int in tri:
 				st.set_color(cols[i])
 				st.set_uv(uvs[i])
-				st.set_uv2(Vector2(float(q["cls"]), 0.0))
+				st.set_uv2(Vector2(float(q["cls"]), float(q.get("fl", 0.0))))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(pts[i])
 	return st.commit() if any else null

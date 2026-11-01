@@ -52,6 +52,8 @@ var _hide: Array[String] = []
 var _tree := false
 var _use_target := false
 var _hl := false
+var _flick_only := false
+var _gif := Vector3(0.0, 12.0, 0.0)  # round 7: --gif=N,fps,t0: N frames of the sign flicker clock (CityZoomFlicker.set_time) at fps from t0 seconds, saved as gif_NNN.png
 var _hide2: Array[String] = []
 var _who := Vector2(-1.0, -1.0)
 var _track: Array[String] = []
@@ -103,6 +105,11 @@ func _ready() -> void:
 		elif a.begins_with("--hide2="):
 			for hn2 in a.trim_prefix("--hide2=").split(","):
 				_hide2.append(hn2)  # round 6: hide every node of this name after the zoom nodes exist (diagnostic)
+		elif a.begins_with("--gif="):
+			var gp := a.trim_prefix("--gif=").split(",")
+			_gif = Vector3(float(gp[0]), float(gp[1]) if gp.size() > 1 else 12.0, float(gp[2]) if gp.size() > 2 else 0.0)
+		elif a == "--flick-only":
+			_flick_only = true  # round 7: with --freeze --gif, only the sign flicker moves (the clock is forced on)
 		elif a == "--hl":
 			_hl = true  # round 6: the city-view highlight of the target street (needs --zr --target)
 		elif a == "--target":
@@ -271,7 +278,49 @@ func _run() -> void:
 				var f := "%s_%d_%s.png" % [_name, st, "layers" if mode == "1" else "base"]
 				get_viewport().get_texture().get_image().save_png(_out.path_join(f))
 				await _settle(2)
+				if _gif.x > 0.0 and v.has_method(&"flicker_clock"):
+					var clk: CityZoomFlicker = v.flicker_clock()
+					_print_signs(v)
+					clk.force = _flick_only
+					for k in int(_gif.x):
+						clk.set_time(_gif.z + float(k) / _gif.y)
+						await _settle(3)
+						await RenderingServer.frame_post_draw
+						get_viewport().get_texture().get_image().save_png(_out.path_join("gif_%03d.png" % k))
+					print("NRZOOM GIF %d frames at %s fps, flicker on=%s" % [int(_gif.x), str(_gif.y), str(clk.on)])
 	_hq.queue_free()
+
+
+## Round 7 diagnostic: the flickering neon signs of the street dressing (sign id -> mean screen position, quads), decoded from the solid mesh's UV2.y.
+func _print_signs(v: CityView3D) -> void:
+	if v.neon != null and v.neon.mesh != null:
+		var na := v.neon.mesh.surface_get_arrays(0)
+		var nu: PackedVector2Array = na[Mesh.ARRAY_TEX_UV2]
+		var flagged := 0
+		for i in nu.size():
+			if nu[i].y > 7.5:
+				flagged += 1
+		var nm := v.neon.material_override as ShaderMaterial
+		print("NRZOOM NEON verts=%d flagged=%d fl_on=%s fl_t=%s mats=%d" % [nu.size(), flagged, str(nm.get_shader_parameter(&"fl_on")), str(nm.get_shader_parameter(&"fl_t")), v.flicker_clock()._mats.size()])
+	if v.zoom_street == null:
+		return
+	var solid := v.zoom_street.find_child("Solid", true, false) as MeshInstance3D
+	if solid == null or solid.mesh == null:
+		return
+	var arr := solid.mesh.surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var u2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	var acc := {}
+	for i in vs.size():
+		if u2[i].y > 0.5:
+			var c := int(floor(u2[i].y + 0.5)) - 1
+			var sid := c & 1023
+			var sp := v.camera.unproject_position(vs[i])
+			var e: Array = acc.get(sid, [Vector2.ZERO, 0])
+			acc[sid] = [e[0] + sp, int(e[1]) + 1]
+	for sid: int in acc:
+		var e2: Array = acc[sid]
+		print("NRZOOM SIGN sid=%d screen=%s verts=%d" % [sid, str((e2[0] as Vector2) / float(e2[1])), int(e2[1])])
 
 
 ## Hook for the view-only detail layers (CityView3D.set_zoom_layers; absent on the base).

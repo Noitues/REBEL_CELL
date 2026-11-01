@@ -240,7 +240,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				rb.a = 1.0
 				var ry := y0 + h + 0.15
 				quads.append({"pts": [Vector3(c.x - rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y + rl * 0.5), Vector3(c.x - rl * 0.5, ry, c.y + rl * 0.5)],
-					"cols": [rb, rb, rb, rb], "phase": CityMeshKit.hash01(key, SALT + 52, 0), "mode": 1, "cat": "roof_logo", "own": n})
+					"cols": [rb, rb, rb, rb], "phase": CityMeshKit.hash01(key, SALT + 52, 0), "mode": 1, "cat": "roof_logo", "own": n, "sid": CityZoomFlicker.sign_id(key, 9, 0)})
 			if h >= cfg.neon_holo_min_h and String(pr["terr"]) != "solace" and CityMeshKit.hash01(key, SALT + 53, 0) < cfg.neon_holo_share:
 				quads.append_array(_holo_quads(cfg, pr, n))
 		# Solace campus buildings (the non-HQ Solace blocks): a green roof garden and a lit teal roof edge, so the pavilions read as a campus.
@@ -344,7 +344,9 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var boff := clampf(lw * (CityMeshKit.hash01(key, SALT + 58, e) - 0.5) * 0.5, -(lw * 0.5 - BLADE_HALF), lw * 0.5 - BLADE_HALF)  # the blade stays on the wall
 				var bm := c + (mid - c) * bshr + bdir * boff
 				var bh := clampf(h * lerpf(0.3, 0.55, CityMeshKit.hash01(key, SALT + 59, e)), 8.0, minf(34.0, h * 0.6))
-				quads.append(_tag(_wall_quad(bm - bdir * 1.4, bm + bdir * 1.4, nrm, y0 + h * 0.2, y0 + h * 0.2 + bh, bcol, bcol, 0.1, CityMeshKit.hash01(key, SALT + 60, e), 1), "blade", n, nrm))
+				var bq := _tag(_wall_quad(bm - bdir * 1.4, bm + bdir * 1.4, nrm, y0 + h * 0.2, y0 + h * 0.2 + bh, bcol, bcol, 0.1, CityMeshKit.hash01(key, SALT + 60, e), 1), "blade", n, nrm)
+				bq["sid"] = CityZoomFlicker.sign_id(key, e, 8)  # round 7: the blade signs flicker, slowly (CityZoomFlicker)
+				quads.append(bq)
 			# A cyan or white LED crown on the tallest towers.
 			if tr >= 0.0 and h >= cfg.neon_crown_min_h and wall_ok and kind != CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 16, 0) < cfg.neon_crown_share:
 				var col4 := CityCorpColor.sign_color(cfg, key, 1.0, Color(0.45, 0.95, 1.0) if CityMeshKit.hash01(key, SALT + 17, 0) < 0.6 else Color(1.0, 0.97, 0.9))
@@ -983,6 +985,22 @@ static func _wall_quad(a: Vector2, b: Vector2, nrm: Vector2, y0: float, y1: floa
 		"cols": [c0, c0, c1, c1], "phase": phase, "mode": mode}
 
 
+## Round 7: the flicker id (0..1023) of a sign quad, or -1: the wall screens, blade signs, roof logos and roof screens (mode 0 / 1) flicker (CityZoomFlicker; slowly in the City band). The id is the quad's
+## own "sid", else a hash of its first corner, so it is stable for a building's quad whatever else is built.
+const FLICKER_CATS: Array[String] = ["screen", "blade", "roof_logo", "roof_screen"]
+
+
+static func flicker_id(q: Dictionary, qm: int) -> int:
+	if qm > 1:
+		return -1
+	if q.has("sid"):
+		return int(q["sid"])
+	if String(q.get("cat", "")) in FLICKER_CATS:
+		var p0: Vector3 = (q["pts"] as Array)[0]
+		return CityZoomFlicker.sign_id(roundi(p0.x * 8.0), roundi(p0.z * 8.0), roundi(p0.y * 8.0))
+	return -1
+
+
 ## The neon mesh of `quads`: vertex colour = emission (alpha = coverage in the dithered mode), UV = (0..1 across, 0..1 up), UV2.x = the scroll phase, UV2.y = the mode (0 plain, 1 screen, 2 dithered glow).
 static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = false) -> ArrayMesh:
 	if quads.is_empty():
@@ -998,6 +1016,7 @@ static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = fa
 		any = true
 		var pts: Array = q["pts"]
 		var cols: Array = q["cols"]
+		var sid_q := flicker_id(q, qm)
 		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
 			for i: int in tri:
 				var cl: Color = cols[i]
@@ -1005,7 +1024,8 @@ static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = fa
 					cl = Color(cl.r * cl.a, cl.g * cl.a, cl.b * cl.a, 1.0)
 				st.set_color(cl)
 				st.set_uv(uvs[i])
-				st.set_uv2(Vector2(float(q["phase"]), float(q["mode"])))
+				# round 7: a sign quad (mode 0 / 1 with "sid") carries its flicker id in UV2.y as mode + 8 * (sid + 1); city_neon.gdshader decodes it
+				st.set_uv2(Vector2(float(q["phase"]), float(q["mode"]) + (8.0 * float(sid_q + 1) if sid_q >= 0 else 0.0)))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(pts[i])
 	return st.commit() if any else null
