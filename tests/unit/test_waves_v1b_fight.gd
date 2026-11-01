@@ -222,8 +222,9 @@ func test_hover_shows_the_end_turn_result_after_the_play_for_every_card_kind() -
 				assert_eq(got["dealt"], want["dealt"])
 				assert_eq(got["kills"], want["kills"])
 				assert_eq(f.end_after(a)["broken"], WavesForecast.broken_slices(f.session.state, want["state"]))
-				var line := "%s HP %s (now %s)  %s %s" % [tr("END TURN after this:"), WavesFight.lost_text(want["run_hp_lost"]),
-					WavesFight.lost_text(f.end_after(a)["now"]["run_hp_lost"]), tr("slices"), WavesFight.lost_text(want["slice_pips_lost"])]
+				var from := WavesFight.hp_after(f.session.state.run_hp, int(f.session.preview(a)["run_hp_lost"]))
+				var line := "%s %s  %s %s" % [tr("END TURN after this:"), WavesFight.hp_step(from, int(want["run_hp_lost"])),
+					tr("slices"), WavesFight.lost_text(want["slice_pips_lost"])]
 				# Arm path: the card armed and the action highlighted.
 				f.armed = 0
 				f.armed_actions = [a]
@@ -278,4 +279,4 @@ func test_end_list_shows_the_price() -> void:
 	var f: WavesFight = await _fight(1, 2)
 	var text := f._end_label(f.session.end_options()[0], f.session.preview(f.session.end_options()[0]))
 	assert_string_contains(text, "next turn")
-	assert_string_contains(text, "total")
+	assert_string_contains(text, " -> ")

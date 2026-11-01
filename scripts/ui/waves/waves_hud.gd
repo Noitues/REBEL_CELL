@@ -107,9 +107,12 @@ func bar_parts() -> PackedStringArray:
 				status = tr("FIGHT WON") + "  *" + str(s.stars())
 			WavesResolver.Status.LOSE:
 				status = tr("FIGHT LOST")
-	var hp := st.run_hp if _shown_hp < 0 else _shown_hp
+	# F4 (PB-V2-005 B1): the run HP never reads below 0 (a lethal hit leaves -3 in the state), and the turn is the one played:
+	# END TURN has already counted on to the next one when the fight is over.
+	var hp := maxi(0, st.run_hp if _shown_hp < 0 else _shown_hp)
+	var turn := st.turn - 1 if s.is_over() and st.turn > 1 else st.turn
 	return PackedStringArray(["%s %d/%d" % [tr("RAM"), int(held.get("ram", st.ram)), s.rules.class_data.ram_per_turn],
-		"%s %d" % [tr("RUN HP"), int(held.get("hp", hp))], "%s %d" % [tr("TURN"), int(held.get("turn", st.turn))], status])
+		"%s %d" % [tr("RUN HP"), maxi(0, int(held.get("hp", hp)))], "%s %d" % [tr("TURN"), int(held.get("turn", turn))], status])
 
 
 ## The bar's line: RAM, RUN HP and TURN joined by BAR_SEP, then the status (when there is one).

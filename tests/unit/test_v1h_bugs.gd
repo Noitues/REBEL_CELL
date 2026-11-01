@@ -276,7 +276,8 @@ func test_the_set_a_player_picks_is_the_readout_and_its_next_turn_price_is_the_r
 				assert_ne(f.info_text, plain, "picking SET %d changes the readout" % f.end_set)
 				var want := _real_next_hp(f, [], o)
 				if want >= 0:
-					assert_string_contains(f.info_text, "next turn: HP %s" % WavesFight.lost_text(want), "seed %d turn %d SET %d: the result" % [seed_value, turns, f.end_set])
+					var here := WavesFight.hp_after(f.session.state.run_hp, int(f.session.preview(o)["run_hp_lost"]))
+					assert_string_contains(f.info_text, "next turn: %s" % WavesFight.hp_step(here, want), "seed %d turn %d SET %d: the result" % [seed_value, turns, f.end_set])
 					checked += 1
 				texts[f.info_text] = true
 			f.end_set = -1
@@ -306,7 +307,8 @@ func test_a_cards_readout_names_the_turn_after_it_and_equals_the_result() -> voi
 					if want < 0:
 						assert_false(text.contains("next turn:"), "an ending END TURN names no next turn")
 						continue
-					assert_string_contains(text, "next turn: HP %s" % WavesFight.lost_text(want), "%s seed %d turn %d" % [a.key(), seed_value, turns])
+					var here := WavesFight.hp_after(WavesFight.hp_after(f.session.state.run_hp, int(pv["run_hp_lost"])), int(chain["end"]["run_hp_lost"]))
+					assert_string_contains(text, "next turn: %s" % WavesFight.hp_step(here, want), "%s seed %d turn %d" % [a.key(), seed_value, turns])
 					checked += 1
 			f.end_set = -1
 			f.end_turn()
