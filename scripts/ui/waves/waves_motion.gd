@@ -28,6 +28,9 @@ const STAR_DROP := 52.0
 const SHAKE_SWINGS := 2.0
 ## A miss (a gun with nothing in reach) draws its shot to the outside of the last ring.
 const MISS_GLYPH := ""
+## F3 (PB-V2-004 M3): the fight's floating numbers, px at text 1.0. A tester sees the window at half size on a contact sheet:
+## the kit's 30 px number read as tiny; the fight's own numbers are this big (one focal number per beat).
+const NUMBER_FONT_PX := 44
 
 var spinner: WavesSpinner
 var hud: WavesHud
@@ -333,8 +336,13 @@ func _ram_tick(ram: int, delta: int) -> void:
 	hud.hold(h)
 	if delta == 0:
 		return
-	fx.number(hud.bar_point(WavesHud.PART_RAM), "%+d" % delta, look.accent if delta < 0 else look.good, &"ram_spend_float", Vector2.DOWN)
+	_num(hud.bar_point(WavesHud.PART_RAM), "%+d" % delta, look.accent if delta < 0 else look.good, &"ram_spend_float", Vector2.DOWN)
 	Motion.pop(hud.bar_label(), &"sticky_bump")
+
+
+## A floating number at the fight's size (NUMBER_FONT_PX).
+func _num(at: Vector2, text: String, color: Color, id: StringName, dir: Vector2 = Vector2.UP) -> void:
+	fx.number(at, text, color, id, dir, false, -1.0, roundi(NUMBER_FONT_PX * Settings.text_scale))
 
 
 func _show_after() -> void:
@@ -383,7 +391,7 @@ func _apply_diff(a: WavesAction) -> void:
 		var lost_s := prev.tower[i].hp - next.tower[i].hp
 		if lost_s != 0:
 			_pulse_slice(i)
-			fx.number(spinner.slice_point(i), "%+d" % -lost_s, look.bad if lost_s > 0 else look.good, &"number_float")
+			_num(spinner.slice_point(i), "%+d" % -lost_s, look.bad if lost_s > 0 else look.good, &"number_float")
 	_run_hp(int(hud.held.get("hp", prev.run_hp)), next.run_hp)
 	spinner.queue_redraw()
 
@@ -534,7 +542,7 @@ func _repair(e: Dictionary) -> void:
 	_pulse_slice(src)
 	ms.tower[dst].hp += int(e["pips"])
 	_pulse_slice(dst)
-	fx.number(spinner.slice_point(dst), "+%d" % int(e["pips"]), look.good, &"heal_number")
+	_num(spinner.slice_point(dst), "+%d" % int(e["pips"]), look.good, &"heal_number")
 	spinner.queue_redraw()
 
 
@@ -550,9 +558,9 @@ func _land(e: Dictionary) -> void:
 	var through := int(e["to_hp"])
 	var absorbed := int(e["hit"]) - through
 	if absorbed > 0:
-		fx.number(at, "%d" % absorbed, look.soak_mark, &"block_number", Vector2(-1.0, -1.0).normalized())
+		_num(at, "%d" % absorbed, look.soak_mark, &"block_number", Vector2(-1.0, -1.0).normalized())
 	if through > 0:
-		fx.number(at, "-%d" % through, look.bad, &"number_float", Vector2(1.0, -1.0).normalized())
+		_num(at, "-%d" % through, look.bad, &"number_float", Vector2(1.0, -1.0).normalized())
 	if int(e.get("thorn", 0)) > 0:
 		var tu := _find(ms, int(e["unit_id"]))
 		if not tu.is_empty():
@@ -624,7 +632,7 @@ func _pulse_slice(i: int) -> void:
 func _pop_number(at: Vector2, pips: int, killed: bool) -> void:
 	if at == Vector2.INF:
 		return
-	fx.number(at, "-%d" % pips if pips > 0 else "0", look.accent if pips > 0 else look.text_dim, &"number_float")
+	_num(at, "-%d" % pips if pips > 0 else "0", look.accent if pips > 0 else look.text_dim, &"number_float")
 	if killed:
 		fx.burst(at, look.unit_edge, &"effect_burst")
 
@@ -636,7 +644,7 @@ func _run_hp(from: int, to: int) -> void:
 	var h := hud.held.duplicate()
 	h["hp"] = to
 	hud.hold(h)
-	fx.number(hud.bar_point(WavesHud.PART_HP), "%+d" % (to - from), look.bad if to < from else look.good, &"number_float", Vector2.DOWN)
+	_num(hud.bar_point(WavesHud.PART_HP), "%+d" % (to - from), look.bad if to < from else look.good, &"number_float", Vector2.DOWN)
 	Motion.pop(hud.bar_label(), &"sticky_bump")
 
 

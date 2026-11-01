@@ -82,6 +82,11 @@ func open_settings() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_settings"):
+		# F3 (PB-V2-004 B10): Esc with a card armed puts it back first, whatever reached the scene first.
+		if fight != null and is_instance_valid(fight) and _settings_panel == null and fight.armed >= 0 				and event is InputEventKey:
+			fight.disarm()
+			get_viewport().set_input_as_handled()
+			return
 		open_settings()
 		get_viewport().set_input_as_handled()
 

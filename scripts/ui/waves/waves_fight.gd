@@ -17,7 +17,10 @@ signal acted
 
 const LIST_CAP := 40
 ## V1j: the right column's lower slot (target list or soak rows).
-const END_SLOT := Rect2(836, 388, 436, 204)
+## F3 (PB-V2-004 C7): the soak rows end above the END TURN row, and the lethal banner has three lines under it (it ran off the screen).
+const END_SLOT := Rect2(836, 388, 436, 172)
+const END_ROW_Y := 566.0
+const LETHAL_BANNER := Rect2(836, 610, 436, 74)
 const SIZE_PX := Vector2(1280, 688)
 
 var look: WavesLookData
@@ -174,20 +177,21 @@ func _build() -> void:
 	_end_scroll.name = "EndScroll"
 	_end_scroll.position = END_SLOT.position
 	_end_scroll.size = END_SLOT.size
+	_end_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED  # F3 C7: rows wrap, they never scroll sideways
 	add_child(_end_scroll)
 	_end_list = VBoxContainer.new()
 	_end_list.custom_minimum_size = Vector2(420, 0)
 	_end_scroll.add_child(_end_list)
 	_lethal_label = Label.new()
 	_lethal_label.name = "LethalBanner"
-	_lethal_label.position = Vector2(836, 642)
-	_lethal_label.size = Vector2(436, 44)
+	_lethal_label.position = LETHAL_BANNER.position
+	_lethal_label.size = LETHAL_BANNER.size
 	UiWrap.whole_words(_lethal_label)
 	_lethal_label.add_theme_color_override("font_color", look.bad)
 	_lethal_label.visible = false
 	add_child(_lethal_label)
 	var row := HBoxContainer.new()
-	row.position = Vector2(836, 598)
+	row.position = Vector2(END_SLOT.position.x, END_ROW_Y)
 	row.size = Vector2(436, 40)
 	add_child(row)
 	_end_btn = _button(row, tr("END TURN [Space]"), end_turn)
@@ -761,8 +765,26 @@ func refresh() -> void:
 	_undo_btn.disabled = not session.can_rewind() or session.turn_actions().is_empty()
 	_rewind_btn.disabled = _undo_btn.disabled
 	_end_btn.disabled = session.is_over()
+	# F3 (PB-V2-004 C5): a greyed UNDO / REWIND says why.
+	var why := ""
+	if session.is_over():
+		why = tr("The fight is over.")
+	elif _undo_btn.disabled:
+		why = tr("Nothing to take back: you have played no card this turn.")
+	_undo_btn.tooltip_text = why
+	_rewind_btn.tooltip_text = why
+	# F3 (PB-V2-004 C4): the first END TURN on a losing turn asks; the button itself says it is waiting for the second press.
+	var asking := lethal != "" and _lethal_confirm_sig == _end_sig()
+	_end_btn.text = tr("CONFIRM: LOSE THE FIGHT [Space]") if asking else tr("END TURN [Space]")
+	_end_btn.add_theme_color_override("font_color", look.bad if asking else look.text)
+	_end_btn.add_theme_color_override("font_hover_color", look.bad if asking else look.text)
 	if session.is_over():
 		info = "%s\n%s" % [tr("WON") if session.status() == WavesResolver.Status.WIN else tr("LOST"), info]
+		# F3 (PB-V2-004 B8): the fight ended at one HP and the run settles at another (the star MEND): say so, so the bar's number
+		# and the fight's last turn agree.
+		if settled_hp >= 0 and settled_hp != session.state.run_hp:
+			info += "
+" + tr("Run HP %d -> %d after the fight's rewards.") % [maxi(session.state.run_hp, 0), settled_hp]
 	info_text = info
 	hud.show_session(session, info, settled_hp)
 	if session.is_over() and not _over_sent:
@@ -856,6 +878,8 @@ func _rebuild_end_list() -> void:
 		var mark := "> " if a.equals(cur) else "   "
 		b.text = mark + _end_label(a, pv)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD
+		b.custom_minimum_size = Vector2(END_SLOT.size.x - 16.0, 0)
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", look.font_small + 1)
 		b.pressed.connect(func() -> void:
@@ -923,12 +947,25 @@ static func lost_text(n: int) -> String:
 	return "0" if n == 0 else "%+d" % -n
 
 
+## F3 (PB-V2-004 B1): the run HP an END TURN leads to, in the numbers the HUD shows: "run HP 30 -> 26 -> 23" from `start`
+## through each turn's loss in `losses`.
+static func hp_path(start: int, losses: Array) -> String:
+	var parts := PackedStringArray([str(start)])
+	var hp := start
+	for l in losses:
+		hp -= int(l)
+		parts.append(str(hp))
+	return "%s %s" % [TranslationServer.translate("run HP"), " -> ".join(parts)]
+
+
 ## R9 change 1: one turn out. "next turn HP -3 (total -5), breaks slice 2 BURST" from WavesForecast.next_price.
 func _price_line(a: WavesAction) -> String:
 	var p := WavesForecast.next_price(session.state, rules, a)
 	if p["over"]:
-		return "   " + tr("ends the fight")
+		return "   %s  %s" % [tr("ends the fight"), hp_path(session.state.run_hp, [int(p["this_hp"])])]
 	var line := "   %s: %s %s (%s %s)" % [tr("next turn"), tr("HP"), lost_text(p["next_hp"]), tr("total"), lost_text(p["total_hp"])]
+	# F3 (PB-V2-004 B1): "HP 0" is HP LOST and testers read it as HP left: the row also says the run HP it leads to.
+	line += "  " + hp_path(session.state.run_hp, [int(p["this_hp"]), int(p["next_hp"])])
 	if not p["broken"].is_empty():
 		var names := PackedStringArray()
 		for i in p["broken"]:
@@ -985,6 +1022,8 @@ func _play_text(a: WavesAction, pv: Dictionary, chain: Dictionary) -> String:
 		for i in chain["broken"]:
 			names.append(slice_name(i))
 		line += "\n%s %s" % [tr("Breaks:"), ", ".join(names)]
+	line += "
+" + hp_path(session.state.run_hp - int(pv["run_hp_lost"]), [int(e["run_hp_lost"]), 0 if np["over"] else int(np["next_hp"])])
 	return line
 
 

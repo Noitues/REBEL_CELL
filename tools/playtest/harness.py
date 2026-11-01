@@ -571,7 +571,8 @@ class Tester:
             t = act["type"]
             x, y = int(act.get("x", 0) * SCALE), int(act.get("y", 0) * SCALE)
             if t == "do":
-                res = bb.bridge_call(self.session, "do", act.get("id", ""))
+                # F3 (PB-V2-004 M1-M3): a watched action answers at once, so the frame burst starts with the motion.
+                res = bb.bridge_call(self.session, "do_now" if watch_kind else "do", act.get("id", ""))
                 if res.get("ok"):
                     desc = "do %s%s" % (act.get("id", ""), "" if res.get("reacted") else " (the control did not visibly react)")
                 else:
@@ -579,7 +580,8 @@ class Tester:
                 self.session.log(desc)
                 self.cost["actions"] += 1
                 out.append(desc)
-                time.sleep(0.25)
+                if not watch_kind:
+                    time.sleep(0.25)
                 continue
             if t in ("click", "right_click", "double_click"):
                 bb.click(hwnd, x, y, right=(t == "right_click"), double=(t == "double_click"))
