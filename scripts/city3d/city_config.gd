@@ -1612,7 +1612,7 @@ extends Resource
 ## magenta / pink (zr_pink_share) with cyan accents (zr_cyan_share), the rest keeps the corp colour; lamps get thick poles (zr_stage_pole_px minimum, 0.2 BU real), warm-white heads and compact
 ## strong pools; markers are ground discs + a ribbon (zr_marker_*), one pole-less selected marker.
 @export var zr_plum_color: Color = Color(0.11, 0.035, 0.14)
-@export var zr_plum_k: float = 0.7
+@export var zr_plum_k: float = 0.9
 @export var zr_pink_share: float = 0.5
 @export var zr_cyan_share: float = 0.15
 @export var zr_pink_color: Color = Color(1.0, 0.18, 0.62)
@@ -1641,7 +1641,7 @@ extends Resource
 ## The Solace kit body (ribbon bands, the one white-hot slab of the round-1 street frame; ~5.7 % of the frame, so under the 6 % hero cap but blown out) keeps this share of its emission at the street camera.
 @export var zr_kit_k: float = 0.3
 ## The facade body above the storefront zone (ramping over zr_body_dim_h BU over the base) keeps this share of its albedo (x) and lit emission (y): the band is the brightest horizontal.
-@export var zr_body_dim: Vector2 = Vector2(0.45, 0.3)
+@export var zr_body_dim: Vector2 = Vector2(0.2, 0.1)
 @export var zr_body_dim_h: Vector2 = Vector2(3.0, 8.0)
 @export var zr_tfade_color: Color = Color(0.13, 0.065, 0.17)
 ## Text at real scale: the letter height range (BU; 0.4-0.6 m = 0.2-0.3 BU); the fascia board that carries it is zr_fascia_h tall.
@@ -1654,12 +1654,15 @@ extends Resource
 @export var zr_mist_h_bu: float = 2.0
 @export var zr_mist_alpha: float = 0.14
 @export var zr_mist_color: Color = Color(0.42, 0.16, 0.5)
-@export var zr_car_count: int = 110
+@export var zr_car_count: int = 260
 @export var zr_car_head_white: float = 0.6
 @export var zr_car_tail_v: float = 0.38
 @export var zr_car_head_v: float = 0.55
 @export var zr_car_len_bu: Vector2 = Vector2(14.0, 50.0)
-@export var zr_car_w_bu: float = 0.1
+@export var zr_car_w_bu: float = 0.25
+## Round 5: car slots tried per street lot and the share of them that run (the rest are skipped), so the wet road carries more streaks.
+@export var zr_car_slots: int = 8
+@export var zr_car_keep: float = 0.85
 ## Sign tiers T2 roof / T3 blade / T4 wall panel: minimum building height (BU), shares (roof, blade per wall, panel per wall), real sizes (BU, width x height of each) and caps per frame come
 ## from zr_sign_caps. A neon tube frame only on `zr_neon_share` of the buildings; the rest are lit boxes.
 @export var zr_tier_roof_min_h: float = 18.0

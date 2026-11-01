@@ -168,10 +168,10 @@ static func streaks_for(cfg: CityConfig, street_at: Dictionary, ground: Callable
 		var inf := lot_info(street_at, l) if street_at.has(l) else {"axis": extra_axis}
 		var key := l.x * 7919 + l.y
 		var along_z := int(inf["axis"]) == 1
-		for k in 4:
+		for k in cfg.zr_car_slots:
 			if quads.size() >= cfg.zr_car_count * 2:
 				break
-			if CityMeshKit.hash01(key, 9891, k) > 0.7:
+			if CityMeshKit.hash01(key, 9891, k) > cfg.zr_car_keep:
 				continue
 			var len_bu := lerpf(cfg.zr_car_len_bu.x, cfg.zr_car_len_bu.y, CityMeshKit.hash01(key, 9892, k))
 			var across := lerpf(0.9, cfg.lot_bu - 0.9, CityMeshKit.hash01(key, 9893, k))
