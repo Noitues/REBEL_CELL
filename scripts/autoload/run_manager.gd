@@ -336,8 +336,18 @@ func go_to_waves_fight() -> bool:
 		return false
 	# deferred: the caller sits inside the netrun scene's own tree (no remove_child mid-signal). MO2 M3: under a short dark cover
 	# (`combat_enter`), not a hard cut; headless and reduce effects switch at once.
+	if Fx.transitioning():
+		# F2 B2: Continue from the title lands on the netrun page under the jack-in's cover, which refuses a second cover:
+		# the fight scene is asked for on the next frame (one scene change per frame) under that same cover.
+		_change_scene_next_frame(WAVES_SCENE)
+		return true
 	Fx.cover_switch(func() -> void: change_scene.call_deferred(WAVES_SCENE), &"combat_enter")
 	return true
+
+
+func _change_scene_next_frame(scene_path: String) -> void:
+	await get_tree().process_frame
+	change_scene(scene_path)
 
 
 ## v2 port S5: back from a settled Waves fight to the netrun page (the reward, the map or the run's end).

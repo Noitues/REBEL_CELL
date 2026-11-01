@@ -181,6 +181,10 @@
 			"seconds": 40.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_f2_pb004_screens.gd": {
+			"seconds": 20.0,
+			"tier": "full"
+		},
 		"res://tests/unit/test_mo2_screens_motion.gd": {
 			"seconds": 20.0,
 			"tier": "full"
