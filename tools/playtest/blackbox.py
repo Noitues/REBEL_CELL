@@ -388,7 +388,15 @@ def bridge_call(s: "Session", op: str, ident: str = "", timeout: float = 10.0) -
     s.save()
     tmp = d / "command.json.tmp"
     tmp.write_text(json.dumps({"seq": seq, "op": op, "id": ident}), encoding="utf-8")
-    os.replace(tmp, d / "command.json")
+    # Windows refuses the rename while the game has the old command.json open for reading: retry briefly.
+    for attempt in range(40):
+        try:
+            os.replace(tmp, d / "command.json")
+            break
+        except PermissionError:
+            if attempt == 39:
+                raise
+            time.sleep(0.05)
     deadline = time.time() + timeout
     while time.time() < deadline:
         time.sleep(0.05)
