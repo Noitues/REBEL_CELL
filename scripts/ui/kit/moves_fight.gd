@@ -36,7 +36,9 @@ static func list(ws: Node) -> Dictionary:
 		var pv: Dictionary = e["preview"]
 		var words := "%s %s" % [TranslationServer.translate("END TURN"), f._end_head(a, pv)]
 		if (pv["state"] as WavesState).run_hp <= 0:
-			words += " (loses the fight: END TURN asks twice)"
+			# the first press arms the confirm (the banner says so); the list says it too, so that press is a change
+			var armed: bool = f.get("_lethal_confirm_sig") == "%s|%s|%d" % [s.state.state_hash(), ",".join(PackedStringArray(Array(a.soak))), a.set_step]
+			words += " (loses the fight: %s)" % ("press again to take the loss" if armed else "END TURN asks twice")
 		var end := a
 		out.append(GameMoves.mv(a.key(), words, func(_a: Dictionary) -> String:
 			# The row's press (it picks this soak and SET), then END TURN's press.
