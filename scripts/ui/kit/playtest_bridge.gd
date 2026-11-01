@@ -144,6 +144,9 @@ func scan() -> Array[Dictionary]:
 				sig_parts.append((c as LineEdit).text)
 			elif c is SpinBox or c is Slider:
 				sig_parts.append(str((c as Range).value))
+			elif c is ScrollContainer:
+				# D1: a scroll is a visible reaction (the MORE BELOW tag pages the view without changing any text).
+				sig_parts.append("scroll|%s|%d" % [c.name, (c as ScrollContainer).scroll_vertical])
 			if c is BaseButton and c.get("picked") != null:
 				sig_parts.append("picked=%s" % str(c.get("picked")))  # a crew card's own picked state
 			if c.is_in_group(MARKED):
