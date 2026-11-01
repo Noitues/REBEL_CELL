@@ -95,7 +95,10 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s // L%d,%s // L%d
 "%s // terminal log, unsigned","%s // terminal log, unsigned"
 %s > %s,%s > %s
+%s Cycles,%s Cycles
 %s HEAT,%s HEAT
+%s HP,%s HP
+%s Heat,%s Heat
 %s Heat on entry,%s Heat on entry
 %s R%d,%s R%d
 "%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d.","%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d."
@@ -178,6 +181,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 1 Site TAKEN,1 Site TAKEN
 1 Site falls (no sentry),1 Site falls (no sentry)
 1 more = CITY LOST,1 more = CITY LOST
+1 more choice changes nothing,1 more choice changes nothing
 1x,1x
 1x (full replay),1x (full replay)
 2 damage to a unit,2 damage to a unit
@@ -239,6 +243,7 @@ AGAIN,AGAIN
 AIM,AIM
 AIM (the tag on a pointer),AIM (the tag on a pointer)
 AIRMAIL,AIRMAIL
+ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).,ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).
 ALTERED,ALTERED
 ANNEX A  //  RECOVERED INTERCEPTS,ANNEX A  //  RECOVERED INTERCEPTS
 ANNEX B  //  RESIDUAL RISK,ANNEX B  //  RESIDUAL RISK
@@ -286,6 +291,7 @@ BLOOM GAP,BLOOM GAP
 BOSS,BOSS
 BOSS: %s,BOSS: %s
 BOSSES ON FILE,BOSSES ON FILE
+BRACED,BRACED
 BREACH,BREACH
 BREACH: start the fight at the Central Server.,BREACH: start the fight at the Central Server.
 BREACH: the hub core's bonus and resistance are off while it lasts.,BREACH: the hub core's bonus and resistance are off while it lasts.
@@ -386,6 +392,7 @@ CONFIRM LAUNCH,CONFIRM LAUNCH
 CONFIRM REWIRE,CONFIRM REWIRE
 CONFIRM: %s (Enter),CONFIRM: %s (Enter)
 CONFIRM: END THE RUN,CONFIRM: END THE RUN
+CONFIRM: LOSE THE FIGHT [Space],CONFIRM: LOSE THE FIGHT [Space]
 CONNECTING,CONNECTING
 CONNECTING TO,CONNECTING TO
 CONTAINMENT OFFICE,CONTAINMENT OFFICE
@@ -673,6 +680,7 @@ DECISION,DECISION
 DECK,DECK
 DECRYPTED,DECRYPTED
 DECRYPTED BY THE CELL  //  KEY %s,DECRYPTED BY THE CELL  //  KEY %s
+DEFEAT,DEFEAT
 DEFENSE,DEFENSE
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
@@ -809,6 +817,7 @@ END TURN [Space],END TURN [Space]
 END TURN after this:,END TURN after this:
 END TURN after this: HP,END TURN after this: HP
 END TURN preview,END TURN preview
+END TURN without it:,END TURN without it:
 ENDS RUN,ENDS RUN
 ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.,ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.
 ENDS RUN: the INFECTED cards reach the CITY LOST line.,ENDS RUN: the INFECTED cards reach the CITY LOST line.
@@ -967,6 +976,9 @@ Every operative is flatlined. Press to hire a %s rookie (%s); then JACK IN.,Ever
 Every outcome breaks HOME with this plan: change it?,Every outcome breaks HOME with this plan: change it?
 Every outcome costs HOME with this plan: change it?,Every outcome costs HOME with this plan: change it?
 "Every outcome of this plan under HOLD. Each column is the corp's first sealed route (A, B or C); its tiles count the outcomes that end in that tier, over the corp's second route and the hunter's street.","Every outcome of this plan under HOLD. Each column is the corp's first sealed route (A, B or C); its tiles count the outcomes that end in that tier, over the corp's second route and the hunter's street."
+Every response holds: there is nothing to decide. COMMIT launches the raid.,Every response holds: there is nothing to decide. COMMIT launches the raid.
+Every soak and SET loses this fight. Press END TURN again to confirm.,Every soak and SET loses this fight. Press END TURN again to confirm.
+Every soak and SET loses this fight. Press END TURN again to take the loss.,Every soak and SET loses this fight. Press END TURN again to take the loss.
 "Everything the Cell knows: slices, cards, Firmware, Daemons, rules.","Everything the Cell knows: slices, cards, Firmware, Daemons, rules."
 Exploit,Exploit
 Exploit Heat,Exploit Heat
@@ -976,6 +988,7 @@ Exploits,Exploits
 Exploits found: %s. The breach on the corporation's core needs %d.,Exploits found: %s. The breach on the corporation's core needs %d.
 FALLS: %s,FALLS: %s
 FIGHT,FIGHT
+FIGHT LOST,FIGHT LOST
 FIGHT WON,FIGHT WON
 FILED,FILED
 FINAL RACK: %s danger,FINAL RACK: %s danger
@@ -1320,6 +1333,7 @@ JACK IN to %s: start a %s here with %s.,JACK IN to %s: start a %s here with %s.
 JACK IN: back into the run you left.,JACK IN: back into the run you left.
 JACK OUT,JACK OUT
 JACKED OUT,JACKED OUT
+JACKING IN...,JACKING IN...
 JAM,JAM
 JAM hunter,JAM hunter
 JAM: no JAM card in hand,JAM: no JAM card in hand
@@ -1743,6 +1757,7 @@ LineSetData.dj_solace.lines.3,"Collections is on the move. If your links light u
 LineSetData.dj_solace.lines.4,Somebody sold Solace patient data before Solace lost it. Think about that order of operations.
 Living operatives in the Cell.,Living operatives in the Cell.
 Load the campaign in slot %s.,Load the campaign in slot %s.
+MAINFRAME,MAINFRAME
 MAINFRAME // CLERK,MAINFRAME // CLERK
 MAINFRAME SHOP,MAINFRAME SHOP
 MANIFEST MF-0041-C,MANIFEST MF-0041-C
@@ -1763,6 +1778,7 @@ MOST TROUBLESOME -> %s,MOST TROUBLESOME -> %s
 MOVE,MOVE
 Main menu,Main menu
 Mainframe,Mainframe
+Mainframe: spend Cycles,Mainframe: spend Cycles
 Mainframe: the cyber shop,Mainframe: the cyber shop
 "Mainframe: the cyber shop (cards, Firmware, Daemons, slices, card removal).","Mainframe: the cyber shop (cards, Firmware, Daemons, slices, card removal)."
 Manifest closed: every node repossessed under freight lien.,Manifest closed: every node repossessed under freight lien.
@@ -1814,6 +1830,7 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
+NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).,NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
 NULL,NULL
@@ -1895,6 +1912,7 @@ Not reachable yet. Clear the Sites between it and your network first; it opens w
 Nothing decays before the first raid.,Nothing decays before the first raid.
 Nothing in your hand or kit changes this raid.,Nothing in your hand or kit changes this raid.
 Nothing to resume.,Nothing to resume.
+Nothing to take back: you have played no card this turn.,Nothing to take back: you have played no card this turn.
 Nudge,Nudge
 Nudge clockwise,Nudge clockwise
 Nudge counterclockwise,Nudge counterclockwise
@@ -1960,6 +1978,7 @@ Or pick it up and move it onto another node's row to move it there.,Or pick it u
 Or pick it up and move it onto any of your nodes.,Or pick it up and move it onto any of your nodes.
 Or pick it up and move it onto the CARDS tag: the card goes into your deck.,Or pick it up and move it onto the CARDS tag: the card goes into your deck.
 Or pick it up and move it onto the DAEMONS icon: the Daemon is installed.,Or pick it up and move it onto the DAEMONS icon: the Daemon is installed.
+Orange outline: open now (pick it on the map). Every other room opens only from the room before it.,Orange outline: open now (pick it on the map). Every other room opens only from the room before it.
 "Orange ring: a corporate Site you can run now. Clear it, then claim it to grow your network.","Orange ring: a corporate Site you can run now. Clear it, then claim it to grow your network."
 Out of reach from here.,Out of reach from here.
 "Overwrite a slot of your spinner with this slice. Price: %s Cycles%s (you have %d).
@@ -2310,6 +2329,7 @@ Router,Router
 Router fight,Router fight
 Router: a fight,Router: a fight
 Router: a fight. Win it for Cycles and loot.,Router: a fight. Win it for Cycles and loot.
+Run HP %d -> %d after the fight's rewards.,Run HP %d -> %d after the fight's rewards.
 Run HP %d / %d,Run HP %d / %d
 Run HP is low: you may jack out here.,Run HP is low: you may jack out here.
 Runs,Runs
@@ -2419,9 +2439,7 @@ Settings,Settings
 Setup,Setup
 Share this code: Start from code on the new campaign screen starts this campaign again.,Share this code: Start from code on the new campaign screen starts this campaign again.
 Shift+%d: soak,Shift+%d: soak
-Shop,Shop
 Shop Stock,Shop Stock
-Shop: spend Cycles (Mainframe),Shop: spend Cycles (Mainframe)
 Show frame rate,Show frame rate
 Site,Site
 "Site (hexagon, its tier inside): a corporate server on the Grid; clear it, then claim it for your network.","Site (hexagon, its tier inside): a corporate server on the Grid; clear it, then claim it for your network."
@@ -3435,6 +3453,7 @@ The corporation's core. The breach needs %d Exploits.,The corporation's core. Th
 The crew still standing.,The crew still standing.
 The deck deals %d cards. A gold edge marks the card a Heat level adds.,The deck deals %d cards. A gold edge marks the card a Heat level adds.
 "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.","The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it."
+The fight is over.,The fight is over.
 "The final Server Rack's waves, fixed from launch:","The final Server Rack's waves, fixed from launch:"
 The ghost is not available.,The ghost is not available.
 The hand is dealt after DECAY.,The hand is dealt after DECAY.
@@ -3539,6 +3558,7 @@ UPGRADE A SLICE // INSTALL %s // %d CYCLES,UPGRADE A SLICE // INSTALL %s // %d C
 UPGRADES: %s,UPGRADES: %s
 Unlocks: %s,Unlocks: %s
 V-sync,V-sync
+VICTORY,VICTORY
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
 VIRUS KEY,VIRUS KEY
@@ -3578,6 +3598,7 @@ WorkshopWindow,WorkshopWindow
 Xbox,Xbox
 YES,YES
 YOU ARE HERE,YOU ARE HERE
+YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s).,YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s).
 YOUR CELL HAS BEEN PROCESSED,YOUR CELL HAS BEEN PROCESSED
 YOUR CELL HAS BEEN TREATED,YOUR CELL HAS BEEN TREATED
 YOUR NETWORK,YOUR NETWORK
@@ -3748,7 +3769,6 @@ nothing lands in 2 turns,nothing lands in 2 turns
 nothing yet,nothing yet
 noticed,noticed
 notyet,notyet
-now,now
 off,off
 on %s,on %s
 own node only,own node only
@@ -3813,12 +3833,12 @@ the top of the scale,the top of the scale
 then:,then:
 they walked away at heat %d. nobody walks away.,they walked away at heat %d. nobody walks away.
 they'll be back. flag ICE %d.,they'll be back. flag ICE %d.
+this play,this play
 this pulls the city back from the line,this pulls the city back from the line
 threat,threat
 threat route,threat route
 threats route to it,threats route to it
 toggle,toggle
-total,total
 touches nothing,touches nothing
 ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE."
 undock_handler,undock_handler
@@ -3847,26 +3867,3 @@ yours,yours
 "{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.","{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it."
 ×%d: %d stacks of %s on this slice.,×%d: %d stacks of %s on this slice.
 — STEP %d —,— STEP %d —
-Every soak and SET loses this fight. Press END TURN again to confirm.,Every soak and SET loses this fight. Press END TURN again to confirm.
-Every soak and SET loses this fight. Press END TURN again to take the loss.,Every soak and SET loses this fight. Press END TURN again to take the loss.
-VICTORY,VICTORY
-DEFEAT,DEFEAT
-%s HP,%s HP
-%s Cycles,%s Cycles
-%s Heat,%s Heat
-MAINFRAME,MAINFRAME
-Mainframe: spend Cycles,Mainframe: spend Cycles
-"Every response holds: there is nothing to decide. COMMIT launches the raid.","Every response holds: there is nothing to decide. COMMIT launches the raid."
-1 more choice changes nothing,1 more choice changes nothing
-"YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s).","YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s)."
-"ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).","ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s)."
-"NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).","NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s)."
-"Orange outline: open now (pick it on the map). Every other room opens only from the room before it.","Orange outline: open now (pick it on the map). Every other room opens only from the room before it."
-JACKING IN...,JACKING IN...
-CONFIRM: LOSE THE FIGHT [Space],CONFIRM: LOSE THE FIGHT [Space]
-FIGHT LOST,FIGHT LOST
-Nothing to take back: you have played no card this turn.,Nothing to take back: you have played no card this turn.
-Run HP %d -> %d after the fight's rewards.,Run HP %d -> %d after the fight's rewards.
-The fight is over.,The fight is over.
-this play,this play
-END TURN without it:,END TURN without it:

@@ -18,6 +18,19 @@ const KIND_UNIT := &"unit"
 const KIND_SLICE := &"slice"
 ## An empty cell of a wave ring: id = sector, ring = the ring.
 const KIND_CELL := &"cell"
+## MO3 drawing (px; layout, not motion): the target mark's line and how far outside the unit it runs; a killed unit's
+## cross (arm as a share of the ring's depth, line, dark rim); a dying unit's fill alpha; the turn ghost's line and the
+## arrow's gap outside the bezel and head; the run-HP hurt ring's line.
+const MARK_W := 4.0
+const MARK_OUTSET := 4.0
+const KILL_X_SHARE := 0.42
+const KILL_X_W := 6.0
+const KILL_X_RIM := 4.0
+const DYING_FILL := 0.55
+const GHOST_W := 2.0
+const ARROW_GAP := 8.0
+const ARROW_HEAD := 8.0
+const HURT_W := 6.0
 
 var look: WavesLookData
 var rules: WavesRules
@@ -60,6 +73,21 @@ var unit_shake: Dictionary = {}
 ## MO1: the tower's drawn turn and each ring's (ring -> sectors) on top of the state's.
 var tower_turn: float = 0.0
 var ring_turn: Dictionary = {}
+## MO3 (PB-V2-005 M1-M4; WavesMotion drives these, view only): a unit marked as the next hit's target (unit id -> alpha)
+## in `mark_color` (unit id -> Color); a unit just killed or spent, drawn where it was while it fades (unit id ->
+## {r0, r1, a0, a1, color, x, a}: `x` crosses it out); a slice's guard (a Brace or a block: slice index -> alpha) drawn
+## `guard_px` wide on the bezel; the tower drawn where it was before a turn (`tower_ghost` sectors off the drawn tower,
+## alpha `ghost_alpha`, with an arrow to where each slice went); the red hurt ring round the tower (run HP hit, alpha);
+## a unit's alpha while it fades in (the next wave entering).
+var unit_mark: Dictionary = {}
+var mark_color: Dictionary = {}
+var dying: Dictionary = {}
+var slice_guard: Dictionary = {}
+var guard_px: float = 0.0
+var tower_ghost: float = 0.0
+var ghost_alpha: float = 0.0
+var tower_hurt: float = 0.0
+var unit_alpha: Dictionary = {}
 
 var _hover: Dictionary = {"kind": KIND_NONE, "id": -1, "ring": -1, "sector": -1}
 var _font: Font
@@ -111,6 +139,14 @@ func clear_motion() -> void:
 	unit_shake = {}
 	tower_turn = 0.0
 	ring_turn = {}
+	unit_mark = {}
+	mark_color = {}
+	dying = {}
+	slice_guard = {}
+	tower_ghost = 0.0
+	ghost_alpha = 0.0
+	tower_hurt = 0.0
+	unit_alpha = {}
 	queue_redraw()
 
 
@@ -144,11 +180,11 @@ func unit_point(uid: int) -> Vector2:
 	return Vector2.INF
 
 
-## MO1: the global point at the middle of tower slice `i` as drawn now.
-func slice_point(i: int) -> Vector2:
+## MO1: the global point at the middle of tower slice `i` as drawn now. MO3: `rim` = on its outer edge (the bezel).
+func slice_point(i: int, rim: bool = false) -> Vector2:
 	var st := drawn()
 	var sec := float(WavesGeometry.sector_of(st, i, rules)) + tower_turn
-	return get_global_transform() * _pt(look.tower_r * 0.5 + 6.0, _ang(sec + 0.5))
+	return get_global_transform() * _pt(look.tower_r + look.bezel_w if rim else look.tower_r * 0.5 + 6.0, _ang(sec + 0.5))
 
 
 ## MO1: the global point on the tower bezel at `sector` (where a landing or a gun's shot meets the rings).
@@ -171,6 +207,27 @@ func ring_point(ring: int) -> Vector2:
 ## MO1: the tower's hub (global).
 func hub_point() -> Vector2:
 	return get_global_transform() * _center()
+
+
+## MO3: where unit `uid` is drawn now as {r0, r1, a0, a1} (local radii and angles), for a `dying` entry; {} when it is
+## not on the drawn board.
+func unit_geom(uid: int) -> Dictionary:
+	var st := drawn()
+	if st == null or rules == null:
+		return {}
+	if uid == st.adjuster.id:
+		if not (st.has_adjuster and WavesGeometry.adj_alive(st)):
+			return {}
+		var o := _orbit()
+		var s := float(WavesGeometry.adj_sector(st))
+		return {"r0": o.x, "r1": o.y, "a0": _ang(s) + look.unit_pad, "a1": _ang(s + 1.0) - look.unit_pad}
+	for d in st.rings.size():
+		var u := st.rings[d].find(uid)
+		if u != null:
+			var pl := _placement(d, u)
+			var b := _band_f(pl.x)
+			return {"r0": b.x + 2.0, "r1": b.y - 2.0, "a0": _ang(pl.y) + look.unit_pad, "a1": _ang(pl.y + float(u.width)) - look.unit_pad}
+	return {}
 
 
 ## "shot dead" / "lands T+k for N" / "waits" for one unit_fates entry.
@@ -360,8 +417,12 @@ func _draw() -> void:
 	for d in range(state.rings.size() - 1, -1, -1):
 		for u in state.rings[d].units:
 			_draw_unit(d, u)
+	_draw_dying()
 	_draw_orbit()
 	_draw_tower()
+	_draw_tower_ghost()
+	if tower_hurt > 0.0:
+		draw_arc(_center(), look.tower_r + look.bezel_w * 0.5, 0.0, TAU, look.arc_steps * _n(), Color(look.bad, tower_hurt), HURT_W, true)
 	if motion_state == null:
 		_draw_landings()
 		_draw_trigger_path()
@@ -423,6 +484,12 @@ func _draw_unit(d: int, u: WavesUnitState) -> void:
 	var edge := cols[1]
 	if WavesGeometry.warded(state, u, rules):
 		edge = edge.lerp(look.barrier, 0.4)
+	if unit_alpha.has(u.id):  # MO3: fading in (the next wave entering): its shape only until it is in
+		var ua := float(unit_alpha[u.id])
+		draw_colored_polygon(poly, Color(fill, fill.a * ua))
+		_outline(poly, Color(edge, edge.a * ua), 1.5)
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_colored_polygon(poly, fill)
 	_outline(poly, edge, 1.5)
 	_draw_pips(u, b, a0, a1)
@@ -441,7 +508,65 @@ func _draw_unit(d: int, u: WavesUnitState) -> void:
 		_text(_pt(b.y - 8.0, (a0 + a1) * 0.5), "W", look.barrier, look.font_small)
 	if unit_flash.has(u.id):
 		draw_colored_polygon(poly, Color(look.hover, float(unit_flash[u.id])))
+	if unit_mark.has(u.id):
+		_draw_mark(b.x + 2.0, b.y - 2.0, a0, a1, u.id)
 	draw_set_transform(Vector2.ZERO)
+
+
+## MO3: the target mark, an outline outside the unit's shape (thick, in its `mark_color`).
+func _draw_mark(r0: float, r1: float, a0: float, a1: float, uid: int) -> void:
+	var col: Color = mark_color.get(uid, look.accent)
+	var pad := MARK_OUTSET / maxf(r1, 1.0)
+	_outline(_arc_poly(r0 - MARK_OUTSET, r1 + MARK_OUTSET, a0 - pad, a1 + pad), Color(col, col.a * float(unit_mark[uid])), MARK_W)
+
+
+## MO3: units killed or spent, where they were, fading: a killed one red and crossed out.
+func _draw_dying() -> void:
+	var ids := dying.keys()
+	IdSort.sort_ids(ids)
+	for uid in ids:
+		var g: Dictionary = dying[uid]
+		var a := float(g["a"])
+		var col: Color = g["color"]
+		var r0 := float(g["r0"])
+		var r1 := float(g["r1"])
+		var a0 := float(g["a0"])
+		var a1 := float(g["a1"])
+		var poly := _arc_poly(r0, r1, a0, a1)
+		draw_colored_polygon(poly, Color(col, DYING_FILL * a))
+		_outline(poly, Color(col, a), MARK_W * 0.5)
+		if not bool(g["x"]):
+			continue
+		var c := _pt((r0 + r1) * 0.5, (a0 + a1) * 0.5)
+		var arm := (r1 - r0) * KILL_X_SHARE
+		for dir in [Vector2(1, 1), Vector2(1, -1)]:
+			draw_line(c - dir * arm, c + dir * arm, Color(look.bg, a), KILL_X_W + KILL_X_RIM, true)
+			draw_line(c - dir * arm, c + dir * arm, Color(look.bad, a), KILL_X_W, true)
+
+
+## MO3: the tower where it stood before a Nudge / Spin (outlines and names), an arrow from each slice's old place to its
+## new one.
+func _draw_tower_ghost() -> void:
+	if ghost_alpha <= 0.0:
+		return
+	var col := Color(look.hover, look.hover.a * ghost_alpha)
+	var r_arrow := look.tower_r + look.bezel_w + ARROW_GAP
+	for i in state.tower.size():
+		var sec := float(WavesGeometry.sector_of(state, i, rules))
+		var g0 := sec + tower_ghost
+		var poly := _arc_poly(14.0, look.tower_r - 2.0, _ang(g0) + 0.03, _ang(g0 + 1.0) - 0.03)
+		_outline(poly, col, GHOST_W)
+		_text(_pt(look.tower_r * 0.5 + 6.0, _ang(g0 + 0.5)), String(state.tower[i].kind).left(4).to_upper(), col, look.font_small)
+		var from := _ang(g0 + 0.5)
+		var to := _ang(sec + 0.5)
+		if absf(to - from) < 0.001:
+			continue
+		_arc_line(r_arrow, from, to, Color(look.accent, ghost_alpha), GHOST_W * 1.5)
+		var tip := _pt(r_arrow, to)
+		var tangent := Vector2(-sin(to), cos(to)) * signf(to - from)
+		var normal := Vector2(cos(to), sin(to))
+		draw_colored_polygon(PackedVector2Array([tip + tangent * ARROW_HEAD, tip - tangent * ARROW_HEAD * 0.4 + normal * ARROW_HEAD * 0.7,
+			tip - tangent * ARROW_HEAD * 0.4 - normal * ARROW_HEAD * 0.7]), Color(look.accent, ghost_alpha))
 
 
 func _draw_pips(u: WavesUnitState, b: Vector2, a0: float, a1: float) -> void:
@@ -504,6 +629,8 @@ func _draw_orbit() -> void:
 	_outline(poly, edge, 2.0)
 	if unit_flash.has(state.adjuster.id):
 		draw_colored_polygon(poly, Color(look.hover, float(unit_flash[state.adjuster.id])))
+	if unit_mark.has(state.adjuster.id):
+		_draw_mark(o.x, o.y, a0, a1, state.adjuster.id)
 	var adj := state.adjuster
 	var n := maxi(adj.max_hp, 1)
 	for i in n:
@@ -570,6 +697,10 @@ func _draw_tower() -> void:
 			_text(_pt(look.tower_r * 0.5 - 8.0, mid), "!", look.accent, look.font_normal)
 		if i < state.brace.size() and state.brace[i] == 1:
 			_arc_line(look.tower_r + 1.0, a0, a1, look.hover, 4.0)
+		if slice_guard.has(i):  # MO3: a Brace laid or a landing blocked, held on the slice it covers
+			var ga := float(slice_guard[i])
+			_arc_line(look.tower_r + guard_px * 0.5, a0, a1, Color(look.barrier, ga), guard_px)
+			_outline(poly, Color(look.barrier, ga), MARK_W)
 		if soak.has(i):
 			_text(_pt(look.tower_r * 0.5 + 22.0, mid), "S", look.soak_mark, look.font_small)
 		if ghost_slices.has(i):
