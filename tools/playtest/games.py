@@ -39,6 +39,8 @@ GAMES: dict[str, dict] = {
         "game_args": [],
         # PB-V2-002: v2 testers learn their own playbook; the shared playbook.json was learned on the wheel game.
         "playbook": "playbook_v2.json",
+        # Designer 2026-10-30: the v2 slice has no tutorial (PB-V2-004a's brief still sent a tester to look for one).
+        "has_tutorial": False,
     },
 }
 

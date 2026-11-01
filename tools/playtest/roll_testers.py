@@ -116,6 +116,8 @@ def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list
     tutorial = ("Take the tutorial first (TUTORIAL on the title screen), then start a new campaign."
                 if persona["tutorial"] == "take" else
                 "Skip the tutorial: go straight to NEW CAMPAIGN (you may open it later if you are lost).")
+    if not games.GAMES[game].get("has_tutorial", True):
+        tutorial = "This build has no tutorial: start with NEW CAMPAIGN and learn the game by playing it."
     tier = persona["tier"]
     template = games.template_path(game)
     build_name = games.GAMES[game]["build_name"]
