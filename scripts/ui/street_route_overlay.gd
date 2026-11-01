@@ -60,6 +60,13 @@ const ACROSS_LIFT := 0.28
 const ACROSS_STEP_PX := 6.0
 const ACROSS_MIN_POINTS := 24
 
+## MO2 M3: a route move plays ({"from", "to"} room ids; empty = none): the operative token rides the link to the picked room
+## (`route_pulse`) while its ring swells (`route_target_pulse`). View only: the run already stands on the picked room.
+var _travel: Dictionary = {}
+var travel_t: float = 1.0:
+	set(v):
+		travel_t = v
+		_dirty = true
 var _clip: Control = null
 var _pencil: PencilSet = null
 var _arrow_mark: GreasePencilMark = null
@@ -83,6 +90,7 @@ var _intro_index: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	MotionSkip.register_passive(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_clip = Control.new()
 	_clip.name = "PencilClip"
@@ -272,6 +280,8 @@ func _draw() -> void:
 			var oid := String(options[i])
 			if _chip_rects.has(oid):
 				_draw_chip(_chip_rects[oid], i + 1, kk)
+		if travelling():
+			_draw_travel(r, kk)
 		_draw_token(r, kk)
 	if not intro:
 		_draw_tags(kk, r)
@@ -642,7 +652,7 @@ func token_center() -> Vector2:
 
 
 func _draw_token(r: float, kk: float) -> void:
-	var at := token_center()
+	var at := travel_token_center() if moved() else token_center()
 	if not is_finite(at.x):
 		return
 	# The cached texture (RouteOverlay keeps the reference): a bare load() per draw was freed before the frame
@@ -651,8 +661,87 @@ func _draw_token(r: float, kk: float) -> void:
 	if tex == null:
 		return
 	var side := r * 1.05 * 2.0
+	if travelling() and not _stick_px.has(_travel["from"]):
+		side *= maxf(0.05, _travel_u())  # a first move: the token grows in on the picked room
 	var sz := Vector2(tex.get_width(), tex.get_height()) * (side / maxf(1.0, float(tex.get_width())))
 	draw_texture_rect(tex, Rect2(at - sz * 0.5, sz), false)
+
+
+## MotionSkip (passive, a short motion): a route move plays.
+func motion_running() -> bool:
+	return travelling()
+
+
+## MotionSkip: the move at its end (the token rests on the picked room).
+func complete_motion() -> void:
+	finish_travel()
+
+
+## True while a route move plays.
+func travelling() -> bool:
+	return not _travel.is_empty() and travel_t < 1.0
+
+
+## MO2 M3: the token rides from room `from` to room `to` along their link (`route_pulse`'s time and ease). Returns the seconds it
+## takes (0 when the move does not play, headless and reduce effects included: the end state at once, nothing drawn mid-way).
+func travel(from: String, to: String) -> float:
+	clear_travel()
+	if not is_inside_tree() or not Motion.live(&"route_pulse") or not _stick_px.has(to):
+		return 0.0
+	_travel = {"from": from, "to": to}
+	travel_t = 0.0
+	Motion.run(&"route_pulse", self, ^"travel_t", 1.0)
+	return Motion.seconds(&"route_pulse") + Motion.delay_of(&"route_pulse")
+
+
+## True from a move's start until the run's new state is set: the token stands on the picked room (the page still holds the old state).
+func moved() -> bool:
+	return not _travel.is_empty()
+
+
+## Jumps a running move to its end (a press skips it): the token rests on the picked room.
+func finish_travel() -> void:
+	if _travel.is_empty():
+		return
+	Motion.stop(self)
+	travel_t = 1.0
+
+
+## The run's new state is set: no move is held any more.
+func clear_travel() -> void:
+	Motion.stop(self)
+	_travel = {}
+	travel_t = 1.0
+
+
+## The move's eased progress, 0..1.
+func _travel_u() -> float:
+	var e := Motion.entry(&"route_pulse")
+	return float(Tween.interpolate_value(0.0, 1.0, clampf(travel_t, 0.0, 1.0), 1.0, e.trans, e.ease)) if e != null else travel_t
+
+
+## The token's centre part-way along the move (the eased `travel_t`). A first move has no room to leave: the token lands on the picked room.
+func travel_token_center() -> Vector2:
+	var off := TOKEN_OFFSET_R * sticker_radius()
+	var b: Vector2 = (_stick_px[_travel["to"]] as Vector2) + off
+	if not _stick_px.has(_travel["from"]):
+		return b
+	return ((_stick_px[_travel["from"]] as Vector2) + off).lerp(b, _travel_u())
+
+
+## The move's light along the link and the target's swelling ring, under the token.
+func _draw_travel(r: float, kk: float) -> void:
+	var b: Vector2 = _stick_px[_travel["to"]]
+	if _stick_px.has(_travel["from"]):
+		var a: Vector2 = _stick_px[_travel["from"]]
+		var head := a.lerp(b, _travel_u())
+		draw_line(a, head, RouteInk.KEYLINE, KEYLINE_W * 2.0 * kk, true)
+		draw_line(a, head, Palette.CELL_ACID, RING_W * kk, true)
+	var swell := 0.0
+	if Motion.live(&"route_target_pulse"):
+		var period := maxf(Motion.seconds(&"route_target_pulse"), 0.001)
+		swell = (0.5 + 0.5 * sin(travel_t * Motion.seconds(&"route_pulse") * TAU / period)) * Motion.amplitude(&"route_target_pulse")
+	draw_arc(b, r + swell * kk, 0.0, TAU, 40, Palette.CELL_ACID, RING_W * kk)
 
 
 ## The hover tag (9.3 rule 3: tags show only on hover; the legend lights them all).

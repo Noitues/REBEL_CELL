@@ -194,6 +194,7 @@ func _apply_grade_uniforms() -> void:
 ## The run's position changed (a node was walked): the DECISION on the new current, a clean selection.
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
 	_state = {"current": current, "visited": visited.duplicate(), "options": options.duplicate()}
+	overlay.clear_travel()
 	overlay.state = _state
 	selected_id = selected_id if options.has(selected_id) else ""
 	hover_id = hover_id if hover_id == "" or data.rooms().has(hover_id) else ""

@@ -323,7 +323,10 @@ func enter_node(node_id: StringName) -> void:
 	# node pops up, the old one dims), then the node's screen opens. The rules have already
 	# run; this only delays the view.
 	# NA-26: the 2D route map's move pulse retired with the old page; the node's screen opens at once.
+	# MO2 M3: on the street route the operative token rides the link to the picked room, then the node's screen opens.
 	var secs := 0.0
+	if street_view != null and is_instance_valid(street_view) and street_view.overlay != null and s.run.phase != RunState.Phase.RAID:
+		secs = street_view.overlay.travel(String(from), String(node_id))
 	if secs <= 0.0:
 		_show_current()
 		return
@@ -555,6 +558,8 @@ func _end_travel() -> void:
 	_travelling = false
 	if city_overlay != null and is_instance_valid(city_overlay):
 		city_overlay.finish_travel()
+	if street_view != null and is_instance_valid(street_view) and street_view.overlay != null:
+		street_view.overlay.finish_travel()
 	_show_current()
 
 
@@ -578,7 +583,12 @@ func _choose_reward(index: int, slot: int, fly: bool) -> void:
 			return
 	# B5 (section f): the loot page's bar (CARDS) stays while the page does, so the pick flies to the tag it shows.
 	_held_bar = bar_keys(s)
+	# MO2 M4: a picked card's CARDS count changes when the card lands on the tag, not before it flies.
+	if fly and not offer.is_empty() and String(offer["kind"]) == "card" and Motion.live(&"loot_pick"):
+		_cards_held = LoadoutView.deck_size_of(s.run.operative)
 	_report(s.choose_reward(index, slot, oi))
+	if s.run.pending_rewards.size() >= left:
+		_release_holds()  # nothing was taken (a refusal)
 	if s.run.pending_rewards.size() < left and not offer.is_empty():
 		_note_reward_done(String(offer["kind"]), true, picked_name)
 		# C8 (PB-PT-003b): say on screen what was taken (and where it went).
@@ -602,7 +612,9 @@ func _choose_reward(index: int, slot: int, fly: bool) -> void:
 			if sheet != null and picked_item != null:
 				var at := picked_item.get_global_rect()
 				sheet.peel(Rect2(at.position - sheet.global_position, at.size), (picked_item as ZineCard).accent if picked_item is ZineCard else Palette.TEXT_HI)
-			_fly_item(picked_item, String(offer["kind"]), &"loot_pick", "", Motion.amplitude(&"loot_pick"))
+			if _fly_item(picked_item, String(offer["kind"]), &"loot_pick", "", Motion.amplitude(&"loot_pick")) == null:
+				_release_holds()
+				_refresh_status()
 		# ANIM-R1 M11: the offers not taken fall away (`loot_reject`), picked by click or drag.
 		# ANIM-R3 A7: within the loot's window (they fell across the route coming in under it).
 		var fell := false
@@ -653,6 +665,7 @@ func _hold_page(hold: float, dim: bool = false) -> void:
 		block.mouse_filter = Control.MOUSE_FILTER_STOP
 		block.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_panel.add_child(block)
+		_drop_hover_tip()
 	var owner := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
 	if owner != null and _panel != null and _panel.is_ancestor_of(owner):
 		owner.release_focus()
@@ -665,8 +678,24 @@ func _hold_page(hold: float, dim: bool = false) -> void:
 	_loot_hold.tween_callback(_end_loot_hold)
 
 
+## MO2 M4: a tooltip left over a control the page no longer lets the pointer reach (a stale "Strike" box over the empty sheet): the
+## viewport sees one pointer move at the pointer's place, finds the page's blocker under it, and drops the tip. A pointer event
+## only; the real cursor never moves.
+func _drop_hover_tip() -> void:
+	var vp := get_viewport()
+	if vp == null or DisplayServer.get_name() == "headless":
+		return
+	var m := InputEventMouseMotion.new()
+	m.position = vp.get_mouse_position()
+	m.global_position = m.position
+	vp.push_input(m)
+
+
 func _loot_hold_step(_p: float) -> void:
-	if FlightFx.active_count(self) == 0:
+	# MO2 M4 / M6: the page also stays while the bar's tag that a landing changed ticks and pulses, so the change is seen.
+	var bar_moving := hud != null and is_instance_valid(hud) and not (hud.stats.bumping().is_empty() and hud.stats.landing().is_empty())
+	_bar_linger = maxf(0.0, _bar_linger - get_process_delta_time())
+	if FlightFx.active_count(self) == 0 and not bar_moving and _bar_linger <= 0.0:
 		_end_loot_hold()
 
 
@@ -708,6 +737,9 @@ func choose_event(index: int) -> void:
 	var s := RunManager.netrun
 	var phase := s.run.phase
 	var chosen := _panel.find_child("Choice%d" % (index + 1), true, false) as Control if _panel != null else null
+	var before := {"hp": s.run.operative.hp, "cycles": s.run.cycles, "heat": RunManager.campaign.heat if RunManager.campaign != null else 0}
+	if phase == RunState.Phase.EVENT:
+		_held_bar = bar_keys(s)  # MO2 M6: the event's bar stays as it is while its numbers fly
 	_report(s.choose_event_option(index))
 	# The chosen outcome stamps (ANIM-6). ANIM-R6 B12: on the event page, which stays (inert)
 	# until the stamp has played and then leaves (it popped over the next page's route menu,
@@ -715,12 +747,86 @@ func choose_event(index: int) -> void:
 	if phase == RunState.Phase.EVENT and s.run.phase != RunState.Phase.EVENT and chosen != null:
 		var row := chosen.get_node_or_null(^"OutcomeRow") as Control
 		# ART-9 4A: the stamp says CHOSEN (round 31 `event_screen_memo`).
-		if FlightFx.stamp_on(self, row if row != null else chosen, tr("CHOSEN")) != null:
+		var stamped := FlightFx.stamp_on(self, row if row != null else chosen, tr("CHOSEN")) != null
+		var number_secs := _fly_event_numbers(before, s, row if row != null else chosen)
+		if stamped or number_secs > 0.0:
 			RunManager.after_step()
-			_hold_page(Motion.seconds(&"event_choice_stamp") + Motion.delay_of(&"event_choice_stamp"))
+			_hold_page(maxf(Motion.seconds(&"event_choice_stamp") + Motion.delay_of(&"event_choice_stamp") if stamped else 0.0, number_secs))
 			return
+		_release_holds()
 	RunManager.after_step()
 	_show_current()
+
+
+## MO2 M6: what an event's choice changed on the HUD (HP, Heat, Cycles), shown as numbers ("-3 HP", "+11 Heat") that leave the chosen
+## row and fly into the tag they change; the tag keeps its old value until its number lands (it then ticks and bumps). The state
+## already holds the result. Returns the seconds the numbers need (0: nothing flies; motion off, headless, or nothing changed).
+func _fly_event_numbers(before: Dictionary, s: NetrunSession, from_ctl: Control) -> float:
+	if not Motion.live(&"home_number_fly") or from_ctl == null or not from_ctl.is_inside_tree() or hud == null or not is_instance_valid(hud):
+		return 0.0
+	var c := RunManager.campaign
+	var rows: Array[Dictionary] = []
+	rows.append({"kind": StatIcon.HP, "delta": s.run.operative.hp - int(before["hp"]), "words": TextDb.mark("%s HP"), "old": int(before["hp"]), "color": Palette.CELL_PINK})
+	rows.append({"kind": StatIcon.CYCLES, "delta": s.run.cycles - int(before["cycles"]), "words": TextDb.mark("%s Cycles"), "old": int(before["cycles"]), "color": Palette.CELL_ACID})
+	rows.append({"kind": StatIcon.HEAT, "delta": (c.heat if c != null else 0) - int(before["heat"]), "words": TextDb.mark("%s Heat"), "old": int(before["heat"]), "color": Palette.HARM})
+	var from := from_ctl.get_global_rect()
+	var total := 0.0
+	var n := 0
+	for r in rows:
+		if int(r["delta"]) == 0:
+			continue
+		var kind := StringName(r["kind"])
+		var to := hud.heat_gauge.get_global_rect().get_center() if kind == StatIcon.HEAT else hud.stats.icon_point(kind)
+		if to == Vector2.INF:
+			continue
+		var num := Label.new()
+		num.name = "EventNumber"
+		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		num.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		num.text = tr(String(r["words"])) % TextDb.signed(int(r["delta"]))
+		num.add_theme_font_override("font", Palette.display())
+		num.add_theme_font_size_override("font_size", roundi(EVENT_NUMBER_FONT * Settings.text_scale))
+		num.add_theme_color_override("font_color", r["color"])
+		num.add_theme_color_override("font_outline_color", Color(RouteInk.KEYLINE, RouteInk.KEYLINE_ALPHA))
+		num.add_theme_constant_override("outline_size", 6)
+		var sz := num.get_combined_minimum_size()
+		num.scale = Vector2.ONE * Motion.amplitude(&"home_number_fly")
+		var at := Vector2(from.end.x - sz.x * 0.5 - EVENT_NUMBER_INSET, from.get_center().y + (float(n) - 0.5) * sz.y)
+		match kind:
+			StatIcon.HP:
+				_hold_hp = int(r["old"])
+			StatIcon.CYCLES:
+				_hold_cycles = int(r["old"])
+			StatIcon.HEAT:
+				_hold_heat = int(r["old"])
+		if FlightFx.fly_node(self, num, Rect2(at - sz * 0.5, sz), to, &"home_number_fly", "", 0.0, Rect2(), _event_number_landed.bind(kind)) == null:
+			_event_number_landed(kind)
+			continue
+		n += 1
+		total = maxf(total, Motion.seconds(&"home_number_fly") + Motion.delay_of(&"home_number_fly"))
+	return total
+
+
+## MO2 M6: an event's number has reached its tag (or a press ended its flight): the tag shows the new value.
+func _event_number_landed(kind: StringName) -> void:
+	match kind:
+		StatIcon.HP:
+			_hold_hp = -1
+		StatIcon.CYCLES:
+			_hold_cycles = -1
+		StatIcon.HEAT:
+			_hold_heat = -1
+	if hud == null or not is_instance_valid(hud):
+		return
+	_refresh_status()
+	_bar_linger = Motion.seconds(&"sticky_bump")
+	if kind != StatIcon.HEAT:
+		hud.land_pulse(kind)
+
+
+## The event number's lettering at text scale 1.0 (px) and how far inside the row's right edge it starts.
+const EVENT_NUMBER_FONT := 30
+const EVENT_NUMBER_INSET := 24.0
 
 
 func buy(kind: String, index: int, slot: int = -1) -> void:
@@ -847,12 +953,13 @@ func item_target(kind: String) -> Vector2:
 	return hud.loadout_button.get_global_rect().get_center() if hud.loadout_button.is_visible_in_tree() else hud.get_global_rect().get_center()
 
 
-func _fly_item(item: Control, kind: String, id: StringName, stamp: String = "", lift: float = 0.0) -> void:
+func _fly_item(item: Control, kind: String, id: StringName, stamp: String = "", lift: float = 0.0) -> Control:
 	if item != null:
 		# FIX-REDS-3: the bar already says the new numbers (Cycles spent: its tags move), so the
 		# flight aims where its tag will rest, not where it stood before the purchase.
 		_refresh_status()
-		FlightFx.fly(self, item, item_target(kind), id, stamp, lift, Rect2(), _land_on.bind(kind))
+		return FlightFx.fly(self, item, item_target(kind), id, stamp, lift, Rect2(), _land_on.bind(kind))
+	return null
 
 
 ## ANIM-R5 B5: a bought or picked item has landed: the top bar tag it went to pulses
@@ -860,6 +967,11 @@ func _fly_item(item: Control, kind: String, id: StringName, stamp: String = "", 
 func _land_on(kind: String) -> void:
 	if hud == null or not is_instance_valid(hud):
 		return
+	if _cards_held >= 0:
+		# MO2 M4: the card has landed: the count changes now (the tag ticks), then pulses.
+		_cards_held = -1
+		_refresh_status()
+		_bar_linger = Motion.seconds(&"sticky_bump")
 	# ANIM-R6 B7: the bar's own (the motion lab plays the same on its pieces).
 	hud.land_pulse(kind)
 
@@ -1098,7 +1210,7 @@ func finish_run() -> void:
 			return
 	RunManager.clear_run()
 	RunManager.go_to_hq(street_back)
-	_show_start()
+	_after_leaving()
 
 
 ## Abandon run (designer ruling 2026-10-05, GDD 4.5): the run ended as the operative's death
@@ -1124,7 +1236,15 @@ func save_and_quit() -> void:
 		if not is_inside_tree():
 			return
 	RunManager.go_to_hq(street_back)
-	_show_start()
+	_after_leaving()
+
+
+## MO2 M5: the page after a jack-out to the HQ was asked for. With scene changes on, the page that was showing stays under the jack
+## until the HQ replaces it: the debug start page (a late, unstyled layout that settled over a second, then a near-empty dark screen)
+## is never built there. Scene changes off (tests, tools): it shows as before.
+func _after_leaving() -> void:
+	if not RunManager.scene_switching_enabled:
+		_show_start()
 
 
 ## NA-25b: true when a jack-out from a page without a street view (the end-of-run pages) can still play the dive backwards: the run's
@@ -1200,6 +1320,7 @@ func _set_entry_ui(k: float) -> void:
 
 func _show_current() -> void:
 	_held_bar = []
+	_release_holds()
 	if _loot_hold != null:
 		# ANIM-R4 C7: whatever shows next ends the loot page's wait.
 		if _loot_hold.is_valid():
@@ -6619,7 +6740,7 @@ func _refresh_status() -> void:
 	# V1g: the tide raid screen owns the numbers while it plays (the HQ's rule): the bar matches its strip at every beat.
 	var tide: Dictionary = tide_flow.hud() if tide_screen != null and tide_flow != null else {}
 	hud.stats.snap_numbers = not tide.is_empty()
-	hud.set_heat(int(tide["heat"]) if not tide.is_empty() else (c.heat if hud_heat_shown < 0 else hud_heat_shown), cfg.heat_max, HeatRules.band_levels(c, cfg), true, heat_tip())
+	hud.set_heat(int(tide["heat"]) if not tide.is_empty() else (_held_heat(c.heat)), cfg.heat_max, HeatRules.band_levels(c, cfg), true, heat_tip())
 	hud.heat_gauge.raid_next = RaidCountdown.describe(c, cfg)  # v1c (critic r9 B6): the v2 raid rule
 	var stats := [[TextDb.mark("SCHEMATICS"), str(int(tide["schematics"]) if not tide.is_empty() else c.schematics), "", tr("Schematics: the campaign's currency, spent at HQ.")]]
 	# H24 S16: whose numbers these are: the campaign's, then this run's.
@@ -6629,14 +6750,14 @@ func _refresh_status() -> void:
 		# Cycles; the rest is behind VIEW LOADOUT and the Heat terminal.
 		var hop := s.run.operative
 		stats = [[TextDb.mark("HP"), str(_shown_operative_hp(hop.hp)), "/%d" % hop.max_hp, tr("%s's HP. At 0 the operative flatlines.") % hop.name],
-			[TextDb.mark("CYCLES"), str(s.run.cycles), "", tr("Cycles: this run's money, spent in the Mainframe.")]]
+			[TextDb.mark("CYCLES"), str(_shown_cycles(s.run.cycles)), "", tr("Cycles: this run's money, spent in the Mainframe.")]]
 		captions = []
 	elif s != null and not s.run.is_over():
 		var op := s.run.operative
 		captions.append([stats.size(), tr("THIS RUN"), tr("This run's numbers: the operative's HP, the Cycles to spend, the deck, rank and what the run has banked.")])
 		stats.append_array([[TextDb.mark("HP"), str(_shown_operative_hp(op.hp)), "/%d" % op.max_hp, tr("%s's HP. At 0 the operative flatlines.") % op.name],
-			[TextDb.mark("CYCLES"), str(s.run.cycles), "", tr("Cycles: this run's money, spent in the Mainframe.")],
-			[TextDb.mark("CARDS"), str(LoadoutView.deck_size_of(op)), "", tr("Cards in %s's deck (VIEW LOADOUT shows them).") % op.name],
+			[TextDb.mark("CYCLES"), str(_shown_cycles(s.run.cycles)), "", tr("Cycles: this run's money, spent in the Mainframe.")],
+			[TextDb.mark("CARDS"), str(_cards_held if _cards_held >= 0 else LoadoutView.deck_size_of(op)), "", tr("Cards in %s's deck (VIEW LOADOUT shows them).") % op.name],
 			[TextDb.mark("RANK"), str(op.rank), "", tr("Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.")],
 			[TextDb.mark("BANKED"), str(s.run.banked_schematics), "", tr("Schematics this run has banked for the campaign.")],
 			[TextDb.mark("CREW"), str(c.living_operatives().size()), "", tr("The crew still standing.")]])
@@ -6725,7 +6846,35 @@ func route_strip_only(s: NetrunSession) -> bool:
 ## ANIM-R6 A5 (combat, a minimal change here): the operative's HP for the top bar: during a
 ## fight, the fight's (the run's is written only when it ends), as its replay has landed it.
 func _shown_operative_hp(run_hp: int) -> int:
-	return run_hp
+	return _hold_hp if _hold_hp >= 0 else run_hp
+
+
+## MO2 M4 / M6: the numbers the bar keeps at their old value while the item or number that changes them is still in flight (-1: none
+## held). The state already holds the result; the bar says it when the flight lands (`_land_on`, `_event_number_landed`).
+var _cards_held: int = -1
+var _hold_hp: int = -1
+var _hold_cycles: int = -1
+var _hold_heat: int = -1
+## Seconds the held page still waits after a landing, so the tag's change (a gauge too) is seen.
+var _bar_linger: float = 0.0
+
+
+func _shown_cycles(run_cycles: int) -> int:
+	return _hold_cycles if _hold_cycles >= 0 else run_cycles
+
+
+func _held_heat(campaign_heat: int) -> int:
+	if hud_heat_shown >= 0:
+		return hud_heat_shown
+	return _hold_heat if _hold_heat >= 0 else campaign_heat
+
+
+func _release_holds() -> void:
+	_bar_linger = 0.0
+	_cards_held = -1
+	_hold_hp = -1
+	_hold_cycles = -1
+	_hold_heat = -1
 
 
 ## The top bar's DAEMONS icon: the running operative's Daemons as a tray of sigils.

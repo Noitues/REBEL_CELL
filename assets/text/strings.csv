@@ -3851,3 +3851,6 @@ Every soak and SET loses this fight. Press END TURN again to confirm.,Every soak
 Every soak and SET loses this fight. Press END TURN again to take the loss.,Every soak and SET loses this fight. Press END TURN again to take the loss.
 VICTORY,VICTORY
 DEFEAT,DEFEAT
+%s HP,%s HP
+%s Cycles,%s Cycles
+%s Heat,%s Heat
