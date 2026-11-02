@@ -18,6 +18,7 @@ func _main() -> void:
 	var profiles: Array = ["search"]
 	var variants_arg := "all"
 	var out := "user://raid_bot.jsonl"
+	var sets := ""  # RD1: "--set key=value;key=value" (RaidManager.apply_overrides), the lever runs
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size():
@@ -36,12 +37,21 @@ func _main() -> void:
 			"--out":
 				out = v
 				i += 1
+			"--set":
+				sets = v
+				i += 1
 		i += 1
 	var node: Node = (load(MANAGER) as Script).new()
 	node.name = "RaidBotManager"
 	root.add_child(node)
 	await process_frame
 	var mgr = node  # untyped: the manager's class names an autoload (see the notes)
+	if sets != "":
+		var done: Dictionary = mgr.apply_overrides(sets)
+		if done.is_empty():
+			quit(1)
+			return
+		print("raid bot: config set ", done)
 	var variants: Array = mgr.all_variants() if variants_arg == "all" else _variants(variants_arg)
 	var rc: int = await mgr.sweep(seeds, profiles, variants, out)
 	quit(rc)

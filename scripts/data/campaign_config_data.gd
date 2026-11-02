@@ -327,6 +327,12 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var solace_tide_beam_heat: PackedInt32Array = PackedInt32Array([75, 100])
 ## Sentries the PLAN can place from the hand.
 @export var solace_tide_max_placed: int = 2
+## RD1 lever (default off, designer to decide): the ghost on HOME uses one of the `solace_tide_max_placed` sentry slots, so
+## a safe HOME costs a guarded Site (SolaceTideRules.sentry_slots).
+@export var solace_tide_ghost_takes_slot: bool = false
+## RD1 lever (default 1 = today): the hits one Site can take in one raid. 2 = a Site a first beam knocks DOWN falls TAKEN
+## to a second unblocked beam in the same raid (one INFECTED card), so a Site on several lines is worth guarding.
+@export var solace_tide_site_hits_per_raid: int = 1
 @export var solace_tide_ghost_start: int = 2
 @export var solace_tide_ghost_heat: int = 5
 ## Heat a card response (REDEPLOY, DEPLOY, JAM, JAM_B, DIVERT) costs.
@@ -819,6 +825,8 @@ func _validate_solace_tide(errors: PackedStringArray) -> void:
 		errors.append("solace_tide_retake_heat / _schematics must be >= 0 and solace_tide_retake_node set.")
 	if solace_tide_sentry_shield_beams < 0:
 		errors.append("solace_tide_sentry_shield_beams must be >= 0 (0 = the rest of the raid).")
+	if solace_tide_site_hits_per_raid < 1 or solace_tide_site_hits_per_raid > 2:
+		errors.append("solace_tide_site_hits_per_raid must be 1 or 2 (OK -> DOWN -> TAKEN).")
 	if solace_tide_early_route_pct < 0 or solace_tide_early_route_pct > 100 or solace_tide_known_route_pct < 0 or solace_tide_known_route_pct > 100:
 		errors.append("solace_tide route percents must be 0..100.")
 	if solace_tide_site_value_by_tier.is_empty():

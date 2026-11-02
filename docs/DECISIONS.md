@@ -11547,3 +11547,23 @@ Coordinator call, designer asleep (2026-11-01); for the designer to review.
 - **Call.** The v2 GDD has no event wheel, so a wheel choice resolves at once: the slice under the seeded start tick (same `events` draw as before) lands, no nudge step. New config key `event_wheel_instant` (CampaignConfigData, default true, `campaign_config.tres`; schema check in `tools/schema_smoke_checks.gd`). Off keeps the EV-01 open wheel (nudge, commit) unchanged.
 - **Screens.** The result line reads "The wheel stops on: Debt Forgiven (+45 Cycles, -1 Heat)" (log and a toast, since the page leaves at once). A wheel choice's tooltip and its game-move text list every slice with its numbers ("wheel: ... / ..."), from the content. No new look.
 - **Tests.** `tests/unit/test_ew1_event_wheel_instant.gd`; the nudge tests in test_event_schema_ev01 / test_ev02_event_hosts run with the flag off.
+
+## RD1 (raid decision depth, 2026-11-01, branch v2-rd1)
+Overnight, designer asleep; coordinator and designer decide. Every lever ships **off** (today's rules); the bot measurements are in
+`docs/design/_reviews/RD1_2026-11-01.md`.
+- **Why (RB1).** PLAN has one right answer (ghost on HOME; with Sites a sentry on the claimed ring district, which is the home gate of
+  every candidate ROUTE because the candidates are drawn through the most owned Sites); RESPONSE stakes are 3 points a Site because a
+  Site is hit once per raid; the story raid cannot TAKEN / INFECT / BREACH by construction; Heat changes only the HOME-hit size.
+- **Schema (rule 8), `CampaignConfigData` + `campaign_config.tres`, smoke checks in `tools/schema_smoke_checks.gd`:**
+  `solace_tide_ghost_takes_slot` (bool, false): the ghost on HOME uses one of the `solace_tide_max_placed` sentry slots
+  (`SolaceTideRules.sentry_slots`; read by `placements` and by the PLAN flow's place check and ghost toggle).
+  `solace_tide_site_hits_per_raid` (int 1..2, 1): the hits one Site takes in a raid; 2 = a DOWN Site hit again falls TAKEN at once.
+- **Existing keys measured as levers (unchanged):** `solace_tide_beam_heat` (75, 100 -> 50, 75: Heat adds known beams sooner) and
+  `solace_tide_clean_max_down` (1 -> 0: a clean defense needs no Site newly DOWN).
+- **GDD note:** GDD §3.3 already says "A DOWN Site hit again in a raid falls at once"; the code hit a Site once per raid (S6 open question,
+  2026-10-29). `solace_tide_site_hits_per_raid` 2 is that sentence. Left at 1 (the code's behavior) until the designer rules.
+- **Tool:** `tools/bot/raid_sweep.py --set "key=value;..."` (RaidManager.apply_overrides) runs a sweep with config keys set;
+  `tools/bot/raid_compare.py` tables several sweeps. Tests: `tests/unit/test_rd1_raid_levers.gd` (rules, preview == result over every
+  placement x response with each lever on, seeded replay).
+- **Open questions for the designer:** (1) turn on `solace_tide_site_hits_per_raid` 2 (the GDD's own rule)? (2) the ghost taking a slot?
+  (3) the recommended combination in the RD1 report.
