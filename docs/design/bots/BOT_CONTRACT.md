@@ -1,0 +1,49 @@
+# Bot playtesters: layers and contract (designer 2026-11-01)
+
+Designer: playtesting is layered bots, not LLM agents: workers that each play one screen, managers that compose them, a
+campaign bot on top, so "manager bots stay the same and we just change out worker bots when a screen has a small design
+change or balance update". LLMs only answer readability quizzes (Batch API, cents).
+
+## Where things live
+- Bots run in-engine (GDScript, headless) under `tools/bot/`: fast, they use the real rules, no rules copy to drift.
+  Tool code: no unit tests beyond one flow test per layer (CLAUDE.md rule 6 scope).
+- Python under `tools/bot/` orchestrates seed sweeps (parallel processes), reports, and the Batch API quiz lane.
+- Bots act ONLY through the game-move API (`GameMoves.read(root)` listing, the listed move's `run`), the testers' path.
+  They may READ state (RunManager, the fight session, the raid state) to decide, and fork core state for search
+  (`WavesSession` forks, raid-state copies), never write it.
+
+## Layers
+| Layer | Files | Job |
+|---|---|---|
+| framework | `tools/bot/framework/bot_worker.gd`, `bot_context.gd`, `bot_registry.gd`, `bot_log.gd` | the contract below, per-seed log |
+| fight workers | `tools/bot/workers/fight_novice.gd`, `fight_greedy.gd`, `fight_lookahead.gd` | one fight turn (cards + END TURN) via `WavesBot` |
+| screen workers | `tools/bot/workers/route_*.gd`, `loot_*.gd`, `event_*.gd`, `rest_*.gd`, `hq_*.gd`, `transition.gd` | one decision on that screen |
+| raid workers | `tools/bot/workers/raid_plan_*.gd`, `raid_response_*.gd` (+ `raid_search.gd`) | one raid decision; search over raid-state copies |
+| managers | `tools/bot/managers/netrun_manager.gd`, `raid_manager.gd`, `campaign_manager.gd` | sequence screens, call workers, stop on caps |
+| entry points | `tools/bot/run_fight.gd`, `run_netrun.gd`, `run_raid.gd`, `run_campaign.gd` | headless `-s` scripts, `--seeds A-B --profile P --out F.json` |
+| reports | `tools/bot/sweep.py`, `tools/bot/bot_report.py` | parallel seeds (max 3 Godot procs), markdown report |
+
+## Worker contract
+```gdscript
+class_name BotWorker extends RefCounted
+## Screen kinds this worker answers (the `screen` field of GameMoves.read).
+func screens() -> PackedStringArray
+## One move for this screen: {"id": String, "args": Dictionary}, chosen ONLY among `listing.moves`.
+## Return {} to defer to the manager (it then picks its fallback and logs a "worker deferred" note).
+func choose(listing: Dictionary, ctx: BotContext) -> Dictionary
+```
+- `BotContext`: the seed's `RandomNumberGenerator` stream (the bot's own, from RngService-style seeding; never global
+  rand), the profile name, read-only handles (root node, RunManager), and `note(kind, data)` for findings.
+- A **profile** (`novice`, `greedy`, `lookahead`, ...) maps each screen kind to a worker in `bot_registry.gd`. Managers
+  never name a worker; they ask the registry. Swapping a worker = one registry line.
+- Every knob is a named constant at the top of its worker (tool knobs, not game tuning).
+- Deterministic: same seed + profile = same move log. The log records every listing signature, chosen move, result.
+
+## Findings every layer records
+dead end (no moves, no waiting state), listed move refused or changed nothing, preview != result, screen loop, script
+error, cap hit (with last screen + last 20 moves). Each with seed + move index to replay.
+
+## Metrics
+fight: win rate by node type / tier / profile, HP lost (mean, p90), turns. netrun: completion, death room. raid: outcome
+by profile, PLAN choice spread, how much the plan matters (best vs worst plan). campaign: outcome, netruns, raids, Heat
+curve, cause of end. Skill spread: novice vs greedy vs lookahead per layer.
