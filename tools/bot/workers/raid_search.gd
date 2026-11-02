@@ -87,7 +87,7 @@ static func a_values(rows: Array) -> Array[int]:
 	for r: Dictionary in rows:
 		if not out.has(int(r["a"])):
 			out.append(int(r["a"]))
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 
@@ -156,7 +156,7 @@ static func best_index(values: Array, keys: Array) -> int:
 ## "tied" (several options share the best value, the rest are worse: a choice among equals), else "open".
 static func spread(values: Array) -> Dictionary:
 	var vs: Array = values.duplicate()
-	vs.sort()
+	IdSort.sort_ids(vs)
 	vs.reverse()
 	var n := vs.size()
 	var out := {"n": n, "best": 0.0, "second": 0.0, "worst": 0.0, "spread": 0.0, "gap": 0.0, "cls": "single"}

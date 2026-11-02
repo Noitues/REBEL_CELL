@@ -1283,6 +1283,14 @@ func _solace_tide_config() -> int:
 		" / ", shipped.solace_tide_sentry_shield_beams if shipped != null else null, " ", shipped.solace_tide_unguarded_fall if shipped != null else null)
 	if d.solace_tide_sentry_shield_beams != 1 or not d.solace_tide_unguarded_fall or shipped == null \
 			or shipped.solace_tide_sentry_shield_beams != 1 or not shipped.solace_tide_unguarded_fall: fails += 1  # H7c (designer 2026-10-26)
+	# RD1 (2026-11-01): the raid decision-depth levers ship off (today's rules); a Site takes 1 or 2 hits a raid, nothing else
+	print("Solace tide RD1 levers (expect false 1 / false 1): ", d.solace_tide_ghost_takes_slot, " ", d.solace_tide_site_hits_per_raid,
+		" / ", shipped.solace_tide_ghost_takes_slot if shipped != null else null, " ", shipped.solace_tide_site_hits_per_raid if shipped != null else null)
+	if d.solace_tide_ghost_takes_slot or d.solace_tide_site_hits_per_raid != 1 or shipped == null \
+			or shipped.solace_tide_ghost_takes_slot or shipped.solace_tide_site_hits_per_raid != 1: fails += 1
+	var bad_hits := CampaignConfigData.new()
+	bad_hits.solace_tide_site_hits_per_raid = 3
+	if _tide_errors(bad_hits).is_empty(): fails += 1
 	var bad_sb := CampaignConfigData.new()
 	bad_sb.solace_tide_sentry_shield_beams = -1
 	if _tide_errors(bad_sb).is_empty(): fails += 1  # a negative shield length is refused

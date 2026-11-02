@@ -39,6 +39,7 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--timeout", type=float, default=3600, help="wall-clock cap for the whole sweep (s)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--set", default="", help="RD1 lever runs: config keys for the sweep, 'key=value;key=value' (ints joined by |)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -56,6 +57,8 @@ def main() -> int:
         cmd = ["godot", "--headless", "--path", a.project, "-s", "res://tools/bot/run_raid.gd", "--",
                "--seeds", ",".join(str(s) for s in chunk), "--profile", a.profiles, "--variants", a.variants,
                "--out", str(part).replace("\\", "/")]
+        if a.set:
+            cmd += ["--set", a.set]
         procs.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env), log, part))
     t0 = time.time()
     rc = 0

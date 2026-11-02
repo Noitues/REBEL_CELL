@@ -347,8 +347,9 @@ func place_error(id: String, site: StringName) -> String:
 		return TextDb.mark("No beam reaches that district.")
 	if (raid.place["sentries"] as Dictionary).has(site):
 		return TextDb.mark("A sentry already stands there.")
-	if (raid.place["sentries"] as Dictionary).size() >= cfg.solace_tide_max_placed:
-		return TextDb.mark("Only %d cards can stand guard.") % cfg.solace_tide_max_placed
+	var slots := SolaceTideRules.sentry_slots(cfg, raid.place["ghost"] != &"")
+	if (raid.place["sentries"] as Dictionary).size() >= slots:
+		return TextDb.mark("Only %d cards can stand guard.") % slots
 	return ""
 
 
@@ -451,6 +452,8 @@ func toggle_ghost() -> bool:
 	var on: bool = raid.place["ghost"] != &""
 	if not on and raid.st.ghost <= 0:
 		return false
+	if not on and (raid.place["sentries"] as Dictionary).size() > SolaceTideRules.sentry_slots(cfg, true):
+		return false  # RD1 lever (default off): the ghost would take a slot a sentry already stands in
 	_set_place((raid.place["sentries"] as Dictionary).duplicate(), &"" if on else SolaceTideRules.HOME_WORD, _names_by_site())
 	return true
 

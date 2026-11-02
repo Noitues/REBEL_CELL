@@ -52,7 +52,7 @@ class Sweep extends RefCounted:
 	var owned: Dictionary = {}
 	var home: int = 0
 	var home_hit: bool = false
-	## Sites already hit this raid (a Site is hit at most once per raid).
+	## site -> hits this raid (at most `solace_tide_site_hits_per_raid`, 1 by default: a Site is hit once per raid).
 	var seen: Dictionary = {}
 	## Sites whose sentry has blocked a line this raid (a sentry blocks once, then shields).
 	var used: Dictionary = {}
@@ -563,13 +563,22 @@ static func placements(ctx: Ctx, st: SolaceTideState) -> Array:
 		ghosts.append(HOME_WORD)
 	var out: Array = []
 	for g in ghosts:
+		var slots := sentry_slots(ctx.cfg, g != &"")
 		for m in maps:
+			if (m as Dictionary).size() > slots:
+				continue
 			for nm in _name_options(ctx, m):
 				var p := {"sentries": m, "ghost": g}
 				if not nm.is_empty():
 					p["names"] = nm
 				out.append(p)
 	return out
+
+
+## The sentries a placement may stand: `solace_tide_max_placed`, one fewer while the ghost is on HOME when the RD1 lever
+## `solace_tide_ghost_takes_slot` is on (the ghost uses a sentry slot). PLAN, the placements and the auto defense all read this.
+static func sentry_slots(cfg: CampaignConfigData, ghost_on: bool) -> int:
+	return maxi(0, cfg.solace_tide_max_placed - (1 if ghost_on and cfg.solace_tide_ghost_takes_slot else 0))
 
 
 ## P2 (M11): the namings of the wild cards in the sentry map `m`: every placed wild card takes, in turn, each of the three types
@@ -763,8 +772,9 @@ static func sentry_answers(ctx: Ctx, sw: Sweep, cell: StringName, line_type: Str
 
 ## SCAN one line: walk the cells in order. A live Site's sentry of the line's type blocks and stops the line (once per raid) and
 ## shields its Site from the next `solace_tide_sentry_shield_beams` beams (the beam goes on past a shielded Site); otherwise a live
-## Site not yet hit this raid is hit (OK -> DOWN, DOWN -> TAKEN) and the beam goes on. A ROUTE that reaches home hits it once per
-## raid unless the ghost stands there or a home gate of the line's type guards it; a Proxy Relay on the ROUTE takes 1 off.
+## Site hit fewer than `solace_tide_site_hits_per_raid` times this raid (1 by default; RD1 lever) is hit (OK -> DOWN, DOWN -> TAKEN)
+## and the beam goes on. A ROUTE that reaches home hits it once per raid unless the ghost stands there or a home gate of the line's
+## type guards it; a Proxy Relay on the ROUTE takes 1 off.
 static func scan(ctx: Ctx, sw: Sweep, ln: Dictionary) -> void:
 	for cell in ln["cells"]:
 		if not _live(sw.owned, cell):
@@ -778,14 +788,14 @@ static func scan(ctx: Ctx, sw: Sweep, ln: Dictionary) -> void:
 		if int(sw.shl.get(cell, 0)) > 0:
 			sw.shl[cell] = int(sw.shl[cell]) - 1
 			continue
-		if sw.seen.has(cell):
+		if int(sw.seen.get(cell, 0)) >= ctx.cfg.solace_tide_site_hits_per_raid:
 			continue
 		if int(sw.owned[cell]) == SolaceTideState.Cond.OK:
 			sw.owned[cell] = SolaceTideState.Cond.DOWN
 		else:
 			sw.owned[cell] = SolaceTideState.Cond.TAKEN
 			sw.taken += 1
-		sw.seen[cell] = true
+		sw.seen[cell] = int(sw.seen.get(cell, 0)) + 1
 		sw.trace.append([sw.beam, String(cell), "hit"])
 	if ln["home"] and sw.ghost != HOME_WORD and not sw.home_hit:
 		if sw.gates.has(String(ln["type"])):

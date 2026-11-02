@@ -261,6 +261,35 @@ func _outcome(before: SolaceTideState) -> Dictionary:
 		"score_after": RaidSearch.score(after), "score_before": RaidSearch.score(before), "pending_left": c.pending_raids.size()}
 
 
+## RD1: sets config keys for the sweep (the lever runs): "key=value;key=value", a value "true"/"false", an int, or ints joined
+## by "|" for a PackedInt32Array. Tool code: it writes the shared config Resource on purpose, as the config tests do; the sweep's
+## process ends after it. Returns the keys set as {key: value} (pushes an error and returns {} on an unknown key).
+func apply_overrides(spec: String) -> Dictionary:
+	var cfg := RunManager.config()
+	var done := {}
+	for part in spec.split(";", false):
+		var kv := part.split("=")
+		var key := kv[0].strip_edges()
+		var raw := kv[1].strip_edges() if kv.size() > 1 else ""
+		if not key in cfg:
+			push_error("raid bot: no config key %s" % key)
+			return {}
+		var cur: Variant = cfg.get(key)
+		var val: Variant = raw
+		if cur is bool:
+			val = raw == "true"
+		elif cur is int:
+			val = int(raw)
+		elif cur is PackedInt32Array:
+			var arr := PackedInt32Array()
+			for x in raw.split("|", false):
+				arr.append(int(x))
+			val = arr
+		cfg.set(key, val)
+		done[key] = str(cfg.get(key))
+	return done
+
+
 ## Seeds x profiles x variants (`variants` = [[sites, heat], ...]); one JSON line per raid appended to `out`.
 func sweep(seeds: Array, profiles: Array, variants: Array, out: String) -> int:
 	RunManager.save_slot = SLOT_PREFIX + str(OS.get_process_id())
