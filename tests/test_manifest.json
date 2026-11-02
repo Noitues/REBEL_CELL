@@ -237,6 +237,10 @@
 			"seconds": 4.7,
 			"tier": "full"
 		},
+		"res://tests/unit/test_quiz_tools.gd": {
+			"seconds": 1.5,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_playtest_tools.gd": {
 			"seconds": 1.5,
 			"tier": "fast"
