@@ -148,7 +148,7 @@ func play_seed(sd: int) -> Dictionary:
 	ctx.scratch["netruns_started"] = 0
 	ctx.scratch["event_dead"] = {}
 	rec = {"seed": sd, "policy": profile, "fights": [], "netruns": [], "raids": [], "heat": [], "findings": [], "finding_counts": {},
-		"end": {}, "moves": 0, "wall_sec": 0.0, "screens": {}, "ms_by_screen": {}, "frames_by_screen": {}}
+		"end": {}, "timeline": [], "moves": 0, "wall_sec": 0.0, "screens": {}, "ms_by_screen": {}, "frames_by_screen": {}}
 	_mount(TITLE_SCENE)
 	await _frames(3)
 	var waited := 0
@@ -222,6 +222,8 @@ func play_seed(sd: int) -> Dictionary:
 			result = "cap"
 			cause = "nothing to do on %s" % screen
 			break
+		if screen == "hq" and String(pick["id"]).begins_with("jack_in:"):
+			(rec["timeline"] as Array).append(BotTimeline.snapshot("jack_in", _move, {"site": String(pick["id"]).trim_prefix("jack_in:")}))
 		var key := "%s|%s|%s" % [screen, pick["id"], GameMoves.signature(listing)]
 		_loop_n = _loop_n + 1 if key == _loop_key else 1
 		_loop_key = key
@@ -248,6 +250,9 @@ func play_seed(sd: int) -> Dictionary:
 		rec["end"].merge({"heat": c2.heat, "schematics": c2.schematics, "runs_started": c2.runs_started, "runs_completed": c2.runs_completed,
 			"deaths": c2.deaths, "raids_won": c2.raids_won, "raids_lost": c2.raids_lost, "roster": c2.living_operatives().size(),
 			"pending_raids": c2.pending_raids.size()})
+	if c2 != null:
+		rec["end"]["why"] = BotTimeline.end_reason(c2)
+		(rec["timeline"] as Array).append(BotTimeline.snapshot("end", _move))
 	_collect_findings()
 	rec["moves"] = _move
 	rec["digest"] = _digest
@@ -480,6 +485,7 @@ func _track_raid(screen: String) -> void:
 	if in_raid and _raid.is_empty() and c != null:
 		_raid = {"move": _move, "screen": screen, "heat": c.heat, "won_before": c.raids_won, "lost_before": c.raids_lost,
 			"runs_completed": c.runs_completed, "pending": c.pending_raids.size(), "cadence": str(c.pending_raids[0].get("cadence", c.pending_raids[0].get("source", ""))) if c.pending_raids.size() > 0 else ""}
+		(rec["timeline"] as Array).append(BotTimeline.snapshot("raid_start", _move, {"cadence": _raid["cadence"]}))
 	elif not in_raid and not _raid.is_empty() and screen != "dialog" and screen != "transition" and screen != "pause":
 		_close_raid()
 
@@ -495,6 +501,7 @@ func _close_raid() -> void:
 		_raid["outcome"] = "won" if int(_raid["won"]) > 0 else ("lost" if int(_raid["lost"]) > 0 or c.is_over() else "unresolved")
 		if not c.last_raid.is_empty():
 			_raid["tier"] = String(c.last_raid.get("tier", ""))
+			_raid["result"] = BotTimeline.raid_summary(c.last_raid)
 	_raid["end_move"] = _move
 	_raid.erase("won_before")
 	_raid.erase("lost_before")
