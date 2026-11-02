@@ -2054,6 +2054,11 @@ func _tide_done() -> void:
 
 var _street_data: StreetRouteData = null
 var _street_key := ""
+
+## PERF1: the shared street (`StreetRouteData.shared`) goes with the last scene of its run: leaving with no run (or a finished one) drops it.
+func _exit_tree() -> void:
+	if RunManager.netrun == null or RunManager.netrun.run.is_over():
+		StreetRouteData.drop_shared()
 ## NA-25b: the next street page plays the zoom's dive (the way down from the City Grid).
 var _zoom_in_wanted := false
 
@@ -2096,7 +2101,13 @@ func _street_map_ok(s: NetrunSession) -> bool:
 		return false
 	var key := NetrunArtExport.run_id(s.run)
 	if _street_data == null or _street_key != key:
-		_street_data = StreetRouteView.build_data(s, RunManager.corporation)
+		# PERF1: a run's street is the same on every layer (the scene is made anew for each), so the data, with the geometry its views
+		# built (`StreetRouteData.rig_cache`), is kept while the run is: the last one, read-only to the pages.
+		var shared_key := "%s|%s|%d" % [key, RunManager.corporation.resource_path, CityPlan.current_seed()]
+		if StreetRouteData.shared_key != shared_key or StreetRouteData.shared == null or StreetRouteData.shared.error != "":
+			StreetRouteData.shared = StreetRouteView.build_data(s, RunManager.corporation)
+			StreetRouteData.shared_key = shared_key
+		_street_data = StreetRouteData.shared
 		_street_key = key
 	_street_error = force_street_error if force_street_error != "" else _street_data.error
 	if _street_error != "":

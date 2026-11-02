@@ -100,6 +100,7 @@ func has_save() -> bool:
 
 ## Forgets the campaign and run in memory (files stay). The profile is reloaded.
 func reset() -> void:
+	StreetRouteData.drop_shared()  # PERF1: the last run's street geometry (view-side cache) goes with the state
 	campaign = null
 	netrun = null
 	street_link = {}
@@ -341,19 +342,31 @@ func go_to_waves_fight() -> bool:
 		# the fight scene is asked for on the next frame (one scene change per frame) under that same cover.
 		_change_scene_next_frame(WAVES_SCENE)
 		return true
-	Fx.cover_switch(func() -> void: change_scene.call_deferred(WAVES_SCENE), &"combat_enter")
+	var switching := scene_switching_enabled
+	Fx.cover_switch(func() -> void: _change_scene_as.call_deferred(WAVES_SCENE, switching), &"combat_enter")
 	return true
 
 
 func _change_scene_next_frame(scene_path: String) -> void:
+	var switching := scene_switching_enabled
 	await get_tree().process_frame
-	change_scene(scene_path)
+	_change_scene_as(scene_path, switching)
+
+
+## PERF1 merge: a scene change asked for later (deferred, under a cover) keeps the switching flag it was asked with, so a
+## headless test that turned switching off and back on never gets a fight scene mounted on the root after it ended.
+func _change_scene_as(scene_path: String, switching: bool) -> void:
+	if switching:
+		change_scene(scene_path)
+	else:
+		SignalBus.scene_change_requested.emit(scene_path)
 
 
 ## v2 port S5: back from a settled Waves fight to the netrun page (the reward, the map or the run's end).
 func leave_waves_fight() -> void:
 	# MO2 M5: under the short cover that waits for the netrun page to be built (no near-empty dark screen between the two).
-	Fx.cover_switch(func() -> void: change_scene.call_deferred(NETRUN_SCENE), &"combat_enter")
+	var switching := scene_switching_enabled
+	Fx.cover_switch(func() -> void: _change_scene_as.call_deferred(NETRUN_SCENE, switching), &"combat_enter")
 
 
 ## Called by the UI after any run step; saves, records outcomes, announces the end.
