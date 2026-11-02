@@ -231,7 +231,7 @@ func test_stats_are_tiles_badges_and_run_cards() -> void:
 	assert_not_null(tiles)
 	if tiles == null:
 		return
-	assert_eq(tiles.get_child_count(), 12, "the build's twelve stats")
+	assert_eq(tiles.get_child_count(), 11, "the build's eleven stats (PF1 2026-11-01: no Perfects tile in v2)")
 	var by_kind := {}
 	for c in tiles.get_children():
 		by_kind[(c as StatTile).kind] = (c as StatTile).value

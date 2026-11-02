@@ -973,20 +973,18 @@ static func stat_cells(p: ProfileState) -> Array:
 	var raids := "%d/%d" % [p.raids_won, p.raids_lost]
 	var badges := "%d/%d" % [p.achievements.size(), Achievements.DEFS.size()]
 	var per_corp := ", ".join(best_ice_by_corp(p))
-	var perfects := str(int(p.stats.get(STAT_PERFECTS, 0)))
 	var racks := str(int(p.stats.get(STAT_RACKS, 0)))
 	var cycles := str(int(p.stats.get(STAT_CYCLES, 0)))
 	var assisted := str(int(p.stats.get(STAT_ASSISTED, 0)))
 	return [[StatIcon.CAMPAIGNS, str(p.campaigns_started), "Campaigns started"], [StatIcon.WON, str(p.campaigns_won), "Campaigns won"], # TR
 		[StatIcon.CLOSE, str(p.campaigns_lost), "Campaigns lost"], [StatIcon.RUNS, str(p.runs_completed), "Runs completed"], # TR
 		[StatIcon.CREW, str(p.operatives_lost), "Operatives lost"], [StatIcon.RAIDS, raids, "Raids won / lost"], # TR
-		[StatIcon.ICE, HudStats.ice_value(p.best_ice), "Best ICE", per_corp], [StatIcon.CHECK, perfects, "Perfects"], # TR
+		[StatIcon.ICE, HudStats.ice_value(p.best_ice), "Best ICE", per_corp], # TR  (PF1, designer 2026-11-01: v2 has no Perfects; tile dropped)
 		[StatIcon.RACK, racks, "Racks captured"], [StatIcon.CYCLES, cycles, "Cycles earned"], # TR
 		[StatIcon.PLUS, assisted, "Assisted wins"], [StatIcon.BADGES, badges, "Achievements"]] # TR
 
 
 ## The profile stats' keys the tiles read.
-const STAT_PERFECTS := "perfects"
 const STAT_RACKS := "racks"
 const STAT_CYCLES := "cycles"
 const STAT_ASSISTED := "assisted_wins"
