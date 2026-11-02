@@ -34,6 +34,8 @@ const ROUTE_ELITE_HP_PCT := 50
 const DECK_CAP := 22
 ## Events: when HP is at or under this percent of max, the first option costing no HP; otherwise the first option.
 const EVENT_LOW_HP_PCT := 50
+## Records a finding when an event leaves only wheel-opening choices (the screens have no wheel to turn).
+const EVENT_WHEEL_BLOCKS := true
 ## REST: PATCH when HP is under max, else LEAVE. WORKSHOP: buy the first purchase listed (true) or leave (false).
 const WORKSHOP_BUY := true
 ## HQ: claim a district whenever one is affordable (true), keep the defenses repaired (true).
@@ -76,6 +78,12 @@ var _loop_key: String = ""
 var _loop_n: int = 0
 var _screens: Array[String] = []
 var _t0: int = 0
+const CONTAMINATED := "contaminated start"
+## A seed whose new campaign does not come up fresh is replayed up to this many times.
+const START_TRIES := 3
+var _start_checked: bool = false
+var _event_dead: Dictionary = {}
+var _wheel_seen: RunState = null
 
 
 func _ready() -> void:
@@ -89,6 +97,14 @@ func _run() -> void:
 	var results: Array = []
 	for sd in seeds:
 		var rec := await play_seed(sd)
+		var tries := 1
+		while String(rec["end"]["cause"]) == CONTAMINATED and tries < START_TRIES:
+			# the new campaign did not start fresh (a campaign from before came up): wipe again and replay the seed
+			print("seed %d: start was not a fresh campaign, replaying" % sd)
+			tries += 1
+			await _frames(30)
+			rec = await play_seed(sd)
+		rec["start_tries"] = tries
 		results.append(rec)
 		_write(results)
 		print("seed %d: %s in %d moves, %.1fs" % [sd, rec["end"]["result"], rec["moves"], rec["wall_sec"]])
@@ -206,6 +222,8 @@ func _frames(n: int) -> void:
 func play_seed(sd: int) -> Dictionary:
 	_wipe()
 	_empty_slots_at_start.clear()
+	_event_dead.clear()
+	_start_checked = false
 	for slot in SLOT_IDS:
 		if RunManager.slot_summary(slot).is_empty():
 			_empty_slots_at_start.append(slot)
@@ -250,8 +268,19 @@ func play_seed(sd: int) -> Dictionary:
 		var listing := GameMoves.read(get_tree().root)
 		var screen := String(listing.get("screen", ""))
 		_rec["screens"][screen] = int(_rec["screens"].get(screen, 0)) + 1
+		if screen == "hq" and not _start_checked:
+			_start_checked = true
+			var c0 := RunManager.campaign
+			if c0 == null or c0.heat != 0 or c0.runs_completed != 0 or c0.runs_started != 0:
+				_find("contaminated_start", screen, "the new campaign came up with heat %d, %d runs" % [c0.heat if c0 != null else -1, c0.runs_started if c0 != null else -1])
+				result = "cap"
+				cause = CONTAMINATED
+				break
 		_track_raid(screen)
 		_track_heat()
+		if screen == "event" and RunManager.netrun != null and not RunManager.netrun.run.event_wheel.is_empty() and _wheel_seen != RunManager.netrun.run:
+			_wheel_seen = RunManager.netrun.run
+			_find("event_wheel_no_moves", screen, "an event wheel is open and the listing has no wheel move (%s)" % str(_ids({"moves": listing.get("moves", [])})))
 		if listing.has("waiting"):
 			waited += 1
 			if waited > WAIT_CAP:
@@ -373,7 +402,10 @@ func _act(screen: String, pick: Dictionary, listing: Dictionary) -> void:
 	if not bool(res.get("ok", false)):
 		_find("act_refused", screen, "%s refused: %s" % [id, res.get("reason", "")])
 	elif not bool(res.get("changed", false)):
-		_find("changed_nothing", screen, "%s changed nothing" % id)
+		_find("changed_nothing", screen, "%s changed nothing%s" % [id, _context(screen)])
+		if screen == "event" and RunManager.netrun != null and RunManager.netrun.current_event() != null:
+			# the bot goes round a choice that does nothing (the finding is recorded; the campaign goes on)
+			_event_dead["%s/%s" % [RunManager.netrun.current_event().id, id]] = true
 	if screen == "fight" and ws != null:
 		var ps: WavesState = ws.state
 		if id.begins_with("play:"):
@@ -390,6 +422,15 @@ func _act(screen: String, pick: Dictionary, listing: Dictionary) -> void:
 				_find("preview_mismatch", screen, "%s: row preview != result (HP %d vs %d)" % [id, pst.run_hp, ps.run_hp])
 		_snap_fight(ws)
 	_snap_netrun()
+
+
+## What a finding should name besides the move: the event's id and its choice's words on an event screen.
+func _context(screen: String) -> String:
+	var s := RunManager.netrun
+	if screen == "event" and s != null and s.current_event() != null:
+		var ev := s.current_event()
+		return " (event %s, hp %d/%d, choices %d)" % [String(ev.id), s.run.operative.hp, s.run.operative.max_hp, ev.choices.size()]
+	return ""
 
 
 func _begin_tracking(screen: String) -> void:
@@ -688,6 +729,23 @@ func _event_move(ids: Array[String], s: NetrunSession) -> String:
 		return ids[0]
 	if s == null:
 		return choices[0]
+	var live: Array[String] = []
+	for id in choices:
+		if not _event_dead.has("%s/%s" % [s.current_event().id, id]):
+			live.append(id)
+	if not live.is_empty():
+		choices = live
+	# A choice that opens an event wheel leaves the run on a wheel no move can turn (a finding): taken only when nothing else is legal.
+	var no_wheel: Array[String] = []
+	var ev0 := s.current_event()
+	for id in choices:
+		var idx0 := int(id.trim_prefix("choose:"))
+		if idx0 < ev0.choices.size() and ev0.choices[idx0].event_wheel == null:
+			no_wheel.append(id)
+	if not no_wheel.is_empty():
+		choices = no_wheel
+	elif EVENT_WHEEL_BLOCKS:
+		_find("event_wheel_only", "event", "every legal choice opens a wheel (event %s)" % String(ev0.id))
 	var op := s.run.operative
 	if 100 * op.hp / maxi(1, op.max_hp) <= EVENT_LOW_HP_PCT:
 		var ev := s.current_event()

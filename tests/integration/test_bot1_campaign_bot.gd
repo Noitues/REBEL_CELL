@@ -66,5 +66,8 @@ func test_one_seed_for_a_bounded_number_of_moves_meets_no_dead_end() -> void:
 	assert_gt((rec["fights"] as Array).size() + (0 if rec["screens"].get("fight", 0) == 0 else 1), 0, "a fight was met")
 	assert_gt(int(rec["screens"].get("hq", 0)), 0, "the HQ was met")
 	assert_gt(int(rec["screens"].get("route", 0)), 0, "the route was met")
-	for f: Dictionary in rec["fights"]:
-		assert_true(["won", "lost"].has(f["result"]), "a finished fight is won or lost")
+	var fights: Array = rec["fights"]
+	for i in fights.size():
+		var f: Dictionary = fights[i]
+		# only the fight the move cap cut short may still be on
+		assert_true(["won", "lost"].has(f["result"]) or i == fights.size() - 1, "a finished fight is won or lost")
