@@ -93,6 +93,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_ew1_event_wheel_instant.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_ev02_event_hosts.gd": {
 			"seconds": 20.0,
 			"tier": "fast"

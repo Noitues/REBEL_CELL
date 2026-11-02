@@ -151,6 +151,9 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## (EnemyData.normal_pool), later ones from HARD. An old save without the counter counts as
 ## N once its current node lies past layer N, else 0 (NetrunSession.from_dict).
 @export var easy_normal_fights: int = 2
+## EW1 (coordinator call, v2 has no event wheel): true = a wheel choice resolves at once, the slice under the seeded start
+## tick landing with no nudge step. false = the EV-01 open wheel (nudge, then commit).
+@export var event_wheel_instant: bool = true
 ## Plan 2 EV-01: the highest tier an event fight's tier_delta can raise the enemy tables to.
 @export var event_fight_tier_cap: int = 4
 ## Plan 2 EV-02 hosts: a won raid offers one RAID_WIN event (designer call, Q6: every win). false = none.

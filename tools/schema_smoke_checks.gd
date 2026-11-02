@@ -422,6 +422,8 @@ func _n22_normal_pool() -> int:
 	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
 	print("N22 easy_normal_fights (expect 2): ", cfg.easy_normal_fights)
 	if cfg.easy_normal_fights != 2: fails += 1
+	print("EW1 event_wheel_instant (expect true): ", cfg.event_wheel_instant, " default ", CampaignConfigData.new().event_wheel_instant)
+	if not cfg.event_wheel_instant or not CampaignConfigData.new().event_wheel_instant: fails += 1
 	var r := RunState.new(); r.normal_fights_started = 3
 	var d := r.to_dict()
 	var rb := RunState.from_dict(d)

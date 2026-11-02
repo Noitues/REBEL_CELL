@@ -18,6 +18,7 @@ func before_all() -> void:
 	# with the netrun port (S5), so this file runs on a config copy, never the loaded Resource.
 	_cfg = CombatFixture.config().duplicate() as CampaignConfigData
 	_cfg.cycles_per_schematic = 10
+	_cfg.event_wheel_instant = false  # EW1: these pins are the EV-01 open wheel
 	_resolver = GameContext.new(_cfg, ContentLookup.new().add_registry(ContentRegistry))
 
 
@@ -423,6 +424,9 @@ func test_a_pending_hub_event_and_its_wheel_survive_a_save() -> void:
 	s = RunManager.netrun
 	assert_true(s.is_event_session())
 	assert_eq(s.state_hash(), hash_open, "the open event survives the save")
+	var open_cfg := s.config.duplicate() as CampaignConfigData  # EW1: this test needs the open wheel
+	open_cfg.event_wheel_instant = false
+	s.config = open_cfg
 	s.choose_event_option(0)
 	var tick := int(s.run.event_wheel["tick"])
 	RunManager.after_step()
