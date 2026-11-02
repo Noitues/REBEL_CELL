@@ -1365,8 +1365,8 @@
 			"seconds": 120.0,
 			"tier": "full"
 		},
-		"res://tests/integration/test_bot1_campaign_bot.gd": {
-			"seconds": 90.0,
+		"res://tests/integration/test_bot2_layers.gd": {
+			"seconds": 150.0,
 			"tier": "full"
 		},
 		"res://tests/unit/test_ra1_story_raid.gd": {
