@@ -16,6 +16,13 @@ var rules: WavesRules
 var policy: Policy = Policy.GREEDY
 ## The last planned turn's expected {taken, dealt, kills} (GREEDY / LOOKAHEAD), for checking the plan on the real board.
 var last_expected: Dictionary = {}
+## BOT3: a node budget for LOOKAHEAD. 0 (the default) = today's behavior (every candidate is valued). > 0: candidates are valued in
+## order (best greedy first) until the next-turn outcomes enumerated for this pick reach the budget (the candidate in progress
+## finishes); the best valued so far wins. A count of outcome states, never a clock, so a pick is deterministic.
+var look_node_budget: int = 0
+## The outcome states the last LOOKAHEAD pick enumerated (a bot-side meter for the budget).
+var last_look_nodes: int = 0
+var _look_nodes: int = 0
 var _stream: RandomNumberGenerator
 
 
@@ -290,11 +297,15 @@ func _look_pick(outs: Array[Dictionary]) -> Dictionary:
 		seeds.append(_stream.randi())
 	var best: Dictionary = {}
 	var best_v := 0.0
+	_look_nodes = 0
 	for o in cand:
+		if look_node_budget > 0 and not best.is_empty() and _look_nodes >= look_node_budget:
+			break
 		var v: float = o["score"] + _next_best(o, seeds)
 		if best.is_empty() or v > best_v + EPS:
 			best = o
 			best_v = v
+	last_look_nodes = _look_nodes
 	return best
 
 
@@ -310,7 +321,9 @@ func _next_best(o: Dictionary, seeds: Array[int]) -> float:
 		var f := sess.fork(rr)
 		f.draw_next(rr)
 		var best := -INF
-		for x in _outcomes(f):
+		var xs := _outcomes(f)
+		_look_nodes += xs.size()
+		for x in xs:
 			best = maxf(best, x["score"])
 		tot += best
 	return tot / seeds.size()

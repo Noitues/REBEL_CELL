@@ -58,3 +58,14 @@ curve, cause of end. Skill spread: novice vs greedy vs lookahead per layer.
 - Entry points: `run_fight.gd`, `run_netrun.gd`, `run_campaign.gd` (`campaign_bot.gd` is an alias); `sweep.py` runs a layer over a seed
   range on at most 3 processes; `bot_report.py` turns the JSON into tables.
 - Speed (tool side only): a short settle after each move instead of the bridge's, `MotionSkip.complete_all` while a screen waits.
+
+## BOT3 layout (2026-11-02)
+- Profile `strong` (`bot_registry.gd`): RB1's `search` raid workers, `fight_strong.gd` (greedy on routers, `WavesBot` LOOKAHEAD with a
+  node budget on elites, racks and the Genome Core; `WavesBot.look_node_budget`, default 0 = unbudgeted, a count of outcome states and
+  never a clock) and `hq_strong.gd` (plans toward the breach: repair first, claim only the win-path Sites, best runner, JACK IN by the
+  win plan). `HqDefault` stays behind it as the fallback. Every heuristic is a named constant at the top of its worker.
+- `framework/bot_timeline.gd` + the host: `rec.timeline` holds a snapshot at each JACK IN, raid start and the end (Heat, Schematics, HOME,
+  Exploits, Sites by condition, crew ranks, breach readiness), each raid carries `result` (tier, HOME before / after, what was lost),
+  and `end.why` names the last raid.
+- `bot_cli.gd --set "key=value;..."`: config what-if for this process only (as RD1's raid bot); recorded in the output as `config_sets`.
+- `bot3_queue.py` (a job list on at most 3 Godot processes), `bot3_report.py` (win rate, Exploit pace, ends, best-seed timeline).

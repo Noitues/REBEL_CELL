@@ -16,6 +16,11 @@ func policy_for(_kind: String) -> WavesBot.Policy:
 	return WavesBot.Policy.GREEDY
 
 
+## BOT3: a subclass sets the bot's knobs (the lookahead's node budget) for a fight of `kind`. Default: none.
+func configure(_bot: WavesBot, _kind: String) -> void:
+	pass
+
+
 func choose(listing: Dictionary, ctx: BotContext) -> Dictionary:
 	var ids := BotWorker.ids_of(listing)
 	var s := ctx.fight
@@ -31,6 +36,7 @@ func choose(listing: Dictionary, ctx: BotContext) -> Dictionary:
 	var bot: WavesBot = ctx.scratch.get("bot")
 	if bot == null or ctx.scratch.get("bot_session") != s or bot.policy != pol:
 		bot = WavesBot.make(s.rules, pol, ctx.rng)
+		configure(bot, kind)
 		ctx.scratch["bot"] = bot
 		ctx.scratch["bot_session"] = s
 	var plan: Array = ctx.scratch["plan"]

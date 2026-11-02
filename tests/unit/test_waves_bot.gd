@@ -111,3 +111,25 @@ func test_lookahead_plays_a_legal_turn_and_is_seeded() -> void:
 	for x in b:
 		keys_b.append(x.key())
 	assert_eq(keys_a, keys_b)
+
+
+func test_lookahead_node_budget_is_deterministic_and_default_unchanged() -> void:
+	# BOT3: a node budget limits the candidates valued; 0 is today's behavior; the same seeds give the same turn.
+	var s0 := WavesSession.start(_rules, &"router", false, 9999, _stream(8))
+	var s1 := WavesSession.start(_rules, &"router", false, 9999, _stream(8))
+	var s2 := WavesSession.start(_rules, &"router", false, 9999, _stream(8))
+	var s3 := WavesSession.start(_rules, &"router", false, 9999, _stream(8))
+	var full := WavesBot.make(_rules, WavesBot.Policy.LOOKAHEAD, _stream(4))
+	var zero := WavesBot.make(_rules, WavesBot.Policy.LOOKAHEAD, _stream(4))
+	zero.look_node_budget = 0
+	full.play_turn(s0)
+	zero.play_turn(s1)
+	assert_eq(s0.state.state_hash(), s1.state.state_hash(), "budget 0 = the unbudgeted lookahead")
+	var a := WavesBot.make(_rules, WavesBot.Policy.LOOKAHEAD, _stream(4))
+	var b := WavesBot.make(_rules, WavesBot.Policy.LOOKAHEAD, _stream(4))
+	a.look_node_budget = 1
+	b.look_node_budget = 1
+	a.play_turn(s2)
+	b.play_turn(s3)
+	assert_eq(s2.state.state_hash(), s3.state.state_hash(), "a budgeted pick is seeded")
+	assert_true(a.last_look_nodes <= full.last_look_nodes, "the budget never enumerates more than the full pick")

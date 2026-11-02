@@ -13,7 +13,7 @@ static func workers(profile: String) -> Array[BotWorker]:
 	match profile:
 		"greedy":
 			out.append_array([RaidPlanGreedy.new(), RaidResponseGreedy.new(), RaidHqGreedy.new()])
-		"search", "lookahead":
+		"search", "lookahead", "strong", "strong2":
 			out.append_array([RaidPlanSearch.new(), RaidResponseSearch.new(), RaidHqGreedy.new()])
 		_:
 			out.append_array([RaidPlanNovice.new(), RaidResponseNovice.new(), RaidHqNovice.new()])
