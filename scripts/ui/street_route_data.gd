@@ -20,6 +20,29 @@ var node_ids: Array = []
 
 static var _city_cache: Dictionary = {}
 var _states: Dictionary = {}
+## PERF1: the street's built dressing and r2 frontage (`RouteRig`), which depend on this data alone (derive, city), kept while the run's
+## street is: the route page that returns after each loot take, fight or rest re-mounts them instead of building them again (about
+## 3 s of geometry each time). `{"dressing": StreetDressing, "frontage": StreetR2Builder}`, empty until a rig has built.
+var rig_cache: Dictionary = {}
+## The data of the last run's street and its key: the scenes of a run's layers (each made anew) share it (`NetrunScene._street_map_ok`).
+static var shared: StreetRouteData = null
+static var shared_key: String = ""
+
+
+## Forgets the shared street (and with it the cached geometry): the run is over or the game state was reset.
+static func drop_shared() -> void:
+	shared = null
+	shared_key = ""
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		# the cached roots are detached from any view (RouteRig hands them back when it leaves the tree): free them with the data
+		for k: String in rig_cache:
+			var root: Variant = rig_cache[k].root if rig_cache[k] != null else null
+			if is_instance_valid(root) and (root as Node).get_parent() == null:
+				(root as Node).free()
+		rig_cache.clear()
 
 
 ## Builds the data for the run of `session` on `model` (the game's full city). `site_points` are the corporation's Site layout

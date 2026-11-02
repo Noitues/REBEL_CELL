@@ -845,6 +845,14 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_route_rig_build_cache.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_hq_fit_leaves_tree.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_hq_12q_fit.gd": {
 			"seconds": 60.0,
 			"tier": "fast"

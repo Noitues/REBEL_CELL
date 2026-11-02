@@ -440,15 +440,44 @@ func _build_atmosphere() -> void:
 	NetrunShaderKit.set_clock(_clock_mats, 0.0, 0.0)
 
 
+## PERF1: the built `key` of this street from the data's cache, or `build` called once and kept. A cached root still parented to a
+## view that has not left yet is taken from it.
+func _cached_build(key: StringName, build: Callable) -> Object:
+	var built: Object = data.rig_cache.get(key)
+	if built == null or not is_instance_valid(built.get("root")):  # none yet, or its root went with a view that never left the tree properly
+		built = build.call()
+		data.rig_cache[key] = built
+	var root: Node = built.get("root")
+	if root.get_parent() != null:
+		root.get_parent().remove_child(root)
+	return built
+
+
+## PERF1: the cached roots leave this view's layer with it (a freed view would free them) and wait in the data for the next rig.
+func _release_cached_roots() -> void:
+	if data == null:
+		return
+	for key: StringName in data.rig_cache:
+		var root: Variant = (data.rig_cache[key] as Object).get("root")
+		if is_instance_valid(root) and (root as Node).get_parent() != null and is_instance_valid(view) and view.is_ancestor_of(root as Node):
+			(root as Node).get_parent().remove_child(root as Node)
+
+
+func _exit_tree() -> void:
+	_release_cached_roots()
+
+
 ## The street dressing of NA-24 (signs, lamps, glows, washes, beams, lanes, plumes): placed from the derive and the city only, one
 ## group per reveal tier. Held in `_extras`, so the id pass hides it; its materials join the netrun clock after the fog's.
 func _build_dressing() -> void:
-	dressing = StreetDressing.build(data.derive, data.city, {}, true)
+	# PERF1: both depend on the data alone, so the first rig of a street builds them and later rigs (the route page back after a loot
+	# take, a fight, a rest) re-mount the same roots (`_release_cached_roots` hands them back when this rig leaves the tree).
+	dressing = _cached_build(&"dressing", func() -> Object: return StreetDressing.build(data.derive, data.city, {}, true)) as StreetDressing
 	view.add_to_layer(&"props", dressing.root)
 	_extras.append(dressing.root)
 	_clock_mats.append_array(dressing.clock_mats)
 	# P2 step 2: the plate's street frontage (facade kits, planned signs, kit props, lamps, crowns) replaces the old signs and shops.
-	frontage = StreetR2Builder.build(data.city, data.derive, data.city["layout_seed"])
+	frontage = _cached_build(&"frontage", func() -> Object: return StreetR2Builder.build(data.city, data.derive, data.city["layout_seed"])) as StreetR2Builder
 	view.add_to_layer(&"props", frontage.root)
 	_extras.append(frontage.root)
 	# the building's binary bits (the dissolve) run on the same clock

@@ -3219,7 +3219,7 @@ const HQ_BAND_SLACK := 1.0
 
 ## HQ-B: places the page's pieces by HqLayout (on every resize: text scale, window).
 func _place_hq() -> void:
-	if _panel == null or not is_instance_valid(_panel) or _panel != hq_page:
+	if not is_inside_tree() or _panel == null or not is_instance_valid(_panel) or _panel != hq_page:  # PERF1: a queued relayout of a scene that left the tree
 		return
 	var page := _panel
 	var o_scale := HqLayout.object_scale(Settings.text_scale)
@@ -3744,6 +3744,10 @@ func hq_fit_ids() -> Array[StringName]:
 ## on the icons as drawn (a socket floats over its roof: the lots alone frame a little low),
 ## never out past the raid range; then the held picture eases to it.
 func fit_hq_map() -> void:
+	if not is_inside_tree():  # PERF1: a frame callback that outlived the scene (left the tree mid-fit): nothing to fit, and no get_tree()
+		_hq_fit_pending = false
+		_hq_fit_passes = 0
+		return
 	if not panel_name in HQ_PAGES or city_overlay == null or not is_instance_valid(city_overlay):
 		_hq_fit_pending = false
 		return
