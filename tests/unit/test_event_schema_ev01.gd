@@ -14,11 +14,14 @@ const D := preload("res://tests/helpers/waves_netrun_driver.gd")
 
 var _resolver: GameContext
 var _cfg: CampaignConfigData
+var _open_cfg: CampaignConfigData  # EW1: the EV-01 open-wheel rules (nudge, commit) run with event_wheel_instant off
 
 
 func before_all() -> void:
 	_resolver = CombatFixture.resolver()
 	_cfg = _resolver.config
+	_open_cfg = _cfg.duplicate() as CampaignConfigData
+	_open_cfg.event_wheel_instant = false
 
 
 func _campaign() -> CampaignState:
@@ -30,7 +33,9 @@ func _campaign() -> CampaignState:
 
 
 func _session(seed: int = 11, tier: int = 1) -> NetrunSession:
-	return NetrunSession.start(_resolver, _campaign(), &"op_1", tier, &"t1_a", seed)
+	var s := NetrunSession.start(_resolver, _campaign(), &"op_1", tier, &"t1_a", seed)
+	s.config = _open_cfg
+	return s
 
 
 func _event(id: StringName) -> TerminalEventData:

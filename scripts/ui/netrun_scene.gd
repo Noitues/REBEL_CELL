@@ -4388,6 +4388,10 @@ func _show_event() -> void:
 		var reward_tip := OutcomeRow.reward_tips(outcome)
 		if reward_tip != "":
 			tip += "\n" + reward_tip
+		# EW1: a wheel choice is a gamble; its tooltip lists what the wheel can stop on.
+		var wheel_lines := s.wheel_outcomes(c)
+		if not wheel_lines.is_empty():
+			tip += "\n" + (tr("The wheel stops on one of: %s.") % "; ".join(wheel_lines))
 		b.tooltip_text = UiTip.fold(tip)
 		var index := i
 		b.name = "Choice%d" % (i + 1)
@@ -6954,6 +6958,8 @@ func _report(events: Array[Dictionary]) -> void:
 			if String(e.get("type", "")) in TOAST_WARN_EVENTS:
 				ToastNote.show_on(self, String(e["text"]), true)
 				_flash_if_short(String(e["text"]))
+			elif String(e.get("type", "")) == "event_wheel_result":
+				ToastNote.show_on(self, String(e["text"]))  # EW1: the page leaves at once; the toast says where the wheel stopped
 		if c == null:
 			continue
 		match String(e.get("type", "")):

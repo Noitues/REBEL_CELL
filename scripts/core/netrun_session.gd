@@ -1124,6 +1124,10 @@ func choose_event_option(index: int) -> Array[Dictionary]:
 	if choice.event_wheel != null and run.operative.hp > 0:
 		# EV-01: the start tick is drawn once, now, and kept in the run (a reload cannot reroll it).
 		run.event_wheel = EventRules.wheel_open(index, streams.get_stream(EventRules.STREAM).randi_range(0, RC.TICKS - 1))
+		if config.event_wheel_instant:
+			# EW1: v2 has no nudge step. The slice under the seeded start tick lands at once (same stream, same draw).
+			_commit_event_wheel(true)
+			return last_events
 		last_events.append({"type": "event_wheel", "tick": run.event_wheel["tick"], "text": "The wheel starts at tick %d." % run.event_wheel["tick"]})
 		_sync()
 		return last_events
@@ -1361,10 +1365,21 @@ func event_wheel_nudge(dir: int, pay: StringName = &"") -> Array[Dictionary]:
 ## Commits the wheel: the slice under the pointer resolves.
 func event_wheel_commit() -> Array[Dictionary]:
 	last_events = []
-	var slice := event_wheel_slice()
-	if slice == null:
+	if event_wheel_slice() == null:
 		return _refuse("No wheel open.")
-	last_events.append({"type": "event_wheel_result", "label": slice.label, "text": "The wheel settles on %s." % slice.label})
+	_commit_event_wheel(false)
+	return last_events
+
+
+## Resolves the slice under the pointer onto `last_events`. `instant` (EW1) words the result with
+## what landed: "The wheel stops on: Debt Forgiven (+45 Cycles, -1 Heat)".
+func _commit_event_wheel(instant: bool) -> void:
+	var slice := event_wheel_slice()
+	if instant:
+		var what := slice_costs(slice)
+		last_events.append({"type": "event_wheel_result", "label": slice.label, "text": "The wheel stops on: %s%s" % [slice.label, " (%s)" % what if what != "" else ""]})
+	else:
+		last_events.append({"type": "event_wheel_result", "label": slice.label, "text": "The wheel settles on %s." % slice.label})
 	for e in slice.effects:
 		if e != null:
 			_apply_run_effect(e)
@@ -1374,7 +1389,49 @@ func event_wheel_commit() -> Array[Dictionary]:
 	if slice.next_combat_overrides != null:
 		_queue_combat_mods(slice.next_combat_overrides)
 	_end_event(slice.starts_combat)
-	return last_events
+
+
+## EW1: what a wheel slice gives, from its data (Heat as it will apply), for the landed line and the choice's tooltip.
+func slice_costs(slice: EventWheelSliceData) -> String:
+	var parts := PackedStringArray()
+	for e in slice.effects:
+		if e == null:
+			continue
+		match e.type:
+			RC.EffectType.GAIN_CYCLES:
+				if e.amount != 0:
+					parts.append("%+d Cycles" % e.amount)
+			RC.EffectType.MODIFY_HEAT:
+				parts.append("%+d Heat" % HeatRules.scaled_delta(campaign, e.amount, config))
+			RC.EffectType.HEAL:
+				parts.append("+%d HP" % e.amount)
+			RC.EffectType.DEAL_DAMAGE:
+				parts.append("-%d HP" % e.amount)
+			RC.EffectType.GAIN_SCHEMATICS:
+				parts.append("%+d Schematics" % e.amount)
+	for r in map_edits_preview(slice.map_edits):
+		parts.append(String(r["text"]))
+	if slice.starts_combat != null:
+		parts.append("fight: %s" % slice.starts_combat.enemy_id)
+	if slice.common_firmware:
+		parts.append("Firmware: ?")
+	if slice.next_combat_overrides != null:
+		parts.append("next fight changed")
+	return ", ".join(parts)
+
+
+## EW1: the outcomes a wheel choice can land on, one per slice ("Debt Forgiven (+45 Cycles, -1 Heat)"), in wheel order.
+## Empty when the choice has no wheel.
+func wheel_outcomes(choice: EventChoiceData) -> PackedStringArray:
+	var out := PackedStringArray()
+	if choice == null or choice.event_wheel == null:
+		return out
+	for s in choice.event_wheel.slices:
+		if s == null:
+			continue
+		var what := slice_costs(s)
+		out.append("%s (%s)" % [s.label, what] if what != "" else s.label)
+	return out
 
 
 ## Why `choice` can't be taken now ("" when it can): too few Cycles, an HP cost that
@@ -1464,7 +1521,7 @@ func choice_costs(choice: EventChoiceData) -> String:
 	if choice.common_firmware:
 		parts.append("Firmware: ?")
 	if choice.event_wheel != null:
-		parts.append("wheel (start ?)")
+		parts.append(("wheel: %s" % " / ".join(wheel_outcomes(choice))) if config.event_wheel_instant else "wheel (start ?)")
 	if choice.next_raid_overrides != null:
 		var rm := choice.next_raid_overrides
 		if rm.strength_pct != 0:

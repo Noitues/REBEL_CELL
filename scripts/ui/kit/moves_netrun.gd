@@ -171,7 +171,9 @@ static func _event(ns: Node, s: NetrunSession) -> Array[Dictionary]:
 			continue
 		var costs := OutcomeRow.words(OutcomeRow.of_choice(s, c))
 		var idx := i
-		out.append(GameMoves.mv("choose:%d" % i, String(ns.call("_choice_text", TextDb.t(c, "label"), costs)).replace("\n", " "),
+		var wheel_lines := s.wheel_outcomes(c)  # EW1: a wheel choice lists what it can land on
+		var gamble := "" if wheel_lines.is_empty() else " [wheel: %s]" % " / ".join(wheel_lines)
+		out.append(GameMoves.mv("choose:%d" % i, (String(ns.call("_choice_text", TextDb.t(c, "label"), costs)).replace("\n", " ")) + gamble,
 				func(_a: Dictionary) -> String:
 			Typing.finish_all(ns.get_tree())  # a press while the words still type shows them whole first (the page holds its choices)
 			ns.call("_poll_held_choices")
