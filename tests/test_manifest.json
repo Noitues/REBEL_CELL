@@ -1356,6 +1356,10 @@
 		"res://tests/unit/test_ra1_story_raid.gd": {
 			"seconds": 120.0,
 			"tier": "full"
+		},
+		"res://tests/integration/test_rb1_raid_bot.gd": {
+			"seconds": 60.0,
+			"tier": "full"
 		}
 	}
 }
