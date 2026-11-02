@@ -24,6 +24,7 @@ const ALLOWED: Array[String] = [
 	"na25_e2e_lab.gd:sorted",   # frame times (floats)
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
+	"raid_search.gd:out", "raid_search.gd:vs",   # RB1 raid bot: sealed A indexes (ints) / option values (floats)
 ]
 
 

@@ -47,3 +47,14 @@ error, cap hit (with last screen + last 20 moves). Each with seed + move index t
 fight: win rate by node type / tier / profile, HP lost (mean, p90), turns. netrun: completion, death room. raid: outcome
 by profile, PLAN choice spread, how much the plan matters (best vs worst plan). campaign: outcome, netruns, raids, Heat
 curve, cause of end. Skill spread: novice vs greedy vs lookahead per layer.
+
+## BOT2 layout (2026-11-01)
+- `framework/`: `bot_worker.gd`, `bot_context.gd`, `bot_log.gd` (RB1), `bot_registry.gd` (profile -> screen -> ordered workers; the raid
+  workers come from `RaidProfiles.workers`, the first-option raid worker is last in line), `bot_host.gd` (mounts scenes, reads
+  `GameMoves.read`, acts through `PlaytestBridge.act`, records fights / netruns / raids / Heat / findings, per-process save folder),
+  `bot_cli.gd` (the arguments the three entry points share).
+- `managers/`: `bot_manager.gd` (asks the registry's workers in order, takes the first legal choice, else a logged fallback),
+  `netrun_manager.gd`, `campaign_manager.gd` (owns the netrun cap), `fight_manager.gd` (standalone sessions), `raid_manager.gd` (RB1).
+- Entry points: `run_fight.gd`, `run_netrun.gd`, `run_campaign.gd` (`campaign_bot.gd` is an alias); `sweep.py` runs a layer over a seed
+  range on at most 3 processes; `bot_report.py` turns the JSON into tables.
+- Speed (tool side only): a short settle after each move instead of the bridge's, `MotionSkip.complete_all` while a screen waits.

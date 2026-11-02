@@ -18,6 +18,10 @@ var run_manager: Node = null
 var bot_log: BotLog = null
 ## The index of the move the manager is about to take (findings carry it, for replay).
 var move_index: int = 0
+## BOT2: the fight in play (RunManager.netrun.waves on a netrun screen; the fight layer's own session), else null.
+var fight: WavesSession = null
+## BOT2: per-seed memory of workers and managers (plans, dead choices). New with each context.
+var scratch: Dictionary = {}
 
 
 ## A context for `seed_n` and `profile`: its own bot stream and an empty log.

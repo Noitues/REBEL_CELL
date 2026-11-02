@@ -25,6 +25,22 @@ static func listed(listing: Dictionary, id: String) -> bool:
 	return false
 
 
+## The first id with `prefix`, or "".
+static func first_id(id_list: Array[String], prefix: String) -> String:
+	for id in id_list:
+		if id.begins_with(prefix):
+			return id
+	return ""
+
+
+## The first non-pause move (the last resort), or {} when only the pause menu is listed.
+static func any_move(id_list: Array[String]) -> Dictionary:
+	for id in id_list:
+		if id != "pause":
+			return {"id": id}
+	return {}
+
+
 ## The ids of `listing`'s moves, in listing order.
 static func ids_of(listing: Dictionary) -> Array[String]:
 	var out: Array[String] = []
