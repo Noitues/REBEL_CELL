@@ -277,6 +277,7 @@ Assisted wins,Assisted wins
 Audio,Audio
 Automatic (match the pad),Automatic (match the pad)
 BACK,BACK
+BACK TO HQ,BACK TO HQ
 BACK TO THE GRID,BACK TO THE GRID
 BADGES,BADGES
 BANKED,BANKED
@@ -313,7 +314,6 @@ Back to this run's route.,Back to this run's route.
 Back to title,Back to title
 Badges,Badges
 Banked,Banked
-Best ICE,Best ICE
 Best ICE by corporation: %s.,Best ICE by corporation: %s.
 Best ICE: %s,Best ICE: %s
 Best ICE: %s. %s,Best ICE: %s. %s
@@ -813,11 +813,13 @@ ELITE DOWN,ELITE DOWN
 ELITES,ELITES
 EMPTY SLOT,EMPTY SLOT
 ENCRYPTED,ENCRYPTED
+END TURN,END TURN
 END TURN [Space],END TURN [Space]
 END TURN after this:,END TURN after this:
 END TURN after this: HP,END TURN after this: HP
 END TURN preview,END TURN preview
 END TURN without it:,END TURN without it:
+END TURN: HP %s,END TURN: HP %s
 ENDS RUN,ENDS RUN
 ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.,ENDS RUN on %s of the outcomes: the INFECTED cards reach the CITY LOST line.
 ENDS RUN: the INFECTED cards reach the CITY LOST line.,ENDS RUN: the INFECTED cards reach the CITY LOST line.
@@ -1796,9 +1798,9 @@ Music volume,Music volume
 NEED %d,NEED %d
 NEED %d · HAVE %d,NEED %d · HAVE %d
 NETRUN,NETRUN
+NETRUN // COMPLETE,NETRUN // COMPLETE
 NETRUN // FLATLINED,NETRUN // FLATLINED
 NETRUN // HOME FELL,NETRUN // HOME FELL
-NETRUN // JACK OUT,NETRUN // JACK OUT
 NETRUN // LEFT EARLY,NETRUN // LEFT EARLY
 NETRUN // RAID,NETRUN // RAID
 NETRUN ABORTED - the home server fell,NETRUN ABORTED - the home server fell
@@ -1891,9 +1893,11 @@ No boss of theirs met yet.,No boss of theirs met yet.
 No campaign filed here yet.,No campaign filed here yet.
 No campaign is saved yet: OVERTHROW starts one.,No campaign is saved yet: OVERTHROW starts one.
 No campaign.,No campaign.
+No card in slot %d.,No card in slot %d.
 No change to your numbers.,No change to your numbers.
 No cleared district waits to be installed.,No cleared district waits to be installed.
 No crew is stationed. Start the defense anyway?,No crew is stationed. Start the defense anyway?
+No district can take a guard now. Only the ghost changes this.,No district can take a guard now. Only the ghost changes this.
 No district is DOWN.,No district is DOWN.
 No district sat DOWN since the last raid: nothing decays.,No district sat DOWN since the last raid: nothing decays.
 No fight.,No fight.
@@ -2025,7 +2029,6 @@ Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
 Pause / options,Pause / options
 "Pause: options, codex, save and quit.","Pause: options, codex, save and quit."
 Pays %d-%d Cycles.,Pays %d-%d Cycles.
-Perfects,Perfects
 Pick a card first.,Pick a card first.
 Pick a card from your deck to remove.,Pick a card from your deck to remove.
 Pick a card up and move it here to shred it (or select it and press REMOVE).,Pick a card up and move it here to shred it (or select it and press REMOVE).
@@ -2171,7 +2174,7 @@ RESPONSE,RESPONSE
 REST,REST
 RETALIATION,RETALIATION
 REWARDS,REWARDS
-REWIND,REWIND
+REWIND [Shift+Z],REWIND [Shift+Z]
 "REWIRE: pick a wheel slot, then the slot to swap its Firmware with.","REWIRE: pick a wheel slot, then the slot to swap its Firmware with."
 RIGHT STICK,RIGHT STICK
 RING LOCK,RING LOCK
@@ -3476,6 +3479,7 @@ The seed builds the campaign's city and runs: the same seed gives the same campa
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
 The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.,The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.
 "The three campaign slots: start, load or delete.","The three campaign slots: start, load or delete."
+The wheel stops on one of: %s.,The wheel stops on one of: %s.
 The wheel with the lit rim is the one a nudge turns.,The wheel with the lit rim is the one a nudge turns.
 The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.,The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.
 "The whole netrun on one page: every layer, the Adjuster's rooms, REST, the Mainframe and the final Rack's printed lineup.","The whole netrun on one page: every layer, the Adjuster's rooms, REST, the Mainframe and the final Rack's printed lineup."
@@ -3736,6 +3740,7 @@ load,load
 locked,locked
 locked link,locked link
 loot_socket,loot_socket
+lose %d HP,lose %d HP
 lost,lost
 max_hp,max_hp
 may END RUN,may END RUN
@@ -3751,6 +3756,7 @@ netruns,netruns
 next,next
 next turn,next turn
 next: pick one (numbered),next: pick one (numbered)
+no HP lost,no HP lost
 no beam reaches this district,no beam reaches this district
 no change,no change
 no change: %s,no change: %s
@@ -3867,8 +3873,3 @@ yours,yours
 "{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.","{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it."
 ×%d: %d stacks of %s on this slice.,×%d: %d stacks of %s on this slice.
 — STEP %d —,— STEP %d —
-No card in slot %d.,No card in slot %d.
-REWIND [Shift+Z],REWIND [Shift+Z]
-BACK TO HQ,BACK TO HQ
-END TURN,END TURN
-"The wheel stops on one of: %s.","The wheel stops on one of: %s."

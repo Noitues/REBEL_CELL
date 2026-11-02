@@ -80,8 +80,8 @@ static func slice_text(d: WavesSliceData) -> String:
 
 
 ## Rebuilds the buttons: `hand` is the turn's fixed slots (V1b: a played card leaves an empty slot, &""), `playable`
-## holds the card kinds with a legal play, `armed` is the armed slot (-1 none).
-func show_hand(hand: Array[StringName], playable: Dictionary, armed: int) -> void:
+## holds the card kinds with a legal play, `armed` is the armed slot (-1 none), `forecasts` (kind -> line) is printed on the card face (RF1).
+func show_hand(hand: Array[StringName], playable: Dictionary, armed: int, forecasts: Dictionary = {}) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -103,6 +103,8 @@ func show_hand(hand: Array[StringName], playable: Dictionary, armed: int) -> voi
 		b.button_pressed = i == armed
 		b.disabled = not playable.has(kind)
 		b.text = "%d  %s  (%d RAM)\n%s" % [i + 1, card_name(kind), d.ram if d != null else 0, card_text(kind)]
+		if forecasts.has(kind):
+			b.text += "\n" + String(forecasts[kind])
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD
 		b.add_theme_font_size_override("font_size", look.font_small + 1)
 		b.pressed.connect(func() -> void: card_pressed.emit(i))

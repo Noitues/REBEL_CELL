@@ -430,6 +430,13 @@ func _end_sig() -> String:
 	return "%s|%s|%d" % [session.state.state_hash(), ",".join(PackedStringArray(Array(end_soak))), end_set]
 
 
+## RF1 (RQ1 end_hp 37-43 %): the HP the chosen END TURN costs right now, on the button itself ("lose 6 HP" / "no HP lost"), from
+## the same preview the rows and the result use. The rows' "next turn" line is the turn after, not this one.
+func _end_btn_hp() -> String:
+	var lost := session.state.run_hp - hp_after(session.state.run_hp, int(session.preview(_chosen_end())["run_hp_lost"]))
+	return tr("no HP lost") if lost <= 0 else tr("lose %d HP") % lost
+
+
 ## The lethal-END TURN banner's words ("" when the chosen END TURN does not lose the fight).
 func lethal_banner_text() -> String:
 	if session == null or session.is_over():
@@ -618,6 +625,29 @@ func _on_card_hovered(index: int) -> void:
 	if acts.size() > 1:
 		_hover_card_text = _range_text(slots[index], acts)
 	_set_hover_action(acts[0] if acts.size() == 1 else null)
+
+
+## RF1 (RQ1 after_play 56-59 %): the hand card's face prints the run HP after playing it and then END TURN (the hover readout's
+## number, over the card's targets): "END TURN: HP 24" or "END TURN: HP 24 .. 25". Kind -> line; cards with no legal play have none.
+func _card_forecasts(slots: Array[StringName]) -> Dictionary:
+	var out := {}
+	if session == null or session.is_over():
+		return out
+	var hp: int = session.state.run_hp
+	for kind in slots:
+		if kind == &"" or out.has(kind):
+			continue
+		var acts := _plays_of(kind)
+		if acts.is_empty():
+			continue
+		var lo := 1 << 30
+		var hi := -(1 << 30)
+		for a in acts:
+			var left := hp_after(hp, int(end_after(a)["end"]["run_hp_lost"]))
+			lo = mini(lo, left)
+			hi = maxi(hi, left)
+		out[kind] = tr("END TURN: HP %s") % ("%d" % lo if lo == hi else "%d .. %d" % [lo, hi])
+	return out
 
 
 func _plays_of(kind: StringName) -> Array[WavesAction]:
@@ -826,10 +856,14 @@ func refresh() -> void:
 	for a in session.legal_plays():
 		playable[a.card] = true
 	var slots := slot_kinds()
-	var sig := "%s|%s|%d" % [",".join(PackedStringArray(slots)), ",".join(PackedStringArray(playable.keys())), armed]
+	var forecasts := _card_forecasts(slots)
+	var fc_keys := PackedStringArray()
+	for k in forecasts:
+		fc_keys.append("%s=%s" % [k, forecasts[k]])
+	var sig := "%s|%s|%d|%s" % [",".join(PackedStringArray(slots)), ",".join(PackedStringArray(playable.keys())), armed, ",".join(fc_keys)]
 	if sig != _hand_sig:
 		_hand_sig = sig
-		hand.show_hand(slots, playable, armed)
+		hand.show_hand(slots, playable, armed, forecasts)
 	_rebuild_targets()
 	_rebuild_end_list()
 	var listing := armed >= 0 and not armed_actions.is_empty() and not session.is_over()
@@ -847,7 +881,7 @@ func refresh() -> void:
 	_rewind_btn.tooltip_text = why
 	# F3 (PB-V2-004 C4): the first END TURN on a losing turn asks; the button itself says it is waiting for the second press.
 	var asking := lethal != "" and _lethal_confirm_sig == _end_sig()
-	_end_btn.text = tr("CONFIRM: LOSE THE FIGHT [Space]") if asking else tr("END TURN [Space]")
+	_end_btn.text = tr("CONFIRM: LOSE THE FIGHT [Space]") if asking else tr("END TURN [Space]") + "\n" + _end_btn_hp()
 	_end_btn.add_theme_color_override("font_color", look.bad if asking else look.text)
 	_end_btn.add_theme_color_override("font_hover_color", look.bad if asking else look.text)
 	if session.is_over():

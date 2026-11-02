@@ -221,7 +221,7 @@ func test_the_heat_reason_splits_the_flatline_from_the_route() -> void:
 	assert_eq(script.heat_reason(s), "Heat %s: flatlined on a run." % TextDb.signed(death))
 	s.run.heat_gained = death + 2
 	assert_string_contains(script.heat_reason(s), "+2 from the route")
-	assert_eq(script.end_verdict(RunState.Outcome.COMPLETED), "JACKED OUT")
+	assert_eq(script.end_verdict(RunState.Outcome.COMPLETED), "COMPLETED")
 	assert_eq(script.end_verdict(RunState.Outcome.DIED), "FLATLINED")
 
 
@@ -340,7 +340,7 @@ func test_then_icons_carry_their_words() -> void:
 	assert_eq((row.find_child("Ahead_%s" % StatIcon.ELITE, true, false).get_node("Word") as Label).text, tr("Elite fight"))
 	assert_true(row is HFlowContainer, "a long row wraps in its window")
 	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
-	for key in ["Chips go into:", "JACKED OUT", "HOME FELL", "Heat %s: flatlined on a run."]:
+	for key in ["Chips go into:", "COMPLETED", "HOME FELL", "Heat %s: flatlined on a run."]:
 		assert_true(csv.contains(key), "%s is exported for translation" % key)
 	await _close(scene)
 

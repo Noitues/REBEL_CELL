@@ -1429,7 +1429,11 @@ func _page_draw() -> void:
 
 func _page_plan() -> void:
 	body.add_child(_title(tr("PLAN")))
-	body.add_child(_lab(tr("Pick a card, then a district on a beam's path. Up to %d guards. The ghost shields HOME for a Heat cost.") % flow.cfg.solace_tide_max_placed, TXT))
+	if flow.placeable_sites().is_empty():
+		# RF1 (RQ1: every model counted 2 guards placeable): when no district can take a guard the panel says so, not the pick instruction.
+		body.add_child(_lab(tr("No district can take a guard now. Only the ghost changes this."), TXT))
+	else:
+		body.add_child(_lab(tr("Pick a card, then a district on a beam's path. Up to %d guards. The ghost shields HOME for a Heat cost.") % flow.cfg.solace_tide_max_placed, TXT))
 	_loss_banner()
 	_beam_legend()
 	_naming_prompt()
