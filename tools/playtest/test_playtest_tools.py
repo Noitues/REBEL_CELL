@@ -283,10 +283,19 @@ class GameV2(unittest.TestCase):
         keys = lambda p: [l.split(":")[0] for l in p.read_text(encoding="utf-8").split("SUMMARY", 1)[1].splitlines() if ":" in l]
         self.assertEqual(keys(games.template_path("v2")), keys(games.TEMPLATES / "CLAUDE_PLAYTEST_FEEDBACK.md"))
 
+    def test_fight_note_regex_accepts_notes_without_perfects(self) -> None:
+        import aggregate
+        for note, hp in (("FIGHT won turns=5 hp_lost=7 pretty fun", 7), ("FIGHT lost turns=3 hp_lost=20 perfects=0", 20)):
+            m = aggregate.FIGHT.search(note)
+            self.assertIsNotNone(m)
+            self.assertEqual(int(m.group(3)), hp)
+
     def test_rules_text_for_v2_drops_the_perfects(self) -> None:
         v2 = games.rules_text(harness.RULES, "v2")
         self.assertNotIn("SEND IT", v2)
-        self.assertNotIn("your own Perfects", v2)
+        self.assertNotIn("Perfect", v2, "PF1: no Perfect anywhere in what a v2 tester reads")
+        self.assertNotIn("perfects=", harness.RAW_RULES)
+        self.assertIn("FIGHT won|lost turns=N hp_lost=N,", v2)
         self.assertNotIn("Shift+Z", v2, "GA1: the tester's rules name no keys")
         self.assertIn("Shift+Z", games.rules_text(harness.RAW_RULES, "v2"), "the raw (probe) rules keep the fight's keys")
 

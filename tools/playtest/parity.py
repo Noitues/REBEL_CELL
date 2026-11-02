@@ -1,4 +1,7 @@
-"""Decision parity, visual vs headless (doc 05 §11): where a screen tester's turn was clearly worse than
+"""PF1 (2026-11-01): WHEEL GAME (v1) ONLY (a Perfect is a v1 tier; v2 writes no replay_audit data, so a v2 session pairs 0 turns and
+this exits 2 spending nothing).
+
+Decision parity, visual vs headless (doc 05 §11): where a screen tester's turn was clearly worse than
 the best plan, ask what on screen would have shown the better plan.
 
     python tools/playtest/parity.py --session .playtest_sessions/PB-014/<handle> [--max 20]
