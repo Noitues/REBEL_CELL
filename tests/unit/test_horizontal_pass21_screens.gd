@@ -569,7 +569,7 @@ func test_one_name_for_jack_in_and_names_on_the_title() -> void:
 	# HQ-B (d/e): one JACK IN, the verb slot's sticker for the selected Site.
 	var go := hq._panel.find_child("Launch", true, false) as VerbSticker
 	assert_not_null(go, "JACK IN in the verb slot")
-	assert_eq(go.text, tr(hq.VERB_JACK_IN), "the verb is JACK IN")
+	assert_eq(go.text.trim_suffix(" [J]"), tr(hq.VERB_JACK_IN), "the verb is JACK IN (F5: the sticker prints its key)")
 	assert_string_contains(go.tooltip_text, hq.site_name(hq.selected_site), "it says which Site")
 	var title := _open(TITLE)
 	await _frames()

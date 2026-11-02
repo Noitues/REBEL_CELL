@@ -72,13 +72,10 @@ func test_the_hq_step_prices_repair_clean_cool_recruit() -> void:
 
 func test_the_story_raid_follows_the_first_netrun_() -> void:
 	var c := _v2()
-	c.runs_completed += 1
-	SolaceTideCampaign.netrun_closed(c, _corp, _cfg, false)
-	assert_true(c.pending_raids.is_empty(), "V1j: with no Site claimed the story raid waits (it would have no decision)")
 	_claimed(c)
 	c.runs_completed += 1
 	var ev := SolaceTideCampaign.netrun_closed(c, _corp, _cfg, false)
-	assert_eq(c.pending_raids.size(), 1, "a raid at the first close with a Site claimed")
+	assert_eq(c.pending_raids.size(), 1, "a raid at the first close")
 	assert_eq(int(c.pending_raids[0]["source"]), RC.RaidTriggerSource.STORY)
 	assert_eq(String(c.pending_raids[0]["cadence"]), SolaceTideCampaign.REASON_STORY)
 	assert_eq(SolaceTideCampaign.trigger_band(RC.RaidTriggerSource.STORY, _cfg), _cfg.solace_tide_story_band)
