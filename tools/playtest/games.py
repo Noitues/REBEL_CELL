@@ -6,7 +6,7 @@ A game profile changes four things and nothing else:
   1. the roster: personas.json "games.<game>" overlays tier coaching and close-ups, persona bios, focuses and quirks;
   2. the brief and the report template (the tester's vocabulary and checklist);
   3. the route names (`v2_new_campaign`, `v2_to_netrun`, ...; keyboard routes, `routes/_keys/`, see routes.py);
-  4. the harness rules text (no wheels, no Perfects) and the extra Godot arguments (REBEL_PLAYTEST_GAME_ARGS).
+  4. the harness rules text (no wheels) and the extra Godot arguments (REBEL_PLAYTEST_GAME_ARGS).
 
 The batch's game is written to batch.json, so `run_batch.py --resume` and the harness follow it. Black-box rule: the
 vocabulary here is the names of things on the screen (for reports), never rules.
@@ -47,8 +47,6 @@ GAMES: dict[str, dict] = {
 # Lines of harness.RULES that talk about the wheel game, and what a v2 tester reads in their place.
 RULES_V2 = (
     ("a spin or nudge, SEND IT,", "a card played, a turn ended,"),
-    ("FIGHT won|lost turns=N hp_lost=N perfects=N (your own Perfects\n  you saw land), then anything else about the fight.",
-     "FIGHT won|lost turns=N hp_lost=N perfects=0 (write perfects=0), then\n  anything else about the fight."),
 )
 # The fight's keys, for the --raw-input rules only (our own probes); GA1 testers play through game moves and read no keys.
 KEYS_V2 = (

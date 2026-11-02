@@ -261,7 +261,7 @@
     {
       "id": "animation_feel",
       "label": "Motion and game feel",
-      "brief": "You are the motion tester (run with harness.py --motion). Play normally, but whenever an action should animate (cards, spins, SEND IT, hits, Perfects, rewards, map moves, transitions, raid playouts, the city), set watch so the moment is captured and judged. Visit as many kinds of moment as you can.",
+      "brief": "You are the motion tester (run with harness.py --motion). Play normally, but whenever an action should animate (cards, ending the turn, hits, waves clearing, rewards, map moves, transitions, raid playouts, the city), set watch so the moment is captured and judged. Visit as many kinds of moment as you can.",
       "questions": [
         "Which animation would you skip after seeing it twice?",
         "Where did motion fail to show cause and effect?",
@@ -338,10 +338,12 @@
           "wheel_closeup": []
         },
         "intermediate": {
+          "about": "Knows the confirmed basics; coached to read the rings and the preview before ending the turn; decision screens go to Sonnet.",
           "coaching": "How you fight (advice from the designer, who has played a lot): the tower in the middle is yours and the three rings around it are what is coming. Before you end the turn, read where each unit will land and what the preview says it will do; play your cards so the units that would hurt most are dealt with first (a Trigger card on a target resolves at once, everything else shows its result in the end-turn preview). Use Z or the rewind to try another line when the preview is poor. The next steps of the rotation are printed, and you can set next turn's step before you end the turn: use that to line a wave up with a sturdy slice. If you cannot find or trust the shown result, that is worth a note.",
           "wheel_closeup": []
         },
         "expert": {
+          "about": "Starts from the whole playbook; coached to plan the whole fight from the rings and the lineup; acts with Sonnet, decides with Opus. Built to reach the end.",
           "coaching": "How you fight (advice from the designer, who has played a lot): read the rings, the printed steps and the lineup strip before every turn and plan the whole fight, not one turn: which slice takes which wave, what a Trigger should kill before it lands, when to soak, what to spend RAM on, and what the climax wave needs. Check the end-turn preview against the board and use the SET step to move a wave onto a sturdy or braced slice. Rewind freely to compare lines. On a node with the Adjuster, plan around its lash. Note any line that is clearly dominant, and any turn where no line was good.",
           "wheel_closeup": []
         }

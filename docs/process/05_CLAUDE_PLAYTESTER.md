@@ -106,10 +106,12 @@ plays, and how much it already knows, is what changes what it can reach and repo
 
 Coaching lives in `personas.json` (`tiers.<tier>.coaching`); close-ups are full-resolution crops
 of the wheel areas (`WHEEL_REGIONS` in harness.py) added to the stronger model's view on combat
-decisions. Testers log every fight as `FIGHT won|lost turns=N hp_lost=N perfects=N`, and
-`_BATCH.md` gets a combat-skill table from those lines. The designer, playing for Perfects, takes
-almost no damage over 4–5 netruns, so deaths and "too hard" from testers that do not align well are
-**tester skill-limited**, and the findings synthesis labels them so.
+decisions. Testers log every fight as `FIGHT won|lost turns=N hp_lost=N` (PF1, 2026-11-01: game v2 has no Perfect; a
+`perfects=N` suffix from older notes is accepted and ignored), and `_BATCH.md` gets a combat-skill table (fights, won,
+turns, HP lost) from those lines. A designer who plays the offered best line (the `WavesBot` greedy line) takes little
+damage, so deaths and "too hard" from testers that end the turn early or skip the preview's best line are
+**tester skill-limited**, and the findings synthesis labels them so. Perfect, the wheel-precision tier, is v1 only
+(`perfect_quiz.py`, `parity.py`, `audit_summary.py`, the `--probe-perfect` mode, now removed, were its tools).
 
 "Decision screens" = rewards, shops, map and Site choices, events, raid setup, HQ; the harness
 escalates them itself from the actor's `kind` label, plus any screen the actor flags, plus any
@@ -384,12 +386,12 @@ What `--game v2` changes:
 
 | Part | v2 |
 |---|---|
-| Roster (`personas.json` `games.v2`) | tier coaching rewritten (read the rings and the printed steps, SET, Trigger, rewind with Z; no wheels, no Perfects) and no wheel close-ups; focus `wheel_combat` is replaced by `waves_combat`; `raids` and `campaign_layer` are reworded (Tide raid, HQ step); the UNDO quirks say Z / rewind |
+| Roster (`personas.json` `games.v2`) | tier coaching rewritten (read the rings and the printed steps, SET, Trigger, rewind with Z; no wheels) and no wheel close-ups; focus `wheel_combat` is replaced by `waves_combat`; `raids` and `campaign_layer` are reworded (Tide raid, HQ step); the UNDO quirks say Z / rewind |
 | Brief | build line `game-v2 @ sha`; one line naming what the screen shows (Waves, tower, slice, ring, Trigger, SET, Adjuster, RAM, Heat, Tide raid, sentry, HOLD, SHIFT, JAM, DOSE, INFECTED, Bug card, Mainframe, Server Rack, REST, jack out): names only, no rules |
 | Report template | `templates/CLAUDE_PLAYTEST_FEEDBACK_V2.md` (the checklist below; the SUMMARY keys are unchanged, so `aggregate.py` reads both) |
-| Harness rules | no SEND IT / Perfects wording; the fight keys are given (below); the shared playbook is not loaded (it was learned on the wheel game; v2 fills its own later); fight lines read `perfects=0` |
+| Harness rules | no SEND IT wording; the fight keys are given (below); the shared playbook is not loaded (it was learned on the wheel game; v2 fills its own later); fight lines read `FIGHT won|lost turns=N hp_lost=N` (no Perfects, PF1) |
 | Routes | `v2_` names, build-independent keyboard routes in `routes/_keys/` (below) |
-| Replay audit, Perfect probe, state tester | wheel only; not run for v2 (the v2 bot netrun is `WavesBot` in the GUT suite) |
+| Replay audit, state tester | wheel only (the Perfect probe is removed, PF1); not run for v2 (the v2 bot netrun is `WavesBot` in the GUT suite) |
 
 **Fight keys (GDD 9.5):** 1-9 pick a card, Tab and Shift+Tab cycle targets, Enter plays, Space ends the turn, Z undoes one play,
 Shift+Z or Backspace rewinds the turn, Esc disarms. **No key yet:** the SET step buttons and tapping a slice to soak (mouse only);

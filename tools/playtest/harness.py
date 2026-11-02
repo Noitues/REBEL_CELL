@@ -123,7 +123,7 @@ right, top to bottom, each labelled with its time since the action. The last fra
 screen. Judge the motion as a player would feel it:
 - Does the motion show cause and effect (what the action did, to what, by how much)?
 - Timing: is it long enough to read and short enough not to drag on the tenth viewing?
-- Impact: does a big moment (a hit, a Perfect, a win) feel big?
+- Impact: does a big moment (a hit, a wave cleared, a win) feel big?
 - Glitches: popping, jumps, overlapping or clipped elements, text flicker, things moving the wrong way.
 - Comfort: rapid full-screen flashes (more than ~3 per second) or strobing are a flash risk.
 Be concrete and cite frame times. You cannot see smoothness between frames or hear sound; do not judge
@@ -205,8 +205,8 @@ Notes (your memory; you see only these and the screenshot):
   roster, Schematics, run/layer, HP, deck highlights, current plan). Empty keeps the old one.
 - watch: true when your actions will set off an animation (a card played, a spin or nudge, SEND IT,
   a reward reveal, a map move, a screen transition, a raid playout); false for plain menu clicks.
-- When a fight ends, write the note as: FIGHT won|lost turns=N hp_lost=N perfects=N (your own Perfects
-  you saw land), then anything else about the fight.
+- When a fight ends, write the note as: FIGHT won|lost turns=N hp_lost=N, then anything else about
+  the fight.
 - kind: label the moment honestly. combat_turn_start = your turn begins and nothing is played yet.
 - When you cannot find a way forward: note it as a possible bug with what you tried, then get out
   the way a player would: the pause menu (Esc or the gear icon), back to the title or HQ, Continue,
@@ -512,12 +512,6 @@ class Tester:
         self.prev_kind = ""
         self.last_esc_step = -99
         self.raid_saved = False
-        # Perfect probe (doc 05 §11): in fights, only screenshot each turn start and press SEND IT, so the
-        # k-th screenshot is exactly the replay's turn k (no other combat input is made).
-        self.probe_fights = a.probe_perfect
-        self.probe_fight = 0
-        self.probe_turn = 0
-        self.probe_in_fight = False
         self.motion = a.motion
         self.defer = a.defer
         self.motion_left = a.motion_max
@@ -706,14 +700,6 @@ class Tester:
                     {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": png_b64(crop)}},
                     {"type": "text", "text": "Decide now (no further zoom this step)."}]
                 d = self.ask(self.actor, content, "low")
-        if d and self.probe_fights and d["kind"] in COMBAT_KINDS:
-            return self.probe_step(hwnd, frame)
-        if d and self.probe_fights and self.probe_in_fight and d["kind"] not in COMBAT_KINDS:
-            self.probe_in_fight = False
-            self.probe_fight += 1
-            self.log.append("%5.1fm [system] probe: fight %d done after %d turns" % (self.elapsed_min(), self.probe_fight, self.probe_turn))
-            if self.probe_fight >= self.probe_fights:
-                return "time"
         stuck = self.no_change >= STUCK_STEPS or self.wd_level >= 2
         steps = self.cost["steps"]
         fresh = d and (d["kind"] == "combat_turn_start" or d["kind"] != self.prev_kind or steps - self.last_esc_step >= 4)
@@ -780,29 +766,6 @@ class Tester:
             f.write(json.dumps({"step": self.cost["steps"], "shot": shot.name, "kind": d["kind"], "sends": sends,
                                 "turn": int(d.get("turn_number", 0) or 0), "epoch_ms": int(time.time() * 1000),
                                 "t": round(self.elapsed_min(), 2)}) + "\n")
-
-    def probe_step(self, hwnd: int, frame) -> str:
-        self.watchdog.observe("combat_turn_start", "", self.elapsed_min())  # probe turns are fights too
-        if not self.probe_in_fight:
-            self.probe_in_fight, self.probe_turn = True, 0
-        pdir = self.dir / "probe"
-        pdir.mkdir(exist_ok=True)
-        frame.save(pdir / ("f%02d_t%02d.png" % (self.probe_fight, self.probe_turn)))
-        with open(pdir / "probe.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps({"fight": self.probe_fight, "turn": self.probe_turn,
-                                "shot": "f%02d_t%02d.png" % (self.probe_fight, self.probe_turn), "t": round(self.elapsed_min(), 2)}) + "\n")
-        self.probe_turn += 1
-        before = _sig(frame)
-        bb.key(hwnd, "space")
-        self.session.log("key space (probe)")
-        self.cost["steps"] += 1
-        after = stable_frame(hwnd)
-        if changed_fraction(before, _sig(after)) < 0.02:  # SEND IT did not take: try the button
-            bb.click(hwnd, 1145, 625, right=False, double=False)
-            self.session.log("click 1145,625 (probe SEND IT)")
-            stable_frame(hwnd)
-        self.save_journal()
-        return ""
 
     def after_decision(self, d: dict) -> None:
         now = self.elapsed_min()
@@ -990,8 +953,6 @@ def main() -> int:
                          "play through game moves, the default)")
     ap.add_argument("--combat-escalation", action="store_true",
                     help="escalate combat turn starts to the stronger model (off by default: the replay audit measures combat skill)")
-    ap.add_argument("--probe-perfect", type=int, default=0,
-                    help="Perfect probe: in N fights only screenshot each turn start and send (pairs with replay_audit)")
     ap.add_argument("--route", default="", help="comma-separated routes (routes.py) to play at the start, e.g. to_netrun")
     ap.add_argument("--start-save", default="", help="start from a library save (streamline.py): a name, raid_setup, heat>=N")
     ap.add_argument("--setup-cap", type=float, default=None,
