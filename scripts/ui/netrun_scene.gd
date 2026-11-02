@@ -6009,7 +6009,7 @@ func _site_name(site_id: StringName) -> String:
 
 ## ANIM-R5 B3 / ART-11 4D (ART_BIBLE v2 §1.2): the run's end over the city: the Cell's own CRT
 ## window in the middle of the screen (cyan for a run that jacked out, red for a loss) with the
-## verdict slapped on the glass as a vinyl sticker (JACKED OUT yellow; FLATLINED, HOME FELL
+## verdict slapped on the glass as a vinyl sticker (COMPLETED yellow; FLATLINED, HOME FELL
 ## red; 1B's `sticker_slap`), what happened to the operative (a flatline is for good: GDD 4.2
 ## permadeath), the run in numbers and why Heat rose, then BACK TO HQ, the screen's one pink
 ## verb. HOME FELL hands over to the HQ's campaign lost lock.
@@ -6195,7 +6195,7 @@ func _slap_verdict(stamp: VinylSticker) -> void:
 static func end_verdict(outcome: int) -> String:
 	match outcome:
 		RunState.Outcome.COMPLETED:
-			return "JACKED OUT" # TR
+			return "COMPLETED" # TR
 		RunState.Outcome.ABORTED:
 			return "HOME FELL" # TR
 		RunState.Outcome.JACKED_OUT:
@@ -6207,7 +6207,7 @@ static func end_verdict(outcome: int) -> String:
 static func end_title(outcome: int) -> String:
 	match outcome:
 		RunState.Outcome.COMPLETED:
-			return "NETRUN // JACK OUT" # TR
+			return "NETRUN // COMPLETE" # TR
 		RunState.Outcome.ABORTED:
 			return "NETRUN // HOME FELL" # TR
 		RunState.Outcome.JACKED_OUT:

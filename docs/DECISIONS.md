@@ -11567,3 +11567,14 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   placement x response with each lever on, seeded replay).
 - **Open questions for the designer:** (1) turn on `solace_tide_site_hits_per_raid` 2 (the GDD's own rule)? (2) the ghost taking a slot?
   (3) the recommended combination in the RD1 report.
+
+## RF1 (2026-11-02): readability fixes from the RQ1 quizzes (words and which element shows a number; no rules, no restyle)
+- **Run end:** a COMPLETED netrun's sticker reads COMPLETED (was JACKED OUT) and its top bar NETRUN // COMPLETE (was NETRUN // JACK OUT);
+  LEFT EARLY stays the one word for the real early exit. The old keys stay in strings.csv (the HQ run log still uses JACKED OUT).
+- **Raid PLAN:** when `flow.placeable_sites()` is empty the panel reads "No district can take a guard now. Only the ghost changes this."
+  instead of the pick instruction.
+- **Fight END TURN:** the button's second line prints the HP the chosen END TURN costs now ("lose 6 HP" / "no HP lost"), from the same
+  preview as the rows. The rows' "next turn" line is the turn after (models read it as this END TURN's loss).
+- **Hand card faces** print "END TURN: HP n" (or "n .. m" over a card's targets), the hover readout's number, so a card's effect on the
+  END TURN HP is readable without hovering (Waves hand `show_hand(..., forecasts)`).
+- **Quiz wording (tools/quiz):** the raid PLAN question says "districts" and "guard", the screen's words (it said "Sites" and "sentry").

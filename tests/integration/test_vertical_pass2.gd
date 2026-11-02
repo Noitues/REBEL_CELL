@@ -90,7 +90,7 @@ func test_netrun_panels_are_zine_styled() -> void:
 	# ANIM-R5 B3 / ART-11 4D: the verdict is a vinyl sticker (JACKED OUT for a completed run).
 	var stamp := false
 	for n in _descendants(scene._panel):
-		stamp = stamp or (n is VinylSticker and n.text == tr("JACKED OUT"))
+		stamp = stamp or (n is VinylSticker and n.text == tr("COMPLETED"))
 	assert_true(stamp)
 
 

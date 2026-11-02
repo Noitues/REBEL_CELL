@@ -400,8 +400,8 @@ func _raid(root: Node, ids: Array[String]) -> void:
 		if on.is_empty() or off.size() < 2:
 			_skip("raid_plan which_site: %d sites on the lines, %d off" % [on.size(), off.size()])
 		else:
-			_choice(img, "raid_plan", "raid_plan_site", "Which of these Sites lies on one of the raid's lines (a sentry can stand there)?", [on[0]] + _pick_n(off, 3), [on[0]], "flow.placeable_sites vs the other Sites")
-		_number(img, "raid_plan", "raid_plan_count", "How many Sites can you stand a sentry on this raid?", on.size(), 0, "flow.placeable_sites().size()")
+			_choice(img, "raid_plan", "raid_plan_site", "Which of these Sites lies on one of the raid's lines (a guard can stand there)?", [on[0]] + _pick_n(off, 3), [on[0]], "flow.placeable_sites vs the other Sites")
+		_number(img, "raid_plan", "raid_plan_count", "How many districts can you place a guard on right now?", on.size(), 0, "flow.placeable_sites().size()")
 	elif _has(ids, "respond:"):
 		if _seen.has("response"):
 			return
