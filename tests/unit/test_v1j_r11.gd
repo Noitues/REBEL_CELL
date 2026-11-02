@@ -182,16 +182,20 @@ func _claim(c: CampaignState, n: int) -> void:
 		CampaignRules.claim(c, corp, cfg, RunManager.lookup(), id, &"relay")
 
 
-func test_the_first_raid_waits_for_a_live_site_then_the_story_raid_queues() -> void:
+func test_the_story_raid_queues_at_the_first_close_with_or_without_a_site() -> void:
 	RunManager.new_campaign(5)
 	var c := RunManager.campaign
 	var corp := RunManager.corporation
 	var cfg := RunManager.config()
 	SolaceTideCampaign.netrun_closed(c, corp, cfg, false)
-	assert_true(c.pending_raids.is_empty(), "no Site owned: no raid yet (it would be a flat hit with no decision)")
+	assert_eq(c.pending_raids.size(), 1, "RA1: no Site owned and the story raid still queues at the first close")
+	assert_eq(int(c.pending_raids[0]["source"]), RC.RaidTriggerSource.STORY)
+	RunManager.reset()
+	RunManager.new_campaign(5)
+	c = RunManager.campaign
 	_claim(c, 1)
 	SolaceTideCampaign.netrun_closed(c, corp, cfg, false)
-	assert_eq(c.pending_raids.size(), 1, "a Site stands: the story raid queues at the next close")
+	assert_eq(c.pending_raids.size(), 1, "a Site stands: the same raid")
 	assert_eq(int(c.pending_raids[0]["source"]), RC.RaidTriggerSource.STORY)
 
 
