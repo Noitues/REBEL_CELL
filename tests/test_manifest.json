@@ -1352,6 +1352,10 @@
 		"res://tests/unit/test_ga1_game_moves.gd": {
 			"seconds": 120.0,
 			"tier": "full"
+		},
+		"res://tests/integration/test_bot1_campaign_bot.gd": {
+			"seconds": 90.0,
+			"tier": "full"
 		}
 	}
 }
