@@ -8056,7 +8056,8 @@ func _label(text: String) -> Label:
 func _button(text: String, on_pressed: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.pressed.connect(on_pressed)
+	if on_pressed.is_valid():  # BOT1 (2026-11-01): the DOSE row connects its own handlers; a null callable logged an error per build
+		b.pressed.connect(on_pressed)
 	return b
 
 
