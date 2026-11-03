@@ -37,6 +37,8 @@ func _random_cards(s: ProtoState, rng: RandomNumberGenerator, n: int) -> void:
 			return
 		var p: Dictionary = ps[rng.randi_range(0, ps.size() - 1)]
 		assert_eq(ProtoRules.play(s, cfg, int(p.hand_index), p.target), "", "a legal play plays")
+		if rng.randi_range(0, 1) == 1:
+			assert_eq(ProtoRules.turn_tower(s, cfg, [-1, 1][rng.randi_range(0, 1)]), "", "the tower turns")
 
 
 func _slice_of(kind: String) -> int:
@@ -188,13 +190,57 @@ func test_a_new_turn_draws_to_hand_size_refills_energy_and_reshuffles() -> void:
 
 
 # ------------------------------------------------------------------------------------------------ cards
-func test_turn_zap_shove_and_brace() -> void:
-	var s := _board(["turn", "zap", "shove"], [_drone(1, ProtoState.OUTER, 2), _drone(2, ProtoState.OUTER, 3)])
-	assert_eq(ProtoRules.play(s, cfg, 0, {"dir": -1}), "")
-	assert_eq(s.rotation, cfg.sectors - 1, "turn left")
+func test_the_tower_turns_for_free_any_amount_and_undo_takes_it_back() -> void:
+	var s := _board(["zap"])
+	var before := s.signature()
+	for k in cfg.sectors + 2:
+		assert_eq(ProtoRules.turn_tower(s, cfg, -1), "")
+	assert_eq(s.rotation, posmod(-(cfg.sectors + 2), cfg.sectors), "any number of turns")
+	assert_eq(s.energy, cfg.energy_per_turn, "turning costs nothing")
+	for k in cfg.sectors + 2:
+		assert_true(ProtoRules.undo(s))
+	assert_eq(s.signature(), before, "undo takes every turn back")
+	assert_ne(ProtoRules.turn_tower(s, cfg, 2), "", "one slice at a time")
+
+
+func test_shove_takes_inner_drones_only() -> void:
+	var s := _board(["shove"], [_drone(1, ProtoState.OUTER, 2), _drone(2, ProtoState.INNER, 4)])
+	assert_ne(ProtoRules.why_not_target(s, "shove", 1), "", "an OUTER drone says why")
+	assert_ne(ProtoRules.play(s, cfg, 0, {"enemy": 1, "dir": 1}), "", "an OUTER drone is not a Shove target")
+	assert_eq(ProtoRules.targets_for(s, cfg, "shove"), [{"enemy": 2, "dir": -1}, {"enemy": 2, "dir": 1}])
+
+
+func test_incoming_is_the_wave_that_appears_at_end_turn() -> void:
+	var s := ProtoRules.fight_from_seed(cfg, 8)
+	var inc := ProtoRules.incoming(s)
+	assert_eq(inc.size(), cfg.wave_size)
+	var ev := ProtoRules.end_turn(s, cfg)
+	var spawned: Array = []
+	for e in ev.filter(func(x): return x.type == "spawn"):
+		spawned.append({"sector": int(e.sector), "step": int(e.step)})
+	assert_eq(spawned, inc, "the marked sectors are where the next wave appears")
+
+
+func test_end_turn_steps_end_in_the_resolved_state() -> void:
+	var rng := RandomNumberGenerator.new()
+	for i in 50:
+		rng.seed = 300 + i
+		var s := ProtoRules.fight_from_seed(cfg, 70 + i)
+		_random_cards(s, rng, 2)
+		var phases: Array = []
+		var c := s.copy(false)
+		ProtoRules.end_turn(s, cfg, phases)
+		ProtoRules.end_turn(c, cfg)
+		assert_eq(s.signature(), c.signature(), "recording the steps changes nothing")
+		assert_true(phases.size() >= 2, "guns and landings at least")
+		assert_eq(String(phases[0].phase), "fire")
+
+
+func test_zap_shove_and_brace() -> void:
+	var s := _board(["zap", "shove"], [_drone(1, ProtoState.INNER, 2), _drone(2, ProtoState.INNER, 3)])
 	assert_eq(ProtoRules.play(s, cfg, 0, {"enemy": 1}), "")
 	assert_eq(int(s.enemy(1).hp), cfg.drone_hp - cfg.zap_damage, "zap")
-	assert_eq(s.energy, cfg.energy_per_turn - cfg.cost_of("turn") - cfg.cost_of("zap"), "each card costs its cost")
+	assert_eq(s.energy, cfg.energy_per_turn - cfg.cost_of("zap"), "each card costs its cost")
 	assert_eq(ProtoRules.play(s, cfg, 0, {"enemy": 2, "dir": -1}), "")
 	assert_eq(int(s.enemy(2).sector), 3, "shoved into a drone: it does not move")
 	assert_eq(int(s.enemy(2).hp), cfg.drone_hp - cfg.shove_bump_damage, "both take the bump")
@@ -211,7 +257,7 @@ func test_turn_zap_shove_and_brace() -> void:
 func test_a_card_without_energy_or_target_does_not_play() -> void:
 	var s := _board(["zap", "shove"])
 	assert_ne(ProtoRules.play(s, cfg, 0, {"enemy": 1}), "", "zap without a drone")
-	s.enemies = [_drone(1, ProtoState.OUTER, 0)]
+	s.enemies = [_drone(1, ProtoState.INNER, 0)]
 	s.energy = cfg.cost_of("shove") - 1
 	var before := s.signature()
 	assert_ne(ProtoRules.play(s, cfg, 1, {"enemy": 1, "dir": 1}), "", "not enough energy")

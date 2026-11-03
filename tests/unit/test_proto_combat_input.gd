@@ -111,7 +111,7 @@ func test_tower_drags_of_one_two_and_three_slices_from_eight_angles_both_ways() 
 		var a0 := start_i * 45.0 + 5.0
 		for dir in [-1, 1]:
 			for n in [1, 2, 3]:
-				_set_board(["turn", "turn", "turn", "zap"])
+				_set_board(["zap", "zap", "shove", "brace"])
 				var p := _on_tower(a0)
 				_move(p, false)
 				_button(p, true)
@@ -121,18 +121,17 @@ func test_tower_drags_of_one_two_and_three_slices_from_eight_angles_both_ways() 
 				_button(_on_tower(a0 + dir * n * 60.0), false)
 				tries += 1
 				var s := view.state
-				var good: bool = s.rotation == posmod(dir * n, cfg.sectors) and s.hand.count("turn") == 3 - n \
-						and s.energy == cfg.energy_per_turn - n * cfg.cost_of("turn") and s.undo_stack.size() == n
+				var good: bool = s.rotation == posmod(dir * n, cfg.sectors) and s.hand.size() == 4 \
+						and s.energy == cfg.energy_per_turn and s.undo_stack.size() == n
 				if good:
 					ok += 1
 				else:
-					gut.p("drag from %.0f deg dir %d by %d: rotation %d, turns left %d" % [a0, dir, n, s.rotation,
-							s.hand.count("turn")])
+					gut.p("drag from %.0f deg dir %d by %d: rotation %d" % [a0, dir, n, s.rotation])
 	assert_eq(ok, tries, "every tower drag turns the tower exactly as far as it was dragged (%d / %d)" % [ok, tries])
 
 
 func test_dragging_the_tower_back_takes_the_turn_back() -> void:
-	_set_board(["turn", "turn", "zap", "zap"])
+	_set_board(["zap", "zap", "shove", "brace"])
 	var before := view.state.signature()
 	_button(_on_tower(10), true)
 	for k in range(1, 7):
@@ -141,12 +140,12 @@ func test_dragging_the_tower_back_takes_the_turn_back() -> void:
 	for k in range(5, -1, -1):
 		_move(_on_tower(10 + k * DRAG_STEP_DEG), true)
 	_button(_on_tower(10), false)
-	assert_eq(view.state.signature(), before, "dragged back to the start: the Turn card is back")
+	assert_eq(view.state.signature(), before, "dragged back to the start: the turn is taken back")
 
 
 # ------------------------------------------------------------------------------------------------ cards
 func test_click_every_card_then_every_lit_target() -> void:
-	var hand := ["turn", "zap", "shove", "brace"]
+	var hand := ["zap", "shove", "brace", "zap"]
 	var tries := 0
 	var ok := 0
 	for i in hand.size():
@@ -166,7 +165,7 @@ func test_click_every_card_then_every_lit_target() -> void:
 
 
 func test_drag_every_card_onto_every_target() -> void:
-	var hand := ["turn", "zap", "shove", "brace"]
+	var hand := ["zap", "shove", "brace", "zap"]
 	var tries := 0
 	var ok := 0
 	for i in hand.size():
@@ -190,7 +189,7 @@ func test_drag_every_card_onto_every_target() -> void:
 
 
 func test_a_drop_off_target_plays_nothing() -> void:
-	_set_board(["zap", "turn", "shove", "brace"])
+	_set_board(["zap", "zap", "shove", "brace"])
 	var before := view.state.signature()
 	var from := view.card_rect(0).get_center()
 	_button(from, true)
@@ -201,7 +200,7 @@ func test_a_drop_off_target_plays_nothing() -> void:
 
 
 func test_right_click_cancels_a_pick_and_a_drag() -> void:
-	_set_board(["zap", "turn", "shove", "brace"])
+	_set_board(["zap", "zap", "shove", "brace"])
 	var before := view.state.signature()
 	_click(view.card_rect(0).get_center())
 	assert_eq(view.selected, 0)
@@ -221,12 +220,12 @@ func test_right_click_cancels_a_pick_and_a_drag() -> void:
 
 
 func test_the_turn_buttons_and_the_board_buttons() -> void:
-	_set_board(["turn", "turn", "zap", "zap"])
+	_set_board(["zap", "zap", "shove", "brace"])
 	_click(view.turn_btn_pos(1))
 	assert_eq(view.state.rotation, 1, "the right arrow turns clockwise")
 	_click(view.turn_btn_pos(-1))
 	assert_eq(view.state.rotation, 0, "the left arrow turns counter-clockwise")
-	assert_eq(view.state.hand.count("turn"), 0, "each plays a Turn card")
+	assert_eq(view.state.hand.size(), 4, "turning plays no card")
 	_click(ProtoCombatView.UNDO_RECT.get_center())
 	assert_eq(view.state.rotation, 1, "Undo takes the last one back")
 	var turn := view.state.turn
@@ -240,7 +239,7 @@ func test_the_turn_buttons_and_the_board_buttons() -> void:
 
 
 func test_the_keys() -> void:
-	_set_board(["zap", "turn", "shove", "brace"])
+	_set_board(["zap", "zap", "shove", "brace"])
 	for k in 4:
 		_key(KEY_1 + k)
 		assert_eq(view.selected, k, "key %d picks card %d" % [k + 1, k + 1])
@@ -257,8 +256,39 @@ func test_the_keys() -> void:
 	assert_eq(view.state.signature(), ProtoRules.fight_from_seed(cfg, view.seed).signature(), "R restarts")
 
 
+func test_a_shove_on_an_outer_drone_plays_nothing() -> void:
+	_set_board(["shove", "zap", "zap", "brace"])
+	var before := view.state.signature()
+	_click(view.card_rect(0).get_center())
+	_click(view.enemy_pos(view.state.enemy(51)))
+	assert_eq(view.state.signature(), before, "Shove does not take an OUTER drone")
+	assert_string_contains(view.tooltip_at(view.enemy_pos(view.state.enemy(51))), "INNER drones only")
+
+
+func test_end_turn_plays_back_and_a_click_or_space_skips_to_the_resolved_board() -> void:
+	view.playback_in_headless = true
+	for skip_key in [false, true]:
+		_set_board(["zap", "zap", "shove", "brace"])
+		var expect := view.state.copy(false)
+		ProtoRules.end_turn(expect, cfg)
+		_click(ProtoCombatView.END_RECT.get_center())
+		assert_true(view.playing(), "END TURN plays back")
+		assert_eq(view.state.signature(), expect.signature(), "the live state is already the resolved one")
+		if skip_key:
+			_key(KEY_SPACE)
+		else:
+			_click(Vector2(900, 420))
+		assert_false(view.playing(), "a %s skips" % ("Space" if skip_key else "click"))
+		assert_eq(view.state.signature(), expect.signature(), "skipping changes nothing but the drawing")
+	_set_board(["zap", "zap", "shove", "brace"])
+	_click(ProtoCombatView.END_RECT.get_center())
+	var done := await BoundedWait.until(get_tree(), func(): return not view.playing(), 10.0)
+	assert_true(done, "the playback ends on its own")
+	view.playback_in_headless = false
+
+
 func test_moves_play_through_the_same_path() -> void:
-	_set_board(["zap", "turn", "shove", "brace"])
+	_set_board(["zap", "zap", "shove", "brace"])
 	var listing := ProtoMoves.read(view)
 	assert_eq(String(listing.screen), ProtoMoves.SCREEN)
 	var want := _expected(0, {"enemy": 50})

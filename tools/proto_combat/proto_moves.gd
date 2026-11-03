@@ -21,6 +21,12 @@ static func read(view: ProtoCombatView) -> Dictionary:
 				var a := {"do": "play", "hand": i, "target": t}
 				moves.append(GameMoves.mv(move_id(i, t), describe(view, kind, t), _run(view, a), [],
 						str(_lost_after(view, i, t))))
+		for dir in [-1, 1]:
+			var c := s.copy(false)
+			ProtoRules.turn_tower(c, cfg, dir)
+			moves.append(GameMoves.mv("turn_%s" % ("cw" if dir > 0 else "ccw"), "Turn the tower %s (free)" %
+					("clockwise" if dir > 0 else "counter-clockwise"), _run(view, {"do": "turn", "dir": dir}), [],
+					str(ProtoRules.hp_lost_now(c, cfg))))
 		moves.append(GameMoves.mv("end_turn", "END TURN", _run(view, {"do": "end"}), [],
 				str(ProtoRules.hp_lost_now(s, cfg))))
 		if not s.undo_stack.is_empty():

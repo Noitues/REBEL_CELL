@@ -12,12 +12,12 @@ const DEFAULT_SEED := 1
 # Layout at 1280x720 (presentation only).
 const CENTER := Vector2(640, 290)
 const R_CORE := 30.0
-const R_TOWER := 90.0
-const R_INNER := 190.0
-const R_OUTER := 262.0
+const R_TOWER := 88.0
+const R_INNER := 184.0
+const R_OUTER := 250.0
 ## INNER drones stand nearer the tower than their ghosts (which stand at the ring's outer edge), so the two never meet.
-const R_INNER_DRONE := 146.0
-const R_GHOST := 177.0
+const R_INNER_DRONE := 136.0
+const R_GHOST := 168.0
 const GHOST_R := 13.0
 const ENEMY_R := 21.0
 ## Shots and landings run in two lanes either side of a sector's center line (deg), so both read on one INNER drone.
@@ -68,6 +68,11 @@ var _hover_pos := Vector2(-1, -1)
 var _drag: Dictionary = {}
 var _note: String = ""
 var _font: Font
+## END TURN playback: {steps: [{phase, state, events}], t, end_state} while it plays, else {}. The live `state` is already
+## the resolved one; the playback only draws the steps in between.
+var _play: Dictionary = {}
+## Tests set this to see the playback in a headless run (it is skipped there otherwise).
+var playback_in_headless: bool = false
 
 
 func _ready() -> void:
@@ -132,22 +137,22 @@ func act(a: Dictionary) -> String:
 				selected = -1
 				last_lost = -1
 		"turn":
-			var i := selected if selected >= 0 and selected < state.hand.size() and state.hand[selected] == "turn" \
-					else ProtoRules.hand_index_of(state, "turn")
-			if i < 0:
-				why = "No Turn card in hand"
-			else:
-				why = ProtoRules.play(state, cfg, i, {"dir": int(a.dir)})
-				if why == "":
-					selected = -1
-					last_lost = -1
+			why = ProtoRules.turn_tower(state, cfg, int(a.dir))
+			if why == "":
+				last_lost = -1
 		"end":
 			if state.outcome != "":
 				why = "The fight is over"
 			else:
-				var ev := ProtoRules.end_turn(state, cfg)
+				var before := state.copy(false)
+				var phases: Array = []
+				var ev := ProtoRules.end_turn(state, cfg, phases)
 				last_lost = int(ev.back().hp_lost)
 				selected = -1
+				_start_playback(before, phases, ev)
+		"skip":
+			_play = {}
+			set_process(false)
 		"undo":
 			if not ProtoRules.undo(state):
 				why = "Nothing to undo this turn"
@@ -166,7 +171,58 @@ func act(a: Dictionary) -> String:
 
 
 # ------------------------------------------------------------------------------------------------ pointer and keys
+## True while END TURN plays back.
+func playing() -> bool:
+	return not _play.is_empty()
+
+
+## Starts the END TURN playback (none in headless runs or with reduce effects: the board shows the end state at once).
+func _start_playback(before: ProtoState, phases: Array, ev: Array) -> void:
+	_play = {}
+	if (DisplayServer.get_name() == "headless" and not playback_in_headless) or Settings.reduce_effects:
+		return
+	var steps: Array = []
+	var shown := before
+	for ph in phases:
+		var kind: String = {"fire": "fire", "land": "land", "step": "step", "spawn": "spawn"}[ph.phase]
+		steps.append({"phase": ph.phase, "state": shown, "events": ev.filter(func(e): return e.type == kind)})
+		shown = ph.state
+	_play = {"steps": steps, "t": 0.0}
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	if _play.is_empty():
+		set_process(false)
+		return
+	_play.t = float(_play.t) + delta
+	var total := 0.0
+	for i in (_play.steps as Array).size():
+		total += cfg.playback_seconds[mini(i, cfg.playback_seconds.size() - 1)]
+	if float(_play.t) >= total:
+		act({"do": "skip"})
+	queue_redraw()
+
+
+## The playback step showing now and how far into it (0..1): {step, k} ({} when not playing).
+func _play_now() -> Dictionary:
+	var t := float(_play.t)
+	var steps: Array = _play.steps
+	for i in steps.size():
+		var d: float = cfg.playback_seconds[mini(i, cfg.playback_seconds.size() - 1)]
+		if t < d or i == steps.size() - 1:
+			return {"step": steps[i], "k": clampf(t / d, 0.0, 1.0)}
+		t -= d
+	return {}
+
+
 func _gui_input(event: InputEvent) -> void:
+	if playing():
+		# Any press skips the playback to the resolved board.
+		if event is InputEventMouseButton and event.pressed:
+			act({"do": "skip"})
+			accept_event()
+		return
 	if event is InputEventMouseMotion:
 		_hover_pos = event.position
 		_on_motion(event.position)
@@ -186,6 +242,10 @@ func _gui_input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
+		return
+	if playing():
+		act({"do": "skip"})
+		get_viewport().set_input_as_handled()
 		return
 	match k.keycode:
 		KEY_1, KEY_2, KEY_3, KEY_4:
@@ -402,8 +462,13 @@ func hit(pos: Vector2, for_hand: int = -2) -> Dictionary:
 	for dir in [-1, 1]:
 		if pos.distance_to(turn_btn_pos(dir)) <= ARROW_BTN_R:
 			return {"kind": "turn_btn", "dir": dir}
+	for i in ProtoRules.incoming(state).size():
+		if pos.distance_to(incoming_pos(i)) <= 14:
+			return {"kind": "incoming", "index": i}
 	if sel >= 0 and sel < state.hand.size() and state.hand[sel] == "shove":
 		for e in state.enemies:
+			if ProtoRules.why_not_target(state, "shove", int(e.id)) != "":
+				continue
 			for dir in [-1, 1]:
 				if pos.distance_to(chip_pos(e, dir)) <= CHIP_R + 3:
 					return {"kind": "chip", "enemy": int(e.id), "dir": dir}
@@ -436,18 +501,63 @@ func lit_targets() -> Array:
 
 # ------------------------------------------------------------------------------------------------ drawing
 func _draw() -> void:
+	var live_state := state
+	var live_preview := preview
+	var now: Dictionary = _play_now() if playing() else {}
+	if not now.is_empty():
+		# Playback: draw the board as it stood before this step, with only this step's arrows.
+		state = now.step.state
+		preview = (now.step.events as Array) + [{"type": "summary", "hp_lost": 0}]
 	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
 	_draw_rings()
+	_draw_incoming()
 	_draw_tower()
 	_draw_preview_lines()
 	_draw_enemies()
 	_draw_preview_badges()
-	_draw_core()
+	if not now.is_empty():
+		_draw_playback(now)
+	else:
+		_draw_core()
 	_draw_turn_buttons()
 	_draw_hud()
 	_draw_cards()
 	_draw_outcome()
 	_draw_tooltip()
+	state = live_state
+	preview = live_preview
+
+
+## The playback's extras: the step's HP number in the core, and new drones fading in on OUTER.
+func _draw_playback(now: Dictionary) -> void:
+	var lost := 0
+	for ev in now.step.events:
+		if ev.type == "land":
+			lost += int(ev.cost)
+	draw_circle(CENTER, R_CORE, Color("0b0d12"))
+	if now.step.phase == "land":
+		_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 30, C_HIT if lost > 0 else C_TEXT)
+	if now.step.phase == "spawn":
+		for ev in now.step.events:
+			var p := CENTER + Vector2.from_angle(sector_angle(int(ev.sector), cfg.sectors)) * _ring_r(ProtoState.OUTER)
+			draw_circle(p, ENEMY_R * float(now.k), Color(C_DRONE, float(now.k)))
+
+
+## The next wave: one dim marker per incoming drone on the board's edge, in the sector it appears in at END TURN.
+func _draw_incoming() -> void:
+	for d in ProtoRules.incoming(state):
+		var a := sector_angle(int(d.sector), cfg.sectors)
+		var tip := CENTER + Vector2.from_angle(a) * (R_OUTER + 3)
+		var dirv := Vector2.from_angle(a)
+		var o := dirv.orthogonal()
+		draw_colored_polygon(PackedVector2Array([tip, tip + dirv * 14 + o * 10, tip + dirv * 14 - o * 10]),
+				Color(C_DRONE, 0.45))
+
+
+## Where incoming drone `i` (of ProtoRules.incoming) is marked on screen.
+func incoming_pos(i: int) -> Vector2:
+	var d: Dictionary = ProtoRules.incoming(state)[i]
+	return CENTER + Vector2.from_angle(sector_angle(int(d.sector), cfg.sectors)) * (R_OUTER + 10)
 
 
 func _wedge(r0: float, r1: float, a0: float, a1: float, col: Color) -> void:
@@ -556,16 +666,27 @@ func _draw_preview_lines() -> void:
 		var p := enemy_pos(e)
 		match String(ev.type):
 			"step":
+				# The ghost is an outline where the drone will stand; the arrow runs along the OUTER ring to that sector
+				# and then a short way in, so it never crosses an INNER drone.
 				var g := ghost_pos(int(ev.enemy))
-				var col := Color(C_DRONE.lightened(0.35), 0.85)
-				draw_circle(g, GHOST_R, Color(C_DRONE, 0.25))
+				var col := Color(C_DRONE.lightened(0.35), 0.9)
 				_dashed_circle(g, GHOST_R, col)
-				var dirv := (g - p).normalized()
-				var a := p + dirv * (ENEMY_R + 1)
-				var b := g - dirv * (GHOST_R + 2)
-				if a.distance_to(b) > 4:
-					draw_line(a, b, col, 3.0)
-				_arrow_head(b, dirv, 9, col)
+				var r_arc := _ring_r(ProtoState.OUTER) - ENEMY_R - 5
+				var a0 := (p - CENTER).angle()
+				var a1 := (g - CENTER).angle()
+				var da := wrapf(a1 - a0, -PI, PI)
+				if absf(da) > 0.05:
+					var start := a0 + signf(da) * (ENEMY_R + 2) / _ring_r(ProtoState.OUTER)
+					draw_arc(CENTER, r_arc, start, a0 + da, 16, col, 3.0)
+					var corner := CENTER + Vector2.from_angle(a0 + da) * r_arc
+					var tip := g + (corner - g).normalized() * (GHOST_R + 2)
+					draw_line(corner, tip, col, 3.0)
+					_arrow_head(tip, tip - corner, 8, col)
+				else:
+					var from := p + (g - p).normalized() * (ENEMY_R + 1)
+					var tip := g + (p - g).normalized() * (GHOST_R + 2)
+					draw_line(from, tip, col, 3.0)
+					_arrow_head(tip, tip - from, 8, col)
 			"fire":
 				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
@@ -628,7 +749,7 @@ func _draw_core() -> void:
 
 
 func _draw_turn_buttons() -> void:
-	var has_turn := state.hand.has("turn") and state.energy >= cfg.cost_of("turn") and state.outcome == ""
+	var has_turn := state.outcome == ""
 	var lit := lit_targets()
 	for dir in [-1, 1]:
 		var p := turn_btn_pos(dir)
@@ -780,8 +901,11 @@ func tooltip_at(pos: Vector2) -> String:
 			return "%s, %d energy: %s%s" % [CARD_TEXT[kind][0], cfg.cost_of(kind), CARD_TEXT[kind][1],
 					("  (%s)" % why) if why != "" else ""]
 		"turn_btn":
-			var why := "" if state.hand.has("turn") else "  (no Turn card in hand)"
-			return "Turn the tower one slice %s: plays a Turn card%s" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise", why]
+			return "Turn the tower one slice %s (free; Undo takes it back)" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise"]
+		"incoming":
+			var d: Dictionary = ProtoRules.incoming(state)[int(h.index)]
+			return "Next wave: a drone appears here on OUTER at END TURN (it will step %s)" % \
+					["in", "in and clockwise", "in and counter-clockwise"][[0, 1, -1].find(int(d.step))]
 		"end":
 			return "END TURN: guns fire, INNER lands, OUTER steps in, next wave appears"
 		"undo":
@@ -821,8 +945,12 @@ func _enemy_text(id: int) -> String:
 			parts.append("gun hits it for %d%s" % [int(ev.damage), " (dies)" if bool(ev.kill) else ""])
 		if ev.type == "land" and int(ev.enemy) == id:
 			parts.append("BLOCKED" if bool(ev.blocked) else "costs %d HP" % int(ev.cost))
-	if selected >= 0 and selected < state.hand.size() and not ["zap", "shove"].has(state.hand[selected]):
-		parts.append("not a target for %s" % CARD_TEXT[state.hand[selected]][0])
+	if selected >= 0 and selected < state.hand.size():
+		var kind: String = state.hand[selected]
+		if not ["zap", "shove"].has(kind):
+			parts.append("not a target for %s" % CARD_TEXT[kind][0])
+		elif ProtoRules.why_not_target(state, kind, id) != "":
+			parts.append(ProtoRules.why_not_target(state, kind, id))
 	return ", ".join(parts)
 
 
@@ -840,7 +968,7 @@ func _slice_text(slice: int) -> String:
 		t += " (braced: blocks this turn)"
 	if selected >= 0 and selected < state.hand.size() and state.hand[selected] == "brace":
 		t += "  click to brace"
-	elif state.hand.has("turn"):
+	else:
 		t += "  drag to turn the tower"
 	return t
 

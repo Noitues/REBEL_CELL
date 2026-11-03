@@ -45,6 +45,8 @@ static func board(cfg: ProtoConfig, i: int) -> ProtoState:
 		if s.outcome != "":
 			continue
 		_random_cards(s, cfg, rng, i % 3)
+		for k in rng.randi_range(0, cfg.sectors - 1):
+			ProtoRules.turn_tower(s, cfg, 1)
 		return s
 	return ProtoRules.fight_from_seed(cfg, FIRST_SEED + i)
 
@@ -91,7 +93,8 @@ static func truth(s: ProtoState, cfg: ProtoConfig) -> Dictionary:
 		"seed": s.seed, "turn": s.turn, "hp": s.hp, "rotation": s.rotation,
 		"sector_note": "sector 0 is at the top, numbers run clockwise",
 		"tower": tower, "drones": drones, "hand": s.hand, "energy": s.energy,
-		"cards_played_this_turn": s.undo_stack.size(),
+		"actions_this_turn": s.undo_stack.size(),
 		"guns": guns, "guns_with_no_target": idle, "landings": lands, "ghosts": ghosts,
+		"incoming_next_wave": ProtoRules.incoming(s),
 		"hp_lost_this_end_turn": int(ev.back().hp_lost),
 	}

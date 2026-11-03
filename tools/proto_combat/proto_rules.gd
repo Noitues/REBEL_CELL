@@ -10,10 +10,12 @@ extends RefCounted
 ##   bump damage.
 ## - Two drones in one sector (two steps that meet): a gun hits the lowest id first; each lands on its own.
 ## - Brace may target any slice, a SHIELD too (it then does nothing); it turns with the tower.
+## - The tower turns for free during the player phase (turn_tower), any number of times, undoable; Shove takes INNER
+##   drones only; the next wave's sectors (incoming) show one turn ahead.
 
 const GUN := "GUN"
 const SHIELD := "SHIELD"
-const KINDS: Array[String] = ["turn", "zap", "shove", "brace"]
+const KINDS: Array[String] = ["zap", "shove", "brace"]
 
 
 # ------------------------------------------------------------------------------------------------ setup
@@ -126,18 +128,39 @@ static func occupant(s: ProtoState, ring: int, sector: int, except_id: int) -> D
 
 
 # ------------------------------------------------------------------------------------------------ cards
-## Every target card `kind` may take now, as target dictionaries ({dir} turn, {enemy} zap, {enemy, dir} shove,
-## {slice} brace), in a fixed order.
+## Turns the tower one slice (+1 clockwise) for free. Undo takes it back like a card. Returns "" or why not.
+static func turn_tower(s: ProtoState, cfg: ProtoConfig, dir: int) -> String:
+	if s.outcome != "":
+		return "The fight is over"
+	if absi(dir) != 1:
+		return "Turn one slice at a time"
+	s.undo_stack.append(s.copy(false))
+	s.rotation = posmod(s.rotation + dir, cfg.sectors)
+	return ""
+
+
+## Why drone `id` is not a target of card `kind` ("" = it is). Shove takes INNER drones only.
+static func why_not_target(s: ProtoState, kind: String, id: int) -> String:
+	var e := s.enemy(id)
+	if e.is_empty():
+		return "No such drone"
+	if kind == "shove" and int(e.ring) != ProtoState.INNER:
+		return "Shove moves INNER drones only"
+	return ""
+
+
+## Every target card `kind` may take now, as target dictionaries ({enemy} zap, {enemy, dir} shove, {slice} brace), in
+## a fixed order.
 static func targets_for(s: ProtoState, cfg: ProtoConfig, kind: String) -> Array:
 	var out: Array = []
 	match kind:
-		"turn":
-			out = [{"dir": -1}, {"dir": 1}]
 		"zap":
 			for e in s.enemies:
 				out.append({"enemy": int(e.id)})
 		"shove":
 			for e in s.enemies:
+				if why_not_target(s, kind, int(e.id)) != "":
+					continue
 				out.append({"enemy": int(e.id), "dir": -1})
 				out.append({"enemy": int(e.id), "dir": 1})
 		"brace":
@@ -187,8 +210,6 @@ static func play(s: ProtoState, cfg: ProtoConfig, hand_index: int, target: Dicti
 	s.hand.remove_at(hand_index)
 	s.discard.append(kind)
 	match kind:
-		"turn":
-			s.rotation = posmod(s.rotation + int(target.dir), cfg.sectors)
 		"zap":
 			_damage(s, int(target.enemy), cfg.zap_damage)
 		"shove":
@@ -273,7 +294,7 @@ static func preview(s: ProtoState, cfg: ProtoConfig) -> Array:
 ## {type:"fire", slice, sector, enemy, ring, damage, kill}, {type:"land", enemy, sector, slice, blocked, cost},
 ## {type:"step", enemy, from, to, step}, {type:"spawn", enemy, sector, step}, and last
 ## {type:"summary", hp_lost, hp, outcome}.
-static func end_turn(s: ProtoState, cfg: ProtoConfig) -> Array:
+static func end_turn(s: ProtoState, cfg: ProtoConfig, phases: Variant = null) -> Array:
 	var ev: Array = []
 	if s.outcome != "":
 		return ev
@@ -290,6 +311,7 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig) -> Array:
 		var kill := _damage(s, id, cfg.gun_damage)
 		ev.append({"type": "fire", "slice": slice, "sector": sector, "enemy": id, "ring": ring,
 				"damage": cfg.gun_damage, "kill": kill})
+	_snap(phases, "fire", s)
 	# 2. INNER lands.
 	var lost := 0
 	for e in s.enemies.duplicate():
@@ -303,6 +325,7 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig) -> Array:
 				"cost": cost})
 		s.enemies.erase(e)
 	s.hp -= lost
+	_snap(phases, "land", s)
 	if s.hp <= 0:
 		s.outcome = "lost"
 		ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome})
@@ -316,8 +339,10 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig) -> Array:
 		e.sector = posmod(from + int(e.step), cfg.sectors)
 		ev.append({"type": "step", "enemy": int(e.id), "from": from, "to": int(e.sector), "step": int(e.step)})
 		e.step = 0
+	_snap(phases, "step", s)
 	# 4. The next wave.
 	_spawn_wave(s, cfg, ev)
+	_snap(phases, "spawn", s)
 	# Clean up and start the next turn.
 	s.discard.append_array(s.hand)
 	s.hand.clear()
@@ -330,6 +355,18 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig) -> Array:
 		_start_turn(s, cfg)
 	ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome})
 	return ev
+
+
+## Appends {phase, state} (a copy of `s` after that END TURN step) to `phases`; the view plays END TURN back from them.
+static func _snap(phases: Variant, phase: String, s: ProtoState) -> void:
+	if phases == null:
+		return
+	(phases as Array).append({"phase": phase, "state": s.copy(false)})
+
+
+## The next wave's drones ({sector, step}), which appear on OUTER at this END TURN ([] = no wave left).
+static func incoming(s: ProtoState) -> Array:
+	return s.waves[s.next_wave] if s.next_wave < s.waves.size() else []
 
 
 static func _spawn_wave(s: ProtoState, cfg: ProtoConfig, ev: Array) -> void:

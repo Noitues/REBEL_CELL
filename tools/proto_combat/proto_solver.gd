@@ -82,12 +82,35 @@ func _override(kv: String) -> void:
 
 
 # ------------------------------------------------------------------------------------------------ lines
-## Every distinct end-of-cards state reachable this turn: board_key -> {state, line: [play]}. The empty line is included.
+## Every distinct end-of-turn state reachable this turn: board_key -> {state, line: [play]}. A line is its cards
+## (any order and targets, the empty line included) then a free tower rotation {kind: "rot", target: {rotation}}: cards
+## never read the rotation, so every order of turns and cards ends in one of these.
 func lines(s: ProtoState) -> Dictionary:
-	var out: Dictionary = {}
+	var cards: Dictionary = {}
 	var seen: Dictionary = {}
-	_dfs(s, [], out, seen)
+	_dfs(s, [], cards, seen)
+	var out: Dictionary = {}
+	for bk in cards:
+		for r in cfg.sectors:
+			var c: ProtoState = (cards[bk].state as ProtoState).copy(false)
+			c.rotation = r
+			var l: Array = (cards[bk].line as Array).duplicate()
+			l.append({"kind": "rot", "target": {"rotation": r}})
+			out[c.board_key()] = {"state": c, "line": l}
 	return out
+
+
+## Plays `line` on `s` through the rules (turns one slice at a time, the short way).
+func apply_line(s: ProtoState, line: Array) -> void:
+	for p in line:
+		if p.kind == "rot":
+			for k in cfg.sectors:
+				var d := posmod(int(p.target.rotation) - s.rotation, cfg.sectors)
+				if d == 0:
+					break
+				ProtoRules.turn_tower(s, cfg, 1 if d <= cfg.sectors / 2 else -1)
+		else:
+			ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, p.kind), p.target)
 
 
 func _dfs(s: ProtoState, line: Array, out: Dictionary, seen: Dictionary) -> void:
@@ -129,7 +152,11 @@ func resolve(s: ProtoState) -> Dictionary:
 	var alive: Array = []
 	for e in c.enemies:
 		alive.append(int(e.id))
-	return {"lost": int(ev.back().hp_lost), "after": c, "alive": alive}
+	var blocked: Array = []
+	for e in ev:
+		if e.type == "land" and bool(e.blocked):
+			blocked.append(int(e.enemy))
+	return {"lost": int(ev.back().hp_lost), "after": c, "alive": alive, "blocked": blocked}
 
 
 # ------------------------------------------------------------------------------------------------ policies
@@ -181,22 +208,19 @@ func _final(k: Dictionary) -> float:
 	return (0.0 if s.outcome == "won" else 1000.0) + float(k.lost)
 
 
-## BASELINE: turn so the most GUNs face an enemy (fewest turns on a tie), then Zap the nearest until out of energy.
+## BASELINE: turn so the most GUNs face an enemy (the nearest rotation on a tie), then Zap the nearest until out of energy.
 func baseline_turn(s: ProtoState) -> void:
-	var turn_cost := cfg.cost_of("turn")
-	var turns_avail := s.hand.count("turn") if turn_cost == 0 else mini(s.hand.count("turn"), s.energy / turn_cost)
-	var best_k := 0
-	var best_dir := 1
+	var best_r := s.rotation
 	var best_n := -1
-	for k in range(0, turns_avail + 1):
-		for dir in [1, -1]:
-			var n := _guns_on_enemies(s, posmod(s.rotation + dir * k, cfg.sectors))
-			if n > best_n:
-				best_n = n
-				best_k = k
-				best_dir = dir
-	for i in best_k:
-		ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, "turn"), {"dir": best_dir})
+	var best_d := 99
+	for r in cfg.sectors:
+		var n := _guns_on_enemies(s, r)
+		var d := mini(posmod(r - s.rotation, cfg.sectors), posmod(s.rotation - r, cfg.sectors))
+		if n > best_n or (n == best_n and d < best_d):
+			best_n = n
+			best_r = r
+			best_d = d
+	apply_line(s, [{"kind": "rot", "target": {"rotation": best_r}}])
 	while s.hand.has("zap") and s.energy >= cfg.cost_of("zap") and not s.enemies.is_empty():
 		var tgt := _nearest(s)
 		ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, "zap"), {"enemy": int(tgt.id)})
@@ -234,11 +258,12 @@ func greedy_turn(s: ProtoState) -> void:
 		if sc < best:
 			best = sc
 			best_line = ls[bk].line
-	for p in best_line:
-		ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, p.kind), p.target)
+	apply_line(s, best_line)
 
 
+## RANDOM: a random rotation, then random legal cards until none is left.
 func random_turn(s: ProtoState, rng: RandomNumberGenerator) -> void:
+	apply_line(s, [{"kind": "rot", "target": {"rotation": rng.randi_range(0, cfg.sectors - 1)}}])
 	while true:
 		var ps := ProtoRules.legal_plays(s, cfg)
 		if ps.is_empty():
@@ -307,7 +332,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			for k in s.hand:
 				drawn[k] += 1
 			for p in step.line:
-				played[p.kind] += 1
+				if played.has(p.kind):
+					played[p.kind] += 1
 			var tie := _ties(s)
 			turns += 1
 			line_counts.append(tie.lines)
@@ -343,7 +369,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 
 
 ## Near-ties of one turn: {lines, near_distinct, near_share}. A line's score is its HP lost this END TURN plus the threat
-## left; "clearly different" = a different rotation or a different set of drones alive after END TURN.
+## left; "clearly different" = a different set of drones alive after END TURN or a different set of landings blocked
+## (the tower turns for free, so a rotation alone is not a different line).
 func _ties(s: ProtoState) -> Dictionary:
 	var ls := lines(s)
 	var scored: Array = []
@@ -353,7 +380,7 @@ func _ties(s: ProtoState) -> Dictionary:
 		var r := resolve(st)
 		var sc := float(r.lost) + threat(r.after)
 		best = minf(best, sc)
-		scored.append({"score": sc, "sig": "%d|%s" % [st.rotation, str(r.alive)]})
+		scored.append({"score": sc, "sig": "%s|%s" % [str(r.alive), str(r.blocked)]})
 	var near: Dictionary = {}
 	var near_n := 0
 	for x in scored:
@@ -371,8 +398,8 @@ func trace(seed: int, beam_w: int) -> void:
 		var s: ProtoState = step.state
 		print(" turn %d hp %d rot %d hand %s enemies %s" % [s.turn, s.hp, s.rotation, str(s.hand), str(s.enemies)])
 		var c := s.copy(false)
+		apply_line(c, step.line)
 		for p in step.line:
-			ProtoRules.play(c, cfg, ProtoRules.hand_index_of(c, p.kind), p.target)
 			print("   play %s %s" % [p.kind, str(p.target)])
 		for e in ProtoRules.end_turn(c, cfg):
 			print("   ev %s" % str(e))
