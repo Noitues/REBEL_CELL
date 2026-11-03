@@ -66,6 +66,10 @@ func _override(kv: String) -> void:
 		var d: Dictionary = cfg.deck_counts.duplicate()
 		d[k.trim_prefix("deck.")] = int(v)
 		cfg.deck_counts = d
+	elif k.begins_with("card_costs."):
+		var c: Dictionary = cfg.card_costs.duplicate()
+		c[k.trim_prefix("card_costs.")] = int(v)
+		cfg.card_costs = c
 	elif k == "tower_layout":
 		cfg.tower_layout = PackedStringArray(v.split(",", true))
 	elif k == "drone_steps":
@@ -216,6 +220,23 @@ func _nearest(s: ProtoState) -> Dictionary:
 	return best
 
 
+## GREEDY: this turn's best line by HP lost now plus threat left (no knowledge of later draws; a skilled human).
+func greedy_turn(s: ProtoState) -> void:
+	var ls := lines(s)
+	var best_line: Array = []
+	var best := INF
+	var keys := ls.keys()
+	keys.sort()
+	for bk in keys:
+		var r := resolve(ls[bk].state)
+		var sc := float(r.lost) + threat(r.after)
+		if sc < best:
+			best = sc
+			best_line = ls[bk].line
+	for p in best_line:
+		ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, p.kind), p.target)
+
+
 func random_turn(s: ProtoState, rng: RandomNumberGenerator) -> void:
 	while true:
 		var ps := ProtoRules.legal_plays(s, cfg)
@@ -255,6 +276,9 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var base_wins := 0
 	var rand_wins := 0
 	var beats := 0
+	var greedy_tot := 0
+	var greedy_wins := 0
+	var greedy_beats := 0
 	var fight_turns := 0
 	var rng := RandomNumberGenerator.new()
 	for i in seeds:
@@ -269,6 +293,11 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		best_wins += int(best.won)
 		base_wins += int(base.won)
 		rand_wins += int(rnd.won)
+		var gr := play_policy(seed, greedy_turn)
+		greedy_tot += int(gr.hp_lost)
+		greedy_wins += int(gr.won)
+		if int(base.hp_lost) - int(gr.hp_lost) >= 2:
+			greedy_beats += 1
 		if int(base.hp_lost) - int(best.hp_lost) >= 2:
 			beats += 1
 		fight_turns += (best.turns as Array).size()
@@ -307,6 +336,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"best": {"win_rate": snappedf(float(best_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(best_tot) / seeds, 0.01)},
 		"baseline": {"win_rate": snappedf(float(base_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(base_tot) / seeds, 0.01)},
 		"random": {"win_rate": snappedf(float(rand_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(rand_tot) / seeds, 0.01)},
+		"greedy": {"win_rate": snappedf(float(greedy_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(greedy_tot) / seeds, 0.01),
+				"share_fights_beats_baseline_by_2": snappedf(float(greedy_beats) / seeds, 0.001)},
 	}
 
 
@@ -349,8 +380,9 @@ func trace(seed: int, beam_w: int) -> void:
 func summary(r: Dictionary) -> String:
 	return ("PROTO_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight=%.2f lines/turn(med)=%d | 2+near-distinct=%.3f "
 			+ "forced=%.3f flat=%.3f | best>base by2=%.3f | play=%s flags=%s | best win=%.3f lost=%.2f | base win=%.3f "
-			+ "lost=%.2f | rand win=%.3f lost=%.2f") % [r.seeds, r.beam, str(r.get("overrides", [])), r.get("seconds", 0.0),
+			+ "lost=%.2f | rand win=%.3f lost=%.2f | greedy win=%.3f lost=%.2f >base=%.3f") % [r.seeds, r.beam, str(r.get("overrides", [])), r.get("seconds", 0.0),
 			r.avg_turns_per_fight, r.median_lines_per_turn, r.share_turns_2plus_near_distinct, r.share_turns_forced,
 			r.share_turns_flat_90pct_near, r.share_fights_best_beats_baseline_by_2, str(r.play_rate_best),
 			str(r.play_rate_flags), r.best.win_rate, r.best.avg_hp_lost, r.baseline.win_rate, r.baseline.avg_hp_lost,
-			r.random.win_rate, r.random.avg_hp_lost]
+			r.random.win_rate, r.random.avg_hp_lost, r.greedy.win_rate, r.greedy.avg_hp_lost,
+			r.greedy.share_fights_beats_baseline_by_2]

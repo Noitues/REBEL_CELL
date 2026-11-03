@@ -10,12 +10,18 @@ const CONFIG := "res://tools/proto_combat/proto_config.tres"
 const DEFAULT_SEED := 1
 
 # Layout at 1280x720 (presentation only).
-const CENTER := Vector2(640, 296)
-const R_CORE := 36.0
-const R_TOWER := 92.0
-const R_INNER := 166.0
-const R_OUTER := 240.0
+const CENTER := Vector2(640, 290)
+const R_CORE := 30.0
+const R_TOWER := 90.0
+const R_INNER := 190.0
+const R_OUTER := 262.0
+## INNER drones stand nearer the tower than their ghosts (which stand at the ring's outer edge), so the two never meet.
+const R_INNER_DRONE := 146.0
+const R_GHOST := 177.0
+const GHOST_R := 13.0
 const ENEMY_R := 21.0
+## Shots and landings run in two lanes either side of a sector's center line (deg), so both read on one INNER drone.
+const LANE_DEG := 9.0
 const STACK_SPREAD_DEG := 13.0
 const CHIP_R := 12.0
 const CHIP_DEG := 21.0
@@ -339,15 +345,27 @@ func enemy_pos(e: Dictionary) -> Vector2:
 
 
 func _ring_r(ring: int) -> float:
-	return (R_TOWER + R_INNER) / 2.0 if ring == ProtoState.INNER else (R_INNER + R_OUTER) / 2.0
+	return R_INNER_DRONE if ring == ProtoState.INNER else (R_INNER + R_OUTER) / 2.0
 
 
-## Where the ghost of OUTER drone `id` stands after it steps in (INNER, preview), or Vector2.INF.
+## Where the ghost of OUTER drone `id` stands after it steps in (the outer edge of INNER, preview), or Vector2.INF.
+## Ghosts sharing a sector spread apart like drones.
 func ghost_pos(id: int) -> Vector2:
+	var to := -1
+	var same: Array = []
 	for ev in preview:
 		if ev.type == "step" and int(ev.enemy) == id:
-			return CENTER + Vector2.from_angle(sector_angle(int(ev.to), cfg.sectors)) * _ring_r(ProtoState.INNER)
-	return Vector2.INF
+			to = int(ev.to)
+	if to < 0:
+		return Vector2.INF
+	for ev in preview:
+		if ev.type == "step" and int(ev.to) == to:
+			same.append([-int(ev.step), int(ev.enemy)])
+	# A drone stepping clockwise arrives from the counter-clockwise side: order by step so arrows never cross.
+	same.sort()
+	var k := same.map(func(x): return x[1]).find(id)
+	var spread := 0.0 if same.size() < 2 else deg_to_rad(STACK_SPREAD_DEG) * (k - (same.size() - 1) / 2.0) * 1.6
+	return CENTER + Vector2.from_angle(sector_angle(to, cfg.sectors) + spread) * R_GHOST
 
 
 func chip_pos(e: Dictionary, dir: int) -> Vector2:
@@ -394,7 +412,7 @@ func hit(pos: Vector2, for_hand: int = -2) -> Dictionary:
 			return {"kind": "enemy", "enemy": int(e.id)}
 	for e in state.enemies:
 		var g := ghost_pos(int(e.id))
-		if g != Vector2.INF and pos.distance_to(g) <= ENEMY_R:
+		if g != Vector2.INF and pos.distance_to(g) <= GHOST_R + 2:
 			return {"kind": "ghost", "enemy": int(e.id)}
 	var r := pos.distance_to(CENTER)
 	if r <= R_CORE:
@@ -421,8 +439,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
 	_draw_rings()
 	_draw_tower()
+	_draw_preview_lines()
 	_draw_enemies()
-	_draw_preview()
+	_draw_preview_badges()
 	_draw_core()
 	_draw_turn_buttons()
 	_draw_hud()
@@ -452,8 +471,8 @@ func _draw_rings() -> void:
 	for i in cfg.sectors:
 		var a := sector_angle(i, cfg.sectors) - _half()
 		draw_line(CENTER + Vector2.from_angle(a) * R_TOWER, CENTER + Vector2.from_angle(a) * R_OUTER, C_RING_LINE, 2.0)
-	_word("INNER", CENTER + Vector2(0, -R_INNER + 12), 13, C_DIM)
-	_word("OUTER", CENTER + Vector2(0, -R_OUTER + 12), 13, C_DIM)
+	_word("INNER", CENTER + Vector2.from_angle(-PI / 3.0) * (R_INNER - 12), 12, C_DIM)
+	_word("OUTER", CENTER + Vector2.from_angle(-PI / 3.0) * (R_OUTER - 12), 12, C_DIM)
 
 
 func _slice_color(slice: int) -> Color:
@@ -514,69 +533,91 @@ func _draw_enemies() -> void:
 				_arrow_head(c + tang * 5, tang, 9, C_LIT)
 
 
-func _draw_preview() -> void:
+## Lanes either side of drone `e`'s line to the tower: -1 = the shot lane, +1 = the landing lane.
+func _lane_angle(e: Dictionary, lane: int) -> float:
+	return (enemy_pos(e) - CENTER).angle() + deg_to_rad(LANE_DEG) * lane
+
+
+func _killed() -> Dictionary:
 	var killed: Dictionary = {}
 	for ev in preview:
 		if ev.type == "fire" and bool(ev.kill):
 			killed[int(ev.enemy)] = true
-	# Ghosts and step arrows for OUTER drones.
+	return killed
+
+
+## The preview's lines, under the drones: shots (yellow), landings (red, grey when blocked), step arrows and ghosts.
+func _draw_preview_lines() -> void:
+	var killed := _killed()
 	for ev in preview:
-		if ev.type != "step":
-			continue
-		var e := state.enemy(int(ev.enemy))
+		var e := state.enemy(int(ev.get("enemy", -1)))
 		if e.is_empty():
-			continue
-		var from := enemy_pos(e)
-		var g := ghost_pos(int(ev.enemy))
-		draw_circle(g, ENEMY_R, Color(C_DRONE, 0.22))
-		_dashed_circle(g, ENEMY_R, Color(C_DRONE.lightened(0.3), 0.8))
-		var dirv := (g - from).normalized()
-		var a := from + dirv * (ENEMY_R + 2)
-		var b := g - dirv * (ENEMY_R + 4)
-		draw_line(a, b, Color(C_DRONE.lightened(0.3), 0.8), 3.0)
-		_arrow_head(b, dirv, 10, Color(C_DRONE.lightened(0.3), 0.9))
-	# Gun shots.
-	for ev in preview:
-		if ev.type != "fire":
-			continue
-		var e := state.enemy(int(ev.enemy))
-		if e.is_empty():
-			continue
-		var mid := sector_angle(int(ev.sector), cfg.sectors)
-		var src := CENTER + Vector2.from_angle(mid) * (R_TOWER + 8)
-		var dst := enemy_pos(e)
-		var dirv := (dst - src).normalized()
-		var end := dst - dirv * (ENEMY_R + 3)
-		if src.distance_to(end) > 6:
-			draw_line(src, end, C_SHOT, 3.0)
-			_arrow_head(end, dirv, 10, C_SHOT)
-		var lab := src.lerp(end, 0.5) + dirv.orthogonal() * 13
-		draw_circle(lab, 10, C_BG)
-		_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
-		if bool(ev.kill):
-			_skull(dst + Vector2(ENEMY_R - 2, -ENEMY_R + 2))
-	# Landings.
-	for ev in preview:
-		if ev.type != "land":
-			continue
-		var e := state.enemy(int(ev.enemy))
-		if e.is_empty() or killed.has(int(ev.enemy)):
 			continue
 		var p := enemy_pos(e)
-		var dst := CENTER + Vector2.from_angle((p - CENTER).angle()) * (R_TOWER + 2)
-		var src := p - (p - CENTER).normalized() * (ENEMY_R + 1)
-		var col := C_BLOCK if bool(ev.blocked) else C_HIT
-		var dirv := (dst - src).normalized()
-		draw_line(src, dst, col, 5.0)
-		if bool(ev.blocked):
-			var perp := dirv.orthogonal()
-			draw_line(dst + perp * 11, dst - perp * 11, col, 5.0)
-			_word("BLOCKED", src.lerp(dst, 0.5) + dirv.orthogonal() * 34 + Vector2(0, 4), 12, col)
-		else:
-			_arrow_head(dst, dirv, 12, col)
-			var lab := src.lerp(dst, 0.5) + dirv.orthogonal() * 20
-			draw_circle(lab, 13, C_BG)
-			_num("-%d" % int(ev.cost), lab + Vector2(0, 6), 17, col)
+		match String(ev.type):
+			"step":
+				var g := ghost_pos(int(ev.enemy))
+				var col := Color(C_DRONE.lightened(0.35), 0.85)
+				draw_circle(g, GHOST_R, Color(C_DRONE, 0.25))
+				_dashed_circle(g, GHOST_R, col)
+				var dirv := (g - p).normalized()
+				var a := p + dirv * (ENEMY_R + 1)
+				var b := g - dirv * (GHOST_R + 2)
+				if a.distance_to(b) > 4:
+					draw_line(a, b, col, 3.0)
+				_arrow_head(b, dirv, 9, col)
+			"fire":
+				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
+				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
+				draw_line(src, dst, C_SHOT, 3.0)
+				_arrow_head(dst, dst - src, 10, C_SHOT)
+			"land":
+				if killed.has(int(ev.enemy)):
+					continue
+				var col := C_BLOCK if bool(ev.blocked) else C_HIT
+				var dst := CENTER + Vector2.from_angle(_lane_angle(e, 1)) * (R_TOWER + 3)
+				var src := p + (dst - p).normalized() * (ENEMY_R + 1)
+				var dirv := (dst - src).normalized()
+				if bool(ev.blocked):
+					draw_line(src, dst, col, 5.0)
+					draw_line(dst + dirv.orthogonal() * 11, dst - dirv.orthogonal() * 11, col, 5.0)
+				else:
+					draw_line(src, dst - dirv * 8, col, 5.0)
+					_arrow_head(dst, dirv, 13, col)
+
+
+## The preview's numbers, over the drones: shot damage (yellow badge on the shot lane side), landing cost (red badge on
+## the landing lane side) or BLOCKED, and a skull on a drone the guns kill.
+func _draw_preview_badges() -> void:
+	var killed := _killed()
+	for ev in preview:
+		var e := state.enemy(int(ev.get("enemy", -1)))
+		if e.is_empty():
+			continue
+		var p := enemy_pos(e)
+		var out := (p - CENTER).normalized()
+		match String(ev.type):
+			"fire":
+				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
+				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
+				var lab := src.lerp(dst, 0.5) - out.orthogonal() * 24
+				draw_circle(lab, 11, C_BG)
+				draw_arc(lab, 11, 0, TAU, 20, C_SHOT, 2.0)
+				_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
+				if bool(ev.kill):
+					_skull(p + out * (ENEMY_R + 14))
+			"land":
+				if killed.has(int(ev.enemy)):
+					continue
+				var dst := CENTER + Vector2.from_angle(_lane_angle(e, 1)) * (R_TOWER + 3)
+				var src := p + (dst - p).normalized() * (ENEMY_R + 1)
+				var lab := src.lerp(dst, 0.5) + out.orthogonal() * 26
+				if bool(ev.blocked):
+					_word("BLOCKED", lab + out.orthogonal() * 18 + Vector2(0, 4), 12, C_BLOCK)
+				else:
+					draw_circle(lab, 13, C_BG)
+					draw_arc(lab, 13, 0, TAU, 20, C_HIT, 2.0)
+					_num("-%d" % int(ev.cost), lab + Vector2(0, 6), 16, C_HIT)
 
 
 func _draw_core() -> void:
@@ -628,7 +669,7 @@ func _draw_hud() -> void:
 	for i in state.waves.size():
 		var c := Vector2(24 + 12 + i * 22, 108)
 		draw_circle(c, 7, C_DRONE if i >= state.next_wave else C_DIM.darkened(0.4))
-	_word("waves to come: %d" % waves_left, Vector2(110 + state.waves.size() * 8, 113), 13, C_DIM)
+	_word("waves to come: %d" % waves_left, Vector2(36 + state.waves.size() * 22 + 64, 113), 13, C_DIM)
 	# Energy pips left of the cards.
 	for i in cfg.energy_per_turn:
 		var c := Vector2(60, CARD_TOP + 30 + i * 32)
