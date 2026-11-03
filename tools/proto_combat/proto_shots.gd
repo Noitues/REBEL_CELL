@@ -79,6 +79,10 @@ static func truth(s: ProtoState, cfg: ProtoConfig) -> Dictionary:
 						tower[int(e.slice)].kind, "blocked": e.blocked, "hp_cost": e.cost})
 			"step":
 				ghosts.append({"drone": e.enemy, "from_outer_sector": e.from, "to_inner_sector": e.to, "step": e.step})
+	var drones: Array = []
+	for d in s.enemies:
+		drones.append({"id": d.id, "ring": "INNER" if int(d.ring) == ProtoState.INNER else "OUTER", "sector": d.sector,
+				"hp": d.hp, "step": d.step})
 	var idle: Array = []
 	for slice in cfg.sectors:
 		if cfg.tower_layout[slice] == ProtoRules.GUN and not guns.any(func(g): return int(g.slice) == slice):
@@ -86,7 +90,7 @@ static func truth(s: ProtoState, cfg: ProtoConfig) -> Dictionary:
 	return {
 		"seed": s.seed, "turn": s.turn, "hp": s.hp, "rotation": s.rotation,
 		"sector_note": "sector 0 is at the top, numbers run clockwise",
-		"tower": tower, "drones": s.enemies, "hand": s.hand, "energy": s.energy,
+		"tower": tower, "drones": drones, "hand": s.hand, "energy": s.energy,
 		"cards_played_this_turn": s.undo_stack.size(),
 		"guns": guns, "guns_with_no_target": idle, "landings": lands, "ghosts": ghosts,
 		"hp_lost_this_end_turn": int(ev.back().hp_lost),
