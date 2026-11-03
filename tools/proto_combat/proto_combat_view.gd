@@ -1,0 +1,849 @@
+class_name ProtoCombatView
+extends Control
+## Combat prototype P1 screen (docs/design/proto/COMBAT_PROTO.md): one Control that draws the board with flat shapes and
+## reads the pointer itself. Every input (mouse, keys, ProtoMoves) goes through `act`, the one path per action.
+## Flags (after "--"): --seed=N, --no-words (hide every word; digits stay), --shots=DIR (capture the read-test set, quit).
+
+signal acted(action: Dictionary)
+
+const CONFIG := "res://tools/proto_combat/proto_config.tres"
+const DEFAULT_SEED := 1
+
+# Layout at 1280x720 (presentation only).
+const CENTER := Vector2(640, 296)
+const R_CORE := 36.0
+const R_TOWER := 92.0
+const R_INNER := 166.0
+const R_OUTER := 240.0
+const ENEMY_R := 21.0
+const STACK_SPREAD_DEG := 13.0
+const CHIP_R := 12.0
+const CHIP_DEG := 21.0
+const ARROW_BTN_OFFSET := 318.0
+const ARROW_BTN_R := 36.0
+const CARD_SIZE := Vector2(138, 146)
+const CARD_GAP := 16.0
+const CARD_TOP := 562.0
+const END_RECT := Rect2(1092, 600, 168, 90)
+const UNDO_RECT := Rect2(1092, 20, 168, 44)
+const RESTART_RECT := Rect2(1092, 74, 168, 44)
+const NEWSEED_RECT := Rect2(1092, 128, 168, 44)
+## Pointer travel before a press on a card becomes a drag (px), and tower angle before a press becomes a turn (deg).
+const DRAG_START_PX := 10.0
+const TOWER_CLICK_DEG := 12.0
+
+const C_BG := Color("101318")
+const C_RING := Color("1b2230")
+const C_RING_LINE := Color("2c3648")
+const C_GUN := Color("f0a030")
+const C_SHIELD := Color("3d8bff")
+const C_BLANK := Color("3a3f4a")
+const C_DRONE := Color("d94a6a")
+const C_SHOT := Color("ffd54a")
+const C_HIT := Color("ff4040")
+const C_BLOCK := Color("9aa3b2")
+const C_LIT := Color("50f0d0")
+const C_TEXT := Color("e8ecf2")
+const C_DIM := Color("6b7383")
+const C_CARD := Color("232a38")
+
+var cfg: ProtoConfig
+var state: ProtoState
+var seed: int = DEFAULT_SEED
+var no_words: bool = false
+## The selected hand index (-1 = none).
+var selected: int = -1
+## The END TURN preview (ProtoRules.preview of the board as it stands).
+var preview: Array = []
+## HP lost by the last END TURN (shown beside HP until the next card).
+var last_lost: int = -1
+var _hover_pos := Vector2(-1, -1)
+## {kind: "tower", last_angle, net, stack: Array[int]} or {kind: "card", hand, start, moved} or {}.
+var _drag: Dictionary = {}
+var _note: String = ""
+var _font: Font
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	_font = ThemeDB.fallback_font
+	cfg = load(CONFIG) as ProtoConfig
+	var shots := ""
+	for a in OS.get_cmdline_user_args():
+		var s := String(a)
+		if s == "--no-words":
+			no_words = true
+		elif s.begins_with("--seed="):
+			seed = int(s.trim_prefix("--seed="))
+		elif s.begins_with("--shots="):
+			shots = s.trim_prefix("--shots=")
+	start(seed)
+	grab_focus()
+	if shots != "":
+		ProtoShots.capture.call_deferred(self, shots)
+
+
+## Starts the fight of `seed_value` (Restart = the same seed again).
+func start(seed_value: int) -> void:
+	seed = seed_value
+	state = ProtoRules.fight_from_seed(cfg, seed)
+	selected = -1
+	_drag = {}
+	last_lost = -1
+	_note = ""
+	_refresh()
+
+
+func _refresh() -> void:
+	preview = ProtoRules.preview(state, cfg)
+	if selected >= state.hand.size():
+		selected = -1
+	queue_redraw()
+
+
+# ------------------------------------------------------------------------------------------------ the one input path
+## Does one action and returns "" or why it did nothing. {do: "select", hand} / {do: "cancel"} /
+## {do: "play", hand, target} / {do: "turn", dir} / {do: "end"} / {do: "undo"} / {do: "restart"} / {do: "new_seed"}.
+func act(a: Dictionary) -> String:
+	var why := ""
+	match String(a.get("do", "")):
+		"select":
+			var i := int(a.hand)
+			if i == selected:
+				selected = -1
+			else:
+				why = ProtoRules.why_not(state, cfg, i)
+				if why == "":
+					selected = i
+		"cancel":
+			selected = -1
+			_drag = {}
+		"play":
+			why = ProtoRules.play(state, cfg, int(a.hand), a.target)
+			if why == "":
+				selected = -1
+				last_lost = -1
+		"turn":
+			var i := selected if selected >= 0 and selected < state.hand.size() and state.hand[selected] == "turn" \
+					else ProtoRules.hand_index_of(state, "turn")
+			if i < 0:
+				why = "No Turn card in hand"
+			else:
+				why = ProtoRules.play(state, cfg, i, {"dir": int(a.dir)})
+				if why == "":
+					selected = -1
+					last_lost = -1
+		"end":
+			if state.outcome != "":
+				why = "The fight is over"
+			else:
+				var ev := ProtoRules.end_turn(state, cfg)
+				last_lost = int(ev.back().hp_lost)
+				selected = -1
+		"undo":
+			if not ProtoRules.undo(state):
+				why = "Nothing to undo this turn"
+			else:
+				selected = -1
+		"restart":
+			start(seed)
+		"new_seed":
+			start(seed + 1)
+		_:
+			why = "Unknown action"
+	_note = why
+	_refresh()
+	acted.emit(a)
+	return why
+
+
+# ------------------------------------------------------------------------------------------------ pointer and keys
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_hover_pos = event.position
+		_on_motion(event.position)
+		queue_redraw()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		act({"do": "cancel"})
+		accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_hover_pos = event.position
+		if event.pressed:
+			_on_press(event.position)
+		else:
+			_on_release(event.position)
+		accept_event()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo:
+		return
+	match k.keycode:
+		KEY_1, KEY_2, KEY_3, KEY_4:
+			act({"do": "select", "hand": k.keycode - KEY_1})
+		KEY_SPACE:
+			act({"do": "end"})
+		KEY_Z:
+			act({"do": "undo"})
+		KEY_R:
+			act({"do": "restart"})
+		KEY_ESCAPE:
+			act({"do": "cancel"})
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+func _on_press(pos: Vector2) -> void:
+	var h := hit(pos)
+	match String(h.get("kind", "")):
+		"card":
+			_drag = {"kind": "card", "hand": int(h.hand), "start": pos, "moved": false}
+		"slice":
+			_drag = {"kind": "tower", "last_angle": _angle_of(pos), "net": 0.0, "stack": [], "slice": int(h.slice)}
+		_:
+			_drag = {}
+			_click(h)
+
+
+func _on_motion(pos: Vector2) -> void:
+	if _drag.is_empty():
+		return
+	if _drag.kind == "card":
+		if not _drag.moved and pos.distance_to(_drag.start) >= DRAG_START_PX:
+			_drag.moved = true
+			if ProtoRules.why_not(state, cfg, int(_drag.hand)) != "":
+				_note = ProtoRules.why_not(state, cfg, int(_drag.hand))
+				_drag = {}
+				return
+			selected = int(_drag.hand)
+		return
+	# Tower drag: every 60 deg of travel (rounded) is one Turn card; travelling back takes it back.
+	var a := _angle_of(pos)
+	_drag.net = float(_drag.net) + rad_to_deg(wrapf(a - float(_drag.last_angle), -PI, PI))
+	_drag.last_angle = a
+	var step_deg := 360.0 / cfg.sectors
+	var want := roundi(float(_drag.net) / step_deg)
+	var stack: Array = _drag.stack
+	for guard in cfg.sectors * 2:
+		var dir := signi(want - _stack_net(stack))
+		if dir == 0:
+			break
+		if not stack.is_empty() and int(stack.back()) == -dir:
+			act({"do": "undo"})
+			stack.pop_back()
+		elif act({"do": "turn", "dir": dir}) == "":
+			stack.append(dir)
+		else:
+			break
+
+
+func _stack_net(stack: Array) -> int:
+	var n := 0
+	for d in stack:
+		n += int(d)
+	return n
+
+
+func _on_release(pos: Vector2) -> void:
+	var d := _drag
+	_drag = {}
+	if d.is_empty():
+		return
+	if d.kind == "card":
+		if not d.moved:
+			act({"do": "select", "hand": int(d.hand)})
+			return
+		var t := _target_at(int(d.hand), pos)
+		if t.is_empty():
+			act({"do": "cancel"})
+		else:
+			act({"do": "play", "hand": int(d.hand), "target": t})
+		return
+	# A tower press that did not turn is a click on its slice.
+	if (d.stack as Array).is_empty() and absf(float(d.net)) < TOWER_CLICK_DEG:
+		_click({"kind": "slice", "slice": int(d.slice)})
+	queue_redraw()
+
+
+## A click on hit `h` (not a card, not a tower drag).
+func _click(h: Dictionary) -> void:
+	match String(h.get("kind", "")):
+		"turn_btn":
+			act({"do": "turn", "dir": int(h.dir)})
+		"end":
+			act({"do": "end"})
+		"undo":
+			act({"do": "undo"})
+		"restart":
+			act({"do": "restart"})
+		"new_seed":
+			act({"do": "new_seed"})
+		_:
+			if selected >= 0:
+				var t := _target_of_hit(selected, h)
+				if not t.is_empty():
+					act({"do": "play", "hand": selected, "target": t})
+				elif h.is_empty():
+					act({"do": "cancel"})
+
+
+## The target card `hand` would take at `pos` ({} = none).
+func _target_at(hand: int, pos: Vector2) -> Dictionary:
+	return _target_of_hit(hand, hit(pos, hand))
+
+
+func _target_of_hit(hand: int, h: Dictionary) -> Dictionary:
+	if hand < 0 or hand >= state.hand.size():
+		return {}
+	var kind: String = state.hand[hand]
+	var t: Dictionary = {}
+	match String(h.get("kind", "")):
+		"enemy":
+			if kind == "zap":
+				t = {"enemy": int(h.enemy)}
+		"chip":
+			if kind == "shove":
+				t = {"enemy": int(h.enemy), "dir": int(h.dir)}
+		"slice":
+			if kind == "brace":
+				t = {"slice": int(h.slice)}
+		"turn_btn":
+			if kind == "turn":
+				t = {"dir": int(h.dir)}
+	return t if ProtoRules.targets_for(state, cfg, kind).has(t) else {}
+
+
+# ------------------------------------------------------------------------------------------------ geometry and hit tests
+## Screen angle (radians) of sector `sector`'s center; sector 0 is at the top, numbers run clockwise.
+static func sector_angle(sector: float, n: int) -> float:
+	return -PI / 2.0 + TAU * sector / n
+
+
+func _angle_of(pos: Vector2) -> float:
+	return (pos - CENTER).angle()
+
+
+## Where enemy `e` stands on screen (stacked drones in one sector spread apart).
+func enemy_pos(e: Dictionary) -> Vector2:
+	var same: Array = []
+	for o in state.enemies:
+		if int(o.ring) == int(e.ring) and int(o.sector) == int(e.sector):
+			same.append(int(o.id))
+	var k := same.find(int(e.id))
+	var spread := 0.0 if same.size() < 2 else deg_to_rad(STACK_SPREAD_DEG) * (k - (same.size() - 1) / 2.0) * 2.0
+	return CENTER + Vector2.from_angle(sector_angle(int(e.sector), cfg.sectors) + spread) * _ring_r(int(e.ring))
+
+
+func _ring_r(ring: int) -> float:
+	return (R_TOWER + R_INNER) / 2.0 if ring == ProtoState.INNER else (R_INNER + R_OUTER) / 2.0
+
+
+## Where the ghost of OUTER drone `id` stands after it steps in (INNER, preview), or Vector2.INF.
+func ghost_pos(id: int) -> Vector2:
+	for ev in preview:
+		if ev.type == "step" and int(ev.enemy) == id:
+			return CENTER + Vector2.from_angle(sector_angle(int(ev.to), cfg.sectors)) * _ring_r(ProtoState.INNER)
+	return Vector2.INF
+
+
+func chip_pos(e: Dictionary, dir: int) -> Vector2:
+	var base := enemy_pos(e)
+	var a := (base - CENTER).angle() + deg_to_rad(CHIP_DEG) * dir
+	return CENTER + Vector2.from_angle(a) * _ring_r(int(e.ring))
+
+
+func card_rect(i: int) -> Rect2:
+	var n := maxi(state.hand.size(), 1)
+	var w := n * CARD_SIZE.x + (n - 1) * CARD_GAP
+	return Rect2(Vector2(640 - w / 2.0 + i * (CARD_SIZE.x + CARD_GAP), CARD_TOP), CARD_SIZE)
+
+
+func turn_btn_pos(dir: int) -> Vector2:
+	return CENTER + Vector2(ARROW_BTN_OFFSET * dir, 0)
+
+
+## What is under `pos`: {kind: card|turn_btn|end|undo|restart|new_seed|chip|enemy|ghost|slice|core, ...} or {}.
+## `for_hand` >= 0 asks as if that card were selected (shove chips show).
+func hit(pos: Vector2, for_hand: int = -2) -> Dictionary:
+	var sel := selected if for_hand == -2 else for_hand
+	if END_RECT.has_point(pos):
+		return {"kind": "end"}
+	if UNDO_RECT.has_point(pos):
+		return {"kind": "undo"}
+	if RESTART_RECT.has_point(pos):
+		return {"kind": "restart"}
+	if NEWSEED_RECT.has_point(pos):
+		return {"kind": "new_seed"}
+	for i in state.hand.size():
+		if card_rect(i).has_point(pos):
+			return {"kind": "card", "hand": i}
+	for dir in [-1, 1]:
+		if pos.distance_to(turn_btn_pos(dir)) <= ARROW_BTN_R:
+			return {"kind": "turn_btn", "dir": dir}
+	if sel >= 0 and sel < state.hand.size() and state.hand[sel] == "shove":
+		for e in state.enemies:
+			for dir in [-1, 1]:
+				if pos.distance_to(chip_pos(e, dir)) <= CHIP_R + 3:
+					return {"kind": "chip", "enemy": int(e.id), "dir": dir}
+	for e in state.enemies:
+		if pos.distance_to(enemy_pos(e)) <= ENEMY_R + 2:
+			return {"kind": "enemy", "enemy": int(e.id)}
+	for e in state.enemies:
+		var g := ghost_pos(int(e.id))
+		if g != Vector2.INF and pos.distance_to(g) <= ENEMY_R:
+			return {"kind": "ghost", "enemy": int(e.id)}
+	var r := pos.distance_to(CENTER)
+	if r <= R_CORE:
+		return {"kind": "core"}
+	if r <= R_TOWER + 4:
+		var sector := posmod(roundi((_angle_of(pos) + PI / 2.0) / (TAU / cfg.sectors)), cfg.sectors)
+		return {"kind": "slice", "slice": ProtoRules.facing_slice(state, cfg, sector)}
+	return {}
+
+
+## Every lit target of the selected card (for drawing): [{kind, ...hit fields}].
+func lit_targets() -> Array:
+	var out: Array = []
+	var hand := int(_drag.hand) if not _drag.is_empty() and _drag.kind == "card" and _drag.moved else selected
+	if hand < 0 or hand >= state.hand.size():
+		return out
+	for t in ProtoRules.targets_for(state, cfg, state.hand[hand]):
+		out.append(t)
+	return out
+
+
+# ------------------------------------------------------------------------------------------------ drawing
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
+	_draw_rings()
+	_draw_tower()
+	_draw_enemies()
+	_draw_preview()
+	_draw_core()
+	_draw_turn_buttons()
+	_draw_hud()
+	_draw_cards()
+	_draw_outcome()
+	_draw_tooltip()
+
+
+func _wedge(r0: float, r1: float, a0: float, a1: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	var seg := 16
+	for i in seg + 1:
+		pts.append(CENTER + Vector2.from_angle(lerpf(a0, a1, float(i) / seg)) * r1)
+	for i in range(seg, -1, -1):
+		pts.append(CENTER + Vector2.from_angle(lerpf(a0, a1, float(i) / seg)) * r0)
+	draw_colored_polygon(pts, col)
+
+
+func _half() -> float:
+	return PI / cfg.sectors
+
+
+func _draw_rings() -> void:
+	draw_circle(CENTER, R_OUTER, C_RING)
+	draw_arc(CENTER, R_OUTER, 0, TAU, 96, C_RING_LINE, 2.0)
+	draw_arc(CENTER, R_INNER, 0, TAU, 96, C_RING_LINE, 2.0)
+	for i in cfg.sectors:
+		var a := sector_angle(i, cfg.sectors) - _half()
+		draw_line(CENTER + Vector2.from_angle(a) * R_TOWER, CENTER + Vector2.from_angle(a) * R_OUTER, C_RING_LINE, 2.0)
+	_word("INNER", CENTER + Vector2(0, -R_INNER + 12), 13, C_DIM)
+	_word("OUTER", CENTER + Vector2(0, -R_OUTER + 12), 13, C_DIM)
+
+
+func _slice_color(slice: int) -> Color:
+	match cfg.tower_layout[slice]:
+		ProtoRules.GUN:
+			return C_GUN
+		ProtoRules.SHIELD:
+			return C_SHIELD
+	return C_BLANK
+
+
+func _draw_tower() -> void:
+	var lit := lit_targets()
+	for slice in cfg.sectors:
+		var sector := ProtoRules.slice_sector(state, cfg, slice)
+		var mid := sector_angle(sector, cfg.sectors)
+		var a0 := mid - _half() + 0.03
+		var a1 := mid + _half() - 0.03
+		_wedge(R_CORE + 4, R_TOWER, a0, a1, _slice_color(slice).darkened(0.25))
+		var kind: String = cfg.tower_layout[slice]
+		var p := CENTER + Vector2.from_angle(mid) * ((R_CORE + R_TOWER) / 2.0 + 4)
+		if kind == ProtoRules.GUN:
+			# Barrel pointing out.
+			var tip := CENTER + Vector2.from_angle(mid) * (R_TOWER + 6)
+			draw_line(p, tip, C_GUN.lightened(0.3), 7.0)
+			draw_circle(p, 9, C_GUN.lightened(0.2))
+		elif kind == ProtoRules.SHIELD:
+			draw_arc(CENTER, R_TOWER - 6, mid - _half() + 0.12, mid + _half() - 0.12, 20, C_SHIELD.lightened(0.4), 7.0)
+		if bool(state.braced[slice]):
+			draw_arc(CENTER, R_TOWER - 6, mid - _half() + 0.12, mid + _half() - 0.12, 20, C_LIT, 5.0)
+			draw_arc(CENTER, R_TOWER + 3, mid - _half() + 0.05, mid + _half() - 0.05, 20, C_LIT, 3.0)
+		if lit.has({"slice": slice}):
+			draw_arc(CENTER, R_TOWER + 1, a0, a1, 20, C_LIT, 4.0)
+		var label := "GUN" if kind == ProtoRules.GUN else ("SHIELD" if kind == ProtoRules.SHIELD else "")
+		_word(label, CENTER + Vector2.from_angle(mid) * ((R_CORE + R_TOWER) / 2.0 - 14), 11, C_TEXT)
+
+
+func _draw_enemies() -> void:
+	var lit := lit_targets()
+	for e in state.enemies:
+		var p := enemy_pos(e)
+		draw_circle(p, ENEMY_R, C_DRONE)
+		draw_arc(p, ENEMY_R, 0, TAU, 32, C_DRONE.lightened(0.4), 2.0)
+		# HP pips across the top, then the number.
+		var mx := cfg.drone_hp
+		for i in mx:
+			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - 7)
+			draw_circle(px, 3.5, C_TEXT if i < int(e.hp) else C_DIM.darkened(0.3))
+		_num(str(int(e.hp)), p + Vector2(0, 6), 18, C_TEXT)
+		if lit.has({"enemy": int(e.id)}):
+			draw_arc(p, ENEMY_R + 5, 0, TAU, 32, C_LIT, 3.0)
+		if lit.has({"enemy": int(e.id), "dir": -1}):
+			for dir in [-1, 1]:
+				var c := chip_pos(e, dir)
+				draw_circle(c, CHIP_R, C_LIT.darkened(0.5))
+				draw_arc(c, CHIP_R, 0, TAU, 24, C_LIT, 2.0)
+				var tang := Vector2.from_angle((c - CENTER).angle() + PI / 2.0 * dir)
+				_arrow_head(c + tang * 5, tang, 9, C_LIT)
+
+
+func _draw_preview() -> void:
+	var killed: Dictionary = {}
+	for ev in preview:
+		if ev.type == "fire" and bool(ev.kill):
+			killed[int(ev.enemy)] = true
+	# Ghosts and step arrows for OUTER drones.
+	for ev in preview:
+		if ev.type != "step":
+			continue
+		var e := state.enemy(int(ev.enemy))
+		if e.is_empty():
+			continue
+		var from := enemy_pos(e)
+		var g := ghost_pos(int(ev.enemy))
+		draw_circle(g, ENEMY_R, Color(C_DRONE, 0.22))
+		_dashed_circle(g, ENEMY_R, Color(C_DRONE.lightened(0.3), 0.8))
+		var dirv := (g - from).normalized()
+		var a := from + dirv * (ENEMY_R + 2)
+		var b := g - dirv * (ENEMY_R + 4)
+		draw_line(a, b, Color(C_DRONE.lightened(0.3), 0.8), 3.0)
+		_arrow_head(b, dirv, 10, Color(C_DRONE.lightened(0.3), 0.9))
+	# Gun shots.
+	for ev in preview:
+		if ev.type != "fire":
+			continue
+		var e := state.enemy(int(ev.enemy))
+		if e.is_empty():
+			continue
+		var mid := sector_angle(int(ev.sector), cfg.sectors)
+		var src := CENTER + Vector2.from_angle(mid) * (R_TOWER + 8)
+		var dst := enemy_pos(e)
+		var dirv := (dst - src).normalized()
+		var end := dst - dirv * (ENEMY_R + 3)
+		if src.distance_to(end) > 6:
+			draw_line(src, end, C_SHOT, 3.0)
+			_arrow_head(end, dirv, 10, C_SHOT)
+		var lab := src.lerp(end, 0.5) + dirv.orthogonal() * 13
+		draw_circle(lab, 10, C_BG)
+		_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
+		if bool(ev.kill):
+			_skull(dst + Vector2(ENEMY_R - 2, -ENEMY_R + 2))
+	# Landings.
+	for ev in preview:
+		if ev.type != "land":
+			continue
+		var e := state.enemy(int(ev.enemy))
+		if e.is_empty() or killed.has(int(ev.enemy)):
+			continue
+		var p := enemy_pos(e)
+		var dst := CENTER + Vector2.from_angle((p - CENTER).angle()) * (R_TOWER + 2)
+		var src := p - (p - CENTER).normalized() * (ENEMY_R + 1)
+		var col := C_BLOCK if bool(ev.blocked) else C_HIT
+		var dirv := (dst - src).normalized()
+		draw_line(src, dst, col, 5.0)
+		if bool(ev.blocked):
+			var perp := dirv.orthogonal()
+			draw_line(dst + perp * 11, dst - perp * 11, col, 5.0)
+			_word("BLOCKED", src.lerp(dst, 0.5) + dirv.orthogonal() * 34 + Vector2(0, 4), 12, col)
+		else:
+			_arrow_head(dst, dirv, 12, col)
+			var lab := src.lerp(dst, 0.5) + dirv.orthogonal() * 20
+			draw_circle(lab, 13, C_BG)
+			_num("-%d" % int(ev.cost), lab + Vector2(0, 6), 17, col)
+
+
+func _draw_core() -> void:
+	var lost := int(preview.back().hp_lost) if not preview.is_empty() else 0
+	draw_circle(CENTER, R_CORE, Color("0b0d12"))
+	draw_arc(CENTER, R_CORE, 0, TAU, 48, C_HIT if lost > 0 else C_DIM, 3.0)
+	_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 34, C_HIT if lost > 0 else C_TEXT)
+
+
+func _draw_turn_buttons() -> void:
+	var has_turn := state.hand.has("turn") and state.energy >= cfg.cost_of("turn") and state.outcome == ""
+	var lit := lit_targets()
+	for dir in [-1, 1]:
+		var p := turn_btn_pos(dir)
+		var col := C_LIT if lit.has({"dir": dir}) else (C_TEXT if has_turn else C_DIM)
+		draw_circle(p, ARROW_BTN_R, C_CARD)
+		draw_arc(p, ARROW_BTN_R, 0, TAU, 40, col, 3.0)
+		# A curved arrow: counter-clockwise on the left button, clockwise on the right.
+		var a0 := -PI * 0.75
+		var a1 := PI * 0.25
+		var r := ARROW_BTN_R * 0.55
+		draw_arc(p, r, a0, a1, 24, col, 4.0)
+		var end_a := a1 if dir == 1 else a0
+		var tip := p + Vector2.from_angle(end_a) * r
+		var tang := Vector2.from_angle(end_a + PI / 2.0 * dir)
+		_arrow_head(tip + tang * 4, tang, 10, col)
+
+
+func _button(r: Rect2, label: String, on: bool) -> void:
+	draw_rect(r, C_CARD)
+	draw_rect(r, C_TEXT if on else C_DIM, false, 2.0)
+	_word(label, r.get_center() + Vector2(0, 6), 17, C_TEXT if on else C_DIM)
+
+
+func _draw_hud() -> void:
+	# HP bar top left.
+	var bar := Rect2(24, 24, 260, 26)
+	draw_rect(bar, C_CARD)
+	var frac := clampf(float(state.hp) / cfg.start_hp, 0.0, 1.0)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color("3fbf6f"))
+	draw_rect(bar, C_TEXT, false, 2.0)
+	_num("%d / %d" % [maxi(state.hp, 0), cfg.start_hp], bar.get_center() + Vector2(0, 7), 18, C_TEXT)
+	_word("HP", Vector2(bar.end.x + 22, bar.get_center().y + 7), 18, C_TEXT)
+	if last_lost > 0:
+		_num("-%d" % last_lost, Vector2(bar.end.x + 64, bar.get_center().y + 7), 18, C_HIT)
+	# Turn and waves.
+	var waves_left := state.waves.size() - state.next_wave
+	_word("Turn %d" % state.turn, Vector2(70, 82), 16, C_DIM)
+	for i in state.waves.size():
+		var c := Vector2(24 + 12 + i * 22, 108)
+		draw_circle(c, 7, C_DRONE if i >= state.next_wave else C_DIM.darkened(0.4))
+	_word("waves to come: %d" % waves_left, Vector2(110 + state.waves.size() * 8, 113), 13, C_DIM)
+	# Energy pips left of the cards.
+	for i in cfg.energy_per_turn:
+		var c := Vector2(60, CARD_TOP + 30 + i * 32)
+		draw_circle(c, 12, Color("ffe066") if i < state.energy else C_CARD)
+		draw_arc(c, 12, 0, TAU, 24, Color("ffe066"), 2.0)
+	_word("energy", Vector2(60, CARD_TOP + 14), 13, C_DIM)
+	_num("%d | %d" % [state.draw_pile.size(), state.discard.size()], Vector2(150, CARD_TOP + 140), 13, C_DIM)
+	_word("deck | discard", Vector2(150, CARD_TOP + 122), 12, C_DIM)
+	# Buttons.
+	_button(UNDO_RECT, "Undo (Z)", not state.undo_stack.is_empty())
+	_button(RESTART_RECT, "Restart (R)", true)
+	_button(NEWSEED_RECT, "New seed", true)
+	var can_end := state.outcome == ""
+	draw_rect(END_RECT, Color("3a1f24") if can_end else C_CARD)
+	draw_rect(END_RECT, C_HIT if can_end else C_DIM, false, 3.0)
+	_word("END TURN", END_RECT.get_center() + Vector2(0, 2), 22, C_TEXT)
+	_word("(Space)", END_RECT.get_center() + Vector2(0, 26), 13, C_DIM)
+	if no_words:
+		_end_glyph(END_RECT.get_center())
+	_num("seed %d" % seed, Vector2(1176, 196), 13, C_DIM)
+	if _note != "":
+		_word(_note, Vector2(640, CARD_TOP - 14), 15, Color("ffb070"))
+
+
+func _end_glyph(c: Vector2) -> void:
+	# A play triangle so the END TURN button reads without words.
+	var pts := PackedVector2Array([c + Vector2(-12, -16), c + Vector2(-12, 16), c + Vector2(16, 0)])
+	draw_colored_polygon(pts, C_TEXT)
+
+
+const CARD_TEXT := {
+	"turn": ["Turn", "Turn the tower one slice left or right"],
+	"zap": ["Zap", "2 damage to one drone"],
+	"shove": ["Shove", "Move a drone one sector; into another, both take 1"],
+	"brace": ["Brace", "The slice you pick blocks like a SHIELD this turn"],
+}
+
+
+func _draw_cards() -> void:
+	for i in state.hand.size():
+		var r := card_rect(i)
+		var kind: String = state.hand[i]
+		var dragging: bool = not _drag.is_empty() and _drag.kind == "card" and _drag.moved and int(_drag.hand) == i
+		if dragging:
+			r.position = _hover_pos - r.size / 2.0
+		elif i == selected:
+			r.position.y -= 14
+		var ok := ProtoRules.why_not(state, cfg, i) == ""
+		draw_rect(r, C_CARD if ok else C_CARD.darkened(0.4))
+		draw_rect(r, C_LIT if i == selected or dragging else (C_TEXT if ok else C_DIM), false, 3.0 if i == selected else 2.0)
+		_card_icon(kind, r.position + Vector2(r.size.x / 2.0, 62), ok)
+		_word(String(CARD_TEXT[kind][0]), r.position + Vector2(r.size.x / 2.0, 26), 20, C_TEXT if ok else C_DIM)
+		# Cost pip and the hotkey.
+		draw_circle(r.position + Vector2(18, 18), 11, Color("ffe066"))
+		_num(str(cfg.cost_of(kind)), r.position + Vector2(18, 24), 15, C_BG)
+		_num(str(i + 1), r.position + Vector2(r.size.x - 14, r.size.y - 10), 13, C_DIM)
+		_word_wrapped(String(CARD_TEXT[kind][1]), Rect2(r.position + Vector2(8, 96), Vector2(r.size.x - 16, 40)), 12,
+				C_DIM if not ok else C_TEXT)
+
+
+func _card_icon(kind: String, c: Vector2, ok: bool) -> void:
+	var col := C_TEXT if ok else C_DIM
+	match kind:
+		"turn":
+			draw_arc(c, 16, -PI * 0.9, PI * 0.4, 24, col, 4.0)
+			_arrow_head(c + Vector2.from_angle(PI * 0.4) * 16, Vector2.from_angle(PI * 0.9), 9, col)
+		"zap":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(4, -20), c + Vector2(-10, 3), c + Vector2(0, 3),
+					c + Vector2(-4, 20), c + Vector2(10, -3), c + Vector2(0, -3)]), Color("ffe066") if ok else col)
+		"shove":
+			draw_line(c + Vector2(-18, 0), c + Vector2(12, 0), col, 4.0)
+			_arrow_head(c + Vector2(16, 0), Vector2.RIGHT, 10, col)
+			draw_circle(c + Vector2(-20, 0), 6, C_DRONE)
+		"brace":
+			draw_arc(c + Vector2(0, 10), 20, -PI * 0.85, -PI * 0.15, 20, C_LIT if ok else col, 6.0)
+
+
+func _draw_outcome() -> void:
+	if state.outcome == "":
+		return
+	var won := state.outcome == "won"
+	draw_rect(Rect2(CENTER.x - 210, CENTER.y - 40, 420, 80), Color(0, 0, 0, 0.75))
+	_word("WON" if won else "LOST", CENTER + Vector2(0, 8), 34, Color("3fbf6f") if won else C_HIT)
+	_word("R restarts, New seed for another", CENTER + Vector2(0, 32), 14, C_TEXT)
+
+
+func _draw_tooltip() -> void:
+	if not _drag.is_empty() or _hover_pos.x < 0:
+		return
+	var text := tooltip_at(_hover_pos)
+	if text == "":
+		return
+	var w := minf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16, 420)
+	var p := _hover_pos + Vector2(16, 16)
+	p.x = minf(p.x, size.x - w - 4)
+	p.y = minf(p.y, size.y - 34)
+	draw_rect(Rect2(p, Vector2(w, 26)), Color(0, 0, 0, 0.85))
+	draw_string(_font, p + Vector2(8, 18), text, HORIZONTAL_ALIGNMENT_LEFT, w - 12, 15, C_TEXT)
+
+
+## The hover text at `pos` ("" = none): names the thing and gives its numbers.
+func tooltip_at(pos: Vector2) -> String:
+	var h := hit(pos)
+	match String(h.get("kind", "")):
+		"card":
+			var kind: String = state.hand[int(h.hand)]
+			var why := ProtoRules.why_not(state, cfg, int(h.hand))
+			return "%s, %d energy: %s%s" % [CARD_TEXT[kind][0], cfg.cost_of(kind), CARD_TEXT[kind][1],
+					("  (%s)" % why) if why != "" else ""]
+		"turn_btn":
+			var why := "" if state.hand.has("turn") else "  (no Turn card in hand)"
+			return "Turn the tower one slice %s: plays a Turn card%s" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise", why]
+		"end":
+			return "END TURN: guns fire, INNER lands, OUTER steps in, next wave appears"
+		"undo":
+			return "Undo the last card this turn"
+		"restart":
+			return "Restart this fight (seed %d)" % seed
+		"new_seed":
+			return "A new fight (seed %d)" % (seed + 1)
+		"chip":
+			var e := state.enemy(int(h.enemy))
+			var dest := posmod(int(e.sector) + int(h.dir), cfg.sectors)
+			var other := ProtoRules.occupant(state, int(e.ring), dest, int(e.id))
+			return "Shove this drone %s%s" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise",
+					"" if other.is_empty() else ": it hits the drone there, both take %d" % cfg.shove_bump_damage]
+		"enemy":
+			return _enemy_text(int(h.enemy))
+		"ghost":
+			return "Where this drone stands after it steps in (INNER)"
+		"slice":
+			return _slice_text(int(h.slice))
+		"core":
+			return "HP lost this END TURN: %d" % (int(preview.back().hp_lost) if not preview.is_empty() else 0)
+	if selected >= 0 and selected < state.hand.size():
+		return "Pick a lit target for %s (right click cancels)" % CARD_TEXT[state.hand[selected]][0]
+	return ""
+
+
+func _enemy_text(id: int) -> String:
+	var e := state.enemy(id)
+	var parts: Array = ["Drone %d/%d HP, hits %d" % [int(e.hp), cfg.drone_hp, cfg.drone_hit]]
+	if int(e.ring) == ProtoState.OUTER:
+		parts.append("OUTER, steps %s" % ["in", "in and clockwise", "in and counter-clockwise"][[0, 1, -1].find(int(e.step))])
+	else:
+		parts.append("INNER, lands this END TURN")
+	for ev in preview:
+		if ev.type == "fire" and int(ev.enemy) == id:
+			parts.append("gun hits it for %d%s" % [int(ev.damage), " (dies)" if bool(ev.kill) else ""])
+		if ev.type == "land" and int(ev.enemy) == id:
+			parts.append("BLOCKED" if bool(ev.blocked) else "costs %d HP" % int(ev.cost))
+	if selected >= 0 and selected < state.hand.size() and not ["zap", "shove"].has(state.hand[selected]):
+		parts.append("not a target for %s" % CARD_TEXT[state.hand[selected]][0])
+	return ", ".join(parts)
+
+
+func _slice_text(slice: int) -> String:
+	var kind: String = cfg.tower_layout[slice]
+	var t := ""
+	match kind:
+		ProtoRules.GUN:
+			t = "GUN: fires %d at the nearest drone in its sector" % cfg.gun_damage
+		ProtoRules.SHIELD:
+			t = "SHIELD: blocks a drone landing on it"
+		_:
+			t = "Blank: a drone landing here costs %d HP" % cfg.drone_hit
+	if bool(state.braced[slice]):
+		t += " (braced: blocks this turn)"
+	if selected >= 0 and selected < state.hand.size() and state.hand[selected] == "brace":
+		t += "  click to brace"
+	elif state.hand.has("turn"):
+		t += "  drag to turn the tower"
+	return t
+
+
+# ------------------------------------------------------------------------------------------------ draw helpers
+func _word(text: String, center_baseline: Vector2, font_size: int, col: Color) -> void:
+	if no_words or text == "":
+		return
+	_text(text, center_baseline, font_size, col)
+
+
+func _num(text: String, center_baseline: Vector2, font_size: int, col: Color) -> void:
+	_text(text, center_baseline, font_size, col)
+
+
+func _text(text: String, center_baseline: Vector2, font_size: int, col: Color) -> void:
+	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(_font, center_baseline - Vector2(w / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
+
+
+func _word_wrapped(text: String, r: Rect2, font_size: int, col: Color) -> void:
+	if no_words:
+		return
+	draw_multiline_string(_font, r.position + Vector2(0, font_size), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x,
+			font_size, 3, col)
+
+
+func _arrow_head(tip: Vector2, dirv: Vector2, s: float, col: Color) -> void:
+	var d := dirv.normalized()
+	var o := d.orthogonal()
+	draw_colored_polygon(PackedVector2Array([tip, tip - d * s + o * s * 0.6, tip - d * s - o * s * 0.6]), col)
+
+
+func _dashed_circle(c: Vector2, r: float, col: Color) -> void:
+	var n := 12
+	for i in n:
+		var a0 := TAU * i / n
+		draw_arc(c, r, a0, a0 + TAU / n * 0.55, 6, col, 2.0)
+
+
+func _skull(c: Vector2) -> void:
+	draw_circle(c, 10, Color.WHITE)
+	draw_rect(Rect2(c + Vector2(-6, 5), Vector2(12, 7)), Color.WHITE)
+	draw_circle(c + Vector2(-4, -1), 3, Color.BLACK)
+	draw_circle(c + Vector2(4, -1), 3, Color.BLACK)
+	draw_line(c + Vector2(-2, 9), c + Vector2(-2, 12), Color.BLACK, 1.5)
+	draw_line(c + Vector2(2, 9), c + Vector2(2, 12), Color.BLACK, 1.5)

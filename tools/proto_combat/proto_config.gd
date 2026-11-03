@@ -1,0 +1,42 @@
+class_name ProtoConfig
+extends Resource
+## Every number of combat prototype P1 (docs/design/proto/COMBAT_PROTO.md). Read-only at runtime: the rules copy what
+## they need into ProtoState. Tune between playtests by editing proto_config.tres.
+
+## Sectors around the tower (each ring has this many; the tower has this many slices).
+@export var sectors: int = 6
+## The tower's slices in order, clockwise from slice 0: "GUN", "SHIELD" or "" (blank).
+@export var tower_layout: PackedStringArray = PackedStringArray(["GUN", "GUN", "SHIELD", "GUN", "SHIELD", ""])
+## Player HP at the start of a fight.
+@export var start_hp: int = 20
+## Cards drawn up to at the start of every turn.
+@export var hand_size: int = 4
+## Energy gained at the start of every turn (unspent energy is lost).
+@export var energy_per_turn: int = 3
+## The deck: card kind -> copies.
+@export var deck_counts: Dictionary = {"turn": 3, "zap": 2, "shove": 2, "brace": 1}
+## Energy cost per card kind.
+@export var card_costs: Dictionary = {"turn": 1, "zap": 1, "shove": 1, "brace": 1}
+## Drone HP.
+@export var drone_hp: int = 3
+## HP a landing drone costs when the slice it faces does not block.
+@export var drone_hit: int = 2
+## Waves in a fight (wave 1 stands on OUTER at the start; each END TURN brings the next one).
+@export var wave_count: int = 4
+## Drones per wave.
+@export var wave_size: int = 2
+## The steps an OUTER drone may print (sectors it turns while stepping in; + is clockwise).
+@export var drone_steps: PackedInt32Array = PackedInt32Array([-1, 0, 1])
+## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).
+@export var distinct_landing_sectors: bool = true
+## Damage of one GUN slice's shot.
+@export var gun_damage: int = 1
+## Zap damage.
+@export var zap_damage: int = 2
+## Damage each of two drones takes when a Shove pushes one into the other.
+@export var shove_bump_damage: int = 1
+
+
+## The cost of card `kind` (0 when unknown).
+func cost_of(kind: String) -> int:
+	return int(card_costs.get(kind, 0))

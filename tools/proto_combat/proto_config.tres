@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ProtoConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proto_combat/proto_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+sectors = 6
+tower_layout = PackedStringArray("GUN", "GUN", "SHIELD", "GUN", "SHIELD", "")
+start_hp = 20
+hand_size = 4
+energy_per_turn = 3
+deck_counts = {
+"brace": 1,
+"shove": 2,
+"turn": 3,
+"zap": 2
+}
+card_costs = {
+"brace": 1,
+"shove": 1,
+"turn": 1,
+"zap": 1
+}
+drone_hp = 3
+drone_hit = 2
+wave_count = 4
+wave_size = 2
+drone_steps = PackedInt32Array(-1, 0, 1)
+distinct_landing_sectors = true
+gun_damage = 1
+zap_damage = 2
+shove_bump_damage = 1
