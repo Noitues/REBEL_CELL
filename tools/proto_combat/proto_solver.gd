@@ -183,7 +183,8 @@ func _final(k: Dictionary) -> float:
 
 ## BASELINE: turn so the most GUNs face an enemy (fewest turns on a tie), then Zap the nearest until out of energy.
 func baseline_turn(s: ProtoState) -> void:
-	var turns_avail := mini(s.hand.count("turn"), s.energy / maxi(cfg.cost_of("turn"), 1))
+	var turn_cost := cfg.cost_of("turn")
+	var turns_avail := s.hand.count("turn") if turn_cost == 0 else mini(s.hand.count("turn"), s.energy / turn_cost)
 	var best_k := 0
 	var best_dir := 1
 	var best_n := -1

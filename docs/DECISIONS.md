@@ -11578,3 +11578,19 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
 - **Hand card faces** print "END TURN: HP n" (or "n .. m" over a card's targets), the hover readout's number, so a card's effect on the
   END TURN HP is readable without hovering (Waves hand `show_hand(..., forecasts)`).
 - **Quiz wording (tools/quiz):** the raid PLAN question says "districts" and "guard", the screen's words (it said "Sites" and "sentry").
+
+## PROTO1 (2026-11-03, branch v2-proto-combat): combat prototype P1 built and solver-tuned
+- **Built** under `tools/proto_combat/` only (no scripts/, scenes/, content/ change): ProtoRules (pure; preview = END TURN
+  on a copy; undo; seeded), proto_config.tres, one screen (`proto_combat.tscn`, one input path `act`), ProtoMoves,
+  proto_solver.gd, ProtoShots. Tests: test_proto_combat_rules, test_proto_combat_input (fast tier).
+- **Readings the sheet left open (defaults built):** (1) a Shove into an occupied sector does not move the drone; it and
+  the drone it hit (lowest id) each take 1. (2) Two drones in one sector (two steps that meet): a gun hits the lowest id
+  first; each lands on its own. (3) Brace may target any slice, a SHIELD too (no effect); it turns with the tower.
+  (4) Tower drag: every 60 degrees of travel (rounded) plays one Turn card; dragging back takes it back (Undo). The
+  arrow buttons play a Turn card too. (5) Wave 1 stands on OUTER at the start, so 4 waves = 5 turns.
+  (6) `--no-words` hides every word; digits stay (the read test asks for amounts).
+- **Numbers moved off the sheet** (solver log `docs/design/proto/COMBAT_PROTO_TUNING.md`): wave_size 2 -> 4,
+  energy_per_turn 3 -> 2, Turn cost 1 -> 0. At the sheet's numbers BEST and GREEDY lose 0 HP in 200/200 fights and
+  RANDOM wins 200/200; at energy 2 Turn is played 0.14 of the times it is held.
+- **Open questions for the designer:** (1) the readings above. (2) Rules findings (not applied): a free tower turn
+  each turn instead of Turn cards; show the next wave's sectors; see the PROTO1 hand-back for numbers.

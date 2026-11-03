@@ -194,7 +194,7 @@ func test_turn_zap_shove_and_brace() -> void:
 	assert_eq(s.rotation, cfg.sectors - 1, "turn left")
 	assert_eq(ProtoRules.play(s, cfg, 0, {"enemy": 1}), "")
 	assert_eq(int(s.enemy(1).hp), cfg.drone_hp - cfg.zap_damage, "zap")
-	assert_eq(s.energy, cfg.energy_per_turn - 2, "each card costs")
+	assert_eq(s.energy, cfg.energy_per_turn - cfg.cost_of("turn") - cfg.cost_of("zap"), "each card costs its cost")
 	assert_eq(ProtoRules.play(s, cfg, 0, {"enemy": 2, "dir": -1}), "")
 	assert_eq(int(s.enemy(2).sector), 3, "shoved into a drone: it does not move")
 	assert_eq(int(s.enemy(2).hp), cfg.drone_hp - cfg.shove_bump_damage, "both take the bump")
@@ -209,9 +209,11 @@ func test_turn_zap_shove_and_brace() -> void:
 
 
 func test_a_card_without_energy_or_target_does_not_play() -> void:
-	var s := _board(["zap", "turn"])
+	var s := _board(["zap", "shove"])
 	assert_ne(ProtoRules.play(s, cfg, 0, {"enemy": 1}), "", "zap without a drone")
-	s.energy = 0
-	assert_ne(ProtoRules.play(s, cfg, 1, {"dir": 1}), "", "no energy")
-	assert_eq(s.rotation, 0, "nothing changed")
+	s.enemies = [_drone(1, ProtoState.OUTER, 0)]
+	s.energy = cfg.cost_of("shove") - 1
+	var before := s.signature()
+	assert_ne(ProtoRules.play(s, cfg, 1, {"enemy": 1, "dir": 1}), "", "not enough energy")
+	assert_eq(s.signature(), before, "nothing changed")
 	assert_true(s.undo_stack.is_empty())

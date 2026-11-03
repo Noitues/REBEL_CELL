@@ -8,7 +8,7 @@ sectors = 6
 tower_layout = PackedStringArray("GUN", "GUN", "SHIELD", "GUN", "SHIELD", "")
 start_hp = 20
 hand_size = 4
-energy_per_turn = 3
+energy_per_turn = 2
 deck_counts = {
 "brace": 1,
 "shove": 2,
@@ -18,13 +18,13 @@ deck_counts = {
 card_costs = {
 "brace": 1,
 "shove": 1,
-"turn": 1,
+"turn": 0,
 "zap": 1
 }
 drone_hp = 3
 drone_hit = 2
 wave_count = 4
-wave_size = 2
+wave_size = 4
 drone_steps = PackedInt32Array(-1, 0, 1)
 distinct_landing_sectors = true
 gun_damage = 1

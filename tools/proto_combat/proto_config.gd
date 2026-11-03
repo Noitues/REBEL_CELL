@@ -2,6 +2,8 @@ class_name ProtoConfig
 extends Resource
 ## Every number of combat prototype P1 (docs/design/proto/COMBAT_PROTO.md). Read-only at runtime: the rules copy what
 ## they need into ProtoState. Tune between playtests by editing proto_config.tres.
+## PROTO1 solver tuning (docs/design/proto/COMBAT_PROTO_TUNING.md) moved three numbers off the sheet: wave_size 2 -> 4,
+## energy_per_turn 3 -> 2, Turn cost 1 -> 0. With the sheet's numbers a careful player never lost HP.
 
 ## Sectors around the tower (each ring has this many; the tower has this many slices).
 @export var sectors: int = 6
@@ -12,11 +14,11 @@ extends Resource
 ## Cards drawn up to at the start of every turn.
 @export var hand_size: int = 4
 ## Energy gained at the start of every turn (unspent energy is lost).
-@export var energy_per_turn: int = 3
+@export var energy_per_turn: int = 2
 ## The deck: card kind -> copies.
 @export var deck_counts: Dictionary = {"turn": 3, "zap": 2, "shove": 2, "brace": 1}
 ## Energy cost per card kind.
-@export var card_costs: Dictionary = {"turn": 1, "zap": 1, "shove": 1, "brace": 1}
+@export var card_costs: Dictionary = {"turn": 0, "zap": 1, "shove": 1, "brace": 1}
 ## Drone HP.
 @export var drone_hp: int = 3
 ## HP a landing drone costs when the slice it faces does not block.
@@ -24,7 +26,7 @@ extends Resource
 ## Waves in a fight (wave 1 stands on OUTER at the start; each END TURN brings the next one).
 @export var wave_count: int = 4
 ## Drones per wave.
-@export var wave_size: int = 2
+@export var wave_size: int = 4
 ## The steps an OUTER drone may print (sectors it turns while stepping in; + is clockwise).
 @export var drone_steps: PackedInt32Array = PackedInt32Array([-1, 0, 1])
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).

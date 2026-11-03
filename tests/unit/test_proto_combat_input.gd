@@ -122,7 +122,7 @@ func test_tower_drags_of_one_two_and_three_slices_from_eight_angles_both_ways() 
 				tries += 1
 				var s := view.state
 				var good: bool = s.rotation == posmod(dir * n, cfg.sectors) and s.hand.count("turn") == 3 - n \
-						and s.energy == cfg.energy_per_turn - n and s.undo_stack.size() == n
+						and s.energy == cfg.energy_per_turn - n * cfg.cost_of("turn") and s.undo_stack.size() == n
 				if good:
 					ok += 1
 				else:

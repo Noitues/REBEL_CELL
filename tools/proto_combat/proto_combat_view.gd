@@ -689,7 +689,7 @@ func _draw_hud() -> void:
 	_word("(Space)", END_RECT.get_center() + Vector2(0, 26), 13, C_DIM)
 	if no_words:
 		_end_glyph(END_RECT.get_center())
-	_num("seed %d" % seed, Vector2(1176, 196), 13, C_DIM)
+	_word("seed %d" % seed, Vector2(1176, 196), 13, C_DIM)
 	if _note != "":
 		_word(_note, Vector2(640, CARD_TOP - 14), 15, Color("ffb070"))
 
