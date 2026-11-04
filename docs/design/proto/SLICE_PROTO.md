@@ -1,9 +1,11 @@
 # Slice prototype P2: build the tower from slice cards (designer 2026-11-03)
 
 A separate prototype from P1 (`tools/proto_combat`, `COMBAT_PROTO.md`); the designer playtests both. Launch:
-`godot --path . res://tools/proto_slice/proto_slice.tscn` (after `--`: `--seed=N`, `--no-words`). Every number lives in
-`tools/proto_slice/proto_slice_config.tres`; the solver log is `SLICE_PROTO_TUNING.md`. This is meant as the **first,
-easy fight for a new operator**: a beginner wins it comfortably, good play visibly loses less.
+`godot --path . res://tools/proto_slice/proto_slice.tscn` (after `--`: `--seed=N`, `--no-words`, `--fight=easy|hard`).
+**Two fights** (PROTO2d): every number of fight 1 lives in `tools/proto_slice/fight_easy.tres`, of fight 2 in
+`fight_hard.tres`; the **Fight** button under the seed switches between them on the same seed. The solver log is
+`SLICE_PROTO_TUNING.md`. **Fight 1** is the **first, easy fight for a new operator**: a beginner wins it comfortably,
+good play visibly loses less. **Fight 2** (below) is the harder one, where most turns are a trade.
 
 ## The one puzzle
 The tower starts **empty**. Your cards are **slices** you install into its six sockets. Where you put guns and shields
@@ -92,6 +94,21 @@ cost after it) and, after `move end_turn`, `log.txt` (one plain line per resolve
 - A played card goes to the discard like any card; the slice on the tower is a board piece.
 - Drones step straight in (`drone_steps` [0]); the P1 testers found sideways steps hard to follow, and the targets are
   met without them.
+
+## Fight 2 (PROTO2d, `fight_hard.tres`): the same board and turn, three changes
+Everything above holds; fight 2 changes only these (DECISIONS.md PROTO2d, SLICE_PROTO_TUNING.md PROTO2d):
+1. **Waves of 5 on the 4 lanes:** one lane carries **two drones** each wave (they stand side by side in the sector).
+2. **Heavy drone** (one per wave from wave 2 on): **3 HP**, drawn on an **armored hexagon plate** with three HP dots
+   (its next-wave marker has the same light armor rim and a bar). A gun shoots any drone at most twice before it lands
+   (OUTER, then INNER), so a heavy **always hits**: it takes 1 HP of the slice it faces (a GUN there breaks) or costs
+   5 on an empty socket. Answer: a SHIELD in front of it, or let it break a gun (and buy the gun again).
+3. **Slice lifetime (lever LIFE):** every slice, GUN or SHIELD, lasts **3 END TURNs** from the turn it is installed
+   (replacing a slice starts a fresh one). The **yellow squares** along a slice's counter-clockwise edge are the END
+   TURNs it has left **after** this one (a hollow square is the one this END TURN uses up, like the HP dots). With none
+   left it **expires at this END TURN, after the hits** (it still takes this turn's hit): drawn with a **dashed yellow
+   outline and an hourglass**; the tooltip says "expires at this END TURN". A placed gun now pays for two or three
+   waves, not for the rest of the fight, so guns are bought again all fight long.
+- **HP 38** (fight 1: 72). Hand 4, energy 2, deck 4 GUN + 4 SHIELD, 8 waves, empty socket 5: as fight 1.
 
 ## Viability checks (run by Claude before the designer plays)
 1. **Solver** (`proto_slice_solver.gd`, 200 seeds, beam 6): see SLICE_PROTO_TUNING.md.

@@ -1,6 +1,6 @@
 # Slice prototype P2: solver tuning log (PROTO2, 2026-11-03)
 
-Rules: `docs/design/proto/SLICE_PROTO.md`. Numbers: `tools/proto_slice/proto_slice_config.tres`. Solver:
+Rules: `docs/design/proto/SLICE_PROTO.md`. Numbers: `tools/proto_slice/fight_easy.tres` (fight 1; was proto_slice_config.tres) and `fight_hard.tres` (fight 2, PROTO2d). Solver (`--fight=easy|hard`, default easy):
 `godot --headless --path . -s res://tools/proto_slice/proto_slice_solver.gd -- --seeds=200 --beam=6 --out=<file.json> [--set=key=value ...] [--first=N]`
 (`--set` overrides a copy of the config: plain keys, `deck.<kind>=n`, `cost.<kind>=n`, `hp.<kind>=n`,
 `drone_steps=-1,0,1`, `drone_consumed=0|1`; `--first=N` runs seeds 1000+N.. so one set can be split over processes;
@@ -244,3 +244,109 @@ qh's misses were almost all one reading: a full SHIELD taking a hit (one white d
 "breaks", and a slice with a red cross read as standing. Showing the dots as HP after END TURN fixed every hit answer.
 Left in qh2: haiku counts a GUN's HP as 2-5 on six boards (it counts the barrel and hub as dots) and twice reads a
 damaged SHIELD as 2.
+
+## PROTO2d (2026-11-04): fight 2, and the player-side levers
+
+Designer: "design a more complex fight to run through the slice design. Then consider design levers such as having a
+round limit lifetime to each placed turret." Fight 1 (`fight_easy.tres`) is unchanged (the same waves and numbers:
+GREEDY 2.50 / RANDOM 63.5 at beam 0, 200 seeds, digit for digit). Fight 2 is `fight_hard.tres`.
+
+New config (both fights): `drone_types` {kind: {hp, hit}} + `wave_mix` {kind: count per wave} + `mix_first_wave` (other
+drone kinds; a fight without a mix rolls its waves exactly as before), `slice_life` {gun, shield} (LIFE: END TURNs a
+slice lasts, 0 = forever; expiry after the hits), `replace_allowed` (false = LOCK: cards only into empty sockets),
+`slice_holds_card` (HOLD: a slice keeps its card out of the deck until it leaves). Solver: `--fight=`, `--set=life.gun=N`,
+`mix.heavy=N`, `type.heavy=hp,hit`, the two flags. New measures: **nontrivial** (share of BEST's turns where playing cards
+beats doing nothing by 1+ and at most half the lines are within 1 of the best; and the same over each fight's **last 3**
+turns), **short of cover** (at turn start, with nothing installed, the sockets whose hit costs HP or breaks the slice there
+outnumber the cards the hand can afford; "short-any" counts only empty-socket hits, "short-shield" compares with the
+SHIELDs in hand), and the **HP window** (start HPs at which GREEDY wins 0.60-0.85, RANDOM <= 0.20 and BEST >= 0.95; HP is
+out of the solver's reach so one run gives every start HP). Sweeps ran sharded (50 seeds a process).
+
+### Shipped fight 2 (200 seeds, beam 6)
+Waves of 5 on 4 lanes (one lane doubled), one heavy drone (3 HP) per wave from wave 2, LIFE 3 on both slices, HP 38;
+everything else as fight 1.
+
+| measure (brief target) | result |
+|---|---|
+| GREEDY win (0.6-0.85) | **0.71** at 38 HP (window 36-40); loses 30.5 on average |
+| RANDOM win (<= 0.2) | **0.00** (loses 108.7) |
+| BEST win (>= 0.95) | **0.99** (loses 16.0) |
+| BEST beats GREEDY (>= 5 HP) | **14.5** |
+| plug-vs-invest differs (>= 0.4) | **0.04** (miss, see below) |
+| short of defends (>= 0.4) | **0.30** empty-socket hits > cards; **0.42** > SHIELDs in hand; **0.67** short of cover |
+| non-trivial choice (>= 0.7, incl. last 3) | **1.00**, last 3 turns **1.00** (fight 1: 0.76 / 0.40) |
+| GUN / SHIELD share (0.3-0.7 each) | **0.58 / 0.42** |
+| guns standing turn 3 / 6 (BEST) | 1.8 / 1.2 (fight 1: 1.8 / 4.6) |
+
+### Lever comparison (40 seeds, beam 4; HP window as defined above, "none" = no start HP meets all three)
+B1 = fight 2 without LIFE (wave_size 5, heavy 1 from wave 2). E = fight 1. Fight 1 at its own 72 HP: every lever row
+keeps GREEDY at 1.00; RANDOM 0.78 (base), 0.60 (LIFE 3), 0.60 (LIFE 4), 0.65 (LIFE gun 4 only), 0.20 (LIFE 2),
+0.82 (COST), 0.72 (HOLD), 1.00 (LOCK). Rows a_ predate the short-of-cover measure ("-").
+
+| try | overrides | seeds/beam | HP window | HP | win best / greedy / random | lost best/greedy/random | gap | differs | short-any (short-shield) | GUN share | nontrivial / last 3 | invest | guns t3 / t6 | short-cover |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a_br1 | type.brute=2,2 mix.brute=1 mix_first_wave=1 | 40/4 | none | 6 | 1.00 / 0.88 / 0.00 | 0/3.00/81.62 | 2.88 | 0.30 | 0.00 (0.07) | 0.59 | 0.74 / 0.41 | 0.43 | 1.7 / 4.5 | - |
+| a_easy |  | 40/4 | none | 1 | 0.97 / 0.55 / 0.00 | 0/2.62/60.62 | 2.50 | 0.29 | 0.00 (0.04) | 0.62 | 0.76 / 0.40 | 0.47 | 1.8 / 4.7 | - |
+| a_hv1 | type.heavy=3,1 mix.heavy=1 mix_first_wave=1 | 40/4 | none | 6 | 0.90 / 0.80 / 0.00 | 2/5.00/71.00 | 3.50 | 0.15 | 0.03 (0.10) | 0.68 | 0.96 / 0.91 | 0.36 | 1.7 / 3.2 | - |
+| a_hv2 | type.heavy=3,1 mix.heavy=2 mix_first_wave=1 | 40/4 | 21-25 | 23 | 1.00 / 0.80 / 0.00 | 6/16.38/73.88 | 10.38 | 0.05 | 0.12 (0.25) | 0.64 | 0.99 / 0.98 | 0.23 | 1.7 / 1.9 | - |
+| a_sh2 | lane_shift=2 wave_size=5 | 40/4 | 6-10 | 8 | 0.97 / 0.60 / 0.00 | 3/7.12/91.50 | 3.88 | 0.24 | 0.06 (0.12) | 0.57 | 0.84 / 0.54 | 0.46 | 1.8 / 3.8 | - |
+| a_w5 | wave_size=5 | 40/4 | none | 6 | 0.97 / 0.88 / 0.00 | 1/3.75/95.00 | 3.00 | 0.29 | 0.02 (0.07) | 0.60 | 0.78 / 0.43 | 0.42 | 1.8 / 4.5 | - |
+| a_w5hv1 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 | 40/4 | 11-15 | 13 | 0.95 / 0.78 / 0.00 | 3/7.00/99.00 | 4.00 | 0.16 | 0.06 (0.14) | 0.64 | 0.96 / 0.89 | 0.35 | 1.8 / 2.8 | - |
+| a_w6 | wave_size=6 | 40/4 | none | 6 | 0.90 / 0.80 / 0.00 | 2/5.25/124.25 | 3.50 | 0.27 | 0.03 (0.09) | 0.54 | 0.77 / 0.39 | 0.44 | 1.9 / 4.2 | - |
+| b_B0_L2 | life.gun=2 life.shield=2 wave_size=5 | 40/4 | 51-55 | 53 | 1.00 / 0.78 / 0.00 | 33/48.12/118.62 | 15.38 | 0.02 | 0.59 (0.64) | 0.52 | 1.00 / 1.00 | 0.12 | 0.0 / 1.1 | 0.71 |
+| b_B0_L3 | life.gun=3 life.shield=3 wave_size=5 | 40/4 | 21-30 | 25 | 0.95 / 0.68 / 0.00 | 11/18.88/107.38 | 7.62 | 0.04 | 0.23 (0.34) | 0.65 | 1.00 / 0.99 | 0.22 | 1.8 / 1.7 | 0.40 |
+| b_B1 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 | 40/4 | 11-15 | 13 | 0.95 / 0.78 / 0.00 | 3/7.00/99.00 | 4.00 | 0.16 | 0.06 (0.14) | 0.64 | 0.96 / 0.89 | 0.35 | 1.8 / 2.8 | 0.32 |
+| b_B1_COST | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 cost.gun=2 energy_per_turn=3 | 40/4 | 16-25 | 20 | 1.00 / 0.62 / 0.00 | 4/14.00/98.38 | 10.25 | 0.13 | 0.07 (0.20) | 0.36 | 0.99 / 0.97 | 0.25 | 1.0 / 1.7 | 0.45 |
+| b_B1_E2 | wave_size=6 lane_count=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 | 40/4 | 36-40 | 38 | 0.95 / 0.85 / 0.00 | 20/26.12/128.38 | 6.50 | 0.07 | 0.38 (0.45) | 0.62 | 0.99 / 0.97 | 0.19 | 1.8 / 2.8 | 0.69 |
+| b_B1_HOLD | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 slice_holds_card=1 | 40/4 | 11-15 | 13 | 0.95 / 0.80 / 0.00 | 4/7.25/99.00 | 3.62 | 0.15 | 0.07 (0.11) | 0.55 | 0.97 / 0.95 | 0.25 | 1.8 / 2.5 | 0.39 |
+| b_B1_L2 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=2 life.shield=2 | 40/4 | 51-55 | 53 | 1.00 / 0.60 / 0.00 | 36/50.62/118.75 | 14.62 | 0.02 | 0.66 (0.72) | 0.54 | 1.00 / 1.00 | 0.12 | 0.0 / 0.8 | 0.76 |
+| b_B1_L3 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=3 life.shield=3 | 40/4 | 36-40 | 38 | 0.97 / 0.72 / 0.00 | 18/29.75/108.00 | 12.00 | 0.04 | 0.33 (0.45) | 0.59 | 1.00 / 1.00 | 0.16 | 1.8 / 1.2 | 0.69 |
+| b_B1_L4 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=4 life.shield=4 | 40/4 | 26-30 | 28 | 0.97 / 0.72 / 0.00 | 10/17.62/103.62 | 8.12 | 0.06 | 0.17 (0.31) | 0.64 | 0.99 / 0.97 | 0.25 | 1.8 / 2.2 | 0.53 |
+| b_B1_LOCK | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 replace_allowed=0 | 40/4 | 11-15 | 13 | 0.95 / 0.75 / 0.03 | 3/7.88/38.00 | 5.00 | 0.05 | 0.04 (0.15) | 0.68 | 0.86 / 0.62 | 0.31 | 1.8 / 3.0 | 0.36 |
+| b_B1_Lg2s3 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=2 life.shield=3 | 40/4 | 51-55 | 53 | 1.00 / 0.80 / 0.00 | 33/47.62/114.00 | 14.88 | 0.03 | 0.61 (0.68) | 0.52 | 1.00 / 1.00 | 0.14 | 0.0 / 0.7 | 0.76 |
+| b_B1_Lg3 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=3 | 40/4 | 36-40 | 38 | 0.97 / 0.75 / 0.00 | 15/28.75/105.75 | 13.88 | 0.03 | 0.28 (0.42) | 0.57 | 1.00 / 1.00 | 0.16 | 1.8 / 1.3 | 0.67 |
+| b_E_COST | cost.gun=2 energy_per_turn=3 | 40/4 | none | 1 | 0.97 / 0.50 / 0.00 | 0/2.62/62.25 | 2.50 | 0.32 | 0.00 (0.05) | 0.46 | 0.83 / 0.61 | 0.44 | 1.0 / 3.3 | 0.09 |
+| b_E_HOLD | slice_holds_card=1 | 40/4 | none | 1 | 1.00 / 0.57 / 0.00 | 0/2.38/63.88 | 2.38 | 0.30 | 0.00 (0.03) | 0.48 | 0.69 / 0.38 | 0.30 | 1.8 / 3.5 | 0.03 |
+| b_E_L2 | life.gun=2 life.shield=2 | 40/4 | 41-45 | 43 | 1.00 / 0.82 / 0.00 | 21/38.38/82.00 | 17.50 | 0.00 | 0.43 (0.53) | 0.55 | 1.00 / 1.00 | 0.11 | 0.0 / 1.4 | 0.63 |
+| b_E_L3 | life.gun=3 life.shield=3 | 40/4 | 11-20 | 15 | 0.95 / 0.65 / 0.00 | 5/11.75/72.88 | 7.12 | 0.06 | 0.09 (0.21) | 0.70 | 0.99 / 0.97 | 0.26 | 1.8 / 2.1 | 0.28 |
+| b_E_L4 | life.gun=4 life.shield=4 | 40/4 | 6-10 | 8 | 0.97 / 0.78 / 0.00 | 1/5.12/67.12 | 4.38 | 0.21 | 0.02 (0.08) | 0.76 | 0.93 / 0.82 | 0.42 | 1.8 / 3.6 | 0.05 |
+| b_E_LOCK | replace_allowed=0 | 40/4 | none | 6 | 1.00 / 0.90 / 0.23 | 0/2.88/13.50 | 2.88 | 0.06 | 0.00 (0.05) | 0.83 | 0.62 / 0.12 | 0.25 | 1.8 / 4.6 | 0.04 |
+| c_1 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=4 | 40/4 | 26-30 | 28 | 0.97 / 0.72 / 0.00 | 8/17.62/102.75 | 9.38 | 0.05 | 0.15 (0.28) | 0.64 | 0.99 / 0.98 | 0.24 | 1.8 / 2.2 | 0.52 |
+| c_2 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=4 life.shield=4 lane_shift_every=2 | 40/4 | 16-20 | 18 | 0.97 / 0.78 / 0.00 | 2/12.62/106.50 | 10.12 | 0.14 | 0.05 (0.16) | 0.76 | 0.98 / 0.98 | 0.26 | 1.8 / 2.9 | 0.33 |
+| c_3 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 lane_shift_every=2 | 40/4 | 1-15 | 8 | 0.97 / 0.78 / 0.00 | 0/4.50/101.00 | 4.12 | 0.17 | 0.01 (0.06) | 0.72 | 0.94 / 0.89 | 0.39 | 1.8 / 3.5 | 0.14 |
+| c_4 | wave_size=6 lane_shift_every=2 | 40/4 | none | 1 | 0.93 / 0.82 / 0.00 | 0/2.00/129.88 | 1.62 | 0.29 | 0.01 (0.06) | 0.60 | 0.70 / 0.35 | 0.44 | 1.9 / 4.4 | 0.03 |
+| c_5 | wave_size=6 lane_shift_every=2 life.gun=4 life.shield=4 | 40/4 | none | 11 | 0.90 / 0.70 / 0.00 | 3/10.25/138.50 | 7.38 | 0.19 | 0.05 (0.13) | 0.71 | 0.88 / 0.77 | 0.30 | 1.9 / 3.6 | 0.07 |
+| c_6 | wave_size=6 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=4 life.shield=4 energy_per_turn=3 hand_size=5 | 40/4 | none | 1 | 1.00 / 1.00 / 0.00 | 0/0.00/103.00 | 0.00 | 0.46 | 0.00 (0.02) | 0.74 | 0.95 / 0.89 | 0.76 | 3.5 / 3.9 | 0.00 |
+| c_7 | wave_size=5 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=4 life.shield=4 cost.gun=2 energy_per_turn=3 | 40/4 | 26-35 | 30 | 0.97 / 0.70 / 0.00 | 12/22.12/101.38 | 10.50 | 0.09 | 0.21 (0.34) | 0.36 | 1.00 / 1.00 | 0.19 | 1.0 / 1.1 | 0.57 |
+| c_8 | life.gun=4 | 40/4 | 6-10 | 8 | 1.00 / 0.78 / 0.00 | 0/5.12/66.38 | 4.88 | 0.17 | 0.01 (0.08) | 0.79 | 0.91 / 0.76 | 0.45 | 1.8 / 3.6 | 0.04 |
+| d_1 | wave_size=7 type.heavy=3,1 mix.heavy=1 mix_first_wave=1 life.gun=4 life.shield=4 energy_per_turn=3 hand_size=5 | 40/4 | none | 1 | 1.00 / 0.97 / 0.00 | 0/0.12/127.00 | 0.12 | 0.52 | 0.00 (0.01) | 0.72 | 0.95 / 0.93 | 0.75 | 3.9 / 3.7 | 0.00 |
+| d_2 | wave_size=7 type.heavy=3,1 mix.heavy=2 mix_first_wave=1 life.gun=4 life.shield=4 energy_per_turn=3 hand_size=5 | 40/4 | 1-5 | 3 | 0.97 / 0.80 / 0.00 | 0/1.25/133.25 | 1.12 | 0.40 | 0.00 (0.03) | 0.68 | 0.97 / 0.99 | 0.69 | 4.0 / 3.0 | 0.07 |
+| d_3 | wave_size=6 type.heavy=3,1 mix.heavy=2 mix_first_wave=1 life.gun=4 life.shield=4 energy_per_turn=3 hand_size=5 | 40/4 | none | 1 | 0.97 / 0.93 / 0.00 | 0/0.88/107.75 | 0.75 | 0.31 | 0.00 (0.07) | 0.70 | 0.99 / 1.00 | 0.67 | 3.6 / 3.0 | 0.07 |
+| d_4 | wave_size=6 type.heavy=3,1 mix.heavy=2 mix_first_wave=1 life.gun=3 life.shield=3 energy_per_turn=3 hand_size=5 | 40/4 | none | 1 | 1.00 / 0.88 / 0.00 | 0/1.00/110.88 | 1.00 | 0.26 | 0.00 (0.06) | 0.72 | 0.98 / 0.98 | 0.66 | 3.7 / 2.5 | 0.11 |
+| **F2 (shipped)** | fight_hard.tres | 200/6 | 36-40 | 38 | 0.99 / 0.71 / 0.00 | 16/30.50/108.67 | 14.50 | 0.04 | 0.30 (0.42) | 0.58 | 1.00 / 1.00 | 0.18 | 1.8 / 1.2 | 0.67 |
+
+### What the tries say
+- **Fight 2's enemy side.** Waves of 5-6 alone change little (GREEDY still wins 0.8-0.9 at 6 HP; a gun shoots both
+  drones of a doubled lane). The **heavy drone** is the kind that matters: a gun can't kill it before it hits, so it
+  breaks guns and needs a shield or a slice to spend; BEST faces a non-trivial choice on 0.96 of turns (a_hv1). A drone
+  that hits for 2 (a_br1, "brute") barely changes anything (a gun kills it on OUTER) and is not used. Two heavies a wave
+  (a_hv2) is the biggest planning gap without LIFE (10.4), but the plug-vs-invest trade falls to 0.05.
+- **LIFE (the designer's lever) is the one that ends the idle late turns** on both fights: last-3 non-trivial 0.40 ->
+  0.97-1.00, guns no longer pile up (turn 6: 4.6 -> 1.2-2.2), the planning gap grows (fight 2: 4.0 -> 8.1 / 12.0 / 14.6
+  at N = 4 / 3 / 2) and short-of-defends rises (short-any 0.06 -> 0.17 / 0.33 / 0.66). N = 2 drowns the player (BEST
+  loses 36 on fight 2; RANDOM wins 0.20 on fight 1 at 72 HP); **N = 3 is shipped on fight 2**; N = 4 is the gentler
+  option. GUN and SHIELD differing (gun 3 / shield forever; gun 2 / shield 3) measured as the gun's N on both.
+- **COST (gun 2 / shield 1, energy 3):** gap 10.3 and every turn non-trivial on fight 2, but GUN share drops to 0.36 and
+  two prices are one more thing to read; the close second. On fight 1 it changes nothing (gap 2.5).
+- **HOLD (a slice keeps its card):** no change on either fight (a deck of 8 never runs thin with 6 sockets).
+- **LOCK (no replacing):** helps RANDOM most (fight 1 RANDOM wins 1.00: a beginner can no longer break a good board) and
+  makes late turns idler (last 3: 0.12 on fight 1, 0.62 on fight 2). Rejected.
+- **Energy 3 / hand 5 with more drones (d_1-d_4):** the plug-vs-invest measure finally rises (0.26-0.52) but no start
+  HP separates GREEDY from BEST (gap 0-1): with 3 energy every hit can be covered. Rejected (and 10x slower to solve).
+- **Plug-vs-invest differs stays far under 0.4 on every pressured config (0.02-0.17).** It needs slack: it reaches
+  0.46-0.52 only at energy 3, where there is no gap. With 2 energy against 5 drones and a heavy, BEST and GREEDY plug
+  the same number of hits; they differ in which socket and which slice (BEST beats GREEDY by 14.5 HP), not in the
+  plug-vs-invest count. Not met; flagged for the designer.
+- **Fight 1 with LIFE:** LIFE 3 or 4 keeps fight 1's measures (GREEDY 1.00, RANDOM 0.60 at 72 HP, 40 seeds, at the
+  edge of 0.60-0.85) and ends its idle late turns (last 3: 0.40 -> 0.97 / 0.82). Not shipped on fight 1: the brief keeps
+  fight 1 exactly as is, and RANDOM sits at the bottom edge; one config line (`slice_life`) if the designer wants it.

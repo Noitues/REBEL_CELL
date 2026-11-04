@@ -34,7 +34,7 @@ func _set_board(hand: Array) -> void:
 		{"id": 52, "ring": ProtoSliceState.OUTER, "sector": 4, "hp": cfg.drone_hp, "step": 0},
 	]
 	s.sockets = ProtoSliceRules.empty_sockets(cfg)
-	s.sockets[1] = {"kind": "shield", "hp": cfg.hp_of("shield")}
+	s.sockets[1] = {"kind": "shield", "hp": cfg.hp_of("shield"), "life": cfg.life_of("shield")}
 	s.hand = hand.duplicate()
 	s.energy = cfg.energy_per_turn
 	view.state = s
@@ -92,6 +92,32 @@ func _expected(i: int, sock: int) -> String:
 
 # ------------------------------------------------------------------------------------------------ cards
 func test_click_every_card_then_every_socket() -> void:
+	_click_every_card_then_every_socket()
+
+
+func test_click_and_drag_every_card_onto_every_socket_in_fight_2() -> void:
+	view.set_fight("hard")
+	view.start(view.seed)
+	cfg = view.cfg
+	_click_every_card_then_every_socket()
+	_drag_every_card_onto_every_socket()
+
+
+func test_the_fight_button_switches_the_fight_on_the_same_seed() -> void:
+	var seed := view.seed
+	_click(ProtoSliceView.FIGHT_RECT.get_center())
+	assert_eq(view.fight, "hard")
+	assert_eq(view.cfg, ProtoSliceConfig.load_fight("hard"))
+	assert_eq(view.state.signature(), ProtoSliceRules.fight_from_seed(view.cfg, seed).signature(),
+			"fight 2 starts fresh on the same seed")
+	_click(ProtoSliceView.FIGHT_RECT.get_center())
+	assert_eq(view.fight, "easy")
+	assert_eq(view.state.signature(), ProtoSliceRules.fight_from_seed(view.cfg, seed).signature())
+	assert_eq(ProtoSliceMoves.act(view, "switch_fight"), "", "the move does the same")
+	assert_eq(view.fight, "hard")
+
+
+func _click_every_card_then_every_socket() -> void:
 	var hand := ["gun", "shield", "gun", "shield"]
 	var tries := 0
 	var ok := 0
@@ -112,6 +138,10 @@ func test_click_every_card_then_every_socket() -> void:
 
 
 func test_drag_every_card_onto_every_socket() -> void:
+	_drag_every_card_onto_every_socket()
+
+
+func _drag_every_card_onto_every_socket() -> void:
 	var hand := ["gun", "shield", "gun", "shield"]
 	var tries := 0
 	var ok := 0

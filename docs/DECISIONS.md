@@ -11625,6 +11625,36 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO2d (2026-11-04, branch v2-proto-slice-d): slice prototype P2, a harder fight 2 and the lifetime lever
+- **Why (designer):** "design a more complex fight to run through the slice design. Then consider design levers such as
+  having a round limit lifetime to each placed turret." Testers on fight 1: solved by "gun if 1 HP, shield if 2", 0 HP
+  lost in 4 of 6 fights, idle late turns once 4 guns stand, spare energy wasted.
+- **Fight selector:** one config per fight (`tools/proto_slice/fight_easy.tres` = fight 1, the old
+  proto_slice_config.tres, unchanged; `fight_hard.tres` = fight 2); scene arg `--fight=easy|hard`, a Fight button under
+  the seed (same seed), move `switch_fight`, harness `new --seed N --fight hard`, solver `--fight=`.
+- **Fight 2 (shipped):** waves of 5 on the 4 lanes (one lane doubled each wave); one **heavy drone** (3 HP, armored
+  hexagon) per wave from wave 2: a gun shoots a drone at most twice before it lands, so a heavy always hits (it breaks a
+  gun, takes 1 of a shield, or costs 5); **LIFE 3** (every slice lasts 3 END TURNs, expiry after the hits); HP 38.
+  Readings chosen: a hit of N costs N x breach on an empty socket (only matters for hit > 1, unused); replacing a slice
+  starts a fresh lifetime; a slice expiring this END TURN still takes this END TURN's hit; lifetime squares show END
+  TURNs left AFTER this END TURN, like the HP dots.
+- **Levers compared (SLICE_PROTO_TUNING.md PROTO2d, each a config flag):** LIFE N = 2 / 3 / 4 (and gun / shield apart),
+  COST (gun 2, shield 1, energy 3), HOLD (a slice keeps its card out of the deck), LOCK (no replacing), energy 3 with
+  more drones. **Shipped: LIFE 3 on fight 2** (ends the idle late turns: non-trivial choice on 1.00 of turns and of the
+  last 3; gap 14.5). COST is the close second; HOLD changes nothing; LOCK helps RANDOM most; energy 3 kills the gap.
+- **Measured (fight 2, 200 seeds, beam 6):** GREEDY 0.71 (window 36-40 HP), RANDOM 0.00, BEST 0.99, BEST beats GREEDY by
+  14.5 HP, short of defends 0.30 (empty-socket hits > cards) / 0.42 (> SHIELDs in hand) / 0.67 (hits that cost HP or
+  break a slice > cards), GUN / SHIELD 0.58 / 0.42, non-trivial 1.00 (last 3: 1.00). **Missed: plug-vs-invest differs
+  0.04 (target 0.4):** under this pressure BEST and GREEDY plug the same number of hits and differ in where; the measure
+  only rose (0.26-0.52) with 3 energy, where no HP separates GREEDY from BEST.
+- **Fight 1:** unchanged. LIFE 3 or 4 keeps its measures (GREEDY 1.00, RANDOM 0.60 at 72 HP, 40 seeds) and ends its idle
+  late turns, but is not shipped there (brief: keep fight 1 as is; RANDOM at the range's edge).
+- **Open questions for the designer:** (1) LIFE on fight 1 too (one line, `slice_life`), or keep fight 1 permanent so
+  the lifetime is fight 2's new rule? (2) N = 3 for both slices; N = 4 is gentler (gap 8, GREEDY 0.72 at 28 HP). (3) The
+  plug-vs-invest target looks out of reach at 2 energy: is "which socket, which slice" the trade you want, or should
+  fight 2 get slack (energy 3) and pressure from somewhere else? (4) HP 38 vs fight 1's 72: fights keep their own HP for
+  now (the run HP question stays open).
+
 ## PROTO2b (2026-11-03 night, branch v2-proto-slice-b): slice prototype P2, give the GUN a job
 - **Why:** testers 4/10 and 3/10: a GUN facing a fresh INNER drone shot it 2->1 and broke, so it was "a worse shield";
   every turn was "a card on each red -3", SHIELD always right, 0-6 HP lost of 36. Goal: a real trade between PLUGGING

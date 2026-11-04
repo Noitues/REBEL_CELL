@@ -26,8 +26,10 @@ const LANE_DEG := 9.0
 const STACK_SPREAD_DEG := 13.0
 const STACK_MAX_DEG := 18.0
 const PIP_R := 5.0
-## Radius of a slice's lifetime band (lever LIFE), inside the slice's word.
-const LIFE_R := 38.0
+## Lever LIFE: radius of a slice's first lifetime square and the step to the next one (they run outward along the
+## slice's counter-clockwise edge).
+const LIFE_R := 48.0
+const LIFE_STEP := 12.0
 const CARD_SIZE := Vector2(150, 146)
 const CARD_GAP := 18.0
 const CARD_TOP := 562.0
@@ -681,8 +683,8 @@ func _draw_tower() -> void:
 			_wedge_outline(R_CORE + 4, R_TOWER + 2, a0, a1, C_TEXT, 4.0, false)
 
 
-## Lever LIFE: a slice with a lifetime shows its END TURNs left as yellow segments of a band along its inner edge, as
-## they stand AFTER this END TURN (a hollow segment is the END TURN this one uses up). With none left it expires at
+## Lever LIFE: a slice with a lifetime shows its END TURNs left as yellow squares along one edge, as they stand AFTER
+## this END TURN (a hollow square is the END TURN this one uses up). With none left it expires at
 ## this END TURN: the slice gets a dashed yellow outline and an hourglass (it still takes this END TURN's hit).
 func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int) -> void:
 	var full := cfg.life_of(String(slot.kind))
@@ -690,20 +692,21 @@ func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int) -> void
 	if full <= 0 or life <= 0:
 		return
 	var left := life - 1
-	var span := 2.0 * _half() - 0.3
-	var seg := span / full
+	# A column of squares along the slice's counter-clockwise edge, from the core outward.
+	var side := mid - _half() + deg_to_rad(9.0)
 	for i in full:
-		var s0 := mid - span / 2.0 + seg * i + 0.04
-		var s1 := s0 + seg - 0.08
+		var pp := CENTER + Vector2.from_angle(side) * (LIFE_R + LIFE_STEP * i)
+		var r := Rect2(pp - Vector2(4.5, 4.5), Vector2(9, 9))
 		if i < left:
-			draw_arc(CENTER, LIFE_R, s0, s1, 8, C_SHOT, 6.0)
+			draw_rect(r.grow(1.5), Color.BLACK)
+			draw_rect(r, C_SHOT)
 		elif i < life:
-			_wedge_outline(LIFE_R - 3, LIFE_R + 3, s0, s1, C_SHOT, 1.5, false)
+			draw_rect(r, C_SHOT, false, 2.0)
 	if left == 0 and hp_after > 0:
 		var a0 := mid - _half() + 0.04
 		var a1 := mid + _half() - 0.04
 		_wedge_outline(R_CORE + 4, R_TOWER, a0, a1, C_SHOT, 3.0, true)
-		_hourglass(CENTER + Vector2.from_angle(mid - deg_to_rad(18.0)) * 60.0, C_SHOT)
+		_hourglass(CENTER + Vector2.from_angle(mid + deg_to_rad(19.0)) * 60.0, C_SHOT)
 
 
 ## A small hourglass (two triangles tip to tip): "expires at this END TURN".

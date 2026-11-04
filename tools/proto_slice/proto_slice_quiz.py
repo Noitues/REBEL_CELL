@@ -43,6 +43,22 @@ RULES = (
     "is spent by its hit and gone; 3) every OUTER drone steps in to INNER; 4) a new wave appears on OUTER. The tower never "
     "turns. The screen shows what this END TURN will do."
 )
+## Fight 2 (PROTO2d, --fight2): heavy drones and slice lifetimes, and two more questions.
+KINDS2 = ["f_heavy", "g_expires"]
+FIGHT2 = False
+
+
+def kinds() -> list[str]:
+    """The question kinds graded (fight 2 adds f and g)."""
+    return KINDS + (KINDS2 if FIGHT2 else [])
+
+RULES2 = (
+    " Fight 2 adds two things. Some drones are HEAVY: drawn on an armored hexagon plate, with 3 HP, so a gun's two "
+    "shots (OUTER, then INNER) cannot kill one before it hits. Every slice lasts only a few END TURNs: the small yellow "
+    "squares along one edge of a slice are the END TURNs it has left after this one (a hollow square is the one this "
+    "END TURN uses up). A slice with no filled square left expires at this END TURN, after the hits (it still takes "
+    "this END TURN's hit), and its socket is empty after END TURN."
+)
 
 
 def drone_name(d: dict) -> str:
@@ -59,6 +75,8 @@ def sockets_after(truth: dict) -> dict:
         socks[sk][1] -= int(h["slice_damage"])
         if h["destroys_slice"] or socks[sk][1] <= 0:
             socks[sk] = ["EMPTY", 0]
+    for sk in truth.get("expiring_sockets", []):
+        socks[int(sk)] = ["EMPTY", 0]
     return {CLOCK[i]: ("empty" if k == "EMPTY" else f"{k} {hp}") for i, (k, hp) in sorted(socks.items())}
 
 
@@ -77,7 +95,9 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
     hits = {int(h["drone"]): h for h in truth["hits"]}
     by_id = {int(d["id"]): drone_name(d) for d in truth["drones"]}
     nxt = sorted(by_id[int(i)] for i in truth.get("next_kill_drones", []) if int(i) in by_id)
-    exp = {"a": {}, "b": {}, "c": sockets_after(truth), "d": int(truth["hp_lost_this_end_turn"]), "e": nxt}
+    exp = {"a": {}, "b": {}, "c": sockets_after(truth), "d": int(truth["hp_lost_this_end_turn"]), "e": nxt,
+           "f": sorted(drone_name(d) for d in drones if d.get("kind", "drone") == "heavy"),
+           "g": sorted(CLOCK[int(s)] for s in truth.get("expiring_sockets", []))}
     for d in drones:
         n = drone_name(d)
         exp["a"][n] = dmg.get(int(d["id"]), 0)
@@ -93,10 +113,18 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
     return [drone_name(d) for d in drones], exp
 
 
-def question_text(names: list[str], exp: dict) -> str:
+def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
     inner = [n for n in names if n.startswith("INNER")]
+    extra = [
+        "f) Which of the listed drones are HEAVY drones? A list of drone names, [] if none.",
+        "g) Which sockets' slices expire at this END TURN (lifetime used up)? A list of clock numbers, [] if none.",
+    ] if fight2 else []
+    reply = ('Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | '
+             '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], '
+             + ('"f": ["<drone>", ...], "g": [n, ...], ' if fight2 else "")
+             + '"what_on_screen_told_you": "<one sentence>"}')
     return "\n".join([
-        RULES, "",
+        RULES + (RULES2 if fight2 else ""), "",
         "Drones and sockets are named by clock position (12 o'clock is straight up). The drones on this board: "
         + ", ".join(names) + ".",
         "",
@@ -110,10 +138,7 @@ def question_text(names: list[str], exp: dict) -> str:
         "d) How many HP does the player lose this END TURN in total?",
         "e) Which drones does the screen mark as left one shot from dead after this END TURN, still facing the same "
         "GUN (so that gun's next shot kills it)? A list of drone names, [] if none.",
-        "",
-        'Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | '
-        '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], "what_on_screen_told_you": "<one sentence>"}',
-    ])
+    ] + extra + ["", reply])
 
 
 def norm(v):
@@ -138,7 +163,7 @@ def key_of(name) -> str:
 
 def grade(exp: dict, reply: dict) -> dict:
     """{kind: [right, asked]}."""
-    out = {k: [0, 0] for k in KINDS}
+    out = {k: [0, 0] for k in kinds()}
     for key, kind in (("a", "a_gun_damage"), ("b", "b_hit"), ("c", "c_sockets_after")):
         got = reply.get(key) if isinstance(reply.get(key), dict) else {}
         got_l = {key_of(k): v for k, v in got.items()}
@@ -151,6 +176,10 @@ def grade(exp: dict, reply: dict) -> dict:
     got_e = reply.get("e") if isinstance(reply.get("e"), list) else []
     out["e_next_ring"][1] = 1
     out["e_next_ring"][0] = int(sorted(key_of(x) for x in got_e) == sorted(key_of(x) for x in exp["e"]))
+    if FIGHT2:
+        for key, kind in (("f", "f_heavy"), ("g", "g_expires")):
+            got = reply.get(key) if isinstance(reply.get(key), list) else []
+            out[kind] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp[key])), 1]
     return out
 
 
@@ -166,7 +195,7 @@ def build(shots: Path, model: str, n: str) -> dict:
             "system": [{"type": "text", "text": q.SYSTEM_TEXT, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": [
                 {"type": "image", "source": {"type": "base64", "media_type": media, "data": data}},
-                {"type": "text", "text": question_text(names, exp)},
+                {"type": "text", "text": question_text(names, exp, FIGHT2)},
             ]}],
         },
     }
@@ -183,7 +212,10 @@ def main() -> int:
     ap.add_argument("--submit", action="store_true")
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--grade", action="store_true")
+    ap.add_argument("--fight2", action="store_true", help="fight 2 boards: heavy drones, slice lifetimes (questions f, g)")
     a = ap.parse_args()
+    global FIGHT2
+    FIGHT2 = a.fight2
     shots, work = Path(a.shots), Path(a.work)
     work.mkdir(parents=True, exist_ok=True)
     boards = sorted(p.stem for p in shots.glob("*.json"))
@@ -231,15 +263,16 @@ def report(shots: Path, work: Path, name: str, boards: list[str]) -> int:
             reply = q.parse_reply("".join(c.get("text", "") for c in msg["content"] if c.get("type") == "text"))
             cost += q.request_cost(usage, model)
         g = grade(exp, reply)
-        acc = per.setdefault(model, {k: [0, 0] for k in KINDS})
-        for k in KINDS:
+        acc = per.setdefault(model, {k: [0, 0] for k in kinds()})
+        for k in kinds():
             acc[k][0] += g[k][0]
             acc[k][1] += g[k][1]
             misses[n] = misses.get(n, 0) + g[k][1] - g[k][0]
-    lines = ["| model | " + " | ".join(KINDS) + " | all |", "|---|" + "---|" * (len(KINDS) + 1)]
+    ks = kinds()
+    lines = ["| model | " + " | ".join(ks) + " | all |", "|---|" + "---|" * (len(ks) + 1)]
     for m, acc in sorted(per.items()):
-        cells = [f"{100 * r / max(t, 1):.0f} % ({r}/{t})" for r, t in (acc[k] for k in KINDS)]
-        rt = sum(acc[k][0] for k in KINDS), sum(acc[k][1] for k in KINDS)
+        cells = [f"{100 * r / max(t, 1):.0f} % ({r}/{t})" for r, t in (acc[k] for k in ks)]
+        rt = sum(acc[k][0] for k in ks), sum(acc[k][1] for k in ks)
         lines.append(f"| {m} | " + " | ".join(cells) + f" | {100 * rt[0] / max(rt[1], 1):.0f} % |")
     worst = sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:3]
     lines.append("")
