@@ -248,3 +248,64 @@ Shipped, 200 seeds beam 6: GREEDY win 1.00 lost 5.25 (sd 2.63); BEST win 1.00 lo
 different tower position on 64 % of turns); turn-needed 0.584; play rate (cards played / drawn, BEST) zap 0.45, shove 0.45,
 brace 0.60 (no flag); BEST beats BASELINE by 2+ in 100 % of fights. Near-distinct sits on the 0.7 line (shards 0.673 /
 0.698 / 0.725 / 0.705).
+
+## PROTO1e (2026-11-03): drones stay until killed
+Rules change (flags in `proto_config.tres`): `persist_drones` (an INNER drone hits every END TURN and stays until killed),
+`one_per_inner` (an OUTER drone waits while its INNER sector is held). New solver measures: **paid** = share of turns where
+BEST pays for an extra tower step; **kill-mattered** = share of turns where BEST's line kills an INNER drone that a no-kill
+line would leave AND that changes the next turn's HP lost. Targets: GREEDY wins >= 0.85 and loses 6-15; RANDOM wins
+0.2-0.6; BEST loses <= 4; spread >= 3; GREEDY sd >= 2; near-distinct >= 0.7; turn-mattered >= 0.5; no card > 0.80 or <
+0.10; paid >= 0.10; kill-mattered >= 0.4.
+
+Tries (small samples, beam 0 or 3-6; the screen was done with 2-24 seeds per try, so read the columns as direction, not
+as measurements; try names are the scratch file names in D:/rc_tmp/proto1e):
+
+| try | overrides on the then-current rules | seeds/beam | greedy win / lost | best lost | random win | paid | kill-mattered | turn-mattered |
+|---|---|---|---|---|---|---|---|---|
+| a1 | gun_damage=2, wave_size=3 | 24/0 | 1.00 / 0.0 | 0.0 | 0.96 | 0.00 | 0.00 | 0.00 |
+| a2 | gun_damage=2, wave_size=3, hand_size=3 | 24/0 | 1.00 / 0.1 | 0.0 | 0.92 | 0.00 | 0.00 | 0.00 |
+| a3 | gun_damage=2, wave_size=3, energy_per_turn=3 | 24/0 | 1.00 / 0.0 | 0.0 | 1.00 | 0.00 | 0.00 | 0.00 |
+| b1 | gun_damage=2, wave_size=4 | 24/0 | 1.00 / 1.5 | 0.0 | 0.38 | 0.00 | 0.00 | 0.00 |
+| b2 | gun_damage=1, wave_size=3 | 24/0 | 1.00 / 9.2 | 0.0 | 0.00 | 0.00 | 0.00 | 0.00 |
+| b3 | gun_damage=2, wave_size=4, hand_size=3 | 24/0 | 1.00 / 4.6 | 0.0 | 0.33 | 0.00 | 0.00 | 0.00 |
+| c1 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8 | 24/0 | 1.00 / 6.5 | 0.0 | 0.08 | 0.00 | 0.00 | 0.00 |
+| c2 | gun_damage=2, wave_size=4, hand_size=3, drone_hit=4 | 24/0 | 1.00 / 6.2 | 0.0 | 0.00 | 0.00 | 0.00 | 0.00 |
+| c3 | gun_damage=1, drone_hp=3, wave_size=3 | 24/0 | 1.00 / 0.0 | 0.0 | 0.33 | 0.00 | 0.00 | 0.00 |
+| d1 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8, start_hp=56 | 24/0 | 1.00 / 6.5 | 0.0 | 0.54 | 0.00 | 0.00 | 0.00 |
+| d2 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8, start_hp=64 | 24/0 | 1.00 / 6.5 | 0.0 | 0.88 | 0.00 | 0.00 | 0.00 |
+| d3 | gun_damage=2, wave_size=4, hand_size=4, energy_per_turn=3, wave_count=8 | 24/0 | 1.00 / 0.0 | 0.0 | 0.54 | 0.00 | 0.00 | 0.00 |
+| e0 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8, start_hp=56 | 12/6 | 1.00 / 5.8 | 0.5 | 0.58 | 0.00 | 0.00 | 0.70 |
+| e1 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8, start_hp=56 | 12/6 | 1.00 / 5.8 | 0.5 | 0.58 | 0.00 | 0.00 | 0.64 |
+| e2 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8, start_hp=56 | 12/6 | 1.00 / 5.8 | 0.5 | 0.58 | 0.05 | 0.01 | 0.64 |
+| f1 | gun_damage=2, wave_size=5, hand_size=3, wave_count=6, start_hp=56 | 12/3 | 1.00 / 8.5 | 4.5 | 0.67 | 0.03 | 0.09 | 0.66 |
+| f2 | gun_damage=2, wave_size=5, hand_size=4, energy_per_turn=3, wave_count=6, start_hp=56 | 12/3 | 1.00 / 0.0 | 0.0 | 1.00 | 0.05 | 0.00 | 0.72 |
+| f3 | gun_damage=2, wave_size=4, hand_size=3, drone_hit=4, wave_count=8, start_hp=70 | 12/3 | 1.00 / 7.7 | 3.3 | 0.42 | 0.06 | 0.06 | 0.64 |
+| g1 | gun_damage=2, wave_size=5, hand_size=3, wave_count=6, start_hp=56, deck.zap=4, deck.shove=1 | 12/3 | 1.00 / 12.2 | 8.0 | 0.50 | 0.03 | 0.18 | 0.63 |
+| g2 | gun_damage=2, wave_size=5, hand_size=3, wave_count=6, start_hp=56, drone_hp=5, deck.zap=4, deck.shove=1 | 12/3 | 0.75 / 50.2 | 44.4 | 0.00 | 0.02 | 0.45 | 0.48 |
+| g3 | gun_damage=2, wave_size=6, hand_size=3, wave_count=5, start_hp=56, deck.zap=4, deck.shove=1 | 12/3 | 1.00 / 15.0 | 14.0 | 0.25 | 0.03 | 0.25 | 0.64 |
+| h1 | gun_damage=2, wave_size=5, hand_size=3, wave_count=6, start_hp=56, card_costs.shove=2 | 12/3 | 1.00 / 19.2 | 11.8 | 0.17 | 0.04 | 0.19 | 0.59 |
+| h2 | gun_damage=2, wave_size=5, hand_size=3, wave_count=6, start_hp=56, shove_bump_damage=1 | 12/3 | 1.00 / 18.8 | 13.5 | 0.08 | 0.01 | 0.23 | 0.50 |
+| h3 | gun_damage=2, wave_size=4, hand_size=3, wave_count=8, start_hp=56, card_costs.shove=2 | 12/3 | 1.00 / 15.0 | 9.0 | 0.00 | 0.07 | 0.15 | 0.56 |
+| h4 | gun_damage=2, wave_size=5, hand_size=3, wave_count=5, start_hp=56, card_costs.shove=2 | 12/3 | 1.00 / 15.5 | 9.0 | 0.50 | 0.08 | 0.18 | 0.59 |
+| i1 | gun_damage=2, wave_size=5, hand_size=3, wave_count=5, start_hp=56, card_costs.shove=2, drone_hit=2 | 12/3 | 1.00 / 10.3 | 6.0 | 1.00 | 0.08 | 0.18 | 0.59 |
+| i2 | gun_damage=2, wave_size=5, hand_size=3, wave_count=5, start_hp=56, card_costs.shove=2, deck.zap=3, deck.shove=1, deck.brace=3 | 12/3 | 1.00 / 12.5 | 6.2 | 0.50 | 0.08 | 0.09 | 0.55 |
+
+Shipped (F, 48 seeds, beam 6, merged from 4 shards): hand 3, energy 2, 5 waves of 5, start HP 56, gun 2, drone HP 4, hit 3,
+deck Zap 3 / Shove 1 / Brace 3, Shove cost 2, other costs 1.
+
+| measure | F | target | met |
+|---|---|---|---|
+| GREEDY win / lost / sd | 1.00 / 12.5 / 3.43 | >= 0.85, 6-15, >= 2 | yes |
+| RANDOM win | 0.604 | 0.2-0.6 | on the line |
+| BEST lost | 6.81 | <= 4 | NO |
+| skill spread | 5.69 | >= 3 | yes |
+| near-distinct | 0.841 | >= 0.7 | yes |
+| turn-mattered | 0.554 | >= 0.5 | yes |
+| play rate Zap / Shove / Brace | 0.79 / 0.345 / 0.467 | 0.10-0.80 | yes (Zap just under) |
+| paid (extra tower step) | 0.053 | >= 0.10 | NO |
+| kill-mattered | 0.132 | >= 0.4 | NO |
+
+Reading: persistence works as pressure (GREEDY loses 12.5 against BEST 6.8, a wide skill gap, RANDOM near coin-flip), but
+the two new "depth" measures miss: BEST rarely pays for a second tower step (the 2-energy budget goes to Zap and Brace) and
+a kill rarely changes next turn's loss because the ring refills from the waiting queue. Not chased (night rule: playable
+beats targets); the designer's hands-on playtest decides.

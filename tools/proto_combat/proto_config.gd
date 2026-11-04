@@ -36,6 +36,10 @@ extends Resource
 @export var drone_steps: PackedInt32Array = PackedInt32Array([-1, 0, 1])
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).
 @export var distinct_landing_sectors: bool = true
+## PROTO1e: true = an INNER drone hits each END TURN and STAYS until killed; false = it is gone after it lands (old rules).
+@export var persist_drones: bool = true
+## PROTO1e: true = one drone per INNER sector; an OUTER drone whose target INNER sector is held waits on OUTER.
+@export var one_per_inner: bool = true
 ## Damage of one GUN slice's shot.
 @export var gun_damage: int = 1
 ## Zap damage.

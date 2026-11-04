@@ -3,10 +3,10 @@
     python tools/proto_combat/proto_quiz.py --shots D:/rc_tmp/proto1/shots --work D:/rc_tmp/proto1/quiz --name q1 --submit --wait
     python tools/proto_combat/proto_quiz.py --shots D:/rc_tmp/proto1/shots --work D:/rc_tmp/proto1/quiz --name q1 --grade
 
-One Batch API request per board and model, on the <n>_nw.png shot (every word hidden). Four question kinds, graded per
+One Batch API request per board and model, on the <n>_nw.png shot (every word hidden). Five question kinds, graded per
 answer: (a) gun damage each drone takes this END TURN, (b) what each INNER drone's landing does (blocked / destroyed
 first / HP cost), (c) where each OUTER drone stands after it steps in (clock position, or destroyed), (d) HP lost this
-END TURN. Drones are named by ring and clock position (sector 0 = 12 o'clock, clockwise: 12, 2, 4, 6, 8, 10); a sector
+END TURN, (e) which drones stand on INNER after it. Drones are named by ring and clock position (sector 0 = 12 o'clock, clockwise: 12, 2, 4, 6, 8, 10); a sector
 holding two drones of one ring is skipped (the name would be ambiguous). Reuses tools/quiz (image encoding, model ids,
 prices, the batch client and key). The cost estimate is printed first; above --cap nothing is submitted.
 
@@ -27,16 +27,18 @@ import quiz_lib as q  # noqa: E402
 from make_quiz_batch import wait_and_fetch  # noqa: E402
 
 CLOCK = [12, 2, 4, 6, 8, 10]
-KINDS = ["a_gun_damage", "b_landing", "c_step", "d_hp_lost"]
+KINDS = ["a_gun_damage", "b_landing", "c_step", "d_hp_lost", "e_inner_after"]
 ## Reply budget: the models think first (a first pass at 1500 cut 30 of 48 replies off before any answer).
 MAX_TOKENS = 8000
 RULES = (
     "This is a turn-based tactics game. The tower in the center has six slices: GUN slices (orange, with a barrel), "
     "SHIELD slices (blue) and one blank slice. Drones (red circles, the number is their HP) stand on two rings around "
     "it: INNER (next to the tower) and OUTER. When the player ends the turn: 1) every GUN shoots the nearest drone in "
-    "front of it; 2) every INNER drone still alive lands on the slice it faces: a SHIELD (or a braced slice) blocks it, "
-    "anything else costs the player HP; 3) every OUTER drone steps in to INNER, possibly one sector sideways; 4) a new "
-    "wave appears on OUTER. The screen shows what this END TURN will do."
+    "front of it; 2) every INNER drone still alive hits the slice it faces: a SHIELD (or a braced slice) blocks it, "
+    "anything else costs the player HP, and the drone STAYS on INNER (it only leaves when a gun or card kills it); "
+    "3) every OUTER drone steps in to INNER, possibly one sector sideways, unless its INNER sector is already held by "
+    "a drone, in which case it waits where it is on OUTER; 4) a new wave appears on OUTER. The screen shows what "
+    "this END TURN will do."
 )
 
 
@@ -58,7 +60,7 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
             killed.add(int(g["target_drone"]))
     lands = {int(l["drone"]): l for l in truth["landings"]}
     ghosts = {int(g["drone"]): g for g in truth["ghosts"]}
-    exp = {"a": {}, "b": {}, "c": {}, "d": int(truth["hp_lost_this_end_turn"])}
+    exp = {"a": {}, "b": {}, "c": {}, "d": int(truth["hp_lost_this_end_turn"]), "e": []}
     for d in drones:
         n = drone_name(d)
         exp["a"][n] = dmg.get(int(d["id"]), 0)
@@ -69,7 +71,14 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
                 l = lands[int(d["id"])]
                 exp["b"][n] = "blocked" if l["blocked"] else int(l["hp_cost"])
         else:
-            exp["c"][n] = "destroyed" if int(d["id"]) in killed else CLOCK[int(ghosts[int(d["id"])]["to_inner_sector"])]
+            if int(d["id"]) in killed:
+                exp["c"][n] = "destroyed"
+            elif int(d["id"]) in ghosts:
+                exp["c"][n] = CLOCK[int(ghosts[int(d["id"])]["to_inner_sector"])]
+            else:
+                exp["c"][n] = "waits"
+    after = {int(i) for i in truth["inner_drones_after_end_turn"]}
+    exp["e"] = sorted(drone_name(d) for d in drones if int(d["id"]) in after)
     return [drone_name(d) for d in drones], exp
 
 
@@ -86,18 +95,20 @@ def question_text(names: list[str], exp: dict) -> str:
         "b) For each INNER drone (" + (", ".join(inner) or "none") + "): when it lands, is it \"blocked\", \"destroyed\" "
         "(the guns kill it before it lands), or how many HP does it cost (a number)?",
         "c) For each OUTER drone (" + (", ".join(outer) or "none") + "): at which clock position will it stand after it "
-        "steps in (12, 2, 4, 6, 8 or 10), or \"destroyed\" if the guns kill it first?",
+        "steps in (12, 2, 4, 6, 8 or 10), \"destroyed\" if the guns kill it first, or \"waits\" if it cannot step in?",
         "d) How many HP does the player lose this END TURN in total?",
+        "e) After this END TURN has fully resolved (guns, hits, OUTER drones stepping in), which of the drones listed above "
+        "(by the names above) are still standing on the INNER ring? List their names.",
         "",
         'Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "blocked" | "destroyed" | n, ...}, '
-        '"c": {"<drone>": clock | "destroyed", ...}, "d": n, "what_on_screen_told_you": "<one sentence>"}',
+        '"c": {"<drone>": clock | "destroyed" | "waits", ...}, "d": n, "e": ["<drone>", ...], "what_on_screen_told_you": "<one sentence>"}',
     ])
 
 
 def norm(v):
     if isinstance(v, str):
         s = v.strip().lower()
-        if s in ("blocked", "destroyed"):
+        if s in ("blocked", "destroyed", "waits"):
             return s
         try:
             return int(float(s.split()[0]))
@@ -126,6 +137,9 @@ def grade(exp: dict, reply: dict) -> dict:
                 out[kind][0] += 1
     out["d_hp_lost"][1] = 1
     out["d_hp_lost"][0] = int(norm(reply.get("d")) == exp["d"])
+    got_e = reply.get("e") if isinstance(reply.get("e"), list) else []
+    out["e_inner_after"][1] = 1
+    out["e_inner_after"][0] = int(sorted(key_of(n) for n in got_e) == sorted(key_of(n) for n in exp["e"]))
     return out
 
 

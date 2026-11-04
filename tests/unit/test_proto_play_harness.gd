@@ -89,11 +89,27 @@ func test_move_ids_name_the_card_and_the_drone_and_do_not_shift_after_a_play() -
 	view.selected = -1
 	view._refresh()
 	var ids: Array = ProtoMoves.read(view).moves.map(func(m): return String(m.id))
-	for want in ["zap_A", "zap_B", "shove_A_cw", "shove_A_ccw", "brace_slice0", "turn_cw", "end_turn"]:
+	for want in ["zap_A", "zap_B", "shove_A_cw", "shove_A_ccw", "brace_s0", "turn_cw", "end_turn"]:
 		assert_true(ids.has(want), "%s is a move" % want)
 	assert_false(ids.has("shove_B_cw"), "an OUTER drone cannot be shoved")
 	assert_eq(ProtoMoves.act(view, "zap_B"), "")
 	var after: Array = ProtoMoves.read(view).moves.map(func(m): return String(m.id))
-	for want in ["zap_A", "zap_B", "shove_A_cw", "shove_A_ccw", "brace_slice0"]:
+	for want in ["zap_A", "zap_B", "shove_A_cw", "shove_A_ccw", "brace_s0"]:
 		assert_true(after.has(want), "%s names the same move after a card was played" % want)
 	assert_eq(view.state.hand, ["shove", "brace", "zap"], "the first zap in hand was played")
+
+
+func test_brace_ids_name_the_sector_the_slice_faces_now() -> void:
+	var s := ProtoRules.fight_from_seed(view.cfg, SEED)
+	s.enemies = [{"id": 0, "ring": ProtoState.INNER, "sector": 1, "hp": view.cfg.drone_hp, "step": 0}]
+	s.hand = ["brace"]
+	s.energy = 2
+	s.rotation = 2
+	view.state = s
+	view.selected = -1
+	view._refresh()
+	var ids: Array = ProtoMoves.read(view).moves.map(func(m): return String(m.id))
+	assert_true(ids.has("brace_s3"), "slice 1 faces sector 3 at rotation 2")
+	assert_eq(ProtoRules.facing_slice(s, view.cfg, 3), 1)
+	assert_eq(ProtoMoves.act(view, "brace_s3"), "")
+	assert_true(bool(view.state.braced[1]), "brace_s3 braced the slice facing sector 3")

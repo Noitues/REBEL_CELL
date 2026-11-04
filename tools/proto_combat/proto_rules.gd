@@ -309,8 +309,8 @@ static func preview(s: ProtoState, cfg: ProtoConfig) -> Array:
 
 ## Resolves END TURN on `s` and returns its steps in order:
 ## {type:"fire", slice, sector, enemy, ring, damage, kill}, {type:"land", enemy, sector, slice, blocked, cost},
-## {type:"step", enemy, from, to, step}, {type:"spawn", enemy, sector, step}, and last
-## {type:"summary", hp_lost, hp, outcome}.
+## {type:"step", enemy, from, to, step}, {type:"wait", enemy, from, to, step} (OUTER drone whose INNER sector is held), {type:"spawn", enemy, sector, step}, and last
+## {type:"summary", hp_lost, hp, outcome, inner_left}.
 static func end_turn(s: ProtoState, cfg: ProtoConfig, phases: Variant = null) -> Array:
 	var ev: Array = []
 	if s.outcome != "":
@@ -329,7 +329,8 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig, phases: Variant = null) ->
 		ev.append({"type": "fire", "slice": slice, "sector": sector, "enemy": id, "ring": ring,
 				"damage": cfg.gun_damage, "kill": kill})
 	_snap(phases, "fire", s)
-	# 2. INNER lands.
+	# 2. INNER lands: each INNER drone hits the slice it faces. With `persist_drones` it STAYS on INNER (it leaves only
+	# when killed); without, it is gone after it lands.
 	var lost := 0
 	for e in s.enemies.duplicate():
 		if int(e.ring) != ProtoState.INNER:
@@ -339,22 +340,27 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig, phases: Variant = null) ->
 		var cost := cfg.shield_chip if blocked else cfg.drone_hit
 		lost += cost
 		ev.append({"type": "land", "enemy": int(e.id), "sector": int(e.sector), "slice": slice, "blocked": blocked,
-				"cost": cost})
-		s.enemies.erase(e)
+				"cost": cost, "stays": cfg.persist_drones})
+		if not cfg.persist_drones:
+			s.enemies.erase(e)
 	s.hp -= lost
 	_snap(phases, "land", s)
 	if s.hp <= 0:
 		s.outcome = "lost"
-		ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome})
+		ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome, "inner_left": inner_count(s)})
 		return ev
-	# 3. OUTER steps in.
+	# 3. OUTER steps in (lowest id first). With `one_per_inner` a drone whose target INNER sector is held waits on OUTER.
 	for e in s.enemies:
 		if int(e.ring) != ProtoState.OUTER:
 			continue
 		var from := int(e.sector)
+		var to := posmod(from + int(e.step), cfg.sectors)
+		if cfg.one_per_inner and not occupant(s, ProtoState.INNER, to, int(e.id)).is_empty():
+			ev.append({"type": "wait", "enemy": int(e.id), "from": from, "to": to, "step": int(e.step)})
+			continue
 		e.ring = ProtoState.INNER
-		e.sector = posmod(from + int(e.step), cfg.sectors)
-		ev.append({"type": "step", "enemy": int(e.id), "from": from, "to": int(e.sector), "step": int(e.step)})
+		e.sector = to
+		ev.append({"type": "step", "enemy": int(e.id), "from": from, "to": to, "step": int(e.step)})
 		e.step = 0
 	_snap(phases, "step", s)
 	# 4. The next wave.
@@ -370,8 +376,17 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig, phases: Variant = null) ->
 	else:
 		s.turn += 1
 		_start_turn(s, cfg)
-	ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome})
+	ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome, "inner_left": inner_count(s)})
 	return ev
+
+
+## Drones standing on INNER (the ones that carry over to the next turn).
+static func inner_count(s: ProtoState) -> int:
+	var n := 0
+	for e in s.enemies:
+		if int(e.ring) == ProtoState.INNER:
+			n += 1
+	return n
 
 
 ## Appends {phase, state} (a copy of `s` after that END TURN step) to `phases`; the view plays END TURN back from them.

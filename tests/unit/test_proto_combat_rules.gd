@@ -149,7 +149,58 @@ func test_a_landing_on_a_shield_is_blocked_and_on_a_gun_or_blank_costs_the_hit()
 	assert_eq(int(lands[1].cost), cfg.drone_hit, "blank costs the hit")
 	assert_eq(int(lands[0].cost), cfg.shield_chip, "a block costs only the chip")
 	assert_eq(s.hp, hp - cfg.drone_hit - cfg.shield_chip)
-	assert_true(s.enemy(1).is_empty() and s.enemy(2).is_empty(), "a drone is gone after it lands")
+	assert_false(s.enemy(1).is_empty() or s.enemy(2).is_empty(), "an INNER drone stays after it hits (persist_drones)")
+
+
+func test_an_inner_drone_hits_again_every_end_turn_until_it_is_killed() -> void:
+	var bl := _slice_of("")
+	var s := _board([], [_drone(1, ProtoState.INNER, bl)])
+	var hp := s.hp
+	ProtoRules.end_turn(s, cfg)
+	ProtoRules.end_turn(s, cfg)
+	assert_eq(s.hp, hp - 2 * cfg.drone_hit, "it hit on two END TURNs")
+	assert_eq(int(s.enemy(1).ring), ProtoState.INNER, "and is still on INNER")
+	s.enemies[0].hp = 1
+	s.hand = ["zap"]
+	s.energy = cfg.energy_per_turn
+	ProtoRules.play(s, cfg, 0, {"enemy": 1})
+	var ev3 := ProtoRules.end_turn(s, cfg)
+	assert_eq(ev3.filter(func(e): return e.type == "land" and int(e.enemy) == 1).size(), 0, "a killed drone does not hit")
+	assert_true(s.enemy(1).is_empty())
+
+
+func test_an_outer_drone_waits_while_its_inner_sector_is_held_and_steps_in_when_freed() -> void:
+	var sh := _slice_of("")
+	var s := _board([], [_drone(1, ProtoState.INNER, sh), _drone(2, ProtoState.OUTER, sh - 1, -1, 1)])
+	var ev := ProtoRules.end_turn(s, cfg)
+	var waits := ev.filter(func(e): return e.type == "wait")
+	assert_eq(waits.size(), 1, "the drone whose INNER sector is held waits")
+	assert_eq(int(waits[0].enemy), 2)
+	assert_eq(int(s.enemy(2).ring), ProtoState.OUTER)
+	assert_eq(int(s.enemy(2).sector), sh - 1, "it stays where it was")
+	assert_eq(int(s.enemy(2).step), 1, "and keeps its printed step")
+	assert_eq(ev.back().inner_left, 1, "one drone is left on INNER")
+	s.enemies.erase(s.enemy(1))
+	var ev2 := ProtoRules.end_turn(s, cfg)
+	assert_eq(ev2.filter(func(e): return e.type == "step" and int(e.enemy) == 2).size(), 1, "killing the holder frees the sector")
+	assert_eq(int(s.enemy(2).ring), ProtoState.INNER)
+
+
+func test_never_two_inner_drones_in_a_sector_after_end_turn() -> void:
+	var rng := RandomNumberGenerator.new()
+	for i in 40:
+		rng.seed = 500 + i
+		var s := ProtoRules.fight_from_seed(cfg, 900 + i)
+		for t in 6:
+			_random_cards(s, rng, 2)
+			ProtoRules.end_turn(s, cfg)
+			if s.outcome != "":
+				break
+			var seen: Dictionary = {}
+			for e in s.enemies:
+				if int(e.ring) == ProtoState.INNER:
+					assert_false(seen.has(int(e.sector)), "one drone per INNER sector")
+					seen[int(e.sector)] = true
 
 
 func test_shield_chip_makes_a_blocked_landing_cost_that_many_hp_and_preview_agrees() -> void:
@@ -272,14 +323,16 @@ func test_end_turn_steps_end_in_the_resolved_state() -> void:
 
 func test_zap_shove_and_brace() -> void:
 	var s := _board(["zap", "shove"], [_drone(1, ProtoState.INNER, 2), _drone(2, ProtoState.INNER, 3)])
+	s.energy = cfg.cost_of("zap") + cfg.cost_of("shove")
 	assert_eq(ProtoRules.play(s, cfg, 0, {"enemy": 1}), "")
 	assert_eq(int(s.enemy(1).hp), cfg.drone_hp - cfg.zap_damage, "zap")
-	assert_eq(s.energy, cfg.energy_per_turn - cfg.cost_of("zap"), "each card costs its cost")
+	assert_eq(s.energy, cfg.cost_of("shove"), "each card costs its cost")
 	assert_eq(ProtoRules.play(s, cfg, 0, {"enemy": 2, "dir": -1}), "")
 	assert_eq(int(s.enemy(2).sector), 3, "shoved into a drone: it does not move")
 	assert_eq(int(s.enemy(2).hp), cfg.drone_hp - cfg.shove_bump_damage, "both take the bump")
 	assert_true(s.enemy(1).is_empty() or int(s.enemy(1).hp) == cfg.drone_hp - cfg.zap_damage - cfg.shove_bump_damage)
 	var b := _board(["brace", "shove"], [_drone(1, ProtoState.INNER, _slice_of(""))])
+	b.energy = cfg.cost_of("brace") + cfg.cost_of("shove")
 	assert_eq(ProtoRules.play(b, cfg, 1, {"enemy": 1, "dir": 1}), "")
 	assert_eq(int(b.enemy(1).sector), posmod(_slice_of("") + 1, cfg.sectors), "a shove into an empty sector moves")
 	b.enemies[0].sector = _slice_of("")

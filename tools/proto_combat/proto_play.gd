@@ -75,7 +75,7 @@ static func moves_text(view: ProtoCombatView) -> String:
 	out.append("Drones: %s." % (", ".join(drones) if not drones.is_empty() else "none"))
 	var tc := ProtoRules.turn_cost(s, cfg)
 	out.append("Turning the tower: %s." % ("the first step this turn is free, later steps cost %d energy each" % cfg.extra_turn_cost if tc == 0 else "no free step left, each step costs %d energy" % tc))
-	out.append("If you END TURN now you lose %d HP." % ProtoRules.hp_lost_now(s, cfg))
+	out.append("If you END TURN now you lose %d HP. Drones stay on INNER until killed (one per INNER sector; an OUTER drone whose INNER sector is held waits)." % ProtoRules.hp_lost_now(s, cfg))
 	out.append("Moves (command: move <id>):")
 	for m in ProtoMoves.read(view).moves:
 		var id := String(m.id)
@@ -100,17 +100,19 @@ static func events_text(ev: Array, cfg: ProtoConfig) -> Array:
 			"land":
 				var k: String = cfg.tower_layout[int(e.slice)] if cfg.tower_layout[int(e.slice)] != "" else "BLANK"
 				if bool(e.blocked):
-					out.append("Drone %s lands on slice %d (%s, sector %d): blocked%s." % [ProtoRules.drone_label(int(e.enemy)), int(e.slice), k,
+					out.append("Drone %s hits slice %d (%s, sector %d): blocked%s; it stays on INNER." % [ProtoRules.drone_label(int(e.enemy)), int(e.slice), k,
 							int(e.sector), (", still costs %d HP" % int(e.cost)) if int(e.cost) > 0 else ""])
 				else:
-					out.append("Drone %s lands on slice %d (%s, sector %d): you lose %d HP." % [ProtoRules.drone_label(int(e.enemy)), int(e.slice),
+					out.append("Drone %s hits slice %d (%s, sector %d): you lose %d HP; it stays on INNER." % [ProtoRules.drone_label(int(e.enemy)), int(e.slice),
 							k, int(e.sector), int(e.cost)])
+			"wait":
+				out.append("Drone %s cannot step in: INNER sector %d is held, so it waits on OUTER sector %d." % [ProtoRules.drone_label(int(e.enemy)), int(e.to), int(e.from)])
 			"step":
 				out.append("Drone %s steps in from OUTER sector %d to INNER sector %d." % [ProtoRules.drone_label(int(e.enemy)), int(e.from), int(e.to)])
 			"spawn":
 				out.append("A new drone (%s) appears on OUTER sector %d." % [ProtoRules.drone_label(int(e.get("enemy", -1))), int(e.get("sector", -1))])
 			"summary":
-				out.append("END TURN cost %d HP; you have %d HP.%s" % [int(e.hp_lost), int(e.hp),
+				out.append("END TURN cost %d HP; you have %d HP; %d drones stand on INNER.%s" % [int(e.hp_lost), int(e.hp), int(e.get("inner_left", 0)),
 						(" You %s the fight." % ("WON" if e.outcome == "won" else "LOST")) if String(e.outcome) != "" else ""])
 	return out
 
