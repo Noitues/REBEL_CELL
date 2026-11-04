@@ -11647,6 +11647,8 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   break a slice > cards), GUN / SHIELD 0.58 / 0.42, non-trivial 1.00 (last 3: 1.00). **Missed: plug-vs-invest differs
   0.04 (target 0.4):** under this pressure BEST and GREEDY plug the same number of hits and differ in where; the measure
   only rose (0.26-0.52) with 3 energy, where no HP separates GREEDY from BEST.
+- **Quiz (fight 2, no words, 24 boards, $1.05):** sonnet 97 %, haiku 84 %; the heavy read 100 / 92 %, the expiry mark
+  83 / 62 % (the weakest read; haiku then misses the emptied socket in "sockets after", 73 %).
 - **Fight 1:** unchanged. LIFE 3 or 4 keeps its measures (GREEDY 1.00, RANDOM 0.60 at 72 HP, 40 seeds) and ends its idle
   late turns, but is not shipped there (brief: keep fight 1 as is; RANDOM at the range's edge).
 - **Open questions for the designer:** (1) LIFE on fight 1 too (one line, `slice_life`), or keep fight 1 permanent so

@@ -350,3 +350,16 @@ keeps GREEDY at 1.00; RANDOM 0.78 (base), 0.60 (LIFE 3), 0.60 (LIFE 4), 0.65 (LI
 - **Fight 1 with LIFE:** LIFE 3 or 4 keeps fight 1's measures (GREEDY 1.00, RANDOM 0.60 at 72 HP, 40 seeds, at the
   edge of 0.60-0.85) and ends its idle late turns (last 3: 0.40 -> 0.97 / 0.82). Not shipped on fight 1: the brief keeps
   fight 1 exactly as is, and RANDOM sits at the bottom edge; one config line (`slice_life`) if the designer wants it.
+
+### No-words read, fight 2 (24 boards, every word hidden, Batch, `proto_slice_quiz.py --fight2`, $1.05 of the $1.5 cap)
+The five PROTO2b questions plus (f) which drones are heavy and (g) which sockets' slices expire at this END TURN; the
+prompt describes the heavy plate and the lifetime squares. Shots taken at HP 28 (before the 200-seed run set 38; HP is
+not asked).
+
+| model | a gun damage | b hit | c sockets after | d HP lost | e next ring | f heavy | g expires | all |
+|---|---|---|---|---|---|---|---|---|
+| haiku | 100 % | 88 % (63/72) | 73 % (105/144) | 67 % (16/24) | 71 % (17/24) | 92 % (22/24) | 62 % (15/24) | 84 % |
+| sonnet | 100 % | 99 % (71/72) | 97 % (139/144) | 100 % | 88 % (21/24) | 100 % | 83 % (20/24) | 97 % |
+
+The expiry mark is the weakest read (62 / 83 %), and it drags "sockets after" for haiku (an expiring slice is empty
+after END TURN). Worst boards: shots 23, 01, 20. No second run: one more would break the cap.
