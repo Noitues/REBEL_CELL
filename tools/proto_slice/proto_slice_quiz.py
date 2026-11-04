@@ -70,7 +70,8 @@ RULES3 = (
     "hits (pink HP dots, plus a pink x2 chip on the slice). EXTEND (yellow band, 3 sockets side by side): a slice there "
     "lasts one more END TURN (an extra lifetime square with a white rim, and no expiry mark). HARDEN (green ring all the "
     "way round): every slice has +1 HP this END TURN (a green HP dot). Extra HP from AMP or HARDEN is taken first by the "
-    "hits and is gone after this END TURN."
+    "hits and is gone after this END TURN. A REPEL slice (purple, an outward chevron) does not shoot: before the hits "
+    "it pushes the INNER drones of its sector back to OUTER (a purple arrow), so they do not hit this END TURN."
 )
 
 
@@ -125,6 +126,8 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
         if d["ring"] == "INNER":
             if int(d["id"]) in killed:
                 exp["b"][n] = "destroyed"
+            elif int(d["id"]) in {int(x) for x in truth.get("pushed_drones", [])}:
+                exp["b"][n] = "pushed"
             else:
                 h = hits[int(d["id"])]
                 if h["socket_kind"] == "EMPTY":
@@ -146,7 +149,7 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
             "i) Which sockets are inside an EXTEND area (yellow band) this turn? A list of clock numbers, [] if none.",
             "j) Is HARDEN played this turn (green ring all the way round the tower)? \"yes\" or \"no\".",
         ]
-    reply = ('Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | '
+    reply = ('Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | "pushed" | '
              '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], '
              + ('"f": ["<drone>", ...], "g": [n, ...], ' if fight2 else "")
              + ('"h": [n, ...], "i": [n, ...], "j": "yes" | "no", ' if BUFFS else "")
@@ -160,9 +163,10 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
         "a) For each drone listed: how much gun damage does it take this END TURN? (0 if no gun hits it)",
         "b) For each INNER drone (" + (", ".join(inner) or "none") + "): what does its hit do? \"destroyed\" (the guns "
         "kill it before it hits), \"absorbed\" (a slice takes the hit and survives), \"breaks\" (the hit destroys the "
-        "slice), or how many HP it costs the player (a number) when it hits an empty socket.",
+        "slice), " + ("\"pushed\" (a REPEL sends it back to OUTER before it hits), " if BUFFS else "")
+        + "or how many HP it costs the player (a number) when it hits an empty socket.",
         "c) For each socket (12, 2, 4, 6, 8, 10): what does it hold after this END TURN? \"empty\", or \"GUN n\" / "
-        "\"SHIELD n\" with n its HP left.",
+        "\"SHIELD n\"" + (" / \"REPEL n\"" if BUFFS else "") + " with n its HP left (extra HP for this END TURN gone).",
         "d) How many HP does the player lose this END TURN in total?",
         "e) Which drones does the screen mark as left one shot from dead after this END TURN, still facing the same "
         "GUN (so that gun's next shot kills it)? A list of drone names, [] if none.",
@@ -172,7 +176,7 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
 def norm(v):
     if isinstance(v, str):
         s = " ".join(v.strip().lower().split())
-        if s in ("destroyed", "absorbed", "breaks", "empty"):
+        if s in ("destroyed", "absorbed", "breaks", "empty", "pushed"):
             return s
         try:
             return int(float(s.split()[0]))

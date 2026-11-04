@@ -157,6 +157,7 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 		buffs.append({"kind": String(b.kind).to_upper(), "sockets": ProtoSliceRules.buff_sockets(cfg, b)})
 	var guns: Array = []
 	var expires: Array = []
+	var pushed: Array = []
 	var hits: Array = []
 	var ghosts: Array = []
 	for e in ev:
@@ -169,6 +170,8 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 						String(e.kind).to_upper(), "slice_damage": e.damage, "destroys_slice": e.destroyed, "hp_cost": e.cost})
 			"expire":
 				expires.append(int(e.socket))
+			"push":
+				pushed.append(int(e.enemy))
 			"step":
 				ghosts.append({"drone": e.enemy, "from_outer_sector": e.from, "to_inner_sector": e.to})
 	var drones: Array = []
@@ -180,7 +183,7 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 		"sector_note": "sector 0 is at the top, numbers run clockwise; socket n faces sector n",
 		"sockets": sockets, "drones": drones, "hand": s.hand, "energy": s.energy, "buffs": buffs,
 		"actions_this_turn": s.undo_stack.size(),
-		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires,
+		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires, "pushed_drones": pushed,
 		"incoming_next_wave": ProtoSliceRules.incoming(s),
 		"next_kill_drones": _sorted_keys(ProtoSliceRules.next_kills(s, cfg)),
 		"hp_lost_this_end_turn": int(ev.back().hp_lost),

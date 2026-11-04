@@ -363,3 +363,135 @@ not asked).
 
 The expiry mark is the weakest read (62 / 83 %), and it drags "sockets after" for haiku (an expiring slice is empty
 after END TURN). Worst boards: shots 23, 01, 20. No second run: one more would break the cap.
+
+## PROTO2e (2026-11-04): lifetime 1, buff cards, and new cards
+Designer: "Lets drop lifetime to 1 (just the turn they are placed). Add another card that doubles the effect of slices in
+a two wide slice (so 1/3rd). Add another card that adds 1 lifetime to half the tower (3 adjacent slices, or half pie).
+Add another card that gives +1 HP to all slices. [...] Keep the slice types simple and basic, then have other cards that
+buff them or alter them." Fight 1 is unchanged (no buffs in its deck: GREEDY 2.50 / RANDOM 63.5 at beam 0, 200 seeds,
+digit for digit). Fight 2 (`fight_hard.tres`) keeps PROTO2d's enemy side.
+
+New config (`proto_slice_config.gd`): `buff_area` {kind: N} (N adjacent sockets clockwise from the one picked; 0 = every
+socket; -1 = no board target), `amp_mult` / `amp_plus`, `extend_life`, `harden_hp`, `charge_energy`, `draw_cards`; the
+candidate slices take `slice_hp` / `slice_life` / `card_costs` like GUN and SHIELD. Solver: `--set=area.<kind>=N`, any
+`deck.<kind>=n` (0 removes it). New measures: **dead hand** (at turn start no slice card the hand can afford and no buff
+that can act: no slice stands and no CHARGE / DRAW), **no slice card** (the first half alone), **buff played** (share of
+BEST's turns with a buff in its line), **buff over slice** (BEST plays a buff while a slice card it held stays unplayed),
+and the play rate of every card (played / drawn; a DRAW's extra cards make rates above 1 possible).
+
+Timing (the brief's default, kept): a buff acts at END TURN, first, on what stands in its sockets then, so the order of a
+turn's cards never matters; AMP / HARDEN last this END TURN; EXTEND's lifetime stays with the slice. No other reading
+was tried: this one has no order trap and every buff shows its result on the board before END TURN.
+
+### Shipped fight 2 (200 seeds, beam 6, 4590 s on 5 processes)
+Lifetime 1 on every slice; deck 18 = 4 GUN, 4 SHIELD, 2 REPEL, 2 AMP (x2, 2 sockets), 2 EXTEND (+1, 3 sockets),
+2 HARDEN (+1 HP, all), 2 CHARGE (0 energy, +1 energy); hand 5, energy 3, HP 58 (the window's middle); waves of 5 on 4
+lanes, a heavy from wave 2, 8 waves, empty socket 5.
+
+| measure (brief guide) | result |
+|---|---|
+| BEST win (about 0.95+) | **0.95** at 58 HP (loses 38.0, max 70) |
+| GREEDY win (clearly worse) | **0.80** at 58 HP (loses 47.6); BEST beats GREEDY by **9.6 HP**, by 2+ in 0.79 of fights |
+| RANDOM win (rarely) | **0.00** (loses 141.9) |
+| HP window (GREEDY 0.6-0.85, RANDOM <= 0.2, BEST >= 0.95) | 56-60 |
+| BEST plays a buff (a good share, not every turn) | **0.67** of turns; a buff over a slice it held **0.18** |
+| play rate per card (none always / never) | GUN 0.91, SHIELD 0.84, REPEL 0.72, EXTEND 0.58, AMP 0.56, CHARGE 0.55, HARDEN 0.33 |
+| share of BEST's plays | GUN 0.29, SHIELD 0.27, REPEL 0.12, EXTEND 0.10, AMP 0.09, CHARGE 0.09, HARDEN 0.05 |
+| dead hand (rare, not zero) | **0.001** (0.005 with no slice card) |
+| non-trivial choice / last 3 turns | 0.91 / 0.79 |
+| 2+ near-distinct lines | 0.63 |
+| short of cover | 0.20 (short of shields 0.69) |
+| fight length | 11.1 turns (REPEL holds drones back; 9 without it) |
+
+### Lever comparison (20 seeds, beam 3; HP window as PROTO2d; "none" = no start HP meets all three)
+Bases: rows a_ on the first PROTO2e try (lifetime 1, energy 2, hand 4, deck 4 GUN 4 SHIELD 1 AMP 1 EXTEND 1 HARDEN);
+rows b_ and c_ list every override from that base; rows d_ on base B (= b2_base: energy 3, hand 5, 2 of each buff).
+| try | overrides (on top of the round's base) | seeds/beam | HP window | HP | win best / greedy / random | lost best / greedy / random | non-trivial | dead hand | no slice card | buff played | buff over slice | short of cover | play rate per card (BEST) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a0 | (base) | 20/3 | none | 81 | 0.95/0.95/0.00 | 77.8/78.8/153.5 | 0.98 | 0.00 | 0.00 | 0.09 | 0.08 | 0.89 | amp:0.12 extend:0.10 gun:0.77 harden:0.05 shield:0.51 | 9.0 |
+| a_e3 | energy_per_turn=3 | 20/3 | none | 46 | 0.95/0.95/0.00 | 41.0/43.2/138.0 | 0.98 | 0.00 | 0.00 | 0.31 | 0.06 | 0.68 | amp:0.49 extend:0.33 gun:0.94 harden:0.07 shield:0.83 | 9.0 |
+| a_e3h5 | energy_per_turn=3 hand_size=5 | 20/3 | none | 36 | 0.70/0.55/0.00 | 35.5/37.5/132.5 | 0.99 | 0.00 | 0.00 | 0.21 | 0.14 | 0.73 | amp:0.32 extend:0.13 gun:0.90 harden:0.03 shield:0.62 | 9.0 |
+| a_w4 | wave_size=4 | 20/3 | none | 76 | 0.65/0.65/0.00 | 76.8/76.8/121.8 | 0.99 | 0.00 | 0.00 | 0.12 | 0.10 | 0.89 | amp:0.16 extend:0.14 gun:0.89 harden:0.03 shield:0.38 | 9.0 |
+| a_w4e3 | wave_size=4 energy_per_turn=3 | 20/3 | none | 41 | 0.70/0.70/0.00 | 37.5/38.8/101.2 | 0.94 | 0.00 | 0.00 | 0.33 | 0.11 | 0.65 | amp:0.53 extend:0.47 gun:0.96 harden:0.08 shield:0.80 | 9.0 |
+| a_e3h5_nob | energy_per_turn=3 hand_size=5 deck.amp=0 deck.extend=0 deck.harden=0 | 20/3 | none | 41 | 1.00/1.00/0.00 | 40.0/40.0/125.5 | 1.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.89 | gun:0.83 shield:0.36 | 9.0 |
+| a_e3h5_b2 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 | 20/3 | 46-50 | 48 | 1.00/0.80/0.00 | 37.2/42.2/139.8 | 0.99 | 0.00 | 0.00 | 0.43 | 0.17 | 0.59 | amp:0.42 extend:0.24 gun:0.92 harden:0.03 shield:0.81 | 9.0 |
+| a_e3h5_l2 | energy_per_turn=3 hand_size=5 life.gun=2 life.shield=2 | 20/3 | none | 6 | 0.95/0.55/0.00 | 1.8/5.5/100.2 | 0.99 | 0.00 | 0.00 | 0.46 | 0.39 | 0.06 | amp:0.77 extend:0.13 gun:0.86 harden:0.12 shield:0.53 | 9.0 |
+| a_e3_nohv | energy_per_turn=3 mix.heavy=0 | 20/3 | none | 41 | 0.65/0.60/0.00 | 40.5/41.2/131.8 | 0.99 | 0.00 | 0.00 | 0.32 | 0.10 | 0.68 | amp:0.47 extend:0.38 gun:0.97 harden:0.10 shield:0.84 | 9.0 |
+| a_e3h5_s3 | energy_per_turn=3 hand_size=5 hp.shield=3 | 20/3 | none | 36 | 0.75/0.55/0.00 | 35.0/37.2/131.8 | 1.00 | 0.00 | 0.00 | 0.22 | 0.16 | 0.70 | amp:0.31 extend:0.17 gun:0.91 harden:0.01 shield:0.61 | 9.0 |
+| b1_h4 | energy_per_turn=3 deck.amp=2 deck.extend=2 | 20/3 | 56-60 | 58 | 0.95/0.85/0.00 | 43.8/48.0/140.5 | 0.98 | 0.01 | 0.01 | 0.57 | 0.11 | 0.51 | amp:0.61 extend:0.41 gun:0.95 harden:0.19 shield:0.87 | 9.0 |
+| b2_base | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 | 20/3 | 46-50 | 48 | 1.00/0.80/0.00 | 37.2/42.2/139.8 | 0.99 | 0.00 | 0.00 | 0.43 | 0.17 | 0.59 | amp:0.42 extend:0.24 gun:0.92 harden:0.03 shield:0.81 | 9.0 |
+| b3_ext2 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 extend_life=2 | 20/3 | 41-50 | 45 | 0.95/0.60/0.00 | 33.8/40.5/137.8 | 0.99 | 0.00 | 0.00 | 0.43 | 0.18 | 0.54 | amp:0.45 extend:0.24 gun:0.93 harden:0.03 shield:0.79 | 9.0 |
+| b4_hard2 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 harden_hp=2 | 20/3 | 46-50 | 48 | 1.00/0.80/0.00 | 37.2/42.0/139.8 | 0.99 | 0.00 | 0.00 | 0.42 | 0.16 | 0.59 | amp:0.42 extend:0.24 gun:0.92 harden:0.02 shield:0.81 | 9.0 |
+| b5_hard0 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 cost.harden=0 | 20/3 | none | 41 | 0.85/0.70/0.00 | 35.2/39.0/133.8 | 0.99 | 0.00 | 0.00 | 0.66 | 0.20 | 0.22 | amp:0.42 extend:0.28 gun:0.93 harden:0.66 shield:0.77 | 9.0 |
+| b6_ampp1 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 amp_mult=1 amp_plus=1 | 20/3 | 46-50 | 48 | 1.00/0.80/0.00 | 37.5/42.2/139.8 | 0.99 | 0.00 | 0.00 | 0.43 | 0.16 | 0.61 | amp:0.41 extend:0.24 gun:0.92 harden:0.04 shield:0.80 | 9.0 |
+| b7_hardhalf | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 area.harden=3 | 20/3 | 46-50 | 48 | 1.00/0.80/0.00 | 37.5/42.2/145.5 | 0.99 | 0.00 | 0.00 | 0.44 | 0.18 | 0.61 | amp:0.42 extend:0.23 gun:0.90 harden:0.05 shield:0.82 | 9.0 |
+| b8_g3s3 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.gun=3 deck.shield=3 | 20/3 | none | 46 | 0.85/0.70/0.00 | 38.2/44.8/144.2 | 0.97 | 0.01 | 0.01 | 0.60 | 0.11 | 0.45 | amp:0.47 extend:0.33 gun:0.94 harden:0.07 shield:0.83 | 9.0 |
+| b9_w4 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 wave_size=4 | 20/3 | none | 41 | 0.75/0.70/0.00 | 37.5/38.2/106.5 | 0.95 | 0.00 | 0.00 | 0.50 | 0.13 | 0.54 | amp:0.43 extend:0.31 gun:0.96 harden:0.07 shield:0.75 | 9.0 |
+| b10_hv2 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 mix.heavy=2 | 20/3 | 46-55 | 50 | 1.00/0.80/0.00 | 38.5/44.0/140.5 | 0.99 | 0.00 | 0.00 | 0.38 | 0.16 | 0.64 | amp:0.40 extend:0.21 gun:0.95 harden:0.03 shield:0.79 | 9.0 |
+| c_hc0 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 cost.harden=0 deck.harden=1 | 20/3 | none | 41 | 0.90/0.85/0.00 | 35.2/37.2/139.8 | 0.99 | 0.00 | 0.00 | 0.43 | 0.17 | 0.38 | amp:0.28 extend:0.23 gun:0.92 harden:0.54 shield:0.75 | 9.0 |
+| c_hv32 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 type.heavy=3,2 | 20/3 | none | 46 | 0.80/0.60/0.00 | 43.2/45.2/164.8 | 0.99 | 0.00 | 0.00 | 0.43 | 0.17 | 0.66 | amp:0.40 extend:0.25 gun:0.94 harden:0.05 shield:0.79 | 9.0 |
+| c_w6 | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 wave_size=6 | 20/3 | none | 51 | 0.90/0.75/0.00 | 42.8/49.0/168.5 | 0.98 | 0.00 | 0.00 | 0.49 | 0.20 | 0.56 | amp:0.50 extend:0.19 gun:0.91 harden:0.12 shield:0.76 | 9.0 |
+| c_sweep | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.sweep=2 | 20/3 | 26-30 | 28 | 0.95/0.85/0.00 | 14.8/19.5/131.0 | 0.99 | 0.01 | 0.01 | 0.43 | 0.26 | 0.37 | amp:0.53 extend:0.23 gun:0.84 harden:0.04 shield:0.63 sweep:1.00 | 9.0 |
+| c_repel | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.repel=2 | 20/3 | none | 46 | 0.90/0.75/0.00 | 39.5/43.5/149.8 | 0.90 | 0.00 | 0.00 | 0.49 | 0.28 | 0.43 | amp:0.42 extend:0.38 gun:0.86 harden:0.09 repel:0.54 shield:0.75 | 11.9 |
+| c_decoy | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.decoy=2 | 20/3 | 31-35 | 33 | 1.00/0.80/0.00 | 24.8/28.5/130.8 | 0.97 | 0.00 | 0.00 | 0.64 | 0.19 | 0.22 | amp:0.62 decoy:0.96 extend:0.41 gun:0.93 harden:0.19 shield:0.79 | 9.0 |
+| c_mirror | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.mirror=2 | 20/3 | none | 46 | 0.80/0.80/0.00 | 40.8/42.8/147.2 | 0.96 | 0.01 | 0.01 | 0.69 | 0.23 | 0.63 | amp:0.44 extend:0.32 gun:0.92 harden:0.03 mirror:0.60 shield:0.77 | 9.0 |
+| c_charge | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.charge=2 | 20/3 | none | 46 | 0.75/0.60/0.00 | 40.2/42.5/130.5 | 0.96 | 0.00 | 0.01 | 0.73 | 0.08 | 0.18 | amp:0.68 charge:0.66 extend:0.59 gun:0.97 harden:0.34 shield:0.89 | 9.0 |
+| c_draw | energy_per_turn=3 hand_size=5 deck.amp=2 deck.extend=2 deck.harden=2 deck.draw=2 | 20/3 | 56-60 | 58 | 1.00/0.85/0.00 | 46.2/50.8/145.5 | 0.98 | 0.00 | 0.01 | 0.58 | 0.10 | 0.59 | amp:0.40 draw:0.29 extend:0.22 gun:1.06 harden:0.07 shield:0.80 | 9.0 |
+| d1_chg_rep | deck.charge=2 deck.repel=2 | 20/3 | 51-60 | 55 | 0.95/0.80/0.00 | 41.0/45.0/140.0 | 0.93 | 0.00 | 0.00 | 0.64 | 0.16 | 0.23 | amp:0.62 charge:0.48 extend:0.52 gun:0.93 harden:0.21 repel:0.74 shield:0.88 | 10.8 |
+| d2_chg_swp2 | deck.charge=2 deck.sweep=2 cost.sweep=2 | 20/3 | 41-50 | 45 | 1.00/0.85/0.00 | 25.5/31.5/134.0 | 0.99 | 0.00 | 0.00 | 0.67 | 0.24 | 0.23 | amp:0.62 charge:0.68 extend:0.42 gun:0.85 harden:0.23 shield:0.70 sweep:0.75 | 9.0 |
+| d3_rep_h0 | deck.repel=2 cost.harden=0 | 20/3 | none | 41 | 0.65/0.65/0.00 | 40.8/40.2/143.8 | 0.86 | 0.00 | 0.00 | 0.62 | 0.34 | 0.18 | amp:0.32 extend:0.48 gun:0.87 harden:0.60 repel:0.58 shield:0.77 | 12.1 |
+| d4_mir_h0 | deck.mirror=2 cost.harden=0 | 20/3 | none | 41 | 0.65/0.70/0.00 | 39.5/39.5/137.2 | 0.96 | 0.01 | 0.01 | 0.79 | 0.27 | 0.26 | amp:0.33 extend:0.34 gun:0.94 harden:0.63 mirror:0.72 shield:0.73 | 9.0 |
+| d5_swp2 | deck.sweep=2 cost.sweep=2 | 20/3 | 41-45 | 43 | 0.95/0.85/0.00 | 32.0/35.5/138.8 | 0.99 | 0.01 | 0.01 | 0.33 | 0.21 | 0.54 | amp:0.39 extend:0.14 gun:0.80 harden:0.04 shield:0.59 sweep:0.71 | 9.0 |
+| d6_chg1_rep_ext2 | deck.charge=1 deck.repel=2 extend_life=2 | 20/3 | none | 41 | 0.85/0.70/0.00 | 32.2/39.0/139.0 | 0.80 | 0.00 | 0.00 | 0.58 | 0.24 | 0.26 | amp:0.47 charge:0.57 extend:0.49 gun:0.90 harden:0.21 repel:0.66 shield:0.80 | 12.2 |
+| d7_chg_mir | deck.charge=2 deck.mirror=2 | 20/3 | none | 51 | 0.85/0.75/0.00 | 42.2/47.5/137.5 | 0.95 | 0.01 | 0.03 | 0.77 | 0.12 | 0.26 | amp:0.59 charge:0.55 extend:0.55 gun:0.94 harden:0.29 mirror:0.66 shield:0.87 | 9.0 |
+| d8_chg_rep_w6 | deck.charge=2 deck.repel=2 wave_size=6 | 20/3 | 71-75 | 73 | 0.95/0.85/0.00 | 50.8/57.8/178.2 | 0.95 | 0.00 | 0.01 | 0.73 | 0.18 | 0.23 | amp:0.68 charge:0.61 extend:0.50 gun:0.91 harden:0.41 repel:0.64 shield:0.90 | 10.4 |
+
+### What the tries say
+- **Lifetime 1 is harsh and myopic.** At energy 2 / hand 4 BEST loses 78 HP and equals GREEDY (a0): with every slice
+  gone after one END TURN, a turn barely sets up the next. Energy 3 halves the loss; hand 5 lets the hand hold both kinds.
+  Lifetime 2 (a_e3h5_l2) is the old easy game (BEST loses 1.8). What carries value across turns now is EXTEND, a gun's
+  chip on OUTER drones, REPEL's delay and the deck cycle, so those are the planning levers.
+- **More buffs widen the gap** (no buffs: gap 0, a_e3h5_nob; 1 each: 2.0; 2 each: 5.0; 2 each + CHARGE + REPEL: 4.0 at
+  beam 3, 9.6 at beam 6). The buffs are where a plan beats a careful one-turn player.
+- **HARDEN at 1 energy is almost never played** (0.02-0.05 in every b_ row, +2 HP or half the tower changed nothing):
+  with lifetime 1 a slice rarely takes more hits than its HP, so +1 HP is worth less than one more slice. Two fixes
+  work: HARDEN at 0 energy (0.54-0.66, but then the fight is easier and the gap shrinks to 2-4) or **CHARGE in the deck
+  (0.33 shipped)**, which pays the energy for the buffs.
+- **AMP x2 = AMP +1** here (b6: base 1 damage / 2 HP make x2 and +1 differ only on a SHIELD, 4 vs 3 hits, rarely
+  reached). **EXTEND +2** (b3) widens the gap (GREEDY 0.60) and lowers the loss; +1 is kept as the designer's card.
+- **Deck counts:** 3+3 slices with 2 of each buff (b8) makes the turn shorter of slices (no window); 4+4 is kept.
+  Wave 4 (b9) or no heavy (a_e3_nohv) removes the pressure; heavies hitting for 2 (c_hv32) mostly add loss.
+
+### New cards (step 3): candidates, solver-checked on base B (c_ rows) and with CHARGE (d_ rows)
+Each is ONE rule that reads on the board. "Dominant" = BEST plays it nearly every time it is drawn.
+
+| rank | card | family | rule | BEST play rate | lost best / greedy (base B 37.2 / 42.2) | dominant? | what it changes |
+|---|---|---|---|---|---|---|---|
+| 1 | **REPEL** (shipped) | slice, 1 energy, 1 HP | pushes the INNER drones of its sector back to OUTER; they skip one step in | 0.54 (0.72 shipped) | 39.5 / 43.5 | no | a double stack no longer needs a SHIELD: push both back and answer them next turn with an AMP'd GUN; fights run 11-12 turns |
+| 2 | **CHARGE** (shipped) | buff, 0 energy | +1 energy now | 0.66 (0.55 shipped) | 40.2 / 42.5 | no | turns a hand slot into energy: the buffs get played (HARDEN 0.03 -> 0.34, EXTEND 0.24 -> 0.59) |
+| 3 | MIRROR | buff, 1 energy | at END TURN a copy of a slice stands in the opposite socket | 0.60 | 40.8 / 42.8 | no | one card covers two opposite lanes; small gap (2.0) |
+| 4 | SWEEP at 2 energy | slice, 1 HP | shoots every drone in the two sectors beside it (not its own) | 0.71 | 32.0 / 35.5 | no | breaks "GUN only on a 1 HP drone": two lanes chipped for one slice; easier |
+| 5 | HARDEN at 0 energy | buff (lever) | as HARDEN | 0.54-0.66 | 35.2 / 37.2 | no | makes HARDEN live without CHARGE; easier, gap 2 |
+| 6 | DRAW | buff, 1 energy | draw 2 now | 0.29 | 46.2 / 50.8 | no | mostly dilution at lifetime 1 (a card now beats two cards later) |
+| 7 | DECOY | slice, 0 energy, 1 HP | a free plug | 0.96 | 24.8 / 28.5 | **yes** | always right: a free block; not shipped |
+| 8 | SWEEP at 1 energy | slice, 1 HP | as above | **1.00** | 14.8 / 19.5 | **yes** | always right and halves the loss; not shipped |
+
+Every candidate is in the rules, the solver, the tests (`test_proto_slice_buffs.gd`: preview == resolve with each in the
+deck) and the view (SWEEP two barrels, REPEL chevron and push arrow, DECOY thin plate, MIRROR dashed arrow and faint
+copy, DRAW / CHARGE card art); `deck_counts` puts any of them in a fight.
+
+### No-words read, fight 2 (24 boards, every word hidden, Batch, `proto_slice_quiz.py --buffs`, $0.98 of the $1.5 cap)
+The PROTO2d questions plus (h) which sockets an AMP covers, (i) which an EXTEND covers, (j) is HARDEN played; the
+prompt describes the bands and marks, REPEL and lifetime 1; (b) accepts "pushed". 14 of the 24 boards show a buff (AMP,
+EXTEND, HARDEN in turn, with slices in its area; 2 of the 16 buff boards had none to play). Shots taken at HP 55 (HP is not asked).
+
+| model | a gun damage | b hit | c sockets after | d HP lost | e next ring | f heavy | g expires | h AMP area | i EXTEND area | j HARDEN | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| haiku | 95 % (131/138) | 91 % (62/68) | 97 % (140/144) | 42 % (10/24) | 100 % | 100 % | 58 % (14/24) | 92 % (22/24) | 96 % (23/24) | 100 % | 92 % |
+| sonnet | 100 % (138/138) | 100 % (68/68) | 99 % (143/144) | 92 % (22/24) | 100 % | 96 % | 71 % (17/24) | 100 % | 100 % | 100 % | 98 % |
+
+The buffs read: areas 92-100 %, HARDEN 100 %, AMP's double shot in (a) 95-100 %, EXTEND's kept slice in (c) 97-99 %.
+The weak items are not the buffs: (g) misses are mostly a slice the hit destroys, which the models also call "expires"
+(graded as "goes at this END TURN", expired or destroyed: haiku 75 %, sonnet 88 %); twice haiku called an EXTENDed
+slice expiring. (d) haiku adds the many -5 badges wrong (42 %; sonnet 92 %): lifetime 1 means more empty sockets a turn.
+Worst boards: shots 10, 18, 22.

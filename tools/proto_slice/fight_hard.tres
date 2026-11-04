@@ -5,14 +5,16 @@
 [resource]
 script = ExtResource("1_cfg")
 sectors = 6
-start_hp = 48
+start_hp = 58
 hand_size = 5
 energy_per_turn = 3
 deck_counts = {
 "amp": 2,
+"charge": 2,
 "extend": 2,
 "gun": 4,
 "harden": 2,
+"repel": 2,
 "shield": 4
 }
 card_costs = {
