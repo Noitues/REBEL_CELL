@@ -1,6 +1,7 @@
 extends SceneTree
 ## Puzzle check of combat prototype P1 (brief P_PROTO1 check 1). Headless:
 ##   godot --headless --path . -s res://tools/proto_combat/proto_solver.gd -- --seeds=200 --beam=6 --out=<file.json>
+##       (--beam=0: a fast screen, GREEDY / BASELINE / RANDOM only; BEST and the line counts are skipped)
 ##       [--set=drone_hit=3 --set=wave_size=3 ...]  (number overrides on a copy of proto_config.tres, for tuning tries)
 ## Plays every seed three ways: BEST (beam search over whole-turn card lines with the draws known: a ceiling, not a
 ## human), BASELINE ("turn so the most GUNs face enemies, then Zap the nearest") and RANDOM (random legal cards until
@@ -309,7 +310,7 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	for i in seeds:
 		var seed := 1000 + i
-		var best := play_best(seed, beam_w)
+		var best := play_best(seed, beam_w) if beam_w > 0 else {"hp_lost": 0, "won": false, "turns": []}
 		var base := play_policy(seed, baseline_turn)
 		rng.seed = seed * 7919
 		var rnd := play_policy(seed, func(s: ProtoState) -> void: random_turn(s, rng))

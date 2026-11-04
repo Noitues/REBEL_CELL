@@ -726,7 +726,8 @@ func _draw_preview_badges() -> void:
 				draw_arc(lab, 11, 0, TAU, 20, C_SHOT, 2.0)
 				_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
 				if bool(ev.kill):
-					_skull(p + out * (ENEMY_R + 14))
+					draw_circle(p, ENEMY_R - 3, Color(0, 0, 0, 0.55))
+					_skull(p + Vector2(0, -3))
 			"land":
 				if killed.has(int(ev.enemy)):
 					continue
