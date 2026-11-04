@@ -45,7 +45,7 @@ func _scripted_fight() -> Dictionary:
 			if zaps.is_empty():
 				break
 			ProtoRules.play(s, cfg, int(zaps[0].hand_index), zaps[0].target)
-			moves.append(ProtoMoves.move_id(int(zaps[0].hand_index), zaps[0].target))
+			moves.append(ProtoMoves.move_id("zap", zaps[0].target))
 		ProtoRules.end_turn(s, cfg)
 		moves.append(ProtoPlay.END_ID)
 	return {"state": s, "moves": moves}
@@ -67,7 +67,7 @@ func test_a_scripted_fight_through_the_harness_ends_as_the_rules_say() -> void:
 
 
 func test_a_move_that_does_not_apply_stops_the_replay_and_the_listing_names_real_moves() -> void:
-	_write_session(["turn_cw", "play9_cw", "end_turn"])
+	_write_session(["turn_cw", "shove_Z_cw", "end_turn"])
 	var res := ProtoPlay.replay(view, DIR)
 	assert_eq(int(res.applied), 1, "only the first move stands")
 	assert_ne(String(res.error), "")
@@ -75,3 +75,25 @@ func test_a_move_that_does_not_apply_stops_the_replay_and_the_listing_names_real
 	assert_string_contains(listing, "end_turn  END TURN")
 	assert_string_contains(listing, "turn_cw")
 	assert_eq(FileAccess.get_file_as_string(DIR + "/log.txt"), "", "no log without an END TURN")
+
+
+func test_move_ids_name_the_card_and_the_drone_and_do_not_shift_after_a_play() -> void:
+	var s := ProtoRules.fight_from_seed(view.cfg, SEED)
+	s.enemies = [
+		{"id": 0, "ring": ProtoState.INNER, "sector": 1, "hp": view.cfg.drone_hp, "step": 0},
+		{"id": 1, "ring": ProtoState.OUTER, "sector": 4, "hp": view.cfg.drone_hp, "step": 0},
+	]
+	s.hand = ["zap", "shove", "brace", "zap"]
+	s.energy = 3
+	view.state = s
+	view.selected = -1
+	view._refresh()
+	var ids: Array = ProtoMoves.read(view).moves.map(func(m): return String(m.id))
+	for want in ["zap_A", "zap_B", "shove_A_cw", "shove_A_ccw", "brace_slice0", "turn_cw", "end_turn"]:
+		assert_true(ids.has(want), "%s is a move" % want)
+	assert_false(ids.has("shove_B_cw"), "an OUTER drone cannot be shoved")
+	assert_eq(ProtoMoves.act(view, "zap_B"), "")
+	var after: Array = ProtoMoves.read(view).moves.map(func(m): return String(m.id))
+	for want in ["zap_A", "zap_B", "shove_A_cw", "shove_A_ccw", "brace_slice0"]:
+		assert_true(after.has(want), "%s names the same move after a card was played" % want)
+	assert_eq(view.state.hand, ["shove", "brace", "zap"], "the first zap in hand was played")

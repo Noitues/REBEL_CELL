@@ -11594,3 +11594,26 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   RANDOM wins 200/200; at energy 2 Turn is played 0.14 of the times it is held.
 - **Open questions for the designer:** (1) the readings above. (2) Rules findings (not applied): a free tower turn
   each turn instead of Turn cards; show the next wave's sectors; see the PROTO1 hand-back for numbers.
+
+
+## PROTO1d (2026-11-03, branch v2-proto-combat-d): combat prototype P1, turning becomes a decision
+- **Why:** two fresh testers (ptA, ptB) both gave 5/10: "it plays itself once you know to rotate both ways and read the
+  number"; every fight ended at 9-11 HP (the shield chip made a fixed floor); Shove's payoff was unreadable; Brace was
+  worth 1 HP; the rotate buttons were unlabeled; move ids shifted after each play. The board still shows this turn's
+  results exactly (designer ruling); the choices now COMMIT, so trying them all is not free.
+- **Rules (config flags, defaults = the new rules):** D1 one free tower step a turn (either way), each further step costs
+  1 energy (`free_turns`, `extra_turn_cost`); the tower position carries over; Undo still works. D2 `shield_chip` 0, a
+  shield or a braced slice blocks fully. D3 pressure from geometry: drone_hit 3, wave_size 4, wave_count 7, start_hp 44
+  (the solver tries are in COMBAT_PROTO_TUNING.md). All 11 targets met at 200 seeds / beam 6 (GREEDY lost 5.25 sd 2.63,
+  BEST 1.95, spread 3.30, RANDOM win 0.38, near-distinct 0.70, turn-mattered 0.65).
+- **Clarity (D4, D5):** a Shove's hover preview shows the bump damage on both drones or the new landing spot, the slice it
+  then faces with that landing's cost, and END TURN's cost after the shove; the rotate buttons read "turn cw: free" or
+  "turn cw: 1 energy"; drones are drawn wholly inside one sector (stacks spread within +-18 degrees) and carry letters
+  A, B, C... (id mod 26, stable for the fight) used in the moves list and log; sector numbers 0-5 on the tower rim; move
+  ids name the card kind and target, not the hand position: zap_A, shove_C_ccw, brace_slice2, turn_cw (two copies of a
+  card share an id; the first in hand plays).
+- **Quiz (no-words read, 24 boards, Batch $0.83):** Haiku a 83 / b 59 / c 83 / d 62 % (all 77 %), Sonnet a 93 / b 85 /
+  c 84 / d 83 % (all 88 %). Boards are denser (8 drones) than iteration 2's; the previous quiz (5 waves of 3, hit 2) read 94-100 %.
+- **Open questions for the designer:** (1) is "free first step, then 1 energy" the right price for turning, or should the
+  free step be a card-like choice? (2) 44 HP and 7 waves of 4 are numbers chosen by solver, not by feel: re-tune after the
+  next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).

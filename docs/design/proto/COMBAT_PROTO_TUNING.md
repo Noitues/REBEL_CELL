@@ -208,3 +208,43 @@ start rotation reaches the best score. 60-seed rows are screens (beam 0: greedy 
    **Missed: BEST loses 4.43 (target <= 2).** With a chip every shielded landing costs 1 HP, so BEST's floor sits above 2;
    it is still 0.7 HP better than GREEDY. d4 / d8 (hand 5) get BEST to 3.8 / 3.5 but push Brace to 0.03 / 0.02 (flagged),
    so they were not shipped.
+
+
+## PROTO1d (2026-11-03): turning is a decision
+Rules change (flags in `proto_config.tres`): `free_turns` 1 and `extra_turn_cost` 1 (one free tower step per turn, each
+further step costs 1 energy; the tower stays where it is left), `shield_chip` 0 (a shield blocks fully). The solver now
+enumerates card plays AND tower steps in any order (a line is a sequence of both), BASELINE uses the free step only,
+RANDOM takes a random free step (left, right or none) then random cards. New measures: **skill spread** = GREEDY HP lost
+minus BEST HP lost, and the standard deviation of GREEDY's HP lost over seeds. `--first=N` runs seeds 1000+N... (the 200
+seeds were run as 4 x 50 and merged: equal-weight means, total variance for the sd).
+
+Targets (200 seeds, beam 6): GREEDY loses 3-8 and wins >= 0.9; RANDOM wins 0.3-0.7; BEST loses <= 2; near-distinct
+>= 0.7; turn-mattered >= 0.5; no card > 0.90 or < 0.05; skill spread >= 2; GREEDY sd >= 2.
+
+| try | overrides (on the new rules, start_hp 20, 5 waves x 3, hit 2) | seeds/beam | greedy lost / sd | best lost | spread | random win | note |
+|---|---|---|---|---|---|---|---|
+| t0 | none (full block + limited turn) | 60/0 | 0.03 / 0.26 | - | - | 0.95 | far too easy |
+| a1 | wave_size=4 | 40/0 | 2.30 / 1.65 | - | - | 0.35 | |
+| a2 | wave_size=4, drone_hit=3 | 40/0 | 3.45 / 2.47 | - | - | 0.00 | random dies: more HP |
+| a3 | wave_size=3, drone_hit=3 | 40/0 | 0.00 / 0.00 | - | - | 0.38 | |
+| a4 | wave_size=4, layout one shield | 40/0 | 8.75 / 0.97 | - | - | 0.03 | too hard |
+| b1 | wave_size=4, hit 3, start_hp=30 | 40/0 | 3.45 / 2.47 | - | - | 0.35 | |
+| b2 | same, start_hp=40 | 40/0 | 3.45 / 2.47 | - | - | 0.95 | |
+| b3 | wave_size=4, wave_count=6 | 40/0 | 2.60 / 1.74 | - | - | 0.05 | |
+| b4 | b1 + drone_hp=5 | 40/0 | 7.35 / 2.32 | - | - | 0.15 | |
+| c1 | b1 | 60/4 | 3.20 / 2.44 | 1.35 | 1.85 | 0.33 | spread just short |
+| c2 | b4 | 60/4 | 7.35 / 2.35 | 5.35 | 2.00 | 0.15 | best far over 2 |
+| c3 | b1 + wave_count=6 | 60/4 | 3.95 / 2.65 | 2.05 | 1.90 | 0.03 | |
+| d1 | b1 + hand_size=3 | 60/4 | 4.40 / 2.29 | 2.85 | 1.55 | 0.33 | |
+| d2 | hit 3, size 4, hp 40, 6 waves | 60/4 | 3.95 / 2.65 | 2.05 | 1.90 | 0.58 | |
+| d3 | b1 + steps -2..2 | 60/4 | 3.85 / 2.06 | 2.00 | 1.85 | 0.32 | |
+| e1 | d2 + steps -2..2 | 60/4 | 4.65 / 2.35 | 2.55 | 2.10 | 0.58 | |
+| e2 | wave_size=5, hit 2, hp 30 | 60/4 | 8.27 / 1.53 | 7.33 | 0.93 | 0.70 | too hard for BEST |
+| e3 | hit 3, size 4, hp 40, 7 waves | 60/4 | 5.30 / 2.41 | 2.05 | 3.25 | 0.28 | random just short |
+| **F** | **hit 3, size 4, 7 waves, start_hp 44 (shipped)** | **200/6** | **5.25 / 2.63** | **1.95** | **3.30** | **0.38** | **all targets met** |
+
+Shipped, 200 seeds beam 6: GREEDY win 1.00 lost 5.25 (sd 2.63); BEST win 1.00 lost 1.95; BASELINE win 0.325 lost 42.5 (of
+44); RANDOM win 0.38; skill spread 3.30; 2+ near-distinct 0.700 (forced 0.30); turn-mattered 0.645 (BEST's line ends with a
+different tower position on 64 % of turns); turn-needed 0.584; play rate (cards played / drawn, BEST) zap 0.45, shove 0.45,
+brace 0.60 (no flag); BEST beats BASELINE by 2+ in 100 % of fights. Near-distinct sits on the 0.7 line (shards 0.673 /
+0.698 / 0.725 / 0.705).

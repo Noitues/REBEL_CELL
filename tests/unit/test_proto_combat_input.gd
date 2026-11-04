@@ -122,7 +122,7 @@ func test_tower_drags_of_one_two_and_three_slices_from_eight_angles_both_ways() 
 				tries += 1
 				var s := view.state
 				var good: bool = s.rotation == posmod(dir * n, cfg.sectors) and s.hand.size() == 4 \
-						and s.energy == cfg.energy_per_turn and s.undo_stack.size() == n
+						and s.energy == cfg.energy_per_turn - (n - 1) * cfg.extra_turn_cost and s.undo_stack.size() == n
 				if good:
 					ok += 1
 				else:
@@ -292,7 +292,40 @@ func test_moves_play_through_the_same_path() -> void:
 	var listing := ProtoMoves.read(view)
 	assert_eq(String(listing.screen), ProtoMoves.SCREEN)
 	var want := _expected(0, {"enemy": 50})
-	assert_eq(ProtoMoves.act(view, ProtoMoves.move_id(0, {"enemy": 50})), "")
+	assert_eq(ProtoMoves.act(view, ProtoMoves.move_id("zap", {"enemy": 50})), "")
 	assert_eq(view.state.signature(), want, "a move plays like the mouse")
 	assert_eq(ProtoMoves.act(view, "undo"), "")
-	assert_ne(ProtoMoves.act(view, "play9_cw"), "", "an unknown move says why")
+	assert_ne(ProtoMoves.act(view, "shove_Z_cw"), "", "an unknown move says why")
+
+
+func test_the_shove_preview_matches_the_real_shove() -> void:
+	_set_board(["shove", "zap", "brace", "zap"])
+	view.state.enemies.append({"id": 53, "ring": ProtoState.INNER, "sector": 2, "hp": 1, "step": 0})
+	view.selected = 0
+	for id in [50, 53]:
+		for dir in [-1, 1]:
+			var h := {"enemy": id, "dir": dir}
+			var r := view.shove_result(h)
+			var c := view.state.copy(false)
+			assert_eq(ProtoRules.play(c, cfg, 0, h), "")
+			assert_eq(int(r.lost), ProtoRules.hp_lost_now(c, cfg), "drone %d dir %d: the preview's HP equals the real one" % [id, dir])
+			var moved := c.enemy(id)
+			if (r.bump as Dictionary).is_empty():
+				assert_eq(int(r.sector), int(moved.sector), "the preview's landing sector is where the drone goes")
+			else:
+				assert_eq(int(r.sector), int(view.state.enemy(id).sector), "a bump leaves the drone where it stood")
+
+
+func test_hovering_a_shove_chip_shows_its_preview_and_the_tooltip_names_the_cost() -> void:
+	_set_board(["shove", "zap", "brace", "zap"])
+	view.state.enemies.append({"id": 53, "ring": ProtoState.INNER, "sector": 2, "hp": 1, "step": 0})
+	view.selected = 0
+	for id in [50, 53]:
+		var chip := view.chip_pos(view.state.enemy(id), 1)
+		view._hover_pos = chip
+		assert_eq(String(view.shove_hover().get("kind", "")), "chip", "the chip under the pointer is the hover")
+		assert_string_contains(view.tooltip_at(chip), "END TURN would then cost", "the tooltip gives the result")
+		view.queue_redraw()
+		await get_tree().process_frame
+	view._hover_pos = Vector2(-1, -1)
+	assert_true(view.shove_hover().is_empty(), "no pointer, no preview")

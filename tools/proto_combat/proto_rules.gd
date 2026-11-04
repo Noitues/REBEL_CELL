@@ -10,7 +10,7 @@ extends RefCounted
 ##   bump damage.
 ## - Two drones in one sector (two steps that meet): a gun hits the lowest id first; each lands on its own.
 ## - Brace may target any slice, a SHIELD too (it then does nothing); it turns with the tower.
-## - The tower turns for free during the player phase (turn_tower), any number of times, undoable; Shove takes INNER
+## - The tower turns during the player phase (turn_tower): one step a turn is free, each further step costs 1 energy; undoable; Shove takes INNER
 ##   drones only; the next wave's sectors (incoming) show one turn ahead.
 
 const GUN := "GUN"
@@ -93,6 +93,11 @@ static func _no_braces(cfg: ProtoConfig) -> Array:
 
 
 # ------------------------------------------------------------------------------------------------ geometry
+## The letter a drone is shown and named by for the whole fight (A, B, C... by its id; wraps after 26).
+static func drone_label(id: int) -> String:
+	return char(65 + posmod(id, 26))
+
+
 ## The sector slice `slice` faces.
 static func slice_sector(s: ProtoState, cfg: ProtoConfig, slice: int) -> int:
 	return posmod(slice + s.rotation, cfg.sectors)
@@ -128,13 +133,24 @@ static func occupant(s: ProtoState, ring: int, sector: int, except_id: int) -> D
 
 
 # ------------------------------------------------------------------------------------------------ cards
-## Turns the tower one slice (+1 clockwise) for free. Undo takes it back like a card. Returns "" or why not.
+## Energy the next tower step costs now: 0 while free steps remain this turn, else `extra_turn_cost`.
+static func turn_cost(s: ProtoState, cfg: ProtoConfig) -> int:
+	return 0 if s.turns_made < cfg.free_turns else cfg.extra_turn_cost
+
+
+## Turns the tower one slice (+1 clockwise): the first step of a turn is free, each further one costs energy. Undo takes
+## it back like a card. Returns "" or why not.
 static func turn_tower(s: ProtoState, cfg: ProtoConfig, dir: int) -> String:
 	if s.outcome != "":
 		return "The fight is over"
 	if absi(dir) != 1:
 		return "Turn one slice at a time"
+	var cost := turn_cost(s, cfg)
+	if cost > s.energy:
+		return "Turning again costs %d energy (you have %d)" % [cost, s.energy]
 	s.undo_stack.append(s.copy(false))
+	s.energy -= cost
+	s.turns_made += 1
 	s.rotation = posmod(s.rotation + dir, cfg.sectors)
 	return ""
 
@@ -274,6 +290,7 @@ static func _assign(s: ProtoState, from: ProtoState) -> void:
 	s.next_id = c.next_id
 	s.braced = c.braced
 	s.energy = c.energy
+	s.turns_made = c.turns_made
 	s.hand = c.hand
 	s.draw_pile = c.draw_pile
 	s.discard = c.discard
@@ -382,6 +399,7 @@ static func _spawn_wave(s: ProtoState, cfg: ProtoConfig, ev: Array) -> void:
 
 static func _start_turn(s: ProtoState, cfg: ProtoConfig) -> void:
 	s.energy = cfg.energy_per_turn
+	s.turns_made = 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 0
 	rng.state = s.rng_state
