@@ -84,7 +84,7 @@ func _override(kv: String) -> void:
 		for x in v.split(","):
 			p.append(int(x))
 		cfg.drone_steps = p
-	elif k == "drone_consumed" or k == "distinct_landing_sectors":
+	elif k == "drone_consumed" or k == "distinct_landing_sectors" or k == "gun_fires_all":
 		cfg.set(k, v == "1" or v == "true")
 	else:
 		cfg.set(k, int(v))
@@ -206,6 +206,11 @@ func _final(k: Dictionary) -> float:
 
 ## GREEDY: this turn's best line by HP lost now plus threat left (no knowledge of later draws or waves past the one shown).
 func greedy_turn(s: ProtoSliceState) -> void:
+	apply_line(s, greedy_line(s))
+
+
+## GREEDY's line for this turn (see greedy_turn).
+func greedy_line(s: ProtoSliceState) -> Array:
 	var ls := lines(s)
 	var best_line: Array = []
 	var best := INF
@@ -217,7 +222,25 @@ func greedy_turn(s: ProtoSliceState) -> void:
 		if sc < best:
 			best = sc
 			best_line = ls[bk].line
-	apply_line(s, best_line)
+	return best_line
+
+
+## {plug, invest, pre}: installs of `line` on a socket an INNER drone faces at the start of the turn (plug), GUN installs
+## on a socket no INNER drone faces (invest) and SHIELD installs there (pre).
+func line_kinds(s: ProtoSliceState, line: Array) -> Dictionary:
+	var faced: Dictionary = {}
+	for e in s.enemies:
+		if int(e.ring) == ProtoSliceState.INNER:
+			faced[int(e.sector)] = true
+	var out := {"plug": 0, "invest": 0, "pre": 0}
+	for p in line:
+		if faced.has(int(p.socket)):
+			out.plug += 1
+		elif String(p.kind) == "gun":
+			out.invest += 1
+		else:
+			out.pre += 1
+	return out
 
 
 ## RANDOM: random legal installs (a random card into a random socket) until no card can be played.
@@ -300,6 +323,11 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var fight_turns := 0
 	var rand_lost: Array = []
 	var greedy_lost: Array = []
+	var invest_turns := 0
+	var differ_turns := 0
+	var differ3_turns := 0
+	var guns_by_turn: Array = [0, 0, 0, 0, 0, 0, 0, 0]
+	var turn_count: Array = [0, 0, 0, 0, 0, 0, 0, 0]
 	# HP changes nothing but the end: play with HP out of reach, judge a win against the real start HP afterwards.
 	var real_hp := cfg.start_hp
 	cfg.start_hp = UNCAPPED_HP
@@ -334,6 +362,17 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			for p in step.line:
 				played[p.kind] += 1
 				plays += 1
+			var bk := line_kinds(s, step.line)
+			invest_turns += int(int(bk.invest) > 0)
+			var gk := line_kinds(s, greedy_line(s))
+			differ_turns += int(int(bk.plug) != int(gk.plug) or int(bk.invest) != int(gk.invest))
+			differ3_turns += int(int(bk.plug) != int(gk.plug) or int(bk.invest) != int(gk.invest) or int(bk.pre) != int(gk.pre))
+			var ti := mini(s.turn - 1, guns_by_turn.size() - 1)
+			var gn := 0
+			for k in s.sockets:
+				gn += int(String(k.kind) == "gun")
+			guns_by_turn[ti] += gn
+			turn_count[ti] += 1
 			var sd := short_of_defends(s)
 			short += int(sd.short)
 			short_any += int(sd.short_any)
@@ -350,7 +389,14 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		share[k] = snappedf(float(played[k]) / maxf(float(plays), 1.0), 0.001)
 	var n := float(seeds)
 	cfg.start_hp = real_hp
+	var guns_avg: Array = []
+	for i in guns_by_turn.size():
+		guns_avg.append(snappedf(float(guns_by_turn[i]) / maxf(float(turn_count[i]), 1.0), 0.01))
 	return {
+		"share_turns_gun_invest_best": snappedf(float(invest_turns) / maxi(turns, 1), 0.001),
+		"share_turns_plug_invest_differs": snappedf(float(differ_turns) / maxi(turns, 1), 0.001),
+		"share_turns_plug_invest_pre_differs": snappedf(float(differ3_turns) / maxi(turns, 1), 0.001),
+		"guns_standing_by_turn_best": guns_avg,
 		"start_hp_for": {"random_0.60": _hp_for(rand_lost, 0.6), "random_0.85": _hp_for(rand_lost, 0.85),
 				"greedy_0.95": _hp_for(greedy_lost, 0.95)},
 		"random_lost_sorted": _sorted(rand_lost),
@@ -420,10 +466,12 @@ func trace(seed: int, beam_w: int) -> void:
 func summary(r: Dictionary) -> String:
 	return ("SLICE_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight best=%.2f greedy=%.2f | 2+near-distinct=%.3f "
 			+ "forced=%.3f | short(best)=%.3f short-any=%.3f short(greedy)=%.3f | rate=%s share=%s | best win=%.3f lost=%.2f max=%d | "
-			+ "greedy win=%.3f lost=%.2f | rand win=%.3f lost=%.2f | best<greedy by %.2f, by2 share=%.3f | hp for %s") % [r.seeds, r.beam,
+			+ "greedy win=%.3f lost=%.2f | rand win=%.3f lost=%.2f | best<greedy by %.2f, by2 share=%.3f | hp for %s"
+			+ " | invest=%.3f differs=%.3f guns/turn=%s") % [r.seeds, r.beam,
 			str(r.get("overrides", [])), r.get("seconds", 0.0), r.best_turns_per_fight, r.greedy_turns_per_fight,
 			r.share_turns_2plus_near_distinct, r.share_turns_forced, r.share_turns_short_of_defends_best,
 			r.share_turns_short_of_any_best, r.share_turns_short_of_defends_greedy, str(r.play_rate_best),
 			str(r.play_share_best), r.best.win_rate, r.best.avg_hp_lost, r.best.max_hp_lost, r.greedy.win_rate,
 			r.greedy.avg_hp_lost, r.random.win_rate, r.random.avg_hp_lost, r.best_beats_greedy_avg,
-			r.share_fights_best_beats_greedy_by_2, str(r.start_hp_for)]
+			r.share_fights_best_beats_greedy_by_2, str(r.start_hp_for), r.share_turns_gun_invest_best,
+			r.share_turns_plug_invest_differs, str(r.guns_standing_by_turn_best)]

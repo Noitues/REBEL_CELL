@@ -23,8 +23,12 @@ static func new_fight(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> Prot
 	s.seed = int(rng.seed)
 	s.hp = cfg.start_hp
 	s.sockets = empty_sockets(cfg)
+	var lanes: Array = _roll_lanes(cfg, rng, [])
 	for w in cfg.wave_count:
-		s.waves.append(_roll_wave(cfg, rng))
+		if cfg.lane_count > 0 and cfg.lane_shift_every > 0 and w > 0 and w % cfg.lane_shift_every == 0:
+			lanes = _roll_lanes(cfg, rng, lanes)
+		s.lanes.append(lanes.duplicate())
+		s.waves.append(_roll_wave(cfg, rng, lanes))
 	var deck: Array = []
 	var kinds: Array = cfg.deck_counts.keys()
 	kinds.sort()
@@ -54,12 +58,46 @@ static func empty_sockets(cfg: ProtoSliceConfig) -> Array:
 	return out
 
 
-static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> Array:
+## The sectors waves may use (sorted; [] = every sector, lanes off). With `prev` given, `lane_shift` of its lanes are
+## swapped for sectors outside it, so the waves keep opening new sectors.
+static func _roll_lanes(cfg: ProtoSliceConfig, rng: RandomNumberGenerator, prev: Array) -> Array:
+	if cfg.lane_count <= 0 or cfg.lane_count >= cfg.sectors:
+		return []
+	var out: Array = []
+	if prev.is_empty():
+		var all: Array = []
+		for i in cfg.sectors:
+			all.append(i)
+		_shuffle(all, rng)
+		out = all.slice(0, cfg.lane_count)
+	else:
+		var keep: Array = prev.duplicate()
+		_shuffle(keep, rng)
+		keep = keep.slice(0, maxi(prev.size() - cfg.lane_shift, 0))
+		var free: Array = []
+		for i in cfg.sectors:
+			if not prev.has(i):
+				free.append(i)
+		_shuffle(free, rng)
+		out = keep + free.slice(0, mini(cfg.lane_count - keep.size(), free.size()))
+	out.sort()
+	return out
+
+
+static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator, lanes: Array = []) -> Array:
 	var sectors: Array = []
-	for i in cfg.sectors:
-		sectors.append(i)
+	if lanes.is_empty():
+		for i in cfg.sectors:
+			sectors.append(i)
+	else:
+		sectors = lanes.duplicate()
 	_shuffle(sectors, rng)
-	var picked: Array = sectors.slice(0, mini(cfg.wave_size, cfg.sectors))
+	var picked: Array = sectors.slice(0, mini(cfg.wave_size, sectors.size()))
+	# More drones than lanes: the extra drones double up on lanes (two drones in one sector).
+	if not lanes.is_empty() and cfg.wave_size > sectors.size():
+		var extra: Array = sectors.duplicate()
+		_shuffle(extra, rng)
+		picked.append_array(extra.slice(0, mini(cfg.wave_size - sectors.size(), extra.size())))
 	picked.sort()
 	var steps: Array = []
 	for attempt in 50:
@@ -73,7 +111,7 @@ static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> Arr
 			if lands.has(dest):
 				ok = false
 			lands[dest] = true
-		if ok or not cfg.distinct_landing_sectors:
+		if ok or not cfg.distinct_landing_sectors or picked.size() > sectors.size():
 			break
 		if attempt == 49:
 			steps.fill(0)
@@ -106,6 +144,20 @@ static func nearest_in_sector(s: ProtoSliceState, sector: int) -> Dictionary:
 		if best.is_empty() or int(e.ring) < int(best.ring) or (int(e.ring) == int(best.ring) and int(e.id) < int(best.id)):
 			best = e
 	return best
+
+
+## The drones a GUN in socket `sector` shoots this END TURN, in shot order: every drone in its sector (INNER first, then
+## OUTER, then id) when `gun_fires_all`, else only the nearest one.
+static func gun_targets(s: ProtoSliceState, cfg: ProtoSliceConfig, sector: int) -> Array:
+	if not cfg.gun_fires_all:
+		var n := nearest_in_sector(s, sector)
+		return [] if n.is_empty() else [n]
+	var out: Array = []
+	for e in s.enemies:
+		if int(e.sector) == sector:
+			out.append(e)
+	out.sort_custom(func(a, b): return int(a.ring) < int(b.ring) or (int(a.ring) == int(b.ring) and int(a.id) < int(b.id)))
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ cards
@@ -200,6 +252,7 @@ static func _assign(s: ProtoSliceState, from: ProtoSliceState) -> void:
 	s.discard = c.discard
 	s.turn = c.turn
 	s.waves = c.waves
+	s.lanes = c.lanes
 	s.next_wave = c.next_wave
 	s.rng_state = c.rng_state
 	s.outcome = c.outcome
@@ -224,13 +277,11 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 	for sock in cfg.sectors:
 		if String(s.sockets[sock].kind) != "gun":
 			continue
-		var t := nearest_in_sector(s, sock)
-		if t.is_empty():
-			continue
-		var id := int(t.id)
-		var ring := int(t.ring)
-		var kill := _damage(s, id, cfg.gun_damage)
-		ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": cfg.gun_damage, "kill": kill})
+		for t in gun_targets(s, cfg, sock):
+			var id := int(t.id)
+			var ring := int(t.ring)
+			var kill := _damage(s, id, cfg.gun_damage)
+			ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": cfg.gun_damage, "kill": kill})
 	_snap(phases, "fire", s)
 	# 2. INNER drones hit the socket they face.
 	var lost := 0
@@ -326,6 +377,30 @@ static func _start_turn(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
 			_shuffle(s.draw_pile, rng)
 		s.hand.append(s.draw_pile.pop_back())
 	s.rng_state = int(rng.state)
+
+
+## Drones a gun shot this END TURN leaves alive but within one more shot of the SAME gun, which still stands and still
+## faces them after END TURN (they are its target then): id -> socket. This is END TURN's own result, read off the
+## resolved copy (the board's "next" ring), not a forecast of later turns.
+static func next_kills(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
+	var c := s.copy(false)
+	var ev := end_turn(c, cfg)
+	var shot_by: Dictionary = {}
+	for e in ev:
+		if e.type == "fire" and not bool(e.kill):
+			shot_by[int(e.enemy)] = int(e.socket)
+	var out: Dictionary = {}
+	if c.outcome != "":
+		return out
+	for id in shot_by:
+		var d := c.enemy(int(id))
+		var sock: int = shot_by[id]
+		if d.is_empty() or int(d.sector) != sock or int(d.hp) > cfg.gun_damage or String(c.sockets[sock].kind) != "gun":
+			continue
+		for t in gun_targets(c, cfg, sock):
+			if int(t.id) == int(id):
+				out[int(id)] = sock
+	return out
 
 
 ## HP the END TURN would cost now (the big number in the tower).

@@ -6,7 +6,8 @@
 One Batch API request per board and model, on the <n>_nw.png shot (every word hidden). Four question kinds, graded per
 answer: (a) gun damage each drone takes this END TURN, (b) what each INNER drone's hit does (destroyed first by the
 guns / taken by a slice that survives / breaks the slice / HP cost on an empty socket), (c) what each of the six tower
-sockets holds after this END TURN (empty, or GUN / SHIELD with its HP), (d) HP lost this END TURN. Drones and sockets
+sockets holds after this END TURN (empty, or GUN / SHIELD with its HP), (d) HP lost this END TURN, (e) the
+drones with the "next" ring (one shot from dead, facing the same gun after END TURN). Drones and sockets
 are named by clock position (sector 0 = 12 o'clock, clockwise: 12, 2, 4, 6, 8, 10); a sector holding two drones of one
 ring is skipped. Reuses tools/quiz (image encoding, model ids, prices, the batch client and key). The cost estimate is
 printed first; above --cap nothing is submitted.
@@ -28,17 +29,18 @@ import quiz_lib as q  # noqa: E402
 from make_quiz_batch import wait_and_fetch  # noqa: E402
 
 CLOCK = [12, 2, 4, 6, 8, 10]
-KINDS = ["a_gun_damage", "b_hit", "c_sockets_after", "d_hp_lost"]
+KINDS = ["a_gun_damage", "b_hit", "c_sockets_after", "d_hp_lost", "e_next_ring"]
 ## Reply budget: the models think first.
 MAX_TOKENS = 8000
 RULES = (
     "This is a turn-based tactics game. The tower in the center has six sockets, one facing each sector. A socket is "
     "empty (dark, dashed outline) or holds a slice the player installed: a GUN (orange, with a barrel) or a SHIELD "
-    "(blue, with a plate). The white dots on a slice are its HP (a hollow dot is HP it has lost). Drones (red circles, "
+    "(blue, with a plate). The white dots on a slice are its HP as it will stand after this END TURN (a hollow dot is "
+    "HP it has lost or loses at this END TURN). Drones (red circles, "
     "the number is their HP) stand on two rings around the tower: INNER (next to the tower) and OUTER. When the player "
-    "ends the turn: 1) every GUN shoots the nearest drone in its own sector; 2) every INNER drone still alive hits the "
+    "ends the turn: 1) every GUN shoots every drone in its own sector (INNER and OUTER), 1 damage each; 2) every INNER drone still alive hits the "
     "socket it faces: a slice there loses HP (and is destroyed at 0 HP), an empty socket costs the player HP; the drone "
-    "is gone after its hit; 3) every OUTER drone steps in to INNER; 4) a new wave appears on OUTER. The tower never "
+    "is spent by its hit and gone; 3) every OUTER drone steps in to INNER; 4) a new wave appears on OUTER. The tower never "
     "turns. The screen shows what this END TURN will do."
 )
 
@@ -73,7 +75,9 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
         if g["kills"]:
             killed.add(int(g["target_drone"]))
     hits = {int(h["drone"]): h for h in truth["hits"]}
-    exp = {"a": {}, "b": {}, "c": sockets_after(truth), "d": int(truth["hp_lost_this_end_turn"])}
+    by_id = {int(d["id"]): drone_name(d) for d in truth["drones"]}
+    nxt = sorted(by_id[int(i)] for i in truth.get("next_kill_drones", []) if int(i) in by_id)
+    exp = {"a": {}, "b": {}, "c": sockets_after(truth), "d": int(truth["hp_lost_this_end_turn"]), "e": nxt}
     for d in drones:
         n = drone_name(d)
         exp["a"][n] = dmg.get(int(d["id"]), 0)
@@ -104,9 +108,11 @@ def question_text(names: list[str], exp: dict) -> str:
         "c) For each socket (12, 2, 4, 6, 8, 10): what does it hold after this END TURN? \"empty\", or \"GUN n\" / "
         "\"SHIELD n\" with n its HP left.",
         "d) How many HP does the player lose this END TURN in total?",
+        "e) Which drones does the screen mark as left one shot from dead after this END TURN, still facing the same "
+        "GUN (so that gun's next shot kills it)? A list of drone names, [] if none.",
         "",
         'Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | '
-        '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "what_on_screen_told_you": "<one sentence>"}',
+        '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], "what_on_screen_told_you": "<one sentence>"}',
     ])
 
 
@@ -142,6 +148,9 @@ def grade(exp: dict, reply: dict) -> dict:
                 out[kind][0] += 1
     out["d_hp_lost"][1] = 1
     out["d_hp_lost"][0] = int(norm(reply.get("d")) == exp["d"])
+    got_e = reply.get("e") if isinstance(reply.get("e"), list) else []
+    out["e_next_ring"][1] = 1
+    out["e_next_ring"][0] = int(sorted(key_of(x) for x in got_e) == sorted(key_of(x) for x in exp["e"]))
     return out
 
 

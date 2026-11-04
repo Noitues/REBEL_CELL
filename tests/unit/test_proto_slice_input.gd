@@ -92,7 +92,7 @@ func _expected(i: int, sock: int) -> String:
 
 # ------------------------------------------------------------------------------------------------ cards
 func test_click_every_card_then_every_socket() -> void:
-	var hand := ["gun", "shield", "gun"]
+	var hand := ["gun", "shield", "gun", "shield"]
 	var tries := 0
 	var ok := 0
 	for i in hand.size():
@@ -112,7 +112,7 @@ func test_click_every_card_then_every_socket() -> void:
 
 
 func test_drag_every_card_onto_every_socket() -> void:
-	var hand := ["gun", "shield", "gun"]
+	var hand := ["gun", "shield", "gun", "shield"]
 	var tries := 0
 	var ok := 0
 	for i in hand.size():

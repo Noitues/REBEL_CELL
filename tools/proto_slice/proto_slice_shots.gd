@@ -70,6 +70,12 @@ static func _random_cards(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: Random
 		ProtoSliceRules.install(s, cfg, int(p.hand_index), int(p.socket))
 
 
+static func _sorted_keys(d: Dictionary) -> Array:
+	var k: Array = d.keys()
+	k.sort()
+	return k
+
+
 ## Ground truth of board `s`: the sockets, what each gun hits and for how much, what each INNER drone's hit does (slice HP
 ## taken, slice destroyed, or player HP lost), the ghosts, the HP lost this END TURN (all from ProtoSliceRules.preview).
 static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
@@ -102,5 +108,6 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 		"actions_this_turn": s.undo_stack.size(),
 		"guns": guns, "hits": hits, "ghosts": ghosts,
 		"incoming_next_wave": ProtoSliceRules.incoming(s),
+		"next_kill_drones": _sorted_keys(ProtoSliceRules.next_kills(s, cfg)),
 		"hp_lost_this_end_turn": int(ev.back().hp_lost),
 	}
