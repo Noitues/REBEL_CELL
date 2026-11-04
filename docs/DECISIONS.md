@@ -11648,7 +11648,10 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   (`ProtoSliceRules.next_kills`, read off the resolved copy: this END TURN's result); log lines name the subject ("drone
   K hits GUN at socket 2: GUN 1->0, destroyed; K is spent"); card HP drawn as white dots on the slice art labeled HP, the
   card text no longer ends in "1 HP"; the deck | discard counter has a hover; next-wave markers and chevrons brighter;
-  a gun's shot at an OUTER drone runs in a wider lane so it passes beside the INNER drone.
+  a gun's shot at an OUTER drone runs in a wider lane so it passes beside the INNER drone. A slice's dots show its HP
+  after END TURN (a first try marking the HP a hit takes with a red hollow dot read as "breaks": quiz 92 %, now 97 %).
+- **Quiz (no-words, 24 boards, Batch, haiku only to stay under the $1 cap; $0.47 for two runs):** gun damage 97 %, hit
+  100 %, sockets after 94 %, HP lost 100 %, next ring 100 %; misses: GUN HP counted as 2-5 on a few boards.
 - **Open questions for the designer:** (1) is the bigger scale (72 HP, an empty socket 5) fine, or keep 36/3 and accept
   a planning gap under 2 HP? (2) late in the fight BEST holds 4-5 guns; if that reads as solved in play, the next lever
   is lanes shifting 2 sectors a wave (measured: gap 2.30, trade 0.22). (3) hand 4 vs 3: hand 3 measured trade 0.25-0.27.

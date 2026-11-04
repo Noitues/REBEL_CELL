@@ -35,7 +35,8 @@ MAX_TOKENS = 8000
 RULES = (
     "This is a turn-based tactics game. The tower in the center has six sockets, one facing each sector. A socket is "
     "empty (dark, dashed outline) or holds a slice the player installed: a GUN (orange, with a barrel) or a SHIELD "
-    "(blue, with a plate). The white dots on a slice are its HP (a hollow dot is HP it has lost). Drones (red circles, "
+    "(blue, with a plate). The white dots on a slice are its HP as it will stand after this END TURN (a hollow dot is "
+    "HP it has lost or loses at this END TURN). Drones (red circles, "
     "the number is their HP) stand on two rings around the tower: INNER (next to the tower) and OUTER. When the player "
     "ends the turn: 1) every GUN shoots every drone in its own sector (INNER and OUTER), 1 damage each; 2) every INNER drone still alive hits the "
     "socket it faces: a slice there loses HP (and is destroyed at 0 HP), an empty socket costs the player HP; the drone "

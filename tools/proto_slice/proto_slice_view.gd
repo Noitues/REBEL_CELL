@@ -609,12 +609,13 @@ func _draw_tower() -> void:
 			if kind == "gun":
 				var tip := CENTER + Vector2.from_angle(mid) * (R_TOWER + 6)
 				draw_line(p, tip, C_GUN.lightened(0.3), 7.0)
-				draw_circle(p, 10, C_GUN.lightened(0.2))
+				# A square hub (a round one read as an extra HP dot).
+				draw_rect(Rect2(p - Vector2(8, 8), Vector2(16, 16)), C_GUN.darkened(0.1))
 			else:
 				draw_arc(CENTER, R_TOWER - 8, mid - _half() + 0.12, mid + _half() - 0.12, 20, C_SHIELD.lightened(0.45), 9.0)
 			_word("GUN" if kind == "gun" else "SHIELD", CENTER + Vector2.from_angle(mid) * (R_CORE + 16) + Vector2(0, 4), 10, C_TEXT)
-			# HP pips across the outer edge: the HP the slice has AFTER this END TURN's hits (a pip the hit takes is
-			# drawn hollow in red; a hollow white pip was lost before).
+			# HP pips across the outer edge: the HP the slice has AFTER this END TURN's hits, like every other number on
+			# the board (a hollow pip is HP lost, before or by this END TURN; the hit's "-1" box says which).
 			var full := cfg.hp_of(kind)
 			var after := maxi(int(slot.hp) - int(dmg.get(sock, 0)), 0)
 			for i in full:
@@ -622,8 +623,6 @@ func _draw_tower() -> void:
 				var pp := CENTER + Vector2.from_angle(pa) * (R_TOWER - 22)
 				if i < after:
 					draw_circle(pp, PIP_R, C_TEXT)
-				elif i < int(slot.hp):
-					draw_arc(pp, PIP_R, 0, TAU, 16, C_HIT, 2.5)
 				else:
 					draw_arc(pp, PIP_R, 0, TAU, 16, C_TEXT, 1.5)
 		if lit:

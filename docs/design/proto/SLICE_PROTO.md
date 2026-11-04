@@ -19,8 +19,9 @@ drone it still breaks. A SHIELD plugs this turn's hit. Each turn: plug the hits 
 - **Tower** in the center, **6 sockets**, all empty at the start. Socket n always faces sector n: **the tower never
   rotates**. Sector numbers 0-5 sit on the tower's rim (0 at the top, clockwise).
 - **Two rings** of 6 sectors around it: **INNER** (hits the tower at the end of this turn) and **OUTER**.
-- **Slices:** **GUN, 1 HP** (orange, a barrel) and **SHIELD, 2 HP** (blue, a plate). White dots on a slice are its HP
-  (a hollow white dot is HP it has lost, a hollow **red** dot is HP this END TURN's hit takes). An installed slice stays
+- **Slices:** **GUN, 1 HP** (orange, a barrel on a square hub) and **SHIELD, 2 HP** (blue, a plate). White dots on a
+  slice are its HP **as it will stand after this END TURN** (a hollow dot is HP lost, before or by this END TURN's hit;
+  the hit's "-1" box says a hit lands; the tooltip gives "SHIELD 2->1"). An installed slice stays
   until it is destroyed or replaced. On a card the same white dots sit on the slice picture, labeled HP; the yellow
   circle is the energy cost.
 - **Enemies:** one kind, the **Drone**: 2 HP, a letter (A, B, C...) for the whole fight. Drones walk straight in (they
@@ -55,7 +56,7 @@ replays the same fight, **New seed** draws another.
 - An **arrow from each INNER drone to the socket it hits**: **red with the HP it costs** on an empty socket; **light grey
   with the slice HP it takes** ("-1" in a box) on a slice, and a **red cross** on the slice when the hit destroys it.
 - A drone whose hit lands this END TURN is drawn **breaking** (darkened, cracked, its rim broken): it is spent by the
-  hit. The slice it hits shows its HP after the hit (the lost dot hollow red).
+  hit. The slice it hits shows its HP after the hit.
 - A **"next" ring** (dashed yellow, small skull) on a drone a gun's shot leaves one shot from dead, still facing the same
   standing gun: that is this END TURN's result, not a forecast.
 - A bright **chevron** on the inner side of each OUTER drone (it steps straight in).
