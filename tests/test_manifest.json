@@ -5,6 +5,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_proto_slice_fights.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_proto_slice_input.gd": {
 			"seconds": 10.0,
 			"tier": "fast"

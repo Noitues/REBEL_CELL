@@ -28,7 +28,7 @@ static func new_fight(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> Prot
 		if cfg.lane_count > 0 and cfg.lane_shift_every > 0 and w > 0 and w % cfg.lane_shift_every == 0:
 			lanes = _roll_lanes(cfg, rng, lanes)
 		s.lanes.append(lanes.duplicate())
-		s.waves.append(_roll_wave(cfg, rng, lanes))
+		s.waves.append(_roll_wave(cfg, rng, lanes, w))
 	var deck: Array = []
 	var kinds: Array = cfg.deck_counts.keys()
 	kinds.sort()
@@ -54,8 +54,13 @@ static func fight_from_seed(cfg: ProtoSliceConfig, seed: int) -> ProtoSliceState
 static func empty_sockets(cfg: ProtoSliceConfig) -> Array:
 	var out: Array = []
 	for i in cfg.sectors:
-		out.append({"kind": "", "hp": 0})
+		out.append(empty_slot())
 	return out
+
+
+## One empty socket.
+static func empty_slot() -> Dictionary:
+	return {"kind": "", "hp": 0, "life": 0}
 
 
 ## The sectors waves may use (sorted; [] = every sector, lanes off). With `prev` given, `lane_shift` of its lanes are
@@ -84,7 +89,7 @@ static func _roll_lanes(cfg: ProtoSliceConfig, rng: RandomNumberGenerator, prev:
 	return out
 
 
-static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator, lanes: Array = []) -> Array:
+static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator, lanes: Array = [], w: int = 0) -> Array:
 	var sectors: Array = []
 	if lanes.is_empty():
 		for i in cfg.sectors:
@@ -117,7 +122,21 @@ static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator, lanes:
 			steps.fill(0)
 	var wave: Array = []
 	for i in picked.size():
-		wave.append({"sector": int(picked[i]), "step": int(steps[i])})
+		wave.append({"sector": int(picked[i]), "step": int(steps[i]), "kind": ProtoSliceConfig.BASE_DRONE})
+	# Other drone kinds (only when the fight has them, so a fight without them rolls exactly as before).
+	if not cfg.wave_mix.is_empty() and w >= cfg.mix_first_wave:
+		var order: Array = []
+		for i in wave.size():
+			order.append(i)
+		_shuffle(order, rng)
+		var kinds: Array = cfg.wave_mix.keys()
+		kinds.sort()
+		var at := 0
+		for k in kinds:
+			for n in int(cfg.wave_mix[k]):
+				if at < order.size():
+					wave[order[at]].kind = String(k)
+					at += 1
 	return wave
 
 
@@ -133,6 +152,11 @@ static func _shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
 ## The letter a drone is shown and named by for the whole fight (A, B, C... by its id; wraps after 26).
 static func drone_label(id: int) -> String:
 	return char(65 + posmod(id, 26))
+
+
+## The kind of drone `e` (ProtoSliceConfig.BASE_DRONE when it has none).
+static func drone_kind(e: Dictionary) -> String:
+	return String(e.get("kind", ProtoSliceConfig.BASE_DRONE))
 
 
 ## The enemy a gun facing `sector` hits: INNER before OUTER, then the lowest id ({} = none).
@@ -173,12 +197,21 @@ static func why_not(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) 
 	return ""
 
 
-## Every socket a card may be installed into (all of them: a filled one is replaced).
-static func targets_for(cfg: ProtoSliceConfig) -> Array:
+## Every socket a card may be installed into: all of them (a filled one is replaced), or only the empty ones when
+## `replace_allowed` is off (lever LOCK).
+static func targets_for(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
 	var out: Array = []
 	for i in cfg.sectors:
-		out.append(i)
+		if can_target(s, cfg, i):
+			out.append(i)
 	return out
+
+
+## True when a card may go into socket `socket` now (it exists, and it is empty unless replacing is allowed).
+static func can_target(s: ProtoSliceState, cfg: ProtoSliceConfig, socket: int) -> bool:
+	if socket < 0 or socket >= cfg.sectors:
+		return false
+	return cfg.replace_allowed or String(s.sockets[socket].kind) == ""
 
 
 ## Every legal play: [{hand_index, kind, socket}]; one hand index per card kind (two copies play the same).
@@ -190,7 +223,7 @@ static func legal_plays(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
 		if seen.has(kind) or why_not(s, cfg, i) != "":
 			continue
 		seen[kind] = true
-		for sock in targets_for(cfg):
+		for sock in targets_for(s, cfg):
 			out.append({"hand_index": i, "kind": kind, "socket": sock})
 	return out
 
@@ -203,13 +236,26 @@ static func install(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int, 
 		return why
 	if socket < 0 or socket >= cfg.sectors:
 		return "No such socket"
+	if not can_target(s, cfg, socket):
+		return "Socket %d is taken (a slice can't be replaced)" % socket
 	var kind: String = s.hand[hand_index]
 	s.undo_stack.append(s.copy(false))
 	s.energy -= cfg.cost_of(kind)
 	s.hand.remove_at(hand_index)
-	s.discard.append(kind)
-	s.sockets[socket] = {"kind": kind, "hp": cfg.hp_of(kind)}
+	if cfg.slice_holds_card:
+		_free_slot(s, cfg, socket)
+	else:
+		s.discard.append(kind)
+	s.sockets[socket] = {"kind": kind, "hp": cfg.hp_of(kind), "life": cfg.life_of(kind)}
 	return ""
+
+
+## Empties socket `socket`; with `slice_holds_card` the slice's card goes to the discard.
+static func _free_slot(s: ProtoSliceState, cfg: ProtoSliceConfig, socket: int) -> void:
+	var kind := String(s.sockets[socket].kind)
+	if cfg.slice_holds_card and kind != "":
+		s.discard.append(kind)
+	s.sockets[socket] = empty_slot()
 
 
 ## The first hand index holding card `kind` (-1 = none).
@@ -267,6 +313,7 @@ static func preview(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
 ## Resolves END TURN on `s` and returns its steps in order:
 ## {type:"fire", socket, enemy, ring, damage, kill},
 ## {type:"hit", enemy, socket, kind ("" = empty socket), slice_hp (before), damage, destroyed, cost, stays},
+## {type:"expire", socket, kind} (a slice whose lifetime ran out, after the hits),
 ## {type:"step", enemy, from, to, step}, {type:"spawn", enemy, sector, step}, and last
 ## {type:"summary", hp_lost, hp, outcome}.
 static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant = null) -> Array:
@@ -291,21 +338,31 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 		var sock := int(e.sector)
 		var slot: Dictionary = s.sockets[sock]
 		var kind := String(slot.kind)
+		var power := cfg.drone_hit_of(drone_kind(e))
 		var hit := {"type": "hit", "enemy": int(e.id), "socket": sock, "kind": kind, "slice_hp": int(slot.hp),
 				"damage": 0, "destroyed": false, "cost": 0, "stays": not cfg.drone_consumed}
 		if kind == "":
-			hit.cost = cfg.breach_cost
-			lost += cfg.breach_cost
+			hit.cost = cfg.breach_cost * power
+			lost += cfg.breach_cost * power
 		else:
-			hit.damage = mini(cfg.drone_hit, int(slot.hp))
-			slot.hp = int(slot.hp) - cfg.drone_hit
+			hit.damage = mini(power, int(slot.hp))
+			slot.hp = int(slot.hp) - power
 			if int(slot.hp) <= 0:
 				hit.destroyed = true
-				s.sockets[sock] = {"kind": "", "hp": 0}
+				_free_slot(s, cfg, sock)
 		ev.append(hit)
 		if cfg.drone_consumed:
 			s.enemies.erase(e)
 	s.hp -= lost
+	# 2b. Slices with a lifetime age by one END TURN; one with none left expires (lever LIFE).
+	for sock in cfg.sectors:
+		var slot: Dictionary = s.sockets[sock]
+		if String(slot.kind) == "" or int(slot.get("life", 0)) <= 0:
+			continue
+		slot.life = int(slot.life) - 1
+		if int(slot.life) <= 0:
+			ev.append({"type": "expire", "socket": sock, "kind": String(slot.kind)})
+			_free_slot(s, cfg, sock)
 	_snap(phases, "hit", s)
 	if s.hp <= 0:
 		s.outcome = "lost"
@@ -357,8 +414,9 @@ static func _spawn_wave(s: ProtoSliceState, cfg: ProtoSliceConfig, ev: Array) ->
 	for d in s.waves[s.next_wave]:
 		var id := s.next_id
 		s.next_id += 1
-		s.enemies.append({"id": id, "ring": ProtoSliceState.OUTER, "sector": int(d.sector), "hp": cfg.drone_hp,
-				"step": int(d.step)})
+		var kind := String(d.get("kind", ProtoSliceConfig.BASE_DRONE))
+		s.enemies.append({"id": id, "ring": ProtoSliceState.OUTER, "sector": int(d.sector), "hp": cfg.drone_hp_of(kind),
+				"step": int(d.step), "kind": kind})
 		ev.append({"type": "spawn", "enemy": id, "sector": int(d.sector), "step": int(d.step)})
 	s.next_wave += 1
 
