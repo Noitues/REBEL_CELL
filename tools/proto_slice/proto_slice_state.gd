@@ -32,6 +32,9 @@ var next_wave: int = 0
 var rng_state: int = 0
 ## "", "won" or "lost".
 var outcome: String = ""
+## Buff cards played this turn, in play order: {kind, socket (the arc's first socket; -1 = no pick)}. They act at END
+## TURN on the slices standing then (PROTO2e), so the order of a turn's cards never matters.
+var buffs: Array = []
 ## Snapshots taken before each card this turn (Undo pops one).
 var undo_stack: Array = []
 
@@ -54,6 +57,7 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 	c.next_wave = next_wave
 	c.rng_state = rng_state
 	c.outcome = outcome
+	c.buffs = buffs.duplicate(true)
 	if with_undo:
 		for snap in undo_stack:
 			c.undo_stack.append(snap)
@@ -72,7 +76,16 @@ func board_key() -> String:
 	var parts: PackedStringArray = []
 	for e in enemies:
 		parts.append("%d:%d:%d:%d:%d:%s" % [e.id, e.ring, e.sector, e.hp, e.step, String(e.get("kind", ""))])
-	return "%s;%s" % [socket_key(), ",".join(parts)]
+	return "%s;%s;%s" % [socket_key(), ",".join(parts), buff_key()]
+
+
+## This turn's buffs as a canonical string (sorted: their order never matters).
+func buff_key() -> String:
+	var parts: PackedStringArray = []
+	for b in buffs:
+		parts.append("%s@%d" % [String(b.kind), int(b.socket)])
+	parts.sort()
+	return ",".join(parts)
 
 
 ## The sockets alone, e.g. "g1.s2.-.-.s1.-".

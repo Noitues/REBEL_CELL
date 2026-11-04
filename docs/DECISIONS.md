@@ -11625,6 +11625,39 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO2e (2026-11-04, branch v2-proto-slice-e): slice prototype P2, lifetime 1 and buff cards on fight 2
+- **Why (designer):** "Lets drop lifetime to 1 [...] Add another card that doubles the effect of slices in a two wide
+  slice [...] adds 1 lifetime to half the tower [...] gives +1 HP to all slices. See the design pattern? Keep the slice
+  types simple and basic, then have other cards that buff them or alter them." Testers on PROTO2d's fight 2: "solved"
+  (SHIELD where two drones stack, GUN only to kill a 1 HP drone), heavies barely matter.
+- **The pattern** (top of SLICE_PROTO.md): slice cards are simple and basic; buff cards change slices; buffs take a draw
+  and an energy from slices, so deck mix is a design lever.
+- **Buff timing (the brief's default):** a buff is recorded with the area it picked and acts at END TURN, first, on the
+  slices standing in its area then, so the order of a turn's cards never matters; AMP / HARDEN last this END TURN (their
+  HP is taken first by the hits, then gone); EXTEND's +1 lifetime stays. Readings chosen: an area is N sockets clockwise
+  from the socket picked (hover a socket = the area that starts there); several AMPs multiply; HARDEN is added before
+  AMP doubles a blocker's HP; AMP doubles a GUN's damage, a SHIELD's (or REPEL's) HP, never a GUN's HP; a buff on empty
+  sockets does nothing; a buff card goes to the discard like any card.
+- **Shipped fight 2:** lifetime 1 on every slice; deck 18 = 4 GUN, 4 SHIELD, 2 AMP, 2 EXTEND, 2 HARDEN and two new cards,
+  **REPEL** (slice, 1 energy, 1 HP: pushes the INNER drones of its sector back to OUTER, they skip one step in) and
+  **CHARGE** (buff, 0 energy: +1 energy now); hand 5, energy 3, HP 58. Fight 1 unchanged, no buffs in its deck.
+- **Measured (200 seeds, beam 6):** BEST 0.95 / GREEDY 0.80 / RANDOM 0.00 at 58 HP (window 56-60); BEST beats GREEDY
+  by 9.6 HP; BEST plays a buff on 0.67 of turns, a buff over a slice it held on 0.18; play rates GUN 0.91, SHIELD 0.84,
+  REPEL 0.72, EXTEND 0.58, AMP 0.56, CHARGE 0.55, HARDEN 0.33; dead hand 0.001; non-trivial 0.91 (last 3: 0.79).
+- **Levers (SLICE_PROTO_TUNING.md PROTO2e):** lifetime 1 at energy 2 / hand 4 loses 78 HP with no planning gap, so
+  energy 3 and hand 5; more buffs = a wider gap; HARDEN at 1 energy is near never played (0.02-0.05) until CHARGE pays
+  for it (0.33); AMP x2 and +1 measure the same; EXTEND +2 widens the gap (kept +1, the designer's number).
+- **New cards:** 8 candidates built behind `deck_counts` and ranked with numbers (REPEL, CHARGE shipped; MIRROR, SWEEP at
+  2 energy, HARDEN at 0 energy, DRAW next; DECOY and SWEEP at 1 energy dominant, not shipped).
+- **Quiz (no words, 24 boards, $0.98):** sonnet 98 %, haiku 92 %; buff areas 92-100 %, HARDEN 100 %; weakest the expiry
+  list (58 / 71 %, mostly destroyed slices also called "expiring") and haiku's HP sum (42 %).
+- **Open questions for the designer:** (1) Lifetime 1 makes a lone turn nearly self-contained: the plan now lives in
+  EXTEND, REPEL and the gun's chip on OUTER. Keep 1, or 1 for SHIELD and 2 for GUN (the gun as the investment again)?
+  (2) HARDEN only plays with CHARGE in the deck; or make HARDEN cost 0 (easier)? (3) REPEL lengthens the fight (11
+  turns, drones come back): fine, or should a pushed drone also take 1 damage? (4) Next cards from the ranked list
+  (MIRROR, SWEEP at 2 energy)? (5) Fight 1 still has no buffs: add one buff to fight 1 so a new operator meets the
+  pattern early?
+
 ## PROTO2d (2026-11-04, branch v2-proto-slice-d): slice prototype P2, a harder fight 2 and the lifetime lever
 - **Why (designer):** "design a more complex fight to run through the slice design. Then consider design levers such as
   having a round limit lifetime to each placed turret." Testers on fight 1: solved by "gun if 1 HP, shield if 2", 0 HP

@@ -12,8 +12,22 @@ extends RefCounted
 ## - Two drones hitting one socket in one END TURN hit in id order: if the first destroys the slice, the second hits the
 ##   empty socket and costs HP (the excess of one hit never carries; a second hit is a hit of its own).
 ## - A gun fires before the drones hit, so a gun facing a drone it kills is never hit by it.
+##
+## Buff cards (PROTO2e, DECISIONS.md PROTO2e): a buff installs nothing; it is recorded with the arc it picked and acts at
+## END TURN, before the guns fire, on the slices standing in that arc then, so the order of a turn's cards never matters.
+## AMP and HARDEN last this END TURN; EXTEND's lifetime stays with the slice. CHARGE and DRAW act at once (no target).
 
-const KINDS: Array[String] = ["gun", "shield"]
+## Slice cards (they install a slice): GUN and SHIELD, and the candidate slices SWEEP (shoots the two sectors beside
+## it), REPEL (pushes the INNER drones of its sector back to OUTER) and DECOY (a 0-energy plug).
+const SLICE_KINDS: Array[String] = ["gun", "shield", "sweep", "repel", "decoy"]
+## Buff cards: AMP, EXTEND, HARDEN, and the candidates MIRROR (copies a slice to the opposite socket), CHARGE (+energy)
+## and DRAW (+cards).
+const BUFF_KINDS: Array[String] = ["amp", "extend", "harden", "mirror", "charge", "draw"]
+## Every card kind (the solver's play counts).
+const KINDS: Array[String] = ["gun", "shield", "sweep", "repel", "decoy", "amp", "extend", "harden", "mirror", "charge",
+		"draw"]
+## Slices whose effect is a shot (AMP multiplies their damage); every other slice is a blocker (AMP multiplies its HP).
+const SHOOTERS: Array[String] = ["gun", "sweep"]
 
 
 # ------------------------------------------------------------------------------------------------ setup
@@ -184,6 +198,98 @@ static func gun_targets(s: ProtoSliceState, cfg: ProtoSliceConfig, sector: int) 
 	return out
 
 
+## The drones the slice in socket `sock` shoots this END TURN, in shot order: a GUN its own sector (gun_targets), a SWEEP
+## every drone in the two sectors beside it (counter-clockwise side first); nothing for any other slice.
+static func shot_targets(s: ProtoSliceState, cfg: ProtoSliceConfig, sock: int) -> Array:
+	var kind := String(s.sockets[sock].kind)
+	if kind == "gun":
+		return gun_targets(s, cfg, sock)
+	if kind != "sweep":
+		return []
+	var out: Array = []
+	for side in [-1, 1]:
+		var sec := posmod(sock + side, cfg.sectors)
+		var t: Array = []
+		for e in s.enemies:
+			if int(e.sector) == sec:
+				t.append(e)
+		t.sort_custom(func(a, b): return int(a.ring) < int(b.ring) or (int(a.ring) == int(b.ring) and int(a.id) < int(b.id)))
+		out.append_array(t)
+	return out
+
+
+## The sockets buff `b` ({kind, socket}) covers: `area` sockets clockwise from its socket, or every socket for area 0
+## ([] for a buff with no board target).
+static func buff_sockets(cfg: ProtoSliceConfig, b: Dictionary) -> Array:
+	var area := cfg.area_of(String(b.kind))
+	var out: Array = []
+	if area < 0:
+		return out
+	if area == 0:
+		for i in cfg.sectors:
+			out.append(i)
+		return out
+	for k in mini(area, cfg.sectors):
+		out.append(posmod(int(b.socket) + k, cfg.sectors))
+	return out
+
+
+## What this turn's buffs do at END TURN, per socket, on the board as it stands (the view draws it; END TURN applies the
+## same): [{kind, amp (effect multiplier: 1 = none), plus (AMP's added effect), bonus (HP added for this END TURN),
+## extend (lifetime added), amps, hardens, extends (cards covering it)}], plus "mirror_from" (the socket a MIRROR copies
+## into this one, -1 = none). The slice kind is the one standing at END TURN (after the mirrors).
+static func buff_effects(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
+	var kinds: Array = []
+	var from: Array = []
+	for i in cfg.sectors:
+		kinds.append(String(s.sockets[i].kind))
+		from.append(-1)
+	for b in s.buffs:
+		if String(b.kind) == "mirror":
+			var src := int(b.socket)
+			var dst := posmod(src + cfg.sectors / 2, cfg.sectors)
+			if String(s.sockets[src].kind) != "":
+				kinds[dst] = String(s.sockets[src].kind)
+				from[dst] = src
+	var out: Array = []
+	for i in cfg.sectors:
+		out.append({"kind": kinds[i], "amp": 1, "plus": 0, "bonus": 0, "extend": 0, "amps": 0, "hardens": 0,
+				"extends": 0, "mirror_from": from[i]})
+	for b in s.buffs:
+		var k := String(b.kind)
+		for i in buff_sockets(cfg, b):
+			var fx: Dictionary = out[i]
+			match k:
+				"amp":
+					fx.amps = int(fx.amps) + 1
+				"harden":
+					fx.hardens = int(fx.hardens) + 1
+				"extend":
+					fx.extends = int(fx.extends) + 1
+	for i in cfg.sectors:
+		var fx: Dictionary = out[i]
+		var kind := String(fx.kind)
+		if kind == "":
+			continue
+		for n in int(fx.amps):
+			fx.amp = int(fx.amp) * cfg.amp_mult
+			fx.plus = int(fx.plus) * cfg.amp_mult + cfg.amp_plus
+		var hp := cfg.hp_of(kind) if int(fx.mirror_from) >= 0 else int(s.sockets[i].hp)
+		var hard := hp + cfg.harden_hp * int(fx.hardens)
+		# HARDEN first, then AMP multiplies a blocker's HP (a shooter's AMP goes to its damage).
+		fx.bonus = hard - hp if SHOOTERS.has(kind) else hard * int(fx.amp) + int(fx.plus) - hp
+		var life := cfg.life_of(kind) if int(fx.mirror_from) >= 0 else int(s.sockets[i].get("life", 0))
+		fx.extend = cfg.extend_life * int(fx.extends) if life > 0 else 0
+	return out
+
+
+## The damage the slice in socket `sock` deals per shot this END TURN, with `fx` its buff_effects entry.
+static func shot_damage(cfg: ProtoSliceConfig, fx: Dictionary) -> int:
+	if not SHOOTERS.has(String(fx.kind)):
+		return cfg.gun_damage
+	return cfg.gun_damage * int(fx.amp) + int(fx.plus)
+
+
 # ------------------------------------------------------------------------------------------------ cards
 ## Why card `hand_index` cannot be played now ("" = it can).
 static func why_not(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) -> String:
@@ -198,9 +304,16 @@ static func why_not(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) 
 
 
 ## Every socket a card may be installed into: all of them (a filled one is replaced), or only the empty ones when
-## `replace_allowed` is off (lever LOCK).
-static func targets_for(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
+## `replace_allowed` is off (lever LOCK). With `kind` a buff: every socket for an arc (the arc's first socket), [-1] for
+## a buff with no pick (HARDEN covers every socket; CHARGE / DRAW have no board target).
+static func targets_for(s: ProtoSliceState, cfg: ProtoSliceConfig, kind: String = "") -> Array:
 	var out: Array = []
+	if kind != "" and cfg.is_buff(kind):
+		if cfg.area_of(kind) <= 0:
+			return [-1]
+		for i in cfg.sectors:
+			out.append(i)
+		return out
 	for i in cfg.sectors:
 		if can_target(s, cfg, i):
 			out.append(i)
@@ -223,17 +336,35 @@ static func legal_plays(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
 		if seen.has(kind) or why_not(s, cfg, i) != "":
 			continue
 		seen[kind] = true
-		for sock in targets_for(s, cfg):
+		for sock in targets_for(s, cfg, kind):
 			out.append({"hand_index": i, "kind": kind, "socket": sock})
 	return out
 
 
-## Installs card `hand_index` into socket `socket` (a slice already there is replaced). Returns "" on success, else why
-## it did not play (nothing changes then).
+## Plays card `hand_index` on socket `socket`: a slice card installs into it (a slice already there is replaced); a buff
+## card is recorded for END TURN with the arc that starts at `socket` (a buff with no pick takes any socket, or -1);
+## CHARGE / DRAW act at once. Returns "" on success, else why it did not play (nothing changes then).
 static func install(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int, socket: int) -> String:
 	var why := why_not(s, cfg, hand_index)
 	if why != "":
 		return why
+	var bkind: String = s.hand[hand_index]
+	if cfg.is_buff(bkind):
+		var area := cfg.area_of(bkind)
+		if area > 0 and (socket < 0 or socket >= cfg.sectors):
+			return "Pick a socket: the area starts there"
+		s.undo_stack.append(s.copy(false))
+		s.energy -= cfg.cost_of(bkind)
+		s.hand.remove_at(hand_index)
+		s.discard.append(bkind)
+		match bkind:
+			"charge":
+				s.energy += cfg.charge_energy
+			"draw":
+				_draw_cards(s, cfg.draw_cards)
+			_:
+				s.buffs.append({"kind": bkind, "socket": socket if area > 0 else -1})
+		return ""
 	if socket < 0 or socket >= cfg.sectors:
 		return "No such socket"
 	if not can_target(s, cfg, socket):
@@ -302,6 +433,7 @@ static func _assign(s: ProtoSliceState, from: ProtoSliceState) -> void:
 	s.next_wave = c.next_wave
 	s.rng_state = c.rng_state
 	s.outcome = c.outcome
+	s.buffs = c.buffs
 
 
 # ------------------------------------------------------------------------------------------------ END TURN
@@ -311,7 +443,9 @@ static func preview(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
 
 
 ## Resolves END TURN on `s` and returns its steps in order:
-## {type:"fire", socket, enemy, ring, damage, kill},
+## {type:"mirror", from, socket, kind} (a MIRROR's copy), {type:"buff", socket, kind, amp, plus, bonus, extend, damage}
+## (what this turn's buffs do to a slice), {type:"fire", socket, enemy, ring, damage, kill}, {type:"push", socket, enemy}
+## (a REPEL sends an INNER drone back to OUTER),
 ## {type:"hit", enemy, socket, kind ("" = empty socket), slice_hp (before), damage, destroyed, cost, stays},
 ## {type:"expire", socket, kind} (a slice whose lifetime ran out, after the hits),
 ## {type:"step", enemy, from, to, step}, {type:"spawn", enemy, sector, step}, and last
@@ -320,15 +454,44 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 	var ev: Array = []
 	if s.outcome != "":
 		return ev
-	# 1. Guns fire.
+	# 0. This turn's buffs act on the slices standing now (MIRROR copies first; then AMP, HARDEN, EXTEND).
+	var fxs := buff_effects(s, cfg)
 	for sock in cfg.sectors:
-		if String(s.sockets[sock].kind) != "gun":
+		var fx: Dictionary = fxs[sock]
+		if int(fx.mirror_from) >= 0:
+			var src_kind := String(fx.kind)
+			if cfg.slice_holds_card:
+				_free_slot(s, cfg, sock)
+			s.sockets[sock] = {"kind": src_kind, "hp": cfg.hp_of(src_kind), "life": cfg.life_of(src_kind)}
+			ev.append({"type": "mirror", "from": int(fx.mirror_from), "socket": sock, "kind": src_kind})
+		var slot: Dictionary = s.sockets[sock]
+		if String(slot.kind) == "":
 			continue
-		for t in gun_targets(s, cfg, sock):
+		slot.bonus = int(fx.bonus)
+		if int(fx.extend) > 0:
+			slot.life = int(slot.life) + int(fx.extend)
+		if int(fx.amps) + int(fx.hardens) + int(fx.extends) > 0:
+			ev.append({"type": "buff", "socket": sock, "kind": String(slot.kind), "amp": int(fx.amp), "plus": int(fx.plus),
+					"bonus": int(fx.bonus), "extend": int(fx.extend), "damage": shot_damage(cfg, fx)})
+	# 1. Guns fire (and SWEEPs, at the sectors beside them).
+	for sock in cfg.sectors:
+		var dmg := shot_damage(cfg, fxs[sock])
+		for t in shot_targets(s, cfg, sock):
 			var id := int(t.id)
+			if s.enemy(id).is_empty():
+				continue
 			var ring := int(t.ring)
-			var kill := _damage(s, id, cfg.gun_damage)
-			ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": cfg.gun_damage, "kill": kill})
+			var kill := _damage(s, id, dmg)
+			ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": dmg, "kill": kill})
+	# 1b. A REPEL pushes the INNER drones of its sector back to OUTER (they skip this END TURN's step in).
+	for sock in cfg.sectors:
+		if String(s.sockets[sock].kind) != "repel":
+			continue
+		for e in s.enemies:
+			if int(e.ring) == ProtoSliceState.INNER and int(e.sector) == sock:
+				e.ring = ProtoSliceState.OUTER
+				e.held = true
+				ev.append({"type": "push", "socket": sock, "enemy": int(e.id)})
 	_snap(phases, "fire", s)
 	# 2. INNER drones hit the socket they face.
 	var lost := 0
@@ -339,14 +502,18 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 		var slot: Dictionary = s.sockets[sock]
 		var kind := String(slot.kind)
 		var power := cfg.drone_hit_of(drone_kind(e))
-		var hit := {"type": "hit", "enemy": int(e.id), "socket": sock, "kind": kind, "slice_hp": int(slot.hp),
+		var bonus := int(slot.get("bonus", 0))
+		var hit := {"type": "hit", "enemy": int(e.id), "socket": sock, "kind": kind, "slice_hp": int(slot.hp) + bonus,
 				"damage": 0, "destroyed": false, "cost": 0, "stays": not cfg.drone_consumed}
 		if kind == "":
 			hit.cost = cfg.breach_cost * power
 			lost += cfg.breach_cost * power
 		else:
-			hit.damage = mini(power, int(slot.hp))
-			slot.hp = int(slot.hp) - power
+			# A buff's HP for this END TURN (HARDEN, an AMP'd blocker) is taken first.
+			hit.damage = mini(power, int(slot.hp) + bonus)
+			var from_bonus := mini(power, bonus)
+			slot.bonus = bonus - from_bonus
+			slot.hp = int(slot.hp) - (power - from_bonus)
 			if int(slot.hp) <= 0:
 				hit.destroyed = true
 				_free_slot(s, cfg, sock)
@@ -357,6 +524,8 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 	# 2b. Slices with a lifetime age by one END TURN; one with none left expires (lever LIFE).
 	for sock in cfg.sectors:
 		var slot: Dictionary = s.sockets[sock]
+		# This END TURN's buff HP is gone after the hits.
+		slot.erase("bonus")
 		if String(slot.kind) == "" or int(slot.get("life", 0)) <= 0:
 			continue
 		slot.life = int(slot.life) - 1
@@ -372,6 +541,9 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 	for e in s.enemies:
 		if int(e.ring) != ProtoSliceState.OUTER:
 			continue
+		if bool(e.get("held", false)):
+			e.erase("held")
+			continue
 		var from := int(e.sector)
 		e.ring = ProtoSliceState.INNER
 		e.sector = posmod(from + int(e.step), cfg.sectors)
@@ -385,6 +557,7 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 	s.discard.append_array(s.hand)
 	s.hand.clear()
 	s.undo_stack.clear()
+	s.buffs.clear()
 	if s.enemies.is_empty() and s.next_wave >= s.waves.size():
 		s.outcome = "won"
 	elif cfg.turn_limit > 0 and s.turn >= cfg.turn_limit:
@@ -423,10 +596,16 @@ static func _spawn_wave(s: ProtoSliceState, cfg: ProtoSliceConfig, ev: Array) ->
 
 static func _start_turn(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
 	s.energy = cfg.energy_per_turn
+	_draw_cards(s, cfg.hand_size - s.hand.size())
+	s.buffs.clear()
+
+
+## Draws `n` cards (the discard is reshuffled into an empty deck from the state's own rng_state).
+static func _draw_cards(s: ProtoSliceState, n: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 0
 	rng.state = s.rng_state
-	while s.hand.size() < cfg.hand_size:
+	for i in n:
 		if s.draw_pile.is_empty():
 			if s.discard.is_empty():
 				break

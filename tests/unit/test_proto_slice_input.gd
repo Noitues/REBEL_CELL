@@ -9,6 +9,9 @@ const SCENE := "res://tools/proto_slice/proto_slice.tscn"
 const CARD_DRAG_STEPS := 8
 ## Click points inside one socket: off its center line (deg) and its radius from the tower center (px).
 const SOCKET_POINTS := [[0.0, 61.0], [-22.0, 44.0], [22.0, 84.0]]
+## Fight 1's hand and fight 2's (PROTO2e: every buff card beside the slices).
+const SLICE_HAND := ["gun", "shield", "gun", "shield"]
+const BUFF_HAND := ["amp", "extend", "harden", "gun", "shield"]
 
 var view: ProtoSliceView
 var cfg: ProtoSliceConfig
@@ -92,15 +95,15 @@ func _expected(i: int, sock: int) -> String:
 
 # ------------------------------------------------------------------------------------------------ cards
 func test_click_every_card_then_every_socket() -> void:
-	_click_every_card_then_every_socket()
+	_click_every_card_then_every_socket(SLICE_HAND)
 
 
 func test_click_and_drag_every_card_onto_every_socket_in_fight_2() -> void:
 	view.set_fight("hard")
 	view.start(view.seed)
 	cfg = view.cfg
-	_click_every_card_then_every_socket()
-	_drag_every_card_onto_every_socket()
+	_click_every_card_then_every_socket(BUFF_HAND)
+	_drag_every_card_onto_every_socket(BUFF_HAND)
 
 
 func test_the_fight_button_switches_the_fight_on_the_same_seed() -> void:
@@ -117,8 +120,7 @@ func test_the_fight_button_switches_the_fight_on_the_same_seed() -> void:
 	assert_eq(view.fight, "hard")
 
 
-func _click_every_card_then_every_socket() -> void:
-	var hand := ["gun", "shield", "gun", "shield"]
+func _click_every_card_then_every_socket(hand: Array) -> void:
 	var tries := 0
 	var ok := 0
 	for i in hand.size():
@@ -138,11 +140,10 @@ func _click_every_card_then_every_socket() -> void:
 
 
 func test_drag_every_card_onto_every_socket() -> void:
-	_drag_every_card_onto_every_socket()
+	_drag_every_card_onto_every_socket(SLICE_HAND)
 
 
-func _drag_every_card_onto_every_socket() -> void:
-	var hand := ["gun", "shield", "gun", "shield"]
+func _drag_every_card_onto_every_socket(hand: Array) -> void:
 	var tries := 0
 	var ok := 0
 	for i in hand.size():
@@ -301,3 +302,67 @@ func test_hovering_a_socket_with_a_card_previews_the_real_install() -> void:
 			await get_tree().process_frame
 	view._hover_pos = Vector2(-1, -1)
 	assert_true(view.install_hover().is_empty(), "no pointer, no preview")
+
+
+# ------------------------------------------------------------------------------------------------ buff cards (PROTO2e)
+func test_hovering_a_socket_with_a_buff_picked_shows_the_arc_that_starts_there() -> void:
+	view.set_fight("hard")
+	view.start(view.seed)
+	cfg = view.cfg
+	_set_board(BUFF_HAND)
+	for i in 3:
+		var kind: String = BUFF_HAND[i]
+		view.selected = i
+		for sock in cfg.sectors:
+			view._hover_pos = _in_socket(sock, 0.0, 61.0)
+			var h := view.install_hover()
+			assert_eq(int(h.get("socket", -99)), sock, "the hovered socket is where %s's area starts" % kind)
+			var want: Array = []
+			var area := cfg.area_of(kind)
+			for k in (cfg.sectors if area == 0 else area):
+				want.append(posmod(sock + k, cfg.sectors) if area > 0 else k)
+			assert_eq(view.play_sockets(kind, sock), want, "%s on socket %d covers %s" % [kind, sock, str(want)])
+			var r := view.install_result(h)
+			var c := view.state.copy(false)
+			ProtoSliceRules.install(c, cfg, i, sock)
+			assert_eq(int(r.lost), ProtoSliceRules.hp_lost_now(c, cfg), "the hover's HP equals the real play's")
+			assert_eq((r.state as ProtoSliceState).buff_key(), c.buff_key(), "the hover holds the real buff")
+			assert_string_contains(view.tooltip_at(view._hover_pos), "END TURN then costs %d HP" % int(r.lost))
+			view.queue_redraw()
+			await get_tree().process_frame
+	view._hover_pos = Vector2(-1, -1)
+
+
+func test_a_buff_with_no_pick_plays_on_the_core_too() -> void:
+	view.set_fight("hard")
+	view.start(view.seed)
+	cfg = view.cfg
+	_set_board(BUFF_HAND)
+	var want := _expected(2, -1)
+	_click(view.card_rect(2).get_center())
+	_click(ProtoSliceView.CENTER)
+	assert_eq(view.state.signature(), want, "HARDEN clicked on the core plays")
+	_set_board(BUFF_HAND)
+	var from := view.card_rect(2).get_center()
+	_move(from, false)
+	_button(from, true)
+	for k in range(1, CARD_DRAG_STEPS + 1):
+		_move(from.lerp(ProtoSliceView.CENTER, float(k) / CARD_DRAG_STEPS), true)
+	_button(ProtoSliceView.CENTER, false)
+	assert_eq(view.state.signature(), want, "HARDEN dropped on the core plays")
+	assert_eq(ProtoSliceMoves.act(view, "undo"), "")
+	assert_eq(ProtoSliceMoves.act(view, "harden"), "", "the move id of a buff with no pick is its kind")
+	assert_eq(view.state.signature(), want)
+	assert_eq(ProtoSliceMoves.act(view, "amp_socket5"), "", "an arc's move names its first socket")
+	assert_eq(ProtoSliceRules.buff_sockets(cfg, view.state.buffs.back()), [5, 0], "the arc wraps clockwise")
+
+
+func test_the_five_keys_pick_the_five_cards() -> void:
+	view.set_fight("hard")
+	view.start(view.seed)
+	cfg = view.cfg
+	_set_board(BUFF_HAND)
+	for i in BUFF_HAND.size():
+		_key((KEY_1 + i) as Key)
+		assert_eq(view.selected, i, "key %d picks card %d" % [i + 1, i])
+		_key(KEY_ESCAPE)

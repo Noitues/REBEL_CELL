@@ -42,6 +42,26 @@ static func capture(view: ProtoSliceView, dir: String) -> void:
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	view.get_viewport().get_texture().get_image().save_png(dir + "/hover_install.png")
+	# PROTO2e: each buff card picked with the pointer on a socket (the area it would cover), when the fight has buffs.
+	for kind in ["amp", "extend", "harden"]:
+		if not _has_buffs(cfg) or int(cfg.deck_counts.get(kind, 0)) <= 0:
+			continue
+		var bs := ProtoSliceRules.fight_from_seed(cfg, FIRST_SEED + 1)
+		ProtoSliceRules.end_turn(bs, cfg)
+		bs.hand[0] = kind
+		bs.energy = cfg.energy_per_turn
+		for h in range(1, bs.hand.size()):
+			if not cfg.is_buff(String(bs.hand[h])):
+				ProtoSliceRules.install(bs, cfg, h, int(bs.enemies[0].sector))
+				break
+		view.state = bs
+		view.selected = 0
+		view._hover_pos = view.socket_pos(int(bs.enemies[0].sector))
+		view._refresh()
+		await view.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		view.get_viewport().get_texture().get_image().save_png(dir + "/hover_%s.png" % kind)
 	view.get_tree().quit(0)
 
 
@@ -56,9 +76,53 @@ static func board(cfg: ProtoSliceConfig, i: int) -> ProtoSliceState:
 			ProtoSliceRules.end_turn(s, cfg)
 		if s.outcome != "":
 			continue
-		_random_cards(s, cfg, rng, i % 3)
+		if _has_buffs(cfg):
+			_buff_turn(s, cfg, rng, i)
+		else:
+			_random_cards(s, cfg, rng, i % 3)
 		return s
 	return ProtoSliceRules.fight_from_seed(cfg, FIRST_SEED + i)
+
+
+static func _has_buffs(cfg: ProtoSliceConfig) -> bool:
+	for k in cfg.deck_counts:
+		if cfg.is_buff(String(k)) and int(cfg.deck_counts[k]) > 0:
+			return true
+	return false
+
+
+## A fight with buff cards (PROTO2e): on two boards of three a buff (AMP, EXTEND, HARDEN in turn) is played first, then
+## 1-2 slices go into its area; the third board has slices only (1-3), so every board shows this turn's slices.
+static func _buff_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: RandomNumberGenerator, i: int) -> void:
+	var n := 1 + i % 3
+	if i % 3 != 2:
+		n = 2 + i % 2
+		var want: String = ["amp", "extend", "harden"][(i / 3) % 3]
+		if not s.hand.has(want) and s.draw_pile.has(want):
+			# A hand that holds this buff (the same cards, one swapped with the deck).
+			s.draw_pile[s.draw_pile.find(want)] = s.hand[0]
+			s.hand[0] = want
+		if s.hand.has(want):
+			var start := rng.randi_range(0, cfg.sectors - 1)
+			ProtoSliceRules.install(s, cfg, s.hand.find(want), start)
+			n -= 1
+			var area := ProtoSliceRules.buff_sockets(cfg, s.buffs.back()) if not s.buffs.is_empty() else []
+			for k in n:
+				var slices: Array = []
+				for h in s.hand.size():
+					if not cfg.is_buff(String(s.hand[h])) and cfg.cost_of(String(s.hand[h])) <= s.energy:
+						slices.append(h)
+				if slices.is_empty() or area.is_empty():
+					break
+				var sock: int = area[rng.randi_range(0, area.size() - 1)]
+				ProtoSliceRules.install(s, cfg, int(slices[rng.randi_range(0, slices.size() - 1)]), sock)
+			return
+	for k in n:
+		var ps := ProtoSliceRules.legal_plays(s, cfg).filter(func(p): return not cfg.is_buff(String(p.kind)))
+		if ps.is_empty():
+			return
+		var p: Dictionary = ps[rng.randi_range(0, ps.size() - 1)]
+		ProtoSliceRules.install(s, cfg, int(p.hand_index), int(p.socket))
 
 
 static func _random_cards(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: RandomNumberGenerator, n: int) -> void:
@@ -80,13 +144,20 @@ static func _sorted_keys(d: Dictionary) -> Array:
 ## taken, slice destroyed, or player HP lost), the ghosts, the HP lost this END TURN (all from ProtoSliceRules.preview).
 static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 	var ev := ProtoSliceRules.preview(s, cfg)
+	var fxs := ProtoSliceRules.buff_effects(s, cfg)
 	var sockets: Array = []
 	for i in cfg.sectors:
 		var k: Dictionary = s.sockets[i]
+		var fx: Dictionary = fxs[i]
 		sockets.append({"socket": i, "kind": "EMPTY" if String(k.kind) == "" else String(k.kind).to_upper(), "hp": k.hp,
-				"life": int(k.get("life", 0))})
+				"life": int(k.get("life", 0)), "bonus_hp": int(fx.bonus) if String(k.kind) != "" else 0,
+				"amp": int(fx.amp) if String(k.kind) != "" else 1, "extend": int(fx.extend) if String(k.kind) != "" else 0})
+	var buffs: Array = []
+	for b in s.buffs:
+		buffs.append({"kind": String(b.kind).to_upper(), "sockets": ProtoSliceRules.buff_sockets(cfg, b)})
 	var guns: Array = []
 	var expires: Array = []
+	var pushed: Array = []
 	var hits: Array = []
 	var ghosts: Array = []
 	for e in ev:
@@ -99,6 +170,8 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 						String(e.kind).to_upper(), "slice_damage": e.damage, "destroys_slice": e.destroyed, "hp_cost": e.cost})
 			"expire":
 				expires.append(int(e.socket))
+			"push":
+				pushed.append(int(e.enemy))
 			"step":
 				ghosts.append({"drone": e.enemy, "from_outer_sector": e.from, "to_inner_sector": e.to})
 	var drones: Array = []
@@ -108,9 +181,9 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 	return {
 		"seed": s.seed, "turn": s.turn, "hp": s.hp,
 		"sector_note": "sector 0 is at the top, numbers run clockwise; socket n faces sector n",
-		"sockets": sockets, "drones": drones, "hand": s.hand, "energy": s.energy,
+		"sockets": sockets, "drones": drones, "hand": s.hand, "energy": s.energy, "buffs": buffs,
 		"actions_this_turn": s.undo_stack.size(),
-		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires,
+		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires, "pushed_drones": pushed,
 		"incoming_next_wave": ProtoSliceRules.incoming(s),
 		"next_kill_drones": _sorted_keys(ProtoSliceRules.next_kills(s, cfg)),
 		"hp_lost_this_end_turn": int(ev.back().hp_lost),

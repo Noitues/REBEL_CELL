@@ -68,6 +68,22 @@ const BASE_DRONE := "drone"
 ## Lever HOLD: true = the card of an installed slice stays with it (out of the deck) until the slice leaves its socket
 ## (destroyed, replaced or expired); then the card goes to the discard.
 @export var slice_holds_card: bool = false
+## Buff cards (PROTO2e): card kind -> the area it picks. N > 0: N adjacent sockets clockwise from the socket picked (an
+## arc; AMP 2 = a third of the tower, EXTEND 3 = half); 0: every socket (no pick); -1: no board target (it acts at
+## once, e.g. CHARGE, DRAW). A kind not listed here is a slice card.
+@export var buff_area: Dictionary = {"amp": 2, "extend": 3, "harden": 0, "mirror": 1, "charge": -1, "draw": -1}
+## AMP: a slice in its arc has its effect (a gun's damage, a blocker's HP) times `amp_mult`, plus `amp_plus`, this END
+## TURN. (x2 = mult 2 plus 0; "+1" = mult 1 plus 1.)
+@export var amp_mult: int = 2
+@export var amp_plus: int = 0
+## EXTEND: END TURNs of lifetime added to each slice in its arc (it persists; a slice with no lifetime is unchanged).
+@export var extend_life: int = 1
+## HARDEN: HP added to each slice in its area for this END TURN (taken first by the hits, gone after).
+@export var harden_hp: int = 1
+## CHARGE (candidate): energy gained when played.
+@export var charge_energy: int = 1
+## DRAW (candidate): cards drawn when played.
+@export var draw_cards: int = 2
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).
 @export var distinct_landing_sectors: bool = true
 ## The fight is lost when it is still going after this many turns (0 = no limit). Only matters when drones stay.
@@ -86,6 +102,16 @@ func cost_of(kind: String) -> int:
 ## The HP a freshly installed slice of card `kind` has.
 func hp_of(kind: String) -> int:
 	return int(slice_hp.get(kind, 1))
+
+
+## True when card `kind` is a buff (it changes slices or the hand; it installs nothing).
+func is_buff(kind: String) -> bool:
+	return buff_area.has(kind)
+
+
+## The area of buff `kind` (see buff_area; 0 for a slice card).
+func area_of(kind: String) -> int:
+	return int(buff_area.get(kind, 0))
 
 
 ## The END TURNs a freshly installed slice of card `kind` lasts (0 = until destroyed or replaced).
