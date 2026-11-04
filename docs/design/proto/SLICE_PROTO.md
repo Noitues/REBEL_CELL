@@ -8,11 +8,12 @@ type's lifetime and HP, the number of each card in the deck, energy, hand size, 
 
 A separate prototype from P1 (`tools/proto_combat`, `COMBAT_PROTO.md`); the designer playtests both. Launch:
 `godot --path . res://tools/proto_slice/proto_slice.tscn` (after `--`: `--seed=N`, `--no-words`,
-`--fight=easy|hard|hard_guns|hard_shields|hard_tempo`).
-**Fights** (PROTO2d, PROTO2f): every number of fight 1 lives in `tools/proto_slice/fight_easy.tres`, of fight 2 in
-`fight_hard.tres`, and of the three themed fight-2 decks (PROTO2f: the same enemies, another deck) in
-`fight_hard_guns.tres`, `fight_hard_shields.tres`, `fight_hard_tempo.tres`; the **Fight** button under the seed cycles
-them on the same seed. The solver log is
+`--fight=easy|hard`, `--deck=main|guns|shields|tempo`; the old `--fight=hard_guns` etc. still work).
+**Fights** (PROTO2d, PROTO2f, PROTO2g): every number of fight 1 lives in `tools/proto_slice/fight_easy.tres`; fight 2
+has **four decks** (PROTO2g, designer: "make each themed deck an option to choose"), the same enemies with another
+deck and its own HP: `main` (`fight_hard.tres`), `guns`, `shields`, `tempo` (`fight_hard_guns.tres`, ...). The
+**Fight** button under the seed switches fight 1 / fight 2; the **Deck** button under it cycles fight 2's decks and
+shows the deck's HP ("Deck: guns, 50 HP"; on fight 1 it goes to fight 2), both on the same seed. The solver log is
 `SLICE_PROTO_TUNING.md`. **Fight 1** is the **first, easy fight for a new operator**: a beginner wins it comfortably,
 good play visibly loses less. **Fight 2** (below) is the harder one, where most turns are a trade.
 

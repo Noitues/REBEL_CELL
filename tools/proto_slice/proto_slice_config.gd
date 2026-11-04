@@ -5,14 +5,22 @@ extends Resource
 ## (FIGHTS: fight_easy.tres = fight 1, fight_hard.tres = fight 2); tune between playtests by editing them; the solver log
 ## is docs/design/proto/SLICE_PROTO_TUNING.md.
 
-## The fights the prototype offers, by name (the view's --fight=NAME and its fight button, the solver's --fight=NAME).
-## PROTO2f: three themed fight-2 decks (same enemy side as fight 2, another deck) so the designer can feel them.
+## The configs the prototype offers, by name (the view's --fight=NAME, the solver's --fight=NAME). PROTO2f: three themed
+## fight-2 decks (same enemy side as fight 2, another deck); PROTO2g: they are fight 2's deck choice (DECKS), and their
+## old names stay as aliases.
 const FIGHTS := {"easy": "res://tools/proto_slice/fight_easy.tres", "hard": "res://tools/proto_slice/fight_hard.tres",
 		"hard_guns": "res://tools/proto_slice/fight_hard_guns.tres",
 		"hard_shields": "res://tools/proto_slice/fight_hard_shields.tres",
 		"hard_tempo": "res://tools/proto_slice/fight_hard_tempo.tres"}
-## The fight order of the view's fight button.
-const FIGHT_ORDER: Array[String] = ["easy", "hard", "hard_guns", "hard_shields", "hard_tempo"]
+## The fight order of the view's fight button (PROTO2g: fight 1 and fight 2; fight 2's deck is picked apart).
+const FIGHT_ORDER: Array[String] = ["easy", "hard"]
+## Fight 2's decks (PROTO2g, designer: "make each themed deck an option to choose"): deck name -> its config in FIGHTS
+## (each deck keeps its own start HP). The view's deck button, --deck=NAME, the play harness and the solver use them.
+const DECKS := {"main": "hard", "guns": "hard_guns", "shields": "hard_shields", "tempo": "hard_tempo"}
+## The deck button's cycle order.
+const DECK_ORDER: Array[String] = ["main", "guns", "shields", "tempo"]
+## The deck fight 2 starts with.
+const DEFAULT_DECK := "main"
 ## The fight played when none is named.
 const DEFAULT_FIGHT := "easy"
 ## The base drone kind (its HP and hit are drone_hp / drone_hit).
@@ -92,6 +100,22 @@ const BASE_DRONE := "drone"
 ## the hand, a buff drawn while the hand has no buff room left (hand_size - min_slice_cards buffs) goes to the discard
 ## and the next card is drawn instead. 0 = off. A DRAW card's draws are not floored.
 @export var min_slice_cards: int = 0
+## DECOY (PROTO2g, designer): true = a DECOY absorbs every hit on its socket this END TURN (its HP never drops) and goes
+## after the hits, whatever its lifetime: an infinite shield for one turn. False = a plain slice of slice_hp HP.
+@export var decoy_absorbs_all: bool = false
+## Deck consistency move (PROTO2g; replaces the hand floor): "" = none; "swap" = discard a card from hand and draw one
+## (costs swap_cost energy; swaps_per_turn a turn, 0 = no limit); "redraw" = discard the hand and draw as many cards
+## (redraws_per_fight a fight); "keep" = mark up to keep_cards cards in hand to stay for next turn (the next hand draws up
+## to hand_size around them).
+@export var consistency: String = ""
+## Opening hand (PROTO2g tester: an all-SHIELD first hand, every drone still OUTER, had no useful play): the first hand
+## of a fight holds at least this many GUN cards when the deck has them (the last other card in hand trades places with
+## the next GUN in the deck). Only the first hand; 0 = off.
+@export var opening_guns: int = 0
+@export var swap_cost: int = 0
+@export var swaps_per_turn: int = 1
+@export var redraws_per_fight: int = 1
+@export var keep_cards: int = 1
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).
 @export var distinct_landing_sectors: bool = true
 ## The fight is lost when it is still going after this many turns (0 = no limit). Only matters when drones stay.
@@ -144,3 +168,16 @@ func drone_hit_of(kind: String) -> int:
 ## The config of fight `name` (FIGHTS; an unknown name gives the default fight), as loaded (read-only).
 static func load_fight(name: String) -> ProtoSliceConfig:
 	return load(String(FIGHTS.get(name, FIGHTS[DEFAULT_FIGHT]))) as ProtoSliceConfig
+
+
+## The FIGHTS name of fight 2 with deck `deck` (DECKS; an unknown deck gives the main deck).
+static func deck_fight(deck: String) -> String:
+	return String(DECKS.get(deck, DECKS[DEFAULT_DECK]))
+
+
+## The deck name of FIGHTS name `name` ("" when it is not a fight-2 deck, e.g. fight 1).
+static func deck_of(name: String) -> String:
+	for d in DECK_ORDER:
+		if String(DECKS[d]) == name:
+			return d
+	return ""

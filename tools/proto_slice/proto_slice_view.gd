@@ -39,8 +39,15 @@ const RESTART_RECT := Rect2(1092, 74, 168, 44)
 const NEWSEED_RECT := Rect2(1092, 128, 168, 44)
 ## The fight button (switches fight 1 / fight 2, same seed), under the seed number.
 const FIGHT_RECT := Rect2(1092, 206, 168, 44)
-const FIGHT_TEXT := {"easy": "Fight 1 (easy)", "hard": "Fight 2 (hard)", "hard_guns": "Fight 2 guns",
-		"hard_shields": "Fight 2 shields", "hard_tempo": "Fight 2 tempo"}
+const FIGHT_TEXT := {"easy": "Fight 1 (easy)", "hard": "Fight 2 (hard)"}
+## PROTO2g: the deck button (cycles fight 2's decks, same seed; on fight 1 it goes to fight 2), beside the fight button.
+const DECKPICK_RECT := Rect2(1092, 258, 168, 44)
+## PROTO2g: the consistency move's spot (SWAP / KEEP: drop a card here, or pick one and click; REDRAW: click), above
+## END TURN; key S.
+const CONS_RECT := Rect2(1092, 512, 168, 76)
+const CONS_TEXT := {"swap": "Swap (S)", "keep": "Keep (S)", "redraw": "Redraw (S)"}
+## The keep mark's color (a kept card's tab, the spot's edge).
+const C_KEEP := Color("50f0d0")
 ## Names of the drone kinds (tooltips).
 const DRONE_TEXT := {"drone": "Drone", "heavy": "Heavy drone"}
 ## Pointer travel before a press on a card becomes a drag (px).
@@ -84,7 +91,7 @@ const CARD_TEXT := {
 	"shield": ["SHIELD", "Takes drone hits for you. Survives 1 hit, destroyed by the 2nd"],
 	"sweep": ["SWEEP", "Shoots all drones in the two sectors beside it (not its own)"],
 	"repel": ["REPEL", "Delays INNER drones in its sector 1 turn. No damage"],
-	"decoy": ["DECOY", "A free plug: takes one hit, then breaks"],
+	"decoy": ["DECOY", "Absorbs every hit on its socket this END TURN, then goes"],
 	"amp": ["AMP", "2 sockets side by side: x2 gun damage, shield HP"],
 	"extend": ["EXTEND", "3 sockets side by side (half the tower): their slices last 1 more END TURN"],
 	"harden": ["HARDEN", "Every slice gets +1 HP this END TURN"],
@@ -98,8 +105,10 @@ const DECK_RECT := Rect2(100, 674, 120, 40)
 var cfg: ProtoSliceConfig
 var state: ProtoSliceState
 var seed: int = DEFAULT_SEED
-## The fight being played (a ProtoSliceConfig.FIGHTS name; --fight=NAME, the fight button switches).
+## The fight being played ("easy" = fight 1, "hard" = fight 2; --fight=NAME, the fight button switches).
 var fight: String = ProtoSliceConfig.DEFAULT_FIGHT
+## Fight 2's deck (ProtoSliceConfig.DECK_ORDER; --deck=NAME, the deck button cycles). Fight 1 has its own deck.
+var deck: String = ProtoSliceConfig.DEFAULT_DECK
 var no_words: bool = false
 ## The selected hand index (-1 = none).
 var selected: int = -1
@@ -107,6 +116,9 @@ var selected: int = -1
 var preview: Array = []
 ## HP lost by the last END TURN (shown beside HP until the next card).
 var last_lost: int = -1
+## Drones a REPEL pushed back to OUTER at the last END TURN (id -> true): drawn with a purple ring and a "back" chevron
+## until they step in again.
+var pushed: Dictionary = {}
 var _hover_pos := Vector2(-1, -1)
 ## {kind: "card", hand, start, moved} while a card is pressed or dragged, else {}.
 var _drag: Dictionary = {}
@@ -142,6 +154,9 @@ func _ready() -> void:
 			no_words = true
 		elif s.begins_with("--fight="):
 			fight = s.trim_prefix("--fight=")
+		elif s.begins_with("--deck="):
+			deck = s.trim_prefix("--deck=")
+			fight = "hard"
 		elif s.begins_with("--seed="):
 			seed = int(s.trim_prefix("--seed="))
 		elif s.begins_with("--shots="):
@@ -157,17 +172,49 @@ func _ready() -> void:
 		ProtoSliceShots.capture.call_deferred(self, shots)
 
 
-## Picks fight `name` (ProtoSliceConfig.FIGHTS; an unknown name picks the default) and loads its config. Call start()
-## after it.
+## Picks fight `name` ("easy" / "hard"; a themed deck's old name, e.g. "hard_guns", is fight 2 with that deck; an unknown
+## name picks the default) and loads its config. Call start() after it.
 func set_fight(name: String) -> void:
-	fight = name if ProtoSliceConfig.FIGHTS.has(name) else ProtoSliceConfig.DEFAULT_FIGHT
-	cfg = ProtoSliceConfig.load_fight(fight)
+	var d := ProtoSliceConfig.deck_of(name)
+	if d != "" and name != "hard":
+		deck = d
+		name = "hard"
+	fight = name if ProtoSliceConfig.FIGHT_ORDER.has(name) else ProtoSliceConfig.DEFAULT_FIGHT
+	if not ProtoSliceConfig.DECKS.has(deck):
+		deck = ProtoSliceConfig.DEFAULT_DECK
+	cfg = ProtoSliceConfig.load_fight(config_name())
+
+
+## Picks fight 2's deck `name` (ProtoSliceConfig.DECKS; an unknown name picks the main deck) and fight 2 with it. Call
+## start() after it.
+func set_deck(name: String) -> void:
+	deck = name if ProtoSliceConfig.DECKS.has(name) else ProtoSliceConfig.DEFAULT_DECK
+	set_fight("hard")
+
+
+## The ProtoSliceConfig.FIGHTS name played now (fight 1, or fight 2 with its deck).
+func config_name() -> String:
+	return ProtoSliceConfig.deck_fight(deck) if fight == "hard" else fight
 
 
 ## The fight after the current one in ProtoSliceConfig.FIGHT_ORDER (the fight button's target).
 func next_fight() -> String:
 	var order := ProtoSliceConfig.FIGHT_ORDER
 	return order[(order.find(fight) + 1) % order.size()]
+
+
+## The deck after the current one in ProtoSliceConfig.DECK_ORDER (the deck button's target; on fight 1 the button goes
+## to fight 2 with the deck shown).
+func next_deck() -> String:
+	if fight != "hard":
+		return deck
+	var order := ProtoSliceConfig.DECK_ORDER
+	return order[(order.find(deck) + 1) % order.size()]
+
+
+## The words of the deck button: the deck and its start HP.
+func deck_text(name: String) -> String:
+	return "Deck: %s, %d HP" % [name, ProtoSliceConfig.load_fight(ProtoSliceConfig.deck_fight(name)).start_hp]
 
 
 ## Starts the fight of `seed_value` (Restart = the same seed again).
@@ -177,6 +224,7 @@ func start(seed_value: int) -> void:
 	selected = -1
 	_drag = {}
 	last_lost = -1
+	pushed = {}
 	_note = ""
 	_refresh()
 
@@ -190,7 +238,9 @@ func _refresh() -> void:
 
 # ------------------------------------------------------------------------------------------------ the one input path
 ## Does one action and returns "" or why it did nothing. {do: "select", hand} / {do: "cancel"} /
-## {do: "install", hand, socket} / {do: "end"} / {do: "skip"} / {do: "undo"} / {do: "restart"} / {do: "new_seed"}.
+## {do: "install", hand, socket} / {do: "end"} / {do: "skip"} / {do: "undo"} / {do: "restart"} / {do: "new_seed"} /
+## {do: "fight", name?} / {do: "deck", name?} / {do: "cons", hand} (PROTO2g: the fight's consistency move on hand card
+## `hand`: swap or keep it; a redraw takes no card).
 func act(a: Dictionary) -> String:
 	var why := ""
 	match String(a.get("do", "")):
@@ -200,8 +250,19 @@ func act(a: Dictionary) -> String:
 				selected = -1
 			else:
 				why = ProtoSliceRules.why_not(state, cfg, i)
+				# A card you can't afford may still be picked to swap or keep it (PROTO2g).
+				if why != "" and can_cons_card(i):
+					why = ""
 				if why == "":
 					selected = i
+		"cons":
+			why = _do_cons(int(a.get("hand", selected)))
+			if why == "":
+				selected = -1
+				last_lost = -1
+		"deck":
+			set_deck(String(a.get("name", next_deck())))
+			start(seed)
 		"cancel":
 			selected = -1
 			_drag = {}
@@ -218,6 +279,11 @@ func act(a: Dictionary) -> String:
 				var phases: Array = []
 				var ev := ProtoSliceRules.end_turn(state, cfg, phases)
 				last_lost = int(ev.back().hp_lost)
+				# PROTO2g (tester: a pushed drone "disappears for a turn"): remember who REPEL pushed back, to mark them.
+				pushed = {}
+				for e in ev:
+					if e.type == "push":
+						pushed[int(e.enemy)] = true
 				selected = -1
 				_start_playback(before, phases, ev)
 		"skip":
@@ -241,6 +307,28 @@ func act(a: Dictionary) -> String:
 	_refresh()
 	acted.emit(a)
 	return why
+
+
+## True when hand card `i` may take the fight's consistency move now (a swap or a keep).
+func can_cons_card(i: int) -> bool:
+	return (cfg.consistency == "swap" or cfg.consistency == "keep") and ProtoSliceRules.why_not_consistency(state, cfg,
+			i) == ""
+
+
+## The consistency move on hand card `hand` (a redraw ignores it). "" or why not.
+func _do_cons(hand: int) -> String:
+	match cfg.consistency:
+		"swap":
+			if hand < 0:
+				return "Pick a card to swap (or drop it here)"
+			return ProtoSliceRules.swap(state, cfg, hand)
+		"keep":
+			if hand < 0:
+				return "Pick a card to keep (or drop it here)"
+			return ProtoSliceRules.toggle_keep(state, cfg, hand)
+		"redraw":
+			return ProtoSliceRules.redraw(state, cfg)
+	return "No such move in this fight"
 
 
 # ------------------------------------------------------------------------------------------------ playback
@@ -332,6 +420,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			act({"do": "restart"})
 		KEY_ESCAPE:
 			act({"do": "cancel"})
+		KEY_S:
+			if cfg.consistency == "":
+				return
+			act({"do": "cons", "hand": selected})
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -352,7 +444,7 @@ func _on_motion(pos: Vector2) -> void:
 	if not _drag.moved and pos.distance_to(_drag.start) >= DRAG_START_PX:
 		_drag.moved = true
 		var why := ProtoSliceRules.why_not(state, cfg, int(_drag.hand))
-		if why != "":
+		if why != "" and not can_cons_card(int(_drag.hand)):
 			_note = why
 			_drag = {}
 			return
@@ -369,7 +461,10 @@ func _on_release(pos: Vector2) -> void:
 		return
 	var sock := _socket_at(pos)
 	var kind: String = state.hand[int(d.hand)] if int(d.hand) < state.hand.size() else ""
-	if sock < 0 and String(hit(pos).get("kind", "")) == "core" and cfg.is_buff(kind) and cfg.area_of(kind) <= 0:
+	if String(hit(pos).get("kind", "")) == "cons":
+		# PROTO2g: a card dropped on the swap / keep spot.
+		act({"do": "cons", "hand": int(d.hand)})
+	elif sock < 0 and String(hit(pos).get("kind", "")) == "core" and cfg.is_buff(kind) and cfg.area_of(kind) <= 0:
 		act({"do": "install", "hand": int(d.hand), "socket": -1})
 	elif sock < 0:
 		act({"do": "cancel"})
@@ -390,6 +485,10 @@ func _click(h: Dictionary) -> void:
 			act({"do": "new_seed"})
 		"fight":
 			act({"do": "fight"})
+		"deck_pick":
+			act({"do": "deck"})
+		"cons":
+			act({"do": "cons", "hand": selected})
 		"socket":
 			if selected >= 0:
 				act({"do": "install", "hand": selected, "socket": int(h.socket)})
@@ -500,6 +599,10 @@ func hit(pos: Vector2) -> Dictionary:
 		return {"kind": "new_seed"}
 	if FIGHT_RECT.has_point(pos):
 		return {"kind": "fight"}
+	if DECKPICK_RECT.has_point(pos):
+		return {"kind": "deck_pick"}
+	if cfg.consistency != "" and CONS_RECT.has_point(pos):
+		return {"kind": "cons"}
 	if DECK_RECT.has_point(pos):
 		return {"kind": "deck"}
 	for i in state.hand.size():
@@ -566,7 +669,9 @@ func card_words(kind: String) -> Array:
 		"extend":
 			body = "%d sockets side by side: slices last +%d END TURN" % [cfg.area_of(kind), cfg.extend_life]
 		"harden":
-			body = "%s +%d HP this END TURN" % ["Every slice" if cfg.area_of(kind) == 0
+			# PROTO2g (tester): the extra HP is taken first by this END TURN's hits, so a slice EXTEND keeps still has
+			# its own HP next turn; the words say so.
+			body = "%s +%d HP this END TURN. Hits take it first" % ["Every slice" if cfg.area_of(kind) == 0
 					else "%d sockets side by side: slices" % cfg.area_of(kind), cfg.harden_hp]
 		"charge":
 			body = "+%d energy now" % cfg.charge_energy
@@ -790,6 +895,11 @@ func _draw_tower() -> void:
 			var bonus_after := maxi(bonus - took, 0)
 			var after := maxi(int(slot.hp) - maxi(took - bonus, 0), 0)
 			var n := full + bonus
+			# PROTO2g DECOY: an infinity sign instead of HP (it absorbs every hit), and the expiry mark (it goes).
+			if ProtoSliceRules.absorbs_all(cfg, kind):
+				_infinity(CENTER + Vector2.from_angle(mid) * (R_TOWER - 22), C_TEXT)
+				_draw_life(sock, {"kind": kind, "life": 1}, mid, 1)
+				n = 0
 			var step := 11.0 if n <= 4 else 8.5
 			for i in n:
 				var pa := mid + deg_to_rad(step) * (i - (n - 1) / 2.0)
@@ -804,7 +914,8 @@ func _draw_tower() -> void:
 					draw_circle(pp, PIP_R, col)
 				else:
 					draw_arc(pp, PIP_R, 0, TAU, 16, col, 1.5)
-			_draw_life(sock, slot, mid, after + bonus_after, int(fx.get("extend", 0)))
+			if not ProtoSliceRules.absorbs_all(cfg, kind):
+				_draw_life(sock, slot, mid, after + bonus_after, int(fx.get("extend", 0)))
 			if int(fx.get("amps", 0)) > 0:
 				_amp_badge(sock, fx)
 		if lit:
@@ -940,11 +1051,17 @@ func _draw_enemies() -> void:
 		else:
 			draw_circle(p, ENEMY_R, C_DRONE)
 			draw_arc(p, ENEMY_R, 0, TAU, 32, C_DRONE.lightened(0.4), 2.0)
-		var mx := cfg.drone_hp_of(kind)
-		for i in mx:
-			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - (12 if armored else 7))
-			draw_circle(px, 3.5, C_TEXT if i < int(e.hp) else C_DIM.darkened(0.3))
+		# PROTO2g (tester: "the white dots above each drone were unclear"): the HP pips are gone; the number in the
+		# body is its HP, the hexagon marks a heavy drone, and the tooltip gives HP / max.
 		_num(str(int(e.hp)), p + Vector2(0, 6), 18, C_TEXT)
+		# PROTO2g: pushed back by REPEL last END TURN: a purple ring and an outward chevron on its outer side (it steps
+		# in again at this END TURN).
+		if pushed.has(id) and int(e.ring) == ProtoSliceState.OUTER:
+			draw_arc(p, ENEMY_R + 4, 0, TAU, 32, C_REPEL, 3.0)
+			var o := (p - CENTER).normalized()
+			var cc := p + o * (ENEMY_R + 12)
+			draw_line(cc - o * 7 + o.orthogonal() * 8, cc, C_REPEL, 3.0)
+			draw_line(cc - o * 7 - o.orthogonal() * 8, cc, C_REPEL, 3.0)
 		_word(ProtoSliceRules.drone_label(int(e.id)), p + Vector2(0, ENEMY_R + 14), 14, C_SHOT)
 
 
@@ -1099,6 +1216,11 @@ func _draw_preview_badges() -> void:
 					draw_circle(lab, 13, C_BG)
 					draw_arc(lab, 13, 0, TAU, 20, C_HIT, 2.0)
 					_num("-%d" % int(ev.cost), lab + Vector2(0, 6), 16, C_HIT)
+				elif bool(ev.get("absorbed", false)):
+					# PROTO2g DECOY: the hit is absorbed (no HP taken): an infinity sign in the box.
+					draw_rect(Rect2(lab - Vector2(15, 11), Vector2(30, 22)), C_BG)
+					draw_rect(Rect2(lab - Vector2(15, 11), Vector2(30, 22)), C_BLOCK, false, 2.0)
+					_infinity(lab, C_BLOCK, 0.8)
 				else:
 					draw_rect(Rect2(lab - Vector2(13, 11), Vector2(26, 22)), C_BG)
 					draw_rect(Rect2(lab - Vector2(13, 11), Vector2(26, 22)), C_BLOCK, false, 2.0)
@@ -1158,8 +1280,70 @@ func _draw_hud() -> void:
 		_end_glyph(END_RECT.get_center())
 	_word("seed %d" % seed, Vector2(1176, 196), 13, C_DIM)
 	_button(FIGHT_RECT, String(FIGHT_TEXT.get(fight, fight)), true)
+	_button(DECKPICK_RECT, deck_text(deck) if fight == "hard" else "Deck: fight 2 ...", fight == "hard")
+	_draw_cons_spot()
 	if _note != "":
 		_word(_note, Vector2(640, CARD_TOP - 14), 15, Color("ffb070"))
+
+
+## PROTO2g: the consistency move's spot above END TURN: its name and key, what is left (a dot per use), and a glyph that
+## reads with no words (two arrows chasing round = swap / redraw; a tab = keep). Lit while a card is picked or dragged
+## and the move is open for it.
+func _draw_cons_spot() -> void:
+	if cfg.consistency == "":
+		return
+	var open := ProtoSliceRules.why_not_consistency(state, cfg, -1) == ""
+	var card := _active_card()
+	var lit := open and (cfg.consistency == "redraw" or (card >= 0 and can_cons_card(card)))
+	var col := C_KEEP if lit else (C_TEXT if open else C_DIM)
+	draw_rect(CONS_RECT, C_CARD)
+	draw_rect(CONS_RECT, col, false, 3.0 if lit else 2.0)
+	var c := CONS_RECT.position + Vector2(30, CONS_RECT.size.y / 2.0)
+	if cfg.consistency == "keep":
+		_keep_tab(c + Vector2(-8, -16), col)
+	else:
+		# Two arrows round a circle: a card out, a card in.
+		for half in [0.0, PI]:
+			draw_arc(c, 13, half + 0.35, half + PI - 0.35, 10, col, 3.0)
+			var tip := c + Vector2.from_angle(half + PI - 0.35) * 13
+			_arrow_head(tip, Vector2.from_angle(half + PI - 0.35).orthogonal(), 8, col)
+	_word(String(CONS_TEXT.get(cfg.consistency, "")), CONS_RECT.position + Vector2(104, 30), 17, col)
+	# Uses left this turn (swap) or this fight (redraw): one dot each; cost as the energy number when it has one.
+	var total := 0
+	var used := 0
+	match cfg.consistency:
+		"swap":
+			total = cfg.swaps_per_turn
+			used = state.swaps
+		"redraw":
+			total = cfg.redraws_per_fight
+			used = state.redraws
+		"keep":
+			total = cfg.keep_cards
+			used = state.keep.size()
+	for i in total:
+		var p := CONS_RECT.position + Vector2(76 + i * 16, 54)
+		if i < total - used:
+			draw_circle(p, 5, col)
+		else:
+			draw_arc(p, 5, 0, TAU, 12, C_DIM, 1.5)
+	if cfg.consistency == "swap" and cfg.swap_cost > 0:
+		draw_circle(CONS_RECT.position + Vector2(150, 54), 9, Color("ffe066"))
+		_num(str(cfg.swap_cost), CONS_RECT.position + Vector2(150, 59), 13, C_BG)
+
+
+## The keep mark: a small tab (a bookmark) at `p` (its top left).
+func _keep_tab(p: Vector2, col: Color) -> void:
+	var pts := PackedVector2Array([p, p + Vector2(16, 0), p + Vector2(16, 30), p + Vector2(8, 22), p + Vector2(0, 30)])
+	draw_colored_polygon(pts, col)
+
+
+## PROTO2g DECOY: its "absorbs every hit" mark, an infinity sign (two loops) centered on `c`, `k` its scale.
+func _infinity(c: Vector2, col: Color, k: float = 1.0) -> void:
+	for side in [-1.0, 1.0]:
+		draw_arc(c + Vector2(side * 6.0 * k, 0), 5.5 * k, 0, TAU, 16, Color.BLACK, 4.0)
+	for side in [-1.0, 1.0]:
+		draw_arc(c + Vector2(side * 6.0 * k, 0), 5.5 * k, 0, TAU, 16, col, 2.5)
 
 
 func _end_glyph(c: Vector2) -> void:
@@ -1168,6 +1352,7 @@ func _end_glyph(c: Vector2) -> void:
 
 
 func _draw_cards() -> void:
+	var kept := ProtoSliceRules.kept_cards(state)
 	for i in state.hand.size():
 		var r := card_rect(i)
 		var kind: String = state.hand[i]
@@ -1189,6 +1374,11 @@ func _draw_cards() -> void:
 		_num(str(i + 1), r.position + Vector2(r.size.x - 14, 22), 13, C_DIM)
 		_word_wrapped(card_words(kind)[1], Rect2(r.position + Vector2(8, 94), Vector2(r.size.x - 16, 44)), 12,
 				C_DIM if not ok else C_TEXT)
+		# PROTO2g KEEP: a kept card wears the keep tab on its top edge (it stays in hand at END TURN).
+		if kept.has(kind):
+			kept.erase(kind)
+			draw_rect(r, C_KEEP, false, 3.0)
+			_keep_tab(r.position + Vector2(r.size.x - 44, -6), C_KEEP)
 
 
 ## A card's picture: a small wedge like the slice it installs, with its HP pips (digits-free, so it reads with no words).
@@ -1211,6 +1401,10 @@ func _card_icon(kind: String, c: Vector2, ok: bool) -> void:
 			draw_line(c + Vector2(12, -4), c + Vector2(0, -16), col.lightened(0.4), 5.0)
 		_:
 			draw_arc(c + Vector2(0, 22), 28, -PI * 0.72, -PI * 0.28, 12, col.lightened(0.45), 6.0)
+	# PROTO2g DECOY: no HP, an infinity sign (it absorbs every hit this END TURN).
+	if ProtoSliceRules.absorbs_all(cfg, kind):
+		_infinity(c + Vector2(0, 6), C_TEXT if ok else C_DIM, 1.2)
+		return
 	# The slice's HP as the same white pips the tower draws on an installed slice (on the slice art, not a cost).
 	var full := cfg.hp_of(kind)
 	for i in full:
@@ -1295,8 +1489,21 @@ func tooltip_at(pos: Vector2) -> String:
 		"card":
 			var kind: String = state.hand[int(h.hand)]
 			var why := ProtoSliceRules.why_not(state, cfg, int(h.hand))
-			return "%s card, %d energy: %s%s" % [card_words(kind)[0], cfg.cost_of(kind), card_words(kind)[1],
-					("  (%s)" % why) if why != "" else ""]
+			var kept := ProtoSliceRules.kept_cards(state).has(kind)
+			# PROTO2g (tester): nothing said an AMP'd GUN kills an OUTER drone before it steps in.
+			var hint := ""
+			if kind == "amp":
+				hint = "  | a GUN under AMP shoots %d: a %d HP drone on OUTER dies before it steps in" % [
+						cfg.gun_damage * cfg.amp_mult + cfg.amp_plus, cfg.drone_hp]
+			return "%s card, %d energy: %s%s%s%s" % [card_words(kind)[0], cfg.cost_of(kind), card_words(kind)[1],
+					("  (%s)" % why) if why != "" else "", "  | kept: it stays in hand at END TURN" if kept else "", hint]
+		"deck_pick":
+			if fight != "hard":
+				return "Fight 2's deck: click to play fight 2 with the %s deck (same seed)" % deck
+			return "Fight 2 with the %s deck (%d HP); click for the %s deck (same seed)" % [deck, cfg.start_hp,
+					next_deck()]
+		"cons":
+			return cons_text()
 		"incoming":
 			var d: Dictionary = ProtoSliceRules.incoming(state)[int(h.get("index", 0))]
 			var k := String(d.get("kind", ProtoSliceConfig.BASE_DRONE))
@@ -1336,6 +1543,29 @@ func tooltip_at(pos: Vector2) -> String:
 	return ""
 
 
+## The consistency spot's words: what the move does, its cost and what is left (PROTO2g).
+func cons_text() -> String:
+	var why := ProtoSliceRules.why_not_consistency(state, cfg, -1)
+	var t := ""
+	match cfg.consistency:
+		"swap":
+			t = "SWAP: drop a card here (or pick it and click here, or S) to discard it and draw one. %s, %s" % [
+					"Free" if cfg.swap_cost == 0 else "%d energy" % cfg.swap_cost,
+					"no limit" if cfg.swaps_per_turn == 0 else ("once a turn" if cfg.swaps_per_turn == 1
+					else "%d a turn" % cfg.swaps_per_turn)]
+		"redraw":
+			t = "REDRAW: click (or S) to discard your hand and draw as many cards. %d a fight (%d left)" % [
+					cfg.redraws_per_fight, maxi(cfg.redraws_per_fight - state.redraws, 0)]
+		"keep":
+			t = "KEEP: drop a card here (or pick it and click here, or S): it stays in hand for next turn. Up to %d" % \
+					cfg.keep_cards
+	if why != "":
+		t += "  (%s)" % why
+	if cfg.consistency != "keep":
+		t += ". A draw can't be undone"
+	return t
+
+
 func _enemy_text(id: int) -> String:
 	var e := state.enemy(id)
 	var kind := ProtoSliceRules.drone_kind(e)
@@ -1343,7 +1573,9 @@ func _enemy_text(id: int) -> String:
 			ProtoSliceRules.drone_label(id), int(e.hp), cfg.drone_hp_of(kind)]]
 	if cfg.drone_hit_of(kind) != 1:
 		parts.append("hits for %d" % cfg.drone_hit_of(kind))
-	if int(e.ring) == ProtoSliceState.OUTER:
+	if int(e.ring) == ProtoSliceState.OUTER and pushed.has(id):
+		parts.append("pushed back to OUTER by REPEL; steps in again at this END TURN")
+	elif int(e.ring) == ProtoSliceState.OUTER:
 		parts.append("OUTER, steps in to sector %d" % posmod(int(e.sector) + int(e.step), cfg.sectors))
 	else:
 		parts.append("INNER, hits socket %d this END TURN" % int(e.sector))
@@ -1354,6 +1586,8 @@ func _enemy_text(id: int) -> String:
 			var spent := "" if bool(ev.stays) else "; the drone is spent by its hit"
 			if String(ev.kind) == "":
 				parts.append("empty socket: costs you %d HP%s" % [int(ev.cost), spent])
+			elif bool(ev.get("absorbed", false)):
+				parts.append("the DECOY absorbs it (no HP lost)%s" % spent)
 			else:
 				parts.append("%s %d->%d HP%s%s" % [card_words(String(ev.kind))[0], int(ev.slice_hp),
 						maxi(int(ev.slice_hp) - int(ev.damage), 0), ", destroyed" if bool(ev.destroyed) else "", spent])
@@ -1378,6 +1612,8 @@ func _socket_text(sock: int) -> String:
 	elif kind == "sweep":
 		t = "Socket %d, SWEEP %d/%d HP: fires %d at every drone in sectors %d and %d" % [sock, int(slot.hp),
 				cfg.hp_of(kind), dmg, posmod(sock - 1, cfg.sectors), posmod(sock + 1, cfg.sectors)]
+	elif ProtoSliceRules.absorbs_all(cfg, kind):
+		t = "Socket %d, DECOY: absorbs every drone hit on this socket this END TURN, then goes" % sock
 	elif kind == "repel":
 		t = "Socket %d, REPEL %d/%d HP: pushes INNER drones in sector %d back to OUTER; they hit 1 turn later (no damage)" % [sock, int(slot.hp),
 				cfg.hp_of(kind), sock]

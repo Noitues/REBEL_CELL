@@ -2,7 +2,8 @@ extends SceneTree
 ## Puzzle check of slice prototype P2 (brief P_PROTO2 targets). Headless:
 ##   godot --headless --path . -s res://tools/proto_slice/proto_slice_solver.gd -- --seeds=200 --beam=6 --out=<file.json>
 ##       (--beam=0: a fast screen, GREEDY / RANDOM only; BEST and the line counts are skipped)
-##       [--set=drone_hp=3 --set=deck.gun=5 --set=drone_consumed=0 ...]  (overrides on a copy of the config)
+##       [--fight=NAME | --deck=main|guns|shields|tempo]  (the config; --deck = fight 2 with that deck, PROTO2g)
+##       [--set=drone_hp=3 --set=deck.gun=5 --set=drone_consumed=0 --set=consistency=swap ...]  (overrides on a copy)
 ##       [--first=N]  (seeds 1000+N.. ; to split one set of seeds over several processes)
 ##       [--trace=<seed>]  (prints BEST's whole fight for one seed)
 ## Plays every seed three ways: BEST (beam search over whole-turn card lines with the draws known: a ceiling, not a
@@ -22,13 +23,35 @@ const MAX_TURNS := 30
 ## The HP the policies play with (a win is judged against the real start HP afterwards, so one run serves every start HP).
 const UNCAPPED_HP := 100000
 
+## Consistency moves (PROTO2g): GREEDY does not see the deck's order. It judges a swap or a redraw by its mean value over
+## this many shuffles of the cards it can't see (the same shuffles for every option), and a keep over this many draws of
+## next turn's hand.
+const HIDDEN_SAMPLES := 4
+const KEEP_SAMPLES := 3
+## GREEDY makes a swap only when it gains at least this much (HP, by its one-turn score), a redraw (once a fight) only
+## when it gains this much.
+const SWAP_MARGIN := 0.3
+const REDRAW_MARGIN := 3.0
+## Cached line sets and values are dropped past this many entries (memory bound).
+const CACHE_MAX := 4000
+
 var cfg: ProtoSliceConfig
 var first_seed: int = 0
+## lines() and value() caches by state signature (cleared per seed and when full).
+var _lines_cache: Dictionary = {}
+var _value_cache: Dictionary = {}
+## Consistency moves made by GREEDY: count, and turns played (for its use rate).
+var greedy_cons_uses := 0
+var greedy_cons_turns := 0
+var _sample_rng := RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	var args := _args()
-	cfg = ProtoSliceConfig.load_fight(String(args.get("fight", ProtoSliceConfig.DEFAULT_FIGHT))).duplicate(true)
+	var fight_name := String(args.get("fight", ProtoSliceConfig.DEFAULT_FIGHT))
+	if args.has("deck"):
+		fight_name = ProtoSliceConfig.deck_fight(String(args.deck))
+	cfg = ProtoSliceConfig.load_fight(fight_name).duplicate(true)
 	for kv in args.get("set", []):
 		_override(String(kv))
 	first_seed = int(args.get("first", "0"))
@@ -93,37 +116,108 @@ func _override(kv: String) -> void:
 		for x in v.split(","):
 			p.append(int(x))
 		cfg.drone_steps = p
-	elif k in ["drone_consumed", "distinct_landing_sectors", "gun_fires_all", "replace_allowed", "slice_holds_card"]:
+	elif k in ["drone_consumed", "distinct_landing_sectors", "gun_fires_all", "replace_allowed", "slice_holds_card",
+			"decoy_absorbs_all"]:
 		cfg.set(k, v == "1" or v == "true")
+	elif k == "consistency":
+		cfg.consistency = "" if v == "none" else v
 	else:
 		cfg.set(k, int(v))
 
 
 # ------------------------------------------------------------------------------------------------ lines
-## Every distinct end-of-turn state reachable this turn: board_key -> {state, line: [play]}. A line is installs in any
-## order, the empty line included.
-func lines(s: ProtoSliceState) -> Dictionary:
+## Every distinct end-of-turn state reachable this turn: end_key -> {state, line: [play]}. A line is installs in any
+## order, the empty line included. With `cons` (BEST, PROTO2g) a line may start with one consistency move (a swap or a
+## redraw: the solver makes them first; BEST sees what they draw, a ceiling) and, for KEEP, end with a keep mark on any
+## card left in hand.
+func lines(s: ProtoSliceState, cons: bool = false) -> Dictionary:
+	var ck := "%s|%s" % [s.signature(), cons]
+	if _lines_cache.has(ck):
+		return _lines_cache[ck]
 	var out: Dictionary = {}
 	var seen: Dictionary = {}
-	_dfs(s, [], out, seen)
+	# A copy: the cached line set must not hold the caller's state (callers go on to change theirs).
+	_dfs(s.copy(false), [], out, seen)
+	if cons and (cfg.consistency == "swap" or cfg.consistency == "redraw"):
+		for m in ProtoSliceRules.consistency_moves(s, cfg):
+			var c := s.copy(false)
+			if ProtoSliceRules.apply_consistency(c, cfg, m) != "":
+				continue
+			_dfs(c, [{"cons": String(m.do), "kind": String(m.kind), "socket": -1}], out, seen)
+	if cons and cfg.consistency == "keep":
+		for bk in out.keys():
+			var st: ProtoSliceState = out[bk].state
+			for m in ProtoSliceRules.consistency_moves(st, cfg):
+				var c := st.copy(false)
+				ProtoSliceRules.apply_consistency(c, cfg, m)
+				var l: Array = (out[bk].line as Array).duplicate()
+				l.append({"cons": "keep", "kind": String(m.kind), "socket": -1})
+				out["%s|keep:%s" % [bk, m.kind]] = {"state": c, "line": l}
+	if _lines_cache.size() > CACHE_MAX:
+		_lines_cache.clear()
+	_lines_cache[ck] = out
 	return out
 
 
-## Plays `line` on `s` through the rules.
+## Plays `line` on `s` through the rules (a consistency step by its kind; the rest are card plays).
 func apply_line(s: ProtoSliceState, line: Array) -> void:
 	for p in line:
-		ProtoSliceRules.install(s, cfg, ProtoSliceRules.hand_index_of(s, p.kind), int(p.socket))
+		if p.has("cons"):
+			var hi := ProtoSliceRules.hand_index_of(s, String(p.kind)) if String(p.kind) != "" else -1
+			ProtoSliceRules.apply_consistency(s, cfg, {"do": String(p.cons), "hand_index": hi, "kind": String(p.kind)})
+		else:
+			ProtoSliceRules.install(s, cfg, ProtoSliceRules.hand_index_of(s, p.kind), int(p.socket))
 
 
+## True when `line` makes a consistency move.
+func uses_cons(line: Array) -> bool:
+	for p in line:
+		if p.has("cons"):
+			return true
+	return false
+
+
+## Line search in canonical order (PROTO2g, for speed; the same set of END TURN ends): a board buff (AMP, EXTEND, HARDEN,
+## MIRROR) acts at END TURN on the slices standing then, so a line plays its slices (and CHARGE / DRAW) first and its
+## board buffs last; a board buff is tried only where a slice stands (on empty sockets it is the same end as not playing
+## it), and a slice never goes into a socket this line already filled (that only wastes the first card).
 func _dfs(s: ProtoSliceState, line: Array, out: Dictionary, seen: Dictionary) -> void:
-	var node_key := "%s|%d|%s" % [s.board_key(), s.energy, str(_sorted(s.hand))]
+	var buffing := false
+	var placed: Dictionary = {}
+	for p in line:
+		if p.has("cons"):
+			continue
+		var pk := String(p.kind)
+		if cfg.is_buff(pk) and cfg.area_of(pk) >= 0:
+			buffing = true
+		elif not cfg.is_buff(pk):
+			placed[int(p.socket)] = true
+	var node_key := "%s|%d|%s|%d|%d|%d|%s" % [s.board_key(), s.energy, str(_sorted(s.hand)), s.swaps, s.redraws,
+			s.draw_pile.size(), buffing]
 	if seen.has(node_key):
 		return
 	seen[node_key] = true
 	var bk := end_key(s)
 	if not out.has(bk) or (out[bk].line as Array).size() > line.size():
 		out[bk] = {"state": s, "line": line}
+	var standing := false
+	for k in s.sockets:
+		standing = standing or String(k.kind) != ""
 	for p in ProtoSliceRules.legal_plays(s, cfg):
+		var kind := String(p.kind)
+		var board_buff := cfg.is_buff(kind) and cfg.area_of(kind) >= 0
+		if buffing and not board_buff:
+			continue
+		if not cfg.is_buff(kind) and placed.has(int(p.socket)):
+			continue
+		if board_buff:
+			if not standing:
+				continue
+			var any := false
+			for i in ProtoSliceRules.buff_sockets(cfg, {"kind": kind, "socket": int(p.socket)}):
+				any = any or String(s.sockets[i].kind) != ""
+			if not any:
+				continue
 		var c := s.copy(false)
 		ProtoSliceRules.install(c, cfg, int(p.hand_index), int(p.socket))
 		var l := line.duplicate()
@@ -144,7 +238,11 @@ func end_key(s: ProtoSliceState) -> String:
 			parts.append("%s%d/%d/%d/%d/%d" % [String(fx.kind), int(fx.mirror_from), int(fx.amp), int(fx.plus),
 					int(fx.bonus), int(fx.extend)])
 	var b := s.board_key()
-	return "%s|%s" % [b.substr(0, b.rfind(";")), ".".join(parts)]
+	var key := "%s|%s" % [b.substr(0, b.rfind(";")), ".".join(parts)]
+	# PROTO2g: a swap or redraw changes the deck (later hands), so its ends are its own.
+	if s.swaps > 0 or s.redraws > 0:
+		key += "|%s" % var_to_str([s.draw_pile, s.discard.size(), s.rng_state, s.redraws])
+	return key
 
 
 func _sorted(a: Array) -> Array:
@@ -169,11 +267,116 @@ func threat(s: ProtoSliceState) -> float:
 	return t
 
 
-## {lost, after, alive, ev} of resolving `s` (a line's end state) on a copy.
+## {lost, after, alive, ev} of resolving `s` (a line's end state) on a copy (cached by signature; read-only results).
 func resolve(s: ProtoSliceState) -> Dictionary:
+	var sig := s.signature()
+	if _resolve_cache.has(sig):
+		return _resolve_cache[sig]
 	var c := s.copy(false)
 	var ev := ProtoSliceRules.end_turn(c, cfg)
-	return {"lost": int(ev.back().hp_lost), "after": c, "ev": ev}
+	var r := {"lost": int(ev.back().hp_lost), "after": c, "ev": ev}
+	if _resolve_cache.size() > CACHE_MAX * 8:
+		_resolve_cache.clear()
+	_resolve_cache[sig] = r
+	return r
+
+
+var _resolve_cache: Dictionary = {}
+
+
+## GREEDY's one-turn score of the best line from `s` (HP lost now plus the threat left; no consistency move).
+func value(s: ProtoSliceState) -> float:
+	var sig := s.signature()
+	if _value_cache.has(sig):
+		return _value_cache[sig]
+	var best := INF
+	var ls := lines(s)
+	for bk in ls:
+		var r := resolve(ls[bk].state)
+		best = minf(best, float(r.lost) + threat(r.after))
+	if _value_cache.size() > CACHE_MAX * 4:
+		_value_cache.clear()
+	_value_cache[sig] = best
+	return best
+
+
+## A copy of `s` as GREEDY sees it: the deck's order and the reshuffle unknown (the deck shuffled by sample `j`'s own
+## rng, the reshuffle state rolled), so what a draw brings is a fair sample, not the real card.
+func hidden(s: ProtoSliceState, j: int) -> ProtoSliceState:
+	var c := s.copy(false)
+	_sample_rng.seed = hash([s.seed, s.turn, s.swaps, s.redraws, j, 7717])
+	ProtoSliceRules._shuffle(c.draw_pile, _sample_rng)
+	c.rng_state = int(_sample_rng.randi())
+	return c
+
+
+## GREEDY's consistency move at the start of a turn (swap / redraw): the option whose mean value over HIDDEN_SAMPLES
+## shuffles beats making none by its margin; at most one a turn (none for a redraw already used). Returns true when made.
+func greedy_cons(s: ProtoSliceState) -> bool:
+	if cfg.consistency != "swap" and cfg.consistency != "redraw":
+		return false
+	var moves := ProtoSliceRules.consistency_moves(s, cfg)
+	if moves.is_empty():
+		return false
+	var margin := REDRAW_MARGIN if cfg.consistency == "redraw" else SWAP_MARGIN
+	var best_v := value(s) - margin
+	var best_m: Dictionary = {}
+	var hid: Array = []
+	for j in HIDDEN_SAMPLES:
+		hid.append(hidden(s, j))
+	for m in moves:
+		var tot := 0.0
+		for h in hid:
+			var c := (h as ProtoSliceState).copy(false)
+			ProtoSliceRules.apply_consistency(c, cfg, m)
+			tot += value(c)
+		var e := tot / HIDDEN_SAMPLES
+		if e < best_v:
+			best_v = e
+			best_m = m
+	if best_m.is_empty():
+		return false
+	ProtoSliceRules.apply_consistency(s, cfg, best_m)
+	return true
+
+
+## GREEDY's keep mark after its line (KEEP): the card left in hand whose next turn (END TURN resolved, the rest of next
+## hand drawn from the cards it can't see, KEEP_SAMPLES draws) scores best; none when keeping nothing scores as well.
+func greedy_keep(s: ProtoSliceState) -> bool:
+	if cfg.consistency != "keep":
+		return false
+	var moves := ProtoSliceRules.consistency_moves(s, cfg)
+	if moves.is_empty():
+		return false
+	var opts: Array = [{}]
+	opts.append_array(moves)
+	var best_v := INF
+	var best_m: Dictionary = {}
+	for m in opts:
+		var c := s.copy(false)
+		if not (m as Dictionary).is_empty():
+			ProtoSliceRules.apply_consistency(c, cfg, m)
+		ProtoSliceRules.end_turn(c, cfg)
+		if c.outcome != "":
+			return false
+		var kept := 0 if (m as Dictionary).is_empty() else 1
+		var tot := 0.0
+		for j in KEEP_SAMPLES:
+			var n := c.copy(false)
+			# Next turn's drawn cards go back unseen; the hand is drawn again from a fair shuffle.
+			n.draw_pile.append_array(n.hand.slice(kept))
+			n.hand = n.hand.slice(0, kept)
+			var h := hidden(n, j)
+			ProtoSliceRules._draw_cards(h, cfg.hand_size - h.hand.size())
+			tot += value(h)
+		var e := tot / KEEP_SAMPLES
+		if e < best_v - (0.0 if (m as Dictionary).is_empty() else SWAP_MARGIN):
+			best_v = e
+			best_m = m
+	if best_m.is_empty():
+		return false
+	ProtoSliceRules.apply_consistency(s, cfg, best_m)
+	return true
 
 
 # ------------------------------------------------------------------------------------------------ policies
@@ -186,7 +389,7 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 		var kids: Array = []
 		for node in beam:
 			var s: ProtoSliceState = node.state
-			var ls := lines(s)
+			var ls := lines(s, true)
 			var keys := ls.keys()
 			keys.sort()
 			for bk in keys:
@@ -204,14 +407,20 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 		kids.sort_custom(func(a, b): return _rank(a) < _rank(b))
 		beam = []
 		var sigs: Dictionary = {}
+		# KEEP (PROTO2g): the keep variants of one line rank alike (the score does not read the hand), so beam slots count
+		# boards, and every keep variant of a board kept rides along (BEST sees the next hands at the next turn).
+		var bases: Dictionary = {}
 		for k in kids:
-			var sig: String = (k.state as ProtoSliceState).signature()
+			var ks: ProtoSliceState = k.state
+			var sig: String = ks.signature()
 			if sigs.has(sig):
 				continue
+			var base := "%s|%d|%d" % [ks.board_key(), ks.hp, ks.turn] if cfg.consistency == "keep" else sig
+			if not bases.has(base) and bases.size() >= beam_w:
+				continue
 			sigs[sig] = true
+			bases[base] = true
 			beam.append(k)
-			if beam.size() >= beam_w:
-				break
 	if finished.is_empty():
 		for k in beam:
 			finished.append(k)
@@ -231,8 +440,13 @@ func _final(k: Dictionary) -> float:
 
 
 ## GREEDY: this turn's best line by HP lost now plus threat left (no knowledge of later draws or waves past the one shown).
+## PROTO2g: a swap / redraw first when its mean over unseen shuffles pays (greedy_cons), a keep mark after (greedy_keep).
 func greedy_turn(s: ProtoSliceState) -> void:
+	greedy_cons_turns += 1
+	var used := greedy_cons(s)
 	apply_line(s, greedy_line(s))
+	used = greedy_keep(s) or used
+	greedy_cons_uses += int(used)
 
 
 ## GREEDY's line for this turn (see greedy_turn).
@@ -260,6 +474,8 @@ func line_kinds(s: ProtoSliceState, line: Array) -> Dictionary:
 			faced[int(e.sector)] = true
 	var out := {"plug": 0, "invest": 0, "pre": 0, "buff": 0}
 	for p in line:
+		if p.has("cons"):
+			continue
 		if cfg.is_buff(String(p.kind)):
 			out.buff += 1
 		elif faced.has(int(p.socket)):
@@ -390,8 +606,17 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var real_hp := cfg.start_hp
 	cfg.start_hp = UNCAPPED_HP
 	var rng := RandomNumberGenerator.new()
+	var cons_turns := 0
+	var no_slice_played := 0
+	var lines_tot := 0
+	var lines_cons_tot := 0
+	greedy_cons_uses = 0
+	greedy_cons_turns = 0
 	for i in seeds:
 		var seed := 1000 + first_seed + i
+		_lines_cache.clear()
+		_value_cache.clear()
+		_resolve_cache.clear()
 		var gr := play_policy(seed, greedy_turn)
 		greedy_tot += int(gr.hp_lost)
 		greedy_wins += int(bool(gr.won) and int(gr.hp_lost) < real_hp)
@@ -420,9 +645,17 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			var s: ProtoSliceState = step.state
 			for k in s.hand:
 				drawn[k] += 1
+			var slices_installed := 0
 			for p in step.line:
+				if p.has("cons"):
+					continue
 				played[p.kind] += 1
 				plays += 1
+				slices_installed += int(not cfg.is_buff(String(p.kind)))
+			cons_turns += int(uses_cons(step.line))
+			no_slice_played += int(slices_installed == 0)
+			lines_tot += lines(s).size()
+			lines_cons_tot += lines(s, true).size()
 			var bk := line_kinds(s, step.line)
 			invest_turns += int(int(bk.invest) > 0)
 			var dh := dead_hand(s)
@@ -432,7 +665,7 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			var slices_in_hand := 0
 			for k in s.hand:
 				slices_in_hand += int(not cfg.is_buff(k))
-			var slices_played := (step.line as Array).size() - int(bk.buff)
+			var slices_played := slices_installed
 			buff_over_slice += int(int(bk.buff) > 0 and slices_in_hand > slices_played)
 			var gk := line_kinds(s, greedy_line(s))
 			differ_turns += int(int(bk.plug) != int(gk.plug) or int(bk.invest) != int(gk.invest))
@@ -472,6 +705,12 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			rate.erase(k)
 			share.erase(k)
 	return {
+		"consistency": cfg.consistency,
+		"share_turns_cons_best": snappedf(float(cons_turns) / maxi(turns, 1), 0.001),
+		"share_turns_cons_greedy": snappedf(float(greedy_cons_uses) / maxi(greedy_cons_turns, 1), 0.001),
+		"share_turns_no_slice_played_best": snappedf(float(no_slice_played) / maxi(turns, 1), 0.001),
+		"lines_per_turn_best": snappedf(float(lines_tot) / maxi(turns, 1), 0.1),
+		"lines_per_turn_with_cons_best": snappedf(float(lines_cons_tot) / maxi(turns, 1), 0.1),
 		"share_turns_dead_hand_best": snappedf(float(dead_turns) / maxi(turns, 1), 0.001),
 		"share_turns_no_slice_card_best": snappedf(float(no_slice_turns) / maxi(turns, 1), 0.001),
 		"share_turns_buff_played_best": snappedf(float(buff_turns) / maxi(turns, 1), 0.001),

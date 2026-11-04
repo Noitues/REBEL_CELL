@@ -47,7 +47,7 @@ func _slices_in(c: ProtoSliceConfig, hand: Array) -> int:
 ## measured in PROTO2f.
 func _configs() -> Array:
 	var out: Array = []
-	for name in ProtoSliceConfig.FIGHT_ORDER:
+	for name in ProtoSliceConfig.FIGHTS:
 		out.append(ProtoSliceConfig.load_fight(name))
 	var every := _everything()
 	out.append(every)
@@ -131,8 +131,10 @@ func test_the_hand_floor_stops_when_the_deck_has_too_few_slices() -> void:
 
 # ------------------------------------------------------------------------------------------------ fights
 func test_every_fight_in_the_list_loads_and_starts() -> void:
-	assert_eq(ProtoSliceConfig.FIGHT_ORDER.size(), ProtoSliceConfig.FIGHTS.size(), "the fight button cycles every fight")
-	for name in ProtoSliceConfig.FIGHT_ORDER:
+	# PROTO2g: the fight button cycles fight 1 / fight 2; fight 2's decks are the rest of FIGHTS.
+	assert_eq(ProtoSliceConfig.FIGHT_ORDER.size() + ProtoSliceConfig.DECKS.size() - 1, ProtoSliceConfig.FIGHTS.size(),
+			"every config is a fight or a fight-2 deck")
+	for name in ProtoSliceConfig.FIGHTS:
 		assert_true(ProtoSliceConfig.FIGHTS.has(name), name)
 		var c := ProtoSliceConfig.load_fight(name)
 		assert_not_null(c, name)

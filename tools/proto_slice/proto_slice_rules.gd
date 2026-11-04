@@ -16,9 +16,14 @@ extends RefCounted
 ## Buff cards (PROTO2e, DECISIONS.md PROTO2e): a buff installs nothing; it is recorded with the arc it picked and acts at
 ## END TURN, before the guns fire, on the slices standing in that arc then, so the order of a turn's cards never matters.
 ## AMP and HARDEN last this END TURN; EXTEND's lifetime stays with the slice. CHARGE and DRAW act at once (no target).
+##
+## Deck consistency (PROTO2g, config `consistency`): SWAP (discard a hand card, draw one), REDRAW (the whole hand, once a
+## fight) or KEEP (mark a card to stay in hand for next turn). A swap, a redraw and a DRAW can't be undone (the drawn
+## cards are seen): they clear the undo stack.
 
 ## Slice cards (they install a slice): GUN and SHIELD, and the candidate slices SWEEP (shoots the two sectors beside
-## it), REPEL (pushes the INNER drones of its sector back to OUTER) and DECOY (a 0-energy plug).
+## it), REPEL (pushes the INNER drones of its sector back to OUTER) and DECOY (PROTO2g: absorbs every hit on its socket
+## this END TURN, then goes).
 const SLICE_KINDS: Array[String] = ["gun", "shield", "sweep", "repel", "decoy"]
 ## Buff cards: AMP, EXTEND, HARDEN, and the candidates MIRROR (copies a slice to the opposite socket), CHARGE (+energy)
 ## and DRAW (+cards).
@@ -54,7 +59,24 @@ static func new_fight(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> Prot
 	s.rng_state = int(rng.state)
 	_spawn_wave(s, cfg, [])
 	_start_turn(s, cfg)
+	_opening_guns(s, cfg)
 	return s
+
+
+## The first hand holds at least `opening_guns` GUN cards when the deck has them: the last non-GUN card in hand trades
+## places with the next GUN in the draw pile (deterministic; no card made or lost).
+static func _opening_guns(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
+	while s.hand.count("gun") < cfg.opening_guns:
+		var g := s.draw_pile.rfind("gun")
+		var h := -1
+		for i in range(s.hand.size() - 1, -1, -1):
+			if String(s.hand[i]) != "gun":
+				h = i
+				break
+		if g < 0 or h < 0:
+			return
+		s.draw_pile[g] = s.hand[h]
+		s.hand[h] = "gun"
 
 
 ## A fight from a plain seed (the view's Restart / New seed and the tests use this).
@@ -163,9 +185,11 @@ static func _shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
 
 
 # ------------------------------------------------------------------------------------------------ geometry
-## The letter a drone is shown and named by for the whole fight (A, B, C... by its id; wraps after 26).
+## The name a drone is shown by for the whole fight, unique (PROTO2g tester: letters repeated after Z): A..Z by its id,
+## then A2..Z2, A3...
 static func drone_label(id: int) -> String:
-	return char(65 + posmod(id, 26))
+	var n := maxi(id, 0)
+	return char(65 + n % 26) + ("" if n < 26 else str(n / 26 + 1))
 
 
 ## The kind of drone `e` (ProtoSliceConfig.BASE_DRONE when it has none).
@@ -290,6 +314,11 @@ static func shot_damage(cfg: ProtoSliceConfig, fx: Dictionary) -> int:
 	return cfg.gun_damage * int(fx.amp) + int(fx.plus)
 
 
+## True when a slice of `kind` absorbs every hit this END TURN and then goes (PROTO2g DECOY, config decoy_absorbs_all).
+static func absorbs_all(cfg: ProtoSliceConfig, kind: String) -> bool:
+	return kind == "decoy" and cfg.decoy_absorbs_all
+
+
 # ------------------------------------------------------------------------------------------------ cards
 ## Why card `hand_index` cannot be played now ("" = it can).
 static func why_not(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) -> String:
@@ -357,11 +386,14 @@ static func install(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int, 
 		s.energy -= cfg.cost_of(bkind)
 		s.hand.remove_at(hand_index)
 		s.discard.append(bkind)
+		_unkeep(s, bkind)
 		match bkind:
 			"charge":
 				s.energy += cfg.charge_energy
 			"draw":
 				_draw_cards(s, cfg.draw_cards)
+				# PROTO2g: a draw can't be taken back (the cards are seen); the cards before it stay played.
+				s.undo_stack.clear()
 			_:
 				s.buffs.append({"kind": bkind, "socket": socket if area > 0 else -1})
 		return ""
@@ -373,6 +405,7 @@ static func install(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int, 
 	s.undo_stack.append(s.copy(false))
 	s.energy -= cfg.cost_of(kind)
 	s.hand.remove_at(hand_index)
+	_unkeep(s, kind)
 	if cfg.slice_holds_card:
 		_free_slot(s, cfg, socket)
 	else:
@@ -434,6 +467,147 @@ static func _assign(s: ProtoSliceState, from: ProtoSliceState) -> void:
 	s.rng_state = c.rng_state
 	s.outcome = c.outcome
 	s.buffs = c.buffs
+	s.swaps = c.swaps
+	s.redraws = c.redraws
+	s.keep = c.keep
+
+
+# ------------------------------------------------------------------------------------------------ consistency (PROTO2g)
+## Why the consistency move on hand card `hand_index` cannot be made now ("" = it can). `hand_index` -1 asks about the
+## move itself (a redraw takes no card; for swap / keep: is the move open at all).
+static func why_not_consistency(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int = -1) -> String:
+	if s.outcome != "":
+		return "The fight is over"
+	match cfg.consistency:
+		"swap":
+			if cfg.swaps_per_turn > 0 and s.swaps >= cfg.swaps_per_turn:
+				return "Swapped already this turn" if cfg.swaps_per_turn == 1 else "No swaps left this turn"
+			if cfg.swap_cost > s.energy:
+				return "A swap needs %d energy (you have %d)" % [cfg.swap_cost, s.energy]
+		"redraw":
+			if s.redraws >= cfg.redraws_per_fight:
+				return "The hand was redrawn already this fight"
+			if s.hand.is_empty():
+				return "No cards in hand"
+			return ""
+		"keep":
+			pass
+		_:
+			return "No such move in this fight"
+	if hand_index == -1:
+		return "" if not s.hand.is_empty() else "No cards in hand"
+	if hand_index < 0 or hand_index >= s.hand.size():
+		return "No such card"
+	return ""
+
+
+## SWAP: discards hand card `hand_index` and draws one (cost swap_cost energy). A draw can't be taken back: the undo
+## stack is cleared (cards played before it stay played). "" on success, else why not (nothing changes then).
+static func swap(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) -> String:
+	if cfg.consistency != "swap":
+		return "No swap in this fight"
+	var why := why_not_consistency(s, cfg, hand_index)
+	if why != "":
+		return why
+	s.energy -= cfg.swap_cost
+	var kind: String = s.hand[hand_index]
+	s.hand.remove_at(hand_index)
+	s.discard.append(kind)
+	_unkeep(s, kind)
+	_draw_cards(s, 1)
+	s.swaps += 1
+	s.undo_stack.clear()
+	return ""
+
+
+## REDRAW: discards the whole hand and draws as many cards (redraws_per_fight a fight). Clears the undo stack like a swap.
+static func redraw(s: ProtoSliceState, cfg: ProtoSliceConfig) -> String:
+	if cfg.consistency != "redraw":
+		return "No redraw in this fight"
+	var why := why_not_consistency(s, cfg, -1)
+	if why != "":
+		return why
+	var n := s.hand.size()
+	s.discard.append_array(s.hand)
+	s.hand.clear()
+	s.keep.clear()
+	_draw_cards(s, n)
+	s.redraws += 1
+	s.undo_stack.clear()
+	return ""
+
+
+## KEEP: marks hand card `hand_index` (its kind) to stay in hand for next turn, or unmarks it when its kind is marked
+## (a second press). With keep_cards marked already, the oldest mark moves to this card. Undo takes it back like a card.
+static func toggle_keep(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) -> String:
+	if cfg.consistency != "keep":
+		return "No keep in this fight"
+	var why := why_not_consistency(s, cfg, hand_index)
+	if why != "":
+		return why
+	var kind: String = s.hand[hand_index]
+	s.undo_stack.append(s.copy(false))
+	if s.keep.has(kind):
+		s.keep.erase(kind)
+		return ""
+	if s.keep.size() >= maxi(cfg.keep_cards, 1):
+		s.keep.remove_at(0)
+	s.keep.append(kind)
+	return ""
+
+
+## Every consistency move open now: [{do: "swap" | "keep" | "redraw", hand_index, kind}] (one per card kind; a redraw
+## has hand_index -1 and kind "").
+static func consistency_moves(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
+	var out: Array = []
+	if cfg.consistency == "redraw":
+		if why_not_consistency(s, cfg, -1) == "":
+			out.append({"do": "redraw", "hand_index": -1, "kind": ""})
+		return out
+	if cfg.consistency != "swap" and cfg.consistency != "keep":
+		return out
+	var seen: Dictionary = {}
+	for i in s.hand.size():
+		var kind: String = s.hand[i]
+		if seen.has(kind) or why_not_consistency(s, cfg, i) != "":
+			continue
+		seen[kind] = true
+		out.append({"do": cfg.consistency, "hand_index": i, "kind": kind})
+	return out
+
+
+## Makes consistency move `m` (of consistency_moves). "" on success, else why not.
+static func apply_consistency(s: ProtoSliceState, cfg: ProtoSliceConfig, m: Dictionary) -> String:
+	match String(m.do):
+		"swap":
+			return swap(s, cfg, int(m.hand_index))
+		"redraw":
+			return redraw(s, cfg)
+		"keep":
+			return toggle_keep(s, cfg, int(m.hand_index))
+	return "Unknown move"
+
+
+## How many cards of `kind` are marked to stay.
+static func kept_count(s: ProtoSliceState, kind: String) -> int:
+	return s.keep.count(kind)
+
+
+## A card of `kind` left the hand: drop a keep mark it no longer backs.
+static func _unkeep(s: ProtoSliceState, kind: String) -> void:
+	if kept_count(s, kind) > s.hand.count(kind):
+		s.keep.erase(kind)
+
+
+## The cards that stay in hand at this END TURN (the keep marks the hand still backs), in mark order.
+static func kept_cards(s: ProtoSliceState) -> Array:
+	var out: Array = []
+	var left := s.hand.duplicate()
+	for k in s.keep:
+		if left.has(k):
+			left.erase(k)
+			out.append(k)
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ END TURN
@@ -483,7 +657,8 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 				continue
 			var ring := int(t.ring)
 			var kill := _damage(s, id, dmg)
-			ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": dmg, "kill": kill})
+			ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": dmg, "kill": kill,
+					"kind": String(s.sockets[sock].kind)})
 	# 1b. A REPEL pushes the INNER drones of its sector back to OUTER (they skip this END TURN's step in).
 	for sock in cfg.sectors:
 		if String(s.sockets[sock].kind) != "repel":
@@ -509,6 +684,9 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 		if kind == "":
 			hit.cost = cfg.breach_cost * power
 			lost += cfg.breach_cost * power
+		elif absorbs_all(cfg, kind):
+			# PROTO2g: a DECOY absorbs every hit this END TURN; its HP never drops (it goes after the hits).
+			hit.absorbed = true
 		else:
 			# A buff's HP for this END TURN (HARDEN, an AMP'd blocker) is taken first.
 			hit.damage = mini(power, int(slot.hp) + bonus)
@@ -527,6 +705,11 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 		var slot: Dictionary = s.sockets[sock]
 		# This END TURN's buff HP is gone after the hits.
 		slot.erase("bonus")
+		if absorbs_all(cfg, String(slot.kind)):
+			# PROTO2g: a DECOY goes after this END TURN's hits, whatever its lifetime (EXTEND does not keep it).
+			ev.append({"type": "expire", "socket": sock, "kind": String(slot.kind)})
+			_free_slot(s, cfg, sock)
+			continue
 		if String(slot.kind) == "" or int(slot.get("life", 0)) <= 0:
 			continue
 		slot.life = int(slot.life) - 1
@@ -554,9 +737,14 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 	# 4. The next wave.
 	_spawn_wave(s, cfg, ev)
 	_snap(phases, "spawn", s)
-	# Clean up and start the next turn.
+	# Clean up and start the next turn (PROTO2g keep: the marked cards stay in hand).
+	var stay := kept_cards(s)
+	for k in stay:
+		s.hand.erase(k)
 	s.discard.append_array(s.hand)
-	s.hand.clear()
+	s.hand = stay
+	s.keep.clear()
+	s.swaps = 0
 	s.undo_stack.clear()
 	s.buffs.clear()
 	if s.enemies.is_empty() and s.next_wave >= s.waves.size():
@@ -637,6 +825,9 @@ static func _draw_cards(s: ProtoSliceState, n: int) -> void:
 			if s.discard.is_empty():
 				break
 			s.draw_pile = s.discard.duplicate()
+			# PROTO2g: sorted first, so the order cards were played in never changes later draws (two lines with the same
+			# END TURN have the same future).
+			s.draw_pile.sort()
 			s.discard.clear()
 			_shuffle(s.draw_pile, rng)
 		s.hand.append(s.draw_pile.pop_back())
