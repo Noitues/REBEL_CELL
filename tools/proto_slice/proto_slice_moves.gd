@@ -24,6 +24,8 @@ static func read(view: ProtoSliceView) -> Dictionary:
 			moves.append(GameMoves.mv("undo", "Undo the last card", _run(view, {"do": "undo"})))
 	moves.append(GameMoves.mv("restart", "Restart this fight", _run(view, {"do": "restart"})))
 	moves.append(GameMoves.mv("new_seed", "A new fight", _run(view, {"do": "new_seed"})))
+	moves.append(GameMoves.mv("switch_fight", "Switch to the %s fight (same seed)" % view.next_fight(),
+			_run(view, {"do": "fight"})))
 	return {"screen": SCREEN, "moves": moves}
 
 

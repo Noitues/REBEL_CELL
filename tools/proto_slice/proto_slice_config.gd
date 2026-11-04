@@ -1,8 +1,18 @@
 class_name ProtoSliceConfig
 extends Resource
 ## Every number of slice prototype P2 (docs/design/proto/SLICE_PROTO.md): the tower starts empty and the cards are the
-## slices you install. Read-only at runtime: the rules copy what they need into ProtoSliceState. Tune between playtests by
-## editing proto_slice_config.tres; the solver log is docs/design/proto/SLICE_PROTO_TUNING.md.
+## slices you install. Read-only at runtime: the rules copy what they need into ProtoSliceState. One resource per fight
+## (FIGHTS: fight_easy.tres = fight 1, fight_hard.tres = fight 2); tune between playtests by editing them; the solver log
+## is docs/design/proto/SLICE_PROTO_TUNING.md.
+
+## The fights the prototype offers, by name (the view's --fight=NAME and its fight button, the solver's --fight=NAME).
+const FIGHTS := {"easy": "res://tools/proto_slice/fight_easy.tres", "hard": "res://tools/proto_slice/fight_hard.tres"}
+## The fight order of the view's fight button.
+const FIGHT_ORDER: Array[String] = ["easy", "hard"]
+## The fight played when none is named.
+const DEFAULT_FIGHT := "easy"
+## The base drone kind (its HP and hit are drone_hp / drone_hit).
+const BASE_DRONE := "drone"
 
 ## Sockets on the tower = sectors on each ring. Socket i faces sector i (the tower never rotates).
 @export var sectors: int = 6
@@ -43,6 +53,21 @@ extends Resource
 @export var lane_shift: int = 1
 ## The steps an OUTER drone may print (sectors it turns while stepping in; + is clockwise). [0] = straight in.
 @export var drone_steps: PackedInt32Array = PackedInt32Array([0])
+## Other drone kinds: kind -> {"hp": int, "hit": int}. A hit of N takes N slice HP, or costs N x breach_cost on an
+## empty socket.
+@export var drone_types: Dictionary = {}
+## Drones of other kinds per wave: kind -> count (they replace base drones; which ones is rolled from the fight's seed).
+@export var wave_mix: Dictionary = {}
+## The first wave (0-based) that carries `wave_mix` drones (earlier waves are base drones only).
+@export var mix_first_wave: int = 0
+## Slice lifetime (lever LIFE): card kind -> END TURNs a freshly installed slice lasts (0 = until destroyed or replaced).
+## A slice with 1 left expires at this END TURN, after the hits.
+@export var slice_life: Dictionary = {"gun": 0, "shield": 0}
+## Lever LOCK: false = a card goes only into an EMPTY socket (a slice can't be replaced; the socket frees when it breaks).
+@export var replace_allowed: bool = true
+## Lever HOLD: true = the card of an installed slice stays with it (out of the deck) until the slice leaves its socket
+## (destroyed, replaced or expired); then the card goes to the discard.
+@export var slice_holds_card: bool = false
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).
 @export var distinct_landing_sectors: bool = true
 ## The fight is lost when it is still going after this many turns (0 = no limit). Only matters when drones stay.
@@ -61,3 +86,27 @@ func cost_of(kind: String) -> int:
 ## The HP a freshly installed slice of card `kind` has.
 func hp_of(kind: String) -> int:
 	return int(slice_hp.get(kind, 1))
+
+
+## The END TURNs a freshly installed slice of card `kind` lasts (0 = until destroyed or replaced).
+func life_of(kind: String) -> int:
+	return int(slice_life.get(kind, 0))
+
+
+## The HP of a drone of kind `kind`.
+func drone_hp_of(kind: String) -> int:
+	if kind == BASE_DRONE or not drone_types.has(kind):
+		return drone_hp
+	return int((drone_types[kind] as Dictionary).get("hp", drone_hp))
+
+
+## The hit of a drone of kind `kind` (slice HP it takes; x breach_cost on an empty socket).
+func drone_hit_of(kind: String) -> int:
+	if kind == BASE_DRONE or not drone_types.has(kind):
+		return drone_hit
+	return int((drone_types[kind] as Dictionary).get("hit", drone_hit))
+
+
+## The config of fight `name` (FIGHTS; an unknown name gives the default fight), as loaded (read-only).
+static func load_fight(name: String) -> ProtoSliceConfig:
+	return load(String(FIGHTS.get(name, FIGHTS[DEFAULT_FIGHT]))) as ProtoSliceConfig

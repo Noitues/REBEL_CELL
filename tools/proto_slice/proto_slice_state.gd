@@ -9,9 +9,9 @@ const OUTER := 1
 ## The fight's seed (Restart replays it).
 var seed: int = 0
 var hp: int = 0
-## One per socket (= sector): {kind: "" (empty) | "gun" | "shield", hp}.
+## One per socket (= sector): {kind: "" (empty) | "gun" | "shield", hp, life (END TURNs left; 0 = no lifetime)}.
 var sockets: Array = []
-## Each enemy: {id, ring, sector, hp, step}. Kept sorted by id.
+## Each enemy: {id, ring, sector, hp, step, kind}. Kept sorted by id.
 var enemies: Array = []
 var next_id: int = 0
 var energy: int = 0
@@ -71,7 +71,7 @@ func signature() -> String:
 func board_key() -> String:
 	var parts: PackedStringArray = []
 	for e in enemies:
-		parts.append("%d:%d:%d:%d:%d" % [e.id, e.ring, e.sector, e.hp, e.step])
+		parts.append("%d:%d:%d:%d:%d:%s" % [e.id, e.ring, e.sector, e.hp, e.step, String(e.get("kind", ""))])
 	return "%s;%s" % [socket_key(), ",".join(parts)]
 
 
@@ -79,7 +79,9 @@ func board_key() -> String:
 func socket_key() -> String:
 	var parts: PackedStringArray = []
 	for k in sockets:
-		parts.append("-" if String(k.kind) == "" else "%s%d" % [String(k.kind).left(1), int(k.hp)])
+		var life := int(k.get("life", 0))
+		parts.append("-" if String(k.kind) == "" else "%s%d%s" % [String(k.kind).left(1), int(k.hp),
+				"" if life <= 0 else "@%d" % life])
 	return ".".join(parts)
 
 

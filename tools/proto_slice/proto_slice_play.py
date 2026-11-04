@@ -1,6 +1,6 @@
 """Turn-by-turn driver of slice prototype P2 for tester agents (no code reading needed).
 
-    python tools/proto_slice/proto_slice_play.py <session_dir> new --seed N   start a fight
+    python tools/proto_slice/proto_slice_play.py <session_dir> new --seed N [--fight easy|hard]   start a fight
     python tools/proto_slice/proto_slice_play.py <session_dir> move <id>      play one move (ids are in moves.txt)
     python tools/proto_slice/proto_slice_play.py <session_dir> undo           take back the last move of this turn
     python tools/proto_slice/proto_slice_play.py <session_dir> restart         the same fight from its start
@@ -69,9 +69,15 @@ def main(argv: list[str]) -> int:
     (sd / "log.txt").unlink(missing_ok=True)
     if cmd == "new":
         seed = 1
-        if rest[:1] == ["--seed"] and len(rest) > 1:
-            seed = int(rest[1])
-        sess = {"seed": seed, "moves": []}
+        fight = "easy"
+        i = 0
+        while i + 1 < len(rest):
+            if rest[i] == "--seed":
+                seed = int(rest[i + 1])
+            elif rest[i] == "--fight":
+                fight = rest[i + 1]
+            i += 2
+        sess = {"seed": seed, "fight": fight, "moves": []}
     elif cmd == "show":
         sess = load(sd)
     elif cmd == "restart":

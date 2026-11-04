@@ -7,7 +7,6 @@ extends Control
 
 signal acted(action: Dictionary)
 
-const CONFIG := "res://tools/proto_slice/proto_slice_config.tres"
 const DEFAULT_SEED := 1
 
 # Layout at 1280x720 (presentation only).
@@ -27,6 +26,8 @@ const LANE_DEG := 9.0
 const STACK_SPREAD_DEG := 13.0
 const STACK_MAX_DEG := 18.0
 const PIP_R := 5.0
+## Radius of a slice's lifetime band (lever LIFE), inside the slice's word.
+const LIFE_R := 38.0
 const CARD_SIZE := Vector2(150, 146)
 const CARD_GAP := 18.0
 const CARD_TOP := 562.0
@@ -34,6 +35,11 @@ const END_RECT := Rect2(1092, 600, 168, 90)
 const UNDO_RECT := Rect2(1092, 20, 168, 44)
 const RESTART_RECT := Rect2(1092, 74, 168, 44)
 const NEWSEED_RECT := Rect2(1092, 128, 168, 44)
+## The fight button (switches fight 1 / fight 2, same seed), under the seed number.
+const FIGHT_RECT := Rect2(1092, 206, 168, 44)
+const FIGHT_TEXT := {"easy": "Fight 1 (easy)", "hard": "Fight 2 (hard)"}
+## Names of the drone kinds (tooltips).
+const DRONE_TEXT := {"drone": "Drone", "heavy": "Heavy drone"}
 ## Pointer travel before a press on a card becomes a drag (px).
 const DRAG_START_PX := 10.0
 
@@ -62,6 +68,8 @@ const DECK_RECT := Rect2(100, 674, 120, 40)
 var cfg: ProtoSliceConfig
 var state: ProtoSliceState
 var seed: int = DEFAULT_SEED
+## The fight being played (a ProtoSliceConfig.FIGHTS name; --fight=NAME, the fight button switches).
+var fight: String = ProtoSliceConfig.DEFAULT_FIGHT
 var no_words: bool = false
 ## The selected hand index (-1 = none).
 var selected: int = -1
@@ -92,25 +100,40 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	_font = ThemeDB.fallback_font
-	cfg = load(CONFIG) as ProtoSliceConfig
 	var shots := ""
 	var play_dir := ""
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
 		if s == "--no-words":
 			no_words = true
+		elif s.begins_with("--fight="):
+			fight = s.trim_prefix("--fight=")
 		elif s.begins_with("--seed="):
 			seed = int(s.trim_prefix("--seed="))
 		elif s.begins_with("--shots="):
 			shots = s.trim_prefix("--shots=")
 		elif s.begins_with("--play="):
 			play_dir = s.trim_prefix("--play=")
+	set_fight(fight)
 	start(seed)
 	grab_focus()
 	if play_dir != "":
 		ProtoSlicePlay.run.call_deferred(self, play_dir)
 	if shots != "":
 		ProtoSliceShots.capture.call_deferred(self, shots)
+
+
+## Picks fight `name` (ProtoSliceConfig.FIGHTS; an unknown name picks the default) and loads its config. Call start()
+## after it.
+func set_fight(name: String) -> void:
+	fight = name if ProtoSliceConfig.FIGHTS.has(name) else ProtoSliceConfig.DEFAULT_FIGHT
+	cfg = ProtoSliceConfig.load_fight(fight)
+
+
+## The fight after the current one in ProtoSliceConfig.FIGHT_ORDER (the fight button's target).
+func next_fight() -> String:
+	var order := ProtoSliceConfig.FIGHT_ORDER
+	return order[(order.find(fight) + 1) % order.size()]
 
 
 ## Starts the fight of `seed_value` (Restart = the same seed again).
@@ -175,6 +198,9 @@ func act(a: Dictionary) -> String:
 			start(seed)
 		"new_seed":
 			start(seed + 1)
+		"fight":
+			set_fight(String(a.get("name", next_fight())))
+			start(seed)
 		_:
 			why = "Unknown action"
 	_note = why
@@ -325,6 +351,8 @@ func _click(h: Dictionary) -> void:
 			act({"do": "restart"})
 		"new_seed":
 			act({"do": "new_seed"})
+		"fight":
+			act({"do": "fight"})
 		"socket":
 			if selected >= 0:
 				act({"do": "install", "hand": selected, "socket": int(h.socket)})
@@ -402,8 +430,21 @@ func card_rect(i: int) -> Rect2:
 
 ## Where incoming drone `i` (of ProtoSliceRules.incoming) is marked on screen.
 func incoming_pos(i: int) -> Vector2:
-	var d: Dictionary = ProtoSliceRules.incoming(state)[i]
-	return CENTER + Vector2.from_angle(sector_angle(int(d.sector), cfg.sectors)) * (R_OUTER + 10)
+	return CENTER + Vector2.from_angle(_incoming_angle(i)) * (R_OUTER + 10)
+
+
+## The screen angle of incoming drone `i`'s marker: its sector's center, spread apart when two share a sector.
+func _incoming_angle(i: int) -> float:
+	var inc := ProtoSliceRules.incoming(state)
+	var sec := int(inc[i].sector)
+	var n := 0
+	var k := 0
+	for j in inc.size():
+		if int(inc[j].sector) == sec:
+			if j < i:
+				k += 1
+			n += 1
+	return sector_angle(sec, cfg.sectors) + (deg_to_rad(STACK_SPREAD_DEG) * (k - (n - 1) / 2.0) if n > 1 else 0.0)
 
 
 ## What is under `pos`: {kind: card|end|undo|restart|new_seed|incoming|enemy|ghost|socket|core, ...} or {}.
@@ -416,6 +457,8 @@ func hit(pos: Vector2) -> Dictionary:
 		return {"kind": "restart"}
 	if NEWSEED_RECT.has_point(pos):
 		return {"kind": "new_seed"}
+	if FIGHT_RECT.has_point(pos):
+		return {"kind": "fight"}
 	if DECK_RECT.has_point(pos):
 		return {"kind": "deck"}
 	for i in state.hand.size():
@@ -528,15 +571,21 @@ func _draw_playback(now: Dictionary) -> void:
 
 ## The next wave: one dim marker per incoming drone on the board's edge, in the sector it appears in at END TURN.
 func _draw_incoming() -> void:
-	for d in ProtoSliceRules.incoming(state):
-		var a := sector_angle(int(d.sector), cfg.sectors)
+	var inc := ProtoSliceRules.incoming(state)
+	for i in inc.size():
+		var d: Dictionary = inc[i]
+		var a := _incoming_angle(i)
 		var tip := CENTER + Vector2.from_angle(a) * (R_OUTER + 3)
 		var dirv := Vector2.from_angle(a)
 		var o := dirv.orthogonal()
 		var tri := PackedVector2Array([tip, tip + dirv * 18 + o * 13, tip + dirv * 18 - o * 13])
 		draw_colored_polygon(tri, C_DRONE.lightened(0.25))
 		tri.append(tip)
-		draw_polyline(tri, C_TEXT, 2.0)
+		var heavy := cfg.drone_hp_of(String(d.get("kind", ProtoSliceConfig.BASE_DRONE))) > cfg.drone_hp
+		# A heavy drone's marker carries the same light armor rim as the heavy drone itself.
+		draw_polyline(tri, C_BLOCK if heavy else C_TEXT, 4.0 if heavy else 2.0)
+		if heavy:
+			draw_line(tip + dirv * 24 + o * 13, tip + dirv * 24 - o * 13, C_BLOCK, 3.0)
 
 
 func _wedge(r0: float, r1: float, a0: float, a1: float, col: Color) -> void:
@@ -625,10 +674,46 @@ func _draw_tower() -> void:
 					draw_circle(pp, PIP_R, C_TEXT)
 				else:
 					draw_arc(pp, PIP_R, 0, TAU, 16, C_TEXT, 1.5)
+			_draw_life(sock, slot, mid, after)
 		if lit:
 			draw_arc(CENTER, R_TOWER + 2, a0, a1, 20, C_LIT, 4.0)
 		if sock == _ghost_socket:
 			_wedge_outline(R_CORE + 4, R_TOWER + 2, a0, a1, C_TEXT, 4.0, false)
+
+
+## Lever LIFE: a slice with a lifetime shows its END TURNs left as yellow segments of a band along its inner edge, as
+## they stand AFTER this END TURN (a hollow segment is the END TURN this one uses up). With none left it expires at
+## this END TURN: the slice gets a dashed yellow outline and an hourglass (it still takes this END TURN's hit).
+func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int) -> void:
+	var full := cfg.life_of(String(slot.kind))
+	var life := int(slot.get("life", 0))
+	if full <= 0 or life <= 0:
+		return
+	var left := life - 1
+	var span := 2.0 * _half() - 0.3
+	var seg := span / full
+	for i in full:
+		var s0 := mid - span / 2.0 + seg * i + 0.04
+		var s1 := s0 + seg - 0.08
+		if i < left:
+			draw_arc(CENTER, LIFE_R, s0, s1, 8, C_SHOT, 6.0)
+		elif i < life:
+			_wedge_outline(LIFE_R - 3, LIFE_R + 3, s0, s1, C_SHOT, 1.5, false)
+	if left == 0 and hp_after > 0:
+		var a0 := mid - _half() + 0.04
+		var a1 := mid + _half() - 0.04
+		_wedge_outline(R_CORE + 4, R_TOWER, a0, a1, C_SHOT, 3.0, true)
+		_hourglass(CENTER + Vector2.from_angle(mid - deg_to_rad(18.0)) * 60.0, C_SHOT)
+
+
+## A small hourglass (two triangles tip to tip): "expires at this END TURN".
+func _hourglass(c: Vector2, col: Color) -> void:
+	var w := 7.0
+	var h := 9.0
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-w, -h), c + Vector2(w, -h), c]), col)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-w, h), c + Vector2(w, h), c]), col)
+	draw_line(c + Vector2(-w - 2, -h), c + Vector2(w + 2, -h), Color.BLACK, 2.0)
+	draw_line(c + Vector2(-w - 2, h), c + Vector2(w + 2, h), Color.BLACK, 2.0)
 
 
 ## Drones: body, HP dots, HP number, letter. A drone this END TURN's hit uses up is drawn breaking (cracked, its rim
@@ -645,6 +730,16 @@ func _draw_enemies() -> void:
 			draw_rect(chip, Color(0, 0, 0, 0.75))
 			draw_rect(chip, C_SHOT, false, 1.5)
 			_num(str(maxi(int(e.hp) - 1, 0)), chip.get_center() + Vector2(0, 4), 13, C_SHOT)
+		var kind := ProtoSliceRules.drone_kind(e)
+		var armored := cfg.drone_hp_of(kind) > cfg.drone_hp
+		if armored:
+			# A heavy drone: an armored hexagon plate behind the body (it has more HP than a gun's two shots).
+			var hexa := PackedVector2Array()
+			for k in 6:
+				hexa.append(p + Vector2.from_angle(TAU * k / 6.0 + PI / 6.0) * (ENEMY_R + 6))
+			draw_colored_polygon(hexa, C_DRONE.darkened(0.55 if spent.has(id) else 0.25))
+			hexa.append(hexa[0])
+			draw_polyline(hexa, C_BLOCK, 3.0)
 		if spent.has(id):
 			draw_circle(p, ENEMY_R, C_DRONE.darkened(0.45))
 			_dashed_circle(p, ENEMY_R, C_DRONE.lightened(0.4), 2.0)
@@ -656,9 +751,9 @@ func _draw_enemies() -> void:
 		else:
 			draw_circle(p, ENEMY_R, C_DRONE)
 			draw_arc(p, ENEMY_R, 0, TAU, 32, C_DRONE.lightened(0.4), 2.0)
-		var mx := cfg.drone_hp
+		var mx := cfg.drone_hp_of(kind)
 		for i in mx:
-			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - 7)
+			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - (12 if armored else 7))
 			draw_circle(px, 3.5, C_TEXT if i < int(e.hp) else C_DIM.darkened(0.3))
 		_num(str(int(e.hp)), p + Vector2(0, 6), 18, C_TEXT)
 		_word(ProtoSliceRules.drone_label(int(e.id)), p + Vector2(0, ENEMY_R + 14), 14, C_SHOT)
@@ -846,6 +941,7 @@ func _draw_hud() -> void:
 	if no_words:
 		_end_glyph(END_RECT.get_center())
 	_word("seed %d" % seed, Vector2(1176, 196), 13, C_DIM)
+	_button(FIGHT_RECT, String(FIGHT_TEXT.get(fight, fight)), true)
 	if _note != "":
 		_word(_note, Vector2(640, CARD_TOP - 14), 15, Color("ffb070"))
 
@@ -931,7 +1027,10 @@ func tooltip_at(pos: Vector2) -> String:
 			return "%s card, %d energy: %s%s" % [CARD_TEXT[kind][0], cfg.cost_of(kind), CARD_TEXT[kind][1],
 					("  (%s)" % why) if why != "" else ""]
 		"incoming":
-			return "Next wave: a drone appears here on OUTER at END TURN"
+			var d: Dictionary = ProtoSliceRules.incoming(state)[int(h.get("index", 0))]
+			var k := String(d.get("kind", ProtoSliceConfig.BASE_DRONE))
+			return "Next wave: a %s (%d HP) appears here on OUTER at END TURN" % [String(DRONE_TEXT.get(k, k)).to_lower(),
+					cfg.drone_hp_of(k)]
 		"end":
 			return "END TURN: guns fire, INNER drones hit, OUTER steps in, next wave appears"
 		"undo":
@@ -940,6 +1039,9 @@ func tooltip_at(pos: Vector2) -> String:
 			return "Restart this fight (seed %d)" % seed
 		"new_seed":
 			return "A new fight (seed %d)" % (seed + 1)
+		"fight":
+			return "Playing %s; click to switch to %s (same seed)" % [FIGHT_TEXT.get(fight, fight),
+					FIGHT_TEXT.get(next_fight(), next_fight())]
 		"deck":
 			return ("Deck %d | discard %d: cards left to draw | cards played or discarded. You draw to %d each turn; when "
 					+ "the deck runs out the discard is shuffled into it") % [state.draw_pile.size(), state.discard.size(),
@@ -959,7 +1061,11 @@ func tooltip_at(pos: Vector2) -> String:
 
 func _enemy_text(id: int) -> String:
 	var e := state.enemy(id)
-	var parts: Array = ["Drone %s, %d/%d HP" % [ProtoSliceRules.drone_label(id), int(e.hp), cfg.drone_hp]]
+	var kind := ProtoSliceRules.drone_kind(e)
+	var parts: Array = ["%s %s, %d/%d HP" % [String(DRONE_TEXT.get(kind, kind.capitalize())),
+			ProtoSliceRules.drone_label(id), int(e.hp), cfg.drone_hp_of(kind)]]
+	if cfg.drone_hit_of(kind) != 1:
+		parts.append("hits for %d" % cfg.drone_hit_of(kind))
 	if int(e.ring) == ProtoSliceState.OUTER:
 		parts.append("OUTER, steps in to sector %d" % posmod(int(e.sector) + int(e.step), cfg.sectors))
 	else:
@@ -991,6 +1097,10 @@ func _socket_text(sock: int) -> String:
 	else:
 		t = "Socket %d, SHIELD %d/%d HP: a drone hit takes %d HP of it, not yours" % [sock, int(slot.hp), cfg.hp_of(kind),
 				cfg.drone_hit]
+	if kind != "" and int(slot.get("life", 0)) > 0:
+		var left := int(slot.life) - 1
+		t += (", expires at this END TURN (after the hits)" if left == 0
+				else ", %d more END TURN%s after this one" % [left, "" if left == 1 else "s"])
 	var hand := _active_card()
 	if hand >= 0:
 		var r := install_result({"hand": hand, "socket": sock})

@@ -3,7 +3,7 @@ extends GutTest
 ## real END TURN on 200 seeded random lines (both drone modes), undo returns the exact state, the same seed is the same
 ## fight, and each step of END TURN and each install does what the sheet says.
 
-const CONFIG := "res://tools/proto_slice/proto_slice_config.tres"
+const CONFIG := "res://tools/proto_slice/fight_easy.tres"
 const LINES := 200
 
 var cfg: ProtoSliceConfig

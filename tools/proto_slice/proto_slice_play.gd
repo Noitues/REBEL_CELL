@@ -2,7 +2,7 @@ class_name ProtoSlicePlay
 extends RefCounted
 ## Turn-by-turn play session of slice prototype P2 for tester agents (driven by tools/proto_slice/proto_slice_play.py).
 ## Run windowed, once per call, by the scene's `--play=<session_dir>` argument:
-##   reads <dir>/session.json {seed, moves: [move ids]}, replays the seed and the moves through ProtoSliceMoves.act (the
+##   reads <dir>/session.json {seed, fight (optional, "easy"), moves: [move ids]}, replays the seed and the moves through ProtoSliceMoves.act (the
 ##   same path as the mouse and keys), then writes <dir>/board.png (normal words, 1280x720), <dir>/moves.txt (the state
 ##   and one line per legal move: id and plain words), <dir>/log.txt (one plain line per resolved step, only when the
 ##   last move was END TURN) and <dir>/result.json {applied, error, outcome, hp, seed}. A move that does not apply stops
@@ -25,6 +25,7 @@ static func run(view: ProtoSliceView, dir: String) -> void:
 ## Replays `dir`'s session on `view`; writes moves.txt, log.txt and result.json; returns the result dict.
 static func replay(view: ProtoSliceView, dir: String) -> Dictionary:
 	var sess: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/session.json"))
+	view.set_fight(String(sess.get("fight", ProtoSliceConfig.DEFAULT_FIGHT)))
 	view.start(int(sess.seed))
 	var moves: Array = sess.get("moves", [])
 	var applied := 0
@@ -64,15 +65,19 @@ static func moves_text(view: ProtoSliceView) -> String:
 	var socks: Array = []
 	for i in cfg.sectors:
 		var k: Dictionary = s.sockets[i]
-		socks.append("socket %d %s" % [i, "empty" if String(k.kind) == "" else "%s %d/%d HP" % [String(k.kind).to_upper(),
-				int(k.hp), cfg.hp_of(String(k.kind))]])
+		var life := int(k.get("life", 0))
+		socks.append("socket %d %s%s" % [i, "empty" if String(k.kind) == "" else "%s %d/%d HP" % [String(k.kind).to_upper(),
+				int(k.hp), cfg.hp_of(String(k.kind))], "" if String(k.kind) == "" or life <= 0 else
+				(", expires at this END TURN" if life == 1 else ", %d END TURNs left" % life)])
 	out.append("  " + "; ".join(socks))
 	if s.outcome != "":
 		out.append("THE FIGHT IS OVER: %s. Use restart or new --seed N." % s.outcome.to_upper())
 		return "\n".join(out) + "\n"
 	var drones: Array = []
 	for e in s.enemies:
-		drones.append("%s (%s sector %d, %d HP)" % [ProtoSliceRules.drone_label(int(e.id)), "INNER" if int(e.ring) ==
+		var dk := ProtoSliceRules.drone_kind(e)
+		drones.append("%s (%s%s sector %d, %d HP)" % [ProtoSliceRules.drone_label(int(e.id)),
+				"" if dk == ProtoSliceConfig.BASE_DRONE else dk.to_upper() + ", ", "INNER" if int(e.ring) ==
 				ProtoSliceState.INNER else "OUTER", int(e.sector), int(e.hp)])
 	out.append("Drones: %s." % (", ".join(drones) if not drones.is_empty() else "none"))
 	var inc: Array = []
@@ -83,7 +88,7 @@ static func moves_text(view: ProtoSliceView) -> String:
 	out.append("Moves (command: move <id>):")
 	for m in ProtoSliceMoves.read(view).moves:
 		var id := String(m.id)
-		if id in ["undo", "restart", "new_seed"]:
+		if id in ["undo", "restart", "new_seed", "switch_fight"]:
 			continue
 		var line := "%s  %s" % [id, String(m.name)]
 		if String(m.get("preview", "")) != "":

@@ -10,7 +10,6 @@ extends SceneTree
 ## (random legal installs until the energy runs out: a beginner clicking around). On BEST's own turns it enumerates every
 ## line (installs in any order, deduped by end state) and counts near-ties. Writes the numbers as JSON and prints a summary.
 
-const CONFIG := "res://tools/proto_slice/proto_slice_config.tres"
 ## Ranking only (the final pick is exact HP lost): future HP a drone still alive is worth, per breach, per drone HP left.
 const THREAT_PER_HP := 0.5
 ## Ranking only: worth of one HP of slice left standing after END TURN in a socket a drone is coming at (INNER or OUTER,
@@ -29,7 +28,7 @@ var first_seed: int = 0
 
 func _init() -> void:
 	var args := _args()
-	cfg = (load(CONFIG) as ProtoSliceConfig).duplicate(true)
+	cfg = ProtoSliceConfig.load_fight(String(args.get("fight", ProtoSliceConfig.DEFAULT_FIGHT))).duplicate(true)
 	for kv in args.get("set", []):
 		_override(String(kv))
 	first_seed = int(args.get("first", "0"))
@@ -72,19 +71,29 @@ func _override(kv: String) -> void:
 	var eq := kv.find("=")
 	var k := kv.substr(0, eq)
 	var v := kv.substr(eq + 1)
-	for prefix in ["deck_counts", "card_costs", "slice_hp"]:
-		var short: String = {"deck_counts": "deck.", "card_costs": "cost.", "slice_hp": "hp."}[prefix]
+	for prefix in ["deck_counts", "card_costs", "slice_hp", "slice_life", "wave_mix"]:
+		var short: String = {"deck_counts": "deck.", "card_costs": "cost.", "slice_hp": "hp.", "slice_life": "life.",
+				"wave_mix": "mix."}[prefix]
 		if k.begins_with(short):
 			var d: Dictionary = (cfg.get(prefix) as Dictionary).duplicate()
 			d[k.trim_prefix(short)] = int(v)
+			if prefix == "wave_mix" and int(v) <= 0:
+				d.erase(k.trim_prefix(short))
 			cfg.set(prefix, d)
 			return
+	if k.begins_with("type."):
+		# type.<kind>=hp,hit
+		var types: Dictionary = cfg.drone_types.duplicate(true)
+		var hh := v.split(",")
+		types[k.trim_prefix("type.")] = {"hp": int(hh[0]), "hit": int(hh[1]) if hh.size() > 1 else 1}
+		cfg.drone_types = types
+		return
 	if k == "drone_steps":
 		var p := PackedInt32Array()
 		for x in v.split(","):
 			p.append(int(x))
 		cfg.drone_steps = p
-	elif k == "drone_consumed" or k == "distinct_landing_sectors" or k == "gun_fires_all":
+	elif k in ["drone_consumed", "distinct_landing_sectors", "gun_fires_all", "replace_allowed", "slice_holds_card"]:
 		cfg.set(k, v == "1" or v == "true")
 	else:
 		cfg.set(k, int(v))
@@ -135,7 +144,8 @@ func threat(s: ProtoSliceState) -> float:
 	var t := 0.0
 	var faced: Dictionary = {}
 	for e in s.enemies:
-		t += THREAT_PER_HP * cfg.breach_cost * float(e.hp) / float(cfg.drone_hp)
+		var kind := ProtoSliceRules.drone_kind(e)
+		t += THREAT_PER_HP * cfg.breach_cost * cfg.drone_hit_of(kind) * float(e.hp) / float(cfg.drone_hp_of(kind))
 		faced[posmod(int(e.sector) + int(e.step), cfg.sectors)] = true
 	for i in s.sockets.size():
 		if faced.has(i):
@@ -276,9 +286,13 @@ func play_policy(seed: int, policy: Callable) -> Dictionary:
 func short_of_defends(s: ProtoSliceState) -> Dictionary:
 	var ev := ProtoSliceRules.preview(s, cfg)
 	var breached: Dictionary = {}
+	# Cover (PROTO2d): a socket whose hit costs HP or breaks the slice there needs a card to answer it.
+	var uncovered: Dictionary = {}
 	for e in ev:
 		if e.type == "hit" and String(e.kind) == "":
 			breached[int(e.socket)] = true
+		if e.type == "hit" and (String(e.kind) == "" or bool(e.destroyed)):
+			uncovered[int(e.socket)] = true
 	var shields := 0
 	var cards := 0
 	var budget := s.energy
@@ -294,7 +308,7 @@ func short_of_defends(s: ProtoSliceState) -> Dictionary:
 			budget -= cfg.cost_of(k)
 			shields += 1
 	return {"breaches": breached.size(), "shields": shields, "short": breached.size() > shields,
-			"short_any": breached.size() > cards}
+			"short_any": breached.size() > cards, "short_cover": uncovered.size() > cards}
 
 
 func run(seeds: int, beam_w: int) -> Dictionary:
@@ -328,6 +342,10 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var differ3_turns := 0
 	var guns_by_turn: Array = [0, 0, 0, 0, 0, 0, 0, 0]
 	var turn_count: Array = [0, 0, 0, 0, 0, 0, 0, 0]
+	var nontrivial := 0
+	var short_cover := 0
+	var last3_turns := 0
+	var last3_nontrivial := 0
 	# HP changes nothing but the end: play with HP out of reach, judge a win against the real start HP afterwards.
 	var real_hp := cfg.start_hp
 	cfg.start_hp = UNCAPPED_HP
@@ -355,7 +373,10 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		if int(gr.hp_lost) - int(best.hp_lost) >= 2:
 			beats += 1
 		fight_turns += (best.turns as Array).size()
+		var turn_i := 0
 		for step in best.turns:
+			var last3 := turn_i >= (best.turns as Array).size() - 3
+			turn_i += 1
 			var s: ProtoSliceState = step.state
 			for k in s.hand:
 				drawn[k] += 1
@@ -376,8 +397,13 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			var sd := short_of_defends(s)
 			short += int(sd.short)
 			short_any += int(sd.short_any)
+			short_cover += int(sd.short_cover)
 			var tie := _ties(s)
 			turns += 1
+			nontrivial += int(bool(tie.nontrivial))
+			if last3:
+				last3_turns += 1
+				last3_nontrivial += int(bool(tie.nontrivial))
 			if tie.near_distinct >= 2:
 				multi += 1
 			if tie.near_distinct <= 1:
@@ -393,6 +419,10 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	for i in guns_by_turn.size():
 		guns_avg.append(snappedf(float(guns_by_turn[i]) / maxf(float(turn_count[i]), 1.0), 0.01))
 	return {
+		"share_turns_nontrivial_best": snappedf(float(nontrivial) / maxi(turns, 1), 0.001),
+		"share_turns_short_of_cover_best": snappedf(float(short_cover) / maxi(turns, 1), 0.001),
+		"share_last3_nontrivial_best": snappedf(float(last3_nontrivial) / maxi(last3_turns, 1), 0.001),
+		"hp_window": _hp_window(best_lost, greedy_lost, rand_lost),
 		"share_turns_gun_invest_best": snappedf(float(invest_turns) / maxi(turns, 1), 0.001),
 		"share_turns_plug_invest_differs": snappedf(float(differ_turns) / maxi(turns, 1), 0.001),
 		"share_turns_plug_invest_pre_differs": snappedf(float(differ3_turns) / maxi(turns, 1), 0.001),
@@ -400,6 +430,9 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"start_hp_for": {"random_0.60": _hp_for(rand_lost, 0.6), "random_0.85": _hp_for(rand_lost, 0.85),
 				"greedy_0.95": _hp_for(greedy_lost, 0.95)},
 		"random_lost_sorted": _sorted(rand_lost),
+		"greedy_lost_sorted": _sorted(greedy_lost),
+		"best_lost_sorted": _sorted(best_lost),
+		"last3_turns": last3_turns,
 		"seeds": seeds, "beam": beam_w, "turns": turns,
 		"best_turns_per_fight": snappedf(float(fight_turns) / n, 0.01),
 		"greedy_turns_per_fight": snappedf(float(greedy_turns) / n, 0.01),
@@ -416,6 +449,41 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"best_beats_greedy_avg": snappedf((greedy_tot - best_tot) / n, 0.01) if beam_w > 0 else 0.0,
 		"share_fights_best_beats_greedy_by_2": snappedf(beats / n, 0.001),
 	}
+
+
+## The share of these (uncapped) HP losses that a start HP of `hp` survives (a fight is won while HP stays above 0).
+func _win_at(losses: Array, hp: int) -> float:
+	var n := 0
+	for x in losses:
+		n += int(int(x) < hp)
+	return float(n) / maxf(float(losses.size()), 1.0)
+
+
+## Fight 2's start-HP window (brief PROTO2d): the start HPs at which GREEDY wins 0.60-0.85, RANDOM <= 0.20 and BEST
+## >= 0.95 (BEST skipped at beam 0). {lo, hi (-1 = none), pick (the window's middle, else the HP with GREEDY nearest
+## 0.725), at_pick: {best, greedy, random}}.
+func _hp_window(best: Array, greedy: Array, rand: Array) -> Dictionary:
+	var top := 1
+	for arr in [best, greedy, rand]:
+		for x in arr:
+			top = maxi(top, int(x) + 2)
+	var lo := -1
+	var hi := -1
+	var near_hp := 1
+	var near_d := INF
+	for h in range(1, top + 1):
+		var g := _win_at(greedy, h)
+		var ok := g >= 0.6 and g <= 0.85 and _win_at(rand, h) <= 0.2 and (best.is_empty() or _win_at(best, h) >= 0.95)
+		if ok:
+			if lo < 0:
+				lo = h
+			hi = h
+		if absf(g - 0.725) < near_d:
+			near_d = absf(g - 0.725)
+			near_hp = h
+	var pick := (lo + hi) / 2 if lo > 0 else near_hp
+	return {"lo": lo, "hi": hi, "pick": pick, "at_pick": {"best": snappedf(_win_at(best, pick), 0.001),
+			"greedy": snappedf(_win_at(greedy, pick), 0.001), "random": snappedf(_win_at(rand, pick), 0.001)}}
 
 
 ## The least start HP at which a share `share` of fights with these (uncapped) HP losses are won.
@@ -442,10 +510,17 @@ func _ties(s: ProtoSliceState) -> Dictionary:
 			alive.append("%d:%d" % [e.id, e.hp])
 		scored.append({"score": sc, "sig": "%s|%s" % [",".join(alive), after.socket_key()]})
 	var near: Dictionary = {}
+	var near_lines := 0
 	for x in scored:
 		if float(x.score) <= best + NEAR:
 			near[x.sig] = true
-	return {"lines": ls.size(), "near_distinct": near.size()}
+			near_lines += 1
+	# Doing nothing: the line with no installs (the board as it stands).
+	var r0 := resolve(s)
+	var empty_score := float(r0.lost) + threat(r0.after)
+	# A non-trivial choice: playing cards beats doing nothing by NEAR or more, and most ways to play them are worse.
+	var nontrivial := empty_score - best >= NEAR and float(near_lines) <= 0.5 * float(scored.size())
+	return {"lines": ls.size(), "near_distinct": near.size(), "nontrivial": nontrivial}
 
 
 ## Prints BEST's whole fight for `seed`: each turn's board, line and END TURN events (--trace=<seed>).
@@ -467,11 +542,12 @@ func summary(r: Dictionary) -> String:
 	return ("SLICE_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight best=%.2f greedy=%.2f | 2+near-distinct=%.3f "
 			+ "forced=%.3f | short(best)=%.3f short-any=%.3f short(greedy)=%.3f | rate=%s share=%s | best win=%.3f lost=%.2f max=%d | "
 			+ "greedy win=%.3f lost=%.2f | rand win=%.3f lost=%.2f | best<greedy by %.2f, by2 share=%.3f | hp for %s"
-			+ " | invest=%.3f differs=%.3f guns/turn=%s") % [r.seeds, r.beam,
+			+ " | invest=%.3f differs=%.3f guns/turn=%s | nontrivial=%.3f last3=%.3f | hp_window=%s") % [r.seeds, r.beam,
 			str(r.get("overrides", [])), r.get("seconds", 0.0), r.best_turns_per_fight, r.greedy_turns_per_fight,
 			r.share_turns_2plus_near_distinct, r.share_turns_forced, r.share_turns_short_of_defends_best,
 			r.share_turns_short_of_any_best, r.share_turns_short_of_defends_greedy, str(r.play_rate_best),
 			str(r.play_share_best), r.best.win_rate, r.best.avg_hp_lost, r.best.max_hp_lost, r.greedy.win_rate,
 			r.greedy.avg_hp_lost, r.random.win_rate, r.random.avg_hp_lost, r.best_beats_greedy_avg,
 			r.share_fights_best_beats_greedy_by_2, str(r.start_hp_for), r.share_turns_gun_invest_best,
-			r.share_turns_plug_invest_differs, str(r.guns_standing_by_turn_best)]
+			r.share_turns_plug_invest_differs, str(r.guns_standing_by_turn_best), r.share_turns_nontrivial_best,
+			r.share_last3_nontrivial_best, str(r.hp_window)]
