@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_cfg")
 sectors = 6
-start_hp = 36
-hand_size = 3
+start_hp = 72
+hand_size = 4
 energy_per_turn = 2
 deck_counts = {
 "gun": 4,
@@ -21,13 +21,17 @@ slice_hp = {
 "shield": 2
 }
 gun_damage = 1
+gun_fires_all = true
 drone_hp = 2
 drone_hit = 1
-breach_cost = 3
+breach_cost = 5
 drone_consumed = true
-wave_count = 6
+wave_count = 8
 wave_size = 4
 drone_steps = PackedInt32Array(0)
 distinct_landing_sectors = true
+lane_count = 4
+lane_shift_every = 1
+lane_shift = 1
 turn_limit = 0
 playback_seconds = PackedFloat32Array(0.4, 0.45, 0.35, 0.35)

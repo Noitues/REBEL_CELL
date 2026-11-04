@@ -48,8 +48,11 @@ func _staying() -> ProtoSliceConfig:
 
 
 # ------------------------------------------------------------------------------------------------ the three checks
-func test_preview_equals_resolve_on_200_seeded_lines_in_both_drone_modes() -> void:
-	for c in [cfg, _staying()]:
+func test_preview_equals_resolve_on_200_seeded_lines_in_every_mode() -> void:
+	var nearest: ProtoSliceConfig = cfg.duplicate(true)
+	nearest.gun_fires_all = false
+	nearest.lane_count = 0
+	for c in [cfg, _staying(), nearest]:
 		var rng := RandomNumberGenerator.new()
 		var mismatches := 0
 		var untouched := 0
@@ -163,14 +166,87 @@ func test_no_energy_no_install() -> void:
 
 
 # ------------------------------------------------------------------------------------------------ END TURN steps
-func test_a_gun_hits_the_nearest_drone_in_its_sector_inner_first() -> void:
-	var s := _board([], [_drone(1, ProtoSliceState.OUTER, 3), _drone(2, ProtoSliceState.INNER, 3)])
+func test_a_nearest_only_gun_hits_the_nearest_drone_in_its_sector_inner_first() -> void:
+	var c: ProtoSliceConfig = cfg.duplicate(true)
+	c.gun_fires_all = false
+	var s := _board([], [_drone(1, ProtoSliceState.OUTER, 3), _drone(2, ProtoSliceState.INNER, 3)], c)
 	s.sockets[3] = {"kind": "gun", "hp": 1}
-	var ev := ProtoSliceRules.end_turn(s, cfg)
+	var ev := ProtoSliceRules.end_turn(s, c)
 	var fires := ev.filter(func(e): return e.type == "fire")
 	assert_eq(fires.size(), 1, "one shot per gun")
 	assert_eq(int(fires[0].enemy), 2, "INNER before OUTER")
-	assert_eq(int(fires[0].damage), cfg.gun_damage)
+	assert_eq(int(fires[0].damage), c.gun_damage)
+
+
+func test_a_fires_all_gun_shoots_every_drone_in_its_sector_inner_first() -> void:
+	var c: ProtoSliceConfig = cfg.duplicate(true)
+	c.gun_fires_all = true
+	var s := _board([], [_drone(1, ProtoSliceState.OUTER, 3), _drone(2, ProtoSliceState.INNER, 3),
+			_drone(3, ProtoSliceState.OUTER, 4)], c)
+	s.sockets[3] = {"kind": "gun", "hp": 1}
+	var ev := ProtoSliceRules.end_turn(s, c)
+	var fires := ev.filter(func(e): return e.type == "fire")
+	assert_eq(fires.size(), 2, "one shot at each drone in its own sector, none at sector 4")
+	assert_eq([int(fires[0].enemy), int(fires[1].enemy)], [2, 1], "INNER before OUTER")
+
+
+func test_an_established_fires_all_gun_keeps_its_sector_clear_and_a_fresh_one_in_front_of_a_drone_breaks() -> void:
+	var c: ProtoSliceConfig = cfg.duplicate(true)
+	c.gun_fires_all = true
+	# Established: the drone was shot on OUTER last turn (1 HP left, now INNER); a fresh one stands behind it.
+	var s := _board([], [_drone(1, ProtoSliceState.INNER, 2, c.drone_hp - c.gun_damage), _drone(2, ProtoSliceState.OUTER, 2)], c)
+	s.sockets[2] = {"kind": "gun", "hp": 1}
+	var ev := ProtoSliceRules.end_turn(s, c)
+	assert_true(ev.filter(func(e): return e.type == "hit").is_empty(), "the INNER drone dies before it hits")
+	assert_eq(String(s.sockets[2].kind), "gun", "the gun is never hit")
+	assert_eq(int(s.enemy(2).hp), c.drone_hp - c.gun_damage, "the one behind is shot on OUTER")
+	# Fresh: a full-HP drone already INNER survives the shot, hits the gun and breaks it.
+	var f := _board([], [_drone(1, ProtoSliceState.INNER, 2)], c)
+	f.sockets[2] = {"kind": "gun", "hp": 1}
+	var ev2 := ProtoSliceRules.end_turn(f, c)
+	var hits := ev2.filter(func(e): return e.type == "hit")
+	assert_eq(hits.size(), 1)
+	assert_true(bool(hits[0].destroyed), "the fresh gun is destroyed by the drone it only chipped")
+
+
+func test_next_kills_marks_a_drone_one_shot_from_the_same_standing_gun() -> void:
+	var c: ProtoSliceConfig = cfg.duplicate(true)
+	c.gun_fires_all = true
+	var s := _board([], [_drone(1, ProtoSliceState.OUTER, 1), _drone(2, ProtoSliceState.INNER, 4),
+			_drone(3, ProtoSliceState.OUTER, 4)], c)
+	s.sockets[1] = {"kind": "gun", "hp": 1}
+	s.sockets[4] = {"kind": "gun", "hp": 1}
+	var before := s.signature()
+	var nk := ProtoSliceRules.next_kills(s, c)
+	assert_true(nk.has(1), "shot on OUTER, steps in facing the gun that still stands")
+	assert_false(nk.has(3), "the gun at 4 is broken by drone 2, so drone 3 is not marked")
+	assert_false(nk.has(2), "drone 2 is spent by its hit")
+	assert_eq(s.signature(), before, "next_kills reads a copy")
+
+
+func test_lanes_keep_waves_on_marked_sectors_and_shift_to_new_ones() -> void:
+	var c: ProtoSliceConfig = cfg.duplicate(true)
+	c.lane_count = 4
+	c.lane_shift_every = 1
+	c.lane_shift = 1
+	c.wave_size = 4
+	for seed in [3, 8, 21]:
+		var s := ProtoSliceRules.fight_from_seed(c, seed)
+		assert_eq(s.lanes.size(), c.wave_count)
+		for w in s.waves.size():
+			var lanes: Array = s.lanes[w]
+			assert_eq(lanes.size(), c.lane_count)
+			for d in s.waves[w]:
+				assert_true(lanes.has(int(d.sector)), "seed %d wave %d uses only its lanes" % [seed, w])
+			if w > 0:
+				var kept := 0
+				for x in lanes:
+					kept += int((s.lanes[w - 1] as Array).has(x))
+				assert_eq(kept, c.lane_count - c.lane_shift, "each wave swaps lane_shift lanes for new sectors")
+	var off: ProtoSliceConfig = cfg.duplicate(true)
+	off.lane_count = 0
+	for l in ProtoSliceRules.fight_from_seed(off, 3).lanes:
+		assert_eq(l, [], "lanes off: every sector")
 
 
 func test_a_gun_fires_before_the_hit_so_a_drone_it_kills_never_hits() -> void:

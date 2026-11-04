@@ -20,6 +20,8 @@ extends Resource
 @export var slice_hp: Dictionary = {"gun": 1, "shield": 2}
 ## Damage of one GUN slice's shot.
 @export var gun_damage: int = 1
+## True: a GUN shoots EVERY drone in its sector each END TURN (INNER first, then OUTER); false: only the nearest one.
+@export var gun_fires_all: bool = false
 ## Drone HP.
 @export var drone_hp: int = 2
 ## Damage an INNER drone deals to the installed slice it faces (the excess never carries over to the player).
@@ -33,6 +35,12 @@ extends Resource
 @export var wave_count: int = 6
 ## Drones per wave.
 @export var wave_size: int = 4
+## Lanes: the waves use only this many sectors at a time (0 = every sector). The lanes are marked on the board.
+@export var lane_count: int = 0
+## Every this many waves, `lane_shift` lanes are swapped for new sectors (0 = the lanes never change).
+@export var lane_shift_every: int = 0
+## Lanes swapped at each shift.
+@export var lane_shift: int = 1
 ## The steps an OUTER drone may print (sectors it turns while stepping in; + is clockwise). [0] = straight in.
 @export var drone_steps: PackedInt32Array = PackedInt32Array([0])
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).

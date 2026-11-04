@@ -8139,6 +8139,9 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - **2026-11-03 PROTO2, slice prototype P2 (defaults built):** (a) drones consumed by their hit (recommended) or staying
   until shot (`drone_consumed`, measured unwinnable)? (b) 36 HP / empty socket costs 3 are solver picks, tune by feel;
   (c) keep the hovered-install preview? Details: the PROTO2 entry.
+- **2026-11-03 PROTO2b, guns matter (defaults built):** (a) 72 HP / empty socket 5 scale, or back to 36/3 with a smaller
+  planning gap? (b) late-fight guns on most sockets: shift lanes faster if it reads solved? (c) hand 4 or 3? Details:
+  the PROTO2b entry.
 - **2026-10-19 W1 NA-12, per-seed city (defaults built):** (a) the city seed is derived from the campaign seed and saved
   as its own field (a "reroll city" option needs no format change: say if you want it); (b) key locations stay today's
   Exploit Sites until B2 is ruled; (c) generation budget 2 s per seed on the target PC (measured: 25 ms worst of 1,000);
@@ -11621,6 +11624,34 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   free step be a card-like choice? (2) 44 HP and 7 waves of 4 are numbers chosen by solver, not by feel: re-tune after the
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
+
+## PROTO2b (2026-11-03 night, branch v2-proto-slice-b): slice prototype P2, give the GUN a job
+- **Why:** testers 4/10 and 3/10: a GUN facing a fresh INNER drone shot it 2->1 and broke, so it was "a worse shield";
+  every turn was "a card on each red -3", SHIELD always right, 0-6 HP lost of 36. Goal: a real trade between PLUGGING
+  this turn's hits (shield) and INVESTING in a gun that keeps a sector clear later.
+- **Levers measured (config flags, SLICE_PROTO_TUNING.md PROTO2b):** L1 a GUN shoots every drone in its sector
+  (`gun_fires_all`); L2 gun damage 2 vs drone HP 3; L3 lanes (`lane_count`, `lane_shift_every`, `lane_shift`; waves
+  use only the lanes, which shift to new sectors); L4 retune. **Kept: L1 + L3 + L4.** L2 is the same game as damage 1
+  vs HP 2 (a drone is shot twice before it lands either way) and measured identical, so it is dropped. L1 alone makes
+  guns pay but lowers the planning gap (BEST beats GREEDY 1.75); lanes alone with 3 lanes solve the fight, with 4 change
+  little. L1 + lanes 4 shifting 1 sector per wave (each wave keeps 3 sectors, opens 1) makes a placed gun keep paying
+  while new sectors keep opening; a hand of 4 (a gun and a shield to choose between more often), 8 waves and an empty
+  socket costing 5 bring the gap and the trade over the targets. HP 72 puts RANDOM at 0.67.
+- **Shipped and measured (200 seeds, beam 6):** GREEDY wins 1.00 (loses 2.50), RANDOM 0.67 (0.58 at 70 HP, 0.80 at 76),
+  BEST loses 0.03 and beats GREEDY by 2.48, installs GUN 0.60 / SHIELD 0.40, BEST invests in a gun (on a socket no INNER
+  drone faces) on 0.48 of turns, BEST's and GREEDY's lines differ in plug-vs-invest count on 0.31 of turns (0.37 counting
+  pre-placed shields). Guns standing by turn (BEST): 1.8 at turn 3, 4.6 at turn 6 of 9: not "guns everywhere by turn 3",
+  but late in the fight most sockets hold guns (the lane that opens each wave still needs a plug or a new gun).
+- **Clarity fixes (tester findings):** a drone whose hit lands is drawn breaking (cracked, broken rim; tooltip "spent by
+  its hit"), the slice it hits shows its HP after the hit (the lost dot hollow red), an empty socket keeps the red cost;
+  a "next" ring (dashed yellow + small skull) on a drone a gun leaves one shot from dead still facing that standing gun
+  (`ProtoSliceRules.next_kills`, read off the resolved copy: this END TURN's result); log lines name the subject ("drone
+  K hits GUN at socket 2: GUN 1->0, destroyed; K is spent"); card HP drawn as white dots on the slice art labeled HP, the
+  card text no longer ends in "1 HP"; the deck | discard counter has a hover; next-wave markers and chevrons brighter;
+  a gun's shot at an OUTER drone runs in a wider lane so it passes beside the INNER drone.
+- **Open questions for the designer:** (1) is the bigger scale (72 HP, an empty socket 5) fine, or keep 36/3 and accept
+  a planning gap under 2 HP? (2) late in the fight BEST holds 4-5 guns; if that reads as solved in play, the next lever
+  is lanes shifting 2 sectors a wave (measured: gap 2.30, trade 0.22). (3) hand 4 vs 3: hand 3 measured trade 0.25-0.27.
 
 ## PROTO2 (2026-11-03, branch v2-proto-slice): slice prototype P2, build the tower from slice cards
 - **Built** as a separate prototype under `tools/proto_slice/` (P1 in tools/proto_combat untouched; the designer

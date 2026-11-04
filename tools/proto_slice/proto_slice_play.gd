@@ -99,16 +99,18 @@ static func events_text(ev: Array) -> Array:
 		var who := ProtoSliceRules.drone_label(int(e.get("enemy", -1)))
 		match String(e.type):
 			"fire":
-				out.append("GUN in socket %d hits drone %s on the %s ring for %d%s." % [int(e.socket), who,
-						"INNER" if int(e.ring) == ProtoSliceState.INNER else "OUTER", int(e.damage),
-						" and destroys it" if bool(e.kill) else ""])
+				out.append("GUN at socket %d shoots drone %s (%s) for %d: drone %s %s." % [int(e.socket), who,
+						"INNER" if int(e.ring) == ProtoSliceState.INNER else "OUTER", int(e.damage), who,
+						"is destroyed" if bool(e.kill) else "survives"])
 			"hit":
-				var after := " The drone stays on INNER." if bool(e.stays) else " The drone is gone."
+				var after := " %s stays on INNER." % who if bool(e.stays) else " %s is spent." % who
 				if String(e.kind) == "":
-					out.append("Drone %s hits empty socket %d: you lose %d HP.%s" % [who, int(e.socket), int(e.cost), after])
+					out.append("drone %s hits empty socket %d: you lose %d HP;%s" % [who, int(e.socket), int(e.cost), after])
 				else:
-					out.append("Drone %s hits the %s in socket %d: it loses %d HP%s.%s" % [who, String(e.kind).to_upper(),
-							int(e.socket), int(e.damage), " and is destroyed" if bool(e.destroyed) else "", after])
+					var k := String(e.kind).to_upper()
+					var left := maxi(int(e.slice_hp) - int(e.damage), 0)
+					out.append("drone %s hits %s at socket %d: %s %d->%d%s;%s" % [who, k, int(e.socket), k, int(e.slice_hp),
+							left, ", destroyed" if bool(e.destroyed) else "", after])
 			"step":
 				out.append("Drone %s steps in from OUTER sector %d to INNER sector %d." % [who, int(e.from), int(e.to)])
 			"spawn":

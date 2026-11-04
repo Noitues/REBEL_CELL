@@ -53,9 +53,11 @@ const C_DIM := Color("6b7383")
 const C_CARD := Color("232a38")
 
 const CARD_TEXT := {
-	"gun": ["GUN", "Install: fires 1 at the nearest drone in its sector. 1 HP"],
-	"shield": ["SHIELD", "Install: takes hits for you. 2 HP"],
+	"gun": ["GUN", "Shoots all drones in its sector. Breaks at 1 hit"],
+	"shield": ["SHIELD", "Takes drone hits for you. Breaks at 2 hits"],
 }
+## The deck | discard counter's hover area.
+const DECK_RECT := Rect2(100, 674, 120, 40)
 
 var cfg: ProtoSliceConfig
 var state: ProtoSliceState
@@ -81,6 +83,8 @@ var playback_in_headless: bool = false
 var _ghost_socket: int = -1
 ## While drawing: the sockets are lit (a card is picked or dragged).
 var _lit: bool = false
+## While drawing: ProtoSliceRules.next_kills of the board drawn (id -> socket), the drones with a "next" ring.
+var _next: Dictionary = {}
 
 
 func _ready() -> void:
@@ -412,6 +416,8 @@ func hit(pos: Vector2) -> Dictionary:
 		return {"kind": "restart"}
 	if NEWSEED_RECT.has_point(pos):
 		return {"kind": "new_seed"}
+	if DECK_RECT.has_point(pos):
+		return {"kind": "deck"}
 	for i in state.hand.size():
 		if card_rect(i).has_point(pos):
 			return {"kind": "card", "hand": i}
@@ -481,6 +487,7 @@ func _draw() -> void:
 		state = ghost.state
 		preview = ghost.preview
 		_ghost_socket = int(hov.socket)
+	_next = {} if not now.is_empty() else ProtoSliceRules.next_kills(state, cfg)
 	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
 	_draw_rings()
 	_draw_incoming()
@@ -526,8 +533,10 @@ func _draw_incoming() -> void:
 		var tip := CENTER + Vector2.from_angle(a) * (R_OUTER + 3)
 		var dirv := Vector2.from_angle(a)
 		var o := dirv.orthogonal()
-		draw_colored_polygon(PackedVector2Array([tip, tip + dirv * 14 + o * 10, tip + dirv * 14 - o * 10]),
-				Color(C_DRONE, 0.45))
+		var tri := PackedVector2Array([tip, tip + dirv * 18 + o * 13, tip + dirv * 18 - o * 13])
+		draw_colored_polygon(tri, C_DRONE.lightened(0.25))
+		tri.append(tip)
+		draw_polyline(tri, C_TEXT, 2.0)
 
 
 func _wedge(r0: float, r1: float, a0: float, a1: float, col: Color) -> void:
@@ -584,6 +593,7 @@ func _kind_color(kind: String) -> Color:
 ## on the outer edge (hollow = HP lost); lit sockets when a card is picked; the hovered install is outlined.
 func _draw_tower() -> void:
 	var lit := _lit
+	var dmg := _slice_damage()
 	for sock in cfg.sectors:
 		var slot: Dictionary = state.sockets[sock]
 		var kind := String(slot.kind)
@@ -603,13 +613,17 @@ func _draw_tower() -> void:
 			else:
 				draw_arc(CENTER, R_TOWER - 8, mid - _half() + 0.12, mid + _half() - 0.12, 20, C_SHIELD.lightened(0.45), 9.0)
 			_word("GUN" if kind == "gun" else "SHIELD", CENTER + Vector2.from_angle(mid) * (R_CORE + 16) + Vector2(0, 4), 10, C_TEXT)
-			# HP pips across the outer edge.
+			# HP pips across the outer edge: the HP the slice has AFTER this END TURN's hits (a pip the hit takes is
+			# drawn hollow in red; a hollow white pip was lost before).
 			var full := cfg.hp_of(kind)
+			var after := maxi(int(slot.hp) - int(dmg.get(sock, 0)), 0)
 			for i in full:
 				var pa := mid + deg_to_rad(11.0) * (i - (full - 1) / 2.0)
 				var pp := CENTER + Vector2.from_angle(pa) * (R_TOWER - 22)
-				if i < int(slot.hp):
+				if i < after:
 					draw_circle(pp, PIP_R, C_TEXT)
+				elif i < int(slot.hp):
+					draw_arc(pp, PIP_R, 0, TAU, 16, C_HIT, 2.5)
 				else:
 					draw_arc(pp, PIP_R, 0, TAU, 16, C_TEXT, 1.5)
 		if lit:
@@ -618,11 +632,27 @@ func _draw_tower() -> void:
 			_wedge_outline(R_CORE + 4, R_TOWER + 2, a0, a1, C_TEXT, 4.0, false)
 
 
+## Drones: body, HP dots, HP number, letter. A drone this END TURN's hit uses up is drawn breaking (cracked, its rim
+## broken); a drone a gun leaves within one more shot of the same gun gets the dashed "next" ring with a small skull.
 func _draw_enemies() -> void:
+	var spent := _spent()
 	for e in state.enemies:
 		var p := enemy_pos(e)
-		draw_circle(p, ENEMY_R, C_DRONE)
-		draw_arc(p, ENEMY_R, 0, TAU, 32, C_DRONE.lightened(0.4), 2.0)
+		var id := int(e.id)
+		if _next.has(id):
+			_dashed_circle(p, ENEMY_R + 7, C_SHOT, 3.0)
+			_skull(p + Vector2(ENEMY_R + 4, -ENEMY_R - 2), 0.55)
+		if spent.has(id):
+			draw_circle(p, ENEMY_R, C_DRONE.darkened(0.45))
+			_dashed_circle(p, ENEMY_R, C_DRONE.lightened(0.4), 2.0)
+			# A crack across the top of the body, clear of the HP number.
+			var crack := PackedVector2Array([p + Vector2(-ENEMY_R + 2, -9), p + Vector2(-9, -15), p + Vector2(-2, -8),
+					p + Vector2(5, -16), p + Vector2(12, -9), p + Vector2(ENEMY_R - 2, -12)])
+			draw_polyline(crack, Color.BLACK, 5.0)
+			draw_polyline(crack, C_TEXT, 2.0)
+		else:
+			draw_circle(p, ENEMY_R, C_DRONE)
+			draw_arc(p, ENEMY_R, 0, TAU, 32, C_DRONE.lightened(0.4), 2.0)
 		var mx := cfg.drone_hp
 		for i in mx:
 			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - 7)
@@ -634,6 +664,32 @@ func _draw_enemies() -> void:
 ## Lanes either side of drone `e`'s line to the tower: -1 = the shot lane, +1 = the hit lane.
 func _lane_angle(e: Dictionary, lane: int) -> float:
 	return (enemy_pos(e) - CENTER).angle() + deg_to_rad(LANE_DEG) * lane
+
+
+## Where a gun's shot at drone `e` leaves the tower: the shot lane, twice as wide for an OUTER drone so the arrow passes
+## beside an INNER drone in the same sector.
+func _shot_src(e: Dictionary) -> Vector2:
+	var lane := -1.0 if int(e.ring) == ProtoSliceState.INNER else -2.0
+	return CENTER + Vector2.from_angle((enemy_pos(e) - CENTER).angle() + deg_to_rad(LANE_DEG) * lane) * (R_TOWER + 6)
+
+
+## Drones this END TURN's hits use up (id -> true): they hit and are gone (drawn breaking).
+func _spent() -> Dictionary:
+	var out: Dictionary = {}
+	var killed := _killed()
+	for ev in preview:
+		if ev.type == "hit" and not bool(ev.stays) and not killed.has(int(ev.enemy)):
+			out[int(ev.enemy)] = true
+	return out
+
+
+## Slice HP this END TURN's hits take, per socket (socket -> HP).
+func _slice_damage() -> Dictionary:
+	var out: Dictionary = {}
+	for ev in preview:
+		if ev.type == "hit" and String(ev.kind) != "":
+			out[int(ev.socket)] = int(out.get(int(ev.socket), 0)) + int(ev.damage)
+	return out
 
 
 func _killed() -> Dictionary:
@@ -660,9 +716,9 @@ func _draw_preview_lines() -> void:
 					var inward := (CENTER - p).normalized()
 					var tipc := p + inward * (ENEMY_R + 34)
 					var o := inward.orthogonal()
-					var colc := Color(C_DRONE.lightened(0.35), 0.9)
-					draw_line(tipc - inward * 10 + o * 11, tipc, colc, 4.0)
-					draw_line(tipc - inward * 10 - o * 11, tipc, colc, 4.0)
+					var colc := C_DRONE.lightened(0.6)
+					draw_line(tipc - inward * 12 + o * 13, tipc, colc, 6.0)
+					draw_line(tipc - inward * 12 - o * 13, tipc, colc, 6.0)
 					continue
 				var g := ghost_pos(int(ev.enemy))
 				var col := Color(C_DRONE.lightened(0.35), 0.9)
@@ -684,7 +740,7 @@ func _draw_preview_lines() -> void:
 					draw_line(from, tip, col, 3.0)
 					_arrow_head(tip, tip - from, 8, col)
 			"fire":
-				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
+				var src := _shot_src(e)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
 				draw_line(src, dst, C_SHOT, 3.0)
 				_arrow_head(dst, dst - src, 10, C_SHOT)
@@ -713,9 +769,9 @@ func _draw_preview_badges() -> void:
 		var out := (p - CENTER).normalized()
 		match String(ev.type):
 			"fire":
-				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
+				var src := _shot_src(e)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
-				var lab := src.lerp(dst, 0.5) - out.orthogonal() * 22
+				var lab := src.lerp(dst, 0.5 if int(e.ring) == ProtoSliceState.INNER else 0.72) - out.orthogonal() * 22
 				draw_circle(lab, 11, C_BG)
 				draw_arc(lab, 11, 0, TAU, 20, C_SHOT, 2.0)
 				_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
@@ -830,9 +886,13 @@ func _card_icon(kind: String, c: Vector2, ok: bool) -> void:
 		draw_line(c + Vector2(0, 2), c + Vector2(0, -18), col.lightened(0.3), 6.0)
 	else:
 		draw_arc(c + Vector2(0, 22), 28, -PI * 0.72, -PI * 0.28, 12, col.lightened(0.45), 6.0)
+	# The slice's HP as the same white pips the tower draws on an installed slice (on the slice art, not a cost).
 	var full := cfg.hp_of(kind)
 	for i in full:
-		draw_circle(c + Vector2((i - (full - 1) / 2.0) * 14.0, 6), PIP_R, C_TEXT if ok else C_DIM)
+		var pp := c + Vector2((i - (full - 1) / 2.0) * 14.0, 6)
+		draw_circle(pp, PIP_R + 1, Color.BLACK)
+		draw_circle(pp, PIP_R, C_TEXT if ok else C_DIM)
+	_word("HP", c + Vector2((full - 1) * 7.0 + 22, 11), 11, C_TEXT if ok else C_DIM)
 
 
 func _draw_outcome() -> void:
@@ -877,6 +937,10 @@ func tooltip_at(pos: Vector2) -> String:
 			return "Restart this fight (seed %d)" % seed
 		"new_seed":
 			return "A new fight (seed %d)" % (seed + 1)
+		"deck":
+			return ("Deck %d | discard %d: cards left to draw | cards played or discarded. You draw to %d each turn; when "
+					+ "the deck runs out the discard is shuffled into it") % [state.draw_pile.size(), state.discard.size(),
+					cfg.hand_size]
 		"enemy":
 			return _enemy_text(int(h.enemy))
 		"ghost":
@@ -901,11 +965,14 @@ func _enemy_text(id: int) -> String:
 		if ev.type == "fire" and int(ev.enemy) == id:
 			parts.append("gun hits it for %d%s" % [int(ev.damage), " (dies)" if bool(ev.kill) else ""])
 		if ev.type == "hit" and int(ev.enemy) == id:
+			var spent := "" if bool(ev.stays) else "; the drone is spent by its hit"
 			if String(ev.kind) == "":
-				parts.append("empty socket: costs %d HP" % int(ev.cost))
+				parts.append("empty socket: costs you %d HP%s" % [int(ev.cost), spent])
 			else:
-				parts.append("takes %d HP of the %s%s" % [int(ev.damage), CARD_TEXT[String(ev.kind)][0],
-						" and destroys it" if bool(ev.destroyed) else ""])
+				parts.append("%s %d->%d HP%s%s" % [CARD_TEXT[String(ev.kind)][0], int(ev.slice_hp),
+						maxi(int(ev.slice_hp) - int(ev.damage), 0), ", destroyed" if bool(ev.destroyed) else "", spent])
+	if ProtoSliceRules.next_kills(state, cfg).has(id):
+		parts.append("this END TURN leaves it one shot from dead, facing the same GUN (ring: next)")
 	return ", ".join(parts)
 
 
@@ -916,8 +983,8 @@ func _socket_text(sock: int) -> String:
 	if kind == "":
 		t = "Socket %d, empty: a hit here costs %d HP" % [sock, cfg.breach_cost]
 	elif kind == "gun":
-		t = "Socket %d, GUN %d/%d HP: fires %d at the nearest drone in sector %d" % [sock, int(slot.hp), cfg.hp_of(kind),
-				cfg.gun_damage, sock]
+		t = "Socket %d, GUN %d/%d HP: fires %d at %s in sector %d" % [sock, int(slot.hp), cfg.hp_of(kind),
+				cfg.gun_damage, "every drone" if cfg.gun_fires_all else "the nearest drone", sock]
 	else:
 		t = "Socket %d, SHIELD %d/%d HP: a drone hit takes %d HP of it, not yours" % [sock, int(slot.hp), cfg.hp_of(kind),
 				cfg.drone_hit]
@@ -958,11 +1025,11 @@ func _arrow_head(tip: Vector2, dirv: Vector2, s: float, col: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([tip, tip - d * s + o * s * 0.6, tip - d * s - o * s * 0.6]), col)
 
 
-func _dashed_circle(c: Vector2, r: float, col: Color) -> void:
+func _dashed_circle(c: Vector2, r: float, col: Color, width: float = 2.0) -> void:
 	var n := 12
 	for i in n:
 		var a0 := TAU * i / n
-		draw_arc(c, r, a0, a0 + TAU / n * 0.55, 6, col, 2.0)
+		draw_arc(c, r, a0, a0 + TAU / n * 0.55, 6, col, width)
 
 
 func _cross(c: Vector2, s: float, col: Color) -> void:
@@ -972,10 +1039,10 @@ func _cross(c: Vector2, s: float, col: Color) -> void:
 	draw_line(c + Vector2(-s, s), c + Vector2(s, -s), col, 5.0)
 
 
-func _skull(c: Vector2) -> void:
-	draw_circle(c, 10, Color.WHITE)
-	draw_rect(Rect2(c + Vector2(-6, 5), Vector2(12, 7)), Color.WHITE)
-	draw_circle(c + Vector2(-4, -1), 3, Color.BLACK)
-	draw_circle(c + Vector2(4, -1), 3, Color.BLACK)
-	draw_line(c + Vector2(-2, 9), c + Vector2(-2, 12), Color.BLACK, 1.5)
-	draw_line(c + Vector2(2, 9), c + Vector2(2, 12), Color.BLACK, 1.5)
+func _skull(c: Vector2, k: float = 1.0) -> void:
+	draw_circle(c, 10 * k, Color.WHITE)
+	draw_rect(Rect2(c + Vector2(-6, 5) * k, Vector2(12, 7) * k), Color.WHITE)
+	draw_circle(c + Vector2(-4, -1) * k, 3 * k, Color.BLACK)
+	draw_circle(c + Vector2(4, -1) * k, 3 * k, Color.BLACK)
+	draw_line(c + Vector2(-2, 9) * k, c + Vector2(-2, 12) * k, Color.BLACK, 1.5)
+	draw_line(c + Vector2(2, 9) * k, c + Vector2(2, 12) * k, Color.BLACK, 1.5)

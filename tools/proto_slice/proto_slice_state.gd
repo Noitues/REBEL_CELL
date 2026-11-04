@@ -24,6 +24,8 @@ var discard: Array = []
 var turn: int = 1
 ## Pre-rolled waves: each an Array of {sector, step}.
 var waves: Array = []
+## The lanes (sectors) each pre-rolled wave was drawn from, one sorted Array per wave ([] = every sector, lanes off).
+var lanes: Array = []
 ## Index of the next wave to appear on OUTER.
 var next_wave: int = 0
 ## RandomNumberGenerator state for reshuffles (so a copy resolves exactly like the original).
@@ -48,6 +50,7 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 	c.discard = discard.duplicate()
 	c.turn = turn
 	c.waves = waves.duplicate(true)
+	c.lanes = lanes.duplicate(true)
 	c.next_wave = next_wave
 	c.rng_state = rng_state
 	c.outcome = outcome
