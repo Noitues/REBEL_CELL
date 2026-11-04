@@ -70,6 +70,12 @@ static func moves_text(view: ProtoSliceView) -> String:
 				int(k.hp), cfg.hp_of(String(k.kind))], "" if String(k.kind) == "" or life <= 0 else
 				(", expires at this END TURN" if life == 1 else ", %d END TURNs left" % life)])
 	out.append("  " + "; ".join(socks))
+	if not s.buffs.is_empty():
+		var bl: Array = []
+		for b in s.buffs:
+			var bs := ProtoSliceRules.buff_sockets(cfg, b)
+			bl.append("%s on sockets %s" % [String(b.kind).to_upper(), ", ".join(bs.map(func(x): return str(x)))])
+		out.append("Buffs played this turn (they act at END TURN on the slices standing then): %s." % "; ".join(bl))
 	if s.outcome != "":
 		out.append("THE FIGHT IS OVER: %s. Use restart or new --seed N." % s.outcome.to_upper())
 		return "\n".join(out) + "\n"
@@ -103,6 +109,21 @@ static func events_text(ev: Array) -> Array:
 	for e in ev:
 		var who := ProtoSliceRules.drone_label(int(e.get("enemy", -1)))
 		match String(e.type):
+			"buff":
+				var parts: Array = []
+				if int(e.amp) != 1 or int(e.plus) != 0:
+					parts.append("AMP: %s %s" % ["damage" if ProtoSliceRules.SHOOTERS.has(String(e.kind)) else "HP",
+							("x%d" % int(e.amp)) if int(e.plus) == 0 else "+%d" % int(e.plus)])
+				if int(e.bonus) > 0:
+					parts.append("+%d HP this END TURN" % int(e.bonus))
+				if int(e.extend) > 0:
+					parts.append("+%d END TURN of life" % int(e.extend))
+				out.append("%s at socket %d: %s." % [String(e.kind).to_upper(), int(e.socket), ", ".join(parts)])
+			"mirror":
+				out.append("MIRROR copies the %s of socket %d into socket %d." % [String(e.kind).to_upper(), int(e.from),
+						int(e.socket)])
+			"push":
+				out.append("REPEL at socket %d pushes drone %s back to OUTER." % [int(e.socket), who])
 			"fire":
 				out.append("GUN at socket %d shoots drone %s (%s) for %d: drone %s %s." % [int(e.socket), who,
 						"INNER" if int(e.ring) == ProtoSliceState.INNER else "OUTER", int(e.damage), who,

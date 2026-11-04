@@ -46,11 +46,14 @@ RULES = (
 ## Fight 2 (PROTO2d, --fight2): heavy drones and slice lifetimes, and two more questions.
 KINDS2 = ["f_heavy", "g_expires"]
 FIGHT2 = False
+## PROTO2e (--buffs): lifetime 1 and the buff cards, three more questions (each buff's area and what it does).
+KINDS3 = ["h_amp_sockets", "i_extend_sockets", "j_harden"]
+BUFFS = False
 
 
 def kinds() -> list[str]:
     """The question kinds graded (fight 2 adds f and g)."""
-    return KINDS + (KINDS2 if FIGHT2 else [])
+    return KINDS + (KINDS2 if FIGHT2 else []) + (KINDS3 if BUFFS else [])
 
 RULES2 = (
     " Fight 2 adds two things. Some drones are HEAVY: drawn on an armored hexagon plate, with 3 HP, so a gun's two "
@@ -58,6 +61,16 @@ RULES2 = (
     "squares along one edge of a slice are the END TURNs it has left after this one (a hollow square is the one this "
     "END TURN uses up). A slice with no filled square left expires at this END TURN, after the hits (it still takes "
     "this END TURN's hit), and its socket is empty after END TURN."
+)
+RULES3 = (
+    " Here every slice lasts ONE END TURN unless something extends it, so most slices show the expiry mark (dashed "
+    "yellow outline and an hourglass). The player may also have played BUFF cards this turn; each acts at this END "
+    "TURN on the slices in its area. Its area is a colored band just outside the tower over the sockets it covers. "
+    "AMP (pink band, 2 sockets side by side): a slice there does double: a GUN shoots for 2, a SHIELD takes twice the "
+    "hits (pink HP dots, plus a pink x2 chip on the slice). EXTEND (yellow band, 3 sockets side by side): a slice there "
+    "lasts one more END TURN (an extra lifetime square with a white rim, and no expiry mark). HARDEN (green ring all the "
+    "way round): every slice has +1 HP this END TURN (a green HP dot). Extra HP from AMP or HARDEN is taken first by the "
+    "hits and is gone after this END TURN."
 )
 
 
@@ -68,11 +81,16 @@ def drone_name(d: dict) -> str:
 def sockets_after(truth: dict) -> dict:
     """{clock: "empty" | "GUN n" | "SHIELD n"} after this END TURN's hits."""
     socks = {int(s["socket"]): [s["kind"], int(s["hp"])] for s in truth["sockets"]}
+    bonus = {int(s["socket"]): int(s.get("bonus_hp", 0)) for s in truth["sockets"]}
     for h in truth["hits"]:
         sk = int(h["socket"])
         if socks[sk][0] == "EMPTY":
             continue
-        socks[sk][1] -= int(h["slice_damage"])
+        # A buff's HP for this END TURN (AMP, HARDEN) is taken first and is gone after.
+        d = int(h["slice_damage"])
+        from_bonus = min(d, bonus[sk])
+        bonus[sk] -= from_bonus
+        socks[sk][1] -= d - from_bonus
         if h["destroys_slice"] or socks[sk][1] <= 0:
             socks[sk] = ["EMPTY", 0]
     for sk in truth.get("expiring_sockets", []):
@@ -97,7 +115,10 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
     nxt = sorted(by_id[int(i)] for i in truth.get("next_kill_drones", []) if int(i) in by_id)
     exp = {"a": {}, "b": {}, "c": sockets_after(truth), "d": int(truth["hp_lost_this_end_turn"]), "e": nxt,
            "f": sorted(drone_name(d) for d in drones if d.get("kind", "drone") == "heavy"),
-           "g": sorted(CLOCK[int(s)] for s in truth.get("expiring_sockets", []))}
+           "g": sorted(CLOCK[int(s)] for s in truth.get("expiring_sockets", [])),
+           "h": sorted({CLOCK[int(x)] for b in truth.get("buffs", []) if b["kind"] == "AMP" for x in b["sockets"]}),
+           "i": sorted({CLOCK[int(x)] for b in truth.get("buffs", []) if b["kind"] == "EXTEND" for x in b["sockets"]}),
+           "j": "yes" if any(b["kind"] == "HARDEN" for b in truth.get("buffs", [])) else "no"}
     for d in drones:
         n = drone_name(d)
         exp["a"][n] = dmg.get(int(d["id"]), 0)
@@ -119,12 +140,19 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
         "f) Which of the listed drones are HEAVY drones? A list of drone names, [] if none.",
         "g) Which sockets' slices expire at this END TURN (lifetime used up)? A list of clock numbers, [] if none.",
     ] if fight2 else []
+    if BUFFS:
+        extra += [
+            "h) Which sockets are inside an AMP area (pink band) this turn? A list of clock numbers, [] if none.",
+            "i) Which sockets are inside an EXTEND area (yellow band) this turn? A list of clock numbers, [] if none.",
+            "j) Is HARDEN played this turn (green ring all the way round the tower)? \"yes\" or \"no\".",
+        ]
     reply = ('Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | '
              '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], '
              + ('"f": ["<drone>", ...], "g": [n, ...], ' if fight2 else "")
+             + ('"h": [n, ...], "i": [n, ...], "j": "yes" | "no", ' if BUFFS else "")
              + '"what_on_screen_told_you": "<one sentence>"}')
     return "\n".join([
-        RULES + (RULES2 if fight2 else ""), "",
+        RULES + (RULES2 if fight2 else "") + (RULES3 if BUFFS else ""), "",
         "Drones and sockets are named by clock position (12 o'clock is straight up). The drones on this board: "
         + ", ".join(names) + ".",
         "",
@@ -180,6 +208,11 @@ def grade(exp: dict, reply: dict) -> dict:
         for key, kind in (("f", "f_heavy"), ("g", "g_expires")):
             got = reply.get(key) if isinstance(reply.get(key), list) else []
             out[kind] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp[key])), 1]
+    if BUFFS:
+        for key, kind in (("h", "h_amp_sockets"), ("i", "i_extend_sockets")):
+            got = reply.get(key) if isinstance(reply.get(key), list) else []
+            out[kind] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp[key])), 1]
+        out["j_harden"] = [int(str(reply.get("j", "")).strip().lower() == exp["j"]), 1]
     return out
 
 
@@ -213,9 +246,11 @@ def main() -> int:
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--grade", action="store_true")
     ap.add_argument("--fight2", action="store_true", help="fight 2 boards: heavy drones, slice lifetimes (questions f, g)")
+    ap.add_argument("--buffs", action="store_true", help="PROTO2e fight 2: lifetime 1 and buff cards (questions h, i, j)")
     a = ap.parse_args()
-    global FIGHT2
-    FIGHT2 = a.fight2
+    global FIGHT2, BUFFS
+    FIGHT2 = a.fight2 or a.buffs
+    BUFFS = a.buffs
     shots, work = Path(a.shots), Path(a.work)
     work.mkdir(parents=True, exist_ok=True)
     boards = sorted(p.stem for p in shots.glob("*.json"))

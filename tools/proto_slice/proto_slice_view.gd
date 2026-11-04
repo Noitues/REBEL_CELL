@@ -12,12 +12,12 @@ const DEFAULT_SEED := 1
 # Layout at 1280x720 (presentation only).
 const CENTER := Vector2(640, 290)
 const R_CORE := 30.0
-const R_TOWER := 92.0
+const R_TOWER := 108.0
 const R_INNER := 184.0
 const R_OUTER := 250.0
 ## INNER drones stand nearer the tower than their ghosts (which stand at the ring's outer edge), so the two never meet.
-const R_INNER_DRONE := 138.0
-const R_GHOST := 170.0
+const R_INNER_DRONE := 147.0
+const R_GHOST := 172.0
 const GHOST_R := 13.0
 const ENEMY_R := 21.0
 ## Shots and hits run in two lanes either side of a sector's center line (deg), so both read on one INNER drone.
@@ -60,9 +60,33 @@ const C_TEXT := Color("e8ecf2")
 const C_DIM := Color("6b7383")
 const C_CARD := Color("232a38")
 
+## Buff colors (PROTO2e): each buff's area band on the tower rim and its marks on the slices it changes.
+const C_AMP := Color("ff5fd2")
+const C_EXTEND := Color("ffd54a")
+const C_HARDEN := Color("6fe08a")
+const C_MIRROR := Color("9be7ff")
+## Candidate slices (PROTO2e).
+const C_SWEEP := Color("e8e070")
+const C_REPEL := Color("b07cff")
+const C_DECOY := Color("9aa3b5")
+## Buff area bands: radius of the first band outside the tower, the step between bands, and their width.
+const BAND_R := R_TOWER + 5.0
+const BAND_STEP := 6.0
+const BAND_W := 5.0
+const BAND_ORDER: Array[String] = ["amp", "extend", "harden", "mirror"]
+
 const CARD_TEXT := {
 	"gun": ["GUN", "Shoots all drones in its sector. Destroyed when a drone hits it"],
 	"shield": ["SHIELD", "Takes drone hits for you. Survives 1 hit, destroyed by the 2nd"],
+	"sweep": ["SWEEP", "Shoots all drones in the two sectors beside it (not its own)"],
+	"repel": ["REPEL", "Pushes the INNER drones of its sector back to OUTER: no hit this turn"],
+	"decoy": ["DECOY", "A free plug: takes one hit, then breaks"],
+	"amp": ["AMP", "2 sockets side by side: their slices do double this END TURN"],
+	"extend": ["EXTEND", "3 sockets side by side (half the tower): their slices last 1 more END TURN"],
+	"harden": ["HARDEN", "Every slice gets +1 HP this END TURN"],
+	"mirror": ["MIRROR", "Copies a slice to the opposite socket at END TURN"],
+	"charge": ["CHARGE", "Free: +1 energy now"],
+	"draw": ["DRAW", "Draw 2 cards now"],
 }
 ## The deck | discard counter's hover area.
 const DECK_RECT := Rect2(100, 674, 120, 40)
@@ -91,6 +115,10 @@ var _play: Dictionary = {}
 var playback_in_headless: bool = false
 ## While drawing a hovered install: the socket it goes into (-1 = none).
 var _ghost_socket: int = -1
+## While drawing a hovered play: every socket it covers (a buff's whole area).
+var _ghost_sockets: Array = []
+## While drawing: ProtoSliceRules.buff_effects of the board drawn (what this turn's buffs do to each socket).
+var _fx: Array = []
 ## While drawing: the sockets are lit (a card is picked or dragged).
 var _lit: bool = false
 ## While drawing: ProtoSliceRules.next_kills of the board drawn (id -> socket), the drones with a "next" ring.
@@ -290,7 +318,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	match k.keycode:
-		KEY_1, KEY_2, KEY_3, KEY_4:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			act({"do": "select", "hand": k.keycode - KEY_1})
 		KEY_SPACE:
 			act({"do": "end"})
@@ -336,7 +364,10 @@ func _on_release(pos: Vector2) -> void:
 		act({"do": "select", "hand": int(d.hand)})
 		return
 	var sock := _socket_at(pos)
-	if sock < 0:
+	var kind: String = state.hand[int(d.hand)] if int(d.hand) < state.hand.size() else ""
+	if sock < 0 and String(hit(pos).get("kind", "")) == "core" and cfg.is_buff(kind) and cfg.area_of(kind) <= 0:
+		act({"do": "install", "hand": int(d.hand), "socket": -1})
+	elif sock < 0:
 		act({"do": "cancel"})
 	else:
 		act({"do": "install", "hand": int(d.hand), "socket": sock})
@@ -358,6 +389,10 @@ func _click(h: Dictionary) -> void:
 		"socket":
 			if selected >= 0:
 				act({"do": "install", "hand": selected, "socket": int(h.socket)})
+		"core":
+			# A buff with no pick (HARDEN covers every socket) may be played on the tower's core too.
+			if selected >= 0 and cfg.is_buff(state.hand[selected]) and cfg.area_of(state.hand[selected]) <= 0:
+				act({"do": "install", "hand": selected, "socket": -1})
 		_:
 			if selected >= 0 and h.is_empty():
 				act({"do": "cancel"})
@@ -493,14 +528,46 @@ func _active_card() -> int:
 
 
 ## The install the pointer is over: {hand, socket} with a card picked or dragged and the pointer on a socket ({} = none).
+## For a buff card the socket is where its arc starts (a buff with no pick also counts the core).
 func install_hover() -> Dictionary:
 	var hand := _active_card()
 	if hand < 0 or _hover_pos.x < 0:
 		return {}
 	var sock := _socket_at(_hover_pos)
+	var kind: String = state.hand[hand]
+	if sock < 0 and cfg.is_buff(kind) and cfg.area_of(kind) <= 0 and String(hit(_hover_pos).get("kind", "")) == "core":
+		return {"hand": hand, "socket": -1}
 	if sock < 0:
 		return {}
 	return {"hand": hand, "socket": sock}
+
+
+## The sockets a play of card `kind` on socket `sock` covers: the socket itself for a slice, the buff's area for a buff.
+func play_sockets(kind: String, sock: int) -> Array:
+	if not cfg.is_buff(kind):
+		return [sock]
+	return ProtoSliceRules.buff_sockets(cfg, {"kind": kind, "socket": sock})
+
+
+## A card's name and words, with the numbers from the config.
+func card_words(kind: String) -> Array:
+	var t: Array = CARD_TEXT.get(kind, [kind.to_upper(), ""])
+	var body := String(t[1])
+	match kind:
+		"amp":
+			var eff := ("x%d" % cfg.amp_mult) if cfg.amp_plus == 0 else ("+%d" % cfg.amp_plus if cfg.amp_mult == 1
+					else "x%d+%d" % [cfg.amp_mult, cfg.amp_plus])
+			body = "%d sockets side by side: %s this END TURN (gun damage, shield HP)" % [cfg.area_of(kind), eff]
+		"extend":
+			body = "%d sockets side by side: slices last +%d END TURN" % [cfg.area_of(kind), cfg.extend_life]
+		"harden":
+			body = "%s +%d HP this END TURN" % ["Every slice" if cfg.area_of(kind) == 0
+					else "%d sockets side by side: slices" % cfg.area_of(kind), cfg.harden_hp]
+		"charge":
+			body = "+%d energy now" % cfg.charge_energy
+		"draw":
+			body = "Draw %d cards now" % cfg.draw_cards
+	return [String(t[0]), body]
 
 
 ## The board after the hovered install, as the rules compute it: {state, preview, lost} ({} = no hover).
@@ -532,11 +599,16 @@ func _draw() -> void:
 		state = ghost.state
 		preview = ghost.preview
 		_ghost_socket = int(hov.socket)
+		_ghost_sockets = play_sockets(String(live_state.hand[int(hov.hand)]), int(hov.socket))
 	_next = {} if not now.is_empty() else ProtoSliceRules.next_kills(state, cfg)
+	# Buff marks only on a board still to resolve (the playback's steps already carry the buffs' results).
+	_fx = [] if not now.is_empty() else ProtoSliceRules.buff_effects(state, cfg)
 	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
 	_draw_rings()
 	_draw_incoming()
 	_draw_tower()
+	if now.is_empty():
+		_draw_buffs()
 	_draw_preview_lines()
 	_draw_enemies()
 	_draw_preview_badges()
@@ -549,11 +621,12 @@ func _draw() -> void:
 	_draw_hud()
 	_draw_cards()
 	if not ghost.is_empty():
-		_word("if installed here: END TURN costs %d HP (now %d)" % [int(ghost.lost), int(preview.back().hp_lost)],
-				Vector2(640, 40), 17, C_LIT)
+		_word("if %s here: END TURN costs %d HP (now %d)" % ["played" if cfg.is_buff(String(state.hand[int(hov.hand)]))
+				else "installed", int(ghost.lost), int(preview.back().hp_lost)], Vector2(640, 40), 17, C_LIT)
 	_draw_outcome()
 	_draw_tooltip()
 	_ghost_socket = -1
+	_ghost_sockets = []
 
 
 ## The playback's extras: the step's HP number in the core, and new drones fading in on OUTER.
@@ -625,7 +698,8 @@ func _draw_rings() -> void:
 		var a := sector_angle(i, cfg.sectors) - _half()
 		draw_line(CENTER + Vector2.from_angle(a) * R_TOWER, CENTER + Vector2.from_angle(a) * R_OUTER, C_RING_LINE, 2.0)
 	for i in cfg.sectors:
-		var dp := CENTER + Vector2.from_angle(sector_angle(i, cfg.sectors)) * (R_TOWER + 13)
+		# Outside the buff bands (BAND_R..), beside the INNER drones (toward the sector's counter-clockwise edge).
+		var dp := CENTER + Vector2.from_angle(sector_angle(i, cfg.sectors) - _half() * 0.72) * (BAND_R + BAND_STEP * 2 + 9)
 		_num(str(i), dp + Vector2(0, 5), 12, C_DIM)
 	_word("INNER", CENTER + Vector2.from_angle(-PI / 3.0) * (R_INNER - 12), 12, C_DIM)
 	_word("OUTER", CENTER + Vector2.from_angle(-PI / 3.0) * (R_OUTER - 12), 12, C_DIM)
@@ -637,7 +711,47 @@ func _kind_color(kind: String) -> Color:
 			return C_GUN
 		"shield":
 			return C_SHIELD
+		"sweep":
+			return C_SWEEP
+		"repel":
+			return C_REPEL
+		"decoy":
+			return C_DECOY
+		"amp":
+			return C_AMP
+		"extend":
+			return C_EXTEND
+		"harden":
+			return C_HARDEN
+		"mirror", "charge", "draw":
+			return C_MIRROR
 	return C_EMPTY
+
+
+## The picture of slice `kind` in a socket centered on angle `mid` (hub point `p`), `col` its color.
+func _slice_art(kind: String, mid: float, p: Vector2, col: Color) -> void:
+	match kind:
+		"gun":
+			var tip := CENTER + Vector2.from_angle(mid) * (R_TOWER + 6)
+			draw_line(p, tip, col.lightened(0.3), 7.0)
+			# A square hub (a round one read as an extra HP dot).
+			draw_rect(Rect2(p - Vector2(8, 8), Vector2(16, 16)), col.darkened(0.1))
+		"sweep":
+			# Two barrels, one toward each sector beside it.
+			for side in [-1.0, 1.0]:
+				var tip := CENTER + Vector2.from_angle(mid + side * _half() * 1.25) * (R_TOWER + 4)
+				draw_line(p, tip, col.lightened(0.3), 6.0)
+			draw_rect(Rect2(p - Vector2(7, 7), Vector2(14, 14)), col.darkened(0.1))
+		"repel":
+			# An outward chevron.
+			var o := Vector2.from_angle(mid)
+			var c := CENTER + o * (R_TOWER - 10)
+			draw_line(c - o * 12 + o.orthogonal() * 14, c, col.lightened(0.4), 6.0)
+			draw_line(c - o * 12 - o.orthogonal() * 14, c, col.lightened(0.4), 6.0)
+		"decoy":
+			draw_arc(CENTER, R_TOWER - 8, mid - _half() + 0.25, mid + _half() - 0.25, 12, col.lightened(0.3), 5.0)
+		_:
+			draw_arc(CENTER, R_TOWER - 8, mid - _half() + 0.12, mid + _half() - 0.12, 20, col.lightened(0.45), 9.0)
 
 
 ## The tower: six sockets. Empty = a dark dashed wedge; GUN = orange with a barrel; SHIELD = blue with a plate. HP pips
@@ -657,40 +771,107 @@ func _draw_tower() -> void:
 			_wedge_outline(R_CORE + 4, R_TOWER, a0, a1, C_DIM, 2.0, true)
 		else:
 			_wedge(R_CORE + 4, R_TOWER, a0, a1, _kind_color(kind).darkened(0.35))
-			if kind == "gun":
-				var tip := CENTER + Vector2.from_angle(mid) * (R_TOWER + 6)
-				draw_line(p, tip, C_GUN.lightened(0.3), 7.0)
-				# A square hub (a round one read as an extra HP dot).
-				draw_rect(Rect2(p - Vector2(8, 8), Vector2(16, 16)), C_GUN.darkened(0.1))
-			else:
-				draw_arc(CENTER, R_TOWER - 8, mid - _half() + 0.12, mid + _half() - 0.12, 20, C_SHIELD.lightened(0.45), 9.0)
-			_word("GUN" if kind == "gun" else "SHIELD", CENTER + Vector2.from_angle(mid) * (R_CORE + 16) + Vector2(0, 4), 10, C_TEXT)
+			_slice_art(kind, mid, p, _kind_color(kind))
+			var fx: Dictionary = _fx[sock] if sock < _fx.size() else {}
+			# The name sits where AMP's chip goes (the tooltip still names an AMP'd slice).
+			if int(fx.get("amps", 0)) == 0:
+				_word(card_words(kind)[0], CENTER + Vector2.from_angle(mid) * (R_CORE + 16) + Vector2(0, 4), 10, C_TEXT)
 			# HP pips across the outer edge: the HP the slice has AFTER this END TURN's hits, like every other number on
-			# the board (a hollow pip is HP lost, before or by this END TURN; the hit's "-1" box says which).
-			var full := cfg.hp_of(kind)
-			var after := maxi(int(slot.hp) - int(dmg.get(sock, 0)), 0)
-			for i in full:
-				var pa := mid + deg_to_rad(11.0) * (i - (full - 1) / 2.0)
+			# the board (a hollow pip is HP lost, before or by this END TURN; the hit's "-1" box says which). A buff's HP
+			# for this END TURN (HARDEN green, AMP pink) follows in its color; the hits take it first.
+			var bonus := int(fx.get("bonus", 0))
+			var full := maxi(cfg.hp_of(kind), int(slot.hp))
+			var took := int(dmg.get(sock, 0))
+			var bonus_after := maxi(bonus - took, 0)
+			var after := maxi(int(slot.hp) - maxi(took - bonus, 0), 0)
+			var n := full + bonus
+			var step := 11.0 if n <= 4 else 8.5
+			for i in n:
+				var pa := mid + deg_to_rad(step) * (i - (n - 1) / 2.0)
 				var pp := CENTER + Vector2.from_angle(pa) * (R_TOWER - 22)
-				if i < after:
-					draw_circle(pp, PIP_R, C_TEXT)
+				var col := C_TEXT
+				var filled := i < after
+				if i >= full:
+					col = C_AMP if int(fx.get("amps", 0)) > 0 and not ProtoSliceRules.SHOOTERS.has(kind) else C_HARDEN
+					filled = i - full < bonus_after
+				if filled:
+					draw_circle(pp, PIP_R + 1.0, Color.BLACK)
+					draw_circle(pp, PIP_R, col)
 				else:
-					draw_arc(pp, PIP_R, 0, TAU, 16, C_TEXT, 1.5)
-			_draw_life(sock, slot, mid, after)
+					draw_arc(pp, PIP_R, 0, TAU, 16, col, 1.5)
+			_draw_life(sock, slot, mid, after + bonus_after, int(fx.get("extend", 0)))
+			if int(fx.get("amps", 0)) > 0:
+				_amp_badge(sock, fx)
 		if lit:
 			draw_arc(CENTER, R_TOWER + 2, a0, a1, 20, C_LIT, 4.0)
-		if sock == _ghost_socket:
+		if sock == _ghost_socket or _ghost_sockets.has(sock):
 			_wedge_outline(R_CORE + 4, R_TOWER + 2, a0, a1, C_TEXT, 4.0, false)
+		var fxm: Dictionary = _fx[sock] if sock < _fx.size() else {}
+		if int(fxm.get("mirror_from", -1)) >= 0:
+			# A MIRROR's copy: drawn faint, dashed, with the slice it copies (it stands from END TURN on).
+			_wedge(R_CORE + 4, R_TOWER, a0, a1, Color(_kind_color(String(fxm.kind)), 0.35))
+			_slice_art(String(fxm.kind), mid, p, Color(_kind_color(String(fxm.kind)), 0.6))
+			_wedge_outline(R_CORE + 4, R_TOWER, a0, a1, C_MIRROR, 3.0, true)
+
+
+## This turn's buffs: each one's area as a band in its color just outside the tower (AMP pink, EXTEND yellow, HARDEN
+## green, all the way round), one band radius per buff kind; a MIRROR as a dashed arrow across the core to the opposite
+## socket. What a buff does to each slice is drawn on the slice (_draw_tower).
+func _draw_buffs() -> void:
+	for b in state.buffs:
+		var kind := String(b.kind)
+		var socks := ProtoSliceRules.buff_sockets(cfg, b)
+		if socks.is_empty():
+			continue
+		var col := _kind_color(kind)
+		if kind == "mirror":
+			var src := int(b.socket)
+			var dst := posmod(src + cfg.sectors / 2, cfg.sectors)
+			var a := CENTER + Vector2.from_angle(sector_angle(src, cfg.sectors)) * (R_TOWER - 4)
+			var z := CENTER + Vector2.from_angle(sector_angle(dst, cfg.sectors)) * (R_TOWER - 4)
+			var n := 9
+			for i in n:
+				if i % 2 == 0:
+					draw_line(a.lerp(z, float(i) / n), a.lerp(z, float(i + 1) / n), col, 3.0)
+			_arrow_head(z, z - a, 12, col)
+			continue
+		var r := BAND_R + BAND_STEP * maxi(BAND_ORDER.find(kind), 0)
+		if socks.size() >= cfg.sectors:
+			draw_arc(CENTER, r, 0, TAU, 96, Color.BLACK, BAND_W + 2.0)
+			draw_arc(CENTER, r, 0, TAU, 96, col, BAND_W)
+			continue
+		var a0 := sector_angle(int(socks[0]), cfg.sectors) - _half() + 0.03
+		var a1 := sector_angle(int(socks[0]) + socks.size() - 1, cfg.sectors) + _half() - 0.03
+		draw_arc(CENTER, r, a0, a1, 12 * socks.size(), Color.BLACK, BAND_W + 2.0)
+		draw_arc(CENTER, r, a0, a1, 12 * socks.size(), col, BAND_W)
+		# End ticks: the area's two edges.
+		for ang in [a0, a1]:
+			draw_line(CENTER + Vector2.from_angle(ang) * (R_TOWER - 2), CENTER + Vector2.from_angle(ang) * (r + 4), col, 3.0)
+
+
+## AMP's mark on a slice: a pink "x2" chip on the slice's clockwise edge (what it multiplies: a gun's damage, a blocker's
+## HP).
+func _amp_badge(sock: int, fx: Dictionary) -> void:
+	var mid := sector_angle(sock, cfg.sectors)
+	var c := CENTER + Vector2.from_angle(mid) * 50.0
+	var txt := ("x%d" % int(fx.amp)) if int(fx.plus) == 0 else ("+%d" % int(fx.plus) if int(fx.amp) == 1
+			else "x%d+%d" % [int(fx.amp), int(fx.plus)])
+	var r := Rect2(c - Vector2(14, 9), Vector2(28, 18))
+	draw_rect(r.grow(1.5), Color.BLACK)
+	draw_rect(r, C_AMP)
+	_num(txt, c + Vector2(0, 5), 13, C_BG)
 
 
 ## Lever LIFE: a slice with a lifetime shows its END TURNs left as yellow squares along one edge, as they stand AFTER
 ## this END TURN (a hollow square is the END TURN this one uses up). With none left it expires at
 ## this END TURN: the slice gets a dashed yellow outline and an hourglass (it still takes this END TURN's hit).
-func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int) -> void:
-	var full := cfg.life_of(String(slot.kind))
+func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int, extend: int = 0) -> void:
 	var life := int(slot.get("life", 0))
-	if full <= 0 or life <= 0:
+	if life <= 0:
 		return
+	# EXTEND (PROTO2e) adds END TURNs at this END TURN: they show at once, each with a white rim.
+	life += extend
+	var full := maxi(cfg.life_of(String(slot.kind)), life)
 	var left := life - 1
 	# A column of squares along the slice's counter-clockwise edge, from the core outward.
 	var side := mid - _half() + deg_to_rad(9.0)
@@ -698,7 +879,7 @@ func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int) -> void
 		var pp := CENTER + Vector2.from_angle(side) * (LIFE_R + LIFE_STEP * i)
 		var r := Rect2(pp - Vector2(4.5, 4.5), Vector2(9, 9))
 		if i < left:
-			draw_rect(r.grow(1.5), Color.BLACK)
+			draw_rect(r.grow(1.5), C_TEXT if i >= left - extend else Color.BLACK)
 			draw_rect(r, C_SHOT)
 		elif i < life:
 			draw_rect(r, C_SHOT, false, 2.0)
@@ -706,7 +887,7 @@ func _draw_life(_sock: int, slot: Dictionary, mid: float, hp_after: int) -> void
 		var a0 := mid - _half() + 0.04
 		var a1 := mid + _half() - 0.04
 		_wedge_outline(R_CORE + 4, R_TOWER, a0, a1, C_SHOT, 3.0, true)
-		_hourglass(CENTER + Vector2.from_angle(mid + deg_to_rad(19.0)) * 60.0, C_SHOT)
+		_hourglass(CENTER + Vector2.from_angle(mid + deg_to_rad(17.0)) * 70.0, C_SHOT)
 
 
 ## A small hourglass (two triangles tip to tip): "expires at this END TURN".
@@ -772,6 +953,16 @@ func _lane_angle(e: Dictionary, lane: int) -> float:
 func _shot_src(e: Dictionary) -> Vector2:
 	var lane := -1.0 if int(e.ring) == ProtoSliceState.INNER else -2.0
 	return CENTER + Vector2.from_angle((enemy_pos(e) - CENTER).angle() + deg_to_rad(LANE_DEG) * lane) * (R_TOWER + 6)
+
+
+## Where shot `ev` at drone `e` leaves the tower: a GUN's own sector lane (_shot_src); a SWEEP's shot leaves its own
+## socket's rim, on the side of the drone.
+func _fire_src(ev: Dictionary, e: Dictionary) -> Vector2:
+	var sock := int(ev.get("socket", -1))
+	if sock < 0 or sock == int(e.sector):
+		return _shot_src(e)
+	var side := signf(wrapf(sector_angle(int(e.sector), cfg.sectors) - sector_angle(sock, cfg.sectors), -PI, PI))
+	return CENTER + Vector2.from_angle(sector_angle(sock, cfg.sectors) + side * _half() * 0.7) * (R_TOWER + 4)
 
 
 ## Drones this END TURN's hits use up (id -> true): they hit and are gone (drawn breaking).
@@ -841,10 +1032,17 @@ func _draw_preview_lines() -> void:
 					draw_line(from, tip, col, 3.0)
 					_arrow_head(tip, tip - from, 8, col)
 			"fire":
-				var src := _shot_src(e)
+				var src := _fire_src(ev, e)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
 				draw_line(src, dst, C_SHOT, 3.0)
 				_arrow_head(dst, dst - src, 10, C_SHOT)
+			"push":
+				# REPEL: a purple arrow from the INNER drone out to OUTER.
+				var outv := (p - CENTER).normalized()
+				var from := p + outv * (ENEMY_R + 2)
+				var tip := CENTER + outv * (_ring_r(ProtoSliceState.OUTER) - ENEMY_R - 4)
+				draw_line(from, tip, C_REPEL, 5.0)
+				_arrow_head(tip, outv, 12, C_REPEL)
 			"hit":
 				if killed.has(int(ev.enemy)):
 					continue
@@ -870,7 +1068,7 @@ func _draw_preview_badges() -> void:
 		var out := (p - CENTER).normalized()
 		match String(ev.type):
 			"fire":
-				var src := _shot_src(e)
+				var src := _fire_src(ev, e)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
 				var lab := src.lerp(dst, 0.5 if int(e.ring) == ProtoSliceState.INNER else 0.72) - out.orthogonal() * 22
 				draw_circle(lab, 11, C_BG)
@@ -926,8 +1124,9 @@ func _draw_hud() -> void:
 		var c := Vector2(24 + 12 + i * 22, 108)
 		draw_circle(c, 7, C_DRONE if i >= state.next_wave else C_DIM.darkened(0.4))
 	_word("waves to come: %d" % waves_left, Vector2(36 + state.waves.size() * 22 + 64, 113), 13, C_DIM)
-	for i in cfg.energy_per_turn:
-		var c := Vector2(60, CARD_TOP + 30 + i * 32)
+	var dots := maxi(cfg.energy_per_turn, state.energy)
+	for i in dots:
+		var c := Vector2(60, CARD_TOP + 30 + i * (32 if dots <= 3 else 24))
 		draw_circle(c, 12, Color("ffe066") if i < state.energy else C_CARD)
 		draw_arc(c, 12, 0, TAU, 24, Color("ffe066"), 2.0)
 	_word("energy", Vector2(60, CARD_TOP + 14), 13, C_DIM)
@@ -966,12 +1165,15 @@ func _draw_cards() -> void:
 		var ok := ProtoSliceRules.why_not(state, cfg, i) == ""
 		draw_rect(r, C_CARD if ok else C_CARD.darkened(0.4))
 		draw_rect(r, C_LIT if i == selected or dragging else (C_TEXT if ok else C_DIM), false, 3.0 if i == selected else 2.0)
-		_card_icon(kind, r.position + Vector2(r.size.x / 2.0, 64), ok)
-		_word(String(CARD_TEXT[kind][0]), r.position + Vector2(r.size.x / 2.0, 26), 20, C_TEXT if ok else C_DIM)
+		if cfg.is_buff(kind):
+			_buff_icon(kind, r.position + Vector2(r.size.x / 2.0, 64), ok)
+		else:
+			_card_icon(kind, r.position + Vector2(r.size.x / 2.0, 64), ok)
+		_word(card_words(kind)[0], r.position + Vector2(r.size.x / 2.0, 26), 20, C_TEXT if ok else C_DIM)
 		draw_circle(r.position + Vector2(18, 18), 11, Color("ffe066"))
 		_num(str(cfg.cost_of(kind)), r.position + Vector2(18, 24), 15, C_BG)
 		_num(str(i + 1), r.position + Vector2(r.size.x - 14, 22), 13, C_DIM)
-		_word_wrapped(String(CARD_TEXT[kind][1]), Rect2(r.position + Vector2(8, 94), Vector2(r.size.x - 16, 44)), 12,
+		_word_wrapped(card_words(kind)[1], Rect2(r.position + Vector2(8, 94), Vector2(r.size.x - 16, 44)), 12,
 				C_DIM if not ok else C_TEXT)
 
 
@@ -984,10 +1186,17 @@ func _card_icon(kind: String, c: Vector2, ok: bool) -> void:
 	for k in range(8, -1, -1):
 		pts.append(c + Vector2.from_angle(lerpf(-PI * 0.75, -PI * 0.25, k / 8.0)) * 10 + Vector2(0, 22))
 	draw_colored_polygon(pts, col.darkened(0.3))
-	if kind == "gun":
-		draw_line(c + Vector2(0, 2), c + Vector2(0, -18), col.lightened(0.3), 6.0)
-	else:
-		draw_arc(c + Vector2(0, 22), 28, -PI * 0.72, -PI * 0.28, 12, col.lightened(0.45), 6.0)
+	match kind:
+		"gun":
+			draw_line(c + Vector2(0, 2), c + Vector2(0, -18), col.lightened(0.3), 6.0)
+		"sweep":
+			draw_line(c + Vector2(0, 2), c + Vector2(-16, -14), col.lightened(0.3), 5.0)
+			draw_line(c + Vector2(0, 2), c + Vector2(16, -14), col.lightened(0.3), 5.0)
+		"repel":
+			draw_line(c + Vector2(-12, -4), c + Vector2(0, -16), col.lightened(0.4), 5.0)
+			draw_line(c + Vector2(12, -4), c + Vector2(0, -16), col.lightened(0.4), 5.0)
+		_:
+			draw_arc(c + Vector2(0, 22), 28, -PI * 0.72, -PI * 0.28, 12, col.lightened(0.45), 6.0)
 	# The slice's HP as the same white pips the tower draws on an installed slice (on the slice art, not a cost).
 	var full := cfg.hp_of(kind)
 	for i in full:
@@ -995,6 +1204,51 @@ func _card_icon(kind: String, c: Vector2, ok: bool) -> void:
 		draw_circle(pp, PIP_R + 1, Color.BLACK)
 		draw_circle(pp, PIP_R, C_TEXT if ok else C_DIM)
 	_word("HP", c + Vector2((full - 1) * 7.0 + 22, 11), 11, C_TEXT if ok else C_DIM)
+
+
+## A buff card's picture (digits-free but for its number): a small six-socket ring with the buff's area lit in its
+## color, and its mark (x2 / +1 HP pip / +1 lifetime square) in the middle. CHARGE / DRAW: an energy dot / a card.
+func _buff_icon(kind: String, c: Vector2, ok: bool) -> void:
+	var col := _kind_color(kind) if ok else C_DIM
+	var n := cfg.sectors
+	var area := cfg.area_of(kind)
+	var cc := c + Vector2(0, 2)
+	if area >= 0:
+		for i in n:
+			var mid := sector_angle(i, n)
+			var on := area == 0 or i < area
+			if kind == "mirror":
+				on = i == 0 or i == n / 2
+			var pts := PackedVector2Array()
+			for k in 5:
+				pts.append(cc + Vector2.from_angle(lerpf(mid - PI / n + 0.06, mid + PI / n - 0.06, k / 4.0)) * 30)
+			for k in range(4, -1, -1):
+				pts.append(cc + Vector2.from_angle(lerpf(mid - PI / n + 0.06, mid + PI / n - 0.06, k / 4.0)) * 15)
+			draw_colored_polygon(pts, col.darkened(0.2) if on else C_EMPTY)
+	match kind:
+		"amp":
+			var txt := ("x%d" % cfg.amp_mult) if cfg.amp_plus == 0 else "+%d" % cfg.amp_plus
+			_num(txt, cc + Vector2(0, 5), 14, C_TEXT if ok else C_DIM)
+		"harden":
+			draw_circle(cc, PIP_R + 2, Color.BLACK)
+			draw_circle(cc, PIP_R + 1, C_HARDEN if ok else C_DIM)
+			_num("+%d" % cfg.harden_hp, cc + Vector2(44, 6), 15, C_TEXT if ok else C_DIM)
+		"extend":
+			var r := Rect2(cc - Vector2(5, 5), Vector2(10, 10))
+			draw_rect(r.grow(1.5), C_TEXT)
+			draw_rect(r, C_EXTEND if ok else C_DIM)
+			_num("+%d" % cfg.extend_life, cc + Vector2(44, 6), 15, C_TEXT if ok else C_DIM)
+		"mirror":
+			draw_line(cc + Vector2(0, -22), cc + Vector2(0, 18), col, 3.0)
+			_arrow_head(cc + Vector2(0, 24), Vector2(0, 1), 9, col)
+		"charge":
+			draw_circle(cc + Vector2(0, 8), 14, Color("ffe066") if ok else C_DIM)
+			_num("+%d" % cfg.charge_energy, cc + Vector2(0, 14), 15, C_BG)
+		"draw":
+			for k in cfg.draw_cards:
+				var rr := Rect2(cc + Vector2(-14 + k * 10, -10 + k * 4), Vector2(20, 28))
+				draw_rect(rr, C_CARD.lightened(0.2))
+				draw_rect(rr, col, false, 2.0)
 
 
 func _draw_outcome() -> void:
@@ -1027,7 +1281,7 @@ func tooltip_at(pos: Vector2) -> String:
 		"card":
 			var kind: String = state.hand[int(h.hand)]
 			var why := ProtoSliceRules.why_not(state, cfg, int(h.hand))
-			return "%s card, %d energy: %s%s" % [CARD_TEXT[kind][0], cfg.cost_of(kind), CARD_TEXT[kind][1],
+			return "%s card, %d energy: %s%s" % [card_words(kind)[0], cfg.cost_of(kind), card_words(kind)[1],
 					("  (%s)" % why) if why != "" else ""]
 		"incoming":
 			var d: Dictionary = ProtoSliceRules.incoming(state)[int(h.get("index", 0))]
@@ -1058,7 +1312,13 @@ func tooltip_at(pos: Vector2) -> String:
 		"core":
 			return "HP lost this END TURN: %d" % (int(preview.back().hp_lost) if not preview.is_empty() else 0)
 	if _active_card() >= 0:
-		return "Pick a socket for %s (right click cancels)" % CARD_TEXT[state.hand[_active_card()]][0]
+		var ak: String = state.hand[_active_card()]
+		if cfg.is_buff(ak) and cfg.area_of(ak) > 0:
+			return "Pick the socket where %s's %d sockets start (clockwise; right click cancels)" % [card_words(ak)[0],
+					cfg.area_of(ak)]
+		if cfg.is_buff(ak):
+			return "Click the tower to play %s (right click cancels)" % card_words(ak)[0]
+		return "Pick a socket for %s (right click cancels)" % card_words(ak)[0]
 	return ""
 
 
@@ -1081,7 +1341,7 @@ func _enemy_text(id: int) -> String:
 			if String(ev.kind) == "":
 				parts.append("empty socket: costs you %d HP%s" % [int(ev.cost), spent])
 			else:
-				parts.append("%s %d->%d HP%s%s" % [CARD_TEXT[String(ev.kind)][0], int(ev.slice_hp),
+				parts.append("%s %d->%d HP%s%s" % [card_words(String(ev.kind))[0], int(ev.slice_hp),
 						maxi(int(ev.slice_hp) - int(ev.damage), 0), ", destroyed" if bool(ev.destroyed) else "", spent])
 	if ProtoSliceRules.next_kills(state, cfg).has(id):
 		parts.append("this END TURN leaves it one shot from dead, facing the same GUN (ring: next)")
@@ -1092,23 +1352,45 @@ func _socket_text(sock: int) -> String:
 	var slot: Dictionary = state.sockets[sock]
 	var kind := String(slot.kind)
 	var t := ""
+	var fxs := ProtoSliceRules.buff_effects(state, cfg)
+	var fx: Dictionary = fxs[sock]
+	var dmg := ProtoSliceRules.shot_damage(cfg, fx)
+	var sname: String = card_words(kind)[0] if kind != "" else ""
 	if kind == "":
 		t = "Socket %d, empty: a hit here costs %d HP" % [sock, cfg.breach_cost]
 	elif kind == "gun":
 		t = "Socket %d, GUN %d/%d HP: fires %d at %s in sector %d" % [sock, int(slot.hp), cfg.hp_of(kind),
-				cfg.gun_damage, "every drone" if cfg.gun_fires_all else "the nearest drone", sock]
+				dmg, "every drone" if cfg.gun_fires_all else "the nearest drone", sock]
+	elif kind == "sweep":
+		t = "Socket %d, SWEEP %d/%d HP: fires %d at every drone in sectors %d and %d" % [sock, int(slot.hp),
+				cfg.hp_of(kind), dmg, posmod(sock - 1, cfg.sectors), posmod(sock + 1, cfg.sectors)]
+	elif kind == "repel":
+		t = "Socket %d, REPEL %d/%d HP: pushes INNER drones in sector %d back to OUTER" % [sock, int(slot.hp),
+				cfg.hp_of(kind), sock]
 	else:
-		t = "Socket %d, SHIELD %d/%d HP: a drone hit takes %d HP of it, not yours" % [sock, int(slot.hp), cfg.hp_of(kind),
-				cfg.drone_hit]
+		t = "Socket %d, %s %d/%d HP: a drone hit takes %d HP of it, not yours" % [sock, sname, int(slot.hp),
+				cfg.hp_of(kind), cfg.drone_hit]
+	if kind != "" and int(fx.bonus) > 0:
+		t += ", +%d HP this END TURN" % int(fx.bonus)
+	if kind != "" and int(fx.amps) > 0:
+		t += ", AMP x%d" % int(fx.amp) if int(fx.plus) == 0 else ", AMP +%d" % int(fx.plus)
 	if kind != "" and int(slot.get("life", 0)) > 0:
-		var left := int(slot.life) - 1
+		var left := int(slot.life) + int(fx.extend) - 1
 		t += (", expires at this END TURN (after the hits)" if left == 0
-				else ", %d more END TURN%s after this one" % [left, "" if left == 1 else "s"])
+				else ", %d more END TURN%s after this one%s" % [left, "" if left == 1 else "s",
+				" (EXTEND)" if int(fx.extend) > 0 else ""])
+	if int(fx.mirror_from) >= 0:
+		t += "  | MIRROR copies the %s of socket %d here at END TURN" % [card_words(String(fx.kind))[0],
+				int(fx.mirror_from)]
 	var hand := _active_card()
 	if hand >= 0:
+		var ak: String = state.hand[hand]
 		var r := install_result({"hand": hand, "socket": sock})
-		var verb := "install" if kind == "" else "replace with"
-		t += "  | click: %s %s, END TURN then costs %d HP" % [verb, CARD_TEXT[state.hand[hand]][0], int(r.get("lost", 0))]
+		var verb := "play" if cfg.is_buff(ak) else ("install" if kind == "" else "replace with")
+		var where := ""
+		if cfg.is_buff(ak) and cfg.area_of(ak) > 0:
+			where = " on sockets %s" % ", ".join(play_sockets(ak, sock).map(func(x): return str(x)))
+		t += "  | click: %s %s%s, END TURN then costs %d HP" % [verb, card_words(ak)[0], where, int(r.get("lost", 0))]
 	return t
 
 

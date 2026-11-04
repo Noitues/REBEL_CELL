@@ -71,13 +71,13 @@ func _override(kv: String) -> void:
 	var eq := kv.find("=")
 	var k := kv.substr(0, eq)
 	var v := kv.substr(eq + 1)
-	for prefix in ["deck_counts", "card_costs", "slice_hp", "slice_life", "wave_mix"]:
+	for prefix in ["deck_counts", "card_costs", "slice_hp", "slice_life", "wave_mix", "buff_area"]:
 		var short: String = {"deck_counts": "deck.", "card_costs": "cost.", "slice_hp": "hp.", "slice_life": "life.",
-				"wave_mix": "mix."}[prefix]
+				"wave_mix": "mix.", "buff_area": "area."}[prefix]
 		if k.begins_with(short):
 			var d: Dictionary = (cfg.get(prefix) as Dictionary).duplicate()
 			d[k.trim_prefix(short)] = int(v)
-			if prefix == "wave_mix" and int(v) <= 0:
+			if (prefix == "wave_mix" or prefix == "deck_counts") and int(v) <= 0:
 				d.erase(k.trim_prefix(short))
 			cfg.set(prefix, d)
 			return
@@ -120,7 +120,7 @@ func _dfs(s: ProtoSliceState, line: Array, out: Dictionary, seen: Dictionary) ->
 	if seen.has(node_key):
 		return
 	seen[node_key] = true
-	var bk := s.board_key()
+	var bk := end_key(s)
 	if not out.has(bk) or (out[bk].line as Array).size() > line.size():
 		out[bk] = {"state": s, "line": line}
 	for p in ProtoSliceRules.legal_plays(s, cfg):
@@ -129,6 +129,22 @@ func _dfs(s: ProtoSliceState, line: Array, out: Dictionary, seen: Dictionary) ->
 		var l := line.duplicate()
 		l.append({"kind": p.kind, "socket": int(p.socket)})
 		_dfs(c, l, out, seen)
+
+
+## A line's end state as END TURN will see it: the sockets and drones plus what this turn's buffs do to each standing
+## slice (a buff on empty sockets is the same end as not playing it; two buffs with the same effect are one end).
+func end_key(s: ProtoSliceState) -> String:
+	var parts: PackedStringArray = []
+	var fxs := ProtoSliceRules.buff_effects(s, cfg)
+	for i in fxs.size():
+		var fx: Dictionary = fxs[i]
+		if String(fx.kind) == "":
+			parts.append("-")
+		else:
+			parts.append("%s%d/%d/%d/%d/%d" % [String(fx.kind), int(fx.mirror_from), int(fx.amp), int(fx.plus),
+					int(fx.bonus), int(fx.extend)])
+	var b := s.board_key()
+	return "%s|%s" % [b.substr(0, b.rfind(";")), ".".join(parts)]
 
 
 func _sorted(a: Array) -> Array:
@@ -242,9 +258,11 @@ func line_kinds(s: ProtoSliceState, line: Array) -> Dictionary:
 	for e in s.enemies:
 		if int(e.ring) == ProtoSliceState.INNER:
 			faced[int(e.sector)] = true
-	var out := {"plug": 0, "invest": 0, "pre": 0}
+	var out := {"plug": 0, "invest": 0, "pre": 0, "buff": 0}
 	for p in line:
-		if faced.has(int(p.socket)):
+		if cfg.is_buff(String(p.kind)):
+			out.buff += 1
+		elif faced.has(int(p.socket)):
 			out.plug += 1
 		elif String(p.kind) == "gun":
 			out.invest += 1
@@ -280,6 +298,24 @@ func play_policy(seed: int, policy: Callable) -> Dictionary:
 
 
 # ------------------------------------------------------------------------------------------------ measures
+## Dead hand at the start of a turn (PROTO2e): {no_slice: no slice card the hand can afford, dead: that, and no buff in
+## hand can act on anything (no slice stands on the tower; DRAW and CHARGE always count as playable).}
+func dead_hand(s: ProtoSliceState) -> Dictionary:
+	var slice := false
+	var live_buff := false
+	var standing := false
+	for k in s.sockets:
+		standing = standing or String(k.kind) != ""
+	for k in s.hand:
+		if cfg.cost_of(k) > s.energy:
+			continue
+		if not cfg.is_buff(k):
+			slice = true
+		elif k == "draw" or k == "charge" or standing:
+			live_buff = true
+	return {"no_slice": not slice, "dead": not slice and not live_buff}
+
+
 ## "Short of defends" at the start of a turn: the hits this END TURN would put on EMPTY sockets if nothing is installed
 ## (after the guns already standing fire) outnumber the SHIELD cards the hand can afford. {breaches, shields, short,
 ## short_any (outnumber every card the hand can afford)}.
@@ -346,6 +382,10 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var short_cover := 0
 	var last3_turns := 0
 	var last3_nontrivial := 0
+	var dead_turns := 0
+	var no_slice_turns := 0
+	var buff_turns := 0
+	var buff_over_slice := 0
 	# HP changes nothing but the end: play with HP out of reach, judge a win against the real start HP afterwards.
 	var real_hp := cfg.start_hp
 	cfg.start_hp = UNCAPPED_HP
@@ -385,6 +425,15 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 				plays += 1
 			var bk := line_kinds(s, step.line)
 			invest_turns += int(int(bk.invest) > 0)
+			var dh := dead_hand(s)
+			dead_turns += int(bool(dh.dead))
+			no_slice_turns += int(bool(dh.no_slice))
+			buff_turns += int(int(bk.buff) > 0)
+			var slices_in_hand := 0
+			for k in s.hand:
+				slices_in_hand += int(not cfg.is_buff(k))
+			var slices_played := (step.line as Array).size() - int(bk.buff)
+			buff_over_slice += int(int(bk.buff) > 0 and slices_in_hand > slices_played)
 			var gk := line_kinds(s, greedy_line(s))
 			differ_turns += int(int(bk.plug) != int(gk.plug) or int(bk.invest) != int(gk.invest))
 			differ3_turns += int(int(bk.plug) != int(gk.plug) or int(bk.invest) != int(gk.invest) or int(bk.pre) != int(gk.pre))
@@ -418,7 +467,15 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var guns_avg: Array = []
 	for i in guns_by_turn.size():
 		guns_avg.append(snappedf(float(guns_by_turn[i]) / maxf(float(turn_count[i]), 1.0), 0.01))
+	for k in rate.keys():
+		if int(drawn[k]) == 0:
+			rate.erase(k)
+			share.erase(k)
 	return {
+		"share_turns_dead_hand_best": snappedf(float(dead_turns) / maxi(turns, 1), 0.001),
+		"share_turns_no_slice_card_best": snappedf(float(no_slice_turns) / maxi(turns, 1), 0.001),
+		"share_turns_buff_played_best": snappedf(float(buff_turns) / maxi(turns, 1), 0.001),
+		"share_turns_buff_over_slice_best": snappedf(float(buff_over_slice) / maxi(turns, 1), 0.001),
 		"share_turns_nontrivial_best": snappedf(float(nontrivial) / maxi(turns, 1), 0.001),
 		"share_turns_short_of_cover_best": snappedf(float(short_cover) / maxi(turns, 1), 0.001),
 		"share_last3_nontrivial_best": snappedf(float(last3_nontrivial) / maxi(last3_turns, 1), 0.001),
@@ -542,7 +599,8 @@ func summary(r: Dictionary) -> String:
 	return ("SLICE_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight best=%.2f greedy=%.2f | 2+near-distinct=%.3f "
 			+ "forced=%.3f | short(best)=%.3f short-any=%.3f short(greedy)=%.3f | rate=%s share=%s | best win=%.3f lost=%.2f max=%d | "
 			+ "greedy win=%.3f lost=%.2f | rand win=%.3f lost=%.2f | best<greedy by %.2f, by2 share=%.3f | hp for %s"
-			+ " | invest=%.3f differs=%.3f guns/turn=%s | nontrivial=%.3f last3=%.3f | hp_window=%s") % [r.seeds, r.beam,
+			+ " | invest=%.3f differs=%.3f guns/turn=%s | nontrivial=%.3f last3=%.3f | hp_window=%s"
+			+ " | dead=%.3f noslice=%.3f buffturn=%.3f buff_over_slice=%.3f") % [r.seeds, r.beam,
 			str(r.get("overrides", [])), r.get("seconds", 0.0), r.best_turns_per_fight, r.greedy_turns_per_fight,
 			r.share_turns_2plus_near_distinct, r.share_turns_forced, r.share_turns_short_of_defends_best,
 			r.share_turns_short_of_any_best, r.share_turns_short_of_defends_greedy, str(r.play_rate_best),
@@ -550,4 +608,5 @@ func summary(r: Dictionary) -> String:
 			r.greedy.avg_hp_lost, r.random.win_rate, r.random.avg_hp_lost, r.best_beats_greedy_avg,
 			r.share_fights_best_beats_greedy_by_2, str(r.start_hp_for), r.share_turns_gun_invest_best,
 			r.share_turns_plug_invest_differs, str(r.guns_standing_by_turn_best), r.share_turns_nontrivial_best,
-			r.share_last3_nontrivial_best, str(r.hp_window)]
+			r.share_last3_nontrivial_best, str(r.hp_window), r.share_turns_dead_hand_best, r.share_turns_no_slice_card_best,
+			r.share_turns_buff_played_best, r.share_turns_buff_over_slice_best]

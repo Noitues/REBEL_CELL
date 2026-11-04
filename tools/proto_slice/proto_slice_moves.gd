@@ -42,13 +42,23 @@ static func _run(view: ProtoSliceView, a: Dictionary) -> Callable:
 	return func(_args: Dictionary) -> String: return view.act(a)
 
 
-## The id of installing card `kind` into socket `socket`, e.g. gun_socket2, shield_socket0.
+## The id of installing card `kind` into socket `socket`, e.g. gun_socket2, shield_socket0; a buff names the socket its
+## area starts at (amp_socket4 = sockets 4 and 5); a buff with no pick is its kind alone (harden).
 static func move_id(kind: String, socket: int) -> String:
+	if socket < 0:
+		return kind
 	return "%s_socket%d" % [kind, socket]
 
 
 ## Words for installing `kind` into `socket`.
 static func describe(view: ProtoSliceView, kind: String, socket: int) -> String:
+	var cfg := view.cfg
+	if cfg.is_buff(kind):
+		var words: String = view.card_words(kind)[1]
+		if socket < 0:
+			return "Play %s: %s" % [kind.to_upper(), words]
+		return "Play %s on sockets %s: %s" % [kind.to_upper(), ", ".join(view.play_sockets(kind, socket).map(
+				func(x): return str(x))), words]
 	var slot: Dictionary = view.state.sockets[socket]
 	var now := "empty" if String(slot.kind) == "" else "replaces its %s (%d HP left)" % [String(slot.kind).to_upper(),
 			int(slot.hp)]

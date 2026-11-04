@@ -5,20 +5,35 @@
 [resource]
 script = ExtResource("1_cfg")
 sectors = 6
-start_hp = 38
-hand_size = 4
-energy_per_turn = 2
+start_hp = 48
+hand_size = 5
+energy_per_turn = 3
 deck_counts = {
+"amp": 2,
+"extend": 2,
 "gun": 4,
+"harden": 2,
 "shield": 4
 }
 card_costs = {
+"amp": 1,
+"charge": 0,
+"decoy": 0,
+"draw": 1,
+"extend": 1,
 "gun": 1,
-"shield": 1
+"harden": 1,
+"mirror": 1,
+"repel": 1,
+"shield": 1,
+"sweep": 1
 }
 slice_hp = {
+"decoy": 1,
 "gun": 1,
-"shield": 2
+"repel": 1,
+"shield": 2,
+"sweep": 1
 }
 gun_damage = 1
 gun_fires_all = true
@@ -39,9 +54,26 @@ wave_mix = {
 }
 mix_first_wave = 1
 slice_life = {
-"gun": 3,
-"shield": 3
+"decoy": 1,
+"gun": 1,
+"repel": 1,
+"shield": 1,
+"sweep": 1
 }
+buff_area = {
+"amp": 2,
+"charge": -1,
+"draw": -1,
+"extend": 3,
+"harden": 0,
+"mirror": 1
+}
+amp_mult = 2
+amp_plus = 0
+extend_life = 1
+harden_hp = 1
+charge_energy = 1
+draw_cards = 2
 replace_allowed = true
 slice_holds_card = false
 drone_steps = PackedInt32Array(0)
