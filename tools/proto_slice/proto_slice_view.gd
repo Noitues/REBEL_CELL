@@ -53,8 +53,8 @@ const C_DIM := Color("6b7383")
 const C_CARD := Color("232a38")
 
 const CARD_TEXT := {
-	"gun": ["GUN", "Shoots all drones in its sector. Breaks at 1 hit"],
-	"shield": ["SHIELD", "Takes drone hits for you. Breaks at 2 hits"],
+	"gun": ["GUN", "Shoots all drones in its sector. Destroyed when a drone hits it"],
+	"shield": ["SHIELD", "Takes drone hits for you. Survives 1 hit, destroyed by the 2nd"],
 }
 ## The deck | discard counter's hover area.
 const DECK_RECT := Rect2(100, 674, 120, 40)
@@ -519,7 +519,7 @@ func _draw_playback(now: Dictionary) -> void:
 			lost += int(ev.cost)
 	draw_circle(CENTER, R_CORE, Color("0b0d12"))
 	if now.step.phase == "hit":
-		_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 30, C_HIT if lost > 0 else C_TEXT)
+		_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 30, C_HIT if lost > 0 else C_DIM)
 	if now.step.phase == "spawn":
 		for ev in now.step.events:
 			var p := CENTER + Vector2.from_angle(sector_angle(int(ev.sector), cfg.sectors)) * _ring_r(ProtoSliceState.OUTER)
@@ -640,7 +640,11 @@ func _draw_enemies() -> void:
 		var id := int(e.id)
 		if _next.has(id):
 			_dashed_circle(p, ENEMY_R + 7, C_SHOT, 3.0)
-			_skull(p + Vector2(ENEMY_R + 4, -ENEMY_R - 2), 0.55)
+			# No skull: the ring plus a chip with the HP it will have after one more shot.
+			var chip := Rect2(p + Vector2(ENEMY_R - 2, -ENEMY_R - 6), Vector2(16, 16))
+			draw_rect(chip, Color(0, 0, 0, 0.75))
+			draw_rect(chip, C_SHOT, false, 1.5)
+			_num(str(maxi(int(e.hp) - 1, 0)), chip.get_center() + Vector2(0, 4), 13, C_SHOT)
 		if spent.has(id):
 			draw_circle(p, ENEMY_R, C_DRONE.darkened(0.45))
 			_dashed_circle(p, ENEMY_R, C_DRONE.lightened(0.4), 2.0)
@@ -799,7 +803,7 @@ func _draw_core() -> void:
 	var lost := int(preview.back().hp_lost) if not preview.is_empty() else 0
 	draw_circle(CENTER, R_CORE, Color("0b0d12"))
 	draw_arc(CENTER, R_CORE, 0, TAU, 48, C_HIT if lost > 0 else C_DIM, 3.0)
-	_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 34, C_HIT if lost > 0 else C_TEXT)
+	_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 34, C_HIT if lost > 0 else C_DIM)
 
 
 func _button(r: Rect2, label: String, on: bool) -> void:
@@ -867,7 +871,7 @@ func _draw_cards() -> void:
 		_word(String(CARD_TEXT[kind][0]), r.position + Vector2(r.size.x / 2.0, 26), 20, C_TEXT if ok else C_DIM)
 		draw_circle(r.position + Vector2(18, 18), 11, Color("ffe066"))
 		_num(str(cfg.cost_of(kind)), r.position + Vector2(18, 24), 15, C_BG)
-		_num(str(i + 1), r.position + Vector2(r.size.x - 14, r.size.y - 10), 13, C_DIM)
+		_num(str(i + 1), r.position + Vector2(r.size.x - 14, 22), 13, C_DIM)
 		_word_wrapped(String(CARD_TEXT[kind][1]), Rect2(r.position + Vector2(8, 94), Vector2(r.size.x - 16, 44)), 12,
 				C_DIM if not ok else C_TEXT)
 
