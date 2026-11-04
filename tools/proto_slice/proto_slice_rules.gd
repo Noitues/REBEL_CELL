@@ -1,0 +1,334 @@
+class_name ProtoSliceRules
+extends RefCounted
+## Rules of slice prototype P2 (docs/design/proto/SLICE_PROTO.md): pure and deterministic. The tower starts with six
+## EMPTY sockets; each card is a slice (GUN or SHIELD) you install into one socket; the tower never rotates, so socket i
+## always faces sector i. Randomness comes only from the RandomNumberGenerator given to `new_fight` (waves and the first
+## shuffle) and from the state's own `rng_state` (reshuffles), so a copy resolves exactly like the original. The board's
+## preview is `preview`, which is `end_turn` run on a copy.
+##
+## Readings the sketch leaves open (logged in DECISIONS.md, PROTO2):
+## - A played card goes to the discard like any card; the slice on the tower is a board piece, not the card.
+## - Installing on a filled socket replaces the slice there with a fresh one (full HP), whatever kind it was.
+## - Two drones hitting one socket in one END TURN hit in id order: if the first destroys the slice, the second hits the
+##   empty socket and costs HP (the excess of one hit never carries; a second hit is a hit of its own).
+## - A gun fires before the drones hit, so a gun facing a drone it kills is never hit by it.
+
+const KINDS: Array[String] = ["gun", "shield"]
+
+
+# ------------------------------------------------------------------------------------------------ setup
+## A new fight: waves and the first shuffle from `rng`; wave 1 stands on OUTER and the first hand is drawn.
+static func new_fight(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> ProtoSliceState:
+	var s := ProtoSliceState.new()
+	s.seed = int(rng.seed)
+	s.hp = cfg.start_hp
+	s.sockets = empty_sockets(cfg)
+	for w in cfg.wave_count:
+		s.waves.append(_roll_wave(cfg, rng))
+	var deck: Array = []
+	var kinds: Array = cfg.deck_counts.keys()
+	kinds.sort()
+	for k in kinds:
+		for i in int(cfg.deck_counts[k]):
+			deck.append(String(k))
+	_shuffle(deck, rng)
+	s.draw_pile = deck
+	s.rng_state = int(rng.state)
+	_spawn_wave(s, cfg, [])
+	_start_turn(s, cfg)
+	return s
+
+
+## A fight from a plain seed (the view's Restart / New seed and the tests use this).
+static func fight_from_seed(cfg: ProtoSliceConfig, seed: int) -> ProtoSliceState:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	return new_fight(cfg, rng)
+
+
+## Six empty sockets.
+static func empty_sockets(cfg: ProtoSliceConfig) -> Array:
+	var out: Array = []
+	for i in cfg.sectors:
+		out.append({"kind": "", "hp": 0})
+	return out
+
+
+static func _roll_wave(cfg: ProtoSliceConfig, rng: RandomNumberGenerator) -> Array:
+	var sectors: Array = []
+	for i in cfg.sectors:
+		sectors.append(i)
+	_shuffle(sectors, rng)
+	var picked: Array = sectors.slice(0, mini(cfg.wave_size, cfg.sectors))
+	picked.sort()
+	var steps: Array = []
+	for attempt in 50:
+		steps.clear()
+		var lands: Dictionary = {}
+		var ok := true
+		for sec in picked:
+			var st: int = cfg.drone_steps[rng.randi_range(0, cfg.drone_steps.size() - 1)]
+			steps.append(st)
+			var dest := posmod(int(sec) + st, cfg.sectors)
+			if lands.has(dest):
+				ok = false
+			lands[dest] = true
+		if ok or not cfg.distinct_landing_sectors:
+			break
+		if attempt == 49:
+			steps.fill(0)
+	var wave: Array = []
+	for i in picked.size():
+		wave.append({"sector": int(picked[i]), "step": int(steps[i])})
+	return wave
+
+
+static func _shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(arr.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t: Variant = arr[i]
+		arr[i] = arr[j]
+		arr[j] = t
+
+
+# ------------------------------------------------------------------------------------------------ geometry
+## The letter a drone is shown and named by for the whole fight (A, B, C... by its id; wraps after 26).
+static func drone_label(id: int) -> String:
+	return char(65 + posmod(id, 26))
+
+
+## The enemy a gun facing `sector` hits: INNER before OUTER, then the lowest id ({} = none).
+static func nearest_in_sector(s: ProtoSliceState, sector: int) -> Dictionary:
+	var best: Dictionary = {}
+	for e in s.enemies:
+		if int(e.sector) != sector:
+			continue
+		if best.is_empty() or int(e.ring) < int(best.ring) or (int(e.ring) == int(best.ring) and int(e.id) < int(best.id)):
+			best = e
+	return best
+
+
+# ------------------------------------------------------------------------------------------------ cards
+## Why card `hand_index` cannot be played now ("" = it can).
+static func why_not(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int) -> String:
+	if s.outcome != "":
+		return "The fight is over"
+	if hand_index < 0 or hand_index >= s.hand.size():
+		return "No such card"
+	var kind: String = s.hand[hand_index]
+	if cfg.cost_of(kind) > s.energy:
+		return "Needs %d energy (you have %d)" % [cfg.cost_of(kind), s.energy]
+	return ""
+
+
+## Every socket a card may be installed into (all of them: a filled one is replaced).
+static func targets_for(cfg: ProtoSliceConfig) -> Array:
+	var out: Array = []
+	for i in cfg.sectors:
+		out.append(i)
+	return out
+
+
+## Every legal play: [{hand_index, kind, socket}]; one hand index per card kind (two copies play the same).
+static func legal_plays(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
+	var out: Array = []
+	var seen: Dictionary = {}
+	for i in s.hand.size():
+		var kind: String = s.hand[i]
+		if seen.has(kind) or why_not(s, cfg, i) != "":
+			continue
+		seen[kind] = true
+		for sock in targets_for(cfg):
+			out.append({"hand_index": i, "kind": kind, "socket": sock})
+	return out
+
+
+## Installs card `hand_index` into socket `socket` (a slice already there is replaced). Returns "" on success, else why
+## it did not play (nothing changes then).
+static func install(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int, socket: int) -> String:
+	var why := why_not(s, cfg, hand_index)
+	if why != "":
+		return why
+	if socket < 0 or socket >= cfg.sectors:
+		return "No such socket"
+	var kind: String = s.hand[hand_index]
+	s.undo_stack.append(s.copy(false))
+	s.energy -= cfg.cost_of(kind)
+	s.hand.remove_at(hand_index)
+	s.discard.append(kind)
+	s.sockets[socket] = {"kind": kind, "hp": cfg.hp_of(kind)}
+	return ""
+
+
+## The first hand index holding card `kind` (-1 = none).
+static func hand_index_of(s: ProtoSliceState, kind: String) -> int:
+	return s.hand.find(kind)
+
+
+static func _damage(s: ProtoSliceState, id: int, amount: int) -> bool:
+	var e := s.enemy(id)
+	if e.is_empty():
+		return false
+	e.hp = int(e.hp) - amount
+	if int(e.hp) <= 0:
+		s.enemies.erase(e)
+		return true
+	return false
+
+
+## Takes back the last card played this turn. False when there is none.
+static func undo(s: ProtoSliceState) -> bool:
+	if s.undo_stack.is_empty():
+		return false
+	var snap: ProtoSliceState = s.undo_stack.pop_back()
+	var keep: Array = s.undo_stack
+	_assign(s, snap)
+	s.undo_stack = keep
+	return true
+
+
+static func _assign(s: ProtoSliceState, from: ProtoSliceState) -> void:
+	var c := from.copy(false)
+	s.seed = c.seed
+	s.hp = c.hp
+	s.sockets = c.sockets
+	s.enemies = c.enemies
+	s.next_id = c.next_id
+	s.energy = c.energy
+	s.hand = c.hand
+	s.draw_pile = c.draw_pile
+	s.discard = c.discard
+	s.turn = c.turn
+	s.waves = c.waves
+	s.next_wave = c.next_wave
+	s.rng_state = c.rng_state
+	s.outcome = c.outcome
+
+
+# ------------------------------------------------------------------------------------------------ END TURN
+## What END TURN would do now, without doing it: `end_turn` on a copy.
+static func preview(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Array:
+	return end_turn(s.copy(false), cfg)
+
+
+## Resolves END TURN on `s` and returns its steps in order:
+## {type:"fire", socket, enemy, ring, damage, kill},
+## {type:"hit", enemy, socket, kind ("" = empty socket), slice_hp (before), damage, destroyed, cost, stays},
+## {type:"step", enemy, from, to, step}, {type:"spawn", enemy, sector, step}, and last
+## {type:"summary", hp_lost, hp, outcome}.
+static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant = null) -> Array:
+	var ev: Array = []
+	if s.outcome != "":
+		return ev
+	# 1. Guns fire.
+	for sock in cfg.sectors:
+		if String(s.sockets[sock].kind) != "gun":
+			continue
+		var t := nearest_in_sector(s, sock)
+		if t.is_empty():
+			continue
+		var id := int(t.id)
+		var ring := int(t.ring)
+		var kill := _damage(s, id, cfg.gun_damage)
+		ev.append({"type": "fire", "socket": sock, "enemy": id, "ring": ring, "damage": cfg.gun_damage, "kill": kill})
+	_snap(phases, "fire", s)
+	# 2. INNER drones hit the socket they face.
+	var lost := 0
+	for e in s.enemies.duplicate():
+		if int(e.ring) != ProtoSliceState.INNER:
+			continue
+		var sock := int(e.sector)
+		var slot: Dictionary = s.sockets[sock]
+		var kind := String(slot.kind)
+		var hit := {"type": "hit", "enemy": int(e.id), "socket": sock, "kind": kind, "slice_hp": int(slot.hp),
+				"damage": 0, "destroyed": false, "cost": 0, "stays": not cfg.drone_consumed}
+		if kind == "":
+			hit.cost = cfg.breach_cost
+			lost += cfg.breach_cost
+		else:
+			hit.damage = mini(cfg.drone_hit, int(slot.hp))
+			slot.hp = int(slot.hp) - cfg.drone_hit
+			if int(slot.hp) <= 0:
+				hit.destroyed = true
+				s.sockets[sock] = {"kind": "", "hp": 0}
+		ev.append(hit)
+		if cfg.drone_consumed:
+			s.enemies.erase(e)
+	s.hp -= lost
+	_snap(phases, "hit", s)
+	if s.hp <= 0:
+		s.outcome = "lost"
+		ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome})
+		return ev
+	# 3. OUTER steps in.
+	for e in s.enemies:
+		if int(e.ring) != ProtoSliceState.OUTER:
+			continue
+		var from := int(e.sector)
+		e.ring = ProtoSliceState.INNER
+		e.sector = posmod(from + int(e.step), cfg.sectors)
+		ev.append({"type": "step", "enemy": int(e.id), "from": from, "to": int(e.sector), "step": int(e.step)})
+		e.step = 0
+	_snap(phases, "step", s)
+	# 4. The next wave.
+	_spawn_wave(s, cfg, ev)
+	_snap(phases, "spawn", s)
+	# Clean up and start the next turn.
+	s.discard.append_array(s.hand)
+	s.hand.clear()
+	s.undo_stack.clear()
+	if s.enemies.is_empty() and s.next_wave >= s.waves.size():
+		s.outcome = "won"
+	elif cfg.turn_limit > 0 and s.turn >= cfg.turn_limit:
+		s.outcome = "lost"
+	else:
+		s.turn += 1
+		_start_turn(s, cfg)
+	ev.append({"type": "summary", "hp_lost": lost, "hp": s.hp, "outcome": s.outcome})
+	return ev
+
+
+## Appends {phase, state} (a copy of `s` after that END TURN step) to `phases`; the view plays END TURN back from them.
+static func _snap(phases: Variant, phase: String, s: ProtoSliceState) -> void:
+	if phases == null:
+		return
+	(phases as Array).append({"phase": phase, "state": s.copy(false)})
+
+
+## The next wave's drones ({sector, step}), which appear on OUTER at this END TURN ([] = no wave left).
+static func incoming(s: ProtoSliceState) -> Array:
+	return s.waves[s.next_wave] if s.next_wave < s.waves.size() else []
+
+
+static func _spawn_wave(s: ProtoSliceState, cfg: ProtoSliceConfig, ev: Array) -> void:
+	if s.next_wave >= s.waves.size():
+		return
+	for d in s.waves[s.next_wave]:
+		var id := s.next_id
+		s.next_id += 1
+		s.enemies.append({"id": id, "ring": ProtoSliceState.OUTER, "sector": int(d.sector), "hp": cfg.drone_hp,
+				"step": int(d.step)})
+		ev.append({"type": "spawn", "enemy": id, "sector": int(d.sector), "step": int(d.step)})
+	s.next_wave += 1
+
+
+static func _start_turn(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
+	s.energy = cfg.energy_per_turn
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0
+	rng.state = s.rng_state
+	while s.hand.size() < cfg.hand_size:
+		if s.draw_pile.is_empty():
+			if s.discard.is_empty():
+				break
+			s.draw_pile = s.discard.duplicate()
+			s.discard.clear()
+			_shuffle(s.draw_pile, rng)
+		s.hand.append(s.draw_pile.pop_back())
+	s.rng_state = int(rng.state)
+
+
+## HP the END TURN would cost now (the big number in the tower).
+static func hp_lost_now(s: ProtoSliceState, cfg: ProtoSliceConfig) -> int:
+	var ev := preview(s, cfg)
+	return int(ev.back().hp_lost) if not ev.is_empty() else 0

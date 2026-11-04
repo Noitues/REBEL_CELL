@@ -1,0 +1,81 @@
+# Slice prototype P2: build the tower from slice cards (designer 2026-11-03)
+
+A separate prototype from P1 (`tools/proto_combat`, `COMBAT_PROTO.md`); the designer playtests both. Launch:
+`godot --path . res://tools/proto_slice/proto_slice.tscn` (after `--`: `--seed=N`, `--no-words`). Every number lives in
+`tools/proto_slice/proto_slice_config.tres`; the solver log is `SLICE_PROTO_TUNING.md`. This is meant as the **first,
+easy fight for a new operator**: a beginner wins it comfortably, good play visibly loses less.
+
+## The one puzzle
+The tower starts **empty**. Your cards are **slices** you install into its six sockets. Where you put guns and shields
+is the puzzle, and like any deckbuilder you may not draw the shields on the turn you need them.
+
+## Board
+- **Tower** in the center, **6 sockets**, all empty at the start. Socket n always faces sector n: **the tower never
+  rotates**. Sector numbers 0-5 sit on the tower's rim (0 at the top, clockwise).
+- **Two rings** of 6 sectors around it: **INNER** (hits the tower at the end of this turn) and **OUTER**.
+- **Slices:** **GUN, 1 HP** (orange, a barrel) and **SHIELD, 2 HP** (blue, a plate). White dots on a slice are its HP
+  (a hollow dot is HP it has lost). An installed slice stays until it is destroyed or replaced.
+- **Enemies:** one kind, the **Drone**: 2 HP, a letter (A, B, C...) for the whole fight. Drones walk straight in (they
+  never change sector).
+- **HP:** 36. At 0 the fight is lost. Survive every wave to win.
+
+## Turn
+1. Draw to 3 cards and gain 2 energy (unspent energy is lost; unplayed cards are discarded; the deck reshuffles when
+   empty). The deck is **4 GUN + 4 SHIELD**.
+2. **Install** slices: each card costs 1 energy and goes into any socket. Installing on a filled socket **replaces**
+   the slice there with a fresh one. Every install shows its result on the board at once; **Undo** takes back any
+   install this turn. With a card picked, hovering a socket draws the board as it would stand after that install and
+   prints what END TURN would then cost.
+3. **END TURN** resolves, in this order (each step drawn on the board before you press it, then played back step by
+   step after, about 1.5 s; a click or Space skips to the end):
+   1. **Guns fire.** Each GUN deals 1 to the nearest drone in its own sector (INNER first, then OUTER).
+   2. **INNER hits.** Each INNER drone still alive hits the socket it faces. An installed slice takes 1 damage
+      (destroyed at 0 HP; the excess never carries to you); an **empty socket costs you 3 HP**. The drone is gone after
+      its hit. Two drones on one socket hit in letter order (if the first breaks the slice, the second hits an empty
+      socket).
+   3. **OUTER steps in** to INNER, same sector.
+   4. **The next wave** appears on OUTER (4 drones, sectors from the fixed seed). Its sectors are marked on the board's
+      edge one turn ahead.
+
+Fight: 6 waves of 4 (7 turns of play, the last wave hits at the 7th END TURN). One fixed seed per fight; **Restart**
+replays the same fight, **New seed** draws another.
+
+## What the board shows (this turn only)
+- An **arrow from each GUN to the drone it will hit**, with the damage on the arrow; a skull on a drone the shot kills.
+- An **arrow from each INNER drone to the socket it hits**: **red with the HP it costs** on an empty socket; **light grey
+  with the slice HP it takes** ("-1" in a box) on a slice, and a **red cross** on the slice when the hit destroys it.
+- A **chevron** on the inner side of each OUTER drone (it steps straight in).
+- A dim **marker on the edge** for each drone of the next wave.
+- In the center, one big number: **HP lost this END TURN**.
+- No text panel. Hovering anything names it and gives its numbers.
+
+## Input
+- Install: click a card, then click a socket (or drag the card onto the socket). Right click or Esc cancels; a click on
+  nothing cancels too.
+- Keyboard: 1-4 pick a card, Space ends the turn (and skips the playback), Z undoes, R restarts.
+
+## Play harness for tester agents
+`python tools/proto_slice/proto_slice_play.py <session_dir> new --seed N | move <id> | undo | restart | show`. Move ids
+name the card and the socket, not the hand position: `gun_socket2`, `shield_socket0`, `end_turn`. Each call replays the
+session (seed + move list in `session.json`) in a quiet windowed Godot (about 12 s) and writes `board.png` (1280x720,
+normal words), `moves.txt` (state, sockets, drones, next wave and one line per legal move: id, words and the END TURN
+cost after it) and, after `move end_turn`, `log.txt` (one plain line per resolved step).
+
+## Rules choices (designer sketch fixed; the rest by solver, DECISIONS.md PROTO2)
+- **Drones are consumed by their hit** (`drone_consumed` true). The other reading (a drone stays on INNER and hits
+  every END TURN until a gun kills it) was built behind the same flag and measured: drones pile up faster than two
+  installs a turn can answer, a drone in front of a shield can never be shot (one slice per socket), and no policy wins
+  (RANDOM 0 %, GREEDY 0 % at these numbers; 0.38-0.9 GREEDY with half the drones, but fights of 9-24 turns).
+- With drones consumed, **both slices matter**: a GUN placed while a drone is still OUTER shoots it twice (OUTER, then
+  INNER) and kills a 2 HP drone before it hits; a SHIELD takes two hits over two turns but kills nothing. Neither card
+  dominates (played 0.56 / 0.77 of the times drawn in BEST's lines).
+- A played card goes to the discard like any card; the slice on the tower is a board piece.
+- Drones step straight in (`drone_steps` [0]); the P1 testers found sideways steps hard to follow, and the targets are
+  met without them.
+
+## Viability checks (run by Claude before the designer plays)
+1. **Solver** (`proto_slice_solver.gd`, 200 seeds, beam 6): see SLICE_PROTO_TUNING.md.
+2. **No-words read:** 24 boards with every word hidden, a fresh model says what each gun hits, what each hit does,
+   what each socket holds after END TURN and the HP lost (`proto_slice_quiz.py`).
+3. **Input check:** scripted real mouse clicks (three points in each socket) and drags on every card and socket, 100 %
+   registered (`tests/unit/test_proto_slice_input.gd`).

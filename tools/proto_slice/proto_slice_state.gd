@@ -1,0 +1,88 @@
+class_name ProtoSliceState
+extends RefCounted
+## The live state of one slice prototype P2 fight (docs/design/proto/SLICE_PROTO.md). Plain data; ProtoSliceRules changes it.
+
+## Rings.
+const INNER := 0
+const OUTER := 1
+
+## The fight's seed (Restart replays it).
+var seed: int = 0
+var hp: int = 0
+## One per socket (= sector): {kind: "" (empty) | "gun" | "shield", hp}.
+var sockets: Array = []
+## Each enemy: {id, ring, sector, hp, step}. Kept sorted by id.
+var enemies: Array = []
+var next_id: int = 0
+var energy: int = 0
+## Card kinds in hand, in draw order.
+var hand: Array = []
+## Card kinds still to draw (drawn from the back).
+var draw_pile: Array = []
+var discard: Array = []
+## 1-based turn number.
+var turn: int = 1
+## Pre-rolled waves: each an Array of {sector, step}.
+var waves: Array = []
+## Index of the next wave to appear on OUTER.
+var next_wave: int = 0
+## RandomNumberGenerator state for reshuffles (so a copy resolves exactly like the original).
+var rng_state: int = 0
+## "", "won" or "lost".
+var outcome: String = ""
+## Snapshots taken before each card this turn (Undo pops one).
+var undo_stack: Array = []
+
+
+## A deep copy; `with_undo` false leaves the copy's undo stack empty (a preview copy needs none).
+func copy(with_undo: bool = true) -> ProtoSliceState:
+	var c := ProtoSliceState.new()
+	c.seed = seed
+	c.hp = hp
+	c.sockets = sockets.duplicate(true)
+	c.enemies = enemies.duplicate(true)
+	c.next_id = next_id
+	c.energy = energy
+	c.hand = hand.duplicate()
+	c.draw_pile = draw_pile.duplicate()
+	c.discard = discard.duplicate()
+	c.turn = turn
+	c.waves = waves.duplicate(true)
+	c.next_wave = next_wave
+	c.rng_state = rng_state
+	c.outcome = outcome
+	if with_undo:
+		for snap in undo_stack:
+			c.undo_stack.append(snap)
+	return c
+
+
+## Every field except the undo stack, as one canonical string (equal strings = equal states).
+func signature() -> String:
+	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, hand, draw_pile, discard, turn, waves,
+			next_wave, rng_state, outcome]), hp]
+
+
+## What a turn's cards can change on the board (the sockets; drones too, for safety): two card lines with the same key
+## end the turn identically.
+func board_key() -> String:
+	var parts: PackedStringArray = []
+	for e in enemies:
+		parts.append("%d:%d:%d:%d:%d" % [e.id, e.ring, e.sector, e.hp, e.step])
+	return "%s;%s" % [socket_key(), ",".join(parts)]
+
+
+## The sockets alone, e.g. "g1.s2.-.-.s1.-".
+func socket_key() -> String:
+	var parts: PackedStringArray = []
+	for k in sockets:
+		parts.append("-" if String(k.kind) == "" else "%s%d" % [String(k.kind).left(1), int(k.hp)])
+	return ".".join(parts)
+
+
+## The enemy with id `id`, or {} when it is gone.
+func enemy(id: int) -> Dictionary:
+	for e in enemies:
+		if int(e.id) == id:
+			return e
+	return {}

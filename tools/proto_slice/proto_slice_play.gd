@@ -1,0 +1,125 @@
+class_name ProtoSlicePlay
+extends RefCounted
+## Turn-by-turn play session of slice prototype P2 for tester agents (driven by tools/proto_slice/proto_slice_play.py).
+## Run windowed, once per call, by the scene's `--play=<session_dir>` argument:
+##   reads <dir>/session.json {seed, moves: [move ids]}, replays the seed and the moves through ProtoSliceMoves.act (the
+##   same path as the mouse and keys), then writes <dir>/board.png (normal words, 1280x720), <dir>/moves.txt (the state
+##   and one line per legal move: id and plain words), <dir>/log.txt (one plain line per resolved step, only when the
+##   last move was END TURN) and <dir>/result.json {applied, error, outcome, hp, seed}. A move that does not apply stops
+##   the replay; `applied` tells the driver how many of the logged moves stand.
+
+const END_ID := "end_turn"
+
+
+## Replays `dir`'s session on `view`, writes board.png, then quits.
+static func run(view: ProtoSliceView, dir: String) -> void:
+	replay(view, dir)
+	await view.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() != "headless":
+		view.get_viewport().get_texture().get_image().save_png(dir + "/board.png")
+	view.get_tree().quit(0)
+
+
+## Replays `dir`'s session on `view`; writes moves.txt, log.txt and result.json; returns the result dict.
+static func replay(view: ProtoSliceView, dir: String) -> Dictionary:
+	var sess: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/session.json"))
+	view.start(int(sess.seed))
+	var moves: Array = sess.get("moves", [])
+	var applied := 0
+	var error := ""
+	var log_lines: Array = []
+	for i in moves.size():
+		var id := String(moves[i])
+		var ev: Array = []
+		if id == END_ID and view.state.outcome == "":
+			ev = ProtoSliceRules.end_turn(view.state.copy(false), view.cfg)
+		var why := ProtoSliceMoves.act(view, id)
+		if why != "":
+			error = "move %s: %s" % [id, why]
+			break
+		view.act({"do": "skip"})
+		applied += 1
+		log_lines = events_text(ev) if id == END_ID else []
+	view.selected = -1
+	view.last_lost = -1
+	view._refresh()
+	_write(dir + "/moves.txt", moves_text(view))
+	_write(dir + "/log.txt", "\n".join(log_lines) + "\n" if not log_lines.is_empty() else "")
+	var res := {"applied": applied, "error": error, "outcome": view.state.outcome, "hp": view.state.hp,
+			"seed": view.seed}
+	_write(dir + "/result.json", JSON.stringify(res))
+	return res
+
+
+## The moves listing in plain words: a header (state), then one line per legal move.
+static func moves_text(view: ProtoSliceView) -> String:
+	var s := view.state
+	var cfg := view.cfg
+	var out: Array = []
+	out.append("Seed %d, turn %d, HP %d/%d, energy %d, hand: %s." % [s.seed, s.turn, s.hp, cfg.start_hp, s.energy,
+			", ".join(s.hand) if not s.hand.is_empty() else "(empty)"])
+	out.append("Sectors are numbered 0-%d clockwise from the top. Socket n of the tower faces sector n (the tower never turns):" % (cfg.sectors - 1))
+	var socks: Array = []
+	for i in cfg.sectors:
+		var k: Dictionary = s.sockets[i]
+		socks.append("socket %d %s" % [i, "empty" if String(k.kind) == "" else "%s %d/%d HP" % [String(k.kind).to_upper(),
+				int(k.hp), cfg.hp_of(String(k.kind))]])
+	out.append("  " + "; ".join(socks))
+	if s.outcome != "":
+		out.append("THE FIGHT IS OVER: %s. Use restart or new --seed N." % s.outcome.to_upper())
+		return "\n".join(out) + "\n"
+	var drones: Array = []
+	for e in s.enemies:
+		drones.append("%s (%s sector %d, %d HP)" % [ProtoSliceRules.drone_label(int(e.id)), "INNER" if int(e.ring) ==
+				ProtoSliceState.INNER else "OUTER", int(e.sector), int(e.hp)])
+	out.append("Drones: %s." % (", ".join(drones) if not drones.is_empty() else "none"))
+	var inc: Array = []
+	for d in ProtoSliceRules.incoming(s):
+		inc.append(str(int(d.sector)))
+	out.append("Next wave (appears on OUTER at this END TURN): %s." % ("sectors " + ", ".join(inc) if not inc.is_empty() else "none"))
+	out.append("If you END TURN now you lose %d HP." % ProtoSliceRules.hp_lost_now(s, cfg))
+	out.append("Moves (command: move <id>):")
+	for m in ProtoSliceMoves.read(view).moves:
+		var id := String(m.id)
+		if id in ["undo", "restart", "new_seed"]:
+			continue
+		var line := "%s  %s" % [id, String(m.name)]
+		if String(m.get("preview", "")) != "":
+			line += "  [END TURN after this would cost %s HP]" % m.preview
+		out.append(line)
+	return "\n".join(out) + "\n"
+
+
+## Plain lines for the events of one END TURN (ProtoSliceRules.end_turn's list).
+static func events_text(ev: Array) -> Array:
+	var out: Array = []
+	for e in ev:
+		var who := ProtoSliceRules.drone_label(int(e.get("enemy", -1)))
+		match String(e.type):
+			"fire":
+				out.append("GUN in socket %d hits drone %s on the %s ring for %d%s." % [int(e.socket), who,
+						"INNER" if int(e.ring) == ProtoSliceState.INNER else "OUTER", int(e.damage),
+						" and destroys it" if bool(e.kill) else ""])
+			"hit":
+				var after := " The drone stays on INNER." if bool(e.stays) else " The drone is gone."
+				if String(e.kind) == "":
+					out.append("Drone %s hits empty socket %d: you lose %d HP.%s" % [who, int(e.socket), int(e.cost), after])
+				else:
+					out.append("Drone %s hits the %s in socket %d: it loses %d HP%s.%s" % [who, String(e.kind).to_upper(),
+							int(e.socket), int(e.damage), " and is destroyed" if bool(e.destroyed) else "", after])
+			"step":
+				out.append("Drone %s steps in from OUTER sector %d to INNER sector %d." % [who, int(e.from), int(e.to)])
+			"spawn":
+				out.append("A new drone (%s) appears on OUTER sector %d." % [who, int(e.sector)])
+			"summary":
+				out.append("END TURN cost %d HP; you have %d HP.%s" % [int(e.hp_lost), int(e.hp),
+						(" You %s the fight." % ("WON" if e.outcome == "won" else "LOST")) if String(e.outcome) != "" else ""])
+	return out
+
+
+static func _write(path: String, text: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
