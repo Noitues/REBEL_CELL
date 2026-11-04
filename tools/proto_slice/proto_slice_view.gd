@@ -372,12 +372,13 @@ func _ring_r(ring: int) -> float:
 	return R_INNER_DRONE if ring == ProtoSliceState.INNER else (R_INNER + R_OUTER) / 2.0
 
 
-## Where the ghost of OUTER drone `id` stands after it steps in (the outer edge of INNER, preview), or Vector2.INF.
+## Where the ghost of OUTER drone `id` stands after it steps in (the outer edge of INNER, preview), or Vector2.INF (also
+## for a drone that steps straight in: it is drawn with a chevron, not a ghost).
 func ghost_pos(id: int) -> Vector2:
 	var to := -1
 	var same: Array = []
 	for ev in preview:
-		if ev.type == "step" and int(ev.enemy) == id:
+		if ev.type == "step" and int(ev.enemy) == id and int(ev.step) != 0:
 			to = int(ev.to)
 	if to < 0:
 		return Vector2.INF
@@ -546,15 +547,10 @@ func _wedge_outline(r0: float, r1: float, a0: float, a1: float, col: Color, widt
 			continue
 		draw_arc(CENTER, r1, lerpf(a0, a1, float(i) / n), lerpf(a0, a1, float(i + 1) / n), 4, col, width)
 		draw_arc(CENTER, r0, lerpf(a0, a1, float(i) / n), lerpf(a0, a1, float(i + 1) / n), 4, col, width)
+	if dashed:
+		return
 	for a in [a0, a1]:
-		var p0 := CENTER + Vector2.from_angle(a) * r0
-		var p1 := CENTER + Vector2.from_angle(a) * r1
-		if dashed:
-			for k in 4:
-				if k % 2 == 0:
-					draw_line(p0.lerp(p1, k / 4.0), p0.lerp(p1, (k + 1) / 4.0), col, width)
-		else:
-			draw_line(p0, p1, col, width)
+		draw_line(CENTER + Vector2.from_angle(a) * r0, CENTER + Vector2.from_angle(a) * r1, col, width)
 
 
 func _half() -> float:
@@ -619,7 +615,7 @@ func _draw_tower() -> void:
 		if lit:
 			draw_arc(CENTER, R_TOWER + 2, a0, a1, 20, C_LIT, 4.0)
 		if sock == _ghost_socket:
-			_wedge_outline(R_CORE + 4, R_TOWER + 2, a0, a1, C_LIT, 3.0, false)
+			_wedge_outline(R_CORE + 4, R_TOWER + 2, a0, a1, C_TEXT, 4.0, false)
 
 
 func _draw_enemies() -> void:
@@ -659,6 +655,15 @@ func _draw_preview_lines() -> void:
 		var p := enemy_pos(e)
 		match String(ev.type):
 			"step":
+				if int(ev.step) == 0:
+					# Straight in: a chevron on the drone's inner side, pointing at the tower (no ghost to clutter INNER).
+					var inward := (CENTER - p).normalized()
+					var tipc := p + inward * (ENEMY_R + 34)
+					var o := inward.orthogonal()
+					var colc := Color(C_DRONE.lightened(0.35), 0.9)
+					draw_line(tipc - inward * 10 + o * 11, tipc, colc, 4.0)
+					draw_line(tipc - inward * 10 - o * 11, tipc, colc, 4.0)
+					continue
 				var g := ghost_pos(int(ev.enemy))
 				var col := Color(C_DRONE.lightened(0.35), 0.9)
 				_dashed_circle(g, GHOST_R, col)
@@ -845,7 +850,7 @@ func _draw_tooltip() -> void:
 	var text := tooltip_at(_hover_pos)
 	if text == "":
 		return
-	var w := minf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16, 560)
+	var w := minf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16, 1100)
 	var p := _hover_pos + Vector2(16, 16)
 	p.x = minf(p.x, size.x - w - 4)
 	p.y = minf(p.y, size.y - 34)
@@ -909,7 +914,7 @@ func _socket_text(sock: int) -> String:
 	var kind := String(slot.kind)
 	var t := ""
 	if kind == "":
-		t = "Socket %d, empty: a drone hitting it costs %d HP" % [sock, cfg.breach_cost]
+		t = "Socket %d, empty: a hit here costs %d HP" % [sock, cfg.breach_cost]
 	elif kind == "gun":
 		t = "Socket %d, GUN %d/%d HP: fires %d at the nearest drone in sector %d" % [sock, int(slot.hp), cfg.hp_of(kind),
 				cfg.gun_damage, sock]

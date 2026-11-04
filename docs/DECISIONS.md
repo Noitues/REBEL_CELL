@@ -8136,6 +8136,9 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **2026-11-03 PROTO2, slice prototype P2 (defaults built):** (a) drones consumed by their hit (recommended) or staying
+  until shot (`drone_consumed`, measured unwinnable)? (b) 36 HP / empty socket costs 3 are solver picks, tune by feel;
+  (c) keep the hovered-install preview? Details: the PROTO2 entry.
 - **2026-10-19 W1 NA-12, per-seed city (defaults built):** (a) the city seed is derived from the campaign seed and saved
   as its own field (a "reroll city" option needs no format change: say if you want it); (b) key locations stay today's
   Exploit Sites until B2 is ruled; (c) generation budget 2 s per seed on the target PC (measured: 25 ms worst of 1,000);
@@ -11617,3 +11620,33 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
 - **Open questions for the designer:** (1) is "free first step, then 1 energy" the right price for turning, or should the
   free step be a card-like choice? (2) 44 HP and 7 waves of 4 are numbers chosen by solver, not by feel: re-tune after the
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
+
+
+## PROTO2 (2026-11-03, branch v2-proto-slice): slice prototype P2, build the tower from slice cards
+- **Built** as a separate prototype under `tools/proto_slice/` (P1 in tools/proto_combat untouched; the designer
+  playtests both). Copied from P1 and changed: ProtoSliceRules (pure; preview = END TURN on a copy; undo; seeded),
+  proto_slice_config.tres, one screen (`proto_slice.tscn`, one input path `act`), ProtoSliceMoves, the tester harness
+  (proto_slice_play.py), proto_slice_solver.gd, ProtoSliceShots, proto_slice_quiz.py. Rules sheet
+  `docs/design/proto/SLICE_PROTO.md`, solver log `SLICE_PROTO_TUNING.md`. Tests: test_proto_slice_rules,
+  test_proto_slice_input, test_proto_slice_play_harness (fast tier).
+- **Designer sketch (fixed):** the tower starts with 6 empty sockets; cards are GUN (1 HP) and SHIELD (2 HP) slices;
+  a slice stays until destroyed or replaced (installing on a filled socket replaces it); the tower never rotates; the
+  first, easy fight; the board shows this turn's results exactly, nothing multi-turn, no text panel, no tutorial.
+- **Choices made (simplest defaults, solver-checked):** (1) END TURN order as P1: guns fire (nearest drone in the
+  socket's own sector, INNER first), INNER drones hit, OUTER steps in, next wave (marked one turn ahead). (2) A hit on
+  a slice takes `drone_hit` 1 of its HP, the excess never carries; a hit on an empty socket costs `breach_cost` 3 HP.
+  (3) **Drones are consumed by their hit** (`drone_consumed` true); the staying reading is built behind the flag and
+  fails (every policy loses at these numbers; fights of 9-24 turns with fewer drones; a drone in front of a shield
+  can never be shot). (4) A played card goes to the discard like any card; the slice on the tower is a board piece.
+  (5) Two drones hitting one socket hit in id order; if the first breaks the slice, the second hits the empty socket.
+  (6) Drones step straight in (`drone_steps` [0]): P1 testers stumbled on sideways steps and the targets are met
+  without them. (7) A hovered install (card picked, pointer on a socket) draws the board as it would stand after it and
+  prints END TURN's cost then: this turn only, like P1's Shove preview.
+- **Numbers (solver, 200 seeds, beam 6):** start_hp 36, hand 3, energy 2, deck 4 GUN + 4 SHIELD at 1 energy, drone
+  2 HP, 6 waves of 4. Every brief target met: GREEDY wins 1.00 (loses 4.46), RANDOM wins 0.71, BEST loses 2.06 and beats
+  GREEDY by 2.40, 2+ near-distinct 0.92, play rate GUN 0.56 / SHIELD 0.77, short of defends on 0.34 of turns, 7 turns.
+  drone_hp 3 was rejected: a GUN hits a drone at most twice before it lands, so guns would never kill.
+- **Open questions for the designer:** (1) drones consumed by their hit (recommended) or staying until shot (built
+  behind `drone_consumed`, measured unwinnable here)? (2) 36 HP / an empty socket costing 3 is the solver's pick so a
+  random beginner still wins 0.71: tune by feel after the playtest. (3) Should a hovered install's preview stay (it
+  makes planning easy to read but also lets a player try every socket for free before committing)?

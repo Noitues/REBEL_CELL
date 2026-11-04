@@ -30,6 +30,18 @@ static func capture(view: ProtoSliceView, dir: String) -> void:
 		var f := FileAccess.open(base + ".json", FileAccess.WRITE)
 		f.store_string(JSON.stringify(truth(view.state, cfg), "  "))
 		f.close()
+	# One extra frame (not in the read test): a card picked and the pointer on a socket, showing the install preview.
+	var hs := ProtoSliceRules.fight_from_seed(cfg, FIRST_SEED)
+	ProtoSliceRules.end_turn(hs, cfg)
+	view.state = hs
+	view.no_words = false
+	view.selected = 0
+	view._hover_pos = view.socket_pos(int(hs.enemies[0].sector))
+	view._refresh()
+	await view.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	view.get_viewport().get_texture().get_image().save_png(dir + "/hover_install.png")
 	view.get_tree().quit(0)
 
 
