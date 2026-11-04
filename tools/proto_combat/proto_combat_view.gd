@@ -656,7 +656,10 @@ func _draw_enemies() -> void:
 			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - 7)
 			draw_circle(px, 3.5, C_TEXT if i < int(e.hp) else C_DIM.darkened(0.3))
 		_num(str(int(e.hp)), p + Vector2(0, 6), 18, C_TEXT)
-		_word(ProtoRules.drone_label(int(e.id)), p + Vector2(0, ENEMY_R + 14), 14, C_SHOT)
+		# The letter sits beside the drone, on the screen side away from the tower (the wait bar and the landing chip use the
+		# other sides), so it never lies under a chip or an arrow.
+		var lx := 1.0 if p.x - CENTER.x > 4.0 else -1.0
+		_word(ProtoRules.drone_label(int(e.id)), p + Vector2(lx * (ENEMY_R + 10), 5), 14, C_SHOT)
 		if lit.has({"enemy": int(e.id)}):
 			draw_arc(p, ENEMY_R + 5, 0, TAU, 32, C_LIT, 3.0)
 		if lit.has({"enemy": int(e.id), "dir": -1}):
@@ -714,9 +717,11 @@ func _draw_preview_lines() -> void:
 					_arrow_head(tip, tip - from, 8, col)
 			"wait":
 				# An OUTER drone whose INNER sector is held: it stays put (grey ring and bar across it).
+				# The icon sits on the drone's inward side (a bar on a short stub toward the tower), never a word.
 				draw_arc(p, ENEMY_R + 4, 0, TAU, 32, C_BLOCK, 3.0)
-				var wd := (p - CENTER).normalized().orthogonal() * (ENEMY_R + 8)
-				draw_line(p - wd, p + wd, C_BLOCK, 4.0)
+				# Screen-horizontal, on the side facing the tower, so it never meets the HP pips (above) or the letter (below).
+				var bar := p + Vector2(signf(CENTER.x - p.x) if absf(CENTER.x - p.x) > 4.0 else 1.0, 0.0) * (ENEMY_R + 9)
+				draw_line(bar - Vector2(0, 8), bar + Vector2(0, 8), C_BLOCK, 5.0)
 			"fire":
 				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
@@ -751,7 +756,7 @@ func _draw_preview_badges() -> void:
 			"fire":
 				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
-				var lab := src.lerp(dst, 0.5) - out.orthogonal() * 24
+				var lab := src.lerp(dst, 0.38) - out.orthogonal() * 24
 				draw_circle(lab, 11, C_BG)
 				draw_arc(lab, 11, 0, TAU, 20, C_SHOT, 2.0)
 				_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
@@ -759,16 +764,14 @@ func _draw_preview_badges() -> void:
 					draw_circle(p, ENEMY_R - 3, Color(0, 0, 0, 0.55))
 					_skull(p + Vector2(0, -3))
 			"wait":
-				_word("BLOCKED", p + out * (ENEMY_R + 16) + Vector2(0, 4), 12, C_BLOCK)
+				pass  # the grey bar on the drone (_draw_preview_lines); the words are in the hover tooltip
 			"land":
 				if killed.has(int(ev.enemy)):
 					continue
 				var dst := CENTER + Vector2.from_angle(_lane_angle(e, 1)) * (R_TOWER + 3)
 				var src := p + (dst - p).normalized() * (ENEMY_R + 1)
-				var lab := src.lerp(dst, 0.5) + out.orthogonal() * 26
-				if bool(ev.blocked) and int(ev.cost) == 0:
-					_word("BLOCKED", lab + out.orthogonal() * 18 + Vector2(0, 4), 12, C_BLOCK)
-				else:
+				var lab := src.lerp(dst, 0.7) + out.orthogonal() * 36
+				if not (bool(ev.blocked) and int(ev.cost) == 0):
 					draw_circle(lab, 13, C_BG)
 					draw_arc(lab, 13, 0, TAU, 20, C_HIT, 2.0)
 					_num("-%d" % int(ev.cost), lab + Vector2(0, 6), 16, C_HIT)
@@ -1088,7 +1091,7 @@ func _enemy_text(id: int) -> String:
 		if ev.type == "fire" and int(ev.enemy) == id:
 			parts.append("gun hits it for %d%s" % [int(ev.damage), " (dies)" if bool(ev.kill) else ""])
 		if ev.type == "wait" and int(ev.enemy) == id:
-			parts.append("BLOCKED: its INNER sector is held, so it waits on OUTER")
+			parts.append("waits: inner sector %d is held" % int(ev.to))
 		if ev.type == "land" and int(ev.enemy) == id:
 			if bool(ev.blocked):
 				parts.append("BLOCKED" if int(ev.cost) == 0 else "BLOCKED, but still costs %d HP" % int(ev.cost))
