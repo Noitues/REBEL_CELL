@@ -6,9 +6,13 @@ extends Resource
 ## is docs/design/proto/SLICE_PROTO_TUNING.md.
 
 ## The fights the prototype offers, by name (the view's --fight=NAME and its fight button, the solver's --fight=NAME).
-const FIGHTS := {"easy": "res://tools/proto_slice/fight_easy.tres", "hard": "res://tools/proto_slice/fight_hard.tres"}
+## PROTO2f: three themed fight-2 decks (same enemy side as fight 2, another deck) so the designer can feel them.
+const FIGHTS := {"easy": "res://tools/proto_slice/fight_easy.tres", "hard": "res://tools/proto_slice/fight_hard.tres",
+		"hard_guns": "res://tools/proto_slice/fight_hard_guns.tres",
+		"hard_shields": "res://tools/proto_slice/fight_hard_shields.tres",
+		"hard_tempo": "res://tools/proto_slice/fight_hard_tempo.tres"}
 ## The fight order of the view's fight button.
-const FIGHT_ORDER: Array[String] = ["easy", "hard"]
+const FIGHT_ORDER: Array[String] = ["easy", "hard", "hard_guns", "hard_shields", "hard_tempo"]
 ## The fight played when none is named.
 const DEFAULT_FIGHT := "easy"
 ## The base drone kind (its HP and hit are drone_hp / drone_hit).
@@ -84,6 +88,10 @@ const BASE_DRONE := "drone"
 @export var charge_energy: int = 1
 ## DRAW (candidate): cards drawn when played.
 @export var draw_cards: int = 2
+## Hand floor (PROTO2f lever): the turn's hand holds at least this many slice cards when the deck has them. Drawing
+## the hand, a buff drawn while the hand has no buff room left (hand_size - min_slice_cards buffs) goes to the discard
+## and the next card is drawn instead. 0 = off. A DRAW card's draws are not floored.
+@export var min_slice_cards: int = 0
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).
 @export var distinct_landing_sectors: bool = true
 ## The fight is lost when it is still going after this many turns (0 = no limit). Only matters when drones stay.

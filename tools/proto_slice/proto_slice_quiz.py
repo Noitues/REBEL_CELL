@@ -51,9 +51,22 @@ KINDS3 = ["h_amp_sockets", "i_extend_sockets", "j_harden"]
 BUFFS = False
 
 
+## PROTO2f (--pool): the cards added to fight 2 since PROTO2e, SWEEP and MIRROR (SWEEP's shots are graded in (a)).
+KINDS4 = ["k_mirror_to"]
+POOL = False
+
+
 def kinds() -> list[str]:
     """The question kinds graded (fight 2 adds f and g)."""
-    return KINDS + (KINDS2 if FIGHT2 else []) + (KINDS3 if BUFFS else [])
+    return KINDS + (KINDS2 if FIGHT2 else []) + (KINDS3 if BUFFS else []) + (KINDS4 if POOL else [])
+
+RULES4 = (
+    " Two more cards may be on the board. A SWEEP slice (pale yellow, two barrels pointing sideways) does not shoot its "
+    "own sector: it shoots every drone in the two sectors beside it (INNER and OUTER), 1 damage each, like a GUN does "
+    "in its own. A MIRROR (a light blue dashed arrow across the tower's middle) copies the slice in the socket where the "
+    "arrow starts to the opposite socket at this END TURN: a faint copy with a dashed light blue outline is drawn there, "
+    "and it works like a real slice of that kind this END TURN."
+)
 
 RULES2 = (
     " Fight 2 adds two things. Some drones are HEAVY: drawn on an armored hexagon plate, with 3 HP, so a gun's two "
@@ -119,7 +132,8 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
            "g": sorted(CLOCK[int(s)] for s in truth.get("expiring_sockets", [])),
            "h": sorted({CLOCK[int(x)] for b in truth.get("buffs", []) if b["kind"] == "AMP" for x in b["sockets"]}),
            "i": sorted({CLOCK[int(x)] for b in truth.get("buffs", []) if b["kind"] == "EXTEND" for x in b["sockets"]}),
-           "j": "yes" if any(b["kind"] == "HARDEN" for b in truth.get("buffs", [])) else "no"}
+           "j": "yes" if any(b["kind"] == "HARDEN" for b in truth.get("buffs", [])) else "no",
+           "k": sorted({CLOCK[int(m["socket"])] for m in truth.get("mirrors", [])})}
     for d in drones:
         n = drone_name(d)
         exp["a"][n] = dmg.get(int(d["id"]), 0)
@@ -149,13 +163,19 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
             "i) Which sockets are inside an EXTEND area (yellow band) this turn? A list of clock numbers, [] if none.",
             "j) Is HARDEN played this turn (green ring all the way round the tower)? \"yes\" or \"no\".",
         ]
+    if POOL:
+        extra += [
+            "k) Which sockets get a MIRROR copy at this END TURN (the end of a dashed light blue arrow)? A list of clock "
+            "numbers, [] if none.",
+        ]
     reply = ('Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | "pushed" | '
              '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], '
              + ('"f": ["<drone>", ...], "g": [n, ...], ' if fight2 else "")
              + ('"h": [n, ...], "i": [n, ...], "j": "yes" | "no", ' if BUFFS else "")
+             + ('"k": [n, ...], ' if POOL else "")
              + '"what_on_screen_told_you": "<one sentence>"}')
     return "\n".join([
-        RULES + (RULES2 if fight2 else "") + (RULES3 if BUFFS else ""), "",
+        RULES + (RULES2 if fight2 else "") + (RULES3 if BUFFS else "") + (RULES4 if POOL else ""), "",
         "Drones and sockets are named by clock position (12 o'clock is straight up). The drones on this board: "
         + ", ".join(names) + ".",
         "",
@@ -166,7 +186,7 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
         "slice), " + ("\"pushed\" (a REPEL sends it back to OUTER before it hits), " if BUFFS else "")
         + "or how many HP it costs the player (a number) when it hits an empty socket.",
         "c) For each socket (12, 2, 4, 6, 8, 10): what does it hold after this END TURN? \"empty\", or \"GUN n\" / "
-        "\"SHIELD n\"" + (" / \"REPEL n\"" if BUFFS else "") + " with n its HP left (extra HP for this END TURN gone).",
+        "\"SHIELD n\"" + (" / \"REPEL n\"" if BUFFS else "") + (" / \"SWEEP n\"" if POOL else "") + " with n its HP left (extra HP for this END TURN gone).",
         "d) How many HP does the player lose this END TURN in total?",
         "e) Which drones does the screen mark as left one shot from dead after this END TURN, still facing the same "
         "GUN (so that gun's next shot kills it)? A list of drone names, [] if none.",
@@ -217,6 +237,9 @@ def grade(exp: dict, reply: dict) -> dict:
             got = reply.get(key) if isinstance(reply.get(key), list) else []
             out[kind] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp[key])), 1]
         out["j_harden"] = [int(str(reply.get("j", "")).strip().lower() == exp["j"]), 1]
+    if POOL:
+        got = reply.get("k") if isinstance(reply.get("k"), list) else []
+        out["k_mirror_to"] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp["k"])), 1]
     return out
 
 
@@ -251,10 +274,12 @@ def main() -> int:
     ap.add_argument("--grade", action="store_true")
     ap.add_argument("--fight2", action="store_true", help="fight 2 boards: heavy drones, slice lifetimes (questions f, g)")
     ap.add_argument("--buffs", action="store_true", help="PROTO2e fight 2: lifetime 1 and buff cards (questions h, i, j)")
+    ap.add_argument("--pool", action="store_true", help="PROTO2f fight 2: --buffs plus SWEEP and MIRROR (question k)")
     a = ap.parse_args()
-    global FIGHT2, BUFFS
-    FIGHT2 = a.fight2 or a.buffs
-    BUFFS = a.buffs
+    global FIGHT2, BUFFS, POOL
+    FIGHT2 = a.fight2 or a.buffs or a.pool
+    BUFFS = a.buffs or a.pool
+    POOL = a.pool
     shots, work = Path(a.shots), Path(a.work)
     work.mkdir(parents=True, exist_ok=True)
     boards = sorted(p.stem for p in shots.glob("*.json"))

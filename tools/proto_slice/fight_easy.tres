@@ -10,10 +10,12 @@ hand_size = 4
 energy_per_turn = 2
 deck_counts = {
 "gun": 4,
+"harden": 1,
 "shield": 4
 }
 card_costs = {
 "gun": 1,
+"harden": 0,
 "shield": 1
 }
 slice_hp = {

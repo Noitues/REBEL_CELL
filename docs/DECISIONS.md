@@ -11625,6 +11625,47 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO2f (2026-11-04, branch v2-proto-slice-f): slice prototype P2, the whole card pool, intermix studies, a hand floor
+- **Why (designer rulings on PROTO2e):** keep lifetime 1; HARDEN at 0 energy is Claude's call; REPEL does no damage, only
+  delays (as built); add all the card concepts and run intermix studies; DECOY is always the best play, nerf or remove;
+  add one buff to fight 1, which stays easy. Two testers on 638b8fd1 (5/10): HARDEN never played, buff-only hands and
+  hand luck (55 vs 25 HP with the same play), the INNER shot not drawn, energy wanted as a number, REPEL read as a
+  block, AMP's words cut; asked for slice cards guaranteed in a hand.
+- **Card calls (SLICE_PROTO_TUNING.md PROTO2f, 20 seeds beam 3 each):** **HARDEN 0 energy** (played 0.21 -> 0.54; at 1
+  energy it loses the energy to a slice every time); **SWEEP 2 energy** (at 1: played 0.92 and halves the loss; at 2:
+  0.78, gap 9.8); **DECOY 1 energy, out of the shipped decks** (free: played 0.94 and -14 HP; cap 1 free: 0.88-0.95,
+  still always right; at 1 energy: 0.75 and no change to any number, a 1 HP SHIELD, so a filler; kept in the pool);
+  **DRAW = draw 1 for 0 energy, not shipped** (draw 2 for 1 energy and draw 1 for 0 both leave BEST worse off than no
+  DRAW: dilution at lifetime 1); **MIRROR** in (widest gap of any card, 10.8). No new cards proposed: no study showed a
+  gap the pool does not cover.
+- **New lever, shipped on every fight-2 deck: hand floor 2** (`min_slice_cards`): drawing the turn's hand, a buff drawn
+  while the hand already holds 3 buffs goes to the discard and the next card is drawn. Floor 2 takes the GREEDY spread
+  11.3 -> 8.9 and buff-only hands to 0 and keeps buffs on 0.65+ of turns; floor 3 lowers the loss and widens the gap more
+  but plays a buff on fewer turns (0.53 vs 0.64). It also rescues buff-heavy decks (30/70 deck: 61.2 -> 31.5 HP lost).
+- **Intermix findings:** 70/30 slices:buffs is easiest and buffs fade; 30/70 starves without the floor; 30-card decks
+  dilute the plan (gap 2.2 vs 5.2 at 12); everything-at-2 makes SWEEP dominant (few GUNs); themed decks change BEST's
+  line (guns: GUN 0.45 of plays with AMP / MIRROR; shields: SHIELD 0.41 with HARDEN / EXTEND; tempo: REPEL + SWEEP 0.36,
+  15-turn fights). No card is dead in any study; GUN and SHIELD stay 0.63-0.98 as the basic slices.
+- **Shipped fight 2:** deck 20 = 4 GUN, 4 SHIELD, 2 REPEL, 1 SWEEP, 2 AMP, 2 EXTEND, 2 HARDEN, 1 MIRROR, 2 CHARGE; hand 5,
+  energy 3, floor 2, **HP 45** (40 seeds beam 4: BEST 0.93 / GREEDY 0.75 / RANDOM 0.00; gap 7.1; every card 0.43-0.93,
+  none dominant; buff on 0.75 of turns; dead hand 0). **Themed fight options** (Fight button, `--fight=`):
+  `hard_guns` HP 43 (BEST = GREEDY 0.90, small gap), `hard_shields` HP 48 (0.95 / 0.85), `hard_tempo` HP 33 (1.00 /
+  0.85, 15 turns).
+- **Fight 1:** + **one HARDEN at 0 energy** (9 cards): GREEDY 1.00 (1.9 lost), RANDOM 0.94 (47.3 lost) at 72 HP over 200
+  seeds; BEST plays it 0.70. AMP was the other candidate and cost beginners (RANDOM 0.57).
+- **View (tester findings):** a shot at an INNER drone starts inside the slice so it is drawn (it had no length), its
+  badge beside it and the slice-hit box moved to the hit arrow's side; energy left as a number; REPEL's card says
+  "Delays INNER drones in its sector 1 turn. No damage"; AMP's words fit the card. Fight button cycles five fights.
+- **Fixed:** a MIRROR copy under lever HOLD put a card in the discard when it left (test_proto_slice_fights caught it
+  once MIRROR joined fight 2); a copy now holds no card.
+- **Quiz (no words, 24 boards, $1.18):** haiku 90 %, sonnet 91 % (97 % on the 22 boards it answered; two SWEEP boards ran
+  out of reply budget); MIRROR copy 88 / 95 %; weakest still the expiry list (42 / 58 %).
+- **Open questions for the designer:** (1) Hand floor 2 on fight 2: keep it (fewer bad hands), raise it to 3 (more
+  planning, fewer buffs), or drop it and accept hand luck as part of deck mix? (2) DECOY at 1 energy is a weaker SHIELD:
+  cut it from the pool, or give it another job (e.g. it also pulls a drone from the next sector)? (3) DRAW is dilution in
+  both forms at lifetime 1; cut it? (4) Which themed deck feels best: should one of them become fight 2? (5) The guns
+  deck plays close to greedy (gap 2.5): fine as an "easy theme", or tune it harder?
+
 ## PROTO2e (2026-11-04, branch v2-proto-slice-e): slice prototype P2, lifetime 1 and buff cards on fight 2
 - **Why (designer):** "Lets drop lifetime to 1 [...] Add another card that doubles the effect of slices in a two wide
   slice [...] adds 1 lifetime to half the tower [...] gives +1 HP to all slices. See the design pattern? Keep the slice

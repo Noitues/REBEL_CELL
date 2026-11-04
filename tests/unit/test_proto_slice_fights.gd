@@ -102,7 +102,8 @@ func _cards(s: ProtoSliceState, c: ProtoSliceConfig) -> int:
 func _held(s: ProtoSliceState) -> int:
 	var n := 0
 	for k in s.sockets:
-		n += int(String(k.kind) != "")
+		# A MIRROR's copy holds no card (PROTO2f).
+		n += int(String(k.kind) != "" and not bool(k.get("copy", false)))
 	return n
 
 

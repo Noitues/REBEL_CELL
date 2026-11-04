@@ -106,16 +106,34 @@ func test_click_and_drag_every_card_onto_every_socket_in_fight_2() -> void:
 	_drag_every_card_onto_every_socket(BUFF_HAND)
 
 
+## PROTO2f: every card of the pool (two hands of five) clicked and dragged onto every socket, on fight 2 with the whole
+## pool in its deck.
+func test_click_and_drag_every_card_of_the_pool_onto_every_socket() -> void:
+	view.set_fight("hard")
+	var c: ProtoSliceConfig = view.cfg.duplicate(true)
+	var d: Dictionary = {}
+	for k in ProtoSliceRules.KINDS:
+		d[k] = 2
+	c.deck_counts = d
+	view.cfg = c
+	view.start(view.seed)
+	cfg = view.cfg
+	for hand in [["sweep", "repel", "decoy", "mirror", "charge"], ["draw", "amp", "extend", "harden", "gun"]]:
+		_click_every_card_then_every_socket(hand)
+		_drag_every_card_onto_every_socket(hand)
+
+
 func test_the_fight_button_switches_the_fight_on_the_same_seed() -> void:
 	var seed := view.seed
-	_click(ProtoSliceView.FIGHT_RECT.get_center())
-	assert_eq(view.fight, "hard")
-	assert_eq(view.cfg, ProtoSliceConfig.load_fight("hard"))
-	assert_eq(view.state.signature(), ProtoSliceRules.fight_from_seed(view.cfg, seed).signature(),
-			"fight 2 starts fresh on the same seed")
-	_click(ProtoSliceView.FIGHT_RECT.get_center())
-	assert_eq(view.fight, "easy")
-	assert_eq(view.state.signature(), ProtoSliceRules.fight_from_seed(view.cfg, seed).signature())
+	var order := ProtoSliceConfig.FIGHT_ORDER
+	for k in order.size():
+		_click(ProtoSliceView.FIGHT_RECT.get_center())
+		var want: String = order[(k + 1) % order.size()]
+		assert_eq(view.fight, want)
+		assert_eq(view.cfg, ProtoSliceConfig.load_fight(want))
+		assert_eq(view.state.signature(), ProtoSliceRules.fight_from_seed(view.cfg, seed).signature(),
+				"%s starts fresh on the same seed" % want)
+	assert_eq(view.fight, "easy", "the button cycles back to fight 1")
 	assert_eq(ProtoSliceMoves.act(view, "switch_fight"), "", "the move does the same")
 	assert_eq(view.fight, "hard")
 
