@@ -38,7 +38,7 @@ func _random_cards(s: ProtoState, rng: RandomNumberGenerator, n: int) -> void:
 		var p: Dictionary = ps[rng.randi_range(0, ps.size() - 1)]
 		assert_eq(ProtoRules.play(s, cfg, int(p.hand_index), p.target), "", "a legal play plays")
 		if rng.randi_range(0, 1) == 1:
-			assert_eq(ProtoRules.turn_tower(s, cfg, [-1, 1][rng.randi_range(0, 1)]), "", "the tower turns")
+			ProtoRules.turn_tower(s, cfg, [-1, 1][rng.randi_range(0, 1)])
 
 
 func _slice_of(kind: String) -> int:
@@ -204,17 +204,37 @@ func test_a_new_turn_draws_to_hand_size_refills_energy_and_reshuffles() -> void:
 
 
 # ------------------------------------------------------------------------------------------------ cards
-func test_the_tower_turns_for_free_any_amount_and_undo_takes_it_back() -> void:
+func test_the_first_tower_step_of_a_turn_is_free_and_each_further_one_costs_energy() -> void:
 	var s := _board(["zap"])
 	var before := s.signature()
-	for k in cfg.sectors + 2:
-		assert_eq(ProtoRules.turn_tower(s, cfg, -1), "")
-	assert_eq(s.rotation, posmod(-(cfg.sectors + 2), cfg.sectors), "any number of turns")
-	assert_eq(s.energy, cfg.energy_per_turn, "turning costs nothing")
-	for k in cfg.sectors + 2:
-		assert_true(ProtoRules.undo(s))
-	assert_eq(s.signature(), before, "undo takes every turn back")
+	assert_eq(ProtoRules.turn_cost(s, cfg), 0, "the first step is free")
+	assert_eq(ProtoRules.turn_tower(s, cfg, 1), "")
+	assert_eq(s.energy, cfg.energy_per_turn, "the free step costs nothing")
+	assert_eq(ProtoRules.turn_cost(s, cfg), cfg.extra_turn_cost, "the next step costs")
+	assert_eq(ProtoRules.turn_tower(s, cfg, 1), "")
+	assert_eq(s.energy, cfg.energy_per_turn - cfg.extra_turn_cost)
+	for k in cfg.energy_per_turn:
+		ProtoRules.turn_tower(s, cfg, 1)
+	assert_eq(s.energy, 0, "turning spends energy down to nothing")
+	var rot := s.rotation
+	assert_ne(ProtoRules.turn_tower(s, cfg, 1), "", "no energy, no further step")
+	assert_eq(s.rotation, rot, "a refused step changes nothing")
+	while ProtoRules.undo(s):
+		pass
+	assert_eq(s.signature(), before, "undo takes every step back, free flag and energy included")
 	assert_ne(ProtoRules.turn_tower(s, cfg, 2), "", "one slice at a time")
+
+
+func test_the_tower_position_carries_over_and_the_free_step_comes_back_next_turn() -> void:
+	var s := _board([])
+	ProtoRules.turn_tower(s, cfg, 1)
+	ProtoRules.turn_tower(s, cfg, 1)
+	var rot := s.rotation
+	assert_eq(rot, 2)
+	ProtoRules.end_turn(s, cfg)
+	assert_eq(s.rotation, rot, "the tower stays where it was left")
+	assert_eq(s.energy, cfg.energy_per_turn)
+	assert_eq(ProtoRules.turn_cost(s, cfg), 0, "a new turn has its free step again")
 
 
 func test_shove_takes_inner_drones_only() -> void:

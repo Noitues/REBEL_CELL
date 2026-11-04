@@ -17,6 +17,8 @@ var next_id: int = 0
 ## One bool per slice: braced this turn (blocks like a SHIELD).
 var braced: Array = []
 var energy: int = 0
+## Tower steps already taken this turn (the first `free_turns` are free, later ones cost energy).
+var turns_made: int = 0
 ## Card kinds in hand, in draw order.
 var hand: Array = []
 ## Card kinds still to draw (drawn from the back).
@@ -46,6 +48,7 @@ func copy(with_undo: bool = true) -> ProtoState:
 	c.next_id = next_id
 	c.braced = braced.duplicate()
 	c.energy = energy
+	c.turns_made = turns_made
 	c.hand = hand.duplicate()
 	c.draw_pile = draw_pile.duplicate()
 	c.discard = discard.duplicate()
@@ -62,7 +65,7 @@ func copy(with_undo: bool = true) -> ProtoState:
 
 ## Every field except the undo stack, as one canonical string (equal strings = equal states).
 func signature() -> String:
-	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, hand, draw_pile, discard, turn, waves,
+	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, turns_made, hand, draw_pile, discard, turn, waves,
 			next_wave, rng_state, outcome]), hp]
 
 

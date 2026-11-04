@@ -6,6 +6,8 @@ outcome was a mystery without a wall of text, targeting limits were unexplained,
 looked random, ring moves failed. P1 keeps one idea and drops the rest. Every number below lives in
 `tools/proto_combat/proto_config.tres`, so it can be tuned between sessions.
 
+**Iteration 3 (PROTO1d, 2026-11-03):** both fresh testers scored iteration 2 5/10 ("it plays itself once you know to rotate both ways and read the number"). Turning is now a decision (one free step a turn, more cost energy), shields block fully, the pressure comes from geometry (more, harder waves), a Shove previews its result, and drones have letters. Sections below describe iteration 3.
+
 **Iteration 2 (PROTO1, 2026-11-03, coordinator rulings R1-R5):** free tower turning (no Turn cards), the next wave
 shown one turn ahead, Shove on INNER drones only, fewer drones with more HP, an END TURN playback. The numbers were
 tuned by solver (`docs/design/proto/COMBAT_PROTO_TUNING.md`).
@@ -17,25 +19,27 @@ what you can kill, or face the shield at what is about to hit you. You rarely ca
 ## Board
 - **Tower** in the center, 6 slices: `GUN GUN SHIELD GUN SHIELD (blank)`. Slices never break.
 - **Two rings** of 6 sectors around it: **INNER** (lands at the end of this turn) and **OUTER**.
-- **Enemies:** one kind, the **Drone**: 4 HP, hits for 2 (1 when it lands on a SHIELD), 1 sector wide.
-- **HP:** 20. At 0 the fight is lost. Survive every wave to win.
+- **Enemies:** one kind, the **Drone**: 4 HP, hits for 3 (0 when it lands on a SHIELD or a braced slice: a shield blocks fully), 1 sector wide. Each drone wears a letter (A, B, C...) for the whole fight; the board and the move list use it.
+- **HP:** 44. At 0 the fight is lost. Survive every wave to win.
 
 ## Turn
 1. Draw to 4 cards and gain 2 energy (unspent energy is lost).
-2. **Turn the tower freely**, any number of slices (drag it or use the arrow buttons; it costs nothing).
+2. **Turn the tower:** the first step each turn (either way) is free; each further step costs 1 energy (drag it or use
+   the arrow buttons, which say "turn cw: free" or "turn cw: 1 energy"). The tower stays where you leave it for the
+   next turn.
 3. Play cards. Every card and every turn shows its result on the board at once; **Undo** takes back any card or turn
-   this turn.
+   this turn. Choosing now commits energy, so trying every line is no longer free.
 4. **END TURN** resolves, in this order, and each step is drawn on the board before you press it (and played back step by
    step after, about 1.5 s; a click or Space skips to the end):
    1. **Guns fire.** Each GUN slice deals 1 to the nearest enemy in its sector (INNER first, then OUTER).
-   2. **INNER lands.** Each INNER enemy still alive hits the slice it faces: a SHIELD (or a braced slice) cuts the hit
-      to 1 HP (the "chip", `shield_chip`), anything else costs the full 2. The enemy is gone after it lands.
+   2. **INNER lands.** Each INNER enemy still alive hits the slice it faces: a SHIELD (or a braced slice) blocks it
+      (`shield_chip` 0; set it above 0 for a chip), anything else costs the full 3. The enemy is gone after it lands.
    3. **OUTER steps in.** OUTER enemies move to INNER, turning by the printed step (0, +1 or -1 sector).
-   4. **The next wave** appears on OUTER (3 drones, sectors from the fixed seed). Its sectors are marked on the board's
+   4. **The next wave** appears on OUTER (4 drones, sectors from the fixed seed). Its sectors are marked on the board's
       edge one turn ahead.
 5. Unplayed cards are discarded; the deck reshuffles when empty.
 
-Fight: 5 waves (5 turns of play, then the last wave lands). One fixed seed per fight; **Restart** replays the same fight,
+Fight: 7 waves (7 turns of play, then the last wave lands). One fixed seed per fight; **Restart** replays the same fight,
 **New seed** draws another.
 
 ## Cards (deck of 7)
@@ -51,11 +55,15 @@ Every target that is legal lights up when the card is picked. If a card can't ta
 ## What the board shows (this turn only)
 - An **arrow from each GUN to the enemy it will hit**, with the damage on the arrow. A shot that kills shows a skull on
   the drone.
-- An **arrow from each landing enemy to the slice it hits**, red with the HP it costs (a landing on a SHIELD shows -1; with `shield_chip` 0 it would show a grey BLOCKED).
+- An **arrow from each landing enemy to the slice it hits**, red with the HP it costs (a landing on a SHIELD or braced slice shows a grey BLOCKED).
 - A **ghost** (dashed outline) where each OUTER enemy will stand after it steps in, reached by an arrow along the OUTER
   ring, so it never crosses an INNER drone.
 - A dim **marker on the edge** for each drone of the next wave.
 - In the center, one big number: **HP lost this END TURN**.
+- **Shove preview:** with Shove selected, hovering a chip shows the result before you click: a dashed outline where the
+  drone will stand (or the bump damage, -2, on both drones), the slice it will then face with the cost of that landing,
+  and what END TURN will cost after the shove.
+- Sector numbers 0-5 sit on the tower's rim; a drone is always drawn wholly inside one sector.
 - No text panel. Hovering anything names it and gives its numbers.
 
 ## Input
@@ -65,7 +73,8 @@ Every target that is legal lights up when the card is picked. If a card can't ta
 - Keyboard: 1-4 pick a card, Space ends the turn (and skips the playback), Z undoes, R restarts.
 
 ## Play harness for tester agents
-`python tools/proto_combat/proto_play.py <session_dir> new --seed N | move <id> | undo | restart | show`. Each call
+`python tools/proto_combat/proto_play.py <session_dir> new --seed N | move <id> | undo | restart | show`. Move ids name the card and the drone letter, not the hand position: `zap_A`, `shove_C_ccw`,
+`brace_slice2`, `turn_cw`, `end_turn`. Each call
 replays the session (seed + move list in `session.json`) in a quiet windowed Godot (about 5-12 s) and writes `board.png`
 (1280x720, normal words), `moves.txt` (state, tower facing and one line per legal move: id and words) and, after
 `move end_turn`, `log.txt` (one plain line per resolved step). `undo` takes back the last move of this turn only.

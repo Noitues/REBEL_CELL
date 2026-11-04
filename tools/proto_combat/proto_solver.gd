@@ -17,6 +17,8 @@ const NEAR := 1.0
 const MAX_TURNS := 40
 
 var cfg: ProtoConfig
+## First seed offset (--first=N: seeds 1000+N...; for running one set of seeds in several processes).
+var first_seed: int = 0
 
 
 func _init() -> void:
@@ -24,6 +26,7 @@ func _init() -> void:
 	cfg = (load(CONFIG) as ProtoConfig).duplicate(true)
 	for kv in args.get("set", []):
 		_override(String(kv))
+	first_seed = int(args.get("first", "0"))
 	var seeds := int(args.get("seeds", "200"))
 	var beam := int(args.get("beam", "6"))
 	var out_path := String(args.get("out", ""))
@@ -83,39 +86,26 @@ func _override(kv: String) -> void:
 
 
 # ------------------------------------------------------------------------------------------------ lines
-## Every distinct end-of-turn state reachable this turn: board_key -> {state, line: [play]}. A line is its cards
-## (any order and targets, the empty line included) then a free tower rotation {kind: "rot", target: {rotation}}: cards
-## never read the rotation, so every order of turns and cards ends in one of these.
+## Every distinct end-of-turn state reachable this turn: board_key -> {state, line: [play]}. A line is cards and tower
+## steps in any order (the first step of a turn is free, each further one costs energy), the empty line included.
 func lines(s: ProtoState) -> Dictionary:
-	var cards: Dictionary = {}
-	var seen: Dictionary = {}
-	_dfs(s, [], cards, seen)
 	var out: Dictionary = {}
-	for bk in cards:
-		for r in cfg.sectors:
-			var c: ProtoState = (cards[bk].state as ProtoState).copy(false)
-			c.rotation = r
-			var l: Array = (cards[bk].line as Array).duplicate()
-			l.append({"kind": "rot", "target": {"rotation": r}})
-			out[c.board_key()] = {"state": c, "line": l}
+	var seen: Dictionary = {}
+	_dfs(s, [], out, seen)
 	return out
 
 
-## Plays `line` on `s` through the rules (turns one slice at a time, the short way).
+## Plays `line` on `s` through the rules.
 func apply_line(s: ProtoState, line: Array) -> void:
 	for p in line:
-		if p.kind == "rot":
-			for k in cfg.sectors:
-				var d := posmod(int(p.target.rotation) - s.rotation, cfg.sectors)
-				if d == 0:
-					break
-				ProtoRules.turn_tower(s, cfg, 1 if d <= cfg.sectors / 2 else -1)
+		if p.kind == "turn":
+			ProtoRules.turn_tower(s, cfg, int(p.target.dir))
 		else:
 			ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, p.kind), p.target)
 
 
 func _dfs(s: ProtoState, line: Array, out: Dictionary, seen: Dictionary) -> void:
-	var node_key := "%s|%d|%s" % [s.board_key(), s.energy, str(_sorted(s.hand))]
+	var node_key := "%s|%d|%d|%s" % [s.board_key(), s.energy, s.turns_made, str(_sorted(s.hand))]
 	if seen.has(node_key):
 		return
 	seen[node_key] = true
@@ -128,6 +118,13 @@ func _dfs(s: ProtoState, line: Array, out: Dictionary, seen: Dictionary) -> void
 		var l := line.duplicate()
 		l.append({"kind": p.kind, "target": p.target})
 		_dfs(c, l, out, seen)
+	for dir in [-1, 1]:
+		var c2 := s.copy(false)
+		if ProtoRules.turn_tower(c2, cfg, dir) != "":
+			continue
+		var l2 := line.duplicate()
+		l2.append({"kind": "turn", "target": {"dir": dir}})
+		_dfs(c2, l2, out, seen)
 
 
 func _sorted(a: Array) -> Array:
@@ -209,19 +206,17 @@ func _final(k: Dictionary) -> float:
 	return (0.0 if s.outcome == "won" else 1000.0) + float(k.lost)
 
 
-## BASELINE: turn so the most GUNs face an enemy (the nearest rotation on a tie), then Zap the nearest until out of energy.
+## BASELINE: use the free turn step to put the most GUNs on enemies (stay put on a tie), then Zap the nearest.
 func baseline_turn(s: ProtoState) -> void:
-	var best_r := s.rotation
-	var best_n := -1
-	var best_d := 99
-	for r in cfg.sectors:
-		var n := _guns_on_enemies(s, r)
-		var d := mini(posmod(r - s.rotation, cfg.sectors), posmod(s.rotation - r, cfg.sectors))
-		if n > best_n or (n == best_n and d < best_d):
+	var best_dir := 0
+	var best_n := _guns_on_enemies(s, s.rotation)
+	for dir in [-1, 1]:
+		var n := _guns_on_enemies(s, posmod(s.rotation + dir, cfg.sectors))
+		if n > best_n:
 			best_n = n
-			best_r = r
-			best_d = d
-	apply_line(s, [{"kind": "rot", "target": {"rotation": best_r}}])
+			best_dir = dir
+	if best_dir != 0:
+		ProtoRules.turn_tower(s, cfg, best_dir)
 	while s.hand.has("zap") and s.energy >= cfg.cost_of("zap") and not s.enemies.is_empty():
 		var tgt := _nearest(s)
 		ProtoRules.play(s, cfg, ProtoRules.hand_index_of(s, "zap"), {"enemy": int(tgt.id)})
@@ -262,9 +257,11 @@ func greedy_turn(s: ProtoState) -> void:
 	apply_line(s, best_line)
 
 
-## RANDOM: a random rotation, then random legal cards until none is left.
+## RANDOM: a random free step (left, right or none), then random legal cards until none is left.
 func random_turn(s: ProtoState, rng: RandomNumberGenerator) -> void:
-	apply_line(s, [{"kind": "rot", "target": {"rotation": rng.randi_range(0, cfg.sectors - 1)}}])
+	var step := rng.randi_range(-1, 1)
+	if step != 0:
+		ProtoRules.turn_tower(s, cfg, step)
 	while true:
 		var ps := ProtoRules.legal_plays(s, cfg)
 		if ps.is_empty():
@@ -308,10 +305,11 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var greedy_tot := 0
 	var greedy_wins := 0
 	var greedy_beats := 0
+	var greedy_lost: Array = []
 	var fight_turns := 0
 	var rng := RandomNumberGenerator.new()
 	for i in seeds:
-		var seed := 1000 + i
+		var seed := 1000 + first_seed + i
 		var best := play_best(seed, beam_w) if beam_w > 0 else {"hp_lost": 0, "won": false, "turns": []}
 		var base := play_policy(seed, baseline_turn)
 		rng.seed = seed * 7919
@@ -324,6 +322,7 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		rand_wins += int(rnd.won)
 		var gr := play_policy(seed, greedy_turn)
 		greedy_tot += int(gr.hp_lost)
+		greedy_lost.append(int(gr.hp_lost))
 		greedy_wins += int(gr.won)
 		if int(base.hp_lost) - int(gr.hp_lost) >= 2:
 			greedy_beats += 1
@@ -337,11 +336,9 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			for p in step.line:
 				if played.has(p.kind):
 					played[p.kind] += 1
-			var rot_end := s.rotation
-			for p in step.line:
-				if p.kind == "rot":
-					rot_end = int(p.target.rotation)
-			if rot_end != s.rotation:
+			var cs := s.copy(false)
+			apply_line(cs, step.line)
+			if cs.rotation != s.rotation:
 				mattered += 1
 			var tie := _ties(s)
 			if tie.needs_turn:
@@ -362,6 +359,11 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		if r > 0.9 or r < 0.05:
 			flags.append(k)
 	line_counts.sort()
+	var g_mean := float(greedy_tot) / seeds
+	var g_var := 0.0
+	for x in greedy_lost:
+		g_var += (float(x) - g_mean) * (float(x) - g_mean)
+	var g_sd := sqrt(g_var / seeds)
 	return {
 		"seeds": seeds, "beam": beam_w, "turns": turns,
 		"avg_turns_per_fight": snappedf(float(fight_turns) / seeds, 0.01),
@@ -376,7 +378,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"best": {"win_rate": snappedf(float(best_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(best_tot) / seeds, 0.01)},
 		"baseline": {"win_rate": snappedf(float(base_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(base_tot) / seeds, 0.01)},
 		"random": {"win_rate": snappedf(float(rand_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(rand_tot) / seeds, 0.01)},
-		"greedy": {"win_rate": snappedf(float(greedy_wins) / seeds, 0.001), "avg_hp_lost": snappedf(float(greedy_tot) / seeds, 0.01),
+		"skill_spread": snappedf(g_mean - float(best_tot) / seeds, 0.01) if beam_w > 0 else 0.0,
+		"greedy": {"win_rate": snappedf(float(greedy_wins) / seeds, 0.001), "avg_hp_lost": snappedf(g_mean, 0.01), "sd_hp_lost": snappedf(g_sd, 0.01),
 				"share_fights_beats_baseline_by_2": snappedf(float(greedy_beats) / seeds, 0.001)},
 	}
 
@@ -425,9 +428,9 @@ func trace(seed: int, beam_w: int) -> void:
 func summary(r: Dictionary) -> String:
 	return ("PROTO_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight=%.2f lines/turn(med)=%d | 2+near-distinct=%.3f "
 			+ "forced=%.3f mattered=%.3f needed=%.3f flat=%.3f | best>base by2=%.3f | play=%s flags=%s | best win=%.3f lost=%.2f | base win=%.3f "
-			+ "lost=%.2f | rand win=%.3f lost=%.2f | greedy win=%.3f lost=%.2f >base=%.3f") % [r.seeds, r.beam, str(r.get("overrides", [])), r.get("seconds", 0.0),
+			+ "lost=%.2f | rand win=%.3f lost=%.2f | greedy win=%.3f lost=%.2f sd=%.2f >base=%.3f | skill spread=%.2f") % [r.seeds, r.beam, str(r.get("overrides", [])), r.get("seconds", 0.0),
 			r.avg_turns_per_fight, r.median_lines_per_turn, r.share_turns_2plus_near_distinct, r.share_turns_forced,
 			r.share_turns_turn_mattered, r.share_turns_turn_needed, r.share_turns_flat_90pct_near, r.share_fights_best_beats_baseline_by_2, str(r.play_rate_best),
 			str(r.play_rate_flags), r.best.win_rate, r.best.avg_hp_lost, r.baseline.win_rate, r.baseline.avg_hp_lost,
 			r.random.win_rate, r.random.avg_hp_lost, r.greedy.win_rate, r.greedy.avg_hp_lost,
-			r.greedy.share_fights_beats_baseline_by_2]
+			r.greedy.sd_hp_lost, r.greedy.share_fights_beats_baseline_by_2, r.skill_spread]

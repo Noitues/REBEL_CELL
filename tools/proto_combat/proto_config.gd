@@ -9,7 +9,7 @@ extends Resource
 ## The tower's slices in order, clockwise from slice 0: "GUN", "SHIELD" or "" (blank).
 @export var tower_layout: PackedStringArray = PackedStringArray(["GUN", "GUN", "SHIELD", "GUN", "SHIELD", ""])
 ## Player HP at the start of a fight.
-@export var start_hp: int = 20
+@export var start_hp: int = 44
 ## Cards drawn up to at the start of every turn.
 @export var hand_size: int = 4
 ## Energy gained at the start of every turn (unspent energy is lost).
@@ -21,13 +21,17 @@ extends Resource
 ## Drone HP.
 @export var drone_hp: int = 4
 ## HP a landing drone costs when the slice it faces does not block.
-@export var drone_hit: int = 2
+@export var drone_hit: int = 3
 ## HP a drone that lands on a blocking slice (SHIELD or Brace) still costs ("chip"). 0 = a block stops it all.
-@export var shield_chip: int = 1
+@export var shield_chip: int = 0
+## Tower steps per turn that cost nothing; each further step costs `extra_turn_cost` energy.
+@export var free_turns: int = 1
+## Energy one tower step costs after the free ones.
+@export var extra_turn_cost: int = 1
 ## Waves in a fight (wave 1 stands on OUTER at the start; each END TURN brings the next one).
-@export var wave_count: int = 5
+@export var wave_count: int = 7
 ## Drones per wave.
-@export var wave_size: int = 3
+@export var wave_size: int = 4
 ## The steps an OUTER drone may print (sectors it turns while stepping in; + is clockwise).
 @export var drone_steps: PackedInt32Array = PackedInt32Array([-1, 0, 1])
 ## True: two drones of one wave never step into the same INNER sector (sector generation only, not a rule).

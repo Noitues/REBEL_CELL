@@ -22,7 +22,10 @@ const GHOST_R := 13.0
 const ENEMY_R := 21.0
 ## Shots and landings run in two lanes either side of a sector's center line (deg), so both read on one INNER drone.
 const LANE_DEG := 9.0
+## Drones stacked in one sector spread this far apart (deg), but never more than STACK_MAX_DEG either side of the center
+## line, so a drone is always drawn wholly inside its own sector (a sector is 60 deg wide).
 const STACK_SPREAD_DEG := 13.0
+const STACK_MAX_DEG := 18.0
 const CHIP_R := 12.0
 const CHIP_DEG := 21.0
 const ARROW_BTN_OFFSET := 318.0
@@ -405,8 +408,15 @@ func enemy_pos(e: Dictionary) -> Vector2:
 		if int(o.ring) == int(e.ring) and int(o.sector) == int(e.sector):
 			same.append(int(o.id))
 	var k := same.find(int(e.id))
-	var spread := 0.0 if same.size() < 2 else deg_to_rad(STACK_SPREAD_DEG) * (k - (same.size() - 1) / 2.0) * 2.0
-	return CENTER + Vector2.from_angle(sector_angle(int(e.sector), cfg.sectors) + spread) * _ring_r(int(e.ring))
+	return CENTER + Vector2.from_angle(sector_angle(int(e.sector), cfg.sectors) + _spread(same.size(), k, 2.0)) * _ring_r(int(e.ring))
+
+
+## The angle (radians) the k-th of n things sharing a sector sits off its center line: evenly spread, within the sector.
+func _spread(n: int, k: int, widen: float) -> float:
+	if n < 2:
+		return 0.0
+	var step := minf(STACK_SPREAD_DEG * widen, 2.0 * STACK_MAX_DEG / (n - 1))
+	return deg_to_rad(step) * (k - (n - 1) / 2.0)
 
 
 func _ring_r(ring: int) -> float:
@@ -429,8 +439,7 @@ func ghost_pos(id: int) -> Vector2:
 	# A drone stepping clockwise arrives from the counter-clockwise side: order by step so arrows never cross.
 	same.sort()
 	var k := same.map(func(x): return x[1]).find(id)
-	var spread := 0.0 if same.size() < 2 else deg_to_rad(STACK_SPREAD_DEG) * (k - (same.size() - 1) / 2.0) * 1.6
-	return CENTER + Vector2.from_angle(sector_angle(to, cfg.sectors) + spread) * R_GHOST
+	return CENTER + Vector2.from_angle(sector_angle(to, cfg.sectors) + _spread(same.size(), k, 1.6)) * R_GHOST
 
 
 func chip_pos(e: Dictionary, dir: int) -> Vector2:
@@ -520,6 +529,7 @@ func _draw() -> void:
 	_draw_preview_lines()
 	_draw_enemies()
 	_draw_preview_badges()
+	_draw_shove_preview()
 	if not now.is_empty():
 		_draw_playback(now)
 	else:
@@ -586,6 +596,9 @@ func _draw_rings() -> void:
 	for i in cfg.sectors:
 		var a := sector_angle(i, cfg.sectors) - _half()
 		draw_line(CENTER + Vector2.from_angle(a) * R_TOWER, CENTER + Vector2.from_angle(a) * R_OUTER, C_RING_LINE, 2.0)
+	for i in cfg.sectors:
+		var dp := CENTER + Vector2.from_angle(sector_angle(i, cfg.sectors)) * (R_TOWER + 12)
+		_num(str(i), dp + Vector2(0, 5), 12, C_DIM)
 	_word("INNER", CENTER + Vector2.from_angle(-PI / 3.0) * (R_INNER - 12), 12, C_DIM)
 	_word("OUTER", CENTER + Vector2.from_angle(-PI / 3.0) * (R_OUTER - 12), 12, C_DIM)
 
@@ -637,6 +650,7 @@ func _draw_enemies() -> void:
 			var px := p + Vector2((i - (mx - 1) / 2.0) * 9.0, -ENEMY_R - 7)
 			draw_circle(px, 3.5, C_TEXT if i < int(e.hp) else C_DIM.darkened(0.3))
 		_num(str(int(e.hp)), p + Vector2(0, 6), 18, C_TEXT)
+		_word(ProtoRules.drone_label(int(e.id)), p + Vector2(0, ENEMY_R + 14), 14, C_SHOT)
 		if lit.has({"enemy": int(e.id)}):
 			draw_arc(p, ENEMY_R + 5, 0, TAU, 32, C_LIT, 3.0)
 		if lit.has({"enemy": int(e.id), "dir": -1}):
@@ -747,6 +761,69 @@ func _draw_preview_badges() -> void:
 					_num("-%d" % int(ev.cost), lab + Vector2(0, 6), 16, C_HIT)
 
 
+## The shove chip under the pointer while a Shove card is selected ({} = none).
+func shove_hover() -> Dictionary:
+	if _hover_pos.x < 0 or selected < 0 or selected >= state.hand.size() or state.hand[selected] != "shove":
+		return {}
+	var h := hit(_hover_pos)
+	return h if String(h.get("kind", "")) == "chip" else {}
+
+
+## What the hovered Shove would do, as the rules compute it: {sector (where the drone stands after), bump (the drone it
+## hits, {} = none), slice (the slice that then faces its sector), land ({cost, blocked} of its landing, {} = it is gone or
+## still OUTER), lost (END TURN's HP cost after the shove)}.
+func shove_result(h: Dictionary) -> Dictionary:
+	var e := state.enemy(int(h.enemy))
+	var dest := posmod(int(e.sector) + int(h.dir), cfg.sectors)
+	var other := ProtoRules.occupant(state, int(e.ring), dest, int(e.id))
+	var after := state.copy(false)
+	ProtoRules.play(after, cfg, selected, {"enemy": int(h.enemy), "dir": int(h.dir)})
+	var ev := ProtoRules.preview(after, cfg)
+	var land: Dictionary = {}
+	for x in ev:
+		if x.type == "land" and int(x.enemy) == int(e.id):
+			land = x
+	var sector := int(e.sector) if not other.is_empty() else dest
+	return {"sector": sector, "bump": other, "slice": ProtoRules.facing_slice(state, cfg, sector), "land": land,
+			"lost": int(ev.back().hp_lost)}
+
+
+## Shove preview: the bump damage on both drones, or where the drone will stand; the slice it will then face with the
+## cost of that landing; and what END TURN costs after the shove.
+func _draw_shove_preview() -> void:
+	var h := shove_hover()
+	if h.is_empty():
+		return
+	var e := state.enemy(int(h.enemy))
+	var r := shove_result(h)
+	if (r.bump as Dictionary).is_empty():
+		var gp := CENTER + Vector2.from_angle(sector_angle(int(r.sector), cfg.sectors)) * _ring_r(int(e.ring))
+		_dashed_circle(gp, ENEMY_R + 2, C_LIT)
+		_word(ProtoRules.drone_label(int(e.id)), gp + Vector2(0, 5), 14, C_LIT)
+	else:
+		for d in [e, r.bump]:
+			var dp := enemy_pos(d)
+			var lab := dp + Vector2(0, -ENEMY_R - 22)
+			draw_circle(lab, 13, C_BG)
+			draw_arc(lab, 13, 0, TAU, 20, C_HIT, 2.0)
+			_num("-%d" % cfg.shove_bump_damage, lab + Vector2(0, 6), 16, C_HIT)
+			if int(d.hp) <= cfg.shove_bump_damage:
+				_skull(dp + Vector2(0, -3))
+	var mid := sector_angle(int(r.sector), cfg.sectors)
+	draw_arc(CENTER, R_TOWER + 4, mid - _half() + 0.05, mid + _half() - 0.05, 20, C_LIT, 6.0)
+	var lp := CENTER + Vector2.from_angle(mid) * ((R_CORE + R_TOWER) / 2.0 + 4)
+	var land: Dictionary = r.land
+	var txt := "gone"
+	var col := C_LIT
+	if not land.is_empty():
+		txt = ("-%d" % int(land.cost)) if int(land.cost) > 0 else "0"
+		col = C_HIT if int(land.cost) > 0 else C_BLOCK
+	draw_circle(lp, 14, C_BG)
+	draw_arc(lp, 14, 0, TAU, 20, col, 2.0)
+	_num(txt, lp + Vector2(0, 6), 16, col)
+	_word("after this shove, END TURN costs %d HP" % int(r.lost), Vector2(640, 40), 17, C_LIT)
+
+
 func _draw_core() -> void:
 	var lost := int(preview.back().hp_lost) if not preview.is_empty() else 0
 	draw_circle(CENTER, R_CORE, Color("0b0d12"))
@@ -771,6 +848,15 @@ func _draw_turn_buttons() -> void:
 		var tip := p + Vector2.from_angle(end_a) * r
 		var tang := Vector2.from_angle(end_a + PI / 2.0 * dir)
 		_arrow_head(tip + tang * 4, tang, 10, col)
+		if has_turn:
+			var cost := ProtoRules.turn_cost(state, cfg)
+			var can := cost <= state.energy
+			var word := ("turn %s: free" % ("ccw" if dir < 0 else "cw")) if cost == 0 else \
+					("turn %s: %d energy" % ["ccw" if dir < 0 else "cw", cost])
+			_word(word, p + Vector2(0, ARROW_BTN_R + 18), 14, (C_LIT if cost == 0 else (C_SHOT if can else C_DIM)))
+			if cost > 0:
+				draw_circle(p + Vector2(ARROW_BTN_R * 0.8, -ARROW_BTN_R * 0.8), 10, Color("ffe066") if can else C_DIM)
+				_num(str(cost), p + Vector2(ARROW_BTN_R * 0.8, -ARROW_BTN_R * 0.8 + 5), 14, C_BG)
 
 
 func _button(r: Rect2, label: String, on: bool) -> void:
@@ -907,7 +993,9 @@ func tooltip_at(pos: Vector2) -> String:
 			return "%s, %d energy: %s%s" % [CARD_TEXT[kind][0], cfg.cost_of(kind), CARD_TEXT[kind][1],
 					("  (%s)" % why) if why != "" else ""]
 		"turn_btn":
-			return "Turn the tower one slice %s (free; Undo takes it back)" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise"]
+			var tcost := ProtoRules.turn_cost(state, cfg)
+			return "Turn the tower one slice %s (%s; Undo takes it back)" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise",
+					"free, the one free step of this turn" if tcost == 0 else "costs %d energy" % tcost]
 		"incoming":
 			var d: Dictionary = ProtoRules.incoming(state)[int(h.index)]
 			return "Next wave: a drone appears here on OUTER at END TURN (it will step %s)" % \
@@ -924,8 +1012,10 @@ func tooltip_at(pos: Vector2) -> String:
 			var e := state.enemy(int(h.enemy))
 			var dest := posmod(int(e.sector) + int(h.dir), cfg.sectors)
 			var other := ProtoRules.occupant(state, int(e.ring), dest, int(e.id))
-			return "Shove this drone %s%s" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise",
-					"" if other.is_empty() else ": it hits the drone there, both take %d" % cfg.shove_bump_damage]
+			var sr := shove_result(h) if selected >= 0 and selected < state.hand.size() and state.hand[selected] == "shove" else {}
+			var after_txt := "" if sr.is_empty() else "; END TURN would then cost %d HP" % int(sr.lost)
+			return "Shove this drone %s%s%s" % ["counter-clockwise" if int(h.dir) < 0 else "clockwise",
+					"" if other.is_empty() else ": it hits the drone there, both take %d" % cfg.shove_bump_damage, after_txt]
 		"enemy":
 			return _enemy_text(int(h.enemy))
 		"ghost":
