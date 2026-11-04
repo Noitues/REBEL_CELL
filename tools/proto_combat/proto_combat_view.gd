@@ -86,6 +86,7 @@ func _ready() -> void:
 	cfg = load(CONFIG) as ProtoConfig
 	var shots := ""
 	var play_dir := ""
+	var demo := ""
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
 		if s == "--no-words":
@@ -94,6 +95,8 @@ func _ready() -> void:
 			seed = int(s.trim_prefix("--seed="))
 		elif s.begins_with("--shots="):
 			shots = s.trim_prefix("--shots=")
+		elif s.begins_with("--demo="):
+			demo = s.trim_prefix("--demo=")
 		elif s.begins_with("--play="):
 			play_dir = s.trim_prefix("--play=")
 	start(seed)
@@ -102,6 +105,8 @@ func _ready() -> void:
 		ProtoPlay.run.call_deferred(self, play_dir)
 	if shots != "":
 		ProtoShots.capture.call_deferred(self, shots)
+	if demo != "":
+		ProtoShots.capture_demo.call_deferred(self, demo)
 
 
 ## Starts the fight of `seed_value` (Restart = the same seed again).
@@ -192,8 +197,8 @@ func _start_playback(before: ProtoState, phases: Array, ev: Array) -> void:
 	var steps: Array = []
 	var shown := before
 	for ph in phases:
-		var kind: String = {"fire": "fire", "land": "land", "step": "step", "spawn": "spawn"}[ph.phase]
-		steps.append({"phase": ph.phase, "state": shown, "events": ev.filter(func(e): return e.type == kind)})
+		var kinds: Array = {"fire": ["fire"], "land": ["land"], "step": ["step", "wait"], "spawn": ["spawn"]}[ph.phase]
+		steps.append({"phase": ph.phase, "state": shown, "events": ev.filter(func(e): return kinds.has(e.type))})
 		shown = ph.state
 	_play = {"steps": steps, "t": 0.0}
 	set_process(true)
@@ -530,6 +535,7 @@ func _draw() -> void:
 	_draw_enemies()
 	_draw_preview_badges()
 	_draw_shove_preview()
+	_draw_zap_preview()
 	if not now.is_empty():
 		_draw_playback(now)
 	else:
@@ -706,6 +712,11 @@ func _draw_preview_lines() -> void:
 					var tip := g + (p - g).normalized() * (GHOST_R + 2)
 					draw_line(from, tip, col, 3.0)
 					_arrow_head(tip, tip - from, 8, col)
+			"wait":
+				# An OUTER drone whose INNER sector is held: it stays put (grey ring and bar across it).
+				draw_arc(p, ENEMY_R + 4, 0, TAU, 32, C_BLOCK, 3.0)
+				var wd := (p - CENTER).normalized().orthogonal() * (ENEMY_R + 8)
+				draw_line(p - wd, p + wd, C_BLOCK, 4.0)
 			"fire":
 				var src := CENTER + Vector2.from_angle(_lane_angle(e, -1)) * (R_TOWER + 6)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
@@ -747,6 +758,8 @@ func _draw_preview_badges() -> void:
 				if bool(ev.kill):
 					draw_circle(p, ENEMY_R - 3, Color(0, 0, 0, 0.55))
 					_skull(p + Vector2(0, -3))
+			"wait":
+				_word("BLOCKED", p + out * (ENEMY_R + 16) + Vector2(0, 4), 12, C_BLOCK)
 			"land":
 				if killed.has(int(ev.enemy)):
 					continue
@@ -824,11 +837,42 @@ func _draw_shove_preview() -> void:
 	_word("after this shove, END TURN costs %d HP" % int(r.lost), Vector2(640, 40), 17, C_LIT)
 
 
+## With a Zap selected, hovering a drone shows its HP after this END TURN's gun fire, and whether the Zap then kills it.
+func _draw_zap_preview() -> void:
+	if _hover_pos.x < 0 or selected < 0 or selected >= state.hand.size() or state.hand[selected] != "zap":
+		return
+	var h := hit(_hover_pos)
+	if String(h.get("kind", "")) not in ["enemy", "ghost"]:
+		return
+	var e := state.enemy(int(h.enemy))
+	if e.is_empty():
+		return
+	var gun := 0
+	for ev in preview:
+		if ev.type == "fire" and int(ev.enemy) == int(e.id):
+			gun += int(ev.damage)
+	var left := int(e.hp) - gun
+	var p := enemy_pos(e)
+	var lab := p + (p - CENTER).normalized().orthogonal() * (ENEMY_R + 34)
+	var dead := left <= cfg.zap_damage
+	draw_circle(lab, 15, C_BG)
+	draw_arc(lab, 15, 0, TAU, 24, C_LIT, 2.0)
+	_num("%d" % maxi(left, 0), lab + Vector2(0, 6), 18, C_LIT)
+	_word("after guns" if gun > 0 else "no gun on it", lab + Vector2(0, -22), 12, C_LIT)
+	if dead:
+		_skull(p + Vector2(0, -3))
+
+
 func _draw_core() -> void:
 	var lost := int(preview.back().hp_lost) if not preview.is_empty() else 0
 	draw_circle(CENTER, R_CORE, Color("0b0d12"))
 	draw_arc(CENTER, R_CORE, 0, TAU, 48, C_HIT if lost > 0 else C_DIM, 3.0)
-	_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 12), 34, C_HIT if lost > 0 else C_TEXT)
+	_num(("-%d" % lost) if lost > 0 else "0", CENTER + Vector2(0, 3), 28, C_HIT if lost > 0 else C_TEXT)
+	# The second, small number: drones left on INNER after this END TURN (what carries over).
+	var stay := int(preview.back().get("inner_left", 0)) if not preview.is_empty() else 0
+	draw_circle(CENTER + Vector2(-9, 17), 5, C_DRONE)
+	draw_arc(CENTER + Vector2(-9, 17), 5, 0, TAU, 16, C_DRONE.lightened(0.4), 1.5)
+	_num("%d" % stay, CENTER + Vector2(7, 22), 14, C_TEXT)
 
 
 func _draw_turn_buttons() -> void:
@@ -916,7 +960,7 @@ func _end_glyph(c: Vector2) -> void:
 const CARD_TEXT := {
 	"turn": ["Turn", "Turn the tower one slice left or right"],
 	"zap": ["Zap", "2 damage to one drone"],
-	"shove": ["Shove", "Move an INNER drone one sector; a bump hurts both"],
+	"shove": ["Shove", "Move an INNER drone 1 sector. Into a drone: both take 2"],
 	"brace": ["Brace", "The slice you pick blocks like a SHIELD this turn"],
 }
 
@@ -939,7 +983,7 @@ func _draw_cards() -> void:
 		draw_circle(r.position + Vector2(18, 18), 11, Color("ffe066"))
 		_num(str(cfg.cost_of(kind)), r.position + Vector2(18, 24), 15, C_BG)
 		_num(str(i + 1), r.position + Vector2(r.size.x - 14, r.size.y - 10), 13, C_DIM)
-		_word_wrapped(String(CARD_TEXT[kind][1]), Rect2(r.position + Vector2(8, 96), Vector2(r.size.x - 16, 40)), 12,
+		_word_wrapped(String(CARD_TEXT[kind][1]), Rect2(r.position + Vector2(8, 96), Vector2(r.size.x - 16, 40)), 11,
 				C_DIM if not ok else C_TEXT)
 
 
@@ -975,12 +1019,14 @@ func _draw_tooltip() -> void:
 	var text := tooltip_at(_hover_pos)
 	if text == "":
 		return
-	var w := minf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16, 420)
+	var w := minf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16, 360)
+	var lines := ceili(_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w - 16, 15).y / 18.0)
+	var h := lines * 18.0 + 10.0
 	var p := _hover_pos + Vector2(16, 16)
 	p.x = minf(p.x, size.x - w - 4)
-	p.y = minf(p.y, size.y - 34)
-	draw_rect(Rect2(p, Vector2(w, 26)), Color(0, 0, 0, 0.85))
-	draw_string(_font, p + Vector2(8, 18), text, HORIZONTAL_ALIGNMENT_LEFT, w - 12, 15, C_TEXT)
+	p.y = minf(p.y, size.y - h - 4)
+	draw_rect(Rect2(p, Vector2(w, h)), Color(0, 0, 0, 0.85))
+	draw_multiline_string(_font, p + Vector2(8, 20), text, HORIZONTAL_ALIGNMENT_LEFT, w - 16, 15, -1, C_TEXT)
 
 
 ## The hover text at `pos` ("" = none): names the thing and gives its numbers.
@@ -1001,7 +1047,7 @@ func tooltip_at(pos: Vector2) -> String:
 			return "Next wave: a drone appears here on OUTER at END TURN (it will step %s)" % \
 					["in", "in and clockwise", "in and counter-clockwise"][[0, 1, -1].find(int(d.step))]
 		"end":
-			return "END TURN: guns fire, INNER lands, OUTER steps in, next wave appears"
+			return "END TURN: guns fire, INNER drones hit (and stay), OUTER steps in if its INNER sector is free, next wave appears"
 		"undo":
 			return "Undo the last card this turn"
 		"restart":
@@ -1023,7 +1069,9 @@ func tooltip_at(pos: Vector2) -> String:
 		"slice":
 			return _slice_text(int(h.slice))
 		"core":
-			return "HP lost this END TURN: %d" % (int(preview.back().hp_lost) if not preview.is_empty() else 0)
+			var hl := int(preview.back().hp_lost) if not preview.is_empty() else 0
+			var il := int(preview.back().get("inner_left", 0)) if not preview.is_empty() else 0
+			return "Big number: HP lost this END TURN (%d). Small number with the drone dot: drones still on the INNER ring after it (%d), they hit again next turn" % [hl, il]
 	if selected >= 0 and selected < state.hand.size():
 		return "Pick a lit target for %s (right click cancels)" % CARD_TEXT[state.hand[selected]][0]
 	return ""
@@ -1035,10 +1083,12 @@ func _enemy_text(id: int) -> String:
 	if int(e.ring) == ProtoState.OUTER:
 		parts.append("OUTER, steps %s" % ["in", "in and clockwise", "in and counter-clockwise"][[0, 1, -1].find(int(e.step))])
 	else:
-		parts.append("INNER, lands this END TURN")
+		parts.append("INNER, hits this END TURN and stays until killed")
 	for ev in preview:
 		if ev.type == "fire" and int(ev.enemy) == id:
 			parts.append("gun hits it for %d%s" % [int(ev.damage), " (dies)" if bool(ev.kill) else ""])
+		if ev.type == "wait" and int(ev.enemy) == id:
+			parts.append("BLOCKED: its INNER sector is held, so it waits on OUTER")
 		if ev.type == "land" and int(ev.enemy) == id:
 			if bool(ev.blocked):
 				parts.append("BLOCKED" if int(ev.cost) == 0 else "BLOCKED, but still costs %d HP" % int(ev.cost))
@@ -1058,9 +1108,9 @@ func _slice_text(slice: int) -> String:
 	var t := ""
 	match kind:
 		ProtoRules.GUN:
-			t = "GUN: fires %d at the nearest drone in its sector" % cfg.gun_damage
+			t = "GUN: fires %d at the nearest drone in its sector (a braced GUN still fires)" % cfg.gun_damage
 		ProtoRules.SHIELD:
-			t = "SHIELD: blocks a drone landing on it" if cfg.shield_chip == 0 else \
+			t = "SHIELD: blocks the drone facing it" if cfg.shield_chip == 0 else \
 					"SHIELD: a drone landing on it only costs %d HP" % cfg.shield_chip
 		_:
 			t = "Blank: a drone landing here costs %d HP" % cfg.drone_hit

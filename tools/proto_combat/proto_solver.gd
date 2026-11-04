@@ -203,7 +203,7 @@ func _rank(k: Dictionary) -> float:
 
 func _final(k: Dictionary) -> float:
 	var s: ProtoState = k.state
-	return (0.0 if s.outcome == "won" else 1000.0) + float(k.lost)
+	return (0.0 if s.outcome == "won" else 1000.0) + float(k.lost) + 0.01 * float((k.path as Array).size())
 
 
 ## BASELINE: use the free turn step to put the most GUNs on enemies (stay put on a tie), then Zap the nearest.
@@ -289,6 +289,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var flat := 0
 	var mattered := 0
 	var needed := 0
+	var paid := 0
+	var kill_m := 0
 	var line_counts: Array = []
 	var drawn: Dictionary = {}
 	var played: Dictionary = {}
@@ -340,6 +342,14 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			apply_line(cs, step.line)
 			if cs.rotation != s.rotation:
 				mattered += 1
+			var nturn := 0
+			for p in step.line:
+				if p.kind == "turn":
+					nturn += 1
+			if nturn > cfg.free_turns:
+				paid += 1
+			if _kill_mattered(s, step.line):
+				kill_m += 1
 			var tie := _ties(s)
 			if tie.needs_turn:
 				needed += 1
@@ -356,7 +366,7 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	for k in ProtoRules.KINDS:
 		var r := float(played[k]) / maxf(float(drawn[k]), 1.0)
 		rate[k] = snappedf(r, 0.001)
-		if r > 0.9 or r < 0.05:
+		if r > 0.8 or r < 0.1:
 			flags.append(k)
 	line_counts.sort()
 	var g_mean := float(greedy_tot) / seeds
@@ -372,6 +382,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"share_turns_forced": snappedf(float(forced) / maxi(turns, 1), 0.001),
 		"share_turns_turn_mattered": snappedf(float(mattered) / maxi(turns, 1), 0.001),
 		"share_turns_turn_needed": snappedf(float(needed) / maxi(turns, 1), 0.001),
+		"share_turns_paid_extra_turn": snappedf(float(paid) / maxi(turns, 1), 0.001),
+		"share_turns_kill_mattered": snappedf(float(kill_m) / maxi(turns, 1), 0.001),
 		"share_turns_flat_90pct_near": snappedf(float(flat) / maxi(turns, 1), 0.001),
 		"share_fights_best_beats_baseline_by_2": snappedf(float(beats) / seeds, 0.001),
 		"play_rate_best": rate, "play_rate_flags": flags,
@@ -382,6 +394,60 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"greedy": {"win_rate": snappedf(float(greedy_wins) / seeds, 0.001), "avg_hp_lost": snappedf(g_mean, 0.01), "sd_hp_lost": snappedf(g_sd, 0.01),
 				"share_fights_beats_baseline_by_2": snappedf(float(greedy_beats) / seeds, 0.001)},
 	}
+
+
+## HP the best next-turn line loses from state `c` (an END TURN result; 1000 when the fight is lost).
+func _next_lost(c: ProtoState) -> int:
+	if c.outcome == "lost":
+		return 1000
+	if c.outcome != "":
+		return 0
+	var best := 1000
+	var ls := lines(c)
+	for bk in ls:
+		best = mini(best, int(resolve(ls[bk].state).lost))
+	return best
+
+
+## kill-mattered: BEST's `line` kills an INNER drone (one standing on INNER at turn start) that a line killing no such
+## drone would leave, and that changes the NEXT turn's HP lost.
+func _kill_mattered(s: ProtoState, line: Array) -> bool:
+	var inner0: Array = []
+	for e in s.enemies:
+		if int(e.ring) == ProtoState.INNER:
+			inner0.append(int(e.id))
+	if inner0.is_empty():
+		return false
+	var cs := s.copy(false)
+	apply_line(cs, line)
+	var r := resolve(cs)
+	var killed := false
+	for id in inner0:
+		if not (r.alive as Array).has(id):
+			killed = true
+	if not killed:
+		return false
+	# The best line that kills none of them (fewest HP lost this turn, then least threat).
+	var ls := lines(s)
+	var keys := ls.keys()
+	keys.sort()
+	var alt_after: ProtoState = null
+	var alt_score := INF
+	for bk in keys:
+		var ra := resolve(ls[bk].state)
+		var all_alive := true
+		for id in inner0:
+			if not (ra.alive as Array).has(id):
+				all_alive = false
+		if not all_alive:
+			continue
+		var sc := float(ra.lost) + threat(ra.after)
+		if sc < alt_score:
+			alt_score = sc
+			alt_after = ra.after
+	if alt_after == null:
+		return false
+	return _next_lost(alt_after) != _next_lost(r.after)
 
 
 ## Near-ties of one turn: {lines, near_distinct, near_share}. A line's score is its HP lost this END TURN plus the threat
@@ -427,10 +493,10 @@ func trace(seed: int, beam_w: int) -> void:
 
 func summary(r: Dictionary) -> String:
 	return ("PROTO_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight=%.2f lines/turn(med)=%d | 2+near-distinct=%.3f "
-			+ "forced=%.3f mattered=%.3f needed=%.3f flat=%.3f | best>base by2=%.3f | play=%s flags=%s | best win=%.3f lost=%.2f | base win=%.3f "
+			+ "forced=%.3f mattered=%.3f needed=%.3f flat=%.3f | best>base by2=%.3f | paid=%.3f killm=%.3f | play=%s flags=%s | best win=%.3f lost=%.2f | base win=%.3f "
 			+ "lost=%.2f | rand win=%.3f lost=%.2f | greedy win=%.3f lost=%.2f sd=%.2f >base=%.3f | skill spread=%.2f") % [r.seeds, r.beam, str(r.get("overrides", [])), r.get("seconds", 0.0),
 			r.avg_turns_per_fight, r.median_lines_per_turn, r.share_turns_2plus_near_distinct, r.share_turns_forced,
-			r.share_turns_turn_mattered, r.share_turns_turn_needed, r.share_turns_flat_90pct_near, r.share_fights_best_beats_baseline_by_2, str(r.play_rate_best),
+			r.share_turns_turn_mattered, r.share_turns_turn_needed, r.share_turns_flat_90pct_near, r.share_fights_best_beats_baseline_by_2, r.share_turns_paid_extra_turn, r.share_turns_kill_mattered, str(r.play_rate_best),
 			str(r.play_rate_flags), r.best.win_rate, r.best.avg_hp_lost, r.baseline.win_rate, r.baseline.avg_hp_lost,
 			r.random.win_rate, r.random.avg_hp_lost, r.greedy.win_rate, r.greedy.avg_hp_lost,
 			r.greedy.sd_hp_lost, r.greedy.share_fights_beats_baseline_by_2, r.skill_spread]

@@ -11617,3 +11617,25 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
 - **Open questions for the designer:** (1) is "free first step, then 1 energy" the right price for turning, or should the
   free step be a card-like choice? (2) 44 HP and 7 waves of 4 are numbers chosen by solver, not by feel: re-tune after the
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
+
+## PROTO1e (2026-11-03, branch v2-proto-combat-e): combat prototype P1, drones stay until killed
+- **Why:** both round-4 testers gave 5/10: every landing drone was consumed, so killing never mattered and Brace count in
+  hand decided the turn. Round 5 makes threats persist; the board still shows this END TURN's results exactly.
+- **Rules (config flags, defaults = new rules):** E1 an INNER drone hits every END TURN and stays until killed
+  (`persist_drones`); E2 one drone per INNER sector, an OUTER drone whose target is held waits and keeps its printed step
+  (`one_per_inner`); E3 gun damage 2, drone HP 4 (a gun kills in 2 turns, gun + Zap now); E4 hand 3 / energy 2, Shove costs
+  2 (one copy); E5 deck Zap 3 / Shove 1 / Brace 3; E6 a braced GUN still fires and shows it, Brace ids name the sector
+  (`brace_s3`), Shove text "into a drone: both take 2", Zap hover shows HP after the guns and a skull if the Zap kills, a
+  small second number in the core = drones still on INNER after END TURN (hover explains both); E7 5 waves of 5, 56 HP.
+- **Solver (48 seeds, beam 6):** GREEDY wins 1.00 and loses 12.5 (sd 3.4), BEST loses 6.8, RANDOM wins 0.60, spread 5.7,
+  near-distinct 0.84, turn-mattered 0.55, Zap / Shove / Brace played 0.79 / 0.35 / 0.47. Missed: BEST lost <= 4 (6.8), paid
+  >= 0.10 (0.05), kill-mattered >= 0.4 (0.13). Full log in docs/design/proto/COMBAT_PROTO_TUNING.md.
+- **Quiz (no-words, 24 boards, Batch $0.78):** Haiku all 81 % (gun 93, landing 87, step 65, HP lost 75, new "which drones
+  stay on INNER" 38), Sonnet all 94 % (100 / 99 / 85 / 96 / 62). The carry-over question is the weakest read.
+- **Open questions for the designer:** (1) kill-mattered is only 0.13 against a 0.4 target while the best line loses more
+  HP than planned: killing an INNER drone frees its sector, but the waiting queue refills it at once, so the kill rarely
+  changes next turn's HP. Does that tension (killing matters for the NEXT wave only through the queue, while BEST still
+  loses HP because shielding the ring is cheaper) feel right in a hands-on fight? (2) Extra tower steps are almost never
+  worth 1 energy (paid 0.05): lower the price, or give the free step a second use? (3) With the field this crowded the
+  "BLOCKED" labels on a full OUTER ring overlap each other.
+

@@ -22,7 +22,7 @@ static func read(view: ProtoCombatView) -> Dictionary:
 			seen[kind] = true
 			for t in ProtoRules.targets_for(s, cfg, kind):
 				var a := {"do": "play", "hand": i, "target": t}
-				moves.append(GameMoves.mv(move_id(kind, t), describe(view, kind, t), _run(view, a), [],
+				moves.append(GameMoves.mv(move_id(kind, t, s, cfg), describe(view, kind, t), _run(view, a), [],
 						str(_lost_after(view, i, t))))
 		for dir in [-1, 1]:
 			var c := s.copy(false)
@@ -55,10 +55,13 @@ static func _run(view: ProtoCombatView, a: Dictionary) -> Callable:
 	return func(_args: Dictionary) -> String: return view.act(a)
 
 
-## The id of playing card `kind` at target `t`: <kind>_<drone letter>[_cw|_ccw] or brace_slice<n>, e.g. zap_A, shove_C_ccw.
-static func move_id(kind: String, t: Dictionary) -> String:
+## The id of playing card `kind` at target `t`: <kind>_<drone letter>[_cw|_ccw] or brace_s<n> where n is the SECTOR the
+## chosen slice faces now (the board labels sectors only), e.g. zap_A, shove_C_ccw, brace_s3. Without a state the tower is
+## taken at rotation 0.
+static func move_id(kind: String, t: Dictionary, s: ProtoState = null, cfg: ProtoConfig = null) -> String:
 	if t.has("slice"):
-		return "%s_slice%d" % [kind, int(t.slice)]
+		var sector := int(t.slice) if s == null else ProtoRules.slice_sector(s, cfg, int(t.slice))
+		return "%s_s%d" % [kind, sector]
 	var tail := ""
 	if t.has("dir"):
 		tail = "_cw" if int(t.dir) > 0 else "_ccw"
@@ -69,7 +72,8 @@ static func move_id(kind: String, t: Dictionary) -> String:
 static func describe(view: ProtoCombatView, kind: String, t: Dictionary) -> String:
 	var cfg := view.cfg
 	if kind == "brace":
-		return "Brace slice %d (%s)" % [int(t.slice), _slice_word(view, int(t.slice))]
+		return "Brace the slice facing sector %d (%s)" % [ProtoRules.slice_sector(view.state, cfg, int(t.slice)),
+				_slice_word(view, int(t.slice))]
 	var e := view.state.enemy(int(t.enemy))
 	var where := "drone %s (%s sector %d, %d HP)" % [ProtoRules.drone_label(int(e.id)),
 			"INNER" if int(e.ring) == ProtoState.INNER else "OUTER", int(e.sector), int(e.hp)]
@@ -82,7 +86,7 @@ static func describe(view: ProtoCombatView, kind: String, t: Dictionary) -> Stri
 	if other.is_empty():
 		var slice := ProtoRules.facing_slice(view.state, cfg, dest)
 		return out + " to sector %d, which faces the %s slice" % [dest, _slice_word(view, slice)]
-	return out + ": it bumps drone %s in sector %d, both take %d" % [ProtoRules.drone_label(int(other.id)), dest,
+	return out + ": into drone %s in sector %d, both take %d and nobody moves" % [ProtoRules.drone_label(int(other.id)), dest,
 			cfg.shove_bump_damage]
 
 
