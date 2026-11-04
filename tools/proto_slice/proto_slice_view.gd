@@ -39,7 +39,8 @@ const RESTART_RECT := Rect2(1092, 74, 168, 44)
 const NEWSEED_RECT := Rect2(1092, 128, 168, 44)
 ## The fight button (switches fight 1 / fight 2, same seed), under the seed number.
 const FIGHT_RECT := Rect2(1092, 206, 168, 44)
-const FIGHT_TEXT := {"easy": "Fight 1 (easy)", "hard": "Fight 2 (hard)"}
+const FIGHT_TEXT := {"easy": "Fight 1 (easy)", "hard": "Fight 2 (hard)", "hard_guns": "Fight 2 guns",
+		"hard_shields": "Fight 2 shields", "hard_tempo": "Fight 2 tempo"}
 ## Names of the drone kinds (tooltips).
 const DRONE_TEXT := {"drone": "Drone", "heavy": "Heavy drone"}
 ## Pointer travel before a press on a card becomes a drag (px).
@@ -74,14 +75,17 @@ const BAND_R := R_TOWER + 5.0
 const BAND_STEP := 6.0
 const BAND_W := 5.0
 const BAND_ORDER: Array[String] = ["amp", "extend", "harden", "mirror"]
+## How deep inside the tower a shot at an INNER drone starts (PROTO2f: the drone touches the rim, so a shot from the rim
+## had no length and the INNER hit went undrawn).
+const SHOT_INNER_DEPTH := 40.0
 
 const CARD_TEXT := {
 	"gun": ["GUN", "Shoots all drones in its sector. Destroyed when a drone hits it"],
 	"shield": ["SHIELD", "Takes drone hits for you. Survives 1 hit, destroyed by the 2nd"],
 	"sweep": ["SWEEP", "Shoots all drones in the two sectors beside it (not its own)"],
-	"repel": ["REPEL", "Pushes the INNER drones of its sector back to OUTER: no hit this turn"],
+	"repel": ["REPEL", "Delays INNER drones in its sector 1 turn. No damage"],
 	"decoy": ["DECOY", "A free plug: takes one hit, then breaks"],
-	"amp": ["AMP", "2 sockets side by side: their slices do double this END TURN"],
+	"amp": ["AMP", "2 sockets side by side: x2 gun damage, shield HP"],
 	"extend": ["EXTEND", "3 sockets side by side (half the tower): their slices last 1 more END TURN"],
 	"harden": ["HARDEN", "Every slice gets +1 HP this END TURN"],
 	"mirror": ["MIRROR", "Copies a slice to the opposite socket at END TURN"],
@@ -557,7 +561,8 @@ func card_words(kind: String) -> Array:
 		"amp":
 			var eff := ("x%d" % cfg.amp_mult) if cfg.amp_plus == 0 else ("+%d" % cfg.amp_plus if cfg.amp_mult == 1
 					else "x%d+%d" % [cfg.amp_mult, cfg.amp_plus])
-			body = "%d sockets side by side: %s this END TURN (gun damage, shield HP)" % [cfg.area_of(kind), eff]
+			# PROTO2f (tester): the old words ran past the card's three lines; this fits.
+			body = "%d sockets side by side: %s gun damage, shield HP" % [cfg.area_of(kind), eff]
 		"extend":
 			body = "%d sockets side by side: slices last +%d END TURN" % [cfg.area_of(kind), cfg.extend_life]
 		"harden":
@@ -566,7 +571,7 @@ func card_words(kind: String) -> Array:
 		"charge":
 			body = "+%d energy now" % cfg.charge_energy
 		"draw":
-			body = "Draw %d cards now" % cfg.draw_cards
+			body = ("Draw %d card now" if cfg.draw_cards == 1 else "Draw %d cards now") % cfg.draw_cards
 	return [String(t[0]), body]
 
 
@@ -951,8 +956,12 @@ func _lane_angle(e: Dictionary, lane: int) -> float:
 ## Where a gun's shot at drone `e` leaves the tower: the shot lane, twice as wide for an OUTER drone so the arrow passes
 ## beside an INNER drone in the same sector.
 func _shot_src(e: Dictionary) -> Vector2:
-	var lane := -1.0 if int(e.ring) == ProtoSliceState.INNER else -2.0
-	return CENTER + Vector2.from_angle((enemy_pos(e) - CENTER).angle() + deg_to_rad(LANE_DEG) * lane) * (R_TOWER + 6)
+	var inner := int(e.ring) == ProtoSliceState.INNER
+	var lane := -1.0 if inner else -2.0
+	# PROTO2f (tester): an INNER drone sits on the tower's rim, so its shot starts inside the slice (at the barrel) to be
+	# drawn at all; an OUTER shot leaves the rim and passes beside the INNER drone.
+	var r := R_TOWER - SHOT_INNER_DEPTH if inner else R_TOWER + 6
+	return CENTER + Vector2.from_angle((enemy_pos(e) - CENTER).angle() + deg_to_rad(LANE_DEG) * lane) * r
 
 
 ## Where shot `ev` at drone `e` leaves the tower: a GUN's own sector lane (_shot_src); a SWEEP's shot leaves its own
@@ -1070,7 +1079,10 @@ func _draw_preview_badges() -> void:
 			"fire":
 				var src := _fire_src(ev, e)
 				var dst := p + (src - p).normalized() * (ENEMY_R + 1)
-				var lab := src.lerp(dst, 0.5 if int(e.ring) == ProtoSliceState.INNER else 0.72) - out.orthogonal() * 22
+				# PROTO2f: an INNER shot's badge sits on the shot's own side, inside the slice; the slice-hit box moved to
+				# the hit arrow's side, so neither covers the INNER shot's arrow.
+				var lab := (src.lerp(dst, 0.4) + out.orthogonal() * 20) if int(e.ring) == ProtoSliceState.INNER \
+						else src.lerp(dst, 0.72) - out.orthogonal() * 22
 				draw_circle(lab, 11, C_BG)
 				draw_arc(lab, 11, 0, TAU, 20, C_SHOT, 2.0)
 				_num(str(int(ev.damage)), lab + Vector2(0, 5), 15, C_SHOT)
@@ -1082,7 +1094,7 @@ func _draw_preview_badges() -> void:
 					continue
 				var dst := CENTER + Vector2.from_angle(_lane_angle(e, 1)) * (R_TOWER + 3)
 				var src := p + (dst - p).normalized() * (ENEMY_R + 1)
-				var lab := src.lerp(dst, 0.5) + out.orthogonal() * 24
+				var lab := src.lerp(dst, 0.5) + out.orthogonal() * (24 if String(ev.kind) == "" else -24)
 				if String(ev.kind) == "":
 					draw_circle(lab, 13, C_BG)
 					draw_arc(lab, 13, 0, TAU, 20, C_HIT, 2.0)
@@ -1130,6 +1142,8 @@ func _draw_hud() -> void:
 		draw_circle(c, 12, Color("ffe066") if i < state.energy else C_CARD)
 		draw_arc(c, 12, 0, TAU, 24, Color("ffe066"), 2.0)
 	_word("energy", Vector2(60, CARD_TOP + 14), 13, C_DIM)
+	# PROTO2f (tester): energy left as a number beside the dots (digits show with no words too).
+	_num(str(state.energy), Vector2(96, CARD_TOP + 39), 24, Color("ffe066"))
 	_num("%d | %d" % [state.draw_pile.size(), state.discard.size()], Vector2(160, CARD_TOP + 140), 13, C_DIM)
 	_word("deck | discard", Vector2(160, CARD_TOP + 122), 12, C_DIM)
 	_button(UNDO_RECT, "Undo (Z)", not state.undo_stack.is_empty())
@@ -1365,7 +1379,7 @@ func _socket_text(sock: int) -> String:
 		t = "Socket %d, SWEEP %d/%d HP: fires %d at every drone in sectors %d and %d" % [sock, int(slot.hp),
 				cfg.hp_of(kind), dmg, posmod(sock - 1, cfg.sectors), posmod(sock + 1, cfg.sectors)]
 	elif kind == "repel":
-		t = "Socket %d, REPEL %d/%d HP: pushes INNER drones in sector %d back to OUTER" % [sock, int(slot.hp),
+		t = "Socket %d, REPEL %d/%d HP: pushes INNER drones in sector %d back to OUTER; they hit 1 turn later (no damage)" % [sock, int(slot.hp),
 				cfg.hp_of(kind), sock]
 	else:
 		t = "Socket %d, %s %d/%d HP: a drone hit takes %d HP of it, not yours" % [sock, sname, int(slot.hp),

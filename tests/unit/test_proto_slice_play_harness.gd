@@ -42,6 +42,9 @@ func _scripted_fight() -> Dictionary:
 				break
 			var sock := int(s.enemies[k % s.enemies.size()].sector) if not s.enemies.is_empty() else 0
 			var kind: String = s.hand[0]
+			# A buff with no pick (fight 1's HARDEN, PROTO2f) has its kind alone as its move id.
+			if cfg.is_buff(kind) and cfg.area_of(kind) <= 0:
+				sock = -1
 			ProtoSliceRules.install(s, cfg, 0, sock)
 			moves.append(ProtoSliceMoves.move_id(kind, sock))
 		ProtoSliceRules.end_turn(s, cfg)

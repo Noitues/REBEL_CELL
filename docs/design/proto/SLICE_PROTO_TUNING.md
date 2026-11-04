@@ -495,3 +495,145 @@ The weak items are not the buffs: (g) misses are mostly a slice the hit destroys
 (graded as "goes at this END TURN", expired or destroyed: haiku 75 %, sonnet 88 %); twice haiku called an EXTENDed
 slice expiring. (d) haiku adds the many -5 badges wrong (42 %; sonnet 92 %): lifetime 1 means more empty sockets a turn.
 Worst boards: shots 10, 18, 22.
+
+## PROTO2f (2026-11-04): the whole card pool, intermix studies, a hand floor
+Designer rulings on PROTO2e's questions: keep lifetime 1; HARDEN at 0 energy is my call; REPEL does no damage, it only
+delays (as built; the card now says so); add all the card concepts and study deck mixes; DECOY is always the best play,
+nerf or remove it; add one buff to fight 1, which stays the easy first fight. Two fresh testers on 638b8fd1 (5/10)
+added: HARDEN never played in 28 turns; buff-only hands cost whole turns and hand luck swung one fight 55 vs 25 HP lost
+with the same play (one of three fights lost to single-slice hands); the gun's shot at an INNER drone was not drawn;
+energy left wanted as a number; REPEL read like a block; AMP's words ran off the card. Asked: guarantee slice cards in
+a hand.
+
+New config (`proto_slice_config.gd`): **`min_slice_cards`** (hand floor: drawing the turn's hand, a buff drawn while the
+hand already holds hand_size - N buffs goes to the discard and the next card is drawn; bounded by the cards in deck and
+discard; a DRAW's cards are not floored; 0 = off). Fights `hard_guns`, `hard_shields`, `hard_tempo` (FIGHTS). Fixed:
+a MIRROR copy under lever HOLD sent a card to the discard when it left (a card was made); a copy now holds none.
+
+Measures as PROTO2e, plus **gap** (GREEDY's mean HP lost minus BEST's), **last 3** (non-trivial share over each fight's
+last three turns), **spread** (standard deviation of HP lost over the seeds, BEST / GREEDY: the hand-luck swing), and a
+card is **dominant** when BEST plays it on 0.95+ of the turns it holds it, **dead** at 0.15 or less. Rates above 1 come
+from cards a DRAW drew mid-turn. 20 seeds, beam 3, sharded (two shards a set); the everything decks 12 seeds (zero-cost
+cards multiply the lines: DECOY at 0 energy took 2557 s for 10 seeds and its second shard hit the timeout).
+
+### Card calls (one card at a time on the PROTO2e deck of 18: 4 GUN 4 SHIELD 2 REPEL 2 AMP 2 EXTEND 2 HARDEN 2 CHARGE)
+| try | deck / change | seeds/beam | HP window | HP | win best / greedy / random | lost best / greedy / random | gap | non-trivial / last 3 | dead hand / no slice card | buff turns / buff over slice | spread best / greedy (sd) | play rate per card (BEST) | dominant (>= 0.95) | dead (<= 0.15) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| e0 | PROTO2e deck 18 (base) | 20/3 | 51-60 | 55 | 0.95/0.80/0.00 | 41.0/45.0/140.0 | 4.0 | 0.93 / 0.85 | 0.00 / 0.00 | 0.64 / 0.16 | 7.0/11.3 | amp:0.62 charge:0.48 extend:0.52 gun:0.93 harden:0.21 repel:0.74 shield:0.88 | - | - | 10.8 |
+| e_h0 | + HARDEN 0 energy | 20/3 | 51-60 | 55 | 0.95/0.75/0.00 | 41.0/46.0/133.5 | 5.0 | 0.89 / 0.73 | 0.00 / 0.01 | 0.69 / 0.15 | 9.2/11.2 | amp:0.59 charge:0.38 extend:0.54 gun:0.95 harden:0.54 repel:0.77 shield:0.86 | gun | - | 10.6 |
+| e_mir | +2 MIRROR | 20/3 | 61-70 | 65 | 0.95/0.65/0.00 | 44.0/54.8/145.8 | 10.8 | 0.97 / 0.93 | 0.00 / 0.00 | 0.72 / 0.20 | 10.4/12.5 | amp:0.56 charge:0.47 extend:0.42 gun:0.96 harden:0.38 mirror:0.64 repel:0.63 shield:0.89 | gun | - | 10.2 |
+| e_swp1 | +2 SWEEP (1 energy) | 20/3 | 31-35 | 33 | 1.00/0.80/0.00 | 19.2/24.5/126.8 | 5.2 | 0.90 / 0.70 | 0.00 / 0.00 | 0.62 / 0.19 | 7.3/7.9 | amp:0.67 charge:0.51 extend:0.53 gun:0.90 harden:0.30 repel:0.57 shield:0.79 sweep:0.92 | - | - | 10.8 |
+| e_swp2 | +2 SWEEP (2 energy) | 20/3 | 46-50 | 48 | 0.95/0.80/0.00 | 30.2/40.0/144.2 | 9.8 | 0.95 / 0.87 | 0.00 / 0.01 | 0.58 / 0.22 | 8.4/8.1 | amp:0.62 charge:0.66 extend:0.36 gun:0.88 harden:0.23 repel:0.55 shield:0.74 sweep:0.78 | - | - | 10.2 |
+| e_draw2 | +2 DRAW (draw 2, 1 energy) | 20/3 | none | 51 | 0.80/0.70/0.00 | 44.8/49.5/150.8 | 4.8 | 0.92 / 0.80 | 0.00 / 0.01 | 0.68 / 0.14 | 9.7/8.9 | amp:0.52 charge:0.76 draw:0.59 extend:0.58 gun:1.06 harden:0.25 repel:0.71 shield:0.89 | gun | - | 11.2 |
+| e_draw1z | +2 DRAW (draw 1, 0 energy) | 20/3 | none | 51 | 0.65/0.60/0.00 | 43.5/45.5/143.5 | 2.0 | 0.91 / 0.82 | 0.00 / 0.02 | 0.79 / 0.16 | 11.7/12.0 | amp:0.63 charge:0.56 draw:0.64 extend:0.68 gun:1.00 harden:0.47 repel:0.78 shield:0.93 | gun | - | 11.7 |
+| e_dec0 | +2 DECOY (0 energy; 10 seeds, a shard timed out) | 10/3 | 36-40 | 38 | 1.00/0.60/0.00 | 27.0/33.5/133.5 | 6.5 | 0.94 / 0.87 | 0.00 / 0.00 | 0.70 / 0.16 | 6.0/7.8 | amp:0.71 charge:0.33 decoy:0.94 extend:0.62 gun:0.93 harden:0.37 repel:0.69 shield:0.90 | - | - | 10.4 |
+| e_dec1c | +2 DECOY (1 energy) | 20/3 | none | 51 | 0.85/0.75/0.00 | 40.0/44.0/138.8 | 4.0 | 0.93 / 0.80 | 0.00 / 0.01 | 0.64 / 0.17 | 10.4/11.4 | amp:0.69 charge:0.54 decoy:0.75 extend:0.45 gun:0.94 harden:0.24 repel:0.63 shield:0.87 | - | - | 10.8 |
+| e_dec0cap | +1 DECOY (0 energy, cap 1) | 20/3 | 51-55 | 53 | 1.00/0.85/0.00 | 39.5/45.2/139.0 | 5.8 | 0.91 / 0.80 | 0.00 / 0.00 | 0.63 / 0.17 | 7.2/8.7 | amp:0.59 charge:0.31 decoy:0.88 extend:0.60 gun:0.94 harden:0.28 repel:0.71 shield:0.88 | - | - | 10.6 |
+| e_h0_dec0cap | HARDEN 0 + 1 DECOY (0 energy) | 20/3 | 51-55 | 53 | 0.95/0.80/0.00 | 37.2/44.2/140.8 | 7.0 | 0.88 / 0.72 | 0.00 / 0.00 | 0.69 / 0.17 | 10.4/11.2 | amp:0.63 charge:0.23 decoy:0.95 extend:0.63 gun:0.93 harden:0.59 repel:0.75 shield:0.88 | decoy | - | 11.1 |
+| e_h0_nochg | HARDEN 0, no CHARGE | 20/3 | none | 41 | 0.65/0.65/0.00 | 40.8/40.2/143.8 | -0.5 | 0.86 / 0.67 | 0.00 / 0.00 | 0.62 / 0.34 | 7.1/8.3 | amp:0.32 extend:0.48 gun:0.87 harden:0.60 repel:0.58 shield:0.77 | - | - | 12.1 |
+| e_floor2 | hand floor 2 slice cards | 20/3 | 46-50 | 48 | 0.95/0.75/0.00 | 37.8/40.5/137.0 | 2.8 | 0.92 / 0.80 | 0.00 / 0.00 | 0.65 / 0.16 | 7.3/8.9 | amp:0.68 charge:0.54 extend:0.49 gun:0.91 harden:0.25 repel:0.77 shield:0.88 | - | - | 10.6 |
+| e_floor3 | hand floor 3 slice cards | 20/3 | 41-45 | 43 | 1.00/0.70/0.00 | 28.8/37.0/138.5 | 8.2 | 0.97 / 0.90 | 0.00 / 0.00 | 0.53 / 0.19 | 5.7/7.6 | amp:0.48 charge:0.72 extend:0.41 gun:0.94 harden:0.18 repel:0.79 shield:0.88 | - | - | 10.9 |
+
+- **HARDEN at 0 energy (shipped):** played 0.21 -> 0.54 of the times held (0.59-0.66 in the shipped decks); BEST loses
+  the same, GREEDY a little more, the gap widens (4.0 -> 5.0). At 1 energy it competes with a slice for the energy and
+  a slice wins (+1 HP for one END TURN rarely matters at lifetime 1), so it was dead in hand; at 0 it costs a draw only,
+  like CHARGE. Without CHARGE (e_h0_nochg) the gap vanishes (-0.5): CHARGE stays.
+- **SWEEP at 2 energy (shipped):** at 1 energy it is played 0.92, halves the loss (41 -> 19) and makes the fight easy;
+  at 2 it is played 0.78 (0.80 shipped), BEST loses 30 and the gap is the widest of the slices (9.8): two lanes chipped
+  for most of a turn's energy is a real trade against two plain slices.
+- **DECOY: nerfed to 1 energy and left out of the shipped decks.** Free (2 in the deck) it is played 0.94 and takes 14 HP
+  off the loss: always right. A cap of 1 free DECOY is still played 0.88 (0.95 with HARDEN at 0: dominant). At 1 energy
+  it is played 0.75 and changes nothing (40.0 / 44.0 vs 41.0 / 45.0): a 1 HP SHIELD, rarely worse at lifetime 1, so a
+  filler. It stays in the pool at 1 energy (live in the everything decks, 0.84-0.91, where SHIELDs are few).
+- **DRAW: draw 1 for 0 energy is the pool's variant; not shipped.** Draw 2 for 1 energy is played 0.59 but BEST loses
+  more than without it (44.8 vs 41.0); draw 1 for 0 is played 0.64, BEST 43.5, gap only 2.0. Both are dilution at
+  lifetime 1: a card now beats two later. The hand floor answers buff-only hands better (below).
+- **MIRROR (shipped, 1 in the deck):** played 0.64, the widest gap of any single card (10.8, GREEDY 0.65): where to copy
+  is a plan, not a reflex.
+- **Hand floor (shipped, 2):** with 2 slice cards in every hand the BEST / GREEDY spread drops 7.0 / 11.3 -> 7.3 / 8.9
+  and no hand is buff-only (0.00); floor 3 (at most 2 buffs) lowers the loss most (28.8) and widens the gap (8.2), but
+  buffs are played on fewer turns (0.53 vs 0.64). Floor 2 keeps the buffs and kills the worst hands.
+
+### Intermix studies (all with HARDEN 0 and SWEEP 2)
+| try | deck / change | seeds/beam | HP window | HP | win best / greedy / random | lost best / greedy / random | gap | non-trivial / last 3 | dead hand / no slice card | buff turns / buff over slice | spread best / greedy (sd) | play rate per card (BEST) | dominant (>= 0.95) | dead (<= 0.15) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| m70 | 20 cards, 14 slices : 6 buffs | 20/3 | 36-40 | 38 | 0.95/0.75/0.00 | 26.5/31.5/137.0 | 5.0 | 0.95 / 0.90 | 0.00 / 0.00 | 0.49 / 0.31 | 6.1/6.9 | amp:0.33 charge:0.71 extend:0.36 gun:0.82 harden:0.57 mirror:0.70 repel:0.44 shield:0.63 sweep:0.65 | - | - | 10.3 |
+| m50 | 20 cards, 10 : 10 | 20/3 | none | 51 | 0.80/0.70/0.00 | 40.0/46.2/145.0 | 6.2 | 0.96 / 0.92 | 0.00 / 0.00 | 0.83 / 0.29 | 15.5/9.6 | amp:0.59 charge:0.37 extend:0.50 gun:0.90 harden:0.58 mirror:0.69 repel:0.59 shield:0.75 sweep:0.83 | - | - | 10.6 |
+| m30 | 20 cards, 6 : 14 | 20/3 | none | 76 | 0.90/0.70/0.00 | 61.2/64.8/151.0 | 3.5 | 0.84 / 0.80 | 0.02 / 0.11 | 0.85 / 0.14 | 12.4/15.0 | amp:0.63 charge:0.27 extend:0.52 gun:0.93 harden:0.50 mirror:0.71 repel:0.73 shield:0.85 sweep:0.94 | - | - | 9.6 |
+| s12 | 12 cards (7 : 5) | 20/3 | none | 41 | 0.90/0.90/0.00 | 32.0/37.2/134.2 | 5.2 | 0.95 / 0.87 | 0.00 / 0.00 | 0.75 / 0.20 | 6.8/6.6 | amp:0.50 charge:0.58 extend:0.50 gun:0.94 harden:0.60 mirror:0.78 repel:0.63 shield:0.83 | - | - | 10.4 |
+| s30 | 30 cards (17 : 13) | 20/3 | none | 41 | 0.80/0.75/0.00 | 36.8/39.0/138.8 | 2.2 | 0.93 / 0.77 | 0.00 / 0.01 | 0.73 / 0.32 | 8.7/8.9 | amp:0.46 charge:0.56 extend:0.40 gun:0.91 harden:0.66 mirror:0.64 repel:0.57 shield:0.72 sweep:0.70 | - | - | 10.7 |
+| t_guns | theme guns: 6 GUN 3 SHIELD 3 AMP 3 MIRROR 2 CHARGE | 20/3 | 41-45 | 43 | 0.95/0.75/0.00 | 31.5/37.2/137.0 | 5.8 | 0.99 / 1.00 | 0.00 / 0.01 | 0.73 / 0.10 | 7.1/6.8 | amp:0.49 charge:0.70 gun:0.94 mirror:0.57 shield:0.82 | - | - | 9.0 |
+| t_shields | theme shields: 6 SHIELD 3 GUN 3 HARDEN 3 EXTEND 1 CHARGE 1 REPEL | 20/3 | none | 46 | 0.85/0.70/0.00 | 36.2/41.2/131.2 | 5.0 | 0.92 / 0.80 | 0.01 / 0.01 | 0.68 / 0.22 | 8.3/10.2 | charge:0.32 extend:0.52 gun:0.91 harden:0.66 repel:0.52 shield:0.83 | - | - | 10.3 |
+| t_tempo | theme tempo: 4 REPEL 3 SWEEP 3 GUN 3 SHIELD 2 CHARGE 2 EXTEND | 20/3 | 31-35 | 33 | 1.00/0.80/0.00 | 20.5/25.2/139.2 | 4.8 | 0.81 / 0.52 | 0.00 / 0.00 | 0.53 / 0.30 | 6.7/7.5 | charge:0.66 extend:0.48 gun:0.78 repel:0.54 shield:0.76 sweep:0.59 | - | - | 15.1 |
+| c1 | ship candidate: PROTO2e deck +1 SWEEP +1 MIRROR (20) | 20/3 | 46-55 | 50 | 0.95/0.65/0.00 | 33.5/42.5/141.5 | 9.0 | 0.97 / 0.92 | 0.00 / 0.01 | 0.76 / 0.25 | 11.3/11.1 | amp:0.64 charge:0.44 extend:0.44 gun:0.94 harden:0.59 mirror:0.76 repel:0.60 shield:0.72 sweep:0.85 | - | - | 10.2 |
+| m30_f2 | m30 + hand floor 2 | 20/3 | 46-50 | 48 | 0.95/0.85/0.00 | 31.5/35.2/134.8 | 3.8 | 0.95 / 0.90 | 0.00 / 0.00 | 0.88 / 0.24 | 9.5/11.7 | amp:0.65 charge:0.45 extend:0.40 gun:0.89 harden:0.60 mirror:0.64 repel:0.72 shield:0.85 sweep:0.92 | - | - | 10.1 |
+| c1_f2 | c1 + hand floor 2 | 20/3 | 41-50 | 45 | 0.95/0.65/0.00 | 30.8/41.5/140.0 | 10.8 | 0.97 / 0.92 | 0.00 / 0.00 | 0.71 / 0.24 | 8.4/7.9 | amp:0.58 charge:0.43 extend:0.38 gun:0.95 harden:0.61 mirror:0.79 repel:0.63 shield:0.74 sweep:0.85 | gun | - | 10.2 |
+
+| try | deck / change | seeds/beam | HP window | HP | win best / greedy / random | lost best / greedy / random | gap | non-trivial / last 3 | dead hand / no slice card | buff turns / buff over slice | spread best / greedy (sd) | play rate per card (BEST) | dominant (>= 0.95) | dead (<= 0.15) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all1 | everything, 1 of each (11) | 12/3 | none | 36 | 0.92/0.75/0.00 | 27.1/33.3/151.2 | 6.3 | 0.84 / 0.58 | 0.00 / 0.01 | 0.87 / 0.27 | 8.0/8.5 | amp:0.69 charge:0.72 decoy:0.84 draw:0.72 extend:0.56 gun:0.98 harden:0.62 mirror:0.72 repel:0.72 shield:0.90 sweep:0.91 | gun | - | 12.1 |
+| all2 | everything, 2 of each (22) | 12/3 | 56-60 | 58 | 1.00/0.83/0.00 | 37.9/46.2/153.8 | 8.3 | 0.90 / 0.81 | 0.00 / 0.02 | 0.87 / 0.28 | 9.2/11.6 | amp:0.63 charge:0.49 decoy:0.91 draw:0.70 extend:0.42 gun:0.94 harden:0.66 mirror:0.69 repel:0.61 shield:0.83 sweep:0.99 | sweep | - | 10.5 |
+| all2_f3 | all2 + hand floor 3 | 12/3 | none | 36 | 1.00/0.58/0.00 | 24.2/36.7/137.1 | 12.5 | 0.89 / 0.75 | 0.00 / 0.00 | 0.77 / 0.49 | 6.7/9.0 | amp:0.52 charge:0.82 decoy:0.68 draw:0.61 extend:0.46 gun:0.83 harden:0.59 mirror:0.49 repel:0.63 shield:0.81 sweep:0.72 | - | - | 13.8 |
+
+- **Slices : buffs at 20 cards.** 70/30 is the easiest (26.5) but buffs drop to 0.49 of turns and AMP / EXTEND to
+  0.33-0.36; 50/50 plays a buff on 0.83 of turns; 30/70 starves (61.2, a hand with no slice card on 0.11 of turns, the
+  only dead hands of the round, 0.02). The hand floor rescues the buff-heavy deck: m30 with floor 2 loses 31.5.
+- **Deck size.** 12 cards keeps the plan (gap 5.2, buff over slice 0.20); 30 cards dilutes it (gap 2.2, buff over slice
+  0.32): with more cards each draw matters less and greedy play catches up.
+- **Everything.** One of each (11 cards) is live on every card (0.56-0.98) but loses its plan at the end (last 3 turns
+  0.58); two of each (22): SWEEP becomes dominant (0.99) because only 2 GUNs shoot, gap 8.3. With floor 3 the gap is
+  the widest measured (12.5) and nothing is dominant, but fights run 13.8 turns.
+- **Themes: BEST's line changes shape.** Share of BEST's plays: guns deck GUN 0.45, AMP 0.12, MIRROR 0.13 (every turn is
+  "where do the guns and their copies go", non-trivial 0.99, last 3 1.00); shields deck SHIELD 0.41, HARDEN 0.16, EXTEND
+  0.13 (blocks held over two turns); tempo deck REPEL 0.20, SWEEP 0.16, fights 15 turns instead of 10-11 (pushed drones
+  come back) and the tail is a cleanup (last 3 non-trivial 0.48-0.52). Fight 2's own deck (c1) mixes all of it: every
+  card 0.44-0.94, none dominant, gap 9.0.
+- **No card is dead** in any study (lowest: CHARGE 0.23 with a free DECOY, AMP 0.32 with no CHARGE). GUN sits at
+  0.90-0.98 in most decks: under lifetime 1 a GUN in hand is nearly always worth placing; it is the basic slice, as
+  SHIELD is (0.63-0.93), so they are counted as the base, not as dominant buffs.
+
+### Shipped (start HP is the lever, tuned per deck; window = GREEDY 0.6-0.85, RANDOM <= 0.2, BEST >= 0.95)
+| try | deck / change | seeds/beam | HP window | HP | win best / greedy / random | lost best / greedy / random | gap | non-trivial / last 3 | dead hand / no slice card | buff turns / buff over slice | spread best / greedy (sd) | play rate per card (BEST) | dominant (>= 0.95) | dead (<= 0.15) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ship | SHIPPED fight 2 (c1 + floor 2) | 40/4 | none | 41 | 0.93/0.75/0.00 | 30.1/37.2/138.2 | 7.1 | 0.95 / 0.86 | 0.00 / 0.00 | 0.75 / 0.28 | 9.3/9.9 | amp:0.58 charge:0.43 extend:0.45 gun:0.93 harden:0.59 mirror:0.73 repel:0.61 shield:0.75 sweep:0.80 | - | - | 10.7 |
+| t_guns_f2 | SHIPPED hard_guns (+ floor 2) | 20/3 | none | 31 | 0.75/0.70/0.00 | 28.0/30.5/140.0 | 2.5 | 1.00 / 1.00 | 0.00 / 0.00 | 0.74 / 0.12 | 8.6/7.4 | amp:0.50 charge:0.78 gun:0.94 mirror:0.62 shield:0.82 | - | - | 9.0 |
+| t_shields_f2 | SHIPPED hard_shields (+ floor 2) | 20/3 | 46-50 | 48 | 0.95/0.85/0.00 | 34.0/37.2/127.8 | 3.2 | 0.92 / 0.82 | 0.00 / 0.00 | 0.67 / 0.20 | 7.2/6.8 | charge:0.28 extend:0.51 gun:0.94 harden:0.66 repel:0.57 shield:0.82 | - | - | 10.3 |
+| t_tempo_f2 | SHIPPED hard_tempo (+ floor 2) | 20/3 | 31-35 | 33 | 1.00/0.85/0.00 | 20.0/24.5/139.0 | 4.5 | 0.81 / 0.48 | 0.00 / 0.00 | 0.51 / 0.29 | 6.3/6.7 | charge:0.67 extend:0.46 gun:0.77 repel:0.53 shield:0.74 sweep:0.61 | - | - | 15.1 |
+
+- **Fight 2 (`hard`), deck 20** = the PROTO2e deck + 1 SWEEP + 1 MIRROR, HARDEN 0, SWEEP 2, hand floor 2; **HP 45**
+  (BEST 0.93, GREEDY 0.75, RANDOM 0.00 at 45, 40 seeds beam 4; the window is empty only because BEST's two worst seeds
+  lose 45-50). Every card is live (0.43-0.93), none dominant, a buff on 0.75 of turns, no dead or buff-only hands.
+- **`hard_guns` HP 43:** BEST and GREEDY both 0.90; the gap is small (2.5): a guns deck reads simply and plays close to
+  greedy (non-trivial 1.00 though: the choice is real every turn, the careful one-turn answer is usually right).
+- **`hard_shields` HP 48:** window 46-50; BEST 0.95, GREEDY 0.85; HARDEN 0.66, EXTEND 0.51.
+- **`hard_tempo` HP 33:** window 31-35; BEST 1.00, GREEDY 0.85; 15 turns; REPEL 0.53, SWEEP 0.61.
+
+### Fight 1: one buff (40 seeds, beam 3; 72 HP, deck 4 GUN 4 SHIELD + the buff)
+| try | buff | win best / greedy / random at 72 | lost best / greedy / random | its play rate (BEST) |
+|---|---|---|---|---|
+| f1_base | none (PROTO2e) | 1.00 / 1.00 / 0.78 | 0.5 / 2.6 / 60.6 | - |
+| f1_amp | 1 AMP (1 energy) | 1.00 / 1.00 / 0.57 | 3.4 / 5.0 / 70.0 | 0.67 |
+| f1_amp2 | 2 AMP | 1.00 / 1.00 / 0.47 | 2.2 / 3.4 / 75.1 | 0.51 |
+| f1_harden | 1 HARDEN (1 energy) | 1.00 / 1.00 / 0.82 | 0.6 / 2.8 / 61.4 | 0.19 |
+| **f1_harden0** | **1 HARDEN (0 energy), shipped** | **1.00 / 1.00 / 0.93** | **0.4 / 1.9 / 45.6** | **0.70** |
+| f1_charge | 1 CHARGE | 1.00 / 1.00 / 0.95 | 0.0 / 0.4 / 53.5 | 0.42 |
+
+Shipped: **one HARDEN at 0 energy** (200 seeds, beam 0: GREEDY 1.00 losing 1.9, RANDOM 0.94 losing 47.3; was 2.50 /
+63.5). The simplest buff to read (no pick, a green ring, +1 HP on each slice) and the one fight 2 ships at 0 energy, so
+the new operator meets "a buff costs a draw" with no energy trade. AMP at 2 energy a turn costs a beginner a slice
+(RANDOM 0.57); CHARGE is not a slice buff.
+
+### No-words read, fight 2 (24 boards, every word hidden, Batch, `proto_slice_quiz.py --pool`, $1.18 of the $1.5 cap)
+The PROTO2e questions plus (k) which sockets get a MIRROR copy; the prompt adds SWEEP and MIRROR. The boards now show a
+MIRROR on 4 and a SWEEP on 7 (SWEEP's shots are graded in (a)); a socket shooting both rings (the INNER shot now drawn) on 14.
+
+| model | a gun damage | b hit | c sockets after | d HP lost | e next ring | f heavy | g expires | h AMP area | i EXTEND area | j HARDEN | k MIRROR to | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| haiku | 94 % (133/142) | 85 % (60/71) | 98 % (141/144) | 83 % (20/24) | 96 % | 83 % | 42 % (10/24) | 96 % | 92 % | 92 % | 88 % (21/24) | 90 % |
+| sonnet | 92 % (131/142) | 92 % (65/71) | 92 % (132/144) | 92 % (22/24) | 83 % | 96 % | 58 % (14/24) | 100 % | 88 % | 92 % | 96 % (23/24) | 91 % |
+| sonnet, 22 answered | 100 % | 100 % | 100 % | 100 % | 82 % | 100 % | 64 % | 100 % | 86 % | 100 % | 95 % | 97 % |
+
+Sonnet ran out of its reply budget (8000 tokens) on two boards, 14 and 20, both SWEEP boards with a REPEL push and two
+rings shot in one sector; haiku's misses gather on the same two (26 and 24 of its misses). On the 22 boards it answered,
+sonnet read every gun and SWEEP shot, every hit and every socket. MIRROR reads (88 / 95 %). The weak item is still (g),
+the expiry list (42 / 58 %): with lifetime 1 a destroyed slice is also called "expiring" (as in PROTO2e).

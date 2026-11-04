@@ -7,9 +7,12 @@ plain rule on one socket; a buff (or alter) card changes the slices in an area, 
 type's lifetime and HP, the number of each card in the deck, energy, hand size, card cost and the buff numbers.
 
 A separate prototype from P1 (`tools/proto_combat`, `COMBAT_PROTO.md`); the designer playtests both. Launch:
-`godot --path . res://tools/proto_slice/proto_slice.tscn` (after `--`: `--seed=N`, `--no-words`, `--fight=easy|hard`).
-**Two fights** (PROTO2d): every number of fight 1 lives in `tools/proto_slice/fight_easy.tres`, of fight 2 in
-`fight_hard.tres`; the **Fight** button under the seed switches between them on the same seed. The solver log is
+`godot --path . res://tools/proto_slice/proto_slice.tscn` (after `--`: `--seed=N`, `--no-words`,
+`--fight=easy|hard|hard_guns|hard_shields|hard_tempo`).
+**Fights** (PROTO2d, PROTO2f): every number of fight 1 lives in `tools/proto_slice/fight_easy.tres`, of fight 2 in
+`fight_hard.tres`, and of the three themed fight-2 decks (PROTO2f: the same enemies, another deck) in
+`fight_hard_guns.tres`, `fight_hard_shields.tres`, `fight_hard_tempo.tres`; the **Fight** button under the seed cycles
+them on the same seed. The solver log is
 `SLICE_PROTO_TUNING.md`. **Fight 1** is the **first, easy fight for a new operator**: a beginner wins it comfortably,
 good play visibly loses less. **Fight 2** (below) is the harder one, where most turns are a trade.
 
@@ -60,7 +63,10 @@ Fight: 8 waves of 4 (9 turns of play, the last wave hits at the 9th END TURN). O
 replays the same fight, **New seed** draws another.
 
 ## What the board shows (this turn only)
-- An **arrow from each GUN to the drone it will hit**, with the damage on the arrow; a skull on a drone the shot kills.
+- An **arrow from each GUN to every drone it will hit**, with the damage on the arrow; a skull on a drone the shot kills.
+  A shot at an INNER drone starts inside the slice (PROTO2f: the drone touches the tower's rim, so a rim-to-drone arrow
+  had no length and testers saw only the OUTER shot); its damage badge sits beside it and a slice-hit box sits on the
+  hit arrow's side.
 - An **arrow from each INNER drone to the socket it hits**: **red with the HP it costs** on an empty socket; **light grey
   with the slice HP it takes** ("-1" in a box) on a slice, and a **red cross** on the slice when the hit destroys it.
 - A drone whose hit lands this END TURN is drawn **breaking** (darkened, cracked, its rim broken): it is spent by the
@@ -69,7 +75,9 @@ replays the same fight, **New seed** draws another.
   standing gun: that is this END TURN's result, not a forecast.
 - A bright **chevron** on the inner side of each OUTER drone (it steps straight in).
 - A bright **marker on the edge** for each drone of the next wave.
-- Hovering the deck | discard counter explains it.
+- Hovering the deck | discard counter explains it. **Energy left** is a yellow number beside the energy dots (PROTO2f).
+- A card's words fit inside the card (three lines; PROTO2f shortened AMP's and REPEL's: "Delays INNER drones in its
+  sector 1 turn. No damage").
 - In the center, one big number: **HP lost this END TURN**.
 - No text panel. Hovering anything names it and gives its numbers.
 
@@ -77,8 +85,8 @@ replays the same fight, **New seed** draws another.
 - Install: click a card, then click a socket (or drag the card onto the socket). Right click or Esc cancels; a click on
   nothing cancels too.
 - Keyboard: 1-5 pick a card (fight 2 holds 5), Space ends the turn (and skips the playback), Z undoes, R restarts.
-- A buff card with an area (AMP, EXTEND): pick it, then hover a socket: the area that **starts there** (clockwise) is
-  outlined and the board shows the END TURN with it; click (or drop) to play it there. HARDEN and CHARGE have no pick:
+- A buff card with an area (AMP, EXTEND, MIRROR): pick it, then hover a socket: the area that **starts there** (clockwise) is
+  outlined and the board shows the END TURN with it; click (or drop) to play it there. HARDEN, CHARGE and DRAW have no pick:
   click any socket or the core.
 
 ## Play harness for tester agents
@@ -105,33 +113,47 @@ cost after it) and, after `move end_turn`, `log.txt` (one plain line per resolve
 - Drones step straight in (`drone_steps` [0]); the P1 testers found sideways steps hard to follow, and the targets are
   met without them.
 
-## Fight 2 (PROTO2e, `fight_hard.tres`): lifetime 1 and buff cards
-Fight 1 is unchanged (no buffs in its deck). Fight 2 keeps PROTO2d's enemy side (waves of 5 on the 4 lanes, one lane
-doubled; a **heavy drone**, 3 HP on an armored hexagon, one per wave from wave 2) and changes the player side
-(DECISIONS.md PROTO2e, SLICE_PROTO_TUNING.md PROTO2e):
+## Fight 1 (PROTO2f): one buff
+Fight 1 keeps its enemies, hand 4, energy 2 and 72 HP, and adds **one HARDEN (0 energy)** to its 4 GUN + 4 SHIELD deck
+(9 cards): the simplest buff to read (no pick, a green ring, +1 HP on every slice this END TURN), so a new operator meets
+the pattern early. Numbers in SLICE_PROTO_TUNING.md PROTO2f.
+
+## Fight 2 (PROTO2e, PROTO2f; `fight_hard.tres`): lifetime 1, buff cards, the whole pool
+Fight 2 keeps PROTO2d's enemy side (waves of 5 on the 4 lanes, one lane doubled; a **heavy drone**, 3 HP on an armored
+hexagon, one per wave from wave 2) and changes the player side (DECISIONS.md PROTO2e, PROTO2f; SLICE_PROTO_TUNING.md):
 1. **Lifetime 1:** a slice works for the END TURN after it is placed, then goes (after the hits). Every slice shows the
    expiry mark (dashed yellow outline and hourglass) unless EXTEND keeps it.
-2. **Buff cards** (1 energy each but CHARGE; they install nothing). A buff acts **at END TURN, first**, on the slices
-   standing in its area **then**, so the order of a turn's cards never matters (a buff played before the slice works).
-   - **AMP** (pick 2 adjacent sockets, a third of the tower; 6 choices): slices there do **double** this END TURN: a GUN
-     shoots for 2 (a 2 HP drone dies to one shot, on either ring), a SHIELD takes twice the hits (2 HP -> 4). Pink band;
-     pink x2 chip and pink HP dots on the slice.
-   - **EXTEND** (pick 3 adjacent sockets, half the tower): slices there get **+1 lifetime** (it stays: the slice stands
-     one more turn). Yellow band; the added lifetime square has a white rim and the expiry mark goes.
-   - **HARDEN** (no pick): **+1 HP to every slice** this END TURN (taken first by the hits, gone after). Green ring all
-     the way round; a green HP dot on each slice.
-   - **CHARGE** (new, 0 energy, no pick): **+1 energy now**. It costs a draw, not energy: a hand slot turned into energy
-     for the buffs.
-3. **REPEL** (new slice, 1 energy, 1 HP, purple with an outward chevron): before the hits, it pushes the INNER drones of
-   its sector back to OUTER (purple arrow); they skip this END TURN's step in, so they hit two END TURNs later. It does
-   not shoot and is not hit by a drone it pushes.
+2. **Buff cards** (they install nothing). A buff acts **at END TURN, first**, on the slices standing in its area
+   **then**, so the order of a turn's cards never matters (a buff played before the slice works).
+   - **AMP** (1 energy; pick 2 adjacent sockets, a third of the tower; 6 choices): slices there do **double** this END
+     TURN: a GUN shoots for 2 (a 2 HP drone dies to one shot, on either ring), a SHIELD takes twice the hits (2 HP -> 4).
+     Pink band; pink x2 chip and pink HP dots on the slice.
+   - **EXTEND** (1 energy; pick 3 adjacent sockets, half the tower): slices there get **+1 lifetime** (it stays: the
+     slice stands one more turn). Yellow band; the added lifetime square has a white rim and the expiry mark goes.
+   - **HARDEN** (**0 energy**, PROTO2f; no pick): **+1 HP to every slice** this END TURN (taken first by the hits, gone
+     after). Green ring all the way round; a green HP dot on each slice.
+   - **MIRROR** (1 energy; pick 1 socket): at END TURN a copy of the slice there stands in the opposite socket and works
+     like it this END TURN (a copy holds no card). Light blue dashed arrow across the core; the copy is drawn faint.
+   - **CHARGE** (0 energy, no pick): **+1 energy now**. It costs a draw, not energy: a hand slot turned into energy.
+3. **Slices besides GUN and SHIELD:**
+   - **REPEL** (1 energy, 1 HP, purple with an outward chevron): before the hits, it pushes the INNER drones of its
+     sector back to OUTER (purple arrow); they skip this END TURN's step in, so they **hit one turn later**. It **does no
+     damage** (designer 2026-11-04: as built) and is not hit by a drone it pushes.
+   - **SWEEP** (**2 energy**, PROTO2f; 1 HP, pale yellow, two sideways barrels): shoots every drone in the **two sectors
+     beside it** (not its own), INNER then OUTER, 1 each.
+4. **Hand floor** (PROTO2f, `min_slice_cards` 2): every turn's hand holds at least **2 slice cards** (a buff drawn when
+   the hand already holds 3 buffs goes to the discard and the next card is drawn). A DRAW's cards are not floored.
 - Several AMPs on one socket multiply; HARDEN is added before AMP doubles a blocker's HP. Buffs on empty sockets do
-  nothing. AMP doubles a shot's damage (GUN) or a blocker's HP (SHIELD, REPEL); it never doubles a GUN's HP.
-- **Deck 18:** 4 GUN, 4 SHIELD, 2 REPEL, 2 AMP, 2 EXTEND, 2 HARDEN, 2 CHARGE. **Hand 5, energy 3, HP 58**; 8 waves,
-  empty socket 5, as before. Fight 1 keeps hand 4, energy 2, 72 HP and its 8-card deck.
-- Candidate cards built but not in the deck (config `deck_counts`, ranked in SLICE_PROTO_TUNING.md PROTO2e): SWEEP
-  (shoots the two sectors beside it), DECOY (0-energy plug), MIRROR (copies a slice to the opposite socket), DRAW (+2
-  cards).
+  nothing. AMP doubles a shot's damage (GUN, SWEEP) or a blocker's HP (SHIELD, REPEL, DECOY); never a shooter's HP.
+- **Deck 20:** 4 GUN, 4 SHIELD, 2 REPEL, 1 SWEEP, 2 AMP, 2 EXTEND, 2 HARDEN, 1 MIRROR, 2 CHARGE. **Hand 5, energy 3,
+  HP 45**; 8 waves, empty socket 5.
+- **Themed fight-2 decks** (PROTO2f; Fight button or `--fight=`; same enemies, rules and hand floor, their own deck and HP):
+  - `hard_guns` (17): 6 GUN, 3 SHIELD, 3 AMP, 3 MIRROR, 2 CHARGE; HP 43. Shoot first: AMP'd and mirrored guns.
+  - `hard_shields` (17): 6 SHIELD, 3 GUN, 3 HARDEN, 3 EXTEND, 1 CHARGE, 1 REPEL; HP 48. Block and hold.
+  - `hard_tempo` (17): 4 REPEL, 3 SWEEP, 3 GUN, 3 SHIELD, 2 CHARGE, 2 EXTEND; HP 33. Push drones back, sweep the
+    lanes beside; longer fights.
+- In the pool, not in a shipped deck (config `deck_counts` puts them in a fight): **DECOY** (1 energy, 1 HP plug; was
+  free and always played) and **DRAW** (0 energy, draw 1; draw 2 for 1 energy was dilution).
 ## Viability checks (run by Claude before the designer plays)
 1. **Solver** (`proto_slice_solver.gd`, 200 seeds, beam 6): see SLICE_PROTO_TUNING.md.
 2. **No-words read:** 24 boards with every word hidden, a fresh model says what each gun hits, what each hit does,

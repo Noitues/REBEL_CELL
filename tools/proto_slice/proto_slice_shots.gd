@@ -95,13 +95,23 @@ static func _has_buffs(cfg: ProtoSliceConfig) -> bool:
 ## 1-2 slices go into its area; the third board has slices only (1-3), so every board shows this turn's slices.
 static func _buff_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: RandomNumberGenerator, i: int) -> void:
 	var n := 1 + i % 3
+	# PROTO2f: MIRROR joins the buffs shown when the fight's deck has it.
+	var shown: Array = ["amp", "extend", "harden"]
+	if int(cfg.deck_counts.get("mirror", 0)) > 0:
+		shown.append("mirror")
+	if i % 3 == 2 and int(cfg.deck_counts.get("sweep", 0)) > 0:
+		# PROTO2f: the slices-only boards show a SWEEP, set beside a drone's sector.
+		_swap_into_hand(s, "sweep")
+		if s.hand.has("sweep") and not s.enemies.is_empty() and cfg.cost_of("sweep") <= s.energy:
+			var d: Dictionary = s.enemies[rng.randi_range(0, s.enemies.size() - 1)]
+			ProtoSliceRules.install(s, cfg, s.hand.find("sweep"), posmod(int(d.sector) + (1 if i % 2 == 0 else -1),
+					cfg.sectors))
+			n -= 1
 	if i % 3 != 2:
 		n = 2 + i % 2
-		var want: String = ["amp", "extend", "harden"][(i / 3) % 3]
-		if not s.hand.has(want) and s.draw_pile.has(want):
-			# A hand that holds this buff (the same cards, one swapped with the deck).
-			s.draw_pile[s.draw_pile.find(want)] = s.hand[0]
-			s.hand[0] = want
+		var want: String = shown[(i / 3) % shown.size()]
+		# A hand that holds this buff (the same cards, one swapped with the deck or, PROTO2f, the discard).
+		_swap_into_hand(s, want)
 		if s.hand.has(want):
 			var start := rng.randi_range(0, cfg.sectors - 1)
 			ProtoSliceRules.install(s, cfg, s.hand.find(want), start)
@@ -123,6 +133,17 @@ static func _buff_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: RandomNum
 			return
 		var p: Dictionary = ps[rng.randi_range(0, ps.size() - 1)]
 		ProtoSliceRules.install(s, cfg, int(p.hand_index), int(p.socket))
+
+
+## Puts a card `kind` in the hand (swapped with the deck's first copy) when the hand has none.
+static func _swap_into_hand(s: ProtoSliceState, kind: String) -> void:
+	if s.hand.has(kind) or s.hand.is_empty():
+		return
+	for pile in [s.draw_pile, s.discard]:
+		if (pile as Array).has(kind):
+			pile[(pile as Array).find(kind)] = s.hand[0]
+			s.hand[0] = kind
+			return
 
 
 static func _random_cards(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: RandomNumberGenerator, n: int) -> void:
@@ -158,6 +179,7 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 	var guns: Array = []
 	var expires: Array = []
 	var pushed: Array = []
+	var mirrors: Array = []
 	var hits: Array = []
 	var ghosts: Array = []
 	for e in ev:
@@ -172,6 +194,8 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 				expires.append(int(e.socket))
 			"push":
 				pushed.append(int(e.enemy))
+			"mirror":
+				mirrors.append({"from": int(e.from), "socket": int(e.socket), "kind": String(e.kind).to_upper()})
 			"step":
 				ghosts.append({"drone": e.enemy, "from_outer_sector": e.from, "to_inner_sector": e.to})
 	var drones: Array = []
@@ -183,7 +207,7 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 		"sector_note": "sector 0 is at the top, numbers run clockwise; socket n faces sector n",
 		"sockets": sockets, "drones": drones, "hand": s.hand, "energy": s.energy, "buffs": buffs,
 		"actions_this_turn": s.undo_stack.size(),
-		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires, "pushed_drones": pushed,
+		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires, "pushed_drones": pushed, "mirrors": mirrors,
 		"incoming_next_wave": ProtoSliceRules.incoming(s),
 		"next_kill_drones": _sorted_keys(ProtoSliceRules.next_kills(s, cfg)),
 		"hp_lost_this_end_turn": int(ev.back().hp_lost),

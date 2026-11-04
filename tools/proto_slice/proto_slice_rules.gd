@@ -384,7 +384,7 @@ static func install(s: ProtoSliceState, cfg: ProtoSliceConfig, hand_index: int, 
 ## Empties socket `socket`; with `slice_holds_card` the slice's card goes to the discard.
 static func _free_slot(s: ProtoSliceState, cfg: ProtoSliceConfig, socket: int) -> void:
 	var kind := String(s.sockets[socket].kind)
-	if cfg.slice_holds_card and kind != "":
+	if cfg.slice_holds_card and kind != "" and not bool(s.sockets[socket].get("copy", false)):
 		s.discard.append(kind)
 	s.sockets[socket] = empty_slot()
 
@@ -462,7 +462,8 @@ static func end_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, phases: Variant 
 			var src_kind := String(fx.kind)
 			if cfg.slice_holds_card:
 				_free_slot(s, cfg, sock)
-			s.sockets[sock] = {"kind": src_kind, "hp": cfg.hp_of(src_kind), "life": cfg.life_of(src_kind)}
+			# A copy holds no card (lever HOLD): it leaves nothing in the discard when it goes.
+			s.sockets[sock] = {"kind": src_kind, "hp": cfg.hp_of(src_kind), "life": cfg.life_of(src_kind), "copy": true}
 			ev.append({"type": "mirror", "from": int(fx.mirror_from), "socket": sock, "kind": src_kind})
 		var slot: Dictionary = s.sockets[sock]
 		if String(slot.kind) == "":
@@ -596,8 +597,34 @@ static func _spawn_wave(s: ProtoSliceState, cfg: ProtoSliceConfig, ev: Array) ->
 
 static func _start_turn(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
 	s.energy = cfg.energy_per_turn
-	_draw_cards(s, cfg.hand_size - s.hand.size())
+	if cfg.min_slice_cards > 0:
+		_draw_floored(s, cfg)
+	else:
+		_draw_cards(s, cfg.hand_size - s.hand.size())
 	s.buffs.clear()
+
+
+## Draws the turn's hand with the hand floor (`min_slice_cards`): a buff drawn while the hand already holds its
+## hand_size - min_slice_cards buffs goes to the discard and the next card is drawn instead. Bounded: it stops skipping
+## once it has looked at every card of the deck and discard (the deck then has too few slice cards to fill the floor).
+static func _draw_floored(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
+	var room := maxi(cfg.hand_size - cfg.min_slice_cards, 0)
+	var budget := s.draw_pile.size() + s.discard.size()
+	while s.hand.size() < cfg.hand_size:
+		var before := s.hand.size()
+		_draw_cards(s, 1)
+		if s.hand.size() == before:
+			return
+		var kind: String = s.hand.back()
+		if not cfg.is_buff(kind) or budget <= 0:
+			continue
+		var buffs := 0
+		for k in s.hand:
+			buffs += int(cfg.is_buff(k))
+		if buffs > room:
+			s.hand.pop_back()
+			s.discard.append(kind)
+			budget -= 1
 
 
 ## Draws `n` cards (the discard is reshuffled into an empty deck from the state's own rng_state).
