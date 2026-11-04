@@ -7,7 +7,7 @@ extends Resource
 ## Sectors around the tower (each ring has this many; the tower has this many slices).
 @export var sectors: int = 6
 ## The tower's slices in order, clockwise from slice 0: "GUN", "SHIELD" or "" (blank).
-@export var tower_layout: PackedStringArray = PackedStringArray(["GUN", "GUN", "SHIELD", "GUN", "", ""])
+@export var tower_layout: PackedStringArray = PackedStringArray(["GUN", "GUN", "SHIELD", "GUN", "SHIELD", ""])
 ## Player HP at the start of a fight.
 @export var start_hp: int = 20
 ## Cards drawn up to at the start of every turn.
@@ -19,9 +19,11 @@ extends Resource
 ## Energy cost per card kind.
 @export var card_costs: Dictionary = {"zap": 1, "shove": 1, "brace": 1}
 ## Drone HP.
-@export var drone_hp: int = 5
+@export var drone_hp: int = 4
 ## HP a landing drone costs when the slice it faces does not block.
 @export var drone_hit: int = 2
+## HP a drone that lands on a blocking slice (SHIELD or Brace) still costs ("chip"). 0 = a block stops it all.
+@export var shield_chip: int = 1
 ## Waves in a fight (wave 1 stands on OUTER at the start; each END TURN brings the next one).
 @export var wave_count: int = 5
 ## Drones per wave.

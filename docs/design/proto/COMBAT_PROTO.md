@@ -15,9 +15,9 @@ Enemies march in from the edge. **Turning the tower aims your guns and your shie
 what you can kill, or face the shield at what is about to hit you. You rarely can do both. Cards bend that.
 
 ## Board
-- **Tower** in the center, 6 slices: `GUN GUN SHIELD GUN (blank) (blank)`. Slices never break.
+- **Tower** in the center, 6 slices: `GUN GUN SHIELD GUN SHIELD (blank)`. Slices never break.
 - **Two rings** of 6 sectors around it: **INNER** (lands at the end of this turn) and **OUTER**.
-- **Enemies:** one kind, the **Drone**: 5 HP, hits for 2, 1 sector wide.
+- **Enemies:** one kind, the **Drone**: 4 HP, hits for 2 (1 when it lands on a SHIELD), 1 sector wide.
 - **HP:** 20. At 0 the fight is lost. Survive every wave to win.
 
 ## Turn
@@ -28,8 +28,8 @@ what you can kill, or face the shield at what is about to hit you. You rarely ca
 4. **END TURN** resolves, in this order, and each step is drawn on the board before you press it (and played back step by
    step after, about 1.5 s; a click or Space skips to the end):
    1. **Guns fire.** Each GUN slice deals 1 to the nearest enemy in its sector (INNER first, then OUTER).
-   2. **INNER lands.** Each INNER enemy still alive hits the slice it faces: a SHIELD blocks it all, anything else
-      costs HP equal to the hit. The enemy is gone after it lands.
+   2. **INNER lands.** Each INNER enemy still alive hits the slice it faces: a SHIELD (or a braced slice) cuts the hit
+      to 1 HP (the "chip", `shield_chip`), anything else costs the full 2. The enemy is gone after it lands.
    3. **OUTER steps in.** OUTER enemies move to INNER, turning by the printed step (0, +1 or -1 sector).
    4. **The next wave** appears on OUTER (3 drones, sectors from the fixed seed). Its sectors are marked on the board's
       edge one turn ahead.
@@ -43,7 +43,7 @@ Fight: 5 waves (5 turns of play, then the last wave lands). One fixed seed per f
 |---|---|---|---|
 | Zap ×3 | 1 | 2 damage to one enemy | any enemy |
 | Shove ×2 | 1 | Move one INNER enemy one sector left or right; into another enemy, it stays put and both take 2 | INNER enemies |
-| Brace ×2 | 1 | The slice you pick blocks like a SHIELD this turn | any slice |
+| Brace ×2 | 1 | The slice you pick counts as a SHIELD this turn | any slice |
 
 Every target that is legal lights up when the card is picked. If a card can't target something, hovering it says why
 (Shove on an OUTER drone: "Shove moves INNER drones only").
@@ -51,7 +51,7 @@ Every target that is legal lights up when the card is picked. If a card can't ta
 ## What the board shows (this turn only)
 - An **arrow from each GUN to the enemy it will hit**, with the damage on the arrow. A shot that kills shows a skull on
   the drone.
-- An **arrow from each landing enemy to the slice it hits**, red with the HP it costs, or grey with a bar (BLOCKED).
+- An **arrow from each landing enemy to the slice it hits**, red with the HP it costs (a landing on a SHIELD shows -1; with `shield_chip` 0 it would show a grey BLOCKED).
 - A **ghost** (dashed outline) where each OUTER enemy will stand after it steps in, reached by an arrow along the OUTER
   ring, so it never crosses an INNER drone.
 - A dim **marker on the edge** for each drone of the next wave.
@@ -63,6 +63,12 @@ Every target that is legal lights up when the card is picked. If a card can't ta
 - Turn: click the arrow buttons beside the tower, or drag the tower; every 60 degrees of drag turns it one slice, and
   dragging back turns it back.
 - Keyboard: 1-4 pick a card, Space ends the turn (and skips the playback), Z undoes, R restarts.
+
+## Play harness for tester agents
+`python tools/proto_combat/proto_play.py <session_dir> new --seed N | move <id> | undo | restart | show`. Each call
+replays the session (seed + move list in `session.json`) in a quiet windowed Godot (about 5-12 s) and writes `board.png`
+(1280x720, normal words), `moves.txt` (state, tower facing and one line per legal move: id and words) and, after
+`move end_turn`, `log.txt` (one plain line per resolved step). `undo` takes back the last move of this turn only.
 
 ## Cut from v2 for P1
 Third ring, printed shared rotation, set-step, Twist, Pull, Trigger / FIRE, Scorch, soak, slice HP, REPAIR, growth,

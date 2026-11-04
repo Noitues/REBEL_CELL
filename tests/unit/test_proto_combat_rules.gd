@@ -147,8 +147,22 @@ func test_a_landing_on_a_shield_is_blocked_and_on_a_gun_or_blank_costs_the_hit()
 	assert_eq(lands.size(), 2)
 	assert_true(bool(lands[0].blocked), "SHIELD blocks")
 	assert_eq(int(lands[1].cost), cfg.drone_hit, "blank costs the hit")
-	assert_eq(s.hp, hp - cfg.drone_hit)
+	assert_eq(int(lands[0].cost), cfg.shield_chip, "a block costs only the chip")
+	assert_eq(s.hp, hp - cfg.drone_hit - cfg.shield_chip)
 	assert_true(s.enemy(1).is_empty() and s.enemy(2).is_empty(), "a drone is gone after it lands")
+
+
+func test_shield_chip_makes_a_blocked_landing_cost_that_many_hp_and_preview_agrees() -> void:
+	var saved := cfg
+	cfg = saved.duplicate(true)
+	cfg.shield_chip = 1
+	var sh := _slice_of("SHIELD")
+	var s := _board([], [_drone(1, ProtoState.INNER, sh)])
+	assert_eq(ProtoRules.hp_lost_now(s, cfg), 1, "the preview counts the chip")
+	var hp := s.hp
+	ProtoRules.end_turn(s, cfg)
+	assert_eq(s.hp, hp - 1, "a drone on a SHIELD costs 1 HP")
+	cfg = saved
 
 
 func test_outer_steps_in_by_its_printed_step_and_the_next_wave_appears() -> void:

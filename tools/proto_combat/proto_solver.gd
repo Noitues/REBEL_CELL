@@ -290,6 +290,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var multi := 0
 	var forced := 0
 	var flat := 0
+	var mattered := 0
+	var needed := 0
 	var line_counts: Array = []
 	var drawn: Dictionary = {}
 	var played: Dictionary = {}
@@ -335,7 +337,15 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			for p in step.line:
 				if played.has(p.kind):
 					played[p.kind] += 1
+			var rot_end := s.rotation
+			for p in step.line:
+				if p.kind == "rot":
+					rot_end = int(p.target.rotation)
+			if rot_end != s.rotation:
+				mattered += 1
 			var tie := _ties(s)
+			if tie.needs_turn:
+				needed += 1
 			turns += 1
 			line_counts.append(tie.lines)
 			if tie.near_distinct >= 2:
@@ -358,6 +368,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 		"median_lines_per_turn": line_counts[line_counts.size() / 2] if not line_counts.is_empty() else 0,
 		"share_turns_2plus_near_distinct": snappedf(float(multi) / maxi(turns, 1), 0.001),
 		"share_turns_forced": snappedf(float(forced) / maxi(turns, 1), 0.001),
+		"share_turns_turn_mattered": snappedf(float(mattered) / maxi(turns, 1), 0.001),
+		"share_turns_turn_needed": snappedf(float(needed) / maxi(turns, 1), 0.001),
 		"share_turns_flat_90pct_near": snappedf(float(flat) / maxi(turns, 1), 0.001),
 		"share_fights_best_beats_baseline_by_2": snappedf(float(beats) / seeds, 0.001),
 		"play_rate_best": rate, "play_rate_flags": flags,
@@ -376,11 +388,14 @@ func _ties(s: ProtoState) -> Dictionary:
 	var ls := lines(s)
 	var scored: Array = []
 	var best := INF
+	var best_keep := INF
 	for bk in ls:
 		var st: ProtoState = ls[bk].state
 		var r := resolve(st)
 		var sc := float(r.lost) + threat(r.after)
 		best = minf(best, sc)
+		if st.rotation == s.rotation:
+			best_keep = minf(best_keep, sc)
 		scored.append({"score": sc, "sig": "%s|%s" % [str(r.alive), str(r.blocked)]})
 	var near: Dictionary = {}
 	var near_n := 0
@@ -388,7 +403,8 @@ func _ties(s: ProtoState) -> Dictionary:
 		if float(x.score) <= best + NEAR:
 			near[x.sig] = true
 			near_n += 1
-	return {"lines": ls.size(), "near_distinct": near.size(), "near_share": float(near_n) / maxf(scored.size(), 1.0)}
+	return {"lines": ls.size(), "near_distinct": near.size(), "near_share": float(near_n) / maxf(scored.size(), 1.0),
+			"needs_turn": best_keep > best + 0.0001}
 
 
 ## Prints BEST's whole fight for `seed`: each turn's board, line and END TURN events (--trace=<seed>).
@@ -408,10 +424,10 @@ func trace(seed: int, beam_w: int) -> void:
 
 func summary(r: Dictionary) -> String:
 	return ("PROTO_SOLVER seeds=%d beam=%d set=%s secs=%.1f | turns/fight=%.2f lines/turn(med)=%d | 2+near-distinct=%.3f "
-			+ "forced=%.3f flat=%.3f | best>base by2=%.3f | play=%s flags=%s | best win=%.3f lost=%.2f | base win=%.3f "
+			+ "forced=%.3f mattered=%.3f needed=%.3f flat=%.3f | best>base by2=%.3f | play=%s flags=%s | best win=%.3f lost=%.2f | base win=%.3f "
 			+ "lost=%.2f | rand win=%.3f lost=%.2f | greedy win=%.3f lost=%.2f >base=%.3f") % [r.seeds, r.beam, str(r.get("overrides", [])), r.get("seconds", 0.0),
 			r.avg_turns_per_fight, r.median_lines_per_turn, r.share_turns_2plus_near_distinct, r.share_turns_forced,
-			r.share_turns_flat_90pct_near, r.share_fights_best_beats_baseline_by_2, str(r.play_rate_best),
+			r.share_turns_turn_mattered, r.share_turns_turn_needed, r.share_turns_flat_90pct_near, r.share_fights_best_beats_baseline_by_2, str(r.play_rate_best),
 			str(r.play_rate_flags), r.best.win_rate, r.best.avg_hp_lost, r.baseline.win_rate, r.baseline.avg_hp_lost,
 			r.random.win_rate, r.random.avg_hp_lost, r.greedy.win_rate, r.greedy.avg_hp_lost,
 			r.greedy.share_fights_beats_baseline_by_2]

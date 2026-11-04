@@ -159,3 +159,52 @@ Start (20 seeds, beam 4): GREEDY and BEST lose 0.00, RANDOM wins 1.00: free turn
    Shove 0.11).
 4. Not tried yet, the likely next levers for the near-ties: a second SHIELD with 5 HP drones and 5 waves (two
    blockers give more equal lines), hand 5 / energy 2 (more card choice), drone_steps 0 for some waves.
+
+## Iteration 3 (PROTO1c, 2026-11-03): two SHIELDs back, pressure from a chip
+
+Brief: k3 (one SHIELD) left 45 % of turns forced and turning mattered little, so go back to two SHIELDs and find
+pressure elsewhere. New rule lever `shield_chip` (HP a drone still costs when it lands on a SHIELD or a braced slice; 0 =
+the old full block). New measures: **turn-mattered** = share of BEST turns whose chosen line ends with a rotation
+different from the one at turn start (target >= 0.5); **turn-needed** = the stricter share where no line that keeps the
+start rotation reaches the best score. 60-seed rows are screens (beam 0: greedy / baseline / random only); F_ rows are
+200 seeds, beam 6. Logs: D:/rc_tmp/protoc/s1..s3_*.out. ("hp5 w5" = drone 5 HP, 5 waves.)
+
+| try | overrides (on the iteration-2 defaults; 2sh = GUN,GUN,SHIELD,GUN,SHIELD,blank) | seeds/beam | 2+ near-distinct | forced | turn-mattered | turn-needed | play rate zap / shove / brace | best win / HP lost | greedy win / HP lost | baseline win / HP lost | random win / HP lost |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| c1_base2 | 2sh, hp5 w5 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 0.00 | 0.62 / 17.97 | 0.85 / 15.80 |
+| c2_hand5 | 2sh, hp5 w5, hand_size=5 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 0.00 | 0.85 / 16.03 | 0.83 / 16.33 |
+| c3_brace1 | 2sh, hp5 w5, deck.brace=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 0.03 | 0.78 / 16.50 | 0.70 / 16.77 |
+| c4_hit3 | 2sh, hp5 w5, drone_hit=3 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 0.00 | 0.00 / 20.00 | 0.15 / 19.50 |
+| c5_chip | 2sh, hp5 w5, shield_chip=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 8.87 | 0.27 / 19.57 | 0.08 / 19.85 |
+| c6_chip_hit3 | 2sh, hp5 w5, shield_chip=1, drone_hit=3 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 8.73 | 0.00 / 20.00 | 0.00 / 20.00 |
+| c7_chip_brace1 | 2sh, hp5 w5, shield_chip=1, deck.brace=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 8.15 | 0.52 / 18.52 | 0.10 / 19.88 |
+| c8_hand5_brace1 | 2sh, hp5 w5, hand_size=5, deck.brace=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 0.00 | 0.88 / 15.17 | 0.77 / 16.47 |
+| d1_chip_hand5 | 2sh, hp5 w5, shield_chip=1, hand_size=5 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 7.52 | 0.67 / 18.13 | 0.10 / 19.87 |
+| d2_chip_hand5_brace1 | 2sh, hp5 w5, shield_chip=1, hand_size=5, deck.brace=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 6.78 | 0.80 / 17.30 | 0.07 / 19.82 |
+| d3_chip_hp4 | 2sh, drone_hp=4, wave_count=5, shield_chip=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 5.12 | 0.75 / 17.82 | 0.30 / 19.33 |
+| d4_chip_hp4_hand5 | 2sh, drone_hp=4, wave_count=5, shield_chip=1, hand_size=5 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 4.60 | 0.93 / 16.72 | 0.35 / 19.32 |
+| d5_chip_hp25_hand5 | 2sh, hp5 w5, shield_chip=1, hand_size=5, start_hp=25 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 7.52 | 1.00 / 18.45 | 0.90 / 22.43 |
+| d6_chip_w4 | 2sh, drone_hp=5, wave_count=4, shield_chip=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 6.83 | 0.97 / 16.83 | 0.78 / 17.65 |
+| d7_chip_hp4_w4 | 2sh, drone_hp=4, wave_count=4, shield_chip=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 3.80 | 1.00 / 14.40 | 0.88 / 16.10 |
+| d8_chip_hp4_hand5_brace1 | 2sh, drone_hp=4, wave_count=5, shield_chip=1, hand_size=5, deck.brace=1 | 60/0 | - | - | - | - | - / - / - | - | 1.00 / 4.20 | 1.00 / 16.13 | 0.30 / 19.25 |
+| F_d3_chip_hp4 | 2sh, drone_hp=4, wave_count=5, shield_chip=1 | 200/6 | 0.91 | 0.09 | 0.80 | 0.68 | 0.64 / 0.69 / 0.07 | 1.00 / 4.43 | 1.00 / 5.16 | 0.67 / 18.11 | 0.30 / 19.34 |
+| F_d4_chip_hp4_hand5 | 2sh, drone_hp=4, wave_count=5, shield_chip=1, hand_size=5 | 200/6 | 0.94 | 0.06 | 0.80 | 0.68 | 0.46 / 0.66 / 0.03 | 1.00 / 3.83 | 1.00 / 4.55 | 0.93 / 16.86 | 0.28 / 19.49 |
+| F_d6_chip_hp5_w4 | 2sh, drone_hp=5, wave_count=4, shield_chip=1 | 200/6 | 0.88 | 0.12 | 0.83 | 0.70 | 0.65 / 0.65 / 0.11 | 1.00 / 6.03 | 1.00 / 6.84 | 0.94 / 16.64 | 0.76 / 17.87 |
+| F_d8_chip_hp4_hand5_brace1 | 2sh, drone_hp=4, wave_count=5, shield_chip=1, hand_size=5, deck.brace=1 | 200/6 | 0.96 | 0.04 | 0.81 | 0.68 | 0.37 / 0.62 / 0.02 | 1.00 / 3.50 | 1.00 / 4.19 | 1.00 / 16.22 | 0.27 / 19.41 |
+
+## Reading (iteration 3)
+1. The briefed levers on two SHIELDs (c1-c4, c8): two shields + drone 5 HP + 5 waves alone (c1), hand 5 (c2), Brace 1
+   (c3), hit 3 (c4) and hand 5 + Brace 1 (c8) leave GREEDY at 0-0.03 HP lost (c4, hit 3, also crushes RANDOM: wins 0.15,
+   yet GREEDY still loses 0). Free turning keeps careful play far ahead of random whatever the drones weigh.
+2. The chip (c5-c7) is the lever that works: with 1 HP per shielded landing every turn has a price. At drone 5 HP it is
+   too harsh for RANDOM (wins 0.08-0.10) and GREEDY loses 7.5-8.9; easing with hand 5 / Brace 1 (d1, d2) helps GREEDY
+   (6.8-7.5) but RANDOM stays under 0.3.
+3. Drone 4 HP + chip (d3, d4, d8) brings RANDOM to 0.30-0.35 and GREEDY to 4-5. 25 HP (d5) and four waves (d6, d7) ease
+   RANDOM too far (0.78-0.90).
+4. 200 seeds, beam 6: **F_d3 shipped.** Layout GUN GUN SHIELD GUN SHIELD blank, drone 4 HP, hits 2 (chip 1 on a SHIELD),
+   5 waves of 3, HP 20, energy 2, hand 4, deck Zap 3 / Shove 2 / Brace 2, Shove bump 2. GREEDY wins 1.00, loses 5.16
+   (target 3-8: met); RANDOM wins 0.305 (0.3-0.7: met); 2+ near-distinct 0.91 (>= 0.7: met); no card flagged (Zap 0.64,
+   Shove 0.69, Brace 0.07, close to the 0.05 floor); **turn-mattered 0.80** (>= 0.5: met; turn-needed 0.68).
+   **Missed: BEST loses 4.43 (target <= 2).** With a chip every shielded landing costs 1 HP, so BEST's floor sits above 2;
+   it is still 0.7 HP better than GREEDY. d4 / d8 (hand 5) get BEST to 3.8 / 3.5 but push Brace to 0.03 / 0.02 (flagged),
+   so they were not shipped.

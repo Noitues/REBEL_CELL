@@ -82,6 +82,7 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	cfg = load(CONFIG) as ProtoConfig
 	var shots := ""
+	var play_dir := ""
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
 		if s == "--no-words":
@@ -90,8 +91,12 @@ func _ready() -> void:
 			seed = int(s.trim_prefix("--seed="))
 		elif s.begins_with("--shots="):
 			shots = s.trim_prefix("--shots=")
+		elif s.begins_with("--play="):
+			play_dir = s.trim_prefix("--play=")
 	start(seed)
 	grab_focus()
+	if play_dir != "":
+		ProtoPlay.run.call_deferred(self, play_dir)
 	if shots != "":
 		ProtoShots.capture.call_deferred(self, shots)
 
@@ -734,7 +739,7 @@ func _draw_preview_badges() -> void:
 				var dst := CENTER + Vector2.from_angle(_lane_angle(e, 1)) * (R_TOWER + 3)
 				var src := p + (dst - p).normalized() * (ENEMY_R + 1)
 				var lab := src.lerp(dst, 0.5) + out.orthogonal() * 26
-				if bool(ev.blocked):
+				if bool(ev.blocked) and int(ev.cost) == 0:
 					_word("BLOCKED", lab + out.orthogonal() * 18 + Vector2(0, 4), 12, C_BLOCK)
 				else:
 					draw_circle(lab, 13, C_BG)
@@ -945,7 +950,10 @@ func _enemy_text(id: int) -> String:
 		if ev.type == "fire" and int(ev.enemy) == id:
 			parts.append("gun hits it for %d%s" % [int(ev.damage), " (dies)" if bool(ev.kill) else ""])
 		if ev.type == "land" and int(ev.enemy) == id:
-			parts.append("BLOCKED" if bool(ev.blocked) else "costs %d HP" % int(ev.cost))
+			if bool(ev.blocked):
+				parts.append("BLOCKED" if int(ev.cost) == 0 else "BLOCKED, but still costs %d HP" % int(ev.cost))
+			else:
+				parts.append("costs %d HP" % int(ev.cost))
 	if selected >= 0 and selected < state.hand.size():
 		var kind: String = state.hand[selected]
 		if not ["zap", "shove"].has(kind):
@@ -962,7 +970,8 @@ func _slice_text(slice: int) -> String:
 		ProtoRules.GUN:
 			t = "GUN: fires %d at the nearest drone in its sector" % cfg.gun_damage
 		ProtoRules.SHIELD:
-			t = "SHIELD: blocks a drone landing on it"
+			t = "SHIELD: blocks a drone landing on it" if cfg.shield_chip == 0 else \
+					"SHIELD: a drone landing on it only costs %d HP" % cfg.shield_chip
 		_:
 			t = "Blank: a drone landing here costs %d HP" % cfg.drone_hit
 	if bool(state.braced[slice]):

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 sectors = 6
-tower_layout = PackedStringArray("GUN", "GUN", "SHIELD", "GUN", "", "")
+tower_layout = PackedStringArray("GUN", "GUN", "SHIELD", "GUN", "SHIELD", "")
 start_hp = 20
 hand_size = 4
 energy_per_turn = 2
@@ -19,8 +19,9 @@ card_costs = {
 "shove": 1,
 "zap": 1
 }
-drone_hp = 5
+drone_hp = 4
 drone_hit = 2
+shield_chip = 1
 wave_count = 5
 wave_size = 3
 drone_steps = PackedInt32Array(-1, 0, 1)

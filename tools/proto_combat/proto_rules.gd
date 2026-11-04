@@ -319,7 +319,7 @@ static func end_turn(s: ProtoState, cfg: ProtoConfig, phases: Variant = null) ->
 			continue
 		var slice := facing_slice(s, cfg, int(e.sector))
 		var blocked := blocks(s, cfg, slice)
-		var cost := 0 if blocked else cfg.drone_hit
+		var cost := cfg.shield_chip if blocked else cfg.drone_hit
 		lost += cost
 		ev.append({"type": "land", "enemy": int(e.id), "sector": int(e.sector), "slice": slice, "blocked": blocked,
 				"cost": cost})
