@@ -97,3 +97,15 @@ screen). Rows a-b capped HP at 20, so their RANDOM loss reads 20 and RANDOM's st
 - **Sideways steps (c_2, e_2, f_0, f_1, g_2)** help the planning gap a little but cut the short-of-defends share at hand
   4 and are harder to read (P1 testers); straight steps are kept.
 - More energy (b_3, d_1) makes every policy perfect; more cards in hand (c_1) or more waves (d_2) change little.
+
+## No-words read (24 boards, every word hidden, Batch, $0.51)
+Asked per board: (a) gun damage each drone takes, (b) what each INNER hit does (destroyed first / absorbed / breaks the
+slice / HP cost), (c) what each socket holds after END TURN, (d) HP lost this END TURN (`proto_slice_quiz.py`).
+
+| model | a gun damage | b hit | c sockets after | d HP lost | all |
+|---|---|---|---|---|---|
+| haiku | 100 % (192/192) | 100 % (96/96) | 94 % (135/144) | 100 % (24/24) | 98 % |
+| sonnet | 100 % (192/192) | 100 % (96/96) | 100 % (144/144) | 100 % (24/24) | 100 % |
+
+The quiz ran on the capture before the last polish (straight-step chevron moved further from the drone letter, empty
+sockets without radial dashes); the truth files are identical.

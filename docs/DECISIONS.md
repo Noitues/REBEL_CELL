@@ -11646,6 +11646,7 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   2 HP, 6 waves of 4. Every brief target met: GREEDY wins 1.00 (loses 4.46), RANDOM wins 0.71, BEST loses 2.06 and beats
   GREEDY by 2.40, 2+ near-distinct 0.92, play rate GUN 0.56 / SHIELD 0.77, short of defends on 0.34 of turns, 7 turns.
   drone_hp 3 was rejected: a GUN hits a drone at most twice before it lands, so guns would never kill.
+- **Quiz (no-words read, 24 boards, Batch $0.51):** Haiku 98 % (sockets after END TURN 94 %), Sonnet 100 %.
 - **Open questions for the designer:** (1) drones consumed by their hit (recommended) or staying until shot (built
   behind `drone_consumed`, measured unwinnable here)? (2) 36 HP / an empty socket costing 3 is the solver's pick so a
   random beginner still wins 0.71: tune by feel after the playtest. (3) Should a hovered install's preview stay (it
