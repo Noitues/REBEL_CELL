@@ -825,7 +825,7 @@ func _end_glyph(c: Vector2) -> void:
 const CARD_TEXT := {
 	"turn": ["Turn", "Turn the tower one slice left or right"],
 	"zap": ["Zap", "2 damage to one drone"],
-	"shove": ["Shove", "Move a drone one sector; into another, both take 1"],
+	"shove": ["Shove", "Move an INNER drone one sector; a bump hurts both"],
 	"brace": ["Brace", "The slice you pick blocks like a SHIELD this turn"],
 }
 

@@ -82,3 +82,80 @@ distinct near-best lines, 0.11 forced, no card flagged, Turn played 0.58 of the 
 with cost 1). Skilled play
 loses about 1 HP a fight, a novice still usually wins (random 0.86). The harder setting is one number:
 `drone_hit = 3` (F2: random wins 0.30, baseline 0.10, skilled still loses under 2 HP).
+
+
+# Iteration 2 (coordinator rulings R1-R5, 2026-11-03)
+
+Rules now: free tower turning (no Turn cards; deck Zap / Shove / Brace), Shove on INNER drones only, the next wave marked
+one turn ahead, END TURN playback. Solver changes: a line is its cards then one of the 6 free rotations (cards never
+read the rotation); "clearly different" now means another set of drones alive or another set of landings blocked (a
+rotation alone is not a different line); the baseline turns freely to the most GUNs on enemies; RANDOM picks a random
+rotation, then random cards. `--beam=0` rows are a fast screen (GREEDY / BASELINE / RANDOM only: the near-tie, forced,
+play-rate and BEST columns read 0 there). Overrides are on top of the iteration-2 start: wave_size 3, energy 2, deck
+Zap 3 / Shove 2 / Brace 2, drone 3 HP / hit 2, 4 waves, sheet layout. "1sh" = `GUN,GUN,SHIELD,GUN,(blank),(blank)`;
+"2gun" = `GUN,(blank),SHIELD,GUN,SHIELD,(blank)`.
+
+Targets (200 seeds): GREEDY loses 3-8 and wins >= 0.9; RANDOM wins 0.3-0.7; BEST loses <= 2; 2+ near-distinct >= 0.7;
+no card > 0.90 or < 0.05.
+
+Start (20 seeds, beam 4): GREEDY and BEST lose 0.00, RANDOM wins 1.00: free turning makes every landing blockable.
+
+| try | overrides | seeds/beam | 2+ near-distinct | forced | best>base by 2 | play rate turn/zap/shove/brace | best win / HP lost | greedy win / HP lost | baseline win / HP lost | random win / HP lost |
+|---|---|---|---|---|---|---|---|---|---|---|
+| a1_w3_hit4_hp4 | drone_hit=4, drone_hp=4 | 40/4 | 0.88 | 0.12 | 1.00 | nan / 0.75 / 0.26 / 0.35 | 1.00 / 0.00 | 1.00 / 0.00 | 0.05 / 19.80 | 0.17 / 19.30 |
+| a2_w3_hit4_hp5 | drone_hit=4, drone_hp=5 | 40/4 | 0.82 | 0.17 | 1.00 | nan / 0.67 / 0.20 / 0.53 | 1.00 / 0.00 | 1.00 / 0.00 | 0.00 / 20.00 | 0.05 / 19.80 |
+| a3_w3_hit3_hp4_e1 | drone_hit=3, drone_hp=4, energy_per_turn=1 | 40/4 | 0.38 | 0.62 | 1.00 | nan / 0.28 / 0.09 / 0.37 | 1.00 / 0.15 | 1.00 / 1.27 | 0.12 / 19.60 | 0.35 / 19.08 |
+| a4_w3_hit4_hp4_e1 | drone_hit=4, drone_hp=4, energy_per_turn=1 | 40/4 | 0.38 | 0.62 | 1.00 | nan / 0.28 / 0.09 / 0.37 | 1.00 / 0.20 | 1.00 / 1.70 | 0.03 / 19.90 | 0.00 / 20.00 |
+| a5_w2_hit4_hp4_e1 | wave_size=2, drone_hit=4, drone_hp=4, energy_per_turn=1 | 40/4 | 0.78 | 0.22 | 1.00 | nan / 0.42 / 0.09 / 0.13 | 1.00 / 0.00 | 1.00 / 0.00 | 0.25 / 18.60 | 0.57 / 16.00 |
+| a6_w2_hit5_hp5_e1 | wave_size=2, drone_hit=5, drone_hp=5, energy_per_turn=1 | 40/4 | 0.40 | 0.60 | 1.00 | nan / 0.31 / 0.15 / 0.27 | 1.00 / 0.00 | 1.00 / 0.00 | 0.00 / 20.00 | 0.17 / 18.75 |
+| a7_w3_hit3_hp5 | drone_hit=3, drone_hp=5 | 40/4 | 0.83 | 0.17 | 1.00 | nan / 0.70 / 0.17 / 0.51 | 1.00 / 0.00 | 1.00 / 0.08 | 0.20 / 19.45 | 0.45 / 18.35 |
+| a8_w2_hit5_hp4 | wave_size=2, drone_hit=5, drone_hp=4 | 40/4 | 0.81 | 0.20 | 1.00 | nan / 0.83 / 0.15 / 0.23 | 1.00 / 0.00 | 1.00 / 0.00 | 0.68 / 15.38 | 0.30 / 17.63 |
+| b1_w3_1sh | tower_layout=GUN,GUN,SHIELD,GUN,, | 40/4 | 0.99 | 0.01 | 1.00 | nan / 0.76 / 0.12 / 0.47 | 1.00 / 0.00 | 1.00 / 0.00 | 1.00 / 10.35 | 0.97 / 12.80 |
+| b2_w3_1sh_hp4 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4 | 40/4 | 0.70 | 0.29 | 1.00 | nan / 0.65 / 0.11 / 0.67 | 1.00 / 0.45 | 1.00 / 1.00 | 0.97 / 14.15 | 0.93 / 15.05 |
+| b3_w3_hp4_brace1 | drone_hp=4, deck.zap=2, deck.brace=1 | 40/4 | 0.89 | 0.11 | 1.00 | nan / 0.78 / 0.20 / 0.48 | 1.00 / 0.00 | 1.00 / 0.00 | 1.00 / 12.65 | 1.00 / 12.20 |
+| b4_w3_1sh_hp4_brace1 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, deck.brace=1 | 40/4 | 0.73 | 0.27 | 1.00 | nan / 0.67 / 0.09 / 0.77 | 1.00 / 0.65 | 1.00 / 1.45 | 1.00 / 13.05 | 0.88 / 15.00 |
+| b5_w2_e1_1sh_hp4_hit3 | wave_size=2, energy_per_turn=1, tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, drone_hit=3 | 40/4 | 0.47 | 0.53 | 1.00 | nan / 0.36 / 0.07 / 0.26 | 1.00 / 0.30 | 1.00 / 0.53 | 0.97 / 15.80 | 0.88 / 16.68 |
+| b6_w3_hp5 | drone_hp=5 | 40/4 | 0.84 | 0.15 | 1.00 | nan / 0.67 / 0.20 / 0.53 | 1.00 / 0.00 | 1.00 / 0.00 | 1.00 / 15.00 | 0.97 / 13.25 |
+| b7_w3_hp4_waves5 | drone_hp=4, wave_count=5 | 40/4 | 0.93 | 0.07 | 1.00 | nan / 0.78 / 0.26 / 0.29 | 1.00 / 0.00 | 1.00 / 0.00 | 0.95 / 15.40 | 0.97 / 14.55 |
+| b8_w3_1sh_waves5 | tower_layout=GUN,GUN,SHIELD,GUN,,, wave_count=5 | 40/4 | 0.99 | 0.01 | 1.00 | nan / 0.78 / 0.14 / 0.40 | 1.00 / 0.00 | 1.00 / 0.00 | 0.95 / 13.60 | 0.93 / 15.70 |
+| s1_2gun_hp3 | tower_layout=GUN,,SHIELD,GUN,SHIELD, | 60/0 | 0.00 | 0.00 | 0.98 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 1.00 / 10.23 | 0.98 / 10.53 |
+| s2_2gun_hp4 | tower_layout=GUN,,SHIELD,GUN,SHIELD,, drone_hp=4 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 1.00 / 12.63 | 0.98 / 13.10 |
+| s3_1sh_hp4_zap2_brace1 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, deck.zap=2, deck.brace=1 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 1.07 | 1.00 / 14.27 | 0.90 / 16.23 |
+| s4_1sh_hp5 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 3.10 | 0.77 / 16.87 | 0.85 / 16.90 |
+| s5_2gun_hp4_zap2_brace1 | tower_layout=GUN,,SHIELD,GUN,SHIELD,, drone_hp=4, deck.zap=2, deck.brace=1 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 1.00 / 12.70 | 0.98 / 13.20 |
+| s6_2gun_1sh_hp3 | tower_layout=GUN,,SHIELD,GUN,, | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 1.00 / 12.43 | 0.98 / 13.53 |
+| s7_hp4_zap1_brace1 | drone_hp=4, deck.zap=1, deck.brace=1 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 0.90 / 16.03 | 0.97 / 12.77 |
+| s9_1sh_hp4_zapdmg1 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, zap_damage=1 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 4.27 | 0.48 / 18.40 | 0.80 / 17.20 |
+| s11_1sh_hp4_waves5 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, wave_count=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 1.20 | 0.72 / 17.50 | 0.48 / 18.37 |
+| s12_2gun_hp4_waves5 | tower_layout=GUN,,SHIELD,GUN,SHIELD,, drone_hp=4, wave_count=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 0.82 / 15.73 | 0.85 / 15.90 |
+| s13_2gun_1sh_hp4 | tower_layout=GUN,,SHIELD,GUN,,, drone_hp=4 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 2.00 | 0.93 / 15.03 | 0.88 / 16.10 |
+| s14_2gun_hp4_hit3 | tower_layout=GUN,,SHIELD,GUN,SHIELD,, drone_hp=4, drone_hit=3 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.00 | 0.50 / 17.55 | 0.52 / 18.12 |
+| g1_1sh_hp5_w5 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 3.77 | 0.32 / 19.20 | 0.28 / 19.23 |
+| g2_1sh_hp4_zd1_w5 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, zap_damage=1, wave_count=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 4.97 | 0.03 / 19.93 | 0.23 / 19.37 |
+| g7_1sh_hp5_hit3 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, drone_hit=3 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 5.10 | 0.07 / 19.87 | 0.03 / 19.93 |
+| g8_1sh_hp4_zd1_hit3 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, zap_damage=1, drone_hit=3 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 6.40 | 0.02 / 19.97 | 0.05 / 19.90 |
+| g9_1sh_hp3_zd1_w5 | tower_layout=GUN,GUN,SHIELD,GUN,,, zap_damage=1, wave_count=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.93 | 0.52 / 18.30 | 0.52 / 18.10 |
+| g10_1sh_hp4_zd1_w2x6 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, zap_damage=1, wave_size=2, wave_count=6 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.20 | 0.65 / 17.90 | 0.72 / 16.93 |
+| h1_g1_brace3 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, deck.brace=3 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 3.67 | 0.12 / 19.77 | 0.23 / 19.30 |
+| h2_g1_zap4 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, deck.zap=4 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 4.33 | 0.45 / 18.67 | 0.18 / 19.60 |
+| h3_g1_hand5 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, hand_size=5 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 2.70 | 0.55 / 18.00 | 0.22 / 19.33 |
+| h4_g1_shove1_brace3 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, deck.shove=1, deck.brace=3 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 2.57 | 0.32 / 19.20 | 0.35 / 19.10 |
+| h5_1sh_hp5_w5_e3 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, energy_per_turn=3 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 0.13 | 0.35 / 19.13 | 0.30 / 18.87 |
+| k1_1sh_hp6_w4 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=6 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 4.23 | 0.48 / 18.37 | 0.78 / 17.47 |
+| k2_1sh_hp5_zd1_w4 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, zap_damage=1 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 6.50 | 0.33 / 19.23 | 0.77 / 17.67 |
+| k3_1sh_hp5_w5_bump2 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, shove_bump_damage=2 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 3.17 | 0.32 / 19.20 | 0.35 / 18.87 |
+| k4_1sh_hp4_zd1_w4_hit3 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=4, zap_damage=1, drone_hit=3, start_hp=20 | 60/0 | 0.00 | 0.00 | 1.00 | nan / 0.00 / 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 6.40 | 0.02 / 19.97 | 0.05 / 19.90 |
+| I2F_k3_200 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5, shove_bump_damage=2 | 200/6 | 0.55 | 0.45 | 1.00 | nan / 0.43 / 0.34 / 0.73 | 1.00 / 2.39 | 1.00 / 3.47 | 0.27 / 19.23 | 0.30 / 19.08 |
+| I2F_g1_200 | tower_layout=GUN,GUN,SHIELD,GUN,,, drone_hp=5, wave_count=5 | 200/6 | 0.56 | 0.44 | 1.00 | nan / 0.54 / 0.11 / 0.80 | 1.00 / 3.63 | 1.00 / 3.95 | 0.27 / 19.23 | 0.23 / 19.39 |
+
+## Reading (iteration 2)
+1. Free turning makes careful play about 15 times better than random play (a random rotation points the shield away),
+   so with two shields GREEDY loses about 0 while RANDOM loses 10-15 (a1-a8, b3, b6, s1, s2, s5, s7, s12, s14).
+2. One shield plus tougher drones closes the gap (s4, s9, g1, k1-k3): GREEDY loses 3-6.
+3. **Shipped (proto_config.tres): k3** = 1sh layout, drone 5 HP, 5 waves of 3, Shove bump 2 (energy 2, hand 4, deck
+   Zap 3 / Shove 2 / Brace 2, hit 2, HP 20). At 200 seeds, beam 6: GREEDY loses 3.47 and wins 1.00, RANDOM wins 0.305,
+   baseline wins 0.265, no card flagged (Zap 0.43, Shove 0.35, Brace 0.73). Misses: **BEST loses 2.39 (target <= 2) and
+   2+ near-distinct lines on 0.55 of turns (target >= 0.7; 0.45 forced)**. g1 (bump 1) is no better (0.56, BEST 3.63,
+   Shove 0.11).
+4. Not tried yet, the likely next levers for the near-ties: a second SHIELD with 5 HP drones and 5 waves (two
+   blockers give more equal lines), hand 5 / energy 2 (more card choice), drone_steps 0 for some waves.

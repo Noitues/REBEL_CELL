@@ -16,11 +16,15 @@
   random (random rotations miss the shields), so GREEDY stays near 0 while RANDOM loses ~15. Levers tried: drone hp/hit,
   energy 1, one-shield and two-gun layouts, fewer Zap/Brace, 5 waves.
 
+## Update (end of this session)
+- Shipped k3 in proto_config.tres (1sh layout, drone 5 HP, 5 waves of 3, Shove bump 2). 200 seeds: GREEDY 3.47 lost /
+  1.00 win, RANDOM 0.305 win, no flags; MISSES: BEST 2.39 lost (<= 2 wanted), near-distinct 0.55 (>= 0.7 wanted).
+  All tries are in COMBAT_PROTO_TUNING.md (iteration 2 section). COMBAT_PROTO.md matches the shipped rules and numbers.
+- Shots recaptured with k3: D:/rc_tmp/proto1/shots (24 x png / _nw.png / json). Quiz q2 (8000-token replies; q1 was
+  cut off by thinking): Sonnet a 97 / b 100 / c 90 / d 100 %, Haiku a 94 / b 89 / c 92 / d 83 %; spend $1.00 of $3.
+
 ## Next
-1. Pick the config, run `--seeds=200 --beam=6` on it, put it in proto_config.tres.
-2. Update docs/design/proto/COMBAT_PROTO.md (rules R1-R5 + numbers) and append the iteration-2 tries to
-   COMBAT_PROTO_TUNING.md (table via D:/rc_tmp/proto1/table.py).
-3. Recapture shots: `python tools/run_windowed.py --timeout 300 --log <log> -- res://tools/proto_combat/proto_combat.tscn -- --shots=D:/rc_tmp/proto1/shots`.
-4. Quiz: `python tools/proto_combat/proto_quiz.py --shots D:/rc_tmp/proto1/shots --work D:/rc_tmp/proto1/quiz --name q1 --submit --wait`
-   (cap $3; estimate $0.37). If a kind < 90 % for Sonnet: fix the drawing, recapture, re-quiz once (--spent).
-5. QUICK precommit via Git bash: `& "C:\Program Files\Git\bin\bash.exe" tools/precommit.sh --base game-v2` from PowerShell.
+1. Near-ties: try a second SHIELD with 5 HP drones and 5 waves, hand 5 at energy 2, then check the targets at 200 seeds.
+2. If the config changes: recapture the shots and re-quiz (about $0.60, `--spent 1.00`).
+3. Step arcs are the weakest read (c 90 %): make them thicker and put the head on the ring if a re-quiz happens anyway.
+4. QUICK precommit via Git bash: `& "C:\Program Files\Git\bin\bash.exe" tools/precommit.sh --base game-v2` from PowerShell.

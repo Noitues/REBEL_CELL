@@ -7,7 +7,7 @@ extends Resource
 ## Sectors around the tower (each ring has this many; the tower has this many slices).
 @export var sectors: int = 6
 ## The tower's slices in order, clockwise from slice 0: "GUN", "SHIELD" or "" (blank).
-@export var tower_layout: PackedStringArray = PackedStringArray(["GUN", "GUN", "SHIELD", "GUN", "SHIELD", ""])
+@export var tower_layout: PackedStringArray = PackedStringArray(["GUN", "GUN", "SHIELD", "GUN", "", ""])
 ## Player HP at the start of a fight.
 @export var start_hp: int = 20
 ## Cards drawn up to at the start of every turn.
@@ -19,11 +19,11 @@ extends Resource
 ## Energy cost per card kind.
 @export var card_costs: Dictionary = {"zap": 1, "shove": 1, "brace": 1}
 ## Drone HP.
-@export var drone_hp: int = 3
+@export var drone_hp: int = 5
 ## HP a landing drone costs when the slice it faces does not block.
 @export var drone_hit: int = 2
 ## Waves in a fight (wave 1 stands on OUTER at the start; each END TURN brings the next one).
-@export var wave_count: int = 4
+@export var wave_count: int = 5
 ## Drones per wave.
 @export var wave_size: int = 3
 ## The steps an OUTER drone may print (sectors it turns while stepping in; + is clockwise).
@@ -35,7 +35,7 @@ extends Resource
 ## Zap damage.
 @export var zap_damage: int = 2
 ## Damage each of two drones takes when a Shove pushes one into the other.
-@export var shove_bump_damage: int = 1
+@export var shove_bump_damage: int = 2
 
 ## END TURN playback: seconds per step (guns fire, INNER lands, OUTER steps in, the next wave). Skipped by a click or
 ## Space, and in headless runs; the board always ends in the resolved state.

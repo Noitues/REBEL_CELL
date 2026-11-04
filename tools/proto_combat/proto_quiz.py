@@ -28,6 +28,8 @@ from make_quiz_batch import wait_and_fetch  # noqa: E402
 
 CLOCK = [12, 2, 4, 6, 8, 10]
 KINDS = ["a_gun_damage", "b_landing", "c_step", "d_hp_lost"]
+## Reply budget: the models think first (a first pass at 1500 cut 30 of 48 replies off before any answer).
+MAX_TOKENS = 8000
 RULES = (
     "This is a turn-based tactics game. The tower in the center has six slices: GUN slices (orange, with a barrel), "
     "SHIELD slices (blue) and one blank slice. Drones (red circles, the number is their HP) stand on two rings around "
@@ -106,15 +108,21 @@ def norm(v):
     return v
 
 
+def key_of(name) -> str:
+    """A drone name as the grader compares it: "inner 4" for "INNER 4 o'clock", "Inner 4 o’clock" or "INNER 4"."""
+    s = str(name).lower().replace("’", "'").replace("o'clock", "").replace("oclock", "")
+    return " ".join(s.split())
+
+
 def grade(exp: dict, reply: dict) -> dict:
     """{kind: [right, asked]}."""
     out = {k: [0, 0] for k in KINDS}
     for key, kind in (("a", "a_gun_damage"), ("b", "b_landing"), ("c", "c_step")):
         got = reply.get(key) if isinstance(reply.get(key), dict) else {}
-        got_l = {str(k).strip().lower(): v for k, v in got.items()}
+        got_l = {key_of(k): v for k, v in got.items()}
         for n, want in exp[key].items():
             out[kind][1] += 1
-            if norm(got_l.get(n.lower())) == norm(want):
+            if norm(got_l.get(key_of(n))) == norm(want):
                 out[kind][0] += 1
     out["d_hp_lost"][1] = 1
     out["d_hp_lost"][0] = int(norm(reply.get("d")) == exp["d"])
@@ -129,7 +137,7 @@ def build(shots: Path, model: str, n: str) -> dict:
         "custom_id": f"{model}__{n}",
         "params": {
             "model": q.MODELS[model],
-            "max_tokens": q.MAX_TOKENS,
+            "max_tokens": MAX_TOKENS,
             "system": [{"type": "text", "text": q.SYSTEM_TEXT, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": [
                 {"type": "image", "source": {"type": "base64", "media_type": media, "data": data}},
@@ -157,8 +165,8 @@ def main() -> int:
     models = [m for m in a.models.split(",") if m]
     if a.grade:
         return report(shots, work, a.name, boards)
-    # Generous estimate: an image plus ~900 text tokens in, the full reply budget out.
-    est = {m: len(boards) * (q.IMAGE_TOKENS + 900) / 1e6 * q.PRICE[m][0] + len(boards) * 800 / 1e6 * q.PRICE[m][1] for m in models}
+    # Estimate: an image plus ~900 text tokens in, half the reply budget out (thinking included).
+    est = {m: len(boards) * (q.IMAGE_TOKENS + 900) / 1e6 * q.PRICE[m][0] + len(boards) * (MAX_TOKENS / 2) / 1e6 * q.PRICE[m][1] for m in models}
     est = {m: v * q.SAFETY for m, v in est.items()}
     total = q.check_cap(est, a.spent, a.cap)
     print(f"proto_quiz: {len(boards)} boards x {models}: estimate ${total:.2f} incl. ${a.spent:.2f} spent (cap ${a.cap:.2f})")
