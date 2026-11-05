@@ -163,10 +163,12 @@ hexagon, one per wave from wave 2) and changes the player side (DECISIONS.md PRO
   8 waves, empty socket 5):
   - `main` (20): 4 GUN, 4 SHIELD, 2 REPEL, 1 SWEEP, 2 AMP, 2 EXTEND, 2 HARDEN, 1 MIRROR, 2 CHARGE; **HP 32**.
   - `guns` (17): 6 GUN, 3 SHIELD, 3 AMP, 3 MIRROR, 2 CHARGE; **HP 30**. Shoot first: AMP'd and mirrored guns.
-  - `shields` (17): 6 SHIELD, 3 GUN, 3 HARDEN, 3 EXTEND, 1 CHARGE, 1 REPEL; **HP 42**. Block and hold.
+  - `shields` (18): 6 SHIELD, 3 GUN, 3 HARDEN, 3 EXTEND, 1 CHARGE, 1 REPEL, **1 DECOY** (PROTO4); **HP 42**. Block
+    and hold.
   - `tempo` (17): 4 REPEL, 3 SWEEP, 3 GUN, 3 SHIELD, 2 CHARGE, 2 EXTEND; **HP 30**. Push drones back, sweep the
     lanes beside; longer fights.
-- In the pool, not in a shipped deck (config `deck_counts` puts them in a fight):
+- **DECOY** is in the `shields` deck (PROTO4, designer 2026-11-05 "Yes add decoy"; SLICE_PROTO_TUNING.md PROTO4 item D);
+  in the pool for the others. **DRAW** is in the pool only (config `deck_counts` puts it in a fight):
   - **DECOY** (PROTO2g, 1 energy, `decoy_absorbs_all`): absorbs **every** hit on its socket this END TURN (no HP drops;
     an infinity sign where the HP dots go and in the hit's box), then goes, whatever its lifetime (EXTEND does not keep
     it). At 2 energy it is rarely played and dilutes the deck; at 1 it is live (0.88 of the times held) but changes the

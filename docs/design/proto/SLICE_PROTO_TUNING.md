@@ -733,3 +733,21 @@ The PROTO2f questions plus (l) which sockets hold a DECOY and (m) whether the sw
 
 DECOY reads perfectly (both 100 %, and every hit on it graded "absorbed" in (b)); the swap's dot reads 94 / 100 %.
 The weak item is still (g), the expiry list (62 / 62 %), as in PROTO2e-f.
+
+## PROTO4 item D (2026-11-05): DECOY into a shipped deck
+Designer 2026-11-05: "Yes add decoy" (DECOY, 1 energy, absorbs every hit on its socket this END TURN, then goes).
+A small study, GREEDY only (beam 0: a careful human with the shipped swap), 6 seeds (1000-1005), one run at a time
+through `tools/run_solver.py` (60 s a seed, 1.01 GB peak). Losses step by 5 (an empty socket costs 5).
+
+| deck | change | GREEDY lost | GREEDY losses (sorted) | GREEDY win at the deck's HP | RANDOM lost |
+|---|---|---|---|---|---|
+| shields (HP 42) | none (base) | 37.5 | 30, 35, 35, 35, 40, 50 | 0.83 | 136.7 |
+| **shields** | **+1 DECOY (shipped)** | **32.5** | 15, 25, 30, 40, 40, 45 | **0.83** | 127.5 |
+| shields | +2 DECOY | 36.7 | 25, 30, 40, 40, 40, 45 | 0.83 | 125.8 |
+| main (HP 32) | none (base) | 22.5 | 15, 20, 20, 25, 25, 30 | 1.00 | 136.7 |
+| main | +1 DECOY | 25.8 | 10, 20, 25, 30, 35, 35 | 0.67 | 131.7 |
+
+- **Shipped: 1 DECOY in the shields deck (18 cards), HP 42 kept.** It fits the block-and-hold theme, takes 5 HP off a
+  careful player's mean loss and keeps the win rate (0.83); a second copy dilutes the deck (36.7). In main it dilutes
+  (one fewer GUN / SHIELD draw on average: 25.8, wins 0.67), so main stays as it was. The spread widens with the DECOY
+  (a well-timed one saves a stack of hits; a badly timed one is a wasted card). 6 seeds: a provisional call.

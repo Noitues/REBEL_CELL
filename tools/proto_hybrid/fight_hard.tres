@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="ProtoHybridConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proto_hybrid/proto_hybrid_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+lanes = 6
+columns = 6
+start_hp = 32
+hand_size = 5
+energy_per_turn = 2
+deck_counts = {
+"amp": 2,
+"charge": 2,
+"decoy": 1,
+"extend": 2,
+"gun": 4,
+"harden": 2,
+"mirror": 1,
+"repel": 2,
+"shield": 4,
+"sweep": 1
+}
+decks = {
+"guns": {
+"deck_counts": {
+"amp": 3,
+"charge": 2,
+"gun": 6,
+"mirror": 3,
+"shield": 3
+},
+"start_hp": 43
+},
+"main": {
+"deck_counts": {
+"amp": 2,
+"charge": 2,
+"decoy": 1,
+"extend": 2,
+"gun": 4,
+"harden": 2,
+"mirror": 1,
+"repel": 2,
+"shield": 4,
+"sweep": 1
+},
+"start_hp": 32
+},
+"shields": {
+"deck_counts": {
+"charge": 1,
+"decoy": 1,
+"extend": 3,
+"gun": 3,
+"harden": 3,
+"repel": 1,
+"shield": 6
+},
+"start_hp": 22
+},
+"tempo": {
+"deck_counts": {
+"charge": 2,
+"extend": 2,
+"gun": 3,
+"repel": 4,
+"shield": 3,
+"sweep": 3
+},
+"start_hp": 40
+}
+}
+deck_order = PackedStringArray("main", "guns", "shields", "tempo")
+default_deck = "main"
+slice_life = 2
+gun_fires_all = false
+slice_hit = 1
+free_rotations = 1
+rotate_cost = 1
+enemy_types = {
+"drifter": {
+"drift": 1,
+"hit": 3,
+"hp": 2
+},
+"tough": {
+"drift": 0,
+"hit": 3,
+"hp": 3
+},
+"walker": {
+"drift": 0,
+"hit": 3,
+"hp": 2
+}
+}
+wave_sizes = PackedInt32Array(4, 4, 4, 5, 4, 5, 4, 5, 5, 4, 5, 5)
+first_col = 4
+kind_weights = {
+"drifter": 1,
+"tough": 1,
+"walker": 1
+}
+special_from_wave = 1
+special_per_wave = 2
+base_kind = "walker"
+consistency = "swap"
+opening_guns = 1

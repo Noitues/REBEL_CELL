@@ -11625,6 +11625,42 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO4 (2026-11-05, branch v2-proto-hybrid): hybrid prototype P4, P2's slice cards on P3's lane board
+- **Why (designer 2026-11-05):** "Try the hybrid": P2's slices and buff cards on a board with P3's visible incoming
+  columns and one free wheel turn a turn; hand consistency "try both" (swap AND keep-1, each selectable); the lane wheel
+  on its own is on hold; "Yes add decoy" (DECOY into a shipped deck, P2 too). New folder `tools/proto_hybrid` (P2 / P3
+  untouched except the DECOY item); rules sheet HYBRID_PROTO.md, solver log HYBRID_TUNING.md.
+- **Calls (smallest change to lanes):** buffs target lanes (AMP 2 lanes, EXTEND 3, from the picked lane down, wrapping;
+  MIRROR copies to the opposite lane, 3 away, for one END TURN, replacing what stood there; HARDEN all lanes) and
+  **stay on their lanes** when the wheel turns; SWEEP shoots the nearest enemy of the two lanes beside it; REPEL pushes
+  its lane's front enemy back 1 column before the hits (it then steps back: held one turn; nothing on the last column);
+  DECOY absorbs every hit on its socket this END TURN, then goes. GUN shoots the nearest enemy of its lane (P3's rule;
+  P2's "every enemy of its sector" is a config flag, `gun_fires_all`, off). P2's heavy drone is P3's tough; no other P2
+  drone kind added. No card dropped. Turn order and the free step are P3's; swap / keep are P2's.
+- **Lifetime (provisional, a new open question; P2 stays ruled at 1):** measured 1 / 2 / 3 on fight 2 (energy 2,
+  waves 3-4): lifetime 1 collapses (BEST 38 of 30 HP: no slice stands at turn start, so the turn does nothing),
+  lifetime 3 is solved (0 lost: P3's "slices hold everything"), **lifetime 2 shipped**.
+- **Numbers (6 seeds, beam 2, provisional):** energy 2 for both fights. Fight 1: hand 4, 10 waves (3, then 4s), HP 20:
+  BEST 1.0, GREEDY 6.5, RANDOM 63. Fight 2: hand 5, 12 waves of 4-5: main HP 32 (BEST 20.0, GREEDY 27.0, GREEDY wins
+  0.83, RANDOM 0); guns 43, shields 22, tempo 40 set at GREEDY's 0.83 (beam 0). Energy 3 cost GREEDY 0 (one seed).
+- **The wheel turn:** BEST turns on 0.30-0.43 of turns, both ways evenly, more under pressure; GREEDY (one turn ahead)
+  on 0.08-0.16. With lifetime 2 each slice gets one re-aim, so the turn pays when last turn's installs were placed for
+  it: a real choice, but a planner's.
+- **Swap vs keep-1 (shipped fight 2, GREEDY):** 27.0 vs 28.0 HP lost, sd 3.9 vs 4.5, used on 0.39 vs 0.45 of turns:
+  both live, neither dominant. Swap is the default; `--consistency=keep`, the Hand move button or the harness flag
+  picks keep.
+- **DECOY:** in the hybrid's main and shields decks (GREEDY plays it on 0.35-0.57 of the turns it is held). **P2: one
+  DECOY in the shields deck** (18 cards, HP 42 kept; GREEDY 37.5 -> 32.5 HP lost, win 0.83 kept; a second copy, or one
+  in main, dilutes: SLICE_PROTO_TUNING.md "PROTO4 item D").
+- **Solver:** `tools/proto_hybrid/proto_hybrid_solver.gd` (BEST / GREEDY / RANDOM): canonical card order, buffs only on
+  lanes a slice stands in, the smallest wheel turn credited first (an earlier order credited turns of an empty wheel),
+  GREEDY swaps only a card its best line leaves unplayed; 35-150 s a seed, 0.39 GB peak.
+- **Open questions for the designer:** (1) Lifetime 2 for the hybrid (P2 stays at 1)? (2) The wheel turn only pays for
+  a player who plans a turn ahead (GREEDY barely uses it): fine, or should the free step be worth more? (3) AMP, CHARGE
+  and (in main) REPEL are near-dead at energy 2 (0-0.18 of the times held): cut, cheapen, or more energy? (4) Swap or
+  keep-1 as the default (they measure the same here)? (5) Deck HPs (22 / 32 / 40 / 43) are 6-seed numbers: retune
+  after your play.
+
 ## PROTO3c (2026-11-04 night, branch v2-proto-lanewheel): lane wheel P3, fight 2 at energy 1
 - **Change:** fight 2 energy 2 -> **1**, HP 20 -> **27** (same waves, deck, hand 4). 8 seeds beam 3: BEST loses 13.9
   (sd 6.4), GREEDY 21.8 (sd 5.8), RANDOM 85.1; at HP 27 BEST wins 1.00, GREEDY 0.75, RANDOM 0. Hand 3 at energy 1 was

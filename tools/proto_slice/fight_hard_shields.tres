@@ -10,6 +10,7 @@ hand_size = 5
 energy_per_turn = 3
 deck_counts = {
 "charge": 1,
+"decoy": 1,
 "extend": 3,
 "gun": 3,
 "harden": 3,
