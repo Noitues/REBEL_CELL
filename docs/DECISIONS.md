@@ -11625,6 +11625,65 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO3c (2026-11-04 night, branch v2-proto-lanewheel): lane wheel P3, fight 2 at energy 1
+- **Change:** fight 2 energy 2 -> **1**, HP 20 -> **27** (same waves, deck, hand 4). 8 seeds beam 3: BEST loses 13.9
+  (sd 6.4), GREEDY 21.8 (sd 5.8), RANDOM 85.1; at HP 27 BEST wins 1.00, GREEDY 0.75, RANDOM 0. Hand 3 at energy 1 was
+  harder (BEST 16.1, GREEDY 23.6). Energy 2 lost 0.0 / 0.4 (PROTO3b), so the "GREEDY loses 3-8 of 20" band lies between
+  the two and no finer lever was measured; the closest config with a visible BEST gap was shipped, HP set from the losses.
+- **Skipped:** an enemy dealing 2 to a slice (the slice hit is a fixed 1 in the rules, not a config value).
+- **Open questions for the designer:** (1) at energy 1, PUSH and SHIFT are almost never played (0.01-0.08 of the times
+  held): one card a turn always goes to a slice. Cut them, make them free, or give abilities their own energy? (2) A
+  finer pressure lever between energy 1 and 2 (energy 2 every other turn, or slices taking 2 from toughs) if the fight
+  should be gentler than "GREEDY ends on 5 of 27 HP".
+
+## PROTO3b (2026-11-04 night, branch v2-proto-lanewheel): lane wheel P3, both fights re-cut by solver
+- **Fight 1:** waves of 3 (after a first wave of 2), **energy 1** (one card a turn). 8 seeds beam 3: BEST loses 0.8,
+  GREEDY 2.3, BLIND (columns 1-3 only) 14.6, RANDOM never wins (36.8). Adopted by the coordinator's call over the brief's
+  "RANDOM well above half": the energy-2 fight cost a careful player nothing.
+- **Fight 2:** 12 waves of 3-4, up to 2 tough / drifter a wave, **energy 2**, hand 4, HP 20: BEST 0.0, GREEDY 0.4,
+  RANDOM 63. The target (GREEDY wins 0.75-0.85, a gap to BEST) is NOT met: nothing tried at energy 2-3 (waves of 3 or 4,
+  hand 3, more specials) made GREEDY lose more than 1.5 HP. Slices persist, so a filled wheel holds the steady state.
+  PUSH and SHIFT are played (0.2-0.5 of the times held) but removing them changes nothing (0 lost either way).
+- **Dead hands** (no GUN / SHIELD in a turn's hand) are 0-3 % of turns: no fix shipped. A hand floor
+  (`min_slice_cards`, swap an ability for the next slice card) is built and tested, off.
+- **Solver:** `--blind=0 --nontrivial=0` skip the slow passes; GREEDY's play rates and dead-hand share are reported.
+  A fight-2 run is 15-45 s a seed at beam 3. The energy-1 fight-2 batch was refused at launch (started while the previous
+  launcher still held RUNNING.json; nothing tripped) and, per the rules, not retried.
+- **Open questions for the designer:** (1) Slices that persist make every fight easy for a careful player; the levers
+  left are energy 1 on fight 2 (not measured), harder-hitting enemies, or slice wear / lifetime (not added, by
+  instruction). Which way? (2) PUSH / SHIFT do not change results: keep them for feel, swap for another ability, or cut?
+
+## PROTO3 (2026-11-04, branch v2-proto-lanewheel): lane wheel prototype P3, PvZ lanes with a turning wheel
+- **Why:** designer 2026-11-04: "take plants vs zombies approach and enable rotations ... player on left and enemy wave
+  incoming on right." A third prototype in `tools/proto_lanewheel` (P1 and P2 untouched). Rules sheet
+  `docs/design/proto/LANEWHEEL_PROTO.md`, solver log `LANEWHEEL_TUNING.md`.
+- **Calls made (simplest reading of the brief):** (1) a plain grid, 6 lanes x 6 columns, lanes wrap; enemies walk one
+  column per END TURN and the opening waves stand on columns 4-6 at the start, so the board is never empty and every
+  enemy is visible 6 END TURNs ahead. (2) END TURN order: guns fire, column-1 enemies hit, the rest step, the next wave
+  enters (a gun can kill an enemy on column 1 before it hits). (3) Any slice takes an arriving enemy's hit (GUN 1 HP,
+  SHIELD 2 HP), the enemy is spent either way (P2's consumed-drone rule, measured better there); an empty socket costs
+  the enemy's hit (3). (4) One slice per lane (the socket IS the lane), so a lane is a gun lane or a shield lane, never
+  both; rotation is how one pattern covers several lanes. (5) Wheel turn: net steps a turn, the first free, each further
+  one 1 energy, a step back refunds, at most half a turn; turning and cards commute (cards target lanes). (6) PUSH targets
+  a lane's front enemy (+1 column, capped at column 6); SHIFT targets a column (all its enemies one lane DOWN); a
+  whole-field SHIFT was not built: with wrapping lanes it equals turning our wheel the other way. (7) Enemy kinds: walker
+  2 HP; tough 3 HP; drifter moves one lane down each step (one rule each, all hit for 3). (8) No END TURN playback
+  animation (the board jumps to the result; the hover previews carry the "what if").
+- **Numbers:** fight 1 deck 4 GUN + 4 SHIELD, hand 3, energy 2, HP 20, 10 waves of 2-3 walkers: 8 seeds beam 3 BEST /
+  GREEDY / BLIND lose 0, RANDOM wins 0.88 (lost 13.1), the wheel turns on 0.66 of BEST's turns (both ways). Fight 2
+  (deck 4 GUN 3 SHIELD 2 PUSH 2 SHIFT, hand 4, energy 3, 12 waves of 2-4, at most one tough or drifter a wave) is a hand
+  guess, NOT measured (the first guess, waves of 3-5 with two specials, had 12 enemies on the board at turn 2 in a
+  harness play, against at most 6 gun damage a turn, so it was cut by hand): the first fight-2 solver run was too slow,
+  the agent stopped it by hand, the guarded launcher read the kill as a failure and tripped (0.36 GB peak; see
+  LANEWHEEL_TUNING.md), and no run followed. No-words quiz (24 fight-2 boards of the first guess, Batch $0.78): Sonnet
+  99 % (gun damage 100, reaches the wheel 100, HP lost 100, next cell 99, HP lost after a wheel step 90), Haiku 75 %.
+- **Open questions for the designer:** (1) Fight 1 is easy (a careful player loses 0): fine for a first fight, or should
+  it bite (energy 1 made GREEDY lose 2.3 and a no-lookahead player 14.6)? (2) Slices persist, so the wheel fills by turn
+  3 and the turn becomes "where to point it": is that the rotation puzzle you want, or should slices wear out (P2's
+  lifetime lever) so cards stay a decision? (3) Keep PUSH / SHIFT, or a different incoming-side ability? (Not measured.)
+  (4) Free first turn step, then 1 energy: same price as P1.
+
+
 ## PROTO2g (2026-11-04, branch v2-proto-slice-g): slice prototype P2, fight 2 deck picker, DECOY / DRAW redo, a swap instead of the hand floor
 - **Why (designer):** "make each themed deck an option to choose so we can test each theme in fight 2. Make Decoy an
   absorb ALL damage a turn then disappear [...] If we want [DRAW], just make it a 0 cost draw 2 cards. I don't like the
