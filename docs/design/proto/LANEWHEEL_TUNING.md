@@ -37,7 +37,7 @@ rules no run was started after the trip and the marker was left in place.
 Hand check instead (harness, seed 2, a sensible line): the first guess (waves 3-5, 2 specials a wave) had 12 enemies on
 the board at turn 2 against at most 6 gun damage a turn; cut by hand to waves 2-4 with at most 1 special a wave
 (3,2,3,2,3,3,2,3,3,3,3,4). Played 2 turns of it: 0 HP lost, a wall of 4 GUN + 2 SHIELD by turn 3, then a hand of
-PUSH, PUSH, SHIFT, SHIFT (no slice). Still unmeasured. Fight 2's numbers are the first guess, untuned.
+PUSH, PUSH, SHIFT, SHIFT (no slice). Fight 2 ships with this hand guess, unmeasured.
 Afterwards the solver stopped computing the coast term twice per BEST line (a 2x saving); still to do before a fight-2
 study: beam 2 and 6 seeds, or skip BLIND / the non-trivial pass on the hard fight.
 
