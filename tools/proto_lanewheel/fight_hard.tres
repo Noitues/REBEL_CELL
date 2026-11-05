@@ -47,7 +47,7 @@ enemy_types = {
 "hp": 2
 }
 }
-wave_sizes = PackedInt32Array(3, 3, 3, 3, 4, 3, 4, 4, 3, 4, 4, 5)
+wave_sizes = PackedInt32Array(3, 2, 3, 2, 3, 3, 2, 3, 3, 3, 3, 4)
 first_col = 4
 kind_weights = {
 "drifter": 1,
@@ -55,5 +55,5 @@ kind_weights = {
 "walker": 1
 }
 special_from_wave = 1
-special_per_wave = 2
+special_per_wave = 1
 base_kind = "walker"

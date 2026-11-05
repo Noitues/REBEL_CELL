@@ -59,7 +59,8 @@ godot --path . res://tools/proto_lanewheel/proto_lanewheel.tscn -- --seed=1 [--f
 - **Fight 1 (easy):** GUN + SHIELD + rotation only. Deck 4 GUN + 4 SHIELD, hand 3, energy 2, HP 20; walkers only;
   10 waves of 2-3 (2,2,2,3,2,3,3,2,3,3), the first three on the board at the start (columns 4-6).
 - **Fight 2 (hard), NOT TUNED (see LANEWHEEL_TUNING.md):** deck 4 GUN, 3 SHIELD, 2 PUSH, 2 SHIFT; hand 4, energy 3,
-  HP 20; 12 waves of 3-5, up to 2 tough / drifter enemies a wave from wave 2.
+  HP 20; 12 waves of 2-4 (3,2,3,2,3,3,2,3,3,3,3,4), at most 1 tough or drifter a wave from wave 2 (a hand guess: the
+  first guess, waves of 3-5 with 2 specials, put 12 enemies on the board by turn 2 against at most 6 damage a turn).
 
 ## Play harness for tester agents
 `python tools/proto_lanewheel/proto_lanewheel_play.py <session_dir> new --seed N [--fight easy|hard] | move <id> | undo |

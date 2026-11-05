@@ -11643,8 +11643,9 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   animation (the board jumps to the result; the hover previews carry the "what if").
 - **Numbers:** fight 1 deck 4 GUN + 4 SHIELD, hand 3, energy 2, HP 20, 10 waves of 2-3 walkers: 8 seeds beam 3 BEST /
   GREEDY / BLIND lose 0, RANDOM wins 0.88 (lost 13.1), the wheel turns on 0.66 of BEST's turns (both ways). Fight 2
-  (deck 4 GUN 3 SHIELD 2 PUSH 2 SHIFT, hand 4, energy 3, 12 waves of 3-5 with toughs and drifters) is a first guess,
-  NOT measured: the guarded solver launcher tripped on the first fight-2 run (exit -1 read at 414 s, 0.36 GB peak,
+  (deck 4 GUN 3 SHIELD 2 PUSH 2 SHIFT, hand 4, energy 3, 12 waves of 2-4, at most one tough or drifter a wave) is a hand
+  guess, NOT measured (the first guess, waves of 3-5 with two specials, had 12 enemies on the board at turn 2 in a
+  harness play, against at most 6 gun damage a turn, so it was cut by hand): the guarded solver launcher tripped on the first fight-2 run (exit -1 read at 414 s, 0.36 GB peak,
   process still running; see LANEWHEEL_TUNING.md) and no run followed.
 - **Open questions for the designer:** (1) Fight 1 is easy (a careful player loses 0): fine for a first fight, or should
   it bite (energy 1 made GREEDY lose 2.3 and a no-lookahead player 14.6)? (2) Slices persist, so the wheel fills by turn

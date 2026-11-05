@@ -34,6 +34,10 @@ guarded launcher saw the run "exit" with code 4294967295 (-1) and tripped (`D:/r
 0.36 GB: no memory issue; the run's log holds no error). Yet the godot process (PID 4320, started 21:55:01, this
 solver's command line) was still alive and computing at about 22:35, when this agent found it and ended it (its own
 PID). Cause unknown (a launcher / job-object reading of a still-running process?). Per the solver rules no run was
-started after the trip and the trip marker was left in place. Fight 2's numbers are the first guess, untuned.
+started after the trip and the trip marker was left in place.
+Hand check instead (harness, seed 2, a sensible line): the first guess (waves 3-5, 2 specials a wave) had 12 enemies on
+the board at turn 2 against at most 6 gun damage a turn; cut by hand to waves 2-4 with at most 1 special a wave
+(3,2,3,2,3,3,2,3,3,3,3,4). Played 2 turns of it: 0 HP lost, a wall of 4 GUN + 2 SHIELD by turn 3, then a hand of
+PUSH, PUSH, SHIFT, SHIFT (no slice). Still unmeasured. Fight 2's numbers are the first guess, untuned.
 Afterwards the solver stopped computing the coast term twice per BEST line (a 2x saving); still to do before a fight-2
 study: beam 2 and 6 seeds, or skip BLIND / the non-trivial pass on the hard fight.
