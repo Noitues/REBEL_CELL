@@ -6,9 +6,9 @@
 script = ExtResource("1_cfg")
 lanes = 6
 columns = 6
-start_hp = 30
+start_hp = 32
 hand_size = 5
-energy_per_turn = 3
+energy_per_turn = 2
 deck_counts = {
 "amp": 2,
 "charge": 2,
@@ -30,7 +30,7 @@ decks = {
 "mirror": 3,
 "shield": 3
 },
-"start_hp": 30
+"start_hp": 43
 },
 "main": {
 "deck_counts": {
@@ -45,7 +45,7 @@ decks = {
 "shield": 4,
 "sweep": 1
 },
-"start_hp": 30
+"start_hp": 32
 },
 "shields": {
 "deck_counts": {
@@ -57,7 +57,7 @@ decks = {
 "repel": 1,
 "shield": 6
 },
-"start_hp": 40
+"start_hp": 22
 },
 "tempo": {
 "deck_counts": {
@@ -68,7 +68,7 @@ decks = {
 "shield": 3,
 "sweep": 3
 },
-"start_hp": 30
+"start_hp": 40
 }
 }
 deck_order = PackedStringArray("main", "guns", "shields", "tempo")
@@ -95,7 +95,7 @@ enemy_types = {
 "hp": 2
 }
 }
-wave_sizes = PackedInt32Array(3, 3, 3, 4, 3, 4, 3, 4, 4, 3, 4, 4)
+wave_sizes = PackedInt32Array(4, 4, 4, 5, 4, 5, 4, 5, 5, 4, 5, 5)
 first_col = 4
 kind_weights = {
 "drifter": 1,

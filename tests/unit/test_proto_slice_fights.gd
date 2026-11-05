@@ -233,3 +233,13 @@ func test_with_hold_the_card_stays_with_its_slice_until_it_leaves() -> void:
 	assert_eq(String(s.sockets[1].kind), "")
 	assert_eq(s.discard.count("shield"), 1)
 	assert_eq(s.discard.count("gun"), 2)
+
+
+func test_the_shields_deck_ships_one_decoy_at_one_energy() -> void:
+	# PROTO4 item D (designer 2026-11-05 "Yes add decoy"): DECOY goes into the shields deck (block and hold).
+	var cfg := ProtoSliceConfig.load_fight(ProtoSliceConfig.deck_fight("shields"))
+	assert_eq(int(cfg.deck_counts.get("decoy", 0)), 1)
+	assert_eq(cfg.cost_of("decoy"), 1)
+	assert_true(cfg.decoy_absorbs_all)
+	var s := ProtoSliceRules.fight_from_seed(cfg, 3)
+	assert_eq((s.hand + s.draw_pile).count("decoy"), 1, "the card is in the deck")
