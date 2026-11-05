@@ -235,9 +235,11 @@ func test_repel_pushes_inner_drones_back_and_they_step_in_next_end_turn() -> voi
 	assert_eq(int(s.enemy(1).ring), ProtoSliceState.INNER, "it steps in at the next END TURN")
 
 
-## PROTO2f: DECOY was free (always the best play); it now costs 1 (SLICE_PROTO_TUNING.md PROTO2f) and still takes one hit.
+## PROTO2f: DECOY was free (always the best play); it now costs 1 (SLICE_PROTO_TUNING.md PROTO2f) and, with PROTO2g's
+## absorb switch off, takes one hit (the absorb rule: test_proto_slice_consistency.gd).
 func test_decoy_costs_one_and_takes_one_hit() -> void:
-	var c := hard
+	var c: ProtoSliceConfig = hard.duplicate(true)
+	c.decoy_absorbs_all = false
 	assert_eq(c.cost_of("decoy"), 1)
 	var s := _board(c, ["decoy"], [_drone(c, 1, ProtoSliceState.INNER, 0)])
 	s.energy = 0

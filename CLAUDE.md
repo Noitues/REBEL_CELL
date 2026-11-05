@@ -48,8 +48,8 @@ session and every sub-agent:
   without asking.
 - A new solver keeps its caches bounded by what they hold (states), not by entry count; measure one run's peak under
   the launcher (it prints each run's peak; proto_slice's `--memstats=1` prints cache sizes) before any batch, and give
-  jobs an `expect_gb`. proto_slice after the fix: under 2 GB per run up to beam 6 for swap / redraw / none; NOT consistency=keep (its beam
-  is unbounded: one seed reached the 12 GB watchdog on 2026-11-04) until that is fixed.
+  jobs an `expect_gb`. proto_slice after the fix: under 2 GB per run up to beam 6 for swap / redraw / none; consistency=keep 1.15 GB at beam 3
+  once its beam was capped (2 keep variants per board, fe8f2e2b; before that one seed reached the 12 GB watchdog).
 
 ## Non-negotiable rules
 1. **Deterministic core.** Game rules live in pure `RefCounted` classes under

@@ -54,11 +54,22 @@ BUFFS = False
 ## PROTO2f (--pool): the cards added to fight 2 since PROTO2e, SWEEP and MIRROR (SWEEP's shots are graded in (a)).
 KINDS4 = ["k_mirror_to"]
 POOL = False
+## PROTO2g (--g): DECOY (absorbs every hit on its socket this END TURN, then goes) and the swap spot.
+KINDS5 = ["l_decoy", "m_swap_used"]
+PROTO2G = False
+RULES5 = (
+    " A DECOY slice (grey, a thin arc, an infinity sign where the HP dots would be) absorbs EVERY drone hit on its "
+    "socket this END TURN: it loses no HP and costs the player nothing (the hit's box shows an infinity sign), and "
+    "then it goes (its socket is empty after END TURN). Above the END TURN button is the SWAP spot (two arrows in a "
+    "circle): once a turn the player may discard a card from hand and draw one. Its dot is filled while the swap is "
+    "still open this turn and hollow once it has been used."
+)
 
 
 def kinds() -> list[str]:
     """The question kinds graded (fight 2 adds f and g)."""
-    return KINDS + (KINDS2 if FIGHT2 else []) + (KINDS3 if BUFFS else []) + (KINDS4 if POOL else [])
+    return (KINDS + (KINDS2 if FIGHT2 else []) + (KINDS3 if BUFFS else []) + (KINDS4 if POOL else [])
+            + (KINDS5 if PROTO2G else []))
 
 RULES4 = (
     " Two more cards may be on the board. A SWEEP slice (pale yellow, two barrels pointing sideways) does not shoot its "
@@ -133,7 +144,9 @@ def board_questions(truth: dict) -> tuple[list[str], dict]:
            "h": sorted({CLOCK[int(x)] for b in truth.get("buffs", []) if b["kind"] == "AMP" for x in b["sockets"]}),
            "i": sorted({CLOCK[int(x)] for b in truth.get("buffs", []) if b["kind"] == "EXTEND" for x in b["sockets"]}),
            "j": "yes" if any(b["kind"] == "HARDEN" for b in truth.get("buffs", [])) else "no",
-           "k": sorted({CLOCK[int(m["socket"])] for m in truth.get("mirrors", [])})}
+           "k": sorted({CLOCK[int(m["socket"])] for m in truth.get("mirrors", [])}),
+           "l": sorted(CLOCK[int(s["socket"])] for s in truth["sockets"] if s["kind"] == "DECOY"),
+           "m": "yes" if int(truth.get("swaps_used", 0)) > 0 else "no"}
     for d in drones:
         n = drone_name(d)
         exp["a"][n] = dmg.get(int(d["id"]), 0)
@@ -168,14 +181,21 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
             "k) Which sockets get a MIRROR copy at this END TURN (the end of a dashed light blue arrow)? A list of clock "
             "numbers, [] if none.",
         ]
+    if PROTO2G:
+        extra += [
+            "l) Which sockets hold a DECOY (infinity sign) this turn? A list of clock numbers, [] if none.",
+            "m) Has the swap already been used this turn (its dot above END TURN hollow)? \"yes\" or \"no\".",
+        ]
     reply = ('Reply with JSON only, in one line: {"a": {"<drone>": n, ...}, "b": {"<drone>": "destroyed" | "absorbed" | "pushed" | '
              '"breaks" | n, ...}, "c": {"12": "...", "2": "...", ...}, "d": n, "e": ["<drone>", ...], '
              + ('"f": ["<drone>", ...], "g": [n, ...], ' if fight2 else "")
              + ('"h": [n, ...], "i": [n, ...], "j": "yes" | "no", ' if BUFFS else "")
              + ('"k": [n, ...], ' if POOL else "")
+             + ('"l": [n, ...], "m": "yes" | "no", ' if PROTO2G else "")
              + '"what_on_screen_told_you": "<one sentence>"}')
     return "\n".join([
-        RULES + (RULES2 if fight2 else "") + (RULES3 if BUFFS else "") + (RULES4 if POOL else ""), "",
+        RULES + (RULES2 if fight2 else "") + (RULES3 if BUFFS else "") + (RULES4 if POOL else "")
+        + (RULES5 if PROTO2G else ""), "",
         "Drones and sockets are named by clock position (12 o'clock is straight up). The drones on this board: "
         + ", ".join(names) + ".",
         "",
@@ -186,7 +206,7 @@ def question_text(names: list[str], exp: dict, fight2: bool = False) -> str:
         "slice), " + ("\"pushed\" (a REPEL sends it back to OUTER before it hits), " if BUFFS else "")
         + "or how many HP it costs the player (a number) when it hits an empty socket.",
         "c) For each socket (12, 2, 4, 6, 8, 10): what does it hold after this END TURN? \"empty\", or \"GUN n\" / "
-        "\"SHIELD n\"" + (" / \"REPEL n\"" if BUFFS else "") + (" / \"SWEEP n\"" if POOL else "") + " with n its HP left (extra HP for this END TURN gone).",
+        "\"SHIELD n\"" + (" / \"REPEL n\"" if BUFFS else "") + (" / \"DECOY\"" if PROTO2G else "") + (" / \"SWEEP n\"" if POOL else "") + " with n its HP left (extra HP for this END TURN gone).",
         "d) How many HP does the player lose this END TURN in total?",
         "e) Which drones does the screen mark as left one shot from dead after this END TURN, still facing the same "
         "GUN (so that gun's next shot kills it)? A list of drone names, [] if none.",
@@ -240,6 +260,10 @@ def grade(exp: dict, reply: dict) -> dict:
     if POOL:
         got = reply.get("k") if isinstance(reply.get("k"), list) else []
         out["k_mirror_to"] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp["k"])), 1]
+    if PROTO2G:
+        got = reply.get("l") if isinstance(reply.get("l"), list) else []
+        out["l_decoy"] = [int(sorted(key_of(x) for x in got) == sorted(key_of(x) for x in exp["l"])), 1]
+        out["m_swap_used"] = [int(str(reply.get("m", "")).strip().lower() == exp["m"]), 1]
     return out
 
 
@@ -275,11 +299,13 @@ def main() -> int:
     ap.add_argument("--fight2", action="store_true", help="fight 2 boards: heavy drones, slice lifetimes (questions f, g)")
     ap.add_argument("--buffs", action="store_true", help="PROTO2e fight 2: lifetime 1 and buff cards (questions h, i, j)")
     ap.add_argument("--pool", action="store_true", help="PROTO2f fight 2: --buffs plus SWEEP and MIRROR (question k)")
+    ap.add_argument("--g", action="store_true", help="PROTO2g fight 2: --pool plus DECOY and the swap (questions l, m)")
     a = ap.parse_args()
-    global FIGHT2, BUFFS, POOL
-    FIGHT2 = a.fight2 or a.buffs or a.pool
-    BUFFS = a.buffs or a.pool
-    POOL = a.pool
+    global FIGHT2, BUFFS, POOL, PROTO2G
+    FIGHT2 = a.fight2 or a.buffs or a.pool or a.g
+    BUFFS = a.buffs or a.pool or a.g
+    POOL = a.pool or a.g
+    PROTO2G = a.g
     shots, work = Path(a.shots), Path(a.work)
     work.mkdir(parents=True, exist_ok=True)
     boards = sorted(p.stem for p in shots.glob("*.json"))

@@ -2,7 +2,7 @@ class_name ProtoSlicePlay
 extends RefCounted
 ## Turn-by-turn play session of slice prototype P2 for tester agents (driven by tools/proto_slice/proto_slice_play.py).
 ## Run windowed, once per call, by the scene's `--play=<session_dir>` argument:
-##   reads <dir>/session.json {seed, fight (optional, "easy"), moves: [move ids]}, replays the seed and the moves through ProtoSliceMoves.act (the
+##   reads <dir>/session.json {seed, fight (optional, "easy"), deck (optional: fight 2 with that deck), moves: [move ids]}, replays the seed and the moves through ProtoSliceMoves.act (the
 ##   same path as the mouse and keys), then writes <dir>/board.png (normal words, 1280x720), <dir>/moves.txt (the state
 ##   and one line per legal move: id and plain words), <dir>/log.txt (one plain line per resolved step, only when the
 ##   last move was END TURN) and <dir>/result.json {applied, error, outcome, hp, seed}. A move that does not apply stops
@@ -26,6 +26,9 @@ static func run(view: ProtoSliceView, dir: String) -> void:
 static func replay(view: ProtoSliceView, dir: String) -> Dictionary:
 	var sess: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/session.json"))
 	view.set_fight(String(sess.get("fight", ProtoSliceConfig.DEFAULT_FIGHT)))
+	# PROTO2g: {deck: NAME} plays fight 2 with that deck.
+	if String(sess.get("deck", "")) != "":
+		view.set_deck(String(sess.deck))
 	view.start(int(sess.seed))
 	var moves: Array = sess.get("moves", [])
 	var applied := 0
@@ -59,8 +62,20 @@ static func moves_text(view: ProtoSliceView) -> String:
 	var s := view.state
 	var cfg := view.cfg
 	var out: Array = []
-	out.append("Seed %d, turn %d, HP %d/%d, energy %d, hand: %s." % [s.seed, s.turn, s.hp, cfg.start_hp, s.energy,
+	out.append("Seed %d, %s, turn %d, HP %d/%d, energy %d, hand: %s." % [s.seed, "fight 1" if view.fight != "hard"
+			else "fight 2, deck %s" % view.deck, s.turn, s.hp, cfg.start_hp, s.energy,
 			", ".join(s.hand) if not s.hand.is_empty() else "(empty)"])
+	match cfg.consistency:
+		"swap":
+			out.append("Swap (discard a card, draw one; %s): %s." % ["free" if cfg.swap_cost == 0 else "%d energy" %
+					cfg.swap_cost, "used this turn" if cfg.swaps_per_turn > 0 and s.swaps >= cfg.swaps_per_turn
+					else "open"])
+		"redraw":
+			out.append("Redraw (the whole hand, %d a fight): %d left." % [cfg.redraws_per_fight,
+					maxi(cfg.redraws_per_fight - s.redraws, 0)])
+		"keep":
+			var kept := ProtoSliceRules.kept_cards(s)
+			out.append("Kept for next turn: %s." % (", ".join(kept) if not kept.is_empty() else "none"))
 	out.append("Sectors are numbered 0-%d clockwise from the top. Socket n of the tower faces sector n (the tower never turns):" % (cfg.sectors - 1))
 	var socks: Array = []
 	for i in cfg.sectors:
@@ -94,7 +109,7 @@ static func moves_text(view: ProtoSliceView) -> String:
 	out.append("Moves (command: move <id>):")
 	for m in ProtoSliceMoves.read(view).moves:
 		var id := String(m.id)
-		if id in ["undo", "restart", "new_seed", "switch_fight"]:
+		if id in ["undo", "restart", "new_seed", "switch_fight", "switch_deck"]:
 			continue
 		var line := "%s  %s" % [id, String(m.name)]
 		if String(m.get("preview", "")) != "":
@@ -125,13 +140,16 @@ static func events_text(ev: Array) -> Array:
 			"push":
 				out.append("REPEL at socket %d pushes drone %s back to OUTER." % [int(e.socket), who])
 			"fire":
-				out.append("GUN at socket %d shoots drone %s (%s) for %d: drone %s %s." % [int(e.socket), who,
+				out.append("%s at socket %d shoots drone %s (%s) for %d: drone %s %s." % [String(e.get("kind",
+						"gun")).to_upper(), int(e.socket), who,
 						"INNER" if int(e.ring) == ProtoSliceState.INNER else "OUTER", int(e.damage), who,
 						"is destroyed" if bool(e.kill) else "survives"])
 			"hit":
 				var after := " %s stays on INNER." % who if bool(e.stays) else " %s is spent." % who
 				if String(e.kind) == "":
 					out.append("drone %s hits empty socket %d: you lose %d HP;%s" % [who, int(e.socket), int(e.cost), after])
+				elif bool(e.get("absorbed", false)):
+					out.append("drone %s hits DECOY at socket %d: the DECOY absorbs it;%s" % [who, int(e.socket), after])
 				else:
 					var k := String(e.kind).to_upper()
 					var left := maxi(int(e.slice_hp) - int(e.damage), 0)

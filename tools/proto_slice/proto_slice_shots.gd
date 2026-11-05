@@ -62,6 +62,17 @@ static func capture(view: ProtoSliceView, dir: String) -> void:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		view.get_viewport().get_texture().get_image().save_png(dir + "/hover_%s.png" % kind)
+	# PROTO2g: a card dragged onto the swap spot (the spot lit), when the fight has the swap.
+	if cfg.consistency != "":
+		var ss := ProtoSliceRules.fight_from_seed(cfg, FIRST_SEED + 2)
+		view.state = ss
+		view.selected = 0
+		view._hover_pos = ProtoSliceView.CONS_RECT.get_center()
+		view._refresh()
+		await view.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		view.get_viewport().get_texture().get_image().save_png(dir + "/hover_swap.png")
 	view.get_tree().quit(0)
 
 
@@ -76,10 +87,16 @@ static func board(cfg: ProtoSliceConfig, i: int) -> ProtoSliceState:
 			ProtoSliceRules.end_turn(s, cfg)
 		if s.outcome != "":
 			continue
+		# PROTO2g: on every other board the swap is made first (the spot's dot goes hollow).
+		if cfg.consistency == "swap" and i % 2 == 0 and not s.hand.is_empty():
+			ProtoSliceRules.swap(s, cfg, rng.randi_range(0, s.hand.size() - 1))
 		if _has_buffs(cfg):
 			_buff_turn(s, cfg, rng, i)
 		else:
 			_random_cards(s, cfg, rng, i % 3)
+		# PROTO2g: on every third board a DECOY stands in front of an INNER drone (put in hand for the shot).
+		if cfg.decoy_absorbs_all and i % 3 == 1:
+			_decoy(s, cfg)
 		return s
 	return ProtoSliceRules.fight_from_seed(cfg, FIRST_SEED + i)
 
@@ -133,6 +150,17 @@ static func _buff_turn(s: ProtoSliceState, cfg: ProtoSliceConfig, rng: RandomNum
 			return
 		var p: Dictionary = ps[rng.randi_range(0, ps.size() - 1)]
 		ProtoSliceRules.install(s, cfg, int(p.hand_index), int(p.socket))
+
+
+## PROTO2g: a DECOY installed in front of the first INNER drone not facing a slice (the card is put in hand for the
+## shot, free of energy).
+static func _decoy(s: ProtoSliceState, cfg: ProtoSliceConfig) -> void:
+	for e in s.enemies:
+		if int(e.ring) == ProtoSliceState.INNER and String(s.sockets[int(e.sector)].kind) == "":
+			s.hand.append("decoy")
+			s.energy += cfg.cost_of("decoy")
+			ProtoSliceRules.install(s, cfg, s.hand.size() - 1, int(e.sector))
+			return
 
 
 ## Puts a card `kind` in the hand (swapped with the deck's first copy) when the hand has none.
@@ -207,6 +235,7 @@ static func truth(s: ProtoSliceState, cfg: ProtoSliceConfig) -> Dictionary:
 		"sector_note": "sector 0 is at the top, numbers run clockwise; socket n faces sector n",
 		"sockets": sockets, "drones": drones, "hand": s.hand, "energy": s.energy, "buffs": buffs,
 		"actions_this_turn": s.undo_stack.size(),
+		"swaps_used": s.swaps, "swaps_per_turn": cfg.swaps_per_turn, "consistency": cfg.consistency,
 		"guns": guns, "hits": hits, "ghosts": ghosts, "expiring_sockets": expires, "pushed_drones": pushed, "mirrors": mirrors,
 		"incoming_next_wave": ProtoSliceRules.incoming(s),
 		"next_kill_drones": _sorted_keys(ProtoSliceRules.next_kills(s, cfg)),

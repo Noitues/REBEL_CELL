@@ -79,6 +79,25 @@ func test_a_move_that_does_not_apply_stops_the_replay_and_the_listing_names_real
 	assert_eq(FileAccess.get_file_as_string(DIR + "/log.txt"), "", "no log without an END TURN")
 
 
+## PROTO2g: a session may name fight 2's deck; the swap move is listed and replays like the rules.
+func test_a_deck_session_with_a_swap_replays_as_the_rules_say() -> void:
+	var cfg := ProtoSliceConfig.load_fight(ProtoSliceConfig.deck_fight("shields"))
+	var s := ProtoSliceRules.fight_from_seed(cfg, SEED)
+	var kind: String = s.hand[0]
+	ProtoSliceRules.swap(s, cfg, 0)
+	ProtoSliceRules.end_turn(s, cfg)
+	var f := FileAccess.open(DIR + "/session.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"seed": SEED, "fight": "hard", "deck": "shields", "moves": ["swap_" + kind, "end_turn"]}))
+	f.close()
+	var res := ProtoSlicePlay.replay(view, DIR)
+	assert_eq(String(res.error), "")
+	assert_eq(view.deck, "shields")
+	assert_eq(view.state.signature(), s.signature(), "same state as ProtoSliceRules")
+	var listing := FileAccess.get_file_as_string(DIR + "/moves.txt")
+	assert_string_contains(listing, "deck shields")
+	assert_string_contains(listing, "swap_%s  Swap" % String(view.state.hand[0]))
+
+
 func test_move_ids_name_the_card_and_the_socket_and_do_not_shift_after_a_play() -> void:
 	var s := ProtoSliceRules.fight_from_seed(view.cfg, SEED)
 	s.hand = ["gun", "shield", "gun"]

@@ -138,6 +138,102 @@ func test_the_fight_button_switches_the_fight_on_the_same_seed() -> void:
 	assert_eq(view.fight, "hard")
 
 
+## PROTO2g: the deck button cycles fight 2's decks on the same seed; on fight 1 it goes to fight 2; the move does the same.
+func test_the_deck_button_cycles_fight_2s_decks_on_the_same_seed() -> void:
+	var seed := view.seed
+	assert_eq(view.fight, "easy")
+	_click(ProtoSliceView.DECKPICK_RECT.get_center())
+	assert_eq(view.fight, "hard", "on fight 1 the deck button goes to fight 2")
+	assert_eq(view.deck, "main")
+	var order := ProtoSliceConfig.DECK_ORDER
+	for k in order.size():
+		_click(ProtoSliceView.DECKPICK_RECT.get_center())
+		var want: String = order[(k + 1) % order.size()]
+		assert_eq(view.deck, want)
+		assert_eq(view.cfg, ProtoSliceConfig.load_fight(ProtoSliceConfig.deck_fight(want)))
+		assert_eq(view.state.signature(), ProtoSliceRules.fight_from_seed(view.cfg, seed).signature(),
+				"%s starts fresh on the same seed" % want)
+		assert_eq(view.state.hp, view.cfg.start_hp, "%s has its own HP" % want)
+	assert_eq(ProtoSliceMoves.act(view, "switch_deck"), "")
+	assert_eq(view.deck, "guns", "the move does the same")
+	view.set_fight("hard_tempo")
+	assert_eq([view.fight, view.deck], ["hard", "tempo"], "an old fight name picks its deck")
+
+
+## PROTO2g: the consistency move by every input: drag a card onto the spot, pick a card then click the spot, pick then
+## S, and the move id; each does what the rules do on a copy. Every card of a hand, in each mode.
+func test_the_consistency_move_by_drag_click_key_and_move() -> void:
+	view.set_fight("hard")
+	for mode in ["swap", "keep", "redraw"]:
+		var c: ProtoSliceConfig = ProtoSliceConfig.load_fight("hard").duplicate(true)
+		c.consistency = mode
+		view.cfg = c
+		view.start(view.seed)
+		cfg = view.cfg
+		var tries := 0
+		var ok := 0
+		for way in ["drag", "click", "key", "move"]:
+			for i in BUFF_HAND.size():
+				if mode == "redraw" and i > 0:
+					break
+				_set_board(BUFF_HAND)
+				var want := view.state.copy(false)
+				if mode == "redraw":
+					ProtoSliceRules.redraw(want, cfg)
+				elif mode == "swap":
+					ProtoSliceRules.swap(want, cfg, i)
+				else:
+					ProtoSliceRules.toggle_keep(want, cfg, i)
+				var spot := ProtoSliceView.CONS_RECT.get_center()
+				match way:
+					"drag":
+						if mode == "redraw":
+							_click(spot)
+						else:
+							var from := view.card_rect(i).get_center()
+							_move(from, false)
+							_button(from, true)
+							for k in range(1, CARD_DRAG_STEPS + 1):
+								_move(from.lerp(spot, float(k) / CARD_DRAG_STEPS), true)
+							_button(spot, false)
+					"click":
+						if mode != "redraw":
+							_click(view.card_rect(i).get_center())
+						_click(spot)
+					"key":
+						if mode != "redraw":
+							_key((KEY_1 + i) as Key)
+						_key(KEY_S)
+					"move":
+						var id := "redraw" if mode == "redraw" else "%s_%s" % [mode, BUFF_HAND[i]]
+						assert_eq(ProtoSliceMoves.act(view, id), "", id)
+				tries += 1
+				var vs := view.state.copy(false)
+				vs.undo_stack = []
+				want.undo_stack = []
+				if vs.signature() == want.signature() and view.selected == -1:
+					ok += 1
+				else:
+					gut.p("%s by %s on card %d did not apply" % [mode, way, i])
+		assert_eq(ok, tries, "%s: every input makes the move (%d / %d)" % [mode, ok, tries])
+
+
+func test_an_unaffordable_card_can_still_be_picked_and_swapped() -> void:
+	view.set_fight("hard")
+	view.start(view.seed)
+	cfg = view.cfg
+	_set_board(["sweep", "gun", "shield"])
+	view.state.energy = 1
+	_click(view.card_rect(0).get_center())
+	assert_eq(view.selected, 0, "SWEEP (2 energy) is picked to swap it")
+	var before := view.state.copy(false)
+	_click(view.socket_pos(2))
+	assert_eq(view.state.signature(), before.signature(), "it still can't be installed")
+	assert_eq(view.selected, 0, "and stays picked")
+	_key(KEY_S)
+	assert_eq(view.state.discard.back(), "sweep", "S swaps it")
+
+
 func _click_every_card_then_every_socket(hand: Array) -> void:
 	var tries := 0
 	var ok := 0
