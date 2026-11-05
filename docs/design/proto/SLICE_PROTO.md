@@ -13,7 +13,7 @@ A separate prototype from P1 (`tools/proto_combat`, `COMBAT_PROTO.md`); the desi
 has **four decks** (PROTO2g, designer: "make each themed deck an option to choose"), the same enemies with another
 deck and its own HP: `main` (`fight_hard.tres`), `guns`, `shields`, `tempo` (`fight_hard_guns.tres`, ...). The
 **Fight** button under the seed switches fight 1 / fight 2; the **Deck** button under it cycles fight 2's decks and
-shows the deck's HP ("Deck: guns, 50 HP"; on fight 1 it goes to fight 2), both on the same seed. The solver log is
+shows the deck's HP ("Deck: guns, 30 HP"; on fight 1 it goes to fight 2), both on the same seed. The solver log is
 `SLICE_PROTO_TUNING.md`. **Fight 1** is the **first, easy fight for a new operator**: a beginner wins it comfortably,
 good play visibly loses less. **Fight 2** (below) is the harder one, where most turns are a trade.
 
@@ -127,7 +127,7 @@ Fight 1 keeps its enemies, hand 4, energy 2 and 72 HP, and adds **one HARDEN (0 
 (9 cards): the simplest buff to read (no pick, a green ring, +1 HP on every slice this END TURN), so a new operator meets
 the pattern early. Numbers in SLICE_PROTO_TUNING.md PROTO2f.
 
-## Fight 2 (PROTO2e, PROTO2f; `fight_hard.tres`): lifetime 1, buff cards, the whole pool
+## Fight 2 (PROTO2e, PROTO2f, PROTO2g; `fight_hard.tres` + the decks): lifetime 1, buff cards, the swap
 Fight 2 keeps PROTO2d's enemy side (waves of 5 on the 4 lanes, one lane doubled; a **heavy drone**, 3 HP on an armored
 hexagon, one per wave from wave 2) and changes the player side (DECISIONS.md PROTO2e, PROTO2f; SLICE_PROTO_TUNING.md):
 1. **Lifetime 1:** a slice works for the END TURN after it is placed, then goes (after the hits). Every slice shows the
@@ -140,7 +140,8 @@ hexagon, one per wave from wave 2) and changes the player side (DECISIONS.md PRO
    - **EXTEND** (1 energy; pick 3 adjacent sockets, half the tower): slices there get **+1 lifetime** (it stays: the
      slice stands one more turn). Yellow band; the added lifetime square has a white rim and the expiry mark goes.
    - **HARDEN** (**0 energy**, PROTO2f; no pick): **+1 HP to every slice** this END TURN (taken first by the hits, gone
-     after). Green ring all the way round; a green HP dot on each slice.
+     after; PROTO2g card words: "Hits take it first", so a slice EXTEND keeps still has its own HP next turn). Green ring
+     all the way round; a green HP dot on each slice.
    - **MIRROR** (1 energy; pick 1 socket): at END TURN a copy of the slice there stands in the opposite socket and works
      like it this END TURN (a copy holds no card). Light blue dashed arrow across the core; the copy is drawn faint.
    - **CHARGE** (0 energy, no pick): **+1 energy now**. It costs a draw, not energy: a hand slot turned into energy.
@@ -150,19 +151,28 @@ hexagon, one per wave from wave 2) and changes the player side (DECISIONS.md PRO
      damage** (designer 2026-11-04: as built) and is not hit by a drone it pushes.
    - **SWEEP** (**2 energy**, PROTO2f; 1 HP, pale yellow, two sideways barrels): shoots every drone in the **two sectors
      beside it** (not its own), INNER then OUTER, 1 each.
-4. **Hand floor** (PROTO2f, `min_slice_cards` 2): every turn's hand holds at least **2 slice cards** (a buff drawn when
-   the hand already holds 3 buffs goes to the discard and the next card is drawn). A DRAW's cards are not floored.
+4. **Swap** (PROTO2g, replaces PROTO2f's hand floor; `consistency` "swap"): once a turn, free, discard one card from hand
+   and draw one (the Swap spot above END TURN, or S; move `swap_<card>`). It can't be undone. The hand floor
+   (`min_slice_cards`) is 0 on every deck; the lever stays. Measured against a fight-wide redraw, keeping a card and a
+   1-energy cycle (SLICE_PROTO_TUNING.md PROTO2g): the swap cuts hand luck most and is used on about 0.7 of turns.
+5. **Opening hand** (PROTO2g, `opening_guns` 1): the first hand holds a GUN (every drone starts OUTER, where only a gun
+   does anything; a tester's all-SHIELD first hand had no useful play).
 - Several AMPs on one socket multiply; HARDEN is added before AMP doubles a blocker's HP. Buffs on empty sockets do
   nothing. AMP doubles a shot's damage (GUN, SWEEP) or a blocker's HP (SHIELD, REPEL, DECOY); never a shooter's HP.
-- **Deck 20:** 4 GUN, 4 SHIELD, 2 REPEL, 1 SWEEP, 2 AMP, 2 EXTEND, 2 HARDEN, 1 MIRROR, 2 CHARGE. **Hand 5, energy 3,
-  HP 45**; 8 waves, empty socket 5.
-- **Themed fight-2 decks** (PROTO2f; Fight button or `--fight=`; same enemies, rules and hand floor, their own deck and HP):
-  - `hard_guns` (17): 6 GUN, 3 SHIELD, 3 AMP, 3 MIRROR, 2 CHARGE; HP 43. Shoot first: AMP'd and mirrored guns.
-  - `hard_shields` (17): 6 SHIELD, 3 GUN, 3 HARDEN, 3 EXTEND, 1 CHARGE, 1 REPEL; HP 48. Block and hold.
-  - `hard_tempo` (17): 4 REPEL, 3 SWEEP, 3 GUN, 3 SHIELD, 2 CHARGE, 2 EXTEND; HP 33. Push drones back, sweep the
+- **Decks** (PROTO2g: the Deck button / `--deck=`; same enemies and rules, each its own deck and HP; hand 5, energy 3,
+  8 waves, empty socket 5):
+  - `main` (20): 4 GUN, 4 SHIELD, 2 REPEL, 1 SWEEP, 2 AMP, 2 EXTEND, 2 HARDEN, 1 MIRROR, 2 CHARGE; **HP 32**.
+  - `guns` (17): 6 GUN, 3 SHIELD, 3 AMP, 3 MIRROR, 2 CHARGE; **HP 30**. Shoot first: AMP'd and mirrored guns.
+  - `shields` (17): 6 SHIELD, 3 GUN, 3 HARDEN, 3 EXTEND, 1 CHARGE, 1 REPEL; **HP 42**. Block and hold.
+  - `tempo` (17): 4 REPEL, 3 SWEEP, 3 GUN, 3 SHIELD, 2 CHARGE, 2 EXTEND; **HP 30**. Push drones back, sweep the
     lanes beside; longer fights.
-- In the pool, not in a shipped deck (config `deck_counts` puts them in a fight): **DECOY** (1 energy, 1 HP plug; was
-  free and always played) and **DRAW** (0 energy, draw 1; draw 2 for 1 energy was dilution).
+- In the pool, not in a shipped deck (config `deck_counts` puts them in a fight):
+  - **DECOY** (PROTO2g, 1 energy, `decoy_absorbs_all`): absorbs **every** hit on its socket this END TURN (no HP drops;
+    an infinity sign where the HP dots go and in the hit's box), then goes, whatever its lifetime (EXTEND does not keep
+    it). At 2 energy it is rarely played and dilutes the deck; at 1 it is live (0.88 of the times held) but changes the
+    loss little.
+  - **DRAW** (PROTO2g, 0 energy): draw 2 cards now (can't be undone). Dominant: played whenever held and a quarter off
+    the loss, so it is not shipped.
 ## Viability checks (run by Claude before the designer plays)
 1. **Solver** (`proto_slice_solver.gd`, 200 seeds, beam 6): see SLICE_PROTO_TUNING.md.
 2. **No-words read:** 24 boards with every word hidden, a fresh model says what each gun hits, what each hit does,

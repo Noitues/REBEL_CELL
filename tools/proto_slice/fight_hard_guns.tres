@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 sectors = 6
-start_hp = 43
+start_hp = 30
 hand_size = 5
 energy_per_turn = 3
 deck_counts = {

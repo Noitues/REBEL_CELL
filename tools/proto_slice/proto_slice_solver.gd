@@ -31,6 +31,8 @@ const KEEP_SAMPLES := 3
 ## GREEDY makes a swap only when it gains at least this much (HP, by its one-turn score), a redraw (once a fight) only
 ## when it gains this much.
 const SWAP_MARGIN := 0.3
+## KEEP: at most this many keep variants of one board stay in BEST's beam (the best by rank; keeps the beam bounded).
+const KEEP_VARIANTS := 2
 const REDRAW_MARGIN := 3.0
 ## Cached line sets and values are dropped past this many entries (memory bound).
 const CACHE_MAX := 4000
@@ -446,7 +448,9 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 		beam = []
 		var sigs: Dictionary = {}
 		# KEEP (PROTO2g): the keep variants of one line rank alike (the score does not read the hand), so beam slots count
-		# boards, and every keep variant of a board kept rides along (BEST sees the next hands at the next turn).
+		# boards, and up to KEEP_VARIANTS keep variants of a board ride along (BEST sees the next hands at the next turn).
+		# The beam MUST stay bounded (at most beam_w x KEEP_VARIANTS nodes): an uncapped variant count grew one seed's
+		# beam to 12 GB on 2026-11-04 (the run_solver watchdog killed it).
 		var bases: Dictionary = {}
 		for k in kids:
 			var ks: ProtoSliceState = k.state
@@ -456,8 +460,10 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 			var base := "%s|%d|%d" % [ks.board_key(), ks.hp, ks.turn] if cfg.consistency == "keep" else sig
 			if not bases.has(base) and bases.size() >= beam_w:
 				continue
+			if int(bases.get(base, 0)) >= KEEP_VARIANTS:
+				continue
 			sigs[sig] = true
-			bases[base] = true
+			bases[base] = int(bases.get(base, 0)) + 1
 			beam.append(k)
 	if finished.is_empty():
 		for k in beam:
