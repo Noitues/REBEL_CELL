@@ -11625,6 +11625,17 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO3c (2026-11-04 night, branch v2-proto-lanewheel): lane wheel P3, fight 2 at energy 1
+- **Change:** fight 2 energy 2 -> **1**, HP 20 -> **27** (same waves, deck, hand 4). 8 seeds beam 3: BEST loses 13.9
+  (sd 6.4), GREEDY 21.8 (sd 5.8), RANDOM 85.1; at HP 27 BEST wins 1.00, GREEDY 0.75, RANDOM 0. Hand 3 at energy 1 was
+  harder (BEST 16.1, GREEDY 23.6). Energy 2 lost 0.0 / 0.4 (PROTO3b), so the "GREEDY loses 3-8 of 20" band lies between
+  the two and no finer lever was measured; the closest config with a visible BEST gap was shipped, HP set from the losses.
+- **Skipped:** an enemy dealing 2 to a slice (the slice hit is a fixed 1 in the rules, not a config value).
+- **Open questions for the designer:** (1) at energy 1, PUSH and SHIFT are almost never played (0.01-0.08 of the times
+  held): one card a turn always goes to a slice. Cut them, make them free, or give abilities their own energy? (2) A
+  finer pressure lever between energy 1 and 2 (energy 2 every other turn, or slices taking 2 from toughs) if the fight
+  should be gentler than "GREEDY ends on 5 of 27 HP".
+
 ## PROTO3b (2026-11-04 night, branch v2-proto-lanewheel): lane wheel P3, both fights re-cut by solver
 - **Fight 1:** waves of 3 (after a first wave of 2), **energy 1** (one card a turn). 8 seeds beam 3: BEST loses 0.8,
   GREEDY 2.3, BLIND (columns 1-3 only) 14.6, RANDOM never wins (36.8). Adopted by the coordinator's call over the brief's

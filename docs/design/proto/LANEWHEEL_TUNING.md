@@ -73,6 +73,21 @@ Reading:
   refused at launch: it started while the previous batch's launcher still held its RUNNING marker (a sequencing slip,
   the marker cleared itself, nothing tripped). Per the solver rules no run followed.
 
+## Try 4: fight 2 at energy 1 (PROTO3c, 2026-11-04 22:49, 8 seeds, beam 3, w34 s2)
+
+| config | BEST lost (sd) | GREEDY lost (sd) | RANDOM lost | GREEDY play rate gun / shield / push / shift | dead hands | rot_share |
+|---|---|---|---|---|---|---|
+| **energy 1, hand 4 (shipped, HP 27)** | **13.9 (6.4)** | **21.8 (5.8)** | 85.1 | 0.32 / 0.47 / 0.02 / 0.02 | 0.01 | 0.44 |
+| energy 1, hand 3 | 16.1 (6.9) | 23.6 (5.1) | 89.6 | 0.43 / 0.58 / 0.04 / 0.03 | 0.03 | 0.48 |
+
+Losses per seed (energy 1, hand 4): BEST 18, 15, 3, 18, 12, 24, 15, 6; GREEDY 18, 21, 24, 21, 27, 15, 33, 15.
+Energy 2 lost 0.0 / 0.4 (Try 3); energy 1 swings to a real fight with an 8 HP gap between BEST and GREEDY. HP is out
+of the policies' reach, so it is set from the losses: at **HP 27** GREEDY wins 0.75 (6/8), BEST 1.00, RANDOM 0.00 (at 20
+GREEDY would win 0.38, BEST 0.88). GREEDY loses about 22 of its 27 HP (the "3-8 of 20" comfort band is not reachable
+between energy 1 and 2 without a finer lever). At energy 1, **PUSH and SHIFT are almost never played** (0.01-0.08):
+one card a turn always goes to a slice. Skipped: an enemy dealing 2 to a slice (not one config value; the slice hit is a
+fixed 1 in the rules). 8 seeds only.
+
 ## Fight 1 shipped (PROTO3b): waves of 3, energy 1
 The "waves all 3, energy 1" row of Try 1 (8 seeds, beam 3): BEST 0.8 (sd 1.3), GREEDY 2.3, BLIND 14.6, RANDOM 0.00
 (lost 36.8); the wheel turns on 0.42 of BEST's turns; non-trivial 0.75 (last 3 turns 0.42); GREEDY's pick equals BEST's

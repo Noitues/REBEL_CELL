@@ -6,9 +6,9 @@
 script = ExtResource("1_cfg")
 lanes = 6
 columns = 6
-start_hp = 20
+start_hp = 27
 hand_size = 4
-energy_per_turn = 2
+energy_per_turn = 1
 deck_counts = {
 "gun": 4,
 "push": 2,
