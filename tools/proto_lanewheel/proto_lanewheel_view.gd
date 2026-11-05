@@ -631,9 +631,13 @@ func _draw_shots(s: ProtoLaneWheelState, ev: Array) -> void:
 
 
 func _draw_hits(s: ProtoLaneWheelState, ev: Array) -> void:
+	# Several hits on one lane (a drifter met a walker): each box one step lower, so none hides another.
+	var per_lane: Dictionary = {}
 	for e in ev:
 		if String(e.type) != "hit":
 			continue
+		var k := int(per_lane.get(int(e.lane), 0))
+		per_lane[int(e.lane)] = k + 1
 		var en := s.enemy(int(e.enemy))
 		if en.is_empty():
 			continue
@@ -643,7 +647,7 @@ func _draw_hits(s: ProtoLaneWheelState, ev: Array) -> void:
 		var empty := String(e.kind) == ""
 		var col := C_HIT if empty else C_BLOCK
 		_arrow(from, to, col, 4.0)
-		var m := from.lerp(to, 0.45) + Vector2(0, 16)
+		var m := from.lerp(to, 0.45) + Vector2(0, 16 - 26 * k)
 		var box := Rect2(m - Vector2(18, 11), Vector2(36, 22))
 		draw_rect(box, col)
 		_num(m, "-%d" % (int(e.cost) if empty else 1), 15, C_BG if not empty else Color.WHITE, 36)

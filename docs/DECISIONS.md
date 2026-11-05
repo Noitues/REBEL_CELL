@@ -11625,6 +11625,34 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO3 (2026-11-04, branch v2-proto-lanewheel): lane wheel prototype P3, PvZ lanes with a turning wheel
+- **Why:** designer 2026-11-04: "take plants vs zombies approach and enable rotations ... player on left and enemy wave
+  incoming on right." A third prototype in `tools/proto_lanewheel` (P1 and P2 untouched). Rules sheet
+  `docs/design/proto/LANEWHEEL_PROTO.md`, solver log `LANEWHEEL_TUNING.md`.
+- **Calls made (simplest reading of the brief):** (1) a plain grid, 6 lanes x 6 columns, lanes wrap; enemies walk one
+  column per END TURN and the opening waves stand on columns 4-6 at the start, so the board is never empty and every
+  enemy is visible 6 END TURNs ahead. (2) END TURN order: guns fire, column-1 enemies hit, the rest step, the next wave
+  enters (a gun can kill an enemy on column 1 before it hits). (3) Any slice takes an arriving enemy's hit (GUN 1 HP,
+  SHIELD 2 HP), the enemy is spent either way (P2's consumed-drone rule, measured better there); an empty socket costs
+  the enemy's hit (3). (4) One slice per lane (the socket IS the lane), so a lane is a gun lane or a shield lane, never
+  both; rotation is how one pattern covers several lanes. (5) Wheel turn: net steps a turn, the first free, each further
+  one 1 energy, a step back refunds, at most half a turn; turning and cards commute (cards target lanes). (6) PUSH targets
+  a lane's front enemy (+1 column, capped at column 6); SHIFT targets a column (all its enemies one lane DOWN); a
+  whole-field SHIFT was not built: with wrapping lanes it equals turning our wheel the other way. (7) Enemy kinds: walker
+  2 HP; tough 3 HP; drifter moves one lane down each step (one rule each, all hit for 3). (8) No END TURN playback
+  animation (the board jumps to the result; the hover previews carry the "what if").
+- **Numbers:** fight 1 deck 4 GUN + 4 SHIELD, hand 3, energy 2, HP 20, 10 waves of 2-3 walkers: 8 seeds beam 3 BEST /
+  GREEDY / BLIND lose 0, RANDOM wins 0.88 (lost 13.1), the wheel turns on 0.66 of BEST's turns (both ways). Fight 2
+  (deck 4 GUN 3 SHIELD 2 PUSH 2 SHIFT, hand 4, energy 3, 12 waves of 3-5 with toughs and drifters) is a first guess,
+  NOT measured: the guarded solver launcher tripped on the first fight-2 run (exit -1 read at 414 s, 0.36 GB peak,
+  process still running; see LANEWHEEL_TUNING.md) and no run followed.
+- **Open questions for the designer:** (1) Fight 1 is easy (a careful player loses 0): fine for a first fight, or should
+  it bite (energy 1 made GREEDY lose 2.3 and a no-lookahead player 14.6)? (2) Slices persist, so the wheel fills by turn
+  3 and the turn becomes "where to point it": is that the rotation puzzle you want, or should slices wear out (P2's
+  lifetime lever) so cards stay a decision? (3) Keep PUSH / SHIFT, or a different incoming-side ability? (Not measured.)
+  (4) Free first turn step, then 1 energy: same price as P1.
+
+
 ## PROTO2g (2026-11-04, branch v2-proto-slice-g): slice prototype P2, fight 2 deck picker, DECOY / DRAW redo, a swap instead of the hand floor
 - **Why (designer):** "make each themed deck an option to choose so we can test each theme in fight 2. Make Decoy an
   absorb ALL damage a turn then disappear [...] If we want [DRAW], just make it a 0 cost draw 2 cards. I don't like the

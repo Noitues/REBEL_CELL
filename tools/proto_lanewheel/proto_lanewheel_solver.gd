@@ -276,7 +276,8 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 				var hist: Array = (b.hist as Array).duplicate()
 				hist.append({"state": s, "line": ls[k].line})
 				var lost := int(b.lost) + int(r.lost)
-				var c := {"state": after, "lost": lost, "hist": hist, "rank": lost + COAST_W * coast_loss(after)}
+				# resolve's score already holds the coast term: reuse it (one coast per line, not two).
+				var c := {"state": after, "lost": lost, "hist": hist, "rank": lost + float(r.score) - int(r.lost)}
 				if after.outcome != "":
 					done.append(c)
 				else:
@@ -295,7 +296,6 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 			beam.append(c)
 			if beam.size() >= beam_w:
 				break
-		# Done lines worse than the best finished one can be dropped (they only grow).
 	if done.is_empty():
 		capped_turns += 1
 		done = beam
