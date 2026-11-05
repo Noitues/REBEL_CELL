@@ -32,6 +32,24 @@ spinning 30-tick wheels; a campaign layer adds a City Grid map, Heat, and raid d
   `tests/test_manifest.json` with its tier (`test_suite_integrity.gd` checks it). Process:
   `docs/process/00_README.md` (CP-001 rulings, 2026-10-11).
 
+## Solver runs (memory guard; designer 2026-11-04, after two PC crashes)
+Parallel headless `*_solver.gd` runs exhausted the PC's memory (57 + 11 + 5 GB) and crashed it twice. For every
+session and every sub-agent:
+- Run solvers ONLY through the guarded launcher: `python tools/run_solver.py --log <file> -- --path <project> -s
+  res://tools/.../<x>_solver.gd -- <solver args>`, or a batch with `--jobs <file.json>` (or `run_solver.run_batch`
+  from Python). Never start `godot --headless -s ..._solver.gd` yourself, and never several at once by hand, from a
+  shell loop, `&`, or your own Popen pool.
+- Limits (the launcher's defaults; never raise them without the designer): at most 4 solver processes at once; a run
+  above 12 GB is killed; no new run while solver memory would pass 32 GB in total or the system has under 16 GB free.
+- Before a batch, check for solver processes already running (the launcher refuses while any it did not start are
+  live): do not start a second batch beside another session's.
+- If a run hits the watchdog or a limit, or the launcher refuses: STOP and report it with the numbers. No retry, no
+  relaunch, no raised limits, no `--clear-trip` until the cause is found. Never relaunch a batch after a crash or reboot
+  without asking.
+- A new solver keeps its caches bounded by what they hold (states), not by entry count; measure one run's peak under
+  the launcher (it prints each run's peak; proto_slice's `--memstats=1` prints cache sizes) before any batch, and give
+  jobs an `expect_gb`. proto_slice after the fix: under 2 GB per run up to beam 6, any seed count.
+
 ## Non-negotiable rules
 1. **Deterministic core.** Game rules live in pure `RefCounted` classes under
    `scripts/core/` with no Node or scene dependencies. Same seed + inputs = same result.
