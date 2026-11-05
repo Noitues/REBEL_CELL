@@ -327,3 +327,12 @@ func test_playing_a_kept_card_drops_its_mark() -> void:
 	ProtoHybridRules.toggle_keep(s, cfg, 0)
 	_play(s, cfg, "gun", 0)
 	assert_eq(s.keep, [])
+
+
+func test_repel_does_nothing_to_an_enemy_on_the_last_column() -> void:
+	var s := _bare(hard, ["repel"], 3)
+	_enemy(s, 0, 2, hard.columns, 2)
+	_play(s, hard, "repel", 2)
+	var ev := ProtoHybridRules.end_turn(s, hard)
+	assert_eq(_of(ev, "push").size(), 0, "no push drawn")
+	assert_eq(int(s.enemy(0).col), hard.columns - 1, "it steps in as usual")

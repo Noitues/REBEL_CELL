@@ -503,7 +503,7 @@ static func hp_lost_now(s: ProtoHybridState, cfg: ProtoHybridConfig) -> int:
 ## {type:"mirror", from, lane, kind} (a MIRROR's copy stands in the opposite lane this END TURN),
 ## {type:"buff", lane, kind, amp, bonus, extend, damage} (what this turn's buffs do to a slice),
 ## {type:"fire", lane (the shooter's), at_lane, enemy, col, damage, kill, kind} (each GUN / SWEEP shot, top lane first),
-## {type:"push", lane, enemy, from_col, to_col} (a REPEL sends its lane's front enemy back),
+## {type:"push", lane, enemy, from_col, to_col} (a REPEL sends its lane's front enemy back; none on the last column),
 ## {type:"hit", enemy, lane, kind ("" = empty socket), slice_hp (before, with this END TURN's buff HP), damage,
 ## destroyed, absorbed, cost} (each enemy on column 1, by id: it reaches the wheel and is spent),
 ## {type:"expire", lane, kind} (a slice whose lifetime ran out, a DECOY, a copy: after the hits),
@@ -558,7 +558,8 @@ static func end_turn(s: ProtoHybridState, cfg: ProtoHybridConfig) -> Array:
 		if String(s.sockets[l].kind) != "repel":
 			continue
 		var e := front_enemy(s, l)
-		if e.is_empty():
+		# An enemy on the last column can't go further back: nothing to push.
+		if e.is_empty() or int(e.col) >= cfg.columns:
 			continue
 		var fc := int(e.col)
 		e.col = mini(fc + cfg.repel_columns, cfg.columns)

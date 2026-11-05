@@ -133,8 +133,12 @@ func _override(kv: String) -> void:
 func lines(s: ProtoHybridState) -> Dictionary:
 	var out: Dictionary = {}
 	var seen: Dictionary = {}
+	# Smallest wheel turns first: an end board reached with no turn (or a smaller one) is credited to it, so a turn of an
+	# empty or symmetric wheel never counts as a wheel turn.
 	var half := cfg.lanes / 2
-	for r in range(-half + 1, half + 1):
+	var rots: Array = range(-half + 1, half + 1)
+	rots.sort_custom(func(x, y): return absi(x) < absi(y) or (absi(x) == absi(y) and x < y))
+	for r in rots:
 		var c := s.copy(false)
 		var ok := true
 		for i in absi(r):

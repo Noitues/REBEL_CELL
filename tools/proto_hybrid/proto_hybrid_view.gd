@@ -519,7 +519,7 @@ func _draw_rows(sh: Dictionary, s: ProtoHybridState) -> void:
 		var y := row_y(l)
 		draw_rect(Rect2(WHEEL_X, y, nx + NEXT_W - WHEEL_X, ROW_H), C_ROW_A if l % 2 == 0 else C_ROW_B)
 		# The lane's own number, fixed (the wheel's socket numbers turn with it).
-		_num(Vector2(GRID_X - 12, y + ROW_H * 0.5), str(l), 13, C_DIM, 20)
+		_num(Vector2(GRID_X - 12, y + 12), str(l), 12, C_DIM, 20)
 	for c in range(cfg.columns + 1):
 		var x := GRID_X + c * COL_W
 		draw_line(Vector2(x, ROW_TOP), Vector2(x, ROW_TOP + ROW_H * cfg.lanes), C_LINE, 1.0)
@@ -660,7 +660,7 @@ static func slice_color(kind: String) -> Color:
 	return {"gun": C_GUN, "shield": C_SHIELD, "sweep": C_SWEEP, "repel": C_REPEL, "decoy": C_DECOY}.get(kind, C_DIM)
 
 
-func _slice_art(kind: String, r: Rect2, alpha: float) -> void:
+func _slice_art(kind: String, r: Rect2, alpha: float, label: bool = true) -> void:
 	var c := r.get_center() + Vector2(-4, -4)
 	var col := slice_color(kind)
 	col.a = alpha
@@ -683,6 +683,8 @@ func _slice_art(kind: String, r: Rect2, alpha: float) -> void:
 			var pts := PackedVector2Array([c + Vector2(0, -24), c + Vector2(22, 0), c + Vector2(0, 24),
 					c + Vector2(-22, 0)])
 			draw_colored_polygon(pts, col)
+	if not label:
+		return
 	var tc := Color(0, 0, 0, 0.85 * alpha)
 	_text(Vector2(r.position.x + 2, r.position.y + 12), kind.to_upper(), 10, tc)
 
@@ -898,7 +900,7 @@ func _draw_hand() -> void:
 					draw_rect(Rect2(c - Vector2(14, 18), Vector2(22, 30)), C_TEXT)
 					draw_rect(Rect2(c - Vector2(6, 12), Vector2(22, 30)), C_TEXT.darkened(0.3))
 		else:
-			_slice_art(kind, art, 1.0)
+			_slice_art(kind, art, 1.0, false)
 			if kind == "decoy":
 				_infinity(Vector2(art.position.x + 8, art.end.y + 6), Color.WHITE)
 			else:
