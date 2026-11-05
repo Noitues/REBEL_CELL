@@ -11,7 +11,11 @@ The designer's feel is the only gate.
    engine; ideas as presets: P1 fixed tower, P2 slice (approximation), P3 lane wheel, P4 hybrid, NEW Salvage
    (kills pay energy, gun momentum, enemies start closer), NEW Twin rings (gun ring and shield ring turn apart).
    Designer plays, picks a direction, and names what feels wrong; iterate same day.
-2. **Raid lab**: same approach, flat map with icons, the raid as a few clear choices.
+2. **Raid lab** (`tools/proto_web/raid_lab.html`): same approach, flat map with icons, the raid as a few clear choices.
+   One city-graph engine (our Sites vs corp Sites, typed D / N / E lines, GUARD / SHIFT / JAM placed by click, exact
+   forecast per sealed-line case); ideas as presets: v2 Tide (simplified), All visible (pure triage), NEW Siege
+   (lines walk one Site per turn, spread, repairs), NEW Funnel (one wall that stops every line of its type, bends herd
+   lines onto it).
 3. **Lightweight full game**: stitched in the browser: city map, a run of fights, Heat, raid on our HQ, rewards,
    the next run; a 15-20 minute loop, placeholder shapes.
 4. **Godot port** of the settled design only; art and content after that.
