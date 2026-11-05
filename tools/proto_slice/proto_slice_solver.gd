@@ -34,6 +34,12 @@ const SWAP_MARGIN := 0.3
 const REDRAW_MARGIN := 3.0
 ## Cached line sets and values are dropped past this many entries (memory bound).
 const CACHE_MAX := 4000
+## The real memory bound: every cache is dropped once the line and resolve caches hold this many states between them
+## (each cached state is a full ProtoSliceState). Counting entries alone let one line set hold hundreds of states, and
+## a swap run's GREEDY held 52 724 states (5.8 GB) inside one seed (2026-11-04 crashes). --max-held=N overrides.
+const MAX_HELD_STATES := 20000
+var max_held := MAX_HELD_STATES
+var _held := 0
 
 var cfg: ProtoSliceConfig
 var first_seed: int = 0
@@ -44,6 +50,33 @@ var _value_cache: Dictionary = {}
 var greedy_cons_uses := 0
 var greedy_cons_turns := 0
 var _sample_rng := RandomNumberGenerator.new()
+## --memstats: print one MEM line per BEST turn and per seed (memory probe).
+var memstats := false
+
+
+## One MEM line: Godot's static memory (MB) and what the caches hold (entries; states held by the line cache).
+func _mem(tag: String) -> void:
+	if not memstats:
+		return
+	var held := 0
+	for v in _lines_cache.values():
+		held += (v as Dictionary).size()
+	print("MEM %s static_mb=%d lines=%d lines_states=%d resolve=%d value=%d" % [tag,
+			OS.get_static_memory_usage() / 1048576, _lines_cache.size(), held, _resolve_cache.size(), _value_cache.size()])
+
+
+## Counts `n` more cached states; past max_held every cache is dropped (memoization only: results are unchanged).
+func _hold(n: int) -> void:
+	_held += n
+	if _held > max_held:
+		_clear_caches()
+
+
+func _clear_caches() -> void:
+	_lines_cache.clear()
+	_value_cache.clear()
+	_resolve_cache.clear()
+	_held = 0
 
 
 func _init() -> void:
@@ -55,6 +88,8 @@ func _init() -> void:
 	for kv in args.get("set", []):
 		_override(String(kv))
 	first_seed = int(args.get("first", "0"))
+	memstats = args.has("memstats")
+	max_held = int(args.get("max-held", str(MAX_HELD_STATES)))
 	var seeds := int(args.get("seeds", "200"))
 	var beam := int(args.get("beam", "6"))
 	var out_path := String(args.get("out", ""))
@@ -131,7 +166,7 @@ func _override(kv: String) -> void:
 ## redraw: the solver makes them first; BEST sees what they draw, a ceiling) and, for KEEP, end with a keep mark on any
 ## card left in hand.
 func lines(s: ProtoSliceState, cons: bool = false) -> Dictionary:
-	var ck := "%s|%s" % [s.signature(), cons]
+	var ck := "%s|%s" % [s.solver_key(), cons]
 	if _lines_cache.has(ck):
 		return _lines_cache[ck]
 	var out: Dictionary = {}
@@ -154,8 +189,9 @@ func lines(s: ProtoSliceState, cons: bool = false) -> Dictionary:
 				l.append({"cons": "keep", "kind": String(m.kind), "socket": -1})
 				out["%s|keep:%s" % [bk, m.kind]] = {"state": c, "line": l}
 	if _lines_cache.size() > CACHE_MAX:
-		_lines_cache.clear()
+		_clear_caches()
 	_lines_cache[ck] = out
+	_hold(out.size())
 	return out
 
 
@@ -269,15 +305,16 @@ func threat(s: ProtoSliceState) -> float:
 
 ## {lost, after, alive, ev} of resolving `s` (a line's end state) on a copy (cached by signature; read-only results).
 func resolve(s: ProtoSliceState) -> Dictionary:
-	var sig := s.signature()
+	var sig := s.solver_key()
 	if _resolve_cache.has(sig):
 		return _resolve_cache[sig]
 	var c := s.copy(false)
 	var ev := ProtoSliceRules.end_turn(c, cfg)
 	var r := {"lost": int(ev.back().hp_lost), "after": c, "ev": ev}
 	if _resolve_cache.size() > CACHE_MAX * 8:
-		_resolve_cache.clear()
+		_clear_caches()
 	_resolve_cache[sig] = r
+	_hold(1)
 	return r
 
 
@@ -286,7 +323,7 @@ var _resolve_cache: Dictionary = {}
 
 ## GREEDY's one-turn score of the best line from `s` (HP lost now plus the threat left; no consistency move).
 func value(s: ProtoSliceState) -> float:
-	var sig := s.signature()
+	var sig := s.solver_key()
 	if _value_cache.has(sig):
 		return _value_cache[sig]
 	var best := INF
@@ -402,6 +439,7 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 					finished.append(kid)
 				else:
 					kids.append(kid)
+		_mem("best seed=%d turn=%d beam=%d kids=%d" % [seed, t, beam.size(), kids.size()])
 		if kids.is_empty():
 			break
 		kids.sort_custom(func(a, b): return _rank(a) < _rank(b))
@@ -412,7 +450,7 @@ func play_best(seed: int, beam_w: int) -> Dictionary:
 		var bases: Dictionary = {}
 		for k in kids:
 			var ks: ProtoSliceState = k.state
-			var sig: String = ks.signature()
+			var sig: String = ks.solver_key()
 			if sigs.has(sig):
 				continue
 			var base := "%s|%d|%d" % [ks.board_key(), ks.hp, ks.turn] if cfg.consistency == "keep" else sig
@@ -614,10 +652,10 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	greedy_cons_turns = 0
 	for i in seeds:
 		var seed := 1000 + first_seed + i
-		_lines_cache.clear()
-		_value_cache.clear()
-		_resolve_cache.clear()
+		_clear_caches()
+		_mem("seed_start seed=%d" % seed)
 		var gr := play_policy(seed, greedy_turn)
+		_mem("greedy_done seed=%d" % seed)
 		greedy_tot += int(gr.hp_lost)
 		greedy_wins += int(bool(gr.won) and int(gr.hp_lost) < real_hp)
 		greedy_lost.append(int(gr.hp_lost))

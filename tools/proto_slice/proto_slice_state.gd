@@ -57,8 +57,10 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 	c.draw_pile = draw_pile.duplicate()
 	c.discard = discard.duplicate()
 	c.turn = turn
-	c.waves = waves.duplicate(true)
-	c.lanes = lanes.duplicate(true)
+	# Waves and lanes are rolled once at the fight's start and never changed after (only replaced whole), so copies
+	# share them: a deep copy of every wave per state was most of the solver's memory (2026-11-04 crashes).
+	c.waves = waves
+	c.lanes = lanes
 	c.next_wave = next_wave
 	c.rng_state = rng_state
 	c.outcome = outcome
@@ -75,6 +77,13 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 ## Every field except the undo stack, as one canonical string (equal strings = equal states).
 func signature() -> String:
 	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, hand, draw_pile, discard, turn, waves,
+			next_wave, rng_state, outcome, swaps, redraws, keep]), hp]
+
+
+## signature() without the waves (they follow from the seed and the config): the solver's cache key, where the config is
+## fixed for the run. A much shorter string than signature().
+func solver_key() -> String:
+	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, hand, draw_pile, discard, turn,
 			next_wave, rng_state, outcome, swaps, redraws, keep]), hp]
 
 
