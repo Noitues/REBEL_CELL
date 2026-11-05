@@ -36,8 +36,10 @@ drone it still breaks. A SHIELD plugs this turn's hit. Each turn: plug the hits 
   the hit's "-1" box says a hit lands; the tooltip gives "SHIELD 2->1"). An installed slice stays
   until it is destroyed or replaced. On a card the same white dots sit on the slice picture, labeled HP; the yellow
   circle is the energy cost.
-- **Enemies:** one kind, the **Drone**: 2 HP, a letter (A, B, C...) for the whole fight. Drones walk straight in (they
-  never change sector).
+- **Enemies:** one kind, the **Drone**: 2 HP (the number in its body), a name for the whole fight (A..Z, then A2, B2...;
+  PROTO2g: unique, the letters used to repeat). Drones walk straight in (they never change sector). A drone a REPEL
+  pushed back at the last END TURN wears a purple ring and an outward chevron until it steps in again (PROTO2g tester:
+  a pushed drone looked gone).
 - **Lanes:** each wave uses 4 of the 6 sectors; the next wave keeps 3 of them and opens 1 new one. The next wave's
   sectors are the bright markers on the board's edge.
 - **HP:** 72 (an empty socket costs 5). At 0 the fight is lost. Survive every wave to win.
@@ -85,7 +87,12 @@ replays the same fight, **New seed** draws another.
 ## Input
 - Install: click a card, then click a socket (or drag the card onto the socket). Right click or Esc cancels; a click on
   nothing cancels too.
-- Keyboard: 1-5 pick a card (fight 2 holds 5), Space ends the turn (and skips the playback), Z undoes, R restarts.
+- Keyboard: 1-5 pick a card (fight 2 holds 5), Space ends the turn (and skips the playback), Z undoes, R restarts,
+  S makes the fight's consistency move (fight 2: swap the picked card).
+- **Swap** (fight 2, PROTO2g): drag a card onto the **Swap** spot above END TURN (two arrows in a circle), or pick a card
+  and click the spot, or pick it and press S: it is discarded and the next card is drawn. Free, once a turn; the spot's
+  dot is filled while the swap is open and hollow once used. A card you can't afford can still be picked to swap it.
+  A draw can't be undone: Undo stops at a swap (and at a DRAW card), the cards played before it stay played.
 - A buff card with an area (AMP, EXTEND, MIRROR): pick it, then hover a socket: the area that **starts there** (clockwise) is
   outlined and the board shows the END TURN with it; click (or drop) to play it there. HARDEN, CHARGE and DRAW have no pick:
   click any socket or the core.
@@ -93,7 +100,8 @@ replays the same fight, **New seed** draws another.
 ## Play harness for tester agents
 `python tools/proto_slice/proto_slice_play.py <session_dir> new --seed N | move <id> | undo | restart | show`. Move ids
 name the card and the socket, not the hand position: `gun_socket2`, `shield_socket0`, `end_turn`; a buff names the
-socket its area starts at (`amp_socket5` = sockets 5 and 0) or only its kind when it has no pick (`harden`, `charge`). Each call replays the
+socket its area starts at (`amp_socket5` = sockets 5 and 0) or only its kind when it has no pick (`harden`, `charge`);
+the swap is `swap_<card>` (`swap_amp`). `new --seed N --deck guns` plays fight 2 with that deck. Each call replays the
 session (seed + move list in `session.json`) in a quiet windowed Godot (about 12 s) and writes `board.png` (1280x720,
 normal words), `moves.txt` (state, sockets, drones, next wave and one line per legal move: id, words and the END TURN
 cost after it) and, after `move end_turn`, `log.txt` (one plain line per resolved step).
