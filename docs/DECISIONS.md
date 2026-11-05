@@ -11625,6 +11625,34 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO2g (2026-11-04, branch v2-proto-slice-g): slice prototype P2, fight 2 deck picker, DECOY / DRAW redo, a swap instead of the hand floor
+- **Why (designer):** "make each themed deck an option to choose so we can test each theme in fight 2. Make Decoy an
+  absorb ALL damage a turn then disappear [...] If we want [DRAW], just make it a 0 cost draw 2 cards. I don't like the
+  enforcement of at least 2 slice cards per turn. Is there another approach [...] Maybe a single card mulligan".
+  Two testers on e7c058ff fight 2 (fA, fB) lost 3 of 6 fights at 45 HP on lethal dead hands; both found 45 HP too tight.
+- **Deck picker:** fight 2 has four decks (main, guns, shields, tempo), a Deck button beside the Fight button (cycles,
+  shows the deck's HP), `--deck=` in the view, the play harness and the solver; `--fight=hard_guns` etc. stay as aliases.
+  Each deck keeps its own HP (they differ in how hard they are: one shared HP would make tempo trivial).
+- **DECOY** (`decoy_absorbs_all`): absorbs every hit on its socket this END TURN (no HP drops, an infinity mark), then
+  goes whatever its lifetime. **1 energy** (at 1 it is live, played 0.88 of the times held, not dominant; at 2 it is played 0.38 and dilutes the deck). It changes the loss little, so it is in no shipped deck yet.
+- **DRAW:** 0 energy, draw 2. Dominant (played whenever held, a quarter off BEST's loss, GREEDY's spread doubles): **not shipped**, kept in the pool.
+- **Hand floor off** on every deck (`min_slice_cards` 0; the lever stays).
+- **Consistency move (SLICE_PROTO_TUNING.md PROTO2g):** measured a) swap one card, free, once a turn; b) redraw the hand once a fight; c) keep 1 card; d) 1-energy cycle; e) hand 6 (no move, the plain lever). **Shipped: a) the swap** (default kept): it cuts GREEDY's loss 39.0 -> 24.5 and its spread 7.0 -> 5.7 and stays a choice (GREEDY swaps on 0.69 of turns without seeing the deck); the cost is decision load (lines per turn x3.7) and a narrower BEST-GREEDY gap (7.5 -> 4.0). Keep 1 matches its spread with the widest gap (9.0) but helps less; the redraw and the 1-energy cycle barely help; hand 6 helps most but is no decision. On screen: the Swap spot above END TURN (drop a card, pick + click, or S), move `swap_<card>` in moves.txt.
+- **Smaller calls:** a swap, a redraw and a DRAW can't be undone (the drawn card is seen; the plays before stay); the
+  first hand holds a GUN (`opening_guns` 1: an all-SHIELD first hand, every drone OUTER, had no useful play); a
+  reshuffle sorts the discard first (play order no longer changes later draws).
+- **Tester fixes:** unique drone names after Z (A2...); the log names SWEEP; HARDEN's words "Hits take it first" (the
+  rule stands: its HP is taken first, so an EXTENDed slice keeps its own HP); the drone HP dots are gone (the number is
+  the HP); a drone REPEL pushed back wears a purple ring and chevron until it steps in; AMP's tooltip says an AMP'd GUN
+  kills a 2 HP OUTER drone before it steps in.
+- **HP (lever, GREEDY aimed at 0.75-0.85 with the swap):** **main 32, shields 42, tempo 30** (GREEDY 0.92 / 0.83 / 0.83 on 6-26 fights; losses step by 5, so main takes the upper step for human slack), **guns 30 by judgment** (not measured). Provisional.
+- **Solver:** canonical line order (2.5x faster, same ends); GREEDY decides draw moves over hidden shuffles (a fair
+  read), BEST sees the draws (a ceiling); KEEP's beam keeps at most 2 keep variants per board (an uncapped beam hit the
+  12 GB watchdog). One core, run_solver, 10 seeds (beam 3 / 2), 20 seeds at beam 0 for HP.
+- **Quiz (no words, 16 boards, $0.76):** haiku 91 %, sonnet 94 %; DECOY 100 / 100 %; swap used 94 / 100 %; expiry list
+  still weakest (62 / 62 %).
+- **Open questions for the designer:** (1) Is the swap too much help (it is a fifth of the loss and every turn's first question), or should it be keep 1 (more planning, less rescue)? (2) DECOY at 1 energy: put it in a deck (shields?) or leave it in the pool? (3) DRAW is dominant at 0 energy draw 2: cut it, or 0 energy draw 1? (4) HARDEN stays a small free plug (+2 changed nothing): fine, or another job? (5) The HPs are provisional (6-26 fights, guns unmeasured): does main 32 feel right in hand?
+
 ## PROTO2f (2026-11-04, branch v2-proto-slice-f): slice prototype P2, the whole card pool, intermix studies, a hand floor
 - **Why (designer rulings on PROTO2e):** keep lifetime 1; HARDEN at 0 energy is Claude's call; REPEL does no damage, only
   delays (as built); add all the card concepts and run intermix studies; DECOY is always the best play, nerf or remove;

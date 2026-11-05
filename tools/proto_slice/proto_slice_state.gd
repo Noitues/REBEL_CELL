@@ -35,6 +35,11 @@ var outcome: String = ""
 ## Buff cards played this turn, in play order: {kind, socket (the arc's first socket; -1 = no pick)}. They act at END
 ## TURN on the slices standing then (PROTO2e), so the order of a turn's cards never matters.
 var buffs: Array = []
+## Consistency moves (PROTO2g): swaps made this turn, redraws made this fight, and the card kinds marked to stay in hand
+## for next turn (keep; one entry per card).
+var swaps: int = 0
+var redraws: int = 0
+var keep: Array = []
 ## Snapshots taken before each card this turn (Undo pops one).
 var undo_stack: Array = []
 
@@ -52,12 +57,17 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 	c.draw_pile = draw_pile.duplicate()
 	c.discard = discard.duplicate()
 	c.turn = turn
-	c.waves = waves.duplicate(true)
-	c.lanes = lanes.duplicate(true)
+	# Waves and lanes are rolled once at the fight's start and never changed after (only replaced whole), so copies
+	# share them: a deep copy of every wave per state was most of the solver's memory (2026-11-04 crashes).
+	c.waves = waves
+	c.lanes = lanes
 	c.next_wave = next_wave
 	c.rng_state = rng_state
 	c.outcome = outcome
 	c.buffs = buffs.duplicate(true)
+	c.swaps = swaps
+	c.redraws = redraws
+	c.keep = keep.duplicate()
 	if with_undo:
 		for snap in undo_stack:
 			c.undo_stack.append(snap)
@@ -67,7 +77,14 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 ## Every field except the undo stack, as one canonical string (equal strings = equal states).
 func signature() -> String:
 	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, hand, draw_pile, discard, turn, waves,
-			next_wave, rng_state, outcome]), hp]
+			next_wave, rng_state, outcome, swaps, redraws, keep]), hp]
+
+
+## signature() without the waves (they follow from the seed and the config): the solver's cache key, where the config is
+## fixed for the run. A much shorter string than signature().
+func solver_key() -> String:
+	return "%d|%s|%d|%s|%d" % [seed, board_key(), next_id, var_to_str([energy, hand, draw_pile, discard, turn,
+			next_wave, rng_state, outcome, swaps, redraws, keep]), hp]
 
 
 ## What a turn's cards can change on the board (the sockets; drones too, for safety): two card lines with the same key

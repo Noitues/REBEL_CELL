@@ -1,6 +1,7 @@
 """Turn-by-turn driver of slice prototype P2 for tester agents (no code reading needed).
 
-    python tools/proto_slice/proto_slice_play.py <session_dir> new --seed N [--fight easy|hard]   start a fight
+    python tools/proto_slice/proto_slice_play.py <session_dir> new --seed N [--fight easy|hard] [--deck main|guns|shields|tempo]
+                                                                    start a fight (--deck: fight 2 with that deck)
     python tools/proto_slice/proto_slice_play.py <session_dir> move <id>      play one move (ids are in moves.txt)
     python tools/proto_slice/proto_slice_play.py <session_dir> undo           take back the last move of this turn
     python tools/proto_slice/proto_slice_play.py <session_dir> restart         the same fight from its start
@@ -24,6 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCENE = "res://tools/proto_slice/proto_slice.tscn"
 END_ID = "end_turn"
+# Moves that draw cards (PROTO2g: a draw cannot be taken back; swap_<kind> too).
+DRAW_MOVES = ("draw", "redraw")
 CALL_TIMEOUT = 90
 
 
@@ -70,14 +73,18 @@ def main(argv: list[str]) -> int:
     if cmd == "new":
         seed = 1
         fight = "easy"
+        deck = ""
         i = 0
         while i + 1 < len(rest):
             if rest[i] == "--seed":
                 seed = int(rest[i + 1])
             elif rest[i] == "--fight":
                 fight = rest[i + 1]
+            elif rest[i] == "--deck":
+                deck = rest[i + 1]
+                fight = "hard"
             i += 2
-        sess = {"seed": seed, "fight": fight, "moves": []}
+        sess = {"seed": seed, "fight": fight, "deck": deck, "moves": []}
     elif cmd == "show":
         sess = load(sd)
     elif cmd == "restart":
@@ -90,6 +97,9 @@ def main(argv: list[str]) -> int:
             return 1
         if sess["moves"][-1] == END_ID:
             print("The last move was END TURN; that cannot be taken back (restart to redo the fight).")
+            return 1
+        if sess["moves"][-1] in DRAW_MOVES or sess["moves"][-1].startswith("swap_"):
+            print("The last move drew cards; a draw cannot be taken back.")
             return 1
         sess["moves"].pop()
     elif cmd == "move":

@@ -25,6 +25,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_proto_slice_consistency.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_proto_combat_rules.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

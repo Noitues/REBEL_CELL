@@ -637,3 +637,99 @@ Sonnet ran out of its reply budget (8000 tokens) on two boards, 14 and 20, both 
 rings shot in one sector; haiku's misses gather on the same two (26 and 24 of its misses). On the 22 boards it answered,
 sonnet read every gun and SWEEP shot, every hit and every socket. MIRROR reads (88 / 95 %). The weak item is still (g),
 the expiry list (42 / 58 %): with lifetime 1 a destroyed slice is also called "expiring" (as in PROTO2e).
+
+## PROTO2g (2026-11-04): deck picker, DECOY / DRAW redo, a consistency move instead of the hand floor
+Designer: "make each themed deck an option to choose so we can test each theme in fight 2. Make Decoy an absorb ALL
+damage a turn then disappear [...] If we want [DRAW], just make it a 0 cost draw 2 cards. I don't like the enforcement
+of at least 2 slice cards per turn. Is there another approach [...] Maybe a single card mulligan or something?" Two
+fresh testers on e7c058ff fight 2 (fA, fB) lost 3 of 6 fights at 45 HP, each loss on a lethal dead hand after about
+10 HP a turn on turns 2-4; both said 45 HP is too tight for a human.
+
+New config: `decoy_absorbs_all`, `consistency` ("swap" / "redraw" / "keep"), `swap_cost`, `swaps_per_turn`,
+`redraws_per_fight`, `keep_cards`, `opening_guns`; `min_slice_cards` stays as a lever, 0 on every deck. Rules: a swap,
+a redraw and a DRAW can't be undone (a draw is seen); a reshuffle sorts the discard first (the order cards were played
+in no longer changes later draws, so two lines with the same END TURN have the same future: less solver noise).
+
+Solver (`proto_slice_solver.gd`): lines are searched in a canonical order (slices and CHARGE / DRAW first, board buffs
+last and only where a slice stands, no second slice in a socket filled this line): the same END TURN ends, 2.5x
+faster. BEST may start a turn with the move and sees what it draws (a ceiling, like the rest of BEST); GREEDY does not:
+it makes a swap or redraw only when its mean one-turn score over four shuffles of the cards it can't see beats making
+none (by 0.3 HP for a swap, 3 HP for the once-a-fight redraw), and keeps the card whose next turn scores best over three
+sampled hands. So **GREEDY's numbers are the human-like read of the move**; BEST's overstate a draw move. New measures:
+move use (BEST / GREEDY), no slice card dealt / none installed, lines per turn (plays only / with the move: the
+decision load), spread = sd of HP lost over the seeds (hand luck).
+
+**One core** (designer 2026-11-04, after two PC crashes from the solver's caches; fixed on this branch, 4b816cd1): every
+study below ran one solver at a time through `tools/run_solver.py`, on seeds 1000-1009 (10 seeds): beam 3 for the
+consistency table, beam 2 for the card table, beam 0 (GREEDY / RANDOM only) with 6 seeds for HP. Small samples:
+differences under ~3 HP are noise.
+
+### Deck consistency (main deck, no hand floor, 10 seeds beam 3)
+| try | change | seeds/beam | win best / greedy / random at 45 | lost best / greedy / random | gap | spread best / greedy (sd) | no slice dealt / none installed | move used best / greedy | lines per turn (plays / with move) | buff turns | play rate (BEST) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| n0 | no move, no floor | 10/3 | 1.00/0.80/0.00 | 31.5/39.0/137.0 | 7.5 | 5.9/7.0 | 0.00 / 0.00 | 0.00 / 0.00 | 382 / 382 | 0.72 | amp:0.66 charge:0.36 extend:0.40 gun:0.94 harden:0.52 mirror:0.72 repel:0.61 shield:0.76 sweep:0.76 | 10.1 |
+| f2 | hand floor 2 (PROTO2f, for reference) | 10/3 | 1.00/1.00/0.00 | 28.0/35.5/135.5 | 7.5 | 4.6/4.7 | 0.00 / 0.00 | 0.00 / 0.00 | 436 / 436 | 0.80 | amp:0.54 charge:0.44 extend:0.51 gun:0.89 harden:0.67 mirror:0.68 repel:0.67 shield:0.78 sweep:0.70 | 10.5 |
+| **a** | **swap: free, once a turn (shipped)** | 10/3 | 1.00/1.00/0.00 | 20.5/24.5/137.0 | 4.0 | 8.2/5.7 | 0.00 / 0.00 | 0.77 / 0.69 | 414 / 1529 | 0.83 | amp:0.57 charge:0.87 extend:0.54 gun:1.07 harden:0.70 mirror:0.79 repel:0.60 shield:0.82 sweep:0.78 | 11.4 |
+| b | redraw the hand, once a fight | 10/3 | 0.90/0.70/0.00 | 33.5/35.5/137.0 | 2.0 | 8.1/7.9 | 0.00 / 0.00 | 0.10 / 0.11 | 457 / 545 | 0.82 | amp:0.53 charge:0.53 extend:0.49 gun:0.96 harden:0.67 mirror:0.83 repel:0.50 shield:0.73 sweep:0.91 | 10.2 |
+| c | keep 1 card for next turn | 10/3 | 0.90/0.90/0.00 | 26.5/35.5/137.0 | 9.0 | 9.5/5.7 | 0.01 / 0.01 | 0.50 / 0.34 | 400 / 1088 | 0.84 | amp:0.70 charge:0.43 extend:0.51 gun:0.90 harden:0.67 mirror:0.73 repel:0.63 shield:0.81 sweep:0.83 | 10.0 |
+| d | 1-energy cycle, no limit (solver: one a turn) | 10/3 | 1.00/0.70/0.00 | 30.0/37.0/137.0 | 7.0 | 7.4/12.3 | 0.01 / 0.00 | 0.39 / 0.29 | 374 / 800 | 0.80 | amp:0.48 charge:0.90 extend:0.49 gun:0.90 harden:0.55 mirror:0.79 repel:0.58 shield:0.74 sweep:0.70 | 11.7 |
+| e | hand 6, no move (my extra: the plain lever) | 10/3 | 1.00/1.00/0.00 | 18.5/21.0/136.5 | 2.5 | 7.8/8.0 | 0.01 / 0.02 | 0.00 / 0.00 | 864 / 864 | 0.77 | amp:0.51 charge:0.76 extend:0.37 gun:0.87 harden:0.54 mirror:0.67 repel:0.54 shield:0.70 sweep:0.79 | 11.5 |
+
+- **Swap (a, shipped):** the only move that cuts both the loss and the hand luck for a careful player: GREEDY 39.0 ->
+  24.5 HP lost, spread 7.0 -> 5.7, and it stays a choice (GREEDY swaps on 0.69 of turns without seeing the deck; BEST,
+  which sees the draw, on 0.77). The cost is decision load: a turn has about 3.7x the distinct lines (414 -> 1529) and
+  the BEST-GREEDY gap narrows (7.5 -> 4.0: the swap rescues the careful one-turn player more than the planner).
+- **Redraw once a fight (b):** used on 0.1 of turns; GREEDY 35.5, spread 7.9: it saves one bad hand, not hand luck.
+- **Keep 1 (c):** GREEDY 35.5, spread 5.7 (as low as the swap), the widest gap (9.0: what to keep is a plan), used on
+  0.34-0.50 of turns. A good second choice if the swap feels like too much help.
+- **1-energy cycle (d):** a slice's energy for a redraw of one card rarely pays (GREEDY 37.0) and widens GREEDY's spread
+  (12.3). Worse than no move for a careful player's luck.
+- **Hand 6 (e, my extra, a plain lever):** the strongest cut (GREEDY 21.0) but no decision, the gap collapses (2.5) and
+  lines double (864): a lever, not a mechanic.
+- No hand on these seeds was dealt without a slice card (the opening GUN and 11 slice cards of 20); the floor's job is
+  done by the swap when it happens. All of a-e keep RANDOM at 0 wins.
+
+### DECOY and DRAW (main deck + the shipped swap, 10 seeds beam 2)
+| try | change | seeds/beam | win best / greedy / random at 45 | lost best / greedy / random | gap | spread best / greedy (sd) | no slice dealt / none installed | move used best / greedy | lines per turn (plays / with move) | buff turns | play rate (BEST) | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a2 | main deck + swap (the base) | 10/2 | 1.00/1.00/0.00 | 20.0/24.5/137.0 | 4.5 | 8.7/5.7 | 0.00 / 0.00 | 0.70 / 0.69 | 383 / 1423 | 0.82 | amp:0.56 charge:0.83 extend:0.59 gun:1.06 harden:0.57 mirror:0.78 repel:0.55 shield:0.80 sweep:0.96 | 11.2 |
+| dec1 | +2 DECOY (1 energy, absorbs all) | 10/2 | 1.00/1.00/0.00 | 21.0/27.0/130.5 | 6.0 | 5.4/4.6 | 0.00 / 0.00 | 0.82 / 0.71 | 484 / 1808 | 0.73 | amp:0.57 charge:0.91 decoy:0.88 extend:0.45 gun:1.03 harden:0.33 mirror:1.05 repel:0.53 shield:0.81 sweep:0.80 | 11.3 |
+| dec2 | +2 DECOY (2 energy) | 10/2 | 1.00/1.00/0.00 | 25.5/32.0/136.5 | 6.5 | 6.1/5.6 | 0.00 / 0.00 | 0.81 / 0.72 | 375 / 1328 | 0.76 | amp:0.59 charge:1.00 decoy:0.38 extend:0.43 gun:1.01 harden:0.53 mirror:0.80 repel:0.58 shield:0.84 sweep:0.96 | 11.0 |
+| draw | +2 DRAW (0 energy, draw 2) | 10/2 | 1.00/1.00/0.00 | 15.5/20.5/140.0 | 5.0 | 4.7/10.8 | 0.02 / 0.00 | 0.82 / 0.67 | 615 / 2612 | 0.91 | amp:0.65 charge:1.13 draw:1.16 extend:0.52 gun:1.14 harden:0.63 mirror:1.00 repel:0.83 shield:0.84 sweep:1.20 | 12.3 |
+| harden2 | HARDEN +2 HP (tester: never changed an outcome) | 10/2 | 1.00/1.00/0.00 | 21.0/23.5/137.0 | 2.5 | 7.3/5.5 | 0.00 / 0.00 | 0.71 / 0.69 | 390 / 1471 | 0.81 | amp:0.60 charge:0.74 extend:0.61 gun:1.06 harden:0.55 mirror:0.70 repel:0.67 shield:0.78 sweep:0.84 | 11.7 |
+
+- **DECOY at 1 energy (pool):** absorbing every hit makes it live (played 0.88 of the times held, not dominant), but the
+  loss does not drop (BEST 21.0 vs 20.0, GREEDY 27.0 vs 24.5) and the gap widens a little (6.0): it trades a SHIELD's
+  second turn for one big stack. **At 2 energy** it is played 0.38 and the deck loses more (BEST 25.5): dilution. So 1
+  energy; it is in no shipped deck (it would replace a SHIELD and change little; the designer may want it in one).
+- **DRAW 0 energy, draw 2 (pool, not shipped):** played whenever held (1.16 per copy held: it draws more DRAWs) and a
+  quarter off BEST's loss (15.5 vs 20.0): dominant, and GREEDY's spread doubles (10.8, a DRAW chain or not).
+- **HARDEN +2 HP (tester: HARDEN never changed an outcome):** no change (played 0.55 vs 0.57, same loss). HARDEN stays
+  +1 at 0 energy; it is a small free plug, as the tester said.
+
+### Decks and HP (beam 0, 20 seeds; GREEDY is the careful-human stand-in)
+| deck | GREEDY HP lost (sorted, seeds 1000-1005) | RANDOM lost | GREEDY swap use | GREEDY wins at the old HP | **new HP** | GREEDY wins at new HP |
+|---|---|---|---|---|---|---|
+| main | 15 20 20 25 25 30 (and 26 fights with the 10-seed runs: 0.73 at 26-30, 0.92 at 31-34) | 110-150 | 0.64 | 1.00 at 45 | **32** | 0.92 (26 fights) |
+| shields | 30 35 35 35 40 50 | 120-170 | 0.49 | 0.83 at 48 | **42** | 0.83 |
+| tempo | 5 15 20 20 25 30 | 120-150 | 0.60 | 1.00 at 33 | **30** | 0.83 |
+| guns | not run (the study was cut to three decks) | | | | **30** (judgment) | |
+
+- With the swap, 45 HP made the main deck a free win for GREEDY (1.00); the testers' complaint was about the old
+  fight without it (GREEDY 0.75 at 45, the testers lost 3 of 6 with lethal dead hands). Aim: GREEDY 0.75-0.85.
+- Losses come in steps of 5 (an empty socket), so the window often falls between two HPs. **Main 32** takes the upper
+  step (GREEDY 0.92 on 26 fights; 30 would be 0.73): the testers play worse than GREEDY and felt the HP tight.
+  **Shields 42** (0.83; it loses more than main even with the swap), **tempo 30** (0.83). **Guns 30** is a judgment
+  (two under main, as in PROTO2f), not measured. All four are provisional (6-26 fights).
+
+### No-words read, main deck (16 boards, every word hidden, Batch, `proto_slice_quiz.py --g`, $0.76 of the $1.0 cap)
+The PROTO2f questions plus (l) which sockets hold a DECOY and (m) whether the swap was used this turn. Boards 1, 4, 7,
+10, 13 hold a DECOY in front of an INNER drone; the even boards have the swap used.
+
+| model | a gun damage | b hit | c sockets after | d HP lost | e next ring | f heavy | g expires | h AMP area | i EXTEND area | j HARDEN | k MIRROR to | l DECOY | m swap used | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| haiku | 85 % (82/96) | 92 % (45/49) | 97 % (93/96) | 88 % (14/16) | 94 % | 88 % | 62 % (10/16) | 94 % | 88 % | 100 % | 100 % | 100 % (16/16) | 94 % (15/16) | 91 % |
+| sonnet | 91 % (87/96) | 98 % (48/49) | 100 % (96/96) | 94 % (15/16) | 88 % | 94 % | 62 % (10/16) | 100 % | 94 % | 94 % | 94 % | 100 % (16/16) | 100 % (16/16) | 94 % |
+
+DECOY reads perfectly (both 100 %, and every hit on it graded "absorbed" in (b)); the swap's dot reads 94 / 100 %.
+The weak item is still (g), the expiry list (62 / 62 %), as in PROTO2e-f.
