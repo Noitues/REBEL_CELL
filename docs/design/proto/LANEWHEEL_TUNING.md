@@ -41,6 +41,44 @@ PUSH, PUSH, SHIFT, SHIFT (no slice). Fight 2 ships with this hand guess, unmeasu
 Afterwards the solver stopped computing the coast term twice per BEST line (a 2x saving); still to do before a fight-2
 study: beam 2 and 6 seeds, or skip BLIND / the non-trivial pass on the hard fight.
 
+## Try 3: fight 2 study (PROTO3b, 2026-11-04 22:16-22:45, after the trip was archived)
+Timing first: 1 seed, beam 2, BLIND and the non-trivial pass off (`--blind=0 --nontrivial=0`): 19 s, 0.39 GB. Then 8
+seeds, beam 3, same flags, one run at a time (`--max-par 1`). New measures: GREEDY's play rate per card when in hand
+and its **dead-hand** share (a turn-start hand with no GUN or SHIELD). All rows deck 4 GUN 3 SHIELD 2 PUSH 2 SHIFT and
+hand 4 unless named; "w34" = waves 3,3,3,4,3,4,3,4,4,3,4,4; "s2" = up to 2 tough / drifter a wave.
+
+| config | energy | BEST lost | GREEDY lost | RANDOM lost (win at 20) | GREEDY play rate gun / shield / push / shift | dead hands | rot_share |
+|---|---|---|---|---|---|---|---|
+| waves 2-4, s1 (Try 2 hand guess) | 3 | 0.0 | 0.0 | 25.5 (0.13) | 0.25 / 0.22 / 0.10 / 0.30 | 0.01 | 0.74 |
+| same | 2 | 0.0 | 0.0 | 41.3 (0.00) | 0.26 / 0.25 / 0.16 / 0.28 | 0.00 | 0.55 |
+| waves of 3, s1 | 3 | 0.0 | 0.0 | 34.5 (0.00) | 0.27 / 0.23 / 0.25 / 0.44 | 0.01 | 0.62 |
+| waves of 3, s1 | 2 | 0.0 | 0.0 | 47.3 (0.00) | 0.29 / 0.26 / 0.18 / 0.37 | 0.00 | 0.56 |
+| w34, s2 | 3 | 0.4 | 0.4 | 50.6 (0.00) | 0.32 / 0.44 / 0.46 / 0.51 | 0.00 | 0.60 |
+| **w34, s2 (shipped)** | **2** | **0.0** | **0.4** | 63.0 (0.00) | 0.37 / 0.42 / 0.31 / 0.26 | 0.01 | 0.44 |
+| w34, s2, hand 3 | 2 | 1.5 | 1.1 | 66.0 (0.00) | 0.47 / 0.66 / 0.35 / 0.36 | 0.03 | 0.52 |
+| waves of 4, s2 | 2 | 0.4 | 1.5 | 78.8 (0.00) | 0.45 / 0.56 / 0.22 / 0.30 | 0.00 | 0.38 |
+| w34, s2, no PUSH / SHIFT | 2 | 0.0 | 0.0 | 49.5 (0.00) | 0.25 / 0.40 / - / - | 0.00 | 0.53 |
+
+Reading:
+- **The target (GREEDY wins 0.75-0.85 with a gap to BEST) is not met.** No lever tried at energy 2 or 3 makes GREEDY
+  lose more than 1.5 HP a fight: once slices stand, the wheel's steady state holds whatever comes. GREEDY here is strong
+  (it scores the whole visible board by letting it walk in), so it is closer to an expert than to a "careful human".
+- BEST at beam 3 is not a clean ceiling (hand 3: BEST 1.5 vs GREEDY 1.1); the gap cannot be read at these losses.
+- **PUSH and SHIFT are played** (GREEDY 0.22-0.51 of the times held; BEST 0.4-0.8) but **do not earn their place**:
+  without them (two fewer cards) GREEDY and BEST lose 0, the same as with them.
+- **Dead hands are rare** (0-3 % of turns), so no fix shipped. A hand floor is built and tested but off
+  (`min_slice_cards`, 0): an ability past the floor swaps with the next slice card of the deck.
+- RANDOM loses 50-80: a beginner clicking around is crushed, so skill shows, but only between random and careful.
+- Not run: energy 1 on fight 2 (the next lever: on fight 1 it made GREEDY lose 2.3 and BEST 0.8). The batch was
+  refused at launch: it started while the previous batch's launcher still held its RUNNING marker (a sequencing slip,
+  the marker cleared itself, nothing tripped). Per the solver rules no run followed.
+
+## Fight 1 shipped (PROTO3b): waves of 3, energy 1
+The "waves all 3, energy 1" row of Try 1 (8 seeds, beam 3): BEST 0.8 (sd 1.3), GREEDY 2.3, BLIND 14.6, RANDOM 0.00
+(lost 36.8); the wheel turns on 0.42 of BEST's turns; non-trivial 0.75 (last 3 turns 0.42); GREEDY's pick equals BEST's
+on 0.51 of turns. RANDOM never wins (the brief wanted "well above half"): adopted anyway by the coordinator's call,
+since the old fight 1 cost a careful player nothing.
+
 ## No-words quiz (fight 2 first-guess boards, 24 boards, Batch $0.78)
 
 | model | a_gun_damage | b_reach | c_hp_lost | d_next_cell | e_rotate | all |

@@ -11625,6 +11625,23 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   next playtest. (3) A bumped Shove still deals 2 to both drones (unchanged).
 
 
+## PROTO3b (2026-11-04 night, branch v2-proto-lanewheel): lane wheel P3, both fights re-cut by solver
+- **Fight 1:** waves of 3 (after a first wave of 2), **energy 1** (one card a turn). 8 seeds beam 3: BEST loses 0.8,
+  GREEDY 2.3, BLIND (columns 1-3 only) 14.6, RANDOM never wins (36.8). Adopted by the coordinator's call over the brief's
+  "RANDOM well above half": the energy-2 fight cost a careful player nothing.
+- **Fight 2:** 12 waves of 3-4, up to 2 tough / drifter a wave, **energy 2**, hand 4, HP 20: BEST 0.0, GREEDY 0.4,
+  RANDOM 63. The target (GREEDY wins 0.75-0.85, a gap to BEST) is NOT met: nothing tried at energy 2-3 (waves of 3 or 4,
+  hand 3, more specials) made GREEDY lose more than 1.5 HP. Slices persist, so a filled wheel holds the steady state.
+  PUSH and SHIFT are played (0.2-0.5 of the times held) but removing them changes nothing (0 lost either way).
+- **Dead hands** (no GUN / SHIELD in a turn's hand) are 0-3 % of turns: no fix shipped. A hand floor
+  (`min_slice_cards`, swap an ability for the next slice card) is built and tested, off.
+- **Solver:** `--blind=0 --nontrivial=0` skip the slow passes; GREEDY's play rates and dead-hand share are reported.
+  A fight-2 run is 15-45 s a seed at beam 3. The energy-1 fight-2 batch was refused at launch (started while the previous
+  launcher still held RUNNING.json; nothing tripped) and, per the rules, not retried.
+- **Open questions for the designer:** (1) Slices that persist make every fight easy for a careful player; the levers
+  left are energy 1 on fight 2 (not measured), harder-hitting enemies, or slice wear / lifetime (not added, by
+  instruction). Which way? (2) PUSH / SHIFT do not change results: keep them for feel, swap for another ability, or cut?
+
 ## PROTO3 (2026-11-04, branch v2-proto-lanewheel): lane wheel prototype P3, PvZ lanes with a turning wheel
 - **Why:** designer 2026-11-04: "take plants vs zombies approach and enable rotations ... player on left and enemy wave
   incoming on right." A third prototype in `tools/proto_lanewheel` (P1 and P2 untouched). Rules sheet

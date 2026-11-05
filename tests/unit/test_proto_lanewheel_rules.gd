@@ -82,6 +82,23 @@ func _play_scripted(cfg: ProtoLaneWheelConfig, seed: int) -> ProtoLaneWheelState
 	return s
 
 
+func test_the_hand_floor_keeps_slice_cards_in_every_hand_and_loses_no_card() -> void:
+	var cfg: ProtoLaneWheelConfig = hard.duplicate(true)
+	cfg.min_slice_cards = 2
+	cfg.deck_counts = {"gun": 2, "push": 4, "shift": 4}
+	var total := 10
+	for sd in range(1, 15):
+		var s := ProtoLaneWheelRules.fight_from_seed(cfg, sd)
+		for t in 6:
+			var slices := s.hand.filter(func(k): return not cfg.is_ability(String(k))).size()
+			assert_gte(slices, 2, "seed %d turn %d: hand %s" % [sd, t, str(s.hand)])
+			assert_eq(s.hand.size(), cfg.hand_size)
+			assert_eq(s.hand.size() + s.draw_pile.size() + s.discard.size(), total, "no card lost")
+			ProtoLaneWheelRules.end_turn(s, cfg)
+			if s.outcome != "":
+				break
+
+
 # ------------------------------------------------------------------------------------------------ preview == resolve
 func test_preview_equals_the_real_end_turn_on_many_boards() -> void:
 	for cfg in [easy, hard]:

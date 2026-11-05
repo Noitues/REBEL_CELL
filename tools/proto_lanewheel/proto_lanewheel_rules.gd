@@ -357,10 +357,41 @@ static func end_turn(s: ProtoLaneWheelState, cfg: ProtoLaneWheelConfig) -> Array
 static func _start_turn(s: ProtoLaneWheelState, cfg: ProtoLaneWheelConfig) -> void:
 	s.discard.append_array(s.hand)
 	s.hand = []
-	_draw_cards(s, cfg.hand_size)
+	_draw_floored(s, cfg)
 	s.energy = cfg.energy_per_turn
 	s.rot = 0
 	s.undo_stack = []
+
+
+## Draws the turn's hand with the hand floor (min_slice_cards): while the hand holds fewer slice cards than the floor,
+## its last ability swaps places with the next slice card of the draw pile (else the newest one in the discard). No
+## card is lost; the floor holds as long as the deck has that many slice cards outside the hand.
+static func _draw_floored(s: ProtoLaneWheelState, cfg: ProtoLaneWheelConfig) -> void:
+	_draw_cards(s, cfg.hand_size)
+	if cfg.min_slice_cards <= 0:
+		return
+	for guard in cfg.hand_size:
+		var slices := s.hand.filter(func(x): return not cfg.is_ability(String(x))).size()
+		if slices >= cfg.min_slice_cards:
+			return
+		var hi := -1
+		for i in range(s.hand.size() - 1, -1, -1):
+			if cfg.is_ability(String(s.hand[i])):
+				hi = i
+				break
+		var swapped := false
+		for pile in [s.draw_pile, s.discard]:
+			for j in range((pile as Array).size() - 1, -1, -1):
+				if not cfg.is_ability(String(pile[j])):
+					var t: Variant = pile[j]
+					pile[j] = s.hand[hi]
+					s.hand[hi] = t
+					swapped = true
+					break
+			if swapped:
+				break
+		if not swapped:
+			return
 
 
 ## Draws `n` cards (the discard is reshuffled into an empty deck from the state's own rng_state).

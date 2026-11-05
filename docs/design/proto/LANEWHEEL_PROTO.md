@@ -56,11 +56,12 @@ godot --path . res://tools/proto_lanewheel/proto_lanewheel.tscn -- --seed=1 [--f
 - Hovering an enemy or a socket names it. No tutorial (by design).
 
 ## Fights (`tools/proto_lanewheel/fight_easy.tres`, `fight_hard.tres`)
-- **Fight 1 (easy):** GUN + SHIELD + rotation only. Deck 4 GUN + 4 SHIELD, hand 3, energy 2, HP 20; walkers only;
-  10 waves of 2-3 (2,2,2,3,2,3,3,2,3,3), the first three on the board at the start (columns 4-6).
-- **Fight 2 (hard), NOT TUNED (see LANEWHEEL_TUNING.md):** deck 4 GUN, 3 SHIELD, 2 PUSH, 2 SHIFT; hand 4, energy 3,
-  HP 20; 12 waves of 2-4 (3,2,3,2,3,3,2,3,3,3,3,4), at most 1 tough or drifter a wave from wave 2 (a hand guess: the
-  first guess, waves of 3-5 with 2 specials, put 12 enemies on the board by turn 2 against at most 6 damage a turn).
+- **Fight 1 (easy, PROTO3b):** GUN + SHIELD + rotation only. Deck 4 GUN + 4 SHIELD, hand 3, **energy 1** (one card a
+  turn: the wheel turn is the other choice), HP 20; walkers only; 10 waves (2, then nine of 3), the first three on the
+  board at the start (columns 4-6). The first cut (energy 2, waves of 2-3) cost a careful player nothing.
+- **Fight 2 (hard, PROTO3b; LANEWHEEL_TUNING.md Try 3):** deck 4 GUN, 3 SHIELD, 2 PUSH, 2 SHIFT; hand 4, energy 2,
+  HP 20; 12 waves of 3-4 (3,3,3,4,3,4,3,4,4,3,4,4), up to 2 tough / drifter a wave from wave 2. Measured (8 seeds):
+  BEST loses 0.0, GREEDY 0.4, RANDOM 63 (never wins). Too easy for a careful player; the target was not met.
 
 ## Play harness for tester agents
 `python tools/proto_lanewheel/proto_lanewheel_play.py <session_dir> new --seed N [--fight easy|hard] | move <id> | undo |

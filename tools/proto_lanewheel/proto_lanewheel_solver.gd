@@ -28,6 +28,9 @@ const UNCAPPED_HP := 100000
 var cfg: ProtoLaneWheelConfig
 var first_seed: int = 0
 var capped_turns: int = 0
+## --blind=0 skips BLIND, --nontrivial=0 skips the per-turn line census on BEST's turns (the slow passes).
+var do_blind: bool = true
+var do_nontrivial: bool = true
 
 
 func _init() -> void:
@@ -36,6 +39,8 @@ func _init() -> void:
 	for kv in args.get("set", []):
 		_override(String(kv))
 	first_seed = int(args.get("first", "0"))
+	do_blind = String(args.get("blind", "1")) != "0"
+	do_nontrivial = String(args.get("nontrivial", "1")) != "0"
 	var seeds := int(args.get("seeds", "10"))
 	var beam := int(args.get("beam", "4"))
 	if args.has("trace"):
@@ -319,10 +324,23 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 	var last3 := 0
 	var agree := 0
 	var lens: Array = []
+	var g_in_hand: Dictionary = {}
+	var g_played: Dictionary = {}
+	var g_turns := 0
+	var g_dead := 0
 	for sd in range(first_seed, first_seed + seeds):
 		var g := play_policy(sd, greedy_turn)
 		greedy.append(int(g.hp_lost))
-		blind.append(int(play_policy(sd, blind_turn).hp_lost))
+		for tn in g.lines:
+			g_turns += 1
+			if not (tn.hand as Array).any(func(k): return ProtoLaneWheelConfig.SLICE_KINDS.has(String(k))):
+				g_dead += 1
+			for k in tn.hand:
+				g_in_hand[k] = int(g_in_hand.get(k, 0)) + 1
+			for p in tn.line.plays:
+				g_played[String(p.kind)] = int(g_played.get(String(p.kind), 0)) + 1
+		if do_blind:
+			blind.append(int(play_policy(sd, blind_turn).hp_lost))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 9000 + sd
 		rand.append(int(play_policy(sd, func(s): return random_turn(s, rng)).hp_lost))
@@ -345,6 +363,8 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 				in_hand[k] = int(in_hand.get(k, 0)) + 1
 			for p in line.plays:
 				played[String(p.kind)] = int(played.get(String(p.kind), 0)) + 1
+			if not do_nontrivial:
+				continue
 			var bl := best_line(s)
 			var near := (bl.scores as Array).filter(func(x): return float(x) <= float(bl.score) + NEAR).size()
 			var nt := float(bl.nothing) - float(bl.score) >= NEAR and near * 4 <= (bl.scores as Array).size()
@@ -357,7 +377,14 @@ func run(seeds: int, beam_w: int) -> Dictionary:
 			if str(bl.line) == str(line):
 				agree += 1
 	var rep := {"seeds": seeds, "beam": beam_w, "start_hp": cfg.start_hp,
-			"greedy": _stats(greedy), "blind": _stats(blind), "random": _stats(rand), "capped_fights": capped_turns}
+			"greedy": _stats(greedy), "random": _stats(rand), "capped_fights": capped_turns}
+	if do_blind:
+		rep["blind"] = _stats(blind)
+	var g_rates: Dictionary = {}
+	for k in g_in_hand:
+		g_rates[k] = snappedf(float(g_played.get(k, 0)) / float(g_in_hand[k]), 0.01)
+	rep["greedy_play_rate_when_in_hand"] = g_rates
+	rep["greedy_dead_hand_share"] = snappedf(float(g_dead) / maxf(g_turns, 1), 0.01)
 	if beam_w > 0:
 		var rates: Dictionary = {}
 		for k in in_hand:
@@ -397,6 +424,8 @@ func summary(r: Dictionary) -> String:
 		if r.has(k):
 			out += "  %-6s win %.2f  lost %.1f (sd %.1f)  %s\n" % [k, float(r[k].win), float(r[k].lost_mean),
 					float(r[k].lost_sd), str(r[k].losses)]
+	out += "  greedy play_rate %s  dead hands %.2f\n" % [str(r.greedy_play_rate_when_in_hand),
+			float(r.greedy_dead_hand_share)]
 	if r.has("rot_share"):
 		out += "  rot_share %.2f %s  play_rate %s\n  nontrivial %.2f (last3 %.2f)  greedy==best %.2f  turns %.1f  capped %d\n" % [
 				float(r.rot_share), str(r.rot_hist), str(r.play_rate_when_in_hand), float(r.nontrivial_share),

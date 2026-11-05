@@ -53,6 +53,9 @@ const ABILITY_KINDS: Array[String] = ["push", "shift"]
 @export var special_from_wave: int = 1
 ## At most this many non-walker enemies in one wave.
 @export var special_per_wave: int = 1
+## Hand floor: every hand holds at least this many slice cards (GUN / SHIELD) when the deck and discard still have
+## them; an ability drawn past the floor goes to the discard and the next card is drawn instead (0 = off).
+@export var min_slice_cards: int = 0
 ## The basic enemy kind.
 @export var base_kind: String = "walker"
 

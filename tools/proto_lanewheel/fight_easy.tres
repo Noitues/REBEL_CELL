@@ -8,7 +8,7 @@ lanes = 6
 columns = 6
 start_hp = 20
 hand_size = 3
-energy_per_turn = 2
+energy_per_turn = 1
 deck_counts = {
 "gun": 4,
 "shield": 4
@@ -35,7 +35,7 @@ enemy_types = {
 "hp": 2
 }
 }
-wave_sizes = PackedInt32Array(2, 2, 2, 3, 2, 3, 3, 2, 3, 3)
+wave_sizes = PackedInt32Array(2, 3, 3, 3, 3, 3, 3, 3, 3, 3)
 first_col = 4
 kind_weights = {
 "walker": 1
