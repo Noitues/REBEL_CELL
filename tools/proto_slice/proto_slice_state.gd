@@ -52,8 +52,10 @@ func copy(with_undo: bool = true) -> ProtoSliceState:
 	c.draw_pile = draw_pile.duplicate()
 	c.discard = discard.duplicate()
 	c.turn = turn
-	c.waves = waves.duplicate(true)
-	c.lanes = lanes.duplicate(true)
+	# Waves and lanes are rolled once at the fight's start and never changed after (only replaced whole), so copies
+	# share them: a deep copy of every wave per state was most of the solver's memory (2026-11-04 crashes).
+	c.waves = waves
+	c.lanes = lanes
 	c.next_wave = next_wave
 	c.rng_state = rng_state
 	c.outcome = outcome
