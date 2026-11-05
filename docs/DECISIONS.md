@@ -11645,8 +11645,10 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   GREEDY / BLIND lose 0, RANDOM wins 0.88 (lost 13.1), the wheel turns on 0.66 of BEST's turns (both ways). Fight 2
   (deck 4 GUN 3 SHIELD 2 PUSH 2 SHIFT, hand 4, energy 3, 12 waves of 2-4, at most one tough or drifter a wave) is a hand
   guess, NOT measured (the first guess, waves of 3-5 with two specials, had 12 enemies on the board at turn 2 in a
-  harness play, against at most 6 gun damage a turn, so it was cut by hand): the guarded solver launcher tripped on the first fight-2 run (exit -1 read at 414 s, 0.36 GB peak,
-  process still running; see LANEWHEEL_TUNING.md) and no run followed.
+  harness play, against at most 6 gun damage a turn, so it was cut by hand): the first fight-2 solver run was too slow,
+  the agent stopped it by hand, the guarded launcher read the kill as a failure and tripped (0.36 GB peak; see
+  LANEWHEEL_TUNING.md), and no run followed. No-words quiz (24 fight-2 boards of the first guess, Batch $0.78): Sonnet
+  99 % (gun damage 100, reaches the wheel 100, HP lost 100, next cell 99, HP lost after a wheel step 90), Haiku 75 %.
 - **Open questions for the designer:** (1) Fight 1 is easy (a careful player loses 0): fine for a first fight, or should
   it bite (energy 1 made GREEDY lose 2.3 and a no-lookahead player 14.6)? (2) Slices persist, so the wheel fills by turn
   3 and the turn becomes "where to point it": is that the rotation puzzle you want, or should slices wear out (P2's

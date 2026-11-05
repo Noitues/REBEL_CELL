@@ -29,15 +29,23 @@ matters a lot**: BLIND (columns 1-3 only) loses 14.6 against GREEDY's 2.3.
 
 ## Try 2: fight 2 (hard), NOT MEASURED
 The first fight-2 run (8 seeds, beam 3, three configs queued) was far slower than fight 1 (hand 4, energy 3, PUSH and
-SHIFT targets: several thousand end states a turn, line search run four times a turn). After 414 s (22:01:55) the
-guarded launcher saw the run "exit" with code 4294967295 (-1) and tripped (`D:/rc_tmp/solver_guard/TRIPPED.txt`, peak
-0.36 GB: no memory issue; the run's log holds no error). Yet the godot process (PID 4320, started 21:55:01, this
-solver's command line) was still alive and computing at about 22:35, when this agent found it and ended it (its own
-PID). Cause unknown (a launcher / job-object reading of a still-running process?). Per the solver rules no run was
-started after the trip and the trip marker was left in place.
+SHIFT targets: several thousand end states a turn, line search run four times a turn). This agent stopped it at 414 s
+(22:01:55): it ended its shell task, which left the launcher and the godot run alive, then ended the godot run (PID
+4320, its own). The launcher read that kill as a failed run (exit 4294967295) and tripped
+(`D:/rc_tmp/solver_guard/TRIPPED.txt`; peak 0.36 GB, no memory issue). Cause: the stop, not the solver. Per the solver
+rules no run was started after the trip and the marker was left in place.
 Hand check instead (harness, seed 2, a sensible line): the first guess (waves 3-5, 2 specials a wave) had 12 enemies on
 the board at turn 2 against at most 6 gun damage a turn; cut by hand to waves 2-4 with at most 1 special a wave
 (3,2,3,2,3,3,2,3,3,3,3,4). Played 2 turns of it: 0 HP lost, a wall of 4 GUN + 2 SHIELD by turn 3, then a hand of
 PUSH, PUSH, SHIFT, SHIFT (no slice). Still unmeasured. Fight 2's numbers are the first guess, untuned.
 Afterwards the solver stopped computing the coast term twice per BEST line (a 2x saving); still to do before a fight-2
 study: beam 2 and 6 seeds, or skip BLIND / the non-trivial pass on the hard fight.
+
+## No-words quiz (fight 2 first-guess boards, 24 boards, Batch $0.78)
+
+| model | a_gun_damage | b_reach | c_hp_lost | d_next_cell | e_rotate | all |
+|---|---|---|---|---|---|---|
+| haiku | 76 % (309/409) | 59 % (20/34) | 83 % (20/24) | 75 % (307/409) | 69 % (33/48) | 75 % |
+| sonnet | 100 % (409/409) | 100 % (34/34) | 100 % (24/24) | 99 % (405/409) | 90 % (43/48) | 99 % |
+
+Questions: (a) gun damage per enemy, (b) what each column-1 enemy does at the wheel, (c) HP lost, (d) each enemy's cell after END TURN, (e) HP lost after one wheel step up / down (not drawn: the reader works it out). Boards are dense (10-20 enemies).
