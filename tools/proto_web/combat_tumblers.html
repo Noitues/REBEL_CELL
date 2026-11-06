@@ -1,0 +1,258 @@
+<title>Rebel Cell Tumblers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the ICE lock on the left (nested rings around the core), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .u{color:var(--us)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.view.on{border-color:var(--gold);color:var(--gold)}
+</style>
+
+<div class="top"><h1>Tumblers</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">You are a netrunner picking an ICE lock. The lock is a set of nested rings around the core, and every END TURN each ring turns by the speed printed on it (the corp's own machinery). Your payload (teal P) rides in a gap of the outer ring. After the spin it falls along its line through every ring whose gap is under it: a CHANNEL. Each ring fallen in one END TURN is a link worth more data than the last (1, 2, 3, 4...), and the core's keyhole is the last link; a payload that reaches the core uploads and a new one loads at the top. Steal <span id="tgtTx"></span> data before your trace fills. Line the rings up with TURN and SPIN, seize the corp's machinery with REVERSE (a ring's motor) and HIJACK (a sentry), and GRIP to hold the payload while you build a longer channel. Red sentries on the rings next to yours add trace when they sweep across your line.</p>
+<div class="wrap">
+  <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="ICE lock"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Data <b id="data" style="color:var(--good)"></b>/<span id="dtgt"></span></span><span>Trace <b id="trace" style="color:var(--bad)"></b>/<span id="tmax"></span></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span><span>Payload in <b id="depth"></b></span></div>
+    <div class="row"><button class="view" id="vNow">Board now</button><button class="view" id="vAfter">After END TURN (hold F)</button></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="dirRow" hidden><button id="dirL">−: counterclockwise (Q)</button><button id="dirR">+: clockwise (E)</button><button id="dirX">Cancel (Esc)</button></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button class="view" id="grip">GRIP: off (G)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Cards</summary><div class="legend" id="legend"></div></details>
+    <details><summary>How it works / keys</summary><p class="note">Pick a card (number keys), then click a ring (HIJACK: click a red sentry). TURN and SPIN then ask for a direction (Q / E, hover to preview). G toggles GRIP (free), Space ends the turn, Z undoes, R restarts, hold F (or the view buttons) to see the lock after END TURN.<br>
+    END TURN order: (1) every ring turns by its speed (HOLD stops it; welded rings turn as one at the outer ring's speed). A sentry on a ring right next to the payload's ring that sweeps across or stops on the payload's line adds <span id="scrTx"></span> trace. (2) Unless GRIP is on, the payload falls along its line: into the next ring while the sector under it is a gap (or BRIDGED) without a sentry; from the innermost ring it enters the core only through the keyhole (gold notch). (3) Each ring fallen this END TURN is a link: link 1 gives 1 data, link 2 gives 2, and so on; the core is a link too. A payload in the core uploads and a new one loads into the outer ring's gap nearest the top. (4) Trace +<span id="baseTx"></span>. (5) Discard the hand and draw a new one.<br>
+    The payload rides its ring, so turning that ring moves the payload too. Gaps are dark dashed holes; walls are steel. The forecast box resolves a copy of the lock, so it is exactly what END TURN will do; "without plays" tells you when the corp's own spin would give you data for free.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const CARDS={
+  TURN:{cost:1,t:"ringdir",n:1,tx:"Turn a ring 1 sector either way, now."},
+  SPIN:{cost:1,t:"ringdir",n:2,tx:"Turn a ring exactly 2 sectors either way, now."},
+  HOLD:{cost:1,t:"ring",tx:"That ring does not turn this END TURN (its sentries stay still too)."},
+  BRIDGE:{cost:1,t:"ring",tx:"This END TURN, that ring's sector on the payload's line counts as a gap (a corp sentry still blocks it)."},
+  REVERSE:{cost:1,t:"ring",tx:"Seize the ring's motor: it turns the other way from now on."},
+  HIJACK:{cost:1,t:"sentry",tx:"Seize a sentry: it is yours. It no longer blocks gaps, and each time it sweeps across your line you gain 1 data instead of trace."}
+};
+const BASE={dataTarget:18,sectors:12,reach:9,energy:2,hand:4,traceMax:10,traceBase:1,scrape:1,
+  speeds:"1,-1,2,-1",gaps:"2,2,2,2",sentries:"1,1,2,1",keyhole:6,
+  deck:{TURN:4,SPIN:2,HOLD:2,BRIDGE:1,REVERSE:2,HIJACK:2}};
+const FIGHTS={easy:{},hard:{speeds:"1,-2,1,2,-1",gaps:"2,1,2,1,2",sentries:"1,2,2,2,1",dataTarget:24,traceMax:10}};
+const LEVERS=[["dataTarget","Data to steal","n"],["sectors","Sectors per ring","n"],["reach","Reach: rings below the payload you can touch","n"],["energy","Energy per turn","n"],["hand","Hand size","n"],["traceMax","Trace limit","n"],["traceBase","Trace per END TURN","n"],["scrape","Trace per sentry sweep","n"],["speeds","Ring speeds, outer to inner (+ = clockwise)","t"],["gaps","Gaps per ring","t"],["sentries","Sentries per ring","t"],["keyhole","Keyhole sector (0 = top)","n"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+const NS=()=>cfg.sectors;const md=a=>{const n=NS();return((a%n)+n)%n};
+const list=t=>String(t).split(",").map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+/* ---------- engine ---------- */
+function newFight(seed){
+  const n=NS();const sp=list(cfg.speeds);const gp=list(cfg.gaps);const st=list(cfg.sentries);
+  const s={rng:(seed*2654435761)|0,turn:1,trace:0,data:0,uploads:0,en:cfg.energy,bonusE:0,rings:[],sentries:[],p:{ring:0,sec:0},hand:[],draw:[],discard:[],uid:1,outcome:""};
+  for(let r=0;r<sp.length;r++){const g=Math.max(1,Math.min(n-1,gp[r]??2));const ring={speed:sp[r],rot:r===0?0:Math.floor(rnd(s)*n),gaps:Array(n).fill(false),held:false,bridged:false,link:false};
+    const idx=shuffle(s,[...Array(n).keys()].filter(i=>!(r===0&&i===0)));
+    if(r===0)ring.gaps[0]=true;for(let i=0;i<(r===0?g-1:g);i++)ring.gaps[idx[i]]=true;
+    // avoid a free fall on turn 1 through the ring under the payload's start line
+    s.rings.push(ring);
+    const cand=shuffle(s,[...Array(n).keys()].filter(i=>!(r===0&&i===0)));for(let i=0;i<Math.min(st[r]??0,cand.length);i++)s.sentries.push({id:s.uid++,ring:r,sec:cand[i]})}
+  for(const [k,v] of Object.entries(cfg.deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const absA=(s,r,sec)=>md(sec+s.rings[r].rot);
+const locS=(s,r,a)=>md(a-s.rings[r].rot);
+const payA=s=>absA(s,s.p.ring,s.p.sec);
+const sentryAt=(s,r,sec)=>s.sentries.find(x=>x.ring===r&&x.sec===sec);
+const corpSentryAt=(s,r,sec)=>s.sentries.find(x=>x.ring===r&&x.sec===sec&&!x.mine);
+function canTarget(s,k,tg){const t=CARDS[k].t;
+  if(t==="ring"||t==="ringdir"){if(tg.ring==null||tg.ring<0||tg.ring>=s.rings.length||tg.ring>s.p.ring+cfg.reach)return false;
+    if(k==="HOLD"&&s.rings[tg.ring].held)return false;if(k==="BRIDGE"&&(s.rings[tg.ring].bridged||tg.ring<=s.p.ring))return false;
+    if(t==="ringdir"&&tg.dir!=null&&tg.dir!==1&&tg.dir!==-1)return false;return true}
+  if(t==="sentry")return tg.sid!=null&&s.sentries.some(x=>x.id===tg.sid&&!x.mine);return false}
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>s.en)return false;
+  if(!canTarget(s,c.k,tg))return false;if(d.t==="ringdir"&&tg.dir==null)return false;
+  if(d.t==="ringdir")for(const r of group(s,tg.ring))s.rings[r].rot=md(s.rings[r].rot+tg.dir*d.n);
+  else if(c.k==="HOLD")for(const r of group(s,tg.ring))s.rings[r].held=true;
+  else if(c.k==="BRIDGE")s.rings[tg.ring].bridged=true;
+  else if(c.k==="REVERSE"){const t=s.rings[group(s,tg.ring)[0]];t.speed=-t.speed}
+  else if(c.k==="HIJACK")s.sentries.find(x=>x.id===tg.sid).mine=true;
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
+/* rings welded together form a group that turns as one at its outermost ring's speed (no card welds rings at present; kept as a lever for later) */
+function group(s,r){let a=r,b=r;while(a>0&&s.rings[a].link)a--;while(b+1<s.rings.length&&s.rings[b+1].link)b++;const g=[];for(let i=a;i<=b;i++)g.push(i);return g}
+const delta=(s,r)=>{const g=group(s,r);return g.some(i=>s.rings[i].held)?0:s.rings[g[0]].speed};
+/* the fall from the current position along the payload's line; returns {path, core, stop} without changing s */
+function fallPath(s,useBridge){const a=payA(s);const path=[];let r=s.p.ring;let stop=null;
+  while(r+1<s.rings.length){const nr=r+1;const sec=locS(s,nr,a);const open=s.rings[nr].gaps[sec]||(useBridge&&s.rings[nr].bridged);const sen=corpSentryAt(s,nr,sec);
+    if(!open){stop={ring:nr,why:"wall"};break}if(sen){stop={ring:nr,why:"sentry"};break}path.push({ring:nr,sec});r=nr}
+  const core=!stop&&a===md(cfg.keyhole);if(!stop&&!core)stop={ring:s.rings.length,why:"keyhole"};return{path,core,stop,a}}
+function resolve(s){const ev={lines:[],scr:[],fell:[],links:0,data:0,hj:0,core:false,trace0:s.trace,won:false};if(s.outcome)return ev;const n=NS();const L=(k,t)=>ev.lines.push([k,t]);
+  const k=s.p.ring;const dk=delta(s,k);const A0=payA(s);
+  // (1) spin + sentry sweeps on the rings next to the payload's ring
+  const sp=s.rings.map((g,r)=>delta(s,r));
+  L("d",`Spin: `+sp.map((d,r)=>`R${r+1} ${s.rings[r].held?"HOLD":(d>0?"+"+d:d<0?"−"+(-d):"0")}`).join(" · "));
+  for(const x of s.sentries){if(Math.abs(x.ring-k)!==1)continue;const dv=sp[x.ring]-dk;const o0=md(absA(s,x.ring,x.sec)-A0);let hitL=false;
+    if(dv===0)hitL=o0===0;else{const sg=Math.sign(dv);for(let st=1;st<=Math.abs(dv);st++)if(md(o0+sg*st)===0){hitL=true;break}}
+    if(hitL){if(x.mine){ev.hj++;L("g",`R${x.ring+1} hijacked sentry ${dv===0?"sits on":"sweeps across"} your line: +1 data`)}else{ev.scr.push(x.id);L("n",`R${x.ring+1} sentry ${dv===0?"sits on":"sweeps across"} your line: trace +${cfg.scrape}`)}}}
+  for(let r=0;r<s.rings.length;r++)s.rings[r].rot=md(s.rings[r].rot+sp[r]);
+  // (2) fall: every ring fallen through this END TURN is a link worth its number in data; the core is a link too
+  const fp=s.grip?{path:[],core:false,stop:{why:"grip"},a:payA(s)}:fallPath(s,true);
+  for(const st of fp.path){s.p={ring:st.ring,sec:st.sec};ev.fell.push(st.ring);ev.links++;ev.data+=ev.links;L("u",`Payload slips into R${st.ring+1}: link ${ev.links}, +${ev.links} data`)}
+  if(fp.core){ev.links++;ev.data+=ev.links;ev.core=true;L("g",`Payload drops through the keyhole into the core: link ${ev.links}, +${ev.links} data`)}
+  else if(fp.stop){const st=fp.stop;L("d",st.why==="grip"?"GRIP: the payload holds on and does not fall this END TURN":st.why==="keyhole"?`Core: your line is not on the keyhole (turn R${s.p.ring+1} +${md(md(cfg.keyhole)-fp.a)} or −${md(fp.a-md(cfg.keyhole))})`:st.why==="sentry"?`R${st.ring+1}: a sentry blocks the gap on your line`:`R${st.ring+1}: wall on your line`+gapHint(s,st.ring,fp.a))}
+  if(ev.links>1)L("s",`CHANNEL ×${ev.links}: ${[...Array(ev.links).keys()].map(i=>i+1).join("+")} = ${ev.data} data`);
+  s.data+=ev.data+ev.hj;
+  if(ev.core){s.uploads++;s.p=spawn(s);L("u",`Upload ${s.uploads} done. A new payload loads into R1's gap nearest the top`)}
+  // (3) trace
+  const add=cfg.traceBase+ev.scr.length*cfg.scrape;s.trace+=add;
+  for(const g of s.rings){g.held=false;g.bridged=false}s.grip=false;
+  s.turn++;if(s.data>=cfg.dataTarget)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
+  ev.won=s.outcome==="won";
+  return ev}
+/* a new payload: R1's gap nearest the top (ties go clockwise) */
+function spawn(s){const n=NS();for(let d=0;d<=n/2;d++)for(const a of [md(d),md(-d)]){const sec=locS(s,0,a);if(s.rings[0].gaps[sec])return{ring:0,sec}}return{ring:0,sec:0}}
+function gapHint(s,r,a){const g=s.rings[r];let cw=null,ccw=null;for(let d=1;d<NS();d++){if(cw==null&&g.gaps[locS(s,r,md(a-d))]&&!corpSentryAt(s,r,locS(s,r,md(a-d))))cw=d;if(ccw==null&&g.gaps[locS(s,r,md(a+d))]&&!corpSentryAt(s,r,locS(s,r,md(a+d))))ccw=d}
+  // turning ring r clockwise by d moves a sector at angle a-d onto a
+  return cw==null?"":` (to open it: turn R${r+1} +${cw} or −${ccw})`}
+/** GRIP is free: the payload does not fall this END TURN (to wait for a longer channel). */
+function setGrip(s,v){if(s.outcome||!!s.grip===v)return false;s.grip=v;return true}
+function endTurn(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy+s.bonusE;s.bonusE=0;if(!s.outcome)draw(s);return ev}
+/* how many END TURNs with no plays until the payload falls again */
+function freeSlip(s){const t=clone(s);t.hand=[];for(let i=1;i<=8;i++){const d0=t.data;resolve(t);if(t.data>d0)return{in:i,to:t.uploads>s.uploads?"core":"R"+(t.p.ring+1)};if(t.outcome)return null}return null}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,pend=null,hover=null,log=[],showAfter=false,holdF=false;
+const C=280,RO=236,RC=50;
+function geo(st){const n=st.rings.length;const w=(RO-RC)/n;return{n,w,ro:r=>RO-r*w,ri:r=>RO-(r+1)*w,rm:r=>RO-(r+.5)*w}}
+const ang=a=>-Math.PI/2+a*Math.PI*2/NS();
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;pend=null;hover=null;log=["Fight start. Your payload sits in a gap of the outer ring, at the top."];render()}
+function curTarget(){if(sel<0)return null;if(pend)return hover&&hover.dir!=null?{...pend,dir:hover.dir}:null;return hover}
+function view(){let st=S;const c=S.hand[sel];const tg=curTarget();if(c&&tg&&(CARDS[c.k].t!=="ringdir"||tg.dir!=null)){const t=clone(S);if(play(t,sel,tg))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function drawLock(st,f,ev,after){const g=geo(st);const n=NS();let o="";const c=S.hand[sel];const ct=c?CARDS[c.k].t:null;
+  for(let r=0;r<g.n;r++){const ring=st.rings[r];const ringLit=!after&&!pend&&c&&(ct==="ring"||ct==="ringdir")&&canTarget(st,c.k,{ring:r});const isPend=pend&&pend.ring===r;
+    for(let sec=0;sec<n;sec++){const a=absA(st,r,sec);const a1=ang(a)-Math.PI/n+0.02,a2=ang(a)+Math.PI/n-0.02;const ro=g.ro(r)-1.5,ri=g.ri(r)+1.5;
+      const gap=ring.gaps[sec];const sen=sentryAt(st,r,sec);const senLit=!after&&c&&ct==="sentry"&&sen&&!sen.mine;
+      const fill=gap?"#030507":(r===st.p.ring?"#2c4a56":"#2a3344");const stroke=senLit||ringLit||isPend?"#ffe066":gap?"#56708c":"#3c485c";
+      o+=`<path data-ring="${r}" data-sec="${sec}" d="M${P(ri,a1)} L${P(ro,a1)} A${ro},${ro} 0 0 1 ${P(ro,a2)} L${P(ri,a2)} A${ri},${ri} 0 0 0 ${P(ri,a1)} Z" fill="${fill}" stroke="${stroke}" stroke-width="${senLit||ringLit||isPend?2.5:1.2}" ${gap?'stroke-dasharray="4 3"':""} style="cursor:${senLit||ringLit?"pointer":"default"}"><title>R${r+1} ${gap?"gap":"wall"}${sen?", sentry":""}</title></path>`;
+      const am=ang(a),rm=g.rm(r);
+      if(sen)o+=`<text x="${C+rm*Math.cos(am)}" y="${C+rm*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${sen.mine?"#36d6c3":"#ff5d6c"}" pointer-events="none">◆</text>`;}
+    // ring label pill on the sector boundary opposite the payload, so it never covers the payload or its line
+    const ba=ang(md(payA(st)+Math.floor(n/2)))-Math.PI/n;const rm=g.rm(r);const gs=st.rings[group(st,r)[0]].speed;const sp=ring.held?"HOLD":(gs>0?"+"+gs:gs<0?"−"+(-gs):"0");const lb=`R${r+1} ${ring.link?"⚙":""}${sp}`;const bw=lb.length*6.4+8;
+    const lx=C+rm*Math.cos(ba),ly=C+rm*Math.sin(ba);
+    o+=`<rect x="${lx-bw/2}" y="${ly-8}" width="${bw}" height="16" rx="3" fill="#0d1117" stroke="${ring.held?"#ffe066":ring.bridged?"#36d6c3":"#3a4658"}" pointer-events="none"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${ring.held?"#ffe066":"#c792ea"}" pointer-events="none">${lb}</text>`}
+  // core + keyhole
+  const ka=ang(md(cfg.keyhole));
+  o+=`<circle cx="${C}" cy="${C}" r="${RC-2}" fill="#151b24" stroke="#c792ea" stroke-width="2"/>`;
+  o+=`<polygon points="${P(RC-2,ka-0.28)} ${P(RC-2,ka+0.28)} ${P(RC-18,ka)}" fill="#ffe066"/>`;
+  o+=`<text x="${C}" y="${C-2}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#c792ea" pointer-events="none">CORE</text><text x="${C}" y="${C+13}" text-anchor="middle" font-size="9" fill="#7d8b9c" pointer-events="none">keyhole ▲</text>`;
+  // payload line + payload
+  const pa=payA(st);const am=ang(pa);
+  o+=`<line x1="${C+(RO+14)*Math.cos(am)}" y1="${C+(RO+14)*Math.sin(am)}" x2="${C+(RC-2)*Math.cos(am)}" y2="${C+(RC-2)*Math.sin(am)}" stroke="#36d6c3" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7" pointer-events="none"/>`;
+  const won=after&&st.outcome==="won";const prm=won?RC*0.55:g.rm(st.p.ring);
+  o+=`<circle cx="${won?C:C+prm*Math.cos(am)}" cy="${won?C+18:C+prm*Math.sin(am)}" r="11" fill="#36d6c3" stroke="#0a0e13" stroke-width="2" pointer-events="none"/><text x="${won?C:C+prm*Math.cos(am)}" y="${(won?C+18:C+prm*Math.sin(am))+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a0e13" pointer-events="none">P</text>`;
+  // corner readouts
+  o+=`<text x="12" y="22" font-family="Oxanium" font-weight="700" font-size="13" fill="${after?"#ffe066":"#7d8b9c"}">${after?"AFTER END TURN":"NOW"}</text>`;
+  o+=`<text x="12" y="40" font-size="10.5" fill="#7d8b9c">R1 = outer ring</text><text x="12" y="55" font-size="10.5" fill="#7d8b9c">+ turns clockwise</text>`;
+  o+=`<rect x="440" y="10" width="14" height="12" fill="#2a3344" stroke="#3c485c"/><text x="458" y="20" font-size="10.5" fill="#7d8b9c">wall</text><rect x="494" y="10" width="14" height="12" fill="#030507" stroke="#56708c" stroke-dasharray="3 2"/><text x="512" y="20" font-size="10.5" fill="#7d8b9c">gap</text>`;
+  o+=`<text x="440" y="40" font-size="13" fill="#ff5d6c">◆</text><text x="455" y="39" font-size="10.5" fill="#7d8b9c">sentry</text><text x="494" y="40" font-size="13" fill="#36d6c3">◆</text><text x="509" y="39" font-size="10.5" fill="#7d8b9c">yours</text>`;
+  if(after&&ev){const add=st.trace-ev.trace0;o+=`<text x="548" y="548" text-anchor="end" font-size="11" fill="#ff5d6c">trace +${add}</text>`}
+  return o}
+function render(){const {st,ev,f}=view();const after=showAfter||holdF;
+  $("wh").innerHTML=after&&!S.outcome?drawLock(f,null,ev,true):drawLock(st,f,ev,false);
+  $("depth").textContent="R"+(S.p.ring+1);$("data").textContent=S.data;$("dtgt").textContent=cfg.dataTarget;$("tgtTx").textContent=cfg.dataTarget;
+  $("trace").textContent=S.trace;$("tmax").textContent=cfg.traceMax;$("en").textContent=st.en+"/"+cfg.energy;$("turn").textContent=S.turn;
+  $("vNow").classList.toggle("on",!after);$("vAfter").classList.toggle("on",after);
+  const fsl=S.outcome?null:freeSlip(st);
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this play)":""}:</b> data ${st.data} → <span class="g">${f.data}</span>/${cfg.dataTarget} · payload R${st.p.ring+1} → <span class="u">${f.uploads>st.uploads?"CORE (upload)":"R"+(f.p.ring+1)}</span> · trace ${st.trace} → <span class="n">${f.trace}</span>/${cfg.traceMax}${f.outcome==="won"?' · <span class="g">LOCK OPEN</span>':f.outcome==="lost"?' · <span class="n">LOCKED OUT</span>':""}<br>`+ev.lines.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>")+`<br><span class="d">Without plays: ${fsl?`the spin alone gives data in ${fsl.in} turn${fsl.in>1?"s":""} (${fsl.to})`:"no free data in the next 8 turns"}.</span>`;
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Data stolen: the lock is yours":"Traced and locked out"} on turn ${S.turn-1}. R restarts.</div>`:"";
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===sel?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  const c=S.hand[sel];$("dirRow").hidden=!pend;
+  $("hint").textContent=S.outcome?"":!c?"Pick a card. Space ends the turn.":pend?`${c.k} R${pend.ring+1}: pick a direction (hover to preview).`:CARDS[c.k].t==="sentry"?`Click a sentry to ${c.k}.`:`Click a ring for ${c.k}.`;
+  $("grip").textContent=`GRIP: ${S.grip?"ON":"off"} (G)`;$("grip").classList.toggle("on",!!S.grip);$("grip").disabled=!!S.outcome;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("scrTx").textContent=cfg.scrape;$("baseTx").textContent=cfg.traceBase}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;if(CARDS[cd.k].cost>S.en)return;sel=sel===i?-1:i;pend=null;hover=null;render()}
+function doPlay(tg){const hi=sel;const k=S.hand[hi].k;sel=-1;pend=null;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok)log.unshift(`T${S.turn}: ${k}${tg.ring!=null?" R"+(tg.ring+1):""}${tg.dir?(tg.dir>0?" +":" −"):""}${tg.sid?" a sentry":""}`);return ok})}
+function targetOf(e){const p=e.target.closest("[data-ring]");if(!p)return null;const r=+p.dataset.ring,sec=+p.dataset.sec;const c=S.hand[sel];if(!c)return null;
+  if(CARDS[c.k].t==="sentry"){const x=sentryAt(S,r,sec);return x?{sid:x.id}:null}return{ring:r}}
+$("wh").addEventListener("click",e=>{if(sel<0||pend)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c.k,tg))return;
+  if(CARDS[c.k].t==="ringdir"){pend={ring:tg.ring};hover=null;render();return}doPlay(tg)});
+$("wh").addEventListener("mousemove",e=>{if(sel<0||pend)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&CARDS[c.k].t!=="ringdir"&&canTarget(S,c.k,tg)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+const dirPlay=d=>{if(pend)doPlay({ring:pend.ring,dir:d})};
+$("dirL").onclick=()=>dirPlay(-1);$("dirR").onclick=()=>dirPlay(1);$("dirX").onclick=()=>{pend=null;hover=null;render()};
+$("dirL").onmouseenter=()=>{hover={dir:-1};render()};$("dirR").onmouseenter=()=>{hover={dir:1};render()};
+$("dirL").onmouseleave=$("dirR").onmouseleave=()=>{hover=null;render()};
+$("vNow").onclick=()=>{showAfter=false;render()};$("vAfter").onclick=()=>{showAfter=!showAfter;render()};
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;pend=null;hover=null;const d0=S.p.ring;const ev=endTurn(S);undo=[];log.unshift(`T${S.turn-1}: ${ev.won?"into the core!":S.p.ring>d0?`fell to R${S.p.ring+1}`+(ev.bonus?` (channel +${ev.bonus} energy)`:""):"no fall"}, trace ${S.trace}.`);render()};
+$("grip").onclick=()=>{const v=!S.grip;act(()=>{const ok=setGrip(S,v);if(ok)log.unshift(`T${S.turn}: GRIP ${v?"on":"off"}`);return ok})};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;pend=null;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="100px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.sectors=Math.max(4,Math.min(12,cfg.sectors));for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";b.append(el("b","","GRIP free"));b.append(el("span","","Toggle (G): the payload does not fall this END TURN, so you can wait for a longer channel."));for(const [k,t] of Object.entries(CARDS)){b.append(el("b","",`${k} ${t.cost}⚡`));b.append(el("span","",t.tx))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="g")$("grip").click();else if(k==="f"){if(!holdF){holdF=true;render()}}
+  else if((k==="q"||k==="e")&&pend)dirPlay(k==="q"?-1:1);
+  else if(k==="escape"){sel=-1;pend=null;hover=null;render()}else if(/^[1-7]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+document.addEventListener("keyup",e=>{if(e.key.toLowerCase()==="f"&&holdF){holdF=false;render()}});
+cfg=mk("easy");legend();buildLevers();start();
+window.TUM={get S(){return S},set S(v){S=v;render()},newFight,play,setGrip,endTurn,resolve,fallPath,clone,canTarget,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS,render};
+</script>
+<script>
+/* Greedy bot for balance checks (console: TUM_BOT.batch("easy",[1,2,3,4,5,6,7,8],"HIJACK")). Tries every play sequence up to 3 cards,
+   scores the resolved END TURN plus 3 turns of the lock spinning on its own (so it values welds and reversals). */
+window.TUM_BOT=(()=>{const T=TUM;let api;
+function opts(s){const out=s.grip?[]:[[-1,{grip:true}]];const seen=new Set();s.hand.forEach((c,i)=>{if(seen.has(c.k))return;seen.add(c.k);const d=T.CARDS[c.k];if(d.cost>s.en)return;
+ if(d.t==="ringdir"){for(let r=0;r<s.rings.length;r++)if(T.canTarget(s,c.k,{ring:r}))for(const dir of[1,-1])out.push([i,{ring:r,dir}])}
+ else if(d.t==="ring"){for(let r=0;r<s.rings.length;r++)if(T.canTarget(s,c.k,{ring:r}))out.push([i,{ring:r}])}
+ else if(d.t==="sentry"){for(const x of s.sentries)out.push([i,{sid:x.id}])}});return out}
+function score(s){const f=T.clone(s);T.resolve(f);if(f.outcome==="won")return 1e6-f.turn;if(f.outcome==="lost")return -1e6+f.data;
+ let v=f.data*20-f.trace*9+f.p.ring*6;const g=T.clone(f);g.hand=[];let w=0.7;for(let i=0;i<api.H&&!g.outcome;i++){const d0=g.data,t0=g.trace;T.resolve(g);v+=w*((g.data-d0)*20-(g.trace-t0)*9);w*=0.7}return v}
+const key=s=>JSON.stringify([s.rings.map(g=>[g.rot,g.speed,g.held,g.bridged]),s.sentries.map(x=>x.mine?-x.id:x.id),s.en,s.grip,s.hand.map(c=>c.k).sort()]);
+function best(s,depth,seen){seen=seen||new Set();let bs=score(s),bp=[];if(depth<=0)return[bs,bp];for(const [i,tg] of opts(s)){const t=T.clone(s);if(i<0?!T.setGrip(t,true):!T.play(t,i,tg))continue;const kk=key(t);if(seen.has(kk))continue;seen.add(kk);const [sc,pl]=best(t,i<0?depth:depth-1,seen);if(sc>bs+0.001){bs=sc;bp=[[i<0?"GRIP":t.discard[t.discard.length-1].k,tg],...pl]}}return[bs,bp]}
+function runOne(fight,seed,ban,over){const keep=T.cfg();const c=T.mk(fight);Object.assign(c,over||{});if(ban)c.deck[ban]=0;T.setCfg(c);const s=T.newFight(seed);const plays={};let maxL=0;
+ while(!s.outcome&&s.turn<40){const [,pl]=best(s,3);for(const [k,tg] of pl){if(k==="GRIP"){T.setGrip(s,true);plays.GRIP=(plays.GRIP||0)+1;continue}const i=s.hand.findIndex(x=>x.k===k);if(i<0||!T.play(s,i,tg))break;plays[k]=(plays[k]||0)+1}const ev=T.endTurn(s);maxL=Math.max(maxL,ev.links)}
+ T.setCfg(keep);return{won:s.outcome==="won",turns:s.turn-1,trace:s.trace,data:s.data,plays,maxL}}
+function batch(fight,seeds,ban,over){let w=0,t=0,ml=0,dt=0;const pl={};for(const sd of seeds){const r=runOne(fight,sd,ban,over);if(r.won){w++;t+=r.turns}ml+=r.maxL;dt+=r.data;for(const k in r.plays)pl[k]=(pl[k]||0)+r.plays[k]}
+ return{fight,ban:ban||"-",wins:w+"/"+seeds.length,avgWinTurns:w?(t/w).toFixed(1):"-",avgData:(dt/seeds.length).toFixed(1),avgBestChain:(ml/seeds.length).toFixed(1),plays:JSON.stringify(pl)}}
+/* async batches so the page stays responsive: TUM_BOT.jobs([{f:"easy",ban:"HIJACK",over:{energy:3},tag:"x"}],[1,2,3]); read TUM_BOT.RES / TUM_BOT.DONE */
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+ const step=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const r=runOne(j.f,sd,j.ban,j.over);const a=acc.get(j)||{n:0,w:0,t:0,d:0,ml:0};a.n++;if(r.won){a.w++;a.t+=r.turns}a.d+=r.data;a.ml+=r.maxL;acc.set(j,a);
+  if(a.n===seeds.length)api.RES.push(`${j.tag||""} ${j.f} ban ${j.ban||"-"}: ${a.w}/${a.n} turns ${a.w?(a.t/a.w).toFixed(1):"-"} data ${(a.d/a.n).toFixed(1)} chain ${(a.ml/a.n).toFixed(1)}`);setTimeout(step,0)};setTimeout(step,0)}
+api={H:3,jobs,runOne,batch,best,score};return api})();
+</script>
