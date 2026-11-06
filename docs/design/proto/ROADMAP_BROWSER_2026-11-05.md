@@ -32,3 +32,10 @@ feeling like a guerrilla war. First whole-loop build: `tools/proto_web/night_war
 Gf58spNvAU9omgLP5x6ei7): city map with nightly orders (infiltrate, sabotage, recruit, lie low), raids on a clock fed
 by the factories within 3 links, and one battle field used both ways (raid = hold the left; infiltration = push right
 to the Core before the alarm). The combat and raid labs are superseded unless the designer wants pieces from them.
+
+## Update 2026-11-05 late: two distinct modes, the spinner stays
+Designer: the spinner is the game's founding tactical element and is not negotiable; combat and raid stay two
+separate, distinct modes. Night War now runs infiltration as the spinner (the combat lab engine, generated into the
+page by `tools/proto_web/build_spin.py` from `combat_lab.html`, so rule changes in the lab carry over by re-running
+it), with the squad's operatives supplying the spinner deck and the district type setting the waves; raids stay
+the tower-defense autobattler. The spinner rules dropdown picks any combat lab idea inside the war (default Salvage).
