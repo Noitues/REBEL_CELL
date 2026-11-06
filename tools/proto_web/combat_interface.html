@@ -1,0 +1,213 @@
+<title>Rebel Cell Interface</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: two concentric rings on the left (corp ports outside, your daemon sockets inside, uplink at the top), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.card.dae .nm{color:var(--us)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display)}
+</style>
+
+<div class="top"><h1>Interface</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">You are jacked into a corp node. Your inner ring has 8 sockets for DAEMONS (teal); the corp's outer ring has 8 PORTS (purple). Each END TURN every daemon runs against the port it faces, one after another clockwise from the UPLINK at the top. A daemon that does its job adds a link to your CHAIN, and each link hits harder than the last (1, 2, 3...); a miss or an empty socket breaks it. Ports you break go OPEN and pass the chain through, so the ring gets stronger as you tear the node apart. A ROUTER you crack is yours: it steers the corp ring. Then the corp ring turns by the amount it shows. Steal the data before the trace finds you.</p>
+<div class="wrap">
+  <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Daemon ring inside the corp port ring"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Data <b id="data" style="color:var(--good)"></b>/<span id="tgt"></span></span><span>Trace <b id="trace" style="color:var(--bad)"></b>/<span id="tmax"></span></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button id="tL">Turn my ring ↺ (Q)</button><button id="tR">Turn my ring ↻ (E)</button><span class="note" id="tCost"></span></div>
+    <div class="row" id="steerRow" hidden><button id="sL">Corp turn −1 (A)</button><button id="sR">Corp turn +1 (D)</button><span class="note" id="steerTx"></span></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Daemons and ports</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Pick a card (1-6), then click a socket: a daemon installs into an empty socket or replaces one of yours (the old one goes to the discard). SWAP trades a socket's daemon with its clockwise neighbor. Q / E turn your whole ring one step (<span id="tcTx"></span> energy each); A / D spend a hijacked router's steer. Space ends the turn, Z undoes, R restarts. Installed daemons stay until ICE deletes them; your hand is discarded at END TURN.<br>
+    END TURN order: the 8 positions run in order 1 to 8, clockwise from the UPLINK. A hit adds a link; the link number is the hit's power (damage to a port, or data stolen). A miss, an empty socket or ICE resets the chain to 0. A DATA port next to an unbroken FIREWALL is locked (LEECH misses), so crack the firewall earlier in the same chain. RELAY runs as a copy of the daemon before it if that one would hit its port, else of the daemon after it (a link of its own). Then every unbroken ALARM that no SPOOF faced rings (trace +1), the sysadmin sweep adds <span id="swTx"></span> trace, and the corp ring turns. The panel above the hand and the badges on the ring show exactly what END TURN will do; the faint codes outside the ring are the ports each position will face next turn.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const N=8;
+const DAE={
+  CRACKER:{g:"CRACK",tx:"Hits a FIREWALL or a ROUTER: link damage."},
+  LEECH:{g:"LEECH",tx:"Hits an unlocked DATA port: steals link data."},
+  SHIELD:{g:"SHIELD",tx:"Blocks ICE (it is not deleted) and hits it: link damage."},
+  SPOOF:{g:"SPOOF",tx:"Silences an ALARM this turn and hits it: link damage."},
+  RELAY:{g:"RELAY",tx:"Runs as a copy of a neighbor: the daemon before it if that one would hit here, else the one after it."}
+};
+const PORT={
+  DATA:{g:"DATA",tx:"Holds data. LEECH steals link data. Locked while an unbroken FIREWALL is next to it. Empty = OPEN."},
+  FIREWALL:{g:"FIREWALL",tx:"Locks the DATA ports next to it. CRACKER breaks it."},
+  ICE:{g:"ICE",tx:"Deletes any daemon but SHIELD that faces it (trace +1). SHIELD breaks it."},
+  ALARM:{g:"ALARM",tx:"Rings every END TURN (trace +1) unless a SPOOF faces it. SPOOF breaks it."},
+  ROUTER:{g:"ROUTER",tx:"Drives the corp ring. CRACKER breaks it and it becomes yours: HIJACKED."},
+  OPEN:{g:"open",tx:"Broken. Any daemon facing it passes the chain on: a free link."},
+  HIJACK:{g:"HIJACKED",tx:"Your router. Passes the chain on (a free link) and gives 1 steer a turn: change the corp's next turn by 1."}
+};
+const GH={DATA:"DAT",FIREWALL:"FW",ICE:"ICE",ALARM:"ALM",ROUTER:"RTR",OPEN:"open",HIJACK:"YOURS"};
+const ACT={SWAP:{cost:0,t:"ours",tx:"Swap a socket's daemon with its clockwise neighbor. Draw 1."},JAM:{cost:1,t:"none",tx:"The corp ring does not turn at this END TURN (keep a good alignment). Draw 1."},OVERCLOCK:{cost:1,t:"none",tx:"This END TURN, a chain still alive after position 8 runs on round the ring a second lap."}};
+const CARDS=Object.assign({},...Object.entries(DAE).map(([k,v])=>({[k]:{cost:1,t:"sock",dae:true,tx:"Install. "+v.tx}})),ACT);
+const BASE={energy:3,hand:4,target:13,traceMax:14,sweep:1,turnCost:1,dataHp:5,fwHp:3,iceHp:3,alarmHp:2,routerHp:3,
+  spins:"1,2,-1,3,-2,1",layout:"DATA:3,FIREWALL:2,ICE:1,ALARM:1,ROUTER:1",
+  deck:{CRACKER:3,LEECH:3,SHIELD:2,SPOOF:2,RELAY:2,SWAP:2,JAM:1,OVERCLOCK:1}};
+const FIGHTS={easy:{},hard:{energy:2,target:14,traceMax:12,iceHp:4,alarmHp:3,spins:"2,-1,3,-2,1,-3"}};
+const LEVERS=[["energy","Energy per turn","n"],["hand","Hand size","n"],["target","Data to steal","n"],["traceMax","Trace that catches you","n"],["sweep","Sysadmin sweep: trace per turn","n"],["turnCost","Energy to turn your ring 1 step","n"],
+  ["dataHp","Data in each DATA port","n"],["fwHp","FIREWALL integrity","n"],["iceHp","ICE integrity","n"],["alarmHp","ALARM integrity","n"],["routerHp","ROUTER integrity","n"],["spins","Corp turn values (picked at random)","t"],["layout","Corp ports TYPE:count (8 total)","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);const mod=a=>((a%N)+N)%N;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const hpOf=t=>({DATA:cfg.dataHp,FIREWALL:cfg.fwHp,ICE:cfg.iceHp,ALARM:cfg.alarmHp,ROUTER:cfg.routerHp}[t]||0);
+/* ---------- engine ---------- */
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,turn:1,urot:0,crot:0,ports:[],socks:Array(N).fill(null),intent:[],en:cfg.energy,trace:0,data:0,jam:false,over:false,adj:0,steer:0,hand:[],draw:[],discard:[],uid:1,outcome:""};
+  const types=[];for(const part of cfg.layout.split(",")){const [k,v]=part.split(":");const kk=(k||"").trim();for(let i=0;i<(+v||0);i++)if(PORT[kk]&&hpOf(kk))types.push(kk)}
+  while(types.length<N)types.push("DATA");types.length=N;shuffle(s,types);
+  s.ports=types.map(t=>({type:t,hp:hpOf(t)}));
+  const sp=cfg.spins.split(",").map(Number).filter(x=>!isNaN(x));for(let t=0;t<40;t++)s.intent.push(sp[Math.floor(rnd(s)*sp.length)]||0);
+  for(const [k,v] of Object.entries(cfg.deck))for(let i=0;i<v;i++)if(CARDS[k])s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const sockAt=(s,p)=>mod(p-s.urot), portAt=(s,p)=>mod(p-s.crot);
+const posOfSock=(s,j)=>mod(j+s.urot), posOfPort=(s,i)=>mod(i+s.crot);
+function canTarget(s,k,j){const t=CARDS[k].t;if(t==="sock")return true;if(t==="ours")return !!s.socks[j]||!!s.socks[mod(j+1)];return false}
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>s.en)return false;
+  if(d.t!=="none"){if(tg.sock==null||!canTarget(s,c.k,tg.sock))return false}
+  const j=tg.sock;
+  if(d.dae){const old=s.socks[j];if(old)s.discard.push(old);s.socks[j]={id:c.id,k:c.k};s.en-=d.cost;s.hand.splice(hi,1);return true}
+  if(c.k==="SWAP"){const q=mod(j+1);[s.socks[j],s.socks[q]]=[s.socks[q],s.socks[j]];s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);drawOne(s);return true}
+  else if(c.k==="JAM"){if(s.jam)return false;s.jam=true;s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);drawOne(s);return true}
+  else if(c.k==="OVERCLOCK"){if(s.over)return false;s.over=true}
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
+function turnMine(s,dir){if(s.outcome||s.en<cfg.turnCost)return false;s.en-=cfg.turnCost;s.urot=mod(s.urot+dir);return true}
+function steer(s,dir){if(s.outcome||s.steer<=0)return false;s.steer--;s.adj+=dir;return true}
+function spinNow(s){return (s.jam?0:s.intent[s.turn-1])+s.adj}
+function locked(s,i){return [mod(i-1),mod(i+1)].some(q=>s.ports[q].type==="FIREWALL"&&s.ports[q].hp>0)}
+function wouldHit(s,typ,i){const t=s.ports[i].type;if(t==="OPEN"||t==="HIJACK")return true;if(t==="ICE")return typ==="SHIELD";if(t==="DATA")return typ==="LEECH"&&!locked(s,i);if(t==="FIREWALL"||t==="ROUTER")return typ==="CRACKER";if(t==="ALARM")return typ==="SPOOF";return false}
+function drawOne(s){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}
+function resolve(s){const ev={pos:Array(N).fill(null),pos2:Array(N).fill(null),lines:[],spin:0,silenced:[],rang:[],deleted:[],broke:[],maxLink:0};if(s.outcome)return ev;
+  let link=0,prev=null;const L=(k,t)=>ev.lines.push([k,t]);
+  for(let step=0;step<N*(s.over?2:1);step++){const p=step%N,lap2=step>=N;if(lap2&&link===0)break;const j=sockAt(s,p),i=portAt(s,p);const d=s.socks[j],pt=s.ports[i];const P=lap2?`${p+1} (lap 2)`:`${p+1}`;
+    if(!d){if(link)L("d",`${P}: empty socket (chain broken)`);link=0;prev=null;ev[lap2?"pos2":"pos"][p]={r:"empty"};continue}
+    const nx=s.socks[sockAt(s,p+1)];const nk=nx&&nx.k!=="RELAY"?nx.k:null;const typ=d.k==="RELAY"?(prev&&wouldHit(s,prev,i)?prev:nk&&wouldHit(s,nk,i)?nk:prev):d.k;const nm=d.k==="RELAY"?`RELAY(${typ||"nothing"})`:d.k;prev=typ;
+    const hitP=()=>{link++;ev.maxLink=Math.max(ev.maxLink,link);return link};
+    const brk=(to)=>{pt.type=to;pt.hp=0;ev.broke.push(i)};
+    const miss=(why)=>{L("d",`${P}: ${nm} vs ${PORT[pt.type].g}: ${why}${link?" (chain broken)":""}`);link=0;ev[lap2?"pos2":"pos"][p]={r:"miss"}};
+    if(pt.type==="OPEN"||pt.type==="HIJACK"){const k=hitP();L("s",`${P}: ${nm} passes through ${PORT[pt.type].g}: link ${k}`);ev[lap2?"pos2":"pos"][p]={r:"pass",k};continue}
+    if(pt.type==="ICE"){if(typ==="SHIELD"){const k=hitP();pt.hp-=k;L("g",`${P}: ${nm} blocks ICE, −${k}${pt.hp<=0?": ICE broken":""} [link ${k}]`);ev[lap2?"pos2":"pos"][p]={r:"hit",k,t:`−${k}`};if(pt.hp<=0)brk("OPEN")}
+      else{s.socks[j]=null;s.discard.push(d);s.trace++;ev.deleted.push(j);L("n",`${P}: ICE deletes your ${nm}, trace +1${link?" (chain broken)":""}`);link=0;ev[lap2?"pos2":"pos"][p]={r:"del"}}continue}
+    if(pt.type==="DATA"){if(typ!=="LEECH"){miss("no effect");continue}if(locked(s,i)){miss("locked by a firewall");continue}
+      const k=hitP();const a=Math.min(k,pt.hp);pt.hp-=a;s.data+=a;L("g",`${P}: ${nm} steals ${a} data (${s.data})${pt.hp<=0?": port drained":""} [link ${k}]`);ev[lap2?"pos2":"pos"][p]={r:"hit",k,t:`+${a}`};if(pt.hp<=0)brk("OPEN");continue}
+    if(pt.type==="FIREWALL"||pt.type==="ROUTER"){if(typ!=="CRACKER"){miss("no effect");continue}
+      const k=hitP();pt.hp-=k;const w=pt.type;const done=pt.hp<=0;L("g",`${P}: ${nm} cracks ${w} −${k}${done?(w==="ROUTER"?": ROUTER HIJACKED":": FIREWALL down"):""} [link ${k}]`);ev[lap2?"pos2":"pos"][p]={r:"hit",k,t:`−${k}`};if(done)brk(w==="ROUTER"?"HIJACK":"OPEN");continue}
+    if(pt.type==="ALARM"){if(typ!=="SPOOF"){miss("no effect");continue}
+      const k=hitP();pt.hp-=k;ev.silenced.push(i);L("g",`${P}: ${nm} silences ALARM −${k}${pt.hp<=0?": ALARM broken":""} [link ${k}]`);ev[lap2?"pos2":"pos"][p]={r:"hit",k,t:`−${k}`};if(pt.hp<=0)brk("OPEN");continue}}
+  for(let i=0;i<N;i++){const pt=s.ports[i];if(pt.type==="ALARM"&&pt.hp>0&&!ev.silenced.includes(i)){s.trace++;ev.rang.push(i);L("n",`ALARM rings: trace +1`)}}
+  if(cfg.sweep){s.trace+=cfg.sweep;L("n",`sysadmin sweep: trace +${cfg.sweep} (${s.trace})`)}
+  if(s.data>=cfg.target)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
+  ev.spin=spinNow(s);if(!s.outcome){s.crot=mod(s.crot+ev.spin);L("s",`corp ring turns ${ev.spin>0?"+":""}${ev.spin}`)}
+  s.jam=false;s.over=false;s.adj=0;s.turn++;s.steer=s.ports.filter(x=>x.type==="HIJACK").length;return ev}
+function endTurn(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy;if(!s.outcome)draw(s);return ev}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,hover=null,log=[];
+const C=280,PO=246,PI=186,SO=176,SI=106;
+const ang=p=>-Math.PI/2+p*Math.PI*2/N;
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+const X=(r,a)=>(C+r*Math.cos(a)).toFixed(1),Y=(r,a,d=0)=>(C+r*Math.sin(a)+d).toFixed(1);
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;hover=null;log=["Jacked in. Your ring is empty; the uplink is at the top."];render()}
+function view(){let st=S;if(sel>=0&&hover){const t=clone(S);if(play(t,sel,hover))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function arc(r1,r2,a1,a2){return `M${P(r1,a1)} L${P(r2,a1)} A${r2},${r2} 0 0 1 ${P(r2,a2)} L${P(r1,a2)} A${r1},${r1} 0 0 0 ${P(r1,a1)} Z`}
+function txt(x,y,s,o){return `<text x="${x}" y="${y}" text-anchor="middle" pointer-events="none" ${o}>${s}</text>`}
+function render(){const {st,ev,f}=view();const svg=$("wh");let o="";const c=S.hand[sel];const h=Math.PI/N;
+  // ports (outer)
+  for(let i=0;i<N;i++){const pt=st.ports[i];const p=posOfPort(st,i);const a=ang(p);const fp=f.ports[i];
+    const op=pt.type==="OPEN",hj=pt.type==="HIJACK";const lockd=pt.type==="DATA"&&locked(st,i);
+    o+=`<path d="${arc(PI,PO,a-h+0.012,a+h-0.012)}" fill="${op?"#10151d":hj?"#123c39":"#24162f"}" stroke="${hj?"#36d6c3":op?"#283241":"#6b4a86"}" stroke-width="1.5"><title>Corp ${PORT[pt.type].g}${pt.hp>0?`: ${pt.hp}`:""}${lockd?" (locked)":""}. ${PORT[pt.type].tx}</title></path>`;
+    o+=txt(X(218,a),Y(218,a,-1),PORT[pt.type].g,`font-family="Oxanium" font-weight="700" font-size="${op?11:12}" fill="${hj?"#36d6c3":op?"#55606e":"#c792ea"}"`);
+    if(pt.hp>0){const ch=fp.hp!==pt.hp||fp.type!==pt.type;const after=fp.type!==pt.type?"✕":fp.hp;
+      o+=txt(X(218,a),Y(218,a,15),`${pt.hp}${ch?` › ${after}`:""}${lockd?" locked":""}`,`font-family="Oxanium" font-weight="700" font-size="13" fill="${ch?"#ffb547":lockd?"#7d8b9c":"#d9e2ec"}"`)}
+    // next-turn ghost
+    const np=mod(p+(S.outcome?0:ev.spin));const na=ang(np);
+    o+=txt(X(261,na),Y(261,na,3),GH[fp.type],`font-size="9" fill="${fp.type==="HIJACK"?"#2a8f84":"#6a5a7b"}"`)}
+  // sockets (inner)
+  for(let j=0;j<N;j++){const d=st.socks[j];const p=posOfSock(st,j);const a=ang(p);const lit=c&&canTarget(st,c.k,j);const r=ev.pos[p],r2=ev.pos2[p];
+    o+=`<path data-sock="${j}" d="${arc(SI,SO,a-h+0.015,a+h-0.015)}" fill="${d?"#123c39":"#10151d"}" stroke="${lit?"#ffe066":d?"#36d6c3":"#283241"}" stroke-width="${lit?3:1.3}" style="cursor:${lit?"pointer":"default"}"><title>Position ${p+1}: ${d?"your "+d.k+". "+DAE[d.k].tx:"empty socket"}</title></path>`;
+    o+=d?txt(X(146,a),Y(146,a,r&&!S.outcome&&r.r!=="empty"?-1:5),DAE[d.k].g,`font-family="Oxanium" font-weight="700" font-size="12" fill="#36d6c3"`):txt(X(146,a),Y(146,a,4),"empty",`font-size="11" fill="#3b4656"`);
+    // forecast: link badge in the gap, effect under the daemon name
+    if(!S.outcome&&r&&r.r!=="empty"){const bx=X(181,a),by=Y(181,a);let col="#55606e",lb="–",fill="#10151d",ef="miss";
+      if(r.r==="hit"){col="#ffe066";lb="×"+r.k;fill="#3a2a10";ef=r.t+(/^\+/.test(r.t)?" data":" hit")}else if(r.r==="pass"){col="#7ee787";lb="×"+r.k;fill="#10261a";ef="free link"}else if(r.r==="del"){col="#ff5d6c";lb="✕";fill="#3a1720";ef="deleted"}
+      if(r2&&r2.k)ef+=` ↺${r2.t||"»"}`;
+      o+=`<circle cx="${bx}" cy="${by}" r="11" fill="${fill}" stroke="${col}" stroke-width="1.5" pointer-events="none"/>`+txt(bx,(+by+4).toFixed(1),lb,`font-size="10" font-weight="600" fill="${col}"`);
+      o+=txt(X(146,a),Y(146,a,13),ef,`font-size="10" font-weight="600" fill="${r.r==="hit"?"#ffe066":r.r==="pass"?"#7ee787":r.r==="del"?"#ff5d6c":"#55606e"}"`)}}
+  // order numbers just inside the daemon ring
+  for(let p=0;p<N;p++){const a=ang(p)-h+0.12;o+=txt(X(96,a),Y(96,a,3),p+1,`font-size="9" fill="#55606e"`)}
+  // uplink marker
+  o+=`<polygon points="${P(SI-4,ang(0))} ${P(SI-22,ang(0)-0.16)} ${P(SI-22,ang(0)+0.16)}" fill="#ffe066"/>`;
+  // core
+  const sp=spinNow(st);const nxt=S.intent.slice(S.turn,S.turn+3).map(x=>x>0?"+"+x:x).join(" ");
+  o+=`<circle cx="${C}" cy="${C}" r="82" fill="#151b24" stroke="#283241"/>`+txt(C,C-26,st.over?"OVERCLOCK: 2 laps":"UPLINK ▲ runs 1→8",`font-size="10" fill="${st.over?"#7ee787":"#ffe066"}"`)+txt(C,C-8,"corp ring turns",`font-size="10" fill="#7d8b9c"`);
+  o+=txt(C,C+20,st.jam&&!st.adj?"JAM":(sp>0?"↻ "+sp:sp<0?"↺ "+(-sp):"0"),`font-family="Oxanium" font-weight="700" font-size="26" fill="${st.jam||st.adj?"#7ee787":"#c792ea"}"`)+txt(C,C+40,`then ${nxt}`,`font-size="10" fill="#7d8b9c"`);
+  svg.innerHTML=o;
+  $("data").textContent=S.data;$("tgt").textContent=cfg.target;$("trace").textContent=S.trace;$("tmax").textContent=cfg.traceMax;$("en").textContent=st.en+"/"+cfg.energy;$("turn").textContent=S.turn;
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this play)":""}:</b> data ${st.data} → <span class="g">${f.data}</span> · trace ${st.trace} → <span class="n">${f.trace}</span>${ev.maxLink>1?` · <span class="s">chain ×${ev.maxLink}</span>`:""}${f.outcome==="won"?' · <span class="g">DATA STOLEN</span>':f.outcome==="lost"?' · <span class="n">TRACED</span>':""}<br>`+ev.lines.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Data stolen":"Traced"} on turn ${S.turn-1}. R restarts.</div>`:"";
+  const hd=$("hand");hd.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(d.dae?" dae":"")+(i===sel?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);hd.append(b)});
+  $("hint").textContent=S.outcome?"":!c?"Pick a card, or turn your ring. Space ends the turn.":`Click a highlighted socket for ${c.k}.`;
+  $("steerRow").hidden=!(S.steer>0||S.adj);$("steerTx").textContent=`steer left ${S.steer}`;
+  $("tL").disabled=$("tR").disabled=!!S.outcome||S.en<cfg.turnCost;$("tCost").textContent=`${cfg.turnCost}⚡ a step`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");$("tcTx").textContent=cfg.turnCost;$("swTx").textContent=cfg.sweep}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;if(CARDS[cd.k].t==="none"){const k=cd.k;sel=-1;act(()=>{const ok=play(S,i,{});if(ok)log.unshift(`T${S.turn}: ${k}`);return ok});return}sel=sel===i?-1:i;hover=null;render()}
+function targetOf(e){const s=e.target.closest("[data-sock]");return s?{sock:+s.dataset.sock}:null}
+$("wh").addEventListener("click",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c.k,tg.sock))return;const hi=sel;sel=-1;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok)log.unshift(`T${S.turn}: ${c.k} at position ${posOfSock(S,tg.sock)+1}`);return ok})});
+$("wh").addEventListener("mousemove",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&canTarget(S,c.k,tg.sock)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+$("tL").onclick=()=>act(()=>turnMine(S,-1));$("tR").onclick=()=>act(()=>turnMine(S,1));
+$("sL").onclick=()=>act(()=>steer(S,-1));$("sR").onclick=()=>act(()=>steer(S,1));
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;hover=null;const d0=S.data,t0=S.trace;const ev=endTurn(S);undo=[];log.unshift(`T${S.turn-1}: data ${d0} → ${S.data}, trace ${t0} → ${S.trace}${ev.maxLink>1?`, chain ×${ev.maxLink}`:""}.`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="150px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.target=Math.max(1,cfg.target);cfg.traceMax=Math.max(1,cfg.traceMax);for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(DAE)){const x=el("b","",k);x.style.color="var(--us)";b.append(x);b.append(el("span","",t.tx))}
+  for(const [k,t] of Object.entries(PORT)){const x=el("b","",t.g);x.style.color=k==="HIJACK"?"var(--us)":k==="OPEN"?"var(--dim)":"var(--corp)";b.append(x);b.append(el("span","",(hpOf(k)?hpOf(k)+(k==="DATA"?" data. ":" integrity. "):"")+t.tx))}
+  const x=el("b","","badges");x.style.color="var(--gold)";b.append(x);b.append(el("span","","Between the rings: ×n = the chain link this daemon will be (its power), ✕ deleted by ICE, – miss. Under each daemon: what it will do (+n data, −n hit on the port, free link through an open port; ↺ = again on an OVERCLOCK second lap)."))}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="q")$("tL").click();else if(k==="e")$("tR").click();else if(k==="a"&&S.steer>0)$("sL").click();else if(k==="d"&&S.steer>0)$("sR").click();
+  else if(k==="escape"){sel=-1;hover=null;render()}else if(/^[1-7]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+cfg=mk("easy");legend();buildLevers();start();
+window.INT={get S(){return S},newFight,play,endTurn,resolve,turnMine,steer,clone,canTarget,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS};
+</script>
