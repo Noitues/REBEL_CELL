@@ -1,0 +1,294 @@
+<title>Rebel Cell Telegraphed Tactics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a street plan of one Sump block (8x8, top-down, no grid lines) on the left, squad and forecast on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:150px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+.op .nm{font-family:var(--display);font-size:14px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.down{opacity:.35;cursor:default}.op.spent .nm{color:var(--dim)}
+.op .acts{display:flex;gap:3px;flex-wrap:wrap}.op .acts button{padding:2px 5px;font-size:11px}.op .acts button.on{border-color:var(--gold);color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+</style>
+
+<div class="top"><h1>Telegraphed Tactics</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">A corp security sweep is hitting the Sump, one block of our district. The Cell runs it on three things: the <b>Generator</b>, the <b>Server</b> and the pirate <b>Mast</b>. Every corp unit shows exactly what it will do at END TURN: the red line is its shot, the gold number is the order they fire in. You have four operatives, two actions each. You cannot outgun the sweep, so make it shoot itself: shove troopers into each other, swap a ghost into a gunline, hijack a turret, drop the heavy into the Cut. Keep at least <span id="needTx"></span> of the 3 standing until the sweep pulls out after END TURN <span id="roundsTx"></span>.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="Street plan of the Sump block"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>END TURN <b id="rnd"></b>/<b id="rnds"></b></span><span>Standing <b id="objs"></b>/3 (need <span id="need"></span>)</span><span>Corp <b id="corpN"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="ops" id="ops"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Who is who</summary><div class="legend" id="legend"></div></details>
+    <details><summary>How it works / keys</summary><p class="note">
+    <b>Your turn.</b> Pick an operative (1-4, or click it), then MOVE (Q), ATTACK (W) or SPECIAL (E), then a highlighted tile. Each operative has 2 actions a turn, any mix, but its SPECIAL only once. Hover a tile to see the forecast with that action. Z undoes, R restarts, Esc cancels, Space ends the turn.<br>
+    <b>Momentum.</b> The first corp unit each operative drops in a turn gives that operative +1 action (shown as a third dot).<br>
+    <b>Shoves.</b> A unit pushed into another unit: both take <span id="bumpTx"></span>. Into a building, rubble or the map edge: it takes <span id="bumpTx2"></span>. Into the <b>Cut</b> (the sunken expressway): a walker falls and is gone; drones fly over it. Objectives and turrets never move.<br>
+    <b>END TURN</b>, in this order: 1 your charges blow (<span id="chgTx"></span> damage to each neighbor, pushed 1 away, yours too); 2 corp units fire in their gold order, each along its red line (shots hit whatever stands there when they fire, corp units too); 3 if fewer than the needed objectives stand, or the whole squad is down, you lose; after the last END TURN you win; 4 reinforcements drop in at the gold street mouths (anything standing there holds that drop back one END TURN and takes <span id="bumpTx3"></span>); 5 every corp unit moves and picks its next shot (it goes for objectives first, then operatives, and never aims at its own side).<br>
+    A pushed or swapped corp unit keeps its aim direction, so its shot moves with it. Damage hits anything: your own objectives too.<br>
+    The forecast is END TURN resolved on a copy: a red tag on a token is its hp after END TURN (✕ = down), a red number on a tile is the damage it takes.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const W=8,H=8,T=70;
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]],DN=["north","east","south","west"];
+// . street   # building   ~ the Cut (sunken expressway)   G/S/M objectives
+const MAP=["...##...",".#....#.",".#.G..#.","~~...S..","....#...",".#.M..~~",".#....#.","...##..."];
+const ENTRIES=[[1,0],[6,0],[7,2],[0,6],[1,7],[6,7]];
+const CORP_START=[[2,0],[5,0],[0,1],[7,1],[7,4],[0,7],[5,7],[7,7]];
+const TURRET_SPOTS=[[7,3],[0,4],[2,7]];
+const OP_START=[[2,3],[4,2],[5,4],[2,5],[4,6]];
+const OBJ={G:{n:"Generator",l:"GEN"},S:{n:"Server",l:"SRV"},M:{n:"Mast",l:"MST"}};
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"EN",hp:4,mv:3,atk:"adj",dmg:1,sp:"SHOVE",atx:"PUNCH: 1 damage to a corp unit next to you.",stx:"SHOVE: push a unit next to you 1 tile away."},
+  GUNNER:{n:"Gunner",l:"GU",hp:3,mv:3,atk:"ray",dmg:1,sp:"LINE",atx:"SHOT: 1 damage to the first thing in a straight line, and knocks it 1 tile back.",stx:"LINE: 1 damage to everything in a straight line up to a building, and knocks each 1 tile back (farthest first)."},
+  HACKER:{n:"Hacker",l:"HK",hp:3,mv:3,atk:"near",dmg:1,sp:"HIJACK",atx:"ZAP: 1 damage to a corp unit within 2 tiles.",stx:"HIJACK: re-aim a turret or drone within {hack} tiles; it fires the new way at END TURN."},
+  SAPPER:{n:"Sapper",l:"SP",hp:3,mv:3,atk:"adj",dmg:1,sp:"CHARGE",atx:"KNIFE: 1 damage to a corp unit next to you.",stx:"CHARGE: set a charge on an empty street next to you; it blows at END TURN."},
+  GHOST:{n:"Ghost",l:"GH",hp:3,mv:4,phase:true,atk:"adj",dmg:2,sp:"SWAP",atx:"BACKSTAB: 2 damage to a corp unit next to you. Moves 4, through units.",stx:"SWAP: trade places with any unit within {swap} tiles (not turrets or objectives)."}
+};
+const CORP={
+  TROOPER:{n:"Trooper",l:"TR",hp:3,mv:3,atk:"ray",dmg:2,rng:3,tx:"Rifle: 2 damage to the first thing within 3 tiles in a line."},
+  BREACHER:{n:"Breacher",l:"BR",hp:4,mv:3,atk:"adj",dmg:3,obj:true,tx:"Breach charge: 3 damage next to it. Always goes for objectives."},
+  HEAVY:{n:"Heavy",l:"HV",hp:5,mv:2,atk:"slam",dmg:2,tx:"Slam: 2 damage next to it and pushes the target 1 tile."},
+  DRONE:{n:"Drone",l:"DR",hp:2,mv:4,atk:"adj",dmg:1,fly:true,machine:true,tx:"Flies over buildings and the Cut. 1 damage next to it. Hackable."},
+  SNIPER:{n:"Sniper",l:"SN",hp:3,mv:1,atk:"ray",dmg:2,rng:8,tx:"2 damage to the first thing in a line, any range. Moves 1."},
+  TURRET:{n:"Turret",l:"TU",hp:3,mv:0,atk:"ray",dmg:2,rng:8,fixed:true,machine:true,tx:"Bolted down: never moves or gets pushed. 2 damage along a line. Hackable."}
+};
+const BASE={rounds:6,need:2,objHp:3,bump:1,hackRng:9,swapRng:3,chargeDmg:2,refund:1,opHp:0,squad:"ENFORCER,GUNNER,HACKER,GHOST",start:"TROOPER,BREACHER,HEAVY,DRONE",turrets:1,
+  waves:"TROOPER,BREACHER|DRONE,TROOPER|BREACHER,TROOPER|HEAVY,TROOPER|BREACHER,TROOPER|"};
+const FIGHTS={easy:{},hard:{rounds:8,turrets:2,start:"TROOPER,BREACHER,HEAVY,DRONE,TROOPER",waves:"BREACHER,TROOPER|HEAVY,DRONE|SNIPER,BREACHER,TROOPER|BREACHER,TROOPER|HEAVY,BREACHER|TROOPER,DRONE|BREACHER,TROOPER|"}};
+const LEVERS=[["rounds","END TURNs to hold","n"],["need","Objectives that must stand","n"],["objHp","Objective hp","n"],["bump","Shove collision damage","n"],["chargeDmg","Charge damage","n"],["hackRng","HIJACK range","n"],["swapRng","SWAP range","n"],["refund","Momentum (1 on, 0 off)","n"],["opHp","Extra operative hp","n"],["turrets","Corp turrets (0-3)","n"],
+  ["squad","Squad (4 of ENFORCER, GUNNER, HACKER, SAPPER, GHOST)","t"],["start","Corp start units","t"],["waves","Drops after each END TURN (| between turns)","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const list=t=>t.split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+/* ---------- engine ---------- */
+const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+const ter=(s,x,y)=>s.map[y][x];
+const at=(s,x,y)=>s.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
+const solid=(s,x,y)=>!inb(x,y)||ter(s,x,y)==="#"||ter(s,x,y)==="r";
+const def=u=>u.side==="us"?OPS[u.t]:u.side==="corp"?CORP[u.t]:null;
+const fixed=u=>u.side==="obj"||u.t==="TURRET";
+const flies=u=>u.side==="corp"&&!!CORP[u.t].fly;
+const name=u=>u.side==="obj"?OBJ[u.t].n:def(u).n;
+const ops=s=>s.units.filter(u=>u.side==="us");
+const corp=s=>s.units.filter(u=>u.side==="corp");
+const objs=s=>s.units.filter(u=>u.side==="obj");
+const man=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+function say(s,c,t){if(s.ev)s.ev.push([c,t])}
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,round:1,map:MAP.map(r=>r.split("")),units:[],charges:[],arr:[],uid:1,outcome:"",phase:"play",ev:null,hits:null};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=s.map[y][x];if(OBJ[c])s.units.push({id:s.uid++,side:"obj",t:c,x,y,hp:cfg.objHp})}
+  list(cfg.squad).filter(k=>OPS[k]).slice(0,OP_START.length).forEach((k,i)=>{const [x,y]=OP_START[i];s.units.push({id:s.uid++,side:"us",t:k,x,y,hp:OPS[k].hp+cfg.opHp,ap:2,sp:false,ref:false})});
+  const cs=shuffle(s,CORP_START.slice());list(cfg.start).filter(k=>CORP[k]&&k!=="TURRET").slice(0,cs.length).forEach((k,i)=>spawn(s,k,cs[i][0],cs[i][1]));
+  const ts=shuffle(s,TURRET_SPOTS.slice());for(let i=0;i<Math.min(cfg.turrets,ts.length);i++)spawn(s,"TURRET",ts[i][0],ts[i][1]);
+  const wv=cfg.waves.split("|");for(let r=1;r<cfg.rounds;r++){const ks=list(wv[r-1]||"").filter(k=>CORP[k]&&k!=="TURRET");const en=shuffle(s,ENTRIES.slice());ks.slice(0,en.length).forEach((k,i)=>s.arr.push({round:r,t:k,x:en[i][0],y:en[i][1]}))}
+  plan(s);return s}
+function spawn(s,k,x,y){s.units.push({id:s.uid++,side:"corp",t:k,x,y,hp:CORP[k].hp,dir:2,ord:0})}
+function kill(s,u,src){u.hp=0;if(u.side==="obj")s.map[u.y][u.x]="r";
+  if(u.side==="corp"&&src&&src.side==="us"&&s.phase==="play"&&cfg.refund&&!src.ref&&src.hp>0){src.ref=true;src.ap++;say(s,"g",`${name(src)} gets +1 action (momentum).`)}
+  s.units=s.units.filter(v=>v.hp>0)}
+function dmg(s,u,d,src,why){if(!u||u.hp<=0||d<=0)return;const b=u.hp;u.hp-=d;if(s.hits)s.hits.push({x:u.x,y:u.y,d});
+  const bad=u.side!=="corp";say(s,bad?"n":"g",`${name(u)} ${b}→${Math.max(0,u.hp)}${u.hp<=0?" DOWN":""} (${why})`);if(u.hp<=0)kill(s,u,src)}
+function push(s,u,dir,src){if(!u||u.hp<=0)return;if(fixed(u)){say(s,"d",`${name(u)} does not budge.`);return}
+  const nx=u.x+DIRS[dir][0],ny=u.y+DIRS[dir][1];const v=inb(nx,ny)?at(s,nx,ny):null;
+  if(v){dmg(s,u,cfg.bump,src,"slammed into "+name(v));dmg(s,v,cfg.bump,src,"hit by "+name(u));return}
+  if(solid(s,nx,ny)){dmg(s,u,cfg.bump,src,"slammed into a wall");return}
+  if(ter(s,nx,ny)==="~"&&!flies(u)){u.x=nx;u.y=ny;say(s,u.side==="us"?"n":"g",`${name(u)} falls into the Cut. DOWN`);if(s.hits)s.hits.push({x:nx,y:ny,d:9});kill(s,u,src);return}
+  u.x=nx;u.y=ny}
+/** first unit along a line, or null; walls stop it (the Cut does not) */
+function ray(s,x,y,dir,rng){for(let i=1;i<=rng;i++){const nx=x+DIRS[dir][0]*i,ny=y+DIRS[dir][1]*i;if(solid(s,nx,ny))return null;const v=at(s,nx,ny);if(v)return v}return null}
+function rayTiles(s,x,y,dir,rng){const o=[];for(let i=1;i<=rng;i++){const nx=x+DIRS[dir][0]*i,ny=y+DIRS[dir][1]*i;if(solid(s,nx,ny))break;o.push([nx,ny]);if(at(s,nx,ny)&&rng<99)break}return o}
+/** what this corp unit's shot would hit right now */
+function aimHit(s,u,dir){const d=CORP[u.t];if(d.atk==="ray")return ray(s,u.x,u.y,dir,d.rng);const nx=u.x+DIRS[dir][0],ny=u.y+DIRS[dir][1];return inb(nx,ny)?at(s,nx,ny)||null:null}
+function strike(s,u){const d=CORP[u.t];const v=aimHit(s,u,u.dir);if(!v){say(s,"d",`${u.ord}. ${d.n} fires ${DN[u.dir]}: nothing there.`);return}
+  dmg(s,v,d.dmg,u,`${u.ord}. ${d.n}`);if(d.atk==="slam"&&v.hp>0)push(s,v,u.dir,u)}
+function reach(s,u,mv){const fly=flies(u),ph=u.side==="us"&&OPS[u.t].phase;const seen=new Set([u.x+","+u.y]);let fr=[[u.x,u.y]];const out=[];
+  for(let k=0;k<mv;k++){const nf=[];for(const [x,y] of fr)for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;const key=nx+","+ny;if(!inb(nx,ny)||seen.has(key))continue;
+    const c=ter(s,nx,ny);const o=at(s,nx,ny);
+    if(fly){if(o&&o.side!=="corp")continue}else{if(c!==".")continue;if(o&&!(ph&&o.side!=="obj"))continue}
+    seen.add(key);nf.push([nx,ny]);if(c==="."&&!o&&!s.charges.some(q=>q.x===nx&&q.y===ny))out.push([nx,ny])}fr=nf}
+  return out.sort((a,b)=>a[1]-b[1]||a[0]-b[0])}
+const nearObj=(s,x,y)=>{let m=99;for(const o of objs(s))m=Math.min(m,Math.abs(o.x-x)+Math.abs(o.y-y));return m===99?0:m};
+/** corp AI: each unit in id order moves and picks the shot it likes best */
+function plan(s){const cs=corp(s).sort((a,b)=>a.id-b.id);cs.forEach((u,i)=>u.ord=i+1);
+  for(const u of cs){const d=CORP[u.t];const cands=[[u.x,u.y]].concat(d.mv?reach(s,u,d.mv):[]);const ox=u.x,oy=u.y;let best=null;
+    for(const [x,y] of cands){u.x=x;u.y=y;const dist=nearObj(s,x,y);
+      for(let dir=0;dir<4;dir++){const v=aimHit(s,u,dir);let sc=0;
+        if(v)sc=v.side==="obj"?(d.obj?14:10):v.side==="us"?(d.obj?3:7)+(v.hp<=d.dmg?2:0):-10;
+        const key=sc*100-dist*2-(x===ox&&y===oy?0:1);if(!best||key>best.key)best={key,x,y,dir}}}
+    u.x=best.x;u.y=best.y;u.dir=best.dir}}
+function check(s){if(objs(s).length<cfg.need)s.outcome="lost";else if(!ops(s).length)s.outcome="lost"}
+/** END TURN on s (in place); fills s.ev / s.hits when they are arrays */
+function resolve(s){if(s.outcome)return;s.phase="end";
+  for(const c of s.charges){say(s,"s",`Charge blows at ${c.x+1},${c.y+1}.`);for(let dir=0;dir<4;dir++){const v=inb(c.x+DIRS[dir][0],c.y+DIRS[dir][1])?at(s,c.x+DIRS[dir][0],c.y+DIRS[dir][1]):null;if(v){dmg(s,v,cfg.chargeDmg,{side:"us"},"charge");if(v.hp>0)push(s,v,dir,null)}}}
+  s.charges=[];
+  for(const u of corp(s).sort((a,b)=>a.ord-b.ord))if(u.hp>0&&u.ord>0)strike(s,u);
+  check(s);if(!s.outcome&&s.round>=cfg.rounds){s.outcome="won";say(s,"g","The sweep pulls out. The block holds.")}
+  if(s.outcome){s.phase="play";return}
+  for(const a of s.arr.filter(a=>a.round===s.round)){const v=at(s,a.x,a.y);if(v){a.round++;say(s,"s",`${CORP[a.t].n} drop held back one turn.`);dmg(s,v,cfg.bump,null,"blocked a drop")}else spawn(s,a.t,a.x,a.y)}
+  check(s);if(s.outcome){s.phase="play";return}
+  plan(s);for(const u of ops(s)){u.ap=2;u.sp=false;u.ref=false}s.round++;s.phase="play"}
+function endTurn(s){s.ev=[];s.hits=[];resolve(s);const ev=s.ev;s.ev=null;s.hits=null;return ev}
+/** every legal action of kind k ("move","attack","special") for operative u */
+function legal(s,u,k){if(!u||u.side!=="us"||u.hp<=0||u.ap<=0||s.outcome)return[];const d=OPS[u.t];const o=[];const A=(x,y,dir,ex)=>o.push(Object.assign({u:u.id,k,x,y,dir},ex||{}));
+  const nbr=dir=>{const x=u.x+DIRS[dir][0],y=u.y+DIRS[dir][1];return inb(x,y)?[x,y,at(s,x,y)]:null};
+  if(k==="move"){for(const [x,y] of reach(s,u,d.mv))A(x,y,-1);return o}
+  if(k==="attack"){
+    if(d.atk==="adj")for(let dir=0;dir<4;dir++){const n=nbr(dir);if(n&&n[2]&&n[2].side==="corp")A(n[0],n[1],dir)}
+    if(d.atk==="ray")for(let dir=0;dir<4;dir++){const v=ray(s,u.x,u.y,dir,99);if(v)A(v.x,v.y,dir)}
+    if(d.atk==="near")for(const v of corp(s))if(man(u,v)<=2)A(v.x,v.y,-1);
+    return o}
+  if(u.sp)return o;
+  if(d.sp==="SHOVE")for(let dir=0;dir<4;dir++){const n=nbr(dir);if(n&&n[2]&&!fixed(n[2]))A(n[0],n[1],dir)}
+  if(d.sp==="LINE")for(let dir=0;dir<4;dir++){if(rayTiles(s,u.x,u.y,dir,99).some(([x,y])=>at(s,x,y)))A(u.x,u.y,dir)}
+  if(d.sp==="HIJACK")for(const v of corp(s))if(CORP[v.t].machine&&man(u,v)<=cfg.hackRng)for(let dir=0;dir<4;dir++)if(dir!==v.dir)A(v.x,v.y,dir,{tg:v.id});
+  if(d.sp==="CHARGE")for(let dir=0;dir<4;dir++){const n=nbr(dir);if(n&&!n[2]&&ter(s,n[0],n[1])==="."&&!s.charges.some(q=>q.x===n[0]&&q.y===n[1]))A(n[0],n[1],dir)}
+  if(d.sp==="SWAP")for(const v of s.units)if(v!==u&&!fixed(v)&&man(u,v)<=cfg.swapRng)A(v.x,v.y,-1);
+  return o}
+function allLegal(s,u){return legal(s,u,"move").concat(legal(s,u,"attack"),legal(s,u,"special"))}
+const same=(a,b)=>a.u===b.u&&a.k===b.k&&a.x===b.x&&a.y===b.y&&a.dir===b.dir;
+/** apply an operative action; false if illegal */
+function play(s,a){const u=s.units.find(v=>v.id===a.u);if(!u||!legal(s,u,a.k).some(b=>same(a,b)))return false;const d=OPS[u.t];u.ap--;
+  if(a.k==="move"){u.x=a.x;u.y=a.y}
+  else if(a.k==="attack"){const v=d.atk==="ray"?ray(s,u.x,u.y,a.dir,99):at(s,a.x,a.y);dmg(s,v,d.dmg,u,d.atx.split(":")[0]);if(d.atk==="ray"&&v&&v.hp>0)push(s,v,a.dir,u)}
+  else{u.sp=true;
+    if(d.sp==="SHOVE")push(s,at(s,a.x,a.y),a.dir,u);
+    else if(d.sp==="LINE"){const vs=rayTiles(s,u.x,u.y,a.dir,999).map(([x,y])=>at(s,x,y)).filter(Boolean);for(const v of vs.reverse()){dmg(s,v,1,u,"LINE");if(v.hp>0)push(s,v,a.dir,u)}}
+    else if(d.sp==="HIJACK"){const v=s.units.find(w=>w.id===a.tg);v.dir=a.dir}
+    else if(d.sp==="CHARGE")s.charges.push({x:a.x,y:a.y});
+    else if(d.sp==="SWAP"){const v=at(s,a.x,a.y);[u.x,u.y,v.x,v.y]=[v.x,v.y,u.x,u.y]}}
+  check(s);return true}
+/* ---------- UI ---------- */
+let S=null,undo=[],selId=0,mode="move",hj=0,hover=null,log=[];
+function opsList(st){return list(cfg.squad).filter(k=>OPS[k]).slice(0,4)}
+function act(a){undo.push(clone(S));S.ev=[];if(!play(S,a)){S=undo.pop();return}const e=S.ev;S.ev=null;const u=S.units.find(v=>v.id===a.u);log.unshift(`T${S.round}: ${describe(a)}`+(e.length?" · "+e.map(x=>x[1]).join(" · "):""));
+  hj=0;hover=null;if(!u||u.ap<=0)selId=0;else if(!legal(S,u,mode).length)mode=["move","attack","special"].find(m=>legal(S,u,m).length)||"move";render()}
+function describe(a){const u=S.units.find(v=>v.id===a.u)||{};const d=OPS[u.t]||{n:"?"};return `${d.n} ${a.k==="move"?"moves":a.k==="attack"?d.atx.split(":")[0]:d.sp}${a.dir>=0&&(a.k!=="move")?" "+DN[a.dir]:""}`}
+function start(){S=newFight(+$("seed").value||1);undo=[];selId=0;mode="move";hj=0;hover=null;log=["The sweep is in the block. Read the red lines, then move."];render()}
+function view(){let st=S;if(hover){const t=clone(S);if(play(t,hover))st=t}const f=clone(st);f.ev=[];f.hits=[];resolve(f);return{st,f}}
+/** action for clicking tile (x,y) in the current selection */
+function tileAction(x,y){const u=S.units.find(v=>v.id===selId);if(!u)return null;const ls=legal(S,u,mode);
+  if(mode==="special"&&OPS[u.t].sp==="HIJACK"){if(!hj)return null;const m=S.units.find(v=>v.id===hj);if(!m)return null;return ls.find(a=>a.tg===hj&&a.x===m.x&&a.y===m.y&&m.x+DIRS[a.dir][0]===x&&m.y+DIRS[a.dir][1]===y)||null}
+  if((mode==="attack"&&OPS[u.t].atk==="ray")||(mode==="special"&&OPS[u.t].sp==="LINE")){for(const a of ls)if(rayTiles(S,u.x,u.y,a.dir,99).some(([tx,ty])=>tx===x&&ty===y))return a;return null}
+  return ls.find(a=>a.x===x&&a.y===y)||null}
+function litTiles(){const u=S.units.find(v=>v.id===selId);const o=new Set();if(!u)return o;const ls=legal(S,u,mode);
+  if(mode==="special"&&OPS[u.t].sp==="HIJACK"){if(!hj){for(const a of ls)o.add(a.x+","+a.y)}else{const m=S.units.find(v=>v.id===hj);for(const a of ls)if(a.tg===hj)o.add((m.x+DIRS[a.dir][0])+","+(m.y+DIRS[a.dir][1]))}return o}
+  if((mode==="attack"&&OPS[u.t].atk==="ray")||(mode==="special"&&OPS[u.t].sp==="LINE")){for(const a of ls)for(const [x,y] of rayTiles(S,u.x,u.y,a.dir,99))o.add(x+","+y);return o}
+  for(const a of ls)o.add(a.x+","+a.y);return o}
+const BLD_SEED=(x,y)=>((x*73+y*151)%7);
+function drawMap(st){let o=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#05070a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#1c2633" stroke-width="3"/></pattern></defs>`;
+  o+=`<rect width="560" height="560" fill="#11161d"/>`;
+  // road center lines (a street plan, not a tile grid)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(MAP[y][x]==="#"||MAP[y][x]==="~")continue;const cx=x*T+35,cy=y*T+35;
+    if(x+1<W&&MAP[y][x+1]===".")o+=`<line x1="${cx}" y1="${cy}" x2="${cx+T}" y2="${cy}" stroke="#2a323d" stroke-width="1" stroke-dasharray="6 6"/>`;
+    if(y+1<H&&MAP[y+1][x]===".")o+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+T}" stroke="#2a323d" stroke-width="1" stroke-dasharray="6 6"/>`}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=MAP[y][x],X=x*T,Y=y*T;
+    if(c==="#"){const k=BLD_SEED(x,y);o+=`<rect x="${X+4}" y="${Y+4}" width="62" height="62" rx="3" fill="#1a2230" stroke="#2c3a4d"/><rect x="${X+12+k*3}" y="${Y+14}" width="12" height="9" fill="#232d3d"/><rect x="${X+40}" y="${Y+40-k*2}" width="16" height="10" fill="#232d3d"/>`;
+      if(k%3===0)o+=`<line x1="${X+8}" y1="${Y+62}" x2="${X+40}" y2="${Y+62}" stroke="${k%2?"#ff5dc8":"#36d6c3"}" stroke-opacity=".45" stroke-width="2"/>`}
+    else if(c==="~"){o+=`<rect x="${X}" y="${Y}" width="70" height="70" fill="url(#hatch)"/>`}
+    else if(OBJ[c]){const live=st.map[y][x]!=="r";o+=`<rect x="${X+3}" y="${Y+3}" width="64" height="64" rx="4" fill="${live?"#1d2a1c":"#191b1f"}" stroke="${live?"#ffe066":"#3a3f47"}" stroke-width="${live?2:1}"/>`;
+      if(!live)o+=`<path d="M${X+12} ${Y+14} L${X+58} ${Y+56} M${X+56} ${Y+12} L${X+16} ${Y+58}" stroke="#3a3f47" stroke-width="3"/><text x="${X+35}" y="${Y+40}" text-anchor="middle" font-size="10" fill="#7d8b9c">rubble</text>`}}
+  o+=`<text x="70" y="${3*T+40}" text-anchor="middle" font-family="Oxanium" font-size="11" fill="#55606e" letter-spacing="2">THE CUT</text><text x="490" y="${5*T+40}" text-anchor="middle" font-family="Oxanium" font-size="11" fill="#55606e" letter-spacing="2">THE CUT</text>`;
+  return o}
+const stx=d=>d.stx.replace("{hack}",cfg.hackRng).replace("{swap}",cfg.swapRng);
+function pips(cx,y,hp,col){let o="";const n=Math.max(0,hp);const w=n*7;for(let i=0;i<n;i++)o+=`<rect x="${cx-w/2+i*7+1}" y="${y}" width="5" height="5" fill="${col}"/>`;return o}
+function render(){const {st,f}=view();const svg=$("map");let o=drawMap(st);const lit=litTiles();const sel=st.units.find(v=>v.id===selId);
+  // drops this END TURN
+  for(const a of st.arr.filter(a=>a.round===st.round)){const X=a.x*T,Y=a.y*T;o+=`<rect x="${X+2}" y="${Y+2}" width="66" height="66" rx="5" fill="none" stroke="#ffe066" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${X+5}" y="${Y+64}" font-size="11" font-weight="600" fill="#ffe066">+${CORP[a.t].l}</text>`}
+  // charges
+  for(const c of st.charges){const X=c.x*T+35,Y=c.y*T+35;o+=`<circle cx="${X}" cy="${Y}" r="15" fill="#3a2410" stroke="#ffb547" stroke-width="2" stroke-dasharray="4 3"/><text x="${X}" y="${Y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#ffb547">C</text>`}
+  // telegraphed shots
+  if(!S.outcome)for(const u of corp(st)){const d=CORP[u.t];const cx=u.x*T+35,cy=u.y*T+35;const tiles=d.atk==="ray"?rayTiles(st,u.x,u.y,u.dir,d.rng):[[u.x+DIRS[u.dir][0],u.y+DIRS[u.dir][1]]].filter(([x,y])=>inb(x,y));
+    if(!tiles.length)continue;const [ex,ey]=tiles[tiles.length-1];const hit=aimHit(st,u,u.dir);const tx=ex*T+35,ty=ey*T+35;
+    for(const [x,y] of tiles)o+=`<rect x="${x*T+6}" y="${y*T+6}" width="58" height="58" rx="4" fill="#ff5d6c" fill-opacity="${hit&&hit.x===x&&hit.y===y?.18:.06}" pointer-events="none"/>`;
+    const sx=cx+DIRS[u.dir][0]*21,sy=cy+DIRS[u.dir][1]*21,bx=tx-DIRS[u.dir][0]*(hit?22:8),by=ty-DIRS[u.dir][1]*(hit?22:8);
+    o+=`<line x1="${sx}" y1="${sy}" x2="${bx}" y2="${by}" stroke="#ff5d6c" stroke-width="2.5" ${d.atk==="ray"?'stroke-dasharray="7 4"':""} pointer-events="none"/>`;
+    const px=-DIRS[u.dir][1],py=DIRS[u.dir][0];o+=`<polygon points="${bx+DIRS[u.dir][0]*8},${by+DIRS[u.dir][1]*8} ${bx+px*6},${by+py*6} ${bx-px*6},${by-py*6}" fill="#ff5d6c" pointer-events="none"/>`}
+  // highlight
+  for(const k of lit){const [x,y]=k.split(",").map(Number);o+=`<rect x="${x*T+3}" y="${y*T+3}" width="64" height="64" rx="5" fill="#ffe066" fill-opacity=".08" stroke="#ffe066" stroke-width="2" pointer-events="none"/>`}
+  // units
+  const fu=new Map(f.units.map(u=>[u.id,u]));
+  for(const u of st.units){const X=u.x*T,Y=u.y*T,cx=X+35,cy=Y+35;
+    if(u.side==="obj"){o+=`<text x="${cx}" y="${cy}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#ffe066">${OBJ[u.t].l}</text><text x="${cx}" y="${Y+62}" text-anchor="middle" font-size="9" fill="#b9b27a">${OBJ[u.t].n}</text>`+pips(cx,Y+43,u.hp,"#ffe066")}
+    else if(u.side==="us"){const s=u.id===selId;o+=`<circle cx="${cx}" cy="${cy}" r="19" fill="#123c39" stroke="${s?"#ffe066":"#36d6c3"}" stroke-width="${s?3:2}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#36d6c3">${OPS[u.t].l}</text>`+pips(cx,Y+58,u.hp,"#36d6c3");
+      for(let i=0;i<u.ap;i++)o+=`<circle cx="${cx-(u.ap-1)*4+i*8}" cy="${Y+8}" r="2.6" fill="#ffe066"/>`;if(u.sp)o+=`<text x="${X+5}" y="${Y+13}" font-size="9" fill="#55606e">sp</text>`}
+    else{o+=`<rect x="${cx-18}" y="${cy-18}" width="36" height="36" rx="5" fill="${u.t==="TURRET"?"#2a1530":"#24162f"}" stroke="#c792ea" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#c792ea">${CORP[u.t].l}</text>`+pips(cx,Y+58,u.hp,"#c792ea");
+      if(!S.outcome)o+=`<circle cx="${X+11}" cy="${Y+11}" r="8" fill="#ffe066"/><text x="${X+11}" y="${Y+15}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d1117">${u.ord}</text>`}
+    if(!S.outcome){const g=fu.get(u.id);const nh=g?g.hp:0;if(nh<u.hp){o+=`<rect x="${X+44}" y="${Y+2}" width="24" height="16" rx="3" fill="${u.side==="corp"?"#173a22":"#3a1720"}"/><text x="${X+56}" y="${Y+14}" text-anchor="middle" font-size="11" font-weight="700" fill="${u.side==="corp"?"#7ee787":"#ff5d6c"}">${nh>0?"→"+nh:"✕"}</text>`}
+}
+    o+=`<title>${name(u)}: ${u.hp} hp.${u.side==="corp"?" Fires "+DN[u.dir]+", order "+u.ord+". "+CORP[u.t].tx:u.side==="us"?" "+OPS[u.t].atx+" "+stx(OPS[u.t]):""}</title>`.replace(/<title>/,`<rect x="${X}" y="${Y}" width="70" height="70" fill="transparent"><title>`).replace(/<\/title>$/,"</title></rect>")}
+  svg.innerHTML=o;
+  $("rnd").textContent=Math.min(S.round,cfg.rounds);$("rnds").textContent=cfg.rounds;$("objs").textContent=objs(S).length;$("need").textContent=cfg.need;$("corpN").textContent=corp(S).length;
+  const ev=f.ev||[];
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this action)":""}:</b> standing ${objs(st).length} → ${objs(f).length<objs(st).length?'<span class="n">'+objs(f).length+"</span>":objs(f).length} · squad ${ops(st).length} → ${ops(f).length} · corp ${corp(st).length} → ${corp(f).length}${f.outcome==="won"?' · <span class="g">BLOCK HOLDS</span>':f.outcome==="lost"?' · <span class="n">BLOCK LOST</span>':""}<br>`+ev.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?`The block holds with ${objs(S).length}/3 standing and ${ops(S).length}/4 operatives up.`:"The sweep breaks the block."} R restarts.</div>`:"";
+  const box=$("ops");box.innerHTML="";const squad=opsList();
+  squad.forEach((k,i)=>{const u=S.units.find(v=>v.side==="us"&&v.t===k&&v.hp>0);const d=OPS[k];const c=el("div","op"+(u&&u.id===selId?" sel":"")+(u?"":" down")+(u&&u.ap<=0?" spent":""));
+    c.innerHTML=`<span class="nm">${i+1}. ${d.n} ${u?"· "+u.hp+" hp · "+u.ap+" act":"· DOWN"}</span><span class="tx">${d.atx}</span><span class="tx">${stx(d)}</span>`;
+    if(u){const ac=el("div","acts");for(const [m,l] of [["move","Move Q"],["attack","Attack W"],["special",d.sp+" E"]]){const b=el("button",u.id===selId&&mode===m?"on":"",l);b.disabled=!legal(S,u,m).length;b.onclick=e=>{e.stopPropagation();selId=u.id;mode=m;hj=0;hover=null;render()};ac.append(b)}c.append(ac);c.onclick=()=>pick(u.id)}
+    box.append(c)});
+  const su=S.units.find(v=>v.id===selId);
+  $("hint").textContent=S.outcome?"":!su?"Pick an operative (1-4). Space ends the turn.":!lit.size?`${OPS[su.t].n} has no ${mode==="special"?OPS[su.t].sp:mode} target. Q/W/E to switch.`:mode==="special"&&OPS[su.t].sp==="HIJACK"?(hj?"Click the tile next to the machine it should fire toward.":"Click a turret or drone to hijack."):!lit.size?`${OPS[su.t].n} has no ${mode==="special"?OPS[su.t].sp:mode} target. Q/W/E to switch.`:`${OPS[su.t].n}: click a gold tile to ${mode==="special"?OPS[su.t].sp:mode}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("needTx").textContent=cfg.need;$("roundsTx").textContent=cfg.rounds;$("bumpTx").textContent=cfg.bump;$("bumpTx2").textContent=cfg.bump;$("bumpTx3").textContent=cfg.bump;$("chgTx").textContent=cfg.chargeDmg}
+function pick(id){const u=S.units.find(v=>v.id===id);if(!u||u.side!=="us"||S.outcome)return;if(selId===id){selId=0}else{selId=id;mode=["move","attack","special"].find(m=>legal(S,u,m).length)||"move"}hj=0;hover=null;render()}
+function tileAt(e){const r=$("map").getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return inb(x,y)?[x,y]:null}
+$("map").addEventListener("click",e=>{const t=tileAt(e);if(!t||S.outcome)return;const [x,y]=t;const u=S.units.find(v=>v.id===selId);
+  if(u&&mode==="special"&&OPS[u.t].sp==="HIJACK"&&!hj){const m=at(S,x,y);if(m&&legal(S,u,"special").some(a=>a.tg===m.id)){hj=m.id;render();return}}
+  const a=tileAction(x,y);if(a){act(a);return}
+  const v=at(S,x,y);if(v&&v.side==="us"){pick(v.id);return}});
+$("map").addEventListener("mousemove",e=>{const t=tileAt(e);const a=t?tileAction(t[0],t[1]):null;if(JSON.stringify(a)!==JSON.stringify(hover)){hover=a;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover){hover=null;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;selId=0;hj=0;hover=null;const r=S.round;const ev=endTurn(S);undo=[];log.unshift(`END TURN ${r}: `+ev.map(x=>x[1]).join(" · "));render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();hj=0;hover=null;log.shift();render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="150px";lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const t of Object.values(CORP)){b.append(el("b","",t.l+" "+t.n));b.append(el("span","",`${t.hp} hp, moves ${t.mv}. ${t.tx}`))}
+  b.append(el("b","","GEN SRV MST"));b.append(el("span","","Your objectives (gold). Shots and shoves hurt them like anything else. Destroyed = rubble (blocks like a building)."));
+  b.append(el("b","","Gold dashes"));b.append(el("span","","A corp drop arrives here after this END TURN. Standing on it holds the drop back one turn (and costs hp)."))}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="escape"){if(hj)hj=0;else selId=0;hover=null;render()}
+  else if(/^[1-4]$/.test(k)){const t=opsList()[+k-1];const u=S.units.find(v=>v.side==="us"&&v.t===t);if(u)pick(u.id)}
+  else if("qwe".includes(k)&&k.length===1&&selId){mode={q:"move",w:"attack",e:"special"}[k];hj=0;hover=null;render()}});
+cfg=mk("easy");legend();buildLevers();start();
+window.TAC={get S(){return S},set S(v){S=v;render()},newFight,play,legal,allLegal,endTurn,resolve,plan,aimHit,clone,ops,corp,objs,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,OPS,CORP,render};
+</script>
