@@ -1,0 +1,375 @@
+<title>Rebel Cell Infiltration</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the corp tower cut in half (4 floors x 3 rooms, roof, street, sewer) with its network drawn on top, controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;align-items:baseline}.stats b{font-family:var(--display);font-size:20px}
+.tr{position:relative;height:12px;background:#0a0e13;border:1px solid var(--line);border-radius:3px;overflow:hidden}.tr .f{position:absolute;left:0;top:0;bottom:0;background:var(--warn)}.tr .p{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ff5d6c 0 3px,transparent 3px 6px);opacity:.8}.tr .m{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg)}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.plan{font-size:12px;line-height:1.6}.plan .now{color:var(--bad);font-weight:600}.plan .later{color:var(--warn)}.plan .next{color:var(--dim)}.plan .ok{color:var(--good)}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:124px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:5px 6px}
+.op .nm{font-family:var(--display);font-size:13px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim)}.op.pin .nm{color:var(--bad)}.op.down{opacity:.35}
+.op.sel,.pick.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pick{font-size:11px;padding:4px 7px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.nodep{font-size:12px;background:var(--panel);border:1px solid var(--corp);border-radius:6px;padding:6px 8px}
+</style>
+
+<div class="top"><h1>Infiltration</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The Cell breaks into a corp tower to steal the <b>payload</b> from its VAULT. You see the tower cut in half: four floors of three rooms, and on top of it the tower's <b>network</b>: one node per room (camera, turret, lights, door lock, elevator, fire alarm), wired floor to floor. Your Hacker is jacked in. Each turn you spend <b>NET</b> to take nodes, spreading out from the Hacker's room along the wires, and every node you hold works for you: cameras go blind, turrets shoot guards, lights go out, locks open or seal guards in, the elevator carries your crew, the alarm empties a floor. Security fights back on the same network and tells you its next move. Get into the VAULT, download the payload, and get out.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="Corp tower cross-section with its network"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="row" id="setup"><span class="note">Crew: Hacker +</span><span id="picks" class="row"></span><label class="note">Entry <select id="entry"><option value="ROOF">Roof</option><option value="STREET" selected>Street</option><option value="SEWER">Sewer</option></select></label></div>
+    <div class="stats"><span>NET <b id="net"></b></span><span>Tick <b id="tick"></b></span><span>Payload <b id="pay"></b></span><span>Score <b id="score"></b></span></div>
+    <div><div class="row" style="justify-content:space-between;font-size:12px"><span>Trace <b id="trace"></b></span><span class="note" id="traceTx"></span></div><div class="tr" id="tbar"></div></div>
+    <div><div class="note" style="margin-bottom:2px">Security's next moves (number = END TURNs until it happens; 1 = this END TURN):</div><div class="plan" id="plan"></div></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="ops" id="ops"></div>
+    <div class="nodep" id="nodep" hidden></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Who is who</summary><div class="legend" id="legend"></div></details>
+    <details><summary>How it works / keys</summary><p class="note">
+    <b>Before the first END TURN</b> pick 2 operatives to go with the Hacker and the entry (roof hatch, street door or sewer hatch); changing either restarts on the same building, so look first.<br>
+    <b>Your turn.</b> Click an operative, then a highlighted room (one step through a door or stair, or a lift ride), or the highlighted EXIT. An operative in a room with a guard is <b>pinned</b> unless the room is dark (the Ghost is never pinned). <b>Click a node</b> with a gold ring to take it: it costs NET (<span id="costTx"></span>) and adds <span id="thTx"></span> trace. You can take the node in the Hacker's room or any node wired to one you hold that is <b>live</b>. Live = connected to the Hacker's room through nodes you hold; a node cut off by security goes grey and does nothing until you reconnect it. Click a node you hold for FIREWALL (1 NET: it survives the next retake or lockdown) and, on a lock, SEAL / OPEN (1 NET). NET refills to <span id="netTx"></span> each turn; unspent NET is lost.<br>
+    <b>END TURN = one tick</b>, in order: 1 security's due moves (retake a node, or lock down a floor: every node there goes back to security); 2 guards step along their patrol (arrows) or, once the trace passes ALERT, toward your nearest operative; a guard in a room with your crew stays and fights; nobody passes a room you SEALED; 3 every room fights at once: your crew and your turrets hit the guard closest to dying, guards and security turrets hit the Enforcer first, else the weakest operative (the Ghost only when it is alone); 4 trace: +<span id="tcTx"></span> per operative a security camera sees (its room and the rooms beside it on its floor), +<span id="tfTx"></span> per guard that fought and is still standing (it calls it in); 5 VAULT: each tick with your crew there and no guard, the payload goes +1 (+2 with the Hacker); when it is done the vault alarm adds <span id="tgTx"></span> trace; 6 the Medic heals.<br>
+    At <b>LOCKDOWN</b> trace, responders come in through the street door every few ticks and hunt you. An operative at 0 hp is caught. When the payload is done, the operative who downloaded it (the Hacker if it was in the VAULT, else the first one there) carries it: gold ring. If the carrier is caught the payload drops in that room and the next operative to stand there picks it up. When nobody is left inside the raid is over: you win if the carrier got out through an EXIT. Score: payload <span id="spTx"></span>, loot <span id="slTx"></span> per LOOT room your crew stood in without a guard, minus <span id="scTx"></span> per caught operative.<br>
+    The forecast is END TURN resolved on a copy: the badge on a token is its hp after the tick (✕ = down), red arrows at doors are guard moves, an orange ✕ is a guard held by a seal. Hover a node or a room with an operative selected to see the forecast with that play. Space ends the turn, Z undoes, R restarts, Esc cancels.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const NR=12,VAULT=4;
+const ROOMS=[["Penthouse",0,0],["Atrium",0,1],["Lift Motor",0,2],["Security",1,0],["VAULT",1,1],["Exec Lift",1,2],["Offices",2,0],["Server Farm",2,1],["Lift Hall",2,2],["Lobby",3,0],["Guard Post",3,1],["Plant",3,2]];
+const LIFT=[2,5,8,11];
+const DOORS=[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[9,10],[10,11]];
+const STAIRS=[[0,3],[5,8],[6,9]];
+const WIRES=[...DOORS,[3,6],[2,5],[5,8],[8,11]];// floor wiring + two risers (comms conduit on the left, lift cable on the right)
+const adjOf=list=>{const a=Array.from({length:NR},()=>[]);for(const [x,y] of list){a[x].push(y);a[y].push(x)}a.forEach(v=>v.sort((p,q)=>p-q));return a};
+const PADJ=adjOf([...DOORS,...STAIRS]),NADJ=adjOf(WIRES);
+const ENTRY={ROOF:{room:1,n:"roof hatch"},STREET:{room:9,n:"street door"},SEWER:{room:11,n:"sewer hatch"}};
+const EXITS={1:"ROOF",9:"STREET",11:"SEWER"};
+const FREE_ROOMS=[0,1,3,6,7,9,10];// node type rolled per seed; VAULT = hardened lock, lift rooms = elevator
+const LOOT_ROOMS=[0,3,6,7,10];
+const LOOPS=[[0,1,2,1],[3,4,5,4],[6,7,8,7],[9,10,11,10],[9,6,7,6],[5,8,7,8]];
+const OPS={
+  HACKER:{n:"Hacker",l:"H",tx:"Jacked in: the network spreads from its room. No Hacker inside = no NET and nothing you hold works."},
+  ENFORCER:{n:"Enforcer",l:"E",tx:"Guards and turrets in its room hit it first."},
+  GUNNER:{n:"Gunner",l:"G",tx:"If no guard is in its room, shoots one in a connected room."},
+  GHOST:{n:"Ghost",l:"S",tx:"Cameras never see it, never pinned, guards hit it only when it is alone."},
+  MEDIC:{n:"Medic",l:"M",tx:"After each tick heals every other operative in its room 1."},
+  SAPPER:{n:"Sapper",l:"X",tx:"Instead of moving, blows a lock in a connected room (open for good, no NET). Trace +<breach>."}
+};
+const PICKS=["ENFORCER","GUNNER","GHOST","MEDIC","SAPPER"];
+const GUARDS={TROOPER:{n:"Trooper",l:"T"},HEAVY:{n:"Heavy",l:"HV"}};
+const NODES={
+  CAMERA:{l:"C",n:"Camera",sec:"Sees its room and the rooms beside it on its floor: trace for every operative seen.",us:"Looped: sees nothing."},
+  TURRET:{l:"T",n:"Turret",sec:"Shoots an operative in its room each tick.",us:"Shoots the guard in its room closest to dying, each tick."},
+  LIGHTS:{l:"L",n:"Lights",sec:"Lights on.",us:"Lights out: guards here are blind. They freeze, deal no damage, pin no one and call nothing in; cameras miss the room."},
+  LOCK:{l:"K",n:"Door lock",sec:"Locked to your crew (guards have keycards).",us:"Open. SEAL it (1 NET): nobody gets in or out, guards included."},
+  ALARM:{l:"A",n:"Fire alarm",sec:"Idle.",us:"Pulled the moment you take it (once): every guard on its floor drops to the room below (out of the tower from the ground floor) and freezes this tick. Trace +<alarm>."},
+  ELEV:{l:"E",n:"Elevator",sec:"Security's car.",us:"Your car: an operative here rides to any other lift room you hold (live), as its move."}
+};
+const BASE={net:3,costTurret:2,costVault:2,traceHack:1,traceCam:1,traceFight:1,traceGrab:3,traceAlarm:2,traceBreach:2,alertAt:9,lockAt:15,
+  sysEvery:2,sysLead:2,respEvery:2,respN:2,payK:3,cap:24,loot:2,patrols:3,heavyPatrols:0,vaultGuard:"TROOPER",
+  nodePool:"CAMERA,CAMERA,TURRET,LIGHTS,LIGHTS,LOCK,ALARM",
+  opStats:"HACKER:3/1,ENFORCER:6/1,GUNNER:3/2,GHOST:3/2,MEDIC:4/1,SAPPER:4/1",guardStats:"TROOPER:2/1,HEAVY:5/2",turretDmg:1,
+  ptsPay:5,ptsLoot:2,ptsCaught:3};
+const FIGHTS={easy:{},hard:{patrols:4,heavyPatrols:0,vaultGuard:"HEAVY",alertAt:8,lockAt:13,nodePool:"CAMERA,CAMERA,CAMERA,TURRET,TURRET,LIGHTS,ALARM"}};
+const LEVERS=[["net","NET per turn","n"],["costTurret","NET to take a turret","n"],["costVault","NET to take the VAULT lock","n"],["traceHack","Trace per node taken","n"],["traceCam","Trace per op seen","n"],["traceFight","Trace per guard calling in","n"],
+  ["traceGrab","Trace when payload done","n"],["traceAlarm","Trace for the fire alarm","n"],["traceBreach","Trace for a Sapper breach","n"],["alertAt","ALERT at trace","n"],["lockAt","LOCKDOWN at trace","n"],
+  ["sysEvery","Security moves every N ticks","n"],["sysLead","Security warns N ticks ahead","n"],["respEvery","Responders every N ticks","n"],["respN","Responders per wave","n"],["payK","Payload ticks needed","n"],["cap","Tick cap","n"],["loot","LOOT rooms","n"],
+  ["patrols","Patrolling guards","n"],["heavyPatrols","of which Heavies","n"],["vaultGuard","VAULT guard (TROOPER/HEAVY/none)","t"],["turretDmg","Turret damage","n"],["nodePool","Node pool (7 rooms)","t"],["opStats","Operatives hp/damage","t"],["guardStats","Guards hp/damage","t"],
+  ["ptsPay","Score: payload","n"],["ptsLoot","Score: per loot","n"],["ptsCaught","Score: per caught op","n"]];
+let cfg=null,ST=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
+function parseStats(str){const o={};for(const p of String(str).split(",")){const m=p.trim().match(/^(\w+):(\d+)\/(\d+)$/);if(m)o[m[1]]={hp:+m[2],dmg:+m[3]}}return o}
+function setCfg(c){cfg=c;ST={op:parseStats(cfg.opStats),g:parseStats(cfg.guardStats)};for(const k in OPS)ST.op[k]??={hp:3,dmg:1};for(const k in GUARDS)ST.g[k]??={hp:2,dmg:1}}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const ri=(s,n)=>Math.floor(rnd(s)*n);
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=ri(s,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const floorOf=r=>ROOMS[r][1],FLOORN=f=>"F"+(4-f);
+/* ---------- engine ---------- */
+function newFight(seed,opts){opts=opts||{};const crew=(opts.crew||["ENFORCER","GUNNER"]).filter(k=>OPS[k]&&k!=="HACKER").slice(0,2);const entry=ENTRY[opts.entry]?opts.entry:"STREET";
+  const s={rng:(seed*2654435761)|0,seed,tick:1,net:cfg.net,trace:0,alert:false,lockdown:false,lockTick:0,node:[],ops:[],guards:[],loot:[],lootGot:[],pay:0,paid:false,carrier:-1,drop:-1,payOut:false,
+    sysop:[],lastType:"",uid:1,outcome:"",kills:0,entry,crew,started:false};
+  for(let r=0;r<NR;r++)s.node.push({t:LIFT.includes(r)?"ELEV":r===VAULT?"LOCK":"",own:"sec",fw:0,seal:0,spent:0});
+  const pool=String(cfg.nodePool).split(",").map(x=>x.trim()).filter(x=>NODES[x]);while(pool.length<FREE_ROOMS.length)pool.push("CAMERA");
+  shuffle(s,pool);FREE_ROOMS.forEach((r,i)=>s.node[r].t=pool[i]);
+  s.loot=shuffle(s,[...LOOT_ROOMS]).slice(0,Math.min(cfg.loot,LOOT_ROOMS.length)).sort((a,b)=>a-b);
+  const er=ENTRY[entry].room;
+  const addG=(k,loop,pi)=>{s.guards.push({id:s.uid++,k,room:loop[pi],loop,pi,hp:ST.g[k].hp,stun:0,hunt:false})};
+  if(GUARDS[cfg.vaultGuard])addG(cfg.vaultGuard,[VAULT],0);
+  const loops=shuffle(s,LOOPS.map(l=>[...l]));
+  for(let i=0;i<Math.min(cfg.patrols,loops.length);i++){const l=loops[i];let pi=ri(s,l.length);for(let g=0;g<l.length&&l[pi]===er;g++)pi=(pi+1)%l.length;addG(i<cfg.heavyPatrols?"HEAVY":"TROOPER",l,pi)}
+  for(const k of ["HACKER",...crew])s.ops.push({k,room:er,hp:ST.op[k].hp,max:ST.op[k].hp,out:false,caught:false,moved:false});
+  return s}
+const inside=s=>s.ops.filter(o=>!o.out&&!o.caught);
+const hackerOf=s=>s.ops.find(o=>o.k==="HACKER"&&!o.out&&!o.caught);
+const guardsIn=(s,r)=>s.guards.filter(g=>g.hp>0&&g.room===r);
+const opsIn=(s,r)=>s.ops.filter(o=>!o.out&&!o.caught&&o.room===r);
+function live(s,skip){const h=hackerOf(s);const L=new Set();if(!h)return L;const ok=r=>r!==skip&&s.node[r].own==="us";if(!ok(h.room))return L;const q=[h.room];L.add(h.room);
+  while(q.length){const r=q.shift();for(const n of NADJ[r])if(!L.has(n)&&ok(n)){L.add(n);q.push(n)}}return L}
+const isDark=(s,r,L)=>s.node[r].t==="LIGHTS"&&s.node[r].own==="us"&&L.has(r);
+const sealedUs=(s,r,L)=>s.node[r].t==="LOCK"&&s.node[r].own==="us"&&s.node[r].seal&&L.has(r);
+const secLocked=(s,r)=>s.node[r].t==="LOCK"&&s.node[r].own==="sec";
+const crewStep=(s,a,b,L)=>PADJ[a].includes(b)&&!sealedUs(s,a,L)&&!sealedUs(s,b,L)&&!secLocked(s,b);
+const guardStep=(s,a,b,L)=>PADJ[a].includes(b)&&!sealedUs(s,a,L)&&!sealedUs(s,b,L);
+const canRide=(s,a,b,L)=>a!==b&&LIFT.includes(a)&&LIFT.includes(b)&&L.has(a)&&L.has(b);
+function pinned(s,o,L){if(o.k==="GHOST")return false;if(isDark(s,o.room,L||live(s)))return false;return guardsIn(s,o.room).some(g=>g.stun<=0)}
+const nodeCost=(s,r)=>r===VAULT?cfg.costVault:s.node[r].t==="TURRET"?cfg.costTurret:1;
+function canMove(s,oi,dest){const o=s.ops[oi];if(!o||o.out||o.caught||o.moved||s.outcome)return false;const L=live(s);if(pinned(s,o,L))return false;
+  if(dest===-2)return EXITS[o.room]!=null&&!sealedUs(s,o.room,L);if(dest==null||dest<0||dest>=NR||dest===o.room)return false;return crewStep(s,o.room,dest,L)||canRide(s,o.room,dest,L)}
+function moveOp(s,oi,dest){if(!canMove(s,oi,dest))return false;const o=s.ops[oi];if(dest===-2){o.out=true;if(s.carrier===oi)s.payOut=true}else o.room=dest;o.moved=true;s.started=true;checkEnd(s);return true}
+function canHack(s,r){if(s.outcome||r==null||r<0||r>=NR)return false;const h=hackerOf(s);if(!h)return false;const n=s.node[r];if(n.own!=="sec")return false;if(nodeCost(s,r)>s.net)return false;
+  if(r===h.room)return true;const L=live(s);return NADJ[r].some(x=>L.has(x))}
+function hack(s,r){if(!canHack(s,r))return false;const n=s.node[r];s.net-=nodeCost(s,r);n.own="us";n.seal=0;s.trace+=cfg.traceHack;s.started=true;
+  if(n.t==="ALARM"&&!n.spent){n.spent=1;s.trace+=cfg.traceAlarm;const f=floorOf(r);for(const g of s.guards)if(g.hp>0&&floorOf(g.room)===f){g.stun=1;if(f<3)g.room=g.room+3;else{g.hp=0;g.gone=true}}s.guards=s.guards.filter(g=>g.hp>0)}
+  return true}
+function canFirewall(s,r){const n=s.node[r];return !s.outcome&&n&&n.own==="us"&&!n.fw&&s.net>=1&&live(s).has(r)}
+function firewall(s,r){if(!canFirewall(s,r))return false;s.node[r].fw=1;s.net--;s.started=true;return true}
+function canSeal(s,r){const n=s.node[r];return !s.outcome&&n&&n.t==="LOCK"&&n.own==="us"&&s.net>=1&&live(s).has(r)}
+function toggleSeal(s,r){if(!canSeal(s,r))return false;s.node[r].seal^=1;s.net--;s.started=true;return true}
+function canBreach(s,oi,r){const o=s.ops[oi];if(!o||o.k!=="SAPPER"||o.out||o.caught||o.moved||s.outcome)return false;const L=live(s);if(pinned(s,o,L))return false;
+  if(r==null||r<0||r>=NR||!PADJ[o.room].includes(r))return false;const n=s.node[r];return n.t==="LOCK"&&(n.own==="sec"||sealedUs(s,r,L))}
+function breach(s,oi,r){if(!canBreach(s,oi,r))return false;const n=s.node[r];n.own="x";n.seal=0;n.fw=0;s.trace+=cfg.traceBreach;s.ops[oi].moved=true;s.started=true;return true}
+function revert(n){n.own="sec";n.seal=0}
+function crewTarget(s,r,pend){const os=opsIn(s,r);if(!os.length)return null;const left=o=>o.hp-(pend.get(o)||0);const alive=os.filter(o=>left(o)>0);const pool=alive.length?alive:os;
+  const enf=pool.find(o=>o.k==="ENFORCER");if(enf)return enf;const vis=pool.filter(o=>o.k!=="GHOST");const c=vis.length?vis:pool;let b=c[0];for(const o of c)if(left(o)<left(b))b=o;return b}
+function guardTarget(s,r,pend){let b=null,bv=1e9;for(const g of guardsIn(s,r)){const v=g.hp-(pend.get(g.id)||0);if(v>0&&(v<bv||(v===bv&&g.id<b.id))){b=g;bv=v}}return b?{g:b,v:bv}:null}
+function huntStep(s,g,L){const d=Array(NR).fill(99);const q=[];for(const o of inside(s)){if(d[o.room]>0){d[o.room]=0;q.push(o.room)}}
+  while(q.length){const r=q.shift();for(const n of PADJ[r])if(d[n]>d[r]+1&&guardStep(s,r,n,L)){d[n]=d[r]+1;q.push(n)}}
+  if(d[g.room]>=99||d[g.room]===0)return null;return PADJ[g.room].filter(n=>d[n]===d[g.room]-1&&guardStep(s,g.room,n,L))[0]??null}
+function resolve(s){const ev={moves:[],held:[],deaths:[],caught:[],retaken:[],blocked:[],lockdownF:[],resp:0,pay:0,grab:false,loot:[],cam:0,fight:0,trace0:s.trace,alert:false,lockdown:false,announce:null,seen:[]};
+  if(s.outcome)return ev;s.started=true;
+  // 1 security's due moves
+  for(const a of s.sysop.filter(a=>a.due===s.tick)){const rooms=a.type==="RETAKE"?[a.room]:[0,1,2].map(c=>a.floor*3+c);if(a.type==="LOCKDOWN")ev.lockdownF.push(a.floor);
+    for(const r of rooms){const n=s.node[r];if(n.own!=="us")continue;if(n.fw){n.fw=0;ev.blocked.push(r)}else{revert(n);ev.retaken.push(r)}}}
+  s.sysop=s.sysop.filter(a=>a.due>s.tick);
+  let L=live(s);
+  // 2 guards move
+  for(const g of [...s.guards].sort((a,b)=>a.id-b.id)){if(g.hp<=0||g.stun>0)continue;if(isDark(s,g.room,L))continue;if(opsIn(s,g.room).length)continue;
+    const dest=(g.hunt||s.alert)?huntStep(s,g,L):g.loop.length>1?g.loop[(g.pi+1)%g.loop.length]:null;if(dest==null)continue;
+    if(!guardStep(s,g.room,dest,L)){ev.held.push({id:g.id,from:g.room,to:dest});continue}
+    ev.moves.push({id:g.id,from:g.room,to:dest});g.room=dest;if(!(g.hunt||s.alert)||g.loop[(g.pi+1)%g.loop.length]===dest)g.pi=(g.pi+1)%g.loop.length;
+    if(g.loop.length>1&&!g.loop.includes(g.room))g.hunt=true}
+  // 3 fight, all at once
+  const pend=new Map(),opPend=new Map(),fought=new Set();const addG=(g,d)=>pend.set(g.id,(pend.get(g.id)||0)+d),addO=(o,d)=>opPend.set(o,(opPend.get(o)||0)+d);
+  for(let r=0;r<NR;r++){const n=s.node[r];if(n.t!=="TURRET")continue;
+    if(n.own==="us"&&L.has(r)){const t=guardTarget(s,r,pend);if(t)addG(t.g,cfg.turretDmg)}
+    else if(n.own==="sec"&&!isDark(s,r,L)){const o=crewTarget(s,r,opPend);if(o)addO(o,cfg.turretDmg)}}
+  for(const o of inside(s)){let t=guardTarget(s,o.room,pend);
+    if(!t&&o.k==="GUNNER")for(const r of PADJ[o.room]){const c=guardTarget(s,r,pend);if(c&&(!t||c.v<t.v||(c.v===t.v&&c.g.id<t.g.id)))t=c}
+    if(t)addG(t.g,ST.op[o.k].dmg)}
+  for(const g of s.guards){if(g.hp<=0||g.stun>0||isDark(s,g.room,L))continue;const o=crewTarget(s,g.room,opPend);if(o){addO(o,ST.g[g.k].dmg);fought.add(g)}}
+  for(const g of s.guards)if(pend.has(g.id))g.hp-=pend.get(g.id);
+  for(const [o,d] of opPend)o.hp-=d;
+  for(const g of s.guards)if(g.hp<=0){ev.deaths.push(g.id);s.kills++}
+  s.ops.forEach((o,i)=>{if(!o.out&&!o.caught&&o.hp<=0){o.caught=true;o.hp=0;ev.caught.push(o.k);if(s.carrier===i){s.carrier=-1;s.drop=o.room;ev.dropped=o.room}}})
+  s.guards=s.guards.filter(g=>g.hp>0);
+  L=live(s);// a caught Hacker drops the whole network
+  // 4 trace
+  const seen=new Set();for(let r=0;r<NR;r++){const n=s.node[r];if(n.t!=="CAMERA"||n.own!=="sec"||isDark(s,r,L))continue;
+    for(const v of [r,...PADJ[r].filter(x=>floorOf(x)===floorOf(r))])if(!isDark(s,v,L))for(const o of opsIn(s,v))if(o.k!=="GHOST")seen.add(o)}
+  ev.seen=[...seen].map(o=>o.k);ev.cam=seen.size*cfg.traceCam;ev.fight=[...fought].filter(g=>g.hp>0).length*cfg.traceFight;s.trace+=ev.cam+ev.fight;
+  // 5 VAULT and loot
+  if(!s.paid&&opsIn(s,VAULT).length&&!guardsIn(s,VAULT).length){ev.pay=1+(opsIn(s,VAULT).some(o=>o.k==="HACKER")?1:0);s.pay=Math.min(cfg.payK,s.pay+ev.pay);if(s.pay>=cfg.payK){s.paid=true;ev.grab=true;s.trace+=cfg.traceGrab;const os=opsIn(s,VAULT);const c=os.find(o=>o.k==="HACKER")||os[0];s.carrier=s.ops.indexOf(c)}}
+  if(s.drop>=0&&opsIn(s,s.drop).length){s.carrier=s.ops.indexOf(opsIn(s,s.drop)[0]);s.drop=-1;ev.pickup=true}
+  for(const r of s.loot)if(!s.lootGot.includes(r)&&opsIn(s,r).length&&!guardsIn(s,r).length){s.lootGot.push(r);ev.loot.push(r)}
+  // 6 heal
+  for(const o of inside(s)){const h=opsIn(s,o.room).filter(m=>m!==o&&m.k==="MEDIC").length;o.hp=Math.min(o.max,o.hp+h)}
+  // 7 thresholds and responders
+  if(!s.alert&&s.trace>=cfg.alertAt){s.alert=true;ev.alert=true}
+  if(!s.lockdown&&s.trace>=cfg.lockAt){s.lockdown=true;s.lockTick=s.tick;ev.lockdown=true}
+  if(s.lockdown&&(s.tick-s.lockTick)%Math.max(1,cfg.respEvery)===0){for(let i=0;i<cfg.respN;i++)s.guards.push({id:s.uid++,k:"TROOPER",room:9,loop:[9],pi:0,hp:ST.g.TROOPER.hp,stun:0,hunt:true});ev.resp=cfg.respN}
+  // 8 security announces its next move
+  if(cfg.sysEvery>0&&s.tick%cfg.sysEvery===0)ev.announce=announce(s);
+  // 9 advance
+  for(const g of s.guards)g.stun=0;for(const o of s.ops)o.moved=false;
+  s.tick++;s.net=hackerOf(s)?cfg.net:0;
+  if(!checkEnd(s)&&s.tick>cfg.cap){for(const o of inside(s)){o.caught=true;o.hp=0;ev.caught.push(o.k)}checkEnd(s)}
+  return ev}
+function cutValue(s,r,L){if(!L.has(r))return 0;return L.size-live(s,r).size}
+function announce(s){const due=s.tick+Math.max(1,cfg.sysLead);const L=live(s);const pending=new Set(s.sysop.filter(a=>a.type==="RETAKE").map(a=>a.room));
+  let type=s.alert&&s.lastType==="RETAKE"?"LOCKDOWN":"RETAKE";let a=null;
+  if(type==="RETAKE"){let best=-1,bv=0;for(let r=0;r<NR;r++){if(s.node[r].own!=="us"||pending.has(r))continue;const v=cutValue(s,r,L)*2+(opsIn(s,r).length?1:0)+(s.node[r].t==="ELEV"||s.node[r].t==="LIGHTS"||s.node[r].t==="TURRET"?1:0);if(v>bv){bv=v;best=r}}
+    if(best>=0)a={type,room:best,due};else if(s.alert)type="LOCKDOWN"}
+  if(type==="LOCKDOWN"){const cnt=[0,0,0,0];for(const o of inside(s))cnt[floorOf(o.room)]++;let f=0;for(let i=1;i<4;i++)if(cnt[i]>cnt[f])f=i;a={type,floor:f,due}}
+  if(a){s.sysop.push(a);s.lastType=a.type}return a}
+function checkEnd(s){if(s.outcome)return true;if(inside(s).length)return false;s.outcome=s.payOut?"won":"lost";return true}
+function score(s){const out=s.ops.some(o=>o.out);return (s.payOut?cfg.ptsPay:0)+(out?s.lootGot.length*cfg.ptsLoot:0)-s.ops.filter(o=>o.caught).length*cfg.ptsCaught}
+function endTurn(s){return resolve(s)}
+function project(s0,n=3){const s=clone(s0);let k=0;const caught=[];while(!s.outcome&&k<n){const ev=resolve(s);caught.push(...ev.caught);k++}return{s,trace:s.trace,caught,ticks:k,outcome:s.outcome,pay:s.pay}}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=null,hover=null,log=[],picks=["ENFORCER","GUNNER"];
+const X0=70,CW=140,Y0=70,FH=100;
+const rx=r=>X0+ROOMS[r][2]*CW+2,ry=r=>Y0+ROOMS[r][1]*FH+2;
+const nc=r=>({x:rx(r)+114,y:ry(r)+20});
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){S=newFight(+$("seed").value||1,{crew:picks,entry:$("entry").value});undo=[];sel=null;hover=null;log=[`Breach at the ${ENTRY[S.entry].n}. Take the node in the Hacker's room first, then spread.`];render()}
+function applySel(t,sl,r){if(!sl)return false;if(sl.op!=null){if(canBreach(t,sl.op,r))return breach(t,sl.op,r);return moveOp(t,sl.op,r)}return false}
+function legal(st,sl,r){if(!sl||sl.op==null)return false;return canMove(st,sl.op,r)||canBreach(st,sl.op,r)}
+function view(){let st=S;if(hover){const t=clone(S);let ok=false;if(hover.node!=null)ok=hack(t,hover.node);else if(hover.room!=null)ok=applySel(t,sel,hover.room);if(ok)st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function doorPos(a,b){const [,ra,ca]=ROOMS[a],[,rb,cb]=ROOMS[b];if(ra===rb){const c=Math.max(ca,cb);return{x:X0+c*CW,y:Y0+ra*FH+58,dir:cb>ca?"→":"←",h:true}}
+  return{x:X0+ca*CW+64,y:Y0+Math.max(ra,rb)*FH,dir:rb>ra?"↓":"↑",h:false}}
+const EXITPOS={1:{x:rx(1)+48,y:Y0-20,w:40,h:14,t:"ROOF HATCH"},9:{x:6,y:ry(9)+44,w:56,h:24,t:"STREET"},11:{x:rx(11)+48,y:Y0+4*FH+8,w:40,h:14,t:"SEWER"}};
+function tok(x,y,isOp,label,hp,after,extra){let o="";const tc=isOp?"#36d6c3":"#ff8f9a";extra=extra||{};
+  if(isOp)o+=`<circle cx="${x}" cy="${y}" r="11" fill="#123c39" stroke="${tc}" stroke-width="${extra.sel?3:1.5}" ${extra.data||""}/>`;
+  else{const w=label.length>1?24:20;o+=`<rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="3" fill="${extra.stun?"#3a3320":extra.blind?"#1a1a22":"#3a1720"}" stroke="${tc}" stroke-width="1.5" stroke-dasharray="${extra.hunt?"3 2":""}"/>`}
+  o+=`<text x="${x}" y="${y-1}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${label.length>1?9:11}" fill="${tc}" pointer-events="none">${label}</text>`;
+  o+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-size="8" fill="#d9e2ec" pointer-events="none">${hp}</text>`;
+  if(after!=null&&after!==hp){const dead=after==="✕";o+=`<circle cx="${x+10}" cy="${y-10}" r="7" fill="${dead?"#ff5d6c":after>hp?"#1d4a2a":"#5a1d26"}" stroke="#0a0e13" pointer-events="none"/><text x="${x+10}" y="${y-7}" text-anchor="middle" font-size="9" font-weight="600" fill="${dead?"#0a0e13":after>hp?"#7ee787":"#ffd0d5"}" pointer-events="none">${after}</text>`}
+  return o}
+function watched(st,L){const w=new Set();for(let r=0;r<NR;r++){const n=st.node[r];if(n.t!=="CAMERA"||n.own!=="sec"||isDark(st,r,L))continue;for(const v of [r,...PADJ[r].filter(x=>floorOf(x)===floorOf(r))])if(!isDark(st,v,L))w.add(v)}return w}
+function render(){const {st,ev,f}=view();const svg=$("map");let o="";const L=live(st),LF=live(f);const W=watched(st,L);
+  o+=`<rect x="0" y="0" width="560" height="${Y0}" fill="#0c1220"/><text x="8" y="16" font-size="10" fill="#7d8b9c">ROOF</text>`;
+  o+=`<rect x="${X0}" y="${Y0-4}" width="${3*CW}" height="4" fill="#283241"/>`;
+  o+=`<rect x="0" y="${Y0+4*FH}" width="560" height="${560-Y0-4*FH}" fill="#0b1310"/><text x="8" y="${Y0+4*FH+16}" font-size="10" fill="#7d8b9c">SEWER</text>`;
+  for(let fl=0;fl<4;fl++)o+=`<text x="${X0-10}" y="${Y0+fl*FH+16}" text-anchor="end" font-family="Oxanium" font-size="11" fill="#7d8b9c">${FLOORN(fl)}</text>`;
+  // lift shaft
+  o+=`<line x1="${rx(2)+100}" y1="${Y0}" x2="${rx(2)+100}" y2="${Y0+4*FH}" stroke="#283241" stroke-width="6"/>`;
+  const legalR=new Set();if(sel&&sel.op!=null)for(let r=0;r<NR;r++)if(legal(S,sel,r))legalR.add(r);
+  for(let r=0;r<NR;r++){const x=rx(r),y=ry(r),n=st.node[r];const gs=guardsIn(st,r),os=opsIn(st,r);const dark=isDark(st,r,L);const sealed=sealedUs(st,r,L),locked=secLocked(st,r);
+    const br=canBreach(S,sel&&sel.op,r);
+    o+=`<rect data-room="${r}" x="${x}" y="${y}" width="136" height="96" fill="${dark?"#05070a":gs.length&&os.length?"#1f1b26":W.has(r)?"#1b1420":"#121821"}" stroke="${br?"#ffb547":legalR.has(r)?"#ffe066":sealed?"#ffb547":locked?"#c792ea":r===VAULT?"#c9a64a":"#3a4658"}" stroke-width="${legalR.has(r)||br?3:sealed||locked||r===VAULT?2:1}" stroke-dasharray="${(sealed||locked)&&!legalR.has(r)&&!br?"6 3":""}" style="cursor:${legalR.has(r)||br?"pointer":"default"}"/>`;
+    const lbl=r===VAULT?`VAULT ${st.paid?"payload taken":`payload ${st.pay}/${cfg.payK}`}`:ROOMS[r][0];
+    o+=`<text x="${x+6}" y="${y+14}" font-family="${r===VAULT?"Oxanium":"IBM Plex Mono"}" font-weight="${r===VAULT?700:400}" font-size="${r===VAULT?11:10}" fill="${r===VAULT?"#ffe066":"#7d8b9c"}" pointer-events="none">${lbl}</text>`;
+    if(W.has(r))o+=`<text x="${x+6}" y="${y+26}" font-size="9" fill="#ff8f9a" pointer-events="none">◉ watched</text>`;
+    os.forEach((op,i)=>{const oi=st.ops.indexOf(op);const fo=f.ops[oi];const after=S.outcome?null:(fo.caught?"✕":fo.hp);if(oi===st.carrier)o+=`<circle cx="${x+20+i*26}" cy="${y+42}" r="14.5" fill="none" stroke="#ffe066" stroke-width="2.5" pointer-events="none"/>`;o+=tok(x+20+i*26,y+42,true,OPS[op.k].l,op.hp,after,{data:`data-op="${oi}" style="cursor:pointer"`,sel:sel&&sel.op===oi})});
+    gs.forEach((g,i)=>{const fg=f.guards.find(v=>v.id===g.id);const after=S.outcome?null:(fg?fg.hp:"✕");o+=tok(x+18+i*Math.min(24,72/Math.max(1,gs.length-1)),y+64,false,GUARDS[g.k].l,g.hp,after,{stun:g.stun>0,blind:dark,hunt:g.hunt||st.alert})});
+    const chips=[];if(st.drop===r)chips.push(["PAYLOAD","#ffe066"]);if(st.loot.includes(r))chips.push([st.lootGot.includes(r)?"LOOT ✓":"LOOT $","#ffe066"]);if(dark)chips.push(["DARK","#36d6c3"]);if(sealed)chips.push(["SEALED","#ffb547"]);if(locked)chips.push(["LOCKED","#c792ea"]);if(n.own==="x")chips.push(["BLOWN","#7d8b9c"]);
+    let cx=x+5;for(const [t,c] of chips){const w=t.length*5.6+8;o+=`<rect x="${cx}" y="${y+80}" width="${w}" height="13" rx="2" fill="#0a0e13" stroke="${c}" pointer-events="none"/><text x="${cx+w/2}" y="${y+90}" text-anchor="middle" font-size="9" fill="${c}" pointer-events="none">${t}</text>`;cx+=w+3}}
+  // doors and stairs
+  for(const [a,b] of DOORS){const p=doorPos(a,b);o+=`<rect x="${p.x-3}" y="${p.y-12}" width="6" height="24" fill="#0a0e13" stroke="#3a4658" pointer-events="none"/>`}
+  for(const [a,b] of STAIRS){const p=doorPos(a,b);o+=`<rect x="${p.x-12}" y="${p.y-3}" width="24" height="6" fill="#0a0e13" stroke="#3a4658" pointer-events="none"/><path d="M${p.x-9} ${p.y+2} h4 v-3 h5 v-3 h5" fill="none" stroke="#7d8b9c" stroke-width="1" pointer-events="none"/>`}
+  // network wires
+  for(const [a,b] of WIRES){const A=nc(a),B=nc(b);const on=L.has(a)&&L.has(b),half=st.node[a].own==="us"||st.node[b].own==="us";
+    const col=on?"#36d6c3":half?"#2b8f86":"#8a62b0",wd=on?2.6:1.6;let d;
+    if(floorOf(a)===floorOf(b))d=`M${A.x} ${A.y-11} V${ry(a)+5} H${B.x} V${B.y-11}`;else{const xx=ROOMS[a][2]===2?rx(a)+131:rx(a)+131;d=`M${A.x+11} ${A.y} H${xx} V${B.y} H${B.x+11}`}
+    o+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" pointer-events="none"/>`}
+  // nodes
+  for(let r=0;r<NR;r++){const n=st.node[r],c=nc(r);const own=n.own,isL=L.has(r);const take=!S.outcome&&canHack(S,r)&&st===S||(!S.outcome&&canHack(S,r)&&hover&&hover.node===r);const fn=f.node[r];
+    const fill=own==="us"?(isL?"#123c39":"#1a2224"):own==="x"?"#1a1d22":"#2a1630",stroke=own==="us"?(isL?"#36d6c3":"#4a6a68"):own==="x"?"#4a5260":"#c792ea";
+    if(take)o+=`<circle cx="${c.x}" cy="${c.y}" r="15" fill="none" stroke="#ffe066" stroke-width="1.5" stroke-dasharray="3 2" pointer-events="none"/>`;
+    if(n.fw)o+=`<circle cx="${c.x}" cy="${c.y}" r="14" fill="none" stroke="#ffe066" stroke-width="2" pointer-events="none"/>`;
+    o+=`<circle data-node="${r}" cx="${c.x}" cy="${c.y}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="${sel&&sel.node===r?3:1.6}" stroke-dasharray="${own==="us"&&!isL?"2 2":""}" style="cursor:pointer"/>`;
+    o+=`<text x="${c.x}" y="${c.y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="11" fill="${stroke}" pointer-events="none">${n.spent?"a":NODES[n.t].l}</text>`;
+    if(!S.outcome&&own==="us"&&fn.own==="sec")o+=`<text x="${c.x-17}" y="${c.y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#ff5d6c" pointer-events="none">✕</text>`;
+    else if(!S.outcome&&own==="us"&&isL&&!LF.has(r)&&fn.own==="us")o+=`<text x="${c.x-17}" y="${c.y+4}" text-anchor="middle" font-size="10" fill="#ff5d6c" pointer-events="none">cut</text>`;
+    if(r!==VAULT&&nodeCost(st,r)>1&&own==="sec")o+=`<text x="${c.x+13}" y="${c.y-9}" font-size="8" fill="#ffe066" pointer-events="none">${nodeCost(st,r)}</text>`;
+    if(r===VAULT&&own==="sec")o+=`<text x="${c.x+13}" y="${c.y-9}" font-size="8" fill="#ffe066" pointer-events="none">${cfg.costVault}</text>`}
+  // security move markers on targets
+  for(const a of st.sysop){const n=a.due-st.tick+1;const rooms=a.type==="RETAKE"?[a.room]:[0,1,2].map(c=>a.floor*3+c);
+    for(const r of rooms){const c=nc(r);o+=`<rect x="${c.x-23}" y="${c.y+13}" width="46" height="12" rx="2" fill="${n===1?"#ff5d6c":"#ffb547"}" pointer-events="none"/><text x="${c.x}" y="${c.y+22}" text-anchor="middle" font-size="8" font-weight="700" fill="#0a0e13" pointer-events="none">${a.type==="RETAKE"?"RETAKE":"LOCKDN"} ${n}</text>`}}
+  // exits
+  for(const [r,p] of Object.entries(EXITPOS)){const lg=sel&&sel.op!=null&&canMove(S,sel.op,-2)&&S.ops[sel.op].room===+r;
+    o+=`<rect data-exit="${r}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="3" fill="${lg?"#3a3320":"#0a0e13"}" stroke="${lg?"#ffe066":"#3a4658"}" stroke-width="${lg?2.5:1}" style="cursor:${lg?"pointer":"default"}"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2+3}" text-anchor="middle" font-size="7.5" fill="${lg?"#ffe066":"#7d8b9c"}" pointer-events="none">${lg?"EXIT":p.t}</text>`}
+  if(S.ops.some(op=>op.out)){o+=`<text x="300" y="20" font-size="10" fill="#7ee787">OUT:</text>`;st.ops.filter(op=>op.out).forEach((op,i)=>o+=tok(340+i*26,22,true,OPS[op.k].l,op.hp,null,{}))}
+  // forecast arrows
+  if(!S.outcome){const agg={};for(const m of ev.moves){const key=m.from+">"+m.to;agg[key]=(agg[key]||0)+1}
+    for(const [key,n] of Object.entries(agg)){const [a,b]=key.split(">").map(Number);const p=doorPos(a,b);o+=`<rect x="${p.x-11}" y="${p.y-9}" width="22" height="17" rx="8" fill="#ff5d6c" pointer-events="none"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-weight="700" font-size="11" fill="#0a0e13" pointer-events="none">${p.dir}${n>1?n:""}</text>`}
+    for(const h of ev.held){const p=doorPos(h.from,h.to);o+=`<rect x="${p.x-11}" y="${p.y-9}" width="22" height="17" rx="8" fill="#ffb547" pointer-events="none"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="11" fill="#0a0e13" pointer-events="none">✕</text>`}}
+  svg.innerHTML=o;
+  // side
+  $("net").textContent=st.net+"/"+cfg.net;$("tick").textContent=S.tick+"/"+cfg.cap;$("pay").textContent=S.payOut?"out":S.paid?(S.carrier>=0?"carried":"dropped"):S.pay+"/"+cfg.payK;$("score").textContent=score(S);
+  $("trace").textContent=st.trace+(S.outcome?"":" → "+f.trace);$("traceTx").textContent=`ALERT at ${cfg.alertAt}${st.alert?" (on)":""} · LOCKDOWN at ${cfg.lockAt}${st.lockdown?" (on)":""}`;
+  const tm=Math.max(cfg.lockAt,f.trace,1);$("tbar").innerHTML=`<div class="f" style="width:${Math.min(100,st.trace/tm*100)}%"></div><div class="p" style="left:${Math.min(100,st.trace/tm*100)}%;width:${Math.max(0,Math.min(100,(f.trace-st.trace)/tm*100))}%"></div><div class="m" style="left:${cfg.alertAt/tm*100}%"></div><div class="m" style="left:calc(${Math.min(100,cfg.lockAt/tm*100)}% - 2px);background:var(--bad)"></div>`;
+  const pl=$("plan");pl.innerHTML="";
+  for(const a of [...S.sysop].sort((x,y)=>x.due-y.due)){const n=a.due-S.tick+1;const d=el("div",n===1?"now":"later");
+    d.textContent=a.type==="RETAKE"?`${n} · RETAKE ${NODES[S.node[a.room].t].n} in ${ROOMS[a.room][0]}${S.node[a.room].fw?" (firewalled: it holds)":S.node[a.room].own!=="us"?" (not yours: nothing)":` (cuts ${cutValue(S,a.room,live(S))} live node${cutValue(S,a.room,live(S))===1?"":"s"})`}`:`${n} · LOCKDOWN ${FLOORN(a.floor)}: every node on the floor goes back to security`;pl.append(d)}
+  if(!S.outcome&&cfg.sysEvery>0){const nx=Math.ceil(S.tick/cfg.sysEvery)*cfg.sysEvery;pl.append(el("div","next",`Next order announced after tick ${nx}: ${S.alert&&S.lastType==="RETAKE"?"a LOCKDOWN of your busiest floor":"RETAKE of your most valuable node"}${S.alert?"":" (after ALERT it alternates with floor LOCKDOWNs)"}.`))}
+  pl.append(el("div",S.alert?"now":"next",S.alert?"ALERT: every guard hunts your nearest operative.":`Guards patrol (red arrows) until trace ${cfg.alertAt}.`));
+  if(S.lockdown){const k=(S.tick-S.lockTick)%Math.max(1,cfg.respEvery);const nn=k===0?Math.max(1,cfg.respEvery):Math.max(1,cfg.respEvery)-k+0;pl.append(el("div","now",`LOCKDOWN: ${cfg.respN} responders at the Lobby every ${cfg.respEvery} ticks (next in ${nn}).`))}
+  if(S.outcome)$("fc").innerHTML="";else{
+    const parts=[];if(ev.retaken.length)parts.push(`<span class="n">security retakes ${ev.retaken.map(r=>ROOMS[r][0]).join(", ")}</span>`);if(ev.blocked.length)parts.push(`<span class="g">firewall holds ${ev.blocked.map(r=>ROOMS[r][0]).join(", ")}</span>`);
+    if(ev.moves.length)parts.push(`${ev.moves.length} guard move${ev.moves.length>1?"s":""}`);if(ev.held.length)parts.push(`<span class="g">${ev.held.length} held by a seal</span>`);
+    const dmg=[];st.ops.forEach((op,i)=>{const fo=f.ops[i];if(!op.out&&!op.caught&&fo.hp!==op.hp&&!fo.caught)dmg.push(`${OPS[op.k].n} ${op.hp}→${fo.hp}`)});
+    parts.push(`<span class="g">${ev.deaths.length} guard${ev.deaths.length===1?"":"s"} down</span>`);if(dmg.length)parts.push(`<span class="n">${dmg.join(", ")}</span>`);if(ev.caught.length)parts.push(`<span class="n">${ev.caught.map(k=>OPS[k].n).join(", ")} CAUGHT</span>`);
+    const tr=[];if(ev.cam)tr.push(`${ev.cam} camera`);if(ev.fight)tr.push(`${ev.fight} called in`);if(ev.grab)tr.push(`${cfg.traceGrab} vault alarm`);
+    parts.push(`trace <span class="${f.trace>st.trace?"n":"s"}">${st.trace}→${f.trace}</span>${tr.length?" ("+tr.join(", ")+")":""}`);
+    if(ev.pay)parts.push(`<span class="s">payload +${ev.pay}${ev.grab?" DONE: get out":""}</span>`);if(ev.dropped!=null)parts.push(`<span class="n">payload dropped in ${ROOMS[ev.dropped][0]}</span>`);if(ev.pickup)parts.push(`<span class="g">payload picked up</span>`);if(ev.loot.length)parts.push(`<span class="s">loot ${ev.loot.map(r=>ROOMS[r][0]).join(", ")}</span>`);
+    if(ev.alert)parts.push(`<span class="n">ALERT</span>`);if(ev.lockdown)parts.push(`<b class="n">LOCKDOWN</b>`);if(ev.resp)parts.push(`<span class="n">${ev.resp} responders in</span>`);
+    if(ev.announce)parts.push(`<span class="d">then security announces a ${ev.announce.type==="RETAKE"?"RETAKE of "+ROOMS[ev.announce.room][0]:"LOCKDOWN of "+FLOORN(ev.announce.floor)}</span>`);
+    if(f.outcome)parts.push(`<b class="${f.outcome==="won"?"g":"n"}">${f.outcome==="won"?"PAYLOAD OUT":"RAID OVER"}</b>`);
+    const pr=project(st);
+    $("fc").innerHTML=`<b>This END TURN</b>${st!==S?" (with this play)":""}: ${parts.join(" · ")}<br><span class="d">If you only press END TURN ${pr.ticks} time${pr.ticks===1?"":"s"}: trace ${pr.trace}${pr.caught.length?`, <span class="n">${pr.caught.map(k=>OPS[k].n).join(", ")} caught</span>`:", nobody caught"}${pr.outcome?`, raid ${pr.outcome}`:""}.</span>`}
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?`Payload out on tick ${S.tick-1}. Score ${score(S)}.`:`The raid failed${S.paid?" (the payload never left the tower)":""}. Score ${score(S)}.`} R restarts.</div>`:"";
+  const ob=$("ops");ob.innerHTML="";S.ops.forEach((op,i)=>{const pin=!op.out&&!op.caught&&pinned(S,op);const b=el("button","op"+(sel&&sel.op===i?" sel":"")+(op.out||op.caught?" down":"")+(pin?" pin":""));
+    const state=(op.caught?"caught":op.out?"out":pin?"pinned":op.moved?"moved":"free")+(S.carrier===i?" · PAYLOAD":"");
+    b.innerHTML=`<span class="nm">${OPS[op.k].l} ${OPS[op.k].n} ${op.hp}/${op.max}</span><span class="tx">${op.out||op.caught?"":ROOMS[op.room][0]+" · "}${state}</span>`;b.onclick=()=>opClick(i);ob.append(b)});
+  // node panel
+  const np=$("nodep");if(sel&&sel.node!=null){const r=sel.node,n=S.node[r];np.hidden=false;np.innerHTML="";
+    np.append(el("div","",`${NODES[n.t].n} · ${ROOMS[r][0]} · ${n.own==="us"?(live(S).has(r)?"yours, live":"yours, cut off"):n.own==="x"?"blown":"security"}${n.fw?" · firewalled":""}`));
+    np.append(el("div","note",n.own==="us"?NODES[n.t].us.replace("<alarm>",cfg.traceAlarm):NODES[n.t].sec));const row=el("div","row");
+    const b1=el("button","",`FIREWALL (1 NET)`);b1.disabled=!canFirewall(S,r);b1.onclick=()=>{act(()=>{const ok=firewall(S,r);if(ok)log.unshift(`T${S.tick}: firewall ${ROOMS[r][0]}`);return ok})};row.append(b1);
+    if(n.t==="LOCK"){const b2=el("button","",`${n.seal?"OPEN":"SEAL"} (1 NET)`);b2.disabled=!canSeal(S,r);b2.onclick=()=>{act(()=>{const ok=toggleSeal(S,r);if(ok)log.unshift(`T${S.tick}: ${S.node[r].seal?"seal":"open"} ${ROOMS[r][0]}`);return ok})};row.append(b2)}
+    np.append(row)}else np.hidden=true;
+  $("hint").textContent=S.outcome?"":sel&&sel.op!=null?`Move the ${OPS[S.ops[sel.op].k].n}: click a highlighted room${canMove(S,sel.op,-2)?" or the EXIT":""}${S.ops[sel.op].k==="SAPPER"?" (orange = blow its lock)":""}.`:!hackerOf(S)?"No Hacker inside: no NET. Get the others out.":S.node[hackerOf(S).room].own!=="us"&&S.net>0?"Click the node in the Hacker's room (gold ring) to jack in.":S.paid&&S.carrier>=0?`Get the ${OPS[S.ops[S.carrier].k].n} (gold ring, carries the payload) to an EXIT.`:S.drop>=0?`The payload is on the floor in ${ROOMS[S.drop][0]}: walk an operative in to pick it up.`:"Take nodes (gold rings), move operatives, or END TURN.";
+  const lock=!!S.started;for(const b of $("picks").children)b.disabled=lock;$("entry").disabled=lock;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("costTx").textContent=`1, turret ${cfg.costTurret}, VAULT lock ${cfg.costVault}`;$("thTx").textContent=cfg.traceHack;$("netTx").textContent=cfg.net;$("tcTx").textContent=cfg.traceCam;$("tfTx").textContent=cfg.traceFight;$("tgTx").textContent=cfg.traceGrab;
+  $("spTx").textContent=cfg.ptsPay;$("slTx").textContent=cfg.ptsLoot;$("scTx").textContent=cfg.ptsCaught}
+function opClick(i){const op=S.ops[i];if(S.outcome||!op||op.out||op.caught)return;sel=sel&&sel.op===i?null:{op:i};hover=null;render()}
+function roomAct(r){const sl=sel;if(!sl||sl.op==null)return;const isB=canBreach(S,sl.op,r);if(!isB&&!canMove(S,sl.op,r))return;const nm=OPS[S.ops[sl.op].k].n;const what=r===-2?`${nm} exits`:isB?`${nm} blows the lock on ${ROOMS[r][0]}`:`${nm} to ${ROOMS[r][0]}`;sel=null;hover=null;
+  act(()=>{const ok=isB?breach(S,sl.op,r):moveOp(S,sl.op,r);if(ok)log.unshift(`T${S.tick}: ${what}`);return ok})}
+function nodeAct(r){if(S.outcome)return;if(canHack(S,r)){const t=S.node[r].t;sel=null;hover=null;act(()=>{const ok=hack(S,r);if(ok)log.unshift(`T${S.tick}: take ${NODES[t].n} in ${ROOMS[r][0]}${t==="ALARM"?": alarm pulled":""}`);return ok});return}
+  sel=sel&&sel.node===r?null:{node:r};hover=null;render()}
+$("map").addEventListener("click",e=>{const t=e.target.closest("[data-op],[data-room],[data-node],[data-exit]");if(!t)return;
+  if(t.dataset.node!=null){nodeAct(+t.dataset.node);return}
+  if(t.dataset.exit!=null){if(sel&&sel.op!=null&&S.ops[sel.op].room===+t.dataset.exit)roomAct(-2);return}
+  if(t.dataset.op!=null){const i=+t.dataset.op;if(sel&&sel.op!=null&&sel.op!==i&&legal(S,sel,S.ops[i].room)){roomAct(S.ops[i].room);return}opClick(i);return}
+  if(sel&&sel.op!=null)roomAct(+t.dataset.room)});
+$("map").addEventListener("mousemove",e=>{const t=e.target.closest("[data-op],[data-room],[data-node],[data-exit]");let h=null;
+  if(t&&t.dataset.node!=null&&canHack(S,+t.dataset.node))h={node:+t.dataset.node};
+  else if(t&&sel&&sel.op!=null){const r=t.dataset.exit!=null?-2:t.dataset.op!=null?S.ops[+t.dataset.op].room:t.dataset.room!=null?+t.dataset.room:null;if(r!=null&&(r===-2?canMove(S,sel.op,-2):legal(S,sel,r)))h={room:r}}
+  if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover){hover=null;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=null;hover=null;const t0=S.trace;const ev=endTurn(S);undo=[];
+  log.unshift(`T${S.tick-1}: ${ev.deaths.length} guard${ev.deaths.length===1?"":"s"} down${ev.caught.length?", "+ev.caught.map(k=>OPS[k].n).join(", ")+" caught":""}${ev.retaken.length?", security retook "+ev.retaken.map(r=>ROOMS[r][0]).join(", "):""}, trace ${t0}→${S.trace}${ev.grab?". PAYLOAD DONE":""}${ev.alert?". ALERT":""}${ev.lockdown?". LOCKDOWN":""}`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=null;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("entry").onchange=start;
+$("fight").onchange=()=>{setCfg(mk($("fight").value));buildLevers();legend();start()};
+function buildPicks(){const b=$("picks");b.innerHTML="";for(const k of PICKS){const x=el("button","pick"+(picks.includes(k)?" sel":""),OPS[k].n);x.onclick=()=>{if(picks.includes(k))return;picks=[picks[1],k];buildPicks();start()};b.append(x)}}
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width=k.endsWith("Stats")||k==="nodePool"?"190px":"80px";lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{const c=clone(cfg);for(const [k,,t] of LEVERS)c[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);setCfg(c);legend();start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,d] of Object.entries(OPS)){b.append(el("b","",d.l+" "+d.n));b.append(el("span","",`${ST.op[k].hp} hp, ${ST.op[k].dmg} damage. ${d.tx.replace("<breach>",cfg.traceBreach)}`))}
+  for(const [k,d] of Object.entries(GUARDS)){const x=el("b","",d.l+" "+d.n);x.style.color="#ff8f9a";b.append(x);b.append(el("span","",`${ST.g[k].hp} hp, ${ST.g[k].dmg} damage. ${k==="TROOPER"?"Walks its patrol loop; the responders too.":"Slow to kill, hits hard."} Dashed = hunting you.`))}
+  for(const [k,d] of Object.entries(NODES)){const x=el("b","",d.l+" "+d.n);x.style.color="#c792ea";b.append(x);b.append(el("span","",`Security: ${d.sec} Yours: ${d.us.replace("<alarm>",cfg.traceAlarm)}`))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="escape"){sel=null;hover=null;render()}});
+setCfg(mk("easy"));legend();buildLevers();buildPicks();start();
+window.INF={get S(){return S},set S(v){S=v;render()},newFight,endTurn,resolve,project,clone,cfg:()=>cfg,setCfg,mk,moveOp,canMove,hack,canHack,firewall,canFirewall,toggleSeal,canSeal,breach,canBreach,
+  live,pinned,inside,hackerOf,guardsIn,opsIn,score,cutValue,ROOMS,PADJ,NADJ,LIFT,VAULT,EXITS,NODES,render};
+</script>
