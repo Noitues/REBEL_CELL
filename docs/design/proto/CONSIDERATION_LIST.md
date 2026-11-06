@@ -27,7 +27,7 @@ The designer is now tempted by several mini-game raid versions rather than one r
 | Maybe+ | R3 War Room | https://claude.ai/artifact/QwMYWK2oNbpFPxZNoBmgo1 | Some potential, but weak growth over a campaign (11-06). |
 | Maybe | R7 Infiltration | https://claude.ai/artifact/5Qo2jH5huMrDT1Xz7XGhAD | Siege reversed (hack the tower network). A bit confusing, and not every action is well understood; on the fence (11-06). |
 | No | R8 War Lineup | https://claude.ai/artifact/URT4zkv3gBpF4NW8Auwk6v | Wrong way round: it is a map game with autobattles in it. The designer wants an autobattler that plays out ON the map as its grid (11-06). Rebuilt as R9. |
-| New | R9 Map Autobattle | https://claude.ai/artifact/9SPefUuWYK8ZCPkrGsdkib | Autobattle plays out on the city map: routes shown, standing orders, blocks, bridge queues, tag links by adjacency. Awaiting verdict. |
+| Keep | R9 Map Autobattle | https://claude.ai/artifact/9SPefUuWYK8ZCPkrGsdkib | Has promise; on the mini-game list. Difficulty ramps too hard in raid 6: smooth the budget curve if iterated (11-06). |
 | Rework | R6 Lineup | https://claude.ai/artifact/TcMbkJM8qpies9CMJR244u | A plain autobattler, nothing novel. Suggested a mash-up with War Room (11-06). |
 
 ## Open follow-ups the designer floated
