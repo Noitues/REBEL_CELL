@@ -1,0 +1,34 @@
+# Prototype consideration list
+
+This is the designer's verdicts on the browser prototypes, kept current. Every prototype lives in `tools/proto_web/`. A link is a private artifact.
+
+## Combat (the spinner is the core)
+| Status | Proto | Link | Designer note |
+|---|---|---|---|
+| Keep | Takeover | https://claude.ai/artifact/HdNMNbk8euWCzkownyvrNr | Interesting, has potential (11-05). |
+| Keep | Clock Cycle v2 (chains) | https://claude.ai/artifact/FyWekquqLJ6mKhA6Z74K2t | v1 was hard with no combo momentum; v2 is iterated for combos (11-06). |
+| Keep | C1 Tumblers | https://claude.ai/artifact/4Dz3gqtgDiwGudehPY1dea | "Surprisingly decent" (11-06). |
+| Maybe | C2 Interface | https://claude.ai/artifact/1sd2XNaPuhYHUeeGePZm4j | Some potential, not fun as it stands (11-06). |
+| Maybe | C3 Gearworks | https://claude.ai/artifact/WMiinafwbaikhFA9wzzJQ5 | Fun, but weak growth potential (insertable gears might help) and feels off theme (11-06). |
+| No | C4 Sysadmin Duel | https://claude.ai/artifact/FcK7wT3znYZLag1jP2R3nT | Not fun (11-06). |
+| No | Revolver | https://claude.ai/artifact/TAcZv3rxQL7vtEmRM5nF96 | Fun, but not for this game (11-05). |
+| No | Orbit | https://claude.ai/artifact/6fvBEURYUbs7XZmme7pnd4 | A rehash of the lane wheel (11-05). |
+| No | Decrypt Reels | https://claude.ai/artifact/BxPf4TBLaysLxmAsGWgu5i | Too slot machine, wrong vibe (11-06). |
+
+## Raids
+The designer is now tempted by several mini-game raid versions rather than one raid mode (11-06).
+
+| Status | Proto | Link | Designer note |
+|---|---|---|---|
+| Keep | R1 Ambush Route | https://claude.ai/artifact/KaXvuaKvZ8UnEKfisNQZim | "Pretty great actually" (11-06). |
+| Keep | R2 Safehouse Siege | https://claude.ai/artifact/A6LhPqVM4W1hsogwjL2W23 | Pretty good. Wants to see the reverse, where we infiltrate (11-06). |
+| Keep | R5 Evacuate and Burn | https://claude.ai/artifact/582ZLBjnHMATgwt3ss9fYU | A unique idea; on the mini-game list (11-06). |
+| Keep (needs twist) | R4 Telegraphed Tactics | https://claude.ai/artifact/8V72z9nCoMJxeAUcRM4NjK | Fun, but copies Into the Breach. Copying without a significant twist is not interesting (11-06). |
+| Maybe+ | R3 War Room | https://claude.ai/artifact/QwMYWK2oNbpFPxZNoBmgo1 | Some potential, but weak growth over a campaign (11-06). |
+| Rework | R6 Lineup | https://claude.ai/artifact/TcMbkJM8qpies9CMJR244u | A plain autobattler, nothing novel. Suggested a mash-up with War Room (11-06). |
+
+## Open follow-ups the designer floated
+- Safehouse Siege reversed: we infiltrate a corp building.
+- Lineup crossed with War Room: something novel enabled in the autobattler.
+- Telegraphed Tactics: needs its own significant twist.
+- Gearworks: insertable gears for growth, and a more on-theme skin.
