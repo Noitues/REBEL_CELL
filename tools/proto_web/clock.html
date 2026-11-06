@@ -1,0 +1,169 @@
+<title>Rebel Cell Clock Cycle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the server clock on the left (time slots around the core, the pointer steps through them), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display)}
+</style>
+
+<div class="top"><h1>Clock Cycle</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">You are inside the server's CPU scheduler. Its clock is a ring of time slots; each END TURN the pointer runs the next few slots in order. The sysadmin's routines (purple) raise your trace and delete your work; your programs (teal) run when the pointer reaches them. Write programs into empty slots so they run in a good order (DECRYPT, DECRYPT, COPY steals 2 data). Steal the data before the trace finds you. The sysadmin writes new routines every turn; each runs once and clears, while your programs stay until deleted.</p>
+<div class="wrap">
+  <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Server clock"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Data <b id="data"></b>/<span id="tgt"></span></span><span>Trace <b id="trace" style="color:var(--bad)"></b>/<span id="tmax"></span></span><span>Keys <b id="keys"></b></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Programs and routines</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Pick a card (1-6), then click a slot: a program goes into an empty slot; OVERWRITE deletes a sysadmin routine; SHIFT swaps a slot with the next one clockwise. Space ends the turn, Z undoes, R restarts.<br>
+    END TURN: the pointer runs <span id="stepTx"></span> slots, one after another (numbered on the clock). Your programs stay in their slots and run again each time the pointer comes round, until something deletes them. Then the sysadmin writes new routines into empty slots (when none are empty, it writes over one of your programs). The panel above the hand shows exactly what END TURN will do, including where the sysadmin writes.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const PROG={
+  DECRYPT:{cost:1,g:"DEC",tx:"Runs: +1 key."},
+  COPY:{cost:1,g:"CPY",tx:"Runs: steal data equal to your keys; keys go to 0."},
+  MASK:{cost:1,g:"MSK",tx:"Runs: the next sysadmin routine this turn does nothing."},
+  WIPE:{cost:1,g:"WPE",tx:"Runs: trace −2."},
+  LOOP:{cost:2,g:"LP",tx:"Runs: runs the slot before it again."}
+};
+const ACT={OVERWRITE:{cost:2,tx:"Delete one sysadmin routine."},SHIFT:{cost:1,tx:"Swap a slot with the next one clockwise."}};
+const CORP={
+  SCAN:{g:"SCN",tx:"Runs: trace +1."},
+  TRACE:{g:"TRC",tx:"Runs: trace +2."},
+  PURGE:{g:"PRG",tx:"Runs: deletes your program in the next slot."},
+  ICE:{g:"ICE",tx:"Runs: your keys go to 0, trace +1."},
+  LOCK:{g:"LCK",tx:"Runs: the next slot is skipped."}
+};
+const CARDS=Object.assign({},...Object.entries(PROG).map(([k,v])=>({[k]:{cost:v.cost,t:"empty",tx:"Write into an empty slot. "+v.tx}})),{OVERWRITE:{cost:2,t:"corp",tx:ACT.OVERWRITE.tx},SHIFT:{cost:1,t:"any",tx:ACT.SHIFT.tx}});
+const BASE={slots:8,steps:4,energy:3,hand:4,target:8,traceMax:10,corpOnce:1,start:"SCAN,PURGE,SCAN,ICE",pool:"SCAN:4,PURGE:2,ICE:2,TRACE:1,LOCK:1",writes:1,escalate:4,
+  deck:{DECRYPT:4,COPY:3,MASK:1,WIPE:2,LOOP:1,OVERWRITE:2,SHIFT:2}};
+const FIGHTS={easy:{escalate:3},hard:{target:8,start:"SCAN,PURGE,TRACE,ICE,SCAN",escalate:3}};
+const LEVERS=[["slots","Time slots","n"],["steps","Slots run per END TURN","n"],["energy","Energy per turn","n"],["hand","Hand size","n"],["target","Data to steal","n"],["traceMax","Trace that catches you","n"],["start","Sysadmin routines at start","t"],["pool","Sysadmin writes TYPE:weight","t"],["writes","Sysadmin writes per turn","n"],["corpOnce","Sysadmin routines clear after running (1/0)","n"],["escalate","+1 write every N turns (0 = never)","n"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+/* ---------- engine ---------- */
+function newFight(seed){const n=cfg.slots;
+  const s={rng:(seed*2654435761)|0,turn:1,ptr:0,slots:Array(n).fill(null),trace:0,data:0,keys:0,en:cfg.energy,hand:[],draw:[],discard:[],uid:1,outcome:""};
+  const st=cfg.start.split(",").map(x=>x.trim()).filter(x=>CORP[x]);const pos=shuffle(s,[...Array(n).keys()].filter(i=>i!==0));st.forEach((k,j)=>{if(j<pos.length)s.slots[pos[j]]={side:"corp",k}});
+  for(const [k,v] of Object.entries(cfg.deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+function canTarget(s,k,i){const sl=s.slots[i];const t=CARDS[k].t;if(t==="empty")return !sl;if(t==="corp")return !!sl&&sl.side==="corp";if(t==="any")return true;return false}
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>s.en)return false;if(tg.slot==null||!canTarget(s,c.k,tg.slot))return false;const i=tg.slot,n=cfg.slots;
+  if(PROG[c.k])s.slots[i]={side:"us",k:c.k};
+  else if(c.k==="OVERWRITE")s.slots[i]=null;
+  else if(c.k==="SHIFT"){const j=(i+1)%n;[s.slots[i],s.slots[j]]=[s.slots[j],s.slots[i]]}
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
+function poolPick(s){const parts=cfg.pool.split(",").map(p=>p.split(":")).filter(([k])=>CORP[k.trim()]).map(([k,w])=>[k.trim(),+w||0]);const tot=parts.reduce((a,p)=>a+p[1],0);let r=rnd(s)*tot;for(const [k,w] of parts){if(r<w)return k;r-=w}return "SCAN"}
+function runSlot(s,i,ctx,ev,depth){const n=cfg.slots;const sl=s.slots[i];const L=x=>ev.lines.push(x);
+  if(!sl){L(["d",`slot ${i+1}: empty`]);return}
+  if(sl.side==="us"){
+    if(sl.k==="DECRYPT"){s.keys++;L(["g",`slot ${i+1} DECRYPT: keys ${s.keys}`])}
+    else if(sl.k==="COPY"){s.data+=s.keys;L([s.keys?"g":"d",`slot ${i+1} COPY: +${s.keys} data (${s.data})`]);s.keys=0}
+    else if(sl.k==="MASK"){ctx.mask++;L(["g",`slot ${i+1} MASK: next routine masked`])}
+    else if(sl.k==="WIPE"){const b=s.trace;s.trace=Math.max(0,s.trace-2);L(["g",`slot ${i+1} WIPE: trace ${b} → ${s.trace}`])}
+    else if(sl.k==="LOOP"){const p=(i-1+n)%n;L(["s",`slot ${i+1} LOOP: runs slot ${p+1} again`]);if(depth<1)runSlot(s,p,ctx,ev,depth+1)}
+    return}
+  if(cfg.corpOnce)s.slots[i]=null;
+  if(ctx.mask>0){ctx.mask--;L(["g",`slot ${i+1} ${sl.k}: masked`]);return}
+  if(sl.k==="SCAN"){s.trace+=1;L(["n",`slot ${i+1} SCAN: trace ${s.trace}`])}
+  else if(sl.k==="TRACE"){s.trace+=2;L(["n",`slot ${i+1} TRACE: trace ${s.trace}`])}
+  else if(sl.k==="ICE"){s.trace+=1;L(["n",`slot ${i+1} ICE: keys ${s.keys} → 0, trace ${s.trace}`]);s.keys=0}
+  else if(sl.k==="PURGE"){const j=(i+1)%n;const t=s.slots[j];if(t&&t.side==="us"){s.slots[j]=null;ev.purged.push(j);L(["n",`slot ${i+1} PURGE: deletes your ${t.k} in slot ${j+1}`])}else L(["d",`slot ${i+1} PURGE: nothing to delete`])}
+  else if(sl.k==="LOCK"){ctx.skip=true;L(["n",`slot ${i+1} LOCK: next slot skipped`])}}
+function resolve(s){const ev={ran:[],lines:[],purged:[],writes:[]};if(s.outcome)return ev;const n=cfg.slots;const ctx={mask:0,skip:false};
+  for(let k=0;k<cfg.steps;k++){const i=s.ptr;s.ptr=(s.ptr+1)%n;ev.ran.push(i);if(ctx.skip){ctx.skip=false;ev.lines.push(["d",`slot ${i+1}: skipped`]);continue}runSlot(s,i,ctx,ev,0);
+    if(s.data>=cfg.target||s.trace>=cfg.traceMax)break}
+  if(s.data>=cfg.target)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
+  if(!s.outcome){const w=cfg.writes+(cfg.escalate>0?Math.floor((s.turn-1)/cfg.escalate):0);
+    for(let k=0;k<w;k++){const kind=poolPick(s);let free=[...Array(n).keys()].filter(i=>!s.slots[i]);let over=false;if(!free.length){free=[...Array(n).keys()].filter(i=>s.slots[i].side==="us");over=true}if(!free.length)break;
+      const i=free[Math.floor(rnd(s)*free.length)];if(over)ev.lines.push(["n",`sysadmin writes ${kind} over your ${s.slots[i].k} in slot ${i+1}`]);else ev.lines.push(["s",`sysadmin writes ${kind} into slot ${i+1}`]);s.slots[i]={side:"corp",k:kind};ev.writes.push(i)}}
+  s.turn++;return ev}
+function endTurn(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy;if(!s.outcome)draw(s);return ev}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,hover=null,log=[];
+const C=280,RO=236,RI=128;
+const ang=k=>-Math.PI/2+k*Math.PI*2/cfg.slots;
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;hover=null;log=["Jacked in. The pointer starts at slot 1."];render()}
+function view(){let st=S;if(sel>=0&&hover){const t=clone(S);if(play(t,sel,hover))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function render(){const {st,ev,f}=view();const svg=$("wh");let o="";const n=cfg.slots;const c=S.hand[sel];const half=Math.PI/n;
+  for(let i=0;i<n;i++){const sl=st.slots[i];const a=ang(i),a1=a-half+0.015,a2=a+half-0.015;const lit=c&&canTarget(st,c.k,i);
+    const order=ev.ran.indexOf(i);const us=sl&&sl.side==="us";
+    o+=`<path data-slot="${i}" d="M${P(RI,a1)} L${P(RO,a1)} A${RO},${RO} 0 0 1 ${P(RO,a2)} L${P(RI,a2)} A${RI},${RI} 0 0 0 ${P(RI,a1)} Z" fill="${!sl?"#10151d":us?"#123c39":"#24162f"}" stroke="${lit?"#ffe066":order>=0?"#ffb547":us?"#36d6c3":sl?"#6b4a86":"#283241"}" stroke-width="${lit?3:order>=0?2.2:1.2}" style="cursor:${lit?"pointer":"default"}"/>`;
+    const tx=C+186*Math.cos(a),ty=C+186*Math.sin(a);
+    if(sl)o+=`<text x="${tx}" y="${ty+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${us?"#36d6c3":"#c792ea"}" pointer-events="none">${us?PROG[sl.k].g:CORP[sl.k].g}</text>`;
+    else o+=`<text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="12" fill="#3b4656" pointer-events="none">empty</text>`;
+    o+=`<text x="${C+250*Math.cos(a)}" y="${C+250*Math.sin(a)+4}" text-anchor="middle" font-size="11" fill="#7d8b9c" pointer-events="none">${i+1}</text>`;
+    if(order>=0)o+=`<circle cx="${C+146*Math.cos(a)}" cy="${C+146*Math.sin(a)}" r="10" fill="#3a2a10" stroke="#ffb547"/><text x="${C+146*Math.cos(a)}" y="${C+146*Math.sin(a)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#ffb547" pointer-events="none">${order+1}</text>`;
+    if(ev.purged.includes(i))o+=`<text x="${tx}" y="${ty+26}" text-anchor="middle" font-size="11" fill="#ff5d6c" pointer-events="none">deleted</text>`;
+    else if(ev.writes.includes(i))o+=`<text x="${tx}" y="${ty+26}" text-anchor="middle" font-size="11" fill="#c792ea" pointer-events="none">+${f.slots[i].k}</text>`;
+    o+=`<title>Slot ${i+1}: ${sl?(us?"your "+sl.k+". "+PROG[sl.k].tx:"sysadmin "+sl.k+". "+CORP[sl.k].tx):"empty"}${order>=0?` Runs ${order+1}${["st","nd","rd"][order]||"th"} this END TURN.`:""}</title>`}
+  // pointer
+  const pa=ang(st.ptr);o+=`<polygon points="${P(RI-8,pa)} ${P(RI-34,pa-0.12)} ${P(RI-34,pa+0.12)}" fill="#ffe066"/>`;
+  o+=`<circle cx="${C}" cy="${C}" r="84" fill="#151b24" stroke="#283241"/><text x="${C}" y="${C-10}" text-anchor="middle" font-size="11" fill="#7d8b9c">CPU clock</text><text x="${C}" y="${C+16}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="22" fill="#ffe066">runs ${cfg.steps}</text><text x="${C}" y="${C+34}" text-anchor="middle" font-size="10" fill="#7d8b9c">slots per turn</text>`;
+  svg.innerHTML=o;
+  $("data").textContent=S.data;$("tgt").textContent=cfg.target;$("trace").textContent=S.trace;$("tmax").textContent=cfg.traceMax;$("keys").textContent=S.keys;$("en").textContent=st.en+"/"+cfg.energy;$("turn").textContent=S.turn;
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this play)":""}:</b> data ${st.data} → <span class="g">${f.data}</span> · trace ${st.trace} → <span class="n">${f.trace}</span>${f.outcome==="won"?' · <span class="g">DATA STOLEN</span>':f.outcome==="lost"?' · <span class="n">TRACED</span>':""}<br>`+ev.lines.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Data stolen":"Traced"} on turn ${S.turn-1}. R restarts.</div>`:"";
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===sel?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  $("hint").textContent=S.outcome?"":!c?"Pick a card. Space ends the turn.":`Click a highlighted slot for ${c.k}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");$("stepTx").textContent=cfg.steps}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;sel=sel===i?-1:i;hover=null;render()}
+function targetOf(e){const s=e.target.closest("[data-slot]");return s?{slot:+s.dataset.slot}:null}
+$("wh").addEventListener("click",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c.k,tg.slot))return;const hi=sel;sel=-1;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok)log.unshift(`T${S.turn}: ${c.k} on slot ${tg.slot+1}`);return ok})});
+$("wh").addEventListener("mousemove",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&canTarget(S,c.k,tg.slot)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;hover=null;const d0=S.data,t0=S.trace;endTurn(S);undo=[];log.unshift(`T${S.turn-1}: data ${d0} → ${S.data}, trace ${t0} → ${S.trace}.`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="140px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.slots=Math.max(4,Math.min(16,cfg.slots));cfg.steps=Math.max(1,cfg.steps);for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(PROG)){const x=el("b","",t.g+" "+k);x.style.color="var(--us)";b.append(x);b.append(el("span","",t.tx))}
+  for(const [k,t] of Object.entries(CORP)){const x=el("b","",t.g+" "+k);x.style.color="var(--corp)";b.append(x);b.append(el("span","",t.tx))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="escape"){sel=-1;hover=null;render()}else if(/^[1-7]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+cfg=mk("easy");legend();buildLevers();start();
+window.CK={get S(){return S},newFight,play,endTurn,resolve,clone,canTarget,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS};
+</script>
