@@ -1,0 +1,282 @@
+<title>Rebel Cell Gearworks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the server's gear train on the left (your RIG meshed to FIREWALL, VAULT, CORE, each with a fixed pointer), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .u{color:var(--us)}
+.corp{font-size:12px;line-height:1.5;color:var(--dim)}.corp b{color:var(--corp);font-family:var(--display)}.corp .n{color:var(--bad)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display)}
+table.dial{border-collapse:collapse;font-size:11px;width:100%;margin-top:6px}table.dial td,table.dial th{padding:2px 4px;text-align:left;white-space:nowrap}table.dial th{color:var(--dim);font-weight:400}
+table.dial tr.now td{background:#1b2532}table.dial td.ok{color:var(--good)}table.dial td.st{color:var(--bad)}table.dial td.r{white-space:normal}
+.motor{background:#10252a;border:1px solid var(--us);border-radius:6px;padding:6px 8px}
+</style>
+
+<div class="top"><h1>Gearworks</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The server is a gear train. Your RIG (teal) is meshed to the corp's FIREWALL, which is meshed to the VAULT, which is meshed to the CORE. You can only turn your own RIG, and every wheel it touches turns the other way, scaled by size: one RIG step turns the small FIREWALL 2 steps back, the VAULT 1 step forward, the CORE 1 step back (each wheel's hub says so). At END TURN the corp motor turns the CORE, then the pointers read a CHAIN from your RIG outward: your program, then each corp wheel in turn, each link one stronger than the last (FIREWALL link 1, VAULT link 2, CORE link 3: a KEY read at link 2 gives 2 keys). Get through to the VAULT turn after turn and MOMENTUM builds, adding to every link. A WALL or ICE stops the chain. Collect the keys, then land the chain on a CORE PORT to open it before the trace finds you.</p>
+<div class="wrap">
+  <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Gear train"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Keys <b id="keys"></b>/<span id="ktg"></span></span><span>Trace <b id="trace" style="color:var(--bad)"></b>/<span id="tmax"></span></span><span>Vault <b id="vk" style="color:var(--gold)"></b> KEY</span><span>Momentum <b id="mom" style="color:var(--us)"></b></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span></div>
+    <div class="corp" id="corp"></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="dirRow" hidden><button id="dirL">↺ turn back (Q)</button><button id="dirR">↻ turn forward (E)</button></div>
+    <div class="motor" id="motorRow" hidden><div class="note" style="color:var(--us)">You hold the corp MOTOR this turn: pick how far it turns the CORE at END TURN (it drives the train from the corp end).</div><div class="row" id="motorBtns" style="margin-top:4px"></div></div>
+    <div class="row" id="rwRow" hidden><button id="rwBtn"></button></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Rig dial: where each RIG turn lands</summary><div class="note">What END TURN would read if you turned your RIG this far now (from where the wheels stand, with this turn's clutches and jam, after the corp motor). Cards set how far you can turn.</div><table class="dial" id="dial"></table></details>
+    <details><summary>Segments</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Pick a card (1-6). Turn cards: then ↺ (Q) or ↻ (E); hover a direction to watch every wheel move before you commit. CLUTCH: click a link (the round joint between two wheels). SPLICE or REWIRE: click a corp segment to swap it with its clockwise neighbor. Space ends the turn, Z undoes, R restarts.<br>
+    Gears: a wheel's teeth are fixed, so a small wheel turns more per step than a big one. Every step of the RIG: FIREWALL 2 the other way, VAULT 1 the same way, CORE 1 the other way. The corp motor turns the CORE, which drives the train backward the same way: CORE 1 = VAULT 1 back = FIREWALL 2 = RIG 1 back. A disengaged link (your CLUTCH, or a corp JAM) stops every turn from crossing it, yours and the motor's, so the wheels on its two sides fall out of step: that is how you change which segments line up together. The chain (the data) still reads across it.<br>
+    END TURN order: the corp motor turns the CORE; the chain reads RIG, FIREWALL, VAULT, CORE (your program, then FIREWALL link 1, VAULT link 2, CORE link 3; BOOST and MOMENTUM add to every link); trace +<span id="btTx"></span>; the corp's REWIRE (if scheduled) swaps two segments; clutches release; you draw a new hand. MOMENTUM: every END TURN your chain gets through the FIREWALL to the VAULT, momentum +1 (up to <span id="odTx"></span>), and momentum adds to every link; a chain stopped at the FIREWALL drops it to 0. Line up turn after turn and each haul is bigger than the last. The corp's plan (motor turns, JAMs, REWIREs) is shown 3 turns ahead. Lose when trace reaches the limit, or when the VAULT runs out of KEYs before you hold enough (so spend each KEY at high momentum).</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const SEG={
+  DRV:{c:"us",tx:()=>"Your DRIVE program: a plain chain."},
+  CRK:{c:"us",tx:()=>"Your CRACK program: the chain breaks through WALLs."},
+  MSK:{c:"us",tx:()=>"Your MASK program: the chain slips past ICE, and ALRM / SNTY add no trace."},
+  GATE:{c:"pass",tx:()=>"Passes the chain on."},
+  WALL:{c:"bad",tx:()=>"Stops the chain, unless your program is CRACK."},
+  ALRM:{c:"bad",tx:()=>`ALARM: +${cfg.alarm} trace (none with MASK), and passes the chain on.`},
+  RTR:{c:"seize",tx:()=>"ROUTER: you seize one REWIRE (swap any corp segment with its clockwise neighbor, free, any later turn); the ROUTER becomes a GATE. Passes."},
+  KEY:{c:"gold",tx:()=>`+keys equal to its link, then it is empty${cfg.spend?"":" (lever: refills)"}. Passes.`},
+  EMPT:{c:"pass",tx:()=>"Used up (a KEY, WIPE or MOTOR that was read). Passes the chain on."},
+  WIPE:{c:"good",tx:()=>"−trace equal to its link (a log wipe), then it is empty. Passes."},
+  ICE:{c:"bad",tx:()=>`Stops the chain and +${cfg.ice} trace, unless your program is MASK.`},
+  PORT:{c:"gold",tx:()=>"If you hold the keys, the core opens: you win."},
+  SNTY:{c:"bad",tx:()=>`SENTRY: +${cfg.sentry} trace (none with MASK).`},
+  MOTR:{c:"seize",tx:()=>"MOTOR: you seize the corp motor. Next turn you choose its turn (−2 to +2); the segment burns out."}
+};
+const CAT={us:["#123c39","#36d6c3"],pass:["#1a2130","#7d8b9c"],bad:["#3a1720","#ff8f9a"],gold:["#3a3214","#ffe066"],good:["#173a22","#7ee787"],seize:["#14303a","#7fd8ff"]};
+const CARDS={
+  TAP:{cost:0,t:"dir",steps:1,tx:"Turn your RIG 1 step, either way."},
+  CRANK:{cost:1,t:"dir",steps:2,tx:"Turn your RIG 2 steps, either way."},
+  HEAVE:{cost:1,t:"dir",steps:3,tx:"Turn your RIG 3 steps, either way."},
+  CLUTCH:{cost:0,t:"link",tx:"Disengage a link for this turn: no turn crosses it, yours or the motor's."},
+  BOOST:{cost:1,t:"none",tx:"This END TURN every link of the chain is 1 stronger."},
+  PHASE:{cost:1,t:"none",tx:"This END TURN the chain passes the first WALL or ICE it meets."},
+  SPLICE:{cost:1,t:"seg",tx:"Swap a corp segment with its clockwise neighbor."}
+};
+const NAMES=["RIG","FIREWALL","VAULT","CORE"],SHORT=["RIG","FW","VAULT","CORE"],LINKS=["RIG-FW","FW-VAULT","VAULT-CORE"];
+const PITCH=[2,1,2,2]; /* teeth per segment: wheel size = segments x pitch; this keeps every turn in whole steps */
+const BASE={energy:2,hand:4,keys:13,traceMax:10,baseTrace:1,alarm:2,ice:1,sentry:2,momMax:3,spend:1,shuffle:1,
+  rig:"DRV,CRK,DRV,MSK,DRV,DRV",fw:"GATE,WALL,ALRM,WALL,WALL,RTR,WALL",vault:"KEY,ICE,KEY,WIPE,GATE,GATE,KEY,ICE",core:"PORT,SNTY,PORT,MOTR",
+  motor:"1,0,-1,1,2,-1,0",every:3,deck:{TAP:2,CRANK:2,HEAVE:1,CLUTCH:2,BOOST:1,PHASE:1,SPLICE:1}};
+const FIGHTS={easy:{},hard:{keys:15,traceMax:9,fw:"GATE,WALL,ALRM,WALL,ALRM,RTR,WALL",vault:"KEY,ICE,KEY,WIPE,GATE,ICE,KEY,ICE",every:2}};
+const LEVERS=[["energy","Energy per turn","n"],["hand","Hand size","n"],["keys","Keys to open the core","n"],["traceMax","Trace limit","n"],["baseTrace","Trace per END TURN","n"],
+  ["alarm","ALRM trace","n"],["ice","ICE trace","n"],["sentry","SNTY trace","n"],["momMax","Momentum cap","n"],["spend","A read KEY empties (0/1)","n"],["shuffle","Shuffle corp wheels (0/1)","n"],["every","Corp JAM/REWIRE every N turns","n"],
+  ["motor","Corp motor turns (picked at random)","t"],["rig","RIG segments","t"],["fw","FIREWALL segments","t"],["vault","VAULT segments","t"],["core","CORE segments","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);const md=(a,n)=>((a%n)+n)%n;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const sg=v=>v>0?"+"+v:""+v;
+const parse=str=>String(str).split(",").map(x=>x.trim()).filter(x=>SEG[x]);
+/* ---------- engine ---------- */
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,turn:1,rot:[0,0,0,0],segs:[],sched:[],en:cfg.energy,hand:[],draw:[],discard:[],uid:1,keys:0,trace:0,
+    clutch:[false,false,false],boost:0,phase:0,mom:0,rewire:0,seized:false,motorSet:0,outcome:""};
+  const lay=[cfg.rig,cfg.fw,cfg.vault,cfg.core].map(parse);for(let w=0;w<4;w++){if(lay[w].length<3)lay[w]=parse(BASE[["rig","fw","vault","core"][w]]);if(w>0&&cfg.shuffle)shuffle(s,lay[w]);s.segs.push(lay[w])}
+  for(let w=1;w<4;w++)s.rot[w]=Math.floor(rnd(s)*s.segs[w].length);
+  const mv=String(cfg.motor).split(",").map(Number).filter(x=>!isNaN(x));
+  for(let t=1;t<=cfg.traceMax+12;t++){const e={m:mv.length?mv[Math.floor(rnd(s)*mv.length)]:0,jam:-1,rw:null};
+    if(cfg.every>0&&t%cfg.every===0){if(rnd(s)<0.5)e.jam=Math.floor(rnd(s)*3);else{const w=1+Math.floor(rnd(s)*3);e.rw={w,j:Math.floor(rnd(s)*s.segs[w].length)}}}
+    s.sched.push(e)}
+  for(const [k,v] of Object.entries(cfg.deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const cur=s=>s.sched[s.turn-1]||{m:0,jam:-1,rw:null};
+const blocked=(s,i)=>s.clutch[i]||cur(s).jam===i;
+const under=(s,w)=>md(-s.rot[w],s.segs[w].length);
+const segAt=(s,w)=>s.segs[w][under(s,w)];
+/** Turn wheel w0 by k steps (clockwise +) and drive every meshed wheel through engaged links. Returns the per-wheel deltas. */
+function turnFrom(s,w0,k){const d=[0,0,0,0];d[w0]=k;
+  for(let i=w0;i<3;i++){if(blocked(s,i))break;d[i+1]=-d[i]*PITCH[i]/PITCH[i+1]}
+  for(let i=w0-1;i>=0;i--){if(blocked(s,i))break;d[i]=-d[i+1]*PITCH[i+1]/PITCH[i]}
+  for(let w=0;w<4;w++)s.rot[w]+=d[w];return d}
+function swapSeg(s,w,j){const a=s.segs[w],n=a.length,j2=md(j+1,n);[a[j],a[j2]]=[a[j2],a[j]]}
+function canTarget(s,k,tg){tg=tg||{};const t=k==="REWIRE"?"seg":CARDS[k].t;
+  if(t==="dir")return tg.dir===1||tg.dir===-1;if(t==="link")return tg.link>=0&&tg.link<3&&!s.clutch[tg.link]&&cur(s).jam!==tg.link;
+  if(t==="seg")return !!tg.seg&&tg.seg.w>=1&&tg.seg.w<=3&&tg.seg.j>=0&&tg.seg.j<s.segs[tg.seg.w].length;
+  if(k==="PHASE")return !s.phase;return true}
+function play(s,hi,tg){if(s.outcome)return false;tg=tg||{};
+  if(hi==="RW"){if(s.rewire<1||!canTarget(s,"REWIRE",tg))return false;swapSeg(s,tg.seg.w,tg.seg.j);s.rewire--;return true}
+  if(hi==="MOTOR"){if(!s.seized||!(tg.m>=-2&&tg.m<=2))return false;s.motorSet=tg.m;return true}
+  const c=s.hand[hi];if(!c)return false;const d=CARDS[c.k];if(d.cost>s.en||!canTarget(s,c.k,tg))return false;
+  if(d.t==="dir")turnFrom(s,0,tg.dir*d.steps);
+  else if(c.k==="CLUTCH")s.clutch[tg.link]=true;
+  else if(c.k==="BOOST")s.boost+=1;
+  else if(c.k==="PHASE")s.phase=1;
+  else if(c.k==="SPLICE")swapSeg(s,tg.seg.w,tg.seg.j);
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
+function resolve(s){const ev={lines:[],read:[],motor:0,moved:[0,0,0,0],opened:false,reached:0,keys0:s.keys,trace0:s.trace};if(s.outcome)return ev;const L=(k,t)=>ev.lines.push([k,t]);
+  const sc=cur(s);const m=s.seized?s.motorSet:sc.m;ev.motor=m;
+  if(m){ev.moved=turnFrom(s,3,m);L(s.seized?"u":"d",`${s.seized?"your seized":"corp"} motor turns CORE ${sg(m)}: `+[2,1,0].filter(w=>ev.moved[w]).map(w=>`${SHORT[w]} ${sg(ev.moved[w])}`).join(", ")+([2,1,0].some(w=>!ev.moved[w])?` (stops at a disengaged link)`:""))}
+  else L("d",`${s.seized?"your seized":"corp"} motor: no turn`);
+  const bonus=s.boost+s.mom;let phase=s.phase;const prog=segAt(s,0);let link=bonus;let seizeNext=false;
+  ev.read.push({w:0,k:prog,link,ok:true});L("u",`chain: RIG runs ${prog==="DRV"?"DRIVE":prog==="CRK"?"CRACK":"MASK"}${bonus?` (+${bonus} from ${[s.boost?"BOOST":"",s.mom?"MOMENTUM":""].filter(Boolean).join(" + ")})`:""}`);
+  for(let w=1;w<4;w++){link++;const k=segAt(s,w);let ok=true,t="",cls="d";ev.reached=w;
+    if(k==="GATE"){t="GATE, passes"}
+    else if(k==="WALL"){if(prog==="CRK"){t="WALL cracked, passes";cls="u"}else if(phase){phase=0;t="WALL, PHASE slips through";cls="u"}else{ok=false;t="WALL stops the chain";cls="n"}}
+    else if(k==="ALRM"){if(prog==="MSK")t="ALRM masked, passes";else{s.trace+=cfg.alarm;t=`ALRM +${cfg.alarm} trace, passes`;cls="n"}}
+    else if(k==="RTR"){s.rewire++;t="ROUTER seized: +1 REWIRE (it is a GATE now)";cls="s";s.segs[w][under(s,w)]="GATE"}
+    else if(k==="KEY"){s.keys+=link;t=`KEY +${link} keys${cfg.spend?" (now empty)":""}`;cls="g";if(cfg.spend)s.segs[w][under(s,w)]="EMPT"}
+    else if(k==="WIPE"){const b=s.trace;s.trace=Math.max(0,s.trace-link);t=`WIPE −${b-s.trace} trace (now empty)`;cls="g";s.segs[w][under(s,w)]="EMPT"}
+    else if(k==="ICE"){if(prog==="MSK"){t="ICE masked, passes";cls="u"}else if(phase){phase=0;t="ICE, PHASE slips through";cls="u"}else{s.trace+=cfg.ice;ok=false;t=`ICE stops the chain, +${cfg.ice} trace`;cls="n"}}
+    else if(k==="PORT"){if(s.keys>=cfg.keys){ev.opened=true;t="PORT OPENS: core cracked";cls="g"}else{t=`PORT locked (${s.keys}/${cfg.keys} keys)`;cls="d"}}
+    else if(k==="SNTY"){if(prog==="MSK")t="SNTY masked";else{s.trace+=cfg.sentry;t=`SNTY +${cfg.sentry} trace`;cls="n"}}
+    else if(k==="MOTR"){seizeNext=true;t="MOTOR seized: you drive it next turn (then it burns out)";cls="s";s.segs[w][under(s,w)]="EMPT"}
+    ev.read.push({w,k,link,ok});L(cls,`link ${link}: ${NAMES[w]} ${t}`);if(!ok)break}
+  s.trace+=cfg.baseTrace;L("n",`trace +${cfg.baseTrace} (the sysadmin keeps looking)`);
+  if(sc.rw){const a=s.segs[sc.rw.w],n=a.length,j=sc.rw.j;L("n",`corp REWIRE: ${NAMES[sc.rw.w]} swaps ${a[j]} and ${a[md(j+1,n)]}`);swapSeg(s,sc.rw.w,sc.rw.j)}
+  {const m0=s.mom;s.mom=ev.reached>=2?Math.min(cfg.momMax,s.mom+1):0;if(s.mom>m0)L("u",`chain got through to the VAULT: momentum ${s.mom} next turn`);else if(m0&&!s.mom)L("n",`chain stopped at the FIREWALL: momentum lost`)}
+  s.seized=seizeNext;s.motorSet=0;s.clutch=[false,false,false];s.boost=0;s.phase=0;s.turn++;
+  if(ev.opened)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
+  else if(cfg.spend&&s.keys<cfg.keys&&!s.segs[2].includes("KEY")){s.outcome="lost";s.dry=true;L("n","the VAULT is out of KEYs: the core can no longer open")}return ev}
+function endTurn(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy;if(!s.outcome)draw(s);return ev}
+/** Every legal play from s (for bots): [{hi,tg}]. Duplicate cards are listed once. */
+function moves(s){const out=[];const seen=new Set();if(s.outcome)return out;
+  s.hand.forEach((c,hi)=>{if(seen.has(c.k))return;seen.add(c.k);const d=CARDS[c.k];if(d.cost>s.en)return;
+    if(d.t==="dir"){out.push({hi,tg:{dir:1}},{hi,tg:{dir:-1}})}else if(d.t==="link"){for(let l=0;l<3;l++)if(canTarget(s,c.k,{link:l}))out.push({hi,tg:{link:l}})}
+    else if(d.t==="seg"){for(let w=1;w<4;w++)for(let j=0;j<s.segs[w].length;j++)out.push({hi,tg:{seg:{w,j}}})}else if(canTarget(s,c.k,{}))out.push({hi,tg:{}})});
+  if(s.rewire>0)for(let w=1;w<4;w++)for(let j=0;j<s.segs[w].length;j++)out.push({hi:"RW",tg:{seg:{w,j}}});
+  if(s.seized)for(let m=-2;m<=2;m++)if(m!==s.motorSet)out.push({hi:"MOTOR",tg:{m}});return out}
+/* ---------- geometry ---------- */
+let G=null;
+function geom(){const n=S.segs.map(a=>a.length);const R0=n.map((x,w)=>30+x*PITCH[w]*7); /* size follows the tooth count (eased so the small FIREWALL stays readable) */const dirs=[-60,12,-62].map(d=>d*Math.PI/180);
+  const c=[[0,0]];for(let i=1;i<4;i++){const d=R0[i-1]+R0[i]+2;c.push([c[i-1][0]+d*Math.cos(dirs[i-1]),c[i-1][1]+d*Math.sin(dirs[i-1])])}
+  /* pointer: the direction farthest from the meshed neighbors */
+  const pa=[];for(let w=0;w<4;w++){const nb=[];if(w>0)nb.push(Math.atan2(c[w-1][1]-c[w][1],c[w-1][0]-c[w][0]));if(w<3)nb.push(Math.atan2(c[w+1][1]-c[w][1],c[w+1][0]-c[w][0]));
+    let best=-Math.PI/2,bs=-1;for(let k=0;k<72;k++){const a=-Math.PI+k*Math.PI/36;let sc=Math.min(...nb.map(b=>{const x=Math.abs(md(a-b+Math.PI,2*Math.PI)-Math.PI);return x}));sc-=0.02*Math.abs(md(a+Math.PI/2+Math.PI,2*Math.PI)-Math.PI);if(sc>bs){bs=sc;best=a}}pa.push(best)}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let w=0;w<4;w++){const m=R0[w]+16;x0=Math.min(x0,c[w][0]-m);x1=Math.max(x1,c[w][0]+m);y0=Math.min(y0,c[w][1]-m);y1=Math.max(y1,c[w][1]+m);
+    const px=c[w][0]+(R0[w]+62)*Math.cos(pa[w]),py=c[w][1]+(R0[w]+62)*Math.sin(pa[w]);x0=Math.min(x0,px-30);x1=Math.max(x1,px+30);y0=Math.min(y0,py-14);y1=Math.max(y1,py+14)}
+  const k=Math.min(540/(x1-x0),540/(y1-y0),1.4);const ox=280-k*(x0+x1)/2,oy=280-k*(y0+y1)/2;
+  G={c:c.map(([x,y])=>[ox+k*x,oy+k*y]),R:R0.map(r=>r*k),pa,k}}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,hover=null,log=[],disp=[0,0,0,0],tgt=[0,0,0,0],animT=0,V=null;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;hover=null;geom();disp=S.rot.slice();
+  log=["Fight start. Turn your RIG; watch how the other wheels answer."];render()}
+function view(){let st=S;const k=selKind();if(k&&hover){const t=clone(S);if(play(t,sel,hover))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function selKind(){if(sel==="RW")return "REWIRE";if(sel===-1||sel==null)return null;const c=S.hand[sel];return c?c.k:null}
+const PT=(cx,cy,r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;
+function drawSvg(){if(!V)return;const {st,ev,f}=V;const k=selKind();let o="";
+  o+=`<defs><filter id="gl"><feGaussianBlur stdDeviation="2.5"/></filter></defs>`;
+  const readSeg=w=>{/* where the pointer reads at END TURN: after the motor */return md(-(st.rot[w]+ev.moved[w]),st.segs[w].length)};
+  for(let w=0;w<4;w++){const [cx,cy]=G.c[w],R=G.R[w],n=st.segs[w].length,teeth=n*PITCH[w]*2,rot=disp[w];const step=2*Math.PI/n;const hub=Math.max(20,R*0.34);
+    const pa=G.pa[w];const segAng=j=>pa+(j+rot)*step;
+    // teeth
+    let tp="";for(let t=0;t<teeth;t++){const a=pa+(rot*step)+(t+0.5)*2*Math.PI/teeth;const hw=Math.PI/teeth*0.55;tp+=`M${PT(cx,cy,R-3,a-hw)} L${PT(cx,cy,R+7,a-hw*0.7)} L${PT(cx,cy,R+7,a+hw*0.7)} L${PT(cx,cy,R-3,a+hw)} Z `}
+    o+=`<path d="${tp}" fill="${w===0?"#1e5c55":"#3b2d4d"}"/>`;
+    o+=`<circle cx="${cx}" cy="${cy}" r="${R-2}" fill="#0f141b" stroke="${w===0?"#36d6c3":"#6b4a86"}" stroke-width="1.5"/>`;
+    const u=under(st,w),rs=readSeg(w);
+    for(let j=0;j<n;j++){const a=segAng(j),a1=a-step/2+0.02,a2=a+step/2-0.02;const ty=st.segs[w][j];const [fill,fg]=CAT[SEG[ty].c];const R2=R-6;
+      const lit=(k==="SPLICE"||k==="REWIRE")&&w>0;const isU=j===u;const hv=hover&&hover.seg&&hover.seg.w===w&&(hover.seg.j===j||md(hover.seg.j+1,n)===j);
+      o+=`<path data-w="${w}" data-j="${j}" d="M${PT(cx,cy,hub,a1)} L${PT(cx,cy,R2,a1)} A${R2},${R2} 0 0 1 ${PT(cx,cy,R2,a2)} L${PT(cx,cy,hub,a2)} A${hub},${hub} 0 0 0 ${PT(cx,cy,hub,a1)} Z" fill="${fill}" fill-opacity="${isU?1:0.55}" stroke="${hv?"#ffe066":isU?"#ffe066":lit?"#b08ad0":"#2b3443"}" stroke-width="${isU||hv?2.5:1}" style="cursor:${lit?"pointer":"default"}"><title>${NAMES[w]} ${ty}: ${SEG[ty].tx()}${isU?" (under the pointer now)":""}</title></path>`;
+      if(rs===j&&!S.outcome){o+=`<path d="M${PT(cx,cy,hub+3,a1+0.03)} L${PT(cx,cy,R2-3,a1+0.03)} A${R2-3},${R2-3} 0 0 1 ${PT(cx,cy,R2-3,a2-0.03)} L${PT(cx,cy,hub+3,a2-0.03)} A${hub+3},${hub+3} 0 0 0 ${PT(cx,cy,hub+3,a1+0.03)} Z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`}
+      const lr=(hub+R2)/2+2;const fs=Math.min(13,Math.max(9,(2*Math.PI*lr/n)/3.6));
+      o+=`<text x="${cx+lr*Math.cos(a)}" y="${cy+lr*Math.sin(a)+fs*0.36}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${fs.toFixed(1)}" fill="${fg}" fill-opacity="${isU?1:0.8}" pointer-events="none">${ty}</text>`}
+    // hub: name and ratio
+    const ratio=w===0?"you turn":(()=>{let d=1;for(let i=0;i<w;i++)d=-d*PITCH[i]/PITCH[i+1];return (d>0?"↻":"↺")+Math.abs(d)+" per RIG ↻1"})();
+    o+=`<circle cx="${cx}" cy="${cy}" r="${hub-2}" fill="#151b24" stroke="${w===0?"#36d6c3":"#c792ea"}" stroke-width="1.5"/>`;
+    o+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${w===1?10:12}" fill="${w===0?"#36d6c3":"#c792ea"}" pointer-events="none">${w===1?"FW":NAMES[w]}</text>`;
+    o+=`<text x="${cx}" y="${cy+11}" text-anchor="middle" font-size="${w===1?8:9}" fill="#d9e2ec" pointer-events="none">${w===0?"you turn":ratio.split(" ")[0]}</text>`;
+    // pointer
+    o+=`<polygon points="${PT(cx,cy,R+4,pa)} ${PT(cx,cy,R+24,pa-0.09*120/R)} ${PT(cx,cy,R+24,pa+0.09*120/R)}" fill="#ffe066"/>`;
+    // chain chip: what this pointer reads at END TURN
+    if(!S.outcome){const rd=ev.read.find(r=>r.w===w);const chx=cx+(R+46)*Math.cos(pa),chy=cy+(R+46)*Math.sin(pa);
+      let tx,col;if(!rd){tx="—";col="#55606e"}else{const ty=rd.k;col=w===0?"#36d6c3":!rd.ok?"#ff5d6c":"#ffe066";tx=w===0?ty:`L${rd.link} ${ty}${!rd.ok?" ✗":""}`}
+      o+=`<rect x="${chx-30}" y="${chy-11}" width="60" height="22" rx="4" fill="#10151d" stroke="${col}" stroke-width="${rd?1.5:1}"/><text x="${chx}" y="${chy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}" pointer-events="none">${tx}</text>`}}
+  // links (mesh joints)
+  for(let i=0;i<3;i++){const [ax,ay]=G.c[i],[bx,by]=G.c[i+1];const t=G.R[i]/(G.R[i]+G.R[i+1]);const x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
+    const jam=cur(S).jam===i,cl=st.clutch[i];const lit=k==="CLUTCH"&&!cl&&!jam;
+    o+=`<circle data-link="${i}" cx="${x}" cy="${y}" r="12" fill="${jam?"#3a1720":cl?"#123c39":"#151b24"}" stroke="${lit?"#ffe066":jam?"#ff5d6c":cl?"#36d6c3":"#55606e"}" stroke-width="${lit?3:2}" style="cursor:${lit?"pointer":"default"}"><title>Link ${LINKS[i]}: ${jam?"JAMMED by the corp this turn (no turn crosses it)":cl?"CLUTCHED: disengaged this turn":"engaged"}</title></circle>`;
+    o+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="600" fill="${jam?"#ff5d6c":cl?"#36d6c3":"#7d8b9c"}" pointer-events="none">${jam?"JAM":cl?"CL":"⚙"}</text>`}
+  // chain path through the pointer tips
+  if(!S.outcome){let pts=[];for(const rd of ev.read){const w=rd.w;pts.push(PT(G.c[w][0],G.c[w][1],G.R[w]+14,G.pa[w]))}
+    if(pts.length>1)o+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${ev.read[ev.read.length-1].ok?"#36d6c3":"#ff5d6c"}" stroke-width="2" stroke-dasharray="6 4" opacity="0.6" pointer-events="none"/>`}
+  // corp motor badge at the core
+  const mm=S.seized?S.motorSet:cur(S).m;const [qx,qy]=G.c[3];
+  const ma=G.pa[3]-Math.PI/2,mx=qx+(G.R[3]+30)*Math.cos(ma),my=qy+(G.R[3]+30)*Math.sin(ma);
+  o+=`<text x="${mx}" y="${my+4}" text-anchor="middle" font-size="11" fill="${S.seized?"#36d6c3":"#c792ea"}">${S.seized?"your":"corp"} motor ${mm?(mm>0?"↻":"↺")+Math.abs(mm):"idle"}</text>`;
+  $("wh").innerHTML=o}
+function anim(ts){let moving=false;for(let w=0;w<4;w++){const d=tgt[w]-disp[w];if(Math.abs(d)>0.01){disp[w]+=d*0.22;moving=true}else disp[w]=tgt[w]}drawSvg();if(moving)animT=requestAnimationFrame(anim);else animT=0}
+function kick(){if(!animT)animT=requestAnimationFrame(anim)}
+function render(){V=view();const {st,ev,f}=V;tgt=st.rot.slice();const k=selKind();
+  $("keys").textContent=S.keys;$("ktg").textContent=cfg.keys;$("trace").textContent=S.trace;$("tmax").textContent=cfg.traceMax;$("en").textContent=st.en+"/"+cfg.energy;$("turn").textContent=S.turn;$("mom").textContent=S.mom+"/"+cfg.momMax;$("vk").textContent=S.segs[2].filter(x=>x==="KEY").length;
+  const sc=cur(S),nx=S.sched.slice(S.turn,S.turn+3);const evs=e=>e.jam>=0?`<span class="n">JAM ${LINKS[e.jam]}</span>`:e.rw?`<span class="n">REWIRE ${NAMES[e.rw.w]}</span>`:"";
+  $("corp").innerHTML=S.outcome?"":`<b>Corp this turn:</b> motor ${S.seized?"<span style='color:var(--us)'>seized by you</span>":sg(sc.m)}${sc.jam>=0?` · <span class="n">link ${LINKS[sc.jam]} JAMMED (no turn crosses it)</span>`:""}${sc.rw?` · <span class="n">after the chain: REWIRE ${NAMES[sc.rw.w]} ${S.segs[sc.rw.w][sc.rw.j]}↔${S.segs[sc.rw.w][md(sc.rw.j+1,S.segs[sc.rw.w].length)]}</span>`:""}<br><b>Next:</b> `+nx.map((e,i)=>`T${S.turn+i+1} motor ${sg(e.m)}${evs(e)?" "+evs(e):""}`).join(" · ");
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this play)":""}:</b> keys ${st.keys} → <span class="g">${f.keys}</span> · trace ${st.trace} → <span class="n">${f.trace}</span>${f.outcome==="won"?' · <span class="g">CORE OPENS</span>':f.outcome==="lost"?' · <span class="n">TRACED</span>':""}<br>`+ev.lines.map(([c,t])=>`<span class="${c}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Core open":S.dry?"Vault empty":"Traced"} on turn ${S.turn-1}. R restarts.</div>`:"";
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===sel?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  const isDir=k&&k!=="REWIRE"&&CARDS[k].t==="dir";$("dirRow").hidden=!isDir;if(isDir){const st2=CARDS[k].steps;$("dirL").textContent=`↺ back ${st2} (Q)`;$("dirR").textContent=`↻ forward ${st2} (E)`}
+  $("motorRow").hidden=!S.seized||!!S.outcome;if(S.seized){const mb=$("motorBtns");mb.innerHTML="";for(let m=-2;m<=2;m++){const b=el("button","",m?(m>0?"↻":"↺")+Math.abs(m):"0");if(m===S.motorSet)b.style.borderColor="var(--us)";b.onclick=()=>{sel=-1;act(()=>play(S,"MOTOR",{m}))};b.onmouseenter=()=>{sel="MOTORH";hover=null;const t=clone(S);t.motorSet=m;V=(()=>{const f=clone(t);const ev=resolve(f);return{st:t,ev,f}})();drawSvg()};b.onmouseleave=()=>{sel=-1;render()};mb.append(b)}}
+  $("rwRow").hidden=!(S.rewire>0)||!!S.outcome;$("rwBtn").textContent=`REWIRE ×${S.rewire} (free): swap a corp segment with its clockwise neighbor`;
+  $("hint").textContent=S.outcome?"":!k?"Pick a card. Space ends the turn.":isDir?`${k}: hover ↺ or ↻ to see every wheel move.`:k==="CLUTCH"?"Click a link joint between two wheels.":(k==="SPLICE"||k==="REWIRE")?"Click a corp segment: it swaps with its clockwise neighbor.":"";
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");$("btTx").textContent=cfg.baseTrace;$("odTx").textContent=cfg.momMax;
+  dial();kick()}
+function dial(){const t=$("dial");if(S.outcome){t.innerHTML="";return}let o=`<tr><th>turn</th><th>RIG</th><th>FW</th><th>VAULT</th><th>CORE</th><th>result</th></tr>`;
+  for(let d=-3;d<=3;d++){const x=clone(V.st);turnFrom(x,0,d);const f=clone(x);const ev=resolve(f);const cells=[0,1,2,3].map(w=>{const rd=ev.read.find(r=>r.w===w);const ty=f.segs[w]===undefined?"":(rd?rd.k:x.segs[w][md(-(x.rot[w]+ev.moved[w]),x.segs[w].length)]);return `<td class="${!rd?"":w===0?"":rd.ok?"ok":"st"}">${rd?ty:`<span style="opacity:.45">${ty}</span>`}</td>`}).join("");
+    const r=f.outcome==="won"?"OPENS":`k${sg(f.keys-x.keys)} t${sg(f.trace-x.trace)}${f.rewire>x.rewire?" RW":""}${f.seized?" MOTOR":""}${f.mom>x.mom?" M+":f.mom<x.mom?" M0":""}`;
+    o+=`<tr class="${d===0?"now":""}"><td>${d?(d>0?"↻":"↺")+Math.abs(d):"stay"}</td>${cells}<td class="r">${r}</td></tr>`}
+  t.innerHTML=o}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;const d=CARDS[cd.k];if(d.cost>S.en)return;
+  if(d.t==="none"){const k=cd.k;sel=-1;act(()=>{const ok=play(S,i,{});if(ok)log.unshift(`T${S.turn}: ${k}`);return ok});return}
+  sel=sel===i?-1:i;hover=null;render()}
+function doPlay(tg){const hi=sel;const k=selKind();sel=-1;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok)log.unshift(`T${S.turn}: ${k}${tg.dir?(tg.dir>0?" ↻":" ↺"):tg.link!=null?" "+LINKS[tg.link]:tg.seg?` ${NAMES[tg.seg.w]} ${S.segs[tg.seg.w][tg.seg.j]}↔${S.segs[tg.seg.w][md(tg.seg.j-1,S.segs[tg.seg.w].length)]}`:""}`);return ok})}
+function targetOf(e){const l=e.target.closest("[data-link]");if(l)return{link:+l.dataset.link};const s=e.target.closest("[data-w]");return s?{seg:{w:+s.dataset.w,j:+s.dataset.j}}:null}
+$("wh").addEventListener("click",e=>{const k=selKind();if(!k)return;const tg=targetOf(e);if(!tg||!canTarget(S,k,tg))return;doPlay(tg)});
+$("wh").addEventListener("mousemove",e=>{const k=selKind();if(!k||CARDS[k]&&CARDS[k].t==="dir")return;const tg=targetOf(e);const h=tg&&canTarget(S,k,tg)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+for(const [id,dir] of [["dirL",-1],["dirR",1]]){$(id).onclick=()=>doPlay({dir});$(id).onmouseenter=()=>{hover={dir};render()};$(id).onmouseleave=()=>{if(selKind()){hover=null;render()}}}
+$("rwBtn").onclick=()=>{sel=sel==="RW"?-1:"RW";hover=null;render()};
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;hover=null;const k0=S.keys,t0=S.trace;const ev=endTurn(S);undo=[];
+  log.unshift(`T${S.turn-1}: motor ${sg(ev.motor)}, chain reached ${NAMES[ev.reached]}, keys ${k0} → ${S.keys}, trace ${t0} → ${S.trace}.`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="170px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.hand=Math.max(1,Math.min(7,cfg.hand));cfg.traceMax=Math.max(1,cfg.traceMax);for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(SEG)){const x=el("b","",k);x.style.color=CAT[t.c][1];b.append(x);b.append(el("span","",t.tx()))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const key=e.key.toLowerCase();const k=selKind();
+  if(key===" "){e.preventDefault();$("endBtn").click()}else if(key==="z")$("undo").click();else if(key==="r")start();
+  else if((key==="q"||key==="e")&&k&&CARDS[k]&&CARDS[k].t==="dir")doPlay({dir:key==="q"?-1:1});
+  else if(key==="escape"){sel=-1;hover=null;render()}else if(/^[1-7]$/.test(key)){const i=+key-1;if(i<S.hand.length)cardClick(i)}});
+cfg=mk("easy");legend();buildLevers();start();
+window.GEA={get S(){return S},newFight,play,endTurn,resolve,clone,canTarget,moves,turnFrom,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS,SEG};
+</script>
