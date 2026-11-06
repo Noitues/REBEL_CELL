@@ -36,7 +36,7 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 <div class="top"><h1>Clock Cycle</h1>
   <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
   <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
-<p class="note">You are inside the server's CPU scheduler. Its clock is a ring of time slots; each END TURN the pointer runs the next few slots in order. The sysadmin's routines (purple) raise your trace and delete your work; your programs (teal) run when the pointer reaches them. Write programs into empty slots so they run in a good order (DECRYPT, DECRYPT, COPY steals 2 data). Steal the data before the trace finds you. The sysadmin writes new routines every turn; each runs once and clears, while your programs stay until deleted.</p>
+<p class="note">You are inside the server's CPU scheduler. Its clock is a ring of time slots; each END TURN the pointer runs the next few slots in order. The sysadmin's routines (purple) raise your trace and delete your work; your programs (teal) run when the pointer reaches them. Write programs into empty slots so they run back to back: a run of your programs is a CHAIN, and each link is stronger than the last (DECRYPT, DECRYPT, DECRYPT gives 1+2+3 keys; COPY then steals data equal to your keys, and you keep them). A sysadmin routine or an empty slot breaks the chain; MASK stops one without breaking it. Steal the data before the trace finds you. The sysadmin writes new routines every turn; each runs once and clears, while your programs stay until deleted.</p>
 <div class="wrap">
   <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Server clock"></svg>
   <div class="side">
@@ -56,11 +56,13 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 <script>
 "use strict";
 const PROG={
-  DECRYPT:{cost:1,g:"DEC",tx:"Runs: +1 key."},
-  COPY:{cost:1,g:"CPY",tx:"Runs: steal data equal to your keys; keys go to 0."},
-  MASK:{cost:1,g:"MSK",tx:"Runs: the next sysadmin routine this turn does nothing."},
-  WIPE:{cost:1,g:"WPE",tx:"Runs: trace −2."},
-  LOOP:{cost:2,g:"LP",tx:"Runs: runs the slot before it again."}
+  DECRYPT:{cost:1,g:"DEC",tx:"Runs: + keys equal to its chain link (1st in a chain +1, 2nd +2, 3rd +3...)."},
+  COPY:{cost:1,g:"CPY",tx:"Runs: steal data equal to your keys. You keep the keys."},
+  MASK:{cost:1,g:"MSK",tx:"Runs: the next sysadmin routine this turn does nothing (and does not break your chain)."},
+  WIPE:{cost:1,g:"WPE",tx:"Runs: trace − its chain link."},
+  OVERCLOCK:{cost:1,g:"OVC",tx:"Runs: the pointer runs 1 more slot this turn."},
+  FORK:{cost:2,g:"FRK",tx:"Runs: copies the program before it into the next empty slot ahead."},
+  LOOP:{cost:2,g:"LP",tx:"Runs: runs the slot before it again, as the next link of the chain."}
 };
 const ACT={OVERWRITE:{cost:2,tx:"Delete one sysadmin routine."},SHIFT:{cost:1,tx:"Swap a slot with the next one clockwise."}};
 const CORP={
@@ -71,9 +73,9 @@ const CORP={
   LOCK:{g:"LCK",tx:"Runs: the next slot is skipped."}
 };
 const CARDS=Object.assign({},...Object.entries(PROG).map(([k,v])=>({[k]:{cost:v.cost,t:"empty",tx:"Write into an empty slot. "+v.tx}})),{OVERWRITE:{cost:2,t:"corp",tx:ACT.OVERWRITE.tx},SHIFT:{cost:1,t:"any",tx:ACT.SHIFT.tx}});
-const BASE={slots:8,steps:4,energy:3,hand:4,target:8,traceMax:10,corpOnce:1,start:"SCAN,PURGE,SCAN,ICE",pool:"SCAN:4,PURGE:2,ICE:2,TRACE:1,LOCK:1",writes:1,escalate:4,
-  deck:{DECRYPT:4,COPY:3,MASK:1,WIPE:2,LOOP:1,OVERWRITE:2,SHIFT:2}};
-const FIGHTS={easy:{escalate:3},hard:{target:8,start:"SCAN,PURGE,TRACE,ICE,SCAN",escalate:3}};
+const BASE={slots:8,steps:4,energy:3,hand:4,target:30,traceMax:10,corpOnce:1,start:"SCAN,PURGE,ICE",pool:"SCAN:4,PURGE:2,ICE:2,TRACE:1,LOCK:1",writes:1,escalate:3,
+  deck:{DECRYPT:4,COPY:2,MASK:1,WIPE:1,OVERCLOCK:1,FORK:1,LOOP:1,OVERWRITE:2,SHIFT:1}};
+const FIGHTS={easy:{},hard:{target:40,start:"SCAN,PURGE,TRACE,ICE,SCAN"}};
 const LEVERS=[["slots","Time slots","n"],["steps","Slots run per END TURN","n"],["energy","Energy per turn","n"],["hand","Hand size","n"],["target","Data to steal","n"],["traceMax","Trace that catches you","n"],["start","Sysadmin routines at start","t"],["pool","Sysadmin writes TYPE:weight","t"],["writes","Sysadmin writes per turn","n"],["corpOnce","Sysadmin routines clear after running (1/0)","n"],["escalate","+1 write every N turns (0 = never)","n"]];
 let cfg=null;
 function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
@@ -95,23 +97,27 @@ function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=
   s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
 function poolPick(s){const parts=cfg.pool.split(",").map(p=>p.split(":")).filter(([k])=>CORP[k.trim()]).map(([k,w])=>[k.trim(),+w||0]);const tot=parts.reduce((a,p)=>a+p[1],0);let r=rnd(s)*tot;for(const [k,w] of parts){if(r<w)return k;r-=w}return "SCAN"}
 function runSlot(s,i,ctx,ev,depth){const n=cfg.slots;const sl=s.slots[i];const L=x=>ev.lines.push(x);
-  if(!sl){L(["d",`slot ${i+1}: empty`]);return}
-  if(sl.side==="us"){
-    if(sl.k==="DECRYPT"){s.keys++;L(["g",`slot ${i+1} DECRYPT: keys ${s.keys}`])}
-    else if(sl.k==="COPY"){s.data+=s.keys;L([s.keys?"g":"d",`slot ${i+1} COPY: +${s.keys} data (${s.data})`]);s.keys=0}
-    else if(sl.k==="MASK"){ctx.mask++;L(["g",`slot ${i+1} MASK: next routine masked`])}
-    else if(sl.k==="WIPE"){const b=s.trace;s.trace=Math.max(0,s.trace-2);L(["g",`slot ${i+1} WIPE: trace ${b} → ${s.trace}`])}
-    else if(sl.k==="LOOP"){const p=(i-1+n)%n;L(["s",`slot ${i+1} LOOP: runs slot ${p+1} again`]);if(depth<1)runSlot(s,p,ctx,ev,depth+1)}
+  if(!sl){if(ctx.chain)L(["d",`slot ${i+1}: empty (chain broken)`]);else L(["d",`slot ${i+1}: empty`]);ctx.chain=0;return}
+  if(sl.side==="us"){ctx.chain++;const c=ctx.chain;const ch=c>1?` [chain ×${c}]`:"";
+    if(sl.k==="DECRYPT"){s.keys+=c;L(["g",`slot ${i+1} DECRYPT +${c}: keys ${s.keys}${ch}`])}
+    else if(sl.k==="COPY"){s.data+=s.keys;L([s.keys?"g":"d",`slot ${i+1} COPY: +${s.keys} data (${s.data})${ch}`])}
+    else if(sl.k==="MASK"){ctx.mask++;L(["g",`slot ${i+1} MASK: next routine masked${ch}`])}
+    else if(sl.k==="WIPE"){const b=s.trace;s.trace=Math.max(0,s.trace-c);L(["g",`slot ${i+1} WIPE −${c}: trace ${b} → ${s.trace}${ch}`])}
+    else if(sl.k==="OVERCLOCK"){if(ctx.extra<n-cfg.steps){ctx.extra++;L(["g",`slot ${i+1} OVERCLOCK: +1 slot this turn${ch}`])}else L(["d",`slot ${i+1} OVERCLOCK: the clock is already at full speed`])}
+    else if(sl.k==="FORK"){const p=s.slots[(i-1+n)%n];let j=-1;for(let k=1;k<n;k++){const q=(i+k)%n;if(!s.slots[q]){j=q;break}}
+      if(p&&p.side==="us"&&p.k!=="FORK"&&j>=0){s.slots[j]={side:"us",k:p.k};ev.forked.push(j);L(["g",`slot ${i+1} FORK: copies ${p.k} into slot ${j+1}${ch}`])}else L(["d",`slot ${i+1} FORK: nothing to copy${ch}`])}
+    else if(sl.k==="LOOP"){const p=(i-1+n)%n;L(["s",`slot ${i+1} LOOP: runs slot ${p+1} again`]);ctx.chain--;if(depth<1&&s.slots[p]&&s.slots[p].side==="us"&&s.slots[p].k!=="LOOP")runSlot(s,p,ctx,ev,depth+1);else ctx.chain++}
     return}
   if(cfg.corpOnce)s.slots[i]=null;
   if(ctx.mask>0){ctx.mask--;L(["g",`slot ${i+1} ${sl.k}: masked`]);return}
+  if(ctx.chain)L(["d",`(chain broken)`]);ctx.chain=0;
   if(sl.k==="SCAN"){s.trace+=1;L(["n",`slot ${i+1} SCAN: trace ${s.trace}`])}
   else if(sl.k==="TRACE"){s.trace+=2;L(["n",`slot ${i+1} TRACE: trace ${s.trace}`])}
   else if(sl.k==="ICE"){s.trace+=1;L(["n",`slot ${i+1} ICE: keys ${s.keys} → 0, trace ${s.trace}`]);s.keys=0}
   else if(sl.k==="PURGE"){const j=(i+1)%n;const t=s.slots[j];if(t&&t.side==="us"){s.slots[j]=null;ev.purged.push(j);L(["n",`slot ${i+1} PURGE: deletes your ${t.k} in slot ${j+1}`])}else L(["d",`slot ${i+1} PURGE: nothing to delete`])}
   else if(sl.k==="LOCK"){ctx.skip=true;L(["n",`slot ${i+1} LOCK: next slot skipped`])}}
-function resolve(s){const ev={ran:[],lines:[],purged:[],writes:[]};if(s.outcome)return ev;const n=cfg.slots;const ctx={mask:0,skip:false};
-  for(let k=0;k<cfg.steps;k++){const i=s.ptr;s.ptr=(s.ptr+1)%n;ev.ran.push(i);if(ctx.skip){ctx.skip=false;ev.lines.push(["d",`slot ${i+1}: skipped`]);continue}runSlot(s,i,ctx,ev,0);
+function resolve(s){const ev={ran:[],lines:[],purged:[],writes:[],forked:[]};if(s.outcome)return ev;const n=cfg.slots;const ctx={mask:0,skip:false,chain:0,extra:0};
+  for(let k=0;k<cfg.steps+ctx.extra;k++){const i=s.ptr;s.ptr=(s.ptr+1)%n;ev.ran.push(i);if(ctx.skip){ctx.skip=false;ctx.chain=0;ev.lines.push(["d",`slot ${i+1}: skipped`]);continue}runSlot(s,i,ctx,ev,0);
     if(s.data>=cfg.target||s.trace>=cfg.traceMax)break}
   if(s.data>=cfg.target)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
   if(!s.outcome){const w=cfg.writes+(cfg.escalate>0?Math.floor((s.turn-1)/cfg.escalate):0);
@@ -137,6 +143,7 @@ function render(){const {st,ev,f}=view();const svg=$("wh");let o="";const n=cfg.
     o+=`<text x="${C+250*Math.cos(a)}" y="${C+250*Math.sin(a)+4}" text-anchor="middle" font-size="11" fill="#7d8b9c" pointer-events="none">${i+1}</text>`;
     if(order>=0)o+=`<circle cx="${C+146*Math.cos(a)}" cy="${C+146*Math.sin(a)}" r="10" fill="#3a2a10" stroke="#ffb547"/><text x="${C+146*Math.cos(a)}" y="${C+146*Math.sin(a)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#ffb547" pointer-events="none">${order+1}</text>`;
     if(ev.purged.includes(i))o+=`<text x="${tx}" y="${ty+26}" text-anchor="middle" font-size="11" fill="#ff5d6c" pointer-events="none">deleted</text>`;
+    else if(ev.forked.includes(i))o+=`<text x="${tx}" y="${ty+26}" text-anchor="middle" font-size="11" fill="#36d6c3" pointer-events="none">+${f.slots[i]?f.slots[i].k:""}</text>`;
     else if(ev.writes.includes(i))o+=`<text x="${tx}" y="${ty+26}" text-anchor="middle" font-size="11" fill="#c792ea" pointer-events="none">+${f.slots[i].k}</text>`;
     o+=`<title>Slot ${i+1}: ${sl?(us?"your "+sl.k+". "+PROG[sl.k].tx:"sysadmin "+sl.k+". "+CORP[sl.k].tx):"empty"}${order>=0?` Runs ${order+1}${["st","nd","rd"][order]||"th"} this END TURN.`:""}</title>`}
   // pointer
