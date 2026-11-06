@@ -504,7 +504,7 @@ const MAPDEF=[ // id,type,x,y,links
   ["M","HQ",930,280,["J","K","L"]]
 ];
 const CFG={startCash:6,recruitCost:6,hideoutHp:20,districtHp:10,raidEvery:3,raidEveryHot:2,hotHeat:8,heatPerTrooper:3,
-  alarmAt:20,alarmEvery:10,raidReach:3,squad:4,infilPause:15,handMax:4,drawPerPause:2,woundNights:2,
+  alarmAt:20,alarmEvery:10,raidReach:3,squad:4,infilPause:15,handMax:4,drawPerPause:2,woundNights:2,growth:0.1,
   heat:{RELAY:2,CLINIC:2,ARMORY:2,KEY:3,BARRACKS:3,FOUNDRY:3,DRONEHUB:3,HQ:4},
   startOps:["ENFORCER","GUNNER","HACKER","GHOST"],startKit:["TURRET","TURRET","WALL","MINE","SMOKE","EMP","HACK","FALLBACK"]};
 
@@ -528,7 +528,7 @@ function newWar(seed){
   logW(g,"Night 1. The Cell holds the Hideout and the Relay north of it. The corp raids in "+g.raidIn+" nights.");
   return g;
 }
-function addOp(g,t){g.ops.push({id:g.opId++,t,wound:0,dead:false,kills:0})}
+function addOp(g,t){g.ops.push({id:g.opId++,t,wound:0,dead:false,kills:0,level:0})}
 function logW(g,t){g.log.unshift(t);g.log=g.log.slice(0,40)}
 function ours(g){return Object.values(g.nodes).filter(n=>n.owner==="us")}
 function adjCorp(g){const s=new Set();for(const n of ours(g))for(const m of n.links)if(g.nodes[m].owner==="corp")s.add(m);return[...s].sort()}
@@ -635,7 +635,7 @@ function zoneOk(B,kind,row,col){
   if(kind==="mine")return col<=(B.mode==="raid"?10:3);
   return true}
 function occupied(B,row,col){return alive(B).some(u=>u.row===row&&Math.floor(u.x)===col&&u.side==="us")}
-function placeOp(B,op,row,col){if(B.t>0||Object.keys(B.placed).length>=CFG.squad||!zoneOk(B,"op",row,col)||occupied(B,row,col))return false;const d=OPS[op.t];mkUnit(B,"us",d,op.t,row,col+0.5,{op:op.id});B.placed[op.id]=true;return true}
+function placeOp(B,op,row,col){if(B.t>0||Object.keys(B.placed).length>=CFG.squad||!zoneOk(B,"op",row,col)||occupied(B,row,col))return false;const b=OPS[op.t],m=1+CFG.growth*(op.level||0);const d={...b,hp:Math.round(b.hp*m),dmg:b.dmg*m};mkUnit(B,"us",d,op.t,row,col+0.5,{op:op.id});B.placed[op.id]=true;return true}
 function playCard(B,hi,tgt){
   const k=B.hand[hi];const kd=KIT[k];let ok=false;
   if(kd.t==="zone"||kd.t==="mine"){if(tgt.cell&&zoneOk(B,kd.t,tgt.row,tgt.col)&&!occupied(B,tgt.row,tgt.col)){mkUnit(B,"us",OURS[k],k,tgt.row,tgt.col+0.5);ok=true}}
@@ -658,7 +658,7 @@ function startInfil(id){const g=G,n=g.nodes[id];const sq=squadOps(g);if(!sq.leng
 function spinDone(r){const g=G,info=UI.inSpin,n=g.nodes[info.node];UI.inSpin=null;
   const sq=info.squad.map(id=>g.ops.find(o=>o.id===id));
   const hurt=o=>{if(o.wound>0){o.dead=true;logW(g,`${OPS[o.t].n} #${o.id} is killed.`)}else{o.wound=CFG.woundNights;logW(g,`${OPS[o.t].n} #${o.id} is wounded (${CFG.woundNights} nights).`)}};
-  if(r.won){n.owner="us";const h=CFG.heat[n.type]||2;g.heat+=h;logW(g,`Took ${NODE_T[n.type].n} ${n.id} (HP lost ${r.hpLost} of ${r.hp}). Heat +${h}.`);
+  if(r.won){for(const o of sq)o.level=(o.level||0)+1;n.owner="us";const h=CFG.heat[n.type]||2;g.heat+=h;logW(g,`Took ${NODE_T[n.type].n} ${n.id} (HP lost ${r.hpLost} of ${r.hp}). Heat +${h}.`);
     if(r.hpLost*2>=r.hp){const o=sq[rint(g,0,sq.length-1)];hurt(o)}
     if(n.type==="HQ"){g.over="won";logW(g,"The corp HQ falls. The city is free.")}else UI.reward=rollReward(g)}
   else{logW(g,`The squad is driven out of ${n.id}.`);for(const o of sq)hurt(o)}
@@ -751,7 +751,7 @@ function renderOrders(){
 }
 function renderRoster(){const box=$("roster");box.innerHTML="";const B=BATTLE;
   for(const o of G.ops){if(o.dead)continue;const d=OPS[o.t];const b=el("button","op"+(o.wound>0?" inj":"")+(UI.sel&&UI.sel.op===o.id?" sel":"")+(B&&B.placed[o.id]?" on":""));
-    b.innerHTML=`<span class="nm">${d.l} · ${d.n} #${o.id}</span><span class="st">${o.wound>0?"wounded "+o.wound+"n":B&&B.placed[o.id]?"placed":"ready"} · ${d.hp} HP · ${d.dmg} dmg · r${d.rng}</span><span class="st">${d.tx}</span>`;
+    b.innerHTML=`<span class="nm">${d.l} · ${d.n} #${o.id}${o.level?" · Lv"+o.level:""}</span><span class="st">${o.wound>0?"wounded "+o.wound+"n":B&&B.placed[o.id]?"placed":"ready"} · ${d.hp} HP · ${d.dmg} dmg · r${d.rng}</span><span class="st">${d.tx}</span>`;
     if(B){b.disabled=!(B.t===0&&!B.over&&o.wound<=0&&!B.placed[o.id]&&B.squad.includes(o.id));b.onclick=()=>{UI.sel={op:o.id};render()}}
     else if(UI.inSpin){b.disabled=true;if(UI.inSpin.squad.includes(o.id))b.classList.add("on")}
     else{const inSq=UI.squad.has(o.id)&&o.wound<=0;if(inSq)b.classList.add("on");b.disabled=o.wound>0||G.over;
