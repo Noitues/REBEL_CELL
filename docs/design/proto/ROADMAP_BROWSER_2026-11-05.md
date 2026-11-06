@@ -23,3 +23,12 @@ The designer's feel is the only gate.
 Paused: Godot prototype builds, the game-v2 port, solvers, critic and bot runs, art (art-pass already paused).
 Preset numbers were set by a quick greedy bot only so no preset is trivially won or lost; they are starting points,
 not tuning.
+
+## Update 2026-11-05 evening: back to the original vision
+Designer: none of the raid lab ideas work; the original vision was an autobattler mashed up with tower defense for
+raids (place drafted operatives and defense cards against waves), combat as infiltrating map nodes (corp keys,
+raid-defense nodes, shutting off raid sources), and a campaign that is a battlefield crawl to the corp HQ, all
+feeling like a guerrilla war. First whole-loop build: `tools/proto_web/night_war.html` (artifact
+Gf58spNvAU9omgLP5x6ei7): city map with nightly orders (infiltrate, sabotage, recruit, lie low), raids on a clock fed
+by the factories within 3 links, and one battle field used both ways (raid = hold the left; infiltration = push right
+to the Core before the alarm). The combat and raid labs are superseded unless the designer wants pieces from them.
