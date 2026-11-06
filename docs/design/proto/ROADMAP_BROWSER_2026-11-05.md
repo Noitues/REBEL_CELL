@@ -39,3 +39,12 @@ separate, distinct modes. Night War now runs infiltration as the spinner (the co
 page by `tools/proto_web/build_spin.py` from `combat_lab.html`, so rule changes in the lab carry over by re-running
 it), with the squad's operatives supplying the spinner deck and the district type setting the waves; raids stay
 the tower-defense autobattler. The spinner rules dropdown picks any combat lab idea inside the war (default Salvage).
+
+## Update 2026-11-05 night: war pressure (WEB3)
+Bot campaigns showed the war could not be lost (no Hideout raid, no deaths, sabotage always right, a retake loop on one
+district). Night War now presses: raids grow (+1 trooper per 3 raids), every 4th raid hits the Hideout with every
+unsabotaged factory (wounded operatives defend it), a held district is left alone next raid, a lost raid kills the downed,
+takes the district fortified and aims the next raid at the front district nearest home; sabotage costs Heat +2, hides an
+operative until the raid and cannot repeat on a factory two raids running. All keys are in CFG (raidGrow, hideoutEvery,
+deepAfterLoss, heldImmune, fortStep, lostRaidKills, woundedDefendHideout, sabotageHeat, sabotageAway, sabotageCooldown).
+Bot (10 seeds, loss 0.3/0.5): before won 9-10/10, 0 deaths, 27-31 nights; after won 7/10, 3-4 deaths, about 21 nights.

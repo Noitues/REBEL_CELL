@@ -155,7 +155,7 @@ details summary{cursor:pointer;font-family:var(--display)}
     <details class="box"><summary>How it works</summary><p class="note">
       <b>The war.</b> You hold the HIDEOUT (left); the corp holds the city and its HQ (right). Each night pick one order: INFILTRATE a corp district next to yours (a fight), SABOTAGE a corp factory next to yours (its units skip the next raid), RECRUIT, or LIE LOW (Heat −2). Take 3 KEY districts to open the HQ; take the HQ to win.<br>
       <b>Raids.</b> The corp raids on a clock (shown top). Its factories feed it: Barracks → troopers, Foundry → heavies, Drone Hub → drones; Heat adds troopers. Take or sabotage factories to starve it. It hits your district nearest a factory; if enough get through, that district falls (the HIDEOUT has 20 integrity; at 0 the war is lost). An ARMORY you hold adds a free turret to every raid; a CLINIC heals the wounded faster.<br>
-      <b>Two modes.</b> INFILTRATION is the spinner: your wheel on the left, the district's waves walk in from the right; turn the wheel, install slices and play cards from a deck your squad brings (each operative adds its cards; pick the squad by clicking operatives on the map screen, up to 4). The district type sets the waves (Foundry: tough units; Drone hub: drifters; Key vaults and the HQ: long fights). Losing half your HP wounds one of the squad; losing the fight wounds them all. RAIDS are the tower defense: place operatives and raid-kit cards (turrets, walls, mines, decoys) on the field, then the waves run on their own, pausing between waves. A downed operative is wounded for 2 nights; hurt again while wounded, they die. The spinner rules can be switched (top bar) to try each combat lab idea inside the war.</p></details>
+      <b>Two modes.</b> INFILTRATION is the spinner: your wheel on the left, the district's waves walk in from the right; turn the wheel, install slices and play cards from a deck your squad brings (each operative adds its cards; pick the squad by clicking operatives on the map screen, up to 4). The district type sets the waves (Foundry: tough units; Drone hub: drifters; Key vaults and the HQ: long fights). Losing half your HP wounds one of the squad; losing the fight wounds them all. RAIDS are the tower defense: place operatives and raid-kit cards (turrets, walls, mines, decoys) on the field, then the waves run on their own, pausing between waves. A downed operative is wounded for 2 nights; hurt again while wounded, they die.<br><b>War pressure.</b> Every raid is bigger (+1 trooper per 3 raids fought). Every 4th raid hits the HIDEOUT with every unsabotaged factory, and wounded operatives defend it. A raid you hold leaves that district alone for the next raid; a raid you lose takes the district (it comes back fortified with extra guards), KILLS every operative downed in it, and the next raid aims at your front district nearest home. Sabotage costs Heat +2, hides one operative until the raid, and cannot hit the same factory two raids running. The spinner rules can be switched (top bar) to try each combat lab idea inside the war.</p></details>
     <div class="box"><h2>Log</h2><div class="log" id="log"></div></div>
   </div>
 </div>
@@ -505,6 +505,7 @@ const MAPDEF=[ // id,type,x,y,links
 ];
 const CFG={startCash:6,recruitCost:6,hideoutHp:20,districtHp:10,raidEvery:3,raidEveryHot:2,hotHeat:8,heatPerTrooper:3,
   alarmAt:20,alarmEvery:10,raidReach:3,squad:4,infilPause:15,handMax:4,drawPerPause:2,woundNights:2,growth:0.1,
+  raidGrow:0.34,hideoutEvery:4,deepAfterLoss:true,heldImmune:true,fortStep:1,lostRaidKills:true,woundedDefendHideout:true,sabotageHeat:2,sabotageAway:true,sabotageCooldown:1,
   heat:{RELAY:2,CLINIC:2,ARMORY:2,KEY:3,BARRACKS:3,FOUNDRY:3,DRONEHUB:3,HQ:4},
   startOps:["ENFORCER","GUNNER","HACKER","GHOST"],startKit:["TURRET","TURRET","WALL","MINE","SMOKE","EMP","HACK","FALLBACK"]};
 
@@ -520,7 +521,7 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 let G=null; // the war
 function newWar(seed){
   const g={rng:(seed*2654435761)|0,night:1,cash:CFG.startCash,heat:0,hideoutHp:CFG.hideoutHp,raidIn:CFG.raidEvery,nodes:{},ops:[],kit:CFG.startKit.slice(),opId:1,
-    sabotaged:{},log:[],over:"",offer:null,order:null,spinBonus:{}};
+    sabotaged:{},raids:0,lastLost:false,immune:{},sabCycle:{},log:[],over:"",offer:null,order:null,spinBonus:{}};
   for(const [id,type,x,y,links] of MAPDEF)g.nodes[id]={id,type,x,y,links,owner:id==="H"?"us":"corp",tier:Math.round((x-70)/170)};
   g.nodes.A.owner="us"; // a foothold so the first raid has a district to hit
   for(const t of CFG.startOps)addOp(g,t);
@@ -533,14 +534,23 @@ function logW(g,t){g.log.unshift(t);g.log=g.log.slice(0,40)}
 function ours(g){return Object.values(g.nodes).filter(n=>n.owner==="us")}
 function adjCorp(g){const s=new Set();for(const n of ours(g))for(const m of n.links)if(g.nodes[m].owner==="corp")s.add(m);return[...s].sort()}
 function keys(g){return ours(g).filter(n=>n.type==="KEY").length}
-function healthy(g){return g.ops.filter(o=>!o.dead&&o.wound<=0)}
+function healthy(g){return g.ops.filter(o=>!o.dead&&o.wound<=0&&!o.away)}
+function canSabotage(g,id){return !g.sabotaged[id]&&!(g.sabCycle[id]!==undefined&&g.sabCycle[id]>=g.raids-CFG.sabotageCooldown)}
 function sources(g){return Object.values(g.nodes).filter(n=>n.owner==="corp"&&SOURCE[n.type])}
 function rollOffer(g){const types=Object.keys(OPS);return[types[rint(g,0,types.length-1)],types[rint(g,0,types.length-1)]]}
 function dist(g,a,b){const seen={[a]:0};const q=[a];while(q.length){const c=q.shift();if(c===b)return seen[c];for(const m of g.nodes[c].links)if(!(m in seen)){seen[m]=seen[c]+1;q.push(m)}}return 99}
-function raidTarget(g){let best=null,bd=99;for(const n of ours(g).sort((a,b)=>a.id<b.id?-1:1)){for(const s of sources(g)){const d=dist(g,n.id,s.id);if(d<bd||(d===bd&&best.id==="H"&&n.id!=="H")){bd=d;best=n}}}return best||g.nodes.H}
+function nearSource(g,pool){let best=null,bd=99;for(const n of pool){for(const s of sources(g)){const d=dist(g,n.id,s.id);if(d<bd){bd=d;best=n}}}return best}
+function hideoutRaid(g){return CFG.hideoutEvery>0&&(g.raids+1)%CFG.hideoutEvery===0}
+function raidTarget(g){const all=ours(g).sort((a,b)=>a.id<b.id?-1:1);
+  if(hideoutRaid(g))return g.nodes.H;
+  let pool=all.filter(n=>n.id!=="H");if(CFG.heldImmune){const p2=pool.filter(n=>!g.immune[n.id]);if(p2.length)pool=p2}
+  if(!pool.length)return g.nodes.H;
+  if(CFG.deepAfterLoss&&g.lastLost){const front=pool.filter(n=>n.links.some(m=>g.nodes[m].owner==="corp"));const f=(front.length?front:pool).map(n=>({n,d:dist(g,n.id,"H")})).sort((a,b)=>a.d-b.d||(a.n.id<b.n.id?-1:1))[0];return f.n}
+  return nearSource(g,pool)||g.nodes.H}
 function raidForce(g){const list=[];
-  const tgt=raidTarget(g);for(const s of sources(g)){if(g.sabotaged[s.id]||dist(g,s.id,tgt.id)>CFG.raidReach)continue;for(const [t,n] of SOURCE[s.type])for(let i=0;i<n+(s.type!=="HQ"&&s.tier>=3?1:0);i++)list.push(t)}
+  const tgt=raidTarget(g);for(const s of sources(g)){if(g.sabotaged[s.id]||(tgt.id!=="H"&&dist(g,s.id,tgt.id)>CFG.raidReach))continue;for(const [t,n] of SOURCE[s.type])for(let i=0;i<n+(s.type!=="HQ"&&s.tier>=3?1:0);i++)list.push(t)}
   for(let i=0;i<Math.floor(g.heat/CFG.heatPerTrooper);i++)list.push("TROOPER");
+  for(let i=0;i<Math.floor(g.raids*CFG.raidGrow);i++)list.push("TROOPER");
   if(g.heat>=10)list.push("SNIPER");
   return list}
 function income(g){let c=0;for(const n of ours(g)){if(n.type==="HIDEOUT")continue;c+=["BARRACKS","FOUNDRY","DRONEHUB"].includes(n.type)?2:1}return c}
@@ -557,7 +567,7 @@ function garrison(g,n){
   if(n.type==="DRONEHUB"){for(const r of[0,1,2,3,4])add("DRONE",r,10);add("TURRET",2,10.6)}
   if(n.type==="KEY"){add("SNIPER",2,10.6);add("TURRET",1,10);add("TURRET",3,10);add("WALL",2,8.8);add("TROOPER",0,9.6);add("TROOPER",4,9.6)}
   if(n.type==="HQ"){add("SNIPER",1,10.8);add("SNIPER",3,10.8);for(const r of[0,1,3,4])add("TURRET",r,10.1);add("HEAVY",2,9.5);add("WALL",1,8.6);add("WALL",3,8.6);for(const r of[0,2,4])add("TROOPER",r,9.2)}
-  for(let i=0;i<Math.max(0,t-1);i++)add("TROOPER",(i*2+1)%ROWS,9.2+((i%2)*0.5));
+  for(let i=0;i<Math.max(0,t-1)+(n.fort||0)*CFG.fortStep;i++)add("TROOPER",(i*2+1)%ROWS,9.2+((i%2)*0.5));
   return L;
 }
 
@@ -664,18 +674,21 @@ function spinDone(r){const g=G,info=UI.inSpin,n=g.nodes[info.node];UI.inSpin=nul
   else{logW(g,`The squad is driven out of ${n.id}.`);for(const o of sq)hurt(o)}
   if(!g.ops.some(o=>!o.dead)&&g.cash<CFG.recruitCost){g.over="lost";logW(g,"No one is left to fight.")}
   showMap();if(!g.over&&!UI.reward)endNight()}
-function startRaid(){const n=raidTarget(G);BATTLE=newBattle(G,"raid",n);BATTLE.squad=healthy(G).map(o=>o.id);UI.sel=null;showBattle();logW(G,`RAID on ${NODE_T[n.type].n} ${n.id}: ${raidForce(G).length} corp units.`)}
+function startRaid(){const n=raidTarget(G);BATTLE=newBattle(G,"raid",n);BATTLE.squad=(n.id==="H"&&CFG.woundedDefendHideout?G.ops.filter(o=>!o.dead):healthy(G)).map(o=>o.id);UI.sel=null;showBattle();logW(G,`RAID #${G.raids+1} on ${NODE_T[n.type].n} ${n.id}: ${raidForce(G).length} corp units.`)}
 function finishBattle(){
   const B=BATTLE,g=G,n=g.nodes[B.node];
-  for(const oid of B.downed){const o=g.ops.find(x=>x.id===oid);if(!o)continue;if(o.wound>0){o.dead=true;logW(g,`${OPS[o.t].n} #${o.id} is killed.`)}else{o.wound=CFG.woundNights;logW(g,`${OPS[o.t].n} #${o.id} is wounded (${CFG.woundNights} nights).`)}}
+  const slain=B.mode==='raid'&&B.over==='lost'&&CFG.lostRaidKills;
+  for(const oid of B.downed){const o=g.ops.find(x=>x.id===oid);if(!o)continue;if(o.wound>0||slain){o.dead=true;logW(g,`${OPS[o.t].n} #${o.id} is killed.`)}else{o.wound=CFG.woundNights;logW(g,`${OPS[o.t].n} #${o.id} is wounded (${CFG.woundNights} nights).`)}}
   if(B.mode==="infil"){
     if(B.over==="won"){n.owner="us";g.heat+=CFG.heat[n.type]||2;logW(g,`Took ${NODE_T[n.type].n} ${n.id}. Heat +${CFG.heat[n.type]||2}.`);
       if(n.type==="HQ"){g.over="won";logW(g,"The corp HQ falls. The city is free.")}
       else UI.reward=rollReward(g)}
     else logW(g,`The infiltration of ${n.id} failed.`)}
   else{
-    if(B.over==="won"){if(n.id==="H")g.hideoutHp-=B.breach;logW(g,`Raid held at ${n.id}. ${B.breach} broke through.`)}
-    else{if(n.id==="H"){g.hideoutHp-=B.breach;}else{n.owner="corp";logW(g,`${NODE_T[n.type].n} ${n.id} falls to the raid.`)}}
+    g.immune={};g.raids++;
+    if(B.over==="won"){g.lastLost=false;if(n.id==="H")g.hideoutHp-=B.breach;else g.immune[n.id]=true;logW(g,`Raid held at ${n.id}. ${B.breach} broke through.${n.id!=="H"&&CFG.heldImmune?" The corp leaves it alone next raid.":""}`)}
+    else{g.lastLost=true;if(n.id==="H"){g.hideoutHp-=B.breach;logW(g,`The Hideout is hit: ${B.breach} integrity lost.`)}else{n.owner="corp";n.fort=(n.fort||0)+1;logW(g,`${NODE_T[n.type].n} ${n.id} falls to the raid and comes back fortified (+${CFG.fortStep} guards). The next raid aims deeper.`)}}
+    for(const o of g.ops)o.away=false;
     g.sabotaged={};g.raidIn=g.heat>=CFG.hotHeat?CFG.raidEveryHot:CFG.raidEvery;
     if(g.hideoutHp<=0){g.over="lost";logW(g,"The Hideout is overrun. The Cell is broken.")}}
   if(!g.ops.some(o=>!o.dead)&&g.cash<CFG.recruitCost){g.over="lost";logW(g,"No one is left to fight.")}
@@ -696,7 +709,7 @@ function nextNight(){const g=G;g.night++;g.offer=rollOffer(g);for(const o of g.o
 function doOrder(kind,arg){
   const g=G;if(g.over||UI.reward)return;
   if(kind==="infil"){startInfil(arg);return}
-  if(kind==="sabotage"){const o=healthy(g)[0];if(!o)return;g.sabotaged[arg]=true;g.heat+=1;logW(g,`${OPS[o.t].n} #${o.id} sabotages ${NODE_T[g.nodes[arg].type].n} ${arg}: its units skip the next raid. Heat +1.`)}
+  if(kind==="sabotage"){const hs=healthy(g);const o=hs[hs.length-1];if(!o||!canSabotage(g,arg))return;g.sabotaged[arg]=true;g.sabCycle[arg]=g.raids;g.heat+=CFG.sabotageHeat;if(CFG.sabotageAway)o.away=true;logW(g,`${OPS[o.t].n} #${o.id} sabotages ${NODE_T[g.nodes[arg].type].n} ${arg}: its units skip the next raid${CFG.sabotageAway?"; "+OPS[o.t].n+" lies hidden and misses that raid":""}. Heat +${CFG.sabotageHeat}. Not again next cycle.`)}
   if(kind==="recruit"){if(g.cash<CFG.recruitCost)return;g.cash-=CFG.recruitCost;addOp(g,arg);logW(g,`Recruited a ${OPS[arg].n}.`)}
   if(kind==="lielow"){g.heat=Math.max(0,g.heat-2);logW(g,"The Cell lies low. Heat −2.")}
   endNight(false)}
@@ -710,7 +723,7 @@ function showSpin(){$("map").style.display="none";$("field").hidden=true;$("batt
 function render(){renderRes();if(BATTLE){renderField();renderBattleSide()}else if(UI.inSpin){renderSpinSide()}else{renderMap();renderOrders()}renderRoster();renderKit();$("log").textContent=(BATTLE?BATTLE.log.join("\n")+"\n—\n":"")+G.log.join("\n")}
 function renderSpinSide(){const n=G.nodes[UI.inSpin.node];$("orders").innerHTML=`<h2>Infiltration: ${NODE_T[n.type].n} ${n.id}</h2><p class="note">The spinner fight. Survive every wave to take the district. Losing half your HP wounds one of the squad; being driven off wounds them all (already wounded = killed). Rules: ${Spin.PRESETS[UI.spinPreset].name}.</p>`;$("hint").textContent="Infiltration: the spinner. Turn the wheel, place slices, survive the waves."}
 function renderRes(){const g=G;const rf=raidForce(g);const cnt={};for(const t of rf)cnt[t]=(cnt[t]||0)+1;
-  $("res").innerHTML=`<span>Night <b>${g.night}</b></span><span>Cash <b>${g.cash}</b></span><span>Heat <b>${g.heat}</b></span><span>Hideout <b>${Math.max(0,g.hideoutHp)}</b>/${CFG.hideoutHp}</span><span>Keys <b>${keys(g)}</b>/3</span><span>Raid in <b style="color:var(--bad)">${g.raidIn}</b> · ${Object.entries(cnt).map(([k,v])=>v+" "+CORP[k].n.toLowerCase()+(v>1?"s":"")).join(", ")||"nothing"} → ${raidTarget(g).id}</span>`}
+  $("res").innerHTML=`<span>Night <b>${g.night}</b></span><span>Cash <b>${g.cash}</b></span><span>Heat <b>${g.heat}</b></span><span>Hideout <b>${Math.max(0,g.hideoutHp)}</b>/${CFG.hideoutHp}</span><span>Raids <b>${g.raids}</b> (+${Math.floor(g.raids*CFG.raidGrow)} troopers)</span><span>Fallen <b>${g.ops.filter(o=>o.dead).length}</b></span><span>Keys <b>${keys(g)}</b>/3</span><span>${hideoutRaid(g)?"<b style=\"color:var(--bad)\">HIDEOUT RAID</b> ":""}Raid #${g.raids+1} in <b style="color:var(--bad)">${g.raidIn}</b> · ${Object.entries(cnt).map(([k,v])=>v+" "+CORP[k].n.toLowerCase()+(v>1?"s":"")).join(", ")||"nothing"} → ${raidTarget(g).id}</span>`}
 function renderMap(){
   const g=G;const svg=$("map");let o="";const adj=new Set(adjCorp(g));const tgt=raidTarget(g);
   for(const n of Object.values(g.nodes))for(const m of n.links){if(m<n.id)continue;const b=g.nodes[m];const both=n.owner==="us"&&b.owner==="us";o+=`<line x1="${n.x}" y1="${n.y}" x2="${b.x}" y2="${b.y}" stroke="${both?"#2d6b63":"#2c3747"}" stroke-width="${both?5:3}"/>`}
@@ -724,7 +737,7 @@ function renderMap(){
     if(us)o+=`<circle cx="${n.x}" cy="${n.y}" r="32" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
     else o+=`<polygon points="${n.x},${n.y-34} ${n.x+34},${n.y} ${n.x},${n.y+34} ${n.x-34},${n.y}" fill="${fill}" stroke="${src?"#ff5d6c":stroke}" stroke-width="${src?3:2}"/>`;
     o+=`<text x="${n.x}" y="${n.y+7}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${t.g.length>1?17:21}" fill="${us?"#36d6c3":"#c792ea"}">${t.g}</text>`;
-    o+=`<text x="${n.x}" y="${n.y+52}" text-anchor="middle" font-size="12" fill="${us?"#9fe8de":"#a98bc4"}" font-family="IBM Plex Mono">${t.n}${g.sabotaged[n.id]?" · sabotaged":""}</text>`;
+    o+=`<text x="${n.x}" y="${n.y+52}" text-anchor="middle" font-size="12" fill="${us?"#9fe8de":"#a98bc4"}" font-family="IBM Plex Mono">${t.n}${g.sabotaged[n.id]?" · sabotaged":""}${n.fort?" · fort "+n.fort:""}${g.immune[n.id]?" · safe":""}</text>`;
     if(src&&!g.sabotaged[n.id])o+=`<text x="${n.x}" y="${n.y-42}" text-anchor="middle" font-size="11" fill="#ff8f9a" font-family="IBM Plex Mono">feeds raids</text>`;
     o+=`<title>${t.n} ${n.id} · ${us?"ours":"corp"}${can?" · click to infiltrate":""}</title></g>`}
   svg.innerHTML=o;
@@ -743,19 +756,19 @@ function renderOrders(){
   for(const id of adj){const n=g.nodes[id];if(n.type==="HQ"&&keys(g)<3)continue;const b=el("button","",`Infiltrate ${NODE_T[n.type].n} ${id}`);b.disabled=!healthy(g).length;b.onclick=()=>doOrder("infil",id);list.append(b)}
   box.append(list);
   const l2=el("div","row");l2.style.marginTop="6px";
-  for(const id of adj){const n=g.nodes[id];if(!SOURCE[n.type]||n.type==="HQ"||g.sabotaged[id])continue;const b=el("button","",`Sabotage ${NODE_T[n.type].n} ${id}`);b.disabled=!healthy(g).length;b.title="Its units skip the next raid. Heat +1.";b.onclick=()=>doOrder("sabotage",id);l2.append(b)}
+  for(const id of adj){const n=g.nodes[id];if(!SOURCE[n.type]||n.type==="HQ")continue;const b=el("button","",`Sabotage ${NODE_T[n.type].n} ${id}`);b.disabled=!healthy(g).length||!canSabotage(g,id);b.title=`Its units skip the next raid. Heat +${CFG.sabotageHeat}, one operative misses that raid, and not the same factory two raids in a row.`;b.onclick=()=>doOrder("sabotage",id);l2.append(b)}
   for(const t of g.offer){const b=el("button","",`Recruit ${OPS[t].n} (${CFG.recruitCost})`);b.disabled=g.cash<CFG.recruitCost;b.title=OPS[t].tx;b.onclick=()=>doOrder("recruit",t);l2.append(b)}
   const lb=el("button","","Lie low (Heat −2)");lb.onclick=()=>doOrder("lielow");l2.append(lb);
   box.append(l2);
-  box.append(el("p","note",`Income ${income(g)} cash a night. Raid target: ${NODE_T[raidTarget(g).type].n} ${raidTarget(g).id} (the district of yours nearest a factory).`));
+  box.append(el("p","note",`Income ${income(g)} cash a night. Raid target: ${NODE_T[raidTarget(g).type].n} ${raidTarget(g).id} ${hideoutRaid(g)?"(every "+CFG.hideoutEvery+"th raid hits the Hideout)":g.lastLost?"(the last raid was lost, so the corp pushes deeper)":"(the district of yours nearest a factory)"}. Raids so far: ${g.raids}; +1 trooper per ${Math.round(1/CFG.raidGrow)} raids. Lost raids kill the downed.`));
 }
 function renderRoster(){const box=$("roster");box.innerHTML="";const B=BATTLE;
   for(const o of G.ops){if(o.dead)continue;const d=OPS[o.t];const b=el("button","op"+(o.wound>0?" inj":"")+(UI.sel&&UI.sel.op===o.id?" sel":"")+(B&&B.placed[o.id]?" on":""));
-    b.innerHTML=`<span class="nm">${d.l} · ${d.n} #${o.id}${o.level?" · Lv"+o.level:""}</span><span class="st">${o.wound>0?"wounded "+o.wound+"n":B&&B.placed[o.id]?"placed":"ready"} · ${d.hp} HP · ${d.dmg} dmg · r${d.rng}</span><span class="st">${d.tx}</span>`;
-    if(B){b.disabled=!(B.t===0&&!B.over&&o.wound<=0&&!B.placed[o.id]&&B.squad.includes(o.id));b.onclick=()=>{UI.sel={op:o.id};render()}}
+    b.innerHTML=`<span class="nm">${d.l} · ${d.n} #${o.id}${o.level?" · Lv"+o.level:""}</span><span class="st">${o.away?"hidden (sabotage)":o.wound>0?"wounded "+o.wound+"n":B&&B.placed[o.id]?"placed":"ready"} · ${d.hp} HP · ${d.dmg} dmg · r${d.rng}</span><span class="st">${d.tx}</span>`;
+    if(B){b.disabled=!(B.t===0&&!B.over&&!B.placed[o.id]&&B.squad.includes(o.id)&&(o.wound<=0||B.node==="H"));b.onclick=()=>{UI.sel={op:o.id};render()}}
     else if(UI.inSpin){b.disabled=true;if(UI.inSpin.squad.includes(o.id))b.classList.add("on")}
-    else{const inSq=UI.squad.has(o.id)&&o.wound<=0;if(inSq)b.classList.add("on");b.disabled=o.wound>0||G.over;
-      b.querySelector(".st").textContent=(o.wound>0?"wounded "+o.wound+"n":inSq?"in the squad":"stays home")+` · brings ${Object.entries(OP_DECK[o.t]).map(([k,v])=>v+" "+k).join(", ")}`;
+    else{const inSq=UI.squad.has(o.id)&&o.wound<=0;if(inSq)b.classList.add("on");b.disabled=o.wound>0||o.away||G.over;
+      b.querySelector(".st").textContent=(o.away?"hidden until the raid":o.wound>0?"wounded "+o.wound+"n":inSq?"in the squad":"stays home")+` · brings ${Object.entries(OP_DECK[o.t]).map(([k,v])=>v+" "+k).join(", ")}`;
       b.onclick=()=>{if(UI.squad.has(o.id))UI.squad.delete(o.id);else if(squadOps(G).filter(x=>UI.squad.has(x.id)).length<CFG.squad)UI.squad.add(o.id);render()}}
     box.append(b)}
   const dead=G.ops.filter(o=>o.dead).length;if(dead)box.append(el("span","note",`${dead} fallen.`))}

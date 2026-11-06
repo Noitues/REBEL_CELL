@@ -18,7 +18,7 @@ function playCards(B){
     }}
 }
 function botRaid(B){
-  const order=pressure(B);const sq=G.ops.filter(o=>!o.dead&&o.wound<=0).sort((a,b)=>(b.level||0)-(a.level||0)||a.id-b.id);
+  const order=pressure(B);const sq=G.ops.filter(o=>B.squad.includes(o.id)).sort((a,b)=>(b.level||0)-(a.level||0)||a.id-b.id);
   sq.slice(0,CFG.squad).forEach((o,i)=>{const r=order[i%5];const col=OPS[o.t].rng>2?2:4;placeOp(B,o,r,col)||placeOp(B,o,r,col-1)||placeOp(B,o,order[(i+1)%5],col)});
   const force=B.spawnQ.length;let g=0;
   while(!B.over&&g++<5000){if(B.paused){playCards(B);B.paused=false}stepBattle(B,G)}
@@ -33,7 +33,7 @@ function order(st){const g=G;
   if(UI.reward){pickReward();return}
   const adj=adjCorp(g);const live=g.ops.filter(o=>!o.dead).length;
   if(g.cash>=CFG.recruitCost&&live<P.maxRoster){doOrder("recruit",g.offer[0]);st.recruits++;return}
-  if(g.raidIn===1){const s=adj.find(id=>SOURCE[g.nodes[id].type]&&g.nodes[id].type!=="HQ"&&!g.sabotaged[id]);if(s&&healthy(g).length){doOrder("sabotage",s);st.sabotage++;return}}
+  if(g.raidIn===1){const s=adj.find(id=>SOURCE[g.nodes[id].type]&&g.nodes[id].type!=="HQ"&&canSabotage(g,id));if(s&&healthy(g).length>=2){doOrder("sabotage",s);st.sabotage++;return}}
   if(g.heat>=P.lieLowHeat||squadOps(g).length<2){doOrder("lielow");st.lielow++;return}
   const cand=adj.filter(id=>g.nodes[id].type!=="HQ"||keys(g)>=3).sort((a,b)=>{const pa=g.nodes[a].type==="HQ"?100:PRI[g.nodes[a].type],pb=g.nodes[b].type==="HQ"?100:PRI[g.nodes[b].type];return pb-pa||(a<b?-1:1)});
   if(!cand.length){doOrder("lielow");st.lielow++;return}
