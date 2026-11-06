@@ -26,7 +26,7 @@ The designer is now tempted by several mini-game raid versions rather than one r
 | Keep (needs twist) | R4 Telegraphed Tactics | https://claude.ai/artifact/8V72z9nCoMJxeAUcRM4NjK | Fun, but copies Into the Breach. Copying without a significant twist is not interesting (11-06). |
 | Maybe+ | R3 War Room | https://claude.ai/artifact/QwMYWK2oNbpFPxZNoBmgo1 | Some potential, but weak growth over a campaign (11-06). |
 | Maybe | R7 Infiltration | https://claude.ai/artifact/5Qo2jH5huMrDT1Xz7XGhAD | Siege reversed (hack the tower network). A bit confusing, and not every action is well understood; on the fence (11-06). |
-| New | R8 War Lineup | https://claude.ai/artifact/URT4zkv3gBpF4NW8Auwk6v | War Room x Lineup: map is the synergy board, persistent roster, partial intel. Awaiting verdict. |
+| No | R8 War Lineup | https://claude.ai/artifact/URT4zkv3gBpF4NW8Auwk6v | Wrong way round: it is a map game with autobattles in it. The designer wants an autobattler that plays out ON the map as its grid (11-06). Rebuilt as R9. |
 | Rework | R6 Lineup | https://claude.ai/artifact/TcMbkJM8qpies9CMJR244u | A plain autobattler, nothing novel. Suggested a mash-up with War Room (11-06). |
 
 ## Open follow-ups the designer floated
