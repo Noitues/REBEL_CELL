@@ -49,3 +49,10 @@ Each page now has a "What changed (refine 11-06)" box, a Medium fight, a Campaig
 | Evacuate and Burn | e87392e5 | One number per asset (haul if carried, garrison if seized); win on 2 of 3 stars (Haul 12+, Retake garrison 5 or less, Clean); a burn holds the front back a turn; a retake panel. | 19/15/9 | Easy is about 95%. The Hacker kit item (15/20 on Hard) does as much as all five. Banning BURN on Hard barely changes the result. |
 | Telegraphed Tactics | ad674666 | **Twist: hack the telegraph.** NET rewrites the corp's shown orders. REROUTE turns a shot onto the corp's own side; HOLD makes it fire a turn late. Rewrites only reach the Hacker's uplink zone, and Netwatch firewalls the units around it. Corp-on-corp kills feed back NET. SHOVE spins an order. Kit: LOOP, SPOOF, relay drone, ICEPICK, Sapper. | 20/14/9 | SPOOF adds little (it could become +1 NET a turn). BOOST is rarely used. With NET banned it drops to 12/5/4, so the twist carries the mode. |
 | Map Autobattle | 67690bee | Corp groups either raid a district or strike the Hideout; blockers hold for 4 ticks; a Siege Mech climax; FALL BACK; tag links drawn as road bands. | 17/15/11 | The raid-6 budget ramp was smoothed. Check it by feel. |
+
+## Designer verdicts 11-06 (after the refine pass)
+- **Combat: Takeover is chosen.** It goes forward as a more in-depth prototype.
+- **Raid: Ambush Route leads, but is "not quite there".** It gets three mash-up variants for a cleaner design (autobattler, tower defense, other inspirations).
+- **Telegraphed Tactics:** still too close to Into the Breach, and it does not translate to the full city look. It moves to the netrun event pool.
+- **The netrun is a cutaway of a city block, crossed as a Slay the Spire map.** That is the Infiltration idea, so Infiltration lives there.
+- **Nothing is tossed:** every mini-game is kept as a candidate netrun event. See COHESION_2026-11-06.md for the event pool and the combat/raid bridges.
