@@ -56,3 +56,11 @@ Each page now has a "What changed (refine 11-06)" box, a Medium fight, a Campaig
 - **Telegraphed Tactics:** still too close to Into the Breach, and it does not translate to the full city look. It moves to the netrun event pool.
 - **The netrun is a cutaway of a city block, crossed as a Slay the Spire map.** That is the Infiltration idea, so Infiltration lives there.
 - **Nothing is tossed:** every mini-game is kept as a candidate netrun event. See COHESION_2026-11-06.md for the event pool and the combat/raid bridges.
+
+## New prototypes 11-06/07 (after the verdicts)
+| Kind | Proto | Link | Commit | Bot (E/M/H or run) | Notes |
+|---|---|---|---|---|---|
+| Raid variant A | Ambush Autobattle | https://claude.ai/artifact/NQHcW6d4ixq5HqaiJ819pD | a4adc563 | 16/14/10 of 20 | Plan crew spots, fade arrows and tag combos, then watch the roll; junction hacks are the only live input. Most build growth. Trade-off: you watch more than you act. |
+| Raid variant B | Roadblock Maze | https://claude.ai/artifact/C2GRLtqZzd6FodTkmpxWZz | 65bedf0f | 17/14/9 of 20 | One verb: drop a roadblock, and each corp unit re-routes by its own rule. Best fit for the city look. Trade-off: no return fire, and the maze is shallow. |
+| Raid variant C | Hit and Fade | https://claude.ai/artifact/2uomgPSugw2HgmaR8CzrAs | 4fc50f4c | 26/19/13 of 30 | The corp cannot see the Cell, only hear its noise. A strike lures the hunters away from the convoy. Most novel. Weak spot: noise needs a real cost. |
+| Combat in depth | Takeover Run | https://claude.ai/artifact/SA93KB9swwz6AEt4pDUEHg | 142017a0 | runs 21/40; elite 36/40; boss 21/39 | A 7-floor block climb: FIREWALL, SWARM and GYRO wheels, the BLOCK SERVER boss, 24 cards in 4 archetypes, 8 implants, operatives as card sources, Cover, a raid-asset tally. |
