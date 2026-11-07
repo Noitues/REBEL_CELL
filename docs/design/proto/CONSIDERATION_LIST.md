@@ -35,3 +35,17 @@ The designer is now tempted by several mini-game raid versions rather than one r
 - Lineup crossed with War Room: built as R8 War Lineup.
 - Telegraphed Tactics: needs its own significant twist.
 - Gearworks: insertable gears for growth, and a more on-theme skin.
+
+## Refine pass 11-06 (every Keep item, edited in place: same links)
+Each page now has a "What changed (refine 11-06)" box, a Medium fight, a Campaign kit (unlockable upgrades), and a built-in bot. Bot wins are out of 20 seeds (Tumblers out of 15), listed as Easy / Medium / Hard. The bot only checks that a fight is not trivial or hopeless. The designer's feel is the gate.
+
+| Proto | Commit | Key changes | Bot E/M/H | Weak spots |
+|---|---|---|---|---|
+| Takeover | ae6102b6 | Chain rule (a taken segment fires for its new owner, +1 energy per takeover); 0-cost cantrips; fights last 7-9 turns. | 20/17/10 | Hard with the full kit is 20/20 (the kit needs a matching corp scale). |
+| Clock Cycle | c1956f2c | The chain carries over between turns; COPY cashes in keys; the sysadmin writes first, and a full ring costs trace; programs run twice then crash; support cards are free. | 19/14/12 | Easy is near the top. |
+| Tumblers | 1a6eae10 | A fixed gold line; rings click into place; a free DROP that pays 1+2+..+N only at the core; HIJACK burns out after use. | 13/10/7 (of 15) | None major. |
+| Ambush Route | ea925360 | Each fork is a kill zone vs an open road; SCOUT costs 1; Ghost switches a fork once for free; a STASH; MINE nerfed; the convoy moves 2 (about 7 turns). | 18/14/10 | The Hacker kit item is too strong. |
+| Safehouse Siege | cb64d8cb | Doorways are kill zones (LOCK and BARRICADE hold units in the doorway); route chevrons; a step-by-step END TURN; energy trickles in; MED heals 2. | 18/14/10 | None major. |
+| Evacuate and Burn | e87392e5 | One number per asset (haul if carried, garrison if seized); win on 2 of 3 stars (Haul 12+, Retake garrison 5 or less, Clean); a burn holds the front back a turn; a retake panel. | 19/15/9 | Easy is about 95%. The Hacker kit item (15/20 on Hard) does as much as all five. Banning BURN on Hard barely changes the result. |
+| Telegraphed Tactics | ad674666 | **Twist: hack the telegraph.** NET rewrites the corp's shown orders. REROUTE turns a shot onto the corp's own side; HOLD makes it fire a turn late. Rewrites only reach the Hacker's uplink zone, and Netwatch firewalls the units around it. Corp-on-corp kills feed back NET. SHOVE spins an order. Kit: LOOP, SPOOF, relay drone, ICEPICK, Sapper. | 20/14/9 | SPOOF adds little (it could become +1 NET a turn). BOOST is rarely used. With NET banned it drops to 12/5/4, so the twist carries the mode. |
+| Map Autobattle | 67690bee | Corp groups either raid a district or strike the Hideout; blockers hold for 4 ticks; a Siege Mech climax; FALL BACK; tag links drawn as road bands. | 17/15/11 | The raid-6 budget ramp was smoothed. Check it by feel. |
