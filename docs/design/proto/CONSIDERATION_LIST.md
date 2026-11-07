@@ -64,3 +64,9 @@ Each page now has a "What changed (refine 11-06)" box, a Medium fight, a Campaig
 | Raid variant B | Roadblock Maze | https://claude.ai/artifact/C2GRLtqZzd6FodTkmpxWZz | 65bedf0f | 17/14/9 of 20 | One verb: drop a roadblock, and each corp unit re-routes by its own rule. Best fit for the city look. Trade-off: no return fire, and the maze is shallow. |
 | Raid variant C | Hit and Fade | https://claude.ai/artifact/2uomgPSugw2HgmaR8CzrAs | 4fc50f4c | 26/19/13 of 30 | The corp cannot see the Cell, only hear its noise. A strike lures the hunters away from the convoy. Most novel. Weak spot: noise needs a real cost. |
 | Combat in depth | Takeover Run | https://claude.ai/artifact/SA93KB9swwz6AEt4pDUEHg | 142017a0 | runs 21/40; elite 36/40; boss 21/39 | A 7-floor block climb: FIREWALL, SWARM and GYRO wheels, the BLOCK SERVER boss, 24 cards in 4 archetypes, 8 implants, operatives as card sources, Cover, a raid-asset tally. |
+
+## Designer verdict 11-07 (raid variants)
+- **Roadblock Maze is the chosen raid.** "Much clearer, I think I like it best." It goes forward as v2, then into a blended campaign with the Takeover combat.
+- **Ambush Autobattle is second.** "A bit wonky and difficult to understand what will happen."
+- **Hit and Fade is third.** It is kept as a netrun event candidate.
+- **Next:** blend the raid and combat into a single campaign, then run it and playtest it.
