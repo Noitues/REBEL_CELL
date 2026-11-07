@@ -1,0 +1,539 @@
+<title>Takeover Run</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* CODE TKR. A short run of Takeover fights up a city block. Same look as takeover.html: wheel or map on the left, controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;--shield:#7aa7ff;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+h2{font-family:var(--display);font-size:16px;letter-spacing:.04em;margin:0 0 6px;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.strip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;margin-bottom:8px;color:var(--dim)}.strip b{font-family:var(--display);color:var(--fg);font-size:15px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:1px 8px;font-size:11px;color:var(--fg);background:var(--panel);cursor:help}
+.chip.opc{border-color:#2f6f68}.chip.imp{border-color:#6b5a1e}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh,#mapsvg{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.cap{font-size:11px;color:var(--dim);line-height:1.45;margin-top:4px;max-width:560px}.cap b{font-family:var(--display);color:var(--fg)}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-family:var(--display);font-size:15px;line-height:1.5}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}
+.rule{border:1px solid #5b3f73;background:#1c1426;border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.45}.rule b{font-family:var(--display);color:var(--corp)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:124px;min-height:92px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px;padding-right:22px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card .ar{font-size:9px;text-transform:uppercase;letter-spacing:.06em;margin-top:auto}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.card.up .nm{color:var(--good)}
+.a-chain{color:var(--warn)}.a-virus{color:var(--good)}.a-control{color:var(--shield)}.a-engine{color:var(--gold)}.a-start{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.chain{font-family:var(--display);font-size:18px;color:var(--gold);min-height:24px;letter-spacing:.03em}.chain small{font-size:12px;color:var(--dim);letter-spacing:0}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:78ch}.note b{color:var(--fg)}
+.howto{margin:4px 0 0;padding-left:20px;font-size:12px;line-height:1.5;max-width:110ch}.howto b{font-family:var(--display)}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:130px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input{width:60px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.changes{margin:6px 0 0;padding-left:18px}.changes li{margin-bottom:3px}
+.bot{font-size:11px;border-collapse:collapse;margin-top:6px}.bot td,.bot th{border:1px solid var(--line);padding:2px 6px;text-align:left}
+.kw{border-bottom:1px dotted var(--dim);cursor:help}
+.panel{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:8px 10px}
+.assets{font-size:12px;line-height:1.5}.assets b{font-family:var(--display)}
+.pile{font-size:11px;line-height:1.5;color:var(--dim)}.pile b{color:var(--fg)}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-width:1100px}
+.op{text-align:left;padding:10px;display:flex;flex-direction:column;gap:5px;min-height:120px}.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op .nm{font-family:var(--display);font-size:16px}
+.offer{display:flex;flex-wrap:wrap;gap:8px}.offer .card{width:128px;min-height:110px}
+.big{font-family:var(--display);font-size:14px;padding:8px 14px}
+</style>
+
+<div class="top"><h1>Takeover Run</h1>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newRun">New run</button>
+  <button id="restartFight" title="Dev: restart the current fight from its start">Restart fight (R)</button>
+  <button id="deckBtn">Deck (D)</button></div>
+<div class="strip" id="strip"></div>
+<details open id="howtoBox" style="margin-bottom:8px"><summary>How to play (5 lines)</summary><ol class="howto">
+  <li>The corp is the spinner: its 12-segment wheel spins at every <b>END TURN</b> and the yellow pointers fire whatever is under them.</li>
+  <li>Break a corp segment next to yours to 0 and you <b>take it over</b>; it fires at once for you (+1 energy), so one good card can <b>chain</b>.</li>
+  <li>Own all 12 before <b>lockdown</b> to win the fight; a lost fight costs <b>Cover</b> (1 per corp segment left), 0 Cover ends the run.</li>
+  <li>Climb the block: pick a room on each floor; after a won fight take 1 of 3 cards (or skip) to grow a build.</li>
+  <li>Hover a card or a segment to see the exact result on the wheel first; each wheel's own rule sits in the purple box.</li>
+</ol></details>
+<div id="screen"></div>
+<details id="deckView" style="margin-top:10px"><summary>Deck, draw and discard</summary><div class="pile" id="pileOut"></div></details>
+<div class="row" style="margin-top:10px;align-items:start;gap:10px">
+  <details style="flex:1 1 380px"><summary>Keywords</summary><div class="legend" id="kwOut" style="margin-top:6px"></div></details>
+  <details style="flex:1 1 380px"><summary>Segments and wheels</summary><div class="legend" id="segOut" style="margin-top:6px"></div></details>
+</div>
+<div class="row" style="margin-top:10px;align-items:start;gap:10px">
+  <details style="flex:1 1 380px"><summary>Card pool (24)</summary><div class="legend" id="poolOut" style="margin-top:6px"></div></details>
+  <details style="flex:1 1 380px"><summary>Implants (8)</summary><div class="legend" id="impOut" style="margin-top:6px"></div></details>
+</div>
+<details style="margin-top:10px"><summary>Levers (apply starts a new run)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and new run</button></div></details>
+<details style="margin-top:10px"><summary>Bot check (dev)</summary><p class="note">TKR_BOT plays whole runs: it picks 2 operatives by seed, takes the safest rooms, drafts greedily (card value + archetype it already has) and plays each fight with a short search. The ban check reruns the seeds with one pool card or implant removed. It runs in the background; the page stays usable.</p>
+  <div class="row"><label>Seeds <input id="botN" type="number" value="20" style="width:50px"></label><label><input id="botBan" type="checkbox"> ban check (slow)</label><button id="botBtn">Run</button><span id="botProg" class="note"></span></div><div id="botOut"></div></details>
+<details style="margin-top:10px"><summary>Design notes</summary><div class="note" id="notes">
+<p><b>New versus takeover.html.</b> The fight rules are the same base (chain rule, cantrips, flip at 3, counterattack, lockdown). New: a 7-floor run up a city block; Cover as the run's health; four corp wheels, each with one rule you must read; 24 cards in four archetypes, each with a + version; 8 implants that bend a rule; 4 operatives that bring cards and a passive; Exhaust and X-cost keywords; preview on hover for cards with no target; deck, draw and discard views.</p>
+<p><b>Fight-rule changes from my play.</b> (1) Losing a fight is not the end of the run: you lose Cover equal to the corp segments left, so a near-win still counts and only the boss is all-or-nothing. (2) Difficulty climbs by floor (corp integrity +2 to +5, counterattack 1 then 2), lockdown 9, boss 11; the elite adds a 4th pointer. (3) FIREWALL is a new segment whose shield works for both sides, so taking one protects your front. (4) Virus and PAYLOAD ignore shields: the virus build has a clear job against FIREWALL wheels. (5) Cards with no target (JAM, SALVO, PAYLOAD...) preview on hover too, and the forecast says WIN or LOCKED OUT. (6) The Gunner makes NODEs hit for 2 and SALVO fires NODEs as well as TURRETs, so the chain build works from the beachhead (it was dead until you held a TURRET). (7) X cost (SURGE) and Exhaust (OVERDRIVE) are new keywords.</p>
+<p><b>Archetypes.</b> Chain (OVERCLOCK, SALVO, CASCADE, LOCK-ON, DAISY CHAIN): make taken segments fire more. Virus (WORM, PAYLOAD, INCUBATE, ROOTKIT): damage anywhere on the wheel, ignore shields, detonate. Control (SPLICE, JAM, REVERSE, BLACKOUT, PATCH): steer the spin and blunt the counterattack. Engine (BATTERY, OVERDRIVE, BOOTSTRAP, SIPHON, SURGE): energy and draw, cashed in by SURGE.</p>
+<p><b>Bridges.</b> Bridge 1: every fight ends with "Held segments → raid assets" and the strip keeps a run tally (display only). Bridge 2: the two operatives you pick add their signature cards to the deck and a passive; they are the start of the shared crew build (the same people would be raid units).</p>
+<p><b>Still weak.</b> (a) A won fight always holds all 12, so the Bridge 1 tally only differs by wheel type; a "hold what you can, leave early" exit would make it a choice. (b) Turn 1 at counterattack 2 is often "FORTIFY or lose the beachhead": a forced opener. (c) Normal fights are easy for the bot (about 9 in 10); the run's tension sits in the elite and the boss. (d) Control cards (BLACKOUT, REVERSE, PATCH) are rarely drafted by the bot; they may be fine for a human but are untested. (e) The map is fixed in shape (only the wheels and room order roll); a mini-game sits only as a placeholder.</p></div></details>
+<script>
+"use strict";
+const N=12;
+/* ---------- content ---------- */
+const KW={
+  TAKE:["take over","A corp segment broken to 0 integrity becomes yours with 3 integrity (yours broken goes back to the corp the same way)."],
+  CHAIN:["chain","A segment that changes hands fires at once for its new owner, and each one you take gives +1 energy. Takeovers can set off more takeovers."],
+  FIRES:["fires","The segment does its type's effect for its owner (see Segments)."],
+  NEXT:["next to yours","A corp segment touching one of your segments on the wheel."],
+  VIRUS:["virus","At each END TURN, a corp segment with virus loses 1 virus and takes 2 damage. Virus ignores shields."],
+  SHIELD:["shield","A segment next to a FIREWALL of its own side takes 1 less from every hit (not from virus or PAYLOAD)."],
+  DRAW:["draw","Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."],
+  EXHAUST:["exhaust","After you play it, the card is gone for the rest of this fight."],
+  POINTER:["pointer","The fixed arrows round the wheel. At END TURN, after the spin, each fires the segment under it, for that segment's owner."],
+  COUNTER:["counterattack","At END TURN every corp segment next to one of yours hits it."],
+  BROOD:["brood","SWARM wheel: every 2nd END TURN every SPAWNER fires, yours too."],
+  LOCKDOWN:["lockdown","Own all 12 by the end of this turn or the fight is lost."],
+  COVER:["Cover","Your run's health. A lost fight costs 1 Cover per corp segment left; 0 Cover ends the run."],
+  X:["X","An X card spends all your energy; X is that amount."]
+};
+const kwh=t=>t.replace(/\[(\w+)(?:\|([^\]]+))?\]/g,(m,k,w)=>KW[k]?`<span class="kw" title="${KW[k][1]}">${w||KW[k][0]}</span>`:m);
+const kwp=t=>t.replace(/\[(\w+)(?:\|([^\]]+))?\]/g,(m,k,w)=>KW[k]?(w||KW[k][0]):m);
+const TYPES={
+  NODE:{hp:4,g:"N",tx:"Fires: 1 damage to each neighbor of the other side."},
+  ICE:{hp:6,g:"I",tx:"Tough. Fires: +1 integrity to itself."},
+  TURRET:{hp:5,g:"T",tx:"Fires: 2 damage to each neighbor of the other side. The chain maker."},
+  RELAY:{hp:4,g:"R",tx:"Fires: +2 integrity to each neighbor of its own side."},
+  SPAWNER:{hp:5,g:"S",tx:"Fires for the corp: 3 damage to each of your neighbors. For you: +1 energy."},
+  CACHE:{hp:2,g:"C",tx:"Fires for you: draw 2 cards. For the corp: +1 integrity to itself."},
+  FIREWALL:{hp:4,g:"F",tx:"Shields its own-side neighbors (they take 1 less per hit). Fires: +1 integrity to each neighbor of its own side."},
+  CORE:{hp:8,g:"◆",tx:"The block server. Fires for the corp: +1 integrity to every corp segment and 2 damage to each of your neighbors. For you: 1 damage to every corp segment."}
+};
+const RAID={TURRET:"gun nest beside the route",RELAY:"hacked junction (one free fork switch)",NODE:"intel (see one hidden corp unit)",SPAWNER:"one fewer reinforcement in the column",CACHE:"+1 starting energy or a trap",FIREWALL:"barricade (the column loses a street)",CORE:"server keys (the corp HQ route is shown)",ICE:"nothing (cold storage)"};
+const ARCH_C={start:"Starter",chain:"Chain",virus:"Virus",control:"Control",engine:"Engine"};
+const ctrlDraw=s=>s.cfg.ctrlDraw||0;
+/* t: adj (corp next to yours) | ours | corp (any corp) | corpv (corp with virus) | none | dir */
+const CARDS={
+  BREACH:{cost:1,t:"adj",a:"chain",r:"start",tx:u=>`${u?4:3} damage to a corp segment [NEXT].`,fn:(s,c,tg,ev)=>hit(s,tg.seg,c.up?4:3,ev)},
+  OVERLOAD:{cost:2,t:"adj",a:"chain",r:"common",tx:u=>`${u?3:2} damage to a corp segment [NEXT] and to its corp neighbors.`,fn:(s,c,tg,ev)=>{const d=c.up?3:2;const ns=nb(tg.seg).filter(j=>s.segs[j].owner==="corp");hit(s,tg.seg,d,ev);for(const j of ns)if(s.segs[j].owner==="corp")hit(s,j,d,ev)}},
+  FORTIFY:{cost:0,t:"ours",a:"control",r:"start",tx:u=>`+${u?4:2} integrity to one of your segments. [DRAW|Draw] a card.`,fn:(s,c,tg)=>{s.segs[tg.seg].hp+=c.up?4:2;drawN(s,1+ctrlDraw(s))}},
+  NUDGE:{cost:0,t:"dir",a:"control",r:"start",tx:u=>`The corp spin is 1 more or 1 less this END TURN. [DRAW|Draw] ${u?2:1}.`,fn:(s,c,tg)=>{s.nudge+=tg.dir;drawN(s,(c.up?2:1)+ctrlDraw(s))}},
+  VIRUS:{cost:1,t:"corp",a:"virus",r:"common",tx:u=>`Any corp segment: 2 damage now and ${u?2:1} [VIRUS].`,fn:(s,c,tg,ev)=>{s.segs[tg.seg].virus+=c.up?2:1;hit(s,tg.seg,2,ev)}},
+  SPLICE:{cost:1,t:"adj",a:"control",r:"common",tx:u=>`[TAKE|Take] a corp segment [NEXT] with ${u?4:3} or less integrity.`,fn:(s,c,tg,ev)=>flip(s,tg.seg,ev)},
+  JAM:{cost:0,t:"none",a:"control",r:"common",tx:u=>`The corp wheel does not spin this END TURN. [DRAW|Draw] ${u?2:1}.`,ok:s=>!s.jam,fn:(s,c)=>{s.jam=true;drawN(s,(c.up?2:1)+ctrlDraw(s))}},
+  REVERSE:{cost:1,ucost:0,t:"none",a:"control",r:"uncommon",tx:u=>`This END TURN the corp spin goes the other way.${u?" Costs 0.":""}`,ok:s=>!s.rev,fn:s=>{s.rev=true}},
+  BLACKOUT:{cost:1,t:"none",a:"control",r:"common",tx:u=>`No [COUNTER] this END TURN.${u?" [DRAW|Draw] a card.":""}`,ok:s=>!s.blackout,fn:(s,c)=>{s.blackout=true;if(c.up)drawN(s,1)}},
+  PATCH:{cost:1,t:"none",a:"control",r:"common",tx:u=>`+${u?3:2} integrity to every segment you own.`,fn:(s,c)=>{for(const g of s.segs)if(g.owner==="us")g.hp+=c.up?3:2}},
+  OVERCLOCK:{cost:0,t:"ours",a:"chain",r:"common",tx:u=>`One of your segments [FIRES|fires] now. [DRAW|Draw] ${u?2:1}.`,fn:(s,c,tg,ev)=>{fire(s,tg.seg,ev);drawN(s,c.up?2:1)}},
+  SALVO:{cost:2,ucost:1,t:"none",a:"chain",r:"uncommon",tx:u=>`Every TURRET and NODE you own [FIRES|fires].${u?" Costs 1.":""}`,fn:(s,c,tg,ev)=>{const ts=[];s.segs.forEach((g,i)=>{if(g.owner==="us"&&(g.type==="TURRET"||g.type==="NODE"))ts.push(i)});for(const i of ts)if(s.segs[i].owner==="us")fire(s,i,ev)}},
+  CASCADE:{cost:1,ucost:0,t:"none",a:"chain",r:"rare",tx:u=>`This turn every segment you [TAKE|take] fires twice.${u?" Costs 0.":""}`,ok:s=>!s.cascade,fn:s=>{s.cascade=true}},
+  LOCKON:{nm:"LOCK-ON",cost:1,ucost:0,t:"ours",a:"chain",r:"uncommon",tx:u=>`Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer].${u?" Costs 0.":""}`,ok:(s,i)=>!s.lockon.includes(i),fn:(s,c,tg)=>{s.lockon.push(tg.seg)}},
+  DAISY:{nm:"DAISY CHAIN",cost:1,t:"adj",a:"chain",r:"common",tx:u=>`${u?3:2} damage to a corp segment [NEXT]. If you [TAKE|take] it, [DRAW|draw] 2.`,fn:(s,c,tg,ev)=>{hit(s,tg.seg,c.up?3:2,ev);if(s.segs[tg.seg].owner==="us"&&ev.took.includes(tg.seg))drawN(s,2)}},
+  WORM:{cost:1,t:"corp",a:"virus",r:"common",tx:u=>`Any corp segment and its corp neighbors: 1 [VIRUS] each.${u?" 2 damage to the first.":""}`,fn:(s,c,tg,ev)=>{const i=tg.seg;s.segs[i].virus++;for(const j of nb(i))if(s.segs[j].owner==="corp")s.segs[j].virus++;if(c.up)hit(s,i,2,ev)}},
+  PAYLOAD:{cost:1,t:"none",a:"virus",r:"uncommon",tx:u=>`Every corp segment with [VIRUS] takes ${u?3:2} damage (ignores [SHIELD|shields]).`,fn:(s,c,tg,ev)=>{const vs=[];s.segs.forEach((g,i)=>{if(g.owner==="corp"&&g.virus>0)vs.push(i)});for(const i of vs)if(s.segs[i].owner==="corp")hit(s,i,c.up?3:2,ev,"virus")}},
+  INCUBATE:{cost:0,t:"corpv",a:"virus",r:"common",tx:u=>`A corp segment with [VIRUS]: +${u?2:1} virus. [DRAW|Draw] a card.`,fn:(s,c,tg)=>{s.segs[tg.seg].virus+=c.up?2:1;drawN(s,1)}},
+  ROOTKIT:{cost:2,ucost:1,t:"none",a:"virus",r:"rare",tx:u=>`Every corp segment gets 1 [VIRUS].${u?" Costs 1.":""}`,fn:s=>{for(const g of s.segs)if(g.owner==="corp")g.virus++}},
+  BATTERY:{cost:1,t:"none",a:"engine",r:"common",tx:u=>`+${u?3:2} energy next turn.`,fn:(s,c)=>{s.bonusE+=c.up?3:2}},
+  OVERDRIVE:{cost:0,t:"none",a:"engine",r:"uncommon",ex:true,tx:u=>`+${u?3:2} energy now. [EXHAUST|Exhaust].`,fn:(s,c)=>{s.en+=c.up?3:2}},
+  BOOTSTRAP:{cost:1,t:"none",a:"engine",r:"common",tx:u=>`[DRAW|Draw] ${u?3:2} cards.`,fn:(s,c)=>drawN(s,c.up?3:2)},
+  SIPHON:{cost:0,t:"none",a:"engine",r:"uncommon",tx:u=>`+1 energy for each SPAWNER and CACHE you own${u?", +1 more":""}.`,fn:(s,c)=>{s.en+=s.segs.filter(g=>g.owner==="us"&&(g.type==="SPAWNER"||g.type==="CACHE")).length+(c.up?1:0)}},
+  SURGE:{cost:"X",t:"adj",a:"engine",r:"uncommon",tx:u=>`Spend all energy ([X]): 2×X${u?" +2":""} damage to a corp segment [NEXT].`,fn:(s,c,tg,ev)=>hit(s,tg.seg,2*tg.x+(c.up?2:0),ev)}
+};
+const cname=k=>CARDS[k].nm||k;
+const OPS={
+  SAPPER:{a:"virus",cards:["WORM","VIRUS"],tx:"Virus ticks deal 3 damage (were 2).",raid:"lays traps in raids"},
+  HACKER:{a:"control",cards:["SPLICE","JAM"],tx:"FORTIFY, NUDGE and JAM draw 1 more card.",raid:"switches junctions in raids"},
+  GUNNER:{a:"chain",cards:["OVERCLOCK","SALVO"],tx:"TURRETs and NODEs you own deal 1 more damage (3 and 2).",raid:"mans gun nests in raids"},
+  FIXER:{a:"engine",cards:["BATTERY","OVERDRIVE"],tx:"Hand size +1.",raid:"buys supplies before raids"}
+};
+const IMPS={
+  HEATSINK:"Each corp neighbor's counterattack does 1 less to your segments.",
+  GHOSTPTR:"Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
+  BACKDOOR:"BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
+  SLEEPER:"Sleeper cell: start every fight also owning the segment opposite your beachhead.",
+  CAPACITOR:"Up to 2 unspent energy carries over to your next turn.",
+  ZERODAY:"Zero day: the first card you play each turn costs 1 less.",
+  VIRALLOAD:"Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
+  FAILSAFE:"Lockdown comes 1 turn later in every fight."
+};
+const INAME={HEATSINK:"HEATSINK",GHOSTPTR:"GHOST POINTER",BACKDOOR:"BACKDOOR",SLEEPER:"SLEEPER CELL",CAPACITOR:"CAPACITOR",ZERODAY:"ZERO DAY",VIRALLOAD:"VIRAL LOAD",FAILSAFE:"FAILSAFE"};
+const ARCHS={
+  firewall:{nm:"FIREWALL",layout:"NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",rule:"[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every hit. Viruses and PAYLOAD ignore shields; take a FIREWALL and it shields your side."},
+  swarm:{nm:"SWARM",layout:"SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1",rule:"[BROOD|Brood]: every 2nd END TURN (turns 2, 4, 6...) every SPAWNER fires after the pointers, the ones you hold too (+1 energy each for you)."},
+  gyro:{nm:"GYRO",hp:1,layout:"NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1",rule:"Spins twice: each END TURN the wheel spins, the pointers fire, then it spins back the other way and they fire again. JAM stops both; NUDGE and REVERSE change the first."},
+  boss:{nm:"BLOCK SERVER",layout:"CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2",rule:"Phases. At 5 owned: PURGE (every corp segment +4 integrity, a 4th pointer). At 9 owned: LOCKDOWN PROTOCOL (counterattack +1, the CORE fires every END TURN). Take the CORE: it hits every corp segment for 1."}
+};
+const SPINS=[1,2,3,-1,-2];
+const LVDEF={coverStart:12,coverPerSeg:1,energy:3,hand:4,flipHp:3,startHp:6,chainEnergy:1,counterDelta:0,hpDelta:0,lockdown:9,bossLockdown:11,lieLow:5,purge:4};
+const LVNAME={coverStart:"Starting Cover",coverPerSeg:"Cover lost per corp segment left",energy:"Energy per turn",hand:"Hand size",flipHp:"Integrity after a takeover",startHp:"Beachhead integrity",chainEnergy:"Energy per takeover",counterDelta:"Counterattack +/- (all fights)",hpDelta:"Corp integrity +/- (all fights)",lockdown:"Lockdown turn (fights)",bossLockdown:"Lockdown turn (boss)",lieLow:"Lie low: Cover regained",purge:"Boss PURGE integrity"};
+let LV={...LVDEF};
+/* Fight tiers by floor: corp integrity bonus, counterattack, 4 pointers. */
+const TIER={1:{hp:2,counter:1},2:{hp:2,counter:1},4:{hp:3,counter:2},5:{hp:4,counter:2},6:{hp:5,counter:2},elite:{hp:4,counter:2,p4:true},boss:{hp:4,counter:2}};
+/* ---------- rng ---------- */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
+const mod=a=>((a%N)+N)%N;const nb=i=>[mod(i-1),mod(i+1)];
+/* ---------- fight engine (pure: state in, state out) ---------- */
+function fightCfg(R,node){const t=TIER[node.type==="elite"?"elite":node.type==="boss"?"boss":node.f]||TIER[6];const im=new Set(R.imps);const op=new Set(R.ops);
+  return{arch:node.arch,elite:node.type==="elite",boss:node.type==="boss",energy:LV.energy,hand:LV.hand+(op.has("FIXER")?1:0),counter:Math.max(0,t.counter+LV.counterDelta),hpBonus:Math.max(-2,t.hp+LV.hpDelta+(ARCHS[node.arch].hp||0)),
+    flipHp:LV.flipHp,startHp:LV.startHp,chainEnergy:LV.chainEnergy,lockdown:(node.type==="boss"?LV.bossLockdown:LV.lockdown)+(im.has("FAILSAFE")?1:0),p4:!!t.p4,
+    turretDmg:op.has("GUNNER")?3:2,nodeDmg:op.has("GUNNER")?2:1,virusDmg:op.has("SAPPER")?3:2,ctrlDraw:op.has("HACKER")?1:0,purge:LV.purge,imp:Object.fromEntries(R.imps.map(k=>[k,true]))}}
+function newFight(cfg,seed,deck){
+  const s={cfg,rng:(seed*2654435761)|0,turn:1,rot:0,segs:[],intent:[],intent2:[],en:cfg.energy,bonusE:0,bonusD:0,jam:false,nudge:0,rev:false,blackout:false,cascade:false,lockon:[],zd:true,
+    hand:[],draw:[],discard:[],exh:[],outcome:"",ph:"play",depth:0,chain:0,chainE:0,best:0,bp:1,last:null};
+  const types=[];for(const part of ARCHS[cfg.arch].layout.split(",")){const [k,v]=part.split(":");for(let i=0;i<+v;i++)types.push(k)}
+  while(types.length<N-1)types.push("NODE");types.length=N-1;shuffle(s,types);
+  s.segs.push({owner:"us",type:"NODE",hp:cfg.startHp,virus:0});for(const t of types)s.segs.push({owner:"corp",type:t,hp:TYPES[t].hp+cfg.hpBonus,virus:0});
+  if(cfg.imp.SLEEPER){const g=s.segs[N/2];g.owner="us";g.hp=cfg.flipHp}
+  for(let t=0;t<cfg.lockdown+4;t++){const a=pick(s,SPINS);s.intent.push(a);s.intent2.push(-Math.sign(a)*(1+Math.floor(rnd(s)*3)))}
+  s.draw=shuffle(s,deck.map(c=>({...c})));draw(s);return s}
+function cloneS(s){return{...s,segs:s.segs.map(g=>({...g})),hand:s.hand.slice(),draw:s.draw.slice(),discard:s.discard.slice(),exh:s.exh.slice(),lockon:s.lockon.slice(),last:null}}
+/* Cards drawn during your turn never reshuffle the discard (so free cards cannot loop); END TURN draws do. */
+function draw1(s){if(!s.draw.length){if(!s.discard.length||s.ph==="play"&&!s.drawing)return false;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop());return true}
+function drawN(s,n){for(let i=0;i<n;i++)draw1(s)}
+function draw(s){s.drawing=true;while(s.hand.length<s.cfg.hand)if(!draw1(s))break;s.drawing=false}
+const adjOurs=(s,i)=>nb(i).some(j=>s.segs[j].owner==="us");
+const owned=s=>s.segs.filter(x=>x.owner==="us").length;
+const shielded=(s,i)=>nb(i).some(j=>s.segs[j].type==="FIREWALL"&&s.segs[j].owner===s.segs[i].owner);
+function newEv(){return{fired:[],ptr:[],extra:[],flips:[],took:[],spin:0,spin2:null,purge:false,p3:false}}
+function flip(s,i,ev){const g=s.segs[i];const had=g.virus;g.owner=g.owner==="us"?"corp":"us";g.hp=s.cfg.flipHp;g.virus=0;ev.flips.push(i);let times=1;
+  if(g.owner==="us"){ev.took.push(i);if(s.ph==="end")s.bonusE+=s.cfg.chainEnergy;else{s.en+=s.cfg.chainEnergy;s.chain++;s.chainE+=s.cfg.chainEnergy;s.best=Math.max(s.best,s.chain)}
+    if(had>0&&s.cfg.imp.VIRALLOAD)for(const j of nb(i))if(s.segs[j].owner==="corp")s.segs[j].virus++;if(s.cascade)times=2}
+  if(s.depth<40){s.depth++;for(let k=0;k<times;k++)if(s.segs[i].owner===g.owner)fire(s,i,ev);s.depth--}}
+function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return;if(src!=="virus"&&shielded(s,i))d-=1;if(d<=0)return;g.hp-=d;if(g.hp<=0)flip(s,i,ev)}
+function fire(s,i,ev){const g=s.segs[i];const side=g.owner;const foe=side==="us"?"corp":"us";ev.fired.push(i);const end=s.ph==="end";
+  if(g.type==="ICE")g.hp+=1;
+  else if(g.type==="NODE"){const d=side==="us"?s.cfg.nodeDmg:1;for(const j of nb(i))if(s.segs[j].owner===foe)hit(s,j,d,ev)}
+  else if(g.type==="TURRET"){const d=side==="us"?s.cfg.turretDmg:2;for(const j of nb(i))if(s.segs[j].owner===foe)hit(s,j,d,ev)}
+  else if(g.type==="RELAY"){for(const j of nb(i))if(s.segs[j].owner===side)s.segs[j].hp+=2}
+  else if(g.type==="FIREWALL"){for(const j of nb(i))if(s.segs[j].owner===side)s.segs[j].hp+=1}
+  else if(g.type==="SPAWNER"){if(side==="corp"){for(const j of nb(i))if(s.segs[j].owner==="us")hit(s,j,3,ev)}else if(end)s.bonusE+=1;else s.en+=1}
+  else if(g.type==="CACHE"){if(side==="corp")g.hp+=1;else if(end)s.bonusD+=2;else drawN(s,2)}
+  else if(g.type==="CORE"){if(side==="corp"){for(const x of s.segs)if(x.owner==="corp")x.hp+=1;for(const j of nb(i))if(s.segs[j].owner==="us")hit(s,j,2,ev)}
+    else{const cs=[];s.segs.forEach((x,j)=>{if(x.owner==="corp")cs.push(j)});for(const j of cs)if(s.segs[j].owner==="corp")hit(s,j,1,ev)}}}
+const cardCost=(s,c)=>{const d=CARDS[c.k];if(d.cost==="X")return s.en;let v=c.up&&d.ucost!=null?d.ucost:d.cost;if(s.zd&&s.cfg.imp.ZERODAY)v=Math.max(0,v-1);return v};
+const spliceMax=c=>c.up?4:3;
+function canTarget(s,c,i){const g=s.segs[i];const d=CARDS[c.k];const t=d.t;
+  if(t==="adj"){if(g.owner!=="corp")return false;if(!(adjOurs(s,i)||(s.cfg.imp.BACKDOOR&&g.virus>0)))return false;return c.k!=="SPLICE"||g.hp<=spliceMax(c)}
+  if(t==="ours")return g.owner==="us"&&(!d.ok||d.ok(s,i));if(t==="corp")return g.owner==="corp";if(t==="corpv")return g.owner==="corp"&&g.virus>0;return false}
+function playable(s,c){const d=CARDS[c.k];if(d.cost==="X"?s.en<1:cardCost(s,c)>s.en)return false;if(d.t==="none"&&d.ok&&!d.ok(s))return false;return true}
+/* tg: {seg} | {dir} | {} */
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(!playable(s,c))return false;tg=tg||{};
+  if(["adj","ours","corp","corpv"].includes(d.t)){if(tg.seg==null||!canTarget(s,c,tg.seg))return false}
+  if(d.t==="dir"&&tg.dir!==1&&tg.dir!==-1)return false;
+  const ev=newEv();const cost=cardCost(s,c);const t2={...tg,x:d.cost==="X"?s.en:0};s.en-=cost;s.zd=false;s.hand.splice(hi,1);(d.ex?s.exh:s.discard).push(c);
+  d.fn(s,c,t2,ev);bossCheck(s,ev);s.last=ev;check(s);return true}
+function check(s){const o=owned(s);if(o===N)s.outcome="won";else if(o===0)s.outcome="lost"}
+function bossCheck(s,ev){if(!s.cfg.boss||s.outcome)return;const o=owned(s);
+  if(s.bp===1&&o>=5){s.bp=2;ev.purge=true;for(const g of s.segs)if(g.owner==="corp")g.hp+=s.cfg.purge}
+  if(s.bp===2&&o>=9){s.bp=3;ev.p3=true}}
+function ptrs(s){return s.cfg.p4||s.bp>=2?[0,3,6,9]:[0,4,8]}
+const GHOST=2;
+function spinNow(s){if(s.jam)return 0;const v=s.intent[s.turn-1]+s.nudge;return s.rev?-v:v}
+function spin2Now(s){if(s.cfg.arch!=="gyro")return null;return s.jam?0:s.intent2[s.turn-1]}
+function firePointers(s,ev){for(const p of ptrs(s)){const i=mod(p-s.rot);ev.ptr.push(i);fire(s,i,ev)}
+  if(s.cfg.imp.GHOSTPTR){const i=mod(GHOST-s.rot);if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}}}
+const broodNow=s=>s.cfg.arch==="swarm"&&s.turn%2===0;
+function resolve(s){const ev=newEv();if(s.outcome)return ev;s.ph="end";
+  for(let i=0;i<N;i++){const g=s.segs[i];if(g.owner==="corp"&&g.virus>0){g.virus--;hit(s,i,s.cfg.virusDmg,ev,"virus")}}
+  ev.spin=spinNow(s);s.rot=mod(s.rot+ev.spin);firePointers(s,ev);
+  const s2=spin2Now(s);if(s2!=null){ev.spin2=s2;s.rot=mod(s.rot+s2);firePointers(s,ev)}
+  if(broodNow(s)){const sp=[];s.segs.forEach((g,i)=>{if(g.type==="SPAWNER")sp.push(i)});for(const i of sp){ev.extra.push(i);fire(s,i,ev)}}
+  if(s.cfg.boss&&s.bp===3){const i=s.segs.findIndex(g=>g.type==="CORE"&&g.owner==="corp");if(i>=0){ev.extra.push(i);fire(s,i,ev)}}
+  for(const i of s.lockon)if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}
+  if(!s.blackout){const per=Math.max(0,s.cfg.counter+(s.bp===3?1:0)-(s.cfg.imp.HEATSINK?1:0));const dmg=Array(N).fill(0);
+    for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us")dmg[j]+=per;
+    for(let j=0;j<N;j++)if(dmg[j]&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev)}
+  bossCheck(s,ev);
+  s.jam=false;s.nudge=0;s.rev=false;s.blackout=false;s.cascade=false;s.lockon=[];s.turn++;s.ph="play";check(s);if(!s.outcome&&s.turn>s.cfg.lockdown)s.outcome="lost";return ev}
+function endTurn(s){const left=s.en;const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];
+  s.en=s.cfg.energy+s.bonusE+(s.cfg.imp.CAPACITOR?Math.min(2,left):0);s.bonusE=0;s.chain=0;s.chainE=0;s.zd=true;
+  if(!s.outcome){draw(s);s.drawing=true;for(let k=0;k<s.bonusD;k++)draw1(s);s.drawing=false}s.bonusD=0;return ev}
+/* ---------- run (pure) ---------- */
+const POOL=Object.keys(CARDS).filter(k=>CARDS[k].r!=="start");
+const STARTER={BREACH:4,OVERLOAD:1,FORTIFY:2,NUDGE:2,VIRUS:1};
+function newRun(seed,ops,ban){const R={seed,rng:(seed*40503+977)|0,ops:ops.slice(),deck:[],uid:1,imps:[],cover:LV.coverStart,coverMax:LV.coverStart,floor:0,pos:null,path:[],map:null,
+  screen:"map",offer:null,assets:{},lastHeld:null,log:[],fights:[],result:"",ban:new Set(ban||[]),best:0};
+  for(const [k,v] of Object.entries(STARTER))for(let i=0;i<v;i++)R.deck.push({id:R.uid++,k,up:false});
+  for(const o of ops)for(const k of OPS[o].cards)if(!R.ban.has(k))R.deck.push({id:R.uid++,k,up:false});
+  R.map=genMap(R);return R}
+function genMap(R){const ar=["firewall","swarm","gyro"];const fl=[];let id=0;const mkN=(f,type,arch)=>({id:id++,f,type,arch:arch||null});
+  const two=()=>{const a=shuffle(R,ar.slice());return[a[0],a[1]]};
+  fl.push([mkN(1,"fight",pick(R,ar))]);
+  {const [a,b]=two();fl.push([mkN(2,"fight",a),mkN(2,"fight",b)])}
+  fl.push(shuffle(R,[mkN(3,"event"),mkN(3,"safe")]));
+  fl.push(shuffle(R,[mkN(4,"elite",pick(R,ar)),mkN(4,"fight",pick(R,ar))]));
+  fl.push(shuffle(R,[mkN(5,"fight",pick(R,ar)),mkN(5,"safe")]));
+  {const [a,b]=two();fl.push([mkN(6,"fight",a),mkN(6,"fight",b)])}
+  fl.push([mkN(7,"boss","boss")]);
+  fl.forEach((row,f)=>row.forEach((n,x)=>{n.x=x;n.f=f+1}));return fl}
+const nodeById=(R,id)=>R.map.flat().find(n=>n.id===id);
+function choices(R){if(R.screen!=="map")return[];return R.map[R.floor]||[]}
+function fightSeed(R,node){return (R.seed*7919+node.id*104729+13)|0}
+function enter(R,id){const n=choices(R).find(x=>x.id===id);if(!n)return false;R.pos=id;R.path.push(id);R.floor++;
+  if(n.type==="fight"||n.type==="elite"||n.type==="boss"){R.S=newFight(fightCfg(R,n),fightSeed(R,n),R.deck);R.screen="fight"}
+  else if(n.type==="safe"){R.screen="safe";R.offer={buy:rollCards(R,3,true),mode:null}}
+  else{R.screen="event";const imp=rollImps(R,1)[0];const ups=shuffle(R,R.deck.filter(c=>!c.up)).slice(0,2).map(c=>c.id);R.offer={imp,ups}}
+  return true}
+function rollCards(R,n,rich){const w={common:rich?40:62,uncommon:rich?42:30,rare:rich?18:8};const pool=POOL.filter(k=>!R.ban.has(k));const out=[];let guard=0;
+  while(out.length<n&&guard++<200){const tot=pool.reduce((a,k)=>a+(out.includes(k)?0:w[CARDS[k].r]),0);let x=rnd(R)*tot;for(const k of pool){if(out.includes(k))continue;x-=w[CARDS[k].r];if(x<=0){out.push(k);break}}}return out}
+function rollImps(R,n){const pool=Object.keys(IMPS).filter(k=>!R.imps.includes(k)&&!R.ban.has(k));return shuffle(R,pool).slice(0,n)}
+/* After the fight: held segments become raid assets (display), Cover, offers. */
+function finishFight(R){const S=R.S;const n=nodeById(R,R.pos);const held={};for(const g of S.segs)if(g.owner==="us")held[g.type]=(held[g.type]||0)+1;
+  for(const [k,v] of Object.entries(held))if(RAID[k]&&k!=="ICE")R.assets[k]=(R.assets[k]||0)+v;
+  const won=S.outcome==="won";const left=N-owned(S);const loss=won?0:left*LV.coverPerSeg;R.best=Math.max(R.best,S.best);
+  R.fights.push({f:n.f,type:n.type,arch:n.arch,won,turn:won?S.turn:S.turn-1,left});R.lastHeld={held,won,loss,node:n,turn:won?S.turn:S.turn-1};
+  R.S=null;
+  if(n.type==="boss"){R.result=won?"won":"lost";R.screen="end";return}
+  if(!won){R.cover=Math.max(0,R.cover-loss);if(R.cover<=0){R.result="lost";R.screen="end";return}}
+  R.screen="after";R.offer=won?{cards:rollCards(R,3,n.type==="elite"),imps:n.type==="elite"?rollImps(R,2):[],impTaken:false,cardTaken:false}:{cards:[],imps:[],impTaken:true,cardTaken:true}}
+function takeCard(R,k){if(R.screen!=="after"||R.offer.cardTaken)return false;if(k){if(!R.offer.cards.includes(k))return false;R.deck.push({id:R.uid++,k,up:false})}R.offer.cardTaken=true;afterDone(R);return true}
+function takeImp(R,k){const o=R.offer;if(!o||o.impTaken||!o.imps.includes(k))return false;R.imps.push(k);o.impTaken=true;if(R.screen==="after")afterDone(R);return true}
+function afterDone(R){const o=R.offer;if(o.cardTaken&&(o.impTaken||!o.imps.length))toMap(R)}
+function toMap(R){R.screen=R.floor>=R.map.length?"end":"map";R.offer=null}
+/* safehouse: one of remove / upgrade / buy / lie low */
+function safeAct(R,mode,arg){if(R.screen!=="safe")return false;
+  if(mode==="remove"){if(R.deck.length<=6)return false;const i=R.deck.findIndex(c=>c.id===arg);if(i<0)return false;R.deck.splice(i,1)}
+  else if(mode==="upgrade"){const c=R.deck.find(c=>c.id===arg&&!c.up);if(!c)return false;c.up=true}
+  else if(mode==="buy"){if(!R.offer.buy.includes(arg))return false;R.deck.push({id:R.uid++,k:arg,up:false})}
+  else if(mode==="rest"){R.cover=Math.min(R.coverMax,R.cover+LV.lieLow)}else return false;
+  toMap(R);return true}
+function eventAct(R,opt){if(R.screen!=="event")return false;if(opt==="imp"&&R.offer.imp)R.imps.push(R.offer.imp);
+  else if(opt==="up")for(const id of R.offer.ups){const c=R.deck.find(c=>c.id===id);if(c)c.up=true}else return false;toMap(R);return true}
+function deckArch(deck){const a={chain:0,virus:0,control:0,engine:0};for(const c of deck){const d=CARDS[c.k];if(d.r!=="start")a[d.a]++}return a}
+/* ---------- UI ---------- */
+let R=null,S=null,undo=[],sel=-1,hover=null,hoverCard=-1,log=[],flash="",opPick=[],lastAssetsShown=null;
+const $=id=>document.getElementById(id);
+const C=280,RO=236,RI=150,RC=70;const ang=k=>-Math.PI/2+k*Math.PI*2/N;
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function cardHtml(c,extra,s){const d=CARDS[c.k];const cost=s?cardCost(s,c):d.cost==="X"?"X":(c.up&&d.ucost!=null?d.ucost:d.cost);
+  return`<span class="nm">${extra||""}${cname(c.k)}${c.up?"+":""}</span><span class="cs">${d.cost==="X"?"X":cost}⚡</span><span class="tx">${kwh(d.tx(c.up))}</span><span class="ar a-${d.r==="start"?"start":d.a}">${d.r==="start"?"starter · ":""}${ARCH_C[d.a]}${d.r==="rare"?" · rare":d.r==="uncommon"?" · uncommon":""}</span>`}
+function strip(){if(!R){$("strip").innerHTML="";return}const ar=deckArch(R.deck);
+  const as=Object.entries(R.assets).map(([k,v])=>`${k}×${v}`).join(", ")||"none yet";
+  $("strip").innerHTML=`<span>Cover <b style="color:${R.cover<=4?"var(--bad)":"var(--fg)"}">${R.cover}</b>/${R.coverMax}</span><span>Floor <b>${Math.min(R.floor,7)}</b>/7</span><span>Deck <b>${R.deck.length}</b> <span title="Drafted cards by archetype">(chain ${ar.chain} · virus ${ar.virus} · control ${ar.control} · engine ${ar.engine})</span></span>
+  <span>Crew ${R.ops.map(o=>`<span class="chip opc" title="${OPS[o].tx} Cards: ${OPS[o].cards.join(", ")}. Raid: ${OPS[o].raid}.">${o}</span>`).join(" ")||"-"}</span>
+  <span>Implants ${R.imps.map(k=>`<span class="chip imp" title="${IMPS[k]}">${INAME[k]}</span>`).join(" ")||"none"}</span>
+  <span title="Held segments at the end of each fight become assets for the next raid (Bridge 1). Display only.">Raid assets: <b style="font-size:12px">${as}</b></span>`}
+function render(){strip();renderPile();const sc=$("screen");if(!R){renderStart();return}
+  $("restartFight").disabled=!(R.screen==="fight");
+  if(R.screen==="fight")renderFight();else if(R.screen==="map")renderMap();else if(R.screen==="after")renderAfter();else if(R.screen==="safe")renderSafe();else if(R.screen==="event")renderEvent();else if(R.screen==="end")renderEnd()}
+function renderStart(){$("restartFight").disabled=true;
+  $("screen").innerHTML=`<h2>Pick 2 of 4 operatives</h2><p class="note">Each one adds 2 signature cards to your deck and a passive for the whole run. They are the start of the crew you also take on raids.</p>
+  <div class="opgrid">${Object.entries(OPS).map(([k,o])=>`<button class="op${opPick.includes(k)?" sel":""}" data-act="op" data-k="${k}"><span class="nm">${k} <span class="a-${o.a}" style="font-size:11px">${ARCH_C[o.a]}</span></span><span>${o.tx}</span><span class="note">Cards: ${o.cards.map(c=>cname(c)).join(", ")}. Raid role: ${o.raid}.</span></button>`).join("")}</div>
+  <div class="row" style="margin-top:10px"><button class="end big" data-act="go" ${opPick.length===2?"":"disabled"}>Start run (${opPick.length}/2)</button><span class="note">Starter deck: 4 BREACH, 1 OVERLOAD, 2 FORTIFY, 2 NUDGE, 1 VIRUS, plus the crew's 4 cards.</span></div>`}
+/* map: a cutaway of the block, street at the bottom, the block server on the roof */
+const NODE_LBL={fight:"FIGHT",elite:"ELITE",boss:"BOSS",safe:"SAFEHOUSE",event:"EVENT"};
+function nodeTitle(n){if(n.type==="safe")return"Safehouse: remove a card, upgrade a card, buy a card, or lie low (+Cover).";if(n.type==="event")return"Mini-game event slot: a choice of 2 rewards.";
+  const t=TIER[n.type==="elite"?"elite":n.type==="boss"?"boss":n.f]||TIER[6];return`${NODE_LBL[n.type]} · ${ARCHS[n.arch].nm} wheel: ${kwp(ARCHS[n.arch].rule)} Corp integrity +${t.hp+LV.hpDelta}, counterattack ${t.counter+LV.counterDelta}${t.p4?", 4 pointers":""}.${n.type==="elite"?" Reward: a card and an implant.":""}`}
+function renderMap(){const H=500,W=560,fh=60,top=50;const yOf=f=>top+(7-f)*fh;const xOf=(n,row)=>row.length===1?W/2:(n.x===0?W*0.3:W*0.7);
+  const ch=choices(R).map(n=>n.id);let o=`<rect x="70" y="${top-30}" width="${W-140}" height="${7*fh+30}" fill="#10151d" stroke="#283241"/>`;
+  o+=`<polygon points="70,${top-30} ${W/2},${top-46} ${W-70},${top-30}" fill="#151b24" stroke="#283241"/><text x="${W/2}" y="${top-34}" text-anchor="middle" font-size="10" fill="#7d8b9c">ROOF · antenna farm</text>`;
+  for(let f=1;f<=7;f++){const y=yOf(f);o+=`<line x1="70" x2="${W-70}" y1="${y+fh/2}" y2="${y+fh/2}" stroke="#283241"/><text x="78" y="${y-fh/2+14}" font-size="10" fill="#55606e">F${f}</text>`;
+    for(let w=0;w<6;w++)o+=`<rect x="${92+w*66}" y="${y-fh/2+6}" width="8" height="6" fill="#1b2533"/>`}
+  o+=`<text x="${W/2}" y="${yOf(1)+fh/2+18}" text-anchor="middle" font-size="10" fill="#7d8b9c">STREET · your cell comes in here</text>`;
+  for(let f=0;f<R.map.length-1;f++)for(const a of R.map[f])for(const b of R.map[f+1]){const on=R.path.includes(a.id)&&R.path.includes(b.id);const can=R.pos===a.id&&ch.includes(b.id);
+    o+=`<line x1="${xOf(a,R.map[f])}" y1="${yOf(a.f)}" x2="${xOf(b,R.map[f+1])}" y2="${yOf(b.f)}" stroke="${on?"#36d6c3":can?"#ffe066":"#2a3442"}" stroke-width="${on||can?2.5:1.2}" stroke-dasharray="${on?"":"4 4"}"/>`}
+  for(const row of R.map)for(const n of row){const x=xOf(n,row),y=yOf(n.f);const can=ch.includes(n.id),vis=R.path.includes(n.id),here=R.pos===n.id;
+    const col=n.type==="boss"?"#ff5d6c":n.type==="elite"?"#ffb547":n.type==="safe"?"#7ee787":n.type==="event"?"#7aa7ff":"#c792ea";
+    o+=`<g data-act="${can?"enter":""}" data-k="${n.id}" style="cursor:${can?"pointer":"default"}"><title>${esc(nodeTitle(n))}</title><rect x="${x-92}" y="${y-19}" width="184" height="38" rx="5" fill="${vis?"#123c39":can?"#1d2430":"#121820"}" stroke="${here?"#36d6c3":can?"#ffe066":col}" stroke-width="${can||here?2.5:1}" opacity="${!can&&!vis&&n.f<=R.floor?0.35:1}"/>
+      <text x="${x}" y="${y-2}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="${col}">${NODE_LBL[n.type]}</text>
+      <text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" fill="#d9e2ec">${n.arch?ARCHS[n.arch].nm+(n.type==="boss"?"":" wheel"):n.type==="event"?"mini-game event slot":"rest · shop"}</text></g>`}
+  const nx=choices(R);
+  $("screen").innerHTML=`<div class="wrap"><div><svg id="mapsvg" viewBox="0 0 ${W} ${H+30}" role="img" aria-label="City block map">${o}</svg><p class="cap"><b>The block.</b> Climb one floor at a time from the street to the corp's block server on the roof. Yellow rooms are your choices; teal is the path you took. Hover a room for its wheel rule and numbers.</p></div>
+  <div class="side"><h2>Floor ${R.floor+1}: choose a room</h2>${nx.map(n=>`<button class="big" data-act="enter" data-k="${n.id}" style="text-align:left">${NODE_LBL[n.type]}${n.arch?" · "+ARCHS[n.arch].nm:""}<br><span class="note">${kwh(n.arch?ARCHS[n.arch].rule:n.type==="safe"?"Remove a card, upgrade a card, buy a card, or lie low (+"+LV.lieLow+" Cover).":"A choice of 2 rewards (a mini-game would sit here).")}</span></button>`).join("")}
+  ${R.lastHeld?assetsBox(R.lastHeld):""}${crewBox()}</div></div>`}
+function crewBox(){return`<div class="panel note"><b>Crew passives</b><br>${R.ops.map(o=>`${o}: ${OPS[o].tx}`).join("<br>")}${R.imps.length?"<br><b>Implants</b><br>"+R.imps.map(k=>`${INAME[k]}: ${IMPS[k]}`).join("<br>"):""}</div>`}
+function assetsBox(h){const rows=Object.entries(h.held).map(([k,v])=>`<div>${k} ×${v} → ${RAID[k]}</div>`).join("");
+  return`<div class="panel assets"><b>Held segments → raid assets</b> <span class="note">(${ARCHS[h.node.arch].nm}, ${h.won?"won":"lost"}; display only)</span>${rows||"<div>nothing held</div>"}<div class="note" style="margin-top:4px">Run tally: ${Object.entries(R.assets).map(([k,v])=>`${k}×${v}`).join(", ")||"none"}. In the full game these sit on the city map for that district's next raid.</div></div>`}
+function renderAfter(){const h=R.lastHeld;const o=R.offer;
+  $("screen").innerHTML=`<div class="wrap"><div class="side"><div class="banner ${h.won?"won":"lost"}">${h.won?`Wheel taken on turn ${h.turn}.`:`Locked out with ${N-Object.values(h.held).reduce((a,b)=>a+b,0)} corp segments left: −${h.loss} Cover (now ${R.cover}).`}</div>
+  ${o.imps.length&&!o.impTaken?`<h2>Elite reward: pick an implant</h2><div class="offer">${o.imps.map(k=>`<button class="card" data-act="imp" data-k="${k}" style="width:220px"><span class="nm">${INAME[k]}</span><span class="tx">${IMPS[k]}</span></button>`).join("")}</div>`:""}
+  ${!o.cardTaken?`<h2>Pick 1 of 3 cards, or skip</h2><div class="offer">${o.cards.map(k=>`<button class="card" data-act="card" data-k="${k}">${cardHtml({k,up:false})}</button>`).join("")}<button data-act="card" data-k="" class="card" style="justify-content:center;align-items:center"><span class="nm">Skip</span><span class="tx">Keep the deck lean.</span></button></div>`:""}
+  ${o.cardTaken&&(o.impTaken||!o.imps.length)?`<button class="end big" data-act="map">Back to the map</button>`:""}
+  </div><div class="side">${assetsBox(h)}</div></div>`}
+let safeMode=null;
+function renderSafe(){const o=R.offer;const deckBtns=(mode)=>R.deck.slice().sort((a,b)=>cname(a.k).localeCompare(cname(b.k))||a.up-b.up).map(c=>mode==="upgrade"&&c.up?"":`<button class="card" data-act="safe" data-m="${mode}" data-k="${c.id}">${cardHtml(mode==="upgrade"?{...c,up:true}:c)}</button>`).join("");
+  $("screen").innerHTML=`<h2>Safehouse: pick one</h2><div class="row"><button class="big${safeMode==="remove"?" sel":""}" data-act="smode" data-k="remove">Remove a card</button><button class="big" data-act="smode" data-k="upgrade">Upgrade a card</button><button class="big" data-act="smode" data-k="buy">Buy a card</button><button class="big" data-act="safe" data-m="rest">Lie low: +${LV.lieLow} Cover (${R.cover}/${R.coverMax})</button></div>
+  <p class="note">${safeMode==="remove"?"Click a card to remove it for the rest of the run.":safeMode==="upgrade"?"Click a card to upgrade it (shown as its + version).":safeMode==="buy"?"Click a card to add it to your deck.":"One choice only, then back to the map."}</p>
+  <div class="offer">${safeMode==="buy"?o.buy.map(k=>`<button class="card" data-act="safe" data-m="buy" data-k="${k}">${cardHtml({k,up:false})}</button>`).join(""):safeMode?deckBtns(safeMode):""}</div>`}
+function renderEvent(){const o=R.offer;const ups=o.ups.map(id=>R.deck.find(c=>c.id===id)).filter(Boolean);
+  $("screen").innerHTML=`<h2>Mini-game event slot</h2><p class="note">A netrun mini-game (kept from the 11-06 verdicts) would sit here; its result would pick the reward. For now, choose one.</p>
+  <div class="offer"><button class="card" data-act="ev" data-k="imp" style="width:260px"><span class="nm">Implant: ${o.imp?INAME[o.imp]:"none left"}</span><span class="tx">${o.imp?IMPS[o.imp]:""}</span></button>
+  <button class="card" data-act="ev" data-k="up" style="width:260px"><span class="nm">Upgrade 2 cards</span><span class="tx">${ups.map(c=>cname(c.k)+" → "+cname(c.k)+"+: "+kwh(CARDS[c.k].tx(true))).join("<br>")}</span></button></div>`}
+function renderEnd(){const wins=R.fights.filter(f=>f.won).length;
+  $("screen").innerHTML=`<div class="banner ${R.result==="won"?"won":"lost"}">${R.result==="won"?"The block server is yours. Run won.":R.cover<=0?"Burned: no Cover left. Run over.":"The block server locked you out. Run over."}</div>
+  <div class="wrap" style="margin-top:10px"><div class="side"><div class="panel note"><b>Fights</b><br>${R.fights.map(f=>`F${f.f} ${f.type} vs ${ARCHS[f.arch].nm}: ${f.won?"won turn "+f.turn:"lost, "+f.left+" left"}`).join("<br>")}<br>Won ${wins}/${R.fights.length}. Best chain ×${R.best}.</div>
+  <div class="panel assets"><b>Raid assets earned (Bridge 1)</b><br>${Object.entries(R.assets).map(([k,v])=>`${k} ×${v} → ${RAID[k]}`).join("<br>")||"none"}</div></div>
+  <div class="side">${crewBox()}<div class="panel pile"><b>Final deck (${R.deck.length})</b><br>${deckList(R.deck)}</div><button class="end big" data-act="newrun">New run (seed +1)</button></div></div>`}
+
+function deckList(cs){const m={};for(const c of cs){const k=cname(c.k)+(c.up?"+":"");m[k]=(m[k]||0)+1}return Object.keys(m).sort().map(k=>`${k}${m[k]>1?" ×"+m[k]:""}`).join(", ")||"empty"}
+function renderPile(){if(!R){$("pileOut").textContent="";return}let t=`<b>Run deck (${R.deck.length}):</b> ${deckList(R.deck)}`;
+  if(R.screen==="fight"&&S)t+=`<br><b>Draw pile (${S.draw.length}, order hidden):</b> ${deckList(S.draw)}<br><b>Discard (${S.discard.length}):</b> ${deckList(S.discard)}${S.exh.length?`<br><b>Exhausted:</b> ${deckList(S.exh)}`:""}`;
+  $("pileOut").innerHTML=t}
+/* ---------- fight view ---------- */
+function startFightUI(){S=R.S;if(!window._howClosed){window._howClosed=true;$("howtoBox").open=false}undo=[];sel=-1;hover=null;hoverCard=-1;flash="";const n=nodeById(R,R.pos);log=[`Floor ${n.f}: ${NODE_LBL[n.type]} vs the ${ARCHS[n.arch].nm} wheel. Your beachhead is under the top pointer.`];buildFightShell();}
+function buildFightShell(){const n=nodeById(R,R.pos);
+  $("screen").innerHTML=`<div class="wrap"><div><svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Corp wheel"></svg>
+  <p class="cap"><b>Reading the wheel.</b> Big letter = segment type, big number = integrity now. Small circle = integrity <i>after END TURN</i> (yellow ring: it fires at END TURN; teal or red fill: it changes hands). Blue inner arc = shielded. While you aim or hover a card, a gold <b>+</b> marks every segment it would take, chain included. The core shows this END TURN's spin and the next three.</p></div>
+  <div class="side"><div id="banner"></div><div class="rule"><b>${NODE_LBL[n.type]} · ${ARCHS[n.arch].nm}</b> ${kwh(ARCHS[n.arch].rule)}</div>
+  <div class="stats"><span>Owned <b id="own"></b>/12</span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span><span>Lockdown after turn <b id="lock"></b></span><span id="bpx"></span></div>
+  <div class="chain" id="chain"></div><div class="fc" id="fc"></div><div class="hint" id="hint"></div>
+  <div class="row" id="nudgeRow" hidden><button id="nudgeL">Nudge −1 (Q)</button><button id="nudgeR">Nudge +1 (E)</button></div>
+  <div class="hand" id="hand"></div>
+  <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button><span class="note">Draw <span id="dc"></span> · discard <span id="dsc"></span></span></div>
+  <div class="log" id="log"></div></div></div>`;
+  $("wh").addEventListener("click",e=>{if(sel<0||!S||S.outcome)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c,tg.seg))return;doPlay(tg)});
+  $("wh").addEventListener("mousemove",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&canTarget(S,c,tg.seg)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;renderFight()}});
+  $("wh").addEventListener("mouseleave",()=>{if(hover&&hover.seg!=null){hover=null;renderFight()}});
+  $("nudgeL").onclick=()=>doPlay({dir:-1});$("nudgeR").onclick=()=>doPlay({dir:1});
+  $("nudgeL").onmouseenter=()=>{hover={dir:-1};renderFight()};$("nudgeR").onmouseenter=()=>{hover={dir:1};renderFight()};
+  $("nudgeL").onmouseleave=$("nudgeR").onmouseleave=()=>{hover=null;renderFight()};
+  $("endBtn").onclick=endTurnUI;$("undo").onclick=()=>{if(undo.length){S=R.S=undo.pop();log.shift();sel=-1;hover=null;flash="";renderFight()}};handSig=""}
+function targetOf(e){const s=e.target.closest("[data-seg]");return s?{seg:+s.dataset.seg}:null}
+/* preview = the real play on a clone, then the real END TURN on a clone of that */
+function view(){let st=S,pv=null;
+  if(sel>=0&&hover){const t=cloneS(S);if(play(t,sel,hover)){st=t;pv=t.last}}
+  else if(hoverCard>=0&&S.hand[hoverCard]&&CARDS[S.hand[hoverCard].k].t==="none"){const t=cloneS(S);if(play(t,hoverCard,{})){st=t;pv=t.last}}
+  const f=cloneS(st);const ev=resolve(f);return{st,ev,f,pv}}
+const sgn=v=>v>0?"↻"+v:v<0?"↺"+(-v):"0";
+let handSig="";
+function renderFight(){if(!S)return;const {st,ev,f,pv}=view();let o="";const pt=ptrs(st);const c=S.hand[sel];const endFire=new Set([...ev.ptr,...ev.extra]);
+  for(let i=0;i<N;i++){const g=st.segs[i];const k=mod(i+st.rot);const a1=ang(k)-Math.PI/N+0.012,a2=ang(k)+Math.PI/N-0.012;const am=ang(k);
+    const us=g.owner==="us";const lit=c&&["adj","ours","corp","corpv"].includes(CARDS[c.k].t)&&canTarget(S,c,i);
+    const fg=f.segs[i];const willFire=endFire.has(i);const swap=fg.owner!==g.owner;const taking=pv&&S.segs[i].owner!=="us"&&g.owner==="us";const losing=pv&&S.segs[i].owner==="us"&&g.owner!=="us";
+    o+=`<path data-seg="${i}" d="M${P(RI,a1)} L${P(RO,a1)} A${RO},${RO} 0 0 1 ${P(RO,a2)} L${P(RI,a2)} A${RI},${RI} 0 0 0 ${P(RI,a1)} Z" fill="${us?"#123c39":g.type==="CORE"?"#3a1726":"#24162f"}" stroke="${lit?"#ffe066":us?"#36d6c3":"#6b4a86"}" stroke-width="${lit?3:1.5}" style="cursor:${lit?"pointer":"default"}"/>`;
+    if(shielded(st,i))o+=`<path d="M${P(RI+5,a1+0.05)} A${RI+5},${RI+5} 0 0 1 ${P(RI+5,a2-0.05)}" fill="none" stroke="#7aa7ff" stroke-width="3" pointer-events="none"/>`;
+    if(taking||losing){o+=`<path d="M${P(RO+3,a1)} A${RO+3},${RO+3} 0 0 1 ${P(RO+3,a2)}" fill="none" stroke="${taking?"#ffe066":"#ff5d6c"}" stroke-width="7" pointer-events="none"/><text x="${C+252*Math.cos(am)}" y="${C+252*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${taking?"#ffe066":"#ff5d6c"}" pointer-events="none">${taking?"+":"−"}</text>`}
+    if(st.lockon.includes(i))o+=`<circle cx="${C+228*Math.cos(am)}" cy="${C+228*Math.sin(am)}" r="5" fill="none" stroke="#ffe066" stroke-width="2" pointer-events="none"/>`;
+    const tc=us?"#36d6c3":g.type==="CORE"?"#ff5d6c":"#c792ea";
+    o+=`<text x="${C+212*Math.cos(am)}" y="${C+212*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${tc}" pointer-events="none">${TYPES[g.type].g}</text>`;
+    o+=`<text x="${C+186*Math.cos(am)}" y="${C+186*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#d9e2ec" pointer-events="none">${Math.max(0,g.hp)}</text>`;
+    if(g.virus>0)o+=`<text x="${C+165*Math.cos(am)}" y="${C+165*Math.sin(am)+4}" text-anchor="middle" font-size="10" font-weight="600" fill="#7ee787" pointer-events="none">v${g.virus}</text>`;
+    const fx=C+128*Math.cos(am),fy=C+128*Math.sin(am);const d=fg.hp-g.hp;
+    if(!S.outcome){const col=swap?(fg.owner==="us"?"#36d6c3":"#ff5d6c"):d<0?"#ff8f9a":d>0?"#7ee787":"#55606e";
+      o+=`<circle cx="${fx}" cy="${fy}" r="12" fill="${swap?(fg.owner==="us"?"#123c39":"#3a1720"):"#10151d"}" stroke="${willFire?"#ffe066":col}" stroke-width="${willFire?2.5:1}" pointer-events="none"/><text x="${fx}" y="${fy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}" pointer-events="none">${Math.max(0,fg.hp)}</text>`}
+    o+=`<title>${us?"Yours":"Corp"} ${g.type}: ${Math.max(0,g.hp)} integrity${g.virus?`, virus ${g.virus}`:""}${shielded(st,i)?", shielded":""}. ${TYPES[g.type].tx}${!S.outcome?` After END TURN: ${fg.owner==="us"?"yours":"corp"}, ${Math.max(0,fg.hp)}${willFire?", fires":""}.`:""}</title>`}
+  for(const p of pt){const a=ang(p);o+=`<polygon points="${P(RO+6,a)} ${P(RO+26,a-0.07)} ${P(RO+26,a+0.07)}" fill="#ffe066"/>`}
+  if(S.cfg.imp.GHOSTPTR){const a=ang(GHOST);o+=`<polygon points="${P(RO+6,a)} ${P(RO+26,a-0.07)} ${P(RO+26,a+0.07)}" fill="#36d6c3"><title>Ghost pointer: fires only your segment.</title></polygon>`}
+  const sp=spinNow(st),sp2=spin2Now(st);
+  o+=`<circle cx="${C}" cy="${C}" r="${RC}" fill="#151b24" stroke="${S.cfg.boss?"#ff5d6c":"#c792ea"}" stroke-width="2"/><text x="${C}" y="${C-24}" text-anchor="middle" font-size="11" fill="#7d8b9c">${S.cfg.boss?"PHASE "+st.bp:"corp spin"}</text>`;
+  o+=`<text x="${C}" y="${C+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${sp2!=null?22:28}" fill="${st.jam?"#7ee787":st.rev?"#ffb547":"#c792ea"}">${st.jam?"JAM":sgn(sp)+(sp2!=null?" · "+sgn(sp2):"")}</text>`;
+  const nxt=S.intent.slice(S.turn,S.turn+3).map((x,j)=>(x>0?"+"+x:x)+(sp2!=null?"/"+(S.intent2[S.turn+j]>0?"+":"")+S.intent2[S.turn+j]:"")).join(" ");
+  o+=`<text x="${C}" y="${C+24}" text-anchor="middle" font-size="10" fill="#7d8b9c">then ${nxt}</text>`;
+  if(S.cfg.arch==="swarm")o+=`<text x="${C}" y="${C+40}" text-anchor="middle" font-size="10" font-weight="600" fill="${broodNow(st)?"#ff5d6c":"#7d8b9c"}">${broodNow(st)?"BROOD this END TURN":"brood next turn"}</text>`;
+  if(st.blackout)o+=`<text x="${C}" y="${C+52}" text-anchor="middle" font-size="10" fill="#7ee787">no counterattack</text>`;
+  $("wh").innerHTML=o;
+  $("own").textContent=owned(S);$("en").textContent=st.en+"/"+S.cfg.energy;$("turn").textContent=S.turn;$("lock").textContent=S.cfg.lockdown;
+  $("bpx").innerHTML=S.cfg.boss?`<span class="note">${st.bp===1?"PURGE at 5 owned":st.bp===2?"PROTOCOL at 9 owned":"Lockdown protocol"}</span>`:"";
+  $("dc").textContent=S.draw.length;$("dsc").textContent=S.discard.length;
+  const gain=ev.took.length,loss=ev.flips.length-ev.took.length;
+  $("chain").innerHTML=S.outcome?"":S.chain>=2?`CHAIN ×${S.chain} <small>this turn: ${S.chain} taken, +${S.chainE} energy back</small>`:S.chain?`<small>This turn: 1 taken, +${S.chainE} energy back.</small>`:`<small>[Chain] every takeover fires the taken segment and gives +${S.cfg.chainEnergy} energy.</small>`.replace("[Chain]",kwh("[CHAIN|Chain]:"));
+  $("fc").innerHTML=S.outcome?"":`This END TURN: spin <span class="s">${ev.spin>0?"+":""}${ev.spin}${ev.spin2!=null?" then "+(ev.spin2>0?"+":"")+ev.spin2:""}</span> · fires ${[...ev.ptr,...ev.extra].map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")} · <span class="g">+${gain} taken</span>${f.bonusE?` <span class="g">(+${f.bonusE} energy next turn)</span>`:""} · <span class="n">−${loss} lost</span> → owned ${owned(f)}${f.outcome==="won"?' <span class="g">WIN</span>':f.outcome==="lost"?' <span class="n">LOCKED OUT</span>':""}${ev.purge?' <span class="n">PURGE</span>':""}${st!==S?" (with this play)":""}`;
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"The corp wheel is yours":"Locked out"} on turn ${S.outcome==="won"?S.turn:S.turn-1}. Best chain ×${S.best}. <button class="end" data-act="finish">Continue (Space)</button></div>`:"";
+  const sig=JSON.stringify([S.hand.map(x=>x.id),sel,S.en,S.zd,S.jam,S.rev,S.cascade,S.blackout,S.outcome]);
+  if(sig!==handSig){handSig=sig;const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const b=document.createElement("button");b.className="card"+(i===sel?" sel":"")+(cd.up?" up":"");b.innerHTML=cardHtml(cd,`${i+1}. `,S);
+    if(!playable(S,cd))b.style.opacity=.5;b.onclick=()=>cardClick(i);b.onmouseenter=()=>{hoverCard=i;if(CARDS[cd.k].t==="none")renderFight()};b.onmouseleave=()=>{hoverCard=-1;if(CARDS[cd.k].t==="none")renderFight()};h.append(b)})}
+  $("nudgeRow").hidden=!(c&&CARDS[c.k].t==="dir");
+  const hc=S.hand[hoverCard];
+  $("hint").textContent=S.outcome?"":pv?(pv.took.length?`${cname((c||hc).k)} takes ${pv.took.length}: ${pv.took.map(i=>st.segs[i].type).join(", ")} (+${pv.took.length*S.cfg.chainEnergy} energy).`:`${cname((c||hc).k)}: no takeover now.`)+(pv.purge?" Triggers PURGE.":"")
+    :flash?flash:!c?"Pick a card (hover to preview). Space ends the turn.":CARDS[c.k].t==="dir"?"NUDGE: pick −1 or +1 (Q / E).":`Click a highlighted segment for ${cname(c.k)}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");renderPile()}
+function act(fn){undo.push(cloneS(S));if(!fn()){undo.pop();return}renderFight()}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;flash="";if(!playable(S,cd)){flash=`${cname(cd.k)}: not enough energy${CARDS[cd.k].ok?" or already active":""}.`;renderFight();return}
+  if(CARDS[cd.k].t==="none"){const k=cd.k;sel=-1;hoverCard=-1;act(()=>{const ok=play(S,i,{});if(ok)logPlay(k,"",S.last);return ok});return}sel=sel===i?-1:i;hover=null;renderFight()}
+function logPlay(k,tn,ev){const n=ev.took.length;log.unshift(`T${S.turn}: ${cname(k)}${tn}${n?` → took ${ev.took.map(i=>S.segs[i].type).join(", ")} (+${n*S.cfg.chainEnergy}⚡)`:""}${ev.purge?" · PURGE":""}${ev.p3?" · LOCKDOWN PROTOCOL":""}`);
+  flash=n>=2?`CHAIN! ${cname(k)} took ${n} segments.`:n?`Took ${ev.took.map(i=>S.segs[i].type).join(", ")}.`:""}
+function doPlay(tg){const hi=sel;const k=S.hand[hi].k;const tn=tg.seg!=null?" on "+S.segs[tg.seg].type:tg.dir?" "+(tg.dir>0?"+1":"−1"):"";sel=-1;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok)logPlay(k,tn,S.last);return ok})}
+function endTurnUI(){if(!S||S.outcome)return;sel=-1;hover=null;hoverCard=-1;const before=owned(S);const pre=cloneS(S);const ev=endTurn(S);undo=[];
+  log.unshift(`T${S.turn-1} END: spin ${ev.spin}${ev.spin2!=null?" then "+ev.spin2:""}, fires ${[...ev.ptr,...ev.extra].map(i=>pre.segs[i].type).join("/")}${ev.took.length?`, took ${ev.took.map(i=>S.segs[i].type).join(", ")}`:""}${ev.flips.length-ev.took.length?`, lost ${ev.flips.length-ev.took.length}`:""}${ev.purge?" · PURGE":""}${ev.p3?" · LOCKDOWN PROTOCOL":""}: owned ${before} → ${owned(S)}.`);
+  flash=ev.took.length>=2?`END TURN chain: the corp spin took ${ev.took.length} for you!`:"";renderFight()}
+/* ---------- run flow (UI) ---------- */
+function startRun(){const seed=+$("seed").value||1;R=newRun(seed,opPick);S=null;render()}
+function go(){if(R.screen==="fight"){strip();startFightUI();renderFight()}else render()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||!b.dataset.act)return;const a=b.dataset.act,k=b.dataset.k;
+  if(a==="op"){if(opPick.includes(k))opPick=opPick.filter(x=>x!==k);else if(opPick.length<2)opPick.push(k);renderStart()}
+  else if(a==="go"&&opPick.length===2)startRun();
+  else if(a==="enter"){if(enter(R,+k)){safeMode=null;go()}}
+  else if(a==="finish")finishUI();
+  else if(a==="card"){takeCard(R,k||null);render()}
+  else if(a==="imp"){takeImp(R,k);render()}
+  else if(a==="map"){toMap(R);render()}
+  else if(a==="smode"){safeMode=k;renderSafe()}
+  else if(a==="safe"){if(safeAct(R,b.dataset.m,b.dataset.m==="buy"?k:+k)){safeMode=null;render()}}
+  else if(a==="ev"){eventAct(R,k);render()}
+  else if(a==="newrun"){$("seed").value=(+$("seed").value||1)+1;R=null;render()}});
+function finishUI(){if(!S||!S.outcome)return;finishFight(R);S=null;render()}
+$("newRun").onclick=()=>{R=null;S=null;render()};
+$("restartFight").onclick=restartFight;
+function restartFight(){if(!R||R.screen!=="fight")return;const n=nodeById(R,R.pos);R.S=newFight(fightCfg(R,n),fightSeed(R,n),R.deck);startFightUI();renderFight()}
+$("deckBtn").onclick=()=>{$("deckView").open=!$("deckView").open;if($("deckView").open)$("deckView").scrollIntoView({block:"nearest"})};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();if(k==="d"){$("deckBtn").click();return}
+  if(!R||R.screen!=="fight"||!S)return;const c=S.hand[sel];
+  if(k===" "){e.preventDefault();if(S.outcome)finishUI();else endTurnUI()}else if(k==="z")$("undo").click();else if(k==="r")restartFight();
+  else if((k==="q"||k==="e")&&c&&CARDS[c.k].t==="dir")doPlay({dir:k==="q"?-1:1});
+  else if(k==="escape"){sel=-1;hover=null;renderFight()}else if(/^[1-9]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+function legends(){
+  $("kwOut").innerHTML=Object.values(KW).map(([w,t])=>`<b>${w}</b><span>${t}</span>`).join("");
+  $("segOut").innerHTML=Object.entries(TYPES).map(([k,t])=>`<b>${t.g} ${k}</b><span>${t.hp} integrity (+ the fight's bonus). ${t.tx} Raid: ${RAID[k]}.</span>`).join("")+Object.values(ARCHS).map(a=>`<b>${a.nm}</b><span>${kwh(a.rule)} Segments: ${a.layout.replace(/,/g,", ")}.</span>`).join("");
+  $("poolOut").innerHTML=Object.entries(CARDS).map(([k,d])=>`<b>${cname(k)} ${d.cost==="X"?"X":d.cost}⚡</b><span><span class="a-${d.r==="start"?"start":d.a}">${ARCH_C[d.a]}, ${d.r}.</span> ${kwh(d.tx(false))} <i>+:</i> ${kwh(d.tx(true))}</span>`).join("");
+  $("impOut").innerHTML=Object.entries(IMPS).map(([k,t])=>`<b>${INAME[k]}</b><span>${t}</span>`).join("")}
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const k of Object.keys(LVDEF)){const lb=document.createElement("label");lb.append(document.createTextNode(LVNAME[k]));const i=document.createElement("input");i.type="number";i.value=LV[k];i.id="lv_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const k of Object.keys(LVDEF)){const v=+$("lv_"+k).value;LV[k]=isNaN(v)?LVDEF[k]:v}R=null;S=null;render()};
+legends();buildLevers();render();
+window.TKR={get R(){return R},get S(){return S},newRun,enter,choices,finishFight,takeCard,takeImp,safeAct,eventAct,toMap,newFight,fightCfg,play,endTurn,resolve,cloneS,canTarget,playable,owned,CARDS,OPS,IMPS,LV,LVDEF,POOL,deckArch,nodeById,
+  setRun:r=>{R=r;S=r.S||null;if(R.screen==="fight")startFightUI();render()},pickOps:a=>{opPick=a.slice();render()}};
+</script>
+<script>
+/* ---------- TKR_BOT: plays whole runs (balance check only). Console: await TKR_BOT.batch(20) ---------- */
+window.TKR_BOT=(function(){const T=window.TKR;const N=12;
+  const VAL={BREACH:4,OVERLOAD:5,VIRUS:4,FORTIFY:2,NUDGE:3,SPLICE:6,JAM:4,REVERSE:4,BLACKOUT:4,PATCH:3,OVERCLOCK:5,SALVO:5,CASCADE:6,LOCKON:5,DAISY:5,WORM:5,PAYLOAD:5,INCUBATE:3,ROOTKIT:6,BATTERY:4,OVERDRIVE:5,BOOTSTRAP:4,SIPHON:3,SURGE:5};
+  const IVAL={ZERODAY:8,SLEEPER:8,HEATSINK:7,CAPACITOR:6,GHOSTPTR:6,FAILSAFE:5,BACKDOOR:4,VIRALLOAD:4};
+  function evalS(s){const f=T.cloneS(s);T.resolve(f);if(f.outcome==="won")return 1e6-f.turn*1e3;if(f.outcome==="lost")return-1e5+T.owned(f)*100;
+    let sc=T.owned(f)*100+f.bonusE*12+f.bonusD*8;for(let i=0;i<N;i++){const g=f.segs[i];if(g.owner==="us")sc+=Math.min(g.hp,8)*3;else{sc+=g.virus*f.cfg.virusDmg*4;
+      if(f.segs[(i+1)%N].owner==="us"||f.segs[(i+N-1)%N].owner==="us")sc-=g.hp*4}}return sc}
+  function moves(s){const m=[];const seen=new Set();s.hand.forEach((cd,hi)=>{const key=cd.k+(cd.up?"+":"");if(seen.has(key))return;seen.add(key);if(!T.playable(s,cd))return;const d=T.CARDS[cd.k];
+    if(d.t==="none")m.push([hi,{}]);else if(d.t==="dir"){m.push([hi,{dir:1}]);m.push([hi,{dir:-1}])}else for(let i=0;i<N;i++)if(T.canTarget(s,cd,i))m.push([hi,{seg:i}])});return m}
+  let cnt=0,CAP=1500;function best(s,depth){let bs=evalS(s),bp=[];if(s.outcome||depth>=5||cnt>CAP)return[bs,bp];for(const [hi,tg] of moves(s)){const t=T.cloneS(s);if(!T.play(t,hi,tg))continue;cnt++;const [sc,p]=best(t,depth+1);if(sc>bs){bs=sc;bp=[[hi,tg],...p]}}return[bs,bp]}
+  function fight(s,used){let n=0;while(!s.outcome&&s.turn<40){cnt=0;const [,p]=best(s,0);if(p.length&&n<30){const [hi,tg]=p[0];const k=s.hand[hi].k;if(T.play(s,hi,tg)){used[k]=(used[k]||0)+1;n++;continue}}n=0;T.endTurn(s)}}
+  const OPK=["SAPPER","HACKER","GUNNER","FIXER"];const PAIRS=[];for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)PAIRS.push([OPK[a],OPK[b]]);
+  function cardScore(R,k){const d=T.CARDS[k];const ar=T.deckArch(R.deck);const opA=R.ops.map(o=>T.OPS[o].a);return VAL[k]+1.2*ar[d.a]+(opA.includes(d.a)?2:0)-0.25*Math.max(0,R.deck.length-14)}
+  function runOne(seed,ban,ops){const R=T.newRun(seed,ops||PAIRS[(seed-1)%PAIRS.length],ban);const used={};let guard=0;
+    while(R.screen!=="end"&&guard++<200){
+      if(R.screen==="map"){const ch=T.choices(R);let bestN=ch[0],bv=-1e9;for(const n of ch){let v=n.type==="elite"?(R.cover>=8?2:-6):n.type==="safe"?(R.cover<=R.coverMax-5?4:1):n.type==="event"?1.5:0;if(v>bv){bv=v;bestN=n}}T.enter(R,bestN.id)}
+      else if(R.screen==="fight"){fight(R.S,used);T.finishFight(R)}
+      else if(R.screen==="after"){const o=R.offer;if(o.imps.length&&!o.impTaken)T.takeImp(R,o.imps.slice().sort((a,b)=>IVAL[b]-IVAL[a])[0]);
+        if(!o.cardTaken){let bk=null,bv=4.5;for(const k of o.cards){const v=cardScore(R,k);if(v>bv){bv=v;bk=k}}T.takeCard(R,bk)}if(R.screen==="after")T.toMap(R)}
+      else if(R.screen==="safe"){if(R.cover<=R.coverMax-5)T.safeAct(R,"rest");else{const c=R.deck.filter(c=>!c.up).sort((a,b)=>VAL[b.k]-VAL[a.k]||a.id-b.id)[0];if(!c||!T.safeAct(R,"upgrade",c.id))T.safeAct(R,"rest")}}
+      else if(R.screen==="event"){if(!(R.offer.imp&&T.eventAct(R,"imp")))T.eventAct(R,"up")}else break}
+    const ar=T.deckArch(R.deck);const top=Object.entries(ar).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));const arch=top[0][1]===0?"none":top[0][1]===top[1][1]?"mixed":top[0][0];
+    return{seed,won:R.result==="won",fights:R.fights,ops:R.ops,imps:R.imps.slice(),deck:R.deck.map(c=>c.k),arch,cover:R.cover,used,floor:R.floor}}
+  const tick=()=>new Promise(r=>setTimeout(r,0));
+  async function batch(n,ban,prog){const rs=[];for(let sd=1;sd<=n;sd++){rs.push(runOne(sd,ban));if(prog)prog(sd,n);await tick()}return rs}
+  function summary(rs){const by={fight:[0,0],elite:[0,0],boss:[0,0]},arch={},byA={},ops={},cards={},imps={};
+    for(const r of rs){for(const f of r.fights){by[f.type][1]++;if(f.won)by[f.type][0]++;const ak=f.arch;byA[ak]=byA[ak]||[0,0];byA[ak][1]++;if(f.won)byA[ak][0]++}
+      arch[r.arch]=arch[r.arch]||[0,0];arch[r.arch][1]++;if(r.won)arch[r.arch][0]++;
+      for(const o of r.ops){ops[o]=ops[o]||[0,0];ops[o][1]++;if(r.won)ops[o][0]++}
+      for(const k of new Set(r.deck))if(T.CARDS[k].r!=="start"){cards[k]=cards[k]||[0,0];cards[k][1]++;if(r.won)cards[k][0]++}
+      for(const k of r.imps){imps[k]=imps[k]||[0,0];imps[k][1]++;if(r.won)imps[k][0]++}}
+    return{wins:rs.filter(r=>r.won).length,n:rs.length,by,byA,arch,ops,cards,imps}}
+  return{runOne,batch,summary,evalS,fight:s=>fight(s,{}),setCap:c=>{CAP=c},PAIRS}})();
+(function(){const $=id=>document.getElementById(id);const f=([w,n])=>`${w}/${n}`;
+  $("botBtn").onclick=async()=>{const n=Math.max(1,Math.min(40,+$("botN").value||20));$("botBtn").disabled=true;const prog=(i,m)=>{$("botProg").textContent=`run ${i}/${m}`};
+    try{const rs=await TKR_BOT.batch(n,null,prog);const s=TKR_BOT.summary(rs);let h=`<table class="bot"><tr><th>full runs won</th><td>${s.wins}/${s.n}</td></tr>${Object.entries(s.by).map(([k,v])=>`<tr><th>${k} fights won</th><td>${f(v)}</td></tr>`).join("")}${Object.entries(s.byA).map(([k,v])=>`<tr><th>vs ${k}</th><td>${f(v)}</td></tr>`).join("")}</table>`;
+      h+=`<table class="bot"><tr><th>end archetype</th><th>runs won/total</th></tr>${Object.entries(s.arch).map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join("")}</table>`;
+      h+=`<table class="bot"><tr><th>operative</th><th>runs won/with</th></tr>${Object.entries(s.ops).map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join("")}</table>`;
+      h+=`<table class="bot"><tr><th>card in final deck</th><th>runs won/with</th></tr>${Object.entries(s.cards).sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join("")}</table>`;
+      h+=`<table class="bot"><tr><th>implant</th><th>runs won/with</th></tr>${Object.entries(s.imps).map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join("")}</table>`;
+      if($("botBan").checked){const rows=[];const keys=[...TKR.POOL,...Object.keys(TKR.IMPS)];for(let i=0;i<keys.length;i++){$("botProg").textContent=`ban ${i+1}/${keys.length}`;const r2=await TKR_BOT.batch(n,[keys[i]]);rows.push([keys[i],r2.filter(r=>r.won).length])}
+        h+=`<table class="bot"><tr><th>banned</th><th>runs won (base ${s.wins})</th></tr>${rows.map(([k,w])=>`<tr><td>${k}</td><td>${w}/${n}</td></tr>`).join("")}</table>`}
+      $("botOut").innerHTML=h;window.TKR_BOT.lastSummary=s}finally{$("botBtn").disabled=false;$("botProg").textContent="done"}}})();
+</script>
