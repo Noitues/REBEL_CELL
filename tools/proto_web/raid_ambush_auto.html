@@ -1,0 +1,468 @@
+<title>Rebel Cell Ambush Autobattle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district map on the left (the corp route, forks, ambush spots, your crew), plan / roll controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --gun:#ff9f43;--street:#7ee787;--high:#6cb6ff;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.howto{margin:0 0 10px;padding:6px 10px 6px 26px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:12px;line-height:1.5;max-width:1240px}.howto b{color:var(--gold);font-family:var(--display)}
+.wrap{display:grid;grid-template-columns:minmax(0,600px) minmax(280px,1fr);gap:16px;align-items:start;max-width:1250px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:600px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:78ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}.banner.hack{background:#3b3412;color:var(--gold)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.col{font-size:11px;display:flex;flex-wrap:wrap;gap:4px}.col span{border:1px solid #5a2a34;border-radius:3px;padding:1px 5px;color:#ffb3bb}.col span.dead{opacity:.3;text-decoration:line-through}.col span.thru{border-color:var(--bad);background:#3a1720}.col span.cmd{border-color:var(--gold)}
+.crew{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:142px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:5px 6px}
+.op .nm{font-family:var(--display);font-size:13px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim)}.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.down{opacity:.4}.op.bench .nm{color:var(--dim)}
+.tag{display:inline-block;font-size:9px;border-radius:3px;padding:0 4px;margin-right:3px;border:1px solid}.tag.GUN{color:var(--gun);border-color:var(--gun)}.tag.STREET{color:var(--street);border-color:var(--street)}.tag.HIGH{color:var(--high);border-color:var(--high)}
+.route{display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.fork{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.fork .lab{flex:1 1 240px;min-width:0}.fork .lab b{color:var(--corp);font-family:var(--display)}.fork .lab .d{color:var(--dim);font-size:11px}.fork.past{opacity:.45}
+.fork button.hk{border-color:var(--gold);color:var(--gold)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+.syn{font-size:11px;line-height:1.5}.syn .on{color:var(--fg)}.syn .off{color:var(--dim)}
+.tool.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+</style>
+
+<div class="top"><h1>Ambush Autobattle</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<ol class="howto">
+  <li><b>PLAN.</b> Pick a crew member, then click an ambush spot beside the purple route: <b>R</b> rooftops shoot far, <b>A</b> alleys hit +1, <b>B</b> buildings take 1 less per hit.</li>
+  <li>Click a <b>second spot</b> to draw its dotted fade arrow. When its ammo runs out, or the whole column has driven past its street, it fades there (unseen for a tick) and reloads.</li>
+  <li>Crew whose reach overlaps on a street <b>link up</b>: matching tags combo (colored lines). Drop your traps on the road.</li>
+  <li><b>ROLL</b> (Space): everything fires on its own by the icons shown. Your only live move: <b>HACK</b> a junction as the column nears it, to flip its turn.</li>
+  <li>Break the column's <b>morale</b> (or wipe it out) before it wrecks the <b>Safehouse</b>. The forecast box always shows exactly how the roll ends.</li>
+</ol>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 600 560" role="img" aria-label="District map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Tick <b id="tick"></b></span><span>Safehouse <b id="tgt"></b></span><span>Morale <b id="mor"></b></span><span>Hacks <b id="hk"></b></span><span>Crew <b id="slots"></b></span></div>
+    <div class="note" id="netsum" style="color:var(--gold)"></div>
+    <div class="fc" id="fc"></div>
+    <div class="row" id="ctl"><button class="end" id="rollBtn">ROLL (Space)</button><button id="stepBtn">Step (N)</button>
+      <label>Speed <select id="speed"><option value="600">1×</option><option value="300" selected>2×</option><option value="120">4×</option></select></label>
+      <button id="backBtn">Back to plan (B)</button><button id="undo">Undo (Z)</button></div>
+    <div class="hint" id="hint"></div>
+    <div><div class="note" style="margin-bottom:3px">Your crew (keys 1-7). Icon = who it shoots first; ammo = shots per spot.</div><div class="crew" id="crew"></div></div>
+    <div class="row" id="traps"></div>
+    <div class="route" id="route"></div>
+    <div class="syn fc" id="syn"></div>
+    <details open class="kit"><summary>From your netrun (assets your Takeover fight handed over; toggling restarts)</summary><div id="net"></div></details>
+    <div><div class="note" style="margin-bottom:3px">The column, front first (hp · damage · morale value · breach):</div><div class="col" id="col"></div></div>
+    <details open class="kit"><summary>Campaign kit (your draft grows over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>Rules in full / keys</summary><p class="note">
+    <b>Each tick:</b> (1) the column drives 1 node (a mine goes off under the first unit onto it; a barricade halts it BAR ticks and it holds fire while halted; a Breacher smashes it with no halt). (2) Crew in motion arrive. (3) Crew fire: Hackers first, then Overwatch groups (what they kill does not fire back), then the rest. Each shot spends 1 ammo and hits the unit in reach picked by the crew member's icon (ties: the front one). (4) At the same moment every corp unit on the map fires once at a crew member whose spot reaches it: a Bruiser it can hurt first, else whoever it hurts most (ties: the nearest).<br>
+    <b>Cover:</b> a building takes 1 off every hit (not from Breachers); a rooftop takes 1 off every hit from the street (not from Drones or Marksmen). Armor takes 1 off every hit. An alley adds 1 to every shot from it.<br>
+    <b>Fading:</b> a crew member leaves its spot when its ammo is spent, or when every live unit has driven past the last node it reaches (beside a branch the column did not take: as soon as the column's front passes the fork). It follows its dotted arrow (unseen for FADE tick), arrives with full ammo, and leaves the map after that second spot. With no arrow it slips away at once. Crew who leave are safe; crew at 0 hp are captured.<br>
+    <b>Links:</b> two spots link when their reaches share a road node. Crew on linked spots with the same tag form a group; its size sets the tier (2 = I, 3 = II, 4 = III with the kit). Links are rechecked every tick, so a fade can break or make a combo.<br>
+    <b>Junction hacks:</b> base 1 (+1 from a RELAY). When the column's front is within HACKWIN nodes of a fork (gold ring), the roll pauses and you may flip that fork. The forecast previews both ways.<br>
+    <b>Morale:</b> each kill lowers it by the unit's value (the marked Commander: +CMD). At 0 the column turns back: you win. A unit that reaches the Safehouse hits it for its breach value. Safehouse at 0: you lose.<br>
+    Keys: 1-7 crew, M / K trap tools, Esc clears, X removes the selected crew member, Space ROLL / pause / play, N step, H hack the open junction, B back to plan, Z undo, R restart.</p></details>
+    <details><summary>Spots, crew, corp units</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Design notes</summary><div class="note">
+      <p><b>What it mashes up.</b> The Ambush Route (a column drives through our district; we bleed it and steer it at forks) with an autobattler: you draft a crew, place it, and the fight plays out on its own. The tags and their tier thresholds are borrowed from Teamfight Tactics / Auto Chess traits; placement beside a fixed path is Kingdom Rush; "plan, then watch it resolve" is Bad North / Into the Breach's forecast idea; the target-priority icons are Final Fantasy XII gambits reduced to one icon.</p>
+      <p><b>Why it is cleaner than the base.</b> No cards, no energy, no hand, no pins, no SMOKE / EMP / SCOUT / SLIP / DECOY, no stash. One verb: put a crew member on a spot (and, optionally, draw where it goes next). The whole fight is one roll with a forecast that is the real result; the only live decision is the junction hack, and it is telegraphed.</p>
+      <p><b>The twist.</b> The fade arrow turns a placement into a plan through time: where a crew member opens up, and where it slips to when it runs dry or the column passes. Hacks flip the route live, so the arrows you drew decide whether anyone is waiting on the new street. Combos are about streets, not adjacency: two shooters whose reach overlaps make a crossfire on exactly the nodes they share, which is drawn on the map.</p>
+      <p><b>Growth over a campaign.</b> You draft crew between fights, so the roster outgrows the slots (who stays home is a decision). Duplicates tier tags up, a third tier opens late, slots grow, and items rewrite one crew member's rule (Rail rifle). The netrun hands over gun nests, junction hacks, intel, fewer reinforcements and trap caches, so how you played the Takeover fight shapes the raid.</p></div></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const STEP=44;
+/* street segments: trunks keep both ends, branches drop theirs (shared with the trunks) */
+const SEG={T1:[[8,150],[60,92],[140,80]],A0:[[140,80],[250,62],[365,92]],A1:[[140,80],[160,190],[300,205],[365,92]],
+  T2:[[365,92],[470,110],[505,190]],B0:[[505,190],[425,255],[305,262],[235,322],[255,410],[335,432]],B1:[[505,190],[478,330],[335,432]],
+  T3:[[335,432],[400,492],[478,492]]};
+const NODES={},SEGN={};
+(function(){for(const [k,wp] of Object.entries(SEG)){const L=[0];for(let i=1;i<wp.length;i++)L.push(L[i-1]+Math.hypot(wp[i][0]-wp[i-1][0],wp[i][1]-wp[i-1][1]));
+  const tot=L[L.length-1],n=Math.max(1,Math.round(tot/STEP)),trunk=k[0]==="T";SEGN[k]=[];
+  for(let j=trunk?0:1;j<=(trunk?n:n-1);j++){const d=tot*j/n;let i=1;while(i<L.length-1&&L[i]<d)i++;const t=(d-L[i-1])/Math.max(1e-9,L[i]-L[i-1]);
+    const id=k+"."+j;NODES[id]=[Math.round(wp[i-1][0]+(wp[i][0]-wp[i-1][0])*t),Math.round(wp[i-1][1]+(wp[i][1]-wp[i-1][1])*t)];SEGN[k].push(id)}}})();
+const FORKS=[{name:"A",br:["A0","A1"],lab:["Overpass","Night Market"],desc:["short open road, one far rooftop","long kill zone: alleys, two buildings, a roof"],kz:1},
+  {name:"B",br:["B0","B1"],lab:["Arcade","Boulevard"],desc:["long kill zone: alleys, buildings, a roof","short open road, one far rooftop"],kz:0}];
+const TARGET=[522,492];
+const PTS=[["ROOF",250,18],["ALLEY",118,178],["BLDG",232,148],["ALLEY",232,238],["ROOF",325,160],
+  ["BLDG",420,62],["ALLEY",538,140],["ALLEY",462,282],["BLDG",360,222],["ALLEY",272,300],["BLDG",190,365],["ROOF",345,355],
+  ["ROOF",566,318],["ALLEY",360,528],["BLDG",440,445],["ROOF",262,488],["NEST",440,162]].map(([t,x,y],i)=>({i,t,x,y}));
+const NEST_PT=PTS.findIndex(p=>p.t==="NEST");
+const PT_T={ALLEY:{g:"A",n:"Alley",tx:"Short reach. +1 damage to every shot from here; no cover."},
+  BLDG:{g:"B",n:"Building",tx:"Medium reach. Cover: −1 to every hit you take (Breachers ignore it)."},
+  ROOF:{g:"R",n:"Rooftop",tx:"Long reach. −1 to every hit from the street; Drones and Marksmen hit rooftops in full."},
+  NEST:{g:"N",n:"Gun nest",tx:"Only the netrun's TURRET sits here. Counts as a building."}};
+const PRI={FRONT:["▲","front-most"],WEAK:["▼","weakest (finishes kills)"],BIG:["◆","toughest"],AIR:["✈","Drones and Marksmen first"],HIT:["✦","hardest hitter"],HURT:["✚","most hurt crew"]};
+const TAGS={GUN:{n:"Crossfire",c:"#ff9f43",tx:["","+1 damage to units on a node two or more of the group reach","+2 there instead","+3 there instead"]},
+  STREET:{n:"Hold the block",c:"#7ee787",tx:["","+2 ammo each at its spot (they share a stash)","and every member takes 1 less per hit","and takes 2 less per hit"]},
+  HIGH:{n:"Overwatch",c:"#6cb6ff",tx:["","the group fires first: what it kills does not fire back","and +1 damage","and +2 damage"]}};
+const OPS={
+  SNIPER:{n:"Sniper",l:"S",hp:3,dmg:3,shots:1,ammo:3,pri:"AIR",tags:["GUN","HIGH"],ap:true,tx:"Few, heavy shots that ignore armor."},
+  GUNNER:{n:"Gunner",l:"G",hp:4,dmg:1,shots:2,ammo:8,pri:"WEAK",tags:["GUN","STREET"],tx:"Two shots a tick."},
+  BRUISER:{n:"Bruiser",l:"B",hp:8,dmg:2,shots:1,ammo:4,pri:"FRONT",tags:["STREET"],tx:"Draws fire: units that can hurt it shoot it first."},
+  SAPPER:{n:"Sapper",l:"X",hp:5,dmg:1,shots:1,ammo:4,pri:"BIG",tags:["STREET"],tx:"+SAPH damage to Heavies and Breachers. Traps in its reach deal +SAPM."},
+  HACKER:{n:"Hacker",l:"H",hp:3,dmg:0,shots:2,ammo:8,pri:"HIT",tags:["HIGH"],kit:"hacker",tx:"Does not shoot: each tick jams the two units it picks: they do not fire and take +MARK from every hit that tick. It acts before the shooters."},
+  MEDIC:{n:"Medic",l:"M",hp:4,dmg:0,shots:1,ammo:5,pri:"HURT",tags:["STREET"],kit:"medic",tx:"Does not shoot: each tick heals MEDH hp to the most hurt crew member on a linked spot (or itself)."},
+  NEST:{n:"Gun nest",l:"N",hp:5,dmg:1,shots:1,ammo:8,pri:"FRONT",tags:[],tx:"From your netrun. One belt of 8 shots, never moves, and the column cannot hit it (it is built into the wall)."}};
+const UNITS={
+  TROOPER:{n:"Trooper",l:"T",hp:5,dmg:1,mor:1,br:1,tx:"Rifle. Cannot hurt anyone in cover."},
+  HEAVY:{n:"Heavy",l:"H",hp:10,dmg:2,armor:1,heavy:true,mor:3,br:2,tx:"Armor 1 (every hit −1)."},
+  DRONE:{n:"Drone",l:"D",hp:3,dmg:1,air:true,mor:1,br:1,tx:"Hits rooftops in full."},
+  MARKSMAN:{n:"Marksman",l:"M",hp:5,dmg:2,air:true,mor:2,br:1,tx:"Hits rooftops in full."},
+  BREACHER:{n:"Breacher",l:"B",hp:8,dmg:2,breach:true,heavy:true,mor:2,br:3,tx:"Ignores building cover. Smashes barricades without halting."}};
+const NET=[["turret","TURRET → gun nest","a gun nest on Canal St (N on the map): 8 shots of 1 at the front unit in reach; the column cannot hit it."],
+  ["relay","RELAY → hacked junction","+1 junction hack this raid."],
+  ["node","NODE → intel","marks the column's Commander (★): killing it costs the column CMD more morale."],
+  ["spawner","SPAWNER held → one fewer reinforcement","the rear unit of the column never shows up."],
+  ["cache","CACHE → trap cache","+1 trap."]];
+const KIT=[["hacker","Draft: Hacker","a new crew type (HIGH): jams the hardest hitter in reach every tick instead of shooting."],
+  ["medic","Draft: Medic","a new crew type (STREET): heals the most hurt linked crew member every tick."],
+  ["tier3","Third tag tier","a group of 4 with one tag reaches tier III."],
+  ["slot","Fifth crew slot","field 5 crew instead of 4 (your roster is bigger than your slots, so someone still stays home)."],
+  ["rail","Item: Rail rifle","your first Sniper's shots pierce: each also deals PIERCE to the unit right behind its target."]];
+const BASE={slots:4,traps:2,hacks:1,fade:1,hackWin:3,target:5,morale:13,mine:5,sapMine:2,sapHeavy:2,barTicks:2,cmdBonus:3,medHeal:2,pierce:1,markDmg:1,hpPct:100,dmgPct:100,
+  rRoof:105,rBldg:80,rAlley:60,rNest:85,maxTicks:120,roster:"SNIPER,SNIPER,GUNNER,BRUISER,SAPPER",column:"TROOPER:6,HEAVY:1,DRONE:2,MARKSMAN:2,BREACHER:1",
+  net:{turret:false,relay:false,node:false,spawner:false,cache:false},kit:{hacker:false,medic:false,tier3:false,slot:false,rail:false},synOff:false,noFade:false};
+const FIGHTS={easy:{},medium:{column:"TROOPER:4,HEAVY:2,DRONE:2,MARKSMAN:2,BREACHER:1",morale:12},hard:{column:"TROOPER:4,HEAVY:2,DRONE:3,MARKSMAN:2,BREACHER:2",morale:17}};
+const LEVERS=[["slots","Crew slots","n"],["traps","Traps","n"],["hacks","Junction hacks (base)","n"],["fade","Fade ticks unseen","n"],["hackWin","Hack window (nodes)","n"],["target","Safehouse integrity","n"],["morale","Column morale","n"],
+  ["mine","Mine damage","n"],["sapMine","Sapper trap bonus","n"],["sapHeavy","Sapper vs heavy bonus","n"],["barTicks","Barricade halt ticks","n"],["cmdBonus","Commander morale bonus","n"],["medHeal","Medic heal per tick (kit)","n"],["pierce","Rail rifle pierce damage (kit)","n"],["markDmg","Hacker jam: extra damage taken","n"],["hpPct","Corp unit hp %","n"],["dmgPct","Corp unit damage %","n"],
+  ["rRoof","Rooftop reach (px)","n"],["rBldg","Building reach (px)","n"],["rAlley","Alley reach (px)","n"],["rNest","Gun nest reach (px)","n"],["column","Column TYPE:count","t"],["roster","Base roster (comma list)","t"]];
+let cfg=null,COVER=[],LINK=[];
+function mk(f,over){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(over){if(over.kit)Object.assign(c.kit,over.kit);if(over.net)Object.assign(c.net,over.net)}return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const udmg=k=>Math.max(1,Math.round(UNITS[k].dmg*cfg.dmgPct/100));
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+const tx=t=>t.replace("MARK",cfg.markDmg).replace("MEDH",cfg.medHeal).replace("PIERCE",cfg.pierce).replace("SAPH",cfg.sapHeavy).replace("SAPM",cfg.sapMine).replace("CMD",cfg.cmdBonus).replace("BAR",cfg.barTicks).replace("FADE",cfg.fade).replace("HACKWIN",cfg.hackWin);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function reach(p){return p.t==="ROOF"?cfg.rRoof:p.t==="BLDG"?cfg.rBldg:p.t==="NEST"?cfg.rNest:cfg.rAlley}
+function buildCover(){COVER=PTS.map(p=>{const r=reach(p);const set={};for(const [k,[x,y]] of Object.entries(NODES))if(Math.hypot(x-p.x,y-p.y)<=r)set[k]=true;return set});
+  LINK=PTS.map((_,i)=>PTS.map((_,j)=>i!==j&&Object.keys(COVER[i]).some(k=>COVER[j][k])))}
+function roster(){const r=cfg.roster.split(",").map(x=>x.trim()).filter(x=>OPS[x]&&x!=="NEST");if(cfg.kit.hacker)r.push("HACKER");if(cfg.kit.medic)r.push("MEDIC");return r}
+const slotsMax=()=>cfg.slots+(cfg.kit.slot?1:0);
+const trapsMax=()=>cfg.traps+(cfg.net.cache?1:0);
+/* ---------- engine ---------- */
+function newFight(seed){buildCover();
+  const s={rng:(seed*2654435761)|0,tick:0,phase:"plan",units:[],ops:[],traps:{},forks:[0,0],hacks:cfg.hacks+(cfg.net.relay?1:0),hacked:[false,false],asked:[false,false],hackPlan:null,
+    morale:cfg.morale,target:cfg.target,halt:0,outcome:"",how:"",fx:[],syn:{GUN:0,STREET:0,HIGH:0},dropped:null};
+  const col=[];for(const part of cfg.column.split(",")){const [k,v]=part.split(":");const kk=(k||"").trim();for(let i=0;i<(+v||0);i++)if(UNITS[kk])col.push(kk)}
+  shuffle(s,col);if(cfg.net.spawner&&col.length>1)s.dropped=col.pop();
+  col.forEach((k,i)=>{const hp=Math.max(1,Math.round(UNITS[k].hp*cfg.hpPct/100));s.units.push({id:i+1,k,hp,max:hp,pos:-1-i,alive:true,thru:false,diedAt:null,cmd:false,jam:false})});
+  s.forks=[Math.floor(rnd(s)*2),Math.floor(rnd(s)*2)];
+  if(cfg.net.node){const c=s.units.filter(u=>u.k!=="TROOPER");const pick=c.length?c[Math.floor(rnd(s)*c.length)]:s.units[0];if(pick)pick.cmd=true}
+  let rail=!!cfg.kit.rail;roster().forEach((k,i)=>{const it=rail&&k==="SNIPER"?"rail":"";if(it)rail=false;s.ops.push({id:i+1,k,hp:OPS[k].hp,a:-1,b:-1,at:-1,st:"bench",mv:0,ammo:0,item:it,kills:0,dealt:0,taken:0,usedB:false})});
+  if(cfg.net.turret)s.ops.push({id:s.ops.length+1,k:"NEST",hp:OPS.NEST.hp,a:NEST_PT,b:-1,at:-1,st:"bench",mv:0,ammo:0,item:"",kills:0,dealt:0,taken:0,usedB:false,fixed:true});
+  return s}
+function path(s){return[...SEGN.T1,...SEGN[FORKS[0].br[s.forks[0]]],...SEGN.T2,...SEGN[FORKS[1].br[s.forks[1]]],...SEGN.T3]}
+function forkIdx(s,f){return f===0?SEGN.T1.length-1:SEGN.T1.length+SEGN[FORKS[0].br[s.forks[0]]].length+SEGN.T2.length-1}
+const live=s=>s.units.filter(u=>u.alive&&!u.thru);
+function head(s){let h=-1e9;for(const u of live(s))h=Math.max(h,u.pos);return h}
+const forkOpen=(s,f)=>head(s)<=forkIdx(s,f);
+function hackOpen(s,f){if(s.phase!=="roll"||s.outcome||s.hacked[f]||s.hacks<=0)return false;const h=head(s),fi=forkIdx(s,f);return h>=0&&h>=fi-cfg.hackWin&&h<=fi}
+function hack(s,f){if(!hackOpen(s,f))return false;s.forks[f]=1-s.forks[f];s.hacked[f]=true;s.hacks--;return true}
+/* planning */
+const placed=s=>s.ops.filter(o=>!o.fixed&&o.a>=0);
+function spotUsed(s,pi,except){return pi===NEST_PT||s.ops.some(o=>o.id!==except&&(o.a===pi||o.b===pi))}
+function canPlace(s,oid,pi){if(s.phase!=="plan")return false;const o=s.ops.find(x=>x.id===oid);if(!o||o.fixed||pi<0||pi>=PTS.length||spotUsed(s,pi,oid)||pi===o.b)return false;return o.a>=0||placed(s).length<slotsMax()}
+function place(s,oid,pi){if(!canPlace(s,oid,pi))return false;const o=s.ops.find(x=>x.id===oid);o.a=pi;return true}
+function canArrow(s,oid,pi){if(s.phase!=="plan"||cfg.noFade)return false;const o=s.ops.find(x=>x.id===oid);return !!o&&!o.fixed&&o.a>=0&&pi>=0&&pi<PTS.length&&pi!==o.a&&!spotUsed(s,pi,oid)}
+function arrow(s,oid,pi){if(!canArrow(s,oid,pi))return false;s.ops.find(x=>x.id===oid).b=pi;return true}
+function unplace(s,oid){const o=s.ops.find(x=>x.id===oid);if(s.phase!=="plan"||!o||o.fixed||o.a<0)return false;o.a=-1;o.b=-1;return true}
+function clearArrow(s,oid){const o=s.ops.find(x=>x.id===oid);if(s.phase!=="plan"||!o||o.b<0)return false;o.b=-1;return true}
+const trapCount=s=>Object.keys(s.traps).length;
+function canTrap(s,node,t){return s.phase==="plan"&&!!NODES[node]&&!s.traps[node]&&trapCount(s)<trapsMax()&&(t==="MINE"||t==="BAR")}
+function setTrap(s,node,t){if(!canTrap(s,node,t))return false;s.traps[node]=t;return true}
+function clearTrap(s,node){if(s.phase!=="plan"||!s.traps[node])return false;delete s.traps[node];return true}
+function begin(s){if(s.phase!=="plan")return false;s.phase="roll";for(const o of s.ops){if(o.a>=0){o.st="spot";o.at=o.a;o.ammo=OPS[o.k].ammo}else o.st="bench"}return true}
+/* synergy: crew on linked spots that share a tag form a group; tier by size */
+function synergy(s,list){const res={op:{},lines:[],gunNodes:{}};if(cfg.synOff)return res;const cap=cfg.kit.tier3?3:2;
+  for(const x of list)res.op[x.o.id]={add:0,red:0,ammo:0,first:false,gun:null};
+  for(const t of Object.keys(TAGS)){const m=list.filter(x=>OPS[x.o.k].tags.includes(t));if(m.length<2)continue;
+    const par=m.map((_,i)=>i);const fd=i=>par[i]===i?i:(par[i]=fd(par[i]));const pairs=[];
+    for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++)if(LINK[m[i].at][m[j].at]){par[fd(i)]=fd(j);pairs.push([i,j])}
+    const groups={};m.forEach((x,i)=>{(groups[fd(i)]=groups[fd(i)]||[]).push(x)});
+    for(const g of Object.values(groups)){if(g.length<2)continue;const tier=Math.min(cap,g.length-1);
+      for(const [i,j] of pairs)if(g.includes(m[i]))res.lines.push({t,a:m[i].at,b:m[j].at,tier});
+      if(t==="GUN"){const cnt={};for(const x of g)for(const k of Object.keys(COVER[x.at]))cnt[k]=(cnt[k]||0)+1;const nodes={};for(const k in cnt)if(cnt[k]>=2){nodes[k]=tier;res.gunNodes[k]=Math.max(res.gunNodes[k]||0,tier)}
+        for(const x of g){const b=res.op[x.o.id];b.gun=b.gun||{};for(const k in nodes)b.gun[k]=Math.max(b.gun[k]||0,nodes[k])}}
+      if(t==="STREET")for(const x of g){const b=res.op[x.o.id];b.ammo=2;b.red=Math.max(b.red,tier>=3?2:tier>=2?1:0)}
+      if(t==="HIGH")for(const x of g){const b=res.op[x.o.id];b.first=true;b.add+=tier>=3?2:tier>=2?1:0}
+      res[t]=Math.max(res[t]||0,tier)}}
+  return res}
+function activeList(s){return s.phase==="plan"?s.ops.filter(o=>o.a>=0).map(o=>({o,at:o.a})):s.ops.filter(o=>o.st==="spot").map(o=>({o,at:o.at}))}
+function opDmg(s,o,u,sb,P){const b=OPS[o.k];let d=b.dmg;if(d<=0)return 0;if(PTS[o.at].t==="ALLEY")d+=1;if(o.k==="SAPPER"&&UNITS[u.k].heavy)d+=cfg.sapHeavy;
+  if(sb){d+=sb.add;if(sb.gun&&sb.gun[P[u.pos]])d+=sb.gun[P[u.pos]]}if(u.mark)d+=cfg.markDmg;return Math.max(0,d-(b.ap?0:(UNITS[u.k].armor||0)))}
+function hitDmg(u,o,sb){let d=udmg(u.k);const ty=PTS[o.at].t;if((ty==="BLDG"||ty==="NEST")&&!UNITS[u.k].breach)d-=1;if(ty==="ROOF"&&!UNITS[u.k].air)d-=1;if(sb)d-=sb.red;return Math.max(0,d)}
+function kill(s,u,ev){u.alive=false;u.hp=0;const P=path(s);u.diedAt=u.pos>=0&&u.pos<P.length?P[u.pos]:null;const m=UNITS[u.k].mor+(u.cmd?cfg.cmdBonus:0);s.morale-=m;if(ev)ev.push(["g",`${UNITS[u.k].n} #${u.id}${u.cmd?" (Commander)":""} destroyed: morale −${m}.`])}
+function pickUnit(o,c){const p=OPS[o.k].pri;const f=(a,b)=>b.pos-a.pos||a.id-b.id;
+  if(p==="WEAK")return c.sort((a,b)=>a.hp-b.hp||f(a,b))[0];if(p==="BIG")return c.sort((a,b)=>b.hp-a.hp||f(a,b))[0];
+  if(p==="AIR")return c.sort((a,b)=>(UNITS[b.k].air?1:0)-(UNITS[a.k].air?1:0)||f(a,b))[0];if(p==="HIT")return c.sort((a,b)=>udmg(b.k)-udmg(a.k)||f(a,b))[0];return c.sort(f)[0]}
+function passed(s,o){const P=path(s),C=COVER[o.at];let last=-1;for(let i=0;i<P.length;i++)if(C[P[i]])last=i;
+  if(last>=0)return live(s).every(u=>u.pos>last);
+  for(let f=0;f<FORKS.length;f++){const other=FORKS[f].br[1-s.forks[f]];if(SEGN[other].some(k=>C[k])&&head(s)<=forkIdx(s,f))return false}
+  return true}
+const XYn=k=>NODES[k];
+function tick(s,ev){if(s.outcome||s.phase!=="roll")return;ev=ev||[];s.tick++;s.fx=[];
+  if(s.hackPlan)for(let f=0;f<FORKS.length;f++)if(s.hackPlan[f]&&hackOpen(s,f)){hack(s,f);ev.push(["s",`Junction ${FORKS[f].name} hacked: ${FORKS[f].lab[s.forks[f]]}.`])}
+  let P=path(s);
+  // 1 the column drives
+  let halted=false;if(s.halt>0){s.halt--;halted=true;ev.push(["s","The column is halted at the barricade and holds fire."])}
+  else{const h=head(s),nx=P[h+1];let moved=true;
+    if(nx&&s.traps[nx]==="BAR"){delete s.traps[nx];if(live(s).some(u=>u.k==="BREACHER"))ev.push(["d",`A Breacher smashes the barricade at ${nx}.`]);else{s.halt=cfg.barTicks-1;moved=false;halted=true;ev.push(["s",`Barricade at ${nx}: the column halts ${cfg.barTicks} tick${cfg.barTicks===1?"":"s"} and holds fire.`])}}
+    if(moved)for(const u of live(s).sort((a,b)=>b.pos-a.pos)){u.pos++;
+      if(u.pos>=P.length){u.thru=true;s.target-=UNITS[u.k].br;ev.push(["n",`${UNITS[u.k].n} #${u.id} hits the Safehouse: −${UNITS[u.k].br}.`]);continue}
+      const nd=P[u.pos];if(u.pos>=0&&s.traps[nd]==="MINE"){delete s.traps[nd];const sap=s.ops.some(o=>o.k==="SAPPER"&&o.st==="spot"&&COVER[o.at][nd]);const md=cfg.mine+(sap?cfg.sapMine:0);
+        u.hp-=md;s.fx.push({x1:XYn(nd)[0],y1:XYn(nd)[1],x2:0,y2:0,c:"mine"});ev.push(["s",`Mine at ${nd}: ${UNITS[u.k].n} #${u.id} −${md}.`]);if(u.hp<=0)kill(s,u,ev)}}}
+  if(chk(s))return;
+  // 2 crew in motion arrive
+  for(const o of s.ops)if(o.st==="move"){if(o.mv>0)o.mv--;else{o.st="spot";o.at=o.b;o.ammo=OPS[o.k].ammo;o.bon=false}}
+  // 3 crew fire (Overwatch first), 4 units fire back at the same moment
+  const list=activeList(s);const syn=synergy(s,list);for(const t of Object.keys(TAGS))if(syn[t])s.syn[t]=Math.max(s.syn[t],syn[t]);
+  for(const x of list){const sb=syn.op[x.o.id];if(sb&&sb.ammo&&!x.o.bon&&x.o.ammo<99){x.o.ammo+=sb.ammo;x.o.bon=true}}
+  const shooters=halted?[]:live(s).filter(u=>u.pos>=0);const silenced=new Set();
+  const order=list.map(x=>x.o).sort((a,b)=>(b.k==="HACKER"?1:0)-(a.k==="HACKER"?1:0)||((syn.op[b.id]||{}).first?1:0)-((syn.op[a.id]||{}).first?1:0)||a.id-b.id);
+  for(const o of order){const d=OPS[o.k],sb=syn.op[o.id],first=sb&&sb.first,[ox,oy]=[PTS[o.at].x,PTS[o.at].y];
+    if(o.k==="MEDIC"){if(o.ammo<=0)continue;const c=list.map(x=>x.o).filter(x=>(x===o||LINK[o.at][x.at])&&x.hp>0&&x.hp<OPS[x.k].hp).sort((a,b)=>(OPS[b.k].hp-b.hp)-(OPS[a.k].hp-a.hp)||a.id-b.id)[0];
+      if(c){c.hp=Math.min(OPS[c.k].hp,c.hp+cfg.medHeal);o.ammo--;s.fx.push({x1:ox,y1:oy,x2:PTS[c.at].x,y2:PTS[c.at].y,c:"heal"})}continue}
+    for(let k=0;k<d.shots&&o.ammo>0;k++){const cands=live(s).filter(u=>u.pos>=0&&COVER[o.at][P[u.pos]]&&(o.k==="HACKER"?!u.jam:opDmg(s,o,u,sb,P)>0));if(!cands.length)break;
+      const u=pickUnit(o,cands);const [ux,uy]=XYn(P[u.pos]);if(o.ammo<99)o.ammo--;
+      if(o.k==="HACKER"){u.jam=true;u.mark=true;s.fx.push({x1:ox,y1:oy,x2:ux,y2:uy,c:"jam"});continue}
+      const hitU=t=>{const dm=opDmg(s,o,t,sb,P);t.hp-=dm;o.dealt+=dm;if(t.hp<=0){kill(s,t,ev);o.kills++;if(first)silenced.add(t.id)}};
+      hitU(u);s.fx.push({x1:ox,y1:oy,x2:ux,y2:uy,c:"us"});
+      if(o.item==="rail"){const bh=live(s).filter(x=>x.pos>=0&&x.pos<u.pos).sort((a,b)=>b.pos-a.pos)[0];if(bh){{const dm=Math.min(cfg.pierce,Math.max(0,bh.hp));bh.hp-=cfg.pierce;o.dealt+=dm;if(bh.hp<=0){kill(s,bh,ev);o.kills++;if(first)silenced.add(bh.id)}}const [bx,by]=XYn(P[bh.pos]);s.fx.push({x1:ux,y1:uy,x2:bx,y2:by,c:"us"})}}}}
+  for(const u of shooters){if(u.jam||silenced.has(u.id))continue;const nd=P[u.pos];const [ux,uy]=XYn(nd);
+    const vis=list.filter(x=>x.o.hp>0&&!x.o.fixed&&COVER[x.at][nd]).map(x=>({o:x.o,d:hitDmg(u,x.o,syn.op[x.o.id]),r:Math.hypot(PTS[x.at].x-ux,PTS[x.at].y-uy)})).filter(x=>x.d>0)
+      .sort((a,b)=>(b.o.k==="BRUISER"?1:0)-(a.o.k==="BRUISER"?1:0)||b.d-a.d||a.r-b.r||a.o.id-b.o.id);if(!vis.length)continue;
+    const {o,d}=vis[0];o.hp-=d;o.taken+=d;s.fx.push({x1:ux,y1:uy,x2:PTS[o.at].x,y2:PTS[o.at].y,c:"corp"});if(o.hp<=0){o.hp=0;o.st="down";ev.push(["n",`${OPS[o.k].n} is captured.`])}}
+  for(const u of s.units){u.jam=false;u.mark=false}
+  // 5 crew that ran dry or whose street is behind the column fade along their arrow (or slip away)
+  for(const o of s.ops){if(o.st!=="spot"||o.fixed)continue;if(o.ammo>0&&!passed(s,o))continue;
+    if(o.b>=0&&!o.usedB){o.usedB=true;o.st="move";o.mv=cfg.fade;ev.push(["d",`${OPS[o.k].n} fades to ${PT_T[PTS[o.b].t].n.toLowerCase()} ${o.b}.`])}else{o.st="out";ev.push(["d",`${OPS[o.k].n} slips away.`])}o.at=o.st==="move"?o.at:-1}
+  chk(s)}
+function chk(s){if(s.outcome)return true;if(s.target<=0){s.outcome="lost";s.how="The Safehouse is wrecked.";s.phase="done";return true}
+  if(s.morale<=0){s.outcome="won";s.how="The column's morale breaks and it turns back.";s.phase="done";return true}
+  if(!live(s).length){const t=s.units.filter(u=>u.thru).length;s.outcome="won";s.how=t?`${t} got through; the Safehouse holds.`:"The column is destroyed.";s.phase="done";return true}return false}
+function rollOut(s){if(s.phase==="plan")begin(s);let n=0;while(!s.outcome&&n++<cfg.maxTicks)tick(s,null);if(!s.outcome){s.outcome="lost";s.how="Time out.";s.phase="done"}return s}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=null,hover=null,hoverPt=-1,log=[],timer=null,planSnap=null;
+const opOf=id=>S.ops.find(o=>o.id===id);
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function stop(){if(timer){clearTimeout(timer);timer=null}}
+function start(){stop();S=newFight(+$("seed").value||1);undo=[];planSnap=null;const fo=S.ops.find(o=>!o.fixed);sel=fo?{kind:"op",id:fo.id}:null;hover=null;hoverPt=-1;
+  log=[`Fight start. The column will turn ${FORKS[0].lab[S.forks[0]]} at junction A and ${FORKS[1].lab[S.forks[1]]} at junction B.`+(S.dropped?` (${UNITS[S.dropped].n} never arrives: SPAWNER held.)`:"")];render()}
+function applyHover(t){return hover?applyIt(t,hover):false}
+function applyIt(t,h){if(h.kind==="place")return place(t,h.id,h.pt);if(h.kind==="arrow")return arrow(t,h.id,h.pt);if(h.kind==="trap")return setTrap(t,h.node,h.t);
+  if(h.kind==="unplace")return unplace(t,h.id);if(h.kind==="clrArrow")return clearArrow(t,h.id);if(h.kind==="clrTrap")return clearTrap(t,h.node);if(h.kind==="hack")return hack(t,h.f);return false}
+function view(){let st=S;if(hover){const t=clone(S);if(applyHover(t))st=t}const f=st.outcome?null:rollOut(clone(st));return{st,f}}
+const nm=u=>`${UNITS[u.k].n} #${u.id}`;
+function summary(st,f){if(!f)return"";const L=[];const kills=f.units.filter(u=>!u.alive&&st.units.find(x=>x.id===u.id).alive);const thru=f.units.filter(u=>u.thru&&!st.units.find(x=>x.id===u.id).thru);
+  const what=st.phase==="plan"?"ROLL forecast":"Rest of the roll";
+  L.push([f.outcome==="won"?"g":"n",`<b>${what}${st!==S?" (with this change)":""}: ${f.outcome==="won"?"WIN":"LOSS"}</b> on tick ${f.tick}. ${f.how}`]);
+  L.push(["s",`Morale ${Math.max(0,st.morale)} → ${Math.max(0,f.morale)} · kills ${kills.length}${kills.length?" ("+kills.map(u=>UNITS[u.k].l).join("")+")":""} · Safehouse ${Math.max(0,st.target)} → ${Math.max(0,f.target)}${thru.length?` <span class="n">(through: ${thru.map(nm).join(", ")})</span>`:""}`]);
+  const crew=f.ops.filter(o=>st.ops.find(x=>x.id===o.id).st!=="bench"||st.phase==="plan"&&o.a>=0).filter(o=>o.a>=0);
+  if(crew.length)L.push(["d","Crew: "+crew.map(o=>`${OPS[o.k].n} ${o.st==="down"?'<span class="n">captured</span>':`${o.hp}/${OPS[o.k].hp} hp`} ${o.kills}k`).join(" · ")]);
+  else L.push(["d","No crew placed yet."]);
+  if(st.phase==="plan"){const sy=Object.keys(TAGS).filter(t=>f.syn[t]).map(t=>`${TAGS[t].n} ${"I".repeat(f.syn[t])}`);L.push(["d",sy.length?"Combos during the roll: "+sy.join(", "):"No combos yet: link crew that share a tag."])}
+  return L.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>")}
+function hackPreview(st,f){const t=clone(st);if(t.phase==="plan"){t.hackPlan={};t.hackPlan[f]=true;t.hacks=Math.max(1,t.hacks)}else{if(!hack(t,f))return null}return rollOut(t)}
+function opPos(o){return o.st==="spot"?o.at:(o.st==="bench"&&o.a>=0)?o.a:-1}
+function render(){const v=view();const st=v.st,f=v.f;const P=path(st);let o="";const rolling=st.phase!=="plan";
+  o+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#36d6c3"/></marker></defs>`;
+  for(let x=0;x<600;x+=46)for(let y=0;y<560;y+=46)o+=`<rect x="${x+3}" y="${y+3}" width="40" height="40" rx="3" fill="#10161e"/>`;
+  const pl=a=>a.map(k=>XYn(k).join(",")).join(" ");
+  const segPts=k=>{const w=SEG[k];return w.map(p=>p.join(",")).join(" ")};
+  FORKS.forEach(fk=>{o+=`<polyline points="${segPts(fk.br[fk.kz])}" fill="none" stroke="#3a1a24" stroke-width="30" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round"/>`});
+  for(const k of Object.keys(SEG))o+=`<polyline points="${segPts(k)}" fill="none" stroke="#1d2631" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`;
+  o+=`<polyline points="${pl(SEGN.T3.slice(-1))} ${TARGET[0]-30},${TARGET[1]}" stroke="#1d2631" stroke-width="16"/>`;
+  o+=`<polyline points="${pl(P)} ${TARGET[0]-30},${TARGET[1]}" fill="none" stroke="#c792ea" stroke-opacity=".6" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  // place names
+  for(const [t,x,y] of [["RING RD",34,174],["CANAL ST",452,92],["DOCK RD",402,520]])o+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Oxanium" font-size="10" fill="#566476" letter-spacing=".08em" pointer-events="none">${t}</text>`;
+  const LP=[[[178,48],[205,226]],[[392,278],[530,262]]];
+  FORKS.forEach((fk,fi)=>{for(let b=0;b<2;b++){const on=st.forks[fi]===b;const [x,y]=LP[fi][b];const nf=forkOpen(st,fi);
+    o+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Oxanium" font-size="11" font-weight="${on?700:500}" fill="${on?(nf?"#c792ea":"#8a6aa0"):"#5f5670"}" pointer-events="none">${fk.lab[b].toUpperCase()}${b===fk.kz?" · kill zone":""}${on?" ◄":""}</text>`}});
+  // junction telegraphs and hack rings
+  FORKS.forEach((fk,fi)=>{const nd=P[forkIdx(st,fi)];const [x,y]=XYn(nd);const open=hackOpen(S,fi)&&st===S||hackOpen(st,fi);
+    o+=`<g ${open?`data-hack="${fi}" style="cursor:pointer"`:'pointer-events="none"'}><circle cx="${x}" cy="${y}" r="${open?17:12}" fill="${open?"#3b3412":"none"}" fill-opacity=".6" stroke="${open?"#ffe066":st.hacked[fi]?"#ffe066":"#6a5a80"}" stroke-width="${open?2.5:1.2}" stroke-dasharray="${open?"":"3 3"}"/>
+      <text x="${x}" y="${y-20}" text-anchor="middle" font-family="Oxanium" font-size="10" fill="${open?"#ffe066":"#8a7aa0"}">${open?"HACK (H)":`JCT ${fk.name}${st.hacked[fi]?" hacked":""}`}</text></g>`});
+  // reach of the hovered spot / selected crew member
+  const so=sel&&sel.kind==="op"?st.ops.find(x=>x.id===sel.id):null;
+  const showPt=hoverPt>=0?hoverPt:(so?opPos(so):-1);
+  if(showPt>=0){const p=PTS[showPt];o+=`<circle cx="${p.x}" cy="${p.y}" r="${reach(p)}" fill="#ffe066" fill-opacity=".04" stroke="#ffe066" stroke-opacity=".35" stroke-dasharray="4 4" pointer-events="none"/>`;
+    for(const k of Object.keys(COVER[showPt])){const [x,y]=XYn(k);o+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ffe066" stroke-opacity=".7" pointer-events="none"/>`}}
+  // synergy
+  const syn=synergy(st,activeList(st));
+  for(const k in syn.gunNodes){const [x,y]=XYn(k);o+=`<circle cx="${x}" cy="${y}" r="7" fill="#ff9f43" fill-opacity=".25" stroke="#ff9f43" stroke-opacity=".8" pointer-events="none"/>`}
+  const off={GUN:-3,STREET:0,HIGH:3};
+  for(const ln of syn.lines){const a=PTS[ln.a],b=PTS[ln.b],c=TAGS[ln.t].c,d=off[ln.t];o+=`<line x1="${a.x+d}" y1="${a.y+d}" x2="${b.x+d}" y2="${b.y+d}" stroke="${c}" stroke-width="${1.5+ln.tier}" stroke-opacity=".55" pointer-events="none"/>`;
+    o+=`<text x="${(a.x+b.x)/2+d}" y="${(a.y+b.y)/2+d-3}" text-anchor="middle" font-size="9" font-weight="600" fill="${c}" pointer-events="none">${ln.t} ${"I".repeat(ln.tier)}</text>`}
+  // route nodes and traps
+  const tool=sel&&sel.kind==="trap"?sel.t:"";
+  for(const [k,[x,y]] of Object.entries(NODES)){const on=P.includes(k);const lit=!rolling&&tool&&(canTrap(S,k,tool)||S.traps[k]);
+    o+=`<circle data-node="${k}" cx="${x}" cy="${y}" r="${lit?8:4.5}" fill="${on?"#3b2d4a":"#232c37"}" stroke="${lit?"#ffe066":"none"}" stroke-width="2" style="cursor:${lit?"pointer":"default"}"><title>${k}${on?" (on the route)":""}</title></circle>`;
+    if(st.traps[k]==="MINE")o+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="16" fill="#ffe066" pointer-events="none">✱</text>`;
+    if(st.traps[k]==="BAR")o+=`<rect x="${x-11}" y="${y-4}" width="22" height="8" fill="#ffb547" pointer-events="none"/>`}
+  // safehouse and entry
+  o+=`<rect x="${TARGET[0]-30}" y="${TARGET[1]-26}" width="98" height="52" rx="5" fill="#123c39" stroke="#36d6c3" stroke-width="2"/><text x="${TARGET[0]+19}" y="${TARGET[1]-7}" text-anchor="middle" font-family="Oxanium" font-size="12" fill="#36d6c3">SAFEHOUSE</text><text x="${TARGET[0]+19}" y="${TARGET[1]+17}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="20" fill="${st.target<=cfg.target/3?"#ff5d6c":"#d9e2ec"}">${Math.max(0,st.target)}</text>`;
+  const wait=live(st).filter(u=>u.pos<0).length;o+=`<text x="4" y="196" font-size="10" fill="#7d8b9c">EDGE${wait?" +"+wait:""}</text>`;
+  // spots
+  const selOp=so&&!rolling?S.ops.find(x=>x.id===so.id):null;
+  for(const p of PTS){if(p.t==="NEST"&&!cfg.net.turret)continue;const lit=!rolling&&selOp&&(canPlace(S,selOp.id,p.i)&&selOp.a<0||canArrow(S,selOp.id,p.i));const sc=lit?"#ffe066":"#3e4c5e";const sw=lit?2.2:1.2;
+    if(p.t==="ROOF")o+=`<rect data-pt="${p.i}" x="${p.x-15}" y="${p.y-15}" width="30" height="30" fill="#151d27" stroke="${sc}" stroke-width="${sw}" stroke-dasharray="4 2"/>`;
+    else if(p.t==="BLDG"||p.t==="NEST")o+=`<rect data-pt="${p.i}" x="${p.x-17}" y="${p.y-13}" width="34" height="26" rx="2" fill="#1c2633" stroke="${sc}" stroke-width="${sw}"/>`;
+    else o+=`<polygon data-pt="${p.i}" points="${p.x},${p.y-15} ${p.x+15},${p.y} ${p.x},${p.y+15} ${p.x-15},${p.y}" fill="#151d27" stroke="${sc}" stroke-width="${sw}"/>`;
+    o+=`<text x="${p.x+(p.t==="ALLEY"?0:-12)}" y="${p.y+(p.t==="ALLEY"?4:-5)}" ${p.t==="ALLEY"?'text-anchor="middle"':""} font-size="8" fill="#6a7a8c" pointer-events="none">${PT_T[p.t].g}${p.i}</text>`}
+  // fade arrows (planned, or still to come)
+  for(const op of st.ops){if(op.b<0||op.a<0||op.st==="down"||op.st==="out"||op.usedB&&op.st!=="move")continue;const a=PTS[op.a],b=PTS[op.b];const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;
+    o+=`<line x1="${a.x+dx/L*14}" y1="${a.y+dy/L*14}" x2="${b.x-dx/L*16}" y2="${b.y-dy/L*16}" stroke="#36d6c3" stroke-opacity="${op.st==="move"?.9:.6}" stroke-width="1.6" stroke-dasharray="3 4" marker-end="url(#ah)" pointer-events="none"/>`;
+    if(op.st!=="move"&&op.st!=="spot"||op.st==="spot"&&op.at===op.a)o+=`<circle cx="${b.x}" cy="${b.y}" r="11" fill="none" stroke="#36d6c3" stroke-opacity=".5" stroke-dasharray="2 3" pointer-events="none"/><text x="${b.x}" y="${b.y+4}" text-anchor="middle" font-family="Oxanium" font-size="11" fill="#36d6c3" fill-opacity=".55" pointer-events="none">${OPS[op.k].l}</text>`}
+  // crew
+  for(const op of st.ops){const pi=st.phase==="plan"?op.a:op.st==="spot"?op.at:-1;
+    if(op.st==="move"){const a=PTS[op.a],b=PTS[op.b];o+=`<circle cx="${(a.x+b.x)/2}" cy="${(a.y+b.y)/2}" r="8" fill="none" stroke="#36d6c3" stroke-dasharray="2 2" pointer-events="none"/><text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+4}" text-anchor="middle" font-size="10" fill="#36d6c3" pointer-events="none">${OPS[op.k].l}</text>`;continue}
+    if(pi<0)continue;const p=PTS[pi];const fo=f?f.ops.find(x=>x.id===op.id):null;const isSel=sel&&sel.kind==="op"&&op.id===sel.id;
+    o+=`<circle data-op="${op.id}" cx="${p.x}" cy="${p.y}" r="12" fill="#123c39" stroke="${isSel?"#ffe066":"#36d6c3"}" stroke-width="${isSel?2.5:1.5}" style="cursor:pointer"/>`;
+    o+=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#36d6c3" pointer-events="none">${OPS[op.k].l}</text>`;
+    o+=`<text x="${p.x+9}" y="${p.y-8}" font-size="10" fill="#ffe066" pointer-events="none">${PRI[OPS[op.k].pri][0]}</text>`;
+    const am=st.phase==="plan"?OPS[op.k].ammo+((syn.op[op.id]||{}).ammo||0):op.ammo;if(OPS[op.k].ammo<99)for(let i=0;i<Math.min(am,8);i++)o+=`<rect x="${p.x-12+i*3.2}" y="${p.y+14}" width="2.2" height="4" fill="#ffe066" pointer-events="none"/>`;
+    const hurt=fo&&(fo.hp<op.hp||fo.st==="down");const hc=hurt?"#ff8f9a":"#d9e2ec";o+=`<text x="${p.x+14}" y="${p.y+5}" font-size="10" font-weight="600" fill="${hc}" pointer-events="none">${op.hp}${hurt?"→"+(fo.st==="down"?"✕":fo.hp):""}</text>`}
+  // units
+  for(const u of st.units){if(!u.alive||u.thru||u.pos<0)continue;const [x,y]=XYn(P[u.pos]);
+    o+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="#3a1720" stroke="${u.cmd?"#ffe066":"#ff5d6c"}" stroke-width="${u.cmd?2.5:1.5}" pointer-events="none"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#ff8f9a" pointer-events="none">${UNITS[u.k].l}</text><text x="${x}" y="${y-14}" text-anchor="middle" font-size="10" font-weight="600" fill="#d9e2ec" pointer-events="none">${u.hp}${u.cmd?"★":""}</text>`}
+  // shots of the last tick
+  for(const z of st.fx){if(z.c==="mine"){o+=`<circle cx="${z.x1}" cy="${z.y1}" r="16" fill="#ffe066" fill-opacity=".35" pointer-events="none"/>`;continue}
+    const c=z.c==="us"?"#36d6c3":z.c==="corp"?"#ff5d6c":z.c==="jam"?"#6cb6ff":"#7ee787";o+=`<line x1="${z.x1}" y1="${z.y1}" x2="${z.x2}" y2="${z.y2}" stroke="${c}" stroke-width="${z.c==="corp"?1.4:2}" stroke-opacity=".85" ${z.c==="jam"||z.c==="heal"?'stroke-dasharray="2 2"':""} pointer-events="none"/>`}
+  // forecast: where each unit dies (green ✕) or gets through
+  if(f){for(const u of f.units){const a=st.units.find(x=>x.id===u.id);if(!a.alive||a.thru)continue;if(!u.alive&&u.diedAt){const [x,y]=XYn(u.diedAt);o+=`<text x="${x+7}" y="${y+16}" text-anchor="middle" font-size="13" font-weight="700" fill="#7ee787" opacity=".8" pointer-events="none">✕</text>`}}}
+  $("map").innerHTML=o;
+  $("tick").textContent=st.tick;$("tgt").textContent=Math.max(0,st.target)+"/"+cfg.target;$("mor").textContent=Math.max(0,st.morale);$("hk").textContent=st.hacks;$("slots").textContent=placed(st).length+"/"+slotsMax();
+  $("fc").innerHTML=S.outcome?"":summary(st,f);
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Ambush holds":"The column gets through"}: ${S.how} Tick ${S.tick}, Safehouse ${Math.max(0,S.target)}/${cfg.target}, ${S.ops.filter(o=>o.st==="down"&&!o.fixed).length} crew captured. B back to plan, R restart.</div>`
+    :FORKS.some((_,fi)=>hackOpen(S,fi))&&!timer?`<div class="banner hack">Junction ${FORKS[FORKS.findIndex((_,fi)=>hackOpen(S,fi))].name} ahead: HACK it (H) or play on (Space).</div>`:"";
+  renderRoute(st);renderCrew();renderSyn(syn);
+  const tb=$("traps");tb.innerHTML="";tb.append(el("span","note",`Traps ${trapCount(S)}/${trapsMax()}:`));
+  for(const [t,n,d] of [["MINE","Mine (M)",`first unit onto it takes ${cfg.mine} (+${cfg.sapMine} if the Sapper reaches it)`],["BAR","Barricade (K)",`the column halts ${cfg.barTicks} ticks there and holds fire (a Breacher smashes it)`]]){const b=el("button","tool"+(tool===t?" sel":""),n);b.title=d;b.disabled=rolling;b.onclick=()=>{sel=tool===t?null:{kind:"trap",t};hover=null;render()};tb.append(b)}
+  const hint=S.outcome?"":S.phase==="roll"?(timer?"Rolling… Space pauses.":"Paused. Space plays on, N steps one tick."):
+    tool?`Click a road node for a ${tool==="MINE"?"mine":"barricade"} (click a trap to remove it).`:
+    so&&!so.fixed?(so.a<0?(placed(S).length<slotsMax()?`${OPS[so.k].n}: click a gold spot to place.`:`All ${slotsMax()} slots are full: remove someone first (X).`):`${OPS[so.k].n}: click a gold spot to draw its fade arrow (its own spot removes it, its arrow spot clears the arrow).`):"Pick a crew member (1-7) or a trap.";
+  $("hint").textContent=hint;
+  $("rollBtn").textContent=S.phase==="plan"?"ROLL (Space)":timer?"Pause (Space)":"Play (Space)";$("rollBtn").disabled=!!S.outcome;$("stepBtn").disabled=!!S.outcome;
+  $("backBtn").disabled=S.phase==="plan";$("undo").disabled=!undo.length||!!timer;
+  const cb=$("col");cb.innerHTML="";for(const u of [...st.units].sort((a,b)=>b.pos-a.pos||a.id-b.id)){const d=UNITS[u.k];const sp=el("span",(!u.alive?"dead":u.thru?"thru":"")+(u.cmd?" cmd":""),`${d.l} ${d.n}${u.cmd?"★":""} ${u.alive?u.hp:0}·${udmg(u.k)}·${d.mor+(u.cmd?cfg.cmdBonus:0)}·${d.br}`);sp.title=d.tx;cb.append(sp)}
+  if(S.dropped){const sp=el("span","dead",`${UNITS[S.dropped].n} (SPAWNER held)`);cb.append(sp)}
+  const ns=NET.filter(([k])=>cfg.net[k]).map(([,n])=>n.split(" → ")[1]);$("netsum").textContent=ns.length?"From your netrun: "+ns.join(", ")+".":"From your netrun: nothing this raid (toggle assets below).";
+  $("log").textContent=log.join("\n")}
+function renderCrew(){const b=$("crew");b.innerHTML="";S.ops.forEach((op,i)=>{if(op.fixed)return;const d=OPS[op.k];const bt=el("button","op"+(sel&&sel.kind==="op"&&sel.id===op.id?" sel":"")+(op.st==="down"?" down":"")+(op.a<0?" bench":""));
+  const status=S.phase==="plan"?(op.a<0?"home":`${PT_T[PTS[op.a].t].n.toLowerCase()} ${op.a}${op.b>=0?" → "+op.b:""}`):{spot:`at ${op.at} · ammo ${op.ammo}`,move:"fading",out:"slipped away",down:"CAPTURED",bench:"home"}[op.st];
+  bt.innerHTML=`<span class="nm">${i+1}. ${d.l} ${d.n}${op.item?" ⚡":""} <span style="color:var(--gold)">${PRI[d.pri][0]}</span></span><span>${d.tags.map(t=>`<span class="tag ${t}">${t}</span>`).join("")}</span><span class="tx">hp ${op.hp}/${d.hp} · ${d.dmg?`dmg ${d.dmg}${d.shots>1?"×"+d.shots:""}`:d.k==="HACKER"?"jams":"heals"} · ammo ${d.ammo}</span><span class="tx">${status}</span>`;
+  bt.title=`${tx(d.tx)} Shoots: ${PRI[d.pri][1]}.${op.item==="rail"?" Rail rifle: each shot also deals ${cfg.pierce} to the unit right behind its target.":""}`;
+  bt.onclick=()=>{sel={kind:"op",id:op.id};hover=null;render()};b.append(bt)})}
+function renderSyn(syn){const L=[];for(const [t,d] of Object.entries(TAGS)){const tier=syn[t]||0;const cap=cfg.kit.tier3?3:2;
+  L.push(`<span class="${tier?"on":"off"}"><span class="tag ${t}">${t}</span><b>${d.n}</b> ${tier?"I".repeat(tier)+" active":"off"}: ${[1,2,3].slice(0,cap).map(k=>`<span style="${tier===k?"color:"+d.c:""}">${k+1}: ${d.tx[k]}</span>`).join(" · ")}</span>`)}
+  $("syn").innerHTML=(cfg.synOff?'<span class="n">Combos are off (lever).</span><br>':"")+L.join("<br>")}
+function renderRoute(st){const b=$("route");b.innerHTML="";
+  FORKS.forEach((fk,fi)=>{const r=el("div","fork"+(forkOpen(st,fi)?"":" past"));const br=st.forks[fi];const lab=el("span","lab");
+    const pv=forkOpen(st,fi)&&!st.hacked[fi]&&!st.outcome?hackPreview(st,fi):null;
+    lab.innerHTML=`<b>Junction ${fk.name} → ${fk.lab[br]}</b>${st.hacked[fi]?" (hacked)":""} <span class="d">${fk.desc[br]}. Other way: ${fk.lab[1-br]}, ${fk.desc[1-br]}.${pv?` If hacked: ${pv.outcome==="won"?"win":"loss"}, Safehouse ${Math.max(0,pv.target)}, morale left ${Math.max(0,pv.morale)}.`:""}</span>`;r.append(lab);
+    if(S.phase==="roll"&&forkOpen(S,fi)&&!S.hacked[fi]){const it={kind:"hack",f:fi};const x=el("button","hk",hackOpen(S,fi)?"HACK (H)":"hack: not in range");x.disabled=!hackOpen(S,fi);
+      x.onclick=()=>doHack(fi);x.onmouseenter=()=>{if(!timer){hover=it;render()}};x.onmouseleave=()=>{if(hover&&hover.kind==="hack"){hover=null;render()}};r.append(x)}
+    b.append(r)})}
+function doHack(fi){if(!hackOpen(S,fi))return;stop();hover=null;act(()=>{const ok=hack(S,fi);if(ok)log.unshift(`T${S.tick}: junction ${FORKS[fi].name} hacked → ${FORKS[fi].lab[S.forks[fi]]}.`);return ok})}
+function intentAt(tg){if(!tg||S.phase!=="plan")return null;
+  if(tg.node){const t=sel&&sel.kind==="trap"?sel.t:"";if(!t)return null;if(S.traps[tg.node])return{kind:"clrTrap",node:tg.node};return canTrap(S,tg.node,t)?{kind:"trap",node:tg.node,t}:null}
+  if(tg.pt!=null){const o=sel&&sel.kind==="op"?opOf(sel.id):null;if(!o||o.fixed)return null;
+    if(o.a<0)return canPlace(S,o.id,tg.pt)?{kind:"place",id:o.id,pt:tg.pt}:null;if(tg.pt===o.a)return{kind:"unplace",id:o.id};if(tg.pt===o.b)return{kind:"clrArrow",id:o.id};
+    return canArrow(S,o.id,tg.pt)?{kind:"arrow",id:o.id,pt:tg.pt}:null}return null}
+function targetOf(e){const n=e.target.closest("[data-node],[data-pt],[data-op],[data-hack]");if(!n)return null;const d=n.dataset;
+  if(d.hack!=null)return{hack:+d.hack};if(d.node)return{node:d.node};if(d.op){const o=opOf(+d.op);return{op:+d.op,pt:S.phase==="plan"?o.a:o.at}}return{pt:+d.pt}}
+function doIntent(it){if(!it)return;hover=null;act(()=>{const ok=applyIt(S,it);if(ok)log.unshift(`Plan: ${it.kind} ${it.id?OPS[opOf(it.id).k].n:""}${it.pt!=null?" @"+it.pt:""}${it.node?" @"+it.node:""}`);return ok})}
+$("map").addEventListener("click",e=>{if(S.outcome)return;const tg=targetOf(e);if(!tg)return;if(tg.hack!=null){doHack(tg.hack);return}
+  if(S.phase!=="plan")return;
+  if(tg.op!=null){if(opOf(tg.op).fixed)return;if(sel&&sel.kind==="op"&&sel.id===tg.op){doIntent({kind:"unplace",id:tg.op});return}sel={kind:"op",id:tg.op};hover=null;render();return}
+  doIntent(intentAt(tg))});
+$("map").addEventListener("contextmenu",e=>{const tg=targetOf(e);if(!tg||S.phase!=="plan")return;e.preventDefault();if(tg.op!=null)doIntent({kind:"unplace",id:tg.op})});
+$("map").addEventListener("mousemove",e=>{if(timer)return;const tg=targetOf(e);const hp=tg&&tg.pt!=null&&tg.pt>=0?tg.pt:-1;let it=tg&&tg.op==null?intentAt(tg):null;if(tg&&tg.hack!=null)it={kind:"hack",f:tg.hack};
+  if(JSON.stringify(it)!==JSON.stringify(hover)||hp!==hoverPt){hover=it;hoverPt=hp;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover||hoverPt>=0){hover=null;hoverPt=-1;render()}});
+function stepOnce(){if(S.outcome)return false;if(S.phase==="plan"){planSnap=clone(S);begin(S);undo=[];log.unshift("ROLL.")}
+  for(let fi=0;fi<FORKS.length;fi++)if(hackOpen(S,fi)&&!S.asked[fi]){S.asked[fi]=true;stop();log.unshift(`T${S.tick}: junction ${FORKS[fi].name} in hack range.`);render();return false}
+  const ev=[];tick(S,ev);log.unshift(...ev.map(([,t])=>`T${S.tick}: ${t}`).reverse());return true}
+function play(){stop();const go=()=>{if(!stepOnce()||S.outcome){timer=null;render();return}timer=setTimeout(go,+$("speed").value);render()};timer=setTimeout(go,0);render()}
+$("rollBtn").onclick=()=>{if(S.outcome)return;if(timer){stop();render()}else{hover=null;sel=sel&&sel.kind==="trap"?null:sel;play()}};
+$("stepBtn").onclick=()=>{stop();hover=null;stepOnce();render()};
+$("backBtn").onclick=()=>{if(!planSnap)return;stop();S=clone(planSnap);planSnap=null;undo=[];hover=null;log.unshift("Back to plan.");render()};
+$("undo").onclick=()=>{if(undo.length&&!timer){S=undo.pop();hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;
+$("fight").onchange=()=>{const k=cfg.kit,n=cfg.net;cfg=mk($("fight").value,{kit:k,net:n});legend();buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="160px";lb.append(i);b.append(lb)}
+  const lb=el("label","");lb.append(document.createTextNode("Combos off"));const i=el("input");i.type="checkbox";i.checked=cfg.synOff;i.id="lv_synOff";lb.append(i);b.append(lb)}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.synOff=$("lv_synOff").checked;legend();start()};
+function toggles(id,list,obj){const b=$(id);b.innerHTML="";for(const [k,n,t] of list){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!obj()[k];i.onchange=()=>{obj()[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${tx(t)}`;lb.append(sp);b.append(lb)}}
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(PT_T)){b.append(el("b","",t.g+" "+t.n));b.append(el("span","",t.tx+` Reach ${reach({t:k})} px.`))}
+  for(const [k,t] of Object.entries(PRI)){b.append(el("b","",t[0]));b.append(el("span","","shoots "+t[1]))}
+  for(const [k,t] of Object.entries(OPS)){b.append(el("b","",t.l+" "+t.n));b.append(el("span","",`hp ${t.hp}${t.dmg?`, damage ${t.dmg}${t.shots>1?" ×"+t.shots:""}`:""}, ammo ${t.ammo<99?t.ammo:"∞"}, ${PRI[t.pri][0]} ${PRI[t.pri][1]}${t.tags.length?", tags "+t.tags.join(" + "):""}. ${tx(t.tx)}`))}
+  for(const t of Object.values(UNITS)){const x=el("b","",t.l+" "+t.n);x.style.color="#ff8f9a";b.append(x);b.append(el("span","",`hp ${t.hp}, damage ${t.dmg}, morale ${t.mor}, breach ${t.br}. ${t.tx}`))}}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("rollBtn").click()}else if(k==="n")$("stepBtn").click();else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="b")$("backBtn").click();
+  else if(k==="h"){const fi=FORKS.findIndex((_,i)=>hackOpen(S,i));if(fi>=0)doHack(fi)}
+  else if(k==="m"||k==="k"){if(S.phase!=="plan")return;const t=k==="m"?"MINE":"BAR";sel=sel&&sel.kind==="trap"&&sel.t===t?null:{kind:"trap",t};hover=null;render()}
+  else if(k==="x"){if(sel&&sel.kind==="op")doIntent({kind:"unplace",id:sel.id})}
+  else if(k==="escape"){sel=null;hover=null;render()}else if(/^[1-7]$/.test(k)){const c=S.ops.filter(o=>!o.fixed)[+k-1];if(c){sel={kind:"op",id:c.id};hover=null;render()}}});
+cfg=mk("easy");legend();toggles("net",NET,()=>cfg.net);toggles("kit",KIT,()=>cfg.kit);buildLevers();start();
+window.AMA={get S(){return S},newFight,tick,rollOut,begin,place,arrow,unplace,setTrap,canPlace,canArrow,canTrap,hack,hackOpen,synergy,path,head,live,clone,
+  cfg:()=>cfg,setCfg:c=>{cfg=c;buildCover()},mk,OPS,PTS,NODES,FORKS,SEGN,NEST_PT,slotsMax,trapsMax,COVER:()=>COVER};
+/* Bot for balance checks. Console: AMA_BOT.table("hard",20,ban,over) or async AMA_BOT.jobs([{f:"hard",ban:"SNIPER",tag:"x"}],[1..20]) then AMA_BOT.RES / AMA_BOT.DONE.
+   Plan: for every junction-hack plan it can afford (none, A, B, both), greedily place crew one at a time on the (crew, spot) with the best full-roll forecast,
+   then give each placed crew member its best fade arrow, then one re-placement pass, then the traps (best node and type each). It keeps the best plan
+   and rolls it, hacking where the plan said. ban: a crew type (removed from the roster), TRAPS, HACKS, SYN (combos off), FADE (no arrows). */
+window.AMA_BOT=(()=>{const T=AMA;let api;
+function value(f){const lost=f.ops.filter(o=>o.st==="down"&&!o.fixed).length;return(f.outcome==="won"?1000:0)+Math.max(0,f.target)*40-Math.max(0,f.morale)*12-lost*15-f.tick*0.05}
+const sim=s=>value(T.rollOut(T.clone(s)));
+function opts(s){const seen=new Set(),out=[];for(const o of s.ops){if(o.fixed||o.a>=0)continue;const key=o.k+o.item;if(seen.has(key))continue;seen.add(key);out.push(o)}return out}
+function plan(s){let cur=sim(s);
+  for(let n=0;n<T.slotsMax();n++){let best=null,bv=-1e9;for(const o of opts(s))for(let p=0;p<T.PTS.length;p++){if(!T.canPlace(s,o.id,p))continue;const t=T.clone(s);T.place(t,o.id,p);const v=sim(t);if(v>bv+0.01){bv=v;best=[o.id,p]}}
+    if(!best)break;T.place(s,...best);cur=bv}
+  const fadeIt=()=>{for(const o of s.ops){if(o.fixed||o.a<0)continue;let best=-1,bv=cur;for(let p=0;p<T.PTS.length;p++){if(!T.canArrow(s,o.id,p))continue;const t=T.clone(s);T.arrow(t,o.id,p);const v=sim(t);if(v>bv+0.01){bv=v;best=p}}if(best>=0){T.arrow(s,o.id,best);cur=bv}}};
+  fadeIt();
+  // improvement rounds: move one crew member to another spot, or swap it for someone who stayed home
+  for(let round=0;round<api.ROUNDS;round++){let any=false;
+    for(const o of s.ops){if(o.fixed||o.a<0)continue;let best=null,bv=cur;
+      for(const who of [o,...opts(s)]){for(let p=0;p<T.PTS.length;p++){const t=T.clone(s);if(who!==o)T.unplace(t,o.id);if(who===o&&p===o.a)continue;if(!T.canPlace(t,who.id,p))continue;T.place(t,who.id,p);const v=sim(t);if(v>bv+0.01){bv=v;best=[who.id,p]}}}
+      if(best){if(best[0]!==o.id)T.unplace(s,o.id);T.place(s,...best);cur=bv;any=true}}
+    fadeIt();if(!any)break}
+  for(let n=0;n<T.trapsMax();n++){let best=null,bv=cur;for(const k of T.path(s))for(const ty of ["MINE","BAR"]){if(!T.canTrap(s,k,ty))continue;const t=T.clone(s);T.setTrap(t,k,ty);const v=sim(t);if(v>bv+0.01){bv=v;best=[k,ty]}}if(!best)break;T.setTrap(s,...best);cur=bv}
+  return cur}
+function runOne(fight,seed,ban,over){const keep=T.cfg();const c=T.mk(fight,over);const o={...(over||{})};delete o.kit;delete o.net;Object.assign(c,o);
+  if(ban&&T.OPS[ban])c.roster=c.roster.split(",").filter(x=>x.trim()!==ban).join(",");if(ban&&T.OPS[ban]&&T.OPS[ban].kit)c.kit[T.OPS[ban].kit]=false;
+  if(ban==="TRAPS")c.traps=0;if(ban==="HACKS")c.hacks=0;if(ban==="SYN")c.synOff=true;if(ban==="FADE")c.noFade=true;if(ban==="TURRET")c.net.turret=false;
+  T.setCfg(c);const s0=T.newFight(seed);const plans=[null];if(s0.hacks>=1){plans.push({0:true},{1:true})}if(s0.hacks>=2)plans.push({0:true,1:true});
+  let best=null,bv=-1e9;for(const hp of plans){const s=T.clone(s0);s.hackPlan=hp;const v=plan(s);if(v>bv){bv=v;best=s}}
+  const f=T.rollOut(T.clone(best));const used=best.ops.filter(o=>o.a>=0&&!o.fixed).map(o=>o.k).sort().join("+");
+  const r={won:f.outcome==="won",ticks:f.tick,target:f.target,lost:f.ops.filter(o=>o.st==="down"&&!o.fixed).length,crew:used,hacks:f.hacked.filter(Boolean).length,arrows:best.ops.filter(o=>o.b>=0).length,
+    syn:Object.keys(f.syn).filter(k=>f.syn[k]).map(k=>k+f.syn[k]).join(","),traps:Object.values(best.traps).sort().join("+")};T.setCfg(keep);return r}
+function agg(rs){let w=0,t=0,dn=0,hk=0,ar=0;const cr={},sy={};for(const r of rs){if(r.won)w++;t+=r.ticks;dn+=r.lost;hk+=r.hacks;ar+=r.arrows;for(const k of r.crew.split("+"))if(k)cr[k]=(cr[k]||0)+1;for(const k of r.syn.split(","))if(k)sy[k]=(sy[k]||0)+1}
+  const n=rs.length;return `${w}/${n} ticks ${(t/n).toFixed(1)} captured ${(dn/n).toFixed(2)} hacks ${(hk/n).toFixed(2)} arrows ${(ar/n).toFixed(1)} crew ${JSON.stringify(cr)} combos ${JSON.stringify(sy)}`}
+function table(f,n,ban,over){const rs=[];for(let sd=1;sd<=n;sd++)rs.push(runOne(f,sd,ban,over));return `${f} ban ${ban||"-"}: ${agg(rs)}`}
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+  const step=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const a=acc.get(j)||[];a.push(runOne(j.f,sd,j.ban,j.over));acc.set(j,a);
+    if(a.length===seeds.length)api.RES.push(`${j.tag||""} ${j.f} ban ${j.ban||"-"}: ${agg(a)}`);setTimeout(step,0)};setTimeout(step,0)}
+api={jobs,runOne,table,plan,value,ROUNDS:2,RES:[],DONE:true};return api})();
+</script>
