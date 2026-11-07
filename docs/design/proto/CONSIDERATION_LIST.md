@@ -70,3 +70,25 @@ Each page now has a "What changed (refine 11-06)" box, a Medium fight, a Campaig
 - **Ambush Autobattle is second.** "A bit wonky and difficult to understand what will happen."
 - **Hit and Fade is third.** It is kept as a netrun event candidate.
 - **Next:** blend the raid and combat into a single campaign, then run it and playtest it.
+
+## Roadblock Maze v2 (11-07), commit 28a1e503, same link
+- Seeded 9×7 districts (12 named).
+- Safehouse integrity 10, graded clean / damaged / overrun.
+- Enforcers suppress nests (telegraphed).
+- Crew = the four operatives.
+- Netrun assets with counts.
+- Heat 0-5.
+- Campaign API `AMZ.newFight(seed, {...})`.
+
+Bot, 20 seeds:
+
+| Heat | Easy | Medium | Hard |
+|---|---|---|---|
+| 0 | 18 | 17 | 12 |
+| 2 | 18 | 16 | 7 |
+| 4 | 10 | 7 | 2 |
+
+Weak spots:
+- The Sapper is barely better than the hired Marksman.
+- The heat curve is steep at 4 and above.
+- Several routes sharing one street read as a rainbow bundle.
