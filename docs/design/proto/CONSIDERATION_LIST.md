@@ -120,3 +120,15 @@ Weak spots:
 ## Designer verdict 11-07 (Autobattle Rounds)
 The "true implementation" is **operator pairings**: operators are recruited and persistent, never upgraded here and downgraded after the raid. The autobattle draft is **weapons**; each operator is paired with a weapon and the pair is dropped on a slot. Operators carry 1-2 **unique traits rolled at recruit** (a separate pool from the weapon tags). Synergies between operator traits and weapon tags are wanted, and so are **broken builds**: "I want broken builds and players to feel overpowered if they get the right pairings." Rebuilt in place as v2 (brief `P_AUTO_pairs.md`, same link).
 Addendum: look to **Guildrun** (recruit heroes, buy items and relics between autobattle fights, heroes level up and gain talents) for operatives: persistent levels and talent picks, weapons as the item draft, the campaign kit as relics.
+
+## Blended campaign v1 (11-07), commit adacec63
+https://claude.ai/artifact/5M3Dj6crfUPR2v41yQ1bsw (`campaign.html`, CODE CMP). Takeover netruns + Roadblock Maze raids on one city crawl, sharing deck, crew, Cover and Heat.
+- Pick 2 of 4 operatives; 3 city steps (quiet vs patrolled district), each a 3-floor block climb (fight, room, fight) then the corp raids that district; recruit after districts 1 and 2; BLOCK SERVER boss at Corp HQ.
+- Bridge 1: every segment held when a fight ends is a raid asset for that district, listed fight by fight. Bridge 2: operatives are card sources and nest crew; a hired Marksman fills empty slots.
+- JACK OUT from 7 owned: end the fight as a win, keep only what you hold, less Heat (+0 by turn 4, +1 by turn 7, +2 later; lost +2; elite +1).
+- Heat-to-wave: the first wave never grows; later waves +1 unit per Heat (max 3); Enforcers from Heat 2, Heavies from 3. Lie low −2 Heat; clean raid −2, damaged −1. Aftermath Cover: clean +2, damaged −3, overrun −6 and no recruit. Siege limit turn 20.
+- Game-move API `CMP.state()` / `CMP.move(id)` / `CMP.help()` for testers.
+
+CMP_BOT, 20 seeds: won 9/20 (lost at the boss 8, a raid 2, an elite 1). District raids clean/damaged/overrun: D1 6/7/6 (avg Heat 3.6), D2 5/9/5 (2.7), D3 7/8/3 (3.1). Raids held at Heat 3: 19/27, Heat 4: 11/16. JACK OUT used in 79 of 134 non-boss fights; asset sets differ in 40 of 56 raids. JACK OUT never: 7/20.
+
+Weak spots: the boss decides most campaigns; TURRET and NODE saturate after one full takeover; JACK OUT at 7 is usually the obvious call; events are placeholders; turret roofs can sit far from routes. Playtest and fix round pending.
