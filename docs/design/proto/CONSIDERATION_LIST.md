@@ -159,3 +159,24 @@ Playtest (fresh Sonnet tester, API moves only): lost at the final district-3 fig
 Fix round 1 (Sonnet): END TURN turns red and asks a confirm when the forecast says LOCKED OUT; lost-fight Cover capped (lever `coverLossCap`, default 4); on-route roadblocks listed only when they change the hands-off forecast, with a route-change line; segments lost at END TURN logged with their cause; hand and draw-pile rules shown; asset caps shown everywhere ("TURRET×3 (max)") and JACK OUT names wasted segments; lever `segPerAsset`; safehouse as four tabs; lie-low shows the result; per-crew kills in aftermath. Bot unchanged at 9/20 (display and guard changes).
 
 Open for the designer: energy overflow with an empty hand (candidates: 2 unspent energy = draw 1 at END TURN, or SPAWNER gives a draw instead of energy); NUDGE is a dead card; whether TURRET/NODE should cost 2 held segments per asset; the Cover cap default.
+
+## Campaign variant B: Autobattle Rounds raids (11-08), commits 79ff0985 + a08cb963 (tune)
+`campaign_auto.html` (CODE CMA). Same campaign as variant A except the raid: Autobattle Rounds v2 replaces the Roadblock Maze.
+- Crew = AMR operators: class gives the Takeover cards; 1-2 traits rolled at recruit and shown before picking; levels, XP and talents persist across raids; a hired gun fills empty places (no traits, no XP).
+- Weapons drafted inside each raid; nothing carries unless the Quartermaster relic (or lever) is on.
+- Bridge 1 unchanged (same asset keys, tally and cap). Heat 0-1 Easy, 2-4 Medium, 5 Hard; a corp doctrine from Heat 3. Grade A = clean (+ a relic offer), B/C = damaged, core 0 = overrun. 4 rounds per raid.
+- Tune by levers only: XP 8/19/35/58 (1.6x slower), corp hp +75% per district, Hard only at Heat 5.
+
+Bot, 20 seeds (campaigns won; raids clean/damaged/overrun per district):
+
+| | Variant A (maze) | Variant B before tune | Variant B after tune |
+|---|---|---|---|
+| Won | 9/20 | 14/20 | 16/20 |
+| Lost at | boss 8, raid 3 | boss 6 | boss 4 |
+| D1 | 6/7/7 | 12/5/3 | 13/5/2 |
+| D2 | 5/9/6 | 20/0/0 | 11/8/1 |
+| D3 | 7/8/3 | 20/0/0 | 12/5/3 |
+| Cover left | 6.5 | 12.0 | 9.6 |
+| Operator level at HQ | - | 3.2 | 2.9 |
+
+Builder's first comparison: growth clearly better in B (named operators, traits, talents; broken builds happen); clarity better in A (one verb on the district's own streets); the netrun matters less in B after district 1. Both raids' bots differ in strength, so the tables are not equally strict. Head-to-head playtest on seed 7 pending.
