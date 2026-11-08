@@ -116,3 +116,6 @@ Weak spots:
 - Hacker and Fixer are a weak support line; stalling without killing lets survivors snowball.
 - Waves are fixed per fight; the seed only changes the shop.
 - Honest comparison: clearer than v1 and the forecast is complete, but placement is close to "gunners a few nodes past the no-go zone"; Roadblock Maze is still the deeper per-round puzzle. What AMR adds is the shrinking track and the autobattler build arc.
+
+## Designer verdict 11-07 (Autobattle Rounds)
+The "true implementation" is **operator pairings**: operators are recruited and persistent, never upgraded here and downgraded after the raid. The autobattle draft is **weapons**; each operator is paired with a weapon and the pair is dropped on a slot. Operators carry 1-2 **unique traits rolled at recruit** (a separate pool from the weapon tags). Synergies between operator traits and weapon tags are wanted, and so are **broken builds**: "I want broken builds and players to feel overpowered if they get the right pairings." Rebuilt in place as v2 (brief `P_AUTO_pairs.md`, same link).
