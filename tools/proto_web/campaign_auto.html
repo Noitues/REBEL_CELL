@@ -41,13 +41,13 @@ button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
 .dimc{color:var(--dim);font-size:.92em}.end.lockout,.end.lockout:hover:not(:disabled){background:#5c1521;border-color:var(--bad);color:#fff}.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs .sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.jack{background:#2a2410;border-color:#8a7426;font-weight:600;padding:8px 12px}.jack:not(:disabled){border-color:var(--gold);color:var(--gold)}
-.jackfc{font-size:12px;color:var(--dim);line-height:1.45}.jackfc b{color:var(--gold);font-family:var(--display)}
+.fnote{font-size:12px;color:var(--dim);line-height:1.45}.fnote b{color:var(--gold);font-family:var(--display)}
+.fc .pro{display:block;font-family:var(--mono);font-size:12px;line-height:1.45;color:var(--dim);margin-top:3px}.fc .pro b{color:var(--bad);font-family:var(--display)}
 .hint{font-family:var(--display);font-size:14px;line-height:1.4;color:var(--gold);min-height:20px}
 .chain{font-family:var(--display);font-size:18px;color:var(--gold);min-height:24px;letter-spacing:.03em}.chain small{font-size:12px;color:var(--dim);letter-spacing:0}
 .note{font-size:11px;color:var(--dim);line-height:1.45;max-width:90ch}.note b{color:var(--fg)}
 .howto{margin:4px 0 0;padding-left:20px;font-size:12px;line-height:1.5}.howto b{font-family:var(--display);color:var(--gold)}
-.banner{font-family:var(--display);font-size:16px;padding:8px 10px;border-radius:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}.banner.jacked,.banner.damaged{background:#3a3017;color:var(--warn)}
+.banner{font-family:var(--display);font-size:16px;padding:8px 10px;border-radius:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}.banner.damaged{background:#3a3017;color:var(--warn)}
 .log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:120px;overflow:auto}
 details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input{width:64px}
@@ -192,7 +192,7 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 <details open id="howtoBox" style="flex:1 1 520px"><summary>How to play (5 lines)</summary><ol class="howto">
   <li>Pick <b>2 operatives</b>, then cross the city toward <b>Corp HQ</b>: at each of 3 steps pick 1 of 2 districts.</li>
   <li>In a district you <b>netrun</b> a city block (2 Takeover fights and 1 room). Break corp segments next to yours to take them; they fire for you and chain.</li>
-  <li>Every segment you <b>hold</b> when a fight ends becomes a <b>raid asset</b> for that district. <b>JACK OUT</b> (from 7 owned) ends a fight early: fewer assets, less Heat.</li>
+  <li>Every END TURN the pointers <b>arm</b> the corp types they land on: every corp segment of an armed type runs its <b>protocol</b> (TURRETs fire, ICE infects, ...). NUDGE, REVERSE and JAM change what is armed; taking a type removes its threat. There is no way out: a fight ends won (all 12) or lost. What you hold at the end becomes the district's <b>raid assets</b>.</li>
   <li>Then the corp <b>raids</b> the district down one track: <b>draft weapons</b>, <b>pair</b> them with your operators, put them on <b>ambush spots</b>, START ROUND. <b>Heat</b> sets the raid tier; ground kept sets the grade. Operators level up and keep their <b>talents</b>.</li>
   <li>Take the <b>BLOCK SERVER</b> at Corp HQ to win; Cover 0 loses. Hover for exact previews. Space = END TURN / START ROUND / continue, Z = undo.</li>
 </ol></details>
@@ -213,26 +213,28 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 </div>
 <details style="margin-top:10px"><summary>Levers (apply starts a new campaign)</summary><p class="note" id="lvNote"></p><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and new campaign</button><button id="resetLv">Defaults</button></div></details>
 <details style="margin-top:10px"><summary>Bot check (dev)</summary><p class="note" id="botNote"></p>
-  <div class="row"><label>Seeds <input id="botN" type="number" value="20" style="width:50px"></label><label>JACK OUT <select id="botJack"><option value="smart">smart</option><option value="never">never</option><option value="always">always</option></select></label><button id="botBtn">Run</button><span id="botProg" class="note"></span></div><div id="botOut"></div></details>
+  <div class="row"><label>Seeds <input id="botN" type="number" value="20" style="width:50px"></label><button id="botBtn">Run</button><span id="botProg" class="note"></span></div><div id="botOut"></div></details>
 <details style="margin-top:10px"><summary>Design notes</summary><div class="note" id="notes"></div></details>
 <script>
 "use strict";
-/* ===== TK: the Takeover engine, copied from takeover_run.html (commit c4654392), rules unchanged; JACK OUT added below. ===== */
+/* ===== TK: the Takeover engine, copied from takeover_run.html (commit c4654392); fix 1 (designer 2026-11-08): corp protocols armed by pointers, virus on both sides, no JACK OUT, takeover energy only from CHAIN REACTOR / CHAIN RUNNER. ===== */
 const TK=(function(){
 const N=12;
 /* ---------- content ---------- */
 const KW={
   TAKE:["take over","A corp segment broken to 0 integrity becomes yours with 3 integrity (yours broken goes back to the corp the same way)."],
-  CHAIN:["chain","A segment that changes hands fires at once for its new owner, and each one you take gives +1 energy. Takeovers can set off more takeovers."],
+  CHAIN:["chain","A segment that changes hands fires at once for its new owner (a corp one runs its protocol). Takeovers can set off more takeovers. Energy per takeover comes only from the CHAIN REACTOR implant or the CHAIN RUNNER talent."],
   FIRES:["fires","The segment does its type's effect for its owner (see Segments)."],
   NEXT:["next to yours","A corp segment touching one of your segments on the wheel."],
-  VIRUS:["virus","At each END TURN, a corp segment with virus loses 1 virus and takes 2 damage. Virus ignores shields."],
+  VIRUS:["virus","At each END TURN a segment with virus loses 1 virus and takes damage (yours on corp segments: 2; ICE's on your segments: 2). Virus ignores shields. FORTIFY cleans it off one of yours."],
   SHIELD:["shield","A segment next to a FIREWALL of its own side takes 1 less from every hit (not from virus or PAYLOAD)."],
   DRAW:["draw","Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."],
   EXHAUST:["exhaust","After you play it, the card is gone for the rest of this fight."],
-  POINTER:["pointer","The fixed arrows round the wheel. At END TURN, after the spin, each fires the segment under it, for that segment's owner."],
-  COUNTER:["counterattack","At END TURN every corp segment next to one of yours hits it."],
-  BROOD:["brood","SWARM wheel: every 2nd END TURN every SPAWNER fires, yours too."],
+  POINTER:["pointer","The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you; a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."],
+  PROTOCOL:["protocol","The corp's END TURN action for one segment type (Segments lists them). It runs when a pointer arms the type, and when a single corp segment fires (taken back, BROOD, the CORE)."],
+  ARMED:["armed","A type with a pointer on one of its corp segments this END TURN: all its corp segments run their protocol. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment (or every one of the type) defuses it."],
+  COUNTER:["counterattack","At END TURN every corp segment next to one of yours hits it (0 in district 1 and 2 fights, 1 in harder ones; the boss adds 1 in its last phase)."],
+  BROOD:["brood","SWARM wheel: every 2nd END TURN every corp segment gets +1 integrity for each corp SPAWNER."],
   LOCKDOWN:["lockdown","Own all 12 by the end of this turn or the fight is lost."],
   COVER:["Cover","Your run's health. A lost fight costs 1 Cover per corp segment left; 0 Cover ends the run."],
   X:["X","An X card spends all your energy; X is that amount."]
@@ -240,15 +242,25 @@ const KW={
 const kwh=t=>t.replace(/\[(\w+)(?:\|([^\]]+))?\]/g,(m,k,w)=>KW[k]?`<span class="kw" title="${KW[k][1]}">${w||KW[k][0]}</span>`:m);
 const kwp=t=>t.replace(/\[(\w+)(?:\|([^\]]+))?\]/g,(m,k,w)=>KW[k]?(w||KW[k][0]):m);
 const TYPES={
-  NODE:{hp:4,g:"N",tx:"Fires: 1 damage to each neighbor of the other side."},
-  ICE:{hp:6,g:"I",tx:"Tough. Fires: +1 integrity to itself."},
-  TURRET:{hp:5,g:"T",tx:"Fires: 2 damage to each neighbor of the other side. The chain maker."},
-  RELAY:{hp:4,g:"R",tx:"Fires: +2 integrity to each neighbor of its own side."},
-  SPAWNER:{hp:5,g:"S",tx:"Fires for the corp: 3 damage to each of your neighbors. For you: +1 energy."},
-  CACHE:{hp:2,g:"C",tx:"Fires for you: draw 2 cards. For the corp: +1 integrity to itself."},
-  FIREWALL:{hp:4,g:"F",tx:"Shields its own-side neighbors (they take 1 less per hit). Fires: +1 integrity to each neighbor of its own side."},
-  CORE:{hp:8,g:"◆",tx:"The block server. Fires for the corp: +1 integrity to every corp segment and 2 damage to each of your neighbors. For you: 1 damage to every corp segment."}
+  NODE:{hp:4,g:"N",tx:"Fires for you: 1 damage to each corp neighbor."},
+  ICE:{hp:6,g:"I",tx:"Tough. Fires for you: +1 integrity to itself."},
+  TURRET:{hp:5,g:"T",tx:"Fires for you: 2 damage to each corp neighbor. The chain maker."},
+  RELAY:{hp:4,g:"R",tx:"Fires for you: +2 integrity to each of your neighbors."},
+  SPAWNER:{hp:5,g:"S",tx:"Fires for you: +1 energy."},
+  CACHE:{hp:2,g:"C",tx:"Fires for you: draw 2 cards."},
+  FIREWALL:{hp:4,g:"F",tx:"Shields its own-side neighbors (they take 1 less per hit). Fires for you: +1 integrity to each of your neighbors."},
+  CORE:{hp:8,g:"◆",tx:"The block server. Fires for you: 1 damage to every corp segment."}
 };
+/* corp protocols (fix 1): what each corp segment of a type does when its type is ARMED by a pointer (or it fires alone) */
+const PRO={TURRET:{nm:"VOLLEY",tx:()=>`${LV.proTurret} damage to each of your neighbors.`},
+  NODE:{nm:"TRACE",tx:()=>`${LV.proNode} damage to each of your segments within ${LV.nodeReach}.`},
+  ICE:{nm:"INFECT",tx:()=>`${LV.proIce} virus on each of your neighbors (it ticks ${LV.proVirus} a turn).`},
+  RELAY:{nm:"REPAIR",tx:()=>`+${LV.proRelay} integrity to each corp neighbor.`},
+  SPAWNER:{nm:"REINFORCE",tx:()=>`${LV.proSpawnDmg} damage to each of your neighbors, then takes back one of them with ${LV.proSpawn} or less integrity left (the weaker; ties: lower index): it becomes corp and runs its own protocol.`},
+  CACHE:{nm:"LOCKOUT",tx:()=>`You draw ${LV.proCache} fewer card next turn.`},
+  FIREWALL:{nm:"SCRUB",tx:()=>`Clears all virus from itself and its corp neighbors; +${LV.proFw} integrity to each corp neighbor.`},
+  CORE:{nm:"OVERRIDE",tx:()=>"+1 integrity to every corp segment and 2 damage to each of your neighbors."}};
+const proLabel=k=>PRO[k]?`${k} ${PRO[k].nm}`:k;
 const RAID={TURRET:"gun nest beside the route",RELAY:"hacked junction (one free fork switch)",NODE:"intel (see one hidden corp unit)",SPAWNER:"one fewer reinforcement in the column",CACHE:"+1 starting energy or a trap",FIREWALL:"barricade (the column loses a street)",CORE:"server keys (the corp HQ route is shown)",ICE:"nothing (cold storage)"};
 const ARCH_C={start:"Starter",chain:"Chain",virus:"Virus",control:"Control",engine:"Engine"};
 const ctrlDraw=s=>s.cfg.ctrlDraw||0;
@@ -256,13 +268,13 @@ const ctrlDraw=s=>s.cfg.ctrlDraw||0;
 const CARDS={
   BREACH:{cost:1,t:"adj",a:"chain",r:"start",tx:u=>`${u?4:3} damage to a corp segment [NEXT].`,fn:(s,c,tg,ev)=>hit(s,tg.seg,c.up?4:3,ev)},
   OVERLOAD:{cost:2,t:"adj",a:"chain",r:"common",tx:u=>`${u?3:2} damage to a corp segment [NEXT] and to its corp neighbors.`,fn:(s,c,tg,ev)=>{const d=c.up?3:2;const ns=nb(tg.seg).filter(j=>s.segs[j].owner==="corp");hit(s,tg.seg,d,ev);for(const j of ns)if(s.segs[j].owner==="corp")hit(s,j,d,ev)}},
-  FORTIFY:{cost:0,t:"ours",a:"control",r:"start",tx:u=>`+${u?4:2} integrity to one of your segments. [DRAW|Draw] a card.`,fn:(s,c,tg)=>{s.segs[tg.seg].hp+=c.up?4:2;drawN(s,1+ctrlDraw(s))}},
+  FORTIFY:{cost:0,t:"ours",a:"control",r:"start",tx:u=>`+${u?4:2} integrity to one of your segments and clear its [VIRUS|virus]. [DRAW|Draw] a card.`,fn:(s,c,tg)=>{s.segs[tg.seg].hp+=c.up?4:2;s.segs[tg.seg].virus=0;drawN(s,1+ctrlDraw(s))}},
   NUDGE:{cost:0,t:"dir",a:"control",r:"start",tx:u=>`The corp spin is 1 more or 1 less this END TURN. [DRAW|Draw] ${u?2:1}.`,fn:(s,c,tg)=>{s.nudge+=tg.dir;drawN(s,(c.up?2:1)+ctrlDraw(s))}},
   VIRUS:{cost:1,t:"corp",a:"virus",r:"common",tx:u=>`Any corp segment: 2 damage now and ${u?2:1} [VIRUS].`,fn:(s,c,tg,ev)=>{s.segs[tg.seg].virus+=c.up?2:1;hit(s,tg.seg,2,ev)}},
   SPLICE:{cost:1,t:"adj",a:"control",r:"common",tx:u=>`[TAKE|Take] a corp segment [NEXT] with ${u?4:3} or less integrity.`,fn:(s,c,tg,ev)=>flip(s,tg.seg,ev)},
-  JAM:{cost:0,t:"none",a:"control",r:"common",tx:u=>`The corp wheel does not spin this END TURN. [DRAW|Draw] ${u?2:1}.`,ok:s=>!s.jam,fn:(s,c)=>{s.jam=true;drawN(s,(c.up?2:1)+ctrlDraw(s))}},
+  JAM:{cost:1,t:"none",a:"control",r:"common",tx:u=>`The corp wheel does not spin and no type is [ARMED|armed] this END TURN (your segments under pointers still fire). [DRAW|Draw] ${u?2:1}.`,ok:s=>!s.jam,fn:(s,c)=>{s.jam=true;drawN(s,(c.up?2:1)+ctrlDraw(s))}},
   REVERSE:{cost:1,ucost:0,t:"none",a:"control",r:"uncommon",tx:u=>`This END TURN the corp spin goes the other way.${u?" Costs 0.":""}`,ok:s=>!s.rev,fn:s=>{s.rev=true}},
-  BLACKOUT:{cost:1,t:"none",a:"control",r:"common",tx:u=>`No [COUNTER] this END TURN.${u?" [DRAW|Draw] a card.":""}`,ok:s=>!s.blackout,fn:(s,c)=>{s.blackout=true;if(c.up)drawN(s,1)}},
+  BLACKOUT:{cost:1,t:"none",a:"control",r:"common",tx:u=>`No [COUNTER] this END TURN, and every corp [PROTOCOL] hit on your segments deals 1 less.${u?" [DRAW|Draw] a card.":""}`,ok:s=>!s.blackout,fn:(s,c)=>{s.blackout=true;if(c.up)drawN(s,1)}},
   PATCH:{cost:1,t:"none",a:"control",r:"common",tx:u=>`+${u?3:2} integrity to every segment you own.`,fn:(s,c)=>{for(const g of s.segs)if(g.owner==="us")g.hp+=c.up?3:2}},
   OVERCLOCK:{cost:0,t:"ours",a:"chain",r:"common",tx:u=>`One of your segments [FIRES|fires] now. [DRAW|Draw] ${u?2:1}.`,fn:(s,c,tg,ev)=>{fire(s,tg.seg,ev);drawN(s,c.up?2:1)}},
   SALVO:{cost:2,ucost:1,t:"none",a:"chain",r:"uncommon",tx:u=>`Every TURRET and NODE you own [FIRES|fires].${u?" Costs 1.":""}`,fn:(s,c,tg,ev)=>{const ts=[];s.segs.forEach((g,i)=>{if(g.owner==="us"&&(g.type==="TURRET"||g.type==="NODE"))ts.push(i)});for(const i of ts)if(s.segs[i].owner==="us")fire(s,i,ev)}},
@@ -287,7 +299,8 @@ const OPS={
   FIXER:{a:"engine",cards:["BATTERY","OVERDRIVE"],tx:"Hand size +1.",raid:"buys supplies before raids"}
 };
 const IMPS={
-  HEATSINK:"Each corp neighbor's counterattack does 1 less to your segments.",
+  HEATSINK:"Every corp protocol hit and counterattack deals 1 less to your segments.",
+  CHAINRX:"Chain reactor: +1 energy for each segment you take (the lever chainImplant).",
   GHOSTPTR:"Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
   BACKDOOR:"BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
   SLEEPER:"Sleeper cell: start every fight also owning the segment opposite your beachhead.",
@@ -296,16 +309,18 @@ const IMPS={
   VIRALLOAD:"Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
   FAILSAFE:"Lockdown comes 1 turn later in every fight."
 };
-const INAME={HEATSINK:"HEATSINK",GHOSTPTR:"GHOST POINTER",BACKDOOR:"BACKDOOR",SLEEPER:"SLEEPER CELL",CAPACITOR:"CAPACITOR",ZERODAY:"ZERO DAY",VIRALLOAD:"VIRAL LOAD",FAILSAFE:"FAILSAFE"};
+const INAME={CHAINRX:"CHAIN REACTOR",HEATSINK:"HEATSINK",GHOSTPTR:"GHOST POINTER",BACKDOOR:"BACKDOOR",SLEEPER:"SLEEPER CELL",CAPACITOR:"CAPACITOR",ZERODAY:"ZERO DAY",VIRALLOAD:"VIRAL LOAD",FAILSAFE:"FAILSAFE"};
 const ARCHS={
   firewall:{nm:"FIREWALL",layout:"NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",rule:"[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every hit. Viruses and PAYLOAD ignore shields; take a FIREWALL and it shields your side."},
-  swarm:{nm:"SWARM",layout:"SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1",rule:"[BROOD|Brood]: every 2nd END TURN (turns 2, 4, 6...) every SPAWNER fires after the pointers, the ones you hold too (+1 energy each for you)."},
-  gyro:{nm:"GYRO",hp:1,layout:"NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1",rule:"Spins twice: each END TURN the wheel spins, the pointers fire, then it spins back the other way and they fire again. JAM stops both; NUDGE and REVERSE change the first."},
+  swarm:{nm:"SWARM",layout:"SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1",rule:"[BROOD|Brood]: every 2nd END TURN (turns 2, 4, 6...) the corp spawns after the pointers: every corp segment gets +1 integrity for each corp SPAWNER (take SPAWNERs to slow it)."},
+  gyro:{nm:"GYRO",hp:1,layout:"NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1",rule:"Spins twice: each END TURN the wheel spins, the pointers fire and arm, then it spins back the other way and they fire and arm again (a type armed twice runs twice). JAM stops both; NUDGE and REVERSE change the first."},
   boss:{nm:"BLOCK SERVER",layout:"CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2",rule:"Phases. At 5 owned: PURGE (every corp segment +4 integrity, a 4th pointer). At 9 owned: LOCKDOWN PROTOCOL (counterattack +1, the CORE fires every END TURN). Take the CORE: it hits every corp segment for 1."}
 };
 const SPINS=[1,2,3,-1,-2];
-const LVDEF={coverStart:12,coverPerSeg:1,energy:3,hand:4,flipHp:3,startHp:6,chainEnergy:1,counterDelta:0,hpDelta:0,lockdown:9,bossLockdown:11,lieLow:5,purge:4};
-const LVNAME={coverStart:"Starting Cover",coverPerSeg:"Cover lost per corp segment left",energy:"Energy per turn",hand:"Hand size",flipHp:"Integrity after a takeover",startHp:"Beachhead integrity",chainEnergy:"Energy per takeover",counterDelta:"Counterattack +/- (all fights)",hpDelta:"Corp integrity +/- (all fights)",lockdown:"Lockdown turn (fights)",bossLockdown:"Lockdown turn (boss)",lieLow:"Lie low: Cover regained",purge:"Boss PURGE integrity"};
+const LVDEF={coverStart:12,coverPerSeg:1,energy:3,hand:4,flipHp:3,startHp:6,chainEnergy:0,chainImplant:1,chainTalent:1,counterDelta:0,counterCut:1,hpDelta:0,lockdown:9,bossLockdown:11,lieLow:5,purge:4,
+  proTurret:3,proNode:1,nodeReach:2,proIce:1,proVirus:2,proRelay:2,proSpawn:3,proSpawnDmg:2,broodHp:0.75,broodEvery:2,proCache:1,proFw:1};
+const LVNAME={coverStart:"Starting Cover",coverPerSeg:"Cover lost per corp segment left",energy:"Energy per turn",hand:"Hand size",flipHp:"Integrity after a takeover",startHp:"Beachhead integrity",chainEnergy:"Energy per takeover (baseline; 0 = only CHAIN REACTOR / CHAIN RUNNER)",chainImplant:"CHAIN REACTOR implant: energy per takeover",chainTalent:"CHAIN RUNNER talent: energy per takeover (each holder)",counterDelta:"Counterattack +/- (all fights)",counterCut:"Counterattack cut from the tier value (protocols are the main threat)",
+  proTurret:"Protocol VOLLEY: TURRET damage",proNode:"Protocol TRACE: NODE damage",nodeReach:"Protocol TRACE: NODE reach",proIce:"Protocol INFECT: ICE virus per neighbor",proVirus:"Virus tick on your segments",proRelay:"Protocol REPAIR: RELAY integrity",proSpawn:"Protocol REINFORCE: SPAWNER retakes a neighbor with this much integrity or less",proSpawnDmg:"Protocol REINFORCE: SPAWNER damage to each of your neighbors first",broodHp:"SWARM brood: corp integrity per corp SPAWNER (rounded down; 0.5 = 1 per 2)",broodEvery:"SWARM brood: every Nth END TURN",proCache:"Protocol LOCKOUT: cards denied per CACHE",proFw:"Protocol SCRUB: FIREWALL integrity",hpDelta:"Corp integrity +/- (all fights)",lockdown:"Lockdown turn (fights)",bossLockdown:"Lockdown turn (boss)",lieLow:"Lie low: Cover regained",purge:"Boss PURGE integrity"};
 let LV={...LVDEF};
 /* Fight tiers by floor: corp integrity bonus, counterattack, 4 pointers. */
 const TIER={1:{hp:2,counter:1},2:{hp:2,counter:1},4:{hp:3,counter:2},5:{hp:4,counter:2},6:{hp:5,counter:2},elite:{hp:4,counter:2,p4:true},boss:{hp:4,counter:2}};
@@ -316,11 +331,12 @@ const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
 const mod=a=>((a%N)+N)%N;const nb=i=>[mod(i-1),mod(i+1)];
 /* ---------- fight engine (pure: state in, state out) ---------- */
 function fightCfg(R,node){const t=TIER[node.type==="elite"?"elite":node.type==="boss"?"boss":node.f]||TIER[6];const im=new Set(R.imps);const op=new Set(R.ops);
-  return{arch:node.arch,elite:node.type==="elite",boss:node.type==="boss",energy:LV.energy,hand:LV.hand+(op.has("FIXER")?1:0),counter:Math.max(0,t.counter+LV.counterDelta),hpBonus:Math.max(-2,t.hp+LV.hpDelta+(ARCHS[node.arch].hp||0)),
-    flipHp:LV.flipHp,startHp:LV.startHp,chainEnergy:LV.chainEnergy,lockdown:(node.type==="boss"?LV.bossLockdown:LV.lockdown)+(im.has("FAILSAFE")?1:0),p4:!!t.p4,
+  return{arch:node.arch,elite:node.type==="elite",boss:node.type==="boss",energy:LV.energy,hand:LV.hand+(op.has("FIXER")?1:0),counter:Math.max(0,t.counter+LV.counterDelta-LV.counterCut),hpBonus:Math.max(-2,t.hp+LV.hpDelta+(ARCHS[node.arch].hp||0)),
+    flipHp:LV.flipHp,startHp:LV.startHp,chainEnergy:LV.chainEnergy+(im.has("CHAINRX")?LV.chainImplant:0)+LV.chainTalent*(R.crew||[]).filter(o=>(o.tal||[]).includes("COMBO")).length,
+    pro:{turret:LV.proTurret,node:LV.proNode,reach:LV.nodeReach,ice:LV.proIce,virus:LV.proVirus,relay:LV.proRelay,spawn:LV.proSpawn,broodHp:LV.broodHp,broodEvery:LV.broodEvery,spawnDmg:LV.proSpawnDmg,cache:LV.proCache,fw:LV.proFw},lockdown:(node.type==="boss"?LV.bossLockdown:LV.lockdown)+(im.has("FAILSAFE")?1:0),p4:!!t.p4,
     turretDmg:op.has("GUNNER")?3:2,nodeDmg:op.has("GUNNER")?2:1,virusDmg:op.has("SAPPER")?3:2,ctrlDraw:op.has("HACKER")?1:0,purge:LV.purge,imp:Object.fromEntries(R.imps.map(k=>[k,true]))}}
 function newFight(cfg,seed,deck){
-  const s={cfg,rng:(seed*2654435761)|0,turn:1,rot:0,segs:[],intent:[],intent2:[],en:cfg.energy,bonusE:0,bonusD:0,jam:false,nudge:0,rev:false,blackout:false,cascade:false,lockon:[],zd:true,
+  const s={cfg,rng:(seed*2654435761)|0,turn:1,rot:0,segs:[],intent:[],intent2:[],en:cfg.energy,bonusE:0,bonusD:0,drawPen:0,jam:false,nudge:0,rev:false,blackout:false,cascade:false,lockon:[],zd:true,
     hand:[],draw:[],discard:[],exh:[],outcome:"",ph:"play",depth:0,chain:0,chainE:0,best:0,bp:1,last:null};
   const types=[];for(const part of ARCHS[cfg.arch].layout.split(",")){const [k,v]=part.split(":");for(let i=0;i<+v;i++)types.push(k)}
   while(types.length<N-1)types.push("NODE");types.length=N-1;shuffle(s,types);
@@ -332,17 +348,36 @@ function cloneS(s){return{...s,segs:s.segs.map(g=>({...g})),hand:s.hand.slice(),
 /* Cards drawn during your turn never reshuffle the discard (so free cards cannot loop); END TURN draws do. */
 function draw1(s){if(!s.draw.length){if(!s.discard.length||s.ph==="play"&&!s.drawing)return false;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop());return true}
 function drawN(s,n){for(let i=0;i<n;i++)draw1(s)}
-function draw(s){s.drawing=true;while(s.hand.length<s.cfg.hand)if(!draw1(s))break;s.drawing=false}
+function draw(s,pen){s.drawing=true;const to=Math.max(1,s.cfg.hand-(pen||0));while(s.hand.length<to)if(!draw1(s))break;s.drawing=false}
 const adjOurs=(s,i)=>nb(i).some(j=>s.segs[j].owner==="us");
 const owned=s=>s.segs.filter(x=>x.owner==="us").length;
 const shielded=(s,i)=>nb(i).some(j=>s.segs[j].type==="FIREWALL"&&s.segs[j].owner===s.segs[i].owner);
-function newEv(){return{fired:[],ptr:[],extra:[],flips:[],took:[],spin:0,spin2:null,purge:false,p3:false}}
+function newEv(){return{fired:[],ptr:[],extra:[],flips:[],took:[],spin:0,spin2:null,purge:false,p3:false,arm:[],pro:[],cause:{},src:null,counter:0}}
 function flip(s,i,ev){const g=s.segs[i];const had=g.virus;g.owner=g.owner==="us"?"corp":"us";g.hp=s.cfg.flipHp;g.virus=0;ev.flips.push(i);let times=1;
   if(g.owner==="us"){ev.took.push(i);if(s.ph==="end")s.bonusE+=s.cfg.chainEnergy;else{s.en+=s.cfg.chainEnergy;s.chain++;s.chainE+=s.cfg.chainEnergy;s.best=Math.max(s.best,s.chain)}
     if(had>0&&s.cfg.imp.VIRALLOAD)for(const j of nb(i))if(s.segs[j].owner==="corp")s.segs[j].virus++;if(s.cascade)times=2}
   if(s.depth<40){s.depth++;for(let k=0;k<times;k++)if(s.segs[i].owner===g.owner)fire(s,i,ev);s.depth--}}
-function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return;if(src!=="virus"&&shielded(s,i))d-=1;if(d<=0)return;g.hp-=d;if(g.hp<=0)flip(s,i,ev)}
+/* src: "virus" (ignores shields) | "pro" (a corp protocol: HEATSINK and BLACKOUT cut it on yours) | "counter" | none (cards, your segments). Returns the damage dealt. */
+function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;if(src!=="virus"&&shielded(s,i))d-=1;
+  if(g.owner==="us"&&(src==="pro"||src==="counter")){if(s.cfg.imp.HEATSINK)d-=1;if(src==="pro"&&s.blackout)d-=1}
+  if(d<=0)return 0;g.hp-=d;if(g.hp<=0){if(g.owner==="us")ev.cause[i]=src==="virus"?"virus (ICE INFECT)":src==="counter"?"the counterattack":ev.src||"the corp";flip(s,i,ev)}return d}
+const within=(i,r)=>{const o=[];for(let k=1;k<=r;k++){o.push(mod(i-k),mod(i+k))}return [...new Set(o)].filter(j=>j!==i).sort((a,b)=>a-b)};
+const gl=(s,j)=>TYPES[s.segs[j].type].g+"@"+j;
+/* a corp segment runs its protocol (records every effect in ev.pro for the forecast and the log) */
+function proto(s,i,ev){const g=s.segs[i];const P=s.cfg.pro;const rec={i,type:g.type,fx:[]};ev.pro.push(rec);const prev=ev.src;ev.src=`${proLabel(g.type)} (${g.type}@${i})`;
+  const dmg=(j,d)=>{const x=hit(s,j,d,ev,"pro");rec.fx.push(`your ${gl(s,j)} ${x?"−"+x:"blocked"}${s.segs[j].owner!=="us"?" LOST":""}`)};
+  if(g.type==="TURRET"){for(const j of nb(i))if(s.segs[j].owner==="us")dmg(j,P.turret)}
+  else if(g.type==="NODE"){for(const j of within(i,P.reach))if(s.segs[j].owner==="us"&&s.segs[i].owner==="corp")dmg(j,P.node)}
+  else if(g.type==="ICE"){for(const j of nb(i))if(s.segs[j].owner==="us"){s.segs[j].virus+=P.ice;rec.fx.push(`your ${gl(s,j)} +${P.ice} virus`)}}
+  else if(g.type==="RELAY"){for(const j of nb(i))if(s.segs[j].owner==="corp"){s.segs[j].hp+=P.relay;rec.fx.push(`corp ${gl(s,j)} +${P.relay}`)}}
+  else if(g.type==="SPAWNER"){for(const j of nb(i))if(s.segs[j].owner==="us"&&P.spawnDmg>0)dmg(j,P.spawnDmg);let b=-1;for(const j of nb(i).sort((a,c)=>a-c)){const x=s.segs[j];if(x.owner==="us"&&x.hp>0&&x.hp<=P.spawn&&(b<0||x.hp<s.segs[b].hp))b=j}
+    if(b>=0){rec.fx.push(`retakes your ${gl(s,b)} LOST`);ev.cause[b]=ev.src;flip(s,b,ev)}}
+  else if(g.type==="CACHE"){s.drawPen+=P.cache;rec.fx.push(`you draw ${P.cache} fewer`)}
+  else if(g.type==="FIREWALL"){for(const j of [i,...nb(i)])if(s.segs[j].owner==="corp"){if(s.segs[j].virus){rec.fx.push(`corp ${gl(s,j)} virus cleared`);s.segs[j].virus=0}if(j!==i){s.segs[j].hp+=P.fw;rec.fx.push(`corp ${gl(s,j)} +${P.fw}`)}}}
+  else if(g.type==="CORE"){for(const x of s.segs)if(x.owner==="corp")x.hp+=1;rec.fx.push("every corp segment +1");for(const j of nb(i))if(s.segs[j].owner==="us")dmg(j,2)}
+  if(!rec.fx.length)rec.fx.push("nothing");ev.src=prev}
 function fire(s,i,ev){const g=s.segs[i];const side=g.owner;const foe=side==="us"?"corp":"us";ev.fired.push(i);const end=s.ph==="end";
+  if(side==="corp")return proto(s,i,ev);
   if(g.type==="ICE")g.hp+=1;
   else if(g.type==="NODE"){const d=side==="us"?s.cfg.nodeDmg:1;for(const j of nb(i))if(s.segs[j].owner===foe)hit(s,j,d,ev)}
   else if(g.type==="TURRET"){const d=side==="us"?s.cfg.turretDmg:2;for(const j of nb(i))if(s.segs[j].owner===foe)hit(s,j,d,ev)}
@@ -372,24 +407,29 @@ function ptrs(s){return s.cfg.p4||s.bp>=2?[0,3,6,9]:[0,4,8]}
 const GHOST=2;
 function spinNow(s){if(s.jam)return 0;const v=s.intent[s.turn-1]+s.nudge;return s.rev?-v:v}
 function spin2Now(s){if(s.cfg.arch!=="gyro")return null;return s.jam?0:s.intent2[s.turn-1]}
-function firePointers(s,ev){for(const p of ptrs(s)){const i=mod(p-s.rot);ev.ptr.push(i);fire(s,i,ev)}
-  if(s.cfg.imp.GHOSTPTR){const i=mod(GHOST-s.rot);if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}}}
-const broodNow=s=>s.cfg.arch==="swarm"&&s.turn%2===0;
+/* each pointer: your segment fires for you; a corp segment ARMS its type (unless JAM). Then every corp segment of each armed type runs its protocol, in arming order. */
+function firePointers(s,ev,pass){const armed=[];for(const p of ptrs(s)){const i=mod(p-s.rot);ev.ptr.push(i);const g=s.segs[i];
+    if(g.owner==="us")fire(s,i,ev);else if(!s.jam){ev.arm.push({i,type:g.type,pass:pass||1});if(!armed.includes(g.type))armed.push(g.type)}}
+  if(s.cfg.imp.GHOSTPTR){const i=mod(GHOST-s.rot);if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}}
+  for(const t of armed){const ix=[];s.segs.forEach((g,j)=>{if(g.owner==="corp"&&g.type===t)ix.push(j)});for(const j of ix)if(s.segs[j].owner==="corp"&&s.segs[j].type===t)fire(s,j,ev)}}
+const broodNow=s=>s.cfg.arch==="swarm"&&s.turn%Math.max(1,s.cfg.pro.broodEvery)===0;
 function resolve(s){const ev=newEv();if(s.outcome)return ev;s.ph="end";
   for(let i=0;i<N;i++){const g=s.segs[i];if(g.owner==="corp"&&g.virus>0){g.virus--;hit(s,i,s.cfg.virusDmg,ev,"virus")}}
-  ev.spin=spinNow(s);s.rot=mod(s.rot+ev.spin);firePointers(s,ev);
-  const s2=spin2Now(s);if(s2!=null){ev.spin2=s2;s.rot=mod(s.rot+s2);firePointers(s,ev)}
-  if(broodNow(s)){const sp=[];s.segs.forEach((g,i)=>{if(g.type==="SPAWNER")sp.push(i)});for(const i of sp){ev.extra.push(i);fire(s,i,ev)}}
+  for(let i=0;i<N;i++){const g=s.segs[i];if(g.owner==="us"&&g.virus>0){g.virus--;hit(s,i,s.cfg.pro.virus,ev,"virus")}}
+  ev.spin=spinNow(s);s.rot=mod(s.rot+ev.spin);firePointers(s,ev,1);
+  const s2=spin2Now(s);if(s2!=null){ev.spin2=s2;s.rot=mod(s.rot+s2);firePointers(s,ev,2)}
+  if(broodNow(s)){const sp=[];s.segs.forEach((g,i)=>{if(g.type==="SPAWNER"&&g.owner==="corp")sp.push(i)});const add=Math.floor(sp.length*s.cfg.pro.broodHp);
+    if(add>0){let n=0;for(const g of s.segs)if(g.owner==="corp"){g.hp+=add;n++}ev.pro.push({i:sp[0],type:"BROOD",fx:[`${sp.length} SPAWNER${sp.length>1?"s":""}: ${n} corp segments +${add}`]})}}
   if(s.cfg.boss&&s.bp===3){const i=s.segs.findIndex(g=>g.type==="CORE"&&g.owner==="corp");if(i>=0){ev.extra.push(i);fire(s,i,ev)}}
   for(const i of s.lockon)if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}
-  if(!s.blackout){const per=Math.max(0,s.cfg.counter+(s.bp===3?1:0)-(s.cfg.imp.HEATSINK?1:0));const dmg=Array(N).fill(0);
+  if(!s.blackout){const per=Math.max(0,s.cfg.counter+(s.bp===3?1:0));const dmg=Array(N).fill(0);ev.counter=per;
     for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us")dmg[j]+=per;
-    for(let j=0;j<N;j++)if(dmg[j]&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev)}
+    for(let j=0;j<N;j++)if(dmg[j]&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev,"counter")}
   bossCheck(s,ev);
   s.jam=false;s.nudge=0;s.rev=false;s.blackout=false;s.cascade=false;s.lockon=[];s.turn++;s.ph="play";check(s);if(!s.outcome&&s.turn>s.cfg.lockdown)s.outcome="lost";return ev}
 function endTurn(s){const left=s.en;const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];
   s.en=s.cfg.energy+s.bonusE+(s.cfg.imp.CAPACITOR?Math.min(2,left):0);s.bonusE=0;s.chain=0;s.chainE=0;s.zd=true;
-  if(!s.outcome){draw(s);s.drawing=true;for(let k=0;k<s.bonusD;k++)draw1(s);s.drawing=false}s.bonusD=0;return ev}
+  if(!s.outcome){draw(s,s.drawPen);s.drawing=true;for(let k=0;k<s.bonusD;k++)draw1(s);s.drawing=false}s.bonusD=0;s.drawPen=0;return ev}
 /* ---------- run (pure) ---------- */
 const POOL=Object.keys(CARDS).filter(k=>CARDS[k].r!=="start");
 const STARTER={BREACH:4,OVERLOAD:1,FORTIFY:2,NUDGE:2,VIRUS:1};
@@ -442,19 +482,24 @@ function safeAct(R,mode,arg){if(R.screen!=="safe")return false;
 function eventAct(R,opt){if(R.screen!=="event")return false;if(opt==="imp"&&R.offer.imp)R.imps.push(R.offer.imp);
   else if(opt==="up")for(const id of R.offer.ups){const c=R.deck.find(c=>c.id===id);if(c)c.up=true}else return false;toMap(R);return true}
 function deckArch(deck){const a={chain:0,virus:0,control:0,engine:0};for(const c of deck){const d=CARDS[c.k];if(d.r!=="start")a[d.a]++}return a}
-/* ---- new for the campaign: JACK OUT. Once you own cfg.jackMin or more segments (not in the boss fight) you may end the
-   fight at once. It counts as a win; you keep only the segments you hold now (they become this district's raid assets),
-   and the fight is over sooner, so it is quieter (less Heat). ---- */
-function canJack(s){return !s.outcome&&!s.cfg.boss&&owned(s)>=(s.cfg.jackMin||99)}
-function jackOut(s){if(!canJack(s))return false;s.outcome="jacked";return true}
+/* The END TURN protocol forecast (fix 1): the armed types and every effect, from the real resolve on a clone (ev). */
+function proFc(s,ev,html){const b=t=>html?`<b>${t}</b>`:t;const L=[];
+  if(s.jam)L.push("JAM: nothing is armed this END TURN.");
+  else{const a=[];const seen=new Set();for(const x of ev.arm){const k=x.type+"/"+x.pass;if(seen.has(k))continue;seen.add(k);a.push(`${x.type} (${TYPES[x.type].g}@${x.i}${ev.spin2!=null?", spin "+x.pass:""})`)}
+    L.push(a.length?`Pointers arm ${a.join(", ")}.`:"Pointers arm nothing (every pointer is on your segment).")}
+  const by=[];for(const r of ev.pro){let g=by.find(x=>x.t===r.type);if(!g){g={t:r.type,rs:[]};by.push(g)}g.rs.push(r)}
+  for(const g of by)L.push(`${b(proLabel(g.t))}${g.rs.length>1?" ×"+g.rs.length:""}: ${g.rs.map(r=>`${TYPES[g.t]?TYPES[g.t].g+"@"+r.i+" → ":""}${r.fx.join(", ")}`).join("; ")}.`);
+  if(ev.counter>0)L.push(`Counterattack: ${ev.counter} from each corp neighbor.`);else if(s.blackout)L.push("No counterattack (BLACKOUT).");
+  return L.join(html?"<br>":" ")}
 /* A plain-text picture of a fight for the game-move API. */
 function fightText(s){const L=[];const pt=new Set(ptrs(s).map(p=>mod(p-s.rot)));const f=cloneS(s);const ev=resolve(f);
   L.push(`Turn ${s.turn}, lockdown after turn ${s.cfg.lockdown}. Energy ${s.en}. Owned ${owned(s)}/12. Draw ${s.draw.length}, discard ${s.discard.length}.`+(s.cfg.boss?` Boss phase ${s.bp} (PURGE at 5 owned, PROTOCOL at 9).`:""));
   L.push("Wheel, clockwise from the top (index: owner TYPE integrity; v=virus, sh=shielded, *=under a pointer now):");
   L.push(s.segs.map((g,i)=>`${i}:${g.owner==="us"?"YOU":"corp"} ${g.type} ${Math.max(0,g.hp)}${g.virus?" v"+g.virus:""}${shielded(s,i)?" sh":""}${pt.has(i)?" *":""}`).join(" | "));
   const sp=spinNow(s),sp2=spin2Now(s);
-  L.push(`END TURN forecast: spin ${sp>0?"+":""}${sp}${sp2!=null?" then "+(sp2>0?"+":"")+sp2:""}; fires ${[...ev.ptr,...ev.extra].map(i=>(s.segs[i].owner==="us"?"your ":"corp ")+s.segs[i].type+"@"+i).join(", ")||"nothing"}; you take ${ev.took.length}, lose ${ev.flips.length-ev.took.length}; owned after ${owned(f)}${f.outcome==="won"?" = WIN":f.outcome==="lost"?" = LOCKED OUT":""}. Next spins: ${s.intent.slice(s.turn,s.turn+3).join(", ")}.`);
+  L.push(`END TURN forecast: spin ${sp>0?"+":""}${sp}${sp2!=null?" then "+(sp2>0?"+":"")+sp2:""}; pointers land on ${ev.ptr.map(i=>(s.segs[i].owner==="us"?"your ":"corp ")+s.segs[i].type+"@"+i).join(", ")}. ${proFc(s,ev,false)} You take ${ev.took.length}, lose ${ev.flips.length-ev.took.length};`+`${f.drawPen?` next turn you draw ${f.drawPen} fewer;`:""} owned after ${owned(f)}${f.outcome==="won"?" = WIN":f.outcome==="lost"?" = LOCKED OUT":""}. Next spins: ${s.intent.slice(s.turn,s.turn+3).join(", ")}.`);
   L.push(`Wheel rule: ${kwp(ARCHS[s.cfg.arch].rule)}`);
+  L.push("Corp protocols here: "+[...new Set(s.segs.filter(g=>g.owner==="corp").map(g=>g.type))].map(k=>`${proLabel(k)}: ${PRO[k].tx()}`).join(" ")+(s.cfg.chainEnergy?` Each takeover gives +${s.cfg.chainEnergy} energy.`:" Takeovers give no energy."));
   L.push("Hand: "+s.hand.map((c,i)=>`[${i}] ${cname(c.k)}${c.up?"+":""} (${CARDS[c.k].cost==="X"?"X":cardCost(s,c)} energy${playable(s,c)?"":", cannot play now"}): ${kwp(CARDS[c.k].tx(c.up))}`).join(" ; "));
   return L.join("\n")}
 
@@ -472,22 +517,23 @@ function view(){let st=S,pv=null;
   const f=cloneS(st);const ev=resolve(f);return{st,ev,f,pv}}
 const sgn=v=>v>0?"↻"+v:v<0?"↺"+(-v):"0";
 let handSig="";
-function renderFight(){if(!S)return;const {st,ev,f,pv}=view();let o="";const pt=ptrs(st);const c=S.hand[sel];const endFire=new Set([...ev.ptr,...ev.extra]);
+function renderFight(){if(!S)return;const {st,ev,f,pv}=view();let o="";const pt=ptrs(st);const c=S.hand[sel];const endFire=new Set([...ev.ptr,...ev.extra]);const armT=new Set(ev.arm.map(a=>a.type));
   for(let i=0;i<N;i++){const g=st.segs[i];const k=mod(i+st.rot);const a1=ang(k)-Math.PI/N+0.012,a2=ang(k)+Math.PI/N-0.012;const am=ang(k);
     const us=g.owner==="us";const lit=c&&["adj","ours","corp","corpv"].includes(CARDS[c.k].t)&&canTarget(S,c,i);
     const fg=f.segs[i];const willFire=endFire.has(i);const swap=fg.owner!==g.owner;const taking=pv&&S.segs[i].owner!=="us"&&g.owner==="us";const losing=pv&&S.segs[i].owner==="us"&&g.owner!=="us";
     o+=`<path data-seg="${i}" d="M${P(RI,a1)} L${P(RO,a1)} A${RO},${RO} 0 0 1 ${P(RO,a2)} L${P(RI,a2)} A${RI},${RI} 0 0 0 ${P(RI,a1)} Z" fill="${us?"#123c39":g.type==="CORE"?"#3a1726":"#24162f"}" stroke="${lit?"#ffe066":us?"#36d6c3":"#6b4a86"}" stroke-width="${lit?3:1.5}" style="cursor:${lit?"pointer":"default"}"/>`;
+    if(!us&&armT.has(g.type))o+=`<path d="M${P(RO-4,a1+0.04)} A${RO-4},${RO-4} 0 0 1 ${P(RO-4,a2-0.04)}" fill="none" stroke="#ff5d6c" stroke-width="4" pointer-events="none"/>`;
     if(shielded(st,i))o+=`<path d="M${P(RI+5,a1+0.05)} A${RI+5},${RI+5} 0 0 1 ${P(RI+5,a2-0.05)}" fill="none" stroke="#7aa7ff" stroke-width="3" pointer-events="none"/>`;
     if(taking||losing){o+=`<path d="M${P(RO+3,a1)} A${RO+3},${RO+3} 0 0 1 ${P(RO+3,a2)}" fill="none" stroke="${taking?"#ffe066":"#ff5d6c"}" stroke-width="7" pointer-events="none"/><text x="${C+252*Math.cos(am)}" y="${C+252*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${taking?"#ffe066":"#ff5d6c"}" pointer-events="none">${taking?"+":"−"}</text>`}
     if(st.lockon.includes(i))o+=`<circle cx="${C+228*Math.cos(am)}" cy="${C+228*Math.sin(am)}" r="5" fill="none" stroke="#ffe066" stroke-width="2" pointer-events="none"/>`;
     const tc=us?"#36d6c3":g.type==="CORE"?"#ff5d6c":"#c792ea";
     o+=`<text x="${C+212*Math.cos(am)}" y="${C+212*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${tc}" pointer-events="none">${TYPES[g.type].g}</text>`;
     o+=`<text x="${C+186*Math.cos(am)}" y="${C+186*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#d9e2ec" pointer-events="none">${Math.max(0,g.hp)}</text>`;
-    if(g.virus>0)o+=`<text x="${C+165*Math.cos(am)}" y="${C+165*Math.sin(am)+4}" text-anchor="middle" font-size="10" font-weight="600" fill="#7ee787" pointer-events="none">v${g.virus}</text>`;
+    if(g.virus>0)o+=`<text x="${C+165*Math.cos(am)}" y="${C+165*Math.sin(am)+4}" text-anchor="middle" font-size="10" font-weight="600" fill="${us?"#ff8f9a":"#7ee787"}" pointer-events="none">v${g.virus}</text>`;
     const fx=C+128*Math.cos(am),fy=C+128*Math.sin(am);const d=fg.hp-g.hp;
     if(!S.outcome){const col=swap?(fg.owner==="us"?"#36d6c3":"#ff5d6c"):d<0?"#ff8f9a":d>0?"#7ee787":"#55606e";
       o+=`<circle cx="${fx}" cy="${fy}" r="12" fill="${swap?(fg.owner==="us"?"#123c39":"#3a1720"):"#10151d"}" stroke="${willFire?"#ffe066":col}" stroke-width="${willFire?2.5:1}" pointer-events="none"/><text x="${fx}" y="${fy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}" pointer-events="none">${Math.max(0,fg.hp)}</text>`}
-    o+=`<title>${us?"Yours":"Corp"} ${g.type}: ${Math.max(0,g.hp)} integrity${g.virus?`, virus ${g.virus}`:""}${shielded(st,i)?", shielded":""}. ${TYPES[g.type].tx}${!S.outcome?` After END TURN: ${fg.owner==="us"?"yours":"corp"}, ${Math.max(0,fg.hp)}${willFire?", fires":""}.`:""}</title>`}
+    o+=`<title>${us?"Yours":"Corp"} ${g.type}: ${Math.max(0,g.hp)} integrity${g.virus?`, virus ${g.virus}`:""}${shielded(st,i)?", shielded":""}. ${us?TYPES[g.type].tx:"Protocol "+PRO[g.type].nm+": "+PRO[g.type].tx()+(armT.has(g.type)?" ARMED this END TURN.":"")}${!S.outcome?` After END TURN: ${fg.owner==="us"?"yours":"corp"}, ${Math.max(0,fg.hp)}${willFire?", fires":""}.`:""}</title>`}
   for(const p of pt){const a=ang(p);o+=`<polygon points="${P(RO+6,a)} ${P(RO+26,a-0.07)} ${P(RO+26,a+0.07)}" fill="#ffe066"/>`}
   if(S.cfg.imp.GHOSTPTR){const a=ang(GHOST);o+=`<polygon points="${P(RO+6,a)} ${P(RO+26,a-0.07)} ${P(RO+26,a+0.07)}" fill="#36d6c3"><title>Ghost pointer: fires only your segment.</title></polygon>`}
   const sp=spinNow(st),sp2=spin2Now(st);
@@ -502,15 +548,16 @@ function renderFight(){if(!S)return;const {st,ev,f,pv}=view();let o="";const pt=
   $("bpx").innerHTML=S.cfg.boss?`<span class="note">${st.bp===1?"PURGE at 5 owned":st.bp===2?"PROTOCOL at 9 owned":"Lockdown protocol"}</span>`:"";
   $("dc").textContent=S.draw.length;$("dsc").textContent=S.discard.length;
   const gain=ev.took.length,loss=ev.flips.length-ev.took.length;
-  $("chain").innerHTML=S.outcome?"":S.chain>=2?`CHAIN ×${S.chain} <small>this turn: ${S.chain} taken, +${S.chainE} energy back</small>`:S.chain?`<small>This turn: 1 taken, +${S.chainE} energy back.</small>`:`<small>[Chain] every takeover fires the taken segment and gives +${S.cfg.chainEnergy} energy.</small>`.replace("[Chain]",kwh("[CHAIN|Chain]:"));
-  $("fc").innerHTML=S.outcome?"":`This END TURN: spin <span class="s">${ev.spin>0?"+":""}${ev.spin}${ev.spin2!=null?" then "+(ev.spin2>0?"+":"")+ev.spin2:""}</span> · fires ${[...ev.ptr,...ev.extra].map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")} · <span class="g">+${gain} taken</span>${f.bonusE?` <span class="g">(+${f.bonusE} energy next turn)</span>`:""} · <span class="n">−${loss} lost</span> → owned ${owned(f)}${f.outcome==="won"?' <span class="g">WIN</span>':f.outcome==="lost"?' <span class="n">LOCKED OUT</span>':""}${ev.purge?' <span class="n">PURGE</span>':""}${st!==S?" (with this play)":""}`;
+  const eb=S.cfg.chainEnergy?`, +${S.chainE} energy back`:"";
+  $("chain").innerHTML=S.outcome?"":S.chain>=2?`CHAIN ×${S.chain} <small>this turn: ${S.chain} taken${eb}</small>`:S.chain?`<small>This turn: 1 taken${eb}.</small>`:`<small>[Chain] every takeover fires the taken segment${S.cfg.chainEnergy?` and gives +${S.cfg.chainEnergy} energy`:""}.</small>`.replace("[Chain]",kwh("[CHAIN|Chain]:"));
+  $("fc").innerHTML=S.outcome?"":`This END TURN: spin <span class="s">${ev.spin>0?"+":""}${ev.spin}${ev.spin2!=null?" then "+(ev.spin2>0?"+":"")+ev.spin2:""}</span> · pointers on ${ev.ptr.map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")}${ev.extra.length?`; also fires ${ev.extra.map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")}`:""} · <span class="g">+${gain} taken</span>${f.bonusE?` <span class="g">(+${f.bonusE} energy next turn)</span>`:""} · <span class="n">−${loss} lost</span> → owned ${owned(f)}${f.outcome==="won"?' <span class="g">WIN</span>':f.outcome==="lost"?' <span class="n">LOCKED OUT</span>':""}${ev.purge?' <span class="n">PURGE</span>':""}${f.drawPen?` <span class="n">(draw ${f.drawPen} fewer next turn)</span>`:""}${st!==S?" (with this play)":""}<span class="pro">${proFc(st,ev,true)}</span>`;
   $("banner").innerHTML=H.banner();
   const sig=JSON.stringify([S.hand.map(x=>x.id),sel,S.en,S.zd,S.jam,S.rev,S.cascade,S.blackout,S.outcome]);
   if(sig!==handSig){handSig=sig;const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const b=document.createElement("button");b.className="card"+(i===sel?" sel":"")+(cd.up?" up":"");b.innerHTML=cardHtml(cd,`${i+1}. `,S);
     if(!playable(S,cd))b.style.opacity=.5;b.onclick=()=>cardClick(i);b.onmouseenter=()=>{hoverCard=i;if(CARDS[cd.k].t==="none")renderFight()};b.onmouseleave=()=>{hoverCard=-1;if(CARDS[cd.k].t==="none")renderFight()};h.append(b)})}
   $("nudgeRow").hidden=!(c&&CARDS[c.k].t==="dir");
   const hc=S.hand[hoverCard];
-  $("hint").textContent=S.outcome?"":pv?(pv.took.length?`${cname((c||hc).k)} takes ${pv.took.length}: ${pv.took.map(i=>st.segs[i].type).join(", ")} (+${pv.took.length*S.cfg.chainEnergy} energy).`:`${cname((c||hc).k)}: no takeover now.`)+(pv.purge?" Triggers PURGE.":"")
+  $("hint").textContent=S.outcome?"":pv?(pv.took.length?`${cname((c||hc).k)} takes ${pv.took.length}: ${pv.took.map(i=>st.segs[i].type).join(", ")}${S.cfg.chainEnergy?` (+${pv.took.length*S.cfg.chainEnergy} energy)`:""}.`:`${cname((c||hc).k)}: no takeover now.`)+(pv.purge?" Triggers PURGE.":"")
     :flash?flash:!c?"Pick a card (hover to preview). Space ends the turn.":CARDS[c.k].t==="dir"?"NUDGE: pick −1 or +1 (Q / E).":`Click a highlighted segment for ${cname(c.k)}.`;
   $("endBtn").disabled=!!S.outcome;$("undo").disabled=!H.canUndo();$("log").textContent=H.log().join("\n");H.after(st,f)}
 /* ---- campaign wiring of the fight view: every input becomes a move id sent through H.move (the same path as window.CMP.move) ---- */
@@ -521,14 +568,14 @@ function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;flash="";if(!p
 function doPlay(tg){const hi=sel;sel=-1;hover=null;H.move(tg.seg!=null?`play:${hi}@${tg.seg}`:`play:${hi}@${tg.dir>0?"+1":"-1"}`)}
 function mount(el,s,info,hooks){S=s;H=hooks;sel=-1;hover=null;hoverCard=-1;flash="";
   el.innerHTML=`<div class="wrap fw"><div><svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Corp wheel"></svg>
-  <p class="cap"><b>Reading the wheel.</b> Big letter = segment type, big number = integrity now. Small circle = integrity <i>after END TURN</i> (yellow ring: it fires at END TURN; teal or red fill: it changes hands). Blue inner arc = shielded. While you aim or hover a card, a gold <b>+</b> marks every segment it would take, chain included. The core shows this END TURN's spin and the next three.</p></div>
+  <p class="cap"><b>Reading the wheel.</b> Big letter = segment type, big number = integrity now. Small circle = integrity <i>after END TURN</i> (yellow ring: it fires at END TURN; teal or red fill: it changes hands). Red outer arc = a corp segment whose type is <b>armed</b> this END TURN (it runs its protocol). Blue inner arc = shielded. Red v = virus on yours. While you aim or hover a card, a gold <b>+</b> marks every segment it would take, chain included. The core shows this END TURN's spin and the next three.</p></div>
   <div class="side"><div id="banner"></div><div class="rule"><b>${info.title}</b> ${kwh(ARCHS[s.cfg.arch].rule)}</div>
   <div class="stats"><span>Owned <b id="own"></b>/12</span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span><span>Lockdown after turn <b id="lock"></b></span><span id="bpx"></span></div>
   <div class="chain" id="chain"></div><div class="fc" id="fc"></div><div class="hint" id="hint"></div>
   <div class="row" id="nudgeRow" hidden><button id="nudgeL">Nudge −1 (Q)</button><button id="nudgeR">Nudge +1 (E)</button></div>
   <div class="hand" id="hand"></div>
-  <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button class="jack" id="jackBtn">JACK OUT (J)</button><button id="undo">Undo (Z)</button><span class="note">Draw <span id="dc"></span> · discard <span id="dsc"></span></span></div>
-  <div class="note" id="handInfo"></div><div class="jackfc" id="jackFc"></div><div class="panel assets" id="fightAssets"></div>
+  <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button><span class="note">Draw <span id="dc"></span> · discard <span id="dsc"></span></span></div>
+  <div class="note" id="handInfo"></div><div class="fnote" id="fightFc"></div><div class="panel assets" id="fightAssets"></div>
   <div class="log" id="log"></div></div></div>`;
   $("wh").addEventListener("click",e=>{if(sel<0||!S||S.outcome)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c,tg.seg))return;doPlay(tg)});
   $("wh").addEventListener("mousemove",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&canTarget(S,c,tg.seg)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;renderFight()}});
@@ -536,22 +583,22 @@ function mount(el,s,info,hooks){S=s;H=hooks;sel=-1;hover=null;hoverCard=-1;flash
   $("nudgeL").onclick=()=>doPlay({dir:-1});$("nudgeR").onclick=()=>doPlay({dir:1});
   $("nudgeL").onmouseenter=()=>{hover={dir:-1};renderFight()};$("nudgeR").onmouseenter=()=>{hover={dir:1};renderFight()};
   $("nudgeL").onmouseleave=$("nudgeR").onmouseleave=()=>{hover=null;renderFight()};
-  $("endBtn").onclick=()=>{if(H.guardEnd&&H.guardEnd()){renderFight();return}sel=-1;hover=null;hoverCard=-1;H.move("end")};$("undo").onclick=()=>H.move("undo");$("jackBtn").onclick=()=>H.move("jackout");handSig="";renderFight()}
+  $("endBtn").onclick=()=>{if(H.guardEnd&&H.guardEnd()){renderFight();return}sel=-1;hover=null;hoverCard=-1;H.move("end")};$("undo").onclick=()=>H.move("undo");handSig="";renderFight()}
 function show(s,fl){S=s;flash=fl||"";sel=-1;hover=null;hoverCard=-1;handSig="";renderFight()}
 function key(e,k){if(!S)return false;const c=S.hand[sel];
-  if(k===" "){e.preventDefault();if(S.outcome)H.move("continue");else if(H.guardEnd&&H.guardEnd())renderFight();else H.move("end")}else if(k==="z")H.move("undo");else if(k==="j")H.move("jackout");
+  if(k===" "){e.preventDefault();if(S.outcome)H.move("continue");else if(H.guardEnd&&H.guardEnd())renderFight();else H.move("end")}else if(k==="z")H.move("undo");
   else if((k==="q"||k==="e")&&c&&CARDS[c.k].t==="dir")doPlay({dir:k==="q"?-1:1});
   else if(k==="escape"){sel=-1;hover=null;renderFight()}else if(/^[1-9]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}else return false;return true}
 return{N,KW,kwh,kwp,TYPES,RAID,ARCH_C,CARDS,cname,OPS,IMPS,INAME,ARCHS,LVDEF,LVNAME,get LV(){return LV},TIER,rnd,shuffle,pick,mod,nb,fightCfg,newFight,cloneS,play,check,owned,endTurn,resolve,canTarget,playable,cardCost,
-  ptrs,spinNow,spin2Now,shielded,POOL,STARTER,rollCards,rollImps,deckArch,jackOut,canJack,fightText,cardHtml,esc,ui:{mount,show,key,render:()=>renderFight()}};
+  ptrs,spinNow,spin2Now,shielded,POOL,STARTER,rollCards,rollImps,deckArch,PRO,proLabel,proFc,fightText,cardHtml,esc,ui:{mount,show,key,render:()=>renderFight()}};
 
 })();
 /* ===== TKB: TKR_BOT's fight search (copied from takeover_run.html) ===== */
 const TKB=(function(){const T=TK;const N=12;
   const VAL={BREACH:4,OVERLOAD:5,VIRUS:4,FORTIFY:2,NUDGE:3,SPLICE:6,JAM:4,REVERSE:4,BLACKOUT:4,PATCH:3,OVERCLOCK:5,SALVO:5,CASCADE:6,LOCKON:5,DAISY:5,WORM:5,PAYLOAD:5,INCUBATE:3,ROOTKIT:6,BATTERY:4,OVERDRIVE:5,BOOTSTRAP:4,SIPHON:3,SURGE:5};
-  const IVAL={ZERODAY:8,SLEEPER:8,HEATSINK:7,CAPACITOR:6,GHOSTPTR:6,FAILSAFE:5,BACKDOOR:4,VIRALLOAD:4};
+  const IVAL={CHAINRX:6,ZERODAY:8,SLEEPER:8,HEATSINK:7,CAPACITOR:6,GHOSTPTR:6,FAILSAFE:5,BACKDOOR:4,VIRALLOAD:4};
   function evalS(s){const f=T.cloneS(s);T.resolve(f);if(f.outcome==="won")return 1e6-f.turn*1e3;if(f.outcome==="lost")return-1e5+T.owned(f)*100;
-    let sc=T.owned(f)*100+f.bonusE*12+f.bonusD*8;for(let i=0;i<N;i++){const g=f.segs[i];if(g.owner==="us")sc+=Math.min(g.hp,8)*3;else{sc+=g.virus*f.cfg.virusDmg*4;
+    let sc=T.owned(f)*100+f.bonusE*12+f.bonusD*8-f.drawPen*10;for(let i=0;i<N;i++){const g=f.segs[i];if(g.owner==="us")sc+=Math.min(g.hp,8)*3-g.virus*f.cfg.pro.virus*3;else{sc+=g.virus*f.cfg.virusDmg*4;
       if(f.segs[(i+1)%N].owner==="us"||f.segs[(i+N-1)%N].owner==="us")sc-=g.hp*4}}return sc}
   function moves(s){const m=[];const seen=new Set();s.hand.forEach((cd,hi)=>{const key=cd.k+(cd.up?"+":"");if(seen.has(key))return;seen.add(key);if(!T.playable(s,cd))return;const d=T.CARDS[cd.k];
     if(d.t==="none")m.push([hi,{}]);else if(d.t==="dir"){m.push([hi,{dir:1}]);m.push([hi,{dir:-1}])}else for(let i=0;i<N;i++)if(T.canTarget(s,cd,i))m.push([hi,{seg:i}])});return m}
@@ -652,7 +699,8 @@ const TALENTS={
   AP:{n:"AP ROUNDS",tx:"Its hits ignore armor."},HEAD:{n:"HEADHUNTER",tx:"Its first kill each round pays 2 credits."},SIGNAL:{n:"SIGNAL BOOST",tx:"Jams +1 and jam reach +1."},
   LEARN:{n:"FAST LEARNER",tx:"Earns double XP."},QUICK:{n:"QUICK DRAW",tx:"One more action on tick 1."},EXEC:{n:"EXECUTIONER",tx:"A hit that leaves a unit at 2 hp or less kills it."},
   TANK:{n:"TANK BUSTER",tx:"+2 damage on Heavies and Riots."},SKEET:{n:"SKEET",tx:"+2 damage on Bikes and Drones."},STAR:{n:"STAR POWER",tx:"Its weapons count one star higher."},
-  CROSS:{n:"CROSS-TRAINED",tx:"Learns one more trait (named on the offer)."},HOLSTER:{n:"SECOND HOLSTER",tx:"Holds one more weapon."}};
+  CROSS:{n:"CROSS-TRAINED",tx:"Learns one more trait (named on the offer)."},HOLSTER:{n:"SECOND HOLSTER",tx:"Holds one more weapon."},
+  COMBO:{n:"CHAIN RUNNER",tx:"Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). No raid effect."}};
 const TLK=Object.keys(TALENTS);const STACK=new Set(["REACH","DMG","SHOT"]);
 /* operator classes: the Takeover crew (Bridge 2). The class biases the first trait rolled. */
 const CLS={SAPPER:{n:"Sapper",sig:["DEMO","BRAWLER","GHOST"],tk:"VIRUS cards in Takeover"},HACKER:{n:"Hacker",sig:["WIRED","SPOTTER","OVERCLOCK"],tk:"SPLICE / JAM cards in Takeover"},
@@ -861,7 +909,7 @@ function reasonOf(r){const nm=UNITS[r.k].n+" #"+r.id;
 const AMR_BOT=(()=>{
   const TV={COOLHAND:3,POINTMAN:3,DEMO:3,TWOGUN:4,SPOTTER:2.5,WIRED:3,OVERCLOCK:4,GHOST:2,SCAVENGER:2,BRAWLER:2.5,STEADY:2};
   const WV={SMG:2.4,RAIL:2.8,GL:2.8,FLAMER:2.2,NAIL:2.2,CHARGE:2.4,BARRIER:2,JAMMER:2.4,DRONES:2.6,LANCE:2.8,PISTOL:2,BLADE:2.4,LONG:3.2};
-  const TP={STAR:9,SHOT:7,DMG:7,CROSS:6.5,HOLSTER:6,REACH:6,AP:5,QUICK:5,PIERCE:4,EXEC:4,TANK:3.5,SKEET:3,HEAD:3,FORT:2,SIGNAL:2,LEARN:2.5};
+  const TP={COMBO:4,STAR:9,SHOT:7,DMG:7,CROSS:6.5,HOLSTER:6,REACH:6,AP:5,QUICK:5,PIERCE:4,EXEC:4,TANK:3.5,SKEET:3,HEAD:3,FORT:2,SIGNAL:2,LEARN:2.5};
   const opVal=(s,o)=>(s.noTraits?0:o.traits.reduce((a,t)=>a+TV[t],0))+o.lv;
   function score(ev){let hpK=0,cr=0;for(const u of ev.units)if(u.dead&&!u.breach)hpK+=u.hp0;for(const c of ev.cred)cr+=c.c;return(ev.coreFrom-ev.coreTo)*6+(ev.to-ev.from)-0.25*hpK-0.3*cr}
   function synBonus(s,k){if(s.noTraits||s.noSyn)return 0;let b=0;for(const o of s.ops)if(synOf(s,o,k).length)b+=3;return Math.min(6,b)}
@@ -1184,11 +1232,11 @@ return{newState,resolveRound,forecast,buy,reroll,sell,equip,unequip,place,unplac
 /* ===================== CMA: the campaign, variant B (pure; seeded mulberry32 only; every player input is a move id) =====================
    Identical to campaign.html (CMP) except the raid: Autobattle Rounds (AM, copied from raid_auto_rounds.html) replaces the Roadblock Maze.
    The crew are AMR operators (class + traits rolled at recruit); levels, XP and talents persist across the campaign's raids. */
-const CL0={coverStart:12,heatQuiet:0,quietTurns:4,heatLoud:1,loudTurns:7,heatLong:2,heatLost:2,heatElite:1,jackMin:7,patrolHeat:1,lieLowHeat:2,lieLowCover:4,
+const CL0={coverStart:12,heatQuiet:0,quietTurns:4,heatLoud:1,loudTurns:7,heatLong:2,heatLost:2,heatElite:1,patrolHeat:1,lieLowHeat:2,lieLowCover:4,
   ventClean:2,ventDamaged:1,ventOverrun:0,coverClean:2,coverDamaged:3,coverOverrun:6,skipCover:3,hqHeatHp:1,
   coverLossCap:4,segPerAsset:1,energyWarn:3,raidRounds:4,heatMedium:2,heatHard:5,heatDoctrine:3,cOverrun:0,armoryCarry:0,crewMin:3,relicOffer:2,distHpPct:75};
 const CLNAME={coverStart:"Starting Cover",heatQuiet:"Heat: a quiet fight",quietTurns:"Quiet: the fight is over by turn",heatLoud:"Heat: a loud fight",loudTurns:"Loud: over by turn (later = long)",heatLong:"Heat: a long fight",heatLost:"Heat: a lost fight",
-  heatElite:"Heat: extra for an elite",jackMin:"JACK OUT from this many owned",patrolHeat:"Heat on entering a patrolled district",lieLowHeat:"Lie low: Heat lost",lieLowCover:"Lie low: Cover regained",
+  heatElite:"Heat: extra for an elite",patrolHeat:"Heat on entering a patrolled district",lieLowHeat:"Lie low: Heat lost",lieLowCover:"Lie low: Cover regained",
   ventClean:"Raid clean: Heat lost",ventDamaged:"Raid damaged: Heat lost",ventOverrun:"Raid overrun: Heat lost",coverClean:"Raid clean: Cover gained",coverDamaged:"Raid damaged: Cover lost",coverOverrun:"Raid overrun: Cover lost",
   skipCover:"Skip a recruit: Cover gained",hqHeatHp:"Corp HQ: boss integrity per Heat",coverLossCap:"Lost fight: Cover lost, at most",segPerAsset:"Held segments per asset unit (1 = one each)",energyWarn:"Log energy overflow from this much unspent with an empty hand",
   raidRounds:"Raid: rounds (the first N waves)",heatMedium:"Raid: Medium waves from Heat",heatHard:"Raid: Hard waves from Heat",heatDoctrine:"Raid: a corp doctrine (not Standard) from Heat",cOverrun:"Raid: grade C counts as overrun (0/1)",
@@ -1230,7 +1278,7 @@ const distName=seed=>{const dl=DIST_NAMES.length;return DIST_NAMES[(seed-1)%dl]+
 function newCampaign(seed){seed=Math.max(1,Math.floor(+seed)||1);
   const C={seed,rng:(Math.imul(seed,48271)+12345)|0,ops:[],pick:[],deck:[],uid:1,imps:[],ban:new Set(),cover:CL.coverStart,coverMax:CL.coverStart,heat:0,step:0,
     screen:"ops",city:null,D:null,S:null,fundo:[],flog:[],flash:"",fturns:0,rs:null,rcfg:null,rundo:[],rlog:[],snaps:null,offer:null,after:null,last:null,
-    fights:[],raids:[],done:[],heatLog:[{at:"start",heat:0}],jacks:0,result:"",died:"",moves:0,
+    fights:[],raids:[],done:[],heatLog:[{at:"start",heat:0}],result:"",died:"",moves:0,
     crew:[],cand:null,orng:(Math.imul(seed,0x85EBCA6B)^0x27D4EB2F)|0,kit:{},carry:[],rstat:null,rev:null,rpre:null};
   for(const [k,v] of Object.entries(TK.STARTER))for(let i=0;i<v;i++)C.deck.push({id:C.uid++,k,up:false});
   C.city=genCity(C);C.cand=rollSet(C,OPK);return C}
@@ -1248,17 +1296,17 @@ function enterDistrict(C,x){const dd=(C.city.steps[C.step]||[])[x];if(!dd)return
 function enterHQ(C){C.D={hq:true,st:4,name:"Corp HQ",seed:0,floor:0,nodes:[[{id:0,type:"boss",arch:"boss",tier:"boss"}]],path:[],fights:[],cur:null,patrol:false};C.screen="netrun"}
 const fightSeed=(C,n)=>(Math.imul(C.seed,7919)+C.D.st*7907+n.id*104729+13)|0;
 function enterRoom(C,id){const n=(C.D.nodes[C.D.floor]||[]).find(q=>q.id===id);if(!n)return false;C.D.path.push(id);C.D.cur=n;
-  if(n.type==="fight"||n.type==="elite"||n.type==="boss"){const cfg=TK.fightCfg(C,{type:n.type,f:n.tier,arch:n.arch});cfg.jackMin=CL.jackMin;if(n.type==="boss")cfg.hpBonus+=C.heat*CL.hqHeatHp;
+  if(n.type==="fight"||n.type==="elite"||n.type==="boss"){const cfg=TK.fightCfg(C,{type:n.type,f:n.tier,arch:n.arch});if(n.type==="boss")cfg.hpBonus+=C.heat*CL.hqHeatHp;
     C.S=TK.newFight(cfg,fightSeed(C,n),C.deck);C.fundo=[];C.flash="";C.fturns=0;C.flog=[`${where(C)}: ${ROOM_LBL[n.type]} vs the ${TK.ARCHS[n.arch].nm} wheel. Your beachhead is under the top pointer.`];C.screen="fight"}
   else if(n.type==="safe"){C.offer={buy:TK.rollCards(C,3,true)};C.screen="safe"}
   else{const imp=TK.rollImps(C,1)[0];const ups=TK.shuffle(C,C.deck.filter(c=>!c.up)).slice(0,2).map(c=>c.id);C.offer={imp,ups};C.screen="event"}return true}
 /* ---- fight moves ---- */
 function fPlay(C,hi,tg){const S=C.S;if(!S||S.outcome)return false;const c=S.hand[hi];if(!c)return false;const before=TK.cloneS(S);tg=tg||{};if(!TK.play(S,hi,tg))return false;C.fundo.push(before);
   const ev=S.last,n=ev.took.length,tn=tg.seg!=null?" on "+before.segs[tg.seg].type:tg.dir?" "+(tg.dir>0?"+1":"−1"):"";
-  C.flog.unshift(`T${S.turn}: ${TK.cname(c.k)}${tn}${n?` → took ${ev.took.map(i=>S.segs[i].type).join(", ")} (+${n*S.cfg.chainEnergy}⚡)`:""}${ev.purge?" · PURGE":""}${ev.p3?" · LOCKDOWN PROTOCOL":""}`);
+  C.flog.unshift(`T${S.turn}: ${TK.cname(c.k)}${tn}${n?` → took ${ev.took.map(i=>S.segs[i].type).join(", ")}${S.cfg.chainEnergy?` (+${n*S.cfg.chainEnergy}⚡)`:""}`:""}${ev.purge?" · PURGE":""}${ev.p3?" · LOCKDOWN PROTOCOL":""}`);
   C.flash=n>=2?`CHAIN! ${TK.cname(c.k)} took ${n} segments.`:n?`Took ${ev.took.map(i=>S.segs[i].type).join(", ")}.`:"";if(S.outcome){C.fturns=S.turn;C.fundo=[]}return true}
-/* Why one of your segments went back to the corp at END TURN (pre = the state before it): the corp segments next to it that fired, then the counterattack. */
-function flipCause(pre,ev,i){const S=pre,nb=TK.nb(i);const fireDmg={NODE:1,TURRET:2,SPAWNER:3,CORE:2};let fd=0;const src=[];
+/* Why one of your segments went back to the corp at END TURN: the protocol (or virus, or counterattack) that broke it, recorded by the engine. */
+function flipCause(pre,ev,i){if(ev.cause&&ev.cause[i])return ev.cause[i];const S=pre,nb=TK.nb(i);const fireDmg={NODE:1,TURRET:2,SPAWNER:3,CORE:2};let fd=0;const src=[];
   for(const j of nb){const g=S.segs[j];if(g.owner==="corp"&&ev.fired.includes(j)&&fireDmg[g.type]){fd+=fireDmg[g.type];src.push(j)}}
   const per=Math.max(0,S.cfg.counter+(S.bp===3?1:0)-(S.cfg.imp.HEATSINK?1:0));const cn=nb.filter(j=>S.segs[j].owner==="corp").length;
   const fireTx=()=>{const sp=src.filter(j=>S.segs[j].type==="SPAWNER");if(sp.length&&S.cfg.arch==="swarm"&&S.turn%2===0)return"a SPAWNER brood";return"the corp "+src.map(j=>S.segs[j].type+"@"+j).join(" + ")+" firing"};
@@ -1268,20 +1316,17 @@ function fEnd(C){const S=C.S;if(!S||S.outcome)return false;const b=TK.owned(S),p
   const lostI=ev.flips.filter((i,k)=>ev.flips.indexOf(i)===k&&pre.segs[i].owner==="us"&&S.segs[i].owner==="corp");
   if(en0>=CL.energyWarn&&hand0===0)C.flog.unshift(`T${t0} END: energy overflow: ${en0} energy unspent and no cards in hand (unspent energy is lost).`);
   for(const i of lostI)C.flog.unshift(`T${t0} END: lost ${pre.segs[i].type}@${i} to ${flipCause(pre,ev,i)}.`);
-  C.flog.unshift(`T${S.turn-1} END: spin ${ev.spin}${ev.spin2!=null?" then "+ev.spin2:""}, fires ${[...ev.ptr,...ev.extra].map(i=>pre.segs[i].type).join("/")}${ev.took.length?`, took ${ev.took.map(i=>S.segs[i].type).join(", ")}`:""}${ev.flips.length-ev.took.length?`, lost ${ev.flips.length-ev.took.length}`:""}${ev.purge?" · PURGE":""}${ev.p3?" · LOCKDOWN PROTOCOL":""}: owned ${b} → ${TK.owned(S)}.`);
+  C.flog.unshift(`T${S.turn-1} END: spin ${ev.spin}${ev.spin2!=null?" then "+ev.spin2:""}, armed ${[...new Set(ev.arm.map(a=>a.type))].map(k=>TK.proLabel(k)).join(" + ")||"nothing"}, your fires ${[...ev.ptr,...ev.extra].filter(i=>pre.segs[i].owner==="us").map(i=>pre.segs[i].type).join("/")||"none"}${ev.took.length?`, took ${ev.took.map(i=>S.segs[i].type).join(", ")}`:""}${ev.flips.length-ev.took.length?`, lost ${ev.flips.length-ev.took.length}`:""}${ev.purge?" · PURGE":""}${ev.p3?" · LOCKDOWN PROTOCOL":""}: owned ${b} → ${TK.owned(S)}.`);
   C.flash=ev.took.length>=2?`END TURN chain: the corp spin took ${ev.took.length} for you!`:"";if(S.outcome)C.fturns=S.turn-1;return true}
-function fJack(C){const S=C.S;if(!S||!TK.jackOut(S))return false;C.fturns=S.turn;C.fundo=[];C.flog.unshift(`T${S.turn}: JACK OUT with ${TK.owned(S)}/12 held.`);C.flash="";return true}
 function heldOf(S){const h={};for(const g of S.segs)if(g.owner==="us")h[g.type]=(h[g.type]||0)+1;return h}
 /* Heat a fight makes: lost = heatLost; else quiet (over by quietTurns) or loud; an elite adds heatElite. The boss makes none. */
 function fightHeat(o,turns,type){if(type==="boss")return 0;return(o==="lost"?CL.heatLost:turns<=CL.quietTurns?CL.heatQuiet:turns<=CL.loudTurns?CL.heatLoud:CL.heatLong)+(type==="elite"?CL.heatElite:0)}
 const heatSched=type=>type==="boss"?"no Heat":`Heat +${fightHeat("won",1,type)} if over by turn ${CL.quietTurns}, +${fightHeat("won",CL.loudTurns,type)} by turn ${CL.loudTurns}, +${fightHeat("won",99,type)} later, +${fightHeat("lost",1,type)} if lost`;
 /* Cover a lost fight costs: 1 per corp segment left, at most CL.coverLossCap. */
 function lostCover(S){return Math.min(CL.coverLossCap,Math.max(0,(TK.N-TK.owned(S))*TK.LV.coverPerSeg))}
-/* What JACK OUT or a win would give right now (exact; used by the button, the API and the bot). */
-function endNow(C,o){const S=C.S,n=C.D.cur;const turns=o==="won"?(S.ph==="play"?S.turn:S.turn-1):S.turn;return{held:heldOf(S),heat:fightHeat(o,turns,n.type),turns}}
-function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.cur;const held=heldOf(S);const o=S.outcome;const won=o!=="lost";const turns=C.fturns||S.turn;const left=TK.N-TK.owned(S);
+function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.cur;const held=heldOf(S);const o=S.outcome;const won=o==="won";const turns=C.fturns||S.turn;const left=TK.N-TK.owned(S);
   const loss=won?0:lostCover(C.S);const rawLoss=won?0:left*TK.LV.coverPerSeg;const dh=fightHeat(o,turns,n.type);C.heat=clamp(C.heat+dh,0,5);
-  const rec={st:C.D.st,dist:C.D.name,node:n.id,type:n.type,arch:n.arch,outcome:o,turns,owned:TK.owned(S),held,heat:dh,heatAfter:C.heat,cover:loss,capped:rawLoss>loss};C.D.fights.push(rec);C.fights.push(rec);if(o==="jacked")C.jacks++;
+  const rec={st:C.D.st,dist:C.D.name,node:n.id,type:n.type,arch:n.arch,outcome:o,turns,owned:TK.owned(S),held,heat:dh,heatAfter:C.heat,cover:loss,capped:rawLoss>loss};C.D.fights.push(rec);C.fights.push(rec);
   if(dh)C.heatLog.push({at:`${C.D.name} ${n.type} (${o}, ${turns} turns)`,heat:C.heat});C.S=null;C.fundo=[];C.last=rec;
   if(n.type==="boss"){C.result=won?"won":"lost";if(!won)C.died="the BLOCK SERVER";C.screen="end";return true}
   if(!won){C.cover=Math.max(0,C.cover-loss);if(C.cover<=0){C.result="lost";C.died=`district ${C.D.st} ${n.type}`;C.screen="end";return true}}
@@ -1341,7 +1386,7 @@ function doMove(C,id){if(!C||typeof id!=="string")return false;const [a,b0]=id.s
   if(sc==="fight"){const S=C.S;
     if(a==="continue")return S.outcome?finishFight(C):false;
     if(a==="undo"){if(!C.fundo.length)return false;C.S=C.fundo.pop();C.flog.shift();C.flash="";return true}
-    if(a==="end")return fEnd(C);if(a==="jackout")return fJack(C);
+    if(a==="end")return fEnd(C);
     if(a==="play"){const [h,t]=b.split("@");const hi=+h;if(!(hi>=0))return false;let tg={};if(t==="+1"||t==="-1")tg={dir:+t};else if(t!=null&&t!=="")tg={seg:+t};return fPlay(C,hi,tg)}return false}
   if(sc==="reward"){const o=C.offer;if(a==="continue"&&o.lost){nextFloor(C);return true}
     if(a==="card"&&!o.cardTaken){if(b!=="skip"){if(!o.cards.includes(b))return false;C.deck.push({id:C.uid++,k:b,up:false})}o.cardTaken=true;return rewardDone(C)}
@@ -1390,7 +1435,6 @@ function fightMoves(C){const S=C.S,M=[];if(S.outcome)return[{id:"continue",tx:"C
   const f=TK.cloneS(S);TK.resolve(f);
   if(f.outcome==="lost")M.push({id:"end",tx:`WARNING: LOCKED OUT. END TURN loses the fight (owned ${TK.owned(S)}→${TK.owned(f)}, Cover −${lostCover(f)}, Heat +${fightHeat("lost",S.turn,C.D.cur.type)}). The page asks for a confirm; this move does not.`});
   else M.push({id:"end",tx:`END TURN: owned ${TK.owned(S)}→${TK.owned(f)}${f.outcome==="won"?` WIN (Heat +${fightHeat("won",S.turn,C.D.cur.type)})`:""}`});
-  if(TK.canJack(S)){const j=endNow(C,"jacked");const wl=wasteList(tally(C.D).t,j.held);M.push({id:"jackout",tx:`JACK OUT now: keep ${assetStr(j.held)} as raid assets, Heat +${j.heat}${wl.length?`; wasted past the cap: ${wl.join(", ")}`:""}`})}
   if(C.fundo.length)M.push({id:"undo",tx:"Undo the last card this turn"});return M}
 /* the raid's legal moves, each with its exact forecast (the AMR resolver on a copy); spots and barricades are grouped past the best few */
 function raidMoves(C){const s=C.rs,M=[];if(s.result)return[{id:"continue",tx:`Continue to the aftermath (${gradeOf(s.result).toUpperCase()})`}];
@@ -1456,7 +1500,7 @@ function screenTx(C){const sc=C.screen,L=[];
   if(sc==="ops"){L.push(`Pick 2 of 4 operatives (picked: ${C.pick.join(", ")||"none"}). Each adds 2 cards and a netrun passive, and is a raid operator whose traits were rolled now: levels and talents grow over the campaign.`);for(const o of C.cand)L.push(`  ${o.cls}: ${opTx(o)}. ${o.traits.map(t=>AM.tn(t)+": "+AM.TRAITS[t].tx).join(" ")}`)}
   else if(sc==="map")L.push(`City map, step ${C.step+1} of 3 toward Corp HQ. Pick one district: you netrun it (2 fights + 1 room), then the corp raids it. Done: ${C.done.map(d=>`${d.name} (${d.grade})`).join(", ")||"none"}.`);
   else if(sc==="netrun"){L.push(`${where(C)}: block climb, floor ${C.D.floor+1}/${C.D.nodes.length}. Pick a room.`);if(!C.D.hq)L.push(`Held so far (raid assets): ${assetStr(tally(C.D).t)}. After the top floor: the raid.`);else L.push(`The BLOCK SERVER: take all 12 to win. Heat ${C.heat} gives every boss segment +${C.heat*CL.hqHeatHp} integrity.`)}
-  else if(sc==="fight"){const n=C.D.cur;L.push(`${where(C)}: ${ROOM_LBL[n.type]} vs ${TK.ARCHS[n.arch].nm}. ${heatSched(n.type)} (a lost fight also costs Cover −${TK.LV.coverPerSeg} per corp segment left, at most ${CL.coverLossCap}).${TK.canJack(C.S)?" JACK OUT is available.":n.type==="boss"?"":` JACK OUT opens at ${CL.jackMin} owned.`}`);L.push(TK.fightText(C.S));if(C.S.outcome)L.push(`Fight over: ${C.S.outcome}. Held: ${assetStr(heldOf(C.S))}.`)}
+  else if(sc==="fight"){const n=C.D.cur;L.push(`${where(C)}: ${ROOM_LBL[n.type]} vs ${TK.ARCHS[n.arch].nm}. ${heatSched(n.type)} (a lost fight also costs Cover −${TK.LV.coverPerSeg} per corp segment left, at most ${CL.coverLossCap}). No way out: the fight ends won (all 12) or lost (0 owned, or lockdown passed).`);L.push(TK.fightText(C.S));if(C.S.outcome)L.push(`Fight over: ${C.S.outcome}. Held: ${assetStr(heldOf(C.S))}.`)}
   else if(sc==="reward"){const r=C.last;L.push(`Fight ${r.outcome} on turn ${r.turns}: held ${assetStr(r.held)} → raid assets. Heat +${r.heat} (now ${C.heat}).${r.cover?` Cover −${r.cover}${r.capped?` (capped at ${CL.coverLossCap})`:""}.`:""}`)}
   else if(sc==="safe")L.push("Safehouse: one action.");else if(sc==="event")L.push("Event: pick one.");
   else if(sc==="brief"){const {t,by}=tally(C.D);const c=raidCfg(C);L.push(`Raid briefing, ${C.D.name}: the corp column (${AM.FIGHTS[c.fight].nm} waves, ${AM.DOCTRINES[c.doctrine].n} doctrine, ${CL.raidRounds} rounds) pushes down the track to your Safehouse. Heat ${C.heat}: ${heatRule(C.heat).tx}. Rule: ${ruleTx()}.`);
@@ -1465,31 +1509,24 @@ function screenTx(C){const sc=C.screen,L=[];
   else if(sc==="raid")L.push(raidText(C.rs));
   else if(sc==="after"){const r=C.after;L.push(`Raid on ${r.dist}: ${r.grade.toUpperCase()} (AMR grade ${r.amr||"-"}, ground kept ${r.kept}, core ${r.core}/${r.coreMax}). Cover ${r.dc>=0?"+":""}${r.dc}, Heat ${r.dh>=0?"+":""}${r.dh}.${r.recruit?"":" Overrun: no recruit this time."} Crew: ${payTx(r.crewStats,true)}. Synergies live: ${r.syn.join(", ")||"none"}.${r.relics.length&&!r.relicTaken?` Clean raid: pick a relic.`:""}${pendingCrew(C).length?` Talent pending: ${pendingCrew(C).map(o=>o.cs).join(", ")}.`:""}`)}
   else if(sc==="recruit"){L.push("Recruit an operative: new cards and a passive in every fight, and a raid operator (traits rolled now, shown below).");for(const o of C.offer.ops)L.push(`  ${o.cls}: ${opTx(o)}. ${o.traits.map(t=>AM.tn(t)+": "+AM.TRAITS[t].tx).join(" ")}`)}
-  else if(sc==="end")L.push(`Campaign ${C.result.toUpperCase()}${C.died?` (ended at ${C.died})`:""}. Fights ${C.fights.filter(f=>f.outcome!=="lost").length}/${C.fights.length} won (${C.jacks} jacked out). Raids: ${C.raids.map(r=>`${r.dist} ${r.grade} (${r.amr||"-"}, kept ${r.kept}) at Heat ${r.heat} (${payTx(r.crewStats)})`).join("; ")||"none"}. Crew at the end: ${C.crew.map(opTx).join("; ")}. Heat: ${C.heatLog.map(h=>h.heat).join(" → ")}.`);
+  else if(sc==="end")L.push(`Campaign ${C.result.toUpperCase()}${C.died?` (ended at ${C.died})`:""}. Fights ${C.fights.filter(f=>f.outcome!=="lost").length}/${C.fights.length} won. Raids: ${C.raids.map(r=>`${r.dist} ${r.grade} (${r.amr||"-"}, kept ${r.kept}) at Heat ${r.heat} (${payTx(r.crewStats)})`).join("; ")||"none"}. Crew at the end: ${C.crew.map(opTx).join("; ")}. Heat: ${C.heatLog.map(h=>h.heat).join(" → ")}.`);
   return L.join("\n")}
 function apiState(C){if(!C)return{screen:"none",text:"No campaign.",moves:[]};const M=legal(C);
   return{screen:C.screen,status:statusTx(C),text:screenTx(C),moves:M.map(m=>m.hdr?m.tx:`${m.id} — ${m.tx}`),ids:M.filter(m=>!m.hdr).map(m=>m.id),log:(C.screen==="fight"?C.flog:C.screen==="raid"?C.rlog:[]).slice(0,6)}}
 /* ===================== CMA_BOT (CMP_BOT with the raid replaced): plays whole campaigns through doMove (balance check only) =====================
-   Fights: TKR_BOT's short search (TKB.best). JACK OUT policy "smart": once JACK OUT is open and the search sees no win
-   this turn, jack out if finishing 2 turns later would cost more Heat and push Heat to 4+, or if the district already
-   holds 3 TURRETs and 3 NODEs (more would be wasted), or on the lockdown turn.
-   "never" and "always" are the comparison policies. Raids: AMR_BOT each round (talents, auction, draft toward synergies, then pairing x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order.
+   Fights: TKR_BOT's short search (TKB.best), fought to the end (there is no JACK OUT since fix 1). Raids: AMR_BOT each round (talents, auction, draft toward synergies, then pairing x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order.
    Map: a quiet district when Heat is 3+ or Cover is low, else the patrolled one. Rooms: lie low when Heat 3+ or Cover is
    down 5+, an elite when Cover is 10+ and Heat 2 or less, else an event. Recruit: first free of GUNNER, SAPPER, HACKER, FIXER. */
 const CMP_BOT=(function(){
   const PAIRS=[];for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)PAIRS.push([OPK[a],OPK[b]]);
   const REC=["GUNNER","SAPPER","HACKER","FIXER"];
-  function wantJack(C,S,sc,mode){if(mode==="never"||!TK.canJack(S))return false;if(sc>=5e5)return false;if(mode==="always")return true;
-    const ty=C.D.cur.type,now=fightHeat("jacked",S.turn,ty),later=fightHeat("won",S.turn+2,ty);const t=tally(C.D).t;const sat=aUnits(t.TURRET||0)>=ASSET_CAP&&aUnits(t.NODE||0)>=ASSET_CAP;
-    return(later>now&&C.heat+later>=4)||sat||S.turn>=S.cfg.lockdown}
-  function fight(C,mode,stay){let n=0,g=0;while(C.S&&!C.S.outcome&&g++<400){const S=C.S;const [sc,p]=TKB.best(S);
-      if(wantJack(C,S,sc,mode)){fJack(C);break}
+  function fight(C,stay){let n=0,g=0;while(C.S&&!C.S.outcome&&g++<400){const S=C.S;const [,p]=TKB.best(S);
       if(p.length&&n<30){const [hi,tg]=p[0];if(fPlay(C,hi,tg)){n++;continue}}n=0;fEnd(C)}
     if(!stay)doMove(C,"continue")}
   function raid(C,stay){const B=AM.BOT;let g=0;while(C.rs&&!C.rs.result&&g++<20){const s=C.rs;B.talents(s);B.auction(s);B.draft(s);B.talents(s);B.setup(s);if(!rRound(C))break}
     if(C.rs&&!C.rs.result)C.stuck={round:C.rs.round,pending:AM.pending(C.rs).map(o=>o.cs)};if(!stay&&C.rs&&C.rs.result)doMove(C,"continue")}
   const RPREF=["armorer","fence","quarter","claymore","longrifle","bunks"];
-  function runOne(seed,opt){opt=opt||{};const mode=opt.jack||"smart";const C=newCampaign(seed);const pair=opt.ops||PAIRS[(seed-1)%PAIRS.length];
+  function runOne(seed,opt){opt=opt||{};const C=newCampaign(seed);const pair=opt.ops||PAIRS[(seed-1)%PAIRS.length];
     doMove(C,"op:"+pair[0]);doMove(C,"op:"+pair[1]);doMove(C,"start");let g=0;
     while(C.screen!=="end"&&g++<300){const sc=C.screen;
       if(sc==="map"){const row=C.city.steps[C.step];const q=row.findIndex(d=>!d.patrol);const p=1-q;doMove(C,"go:"+((C.heat>=3||C.cover<10)?q:p))}
@@ -1497,7 +1534,7 @@ const CMP_BOT=(function(){
         if(ns.length>1&&ns[0].type==="fight")n=ns[0];
         else if((C.heat>=3||C.cover<=C.coverMax-5)&&has("safe"))n=has("safe");else if(C.cover>=10&&C.heat<=2&&has("elite"))n=has("elite");else if(has("event"))n=has("event");else if(has("safe"))n=has("safe");
         doMove(C,"room:"+n.id)}
-      else if(sc==="fight")fight(C,mode);
+      else if(sc==="fight")fight(C);
       else if(sc==="reward"){const o=C.offer;if(o.lost){doMove(C,"continue");continue}
         if(o.imps.length&&!o.impTaken)doMove(C,"imp:"+o.imps.slice().sort((a,b)=>TKB.IVAL[b]-TKB.IVAL[a])[0]);
         if(!o.cardTaken&&C.screen==="reward"){let bk="skip",bv=4.5;for(const k of o.cards){const v=TKB.cardScore(C,k);if(v>bv){bv=v;bk=k}}doMove(C,"card:"+bk)}}
@@ -1508,26 +1545,27 @@ const CMP_BOT=(function(){
       else if(sc==="after"){const r=C.after;if(r.relics.length&&!r.relicTaken){const k=RPREF.find(x=>r.relics.includes(x));doMove(C,"relic:"+(k||"skip"))}doMove(C,"continue")}
       else if(sc==="recruit"){const k=REC.find(x=>C.offer.rec.includes(x));doMove(C,k?"recruit:"+k:"recruit:skip")}
       else break}
-    return{seed,won:C.result==="won",died:C.died||(C.result?"":"stuck at "+C.screen),ops:pair.join("+"),final:C.ops.join("+"),cover:C.cover,jacks:C.jacks,
-      fights:C.fights.map(f=>({st:f.st,type:f.type,o:f.outcome,t:f.turns,own:f.owned,h:f.heat})),raids:C.raids.map(r=>({st:r.st,heat:r.heat,grade:r.grade,amr:r.amr,kept:r.kept,core:r.core,tier:r.tier,doctrine:r.doctrine,units:r.units,assets:assetStr(r.assets),crew:r.crew.join("+"),syn:r.syn.length,synIds:r.syn.join("+"),lvUp:r.crewStats.reduce((a,x)=>a+(x.up||0),0)})),
+    return{seed,won:C.result==="won",died:C.died||(C.result?"":"stuck at "+C.screen),ops:pair.join("+"),final:C.ops.join("+"),cover:C.cover,
+      fights:C.fights.map(f=>({st:f.st,type:f.type,arch:f.arch,o:f.outcome,t:f.turns,own:f.owned,h:f.heat})),raids:C.raids.map(r=>({st:r.st,heat:r.heat,grade:r.grade,amr:r.amr,kept:r.kept,core:r.core,tier:r.tier,doctrine:r.doctrine,units:r.units,assets:assetStr(r.assets),crew:r.crew.join("+"),syn:r.syn.length,synIds:r.syn.join("+"),lvUp:r.crewStats.reduce((a,x)=>a+(x.up||0),0)})),
       lvEnd:+(C.crew.reduce((a,o)=>a+o.lv,0)/Math.max(1,C.crew.length)).toFixed(2),tal:C.crew.reduce((a,o)=>a+o.tal.length,0),relics:RELK.filter(k=>C.kit[k]),hq:C.step>=3,crewEnd:C.crew.map(o=>`${o.cs} ${o.cls} L${o.lv} ${o.traits.map(AM.tn).join("/")}`),
       stuck:C.stuck,heat:C.heatLog.map(h=>h.heat),deck:C.deck.length,imps:C.imps.length}}
   function summary(rs){const n=rs.length,w=rs.filter(r=>r.won).length;const died={};for(const r of rs)if(!r.won)died[r.died]=(died[r.died]||0)+1;
     const gr={};const byH={};for(const r of rs)for(const x of r.raids){const k=`D${x.st}`;gr[k]=gr[k]||{clean:0,damaged:0,overrun:0,heat:0,n:0,kept:0,syn:0};gr[k][x.grade]++;gr[k].heat+=x.heat;gr[k].n++;gr[k].kept+=x.kept;gr[k].syn+=x.syn;
       byH[x.heat]=byH[x.heat]||{n:0,held:0};byH[x.heat].n++;if(x.grade!=="overrun")byH[x.heat].held++}
-    const fx={};for(const r of rs)for(const f of r.fights){const k=f.type==="fight"?`D${f.st} fight`:f.type==="elite"?"elite":"boss";fx[k]=fx[k]||{won:0,jacked:0,lost:0,turns:0};fx[k][f.o]++;fx[k].turns+=f.t}
-    const jk=rs.reduce((a,r)=>a+r.jacks,0),nf=rs.reduce((a,r)=>a+r.fights.filter(f=>f.type!=="boss").length,0);
-    return{n,wins:w,died,raids:gr,heatHeld:byH,fights:fx,jacks:jk,nonBossFights:nf,avgCover:(rs.reduce((a,r)=>a+r.cover,0)/n).toFixed(1),
+    const fx={};for(const r of rs)for(const f of r.fights){const k=f.type==="fight"?`D${f.st} fight`:f.type==="elite"?"elite":"boss";fx[k]=fx[k]||{won:0,lost:0,turns:0};fx[k][f.o]++;fx[k].turns+=f.t}
+    return{n,wins:w,died,raids:gr,heatHeld:byH,fights:fx,avgCover:(rs.reduce((a,r)=>a+r.cover,0)/n).toFixed(1),
       lvHQ:(()=>{const h=rs.filter(r=>r.hq);return h.length?(h.reduce((a,r)=>a+r.lvEnd,0)/h.length).toFixed(2):"-"})(),reachedHQ:rs.filter(r=>r.hq).length,talAvg:(rs.reduce((a,r)=>a+r.tal,0)/n).toFixed(1),
       synPerRaid:(()=>{const x=rs.flatMap(r=>r.raids);return x.length?(x.reduce((a,y)=>a+y.syn,0)/x.length).toFixed(2):"-"})(),relicAvg:(rs.reduce((a,r)=>a+r.relics.length,0)/n).toFixed(1)}}
   function batch(n,opt){const rs=[];for(let s=1;s<=n;s++)rs.push(runOne(s,opt));return rs}
   async function batchAsync(n,opt,prog){const rs=[];for(let s=1;s<=n;s++){rs.push(runOne(s,opt));if(prog)prog(s,n);await new Promise(r=>setTimeout(r,0))}return rs}
   return{runOne,batch,batchAsync,summary,PAIRS,fight,raid}})();
 const CMA_BOT=CMP_BOT;
-const BOT_NOTE=`CMA_BOT is CMP_BOT with the raid replaced: it plays whole campaigns through the same move ids as the page (window.CMA). Operatives: the 6 pairs in turn by seed. Fights, JACK OUT "smart", map, rooms and recruits exactly as CMP_BOT. Raids: AMR_BOT each round (talents, auction, a draft toward its crew's synergies, then pairing x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order. About 2-3 s a campaign.`;
-const NOTES=`<p><b>Variant B: what changed.</b> Everything but the raid is campaign.html (CODE CMP, fix round 1): city map, block climb, Takeover fights, JACK OUT, Heat, Cover, rewards, safehouse tabs, events, recruit flow, move API shape and bot harness. The Roadblock Maze is replaced by Autobattle Rounds v2 (raid_auto_rounds.html, AMR core, bot and UI copied in; its only rule change: a hired gun earns no XP). Same seed = same city, cards and fights as campaign.html (operators roll on their own stream).</p>
+const BOT_NOTE=`CMA_BOT is CMP_BOT with the raid replaced: it plays whole campaigns through the same move ids as the page (window.CMA). Operatives: the 6 pairs in turn by seed. Fights (to the end; no JACK OUT since fix 1), map, rooms and recruits exactly as CMP_BOT. Raids: AMR_BOT each round (talents, auction, a draft toward its crew's synergies, then pairing x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order. About 2-3 s a campaign.`;
+const NOTES=`<p><b>Fix 1 (designer 2026-11-08): corp protocols armed by pointers, no JACK OUT, chain energy as growth.</b> Every corp segment type now has an END TURN <b>protocol</b>: TURRET VOLLEY (<code>proTurret</code> 3 damage to each of your neighbors), NODE TRACE (<code>proNode</code> 1 to each of yours within <code>nodeReach</code> 2), ICE INFECT (<code>proIce</code> 1 virus on each of your neighbors; virus now ticks on your side too, <code>proVirus</code> 2, and FORTIFY cleans it), RELAY REPAIR (+<code>proRelay</code> 2 to each corp neighbor), SPAWNER REINFORCE (<code>proSpawnDmg</code> 2 to each of your neighbors, then it takes back the weaker one left at <code>proSpawn</code> 3 or less, which runs its own protocol), CACHE LOCKOUT (you draw <code>proCache</code> 1 fewer next turn), FIREWALL SCRUB (clears virus on itself and its corp neighbors, +<code>proFw</code> 1 to them), CORE OVERRIDE (as before). <b>Pointer rule</b>: after the spin a pointer on your segment fires it for you (unchanged); a pointer on a corp segment <b>arms its type</b>, and every corp segment of each armed type runs its protocol, in arming order (GYRO arms twice, a type armed twice runs twice). JAM (now 1 energy) stops the spin and all arming; NUDGE and REVERSE move what is armed; taking the pointed segment defuses it (the pointer then fires it for you). A corp segment that changes hands runs its protocol once (chains for the corp). The blanket counterattack is cut by <code>counterCut</code> 1 (0 in district 1-2 tiers, 1 later, +1 in the boss's last phase). BLACKOUT also cuts every protocol hit by 1; HEATSINK now cuts protocol hits and the counterattack. SWARM's BROOD is now a regrow: every <code>broodEvery</code> 2nd END TURN every corp segment gets +floor(<code>broodHp</code> 0.75 x corp SPAWNERs) (4 SPAWNERs = +3); your SPAWNERs no longer fire on brood. The forecast (preview box, <code>fightText</code>, API) lists the armed types and every protocol effect per segment from the real resolve on a clone; armed corp segments get a red outer arc; lost-segment log lines name the protocol (or virus, or counterattack) that took them. <b>Energy</b>: <code>chainEnergy</code> 1 → 0. The combo is growth: the implant <b>CHAIN REACTOR</b> (+<code>chainImplant</code> 1 per takeover, in the implant pool) and the operator talent <b>CHAIN RUNNER</b> (+<code>chainTalent</code> 1 per takeover per holder in the crew, in the raid talent pool). Energy 3 and hand 4 kept: turns are now energy-short, not card-short (0.43 energy unspent and 2.7 cards left per turn, was 1.22 and 1.65); the overflow log line stays and nothing converts unspent energy. <b>JACK OUT removed</b> (rule, button, J key, move id, <code>jackMin</code>, outcome, reward path, bot policy, help): a fight ends won (all 12) or lost (0 owned, or lockdown passed).</p>
+<p><b>Bot check, fix 1 (CMA_BOT, 20 seeds, node harness).</b> Fights won per type, before (JACK OUT "smart": won or jacked, full takeovers in brackets) / before with JACK OUT "never" / after: district 1 <b>100% (50%) / 100% / 83%</b> (target 75-90); district 2 98% (30%) / 98% / 78%; district 3 <b>100% (53%) / 97% / 63%</b> (target 55-75); boss <b>84% / 63% / 43%</b> (target 40-60); elites 96% (17%) / 84% / 45%. By wheel (non-elite) after: FIREWALL 74%, GYRO 73%, SWARM 77% (FIREWALL fights run longest, 7.7 turns: shields and SCRUB; SWARM is a race against the brood regrow; GYRO arms twice a turn). District fights last 4.3-5.5 turns before, 7.1-7.5 after. Campaigns won 16/20 then <b>6/20</b> (8 at the BLOCK SERVER, 1 district 3 fight, 5 in raids); Cover left 9.6 then 6.5; raids clean/damaged/overrun D1 10/7/3, D2 7/12/1, D3 8/8/2. Tried and dropped: SPAWNER REINFORCE as 3 damage to your weakest segment anywhere (SWARM elites lost on turn 1-2, 0/4); SPAWNER as +1 to every corp segment (SWARM 40%, boss 27%); retake-only SPAWNER (SWARM 100%); brood +1 per SPAWNER (SWARM 53%, its elites 0/5), every 3rd turn (93%), 0.5 per SPAWNER (100%); <code>nodeReach</code> 3 and <code>proIce</code> 2 instead of <code>proTurret</code> 3 (district 1 still 88-93%); <code>proFw</code> 0 (FIREWALL 95%, boss 67%). <b>Open</b>: FIREWALL elites stay hard (0/3 in this sample, lost on the lockdown turn); the campaign win rate fell to 6/20 because fights now cost Cover and the boss is 43%: raid and boss levers were not retuned in this pass.</p>
+<p><b>Variant B: what changed.</b> Everything but the raid is campaign.html (CODE CMP, fix round 1): city map, block climb, Takeover fights, JACK OUT (removed in fix 1), Heat, Cover, rewards, safehouse tabs, events, recruit flow, move API shape and bot harness. The Roadblock Maze is replaced by Autobattle Rounds v2 (raid_auto_rounds.html, AMR core, bot and UI copied in; its only rule change: a hired gun earns no XP). Same seed = same city, cards and fights as campaign.html (operators roll on their own stream).</p>
 <p><b>The mapping.</b> <b>Crew</b>: the 4 operatives are AMR operators; class = Takeover cards and passive (as CMP) and biases the first of 1-2 traits rolled at recruit, shown on the pick and recruit screens. Levels, XP, talents (and a CROSS-TRAINED trait) persist; a raid never hurts, upgrades or downgrades them. Empty places up to 3 get a hired gun (no traits, no XP; the maze's Marksman). An auction veteran is hired for that raid only. <b>Weapons</b>: drafted in each raid with its credits; nothing carries unless lever <code>armoryCarry</code> or the Quartermaster relic is on. <b>Bridge 1</b>: held segments become AMR's TURRET, RELAY, NODE, SPAWNER, CACHE, FIREWALL, same tally and cap 3 as CMP. <b>Heat</b>: Heat 0-1 Easy, 2-4 Medium, 5 Hard waves; from Heat 3 the doctrine is rolled among Armored / Swarm / Blitz by the raid seed (levers). <b>Aftermath</b>: grade A = clean (Cover +2, Heat −2, a relic offer), B or C = damaged (lever <code>cOverrun</code>: C = overrun), core 0 = overrun; Cover and Heat numbers as CMP. <b>Length</b>: 4 rounds (the first 4 waves; lever <code>raidRounds</code>). <b>Relics</b>: after a clean raid, 1 of 2 from AMR's kit (bunks, longrifle, armorer, claymore, fence) plus Quartermaster; CMP's recruit-skip Cover stays. Talents left pending after a raid can be picked on the aftermath screen or in the next raid. Lever <code>distHpPct</code> (default 75 since the 2026-11-08 tuning; 0 = Heat alone) adds corp unit hp per district.</p>
-<p><b>Bot check (CMA_BOT, 20 seeds, defaults).</b> Campaigns won <b>14/20</b> (CMP_BOT on campaign.html: 9/20). Lost ones: all 6 at the BLOCK SERVER (CMP: 8 boss, 3 raid). Raids clean / damaged / overrun: district 1 <b>12/5/3</b> at average Heat 3.7 (12 Hard, 8 Medium; ground kept 13.4); district 2 <b>20/0/0</b> at 2.9 (kept 20.6); district 3 <b>20/0/0</b> at 3.3 (kept 23.5). CMP: 6/7/7, 5/9/6, 7/8/3. Cover left averages <b>12.0</b> (the maximum; CMP 6.5). All 20 reached Corp HQ with an average operator level of <b>3.2</b>; 8.0 talents picked a campaign; <b>3.0</b> synergies live per raid (DEMOLITION 29 raids, AKIMBO 24, DEADEYE 19 most often); 2.6 relics (armorer in 19). JACK OUT 86 of 149 non-boss fights (CMP 82 of 137). With <code>distHpPct</code> 40: still 14/20; districts 2 and 3 17/3/0 and 18/1/1, Cover 11.2.</p>
+<p><b>Bot check (CMA_BOT, 20 seeds, defaults; before fix 1, with JACK OUT).</b> Campaigns won <b>14/20</b> (CMP_BOT on campaign.html: 9/20). Lost ones: all 6 at the BLOCK SERVER (CMP: 8 boss, 3 raid). Raids clean / damaged / overrun: district 1 <b>12/5/3</b> at average Heat 3.7 (12 Hard, 8 Medium; ground kept 13.4); district 2 <b>20/0/0</b> at 2.9 (kept 20.6); district 3 <b>20/0/0</b> at 3.3 (kept 23.5). CMP: 6/7/7, 5/9/6, 7/8/3. Cover left averages <b>12.0</b> (the maximum; CMP 6.5). All 20 reached Corp HQ with an average operator level of <b>3.2</b>; 8.0 talents picked a campaign; <b>3.0</b> synergies live per raid (DEMOLITION 29 raids, AKIMBO 24, DEADEYE 19 most often); 2.6 relics (armorer in 19). JACK OUT 86 of 149 non-boss fights (CMP 82 of 137). With <code>distHpPct</code> 40: still 14/20; districts 2 and 3 17/3/0 and 18/1/1, Cover 11.2.</p>
 <p><b>What the autobattler adds to the campaign.</b> Persistent growth that the player sees: names, traits, levels and talents carry from raid to raid, and the recruit choice is now a build choice (traits shown before you pick). Each raid has its own build arc (draft, merge to ★, find the synergy), and broken builds do happen (a COOL HAND Gunner with DEADEYE took 31-36 kills a raid in a hand-played seed). The exact forecast keeps it as legible as the maze's.</p>
 <p><b>What it loses against the maze.</b> The city: the raid happens on one abstract track, not in the district's streets, so the district you netrun and the district you defend no longer look like the same place. One-verb clarity: the maze had one verb (a roadblock) plus crew moves; here a raid turn is draft, merge, pair, place, talents and an auction. And the netrun matters less: by district 2 the crew's levels and the draft carry the raid, and assets only shift a clean raid's margin.</p>
 <p><b>Tuning 2026-11-08.</b> The bot check above (and "Still weak" (a)) describes the pre-tuning defaults. Lever defaults only; no rule, synergy, trait, talent, weapon or engine changed. <b>Old</b>: XP2/XP3/XP4/XP5 = 5 / 12 / 22 / 36, <code>distHpPct</code> 0, <code>heatHard</code> 4 (Hard from Heat 4), <code>heatMedium</code> 2, raid rounds 4, START 7, INCOME 5, waves unchanged. <b>New</b>: XP 8 / 19 / 35 / 58 (about 1.6x slower), <code>distHpPct</code> 75 (corp unit hp +75% per district after the first: District 2 x1.75, District 3 x2.5), <code>heatHard</code> 5 (Hard only at Heat 5, so the first raid at Heat 4 is Medium); the rest unchanged. Six bot runs tried (20 seeds each): XP x2 + hp 60; XP x1.6 + hp 90; + heatHard 5; hp 75 (chosen); hp 60 + 5 rounds (no better). <b>Before / after (CMA_BOT, 20 seeds)</b>: campaigns won 14/20 then 16/20. Raids clean / damaged / overrun: D1 12/5/3 then 13/5/2; D2 20/0/0 then 11/8/1; D3 20/0/0 then 12/5/3. Average operator level at HQ 3.2 then 2.9 (growth still shows); Cover left 12.0 then 9.6. <b>Not reached</b>: the campaign win rate (target 40-60%) stays 80% because the boss, not the raids, decides it, and Cover no longer sits at its maximum; harder raids lowered the win rate only to 11-12/20 when D2 clean fell under 50% in other runs, so the closest mix for the raid targets was kept. Raising the boss needs <code>hqHeatHp</code> or a rule, outside this tune.</p>
@@ -1538,12 +1576,12 @@ const CMP={state:()=>apiState(CUR),
   move(id){id=String(id).trim().split(/\s+/)[0];const prev=CUR&&CUR.screen;const ok=doMove(CUR,id);if(UIH)UIH.refresh(ok?id:null,prev);const st=apiState(CUR);return{ok,...st}},
   newCampaign(seed){CUR=newCampaign(seed==null?1:seed);if(typeof document!=="undefined"){const sb=document.getElementById("seed");if(sb)sb.value=CUR.seed}if(UIH)UIH.refresh("new");return apiState(CUR)},
   help:()=>["CMP.state() -> {screen, status, text, moves:['id — what it does, with its exact preview'], ids, log}.","CMP.move('id') applies one move (the part before ' — ') and returns the new state; ok:false means it was not legal.",
-    "Ids: op:K, start, go:0|1, room:N, play:H (no target), play:H@SEG, play:H@+1|-1 (NUDGE), end, jackout, undo, continue, card:K|skip, imp:K|skip, lielow, buy:K, upgrade:ID, remove:ID, implant, upgrade2, deploy,",
+    "Ids: op:K, start, go:0|1, room:N, play:H (no target), play:H@SEG, play:H@+1|-1 (NUDGE), end, undo, continue, card:K|skip, imp:K|skip, lielow, buy:K, upgrade:ID, remove:ID, implant, upgrade2, deploy,",
     "raid: buy:I (shop slot), reroll, sell:WID, pair:WID@OID, unpair:WID, place:OID@SPOT, bench:OID, talent:OID@I, hire:I (auction veteran, this raid only), rare, wall:NODE, clay:NODE, round (START ROUND), undo, continue.",
     "aftermath: talent:OID@I, relic:K|skip, continue; recruit:K|skip. CMA.newCampaign(seed) restarts. window.CMP is the same object as window.CMA.",
     "Hand indexes refer to the hand as it is now: they shift after each card, so read state() again before the next play. Fight wheel indexes run clockwise from the top; raid ids: OID = the #crew number, WID = the #weapon number, SPOT = 1-23 beside the track (state().text lists them)."],
   get C(){return CUR},CL,CL0,heatRule,
-  dev:{fight(mode){if(CUR&&CUR.screen==="fight"){CMP_BOT.fight(CUR,mode||"smart",true);if(UIH)UIH.refresh("x","fight")}return apiState(CUR)},raid(){if(CUR&&CUR.screen==="raid"){CMP_BOT.raid(CUR,true);if(UIH)UIH.refresh("x","raid")}return apiState(CUR)}}};
+  dev:{fight(){if(CUR&&CUR.screen==="fight"){CMP_BOT.fight(CUR,true);if(UIH)UIH.refresh("x","fight")}return apiState(CUR)},raid(){if(CUR&&CUR.screen==="raid"){CMP_BOT.raid(CUR,true);if(UIH)UIH.refresh("x","raid")}return apiState(CUR)}}};
 const CMA=CMP;
 if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA_BOT;window.CMP_BOT=CMA_BOT;window.TK=TK;window.AM=AM}
 /* ===================== UI ===================== */
@@ -1578,7 +1616,7 @@ function rMap(){const C=CUR;let h=`<h2>City map: step ${C.step+1} of 3 toward Co
   C.city.steps.forEach((row,s)=>{h+=`<div class="cstep"><h3>Step ${s+1}${s<C.step?" · done":s===C.step?" · choose":""}</h3>${row.map((d,i)=>{const done=C.done.find(x=>x.st===s+1&&x.name===d.name);return dcard(d,i,s===C.step,done)}).join("")}</div>`});
   h+=`<div class="endcap hq">CORP HQ<br><span class="note">BLOCK SERVER boss netrun<br>+${CL.hqHeatHp} boss integrity per Heat</span></div></div>`;$("screen").innerHTML=h}
 function assetsPanel(D,title){const {t,by}=tally(D);if(!by.length)return`<div class="panel assets"><b>${title||"Raid assets from this block"}</b>: none yet. Every segment you hold when a fight ends arms this district's raid.</div>`;
-  return`<div class="panel assets"><b>${title||"Raid assets from this block"}</b>${by.map(({f,row},i)=>`<div><span class="src">Fight ${i+1}, ${TK.ARCHS[f.arch].nm} ${f.type} (${f.outcome==="jacked"?`jacked out at ${f.owned}/12`:f.outcome==="won"?"full takeover":`lost, held ${f.owned}`}, turn ${f.turns}, Heat +${f.heat}):</span> ${assetH(row)}</div>`).join("")}
+  return`<div class="panel assets"><b>${title||"Raid assets from this block"}</b>${by.map(({f,row},i)=>`<div><span class="src">Fight ${i+1}, ${TK.ARCHS[f.arch].nm} ${f.type} (${f.outcome==="won"?"full takeover":`lost, held ${f.owned}`}, turn ${f.turns}, Heat +${f.heat}):</span> ${assetH(row)}</div>`).join("")}
    <div style="margin-top:4px"><b>Total</b>: ${AKEYS.filter(k=>t[k]).map(k=>`<span title="${AEFF[k]}">${aOne(k,t[k],true)} → ${AEFF[k]}</span>`).join("<br>")||"none"}</div></div>`}
 function rNetrun(){const C=CUR,D=C.D;let fl="";
   D.nodes.forEach((row,f)=>{fl+=`<div class="floor"><div class="fl">FLOOR ${f+1}</div><div class="rooms">${row.map((n,i)=>{const now=f===D.floor,taken=D.path.includes(n.id);const t=n.type;
@@ -1592,18 +1630,17 @@ let armedLock=false;
 function lockCost(S){const f=TK.cloneS(S);TK.resolve(f);return lostCover(f)}
 function lockedOut(S){if(!S||S.outcome)return false;const f=TK.cloneS(S);TK.resolve(f);return f.outcome==="lost"}
 function fightHooks(){return{move:id=>CMP.move(id),canUndo:()=>CUR.fundo.length>0,log:()=>CUR.flog,guardEnd(){if(!lockedOut(CUR.S)){armedLock=false;return false}if(armedLock){armedLock=false;return false}armedLock=true;return true},banner(){const S=CUR.S;if(!S||!S.outcome)return"";const h=heldOf(S);const ft=CUR.fturns;const dh=fightHeat(S.outcome,ft,CUR.D.cur.type);
-    const tx=S.outcome==="won"?`The corp wheel is yours on turn ${ft}. Best chain ×${S.best}.`:S.outcome==="jacked"?`Jacked out on turn ${ft} holding ${TK.owned(S)}/12.`:`Locked out after turn ${ft}: Cover −${lostCover(S)} (cap ${CL.coverLossCap}).`;
+    const tx=S.outcome==="won"?`The corp wheel is yours on turn ${ft}. Best chain ×${S.best}.`:`Locked out after turn ${ft}: Cover −${lostCover(S)} (cap ${CL.coverLossCap}).`;
     return`<div class="banner ${S.outcome}">${tx} Held → raid assets: ${assetH(h)}. Heat +${dh}. <button class="end" data-move="continue">Continue (Space)</button></div>`},
-  after(st,f){const C=CUR,S=C.S;if(!S)return;const n=C.D.cur;const jb=$("jackBtn");const can=TK.canJack(S);jb.disabled=!can;jb.hidden=n.type==="boss";
+  after(st,f){const C=CUR,S=C.S;if(!S)return;const n=C.D.cur;
     const fh=fightHeat("won",S.turn,n.type),q=S.turn<=CL.quietTurns;let t="";
     const lk=lockedOut(S);const eb=$("endBtn");eb.classList.toggle("lockout",lk);eb.textContent=lk?(armedLock?"CLICK AGAIN: LOCKED OUT, fight lost":"END TURN: LOCKED OUT"):"END TURN (Space)";eb.title=lk?`The forecast says you are locked out: the fight is lost, Cover −${lockCost(S)}, Heat +${fightHeat("lost",S.turn,n.type)}. The first click asks to confirm.`:"";
     $("handInfo").textContent=`Hand ${S.hand.length} (draw to ${S.cfg.hand} at END TURN); draw pile ${S.draw.length}, discard ${S.discard.length}; cards drawn mid-turn never reshuffle${S.draw.length===0&&S.discard.length?" (END TURN reshuffles the discard)":""}.`;
-    if(n.type!=="boss"&&!S.outcome){if(can){const j=endNow(C,"jacked");const wl=wasteList(tally(C.D).t,j.held);t=`<b>JACK OUT now</b>: keep ${assetH(j.held)} (${TK.owned(S)}/12) as raid assets, Heat +${j.heat}.${wl.length?` <span class="dimc">Wasted past the cap: ${wl.join(", ")}.</span>`:""} A full takeover gives all 12 segments' assets; finishing it this turn would make Heat +${fh}.`}
-      else t=`JACK OUT opens at <b>${CL.jackMin}</b> owned (you own ${TK.owned(S)}). This fight: ${heatSched(n.type)}.`}
+    if(n.type!=="boss"&&!S.outcome)t=`This fight: ${heatSched(n.type)}; finishing it this turn makes Heat +${fh}. No way out: it ends won (all 12) or lost.`;
     if(lk)t=`<b style="color:var(--bad)">LOCKED OUT after END TURN: the fight is lost, Cover −${lockCost(S)} (capped at ${CL.coverLossCap}), Heat +${fightHeat("lost",S.turn,n.type)}.</b> ${t}`;
-    $("jackFc").innerHTML=t;$("fightAssets").innerHTML=n.type==="boss"?`<b>Corp HQ.</b> Heat ${C.heat}: every boss segment started +${C.heat*CL.hqHeatHp} integrity.`:assetsPanel(C.D,"This block's raid assets so far").replace(/^<div class="panel assets">|<\/div>$/g,"");renderPile()}}}
+    $("fightFc").innerHTML=t;$("fightAssets").innerHTML=n.type==="boss"?`<b>Corp HQ.</b> Heat ${C.heat}: every boss segment started +${C.heat*CL.hqHeatHp} integrity.`:assetsPanel(C.D,"This block's raid assets so far").replace(/^<div class="panel assets">|<\/div>$/g,"");renderPile()}}}
 function rFight(){const C=CUR,n=C.D.cur;if(!window._howClosed){window._howClosed=true;$("howtoBox").open=false;$("bridgeBox").open=false}TK.ui.mount($("screen"),C.S,{title:`${where(C)} · ${ROOM_LBL[n.type]} · ${TK.ARCHS[n.arch].nm}`},fightHooks())}
-function rReward(){const C=CUR,o=C.offer,r=C.last;const hd=`<div class="panel assets" style="max-width:760px"><b>${r.outcome==="won"?"Full takeover":r.outcome==="jacked"?"Jacked out":"Locked out"}</b> on turn ${r.turns}: held ${r.owned}/12 → raid assets for ${C.D.name}: <b>${assetH(r.held)}</b>. Heat +${r.heat} (now ${C.heat}).${r.cover?` Cover −${r.cover}${r.capped?` (capped at ${CL.coverLossCap})`:""}.`:""}</div>`;
+function rReward(){const C=CUR,o=C.offer,r=C.last;const hd=`<div class="panel assets" style="max-width:760px"><b>${r.outcome==="won"?"Full takeover":"Locked out"}</b> on turn ${r.turns}: held ${r.owned}/12 → raid assets for ${C.D.name}: <b>${assetH(r.held)}</b>. Heat +${r.heat} (now ${C.heat}).${r.cover?` Cover −${r.cover}${r.capped?` (capped at ${CL.coverLossCap})`:""}.`:""}</div>`;
   if(o.lost){$("screen").innerHTML=`<h2>Fight lost</h2>${hd}<div class="row" style="margin-top:8px">${mv("continue","Continue (Space)","end big")}</div>`;return}
   let h=`<h2>Reward</h2>${hd}`;if(!o.impTaken&&o.imps.length)h+=`<h3 style="margin-top:10px">Elite: take 1 implant</h3><div class="offer">${o.imps.map(k=>`<button class="card" data-move="imp:${k}"><span class="nm">${TK.INAME[k]}</span><span class="tx">${TK.IMPS[k]}</span></button>`).join("")}${mv("imp:skip","No implant")}</div>`;
   if(!o.cardTaken)h+=`<h3 style="margin-top:10px">Take 1 card (keys 1-3, 0 = skip)</h3><div class="offer">${o.cards.map((k,i)=>card(k,false,`card:${k}`,`${i+1}. `)).join("")}${mv("card:skip","Skip (0)","","Keep the deck lean")}</div>`;
@@ -1639,7 +1676,7 @@ function rRecruit(){const C=CUR,o=C.offer;const now=raidCrew(C);
   <div class="opgrid">${o.rec.map((k,i)=>{const op=TK.OPS[k];const a=o.ops.find(x=>x.cls===k);return`<button class="op" data-move="recruit:${k}"><span class="nm">${i+1}. ${k} · ${esc(a.cs)} <span class="a-${op.a}" style="font-size:11px">${TK.ARCH_C[op.a]}</span></span><span><b>Netrun:</b> ${op.tx}</span><span class="note">+ ${op.cards.map(TK.cname).join(", ")} to the deck.</span>${opBox(a,`<span><b>Next raid:</b> ${C.crew.length<CL.crewMin?"replaces a hired gun":"a "+(C.crew.length+1)+"th operator"}.</span>`)}</button>`}).join("")}</div>
   <div class="row" style="margin-top:8px">${mv("recruit:skip",`Skip: Cover +${CL.skipCover} (0)`)}</div>`}
 function rEnd(){const C=CUR;const won=C.result==="won";
-  $("screen").innerHTML=`<h2>${won?"The BLOCK SERVER is yours: campaign won":"Campaign lost"}</h2><div class="banner ${won?"won":"lost"}" style="max-width:760px">${won?`Cover ${C.cover} left.`:`It ended at ${C.died}.`} ${C.jacks} jack-outs.</div>
+  $("screen").innerHTML=`<h2>${won?"The BLOCK SERVER is yours: campaign won":"Campaign lost"}</h2><div class="banner ${won?"won":"lost"}" style="max-width:760px">${won?`Cover ${C.cover} left.`:`It ended at ${C.died}.`}</div>
   <table class="bot"><tr><th>Where</th><th>Fight</th><th>Result</th><th>Held</th><th>Heat</th></tr>${C.fights.map(f=>`<tr><td>${f.dist}</td><td>${f.type} · ${TK.ARCHS[f.arch].nm}</td><td>${f.outcome}, turn ${f.turns}</td><td>${f.owned}/12</td><td>+${f.heat} → ${f.heatAfter}</td></tr>`).join("")}</table>
   <table class="bot"><tr><th>Raid</th><th>Heat</th><th>Crew</th><th>Assets</th><th>Grade</th><th>Synergies</th><th>Crew kills</th></tr>${C.raids.map(r=>`<tr><td>${r.dist} (${AM.FIGHTS[r.tier].nm}, ${AM.DOCTRINES[r.doctrine].n})</td><td>${r.heat}</td><td>${r.crew.join(", ")}</td><td>${assetH(r.held||r.assets)}</td><td>${r.grade} (${r.amr||"-"}, kept ${r.kept})</td><td>${r.syn.join(", ")||"-"}</td><td>${payTx(r.crewStats,true)}</td></tr>`).join("")}</table><p class="note">Crew: ${C.crew.map(o=>esc(opTx(o))).join("; ")}. Relics: ${RELK.filter(k=>C.kit[k]).map(k=>RELIC[k].n).join(", ")||"none"}.</p>
   <p class="note">Heat over the campaign: ${C.heatLog.map(h=>`<span title="${esc(h.at)}">${h.heat}</span>`).join(" → ")}</p><div class="row">${mv("new","New campaign (N)","end big")}</div>`}
@@ -1651,13 +1688,13 @@ function refresh(id,prev){if(id)armedLock=false;strip();renderPile();if(!CUR){re
   else({ops:rOps,map:rMap,netrun:rNetrun,reward:rReward,safe:rSafe,event:rEvent,brief:rBrief,after:rAfter,recruit:rRecruit,end:rEnd}[sc]||rOps)();
   last=sc;if(id&&id!=="new"&&prev!==sc){window.scrollTo({top:Math.min(window.scrollY,$("screen").offsetTop-60)})}}
 function newGame(){CUR=newCampaign(+$("seed").value||1);last=null;refresh("new")}
-function legends(){$("kwOut").innerHTML=Object.values(TK.KW).map(([w,t])=>`<b>${w}</b><span>${t}</span>`).join("")+`<b>JACK OUT</b><span>From ${CL.jackMin} owned (not the boss): end the fight now as a win. You keep only what you hold as raid assets, and a short fight makes less Heat.</span><b>Heat</b><span>0-5. Fights add it, lying low and good raids lower it; raids grow with it; the boss gets +${CL.hqHeatHp} integrity per Heat.</span>`;
-  $("segOut").innerHTML=Object.entries(TK.TYPES).map(([k,t])=>`<b>${t.g} ${k}</b><span>${t.hp} integrity (+ the fight's bonus). ${t.tx} <span style="color:var(--good)">Raid: ${AEFF[k]||(k==="CORE"?"(HQ only)":"nothing (cold storage)")}.</span></span>`).join("")+Object.values(TK.ARCHS).map(a=>`<b>${a.nm}</b><span>${TK.kwh(a.rule)} Segments: ${a.layout.replace(/,/g,", ")}.</span>`).join("");
+function legends(){$("kwOut").innerHTML=Object.values(TK.KW).map(([w,t])=>`<b>${w}</b><span>${t}</span>`).join("")+`<b>Heat</b><span>0-5. Fights add it, lying low and good raids lower it; raids grow with it; the boss gets +${CL.hqHeatHp} integrity per Heat.</span>`;
+  $("segOut").innerHTML=Object.entries(TK.TYPES).map(([k,t])=>`<b>${t.g} ${k}</b><span>${t.hp} integrity (+ the fight's bonus). ${t.tx} <span style="color:var(--bad)">Corp protocol ${TK.PRO[k].nm}: ${TK.PRO[k].tx()}</span> <span style="color:var(--good)">Raid: ${AEFF[k]||(k==="CORE"?"(HQ only)":"nothing (cold storage)")}.</span></span>`).join("")+Object.values(TK.ARCHS).map(a=>`<b>${a.nm}</b><span>${TK.kwh(a.rule)} Segments: ${a.layout.replace(/,/g,", ")}.</span>`).join("");
   $("poolOut").innerHTML=Object.entries(TK.CARDS).map(([k,d])=>`<b>${TK.cname(k)} ${d.cost==="X"?"X":d.cost}⚡</b><span><span class="a-${d.r==="start"?"start":d.a}">${TK.ARCH_C[d.a]}, ${d.r}.</span> ${TK.kwh(d.tx(false))} <i>+:</i> ${TK.kwh(d.tx(true))}</span>`).join("")+Object.entries(TK.IMPS).map(([k,t])=>`<b>${TK.INAME[k]}</b><span>Implant. ${t}</span>`).join("");
   $("unitOut").innerHTML=Object.entries(AM.UNITS).map(([k,t])=>`<b style="color:${t.col}">${t.n}</b><span>hp ${AM.LVDEF[t.hp]} (×${AM.FIGHTS.medium.hp}% Medium, ×${AM.FIGHTS.hard.hp}% Hard), speed ${t.spd}, breach ${t.br}. ${t.tx}</span>`).join("")+Object.values(AM.TRAITS).map(d=>`<b style="color:#9ecbff">${d.n}</b><span>Trait. ${d.tx}</span>`).join("")+AM.SYN.map(y=>`<b style="color:var(--gold)">${y.id}</b><span>${AM.tn(y.t)} × ${y.g}. ${y.tx}</span>`).join("")+
    RELK.map(k=>`<b>${RELIC[k].n}</b><span>Relic. ${RELIC[k].tx.replace("CLAYD",AM.LVDEF.CLAYD)}</span>`).join("")+Object.values(AM.DOCTRINES).map(d=>`<b style="color:var(--corp)">${d.n}</b><span>Corp doctrine. ${d.tx}</span>`).join("")}
 function buildLevers(){const b=$("levers");b.innerHTML="";const add=(k,name,val,src)=>{const lb=document.createElement("label");lb.append(document.createTextNode(name));const i=document.createElement("input");i.type=typeof val==="number"?"number":"text";i.value=val;i.dataset.k=k;i.dataset.src=src;lb.append(i);b.append(lb)};
-  for(const k of Object.keys(CL0))add(k,CLNAME[k],CL[k],"cl");for(const k of ["coverPerSeg","energy","hand","lockdown","bossLockdown","chainEnergy","hpDelta","counterDelta"])add(k,"Netrun: "+TK.LVNAME[k],TK.LV[k],"tk");
+  for(const k of Object.keys(CL0))add(k,CLNAME[k],CL[k],"cl");for(const k of ["coverPerSeg","energy","hand","lockdown","bossLockdown","chainEnergy","chainImplant","chainTalent","hpDelta","counterDelta","counterCut","proTurret","proNode","nodeReach","proIce","proVirus","proRelay","proSpawn","proSpawnDmg","broodHp","broodEvery","proCache","proFw"])add(k,"Netrun: "+TK.LVNAME[k],TK.LV[k],"tk");
   $("lvNote").innerHTML=`<b>Heat-to-raid rule:</b> ${ruleTx()}. Now: ${[0,1,2,3,4,5].map(h=>`Heat ${h} ${heatRule(h).short}`).join(", ")}.`}
 function applyLevers(){for(const i of $("levers").querySelectorAll("input")){const k=i.dataset.k;if(i.dataset.src==="cl"){const v=typeof CL0[k]==="number"?+i.value:i.value.trim();CL[k]=typeof CL0[k]==="number"?(isNaN(v)?CL0[k]:v):(AM.FIGHTS[v]?v:CL0[k])}else{const v=+i.value;TK.LV[k]=isNaN(v)?TK.LVDEF[k]:v}}buildLevers();legends();newGame()}
 function init(){UIH={refresh};
@@ -1675,14 +1712,14 @@ function init(){UIH={refresh};
       if(id&&ids.includes(id))CMP.move(id)}});
   $("newBtn").onclick=newGame;$("deckBtn").onclick=()=>{$("deckView").open=!$("deckView").open;if($("deckView").open)$("deckView").scrollIntoView({block:"nearest"})};
   $("apply").onclick=applyLevers;$("resetLv").onclick=()=>{Object.assign(CL,CL0);Object.assign(TK.LV,TK.LVDEF);buildLevers();legends();newGame()};
-  $("botBtn").onclick=async()=>{const n=Math.max(1,Math.min(40,+$("botN").value||20));$("botBtn").disabled=true;try{const rs=await CMP_BOT.batchAsync(n,{jack:$("botJack").value},(i,m)=>{$("botProg").textContent=`campaign ${i}/${m}`});
+  $("botBtn").onclick=async()=>{const n=Math.max(1,Math.min(40,+$("botN").value||20));$("botBtn").disabled=true;try{const rs=await CMP_BOT.batchAsync(n,{},(i,m)=>{$("botProg").textContent=`campaign ${i}/${m}`});
       $("botOut").innerHTML=botTable(CMP_BOT.summary(rs),rs)}finally{$("botBtn").disabled=false;$("botProg").textContent="done";if(CUR&&CUR.screen==="raid")AM.ui.show(CUR.rs)}};
   $("botNote").innerHTML=BOT_NOTE;$("notes").innerHTML=NOTES;legends();buildLevers();newGame()}
 function botTable(s,rs){const f=o=>Object.entries(o).map(([k,v])=>`${k} ${v}`).join(", ");
-  return`<table class="bot"><tr><th>campaigns won</th><td>${s.wins}/${s.n}</td></tr><tr><th>where the lost ones ended</th><td>${f(s.died)||"-"}</td></tr><tr><th>JACK OUT</th><td>${s.jacks} of ${s.nonBossFights} non-boss fights</td></tr><tr><th>Cover left (avg)</th><td>${s.avgCover}</td></tr><tr><th>reached Corp HQ</th><td>${s.reachedHQ}/${s.n}, operator level there (avg) ${s.lvHQ}</td></tr><tr><th>talents picked (avg per campaign)</th><td>${s.talAvg}</td></tr><tr><th>synergies live per raid (avg)</th><td>${s.synPerRaid}</td></tr><tr><th>relics (avg)</th><td>${s.relicAvg}</td></tr>
+  return`<table class="bot"><tr><th>campaigns won</th><td>${s.wins}/${s.n}</td></tr><tr><th>where the lost ones ended</th><td>${f(s.died)||"-"}</td></tr><tr><th>Cover left (avg)</th><td>${s.avgCover}</td></tr><tr><th>reached Corp HQ</th><td>${s.reachedHQ}/${s.n}, operator level there (avg) ${s.lvHQ}</td></tr><tr><th>talents picked (avg per campaign)</th><td>${s.talAvg}</td></tr><tr><th>synergies live per raid (avg)</th><td>${s.synPerRaid}</td></tr><tr><th>relics (avg)</th><td>${s.relicAvg}</td></tr>
   ${Object.entries(s.raids).map(([k,v])=>`<tr><th>${k} raids</th><td>clean ${v.clean} / damaged ${v.damaged} / overrun ${v.overrun}, avg Heat ${(v.heat/v.n).toFixed(1)}, ground kept ${(v.kept/v.n).toFixed(1)}, synergies ${(v.syn/v.n).toFixed(1)}</td></tr>`).join("")}
   ${Object.entries(s.heatHeld).sort((a,b)=>a[0]-b[0]).map(([k,v])=>`<tr><th>raids at Heat ${k}</th><td>${v.held}/${v.n} held</td></tr>`).join("")}
-  ${Object.entries(s.fights).map(([k,v])=>`<tr><th>${k}</th><td>won ${v.won}, jacked ${v.jacked}, lost ${v.lost}; avg ${(v.turns/(v.won+v.jacked+v.lost)).toFixed(1)} turns</td></tr>`).join("")}</table>
+  ${Object.entries(s.fights).map(([k,v])=>`<tr><th>${k}</th><td>won ${v.won}, lost ${v.lost} (${Math.round(100*v.won/Math.max(1,v.won+v.lost))}%); avg ${(v.turns/Math.max(1,v.won+v.lost)).toFixed(1)} turns</td></tr>`).join("")}</table>
   <table class="bot"><tr><th>seed</th><th>ops</th><th>result</th><th>Heat curve</th><th>raids (Heat: grade)</th></tr>${rs.map(r=>`<tr><td>${r.seed}</td><td>${r.ops}</td><td>${r.won?"won":"lost: "+r.died}</td><td>${r.heat.join(" ")}</td><td>${r.raids.map(x=>`D${x.st} h${x.heat} ${x.tier[0].toUpperCase()}: ${x.grade} (${x.amr||"-"}, kept ${x.kept}, ${x.synIds||"no syn"})`).join(", ")}</td></tr>`).join("")}</table>`}
 return{init,refresh}})();
 if(typeof document!=="undefined")UI.init();
