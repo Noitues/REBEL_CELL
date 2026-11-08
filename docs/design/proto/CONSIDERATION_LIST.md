@@ -92,3 +92,27 @@ Weak spots:
 - The Sapper is barely better than the hired Marksman.
 - The heat curve is steep at 4 and above.
 - Several routes sharing one street read as a rainbow bundle.
+
+## Autobattle Rounds (11-07), commit c4654392, new link
+The designer's redesign of Ambush Autobattle: https://claude.ai/artifact/NuSprkEfsjaJFL9C7ZKoJY (`raid_auto_rounds.html`, CODE AMR; v1 is kept at its own link).
+- One track, ground 0 (corp entry) to 24 (Safehouse core, 8 hp), one ambush spot beside each node.
+- 5 rounds. Each: draft (shop of 5, reroll, 3 copies merge into a ★ upgrade) and set up on one screen; the round auto-plays 6 ticks; operatives come back on their own.
+- The front moves to the farthest surviving corp unit and never moves back; a 2-node no-go zone sits ahead of it; survivors carry over.
+- Exact forecast: WILL REACH flag, every kill with its tick, one reason per unit, core loss. Preview = result (0 mismatches in the bot).
+- Operatives Punk, Gunner, Sapper, Hacker, Fixer (+ Sniper from the kit); traits ARMED (3) and WIRED (2). Netrun assets by count; a 5-item campaign kit.
+
+Bot, 20 seeds (wins, average ground kept):
+
+| Check | Easy | Medium | Hard |
+|---|---|---|---|
+| Base | 18 (15.4) | 16 (16.1) | 12 (11.7) |
+| Never buy Gunner | | 12 | 3 |
+| Never buy Sapper | | 13 | 3 |
+| Never buy Hacker / Fixer | | 16 | 12 |
+| Traits off | | 8 | 0 |
+
+Weak spots:
+- ARMED carries the bot (traits off: Hard 0/20).
+- Hacker and Fixer are a weak support line; stalling without killing lets survivors snowball.
+- Waves are fixed per fight; the seed only changes the shop.
+- Honest comparison: clearer than v1 and the forecast is complete, but placement is close to "gunners a few nodes past the no-go zone"; Roadblock Maze is still the deeper per-round puzzle. What AMR adds is the shrinking track and the autobattler build arc.
