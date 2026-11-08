@@ -180,3 +180,21 @@ Bot, 20 seeds (campaigns won; raids clean/damaged/overrun per district):
 | Operator level at HQ | - | 3.2 | 2.9 |
 
 Builder's first comparison: growth clearly better in B (named operators, traits, talents; broken builds happen); clarity better in A (one verb on the district's own streets); the netrun matters less in B after district 1. Both raids' bots differ in strength, so the tables are not equally strict. Head-to-head playtest on seed 7 pending.
+
+## Head-to-head verdict, seed 7 (11-08): comparison page https://claude.ai/artifact/L3QtQKSedX4zjc8wLvrRuv
+`docs/design/proto/campaign_compare_2026-11-08.html`. A fresh Sonnet tester played one full campaign of each (B first, then A), API moves only. Both won at the BLOCK SERVER; the netrun halves were near-identical (7/7 and 8/8 fights won, almost all by JACK OUT at 7 owned). The raids decided everything else.
+
+| District | A raid | A Cover/Heat after | B raid | B Cover/Heat after |
+|---|---|---|---|---|
+| 1 Static Row | Damaged 4/10 | 9 / 0 | Grade A, kept 18/24 | 12 / 0 |
+| 2 Sunken Mile | Overrun 0/10 | 3 / 0 | Grade C vs Armored (Heat 3 from a misclicked elite), core untouched | 9 / 2 |
+| 3 Glasshouse | Overrun 0/10 | 1 / 0 | Grade A, kept 24/24 | 12 / 0 |
+
+Clarity 1-5 (setup / forecast / result / aftermath): A 3/5/4/3, B 4/5/4/4. Growth: A none (same three nests, bigger waves); B real (Sixer L1->L4 with 3 talents, Rhee 28 kills in D3, DEADEYE + DEMOLITION made D3 trivial). Netrun-to-raid link: A barely (no held asset ever changed a forecast); B through Heat (doctrine forced Pulse Lances) and crew growth, little through assets (cap 3 wastes NODEs).
+
+**Verdict: use Autobattle Rounds (B).** A's raids read well but are decided before wave 1: every roadblock or relocation previews equal or worse, a Heavy always gets through. Keep from A: the nest move + one roadblock that turned a wave from 10->4 into 10->10.
+
+Top fixes B: (1) weapons persist between raids or every operator gets a starter weapon; a 3-copy merge must not move a star weapon off its operator (dropped a forecast 8/9 -> 4/9); (2) difficulty is a wall then a walkover: show the doctrine's counter before shopping, scale the tier with district as well as Heat; (3) shorter setup: keep placement between rounds, pending talent must not block START ROUND, quick-buy for synergy weapons. Bugs: "level up Ursa -> 2" forecast not landing (D1 round 4); displaced operator silently benched; global room ids (`room:3` was the elite).
+Top fixes A: (1) a beatable wave 3: relocations back each wave, counterable Heavies; (2) show held assets' numeric effect and make counts bite (2 segments per asset or fewer TURRET wheels); (3) any crew growth. Bug: "raid assets waiting" strip stale until the map screen.
+
+Open for the designer: which raid goes forward (tester: B; bot: B is now the easier campaign; both: the boss decides most lost campaigns); energy overflow + NUDGE; `segPerAsset` 2; `coverLossCap` default; B's raid is an abstract track, not the district's streets, so the city look would need the track dressed as the district.
