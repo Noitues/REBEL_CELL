@@ -119,3 +119,4 @@ Weak spots:
 
 ## Designer verdict 11-07 (Autobattle Rounds)
 The "true implementation" is **operator pairings**: operators are recruited and persistent, never upgraded here and downgraded after the raid. The autobattle draft is **weapons**; each operator is paired with a weapon and the pair is dropped on a slot. Operators carry 1-2 **unique traits rolled at recruit** (a separate pool from the weapon tags). Synergies between operator traits and weapon tags are wanted, and so are **broken builds**: "I want broken builds and players to feel overpowered if they get the right pairings." Rebuilt in place as v2 (brief `P_AUTO_pairs.md`, same link).
+Addendum: look to **Guildrun** (recruit heroes, buy items and relics between autobattle fights, heroes level up and gain talents) for operatives: persistent levels and talent picks, weapons as the item draft, the campaign kit as relics.
