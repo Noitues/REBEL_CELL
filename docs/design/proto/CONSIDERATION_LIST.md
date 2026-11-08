@@ -132,3 +132,23 @@ https://claude.ai/artifact/5M3Dj6crfUPR2v41yQ1bsw (`campaign.html`, CODE CMP). T
 CMP_BOT, 20 seeds: won 9/20 (lost at the boss 8, a raid 2, an elite 1). District raids clean/damaged/overrun: D1 6/7/6 (avg Heat 3.6), D2 5/9/5 (2.7), D3 7/8/3 (3.1). Raids held at Heat 3: 19/27, Heat 4: 11/16. JACK OUT used in 79 of 134 non-boss fights; asset sets differ in 40 of 56 raids. JACK OUT never: 7/20.
 
 Weak spots: the boss decides most campaigns; TURRET and NODE saturate after one full takeover; JACK OUT at 7 is usually the obvious call; events are placeholders; turret roofs can sit far from routes. Playtest and fix round pending.
+
+## Autobattle Rounds v2: operator pairings (11-08), commit ba004205, same link
+https://claude.ai/artifact/NuSprkEfsjaJFL9C7ZKoJY. Rebuilt in place to the designer's ruling.
+- Operators are persistent: pick 3 of 6 recruits, each with 1-2 traits rolled at recruit (11 traits; the Takeover class biases the first). Never upgraded or downgraded by the raid.
+- Weapons are the draft: 13 weapons with 6 tags (AUTO, HEAVY, EXPLOSIVE, TECH, BUILD, SILENT); 3 copies merge into ★. Pair a weapon with an operator, then drop the pair on a spot; re-pairing is free.
+- 12 named synergies (trait × tag) that multiply: DEADEYE, KNOCKBACK, DEMOLITION, KILL BOX, AKIMBO, UPLINK, BLACKOUT, BULLET HOSE, PHANTOM, BOUNTY, BREACHER, MORTAR.
+- Guildrun-style growth: XP per round and kill; levels at 5/12/22/36 XP, each offering 1 of 3 talents (16), permanent; round 3 auction (2 veterans, a rare weapon); relics as the campaign kit; "Next raid with this crew" carries levels and talents.
+- Corp doctrine per seed (Standard, Armored, Swarm, Blitz) so the best build changes.
+
+Bot, 20 seeds (wins / avg ground kept / runs kept 20+):
+
+| Setting | Easy | Medium | Hard |
+|---|---|---|---|
+| Full | 20 / 22.8 / 18 | 20 / 15.6 / 7 | 17 / 13.5 / 5 |
+| Traits off | 11 | 0 | 0 |
+| Synergies off | 20 | 7 | 4 |
+
+No single weapon is mandatory (never-draft on Hard: 15-18/20 each). Broken pairings as asked: DEMO + Flamer/Grenade Launcher (DEMOLITION) 100% wins, kept ~20, Hard 9/9; SPOTTER + Drone Swarm (UPLINK) 100%; SCAVENGER + Monoblade (BOUNTY) 100%.
+
+Weak spots: synergies are near-mandatory on Hard; Easy/Medium wins are near-certain so ground kept is the real score; KNOCKBACK and OVERCLOCK + SMG underperform; splash is the usual runaway; operators level fast (level 5 inside one fight). Bot numbers are an upper bound; designer feel is the check.
