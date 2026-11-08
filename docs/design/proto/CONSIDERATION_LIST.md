@@ -152,3 +152,10 @@ Bot, 20 seeds (wins / avg ground kept / runs kept 20+):
 No single weapon is mandatory (never-draft on Hard: 15-18/20 each). Broken pairings as asked: DEMO + Flamer/Grenade Launcher (DEMOLITION) 100% wins, kept ~20, Hard 9/9; SPOTTER + Drone Swarm (UPLINK) 100%; SCAVENGER + Monoblade (BOUNTY) 100%.
 
 Weak spots: synergies are near-mandatory on Hard; Easy/Medium wins are near-certain so ground kept is the real score; KNOCKBACK and OVERCLOCK + SMG underperform; splash is the usual runaway; operators level fast (level 5 inside one fight). Bot numbers are an upper bound; designer feel is the check.
+
+## Campaign playtest (seed 7) and fix round 1 (11-08), commit cc3fa7e7, same link
+Playtest (fresh Sonnet tester, API moves only): lost at the final district-3 fight (a helper ended a LOCKED OUT turn; the 12-Cover cliff did the rest). Blend verdict: netrun-to-raid is readable (jacked out at turn 3 with 3 turrets, a relay and 3 nodes at Heat +0 "felt like a real plan"); damaged raids made the last fight a must-win; Heat changed district and jack-out choices. Clarity 1-5: map 4, fight 3, JACK OUT 4, rewards 4, safehouse 3, raid 3 (roadblocks 2), aftermath 4. Worst: empty hand with 6-10 unused energy; 8 roadblocks with no readable effect; one lost fight costing 12 Cover.
+
+Fix round 1 (Sonnet): END TURN turns red and asks a confirm when the forecast says LOCKED OUT; lost-fight Cover capped (lever `coverLossCap`, default 4); on-route roadblocks listed only when they change the hands-off forecast, with a route-change line; segments lost at END TURN logged with their cause; hand and draw-pile rules shown; asset caps shown everywhere ("TURRET×3 (max)") and JACK OUT names wasted segments; lever `segPerAsset`; safehouse as four tabs; lie-low shows the result; per-crew kills in aftermath. Bot unchanged at 9/20 (display and guard changes).
+
+Open for the designer: energy overflow with an empty hand (candidates: 2 unspent energy = draw 1 at END TURN, or SPAWNER gives a draw instead of energy); NUDGE is a dead card; whether TURRET/NODE should cost 2 held segments per asset; the Cover cap default.
