@@ -1,0 +1,437 @@
+<title>Rebel Cell Autobattle Rounds</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the tower-defense track on the left (corp entry to the Safehouse, numbered ground, ambush spots), draft / setup controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;--wall:#ff9f43;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.howto{margin:0 0 8px;padding-left:20px;font-size:12px;line-height:1.5;max-width:140ch}.howto b{color:var(--gold);font-family:var(--display)}
+.wrap{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,1fr);gap:16px;align-items:start;max-width:1250px}
+@media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:8px;min-width:0}
+#map{width:100%;max-width:760px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.steps{display:flex;gap:6px;font-family:var(--display);font-size:12px}.steps span{border:1px solid var(--line);border-radius:3px;padding:2px 7px;color:var(--dim)}.steps span.on{color:var(--gold);border-color:var(--gold)}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.fc .big{font-family:var(--display);font-size:15px}.fc ul{margin:3px 0 0;padding-left:16px}.fc li{margin:1px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lab{font-family:var(--display);font-size:12px;color:var(--dim);min-width:58px}
+.card{width:118px;min-height:62px;text-align:left;display:flex;flex-direction:column;gap:1px;padding:4px 6px}.card .nm{font-family:var(--display);font-size:13px;color:var(--us)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card .cost{color:var(--gold)}.card.merge{border-color:var(--gold)}.card.empty{opacity:.35}
+.op{width:118px;text-align:left;display:flex;flex-direction:column;gap:1px;padding:4px 6px}.op .nm{font-family:var(--display);font-size:13px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim)}
+.op.sel,.tool.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.bench .nm{color:var(--fg)}
+.tool{text-align:left}.star{color:var(--gold)}
+.trait{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:2px 6px;color:var(--dim)}.trait.on{color:var(--good);border-color:var(--good)}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:13px;line-height:1.4;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:80ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}.banner.damaged{background:#3a3017;color:var(--warn)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:60px}.grid2 input[type=text]{width:100%}
+.grid2 label.wide{grid-column:1/-1}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display);color:var(--fg)}
+.waves{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+.wv{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.wv .wl{font-family:var(--display);min-width:110px}.wv.past{opacity:.45}.wv.cur .wl{color:var(--gold)}
+.chip{border:1px solid #5a2a34;border-radius:3px;padding:1px 5px;font-size:11px}.chip.cut{opacity:.35;text-decoration:line-through}.chip.hid{border-style:dashed;color:var(--dim)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}.kit input[type=number]{width:44px;padding:2px 4px}
+.dn{margin:6px 0 0;padding-left:18px}.dn li{margin:3px 0}
+table.hist{border-collapse:collapse;font-size:11px;width:100%}table.hist td,table.hist th{border-bottom:1px solid var(--line);padding:2px 5px;text-align:left}table.hist th{color:var(--dim);font-weight:400}
+</style>
+
+<div class="top"><h1>Autobattle Rounds</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<ol class="howto">
+  <li>A corp column pushes down <b>one track</b> toward your Safehouse, over <span id="rTx"></span> <b>rounds</b>. Each round you <b>draft</b> (buy operatives; <b>3 copies merge into a ★ upgrade</b>), then <b>set up</b>.</li>
+  <li><b>Set up:</b> click an operative, then an <b>ambush spot</b> beside the track. Only spots <b>ahead of the purple FRONT</b> are yours; the ground behind it is lost.</li>
+  <li>Teal glow = what an operative reaches. Gunners and Sappers shoot, the Hacker <b>jams</b> (no move that tick), the Fixer builds a <b>barricade</b> on the track.</li>
+  <li><b>Space</b> plays the round: <span id="tTx"></span> ticks, all automatic. The gold <b>WILL REACH</b> flag and the box on the right say exactly where the front stops, who dies, and the core damage. Hover a spot to preview.</li>
+  <li>Survivors regroup at the new front; your crew comes back. Hold to the last round: you win, graded by ground kept. A unit that reaches the Safehouse hits its core; core 0 is a loss.</li>
+</ol>
+<div class="wrap">
+  <div class="left">
+    <svg id="map" viewBox="0 0 760 440" role="img" aria-label="Track from the corp entry to the Safehouse"></svg>
+    <div class="waves" id="waves"></div>
+    <div class="fc" id="histBox"></div>
+  </div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Round <b id="rnd"></b></span><span>Core <b id="core"></b></span><span>Credits <b id="cred"></b></span><span>Front <b id="front"></b></span></div>
+    <div class="steps" id="steps"><span>1 DRAFT</span><span>2 SET UP</span><span>3 ROUND</span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row"><span class="lab">SHOP</span><div class="row" id="shop"></div></div>
+    <div class="row"><button id="reroll">Reroll (Q)</button><span class="note" id="shopNote"></span></div>
+    <div class="row" id="traits"></div>
+    <div class="row"><span class="lab">FIELD</span><div class="row" id="field"></div></div>
+    <div class="row"><span class="lab">BENCH</span><div class="row" id="bench"></div></div>
+    <div class="row" id="tools"></div>
+    <div class="row"><button class="end" id="endBtn">START ROUND (Space)</button><button id="undo">Undo (Z)</button><button id="sell">Sell (S)</button></div>
+    <details open class="kit"><summary>From your netrun (segments you held in Takeover; counts; changing restarts)</summary><div id="assets"></div></details>
+    <details class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>Rules in full / keys</summary><p class="note" id="rules"></p></details>
+    <details open><summary>Operatives and corp units</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Design notes</summary><ul class="note dn" id="dnotes"></ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= core (no DOM; runs headless for AMR_BOT) ================= */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const clone=o=>structuredClone(o);
+const L=24;                       // ground nodes 0 (corp entry) .. 24 (Safehouse core)
+const LVDEF={ROUNDS:5,TICKS:6,GAP:2,FRONTDEAD:0,WALLSUM:1,CORE:8,C_PUNK:1,C_GUNNER:2,C_SAPPER:2,C_HACKER:3,C_FIXER:3,C_SNIPER:3,JAM:2,START:6,INCOME:5,REROLL:1,FIELD:4,BENCH:4,SHOP:5,FWHP:2,TURD:2,CLAYD:4,ARMEDN:3,WIREDN:2,FIXHP:5,HPT:4,HPB:3,HPH:9,HPD:2};
+const LEVERS=[["ROUNDS","Rounds"],["TICKS","Ticks per round"],["GAP","No-go nodes ahead of the front"],["FRONTDEAD","Dead units push the front (0/1)"],["WALLSUM","Barricade loses the sum of smashes (1) or the biggest (0)"],["CORE","Safehouse core hp"],["START","Credits, round 1"],["INCOME","Credits per later round"],["REROLL","Reroll cost"],
+  ["FIELD","Field slots"],["BENCH","Bench slots"],["SHOP","Shop size"],["FWHP","FIREWALL barricade hp"],["TURD","TURRET damage"],["CLAYD","Claymore damage"],["ARMEDN","ARMED threshold"],
+  ["WIREDN","WIRED threshold"],["FIXHP","Fixer barricade hp per star"],["HPT","Trooper hp"],["HPB","Bike hp"],["HPH","Heavy hp"],["HPD","Drone hp"],["JAM","Hacker jams per star"],["C_PUNK","Punk cost"],["C_GUNNER","Gunner cost"],["C_SAPPER","Sapper cost"],["C_HACKER","Hacker cost"],["C_FIXER","Fixer cost"],["C_SNIPER","Sniper cost"]];
+const UNITS={
+  T:{n:"Trooper",hp:"HPT",spd:1,br:2,smash:1,col:"#ff5d6c",tx:"Walks 1 node a tick. Smashes a barricade for 1."},
+  B:{n:"Bike",hp:"HPB",spd:2,br:2,smash:1,col:"#ffb547",tx:"2 nodes a tick. Smashes a barricade for 1."},
+  H:{n:"Heavy",hp:"HPH",spd:1,br:4,smash:3,armor:1,col:"#c792ea",tx:"Armor 1: every hit does 1 less (not the Sapper's). Smashes a barricade for 3."},
+  D:{n:"Drone",hp:"HPD",spd:1,br:1,smash:0,air:true,col:"#8fd3ff",tx:"Flies over barricades and claymores."}};
+const OPS={
+  PUNK:{n:"Punk",l:"P",cost:1,trait:"ARMED",shots:1,dmg:1,rng:1,tx:"Street muscle. 1 shot."},
+  GUNNER:{n:"Gunner",l:"G",cost:2,trait:"ARMED",shots:2,dmg:1,rng:2,tx:"2 shots a tick."},
+  SAPPER:{n:"Sapper",l:"X",cost:2,trait:"ARMED",shots:1,dmg:4,rng:1,ap:true,tx:"1 big shot; ignores armor."},
+  HACKER:{n:"Hacker",l:"K",cost:3,trait:"WIRED",jam:1,rng:2,tx:"Jams the lead unit(s) in reach: they skip that tick's move."},
+  FIXER:{n:"Fixer",l:"F",cost:3,trait:"WIRED",wall:true,rng:0,tx:"Builds a barricade on the track at its spot every round."},
+  SNIPER:{n:"Sniper",l:"S",cost:3,trait:"ARMED",shots:1,dmg:3,rng:4,big:true,kit:"sniper",tx:"Long reach; shoots the toughest unit."}};
+const OPK=Object.keys(OPS);
+const TRAITS={ARMED:{tx:"ARMED fielded: +1 reach for every ARMED operative"},WIRED:{tx:"WIRED fielded: Hacker jams +1, Fixer barricade +3 hp"}};
+const KIT={field5:{n:"5th field slot",tx:"Field 5 operatives."},sniper:{n:"Sniper",tx:"The Sniper joins the shop: reach 4, 3 damage, shoots the toughest unit."},
+  armed2:{n:"ARMED tier 2",tx:"4 ARMED fielded: +1 reach and +1 damage on every hit."},claymore:{n:"Claymore",tx:"Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there."},
+  fence:{n:"Fence",tx:"+1 credit every round."}};
+const ASSETS={TURRET:"a fixed gun beside the track (reach 2, TURD damage), at a set site",RELAY:"one free shop reroll every round",NODE:"see one more round of reinforcements ahead",
+  SPAWNER:"one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one barricade (FWHP hp) you place each round"};
+const TURRET_SITES=[11,5,17,20];
+const FIGHTS={
+  easy:{nm:"Easy",waves:["TTTTBT","TTBBTTT","TTTHBBDTT","TTBBHHDTTB","TTTHHBBDTTTB"]},
+  medium:{nm:"Medium",waves:["TTTTBT","TTBBDTT","TTTHHBDTT","TTBBHHDTTB","TTTTHHHBBDD"]},
+  hard:{nm:"Hard",waves:["TTTTBTTB","TTBBDTTBT","TTTHHBBDTT","TTBBHHDTTB","TTTTHHHBBDDT"]}};
+const spotOk=n=>Number.isInteger(n)&&n>=1&&n<=L-1;
+
+function newState(seed,opt){opt=opt||{};seed=Math.max(1,Math.floor(+seed)||1);const lv={...LVDEF,...(opt.lv||{})};const fight=FIGHTS[opt.fight]?opt.fight:"medium";
+  const assets={TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...(opt.assets||{})};const kit={...(opt.kit||{})};
+  const waves=FIGHTS[fight].waves.slice(0,lv.ROUNDS).map(w=>w.split("").map(k=>({k,cut:false})));while(waves.length<lv.ROUNDS)waves.push(FIGHTS[fight].waves[FIGHTS[fight].waves.length-1].split("").map(k=>({k,cut:false})));
+  for(let i=0;i<assets.SPAWNER;i++){let b=-1,bn=0;waves.forEach((w,r)=>{const n=w.filter(x=>!x.cut).length;if(n>0&&n>=bn){bn=n;b=r}});if(b<0)break;const w=waves[b];const rank={H:4,B:3,T:2,D:1};let jb=-1;for(let j=0;j<w.length;j++)if(!w[j].cut&&(jb<0||rank[w[j].k]>rank[w[jb].k]))jb=j;if(jb>=0)w[jb].cut=true}
+  const s={seed,fight,lv,assets,kit,ban:[...(opt.ban||[])],noTraits:!!opt.noTraits,rng:(Math.imul(seed,0x9E3779B1)^0x2C1B3A)|0,round:1,front:0,core:lv.CORE,
+    credits:lv.START+2*assets.CACHE,uid:1,oid:1,corp:[],ops:[],walls:[],clay:null,fwLeft:assets.FIREWALL,freeRR:assets.RELAY,waves,turrets:TURRET_SITES.slice(0,Math.min(4,assets.TURRET)),
+    shop:[],hist:[],result:null};
+  for(const t of opt.crew||[])if(OPS[t])s.ops.push({id:s.oid++,t,st:1,spot:null});
+  rollShop(s);return s}
+function pool(s){return OPK.filter(t=>(!OPS[t].kit||s.kit[OPS[t].kit])&&!s.ban.includes(t))}
+function rollShop(s){const p=pool(s);s.shop=[];for(let i=0;i<s.lv.SHOP;i++)s.shop.push(p.length?p[Math.floor(rnd(s)*p.length)]:null)}
+const fieldCap=s=>s.lv.FIELD+(s.kit.field5?1:0);
+const fielded=s=>s.ops.filter(o=>o.spot!==null);
+const benched=s=>s.ops.filter(o=>o.spot===null);
+const turretAt=(s,n)=>s.turrets.includes(n);
+function wouldMerge(s,t){return s.ops.filter(o=>o.t===t&&o.st===1).length>=2}
+function merge(s){let did=true,out=[];while(did){did=false;for(const t of OPK)for(const st of [1,2]){const g=s.ops.filter(o=>o.t===t&&o.st===st);if(g.length<3)continue;
+  const keep=g.filter(o=>o.spot!==null).sort((a,b)=>a.spot-b.spot)[0]||g[0];const rest=g.filter(o=>o!==keep).sort((a,b)=>(a.spot===null?0:1)-(b.spot===null?0:1)||a.id-b.id).slice(0,2);
+  s.ops=s.ops.filter(o=>!rest.includes(o));keep.st=st+1;out.push(keep);did=true}}return out}
+function canBuy(s,i){const t=s.shop[i];if(!t||s.result)return false;if(s.credits<costOf(s,t))return false;return benched(s).length<s.lv.BENCH||wouldMerge(s,t)}
+function buy(s,i){if(!canBuy(s,i))return false;const t=s.shop[i];s.credits-=costOf(s,t);s.shop[i]=null;s.ops.push({id:s.oid++,t,st:1,spot:null});merge(s);return true}
+function canReroll(s){return !s.result&&(s.freeRR>0||s.credits>=s.lv.REROLL)}
+function reroll(s){if(!canReroll(s))return false;if(s.freeRR>0)s.freeRR--;else s.credits-=s.lv.REROLL;rollShop(s);return true}
+const costOf=(s,t)=>s.lv["C_"+t]??OPS[t].cost;
+const sellValue=(s,o)=>costOf(s,o.t)*(o.st===1?1:o.st===2?3:9);
+function sell(s,id){const o=s.ops.find(x=>x.id===id);if(!o||s.result)return false;s.credits+=sellValue(s,o);s.ops=s.ops.filter(x=>x!==o);return true}
+function spotFree(s,n){return spotOk(n)&&n>s.front+s.lv.GAP&&!turretAt(s,n)}
+function canPlace(s,id,n){const o=s.ops.find(x=>x.id===id);if(!o||s.result||!spotFree(s,n))return false;if(o.spot===null&&!s.ops.some(x=>x.spot===n)&&fielded(s).length>=fieldCap(s))return false;return true}
+/* place: an occupied spot swaps (the other operative takes this one's old spot, or the bench) */
+function place(s,id,n){if(!canPlace(s,id,n))return false;const o=s.ops.find(x=>x.id===id);const other=s.ops.find(x=>x.spot===n&&x!==o);if(other)other.spot=o.spot;o.spot=n;return true}
+function unplace(s,id){const o=s.ops.find(x=>x.id===id);if(!o||o.spot===null)return false;o.spot=null;return true}
+function canWall(s,n){return !s.result&&spotOk(n)&&n>s.front+s.lv.GAP&&(s.walls.some(w=>w.node===n)||s.fwLeft>0)}
+function toggleWall(s,n){if(!canWall(s,n))return false;const w=s.walls.find(x=>x.node===n);if(w){s.walls=s.walls.filter(x=>x!==w);s.fwLeft++}else{s.walls.push({node:n});s.fwLeft--}return true}
+function canClay(s,n){return !s.result&&!!s.kit.claymore&&spotOk(n)&&n>s.front+s.lv.GAP}
+function setClay(s,n){if(!canClay(s,n))return false;s.clay=s.clay===n?null:n;return true}
+function traits(s){const f=fielded(s);const c={ARMED:0,WIRED:0};for(const o of f)c[OPS[o.t].trait]++;
+  const armed=s.noTraits?0:(s.kit.armed2&&c.ARMED>=4?2:c.ARMED>=s.lv.ARMEDN?1:0),wired=!s.noTraits&&c.WIRED>=s.lv.WIREDN;return{c,armed,wired}}
+/* one operative's numbers at a star level, with the trait bonuses */
+function opStats(s,o,tr){const d=OPS[o.t];tr=tr||traits(s);const r={rng:d.rng+(d.trait==="ARMED"&&tr.armed?1:0)};
+  if(d.shots){r.shots=d.shots;r.dmg=d.dmg*o.st+(tr.armed>1?1:0)}if(d.jam)r.jam=s.lv.JAM*o.st+(tr.wired?1:0);if(d.wall)r.wall=s.lv.FIXHP*o.st+(tr.wired?3:0);return r}
+const opName=o=>OPS[o.t].n+(o.st>1?"★"+o.st:"")+"@"+o.spot;
+const uName=u=>UNITS[u.k].n+" #"+u.id;
+function eff(d,u,ap){return Math.max(0,d-(ap?0:(UNITS[u.k].armor||0)))}
+/* resolveRound: the whole round, deterministic. Mutates s; the forecast runs it on a clone, so preview = result. */
+function resolveRound(s){if(s.result)return null;const lv=s.lv;const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null};
+  for(const x of s.waves[s.round-1]||[])if(!x.cut)s.corp.push({id:s.uid++,k:x.k,hp:lv[UNITS[x.k].hp],pos:s.front,fresh:true});
+  const U=s.corp;for(const u of U){u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false}
+  const tr=traits(s);const walls=new Map();
+  for(const o of fielded(s))if(OPS[o.t].wall){const st=opStats(s,o,tr);const w=walls.get(o.spot)||{node:o.spot,hp:0,src:[]};w.hp+=st.wall;w.src.push(opName(o));walls.set(o.spot,w)}
+  for(const x of s.walls){const w=walls.get(x.node)||{node:x.node,hp:0,src:[]};w.hp+=lv.FWHP;w.src.push("FIREWALL");walls.set(x.node,w)}
+  for(const w of walls.values()){w.hp0=w.hp;w.broke=0}
+  const shooters=[];for(const o of fielded(s).sort((a,b)=>a.spot-b.spot)){if(OPS[o.t].wall)continue;const st=opStats(s,o,tr);shooters.push({nm:opName(o),node:o.spot,ap:!!OPS[o.t].ap,big:!!OPS[o.t].big,...st})}
+  for(const n of [...s.turrets].sort((a,b)=>a-b))shooters.push({nm:"Turret@"+n,node:n,shots:1,dmg:lv.TURD,rng:2,ap:false,big:false});
+  const clay=s.clay!==null?{node:s.clay,used:0}:null;
+  const live=()=>U.filter(u=>!u.dead);
+  const kill=(u,t,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,node:u.pos,tick:t,how})};
+  const hit=(u,d,nm,t)=>{u.hp-=d;u.hits[nm]=(u.hits[nm]||0)+1;if(u.hp<=0)kill(u,t,nm)};
+  for(let t=1;t<=lv.TICKS;t++){
+    // 1. every operative and turret acts, in spot order
+    for(const sh of shooters){const inR=live().filter(u=>Math.abs(u.pos-sh.node)<=sh.rng);
+      if(sh.jam){const c=inR.filter(u=>!u.jam).sort((a,b)=>UNITS[b.k].spd-UNITS[a.k].spd||b.pos-a.pos||a.id-b.id).slice(0,sh.jam);for(const u of c){u.jam=true;u.jamBy=sh.nm}continue}
+      for(let k=0;k<sh.shots;k++){const c=live().filter(u=>Math.abs(u.pos-sh.node)<=sh.rng&&eff(sh.dmg,u,sh.ap)>0);if(!c.length)break;
+        c.sort(sh.big?(a,b)=>b.hp-a.hp||b.pos-a.pos||a.id-b.id:(a,b)=>b.pos-a.pos||a.id-b.id);hit(c[0],eff(sh.dmg,c[0],sh.ap),sh.nm,t)}}
+    // 2. the corp moves, lead unit first
+    for(const u of live().sort((a,b)=>b.pos-a.pos||a.id-b.id)){if(u.jam){u.jam=false;u.jt++;continue}const d=UNITS[u.k];
+      for(let k=0;k<d.spd;k++){const nx=u.pos+1;if(nx>=L){u.dead=true;u.breach=true;u.pos=L;s.core=Math.max(0,s.core-d.br);ev.breaches.push({id:u.id,k:u.k,tick:t,dmg:d.br});break}
+        const w=walls.get(nx);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");break}
+        u.pos=nx;u.max=Math.max(u.max,nx);
+        if(clay&&!clay.used&&nx===clay.node&&!d.air){clay.used=t;for(const v of live())if(v.pos===nx&&!UNITS[v.k].air)hit(v,lv.CLAYD,"Claymore",t);if(u.dead)break}}}
+    for(const w of walls.values())if(w.press){w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0)w.broke=t}
+    ev.frames.push({t,units:U.filter(u=>!u.dead).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos})),walls:[...walls.values()].map(w=>({node:w.node,hp:w.hp}))})}
+  // end of round: the front is the farthest any corp unit got (units that hit the core excluded); survivors regroup there
+  let far=s.front,lead=null;for(const u of U)if(!u.breach&&(lv.FRONTDEAD||!u.dead)&&u.max>far){far=u.max;lead=u.id}
+  if(lead===null){for(const u of U)if(!u.breach&&u.max===far&&lead===null)lead=u.id}
+  ev.to=far;ev.lead=lead;ev.walls=[...walls.values()].map(w=>({node:w.node,hp0:w.hp0,hp:w.hp,broke:w.broke,src:w.src}));ev.clay=clay;
+  for(const u of U){const r={id:u.id,k:u.k,fresh:!!u.fresh,start:u.start,hp0:u.hp0,hp:Math.max(0,u.hp),max:u.max,end:u.dead?(u.breach?L:u.pos):u.pos,dead:u.dead,breach:u.breach,jt:u.jt,jamBy:u.jamBy,bt:u.bt,btBy:u.btBy,hits:u.hits,lead:u.id===lead};
+    if(u.dead&&!u.breach)r.kill=ev.kills.find(x=>x.id===u.id);if(u.breach)r.br=ev.breaches.find(x=>x.id===u.id);ev.units.push(r)}
+  s.front=far;s.corp=U.filter(u=>!u.dead).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:far}));
+  for(const o of s.ops)if(o.spot!==null&&o.spot<=far+lv.GAP){ev.benched.push(opName(o));o.spot=null}
+  ev.coreTo=s.core;s.hist.push({round:ev.round,from:ev.from,to:ev.to,kills:ev.kills.length,core:ev.coreFrom-ev.coreTo,left:s.corp.length});
+  s.walls=[];s.clay=null;s.fwLeft=s.assets.FIREWALL;
+  if(s.core<=0)s.result=mkResult(s,"lost");
+  else if(s.round>=lv.ROUNDS)s.result=mkResult(s,"won");
+  else{s.round++;s.credits+=lv.INCOME+(s.kit.fence?1:0);s.freeRR=s.assets.RELAY;rollShop(s)}
+  return ev}
+function mkResult(s,outcome){const kept=L-s.front;const grade=outcome==="lost"?"overrun":kept>=12?"A":kept>=6?"B":"C";
+  return{outcome,grade,kept,front:s.front,core:s.core,coreMax:s.lv.CORE,rounds:s.hist.length,fight:s.fight,seed:s.seed}}
+function forecast(s){const c=clone(s);return resolveRound(c)}
+function reasonOf(r){const nm=UNITS[r.k].n+" #"+r.id;
+  if(r.breach)return{cls:"n",tx:`${nm} reaches the Safehouse at tick ${r.br.tick}: core −${r.br.dmg}${r.jt?` (jammed ${r.jt})`:""}${r.bt?` (held ${r.bt} by ${r.btBy})`:""}`};
+  const hits=Object.entries(r.hits).map(([k,v])=>k+(v>1?" ×"+v:"")).join(", ");
+  if(r.dead)return{cls:"g",tx:`${nm} dies at ${r.kill.node}, tick ${r.kill.tick}: ${hits}`};
+  const why=[];if(r.bt)why.push(`held ${r.bt} tick${r.bt>1?"s":""} by ${r.btBy}`);if(r.jt)why.push(`jammed ${r.jt} by ${r.jamBy.split("@")[0]}`);
+  if(r.hp<r.hp0)why.push(`hp ${r.hp0}→${r.hp} (${hits})`);if(!why.length)why.push("walked free");
+  return{cls:r.lead?"s":"d",tx:`${nm} ${r.lead?"sets the front at ":"stops at "}${r.max}: ${why.join("; ")}`}}
+
+/* ================= bot (headless) ================= */
+const AMR_BOT=(()=>{
+  const VAL={GUNNER:2.6,SAPPER:2.8,HACKER:2.3,FIXER:2.5,PUNK:1.2,SNIPER:3.1};
+  function score(ev){let hpK=0;for(const u of ev.units)if(u.dead&&!u.breach)hpK+=u.hp0;return(ev.coreFrom-ev.coreTo)*6+(ev.to-ev.from)-0.25*hpK}
+  function draft(s,av){av=av||[];let rr=0;for(let g=0;g<30;g++){let best=-1,bv=0;
+      s.shop.forEach((t,i)=>{if(!t||av.includes(t)||!canBuy(s,i))return;const own=s.ops.filter(o=>o.t===t).length;let v=VAL[t]+(wouldMerge(s,t)?5:own?1.2:0);
+        if(s.ops.length>=fieldCap(s)&&!own)v-=2.5;if(t==="PUNK"&&s.ops.length>=fieldCap(s)&&!own)v-=2;if(v>bv){bv=v;best=i}});
+      if(best>=0){buy(s,best);continue}
+      if(rr<3&&canReroll(s)&&(s.freeRR>0||s.credits>=s.lv.REROLL+2)){reroll(s);rr++;continue}break}}
+  function place(s){for(const o of s.ops)o.spot=null;s.walls=[];s.fwLeft=s.assets.FIREWALL;s.clay=null;
+    const order=[...s.ops].sort((a,b)=>b.st-a.st||OPS[b.t].cost-OPS[a.t].cost||a.id-b.id);
+    const cap=fieldCap(s);const spots=[];for(let n=s.front+1;n<L;n++)if(spotFree(s,n))spots.push(n);
+    for(const o of order){if(fielded(s).length>=cap)break;let bn=null,bv=Infinity;for(const n of spots){if(s.ops.some(x=>x.spot===n))continue;o.spot=n;const v=score(forecast(s));o.spot=null;if(v<bv-1e-9){bv=v;bn=n}}if(bn!==null)o.spot=bn}
+    // one improvement pass
+    for(const o of fielded(s)){const cur=o.spot;let bn=cur,bv=score(forecast(s));for(const n of spots){if(s.ops.some(x=>x.spot===n))continue;o.spot=n;const v=score(forecast(s));if(v<bv-1e-9){bv=v;bn=n}}o.spot=bn}
+    for(let k=0;k<s.assets.FIREWALL;k++){let bn=null,bv=score(forecast(s));for(let n=s.front+1;n<L;n++){if(!canWall(s,n)||s.walls.some(w=>w.node===n))continue;toggleWall(s,n);const v=score(forecast(s));toggleWall(s,n);if(v<bv-1e-9){bv=v;bn=n}}if(bn!==null)toggleWall(s,bn)}
+    if(s.kit.claymore){let bn=null,bv=score(forecast(s));for(let n=s.front+1;n<L;n++){setClay(s,n);const v=score(forecast(s));s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
+  function play(seed,fight,opt){const s=newState(seed,{...(opt||{}),fight});let mism=0;
+    while(!s.result){draft(s,(opt||{}).avoid);place(s);const f=forecast(s);const ev=resolveRound(s);if(f.to!==ev.to||f.coreTo!==ev.coreTo||f.kills.length!==ev.kills.length)mism++}
+    return{...s.result,mism}}
+  function table(fight,n,opt){let w=0,kept=0,core=0,A=0,mism=0;for(let i=1;i<=n;i++){const r=play(i,fight,opt);if(r.outcome==="won"){w++;kept+=r.kept;if(r.grade==="A")A++}core+=r.core;mism+=r.mism}
+    return{fight,wins:w,n,avgKept:w?+(kept/w).toFixed(1):0,gradeA:A,avgCore:+(core/n).toFixed(1),mism}}
+  function all(n,opt){return["easy","medium","hard"].map(f=>table(f,n||20,opt))}
+  return{play,table,all,draft,place,score}})();
+const AMR={get S(){return typeof UI!=="undefined"&&UI?UI.s:null},newState,resolveRound,forecast,buy,reroll,sell,place,unplace,toggleWall,setClay,canBuy,canPlace,canWall,traits,opStats,merge,reasonOf,
+  OPS,UNITS,FIGHTS,LVDEF,ASSETS,KIT,L,clone};
+if(typeof window!=="undefined"){window.AMR=AMR;window.AMR_BOT=AMR_BOT}
+/*__UI__*/
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const X0=110,DX=76,Y0=64,DY=150;
+function nxy(n){if(n>=L)return[X0+DX*8,Y0+DY*2];const r=Math.floor(n/8),i=n%8;return[r%2===0?X0+DX*i:X0+DX*(7-i),Y0+DY*r]}
+function fxy(f){if(f<=0)return[X0+f*DX,Y0];const a=Math.floor(f),b=Math.min(L,a+1),t=f-a;const p=nxy(a),q=nxy(b);return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}
+function dirAt(f){const a=fxy(Math.max(-1,f-0.25)),b=fxy(Math.min(L,f+0.25));const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[dx/m,dy/m]}
+const TURN=new Set([7,8,15,16]);
+function sxy(n){const [x,y]=nxy(n);if(n===7||n===8)return[x+48,y];if(n===15||n===16)return[x-48,y];return[x,n%2===0?y-44:y+44]}
+const UI={s:null,fight:"medium",seed:1,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0},kit:{},crew:[],lv:{},sel:null,tool:null,hover:null,undo:[],anim:null,lastEv:null,log:[]};
+function start(){UI.s=newState(UI.seed,{fight:UI.fight,assets:UI.assets,kit:UI.kit,crew:UI.crew,lv:UI.lv});UI.undo=[];UI.sel=null;UI.tool=null;UI.hover=null;UI.anim=null;UI.lastEv=null;
+  UI.log=[`New fight: ${FIGHTS[UI.fight].nm}, seed ${UI.seed}.`];render()}
+function act(fn){if(UI.anim||UI.s.result)return false;const snap=clone(UI.s);if(!fn(UI.s))return false;UI.undo.push(snap);if(UI.undo.length>300)UI.undo.shift();render();return true}
+function undo(){if(UI.anim||!UI.undo.length)return;UI.s=UI.undo.pop();if(UI.sel&&!UI.s.ops.some(o=>o.id===UI.sel))UI.sel=null;render()}
+function startRound(){if(UI.anim){finishAnim();return}if(UI.s.result)return;const pre=clone(UI.s);const ev=resolveRound(UI.s);UI.undo=[];UI.hover=null;UI.tool=null;UI.lastEv=ev;
+  UI.log.push(`Round ${ev.round}: front ${ev.from} → ${ev.to}, ${ev.kills.length} killed, core ${ev.coreFrom} → ${ev.coreTo}${ev.breaches.length?` (${ev.breaches.length} reached it)`:""}.${ev.benched.length?` Back to the bench (lost ground): ${ev.benched.join(", ")}.`:""}`);
+  if(UI.s.result)UI.log.push(`Result: ${UI.s.result.outcome.toUpperCase()}${UI.s.result.outcome==="won"?`, grade ${UI.s.result.grade}, kept ${UI.s.result.kept} of ${L} ground`:""}.`);
+  UI.anim={ev,i:0,pre};UI.anim.timer=setTimeout(stepAnim,320);render()}
+function stepAnim(){const a=UI.anim;if(!a)return;a.i++;if(a.i>=a.ev.frames.length){finishAnim();return}render();a.timer=setTimeout(stepAnim,320)}
+function finishAnim(){if(!UI.anim)return;clearTimeout(UI.anim.timer);UI.anim=null;if(UI.sel&&!UI.s.ops.some(o=>o.id===UI.sel))UI.sel=null;render()}
+/* the state the forecast reads: the real one, or the hovered move applied to a clone */
+function previewState(){const s=UI.s,h=UI.hover;if(!h||UI.anim||s.result)return{st:s,label:null};const c=clone(s);
+  if(h.spot!==undefined&&UI.sel!==null){const o=c.ops.find(x=>x.id===UI.sel);if(o&&o.spot!==h.spot&&place(c,UI.sel,h.spot))return{st:c,label:`${OPS[o.t].n}${o.st>1?" ★"+o.st:""} at spot ${h.spot}`}}
+  if(h.node!==undefined&&UI.tool==="wall"&&toggleWall(c,h.node))return{st:c,label:`${c.walls.some(w=>w.node===h.node)?"barricade at":"remove the barricade at"} ${h.node}`};
+  if(h.node!==undefined&&UI.tool==="clay"&&setClay(c,h.node))return{st:c,label:`claymore at ${h.node}`};
+  return{st:s,label:null}}
+function cover(s,o,spot){const st=opStats(s,o);const r=OPS[o.t].wall?0:st.rng;const n=spot??o.spot;const out=[];for(let k=Math.max(0,n-r);k<=Math.min(L,n+r);k++)out.push(k);return out}
+function unitShape(k,x,y,r,fill,dash,hp){const st=`fill="${fill}" stroke="#05080c" stroke-width="1.5"${dash?` stroke-dasharray="2 2" fill-opacity=".35" stroke="${fill}"`:""}`;let sh;
+  if(k==="H")sh=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="2" ${st}/>`;else if(k==="B")sh=`<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" ${st}/>`;
+  else if(k==="D")sh=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/><circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="${fill}" stroke-width="1" opacity=".7"/>`;else sh=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
+  return sh+(hp!==null?`<text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${dash?"#d9e2ec":"#05080c"}">${hp}</text>`:"")}
+function drawUnits(list){let o="";const by=new Map();for(const u of list){if(!by.has(u.pos))by.set(u.pos,[]);by.get(u.pos).push(u)}
+  for(const [pos,g] of by){g.sort((a,b)=>(a.inc?1:0)-(b.inc?1:0)||a.id-b.id);g.forEach((u,k)=>{const col=Math.floor(k/3),lat=(k%3-1)*17;const f=pos-col*0.24;const [x,y]=fxy(f);const [dx,dy]=dirAt(f);
+    o+=unitShape(u.k,x-dy*lat,y+dx*lat,8,UNITS[u.k].col,u.inc,u.inc?null:u.hp)})}return o}
+function flag(n,txt,col,up){const [x,y]=nxy(Math.min(n,L));const yy=up?y-30:y+30;return`<line x1="${x}" y1="${y}" x2="${x}" y2="${yy}" stroke="${col}" stroke-width="2"/><rect x="${x-2}" y="${up?yy-15:yy}" width="${txt.length*7+10}" height="15" rx="2" fill="${col}"/><text x="${x+3}" y="${up?yy-4:yy+11}" font-size="11" font-weight="700" fill="#05080c" font-family="Oxanium,sans-serif">${txt}</text>`}
+function renderMap(P,fc){const A=UI.anim;const s=A?A.pre:P.st;const real=A?A.pre:UI.s;const fr=real.front;let o="";
+  const gap=s.lv.GAP;const tk=A?A.i+1:0;
+  o+=`<text x="${X0-8}" y="${Y0+36}" text-anchor="end" font-size="11" fill="#c792ea" font-family="Oxanium,sans-serif">CORP</text><text x="${X0-8}" y="${Y0+49}" text-anchor="end" font-size="11" fill="#c792ea" font-family="Oxanium,sans-serif">ENTRY</text>`;
+  // track
+  for(let n=0;n<L;n++){const [x1,y1]=nxy(n),[x2,y2]=nxy(n+1);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#05080c" stroke-width="22" stroke-linecap="round"/>`}
+  for(let n=0;n<L;n++){const [x1,y1]=nxy(n),[x2,y2]=nxy(n+1);const lost=n+1<=fr,nogo=!lost&&n+1<=fr+gap;o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lost?"#3b2747":nogo?"#4a1f28":"#22303f"}" stroke-width="14" stroke-linecap="round"/>`}
+  // coverage glow (teal): every fielded operative faint, the selected / previewed one strong; turrets gold
+  const glow=(nodes,col,op)=>{let g="";const set=new Set(nodes);for(let n=0;n<L;n++)if(set.has(n)&&set.has(n+1)){const [x1,y1]=nxy(n),[x2,y2]=nxy(n+1);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="14" stroke-opacity="${op}" stroke-linecap="round"/>`}
+    if(nodes.length===1){const [x,y]=nxy(nodes[0]);g+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" fill-opacity="${op}"/>`}return g};
+  for(const n of s.turrets)o+=glow(cover(s,{t:"GUNNER",st:1},n).filter(k=>Math.abs(k-n)<=2),"#ffe066",.14);
+  for(const op of s.ops)if(op.spot!==null&&!OPS[op.t].wall){const strong=op.id===UI.sel&&!UI.anim;o+=glow(cover(s,op),"#36d6c3",strong?.5:.2)}
+  // nodes
+  for(let n=0;n<=L-1;n++){const [x,y]=nxy(n);const lost=n<=fr;o+=`<circle data-node="${n}" cx="${x}" cy="${y}" r="9" fill="${lost?"#1e1626":"#0f161f"}" stroke="${lost?"#5a3a6e":"#3a4a5e"}" stroke-width="1.2" style="cursor:${UI.tool?"pointer":"default"}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9" fill="${lost?"#7a5a8e":"#9fb0c3"}" pointer-events="none">${n}</text>`}
+  if(gap>0&&fr+1<L){const a=fr+1,b=Math.min(L-1,fr+gap);const [x,y]=fxy((a+b)/2);o+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="9" fill="#ff5d6c" font-family="Oxanium,sans-serif" pointer-events="none">NO-GO</text>`}
+  // core
+  {const [x,y]=nxy(L);const c=A?real.core-A.ev.breaches.filter(b=>b.tick<=tk).reduce((a,b)=>a+b.dmg,0):real.core;o+=`<rect x="${x-20}" y="${y-22}" width="40" height="44" rx="4" fill="#102a26" stroke="#36d6c3" stroke-width="2"/><text x="${x}" y="${y-2}" text-anchor="middle" font-size="9" fill="#36d6c3" font-family="Oxanium,sans-serif">CORE</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="14" font-weight="700" fill="${c<=s.lv.CORE/3?"#ff5d6c":"#d9e2ec"}" font-family="Oxanium,sans-serif">${c}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="10" fill="#36d6c3" font-family="Oxanium,sans-serif">SAFEHOUSE</text>`}
+  // spots
+  const selOp=UI.sel!==null?s.ops.find(x=>x.id===UI.sel):null;
+  for(let n=1;n<L;n++){const [sx,sy]=sxy(n),[nx,ny]=nxy(n);const op=s.ops.find(x=>x.spot===n);const tur=s.turrets.includes(n);const legal=n>fr+gap&&!tur;
+    o+=`<line x1="${sx}" y1="${sy}" x2="${nx}" y2="${ny}" stroke="${legal||op?"#2f4a52":"#241c2c"}" stroke-width="1.5"/>`;
+    if(tur){o+=`<rect x="${sx-11}" y="${sy-11}" width="22" height="22" rx="3" fill="#2b2a12" stroke="#ffe066" stroke-width="1.5"/><text x="${sx}" y="${sy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe066" font-family="Oxanium,sans-serif">T</text>`;continue}
+    if(op){const selc=op.id===UI.sel;o+=`<g data-spot="${n}" style="cursor:pointer"><circle cx="${sx}" cy="${sy}" r="15" fill="#0f2b28" stroke="${selc?"#ffe066":"#36d6c3"}" stroke-width="${selc?3:2}"/><text x="${sx}" y="${sy+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#36d6c3" font-family="Oxanium,sans-serif">${OPS[op.t].l}</text>${op.st>1?`<text x="${sx}" y="${sy-18}" text-anchor="middle" font-size="10" fill="#ffe066">${"★".repeat(op.st)}</text>`:""}</g>`;
+      if(OPS[op.t].wall)o+="";continue}
+    if(legal){const hov=UI.hover&&UI.hover.spot===n&&selOp;o+=`<circle data-spot="${n}" cx="${sx}" cy="${sy}" r="11" fill="${hov?"#173a36":"#0b1117"}" stroke="#36d6c3" stroke-opacity="${selOp?.9:.45}" stroke-width="1.5" stroke-dasharray="3 2" style="cursor:pointer"/>`}
+    else o+=`<circle cx="${sx}" cy="${sy}" r="4" fill="#241c2c"/>`}
+  // walls: Fixer barricades and FIREWALL barricades, from the forecast when planning (exact hp), from the round when animating
+  const wl=UI.anim?(UI.anim.ev.frames[UI.anim.i]||{walls:[]}).walls.map(w=>({node:w.node,hp:w.hp,hp0:(UI.anim.ev.walls.find(x=>x.node===w.node)||{}).hp0})):fc?fc.walls:[];
+  for(const w of wl){const [x,y]=nxy(w.node);const [dx,dy]=dirAt(w.node-0.5);const px=-dy,py=dx;const broke=w.hp<=0;
+    o+=`<line x1="${x-dx*11+px*14}" y1="${y-dy*11+py*14}" x2="${x-dx*11-px*14}" y2="${y-dy*11-py*14}" stroke="#ff9f43" stroke-width="6" stroke-opacity="${broke?.3:1}" stroke-dasharray="${broke?"3 3":""}"/>`;
+    const vert=Math.abs(dy)>0.5;o+=`<text x="${vert?x+30:x-dx*11}" y="${vert?y-dy*11+4:y-20}" text-anchor="middle" font-size="10" font-weight="700" fill="#ff9f43">${UI.anim?w.hp:w.hp0+(w.hp<w.hp0?"→"+w.hp:"")}</text>`}
+  const clayN=UI.anim?null:s.clay;if(clayN!==null&&clayN!==undefined){const [x,y]=nxy(clayN);o+=`<path d="M${x} ${y-8}L${x+8} ${y}L${x} ${y+8}L${x-8} ${y}Z" fill="none" stroke="#ffe066" stroke-width="2"/>`}
+  // front + forecast
+  o+=flag(fr,"FRONT "+fr,"#c792ea",true);
+  if(fc&&!UI.anim){if(fc.to>fr)o+=flag(fc.to,"WILL REACH "+fc.to,"#ffe066",false);
+    for(const k of fc.kills){const [x,y]=nxy(k.node);const off=(k.node%2?-1:1)*0;o+=`<text x="${x+13}" y="${y-8+off}" font-size="12" font-weight="700" fill="#ff5d6c">✕</text><text x="${x+22}" y="${y-8}" font-size="8" fill="#ff5d6c">t${k.tick}</text>`}
+    if(fc.breaches.length){const [x,y]=nxy(L);o+=`<text x="${x}" y="${y-30}" text-anchor="middle" font-size="12" font-weight="700" fill="#ff5d6c">−${fc.coreFrom-fc.coreTo}</text>`}}
+  // corp units
+  if(UI.anim){const fr2=UI.anim.ev.frames[UI.anim.i];if(fr2)o+=drawUnits(fr2.units.map(u=>({...u})));
+    for(const k of A.ev.kills)if(k.tick<=tk){const [x,y]=nxy(k.node);o+=`<text x="${x+13}" y="${y-8}" font-size="12" font-weight="700" fill="#ff5d6c">✕</text>`}
+    o+=`<text x="380" y="20" text-anchor="middle" font-size="14" fill="#ffe066" font-family="Oxanium,sans-serif">ROUND ${UI.anim.ev.round} · TICK ${UI.anim.i+1} / ${UI.anim.ev.frames.length} (Space skips)</text>`}
+  else if(!real.result){const inc=(real.waves[real.round-1]||[]).filter(x=>!x.cut).map((x,k)=>({id:1e4+k,k:x.k,pos:real.front,inc:true}));o+=drawUnits([...real.corp.map(u=>({...u})),...inc])}
+  else o+=drawUnits(real.corp.map(u=>({...u})));
+  $("map").innerHTML=o}
+function opCardTx(s,t,st,tr){const d=OPS[t];const x=opStats(s,{t,st},tr);if(d.wall)return`barricade ${x.wall} hp on its node`;if(d.jam)return`jams ${x.jam} · reach ${x.rng}`;return`${x.shots} shot${x.shots>1?"s":""} × ${x.dmg} · reach ${x.rng}${d.ap?" · no armor":""}${d.big?" · toughest":""}`}
+function renderSide(P,fc){const s=UI.s;const tr=traits(s);
+  // banner
+  const r=s.result;$("banner").innerHTML=r?`<div class="banner ${r.outcome==="lost"?"lost":r.grade==="C"?"damaged":"won"}">${r.outcome==="lost"?`OVERRUN: the core fell in round ${r.rounds}. Restart (R) or try another seed.`:`HELD for ${r.rounds} rounds. Ground kept ${r.kept} of ${L} · grade ${r.grade} · core ${r.core}/${r.coreMax}`}</div>`:"";
+  $("rnd").textContent=`${Math.min(s.round,s.lv.ROUNDS)}/${s.lv.ROUNDS}`;$("core").textContent=`${s.core}/${s.lv.CORE}`;$("cred").textContent=s.credits;$("front").textContent=`${s.front}/${L}`;
+  [...$("steps").children].forEach((e,i)=>e.classList.toggle("on",UI.anim?i===2:!r&&i<2));
+  // forecast
+  let f="";if(UI.anim)f=`<span class="s big">Round ${UI.anim.ev.round} playing…</span> <span class="d">Space to skip.</span>`;
+  else if(r)f=`<span class="d">Fight over. Rounds: ${s.hist.map(h=>`${h.from}→${h.to}`).join(", ")}.</span>`;
+  else if(fc){const lost=fc.to-fc.from,cd=fc.coreFrom-fc.coreTo;const N=fc.units.length;
+    const le=UI.lastEv;if(le&&!P.label)f+=`<div class="d">Round ${le.round} result: front ${le.from} → ${le.to}, ${le.kills.length} killed, core −${le.coreFrom-le.coreTo}${le.benched.length?`; back to the bench: ${le.benched.join(", ")}`:""}.</div>`;
+    f+=P.label?`<div class="s">PREVIEW: ${esc(P.label)} (click to do it)</div>`:`<div class="s">FORECAST, round ${s.round}:</div>`;
+    f+=`<div class="big">${lost?`Front <span class="n">${fc.from} → ${fc.to}</span> (−${lost} ground)`:`<span class="g">Front holds at ${fc.from}</span>`} · Core ${cd?`<span class="n">${fc.coreFrom} → ${fc.coreTo}</span>`:`<span class="g">safe</span>`} · <span class="g">${fc.kills.length}</span>/${N} killed</div>`;
+    const rs=fc.units.map(u=>({u,r:reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);
+    f+=`<ul>${rs.slice(0,12).map(x=>`<li class="${x.r.cls}">${esc(x.r.tx)}</li>`).join("")}${rs.length>12?`<li class="d">+${rs.length-12} more (all killed or behind)</li>`:""}</ul>`;
+    if(s.round>=s.lv.ROUNDS)f+=`<div class="s">Last round: hold it and you win.</div>`}
+  $("fc").innerHTML=f;
+  // hint
+  let h="";if(r)h="";else if(UI.anim)h="";else if(UI.tool==="wall")h=`Click a track node ahead of the no-go zone to drop a barricade (${s.fwLeft} left); click one to lift it.`;
+  else if(UI.tool==="clay")h="Click a track node for the claymore (one per round).";
+  else if(UI.sel!==null){const o=s.ops.find(x=>x.id===UI.sel);h=o?`${OPS[o.t].n}${o.st>1?" ★"+o.st:""} selected: hover a spot to preview, click to place${o.spot!==null?" (Backspace = bench)":""}.`:""}
+  else if(!s.ops.length)h="Buy operatives from the shop (keys 1-5).";else if(!fielded(s).length)h="Click an operative, then a dashed spot beside the track.";else h="Press Space to play the round.";
+  $("hint").textContent=h;
+  // shop
+  const sh=$("shop");sh.innerHTML="";s.shop.forEach((t,i)=>{const b=document.createElement("button");if(!t){b.className="card empty";b.innerHTML=`<span class="tx">sold</span>`;b.disabled=true;sh.append(b);return}
+    const m=wouldMerge(s,t);b.className="card"+(m?" merge":"");b.disabled=!canBuy(s,i)||!!UI.anim;
+    b.innerHTML=`<span class="nm">${i+1} ${OPS[t].n} <span class="cost">${costOf(s,t)}c</span></span><span class="tx">${opCardTx(s,t,1,tr)}</span><span class="tx">${OPS[t].trait}${m?' · <span class="star">3rd copy: ★2!</span>':s.ops.some(o=>o.t===t&&o.st===1)?" · 2nd copy":""}</span>`;
+    b.onclick=()=>act(st=>buy(st,i));sh.append(b)});
+  $("reroll").disabled=!canReroll(s)||!!UI.anim;$("reroll").textContent=s.freeRR>0?`Reroll (Q): free ×${s.freeRR}`:`Reroll (Q): ${s.lv.REROLL}c`;
+  $("shopNote").textContent=`Field ${fielded(s).length}/${fieldCap(s)} · bench ${benched(s).length}/${s.lv.BENCH} · +${s.lv.INCOME+(s.kit.fence?1:0)}c next round · sell = full refund`;
+  // traits
+  $("traits").innerHTML=s.noTraits?"":`<span class="trait${tr.armed?" on":""}" title="${TRAITS.ARMED.tx}">ARMED ${tr.c.ARMED}/${s.lv.ARMEDN}: +1 reach${s.kit.armed2?` · 4: +1 dmg too`:""}</span><span class="trait${tr.wired?" on":""}" title="${TRAITS.WIRED.tx}">WIRED ${tr.c.WIRED}/${s.lv.WIREDN}: Hacker jams +1, Fixer +3 hp</span>`;
+  // operatives
+  const mk=(o)=>{const b=document.createElement("button");b.className="op"+(o.spot===null?" bench":"")+(o.id===UI.sel?" sel":"");b.disabled=!!UI.anim||!!r;
+    b.innerHTML=`<span class="nm">${OPS[o.t].n} ${o.st>1?`<span class="star">${"★".repeat(o.st)}</span>`:""}</span><span class="tx">${opCardTx(s,o.t,o.st,tr)}</span><span class="tx">${o.spot!==null?"spot "+o.spot:"bench"} · sells ${sellValue(s,o)}c</span>`;
+    b.onclick=()=>{UI.tool=null;UI.sel=UI.sel===o.id?null:o.id;render()};return b};
+  $("field").innerHTML="";for(const o of fielded(s).sort((a,b)=>a.spot-b.spot))$("field").append(mk(o));if(!fielded(s).length)$("field").innerHTML=`<span class="note">none placed</span>`;
+  $("bench").innerHTML="";for(const o of benched(s))$("bench").append(mk(o));if(!benched(s).length)$("bench").innerHTML=`<span class="note">empty</span>`;
+  // tools
+  const tb=$("tools");tb.innerHTML="";const tool=(k,label,on)=>{if(!on)return;const b=document.createElement("button");b.className="tool"+(UI.tool===k?" sel":"");b.textContent=label;b.disabled=!!UI.anim||!!r;b.onclick=()=>{UI.sel=null;UI.tool=UI.tool===k?null:k;render()};tb.append(b)};
+  tool("wall",`Barricade (B): ${s.fwLeft} of ${s.assets.FIREWALL} left`,s.assets.FIREWALL>0);tool("clay",`Claymore (C)${s.clay!==null?": at "+s.clay:""}`,!!s.kit.claymore);
+  $("endBtn").disabled=!!r;$("endBtn").textContent=UI.anim?"SKIP (Space)":`START ROUND ${s.round} (Space)`;$("undo").disabled=!UI.undo.length||!!UI.anim;$("sell").disabled=UI.sel===null||!!UI.anim||!!r;
+  // waves
+  let w=`<b style="font-family:var(--display)">Corp reinforcements</b> <span class="note">(survivors carry over; NODE intel shows rounds ahead)</span>`;
+  s.waves.forEach((wv,i)=>{const rr=i+1;const past=rr<s.round||(r&&rr<=s.hist.length),cur=rr===s.round&&!r;const vis=past||cur||rr<=s.round+s.assets.NODE;
+    w+=`<div class="wv${past?" past":""}${cur?" cur":""}"><span class="wl">Round ${rr}${cur?" (now)":""}</span>${vis?wv.map(x=>`<span class="chip${x.cut?" cut":""}" style="color:${UNITS[x.k].col}" title="${UNITS[x.k].n}${x.cut?": struck by SPAWNER":""}">${UNITS[x.k].n}</span>`).join(""):`<span class="chip hid">${wv.filter(x=>!x.cut).length} units, types unknown (hold a NODE)</span>`}</div>`});
+  if(s.corp.length&&!r)w+=`<div class="wv"><span class="wl">Survivors</span>${s.corp.map(u=>`<span class="chip" style="color:${UNITS[u.k].col}">${UNITS[u.k].n} ${u.hp}hp</span>`).join("")}</div>`;
+  $("waves").innerHTML=w;
+  $("histBox").innerHTML=s.hist.length?`<table class="hist"><tr><th>Round</th><th>Front</th><th>Ground lost</th><th>Killed</th><th>Core hit</th><th>Survivors</th></tr>${s.hist.map(x=>`<tr><td>${x.round}</td><td>${x.from} → ${x.to}</td><td>${x.to-x.from}</td><td>${x.kills}</td><td>${x.core||"-"}</td><td>${x.left}</td></tr>`).join("")}</table>`:`<span class="note">Round results will list here.</span>`;
+  $("log").textContent=UI.log.slice(-12).join("\n")}
+function render(){const P=previewState();const fc=UI.s.result||UI.anim?null:forecast(P.st);renderMap(P,fc);renderSide(P,fc)}
+/* ---------- static panels ---------- */
+function buildPanels(){
+  const lv=LVDEF;$("rTx").textContent=lv.ROUNDS;$("tTx").textContent=lv.TICKS;
+  const tx=t=>t.replace(/CLAYD/g,lv.CLAYD).replace(/TURD/g,lv.TURD).replace(/FWHP/g,lv.FWHP);
+  let a="";for(const [k,t] of Object.entries(ASSETS))a+=`<label><input type="number" min="0" max="4" id="as_${k}" value="${UI.assets[k]||0}"> <span><b>${k}</b> ×n: ${tx(t)}.</span></label>`;
+  a+=`<label><span><b>Netrun crew</b> (your Takeover operatives; start on the bench as ★1, up to 2):</span></label><div class="row">${["SAPPER","HACKER","GUNNER","FIXER"].map(k=>`<label style="margin:0"><input type="checkbox" id="cr_${k}"${UI.crew.includes(k)?" checked":""}> ${OPS[k].n}</label>`).join("")}</div>`;
+  a+=`<p class="note">CORE and ICE segments do nothing here.</p>`;$("assets").innerHTML=a;
+  for(const k of Object.keys(ASSETS))$("as_"+k).onchange=e=>{UI.assets[k]=Math.max(0,Math.min(4,Math.floor(+e.target.value)||0));start()};
+  for(const k of ["SAPPER","HACKER","GUNNER","FIXER"])$("cr_"+k).onchange=e=>{if(e.target.checked){if(UI.crew.length>=2){e.target.checked=false;return}UI.crew.push(k)}else UI.crew=UI.crew.filter(x=>x!==k);start()};
+  let k2="";for(const [k,d] of Object.entries(KIT))k2+=`<label><input type="checkbox" id="kt_${k}"${UI.kit[k]?" checked":""}> <span><b>${d.n}</b>: ${tx(d.tx)}</span></label>`;$("kit").innerHTML=k2;
+  for(const k of Object.keys(KIT))$("kt_"+k).onchange=e=>{UI.kit[k]=e.target.checked;start()};
+  $("rules").innerHTML=`<b>Round:</b> DRAFT (buy, sell, reroll; 3 copies of one operative at one star merge into the next star, ★1 → ★2 → ★3) and SET UP (place up to ${lv.FIELD} operatives on spots, FIREWALL barricades, a claymore), in any order. Then the ROUND plays ${lv.TICKS} ticks. Each tick: (1) every operative acts in spot order, then the turrets: a shooter hits the most advanced unit in reach that it can hurt (the Sniper: the toughest); the Hacker jams the fastest units in reach, then the most advanced (they skip this tick's move); (2) the corp moves, lead unit first: Troopers, Heavies and Drones 1 node, Bikes 2. A ground unit cannot step onto a barricade; it pushes instead, and each tick a barricade loses the sum of the smashes of the units held at it (Trooper 1, Bike 1, Heavy 3). Drones fly over barricades. A unit that steps past node ${L-1} hits the Safehouse core for its breach (Trooper 2, Bike 2, Heavy 4, Drone 1) and is gone.<br>
+  <b>The front:</b> when the round ends, the front moves to the farthest surviving corp unit (units that died or hit the core do not count) and every survivor regroups there. It never moves back. Ground behind the front is lost, and the ${lv.GAP} nodes just ahead of it are a <b>no-go zone</b> (under corp fire): you cannot set anything there. Operatives on lost or no-go spots go back to the bench; the others stay put for next round. Barricades and the claymore last one round.<br>
+  <b>Reach:</b> an operative at spot n covers track nodes n − reach to n + reach (the teal glow). The Fixer's barricade sits on node n.<br>
+  <b>Traits:</b> ARMED (Punk, Gunner, Sapper, Sniper): ${lv.ARMEDN} fielded = +1 reach each. WIRED (Hacker, Fixer): ${lv.WIREDN} fielded = Hacker jams +1, Fixer barricade +3 hp. Stars multiply damage, jams and barricade hp.<br>
+  <b>Economy:</b> ${lv.START} credits in round 1, +${lv.INCOME} each later round, unspent credits carry. Reroll ${lv.REROLL}. Selling refunds what the copies cost.<br>
+  <b>End:</b> hold ${lv.ROUNDS} rounds with the core above 0 and you win, graded by ground kept: A ${12}+, B 6+, C below. Core 0 = overrun.<br>
+  <b>Forecast:</b> the box and the map run the exact round on a copy, so what it says is what happens: the gold WILL REACH flag, ✕ = a kill (t = tick), the core loss, one reason per unit. Hover a spot with an operative selected (or a node with a tool) to preview that move.<br>
+  <b>Keys:</b> 1-5 buy · Q reroll · Tab cycle operatives · click a spot to place / swap · Backspace bench the selected · S sell · B barricade tool · C claymore tool · Esc clear · Space start round / skip replay · Z undo · R restart.`;
+  let lg="";for(const [k,d] of Object.entries(OPS))lg+=`<b style="color:var(--us)">${d.l} ${d.n}</b><span>${d.cost}c, ${d.trait}${d.kit?" (kit)":""}. ${d.tx} ★1: ${opCardTx({lv:LVDEF,ops:[],noTraits:true,kit:{}},k,1,{armed:0,wired:false,c:{}})}.</span>`;
+  for(const [k,d] of Object.entries(UNITS))lg+=`<b style="color:${d.col}">${d.n}</b><span>hp ${LVDEF[d.hp]}, speed ${d.spd}, breach ${d.br}. ${d.tx}</span>`;
+  lg+=`<b style="color:var(--gold)">T turret</b><span>A netrun TURRET: fixed gun, reach 2, ${lv.TURD} damage, 1 shot.</span><b style="color:var(--wall)">Barricade</b><span>Orange bar on a node: hp (→ hp after this round).</span>`;$("legend").innerHTML=lg;
+  $("dnotes").innerHTML=`<li><b>What it borrows.</b> The draft is an autobattler's: a 5-card shop, rerolls, 3 copies merge into a star (Teamfight Tactics, Auto Chess, Super Auto Pets), two traits with stated thresholds. The board is a tower-defense lane: fixed build spots beside one path (Kingdom Rush, Bloons). The exact turn forecast is Into the Breach's. What is ours: the path is the score. Each round only decides how far the corp front gets, and the next round is fought from there, so a weak round costs you the spots behind the new front for the rest of the fight.</li>
+  <li><b>Why it is clearer than v1.</b> v1 had fade arrows, ammo timers, combo links and hacks mid-roll. Here there is one board verb (put an operative on a spot), every reach is a teal stretch of numbered track, operatives come back on their own, and nothing happens during the round that the forecast did not print: the WILL REACH flag, every kill with its tick, every unit's reason, the core loss.</li>
+  <li><b>The pressure.</b> Survivors carry over and regroup at the front, so a leak snowballs; the no-go zone stops you camping on the spawn; the track (and your spots) shrinks as you lose ground, so the last rounds are fought on a few spots next to the core. Bikes punish thin reach, Heavies punish weak barricades and Gunners (armor), Drones skip barricades.</li>
+  <li><b>How it grows.</b> Campaign kit: a 5th field slot, a new operative (Sniper), a trait tier (ARMED 4), an item (Claymore), economy (Fence). Netrun assets feed in by count: TURRETs as fixed guns, RELAY rerolls, NODE intel, SPAWNER cuts, CACHE credits, FIREWALL barricades. Your Takeover crew starts on the bench. Later: corp archetypes per district (a SWARM column of Drones, a FIREWALL corp with armored units), operative wounds, carrying ★ levels between raids.</li>
+  <li id="botNote"><b>Bot check (AMR_BOT, 20 seeds a fight; the seed sets the shop).</b> Easy 18/20 (ground kept 15.4 on average), Medium 16/20 (16.1), Hard 12/20 (11.7). The bot drafts greedily (merges first) and puts each operative on the spot that minimizes this round's front advance and core loss; it plans one round ahead only. Forecast = result on every round it played (0 mismatches). Never-buy checks, Hard: no Punk 11, no Gunner 3, no Sapper 3, no Hacker 12, no Fixer 12 (it rarely buys them: stalling without killing lets survivors snowball; a Fixer-first bot won 9/20); no traits 0. Medium: no Gunner 12, no Sapper 13, no traits 8. So ARMED carries the bot and the WIRED pair is a weaker support line (WIRED only: Medium 6/20). Assets on Hard, one each: FIREWALL 16, CACHE 11, SPAWNER 13, RELAY 12, NODE 12 (the bot cannot use intel), TURRET 12 (two: 16). Kit on Hard: ARMED tier 2 14, Claymore 14, Fence 13, all five 16 (ground kept 17.4); Takeover crew Gunner + Fixer on the bench 16.</li>`;
+  const lb=$("levers");lb.innerHTML="";for(const [k,l] of LEVERS){lb.insertAdjacentHTML("beforeend",`<label>${l}<input type="number" id="lv_${k}" value="${UI.lv[k]??LVDEF[k]}"></label>`)}
+  for(const f of Object.keys(FIGHTS))lb.insertAdjacentHTML("beforeend",`<label class="wide">${FIGHTS[f].nm} waves (T Trooper, B Bike, H Heavy, D Drone; comma per round)<input type="text" id="wv_${f}" value="${FIGHTS[f].waves.join(",")}"></label>`)}
+function applyLevers(){for(const [k] of LEVERS){const v=Math.floor(+$("lv_"+k).value);if(Number.isFinite(v))UI.lv[k]=v}
+  for(const f of Object.keys(FIGHTS)){const w=$("wv_"+f).value.toUpperCase().split(",").map(x=>x.replace(/[^TBHD]/g,"")).filter(x=>x.length);if(w.length)FIGHTS[f].waves=w}start()}
+/* ---------- events ---------- */
+function onSpot(n){const s=UI.s;if(UI.anim||s.result)return;const op=s.ops.find(x=>x.spot===n);
+  if(UI.sel!==null){if(op&&op.id===UI.sel){UI.sel=null;render();return}if(act(st=>place(st,UI.sel,n))){UI.hover=null;UI.sel=null;render()}return}
+  if(op){UI.sel=op.id;UI.tool=null;render()}}
+function onNode(n){if(UI.anim||UI.s.result)return;if(UI.tool==="wall"){act(st=>toggleWall(st,n));UI.hover=null;render()}else if(UI.tool==="clay"){act(st=>setClay(st,n));UI.tool=null;UI.hover=null;render()}}
+function init(){const m=$("map");
+  m.addEventListener("click",e=>{const sp=e.target.closest("[data-spot]");if(sp){onSpot(+sp.dataset.spot);return}const nd=e.target.closest("[data-node]");if(nd){onNode(+nd.dataset.node);return}if(UI.sel!==null||UI.tool){UI.sel=null;UI.tool=null;render()}});
+  m.addEventListener("mouseover",e=>{const sp=e.target.closest("[data-spot]"),nd=e.target.closest("[data-node]");let h=null;if(sp&&UI.sel!==null)h={spot:+sp.dataset.spot};else if(nd&&UI.tool)h={node:+nd.dataset.node};
+    const k=JSON.stringify(h),k0=JSON.stringify(UI.hover);if(k!==k0){UI.hover=h;render()}});
+  m.addEventListener("mouseleave",()=>{if(UI.hover){UI.hover=null;render()}});
+  $("endBtn").onclick=startRound;$("undo").onclick=undo;$("restart").onclick=start;$("reroll").onclick=()=>act(st=>reroll(st));
+  $("sell").onclick=()=>{if(UI.sel!==null&&act(st=>sell(st,UI.sel)))UI.sel=null;render()};
+  $("newBtn").onclick=()=>{UI.seed=Math.max(1,Math.floor(+$("seed").value)||1);UI.fight=$("fight").value;start()};
+  $("fight").onchange=()=>{UI.fight=$("fight").value;start()};$("apply").onclick=applyLevers;
+  document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();const s=UI.s;
+    if(k===" "){e.preventDefault();startRound()}else if(k==="z"){undo()}else if(k==="r"){start()}else if(k==="q"){act(st=>reroll(st))}
+    else if(k>="1"&&k<="9"){const i=+k-1;if(i<s.shop.length)act(st=>buy(st,i))}
+    else if(k==="tab"){e.preventDefault();if(!s.ops.length)return;const ids=[...fielded(s).sort((a,b)=>a.spot-b.spot),...benched(s)].map(o=>o.id);const i=ids.indexOf(UI.sel);UI.sel=ids[(i+1)%ids.length];UI.tool=null;render()}
+    else if(k==="escape"){UI.sel=null;UI.tool=null;UI.hover=null;render()}
+    else if(k==="backspace"||k==="delete"){if(UI.sel!==null){e.preventDefault();act(st=>unplace(st,UI.sel))}}
+    else if(k==="s"){if(UI.sel!==null&&act(st=>sell(st,UI.sel))){UI.sel=null;render()}}
+    else if(k==="b"&&s.assets.FIREWALL>0){UI.sel=null;UI.tool=UI.tool==="wall"?null:"wall";render()}
+    else if(k==="c"&&s.kit.claymore){UI.sel=null;UI.tool=UI.tool==="clay"?null:"clay";render()}});
+  buildPanels();start()}
+/* page API: newFight(seed,{fight,assets,kit,crew,lv,onEnd}) plays on the page; result() for the campaign */
+AMR.newFight=(seed,o)=>{o=o||{};UI.seed=Math.max(1,Math.floor(+seed)||1);if(o.fight)UI.fight=o.fight;if(o.assets)UI.assets={...UI.assets,...o.assets};if(o.kit)UI.kit={...o.kit};if(o.crew)UI.crew=[...o.crew];if(o.lv)UI.lv={...o.lv};
+  $("seed").value=UI.seed;$("fight").value=UI.fight;buildPanels();start();return UI.s};
+AMR.result=()=>UI.s&&UI.s.result;AMR.UI=UI;AMR.render=render;
+if(typeof document!=="undefined")init();
+</script>
