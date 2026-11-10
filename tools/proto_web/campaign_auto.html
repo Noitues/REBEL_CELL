@@ -272,7 +272,7 @@ const PRO={TURRET:{nm:"VOLLEY",tx:()=>`${LV.proTurret} damage to each of your ne
   FIREWALL:{nm:"SCRUB",tx:()=>`Clears all virus from itself and its corp neighbors; +${LV.proFw} integrity to each corp neighbor.`},
   CORE:{nm:"OVERRIDE",tx:()=>"+1 integrity to every corp segment and 2 damage to each of your neighbors."}};
 const proLabel=k=>PRO[k]?`${k} ${PRO[k].nm}`:k;
-const RAID={TURRET:"gun nest beside the route",RELAY:"hacked junction (one free fork switch)",NODE:"intel (see one hidden corp unit)",SPAWNER:"one fewer reinforcement in the column",CACHE:"+1 starting energy or a trap",FIREWALL:"barricade (the column loses a street)",CORE:"server keys (the corp HQ route is shown)",ICE:"nothing (cold storage)"};
+const RAID={TURRET:"gun nest beside the route",RELAY:"hacked junction (one free fork switch)",NODE:"intel (see one hidden corp unit)",SPAWNER:"one fewer reinforcement in the column",CACHE:"+1 starting energy or a trap",FIREWALL:"BARRICADE device (the column loses a street)",CORE:"server keys (the corp HQ route is shown)",ICE:"nothing (cold storage)"};
 const ARCH_C={start:"Starter",chain:"Fire",virus:"Virus",control:"Control",engine:"Engine"};
 const ctrlDraw=s=>s.cfg.ctrlDraw||0;
 /* t: adj (corp next to yours) | ours | corp (any corp) | corpv (corp with virus) | none | dir */
@@ -287,7 +287,7 @@ const CARDS={
   SPLICE:{cost:1,t:"adj",a:"control",r:"common",tx:u=>`[TAKE|Take] a corp segment [NEXT] with ${u?4:3} or less integrity.`,fn:(s,c,tg,ev)=>flip(s,tg.seg,ev)},
   JAM:{cost:1,t:"none",a:"control",r:"common",tx:u=>`The corp wheel does not spin and no type is [ARMED|armed] this END TURN (your segments under pointers still fire). [DRAW|Draw] ${u?2:1}.`,ok:s=>!s.jam,fn:(s,c)=>{s.jam=true;drawN(s,(c.up?2:1)+ctrlDraw(s))}},
   REVERSE:{cost:1,ucost:0,t:"none",a:"control",r:"uncommon",tx:u=>`This END TURN the corp spin goes the other way.${u?" Costs 0.":""}`,ok:s=>!s.rev,fn:s=>{s.rev=true}},
-  BLACKOUT:{cost:1,t:"none",a:"control",r:"common",tx:u=>`No [COUNTER] this END TURN, and every corp [PROTOCOL] hit on your segments deals 1 less.${u?" [DRAW|Draw] a card.":""}`,ok:s=>!s.blackout,fn:(s,c)=>{s.blackout=true;if(c.up)drawN(s,1)}},
+  BLACKOUT:{cost:1,t:"none",a:"control",r:"common",tx:u=>`No base [COUNTER] this END TURN (the damage ramp still hits), and every corp [PROTOCOL] hit on your segments deals 1 less.${u?" [DRAW|Draw] a card.":""}`,ok:s=>!s.blackout,fn:(s,c)=>{s.blackout=true;if(c.up)drawN(s,1)}},
   PATCH:{cost:1,t:"none",a:"control",r:"common",tx:u=>`+${u?3:2} integrity to every segment you own.`,fn:(s,c)=>{for(const g of s.segs)if(g.owner==="us")g.hp+=c.up?3:2}},
   OVERCLOCK:{cost:0,t:"ours",a:"chain",r:"common",tx:u=>`One of your segments [FIRES|fires] now. [DRAW|Draw] ${u?2:1}.`,fn:(s,c,tg,ev)=>{fire(s,tg.seg,ev);drawN(s,c.up?2:1)}},
   SALVO:{cost:2,ucost:1,t:"none",a:"chain",r:"uncommon",tx:u=>`Every TURRET and NODE you own [FIRES|fires].${u?" Costs 1.":""}`,fn:(s,c,tg,ev)=>{const ts=[];s.segs.forEach((g,i)=>{if(g.owner==="us"&&(g.type==="TURRET"||g.type==="NODE"))ts.push(i)});for(const i of ts)if(s.segs[i].owner==="us")fire(s,i,ev)}},
@@ -301,7 +301,14 @@ const CARDS={
   OVERDRIVE:{cost:0,t:"none",a:"engine",r:"uncommon",ex:true,tx:u=>`+${u?3:2} energy now. [EXHAUST|Exhaust].`,fn:(s,c)=>{s.en+=c.up?3:2}},
   BOOTSTRAP:{cost:1,t:"none",a:"engine",r:"common",tx:u=>`[DRAW|Draw] ${u?3:2} cards.`,fn:(s,c)=>drawN(s,c.up?3:2)},
   SIPHON:{cost:0,t:"none",a:"engine",r:"uncommon",tx:u=>`+1 energy for each SPAWNER and CACHE you own${u?", +1 more":""}.`,fn:(s,c)=>{s.en+=s.segs.filter(g=>g.owner==="us"&&(g.type==="SPAWNER"||g.type==="CACHE")).length+(c.up?1:0)}},
-  SURGE:{cost:"X",t:"adj",a:"engine",r:"uncommon",tx:u=>`Spend all energy ([X]): 2×X${u?" +2":""} damage to a corp segment [NEXT].`,fn:(s,c,tg,ev)=>hit(s,tg.seg,2*tg.x+(c.up?2:0),ev)}
+  SURGE:{cost:"X",t:"adj",a:"engine",r:"uncommon",tx:u=>`Spend all energy ([X]): 2×X${u?" +2":""} damage to a corp segment [NEXT].`,fn:(s,c,tg,ev)=>hit(s,tg.seg,2*tg.x+(c.up?2:0),ev)},
+  /* breadth pass 1 (designer 2026-11-10): block cards prevent, disable cards switch off a corp action this END TURN */
+  GUARD:{cost:1,t:"ours",a:"control",r:"common",ok:(s,i)=>!(s.guard[i]>0),tx:u=>{const n=LV.guardHits*(u?2:1);return`The next ${n} hit${n>1?"s":""} on one of your segments this END TURN (a protocol or the counterattack) do${n>1?"":"es"} nothing.`},fn:(s,c,tg)=>{s.guard[tg.seg]=(s.guard[tg.seg]||0)+s.cfg.guardHits*(c.up?2:1)}},
+  BULWARK:{cost:1,t:"none",a:"control",r:"uncommon",ok:s=>!(s.bulwark>0),tx:u=>`Every hit on your segments this END TURN deals ${LV.bulwark*(u?2:1)} less (virus ticks too). Stacks with BLACKOUT and HEATSINK.`,fn:(s,c)=>{s.bulwark=s.cfg.bulwark*(c.up?2:1)}},
+  COUNTERMEASURE:{nm:"COUNTERMEASURE",cost:1,t:"ours",a:"control",r:"uncommon",ok:(s,i)=>!(s.cm[i]>0),tx:u=>`One of your segments: if a corp protocol hits it this END TURN, the segment that ran the protocol takes ${LV.cmDmg*(u?2:1)} damage.`,fn:(s,c,tg)=>{s.cm[tg.seg]=s.cfg.cmDmg*(c.up?2:1)}},
+  SCRAMBLE:{cost:1,ucost:0,t:"corp",a:"control",r:"common",ok:(s,i)=>!s.scram.includes(i),tx:u=>`A corp segment: its protocol does not run this END TURN.${u?" Costs 0.":""}`,fn:(s,c,tg)=>{s.scram.push(tg.seg)}},
+  DISARM:{cost:2,ucost:1,t:"corp",a:"control",r:"uncommon",ok:(s,i)=>armedTypes(s).includes(s.segs[i].type)&&!s.disarm.includes(s.segs[i].type),tx:u=>`Pick an [ARMED|armed] corp type: none of that type run their protocol this END TURN.${u?" Costs 1.":""}`,fn:(s,c,tg)=>{s.disarm.push(s.segs[tg.seg].type)}},
+  STALL:{cost:1,ucost:0,t:"none",a:"control",r:"rare",ex:true,ok:s=>!s.stall,tx:u=>`The corp spin is 0 this END TURN and the escalation does not step this turn (it comes one turn later). [EXHAUST|Exhaust].${u?" Costs 0.":""}`,fn:s=>{s.stall=true}}
 };
 const cname=k=>CARDS[k].nm||k;
 const OPS={
@@ -337,10 +344,10 @@ const ARCHS={
   boss:{nm:"BLOCK SERVER",layout:"CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2",rule:"Phases. At 5 owned: PURGE (every corp segment +4 integrity, a 4th pointer). At 9 owned: FINAL PROTOCOL (counterattack +1, the CORE fires every END TURN). Take the CORE: it hits every corp segment for 1."}
 };
 const SPINS=[1,2,3,-1,-2];
-const LVDEF={energy:3,hand:4,flipHp:3,startHp:6,chainEnergy:0,chainImplant:1,chainTalent:1,counterDelta:0,counterCut:1,hpDelta:-3,escFrom:8,bossEscFrom:11,escArm:1,escHp:1,purge:4,
-  proTurret:3,proNode:1,nodeReach:2,proIce:1,proVirus:2,proRelay:2,proSpawn:3,proSpawnDmg:2,broodHp:0.75,broodEvery:2,proCache:1,proFw:1,earlyHp:0,earlyLock:-1,spikeImplants:0,spLongNudge:2,spOverMax:2,spOverHp:1,spPrimedDraw:2};
+const LVDEF={energy:3,hand:5,flipHp:3,startHp:6,chainEnergy:0,chainImplant:1,chainTalent:1,counterDelta:0,counterCut:1,hpDelta:-3,escFrom:8,bossEscFrom:11,escArm:1,escHp:1,purge:4,
+  proTurret:3,proNode:1,nodeReach:2,proIce:1,proVirus:2,proRelay:2,proSpawn:3,proSpawnDmg:2,broodHp:0.75,broodEvery:2,proCache:1,proFw:1,earlyHp:0,earlyLock:-1,spikeImplants:0,spLongNudge:2,spOverMax:2,spOverHp:1,spPrimedDraw:2,escDmg:1,escDmgEvery:1,escDmgOff:4,escDmgFrom:0,bossEscDmgFrom:0,guardHits:1,bulwark:1,cmDmg:2};
 const LVNAME={energy:"Energy per turn",hand:"Hand size",flipHp:"Integrity after a takeover",startHp:"Beachhead integrity",chainEnergy:"Energy per takeover (baseline; 0 = only CHAIN REACTOR / CHAIN RUNNER)",chainImplant:"CHAIN REACTOR implant: energy per takeover",chainTalent:"CHAIN RUNNER talent: energy per takeover (each holder)",counterDelta:"Counterattack +/- (all fights)",counterCut:"Counterattack cut from the tier value (protocols are the main threat)",
-  proTurret:"Protocol VOLLEY: TURRET damage",proNode:"Protocol TRACE: NODE damage",nodeReach:"Protocol TRACE: NODE reach",proIce:"Protocol INFECT: ICE virus per neighbor",proVirus:"Virus tick on your segments",proRelay:"Protocol REPAIR: RELAY integrity",proSpawn:"Protocol REINFORCE: SPAWNER retakes a neighbor with this much integrity or less",proSpawnDmg:"Protocol REINFORCE: SPAWNER damage to each of your neighbors first",broodHp:"SWARM brood: corp integrity per corp SPAWNER (rounded down; 0.5 = 1 per 2)",broodEvery:"SWARM brood: every Nth END TURN",proCache:"Protocol LOCKOUT: cards denied per CACHE",proFw:"Protocol SCRUB: FIREWALL integrity",hpDelta:"Corp integrity +/- (all fights)",earlyHp:"Corp integrity added in the two floor-1/2 fights (district 1) only",earlyLock:"Turns taken off the escalation start in the two floor-1/2 fights (district 1) only (-1 = one turn later)",escFrom:"Corp escalation: first turn it steps up (fights; 0 = never)",bossEscFrom:"Corp escalation: first turn (boss)",escArm:"Corp escalation: protocol types armed extra per step (cumulative)",escHp:"Corp escalation: integrity added to every corp segment per step (cumulative)",purge:"Boss PURGE integrity",spikeImplants:"Spike implants in the implant pool (0 = off, 1 = on: LIVE WIRE, LONG NUDGE, SNAP NUDGE, DEAD MAN'S SWITCH, OVERCHARGE, PRIMED)",spLongNudge:"LONG NUDGE: spin shift per NUDGE",spOverMax:"OVERCHARGE: most unspent energy converted",spOverHp:"OVERCHARGE: integrity per energy converted",spPrimedDraw:"PRIMED: cards drawn"};
+  proTurret:"Protocol VOLLEY: TURRET damage",proNode:"Protocol TRACE: NODE damage",nodeReach:"Protocol TRACE: NODE reach",proIce:"Protocol INFECT: ICE virus per neighbor",proVirus:"Virus tick on your segments",proRelay:"Protocol REPAIR: RELAY integrity",proSpawn:"Protocol REINFORCE: SPAWNER retakes a neighbor with this much integrity or less",proSpawnDmg:"Protocol REINFORCE: SPAWNER damage to each of your neighbors first",broodHp:"SWARM brood: corp integrity per corp SPAWNER (rounded down; 0.5 = 1 per 2)",broodEvery:"SWARM brood: every Nth END TURN",proCache:"Protocol LOCKOUT: cards denied per CACHE",proFw:"Protocol SCRUB: FIREWALL integrity",hpDelta:"Corp integrity +/- (all fights)",earlyHp:"Corp integrity added in the two floor-1/2 fights (district 1) only",earlyLock:"Turns taken off the escalation start in the two floor-1/2 fights (district 1) only (-1 = one turn later)",escFrom:"Corp escalation: first turn it steps up (fights; 0 = never)",bossEscFrom:"Corp escalation: first turn (boss)",escArm:"Corp escalation: protocol types armed extra per step (cumulative)",escHp:"Corp escalation: integrity added to every corp segment per step (cumulative)",purge:"Boss PURGE integrity",spikeImplants:"Spike implants in the implant pool (0 = off, 1 = on: LIVE WIRE, LONG NUDGE, SNAP NUDGE, DEAD MAN'S SWITCH, OVERCHARGE, PRIMED)",spLongNudge:"LONG NUDGE: spin shift per NUDGE",spOverMax:"OVERCHARGE: most unspent energy converted",spOverHp:"OVERCHARGE: integrity per energy converted",spPrimedDraw:"PRIMED: cards drawn",escDmg:"Damage ramp: protocol and counterattack damage added per ramp period (cumulative, no cap)",escDmgEvery:"Damage ramp: turns per period (+escDmg each)",escDmgOff:"Damage ramp: starts this many turns after the escalation starts (when escDmgFrom is 0)",escDmgFrom:"Damage ramp: first turn (fights; 0 = escFrom + escDmgOff)",bossEscDmgFrom:"Damage ramp: first turn (boss; 0 = bossEscFrom + escDmgOff)",guardHits:"GUARD: hits blocked (x2 upgraded)",bulwark:"BULWARK: damage cut from every hit on yours (x2 upgraded)",cmDmg:"COUNTERMEASURE: damage to the source of a protocol hit (x2 upgraded)"};
 let LV={...LVDEF};
 /* Fight tiers by floor: corp integrity bonus, counterattack, 4 pointers. */
 const TIER={1:{hp:2,counter:1},2:{hp:2,counter:1},4:{hp:3,counter:2},5:{hp:4,counter:2},6:{hp:5,counter:2},elite:{hp:4,counter:2,p4:true},boss:{hp:4,counter:2}};
@@ -350,7 +357,8 @@ function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i
 const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
 const mod=a=>((a%N)+N)%N;const nb=i=>[mod(i-1),mod(i+1)];
 /* ---------- fight engine (pure: state in, state out) ---------- */
-function fightCfg(R,node){const t=TIER[node.type==="elite"?"elite":node.type==="boss"?"boss":node.f]||TIER[6];const im=new Set(R.imps);const op=new Set(R.ops);
+function fightCfg(R,node){const c=fightCfg0(R,node);const boss=node.type==="boss";c.escDmg=LV.escDmg;c.escDmgEvery=LV.escDmgEvery;const f=boss?LV.bossEscDmgFrom:LV.escDmgFrom;c.escDmgFrom=c.escFrom>0?(f>0?f:c.escFrom+LV.escDmgOff):0;c.guardHits=LV.guardHits;c.bulwark=LV.bulwark;c.cmDmg=LV.cmDmg;return c}
+function fightCfg0(R,node){const t=TIER[node.type==="elite"?"elite":node.type==="boss"?"boss":node.f]||TIER[6];const im=new Set(R.imps);const op=new Set(R.ops);
   return{arch:node.arch,elite:node.type==="elite",boss:node.type==="boss",energy:LV.energy,hand:LV.hand+(op.has("FIXER")?1:0),counter:Math.max(0,t.counter+LV.counterDelta-LV.counterCut),hpBonus:Math.max(-2,t.hp+LV.hpDelta+(ARCHS[node.arch].hp||0)+(node.type==="fight"&&node.f<=2?LV.earlyHp:0)),
     flipHp:LV.flipHp,startHp:LV.startHp,chainEnergy:LV.chainEnergy+(im.has("CHAINRX")?LV.chainImplant:0)+LV.chainTalent*(R.crew||[]).filter(o=>(o.tal||[]).includes("COMBO")).length,
     pro:{turret:LV.proTurret,node:LV.proNode,reach:LV.nodeReach,ice:LV.proIce,virus:LV.proVirus,relay:LV.proRelay,spawn:LV.proSpawn,broodHp:LV.broodHp,broodEvery:LV.broodEvery,spawnDmg:LV.proSpawnDmg,cache:LV.proCache,fw:LV.proFw},escFrom:(node.type==="boss"?LV.bossEscFrom:LV.escFrom)+(im.has("FAILSAFE")?1:0)-(node.type==="fight"&&node.f<=2?LV.earlyLock:0),escArm:LV.escArm,escHp:LV.escHp,p4:!!t.p4,
@@ -361,10 +369,13 @@ function intentTo(s,n){while(s.intent.length<n){const [a,b]=spinAt(s.iseed,s.int
 /* Corp escalation order: the corp protocol types in this wheel (CORE excluded: the boss has its own), sorted by name then shuffled on a stream of the seed alone (never dictionary order). */
 function escOrderOf(seed,types){const r={rng:(Math.imul(seed|0,0x85EBCA6B)^0x51ED27)|0};return shuffle(r,[...new Set(types)].filter(t=>t!=="CORE").sort())}
 /* escalation step now: 0 before cfg.escFrom (0 = never), else 1 on that turn, 2 on the next... Each END TURN from then on applies the step. */
-const escN=s=>s.cfg.escFrom>0&&s.turn>=s.cfg.escFrom?s.turn-s.cfg.escFrom+1:0;
-const escArms=s=>s.escOrder.slice(0,escN(s)*s.cfg.escArm);
+const escN=s=>s.cfg.escFrom>0&&s.turn-(s.escDelay||0)>=s.cfg.escFrom?s.turn-(s.escDelay||0)-s.cfg.escFrom+1:0;
+const escArms=(s,n)=>s.escOrder.slice(0,(n==null?escN(s):n)*s.cfg.escArm);
+/* the damage ramp (designer 2026-11-10): from escDmgFrom every corp protocol hit and counterattack hit on yours deals +escDmg per escDmgEvery ramp turns, no cap; STALL holds both */
+const rampN=s=>s.cfg.escDmgFrom>0&&s.turn-(s.escDelay||0)>=s.cfg.escDmgFrom?s.turn-(s.escDelay||0)-s.cfg.escDmgFrom+1:0;
+const rampDmg=(cfg,m)=>cfg.escDmgEvery>0?cfg.escDmg*Math.floor(m/cfg.escDmgEvery):0;
 function newFight(cfg,seed,deck){
-  const s={cfg,rng:(seed*2654435761)|0,turn:1,rot:0,segs:[],intent:[],intent2:[],en:cfg.energy,bonusE:0,bonusD:0,drawPen:0,jam:false,nudge:0,rev:false,blackout:false,lockon:[],zd:true,lw:false,primedUsed:false,
+  const s={cfg,rng:(seed*2654435761)|0,turn:1,rot:0,segs:[],intent:[],intent2:[],en:cfg.energy,bonusE:0,bonusD:0,drawPen:0,jam:false,nudge:0,rev:false,blackout:false,lockon:[],zd:true,lw:false,primedUsed:false,guard:{},cm:{},bulwark:0,scram:[],disarm:[],stall:false,escDelay:0,escD:0,
     hand:[],draw:[],discard:[],exh:[],outcome:"",ph:"play",depth:0,chain:0,chainE:0,best:0,bp:1,last:null};
   const types=[];for(const part of ARCHS[cfg.arch].layout.split(",")){const [k,v]=part.split(":");for(let i=0;i<+v;i++)types.push(k)}
   while(types.length<N-1)types.push("NODE");types.length=N-1;shuffle(s,types);
@@ -372,7 +383,7 @@ function newFight(cfg,seed,deck){
   if(cfg.imp.SLEEPER){const g=s.segs[N/2];g.owner="us";g.hp=cfg.flipHp}
   s.iseed=seed;s.escOrder=escOrderOf(seed,types);intentTo(s,8);
   s.draw=shuffle(s,deck.map(c=>({...c})));draw(s);return s}
-function cloneS(s){return{...s,segs:s.segs.map(g=>({...g})),hand:s.hand.slice(),draw:s.draw.slice(),discard:s.discard.slice(),exh:s.exh.slice(),lockon:s.lockon.slice(),last:null}}
+function cloneS(s){return{...s,segs:s.segs.map(g=>({...g})),hand:s.hand.slice(),draw:s.draw.slice(),discard:s.discard.slice(),exh:s.exh.slice(),lockon:s.lockon.slice(),guard:{...s.guard},cm:{...s.cm},scram:s.scram.slice(),disarm:s.disarm.slice(),last:null}}
 /* Cards drawn during your turn never reshuffle the discard (so free cards cannot loop); END TURN draws do. */
 function draw1(s){if(!s.draw.length){if(!s.discard.length||s.ph==="play"&&!s.drawing)return false;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop());return true}
 function drawN(s,n){for(let i=0;i<n;i++)draw1(s)}
@@ -380,7 +391,7 @@ function draw(s,pen){s.drawing=true;const to=Math.max(1,s.cfg.hand-(pen||0));whi
 const adjOurs=(s,i)=>nb(i).some(j=>s.segs[j].owner==="us");
 const owned=s=>s.segs.filter(x=>x.owner==="us").length;
 const shielded=(s,i)=>nb(i).some(j=>s.segs[j].type==="FIREWALL"&&s.segs[j].owner===s.segs[i].owner);
-function newEv(){return{fired:[],ptr:[],extra:[],flips:[],took:[],spin:0,spin2:null,purge:false,p3:false,arm:[],pro:[],cause:{},tcause:{},src:null,counter:0,fresh:[],ran:[],acts:[],act:null,spk:[],inSpk:false,dm:false,oc:0}}
+function newEv(){return{fired:[],ptr:[],extra:[],flips:[],took:[],spin:0,spin2:null,purge:false,p3:false,arm:[],pro:[],cause:{},tcause:{},src:null,counter:0,fresh:[],ran:[],acts:[],act:null,spk:[],inSpk:false,dm:false,oc:0,dis:[],blk:"",ramp:0,escStep:false}}
 /* arrows (fix 4): every effect of an act (a card, a pointer fire, a corp protocol) records from -> to with a short label; the view draws them. k: d damage, h heal, v virus, b blocked */
 function arrow(ev,to,txt,k,from){if(ev&&ev.act)ev.act.arr.push({from:from!=null?from:ev.act.i,to,txt,k})}
 const snapOf=s=>({rot:s.rot,segs:s.segs.map(g=>({...g}))});
@@ -395,14 +406,25 @@ function spikeFire(s,i,ev,lab,before){const n0=ev.acts.length;const pa=ev.act;co
   if(before&&a&&pa){const ix=ev.acts.indexOf(pa);if(ix>=0&&ix<n0){const mv=ev.acts.splice(n0);ev.acts.splice(ix,0,...mv)}}
   ev.spk.push({k:lab,txt:`${lab}: your ${ty}@${i} fires${a&&a.arr.length?" ("+a.arr.map(r=>"@"+r.to+" "+r.txt).join(", ")+")":" (no effect)"}`})}
 /* src: "virus" (ignores shields) | "pro" (a corp protocol: HEATSINK and BLACKOUT cut it on yours) | "counter" | none (cards, your segments). Returns the damage dealt. */
-function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;if(src!=="virus"&&shielded(s,i))d-=1;
-  if(g.owner==="us"&&(src==="pro"||src==="counter")){if(s.cfg.imp.HEATSINK)d-=1;if(src==="pro"&&s.blackout)d-=1}
-  if(d<=0){arrow(ev,i,"0","b");return 0}g.hp-=d;arrow(ev,i,"−"+d,"d");if(g.hp<=0){if(g.owner==="corp")ev.tcause[i]=src==="virus"?"your virus":ev.act&&ev.act.label?ev.act.label+(ev.act.i>=0&&ev.act.type?" ("+TYPES[ev.act.type].g+"@"+ev.act.i+")":""):"your card";if(g.owner==="us")ev.cause[i]=src==="virus"?"virus (ICE INFECT)":src==="counter"?"the counterattack":ev.src||"the corp";flip(s,i,ev)}return d}
+/* a hit: the wrapper adds COUNTERMEASURE (a protocol hit on a segment that has one hurts the protocol's source); hit0 is the damage pipeline: ramp, GUARD, shield, HEATSINK / BLACKOUT, BULWARK */
+function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;
+  const sv=g.owner==="us"&&src==="pro"&&ev&&ev.act&&ev.act.side==="corp"&&ev.act.i>=0&&s.cm[i]?ev.act.i:-1;
+  const r=hit0(s,i,d,ev,src);
+  if(sv>=0&&s.segs[sv].owner==="corp"&&s.segs[sv].hp>0){const blk=ev.blk;const pa=ev.act;const act={i,side:"us",type:s.segs[i].type,label:"COUNTERMEASURE",arr:[]};ev.acts.push(act);ev.act=act;hit0(s,sv,s.cm[i],ev,"cm");ev.act=pa;ev.blk=blk;if(s.snap)act.snap=snapOf(s)}
+  return r}
+function hit0(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;const mine=g.owner==="us";const hostile=mine&&(src==="pro"||src==="counter");if(ev)ev.blk="";
+  if(hostile&&src==="pro")d+=s.escD||0;
+  if(hostile&&s.guard[i]>0){s.guard[i]--;if(ev)ev.blk="GUARD";arrow(ev,i,"GUARD","b");return 0}
+  if(src!=="virus"&&shielded(s,i))d-=1;
+  if(hostile){if(s.cfg.imp.HEATSINK)d-=1;if(src==="pro"&&s.blackout)d-=1}
+  if(mine&&s.bulwark>0)d-=s.bulwark;
+  if(d<=0){if(ev)ev.blk=s.bulwark>0&&mine?"BULWARK":"cut to 0";arrow(ev,i,"0","b");return 0}g.hp-=d;arrow(ev,i,"−"+d,"d");if(g.hp<=0){if(g.owner==="corp")ev.tcause[i]=src==="virus"?"your virus":src==="cm"?"your COUNTERMEASURE":ev.act&&ev.act.label?ev.act.label+(ev.act.i>=0&&ev.act.type?" ("+TYPES[ev.act.type].g+"@"+ev.act.i+")":""):"your card";if(g.owner==="us")ev.cause[i]=src==="virus"?"virus (ICE INFECT)":src==="counter"?"the counterattack":ev.src||"the corp";flip(s,i,ev)}return d}
 const within=(i,r)=>{const o=[];for(let k=1;k<=r;k++){o.push(mod(i-k),mod(i+k))}return [...new Set(o)].filter(j=>j!==i).sort((a,b)=>a-b)};
 const gl=(s,j)=>TYPES[s.segs[j].type].g+"@"+j;
 /* a corp segment runs its protocol (records every effect in ev.pro for the forecast and the log) */
 function proto(s,i,ev){const g=s.segs[i];const P=s.cfg.pro;const rec={i,type:g.type,fx:[]};ev.pro.push(rec);const prev=ev.src;ev.src=`${proLabel(g.type)} (${g.type}@${i})`;const pa=ev.act;const act={i,side:"corp",type:g.type,label:proLabel(g.type),arr:[]};ev.acts.push(act);ev.act=act;
-  const dmg=(j,d)=>{const x=hit(s,j,d,ev,"pro");rec.fx.push(`your ${gl(s,j)} ${x?"−"+x:"blocked"}${s.segs[j].owner!=="us"?" LOST":""}`)};
+  if(s.scram.includes(i)){rec.fx.push("SCRAMBLED: does not run");arrow(ev,i,"scrambled","b");ev.src=prev;ev.act=pa;if(s.snap)act.snap=snapOf(s);return}
+  const dmg=(j,d)=>{if(g.owner!=="corp")return;const x=hit(s,j,d,ev,"pro");rec.fx.push(`your ${gl(s,j)} ${x?"−"+x:"blocked"+(ev.blk?" ("+ev.blk+")":"")}${s.segs[j].owner!=="us"?" LOST":""}`)};
   if(g.type==="TURRET"){for(const j of nb(i))if(s.segs[j].owner==="us")dmg(j,P.turret)}
   else if(g.type==="NODE"){for(const j of within(i,P.reach))if(s.segs[j].owner==="us"&&s.segs[i].owner==="corp")dmg(j,P.node)}
   else if(g.type==="ICE"){for(const j of nb(i))if(s.segs[j].owner==="us"){s.segs[j].virus+=P.ice;arrow(ev,j,"v+"+P.ice,"v");rec.fx.push(`your ${gl(s,j)} +${P.ice} virus`)}}
@@ -432,14 +454,14 @@ const cardCost=(s,c)=>{const d=CARDS[c.k];if(d.cost==="X")return s.en;let v=c.up
 const spliceMax=c=>c.up?4:3;
 function canTarget(s,c,i){const g=s.segs[i];const d=CARDS[c.k];const t=d.t;
   if(t==="adj"){if(g.owner!=="corp")return false;if(!(adjOurs(s,i)||(s.cfg.imp.BACKDOOR&&g.virus>0)))return false;return c.k!=="SPLICE"||g.hp<=spliceMax(c)}
-  if(t==="ours")return g.owner==="us"&&(!d.ok||d.ok(s,i));if(t==="corp")return g.owner==="corp";if(t==="corpv")return g.owner==="corp"&&g.virus>0;return false}
+  if(t==="ours")return g.owner==="us"&&(!d.ok||d.ok(s,i));if(t==="corp")return g.owner==="corp"&&(!d.ok||d.ok(s,i));if(t==="corpv")return g.owner==="corp"&&g.virus>0;return false}
 function playable(s,c){const d=CARDS[c.k];if(d.cost==="X"?s.en<1:cardCost(s,c)>s.en)return false;if(d.t==="none"&&d.ok&&!d.ok(s))return false;return true}
 /* why a card cannot be played now (null = it can): energy, an active-this-turn card, or no legal target */
 function why(s,c){const d=CARDS[c.k];
   if(d.cost==="X"){if(s.en<1)return"needs at least 1 energy (X), you have 0"}else{const k=cardCost(s,c);if(k>s.en)return`needs ${k} energy, you have ${s.en}`}
   if(d.t==="none"&&d.ok&&!d.ok(s))return c.k==="JAM"?"already jammed this turn":c.k==="REVERSE"?"already reversed this turn":c.k==="BLACKOUT"?"blackout already active this turn":"already active this turn";
   if(["adj","ours","corp","corpv"].includes(d.t)){for(let i=0;i<N;i++)if(canTarget(s,c,i))return null;
-    return d.t==="adj"?(c.k==="SPLICE"?`no legal target: no corp segment next to yours with ${spliceMax(c)} or less integrity`:"no legal target: no corp segment next to yours"):d.t==="ours"?(c.k==="LOCKON"?"no legal target: every segment of yours is already locked on":"no legal target: you own no segment"):d.t==="corpv"?"no legal target: no corp segment with virus":"no legal target: no corp segment"}
+    return d.t==="adj"?(c.k==="SPLICE"?`no legal target: no corp segment next to yours with ${spliceMax(c)} or less integrity`:"no legal target: no corp segment next to yours"):d.t==="ours"?(c.k==="LOCKON"?"no legal target: every segment of yours is already locked on":c.k==="GUARD"?"no legal target: every segment of yours is already guarded":c.k==="COUNTERMEASURE"?"no legal target: every segment of yours already has a countermeasure":"no legal target: you own no segment"):d.t==="corpv"?"no legal target: no corp segment with virus":c.k==="DISARM"?"no legal target: no corp type is armed this END TURN (or it is already disarmed)":c.k==="SCRAMBLE"?"no legal target: every corp segment is already scrambled":"no legal target: no corp segment"}
   return null}
 /* tg: {seg} | {dir} | {} */
 function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(!playable(s,c))return false;tg=tg||{};
@@ -457,6 +479,10 @@ function ptrs(s){return s.cfg.p4||s.bp>=2?[0,3,6,9]:[0,4,8]}
 const GHOST=2;
 /* what a NUDGE in a direction does now (the real play and the buttons both use it): delta of the spin value, and for SNAP NUDGE the corp type(s) it arms instead */
 function armedAfter(s,extra){const t=cloneS(s);t.nudge+=extra;const ev=resolve(t);const a=[];for(const x of ev.arm)if(!a.includes(x.type))a.push(x.type);return a}
+/* the corp types armed at the END TURN as it stands now (pointers, escalation, second pass), from the real resolve on a clone; cached by the state it reads */
+let ARMC={k:"",v:[]};
+function armedTypes(s){const k=s.iseed+"|"+s.turn+"|"+s.rot+"|"+s.nudge+"|"+s.jam+"|"+s.rev+"|"+s.stall+"|"+s.segs.map(g=>g.owner[0]+g.type[0]+g.hp+"."+g.virus).join(",")+"|"+s.scram+"|"+s.blackout+"|"+s.lockon+"|"+s.escDelay;
+  if(ARMC.k===k)return ARMC.v;const t=cloneS(s);t.disarm=[];const ev=resolve(t);const a=[];for(const x of ev.arm)if(!a.includes(x.type))a.push(x.type);ARMC={k,v:a};return a}
 function nudgeInfo(s,dir){const im=s.cfg.imp,sg=dir>0?"+":"−";
   if(im.SNAPNUDGE&&!s.jam){const cur=armedAfter(s,0);
     for(let k=1;k<N;k++){const now=armedAfter(s,dir*k).filter(t=>!cur.includes(t));
@@ -464,16 +490,16 @@ function nudgeInfo(s,dir){const im=s.cfg.imp,sg=dir>0?"+":"−";
     return{delta:dir,snap:false,arms:[],tx:"SNAP NUDGE: no stop that arms a new type, a normal nudge "+sg+"1"}}
   if(im.LONGNUDGE){const n=s.cfg.sp.longNudge;return{delta:dir*n,snap:false,arms:[],tx:`LONG NUDGE: spin ${sg}${n}`}}
   return{delta:dir,snap:false,arms:[],tx:""}}
-function spinNow(s){intentTo(s,s.turn);if(s.jam)return 0;const v=s.intent[s.turn-1]+s.nudge;return s.rev?-v:v}
-function spin2Now(s){if(s.cfg.arch!=="gyro")return null;intentTo(s,s.turn);return s.jam?0:s.intent2[s.turn-1]}
+function spinNow(s){intentTo(s,s.turn);if(s.jam||s.stall)return 0;const v=s.intent[s.turn-1]+s.nudge;return s.rev?-v:v}
+function spin2Now(s){if(s.cfg.arch!=="gyro")return null;intentTo(s,s.turn);return s.jam||s.stall?0:s.intent2[s.turn-1]}
 /* each pointer: your segment fires for you; a corp segment ARMS its type (unless JAM). Then every corp segment of each armed type runs its protocol, in arming order. */
 function firePointers(s,ev,pass){const armed=[];for(const p of ptrs(s)){const i=mod(p-s.rot);ev.ptr.push(i);const g=s.segs[i];
     if(g.owner==="us")fire(s,i,ev);else if(!s.jam&&!ev.fresh.includes(i)){ev.arm.push({i,type:g.type,pass:pass||1});if(!armed.includes(g.type))armed.push(g.type)}}
   if(s.cfg.imp.GHOSTPTR){const i=mod(GHOST-s.rot);if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}}
-  if((pass||1)===1&&!s.jam)for(const t of escArms(s)){ev.arm.push({i:-1,type:t,pass:1,esc:true});if(!armed.includes(t))armed.push(t)}
-  for(const t of armed){if(ev.ran.includes(t))continue;ev.ran.push(t);const ix=[];s.segs.forEach((g,j)=>{if(g.owner==="corp"&&g.type===t&&!ev.fresh.includes(j))ix.push(j)});for(const j of ix)if(s.segs[j].owner==="corp"&&s.segs[j].type===t)fire(s,j,ev)}}
+  if((pass||1)===1&&!s.jam)for(const t of escArms(s,ev.esc)){ev.arm.push({i:-1,type:t,pass:1,esc:true});if(!armed.includes(t))armed.push(t)}
+  for(const t of armed){if(ev.ran.includes(t))continue;ev.ran.push(t);if(s.disarm.includes(t)){ev.dis.push(t);continue}const ix=[];s.segs.forEach((g,j)=>{if(g.owner==="corp"&&g.type===t&&!ev.fresh.includes(j))ix.push(j)});for(const j of ix)if(s.segs[j].owner==="corp"&&s.segs[j].type===t)fire(s,j,ev)}}
 const broodNow=s=>s.cfg.arch==="swarm"&&s.turn%Math.max(1,s.cfg.pro.broodEvery)===0;
-function resolve(s){const ev=newEv();if(s.outcome)return ev;s.ph="end";ev.esc=escN(s);
+function resolve(s){const ev=newEv();if(s.outcome)return ev;s.ph="end";const n0=escN(s),m0=rampN(s);ev.esc=s.stall?Math.max(0,n0-1):n0;ev.escStep=!s.stall&&n0>0;ev.ramp=s.stall?Math.max(0,m0-1):m0;s.escD=rampDmg(s.cfg,ev.ramp);
   if(s.cfg.imp.OVERCHARGE&&s.en>0){let w=-1;for(let i=0;i<N;i++){const g=s.segs[i];if(g.owner==="us"&&(w<0||g.hp<s.segs[w].hp))w=i}
     if(w>=0){const used=Math.min(s.en,s.cfg.sp.overMax),add=used*s.cfg.sp.overHp;s.segs[w].hp+=add;ev.oc=used;const act={i:-1,side:"us",label:"OVERCHARGE",arr:[{from:-1,to:w,txt:"+"+add,k:"h"}]};ev.acts.push(act);if(s.snap)act.snap=snapOf(s);
       ev.spk.push({k:"OVERCHARGE",txt:`OVERCHARGE: ${used} unspent energy -> +${add} on your ${s.segs[w].type}@${w}`})}}
@@ -485,37 +511,42 @@ function resolve(s){const ev=newEv();if(s.outcome)return ev;s.ph="end";ev.esc=es
     if(add>0){let n=0;for(const g of s.segs)if(g.owner==="corp"){g.hp+=add;n++}ev.pro.push({i:sp[0],type:"BROOD",fx:[`${sp.length} SPAWNER${sp.length>1?"s":""}: ${n} corp segments +${add}`]});ev.acts.push({i:sp[0],side:"corp",type:"BROOD",label:`BROOD: every corp segment +${add}`,arr:[],snap:s.snap?snapOf(s):null})}}
   if(s.cfg.boss&&s.bp===3){const i=s.segs.findIndex(g=>g.type==="CORE"&&g.owner==="corp");if(i>=0&&!ev.ran.includes("CORE")){ev.ran.push("CORE");ev.extra.push(i);fire(s,i,ev)}}
   for(const i of s.lockon)if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev)}
-  if(!s.blackout){const per=Math.max(0,s.cfg.counter+(s.bp===3?1:0));const dmg=Array(N).fill(0);ev.counter=per;
-    for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us")dmg[j]+=per;
-    const ca={i:-1,side:"corp",type:"COUNTER",label:"COUNTERATTACK",arr:[]};for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us")ca.arr.push({from:i,to:j,txt:"−"+per,k:"d"});ev.acts.push(ca);
-    for(let j=0;j<N;j++)if(dmg[j]&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev,"counter");if(s.snap)ca.snap=snapOf(s)}
+  {const per=s.blackout?0:Math.max(0,s.cfg.counter+(s.bp===3?1:0));const dmg=Array(N).fill(0),nbc=Array(N).fill(0);ev.counter=per+(s.escD||0);
+    for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us"){dmg[j]+=per+(s.escD||0);nbc[j]++}
+    const ca={i:-1,side:"corp",type:"COUNTER",label:"COUNTERATTACK",arr:[]};if(per+(s.escD||0)>0)for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us")ca.arr.push({from:i,to:j,txt:"−"+(per+(s.escD||0)),k:"d"});ev.acts.push(ca);
+    for(let j=0;j<N;j++)if(dmg[j]>0&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev,"counter");if(s.snap)ca.snap=snapOf(s)}
   bossCheck(s,ev);
-  if(ev.esc>0&&s.cfg.escHp>0){let n=0;for(const g of s.segs)if(g.owner==="corp"){g.hp+=s.cfg.escHp;n++}ev.acts.push({i:-1,side:"corp",type:"ESC",label:`ESCALATION ${ev.esc}: every corp segment +${s.cfg.escHp}`,arr:[],snap:s.snap?snapOf(s):null})}
-  s.jam=false;s.nudge=0;s.rev=false;s.blackout=false;s.lockon=[];s.turn++;s.ph="play";check(s);return ev}
+  if(ev.escStep&&s.cfg.escHp>0){let n=0;for(const g of s.segs)if(g.owner==="corp"){g.hp+=s.cfg.escHp;n++}ev.acts.push({i:-1,side:"corp",type:"ESC",label:`ESCALATION ${ev.esc}: every corp segment +${s.cfg.escHp}`,arr:[],snap:s.snap?snapOf(s):null})}
+  s.jam=false;s.nudge=0;s.rev=false;s.blackout=false;s.lockon=[];s.guard={};s.cm={};s.bulwark=0;s.scram=[];s.disarm=[];if(s.stall)s.escDelay=(s.escDelay||0)+1;s.stall=false;s.escD=0;s.turn++;s.ph="play";check(s);return ev}
 function endTurn(s){const left=s.en;const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];
   s.en=s.cfg.energy+s.bonusE+(s.cfg.imp.CAPACITOR?Math.min(2,left-(ev.oc||0)):0);s.bonusE=0;s.chain=0;s.chainE=0;s.zd=true;s.lw=false;
   if(!s.outcome){draw(s,s.drawPen);s.drawing=true;for(let k=0;k<s.bonusD;k++)draw1(s);s.drawing=false}s.bonusD=0;s.drawPen=0;return ev}
 /* ---------- run (pure) ---------- */
 const POOL=Object.keys(CARDS).filter(k=>CARDS[k].r!=="start");
 const STARTER={BREACH:4,OVERLOAD:1,FORTIFY:2,NUDGE:2,VIRUS:1};
+const STARTER_BREADTH=["GUARD","SCRAMBLE"];/* added to the starter deck by the campaign lever starterBreadth */
 function rollCards(R,n,rich){const w={common:rich?40:62,uncommon:rich?42:30,rare:rich?18:8};const pool=POOL.filter(k=>!R.ban.has(k));const out=[];let guard=0;
   while(out.length<n&&guard++<200){const tot=pool.reduce((a,k)=>a+(out.includes(k)?0:w[CARDS[k].r]),0);let x=rnd(R)*tot;for(const k of pool){if(out.includes(k))continue;x-=w[CARDS[k].r];if(x<=0){out.push(k);break}}}return out}
 function rollImps(R,n){const sp=LV.spikeImplants>0;const pool=Object.keys(IMPS).filter(k=>!R.imps.includes(k)&&!R.ban.has(k)&&(sp||!SPIKES.includes(k))&&!(k==="SNAPNUDGE"&&R.imps.includes("LONGNUDGE"))&&!(k==="LONGNUDGE"&&R.imps.includes("SNAPNUDGE")));return shuffle(R,pool).slice(0,n)}
 function deckArch(deck){const a={chain:0,virus:0,control:0,engine:0};for(const c of deck){const d=CARDS[c.k];if(d.r!=="start")a[d.a]++}return a}
 /* the escalation line: stat, forecast, log and text all use it. n = steps including the END TURN being played. */
 function escTx(s,n,short){const k=Math.min(n*s.cfg.escArm,s.escOrder.length);const names=s.escOrder.slice(0,k).map(t=>proLabel(t)+" ("+t+")");const hp=n*s.cfg.escHp;
-  return`ESCALATION ${n}: ${k} extra armed protocol${k===1?"":"s"}${names.length?" ("+names.join(", ")+")":""}, corp +${hp} integrity in total${short?" by the end of this END TURN":""}.`}
+  const rb=rampDmg(s.cfg,rampN(s));
+  return`ESCALATION ${n}: ${k} extra armed protocol${k===1?"":"s"}${names.length?" ("+names.join(", ")+")":""}, corp +${hp} integrity in total${short?" by the end of this END TURN":""}.${rb>0?` Damage ramp: every protocol and counterattack hit +${rb}.`:""}`}
 /* The END TURN protocol forecast (fix 1): the armed types and every effect, from the real resolve on a clone (ev). */
 function proFc(s,ev,html){const b=t=>html?`<b>${t}</b>`:t;const L=[];
   if(s.jam)L.push("JAM: nothing is armed this END TURN.");
   else{const a=[];const seen=new Set();for(const x of ev.arm){if(x.esc)continue;const k=x.type+"/"+x.pass;if(seen.has(k))continue;seen.add(k);a.push(`${x.type} (${TYPES[x.type].g}@${x.i}${ev.spin2!=null?", spin "+x.pass:""})`)}
     L.push(a.length?`Pointers arm ${a.join(", ")}.`:"Pointers arm nothing (every pointer is on your segment).")}
-  if(ev.esc>0)L.push(escTx(s,ev.esc,true)+(s.jam?" JAM stops the extra arming (the integrity still comes).":""));
+  if(s.stall)L.push("STALL: the corp spin is 0 and escalation does not step this END TURN.");
+  else if(ev.esc>0)L.push(escTx(s,ev.esc,true)+(s.jam?" JAM stops the extra arming (the integrity still comes).":""));
+  if(ev.dis.length)L.push("DISARM: "+ev.dis.map(t=>proLabel(t)+" ("+t+")").join(", ")+" do not run this END TURN.");
+  {const gd=Object.entries(s.guard||{}).filter(([,v])=>v>0).map(([i,v])=>gl(s,+i)+(v>1?" ×"+v:""));const cm=Object.keys(s.cm||{}).map(i=>gl(s,+i));const bl=[];if(gd.length)bl.push("GUARD on "+gd.join(", "));if(s.bulwark>0)bl.push("BULWARK −"+s.bulwark+" on every hit");if(cm.length)bl.push("COUNTERMEASURE on "+cm.join(", "));if(bl.length)L.push("Your blocks: "+bl.join("; ")+".")}
   if(ev.spk.length)L.push(ev.spk.map(x=>x.txt).join("; ")+".");
   const by=[];for(const r of ev.pro){let g=by.find(x=>x.t===r.type);if(!g){g={t:r.type,rs:[]};by.push(g)}g.rs.push(r)}
   let idle=0;for(const g0 of by){const rs=g0.rs.filter(r=>!(r.fx.length===1&&r.fx[0]==="nothing"));idle+=g0.rs.length-rs.length;if(!rs.length)continue;const g={t:g0.t,rs};L.push(`${b(proLabel(g.t))}${g.rs.length>1?" ×"+g.rs.length:""}: ${g.rs.map(r=>`${TYPES[g.t]?TYPES[g.t].g+"@"+r.i+" → ":""}${r.fx.join(", ")}`).join("; ")}.`)}
   if(idle)L.push(`${idle} other${idle>1?"s":""}: no target.`);
-  if(ev.counter>0)L.push(`Counterattack: ${ev.counter} from each corp neighbor.`);else if(s.blackout)L.push("No counterattack (BLACKOUT).");
+  if(ev.counter>0)L.push(`Counterattack: ${ev.counter} from each corp neighbor${s.blackout?" (BLACKOUT cancels the base counterattack, not the damage ramp)":""}.`);else if(s.blackout)L.push("No counterattack (BLACKOUT).");
   return L.join(html?"<br>":" ")}
 /* What an END TURN (the state s before it, f after, ev from resolve) does to the segments: taken, taken then lost again, lost, each with its cause. "" when nothing changes hands. */
 function flipTx(s,f,ev,now){now=now||[];const lb=i=>s.segs[i].type+"@"+i;const P=[];const tk=[...new Set(ev.took)];
@@ -532,6 +563,7 @@ function fightText(s){const L=[];const pt=new Set(ptrs(s).map(p=>mod(p-s.rot)));
   L.push(s.segs.map((g,i)=>`${i}:${g.owner==="us"?"YOU":"corp"} ${g.type} ${Math.max(0,g.hp)}${g.virus?" v"+g.virus:""}${shielded(s,i)?" sh":""}${pt.has(i)?" *":""}`).join(" | "));
   const sp=spinNow(s),sp2=spin2Now(s);
   L.push(`END TURN forecast: spin ${sp>0?"+":""}${sp}${sp2!=null?" then "+(sp2>0?"+":"")+sp2:""}; pointers land on ${ev.ptr.map(i=>(s.segs[i].owner==="us"?"your ":"corp ")+s.segs[i].type+"@"+i).join(", ")}. ${proFc(s,ev,false)} ${(flipTx(s,f,ev)||"you take 0, lose 0").replace(/^./,c=>c.toUpperCase())};`+`${f.drawPen?` next turn you draw ${f.drawPen} fewer;`:""} owned after ${owned(f)}${f.outcome==="won"?" = WIN":f.outcome==="lost"?" = LOST (0 owned)":""}. Next spins: ${(intentTo(s,s.turn+3),s.intent.slice(s.turn,s.turn+3)).join(", ")}.`);
+  {const rp=rampN(s);L.push(s.cfg.escFrom>0?(rp?`Damage ramp: every corp protocol and counterattack hit deals +${rampDmg(s.cfg,rp)} this END TURN (it grows every turn, no cap; STALL holds it).`:`Damage ramp from turn ${s.cfg.escDmgFrom+(s.escDelay||0)}: every corp protocol and counterattack hit then grows every turn, no cap.`):"No damage ramp.")}
   L.push(`Wheel rule: ${kwp(ARCHS[s.cfg.arch].rule)}`);
   L.push("Corp protocols here: "+[...new Set(s.segs.filter(g=>g.owner==="corp").map(g=>g.type))].map(k=>`${proLabel(k)}: ${PRO[k].tx()}`).join(" ")+(s.cfg.chainEnergy?` Each takeover gives +${s.cfg.chainEnergy} energy.`:" Takeovers give no energy."));
   const sk=SPIKES.filter(k=>s.cfg.imp[k]);if(sk.length)L.push("Spike implants: "+sk.map(k=>`${INAME[k]} (${IMPS[k]}${k==="LIVEWIRE"?s.lw?" Used this turn.":" Ready.":k==="PRIMED"?s.primedUsed?" Used this fight.":" Ready.":""})`).join(" "));
@@ -581,6 +613,8 @@ function renderFight(){if(!S||!$("wh")){stopReplay();return}const {st,ev,f,pv}=v
     const tc=us?"#36d6c3":g.type==="CORE"?"#ff5d6c":"#c792ea";
     o+=`<text x="${C+212*Math.cos(am)}" y="${C+212*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${tc}" pointer-events="none">${TYPES[g.type].g}</text>`;
     o+=`<text x="${C+186*Math.cos(am)}" y="${C+186*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#d9e2ec" pointer-events="none">${Math.max(0,g.hp)}</text>`;
+    {const mk=[];if(st.guard[i]>0)mk.push(["G"+st.guard[i],"#36d6c3"]);if(st.cm[i]>0)mk.push(["CM","#ffb547"]);if(st.scram.includes(i))mk.push(["SCR","#ff5d6c"]);if(!us&&st.disarm.includes(g.type))mk.push(["OFF","#ff5d6c"]);
+     mk.forEach(([t,col],j)=>{o+=`<text x="${C+158*Math.cos(am+0.15-0.15*j)}" y="${C+158*Math.sin(am+0.15-0.15*j)+3}" text-anchor="middle" font-size="9" font-weight="700" fill="${col}" pointer-events="none">${t}</text>`})}
     if(g.virus>0)o+=`<text x="${C+165*Math.cos(am)}" y="${C+165*Math.sin(am)+4}" text-anchor="middle" font-size="10" font-weight="600" fill="${us?"#ff8f9a":"#7ee787"}" pointer-events="none">v${g.virus}</text>`;
     const fx=C+128*Math.cos(am),fy=C+128*Math.sin(am);const d=fg.hp-g.hp;
     if(!S.outcome&&!rp){const col=swap?(fg.owner==="us"?"#36d6c3":"#ff5d6c"):d<0?"#ff8f9a":d>0?"#7ee787":"#55606e";
@@ -590,15 +624,17 @@ function renderFight(){if(!S||!$("wh")){stopReplay();return}const {st,ev,f,pv}=v
   if(S.cfg.imp.GHOSTPTR){const a=ang(GHOST);o+=`<polygon points="${P(RO+6,a)} ${P(RO+26,a-0.07)} ${P(RO+26,a+0.07)}" fill="#36d6c3"><title>Ghost pointer: fires only your segment.</title></polygon>`}
   const sp=spinNow(st),sp2=spin2Now(st);
   o+=`<circle cx="${C}" cy="${C}" r="${RC}" fill="#151b24" stroke="${S.cfg.boss?"#ff5d6c":"#c792ea"}" stroke-width="2"/><text x="${C}" y="${C-24}" text-anchor="middle" font-size="11" fill="#7d8b9c">${S.cfg.boss?"PHASE "+st.bp:"corp spin"}</text>`;
-  o+=`<text x="${C}" y="${C+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${sp2!=null?22:28}" fill="${st.jam?"#7ee787":st.rev?"#ffb547":"#c792ea"}">${rp?"":st.jam?"JAM":sgn(sp)+(sp2!=null?" · "+sgn(sp2):"")}</text>`;if(rp)o+=`<text x="${C}" y="${C+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${rp.label.length>14?11:15}" fill="#ffe066">${esc(rp.label.slice(0,26))}</text>`;
+  o+=`<text x="${C}" y="${C+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${sp2!=null?22:28}" fill="${st.jam?"#7ee787":st.rev?"#ffb547":"#c792ea"}">${rp?"":st.jam?"JAM":st.stall?"STALL":sgn(sp)+(sp2!=null?" · "+sgn(sp2):"")}</text>`;if(rp)o+=`<text x="${C}" y="${C+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${rp.label.length>14?11:15}" fill="#ffe066">${esc(rp.label.slice(0,26))}</text>`;
   intentTo(S,S.turn+4);const nxt=S.intent.slice(S.turn,S.turn+3).map((x,j)=>(x>0?"+"+x:x)+(sp2!=null?"/"+(S.intent2[S.turn+j]>0?"+":"")+S.intent2[S.turn+j]:"")).join(" ");
   o+=`<text x="${C}" y="${C+24}" text-anchor="middle" font-size="10" fill="#7d8b9c">then ${nxt}</text>`;
   if(S.cfg.arch==="swarm")o+=`<text x="${C}" y="${C+40}" text-anchor="middle" font-size="10" font-weight="600" fill="${broodNow(st)?"#ff5d6c":"#7d8b9c"}">${broodNow(st)?"BROOD this END TURN":"brood next turn"}</text>`;
   if(st.blackout)o+=`<text x="${C}" y="${C+52}" text-anchor="middle" font-size="10" fill="#7ee787">no counterattack</text>`;
+  if(st.bulwark>0)o+=`<text x="${C}" y="${C+64}" text-anchor="middle" font-size="10" fill="#36d6c3">BULWARK −${st.bulwark} on every hit</text>`;
   {const acts=rp?[{side:rp.side,arr:rp.arr}]:S.outcome?[]:ev.acts.filter(a=>a.arr.length);o+=arrowsSvg(acts,st,rp?1:0.4);if(pv&&!rp)o+=arrowsSvg(pv.acts.filter(a=>a.arr.length),st,1)}
   $("wh").innerHTML=DEFS+o;
   $("own").textContent=owned(S);$("en").textContent=S.en+"/"+S.cfg.energy+(st!==S&&!rp&&st.en!==S.en?` → ${st.en} after this card`:"");$("turn").textContent=S.outcome?(S.overTurn||S.turn)+" (fight over)":S.turn;
-  {const n=S.outcome?0:escN(S);$("escst").innerHTML=S.cfg.escFrom<=0?"No escalation":n?`<b style="color:var(--bad)" title="No turn limit: every END TURN from turn ${S.cfg.escFrom} the corp arms more protocols and gains integrity.">${esc(escTx(S,n))}</b>`:`<span title="No turn limit: from this turn every END TURN the corp arms one more protocol type and every corp segment gains integrity.">Escalation from turn <b>${S.cfg.escFrom}</b></span>`}
+  {const n=S.outcome?0:escN(S);$("escst").innerHTML=S.cfg.escFrom<=0?"No escalation":n?`<b style="color:var(--bad)" title="No turn limit: every END TURN from turn ${S.cfg.escFrom} the corp arms more protocols and gains integrity.">${esc(escTx(S,n))}</b>`:`<span title="No turn limit: from this turn every END TURN the corp arms one more protocol type and every corp segment gains integrity.">Escalation from turn <b>${S.cfg.escFrom}</b></span>`;
+    if(S.cfg.escFrom>0&&!S.outcome){const rp=rampN(S);$("escst").insertAdjacentHTML("beforeend",rp?` <b style="color:var(--bad)" title="Damage ramp: every corp protocol and counterattack hit on yours deals more, every turn, no cap. STALL holds it.">Hits +${rampDmg(S.cfg,rp)}</b>`:` <span title="From this turn every corp protocol and counterattack hit grows, every turn, with no cap.">Damage ramp from turn <b>${S.cfg.escDmgFrom+(S.escDelay||0)}</b></span>`)}}
   $("bpx").innerHTML=S.cfg.boss?`<span class="note">${S.bp===1?"PURGE at 5 owned":S.bp===2?"PROTOCOL at 9 owned":"Final protocol"}</span>`:"";
   $("dc").textContent=S.draw.length;$("dsc").textContent=S.discard.length;
   const gain=ev.took.length,loss=ev.flips.length-ev.took.length;
@@ -606,7 +642,7 @@ function renderFight(){if(!S||!$("wh")){stopReplay();return}const {st,ev,f,pv}=v
   $("chain").innerHTML=S.outcome||rp?"":S.chain?`<small>Taken this turn: ${S.chain}${eb}. A takeover never fires: the segment acts from the next END TURN.</small>`:`<small>${kwh("[TAKE|Take over]")}: a segment that changes hands never fires on the flip${S.cfg.chainEnergy?`; each takeover gives +${S.cfg.chainEnergy} energy`:""}.</small>`;
   $("fc").innerHTML=rp?`<b>${esc(rp.label)}</b> <span class="note">(END TURN replay: Space skips)</span>`:S.outcome?"":`This END TURN: spin <span class="s">${ev.spin>0?"+":""}${ev.spin}${ev.spin2!=null?" then "+(ev.spin2>0?"+":"")+ev.spin2:""}</span> · pointers on ${ev.ptr.map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")}${ev.extra.length?`; also fires ${ev.extra.map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")}`:""} · <span class="g">+${gain} taken</span>${f.bonusE?` <span class="g">(+${f.bonusE} energy next turn)</span>`:""} · <span class="n">−${loss} lost</span> → owned ${owned(f)}${f.outcome==="won"?' <span class="g">WIN</span>':f.outcome==="lost"?' <span class="n">LOST (0 owned)</span>':""}${ev.purge?' <span class="n">PURGE</span>':""}${f.drawPen?` <span class="n">(draw ${f.drawPen} fewer next turn)</span>`:""}${st!==S?" (with this play)":""}<span class="pro">${proFc(st,ev,true)}</span>`;
   $("banner").innerHTML=H.banner();
-  const sig=JSON.stringify([S.hand.map(x=>x.id),sel,S.en,S.zd,S.jam,S.rev,S.blackout,S.outcome,whys]);
+  const sig=JSON.stringify([S.hand.map(x=>x.id),sel,S.en,S.zd,S.jam,S.rev,S.blackout,S.outcome,whys,S.stall,S.bulwark]);
   if(sig!==handSig){handSig=sig;const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const b=document.createElement("button");b.className="card"+(i===sel?" sel":"")+(cd.up?" up":"");b.innerHTML=cardHtml(cd,`${i+1}. `,S);
     const w=whys[i];if(w){b.classList.add("bad");b.insertAdjacentHTML("beforeend",`<span class="why">${esc(w)}</span>`)}b.onclick=()=>cardClick(i);b.onmouseenter=()=>{hoverCard=i;if(CARDS[cd.k].t==="none")renderFight()};b.onmouseleave=()=>{hoverCard=-1;if(CARDS[cd.k].t==="none")renderFight()};h.append(b)})}
   $("nudgeRow").hidden=!(c&&CARDS[c.k].t==="dir");
@@ -647,12 +683,12 @@ function key(e,k){if(!S)return false;if(RP&&k===" "){e.preventDefault();skipRepl
 /* frames for the END TURN replay (fix 4): the start, then every act with arrows (and the spins and brood) */
 function replayFrames(pre,ev){const fr=[{label:"END TURN",side:"x",snap:snapOf(pre),arr:[]}];for(const a of ev.acts)if(a.snap&&(a.arr.length||a.side==="spin"||a.type==="BROOD"))fr.push({label:a.label,side:a.side,type:a.type,snap:a.snap,arr:a.arr});return fr}
 return{N,why,snapOf,replayFrames,KW,kwh,kwp,TYPES,RAID,ARCH_C,CARDS,cname,OPS,IMPS,INAME,ARCHS,LVDEF,LVNAME,get LV(){return LV},TIER,rnd,shuffle,pick,mod,nb,fightCfg,newFight,cloneS,play,check,owned,endTurn,resolve,canTarget,nudgeInfo,SPIKES,playable,cardCost,escN,escArms,escTx,intentTo,costNote,cardBase,
-  ptrs,spinNow,spin2Now,shielded,POOL,STARTER,rollCards,rollImps,deckArch,PRO,proLabel,proFc,flipTx,fightText,cardHtml,esc,ui:{mount,show,key,render:()=>renderFight()}};
+  ptrs,spinNow,spin2Now,shielded,POOL,STARTER,STARTER_BREADTH,rampN,rampDmg,armedTypes,rollCards,rollImps,deckArch,PRO,proLabel,proFc,flipTx,fightText,cardHtml,esc,ui:{mount,show,key,render:()=>renderFight()}};
 
 })();
 /* ===== TKB: TKR_BOT's fight search (copied from takeover_run.html) ===== */
 const TKB=(function(){const T=TK;const N=12;
-  const VAL={BREACH:4,OVERLOAD:5,VIRUS:4,FORTIFY:2,NUDGE:3,SPLICE:6,JAM:4,REVERSE:4,BLACKOUT:4,PATCH:3,OVERCLOCK:5,SALVO:5,LOCKON:5,DAISY:5,WORM:5,PAYLOAD:5,INCUBATE:3,ROOTKIT:6,BATTERY:4,OVERDRIVE:5,BOOTSTRAP:4,SIPHON:3,SURGE:5};
+  const VAL={GUARD:4,BULWARK:4,COUNTERMEASURE:3,SCRAMBLE:4,DISARM:4,STALL:3,BREACH:4,OVERLOAD:5,VIRUS:4,FORTIFY:2,NUDGE:3,SPLICE:6,JAM:4,REVERSE:4,BLACKOUT:4,PATCH:3,OVERCLOCK:5,SALVO:5,LOCKON:5,DAISY:5,WORM:5,PAYLOAD:5,INCUBATE:3,ROOTKIT:6,BATTERY:4,OVERDRIVE:5,BOOTSTRAP:4,SIPHON:3,SURGE:5};
   const IVAL={CHAINRX:6,ZERODAY:8,SLEEPER:8,HEATSINK:7,CAPACITOR:6,GHOSTPTR:6,FAILSAFE:5,BACKDOOR:4,VIRALLOAD:4,LIVEWIRE:5,LONGNUDGE:4,SNAPNUDGE:5,DEADMAN:4,OVERCHARGE:3,PRIMED:3};
   function evalS(s){const f=T.cloneS(s);T.resolve(f);if(f.outcome==="won")return 1e6-f.turn*1e3;if(f.outcome==="lost")return-1e5+T.owned(f)*100;
     let sc=T.owned(f)*100+f.bonusE*12+f.bonusD*8-f.drawPen*10;for(let i=0;i<N;i++){const g=f.segs[i];if(g.owner==="us")sc+=Math.min(g.hp,8)*3-g.virus*f.cfg.pro.virus*3;else{sc+=g.virus*f.cfg.virusDmg*4;
@@ -672,7 +708,11 @@ const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
 const clone=o=>structuredClone(o);
 const L=24;                       // ground nodes 0 (corp entry) .. 24 (Safehouse core)
 const LVDEF={ROUNDS:5,TICKS:7,GAP:2,FRONTDEAD:0,WALLSUM:1,CORE:8,START:7,INCOME:5,ENTRY:4,REROLL:1,ARMORY:8,SHOP:5,CREW:3,RECRUITS:6,AUCTION:3,RARE_COST:5,WCOST:0,
-  FWHP:2,TURD:2,CLAYD:4,HPT:8,HPB:7,HPH:18,HPD:5,HPR:11,SIDEARM:1,XP2:8,XP3:19,XP4:35,XP5:58};
+  FWHP:2,TURD:2,CLAYD:4,HPT:8,HPB:7,HPH:18,HPD:5,HPR:11,SIDEARM:1,XP2:8,XP3:19,XP4:35,XP5:58,
+  /* breadth pass 1 (designer 2026-11-10): devices, DUG IN, LINKS and the corp units that make them matter */
+  sigDevices:1,shopDevices:2,dugMax:3,dugDmg:25,dugArmor:1,linkReach:1,devBarHp:6,devHp:3,devMineDmg:8,devMineSplash:3,tarTurns:1,devShockDmg:2,devDecoyHp:6,beaconReach:3,devBeaconDmg:1,
+  dcBarricade:2,dcMine:3,dcTar:2,dcShock:3,dcDecoy:2,dcBeacon:3,HPS:7,HPW:12,HPM:10,snipeReach:5,snipeSup:2,snipeDmg:2,mortarReach:6,mortarSup:1,wreckReach:2,wreckDmg:3};
+const LVN={sigDevices:"Signature devices per operator each raid (free)",shopDevices:"Device slots in the shop",dugMax:"DUG IN: most steps",dugDmg:"DUG IN: % damage per step",dugArmor:"DUG IN: armor against suppression per step",linkReach:"LINK: spots apart that still link",devBarHp:"BARRICADE device hp",devHp:"MINE / TAR / SHOCK FENCE / BEACON hp (what Wreckers chew)",devMineDmg:"MINE: damage to the first unit",devMineSplash:"MINE: splash on the neighboring nodes",tarTurns:"TAR: moves a unit skips",devShockDmg:"SHOCK FENCE: damage per crossing",devDecoyHp:"DECOY hp",beaconReach:"BEACON: reach in nodes",devBeaconDmg:"BEACON: damage per hit",dcBarricade:"Shop cost: BARRICADE",dcMine:"Shop cost: MINE",dcTar:"Shop cost: TAR",dcShock:"Shop cost: SHOCK FENCE",dcDecoy:"Shop cost: DECOY",dcBeacon:"Shop cost: BEACON",HPS:"Sniper hp",HPW:"Wrecker hp",HPM:"Mortar hp",snipeReach:"Sniper reach (nodes)",snipeSup:"Sniper: shots an operator loses per hit",snipeDmg:"Sniper: damage to a DECOY",mortarReach:"Mortar reach (nodes)",mortarSup:"Mortar: shots lost per operator hit",wreckReach:"Wrecker reach (nodes ahead)",wreckDmg:"Wrecker: damage to a device per tick"};
 const LEVERS=[["ROUNDS","Rounds"],["TICKS","Ticks per round"],["ENTRY","Corp units entering per tick"],["GAP","No-go nodes ahead of the front"],["FRONTDEAD","Dead units push the front (0/1)"],["WALLSUM","Barricade loses the sum of smashes (1) or the biggest (0)"],["CORE","Safehouse core hp"],
   ["START","Credits, round 1"],["INCOME","Credits per later round"],["REROLL","Reroll cost"],["ARMORY","Inventory slots (unequipped weapons)"],["SHOP","Shop size"],["WCOST","Weapon cost +/-"],["CREW","Crew picked at the start"],["RECRUITS","Recruits offered at the start"],
   ["AUCTION","Rare weapon offer round"],["RARE_COST","Rare weapon price"],["XP2","XP for level 2"],["XP3","XP for level 3"],["XP4","XP for level 4"],["XP5","XP for level 5"],["SIDEARM","Unarmed sidearm damage"],
@@ -682,7 +722,26 @@ const UNITS={
   B:{n:"Bike",hp:"HPB",spd:2,br:2,smash:1,col:"#ffb547",tx:"2 nodes a tick. Smashes a barricade for 1."},
   H:{n:"Heavy",hp:"HPH",spd:1,br:4,smash:3,armor:1,col:"#c792ea",tx:"Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3."},
   R:{n:"Riot",hp:"HPR",spd:1,br:2,smash:2,armor:2,col:"#ff7eb6",tx:"Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2."},
-  D:{n:"Drone",hp:"HPD",spd:1,br:1,smash:0,air:true,col:"#8fd3ff",tx:"Flies over barricades and claymores."}};
+  D:{n:"Drone",hp:"HPD",spd:1,br:1,smash:0,air:true,col:"#8fd3ff",tx:"Flies over barricades and claymores."},
+  S:{n:"Sniper",hp:"HPS",spd:1,br:2,smash:1,col:"#ff9ec4",rng:"snipe",tx:"Walks 1 node a tick and shoots every tick: it hits the FRONT-MOST operator in reach (a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1.",tell:"Snipers shoot your front-most operator every tick (it loses shots; DUG IN armor resists; a DECOY in their reach takes the fire instead)."},
+  W:{n:"Wrecker",hp:"HPW",spd:1,br:2,smash:2,wreck:true,col:"#ffd166",tx:"Stops to smash any device within 2 nodes ahead before it moves on (3 damage a tick). Smashes a barricade for 2.",tell:"Wreckers destroy your devices first (a device in their reach is smashed before they move)."},
+  M:{n:"Mortar",hp:"HPM",spd:1,br:2,smash:1,col:"#b388ff",rng:"mortar",tx:"Walks 1 node a tick and shells the FRONT-MOST operator in reach and every operator within 1 spot of it (a DECOY first). Smashes a barricade for 1.",tell:"Mortars shell your front-most operator AND every operator linked to it: clumping is punished, spread out."}};
+/* devices (breadth pass 1): bought or given, placed on a track node in the plan phase, kept (with their hp) until destroyed, overrun or the raid ends. One per node. */
+const DEV={
+  BARRICADE:{n:"Barricade",ab:"BAR",hp:"devBarHp",cost:"dcBarricade",col:"#ff9f43",job:"stops the column",tx:lv=>`Blocks its node (${lv.devBarHp} hp): ground units cannot pass until the smashes chew through it. Its hp is kept between rounds. Drones fly over.`},
+  MINE:{n:"Mine",ab:"MINE",hp:"devHp",cost:"dcMine",col:"#ff5d6c",job:"one big burst",tx:lv=>`The first ground unit to step on its node takes ${lv.devMineDmg} (ignores armor) and the units on the nodes beside it take ${lv.devMineSplash}. One use.`},
+  TAR:{n:"Tar",ab:"TAR",hp:"devHp",cost:"dcTar",col:"#8a6d3b",job:"slows the column",tx:lv=>`Every ground unit that steps on its node skips its next ${lv.tarTurns} move${lv.tarTurns===1?"":"s"} (a Bike stops at once). Stays all raid.`},
+  SHOCK:{n:"Shock Fence",ab:"FENCE",hp:"devHp",cost:"dcShock",col:"#ffe066",job:"chips every unit",tx:lv=>`Every ground unit that steps on its node takes ${lv.devShockDmg} (ignores armor), every crossing, all raid.`},
+  DECOY:{n:"Decoy",ab:"DECOY",hp:"devDecoyHp",cost:"dcDecoy",col:"#36d6c3",job:"draws ranged fire",tx:lv=>`While it lives, Snipers and Mortars within ${lv.snipeReach} nodes shoot it (${lv.snipeDmg} a shot) instead of your operators. Wreckers smash it.`},
+  BEACON:{n:"Beacon",ab:"BCN",hp:"devHp",cost:"dcBeacon",col:"#ffb547",job:"boosts damage",tx:lv=>`Operators within ${lv.beaconReach} nodes of it deal +${lv.devBeaconDmg} damage on every hit. Wreckers smash it.`}};
+const DEVK=Object.keys(DEV);
+/* signature device per class (free, every raid): SAPPER lays traps (MINE), HACKER spoofs signals (DECOY), GUNNER wants a firing line (BEACON), FIXER brings supplies (BARRICADE) */
+const SIGDEV={SAPPER:"MINE",HACKER:"DECOY",GUNNER:"BEACON",FIXER:"BARRICADE"};
+const devHp0=(lv,k)=>lv[DEV[k].hp];const devCost=(lv,k)=>Math.max(1,lv[DEV[k].cost]);
+/* LINKS: operators on neighboring spots (within linkReach) get a bonus set by the pair of classes. k: reach +1 reach | first +1 on each shot-1 of a tick | focus +1 on hurt units | dug +1 DUG IN step | armor +1 armor | wind partner +1 shot after a kill */
+const LINKFX={"GUNNER+SAPPER":{id:"COVER FIRE",k:"first",tx:"each partner's first shot every tick deals +1"},"GUNNER+HACKER":{id:"FOCUS FIRE",k:"focus",tx:"both deal +1 to units already hurt this round"},"HACKER+SAPPER":{id:"SHARED REACH",k:"reach",tx:"both get +1 reach"},"FIXER+SAPPER":{id:"ENTRENCH",k:"dug",tx:"both start one DUG IN step deeper"},"FIXER+HACKER":{id:"COVER",k:"armor",tx:"both get +1 armor against suppression"},"FIXER+GUNNER":{id:"SECOND WIND",k:"wind",tx:"after one lands a kill the partner fires one extra shot"}};
+const LINKDEF={id:"LINK",k:"armor",tx:"both get +1 armor against suppression"};
+const linkFx=(c1,c2)=>LINKFX[[c1,c2].sort().join("+")]||LINKDEF;
 /* weapons: the per-raid draft (items). Stars multiply damage, jams, barricade hp and blasts. */
 const TAGS={AUTO:"many small shots",HEAVY:"big single hits",EXPLOSIVE:"hits a whole node",TECH:"jams and drones",BUILD:"barricades on the track",SILENT:"×2 on a unit not yet hurt this round"};
 const WPN={
@@ -751,7 +810,7 @@ const KIT={longrifle:{n:"Long Rifle schematics",tx:"The Long Rifle joins the sho
   armorer:{n:"Armorer",tx:"Weapons merge at 2 copies instead of 3."},claymore:{n:"Claymore",tx:"Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there."},
   fence:{n:"Fence",tx:"+1 credit every round."}};
 const ASSETS={TURRET:"a fixed gun beside the track (reach 2, TURD damage), at a set site",RELAY:"one free shop reroll every round",NODE:"see one more round of reinforcements ahead",
-  SPAWNER:"one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one barricade (FWHP hp) you place each round"};
+  SPAWNER:"one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one BARRICADE device (devBarHp hp) in your device inventory at the start of the raid"};
 const TURRET_SITES=[11,5,17,20];
 const FIGHTS={
   easy:{nm:"Easy",hp:100,waves:["TTTTBTTB","TTBBDTTBT","TTTHHBBDTT","TTBBHHDTTB","TTTTHHHBBDDT"]},
@@ -762,29 +821,31 @@ const unitHp=(s,k)=>Math.max(1,Math.round(s.lv[UNITS[k].hp]*(s.hpPct||100)/100))
 const DOCTRINES={STANDARD:{n:"Standard",tx:"The plain column.",ctr:"nothing special: any mix works"},
   ARMORED:{n:"Armored",tx:"Riots (armor 2) replace some Troopers, Troopers replace Bikes: 1-damage hits do nothing. Bring HEAVY, AP or BLACKOUT.",ctr:"PIERCE (Pulse Lance, AP ROUNDS), HEAVY hits (Rail Rifle, Monoblade) or a Shaped Charge"},
   SWARM:{n:"Swarm",tx:"Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE.",ctr:"AUTO (SMG, Drone Swarm) and EXPLOSIVE splash (Grenade Launcher, Flamer)"},
-  BLITZ:{n:"Blitz",tx:"Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach.",ctr:"jams (Jammer Rig), barricades (Barrier Kit, Nail Gun) and reach"}};
+  BLITZ:{n:"Blitz",tx:"Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach.",ctr:"jams (Jammer Rig), barricades (Barrier Kit, Nail Gun) and reach"},
+  SIEGE:{n:"Siege",tx:"Snipers replace some Troopers and Wreckers replace the Bikes: Snipers pin your front-most operator, Wreckers smash your devices. Bring reach, DUG IN, a DECOY, and kill Snipers first.",ctr:"DECOY devices, long reach, staying DUG IN (armor), not standing at the front"},
+  SHELLING:{n:"Shelling",tx:"Mortars replace some Troopers: they shell your front-most operator and everyone linked to it, so clumping is punished. Spread out (no LINKS), keep reach, or give them a DECOY.",ctr:"spreading out (no LINKS), a DECOY, long reach, killing Mortars early"}};
 const DOK=Object.keys(DOCTRINES);
 /* the doctrine in one line for the briefing and the raid screen: its unit types with their hp (this raid's hp scale) and armor, and the counter */
 function doctrineLine(s){const present=new Set();for(const w of s.waves)for(const x of w)if(!x.cut)present.add(x.k);
-  const units=Object.keys(UNITS).filter(k=>present.has(k)).map(k=>`${UNITS[k].n==="Heavy"?"Heavies":UNITS[k].n+"s"} ${unitHp(s,k)} hp${UNITS[k].armor?`, armor ${UNITS[k].armor}`:""}`).join(", ");
+  const units=Object.keys(UNITS).filter(k=>present.has(k)).map(k=>`${UNITS[k].n==="Heavy"?"Heavies":UNITS[k].n+"s"} ${unitHp(s,k)} hp${UNITS[k].armor?`, armor ${UNITS[k].armor}`:""}`).join(", ")+(()=>{const t=Object.keys(UNITS).filter(k=>present.has(k)&&UNITS[k].tell).map(k=>UNITS[k].tell);return t.length?". "+t.join(" "):""})();
   const d=DOCTRINES[s.doctrine];const live=s.noTraits?[]:[...new Set(s.ops.flatMap(o=>heldW(s,o).slice(0,slots(s,o)).flatMap(w=>synOf(s,o,w.k).map(y=>y.id))))].filter(id=>(DOCTRINE_SYN[s.doctrine]||[]).includes(id));return`${d.n.toUpperCase()}: ${units}; counter: ${d.ctr}; your crew's live counters: ${live.join(", ")||"none yet"}`}
 /* the synergies that answer each doctrine (armor ignored, splash, jams, barricades), for the live-counters line */
-const DOCTRINE_SYN={STANDARD:[],ARMORED:["BREACHER","BLACKOUT"],SWARM:["AKIMBO","BULLET HOSE","DEMOLITION","MORTAR"],BLITZ:["BLACKOUT","UPLINK","KILL BOX"]};
+const DOCTRINE_SYN={STANDARD:[],ARMORED:["BREACHER","BLACKOUT"],SWARM:["AKIMBO","BULLET HOSE","DEMOLITION","MORTAR"],BLITZ:["BLACKOUT","UPLINK","KILL BOX"],SIEGE:["UPLINK","MORTAR","BLACKOUT"],SHELLING:["UPLINK","MORTAR"]};
 /* the starter copy of a weapon at a star (lowest id if two operators share one), or null. A starter counts toward a MERGE and is always the survivor. */
 function starterAt(s,k,st){return s.wpns.filter(w=>w.own&&w.k===k&&w.st===st).sort((a,b)=>a.id-b.id)[0]||null}
 /* merge progress: how many copies of each weapon (per star) toward a MERGE (a starter counts) */
 function mergeHints(s){const out=[];const N=mergeN(s);for(const k of WK)for(const st of [1,2]){const n=s.wpns.filter(w=>w.k===k&&w.st===st&&!w.own).length+(starterAt(s,k,st)?1:0);if(n>=1&&n<N)out.push(`${WPN[k].n}${st>1?" "+stars(st):""}: ${n} of ${N} copies for a MERGE (a starter counts and is the one that stays)`)}return out}
-function doctrineWave(str,doc){let o="";[...str].forEach((c,i)=>{if(doc==="ARMORED")o+=c==="T"&&i%3===1?"R":c==="B"?"T":c;else if(doc==="SWARM")o+=c==="T"&&i%2===1?"D":c==="H"?"BDD":c;else if(doc==="BLITZ")o+=c==="T"&&i%3===0?"B":c;else o+=c});return doc==="BLITZ"?o+"B":o}
+function doctrineWave(str,doc){let o="";[...str].forEach((c,i)=>{if(doc==="ARMORED")o+=c==="T"&&i%3===1?"R":c==="B"?"T":c;else if(doc==="SWARM")o+=c==="T"&&i%2===1?"D":c==="H"?"BDD":c;else if(doc==="BLITZ")o+=c==="T"&&i%3===0?"B":c;else if(doc==="SIEGE")o+=c==="T"&&i%4===1?"S":c==="B"?"W":c;else if(doc==="SHELLING")o+=c==="T"&&i%3===2?"M":c;else o+=c});return doc==="BLITZ"?o+"B":o}
 const spotOk=n=>Number.isInteger(n)&&n>=1&&n<=L-1;
 
 function newState(seed,opt){opt=opt||{};seed=Math.max(1,Math.floor(+seed)||1);const lv={...LVDEF,...(opt.lv||{})};const fight=FIGHTS[opt.fight]?opt.fight:"medium";
   const assets={TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...(opt.assets||{})};const kit={...(opt.kit||{})};
   const s={seed,fight,lv,assets,kit,ban:[...(opt.ban||[])],noTraits:!!opt.noTraits,noSyn:!!opt.noSyn,tOnly:opt.tOnly||null,rng:(Math.imul(seed,0x9E3779B1)^0x2C1B3A)|0,round:1,front:0,core:lv.CORE,
-    credits:lv.START+2*assets.CACHE,uid:1,oid:1,wid:1,corp:[],ops:[],wpns:[],walls:[],clay:null,fwLeft:assets.FIREWALL,freeRR:assets.RELAY,turrets:TURRET_SITES.slice(0,Math.min(4,assets.TURRET)),
+    credits:lv.START+2*assets.CACHE,uid:1,oid:1,wid:1,corp:[],ops:[],wpns:[],walls:[],dev:[],dinv:[],dshop:[],did:1,clay:null,fwLeft:0,freeRR:assets.RELAY,turrets:TURRET_SITES.slice(0,Math.min(4,assets.TURRET)),
     shop:[],hist:[],result:null,phase:"recruit",recruits:[],auction:null,doctrine:"STANDARD",waves:[],raidNo:opt.raidNo||1};
   s.hpPct=FIGHTS[fight].hp||100;s.doctrine=DOCTRINES[opt.doctrine]?opt.doctrine:DOK[Math.floor(rnd(s)*DOK.length)];
   const base=FIGHTS[fight].waves;const waves=[];for(let r=0;r<lv.ROUNDS;r++)waves.push(doctrineWave(base[Math.min(r,base.length-1)],s.doctrine).split("").map(k=>({k,cut:false})));s.waves=waves;
-  for(let i=0;i<assets.SPAWNER;i++){let b=-1,bn=0;waves.forEach((w,r)=>{const n=w.filter(x=>!x.cut).length;if(n>0&&n>=bn){bn=n;b=r}});if(b<0)break;const w=waves[b];const rank={H:5,R:4,B:3,T:2,D:1};let jb=-1;for(let j=0;j<w.length;j++)if(!w[j].cut&&(jb<0||rank[w[j].k]>rank[w[jb].k]))jb=j;if(jb>=0)w[jb].cut=true}
+  for(let i=0;i<assets.SPAWNER;i++){let b=-1,bn=0;waves.forEach((w,r)=>{const n=w.filter(x=>!x.cut).length;if(n>0&&n>=bn){bn=n;b=r}});if(b<0)break;const w=waves[b];const rank={H:5,R:4,M:4,B:3,S:3,W:3,T:2,D:1};let jb=-1;for(let j=0;j<w.length;j++)if(!w[j].cut&&(jb<0||rank[w[j].k]>rank[w[jb].k]))jb=j;if(jb>=0)w[jb].cut=true}
   s.why=opt.why||"";s.startLog=[];
   if(opt.roster&&opt.roster.length){for(const r of opt.roster){const o=clone(r);o.id=s.oid++;o.spot=null;o.last=null;s.ops.push(o)}
     /* each operator starts the raid with what it keeps: PACK RAT's weapons first, then its starter weapon(s) (equipped if a slot is free, else in the inventory) */
@@ -794,7 +855,9 @@ function newState(seed,opt){opt=opt||{};seed=Math.max(1,Math.floor(+seed)||1);co
     for(const o of s.ops){const h=o.home;if(h!=null&&spotFree(s,h,o)&&!s.ops.some(x=>x!==o&&x.spot===h))o.spot=h}
     normalize(s);s.phase="plan"}
   else{const crew=(opt.crew||[]).filter(k=>CLS[k]);for(let i=0;i<lv.RECRUITS;i++)s.recruits.push(rollOp(s,crew[i]||null,false))}
+  if(s.phase==="plan"){for(const o of s.ops)if(SIGDEV[o.cls])for(let i=0;i<lv.sigDevices;i++)addDev(s,SIGDEV[o.cls],o.cs+"'s signature device");for(let i=0;i<assets.FIREWALL;i++)addDev(s,"BARRICADE","FIREWALL asset")}
   rollShop(s);if(lv.AUCTION===1)openAuction(s);return s}
+function addDev(s,k,src){s.dinv.push({id:s.did++,k,src})}
 const hasT=(s,o,t)=>!s.noTraits&&o.traits.includes(t)&&(!s.tOnly||s.tOnly.includes(t));
 const tc=(o,k)=>o.tal.filter(x=>x===k).length;
 function rollOp(s,cls,vet){const used=new Set([...s.ops,...s.recruits,...(s.auction?s.auction.ops:[])].map(o=>o.cs));const free=NAMES.filter(n=>!used.has(n));const cs=free.length?pick(s,free):"Op"+s.oid;
@@ -813,7 +876,19 @@ function openAuction(s){const p=wpool(s).filter(k=>!WPN[k].rare);const long=!s.b
 function canBuyRare(s){const a=s.auction;return !!a&&s.phase==="plan"&&!s.result&&!!a.wpn&&!a.wTaken&&s.credits>=s.lv.RARE_COST&&armory(s).length<s.lv.ARMORY}
 function buyRare(s){if(!canBuyRare(s))return false;s.credits-=s.lv.RARE_COST;s.wpns.push({id:s.wid++,k:s.auction.wpn.k,st:s.auction.wpn.st,hold:null});s.auction.wTaken=true;return true}
 function wpool(s){return WK.filter(k=>(!WPN[k].rare||(k==="LONG"&&s.kit.longrifle))&&!s.ban.includes(k))}
-function rollShop(s){const p=wpool(s);s.shop=[];for(let i=0;i<s.lv.SHOP;i++)s.shop.push(p.length?pick(s,p):null)}
+function rollShop(s){const p=wpool(s);s.shop=[];for(let i=0;i<s.lv.SHOP;i++)s.shop.push(p.length?pick(s,p):null);s.dshop=[];for(let i=0;i<s.lv.shopDevices;i++)s.dshop.push(pick(s,DEVK))}
+/* devices: one per node, on nodes past the no-go zone; a placed one keeps its hp when moved or picked up */
+const devAt=(s,n)=>s.dev.find(d=>d.node===n&&d.hp>0)||null;
+function whyDev(s,id,n){const d=s.dinv.find(x=>x.id===id)||s.dev.find(x=>x.id===id);if(!d)return"No such device.";if(s.result||s.phase!=="plan")return"The round is not in the planning phase.";
+  if(!spotOk(n))return`Node ${n} does not exist (devices go on nodes 1-${L-1}).`;if(n<wallMin(s))return`Node ${n} is ${n<=s.front?"on ground already lost":"in the no-go zone"}: devices go on node ${wallMin(s)} or later.`;
+  const o=devAt(s,n);if(o&&o.id!==d.id)return`Node ${n} already holds a ${DEV[o.k].n}.`;if(o&&o.id===d.id)return`The ${DEV[d.k].n} is already on node ${n}.`;return null}
+function placeDev(s,id,n){if(whyDev(s,id,n))return false;let d=s.dinv.find(x=>x.id===id);if(d){s.dinv=s.dinv.filter(x=>x!==d);s.dev.push({id:d.id,k:d.k,src:d.src,node:n,hp:d.hp!=null?d.hp:devHp0(s.lv,d.k)})}else{d=s.dev.find(x=>x.id===id);d.node=n}return true}
+function pickDev(s,id){const d=s.dev.find(x=>x.id===id);if(!d||s.result||s.phase!=="plan")return false;s.dev=s.dev.filter(x=>x!==d);s.dinv.push({id:d.id,k:d.k,src:d.src,hp:d.hp});return true}
+function canBuyDev(s,i){const k=s.dshop[i];return !!k&&!s.result&&s.phase==="plan"&&s.credits>=devCost(s.lv,k)}
+function buyDev(s,i){if(!canBuyDev(s,i))return false;const k=s.dshop[i];s.credits-=devCost(s.lv,k);s.dshop[i]=null;addDev(s,k,"bought");return true}
+/* DUG IN: steps this round = last round's steps + 1 if the operator is still on the spot it ended the last round on (no change of spot since); a LINK (ENTRENCH) adds one */
+const dugBase=(s,o)=>o.spot!==null&&o.at===o.spot?Math.min(s.lv.dugMax,(o.dug||0)+1):0;
+function linksOf(s,F){F=(F||fielded(s)).filter(o=>o.spot!==null).sort((a,b)=>a.spot-b.spot||a.id-b.id);const out=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){if(F[j].spot-F[i].spot>s.lv.linkReach)break;out.push({a:F[i],b:F[j],fx:linkFx(F[i].cls,F[j].cls)})}return out}
 const fielded=s=>s.ops.filter(o=>o.spot!==null);
 const benched=s=>s.ops.filter(o=>o.spot===null);
 const armory=s=>s.wpns.filter(w=>w.hold===null);
@@ -875,8 +950,12 @@ const stars=n=>n>1?"★"+n:"";
 function opCalc(s,o,F,T){F=F||fielded(s);T=T||teamOf(s,F);let rb=(hasT(s,o,"STEADY")?1:0)+tc(o,"REACH");const why=[];if(hasT(s,o,"STEADY"))why.push("STEADY");if(tc(o,"REACH"))why.push("LONG ARM");
   if(o.spot!==null)for(const p of F)if(p!==o&&p.spot!==null&&Math.abs(p.spot-o.spot)===1&&hasT(s,p,"SPOTTER")){rb++;why.push("SPOTTER "+p.cs)}
   if(T.uplink){rb++;why.push("UPLINK")}
-  const ws=heldW(s,o).slice(0,slots(s,o));return{rb,why,list:ws.length?ws.map(w=>wCalc(s,o,w,rb,T)):[wCalc(s,o,null,rb,T)]}}
-function wCalc(s,o,w,rb,T){const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};const tags=d.tags;const sy=w?synOf(s,o,w.k).map(y=>y.id):[];const has=id=>sy.includes(id);
+  const LK={reach:0,first:0,focus:0,armor:0,dug:0,wind:0,names:[]};
+  if(o.spot!==null&&s.lv.linkReach!==undefined)for(const l of linksOf(s,F))if(l.a===o||l.b===o){LK[l.fx.k]++;LK.names.push(`${l.fx.id} with ${(l.a===o?l.b:l.a).cs}`)}
+  if(LK.reach){rb+=LK.reach;why.push("SHARED REACH")}
+  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const armor=dug*(s.lv.dugArmor||0)+LK.armor;const X={dug,LK};
+  const ws=heldW(s,o).slice(0,slots(s,o));return{rb,why,dug,armor,LK,list:ws.length?ws.map(w=>wCalc(s,o,w,rb,T,X)):[wCalc(s,o,null,rb,T,X)]}}
+function wCalc(s,o,w,rb,T,X){X=X||{};const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};const tags=d.tags;const sy=w?synOf(s,o,w.k).map(y=>y.id):[];const has=id=>sy.includes(id);
   const st=(w?w.st:1)+tc(o,"STAR");const demo=hasT(s,o,"DEMO");
   const nm=w?d.n+stars(w.st):"sidearm";const label=`${o.cs} + ${nm}`+(sy.length?` (${sy.join(", ")})`:tags.length?` (${tags.join(" ")})`:"");
   const r={k:w?w.k:null,wid:w?w.id:null,nm,tags,syn:sy,label,opId:o.id,cs:o.cs,node:o.spot,st,
@@ -887,22 +966,27 @@ function wCalc(s,o,w,rb,T){const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};cons
     if(d.splash){r.splash=true;r.sMul=has("DEMOLITION")?2:1;r.sAdd=demo?1:0;r.behind=has("DEMOLITION")||has("MORTAR");r.ahead=has("MORTAR")}}
   if(d.jam){r.jam=d.jam*st+(hasT(s,o,"WIRED")?1:0)+tc(o,"SIGNAL");r.rng=d.rng+rb+tc(o,"SIGNAL")}
   if(d.wall){r.wall=(d.wall*st+(demo?3:0))*(has("KILL BOX")?2:1);r.spikes=has("KILL BOX")?2:0;if(d.blast){r.blast=(d.blast*st+(demo?1:0))*(has("DEMOLITION")?2:1);r.deep=has("DEMOLITION")}}
+  if(X.dug)r.dugP=X.dug*s.lv.dugDmg;if(X.LK){r.cover1=X.LK.first;r.focus=X.LK.focus;r.wind=X.LK.wind}
   return r}
 const uName=u=>UNITS[u.k].n+" #"+u.id;
 /* resolveRound: the whole round, deterministic. Mutates s; the forecast runs it on a clone, so preview = result. */
 function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv;
   s.moveNote=[];
-  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[]};
+  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[],devs:[],dlog:[],sup:[],snipes:[],links:[],dug:[]};
+  const DV=s.dev;const dstat={};for(const d of DV)dstat[d.id]={id:d.id,k:d.k,node:d.node,hp0:d.hp,hp:d.hp,fx:[]};const dfx=(d,t)=>{if(dstat[d.id])dstat[d.id].fx.push(t)};
+  const beacOn=n=>n!=null&&DV.some(d=>d.k==="BEACON"&&d.hp>0&&Math.abs(d.node-n)<=lv.beaconReach);
   for(const x of s.waves[s.round-1]||[])if(!x.cut)s.corp.push({id:s.uid++,k:x.k,hp:unitHp(s,x.k),pos:s.front,fresh:true});
-  const U=s.corp;for(const u of U){u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.kb=0;u.kbBy=null;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false;u.hurt=false;u.on=false}
+  const U=s.corp;for(const u of U){u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.kb=0;u.kbBy=null;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false;u.hurt=false;u.on=false;u.slow=0;u.tt=0;u.wr=0}
   U.sort((a,b)=>(a.fresh?1:0)-(b.fresh?1:0)||a.id-b.id).forEach((u,i)=>{u.enter=1+Math.floor(i/Math.max(1,lv.ENTRY))});
   const F=fielded(s).sort((a,b)=>a.spot-b.spot);const T=teamOf(s,F);const front0=s.front;
   const walls=new Map();const acts=[];const OS={};
   const wallAt=n=>{let w=walls.get(n);if(!w){w={node:n,hp:0,src:[],spikes:0,spikeBy:null,blasts:[]};walls.set(n,w)}return w};
-  for(const o of F){OS[o.id]={cool:false,kills:0,head:false,cred:0};for(const c of opCalc(s,o,F,T).list){
+  const LNK=linksOf(s,F);ev.links=LNK.map(l=>({a:l.a.cs,b:l.b.cs,as:l.a.spot,bs:l.b.spot,id:l.fx.id,tx:l.fx.tx}));
+  for(const o of F){const oc=opCalc(s,o,F,T);OS[o.id]={cool:false,kills:0,head:false,cred:0,sup:0,lost:0,pinned:0,frac:0,bs:0,armor:oc.armor,dug:oc.dug,dugBase:dugBase(s,o)};ev.dug.push({cs:o.cs,spot:o.spot,steps:oc.dug,armor:oc.armor});for(const c of oc.list){
     if(c.wall){const w=wallAt(o.spot);w.hp+=c.wall;w.src.push(c.label);if(c.spikes>w.spikes){w.spikes=c.spikes;w.spikeBy=c}if(c.blast)w.blasts.push(c)}
     if(c.shots||c.jam)acts.push(c)}}
-  for(const x of s.walls){const w=wallAt(x.node);w.hp+=lv.FWHP;w.src.push("FIREWALL")}
+  for(const d of DV)if(d.k==="BARRICADE"&&d.hp>0){const w=wallAt(d.node);w.hp+=d.hp;w.src.push("BARRICADE");w.dev=d}
+  for(const d of DV)if(d.k==="BEACON"){const cv=F.filter(o=>Math.abs(o.spot-d.node)<=lv.beaconReach).map(o=>o.cs);dfx(d,cv.length?`covers ${cv.join(", ")} (+${lv.devBeaconDmg} damage a hit)`:"covers nobody")}
   for(const o of F)if(o.tal.includes("FORT"))for(const w of walls.values())if(Math.abs(w.node-o.spot)<=1){w.hp+=3;w.src.push(o.cs+" FORTIFIER")}
   for(const w of walls.values()){w.hp0=w.hp;w.broke=0}
   for(const n of [...s.turrets].sort((a,b)=>a-b))acts.push({label:"Turret@"+n,node:n,shots:1,dmg:lv.TURD,rng:2,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout});
@@ -910,24 +994,36 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   const live=()=>U.filter(u=>!u.dead&&u.on);
   const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&(!b||u.pos>b.pos||(u.pos===b.pos&&u.id<b.id)))b=u;return b?b.id:null};
   let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.node!=null&&!fired.some(f=>f.id===id&&f.node===a.node))fired.push({id,node:a.node})};
-  const kill=(u,t,a,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,node:u.pos,tick:t,how});if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=a.bounty?3:a.scav?1:0;if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}os.cred+=c}};
+  const kill=(u,t,a,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,node:u.pos,tick:t,how});
+    if(a&&a.opId!=null&&a.wind)for(const l of LNK)if(l.fx.k==="wind"&&(l.a.id===a.opId||l.b.id===a.opId)){const p=l.a.id===a.opId?l.b:l.a;OS[p.id].bs++;proc(a,"SECOND WIND")}if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=a.bounty?3:a.scav?1:0;if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}os.cred+=c}};
   /* one hit's damage: adds, then multipliers, then armor */
   const dmgOf=(a,u,base,main,cool,lid,tags)=>{let d=base;const near=a.node!=null&&Math.abs(u.pos-a.node)<=1;
     if(a.pointman&&u.id===lid)d+=2;if(a.brawler&&near)d+=1;if(a.tank&&(u.k==="H"||u.k==="R"))d+=2;if(a.skeet&&(u.k==="B"||u.k==="D"))d+=2;
+    if(a.opId!=null){if(a.focus&&u.hurt){d+=a.focus;tags&&tags.push("FOCUS FIRE")}if(a.cover1&&a.isFirst){d+=a.cover1;tags&&tags.push("COVER FIRE")}if(beacOn(a.node)){d+=lv.devBeaconDmg;tags&&tags.push("BEACON")}}
     let m=1;if(cool&&main){m*=2;tags&&tags.push("COOL HAND")}if(a.silentX>1&&!u.hurt){m*=a.silentX;tags&&a.silentX>2&&tags.push("PHANTOM")}
     if(a.breacher&&near&&a.heavy){m*=2;tags&&tags.push("BREACHER")}if(a.blackout&&u.jam){m*=2;tags&&tags.push("BLACKOUT")}
     d*=m;if(!(a.ap||(a.breacher&&near&&a.heavy)))d-=UNITS[u.k].armor||0;return Math.max(0,d)};
-  const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;u.hp-=d;u.hurt=true;const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({node:u.pos,d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
+  const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;
+    if(a.dugP>0&&a.opId!=null){const os=OS[a.opId];os.frac+=d*a.dugP/100;const ex=Math.floor(os.frac+1e-9);os.frac-=ex;if(ex>0){d+=ex;(tags=tags||[]).push("DUG IN")}}
+    u.hp-=d;u.hurt=true;const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({node:u.pos,d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
     if(tags)for(const g of tags)if(g!=="COOL HAND")proc(a,g);
     if(a.wiredHits&&u.hp>0&&!u.jam){u.jam=true;u.jamBy=a.label}
     if(a.exec&&u.hp>0&&u.hp<=2){u.hp=0;u.hits[a.label+" EXECUTIONER"]=1}
     if(u.hp<=0){kill(u,t,a,key);return true}return false};
-  for(let t=1;t<=lv.TICKS;t++){pops=[];fired=[];for(const u of U)if(u.enter===t)u.on=true;
+  /* corp ranged units (Sniper, Mortar) fire at the start of a tick: a DECOY in reach takes the shot, else the FRONT-MOST operator in reach (and, for a Mortar, every operator within linkReach spots of it) loses shots */
+  const rangedPhase=t=>{for(const u of live().filter(x=>UNITS[x.k].rng).sort((a,b)=>a.id-b.id)){const kind=UNITS[u.k].rng,R=kind==="snipe"?lv.snipeReach:lv.mortarReach;
+      const dc=DV.filter(d=>d.k==="DECOY"&&d.hp>0&&Math.abs(d.node-u.pos)<=R).sort((a,b)=>Math.abs(a.node-u.pos)-Math.abs(b.node-u.pos)||a.id-b.id)[0];
+      if(dc){dc.hp-=lv.snipeDmg;dfx(dc,`shot by ${uName(u)} (tick ${t}, −${lv.snipeDmg})`);ev.snipes.push({t,u:uName(u),at:"DECOY@"+dc.node});if(dc.hp<=0)dfx(dc,"destroyed");continue}
+      const tg=F.filter(o=>Math.abs(o.spot-u.pos)<=R).sort((a,b)=>a.spot-b.spot||a.id-b.id)[0];if(!tg)continue;
+      const set=[tg];if(kind==="mortar")for(const o of F)if(o!==tg&&Math.abs(o.spot-tg.spot)<=lv.linkReach)set.push(o);const pw=kind==="snipe"?lv.snipeSup:lv.mortarSup;
+      for(const o of set){const sp=Math.max(0,pw-OS[o.id].armor);OS[o.id].sup+=sp;OS[o.id].pinned+=sp}
+      ev.snipes.push({t,u:uName(u),at:set.map(o=>o.cs).join("+"),sup:set.map(o=>Math.max(0,pw-OS[o.id].armor)).join("/")})}};
+  for(let t=1;t<=lv.TICKS;t++){pops=[];fired=[];for(const u of U)if(u.enter===t)u.on=true;rangedPhase(t);
     // 1. every operative weapon and turret acts, in spot order
     for(const a of acts){const reps=1+(t===1?a.t1extra:0)+(a.hose?1:0);for(let rep=0;rep<reps;rep++){if(rep>0&&a.hose&&!(t===1&&rep<=a.t1extra))proc(a,"BULLET HOSE");
-      if(a.jam){const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&!u.jam).sort((x,y)=>UNITS[y.k].spd-UNITS[x.k].spd||y.pos-x.pos||x.id-y.id).slice(0,a.jam);for(const u of c){u.jam=true;u.jamBy=a.label}continue}
-      let shots=a.shots,chain=0;
-      for(let k=0;k<shots;k++){const os=a.opId!=null?OS[a.opId]:null;const cool=!!(a.cool&&os&&!os.cool);const lid=leadId();
+      if(a.jam){const os0=a.opId!=null?OS[a.opId]:null;if(os0&&os0.sup>0){os0.sup--;os0.lost++;continue}const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&!u.jam).sort((x,y)=>UNITS[y.k].spd-UNITS[x.k].spd||y.pos-x.pos||x.id-y.id).slice(0,a.jam);for(const u of c){u.jam=true;u.jamBy=a.label}continue}
+      let shots=a.shots,chain=0;{const osb=a.opId!=null?OS[a.opId]:null;if(osb&&osb.bs>0){shots++;osb.bs--}}
+      for(let k=0;k<shots;k++){const os=a.opId!=null?OS[a.opId]:null;if(os&&os.sup>0){os.sup--;os.lost++;continue}a.isFirst=k===0;const cool=!!(a.cool&&os&&!os.cool);const lid=leadId();
         const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&dmgOf(a,u,a.dmg+(a.splash?a.sAdd:0),true,cool,lid,null)>0);if(!c.length)break;
         c.sort((cool||a.big)?(x,y)=>y.hp-x.hp||y.pos-x.pos||x.id-y.id:(x,y)=>y.pos-x.pos||x.id-y.id);const tg=c[0];if(cool)os.cool=true;let killed=false;
         if(a.splash){const N=tg.pos;const nodes=new Set([N]);if(a.behind)nodes.add(N-1);if(a.ahead)nodes.add(N+1);const vs=live().filter(u=>nodes.has(u.pos)).sort((x,y)=>(x===tg?0:1)-(y===tg?0:1)||x.id-y.id);
@@ -938,10 +1034,16 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
         if(killed&&a.chain&&a.heavy&&chain<3){shots++;chain++;proc(a,"DEADEYE")}}}}
     // 2. the corp moves, lead unit first
     for(const u of live().sort((a,b)=>b.pos-a.pos||a.id-b.id)){if(u.dead)continue;if(u.jam){u.jam=false;u.jt++;continue}const d=UNITS[u.k];
+      if(d.wreck){const tg=DV.filter(x=>x.hp>0&&x.node>=u.pos&&x.node<=u.pos+lv.wreckReach).sort((a,b)=>a.node-b.node||a.id-b.id)[0];if(tg){tg.hp-=lv.wreckDmg;u.wr++;const w=walls.get(tg.node);if(tg.k==="BARRICADE"&&w)w.hp=Math.max(0,w.hp-lv.wreckDmg);dfx(tg,`smashed by ${uName(u)} (tick ${t}, −${lv.wreckDmg})`);if(tg.hp<=0)dfx(tg,"destroyed");continue}}
+      if(u.slow>0){u.slow--;u.tt++;continue}
       for(let k=0;k<d.spd;k++){const nx=u.pos+1;if(nx>=L){u.dead=true;u.breach=true;u.pos=L;s.core=Math.max(0,s.core-d.br);ev.breaches.push({id:u.id,k:u.k,tick:t,dmg:d.br});break}
-        const w=walls.get(nx);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");
+        const w=walls.get(nx);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");w.held=(w.held||0)+1;
           if(w.spikes){const a=w.spikeBy;hit(a,u,w.spikes,t,["KILL BOX"],"spikes")}break}
         u.pos=nx;u.max=Math.max(u.max,nx);
+        {const dv=!d.air?devAt(s,nx):null;if(dv){
+          if(dv.k==="MINE"){dv.hp=0;const ma={label:"MINE@"+nx,node:null,syn:[]};hit(ma,u,lv.devMineDmg,t,null,"");let n2=0;for(const v of live())if(v!==u&&!UNITS[v.k].air&&(v.pos===nx-1||v.pos===nx+1)){hit(ma,v,lv.devMineSplash,t,null,"splash");n2++}dfx(dv,`bursts on ${uName(u)} (−${lv.devMineDmg}), splash ${lv.devMineSplash} on ${n2} unit${n2===1?"":"s"}`);if(u.dead)break}
+          else if(dv.k==="TAR"){u.slow=lv.tarTurns;dfx(dv,`slows ${uName(u)}`);if(d.spd>1)break}
+          else if(dv.k==="SHOCK"){const sa={label:"SHOCK@"+nx,node:null,syn:[]};hit(sa,u,lv.devShockDmg,t,null,"");dfx(dv,`shocks ${uName(u)} (−${lv.devShockDmg})`);if(u.dead)break}}}
         if(clay&&!clay.used&&nx===clay.node&&!d.air){clay.used=t;const ca={label:"Claymore",node:null,syn:[]};for(const v of live())if(v.pos===nx&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
     for(const w of walls.values())if(w.press){w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0&&!w.broke){w.broke=t;
       for(const b of w.blasts){const nodes=new Set([w.node,w.node-1]);if(b.deep)nodes.add(w.node-2);for(const v of live().filter(u=>nodes.has(u.pos))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
@@ -950,18 +1052,26 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   // end of round: the front is the farthest any corp unit got (units that hit the core excluded); survivors regroup there
   let far=s.front,lead=null;for(const u of U)if(!u.breach&&(lv.FRONTDEAD||!u.dead)&&u.max>far){far=u.max;lead=u.id}
   if(lead===null){for(const u of U)if(!u.breach&&!u.dead&&u.max===far&&lead===null)lead=u.id}
+  for(const w of walls.values())if(w.dev)w.dev.hp=Math.max(0,Math.min(w.dev.hp,w.hp));
+  for(const d of DV){const st=dstat[d.id];st.hp=Math.max(0,d.hp);if(d.k==="BARRICADE"){const w=walls.get(d.node);if(w&&w.held)st.fx.push(`held ${w.held} unit-tick${w.held===1?"":"s"}`);if(w&&w.broke&&d.hp<=0)st.fx.push(`broke at tick ${w.broke}`)}
+    if(d.k==="DECOY"&&st.hp<st.hp0&&!st.fx.length)st.fx.push("hit")}
   ev.to=far;ev.lead=lead;ev.walls=[...walls.values()].map(w=>({node:w.node,hp0:w.hp0,hp:w.hp,broke:w.broke,src:w.src}));ev.clay=clay;
-  for(const u of U){const r={id:u.id,k:u.k,fresh:!!u.fresh,start:u.start,hp0:u.hp0,hp:Math.max(0,u.hp),max:u.max,end:u.dead?(u.breach?L:u.pos):u.pos,dead:u.dead,breach:u.breach,jt:u.jt,jamBy:u.jamBy,bt:u.bt,btBy:u.btBy,kb:u.kb,kbBy:u.kbBy,hits:u.hits,lead:u.id===lead,on:u.on,enter:u.enter};
+  for(const u of U){const r={id:u.id,k:u.k,fresh:!!u.fresh,start:u.start,hp0:u.hp0,hp:Math.max(0,u.hp),max:u.max,end:u.dead?(u.breach?L:u.pos):u.pos,dead:u.dead,breach:u.breach,jt:u.jt,jamBy:u.jamBy,bt:u.bt,btBy:u.btBy,kb:u.kb,kbBy:u.kbBy,tt:u.tt,wr:u.wr,hits:u.hits,lead:u.id===lead,on:u.on,enter:u.enter};
     if(u.dead&&!u.breach)r.kill=ev.kills.find(x=>x.id===u.id);if(u.breach)r.br=ev.breaches.find(x=>x.id===u.id);ev.units.push(r)}
   s.front=far;s.corp=U.filter(u=>!u.dead).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:far}));
   // pay, XP, level-ups: kills and the round survived; operators are never hurt or downgraded
   for(const o of F){const os=OS[o.id];if(os.cred){s.credits+=os.cred;ev.cred.push({cs:o.cs,c:os.cred})}const g=(os.kills+1)*(o.tal.includes("LEARN")?2:1);const x0=o.xp,l0=o.lv;o.xp+=g;ev.xp.push({cs:o.cs,g,kills:os.kills,from:x0,to:o.xp,lv0:l0,need:nextXp(s,{...o,lv:l0})});
     while(nextXp(s,o)!==null&&o.xp>=nextXp(s,o)){o.lv++;o.offers.push(rollOffer(s,o));ev.lvUp.push({cs:o.cs,lv:o.lv})}}
+  {const sd=s.dev.length;for(const o of s.ops){if(o.spot!==null&&OS[o.id]){o.dug=OS[o.id].dugBase;o.at=o.spot}else{o.dug=0;o.at=null}}
+   for(const o of F)if(OS[o.id].lost||OS[o.id].pinned)ev.sup.push({cs:o.cs,pinned:OS[o.id].pinned,lost:OS[o.id].lost});
+   s.dev=s.dev.filter(d=>{if(d.hp<=0)return false;if(d.node<=far){dfx(d,"overrun: the front passed it");return false}return true});
+   ev.devs=Object.values(dstat).map(x=>({...x,gone:!s.dev.some(d=>d.id===x.id)}));
+   for(const x of ev.devs){const fx=x.fx.slice();if(x.gone&&!fx.some(t=>/destroyed|overrun|broke/.test(t))&&x.k!=="MINE")fx.push("gone");if(x.k==="MINE"&&x.gone&&!fx.some(t=>/burst/.test(t)))fx.push("gone");if(x.hp!==x.hp0)fx.push(`hp ${x.hp0}→${x.hp}`);ev.dlog.push(`${DEV[x.k].n}@${x.node}: ${fx.join("; ")||"nothing happened"}`)}}
   /* placement is kept: an operator whose spot fell behind the front moves up to the nearest free spot ahead (in spot order), and the result says so; only with no free spot is it benched */
   {const lost=s.ops.filter(o=>o.spot!==null&&!spotFree(s,o.spot,o)).sort((a,b)=>a.spot-b.spot||a.id-b.id);for(const o of lost){o.last=o.spot;o.spot=null}
     for(const o of lost){let n=s.front+1;while(n<L&&!(spotFree(s,n,o)&&!s.ops.some(x=>x.spot===n)))n++;if(n<L){o.spot=n;ev.benched.push(`${o.cs} moved ${o.last} → ${n} (the front passed spot ${o.last})`)}else ev.benched.push(`${o.cs} benched (no free spot)`)}s.moveNote=ev.benched.slice()}
   ev.coreTo=s.core;s.hist.push({round:ev.round,from:ev.from,to:ev.to,kills:ev.kills.length,core:ev.coreFrom-ev.coreTo,left:s.corp.length});
-  s.walls=[];s.clay=null;s.fwLeft=s.assets.FIREWALL;s.auction=null;
+  s.walls=[];s.clay=null;s.fwLeft=0;s.auction=null;
   if(s.core<=0)s.result=mkResult(s,"lost");
   else if(s.round>=lv.ROUNDS)s.result=mkResult(s,"won");
   else{s.round++;s.credits+=lv.INCOME+(s.kit.fence?1:0);s.freeRR=s.assets.RELAY;rollShop(s);if(s.round===lv.AUCTION)openAuction(s)}
@@ -975,7 +1085,7 @@ function reasonOf(r){const nm=UNITS[r.k].n+" #"+r.id;
   if(r.breach)return{cls:"n",tx:`${nm} reaches the Safehouse at tick ${r.br.tick}: core −${r.br.dmg}${r.jt?` (jammed ${r.jt})`:""}${r.bt?` (held ${r.bt} by ${r.btBy})`:""}`};
   const hits=Object.entries(r.hits).map(([k,v])=>k+(v>1?" ×"+v:"")).join("; ");
   if(r.dead)return{cls:"g",tx:`${nm} dies at ${r.kill.node}, tick ${r.kill.tick}: ${hits}`};
-  const why=[];if(r.bt)why.push(`held ${r.bt} tick${r.bt>1?"s":""} by ${r.btBy}`);if(r.jt)why.push(`jammed ${r.jt} by ${r.jamBy}`);if(r.kb)why.push(`knocked back by ${r.kbBy}`);
+  const why=[];if(r.bt)why.push(`held ${r.bt} tick${r.bt>1?"s":""} by ${r.btBy}`);if(r.tt)why.push(`slowed ${r.tt} by TAR`);if(r.wr)why.push(`smashed ${r.wr} device hit${r.wr>1?"s":""}`);if(r.jt)why.push(`jammed ${r.jt} by ${r.jamBy}`);if(r.kb)why.push(`knocked back by ${r.kbBy}`);
   if(!r.on)return{cls:"d",tx:`${nm} is still in the column at round end (enters next round)`};
   if(r.hp<r.hp0)why.push(`hp ${r.hp0}→${r.hp} (${hits})`);if(!why.length)why.push("walked free");
   return{cls:r.lead?"s":"d",tx:`${nm} ${r.lead?"sets the front at ":"stops at "}${r.max}: ${why.join("; ")}`}}
@@ -1002,7 +1112,7 @@ const AMR_BOT=(()=>{
   function talents(s){for(const o of s.ops)while(o.offers.length){const off=o.offers[0];let bi=0,bv=-1;off.forEach((e,i)=>{const v=TP[e.k]+(e.k==="CROSS"&&!s.noTraits?TV[e.tr]:0);if(v>bv){bv=v;bi=i}});pickTalent(s,o.id,bi)}}
   const F=s=>score(forecast(s));
   function spotsFor(s,o){const out=[];for(let n=1;n<L;n++)if(spotFree(s,n,o)&&!s.ops.some(x=>x!==o&&x.spot===n))out.push(n);return out}
-  function setup(s){for(const o of s.ops)o.spot=null;for(const w of s.wpns)w.hold=null;s.walls=[];s.fwLeft=s.assets.FIREWALL;s.clay=null;
+  function setupRebuild(s){for(const o of s.ops)o.spot=null;for(const w of s.wpns)w.hold=null;for(const d of [...s.dev])pickDev(s,d.id);s.clay=null;
     const order=[...s.ops].sort((a,b)=>opVal(s,b)-opVal(s,a)||a.id-b.id);
     for(const o of order){let best=null,bv=Infinity;const opts=[null,...armory(s)];
       for(const w of opts){if(w)w.hold=o.id;for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;best={w:w?w.id:null,n}}o.spot=null}if(w)w.hold=null}
@@ -1014,19 +1124,41 @@ const AMR_BOT=(()=>{
       const ops=fielded(s);for(let i=0;i<ops.length;i++)for(let j=i+1;j<ops.length;j++){const a=heldW(s,ops[i])[0],b=heldW(s,ops[j])[0];if(!a&&!b)continue;const v0=F(s);const si=ops[i].spot,sj=ops[j].spot;
         if(a)a.hold=ops[j].id;if(b)b.hold=ops[i].id;normalize(s);if(ops[i].spot===null||ops[j].spot===null||F(s)>=v0-1e-9){if(a)a.hold=ops[i].id;if(b)b.hold=ops[j].id;ops[i].spot=si;ops[j].spot=sj;normalize(s)}}}
     for(const o of s.ops)if(o.spot===null){let bn=null,bv=Infinity;for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;bn=n}o.spot=null}o.spot=bn}
-    for(let k=0;k<s.assets.FIREWALL;k++){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){if(!canWall(s,n)||s.walls.some(w=>w.node===n))continue;toggleWall(s,n);const v=F(s);toggleWall(s,n);if(v<bv-1e-9){bv=v;bn=n}}if(bn!==null)toggleWall(s,bn)}
+    placeDevs(s);
     if(s.kit.claymore){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
+  function restore(s,snap){for(const k of Object.keys(s))delete s[k];Object.assign(s,clone(snap))}
+  /* devices, greedily by the exact forecast: each inventory device goes where the forecast improves most; one that helps nowhere stays in the inventory */
+  function placeDevs(s){for(const dv of [...s.dinv].sort((a,b)=>a.id-b.id)){let bn=null,bv=F(s)-0.25;
+      for(let n=wallMin(s);n<L;n++){if(whyDev(s,dv.id,n))continue;placeDev(s,dv.id,n);const v=F(s);pickDev(s,dv.id);if(v<bv-1e-9){bv=v;bn=n}}
+      if(bn!==null)placeDev(s,dv.id,bn)}}
+  /* keep the placement (DUG IN builds while an operator stands still): seat what is unseated, equip what is free, polish by swaps, place devices */
+  function setupKeep(s){normalize(s);
+    for(const o of [...s.ops].sort((a,b)=>opVal(s,b)-opVal(s,a)||a.id-b.id))if(o.spot===null){let bn=null,bv=Infinity;for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;bn=n}o.spot=null}o.spot=bn}
+    for(const o of s.ops)for(let k=heldW(s,o).length;k<slots(s,o);k++){let bw=null,bv=F(s);for(const w of armory(s)){w.hold=o.id;const v=F(s);w.hold=null;if(v<bv-1e-9){bv=v;bw=w}}if(bw)bw.hold=o.id;else break}
+    {const ops=fielded(s);for(let i=0;i<ops.length;i++)for(let j=i+1;j<ops.length;j++){const a=heldW(s,ops[i])[0],b=heldW(s,ops[j])[0];if(!a&&!b)continue;const v0=F(s);
+        if(a)a.hold=ops[j].id;if(b)b.hold=ops[i].id;normalize(s);if(ops[i].spot===null||ops[j].spot===null||F(s)>=v0-1e-9){if(a)a.hold=ops[i].id;if(b)b.hold=ops[j].id;normalize(s)}}}
+    for(const w of armory(s)){for(const o of s.ops){if(heldW(s,o).length>=slots(s,o))continue;w.hold=o.id;break}}
+    placeDevs(s);
+    if(s.kit.claymore){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
+  /* two candidates, the better forecast wins: rebuild everything, or keep the placement and polish it */
+  function setup(s){const snap=clone(s);setupRebuild(s);const fb=F(s);const sb=clone(s);restore(s,snap);setupKeep(s);const fa=F(s);if(fb<fa-1e-9)restore(s,sb)}
+  /* shop devices: buy one when the forecast with it at its best node beats the forecast without it by more than its price counts for */
+  function devDraft(s){for(let g=0;g<4;g++){let best=-1,bv=0.5;const base=F(s);
+      s.dshop.forEach((k,i)=>{if(!canBuyDev(s,i))return;const t=clone(s);buyDev(t,i);const id=t.dinv[t.dinv.length-1].id;let nb=Infinity;
+        for(let n=wallMin(t);n<L;n++){if(whyDev(t,id,n))continue;placeDev(t,id,n);const v=F(t);pickDev(t,id);if(v<nb)nb=v}
+        const gain=base-nb-0.15*devCost(s.lv,k);if(gain>bv){bv=gain;best=i}});
+      if(best>=0)buyDev(s,best);else break}}
   function pickCrew(s){while(s.phase==="recruit"){let bi=0,bv=-1;s.recruits.forEach((o,i)=>{const v=opVal(s,o);if(v>bv){bv=v;bi=i}});recruit(s,bi)}}
   /* pairings in play: "TRAIT + Weapon" for every synergy that was live on the field in a round */
   function pairsOf(s){const out=new Set();for(const o of fielded(s))for(const w of heldW(s,o).slice(0,slots(s,o)))for(const y of synOf(s,o,w.k))out.add(`${tn(y.t)} + ${WPN[w.k].n} (${y.id})`);return out}
   function play(seed,fight,opt){opt=opt||{};const s=newState(seed,{...opt,fight});let mism=0;const pr={};let maxKill=0;pickCrew(s);
-    while(!s.result){talents(s);auction(s,opt.avoid);draft(s,opt.avoid);talents(s);setup(s);for(const p of pairsOf(s))pr[p]=(pr[p]||0)+1;const f=forecast(s);const ev=resolveRound(s);maxKill=Math.max(maxKill,ev.kills.length);
+    while(!s.result){talents(s);auction(s,opt.avoid);draft(s,opt.avoid);devDraft(s);talents(s);setup(s);for(const p of pairsOf(s))pr[p]=(pr[p]||0)+1;const f=forecast(s);const ev=resolveRound(s);maxKill=Math.max(maxKill,ev.kills.length);
       if(f.to!==ev.to||f.coreTo!==ev.coreTo||f.kills.length!==ev.kills.length||JSON.stringify(f.cred)!==JSON.stringify(ev.cred))mism++}
     return{...s.result,mism,pairs:Object.keys(pr).filter(p=>pr[p]>=2),maxKill,crew:s.ops.map(o=>`${o.cs} ${o.traits.map(tn).join("/")} L${o.lv}`)}}
   function table(fight,n,opt){let w=0,kept=0,core=0,A=0,mism=0;const runs=[];for(let i=1;i<=n;i++){const r=play(i,fight,opt);runs.push(r);if(r.outcome==="won"){w++;kept+=r.kept;if(r.grade==="A")A++}core+=r.core;mism+=r.mism}
     return{fight,wins:w,n,avgKept:w?+(kept/w).toFixed(1):0,gradeA:A,avgCore:+(core/n).toFixed(1),mism,runs}}
   function all(n,opt){return["easy","medium","hard"].map(f=>table(f,n||20,opt))}
-  return{play,table,all,draft,setup,score,talents,auction,pickCrew,pairsOf,botMerge}})();
+  return{play,table,all,draft,devDraft,setup,score,talents,auction,pickCrew,pairsOf,botMerge}})();
 /*__UI__*/
 /* ================= UI ================= */
 const $=id=>document.getElementById("a_"+id);
@@ -1042,7 +1174,7 @@ const UI={s:null,sel:null,tool:null,hover:null,anim:null,lastEv:null,drag:null};
 let FCX=true;try{if(localStorage.getItem("rc_cma_exactfc")==="0")FCX=false}catch(e){}let H=null,docBound=false;
 const clsN=o=>CLS[o.cls]?CLS[o.cls].n:o.cls;const clsTk=o=>CLS[o.cls]?CLS[o.cls].tk:"";
 function act(id){if(UI.anim||UI.s.result)return false;return H.move(id)}
-function fixSel(){const s=UI.s,x=UI.sel;if(!x)return;if(x.op!=null&&!s.ops.some(o=>o.id===x.op))UI.sel=null;if(x.w!=null&&!s.wpns.some(w=>w.id===x.w))UI.sel=null}
+function fixSel(){const s=UI.s,x=UI.sel;if(!x)return;if(x.d!=null&&!s.dinv.some(d=>d.id===x.d)&&!s.dev.some(d=>d.id===x.d))UI.sel=null;if(x.op!=null&&!s.ops.some(o=>o.id===x.op))UI.sel=null;if(x.w!=null&&!s.wpns.some(w=>w.id===x.w))UI.sel=null}
 function undo(){if(UI.anim||!H.canUndo())return;H.move("undo")}
 function startRound(){if(UI.anim){finishAnim();return}const s=UI.s;if(s.result||!canStart(s)){render();return}H.move("round")}
 /* one line of the raid log for a played round (DOM-free; the campaign calls it) */
@@ -1056,16 +1188,17 @@ const wById=(s,id)=>s.wpns.find(w=>w.id===id);
 const wName=w=>WPN[w.k].n+stars(w.st);
 /* the state the forecast reads: the real one, or the hovered move applied to a clone */
 function previewState(){const s=UI.s,h=UI.hover,sel=UI.sel;if(!h||UI.anim||s.result||s.phase!=="plan")return{st:s,label:null};const c=clone(s);
-  if(h.spot!==undefined&&sel&&sel.op!=null){const o=c.ops.find(x=>x.id===sel.op);const oth=o?c.ops.find(x=>x.spot===h.spot&&x!==o):null;const from=o?o.spot:null;if(o&&o.spot!==h.spot&&place(c,sel.op,h.spot))return{st:c,label:`${o.cs} at spot ${h.spot}${oth?` (swaps with ${oth.cs}, who goes to ${from===null?"the bench":"spot "+from})`:""}`}}
+  if(h.spot!==undefined&&sel&&sel.op!=null){const o=c.ops.find(x=>x.id===sel.op);const oth=o?c.ops.find(x=>x.spot===h.spot&&x!==o):null;const from=o?o.spot:null;if(o&&o.spot!==h.spot&&place(c,sel.op,h.spot))return{st:c,label:`${o.cs} at spot ${h.spot}${from!==null&&dugBase(s,o)>0?` (moving loses DUG IN ${dugBase(s,o)})`:""}${oth?` (swaps with ${oth.cs}, who goes to ${from===null?"the bench":"spot "+from})`:""}`}}
   if(h.spot!==undefined&&sel&&sel.w!=null){const o=c.ops.find(x=>x.spot===h.spot);if(o&&equip(c,sel.w,o.id))return{st:c,label:`${wName(wById(c,sel.w))} to ${o.cs}`}}
   if(h.equip!==undefined&&sel&&sel.w!=null){const o=c.ops.find(x=>x.id===h.equip);if(o&&equip(c,sel.w,o.id))return{st:c,label:`${wName(wById(c,sel.w))} to ${o.cs}${o.spot===null?" (on the bench: place it to count)":""}`}}
   if(h.talent){const o=c.ops.find(x=>x.id===h.talent.oid);const e=o&&o.offers[0]&&o.offers[0][h.talent.i];if(e&&pickTalent(c,o.id,h.talent.i))return{st:c,label:`${o.cs} learns ${TALENTS[e.k].n}${e.tr?" ("+tn(e.tr)+")":""}`}}
-  if(h.node!==undefined&&UI.tool==="wall"&&toggleWall(c,h.node))return{st:c,label:`${c.walls.some(w=>w.node===h.node)?"barricade at":"remove the barricade at"} ${h.node}`};
+  if(h.node!==undefined&&sel&&sel.d!=null){const dv=c.dinv.find(x=>x.id===sel.d)||c.dev.find(x=>x.id===sel.d);if(dv&&placeDev(c,sel.d,h.node))return{st:c,label:`${DEV[dv.k].n} on node ${h.node}`}}
   if(h.node!==undefined&&UI.tool==="clay"&&setClay(c,h.node))return{st:c,label:`claymore at ${h.node}`};
   return{st:s,label:null}}
 function reachOf(s,o){const c=opCalc(s,o);let r=0;for(const x of c.list)if(x.shots||x.jam)r=Math.max(r,x.rng);return r}
 function unitShape(k,x,y,r,fill,dash,hp){const st=`fill="${fill}" stroke="#05080c" stroke-width="1.5"${dash?` stroke-dasharray="2 2" fill-opacity=".35" stroke="${fill}"`:""}`;let sh;
   if(k==="H")sh=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="2" ${st}/>`;else if(k==="B")sh=`<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" ${st}/>`;
+  else if(k==="S")sh=`<path d="M${x} ${y-r-1}L${x+r+1} ${y+r}L${x-r-1} ${y+r}Z" ${st}/>`;else if(k==="W")sh=`<path d="M${x-r} ${y-r/2}L${x} ${y-r-1}L${x+r} ${y-r/2}L${x+r} ${y+r/2}L${x} ${y+r+1}L${x-r} ${y+r/2}Z" ${st}/>`;else if(k==="M")sh=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="5" ${st}/><circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="${fill}" stroke-width="1" stroke-dasharray="2 2"/>`;
   else if(k==="R")sh=`<path d="M${x-r} ${y-r+1}L${x+r} ${y-r+1}L${x+r} ${y+2}L${x} ${y+r+2}L${x-r} ${y+2}Z" ${st}/>`;
   else if(k==="D")sh=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/><circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="${fill}" stroke-width="1" opacity=".7"/>`;else sh=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
   return sh+(hp!==null?`<text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="${hp>9?9:10}" font-weight="700" fill="${dash?"#d9e2ec":"#05080c"}">${hp}</text>`:"")}
@@ -1087,18 +1220,23 @@ function renderMap(P,fc){const A=UI.anim;const s=A?A.pre:P.st;const real=A?A.pre
   {const [x,y]=nxy(L);const c=A?real.core-A.ev.breaches.filter(b=>b.tick<=tk).reduce((a,b)=>a+b.dmg,0):real.core;o+=`<rect x="${x-20}" y="${y-22}" width="40" height="44" rx="4" fill="#102a26" stroke="#36d6c3" stroke-width="2"/><text x="${x}" y="${y-2}" text-anchor="middle" font-size="9" fill="#36d6c3" font-family="Oxanium,sans-serif">CORE</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="14" font-weight="700" fill="${c<=s.lv.CORE/3?"#ff5d6c":"#d9e2ec"}" font-family="Oxanium,sans-serif">${c}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="10" fill="#36d6c3" font-family="Oxanium,sans-serif">SAFEHOUSE</text>`}
   // spots and paired operators
   const T=teamOf(s,fielded(s));
+  for(const l of linksOf(s)){const [x1,y1]=sxy(l.a.spot),[x2,y2]=sxy(l.b.spot);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffe066" stroke-width="4" stroke-opacity=".75"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+(y1===y2?-8:4)}" text-anchor="middle" font-size="9" font-weight="700" fill="#ffe066" stroke="#05080c" stroke-width="3" paint-order="stroke" font-family="Oxanium,sans-serif" pointer-events="none">LINK ${esc(l.fx.id)}</text>`}
   for(let n=1;n<L;n++){const [sx,sy]=sxy(n),[nx,ny]=nxy(n);const op=s.ops.find(x=>x.spot===n);const tur=s.turrets.includes(n);const legal=plan&&spotFree(s,n,selOp)&&!tur;const legalAny=plan&&spotFree(s,n,null);
     o+=`<line x1="${sx}" y1="${sy}" x2="${nx}" y2="${ny}" stroke="${legal||op?"#2f4a52":"#241c2c"}" stroke-width="1.5"/>`;
     if(tur){o+=`<rect x="${sx-11}" y="${sy-11}" width="22" height="22" rx="3" fill="#2b2a12" stroke="#ffe066" stroke-width="1.5"/><text x="${sx}" y="${sy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe066" font-family="Oxanium,sans-serif">T</text>`;continue}
     if(op){const selc=selOp&&op.id===selOp.id;const ws=heldW(s,op).slice(0,slots(s,op));const syn=ws.some(w=>synOf(s,op,w.k).length);const up=n%2===0||n===7||n===8||n===15||n===16;
       o+=`<g data-spot="${n}" style="cursor:pointer">${syn?`<circle cx="${sx}" cy="${sy}" r="19" fill="none" stroke="#ffe066" stroke-width="2" stroke-dasharray="4 2"/>`:""}<circle cx="${sx}" cy="${sy}" r="15" fill="#0f2b28" stroke="${selc?"#ffe066":"#36d6c3"}" stroke-width="${selc?3:2}"/><text x="${sx}" y="${sy+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#36d6c3" font-family="Oxanium,sans-serif">${esc(op.cs.slice(0,2).toUpperCase())}</text>`;
-      const wt=ws.length?ws.map(w=>WPN[w.k].ab+(w.st>1?"★"+w.st:"")).join("+"):"no gun";o+=`<text x="${sx}" y="${sy+27}" text-anchor="middle" font-size="9" font-weight="700" fill="${syn?"#ffe066":"#9fb0c3"}" font-family="Oxanium,sans-serif">${esc(wt)} L${op.lv}</text></g>`;continue}
+      const wt=ws.length?ws.map(w=>WPN[w.k].ab+(w.st>1?"★"+w.st:"")).join("+"):"no gun";o+=`<text x="${sx}" y="${sy+27}" text-anchor="middle" font-size="9" font-weight="700" fill="${syn?"#ffe066":"#9fb0c3"}" font-family="Oxanium,sans-serif">${esc(wt)} L${op.lv}</text>${(()=>{const dg=opCalc(s,op,fielded(s),T).dug;return dg?`<text x="${sx+18}" y="${sy-9}" font-size="10" font-weight="700" fill="#7ee787" font-family="Oxanium,sans-serif">DUG ${dg}</text>`:""})()}</g>`;continue}
     if(legal){const hov=UI.hover&&UI.hover.spot===n&&selOp;const ghostOnly=!legalAny;o+=`<circle data-spot="${n}" cx="${sx}" cy="${sy}" r="11" fill="${hov?"#173a36":"#0b1117"}" stroke="${ghostOnly?"#c792ea":"#36d6c3"}" stroke-opacity="${selOp?.9:.45}" stroke-width="1.5" stroke-dasharray="3 2" style="cursor:pointer"/>`}
     else o+=`<circle cx="${sx}" cy="${sy}" r="4" fill="#241c2c"/>`}
   const wl=A?(A.ev.frames[A.i]||{walls:[]}).walls.map(w=>({node:w.node,hp:w.hp,hp0:(A.ev.walls.find(x=>x.node===w.node)||{}).hp0})):fc?fc.walls:[];
   for(const w of wl){const [x,y]=nxy(w.node);const [dx,dy]=dirAt(w.node-0.5);const px=-dy,py=dx;const broke=w.hp<=0;
     o+=`<line x1="${x-dx*11+px*14}" y1="${y-dy*11+py*14}" x2="${x-dx*11-px*14}" y2="${y-dy*11-py*14}" stroke="#ff9f43" stroke-width="6" stroke-opacity="${broke?.3:1}" stroke-dasharray="${broke?"3 3":""}"/>`;
     const vert=Math.abs(dy)>0.5;o+=`<text x="${vert?x+30:x-dx*11}" y="${vert?y-dy*11+4:y-20}" text-anchor="middle" font-size="10" font-weight="700" fill="#ff9f43">${A?w.hp:w.hp0+(w.hp<w.hp0?"→"+w.hp:"")}</text>`}
+  {const sd=A?A.pre.dev:s.dev;const dsel=UI.sel&&UI.sel.d!=null?UI.sel.d:null;
+   if(plan&&!A&&dsel!=null)for(let n=1;n<L;n++)if(whyDev(s,dsel,n)===null){const [x,y]=nxy(n);o+=`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#36d6c3" stroke-width="1.5" stroke-dasharray="3 2" pointer-events="none"/>`}
+   for(const d of sd){const [x,y]=nxy(d.node);const sel=dsel===d.id;o+=`<g data-dev="${d.id}"><rect x="${x-19}" y="${y+10}" width="38" height="14" rx="3" fill="#0f161f" stroke="${sel?"#ffe066":DEV[d.k].col}" stroke-width="${sel?2.5:1.5}"/><text x="${x}" y="${y+20.5}" text-anchor="middle" font-size="9" font-weight="700" fill="${DEV[d.k].col}" font-family="Oxanium,sans-serif" pointer-events="none">${DEV[d.k].ab} ${d.hp}</text></g>`}
+  }
   const clayN=A?null:s.clay;if(clayN!==null&&clayN!==undefined){const [x,y]=nxy(clayN);o+=`<path d="M${x} ${y-8}L${x+8} ${y}L${x} ${y+8}L${x-8} ${y}Z" fill="none" stroke="#ffe066" stroke-width="2"/>`}
   o+=flag(fr,"FRONT "+fr,"#c792ea",true);
   if(fc&&!A){if(fc.to>fr)o+=flag(fc.to,"WILL REACH "+fc.to,"#ffe066",false);
@@ -1150,6 +1288,7 @@ function opCard(s,o,mode){const d=document.createElement("div");const sel=UI.sel
   if(syn.length&&mode!=="crew")h+=`<div class="chips">${syn.map(id=>`<span class="chip sy" title="${esc(SYN.find(y=>y.id===id).tx)}">${id}</span>`).join("")}</div>`;
   if(mode==="crew"){const pw=powerOf(s,o);h+=`<div class="num"><b>POWER</b> ≈ ${pw.dmgS} damage/tick vs ${DOCTRINES[s.doctrine].n} (avg armor ${pw.armS}) · reach ${pw.reach} · ${pw.shots} shot${pw.shots===1?"":"s"}${pw.jam?` · jams ${pw.jam}`:""}</div>`;
     if(syn.length)h+=syn.map(id=>`<div class="d"><b class="gold">${id}</b>: ${esc(SYN.find(y=>y.id===id).tx)}</div>`).join("")}
+  if(mode==="crew"&&o.spot!==null){h+=`<div class="num"><b style="color:#7ee787">DUG IN ${c.dug}/${s.lv.dugMax}</b> ${c.dug?`(+${c.dug*s.lv.dugDmg}% damage, ${c.armor} armor against suppression)`:"(stand still on this spot to build it: +"+s.lv.dugDmg+"% damage and +"+s.lv.dugArmor+" armor a round)"}${dugBase(s,o)>0?` <span class="d">Moving loses DUG IN ${dugBase(s,o)}.</span>`:""}${c.LK.names.length?`<br><b style="color:var(--gold)">LINKED</b> ${esc(c.LK.names.join(", "))}`:""}</div>`}
   if(mode==="crew")h+=`<div class="num">${c.list.map(x=>`<div>${esc(x.nm)}: ${esc(wTx(x))}</div>`).join("")}${c.why.length?`<div class="d">reach +${c.rb}: ${esc(c.why.join(", "))}</div>`:""}</div><div class="d">${o.spot!==null?"spot "+o.spot:`bench (not placed${o.last!=null?`; was spot ${o.last}`:""})`}${hasT(s,o,"GHOST")?" · may stand in the no-go zone":""}</div>`;
   else h+=`<div class="d">${esc(clsTk(o))}</div>`;
   if(mode==="recruit"&&(o.starters||[]).length)h+=`<div class="d">Starter weapon: ${o.starters.map(k=>WPN[k].n).join(", ")}</div>`;
@@ -1183,6 +1322,8 @@ function renderSide(P,fc,lite){const s=UI.s;const r=s.result;const plan=s.phase=
     const pr=Object.entries(fc.procs);if(pr.length||cr||fc.lvUp.length)f+=`<div>${pr.length?`<span class="s">Synergies fire: ${pr.map(([k,v])=>`${k} ×${v}`).join(", ")}.</span> `:""}${cr?`<span class="g">+${cr}c from kills (${fc.cred.map(c=>c.cs+" "+c.c).join(", ")}).</span> `:""}${fc.lvUp.length?`<span class="s">Level up: ${fc.lvUp.map(x=>x.cs+" → Lv "+x.lv).join(", ")}.</span>`:""}</div>`;
     const rs=fc.units.map(u=>({u,r:reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);
     f+=`<ul>${rs.slice(0,12).map(x=>`<li class="${x.r.cls}">${esc(x.r.tx)}</li>`).join("")}${rs.length>12?`<li class="d">+${rs.length-12} more (killed or behind)</li>`:""}</ul>`;
+    {const ex=[];for(const t of fc.dlog)ex.push(`<li class="d">DEVICE ${esc(t)}</li>`);for(const q of fc.sup)ex.push(`<li class="n">${esc(q.cs)} suppressed: ${q.lost} shot${q.lost===1?"":"s"} lost</li>`);if(fc.snipes.length)ex.push(`<li class="n">Corp fire: ${esc(fc.snipes.slice(0,6).map(x=>`t${x.t} ${x.u} → ${x.at}`).join("; "))}${fc.snipes.length>6?" …":""}</li>`);
+     if(fc.links.length)ex.push(`<li class="s">LINKS: ${esc(fc.links.map(l=>`${l.a} ~ ${l.b} ${l.id}`).join("; "))}</li>`);const dg=fc.dug.filter(x=>x.steps>0);if(dg.length)ex.push(`<li class="g">DUG IN: ${esc(dg.map(x=>`${x.cs} ${x.steps}`).join(", "))}</li>`);if(ex.length)f+=`<ul>${ex.join("")}</ul>`}
     if(s.round>=s.lv.ROUNDS)f+=`<div class="s">Last round: hold it and you win.</div>`}
   else if(!FCX&&plan&&!r&&!UI.anim){f=P.label?`<div class="s">PREVIEW: ${esc(P.label)} (click to do it)</div>`:`<div class="d">Exact forecast is off (dev toggle above): the numbers are hidden. Press START ROUND to see what happens.</div>`}
   $("fc").innerHTML=f;
@@ -1191,7 +1332,8 @@ function renderSide(P,fc,lite){const s=UI.s;const r=s.result;const plan=s.phase=
   else if(pending(s).length)h=`${pending(s).map(o=>o.cs).join(", ")} levelled up: pick a talent first.`;
   else if(s.moveNote&&s.moveNote.length)h=`AUTO-MOVE: ${s.moveNote.join("; ")}. ${lastStand(s)?"LAST STAND: the no-go zone is waived. ":""}`;
   else if(lastStand(s))h="LAST STAND: the no-go zone is waived (any free spot or node past the front).";
-  else if(UI.tool==="wall")h=`Click a track node ahead of the no-go zone to drop a barricade (${s.fwLeft} left); click one to lift it.`;else if(UI.tool==="clay")h="Click a track node for the claymore (one per round).";
+  else if(sel&&sel.d!=null){const dv=s.dinv.find(x=>x.id===sel.d)||s.dev.find(x=>x.id===sel.d);h=dv?`${DEV[dv.k].n} picked up: click a track node (${wallMin(s)}-${L-1}) to put it there${s.dev.includes(dv)?" (Backspace = back to the inventory)":""}. ${DEV[dv.k].tx(s.lv)}`:""}
+  else if(UI.tool==="clay")h="Click a track node for the claymore (one per round).";
   else if(sel&&sel.w!=null){const w=wById(s,sel.w);h=w?`${wName(w)} picked up: click an operator (card or map) to equip it; gold = a synergy.${w.hold!==null?" Backspace = to the inventory.":""} S sells it.`:""}
   else if(sel&&sel.op!=null){const o=s.ops.find(x=>x.id===sel.op);h=o?`${o.cs} selected: hover a spot to preview, click to place${o.spot!==null?" (Backspace = bench)":""}.`:""}
   else if(!s.wpns.length)h="Buy weapons from the shop (keys 1-5). Gold text on a weapon = it makes a synergy with one of your operators.";
@@ -1222,7 +1364,13 @@ function renderSide(P,fc,lite){const s=UI.s;const r=s.result;const plan=s.phase=
     d.innerHTML=`<span class="nm">${esc(WPN[w.k].n)}${w.st>1?` <span class="star">${"★".repeat(w.st)}</span>`:""} <span class="cost">${w.own?"starter":"sells "+sellValue(s,w)+"c"}</span></span><span>${tagChips(WPN[w.k].tags)}</span><span class="tx">${esc(wBaseTx(s,w.k,w.st))}</span>${w.own?`<span class="tx gold">starter of ${esc((s.ops.find(o=>o.id===w.own)||{cs:"?"}).cs)}: never sold; it counts toward a MERGE and stays (back to ★1 next raid)`+"</span>":""}<span class="row eqrow">${eq}${w.own?"":`<button class="sellb" data-sell="${w.id}"${UI.anim?" disabled":""}>Sell ${sellValue(s,w)}c</button>`}</span>`;hoverW(d,s,w.k,w.id,`${wName(w)}: what it changes for each operator`);ar.append(d)}
   if(!armory(s).length)ar.innerHTML=`<span class="note">empty: bought weapons wait here until you equip them. Cleared at the end of the raid${H.carry()?" (the Quartermaster keeps what you end with)":""}.</span>`;
   const tb=$("tools");tb.innerHTML="";const tool=(k,label,on)=>{if(!on)return;const b=document.createElement("button");b.className="tool"+(UI.tool===k?" sel":"");b.textContent=label;b.disabled=!!UI.anim||!!r||!plan;b.onclick=()=>{UI.sel=null;UI.tool=UI.tool===k?null:k;render()};tb.append(b)};
-  tool("wall",`Barricade (B): ${s.fwLeft} of ${s.assets.FIREWALL} left`,s.assets.FIREWALL>0);tool("clay",`Claymore (C)${s.clay!==null?": at "+s.clay:""}`,!!s.kit.claymore);
+  tool("clay",`Claymore (C)${s.clay!==null?": at "+s.clay:""}`,!!s.kit.claymore);
+  {const dsh=$("dshop");dsh.innerHTML="";$("dshopRow").hidden=!plan||!!r;s.dshop.forEach((k,i)=>{const b=document.createElement("button");if(!k){b.className="card empty";b.innerHTML=`<span class="tx">sold</span>`;b.disabled=true;dsh.append(b);return}
+     b.className="card";b.innerHTML=`<span class="nm">${DEV[k].n} <span class="cost">${devCost(s.lv,k)}c</span></span><span class="tx" style="color:${DEV[k].col}">${DEV[k].job}</span><span class="tx">${esc(DEV[k].tx(s.lv))}</span>`;b.disabled=!canBuyDev(s,i)||!!UI.anim;b.title=b.disabled&&!UI.anim?`Not enough credits: ${devCost(s.lv,k)}c, you have ${s.credits}c`:"";b.onclick=()=>act(`dbuy:${i}`);dsh.append(b)});
+   const dv=$("devs");dv.innerHTML="";$("devRow").hidden=!plan||!!r;
+   for(const d of [...s.dinv,...s.dev]){const placed=s.dev.includes(d);const b=document.createElement("button");const sl=UI.sel&&UI.sel.d===d.id;b.className="card invc"+(sl?" sel":"");
+     b.innerHTML=`<span class="nm">#${d.id} ${DEV[d.k].n} <span class="cost">${placed?`on node ${d.node}, ${d.hp} hp`:d.hp!=null?d.hp+" hp":"in the inventory"}</span></span><span class="tx" style="color:${DEV[d.k].col}">${DEV[d.k].job}${d.src&&d.src!=="bought"?" · "+esc(d.src):""}</span><span class="tx">${esc(DEV[d.k].tx(s.lv))}</span>`;b.disabled=!!UI.anim;b.onclick=()=>{UI.tool=null;UI.sel=UI.sel&&UI.sel.d===d.id?null:{d:d.id};render()};dv.append(b)}
+   if(!s.dinv.length&&!s.dev.length)dv.innerHTML=`<span class="note">no devices: the shop sells some, and every operator class brings one signature device for free.</span>`}
   $("endBtn").disabled=!!r||(!UI.anim&&!canStart(s));$("endBtn").textContent=UI.anim?"SKIP (Space)":`START ROUND ${s.round} (Space)`;$("undo").disabled=!H.canUndo()||!!UI.anim;$("sell").disabled=!(sel&&sel.w!=null)||!!UI.anim||!!r;
   // synergy panel
   const F=fielded(s);let sy=`<table class="hist"><tr><th>Synergy</th><th>Trait × tag</th><th>Effect</th><th>Your crew</th></tr>`;
@@ -1241,9 +1389,9 @@ function render(lite){const P=previewState();const fc=UI.s.result||UI.anim||!FCX
 /* ---------- static panels ---------- */
 function fillStatic(){
   const lv=UI.s.lv;
-  const tx=t=>t.replace(/CLAYD/g,lv.CLAYD).replace(/TURD/g,lv.TURD).replace(/FWHP/g,lv.FWHP);
+  const tx=t=>t.replace(/CLAYD/g,lv.CLAYD).replace(/TURD/g,lv.TURD).replace(/FWHP/g,lv.FWHP).replace(/devBarHp/g,lv.devBarHp);
   $("rules").innerHTML=`<b>Crew:</b> your campaign operatives (class = their Takeover cards; 1-2 traits rolled when you recruited them), nobody else: a short-handed crew fights short-handed. Each starts every raid with its <b>starter weapon</b> (chosen when it was recruited; never sold; it counts toward a MERGE, stays on its operator and is back at 1 star next raid). Operators never get hurt, upgraded or downgraded by the raid; levels, talents and their spot stay with them for the whole campaign. A round-${lv.AUCTION} offer sells one rare weapon (${lv.RARE_COST}c).<br>
-  <b>Round:</b> DRAFT (buy weapons into the <b>inventory</b>, sell, reroll; ${mergeN({kit:{}})} copies of one weapon at one star can be merged into the next star, ★1 → ★2 → ★3, which multiplies its damage, jams, barricade hp and blast: <b>you press MERGE</b>, then equip) and SET UP (equip a weapon with the buttons under it; click an operator, then a spot; FIREWALL barricades, a claymore). Placement is kept from round to round and raid to raid. An operator holds 1 weapon (TWO-GUN or SECOND HOLSTER: more); unarmed, it fires a 1-damage sidearm. The inventory holds ${lv.ARMORY} weapons and clears when the raid ends (PACK RAT and the Quartermaster keep some). Then the ROUND plays ${lv.TICKS} ticks. The corp enters the track ${lv.ENTRY} units a tick (survivors first), so a big wave arrives as a column; units still queued at the end of a round come in next round. Each tick: (1) every weapon acts, in spot order, then the turrets: a shooter hits the most advanced unit in reach that it can hurt (Long Rifle and COOL HAND's first shot: the toughest); a splash weapon hits every unit on that node; a jammer jams the fastest units in reach (they skip this tick's move); (2) the corp moves, lead unit first: 1 node a tick, Bikes 2. A ground unit cannot step onto a barricade; it pushes instead, and each tick a barricade loses the sum of the smashes of the units at it (Trooper 1, Bike 1, Riot 2, Heavy 3). Drones fly over. A unit past node ${L-1} hits the core for its breach and is gone.<br>
+  <b>Round:</b> DRAFT (buy weapons into the <b>inventory</b>, sell, reroll; ${mergeN({kit:{}})} copies of one weapon at one star can be merged into the next star, ★1 → ★2 → ★3, which multiplies its damage, jams, barricade hp and blast: <b>you press MERGE</b>, then equip) and SET UP (equip a weapon with the buttons under it; click an operator, then a spot; devices, a claymore). Placement is kept from round to round and raid to raid. An operator holds 1 weapon (TWO-GUN or SECOND HOLSTER: more); unarmed, it fires a 1-damage sidearm. The inventory holds ${lv.ARMORY} weapons and clears when the raid ends (PACK RAT and the Quartermaster keep some). <b>Devices</b> (breadth pass 1): the barricades are gone as a free action. A device is bought in the DEVICE SHOP, or given: every operator brings its class's signature device (SAPPER MINE, HACKER DECOY, GUNNER BEACON, FIXER BARRICADE) and each FIREWALL asset is a BARRICADE. Place one on a track node (one per node, ahead of the no-go zone); it stays, with its hp, until it is destroyed, the front passes it or the raid ends. <b>DUG IN</b>: an operator that stays on its spot gains a step each round (up to ${lv.dugMax}): +${lv.dugDmg}% damage and +${lv.dugArmor} armor against suppression per step; moving loses it. <b>LINKS</b>: operators on spots within ${lv.linkReach} of each other are linked; the pair of classes sets the bonus (COVER FIRE, FOCUS FIRE, SHARED REACH, ENTRENCH, COVER, SECOND WIND). <b>Corp</b>: Snipers pin your front-most operator, Mortars pin it and everyone linked to it, Wreckers smash devices; a DECOY draws ranged fire. Then the ROUND plays ${lv.TICKS} ticks. The corp enters the track ${lv.ENTRY} units a tick (survivors first), so a big wave arrives as a column; units still queued at the end of a round come in next round. Each tick: (1) every weapon acts, in spot order, then the turrets: a shooter hits the most advanced unit in reach that it can hurt (Long Rifle and COOL HAND's first shot: the toughest); a splash weapon hits every unit on that node; a jammer jams the fastest units in reach (they skip this tick's move); (2) the corp moves, lead unit first: 1 node a tick, Bikes 2. A ground unit cannot step onto a barricade; it pushes instead, and each tick a barricade loses the sum of the smashes of the units at it (Trooper 1, Bike 1, Riot 2, Heavy 3). Drones fly over. A unit past node ${L-1} hits the core for its breach and is gone.<br>
   <b>Damage:</b> weapon damage × stars, + talents and flat traits (POINT MAN, BRAWLER, TANK BUSTER, SKEET), then × every multiplier that applies (COOL HAND, SILENT on an unhurt unit, BREACHER, BLACKOUT, DEMOLITION), then − armor (Heavy 1, Riot 2) unless the hit ignores armor.<br>
   <b>Synergies:</b> an operator trait × a tag on the weapon it holds (12, listed in the Synergies panel). They multiply, and two traits or two weapons can stack several on one operator.<br>
   <b>XP and talents:</b> each operator fielded in a round earns 1 XP plus 1 per kill (FAST LEARNER doubles it). Levels at ${lv.XP2} / ${lv.XP3} / ${lv.XP4} / ${lv.XP5} XP; each level offers 1 of 3 talents, kept for good, across every raid of the campaign. A pending talent is shown first, alone, and blocks START ROUND until it is picked.<br>
@@ -1251,8 +1399,11 @@ function fillStatic(){
   <b>Economy:</b> ${lv.START} credits in round 1, +${lv.INCOME} each later round, plus kill pay (SCAVENGER, BOUNTY, HEADHUNTER). Reroll ${lv.REROLL}. Selling refunds what the copies cost.<br>
   <b>End:</b> hold ${lv.ROUNDS} rounds with the core above 0, graded by ground kept: A 12+ (clean), B 6+ and C below (damaged${H.cOver()?"; C counts as overrun":""}). Core 0 = overrun.<br>
   <b>Forecast:</b> the box and the map run the exact round on a copy, so what it says is what happens: the gold WILL REACH flag, ✕ = kills, the core loss, synergy procs, kill pay, level-ups, and one reason per unit naming the operator + weapon (+ synergy) that hit it. Hover a spot or an operator card (with a weapon picked up) to preview; XP lines show who levels up.<br>
-  <b>Keys:</b> 1-5 buy · Q reroll · M merge · Tab cycle operators · W cycle inventory weapons · press an operator's button under a weapon to equip it (or drag it) · click an operator then a spot to place (or drag it) · Backspace bench the operator / unequip the weapon · S sell the picked-up weapon · B barricade · C claymore · Esc clear · Space start round / skip replay · Z undo · after the last round, Space continues to the aftermath.`;
+  <b>Keys:</b> 1-5 buy · Q reroll · M merge · Tab cycle operators · W cycle inventory weapons · press an operator's button under a weapon to equip it (or drag it) · click an operator then a spot to place (or drag it) · Backspace bench the operator / unequip the weapon · S sell the picked-up weapon · C claymore · click a device then a node · Esc clear · Space start round / skip replay · Z undo · after the last round, Space continues to the aftermath.`;
   let lg="";for(const [k,d] of Object.entries(UNITS))lg+=`<b style="color:${d.col}">${d.n}</b><span>hp ${LVDEF[d.hp]} (×${FIGHTS.medium.hp}% Medium, ×${FIGHTS.hard.hp}% Hard), speed ${d.spd}, breach ${d.br}. ${d.tx}</span>`;
+  for(const [k,d] of Object.entries(DEV))lg+=`<b style="color:${d.col}">${d.n}</b><span>Device, ${devCost(lv,k)}c, ${d.hp?lv[d.hp]:""} hp. ${esc(d.tx(lv))}</span>`;
+  lg+=`<b style="color:#7ee787">DUG IN</b><span>Stand still on a spot: +1 step a round (max ${lv.dugMax}), each +${lv.dugDmg}% damage and +${lv.dugArmor} armor against suppression. Moving loses it.</span>`;
+  for(const [k,d] of Object.entries(LINKFX))lg+=`<b style="color:var(--gold)">LINK ${d.id}</b><span>${k.replace("+"," + ")}: ${d.tx}.</span>`;
   lg+=`<b style="color:var(--gold)">T turret</b><span>A netrun TURRET: fixed gun, reach 2, ${lv.TURD} damage.</span><b style="color:var(--wall)">Barricade</b><span>Orange bar on a node: hp (→ hp after this round).</span>`;
   for(const [t,d] of Object.entries(TAGS))lg+=`<b><span class="tag t_${t}">${t}</span></b><span>${d}.</span>`;
   for(const [k,d] of Object.entries(WPN))lg+=`<b style="color:var(--us)">${d.n}</b><span>${d.cost}c ${d.tags.join(" ")}. ${d.tx} ★1: ${esc(wBaseTx({lv:LVDEF},k,1))}.</span>`;
@@ -1266,7 +1417,10 @@ function onSpot(n){const s=UI.s;if(UI.anim||s.result||s.phase!=="plan")return;co
   if(sel&&sel.w!=null){if(op&&act(`equip:${sel.w}:${op.id}`)){UI.sel=null;UI.hover=null;render()}return}
   if(sel&&sel.op!=null){if(op&&op.id===sel.op){UI.sel=null;render();return}if(act(`place:${sel.op}@${n}`)){UI.hover=null;UI.sel=null;render()}return}
   if(op)selOp(op.id)}
-function onNode(n){if(UI.anim||UI.s.result)return;if(UI.tool==="wall"){act(`wall:${n}`);UI.hover=null;render()}else if(UI.tool==="clay"){act(`clay:${n}`);UI.tool=null;UI.hover=null;render()}}
+function onNode(n){if(UI.anim||UI.s.result)return;
+  if(UI.sel&&UI.sel.d!=null){if(act(`dplace:${UI.sel.d}@${n}`)){UI.sel=null;UI.hover=null;render()}return}
+  if(UI.tool==="clay"){act(`clay:${n}`);UI.tool=null;UI.hover=null;render();return}
+  const d=devAt(UI.s,n);if(d&&UI.s.phase==="plan"){UI.tool=null;UI.sel={d:d.id};render()}}
 function onCard(e){const s=UI.s;if(UI.anim||s.result)return;const t=e.target;
   const un=t.closest("[data-unequip]");if(un){e.stopPropagation();act(`unequip:${un.dataset.unequip}`);return}
   const eqb=t.closest("[data-eq]");if(eqb){e.stopPropagation();const q=eqb.dataset.eq.split(":");UI.hover=null;act(`equip:${q[0]}:${q[1]}`);return}
@@ -1281,8 +1435,8 @@ function bind(){const m=$("map");
   const at=e=>{const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.getScreenCTM().inverse());let sp=null,sd=19*19,nd=null,ndd=13*13;
     for(let n=1;n<L;n++){const [x,y]=sxy(n);const d=(x-p.x)**2+(y-p.y)**2;if(d<sd){sd=d;sp=n}}for(let n=0;n<L;n++){const [x,y]=nxy(n);const d=(x-p.x)**2+(y-p.y)**2;if(d<ndd){ndd=d;nd=n}}
     const s=UI.s;if(sp!==null&&!s.ops.some(o=>o.spot===sp)&&!spotFree(s,sp,UI.sel&&UI.sel.op!=null?s.ops.find(o=>o.id===UI.sel.op):null))sp=null;return{sp,nd}};
-  m.addEventListener("mousedown",e=>{if(e.button!==0)return;const {sp,nd}=at(e);if(sp!==null){onSpot(sp);return}if(nd!==null&&UI.tool){onNode(nd);return}if(UI.sel||UI.tool){UI.sel=null;UI.tool=null;render()}});
-  m.addEventListener("mousemove",e=>{const {sp,nd}=at(e);let h=null;if(sp!==null&&UI.sel)h={spot:sp};else if(nd!==null&&UI.tool)h={node:nd};m.style.cursor=sp!==null||(nd!==null&&UI.tool)?"pointer":"default";setHover(h)});
+  m.addEventListener("mousedown",e=>{if(e.button!==0)return;const {sp,nd}=at(e);if(sp!==null){onSpot(sp);return}if(nd!==null&&(UI.tool||(UI.sel&&UI.sel.d!=null)||devAt(UI.s,nd))){onNode(nd);return}if(UI.sel||UI.tool){UI.sel=null;UI.tool=null;render()}});
+  m.addEventListener("mousemove",e=>{const {sp,nd}=at(e);let h=null;if(sp!==null&&UI.sel)h={spot:sp};else if(nd!==null&&(UI.tool||(UI.sel&&UI.sel.d!=null)))h={node:nd};m.style.cursor=sp!==null||(nd!==null&&(UI.tool||devAt(UI.s,nd)||(UI.sel&&UI.sel.d!=null)))?"pointer":"default";setHover(h)});
   m.addEventListener("mouseleave",()=>setHover(null));
   for(const id of ["crew","armory","talent"]){const el=$(id);el.addEventListener("click",onCard);
     el.addEventListener("mouseover",e=>{const tl=e.target.closest("[data-tal]"),card=e.target.closest("#a_crew [data-oid]");let h=null;if(tl&&card)h={talent:{oid:+card.dataset.oid,i:+tl.dataset.tal}};else if(card&&UI.sel&&UI.sel.w!=null)h={equip:+card.dataset.oid};setHover(h)});
@@ -1308,10 +1462,10 @@ function key(e,k){const s=UI.s;if(!s)return false;
   if(k==="tab"){e.preventDefault();if(!s.ops.length)return true;const ids=[...fielded(s).sort((a,b)=>a.spot-b.spot),...benched(s)].map(o=>o.id);const i=UI.sel&&UI.sel.op!=null?ids.indexOf(UI.sel.op):-1;UI.sel={op:ids[(i+1)%ids.length]};UI.tool=null;render();return true}
   if(k==="w"){const ids=armory(s).map(w=>w.id);if(!ids.length)return true;const i=UI.sel&&UI.sel.w!=null?ids.indexOf(UI.sel.w):-1;UI.sel={w:ids[(i+1)%ids.length]};UI.tool=null;render();return true}
   if(k==="escape"){UI.sel=null;UI.tool=null;UI.hover=null;render();return true}
-  if(k==="backspace"||k==="delete"){const sel=UI.sel;if(sel){e.preventDefault();if(sel.op!=null)act(`bench:${sel.op}`);else act(`unequip:${sel.w}`)}return true}
+  if(k==="backspace"||k==="delete"){const sel=UI.sel;if(sel){e.preventDefault();if(sel.op!=null)act(`bench:${sel.op}`);else if(sel.d!=null)act(`dpick:${sel.d}`);else act(`unequip:${sel.w}`)}return true}
   if(k==="m"){const g=mergeGroups(s)[0];if(g)act(`merge:${g.k}:${g.st}`);return true}
   if(k==="s"){const sel=UI.sel;if(sel&&sel.w!=null&&act(`sell:${sel.w}`)){UI.sel=null;render()}return true}
-  if(k==="b"&&s.assets.FIREWALL>0){UI.sel=null;UI.tool=UI.tool==="wall"?null:"wall";render();return true}
+
   if(k==="c"&&s.kit.claymore){UI.sel=null;UI.tool=UI.tool==="clay"?null:"clay";render();return true}
   return false}
 function mount(el,s,hooks){if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}H=hooks;UI.s=s;UI.sel=null;UI.tool=null;UI.hover=null;UI.lastEv=null;el.innerHTML=SKEL();{const cb=$("fcx");cb.checked=FCX;cb.onchange=()=>{FCX=cb.checked;try{localStorage.setItem("rc_cma_exactfc",FCX?"1":"0")}catch(e){}render()}}bind();render()}
@@ -1344,6 +1498,8 @@ function SKEL(){const lv=UI.s.lv;return`<div class="amr">
     <div class="crew" id="a_recruit" hidden></div>
     <div class="row" id="a_auction"></div>
     <div class="row" id="a_shopRow"><span class="lab">SHOP</span><div class="row" id="a_shop"></div><div class="row"><button id="a_reroll">Reroll (Q)</button><span class="note" id="a_shopNote"></span></div></div>
+    <div class="row" id="a_dshopRow"><span class="lab">DEVICE SHOP</span><div class="row" id="a_dshop"></div><span class="note">${lv.shopDevices} slots; credits are shared with the weapon shop</span></div>
+    <div id="a_devRow"><div class="row"><span class="lab">DEVICES</span><span class="note">click one, then a track node (it shows what it does in the forecast). Kept, with their hp, until destroyed or overrun; cleared when the raid ends. Backspace picks a placed one up.</span></div><div class="row" id="a_devs"></div></div>
     <div id="a_crewRow"><div class="row"><span class="lab">CREW</span><span class="note" id="a_crewNote"></span></div><div class="crew" id="a_crew"></div></div>
     <div id="a_armRow"><div class="row"><span class="lab">INVENTORY</span><span class="note">bought weapons wait here. Merge (a button), then equip with the buttons under a weapon. Cleared when the raid ends.</span></div><div class="row" id="a_merges"></div><div class="row" id="a_armory"></div></div>
     <div class="row" id="a_tools"></div>
@@ -1356,6 +1512,7 @@ function SKEL(){const lv=UI.s.lv;return`<div class="amr">
 </div></div>`}
 return{newState,resolveRound,forecast,buy,reroll,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyRare,canBuy,canPlace,whyPlace,canEquip,canSell,wDiffLines,mergeHints,canWall,canClay,lastStand,wallMin,lsMin,headline,canStart,canReroll,canBuyRare,
   wTx,opCalc,synOf,merge,mergePlan,mergeGroups,canMerge,doctrineLine,WK,nextXp,reasonOf,rollOp,rollOffer,heldW,slots,fielded,benched,armory,pending,spotFree,wouldMerge,starterAt,costOf,sellValue,mergeN,maxOps,teamOf,unitHp,tn,stars,
+  LVN,DEV,DEVK,SIGDEV,LINKFX,linkFx,linksOf,dugBase,devAt,whyDev,placeDev,pickDev,canBuyDev,buyDev,devCost,devHp0,
   WPN,TRAITS,TALENTS,SYN,CLS,UNITS,FIGHTS,DOCTRINES,DOK,LVDEF,ASSETS,KIT,TAGS,L,clone,BOT:AMR_BOT,roundLog,ui:{mount,show,animate,key,render,get busy(){return !!UI.anim}}}})();
 /* ===================== CMA: the campaign, variant B (pure; seeded mulberry32 only; every player input is a move id) =====================
    Identical to campaign.html (CMP) except the raid: Autobattle Rounds (AM, copied from raid_auto_rounds.html) replaces the Roadblock Maze.
@@ -1364,7 +1521,7 @@ const CL0={hqStart:20,hqDamB:3,hqDamC:6,hqDamOverrun:10,hqMulEasy:1,hqMulMedium:
   creditsStart:0,creditsPerSeg:2,creditsClean:6,creditsSkip:8,netRestoreHeat:2,recruitCost:10,recruitFreeShort:1,bossHpBase:0,bossShortHp:3,
   heatQuiet:0,quietTurns:4,heatLoud:1,loudTurns:7,heatLong:2,heatLost:2,heatElite:1,patrolHeat:1,lieLowHeat:2,
   ventClean:2,ventDamaged:1,ventOverrun:0,hqHeatHp:1,
-  segPerAsset:1,energyWarn:3,raidRounds:4,tierD1:"easy",tierD2:"medium",tierD3:"hard",tierHQ:"hard",heatDown:1,heatUp:4,doctrineFrom:"medium",cOverrun:0,starterWeapons:1,starterMaxCost:3,crewPlaces:3,relicOffer:2,distHpPct:100,raidCreditsKeep:1,recruitAfterOverrun:1};
+  segPerAsset:1,energyWarn:3,raidRounds:4,tierD1:"easy",tierD2:"medium",tierD3:"hard",tierHQ:"hard",heatDown:1,heatUp:4,doctrineFrom:"medium",cOverrun:0,starterBreadth:1,starterWeapons:1,starterMaxCost:3,crewPlaces:3,relicOffer:2,distHpPct:100,raidCreditsKeep:1,recruitAfterOverrun:1};
 const CLNAME={hqStart:"HQ integrity at the start (the one campaign life bar; 0 = lost)",hqDamB:"Raid grade B: HQ damage (before the tier multiplier)",hqDamC:"Raid grade C: HQ damage",hqDamOverrun:"Raid overrun (core 0): HQ damage",hqMulEasy:"HQ damage multiplier, Easy raid",hqMulMedium:"HQ damage multiplier, Medium raid (rounded up)",hqMulHard:"HQ damage multiplier, Hard raid (rounded up)",hqRepair:"HQ regained by a clean raid (0 = nothing heals it; for a later relic)",
   creditsStart:"Campaign credits at the start",creditsPerSeg:"Credits per held segment over the asset cap (won fight)",creditsClean:"Credits for a clean raid",creditsSkip:"Credits for skipping a recruit",netRestoreHeat:"Safety net: Heat paid at a safehouse to restore a used net (only when Heat + this is at most 5)",recruitCost:"Recruit cost in credits",recruitFreeShort:"Recruit is free while the crew is below the crew places (0 = off, 1 = on)",bossHpBase:"BLOCK SERVER: extra integrity on every segment (on top of Heat)",bossShortHp:"BLOCK SERVER: extra integrity per empty crew place (a short-handed cell faces a harder boss)",
   heatQuiet:"Heat: a quiet fight",quietTurns:"Quiet: the fight is over by turn",heatLoud:"Heat: a loud fight",loudTurns:"Loud: over by turn (later = long)",heatLong:"Heat: a long fight",heatLost:"Heat: a lost fight",
@@ -1372,14 +1529,14 @@ const CLNAME={hqStart:"HQ integrity at the start (the one campaign life bar; 0 =
   ventClean:"Raid clean: Heat lost",ventDamaged:"Raid damaged: Heat lost",ventOverrun:"Raid overrun: Heat lost",
   hqHeatHp:"Corp HQ: boss integrity per Heat",segPerAsset:"Held segments per asset unit (1 = one each)",energyWarn:"Log energy overflow from this much unspent with an empty hand",
   raidRounds:"Raid: rounds (the first N waves)",tierD1:"Raid tier, district 1 (easy / medium / hard)",tierD2:"Raid tier, district 2",tierD3:"Raid tier, district 3",tierHQ:"Raid tier, Corp HQ",heatDown:"Raid: Heat at or below this lowers the tier one step",heatUp:"Raid: Heat at or above this raises the tier one step",doctrineFrom:"Raid: a corp doctrine (not Standard) from this tier",cOverrun:"Raid: grade C counts as overrun (0/1)",
-  starterWeapons:"Starter weapons per operator (persistent, never sold; counts toward a merge and survives it)",starterMaxCost:"Starter weapon: highest cost it can roll",crewPlaces:"Raid: crew places (a smaller crew fights short-handed)",relicOffer:"Relics offered after a clean raid (0 = none)",distHpPct:"Raid: corp unit hp +% per district after the first (0 = the tier alone)",raidCreditsKeep:"Unspent raid credits return to the campaign credits at the end of the raid (0/1)",recruitAfterOverrun:"A recruit offer after an overrun raid too, while the crew is below its places (0/1)"};
+  starterBreadth:"Starter deck also holds one GUARD and one SCRAMBLE (0/1)",starterWeapons:"Starter weapons per operator (persistent, never sold; counts toward a merge and survives it)",starterMaxCost:"Starter weapon: highest cost it can roll",crewPlaces:"Raid: crew places (a smaller crew fights short-handed)",relicOffer:"Relics offered after a clean raid (0 = none)",distHpPct:"Raid: corp unit hp +% per district after the first (0 = the tier alone)",raidCreditsKeep:"Unspent raid credits return to the campaign credits at the end of the raid (0/1)",recruitAfterOverrun:"A recruit offer after an overrun raid too, while the crew is below its places (0/1)"};
 let CL={...CL0};
 const OPK=["SAPPER","HACKER","GUNNER","FIXER"];
 const ROLE={GUNNER:"leans TWO-GUN / COOL HAND / POINT MAN",SAPPER:"leans DEMO / BRAWLER / GHOST",HACKER:"leans WIRED / SPOTTER / OVERCLOCK",FIXER:"leans SCAVENGER / STEADY / DEMO"};
 const FTIER={1:[1,2],2:[4,4],3:[5,6]};/* takeover_run.html floor tiers for each district's first and last fight */
 const ARCHK=["firewall","swarm","gyro"];
 const AKEYS=["TURRET","RELAY","NODE","SPAWNER","CACHE","FIREWALL"];
-const AEFF={TURRET:"a fixed gun beside the track (reach 2, 2 damage)",RELAY:"one free shop reroll every round",NODE:"see one more round of reinforcements ahead",SPAWNER:"the toughest unit of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one barricade you place each round"};
+const AEFF={TURRET:"a fixed gun beside the track (reach 2, 2 damage)",RELAY:"one free shop reroll every round",NODE:"see one more round of reinforcements ahead",SPAWNER:"the toughest unit of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one BARRICADE device in the raid's device inventory"};
 const ROOM_LBL={fight:"FIGHT",elite:"ELITE",safe:"SAFEHOUSE",event:"EVENT",boss:"BOSS"};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wheelAssets=a=>TK.ARCHS[a].layout.split(",").map(p=>p.split(":")).filter(([k])=>AKEYS.includes(k)).map(([k,v])=>`${k}×${v}`).join(" ");
@@ -1396,8 +1553,8 @@ const TIERS=["easy","medium","hard"];const TNAME=t=>AM.FIGHTS[t].nm;
 function tierFor(st,heat){const bk=st>=4?CL.tierHQ:CL["tierD"+st];let b=TIERS.indexOf(bk);if(b<0)b=1;const raw=heat<=CL.heatDown?-1:heat>=CL.heatUp?1:0;const i=clamp(b+raw,0,2);
   const why=`${st>=4?"Corp HQ":"District "+st} base ${TNAME(TIERS[b])}; Heat ${heat} ${raw<0?"is low: one step down":raw>0?"is high: one step up":"leaves it"}${raw&&i===b?` (already the ${TNAME(TIERS[b])} limit)`:""} → ${TNAME(TIERS[i])}`;return{tier:TIERS[i],base:TIERS[b],raw,why}}
 function heatRule(h,st){st=st||1;const t=tierFor(st,h),doc=TIERS.indexOf(t.tier)>=TIERS.indexOf(CL.doctrineFrom);return{tier:t.tier,doc,why:t.why,short:`${TNAME(t.tier)}${doc?" + doctrine":""}`,
-  tx:`${TNAME(t.tier)} waves${doc?", and a corp doctrine (Armored, Swarm or Blitz)":", Standard doctrine"}`}}
-const ruleTx=()=>`Base tier by district: D1 ${TNAME(CL.tierD1)}, D2 ${TNAME(CL.tierD2)}, D3 ${TNAME(CL.tierD3)}, Corp HQ ${TNAME(CL.tierHQ)}; Heat 0-${CL.heatDown} one step down, Heat ${CL.heatUp}-5 one step up; from ${TNAME(CL.doctrineFrom)} a corp doctrine (Armored, Swarm or Blitz) instead of Standard`
+  tx:`${TNAME(t.tier)} waves${doc?", and a corp doctrine (Armored, Swarm, Blitz, Siege or Shelling)":", Standard doctrine"}`}}
+const ruleTx=()=>`Base tier by district: D1 ${TNAME(CL.tierD1)}, D2 ${TNAME(CL.tierD2)}, D3 ${TNAME(CL.tierD3)}, Corp HQ ${TNAME(CL.tierHQ)}; Heat 0-${CL.heatDown} one step down, Heat ${CL.heatUp}-5 one step up; from ${TNAME(CL.doctrineFrom)} a corp doctrine (Armored, Swarm, Blitz, Siege or Shelling) instead of Standard`
 /* the operator stream: its own mulberry32 state, so operators never shift the city, cards or fights of the same seed in campaign.html */
 const orand=C=>{const r={rng:C.orng};const x=TK.rnd(r);C.orng=r.rng;return x};
 /* the starter weapon: one persistent ★1 weapon per operator, drawn from the operator stream from its class bias plus any weapon that makes a synergy with its traits (cheap ones only: starterMaxCost) */
@@ -1420,6 +1577,7 @@ function newCampaign(seed){seed=Math.max(1,Math.floor(+seed)||1);
     fights:[],raids:[],done:[],heatLog:[{at:"start",heat:0}],result:"",died:"",moves:0,
     crew:[],cand:null,orng:(Math.imul(seed,0x85EBCA6B)^0x27D4EB2F)|0,kit:{},carry:[],rstat:null,rev:null,rpre:null};
   for(const [k,v] of Object.entries(TK.STARTER))for(let i=0;i<v;i++)C.deck.push({id:C.uid++,k,up:false});
+  if(CL.starterBreadth)for(const k of TK.STARTER_BREADTH)C.deck.push({id:C.uid++,k,up:false});
   C.city=genCity(C);C.cand=rollSet(C,OPK);return C}
 function genCity(C){const ds=TK.shuffle(C,[...Array(12).keys()].map(i=>i+1));const steps=[];let k=0;
   for(let st=1;st<=3;st++){const pat=TK.rnd(C)<0.5?0:1;const row=[];
@@ -1503,7 +1661,7 @@ function raidCrew(C){return C.crew.map(o=>{const r=AM.clone(o);r.spot=null;retur
 const crewLine=C=>{const n=C.crew.length;return n>=CL.crewPlaces?`Crew ${n} (places ${CL.crewPlaces}).`:`Crew ${n} of ${CL.crewPlaces} places: ${CL.crewPlaces-n===1?"one spot stays":(CL.crewPlaces-n)+" spots stay"} empty (nobody is hired; recruit to fill it).`};
 const keepTx=()=>CL.raidCreditsKeep?"unspent raid credits come back to your campaign credits when the raid ends":"unspent raid credits are lost when the raid ends";
 const raidSeed=C=>(Math.imul(C.seed,92821)+C.D.seed*68917+C.D.st*31)|0;
-function doctrineOf(C,tier){if(TIERS.indexOf(tier)<TIERS.indexOf(CL.doctrineFrom))return"STANDARD";const r={rng:raidSeed(C)^0x3C6EF372};const k=["ARMORED","SWARM","BLITZ"];return k[Math.floor(TK.rnd(r)*k.length)]}
+function doctrineOf(C,tier){if(TIERS.indexOf(tier)<TIERS.indexOf(CL.doctrineFrom))return"STANDARD";const r={rng:raidSeed(C)^0x3C6EF372};const k=["ARMORED","SWARM","BLITZ","SIEGE","SHELLING"];return k[Math.floor(TK.rnd(r)*k.length)]}
 const carryOn=C=>!!C.kit.quarter;
 function raidCfg(C){const {t}=tally(C.D);const T=tierFor(C.D.st,C.heat);return{fight:T.tier,doctrine:doctrineOf(C,T.tier),why:T.why,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...assetUnits(t)},kit:{...C.kit},lv:{ROUNDS:CL.raidRounds},roster:raidCrew(C),raidNo:C.raids.length+1}}
 function makeRaid(C){const cfg=raidCfg(C);const s=AM.newState(raidSeed(C),cfg);if(CL.distHpPct)s.hpPct=Math.round(s.hpPct*(1+CL.distHpPct*(C.D.st-1)/100));return{cfg,s}}
@@ -1595,7 +1753,9 @@ function doMove(C,id){if(!C||typeof id!=="string")return false;const parts=id.sp
     if(a==="bench"){const o=op(n1);return o?rAct(C,t=>AM.unplace(t,n1),`${o.cs} to the bench`):false}
     if(a==="talent"){const o=op(n1);const e=o&&o.offers[0]&&o.offers[0][n2];return e?rAct(C,t=>AM.pickTalent(t,n1,n2),`${o.cs} learns ${AM.TALENTS[e.k].n}`):false}
     if(a==="rare")return rAct(C,t=>AM.buyRare(t),"bought the rare weapon");
-    if(a==="wall")return rAct(C,t=>AM.toggleWall(t,n1),`barricade toggled at ${n1}`);
+    if(a==="dbuy"){const k=s.dshop[n1];return k?rAct(C,t=>AM.buyDev(t,n1),`bought a ${AM.DEV[k].n}`):false}
+    if(a==="dplace"){const d=s.dinv.find(x=>x.id===n1)||s.dev.find(x=>x.id===n1);return d?rAct(C,t=>AM.placeDev(t,n1,n2),`${AM.DEV[d.k].n} to node ${n2}`):false}
+    if(a==="dpick"){const d=s.dev.find(x=>x.id===n1);return d?rAct(C,t=>AM.pickDev(t,n1),`${AM.DEV[d.k].n} back to the device inventory`):false}
     if(a==="clay")return rAct(C,t=>AM.setClay(t,n1),`claymore at ${n1}`);
     return false}
   if(sc==="after"){const r=C.after;if(a==="continue")return afterDone(C);
@@ -1622,6 +1782,9 @@ function whyNot(C,id){if(C&&C.screen==="recruit"&&String(id).startsWith("recruit
   if(a==="place"){const q=b.split("@").map(Number);return AM.whyPlace(s,q[0],q[1])||"That placement is not legal."}
   if(a==="merge"){const q=b.split(":");const have=s.wpns.filter(w=>w.k===q[0]&&w.st===+q[1]&&!w.own).length+(AM.starterAt(s,q[0],+q[1])?1:0);return`Not enough copies to merge: ${have} of ${AM.mergeN(s)} (a starter weapon counts and stays).`}
   if(a==="rare")return"The rare weapon is not available (credits, inventory space, or already taken).";
+  if(a==="dbuy"){const k=s.dshop[+b];if(!k)return"That device slot is empty.";return`Not enough credits: ${AM.DEV[k].n} costs ${AM.devCost(s.lv,k)}c, you have ${s.credits}c.`}
+  if(a==="dplace"){const q=b.split("@").map(Number);return AM.whyDev(s,q[0],q[1])||"That placement is not legal."}
+  if(a==="dpick")return"No such placed device.";
   return"That move is not legal now."}
 function tryMove(C,id){const ok=doMove(C,id);if(C)C.rmsg=ok?"":whyNot(C,id);return ok}
 /* ---- legal moves with a short exact preview, and a text picture of the screen (window.CMP.state) ---- */
@@ -1680,13 +1843,16 @@ function raidMoves(C){const s=C.rs,M=[];if(s.result)return[{id:"continue",tx:`Co
   for(const w of s.wpns){for(const o of s.ops){if(!AM.canEquip(s,w.id,o.id))continue;const sy=AM.synOf(s,o,w.k).map(y=>y.id);M.push({id:`equip:${w.id}:${o.id}`,tx:`Equip #${w.id} ${wn(w)}${w.hold===null?" (from the inventory)":" (from "+holderTx(s,w.hold)+")"} on ${o.cs}${sy.length?` (${sy.join(", ")})`:""}${o.spot===null?" (on the bench: place them to see the effect)":""}: ${wd(w,o)}${o.spot===null?"":fx(tr(t=>AM.equip(t,w.id,o.id)))}`})}
     if(w.hold!==null)M.push({id:`unequip:${w.id}`,tx:`#${w.id} ${wn(w)} back to the inventory`});if(AM.canSell(s,w.id))M.push({id:`sell:${w.id}`,tx:`Sell #${w.id} ${wn(w)} for ${AM.sellValue(s,w)}c`})}
   for(const o of s.ops){const opts=[];for(let n=1;n<AM.L;n++){if(o.spot===n||!AM.canPlace(s,o.id,n))continue;const f=tr(t=>AM.place(t,o.id,n));opts.push({n,f,v:sc(f)})}
-    opts.sort((a,b)=>a.v-b.v||a.n-b.n);for(const p of opts.slice(0,3))M.push({id:`place:${o.id}@${p.n}`,tx:`${o.cs} to spot ${p.n}: ${fx(p.f)}`});
+    opts.sort((a,b)=>a.v-b.v||a.n-b.n);for(const p of opts.slice(0,3))M.push({id:`place:${o.id}@${p.n}`,tx:`${o.cs} to spot ${p.n}: ${fx(p.f)}${o.spot!==null&&AM.dugBase(s,o)>0?`; moving loses DUG IN ${AM.dugBase(s,o)}`:""}`});
     if(opts.length>3)M.push({id:`place:${o.id}@<spot>`,tx:`${o.cs} to any other spot: ${opts.slice(3).map(p=>p.n).sort((a,b)=>a-b).join(",")}`});
-    if(o.spot!==null)M.push({id:`bench:${o.id}`,tx:`${o.cs} off spot ${o.spot} to the bench: ${fx(tr(t=>AM.unplace(t,o.id)))}`})}
-  if(s.assets.FIREWALL>0){const ns=[];for(let n=1;n<AM.L;n++)if(AM.canWall(s,n))ns.push(n);const on=s.walls.map(w=>w.node);
-    for(const n of on)M.push({id:`wall:${n}`,tx:`Lift the barricade at ${n}: ${fx(tr(t=>AM.toggleWall(t,n)))}`});
-    if(s.fwLeft>0){const op=ns.filter(n=>!on.includes(n)).map(n=>({n,f:tr(t=>AM.toggleWall(t,n))})).map(p=>({...p,v:sc(p.f)})).sort((a,b)=>a.v-b.v||a.n-b.n);
-      for(const p of op.slice(0,2))M.push({id:`wall:${p.n}`,tx:`FIREWALL barricade at ${p.n} (${s.fwLeft} left): ${fx(p.f)}`});if(op.length>2)M.push({id:"wall:<node>",tx:`barricade at any other node: ${op.slice(2).map(p=>p.n).sort((a,b)=>a-b).join(",")}`})}}
+    if(o.spot!==null)M.push({id:`bench:${o.id}`,tx:`${o.cs} off spot ${o.spot} to the bench: ${fx(tr(t=>AM.unplace(t,o.id)))}${AM.dugBase(s,o)>0?`; benching loses DUG IN ${AM.dugBase(s,o)}`:""}`})}
+  for(const d of s.dshop.map((k,i)=>({k,i})))if(d.k&&AM.canBuyDev(s,d.i))M.push({id:`dbuy:${d.i}`,tx:`Buy a ${AM.DEV[d.k].n} into the device inventory (${AM.devCost(s.lv,d.k)}c of ${s.credits}): ${AM.DEV[d.k].tx(s.lv)}`});
+  const nodeList=a=>a.map(p=>p.n).sort((x,y)=>x-y).join(",");
+  for(const d of s.dinv){const opts=[];for(let n=1;n<AM.L;n++){if(AM.whyDev(s,d.id,n))continue;const f=tr(t=>AM.placeDev(t,d.id,n));opts.push({n,f,v:sc(f)})}
+    opts.sort((a,b)=>a.v-b.v||a.n-b.n);for(const p of opts.slice(0,3))M.push({id:`dplace:${d.id}@${p.n}`,tx:`Place #${d.id} ${AM.DEV[d.k].n} on node ${p.n}: ${fx(p.f)}`});
+    if(opts.length>3)M.push({id:`dplace:${d.id}@<node>`,tx:`Place #${d.id} ${AM.DEV[d.k].n} on any other node: ${nodeList(opts.slice(3))}`})}
+  for(const d of s.dev){M.push({id:`dpick:${d.id}`,tx:`Pick up #${d.id} ${AM.DEV[d.k].n} from node ${d.node} (back to the device inventory, hp ${d.hp} kept): ${fx(tr(t=>AM.pickDev(t,d.id)))}`});
+    const ns=[];for(let n=1;n<AM.L;n++)if(!AM.whyDev(s,d.id,n))ns.push({n});if(ns.length)M.push({id:`dplace:${d.id}@<node>`,tx:`Move #${d.id} ${AM.DEV[d.k].n} (now node ${d.node}) to node: ${nodeList(ns)}`})}
   if(s.kit.claymore){const op=[];for(let n=1;n<AM.L;n++)if(AM.canClay(s,n))op.push(n);if(op.length)M.push({id:"clay:<node>",tx:`Claymore on a node (one per round${s.clay!==null?`, now ${s.clay}; the same node lifts it`:""}): ${op.join(",")}`})}
   if(C.rundo.length)M.push({id:"undo",tx:"Undo the last raid move this round"});return M}
 /* a text picture of the raid: the board, the shop, the crew with their numbers, and the exact forecast with one line per unit */
@@ -1695,17 +1861,23 @@ function raidText(s){const L=[];const r=s.result;
   L.push(`Raid round ${Math.min(s.round,s.lv.ROUNDS)}/${s.lv.ROUNDS} · core ${s.core}/${s.lv.CORE} · credits ${s.credits} · front ${s.front}/${AM.L} (ground kept ${AM.L-s.front}) · ${AM.FIGHTS[s.fight].nm} waves${s.why?" ("+s.why+")":""}`);
   L.push(`CORP: ${AM.doctrineLine(s)}. ${AM.DOCTRINES[s.doctrine].tx}`);
   if(r){L.push(`RAID OVER: ${r.outcome==="lost"?"OVERRUN":`HELD, grade ${r.grade}, kept ${r.kept}`} → aftermath ${gradeOf(r).toUpperCase()}. Rounds: ${s.hist.map(h=>`${h.from}→${h.to}`).join(", ")}.`);return L.join("\n")}
-  L.push("Waves: "+s.waves.map((w,i)=>{const rr=i+1;const vis=rr<=s.round+s.assets.NODE;return `R${rr}${rr===s.round?"(now)":""} ${vis?w.map(x=>x.cut?"-"+x.k:x.k).join(""):w.filter(x=>!x.cut).length+" unknown"}`}).join(" · ")+` (T Trooper ${AM.unitHp(s,"T")}hp, B Bike ${AM.unitHp(s,"B")}, H Heavy ${AM.unitHp(s,"H")}, R Riot ${AM.unitHp(s,"R")}, D Drone ${AM.unitHp(s,"D")}; -X struck by SPAWNER)${s.corp.length?`; survivors at the front: ${s.corp.map(u=>u.k+u.hp).join(" ")}`:""}`);
-  L.push(`Board: spots 1-${AM.L-1} beside the track; ${AM.lastStand(s)?"LAST STAND: the no-go zone is waived (any free spot or node past the front).":`the ${s.lv.GAP} nodes past the front ${s.front} are no-go.`}${s.turrets.length?` Turrets at ${s.turrets.join(",")}.`:""}${s.assets.FIREWALL?` Barricades ${s.fwLeft}/${s.assets.FIREWALL} left${s.walls.length?` (at ${s.walls.map(w=>w.node).join(",")})`:""}.`:""}${s.freeRR?` Free rerolls ${s.freeRR}.`:""}${s.kit.claymore?` Claymore ${s.clay!==null?"at "+s.clay:"unset"}.`:""}`);
+  L.push("Waves: "+s.waves.map((w,i)=>{const rr=i+1;const vis=rr<=s.round+s.assets.NODE;return `R${rr}${rr===s.round?"(now)":""} ${vis?w.map(x=>x.cut?"-"+x.k:x.k).join(""):w.filter(x=>!x.cut).length+" unknown"}`}).join(" · ")+` (T Trooper ${AM.unitHp(s,"T")}hp, B Bike ${AM.unitHp(s,"B")}, H Heavy ${AM.unitHp(s,"H")}, R Riot ${AM.unitHp(s,"R")}, D Drone ${AM.unitHp(s,"D")}, S Sniper ${AM.unitHp(s,"S")}, W Wrecker ${AM.unitHp(s,"W")}, M Mortar ${AM.unitHp(s,"M")}; -X struck by SPAWNER)${s.corp.length?`; survivors at the front: ${s.corp.map(u=>u.k+u.hp).join(" ")}`:""}`);
+  L.push(`Board: spots 1-${AM.L-1} beside the track; ${AM.lastStand(s)?"LAST STAND: the no-go zone is waived (any free spot or node past the front).":`the ${s.lv.GAP} nodes past the front ${s.front} are no-go.`}${s.turrets.length?` Turrets at ${s.turrets.join(",")}.`:""}${s.freeRR?` Free rerolls ${s.freeRR}.`:""}${s.kit.claymore?` Claymore ${s.clay!==null?"at "+s.clay:"unset"}.`:""}`);
   if(s.moveNote&&s.moveNote.length)L.push(`AUTO-MOVE at the start of this round: ${s.moveNote.join("; ")}.`);
+  {const ds=d=>`#${d.id} ${AM.DEV[d.k].n}${d.hp!=null?" ("+d.hp+" hp)":""}${d.src?" ["+d.src+"]":""}`;
+   L.push("Device shop (moves dbuy:I): "+s.dshop.map((k,i)=>k?`${i}:${AM.DEV[k].n} ${AM.devCost(s.lv,k)}c (${AM.DEV[k].job})`:`${i}:sold`).join(" · ")+". Devices are kept until destroyed, overrun or the raid ends; one per node, nodes "+AM.wallMin(s)+"-"+(AM.L-1)+".");
+   L.push("Device inventory (dplace:ID@NODE): "+(s.dinv.map(d=>ds(d)+" - "+AM.DEV[d.k].tx(s.lv)).join(" | ")||"empty")+".");
+   L.push("Devices placed (dpick:ID, or dplace:ID@NODE to move): "+(s.dev.map(d=>`${ds(d)} on node ${d.node}`).join(" · ")||"none")+".")}
   L.push("Shop: "+s.shop.map((k,i)=>k?`${i}:${AM.WPN[k].n} ${AM.costOf(s,k)}c [${AM.WPN[k].tags.join(" ")}]`:`${i}:sold`).join(" · "));
   if(s.auction&&s.auction.wpn&&!s.auction.wTaken)L.push(`Rare offer: rare ${AM.WPN[s.auction.wpn.k].n}${AM.stars(s.auction.wpn.st)} (${s.lv.RARE_COST}c, move rare)`);
   L.push(`Inventory (${AM.armory(s).length}/${s.lv.ARMORY}, cleared at the end of the raid): `+(AM.armory(s).map(w=>`#${w.id} ${AM.WPN[w.k].n}${AM.stars(w.st)}${w.own?" (starter, never sold; counts toward a merge and stays)":""}`).join(", ")||"empty")+`. Merges ready: `+(AM.mergeGroups(s).map(p=>`merge:${p.k}:${p.st}`).join(", ")||"none")+"."+(AM.mergeHints(s).length?" "+AM.mergeHints(s).join("; ")+".":""));
-  for(const o of s.ops){const c=AM.opCalc(s,o);const ws=AM.heldW(s,o).slice(0,AM.slots(s,o));L.push(`Crew #${o.id} ${opTx(o)}${`, xp ${o.xp}${AM.nextXp(s,o)!==null?"/"+AM.nextXp(s,o):""}`} · holds ${ws.map(w=>`#${w.id} ${AM.WPN[w.k].n}${AM.stars(w.st)}`).join(" + ")||"nothing (sidearm)"} · ${o.spot!==null?"spot "+o.spot:"bench"+(o.last!=null?" (was spot "+o.last+")":"")} · ${c.list.map(x=>`${x.nm}${x.syn.length?` (${x.syn.join(", ")})`:""}: ${AM.wTx(x)}`).join("; ")}`)}
+  for(const o of s.ops){const c=AM.opCalc(s,o);const ws=AM.heldW(s,o).slice(0,AM.slots(s,o));L.push(`Crew #${o.id} ${opTx(o)}${`, xp ${o.xp}${AM.nextXp(s,o)!==null?"/"+AM.nextXp(s,o):""}`} · holds ${ws.map(w=>`#${w.id} ${AM.WPN[w.k].n}${AM.stars(w.st)}`).join(" + ")||"nothing (sidearm)"} · ${o.spot!==null?"spot "+o.spot:"bench"+(o.last!=null?" (was spot "+o.last+")":"")}${o.spot!==null?` · DUG IN ${c.dug}/${s.lv.dugMax}${c.dug?` (+${c.dug*s.lv.dugDmg}% damage, armor ${c.armor})`:""}${c.LK.names.length?" · LINKED: "+c.LK.names.join(", "):""}`:""} · ${c.list.map(x=>`${x.nm}${x.syn.length?` (${x.syn.join(", ")})`:""}: ${AM.wTx(x)}`).join("; ")}`)}
   const ls=liveSyn(s);L.push("Synergies live: "+(ls.map(y=>`${y.id} (${y.cs} + ${y.w})`).join(", ")||"none"));
   const f=AM.forecast(s);if(f){L.push(`FORECAST round ${s.round}: ${AM.headline(f)}${Object.keys(f.procs).length?`, synergies fire ${Object.entries(f.procs).map(([k,v])=>k+" ×"+v).join(", ")}`:""}${f.cred.length?`, kill pay ${f.cred.map(c=>c.cs+" +"+c.c).join(", ")}`:""}${f.lvUp.length?`, level up ${f.lvUp.map(x=>x.cs+" → "+x.lv).join(", ")}`:""}.`);
     if(f.xp.length)L.push("  XP: "+f.xp.map(x=>`${x.cs} ${x.from}→${x.to}${x.need!==null?"/"+x.need:""} (+${x.g})${f.lvUp.some(y=>y.cs===x.cs&&y.lv>x.lv0)?" LEVEL UP":""}`).join(" · "));
-    const rs=f.units.map(u=>({u,r:AM.reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);for(const x of rs)L.push("  "+x.r.tx)}
+    const rs=f.units.map(u=>({u,r:AM.reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);for(const x of rs)L.push("  "+x.r.tx);
+    for(const t of f.dlog)L.push("  DEVICE "+t);for(const q of f.sup)L.push(`  SUPPRESSED ${q.cs}: ${q.lost} shot${q.lost===1?"":"s"} lost (${q.pinned} pinned)`);if(f.snipes.length)L.push("  CORP FIRE: "+f.snipes.map(x=>`t${x.t} ${x.u} → ${x.at}${x.sup?" (shots lost "+x.sup+")":""}`).join("; "))}
+  if(!r&&s.phase==="plan"){const lk=AM.linksOf(s);L.push("Links: "+(lk.map(l=>`${l.a.cs}(spot ${l.a.spot}) ~ ${l.b.cs}(spot ${l.b.spot}) ${l.fx.id}: ${l.fx.tx}`).join(" · ")||"none (operators on neighboring spots, within "+s.lv.linkReach+", form a LINK)")+".")}
   return L.join("\n")}
 function legal(C){const sc=C.screen,M=[];
   if(sc==="ops"){for(const k of OPK)M.push({id:`op:${k}`,tx:`${C.pick.includes(k)?"Unpick":"Pick"} ${k} ${opTx(C.cand.find(o=>o.cls===k))}: cards ${TK.OPS[k].cards.join(", ")}; netrun: ${TK.OPS[k].tx} Raid: traits ${trTx(C.cand.find(o=>o.cls===k))} (rolled now, kept for the campaign).`});if(C.pick.length===2)M.push({id:"start",tx:`Start the campaign with ${C.pick.join(" + ")}`})}
@@ -1755,7 +1927,8 @@ function apiState(C){if(!C)return{screen:"none",text:"No campaign.",moves:[]};co
 /* ===================== CMA_BOT (CMP_BOT with the raid replaced): plays whole campaigns through doMove (balance check only) =====================
    Fights: TKR_BOT's short search (TKB.best), fought to the end (there is no JACK OUT since fix 1). Raids: AMR_BOT each round (talents, auction, draft toward synergies, then pairing x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order.
    Map: a quiet district when Heat is 3+ or HQ is under 60%, else the patrolled one. Rooms: lie low when Heat 3+, an elite when three operatives are alive, the best is Lv 2+ and Heat is 2 or less, else an event. Runner: the highest-level operative. Deploy: brings all campaign credits, except the recruit price when a recruit offer is still ahead and the crew is short. Recruit: first free of GUNNER, SAPPER, HACKER, FIXER when it can afford it (or it is free), else skip for credits. */
-const BOT_CONCEDE=60;
+const BOT_CONCEDE=150;
+const AM_LV0={...AM.LVDEF};
 const CMP_BOT=(function(){
   const PAIRS=[];for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)PAIRS.push([OPK[a],OPK[b]]);
   const REC=["GUNNER","SAPPER","HACKER","FIXER"];
@@ -1764,7 +1937,7 @@ const CMP_BOT=(function(){
       const [,p]=TKB.best(S);
       if(p.length&&n<30){const [hi,tg]=p[0];if(fPlay(C,hi,tg)){n++;continue}}n=0;fEnd(C)}
     if(!stay)doMove(C,"continue")}
-  function raid(C,stay){const B=AM.BOT;let g=0;while(C.rs&&!C.rs.result&&g++<20){const s=C.rs;B.talents(s);B.auction(s);B.draft(s);B.talents(s);B.setup(s);if(!rRound(C))break}
+  function raid(C,stay){const B=AM.BOT;let g=0;while(C.rs&&!C.rs.result&&g++<20){const s=C.rs;B.talents(s);B.auction(s);B.draft(s);B.devDraft(s);B.talents(s);B.setup(s);if(!rRound(C))break}
     if(C.rs&&!C.rs.result)C.stuck={round:C.rs.round,pending:AM.pending(C.rs).map(o=>o.cs)};if(!stay&&C.rs&&C.rs.result)doMove(C,"continue")}
   const RPREF=["armorer","fence","quarter","claymore","longrifle"];
   function runOne(seed,opt){opt=opt||{};const C=newCampaign(seed);const pair=opt.ops||PAIRS[(seed-1)%PAIRS.length];
@@ -1803,7 +1976,8 @@ const CMP_BOT=(function(){
   return{runOne,batch,batchAsync,summary,PAIRS,fight,raid}})();
 const CMA_BOT=CMP_BOT;
 const BOT_NOTE=`CMA_BOT is CMP_BOT with the raid replaced: it plays whole campaigns through the same move ids as the page (window.CMA). Operatives: the 6 pairs in turn by seed. Fights (to the end; no JACK OUT since fix 1) with the highest-level operative as the runner (fix 3), map, rooms and recruits as CMP_BOT except that HQ replaces Cover, an elite needs 3 operatives and a Lv 2+ runner, the deploy brings all credits (minus the recruit price when a recruit is ahead and the crew is short) and a recruit is taken only when it can be paid (or is free), else skipped for credits. Raids: AMR_BOT each round (talents, the rare offer, a draft toward its crew's synergies into the inventory with a merge whenever a set is complete, then equip x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order. About 2-3 s a campaign.`;
-const NOTES=`<p><b>Fix pass 4 (designer playtest 2026-11-10): no turn limit, starters merge, free recruit while short, energy readout.</b> (1) <b>Corp escalation replaces the lockdown.</b> A fight is lost only at 0 segments owned. From turn <code>escFrom</code> 8 (boss <code>bossEscFrom</code> 11; FAILSAFE +1; the two district-1 fights +1 through <code>earlyLock</code>) every END TURN is one more escalation step: step n arms <code>escArm</code> 1 extra protocol type per step (cumulative; the order is a seeded shuffle of the wheel's own protocol types, CORE excluded, JAM stops the extra arming) and gives every corp segment <code>escHp</code> 1 more integrity (cumulative, after the counterattack). The stats show "Escalation from turn N", then "ESCALATION n: k extra armed protocols (...), corp +n integrity in total"; the forecast, the log, the END TURN replay and <code>state().text</code> carry it, and the forecast is the real resolve on a clone (200+ seeded turns checked equal). Spins are now generated on demand from (seed, turn), so a fight has no last turn. (2) <b>Starter weapons merge.</b> A starter counts toward a MERGE (at most one per group) and is always the survivor: it keeps its operator or its place and becomes the higher star; it is still never sold, and every raid rebuilds it at star 1. (3) <b>Recruit is free while the crew is short</b> (<code>recruitFreeShort</code> 1): the button and move say "free: the crew is short"; a disabled recruit button always carries the reason. (4) <b>Energy readout:</b> the Energy stat always shows the real energy; a hovered card shows "3/3 → 2 after this card" beside it (Owned, the draw pile and the unusable marking were already real). (5) <b>Cost discounts:</b> a card lowered by ZERO DAY shows the new cost in green over the struck-out printed cost, with the implant named in its tooltip and in the text API.</p>
+const NOTES=`<p><b>Breadth pass 1 (designer 2026-11-10): new categories of choice.</b> The designer's note: combat and raid offered only a few levers ("stand closest, max damage, walls on the operative"; "attack, heal, nudge"). This pass adds the categories, small on purpose; each is a lever-named rule shown in the forecast, and preview = result is checked by node scripts (below). <b>E1, the damage ramp.</b> Escalation alone ended nothing once every protocol type was armed. Now from turn <code>escDmgFrom</code> (0 = escalation start + <code>escDmgOff</code> 4; boss <code>bossEscDmgFrom</code>) every corp protocol hit and every counterattack hit on yours deals <code>escDmg</code> 1 more per <code>escDmgEvery</code> 1 turns, no cap (the counterattack adds it per corp neighbor; BLACKOUT cancels the base counterattack but not the ramp; the same hit pipeline is used by the forecast, the arrows and the log). The stats line reads "Damage ramp from turn N" and then "Hits +k". Defaults: the brief's 1 per 2 turns left a heal-and-block-only player alive (2 of 20 seeds past escFrom+25, worst 36); 1 per turn passes (20 seeds, a deck of FORTIFY / PATCH / GUARD / BULWARK / BLACKOUT that never attacks: every fight lost by escFrom+25, worst 24); 2 per turn passes with 17. First version missed a lock: BLACKOUT + JAM + SCRAMBLE kept the bot alive 150 turns in two fights (seed 17) until the ramp was allowed through BLACKOUT. The bot concedes nothing now (BOT_CONCEDE stays at 150 as a safety net, 0 concessions in 60 campaigns); longest fight 63 turns (boss). <b>Timing table</b> (CMA_BOT, seeds 1-20, escDmgFrom = escFrom + offset): offset +0: won 4/20, D3 fights 24/40 won, mean 16.6 turns, max 88, boss 4/15 won, mean 23.3, max 55. Offset +4 (default): won 10/20, D3 33/40, mean 12.1, max 36, boss 10/19, mean 24.7, max 63. Offset +8: won 13/20, D3 33/40, mean 12.8, max 52, boss 13/20, mean 21.1, max 41. <b>C1 block cards</b> (control archetype; none heal): GUARD (1 energy, common, in the starter deck): the next <code>guardHits</code> 1 hit on one of yours this END TURN does nothing; BULWARK (1, uncommon): every hit on yours deals <code>bulwark</code> 1 less, virus ticks included, stacks with BLACKOUT and HEATSINK; COUNTERMEASURE (1, uncommon): if a protocol hits that segment, the segment that ran it takes <code>cmDmg</code> 2 (GUARDed hits still trigger it). Upgrades double the numbers. Blocked hits are gray arrows ("GUARD"), the forecast says "blocked (GUARD)", segments show G1 / CM markers. <b>C2 disable cards</b>: SCRAMBLE (1, common, in the starter deck; upgrade 0): one corp segment's protocol does not run (the other segments of its type still do); DISARM (2, uncommon; upgrade 1): pick an armed type (legal targets are only the types the forecast shows armed): none of that type run; STALL (1, rare, exhaust): the corp spin is 0, pointers still arm, and the escalation (steps and ramp) does not step that turn (it comes one turn later). <b>C3</b>: <code>hand</code> 5, <code>starterBreadth</code> 1 (a GUARD and a SCRAMBLE in the 12-card starter deck), new cards in the reward pools. <b>R1 devices</b> replace the free barricades: BARRICADE (blocks the node, hp kept between rounds), MINE (first ground unit takes 8, neighbors 3, one use), TAR (units crossing skip <code>tarTurns</code> 1 move), SHOCK FENCE (2 to every unit that crosses, all raid, ignores armor), DECOY (Snipers and Mortars in reach shoot it instead of operators), BEACON (+1 damage on every hit within 3 nodes). Bought in the shop (<code>shopDevices</code> 2 slots, 2-3 credits, shared with weapons) or given: each class brings one signature device a raid (<code>sigDevices</code> 1): <b>SAPPER MINE</b> (lays traps), <b>HACKER DECOY</b> (spoofed signals), <b>GUNNER BEACON</b> (a firing line), <b>FIXER BARRICADE</b> (supplies); each FIREWALL asset is one BARRICADE. One per node, past the no-go zone, any node (not tied to an operator); kept with their hp until destroyed, overrun by the front, or the raid ends; click a device then a node, Backspace picks it up, move ids dbuy:I, dplace:ID@NODE, dpick:ID. The forecast lists what each device does ("Mine@8: bursts on Trooper #6 (-8), splash 3 on 2 units; hp 3 to 0"). <b>R2 DUG IN</b> (<code>dugMax</code> 3, <code>dugDmg</code> 25 % and <code>dugArmor</code> 1 per step): an operator that stays on its spot gains a step each round; moving, benching or being auto-moved by the front resets it; the operator card, the track ("DUG 2") and the place-move text ("moving loses DUG IN 2") show it; the % damage is applied as carried fractions per operator so 1-damage hits still gain. <b>R3 LINKS</b> (<code>linkReach</code> 1): operators on neighboring spots link, drawn on the track and listed in state().text; the pair of classes sets the bonus: GUNNER+SAPPER COVER FIRE (each partner's first shot a tick +1), GUNNER+HACKER FOCUS FIRE (+1 on hurt units), HACKER+SAPPER SHARED REACH (+1 reach), SAPPER+FIXER ENTRENCH (+1 DUG IN step), HACKER+FIXER COVER (+1 armor), GUNNER+FIXER SECOND WIND (a kill gives the partner a free shot), fallback LINK (+1 armor). <b>R4 corp units</b>, in two new doctrines (rolled from the Medium tier with the other three; the briefing line names them): SIEGE has Snipers (hit the front-most operator in reach 5 every tick: it loses 2 shots per hit, minus its armor) and Wreckers (smash any device within 2 nodes ahead before they move); SHELLING has Mortars (the same, and every operator within 1 spot of the target too: clumping is punished, the doctrine line says so). Armor comes from DUG IN and the COVER link, so standing still beats the sniper; a DECOY absorbs it. <b>Tests</b> (node, D:/rc_tmp/breadth1): t_combat.js (403 seeded turns, the new cards played at random legal targets: every card preview and every END TURN forecast equals the result, 0 mismatches), t_esc.js (above), t_raid.js (179 rounds, random legal device placements, spots and weapons across all six doctrines: forecast equals the real round and the cloned state, 0 mismatches; every device kind, every link and DUG IN fired). <b>Bot</b> (CMA_BOT, seeds 1-20, defaults): campaigns won <b>10/20</b>, lost at the BLOCK SERVER 9, HQ fell 1; raids clean / B / C / overrun D1 19/1/0/0, D2 17/0/3/0, D3 14/4/2/0; fights won D1 40/40 (mean 5.4 turns, max 8), D2 37/40 (8.3, 34), D3 33/40 (12.1, 36), elites 8/10, boss 10/19 (24.7, 63); operatives lost 0.2, HQ left 15.8 of 20; forecast mismatches 0. Hand 5 and the new cards make the D2 / D3 fights easier than fix pass 4; the ramp makes the boss shorter. Raid breadth switched off (no devices, no DUG IN, no links; Snipers and Mortars still shoot) won 6/20 with D2 clean 14 / 20; devices off alone 7/20, D2 clean 15; all on D2 clean 17. <b>DECISION table</b> (bot as the player; nothing here steers, designer feel decides). Raids, 240 rounds: the bot's placement beats "everyone as close to the front as possible" by the exact forecast in <b>30 %</b> of rounds (ties 67 %); by doctrine Blitz 65 %, Armored 38 %, Swarm 35 %, Standard 8 %, Siege 14 %. No round had every operator away from the two closest legal spots (0 %), 46 % of operator-rounds stood on the closest spot. DUG IN was on for 59 % of operator-rounds (the bot holds), a LINK existed in 90 % of rounds (Shelling: 3 of 4). Devices: only 89 device-rounds were placed against 1157 left in the inventory; every placed device sat within 2 nodes of an operator (0 % away from operators, median distance 0): BEACON 39, BARRICADE 32, MINE 14, DECOY 2, TAR 2, SHOCK 0. Combat, 1584 turns: a block or disable card was in the bot's chosen line in <b>51 %</b> of turns and strictly the best play (the best hand without them scores lower) in <b>31 %</b>; first plays: GUARD 444, SCRAMBLE 413, BULWARK 50, COUNTERMEASURE 45, DISARM 28, STALL 2. <b>What created a decision and what did not.</b> Created: GUARD and SCRAMBLE (the starter pair) are used every turn the bot has a threatened neighbor, and which segment to guard or scramble is a real choice; DUG IN against LINKS (moving or clumping costs something) and Blitz / Armored / Swarm raids, where the best placement is not the closest one. Not: the devices (the greedy forecast bot leaves most of them unused, they only matter in the harder raids, and it never puts one away from its operators), TAR and SHOCK FENCE (bought once or never, small effects against a 24-node track), STALL and DISARM (rarely in hand), and the Siege / Shelling doctrines (7 and 2 of 60 raids at the Medium tier: too rare to read). A human may value a decoy or a mine far ahead more than a forecast-greedy bot does. Not done or not checked: devices have no drag-and-drop and no animation in the round replay (their effects are in the forecast list), the Wrecker never hits the weapon-built barricades, the page was checked by hand in the browser pane (placing each device by click and by move id, a LINK, DUG IN, GUARD, SCRAMBLE, DISARM, STALL, BULWARK, no console errors) but not on a phone width.</p>
+<p><b>Fix pass 4 (designer playtest 2026-11-10): no turn limit, starters merge, free recruit while short, energy readout.</b> (1) <b>Corp escalation replaces the lockdown.</b> A fight is lost only at 0 segments owned. From turn <code>escFrom</code> 8 (boss <code>bossEscFrom</code> 11; FAILSAFE +1; the two district-1 fights +1 through <code>earlyLock</code>) every END TURN is one more escalation step: step n arms <code>escArm</code> 1 extra protocol type per step (cumulative; the order is a seeded shuffle of the wheel's own protocol types, CORE excluded, JAM stops the extra arming) and gives every corp segment <code>escHp</code> 1 more integrity (cumulative, after the counterattack). The stats show "Escalation from turn N", then "ESCALATION n: k extra armed protocols (...), corp +n integrity in total"; the forecast, the log, the END TURN replay and <code>state().text</code> carry it, and the forecast is the real resolve on a clone (200+ seeded turns checked equal). Spins are now generated on demand from (seed, turn), so a fight has no last turn. (2) <b>Starter weapons merge.</b> A starter counts toward a MERGE (at most one per group) and is always the survivor: it keeps its operator or its place and becomes the higher star; it is still never sold, and every raid rebuilds it at star 1. (3) <b>Recruit is free while the crew is short</b> (<code>recruitFreeShort</code> 1): the button and move say "free: the crew is short"; a disabled recruit button always carries the reason. (4) <b>Energy readout:</b> the Energy stat always shows the real energy; a hovered card shows "3/3 → 2 after this card" beside it (Owned, the draw pile and the unusable marking were already real). (5) <b>Cost discounts:</b> a card lowered by ZERO DAY shows the new cost in green over the struck-out printed cost, with the implant named in its tooltip and in the text API.</p>
 <p><b>Bot check, fix pass 4</b> (CMA_BOT, seeds 1-20, node harness; the bot gives up a fight at turn 60, which it counts as lost; 4 fights did: seeds 5, 10, 11, 13). Campaigns won <b>16/20</b> (was 5/20 with the lockdown: the limit was the main difficulty), lost at the BLOCK SERVER 3 (seeds 5, 10, 11) and HQ 1 (seed 16). Fights won / mean turns / longest: D1 <b>40/40, 4.8, 7</b>; D2 <b>40/40, 7.6, 40</b>; D3 <b>38/40, 9.0, 61</b>; elite <b>8/8, 9.4, 20</b>; boss <b>16/19, 24.3, 61</b>. Operatives lost 0.0 (a fight is now won or 0 owned), HQ left 14.8, credits kept 71.2. <b>Longest fight: 61 turns (boss, seed 5, the bot conceded at 60).</b> Open: with no limit a stalled boss fight does not end by itself, the corp keeps gaining integrity (+1 a turn, plus RELAY / FIREWALL heals) but its damage stops growing once every type is armed, so a player who out-heals it holds 5-6 segments for 100+ turns (seed 10 held 6 for 120 turns). A damage ramp after all types are armed would end it; not added (not in the ruling).</p>
 <p><b>Spike implants (off by default; designer 2026-11-09).</b> Lever <b>spikeImplants</b> (0/1, Levers box; 0 = the game plays out identically: seeds 1-10 of CMA_BOT give the same fights, raids and results as the base commit cf0145dd). With 1, six implants join the pool (event room and elite rewards) and the legend; each is one clear effect, at most one step deep: a spike makes ONE segment fire once, and that fire never triggers another spike or another fire (the segments its hits take count as takeovers but never fire). All shown in the forecast, the arrows (the fire is a labeled act), the replay and the itemized log; preview = result is checked by a rules script (300 random fights: every END TURN forecast equals the result, LIVE WIRE at most once a turn, SNAP NUDGE arms what the button says). (1) <b>LIVE WIRE</b>: the first segment you take each turn fires once for you at once. (2) <b>LONG NUDGE</b> (lever spLongNudge 2): NUDGE shifts the spin by 2. (3) <b>SNAP NUDGE</b>: NUDGE moves the spin to the nearest stop in the chosen direction that arms a corp type no pointer arms now (computed on the real END TURN, so virus ticks count; none = a normal nudge); the card text and both buttons name the type; exclusive with LONG NUDGE (taking one removes the other from the pool). (4) <b>DEAD MAN'S SWITCH</b>: the first segment the corp takes from you at an END TURN fires once for you first (not one you just took that END TURN). (5) <b>OVERCHARGE</b> (spOverMax 2, spOverHp 1): unspent energy at END TURN, up to 2, becomes +1 integrity per point on your weakest segment (lowest index on ties), before the spin; it no longer carries over with CAPACITOR. (6) <b>PRIMED</b> (spPrimedDraw 2): the first card each fight that takes a segment draws 2. A dev helper CMP.dev.grant(key) gives an implant for testing. <b>Bot table</b> (nothing here steers: designer feel decides). Fight lab, 100 seeds x (fight D3, elite, boss) = 300 fights per row, the TKB search, a starter deck plus 6 random cards, the implant alone: none 11%, LIVE WIRE 20%, LONG NUDGE 10%, SNAP NUDGE 11%, DEAD MAN'S SWITCH 11%, OVERCHARGE 10%, PRIMED 11%; for scale the existing HEATSINK 18% and ZERO DAY 26%. Campaigns (CMA_BOT, lever 1, 40 seeds; the bot takes the implant with the highest IVAL): won 9/40 (22%; lever 0, 20 seeds: 5/20; lever 1 seeds 1-20: 5/20); D1 fights 80/80, D2 73/80, elites 15/25, D3 32/80, boss 9/33. Taken in 40 campaigns: LIVE WIRE 2, LONG NUDGE 4, SNAP NUDGE 2, DEAD MAN'S SWITCH 2, OVERCHARGE 5, PRIMED 5 (too few to read a win rate per implant; the campaign has too many other levers). <b>Verdicts.</b> LIVE WIRE: <b>keep</b>; the only one that felt like a power spike (11% to 20% alone): a free fire on the first takeover, and it pays most with TURRET and NODE. LONG NUDGE: <b>drop</b>; spin 2 instead of 1 did nothing measurable and is a worse version of SNAP NUDGE. SNAP NUDGE: <b>rework</b>; the idea matches the designer's note (accuracy), but \"arms a new type\" is not \"arms a safe type\", so it did nothing for the bot; try a stop that arms the fewest corp segments or the type with the least damage, and judge it by hand. DEAD MAN'S SWITCH: <b>rework</b>; one fire per END TURN on a segment that is already dying is small (11%); try firing it before every loss, or +1 integrity to its neighbors. OVERCHARGE: <b>drop</b>; the bot spends its energy anyway, so it almost never fires, and +1 or +2 integrity on one segment is too little to matter. PRIMED: <b>drop</b> as is; two draws after the first takeover rarely find playable cards in a 4-card, 2-energy turn (try +1 energy instead).</p><p><b>Fix pass 3 (three overnight testers, seeds 13, 21, 34; 2026-11-09 night).</b> Bugs: (1) <b>raid last stand</b>: when no free spot past front + gap is left for an operator, its no-go gap shrinks to 0 (any free spot past the front, at the very end the last node), and barricades and the claymore may go on any node past the front; the round text says LAST STAND (a node test checks fronts 0-23 with 1-3 operators and turrets: there is always a place move and a barricade node). (2) An operator moved up because the front passed its spot is announced in the raid log, the hint line, <code>state().text</code> and the START ROUND move text. (3) A finished fight screen shows "FIGHT OVER on turn N", no END TURN forecast, and the strip and status already show what Continue does (Heat a to b, safety net USED NOW); the lost banner names the net. (4) An equip preview for a benched operator gives the stat line, not "0 killed". Readability: the END TURN log lists each protocol hit, each segment taken (and by what) and each lost (and to what), page and API; forecasts drop "nothing" entries ("N others: no target") and say "you take X, then lose it to Y"; fire-card previews say who fires and what it hits; <code>fightMoves</code> lists each card's best 3 targets then one "also legal on" line and shows identical cards once; the raid headline is Front a to b, ground kept, the grade so far, then core and kills; each equip move carries the stat difference (the hover panel is 12 px and 320 px wide); the inventory text shows merge progress ("SMG: 2 of 3 copies for a MERGE"); the doctrine line adds your crew's live counters. Levers: <code>raidCreditsKeep</code> 1 (unspent raid credits return to the campaign) and <code>recruitAfterOverrun</code> 1 (a recruit offer after an overrun raid too while the crew is below its places; it still costs the recruit price). Nothing else changed. CMA_BOT, 20 seeds (before, e2246e13 / after): campaigns won 4 / 5; lost at boss 12 / 13, HQ fell 4 / 2; fights won D1 40/40 / 40/40, D2 39/40 / 39/40, D3 23/40 / 23/40, elites 10/14 / 10/14, boss 4/16 / 5/18; HQ left 12.1 / 13.5; operatives lost 0.5 / 0.5; crew size at the end 2.5 / 3.4; unspent raid credits dropped 53 / 0, kept 0 / 81 per campaign (the whole raid purse, 7 at the start plus income, comes back). The bot still keeps 10 credits out of the raid for a recruit it may never be offered, so the kept credits mostly buy recruits.</p>
 <p><b>Overnight lever change (coordinator, 2026-11-09 night).</b> Two fresh playtesters (seeds 13 and 21, game moves only) each lost both district-1 fights at 8-9 of 12 on the lockdown turn, then spiralled (Heat 4, Medium raid, lost runner). The bot wins those fights because it searches; a new player does not. Defaults moved, no rule: <code>earlyHp</code> 1 to 0 and <code>earlyLock</code> 1 to -1 (district-1 fights lock down after turn 9, not 7). The bot table below is from before this change.</p><p><b>Fix round 2 (designer playtest 2026-11-09): no cascades, safety net instead of the reset payout, unplayable cards marked, attack arrows, raid power and stat-difference lines, forecast toggle.</b> This supersedes every sentence below about a takeover firing or chaining, the CASCADE card, the reset payout (<code>creditsReset</code>) and the free recruit. (1) <b>No cascades</b>: a segment that changes hands never fires or runs a protocol on the flip, for either side, during cards and at END TURN (the <code>flip</code> to <code>fire</code> recursion is gone); it acts from the next END TURN on. Each corp type runs its protocol at most once per END TURN (GYRO's second pass can arm types that have not run yet, never re-run one; the boss CORE's lockdown fire counts as its type's run); a segment taken or retaken during an END TURN does not act again that END TURN (SPAWNER REINFORCE retakes a neighbor, which then does nothing). Later protocols still resolve in arming order. CASCADE left the card pool; CHAIN REACTOR / CHAIN RUNNER stay as plain +1 energy per takeover; the CHAIN keyword and the "chain" UI are reworded (the Chain archetype is now labeled Fire). <b>Retune by levers only</b>: new <code>earlyHp</code> 1 (corp integrity added in the two district-1 fights) and <code>earlyLock</code> 1 (one turn off the lockdown there); nothing else moved (hpDelta -3, counterCut 1, proTurret 3, bossHpBase 0 kept). (2) <b>Safety net</b> (<code>C.safetyNet</code>, a chip "Safety net: ready / used" in the strip): the first time a runner would be lost in a netrun the fight is still lost (no reward, Heat as a lost fight) but the runner survives ("SAFETY NET USED" screen). Afterwards a lost fight loses the runner as before: no payout, no free recruit (a recruit costs <code>recruitCost</code> 10). Fifth safehouse action <b>Restore the safety net: Heat +<code>netRestoreHeat</code> 2</b> (only when used and Heat + 2 is at most 5, no other cost; move id <code>restore</code>). The boss fight is unchanged (losing it loses the campaign). The bot restores at a safehouse when Heat is 1 or less (and picks that room then). (3) <b>NUDGE bug</b>: NUDGE costs 0 and was always legal, but the forecast box above the Nudge -1 / +1 buttons changed height when the cursor entered a button (the preview of that nudge rewrote the forecast text), so the buttons jumped 75-225 px away from under the cursor and the click missed: it felt unplayable. The row now sits above the forecast and does not move (measured: 409 / 409 / 409 px). Every card that cannot be played now is drawn dimmed with a red border and its reason in red on the card (needs N energy, already jammed / reversed this turn, no legal target: no corp segment next to yours, and so on); clicking it shows the same reason in the hint (<code>TK.why</code>; the text API says "cannot play now: reason"). (4) <b>Arrows on the wheel</b>: every corp protocol, counterattack, our pointer fires and card hits record from/to/label (<code>ev.acts</code>). After END TURN the wheel replays the acts in order, about 350 ms each (spin, each protocol, counterattack), with the acting type in the hint ("TURRET VOLLEY") and "-3" / "+2" / "v+1" at the target; Space or any input skips. Before END TURN the same arrows are drawn faintly (the forecast); a hovered card draws its own arrows from the core. Red = corp, teal = ours, green = heal. (5) <b>Raid</b>: each operator card has a POWER line (expected damage per tick against this raid's corp, armor averaged over its units; reach; shots) and its live synergies with a one-line effect; hovering a weapon in the inventory or the shop lists, per operator, "damage 4 -> 7, reach 2 -> 2, loses AKIMBO, gains DEADEYE (...)" from opCalc on a clone. (6) <b>Exact forecast (dev)</b> checkbox on the raid screen, default on, remembered in localStorage: off hides the forecast box numbers, the WILL REACH flag, the per-unit reasons and the "With it" talent lines on the page; <code>CMA.state()</code> keeps them. <b>Bot check (CMA_BOT, 20 seeds)</b>, before (base 014f40a8) / after: campaigns won 6/20 / <b>8/20</b> (lost: boss 10 / 7, HQ fell 4 / 3, cell gone 0 / 2). Fights won: district 1 <b>100% / 82.5%</b> (target 75-90), district 2 97.5% / 95%, district 3 <b>70% / 61%</b> (target 55-75), elites 17/21 / 4/5 (the bot takes few), boss <b>6/16 / 8/15 = 53%</b> (target 40-60). Operatives lost per campaign 0.8 / 0.6; HQ left 12.8 / 14.4 of 20; raids D1 20/0/0/0 / 16/2/0/2, D2 16/2/2/0 / 15/3/0/1, D3 10/3/4/3 / 12/2/1/2 (clean / B / C / overrun). Without any retune the cascade-free rules gave 4/20 (district 1 100%, district 3 57.5%, boss 4/17 = 24%); <code>earlyHp</code> 1 alone: 40 seeds district 1 92.5%, district 3 55%, boss 42%; with <code>earlyLock</code> 1 district 1 fell to 82.5%. Tried: <code>earlyHp</code> 2 (district 1 67.5%, two cells gone), <code>bossHpBase</code> -1 / -2 (boss 47% / 59% but district 1 stays 100%), <code>earlyLock</code> 1 or 2 alone (district 1 100% / 92.5%). Open: designer feel is the gate; the bot takes elites rarely and nothing was tuned for them.</p>
@@ -1827,7 +2001,7 @@ const CMP={state:()=>apiState(CUR),
   newCampaign(seed){CUR=newCampaign(seed==null?1:seed);if(typeof document!=="undefined"){const sb=document.getElementById("seed");if(sb)sb.value=CUR.seed}if(UIH)UIH.refresh("new");return apiState(CUR)},
   help:()=>["CMP.state() -> {screen, status, text, moves:['id — what it does, with its exact preview'], ids, log}.","CMP.move('id') applies one move (the part before ' — ') and returns the new state; ok:false means it was not legal.",
     "Ids: op:K, start, go:0|1, room:N, runner:ID (before every fight: the operative who jacks in; ID = the crew number in state().text; a lost fight loses them for good), play:H (no target), play:H@SEG, play:H@+1|-1 (NUDGE), end, undo, continue, card:K|skip, imp:K|skip, lielow (only lowers Heat), restore (safehouse: bring the safety net back for Heat), buy:K, upgrade:ID, remove:ID, implant, upgrade2, deploy (brings all campaign credits to the raid shop) or deploy:N (brings N),",
-    "raid: buy:I (shop slot into the inventory), reroll, merge:K:ST (e.g. merge:SMG:1, a manual merge), equip:WID:OID, unequip:WID, sell:WID, place:OID@SPOT, bench:OID, talent:OID@I (a pending talent blocks everything else), rare, wall:NODE, clay:NODE, round (START ROUND), undo, continue. Rooms: room:N where N is the room number on the floor (1 or 2). A refused move returns ok:false and msg.",
+    "raid: buy:I (shop slot into the inventory), reroll, merge:K:ST (e.g. merge:SMG:1, a manual merge), equip:WID:OID, unequip:WID, sell:WID, place:OID@SPOT, bench:OID, talent:OID@I (a pending talent blocks everything else), rare, dbuy:I (buy shop device I), dplace:ID@NODE (place or move a device; ID = the #device number), dpick:ID, clay:NODE, round (START ROUND), undo, continue. Rooms: room:N where N is the room number on the floor (1 or 2). A refused move returns ok:false and msg.",
     "aftermath: talent:OID@I, relic:K|skip, continue; recruit:K|skip (a recruit costs credits; skip gives credits). HQ integrity is the one life bar (raids damage it, nothing heals it; 0 = lost); credits come from over-cap segments, clean raids and skipped recruits; a recruit costs credits. Safety net: the first lost netrun fight spares its runner (once per campaign; safehouse move restore brings it back for Heat +netRestoreHeat). CMA.newCampaign(seed) restarts. window.CMP is the same object as window.CMA.",
     "Hand indexes refer to the hand as it is now: they shift after each card, so read state() again before the next play. Fight wheel indexes run clockwise from the top; raid ids: OID = the #crew number, WID = the #weapon number, SPOT = 1-23 beside the track (state().text lists them)."],
   get C(){return CUR},CL,CL0,heatRule,
@@ -1950,9 +2124,10 @@ function legends(){$("kwOut").innerHTML=Object.values(TK.KW).map(([w,t])=>`<b>${
   $("unitOut").innerHTML=Object.entries(AM.UNITS).map(([k,t])=>`<b style="color:${t.col}">${t.n}</b><span>hp ${AM.LVDEF[t.hp]} (×${AM.FIGHTS.medium.hp}% Medium, ×${AM.FIGHTS.hard.hp}% Hard), speed ${t.spd}, breach ${t.br}. ${t.tx}</span>`).join("")+Object.values(AM.TRAITS).map(d=>`<b style="color:#9ecbff">${d.n}</b><span>Trait. ${d.tx}</span>`).join("")+AM.SYN.map(y=>`<b style="color:var(--gold)">${y.id}</b><span>${AM.tn(y.t)} × ${y.g}. ${y.tx}</span>`).join("")+
    RELK.map(k=>`<b>${RELIC[k].n}</b><span>Relic. ${RELIC[k].tx.replace("CLAYD",AM.LVDEF.CLAYD)}</span>`).join("")+Object.values(AM.DOCTRINES).map(d=>`<b style="color:var(--corp)">${d.n}</b><span>Corp doctrine. ${d.tx}</span>`).join("")}
 function buildLevers(){const b=$("levers");b.innerHTML="";const add=(k,name,val,src)=>{const lb=document.createElement("label");lb.append(document.createTextNode(name));const i=document.createElement("input");i.type=typeof val==="number"?"number":"text";i.value=val;i.dataset.k=k;i.dataset.src=src;lb.append(i);b.append(lb)};
-  for(const k of Object.keys(CL0))add(k,CLNAME[k],CL[k],"cl");for(const k of ["energy","hand","escFrom","bossEscFrom","escArm","escHp","chainEnergy","chainImplant","chainTalent","hpDelta","counterDelta","counterCut","proTurret","proNode","nodeReach","proIce","proVirus","proRelay","proSpawn","proSpawnDmg","broodHp","broodEvery","proCache","proFw","earlyHp","earlyLock","spikeImplants","spLongNudge","spOverMax","spOverHp","spPrimedDraw"])add(k,"Netrun: "+TK.LVNAME[k],TK.LV[k],"tk");
+  for(const k of Object.keys(CL0))add(k,CLNAME[k],CL[k],"cl");for(const k of ["energy","hand","escFrom","bossEscFrom","escArm","escHp","escDmg","escDmgEvery","escDmgOff","escDmgFrom","bossEscDmgFrom","guardHits","bulwark","cmDmg","chainEnergy","chainImplant","chainTalent","hpDelta","counterDelta","counterCut","proTurret","proNode","nodeReach","proIce","proVirus","proRelay","proSpawn","proSpawnDmg","broodHp","broodEvery","proCache","proFw","earlyHp","earlyLock","spikeImplants","spLongNudge","spOverMax","spOverHp","spPrimedDraw"])add(k,"Netrun: "+TK.LVNAME[k],TK.LV[k],"tk");
+  for(const k of Object.keys(AM.LVN))add(k,"Raid: "+AM.LVN[k],AM.LVDEF[k],"am");
   $("lvNote").innerHTML=`<b>Heat-to-raid rule:</b> ${ruleTx()}. Now: ${[1,2,3].map(st=>`D${st}: ${[0,1,2,3,4,5].map(h=>`Heat ${h} ${heatRule(h,st).short}`).join(", ")}`).join(" | ")}.`}
-function applyLevers(){for(const i of $("levers").querySelectorAll("input")){const k=i.dataset.k;if(i.dataset.src==="cl"){const v=typeof CL0[k]==="number"?+i.value:i.value.trim();CL[k]=typeof CL0[k]==="number"?(isNaN(v)?CL0[k]:v):(AM.FIGHTS[v]?v:CL0[k])}else{const v=+i.value;TK.LV[k]=isNaN(v)?TK.LVDEF[k]:v}}buildLevers();legends();newGame()}
+function applyLevers(){for(const i of $("levers").querySelectorAll("input")){const k=i.dataset.k;if(i.dataset.src==="cl"){const v=typeof CL0[k]==="number"?+i.value:i.value.trim();CL[k]=typeof CL0[k]==="number"?(isNaN(v)?CL0[k]:v):(AM.FIGHTS[v]?v:CL0[k])}else if(i.dataset.src==="am"){const v=+i.value;AM.LVDEF[k]=isNaN(v)?AM_LV0[k]:v}else{const v=+i.value;TK.LV[k]=isNaN(v)?TK.LVDEF[k]:v}}buildLevers();legends();newGame()}
 function init(){UIH={refresh};
   document.addEventListener("click",e=>{const sm=e.target.closest("[data-smode]");if(sm){if(sm.disabled)return;safeMode=sm.dataset.smode;rSafe();return}const b=e.target.closest("[data-move]");if(!b||b.disabled)return;const id=b.dataset.move;if(id==="new"){$("seed").value=(+$("seed").value||1)+1;newGame();return}CMP.move(id)});
   document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!CUR)return;const sc=CUR.screen;
@@ -1968,7 +2143,7 @@ function init(){UIH={refresh};
       else if(sc==="runner")id=CUR.crew[d-1]?`runner:${CUR.crew[d-1].id}`:null;
       if(id&&ids.includes(id))CMP.move(id)}});
   $("newBtn").onclick=newGame;$("deckBtn").onclick=()=>{$("deckView").open=!$("deckView").open;if($("deckView").open)$("deckView").scrollIntoView({block:"nearest"})};
-  $("apply").onclick=applyLevers;$("resetLv").onclick=()=>{Object.assign(CL,CL0);Object.assign(TK.LV,TK.LVDEF);buildLevers();legends();newGame()};
+  $("apply").onclick=applyLevers;$("resetLv").onclick=()=>{Object.assign(CL,CL0);Object.assign(TK.LV,TK.LVDEF);Object.assign(AM.LVDEF,AM_LV0);buildLevers();legends();newGame()};
   $("botBtn").onclick=async()=>{const n=Math.max(1,Math.min(40,+$("botN").value||20));$("botBtn").disabled=true;try{const rs=await CMP_BOT.batchAsync(n,{},(i,m)=>{$("botProg").textContent=`campaign ${i}/${m}`});
       $("botOut").innerHTML=botTable(CMP_BOT.summary(rs),rs)}finally{$("botBtn").disabled=false;$("botProg").textContent="done";if(CUR&&CUR.screen==="raid")AM.ui.show(CUR.rs)}};
   $("botNote").innerHTML=BOT_NOTE;$("notes").innerHTML=NOTES;legends();buildLevers();newGame()}
