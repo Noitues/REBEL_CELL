@@ -227,3 +227,28 @@ Spike implants (8cd2915d), lever `spikeImplants`, off by default (lever off = id
 |---|---|---|---|---|
 | Raid Variety (RVA) | https://claude.ai/artifact/1o5mAeBpBFES5ejKGzPF5x | cf0145dd | kept Medium / Hard: LINE 16.4 / 14.6, FORK 16.4 / 13.1, SWITCHBACK 17.7 / 15.4 | Three tracks, six operator abilities. Builder: keep SWITCHBACK, rework FORK (units die before the split), keep FORWARD POST / DEMOLISH / HOLD THE LINE, rework OVERWATCH, drop JUMP and RALLY. |
 | Dead Drop Event (EVM) | see morning report | 2b48fffb + title | greedy CLEAN 26 / 15 / 11 of 30 by preset | Roadblock Maze as a two-minute netrun event, not wired into the campaign. Finding: many placements tie for best; the 2-block Checkpoint row preset is the only one with a real decision. |
+
+## 2026-11-10: designer playtest, breadth pass, four critics, critic passes 1-3 (campaign B v6 to v7)
+
+Designer playtest (v5): "pretty miserable"; lost fights on the turn limit; starter did not merge; barricades no choice;
+recruit unaffordable after a lost raid; energy readout showed the hovered card's result; too few choices.
+
+Rulings: no turn limit (corp escalation + damage ramp, timing is a lever); starters merge and KEEP their merged star for
+the campaign; recruit free while short; energy refund only as a possible talent; runner loss permanent; netrun won only
+at all 12; a win is a win (no graded rewards); Heat flat on win / loss (+1 / +2, elite loss +3); no wheel-as-raid-map:
+the raid map runs through the city and ground is gained by netruns on the city streets.
+
+Built (commits 40d63308, c8a5d64f, ebf0f068, 099fcad5, 869d293c, bccd82d6):
+- Combat: escalation, damage ramp, `escFlip` (closes a 151-turn boss stall), GUARD / BULWARK / COUNTERMEASURE,
+  SCRAMBLE / DISARM / STALL, hand 5, RETAKE on FIREWALL and GYRO wheels, 2 free cards a turn, GUARD refund, second
+  class passives, shorter boss.
+- Raid: devices (6 kinds, signature per class), DUG IN, LINKS, Siege / Shelling doctrines, lanes from district 2,
+  reach bands, Flankers, closed entrance camp, second slot at Lv 3, kept merges, shop interest, device combos.
+- Campaign: partial forecast by default (exact = dev toggle), safehouse credit shop, HQ loss capped at 60 % a raid.
+
+Four critics on v6 (reports D:/rc_tmp/nw/critic_b_*.md): depth of choice 3-5 / 10. Exact forecasts solved both halves;
+the raid was an entrance camp; credits were dead; Heat punished slow wins. Passes 1-3 answer these.
+
+Open after v7 (bot only, exact forecast; designer feel decides): campaigns won 10 / 20, every loss at the boss; TAR,
+SHOCK FENCE and DECOY are still barely used; barricades are rarely reached; district 1 (one lane) is still the old
+damage race; partial forecast has not been played by a person; class passives change numbers, not choices.
