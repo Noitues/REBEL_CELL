@@ -80,6 +80,7 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 .block{display:flex;flex-direction:column-reverse;gap:6px;max-width:700px;border-left:3px solid #2b3644;border-right:3px solid #2b3644;padding:6px 10px;background:linear-gradient(#0b1016,#10161e)}
 .floor{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:stretch}.floor .fl{font-family:var(--display);color:var(--dim);font-size:12px;display:flex;align-items:center}
 .rooms{display:flex;gap:8px;flex-wrap:wrap}.room{text-align:left;flex:1 1 220px;padding:8px;display:flex;flex-direction:column;gap:3px;min-height:70px}.room .nm{font-family:var(--display);font-size:14px}.room .tx{font-size:11px;color:var(--dim);line-height:1.35}
+.hpbar{position:relative;height:22px;max-width:900px;border:1px solid var(--line);border-radius:5px;background:#0b0f15;margin:6px 0;overflow:hidden}.hpbar .hpfill{position:absolute;left:0;top:0;bottom:0;opacity:.55}.hpbar .hptx{position:relative;display:block;text-align:center;font-size:12px;line-height:20px;font-weight:bold}.room.t-fight .nm{color:var(--trait)}.room.t-rack .nm{color:var(--gold)}.room.t-shop .nm{color:var(--good)}
 .room.taken{border-color:var(--us)}.room.no{opacity:.35}.room.t-elite .nm{color:var(--warn)}.room.t-boss .nm{color:var(--bad)}.room.t-safe .nm{color:var(--good)}.room.t-event .nm{color:var(--shield)}
 .roof{font-family:var(--display);color:var(--bad);font-size:13px;text-align:center;border:1px dashed #5a2a34;border-radius:4px;padding:6px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;max-width:1240px}
@@ -204,7 +205,7 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 <div class="row" style="align-items:start;gap:10px;margin-bottom:8px">
 <details open id="howtoBox" style="flex:1 1 520px"><summary>How to play (5 lines)</summary><ol class="howto">
   <li>Pick <b>2 operatives</b>, then cross the city toward <b>Corp HQ</b>: at each of 3 steps pick 1 of 2 districts.</li>
-  <li>In a district you <b>netrun</b> a city block (2 Takeover fights and 1 room). Before every fight you pick one <b>runner</b> from your crew: the deck is that runner's own deck (every operative has one: a class starter deck that rewards and safehouse buys grow, drawn from their class's card pool), and <b>a lost fight loses that runner for good</b> (the first time, the <b>safety net</b> saves them; a safehouse can restore it for Heat). Break corp segments next to yours to take them; a taken segment acts from the next END TURN.</li>
+  <li>In a district you netrun <b>streets</b> (streetsPerDistrict of them, then the raid). Each street is 8 layers of branching nodes along a street of buildings: ROUTERS (wheel fights), ELITES, TERMINALS (events), MAINFRAMES (cards and patch-ups) and SERVER RACKS (an optional one mid-street, one at the end). You pick ONE <b>runner</b> per street: the deck is that runner's own deck, their <b>health lasts the whole street</b> (no refill between fights; the corp retaking a segment of yours costs health; being thrown off the wheel costs more), and <b>a runner who runs out of health is lost for good</b> with the unbanked loot (the first time, the <b>safety net</b> saves them). Break corp segments next to yours to take them; a taken segment acts from the next END TURN.</li>
   <li>Every END TURN the pointers <b>arm</b> the corp types they land on: every corp segment of an armed type runs its <b>protocol</b> (TURRETs fire, ICE infects, ...). NUDGE, REVERSE and JAM change what is armed; taking a type removes its threat. There is no way out: a fight ends won (all 12) or lost. What you hold at the end becomes the district's <b>raid assets</b>.</li>
   <li>Then the corp <b>raids</b> the district down one track: <b>draft weapons</b>, <b>pair</b> them with your operators, put them on <b>ambush spots</b>, START ROUND. <b>Heat</b> sets the raid tier; ground kept sets the grade. Operators level up and keep their <b>talents</b>.</li>
   <li>Take the <b>BLOCK SERVER</b> at Corp HQ to win. <b>HQ integrity</b> is the one life bar: raids damage it for good (more at high Heat tiers), only a safehouse repair (credits) heals it; HQ 0 or no operative left loses. Hover for exact previews. Space = END TURN / START ROUND / continue, Z = undo.</li>
@@ -1728,6 +1729,10 @@ const CLNAME={raidKeepMax:"Most unspent raid credits that come home when the rai
   starterSize:"Cards in an operative's starter deck (a common core of BREACH, FORTIFY and NUDGE plus that class's 4 starter cards)",rewardClass:"Cards in a reward or safehouse offer drawn from the operative's class pool (the rest are neutral cards every class can see)",starterWeapons:"Starter weapons per operator (persistent, never sold; counts toward a merge and survives it)",starterMaxCost:"Starter weapon: highest cost it can roll",crewPlaces:"Raid: crew places (a smaller crew fights short-handed)",relicOffer:"Relics offered after a clean raid (0 = none)",distHpPct:"Raid: corp unit hp +% per district after the first (0 = the tier alone)",raidCreditsKeep:"Unspent raid credits return to the campaign credits at the end of the raid (0/1)",recruitAfterOverrun:"A recruit offer after an overrun raid too, while the crew is below its places (0/1)",
   bossPrep:"Boss preparation (0/1): the map shows the boss wheel and its protocols from district 3; both district-3 choices offer a safehouse, which gives one free card upgrade and one free card removal; the last district-3 fight gives a guaranteed POWER card pick",
   forecast:"Forecast shown on the page and in the API (0 = partial: armed types, spins, direct card effects, raid waves and stats; 1 = exact: also the outcome of END TURN and of the raid round). The page toggle Exact forecast and CMA_BOT always use exact",shopHeat:"Safehouse shop: lie low (Heat down) price in credits",shopHeatStep:"Safehouse shop: each lie-low buy in one visit raises the next price by this",shopHeatDown:"Safehouse shop: Heat lost per lie-low buy",shopNet:"Safehouse shop: restore the safety net, price in credits (no Heat)",shopHqCost:"Safehouse shop: repair HQ, price in credits",shopHq:"Safehouse shop: HQ integrity restored per repair",shopRemove:"Safehouse shop: remove a card, price in credits",shopUpgrade:"Safehouse shop: upgrade a card, price in credits",creditsOverCap:"Most credits one fight pays for held segments over the asset cap",creditsFast:"Credits for winning a fight before the escalation turn (0 = a win is a win, the default; the lever stays for tests)",hqRaidCapPct:"Most HQ integrity one raid can take, as % of the max HQ"};
+Object.assign(CL0,{streetDepth:8,streetMin:2,streetMax:4,streetsPerDistrict:2,rackMid:4,eliteFrom:3,eliteTo:6,elitePct:85,mfFrom:3,mfTo:5,mfExtraPct:10,terminalPct:25,linkExtraPct:45,
+  stTier1a:1,stTier1b:2,stTier1c:2,stTier2a:2,stTier2b:4,stTier2c:5,stTier3a:4,stTier3b:5,stTier3c:6,streetSeedMul:7919});
+Object.assign(CLNAME,{streetDepth:"Street: layers (the last layer is the single final server rack)",streetMin:"Street: fewest nodes in a layer",streetMax:"Street: most nodes in a layer (at most 4: four stories)",streetsPerDistrict:"Streets (netruns) a site gets before the raid on it",rackMid:"Street: the layer that holds the optional mid server rack",eliteFrom:"Street: first layer that can hold an elite",eliteTo:"Street: last layer that can hold an elite",elitePct:"Street: chance (percent) that a layer from eliteFrom to eliteTo holds one elite",mfFrom:"Street: first layer of the guaranteed MAINFRAME window",mfTo:"Street: last layer of the guaranteed MAINFRAME window",mfExtraPct:"Street: chance (percent) that another free node in layers 3 to depth-1 is also a MAINFRAME",terminalPct:"Street: chance (percent) that a remaining node (layers 2 to depth-1) is a TERMINAL",linkExtraPct:"Street: chance (percent) of each extra link to a neighboring node of the next layer",
+  stTier1a:"Fight strength tier (1,2,4,5,6) site 1, layers 1-3",stTier1b:"Fight strength tier, site 1, layers 4-6",stTier1c:"Fight strength tier, site 1, layers 7-8",stTier2a:"Fight strength tier, site 2, layers 1-3",stTier2b:"Fight strength tier, site 2, layers 4-6",stTier2c:"Fight strength tier, site 2, layers 7-8",stTier3a:"Fight strength tier, site 3, layers 1-3",stTier3b:"Fight strength tier, site 3, layers 4-6",stTier3c:"Fight strength tier, site 3, layers 7-8",streetSeedMul:"Street seed multiplier (changes every street map)"});
 let CL={...CL0};
 const OPK=["SAPPER","HACKER","GUNNER","FIXER"];
 const ROLE={GUNNER:"leans TWO-GUN / COOL HAND / POINT MAN",SAPPER:"leans DEMO / BRAWLER / GHOST",HACKER:"leans WIRED / SPOTTER / OVERCLOCK",FIXER:"leans SCAVENGER / STEADY / DEMO"};
@@ -1735,7 +1740,7 @@ const FTIER={1:[1,2],2:[4,4],3:[5,6]};/* takeover_run.html floor tiers for each 
 const ARCHK=["firewall","swarm","gyro"];
 const AKEYS=["TURRET","RELAY","NODE","SPAWNER","CACHE","FIREWALL"];
 const AEFF={TURRET:"a fixed gun beside the track (reach 2, 2 damage)",RELAY:"one free shop reroll every round",NODE:"see one more round of reinforcements ahead",SPAWNER:"the toughest unit of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one BARRICADE device in the raid's device inventory"};
-const ROOM_LBL={fight:"FIGHT",elite:"ELITE",safe:"SAFEHOUSE",event:"EVENT",boss:"BOSS"};
+const ROOM_LBL={fight:"FIGHT",elite:"ELITE",safe:"SAFEHOUSE",event:"EVENT",boss:"BOSS",rack:"SERVER RACK",shop:"MAINFRAME"};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wheelAssets=a=>TK.ARCHS[a].layout.split(",").map(p=>p.split(":")).filter(([k])=>AKEYS.includes(k)).map(([k,v])=>`${k}×${v}`).join(" ");
 const ASSET_CAP=3;/* campaign.html's cap per asset type, kept so both variants tally the same (the raid itself takes up to 4 turrets) */
@@ -1783,13 +1788,101 @@ function genCity(C){const ds=TK.shuffle(C,[...Array(12).keys()].map(i=>i+1));con
       const rooms=st===3&&CL.bossPrep?(patrol?TK.shuffle(C,["elite","safe"]):TK.shuffle(C,["safe",TK.pick(C,["event","elite"])])):patrol?TK.shuffle(C,["elite",TK.pick(C,["safe","event"])]):TK.shuffle(C,["safe","event","elite"]).slice(0,2);
       row.push({st,x,seed,name:g.name,patrol,risk:patrol?CL.patrolHeat:0,w1:[a[0],a[1]],w3:a[2],we:a[1],rooms})}
     steps.push(row)}return{steps}}
+const NODE_LBL={fight:"ROUTER",elite:"ELITE",event:"TERMINAL",shop:"MAINFRAME",rack:"SERVER RACK"};
+const NODE_CH={fight:"R",elite:"E",event:"T",shop:"M",rack:"S"};
+const STORY_LBL=["ground floor","2nd floor","3rd floor","top floor"];
+const PLACES_MID=["lobby","parking deck","loading dock","3rd floor offices","atrium","skybridge","server floor","maintenance shaft","sublevel archive","courier hall","cafeteria","security desk"];
+const isFightNode=n=>n.type==="fight"||n.type==="elite"||n.type==="rack"||n.type==="boss";
+const isEliteNode=n=>n.type==="elite"||n.type==="rack";
+const streetTier=(st,l)=>CL["stTier"+st+(l<=3?"a":l<=6?"b":"c")];
+/** The street of one site visit: layers of nodes with links; seeded, ties by node id. */
+function streetGen(seed,st){const r={rng:(Math.imul(seed|0,0x9E3779B1)^Math.imul(st+1,0x85EBCA6B)^0x1B873593)|0};const D=CL.streetDepth;
+  const ri=(a,b)=>a+Math.floor(TK.rnd(r)*(Math.max(a,b)-a+1));const chance=p=>TK.rnd(r)*100<p;
+  const mids=TK.shuffle(r,PLACES_MID.slice());const places=["street level"];for(let l=2;l<D;l++)places.push(mids[(l-2)%mids.length]);places.push("roof relay");
+  const layers=[];const smax=Math.min(4,CL.streetMax),smin=Math.min(smax,CL.streetMin);
+  for(let l=1;l<=D;l++){let k=l===D?1:(l===1||l===D-1)?ri(smin,Math.min(3,smax)):ri(smin,smax);if(l===CL.rackMid)k=Math.max(k,Math.min(3,smax));
+    const rows=TK.shuffle(r,[0,1,2,3]).slice(0,k).sort((a,b)=>a-b);
+    layers.push(rows.map((row,i)=>({id:l*10+i+1,layer:l,idx:i,row,type:"fight",arch:null,tier:streetTier(st,l),links:[],place:places[l-1]})))}
+  for(let l=0;l<D-1;l++){const A=layers[l],B=layers[l+1];
+    if(B.length===1){A.forEach(n=>{n.links=[B[0].id]});continue}
+    A.forEach((n,i)=>{const j0=A.length===1?ri(0,B.length-1):Math.round(i*(B.length-1)/(A.length-1));const set=new Set([j0]);for(const d of [-1,1])if(B[j0+d]&&set.size<3&&chance(CL.linkExtraPct))set.add(j0+d);n.links=[...set].sort((a,b)=>a-b).map(j=>B[j].id)});
+    B.forEach((m,j)=>{if(A.some(n=>n.links.includes(m.id)))return;const i0=A.length===1?0:Math.round(j*(A.length-1)/(B.length-1));const order=A.map((n,i)=>i).sort((a,b)=>Math.abs(a-i0)-Math.abs(b-i0)||a-b);const pk=order.find(i=>A[i].links.length<3);const n=A[pk!==undefined?pk:order[0]];n.links.push(m.id);n.links.sort((a,b)=>a-b)})}
+  const free=l=>layers[l-1].filter(n=>n.type==="fight");
+  layers[D-1][0].type="rack";
+  if(CL.rackMid>=1&&CL.rackMid<D){const L=layers[CL.rackMid-1];L[ri(0,L.length-1)].type="rack"}
+  for(let l=CL.eliteFrom;l<=Math.min(CL.eliteTo,D-1);l++)if(chance(CL.elitePct)){const f=free(l);if(f.length>=2)f[ri(0,f.length-1)].type="elite"}
+  {const ls=TK.shuffle(r,[...Array(Math.max(0,CL.mfTo-CL.mfFrom+1)).keys()].map(i=>CL.mfFrom+i));for(const l of ls){const f=free(l);if(f.length>=2){f[ri(0,f.length-1)].type="shop";break}}
+   if(!layers.some(L=>L.some(n=>n.type==="shop")))for(const l of ls){const f=free(l);if(f.length){f[0].type="shop";break}}}
+  for(let l=3;l<D;l++)for(const n of free(l))if(chance(CL.mfExtraPct)&&free(l).length>=2)n.type="shop";
+  for(let l=2;l<D;l++)for(const n of free(l))if(chance(CL.terminalPct)&&free(l).length>=2)n.type="event";
+  for(const L of layers)for(const n of L)if(isFightNode(n))n.arch=TK.pick(r,ARCHK);
+  return{st,seed,depth:D,layers,places}}
+const streetNodes=sg=>sg.layers.flat();
+const streetNode=(sg,id)=>streetNodes(sg).find(n=>n.id===id)||null;
+/** Distinct routes from layer 1 to the last layer (a test and map helper). */
+function streetRoutes(sg){const memo={};const f=id=>{if(memo[id]!=null)return memo[id];const n=streetNode(sg,id);return memo[id]=n.layer===sg.depth?1:n.links.reduce((a,x)=>a+f(x),0)};return sg.layers[0].reduce((a,n)=>a+f(n.id),0)}
+/* ---- the run: one operative, one street, the loot not banked yet ---- */
+const cloneDeck=d=>d.map(c=>({...c}));
+function newRun(C,op){const D=C.D;const sg=streetGen((Math.imul(C.seed,40503)+D.seed*977+D.streetNo*CL.streetSeedMul)|0,D.st);
+  return{sg,st:D.st,no:D.streetNo,op:op.id,pos:null,path:[],unb:{credits:0,fights:[]},deck0:cloneDeck(op.deck),racks:0,done:false,banked:{},maxHp:0,hp:0}}
+const runOp=C=>C.run?C.crew.find(o=>o.id===C.run.op):null;
+const nextNodes=C=>{const R=C.run;if(!R)return[];if(R.pos==null)return R.sg.layers[0];const n=streetNode(R.sg,R.pos);return n?n.links.map(id=>streetNode(R.sg,id)):[]};
+const fightTierOf=n=>n.tier;
+const nodeWheel=n=>`${TK.ARCHS[n.arch].nm} wheel (${wheelAssets(n.arch)||"CORE"})`;
+function streetMapLines(C){const R=C.run;const out=[];for(const L of R.sg.layers){out.push(`Layer ${L[0].layer} (${L[0].place}): `+L.map(n=>`${n.id}=${NODE_LBL[n.type]}${n.arch?` ${TK.ARCHS[n.arch].nm}`:""}${isFightNode(n)?` t${n.tier}`:""} [${STORY_LBL[n.row]}]${n.links.length?` -> ${n.links.join(",")}`:""}${R.path.includes(n.id)?" (visited)":""}${R.pos===n.id?" <- YOU":""}`).join(" | "))}return out}
+function runTx(C){const R=C.run;const u=R.unb;return `Unbanked loot (lost if the runner is out): ${u.credits}c, ${u.fights.length} fight${u.fights.length===1?"":"s"} of raid assets. Banked this run: ${R.bankedFights||0} fight${(R.bankedFights||0)===1?"":"s"}, ${R.bankedCr||0}c. Server racks captured: ${R.racks}.`}
+function nodeTx(C,n,short){const p=n.place+", "+STORY_LBL[n.row];const k=NODE_LBL[n.type];
+  if(n.type==="fight")return `${k}: a ${nodeWheel(n)} fight, strength tier ${n.tier} (${p})`;
+  if(n.type==="elite")return `${k}: harder ${nodeWheel(n)} fight with a soft opening, an implant on a win (${p})`;
+  if(n.type==="rack")return `${k}${n.layer===C.run.sg.depth?" (FINAL: capturing it ends the netrun)":" (optional mid rack: capturing it BANKS the run so far)"}: elite-strength ${nodeWheel(n)} fight; a win banks all loot${n.layer===C.run.sg.depth?" and clears the site":""} (${p})`;
+  if(n.type==="shop")return `${k}: buy / upgrade / remove a card (one free action) and patch up health for credits (${p})`;
+  return `${k}: an implant, two card upgrades or a patch-up (${p})`}
+function enterNode(C,n){const R=C.run;R.path.push(n.id);R.pos=n.id;C.D.cur=n;
+  if(isFightNode(n))return startStreetFight(C,n);
+  if(n.type==="shop"){C.offer={mf:true,buy:TK.rollOffer(C,[runOp(C).cls],3,true,CL.rewardClass),freeUsed:false,patches:0,free:CL.bossPrep&&C.D.st===3?{upgrade:true,remove:true}:null};C.screen="safe";return true}
+  const op=runOp(C);const imp=TK.rollImps(C,1)[0];const ups=TK.shuffle(C,op.deck.filter(c=>!c.up)).slice(0,2).map(c=>c.id);C.offer={imp,ups,street:true};C.screen="event";return true}
+function startStreetFight(C,n){const op=runOp(C);const R=C.run;C.runner=op.id;C.fighter=op.id;
+  const cfg=TK.fightCfg({imps:C.imps,ops:[op.cls],crew:[op],first:C.fights.length===0},{type:n.type==="rack"?"elite":n.type,f:n.tier,arch:n.arch});
+  C.S=TK.newFight(cfg,fightSeed(C,n),fightDeck(C,op));C.fundo=[];C.flash="";C.fturns=0;C.flog=[`${where(C)}, layer ${n.layer} (${n.place}): ${NODE_LBL[n.type]} vs the ${TK.ARCHS[n.arch].nm} wheel. Runner ${op.cs} (${op.cls}). Your beachhead is under the top pointer.`];C.screen="fight";return true}
+/* the street is over (won or lost): the next street of this site, or the raid briefing */
+function streetOver(C){C.run=null;C.offer=null;C.D.streetNo++;C.D.cur=null;C.screen=C.D.streetNo<CL.streetsPerDistrict&&C.crew.length?"runner":"brief";return true}
+function startStreet(C,opId){const op=C.crew.find(o=>o.id===opId);if(!op||C.screen!=="runner"||C.D.hq||C.run)return false;C.run=newRun(C,op);C.runner=op.id;C.fighter=null;C.screen="netrun";return true}
+/* runner health: the cap by class and level */
+function runMaxHp(o){return 30}
+/* runner health (step 2): the cap, the heal, why a heal is refused */
+function healWhy(C){return"no health to restore yet"}
+const healTx=C=>"Heal";
+const patchTx=C=>"Patch up"
+function healRun(C,n){return 0}
+/* the MAINFRAME: ONE free card action (buy one of three cards, upgrade one card, or remove one card, all in the runner's own deck), then paid upgrades, removals and patch-ups; leave when done */
+const mfFree=C=>!C.offer.freeUsed;
+function mfWhy(C,w,x){const op=runOp(C),o=C.offer;
+  if(w==="leave")return null;
+  if(w==="buy"){if(!mfFree(C))return"The free card action is used (one free buy / upgrade / remove a visit).";return o.buy.includes(x)?null:"Not one of the three cards on offer."}
+  if(w==="upgrade"){const c=op.deck.find(c=>c.id===+x);if(!c)return"No such card in the runner's deck.";if(c.up)return"That card is upgraded already.";if(!mfFree(C)&&!(o.free&&o.free.upgrade)&&purse(C)<CL.shopUpgrade)return`Not enough credits: ${CL.shopUpgrade}c (you have ${purse(C)}c).`;return null}
+  if(w==="remove"){const c=op.deck.find(c=>c.id===+x);if(!c)return"No such card in the runner's deck.";if(op.deck.length<=6)return`${op.cs}'s deck cannot go below 6 cards.`;if(!mfFree(C)&&!(o.free&&o.free.remove)&&purse(C)<CL.shopRemove)return`Not enough credits: ${CL.shopRemove}c (you have ${purse(C)}c).`;return null}
+  if(w==="patch")return patchWhy(C);
+  return"Not a MAINFRAME move (buy:K, upgrade:ID, remove:ID, patch, leave)."}
+function mfMove(C,a,b){const w=a==="mf"?b.split(":")[0]:a;const x=a==="mf"?b.split(":").slice(1).join(":"):b;if(!["buy","upgrade","remove","patch","leave"].includes(w))return false;if(mfWhy(C,w,x))return false;const op=runOp(C),o=C.offer;
+  if(w==="leave")return nextFloor(C);
+  if(w==="buy"){op.deck.push({id:C.uid++,k:x,up:false});o.freeUsed=true;return true}
+  if(w==="upgrade"){const c=op.deck.find(c=>c.id===+x);if(!mfFree(C)&&!(o.free&&o.free.upgrade))spendCr(C,CL.shopUpgrade);else if(mfFree(C))o.freeUsed=true;else o.free.upgrade=false;c.up=true;return true}
+  if(w==="remove"){const c=op.deck.find(c=>c.id===+x);if(!mfFree(C)&&!(o.free&&o.free.remove))spendCr(C,CL.shopRemove);else if(mfFree(C))o.freeUsed=true;else o.free.remove=false;op.deck.splice(op.deck.indexOf(c),1);return true}
+  if(w==="patch")return patchRun(C);return false}
+function patchWhy(C){return"No health to patch yet."}
+function patchRun(C){return false}
+/* the loot of the run becomes the cell's: credits, raid assets (the fights count for the raid) and the deck as it stands */
+function bankRun(C){const R=C.run,u=R.unb;if(u.credits){C.credits+=u.credits;C.cEarn.over+=u.credits;R.bankedCr=(R.bankedCr||0)+u.credits}for(const f of u.fights){f.banked=true;C.D.fights.push(f)}R.bankedFights=(R.bankedFights||0)+u.fights.length;u.credits=0;u.fights=[];const op=runOp(C);if(op)R.deck0=cloneDeck(op.deck);return true}
+/* credits the street can spend: the run's unbanked pile first, then the cell's */
+const purse=C=>C.credits+(C.run?C.run.unb.credits:0);
+function spendCr(C,c){if(C.run){const t=Math.min(C.run.unb.credits,c);C.run.unb.credits-=t;c-=t}C.credits-=c;C.cSpent.shop+=c}
 function districtNodes(dd){let id=0;const mk=(type,arch,tier)=>({id:id++,type,arch,tier});
   return[[mk("fight",dd.w1[0],FTIER[dd.st][0]),mk("fight",dd.w1[1],FTIER[dd.st][0])],dd.rooms.map(r=>mk(r,r==="elite"?dd.we:null,"elite")),[mk("fight",dd.w3,FTIER[dd.st][1])]]}
 const where=C=>C.D?(C.D.hq?"Corp HQ":`District ${C.D.st}, ${C.D.name}`):"";
-function enterDistrict(C,x){const dd=(C.city.steps[C.step]||[])[x];if(!dd)return false;C.D={...dd,hq:false,floor:0,nodes:districtNodes(dd),path:[],fights:[],cur:null};
-  if(dd.risk){C.heat=clamp(C.heat+dd.risk,0,5);C.heatLog.push({at:`${dd.name} patrolled`,heat:C.heat})}C.screen="netrun";return true}
+function enterDistrict(C,x){const dd=(C.city.steps[C.step]||[])[x];if(!dd)return false;C.D={...dd,hq:false,floor:0,nodes:[],streetNo:0,path:[],fights:[],cur:null};C.run=null;
+  if(dd.risk){C.heat=clamp(C.heat+dd.risk,0,5);C.heatLog.push({at:`${dd.name} patrolled`,heat:C.heat})}C.screen="runner";return true}
 function enterHQ(C){C.D={hq:true,st:4,name:"Corp HQ",seed:0,floor:0,nodes:[[{id:0,type:"boss",arch:"boss",tier:"boss"}]],path:[],fights:[],cur:null,patrol:false};C.screen="netrun"}
-const fightSeed=(C,n)=>(Math.imul(C.seed,7919)+C.D.st*7907+n.id*104729+13)|0;
+const fightSeed=(C,n)=>(Math.imul(C.seed,7919)+C.D.st*7907+n.id*104729+(C.D.streetNo||0)*15485863+13)|0;
 /* boss preparation: the boss wheel, its protocols and its escalation, shown from the start of district 3 */
 function bossInfo(html){const A=TK.ARCHS.boss;const types=[...new Set(A.layout.split(",").map(p=>p.split(":")[0]))];const cnt=Object.fromEntries(A.layout.split(",").map(p=>p.split(":")));
   const cfg=TK.fightCfg({imps:[],ops:[],crew:[]},{type:"boss",f:6,arch:"boss"});const pr=types.map(t=>`${html?"<b>":""}${t==="CORE"?"CORE":TK.proLabel(t)}${html?"</b>":""} x${cnt[t]}: ${t==="CORE"?"OVERRIDE: +1 integrity to every corp segment and 2 damage to each of your neighbors (final phase)":TK.PRO[t].tx()}`);
@@ -1849,29 +1942,43 @@ function heldOf(S){const h={};for(const g of S.segs)if(g.owner==="us")h[g.type]=
 /* Heat a fight makes (designer 2026-11-10: flat and binary): heatWin when won, heatLoss when lost (an elite has its own two); the same on turn 3 or turn 30. The boss makes none. */
 /* creditsFast (default 0: a win is a win): a win before the escalation turn of that fight pays that many credits; Heat never depends on turns */
 const isFast=(turns,esc)=>esc>0&&turns<esc;
-function fightHeat(o,type){if(type==="boss")return 0;const el=type==="elite";return o==="lost"?(el?CL.heatLossElite:CL.heatLoss):(el?CL.heatWinElite:CL.heatWin)}
+function inStreet(){return !!(typeof CUR!=="undefined"&&CUR&&CUR.run&&CUR.D&&!CUR.D.hq)}
+function fightHeat(o,type){if(type==="boss"||inStreet())return 0;const el=type==="elite";return o==="lost"?(el?CL.heatLossElite:CL.heatLoss):(el?CL.heatWinElite:CL.heatWin)}
 /* the escalation turn of the fight in hand, or of the room about to be fought */
 const escOf=C=>C.S?C.S.cfg.escFrom:C.D&&C.D.cur?TK.fightCfg({imps:C.imps,ops:[],crew:[]},{type:C.D.cur.type,f:C.D.cur.tier,arch:C.D.cur.arch}).escFrom:0;
 const fastTx=(type,esc)=>CL.creditsFast>0&&type!=="boss"&&esc>1?` Win by turn ${esc-1} (before the corp escalates): +${CL.creditsFast}c.`:"";
-const heatSched=(type,esc)=>type==="boss"?"no Heat":`Win: Heat +${fightHeat("won",type)}. Loss: Heat +${fightHeat("lost",type)}.${fastTx(type,esc)}`;
+const heatSched=(type,esc)=>type==="boss"?"no Heat":inStreet()?`Heat: none per fight; the street adds Heat +${CL.heatWin} when its final rack is captured and Heat +${CL.heatLoss} if the runner is out.${fastTx(type,esc)}`:`Win: Heat +${fightHeat("won",type)}. Loss: Heat +${fightHeat("lost",type)}.${fastTx(type,esc)}`;
 /* held segments past the asset cap in this district (the fights before this one counted): they convert to credits */
 function overCap(C,held){const prior=tally(C.D).t;let n=0;for(const k of AKEYS){const h=held[k]||0;if(!h)continue;n+=Math.min(h,Math.max(0,(prior[k]||0)+h-ASSET_CAP*Math.max(1,CL.segPerAsset)))}return n}
-function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.cur;const held=heldOf(S);const o=S.outcome;const won=o==="won";const turns=C.fturns||S.turn;
-  const esc=S.cfg.escFrom;const fast=CL.creditsFast>0&&won&&n.type!=="boss"&&isFast(turns,esc);const dh=fightHeat(o,n.type);C.heat=clamp(C.heat+dh,0,5);const op=C.crew.find(q=>q.id===C.fighter);
-  const over=won&&n.type!=="boss"?overCap(C,held):0;const credOver=Math.min(over*CL.creditsPerSeg,CL.creditsOverCap);C.credits+=credOver;C.cEarn.over+=credOver;
-  const credFast=fast?CL.creditsFast:0;C.credits+=credFast;C.cEarn.fast+=credFast;
-  const rec={st:C.D.st,dist:C.D.name,node:n.id,type:n.type,arch:n.arch,outcome:o,turns,owned:TK.owned(S),held,heat:dh,heatAfter:C.heat,runner:op?op.cs:"?",runnerCls:op?op.cls:"",over,credOver,fast,credFast,esc,runnerLost:false,netUsed:false};C.D.fights.push(rec);C.fights.push(rec);
+function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.cur;const held=heldOf(S);const o=S.outcome;const won=o==="won";const turns=C.fturns||S.turn;const R=C.run;const street=!!R&&!C.D.hq;
+  const esc=S.cfg.escFrom;const fast=CL.creditsFast>0&&won&&n.type!=="boss"&&isFast(turns,esc);const dh=street?0:fightHeat(o,n.type);C.heat=clamp(C.heat+dh,0,5);const op=C.crew.find(q=>q.id===C.fighter);
+  const over=won&&n.type!=="boss"?overCap(C,held):0;const credOver=Math.min(over*CL.creditsPerSeg,CL.creditsOverCap);const credFast=fast?CL.creditsFast:0;
+  if(street){R.unb.credits+=credOver+credFast}else{C.credits+=credOver;C.cEarn.over+=credOver;C.credits+=credFast;C.cEarn.fast+=credFast}
+  const rec={st:C.D.st,dist:C.D.name,node:n.id,layer:n.layer||0,sno:C.D.streetNo||0,type:n.type,arch:n.arch,outcome:o,turns,owned:TK.owned(S),held,heat:dh,heatAfter:C.heat,runner:op?op.cs:"?",runnerCls:op?op.cls:"",over,credOver,fast,credFast,esc,runnerLost:false,netUsed:false,banked:!street,hpAfter:S.rhp!=null?Math.max(0,S.rhp):null};C.fights.push(rec);
+  if(street){R.unb.fights.push(rec)}else C.D.fights.push(rec);
   if(dh)C.heatLog.push({at:`${C.D.name} ${n.type} (${o}, ${turns} turns)`,heat:C.heat});C.S=null;C.fundo=[];C.last=rec;C.fighter=null;
   if(n.type==="boss"){C.result=won?"won":"lost";C.endKind=won?"won":"boss";if(!won)C.died="the BLOCK SERVER";C.screen="end";return true}
-  if(!won&&op&&C.safetyNet){C.safetyNet=false;rec.netUsed=true;rec.runnerLv=op.lv}
-  else if(!won&&op){rec.runnerLost=true;rec.runnerLv=op.lv;rec.runnerDeck=op.deck.length;rec.runnerTal=op.tal.slice();loseRunner(C,op,`${C.D.name} ${n.type}`);
-    if(!C.crew.length){C.result="lost";C.endKind="cell";C.died=`the cell is gone (${op.cs} was lost in district ${C.D.st} ${n.type})`;C.screen="end";return true}}
-  const pp=won&&CL.bossPrep>0&&!C.D.hq&&C.D.st===3&&n.type==="fight"&&C.D.floor===C.D.nodes.length-1&&!C.powerPicked;if(pp)C.powerPicked=true;
-  C.offer=won?{powerPick:pp,forOp:op?op.id:0,forCs:op?op.cs:"?",forCls:op?op.cls:"",cards:pp?TK.rollPowers(C,3):TK.rollOffer(C,[op.cls],3,n.type==="elite"||!!C.D.patrol,CL.rewardClass),imps:n.type==="elite"?TK.rollImps(C,2):[],cardTaken:false,impTaken:false}:{cards:[],imps:[],cardTaken:true,impTaken:true,lost:true,saved:!!rec.netUsed};
+  if(!won)return streetDeath(C,op,rec,n);
+  if(street&&n.type==="rack"&&n.layer===R.sg.depth){R.done=true}
+  const pp=won&&CL.bossPrep>0&&!C.D.hq&&C.D.st===3&&n.type==="rack"&&n.layer===CL.streetDepth&&!C.powerPicked;if(pp)C.powerPicked=true;
+  C.offer={powerPick:pp,forOp:op?op.id:0,forCs:op?op.cs:"?",forCls:op?op.cls:"",cards:pp?TK.rollPowers(C,3):TK.rollOffer(C,[op.cls],3,isEliteNode(n)||!!C.D.patrol,CL.rewardClass),imps:isEliteNode(n)?TK.rollImps(C,2):[],cardTaken:false,impTaken:false};
   C.screen="reward";return true}
-function nextFloor(C){C.D.floor++;C.offer=null;C.screen=C.D.floor>=C.D.nodes.length?"brief":"netrun";return true}
+/* the runner is out: the street ends, the unbanked loot is gone; the safety net (once) or the permanent loss of the operative */
+function streetDeath(C,op,rec,n){const R=C.run;const u=R.unb;rec.lostCredits=u.credits;rec.lostFights=u.fights.length-1;rec.lostLayer=n.layer;C.run.dead=true;
+  const dh=fightHeat("lost",n.type==="rack"?"elite":"fight");C.heat=clamp(C.heat+dh,0,5);rec.heat=dh;rec.heatAfter=C.heat;C.heatLog.push({at:`${C.D.name} street ${R.no+1} (runner out on layer ${n.layer})`,heat:C.heat});
+  for(const f of u.fights)f.lost=true;u.credits=0;u.fights=[];
+  if(op&&C.safetyNet){C.safetyNet=false;rec.netUsed=true;rec.runnerLv=op.lv;op.deck=cloneDeck(R.deck0)}
+  else if(op){rec.runnerLost=true;rec.runnerLv=op.lv;rec.runnerDeck=op.deck.length;rec.runnerTal=op.tal.slice();loseRunner(C,op,`${C.D.name} street ${R.no+1} layer ${n.layer}`);
+    if(!C.crew.length){C.result="lost";C.endKind="cell";C.died=`the cell is gone (${op.cs} was lost in district ${C.D.st} on layer ${n.layer})`;C.screen="end";return true}}
+  C.offer={cards:[],imps:[],cardTaken:true,impTaken:true,lost:true,saved:!!rec.netUsed};C.screen="reward";return true}
+function nextFloor(C){const R=C.run;if(!R||C.D.hq){C.offer=null;C.screen="netrun";return true}
+  if(C.offer&&C.offer.lost)return streetOver(C);
+  const n=C.D.cur;if(n&&n.type==="rack"&&R.pos===n.id&&!R.banked[n.id]){R.banked[n.id]=true;R.racks++;bankRun(C)}
+  if(R.done){C.heat=clamp(C.heat+CL.heatWin,0,5);C.heatLog.push({at:`${C.D.name} street ${R.no+1} cleared`,heat:C.heat});return streetOver(C)}
+  C.offer=null;C.screen="netrun";return true}
 function rewardDone(C){const o=C.offer;if(o.cardTaken&&(o.impTaken||!o.imps.length))nextFloor(C);return true}
 /* ---- raid: Autobattle Rounds (AM) ---- */
+function tallyOf(fights){return tally({fights})}
 function tally(D){const t={},by=[];for(const f of D.fights){const row={};for(const k of AKEYS)if(f.held[k]){t[k]=(t[k]||0)+f.held[k];row[k]=f.held[k]}by.push({f,row})}return{t,by}}
 /* the raid crew is the recruited operatives and nobody else (fix 2: no hired guns); a crew below CL.crewPlaces fights short-handed */
 function raidCrew(C){return C.crew.map(o=>{const r=AM.clone(o);r.spot=null;r.xslot=(C.up&&C.up.slots[o.id])||0;return r})}
@@ -2017,6 +2124,13 @@ function shopMove(C,b){const [w,x]=b.split(":");if(WSK.includes(w))return wsMove
   if(w==="remove"){if(id==null)return false;if(freeShop(C,"remove"))C.offer.free.remove=false;else pay(CL.shopRemove);const f=findCard(C,id);f.o.deck.splice(f.o.deck.indexOf(f.c),1);return true}
   if(w==="upgrade"){if(id==null)return false;if(freeShop(C,"upgrade"))C.offer.free.upgrade=false;else pay(CL.shopUpgrade);findCard(C,id).c.up=true;return true}
   return false}
+function mfMoves(C){const M=[],o=C.offer,op=runOp(C);const R=C.run;
+  M.push({hdr:true,tx:`— MAINFRAME for ${op.cs}'s deck (${op.deck.length} cards). ${mfFree(C)?"ONE free card action (buy, upgrade or remove):":"The free action is used; more upgrades and removals cost credits:"} credits on hand ${purse(C)}c (${R.unb.credits}c of it unbanked).`});
+  if(mfFree(C))for(const k of o.buy)M.push({id:`buy:${k}`,tx:`Buy ${TK.cname(k)} (free): ${TK.kwp(TK.CARDS[k].tx(false))}`});
+  const seenU=new Set();for(const c of op.deck){const key=c.k+c.up;if(c.up||seenU.has(key))continue;seenU.add(key);const why=mfWhy(C,"upgrade",String(c.id));const fr=mfFree(C)||(o.free&&o.free.upgrade);M.push(why?{hdr:true,tx:`  (unavailable) upgrade:${c.id}: ${why}`}:{id:`upgrade:${c.id}`,tx:`Upgrade ${TK.cname(c.k)} → ${TK.kwp(TK.CARDS[c.k].tx(true))} for ${fr?"FREE":CL.shopUpgrade+"c"}`})}
+  const seenR=new Set();if(op.deck.length>6)for(const c of op.deck){const key=c.k+c.up;if(seenR.has(key))continue;seenR.add(key);const why=mfWhy(C,"remove",String(c.id));const fr=mfFree(C)||(o.free&&o.free.remove);M.push(why?{hdr:true,tx:`  (unavailable) remove:${c.id}: ${why}`}:{id:`remove:${c.id}`,tx:`Remove ${cardTx(c)} for ${fr?"FREE":CL.shopRemove+"c"}`})}
+  {const why=patchWhy(C);M.push(why?{hdr:true,tx:"  (unavailable) patch: "+why}:{id:"patch",tx:patchTx(C)})}
+  M.push({id:"leave",tx:"Leave the MAINFRAME and go back to the street map"});return M}
 function shopMoves(C){const M=[];M.push({hdr:true,tx:`— SHOP, paid in credits (you have ${C.credits}c), any number of buys, the visit goes on (the free action ends it):`});
   const one=(id,w,x,tx)=>{const why=shopWhy(C,w,x);M.push(why?{hdr:true,tx:`  (unavailable) ${id}: ${why}`}:{id,tx})};
   one("shop:heat","heat",undefined,`Lie low: Heat ${C.heat} -> ${clamp(C.heat-CL.shopHeatDown,0,5)} for ${shopHeatCost(C)}c (each buy this visit adds ${CL.shopHeatStep}c)`);
@@ -2033,8 +2147,9 @@ function doMove(C,id){if(!C||typeof id!=="string")return false;if(/[<>]/.test(id
   if(sc==="ops"){if(a==="op"&&OPK.includes(b)){if(C.pick.includes(b))C.pick=C.pick.filter(x=>x!==b);else if(C.pick.length<2)C.pick.push(b);else return false;return true}
     if(a==="start"&&C.pick.length===2){for(const k of C.pick)addOp(C,k,C.cand.find(o=>o.cls===k));C.cand=null;C.screen="map";return true}return false}
   if(sc==="map"){if(a==="go")return enterDistrict(C,+b);return false}
-  if(sc==="netrun"){if(a==="room"){const n=(C.D.nodes[C.D.floor]||[])[+b-1];return n?enterRoom(C,n.id):false}return false}
-  if(sc==="runner"){if(a==="runner"){const id=+b;return b!==""&&Number.isInteger(id)?startFight(C,id):false}return false}
+  if(sc==="netrun"){if(C.D.hq){if(a==="room"){const n=(C.D.nodes[C.D.floor]||[])[+b-1];return n?enterRoom(C,n.id):false}return false}
+    if(a==="go"){const n=nextNodes(C).find(q=>q.id===+b);return n?enterNode(C,n):false}return false}
+  if(sc==="runner"){if(a==="runner"){const id=+b;return b!==""&&Number.isInteger(id)?(C.D.hq?startFight(C,id):startStreet(C,id)):false}return false}
   if(sc==="fight"){const S=C.S;
     if(a==="continue")return S.outcome?finishFight(C):false;
     if(a==="undo"){if(!C.fundo.length)return false;C.S=C.fundo.pop();C.flog.shift();C.flash="";return true}
@@ -2044,12 +2159,12 @@ function doMove(C,id){if(!C||typeof id!=="string")return false;if(/[<>]/.test(id
     if(a==="card"&&!o.cardTaken){if(b!=="skip"){if(!o.cards.includes(b))return false;const ro=C.crew.find(x=>x.id===o.forOp);if(!ro)return false;ro.deck.push({id:C.uid++,k:b,up:false})}o.cardTaken=true;return rewardDone(C)}
     if(a==="imp"&&!o.impTaken&&o.imps.includes(b)){C.imps.push(b);o.impTaken=true;return rewardDone(C)}
     if(a==="imp"&&b==="skip"&&!o.impTaken&&o.imps.length){o.impTaken=true;return rewardDone(C)}return false}
-  if(sc==="safe"){if(a==="ws")return wsMove(C,b);if(a==="shop")return shopMove(C,b);if(a==="restore"){if(C.safetyNet||C.heat+CL.netRestoreHeat>5)return false;C.safetyNet=true;C.heat+=CL.netRestoreHeat;C.heatLog.push({at:`${C.D.name} restore the safety net`,heat:C.heat});return nextFloor(C)}
+  if(sc==="safe"){if(C.offer&&C.offer.mf)return mfMove(C,a,b);if(a==="ws")return wsMove(C,b);if(a==="shop")return shopMove(C,b);if(a==="restore"){if(C.safetyNet||C.heat+CL.netRestoreHeat>5)return false;C.safetyNet=true;C.heat+=CL.netRestoreHeat;C.heatLog.push({at:`${C.D.name} restore the safety net`,heat:C.heat});return nextFloor(C)}
     if(a==="lielow"){const h=C.heat;C.heat=clamp(C.heat-CL.lieLowHeat,0,5);if(h!==C.heat)C.heatLog.push({at:`${C.D.name} lie low`,heat:C.heat});return nextFloor(C)}
     if(a==="upgrade"){const f=findCard(C,+b);if(!f||f.c.up)return false;f.c.up=true;return nextFloor(C)}
     if(a==="remove"){const f=findCard(C,+b);if(!f||f.o.deck.length<=6)return false;f.o.deck.splice(f.o.deck.indexOf(f.c),1);return nextFloor(C)}
     if(a==="buy"){const [k,oid]=b.split("@");if(!C.offer.buy.includes(k))return false;const els=buyOps(C,k);const op=oid!=null&&oid!==""?els.find(o=>o.id===+oid):els.length===1?els[0]:null;if(!op)return false;op.deck.push({id:C.uid++,k,up:false});return nextFloor(C)}return false}
-  if(sc==="event"){if(a==="implant"&&C.offer.imp){C.imps.push(C.offer.imp);return nextFloor(C)}
+  if(sc==="event"){if(a==="heal"&&C.offer.street&&healWhy(C)==null){healRun(C,CL.termHeal);return nextFloor(C)}if(a==="implant"&&C.offer.imp){C.imps.push(C.offer.imp);return nextFloor(C)}
     if(a==="upgrade2"){for(const id2 of C.offer.ups){const f=findCard(C,id2);if(f)f.c.up=true}return nextFloor(C)}return false}
   if(sc==="brief"){if(a==="deploy"){const n=b===""?C.credits:Math.floor(+b);if(!(n>=0)||n>C.credits)return false;return deploy(C,n)}return false}
   if(sc==="raid"){const s=C.rs;if(!s)return false;
@@ -2212,16 +2327,18 @@ function raidText(s){const L=[];const r=s.result;
   return L.join("\n")}
 function legal(C){const sc=C.screen,M=[];
   if(sc==="ops"){for(const k of OPK)M.push({id:`op:${k}`,tx:`${C.pick.includes(k)?"Unpick":"Pick"} ${k} ${opTx(C.cand.find(o=>o.cls===k))}: starter deck of ${CL.starterSize} (core + ${TK.CLASSCARDS[k].starter.map(TK.cname).join(", ")}); offered from ${TK.classOffers(k).length} cards built around ${CLASSSYN[k].card}; netrun: ${TK.OPS[k].tx} Raid: traits ${trTx(C.cand.find(o=>o.cls===k))} (rolled now, kept for the campaign).`});if(C.pick.length===2)M.push({id:"start",tx:`Start the campaign with ${C.pick.join(" + ")}`})}
-  else if(sc==="map"){C.city.steps[C.step].forEach((d,i)=>M.push({id:`go:${i}`,tx:`${d.name}: ${d.patrol?`PATROLLED (+${d.risk} Heat on entry, richer card offers)`:"quiet"}; wheels ${TK.ARCHS[d.w1[0]].nm} or ${TK.ARCHS[d.w1[1]].nm}, then ${TK.ARCHS[d.w3].nm}; rooms ${d.rooms.map(r=>ROOM_LBL[r]).join(" or ")}; raid at Heat ${Math.min(5,C.heat+d.risk)} on entry (district ${C.step+1}): ${heatRule(Math.min(5,C.heat+d.risk),C.step+1).tx}; ${heatRule(Math.min(5,C.heat+d.risk),C.step+1).why}`}));for(const m of wsMoves(C))M.push(m)}
-  else if(sc==="netrun")C.D.nodes[C.D.floor].forEach((n,i)=>M.push({id:`room:${i+1}`,tx:`Room ${i+1} on floor ${C.D.floor+1}: ${roomTx(C,n)}`}));
-  else if(sc==="runner")for(const o of C.crew.slice().sort((a,b)=>a.id-b.id))M.push({id:`runner:${o.id}`,tx:`${o.id===C.runner?"(last runner) ":""}Jack in as ${opTx(o)}. Deck for this fight: ${o.cs}'s own ${o.deck.length} cards (${deckArchTx(o)}; key cards ${deckKeys(o)}). Netrun passive: ${TK.OPS[o.cls].tx} If this fight is lost: ${lossTx(C,o)} (their whole deck goes with them).`});
+  else if(sc==="map"){C.city.steps[C.step].forEach((d,i)=>M.push({id:`go:${i}`,tx:`${d.name}: ${d.patrol?`PATROLLED (+${d.risk} Heat on entry, richer card offers)`:"quiet"}; ${CL.streetsPerDistrict} streets of ${CL.streetDepth} layers (assets: ${[...new Set([d.w1[0],d.w1[1],d.w3])].map(a=>TK.ARCHS[a].nm.slice(0,4)+" "+(wheelAssets(a)||"CORE")).join(", ")}); raid at Heat ${Math.min(5,C.heat+d.risk)} on entry (district ${C.step+1}): ${heatRule(Math.min(5,C.heat+d.risk),C.step+1).tx}; ${heatRule(Math.min(5,C.heat+d.risk),C.step+1).why}`}));for(const m of wsMoves(C))M.push(m)}
+  else if(sc==="netrun"&&C.D.hq)C.D.nodes[C.D.floor].forEach((n,i)=>M.push({id:`room:${i+1}`,tx:`Room ${i+1} on floor ${C.D.floor+1}: ${roomTx(C,n)}`}));
+  else if(sc==="netrun")nextNodes(C).forEach(n=>M.push({id:`go:${n.id}`,tx:`Layer ${n.layer} (${n.place}), ${STORY_LBL[n.row]}: ${nodeTx(C,n)}`}));
+  else if(sc==="runner")for(const o of C.crew.slice().sort((a,b)=>a.id-b.id))M.push({id:`runner:${o.id}`,tx:`${o.id===C.runner?"(last runner) ":""}${C.D.hq?"Jack in":"Run the street"} as ${opTx(o)}. Deck for this fight: ${o.cs}'s own ${o.deck.length} cards (${deckArchTx(o)}; key cards ${deckKeys(o)}). Netrun passive: ${TK.OPS[o.cls].tx} If this fight is lost: ${lossTx(C,o)} (their whole deck goes with them).`});
   else if(sc==="fight")return fightMoves(C);
   else if(sc==="reward"){const o=C.offer;if(o.lost)M.push({id:"continue",tx:"Continue (the fight was lost: no reward)"});else{if(!o.cardTaken){M.push({hdr:true,tx:`— a card for ${o.forCs}'s deck (${o.forCls}${o.powerPick?"; boss preparation POWER":"; at least "+CL.rewardClass+" of the offers come from the "+o.forCls+" class pool"}):`});for(const k of o.cards)M.push({id:`card:${k}`,tx:`Take ${TK.cname(k)} for ${o.forCs}: ${TK.kwp(TK.CARDS[k].tx(false))}`});M.push({id:"card:skip",tx:"Take no card"})}
     if(!o.impTaken&&o.imps.length){for(const k of o.imps)M.push({id:`imp:${k}`,tx:`Implant ${TK.INAME[k]}: ${TK.IMPS[k]}`});M.push({id:"imp:skip",tx:"Take no implant"})}}}
+  else if(sc==="safe"&&C.offer.mf)return mfMoves(C);
   else if(sc==="safe"){M.push({id:"lielow",tx:lieLowTx(C)});if(!C.safetyNet&&C.heat+CL.netRestoreHeat<=5)M.push({id:"restore",tx:`Restore the safety net: Heat ${C.heat} -> ${C.heat+CL.netRestoreHeat} (no other effect)`});else M.push({hdr:true,tx:"  (unavailable) restore: "+restoreWhy(C)});for(const m of shopMoves(C))M.push(m);M.push({hdr:true,tx:"— FREE action, buy one of:"});for(const k of C.offer.buy)for(const o of buyOps(C,k))M.push({id:`buy:${k}@${o.id}`,tx:`Buy ${TK.cname(k)} for ${o.cs}'s deck (${o.cls}): ${TK.kwp(TK.CARDS[k].tx(false))}`});
     M.push({hdr:true,tx:"— upgrade one card (each operative has their own deck):"});for(const o of C.crew){const seen=new Set();for(const c of o.deck){const key=c.k+c.up;if(seen.has(key))continue;seen.add(key);if(!c.up)M.push({id:`upgrade:${c.id}`,tx:`Upgrade ${TK.cname(c.k)} (${o.cs}) → ${TK.kwp(TK.CARDS[c.k].tx(true))}`})}}
     if(removable(C).length){M.push({hdr:true,tx:"— remove one card (a deck cannot go below 6):"});for(const o of removable(C)){const sr=new Set();for(const c of o.deck){const key=c.k+c.up;if(sr.has(key))continue;sr.add(key);M.push({id:`remove:${c.id}`,tx:`Remove ${cardTx(c)} (${o.cs})`})}}}}
-  else if(sc==="event"){if(C.offer.imp)M.push({id:"implant",tx:`Take implant ${TK.INAME[C.offer.imp]}: ${TK.IMPS[C.offer.imp]}`});M.push({id:"upgrade2",tx:`Upgrade ${C.offer.ups.map(id=>{const f=findCard(C,id);return f?cardTx(f.c)+" ("+f.o.cs+")":"?"}).join(" and ")}`})}
+  else if(sc==="event"){if(C.offer.street&&!healWhy(C))M.push({id:"heal",tx:healTx(C)});if(C.offer.imp)M.push({id:"implant",tx:`Take implant ${TK.INAME[C.offer.imp]}: ${TK.IMPS[C.offer.imp]}`});M.push({id:"upgrade2",tx:`Upgrade ${C.offer.ups.map(id=>{const f=findCard(C,id);return f?cardTx(f.c)+" ("+f.o.cs+")":"?"}).join(" and ")}`})}
   else if(sc==="brief"){M.push({id:"deploy",tx:`Deploy the crew bringing all ${C.credits}c of campaign credits to the shop`});if(C.credits>0){M.push({id:"deploy:0",tx:`Deploy bringing no campaign credits (keep ${C.credits}c; a recruit is ${rcTx(C)})`});if(C.credits>1)M.push({id:"deploy:N",tx:`deploy:N brings N of your ${C.credits}c (0-${C.credits}); the rest stays in the campaign. ${keepTx().replace(/^u/,"U")}.`})}for(const m of wsMoves(C))M.push(m)}
   else if(sc==="raid")return raidMoves(C);
   else if(sc==="after"){const r=C.after;for(const o of pendingCrew(C))o.offers[0].forEach((e,i)=>M.push({id:`talent:${o.id}@${i}`,tx:`${o.cs} learns ${AM.TALENTS[e.k].n}${e.tr?" ("+AM.tn(e.tr)+")":""}: ${e.tr?AM.TRAITS[e.tr].tx:AM.TALENTS[e.k].tx}`}));
@@ -2237,10 +2354,13 @@ function statusTx(C){const ov=C.screen==="fight"&&C.S&&C.S.outcome?overInfo(C):n
 function screenTx(C){const sc=C.screen,L=[];
   if(sc==="ops"){L.push(`Pick 2 of 4 operatives (picked: ${C.pick.join(", ")||"none"}). Each adds 2 cards and a netrun passive, and is a raid operator whose traits were rolled now: levels and talents grow over the campaign.`);for(const o of C.cand)L.push(`  ${o.cls}: ${opTx(o)}. ${o.traits.map(t=>AM.tn(t)+": "+AM.TRAITS[t].tx).join(" ")}`)}
   else if(sc==="map"){L.push(`City map, step ${C.step+1} of 3 toward Corp HQ. Pick one district: you netrun it (2 fights + 1 room), then the corp raids it. Done: ${C.done.map(d=>`${d.name} (${d.grade})`).join(", ")||"none"}.`);if(CL.bossPrep>0&&C.step>=2){const b=bossInfo(false);L.push(`Boss preparation: ${b.title}. ${b.rule} Protocols: ${b.protocols.join(" ")} ${b.esc} Each district-3 choice offers a SAFEHOUSE (one free card upgrade and one free removal); the last district-3 fight gives one guaranteed POWER pick.`)}}
+  else if(sc==="netrun"&&!C.D.hq){const R=C.run,op=runOp(C),cur=R.pos!=null?streetNode(R.sg,R.pos):null;L.push(`${where(C)}: STREET ${R.no+1} of ${CL.streetsPerDistrict}, runner ${op.cs} (${op.cls}). ${cur?`You are on layer ${cur.layer} of ${R.sg.depth} (${cur.place}, ${STORY_LBL[cur.row]}).`:"You are at the street entrance: pick a layer-1 router."} Pick the next node with go:ID.`);L.push(...streetMapLines(C));L.push(runTx(C))}
   else if(sc==="netrun"){L.push(`${where(C)}: block climb, floor ${C.D.floor+1}/${C.D.nodes.length}. Pick a room.`);if(!C.D.hq)L.push(`Held so far (raid assets): ${assetStr(tally(C.D).t)}. After the top floor: the raid.`);else L.push(`The BLOCK SERVER: take all 12 to win. Every boss segment has +${CL.bossHpBase} integrity, Heat ${C.heat} adds +${C.heat*CL.hqHeatHp}.`)}
+  else if(sc==="runner"&&!C.D.hq){L.push(`${where(C)}: street ${C.D.streetNo+1} of ${CL.streetsPerDistrict}. Pick the RUNNER for this whole street (runner:ID). One operative runs all of it with their own deck (${C.crew.map(o=>o.cs+" "+o.deck.length+" cards").join(", ")}); the street's loot is UNBANKED until the runner captures a SERVER RACK. ${C.safetyNet?"The SAFETY NET saves the runner this once if the run ends in a loss (the unbanked loot and new cards are still lost).":"A runner who is out is lost for good (deck and talents with them)."} Preselected: ${(C.crew.find(o=>o.id===C.runner)||{cs:"?"}).cs}.`)}
   else if(sc==="runner"){const n=C.D.cur;L.push(`${where(C)}: ${ROOM_LBL[n.type]} vs ${TK.ARCHS[n.arch].nm}. Pick the RUNNER who jacks in (runner:ID). Each operative has their own deck and only the runner's deck is used (${C.crew.map(o=>o.cs+" "+o.deck.length+" cards").join(", ")}); the runner's passive, traits and talents apply. A lost runner takes their deck with them. ${n.type==="boss"?"Losing the BLOCK SERVER fight loses the campaign.":"A lost fight loses the runner for good."} Preselected: ${(C.crew.find(o=>o.id===C.runner)||{cs:"?"}).cs}.`)}
   else if(sc==="fight"){const n=C.D.cur;L.push(`${where(C)}: ${ROOM_LBL[n.type]} vs ${TK.ARCHS[n.arch].nm}, runner ${(runnerOf(C)||{cs:"?"}).cs}. ${heatSched(n.type,C.S.cfg.escFrom)} ${TK.escSched(C.S.cfg,C.S.escDelay)} (if lost: ${lossTx(C)}). No way out: the fight ends won (all 12) or lost (0 owned). There is no turn limit: the corp escalates instead.`);L.push(TK.fightText(C.S));if(C.S.outcome){const ov=overInfo(C);L.push(`Held: ${assetStr(heldOf(C.S))}. ${overTx(C)}${ov.won||ov.boss?"":ov.net?"":" (their class cards leave the deck)"}. Heat +${ov.dh}.`)}}
-  else if(sc==="reward"){const r=C.last;L.push(`Fight ${r.outcome} on turn ${r.turns}: held ${assetStr(r.held)} → raid assets. Heat +${r.heat} (now ${C.heat}).${r.credOver?` ${r.over} held segment${r.over>1?"s":""} over the asset cap → +${r.credOver} credits${r.over*CL.creditsPerSeg>r.credOver?` (capped at ${CL.creditsOverCap} a fight)`:""}.`:""}${r.credFast?` Fast win (before turn ${r.esc}): +${r.credFast} credits.`:""}${r.runnerLost?` RUNNER LOST: ${r.runner} (${r.runnerCls}, Lv ${r.runnerLv}${r.runnerTal&&r.runnerTal.length?", talents "+r.runnerTal.map(k=>AM.TALENTS[k].n).join(", "):""}) is gone for good, their whole deck went with them. A recruit is ${rcTx(C)} and arrives at Lv 1 with no talents. The safety net is gone (restore it at a safehouse for Heat +${CL.netRestoreHeat}).`:""}${r.netUsed?` SAFETY NET USED: ${r.runner} (${r.runnerCls}, Lv ${r.runnerLv}) survives this once, the fight is still lost (no reward). The net is gone until restored at a safehouse (Heat +${CL.netRestoreHeat}).`:""}`)}
+  else if(sc==="reward"){const r=C.last;L.push(`Fight ${r.outcome} on turn ${r.turns}: held ${assetStr(r.held)} → raid assets${C.run&&!C.D.hq?(r.banked?" (banked)":" (UNBANKED until a server rack is captured)"):""}. ${C.run&&!C.D.hq?"Heat unchanged (the street makes Heat once).":"Heat +"+r.heat+" (now "+C.heat+")."}${r.credOver?` ${r.over} held segment${r.over>1?"s":""} over the asset cap → +${r.credOver} credits${r.over*CL.creditsPerSeg>r.credOver?` (capped at ${CL.creditsOverCap} a fight)`:""}.`:""}${r.credFast?` Fast win (before turn ${r.esc}): +${r.credFast} credits.`:""}${r.runnerLost?` RUNNER LOST: ${r.runner} (${r.runnerCls}, Lv ${r.runnerLv}${r.runnerTal&&r.runnerTal.length?", talents "+r.runnerTal.map(k=>AM.TALENTS[k].n).join(", "):""}) is gone for good, their whole deck went with them. A recruit is ${rcTx(C)} and arrives at Lv 1 with no talents. The safety net is gone (restore it at a safehouse for Heat +${CL.netRestoreHeat}).`:""}${r.netUsed?` SAFETY NET USED: ${r.runner} (${r.runnerCls}, Lv ${r.runnerLv}) survives this once, the fight is still lost (no reward). The net is gone until restored at a safehouse (Heat +${CL.netRestoreHeat}).`:""}`)}
+  else if(sc==="safe"&&C.offer.mf)L.push(`MAINFRAME on layer ${C.D.cur.layer} (${C.D.cur.place}) for ${runOp(C).cs}'s deck (${runOp(C).deck.length} cards). ONE free card action (buy one of three cards, upgrade a card or remove a card; ${C.offer.freeUsed?"used":"available"}); more upgrades ${CL.shopUpgrade}c, removals ${CL.shopRemove}c; patch up for credits. Credits ${purse(C)}c (${C.run.unb.credits}c unbanked). ${runTx(C)}`);
   else if(sc==="safe")L.push(`Safehouse: ONE free action (lie low -${CL.lieLowHeat} Heat, restore the safety net for Heat +${CL.netRestoreHeat}, or buy / upgrade / remove one card; it ends the visit) PLUS the shop, paid in credits (you have ${C.credits}c), any number of buys: lie low -${CL.shopHeatDown} Heat ${shopHeatCost(C)}c, safety net ${CL.shopNet}c, HQ +${CL.shopHq} for ${CL.shopHqCost}c, remove a card ${CL.shopRemove}c, upgrade a card ${CL.shopUpgrade}c.${C.safetyNet||C.heat+CL.netRestoreHeat<=5?"":" Restore for Heat is unavailable: "+restoreWhy(C)}`);else if(sc==="event")L.push("Event: pick one.");
   else if(sc==="brief"){const {t,by}=tally(C.D);const c=raidCfg(C);L.push(`Raid briefing, ${C.D.name}: TIER ${AM.FIGHTS[c.fight].nm.toUpperCase()} (${c.why}). The corp column (${CL.raidRounds} rounds) pushes down the track to your Safehouse.`);
     L.push(`CORP DOCTRINE before the shop opens: ${corpLine(C)}. Rule: ${ruleTx()}.`);
@@ -2259,6 +2379,9 @@ function apiState(C){if(!C)return{screen:"none",text:"No campaign.",moves:[]};co
    Fights: TKR_BOT's short search (TKB.best), fought to the end (there is no JACK OUT since fix 1). Raids: AMR_BOT each round (talents, auction, draft toward synergies, then pairing x spot searched with the exact forecast, one round ahead). Relic: armorer, fence, quarter, claymore, longrifle, bunks in that order.
    Map: a quiet district when Heat is 3+ or HQ is under 60%, else the patrolled one. Rooms: lie low when Heat 3+, an elite when three operatives are alive, the best is Lv 2+ and Heat is 2 or less, else an event. Runner: the highest-level operative. Deploy: brings all campaign credits, except the recruit price when a recruit offer is still ahead and the crew is short. Recruit: first free of GUNNER, SAPPER, HACKER, FIXER when it can afford it (or it is free), else skip for credits. */
 const BOT_CONCEDE=150;
+/* the street bot (v10): lever-like constants, all fractions of the runner's health */
+const BOT_RACK_PCT=60,BOT_HURT_PCT=60,BOT_ELITE_PCT=50,BOT_PATCH_PCT=70;
+const runFrac=C=>C.run&&C.run.maxHp?C.run.hp/C.run.maxHp:1;
 const AM_LV0={...AM.LVDEF};
 const CMP_BOT=(function(){
   const PAIRS=[];for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)PAIRS.push([OPK[a],OPK[b]]);
@@ -2272,6 +2395,20 @@ const CMP_BOT=(function(){
     if(C.rs&&!C.rs.result)C.stuck={round:C.rs.round,pending:AM.pending(C.rs).map(o=>o.cs)};if(!stay&&C.rs&&C.rs.result)doMove(C,"continue")}
   const RPREF=["armorer","fence","quarter","claymore","longrifle"];
   /* bots always use the exact forecast (critic pass 1): the flag covers everything a campaign run prints or reads */
+  /* route choice: a score per next node plus a third of the best node behind it; the mid rack when healthy, a MAINFRAME or a patching TERMINAL when hurt, no ELITE under half health */
+  function nodeScore(C,n){const f=runFrac(C)*100;const R=C.run;
+    if(n.type==="rack")return n.layer===R.sg.depth?100:(f>=BOT_RACK_PCT?95:20);
+    if(n.type==="shop")return f<BOT_HURT_PCT?90:40;
+    if(n.type==="event")return f<BOT_HURT_PCT?70:45;
+    if(n.type==="elite")return f>=BOT_ELITE_PCT?60:5;
+    return 50}
+  function botRoute(C){const R=C.run;const ns=nextNodes(C);let best=ns[0],bs=-1e9;for(const n of ns){const kids=n.links.map(id=>streetNode(R.sg,id));let s=nodeScore(C,n)+0.35*Math.max(0,...kids.map(k=>nodeScore(C,k)));if(s>bs+1e-9){bs=s;best=n}}return best}
+  function botMainframe(C){const op=runOp(C),o=C.offer;let g=0;
+    if(mfFree(C)){const c=op.deck.filter(c=>!c.up).sort((a,b)=>(TKB.VAL[b.k]||0)-(TKB.VAL[a.k]||0)||a.id-b.id)[0];let bk=null,bv=4.5;for(const k of o.buy){const v=TKB.cardScore(op,k);if(v>bv){bv=v;bk=k}}
+      if(bk)doMove(C,"buy:"+bk);else if(c)doMove(C,"upgrade:"+c.id);else{const r=op.deck.length>10?op.deck.filter(c=>TKB.VAL[c.k]!=null).sort((a,b)=>TKB.VAL[a.k]-TKB.VAL[b.k]||b.id-a.id)[0]:null;if(r&&TKB.VAL[r.k]<=3)doMove(C,"remove:"+r.id)}}
+    if(o.free&&o.free.upgrade){const c=op.deck.filter(c=>!c.up).sort((a,b)=>(TKB.VAL[b.k]||0)-(TKB.VAL[a.k]||0)||a.id-b.id)[0];if(c)doMove(C,"upgrade:"+c.id)}
+    while(g++<6&&runFrac(C)*100<BOT_PATCH_PCT&&!patchWhy(C)&&doMove(C,"patch"));
+    doMove(C,"leave")}
   function runOne(seed,opt){FCS.bot++;try{return runOne0(seed,opt)}finally{FCS.bot--}}
   /* the bot spends spare credits in the safehouse shop, keeping a recruit's price: the net first, then HQ when worn down, then Heat when hot */
   /* v9b workshop: the bot spends credits above a floor (a recruit price while one is still ahead, plus BOT_BRING for the raid shop) on permanent power: HQ repair when worn, the device stars it uses, inventory, then weapon slots for the best operatives */
@@ -2297,6 +2434,7 @@ const CMP_BOT=(function(){
     doMove(C,"op:"+pair[0]);doMove(C,"op:"+pair[1]);doMove(C,"start");let g=0;
     while(C.screen!=="end"&&g++<300){const sc=C.screen;
       if(sc==="map"){botWs(C);const row=C.city.steps[C.step];const q=row.findIndex(d=>!d.patrol);const p=1-q;doMove(C,"go:"+((C.heat>=3||C.hqHp<C.hqMax*0.6)?q:p))}
+      else if(sc==="netrun"&&!C.D.hq)doMove(C,"go:"+botRoute(C).id);
       else if(sc==="netrun"){const ns=C.D.nodes[C.D.floor];const has=t=>ns.find(n=>n.type===t);let n=ns[0];
         if(ns.length>1&&ns[0].type==="fight")n=ns[0];
         else if(C.heat>=3&&has("safe"))n=has("safe");else if(!C.safetyNet&&C.heat<=1&&has("safe"))n=has("safe");else if(C.crew.length>=3&&bestRunner(C).lv>=2&&C.heat<=2&&has("elite"))n=has("elite");else if(C.D.st===3&&CL.bossPrep>0&&has("safe"))n=has("safe");else if(has("event"))n=has("event");else if(has("safe"))n=has("safe");
@@ -2306,8 +2444,9 @@ const CMP_BOT=(function(){
       else if(sc==="reward"){const o=C.offer;if(o.lost){doMove(C,"continue");continue}
         if(o.imps.length&&!o.impTaken)doMove(C,"imp:"+o.imps.slice().sort((a,b)=>TKB.IVAL[b]-TKB.IVAL[a])[0]);
         if(!o.cardTaken&&C.screen==="reward"){let bk="skip",bv=4.5;const ro=C.crew.find(x=>x.id===o.forOp);for(const k of o.cards){const v=TKB.cardScore(ro,k);if(v>bv){bv=v;bk=k}}doMove(C,"card:"+bk)}}
+      else if(sc==="safe"&&C.offer.mf)botMainframe(C);
       else if(sc==="safe"){botShop(C);if(!C.safetyNet&&C.heat<=1&&C.heat+CL.netRestoreHeat<=5)doMove(C,"restore");else if(C.heat>=3)doMove(C,"lielow");else{const c=botDeck(C).filter(c=>!c.up).sort((a,b)=>TKB.VAL[b.k]-TKB.VAL[a.k]||a.id-b.id)[0];if(!c||!doMove(C,"upgrade:"+c.id))doMove(C,"lielow")}}
-      else if(sc==="event"){if(!(C.offer.imp&&doMove(C,"implant")))doMove(C,"upgrade2")}
+      else if(sc==="event"){if(C.offer.street&&runFrac(C)*100<BOT_HURT_PCT&&doMove(C,"heal")){}else if(!(C.offer.imp&&doMove(C,"implant")))doMove(C,"upgrade2")}
       else if(sc==="brief"){botWs(C);const keep=(C.crew.length<CL.crewPlaces&&C.step<2&&OPK.some(k=>!C.ops.includes(k)))?Math.min(C.credits,recruitCostNow(C)):0;doMove(C,"deploy:"+(C.credits-keep))}
       else if(sc==="raid")raid(C);
       else if(sc==="after"){const r=C.after;if(r.relics.length&&!r.relicTaken){const k=RPREF.find(x=>r.relics.includes(x));doMove(C,"relic:"+(k||"skip"))}botWs(C);doMove(C,"continue")}
@@ -2399,10 +2538,10 @@ function dcard(d,i,cur,done){const C=CUR;const rule=r=>ROOM_LBL[r];const hh=Math
   const inner=`<span class="nm">${d.name}</span><span class="tag">${d.patrol?`PATROLLED · +${d.risk} Heat on entry · richer card offers`:"QUIET · no Heat on entry"}</span>
    <span class="ln">Wheels: <b>${TK.ARCHS[d.w1[0]].nm}</b> or <b>${TK.ARCHS[d.w1[1]].nm}</b>, then <b>${TK.ARCHS[d.w3].nm}</b></span>
    <span class="ln">Assets they hold: ${[...new Set([d.w1[0],d.w1[1],d.w3])].map(a=>`${TK.ARCHS[a].nm.slice(0,4)}: ${wheelAssets(a)}`).join(" · ")}</span>
-   <span class="ln">Middle floor: <b>${d.rooms.map(rule).join("</b> or <b>")}</b></span>
+   <span class="ln">${CL.streetsPerDistrict} streets of ${CL.streetDepth} layers (about 5 fights each), a mid and a final server rack; then the raid</span>
    <span class="ln">Raid: ${cur?`at Heat ${hh} on entry: <b>${hr.tx}</b> (${hr.why}), ${nw}; Heat at deploy decides`:`base ${TNAME(tierFor(d.st,2).base)}, shifted by your Heat at deploy`}</span>${done?`<span class="ln">Raid result: <b>${done.grade.toUpperCase()}</b></span>`:""}`;
   return cur?`<button class="dcard${d.patrol?" patrol":""} cur" data-move="go:${i}" title="Go to ${esc(d.name)} (key ${i+1})">${inner}</button>`:`<div class="dcard panel${d.patrol?" patrol":""}${done?" done":" past"}">${inner}</div>`}
-function rMap(){const C=CUR;let h=`<h2>City map: step ${C.step+1} of 3 toward Corp HQ</h2><p class="note">Pick one district (keys 1 / 2). You netrun its block (2 Takeover fights and a middle room), then the corp raids its streets with what you held as assets. Heat now ${C.heat}.</p><div class="city"><div class="endcap">YOUR CELL<br><span class="note">start</span></div>`;
+function rMap(){const C=CUR;let h=`<h2>City map: step ${C.step+1} of 3 toward Corp HQ</h2><p class="note">Pick one district (keys 1 / 2). You netrun its streets (a run of branching fights, terminals and mainframes ending at a server rack), then the corp raids its streets with what you held as assets. Heat now ${C.heat}.</p><div class="city"><div class="endcap">YOUR CELL<br><span class="note">start</span></div>`;
   C.city.steps.forEach((row,s)=>{h+=`<div class="cstep"><h3>Step ${s+1}${s<C.step?" · done":s===C.step?" · choose":""}</h3>${row.map((d,i)=>{const done=C.done.find(x=>x.st===s+1&&x.name===d.name);return dcard(d,i,s===C.step,done)}).join("")}</div>`});
   h+=`<div class="endcap hq">CORP HQ<br><span class="note">BLOCK SERVER boss netrun<br>+${CL.bossHpBase} integrity, +${CL.hqHeatHp} per Heat</span></div></div>`;
   if(CL.bossPrep>0&&C.step>=2){const b=bossInfo(true);h+=`<div class="panel assets" style="max-width:900px;margin-top:8px"><b>Boss preparation: ${b.title}</b><br>${esc(b.rule)}<br>${b.protocols.map(x=>`<div>${x}</div>`).join("")}<div class="note">${esc(b.esc)}</div><div class="note">Before the boss: each district-3 choice offers a SAFEHOUSE (one free card upgrade and one free removal), and the last district-3 fight gives one guaranteed POWER pick.</div></div>`}
@@ -2410,7 +2549,7 @@ function rMap(){const C=CUR;let h=`<h2>City map: step ${C.step+1} of 3 toward Co
 function assetsPanel(D,title){const {t,by}=tally(D);if(!by.length)return`<div class="panel assets"><b>${title||"Raid assets from this block"}</b>: none yet. Every segment you hold when a fight ends arms this district's raid.</div>`;
   return`<div class="panel assets"><b>${title||"Raid assets from this block"}</b>${by.map(({f,row},i)=>`<div><span class="src">Fight ${i+1}, ${TK.ARCHS[f.arch].nm} ${f.type} (${f.outcome==="won"?"full takeover":`lost, held ${f.owned}`}, turn ${f.turns}, Heat +${f.heat}):</span> ${assetH(row)}</div>`).join("")}
    <div style="margin-top:4px"><b>Total</b>: ${AKEYS.filter(k=>t[k]).map(k=>`<span title="${AEFF[k]}">${aOne(k,t[k],true)} → ${AEFF[k]}</span>`).join("<br>")||"none"}</div></div>`}
-function rNetrun(){const C=CUR,D=C.D;let fl="";
+function rNetrun(){const C=CUR,D=C.D;if(!D.hq)return rStreet();let fl="";
   D.nodes.forEach((row,f)=>{fl+=`<div class="floor"><div class="fl">FLOOR ${f+1}</div><div class="rooms">${row.map((n,i)=>{const now=f===D.floor,taken=D.path.includes(n.id);const t=n.type;
     const nm=t==="boss"?"BLOCK SERVER":ROOM_LBL[t]+(n.arch?` · ${TK.ARCHS[n.arch].nm}`:"");const tx=t==="fight"||t==="elite"||t==="boss"?`${t==="elite"?`Harder; an implant. Win: Heat +${CL.heatWinElite}, loss +${CL.heatLossElite}. `:""}Holds ${wheelAssets(n.arch)||"the CORE"}. ${TK.kwh(TK.ARCHS[n.arch].rule)}`:t==="safe"?`Lie low (Heat −${CL.lieLowHeat}), or buy, upgrade or remove a card.`:"An implant, or upgrade two cards.";
     return now?`<button class="room t-${t}" data-move="room:${i+1}" title="key ${i+1}"><span class="nm">${i+1}. ${nm}</span><span class="tx">${tx}</span></button>`:`<div class="room panel t-${t}${taken?" taken":f<D.floor?" no":""}"><span class="nm">${nm}${taken?" ✓":""}</span><span class="tx">${tx}</span></div>`}).join("")}</div></div>`});
@@ -2432,7 +2571,10 @@ function fightHooks(){return{move:id=>CMP.move(id),takeReplay(){const r=CUR.repl
     if(lk)t=`<b style="color:var(--bad)">END TURN WILL LOSE THE FIGHT (0 segments left after it): ${lossTx(C)}. Heat +${fightHeat("lost",n.type)}.</b> ${t}`;
     $("fightFc").innerHTML=t;$("fightAssets").innerHTML=n.type==="boss"?`<b>Corp HQ.</b> Every boss segment started +${CL.bossHpBase} (base) +${C.heat*CL.hqHeatHp} (Heat ${C.heat}) integrity.`:assetsPanel(C.D,"This block's raid assets so far").replace(/^<div class="panel assets">|<\/div>$/g,"");renderPile()}}}
 function rFight(){const C=CUR,n=C.D.cur;const rn=runnerOf(C);if(!window._howClosed){window._howClosed=true;$("howtoBox").open=false;$("bridgeBox").open=false}TK.ui.mount($("screen"),C.S,{title:`${where(C)} · ${ROOM_LBL[n.type]} · ${TK.ARCHS[n.arch].nm} · runner ${rn?rn.cs:"?"}${C.S.cfg.soft&&TK.softOn(C.S)?` · SOFT OPENING: reduced power through turn ${C.S.cfg.soft.turns} (corp -${C.S.cfg.soft.hp} integrity, ${C.S.cfg.soft.arm} armed type max, 3 pointers), then full power`:""}`},fightHooks())}
-function rRunner(){const C=CUR,n=C.D.cur;const boss=n.type==="boss";
+function rRunnerStreet(){const C=CUR;
+  $("screen").innerHTML='<h2>Pick the runner: '+esc(where(C))+' &middot; street '+(C.D.streetNo+1)+' of '+CL.streetsPerDistrict+'</h2><p class="note">One operative runs the <b>whole street</b> (8 layers, about 5 fights) with their own deck; their health is for the whole netrun and does not refill between fights. <b style="color:var(--bad)">If the runner is out: '+(C.safetyNet?'the SAFETY NET saves them this once (the street ends, the unbanked loot and the run\'s deck changes are lost).':'they are lost for good with their whole deck, and the street ends with the unbanked loot lost.')+'</b> Space keeps the preselected runner (the last one).</p>'
+  +'<div class="opgrid">'+C.crew.map((o,i)=>{const t=TK.OPS[o.cls];return '<button class="op'+(o.id===C.runner?' sel':'')+'" data-move="runner:'+o.id+'"><span class="nm">'+(i+1)+'. '+esc(o.cs)+' &middot; '+o.cls+' &middot; Lv '+o.lv+(o.id===C.runner?' (last runner)':'')+' &middot; health '+runMaxHp(o)+' <span class="a-'+t.a+'" style="font-size:11px">'+TK.ARCH_C[t.a]+'</span></span><span><b>Netrun passive:</b> '+t.tx+'</span><span class="note"><b>'+esc(o.cs)+"'s deck: "+o.deck.length+' cards</b> &middot; '+deckArchTx(o)+' &middot; key cards: '+deckKeys(o)+'.</span><span class="note">Traits: '+trTx(o)+'. Talents: '+talTx(o)+(o.tal.includes("COMBO")?' (CHAIN RUNNER counts only when this operative runs)':'')+'.</span></button>'}).join('')+'</div>'}
+function rRunner(){if(!CUR.D.hq)return rRunnerStreet();const C=CUR,n=C.D.cur;const boss=n.type==="boss";
   $("screen").innerHTML=`<h2>Pick the runner: ${where(C)} · ${ROOM_LBL[n.type]} · ${TK.ARCHS[n.arch].nm}</h2><p class="note">You jack into this fight with <b>one</b> operative. Each operative has their own deck; only the runner's deck is used, and it is lost with the runner (the runner's netrun passive, traits and talents apply). <b style="color:var(--bad)">${boss?"Lose the BLOCK SERVER fight and the campaign is lost.":(C.safetyNet?"If the fight is lost, the SAFETY NET saves the runner this once (the fight is still lost: no reward, Heat as a lost fight); after that a lost fight loses its runner for good.":"If the fight is lost, the runner is lost for good (their whole deck leaves with them)"+(C.crew.length<=1?" and with no operative left the cell is gone.":".")+" Restore the net at a safehouse for Heat +"+CL.netRestoreHeat+".")}</b> ${heatSched(n.type,escOf(C))}. Space keeps the preselected runner (the last one).</p>
   <div class="opgrid">${C.crew.map((o,i)=>{const t=TK.OPS[o.cls];return`<button class="op${o.id===C.runner?" sel":""}" data-move="runner:${o.id}"><span class="nm">${i+1}. ${esc(o.cs)} · ${o.cls} · Lv ${o.lv}${o.id===C.runner?" (last runner)":""} <span class="a-${t.a}" style="font-size:11px">${TK.ARCH_C[t.a]}</span></span><span><b>Netrun passive:</b> ${t.tx}</span><span style="color:${CLCLR[o.cls]}"><b>Raid:</b> ${CLASSSYN[o.cls].weapon.tx()}</span><span class="note"><b>${o.cs}'s deck: ${fightDeck(C,o).length} cards</b> · ${deckArchTx(o)} · class cards ${CLASSSYN[o.cls].card}: ${TK.CLASSCARDS[o.cls].starter.map(TK.cname).join(", ")}. Key cards: ${deckKeys(o)}.</span><span class="note">Traits: ${trTx(o)}. Talents: ${talTx(o)}${o.tal.includes("COMBO")?" (CHAIN RUNNER counts only when this operative runs)":""}. Starter weapon (raid): ${esc(starTx(o))}.</span></button>`}).join("")}</div>`}
 function rReward(){const C=CUR,o=C.offer,r=C.last;const hd=`<div class="panel assets" style="max-width:760px"><b>${r.outcome==="won"?"Full takeover":"Wheel lost"}</b> on turn ${r.turns}: held ${r.owned}/12 → raid assets for ${C.D.name}: <b>${assetH(r.held)}</b>. Heat +${r.heat} (now ${C.heat}). ${r.outcome==="won"?`A win always gives the same: every segment you hold becomes a raid asset of its type, Heat +${fightHeat("won",r.type)}, and one card pick${r.type==="elite"?" and an implant pick":""}; how fast or how clean you won changes nothing.`:""}${r.credOver?` ${r.over} held segment${r.over>1?"s":""} over the asset cap → <b style="color:var(--gold)">+${r.credOver} credits</b>${r.over*CL.creditsPerSeg>r.credOver?` (capped at ${CL.creditsOverCap} a fight)`:""}.`:""}${r.credFast?` Fast win (before turn ${r.esc}): <b style="color:var(--gold)">+${r.credFast} credits</b>.`:""}</div>`;
@@ -2443,7 +2585,21 @@ function rReward(){const C=CUR,o=C.offer,r=C.last;const hd=`<div class="panel as
   if(!o.cardTaken)h+=`<h3 style="margin-top:10px">${o.powerPick?`Boss preparation: take 1 POWER for ${esc(o.forCs)}'s deck (a power is played once and lasts the whole fight). Keys 1-3, 0 = skip`:`Take 1 card for <span style="color:${CLCLR[o.forCls]||"var(--fg)"}">${esc(o.forCs)}'s deck</span> (${o.forCls}: at least ${CL.rewardClass} of the 3 come from the ${o.forCls} pool; keys 1-3, 0 = skip)`}</h3><div class="offer">${o.cards.map((k,i)=>{const kd=TK.CARDS[k]&&TK.CARDS[k].kd;const c=kd?C.crew.map(x=>x.cls).find(cl=>CLASSSYN[cl].card===kd):null;const hh=card(k,false,`card:${k}`,`${i+1}. `);return c?hh.replace('<button class="card"',`<button class="card" style="border-color:${CLCLR[c]};box-shadow:0 0 0 1px ${CLCLR[c]}"`).replace('</button>',`<span class="note" style="color:${CLCLR[c]}">${c} synergy: ${CLASSSYN[c].tx()}</span></button>`):hh}).join("")}${mv("card:skip","Skip (0)","","Keep the deck lean")}</div>`;
   $("screen").innerHTML=h}
 let safeMode=null;
-function rSafe(){const C=CUR,o=C.offer;const mode=safeMode||"lielow";
+function rMainframe(){const C=CUR,o=C.offer,op=runOp(C),R=C.run;
+  const cardRow=(id,k,up,label)=>card(k,up,id);
+  const why=(w,x)=>mfWhy(C,w,x);
+  const fu=mfFree(C);const frU=fu||(o.free&&o.free.upgrade),frR=fu||(o.free&&o.free.remove);
+  const seenU=new Set(),seenR=new Set();
+  const ups=op.deck.slice().sort((a,b)=>TK.cname(a.k).localeCompare(TK.cname(b.k))||a.up-b.up).filter(c=>{const k=c.k+c.up;if(c.up||seenU.has(k))return false;seenU.add(k);return true}).map(c=>why("upgrade",String(c.id))?'':card(c.k,true,'upgrade:'+c.id)).join("");
+  const rms=op.deck.length<=6?'':op.deck.slice().sort((a,b)=>TK.cname(a.k).localeCompare(TK.cname(b.k))||a.up-b.up).filter(c=>{const k=c.k+c.up;if(seenR.has(k))return false;seenR.add(k);return true}).map(c=>why("remove",String(c.id))?'':card(c.k,c.up,'remove:'+c.id)).join("");
+  const pw=patchWhy(C);
+  $("screen").innerHTML='<h2>MAINFRAME &middot; layer '+C.D.cur.layer+' ('+esc(C.D.cur.place)+')</h2>'+hpBarHtml(C)+'<p class="note">'+esc(op.cs)+"'s deck ("+op.deck.length+' cards). <b>ONE free card action</b> (buy, upgrade or remove): '+(fu?'<b style="color:var(--good)">available</b>':'used')+'. More upgrades cost '+CL.shopUpgrade+'c, removals '+CL.shopRemove+'c'+(o.free?' (boss preparation: one free upgrade and one free removal here)':'')+'. Patch-ups heal for credits. You have <b style="color:var(--gold)">'+purse(C)+'c</b> ('+R.unb.credits+'c of it unbanked).</p>'
+  +(fu?'<h3 style="margin-top:8px">Buy a card (free)</h3><div class="offer">'+o.buy.map((k,i)=>card(k,false,'buy:'+k,(i+1)+'. ')).join("")+'</div>':'')
+  +'<h3 style="margin-top:8px">Upgrade a card ('+(frU?'free':CL.shopUpgrade+'c')+')</h3><div class="offer">'+(ups||'<span class="note">Nothing to upgrade'+(!frU&&purse(C)<CL.shopUpgrade?' or not enough credits':'')+'.</span>')+'</div>'
+  +'<h3 style="margin-top:8px">Remove a card ('+(frR?'free':CL.shopRemove+'c')+')</h3><div class="offer">'+(rms||'<span class="note">'+(op.deck.length<=6?'The deck cannot go below 6 cards.':'Not enough credits.')+'</span>')+'</div>'
+  +'<h3 style="margin-top:8px">Patch up</h3><div class="row" style="align-items:center">'+mv('patch',esc(patchTx(C)),'',''+(pw||''),!!pw)+(pw?'<span class="note" style="color:var(--bad)">'+esc(pw)+'</span>':'')+'</div>'
+  +'<div class="row" style="margin-top:12px">'+mv('leave','Leave the MAINFRAME (Space)','end big')+'</div>'}
+function rSafe(){if(CUR.offer&&CUR.offer.mf)return rMainframe();const C=CUR,o=C.offer;const mode=safeMode||"lielow";
   const pre={upgrade:"upgrade",supgrade:"shop:upgrade",remove:"remove",sremove:"shop:remove"};
   const deckBtns=m=>{const up=m==="upgrade"||m==="supgrade",rem=m==="remove"||m==="sremove";return C.crew.filter(o=>!rem||o.deck.length>6).map(o=>{const seen=new Set();const bs=o.deck.slice().sort((a,b)=>TK.cname(a.k).localeCompare(TK.cname(b.k))||a.up-b.up).filter(c=>{const k=c.k+c.up;if(seen.has(k))return false;seen.add(k);return rem||!c.up}).map(c=>card(c.k,up?true:c.up,`${pre[m]}:${c.id}`)).join("");return bs?`<div class="note" style="margin:8px 0 2px;flex-basis:100%"><b style="color:${CLCLR[o.cls]}">${esc(o.cs)}</b> (${o.cls}) · ${o.deck.length} cards · which operative? Pick a card from their deck:</div><div class="offer">${bs}</div>`:""}).join("")};
   const buyRows=()=>o.buy.map(k=>`<div style="display:flex;gap:10px;align-items:flex-start;margin:6px 0"><div class="card" style="cursor:default">${TK.cardHtml({k,up:false},"")}</div><div><div class="note">Which operative's deck?</div>${buyOps(C,k).map(x=>mv(`buy:${k}@${x.id}`,`${esc(x.cs)} (${x.cls}, ${x.deck.length} cards)`,"",`Add ${TK.cname(k)} to ${x.cs}'s deck`)).join(" ")}</div></div>`).join("");
@@ -2464,8 +2620,40 @@ function rSafe(){const C=CUR,o=C.offer;const mode=safeMode||"lielow";
    ${row("shop:net",`Restore the safety net · ${CL.shopNet}c (no Heat)`,sw("net"))}
    ${row("shop:hq",`Repair HQ ${C.hqHp} → ${Math.min(C.hqMax,C.hqHp+CL.shopHq)} · ${CL.shopHqCost}c`,sw("hq"))}
    <div class="tabs" style="margin-top:6px">${stab("sremove","remove",`Remove a card · ${freeShop(C,"remove")?"FREE":CL.shopRemove+"c"}`)}${stab("supgrade","upgrade",`Upgrade a card · ${freeShop(C,"upgrade")?"FREE":CL.shopUpgrade+"c"}`)}</div>${shopPick}${wsPanel(C)}`}
-function rEvent(){const C=CUR,o=C.offer;const ups=o.ups.map(id=>{const f=findCard(C,id);return f?{...f.c,cs:f.o.cs}:null}).filter(Boolean);
-  $("screen").innerHTML=`<h2>Event: a dead drop</h2><p class="note">A mini-game sits here in the full game (the event pool). For now: pick one.</p><div class="offer">${o.imp?`<button class="card" data-move="implant" style="width:220px"><span class="nm">Implant: ${TK.INAME[o.imp]}</span><span class="tx">${TK.IMPS[o.imp]}</span></button>`:""}
+
+/* ---- the street map (placeholder look): a side-on street of buildings, one column per layer (left to right = depth), the stories of each building as rows (bottom = ground floor) ---- */
+const NODE_CLR={fight:"#9ecbff",elite:"#ffb547",event:"#7aa7ff",shop:"#7ee787",rack:"#ffe066"};
+function hpBarHtml(C,S){const R=C.run;if(!R||!R.maxHp)return"";const hp=S&&S.rhp!=null?Math.max(0,S.rhp):R.hp,mx=R.maxHp;const pc=Math.max(0,Math.min(100,Math.round(hp*100/mx)));
+  return '<div class="hpbar" title="Runner health for the WHOLE netrun: it does not refill between fights"><span class="hpfill" style="width:'+pc+'%;background:'+(pc>50?"var(--good)":pc>25?"var(--warn)":"var(--bad)")+'"></span><span class="hptx">'+esc(runOp(C)?runOp(C).cs:"runner")+' health '+hp+' / '+mx+'</span></div>'}
+function lootHtml(C){const R=C.run,u=R.unb,op=runOp(C);const ch=op.deck.filter(c=>!R.deck0.some(d=>d.id===c.id&&d.up===c.up)).length;return '<div class="panel assets" style="max-width:900px;margin-top:8px"><b style="color:var(--warn)">UNBANKED loot</b> (lost if the runner is out; banked by capturing a SERVER RACK): <b style="color:var(--gold)">'+u.credits+'c</b>, '+u.fights.length+' fight'+(u.fights.length===1?'':'s')+' of raid assets'+(u.fights.length?' ('+assetStr(tallyOf(u.fights).t)+')':'')+', '+ch+' unbanked card change'+(ch===1?'':'s')+' in '+esc(op.cs)+"'s deck. <span class=\"src\">Banked this run: "+(R.bankedFights||0)+' fight'+((R.bankedFights||0)===1?'':'s')+', '+(R.bankedCr||0)+'c. Racks captured: '+R.racks+'.</span></div>'}
+function rStreet(){const C=CUR,R=C.run,sg=R.sg,op=runOp(C);const colW=124,rowH=76,padL=64,padT=58,bw=104,bh=46;const W=padL+sg.depth*colW+8,H=padT+4*rowH+30;
+  const cur=R.pos!=null?streetNode(sg,R.pos):null;const nx=nextNodes(C);const avail=new Set(nx.map(n=>n.id));
+  const X=n=>padL+(n.layer-1)*colW+(colW-8)/2,Y=n=>padT+(3-n.row)*rowH+rowH/2;
+  let g='';
+  for(let l=1;l<=sg.depth;l++){const x0=padL+(l-1)*colW;const pl=sg.layers[l-1][0].place;
+    g+='<rect x="'+x0+'" y="'+(padT-6)+'" width="'+(colW-8)+'" height="'+(4*rowH+12)+'" rx="4" style="fill:var(--panel);stroke:var(--line)"/>';
+    for(let r=1;r<4;r++)g+='<line x1="'+x0+'" x2="'+(x0+colW-8)+'" y1="'+(padT+r*rowH)+'" y2="'+(padT+r*rowH)+'" style="stroke:var(--line)" stroke-dasharray="3 4"/>';
+    g+='<text x="'+(x0+(colW-8)/2)+'" y="'+(padT-24)+'" text-anchor="middle" style="fill:var(--fg);font-size:11px;font-weight:bold">'+l+'. '+esc(pl)+'</text>'}
+  for(let r=0;r<4;r++)g+='<text x="'+(padL-8)+'" y="'+(padT+(3-r)*rowH+rowH/2+4)+'" text-anchor="end" style="fill:var(--dim);font-size:10px">'+STORY_LBL[r]+'</text>';
+  g+='<text x="6" y="'+(padT-24)+'" style="fill:var(--dim);font-size:10px">STREET &rarr; (depth)</text>';
+  for(const n of streetNodes(sg))for(const id of n.links){const m=streetNode(sg,id);const lit=cur&&n.id===cur.id&&avail.has(id);const used=R.path.includes(n.id)&&R.path.includes(id);
+    g+='<line x1="'+(X(n)+bw/2)+'" y1="'+Y(n)+'" x2="'+(X(m)-bw/2)+'" y2="'+Y(m)+'" style="stroke:'+(lit?"var(--us)":used?"var(--good)":"#3a475a")+'" stroke-width="'+(lit||used?3:1.5)+'"/>'}
+  for(const n of streetNodes(sg)){const can=avail.has(n.id);const vis=R.path.includes(n.id);const here=cur&&cur.id===n.id;const c=NODE_CLR[n.type];const idx=can?nx.indexOf(n)+1:0;
+    const lab2=isFightNode(n)?TK.ARCHS[n.arch].nm.replace(/ wheel$/i,"")+" t"+n.tier:(n.type==="shop"?"patch / cards":"implant / heal");
+    g+='<g '+(can?'data-move="go:'+n.id+'" style="cursor:pointer"':'')+'><title>'+esc((can?"["+idx+"] ":"")+nodeTx(C,n))+'</title>'
+     +'<rect x="'+(X(n)-bw/2)+'" y="'+(Y(n)-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="7" style="fill:'+(vis?"#1d2b33":"#0f141b")+';stroke:'+c+'" stroke-width="'+(can||here?3:1.5)+'"/>'
+     +'<text x="'+X(n)+'" y="'+(Y(n)-5)+'" text-anchor="middle" style="fill:'+c+';font-size:12px;font-weight:bold">'+NODE_CH[n.type]+' '+NODE_LBL[n.type]+(vis&&!here?" &#10003;":"")+'</text>'
+     +'<text x="'+X(n)+'" y="'+(Y(n)+12)+'" text-anchor="middle" style="fill:var(--dim);font-size:10px">'+esc(lab2)+'</text>'
+     +(can?'<circle cx="'+(X(n)-bw/2+2)+'" cy="'+(Y(n)-bh/2+2)+'" r="9" style="fill:var(--us)"/><text x="'+(X(n)-bw/2+2)+'" y="'+(Y(n)-bh/2+6)+'" text-anchor="middle" style="fill:#000;font-size:11px;font-weight:bold">'+idx+'</text>':'')
+     +(here?'<text x="'+X(n)+'" y="'+(Y(n)+bh/2+13)+'" text-anchor="middle" style="fill:var(--us);font-size:11px;font-weight:bold">&#9650; RUNNER</text>':'')+'</g>'}
+  if(!cur)g+='<text x="'+(padL+4)+'" y="'+(padT+4*rowH+22)+'" style="fill:var(--us);font-size:12px">&#9650; the runner waits at the street entrance (left): pick a layer-1 router</text>';
+  const btns=nx.map((n,i)=>'<button data-move="go:'+n.id+'" class="room t-'+n.type+'" style="flex:1 1 230px"><span class="nm">'+(i+1)+'. '+NODE_LBL[n.type]+' &middot; layer '+n.layer+', '+esc(n.place)+'</span><span class="tx">'+esc(nodeTx(C,n))+'</span></button>').join("");
+  $("screen").innerHTML='<h2>'+esc(where(C))+': street '+(R.no+1)+' of '+CL.streetsPerDistrict+'</h2><p class="note">'+esc(op.cs)+' ('+op.cls+') runs the whole street alone, from the entrance (left) to the final server rack (right), up and down the stories of the buildings. Nothing is hidden: every node, its wheel and its links are shown. Pick the next node (keys 1 to '+Math.max(1,nx.length)+'). Loot is <b>unbanked</b> until a SERVER RACK is captured (the mid rack on layer '+CL.rackMid+' is optional; the final one on layer '+sg.depth+' ends the netrun and clears the site).</p>'
+   +hpBarHtml(C)+'<div class="panel" style="overflow-x:auto;max-width:100%"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="display:block;font-family:inherit">'+g+'</svg></div>'
+   +'<div class="rooms" style="margin-top:8px">'+btns+'</div>'+lootHtml(C)
+   +'<p class="note" style="margin-top:6px">R router (standard wheel fight) &middot; E elite (soft opening, an implant) &middot; T terminal (implant, two upgrades or a patch-up) &middot; M mainframe (cards and patch-up) &middot; S server rack (elite strength, banks the loot).</p>'}
+function rEvent(){const C=CUR,o=C.offer;const healBtn=o.street&&!healWhy(C)?'<button class="card" data-move="heal" style="width:220px"><span class="nm">Patch up</span><span class="tx">'+esc(healTx(C))+'</span></button>':'';const ups=o.ups.map(id=>{const f=findCard(C,id);return f?{...f.c,cs:f.o.cs}:null}).filter(Boolean);
+  $("screen").innerHTML=`<h2>Event: a dead drop</h2><p class="note">A mini-game sits here in the full game (the event pool). For now: pick one.</p><div class="offer">${healBtn}${o.imp?`<button class="card" data-move="implant" style="width:220px"><span class="nm">Implant: ${TK.INAME[o.imp]}</span><span class="tx">${TK.IMPS[o.imp]}</span></button>`:""}
    <button class="card" data-move="upgrade2" style="width:220px"><span class="nm">Upgrade 2 cards</span><span class="tx">${ups.map(c=>`${TK.cname(c.k)} (${esc(c.cs)}) → ${TK.kwh(TK.CARDS[c.k].tx(true))}`).join("<br>")}</span></button></div>`}
 function wsPanel(C){const u=C.up;const b=(id,label,why,title)=>mv(id,label,"",title||"",!!why);const row=(id,w,x,label,title)=>{const why=wsWhy(C,w,x);return `<div class="row" style="align-items:center">${b(id,label,why,title)}${why?`<span class="note" style="color:var(--bad)">${esc(why)}</span>`:""}</div>`};
   return `<div class="panel assets" style="max-width:900px;margin-top:8px"><b>Workshop</b> <span class="src">(permanent for the campaign; credits ${C.credits}c; anywhere between raids)</span>`+C.crew.map(o=>row(`ws:slot:${o.id}`,"slot",String(o.id),`Weapon slot for ${esc(o.cs)} · ${wsSlotCost(C)}c`,`${o.cs} holds one more weapon in every raid (${(u.slots[o.id]||0)}/${CL.buySlotMax} bought)`)).join("")+row("ws:inv","inv","",`Inventory slot · ${CL.buyInv}c (${AM.LVDEF.ARMORY+u.inv}/${AM.LVDEF.ARMORY+CL.buyInvMax})`)+AM.DEVK.map(k=>row(`ws:dev:${k}`,"dev",k,`${AM.DEV[k].n} ★2 · ${CL.buyDevStar}c`,starTx2(k))).join("")+row("ws:repair","repair","",`Repair HQ +${CL.repairAmt} · ${CL.repairCost}c (${C.hqHp}/${C.hqMax})`)+`<div class="row" style="align-items:center">Order a weapon (${wsOrderCost(1)}c into the next raid shop, ★2 ${wsOrderCost(2)}c, ★3 ${wsOrderCost(3)}c into your inventory):${AM.WK.filter(k=>!AM.WPN[k].rare||(k==="LONG"&&C.kit.longrifle)).map(k=>mv(`ws:order:${k}`,esc(AM.WPN[k].n),!!wsWhy(C,"order",k),"")).join("")}</div>${u.order?`<div class="note">Waiting: ${AM.WPN[u.order.k].n}${AM.stars(u.order.st)}</div>`:""}`+`</div>`}
@@ -2521,8 +2709,8 @@ function init(){UIH={refresh};
     if(sc==="fight"&&TK.ui.key(e,k))return;if(sc==="raid"&&AM.ui.key(e,k))return;
     if(k==="n"&&sc!=="fight"&&sc!=="raid"){$("newBtn").click();return}
     const ids=legal(CUR).filter(m=>!m.hdr).map(m=>m.id);
-    if(k===" "||k==="enter"){const p=["continue","deploy","start","runner:"+CUR.runner].find(x=>ids.includes(x));if(p){e.preventDefault();CMP.move(p)}return}
-    if(/^[0-9]$/.test(k)){const d=+k;let id=null;if(sc==="map")id=`go:${d-1}`;else if(sc==="netrun"){const n=CUR.D.nodes[CUR.D.floor][d-1];if(n)id=`room:${d}`}
+    if(k===" "||k==="enter"){const p=["continue","deploy","start","leave","runner:"+CUR.runner].find(x=>ids.includes(x));if(p){e.preventDefault();CMP.move(p)}return}
+    if(/^[0-9]$/.test(k)){const d=+k;let id=null;if(sc==="map")id=`go:${d-1}`;else if(sc==="netrun"){if(CUR.D.hq){const n=CUR.D.nodes[CUR.D.floor][d-1];if(n)id=`room:${d}`}else{const n=nextNodes(CUR)[d-1];if(n)id=`go:${n.id}`}}
       else if(sc==="reward"){const o=CUR.offer;if(!o.cardTaken)id=d===0?"card:skip":o.cards[d-1]?`card:${o.cards[d-1]}`:null}
       else if(sc==="recruit")id=d===0?"recruit:skip":CUR.offer.rec[d-1]?`recruit:${CUR.offer.rec[d-1]}`:null;
       else if(sc==="ops")id=OPK[d-1]?`op:${OPK[d-1]}`:null;
