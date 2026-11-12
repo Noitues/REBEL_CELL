@@ -2333,10 +2333,10 @@ const crewLine=C=>{const n=C.crew.length-(C.rctx&&C.rctx.awayCs?1:0);return n>=C
 const keepTx=()=>CL.raidCreditsKeep?(CL.raidKeepMax>0?`up to ${CL.raidKeepMax} unspent raid credits come back to your campaign credits when the raid ends (the rest is lost)`:"unspent raid credits come back to your campaign credits when the raid ends"):"unspent raid credits are lost when the raid ends";
 const raidSeed=C=>(Math.imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0;
 /* v13: the Heat 25 raid (raid 1) draws from the unit-shape doctrines only (the puzzle raid); from raid 2 the counter doctrines (Siege, Shelling, Jamming, Flanking) join, and with raidCounterPct percent the corp brings the counter of the build the crew most resembles */
-function doctrineOf(C,tier){if(TIERS.indexOf(tier)<TIERS.indexOf(CL.doctrineFrom))return"STANDARD";const r={rng:raidSeed(C)^0x3C6EF372};const n=C.raids.length+1;const k=["ARMORED","SWARM","BLITZ"];const ctr=["SIEGE","SHELLING","JAMMING","FLANKING"];const pool=n>=CL.raidCounterFrom?k.concat(ctr):k;const u=TK.rnd(r);const pk=pool[Math.floor(TK.rnd(r)*pool.length)];
+function doctrineOf(C,tier){if(C.rctx&&C.rctx.forceDoc)return C.rctx.forceDoc;/* v16: a scenario fixes the doctrine */if(TIERS.indexOf(tier)<TIERS.indexOf(CL.doctrineFrom))return"STANDARD";const r={rng:raidSeed(C)^0x3C6EF372};const n=(C.rctx&&C.rctx.raidNo)||C.raids.length+1;const k=["ARMORED","SWARM","BLITZ"];const ctr=["SIEGE","SHELLING","JAMMING","FLANKING"];const pool=n>=CL.raidCounterFrom?k.concat(ctr):k;const u=TK.rnd(r);const pk=pool[Math.floor(TK.rnd(r)*pool.length)];
   if(n>=CL.raidCounterFrom&&u*100<CL.raidCounterPct){const b=AM.buildOf(raidCrew(C));if(b&&pool.includes(b.counter))return b.counter}return pk}
 const carryOn=C=>!!C.kit.quarter;
-function raidCfg(C){const T=tierFor(C.rctx.st,C.heat);return{fight:T.tier,doctrine:doctrineOf(C,T.tier),why:T.why,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...raidAssets(C)},kit:{...C.kit},lv:{ROUNDS:C.heat>=CL.heatRaid2?CL.raidRounds2:CL.raidRounds,...(C.heat>=CL.heatRaid2?{jamCap:CL.raidJamCap,tarCap:CL.raidTarCap,wallErode:CL.raidWallErode,wallErodeFrom:CL.raidWallErodeFrom}:{}),...wsLv(C)},roster:raidCrew(C),raidNo:C.raids.length+1,lanes:C.rctx.lanes,turretSites:C.rctx.turretSites}}
+function raidCfg(C){const T=tierFor(C.rctx.st,C.heat);return{fight:T.tier,doctrine:doctrineOf(C,T.tier),why:T.why,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...raidAssets(C)},kit:{...C.kit},lv:{ROUNDS:C.heat>=CL.heatRaid2?CL.raidRounds2:CL.raidRounds,...(C.heat>=CL.heatRaid2?{jamCap:CL.raidJamCap,tarCap:CL.raidTarCap,wallErode:CL.raidWallErode,wallErodeFrom:CL.raidWallErodeFrom}:{}),...wsLv(C)},roster:raidCrew(C),raidNo:(C.rctx&&C.rctx.raidNo)||C.raids.length+1,lanes:C.rctx.lanes,turretSites:C.rctx.turretSites}}
 function makeRaid(C){const cfg=raidCfg(C);const s=AM.newState(raidSeed(C),cfg);if(CL.distHpPct)s.hpPct=Math.round(s.hpPct*(1+CL.distHpPct*(C.rctx.st-1)/100));s.hpPct=Math.max(1,Math.round(s.hpPct*(100+heatPctOf(C.heat))/100));if(C.heat>=CL.heatRaid3)s.hpPct=Math.round(s.hpPct*(100+CL.heat75Pct)/100);if(C.rctx.purge)s.hpPct=Math.round(s.hpPct*(100+CL.purgePct)/100);return{cfg,s}}
 const corpLine=C=>AM.doctrineLine(makeRaid(C).s);
 /* bring: campaign credits added to the raid's starting credits (unspent raid credits are not kept) */
@@ -2998,6 +2998,7 @@ const DEV=(function(){
       if(err)LOG.err("move "+id+": "+(err&&err.stack||err));
       if(ok){if(C.screen==="fight"&&pre.screen!=="fight")RST.fight=snapRaw(C);
         if(C.screen==="raid"&&pre.screen!=="raid")RST.raid=snapRaw(C)}
+      if(C.scn&&typeof DEV.scnWatch==="function")DEV.scnWatch(C);
       LOG.post(C,id,ok,pre);
       if(ok)AUTO.touch(C,pre)
     }catch(e){LOG.err("post: "+e)}}
@@ -3015,6 +3016,152 @@ const DEV=(function(){
   return{enc,dec,snap,snapRaw,load,restart,begin,end,RST,cfg,AUTO,LOG,LOGSTORE,ls,lvNow,whereOf,sumOf,encC,refreshPage}
 })();
 Object.assign(CMP,{save:name=>DEV.snap(CUR,name),load:sn=>DEV.load(sn),saveText:name=>JSON.stringify(DEV.snap(CUR,name)),restart:()=>CMP.move("restart")});
+
+/* ---------- v16 scenarios: a declarative spec the page builds deterministically (CMP.scenario(spec), CMP.scenarios()) ---------- */
+Object.assign(DEV,(function(){
+  const OTHER={SAPPER:["GUNNER","FIXER"],HACKER:["SAPPER","GUNNER"],GUNNER:["HACKER","FIXER"],FIXER:["SAPPER","HACKER"]};
+  const err=m=>{throw new Error(m)};
+  const nz=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,"");
+  const names=(o,f)=>Object.keys(o).map(k=>f?f(k,o[k]):k).join(", ");
+  /* ---- name resolvers: every one fails with the list of valid names ---- */
+  function cardKey(nm){let s=String(nm).trim(),up=false;if(s.endsWith("+")){up=true;s=s.slice(0,-1).trim()}const ks=Object.keys(TK.CARDS);
+    const k=ks.find(k=>nz(k)===nz(s))||ks.find(k=>nz(TK.cname(k))===nz(s));if(!k)err(`Unknown card "${nm}". Valid cards (key or name, + for upgraded): ${ks.map(k=>k===nz(TK.cname(k)).toUpperCase()?k:`${k} (${TK.cname(k)})`).join(", ")}.`);return{k,up}}
+  function wpnKey(nm){const s=String(nm).trim();const ks=Object.keys(AM.WPN);const k=ks.find(k=>nz(k)===nz(s))||ks.find(k=>nz(AM.WPN[k].n)===nz(s));if(!k)err(`Unknown weapon "${nm}". Valid weapons: ${names(AM.WPN,(k,v)=>`${k} (${v.n})`)}.`);return k}
+  function devKey(nm){const s=String(nm).trim();const ks=Object.keys(AM.DEV);const k=ks.find(k=>nz(k)===nz(s))||ks.find(k=>nz(AM.DEV[k].n)===nz(s));if(!k)err(`Unknown device "${nm}". Valid devices: ${names(AM.DEV,(k,v)=>`${k} (${v.n})`)}.`);return k}
+  const inSet=(what,v,obj)=>{if(!obj[v])err(`Unknown ${what} "${v}". Valid: ${names(obj)}.`);return v};
+  const clsOf=c=>{c=String(c||"").toUpperCase();if(!OPK.includes(c))err(`Unknown class "${c}". Valid: ${OPK.join(", ")}.`);return c};
+  const findBuild=id=>{const b=TK.BUILDS.find(x=>x.id===String(id).toUpperCase());if(!b)err(`Unknown netrun build "${id}". Valid: ${TK.BUILDS.map(x=>x.id).join(", ")}.`);return b};
+  const findRB=id=>{const b=AM.RBUILDS.find(x=>x.id===String(id).toUpperCase());if(!b)err(`Unknown raid build "${id}". Valid: ${AM.RBUILDS.map(x=>x.id).join(", ")}.`);return b};
+  const parseW=w=>typeof w==="string"?{k:wpnKey(w),st:1}:{k:wpnKey(w.k||w.weapon),st:Math.max(1,Math.min(4,Math.floor(+w.st||+w.star||1)))};
+  /* the deck of a netrun build (the v12 matrix deck: the class starter, the build's cards, four upgrades; withAns swaps three cards for its off-build answers) */
+  function buildDeck(C,B,withAns){let deck=TK.starterCards(B.cls,CL.starterSize).map(k=>({id:C.uid++,k,up:false}));const bset=new Set(B.cards);
+    const filler=deck.filter(c=>!bset.has(c.k)&&c.k!=="BREACH");for(const c of filler.slice(0,3))deck=deck.filter(x=>x!==c);
+    const add=[];for(const k of B.cards){const r=TK.CARDS[k].r;if(r==="start")continue;const have=deck.filter(c=>c.k===k).length;const want=r==="rare"?1:2;for(let i=have;i<want&&add.length<9;i++)add.push(k)}
+    for(const k of add)deck.push({id:C.uid++,k,up:false});
+    const ups=deck.filter(c=>bset.has(c.k)&&TK.CARDS[c.k].r!=="start").sort((a,b)=>(TK.CARDS[b.k].r==="rare")-(TK.CARDS[a.k].r==="rare")||(TK.CARDS[b.k].r==="uncommon")-(TK.CARDS[a.k].r==="uncommon")||a.id-b.id).slice(0,4);for(const c of ups)c.up=true;
+    if(withAns){const drop=deck.filter(c=>!bset.has(c.k)&&c.k!=="BREACH").slice(0,3);for(const c of drop)deck=deck.filter(x=>x!==c);for(const k of B.answers)deck.push({id:C.uid++,k,up:false})}
+    return deck}
+  /* ---- the base campaign: a real newCampaign(seed) with the named classes as the crew, standing on the city map ---- */
+  function base(spec,classes){const seed=Math.max(1,Math.floor(+spec.seed)||1);const C=newCampaign(seed);
+    for(const k of classes)addOp(C,k,rollSet(C,[k])[0]);C.cand=null;toCity(C);
+    C.fights.push({st:0,dist:"scenario",node:0,layer:0,sno:0,type:"fight",arch:"",outcome:"won",turns:0,owned:12,held:{},heat:0,heatAfter:0,runner:"-",runnerCls:"-",over:0,credOver:0,fast:false,credFast:0,esc:0,runnerLost:false,netUsed:false,banked:false,hpAfter:0,stub:true});/* so the first-fight softening does not apply */
+    return C}
+  function setHeat(C,h){const thrs=thrList();C.heat=Math.max(0,Math.min(CL.heatMax,Math.floor(h)));for(const t of thrs)if(t<=C.heat)C.fired[t]=true;C.heatLog.push({at:"scenario",heat:C.heat})}
+  function setOp(C,op,s){s=s||{};
+    if(s.lv){op.lv=Math.max(1,Math.floor(+s.lv));op.xp=op.lv>=3?AM.LVDEF.XP3:op.lv>=2?AM.LVDEF.XP2:0;op.offers=[]}
+    if(s.traits){op.traits=s.traits.map(t=>inSet("trait",String(t).toUpperCase(),AM.TRAITS))}
+    if(s.talents){op.tal=s.talents.map(t=>inSet("talent",String(t).toUpperCase(),AM.TALENTS));op.offers=[]}
+    if(s.weapons&&s.weapons.length){const ws=s.weapons.map(parseW);op.starters=[ws[0].k];op.sst=[ws[0].st]}
+    if(s.build){const B=findBuild(s.build);op.deck=buildDeck(C,B,!!s.answers)}
+    else if(s.deck){op.deck=s.deck.map(n=>{const c=cardKey(n);return{id:C.uid++,k:c.k,up:c.up}})}
+    return op}
+  const stubFired=C=>C;
+  function markClaimed(C,s){s.state="claimed";s.cleared=true;s.assets={[s.kind]:siteUnits(s)};const nx=C.city.sites.find(q=>q.chain===s.chain&&q.tier===s.tier+1);if(nx&&nx.state==="locked")nx.state="open";const h=hackOf(s);if(h&&!C.hacks.includes(h.id))C.hacks.push(h.id)}
+  /* ---- fight / boss / street ---- */
+  function mkNet(spec){const kind=spec.kind;const B=spec.build?findBuild(spec.build):null;const cls=clsOf(spec.cls||(B?B.cls:"GUNNER"));
+    const C=base(spec,[cls,OTHER[cls][0]]);const op=C.crew[0];
+    setOp(C,op,{lv:spec.level||2,build:spec.build,answers:spec.answers,deck:spec.deck,traits:spec.traits,talents:spec.talents});
+    const imps=(spec.implants||(B?B.imps.slice(0,2):[])).map(k=>inSet("implant",String(k).toUpperCase(),TK.IMPS));C.imps=imps.slice();
+    setHeat(C,spec.heat!=null?spec.heat:(kind==="boss"?50:0));
+    if(spec.hq!=null)C.hqHp=Math.max(1,Math.min(C.hqMax,Math.floor(spec.hq)));
+    if(spec.credits!=null)C.credits=Math.floor(spec.credits);
+    if(kind==="boss"){const hs=(spec.hacks||["KILL","ARMOR","VOLT"]).map(h=>inSet("hack",String(h).toUpperCase(),Object.fromEntries(HACKS.map(x=>[x.id,1]))));C.hacks=hs.slice();while(C.hacks.length<CL.hacksNeeded)C.hacks.push(HACKS.find(h=>!C.hacks.includes(h.id)).id)}
+    const tier=spec.tier!=null?spec.tier:3;if(kind!=="boss"&&!TK.TIER[tier])err(`Unknown strength tier "${tier}". Valid: ${Object.keys(TK.TIER).join(", ")}.`);
+    const sid=kind==="boss"?"HQ":(spec.site||"A"+Math.min(3,Math.max(1,spec.siteTier||3)));const st=siteOf(C,sid);if(!st)err(`Unknown site "${sid}". Valid: ${C.city.sites.map(s=>s.id).join(", ")}.`);
+    if(kind!=="boss")st.state="open";
+    if(!enterSite(C,sid,op.id))err(`Site ${sid} refused the runner: ${siteWhy(C,sid,op.id)||"unknown reason"}.`);
+    const R=C.run;if(spec.health!=null)R.hp=Math.max(1,Math.min(R.maxHp,Math.floor(spec.health)));
+    if(kind==="street")return C;
+    let n;if(kind==="boss"){n=R.sg.layers[R.sg.layers.length-1].find(q=>q.type==="boss");if(!n)err("The HQ street has no boss node.")}
+    else{const arch=spec.arch||(B?B.counter:"firewall");inSet("wheel",arch,TK.ARCHS);n=R.sg.layers[0][0];n.type=spec.type==="elite"?"elite":"fight";n.arch=arch;n.tier=tier}
+    if(!enterNode(C,n))err("The fight could not start.");return C}
+  /* ---- raid ---- */
+  function mkRaid(spec){const thrs=thrList();const heat=+spec.heat||50;const idx=thrs.indexOf(heat);if(idx<0)err(`Raid heat must be one of ${thrs.join(", ")} (the raid thresholds).`);
+    const rb=spec.rbuild?findRB(spec.rbuild):null;const doc=spec.doctrine?inSet("doctrine",String(spec.doctrine).toUpperCase(),AM.DOCTRINES):"STANDARD";
+    let crew=spec.crew;if(!crew){if(!rb)err("A raid scenario needs crew: [...] or rbuild.");const cls=[rb.cls,...OTHER[rb.cls]];const lv=heat>=75?3:2;
+      crew=cls.map((c,i)=>({cls:c,lv,traits:rb.tr.slice(i*2,i*2+2).length?rb.tr.slice(i*2,i*2+2):undefined,talents:i===0?rb.tal.filter(t=>t!=="CROSS").slice(0,heat>=75?2:1):undefined,weapons:[{k:rb.wpn[i]||rb.wpn[0],st:i===0&&heat>=75?2:1}]}))}
+    const C=base(spec,crew.map(c=>clsOf(c.cls)));crew.forEach((c,i)=>setOp(C,C.crew[i],c));
+    if(rb)for(const k of rb.kit){if(!AM.KIT[k])err(`Unknown kit "${k}". Valid: ${names(AM.KIT)}.`);C.kit[k]=true}
+    for(const k of(spec.kit||[])){if(!AM.KIT[k])err(`Unknown kit "${k}". Valid: ${names(AM.KIT)}.`);C.kit[k]=true}
+    setHeat(C,heat);C.fired[heat]=true;/* the raid fires now: it is queued below */
+    if(spec.hq!=null)C.hqHp=Math.max(1,Math.min(C.hqMax,Math.floor(spec.hq)));
+    /* territory by threshold: every chain's tier 1 site, then more tier 2 and 3 sites later, so a raid route always crosses claimed sites */for(const s of C.city.sites){if(s.id==="HQ")continue;const top=idx>=3?(s.chain<4?3:2):idx>=2?(s.chain<2?3:2):idx>=1?(s.chain<3?2:1):1;if(s.tier<=top)markClaimed(C,s)}
+    C.credits=spec.credits!=null?Math.floor(spec.credits):(heat>=75?22:14);
+    C.raidQ=[heat];if(!maybeRaid(C)||C.screen!=="brief")err("The raid did not start.");
+    C.rctx.raidNo=idx+1;C.rctx.forceDoc=doc;
+    /* the assets on the route */
+    const kinds=[];const am=spec.assets||(rb?Object.fromEntries([...rb.asset,"TURRET","RELAY"].map(k=>[k,1])):null);
+    if(am)for(const [k,v] of Object.entries(am)){if(!AEFF[k])err(`Unknown asset "${k}". Valid: ${names(AEFF)}.`);for(let i=0;i<v;i++)kinds.push(k)}
+    const rt=C.rctx.route;const rs=rt.sites.filter(x=>!x.source);
+    if(am){rs.forEach(x=>{const s=siteOf(C,x.id);if(s.state!=="claimed")markClaimed(C,s);x.claimed=true;s.assets={}});
+      kinds.forEach((k,i)=>{if(!rs.length)return;const s=siteOf(C,rs[i%rs.length].id);s.assets[k]=Math.min(ASSET_CAP,(s.assets[k]||0)+1)})}
+    Object.assign(C.rctx,routeTrack(C,rt));C.RD=terrRD(C);
+    if(!deploy(C,spec.bring!=null?Math.min(C.credits,Math.floor(spec.bring)):C.credits))err("The raid could not be deployed.");
+    const s=C.rs;const devs=(spec.devices||(rb?rb.dev:[])).map(devKey).slice(0,3);for(const k of devs)s.dinv.push({id:s.did++,k,src:"scenario"});
+    for(const w of(spec.inventory||[])){const x=parseW(w);s.wpns.push({id:s.wid++,k:x.k,st:x.st,hold:null})}
+    return C}
+  /* ---- the city on its own ---- */
+  function mkCity(spec){const crew=(spec.crew||[{cls:"GUNNER"},{cls:"HACKER"}]);const C=base(spec,crew.map(c=>clsOf(c.cls)));crew.forEach((c,i)=>setOp(C,C.crew[i],c));
+    for(const id of(spec.claim||[])){const s=siteOf(C,id);if(!s)err(`Unknown site "${id}". Valid: ${C.city.sites.map(x=>x.id).join(", ")}.`);markClaimed(C,s)}
+    for(const id of(spec.taken||[])){const s=siteOf(C,id);if(!s)err(`Unknown site "${id}".`);s.state="taken";s.lostAssets=s.assets||{};s.assets=null}
+    setHeat(C,spec.heat||0);if(spec.hq!=null)C.hqHp=Math.max(1,Math.min(C.hqMax,Math.floor(spec.hq)));if(spec.credits!=null)C.credits=Math.floor(spec.credits);
+    for(const k of(spec.imps||[]))C.imps.push(inSet("implant",String(k).toUpperCase(),TK.IMPS));
+    if(spec.safetyNet===false)C.safetyNet=false;
+    return C}
+  const KINDS={fight:mkNet,boss:mkNet,street:mkNet,raid:mkRaid,city:mkCity};
+  /* build(spec): the campaign the spec describes; throws Error(message) with the valid names when the spec is wrong */
+  function build(spec){if(!spec||typeof spec!=="object")err("A scenario spec is an object: {name, seed, kind: fight | boss | street | raid | city, ...}.");
+    if(!KINDS[spec.kind])err(`Unknown kind "${spec.kind}". Valid: ${Object.keys(KINDS).join(", ")}.`);
+    const C=KINDS[spec.kind](spec);C.scn={name:spec.name||"custom "+spec.kind,kind:spec.kind,spec:JSON.parse(JSON.stringify(spec)),res:""};return C}
+  /* ---- the built-in list ---- */
+  const NEUTRAL=["ARMORED","SWARM","BLITZ"];
+  function builtin(){const L=[];let n=0;
+    for(const B of TK.BUILDS){L.push({id:"fight-"+B.id.toLowerCase(),name:`${B.id} vs its counter`,kind:"fight",desc:`${B.id} (${B.cls}) deck and implants vs the ${TK.ARCHS[B.counter].nm} wheel (${B.counter}), strength tier 3, runner level 2, full health.`,spec:{kind:"fight",seed:101+n++,build:B.id,arch:B.counter,tier:3}})}
+    L.push({id:"boss-block",name:"Boss: BLOCK deck",kind:"boss",desc:"The BLOCK SERVER with the BLOCK build (FIXER), 3 hacks (Kill switch, Armor strip, Overvolt), Heat 50.",spec:{kind:"boss",seed:201,build:"BLOCK"}},
+      {id:"boss-chain",name:"Boss: CHAIN deck",kind:"boss",desc:"The BLOCK SERVER with the CHAIN build (GUNNER), 3 hacks, Heat 50.",spec:{kind:"boss",seed:202,build:"CHAIN"}},
+      {id:"boss-virus",name:"Boss: VIRUS deck, no hacks of use",kind:"boss",desc:"The BLOCK SERVER with the VIRUS build (SAPPER), the three hacks that do nothing for the fight (Floor plans, Black market, Overvolt), Heat 70.",spec:{kind:"boss",seed:203,build:"VIRUS",hacks:["PLANS","POWER","VOLT"],heat:70}});
+    for(const [c,b] of [["SAPPER","DELAY"],["HACKER","MARK"],["GUNNER","CHAIN"],["FIXER","BLOCK"]])
+      L.push({id:"street-"+c.toLowerCase(),name:`Tier 3 street: ${c}`,kind:"street",desc:`A whole tier 3 street (8 layers) with a ${c} runner on the ${b} deck, level 2, full health.`,spec:{kind:"street",seed:301+L.length,build:b,tier:3}});
+    const RB=["FORTRESS","NEST","LOCKDOWN","TALL","WIDE","BRAWLER","KILLZONE"];
+    RB.forEach((id,i)=>{const b=AM.RBUILDS.find(x=>x.id===id);
+      L.push({id:"raid50-"+id.toLowerCase(),name:`Raid at Heat 50: ${id}`,kind:"raid",desc:`${b.nm} (${b.cls} lead, 3 operatives, level 2) vs ${NEUTRAL[i%3]} at Heat 50, claimed sites feeding the track, 14 credits.`,spec:{kind:"raid",seed:401+i,heat:50,rbuild:id,doctrine:NEUTRAL[i%3]}});
+      L.push({id:"raid75-"+id.toLowerCase(),name:`Raid at Heat 75: ${id} vs its counter`,kind:"raid",desc:`${b.nm} (level 3) vs the counter doctrine ${b.counter} at Heat 75, 22 credits.`,spec:{kind:"raid",seed:451+i,heat:75,rbuild:id,doctrine:b.counter}})});
+    L.push({id:"raid75-undersized",name:"Raid at Heat 75: the under-built pair",kind:"raid",desc:"The designer's raid: two operatives only, a SAPPER with the Barrier Kit at star 3 and a GUNNER with the Marksman Rifle at star 3, Siege doctrine, Heat 75, 22 credits.",
+      spec:{kind:"raid",seed:499,heat:75,doctrine:"SIEGE",crew:[{cls:"SAPPER",lv:3,weapons:[{k:"BARRIER",st:3}]},{cls:"GUNNER",lv:3,weapons:[{k:"MARKS",st:3}]}]}});
+    L.push({id:"raid100-purge",name:"The PURGE (Heat 100)",kind:"raid",desc:"The largest raid: FORTRESS build at level 3 vs Siege at Heat 100.",spec:{kind:"raid",seed:498,heat:100,rbuild:"FORTRESS",doctrine:"SIEGE",credits:30}});
+    L.push({id:"city-early",name:"City: early (3 sites, Heat 10)",kind:"city",desc:"Three tier 1 sites claimed, Heat 10, two operatives (GUNNER, HACKER).",spec:{kind:"city",seed:601,claim:["A1","B1","C1"],heat:10}},
+      {id:"city-mid",name:"City: mid (2 hacks, Heat 40)",kind:"city",desc:"Eight sites claimed, two hacks, Heat 40, HQ 17/20, a third operative (SAPPER, level 2), 30 credits.",spec:{kind:"city",seed:602,claim:["A1","A2","A3","B1","B2","B3","C1","C2"],heat:40,hq:17,credits:30,crew:[{cls:"GUNNER",lv:2},{cls:"HACKER",lv:2},{cls:"SAPPER",lv:2}]}},
+      {id:"city-late",name:"City: late (the Corp HQ is open)",kind:"city",desc:"Three hacks, 11 sites claimed, one site taken back, Heat 70, HQ 11/20, three operatives at level 3, safety net gone, 45 credits.",spec:{kind:"city",seed:603,claim:["A1","A2","A3","B1","B2","B3","C1","C2","C3","D1","D2"],taken:["D2"],heat:70,hq:11,credits:45,safetyNet:false,crew:[{cls:"GUNNER",lv:3,build:"CHAIN"},{cls:"HACKER",lv:3,build:"MARK"},{cls:"FIXER",lv:3,build:"BLOCK"}]}});
+    return L}
+  const LIST=builtin();
+  function list(){return LIST.map(s=>({id:s.id,name:s.name,kind:s.kind,desc:s.desc}))}
+  function install(C){CUR=C;if(C.screen==="fight")DEV.RST.fight=DEV.snapRaw(C);else DEV.RST.fight=null;if(C.screen==="raid")DEV.RST.raid=DEV.snapRaw(C);else DEV.RST.raid=null;
+    if(DEV.LOG)DEV.LOG.rec({k:"scenario",name:C.scn.name,kind:C.scn.kind,spec:C.scn.spec},true);DEV.refreshPage()}
+  /* scenario(spec | built-in id): replaces the campaign on screen */
+  function scenario(spec){let C;try{if(typeof spec==="string"){const e=LIST.find(x=>x.id===spec||x.name===spec);if(!e)err(`Unknown built-in scenario "${spec}". Valid ids: ${LIST.map(x=>x.id).join(", ")}.`);spec=Object.assign({name:e.name},e.spec)}
+      else if(spec&&spec.id&&!spec.kind){const e=LIST.find(x=>x.id===spec.id);if(!e)err(`Unknown built-in scenario "${spec.id}". Valid ids: ${LIST.map(x=>x.id).join(", ")}.`);spec=Object.assign({name:e.name},e.spec)}
+      C=build(spec)}catch(e){return{ok:false,msg:String(e&&e.message||e)}}
+    install(C);return{ok:true,msg:"",...apiState(C)}}
+  function again(){const C=CUR;if(!C||!C.scn)return{ok:false,msg:"No scenario on screen."};return scenario(C.scn.spec)}
+  /* ---- the scenario bar and panel ---- */
+  function scnBar(C,U){const sc=C.scn;const res=sc.res;const fin=!!res;
+    return`<span class="tag">Scenario: <b>${TK.esc(sc.name)}</b>${fin?` — <b class="${/won|clean|cleared|held/.test(res)?"okc":"warn"}">finished: ${TK.esc(res)}</b>`:""}</span><button data-dv="again"${fin?' style="border-color:var(--us);color:var(--us)"':""}>Run it again</button><button data-dv="back"${fin?' style="border-color:var(--us);color:var(--us)"':""}>Back to scenarios</button>`}
+  function scnPanel(U,esc){const groups={fight:"Fights (a netrun build against its counter wheel)",boss:"The Corp HQ boss",street:"Tier 3 streets",raid:"Raids",city:"City states"};let h=`<div class="tag">Each button builds the same starting point every time (a real campaign with the crew, deck, Heat and sites the line describes). Then play it, or hand it to a bot: CMP.scenario("id"). ${esc(U.scnMsg||"")}</div>`;
+    for(const k of Object.keys(groups)){const rows=LIST.filter(x=>x.kind===k);h+=`<div class="grp">${groups[k]} (${rows.length})</div><table>`+rows.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="tag">${esc(x.id)}</span></td><td>${esc(x.desc)}</td><td><button data-dv="scn:${esc(x.id)}">Load</button></td></tr>`).join("")+`</table>`}
+    return h}
+  function uiAct(a,el,U,render){
+    if(a.startsWith("scn:")){const r=scenario(a.slice(4));U.scnMsg=r.ok?"":r.msg;render();return true}
+    if(a==="again"){const r=again();U.scnMsg=r.ok?"":r.msg;render();return true}
+    if(a==="back"){const d=document.getElementById("devScn");if(d){d.open=true;d.scrollIntoView({block:"start"})}return true}
+    return false}
+  /* the result of the scenario, written when the encounter ends (called after every move) */
+  function scnWatch(C){const sc=C.scn;if(!sc||sc.res)return;
+    if(sc.kind==="fight"||sc.kind==="boss"){if(C.S&&C.S.outcome)sc.res=C.S.outcome;else if(C.screen!=="fight"&&C.last)sc.res=C.last.outcome}
+    else if(sc.kind==="raid"){if(C.rs&&C.rs.result)sc.res=(C.rs.result.grade||C.rs.result.outcome||"over")+""; else if(C.screen!=="raid"&&C.raids.length)sc.res=C.raids[C.raids.length-1].grade}
+    else if(sc.kind==="street"){if(C.screen==="map"||C.screen==="end"||C.screen==="brief")sc.res=C.streetLog.length?C.streetLog[C.streetLog.length-1].out:"over"}}
+  return{scenario,scenarios:list,scenarioBuild:build,scenarioAgain:again,scnBar,scnPanel,uiAct,scnWatch,SCENARIOS:LIST}
+})());
+Object.assign(CMP,{scenario:s=>DEV.scenario(s),scenarios:()=>DEV.scenarios()});
 
 /* ---------- v16 dev panels (DOM only; nothing here changes a rule) ---------- */
 (function(){
