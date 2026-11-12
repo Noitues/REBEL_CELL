@@ -2906,7 +2906,7 @@ const CMP={state:()=>apiState(CUR),
     /* v9a: a hand index that no longer names the card the caller meant (play:3@5~GUARD, or the full "play:3@5 — GUARD on ..." line from state().moves) is refused, not played */
     {const ti=id.indexOf("~");if(ti>=0){want=id.slice(ti+1);id=id.slice(0,ti)}const sw=staleWhy(CUR,id,want);if(sw){CUR.rmsg=sw;if(UIH)UIH.refresh(null,CUR.screen);return{ok:false,msg:sw,...apiState(CUR)}}}
     const prev=CUR&&CUR.screen;const ok=tryMove(CUR,id);if(UIH)UIH.refresh(ok?id:null,prev);const st=apiState(CUR);return{ok,msg:CUR?CUR.rmsg||"":"",...st}},
-  newCampaign(seed){CUR=newCampaign(seed==null?1:seed);if(typeof document!=="undefined"){const sb=document.getElementById("seed");if(sb)sb.value=CUR.seed}if(UIH)UIH.refresh("new");return apiState(CUR)},
+  newCampaign(seed){CUR=newCampaign(seed==null?1:seed);DEV.onNew();if(typeof document!=="undefined"){const sb=document.getElementById("seed");if(sb)sb.value=CUR.seed}if(UIH)UIH.refresh("new");return apiState(CUR)},
   help:()=>["GOAL: netrun 3 of the 5 tier 3 sites (each chain is a T1 -> T2 -> T3 site on a city street) to extract their HQ hacks, then the Corp HQ opens: its street ends in the BLOCK SERVER boss wheel; beat it to win the campaign.","CITY: state() on the map screen lists every site, its tier, state and what each T3 hack does; site:ID@OPID (e.g. site:A1@1) netruns one site with the operative OPID; a cleared site is claimed (its asset joins your territory), a runner who dies leaves it open; recruit:K, shop:... and ws:... are open between netruns.","HEAT (0-100): netruns, deaths, elites and hacks add it; a RAID fires when it first crosses 25, 50 and 75 and the PURGE at 100 (the raid can interrupt a street between two nodes); a raid that reaches HQ damages HQ integrity and takes back the last claimed site on its route.","LOSS: HQ integrity 0, the BLOCK SERVER lost, or no operative left. Runner health lasts a whole street; loot is unbanked until a SERVER RACK.","CMP.state() -> {screen, status, text, moves:['id — what it does, with its exact preview'], ids, log}.","CMP.move('id') applies one move (the part before ' — ') and returns the new state; ok:false means it was not legal.",
     "Forecast: exact by default (lever forecast 1; 0 = partial): state() shows the spin, where pointers land, the armed corp types and what each protocol does, a card's direct effect, the raid waves, doctrine and each operator's numbers, but NOT what END TURN or the raid round will do (kills, front after, owned after, grade so far). CMP.dev.exact(true) (or the lever forecast=1, or the page toggle Exact forecast) shows everything; CMA_BOT always uses exact. CMP.dev.exact() returns the current mode.",
     "Streets (v10): a district launches streetsPerDistrict streets. runner:ID picks the ONE operative who runs a whole street (8 layers); the map is shown whole in state().text with node ids, types, wheels and links; go:NODEID walks to a linked node of the next layer. Nodes: ROUTER/ELITE/SERVER RACK start a wheel fight (play/end/continue as before), TERMINAL offers implant / upgrade2 / heal, MAINFRAME offers buy:K | upgrade:ID | remove:ID (one free card action, more cost credits), patch (heal for credits) and leave. Health: runner health lasts the whole street (no refill); each segment of yours the corp retakes at END TURN costs health, holding 0 segments throws the runner out (more health, re-entry on segment 0), 0 health loses the runner. state().text and the end move show the exact health after END TURN with every cause. Banking: credits, raid assets and card changes are UNBANKED until a SERVER RACK (mid or final) is captured; a dead runner loses them; the final rack clears the site.",
@@ -2986,7 +2986,7 @@ const DEV=(function(){
     let C;try{lvSet(sn.lv);C=dec(sn.C)}catch(e){return{ok:false,msg:"The save could not be read: "+e}}
     CUR=C;RST.fight=sn.rst&&sn.rst.fight||null;RST.raid=sn.rst&&sn.rst.raid||null;
     LOG.rec({k:"load",name:sn.name||"",build:sn.build,where:sn.where||whereOf(C),warn:warn?1:0},true);
-    refreshPage();return{ok:true,msg:warn,...apiState(C)}}
+    AUTO.touch(C,{screen:"x"});refreshPage();return{ok:true,msg:warn,...apiState(C)}}
   /* restart the fight or raid on screen: the snapshot taken before its first decision (same wheel, same deck order, same shop, same RNG) */
   function restart(){const C=CUR;if(!C)return false;const key=C.screen==="fight"?"fight":C.screen==="raid"?"raid":null;if(!key||!RST[key])return false;
     const sn=RST[key];let n;try{lvSet(sn.lv);n=dec(sn.C)}catch(e){return false}
@@ -3136,7 +3136,7 @@ Object.assign(DEV,(function(){
   const LIST=builtin();
   function list(){return LIST.map(s=>({id:s.id,name:s.name,kind:s.kind,desc:s.desc}))}
   function install(C){CUR=C;if(C.screen==="fight")DEV.RST.fight=DEV.snapRaw(C);else DEV.RST.fight=null;if(C.screen==="raid")DEV.RST.raid=DEV.snapRaw(C);else DEV.RST.raid=null;
-    if(DEV.LOG)DEV.LOG.rec({k:"scenario",name:C.scn.name,kind:C.scn.kind,spec:C.scn.spec},true);DEV.refreshPage()}
+    if(DEV.LOG)DEV.LOG.rec({k:"scenario",name:C.scn.name,kind:C.scn.kind,spec:C.scn.spec},true);if(DEV.LOG.starts)DEV.LOG.starts(C);DEV.AUTO.touch(C,{screen:"x"});DEV.refreshPage()}
   /* scenario(spec | built-in id): replaces the campaign on screen */
   function scenario(spec){let C;try{if(typeof spec==="string"){const e=LIST.find(x=>x.id===spec||x.name===spec);if(!e)err(`Unknown built-in scenario "${spec}". Valid ids: ${LIST.map(x=>x.id).join(", ")}.`);spec=Object.assign({name:e.name},e.spec)}
       else if(spec&&spec.id&&!spec.kind){const e=LIST.find(x=>x.id===spec.id);if(!e)err(`Unknown built-in scenario "${spec.id}". Valid ids: ${LIST.map(x=>x.id).join(", ")}.`);spec=Object.assign({name:e.name},e.spec)}
@@ -3162,6 +3162,138 @@ Object.assign(DEV,(function(){
   return{scenario,scenarios:list,scenarioBuild:build,scenarioAgain:again,scnBar,scnPanel,uiAct,scnWatch,SCENARIOS:LIST}
 })());
 Object.assign(CMP,{scenario:s=>DEV.scenario(s),scenarios:()=>DEV.scenarios()});
+
+/* ---------- v16 session log: memory (CMP.log), localStorage, and the Artifact db when the platform grants it ---------- */
+Object.assign(DEV,(function(){
+  const L=DEV.LOG,S=DEV.LOGSTORE,ls=DEV.ls;
+  const KEEP=5,CAP=1000000,CHUNK_CHARS=40000,SAVE_PART=120000;
+  const IDX="rc_cma_log_index",PFX="rc_cma_log_";
+  const sess={sid:"",t0:0,recs:[],n:0,dirty:false};
+  const pad=(n,w)=>String(n).padStart(w,"0");
+  const hhmm=t=>{const d=new Date(t);return pad(d.getHours(),2)+":"+pad(d.getMinutes(),2)};
+  let seq0=0;
+  function newSid(){const d=new Date();return"s"+d.getFullYear()+pad(d.getMonth()+1,2)+pad(d.getDate(),2)+"-"+pad(d.getHours(),2)+pad(d.getMinutes(),2)+pad(d.getSeconds(),2)+"-"+(Date.now()%1296).toString(36)+(seq0++)}
+  /* ---------- the context of a move: small, by screen ---------- */
+  const cn=k=>{try{return TK.cname(k)}catch(e){return k}};
+  function ctxOf(C){try{const sc=C.screen;
+      if(sc==="fight"&&C.S){const S0=C.S;const c={turn:S0.turn,en:S0.en,own:S0.segs.map((g,i)=>g.owner==="us"?i:-1).filter(i=>i>=0),hand:S0.hand.map(x=>cn(x.k)+(x.up?"+":""))};
+        if(S0.rhp!=null){c.hp=S0.rhp;if(DEV.cfg.fcCtx&&!S0.outcome){try{const f=hpForecast(S0);if(f)c.fhp=f.hp1}catch(e){}}}return c}
+      if(sc==="raid"&&C.rs){const s=C.rs;return{round:s.round,cr:s.credits,crew:s.ops.map(o=>o.cs+"@"+(o.spot==null?"-":o.spot)),shop:s.shop.map(k=>k||"-")}}
+      if(sc==="reward"&&C.offer)return{cards:(C.offer.cards||[]).slice(),imps:(C.offer.imps||[]).slice(),cr:C.credits};
+      if(sc==="recruit"&&C.offer)return{rec:(C.offer.rec||[]).slice(),cr:C.credits};
+      return{heat:C.heat,hq:C.hqHp,cr:C.credits}}catch(e){return{err:1}}}
+  const deckStr=op=>{const m={};for(const c of op.deck){const k=cn(c.k)+(c.up?"+":"");m[k]=(m[k]||0)+1}return Object.keys(m).sort().map(k=>m[k]>1?k+" x"+m[k]:k).join(", ")};
+  function crewStr(s,o){return`${o.cs} ${o.cls} L${o.lv} ${(o.traits||[]).join("/")} [${AM.heldW(s,o).map(w=>AM.WPN[w.k].n+AM.stars(w.st)).join(", ")||"-"}] spot ${o.spot==null?"-":o.spot}`}
+  /* ---------- records ---------- */
+  function rec(o,now){if(!DEV.cfg.log)return;o.n=++sess.n;o.t=Date.now()-sess.t0;sess.recs.push(o);sess.dirty=true;schedule();if(now)flushNow();return o}
+  function start(){sess.sid=newSid();sess.t0=Date.now();sess.recs=[];sess.n=0;DBS.reset();
+    rec({k:"build",build:BUILD_ID,sid:sess.sid,started:new Date(sess.t0).toISOString(),ua:typeof navigator!=="undefined"?String(navigator.userAgent).slice(0,80):"node"});
+    const ix=lsIndex();ix.push(sess.sid);while(ix.length>KEEP){const old=ix.shift();ls.del(PFX+old)}ls.set(IDX,JSON.stringify(ix));setStatus()}
+  function lsIndex(){try{return JSON.parse(ls.get(IDX)||"[]")}catch(e){return[]}}
+  function err(msg){const o={k:"err",msg:String(msg).slice(0,400)};if(sess.recs.length&&sess.recs[sess.recs.length-1].k==="err"&&sess.recs[sess.recs.length-1].msg===o.msg)return;rec(o,true)}
+  function pre(C,id){return{screen:C.screen,ctx:ctxOf(C),outcome:C.S?C.S.outcome||"":"",result:C.rs&&C.rs.result?1:0,round:C.rs?C.rs.round:0}}
+  function fightStartRec(C){const S0=C.S,op=C.crew.find(o=>o.id===C.fighter)||runnerOf(C)||{cs:"?",cls:"?",lv:0,deck:[]};const nd=C.D&&C.D.cur||{};
+    rec({k:"fight_start",wheel:S0.cfg.arch,type:nd.type,tier:nd.tier,where:C.D&&C.D.name,runner:`${op.cs} ${op.cls} L${op.lv}`,hp:S0.rhp,deck:deckStr(op),imps:C.imps.map(k=>TK.INAME[k]||k),heat:C.heat,scn:C.scn?C.scn.name:undefined})}
+  function raidStartRec(C){const s=C.rs;
+    rec({k:"raid_start",name:C.rctx&&C.rctx.name,doctrine:s.doctrine,fight:s.fight,rounds:s.lv&&s.lv.ROUNDS,hpPct:s.hpPct,route:C.rctx&&C.rctx.route?C.rctx.route.names.join(">"):"",assets:s.assets,crew:s.ops.map(o=>crewStr(s,o)),weapons:s.wpns.map(w=>AM.WPN[w.k].n+AM.stars(w.st)),devices:[...s.dev,...s.dinv].map(d=>AM.DEV[d.k]?AM.DEV[d.k].n:d.k),credits:s.credits,heat:C.heat,scn:C.scn?C.scn.name:undefined})}
+  function starts(C){if(C.screen==="fight"&&C.S)fightStartRec(C);if(C.screen==="raid"&&C.rs)raidStartRec(C)}
+  function post(C,id,ok,pre){
+    const r={k:"mv",s:pre.screen,id};if(!ok)r.ok=0;if(pre.ctx)r.c=pre.ctx;rec(r);
+    if(!ok)return;
+    const sc=C.screen;let now=false;
+    /* milestones */
+    if(sc==="fight"&&pre.screen!=="fight"&&C.S)fightStartRec(C);
+    if(C.S&&C.S.outcome&&!pre.outcome){const S0=C.S;rec({k:"fight_end",outcome:S0.outcome,turns:S0.turn,own:TK.owned(S0),hp:S0.rhp,wheel:S0.cfg.arch});now=true}
+    if(sc==="raid"&&pre.screen!=="raid"&&C.rs)raidStartRec(C);
+    if(pre.screen==="raid"&&id==="round"&&C.rs){const s=C.rs,ev=C.rev;rec({k:"raid_round",round:pre.round,core:s.core,front:s.front,credits:s.credits,kills:ev&&ev.kills?ev.kills.length:undefined,units:ev&&ev.units?ev.units.length:undefined,breaches:ev&&ev.breaches?ev.breaches.length:undefined})}
+    if(C.rs&&C.rs.result&&!pre.result){const s=C.rs;rec({k:"raid_end",grade:s.result.grade||"",outcome:s.result.outcome||"",core:s.core,round:s.round});now=true}
+    if(sc==="after"&&pre.screen!=="after"&&C.after){const r2=C.after;rec({k:"aftermath",grade:r2.grade,hqDmg:r2.hqDmg,hq:C.hqHp,heat:C.heat,kept:r2.kept,credClean:r2.credClean})}
+    if(sc==="map"&&pre.screen!=="map"&&pre.screen!=="brief"&&pre.screen!=="after"&&pre.screen!=="recruit")now=true;
+    if(sc==="end"&&pre.screen!=="end"){rec({k:"campaign_end",won:C.result==="won",kind:C.endKind||"",died:C.died||"",hq:`${C.hqHp}/${C.hqMax}`,credits:C.credits,lostOps:C.lostOps.map(o=>`${o.cs} ${o.cls} L${o.lv} ${o.where}`),
+        fights:C.fights.filter(f=>!f.stub).map(f=>[f.dist,f.type,f.arch,f.runner,f.outcome,f.turns,f.owned,f.heat]),raids:C.raids.map(r=>[r.dist,r.heat,r.crew.join("+"),r.grade,r.hqDmg,r.hqAfter])});now=true}
+    if(now)flushNow()}
+  /* a note typed by the designer during play, stored with the screen it was written on */
+  function note(text){const C=CUR;return rec({k:"note",s:C?C.screen:"?",where:C?DEV.whereOf(C):"",text:String(text).slice(0,2000)},true)}
+  /* ---------- local storage (the last 5 sessions, each about 1 MB at most: ctx detail goes first) ---------- */
+  let timer=0;
+  function schedule(){if(timer||typeof setTimeout==="undefined")return;timer=setTimeout(()=>{timer=0;persist()},2000)}
+  function body(){let recs=sess.recs;let b=JSON.stringify({sid:sess.sid,build:BUILD_ID,t0:sess.t0,recs});
+    if(b.length>CAP){recs=recs.map(r=>r);let i=0;while(b.length>CAP&&i<recs.length){if(recs[i].c){recs[i]=Object.assign({},recs[i]);delete recs[i].c}i++;if(i%200===0||i===recs.length)b=JSON.stringify({sid:sess.sid,build:BUILD_ID,t0:sess.t0,trimmed:1,recs})}
+      b=JSON.stringify({sid:sess.sid,build:BUILD_ID,t0:sess.t0,trimmed:1,recs});
+      let cut=1;while(b.length>CAP&&cut<recs.length-1){const keep=[recs[0],...recs.slice(cut+Math.ceil(recs.length/10))];recs=keep;cut=1;b=JSON.stringify({sid:sess.sid,build:BUILD_ID,t0:sess.t0,trimmed:2,recs})}}
+    return b}
+  function persist(){if(!sess.dirty&&!persist.force)return;persist.force=false;let b;try{b=body()}catch(e){return}
+    let ok=ls.set(PFX+sess.sid,b);if(!ok&&S.evictOldest())ok=ls.set(PFX+sess.sid,b);LS.ok=ok;LS.size=b.length;sess.dirty=false;setStatus()}
+  S.evictOldest=function(){const ix=lsIndex().filter(s=>s!==sess.sid);if(!ix.length)return false;const old=ix[0];ls.del(PFX+old);ls.set(IDX,JSON.stringify(lsIndex().filter(s=>s!==old)));return true};
+  const LS={ok:true,size:0};
+  function sessions(){const out=[];for(const sid of lsIndex()){let h=null;const s=sid===sess.sid?null:ls.get(PFX+sid);if(sid===sess.sid)h={sid,t0:sess.t0,recs:sess.recs.length,moves:sess.recs.filter(r=>r.k==="mv").length,cur:true};
+      else if(s){try{const o=JSON.parse(s);h={sid,t0:o.t0,recs:o.recs.length,moves:o.recs.filter(r=>r.k==="mv").length,size:s.length}}catch(e){}}
+      if(h)out.push(h)}return out}
+  function readSession(sid){if(sid===sess.sid)return sess.recs.slice();const s=ls.get(PFX+sid);if(!s)return null;try{return JSON.parse(s).recs}catch(e){return null}}
+  /* ---------- the db (guarded everywhere; the game never waits for it) ---------- */
+  const DBS={db:null,state:"checking",busy:false,again:false,chunk:0,lastN:0,hdrSig:"",pause:0,fail:0,savedAt:0,reset(){this.chunk=0;this.lastN=0;this.hdrSig="";this.fail=0;this.pause=0}};
+  async function dbInit(){try{if(typeof window==="undefined"||!window.claude||typeof window.claude.use!=="function"){DBS.state="none";setStatus();return}
+      const db=await window.claude.use("db");if(db&&typeof db.doc==="function"){DBS.db=db;DBS.state="ready";DEV.DB=DBAPI}else DBS.state="none"}catch(e){DBS.state="none"}
+    setStatus();if(DBS.db){dirtyDb();flushNow();if(DEV.uiRender)DEV.uiRender()}}
+  function header(){const C=CUR;const nm=sess.recs.filter(r=>r.k==="mv").length;
+    return{sid:sess.sid,build:BUILD_ID,started:new Date(sess.t0).toISOString(),moves:nm,records:sess.n,chunks:DBS.chunk,seed:C?C.seed:0,screen:C?C.screen:"",where:C?DEV.whereOf(C):"",result:C&&C.result?C.result:"",scenario:C&&C.scn?C.scn.name:""}}
+  function dirtyDb(){DBS.dirtyFlag=true}
+  async function dbFlush(){const db=DBS.db;if(!db)return;if(DBS.busy){DBS.again=true;return}if(Date.now()<DBS.pause)return;
+    const fresh=sess.recs.filter(r=>r.n>DBS.lastN);const h=header();const sig=JSON.stringify({...h,chunks:0});
+    if(!fresh.length&&sig===DBS.hdrSig)return;
+    DBS.busy=true;
+    try{let i=0;while(i<fresh.length){let text="",first=fresh[i].n,last=first;while(i<fresh.length&&(text.length===0||text.length+60<CHUNK_CHARS)){const ln=JSON.stringify(fresh[i]);if(text.length&&text.length+ln.length>CHUNK_CHARS)break;text+=(text?"\n":"")+ln;last=fresh[i].n;i++}
+        const idx=DBS.chunk+1;await db.doc(`sessions/${sess.sid}/chunks/${pad(idx,4)}`).set({i:idx,from:first,to:last,text});DBS.chunk=idx;DBS.lastN=last}
+      const h2=header();await db.doc(`sessions/${sess.sid}`).set({...h2,updated:new Date().toISOString()});DBS.hdrSig=JSON.stringify({...h2,chunks:0});DBS.savedAt=Date.now();DBS.fail=0;DBS.pause=0}
+    catch(e){DBS.fail++;DBS.pause=Date.now()+60000*Math.min(10,DBS.fail);DBS.lastErr=String(e&&(e.code||e.message)||e).slice(0,120)}
+    finally{DBS.busy=false}
+    setStatus();
+    if(DBS.again){DBS.again=false;return dbFlush()}}
+  function flushNow(){persist.force=true;persist();dbFlush().catch(()=>{})}
+  /* ---------- named saves in the shared database: saves/ID (header) and saves/ID/parts/0001.. (the snapshot text) ---------- */
+  const DBAPI={
+    async list(){const q=await DBS.db.collection("saves").orderBy("t","desc").limit(100).get();return q.docs.map(d=>({id:d.id,...d.data()}))},
+    async save(sn,name){const id=(String(name||"save").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"save")+"-"+Date.now().toString(36);
+      const text=JSON.stringify(sn);const parts=Math.max(1,Math.ceil(text.length/SAVE_PART));
+      for(let i=0;i<parts;i++)await DBS.db.doc(`saves/${id}/parts/${pad(i+1,4)}`).set({i:i+1,text:text.slice(i*SAVE_PART,(i+1)*SAVE_PART)});
+      await DBS.db.doc(`saves/${id}`).set({name:name||id,build:sn.build,where:sn.where,sum:sn.sum,t:sn.t,parts,size:text.length});return id},
+    async load(id){const h=await DBS.db.doc(`saves/${id}`).get();if(!h.exists)return{ok:false,msg:"That shared save is gone."};const n=h.data().parts||1;let text="";
+      for(let i=1;i<=n;i++){const p=await DBS.db.doc(`saves/${id}/parts/${pad(i,4)}`).get();if(!p.exists)return{ok:false,msg:"The shared save is incomplete (a part is missing)."};text+=p.data().text}
+      return DEV.load(text)},
+    async del(id){const h=await DBS.db.doc(`saves/${id}`).get();const n=h.exists?(h.data().parts||1):1;for(let i=1;i<=n;i++)await DBS.db.doc(`saves/${id}/parts/${pad(i,4)}`).delete();await DBS.db.doc(`saves/${id}`).delete()}};
+  /* ---------- the status line ---------- */
+  function setStatus(){let s;if(DBS.state==="ready"&&DBS.savedAt&&!DBS.fail)s="log: saved "+hhmm(DBS.savedAt);else if(DBS.state==="ready"&&DBS.fail)s="log: local only (database busy)";else if(LS.ok&&ls.get(IDX)!==null)s="log: local only";else s="log: memory only";L.status=s;if(DEV.uiBar)DEV.uiBar()}
+  function onFlushTimer(){if(sess.dirty||DBS.dirtyFlag)persist();if(DBS.db&&sess.recs.some(r=>r.n>DBS.lastN))dbFlush().catch(()=>{})}
+  /* ---------- the panel ---------- */
+  function logPanel(U,esc,hh,confirmBtn){const ss=sessions();const nm=sess.recs.filter(r=>r.k==="mv").length;
+    return`<div class="devbar"><span class="tag">${esc(L.status)} · this session ${esc(sess.sid)}: ${nm} moves, ${sess.recs.length} records${DBS.state==="ready"?" · the coordinator can read it from the shared database":DBS.state==="checking"?" · checking the shared database":""}</span></div>
+      <div class="devbar"><button data-dv="copylog">Copy log</button><input id="devNote" placeholder="a note about what you just felt or saw" style="flex:1 1 320px"><button data-dv="addnote">Add note</button><span class="tag">${esc(U.logMsg||"")}</span></div>
+      <table><tr><th>Stored sessions (last ${KEEP})</th><th>Started</th><th>Moves</th><th></th></tr>${ss.slice().reverse().map(x=>`<tr><td>${esc(x.sid)}${x.cur?" (this one)":""}</td><td>${hh(x.t0)}</td><td>${x.moves}</td><td><button data-dv="copysess" data-k="${esc(x.sid)}">Copy</button></td></tr>`).join("")}</table>`}
+  const prevAct=DEV.uiAct;
+  function uiAct(a,el,U,render,copyText,confirmBtn){
+    if(a==="copylog"){copyText(DEV.logText(),"Session log");return true}
+    if(a==="copysess"){const r=readSession(el.dataset.k);if(r)copyText(r.map(x=>JSON.stringify(x)).join("\n"),"Session "+el.dataset.k);return true}
+    if(a==="addnote"){const t=document.getElementById("devNote");const v=t?t.value.trim():"";if(!v){U.logMsg="Type a note first.";render();return true}note(v);U.logMsg="Note added to the log.";render();return true}
+    if(a==="dbsave"){if(!DEV.DB)return true;const nm=(U.name||"").trim()||`${CUR.screen} ${hhmm(Date.now())}`;U.dbMsg="Saving to the shared database...";render();
+      DEV.DB.save(DEV.snap(CUR,nm),nm).then(id=>{U.dbMsg=`Saved "${nm}" to the shared database.`;L.rec&&rec({k:"save",name:nm,db:id,where:DEV.whereOf(CUR)},true);return DEV.DB.list()}).then(l=>{U.dbSaves=l;render()}).catch(e=>{U.dbMsg="Could not save to the shared database: "+String(e&&(e.code||e.message)||e);render()});return true}
+    if(a==="dbrefresh"){if(!DEV.DB)return true;U.dbMsg="Loading the shared list...";render();DEV.DB.list().then(l=>{U.dbSaves=l;U.dbMsg="";render()}).catch(e=>{U.dbMsg="Could not read the shared database: "+String(e&&(e.code||e.message)||e);render()});return true}
+    if(a==="dbload"){DEV.DB.load(el.dataset.k).then(r=>{U.msg=r.msg||(r.ok?"Loaded.":"");render()}).catch(e=>{U.dbMsg="Could not load: "+String(e&&e.message||e);render()});return true}
+    if(a.startsWith("dbdel:")){if(U.confirm!==a){U.confirm=a;render();return true}U.confirm=null;DEV.DB.del(a.slice(6)).then(()=>DEV.DB.list()).then(l=>{U.dbSaves=l;render()}).catch(e=>{U.dbMsg="Could not delete: "+String(e&&e.message||e);render()});return true}
+    return prevAct?prevAct(a,el,U,render,copyText,confirmBtn):false}
+  Object.assign(L,{rec,pre,post,err,note,starts,status:"log: starting",start});
+  start();
+  if(typeof window!=="undefined"){try{window.addEventListener("error",e=>err(`window.onerror: ${e.message} at ${String(e.filename||"").split("/").pop()}:${e.lineno}`));window.addEventListener("unhandledrejection",e=>err("unhandled rejection: "+String(e.reason&&e.reason.message||e.reason)));
+    window.addEventListener("pagehide",()=>{persist.force=true;persist()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){persist.force=true;persist()}});
+    setInterval(onFlushTimer,30000)}catch(e){}}
+  dbInit();
+  return{logPanel,uiAct,logText:()=>sess.recs.map(r=>JSON.stringify(r)).join("\n"),logArr:()=>sess.recs.slice(),sessionLog:sess,DBS,flushNow,persistLog:()=>{persist.force=true;persist()},lsSessions:sessions,logNote:note,onNew(){RSTreset();rec({k:"newgame",seed:CUR?CUR.seed:0},true)}};
+  function RSTreset(){DEV.RST.fight=null;DEV.RST.raid=null}
+})());
+Object.assign(CMP,{log:()=>DEV.logArr(),logText:()=>DEV.logText(),note:t=>DEV.logNote(t)});
+{const h0=CMP.help;CMP.help=()=>[...h0(),
+  "SAVE / LOAD (v16): CMP.save(name) returns a JSON snapshot of the whole campaign (RNG streams included); CMP.load(snapshot or its text) restores it and renders; CMP.saveText(name) is the JSON text. The game also saves itself at every stable point (rc_cma_save_auto) and offers Continue on reload. Named saves live in the Saves panel (this browser, and the shared database when it is available). move id restart: inside a fight or a raid, reload its start (same wheel / wave, same deck order, same shop).",
+  "SCENARIOS (v16): CMP.scenarios() lists the built-ins [{id,name,kind,desc}]; CMP.scenario(id) or CMP.scenario({name,seed,kind:'fight'|'boss'|'street'|'raid'|'city', ...}) builds a campaign at that point: fight/boss/street: build:'VIRUS' (a v12 BUILD) or deck:['Tag','Execute+'], cls, level, implants, health, arch (wheel), tier (1-6), type:'elite', hacks, heat; raid: heat 25|50|75|100, doctrine, rbuild:'FORTRESS' (a v13 RBUILD) or crew:[{cls,lv,traits,talents,weapons:[{k:'BARRIER',st:3}]}], devices, assets:{TURRET:2}, credits, inventory; city: claim:['A1','B1'], taken, heat, hq, credits, crew, imps. A wrong name returns {ok:false,msg} with the valid names.",
+  "LOG (v16): CMP.log() is the session log (array of records {n,t,k,...}; k 'mv' = a move {s screen, id, c context}); CMP.logText() is the same as JSON lines; CMP.note(text) adds a note. The log is also kept in localStorage (last 5 sessions) and in the shared database (sessions/SID and sessions/SID/chunks/0001..)."]}
 
 /* ---------- v16 dev panels (DOM only; nothing here changes a rule) ---------- */
 (function(){
@@ -3189,8 +3321,8 @@ Object.assign(CMP,{scenario:s=>DEV.scenario(s),scenarios:()=>DEV.scenarios()});
   function loadLocal(key){const s=DEV.ls.get(key);if(!s)return{ok:false,msg:"That save is gone."};return DEV.load(s)}
   /* clipboard: only inside a click handler; falls back to a selectable textarea */
   function copyText(text,label){let p=null;try{if(navigator.clipboard&&navigator.clipboard.writeText)p=navigator.clipboard.writeText(text)}catch(e){p=null}
-    const fallback=()=>{U.txt=text;U.txtLabel=label;render();const ta=$("devTxt");if(ta){ta.focus();ta.select()}};
-    if(!p){fallback();return}p.then(()=>{U.msg=label+": copied to the clipboard.";render()},fallback)}
+    const fallback=()=>{U.txt=text;U.txtLabel=label;U.msg=U.logMsg=label+": the clipboard is blocked here, so the text is below: select it and copy by hand.";render();const ta=$("devTxt");if(ta){ta.focus();ta.select()}};
+    if(!p){fallback();return}p.then(()=>{U.msg=U.logMsg=label+": copied to the clipboard.";render()},fallback)}
   function confirmBtn(id,label,cls){return U.confirm===id?`<button data-dv="${id}" class="${cls||""}" style="border-color:var(--bad);color:var(--bad)">Really? Click again</button> <button data-dv="cancel">Cancel</button>`:`<button data-dv="${id}" class="${cls||""}">${label}</button>`}
   /* ---------- rendering ---------- */
   function barHtml(){const C=CUR;if(!C)return"";const sc=C.screen;let h="";
@@ -3482,7 +3614,7 @@ function refresh(id,prev){if(id==="restart"||id==="load")id="new";if(typeof DEV!
   else if(sc==="raid"){if(prev==="raid"&&last==="raid"&&id!=="new"){if(id==="round"&&CUR.rev)AM.ui.animate(CUR.rs,CUR.rpre,CUR.rev);else AM.ui.show(CUR.rs)}else rRaid();raidInfo()}
   else({ops:rOps,map:rMap,netrun:rNetrun,runner:rRunner,reward:rReward,safe:rSafe,event:rEvent,brief:rBrief,after:rAfter,recruit:rRecruit,end:rEnd}[sc]||rOps)();
   last=sc;if(id&&id!=="new"&&prev!==sc){window.scrollTo({top:Math.min(window.scrollY,$("screen").offsetTop-60)})}}
-function newGame(){CUR=newCampaign(+$("seed").value||1);last=null;refresh("new")}
+function newGame(){CUR=newCampaign(+$("seed").value||1);last=null;DEV.onNew();refresh("new")}
 function legends(){$("kwOut").innerHTML=Object.values(TK.KW).map(([w,t])=>`<b>${w}</b><span>${t}</span>`).join("")+`<b>Heat</b><span>0-${CL.heatMax}. A netrun completed +${CL.heatWin}, a T3 hack +${CL.heatHack}, each elite or mid rack +${CL.heatElite}, a runner out +${CL.heatDeath} (+ tier); a heat objective site −${CL.heatScrub}, a held raid −${CL.raidVent}, lie low −${CL.shopHeatDown}. A raid fires the first time Heat crosses ${CL.heatRaid1}, ${CL.heatRaid2} and ${CL.heatRaid3}, the purge at ${CL.heatPurge}. From ${CL.heatRaid1} elites are more frequent, from ${CL.heatRaid2} corp integrity +${CL.heat50Hp}, from ${CL.heatRaid3} raid strength +${CL.heat75Pct}%; the boss gets +${CL.hqHeatHp} integrity per ${CL.heatUnit} Heat.</span><b>HQ integrity</b><span>The one campaign life bar (${CL.hqStart}). A raid damages it for good only if corp units reach the Safehouse: Easy −${CL.hqHitEasy}, Medium −${CL.hqHitMed}, Hard −${CL.hqHitHard}, flat (one raid takes at most ${CL.hqRaidCapPct}% of the max). Only a safehouse repair (${CL.shopHqCost}c for +${CL.shopHq}) heals it. 0 = campaign lost.</span><b>Runner</b><span>The one operative you jack into a fight with. Lose the fight and they are lost for good (the first time, the safety net saves them); no operative left = the cell is gone.</span><b>Safety net</b><span>Once per campaign: the first netrun fight lost still counts as lost (no reward, Heat as a lost fight) but its runner survives. Restore it at a safehouse for Heat +${CL.netRestoreHeat}.</span><b>Credits</b><span>Over-cap segments +${CL.creditsPerSeg} each (at most ${CL.creditsOverCap} a fight)${CL.creditsFast>0?", a win before the corp escalates +"+CL.creditsFast:""}, clean raid +${CL.creditsClean}, skipped recruit +${CL.creditsSkip}. Spent as extra raid shop credits, on recruits (${CL.recruitCost}) and in the safehouse shop (lie low ${CL.shopHeat}c +${CL.shopHeatStep} per buy, safety net ${CL.shopNet}c, HQ +${CL.shopHq} for ${CL.shopHqCost}c, remove a card ${CL.shopRemove}c, upgrade a card ${CL.shopUpgrade}c).</span><b>Forecast</b><span>Partial by default: spins, armed corp types and what each protocol does, a card's direct effect, raid waves, doctrine and operator numbers. The outcome of END TURN and of the raid round is hidden until it happens; the page toggle "Exact forecast" or the lever <code>forecast</code> shows it. CMA_BOT always uses exact.</span>`;
   $("segOut").innerHTML=Object.entries(TK.TYPES).map(([k,t])=>`<b>${t.g} ${k}</b><span>${t.hp} integrity (+ the fight's bonus). ${t.tx} <span style="color:var(--bad)">Corp protocol ${TK.PRO[k].nm}: ${TK.PRO[k].tx()}</span> <span style="color:var(--good)">Raid: ${AEFF[k]||(k==="CORE"?"(HQ only)":"nothing (cold storage)")}.</span></span>`).join("")+Object.values(TK.ARCHS).map(a=>`<b>${a.nm}</b><span>${TK.kwh(a.rule)} Segments: ${a.layout.replace(/,/g,", ")}.</span>`).join("");
   $("poolOut").innerHTML=Object.entries(TK.CARDS).map(([k,d])=>`<b>${TK.cname(k)} ${d.cost==="X"?"X":d.cost}⚡</b><span><span class="a-${d.r==="start"?"start":d.a}">${TK.ARCH_C[d.a]}, ${d.r}.</span> ${TK.kwh(d.tx(false))} <i>+:</i> ${TK.kwh(d.tx(true))}</span>`).join("")+Object.entries(TK.IMPS).filter(([k])=>TK.LV.spikeImplants>0||!TK.SPIKES.includes(k)).map(([k,t])=>`<b>${TK.INAME[k]}</b><span>Implant${TK.SPIKES.includes(k)?" (spike, lever spikeImplants)":""}. ${t}</span>`).join("");
