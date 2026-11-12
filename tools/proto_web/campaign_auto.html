@@ -199,6 +199,42 @@ details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;backgroun
 .amr #a_syn td{color:var(--dim)}
 .amr #a_syn td b{color:var(--fg);font-family:var(--display)}
 .amr .card{position:static}.amr .chip{background:transparent;cursor:default;border-radius:3px}.amr .crew{width:100%}.amr #a_fc .big{font-size:15px;font-family:var(--display)}
+/* v20 (designer 2026-11-11): the raid screen fits 1400 x 900 while you place: map left (INCOMING + forecast + START under it), crew + inventory + mod bag on the right, then the shop in tabs. Page chrome shrinks while a raid is on screen. */
+body:has(#screen .amr){display:flex;flex-direction:column}
+body:has(#screen .amr) .top{padding-top:6px;margin-bottom:2px}
+body:has(#screen .amr) .top>span.note:nth-of-type(1),body:has(#screen .amr) .top>span.note:nth-of-type(2){display:none}
+body:has(#screen .amr) .sticky{margin-bottom:4px}
+body:has(#screen .amr) .row:has(#howtoBox){display:none}
+body:has(#screen .amr) #devHost{display:contents}
+body:has(#screen .amr) #devHost #devBar{margin:2px 0}
+body:has(#screen .amr) #devHost #devPanels{order:20}
+body:has(#screen .amr) #deckView,body:has(#screen .amr) #deckView~*{order:21}
+.amr .amrhead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:2px 0 4px}.amr .amrhead h2{margin:0;font-size:16px}
+.amr .wrap{grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:12px}
+.amr #a_map{max-width:470px}
+.amr #a_fc{height:auto;max-height:300px;resize:none}
+.amr .amrhead h2{display:none}.amr .amrhead .stats{flex:1}
+.amr .hintbox{flex:1 1 200px;min-width:0}.amr .hintbox .hint{font-size:11px;line-height:1.3;height:auto;min-height:15px;max-height:30px}.amr #a_fc .big{font-size:13px}.amr .rangeline{min-height:0;padding:2px 8px}.amr #a_fc>.big:first-of-type{display:inline}
+.amr #a_mbag .invc{width:auto;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}.amr #a_mbag .invc .tx{display:none}.amr #a_mbag .tool{font-size:10.5px;padding:2px 6px;white-space:nowrap;width:auto;flex:0 0 auto}.amr #a_mbag{gap:4px}.amr #a_mbag select{max-width:160px}
+.amr #a_shoppanel .lab{display:none}.amr #a_shop,.amr #a_dshop,.amr #a_mshop,.amr #a_sinks{flex:1 1 100%}
+.amr #a_shoppanel .card{width:150px;max-height:122px;overflow:hidden}.amr .mh,.amr #a_shopNote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.amr #a_shoppanel .card .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.amr .left{gap:5px}.amr .side{gap:6px}
+.amr .rangeline{font-size:11px;line-height:1.3}
+.amr .hint{font-size:11px}
+.amr .stats{gap:4px 12px;font-size:13px}.amr .stats b{font-size:17px}
+.amr .sidep{padding:6px 8px;gap:5px}
+.amr .shoptabs{gap:4px;margin-bottom:2px}.amr .shoptabs button{font-size:12px;padding:3px 10px}.amr .shoptabs button.sel{border-color:var(--gold);color:var(--gold);font-weight:700}
+.amr #a_crew{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:5px}
+.amr .opc{padding:4px 6px;gap:2px;font-size:10.5px}
+.amr .opc details.opdet>summary{cursor:pointer;color:var(--dim);font-size:10px}
+.amr .invc{width:158px;min-height:0;padding:3px 5px}
+.amr #a_devs .invc .tx:last-child{display:none}
+.amr .card{width:140px;min-height:0}
+.amr .fc details>summary,.amr .inc details>summary{cursor:pointer;color:var(--dim);font-size:11px}
+.amr .fc ul{margin:2px 0 0}.amr .fc li{margin:0}
+.amr .incn{border-top:1px solid var(--line);margin-top:2px}
+@media (max-width:1180px){.amr .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <div class="top"><h1>Rebel Cell: Campaign B</h1><span class="note">variant B: autobattler raids</span>
@@ -2211,6 +2247,7 @@ function pathDir(p,f){const a=pathXY(p,Math.max(0,f-0.3)),b=pathXY(p,Math.min(GG
 /* the point a unit of path p at index f is drawn at: the road centre line, nudged sideways so paths that share a cell stay readable */
 function uXY(p,f){const [x,y]=pathXY(p,f);const [dx,dy]=pathDir(p,f);const o=pOff(p);return[x-dy*o,y+dx*o]}
 /* campaign wiring: every input becomes a move id sent through H.move (the same path as window.CMA.move); the campaign owns the state and the undo stack */
+if(typeof document!=="undefined")document.addEventListener("toggle",e=>{const x=e.target;if(!x||!x.dataset)return;if(x.dataset.incn)UI.incOpen=x.open;else if(x.dataset.fcl)UI.fcOpen=x.open;else if(x.dataset.opd){UI.opOpen=UI.opOpen||{};UI.opOpen[x.dataset.opd]=x.open}},true);
 const UI={s:null,sel:null,tool:null,hover:null,anim:null,lastEv:null,drag:null};
 /* Forecast lever (critic pass 1): partial (default) hides the outcome numbers on the page (WILL REACH flag, forecast box, per-unit reasons, "With it" lines) AND in the API state(); exact (lever forecast=1, the page toggle, CMA_BOT) shows them. fcExact() decides. */
 let H=null,docBound=false;
@@ -2331,21 +2368,24 @@ function renderMap(P,fc){const A=UI.anim;const s=A?A.pre:P.st;const real=A?A.pre
   if(!A){if(sub&&sub.cell!==null){const cv=coverOf(g,sub.cell,sub.r,sub.shape);rt=`<b>${esc(sub.who)}</b> on ${cname(sub.cell,g.W)}: shades ${sub.shape?shapeTx(sub.shape,sub.r):sqTx(sub.r)+" around it (Chebyshev distance: a reach of "+sub.r+" covers every cell within "+sub.r+" columns and "+sub.r+" rows)"} · ${g.paths.map((pp,i)=>`<span style="color:${pp.col}">${cv.byPath[i]} road cell${cv.byPath[i]===1?"":"s"} on PATH ${PATH_LET[i]}</span>`).join(", ")}${cv.inter?`, <span class="gold">${cv.inter} crossing${cv.inter===1?"":"s"}</span>`:""}${cv.choke?`, ${cv.choke} chokepoint${cv.choke===1?"":"s"}`:""}.${sub.kind==="op"||sub.kind==="tur"?(sub.shape?" It hits any corp unit in that shape, on any path.":" It hits any corp unit in the square, on any path."):""}${sub.kind==="dev"&&sub.d&&ROADDEV.has(sub.d.k)?` ${DEV[sub.d.k].n} works on that road cell only${g.cells[sub.cell].paths.length>1?" and it is shared by both paths":""}.`:""}`}
     else if(sub&&sub.cell===null)rt=`<b>${esc(sub.who)}</b>: pick a cell to see what it covers${sub.kind==="w"?"; reach "+sub.r+" = the "+sqTx(sub.r)+" around the operator that holds it":""}.`;
     else if(hv&&hv.peek!=null)rt=esc(cellInfo(real,hv.peek));
-    else rt=`<span class="note">Hover a cell, an operative, a weapon or a device: its reach is shaded and the road it covers is counted. Operatives hit any corp unit in reach on ANY path (the double dip); gold X = a crossing, C = a chokepoint.</span>`}
+    else rt=`<span class="note">Hover a cell, operative, weapon or device: its reach is shaded and the road it covers counted (gold X = crossing, C = chokepoint).</span>`}
   if($("range"))$("range").innerHTML=rt}
 const UNIT_RULE=(k,lv)=>({T:"",B:"2 cells a step",H:"smashes walls for 3",R:"smashes walls for 2",D:"flies over walls and traps",S:"shoots the operator nearest to it",W:"smashes devices in reach",M:"shells the nearest operator and its neighbors",F:"comes from behind, shoots the nearest operator",E:"flies; suppresses TECH operators"}[k]);
 /* INCOMING: per path, the units that walk it this round, in order, with the tick each enters; the next round dimmed */
-function incomingHtml(s){const g=GR(s);const last=Math.min(s.lv.ROUNDS,s.round+1+(s.assets.NODE||0));let h=`<div class="inc"><div class="incT">INCOMING <span class="note">(${esc(DOCTRINES[s.doctrine].n)} doctrine; counters: ${esc(DOCTRINES[s.doctrine].ctr)}. ${s.lv.ENTRY} units enter a tick; a unit steps one cell every ${s.lv.stepTicks} ticks; ${s.lv.TICKS} ticks a round)</span></div>`;
-  for(let r=s.round;r<=last&&!s.result;r++){const inc=incoming(s,r);const dim=r>s.round;const nU=inc.reduce((a,p)=>a+p.units.filter(u=>!u.cut).length,0);const far=r>s.round+1;
+/* 1,1,1,2,2 -> "1x3 2x2" (a tick entered by several units) */
+function tickRuns(a){const o=[];for(const x of a){const l=o[o.length-1];if(l&&l[0]===x)l[1]++;else o.push([x,1])}return o.map(([x,n])=>n>1?x+"x"+n:""+x).join(" ")}
+function incomingHtml(s){const g=GR(s);const last=Math.min(s.lv.ROUNDS,s.round+1+(s.assets.NODE||0));let h=`<div class="inc"><div class="incT">INCOMING <span class="note" title="${esc(DOCTRINES[s.doctrine].n)} doctrine; counters: ${esc(DOCTRINES[s.doctrine].ctr)}">(${esc(DOCTRINES[s.doctrine].n)} · ${s.lv.ENTRY}/tick · 1 cell per ${s.lv.stepTicks} ticks · ${s.lv.TICKS} ticks a round)</span></div>`;
+  const later=[];for(let r=s.round;r<=last&&!s.result;r++){const hPrev=h;h="";const inc=incoming(s,r);const dim=r>s.round;const nU=inc.reduce((a,p)=>a+p.units.filter(u=>!u.cut).length,0);const far=r>s.round+1;
     h+=`<div class="incr${dim?" dim":""}"><div class="incH">ROUND ${r}${dim?(far?" (further ahead: NODE intel)":" (next, dimmed)"):" (now)"} · ${nU} unit${nU===1?"":"s"}</div>`;
     inc.forEach((p,i)=>{const pp=g.paths[i];const grp={};for(const u of p.units)(grp[u.k]=grp[u.k]||[]).push(u);
-      h+=`<div class="incP"><span class="pth" style="color:${pp.col}">PATH ${PATH_LET[i]} ${esc(pp.name)}</span> <span class="note">${r===s.round?`from ${cname(pp.cells[0],g.W)}, ${pp.n} cells to the HQ${s.lf[i]>0?`, front at ${cname(pp.cells[s.lf[i]],g.W)}`:""}: `:""}</span>`;
+      h+=`<div class="incP"><span class="pth" style="color:${pp.col}" title="${r===s.round?`from ${cname(pp.cells[0],g.W)}, ${pp.n} cells to the HQ${s.lf[i]>0?`, front at ${cname(pp.cells[s.lf[i]],g.W)}`:""}`:""}">${PATH_LET[i]} ${esc(pp.name)}${r===s.round?` <span class="note">${cname(pp.cells[0],g.W)}→HQ ${pp.n}${s.lf[i]>0?`, front ${cname(pp.cells[s.lf[i]],g.W)}`:""}</span>`:""}</span>`;
       const keys=Object.keys(grp);if(!keys.length&&!(r===s.round&&p.surv.length))h+=`<span class="note">nobody</span>`;
       for(const k of keys){const us=grp[k],U=UNITS[k],u0=us[0];const live=us.filter(u=>!u.cut);const ticks=live.map(u=>u.enter).sort((a,b)=>a-b);const rule=UNIT_RULE(k,s.lv);
-        h+=`<span class="ugrp" title="${esc(U.tx)}"><span class="ico" style="background:${U.col}">${k}</span><b style="color:${U.col}">${U.n}${live.length>1?" ×"+live.length:""}</b>${us.length>live.length?`<span class="note">(${us.length-live.length} struck)</span>`:""}<span>${u0.hp}hp${u0.armor?" arm "+u0.armor:""}${u0.spd>1?" spd "+u0.spd:""}${u0.reach?" reach "+u0.reach:""} ${U.flank?"t"+s.lv.flankTick+" from behind at "+cname(pp.cells[Math.max(1,pp.n-s.lv.flankBack)],g.W):"t"+ticks.join(",")}</span>${!dim&&rule?`<span class="note">${esc(rule)}</span>`:""}</span>`}
+        h+=`<span class="ugrp" title="${esc(U.tx)}"><span class="ico" style="background:${U.col}">${k}</span><b style="color:${U.col}">${U.n}${live.length>1?" ×"+live.length:""}</b>${us.length>live.length?`<span class="note">(${us.length-live.length} struck)</span>`:""}<span>${u0.hp}hp${u0.armor?" arm "+u0.armor:""}${u0.spd>1?" spd "+u0.spd:""}${u0.reach?" reach "+u0.reach:""} ${U.flank?"t"+s.lv.flankTick+" from behind at "+cname(pp.cells[Math.max(1,pp.n-s.lv.flankBack)],g.W):"t"+tickRuns(ticks)}</span>${!dim&&rule?`<span class="note">${esc(rule)}</span>`:""}</span>`}
       if(r===s.round&&p.surv.length){const sc={};for(const u of p.surv)sc[u.k]=(sc[u.k]||0)+1;h+=`<span class="ugrp"><b>${p.surv.length} waiting at the front</b> <span>${Object.entries(sc).map(([k,n])=>UNITS[k].n+" ×"+n).join(", ")}</span></span>`}
-      h+=`</div>`});h+=`</div>`}
-  if(last<s.lv.ROUNDS&&!s.result)h+=`<div class="note">Rounds ${last+1}-${s.lv.ROUNDS}: not shown (a NODE site on the route shows one more round).</div>`;
+      h+=`</div>`});h+=`</div>`;if(dim){later.push(h);h=hPrev}else h=hPrev+h}
+  if(later.length)h+=`<details class="incn" data-incn="1"${UI.incOpen?" open":""}><summary title="${last<s.lv.ROUNDS?`Rounds ${last+1}-${s.lv.ROUNDS}: not shown (a NODE site on the route shows one more round).`:""}">NEXT ROUND${later.length>1?"S":""} (dimmed preview${last<s.lv.ROUNDS?`; rounds ${last+1}-${s.lv.ROUNDS} hidden, NODE shows more`:""})</summary>${later.join("")}</details>`;
+  
   return h+`</div>`}
 /* the round just played, by path: who entered, where they died, who leaked, who killed them */
 function replayHtml(ev){if(!ev||!ev.paths)return"";const g=GG;return`<div class="inc"><div class="incT">ROUND ${ev.round} RESULT BY PATH</div>`+ev.paths.map(p=>{const at=Object.entries(p.killAt).sort((a,b)=>b[1]-a[1]).map(([c,n])=>c+(n>1?" ×"+n:"")).join(", ");const by=Object.entries(p.by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+" ×"+n).join(", ");
@@ -2380,14 +2420,14 @@ function opCard(s,o,mode){const d=document.createElement("div");const sel=UI.sel
   const nx=nextXp(s,o);const c=mode==="crew"?opCalc(s,o):opCalc(s,{...o,spot:null},[],{});const ws=mode==="crew"?heldW(s,o).slice(0,slots(s,o)):[];const syn=[...new Set(c.list.flatMap(x=>x.syn))];
   let h=`<div class="nm"><span>${esc(o.cs)}</span> <span class="cls">${clsN(o)}</span> <span class="lvl">Lv ${o.lv}${nx!==null?` · xp ${o.xp}/${nx}`:" · max"}</span>${o.vet?' <span class="vet">VET</span>':""}</div>`;
   h+=`<div class="chips">${o.traits.map(t=>`<span class="chip tr" title="${esc(TRAITS[t].tx)}">${TRAITS[t].n}</span>`).join("")}${o.tal.map(k=>`<span class="chip tl" title="${esc(TALENTS[k].tx)}">${TALENTS[k].n}</span>`).join("")}</div>`;
-  h+=`<div class="note" style="color:${CLCLR[o.cls]||"inherit"}" title="Class synergy: the weapon half applies in raids, the card half in the netrun">${esc(synLine(o.cls))}</div>`;
+  let hd="";{const nt=`<div class="note" style="color:${CLCLR[o.cls]||"inherit"}" title="Class synergy: the weapon half applies in raids, the card half in the netrun">${esc(synLine(o.cls))}</div>`;if(mode==="crew")hd+=nt;else h+=nt}
   if(mode==="crew"){h+=`<div class="chips">`;for(const w of ws){const ws2=UI.sel&&UI.sel.w===w.id;h+=`<span class="wchip${ws2?" sel":""}" data-wid="${w.id}" draggable="true" title="Click to pick it up (then click another operator, or Backspace to send it to the inventory)">${esc(wName(w))}${w.own?' <span class="d">starter</span>':""} ${tagChips(WPN[w.k].tags)}<b class="x" data-unequip="${w.id}" title="To the inventory">✕</b></span>`}
     for(let i=ws.length;i<slots(s,o);i++)h+=`<span class="wchip empty">${i===0?"unarmed: sidearm (click a weapon, then here)":"free slot"}</span>`;h+="</div>"}
   if(syn.length&&mode!=="crew")h+=`<div class="chips">${syn.map(id=>`<span class="chip sy" title="${esc(SYN.find(y=>y.id===id).tx)}">${id}</span>`).join("")}</div>`;
   if(mode==="crew"){const pw=powerOf(s,o);h+=`<div class="num"><b>POWER</b> ≈ ${pw.dmgS} damage/tick vs ${DOCTRINES[s.doctrine].n} (avg armor ${pw.armS}) · reach ${pw.reach} · ${pw.shots} shot${pw.shots===1?"":"s"}${pw.jam?` · jams ${pw.jam}`:""}</div>`;
-    if(syn.length)h+=syn.map(id=>`<div class="d"><b class="gold">${id}</b>: ${esc(SYN.find(y=>y.id===id).tx)}</div>`).join("")}
-  if(mode==="crew"&&o.spot!==null){h+=`<div class="num"><b style="color:#7ee787">DUG IN ${c.dug}/${s.lv.dugMax}</b> ${c.dug?`(+${c.dug*s.lv.dugDmg}% damage, ${c.armor} armor against suppression)`:"(stand still on this spot to build it: +"+s.lv.dugDmg+"% damage and +"+s.lv.dugArmor+" armor a round)"}${dugBase(s,o)>0?` <span class="d">Moving loses DUG IN ${dugBase(s,o)}.</span>`:""}${c.LK.names.length?`<br><b style="color:var(--gold)">LINKED</b> ${esc(c.LK.names.join(", "))}`:""}</div>`}
-  if(mode==="crew")h+=`<div class="num">${c.list.map(x=>`<div>${esc(x.nm)}: ${esc(wTx(x))}</div>`).join("")}${c.why.length?`<div class="d">reach +${c.rb}: ${esc(c.why.join(", "))}</div>`:""}</div><div class="d">${o.spot!==null?"spot "+o.spot:`bench (not placed${o.last!=null?`; was spot ${o.last}`:""})`}${hasT(s,o,"GHOST")?" · may stand in the no-go zone":""}</div>`;
+    if(syn.length)hd+=syn.map(id=>`<div class="d"><b class="gold">${id}</b>: ${esc(SYN.find(y=>y.id===id).tx)}</div>`).join("")}
+  if(mode==="crew"&&o.spot!==null){hd+=`<div class="num"><b style="color:#7ee787">DUG IN ${c.dug}/${s.lv.dugMax}</b> ${c.dug?`(+${c.dug*s.lv.dugDmg}% damage, ${c.armor} armor against suppression)`:"(stand still on this spot to build it: +"+s.lv.dugDmg+"% damage and +"+s.lv.dugArmor+" armor a round)"}${dugBase(s,o)>0?` <span class="d">Moving loses DUG IN ${dugBase(s,o)}.</span>`:""}${c.LK.names.length?`<br><b style="color:var(--gold)">LINKED</b> ${esc(c.LK.names.join(", "))}`:""}</div>`}
+  if(mode==="crew")h+=`${hd?`<details class="opdet" data-opd="${o.id}"${UI.opOpen&&UI.opOpen[o.id]?" open":""}><summary onclick="event.stopPropagation()">weapon text, class bonus, synergies, dug in</summary>${hd}<div class="num">${c.list.map(x=>`<div>${esc(x.nm)}: ${esc(wTx(x))}</div>`).join("")}${c.why.length?`<div class="d">reach +${c.rb}: ${esc(c.why.join(", "))}</div>`:""}</div></details>`:`<div class="num">${c.list.map(x=>`<div>${esc(x.nm)}: ${esc(wTx(x))}</div>`).join("")}</div>`}<div class="d">${o.spot!==null?"spot "+o.spot:`bench (not placed${o.last!=null?`; was spot ${o.last}`:""})`}${hasT(s,o,"GHOST")?" · may stand in the no-go zone":""}</div>`;
   else h+=`<div class="d">${esc(clsTk(o))}</div>`;
   if(mode==="recruit"&&(o.starters||[]).length)h+=`<div class="d">Starter weapon: ${o.starters.map((k,i)=>WPN[k].n+stars((o.sst||[])[i]||1)).join(", ")}</div>`;
   if(mode==="crew"&&o.offers.length){h+=`<div class="offer"><b>LEVEL ${o.lv-o.offers.length+1}: pick a talent</b>${o.offers[0].map((e,i)=>`<button data-tal="${i}" title="${esc(TALENTS[e.k].tx)}">${TALENTS[e.k].n}${e.tr?": "+tn(e.tr):""}<span>${esc(e.tr?TRAITS[e.tr].tx:TALENTS[e.k].tx)}</span></button>`).join("")}</div>`}
@@ -2396,6 +2436,11 @@ function wCard(s,w,k,i,shop){const b=document.createElement("button");const st=w
   b.className="card"+(m?" merge":"")+(sel?" sel":"")+(prs.length?" pairs":"");if(w){b.dataset.wid=w.id;b.draggable=true}
   const mcl=shop?[...new Set(s.ops.map(o=>o.cls))].filter(c=>synMatchW(c,kk,s.lv)):[];if(mcl.length)b.style.borderLeft="4px solid "+CLCLR[mcl[0]];
   b.innerHTML=`<span class="nm">${shop?i+1+" ":""}${esc(WPN[kk].n)}${st>1?` <span class="star">${"★".repeat(st)}</span>`:""} <span class="cost">${shop?costOf(s,kk)+"c":"sells "+sellValue(s,w)+"c"}</span></span><span>${tagChips(WPN[kk].tags)}</span><span class="tx">${esc(wBaseTx(s,kk,st))}</span><span class="tx" style="color:var(--dim)">${RAR[WPN[kk].rar||1]}${WPN[kk].shape?" · "+WPN[kk].shape+" reach":""}. ${esc(WPN[kk].s4?WPN[kk].s4.tx(s.lv):"")} Merge to ★4: ${mergeN(s)} ★3 copies + ${s.lv.s4Fee}c.</span>${w&&w.mod?`<span class="tx gold">MOD ${esc(MODS[w.mod].n)}: ${esc(MODS[w.mod].tx(s.lv))}</span>`:""}${m?`<span class="tx star">${mergeN(s)===2?"2nd":"3rd"} copy: then press MERGE ★2</span>`:""}${prs.length?`<span class="tx gold">${esc(prs.join(" · "))}</span>`:""}${mcl.map(c=>`<span class="tx" style="color:${CLCLR[c]}">${c} class bonus: ${CLASSSYN[c].weapon.tx()}</span>`).join("")}`;if(shop)hoverW(b,s,kk,null,`${WPN[kk].n}: what it changes for each operator`);return b}
+function applyShopTab(s,plan,r){const tab=UI.stab||"w";const show=plan&&!r;const m={w:["shopRow","auction"],d:["dshopRow"],m:["mshopRow"],s:["sinkRow"]};
+  for(const k in m)for(const id of m[k]){const e=$(id);if(!e)continue;if(id==='auction'){if(k!==tab)e.hidden=true;continue}e.hidden=!show||k!==tab}
+  const tb=$("shoptabs");if(tb){tb.hidden=!show;[...tb.querySelectorAll("button")].forEach(b=>b.classList.toggle("sel",b.dataset.stab===tab));$("shopcr").textContent=`Credits ${s.credits} (shared by every shop and sink)`;
+    if(!tb.dataset.bound){tb.dataset.bound="1";tb.addEventListener("click",ev=>{const b=ev.target.closest("button[data-stab]");if(!b)return;UI.stab=b.dataset.stab;render()})}}
+  const mb=$("mbagRow");if(mb)mb.hidden=!show&&!(s.minv||[]).length}
 function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Blocked: ${pending(s).map(o=>o.cs).join(", ")} must pick a talent first.`:"";const r=s.result;const plan=s.phase==="plan";
   $("banner").innerHTML=r?`<div class="banner ${r.outcome==="lost"?"lost":r.grade==="C"?"damaged":"won"}">${r.outcome==="lost"?`OVERRUN: the core fell in round ${r.rounds}.`:`HELD for ${r.rounds} rounds. Ground kept ${r.kept} of ${L} · grade ${r.grade} · core ${r.core}/${r.coreMax}.`} Aftermath: <b>${H.gradeOf(r).toUpperCase()}</b>. <button class="end" data-move="continue">Continue (Space)</button></div>`:"";
   $("raid").textContent=H.title();$("rnd").textContent=`${Math.min(s.round,s.lv.ROUNDS)}/${s.lv.ROUNDS}`;$("core").textContent=`${s.core}/${s.lv.CORE}`;$("cred").textContent=s.credits;$("front").textContent=GR(s).paths.map((pp,p)=>PATH_LET[p]+" "+cname(pp.cells[s.lf[p]],GR(s).W)).join(" · ");
@@ -2415,12 +2460,12 @@ function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Block
   else if(!plan)f=`<span class="s big">Pick your crew: ${s.ops.length}/${s.lv.CREW}.</span> <span class="d">Corp doctrine this fight: <b>${DOCTRINES[s.doctrine].n}</b>. ${esc(DOCTRINES[s.doctrine].tx)}</span>`;
   else if(fc){const lost=fc.to-fc.from,cd=fc.coreFrom-fc.coreTo;const N=fc.units.length;const cr=fc.cred.reduce((a,c)=>a+c.c,0);
     const le=UI.lastEv;if(le&&!P.label)f+=`<div class="d">Round ${le.round} result: front ${le.from} → ${le.to}, ${le.kills.length} killed, core −${le.coreFrom-le.coreTo}${le.benched.length?`; ${le.benched.join("; ")}`:""}.</div>`;
-    f+=P.label?`<div class="s">PREVIEW: ${esc(P.label)} (click to do it)</div>`:`<div class="s">FORECAST, round ${s.round}:</div>`;
+    f+=P.label?`<div class="s">PREVIEW: ${esc(P.label)} (click to do it)</div>`:`<span class="s">FORECAST, round ${s.round}:</span> `;
     f+=`<div class="big">${(()=>{const g0=GR(s);return g0.paths.map((pp,p)=>{const a=s.lf[p],b=fc.paths[p].front;return b>a?`<span class="n">${PATH_LET[p]} front ${cname(pp.cells[a],g0.W)} → ${cname(pp.cells[b],g0.W)}</span>`:`<span class="g">${PATH_LET[p]} holds at ${cname(pp.cells[a],g0.W)}</span>`}).join(" · ")})()} · ground kept ${L-fc.to} = <b>${fc.coreTo<=0?"OVERRUN":"grade "+(L-fc.to>=12?"A":L-fc.to>=6?"B":"C")+" so far"}</b> · Core ${cd?`<span class="n">${fc.coreFrom} → ${fc.coreTo}</span>`:`<span class="g">safe</span>`} · <span class="g">${fc.kills.length}</span>/${N} killed</div><div class="d"><b>Raid outlook</b>${esc(outlookTx(s,fc))}</div>`;
     if(fc.xp.length)f+=`<div class="d">XP this round: ${fc.xp.map(x=>{const up=fc.lvUp.find(y=>y.cs===x.cs&&y.lv>x.lv0);return`${esc(x.cs)} ${x.from} → ${x.to}${x.need!==null?"/"+x.need:""} (+${x.g})${up?` <b class="s">LEVEL UP</b>`:""}`}).join(" · ")}</div>`;
     const pr=Object.entries(fc.procs);if(pr.length||cr||fc.lvUp.length)f+=`<div>${pr.length?`<span class="s">Synergies fire: ${pr.map(([k,v])=>`${k} ×${v}`).join(", ")}.</span> `:""}${cr?`<span class="g">+${cr}c from kills (${fc.cred.map(c=>c.cs+" "+c.c).join(", ")}).</span> `:""}${fc.lvUp.length?`<span class="s">Level up: ${fc.lvUp.map(x=>x.cs+" → Lv "+x.lv).join(", ")}.</span>`:""}</div>`;
     const rs=fc.units.map(u=>({u,r:reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);
-    f+=`<ul>${rs.slice(0,12).map(x=>`<li class="${x.r.cls}">${esc(x.r.tx)}</li>`).join("")}${rs.length>12?`<li class="d">+${rs.length-12} more (killed or behind)</li>`:""}</ul>`;
+    f+=`<details class="fcl" data-fcl="1"${UI.fcOpen?" open":""}><summary>Unit by unit (${rs.length} units)</summary><ul>${rs.slice(0,12).map(x=>`<li class="${x.r.cls}">${esc(x.r.tx)}</li>`).join("")}${rs.length>12?`<li class="d">+${rs.length-12} more (killed or behind)</li>`:""}</ul></details>`;
     {const ex=[];for(const t of fc.dlog)ex.push(`<li class="d">DEVICE ${esc(t)}</li>`);for(const q of fc.sup)ex.push(`<li class="n">${esc(q.cs)} suppressed: ${q.lost} shot${q.lost===1?"":"s"} lost</li>`);if(fc.snipes.length)ex.push(`<li class="n">Corp fire: ${esc(fc.snipes.slice(0,6).map(x=>`t${x.t} ${x.u} → ${x.at}`).join("; "))}${fc.snipes.length>6?" …":""}</li>`);
      if(fc.links.length)ex.push(`<li class="s">LINKS: ${esc(fc.links.map(l=>`${l.a} ~ ${l.b} ${l.id}`).join("; "))}</li>`);const dg=fc.dug.filter(x=>x.steps>0);if(dg.length)ex.push(`<li class="g">DUG IN: ${esc(dg.map(x=>`${x.cs} ${x.steps}`).join(", "))}</li>`);if(ex.length)f+=`<ul>${ex.join("")}</ul>`}
     if(s.round>=s.lv.ROUNDS)f+=`<div class="s">Last round: hold it and you win.</div>`}
@@ -2438,7 +2483,7 @@ function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Block
   else if(!s.wpns.length)h="Buy weapons from the shop (keys 1-5). Gold text on a weapon = it makes a synergy with one of your operators.";
   else if(mergeGroups(s).length)h="A MERGE is ready in the inventory: press the MERGE button, then equip the result.";
   else if(armory(s).length&&s.ops.some(o=>heldW(s,o).length<slots(s,o)))h="Equip: press an operator's button under a weapon in the inventory.";
-  else if(benched(s).length)h="Click an operator, then a dashed cell beside the road: each shows how many road cells of each path it covers (A3 = 3 cells of path A; X = crossings).";else h="Press Space to play the round.";
+  else if(benched(s).length)h="Click an operator, then a dashed cell beside the road (A3 = 3 cells of path A; X = crossings).";else h="Press Space to play the round.";
   $("hint").textContent=h;$("msg").textContent=H.msg?H.msg():"";
   if(lite)return;hideWD();
   // recruit and auction
@@ -2450,14 +2495,14 @@ function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Block
   const sh=$("shop");sh.innerHTML="";$("shopRow").hidden=!plan||!!r;s.shop.forEach((k,i)=>{if(!k){const b=document.createElement("button");b.className="card empty";b.innerHTML=`<span class="tx">sold</span>`;b.disabled=true;sh.append(b);return}
     const b=wCard(s,null,k,i,true);b.disabled=!canBuy(s,i)||!!UI.anim;b.onclick=()=>act(`buy:${i}`);sh.append(b)});
   $("reroll").disabled=!canReroll(s)||!!UI.anim;$("reroll").textContent=s.freeRR>0?`Reroll (Q): free ×${s.freeRR}`:`Reroll (Q): ${rerollCost(s)}c (+${s.lv.rerollStep}c each time this round)`;
-  $("shopNote").textContent=`inventory ${armory(s).length}/${s.lv.ARMORY} · +${s.lv.INCOME+(s.kit.fence?1:0)}c next round · +${interestOf(s)} interest next round (${s.lv.interestPer} unspent credits = +1c, max ${imaxOf(s)}) · ${mergeN(s)} copies of one weapon merge into the next ★ when you press MERGE`;
+  {const _n=`inventory ${armory(s).length}/${s.lv.ARMORY} · +${s.lv.INCOME+(s.kit.fence?1:0)}c next round · +${interestOf(s)} interest next round (${s.lv.interestPer} unspent credits = +1c, max ${imaxOf(s)}) · ${mergeN(s)} copies of one weapon merge into the next ★ when you press MERGE`;$("shopNote").textContent=_n;$("shopNote").title=_n};
   // crew
   const cw=$("crew");cw.innerHTML="";$("crewRow").hidden=!plan;for(const o of [...fielded(s).sort((a,b)=>a.spot-b.spot),...benched(s)]){const c=opCard(s,o,"crew");cw.append(c)}
   $("crewNote").textContent=`${fielded(s).length} placed · crew ${s.ops.length}/${maxOps(s)}`;
   const ar=$("armory");ar.innerHTML="";$("armRow").hidden=!plan;const mg=$("merges");mg.innerHTML="";const groups=mergeGroups(s);
   for(const p of groups){const b=document.createElement("button");b.className="mergebtn";const eqU=p.gone.filter(w=>w.hold!==null).map(w=>`${wName(w)} on ${s.ops.find(o=>o.id===w.hold).cs}`);b.disabled=!!UI.anim||!!pendT;
     b.innerHTML=`MERGE ${esc(WPN[p.k].n)} ★${p.st} → ★${p.st+1}${eqU.length?` <span class="d">(uses ${esc(eqU.join(", "))})</span>`:""}`;b.title=`Consumes ${p.gone.length+1} copies, keeps one ★${p.st+1}: ${p.use.map(w=>"#"+w.id+(w.hold!==null?" (equipped)":"")).join(", ")}. A starter in the group counts and is the one that stays.`;b.onclick=()=>act(`merge:${p.k}:${p.st}`);mg.append(b)}
-  {const mh=mergeHints(s);if(mh.length)mg.insertAdjacentHTML("beforeend",`<span class="note">${esc(mh.join(" · "))}</span>`)}
+  {const mh=mergeHints(s);if(mh.length)mg.insertAdjacentHTML("beforeend",`<span class="note mh" title="${esc(mh.join(" · "))}">${esc(mh.join(" · "))}</span>`)}
   for(const w of armory(s)){const d=document.createElement("div");const grp=groups.some(p=>p.k===w.k&&p.st===w.st&&p.use.includes(w));const sl=UI.sel&&UI.sel.w===w.id;d.className="card invc"+(grp?" merge":"")+(sl?" sel":"");d.dataset.wid=w.id;d.draggable=true;
     const eq=s.ops.map(o=>{const sy=synOf(s,o,w.k).map(y=>y.id);return`<button class="eqb${sy.length?" syn":""}" data-eq="${w.id}:${o.id}" title="${pendT?esc(pendT)+" ":""}Equip ${esc(wName(w))} on ${esc(o.cs)}${sy.length?" ("+sy.join(", ")+")":""}${o.spot===null?" (on the bench: place it to count)":""}"${UI.anim||pendT?" disabled":""}>→ ${esc(o.cs)}</button>`}).join("");
     d.innerHTML=`<span class="nm">${esc(WPN[w.k].n)}${w.st>1?` <span class="star">${"★".repeat(w.st)}</span>`:""} <span class="cost">${w.own?"starter":"sells "+sellValue(s,w)+"c"}</span></span><span>${tagChips(WPN[w.k].tags)}</span><span class="tx">${esc(wBaseTx(s,w.k,w.st))}</span><span class="tx" style="color:var(--dim)">${RAR[WPN[w.k].rar||1]}. ${esc(WPN[w.k].s4?WPN[w.k].s4.tx(s.lv):"")} Merge to ★4: ${mergeN(s)} ★3 copies + ${s.lv.s4Fee}c.</span>${w.mod?`<span class="tx gold">MOD ${esc(MODS[w.mod].n)}: ${esc(MODS[w.mod].tx(s.lv))}</span>`:""}${w.own?`<span class="tx gold">starter of ${esc((s.ops.find(o=>o.id===w.own)||{cs:"?"}).cs)}: never sold; it counts toward a MERGE and stays (back to ★1 next raid)`+"</span>":""}<span class="row eqrow">${eq}${w.own?"":`<button class="sellb" data-sell="${w.id}"${UI.anim||pendT?" disabled":""}${pendT?` title="${esc(pendT)}"`:""}>Sell ${sellValue(s,w)}c</button>`}</span>`;hoverW(d,s,w.k,w.id,`${wName(w)}: what it changes for each operator`);ar.append(d)}
@@ -2474,13 +2519,14 @@ function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Block
     (s.mshop||[]).forEach((k,i)=>{const b=document.createElement("button");if(!k){b.className="card empty";b.innerHTML=`<span class="tx">sold</span>`;b.disabled=true;mr.append(b);return}
       b.className="card";b.innerHTML=`<span class="nm">MOD ${esc(MODS[k].n)} <span class="cost">${modCostS(s,k)}c</span></span><span class="tx" style="color:var(--dim)">${RAR[MODS[k].rar]}</span><span class="tx">${esc(MODS[k].tx(s.lv))}</span>`;b.disabled=!canBuyMod(s,i)||!!UI.anim;b.onclick=()=>act(`mbuy:${i}`);mr.append(b)});
     const bag=$("mbag");bag.innerHTML="";
-    for(const m of (s.minv||[])){const d=document.createElement("div");d.className="card invc";const opts=s.wpns.filter(w=>!whyFit(s,m.id,w.id));d.innerHTML=`<span class="nm">BAG: ${esc(MODS[m.k].n)}</span><span class="tx">${esc(MODS[m.k].tx(s.lv))}</span>`;
+    for(const m of (s.minv||[])){const d=document.createElement("div");d.className="card invc";d.title=`${MODS[m.k].n}: ${MODS[m.k].tx(s.lv)}`;const opts=s.wpns.filter(w=>!whyFit(s,m.id,w.id));d.innerHTML=`<span class="nm">BAG: ${esc(MODS[m.k].n)}</span><span class="tx">${esc(MODS[m.k].tx(s.lv))}</span>`;
       const sel=document.createElement("select");sel.innerHTML=opts.length?opts.map(w=>`<option value="${w.id}">#${w.id} ${esc(wName(w))}${w.hold!==null?" on "+esc((s.ops.find(o=>o.id===w.hold)||{cs:"?"}).cs):""}</option>`).join(""):`<option value="">no weapon can take it</option>`;
       const fb=document.createElement("button");fb.textContent="Fit";fb.disabled=!opts.length||!!UI.anim;fb.onclick=()=>act(`mfit:${m.id}@${sel.value}`);d.append(sel,fb);bag.append(d)}
-    for(const w of s.wpns)if(w.mod){const b=document.createElement("button");b.className="tool";b.textContent=`Strip ${MODS[w.mod].n} from ${wName(w)} (${s.lv.modFee}c)`;b.disabled=!canStrip(s,w.id)||!!UI.anim;b.onclick=()=>act(`mstrip:${w.id}`);bag.append(b)}
+    for(const w of s.wpns)if(w.mod){const b=document.createElement("button");b.className="tool";b.title=`Strip ${MODS[w.mod].n} from ${wName(w)} for ${s.lv.modFee}c (the mod goes back to the bag)`;b.textContent=`Strip ${MODS[w.mod].n} (${wName(w)}) ${s.lv.modFee}c`;b.disabled=!canStrip(s,w.id)||!!UI.anim;b.onclick=()=>act(`mstrip:${w.id}`);bag.append(b)}
     const sk=$("sinks");sk.innerHTML="";
     for(const o of s.ops){const b=document.createElement("button");b.className="tool";b.textContent=`Train ${o.cs} (${trainCost(s)}c): +${s.lv.trainXp} XP`;b.title=`Operative training: credits become XP, kept for the whole campaign (${s.trained||0}/${s.lv.trainMax} used this raid, each costs ${s.lv.trainStep}c more). A level up opens a talent pick.`;b.disabled=!canTrain(s,o.id)||!!UI.anim;b.onclick=()=>act(`train:${o.id}`);sk.append(b)}
     {const b=document.createElement("button");b.className="tool";const fs=fortSites(s);b.textContent=fs.length?`Fortify a claimed site (${fortCost(s)}c)`:"Fortify (no claimed site on this route)";b.title=`A sturdy Barricade (${devHp0(s.lv,"BARRICADE")+s.lv.fortHp} hp) joins the device inventory for each claimed site on the route (${s.fort||0}/${Math.min(s.lv.fortMax,fs.length)} done); each costs ${s.lv.fortStep}c more.`;b.disabled=!canFortify(s)||!!UI.anim;b.onclick=()=>act("fort");sk.append(b)}}}
+  applyShopTab(s,plan,r);
   $("endBtn").disabled=!!r||(!UI.anim&&!canStart(s));$("endBtn").textContent=UI.anim?"SKIP (Space)":`START ROUND ${s.round} (Space)`;$("undo").disabled=!H.canUndo()||!!UI.anim;$("sell").disabled=!(sel&&sel.w!=null)||!!UI.anim||!!r;
   // synergy panel
   const F=fielded(s);let sy=`<table class="hist"><tr><th>Synergy</th><th>Trait × tag</th><th>Effect</th><th>Your crew</th></tr>`;
@@ -2577,40 +2623,40 @@ function show(s){UI.s=s;fixSel();if(!UI.anim)render()}
 function setHover(h){const k=JSON.stringify(h),k0=JSON.stringify(UI.hover);if(k!==k0){UI.hover=h;render(true)}}
 /* the raid screen (ids prefixed a_ so they never meet the campaign's own; CSS scoped under .amr) */
 function SKEL(){const lv=UI.s.lv;return`<div class="amr">
-<h2>Raid: ${esc(H.title())}</h2>
-<div class="fc" id="a_doctrine"></div>
+<div class="amrhead"><h2>Raid: ${esc(H.title())}</h2><div class="steps" id="a_steps"><span hidden>0</span><span>1 DRAFT</span><span>2 PAIR + SET UP</span><span>3 ROUND</span></div><div class="stats"><span>Raid <b id="a_raid"></b></span><span>Round <b id="a_rnd"></b></span><span>Core <b id="a_core"></b></span><span>Credits <b id="a_cred"></b></span><span>Fronts <b id="a_front"></b></span><span>Corp <b id="a_doc"></b></span></div></div>
 <div id="a_talent" class="panel" hidden></div>
-<details class="howto" id="a_intro"><summary>How a raid works (grid, paths, reach)</summary><ol>
-  <li>The raid is a <b>grid</b>: 1-3 corp <b>paths</b> (colored roads, arrows toward your Safehouse) cross and merge. Read the <b>INCOMING</b> panel (what walks each path, and when), then put your crew on open ground beside the roads: an operative hits <b>any corp unit in reach on any path</b>, so a cell next to a crossing covers two roads. Hover or pick anything to see its reach shaded and the road it covers counted. <b>Space</b> plays the round (${lv.TICKS} ticks, automatic) over <b>${lv.ROUNDS} rounds</b>.</li>
-  <li><b>Buy weapons</b> (they go to the inventory, ${lv.ARMORY} slots), <b>merge</b> copies, <b>equip</b>; a trait \u00d7 weapon tag is a gold <b>synergy</b>. Your crew keeps traits, levels, talents, cell and starter weapon between raids; other weapons are drafted fresh.</li>
-</ol></details>
 <div class="wrap" id="a_main">
   <div class="left">
     <div id="a_banner"></div>
-    <div class="stats"><span>Raid <b id="a_raid"></b></span><span>Round <b id="a_rnd"></b></span><span>Core <b id="a_core"></b></span><span>Credits <b id="a_cred"></b></span><span>Fronts <b id="a_front"></b></span><span>Corp <b id="a_doc"></b></span></div>
     <svg id="a_map" viewBox="0 0 760 440" role="img" aria-label="Raid grid: corp paths from the entries to the Safehouse"></svg>
     <div class="rangeline" id="a_range"></div>
-    <div class="row"><button class="end" id="a_endBtn">START ROUND (Space)</button><button id="a_undo">Undo (Z)</button><button id="a_sell">Sell picked-up weapon (S)</button></div>
+    <div class="row"><button class="end" id="a_endBtn">START ROUND (Space)</button><button id="a_undo">Undo (Z)</button><button id="a_sell">Sell picked-up weapon (S)</button><div class="hintbox"><div class="hint" id="a_hint"></div><div class="d" id="a_msg" style="color:var(--warn)"></div></div></div>
     <div class="waves" id="a_waves"></div>
     <div class="fc" id="a_fc"></div>
-    <div class="hint" id="a_hint"></div><div class="d" id="a_msg" style="color:var(--warn);min-height:14px"></div>
     <div class="fc" id="a_histBox"></div>
+    <div class="fc" id="a_doctrine"></div>
     <details open><summary>Synergies (operator trait \u00d7 weapon tag; they multiply)</summary><div id="a_syn"></div></details>
+    <details class="howto" id="a_intro"><summary>How a raid works (grid, paths, reach)</summary><ol>
+  <li>The raid is a <b>grid</b>: 1-3 corp <b>paths</b> (colored roads, arrows toward your Safehouse) cross and merge. Read the <b>INCOMING</b> panel (what walks each path, and when), then put your crew on open ground beside the roads: an operative hits <b>any corp unit in reach on any path</b>, so a cell next to a crossing covers two roads. Hover or pick anything to see its reach shaded and the road it covers counted. <b>Space</b> plays the round (${lv.TICKS} ticks, automatic) over <b>${lv.ROUNDS} rounds</b>.</li>
+  <li><b>Buy weapons</b> (they go to the inventory, ${lv.ARMORY} slots), <b>merge</b> copies, <b>equip</b>; a trait \u00d7 weapon tag is a gold <b>synergy</b>. Your crew keeps traits, levels, talents, cell and starter weapon between raids; other weapons are drafted fresh.</li>
+</ol></details>
   </div>
   <div class="side">
-    <div class="steps" id="a_steps"><span hidden>0</span><span>1 DRAFT</span><span>2 PAIR + SET UP</span><span>3 ROUND</span></div>
     <div class="crew" id="a_recruit" hidden></div>
     <div class="panel sidep" id="a_crewinv">
       <div id="a_crewRow"><div class="row"><span class="lab">CREW</span><span class="note" id="a_crewNote"></span></div><div class="crew" id="a_crew"></div></div>
       <div id="a_devRow"><div class="row"><span class="lab">DEVICES</span><span class="note" title="Kept, with their hp, until destroyed or overrun. Backspace picks a placed one up. Hover a device for its rule.">click one, then a highlighted cell: MINE / TAR / FENCE / BARRICADE on a road cell, DECOY / BEACON / SENTRY beside it.</span></div><div class="row" id="a_devs"></div></div>
       <div id="a_armRow"><div class="row"><span class="lab">INVENTORY</span><span class="note" title="Bought weapons wait here until you equip them. Merge with the button, equip with the buttons under a weapon. Cleared when the raid ends.">weapons wait here: merge, then equip.</span></div><div class="row" id="a_merges"></div><div class="row" id="a_armory"></div></div>
+      <div id="a_mbagRow"><div class="row"><span class="lab">MOD BAG</span><span class="note">bought mods wait here until fitted (one per weapon)</span></div><div class="row" id="a_mbag"></div></div>
       <div class="row" id="a_tools"></div>
     </div>
     <div class="panel sidep" id="a_shoppanel">
+      <div class="row shoptabs" id="a_shoptabs"><button data-stab="w">Weapons</button><button data-stab="d">Devices</button><button data-stab="m">Mods</button><button data-stab="s">Sinks</button><span class="note" id="a_shopcr"></span></div>
       <div class="row" id="a_auction"></div>
       <div class="row" id="a_shopRow"><span class="lab">SHOP</span><div class="row" id="a_shop"></div><div class="row"><button id="a_reroll">Reroll (Q)</button><span class="note" id="a_shopNote"></span></div></div>
       <div class="row" id="a_dshopRow"><span class="lab">DEVICE SHOP</span><div class="row" id="a_dshop"></div><span class="note">${lv.shopDevices} slots; credits are shared with the weapon shop</span></div>
-      <div class="row" id="a_mshopRow"><span class="lab">MODS</span><div class="row" id="a_mshop"></div><div class="row" id="a_mbag"></div><span class="lab">SINKS</span><div class="row" id="a_sinks"></div><span class="note" title="One mod slot per weapon. A bought mod waits in the bag until you fit it; stripping costs ${lv.modFee}c and the mod goes back to the bag. Training turns credits into XP the operative keeps; fortifying adds a sturdy Barricade for a claimed site on the route.">${lv.modShop} mods in the shop (credits are shared) · mod bag ${lv.modBag} · training and fortifying are repeatable credit sinks</span></div>
+      <div class="row" id="a_mshopRow"><span class="lab">MODS</span><div class="row" id="a_mshop"></div><span class="note" title="One mod slot per weapon. A bought mod waits in the bag until you fit it; stripping costs ${lv.modFee}c and the mod goes back to the bag. Training turns credits into XP the operative keeps; fortifying adds a sturdy Barricade for a claimed site on the route.">${lv.modShop} mods in the shop (credits are shared) · mod bag ${lv.modBag}</span></div>
+      <div class="row" id="a_sinkRow"><span class="lab">SINKS</span><div class="row" id="a_sinks"></div><span class="note" title="One mod slot per weapon. A bought mod waits in the bag until you fit it; stripping costs ${lv.modFee}c and the mod goes back to the bag. Training turns credits into XP the operative keeps; fortifying adds a sturdy Barricade for a claimed site on the route.">training and fortifying are repeatable credit sinks</span></div>
     </div>
     <div id="raidInfo"></div>
     <details><summary>Rules in full / keys</summary><p class="note" id="a_rules"></p></details>
