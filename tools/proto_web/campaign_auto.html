@@ -1013,20 +1013,22 @@ function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t
 const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
 const clone=o=>structuredClone(o);
 const L=24;                       // ground nodes 0 (corp entry) .. 24 (Safehouse core)
-const LVDEF={ROUNDS:5,TICKS:7,GAP:2,FRONTDEAD:0,WALLSUM:1,CORE:8,START:7,INCOME:5,ENTRY:4,REROLL:2,ARMORY:8,SHOP:5,CREW:3,RECRUITS:6,AUCTION:3,RARE_COST:8,WCOST:1,
+const LVDEF={ROUNDS:5,TICKS:8,stepTicks:2,GAP:2,FRONTDEAD:0,WALLSUM:1,CORE:8,START:7,INCOME:5,ENTRY:4,REROLL:2,ARMORY:8,SHOP:5,CREW:3,RECRUITS:6,AUCTION:3,RARE_COST:8,WCOST:1,
   FWHP:2,TURD:2,CLAYD:4,HPT:8,HPB:7,HPH:18,HPD:5,HPR:11,SIDEARM:1,XP2:8,XP3:19,XP4:35,XP5:58,
   /* breadth pass 1 (designer 2026-11-10): devices, DUG IN, LINKS and the corp units that make them matter */
-  sigDevices:1,shopDevices:2,dugMax:3,dugDmg:25,dugArmor:1,linkReach:1,devBarHp:6,devHp:3,devMineDmg:8,devMineSplash:3,tarTurns:2,jamCap:0,tarCap:0,wallErode:0,wallErodeFrom:0,devShockDmg:4,devDecoyHp:8,beaconReach:3,devBeaconDmg:1,
-  dcBarricade:3,dcMine:3,dcTar:2,dcShock:3,dcDecoy:2,dcBeacon:5,HPS:7,HPW:12,HPM:10,snipeReach:5,snipeSup:2,snipeDmg:2,mortarReach:6,mortarSup:1,wreckReach:2,wreckDmg:3,
+  sigDevices:1,shopDevices:2,dugMax:3,dugDmg:25,dugArmor:1,linkReach:1,devBarHp:6,devHp:3,devMineDmg:8,devMineSplash:3,tarTurns:2,jamCap:0,tarCap:0,wallErode:0,wallErodeFrom:0,devShockDmg:4,devDecoyHp:8,beaconReach:2,devBeaconDmg:1,
+  dcBarricade:3,dcMine:3,dcTar:2,dcShock:3,dcDecoy:2,dcBeacon:5,HPS:7,HPW:12,HPM:10,snipeReach:3,snipeSup:2,snipeDmg:2,mortarReach:4,mortarSup:1,wreckReach:1,wreckDmg:3,
   /* critic pass 2a: lanes, reach bands, Flanker, closed entrance camp */
-  raidLanes1:2,raidLanes:2,raidLanes3:3,laneJoin:16,campGap:3,shortMax:2,shortDmgPct:50,longMin:5,longDmgPct:25,HPF:6,flankFrom:3,flankFrom1:2,flankN:1,flankSpawn:15,flankTick:2,flankReach:3,flankSup:2,
+  raidLanes1:2,raidLanes:2,raidLanes3:3,laneJoin:16,campGap:2,shortMax:1,shortDmgPct:50,longMin:4,longDmgPct:25,HPF:6,flankFrom:3,flankFrom1:2,flankN:1,flankSpawn:15,flankTick:2,flankReach:2,flankSup:2,
   /* critic pass 2b: builds (second slot, kept merges, interest, device combos) */
   slot2Lv:3,keepSlots:1,interestPer:5,interestMax:3,devHpPct:50,beaconRng:1,tarMul:2,
   /* v8b: device buffs (TAR longer and cheaper, SHOCK FENCE harder, DECOY sturdier, BARRICADE farther forward and covering), class weapon synergy */
-  barGap:0,barArmor:1,barArmorReach:2,decoyTake:1,synShortPct:40,synTechPct:25,synJam:1,synLongPct:25,synWall:2,
+  barGap:0,barArmor:1,barArmorReach:1,decoyTake:1,synShortPct:40,synTechPct:25,synJam:1,synLongPct:25,synWall:2,
   /* v13 (designer 2026-11-10): raid builds. SENTRY device, TINKER, MASTER, the new talents and syns, star-3 riders, interest, EMP and FLANKING counters */
-  devSentryDmg:2,dcSentry:3,sentryReach:2,devTinkSentry:1,devTinkMine:3,devTinkShock:2,devTinkTar:1,tinkReach:2,masterStars:1,longShotDmg:3,longShotMin:4,overrideDmg:1,comboRaidDmg:1,resonMax:3,bankInt:2,scrapPay:2,volleyShots:1,akimboDmg:1,s3Spikes:4,
-  empReach:6,empSup:3,HPE:8,flankNDoc:3,flankFromDoc:2};
+  devSentryDmg:2,dcSentry:3,sentryReach:2,devTinkSentry:1,devTinkMine:3,devTinkShock:2,devTinkTar:1,tinkReach:1,masterStars:1,longShotDmg:3,longShotMin:3,overrideDmg:1,comboRaidDmg:1,resonMax:3,bankInt:2,scrapPay:2,volleyShots:1,akimboDmg:1,s3Spikes:4,
+  empReach:4,empSup:3,HPE:8,flankNDoc:3,flankFromDoc:2,
+  /* v17 (designer 2026-11-11): the raid GRID. Reach is in CELLS, Chebyshev distance (a reach of r covers the (2r+1) x (2r+1) square around a cell) */
+  gridW:9,gridH:5,gridMinPath:12,gridMinPath3:10,gridMaxRun:3,spotBeside:2,noGoCells:1,flankBack:4,mineSplashR:1,turretReach:2,wallReach:1};
 const LVN={akimboDmg:"AKIMBO (TWOGUN): extra damage per hit for each AUTO weapon the operator holds (v15, so cheap automatic weapons are not stopped by the first point of armor)",jamCap:"Raid (v15): most moves one unit loses to jams in a round (0 = no limit); later jams on it do nothing",tarCap:"Raid (v15): most moves one unit loses to TAR in a round (0 = no limit); later tar on it does nothing",wallErode:"Raid (v15): extra damage a barricade takes each tick once it has held wallErodeFrom unit-ticks in the round (0 = off): a stalled column grinds a wall down",wallErodeFrom:"Raid (v15): unit-ticks a barricade must have held in the round before it starts to erode",barGap:"BARRICADE device: no-go nodes ahead of the front (other devices use GAP)",barArmor:"BARRICADE device: armor against suppression for an operator behind it",barArmorReach:"BARRICADE device: nodes behind it that get the armor",decoyTake:"DECOY: hp lost per shot it draws",synShortPct:"SAPPER class: extra % damage on SHORT-band weapons",synTechPct:"HACKER class: extra % damage on TECH weapons",synJam:"HACKER class: extra jam on TECH weapons that jam",synLongPct:"GUNNER class: LONG band penalty removed (percentage points, up to the whole penalty)",synWall:"FIXER class: extra barricade hp on BUILD weapons",raidLanes1:"Parallel lanes in district 1 raids",raidLanes:"Parallel lanes in district 2 raids",raidLanes3:"Parallel lanes in district 3 and HQ raids",slot2Lv:"Operator level that unlocks a second weapon slot",keepSlots:"Merged (star 2+) drafted weapons an operator keeps for the next raid",interestPer:"Interest: unspent credits per +1c at the start of a round",interestMax:"Interest: most credits per round",devHpPct:"Device hp bonus in % (all devices)",beaconRng:"BEACON: reach an operator in its range gets",tarMul:"Damage multiplier on a TAR-slowed unit from SHOCK FENCE and MINE",sigDevices:"Signature devices per operator each raid (free)",shopDevices:"Device slots in the shop",dugMax:"DUG IN: most steps",dugDmg:"DUG IN: % damage per step",dugArmor:"DUG IN: armor against suppression per step",linkReach:"LINK: spots apart that still link",devBarHp:"BARRICADE device hp",devHp:"MINE / TAR / SHOCK FENCE / BEACON hp (what Wreckers chew)",devMineDmg:"MINE: damage to the first unit",devMineSplash:"MINE: splash on the neighboring nodes",tarTurns:"TAR: moves a unit skips",devShockDmg:"SHOCK FENCE: damage per crossing",devDecoyHp:"DECOY hp",beaconReach:"BEACON: reach in nodes",devBeaconDmg:"BEACON: damage per hit",dcBarricade:"Shop cost: BARRICADE",dcMine:"Shop cost: MINE",dcTar:"Shop cost: TAR",dcShock:"Shop cost: SHOCK FENCE",dcDecoy:"Shop cost: DECOY",dcBeacon:"Shop cost: BEACON",HPS:"Sniper hp",HPW:"Wrecker hp",HPM:"Mortar hp",snipeReach:"Sniper reach (nodes)",snipeSup:"Sniper: shots an operator loses per hit",snipeDmg:"Sniper: damage to a DECOY",mortarReach:"Mortar reach (nodes)",mortarSup:"Mortar: shots lost per operator hit",wreckReach:"Wrecker reach (nodes ahead)",wreckDmg:"Wrecker: damage to a device per tick",raidLanes:"Raid lanes in district 2",raidLanes3:"Raid lanes in district 3 and the HQ",laneJoin:"Node where the lanes join (one stretch to the Safehouse)",campGap:"Entrance camp: nodes at a lane entrance where no operator may stand (GHOST included)",shortMax:"SHORT band: effective reach up to this",shortDmgPct:"SHORT band: % more damage",longMin:"LONG band: effective reach from this",longDmgPct:"LONG band: % less damage",HPF:"Flanker hp",flankFrom:"First round a Flanker appears","flankFrom1":"First round a Flanker appears in the FIRST raid of a campaign (telegraphed a round ahead, so it is a puzzle from raid 1)",flankN:"Flankers per round from then on",flankSpawn:"Node a Flanker enters at (the Safehouse side of a lane)",flankTick:"Tick a Flanker enters",flankReach:"Flanker reach (nodes)",flankSup:"Flanker: shots an operator loses per hit",
   devSentryDmg:"SENTRY device: damage per shot (one shot a tick)",comboRaidDmg:"CHAIN RUNNER talent in a raid: extra damage against a unit already hit this round",dcSentry:"SENTRY device: price",sentryReach:"SENTRY device: reach in nodes",devTinkSentry:"TINKER: extra SENTRY damage",devTinkMine:"TINKER: extra MINE damage",devTinkShock:"TINKER: extra SHOCK FENCE damage",devTinkTar:"TINKER: extra TAR skipped moves",tinkReach:"TINKER: nodes around its spot in which devices work harder",masterStars:"MASTER: stars added to a weapon it holds alone",longShotDmg:"LONG SHOT talent: extra damage at long distance",longShotMin:"LONG SHOT talent: nodes from the target that count as long",overrideDmg:"OVERRIDE talent: extra damage to a jammed unit",resonMax:"RESONANCE talent: most extra splash damage (one per other unit on the node)",bankInt:"BANKER talent: raid interest cap +",scrapPay:"SCRAPPER synergy: credits a kill pays",volleyShots:"VOLLEY synergy: extra shots for AUTO weapons next to the SPOTTER",s3Spikes:"Star-3 BARRIER KIT: spikes damage",empReach:"EMP Drone: reach",empSup:"EMP Drone: shots lost per hit",HPE:"EMP Drone hp",flankNDoc:"FLANKING doctrine: Flankers per round",flankFromDoc:"FLANKING doctrine: first round with Flankers"};
 const LEVERS=[["ROUNDS","Rounds"],["TICKS","Ticks per round"],["ENTRY","Corp units entering per tick"],["GAP","No-go nodes ahead of the front"],["FRONTDEAD","Dead units push the front (0/1)"],["WALLSUM","Barricade loses the sum of smashes (1) or the biggest (0)"],["CORE","Safehouse core hp"],
@@ -1034,25 +1036,25 @@ const LEVERS=[["ROUNDS","Rounds"],["TICKS","Ticks per round"],["ENTRY","Corp uni
   ["AUCTION","Rare weapon offer round"],["RARE_COST","Rare weapon price"],["XP2","XP for level 2"],["XP3","XP for level 3"],["XP4","XP for level 4"],["XP5","XP for level 5"],["SIDEARM","Unarmed sidearm damage"],
   ["FWHP","FIREWALL barricade hp"],["TURD","TURRET damage"],["CLAYD","Claymore damage"],["HPT","Trooper hp"],["HPB","Bike hp"],["HPH","Heavy hp"],["HPD","Drone hp"],["HPR","Riot hp"],["HPE","EMP Drone hp"]];
 const UNITS={
-  T:{n:"Trooper",hp:"HPT",spd:1,br:2,smash:1,col:"#ff5d6c",tx:"Walks 1 node a tick. Smashes a barricade for 1."},
-  B:{n:"Bike",hp:"HPB",spd:2,br:2,smash:1,col:"#ffb547",tx:"2 nodes a tick. Smashes a barricade for 1."},
+  T:{n:"Trooper",hp:"HPT",spd:1,br:2,smash:1,col:"#ff5d6c",tx:"Walks 1 cell a tick. Smashes a barricade for 1."},
+  B:{n:"Bike",hp:"HPB",spd:2,br:2,smash:1,col:"#ffb547",tx:"2 cells a tick. Smashes a barricade for 1."},
   H:{n:"Heavy",hp:"HPH",spd:1,br:4,smash:3,armor:1,col:"#c792ea",tx:"Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3."},
   R:{n:"Riot",hp:"HPR",spd:1,br:2,smash:2,armor:2,col:"#ff7eb6",tx:"Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2."},
   D:{n:"Drone",hp:"HPD",spd:1,br:1,smash:0,air:true,col:"#8fd3ff",tx:"Flies over barricades and claymores."},
-  S:{n:"Sniper",hp:"HPS",spd:1,br:2,smash:1,col:"#ff9ec4",rng:"snipe",tx:"Walks 1 node a tick and shoots every tick: it hits the operator NEAREST to it in reach (GHOST last; a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1.",tell:"Snipers shoot the operator NEAREST to them every tick (it loses shots; DUG IN armor resists; GHOST is picked last; a DECOY in their reach takes the fire instead)."},
-  W:{n:"Wrecker",hp:"HPW",spd:1,br:2,smash:2,wreck:true,col:"#ffd166",tx:"Smashes ONE device within 2 nodes ahead each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2.",tell:"Wreckers destroy your devices first (a device in their reach is smashed before they move)."},
-  M:{n:"Mortar",hp:"HPM",spd:1,br:2,smash:1,col:"#b388ff",rng:"mortar",tx:"Walks 1 node a tick and shells the operator NEAREST to it in reach and every operator within 1 spot of it (a DECOY first). Smashes a barricade for 1.",tell:"Mortars shell the operator nearest to them AND every operator linked to it: clumping is punished, spread out."},
-  F:{n:"Flanker",hp:"HPF",spd:1,br:0,smash:0,flank:true,rng:"flank",col:"#ff8a65",tx:"Enters from the Safehouse side of a lane (node 15) in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire.",tell:"Flankers come from behind (round 3+, round 2+ in your first raid): they hit the operator nearest to THEM, so the back is not free. A lane's Flanker is shown one round ahead."},
+  S:{n:"Sniper",hp:"HPS",spd:1,br:2,smash:1,col:"#ff9ec4",rng:"snipe",tx:"Walks 1 cell a tick and shoots every tick: it hits the operator NEAREST to it in reach (GHOST last; a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1.",tell:"Snipers shoot the operator NEAREST to them every tick (it loses shots; DUG IN armor resists; GHOST is picked last; a DECOY in their reach takes the fire instead)."},
+  W:{n:"Wrecker",hp:"HPW",spd:1,br:2,smash:2,wreck:true,col:"#ffd166",tx:"Smashes ONE device within 1 cell each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2.",tell:"Wreckers destroy your devices first (a device in their reach is smashed before they move)."},
+  M:{n:"Mortar",hp:"HPM",spd:1,br:2,smash:1,col:"#b388ff",rng:"mortar",tx:"Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1.",tell:"Mortars shell the operator nearest to them AND every operator linked to it: clumping is punished, spread out."},
+  F:{n:"Flanker",hp:"HPF",spd:1,br:0,smash:0,flank:true,rng:"flank",col:"#ff8a65",tx:"Enters 4 cells before the Safehouse on a path in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire.",tell:"Flankers come from behind (round 3+, round 2+ in your first raid): they hit the operator nearest to THEM, so the back is not free. A lane's Flanker is shown one round ahead."},
   E:{n:"EMP Drone",hp:"HPE",spd:1,br:1,smash:0,air:true,col:"#7be0ff",rng:"emp",tx:"Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams.",tell:"EMP Drones suppress your TECH operators first (their shots and jams are lost); a DECOY in their reach takes the fire instead."}};
-/* devices (breadth pass 1): bought or given, placed on a track node in the plan phase, kept (with their hp) until destroyed, overrun or the raid ends. One per node. */
+/* devices (breadth pass 1): bought or given, placed on a track cell in the plan phase, kept (with their hp) until destroyed, overrun or the raid ends. One per cell. */
 const DEV={
-  BARRICADE:{n:"Barricade",ab:"BAR",hp:"devBarHp",cost:"dcBarricade",col:"#ff9f43",job:"stops the column",tx:lv=>`Blocks its node (${lv.devBarHp} hp; it can go ${lv.barGap>0?lv.barGap+" node"+(lv.barGap===1?"":"s")+" past the front (other devices: "+lv.GAP+")":"right beside the front (other devices: "+lv.GAP+" nodes past it)"}): ground units cannot pass until the smashes chew through it. An operator up to ${lv.barArmorReach} nodes behind it gets +${lv.barArmor} armor against suppression. Its hp is kept between rounds. Drones fly over.`},
-  MINE:{n:"Mine",ab:"MINE",hp:"devHp",cost:"dcMine",col:"#ff5d6c",job:"one big burst",tx:lv=>`The first ground unit to step on its node takes ${lv.devMineDmg} (ignores armor) and the units on the nodes beside it take ${lv.devMineSplash}. One use. ${lv.tarMul}x on a unit slowed by Tar.`},
-  TAR:{n:"Tar",ab:"TAR",hp:"devHp",cost:"dcTar",col:"#8a6d3b",job:"slows the column",tx:lv=>`Every ground unit that steps on its node skips its next ${lv.tarTurns} move${lv.tarTurns===1?"":"s"} (a Bike stops at once). Stays all raid. A unit it slowed takes ${lv.tarMul}x from a Shock Fence or Mine on its next step.`},
-  SHOCK:{n:"Shock Fence",ab:"FENCE",hp:"devHp",cost:"dcShock",col:"#ffe066",job:"chips every unit",tx:lv=>`Every ground unit that steps on its node takes ${lv.devShockDmg} (ignores armor), every crossing, every unit, all raid. ${lv.tarMul}x on a unit slowed by Tar.`},
-  DECOY:{n:"Decoy",ab:"DECOY",hp:"devDecoyHp",cost:"dcDecoy",col:"#36d6c3",job:"draws ranged fire",tx:lv=>`While it lives, Snipers and Mortars within ${lv.snipeReach} nodes shoot it (${lv.decoyTake} hp a shot) instead of your operators; Flankers too. Wreckers smash it.`},
-  BEACON:{n:"Beacon",ab:"BCN",hp:"devHp",cost:"dcBeacon",col:"#ffb547",job:"boosts damage",tx:lv=>`Operators within ${lv.beaconReach} nodes of it deal +${lv.devBeaconDmg} damage on every hit and get +${lv.beaconRng} reach. Wreckers smash it.`},
-  SENTRY:{n:"Sentry",ab:"SEN",hp:"devHp",cost:"dcSentry",col:"#9be564",job:"a gun on a node",tx:lv=>`Fires one shot of ${lv.devSentryDmg} a tick at the unit nearest the front within ${lv.sentryReach} nodes of its node (its lane), all raid, no operator needed. It does not need ammo, but Wreckers smash it. A TINKER next to it adds ${lv.devTinkSentry} damage; a Beacon adds its damage too.`}};
+  BARRICADE:{n:"Barricade",ab:"BAR",hp:"devBarHp",cost:"dcBarricade",col:"#ff9f43",job:"stops the column",tx:lv=>`Goes on a ROAD cell more than ${lv.barGap} cells past the front (other devices: ${lv.GAP}). Blocks it (${lv.devBarHp} hp): ground units of EVERY path through that cell cannot pass until the smashes chew through it, so one on a crossing holds two paths (and both smash it). An operator within ${lv.barArmorReach} cell of it gets +${lv.barArmor} armor against suppression. Its hp is kept between rounds. Drones fly over.`},
+  MINE:{n:"Mine",ab:"MINE",hp:"devHp",cost:"dcMine",col:"#ff5d6c",job:"one big burst",tx:lv=>`Goes on a ROAD cell. The first ground unit to step on it takes ${lv.devMineDmg} (ignores armor); every ground unit within ${lv.mineSplashR} cell of it, on ANY path, takes ${lv.devMineSplash}. One use. ${lv.tarMul}x on a unit slowed by Tar.`},
+  TAR:{n:"Tar",ab:"TAR",hp:"devHp",cost:"dcTar",col:"#8a6d3b",job:"slows the column",tx:lv=>`Goes on a ROAD cell. Every ground unit that steps on it, on any path through it, skips its next ${lv.tarTurns} move${lv.tarTurns===1?"":"s"} (a Bike stops at once). Stays all raid. A unit it slowed takes ${lv.tarMul}x from a Shock Fence or Mine on its next step.`},
+  SHOCK:{n:"Shock Fence",ab:"FENCE",hp:"devHp",cost:"dcShock",col:"#ffe066",job:"chips every unit",tx:lv=>`Goes on a ROAD cell. Every ground unit that steps on it takes ${lv.devShockDmg} (ignores armor), every crossing, every unit, on any path through it, all raid. ${lv.tarMul}x on a unit slowed by Tar.`},
+  DECOY:{n:"Decoy",ab:"DECOY",hp:"devDecoyHp",cost:"dcDecoy",col:"#36d6c3",job:"draws ranged fire",tx:lv=>`Stands BESIDE the road like an operative. While it lives, Snipers and Mortars within ${lv.snipeReach} cells of it shoot it (${lv.decoyTake} hp a shot) instead of your operators; Flankers too. Wreckers within ${lv.wreckReach} cell smash it.`},
+  BEACON:{n:"Beacon",ab:"BCN",hp:"devHp",cost:"dcBeacon",col:"#ffb547",job:"boosts damage",tx:lv=>`Stands BESIDE the road. Operators within ${lv.beaconReach} cells of it (the square around it, across any path) deal +${lv.devBeaconDmg} damage on every hit and get +${lv.beaconRng} reach. Wreckers smash it.`},
+  SENTRY:{n:"Sentry",ab:"SEN",hp:"devHp",cost:"dcSentry",col:"#9be564",job:"a gun beside the road",tx:lv=>`Stands BESIDE the road. Fires one shot of ${lv.devSentryDmg} a tick at the unit nearest the Safehouse within ${lv.sentryReach} cells of it, on ANY path, all raid, no operator needed. It does not need ammo, but Wreckers smash it. A TINKER next to it adds ${lv.devTinkSentry} damage; a Beacon adds its damage too.`}};
 const DEVK=Object.keys(DEV);
 /* signature device per class (free, every raid): SAPPER lays traps (MINE), HACKER spoofs signals (DECOY), GUNNER wants a firing line (BEACON), FIXER brings supplies (BARRICADE) */
 const SIGDEV={SAPPER:"MINE",HACKER:"DECOY",GUNNER:"BEACON",FIXER:"BARRICADE"};
@@ -1062,27 +1064,27 @@ const LINKFX={"GUNNER+SAPPER":{id:"COVER FIRE",k:"first",tx:"each partner's firs
 const LINKDEF={id:"LINK",k:"armor",tx:"both get +1 armor against suppression"};
 const linkFx=(c1,c2)=>LINKFX[[c1,c2].sort().join("+")]||LINKDEF;
 /* weapons: the per-raid draft (items). Stars multiply damage, jams, barricade hp and blasts. */
-const TAGS={AUTO:"many small shots",HEAVY:"big single hits",EXPLOSIVE:"hits a whole node",TECH:"jams and drones",BUILD:"barricades on the track",SILENT:"×2 on a unit not yet hurt this round"};
+const TAGS={AUTO:"many small shots",HEAVY:"big single hits",EXPLOSIVE:"hits a whole cell",TECH:"jams and drones",BUILD:"barricades on the track",SILENT:"×2 on a unit not yet hurt this round"};
 const WPN={
-  SMG:{n:"SMG",ab:"SMG",tags:["AUTO"],cost:2,shots:3,dmg:1,rng:2,s3:{id:"hose",tx:"acts twice every tick (BULLET HOSE)"},tx:"3 quick shots."},
-  RAIL:{n:"Rail Rifle",ab:"RAIL",tags:["HEAVY"],cost:3,shots:1,dmg:4,rng:3,s3:{id:"chain",tx:"every kill gives another shot (up to 3 a tick)"},tx:"1 heavy slug at long reach."},
-  GL:{n:"Grenade Launcher",ab:"GL",tags:["EXPLOSIVE"],cost:3,shots:1,dmg:2,rng:2,splash:true,s3:{id:"wide",tx:"the splash also hits the nodes before and behind"},tx:"Hits every unit on the target node."},
-  FLAMER:{n:"Flamer",ab:"FLM",tags:["EXPLOSIVE","AUTO"],cost:2,shots:2,dmg:1,rng:1,splash:true,tx:"2 bursts at reach 1; each hits every unit on the node."},
-  NAIL:{n:"Nail Gun",ab:"NAIL",tags:["BUILD","AUTO"],cost:2,shots:2,dmg:1,rng:1,wall:3,tx:"Nails a 3 hp barricade on its node, and fires 2 shots."},
-  CHARGE:{n:"Shaped Charge",ab:"CHG",tags:["EXPLOSIVE","BUILD"],cost:3,wall:3,blast:4,tx:"A 3 hp barricade that blows when smashed: 4 to every unit on it and the node before."},
-  BARRIER:{n:"Barrier Kit",ab:"BAR",tags:["BUILD"],cost:2,wall:6,s3:{id:"spikes",tx:"its barricade deals 4 to every unit smashing it, each tick"},tx:"A 6 hp barricade on its node."},
-  JAMMER:{n:"Jammer Rig",ab:"JAM",tags:["TECH"],cost:3,jam:2,rng:2,s3:{id:"reach2",tx:"+2 reach"},tx:"Jams 2 units in reach: they skip that tick's move."},
-  DRONES:{n:"Drone Swarm",ab:"DRN",tags:["TECH","AUTO"],cost:3,shots:2,dmg:1,rng:4,tx:"2 shots at long reach."},
-  LANCE:{n:"Pulse Lance",ab:"LNC",tags:["HEAVY","TECH"],cost:3,shots:1,dmg:3,rng:2,ap:true,tx:"Ignores armor."},
-  PISTOL:{n:"Suppressed Pistol",ab:"PST",tags:["SILENT"],cost:2,shots:2,dmg:1,rng:2,tx:"2 quiet shots."},
+  SMG:{n:"SMG",ab:"SMG",tags:["AUTO"],cost:2,shots:3,dmg:1,rng:1,s3:{id:"hose",tx:"acts twice every tick (BULLET HOSE)"},tx:"3 quick shots."},
+  RAIL:{n:"Rail Rifle",ab:"RAIL",tags:["HEAVY"],cost:3,shots:1,dmg:4,rng:2,s3:{id:"chain",tx:"every kill gives another shot (up to 3 a tick)"},tx:"1 heavy slug at long reach."},
+  GL:{n:"Grenade Launcher",ab:"GL",tags:["EXPLOSIVE"],cost:3,shots:1,dmg:2,rng:1,splash:true,s3:{id:"wide",tx:"the splash also hits the cells before and behind"},tx:"Hits every unit on the target cell."},
+  FLAMER:{n:"Flamer",ab:"FLM",tags:["EXPLOSIVE","AUTO"],cost:2,shots:2,dmg:1,rng:1,splash:true,tx:"2 bursts at reach 1; each hits every unit on the cell."},
+  NAIL:{n:"Nail Gun",ab:"NAIL",tags:["BUILD","AUTO"],cost:2,shots:2,dmg:1,rng:1,wall:3,tx:"Nails a 3 hp barricade on its cell, and fires 2 shots."},
+  CHARGE:{n:"Shaped Charge",ab:"CHG",tags:["EXPLOSIVE","BUILD"],cost:3,wall:3,blast:4,tx:"A 3 hp barricade that blows when smashed: 4 to every unit on it and the cell before."},
+  BARRIER:{n:"Barrier Kit",ab:"BAR",tags:["BUILD"],cost:2,wall:6,s3:{id:"spikes",tx:"its barricade deals 4 to every unit smashing it, each tick"},tx:"A 6 hp barricade on its cell."},
+  JAMMER:{n:"Jammer Rig",ab:"JAM",tags:["TECH"],cost:3,jam:2,rng:1,s3:{id:"reach2",tx:"+2 reach"},tx:"Jams 2 units in reach: they skip that tick's move."},
+  DRONES:{n:"Drone Swarm",ab:"DRN",tags:["TECH","AUTO"],cost:3,shots:2,dmg:1,rng:2,tx:"2 shots at long reach."},
+  LANCE:{n:"Pulse Lance",ab:"LNC",tags:["HEAVY","TECH"],cost:3,shots:1,dmg:3,rng:1,ap:true,tx:"Ignores armor."},
+  PISTOL:{n:"Suppressed Pistol",ab:"PST",tags:["SILENT"],cost:2,shots:2,dmg:1,rng:1,tx:"2 quiet shots."},
   BLADE:{n:"Monoblade",ab:"BLD",tags:["SILENT","HEAVY"],cost:3,shots:1,dmg:4,rng:1,s3:{id:"chain",tx:"every kill gives another cut (up to 3 a tick)"},tx:"A point-blank cut."},
-  LONG:{n:"Long Rifle",ab:"LNG",tags:["SILENT","HEAVY"],cost:4,shots:1,dmg:3,rng:5,big:true,rare:true,tx:"Shoots the toughest unit in reach. Rare: auction or relic."},
+  LONG:{n:"Long Rifle",ab:"LNG",tags:["SILENT","HEAVY"],cost:4,shots:1,dmg:3,rng:4,big:true,rare:true,tx:"Shoots the toughest unit in reach. Rare: auction or relic."},
   /* v13 raid builds: one new weapon per thin build, each with a star-3 rider (a manual merge to star 3, a kept star-2 plus an order, or STAR POWER) */
   SHOTGUN:{n:"Breach Shotgun",ab:"SHG",tags:["HEAVY"],cost:3,shots:2,dmg:2,rng:1,s3:{id:"ap",tx:"its pellets ignore armor"},tx:"2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER."},
-  MARKS:{n:"Marksman Rifle",ab:"MRK",tags:["HEAVY","SILENT"],cost:3,shots:1,dmg:3,rng:4,s3:{id:"reach2",tx:"+2 reach (into the LONG band)"},tx:"1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band."},
-  COIL:{n:"Overload Coil",ab:"COIL",tags:["TECH"],cost:3,shots:2,dmg:2,rng:3,vsJam:true,s3:{id:"wired",tx:"every unit it hits is jammed"},tx:"2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in spot order)."},
+  MARKS:{n:"Marksman Rifle",ab:"MRK",tags:["HEAVY","SILENT"],cost:3,shots:1,dmg:3,rng:2,s3:{id:"reach2",tx:"+2 reach (into the LONG band)"},tx:"1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band."},
+  COIL:{n:"Overload Coil",ab:"COIL",tags:["TECH"],cost:3,shots:2,dmg:2,rng:2,vsJam:true,s3:{id:"wired",tx:"every unit it hits is jammed"},tx:"2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in cell order)."},
   WIRE:{n:"Razor Wire",ab:"WIRE",tags:["BUILD"],cost:2,wall:2,spikes:2,tx:"A 2 hp barricade that deals 2 to every unit smashing it, each tick (ignores armor)."},
-  SLICK:{n:"Slick Grenade",ab:"SLK",tags:["EXPLOSIVE","TECH"],cost:3,shots:1,dmg:1,rng:3,splash:true,slick:1,s3:{id:"wide",tx:"the splash also hits the nodes before and behind"},tx:"Hits every unit on the target node for 1 and slows each (it skips its next move)."}};
+  SLICK:{n:"Slick Grenade",ab:"SLK",tags:["EXPLOSIVE","TECH"],cost:3,shots:1,dmg:1,rng:2,splash:true,slick:1,s3:{id:"wide",tx:"the splash also hits the cells before and behind"},tx:"Hits every unit on the target cell for 1 and slows each (it skips its next move)."}};
 const WK=Object.keys(WPN);
 /* does this weapon match the class's weapon synergy (base stats; the live bonus reads the effective reach) */
 function synMatchW(cls,k,lv){const cw=CLASSSYN[cls]&&CLASSSYN[cls].weapon;const d=WPN[k];if(!cw||!d)return false;switch(cw.id){case"SHORT":return !!d.shots&&d.rng<=lv.shortMax;case"LONG":return !!d.shots&&d.rng>=lv.longMin;case"TECH":return d.tags.includes("TECH");case"BUILD":return !!d.wall}return false}
@@ -1098,9 +1100,9 @@ const TRAITS={
   OVERCLOCK:{n:"OVERCLOCK",tx:"Acts twice on tick 1."},
   GHOST:{n:"GHOST",tx:"May set up inside the no-go zone."},
   SCAVENGER:{n:"SCAVENGER",tx:"+1 credit for each kill it lands."},
-  BRAWLER:{n:"BRAWLER",tx:"+1 damage on units within 1 node of its spot."},
+  BRAWLER:{n:"BRAWLER",tx:"+1 damage on units within 1 cell of its cell."},
   STEADY:{n:"STEADY",tx:"+1 reach."},
-  TINKER:{n:"TINKER",tx:"Devices within 2 nodes of its spot work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round."},
+  TINKER:{n:"TINKER",tx:"Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round."},
   MASTER:{n:"MASTER",tx:"A weapon it holds ALONE counts one star higher (a second weapon takes that away)."}};
 const TRK=Object.keys(TRAITS);
 const tn=t=>TRAITS[t].n;
@@ -1177,13 +1179,77 @@ function starterAt(s,k,st){return s.wpns.filter(w=>w.own&&w.k===k&&w.st===st).so
 function mergeHints(s){const out=[];const N=mergeN(s);for(const k of WK)for(const st of [1,2]){const n=s.wpns.filter(w=>w.k===k&&w.st===st&&!w.own).length+(starterAt(s,k,st)?1:0);if(n>=1&&n<N)out.push(`${WPN[k].n}${st>1?" "+stars(st):""}: ${n} of ${N} copies for a MERGE (a starter counts and is the one that stays)`)}return out}
 function doctrineWave(str,doc){let o="";[...str].forEach((c,i)=>{if(doc==="ARMORED")o+=c==="T"&&i%3===1?"R":c==="B"?"T":c;else if(doc==="SWARM")o+=c==="T"&&i%2===1?"D":c==="H"?"BDD":c;else if(doc==="BLITZ")o+=c==="T"&&i%3===0?"B":c;else if(doc==="SIEGE")o+=c==="T"&&i%4===1?"S":c==="B"?"W":c;else if(doc==="SHELLING")o+=c==="T"&&i%3===2?"M":c;else if(doc==="JAMMING")o+=(c==="T"&&i%3===1)||(c==="B"&&i%2===0)?"E":c;else o+=c});return doc==="BLITZ"?o+"B":o}
 /* LANES (critic pass 2a). A spot id is the node, plus lane/10 on a lane stretch (5.2 = node 5, lane 2); an integer id is a node on the joined stretch (or in a one-lane raid) and covers every lane. */
-const nodeOf=sp=>Math.floor(sp+1e-6);const laneOf=sp=>Math.round((sp-nodeOf(sp))*10);
-const spotId=(n,l)=>l?Math.round((n+l/10)*10)/10:n;
-const sameLane=(a,b)=>!a||!b||a===b;
-const spotOk=n=>typeof n==="number"&&isFinite(n)&&nodeOf(n)>=1&&nodeOf(n)<=L-1&&Math.abs(n*10-Math.round(n*10))<1e-6;
-const validSpot=(s,n)=>{if(!spotOk(n))return false;const l=laneOf(n);if(nodeOf(n)>=s.lv.laneJoin||s.lanes<2)return l===0;return l>=1&&l<=s.lanes};
-const allSpots=s=>{const out=[];for(let n=1;n<L;n++){if(n>=s.lv.laneJoin||s.lanes<2)out.push(n);else for(let l=1;l<=s.lanes;l++)out.push(spotId(n,l))}return out};
-const frontOfLane=(s,l)=>l?s.lf[l-1]:s.front;
+/* ================= v17 RAID GRID (designer 2026-11-11) =================
+   Space is a GRID of cells (gridW x gridH). Corp paths are polylines of ROAD cells from an entry cell on the west edge to our HQ cell
+   (east side). Paths cross, merge and split. Distance is CHEBYSHEV (max of the column and row difference): a reach of r covers the
+   (2r+1) x (2r+1) square around a cell. A unit sits at an index along its path; the cell it stands on is path.cells[index]. */
+const PATH_COL=["#ff9f43","#5ec8ff","#c792ea"];const PATH_LET="ABC";
+const GRIDS=new Map();
+const cname=(c,W)=>String.fromCharCode(65+c%(W||LVDEF.gridW))+(Math.floor(c/(W||LVDEF.gridW))+1);
+function cellRef(x){if(typeof x==="number")return x;const t=String(x).trim();if(/^-?\d+$/.test(t))return +t;const m=/^([A-Za-z])(\d+)$/.exec(t);if(m)return (+m[2]-1)*LVDEF.gridW+(m[1].toUpperCase().charCodeAt(0)-65);return NaN}
+function genPaths(W,H,np,r,minLen,att){
+  const rn=()=>rnd(r),ri=(a,b)=>a+Math.floor(rn()*(b-a+1));const hy=Math.floor(H/2);
+  const hq=[W-1,hy];const appr=[[W-2,hy],[W-1,hy-1],[W-1,hy+1]].filter(p=>p[1]>=0&&p[1]<H);for(let i=appr.length-1;i>0;i--){const j=ri(0,i);[appr[i],appr[j]]=[appr[j],appr[i]]}
+  /* entry rows on the west edge, spread over the height */
+  let rows=[];if(np===1)rows=[ri(0,H-1)];else if(np===2){const a=ri(0,Math.floor((H-1)/2)-0),b=ri(Math.ceil(H/2),H-1);rows=[a,b]}else{rows=[0,Math.floor((H-1)/2),H-1]}
+  for(let i=rows.length-1;i>0;i--){const j=ri(0,i);[rows[i],rows[j]]=[rows[j],rows[i]]}
+  const mid=Math.floor(W/2);
+  const h1=[ri(2,Math.max(2,mid-1)),ri(1,H-2)];let h2=[ri(Math.min(W-3,mid+1),W-3),ri(1,H-2)];if(h2[1]===h1[1]&&H>3)h2[1]=h1[1]===1?H-2:1;
+  const pathsW=[];
+  for(let i=0;i<np;i++){const w=[[0,rows[i]]];
+    if(np===1){w.push([ri(2,mid),ri(0,H-1)]);w.push([ri(mid+1,W-3),ri(0,H-1)])}
+    else if(np===2){w.push(h1);w.push(h2)}
+    else{ if(i===0){w.push(h1)}else if(i===1){w.push(h1);w.push(h2)}else{w.push(h2)} }
+    w.push(appr[i%appr.length]);w.push(hq);pathsW.push(w)}
+  const link=(a,b,hFirst)=>{const out=[];let x=a[0],y=a[1];const stepH=()=>{while(x!==b[0]){x+=Math.sign(b[0]-x);out.push([x,y])}};const stepV=()=>{while(y!==b[1]){y+=Math.sign(b[1]-y);out.push([x,y])}};if(hFirst){stepH();stepV()}else{stepV();stepH()}return out};
+  const build=(w,ors)=>{const cells=[w[0]];for(let k=1;k<w.length;k++){for(const c of link(w[k-1],w[k],ors[k-1]))cells.push(c)}
+    /* cut loops: a path never revisits a cell */
+    const seen=new Map(),out=[];for(const c of cells){const key=c[0]+","+c[1];if(seen.has(key)){const at=seen.get(key);for(let q=out.length-1;q>at;q--){seen.delete(out[q][0]+","+out[q][1]);out.pop()}}else{seen.set(key,out.length);out.push(c)}}return out};
+  const res=[];for(let i=0;i<np;i++){const w=pathsW[i];let ors=w.slice(1).map(()=>rn()<0.5);let cells=build(w,ors);
+    /* a path that is too short zig-zags to the far wall once or twice */
+    for(let g=0;g<3&&cells.length<minLen;g++){const k=ri(1,Math.max(1,w.length-2));const px=w[k-1][0],nx=w[k][0];const xm=Math.min(W-2,Math.max(1,Math.floor((px+nx)/2)));const far=(w[k][1]<H/2)?H-1:0;const nw=w.slice(0,k).concat([[xm,far]],w.slice(k));ors=nw.slice(1).map(()=>rn()<0.5);w.length=0;w.push(...nw);cells=build(w,ors)}
+    res.push(cells)}
+  return res}
+function buildGrid(spec){const key=JSON.stringify(spec);const hit=GRIDS.get(key);if(hit)return hit;
+  const W=spec.W||LVDEF.gridW,H=spec.H||LVDEF.gridH,np=Math.max(1,Math.min(3,spec.np|0||1)),minLen=spec.minLen||(np===3?LVDEF.gridMinPath3:LVDEF.gridMinPath);let paths=null,used=-1;
+  for(let att=0;att<400&&!paths;att++){const r={rng:(Math.imul((spec.seed|0)||1,0x9E3779B1)^Math.imul(att+1,0x85EBCA6B))|0};const cand=genPaths(W,H,np,r,minLen,att);
+    const cnt=new Map();cand.forEach((cs,p)=>cs.forEach((c,i)=>{const k=c[1]*W+c[0];if(!cnt.has(k))cnt.set(k,new Set());cnt.get(k).add(p)}));const hq=(Math.floor(H/2))*W+(W-1);
+    let inter=0,choke=0;const need=Math.max(2,np-1);for(const [k,set] of cnt){if(k===hq)continue;if(cand.some(cs=>cs[0][1]*W+cs[0][0]===k))continue;if(set.size>=2)inter++;if(set.size>=need)choke++}
+    const roads=cnt.size;const okLen=cand.every(cs=>cs.length>=minLen&&cs.length<=Math.floor(W*H*0.45));
+    const entries=new Set(cand.map(cs=>cs[0][1]));
+    let run=0;for(const cs of cand){let r2=0;for(const c of cs){const k=c[1]*W+c[0];if(k!==hq&&cnt.get(k).size>=2){r2++;run=Math.max(run,r2)}else r2=0}}
+    let sh=0;for(const [k,set] of cnt)if(k!==hq&&set.size>=2)sh++;
+    if(!okLen||entries.size!==np||roads>W*H*(att<150?0.62:0.7)||run>LVDEF.gridMaxRun+(att<150?0:1)||sh>roads*(att<150?0.45:0.55))continue;
+    if(np>=2&&(inter<2||choke<1))continue;
+    paths=cand;used=att}
+  if(!paths){/* fixed fallback: straight roads that cross once; never expected */const hy=Math.floor(H/2);paths=[];for(let i=0;i<np;i++){const row=np===1?hy:[0,H-1,hy][i];const cs=[];for(let x=0;x<W;x++)cs.push([x,row]);for(let y=row;y!==hy;y+=Math.sign(hy-y))cs.push([W-1,y]);cs.push([W-1,hy]);paths.push(cs.filter((c,i,a)=>a.findIndex(d=>d[0]===c[0]&&d[1]===c[1])===i))}}
+  const cells=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells.push({id:y*W+x,x,y,road:false,paths:[],idx:{},entry:-1,hq:x===W-1&&y===Math.floor(H/2)});
+  const PP=paths.map((cs,p)=>({id:p,name:(spec.names&&spec.names[p])||("Path "+PATH_LET[p]),col:PATH_COL[p],cells:cs.map(c=>c[1]*W+c[0]),n:cs.length-1}));
+  PP.forEach(pp=>pp.cells.forEach((c,i)=>{const cl=cells[c];cl.road=true;cl.paths.push(pp.id);cl.idx[pp.id]=i;if(i===0)cl.entry=pp.id}));
+  const hqc=Math.floor(H/2)*W+W-1;const inter=[],choke=[];const need=Math.max(2,np-1);
+  for(const cl of cells){if(!cl.road||cl.hq||cl.entry>=0)continue;if(cl.paths.length>=2)inter.push(cl.id);if(np>=2&&cl.paths.length>=need)choke.push(cl.id)}
+  if(np===1){for(const cl of cells)if(cl.road&&!cl.hq&&cl.entry<0&&cl.idx[0]===PP[0].n-1)choke.push(cl.id)}
+  const cheb=(a,b)=>Math.max(Math.abs(cells[a].x-cells[b].x),Math.abs(cells[a].y-cells[b].y));
+  const near=(c,rr)=>cells.filter(o=>cheb(c.id,o.id)<=rr);
+  const roadN=c=>near(c,1).filter(o=>o.road&&o.id!==c.id);
+  const spotCells=cells.filter(c=>!c.road&&near(c,LVDEF.spotBeside).some(o=>o.road)).map(c=>c.id);
+  const turretCells=cells.filter(c=>!c.road).map(c=>({id:c.id,sc:roadN(c).length+new Set(roadN(c).flatMap(o=>o.paths)).size*2+roadN(c).filter(o=>inter.includes(o.id)).length*3})).filter(t=>t.sc>=2).sort((a,b)=>b.sc-a.sc||a.id-b.id).map(t=>t.id);
+  /* sites: claimed and corp-held sites of the city route sit on road cells; spec.sites = [{id,f,claimed,source}] (f = place along the route 0..1) */
+  const sites=[];const usedC=new Set([hqc,...PP.map(pp=>pp.cells[0])]);
+  (spec.sites||[]).forEach((st,k)=>{const p=k%PP.length,pp=PP[p];let i=Math.max(2,Math.min(pp.n-2,Math.round(st.f*pp.n)));let c=null;
+    for(let d=0;d<pp.n&&c===null;d++)for(const j of [i+d,i-d]){if(j>=1&&j<=pp.n-1&&!usedC.has(pp.cells[j])){c=pp.cells[j];i=j;break}}
+    if(c===null)return;usedC.add(c);sites.push({id:st.id,cell:c,path:p,idx:i,claimed:!!st.claimed,source:!!st.source})});
+  const g={W,H,np,cells,paths:PP,hq:hqc,inter,choke,spotCells,turretCells,sites,used,cheb,near,
+    roadAll:cells.filter(c=>c.road&&!c.hq).map(c=>c.id)};
+  GRIDS.set(key,g);if(GRIDS.size>400){const k0=GRIDS.keys().next().value;GRIDS.delete(k0)}return g}
+const GR=s=>{let k=s.gk;if(!k)k=s.gk=JSON.stringify(s.gspec);return GRIDS.get(k)||buildGrid(s.gspec)};
+const cellD=(g,a,b)=>g.cheb(a,b);
+const ucell=(g,u)=>g.paths[(u.lane||1)-1].cells[u.pos];
+const remOf=(g,u)=>g.paths[(u.lane||1)-1].n-u.pos;
+/** the road cells within r (Chebyshev) of a cell, and how many of them lie on each path */
+function coverOf(g,cell,r){const out={cells:[],byPath:g.paths.map(()=>0),inter:0,choke:0};for(const c of g.cells)if(c.road&&!c.hq&&c.entry<0&&g.cheb(cell,c.id)<=r){out.cells.push(c.id);for(const p of c.paths)out.byPath[p]++;if(c.paths.length>=2)out.inter++;if(g.choke.includes(c.id))out.choke++}return out}
+/* a road cell is LOST when the front of any path through it has reached it */
+const cellLost=(s,g,c)=>g.cells[c].paths.some(p=>g.cells[c].idx[p]<=s.lf[p]);
 /* the corp's seeded, stateless split of a round's wave across lanes: a main lane for the round (60 % of the units) and the rest scattered; a Flanker takes any lane */
 function lanePlan(seed,round,lanes,ks){if(lanes<2)return ks.map(()=>1);const h=(a,b,c)=>{let t=Math.imul(a^0x9E3779B1,0x85EBCA6B)^Math.imul(b+0x27D4EB2F,0xC2B2AE35)^Math.imul(c+0x165667B1,0x9E3779B1);t^=t>>>15;t=Math.imul(t,0x2C1B3A55);t^=t>>>13;return(t>>>0)/4294967296};
   const main=1+Math.floor(h(seed,round,9001)*lanes);return ks.map((k,i)=>{if(k==="F")return 1+Math.floor(h(seed,round,i+100)*lanes);if(h(seed,round,i)<0.6)return main;return 1+Math.floor(h(seed,round,i+500)*lanes)})}
@@ -1191,9 +1257,9 @@ function lanePlan(seed,round,lanes,ks){if(lanes<2)return ks.map(()=>1);const h=(
 function newState(seed,opt){opt=opt||{};seed=Math.max(1,Math.floor(+seed)||1);const lv={...LVDEF,...(opt.lv||{})};const fight=FIGHTS[opt.fight]?opt.fight:"medium";
   const assets={TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...(opt.assets||{})};const kit={...(opt.kit||{})};
   const s={seed,fight,lv,assets,kit,ban:[...(opt.ban||[])],noTraits:!!opt.noTraits,noSyn:!!opt.noSyn,tOnly:opt.tOnly||null,rng:(Math.imul(seed,0x9E3779B1)^0x2C1B3A)|0,round:1,front:0,core:lv.CORE,
-    credits:lv.START+2*assets.CACHE,uid:1,oid:1,wid:1,corp:[],ops:[],wpns:[],walls:[],dev:[],dinv:[],dshop:[],did:1,clay:null,fwLeft:0,freeRR:assets.RELAY,turrets:(opt.turretSites&&opt.turretSites.length?opt.turretSites:TURRET_SITES).slice(0,Math.min(4,assets.TURRET)),
+    credits:lv.START+2*assets.CACHE,uid:1,oid:1,wid:1,corp:[],ops:[],wpns:[],walls:[],dev:[],dinv:[],dshop:[],did:1,clay:null,fwLeft:0,freeRR:assets.RELAY,turrets:[],
     shop:[],hist:[],result:null,phase:"recruit",recruits:[],auction:null,doctrine:"STANDARD",waves:[],raidNo:opt.raidNo||1,lanes:Math.max(1,Math.min(3,Math.floor(+opt.lanes)||1)),lf:[]};
-  s.lf=Array(s.lanes).fill(0);
+  s.lf=Array(s.lanes).fill(0);s.gspec={seed,np:s.lanes,names:[],sites:[],...(opt.gspec||{})};s.gspec.np=s.lanes;s.gspec.seed=s.gspec.seed||seed;{const g=GR(s);s.turrets=[...(opt.turretSites||[]),...g.turretCells].filter((c,i,a)=>a.indexOf(c)===i).slice(0,Math.min(4,assets.TURRET))}
   s.hpPct=FIGHTS[fight].hp||100;s.doctrine=DOCTRINES[opt.doctrine]?opt.doctrine:DOK[Math.floor(rnd(s)*DOK.length)];
   const base=FIGHTS[fight].waves;const waves=[];for(let r=0;r<lv.ROUNDS;r++){const ks=(doctrineWave(base[Math.min(r,base.length-1)],s.doctrine)+(r+1>=(s.doctrine==="FLANKING"?lv.flankFromDoc:((opt.raidNo||1)===1?lv.flankFrom1:lv.flankFrom))?"F".repeat(s.doctrine==="FLANKING"?lv.flankNDoc:lv.flankN):"")).split("");const pl=lanePlan(seed,r+1,s.lanes,ks);waves.push(ks.map((k,i)=>({k,cut:false,lane:pl[i]})))}s.waves=waves;s.flankFrom=s.doctrine==="FLANKING"?lv.flankFromDoc:(opt.raidNo||1)===1?lv.flankFrom1:lv.flankFrom;
   for(let i=0;i<assets.SPAWNER;i++){let b=-1,bn=0;waves.forEach((w,r)=>{const n=w.filter(x=>!x.cut).length;if(n>0&&n>=bn){bn=n;b=r}});if(b<0)break;const w=waves[b];const rank={H:5,R:4,M:4,B:3,S:3,W:3,T:2,D:1,E:1,F:0};let jb=-1;for(let j=0;j<w.length;j++)if(!w[j].cut&&(jb<0||rank[w[j].k]>rank[w[jb].k]))jb=j;if(jb>=0)w[jb].cut=true}
@@ -1231,25 +1297,16 @@ function rollWShop(s){const p=wpool(s);s.shop=[];for(let i=0;i<s.lv.SHOP;i++)s.s
 function rollDShop(s){s.dshop=[];for(let i=0;i<s.lv.shopDevices;i++)s.dshop.push(pick(s,DEVK))}
 function rollShop(s){rollWShop(s);rollDShop(s)}
 /* devices: one per node, on nodes past the no-go zone; a placed one keeps its hp when moved or picked up */
-const devAtN=(s,n,l)=>s.dev.find(d=>d.node===n&&d.lane===l&&d.hp>0)||null;
-const devAt=(s,sp)=>devAtN(s,nodeOf(sp),laneOf(sp));
-const dkey=d=>spotId(d.node,d.lane);
-function whyDev(s,id,n){const d=s.dinv.find(x=>x.id===id)||s.dev.find(x=>x.id===id);if(!d)return"No such device.";if(s.result||s.phase!=="plan")return"The round is not in the planning phase.";
-  if(!validSpot(s,n))return`Node ${n} does not exist (devices go on nodes 1-${L-1}${s.lanes>1?`; on a lane stretch write node.lane, e.g. 5.2`:""}).`;if(nodeOf(n)<wallMin(s,n,d.k))return`Node ${n} is ${nodeOf(n)<=frontOfLane(s,laneOf(n))?"on ground already lost":"in the no-go zone"}: ${d.k==="BARRICADE"?"a BARRICADE":"devices"} go on node ${wallMin(s,n,d.k)} or later.`;
-  const o=devAt(s,n);if(o&&o.id!==d.id)return`Node ${n} already holds a ${DEV[o.k].n}.`;if(o&&o.id===d.id)return`The ${DEV[d.k].n} is already on node ${n}.`;return null}
-function placeDev(s,id,n){if(whyDev(s,id,n))return false;let d=s.dinv.find(x=>x.id===id);if(d){s.dinv=s.dinv.filter(x=>x!==d);s.dev.push({id:d.id,k:d.k,src:d.src,node:nodeOf(n),lane:laneOf(n),hp:d.hp!=null?d.hp:devHp0(s.lv,d.k)})}else{d=s.dev.find(x=>x.id===id);d.node=nodeOf(n);d.lane=laneOf(n)}return true}
 function pickDev(s,id){const d=s.dev.find(x=>x.id===id);if(!d||s.result||s.phase!=="plan")return false;s.dev=s.dev.filter(x=>x!==d);s.dinv.push({id:d.id,k:d.k,src:d.src,hp:d.hp});return true}
 function canBuyDev(s,i){const k=s.dshop[i];return !!k&&!s.result&&s.phase==="plan"&&s.credits>=devCost(s.lv,k)}
 function buyDev(s,i){if(!canBuyDev(s,i))return false;const k=s.dshop[i];s.credits-=devCost(s.lv,k);s.dshop[i]=null;addDev(s,k,"bought");return true}
 /* DUG IN: steps this round = last round's steps + 1 if the operator is still on the spot it ended the last round on (no change of spot since); a LINK (ENTRENCH) adds one */
 const dugBase=(s,o)=>o.spot!==null&&o.at===o.spot?Math.min(s.lv.dugMax,(o.dug||0)+1):0;
-function linksOf(s,F){F=(F||fielded(s)).filter(o=>o.spot!==null).sort((a,b)=>nodeOf(a.spot)-nodeOf(b.spot)||a.spot-b.spot||a.id-b.id);const out=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){if(nodeOf(F[j].spot)-nodeOf(F[i].spot)>s.lv.linkReach)break;if(!sameLane(laneOf(F[i].spot),laneOf(F[j].spot)))continue;out.push({a:F[i],b:F[j],fx:linkFx(F[i].cls,F[j].cls)})}return out}
 const fielded=s=>s.ops.filter(o=>o.spot!==null);
 const benched=s=>s.ops.filter(o=>o.spot===null);
 const armory=s=>s.wpns.filter(w=>w.hold===null);
 const heldW=(s,o)=>s.wpns.filter(w=>w.hold===o.id).sort((a,b)=>a.id-b.id);
 const slots=(s,o)=>1+(o.xslot||0)+(o.lv>=s.lv.slot2Lv?1:0)+(hasT(s,o,"TWOGUN")?1:0)+(o.tal.includes("HOLSTER")?1:0);
-const turretAt=(s,n)=>s.turrets.includes(nodeOf(n));
 const mergeN=s=>s.kit.armorer?2:3;
 const costOf=(s,k)=>Math.max(1,WPN[k].cost+s.lv.WCOST);
 const sellValue=(s,w)=>costOf(s,w.k)*Math.pow(mergeN(s),w.st-1);
@@ -1275,30 +1332,66 @@ function equip(s,wid,oid){if(!canEquip(s,wid,oid))return false;const w=s.wpns.fi
 function unequip(s,wid){const w=s.wpns.find(x=>x.id===wid);if(!w||w.hold===null||s.result)return false;w.hold=null;normalize(s);return true}
 /* where an operator may stand: ahead of the no-go zone; GHOST inside it; PHANTOM even on the front node */
 const phantom=(s,o)=>hasT(s,o,"GHOST")&&heldW(s,o).slice(0,slots(s,o)).some(w=>synOf(s,o,w.k).some(y=>y.id==="PHANTOM"));
-function gapOf(s,o){if(o&&phantom(s,o))return -1;if(o&&hasT(s,o,"GHOST"))return 0;return s.lv.GAP}
-/* LAST STAND (fix pass 3): when no free spot past front + gap is left for an operator, its no-go gap shrinks to 0 (any free spot past the front; at the very end of the track the last node), so a round always has a legal spot. Barricades and the claymore follow the same waiver (wallMin). */
-/* the entrance camp is closed: nobody (GHOST and PHANTOM included) stands within campGap nodes of a lane entrance */
-const campMin=s=>s.lv.campGap+1;
-function strictFree(s,o,g){for(const sp of allSpots(s)){if(turretAt(s,sp))continue;const l=laneOf(sp);if(nodeOf(sp)>=Math.max(frontOfLane(s,l)+g+1,campMin(s))&&!s.ops.some(x=>x!==o&&x.spot===sp))return true}return false}
-function minNode(s,o,l){const fr=frontOfLane(s,l);const g=gapOf(s,o);const m=Math.max(fr+g+1,campMin(s));if(g<=0)return m;if(strictFree(s,o,g))return m;return Math.min(Math.max(fr+1,campMin(s)),L-1)}
-function lsMin(s,o){let m=minNode(s,o,0);if(s.lanes>1)for(let l=1;l<=s.lanes;l++)m=Math.min(m,minNode(s,o,l));return m}
-function wallMin(s,sp,dk){const gp=dk==="BARRICADE"?s.lv.barGap:s.lv.GAP;const w=fr=>{const m=fr+gp+1;return m<=L-1?m:Math.min(fr+1,L-1)};if(sp!=null)return w(frontOfLane(s,laneOf(sp)));return Math.min(w(s.front),...s.lf.map(w))}
-function lastStand(s){if(s.result)return false;if(wallMin(s)<Math.min(s.front,...s.lf)+s.lv.GAP+1)return true;return s.ops.some(o=>gapOf(s,o)>0&&!strictFree(s,o,gapOf(s,o)))}
-function spotFree(s,n,o){return validSpot(s,n)&&!turretAt(s,n)&&nodeOf(n)>=minNode(s,o,laneOf(n))}
-/* why a placement is refused (null = legal). A benched operator dropped on an occupied spot is refused, never swapped: the occupant would be silently benched (seed-7 bug). A placed operator dropped on an occupied spot swaps places. */
-function whyPlace(s,id,n){const o=s.ops.find(x=>x.id===id);if(!o)return"No such operator.";if(s.result||s.phase!=="plan")return"The round is not in the planning phase.";
-  if(!validSpot(s,n))return`Spot ${n} does not exist (spots 1-${L-1}${s.lanes>1?`; before node ${s.lv.laneJoin} write node.lane, e.g. 5.2, lanes 1-${s.lanes}`:""}).`;if(turretAt(s,n))return`Spot ${n} holds a turret.`;
-  if(!spotFree(s,n,o))return`Spot ${n} is ${nodeOf(n)<=frontOfLane(s,laneOf(n))?"on ground already lost":nodeOf(n)<=s.lv.campGap?"in the closed entrance camp (the first "+s.lv.campGap+" nodes)":"in the no-go zone"} (${o.cs} needs a spot past ${minNode(s,o,laneOf(n))-1}).`;
-  const other=s.ops.find(x=>x.spot===n&&x!==o);if(other&&o.spot===null)return`Spot ${n} is held by ${other.cs}: bench ${other.cs} first, or move ${o.cs} from a spot (that swaps them).`;
-  if(other&&!spotFree(s,o.spot,other))return`${other.cs} cannot stand on spot ${o.spot} (the swap is refused).`;return null}
-function canPlace(s,id,n){return whyPlace(s,id,n)===null}
-function place(s,id,n){if(!canPlace(s,id,n))return false;const o=s.ops.find(x=>x.id===id);const other=s.ops.find(x=>x.spot===n&&x!==o);if(other){other.spot=o.spot;if(o.spot!==null)other.last=o.spot}o.spot=n;o.last=n;return true}
+/* ---- v17: cells, placement, devices (replaces the lane / node spot code) ---- */
+const validSpot=(s,c)=>Number.isInteger(c)&&c>=0&&c<GR(s).cells.length;
+const ROADDEV=new Set(["BARRICADE","MINE","TAR","SHOCK"]);/* these go on a road cell; DECOY, BEACON and SENTRY stand beside the road like an operative */
+const cellTx=(s,c)=>cname(c,GR(s).W);
+/* why a NON-road cell is closed to an operative or a beside-the-road device (null = open) */
+function whyCell(s,o,c,exDev){const g=GR(s);const cl=g.cells[c];if(!cl)return`Cell ${c} does not exist.`;const nm=cname(c,g.W);
+  if(cl.road)return`${nm} is a road cell: operatives and beside-the-road devices stand next to the road, not on it.`;
+  if(!g.spotCells.includes(c))return`${nm} is more than ${s.lv.spotBeside} cells from every road (nothing to cover from there).`;
+  if(s.turrets.includes(c))return`${nm} holds a turret.`;
+  if(g.paths.some(pp=>g.cheb(c,pp.cells[0])<=s.lv.campGap))return`${nm} is in the closed entrance camp (within ${s.lv.campGap} cells of a corp entry; nobody, GHOST included).`;
+  if(!(o&&hasT(s,o,"GHOST"))){const lostNear=g.cells.some(r=>r.road&&!r.hq&&r.entry<0&&cellLost(s,g,r.id)&&g.cheb(c,r.id)<=s.lv.noGoCells);if(lostNear)return`${nm} is in the no-go zone (within ${s.lv.noGoCells} cell of road the corp already holds; GHOST may stand there).`}
+  if(s.dev.some(d=>d.cell===c&&d.hp>0&&!ROADDEV.has(d.k)&&(!exDev||d.id!==exDev)))return`${nm} holds a device.`;
+  return null}
+const spotFree=(s,c,o)=>validSpot(s,c)&&whyCell(s,o,c)===null;
+const allSpots=s=>GR(s).spotCells.slice();/* the cells an operative may ever stand on (before the no-go zone) */
+const allCells=s=>GR(s).cells.map(c=>c.id);
+const roadCells=s=>GR(s).roadAll.slice();
+const devAtC=(s,c)=>s.dev.find(d=>d.cell===c&&d.hp>0)||null;
+const devAt=devAtC;
+const dkey=d=>d.cell;
+function whyDev(s,id,c){const d=s.dinv.find(x=>x.id===id)||s.dev.find(x=>x.id===id);if(!d)return"No such device.";if(s.result||s.phase!=="plan")return"The round is not in the planning phase.";
+  const g=GR(s);if(!validSpot(s,c))return`Cell ${c} does not exist (columns A-${String.fromCharCode(64+g.W)}, rows 1-${g.H}: write A1 or its number).`;const cl=g.cells[c],nm=cname(c,g.W);
+  if(ROADDEV.has(d.k)){if(!cl.road||cl.hq)return`${nm} is not a road cell: a ${DEV[d.k].n} goes on a road cell.`;
+    const gp=d.k==="BARRICADE"?s.lv.barGap:s.lv.GAP;if(cl.entry>=0)return`${nm} is a corp entry cell.`;if(cl.paths.some(p=>cl.idx[p]<=s.lf[p]+gp))return`${nm} is ${cellLost(s,g,c)?"on ground already lost":"in the no-go zone"}: ${d.k==="BARRICADE"?"a BARRICADE":"devices"} go on road cells more than ${gp} cell${gp===1?"":"s"} past the front.`}
+  else{if(cl.road)return`${nm} is a road cell: a ${DEV[d.k].n} stands BESIDE the road.`;const w=whyCell(s,null,c,d.id);if(w)return w;if(s.ops.some(x=>x.spot===c))return`${nm} holds an operator.`}
+  const o=devAtC(s,c);if(o&&o.id!==d.id)return`${nm} already holds a ${DEV[o.k].n}.`;if(o&&o.id===d.id)return`The ${DEV[d.k].n} is already on ${nm}.`;return null}
+function placeDev(s,id,c){if(whyDev(s,id,c))return false;let d=s.dinv.find(x=>x.id===id);if(d){s.dinv=s.dinv.filter(x=>x!==d);s.dev.push({id:d.id,k:d.k,src:d.src,cell:c,hp:d.hp!=null?d.hp:devHp0(s.lv,d.k)})}else{d=s.dev.find(x=>x.id===id);d.cell=c}return true}
+function linksOf(s,F){F=(F||fielded(s)).filter(o=>o.spot!==null).sort((a,b)=>a.spot-b.spot||a.id-b.id);const g=GR(s);const out=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){if(g.cheb(F[i].spot,F[j].spot)>s.lv.linkReach)continue;out.push({a:F[i],b:F[j],fx:linkFx(F[i].cls,F[j].cls)})}return out}
+/* the road cell a BUILD weapon's barricade goes on: the road cell within wallReach of its operator that the most paths cross (a crossing blocks both), not yet lost; ties: nearest the entrance, then cell id */
+function wallCellFor(s,g,c){let best=null;for(const r of g.cells){if(!r.road||r.hq||r.entry>=0)continue;if(g.cheb(c,r.id)>s.lv.wallReach)continue;if(cellLost(s,g,r.id))continue;
+    const key=[-r.paths.length,Math.min(...r.paths.map(p=>r.idx[p])),r.id];if(!best||key[0]<best.key[0]||(key[0]===best.key[0]&&(key[1]<best.key[1]||(key[1]===best.key[1]&&key[2]<best.key[2]))))best={id:r.id,key}}return best?best.id:null}
+const turretAt=(s,c)=>s.turrets.includes(c);
+const lastStand=s=>false;/* the v9 LAST STAND waiver is gone: a cell is free or it is not */
+function whyPlace(s,id,c){const o=s.ops.find(x=>x.id===id);if(!o)return"No such operator.";if(s.result||s.phase!=="plan")return"The round is not in the planning phase.";const g=GR(s);
+  if(!validSpot(s,c))return`Cell ${c} does not exist (columns A-${String.fromCharCode(64+g.W)}, rows 1-${g.H}: write A1 or its number).`;
+  const w=whyCell(s,o,c);if(w)return w;
+  const other=s.ops.find(x=>x.spot===c&&x!==o);if(other&&o.spot===null)return`Cell ${cname(c,g.W)} is held by ${other.cs}: bench ${other.cs} first, or move ${o.cs} from a cell (that swaps them).`;
+  if(other&&!spotFree(s,o.spot,other))return`${other.cs} cannot stand on ${cname(o.spot,g.W)} (the swap is refused).`;return null}
+function canPlace(s,id,c){return whyPlace(s,id,c)===null}
+function place(s,id,c){if(!canPlace(s,id,c))return false;const o=s.ops.find(x=>x.id===id);const other=s.ops.find(x=>x.spot===c&&x!==o);if(other){other.spot=o.spot;if(o.spot!==null)other.last=o.spot}o.spot=c;o.last=c;return true}
 function unplace(s,id){const o=s.ops.find(x=>x.id===id);if(!o||o.spot===null)return false;o.last=o.spot;o.spot=null;return true}
 function normalize(s){for(const o of s.ops)if(o.spot!==null&&!spotFree(s,o.spot,o)){o.last=o.spot;o.spot=null}for(const o of s.ops){const h=heldW(s,o);for(let i=slots(s,o);i<h.length;i++)h[i].hold=null}}
-function canWall(s,n){return !s.result&&s.phase==="plan"&&spotOk(n)&&n>=wallMin(s)&&(s.walls.some(w=>w.node===n)||s.fwLeft>0)}
-function toggleWall(s,n){if(!canWall(s,n))return false;const w=s.walls.find(x=>x.node===n);if(w){s.walls=s.walls.filter(x=>x!==w);s.fwLeft++}else{s.walls.push({node:n});s.fwLeft--}return true}
-function canClay(s,n){return !s.result&&s.phase==="plan"&&!!s.kit.claymore&&spotOk(n)&&n>=wallMin(s)}
-function setClay(s,n){if(!canClay(s,n))return false;s.clay=s.clay===n?null:n;return true}
+const canWall=(s,n)=>false;const toggleWall=(s,n)=>false;/* the free walls of v8 are gone (devices replaced them) */
+function canClay(s,c){if(s.result||s.phase!=="plan"||!s.kit.claymore||!validSpot(s,c))return false;const g=GR(s),cl=g.cells[c];return cl.road&&!cl.hq&&cl.entry<0&&!cellLost(s,g,c)}
+function setClay(s,c){if(!canClay(s,c))return false;s.clay=s.clay===c?null:c;return true}
+const wallMin=s=>0;const lsMin=s=>0;
+/** v17: the corp units that walk each path in a round, in order, with the tick each enters: [{path, name, col, units:[{k,hp,armor,spd,reach,rule,enter,cut}]}], plus survivors waiting at each path's front (current round only) */
+function incoming(s,round){const g=GR(s),lv=s.lv;const wv=s.waves[round-1]||[];const out=g.paths.map(pp=>({path:pp.id,name:pp.name,col:pp.col,units:[],front:s.lf[pp.id],surv:[]}));let i=0;
+  if(round===s.round){for(const u of s.corp)if(!UNITS[u.k].flank){out[Math.min(g.np,u.lane||1)-1].surv.push({k:u.k,hp:u.hp});i++}}
+  for(const x of wv){const p=Math.min(g.np,x.lane||1)-1,U=UNITS[x.k];const enter=U.flank?lv.flankTick:(x.cut?0:1+Math.floor((i++)/Math.max(1,lv.ENTRY)));
+    const reach=U.rng?(U.rng==="snipe"?lv.snipeReach:U.rng==="mortar"?lv.mortarReach:U.rng==="emp"?lv.empReach:lv.flankReach):0;
+    out[p].units.push({k:x.k,hp:unitHp(s,x.k),armor:U.armor||0,spd:U.spd,reach,enter,cut:!!x.cut,flank:!!U.flank})}
+  return out}
+function reachOfOp(s,o){const c=opCalc(s,o);let r=0;for(const x of c.list)if(x.shots||x.jam)r=Math.max(r,x.rng);return r}
+/** "reach 2: covers 5 road cells on Neon Avenue, 3 on Mercer St (2 crossings)" for a cell and a reach */
+function coverTx(s,cell,r){const g=GR(s);const cv=coverOf(g,cell,r);return`reach ${r}: covers `+g.paths.map((pp,i)=>`${cv.byPath[i]} road cell${cv.byPath[i]===1?"":"s"} on ${pp.name}`).join(", ")+(cv.inter?`, ${cv.inter} crossing${cv.inter===1?"":"s"}`:"")+(cv.choke?`, ${cv.choke} chokepoint${cv.choke===1?"":"s"}`:"")}
+/** a text picture of the raid grid for the API: the grid, the paths cell by cell, crossings, chokepoints, sites, turrets, crew, devices */
+function gridText(s){const g=GR(s);const rows=[];const opAt={};s.ops.forEach((o,i)=>{if(o.spot!==null)opAt[o.spot]=i+1});
+  for(let y=0;y<g.H;y++){let r="";for(let x=0;x<g.W;x++){const c=g.cells[y*g.W+x];const d=devAtC(s,c.id);let t=c.hq?"HQ":c.entry>=0?"E"+PATH_LET[c.entry]:c.road?(c.paths.length>1?"X":PATH_LET[c.paths[0]].toLowerCase()):opAt[c.id]?"<"+opAt[c.id]+">":s.turrets.includes(c.id)?"TU":(d?"("+DEV[d.k].ab[0]+")":".");if(c.road&&!c.hq&&c.entry<0&&g.choke.includes(c.id))t+="*";if(c.road&&d)t+=DEV[d.k].ab[0].toLowerCase();r+=t.padEnd(4)}rows.push(r.trimEnd())}
+  return`GRID ${g.W}x${g.H} (columns A-${String.fromCharCode(64+g.W)}, rows 1-${g.H}; cell id = row*${g.W}+column, e.g. ${cname(g.W+2,g.W)}=${g.W+2}). Legend: E<path> = corp entry, a/b/c = a road of that path alone, X = a crossing (two or more paths share the cell), * = chokepoint, HQ = our Safehouse, <n> = crew member n, TU = turret, (B) = a beside-the-road device, a trailing letter on a road cell = a device there.\n`+rows.join("\n")+"\n"+g.paths.map(pp=>`${pp.name} [${PATH_LET[pp.id]}]: `+pp.cells.map(c=>cname(c,g.W)).join(">")).join("\n")+`\nCrossings: ${g.inter.map(c=>cname(c,g.W)).join(", ")||"none"}. Chokepoints: ${g.choke.map(c=>cname(c,g.W)).join(", ")||"none"}. Sites: ${g.sites.map(q=>`${q.id} on ${cname(q.cell,g.W)} (${g.paths[q.path].name}${q.claimed?", claimed":", corp"})`).join("; ")||"none"}. Turrets: ${s.turrets.map(c=>cname(c,g.W)).join(", ")||"none"}. Distance is Chebyshev (a reach of r covers the square of side 2r+1 around a cell): an operative hits ANY corp unit within its reach, on any path.`}
 function pickTalent(s,oid,i){const o=s.ops.find(x=>x.id===oid);if(!o||!o.offers.length||s.result)return false;const e=o.offers[0][i];if(!e)return false;applyTal(o,e);o.offers.shift();/* v9b: an offer rolled BEFORE this pick may still hold a talent the operator now owns (a duplicate): swap it for the first one not owned or already on that offer */for(const off of o.offers)off.forEach((x,j)=>{if(!STACK.has(x.k)&&o.tal.includes(x.k)){const r=TLK.find(k=>k!=="CROSS"&&(STACK.has(k)||!o.tal.includes(k))&&!off.some(y=>y.k===k));if(r)off[j]={k:r}}});normalize(s);return true}
 const pending=s=>s.ops.filter(o=>o.offers.length);
 function canStart(s){return !s.result&&s.phase==="plan"&&!pending(s).length}
@@ -1309,22 +1402,22 @@ function keptOf(s,o){const h=heldW(s,o).filter(w=>!w.own).sort((a,b)=>b.st-a.st|
 const stars=n=>n>1?"★"+n:"";
 /* one operator's computed numbers: one entry per weapon it holds (or its sidearm) */
 function opCalc(s,o,F,T){F=F||fielded(s);T=T||teamOf(s,F);let rb=(hasT(s,o,"STEADY")?1:0)+tc(o,"REACH");const why=[];if(hasT(s,o,"STEADY"))why.push("STEADY");if(tc(o,"REACH"))why.push("LONG ARM");
-  if(o.spot!==null)for(const p of F)if(p!==o&&p.spot!==null&&Math.abs(nodeOf(p.spot)-nodeOf(o.spot))===1&&sameLane(laneOf(p.spot),laneOf(o.spot))&&hasT(s,p,"SPOTTER")){rb++;why.push("SPOTTER "+p.cs)}
+  if(o.spot!==null)for(const p of F)if(p!==o&&p.spot!==null&&GR(s).cheb(p.spot,o.spot)===1&&hasT(s,p,"SPOTTER")){rb++;why.push("SPOTTER "+p.cs)}
   if(T.uplink){rb++;why.push("UPLINK")}
-  if(o.spot!==null&&s.lv.beaconRng&&s.dev.some(d=>d.k==="BEACON"&&d.hp>0&&Math.abs(d.node-nodeOf(o.spot))<=s.lv.beaconReach&&sameLane(d.lane,laneOf(o.spot)))){rb+=s.lv.beaconRng;why.push("BEACON")}
+  if(o.spot!==null&&s.lv.beaconRng&&s.dev.some(d=>d.k==="BEACON"&&d.hp>0&&GR(s).cheb(d.cell,o.spot)<=s.lv.beaconReach)){rb+=s.lv.beaconRng;why.push("BEACON")}
   const LK={reach:0,first:0,focus:0,armor:0,dug:0,wind:0,names:[]};
   if(o.spot!==null&&s.lv.linkReach!==undefined)for(const l of linksOf(s,F))if(l.a===o||l.b===o){LK[l.fx.k]++;LK.names.push(`${l.fx.id} with ${(l.a===o?l.b:l.a).cs}`)}
   if(LK.reach){rb+=LK.reach;why.push("SHARED REACH")}
-  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const bc=(s.lv.barArmor||0)>0&&o.spot!==null&&s.dev.some(d=>d.k==="BARRICADE"&&d.hp>0&&nodeOf(o.spot)>d.node&&nodeOf(o.spot)-d.node<=s.lv.barArmorReach&&sameLane(d.lane,laneOf(o.spot)))?s.lv.barArmor:0;if(bc)why.push("BARRICADE COVER");const armor=dug*(s.lv.dugArmor||0)+LK.armor+bc;const X={dug,LK};
+  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const bc=(s.lv.barArmor||0)>0&&o.spot!==null&&s.dev.some(d=>d.k==="BARRICADE"&&d.hp>0&&GR(s).cheb(d.cell,o.spot)<=s.lv.barArmorReach)?s.lv.barArmor:0;if(bc)why.push("BARRICADE COVER");const armor=dug*(s.lv.dugArmor||0)+LK.armor+bc;const X={dug,LK};
   const ws=heldW(s,o).slice(0,slots(s,o));return{rb,why,dug,armor,LK,list:ws.length?ws.map(w=>wCalc(s,o,w,rb,T,X)):[wCalc(s,o,null,rb,T,X)]}}
 function wCalc(s,o,w,rb,T,X){X=X||{};const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};const tags=d.tags;const sy=w?synOf(s,o,w.k).map(y=>y.id):[];const has=id=>sy.includes(id);
   const st=(w?w.st:1)+tc(o,"STAR")+((w&&hasT(s,o,"MASTER")&&heldW(s,o).slice(0,slots(s,o)).length<=1)?s.lv.masterStars:0);const demo=hasT(s,o,"DEMO");
   const nm=w?d.n+stars(w.st):"sidearm";const label=`${o.cs} + ${nm}`+(sy.length?` (${sy.join(", ")})`:tags.length?` (${tags.join(" ")})`:"");
-  const r={k:w?w.k:null,wid:w?w.id:null,nm,tags,syn:sy,label,opId:o.id,cs:o.cs,node:o.spot===null?null:nodeOf(o.spot),st,lane:o.spot===null?0:laneOf(o.spot),
+  const r={k:w?w.k:null,wid:w?w.id:null,nm,tags,syn:sy,label,opId:o.id,cs:o.cs,cell:o.spot===null?null:o.spot,st,
     cool:hasT(s,o,"COOLHAND"),pointman:hasT(s,o,"POINTMAN"),brawler:hasT(s,o,"BRAWLER"),scav:hasT(s,o,"SCAVENGER"),wiredHits:hasT(s,o,"WIRED")&&!d.jam,
     t1extra:(hasT(s,o,"OVERCLOCK")?1:0)+tc(o,"QUICK"),hose:has("BULLET HOSE"),tank:tc(o,"TANK")>0,skeet:tc(o,"SKEET")>0,exec:tc(o,"EXEC")>0,head:tc(o,"HEAD")>0,pierce:tc(o,"PIERCE")>0,
     blackout:T.blackout,silentX:tags.includes("SILENT")?(has("PHANTOM")?3:2):1,heavy:tags.includes("HEAVY"),chain:has("DEADEYE"),knock:has("KNOCKBACK"),breacher:has("BREACHER"),bounty:has("BOUNTY"),scope:tc(o,"SCOPE")>0,override:tc(o,"OVERRIDE")>0,combo:tc(o,"COMBO")>0,reson:tc(o,"RESON")>0,vsJam:!!d.vsJam,slick:d.slick||0,scrap:has("SCRAPPER")};
-  if(d.shots){const vol=(!s.noSyn&&!s.noTraits&&tags.includes("AUTO"))?(has("VOLLEY")?1:0)+(o.spot===null?0:s.ops.filter(p=>p!==o&&p.spot!==null&&Math.abs(nodeOf(p.spot)-nodeOf(o.spot))===1&&sameLane(laneOf(p.spot),laneOf(o.spot))&&hasT(s,p,"SPOTTER")&&heldW(s,p).slice(0,slots(s,p)).some(x=>WPN[x.k].tags.includes("AUTO"))).length):0;r.shots=(d.shots+tc(o,"SHOT")+vol*s.lv.volleyShots)*(has("AKIMBO")?2:1);r.dmg=d.dmg*st+tc(o,"DMG")+(has("AKIMBO")&&tags.includes("AUTO")&&!s.noSyn&&!s.noTraits?s.lv.akimboDmg:0);r.rng=d.rng+rb+(has("MORTAR")?2:0)+((d.s3&&d.s3.id==="reach2"&&st>=3)?2:0);r.ap=!!d.ap||o.tal.includes("AP");r.big=!!d.big;r.bandP=r.rng<=s.lv.shortMax?s.lv.shortDmgPct:r.rng>=s.lv.longMin?-s.lv.longDmgPct:0;
+  if(d.shots){const vol=(!s.noSyn&&!s.noTraits&&tags.includes("AUTO"))?(has("VOLLEY")?1:0)+(o.spot===null?0:s.ops.filter(p=>p!==o&&p.spot!==null&&GR(s).cheb(p.spot,o.spot)===1&&hasT(s,p,"SPOTTER")&&heldW(s,p).slice(0,slots(s,p)).some(x=>WPN[x.k].tags.includes("AUTO"))).length):0;r.shots=(d.shots+tc(o,"SHOT")+vol*s.lv.volleyShots)*(has("AKIMBO")?2:1);r.dmg=d.dmg*st+tc(o,"DMG")+(has("AKIMBO")&&tags.includes("AUTO")&&!s.noSyn&&!s.noTraits?s.lv.akimboDmg:0);r.rng=d.rng+rb+(has("MORTAR")?2:0)+((d.s3&&d.s3.id==="reach2"&&st>=3)?2:0);r.ap=!!d.ap||o.tal.includes("AP");r.big=!!d.big;r.bandP=r.rng<=s.lv.shortMax?s.lv.shortDmgPct:r.rng>=s.lv.longMin?-s.lv.longDmgPct:0;
     if(d.splash){r.splash=true;r.sMul=has("DEMOLITION")?2:1;r.sAdd=demo?1:0;r.behind=has("DEMOLITION")||has("MORTAR");r.ahead=has("MORTAR")}}
   if(d.jam){r.jam=d.jam*st+(hasT(s,o,"WIRED")?1:0)+tc(o,"SIGNAL");r.rng=d.rng+rb+tc(o,"SIGNAL")+((d.s3&&d.s3.id==="reach2"&&st>=3)?2:0)}
   if(d.wall){r.wall=(d.wall*st+(demo?3:0))*(has("KILL BOX")?2:1);r.spikes=Math.max(has("KILL BOX")?2:0,d.spikes?d.spikes*st:0);if(d.blast){r.blast=(d.blast*st+(demo?1:0))*(has("DEMOLITION")?2:1);r.deep=has("DEMOLITION")}}
@@ -1344,38 +1437,37 @@ const imaxOf=s=>s.lv.interestMax+(s.ops.some(o=>o.tal.includes("BANK"))?s.lv.ban
 /* the pure build a crew most resembles (class, starter and kept weapons, traits, talents), for the build-aware doctrine pick; ties go to the first in the table */
 const buildOf=ops=>{let best=null,bv=0;for(const b of RBUILDS){let v=0;for(const o of ops){if(o.cls===b.cls)v+=1;for(const k of [...(o.starters||[]),...(o.keep||[]).map(e=>e.k)])if(b.wpn.includes(k))v+=2;for(const t of o.traits)if(b.tr.includes(t))v+=2;for(const t of o.tal)if(b.tal.includes(t))v+=2}if(v>bv){bv=v;best=b}}return best};
 const interestOf=s=>s.lv.interestPer>0?Math.min(imaxOf(s),Math.floor(Math.max(0,s.credits)/s.lv.interestPer)):0;
-function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv;
+function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv;const g=GR(s);
   s.moveNote=[];
-  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[],devs:[],dlog:[],sup:[],snipes:[],links:[],dug:[]};
-  const JOIN=lv.laneJoin;const wk=(nx,u)=>nx>=JOIN||s.lanes<2?nx:spotId(nx,u.lane);const ulane=u=>u.pos>=JOIN||s.lanes<2?0:u.lane;
-  const covU=(a,u)=>!a.lane||u.pos>=JOIN||u.lane===a.lane;const adj=(x,y)=>x.pos>=JOIN||y.pos>=JOIN||x.lane===y.lane;
-  const DV=s.dev;const dh={};const dstat={};for(const d of DV)dstat[d.id]={id:d.id,k:d.k,node:d.node,hp0:d.hp,hp:d.hp,fx:[]};const dfx=(d,t)=>{if(dstat[d.id])dstat[d.id].fx.push(t)};
-  const beacOn=a=>a.node!=null&&DV.some(d=>d.k==="BEACON"&&d.hp>0&&Math.abs(d.node-a.node)<=lv.beaconReach&&sameLane(d.lane,a.lane));
-  for(const x of s.waves[s.round-1]||[])if(!x.cut){const ln=Math.min(s.lanes,x.lane||1);s.corp.push({id:s.uid++,k:x.k,hp:unitHp(s,x.k),pos:UNITS[x.k].flank?lv.flankSpawn:s.lf[ln-1],lane:ln,fresh:true})}
+  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[],devs:[],dlog:[],sup:[],snipes:[],links:[],dug:[],paths:[],noWall:[]};
+  const ulane=u=>(u.lane||1)-1;const uc=u=>ucell(g,u);const ld=(x,y)=>remOf(g,x)-remOf(g,y)||x.id-y.id;const inR=(a,u)=>g.cheb(a.cell,uc(u))<=a.rng;
+  const DV=s.dev;const dh={};const dstat={};for(const d of DV)dstat[d.id]={id:d.id,k:d.k,cell:d.cell,hp0:d.hp,hp:d.hp,fx:[]};const dfx=(d,t)=>{if(dstat[d.id])dstat[d.id].fx.push(t)};
+  const beacOn=a=>a.cell!=null&&DV.some(d=>d.k==="BEACON"&&d.hp>0&&g.cheb(d.cell,a.cell)<=lv.beaconReach);
+  for(const x of s.waves[s.round-1]||[])if(!x.cut){const ln=Math.min(s.lanes,x.lane||1);s.corp.push({id:s.uid++,k:x.k,hp:unitHp(s,x.k),pos:UNITS[x.k].flank?Math.max(1,g.paths[ln-1].n-lv.flankBack):s.lf[ln-1],lane:ln,fresh:true})}
   const U=s.corp;for(const u of U){u.lane=u.lane||1;u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.kb=0;u.kbBy=null;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false;u.hurt=false;u.on=false;u.slow=0;u.tt=0;u.wr=0}
   {let i=0;U.sort((a,b)=>(a.fresh?1:0)-(b.fresh?1:0)||a.id-b.id).forEach(u=>{if(UNITS[u.k].flank)u.enter=lv.flankTick;else u.enter=1+Math.floor((i++)/Math.max(1,lv.ENTRY))})}
-  const F=fielded(s).sort((a,b)=>a.spot-b.spot);const T=teamOf(s,F);const front0=s.front;const tink=d=>F.some(o=>hasT(s,o,"TINKER")&&Math.abs(nodeOf(o.spot)-d.node)<=lv.tinkReach&&sameLane(laneOf(o.spot),d.lane));
+  const F=fielded(s).sort((a,b)=>a.spot-b.spot);const T=teamOf(s,F);const front0=s.lf.slice();const tink=d=>F.some(o=>hasT(s,o,"TINKER")&&g.cheb(o.spot,d.cell)<=lv.tinkReach);
   const walls=new Map();const acts=[];const OS={};
-  const wallAt=n=>{let w=walls.get(n);if(!w){w={node:nodeOf(n),lane:laneOf(n),hp:0,src:[],spikes:0,spikeBy:null,blasts:[]};walls.set(n,w)}return w};
+  const wallAt=c=>{let w=walls.get(c);if(!w){w={cell:c,hp:0,src:[],spikes:0,spikeBy:null,blasts:[]};walls.set(c,w)}return w};
   const LNK=linksOf(s,F);ev.links=LNK.map(l=>({a:l.a.cs,b:l.b.cs,as:l.a.spot,bs:l.b.spot,id:l.fx.id,tx:l.fx.tx}));
   for(const o of F){const oc=opCalc(s,o,F,T);OS[o.id]={cool:false,kills:0,head:false,cred:0,sup:0,lost:0,pinned:0,frac:0,bs:0,armor:oc.armor,dug:oc.dug,dugBase:dugBase(s,o)};ev.dug.push({cs:o.cs,spot:o.spot,steps:oc.dug,armor:oc.armor});for(const c of oc.list){
-    if(c.wall){const w=wallAt(o.spot);w.lane=laneOf(o.spot);w.hp+=c.wall;w.src.push(c.label);if(c.spikes>w.spikes){w.spikes=c.spikes;w.spikeBy=c}if(c.blast)w.blasts.push(c)}
+    if(c.wall){const wc=wallCellFor(s,g,o.spot);if(wc===null)ev.noWall.push(o.cs);else{const w=wallAt(wc);w.hp+=c.wall;w.src.push(c.label);if(c.spikes>w.spikes){w.spikes=c.spikes;w.spikeBy=c}if(c.blast)w.blasts.push(c)}}
     if(c.shots||c.jam)acts.push(c)}}
-  for(const d of DV)if(d.k==="BARRICADE"&&d.hp>0){const w=wallAt(dkey(d));w.hp+=d.hp;w.src.push("BARRICADE");w.dev=d}
-  for(const d of DV)if(d.k==="BEACON"){const cv=F.filter(o=>Math.abs(nodeOf(o.spot)-d.node)<=lv.beaconReach&&sameLane(laneOf(o.spot),d.lane)).map(o=>o.cs);dfx(d,cv.length?`covers ${cv.join(", ")} (+${lv.devBeaconDmg} damage a hit)`:"covers nobody")}
-  for(const o of F)if(o.tal.includes("FORT"))for(const w of walls.values())if(Math.abs(w.node-nodeOf(o.spot))<=1&&sameLane(w.lane,laneOf(o.spot))){w.hp+=3;w.src.push(o.cs+" FORTIFIER")}
+  for(const d of DV)if(d.k==="BARRICADE"&&d.hp>0){const w=wallAt(d.cell);w.hp+=d.hp;w.src.push("BARRICADE");w.dev=d}
+  for(const d of DV)if(d.k==="BEACON"){const cv=F.filter(o=>g.cheb(o.spot,d.cell)<=lv.beaconReach).map(o=>o.cs);dfx(d,cv.length?`covers ${cv.join(", ")} (+${lv.devBeaconDmg} damage a hit)`:"covers nobody")}
+  for(const o of F)if(o.tal.includes("FORT"))for(const w of walls.values())if(g.cheb(w.cell,o.spot)<=1){w.hp+=3;w.src.push(o.cs+" FORTIFIER")}
   for(const w of walls.values()){w.hp0=w.hp;w.broke=0}
-  for(const n of [...s.turrets].sort((a,b)=>a-b))acts.push({label:"Turret@"+n,node:n,lane:0,shots:1,dmg:lv.TURD,rng:2,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout});
-  for(const d of DV)if(d.k==="SENTRY"&&d.hp>0)acts.push({label:"Sentry@"+d.node,node:d.node,lane:d.lane,shots:1,dmg:lv.devSentryDmg+(tink(d)?lv.devTinkSentry:0),rng:lv.sentryReach,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout,devId:d.id});
-  const clay=s.clay!==null?{node:s.clay,used:0}:null;
+  for(const n of [...s.turrets].sort((a,b)=>a-b))acts.push({label:"Turret@"+cname(n,g.W),cell:n,shots:1,dmg:lv.TURD,rng:lv.turretReach,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout});
+  for(const d of DV)if(d.k==="SENTRY"&&d.hp>0)acts.push({label:"Sentry@"+cname(d.cell,g.W),cell:d.cell,shots:1,dmg:lv.devSentryDmg+(tink(d)?lv.devTinkSentry:0),rng:lv.sentryReach,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout,devId:d.id});
+  const clay=s.clay!==null?{cell:s.clay,used:0}:null;
   const live=()=>U.filter(u=>!u.dead&&u.on);
-  const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&!UNITS[u.k].flank&&(!b||u.pos>b.pos||(u.pos===b.pos&&u.id<b.id)))b=u;return b?b.id:null};
-  let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.node!=null&&!fired.some(f=>f.id===id&&f.node===a.node))fired.push({id,node:a.node,lane:a.lane})};
-  const kill=(u,t,a,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,node:u.pos,lane:ulane(u),tick:t,how});
+  const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&!UNITS[u.k].flank&&(!b||remOf(g,u)<remOf(g,b)||(remOf(g,u)===remOf(g,b)&&u.id<b.id)))b=u;return b?b.id:null};
+  let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.cell!=null&&!fired.some(f=>f.id===id&&f.cell===a.cell))fired.push({id,cell:a.cell})};
+  const kill=(u,t,a,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,cell:uc(u),path:ulane(u),tick:t,how,by:a?a.label:"?"});
     if(a&&a.opId!=null&&a.wind)for(const l of LNK)if(l.fx.k==="wind"&&(l.a.id===a.opId||l.b.id===a.opId)){const p=l.a.id===a.opId?l.b:l.a;OS[p.id].bs++;proc(a,"SECOND WIND")}if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=a.bounty?3:a.scrap?s.lv.scrapPay:a.scav?1:0;if(a.scrap)proc(a,"SCRAPPER");if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}os.cred+=c}};
   /* one hit's damage: adds, then multipliers, then armor */
-  const dmgOf=(a,u,base,main,cool,lid,tags)=>{let d=base;const near=a.node!=null&&Math.abs(u.pos-a.node)<=1;
-    if(a.pointman&&u.id===lid)d+=2;if(a.brawler&&near)d+=1;if(a.tank&&(u.k==="H"||u.k==="R"))d+=2;if(a.skeet&&(u.k==="B"||u.k==="D"))d+=2;if(a.scope&&a.node!=null&&Math.abs(u.pos-a.node)>=lv.longShotMin){d+=lv.longShotDmg;tags&&tags.push("LONG SHOT")}if(a.override&&u.jam){d+=lv.overrideDmg;tags&&tags.push("OVERRIDE")}if(a.combo&&u.hurt){d+=lv.comboRaidDmg;tags&&tags.push("CHAIN RUNNER")}
+  const dmgOf=(a,u,base,main,cool,lid,tags)=>{let d=base;const near=a.cell!=null&&g.cheb(a.cell,uc(u))<=1;
+    if(a.pointman&&u.id===lid)d+=2;if(a.brawler&&near)d+=1;if(a.tank&&(u.k==="H"||u.k==="R"))d+=2;if(a.skeet&&(u.k==="B"||u.k==="D"))d+=2;if(a.scope&&a.cell!=null&&g.cheb(a.cell,uc(u))>=lv.longShotMin){d+=lv.longShotDmg;tags&&tags.push("LONG SHOT")}if(a.override&&u.jam){d+=lv.overrideDmg;tags&&tags.push("OVERRIDE")}if(a.combo&&u.hurt){d+=lv.comboRaidDmg;tags&&tags.push("CHAIN RUNNER")}
     if(a.opId!=null){if(a.focus&&u.hurt){d+=a.focus;tags&&tags.push("FOCUS FIRE")}if(a.cover1&&a.isFirst){d+=a.cover1;tags&&tags.push("COVER FIRE")}if(beacOn(a)){d+=lv.devBeaconDmg;tags&&tags.push("BEACON")}}
     let m=1;if(cool&&main){m*=2;tags&&tags.push("COOL HAND")}if(a.silentX>1&&!u.hurt){m*=a.silentX;tags&&a.silentX>2&&tags.push("PHANTOM")}
     if(a.breacher&&near&&a.heavy){m*=2;tags&&tags.push("BREACHER")}if(a.blackout&&u.jam){m*=2;tags&&tags.push("BLACKOUT")}if(a.vsJam&&u.jam){m*=2;tags&&tags.push("OVERLOAD")}
@@ -1383,74 +1475,75 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;if(a.devId)dh[a.devId]=(dh[a.devId]||0)+1;
     {const pct=(a.dugP||0)+(a.bandP||0);if(pct!==0&&a.opId!=null){const os=OS[a.opId];os.frac+=d*pct/100;const ex=Math.trunc(os.frac+(os.frac>=0?1e-9:-1e-9));os.frac-=ex;if(ex!==0){d+=ex;tags=tags||[];if(a.dugP&&ex>0)tags.push("DUG IN");if(a.bandP>0&&ex>0)tags.push("SHORT RANGE");if(a.bandP<0&&ex<0)tags.push("LONG RANGE")}}
     if(d<=0)return false}
-    u.hp-=d;u.hurt=true;const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({node:u.pos,lane:ulane(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
+    u.hp-=d;u.hurt=true;const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
     if(tags)for(const g of tags)if(g!=="COOL HAND")proc(a,g);
     if(a.wiredHits&&u.hp>0&&!u.jam){u.jam=true;u.jamBy=a.label}
     if(a.exec&&u.hp>0&&u.hp<=2){u.hp=0;u.hits[a.label+" EXECUTIONER"]=1}
     if(u.hp<=0){kill(u,t,a,key);return true}return false};
   /* corp ranged units (Sniper, Mortar) fire at the start of a tick: a DECOY in reach takes the shot, else the FRONT-MOST operator in reach (and, for a Mortar, every operator within linkReach spots of it) loses shots */
-  const rangedPhase=t=>{for(const u of live().filter(x=>UNITS[x.k].rng).sort((a,b)=>a.id-b.id)){const kind=UNITS[u.k].rng,R=kind==="snipe"?lv.snipeReach:kind==="mortar"?lv.mortarReach:kind==="emp"?lv.empReach:lv.flankReach;const ul=ulane(u);
-      const dc=DV.filter(d=>d.k==="DECOY"&&d.hp>0&&Math.abs(d.node-u.pos)<=R&&sameLane(d.lane,ul)).sort((a,b)=>Math.abs(a.node-u.pos)-Math.abs(b.node-u.pos)||a.id-b.id)[0];
-      if(dc){const fr=tink(dc)&&!dstat[dc.id].fr;if(fr)dstat[dc.id].fr=1;if(!fr)dc.hp-=lv.decoyTake;dfx(dc,`shot by ${uName(u)} (tick ${t}, −${fr?0:lv.decoyTake}${fr?", TINKER: the first shot is free":""})`);ev.snipes.push({t,u:uName(u),at:"DECOY@"+dc.node});if(dc.hp<=0)dfx(dc,"destroyed");continue}
-      const gh=o=>hasT(s,o,"GHOST")?1:0,dist=o=>Math.abs(nodeOf(o.spot)-u.pos),techOf=o=>heldW(s,o).slice(0,slots(s,o)).some(w=>WPN[w.k].tags.includes("TECH"))?0:1;
-      const tg=F.filter(o=>dist(o)<=R&&sameLane(laneOf(o.spot),ul)).sort((a,b)=>(kind==="emp"?techOf(a)-techOf(b):0)||gh(a)-gh(b)||dist(a)-dist(b)||a.spot-b.spot||a.id-b.id)[0];if(!tg)continue;
-      const set=[tg];if(kind==="mortar")for(const o of F)if(o!==tg&&Math.abs(nodeOf(o.spot)-nodeOf(tg.spot))<=lv.linkReach&&sameLane(laneOf(o.spot),laneOf(tg.spot)))set.push(o);const pw=kind==="snipe"?lv.snipeSup:kind==="mortar"?lv.mortarSup:kind==="emp"?lv.empSup:lv.flankSup;
+  const rangedPhase=t=>{for(const u of live().filter(x=>UNITS[x.k].rng).sort((a,b)=>a.id-b.id)){const kind=UNITS[u.k].rng,R=kind==="snipe"?lv.snipeReach:kind==="mortar"?lv.mortarReach:kind==="emp"?lv.empReach:lv.flankReach;const dc=DV.filter(d=>d.k==="DECOY"&&d.hp>0&&g.cheb(d.cell,uc(u))<=R).sort((a,b)=>g.cheb(a.cell,uc(u))-g.cheb(b.cell,uc(u))||a.id-b.id)[0];
+      if(dc){const fr=tink(dc)&&!dstat[dc.id].fr;if(fr)dstat[dc.id].fr=1;if(!fr)dc.hp-=lv.decoyTake;dfx(dc,`shot by ${uName(u)} (tick ${t}, −${fr?0:lv.decoyTake}${fr?", TINKER: the first shot is free":""})`);ev.snipes.push({t,u:uName(u),at:"DECOY@"+cname(dc.cell,g.W)});if(dc.hp<=0)dfx(dc,"destroyed");continue}
+      const gh=o=>hasT(s,o,"GHOST")?1:0,dist=o=>g.cheb(o.spot,uc(u)),techOf=o=>heldW(s,o).slice(0,slots(s,o)).some(w=>WPN[w.k].tags.includes("TECH"))?0:1;
+      const tg=F.filter(o=>dist(o)<=R).sort((a,b)=>(kind==="emp"?techOf(a)-techOf(b):0)||gh(a)-gh(b)||dist(a)-dist(b)||a.spot-b.spot||a.id-b.id)[0];if(!tg)continue;
+      const set=[tg];if(kind==="mortar")for(const o of F)if(o!==tg&&g.cheb(o.spot,tg.spot)<=lv.linkReach)set.push(o);const pw=kind==="snipe"?lv.snipeSup:kind==="mortar"?lv.mortarSup:kind==="emp"?lv.empSup:lv.flankSup;
       for(const o of set){const sp=Math.max(0,pw-OS[o.id].armor);OS[o.id].sup+=sp;OS[o.id].pinned+=sp}
       ev.snipes.push({t,u:uName(u),at:set.map(o=>o.cs).join("+"),sup:set.map(o=>Math.max(0,pw-OS[o.id].armor)).join("/")})}};
   for(let t=1;t<=lv.TICKS;t++){pops=[];fired=[];for(const u of U)if(u.enter===t)u.on=true;rangedPhase(t);
     // 1. every operative weapon and turret acts, in spot order
     for(const a of acts){const reps=1+(t===1?a.t1extra:0)+(a.hose?1:0);for(let rep=0;rep<reps;rep++){if(rep>0&&a.hose&&!(t===1&&rep<=a.t1extra))proc(a,"BULLET HOSE");
-      if(a.jam){const os0=a.opId!=null?OS[a.opId]:null;if(os0&&os0.sup>0){os0.sup--;os0.lost++;continue}const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&covU(a,u)&&!u.jam&&(!lv.jamCap||u.jt<lv.jamCap)).sort((x,y)=>UNITS[y.k].spd-UNITS[x.k].spd||y.pos-x.pos||x.id-y.id).slice(0,a.jam);for(const u of c){u.jam=true;u.jamBy=a.label}continue}
+      if(a.jam){const os0=a.opId!=null?OS[a.opId]:null;if(os0&&os0.sup>0){os0.sup--;os0.lost++;continue}const c=live().filter(u=>inR(a,u)&&!u.jam&&(!lv.jamCap||u.jt<lv.jamCap)).sort((x,y)=>UNITS[y.k].spd-UNITS[x.k].spd||ld(x,y)).slice(0,a.jam);for(const u of c){u.jam=true;u.jamBy=a.label}continue}
       let shots=a.shots,chain=0;{const osb=a.opId!=null?OS[a.opId]:null;if(osb&&osb.bs>0){shots++;osb.bs--}}
       for(let k=0;k<shots;k++){const os=a.opId!=null?OS[a.opId]:null;if(os&&os.sup>0){os.sup--;os.lost++;continue}a.isFirst=k===0;const cool=!!(a.cool&&os&&!os.cool);const lid=leadId();
-        const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&covU(a,u)&&dmgOf(a,u,a.dmg+(a.splash?a.sAdd:0),true,cool,lid,null)>0);if(!c.length)break;
-        c.sort((cool||a.big)?(x,y)=>y.hp-x.hp||y.pos-x.pos||x.id-y.id:(x,y)=>y.pos-x.pos||x.id-y.id);const tg=c[0];if(cool)os.cool=true;let killed=false;
-        if(a.splash){const N=tg.pos;const nodes=new Set([N]);if(a.behind)nodes.add(N-1);if(a.ahead)nodes.add(N+1);const vs=live().filter(u=>nodes.has(u.pos)&&adj(tg,u)).sort((x,y)=>(x===tg?0:1)-(y===tg?0:1)||x.id-y.id);
-          for(const v of vs){const tags=[];if(a.sMul>1)tags.push("DEMOLITION");if(a.ahead&&v.pos!==N)tags.push("MORTAR");const rs=a.reson?Math.min(lv.resonMax,vs.length-1):0;if(rs>0)tags.push("RESONANCE");const d=dmgOf(a,v,(a.dmg+a.sAdd)*a.sMul+rs,v===tg,cool,lid,tags);if(hit(a,v,d,t,tags,v===tg?"":"splash"))killed=true;if(a.slick&&!v.dead)v.slow=Math.max(v.slow||0,a.slick)}}
+        const c=live().filter(u=>inR(a,u)&&dmgOf(a,u,a.dmg+(a.splash?a.sAdd:0),true,cool,lid,null)>0);if(!c.length)break;
+        c.sort((cool||a.big)?(x,y)=>y.hp-x.hp||ld(x,y):ld);const tg=c[0];if(cool)os.cool=true;let killed=false;
+        if(a.splash){const tp=g.paths[ulane(tg)];const nodes=new Set([uc(tg)]);if(a.behind&&tg.pos>0)nodes.add(tp.cells[tg.pos-1]);if(a.ahead&&tg.pos<tp.n)nodes.add(tp.cells[tg.pos+1]);const vs=live().filter(u=>nodes.has(uc(u))).sort((x,y)=>(x===tg?0:1)-(y===tg?0:1)||x.id-y.id);
+          for(const v of vs){const tags=[];if(a.sMul>1)tags.push("DEMOLITION");if(a.ahead&&uc(v)!==uc(tg))tags.push("MORTAR");const rs=a.reson?Math.min(lv.resonMax,vs.length-1):0;if(rs>0)tags.push("RESONANCE");const d=dmgOf(a,v,(a.dmg+a.sAdd)*a.sMul+rs,v===tg,cool,lid,tags);if(hit(a,v,d,t,tags,v===tg?"":"splash"))killed=true;if(a.slick&&!v.dead)v.slow=Math.max(v.slow||0,a.slick)}}
         else{const tags=[];const d=dmgOf(a,tg,a.dmg,true,cool,lid,tags);if(hit(a,tg,d,t,tags,""))killed=true}
-        if(a.pierce){for(const v of live().filter(u=>u.pos===tg.pos-1&&adj(tg,u)))hit(a,v,Math.max(0,1-(a.ap?0:(UNITS[v.k].armor||0))),t,null,"pierce")}
-        if(killed&&a.knock&&a.heavy){const l=leadId();const u=l!=null?U.find(x=>x.id===l):null;if(u&&u.pos>front0){u.pos=Math.max(front0,u.pos-2);u.kb++;u.kbBy=a.label;proc(a,"KNOCKBACK")}}
+        if(a.pierce&&tg.pos>0){const pc=g.paths[ulane(tg)].cells[tg.pos-1];for(const v of live().filter(u=>uc(u)===pc))hit(a,v,Math.max(0,1-(a.ap?0:(UNITS[v.k].armor||0))),t,null,"pierce")}
+        if(killed&&a.knock&&a.heavy){const l=leadId();const u=l!=null?U.find(x=>x.id===l):null;if(u&&u.pos>front0[ulane(u)]){u.pos=Math.max(front0[ulane(u)],u.pos-2);u.kb++;u.kbBy=a.label;proc(a,"KNOCKBACK")}}
         if(killed&&a.chain&&a.heavy&&chain<3){shots++;chain++;proc(a,"DEADEYE")}}}}
     // 2. the corp moves, lead unit first
-    for(const u of live().sort((a,b)=>b.pos-a.pos||a.id-b.id)){if(u.dead)continue;if(u.jam){u.jam=false;u.jt++;continue}const d=UNITS[u.k];
+    if(t%lv.stepTicks===0)for(const u of live().sort(ld)){if(u.dead)continue;if(u.jam){u.jam=false;u.jt++;continue}const d=UNITS[u.k];const pp=g.paths[ulane(u)];
       if(d.flank){u.pos=Math.max(0,u.pos-1);continue}
-      if(d.wreck){const tg=DV.filter(x=>x.hp>0&&x.node>=u.pos&&x.node<=u.pos+lv.wreckReach&&sameLane(x.lane,ulane(u))).sort((a,b)=>a.node-b.node||a.id-b.id)[0];if(tg){tg.hp-=lv.wreckDmg;u.wr++;const w=walls.get(dkey(tg));if(tg.k==="BARRICADE"&&w)w.hp=Math.max(0,w.hp-lv.wreckDmg);dfx(tg,`smashed by ${uName(u)} (tick ${t}, −${lv.wreckDmg})`);if(tg.hp<=0)dfx(tg,"destroyed");continue}}
+      if(d.wreck){const tg=DV.filter(x=>x.hp>0&&g.cheb(x.cell,uc(u))<=lv.wreckReach).sort((a,b)=>g.cheb(a.cell,uc(u))-g.cheb(b.cell,uc(u))||a.id-b.id)[0];if(tg){tg.hp-=lv.wreckDmg;u.wr++;const w=walls.get(tg.cell);if(tg.k==="BARRICADE"&&w)w.hp=Math.max(0,w.hp-lv.wreckDmg);dfx(tg,`smashed by ${uName(u)} (tick ${t}, −${lv.wreckDmg})`);if(tg.hp<=0)dfx(tg,"destroyed");continue}}
       if(u.slow>0){u.slow--;u.tt++;continue}
-      for(let k=0;k<d.spd;k++){const nx=u.pos+1;const tarred=!!u.tar;u.tar=false;const tm=tarred?lv.tarMul:1;if(nx>=L){u.dead=true;u.breach=true;u.pos=L;s.core=Math.max(0,s.core-d.br);ev.breaches.push({id:u.id,k:u.k,tick:t,dmg:d.br});break}
-        const w=walls.get(wk(nx,u));if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");w.held=(w.held||0)+1;
+      for(let k=0;k<d.spd;k++){const nx=u.pos+1;const tarred=!!u.tar;u.tar=false;const tm=tarred?lv.tarMul:1;if(nx>=pp.n){u.dead=true;u.breach=true;u.pos=pp.n;s.core=Math.max(0,s.core-d.br);ev.breaches.push({id:u.id,k:u.k,tick:t,dmg:d.br,path:ulane(u)});break}
+        const nc=pp.cells[nx];const w=walls.get(nc);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");w.held=(w.held||0)+1;
           if(w.spikes){const a=w.spikeBy;hit(a,u,w.spikes,t,["KILL BOX"],"spikes")}break}
         u.pos=nx;u.max=Math.max(u.max,nx);
-        {const dv=!d.air?devAtN(s,nx,nx>=JOIN||s.lanes<2?0:u.lane):null;if(dv){
-          if(dv.k==="MINE"){dv.hp=0;const ma={label:"MINE@"+nx,node:null,syn:[]};hit(ma,u,(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm,t,null,"");let n2=0;for(const v of live())if(v!==u&&!UNITS[v.k].air&&(v.pos===nx-1||v.pos===nx+1)&&adj(u,v)){hit(ma,v,lv.devMineSplash*(v.tar?lv.tarMul:1),t,null,"splash");n2++}dfx(dv,`bursts on ${uName(u)} (−${(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""}), splash ${lv.devMineSplash} on ${n2} unit${n2===1?"":"s"}`);if(u.dead)break}
+        {const dv0=!d.air?devAtC(s,nc):null;const dv=dv0&&ROADDEV.has(dv0.k)?dv0:null;if(dv){
+          if(dv.k==="MINE"){dv.hp=0;const ma={label:"MINE@"+cname(nc,g.W),cell:null,syn:[]};hit(ma,u,(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm,t,null,"");let n2=0;for(const v of live())if(v!==u&&!UNITS[v.k].air&&g.cheb(uc(v),nc)<=lv.mineSplashR){hit(ma,v,lv.devMineSplash*(v.tar?lv.tarMul:1),t,null,"splash");n2++}dfx(dv,`bursts on ${uName(u)} (−${(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""}), splash ${lv.devMineSplash} on ${n2} unit${n2===1?"":"s"}`);if(u.dead)break}
           else if(dv.k==="TAR"){if(!lv.tarCap||u.tt<lv.tarCap){u.slow=lv.tarTurns+(tink(dv)?lv.devTinkTar:0);u.tar=true;dfx(dv,`slows ${uName(u)}`)}else dfx(dv,`${uName(u)} is already tarred ${u.tt} times this round (no effect)`);if(d.spd>1)break}
-          else if(dv.k==="SHOCK"){const sa={label:"SHOCK@"+nx,node:null,syn:[]};hit(sa,u,(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm,t,null,"");dfx(dv,`shocks ${uName(u)} (−${(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""})`);if(u.dead)break}}}
-        if(clay&&!clay.used&&nx===clay.node&&!d.air){clay.used=t;const ca={label:"Claymore",node:null,syn:[]};for(const v of live())if(v.pos===nx&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
+          else if(dv.k==="SHOCK"){const sa={label:"SHOCK@"+cname(nc,g.W),cell:null,syn:[]};hit(sa,u,(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm,t,null,"");dfx(dv,`shocks ${uName(u)} (−${(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""})`);if(u.dead)break}}}
+        if(clay&&!clay.used&&nc===clay.cell&&!d.air){clay.used=t;const ca={label:"Claymore",cell:null,syn:[]};for(const v of live())if(uc(v)===nc&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
     for(const w of walls.values())if(w.press){if(lv.wallErode>0&&(w.held||0)>=lv.wallErodeFrom)w.press+=lv.wallErode;w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0&&!w.broke){w.broke=t;
-      for(const b of w.blasts){const nodes=new Set([w.node,w.node-1]);if(b.deep)nodes.add(w.node-2);for(const v of live().filter(u=>nodes.has(u.pos)&&(u.pos>=JOIN||!w.lane||u.lane===w.lane))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
+      for(const b of w.blasts){for(const v of live().filter(u=>g.cheb(uc(u),w.cell)<=(b.deep?2:1))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
     for(const u of U)if(u.jam&&u.dead)u.jam=false;
-    ev.frames.push({t,queued:U.filter(u=>!u.dead&&!u.on).length,units:U.filter(u=>!u.dead&&u.on).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos,lane:ulane(u)})),walls:[...walls.values()].map(w=>({node:w.node,lane:w.lane,hp:w.hp})),pops,fired,kills:ev.kills.filter(x=>x.tick===t).length})}
-  // end of round: the front is the farthest any corp unit got (units that hit the core excluded); survivors regroup there
-  let far=s.front,lead=null;const nlf=s.lf.slice();for(const u of U)if(!u.breach&&!UNITS[u.k].flank&&(lv.FRONTDEAD||!u.dead)){const li=Math.min(s.lanes,u.lane||1)-1;if(u.max>nlf[li])nlf[li]=u.max;if(u.max>far){far=u.max;lead=u.id}}
-  if(lead===null){for(const u of U)if(!u.breach&&!u.dead&&!UNITS[u.k].flank&&u.max===far&&lead===null)lead=u.id}
-  if(far>=JOIN)nlf.fill(far);
+    ev.frames.push({t,queued:U.filter(u=>!u.dead&&!u.on).length,units:U.filter(u=>!u.dead&&u.on).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos,lane:u.lane,cell:uc(u)})),walls:[...walls.values()].map(w=>({cell:w.cell,hp:w.hp})),pops,fired,kills:ev.kills.filter(x=>x.tick===t).length})}
+  // end of round: each path has its own front (the farthest any corp unit on it got); survivors regroup there. The scalar front is the worst path, scaled to L.
+  const nlf=s.lf.slice();let far=s.front,lead=null;const scl=(p,i)=>Math.round(i*L/g.paths[p].n);
+  for(const u of U)if(!u.breach&&!UNITS[u.k].flank&&(lv.FRONTDEAD||!u.dead)){const p=ulane(u);if(u.max>nlf[p])nlf[p]=u.max;const sc=scl(p,u.max);if(sc>far){far=sc;lead=u.id}}
+  if(lead===null){for(const u of U)if(!u.breach&&!u.dead&&!UNITS[u.k].flank&&scl(ulane(u),u.max)===far&&lead===null)lead=u.id}
   for(const w of walls.values())if(w.dev)w.dev.hp=Math.max(0,Math.min(w.dev.hp,w.hp));
-  for(const d of DV){const st=dstat[d.id];st.hp=Math.max(0,d.hp);if(d.k==="BARRICADE"){const w=walls.get(d.node);if(w&&w.held)st.fx.push(`held ${w.held} unit-tick${w.held===1?"":"s"}`);if(w&&w.broke&&d.hp<=0)st.fx.push(`broke at tick ${w.broke}`)}
+  for(const d of DV){const st=dstat[d.id];st.hp=Math.max(0,d.hp);if(d.k==="BARRICADE"){const w=walls.get(d.cell);if(w&&w.held)st.fx.push(`held ${w.held} unit-tick${w.held===1?"":"s"}`);if(w&&w.broke&&d.hp<=0)st.fx.push(`broke at tick ${w.broke}`)}
     if(d.k==="DECOY"&&st.hp<st.hp0&&!st.fx.length)st.fx.push("hit");if(d.k==="SENTRY")st.fx.push(dh[d.id]?`fired: ${dh[d.id]} hit${dh[d.id]===1?"":"s"}${tink(d)?" (TINKER)":""}`:"held fire (nothing in reach)")}
-  ev.to=far;ev.lead=lead;ev.walls=[...walls.values()].map(w=>({node:w.node,lane:w.lane,hp0:w.hp0,hp:w.hp,broke:w.broke,src:w.src}));ev.clay=clay;
-  for(const u of U){const r={id:u.id,k:u.k,fresh:!!u.fresh,start:u.start,hp0:u.hp0,hp:Math.max(0,u.hp),max:u.max,end:u.dead?(u.breach?L:u.pos):u.pos,dead:u.dead,breach:u.breach,jt:u.jt,jamBy:u.jamBy,bt:u.bt,btBy:u.btBy,kb:u.kb,kbBy:u.kbBy,tt:u.tt,wr:u.wr,hits:u.hits,lead:u.id===lead,on:u.on,enter:u.enter};
+  ev.to=far;ev.lead=lead;ev.walls=[...walls.values()].map(w=>({cell:w.cell,hp0:w.hp0,hp:w.hp,broke:w.broke,src:w.src}));ev.clay=clay;
+  for(const u of U){const r={id:u.id,k:u.k,fresh:!!u.fresh,path:ulane(u),start:u.start,hp0:u.hp0,hp:Math.max(0,u.hp),max:u.max,maxCell:g.paths[ulane(u)].cells[Math.min(u.max,g.paths[ulane(u)].n)],end:u.dead?(u.breach?g.paths[ulane(u)].n:u.pos):u.pos,dead:u.dead,breach:u.breach,jt:u.jt,jamBy:u.jamBy,bt:u.bt,btBy:u.btBy,kb:u.kb,kbBy:u.kbBy,tt:u.tt,wr:u.wr,hits:u.hits,lead:u.id===lead,on:u.on,enter:u.enter};
     if(u.dead&&!u.breach)r.kill=ev.kills.find(x=>x.id===u.id);if(u.breach)r.br=ev.breaches.find(x=>x.id===u.id);ev.units.push(r)}
-  s.front=far;s.lf=nlf;s.corp=U.filter(u=>!u.dead&&!UNITS[u.k].flank).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:far>=JOIN?far:nlf[Math.min(s.lanes,u.lane||1)-1],lane:u.lane}));
+  s.front=far;s.lf=nlf;s.corp=U.filter(u=>!u.dead&&!UNITS[u.k].flank).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:nlf[(u.lane||1)-1],lane:u.lane}));
+  for(let p=0;p<g.np;p++){const ks=ev.kills.filter(x=>x.path===p),by={},at={};for(const x of ks){by[x.by]=(by[x.by]||0)+1;const n=cname(x.cell,g.W);at[n]=(at[n]||0)+1}
+    ev.paths.push({p,name:g.paths[p].name,entered:U.filter(u=>ulane(u)===p&&u.on&&!UNITS[u.k].flank).length,killed:ks.length,killAt:at,by,leaked:ev.breaches.filter(x=>x.path===p).length,front:nlf[p]})}
   // pay, XP, level-ups: kills and the round survived; operators are never hurt or downgraded
   for(const o of F){const os=OS[o.id];if(os.cred){s.credits+=os.cred;ev.cred.push({cs:o.cs,c:os.cred})}const g=(os.kills+1)*(o.tal.includes("LEARN")?2:1);const x0=o.xp,l0=o.lv;o.xp+=g;ev.xp.push({cs:o.cs,g,kills:os.kills,from:x0,to:o.xp,lv0:l0,need:nextXp(s,{...o,lv:l0})});
     while(nextXp(s,o)!==null&&o.xp>=nextXp(s,o)){o.lv++;o.offers.push(rollOffer(s,o));ev.lvUp.push({cs:o.cs,lv:o.lv})}}
   {const sd=s.dev.length;for(const o of s.ops){if(o.spot!==null&&OS[o.id]){o.dug=OS[o.id].dugBase;o.at=o.spot}else{o.dug=0;o.at=null}}
    for(const o of F)if(OS[o.id].lost||OS[o.id].pinned)ev.sup.push({cs:o.cs,pinned:OS[o.id].pinned,lost:OS[o.id].lost});
-   s.dev=s.dev.filter(d=>{if(d.hp<=0)return false;if(d.node<=(d.node>=JOIN?far:nlf[Math.min(s.lanes,d.lane||1)-1])){dfx(d,"overrun: the front passed it, so it is gone (a device the front has passed is lost, fired or not)");return false}return true});
+   s.dev=s.dev.filter(d=>{if(d.hp<=0)return false;if(ROADDEV.has(d.k)&&cellLost(s,g,d.cell)){dfx(d,"overrun: the front passed it, so it is gone (a device the front has passed is lost, fired or not)");return false}return true});
    ev.devs=Object.values(dstat).map(x=>({...x,gone:!s.dev.some(d=>d.id===x.id)}));s.dt=s.dt||{};for(const x of ev.devs){const q=s.dt[x.k]=s.dt[x.k]||{n:0,act:0};q.n++;if(x.fx.some(t=>/burst|slows|shocks|shot by|smashed|fired|covers [A-Z]/.test(t)))q.act++}
-   for(const x of ev.devs){const fx=x.fx.slice();if(x.gone&&!fx.some(t=>/destroyed|overrun|broke/.test(t))&&x.k!=="MINE")fx.push("gone");if(x.k==="MINE"&&x.gone&&!fx.some(t=>/burst/.test(t)))fx.push("gone");if(x.hp!==x.hp0)fx.push(`hp ${x.hp0}→${x.hp}`);ev.dlog.push(`${DEV[x.k].n}@${x.node}: ${fx.join("; ")||"nothing happened"}`)}}
-  /* placement is kept: an operator whose spot fell behind the front moves up to the nearest free spot ahead (in spot order), and the result says so; only with no free spot is it benched */
+   for(const x of ev.devs){const fx=x.fx.slice();if(x.gone&&!fx.some(t=>/destroyed|overrun|broke/.test(t))&&x.k!=="MINE")fx.push("gone");if(x.k==="MINE"&&x.gone&&!fx.some(t=>/burst/.test(t)))fx.push("gone");if(x.hp!==x.hp0)fx.push(`hp ${x.hp0}→${x.hp}`);ev.dlog.push(`${DEV[x.k].n}@${cname(x.cell,g.W)}: ${fx.join("; ")||"nothing happened"}`)}}
+  /* placement is kept: an operator whose cell fell into the no-go zone (the front moved beside it) moves to the nearest free legal cell, and the result says so; only with no free cell is it benched */
   {const lost=s.ops.filter(o=>o.spot!==null&&!spotFree(s,o.spot,o)).sort((a,b)=>a.spot-b.spot||a.id-b.id);for(const o of lost){o.last=o.spot;o.spot=null}
-    for(const o of lost){const n0=nodeOf(o.last),l0=laneOf(o.last);/* v9b: only BEHIND the lost spot (a later node), in the SAME lane (or on the joined stretch); never forward, never across lanes */const cand=allSpots(s).filter(sp=>spotFree(s,sp,o)&&!s.ops.some(x=>x.spot===sp)&&nodeOf(sp)>n0&&(laneOf(sp)===l0||laneOf(sp)===0)).sort((a,b)=>nodeOf(a)-nodeOf(b)||a-b);const n=cand.length?cand[0]:null;if(n!==null){o.spot=n;ev.benched.push(`${o.cs} moved ${o.last} → ${n} (the front passed spot ${o.last})`)}else ev.benched.push(`${o.cs} benched (no free spot behind ${o.last} in its lane)`)}s.moveNote=ev.benched.slice()}
+    for(const o of lost){const cand=g.spotCells.filter(c=>spotFree(s,c,o)&&!s.ops.some(x=>x.spot===c)&&!s.dev.some(d=>d.cell===c&&d.hp>0&&!ROADDEV.has(d.k))).sort((a,b)=>g.cheb(a,o.last)-g.cheb(b,o.last)||a-b);const n=cand.length?cand[0]:null;if(n!==null){o.spot=n;ev.benched.push(`${o.cs} moved ${cname(o.last,g.W)} → ${cname(n,g.W)} (the corp took the ground beside ${cname(o.last,g.W)})`)}else ev.benched.push(`${o.cs} benched (no free legal cell near ${cname(o.last,g.W)})`)}s.moveNote=ev.benched.slice()}
   ev.coreTo=s.core;s.hist.push({round:ev.round,from:ev.from,to:ev.to,kills:ev.kills.length,core:ev.coreFrom-ev.coreTo,left:s.corp.length});
   s.walls=[];s.clay=null;s.fwLeft=0;s.auction=null;
   if(s.core<=0)s.result=mkResult(s,"lost");
@@ -1465,12 +1558,12 @@ function forecast(s){if(s.phase!=="plan"||s.result)return null;const c=clone(s);
 function reasonOf(r){const nm=UNITS[r.k].n+" #"+r.id;
   if(r.breach)return{cls:"n",tx:`${nm} reaches the Safehouse at tick ${r.br.tick}: core −${r.br.dmg}${r.jt?` (jammed ${r.jt})`:""}${r.bt?` (held ${r.bt} by ${r.btBy})`:""}`};
   const hits=Object.entries(r.hits).map(([k,v])=>k+(v>1?" ×"+v:"")).join("; ");
-  if(r.dead)return{cls:"g",tx:`${nm} dies at ${r.kill.node}, tick ${r.kill.tick}: ${hits}`};
+  if(r.dead)return{cls:"g",tx:`${nm} dies at ${cname(r.kill.cell)}, tick ${r.kill.tick}: ${hits}`};
   if(UNITS[r.k].flank)return{cls:"d",tx:`${nm} walked back from the Safehouse side and left at round end${r.hp<r.hp0?` (hp ${r.hp0}→${r.hp}: ${hits})`:""}`};
   const why=[];if(r.bt)why.push(`held ${r.bt} tick${r.bt>1?"s":""} by ${r.btBy}`);if(r.tt)why.push(`slowed ${r.tt} (TAR or a Slick Grenade)`);if(r.wr)why.push(`smashed ${r.wr} device hit${r.wr>1?"s":""}`);if(r.jt)why.push(`jammed ${r.jt} by ${r.jamBy}`);if(r.kb)why.push(`knocked back by ${r.kbBy}`);
   if(!r.on)return{cls:"d",tx:`${nm} is still in the column at round end (enters next round)`};
   if(r.hp<r.hp0)why.push(`hp ${r.hp0}→${r.hp} (${hits})`);if(!why.length)why.push("walked free");
-  return{cls:r.lead?"s":"d",tx:`${nm} ${r.lead?"sets the front at ":"stops at "}${r.max}: ${why.join("; ")}`}}
+  return{cls:r.lead?"s":"d",tx:`${nm} ${r.lead?"sets the front at ":"stops at "}${cname(r.maxCell)} (path ${PATH_LET[r.path]}): ${why.join("; ")}`}}
 
 
 /* ================= bot (headless) ================= */
@@ -1507,11 +1600,11 @@ const AMR_BOT=(()=>{
         if(a)a.hold=ops[j].id;if(b)b.hold=ops[i].id;normalize(s);if(ops[i].spot===null||ops[j].spot===null||F(s)>=v0-1e-9){if(a)a.hold=ops[i].id;if(b)b.hold=ops[j].id;ops[i].spot=si;ops[j].spot=sj;normalize(s)}}}
     for(const o of s.ops)if(o.spot===null){let bn=null,bv=Infinity;for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;bn=n}o.spot=null}o.spot=bn}
     placeDevs(s);
-    if(s.kit.claymore){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
+    if(s.kit.claymore){let bn=null,bv=F(s);for(const n of roadCells(s)){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
   function restore(s,snap){for(const k of Object.keys(s))delete s[k];Object.assign(s,clone(snap))}
   /* devices, greedily by the exact forecast: each inventory device goes where the forecast improves most; one that helps nowhere stays in the inventory */
   function placeDevs(s){for(const dv of [...s.dinv].sort((a,b)=>a.id-b.id)){let bn=null,bv=F(s)-0.25;
-      for(const n of allSpots(s)){if(whyDev(s,dv.id,n))continue;placeDev(s,dv.id,n);const v=F(s);pickDev(s,dv.id);if(v<bv-1e-9){bv=v;bn=n}}
+      for(const n of allCells(s)){if(whyDev(s,dv.id,n))continue;placeDev(s,dv.id,n);const v=F(s);pickDev(s,dv.id);if(v<bv-1e-9){bv=v;bn=n}}
       if(bn!==null)placeDev(s,dv.id,bn)}}
   /* keep the placement (DUG IN builds while an operator stands still): seat what is unseated, equip what is free, polish by swaps, place devices */
   function setupKeep(s){normalize(s);
@@ -1521,13 +1614,13 @@ const AMR_BOT=(()=>{
         if(a)a.hold=ops[j].id;if(b)b.hold=ops[i].id;normalize(s);if(ops[i].spot===null||ops[j].spot===null||F(s)>=v0-1e-9){if(a)a.hold=ops[i].id;if(b)b.hold=ops[j].id;normalize(s)}}}
     for(const w of armory(s)){for(const o of s.ops){if(heldW(s,o).length>=slots(s,o))continue;w.hold=o.id;break}}
     placeDevs(s);
-    if(s.kit.claymore){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
+    if(s.kit.claymore){let bn=null,bv=F(s);for(const n of roadCells(s)){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
   /* two candidates, the better forecast wins: rebuild everything, or keep the placement and polish it */
   function setup(s){const snap=clone(s);setupRebuild(s);const fb=F(s);const sb=clone(s);restore(s,snap);setupKeep(s);const fa=F(s);if(fb<fa-1e-9)restore(s,sb)}
   /* shop devices: buy one when the forecast with it at its best node beats the forecast without it by more than its price counts for */
   function devDraft(s){for(let g=0;g<4;g++){let best=-1,bv=0.5;const base=F(s);
       s.dshop.forEach((k,i)=>{if(!canBuyDev(s,i))return;const t=clone(s);buyDev(t,i);const id=t.dinv[t.dinv.length-1].id;let nb=Infinity;
-        for(const n of allSpots(t)){if(whyDev(t,id,n))continue;placeDev(t,id,n);const v=F(t);pickDev(t,id);if(v<nb)nb=v}
+        for(const n of allCells(t)){if(whyDev(t,id,n))continue;placeDev(t,id,n);const v=F(t);pickDev(t,id);if(v<nb)nb=v}
         const gain=base-nb-0.15*devCost(s.lv,k);if(gain>bv){bv=gain;best=i}});
       if(best>=0)buyDev(s,best);else break}}
   function pickCrew(s){while(s.phase==="recruit"){let bi=0,bv=-1;s.recruits.forEach((o,i)=>{const v=opVal(s,o);if(v>bv){bv=v;bi=i}});recruit(s,bi)}}
@@ -1918,7 +2011,7 @@ const RBUILDS=[
 return{RBUILDS,buildOf,newState,resolveRound,forecast,buy,reroll,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyRare,canBuy,canPlace,whyPlace,canEquip,canSell,wDiffLines,mergeHints,canWall,canClay,lastStand,wallMin,lsMin,headline,canStart,canReroll,canBuyRare,
   wTx,interestOf,keptOf,outlookTx,opCalc,synOf,merge,mergePlan,mergeGroups,canMerge,doctrineLine,WK,nextXp,reasonOf,rollOp,rollOffer,heldW,slots,fielded,benched,armory,pending,spotFree,wouldMerge,starterAt,costOf,sellValue,mergeN,maxOps,teamOf,unitHp,tn,stars,
   LVN,DEV,DEVK,SIGDEV,LINKFX,linkFx,linksOf,dugBase,devAt,whyDev,placeDev,pickDev,canBuyDev,buyDev,devCost,devHp0,
-  synMatchW,nodeOf,laneOf,spotId,allSpots,validSpot,lanePlan,sameLane,frontOfLane,devAtN,
+  synMatchW,allSpots,allCells,roadCells,validSpot,lanePlan,devAtC,cname,cellRef,GR,buildGrid,coverOf,incoming,whyCell,cellLost,ROADDEV,PATH_COL,PATH_LET,wallCellFor,ucell,reachOfOp,coverTx,gridText,
   WPN,TRAITS,TALENTS,SYN,CLS,UNITS,FIGHTS,DOCTRINES,DOK,LVDEF,ASSETS,KIT,TAGS,L,clone,BOT:AMR_BOT,roundLog,ui:{mount,show,animate,key,render,get busy(){return !!UI.anim}}}})();
 /* ===================== CMA: the campaign, variant B (pure; seeded mulberry32 only; every player input is a move id) =====================
    Identical to campaign.html (CMP) except the raid: Autobattle Rounds (AM, copied from raid_auto_rounds.html) replaces the Roadblock Maze.
@@ -2038,16 +2131,18 @@ function routeFor(C,thr){const cy=C.city,R=cy.nCh,oR=cy.ourRow;const siteAt=(c,r
     for(const [x,y] of nb(c,r)){const k=key(x,y);const d=dist[bk]+cost(x,y);if(dist[k]===undefined||d<dist[k]){dist[k]=d;prev[k]=bk}}}
   const path=[];for(let k=hq;k!==undefined;k=prev[k]){path.unshift([Math.floor(k/100),k%100]);if(k===sk)break}
   const streets=[];const nm=(a,b)=>a[1]===b[1]?cy.ave[a[1]]:(a[0]===0?"Border Rd (ours)":cy.xs[a[0]-1]);for(let i=1;i<path.length;i++){const n=nm(path[i-1],path[i]);if(!streets.includes(n))streets.push(n)}
-  const n=Math.max(1,path.length-1);const sites=[];const used=new Set();path.forEach(([c,r],i)=>{const s=siteAt(c,r);if(!s)return;let node=clamp(Math.round(1+i/n*(AM.L-3)),1,AM.L-2);while(used.has(node)&&node<AM.L-2)node++;used.add(node);sites.push({id:s.id,idx:i,node,claimed:s.state==="claimed",source:i===0})});
+  const n=Math.max(1,path.length-1);const sites=[];const used=new Set();path.forEach(([c,r],i)=>{const s=siteAt(c,r);if(!s)return;let node=clamp(Math.round(1+i/n*(AM.L-3)),1,AM.L-2);while(used.has(node)&&node<AM.L-2)node++;used.add(node);sites.push({id:s.id,idx:i,node,f:i/n,claimed:s.state==="claimed",source:i===0})});
   const names=path.map(([c,r])=>{const s=siteAt(c,r);return s?s.id:(c===0&&r===oR?"OUR HQ":"junction")});
   return{thr,source:src,sourceId:(siteAt(src[0],src[1])||{id:"?"}).id,path,streets,sites,names,lanes:clamp(streets.length,1,3)}}
 function routeAssets(C){const t={};for(const x of C.rctx.route.sites)if(x.claimed){const s=siteOf(C,x.id);for(const [k,v] of Object.entries(s.assets||{}))t[k]=Math.min(ASSET_CAP,(t[k]||0)+v)}return t}
-function routeTrack(C,rt){const ts=[],fw=[];for(const x of rt.sites){if(!x.claimed)continue;const a=siteOf(C,x.id).assets||{};for(let u=0;u<(a.TURRET||0);u++){const n=Math.min(AM.L-2,x.node+u);if(!ts.includes(n))ts.push(n)}for(let u=0;u<(a.FIREWALL||0);u++)fw.push(x.node)}
-  for(const n of [11,5,17,20])if(!ts.includes(n))ts.push(n);return{turretSites:ts,fwNodes:fw}}
-const routeTx=(C,rt)=>{rt=rt||C.rctx.route;return `ROUTE: the raid starts at ${rt.sourceId} (corp-held), travels ${rt.streets.join(" -> ")} and reaches OUR HQ via ${rt.names.join(" > ")}. Lanes: ${rt.lanes} (${rt.streets.slice(0,rt.lanes).join(" / ")}${rt.streets.length>rt.lanes?", the rest join":""}), joined at track node ${AM.LVDEF.laneJoin}. Claimed sites on the route (nodes on the track 0 = corp entry .. ${AM.L} = our HQ): ${rt.sites.filter(x=>x.claimed).map(x=>{const a=siteOf(C,x.id).assets||{};return `${x.id} at node ${x.node} (${assetStr(a)})`}).join("; ")||"none: no claimed site on this route, so no assets"}. Corp-held sites on it: ${rt.sites.filter(x=>!x.claimed).map(x=>x.id+" at node "+x.node).join(", ")||"none"}. If corp units reach the HQ, the last claimed site on the route is TAKEN back (${CL.raidTakeBack?"it must be re-cleared by a "+CL.reclaimDepth+"-layer RECLAIM street":"takeback is off"}); hacks already extracted are never lost.`};
+function routeTrack(C,rt,gs){const g=AM.buildGrid(gs);const ts=[],fw=[];for(const x of rt.sites){if(!x.claimed)continue;const sc=g.sites.find(q=>q.id===x.id);if(!sc)continue;const a=siteOf(C,x.id).assets||{};
+    const cand=g.cells.filter(c=>!c.road&&g.cheb(c.id,sc.cell)<=1&&g.spotCells.includes(c.id)).sort((p,q)=>g.cells[q.id].paths.length-g.cells[p.id].paths.length||p.id-q.id);
+    for(let u=0;u<(a.TURRET||0);u++){const c=cand[u%Math.max(1,cand.length)];if(c&&!ts.includes(c.id))ts.push(c.id)}for(let u=0;u<(a.FIREWALL||0);u++)fw.push(sc.cell)}
+  return{turretSites:ts,fwNodes:fw}}
+const routeTx=(C,rt)=>{rt=rt||C.rctx.route;const gs=C.rctx&&C.rctx.gspec;const g=gs?AM.buildGrid(gs):null;const cs=rt.sites.filter(x=>x.claimed);return `ROUTE: the raid starts at ${rt.sourceId} (corp-held), travels ${rt.streets.join(" -> ")} and reaches OUR HQ via ${rt.names.join(" > ")}. On the raid grid that is ${rt.lanes} path${rt.lanes===1?"":"s"} (${rt.streets.slice(0,rt.lanes).join(" / ")}${rt.streets.length>rt.lanes?", the rest of the route's streets are folded into them":""}); the paths cross and merge${g?` (${g.inter.length} crossing cell${g.inter.length===1?"":"s"}: ${g.inter.map(c=>AM.cname(c,g.W)).join(", ")||"none"}; chokepoints ${g.choke.map(c=>AM.cname(c,g.W)).join(", ")||"none"})`:""}. Claimed sites on the route sit on road cells and feed the raid there: ${cs.map(x=>{const a=siteOf(C,x.id).assets||{};const q=g&&g.sites.find(z=>z.id===x.id);return `${x.id}${q?" on "+AM.cname(q.cell,g.W)+" ("+g.paths[q.path].name+")":""} (${assetStr(a)})`}).join("; ")||"NONE: this route passes none of your claimed sites, so it brings no assets (claimed sites off the route do nothing)"}. Corp-held sites on it: ${rt.sites.filter(x=>!x.claimed).map(x=>x.id).join(", ")||"none"}. If corp units reach the HQ, the last claimed site on the route is TAKEN back (${CL.raidTakeBack?"it must be re-cleared by a "+CL.reclaimDepth+"-layer RECLAIM street":"takeback is off"}); hacks already extracted are never lost.`};
 function maybeRaid(C){if(!C.raidQ.length||C.screen==="end"||C.rctx)return false;return beginRaid(C,C.raidQ.shift())}
 function beginRaid(C,thr){const idx=thrList().indexOf(thr);const purge=idx===3;const away=C.run?C.crew.find(o=>o.id===C.run.op):null;const st=Math.min(3,idx+1);
-  C.rctx={thr,idx:idx+1,purge,st,interlude:!!C.run,awayCs:away&&C.crew.length>1?away.cs:null,seed:thr*131+C.raids.length,name:purge?`The PURGE (Heat ${thr})`:`Raid ${idx+1} (Heat ${thr})`,lanes:1,route:null};C.rctx.route=routeFor(C,thr);C.rctx.lanes=C.rctx.route.lanes;Object.assign(C.rctx,routeTrack(C,C.rctx.route));
+  C.rctx={thr,idx:idx+1,purge,st,interlude:!!C.run,awayCs:away&&C.crew.length>1?away.cs:null,seed:thr*131+C.raids.length,name:purge?`The PURGE (Heat ${thr})`:`Raid ${idx+1} (Heat ${thr})`,lanes:1,route:null};C.rctx.route=routeFor(C,thr);C.rctx.lanes=C.rctx.route.lanes;{const rt=C.rctx.route;C.rctx.gspec={seed:raidSeed(C),np:rt.lanes,names:rt.streets.slice(0,rt.lanes),sites:rt.sites.map(x=>({id:x.id,f:x.f,claimed:x.claimed,source:x.source}))}}Object.assign(C.rctx,routeTrack(C,C.rctx.route,C.rctx.gspec));
   C.RD=terrRD(C);C.offer=null;C.screen="brief";return true}
 /* ===================== v11: the city (designer direction 2026-11-10) =====================
    A corporation's city: 5 tier chains of sites (T1 -> T2 -> T3) on a street grid, our HQ on the west side, the corp HQ on the east. A site's netrun is ONE street (v10). */
@@ -2336,14 +2431,14 @@ const raidSeed=C=>(Math.imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0;
 function doctrineOf(C,tier){if(C.rctx&&C.rctx.forceDoc)return C.rctx.forceDoc;/* v16: a scenario fixes the doctrine */if(TIERS.indexOf(tier)<TIERS.indexOf(CL.doctrineFrom))return"STANDARD";const r={rng:raidSeed(C)^0x3C6EF372};const n=(C.rctx&&C.rctx.raidNo)||C.raids.length+1;const k=["ARMORED","SWARM","BLITZ"];const ctr=["SIEGE","SHELLING","JAMMING","FLANKING"];const pool=n>=CL.raidCounterFrom?k.concat(ctr):k;const u=TK.rnd(r);const pk=pool[Math.floor(TK.rnd(r)*pool.length)];
   if(n>=CL.raidCounterFrom&&u*100<CL.raidCounterPct){const b=AM.buildOf(raidCrew(C));if(b&&pool.includes(b.counter))return b.counter}return pk}
 const carryOn=C=>!!C.kit.quarter;
-function raidCfg(C){const T=tierFor(C.rctx.st,C.heat);return{fight:T.tier,doctrine:doctrineOf(C,T.tier),why:T.why,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...raidAssets(C)},kit:{...C.kit},lv:{ROUNDS:C.heat>=CL.heatRaid2?CL.raidRounds2:CL.raidRounds,...(C.heat>=CL.heatRaid2?{jamCap:CL.raidJamCap,tarCap:CL.raidTarCap,wallErode:CL.raidWallErode,wallErodeFrom:CL.raidWallErodeFrom}:{}),...wsLv(C)},roster:raidCrew(C),raidNo:(C.rctx&&C.rctx.raidNo)||C.raids.length+1,lanes:C.rctx.lanes,turretSites:C.rctx.turretSites}}
+function raidCfg(C){const T=tierFor(C.rctx.st,C.heat);return{fight:T.tier,doctrine:doctrineOf(C,T.tier),why:T.why,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...raidAssets(C)},kit:{...C.kit},lv:{ROUNDS:C.heat>=CL.heatRaid2?CL.raidRounds2:CL.raidRounds,...(C.heat>=CL.heatRaid2?{jamCap:CL.raidJamCap,tarCap:CL.raidTarCap,wallErode:CL.raidWallErode,wallErodeFrom:CL.raidWallErodeFrom}:{}),...wsLv(C)},roster:raidCrew(C),raidNo:(C.rctx&&C.rctx.raidNo)||C.raids.length+1,lanes:C.rctx.lanes,turretSites:C.rctx.turretSites,gspec:C.rctx.gspec}}
 function makeRaid(C){const cfg=raidCfg(C);const s=AM.newState(raidSeed(C),cfg);if(CL.distHpPct)s.hpPct=Math.round(s.hpPct*(1+CL.distHpPct*(C.rctx.st-1)/100));s.hpPct=Math.max(1,Math.round(s.hpPct*(100+heatPctOf(C.heat))/100));if(C.heat>=CL.heatRaid3)s.hpPct=Math.round(s.hpPct*(100+CL.heat75Pct)/100);if(C.rctx.purge)s.hpPct=Math.round(s.hpPct*(100+CL.purgePct)/100);return{cfg,s}}
 const corpLine=C=>AM.doctrineLine(makeRaid(C).s);
 /* bring: campaign credits added to the raid's starting credits (unspent raid credits are not kept) */
 function deploy(C,bring){bring=bring==null?C.credits:bring;const mr=makeRaid(C);C.rcfg=mr.cfg;const s=mr.s;C.credits-=bring;C.cSpent.raid+=bring;s.credits+=bring;C.bring=bring;
   if(carryOn(C)&&C.carry.length)for(const w of C.carry)s.wpns.push({id:s.wid++,k:w.k,st:w.st,hold:null});
   {const od=C.up&&C.up.order;if(od){if(od.st<=1){if(!s.shop.includes(od.k))s.shop[0]=od.k;s.startLog.push(`Ordered: a ${AM.WPN[od.k].n} is in the first shop.`)}else{s.wpns.push({id:s.wid++,k:od.k,st:od.st,hold:null});s.startLog.push(`Ordered: a ${AM.WPN[od.k].n}${AM.stars(od.st)} is in your inventory.`)}C.up.order=null}const ds=Object.keys((C.up&&C.up.dev)||{});if(ds.length)s.startLog.push(`Device stars (campaign): ${ds.map(k=>AM.DEV[k].n).join(", ")}.`);if(C.up&&C.up.inv)s.startLog.push(`Bought inventory slots: +${C.up.inv}.`)}
-  if(C.rctx&&C.rctx.fwNodes)for(const nd of C.rctx.fwNodes){const d=(s.dinv||[]).find(x=>x.k==="BARRICADE");if(!d)break;const sp=[nd,...(s.lanes>=2&&nd<s.lv.laneJoin?Array.from({length:s.lanes},(_,i)=>AM.spotId(nd,i+1)):[])];for(const q of sp){if(!AM.whyDev(s,d.id,q)){AM.placeDev(s,d.id,q);s.startLog.push(`FIREWALL site: a BARRICADE stands at node ${nd}.`);break}}}
+  if(C.rctx&&C.rctx.fwNodes)for(const nd of C.rctx.fwNodes){const d=(s.dinv||[]).find(x=>x.k==="BARRICADE");if(!d)break;if(!AM.whyDev(s,d.id,nd)){AM.placeDev(s,d.id,nd);s.startLog.push(`FIREWALL site: a BARRICADE stands on ${AM.cname(nd)}.`)}}
   C.rs=s;C.rundo=[];C.rev=null;C.rpre=null;C.rmsg="";C.rstat={kills:{},syn:{},procs:{}};
   C.rlog=[`${C.rctx.name}${C.rctx.awayCs?" (INTERLUDE: "+C.rctx.awayCs+" is on the street and cannot defend)":""}: the corp strikes back (${AM.FIGHTS[s.fight].nm} waves, ${AM.DOCTRINES[s.doctrine].n} doctrine, ${s.lv.ROUNDS} rounds). ${AM.doctrineLine(s)}. ${crewLine(C)}`,...s.startLog,`Buy weapons into the inventory, merge, equip, place your crew, then START ROUND.`];C.screen="raid";return true}
 /* every raid move goes through here: the state before and after are compared and every weapon that changes hands is named in the log (nothing moves silently) */
@@ -2534,21 +2629,21 @@ function doMove0(C,id){if(!C||typeof id!=="string")return false;if(/[<>]/.test(i
     if(a==="round")return rRound(C);
     if(s.result)return false;
     if(AM.pending(s).length&&a!=="talent")return false;
-    const [x,y]=b.split("@");const n1=x===""||x==null?NaN:+x,n2=y===""||y==null?NaN:+y;const op=i=>s.ops.find(o=>o.id===i),wp=i=>s.wpns.find(w=>w.id===i),wn=w=>w?AM.WPN[w.k].n+AM.stars(w.st):"?";
+    const [x,y]=b.split("@");const cr=v=>/^[A-Za-z]\d+$/.test(v)?AM.cellRef(v):+v;const n1=x===""||x==null?NaN:cr(x),n2=y===""||y==null?NaN:cr(y);const op=i=>s.ops.find(o=>o.id===i),wp=i=>s.wpns.find(w=>w.id===i),wn=w=>w?AM.WPN[w.k].n+AM.stars(w.st):"?";
     if(a==="buy"){const k=s.shop[n1];return k?rAct(C,t=>AM.buy(t,n1),`bought ${AM.WPN[k].n}`):false}
     if(a==="reroll")return rAct(C,t=>AM.reroll(t),"rerolled the shop");
     if(a==="sell"){const w=wp(n1);return w?rAct(C,t=>AM.sell(t,n1),`sold ${wn(w)}`):false}
     if(a==="equip"||a==="pair"){let wi=n1,oi=n2;if(a==="equip"){const q=b.split(":");wi=+q[0];oi=+q[1]}const w=wp(wi),o=op(oi);return w&&o?rAct(C,t=>AM.equip(t,wi,oi),`equipped ${wn(w)} on ${o.cs}`):false}
     if(a==="unequip"||a==="unpair"){const w=wp(n1);return w?rAct(C,t=>AM.unequip(t,n1),`${wn(w)} to the inventory`):false}
     if(a==="merge"){const [k0,st]=b.split(":");const k=wkey(k0);const p=AM.mergePlan(s,k,+st);return p&&AM.canMerge(s,k,+st)?rAct(C,t=>AM.merge(t,k,+st),`merged ${p.use.length} ${AM.WPN[k].n} ★${st} into one ★${+st+1} (consumed ${p.gone.map(w=>"#"+w.id+(w.hold!==null?" off "+holderTx(s,w.hold):"")).join(", ")})`):false}
-    if(a==="place"){const o=op(n1);return o?rAct(C,t=>AM.place(t,n1,n2),`${o.cs} to spot ${n2}`):false}
+    if(a==="place"){const o=op(n1);return o?rAct(C,t=>AM.place(t,n1,n2),`${o.cs} to ${AM.cname(n2)}`):false}
     if(a==="bench"){const o=op(n1);return o?rAct(C,t=>AM.unplace(t,n1),`${o.cs} to the bench`):false}
     if(a==="talent"){const o=op(n1);const e=o&&o.offers[0]&&o.offers[0][n2];return e?rAct(C,t=>AM.pickTalent(t,n1,n2),`${o.cs} learns ${AM.TALENTS[e.k].n}`):false}
     if(a==="rare")return rAct(C,t=>AM.buyRare(t),"bought the rare weapon");
     if(a==="dbuy"){const k=s.dshop[n1];return k?rAct(C,t=>AM.buyDev(t,n1),`bought a ${AM.DEV[k].n}`):false}
-    if(a==="dplace"){const d=s.dinv.find(x=>x.id===n1)||s.dev.find(x=>x.id===n1);return d?rAct(C,t=>AM.placeDev(t,n1,n2),`${AM.DEV[d.k].n} to node ${n2}`):false}
+    if(a==="dplace"){const d=s.dinv.find(x=>x.id===n1)||s.dev.find(x=>x.id===n1);return d?rAct(C,t=>AM.placeDev(t,n1,n2),`${AM.DEV[d.k].n} to ${AM.cname(n2)}`):false}
     if(a==="dpick"){const d=s.dev.find(x=>x.id===n1);return d?rAct(C,t=>AM.pickDev(t,n1),`${AM.DEV[d.k].n} back to the device inventory`):false}
-    if(a==="clay")return rAct(C,t=>AM.setClay(t,n1),`claymore at ${n1}`);
+    if(a==="clay")return rAct(C,t=>AM.setClay(t,n1),`claymore at ${AM.cname(n1)}`);
     return false}
   if(sc==="after"){const r=C.after;if(a==="continue")return afterDone(C);
     if(a==="relic"){if(r.relicTaken||!r.relics.length)return false;if(b!=="skip"){if(!r.relics.includes(b))return false;C.kit[b]=true}r.relicTaken=true;return true}
@@ -2575,11 +2670,11 @@ function whyNot(C,id){id=String(id);if(id==="restart")return"Restart works insid
   if(a==="buy"){const k=s.shop[+b];if(!k)return"That shop slot is empty.";if(s.credits<AM.costOf(s,k))return`Not enough credits: ${AM.WPN[k].n} costs ${AM.costOf(s,k)}c, you have ${s.credits}c.`;return`Inventory full (${AM.armory(s).length}/${s.lv.ARMORY}): sell or merge first.`}
   if(a==="reroll")return"Not enough credits to reroll.";
   if(a==="sell"){const w=s.wpns.find(x=>x.id===+b);return w&&w.own?"A starter weapon is never sold.":"No such weapon."}
-  if(a==="place"){const q=b.split("@").map(Number);return AM.whyPlace(s,q[0],q[1])||"That placement is not legal."}
+  if(a==="place"){const q=b.split("@").map(AM.cellRef);return AM.whyPlace(s,q[0],q[1])||"That placement is not legal."}
   if(a==="merge"){const q=b.split(":");q[0]=wkey(q[0]);if(!AM.WPN[q[0]])return`No weapon called "${b.split(":")[0]}": use the key (e.g. merge:SMG:1) or the shown name (merge:Rail Rifle:1).`;if(![1,2].includes(+q[1]))return`merge:KEY:STAR needs a star of 1 or 2 (a ★1 merge makes a ★2).`;const have=s.wpns.filter(w=>w.k===q[0]&&w.st===+q[1]&&!w.own).length+(AM.starterAt(s,q[0],+q[1])?1:0);return`Not enough copies to merge: ${have} of ${AM.mergeN(s)} (a starter weapon counts and stays).`}
   if(a==="rare")return"The rare weapon is not available (credits, inventory space, or already taken).";
   if(a==="dbuy"){const k=s.dshop[+b];if(!k)return"That device slot is empty.";return`Not enough credits: ${AM.DEV[k].n} costs ${AM.devCost(s.lv,k)}c, you have ${s.credits}c.`}
-  if(a==="dplace"){const q=b.split("@").map(Number);return AM.whyDev(s,q[0],q[1])||"That placement is not legal."}
+  if(a==="dplace"){const q=b.split("@").map(AM.cellRef);return AM.whyDev(s,q[0],q[1])||"That placement is not legal."}
   if(a==="dpick")return"No such placed device.";
   return"That move is not legal now."}
 /* the hand shifts after every play: a play:H whose card is not the one named is stale */
@@ -2651,19 +2746,19 @@ function raidMoves(C){const s=C.rs,M=[];if(s.result)return[{id:"continue",tx:`Co
   for(const w of s.wpns){for(const o of s.ops){if(!AM.canEquip(s,w.id,o.id))continue;const sy=AM.synOf(s,o,w.k).map(y=>y.id);M.push({id:`equip:${w.id}:${o.id}`,tx:`Equip #${w.id} ${wn(w)}${w.hold===null?" (from the inventory)":" (from "+holderTx(s,w.hold)+")"} on ${o.cs}${sy.length?` (${sy.join(", ")})`:""}${o.spot===null?" (on the bench: place them to see the effect)":""}: ${wd(w,o)}${o.spot===null||!ex?"":fx(tr(t=>AM.equip(t,w.id,o.id)))}`})}
     if(w.hold!==null)M.push({id:`unequip:${w.id}`,tx:`#${w.id} ${wn(w)} back to the inventory`});if(AM.canSell(s,w.id))M.push({id:`sell:${w.id}`,tx:`Sell #${w.id} ${wn(w)} for ${AM.sellValue(s,w)}c`})}
   for(const o of s.ops){const opts=[];for(const n of AM.allSpots(s)){if(o.spot===n||!AM.canPlace(s,o.id,n))continue;const f=ex?tr(t=>AM.place(t,o.id,n)):null;opts.push({n,f,v:ex?sc(f):n})}
-    opts.sort((a,b)=>AM.laneOf(a.n)-AM.laneOf(b.n)||AM.nodeOf(a.n)-AM.nodeOf(b.n));/* v9b: listed by lane, then node, never by merit: the forecast of every spot is in the line, you read it */
-    if(ex){const cp=f=>f?`core ${f.coreTo-f.coreFrom}, front ${f.from}→${f.to}, ${f.kills.length}/${f.units.length} killed`:"-";M.push({id:`place:${o.id}@<spot>`,tx:`${o.cs} to a spot (send place:${o.id}@N; listed by lane, then node, NOT by merit; forecast per spot): ${opts.map(p=>p.n+" ["+cp(p.f)+"]").join(" | ")}${o.spot!==null&&AM.dugBase(s,o)>0?`; moving loses DUG IN ${AM.dugBase(s,o)}`:""}`})}
-    else if(opts.length)M.push({id:`place:${o.id}@<spot>`,tx:`${o.cs} to a spot (send place:${o.id}@N with N one of: ${opts.map(p=>p.n).join(",")})${o.spot!==null&&AM.dugBase(s,o)>0?`; moving loses DUG IN ${AM.dugBase(s,o)}`:""}`});
-    if(o.spot!==null)M.push({id:`bench:${o.id}`,tx:`${o.cs} off spot ${o.spot} to the bench${ex?": "+fx(tr(t=>AM.unplace(t,o.id))):""}${AM.dugBase(s,o)>0?`; benching loses DUG IN ${AM.dugBase(s,o)}`:""}`})}
+    opts.sort((a,b)=>a.n-b.n);/* listed by cell, never by merit: the coverage and forecast of every cell is in the line, you read it */
+    if(ex){const cp=f=>f?`core ${f.coreTo-f.coreFrom}, front ${f.from}→${f.to}, ${f.kills.length}/${f.units.length} killed`:"-";M.push({id:`place:${o.id}@<spot>`,tx:`${o.cs} to a cell (send place:${o.id}@CELL, a name like C4 or its number; listed by cell, NOT by merit; coverage and forecast per cell): ${opts.map(p=>AM.cname(p.n)+"="+p.n+" ["+covTx(s,o,p.n)+"; "+cp(p.f)+"]").join(" | ")}${o.spot!==null&&AM.dugBase(s,o)>0?`; moving loses DUG IN ${AM.dugBase(s,o)}`:""}`})}
+    else if(opts.length)M.push({id:`place:${o.id}@<spot>`,tx:`${o.cs} to a cell (send place:${o.id}@CELL with CELL one of: ${opts.map(p=>AM.cname(p.n)+"="+p.n+" ["+covTx(s,o,p.n)+"]").join(", ")})${o.spot!==null&&AM.dugBase(s,o)>0?`; moving loses DUG IN ${AM.dugBase(s,o)}`:""}`});
+    if(o.spot!==null)M.push({id:`bench:${o.id}`,tx:`${o.cs} off ${AM.cname(o.spot)} to the bench${ex?": "+fx(tr(t=>AM.unplace(t,o.id))):""}${AM.dugBase(s,o)>0?`; benching loses DUG IN ${AM.dugBase(s,o)}`:""}`})}
   for(const d of s.dshop.map((k,i)=>({k,i})))if(d.k&&AM.canBuyDev(s,d.i))M.push({id:`dbuy:${d.i}`,tx:`Buy a ${AM.DEV[d.k].n} into the device inventory (${AM.devCost(s.lv,d.k)}c of ${s.credits}): ${AM.DEV[d.k].tx(s.lv)}`});
-  const nodeList=a=>a.map(p=>p.n).sort((x,y)=>x-y).join(",");
-  for(const d of s.dinv){const opts=[];for(const n of AM.allSpots(s)){if(AM.whyDev(s,d.id,n))continue;const f=ex?tr(t=>AM.placeDev(t,d.id,n)):null;opts.push({n,f,v:ex?sc(f):n})}
-    opts.sort((a,b)=>AM.laneOf(a.n)-AM.laneOf(b.n)||AM.nodeOf(a.n)-AM.nodeOf(b.n));
-    if(ex){const cp=f=>f?`front ${f.from}→${f.to}, ${f.kills.length}/${f.units.length} killed, core ${f.coreTo-f.coreFrom}`:"-";M.push({id:`dplace:${d.id}@<node>`,tx:`Place #${d.id} ${AM.DEV[d.k].n} on a node (listed by lane, then node, NOT by merit; forecast per node): ${opts.map(p=>p.n+" ["+cp(p.f)+"]").join(" | ")}`})}
-    else if(opts.length)M.push({id:`dplace:${d.id}@<node>`,tx:`Place #${d.id} ${AM.DEV[d.k].n} on a node (send dplace:${d.id}@N with N one of: ${nodeList(opts)}). ${AM.DEV[d.k].tx(s.lv)}`})}
-  for(const d of s.dev){M.push({id:`dpick:${d.id}`,tx:`Pick up #${d.id} ${AM.DEV[d.k].n} from node ${d.node} (back to the device inventory, hp ${d.hp} kept)${ex?": "+fx(tr(t=>AM.pickDev(t,d.id))):""}`});
-    const ns=[];for(const n of AM.allSpots(s))if(!AM.whyDev(s,d.id,n))ns.push({n});if(ns.length)M.push({id:`dplace:${d.id}@<node>`,tx:`Move #${d.id} ${AM.DEV[d.k].n} (now node ${d.node}) to node: ${nodeList(ns)}`})}
-  if(s.kit.claymore){const op=[];for(let n=1;n<AM.L;n++)if(AM.canClay(s,n))op.push(n);if(op.length)M.push({id:"clay:<node>",tx:`Claymore on a node (one per round${s.clay!==null?`, now ${s.clay}; the same node lifts it`:""}): ${op.join(",")}`})}
+  const nodeList=a=>a.map(p=>AM.cname(p.n)).join(",");
+  for(const d of s.dinv){const opts=[];for(const n of AM.allCells(s)){if(AM.whyDev(s,d.id,n))continue;const f=ex?tr(t=>AM.placeDev(t,d.id,n)):null;opts.push({n,f,v:ex?sc(f):n})}
+    opts.sort((a,b)=>a.n-b.n);
+    if(ex){const cp=f=>f?`front ${f.from}→${f.to}, ${f.kills.length}/${f.units.length} killed, core ${f.coreTo-f.coreFrom}`:"-";M.push({id:`dplace:${d.id}@<node>`,tx:`Place #${d.id} ${AM.DEV[d.k].n} on a cell (listed by cell, NOT by merit; forecast per cell): ${opts.map(p=>AM.cname(p.n)+"="+p.n+" ["+cp(p.f)+"]").join(" | ")}`})}
+    else if(opts.length)M.push({id:`dplace:${d.id}@<node>`,tx:`Place #${d.id} ${AM.DEV[d.k].n} on a cell (send dplace:${d.id}@CELL with CELL one of: ${opts.map(p=>AM.cname(p.n)+"="+p.n).join(", ")}). ${AM.DEV[d.k].tx(s.lv)}`})}
+  for(const d of s.dev){M.push({id:`dpick:${d.id}`,tx:`Pick up #${d.id} ${AM.DEV[d.k].n} from ${AM.cname(d.cell)} (back to the device inventory, hp ${d.hp} kept)${ex?": "+fx(tr(t=>AM.pickDev(t,d.id))):""}`});
+    const ns=[];for(const n of AM.allCells(s))if(!AM.whyDev(s,d.id,n))ns.push({n});if(ns.length)M.push({id:`dplace:${d.id}@<node>`,tx:`Move #${d.id} ${AM.DEV[d.k].n} (now ${AM.cname(d.cell)}) to a cell: ${nodeList(ns)}`})}
+  if(s.kit.claymore){const op=[];for(const n of AM.roadCells(s))if(AM.canClay(s,n))op.push(n);if(op.length)M.push({id:"clay:<cell>",tx:`Claymore on a ROAD cell (one per round${s.clay!==null?`, now ${AM.cname(s.clay)}; the same cell lifts it`:""}): ${op.map(n=>AM.cname(n)).join(",")}`})}
   if(C.rundo.length)M.push({id:"undo",tx:"Undo the last raid move this round"});return M}
 /* a text picture of the raid: the board, the shop, the crew with their numbers, and the exact forecast with one line per unit */
 function raidText(s){const L=[];const r=s.result;
@@ -2671,25 +2766,28 @@ function raidText(s){const L=[];const r=s.result;
   L.push(`Raid round ${Math.min(s.round,s.lv.ROUNDS)}/${s.lv.ROUNDS} · core ${s.core}/${s.lv.CORE} · credits ${s.credits} · front ${s.front}/${AM.L} (ground kept ${AM.L-s.front}) · ${AM.FIGHTS[s.fight].nm} waves${s.why?" ("+s.why+")":""}`);
   L.push(`CORP: ${AM.doctrineLine(s)}. ${AM.DOCTRINES[s.doctrine].tx}`);
   if(r){L.push(`RAID OVER: ${r.outcome==="lost"?"OVERRUN":`HELD, grade ${r.grade}, kept ${r.kept}`} → aftermath ${gradeOf(r).toUpperCase()}. Rounds: ${s.hist.map(h=>`${h.from}→${h.to}`).join(", ")}.`);return L.join("\n")}
-  L.push("Waves: "+s.waves.map((w,i)=>{const rr=i+1;const vis=rr<=s.round+s.assets.NODE;const grp=x=>x.cut?"-"+x.k:x.k;return `R${rr}${rr===s.round?"(now)":""} ${vis?(s.lanes>1?Array.from({length:s.lanes},(_,li)=>"lane"+(li+1)+":"+(w.filter(x=>Math.min(s.lanes,x.lane||1)===li+1).map(grp).join("")||"-")).join(" "):w.map(grp).join("")):w.filter(x=>!x.cut).length+" unknown"+(rr===s.round+1&&w.some(x=>x.k==="F"&&!x.cut)?` (but a FLANKER is coming in lane ${[...new Set(w.filter(x=>x.k==="F"&&!x.cut).map(x=>Math.min(s.lanes,x.lane||1)))].join(",")}: telegraphed a round ahead)`:"")}`}).join(" · ")+` (F Flanker ${AM.unitHp(s,"F")}hp enters at node ${s.lv.flankSpawn} from round ${s.flankFrom||s.lv.flankFrom}, walks back and shoots the nearest operator; T Trooper ${AM.unitHp(s,"T")}hp, B Bike ${AM.unitHp(s,"B")}, H Heavy ${AM.unitHp(s,"H")}, R Riot ${AM.unitHp(s,"R")}, D Drone ${AM.unitHp(s,"D")}, S Sniper ${AM.unitHp(s,"S")}, W Wrecker ${AM.unitHp(s,"W")}, M Mortar ${AM.unitHp(s,"M")}; -X struck by SPAWNER)${s.corp.length?`; survivors at the front: ${s.corp.map(u=>u.k+u.hp).join(" ")}`:""}`);
-  L.push(`Board: spots 1-${AM.L-1} beside the track${s.lanes>1?`; LANES: nodes before ${s.lv.laneJoin} are ${s.lanes} parallel lanes, a spot there is written node.lane (e.g. ${AM.spotId(5,2)} = node 5, lane 2) and covers only its own lane; spots from node ${s.lv.laneJoin} on are one joined stretch that covers all lanes. Lane fronts ${s.lf.join("/")}; the corp splits each wave across the lanes (shown above for the rounds your NODE intel reaches). Divide the crew, or leave a lane to devices`:""}; the first ${s.lv.campGap} nodes are a closed entrance camp (nobody, GHOST included); ${AM.lastStand(s)?"LAST STAND: the no-go zone is waived (any free spot or node past the front).":`the ${s.lv.GAP} nodes past the front ${s.front} are no-go.`}${s.turrets.length?` Turrets at ${s.turrets.join(",")}.`:""}${s.freeRR?` Free rerolls ${s.freeRR}.`:""}${s.kit.claymore?` Claymore ${s.clay!==null?"at "+s.clay:"unset"}.`:""}`);
+  L.push("Waves: "+s.waves.map((w,i)=>{const rr=i+1;const vis=rr<=s.round+s.assets.NODE;const grp=x=>x.cut?"-"+x.k:x.k;return `R${rr}${rr===s.round?"(now)":""} ${vis?(s.lanes>1?Array.from({length:s.lanes},(_,li)=>"path"+AM.PATH_LET[li]+":"+(w.filter(x=>Math.min(s.lanes,x.lane||1)===li+1).map(grp).join("")||"-")).join(" "):w.map(grp).join("")):w.filter(x=>!x.cut).length+" unknown"+(rr===s.round+1&&w.some(x=>x.k==="F"&&!x.cut)?` (but a FLANKER is coming in path ${[...new Set(w.filter(x=>x.k==="F"&&!x.cut).map(x=>Math.min(s.lanes,x.lane||1)))].join(",")}: telegraphed a round ahead)`:"")}`}).join(" · ")+` (F Flanker ${AM.unitHp(s,"F")}hp enters ${s.lv.flankBack} cells before the Safehouse from round ${s.flankFrom||s.lv.flankFrom}, walks back and shoots the nearest operator; T Trooper ${AM.unitHp(s,"T")}hp, B Bike ${AM.unitHp(s,"B")}, H Heavy ${AM.unitHp(s,"H")}, R Riot ${AM.unitHp(s,"R")}, D Drone ${AM.unitHp(s,"D")}, S Sniper ${AM.unitHp(s,"S")}, W Wrecker ${AM.unitHp(s,"W")}, M Mortar ${AM.unitHp(s,"M")}; -X struck by SPAWNER)${s.corp.length?`; survivors at the front: ${s.corp.map(u=>u.k+u.hp).join(" ")}`:""}`);
+  L.push(incomingText(s));
+  L.push(AM.gridText(s));L.push(`No-go: cells within ${s.lv.noGoCells} of road the corp already holds (path fronts ${s.lf.map((f,p)=>AM.GR(s).paths[p].name+" "+AM.cname(AM.GR(s).paths[p].cells[f])).join(", ")}); closed camp: within ${s.lv.campGap} cells of an entry. Operatives stand on non-road cells within ${s.lv.spotBeside} cells of a road; barricades and traps go on road cells, DECOY / BEACON / SENTRY beside the road.${s.freeRR?" Free rerolls "+s.freeRR+".":""}${s.kit.claymore?" Claymore "+(s.clay!==null?"on "+AM.cname(s.clay):"unset")+".":""}`);
   if(s.moveNote&&s.moveNote.length)L.push(`AUTO-MOVE at the start of this round: ${s.moveNote.join("; ")}.`);
   {const ds=d=>`#${d.id} ${AM.DEV[d.k].n}${d.hp!=null?" ("+d.hp+" hp)":""}${d.src?" ["+d.src+"]":""}`;
-   L.push("Device shop (moves dbuy:I): "+s.dshop.map((k,i)=>k?`${i}:${AM.DEV[k].n} ${AM.devCost(s.lv,k)}c (${AM.DEV[k].job})`:`${i}:sold`).join(" · ")+". Devices are kept until destroyed, overrun or the raid ends; one per node, nodes "+AM.wallMin(s)+"-"+(AM.L-1)+".");
-   L.push("Device inventory (dplace:ID@NODE): "+(s.dinv.map(d=>ds(d)+" - "+AM.DEV[d.k].tx(s.lv)).join(" | ")||"empty")+".");
-   L.push("Devices placed (dpick:ID, or dplace:ID@NODE to move): "+(s.dev.map(d=>`${ds(d)} on node ${d.node}`).join(" · ")||"none")+".")}
+   L.push("Device shop (moves dbuy:I): "+s.dshop.map((k,i)=>k?`${i}:${AM.DEV[k].n} ${AM.devCost(s.lv,k)}c (${AM.DEV[k].job})`:`${i}:sold`).join(" · ")+". Devices are kept until destroyed, overrun or the raid ends; one per cell (traps on road cells, DECOY / BEACON / SENTRY beside the road).");
+   L.push("Device inventory (dplace:ID@CELL): "+(s.dinv.map(d=>ds(d)+" - "+AM.DEV[d.k].tx(s.lv)).join(" | ")||"empty")+".");
+   L.push("Devices placed (dpick:ID, or dplace:ID@CELL to move): "+(s.dev.map(d=>`${ds(d)} on ${AM.cname(d.cell)}`).join(" · ")||"none")+".")}
   L.push("Shop: "+s.shop.map((k,i)=>k?`${i}:${AM.WPN[k].n} ${AM.costOf(s,k)}c [${AM.WPN[k].tags.join(" ")}]`:`${i}:sold`).join(" · "));
   if(s.auction&&s.auction.wpn&&!s.auction.wTaken)L.push(`Rare offer: rare ${AM.WPN[s.auction.wpn.k].n}${AM.stars(s.auction.wpn.st)} (${s.lv.RARE_COST}c, move rare)`);
   L.push(`Inventory (${AM.armory(s).length}/${s.lv.ARMORY}, cleared at the end of the raid): `+(AM.armory(s).map(w=>`#${w.id} ${AM.WPN[w.k].n}${AM.stars(w.st)}${w.own?" (starter, never sold; counts toward a merge and stays)":""}`).join(", ")||"empty")+`. Merges ready: `+(AM.mergeGroups(s).map(p=>`merge:${p.k}:${p.st}`).join(", ")||"none")+"."+(AM.mergeHints(s).length?" "+AM.mergeHints(s).join("; ")+".":""));
-  for(const o of s.ops){const c=AM.opCalc(s,o);const ws=AM.heldW(s,o).slice(0,AM.slots(s,o));L.push(`Crew #${o.id} ${opTx(o)}${`, xp ${o.xp}${AM.nextXp(s,o)!==null?"/"+AM.nextXp(s,o):""}`} · holds ${ws.map(w=>`#${w.id} ${AM.WPN[w.k].n}${AM.stars(w.st)}`).join(" + ")||"nothing (sidearm)"} · ${o.spot!==null?"spot "+o.spot:"bench"+(o.last!=null?" (was spot "+o.last+")":"")}${o.spot!==null?` · DUG IN ${c.dug}/${s.lv.dugMax}${c.dug?` (+${c.dug*s.lv.dugDmg}% damage, armor ${c.armor})`:""}${c.LK.names.length?" · LINKED: "+c.LK.names.join(", "):""}`:""} · ${c.list.map(x=>`${x.nm}${x.syn.length?` (${x.syn.join(", ")})`:""}: ${AM.wTx(x)}`).join("; ")}`)}
+  for(const o of s.ops){const c=AM.opCalc(s,o);const ws=AM.heldW(s,o).slice(0,AM.slots(s,o));L.push(`Crew #${o.id} ${opTx(o)}${`, xp ${o.xp}${AM.nextXp(s,o)!==null?"/"+AM.nextXp(s,o):""}`} · holds ${ws.map(w=>`#${w.id} ${AM.WPN[w.k].n}${AM.stars(w.st)}`).join(" + ")||"nothing (sidearm)"} · ${o.spot!==null?"cell "+AM.cname(o.spot)+"="+o.spot:"bench"+(o.last!=null?" (was "+AM.cname(o.last)+")":"")}${o.spot!==null?` · DUG IN ${c.dug}/${s.lv.dugMax}${c.dug?` (+${c.dug*s.lv.dugDmg}% damage, armor ${c.armor})`:""}${c.LK.names.length?" · LINKED: "+c.LK.names.join(", "):""}`:""} · ${c.list.map(x=>`${x.nm}${x.syn.length?` (${x.syn.join(", ")})`:""}: ${AM.wTx(x)}`).join("; ")}`)}
   const ls=liveSyn(s);L.push("Synergies live: "+(ls.map(y=>`${y.id} (${y.cs} + ${y.w})`).join(", ")||"none"));
   const f=fcExact()?AM.forecast(s):null;if(!f&&!r&&s.phase==="plan")L.push("FORECAST: partial (the exact forecast is switched off). Kills, where the front stops, the core and the grade so far are hidden; the waves, the doctrine, every operator's numbers (above) and the devices' rules are shown. CMP.dev.exact(true) shows the exact round.");
   if(f){L.push(`FORECAST round ${s.round}: ${AM.headline(f,s,true)}${Object.keys(f.procs).length?`, synergies fire ${Object.entries(f.procs).map(([k,v])=>k+" ×"+v).join(", ")}`:""}${f.cred.length?`, kill pay ${f.cred.map(c=>c.cs+" +"+c.c).join(", ")}`:""}${f.lvUp.length?`, level up ${f.lvUp.map(x=>x.cs+" → "+x.lv).join(", ")}`:""}.`);
     if(f.xp.length)L.push("  XP: "+f.xp.map(x=>`${x.cs} ${x.from}→${x.to}${x.need!==null?"/"+x.need:""} (+${x.g})${f.lvUp.some(y=>y.cs===x.cs&&y.lv>x.lv0)?" LEVEL UP":""}`).join(" · "));
     const rs=f.units.map(u=>({u,r:AM.reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);for(const x of rs)L.push("  "+x.r.tx);
     for(const t of f.dlog)L.push("  DEVICE "+t);for(const q of f.sup)L.push(`  SUPPRESSED ${q.cs}: ${q.lost} shot${q.lost===1?"":"s"} lost (${q.pinned} pinned)`);if(f.snipes.length)L.push("  CORP FIRE: "+f.snipes.map(x=>`t${x.t} ${x.u} → ${x.at}${x.sup?" (shots lost "+x.sup+")":""}`).join("; "))}
-  if(!r&&s.phase==="plan"){const lk=AM.linksOf(s);L.push("Links: "+(lk.map(l=>`${l.a.cs}(spot ${l.a.spot}) ~ ${l.b.cs}(spot ${l.b.spot}) ${l.fx.id}: ${l.fx.tx}`).join(" · ")||"none (operators on neighboring spots, within "+s.lv.linkReach+", form a LINK)")+".")}
+  if(!r&&s.phase==="plan"){const lk=AM.linksOf(s);L.push("Links: "+(lk.map(l=>`${l.a.cs}(${AM.cname(l.a.spot)}) ~ ${l.b.cs}(${AM.cname(l.b.spot)}) ${l.fx.id}: ${l.fx.tx}`).join(" · ")||"none (operators on neighboring spots, within "+s.lv.linkReach+", form a LINK)")+".")}
   return L.join("\n")}
+const covTx=(s,o,n)=>{const old=o.spot;o.spot=n;const r=AM.reachOfOp(s,o);o.spot=old;return AM.coverTx(s,n,r)};
+function incomingText(s){const out=[];const last=Math.min(s.lv.ROUNDS,s.round+1+(s.assets.NODE||0));for(let r=s.round;r<=last;r++){const inc=AM.incoming(s,r);out.push(`INCOMING round ${r}${r===s.round?" (now)":""}: `+inc.map(p=>`${p.name} [${AM.PATH_LET[p.path]}]: `+(p.units.map(u=>`${AM.UNITS[u.k].n} ${u.hp}hp${u.armor?" armor "+u.armor:""}${u.spd>1?" speed "+u.spd:""}${u.reach?" shoots "+u.reach+" cells":""} enters t${u.enter}${u.cut?" (struck by SPAWNER)":""}`).join(", ")||"nobody")+(r===s.round&&p.surv.length?` (+ ${p.surv.length} survivors waiting at the front)`:"")).join(" | "))}return out.join("\n")}
 function legal(C){const M=legal0(C);if((C.screen==="fight"||C.screen==="raid")&&DEV.RST[C.screen])M.push({id:"restart",tx:`Restart this ${C.screen} from its start (dev option): the same ${C.screen==="fight"?"wheel and deck order":"wave and shop"}, an exact retry`});return M}
 function legal0(C){const sc=C.screen,M=[];
   if(sc==="ops"){for(const k of OPK)M.push({id:`op:${k}`,tx:`${C.pick.includes(k)?"Unpick":"Pick"} ${k} ${opTx(C.cand.find(o=>o.cls===k))}: starter deck of ${CL.starterSize} (core + ${TK.CLASSCARDS[k].starter.map(TK.cname).join(", ")}); offered from ${TK.classOffers(k).length} cards built around ${CLASSSYN[k].card}; netrun: ${TK.OPS[k].tx} Raid: traits ${trTx(C.cand.find(o=>o.cls===k))} (rolled now, kept for the campaign).`});if(C.pick.length===2)M.push({id:"start",tx:`Start the campaign with ${C.pick.join(" + ")}`})}
@@ -3095,7 +3193,7 @@ Object.assign(DEV,(function(){
     const rt=C.rctx.route;const rs=rt.sites.filter(x=>!x.source);
     if(am){rs.forEach(x=>{const s=siteOf(C,x.id);if(s.state!=="claimed")markClaimed(C,s);x.claimed=true;s.assets={}});
       kinds.forEach((k,i)=>{if(!rs.length)return;const s=siteOf(C,rs[i%rs.length].id);s.assets[k]=Math.min(ASSET_CAP,(s.assets[k]||0)+1)})}
-    Object.assign(C.rctx,routeTrack(C,rt));C.RD=terrRD(C);
+    C.rctx.gspec.sites=rt.sites.map(x=>({id:x.id,f:x.f,claimed:x.claimed,source:x.source}));Object.assign(C.rctx,routeTrack(C,rt,C.rctx.gspec));C.RD=terrRD(C);
     if(!deploy(C,spec.bring!=null?Math.min(C.credits,Math.floor(spec.bring)):C.credits))err("The raid could not be deployed.");
     const s=C.rs;const devs=(spec.devices||(rb?rb.dev:[])).map(devKey).slice(0,3);for(const k of devs)s.dinv.push({id:s.did++,k,src:"scenario"});
     for(const w of(spec.inventory||[])){const x=parseW(w);s.wpns.push({id:s.wid++,k:x.k,st:x.st,hold:null})}
