@@ -1741,7 +1741,12 @@ function crewRoles(s){const have={};const add=(r,src)=>{(have[r]=have[r]||[]).pu
   return have}
 /** the chains the crew can form now (every group has a role), and the roles still missing */
 function chainsReady(s){const have=crewRoles(s);const ok=c=>c.need.every(gr=>gr.some(r=>have[r]));return{have,ready:CHAINS.filter(ok).map(c=>c.id),missing:ROLEK.filter(r=>!have[r])}}
-Object.assign(LVDEF,{chHeldMul:2,chBunch:1,chBunchMax:3,chMendPer:1,chMendCap:3,chCounter:2,chPin:3,chSnipeResist:1,chExposePct:50,chRedirSlow:1,chSupDmg:1,chEconPay:2});
+Object.assign(LVDEF,{chHeldMul:2,chBunch:1,chBunchMax:3,chMendPer:1,chMendCap:3,chCounter:2,chPin:6,chSnipeResist:1,chExposePct:75,chRedirSlow:1,chSupDmg:1,chEconPay:2});
+Object.assign(LVDEF,{chExposeSpread:1,chRedirPct:50,chPinPct:15,chSupOut:4,chSupPct:70});
+Object.assign(LVN,{chSupOut:"v30 SUPPORT + REACH: extra damage of a SNIPE or BOMBARD hit on a unit that is in reach only because of the support (Spotter, Uplink, Beacon, Mast)",chSupPct:"v30 SUPPORT + REACH: and this percent more of the hit",chPinPct:"v30 PIN + SNIPE: a SNIPE hit on the held front unit also deals this percent of the unit's starting health (tough units are the snipe line's targets)"});
+Object.assign(LVN,{chExposeSpread:"v30 SHRED + ANY: 1 = a SHRED hit exposes every unit on the target's cell",chRedirPct:"v30 REDIRECT + HELD: percent extra damage every source deals to a unit a Gate sent the long way (0 = off)"});
+Object.assign(LVDEF,{chStagger:2,chStaggerN:3,chRamp:3,chRampMax:4,chBox:4,chCarry:1});
+Object.assign(LVN,{chStagger:"v30 PIN + SNIPE kill box: moves the units behind a SNIPE kill on a held front unit lose",chStaggerN:"v30 kill box: how many units behind the kill are staggered",chRamp:"v30 kill box: extra damage on the next pin hit for each earlier SNIPE kill on a held front unit on that path this round",chRampMax:"v30 kill box: most ramp kills counted",chBox:"v30 kill box: extra damage of a SNIPE hit on a unit held at a MENDED block (BLOCK + MEND feeds the sniper)",chCarry:"v30 kill box: 1 = overkill damage of a SNIPE kill carries to the next unit in the file (0 = off)"});
 Object.assign(LVN,{chHeldMul:"v28 HELD + BOMBARD: damage multiplier on a held unit hit by a splash, blast or mine",chBunch:"v28 HELD + BOMBARD: extra damage for each other held unit on the target cell",chBunchMax:"v28 HELD + BOMBARD: most other held units counted",chMendPer:"v28 BLOCK + MEND: extra hp mended per unit pressing a mended block that tick",chMendCap:"v28 BLOCK + MEND: most pressing units counted",chCounter:"v28 BLOCK + MEND: damage a mended block deals to each unit that smashes it",chPin:"v28 PIN + SNIPE: extra damage of a SNIPE hit on the held front unit",chSnipeResist:"v28: damage a Heavy takes less from a SNIPE hit until exposed or stripped",chExposePct:"v28 SHRED + ANY: percent extra every other source deals to an exposed unit",chRedirSlow:"v28 REDIRECT + HELD: moves a Gate-redirected unit loses",chSupDmg:"v28 SUPPORT + REACH: extra damage when support reach covers a second path",chEconPay:"v28 ECON + COMBO: credits a kill on a chain-touched unit pays"});
 /* does this weapon match the class's weapon synergy (base stats; the live bonus reads the effective reach) */
 function synMatchW(cls,k,lv){const cw=CLASSSYN[cls]&&CLASSSYN[cls].weapon;const d=WPN[k];if(!cw||!d)return false;switch(cw.id){case"SHORT":return !!d.shots&&d.rng<=lv.shortMax;case"LONG":return !!d.shots&&d.rng>=lv.longMin;case"TECH":return d.tags.includes("TECH");case"BUILD":return !!d.wall}return false}
@@ -2190,7 +2195,7 @@ function opCalc(s,o,F,T){F=F||fielded(s);T=T||teamOf(s,F);let rb=(hasT(s,o,"STEA
   const LK={reach:0,first:0,focus:0,armor:0,dug:0,wind:0,names:[]};
   if(o.spot!==null&&s.lv.linkReach!==undefined)for(const l of linksOf(s,F))if(l.a===o||l.b===o){LK[l.fx.k]++;LK.names.push(`${l.fx.id} with ${(l.a===o?l.b:l.a).cs}`)}
   if(LK.reach){rb+=LK.reach;why.push("SHARED REACH")}
-  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const bc=(s.lv.barArmor||0)>0&&o.spot!==null&&s.dev.some(d=>d.k==="BARRICADE"&&d.hp>0&&GR(s).cheb(d.cell,o.spot)<=s.lv.barArmorReach)?s.lv.barArmor:0;if(bc)why.push("BARRICADE COVER");const stoic=hasT(s,o,"STOIC")?s.lv.stoicArmor:0;if(stoic)why.push("STOIC");const armor=dug*(s.lv.dugArmor||0)+LK.armor+bc+stoic;const X={dug,LK,supRb:why.filter(x=>/^(SPOTTER|UPLINK|BEACON|RELAY MAST)/.test(x)).length};
+  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const bc=(s.lv.barArmor||0)>0&&o.spot!==null&&s.dev.some(d=>d.k==="BARRICADE"&&d.hp>0&&GR(s).cheb(d.cell,o.spot)<=s.lv.barArmorReach)?s.lv.barArmor:0;if(bc)why.push("BARRICADE COVER");const stoic=hasT(s,o,"STOIC")?s.lv.stoicArmor:0;if(stoic)why.push("STOIC");const armor=dug*(s.lv.dugArmor||0)+LK.armor+bc+stoic;const X={dug,LK,supRole:why.filter(x=>/^(SPOTTER|BEACON|RELAY MAST)/.test(x)).length,supRb:why.filter(x=>/^(SPOTTER|UPLINK|BEACON|RELAY MAST)/.test(x)).length};
   const ws=heldW(s,o).slice(0,slots(s,o));return{rb,why,dug,armor,LK,list:ws.length?ws.map(w=>wCalc(s,o,w,rb,T,X)):[wCalc(s,o,null,rb,T,X)]}}
 function wCalc(s,o,w,rb,T,X){X=X||{};const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};const tags=d.tags;const sy=w?synOf(s,o,w.k).map(y=>y.id):[];const has=id=>sy.includes(id);
   const st=(w?w.st:1)+tc(o,"STAR")+((w&&hasT(s,o,"MASTER")&&heldW(s,o).slice(0,slots(s,o)).length<=1)?s.lv.masterStars:0);const demo=hasT(s,o,"DEMO");
@@ -2265,7 +2270,8 @@ function wCalc(s,o,w,rb,T,X){X=X||{};const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SID
     if(d.shots){r.snipe=rl.includes("SNIPE");r.bombard=!!r.splash;r.shredder=rl.includes("SHRED")}
     if(d.jam&&r.jamDmg)r.shredder=true;
     r.econ=rl.includes("ECON")||hasT(s,o,"SCAVENGER")||hasT(s,o,"INVESTOR")||o.tal.some(t=>t==="HEAD"||t==="BANK"||t==="HAGGLE"||t==="PACK");
-    if(d.shots&&X.supRb&&o.spot!==null&&(r.snipe||r.bombard)){const g=GR(s);const n2=cv=>cv.byPath.filter(n=>n>0).length;if(n2(coverOf(g,o.spot,r.rng,r.shape))>=2&&n2(coverOf(g,o.spot,Math.max(0,r.rng-X.supRb),r.shape))<2)r.supChain=true}}
+    if(d.shots&&X.supRb&&o.spot!==null&&(r.snipe||r.bombard)){const g=GR(s);const n2=cv=>cv.byPath.filter(n=>n>0).length;if(n2(coverOf(g,o.spot,r.rng,r.shape))>=2&&n2(coverOf(g,o.spot,Math.max(0,r.rng-X.supRb),r.shape))<2)r.supChain=true}
+    if(d.shots&&(r.snipe||r.bombard))r.supRb=(X.supRole||0)+(o.tal.includes("REACH")?1:0)+(w&&w.mod==="REACH"?1:0)}
   return r}
 const uName=u=>UNITS[u.k].n+" #"+u.id;
 /* resolveRound: the whole round, deterministic. Mutates s; the forecast runs it on a clone, so preview = result. */
@@ -2304,7 +2310,10 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   const live=()=>U.filter(u=>!u.dead&&u.on);
   const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&!UNITS[u.k].flank&&(!b||remOf(g,u)<remOf(g,b)||(remOf(g,u)===remOf(g,b)&&u.id<b.id)))b=u;return b?b.id:null};
   let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.cell!=null&&!fired.some(f=>f.id===id&&f.cell===a.cell))fired.push({id,cell:a.cell})};
-  const kill=(u,t,a,how)=>{u.dead=true;if(u.cn)for(const q of u.cn)ev.chains[q].kills++;ev.kills.push({id:u.id,k:u.k,cell:uc(u),path:ulane(u),tick:t,how,by:a?a.label:"?"});
+  const rampN={};
+  const kill=(u,t,a,how)=>{u.dead=true;if(CH&&a&&a.snipe&&heldU(u)&&isFront(u)){const ln=ulane(u);rampN[ln]=(rampN[ln]||0)+1;const bh=live().filter(x=>ulane(x)===ln&&x.pos<=u.pos&&!UNITS[x.k].flank).sort((x,y)=>y.pos-x.pos||x.id-y.id);for(const x of bh.slice(0,lv.chStaggerN)){x.slow=Math.max(x.slow||0,lv.chStagger)}
+      if(lv.chCarry&&u.hp<0&&bh.length&&!a.carrying){const v=bh[0];a.carrying=true;const dd=Math.max(0,-u.hp-(a.ap?0:Math.max(0,(UNITS[v.k].armor||0)-(v.shred||0))));if(dd>0)hit(a,v,dd,t,["PIN + SNIPE"],"carry");a.carrying=false}}
+    if(u.cn)for(const q of u.cn)ev.chains[q].kills++;ev.kills.push({id:u.id,k:u.k,cell:uc(u),path:ulane(u),tick:t,how,by:a?a.label:"?"});
     if(a&&a.opId!=null&&a.wind)for(const l of LNK)if(l.fx.k==="wind"&&(l.a.id===a.opId||l.b.id===a.opId)){const p=l.a.id===a.opId?l.b:l.a;OS[p.id].bs++;proc(a,"SECOND WIND")}if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=(a.bounty?3:a.scrap?s.lv.scrapPay:a.scav?1:0)+(a.pay||0);if(a.scrap)proc(a,"SCRAPPER");if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}if(CH&&u.combo&&a.econ){c+=lv.chEconPay;chn("ECON + COMBO",u);proc(a,"ECON + COMBO")}os.cred+=c}};
   const heldU=u=>u.bt>0||u.slow>0||u.jam;const isFront=u=>!live().some(x=>x!==u&&ulane(x)===ulane(u)&&x.pos>u.pos);
   /* one hit's damage: adds, then multipliers, then armor */
@@ -2312,9 +2321,12 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
     if(a.pointman&&u.id===lid)d+=2;if(a.brawler&&near)d+=1;if(a.tank&&(u.k==="H"||u.k==="R"))d+=2;if(a.skeet&&(u.k==="B"||u.k==="D"))d+=2;if(a.scope&&a.cell!=null&&g.cheb(a.cell,uc(u))>=lv.longShotMin){d+=lv.longShotDmg;tags&&tags.push("LONG SHOT")}if(a.override&&u.jam){d+=lv.overrideDmg;tags&&tags.push("OVERRIDE")}if(a.combo&&u.hurt){d+=lv.comboRaidDmg;tags&&tags.push("CHAIN RUNNER")}
     if(a.xb&&g.cells[uc(u)].paths.length>1){d+=lv.xBonus;tags&&tags.push("CROSSING")}if(a.cqb&&near)d+=lv.cqbDmg;if(a.opp&&(u.jam||u.slow>0||u.bt>0)){d+=lv.oppDmg;tags&&tags.push("OPPORTUNIST")}if(a.vsHeld&&u.bt>0){d+=a.vsHeld;tags&&tags.push("PIN DOWN")}
     if(CH){if(a.supChain){d+=lv.chSupDmg;tags&&tags.push("SUPPORT + REACH")}
-      if(a.snipe){if(heldU(u)&&isFront(u)){d+=lv.chPin;tags&&tags.push("PIN + SNIPE")}if(u.k==="H"&&!u.exp&&!(u.shred>0)&&!a.ap)d-=lv.chSnipeResist}
+      if(a.supRb&&a.cell!=null){d+=Math.ceil(d*lv.chSupPct/100-1e-9)+(!inShape(g,a.cell,uc(u),Math.max(0,a.rng-a.supRb),a.shape)?lv.chSupOut:0);tags&&!tags.includes("SUPPORT + REACH")&&tags.push("SUPPORT + REACH")}
+      if(a.snipe){if(heldU(u)&&isFront(u)){d+=lv.chPin+Math.min(lv.chRampMax,rampN[ulane(u)]||0)*lv.chRamp+(lv.chPinPct?Math.ceil(u.hp0*lv.chPinPct/100-1e-9):0);tags&&tags.push("PIN + SNIPE")}
+        {const wb=walls.get(g.paths[ulane(u)].cells[u.pos+1]);if(heldU(u)&&wb&&wb.mend>0&&wb.hp>0){d+=lv.chBox;tags&&tags.push("PIN + SNIPE")}}if(u.k==="H"&&!u.exp&&!(u.shred>0)&&!a.ap)d-=lv.chSnipeResist}
       if(a.bombard&&heldU(u))d+=Math.min(lv.chBunchMax,live().filter(x=>x!==u&&uc(x)===uc(u)&&heldU(x)).length)*lv.chBunch;
-      if(u.exp&&!a.shredder){d+=Math.ceil(d*lv.chExposePct/100-1e-9);tags&&tags.push("SHRED + ANY")}}
+      if(u.exp&&!a.shredder){d+=Math.ceil(d*lv.chExposePct/100-1e-9);tags&&tags.push("SHRED + ANY")}
+      if(u.rdr&&lv.chRedirPct){d+=Math.ceil(d*lv.chRedirPct/100-1e-9);tags&&tags.push("REDIRECT + HELD")}}
     if(a.opId!=null){if(a.focus&&u.hurt){d+=a.focus;tags&&tags.push("FOCUS FIRE")}if(a.cover1&&a.isFirst){d+=a.cover1;tags&&tags.push("COVER FIRE")}if(beacOn(a)){d+=lv.devBeaconDmg;tags&&tags.push("BEACON")}}
     let m=1;if(cool&&main){m*=2;tags&&tags.push("COOL HAND")}if(a.silentX>1&&!u.hurt){m*=a.silentX;tags&&a.silentX>2&&tags.push("PHANTOM")}
     if(a.breacher&&near&&a.heavy){m*=2;tags&&tags.push("BREACHER")}if(a.blackout&&u.jam){m*=2;tags&&tags.push("BLACKOUT")}if(CH&&a.bombard&&heldU(u)){m*=lv.chHeldMul;tags&&tags.push("HELD + BOMBARD")}if(a.vsJam&&u.jam){m*=(a.vsJamX||2);tags&&tags.push("OVERLOAD")}if(a.opener&&!a.openDone&&tags){m*=lv.mdOpenMul;tags.push("HAIR TRIGGER")}
@@ -2322,7 +2334,7 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;if(a.devId)dh[a.devId]=(dh[a.devId]||0)+1;
     {const pct=(a.dugP||0)+(a.bandP||0);if(pct!==0&&a.opId!=null){const os=OS[a.opId];os.frac+=d*pct/100;const ex=Math.trunc(os.frac+(os.frac>=0?1e-9:-1e-9));os.frac-=ex;if(ex!==0){d+=ex;tags=tags||[];if(a.dugP&&ex>0)tags.push("DUG IN");if(a.bandP>0&&ex>0)tags.push("SHORT RANGE");if(a.bandP<0&&ex<0)tags.push("LONG RANGE")}}
     if(d<=0)return false}
-    u.hp-=d;u.hurt=true;if(CH&&a.shredder)u.exp=true;if(a.shred)u.shred=Math.min(UNITS[u.k].armor||0,(u.shred||0)+a.shred);const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
+    u.hp-=d;u.hurt=true;if(CH&&a.shredder){u.exp=true;if(lv.chExposeSpread)for(const v of live())if(v!==u&&uc(v)===uc(u))v.exp=true}if(a.shred)u.shred=Math.min(UNITS[u.k].armor||0,(u.shred||0)+a.shred);const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
     if(tags)for(const g of tags){if(CHAIN_IDS.has(g)){chn(g,u);u.combo=true;(u.cn=u.cn||[]).includes(g)||u.cn.push(g)}if(g!=="COOL HAND")proc(a,g)}
     if(a.wiredHits&&u.hp>0&&!u.jam){u.jam=true;u.jamBy=a.label}
     if(a.exec&&u.hp>0&&u.hp<=2){u.hp=0;u.hits[a.label+" EXECUTIONER"]=1}
@@ -2369,7 +2381,7 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
           else if(dv.k==="SHOCK"){const sa={label:"SHOCK@"+cname(nc,g.W),cell:null,syn:[]};hit(sa,u,(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm,t,null,"");dfx(dv,`shocks ${uName(u)} (−${(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""})`);if(u.dead)break}}}
         if(!d.air){const lu=DV.find(x=>x.k==="LURE"&&x.hp>0&&g.cheb(x.cell,nc)<=lv.lureReach);if(lu&&!u.lured){u.lured=true;u.slow=Math.max(u.slow,lv.lureTurns);lu.hp-=lv.lureTake;dfx(lu,`catches ${uName(u)} (tick ${t}: it skips ${lv.lureTurns} move${lv.lureTurns===1?"":"s"}, the Lure loses ${lv.lureTake} hp)`);if(lu.hp<=0)dfx(lu,"destroyed");if(d.spd>1)break}}
         if(!d.air){const gv=devAtC(s,nc);if(gv&&gv.k==="GATE"){const cl=g.cells[nc];let bp=u.lane-1,br=g.paths[bp].n-cl.idx[bp];for(const p of cl.paths){const rm=g.paths[p].n-cl.idx[p];if(rm>br){br=rm;bp=p}}
-          if(bp!==u.lane-1){dfx(gv,`sends ${uName(u)} from path ${PATH_LET[u.lane-1]} onto path ${PATH_LET[bp]} (${br} cells to the Safehouse instead of ${g.paths[u.lane-1].n-cl.idx[u.lane-1]})`);u.lane=bp+1;u.pos=cl.idx[bp];u.max=u.pos;pp=g.paths[bp];if(CH){u.slow=Math.max(u.slow,lv.chRedirSlow);chn("REDIRECT + HELD",u)}if(d.spd>1)break}}}
+          if(bp!==u.lane-1){dfx(gv,`sends ${uName(u)} from path ${PATH_LET[u.lane-1]} onto path ${PATH_LET[bp]} (${br} cells to the Safehouse instead of ${g.paths[u.lane-1].n-cl.idx[u.lane-1]})`);u.lane=bp+1;u.pos=cl.idx[bp];u.max=u.pos;pp=g.paths[bp];if(CH){u.slow=Math.max(u.slow,lv.chRedirSlow);u.rdr=true;chn("REDIRECT + HELD",u)}if(d.spd>1)break}}}
         if(clay&&!clay.used&&nc===clay.cell&&!d.air){clay.used=t;const ca={label:"Claymore",cell:null,syn:[]};for(const v of live())if(uc(v)===nc&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
     for(const w of walls.values())if(w.press){if(lv.wallErode>0&&(w.held||0)>=lv.wallErodeFrom)w.press+=lv.wallErode;w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0&&!w.broke){w.broke=t;
       for(const b of w.blasts){for(const v of live().filter(u=>g.cheb(uc(u),w.cell)<=(b.blastR||(b.deep?2:1)))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
@@ -2991,7 +3003,34 @@ const CHAIN_B={BRAWLER:"SLOW (Shock Fence, Lure) holds the front, then point-bla
   KILLZONE:"SLOW (Slick Grenade, Tar) + BOMBARD (Grenade Launcher, Mortar, Mine) = HELD + BOMBARD (x2 and a bunch bonus)",
   BANK:"ECON + COMBO: a kill on a unit any chain touched pays +2; Bounty Carbine, SCRAPPER and BOUNTY stack on top"};
 for(const b of RBUILDS)b.chain=CHAIN_B[b.id];
-return{resultTx,ROLE_TAB,ROLES,ROLEK,CHAINS,CLASS_ROLES,itemRoles,roleTx,crewRoles,chainsReady,RBUILDS,buildOf,newState,resolveRound,forecast,buy,reroll,buyMod,fitMod,stripMod,canBuyMod,whyFit,canStrip,train,canTrain,trainCost,fortify,canFortify,fortCost,fortSites,rerollCost,inShape,shapeTx,reachShape,mergeFee,devCostS,haggle,modCostS,MODS,MODK,RAR,rarPick,aloneOp,nearX,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyRare,canBuy,canPlace,whyPlace,canEquip,canSell,wDiffLines,mergeHints,canWall,canClay,lastStand,wallMin,lsMin,headline,canStart,canReroll,canBuyRare,
+/* ===== v30 (designer 2026-11-12): REFERENCE CREWS. Hand-made WEAK / OK / STRONG crews per line and Heat; the corp is tuned to these, never to the player's crew.
+   Budget assumed (credits a campaign has put into the crew, shop value incl. merges and mods, by the raid; the campaign bot earns about 14 / 12 / 14 / 15 per raid in the raid shop plus site pay and kill pay):
+   Heat 25: 14 cumulative, Heat 50: 26, Heat 75: 40, Heat 100: 55. WEAK spends about 60 % of it on guns with no chain, OK about 90 %, STRONG all of it plus relic and bag mods. ===== */
+const RREF_HEATS=[25,50,75,100];
+const RREF_BUDGET={25:14,50:26,75:40,100:55};
+const RREF_STR=["weak","ok","strong"];
+const RREF_STAR={weak:[[1,1],[1,1],[2,1],[2,1]],ok:[[1,1],[2,1],[2,2],[3,2]],strong:[[2,1],[3,2],[3,2],[4,3]]};/* [carry, side] star by heat */
+const RREF_LINES={
+  BOMBARD:{nm:"BOMBARD hold",chain:"HELD + BOMBARD (+ BLOCK + MEND)",cls:"SAPPER",tx:"Hold the column with a mended wall and tar, then grenades and mines on the pile."},
+  SNIPE:{nm:"SNIPE kill box",chain:"PIN + SNIPE (+ BLOCK + MEND)",cls:"GUNNER",tx:"A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file."},
+  SHRED:{nm:"SHRED swarm",chain:"SHRED + ANY",cls:"HACKER",tx:"Strip and expose with a Lance, then everything else deals more."},
+  REDIRECT:{nm:"REDIRECT maze",chain:"REDIRECT + HELD",cls:"FIXER",tx:"Gates and lures send units the long way, held at walls on the longer road."},
+  SUPPORT:{nm:"SUPPORT nest",chain:"SUPPORT + REACH",cls:"GUNNER",tx:"Spotters, beacons and masts push long guns over two paths."}};
+function rrefSpec(line,str,heat){const hi=RREF_HEATS.indexOf(heat);if(hi<0||!RREF_LINES[line]||!RREF_STR.includes(str))return null;
+  const lv=hi>=2?3:2,[ca,si]=RREF_STAR[str][hi],T=(a,b)=>lv>=3?[a,b]:[a];const W=(k,st,mod)=>[{k,st,...(mod?{mod}:{})}];
+  const sg=str==="strong",ok=str!=="weak";const m=(a)=>sg&&hi>=1?a:(ok&&hi>=3?a:undefined);
+  let crew,devices,bag=[];
+  if(!ok){/* WEAK: the line's carry gun, two plain guns, no partner role */
+    const base={BOMBARD:[["SAPPER","GL"],["GUNNER","SMG"],["HACKER","DRONES"]],SNIPE:[["GUNNER","RAIL"],["SAPPER","SMG"],["HACKER","DRONES"]],SHRED:[["HACKER","LANCE"],["GUNNER","SMG"],["SAPPER","SMG"]],REDIRECT:[["GUNNER","RAIL"],["SAPPER","SMG"],["HACKER","DRONES"]],SUPPORT:[["GUNNER","MARKS"],["SAPPER","SMG"],["HACKER","DRONES"]]}[line];
+    crew=base.map(([c,k],i)=>({cls:c,lv,weapons:W(k,i===0?ca:si),talents:T("DMG","SHOT")}));devices=[]}
+  else if(line==="BOMBARD"){crew=[{cls:"FIXER",lv,weapons:W("BARRIER",si),talents:T("MENDER","DMG")},{cls:"SAPPER",lv,weapons:W("GL",ca,m("HOT")),talents:T("SHRAPNEL","DMG")},{cls:"HACKER",lv,weapons:W("SLICK",si,m("SLOW")),talents:T("DMG","SHOT")}];devices=["TAR","MINE","SHOCK"]}
+  else if(line==="SNIPE"){crew=[{cls:"FIXER",lv,weapons:W("BARRIER",si),talents:T("MENDER","DMG")},{cls:"GUNNER",lv,weapons:W("RAIL",ca,m("OPENER")),talents:T("DMG","SHOT")},{cls:"GUNNER",lv,weapons:W("MARKS",ca>1?ca-1:1,m("REACH")),talents:T("SCOPE","DMG")}];devices=["DRONE","SENTRY","TAR"]}
+  else if(line==="SHRED"){crew=[{cls:"HACKER",lv,weapons:W("LANCE",ca,m("SHRED")),talents:T("OVERRIDE","DMG")},{cls:"GUNNER",lv,weapons:W("RAIL",si,m("BELT")),talents:T("SHOT","DMG")},{cls:"SAPPER",lv,weapons:W("SMG",si,m("BELT")),talents:T("DMG","SHOT")}];devices=sg?["SENTRY","SENTRY","BEACON"]:["SENTRY","BEACON","TAR"]}
+  else if(line==="REDIRECT"){crew=[{cls:"FIXER",lv,weapons:W("BARRIER",si),talents:T("MENDER","DMG")},{cls:"GUNNER",lv,weapons:W("RAIL",ca,m("HOT")),talents:T("DMG","SHOT")},{cls:"HACKER",lv,weapons:W("SMG",si,m("BELT")),talents:T("DMG","SHOT")}];devices=sg?["GATE","LURE","SENTRY"]:["GATE","LURE","SENTRY"]}
+  else{crew=[{cls:"GUNNER",lv,traits:["STEADY"],weapons:W("MARKS",ca,m("REACH")),talents:T("REACH","SCOPE")},{cls:"GUNNER",lv,weapons:W(sg?"MARKS":"LONG",si),talents:T("REACH","DMG")},{cls:"HACKER",lv,weapons:W("DRONES",si),talents:T("DMG","SHOT")}];devices=["BEACON","MAST","SENTRY"]}
+  if(sg&&hi>=2)bag=hi>=3?["SHRED","HOT"]:["BELT"];
+  return{crew,devices,bag,raidCredits:str==="weak"?Math.round(RREF_BUDGET[heat]*0.4):str==="ok"?3:1}}
+return{resultTx,ROLE_TAB,RREF_HEATS,RREF_BUDGET,RREF_STR,RREF_STAR,RREF_LINES,rrefSpec,ROLES,ROLEK,CHAINS,CLASS_ROLES,itemRoles,roleTx,crewRoles,chainsReady,RBUILDS,buildOf,newState,resolveRound,forecast,buy,reroll,buyMod,fitMod,stripMod,canBuyMod,whyFit,canStrip,train,canTrain,trainCost,fortify,canFortify,fortCost,fortSites,rerollCost,inShape,shapeTx,reachShape,mergeFee,devCostS,haggle,modCostS,MODS,MODK,RAR,rarPick,aloneOp,nearX,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyRare,canBuy,canPlace,whyPlace,canEquip,canSell,wDiffLines,mergeHints,canWall,canClay,lastStand,wallMin,lsMin,headline,canStart,canReroll,canBuyRare,
   wTx,interestOf,keptOf,outlookTx,opCalc,synOf,merge,mergePlan,mergeGroups,starNeedTx,canMerge,doctrineLine,WK,nextXp,reasonOf,rollOp,rollOffer,heldW,slots,fielded,benched,armory,pending,spotFree,wouldMerge,starterAt,costOf,sellValue,mergeN,maxOps,teamOf,unitHp,tn,stars,
   LVN,DEV,DEVK,SIGDEV,LINKFX,linkFx,linksOf,dugBase,devAt,whyDev,placeDev,pickDev,canBuyDev,buyDev,devCost,devHp0,
   synMatchW,allSpots,allCells,roadCells,validSpot,lanePlan,devAtC,cname,cellRef,GR,buildGrid,LAYOUTS,LAYOUT_ORDER,validateLayout,layoutErrors,resolveLayout,gridFromLayout,wayCells,inShape,slotsInfo,slotDef,slotDepth,homeOp,coverOf,incoming,whyCell,cellLost,ROADDEV,PATH_COL,PATH_LET,wallCellFor,ucell,reachOfOp,coverTx,gridText,
@@ -3023,6 +3062,8 @@ Object.assign(CLNAME,{archMax:"Streets (v18a): the most fight nodes of one wheel
 Object.assign(CL0,{cityChains:5,hacksNeeded:3,hqDepth:10,reclaimDepth:3,siteUnits1:1,siteUnits2:1,siteUnits3:2,stTier4a:5,stTier4b:6,stTier4c:6,hackEsc:4,hackBossHp:2,hackRunHp:8,hackPower:1,heatScrub:5,heatHack:3,heatUnit:1});
 Object.assign(CLNAME,{cityChains:"City: tier chains (each is a T1, T2 and T3 site; the corp HQ opens with hacksNeeded hacks)",hacksNeeded:"Corp HQ: T3 hacks needed before the HQ netrun opens",hqDepth:"Corp HQ street: layers (the last is the BLOCK SERVER)",reclaimDepth:"RECLAIM street (a site the corp took back): layers",siteUnits1:"A claimed T1 site: units of its own asset kind",siteUnits2:"A claimed T2 site: units of its own asset kind",siteUnits3:"A claimed T3 site: units of its own asset kind",stTier4a:"Fight strength tier, Corp HQ street, layers 1-3",stTier4b:"Fight strength tier, Corp HQ street, layers 4-6",stTier4c:"Fight strength tier, Corp HQ street, layers 7 to the end",hackEsc:"HACK Kill switch: turns later the BLOCK SERVER escalation starts",hackBossHp:"HACK Armor strip: integrity removed from every BLOCK SERVER segment",hackRunHp:"HACK Overvolt: extra runner health on the HQ street",hackPower:"HACK Black market: free POWER cards for the HQ runner",heatScrub:"Heat objective site: Heat removed when cleared",heatHack:"Heat added when a T3 hack is extracted",heatUnit:"Heat points that count as one old 0-5 Heat step (boss integrity, raid strength)"});
 Object.assign(CL0,{raidJamCap:1,raidTarCap:1,raidWallErode:2,raidWallErodeFrom:3,heatWin:8,heatDeath:12,heatElite:1,heatMax:100,heatRaid1:25,heatRaid2:50,heatRaid3:75,heatPurge:100,heatElitePlus:15,heat50Hp:1,heat75Pct:40,purgePct:250,raidVent:5,raidVentLost:0,shopHeatDown:5,heatUnit:20,heatMinorEvery:0});
+Object.assign(CL0,{raidHp25:100,raidHp50:100,raidHp75:100,raidHp100:100});
+Object.assign(CLNAME,{raidHp25:"v30 corp: unit health percent of the raid at Heat 25 (tuned to the reference crews)",raidHp50:"v30 corp: unit health percent of the raid at Heat 50",raidHp75:"v30 corp: unit health percent of the raid at Heat 75",raidHp100:"v30 corp: unit health percent of the PURGE (Heat 100)"});
 Object.assign(CLNAME,{raidJamCap:"Raid (v15): most moves one corp unit loses to jams in a round (0 = no limit)",raidTarCap:"Raid (v15): most moves one corp unit loses to TAR in a round (0 = no limit)",raidWallErode:"Raid (v15): extra damage per tick to a barricade that has held raidWallErodeFrom unit-ticks (0 = off)",raidWallErodeFrom:"Raid (v15): unit-ticks a barricade holds before it erodes",heatWin:"Heat: a netrun completed (its final rack captured; the same for every site)",heatDeath:"Heat: a runner out (plus the site tier, 1 to 3)",heatElite:"Heat: each ELITE or mid server rack taken",heatMax:"Heat: the top of the meter",heatRaid1:"Heat: the first RAID fires when Heat first crosses this",heatRaid2:"Heat: the second raid; from here corp integrity +heat50Hp on every street fight",heatRaid3:"Heat: the third raid; from here raid strength +heat75Pct %",heatPurge:"Heat: the PURGE (the largest raid) fires when Heat first crosses this",heatElitePlus:"Heat at or above the first raid: percent added to elitePct on new streets",heat50Hp:"Heat at or above the second raid: corp integrity added to every street fight and the BLOCK SERVER",heat75Pct:"Heat at or above the third raid: raid unit hp +percent",purgePct:"The PURGE: raid unit hp +percent on top",raidVent:"Heat a HELD raid vents",raidVentLost:"Heat an overrun raid vents",shopHeatDown:"HQ shop (lie low): Heat lost per buy",heatUnit:"Heat points per old 0-5 step (the raid-strength table heatRaidPct0..5 and the boss integrity per Heat step run on Heat divided by this)",heatMinorEvery:"MINOR complications every N Heat (0 = off; out of scope in v11, a lever stub)"});
 Object.assign(CL0,{routeCostOwn:1,routeCostCorp:3,raidTakeBack:1});
 Object.assign(CLNAME,{routeCostOwn:"Raid route: cost of crossing a street junction or a claimed site (the raid takes the cheapest road home)",routeCostCorp:"Raid route: cost of crossing a corp-held site (a higher number keeps the raid on your own ground)",raidTakeBack:"A raid that reaches HQ takes back the last claimed site on its route (0/1)"});
@@ -3498,7 +3539,7 @@ function doctrineOf(C,tier){if(C.rctx&&C.rctx.forceDoc)return C.rctx.forceDoc;/*
   if(n>=CL.raidCounterFrom&&u*100<CL.raidCounterPct){const b=AM.buildOf(raidCrew(C));if(b&&pool.includes(b.counter))return b.counter}return pk}
 const carryOn=C=>!!C.kit.quarter;
 function raidCfg(C){const T=tierFor(C.rctx.st,C.heat);return{fight:T.tier,doctrine:doctrineOf(C,T.tier),why:T.why,assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...raidAssets(C)},kit:{...C.kit},lv:{ROUNDS:C.heat>=CL.heatRaid2?CL.raidRounds2:CL.raidRounds,...(C.heat>=CL.heatRaid2?{jamCap:CL.raidJamCap,tarCap:CL.raidTarCap,wallErode:CL.raidWallErode,wallErodeFrom:CL.raidWallErodeFrom}:{}),...wsLv(C)},roster:raidCrew(C),slots:slotCfg(C),raidNo:(C.rctx&&C.rctx.raidNo)||C.raids.length+1,lanes:C.rctx.lanes,turretSites:C.rctx.turretSites,gspec:C.rctx.gspec}}
-function makeRaid(C){const cfg=raidCfg(C);const s=AM.newState(raidSeed(C),cfg);if(CL.distHpPct)s.hpPct=Math.round(s.hpPct*(1+CL.distHpPct*(C.rctx.st-1)/100));s.hpPct=Math.max(1,Math.round(s.hpPct*(100+heatPctOf(C.heat))/100));if(C.heat>=CL.heatRaid3)s.hpPct=Math.round(s.hpPct*(100+CL.heat75Pct)/100);if(C.rctx.purge)s.hpPct=Math.round(s.hpPct*(100+CL.purgePct)/100);return{cfg,s}}
+function makeRaid(C){const cfg=raidCfg(C);const s=AM.newState(raidSeed(C),cfg);if(CL.distHpPct)s.hpPct=Math.round(s.hpPct*(1+CL.distHpPct*(C.rctx.st-1)/100));s.hpPct=Math.max(1,Math.round(s.hpPct*(100+heatPctOf(C.heat))/100));if(C.heat>=CL.heatRaid3)s.hpPct=Math.round(s.hpPct*(100+CL.heat75Pct)/100);if(C.rctx.purge)s.hpPct=Math.round(s.hpPct*(100+CL.purgePct)/100);s.hpPct=Math.max(1,Math.round(s.hpPct*CL["raidHp"+(C.heat>=CL.heatPurge?100:C.heat>=CL.heatRaid3?75:C.heat>=CL.heatRaid2?50:25)]/100));return{cfg,s}}
 const corpLine=C=>AM.doctrineLine(makeRaid(C).s);
 /* bring: campaign credits added to the raid's starting credits (unspent raid credits are not kept) */
 /* v22 bot: a physical guard (TURRET) at a site whose own kind is an economy kind, while the free picks last; own TURRET / FIREWALL stay */
@@ -3517,7 +3558,7 @@ function deploy(C,bring){const scost=slotCostTotal(C);C.credits-=scost;C.cSpent.
   if(carryOn(C)&&C.carry.length)for(const w of C.carry)s.wpns.push({id:s.wid++,k:w.k,st:w.st,hold:null});
   {const od=C.up&&C.up.order;if(od){if(od.st<=1){if(!s.shop.includes(od.k))s.shop[0]=od.k;s.startLog.push(`Ordered: a ${AM.WPN[od.k].n} is in the first shop.`)}else{s.wpns.push({id:s.wid++,k:od.k,st:od.st,hold:null});s.startLog.push(`Ordered: a ${AM.WPN[od.k].n}${AM.stars(od.st)} is in your inventory.`)}C.up.order=null}const ds=Object.keys((C.up&&C.up.dev)||{});if(ds.length)s.startLog.push(`Device stars (campaign): ${ds.map(k=>AM.DEV[k].n).join(", ")}.`);if(C.up&&C.up.inv)s.startLog.push(`Bought inventory slots: +${C.up.inv}.`)}
   if(C.rctx&&C.rctx.fwNodes)for(const nd of C.rctx.fwNodes){const d=(s.dinv||[]).find(x=>x.k==="BARRICADE");if(!d)break;if(!AM.whyDev(s,d.id,nd)){AM.placeDev(s,d.id,nd);s.startLog.push(`FIREWALL site: a BARRICADE stands on ${AM.cname(nd)}.`)}}
-  if(C.scnPost){const P=C.scnPost;C.scnPost=null;for(const k of P.devs)s.dinv.push({id:s.did++,k,src:"scenario"});for(const x of P.inv)s.wpns.push({id:s.wid++,k:x.k,st:x.st,hold:null,mod:x.mod||null});for(const k of P.bag)s.minv.push({id:s.mid++,k})}
+  if(C.scnPost){const P=C.scnPost;C.scnPost=null;for(const k of P.devs)s.dinv.push({id:s.did++,k,src:"scenario"});for(const x of P.inv)s.wpns.push({id:s.wid++,k:x.k,st:x.st,hold:null,mod:x.mod||null});for(const k of P.bag)s.minv.push({id:s.mid++,k});if(P.raw!=null)s.credits=Math.max(0,Math.floor(P.raw))}
   C.rs=s;C.rundo=[];C.rev=null;C.rpre=null;C.rmsg="";C.rstat={kills:{},syn:{},procs:{}};
   C.rlog=[`${C.rctx.name}${C.rctx.awayCs?" (INTERLUDE: "+C.rctx.awayCs+" is on the street and cannot defend)":""}: the corp strikes back (${AM.FIGHTS[s.fight].nm} waves, ${AM.DOCTRINES[s.doctrine].n} doctrine, ${s.lv.ROUNDS} rounds). ${AM.doctrineLine(s)}. ${crewLine(C)}`,...s.startLog,`Buy weapons into the inventory, merge, equip, place your crew, then START ROUND.`];C.screen="raid";return true}
 /* every raid move goes through here: the state before and after are compared and every weapon that changes hands is named in the log (nothing moves silently) */
@@ -4223,7 +4264,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v29-1 (2026-11-12)";
+const BUILD_ID="v30-1 (2026-11-12)";
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
   const cfg={autosave:true,log:true,fcCtx:true};
@@ -4413,7 +4454,7 @@ Object.assign(DEV,(function(){
     Object.assign(C.rctx,routeTrack(C,rt,C.rctx.gspec));C.RD=terrRD(C);
     /* v25: the scenario stops at the BRIEFING (the emplacement chooser, the map selector, the deploy choice); the devices, inventory and mods are handed over when the crew deploys */
     const bag=(spec.bag||[]).map(m=>{const k=String(m).toUpperCase();if(!AM.MODS[k])err(`Unknown weapon mod "${m}". Valid: ${AM.MODK.join(", ")}.`);return k});
-    C.scnPost={devs,inv,bag};
+    C.scnPost={devs,inv,bag,raw:spec.raidCredits};
     return C}
   /* ---- the city on its own ---- */
   function mkCity(spec){const crew=(spec.crew||[{cls:"GUNNER"},{cls:"HACKER"}]);const C=base(spec,crew.map(c=>clsOf(c.cls)));crew.forEach((c,i)=>setOp(C,C.crew[i],c));
