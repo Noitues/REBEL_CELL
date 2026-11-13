@@ -1668,6 +1668,44 @@ Object.assign(MODS,{
   BELT:{n:"Belt Feed",rar:1,cost:2,tx:lv=>`+${lv.mdBelt} shot a tick (every cheap automatic weapon gains most). Partners: WIDE (one on each weapon), VOLLEY, AKIMBO, BANK.`},
   HOT:{n:"Hot Load",rar:2,cost:3,tx:lv=>`+${lv.mdHot} damage a hit: twice an SMG or Drone shot, so armor 1 stops nothing. Partners: WIDE (many weapons, one mod each), BULLET HOSE, SCRAPPER.`}});
 const MODK=Object.keys(MODS);
+/* ===== v28 (designer 2026-11-12): ROLES and SYNERGY CHAINS. Every weapon, device, mod, talent and trait carries 0-2 roles; a plain gun is DAMAGE. ===== */
+const ROLES={SLOW:{ic:"⏱",tx:"holds units in the kill zone (tar, jams, stun, sticky rounds, lure)"},BLOCK:{ic:"▣",tx:"stops the front (barricades, walls, bulwark)"},MEND:{ic:"✚",tx:"keeps blocks standing (repair drone, mender)"},
+  BOMBARD:{ic:"✹",tx:"area damage: weak per target, strong on a bunched or held group"},SNIPE:{ic:"◎",tx:"high single-target damage; full value on a pinned front unit"},SHRED:{ic:"✂",tx:"exposes targets: every other source then deals more"},
+  REDIRECT:{ic:"⤳",tx:"changes where units walk (gate, lure)"},SUPPORT:{ic:"✦",tx:"buffs neighbors and reach (relay, spotter, beacon, decoy)"},ECON:{ic:"¤",tx:"pays for kills and savings"},DAMAGE:{ic:"•",tx:"plain damage: no role of its own"}};
+const ROLEK=["SLOW","BLOCK","MEND","BOMBARD","SNIPE","SHRED","REDIRECT","SUPPORT","ECON"];
+const ROLE_W={SMG:[],RAIL:["SNIPE"],GL:["BOMBARD"],FLAMER:["BOMBARD"],NAIL:["BLOCK"],CHARGE:["BLOCK","BOMBARD"],BARRIER:["BLOCK"],JAMMER:["SLOW"],DRONES:[],LANCE:["SHRED"],PISTOL:[],BLADE:["SNIPE"],LONG:["SNIPE"],SHOTGUN:["SNIPE"],MARKS:["SNIPE"],COIL:["SNIPE"],WIRE:["BLOCK"],SLICK:["SLOW","BOMBARD"],LANEG:[],PULSE:["SNIPE"],MORTAR:["BOMBARD"],CROSS:["SNIPE"],BULWARK:["BLOCK"],FLAK:["BOMBARD"],BOUNTYG:["ECON"]};
+const ROLE_D={BARRICADE:["BLOCK"],MINE:["BOMBARD"],TAR:["SLOW"],SHOCK:["BOMBARD"],DECOY:["SUPPORT"],BEACON:["SUPPORT"],SENTRY:["SNIPE"],MAST:["SUPPORT"],DRONE:["MEND"],LURE:["SLOW","REDIRECT"],GATE:["REDIRECT"]};
+const ROLE_M={REACH:["SUPPORT"],SLOW:["SLOW"],ANTIAIR:[],ANTIARM:[],SHRED:["SHRED"],CHOKE:[],SPLASH:["BOMBARD"],OPENER:["SNIPE"],SOLO:[],BELT:[],HOT:[]};
+const ROLE_T={REACH:["SUPPORT"],FORT:["BLOCK"],HEAD:["ECON"],SIGNAL:["SLOW"],EXEC:["SNIPE"],COMBO:["SHRED"],PACK:["ECON"],BANK:["ECON"],SCOPE:["SNIPE"],OVERRIDE:["SHRED"],RESON:["BOMBARD"],SHRAPNEL:["BOMBARD"],STATIC:["SHRED"],RANGEFINDER:["SNIPE"],MENDER:["MEND"],OVERSEER:["SUPPORT"],HAGGLE:["ECON"]};
+const ROLE_TR={COOLHAND:["SNIPE"],POINTMAN:["SNIPE"],DEMO:["BLOCK","BOMBARD"],SPOTTER:["SUPPORT"],WIRED:["SLOW"],SCAVENGER:["ECON"],STEADY:["SUPPORT"],TINKER:["SUPPORT"],LONER:["SNIPE"],INVESTOR:["ECON"]};
+const ROLE_TAB={W:ROLE_W,D:ROLE_D,M:ROLE_M,T:ROLE_T,R:ROLE_TR};
+/** roles of one item: kind W weapon, D device, M mod, T talent, R trait; [] = plain DAMAGE */
+const itemRoles=(kind,key)=>((ROLE_TAB[kind]||{})[key]||[]);
+const roleTx=(rl,icons)=>{const a=rl&&rl.length?rl:["DAMAGE"];return a.map(r=>(icons===false?"":ROLES[r].ic+" ")+r).join(" · ")};
+/* each operative class leans to two roles (its weapon-type synergy and its signature device) */
+const CLASS_ROLES={SAPPER:["BOMBARD","BLOCK"],HACKER:["SLOW","SHRED"],GUNNER:["SNIPE","SUPPORT"],FIXER:["BLOCK","MEND"]};
+const HOLD_R=["SLOW","BLOCK","REDIRECT"];
+/* the chains: each needs one role of every group in the crew; id = the tag named when it fires */
+const CHAINS=[
+  {id:"HELD + BOMBARD",need:[HOLD_R,["BOMBARD"]],tx:l=>"A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x"+l.chHeldMul+", and +"+l.chBunch+" for each other held unit on its cell (up to +"+l.chBunchMax+")."},
+  {id:"BLOCK + MEND",need:[["BLOCK"],["MEND"]],tx:l=>"A mended block heals +"+l.chMendPer+" more for each unit pressing it that tick (up to "+l.chMendCap+") and hits every smasher for "+l.chCounter+" (ignores armor)."},
+  {id:"PIN + SNIPE",need:[HOLD_R,["SNIPE"]],tx:l=>"A SNIPE hit on the HELD front unit of a path deals +"+l.chPin+". A Heavy resists SNIPE (-"+l.chSnipeResist+") until it is exposed or stripped."},
+  {id:"SHRED + ANY",need:[["SHRED"],["SNIPE","BOMBARD","SLOW","BLOCK","DAMAGE"]],tx:l=>"A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +"+l.chExposePct+"% (rounded up) to it."},
+  {id:"REDIRECT + HELD",need:[["REDIRECT"],["BOMBARD","SNIPE","BLOCK"]],tx:l=>"A unit sent onto another path by a Gate loses "+l.chRedirSlow+" move, so it is HELD on the longer way (the chains above then apply)."},
+  {id:"SUPPORT + REACH",need:[["SUPPORT"],["SNIPE","BOMBARD"]],tx:l=>"A SNIPE or BOMBARD weapon whose reach (from a Spotter, Uplink, Beacon or Relay Mast) covers 2 paths it could not cover without it deals +"+l.chSupDmg+" a hit."},
+  {id:"ECON + COMBO",need:[["ECON"],["SLOW","BLOCK","SNIPE","BOMBARD","SHRED","REDIRECT","MEND"]],tx:l=>"A kill on a unit any chain touched, by an operative with an ECON source, pays +"+l.chEconPay+" credits."}];
+const CHAIN_IDS=new Set(CHAINS.map(c=>c.id));
+/** roles a crew has: operators' held weapons, mods, talents, traits and the devices on the field ("DAMAGE" for a plain gun) */
+function crewRoles(s){const have={};const add=(r,src)=>{(have[r]=have[r]||[]).push(src)};
+  for(const o of fielded(s)){for(const w of heldW(s,o).slice(0,slots(s,o))){const rl=[...itemRoles("W",w.k),...(w.mod?itemRoles("M",w.mod):[])];if(!itemRoles("W",w.k).length&&WPN[w.k].shots)add("DAMAGE",o.cs+" "+WPN[w.k].n);for(const r of rl)add(r,o.cs+" "+WPN[w.k].n)}
+    for(const t of o.traits)for(const r of itemRoles("R",t))add(r,o.cs+" "+TRAITS[t].n);for(const t of o.tal)for(const r of itemRoles("T",t))add(r,o.cs+" "+TALENTS[t].n)}
+  for(const d of s.dev)if(d.hp>0)for(const r of itemRoles("D",d.k))add(r,DEV[d.k].n);
+  if(s.turrets&&s.turrets.length)add("DAMAGE","Turret");
+  return have}
+/** the chains the crew can form now (every group has a role), and the roles still missing */
+function chainsReady(s){const have=crewRoles(s);const ok=c=>c.need.every(gr=>gr.some(r=>have[r]));return{have,ready:CHAINS.filter(ok).map(c=>c.id),missing:ROLEK.filter(r=>!have[r])}}
+Object.assign(LVDEF,{chHeldMul:2,chBunch:1,chBunchMax:3,chMendPer:1,chMendCap:3,chCounter:2,chPin:3,chSnipeResist:1,chExposePct:50,chRedirSlow:1,chSupDmg:1,chEconPay:2});
+Object.assign(LVN,{chHeldMul:"v28 HELD + BOMBARD: damage multiplier on a held unit hit by a splash, blast or mine",chBunch:"v28 HELD + BOMBARD: extra damage for each other held unit on the target cell",chBunchMax:"v28 HELD + BOMBARD: most other held units counted",chMendPer:"v28 BLOCK + MEND: extra hp mended per unit pressing a mended block that tick",chMendCap:"v28 BLOCK + MEND: most pressing units counted",chCounter:"v28 BLOCK + MEND: damage a mended block deals to each unit that smashes it",chPin:"v28 PIN + SNIPE: extra damage of a SNIPE hit on the held front unit",chSnipeResist:"v28: damage a Heavy takes less from a SNIPE hit until exposed or stripped",chExposePct:"v28 SHRED + ANY: percent extra every other source deals to an exposed unit",chRedirSlow:"v28 REDIRECT + HELD: moves a Gate-redirected unit loses",chSupDmg:"v28 SUPPORT + REACH: extra damage when support reach covers a second path",chEconPay:"v28 ECON + COMBO: credits a kill on a chain-touched unit pays"});
 /* does this weapon match the class's weapon synergy (base stats; the live bonus reads the effective reach) */
 function synMatchW(cls,k,lv){const cw=CLASSSYN[cls]&&CLASSSYN[cls].weapon;const d=WPN[k];if(!cw||!d)return false;switch(cw.id){case"SHORT":return !!d.shots&&d.rng<=lv.shortMax;case"LONG":return !!d.shots&&d.rng>=lv.longMin;case"TECH":return d.tags.includes("TECH");case"BUILD":return !!d.wall}return false}
 const SIDEARM={n:"sidearm",ab:"—",tags:[],shots:1,dmg:1,rng:1};
@@ -2115,7 +2153,7 @@ function opCalc(s,o,F,T){F=F||fielded(s);T=T||teamOf(s,F);let rb=(hasT(s,o,"STEA
   const LK={reach:0,first:0,focus:0,armor:0,dug:0,wind:0,names:[]};
   if(o.spot!==null&&s.lv.linkReach!==undefined)for(const l of linksOf(s,F))if(l.a===o||l.b===o){LK[l.fx.k]++;LK.names.push(`${l.fx.id} with ${(l.a===o?l.b:l.a).cs}`)}
   if(LK.reach){rb+=LK.reach;why.push("SHARED REACH")}
-  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const bc=(s.lv.barArmor||0)>0&&o.spot!==null&&s.dev.some(d=>d.k==="BARRICADE"&&d.hp>0&&GR(s).cheb(d.cell,o.spot)<=s.lv.barArmorReach)?s.lv.barArmor:0;if(bc)why.push("BARRICADE COVER");const stoic=hasT(s,o,"STOIC")?s.lv.stoicArmor:0;if(stoic)why.push("STOIC");const armor=dug*(s.lv.dugArmor||0)+LK.armor+bc+stoic;const X={dug,LK};
+  const dug=o.spot!==null&&s.lv.dugMax!==undefined?Math.min(s.lv.dugMax,dugBase(s,o)+LK.dug):0;const bc=(s.lv.barArmor||0)>0&&o.spot!==null&&s.dev.some(d=>d.k==="BARRICADE"&&d.hp>0&&GR(s).cheb(d.cell,o.spot)<=s.lv.barArmorReach)?s.lv.barArmor:0;if(bc)why.push("BARRICADE COVER");const stoic=hasT(s,o,"STOIC")?s.lv.stoicArmor:0;if(stoic)why.push("STOIC");const armor=dug*(s.lv.dugArmor||0)+LK.armor+bc+stoic;const X={dug,LK,supRb:why.filter(x=>/^(SPOTTER|UPLINK|BEACON|RELAY MAST)/.test(x)).length};
   const ws=heldW(s,o).slice(0,slots(s,o));return{rb,why,dug,armor,LK,list:ws.length?ws.map(w=>wCalc(s,o,w,rb,T,X)):[wCalc(s,o,null,rb,T,X)]}}
 function wCalc(s,o,w,rb,T,X){X=X||{};const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};const tags=d.tags;const sy=w?synOf(s,o,w.k).map(y=>y.id):[];const has=id=>sy.includes(id);
   const st=(w?w.st:1)+tc(o,"STAR")+((w&&hasT(s,o,"MASTER")&&heldW(s,o).slice(0,slots(s,o)).length<=1)?s.lv.masterStars:0);const demo=hasT(s,o,"DEMO");
@@ -2185,6 +2223,12 @@ function wCalc(s,o,w,rb,T,X){X=X||{};const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SID
   if(r.blast&&o.tal.includes("SHRAPNEL"))r.blast+=s.lv.shrapnelAdd;
   if(r.jam&&o.tal.includes("STATIC"))r.jamDmg=(r.jamDmg||0)+s.lv.staticDmg;
   if(X.dug)r.dugP=X.dug*s.lv.dugDmg;if(X.LK){r.cover1=X.LK.first;r.focus=X.LK.focus;r.wind=X.LK.wind}
+  /* v28 roles */
+  {const rl=w?[...itemRoles("W",w.k),...(w.mod?itemRoles("M",w.mod):[])]:[];r.roles=rl;
+    if(d.shots){r.snipe=rl.includes("SNIPE");r.bombard=!!r.splash;r.shredder=rl.includes("SHRED")}
+    if(d.jam&&r.jamDmg)r.shredder=true;
+    r.econ=rl.includes("ECON")||hasT(s,o,"SCAVENGER")||hasT(s,o,"INVESTOR")||o.tal.some(t=>t==="HEAD"||t==="BANK"||t==="HAGGLE"||t==="PACK");
+    if(d.shots&&X.supRb&&o.spot!==null&&(r.snipe||r.bombard)){const g=GR(s);const n2=cv=>cv.byPath.filter(n=>n>0).length;if(n2(coverOf(g,o.spot,r.rng,r.shape))>=2&&n2(coverOf(g,o.spot,Math.max(0,r.rng-X.supRb),r.shape))<2)r.supChain=true}}
   return r}
 const uName=u=>UNITS[u.k].n+" #"+u.id;
 /* resolveRound: the whole round, deterministic. Mutates s; the forecast runs it on a clone, so preview = result. */
@@ -2196,12 +2240,13 @@ const buildOf=ops=>{let best=null,bv=0;for(const b of RBUILDS){let v=0;for(const
 const interestOf=s=>s.lv.interestPer>0?Math.min(imaxOf(s),Math.floor(Math.max(0,s.credits)/s.lv.interestPer)):0;
 function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv;const g=GR(s);
   s.moveNote=[];
-  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[],devs:[],dlog:[],sup:[],snipes:[],links:[],dug:[],paths:[],noWall:[]};
+  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[],devs:[],dlog:[],sup:[],snipes:[],links:[],dug:[],paths:[],noWall:[],chains:{}};const CH=!s.noChain;
+  const chn=(nm,u,n)=>{const c=ev.chains[nm]=ev.chains[nm]||{n:0,units:[],kills:0};c.n+=(n===undefined?1:n);if(u&&!c.units.includes(u.id))c.units.push(u.id)};
   const ulane=u=>(u.lane||1)-1;const uc=u=>ucell(g,u);const ld=(x,y)=>remOf(g,x)-remOf(g,y)||x.id-y.id;const inR=(a,u)=>inShape(g,a.cell,uc(u),a.rng,a.shape);
   const DV=s.dev;const dh={};const dstat={};for(const d of DV)dstat[d.id]={id:d.id,k:d.k,cell:d.cell,hp0:d.hp,hp:d.hp,fx:[]};const dfx=(d,t)=>{if(dstat[d.id])dstat[d.id].fx.push(t)};
   const beacOn=a=>a.cell!=null&&DV.some(d=>d.k==="BEACON"&&d.hp>0&&g.cheb(d.cell,a.cell)<=lv.beaconReach);
   for(const x of s.waves[s.round-1]||[])if(!x.cut){const ln=Math.min(s.lanes,x.lane||1);s.corp.push({id:s.uid++,k:x.k,hp:unitHp(s,x.k),pos:UNITS[x.k].flank?Math.max(1,g.paths[ln-1].n-lv.flankBack):s.lf[ln-1],lane:ln,fresh:true})}
-  const U=s.corp;for(const u of U){u.lane=u.lane||1;u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.kb=0;u.kbBy=null;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false;u.hurt=false;u.on=false;u.slow=0;u.tt=0;u.wr=0;u.shred=0;u.lured=false}
+  const U=s.corp;for(const u of U){u.lane=u.lane||1;u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.kb=0;u.kbBy=null;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false;u.hurt=false;u.on=false;u.slow=0;u.tt=0;u.wr=0;u.shred=0;u.lured=false;u.exp=false;u.combo=false;u.cn=null}
   {let i=0;U.sort((a,b)=>(a.fresh?1:0)-(b.fresh?1:0)||a.id-b.id).forEach(u=>{if(UNITS[u.k].flank)u.enter=lv.flankTick;else u.enter=1+(lv.entryStagger||0)*((u.lane||1)-1)+Math.floor((i++)/Math.max(1,lv.ENTRY))})}
   const F=fielded(s).sort((a,b)=>a.spot-b.spot);const T=teamOf(s,F);const front0=s.lf.slice();const tink=d=>F.some(o=>(hasT(s,o,"TINKER")||o.tal.includes("OVERSEER"))&&g.cheb(o.spot,d.cell)<=lv.tinkReach);
   const walls=new Map();const acts=[];const OS={};
@@ -2217,26 +2262,31 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   for(const o of F)if(o.tal.includes("MENDER"))for(const w of walls.values())if(g.cheb(w.cell,o.spot)<=lv.menderR)w.mend=Math.max(w.mend||0,lv.menderHeal);
   for(const d of DV)if(d.k==="DRONE"&&d.hp>0){let n=0;for(const w of walls.values())if(g.cheb(w.cell,d.cell)<=lv.droneReach){w.mend=(w.mend||0)+lv.droneMend;n++}dfx(d,n?`mends ${n} barricade${n===1?"":"s"} (+${lv.droneMend} hp a tick, up to its starting hp)`:"no barricade in reach")}
   for(const n of [...s.turrets].sort((a,b)=>a-b))acts.push({label:"Turret@"+cname(n,g.W),cell:n,shots:1,dmg:lv.TURD,rng:lv.turretReach,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout});
-  for(const d of DV)if(d.k==="SENTRY"&&d.hp>0)acts.push({label:"Sentry@"+cname(d.cell,g.W),cell:d.cell,shots:1,dmg:lv.devSentryDmg+(tink(d)?lv.devTinkSentry:0),rng:lv.sentryReach,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout,devId:d.id});
+  for(const d of DV)if(d.k==="SENTRY"&&d.hp>0)acts.push({label:"Sentry@"+cname(d.cell,g.W),cell:d.cell,shots:1,dmg:lv.devSentryDmg+(tink(d)?lv.devTinkSentry:0),rng:lv.sentryReach,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout,devId:d.id,snipe:true});
   const clay=s.clay!==null?{cell:s.clay,used:0}:null;
   const live=()=>U.filter(u=>!u.dead&&u.on);
   const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&!UNITS[u.k].flank&&(!b||remOf(g,u)<remOf(g,b)||(remOf(g,u)===remOf(g,b)&&u.id<b.id)))b=u;return b?b.id:null};
   let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.cell!=null&&!fired.some(f=>f.id===id&&f.cell===a.cell))fired.push({id,cell:a.cell})};
-  const kill=(u,t,a,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,cell:uc(u),path:ulane(u),tick:t,how,by:a?a.label:"?"});
-    if(a&&a.opId!=null&&a.wind)for(const l of LNK)if(l.fx.k==="wind"&&(l.a.id===a.opId||l.b.id===a.opId)){const p=l.a.id===a.opId?l.b:l.a;OS[p.id].bs++;proc(a,"SECOND WIND")}if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=(a.bounty?3:a.scrap?s.lv.scrapPay:a.scav?1:0)+(a.pay||0);if(a.scrap)proc(a,"SCRAPPER");if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}os.cred+=c}};
+  const kill=(u,t,a,how)=>{u.dead=true;if(u.cn)for(const q of u.cn)ev.chains[q].kills++;ev.kills.push({id:u.id,k:u.k,cell:uc(u),path:ulane(u),tick:t,how,by:a?a.label:"?"});
+    if(a&&a.opId!=null&&a.wind)for(const l of LNK)if(l.fx.k==="wind"&&(l.a.id===a.opId||l.b.id===a.opId)){const p=l.a.id===a.opId?l.b:l.a;OS[p.id].bs++;proc(a,"SECOND WIND")}if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=(a.bounty?3:a.scrap?s.lv.scrapPay:a.scav?1:0)+(a.pay||0);if(a.scrap)proc(a,"SCRAPPER");if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}if(CH&&u.combo&&a.econ){c+=lv.chEconPay;chn("ECON + COMBO",u);proc(a,"ECON + COMBO")}os.cred+=c}};
+  const heldU=u=>u.bt>0||u.slow>0||u.jam;const isFront=u=>!live().some(x=>x!==u&&ulane(x)===ulane(u)&&x.pos>u.pos);
   /* one hit's damage: adds, then multipliers, then armor */
   const dmgOf=(a,u,base,main,cool,lid,tags)=>{let d=base;const near=a.cell!=null&&g.cheb(a.cell,uc(u))<=1;
     if(a.pointman&&u.id===lid)d+=2;if(a.brawler&&near)d+=1;if(a.tank&&(u.k==="H"||u.k==="R"))d+=2;if(a.skeet&&(u.k==="B"||u.k==="D"))d+=2;if(a.scope&&a.cell!=null&&g.cheb(a.cell,uc(u))>=lv.longShotMin){d+=lv.longShotDmg;tags&&tags.push("LONG SHOT")}if(a.override&&u.jam){d+=lv.overrideDmg;tags&&tags.push("OVERRIDE")}if(a.combo&&u.hurt){d+=lv.comboRaidDmg;tags&&tags.push("CHAIN RUNNER")}
     if(a.xb&&g.cells[uc(u)].paths.length>1){d+=lv.xBonus;tags&&tags.push("CROSSING")}if(a.cqb&&near)d+=lv.cqbDmg;if(a.opp&&(u.jam||u.slow>0||u.bt>0)){d+=lv.oppDmg;tags&&tags.push("OPPORTUNIST")}if(a.vsHeld&&u.bt>0){d+=a.vsHeld;tags&&tags.push("PIN DOWN")}
+    if(CH){if(a.supChain){d+=lv.chSupDmg;tags&&tags.push("SUPPORT + REACH")}
+      if(a.snipe){if(heldU(u)&&isFront(u)){d+=lv.chPin;tags&&tags.push("PIN + SNIPE")}if(u.k==="H"&&!u.exp&&!(u.shred>0)&&!a.ap)d-=lv.chSnipeResist}
+      if(a.bombard&&heldU(u))d+=Math.min(lv.chBunchMax,live().filter(x=>x!==u&&uc(x)===uc(u)&&heldU(x)).length)*lv.chBunch;
+      if(u.exp&&!a.shredder){d+=Math.ceil(d*lv.chExposePct/100-1e-9);tags&&tags.push("SHRED + ANY")}}
     if(a.opId!=null){if(a.focus&&u.hurt){d+=a.focus;tags&&tags.push("FOCUS FIRE")}if(a.cover1&&a.isFirst){d+=a.cover1;tags&&tags.push("COVER FIRE")}if(beacOn(a)){d+=lv.devBeaconDmg;tags&&tags.push("BEACON")}}
     let m=1;if(cool&&main){m*=2;tags&&tags.push("COOL HAND")}if(a.silentX>1&&!u.hurt){m*=a.silentX;tags&&a.silentX>2&&tags.push("PHANTOM")}
-    if(a.breacher&&near&&a.heavy){m*=2;tags&&tags.push("BREACHER")}if(a.blackout&&u.jam){m*=2;tags&&tags.push("BLACKOUT")}if(a.vsJam&&u.jam){m*=(a.vsJamX||2);tags&&tags.push("OVERLOAD")}if(a.opener&&!a.openDone&&tags){m*=lv.mdOpenMul;tags.push("HAIR TRIGGER")}
+    if(a.breacher&&near&&a.heavy){m*=2;tags&&tags.push("BREACHER")}if(a.blackout&&u.jam){m*=2;tags&&tags.push("BLACKOUT")}if(CH&&a.bombard&&heldU(u)){m*=lv.chHeldMul;tags&&tags.push("HELD + BOMBARD")}if(a.vsJam&&u.jam){m*=(a.vsJamX||2);tags&&tags.push("OVERLOAD")}if(a.opener&&!a.openDone&&tags){m*=lv.mdOpenMul;tags.push("HAIR TRIGGER")}
     d*=m;if(!(a.ap||(a.breacher&&near&&a.heavy)))d-=Math.max(0,(UNITS[u.k].armor||0)-(u.shred||0));return Math.max(0,d)};
   const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;if(a.devId)dh[a.devId]=(dh[a.devId]||0)+1;
     {const pct=(a.dugP||0)+(a.bandP||0);if(pct!==0&&a.opId!=null){const os=OS[a.opId];os.frac+=d*pct/100;const ex=Math.trunc(os.frac+(os.frac>=0?1e-9:-1e-9));os.frac-=ex;if(ex!==0){d+=ex;tags=tags||[];if(a.dugP&&ex>0)tags.push("DUG IN");if(a.bandP>0&&ex>0)tags.push("SHORT RANGE");if(a.bandP<0&&ex<0)tags.push("LONG RANGE")}}
     if(d<=0)return false}
-    u.hp-=d;u.hurt=true;if(a.shred)u.shred=Math.min(UNITS[u.k].armor||0,(u.shred||0)+a.shred);const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
-    if(tags)for(const g of tags)if(g!=="COOL HAND")proc(a,g);
+    u.hp-=d;u.hurt=true;if(CH&&a.shredder)u.exp=true;if(a.shred)u.shred=Math.min(UNITS[u.k].armor||0,(u.shred||0)+a.shred);const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
+    if(tags)for(const g of tags){if(CHAIN_IDS.has(g)){chn(g,u);u.combo=true;(u.cn=u.cn||[]).includes(g)||u.cn.push(g)}if(g!=="COOL HAND")proc(a,g)}
     if(a.wiredHits&&u.hp>0&&!u.jam){u.jam=true;u.jamBy=a.label}
     if(a.exec&&u.hp>0&&u.hp<=2){u.hp=0;u.hits[a.label+" EXECUTIONER"]=1}
     if(u.hp<=0){kill(u,t,a,key);return true}return false};
@@ -2270,22 +2320,23 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
       if(d.wreck){const tg=DV.filter(x=>x.hp>0&&g.cheb(x.cell,uc(u))<=lv.wreckReach).sort((a,b)=>g.cheb(a.cell,uc(u))-g.cheb(b.cell,uc(u))||a.id-b.id)[0];if(tg){tg.hp-=lv.wreckDmg;u.wr++;const w=walls.get(tg.cell);if(tg.k==="BARRICADE"&&w)w.hp=Math.max(0,w.hp-lv.wreckDmg);dfx(tg,`smashed by ${uName(u)} (tick ${t}, −${lv.wreckDmg})`);if(tg.hp<=0)dfx(tg,"destroyed");continue}}
       if(u.slow>0){u.slow--;u.tt++;continue}
       for(let k=0;k<d.spd;k++){const nx=u.pos+1;const tarred=!!u.tar;u.tar=false;const tm=tarred?lv.tarMul:1;if(nx>=pp.n){u.dead=true;u.breach=true;u.pos=pp.n;s.core=Math.max(0,s.core-d.br);ev.breaches.push({id:u.id,k:u.k,tick:t,dmg:d.br,path:ulane(u)});break}
-        const nc=pp.cells[nx];const w=walls.get(nc);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");w.held=(w.held||0)+1;
+        const nc=pp.cells[nx];const w=walls.get(nc);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");w.held=(w.held||0)+1;w.ht=(w.ht||0)+1;
+          if(CH&&w.mend>0&&u.hp>0)hit({label:"MENDED BLOCK@"+cname(w.cell,g.W),cell:null,syn:[]},u,lv.chCounter,t,["BLOCK + MEND"],"counter");
           if(w.spikes){const a=w.spikeBy;hit(a,u,w.spikes,t,["KILL BOX"],"spikes")}
           if(w.crowd&&w.spikes)for(const v of live().filter(x=>x!==u&&uc(x)===uc(u)))hit(w.spikeBy,v,w.spikes,t,["KILL BOX"],"spikes");
           if(w.reflect)hit(w.reflect,u,d.smash,t,["REFLECT"],"reflect");break}
         u.pos=nx;u.max=Math.max(u.max,nx);
         {const dv0=!d.air?devAtC(s,nc):null;const dv=dv0&&ROADDEV.has(dv0.k)?dv0:null;if(dv){
-          if(dv.k==="MINE"){dv.hp=0;const ma={label:"MINE@"+cname(nc,g.W),cell:null,syn:[]};hit(ma,u,(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm,t,null,"");let n2=0;for(const v of live())if(v!==u&&!UNITS[v.k].air&&g.cheb(uc(v),nc)<=lv.mineSplashR){hit(ma,v,lv.devMineSplash*(v.tar?lv.tarMul:1),t,null,"splash");n2++}dfx(dv,`bursts on ${uName(u)} (−${(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""}), splash ${lv.devMineSplash} on ${n2} unit${n2===1?"":"s"}`);if(u.dead)break}
+          if(dv.k==="MINE"){dv.hp=0;const ma={label:"MINE@"+cname(nc,g.W),cell:null,syn:[]};hit(ma,u,(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm,t,null,"");let n2=0;for(const v of live())if(v!==u&&!UNITS[v.k].air&&g.cheb(uc(v),nc)<=lv.mineSplashR){hit(ma,v,lv.devMineSplash*(v.tar?lv.tarMul:1)*(CH&&heldU(v)?lv.chHeldMul:1),t,CH&&heldU(v)?["HELD + BOMBARD"]:null,"splash");n2++}dfx(dv,`bursts on ${uName(u)} (−${(lv.devMineDmg+(tink(dv)?lv.devTinkMine:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""}), splash ${lv.devMineSplash} on ${n2} unit${n2===1?"":"s"}`);if(u.dead)break}
           else if(dv.k==="TAR"){if(!lv.tarCap||u.tt<lv.tarCap){u.slow=lv.tarTurns+(tink(dv)?lv.devTinkTar:0);u.tar=true;dfx(dv,`slows ${uName(u)}`)}else dfx(dv,`${uName(u)} is already tarred ${u.tt} times this round (no effect)`);if(d.spd>1)break}
           else if(dv.k==="SHOCK"){const sa={label:"SHOCK@"+cname(nc,g.W),cell:null,syn:[]};hit(sa,u,(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm,t,null,"");dfx(dv,`shocks ${uName(u)} (−${(lv.devShockDmg+(tink(dv)?lv.devTinkShock:0))*tm}${tarred?", tarred":""}${tink(dv)?", TINKER":""})`);if(u.dead)break}}}
         if(!d.air){const lu=DV.find(x=>x.k==="LURE"&&x.hp>0&&g.cheb(x.cell,nc)<=lv.lureReach);if(lu&&!u.lured){u.lured=true;u.slow=Math.max(u.slow,lv.lureTurns);lu.hp-=lv.lureTake;dfx(lu,`catches ${uName(u)} (tick ${t}: it skips ${lv.lureTurns} move${lv.lureTurns===1?"":"s"}, the Lure loses ${lv.lureTake} hp)`);if(lu.hp<=0)dfx(lu,"destroyed");if(d.spd>1)break}}
         if(!d.air){const gv=devAtC(s,nc);if(gv&&gv.k==="GATE"){const cl=g.cells[nc];let bp=u.lane-1,br=g.paths[bp].n-cl.idx[bp];for(const p of cl.paths){const rm=g.paths[p].n-cl.idx[p];if(rm>br){br=rm;bp=p}}
-          if(bp!==u.lane-1){dfx(gv,`sends ${uName(u)} from path ${PATH_LET[u.lane-1]} onto path ${PATH_LET[bp]} (${br} cells to the Safehouse instead of ${g.paths[u.lane-1].n-cl.idx[u.lane-1]})`);u.lane=bp+1;u.pos=cl.idx[bp];u.max=u.pos;pp=g.paths[bp];if(d.spd>1)break}}}
+          if(bp!==u.lane-1){dfx(gv,`sends ${uName(u)} from path ${PATH_LET[u.lane-1]} onto path ${PATH_LET[bp]} (${br} cells to the Safehouse instead of ${g.paths[u.lane-1].n-cl.idx[u.lane-1]})`);u.lane=bp+1;u.pos=cl.idx[bp];u.max=u.pos;pp=g.paths[bp];if(CH){u.slow=Math.max(u.slow,lv.chRedirSlow);chn("REDIRECT + HELD",u)}if(d.spd>1)break}}}
         if(clay&&!clay.used&&nc===clay.cell&&!d.air){clay.used=t;const ca={label:"Claymore",cell:null,syn:[]};for(const v of live())if(uc(v)===nc&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
     for(const w of walls.values())if(w.press){if(lv.wallErode>0&&(w.held||0)>=lv.wallErodeFrom)w.press+=lv.wallErode;w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0&&!w.broke){w.broke=t;
       for(const b of w.blasts){for(const v of live().filter(u=>g.cheb(uc(u),w.cell)<=(b.blastR||(b.deep?2:1)))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
-    for(const w of walls.values())if(w.mend&&w.hp>0&&w.hp<w.hp0)w.hp=Math.min(w.hp0,w.hp+w.mend);
+    for(const w of walls.values()){if(w.mend&&w.hp>0&&w.hp<w.hp0){const ex=CH?lv.chMendPer*Math.min(lv.chMendCap,w.ht||0):0;w.hp=Math.min(w.hp0,w.hp+w.mend+ex);if(ex>0)chn("BLOCK + MEND",null,1)}w.ht=0}
     for(const u of U)if(u.jam&&u.dead)u.jam=false;
     ev.frames.push({t,queued:U.filter(u=>!u.dead&&!u.on).length,units:U.filter(u=>!u.dead&&u.on).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos,lane:u.lane,cell:uc(u)})),walls:[...walls.values()].map(w=>({cell:w.cell,hp:w.hp})),pops,fired,kills:ev.kills.filter(x=>x.tick===t).length})}
   // end of round: each path has its own front (the farthest any corp unit on it got); survivors regroup there. The scalar front is the worst path, scaled to L.
@@ -2877,7 +2928,7 @@ const RB19={
   KILLZONE:{wpn:["MORTAR","FLAK","CROSS"],tr:["CROSSFIRE"],tal:["SHRAPNEL"],dev:["LURE","GATE"],mod:["SLOW","SPLASH"]},
   BANK:{wpn:["BOUNTYG","LANEG"],tr:["INVESTOR"],tal:["HAGGLE","TRAINER"],mod:["ANTIAIR","BELT"]}};
 for(const b of RBUILDS){const x=RB19[b.id]||{};b.tr0=b.tr.slice();/* the v18 trait list: the scripted matrix crews read it so appended traits do not change who gets which trait */for(const k of ["wpn","tr","tal","dev"])b[k]=[...b[k],...(x[k]||[]).filter(y=>!b[k].includes(y))];b.mod=x.mod||[]}
-return{RBUILDS,buildOf,newState,resolveRound,forecast,buy,reroll,buyMod,fitMod,stripMod,canBuyMod,whyFit,canStrip,train,canTrain,trainCost,fortify,canFortify,fortCost,fortSites,rerollCost,inShape,shapeTx,reachShape,mergeFee,devCostS,haggle,modCostS,MODS,MODK,RAR,rarPick,aloneOp,nearX,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyRare,canBuy,canPlace,whyPlace,canEquip,canSell,wDiffLines,mergeHints,canWall,canClay,lastStand,wallMin,lsMin,headline,canStart,canReroll,canBuyRare,
+return{ROLE_TAB,ROLES,ROLEK,CHAINS,CLASS_ROLES,itemRoles,roleTx,crewRoles,chainsReady,RBUILDS,buildOf,newState,resolveRound,forecast,buy,reroll,buyMod,fitMod,stripMod,canBuyMod,whyFit,canStrip,train,canTrain,trainCost,fortify,canFortify,fortCost,fortSites,rerollCost,inShape,shapeTx,reachShape,mergeFee,devCostS,haggle,modCostS,MODS,MODK,RAR,rarPick,aloneOp,nearX,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyRare,canBuy,canPlace,whyPlace,canEquip,canSell,wDiffLines,mergeHints,canWall,canClay,lastStand,wallMin,lsMin,headline,canStart,canReroll,canBuyRare,
   wTx,interestOf,keptOf,outlookTx,opCalc,synOf,merge,mergePlan,mergeGroups,starNeedTx,canMerge,doctrineLine,WK,nextXp,reasonOf,rollOp,rollOffer,heldW,slots,fielded,benched,armory,pending,spotFree,wouldMerge,starterAt,costOf,sellValue,mergeN,maxOps,teamOf,unitHp,tn,stars,
   LVN,DEV,DEVK,SIGDEV,LINKFX,linkFx,linksOf,dugBase,devAt,whyDev,placeDev,pickDev,canBuyDev,buyDev,devCost,devHp0,
   synMatchW,allSpots,allCells,roadCells,validSpot,lanePlan,devAtC,cname,cellRef,GR,buildGrid,LAYOUTS,LAYOUT_ORDER,validateLayout,layoutErrors,resolveLayout,gridFromLayout,wayCells,inShape,slotsInfo,slotDef,slotDepth,homeOp,coverOf,incoming,whyCell,cellLost,ROADDEV,PATH_COL,PATH_LET,wallCellFor,ucell,reachOfOp,coverTx,gridText,
@@ -4088,7 +4139,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v27-2 (2026-11-12)";
+const BUILD_ID="v28-1 (2026-11-12)";
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
   const cfg={autosave:true,log:true,fcCtx:true};
