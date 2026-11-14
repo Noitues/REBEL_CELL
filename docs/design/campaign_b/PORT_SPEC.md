@@ -112,7 +112,7 @@ Consequences, which are the acceptance test for "data driven":
 If the export is missing something a slice needs (S0 checks: a full-campaign golden, undo / reset rules, the
 session-log format, the bot), the fix is an addition to `export_proto.js`, never a hand-copied number.
 
-### 3.1 The export as delivered (commits c22fd517, 9803ca66; prototype build `v34-1`, b61512af)
+### 3.1 The export as delivered (first cut c22fd517, 9803ca66 at build `v34-1`; regenerated at `v36-1`, ada9363d)
 
 Checked by the coordinator: `node tools/proto_web/export/replay_golden.js` replays 83 files, 3,241 steps, 0
 mismatches. Counts: 741 levers, 174 cards, 52 implants, 14 uniques, 25 statuses, 12 builds, 29 wheels, 8
@@ -361,7 +361,7 @@ low priority).
 6. The name map (prototype words to GDD words).
 7. The source-of-truth switch at G2.
 8. Every art pick in `ART_CANDIDATES.md`.
-9. BURN junk: health lost for an unplayable card in hand at END TURN, answered only by junk-exhaust cards or a
+9. BURN junk: SETTLED 2026-11-14: "Burn as is"; more junk kinds and answers approved (v35: DEAD CODE, LEAK, TOLL, HANDSHAKE; SWEEP, DEFRAG, TRASH FILTER). Still wanted: choosing which card to exhaust, a discard answer. Was: answered only by junk-exhaust cards or a
    small hand. Does it pass "no forced health loss"?
 10. After v34, VIRUS OK still wins 0 % at the boss (data; not a blocker).
 
@@ -376,3 +376,15 @@ low priority).
   machine, never three times.
 - Never push without the designer. Merge finished slice branches into `port-campaign-b` promptly.
 - Art asks go through the mailbox files; read the art mailbox at the start of every turn.
+
+## 12. Added after the first cut (2026-11-14, prototype v35 / v36)
+
+- Counts in section 3.1 are from v34. v35 added 2 neutral cards, 1 implant, 4 junk kinds and plan steps that
+  dump them; v35 / v36 added six boss variants behind `bossVar` (AUTOCLAVE A / B / C: virus cleanse; DEMINER,
+  CAISSON, BAFFLE: delayed-charge and area counters), all off in the campaign roll (`purgeBossPct`,
+  `blastBossPct` 0). Take counts from `tools/proto_web/export/data/export_info.json`, not from this text.
+- Finding to carry into tuning: the designer's fully built deck is not slowed by any single-mechanic counter
+  (5.8 turns normal, at most 6.8 with all six at extremes). The variants are counters for VIRUS and DELAY
+  builds. WARDEN with the TOLL junk is too hard for the reference decks (34 / 40 to 25 / 40): data, his call.
+- Boss variants and junk are more operations for S1b (cleanse, defuse, scheduled walls, dampers, hand-junk
+  rules): port them as data-selected plan steps like every other.
