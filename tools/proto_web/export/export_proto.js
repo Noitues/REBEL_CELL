@@ -297,7 +297,7 @@ function fightDriver(c,seedStr,cap){
   note();
   while(n<cap){const C=c.CMA.C;const st=c.CMA.state();const mv=movesOf(st);let id=null,fc=null;
     if(C.screen==="fight"&&C.S&&!C.S.outcome){const plays=mv.filter(m=>/^play:/.test(m.id));const endM=mv.find(m=>m.id==="end");
-      if(plays.length&&rnd()<0.9){const m=plays[Math.floor(rnd()*plays.length)];id=m.id;const hc=C.S.hand[+id.split(":")[1].split("@")[0]];if(hc){cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}}
+      if(plays.length&&rnd()<0.9){const wts=plays.map(m=>{const hc=C.S.hand[+m.id.split(":")[1].split("@")[0]];const d=hc?c.TK.CARDS[hc.k]:null;return d&&(d.uq||d.kd==="POWER")?4:1});let tot=0;for(const w of wts)tot+=w;let x=rnd()*tot,pi=0;for(;pi<plays.length-1;pi++){x-=wts[pi];if(x<0)break}const m=plays[pi];id=m.id;const hc=C.S.hand[+id.split(":")[1].split("@")[0]];if(hc){cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}}
       else{id="end";fc=endM?endM.line:null}}
     else{const cont=mv.find(m=>m.id==="continue");if(cont&&n>0){id="continue";steps.push(rec(c,id,null));n++}break}
     steps.push(rec(c,id,fc));n++;note();if(c.CMA.C.screen!=="fight"&&!c.CMA.C.S)break}
@@ -335,30 +335,32 @@ function selectGolden(){
   ev("CMP.scenarios()");const L=ev("DEV.SCENARIOS"),meta={};for(const m of ev("CMP.scenarios()"))meta[m.id]=m;
   const fightIds=L.filter(x=>["fight","boss"].includes((meta[x.id]||{}).kind)).map(x=>x.id);
   const nonRef=fightIds.filter(i=>!i.startsWith("ref-"));const ref=fightIds.filter(i=>i.startsWith("ref-")).filter((_,i)=>i%9===0);
-  const fc=[];for(const id of [...nonRef,...ref]){try{const r=runCandidate("fight",id,"g:"+id,70);fc.push({id,tags:tagsOfFight(r.cov),steps:r.steps.length})}catch(e){WARN.push("candidate fight "+id+": "+e.message.slice(0,60))}}
-  const fg=greedy(fc.filter(c=>c.steps>=3),44,70);
-  const raidIds=L.filter(x=>(meta[x.id]||{}).kind==="raid").map(x=>x.id);const rc=[];
+  const fc=[];const items=[...nonRef,...ref].map(id=>({id}));{const archs=Object.keys(ev("TK.ARCHS")).filter(a=>a!=="boss").sort(),bl=ev("TK.BUILDS").map(b=>b.id);let k=0;for(const a of archs)for(const t of [3,5,6]){items.push({id:"syn:"+a+":"+t,scn:{kind:"fight",arch:a,build:bl[(k++)%bl.length],seed:700+k,tier:t}})}
+    for(const u of ev("TK.UNIQS")){const b=ev("TK.CARDS")[u].ub;items.push({id:"syn:"+u,scn:{kind:"fight",arch:"firewall",build:b,seed:900+items.length,tier:5,unique:u}})}}
+  for(const it of items){const id=it.id;try{const r=runCandidate("fight",it.scn||id,"g:"+id,70);fc.push({id,scn:it.scn,tags:tagsOfFight(r.cov),steps:r.steps.length})}catch(e){WARN.push("candidate fight "+id+": "+e.message.slice(0,60))}}
+  const fg=greedy(fc.filter(c=>c.steps>=3),44,90);
+  const prevSel=fs.existsSync(SEL_FILE)?JSON.parse(fs.readFileSync(SEL_FILE,"utf8")):null;const keepR=!!(process.env.KEEP_RAIDS&&prevSel);const raidIds=keepR?[]:L.filter(x=>(meta[x.id]||{}).kind==="raid").map(x=>x.id);const rc=[];
   for(const id of raidIds){try{const r=runCandidate("raid",id,"g:"+id,60);const cov=r.cov;rc.push({id,tags:tagsOfRaid(cov),steps:r.steps.length,rounds:cov.rounds})}catch(e){WARN.push("candidate raid "+id+": "+e.message.slice(0,60))}}
   const rg=greedy(rc.filter(c=>c.rounds>=1),32,45);
   const univ=(arr)=>[...new Set(arr.flatMap(c=>c.tags))].sort();
   const sel={note:"Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change.",
-    fights:fg.pick.map(c=>({id:c.id,tag:"g:"+c.id,cap:70})),raids:rg.pick.map(c=>({id:c.id,tag:"g:"+c.id,cap:60})),
-    coverage:{fights_candidates:fc.length,fights_universe_tags:univ(fc).length,fights_covered_tags:fg.have.size,raids_candidates:rc.length,raids_universe_tags:univ(rc).length,raids_covered_tags:rg.have.size,
-      fights_uncovered:univ(fc).filter(t=>!fg.have.has(t)),raids_uncovered:univ(rc).filter(t=>!rg.have.has(t))}};
+    fights:fg.pick.map(c=>({id:c.id,...(c.scn?{scn:c.scn}:{}),tag:"g:"+c.id,cap:70})),raids:keepR?prevSel.raids:rg.pick.map(c=>({id:c.id,tag:"g:"+c.id,cap:60})),
+    coverage:{fights_candidates:fc.length,fights_universe_tags:univ(fc).length,fights_covered_tags:fg.have.size,raids_candidates:keepR?prevSel.coverage.raids_candidates:rc.length,raids_universe_tags:keepR?prevSel.coverage.raids_universe_tags:univ(rc).length,raids_covered_tags:keepR?prevSel.coverage.raids_covered_tags:rg.have.size,
+      fights_uncovered:univ(fc).filter(t=>!fg.have.has(t)),raids_uncovered:keepR?prevSel.coverage.raids_uncovered:univ(rc).filter(t=>!rg.have.has(t))}};
   fs.mkdirSync(GOLD,{recursive:true});fs.writeFileSync(SEL_FILE,JSON.stringify(sel,null,1)+"\n");console.log("selection written:",sel.fights.length,"fights,",sel.raids.length,"raids");console.log(JSON.stringify(sel.coverage).slice(0,1500))}
 function exportGolden(){
   if(NO_GOLDEN)return;if(!fs.existsSync(SEL_FILE))throw new Error("EXPORT FAILED: golden/selection.json missing: run with --select first");
   const sel=JSON.parse(fs.readFileSync(SEL_FILE,"utf8"));
   for(const d of ["fights","raids"]){fs.mkdirSync(path.join(GOLD,d),{recursive:true});for(const f of fs.readdirSync(path.join(GOLD,d)))if(f.endsWith(".json"))fs.unlinkSync(path.join(GOLD,d,f))}
   const index=[];const pad=(n,w)=>String(n).padStart(w,"0");let nf=0,nr=0;
-  for(const s of sel.fights){const r=runCandidate("fight",s.id,s.tag,s.cap);const S0=null;
-    const o={kind:"fight",id:s.id,scenario:s.id,spec:ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); each step: 90% a random legal play move, else END TURN; stop at the outcome; one continue after it"},
+  for(const s of sel.fights){const r=runCandidate("fight",s.scn||s.id,s.tag,s.cap);
+    const o={kind:"fight",id:s.id,scenario:s.scn?null:s.id,name:s.id,spec:s.scn?ser(s.scn,"scn."+s.id):ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); each step: 90% a random legal play move (unique and POWER cards weighted x4), else END TURN; stop at the outcome; one continue after it"},
       rng:{note:"fight stream seed iseed and initial state are in the first digest source: see rng.json (fight)",},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
     const f="fights/"+pad(++nf,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:s.id,moves:o.moves.length,tags:o.coverage_tags.length});}
   /* the designer's two logged fights (recorded move lists, undo included) */
   if(fs.existsSync(DESIGNER_SRC)){const D=JSON.parse(fs.readFileSync(DESIGNER_SRC,"utf8"));
     for(const g of D.fights){const c=loadPage();startRun(c,g.spec);const steps=[];for(const m of g.moves){const fc=(()=>{if(m!=="end")return null;const mv=movesOf(c.CMA.state()).find(x=>x.id==="end");return mv?mv.line:null})();const r=applyMove(c,m);steps.push({move:m,forecast:fc,digest:digestOf(c)})}
-      const o={kind:"fight",id:g.id,scenario:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},moves:g.moves,logged_end:g.logged_end,steps};
+      const o={kind:"fight",id:g.id,scenario:null,name:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},moves:g.moves,logged_end:g.logged_end,steps};
       const f="fights/"+pad(++nf,2)+"_"+g.id+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:g.moves.length,designer_log:true})}}
   else WARN.push("designer logs missing: "+DESIGNER_SRC);
   for(const s of sel.raids){const r=runCandidate("raid",s.id,s.tag,s.cap);

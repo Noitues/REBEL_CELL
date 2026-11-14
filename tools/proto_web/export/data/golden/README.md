@@ -36,3 +36,13 @@ then per tick ranged corp units, operator weapons / turrets / sentries in spot o
 Refused moves are never recorded. Raid placement moves use the numeric spot (`place:OID@SPOT`) and the node number (`dplace:ID@NODE`).
 RNG note: the digests depend on the page's RNG (`rng.json`); a port that does not reproduce the algorithm bit-for-bit cannot match hands,
 wheel layouts or wave draws, only rule-level properties (health rule, ownership transitions given a position).
+
+## Coverage (51 fights, 32 raids; generated 2026-11-14 from build v34-1; `index.json` has the machine-readable form)
+Fights (49 chosen by greedy coverage over 358 candidates + the designer's 2 logged fights): all 29 wheel archetypes, all 3 upgrade tiers (base, +, ++),
+13 of 14 uniques played (U_DEAD is in a deck but never reached by the seeded policy), 21 of 25 statuses seen in a digest (NOT seen: THROTTLED, STUN,
+WALL, PWALL as digest statuses: walls are in `walls`, the others are applied and removed within one END TURN), 23 of 24 plan step names (not seen:
+the SIGNATURE:CRUSH combined step), all 8 segment types, 3 builds-by-class decks of the ref sets. Cards played: 153 of 174 (not covered: junk, unreachable or rare cards: list by
+diffing `cards.json` against the `hand` fields).
+Raids: all 16 library layouts, all 8 doctrines, all 10 unit letters, all 11 device kinds, all 25 weapons held, the 7 chains (tags), 19 of the 109 recorded rounds
+have a contested site (sites contested and retaken are in `last_round.contested` and the aftermath is NOT part of the raid digest: retake / take-back happens in
+`aftermath(C)`, which these raid files do not run through: they end at the round result or the `continue` that leaves the raid screen).

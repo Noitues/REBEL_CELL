@@ -38,7 +38,7 @@ function startRun(c,scn){c.CMA.dev.exact(true);const r=vm.runInContext("CMA.scen
 const GOLD=path.join(HERE,"data","golden");const filt=process.argv[2]||"";let bad=0,files=0,steps=0;
 const index=JSON.parse(fs.readFileSync(path.join(GOLD,"index.json"),"utf8"));
 for(const e of index.files){if(filt&&!e.file.includes(filt))continue;const g=JSON.parse(fs.readFileSync(path.join(GOLD,e.file),"utf8"));files++;
-  const c=loadPage();let scn=g.driver&&g.driver.recorded?g.spec:g.scenario;startRun(c,scn);let fileBad=0;
+  const c=loadPage();let scn=g.scenario||g.spec;startRun(c,scn);let fileBad=0;
   for(let i=0;i<g.steps.length;i++){const st=g.steps[i];let fc=null;if(st.move==="end"||st.move==="round"){const mv=movesOf(c.CMA.state()).find(x=>x.id===st.move);fc=mv?mv.line:null}
     const r=c.CMA.move(st.move);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;const d=digestOf(c);steps++;
     if(canon(d)!==canon(st.digest)||(st.forecast!==undefined&&st.forecast!==null&&fc!==st.forecast)){fileBad++;if(fileBad===1)console.log("MISMATCH",e.file,"step",i,st.move,canon(d).slice(0,200),"vs",canon(st.digest).slice(0,200))}}

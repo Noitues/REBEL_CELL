@@ -2,6 +2,7 @@
  "kind": "fight",
  "id": "ref-mark-ok-t3b",
  "scenario": "ref-mark-ok-t3b",
+ "name": "ref-mark-ok-t3b",
  "spec": {
   "arch": "firewall",
   "cls": "HACKER",
@@ -41,7 +42,7 @@
  "driver": {
   "seed_string": "g:ref-mark-ok-t3b",
   "cap": 70,
-  "policy": "lcg(fnv1a(seed_string)); each step: 90% a random legal play move, else END TURN; stop at the outcome; one continue after it"
+  "policy": "lcg(fnv1a(seed_string)); each step: 90% a random legal play move (unique and POWER cards weighted x4), else END TURN; stop at the outcome; one continue after it"
  },
  "rng": {
   "note": "fight stream seed iseed and initial state are in the first digest source: see rng.json (fight)"

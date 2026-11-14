@@ -2,8 +2,8 @@
  "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change.",
  "fights": [
   {
-   "id": "ref-designer-boss",
-   "tag": "g:ref-designer-boss",
+   "id": "boss-designer-deck",
+   "tag": "g:boss-designer-deck",
    "cap": 70
   },
   {
@@ -17,8 +17,20 @@
    "cap": 70
   },
   {
-   "id": "fight-crusher",
-   "tag": "g:fight-crusher",
+   "id": "ref-pointer-strong-boss",
+   "tag": "g:ref-pointer-strong-boss",
+   "cap": 70
+  },
+  {
+   "id": "syn:shatter:6",
+   "scn": {
+    "kind": "fight",
+    "arch": "shatter",
+    "build": "POWER",
+    "seed": 766,
+    "tier": 6
+   },
+   "tag": "g:syn:shatter:6",
    "cap": 70
   },
   {
@@ -27,8 +39,13 @@
    "cap": 70
   },
   {
-   "id": "ref-power-strong-boss",
-   "tag": "g:ref-power-strong-boss",
+   "id": "fight-crusher",
+   "tag": "g:fight-crusher",
+   "cap": 70
+  },
+  {
+   "id": "ref-disable-strong-boss",
+   "tag": "g:ref-disable-strong-boss",
    "cap": 70
   },
   {
@@ -37,23 +54,13 @@
    "cap": 70
   },
   {
-   "id": "ref-pointer-strong-t3b",
-   "tag": "g:ref-pointer-strong-t3b",
-   "cap": 70
-  },
-  {
-   "id": "ref-disable-ok-boss",
-   "tag": "g:ref-disable-ok-boss",
-   "cap": 70
-  },
-  {
    "id": "ref-delay-ok-t3b",
    "tag": "g:ref-delay-ok-t3b",
    "cap": 70
   },
   {
-   "id": "ref-draw-strong-boss",
-   "tag": "g:ref-draw-strong-boss",
+   "id": "ref-draw-ok-t3a",
+   "tag": "g:ref-draw-ok-t3a",
    "cap": 70
   },
   {
@@ -62,28 +69,35 @@
    "cap": 70
   },
   {
-   "id": "fight-unique-block",
-   "tag": "g:fight-unique-block",
-   "cap": 70
-  },
-  {
    "id": "ref-virus-strong-boss",
    "tag": "g:ref-virus-strong-boss",
    "cap": 70
   },
   {
+   "id": "ref-power-ok-t3b",
+   "tag": "g:ref-power-ok-t3b",
+   "cap": 70
+  },
+  {
+   "id": "fight-unique-block",
+   "tag": "g:fight-unique-block",
+   "cap": 70
+  },
+  {
+   "id": "syn:noise:5",
+   "scn": {
+    "kind": "fight",
+    "arch": "noise",
+    "build": "DRAW",
+    "seed": 747,
+    "tier": 5
+   },
+   "tag": "g:syn:noise:5",
+   "cap": 70
+  },
+  {
    "id": "fight-unique-chain",
    "tag": "g:fight-unique-chain",
-   "cap": 70
-  },
-  {
-   "id": "fight-unique-mark",
-   "tag": "g:fight-unique-mark",
-   "cap": 70
-  },
-  {
-   "id": "fight-unique-key",
-   "tag": "g:fight-unique-key",
    "cap": 70
   },
   {
@@ -102,6 +116,21 @@
    "cap": 70
   },
   {
+   "id": "fight-unique-mark",
+   "tag": "g:fight-unique-mark",
+   "cap": 70
+  },
+  {
+   "id": "fight-unique-double",
+   "tag": "g:fight-unique-double",
+   "cap": 70
+  },
+  {
+   "id": "fight-unique-twice",
+   "tag": "g:fight-unique-twice",
+   "cap": 70
+  },
+  {
    "id": "fight-unique-energy",
    "tag": "g:fight-unique-energy",
    "cap": 70
@@ -112,8 +141,20 @@
    "cap": 70
   },
   {
-   "id": "fight-wave",
-   "tag": "g:fight-wave",
+   "id": "fight-unique-disable",
+   "tag": "g:fight-unique-disable",
+   "cap": 70
+  },
+  {
+   "id": "syn:phoenix:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "phoenix",
+    "build": "BLOCK",
+    "seed": 752,
+    "tier": 3
+   },
+   "tag": "g:syn:phoenix:3",
    "cap": 70
   },
   {
@@ -122,8 +163,85 @@
    "cap": 70
   },
   {
-   "id": "fight-unique-disable",
-   "tag": "g:fight-unique-disable",
+   "id": "fight-unique-key",
+   "tag": "g:fight-unique-key",
+   "cap": 70
+  },
+  {
+   "id": "syn:berserk:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "berserk",
+    "build": "MARK",
+    "seed": 701,
+    "tier": 3
+   },
+   "tag": "g:syn:berserk:3",
+   "cap": 70
+  },
+  {
+   "id": "syn:immune:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "immune",
+    "build": "SPLASH",
+    "seed": 734,
+    "tier": 3
+   },
+   "tag": "g:syn:immune:3",
+   "cap": 70
+  },
+  {
+   "id": "syn:landfill:5",
+   "scn": {
+    "kind": "fight",
+    "arch": "landfill",
+    "build": "CHAIN",
+    "seed": 738,
+    "tier": 5
+   },
+   "tag": "g:syn:landfill:5",
+   "cap": 70
+  },
+  {
+   "id": "syn:mimic:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "mimic",
+    "build": "BLOCK",
+    "seed": 740,
+    "tier": 3
+   },
+   "tag": "g:syn:mimic:3",
+   "cap": 70
+  },
+  {
+   "id": "syn:tracer:5",
+   "scn": {
+    "kind": "fight",
+    "arch": "tracer",
+    "build": "CHAIN",
+    "seed": 774,
+    "tier": 5
+   },
+   "tag": "g:syn:tracer:5",
+   "cap": 70
+  },
+  {
+   "id": "syn:vault:5",
+   "scn": {
+    "kind": "fight",
+    "arch": "vault",
+    "build": "ENERGY",
+    "seed": 780,
+    "tier": 5
+   },
+   "tag": "g:syn:vault:5",
+   "cap": 70
+  },
+  {
+   "id": "fight-wave",
+   "tag": "g:fight-wave",
    "cap": 70
   },
   {
@@ -132,23 +250,13 @@
    "cap": 70
   },
   {
-   "id": "fight-delay",
-   "tag": "g:fight-delay",
-   "cap": 70
-  },
-  {
-   "id": "fight-draw",
-   "tag": "g:fight-draw",
-   "cap": 70
-  },
-  {
    "id": "ref-mark-ok-boss",
    "tag": "g:ref-mark-ok-boss",
    "cap": 70
   },
   {
-   "id": "ref-block-ok-boss",
-   "tag": "g:ref-block-ok-boss",
+   "id": "ref-draw-strong-boss",
+   "tag": "g:ref-draw-strong-boss",
    "cap": 70
   },
   {
@@ -167,58 +275,73 @@
    "cap": 70
   },
   {
+   "id": "ref-disable-ok-boss",
+   "tag": "g:ref-disable-ok-boss",
+   "cap": 70
+  },
+  {
    "id": "ref-fire-ok-boss",
    "tag": "g:ref-fire-ok-boss",
    "cap": 70
   },
   {
-   "id": "fight-mark",
-   "tag": "g:fight-mark",
+   "id": "syn:bunker:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "bunker",
+    "build": "POINTER",
+    "seed": 707,
+    "tier": 3
+   },
+   "tag": "g:syn:bunker:3",
    "cap": 70
   },
   {
-   "id": "fight-chain",
-   "tag": "g:fight-chain",
+   "id": "syn:citadel:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "citadel",
+    "build": "SPLASH",
+    "seed": 710,
+    "tier": 3
+   },
+   "tag": "g:syn:citadel:3",
    "cap": 70
   },
   {
-   "id": "fight-block",
-   "tag": "g:fight-block",
+   "id": "syn:drain:5",
+   "scn": {
+    "kind": "fight",
+    "arch": "drain",
+    "build": "VIRUS",
+    "seed": 717,
+    "tier": 5
+   },
+   "tag": "g:syn:drain:5",
    "cap": 70
   },
   {
-   "id": "fight-virus",
-   "tag": "g:fight-virus",
+   "id": "syn:swarm:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "swarm",
+    "build": "POINTER",
+    "seed": 767,
+    "tier": 3
+   },
+   "tag": "g:syn:swarm:3",
    "cap": 70
   },
   {
-   "id": "fight-power",
-   "tag": "g:fight-power",
-   "cap": 70
-  },
-  {
-   "id": "fight-pointer",
-   "tag": "g:fight-pointer",
-   "cap": 70
-  },
-  {
-   "id": "fight-energy",
-   "tag": "g:fight-energy",
-   "cap": 70
-  },
-  {
-   "id": "fight-disable",
-   "tag": "g:fight-disable",
-   "cap": 70
-  },
-  {
-   "id": "fight-splash",
-   "tag": "g:fight-splash",
-   "cap": 70
-  },
-  {
-   "id": "fight-fire",
-   "tag": "g:fight-fire",
+   "id": "syn:warden:3",
+   "scn": {
+    "kind": "fight",
+    "arch": "warden",
+    "build": "SPLASH",
+    "seed": 782,
+    "tier": 3
+   },
+   "tag": "g:syn:warden:3",
    "cap": 70
   }
  ],
@@ -385,9 +508,9 @@
   }
  ],
  "coverage": {
-  "fights_candidates": 262,
-  "fights_universe_tags": 277,
-  "fights_covered_tags": 277,
+  "fights_candidates": 358,
+  "fights_universe_tags": 308,
+  "fights_covered_tags": 308,
   "raids_candidates": 119,
   "raids_universe_tags": 78,
   "raids_covered_tags": 78,
