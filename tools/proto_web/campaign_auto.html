@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rebel Cell Campaign B</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -237,6 +238,43 @@ body:has(#screen .amr) #deckView,body:has(#screen .amr) #deckView~*{order:21}
 .amr .fc ul{margin:2px 0 0}.amr .fc li{margin:0}
 .amr .incn{border-top:1px solid var(--line);margin-top:2px}
 @media (max-width:1180px){.amr .wrap{grid-template-columns:minmax(0,1fr)}}
+/* v31: the raid as four steps (INCOMING, CREW AND SHOP, PLACE, WATCH); one step at a time, the map stays reachable; phone first (390 wide) */
+.amr .amrhead{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -2px 6px;padding:4px 2px 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.amr .amrhead .steps{display:none}
+.amr .stepbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.amr .stepbar button{min-height:44px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-family:var(--display);font-size:11px;line-height:1.15;letter-spacing:.03em;color:var(--dim);border-radius:6px;text-align:center}
+.amr .stepbar button b{font-size:16px;color:var(--fg)}
+.amr .stepbar button.on{border-color:var(--gold);color:var(--gold);background:#1d1a0c}.amr .stepbar button.on b{color:var(--gold)}
+.amr .stepbar button.done b{color:var(--good)}
+.amr .stepbar button.pulse{border-color:var(--us);box-shadow:0 0 0 1px var(--us)}
+.amr[data-step="1"] [data-s]:not([data-s~="1"]),.amr[data-step="2"] [data-s]:not([data-s~="2"]),.amr[data-step="3"] [data-s]:not([data-s~="3"]),.amr[data-step="4"] [data-s]:not([data-s~="4"]){display:none!important}
+.amr .actrow{align-items:stretch}
+.amr .qmark{position:fixed;right:10px;bottom:70px;z-index:20;width:44px;height:44px;border-radius:22px;border:2px solid var(--us);background:var(--panel);font-family:var(--display);font-size:20px;font-weight:700;color:var(--us);padding:0}
+.amr .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:78vh;overflow:auto;background:#0f161f;border-top:2px solid var(--us);border-radius:14px 14px 0 0;padding:12px 14px 18px;box-shadow:0 -8px 30px #000a}
+.amr .sheet h3{margin:0 0 6px;color:var(--us)}
+.amr .sheet .x{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px}
+@media (max-width:760px){
+  body{padding-left:8px;padding-right:8px}
+  .amr .wrap{grid-template-columns:minmax(0,1fr)!important}
+  .amr[data-step="2"] [data-ph]:not([data-ph~="2"]){display:none!important}
+  .amr .stats{gap:4px 12px;font-size:12px}.amr .stats b{font-size:17px}
+  .amr .stats span:nth-child(1),.amr .stats span:nth-child(5),.amr .stats span:nth-child(6){display:none}
+  .amr button{min-height:40px}
+  .amr .crew{grid-template-columns:minmax(0,1fr)}
+  .amr .invc{width:auto;flex:1 1 150px}
+  .amr .card{width:calc(50% - 4px);min-width:0}
+  .amr .actrow{position:sticky;bottom:0;z-index:7;background:var(--bg);padding:6px 0;border-top:1px solid var(--line)}
+  .amr .actrow .end{flex:1 1 100%;min-height:48px;font-size:15px}
+  body:has(#screen .amr) .sticky{position:static}
+  body:has(#screen .amr) .top .note,body:has(#screen .amr) .top label{display:none}
+  .amr #a_map{max-width:none}
+  .amr .qmark{bottom:76px}
+  .top{gap:6px;padding-top:6px}.top h1{font-size:16px}
+  body[data-sc="brief"] #strip>span:nth-child(n+5),body[data-sc="raid"] #strip>span:nth-child(n+5),body[data-sc="after"] #strip>span:nth-child(n+5){display:none}
+  body[data-sc="brief"] #strip>span:nth-child(4),body[data-sc="raid"] #strip>span:nth-child(4){display:none}
+  .strip{font-size:11px}.strip b{font-size:13px}
+  #screen button,.chooser button,.row button{min-height:40px}
+}
 </style>
 
 <div class="top"><h1>Rebel Cell: Campaign B</h1><span class="note">variant B: autobattler raids</span>
@@ -2553,7 +2591,7 @@ function startRound(){if(UI.anim){finishAnim();return}const s=UI.s;if(s.result||
 function roundLog(ev,s){const cr=ev.cred.reduce((a,c)=>a+c.c,0);const pr=Object.entries(ev.procs).map(([k,v])=>`${k} ×${v}`).join(", ");
   let t=`Round ${ev.round}: front ${ev.from} → ${ev.to}, ${ev.kills.length} killed, core ${ev.coreFrom} → ${ev.coreTo}${ev.breaches.length?` (${ev.breaches.length} reached it)`:""}${cr?`, +${cr}c from kills`:""}.${pr?` Synergies: ${pr}.`:""}${Object.keys(ev.chains||{}).length?` Chains: ${chainsTx(ev,s.lv)}.`:""}${ev.lvUp.length?` Level up: ${ev.lvUp.map(x=>x.cs+" → "+x.lv).join(", ")}.`:""}${ev.benched.length?` Auto-move: ${ev.benched.join("; ")}.`:""}`;
   if(s.result)t+=` Result: ${resultTx(s.result)}.`;return t}
-function animate(s,pre,ev){if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}UI.s=s;UI.hover=null;UI.tool=null;UI.sel=null;UI.lastEv=ev;UI.anim={ev,i:0,pre};UI.anim.timer=setTimeout(stepAnim,380);render()}
+function animate(s,pre,ev){UI.step=4;applyStep();if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}UI.s=s;UI.hover=null;UI.tool=null;UI.sel=null;UI.lastEv=ev;UI.anim={ev,i:0,pre};UI.anim.timer=setTimeout(stepAnim,380);render()}
 function stepAnim(){const a=UI.anim;if(!a)return;a.i++;if(a.i>=a.ev.frames.length){finishAnim();return}render();a.timer=setTimeout(stepAnim,380)}
 function finishAnim(){if(!UI.anim)return;clearTimeout(UI.anim.timer);UI.anim=null;fixSel();render()}
 const wById=(s,id)=>s.wpns.find(w=>w.id===id);
@@ -2843,7 +2881,7 @@ function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Block
   $("waves").innerHTML=incomingHtml(UI.anim?UI.anim.pre:s);
   $("histBox").innerHTML=replayHtml(UI.lastEv)+(s.hist.length?`<table class="hist"><tr><th>Round</th><th>Front</th><th>Ground lost</th><th>Killed</th><th>Core hit</th><th>Survivors</th></tr>${s.hist.map(x=>`<tr><td>${x.round}</td><td>${x.from} → ${x.to}</td><td>${x.to-x.from}</td><td>${x.kills}</td><td>${x.core||"-"}</td><td>${x.left}</td></tr>`).join("")}</table>`:`<span class="note">Round results will list here.</span>`);
   $("log").textContent=H.log().slice(0,12).join("\n")}
-function render(lite){const P=previewState();const fc=UI.s.result||UI.anim||!fcExact()?null:forecast(P.st);renderMap(P,fc);renderSide(P,fc,lite)}
+function render(lite){applyStep();const P=previewState();const fc=UI.s.result||UI.anim||!fcExact()?null:forecast(P.st);renderMap(P,fc);renderSide(P,fc,lite)}
 /* ---------- static panels ---------- */
 function fillStatic(){
   const lv=UI.s.lv;
@@ -2890,6 +2928,7 @@ function onCard(e){const s=UI.s;if(UI.anim||s.result)return;const t=e.target;
   if(card&&t.closest("#a_crew")){const oid=+card.dataset.oid;const sel=UI.sel;if(sel&&sel.w!=null){if(act(`equip:${sel.w}:${oid}`)){UI.sel=null;UI.hover=null;render()}return}selOp(oid);return}
   const ac=t.closest("#a_armory [data-wid]");if(ac){selW(+ac.dataset.wid);return}}
 function bind(){const m=$("map");
+  $("stepbar").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)setStep(+b.dataset.step)});
   /* the map is re-drawn on every hover, so the cell under the pointer is found from its position, never from the event target */
   const at=e=>{GG=GR(UI.s);const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.getScreenCTM().inverse());const cx=Math.floor((p.x-MX)/CW),cy=Math.floor((p.y-MY)/CW);return cx>=0&&cx<GG.W&&cy>=0&&cy<GG.H?cy*GG.W+cx:null};
   m.addEventListener("mousedown",e=>{if(e.button!==0)return;const c=at(e);if(c!==null){onCell(c);return}if(UI.sel||UI.tool){UI.sel=null;UI.tool=null;render()}});
@@ -2925,19 +2964,32 @@ function key(e,k){const s=UI.s;if(!s)return false;
 
   if(k==="c"&&s.kit.claymore){UI.sel=null;UI.tool=UI.tool==="clay"?null:"clay";render();return true}
   return false}
-function mount(el,s,hooks){if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}H=hooks;UI.s=s;UI.sel=null;UI.tool=null;UI.hover=null;UI.lastEv=null;el.innerHTML=SKEL();bind();render()}
+/* v31: the four steps. data-s on a panel = the steps it shows in; data-ph = the steps the map-side element shows in on a phone (under 760 px). */
+function stepInit(el){const A=el.querySelector(".amr");if(!A)return;UI.step=1;const S=(id,st,ph)=>{const e=A.querySelector("#a_"+id);if(!e)return;if(st)e.setAttribute("data-s",st);if(ph)e.setAttribute("data-ph",ph)};
+  const side=A.querySelector(".side");const lf=A.querySelector(".left");
+  S("map",null,"1 3 4");S("waves","1");S("doctrine","1");S("intro","1");S("crewinv","2 3");S("crewRow","2");S("devRow","3");S("armRow","2");S("mbagRow","2");S("tools","2 3");S("shoppanel","2");S("fc","3");S("histBox","3 4");S("range",null,"3");
+  /* on a wide screen the INCOMING panel lives in the side column with the other step panels */
+  for(const id of ["intro","doctrine","waves"]){const e=A.querySelector("#a_"+id);if(e&&side)side.prepend(e)}
+  const sy=A.querySelector("#a_syn");if(sy&&sy.parentElement){sy.parentElement.setAttribute("data-s","2");sy.parentElement.open=false;if(side)side.append(sy.parentElement)}
+  A.querySelectorAll(".side > details,.side > .log").forEach(e=>e.setAttribute("data-s","1"));S("raidInfo","1 2");
+  if(side&&!side.dataset.qm){side.dataset.qm=1}
+  applyStep()}
+function applyStep(){const A=document.querySelector(".amr");if(!A)return;A.dataset.step=UI.step||1;A.querySelectorAll("#a_stepbar [data-step]").forEach(b=>b.classList.toggle("on",+b.dataset.step===UI.step))}
+function setStep(n){UI.step=n;applyStep();if(n!==4&&!UI.anim)render();window.scrollTo({top:0})}
+function mount(el,s,hooks){if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}H=hooks;UI.s=s;UI.sel=null;UI.tool=null;UI.hover=null;UI.lastEv=null;el.innerHTML=SKEL();stepInit(el);bind();render()}
 function show(s){UI.s=s;fixSel();if(!UI.anim)render()}
 function setHover(h){const k=JSON.stringify(h),k0=JSON.stringify(UI.hover);if(k!==k0){UI.hover=h;render(true)}}
 /* the raid screen (ids prefixed a_ so they never meet the campaign's own; CSS scoped under .amr) */
 function SKEL(){const lv=UI.s.lv;return`<div class="amr">
-<div class="amrhead"><h2>Raid: ${esc(H.title())}</h2><div class="steps" id="a_steps"><span hidden>0</span><span>1 DRAFT</span><span>2 PAIR + SET UP</span><span>3 ROUND</span></div><div class="stats"><span>Raid <b id="a_raid"></b></span><span>Round <b id="a_rnd"></b></span><span>Core <b id="a_core"></b></span><span>Credits <b id="a_cred"></b></span><span>Fronts <b id="a_front"></b></span><span>Corp <b id="a_doc"></b></span></div></div>
+<div class="amrhead"><h2>Raid: ${esc(H.title())}</h2><div class="steps" id="a_steps"><span hidden>0</span><span>1 DRAFT</span><span>2 PAIR + SET UP</span><span>3 ROUND</span></div><div class="stepbar" id="a_stepbar"><button data-step="1"><b>1</b>INCOMING</button><button data-step="2"><b>2</b>CREW + SHOP</button><button data-step="3"><b>3</b>PLACE</button><button data-step="4"><b>4</b>WATCH</button></div><div class="stats"><span>Raid <b id="a_raid"></b></span><span>Round <b id="a_rnd"></b></span><span>Core <b id="a_core"></b></span><span>Credits <b id="a_cred"></b></span><span>Fronts <b id="a_front"></b></span><span>Corp <b id="a_doc"></b></span></div></div>
 <div id="a_talent" class="panel" hidden></div>
 <div class="wrap" id="a_main">
   <div class="left">
     <div id="a_banner"></div>
     <svg id="a_map" viewBox="0 0 760 440" role="img" aria-label="Raid grid: corp paths from the entries to the Safehouse"></svg>
-    <div class="rangeline" id="a_range"></div>
-    <div class="row"><button class="end" id="a_endBtn">START ROUND (Space)</button><button id="a_undo">Undo (Z)</button><button id="a_sell">Sell picked-up weapon (S)</button><div class="hintbox"><div class="hint" id="a_hint"></div><div class="d" id="a_msg" style="color:var(--warn)"></div></div></div>
+    <div id="a_watch" data-s="4"></div>
+    <div class="rangeline" id="a_range" data-s="3"></div>
+    <div class="row actrow" data-s="1 2 3"><button class="end" id="a_endBtn">START ROUND (Space)</button><button id="a_undo">Undo (Z)</button><button id="a_sell">Sell picked-up weapon (S)</button><div class="hintbox"><div class="hint" id="a_hint"></div><div class="d" id="a_msg" style="color:var(--warn)"></div></div></div>
     <div class="waves" id="a_waves"></div>
     <div class="fc" id="a_fc"></div>
     <div class="fc" id="a_histBox"></div>
@@ -4277,7 +4329,8 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v30-1 (2026-11-12)";
+const BUILD_ID="v31-1 (2026-11-13)";
+if(innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
   const cfg={autosave:true,log:true,fcCtx:true};
@@ -4816,7 +4869,7 @@ Object.assign(CMP,{log:()=>DEV.logArr(),logText:()=>DEV.logText(),note:t=>DEV.lo
   if(typeof document==="undefined")return;
   const $=id=>document.getElementById(id);const esc=TK.esc;
   const U={on:true,confirm:null,txt:"",saves:[],dbSaves:null,dbMsg:"",scnMsg:""};
-  try{const v=localStorage.getItem("rc_cma_devtools");if(v==="0")U.on=false}catch(e){}
+  try{const v=localStorage.getItem("rc_cma_devtools");if(v==="0")U.on=false;else if(v===null&&innerWidth<600)U.on=false}catch(e){if(innerWidth<600)U.on=false}/* v31: collapsed by default on a phone, one button opens it */
   const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
   const CSS=`#devHost{margin:6px 0}#devHost .devbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}#devHost .devbar .tag{font-size:11px;color:var(--dim)}
 #devHost details.dp{margin:4px 0}#devHost details.dp>summary{cursor:pointer;color:var(--dim)}#devHost .dpb{padding:6px 0}
@@ -5143,7 +5196,7 @@ function rEnd(){const C=CUR;const won=C.result==="won";const head=won?"The BLOCK
   <p class="note">Heat over the campaign: ${C.heatLog.map(h=>`<span title="${esc(h.at)}">${h.heat}</span>`).join(" → ")}</p><div class="row">${mv("new","New campaign (N)","end big")}</div>`}
 /* ---- refresh after any move (UI or API) ---- */
 let last=null;
-function refresh(id,prev){if(id==="restart"||id==="load")id="new";if(typeof DEV!=="undefined"&&DEV.uiBar){try{DEV.uiBar()}catch(e){}}if(id)armedLock=false;strip();renderPile();if(!CUR){return}const sc=CUR.screen;if(sc!=="safe")safeMode=null;
+function refresh(id,prev){if(id==="restart"||id==="load")id="new";if(typeof DEV!=="undefined"&&DEV.uiBar){try{DEV.uiBar()}catch(e){}}if(id)armedLock=false;strip();renderPile();if(!CUR){return}const sc=CUR.screen;document.body.dataset.sc=sc;if(sc!=="safe")safeMode=null;
   if(sc==="fight"){if(prev==="fight"&&last==="fight"&&id!=="new")TK.ui.show(CUR.S,CUR.flash);else rFight()}
   else if(sc==="raid"){if(prev==="raid"&&last==="raid"&&id!=="new"){if(id==="round"&&CUR.rev)AM.ui.animate(CUR.rs,CUR.rpre,CUR.rev);else AM.ui.show(CUR.rs)}else rRaid();raidInfo()}
   else({ops:rOps,map:rMap,netrun:rNetrun,runner:rRunner,reward:rReward,safe:rSafe,event:rEvent,brief:rBrief,after:rAfter,recruit:rRecruit,end:rEnd}[sc]||rOps)();
