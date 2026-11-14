@@ -9,6 +9,13 @@
    "description": "Streets (v18a): the most fight nodes of one wheel archetype on a street"
   },
   {
+   "id": "blastBossPct",
+   "domain": "campaign",
+   "default": 0,
+   "group": null,
+   "description": null
+  },
+  {
    "id": "bossHpBase",
    "domain": "campaign",
    "default": 3,
@@ -1647,6 +1654,13 @@
    "description": "v12 build lever: bastion per"
   },
   {
+   "id": "blastBossVar",
+   "domain": "netrun",
+   "default": 1,
+   "group": null,
+   "description": "The blast-counter boss in the campaign boss roll (only when CL.blastBossPct > 0): 1 = D, 2 = E, 3 = F"
+  },
+  {
    "id": "blastDoors",
    "domain": "netrun",
    "default": 1,
@@ -1955,6 +1969,20 @@
    "description": "v12 build lever: cnt throttle"
   },
   {
+   "id": "compEvery",
+   "domain": "netrun",
+   "default": 1,
+   "group": "CAISSON (E)",
+   "description": "CAISSON (E): the plan raises the compartment walls on every Nth END TURN (1 = every turn)"
+  },
+  {
+   "id": "compN",
+   "domain": "netrun",
+   "default": 3,
+   "group": "CAISSON (E)",
+   "description": "CAISSON (E): walls the plan raises each time, placed to split the corp's segments into compartments of about equal size (a wall stops area and splash from crossing; nothing you do crosses it on your next turn)"
+  },
+  {
    "id": "counterCut",
    "domain": "netrun",
    "default": 0,
@@ -1983,11 +2011,39 @@
    "description": "v29 CRUSH: extra health the runner loses when a CRUSH takes the segment"
   },
   {
+   "id": "dampFw",
+   "domain": "netrun",
+   "default": 3,
+   "group": "BAFFLE (F)",
+   "description": "BAFFLE (F): FIREWALL segments in the boss layout (the default layout has 1; extra ones replace a TURRET, then a NODE, alternately); each is a DAMPER"
+  },
+  {
+   "id": "dampPct",
+   "domain": "netrun",
+   "default": 50,
+   "group": "BAFFLE (F)",
+   "description": "BAFFLE (F): percent of damage an AREA hit (area cards, a TIME BOMB and its splash) loses on a corp segment next to a DAMPER; the damper itself takes full damage; the flat FIREWALL shield is off on this boss"
+  },
+  {
    "id": "deepWell",
    "domain": "netrun",
    "default": 1,
    "group": "DEEP WELL",
    "description": "DEEP WELL: extra energy on the first turn"
+  },
+  {
+   "id": "defEvery",
+   "domain": "netrun",
+   "default": 2,
+   "group": "DEMINER (D)",
+   "description": "DEMINER (D): the plan removes your TIME BOMBs on every Nth END TURN (turn number divisible by N), BEFORE your charges count down, so even a bomb that would go off this turn is lost; the strip shows it ahead"
+  },
+  {
+   "id": "defN",
+   "domain": "netrun",
+   "default": 2,
+   "group": "DEMINER (D)",
+   "description": "DEMINER (D): how many of your TIME BOMBs (oldest first) a defuse step removes"
   },
   {
    "id": "delayImpBonus",

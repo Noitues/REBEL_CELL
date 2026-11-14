@@ -1,7 +1,220 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2328,
+ "count": 2439,
  "scenarios": [
+  {
+   "id": "boss-blast-d-designer-deck",
+   "name": "Boss DEMINER (D): the designer deck",
+   "kind": "boss",
+   "group": "boss",
+   "desc": "The BLOCK SERVER's blast-counter variant DEMINER (DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.) with the designer's final deck and implants, 3 hacks, Heat 50.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "CONVERGENCE+",
+     "FEEDBACK LOOP+",
+     "FIRESTORM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "FUSION CORE+",
+     "FUSION CORE+",
+     "INCUBATE+",
+     "NECROSIS+",
+     "NUDGE+",
+     "OUTBREAK+",
+     "OUTBREAK+",
+     "OVERFLOW+",
+     "PANDEMIC+",
+     "PATCH+",
+     "PAYLOAD+",
+     "RECURSION+",
+     "ROOTKIT+",
+     "SIGHTLINE+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+",
+     "WORM+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "GHOSTPTR",
+     "HOTSTREAK",
+     "SHAPED",
+     "PLAGUE",
+     "NEURAL",
+     "SLEEPER",
+     "FAILSAFE",
+     "BACKDOOR",
+     "REGULATOR",
+     "DEMOLITIONS",
+     "ZERODAY",
+     "CHAINRX",
+     "PARALLAX",
+     "TRACKER",
+     "POWERCELL",
+     "BLASTDOORS",
+     "VIRALLOAD",
+     "CAPACITOR",
+     "ROOTACCESS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 502
+   }
+  },
+  {
+   "id": "boss-blast-e-designer-deck",
+   "name": "Boss CAISSON (E): the designer deck",
+   "kind": "boss",
+   "group": "boss",
+   "desc": "The BLOCK SERVER's blast-counter variant CAISSON (CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.) with the designer's final deck and implants, 3 hacks, Heat 50.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "CONVERGENCE+",
+     "FEEDBACK LOOP+",
+     "FIRESTORM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "FUSION CORE+",
+     "FUSION CORE+",
+     "INCUBATE+",
+     "NECROSIS+",
+     "NUDGE+",
+     "OUTBREAK+",
+     "OUTBREAK+",
+     "OVERFLOW+",
+     "PANDEMIC+",
+     "PATCH+",
+     "PAYLOAD+",
+     "RECURSION+",
+     "ROOTKIT+",
+     "SIGHTLINE+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+",
+     "WORM+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "GHOSTPTR",
+     "HOTSTREAK",
+     "SHAPED",
+     "PLAGUE",
+     "NEURAL",
+     "SLEEPER",
+     "FAILSAFE",
+     "BACKDOOR",
+     "REGULATOR",
+     "DEMOLITIONS",
+     "ZERODAY",
+     "CHAINRX",
+     "PARALLAX",
+     "TRACKER",
+     "POWERCELL",
+     "BLASTDOORS",
+     "VIRALLOAD",
+     "CAPACITOR",
+     "ROOTACCESS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 502
+   }
+  },
+  {
+   "id": "boss-blast-f-designer-deck",
+   "name": "Boss BAFFLE (F): the designer deck",
+   "kind": "boss",
+   "group": "boss",
+   "desc": "The BLOCK SERVER's blast-counter variant BAFFLE (BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.) with the designer's final deck and implants, 3 hacks, Heat 50.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "CONVERGENCE+",
+     "FEEDBACK LOOP+",
+     "FIRESTORM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "FUSION CORE+",
+     "FUSION CORE+",
+     "INCUBATE+",
+     "NECROSIS+",
+     "NUDGE+",
+     "OUTBREAK+",
+     "OUTBREAK+",
+     "OVERFLOW+",
+     "PANDEMIC+",
+     "PATCH+",
+     "PAYLOAD+",
+     "RECURSION+",
+     "ROOTKIT+",
+     "SIGHTLINE+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+",
+     "WORM+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "GHOSTPTR",
+     "HOTSTREAK",
+     "SHAPED",
+     "PLAGUE",
+     "NEURAL",
+     "SLEEPER",
+     "FAILSAFE",
+     "BACKDOOR",
+     "REGULATOR",
+     "DEMOLITIONS",
+     "ZERODAY",
+     "CHAINRX",
+     "PARALLAX",
+     "TRACKER",
+     "POWERCELL",
+     "BLASTDOORS",
+     "VIRALLOAD",
+     "CAPACITOR",
+     "ROOTACCESS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 502
+   }
+  },
   {
    "id": "boss-block",
    "name": "Boss: BLOCK deck",
@@ -2990,6 +3203,141 @@
    }
   },
   {
+   "id": "ref-block-ok-bossblast-d",
+   "name": "Reference: BLOCK OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-ok-bossblast-e",
+   "name": "Reference: BLOCK OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-ok-bossblast-f",
+   "name": "Reference: BLOCK OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-block-ok-bosspurge-a",
    "name": "Reference: BLOCK OK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -5366,6 +5714,150 @@
    }
   },
   {
+   "id": "ref-block-strong-bossblast-d",
+   "name": "Reference: BLOCK STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-strong-bossblast-e",
+   "name": "Reference: BLOCK STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-strong-bossblast-f",
+   "name": "Reference: BLOCK STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-block-strong-bosspurge-a",
    "name": "Reference: BLOCK STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -7685,6 +8177,108 @@
    }
   },
   {
+   "id": "ref-block-weak-bossblast-d",
+   "name": "Reference: BLOCK WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "FORTIFY",
+     "FORTIFY+",
+     "GUARD",
+     "NUDGE",
+     "SANDBAG",
+     "SPILLWAY",
+     "SURGE"
+    ],
+    "implants": [
+     "HEATSINK",
+     "FAILSAFE",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-weak-bossblast-e",
+   "name": "Reference: BLOCK WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "FORTIFY",
+     "FORTIFY+",
+     "GUARD",
+     "NUDGE",
+     "SANDBAG",
+     "SPILLWAY",
+     "SURGE"
+    ],
+    "implants": [
+     "HEATSINK",
+     "FAILSAFE",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-weak-bossblast-f",
+   "name": "Reference: BLOCK WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "FORTIFY",
+     "FORTIFY+",
+     "GUARD",
+     "NUDGE",
+     "SANDBAG",
+     "SPILLWAY",
+     "SURGE"
+    ],
+    "implants": [
+     "HEATSINK",
+     "FAILSAFE",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-block-weak-bosspurge-a",
    "name": "Reference: BLOCK WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -9684,6 +10278,138 @@
      "WARPATH"
     ],
     "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-ok-bossblast-d",
+   "name": "Reference: CHAIN OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-ok-bossblast-e",
+   "name": "Reference: CHAIN OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-ok-bossblast-f",
+   "name": "Reference: CHAIN OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
     "implants": [
      "CHAINRX",
      "HOTSTREAK",
@@ -12038,6 +12764,147 @@
    }
   },
   {
+   "id": "ref-chain-strong-bossblast-d",
+   "name": "Reference: CHAIN STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-strong-bossblast-e",
+   "name": "Reference: CHAIN STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-strong-bossblast-f",
+   "name": "Reference: CHAIN STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-chain-strong-bosspurge-a",
    "name": "Reference: CHAIN STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -14310,6 +15177,108 @@
    }
   },
   {
+   "id": "ref-chain-weak-bossblast-d",
+   "name": "Reference: CHAIN WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "DOMINO+",
+     "FOLLOW-UP",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "RICOCHET+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-weak-bossblast-e",
+   "name": "Reference: CHAIN WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "DOMINO+",
+     "FOLLOW-UP",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "RICOCHET+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-weak-bossblast-f",
+   "name": "Reference: CHAIN WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "DOMINO+",
+     "FOLLOW-UP",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "RICOCHET+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-chain-weak-bosspurge-a",
    "name": "Reference: CHAIN WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -16298,6 +17267,135 @@
      "VIRUS"
     ],
     "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-ok-bossblast-d",
+   "name": "Reference: DELAY OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-ok-bossblast-e",
+   "name": "Reference: DELAY OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-ok-bossblast-f",
+   "name": "Reference: DELAY OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
     "implants": [
      "DEMOLITIONS",
      "FUSEWIRE",
@@ -18627,6 +19725,144 @@
    }
   },
   {
+   "id": "ref-delay-strong-bossblast-d",
+   "name": "Reference: DELAY STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-strong-bossblast-e",
+   "name": "Reference: DELAY STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-strong-bossblast-f",
+   "name": "Reference: DELAY STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-delay-strong-bosspurge-a",
    "name": "Reference: DELAY STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -20841,6 +22077,108 @@
      "WORM"
     ],
     "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-weak-bossblast-d",
+   "name": "Reference: DELAY WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "TIME BOMB+",
+     "TIME LOCK+",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-weak-bossblast-e",
+   "name": "Reference: DELAY WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "TIME BOMB+",
+     "TIME LOCK+",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-weak-bossblast-f",
+   "name": "Reference: DELAY WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "TIME BOMB+",
+     "TIME LOCK+",
+     "VIRUS",
+     "WORM"
+    ],
     "implants": [
      "DEMOLITIONS",
      "HEATSINK",
@@ -25216,6 +26554,135 @@
    }
   },
   {
+   "id": "ref-disable-ok-bossblast-d",
+   "name": "Reference: DISABLE OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-ok-bossblast-e",
+   "name": "Reference: DISABLE OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-ok-bossblast-f",
+   "name": "Reference: DISABLE OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-disable-ok-bosspurge-a",
    "name": "Reference: DISABLE OK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -27520,6 +28987,141 @@
    }
   },
   {
+   "id": "ref-disable-strong-bossblast-d",
+   "name": "Reference: DISABLE STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-strong-bossblast-e",
+   "name": "Reference: DISABLE STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-strong-bossblast-f",
+   "name": "Reference: DISABLE STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-disable-strong-bosspurge-a",
    "name": "Reference: DISABLE STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -29698,6 +31300,108 @@
    }
   },
   {
+   "id": "ref-disable-weak-bossblast-d",
+   "name": "Reference: DISABLE WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM+",
+     "NUDGE",
+     "SCRAMBLE",
+     "SIGNAL LOSS",
+     "SOFT SPOT+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "HEATSINK",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-weak-bossblast-e",
+   "name": "Reference: DISABLE WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM+",
+     "NUDGE",
+     "SCRAMBLE",
+     "SIGNAL LOSS",
+     "SOFT SPOT+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "HEATSINK",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-weak-bossblast-f",
+   "name": "Reference: DISABLE WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM+",
+     "NUDGE",
+     "SCRAMBLE",
+     "SIGNAL LOSS",
+     "SOFT SPOT+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "HEATSINK",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-disable-weak-bosspurge-a",
    "name": "Reference: DISABLE WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -31675,6 +33379,132 @@
      "SKIM+"
     ],
     "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-ok-bossblast-d",
+   "name": "Reference: DRAW OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-ok-bossblast-e",
+   "name": "Reference: DRAW OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-ok-bossblast-f",
+   "name": "Reference: DRAW OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
     "implants": [
      "NEURAL",
      "PRIMED",
@@ -33957,6 +35787,138 @@
    }
   },
   {
+   "id": "ref-draw-strong-bossblast-d",
+   "name": "Reference: DRAW STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-strong-bossblast-e",
+   "name": "Reference: DRAW STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-strong-bossblast-f",
+   "name": "Reference: DRAW STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-draw-strong-bosspurge-a",
    "name": "Reference: DRAW STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -36088,6 +38050,108 @@
    }
   },
   {
+   "id": "ref-draw-weak-bossblast-d",
+   "name": "Reference: DRAW WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM",
+     "NUDGE",
+     "RECURSION+",
+     "SKIM",
+     "SKIM+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "NEURAL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-weak-bossblast-e",
+   "name": "Reference: DRAW WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM",
+     "NUDGE",
+     "RECURSION+",
+     "SKIM",
+     "SKIM+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "NEURAL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-weak-bossblast-f",
+   "name": "Reference: DRAW WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM",
+     "NUDGE",
+     "RECURSION+",
+     "SKIM",
+     "SKIM+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "NEURAL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-draw-weak-bosspurge-a",
    "name": "Reference: DRAW WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -38076,6 +40140,135 @@
      "SURGE+"
     ],
     "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-ok-bossblast-d",
+   "name": "Reference: ENERGY OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-ok-bossblast-e",
+   "name": "Reference: ENERGY OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-ok-bossblast-f",
+   "name": "Reference: ENERGY OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
     "implants": [
      "CAPACITOR",
      "ZERODAY",
@@ -40405,6 +42598,144 @@
    }
   },
   {
+   "id": "ref-energy-strong-bossblast-d",
+   "name": "Reference: ENERGY STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-strong-bossblast-e",
+   "name": "Reference: ENERGY STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-strong-bossblast-f",
+   "name": "Reference: ENERGY STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-energy-strong-bosspurge-a",
    "name": "Reference: ENERGY STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -42630,6 +44961,108 @@
    }
   },
   {
+   "id": "ref-energy-weak-bossblast-d",
+   "name": "Reference: ENERGY WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "FLYWHEEL",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SIPHON",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-weak-bossblast-e",
+   "name": "Reference: ENERGY WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "FLYWHEEL",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SIPHON",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-weak-bossblast-f",
+   "name": "Reference: ENERGY WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "FLYWHEEL",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SIPHON",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-energy-weak-bosspurge-a",
    "name": "Reference: ENERGY WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -44618,6 +47051,135 @@
      "SUPPRESSION++"
     ],
     "heat": 10,
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-bossblast-d",
+   "name": "Reference: FIRE OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-bossblast-e",
+   "name": "Reference: FIRE OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-bossblast-f",
+   "name": "Reference: FIRE OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
     "implants": [
      "AUTOLOADER",
      "GHOSTPTR",
@@ -46925,6 +49487,141 @@
    }
   },
   {
+   "id": "ref-fire-strong-bossblast-d",
+   "name": "Reference: FIRE STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-strong-bossblast-e",
+   "name": "Reference: FIRE STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-strong-bossblast-f",
+   "name": "Reference: FIRE STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-fire-strong-bosspurge-a",
    "name": "Reference: FIRE STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -49103,6 +51800,108 @@
    }
   },
   {
+   "id": "ref-fire-weak-bossblast-d",
+   "name": "Reference: FIRE WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-weak-bossblast-e",
+   "name": "Reference: FIRE WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-weak-bossblast-f",
+   "name": "Reference: FIRE WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-fire-weak-bosspurge-a",
    "name": "Reference: FIRE WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -51102,6 +53901,138 @@
      "TETHER LINE"
     ],
     "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-ok-bossblast-d",
+   "name": "Reference: MARK OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-ok-bossblast-e",
+   "name": "Reference: MARK OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-ok-bossblast-f",
+   "name": "Reference: MARK OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
     "implants": [
      "TRACKER",
      "DOSSIERCHIP",
@@ -53456,6 +56387,147 @@
    }
   },
   {
+   "id": "ref-mark-strong-bossblast-d",
+   "name": "Reference: MARK STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-strong-bossblast-e",
+   "name": "Reference: MARK STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-strong-bossblast-f",
+   "name": "Reference: MARK STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-mark-strong-bosspurge-a",
    "name": "Reference: MARK STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -55728,6 +58800,108 @@
    }
   },
   {
+   "id": "ref-mark-weak-bossblast-d",
+   "name": "Reference: MARK WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DETONATE+",
+     "DOSSIER",
+     "FORTIFY",
+     "FORTIFY",
+     "HUNTER-KILLER",
+     "JAM",
+     "NUDGE",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "TRACKER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-weak-bossblast-e",
+   "name": "Reference: MARK WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DETONATE+",
+     "DOSSIER",
+     "FORTIFY",
+     "FORTIFY",
+     "HUNTER-KILLER",
+     "JAM",
+     "NUDGE",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "TRACKER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-weak-bossblast-f",
+   "name": "Reference: MARK WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DETONATE+",
+     "DOSSIER",
+     "FORTIFY",
+     "FORTIFY",
+     "HUNTER-KILLER",
+     "JAM",
+     "NUDGE",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "TRACKER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-mark-weak-bosspurge-a",
    "name": "Reference: MARK WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -57716,6 +60890,135 @@
      "TRIANGULATE+"
     ],
     "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-ok-bossblast-d",
+   "name": "Reference: POINTER OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-ok-bossblast-e",
+   "name": "Reference: POINTER OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-ok-bossblast-f",
+   "name": "Reference: POINTER OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
     "implants": [
      "PARALLAX",
      "LONGNUDGE",
@@ -60045,6 +63348,144 @@
    }
   },
   {
+   "id": "ref-pointer-strong-bossblast-d",
+   "name": "Reference: POINTER STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-strong-bossblast-e",
+   "name": "Reference: POINTER STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-strong-bossblast-f",
+   "name": "Reference: POINTER STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-pointer-strong-bosspurge-a",
    "name": "Reference: POINTER STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -62270,6 +65711,108 @@
    }
   },
   {
+   "id": "ref-pointer-weak-bossblast-d",
+   "name": "Reference: POINTER WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER+",
+     "SIGHTLINE+",
+     "TRIANGULATE"
+    ],
+    "implants": [
+     "PARALLAX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-weak-bossblast-e",
+   "name": "Reference: POINTER WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER+",
+     "SIGHTLINE+",
+     "TRIANGULATE"
+    ],
+    "implants": [
+     "PARALLAX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-weak-bossblast-f",
+   "name": "Reference: POINTER WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER+",
+     "SIGHTLINE+",
+     "TRIANGULATE"
+    ],
+    "implants": [
+     "PARALLAX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-pointer-weak-bosspurge-a",
    "name": "Reference: POINTER WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -64225,6 +67768,126 @@
      "TWIN BREACH+"
     ],
     "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-ok-bossblast-d",
+   "name": "Reference: POWER OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-ok-bossblast-e",
+   "name": "Reference: POWER OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-ok-bossblast-f",
+   "name": "Reference: POWER OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
     "implants": [
      "POWERCELL",
      "OVERSEER",
@@ -66479,6 +70142,135 @@
    }
   },
   {
+   "id": "ref-power-strong-bossblast-d",
+   "name": "Reference: POWER STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-strong-bossblast-e",
+   "name": "Reference: POWER STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-strong-bossblast-f",
+   "name": "Reference: POWER STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-power-strong-bosspurge-a",
    "name": "Reference: POWER STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -68585,6 +72377,102 @@
    }
   },
   {
+   "id": "ref-power-weak-bossblast-d",
+   "name": "Reference: POWER WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH+",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SURGE",
+     "TEMPO ENGINE+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-weak-bossblast-e",
+   "name": "Reference: POWER WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH+",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SURGE",
+     "TEMPO ENGINE+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-weak-bossblast-f",
+   "name": "Reference: POWER WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH+",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SURGE",
+     "TEMPO ENGINE+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-power-weak-bosspurge-a",
    "name": "Reference: POWER WEAK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -70523,6 +74411,135 @@
      "WORM"
     ],
     "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-ok-bossblast-d",
+   "name": "Reference: SPLASH OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-ok-bossblast-e",
+   "name": "Reference: SPLASH OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-ok-bossblast-f",
+   "name": "Reference: SPLASH OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
     "implants": [
      "SHAPED",
      "CLUSTERPACK",
@@ -72841,6 +76858,141 @@
    }
   },
   {
+   "id": "ref-splash-strong-bossblast-d",
+   "name": "Reference: SPLASH STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-strong-bossblast-e",
+   "name": "Reference: SPLASH STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-strong-bossblast-f",
+   "name": "Reference: SPLASH STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-splash-strong-bosspurge-a",
    "name": "Reference: SPLASH STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -75008,6 +79160,108 @@
      "WORM"
     ],
     "heat": 10,
+    "implants": [
+     "SHAPED",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-weak-bossblast-d",
+   "name": "Reference: SPLASH WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHOCKWAVE+",
+     "SHRAPNEL",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-weak-bossblast-e",
+   "name": "Reference: SPLASH WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHOCKWAVE+",
+     "SHRAPNEL",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-weak-bossblast-f",
+   "name": "Reference: SPLASH WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHOCKWAVE+",
+     "SHRAPNEL",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM"
+    ],
     "implants": [
      "SHAPED",
      "HEATSINK",
@@ -78253,6 +82507,135 @@
    }
   },
   {
+   "id": "ref-virus-ok-bossblast-d",
+   "name": "Reference: VIRUS OK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) OK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-ok-bossblast-e",
+   "name": "Reference: VIRUS OK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) OK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-ok-bossblast-f",
+   "name": "Reference: VIRUS OK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) OK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-virus-ok-bosspurge-a",
    "name": "Reference: VIRUS OK deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -80568,6 +84951,144 @@
    }
   },
   {
+   "id": "ref-virus-strong-bossblast-d",
+   "name": "Reference: VIRUS STRONG deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-strong-bossblast-e",
+   "name": "Reference: VIRUS STRONG deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-strong-bossblast-f",
+   "name": "Reference: VIRUS STRONG deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-virus-strong-bosspurge-a",
    "name": "Reference: VIRUS STRONG deck, BOSS AUTOCLAVE A",
    "kind": "boss",
@@ -82782,6 +87303,108 @@
      "WORM+"
     ],
     "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-weak-bossblast-d",
+   "name": "Reference: VIRUS WEAK deck, BOSS DEMINER",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) WEAK reference deck vs the DEMINER boss. DEMINER: every 2nd END TURN (turns divisible by 2) the plan removes up to 2 of your TIME BOMBs, oldest first, BEFORE your charges count down: a bomb that would have gone off that END TURN is lost too. The strip shows the defuse turn ahead. How to beat it: set your bombs on the turns without a defuse step, stagger them so some are left over (more than 2), cash them with DEADLINE the turn before, or JAM the plan; area cards, virus and card damage do not care.",
+   "spec": {
+    "bossVar": "d",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "INCUBATE",
+     "NUDGE",
+     "PAYLOAD+",
+     "SPORE",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-weak-bossblast-e",
+   "name": "Reference: VIRUS WEAK deck, BOSS CAISSON",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) WEAK reference deck vs the CAISSON boss. CAISSON: every END TURN the plan raises 3 WALLs that split its segments into compartments of about equal size; the walls hold for your whole next turn and the player part of the END TURN after it. A wall stops area and splash from crossing it (bomb splash, spreading hits); direct hits on a segment still land, and a card that hits EVERY corp segment is not stopped. How to beat it: single-target damage, put the area inside one compartment, or JAM the plan.",
+   "spec": {
+    "bossVar": "e",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "INCUBATE",
+     "NUDGE",
+     "PAYLOAD+",
+     "SPORE",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-weak-bossblast-f",
+   "name": "Reference: VIRUS WEAK deck, BOSS BAFFLE",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) WEAK reference deck vs the BAFFLE boss. BAFFLE: 3 of its segments are FIREWALLs that act as DAMPERS: an AREA hit (area cards, a TIME BOMB and its splash) deals 50% less to a corp segment next to a DAMPER, and full damage to the damper itself; single-target damage and virus are not cut. The layout has fewer TURRET / NODE segments and the flat FIREWALL shield is off. How to beat it: take the dampers first (they take full damage), or use single-target damage.",
+   "spec": {
+    "bossVar": "f",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "INCUBATE",
+     "NUDGE",
+     "PAYLOAD+",
+     "SPORE",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM+"
+    ],
     "implants": [
      "PLAGUE",
      "HEATSINK",
