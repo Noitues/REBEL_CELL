@@ -1,0 +1,214 @@
+{
+ "note": "hp / cost fields name raid levers (devHp, dcMine ...). Device behavior is hand-written (resolveRound / devAt).",
+ "link_effects": {
+  "FIXER+GUNNER": {
+   "id": "SECOND WIND",
+   "k": "wind",
+   "tx": "after one lands a kill the partner fires one extra shot"
+  },
+  "FIXER+HACKER": {
+   "id": "COVER",
+   "k": "armor",
+   "tx": "both get +1 armor against suppression"
+  },
+  "FIXER+SAPPER": {
+   "id": "ENTRENCH",
+   "k": "dug",
+   "tx": "both start one DUG IN step deeper"
+  },
+  "GUNNER+HACKER": {
+   "id": "FOCUS FIRE",
+   "k": "focus",
+   "tx": "both deal +1 to units already hurt this round"
+  },
+  "GUNNER+SAPPER": {
+   "id": "COVER FIRE",
+   "k": "first",
+   "tx": "each partner's first shot every tick deals +1"
+  },
+  "HACKER+SAPPER": {
+   "id": "SHARED REACH",
+   "k": "reach",
+   "tx": "both get +1 reach"
+  }
+ },
+ "devices": [
+  {
+   "id": "BARRICADE",
+   "ab": "BAR",
+   "col": "#ff9f43",
+   "cost": "dcBarricade",
+   "hp": "devBarHp",
+   "job": "stops the column",
+   "n": "Barricade",
+   "rar": 1,
+   "tx": "$fn:AM.DEV.BARRICADE.tx",
+   "roles": [
+    "BLOCK"
+   ],
+   "signature_for_classes": [
+    "FIXER"
+   ]
+  },
+  {
+   "id": "BEACON",
+   "ab": "BCN",
+   "col": "#ffb547",
+   "cost": "dcBeacon",
+   "hp": "devHp",
+   "job": "boosts damage",
+   "n": "Beacon",
+   "rar": 2,
+   "tx": "$fn:AM.DEV.BEACON.tx",
+   "roles": [
+    "SUPPORT"
+   ],
+   "signature_for_classes": [
+    "GUNNER"
+   ]
+  },
+  {
+   "id": "DECOY",
+   "ab": "DECOY",
+   "col": "#36d6c3",
+   "cost": "dcDecoy",
+   "hp": "devDecoyHp",
+   "job": "draws ranged fire",
+   "n": "Decoy",
+   "rar": 2,
+   "tx": "$fn:AM.DEV.DECOY.tx",
+   "roles": [
+    "SUPPORT"
+   ],
+   "signature_for_classes": [
+    "HACKER"
+   ]
+  },
+  {
+   "id": "DRONE",
+   "ab": "DRN",
+   "col": "#9be0a0",
+   "cost": "dcDrone",
+   "hp": "devHp",
+   "job": "mends barricades",
+   "n": "Repair Drone",
+   "rar": 2,
+   "tx": "$fn:AM.DEV.DRONE.tx",
+   "roles": [
+    "MEND"
+   ],
+   "signature_for_classes": []
+  },
+  {
+   "id": "GATE",
+   "ab": "GATE",
+   "col": "#c3a6ff",
+   "cost": "dcGate",
+   "hp": "devHp",
+   "job": "redirects at a crossing",
+   "n": "Gate",
+   "rar": 3,
+   "tx": {
+    "$fn": "$fn:AM.DEV.GATE.tx",
+    "text": "Goes on a CROSSING road cell (where two paths meet). Every ground unit that steps onto it is sent down the path with the MOST cells left to the Safehouse (it jumps onto that path at the crossing; if its own path is the longest it stays). Stays all raid. Partners: any build with reach on the long road, TAR beyond it, FORTRESS. Drones fly over."
+   },
+   "roles": [
+    "REDIRECT"
+   ],
+   "signature_for_classes": []
+  },
+  {
+   "id": "LURE",
+   "ab": "LURE",
+   "col": "#ff9ec4",
+   "cost": "dcLure",
+   "hp": "devDecoyHp",
+   "job": "catches ground units",
+   "n": "Lure",
+   "rar": 1,
+   "tx": "$fn:AM.DEV.LURE.tx",
+   "roles": [
+    "SLOW",
+    "REDIRECT"
+   ],
+   "signature_for_classes": []
+  },
+  {
+   "id": "MAST",
+   "ab": "MAST",
+   "col": "#7fd1ff",
+   "cost": "dcMast",
+   "hp": "devHp",
+   "job": "+reach for neighbors",
+   "n": "Relay Mast",
+   "rar": 2,
+   "tx": "$fn:AM.DEV.MAST.tx",
+   "roles": [
+    "SUPPORT"
+   ],
+   "signature_for_classes": []
+  },
+  {
+   "id": "MINE",
+   "ab": "MINE",
+   "col": "#ff5d6c",
+   "cost": "dcMine",
+   "hp": "devHp",
+   "job": "one big burst",
+   "n": "Mine",
+   "rar": 1,
+   "tx": "$fn:AM.DEV.MINE.tx",
+   "roles": [
+    "BOMBARD"
+   ],
+   "signature_for_classes": [
+    "SAPPER"
+   ]
+  },
+  {
+   "id": "SENTRY",
+   "ab": "SEN",
+   "col": "#9be564",
+   "cost": "dcSentry",
+   "hp": "devHp",
+   "job": "a gun beside the road",
+   "n": "Sentry",
+   "rar": 2,
+   "tx": "$fn:AM.DEV.SENTRY.tx",
+   "roles": [
+    "SNIPE"
+   ],
+   "signature_for_classes": []
+  },
+  {
+   "id": "SHOCK",
+   "ab": "FENCE",
+   "col": "#ffe066",
+   "cost": "dcShock",
+   "hp": "devHp",
+   "job": "chips every unit",
+   "n": "Shock Fence",
+   "rar": 2,
+   "tx": "$fn:AM.DEV.SHOCK.tx",
+   "roles": [
+    "BOMBARD"
+   ],
+   "signature_for_classes": []
+  },
+  {
+   "id": "TAR",
+   "ab": "TAR",
+   "col": "#8a6d3b",
+   "cost": "dcTar",
+   "hp": "devHp",
+   "job": "slows the column",
+   "n": "Tar",
+   "rar": 1,
+   "tx": "$fn:AM.DEV.TAR.tx",
+   "roles": [
+    "SLOW"
+   ],
+   "signature_for_classes": []
+  }
+ ]
+}

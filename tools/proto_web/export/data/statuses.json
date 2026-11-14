@@ -1,0 +1,280 @@
+{
+ "note": "duration_rule: decay = loses 1 per tick/turn (see statusEnd in ENGINE_ORDER.md). DEBUFFS = the runner-side debuffs.",
+ "debuffs": [
+  "TRACED",
+  "THROTTLED",
+  "STATIC",
+  "FRAGILE",
+  "JAMMED"
+ ],
+ "statuses": [
+  {
+   "id": "ADAPT",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "ADP",
+   "name": "ADAPT",
+   "text": "The wheel resists the damage source that dealt the most last turn (card, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage.",
+   "text_fn": "$fn:TK.ST.ADAPT.tx",
+   "levers": []
+  },
+  {
+   "id": "ANTIVIRUS",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "ANV",
+   "name": "ANTIVIRUS",
+   "text": "A virus tick on this wheel deals at most 1.",
+   "text_fn": "$fn:TK.ST.ANTIVIRUS.tx",
+   "levers": []
+  },
+  {
+   "id": "BRITTLE",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "BRT",
+   "name": "BRITTLE",
+   "text": "Damage beyond what breaks it carries to its corp neighbor with the lower index. Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.BRITTLE.tx",
+   "levers": []
+  },
+  {
+   "id": "CORRODE",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "perm",
+   "icon": "COR",
+   "name": "CORRODE",
+   "text": "Loses 1 integrity per stack at every END TURN (ignores shields) until it is taken.",
+   "text_fn": "$fn:TK.ST.CORRODE.tx",
+   "levers": []
+  },
+  {
+   "id": "ENRAGE",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "ENR",
+   "name": "ENRAGE",
+   "text": "The corp gains +1 protocol damage each time you play a POWER (permanent for the fight). Shown: the bonus so far.",
+   "text_fn": "$fn:TK.ST.ENRAGE.tx",
+   "levers": []
+  },
+  {
+   "id": "EXPOSED",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "EXP",
+   "name": "EXPOSED",
+   "text": "Takes +50% damage from your cards and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.",
+   "text_fn": "$fn:TK.ST.EXPOSED.tx",
+   "levers": []
+  },
+  {
+   "id": "FOCUS",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "FOC",
+   "name": "FOCUS",
+   "text": "+1 damage on every card hit per stack, for the rest of the fight.",
+   "text_fn": "$fn:TK.ST.FOCUS.tx",
+   "levers": []
+  },
+  {
+   "id": "FRAGILE",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "FRG",
+   "name": "FRAGILE",
+   "text": "Segments you take enter with 1 less integrity (at least 1). Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.FRAGILE.tx",
+   "levers": []
+  },
+  {
+   "id": "HARDEN",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "HRD",
+   "name": "HARDEN",
+   "text": "Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN.",
+   "text_fn": "$fn:TK.ST.HARDEN.tx",
+   "levers": []
+  },
+  {
+   "id": "JAMMED",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "JMD",
+   "name": "JAMMED HAND",
+   "text": "You draw 1 fewer card next turn per stack.",
+   "text_fn": "$fn:TK.ST.JAMMED.tx",
+   "levers": []
+  },
+  {
+   "id": "PLATING",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "PLT",
+   "name": "PLATING",
+   "text": "Each of your segments gains +1 integrity per stack at END TURN. Loses 1 stack each time the corp retakes one of yours.",
+   "text_fn": "$fn:TK.ST.PLATING.tx",
+   "levers": []
+  },
+  {
+   "id": "PWALL",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "PWL",
+   "name": "YOUR WALL",
+   "text": "A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach).",
+   "text_fn": "$fn:TK.ST.PWALL.tx",
+   "levers": []
+  },
+  {
+   "id": "REBOOT",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "count",
+   "icon": "RBT",
+   "name": "REBOOT",
+   "text": "A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1).",
+   "text_fn": "$fn:TK.ST.REBOOT.tx",
+   "levers": []
+  },
+  {
+   "id": "REBOOTW",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "RBW",
+   "name": "REBOOT",
+   "text": "A key segment you take comes back to the corp 3 END TURNs later unless both its neighbors are yours.",
+   "text_fn": "$fn:TK.ST.REBOOTW.tx",
+   "levers": []
+  },
+  {
+   "id": "SEALED",
+   "holder": "seg",
+   "side": "buff",
+   "duration_rule": "seal",
+   "icon": "SEL",
+   "name": "SEALED (quarantined)",
+   "text": "Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after.",
+   "text_fn": "$fn:TK.ST.SEALED.tx",
+   "levers": []
+  },
+  {
+   "id": "SHROUD",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "used",
+   "icon": "SHR",
+   "name": "SHROUD",
+   "text": "The next health you would lose is prevented, 1 per stack.",
+   "text_fn": "$fn:TK.ST.SHROUD.tx",
+   "levers": []
+  },
+  {
+   "id": "STATIC",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "STA",
+   "name": "STATIC",
+   "text": "Your card damage is 25% lower (rounded up, never below 1). Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.STATIC.tx",
+   "levers": []
+  },
+  {
+   "id": "STUN",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "STN",
+   "name": "STUN",
+   "text": "Its next protocol does not run. It cannot be stunned again for 1 END TURN after that.",
+   "text_fn": "$fn:TK.ST.STUN.tx",
+   "levers": []
+  },
+  {
+   "id": "TEMPO",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "TMP",
+   "name": "TEMPO",
+   "text": "The first card each turn costs 1 less.",
+   "text_fn": "$fn:TK.ST.TEMPO.tx",
+   "levers": []
+  },
+  {
+   "id": "TETHER",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "TET",
+   "name": "TETHER",
+   "text": "When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.TETHER.tx",
+   "levers": []
+  },
+  {
+   "id": "THORNS",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "THN",
+   "name": "THORNS",
+   "text": "A corp protocol that damages one of your segments takes 1 per stack back (the segment that ran it).",
+   "text_fn": "$fn:TK.ST.THORNS.tx",
+   "levers": []
+  },
+  {
+   "id": "THROTTLED",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "THR",
+   "name": "THROTTLED",
+   "text": "You have 1 less energy next turn per stack.",
+   "text_fn": "$fn:TK.ST.THROTTLED.tx",
+   "levers": []
+  },
+  {
+   "id": "TRACED",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "TRC",
+   "name": "TRACED",
+   "text": "The next health you lose is doubled, then this clears.",
+   "text_fn": "$fn:TK.ST.TRACED.tx",
+   "levers": []
+  },
+  {
+   "id": "WALL",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "WAL",
+   "name": "WALL",
+   "text": "A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly.",
+   "text_fn": "$fn:TK.ST.WALL.tx",
+   "levers": []
+  },
+  {
+   "id": "WEAKENED",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "WK",
+   "name": "WEAKENED",
+   "text": "Its protocol deals 1 less damage. Stacks = turns left; loses 1 each END TURN.",
+   "text_fn": "$fn:TK.ST.WEAKENED.tx",
+   "levers": []
+  }
+ ]
+}

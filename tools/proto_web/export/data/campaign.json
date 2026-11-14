@@ -1,0 +1,326 @@
+{
+ "note": "City, Heat, raid schedule, HQ, recruit, prices. Every number is a lever (levers.json domain campaign); this file groups them. Prices: removal = shopRemove + removeStep x uses; upgrade = shopUpgrade + upgStep x uses (up2: shopUpgrade + upg2Add + upg2Step x uses); transform = transformPrice + transformStep x uses; reroll = rerollBase + rerollStep x rerolls; flat card prices priceCardC/U/R; implant price table = implants.json; implant upgrade = impUpPrice + impUpStep x count; uniques: uniquePct1..3 chance per T3 rack, uniquePerCampaign, uniqueOffer.",
+ "corps": [
+  "Halcyon",
+  "Meridian",
+  "Solace",
+  "Vantor",
+  "Orbis"
+ ],
+ "city": {
+  "chains": "ABCDEFGH",
+  "avenue_names": [
+   "Neon Avenue",
+   "Copper Row",
+   "Gantry Way",
+   "Slate Street",
+   "Harbor Line",
+   "Vector Road",
+   "Ember Drive",
+   "Static Alley"
+  ],
+  "cross_street_names": [
+   "Mercer St",
+   "Dockside",
+   "Foundry Rd",
+   "Lantern Ln",
+   "Ward Gate",
+   "Tanner St",
+   "Spire St",
+   "Ninth Cross"
+  ],
+  "district_names": [
+   "Kowloon Stack",
+   "Neon Flats",
+   "Rustbelt",
+   "Canal Ward",
+   "Old Spine",
+   "Glasshouse",
+   "Low Docks",
+   "Ashgrove",
+   "Static Row",
+   "Iron Market",
+   "Blackwater",
+   "Sunken Mile"
+  ],
+  "hacks": [
+   {
+    "id": "KILL",
+    "name": "Kill switch",
+    "text": "the BLOCK SERVER's escalation starts 4 turns later"
+   },
+   {
+    "id": "ARMOR",
+    "name": "Armor strip",
+    "text": "every BLOCK SERVER segment has 2 less integrity"
+   },
+   {
+    "id": "VOLT",
+    "name": "Overvolt",
+    "text": "+8 runner health on the HQ street"
+   },
+   {
+    "id": "POWER",
+    "name": "Black market",
+    "text": "the HQ runner starts with 1 free POWER card"
+   },
+   {
+    "id": "PLANS",
+    "name": "Floor plans",
+    "text": "the HQ street has no ELITE nodes"
+   }
+  ],
+  "hackBossHp": 2,
+  "hacksNeeded": 3,
+  "site_levers": {
+   "cityChains": 5,
+   "hackBossHp": 2,
+   "hackEsc": 4,
+   "hackPower": 1,
+   "hackRunHp": 8,
+   "hacksNeeded": 3,
+   "hqDepth": 10,
+   "hqHeatHp": 1,
+   "hqHitEasy": 3,
+   "hqHitHard": 8,
+   "hqHitMed": 5,
+   "hqRaidCapPct": 60,
+   "hqRepair": 0,
+   "hqStart": 20,
+   "reclaimDepth": 3,
+   "segPerAsset": 1,
+   "siteUnits1": 1,
+   "siteUnits2": 1,
+   "siteUnits3": 2,
+   "stTier1a": 1,
+   "stTier1b": 3,
+   "stTier1c": 3,
+   "stTier2a": 2,
+   "stTier2b": 4,
+   "stTier2c": 4,
+   "stTier3a": 5,
+   "stTier3b": 6,
+   "stTier3c": 6,
+   "stTier4a": 5,
+   "stTier4b": 6,
+   "stTier4c": 6,
+   "tierD1": "easy",
+   "tierD2": "medium",
+   "tierD3": "hard",
+   "tierHQ": "hard"
+  }
+ },
+ "heat": {
+  "heat50Hp": 1,
+  "heat75Pct": 40,
+  "heatDeath": 12,
+  "heatDown": -1,
+  "heatElite": 1,
+  "heatElitePlus": 15,
+  "heatHack": 3,
+  "heatLoss": 2,
+  "heatLossElite": 3,
+  "heatMax": 100,
+  "heatMinorEvery": 0,
+  "heatPurge": 100,
+  "heatRaid1": 25,
+  "heatRaid2": 50,
+  "heatRaid3": 75,
+  "heatRaidPct0": -15,
+  "heatRaidPct1": -10,
+  "heatRaidPct2": -5,
+  "heatRaidPct3": 0,
+  "heatRaidPct4": 8,
+  "heatRaidPct5": 16,
+  "heatScrub": 5,
+  "heatStepMax": 25,
+  "heatUnit": 20,
+  "heatUp": 99,
+  "heatWin": 8,
+  "heatWinElite": 1,
+  "lieLowHeat": 2,
+  "netRestoreHeat": 2,
+  "patrolHeat": 1,
+  "purgePct": 250,
+  "raidVent": 5,
+  "raidVentLost": 0,
+  "shopHeat": 18,
+  "shopHeatDown": 5,
+  "shopHeatStep": 6,
+  "ventClean": 2
+ },
+ "heat_thresholds": {
+  "levers": [
+   "heatRaid1",
+   "heatRaid2",
+   "heatRaid3",
+   "heatPurge"
+  ],
+  "values": [
+   25,
+   50,
+   75,
+   100
+  ]
+ },
+ "raid_schedule": {
+  "doctrineFrom": "easy",
+  "heat50Hp": 1,
+  "heat75Pct": 40,
+  "heatRaid1": 25,
+  "heatRaid2": 50,
+  "heatRaid3": 75,
+  "heatRaidPct0": -15,
+  "heatRaidPct1": -10,
+  "heatRaidPct2": -5,
+  "heatRaidPct3": 0,
+  "heatRaidPct4": 8,
+  "heatRaidPct5": 16,
+  "hqHitEasy": 3,
+  "hqHitHard": 8,
+  "hqHitMed": 5,
+  "hqRaidCapPct": 60,
+  "purgePct": 250,
+  "raidCounterFrom": 2,
+  "raidCounterPct": 50,
+  "raidCreditsKeep": 1,
+  "raidHp100": 48,
+  "raidHp25": 100,
+  "raidHp50": 92,
+  "raidHp75": 75,
+  "raidJamCap": 1,
+  "raidKeepMax": 0,
+  "raidRounds": 4,
+  "raidRounds2": 6,
+  "raidTakeBack": 1,
+  "raidTarCap": 1,
+  "raidVent": 5,
+  "raidVentLost": 0,
+  "raidWallErode": 2,
+  "raidWallErodeFrom": 3,
+  "routeCostCorp": 3,
+  "routeCostOwn": 1
+ },
+ "recruit": {
+  "crewPlaces": 3,
+  "distHpPct": 100,
+  "recruitAfterOverrun": 1,
+  "recruitCost": 10,
+  "recruitFreeShort": 1,
+  "relicOffer": 2,
+  "rewardClass": 2,
+  "starterMaxCost": 3,
+  "starterSize": 10,
+  "starterWeapons": 1
+ },
+ "prices": {
+  "buyDepot": 18,
+  "buyDevStar": 20,
+  "buyInv": 15,
+  "buyInvMax": 4,
+  "buySlot": 30,
+  "buySlotMax": 2,
+  "buySlotStep": 15,
+  "buyVault": 18,
+  "creditsClean": 6,
+  "creditsFast": 0,
+  "creditsOverCap": 6,
+  "creditsPerSeg": 2,
+  "creditsSkip": 8,
+  "creditsStart": 0,
+  "depotMax": 2,
+  "impUpPrice": 10,
+  "impUpStep": 3,
+  "orderCost": 6,
+  "orderStarMax": 3,
+  "orderStarMul": 3,
+  "patchCost": 6,
+  "patchHeal": 6,
+  "patchStep": 3,
+  "priceCardC": 8,
+  "priceCardR": 18,
+  "priceCardU": 12,
+  "priceImpDefault": 16,
+  "removeStep": 5,
+  "repairAmt": 1,
+  "repairCost": 8,
+  "rerollBase": 3,
+  "rerollStep": 2,
+  "shopHeat": 18,
+  "shopHeatDown": 5,
+  "shopHeatStep": 6,
+  "shopHq": 3,
+  "shopHqCost": 22,
+  "shopNet": 30,
+  "shopRemove": 10,
+  "shopUpgrade": 14,
+  "transformPrice": 9,
+  "transformStep": 3,
+  "uniqueOffer": 3,
+  "uniquePct1": 33,
+  "uniquePct2": 66,
+  "uniquePct3": 100,
+  "uniquePerCampaign": 1,
+  "upg2Add": 6,
+  "upg2Step": 6,
+  "upgStep": 5,
+  "vaultInt": 2,
+  "vaultMax": 1
+ },
+ "relics": {
+  "armorer": {
+   "n": "Armorer",
+   "tx": "Weapons merge at 2 copies instead of 3."
+  },
+  "claymore": {
+   "n": "Claymore",
+   "tx": "Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there."
+  },
+  "fence": {
+   "n": "Fence",
+   "tx": "+1 credit every round."
+  },
+  "longrifle": {
+   "n": "Long Rifle schematics",
+   "tx": "The Long Rifle joins the shop."
+  },
+  "quarter": {
+   "n": "Quartermaster",
+   "tx": "Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots)."
+  }
+ },
+ "starter_weapon_bias": {
+  "FIXER": [
+   "SMG",
+   "GL",
+   "BARRIER"
+  ],
+  "GUNNER": [
+   "SMG",
+   "RAIL",
+   "PISTOL"
+  ],
+  "HACKER": [
+   "JAMMER",
+   "DRONES",
+   "PISTOL"
+  ],
+  "SAPPER": [
+   "NAIL",
+   "BARRIER",
+   "FLAMER",
+   "CHARGE"
+  ]
+ },
+ "flow_code": {
+  "maybeRaid": "$fn:campaign.maybeRaid",
+  "beginRaid": "$fn:campaign.beginRaid",
+  "finishFight": "$fn:campaign.finishFight",
+  "aftermath": "$fn:campaign.aftermath",
+  "claimSite": "$fn:campaign.claimSite",
+  "heatAdd": "$fn:campaign.heatAdd",
+  "nextThr": "$fn:campaign.nextThr",
+  "genCity2": "$fn:campaign.genCity2",
+  "newCampaign": "$fn:campaign.newCampaign"
+ }
+}

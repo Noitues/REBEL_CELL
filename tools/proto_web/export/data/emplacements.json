@@ -1,0 +1,59 @@
+{
+ "note": "Asset kinds a claimed site can hold; slot kinds (SLOTK) are the defense slots a raid uses. Fortify levels: fortCost / fortify in code_only.",
+ "kinds": [
+  "TURRET",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE",
+  "FIREWALL"
+ ],
+ "asset_text": {
+  "CACHE": "+2 credits in round 1",
+  "FIREWALL": "one BARRICADE device (devBarHp hp) in your device inventory at the start of the raid",
+  "NODE": "see one more round of reinforcements ahead",
+  "RELAY": "one free shop reroll every round",
+  "SPAWNER": "one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",
+  "TURRET": "a fixed gun beside the track (reach 2, TURD damage), at a set site"
+ },
+ "slot_kinds": [
+  "TURRET",
+  "FIREWALL",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE"
+ ],
+ "slot_text": {
+  "CACHE": "+2 credits in round 1 (does not guard the site)",
+  "FIREWALL": "a barricade on the site cell; the site is lost once it falls",
+  "NODE": "see one more round of reinforcements (does not guard the site)",
+  "RELAY": "a free shop reroll every round (does not guard the site)",
+  "SPAWNER": "strikes the toughest unit of the biggest wave (does not guard the site)",
+  "TURRET": "a gun beside the site (reach 2); it holds the site until the front is 2 cells past it"
+ },
+ "slot_levers": {
+  "dsBarHp": 4,
+  "dsBeaconDmg": 1,
+  "dsBeaconReach": 1,
+  "dsDecoyHp": 6,
+  "dsMineDmg": 4,
+  "dsMineSplash": 2,
+  "dsSentry": 1,
+  "dsShockDmg": 2,
+  "dsTarTurns": 1,
+  "raidWallErode": 2,
+  "raidWallErodeFrom": 3
+ },
+ "turret_sites": null,
+ "levers": {
+  "CLAYD": 4,
+  "FWHP": 2,
+  "TURD": 2,
+  "fortBase": 4,
+  "fortHp": 3,
+  "fortMax": 3,
+  "fortStep": 3,
+  "turretReach": 2
+ }
+}

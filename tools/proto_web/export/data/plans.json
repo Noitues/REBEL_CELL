@@ -1,0 +1,432 @@
+{
+ "note": "SEQS: wheel id -> ordered list of plan step ids; the plan cycles (seqCycle / seqStepAt). WALL / SEAL / CRUSH / WAVE steps read the strength row (TIER wall, seal, crush, waveB/S/L) and the wheel's WSMAP rule. BOSSSEQ: boss phases (phase 1, phase 2 ...). Step behavior is hand-written in seqRun (code_only.json).",
+ "steps": [
+  {
+   "id": "bn",
+   "fx": [
+    {
+     "c": "BURN",
+     "k": "junk",
+     "n": 2
+    }
+   ],
+   "nm": "DUMP BURN"
+  },
+  {
+   "id": "ca",
+   "fx": [
+    {
+     "k": "aimc"
+    }
+   ],
+   "nm": "LOCK ON"
+  },
+  {
+   "id": "ch",
+   "fx": [
+    {
+     "k": "charge"
+    }
+   ],
+   "nm": "CHARGE"
+  },
+  {
+   "id": "cr",
+   "fx": [
+    {
+     "k": "crush"
+    }
+   ],
+   "nm": "CRUSH"
+  },
+  {
+   "id": "fr2",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "FRAGILE"
+    },
+    {
+     "k": "retake"
+    }
+   ],
+   "nm": "FRACTURE AND SUMMON"
+  },
+  {
+   "id": "frg",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "FRAGILE"
+    }
+   ],
+   "nm": "FRACTURE"
+  },
+  {
+   "id": "gl",
+   "fx": [
+    {
+     "c": "GLITCH",
+     "k": "junk",
+     "n": 2
+    }
+   ],
+   "nm": "DUMP GLITCH"
+  },
+  {
+   "id": "pg",
+   "fx": [
+    {
+     "k": "purge"
+    }
+   ],
+   "nm": "PURGE"
+  },
+  {
+   "id": "rt",
+   "fx": [
+    {
+     "k": "retake"
+    }
+   ],
+   "nm": "SUMMON"
+  },
+  {
+   "id": "sh",
+   "fx": [
+    {
+     "k": "shield",
+     "m": 1
+    }
+   ],
+   "nm": "SHIELD UP"
+  },
+  {
+   "id": "sig",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 2
+    },
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "TRACED"
+    }
+   ],
+   "nm": "SIGNATURE: CRUSH"
+  },
+  {
+   "id": "sl",
+   "fx": [
+    {
+     "k": "seal"
+    }
+   ],
+   "nm": "SEAL"
+  },
+  {
+   "id": "sls",
+   "fx": [
+    {
+     "k": "seal"
+    },
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "SEAL AND STRIKE"
+  },
+  {
+   "id": "st1",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "STRIKE"
+  },
+  {
+   "id": "st2",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 2
+    }
+   ],
+   "nm": "BIG STRIKE"
+  },
+  {
+   "id": "st3",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 3
+    }
+   ],
+   "nm": "HEAVY STRIKE"
+  },
+  {
+   "id": "stat",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "STATIC"
+    }
+   ],
+   "nm": "STATIC BURST"
+  },
+  {
+   "id": "stt",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "STATIC"
+    },
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "STATIC THEN HIT"
+  },
+  {
+   "id": "tcs",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "TRACED"
+    },
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "TRACE AND STRIKE"
+  },
+  {
+   "id": "thr",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "THROTTLED"
+    }
+   ],
+   "nm": "THROTTLE"
+  },
+  {
+   "id": "trc",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "TRACED"
+    }
+   ],
+   "nm": "TRACE"
+  },
+  {
+   "id": "wa",
+   "fx": [
+    {
+     "k": "aimw"
+    }
+   ],
+   "nm": "LOCK WAVE"
+  },
+  {
+   "id": "wl",
+   "fx": [
+    {
+     "k": "wall"
+    }
+   ],
+   "nm": "WALL"
+  },
+  {
+   "id": "wv",
+   "fx": [
+    {
+     "k": "wave"
+    }
+   ],
+   "nm": "WAVE"
+  }
+ ],
+ "plans": {
+  "berserk": [
+   "ch",
+   "st1",
+   "st2"
+  ],
+  "bunker": [
+   "sh",
+   "ch",
+   "st2",
+   "st2"
+  ],
+  "citadel": [
+   "wl",
+   "st1",
+   "sh"
+  ],
+  "def": [
+   "ch",
+   "st1",
+   "sh"
+  ],
+  "firewall": [
+   "ch",
+   "st1",
+   "sh"
+  ],
+  "gyro": [
+   "st1",
+   "ch",
+   "st2"
+  ],
+  "immune": [
+   "ch",
+   "st1",
+   "pg"
+  ],
+  "landfill": [
+   "bn",
+   "gl",
+   "pg"
+  ],
+  "mimic": [
+   "st1",
+   "ch",
+   "st1",
+   "st2"
+  ],
+  "noise": [
+   "stat",
+   "gl",
+   "stt"
+  ],
+  "phoenix": [
+   "rt",
+   "ch",
+   "st2"
+  ],
+  "piledriver": [
+   "ca",
+   "cr"
+  ],
+  "shatter": [
+   "frg",
+   "fr2",
+   "st2"
+  ],
+  "swarm": [
+   "rt",
+   "ch",
+   "sh",
+   "st1"
+  ],
+  "tracer": [
+   "trc",
+   "st1",
+   "ch",
+   "tcs"
+  ],
+  "tsunami": [
+   "wa",
+   "wv",
+   "sh"
+  ],
+  "vault": [
+   "sls"
+  ],
+  "warden": [
+   "sh",
+   "ch",
+   "st3"
+  ]
+ },
+ "boss_phases": [
+  [
+   "wl",
+   "tcs",
+   "gl"
+  ],
+  [
+   "sh",
+   "rt",
+   "sl",
+   "pg"
+  ],
+  [
+   "wl",
+   "st3",
+   "sl",
+   "st3",
+   "thr"
+  ]
+ ],
+ "boss_notes": [
+  "Phase 1 plan: wall its key segment, trace and strike, dump glitch.",
+  "Phase 2 plan: shield up, summon, seal, purge.",
+  "Phase 3 plan: wall, heavy strike, seal, heavy strike, throttle."
+ ],
+ "crush_types": {
+  "berserk": "crush",
+  "bunker": "crush",
+  "landfill": "wave",
+  "mimic": "crush",
+  "noise": "wave",
+  "shatter": "wave"
+ },
+ "wave_levers": [
+  {
+   "id": "crushDmg",
+   "default": 8
+  },
+  {
+   "id": "crushPen",
+   "default": 5
+  },
+  {
+   "id": "sealMaxOwned",
+   "default": 10
+  },
+  {
+   "id": "sealMinCorp",
+   "default": 2
+  },
+  {
+   "id": "sealPay",
+   "default": 1
+  },
+  {
+   "id": "sealPayN",
+   "default": 3
+  },
+  {
+   "id": "waveBase",
+   "default": 3
+  },
+  {
+   "id": "waveLen",
+   "default": 4
+  },
+  {
+   "id": "wavePen",
+   "default": 2
+  },
+  {
+   "id": "waveStep",
+   "default": 3
+  }
+ ]
+}

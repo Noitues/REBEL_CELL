@@ -1,0 +1,754 @@
+{
+ "note": "Stars: star 1 = base; 3 copies merge to star 2 (numbers scale, see merge / wCalc in code_only AM.*), star 3 = s3 rider, star 4 = s4 rider (star 2 has no rider). Reach shape: reachShape / shapeTx. Mods: mods.json.",
+ "reach_shape_levers": {
+  "barArmorReach": 1,
+  "beaconReach": 2,
+  "droneReach": 2,
+  "empReach": 4,
+  "flankReach": 2,
+  "layoutMinReach": 1,
+  "linkReach": 1,
+  "lureReach": 2,
+  "mastReach": 2,
+  "mortarReach": 4,
+  "reachDiamond": 0,
+  "s4Reach": 2,
+  "s4RowReach": 3,
+  "sentryReach": 2,
+  "snipeReach": 3,
+  "tinkReach": 1,
+  "turretReach": 2,
+  "wallReach": 1,
+  "wreckReach": 1
+ },
+ "weapon_levers": {
+  "RARE_COST": 8,
+  "SIDEARM": 1,
+  "WCOST": 1,
+  "rwC1": 10,
+  "rwC2": 10,
+  "rwC3": 8,
+  "rwC4": 6,
+  "rwR1": 0,
+  "rwR2": 5,
+  "rwR3": 10,
+  "rwR4": 12,
+  "rwU1": 10,
+  "rwU2": 10,
+  "rwU3": 10,
+  "rwU4": 10,
+  "s4Bounty": 2,
+  "s4Chain": 5,
+  "s4Fee": 6,
+  "s4JamDmg": 2,
+  "s4Mend": 1,
+  "s4Pierce": 1,
+  "s4Reach": 2,
+  "s4RowReach": 3,
+  "s4Shred": 1,
+  "s4Slow": 1,
+  "s4VsHeld": 2,
+  "sellStarCap": 3,
+  "starMax": 4
+ },
+ "weapons": [
+  {
+   "id": "BARRIER",
+   "name": "Barrier Kit",
+   "abbr": "BAR",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [
+    "FIXER",
+    "SAPPER"
+   ],
+   "star3_rider": {
+    "id": "spikes",
+    "tx": "its barricade deals 4 to every unit smashing it, each tick"
+   },
+   "star4_rider": {
+    "id": "reflect",
+    "tx": {
+     "$fn": "$fn:AM.WPN.BARRIER.s4.tx",
+     "text": "★4 REFLECT: every smash on its wall is dealt back to the smashing unit (a Heavy takes 3, a Riot 2)."
+    }
+   },
+   "text": "A 6 hp barricade on its cell.",
+   "wall": 6
+  },
+  {
+   "id": "BLADE",
+   "name": "Monoblade",
+   "abbr": "BLD",
+   "type_tags": [
+    "SILENT",
+    "HEAVY"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 4,
+   "reach": 1,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "chain",
+    "tx": "every kill gives another cut (up to 3 a tick)"
+   },
+   "star4_rider": {
+    "id": "lunge",
+    "tx": "$fn:AM.WPN.BLADE.s4.tx"
+   },
+   "text": "A point-blank cut."
+  },
+  {
+   "id": "BOUNTYG",
+   "name": "Bounty Carbine",
+   "abbr": "BNT",
+   "type_tags": [
+    "AUTO",
+    "SILENT"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 3,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "ECON"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "bounty2",
+    "tx": "$fn:AM.WPN.BOUNTYG.s4.tx"
+   },
+   "text": "3 quiet shots at reach 2; each kill pays +1 credit. Build: BANK (stacks with SCRAPPER / BOUNTY / HEADHUNTER).",
+   "pay": 1
+  },
+  {
+   "id": "BULWARK",
+   "name": "Bulwark Plate",
+   "abbr": "BLW",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "mend",
+    "tx": "$fn:AM.WPN.BULWARK.s4.tx"
+   },
+   "text": "A 10 hp barricade on its cell (no spikes). Build: FORTRESS; a Repair Drone and MENDER keep it standing.",
+   "wall": 10
+  },
+  {
+   "id": "CHARGE",
+   "name": "Shaped Charge",
+   "abbr": "CHG",
+   "type_tags": [
+    "EXPLOSIVE",
+    "BUILD"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK",
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [
+    "SAPPER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "megacharge",
+    "tx": {
+     "$fn": "$fn:AM.WPN.CHARGE.s4.tx",
+     "text": "★4 MEGACHARGE: its blast reaches 2 cells instead of 1 (all paths)."
+    }
+   },
+   "text": "A 3 hp barricade that blows when smashed: 4 to every unit on it and the cell before.",
+   "wall": 3,
+   "blast": 4
+  },
+  {
+   "id": "COIL",
+   "name": "Overload Coil",
+   "abbr": "COIL",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 2,
+   "reach": 2,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "wired",
+    "tx": "every unit it hits is jammed"
+   },
+   "star4_rider": {
+    "id": "overload3",
+    "tx": {
+     "$fn": "$fn:AM.WPN.COIL.s4.tx",
+     "text": "★4 OVERLOAD: ×3 (not ×2) on a JAMMED unit; place it after the Jammer in cell order."
+    }
+   },
+   "text": "2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in cell order).",
+   "vsJam": true
+  },
+  {
+   "id": "CROSS",
+   "name": "Crossroads Cannon",
+   "abbr": "XRD",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 3,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "crosssplash",
+    "tx": {
+     "$fn": "$fn:AM.WPN.CROSS.s4.tx",
+     "text": "★4 PILEUP: a shot at a unit on a crossing hits every unit on that crossing."
+    }
+   },
+   "text": "1 shot at reach 3; +3 damage to a unit standing on a CROSSING cell. Put it where the paths meet. Build: NEST, KILLZONE.",
+   "xb": true
+  },
+  {
+   "id": "DRONES",
+   "name": "Drone Swarm",
+   "abbr": "DRN",
+   "type_tags": [
+    "TECH",
+    "AUTO"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 1,
+   "reach": 2,
+   "roles": [],
+   "starter_bias_classes": [
+    "HACKER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "hardened",
+    "tx": {
+     "$fn": "$fn:AM.WPN.DRONES.s4.tx",
+     "text": "★4 HARDENED: its shots are never lost to suppression (Snipers, Mortars, EMP Drones, Flankers) - the answer to JAMMING."
+    }
+   },
+   "text": "2 shots at long reach."
+  },
+  {
+   "id": "FLAK",
+   "name": "Flak Cannon",
+   "abbr": "FLK",
+   "type_tags": [
+    "HEAVY",
+    "EXPLOSIVE"
+   ],
+   "rarity": "rare",
+   "cost": 4,
+   "shots": 1,
+   "damage": 4,
+   "reach": 2,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "bigflak",
+    "tx": {
+     "$fn": "$fn:AM.WPN.FLAK.s4.tx",
+     "text": "★4 AIRBURST: the splash also hits the cells before and behind the target."
+    }
+   },
+   "text": "1 heavy shell, hits every unit on the target cell. Rare. Build: TALL (a MASTER or STAR POWER carry), KILLZONE.",
+   "splash": true
+  },
+  {
+   "id": "FLAMER",
+   "name": "Flamer",
+   "abbr": "FLM",
+   "type_tags": [
+    "EXPLOSIVE",
+    "AUTO"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 2,
+   "damage": 1,
+   "reach": 1,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [
+    "SAPPER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "napalm",
+    "tx": "$fn:AM.WPN.FLAMER.s4.tx"
+   },
+   "text": "2 bursts at reach 1; each hits every unit on the cell.",
+   "splash": true
+  },
+  {
+   "id": "GL",
+   "name": "Grenade Launcher",
+   "abbr": "GL",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 1,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [
+    "FIXER"
+   ],
+   "star3_rider": {
+    "id": "wide",
+    "tx": "the splash also hits the cells before and behind"
+   },
+   "star4_rider": {
+    "id": "cluster",
+    "tx": {
+     "$fn": "$fn:AM.WPN.GL.s4.tx",
+     "text": "★4 CLUSTER: the splash also hits every unit in the 8 cells around the target cell, on ANY path (a crossing takes both)."
+    }
+   },
+   "text": "Hits every unit on the target cell.",
+   "splash": true
+  },
+  {
+   "id": "JAMMER",
+   "name": "Jammer Rig",
+   "abbr": "JAM",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": 1,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [
+    "HACKER"
+   ],
+   "star3_rider": {
+    "id": "reach2",
+    "tx": "+2 reach"
+   },
+   "star4_rider": {
+    "id": "static",
+    "tx": "$fn:AM.WPN.JAMMER.s4.tx"
+   },
+   "text": "Jams 2 units in reach: they skip that tick's move.",
+   "jam": 2
+  },
+  {
+   "id": "LANCE",
+   "name": "Pulse Lance",
+   "abbr": "LNC",
+   "type_tags": [
+    "HEAVY",
+    "TECH"
+   ],
+   "rarity": "rare",
+   "cost": 3,
+   "shots": 1,
+   "damage": 3,
+   "reach": 1,
+   "roles": [
+    "SHRED"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "shred",
+    "tx": "$fn:AM.WPN.LANCE.s4.tx"
+   },
+   "text": "Ignores armor.",
+   "ap": true
+  },
+  {
+   "id": "LANEG",
+   "name": "Lane Gun",
+   "abbr": "LANE",
+   "type_tags": [
+    "AUTO",
+    "TECH"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 3,
+   "damage": 1,
+   "reach": 5,
+   "roles": [],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "rowbarrage",
+    "tx": "$fn:AM.WPN.LANEG.s4.tx"
+   },
+   "text": "3 shots down its own ROW of the grid: reach 5 along the row, any path (stand level with the road; the shading shows the row). AUTO + TECH: a HACKER gets its class bonus, an EMP Drone hunts its holder. Build: WIDE, BANK.",
+   "shape": "row"
+  },
+  {
+   "id": "LONG",
+   "name": "Long Rifle",
+   "abbr": "LNG",
+   "type_tags": [
+    "SILENT",
+    "HEAVY"
+   ],
+   "rarity": "rare",
+   "cost": 4,
+   "shots": 1,
+   "damage": 3,
+   "reach": 4,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "antimat",
+    "tx": {
+     "$fn": "$fn:AM.WPN.LONG.s4.tx",
+     "text": "★4 ANTI-MATERIEL: ignores armor and has no LONG-band penalty at any reach."
+    }
+   },
+   "text": "Shoots the toughest unit in reach. Rare: auction or relic.",
+   "big": true,
+   "rare": true
+  },
+  {
+   "id": "MARKS",
+   "name": "Marksman Rifle",
+   "abbr": "MRK",
+   "type_tags": [
+    "HEAVY",
+    "SILENT"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 3,
+   "reach": 2,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "reach2",
+    "tx": "+2 reach (into the LONG band)"
+   },
+   "star4_rider": {
+    "id": "pierce",
+    "tx": "$fn:AM.WPN.MARKS.s4.tx"
+   },
+   "text": "1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band."
+  },
+  {
+   "id": "MORTAR",
+   "name": "Mortar Tube",
+   "abbr": "MTR",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 4,
+   "shots": 1,
+   "damage": 2,
+   "reach": 5,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "tubecluster",
+    "tx": {
+     "$fn": "$fn:AM.WPN.MORTAR.s4.tx",
+     "text": "★4 BARRAGE: the splash also hits the 8 cells around the target cell."
+    }
+   },
+   "text": "A shell on a DIAMOND of reach 5 (columns + rows together), hits every unit on the target cell. Build: KILLZONE; a MORTAR synergy widens the splash.",
+   "shape": "diamond",
+   "splash": true
+  },
+  {
+   "id": "NAIL",
+   "name": "Nail Gun",
+   "abbr": "NAIL",
+   "type_tags": [
+    "BUILD",
+    "AUTO"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 2,
+   "damage": 1,
+   "reach": 1,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [
+    "SAPPER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "pin",
+    "tx": "$fn:AM.WPN.NAIL.s4.tx"
+   },
+   "text": "Nails a 3 hp barricade on its cell, and fires 2 shots.",
+   "wall": 3
+  },
+  {
+   "id": "PISTOL",
+   "name": "Suppressed Pistol",
+   "abbr": "PST",
+   "type_tags": [
+    "SILENT"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 2,
+   "damage": 1,
+   "reach": 1,
+   "roles": [],
+   "starter_bias_classes": [
+    "GUNNER",
+    "HACKER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "assassin",
+    "tx": {
+     "$fn": "$fn:AM.WPN.PISTOL.s4.tx",
+     "text": "★4 ASSASSIN: the SILENT bonus is one higher (×3 on a unit not yet hurt; ×4 with PHANTOM)."
+    }
+   },
+   "text": "2 quiet shots."
+  },
+  {
+   "id": "PULSE",
+   "name": "Pulse Beam",
+   "abbr": "PLS",
+   "type_tags": [
+    "HEAVY",
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 6,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "arc",
+    "tx": {
+     "$fn": "$fn:AM.WPN.PULSE.s4.tx",
+     "text": "★4 ARC: every unit it hits is jammed (partners: BLACKOUT, a Coil)."
+    }
+   },
+   "text": "1 armor-ignoring beam along its ROW, reach 6, any path. Build: LOCKDOWN (a Hacker), NEST.",
+   "shape": "row",
+   "ap": true
+  },
+  {
+   "id": "RAIL",
+   "name": "Rail Rifle",
+   "abbr": "RAIL",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 4,
+   "reach": 2,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [
+    "GUNNER"
+   ],
+   "star3_rider": {
+    "id": "chain",
+    "tx": "every kill gives another shot (up to 3 a tick)"
+   },
+   "star4_rider": {
+    "id": "railbreak",
+    "tx": "$fn:AM.WPN.RAIL.s4.tx"
+   },
+   "text": "1 heavy slug at long reach."
+  },
+  {
+   "id": "SHOTGUN",
+   "name": "Breach Shotgun",
+   "abbr": "SHG",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "common",
+   "cost": 3,
+   "shots": 2,
+   "damage": 2,
+   "reach": 1,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "ap",
+    "tx": "its pellets ignore armor"
+   },
+   "star4_rider": {
+    "id": "buckshot",
+    "tx": {
+     "$fn": "$fn:AM.WPN.SHOTGUN.s4.tx",
+     "text": "★4 BUCKSHOT: each blast hits every unit on the target cell (a splash) - at a crossing, units of both paths."
+    }
+   },
+   "text": "2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER."
+  },
+  {
+   "id": "SLICK",
+   "name": "Slick Grenade",
+   "abbr": "SLK",
+   "type_tags": [
+    "EXPLOSIVE",
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "SLOW",
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "wide",
+    "tx": "the splash also hits the cells before and behind"
+   },
+   "star4_rider": {
+    "id": "sticky",
+    "tx": "$fn:AM.WPN.SLICK.s4.tx"
+   },
+   "text": "Hits every unit on the target cell for 1 and slows each (it skips its next move).",
+   "splash": true,
+   "slick": 1
+  },
+  {
+   "id": "SMG",
+   "name": "SMG",
+   "abbr": "SMG",
+   "type_tags": [
+    "AUTO"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 3,
+   "damage": 1,
+   "reach": 1,
+   "roles": [],
+   "starter_bias_classes": [
+    "FIXER",
+    "GUNNER"
+   ],
+   "star3_rider": {
+    "id": "hose",
+    "tx": "acts twice every tick (BULLET HOSE)"
+   },
+   "star4_rider": {
+    "id": "ricochet",
+    "tx": "$fn:AM.WPN.SMG.s4.tx"
+   },
+   "text": "3 quick shots."
+  },
+  {
+   "id": "WIRE",
+   "name": "Razor Wire",
+   "abbr": "WIRE",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "crowd",
+    "tx": {
+     "$fn": "$fn:AM.WPN.WIRE.s4.tx",
+     "text": "★4 BARBED CROWD: its spikes also hit every other unit crowding the smasher's cell, each tick."
+    }
+   },
+   "text": "A 2 hp barricade that deals 2 to every unit smashing it, each tick (ignores armor).",
+   "wall": 2,
+   "spikes": 2
+  }
+ ]
+}

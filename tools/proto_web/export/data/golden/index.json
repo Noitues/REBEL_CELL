@@ -1,0 +1,530 @@
+{
+ "fights": 46,
+ "raids": 32,
+ "coverage": {
+  "fights_candidates": 262,
+  "fights_universe_tags": 277,
+  "fights_covered_tags": 277,
+  "raids_candidates": 119,
+  "raids_universe_tags": 78,
+  "raids_covered_tags": 78,
+  "fights_uncovered": [],
+  "raids_uncovered": []
+ },
+ "files": [
+  {
+   "file": "fights/01_ref_designer_boss.json",
+   "kind": "fight",
+   "id": "ref-designer-boss",
+   "moves": 70,
+   "tags": 63
+  },
+  {
+   "file": "fights/02_ref_fire_strong_boss.json",
+   "kind": "fight",
+   "id": "ref-fire-strong-boss",
+   "moves": 70,
+   "tags": 54
+  },
+  {
+   "file": "fights/03_ref_mark_ok_t3b.json",
+   "kind": "fight",
+   "id": "ref-mark-ok-t3b",
+   "moves": 41,
+   "tags": 35
+  },
+  {
+   "file": "fights/04_fight_crusher.json",
+   "kind": "fight",
+   "id": "fight-crusher",
+   "moves": 62,
+   "tags": 32
+  },
+  {
+   "file": "fights/05_ref_chain_strong_boss.json",
+   "kind": "fight",
+   "id": "ref-chain-strong-boss",
+   "moves": 65,
+   "tags": 52
+  },
+  {
+   "file": "fights/06_ref_power_strong_boss.json",
+   "kind": "fight",
+   "id": "ref-power-strong-boss",
+   "moves": 70,
+   "tags": 49
+  },
+  {
+   "file": "fights/07_ref_energy_strong_t3b.json",
+   "kind": "fight",
+   "id": "ref-energy-strong-t3b",
+   "moves": 70,
+   "tags": 35
+  },
+  {
+   "file": "fights/08_ref_pointer_strong_t3b.json",
+   "kind": "fight",
+   "id": "ref-pointer-strong-t3b",
+   "moves": 70,
+   "tags": 39
+  },
+  {
+   "file": "fights/09_ref_disable_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-disable-ok-boss",
+   "moves": 70,
+   "tags": 38
+  },
+  {
+   "file": "fights/10_ref_delay_ok_t3b.json",
+   "kind": "fight",
+   "id": "ref-delay-ok-t3b",
+   "moves": 70,
+   "tags": 30
+  },
+  {
+   "file": "fights/11_ref_draw_strong_boss.json",
+   "kind": "fight",
+   "id": "ref-draw-strong-boss",
+   "moves": 70,
+   "tags": 42
+  },
+  {
+   "file": "fights/12_ref_splash_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-splash-ok-boss",
+   "moves": 46,
+   "tags": 43
+  },
+  {
+   "file": "fights/13_fight_unique_block.json",
+   "kind": "fight",
+   "id": "fight-unique-block",
+   "moves": 70,
+   "tags": 21
+  },
+  {
+   "file": "fights/14_ref_virus_strong_boss.json",
+   "kind": "fight",
+   "id": "ref-virus-strong-boss",
+   "moves": 67,
+   "tags": 48
+  },
+  {
+   "file": "fights/15_fight_unique_chain.json",
+   "kind": "fight",
+   "id": "fight-unique-chain",
+   "moves": 68,
+   "tags": 24
+  },
+  {
+   "file": "fights/16_fight_unique_mark.json",
+   "kind": "fight",
+   "id": "fight-unique-mark",
+   "moves": 36,
+   "tags": 24
+  },
+  {
+   "file": "fights/17_fight_unique_key.json",
+   "kind": "fight",
+   "id": "fight-unique-key",
+   "moves": 70,
+   "tags": 24
+  },
+  {
+   "file": "fights/18_fight_unique_plague.json",
+   "kind": "fight",
+   "id": "fight-unique-plague",
+   "moves": 65,
+   "tags": 22
+  },
+  {
+   "file": "fights/19_fight_unique_echo.json",
+   "kind": "fight",
+   "id": "fight-unique-echo",
+   "moves": 63,
+   "tags": 26
+  },
+  {
+   "file": "fights/20_fight_unique_ptr.json",
+   "kind": "fight",
+   "id": "fight-unique-ptr",
+   "moves": 70,
+   "tags": 22
+  },
+  {
+   "file": "fights/21_fight_unique_energy.json",
+   "kind": "fight",
+   "id": "fight-unique-energy",
+   "moves": 70,
+   "tags": 22
+  },
+  {
+   "file": "fights/22_fight_unique_splash.json",
+   "kind": "fight",
+   "id": "fight-unique-splash",
+   "moves": 55,
+   "tags": 26
+  },
+  {
+   "file": "fights/23_fight_wave.json",
+   "kind": "fight",
+   "id": "fight-wave",
+   "moves": 70,
+   "tags": 33
+  },
+  {
+   "file": "fights/24_fight_unique_fire.json",
+   "kind": "fight",
+   "id": "fight-unique-fire",
+   "moves": 70,
+   "tags": 22
+  },
+  {
+   "file": "fights/25_fight_unique_disable.json",
+   "kind": "fight",
+   "id": "fight-unique-disable",
+   "moves": 70,
+   "tags": 22
+  },
+  {
+   "file": "fights/26_fight_designer_deck_t3.json",
+   "kind": "fight",
+   "id": "fight-designer-deck-t3",
+   "moves": 43,
+   "tags": 53
+  },
+  {
+   "file": "fights/27_fight_delay.json",
+   "kind": "fight",
+   "id": "fight-delay",
+   "moves": 26,
+   "tags": 19
+  },
+  {
+   "file": "fights/28_fight_draw.json",
+   "kind": "fight",
+   "id": "fight-draw",
+   "moves": 26,
+   "tags": 20
+  },
+  {
+   "file": "fights/29_ref_mark_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-mark-ok-boss",
+   "moves": 24,
+   "tags": 34
+  },
+  {
+   "file": "fights/30_ref_block_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-block-ok-boss",
+   "moves": 70,
+   "tags": 37
+  },
+  {
+   "file": "fights/31_ref_delay_weak_t3b.json",
+   "kind": "fight",
+   "id": "ref-delay-weak-t3b",
+   "moves": 70,
+   "tags": 24
+  },
+  {
+   "file": "fights/32_ref_virus_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-virus-ok-boss",
+   "moves": 70,
+   "tags": 44
+  },
+  {
+   "file": "fights/33_ref_energy_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-energy-ok-boss",
+   "moves": 70,
+   "tags": 48
+  },
+  {
+   "file": "fights/34_ref_fire_ok_boss.json",
+   "kind": "fight",
+   "id": "ref-fire-ok-boss",
+   "moves": 70,
+   "tags": 44
+  },
+  {
+   "file": "fights/35_fight_mark.json",
+   "kind": "fight",
+   "id": "fight-mark",
+   "moves": 32,
+   "tags": 21
+  },
+  {
+   "file": "fights/36_fight_chain.json",
+   "kind": "fight",
+   "id": "fight-chain",
+   "moves": 70,
+   "tags": 20
+  },
+  {
+   "file": "fights/37_fight_block.json",
+   "kind": "fight",
+   "id": "fight-block",
+   "moves": 70,
+   "tags": 19
+  },
+  {
+   "file": "fights/38_fight_virus.json",
+   "kind": "fight",
+   "id": "fight-virus",
+   "moves": 70,
+   "tags": 19
+  },
+  {
+   "file": "fights/39_fight_power.json",
+   "kind": "fight",
+   "id": "fight-power",
+   "moves": 42,
+   "tags": 24
+  },
+  {
+   "file": "fights/40_fight_pointer.json",
+   "kind": "fight",
+   "id": "fight-pointer",
+   "moves": 52,
+   "tags": 21
+  },
+  {
+   "file": "fights/41_fight_energy.json",
+   "kind": "fight",
+   "id": "fight-energy",
+   "moves": 54,
+   "tags": 21
+  },
+  {
+   "file": "fights/42_fight_disable.json",
+   "kind": "fight",
+   "id": "fight-disable",
+   "moves": 70,
+   "tags": 20
+  },
+  {
+   "file": "fights/43_fight_splash.json",
+   "kind": "fight",
+   "id": "fight-splash",
+   "moves": 70,
+   "tags": 21
+  },
+  {
+   "file": "fights/44_fight_fire.json",
+   "kind": "fight",
+   "id": "fight-fire",
+   "moves": 70,
+   "tags": 20
+  },
+  {
+   "file": "fights/45_designer_t3_gyro.json",
+   "kind": "fight",
+   "id": "designer_t3_gyro",
+   "moves": 52,
+   "designer_log": true
+  },
+  {
+   "file": "fights/46_designer_boss.json",
+   "kind": "fight",
+   "id": "designer_boss",
+   "moves": 77,
+   "designer_log": true
+  },
+  {
+   "file": "raids/01_rref_snipe_strong_75.json",
+   "kind": "raid",
+   "id": "rref-snipe-strong-75",
+   "moves": 19
+  },
+  {
+   "file": "raids/02_raid75_brawler.json",
+   "kind": "raid",
+   "id": "raid75-brawler",
+   "moves": 19
+  },
+  {
+   "file": "raids/03_raid75_lockdown.json",
+   "kind": "raid",
+   "id": "raid75-lockdown",
+   "moves": 15
+  },
+  {
+   "file": "raids/04_raid50_fortress.json",
+   "kind": "raid",
+   "id": "raid50-fortress",
+   "moves": 18
+  },
+  {
+   "file": "raids/05_raid75_nest.json",
+   "kind": "raid",
+   "id": "raid75-nest",
+   "moves": 18
+  },
+  {
+   "file": "raids/06_raid50_wide.json",
+   "kind": "raid",
+   "id": "raid50-wide",
+   "moves": 16
+  },
+  {
+   "file": "raids/07_raid75_map_rush.json",
+   "kind": "raid",
+   "id": "raid75-map-rush",
+   "moves": 15
+  },
+  {
+   "file": "raids/08_raid75_map_tall.json",
+   "kind": "raid",
+   "id": "raid75-map-tall",
+   "moves": 12
+  },
+  {
+   "file": "raids/09_raid50_w_mortar.json",
+   "kind": "raid",
+   "id": "raid50-w-mortar",
+   "moves": 15
+  },
+  {
+   "file": "raids/10_raid75_map_spur.json",
+   "kind": "raid",
+   "id": "raid75-map-spur",
+   "moves": 15
+  },
+  {
+   "file": "raids/11_rref_redirect_ok_50.json",
+   "kind": "raid",
+   "id": "rref-redirect-ok-50",
+   "moves": 16
+  },
+  {
+   "file": "raids/12_raid75_fortress.json",
+   "kind": "raid",
+   "id": "raid75-fortress",
+   "moves": 19
+  },
+  {
+   "file": "raids/13_raid50_lockdown.json",
+   "kind": "raid",
+   "id": "raid50-lockdown",
+   "moves": 17
+  },
+  {
+   "file": "raids/14_raid50_slots_1site.json",
+   "kind": "raid",
+   "id": "raid50-slots-1site",
+   "moves": 11
+  },
+  {
+   "file": "raids/15_raid50_w_cross.json",
+   "kind": "raid",
+   "id": "raid50-w-cross",
+   "moves": 14
+  },
+  {
+   "file": "raids/16_raid50_w_bulwark.json",
+   "kind": "raid",
+   "id": "raid50-w-bulwark",
+   "moves": 15
+  },
+  {
+   "file": "raids/17_raid50_w_flak.json",
+   "kind": "raid",
+   "id": "raid50-w-flak",
+   "moves": 13
+  },
+  {
+   "file": "raids/18_raid50_map_avenue.json",
+   "kind": "raid",
+   "id": "raid50-map-avenue",
+   "moves": 15
+  },
+  {
+   "file": "raids/19_raid50_map_parallel.json",
+   "kind": "raid",
+   "id": "raid50-map-parallel",
+   "moves": 13
+  },
+  {
+   "file": "raids/20_raid50_map_tjunction.json",
+   "kind": "raid",
+   "id": "raid50-map-tjunction",
+   "moves": 15
+  },
+  {
+   "file": "raids/21_raid50_map_ring.json",
+   "kind": "raid",
+   "id": "raid50-map-ring",
+   "moves": 15
+  },
+  {
+   "file": "raids/22_raid50_map_corner.json",
+   "kind": "raid",
+   "id": "raid50-map-corner",
+   "moves": 13
+  },
+  {
+   "file": "raids/23_raid50_map_winding.json",
+   "kind": "raid",
+   "id": "raid50-map-winding",
+   "moves": 18
+  },
+  {
+   "file": "raids/24_raid50_map_fan.json",
+   "kind": "raid",
+   "id": "raid50-map-fan",
+   "moves": 13
+  },
+  {
+   "file": "raids/25_raid50_map_split.json",
+   "kind": "raid",
+   "id": "raid50-map-split",
+   "moves": 13
+  },
+  {
+   "file": "raids/26_raid50_map_downtown.json",
+   "kind": "raid",
+   "id": "raid50-map-downtown",
+   "moves": 15
+  },
+  {
+   "file": "raids/27_raid50_map_bridge.json",
+   "kind": "raid",
+   "id": "raid50-map-bridge",
+   "moves": 15
+  },
+  {
+   "file": "raids/28_raid50_map_wide.json",
+   "kind": "raid",
+   "id": "raid50-map-wide",
+   "moves": 13
+  },
+  {
+   "file": "raids/29_raid50_map_siege.json",
+   "kind": "raid",
+   "id": "raid50-map-siege",
+   "moves": 14
+  },
+  {
+   "file": "raids/30_raid50_nest.json",
+   "kind": "raid",
+   "id": "raid50-nest",
+   "moves": 16
+  },
+  {
+   "file": "raids/31_raid50_tall.json",
+   "kind": "raid",
+   "id": "raid50-tall",
+   "moves": 17
+  },
+  {
+   "file": "raids/32_raid75_tall.json",
+   "kind": "raid",
+   "id": "raid75-tall",
+   "moves": 14
+  }
+ ]
+}

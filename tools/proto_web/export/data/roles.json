@@ -1,0 +1,292 @@
+{
+ "note": "ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",
+ "roles": {
+  "BLOCK": {
+   "ic": "▣",
+   "tx": "stops the front (barricades, walls, bulwark)"
+  },
+  "BOMBARD": {
+   "ic": "✹",
+   "tx": "area damage: weak per target, strong on a bunched or held group"
+  },
+  "DAMAGE": {
+   "ic": "•",
+   "tx": "plain damage: no role of its own"
+  },
+  "ECON": {
+   "ic": "¤",
+   "tx": "pays for kills and savings"
+  },
+  "MEND": {
+   "ic": "✚",
+   "tx": "keeps blocks standing (repair drone, mender)"
+  },
+  "REDIRECT": {
+   "ic": "⤳",
+   "tx": "changes where units walk (gate, lure)"
+  },
+  "SHRED": {
+   "ic": "✂",
+   "tx": "exposes targets: every other source then deals more"
+  },
+  "SLOW": {
+   "ic": "⏱",
+   "tx": "holds units in the kill zone (tar, jams, stun, sticky rounds, lure)"
+  },
+  "SNIPE": {
+   "ic": "◎",
+   "tx": "high single-target damage; full value on a pinned front unit"
+  },
+  "SUPPORT": {
+   "ic": "✦",
+   "tx": "buffs neighbors and reach (relay, spotter, beacon, decoy)"
+  }
+ },
+ "role_order": [
+  "SLOW",
+  "BLOCK",
+  "MEND",
+  "BOMBARD",
+  "SNIPE",
+  "SHRED",
+  "REDIRECT",
+  "SUPPORT",
+  "ECON"
+ ],
+ "role_tab": {
+  "D": {
+   "BARRICADE": [
+    "BLOCK"
+   ],
+   "BEACON": [
+    "SUPPORT"
+   ],
+   "DECOY": [
+    "SUPPORT"
+   ],
+   "DRONE": [
+    "MEND"
+   ],
+   "GATE": [
+    "REDIRECT"
+   ],
+   "LURE": [
+    "SLOW",
+    "REDIRECT"
+   ],
+   "MAST": [
+    "SUPPORT"
+   ],
+   "MINE": [
+    "BOMBARD"
+   ],
+   "SENTRY": [
+    "SNIPE"
+   ],
+   "SHOCK": [
+    "BOMBARD"
+   ],
+   "TAR": [
+    "SLOW"
+   ]
+  },
+  "M": {
+   "ANTIAIR": [],
+   "ANTIARM": [],
+   "BELT": [],
+   "CHOKE": [],
+   "HOT": [],
+   "OPENER": [
+    "SNIPE"
+   ],
+   "REACH": [
+    "SUPPORT"
+   ],
+   "SHRED": [
+    "SHRED"
+   ],
+   "SLOW": [
+    "SLOW"
+   ],
+   "SOLO": [],
+   "SPLASH": [
+    "BOMBARD"
+   ]
+  },
+  "R": {
+   "COOLHAND": [
+    "SNIPE"
+   ],
+   "DEMO": [
+    "BLOCK",
+    "BOMBARD"
+   ],
+   "INVESTOR": [
+    "ECON"
+   ],
+   "LONER": [
+    "SNIPE"
+   ],
+   "POINTMAN": [
+    "SNIPE"
+   ],
+   "SCAVENGER": [
+    "ECON"
+   ],
+   "SPOTTER": [
+    "SUPPORT"
+   ],
+   "STEADY": [
+    "SUPPORT"
+   ],
+   "TINKER": [
+    "SUPPORT"
+   ],
+   "WIRED": [
+    "SLOW"
+   ]
+  },
+  "T": {
+   "BANK": [
+    "ECON"
+   ],
+   "COMBO": [
+    "SHRED"
+   ],
+   "EXEC": [
+    "SNIPE"
+   ],
+   "FORT": [
+    "BLOCK"
+   ],
+   "HAGGLE": [
+    "ECON"
+   ],
+   "HEAD": [
+    "ECON"
+   ],
+   "MENDER": [
+    "MEND"
+   ],
+   "OVERRIDE": [
+    "SHRED"
+   ],
+   "OVERSEER": [
+    "SUPPORT"
+   ],
+   "PACK": [
+    "ECON"
+   ],
+   "RANGEFINDER": [
+    "SNIPE"
+   ],
+   "REACH": [
+    "SUPPORT"
+   ],
+   "RESON": [
+    "BOMBARD"
+   ],
+   "SCOPE": [
+    "SNIPE"
+   ],
+   "SHRAPNEL": [
+    "BOMBARD"
+   ],
+   "SIGNAL": [
+    "SLOW"
+   ],
+   "STATIC": [
+    "SHRED"
+   ]
+  },
+  "W": {
+   "BARRIER": [
+    "BLOCK"
+   ],
+   "BLADE": [
+    "SNIPE"
+   ],
+   "BOUNTYG": [
+    "ECON"
+   ],
+   "BULWARK": [
+    "BLOCK"
+   ],
+   "CHARGE": [
+    "BLOCK",
+    "BOMBARD"
+   ],
+   "COIL": [
+    "SNIPE"
+   ],
+   "CROSS": [
+    "SNIPE"
+   ],
+   "DRONES": [],
+   "FLAK": [
+    "BOMBARD"
+   ],
+   "FLAMER": [
+    "BOMBARD"
+   ],
+   "GL": [
+    "BOMBARD"
+   ],
+   "JAMMER": [
+    "SLOW"
+   ],
+   "LANCE": [
+    "SHRED"
+   ],
+   "LANEG": [],
+   "LONG": [
+    "SNIPE"
+   ],
+   "MARKS": [
+    "SNIPE"
+   ],
+   "MORTAR": [
+    "BOMBARD"
+   ],
+   "NAIL": [
+    "BLOCK"
+   ],
+   "PISTOL": [],
+   "PULSE": [
+    "SNIPE"
+   ],
+   "RAIL": [
+    "SNIPE"
+   ],
+   "SHOTGUN": [
+    "SNIPE"
+   ],
+   "SLICK": [
+    "SLOW",
+    "BOMBARD"
+   ],
+   "SMG": [],
+   "WIRE": [
+    "BLOCK"
+   ]
+  }
+ },
+ "class_roles": {
+  "FIXER": [
+   "BLOCK",
+   "MEND"
+  ],
+  "GUNNER": [
+   "SNIPE",
+   "SUPPORT"
+  ],
+  "HACKER": [
+   "SLOW",
+   "SHRED"
+  ],
+  "SAPPER": [
+   "BOMBARD",
+   "BLOCK"
+  ]
+ }
+}

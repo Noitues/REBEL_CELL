@@ -1,0 +1,120 @@
+{
+ "note": "A chain is ready when the crew holds a role from each 'need' group (crewRoles / chainsReady). The effect is hand-written in resolveRound.",
+ "chains": [
+  {
+   "id": "BLOCK + MEND",
+   "need": [
+    [
+     "BLOCK"
+    ],
+    [
+     "MEND"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.BLOCK + MEND.tx",
+   "extra": {}
+  },
+  {
+   "id": "ECON + COMBO",
+   "need": [
+    [
+     "ECON"
+    ],
+    [
+     "SLOW",
+     "BLOCK",
+     "SNIPE",
+     "BOMBARD",
+     "SHRED",
+     "REDIRECT",
+     "MEND"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.ECON + COMBO.tx",
+   "extra": {}
+  },
+  {
+   "id": "HELD + BOMBARD",
+   "need": [
+    [
+     "SLOW",
+     "BLOCK",
+     "REDIRECT"
+    ],
+    [
+     "BOMBARD"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.HELD + BOMBARD.tx",
+   "extra": {}
+  },
+  {
+   "id": "PIN + SNIPE",
+   "need": [
+    [
+     "SLOW",
+     "BLOCK",
+     "REDIRECT"
+    ],
+    [
+     "SNIPE"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.PIN + SNIPE.tx",
+   "extra": {}
+  },
+  {
+   "id": "REDIRECT + HELD",
+   "need": [
+    [
+     "REDIRECT"
+    ],
+    [
+     "BOMBARD",
+     "SNIPE",
+     "BLOCK"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.REDIRECT + HELD.tx",
+   "extra": {}
+  },
+  {
+   "id": "SHRED + ANY",
+   "need": [
+    [
+     "SHRED"
+    ],
+    [
+     "SNIPE",
+     "BOMBARD",
+     "SLOW",
+     "BLOCK",
+     "DAMAGE"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.SHRED + ANY.tx",
+   "extra": {}
+  },
+  {
+   "id": "SUPPORT + REACH",
+   "need": [
+    [
+     "SUPPORT"
+    ],
+    [
+     "SNIPE",
+     "BOMBARD"
+    ]
+   ],
+   "text": null,
+   "fn": "$fn:AM.CHAINS.SUPPORT + REACH.tx",
+   "extra": {}
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "note": "BURN costs burnHp health at END TURN for each BURN still in hand (healthTick). junk cards cannot be played; RECYCLE-type cards exhaust them.",
+ "junk": [
+  {
+   "id": "BURN",
+   "name": "BURN",
+   "cost": 0,
+   "text": "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and cards.",
+   "why": "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN.",
+   "lever_burnHp": "burnHp"
+  },
+  {
+   "id": "GLITCH",
+   "name": "GLITCH",
+   "cost": 0,
+   "text": "Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel.",
+   "why": "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and cards.",
+   "lever_burnHp": null
+  }
+ ],
+ "uqJunk": "$fn:TK.uqJunk"
+}

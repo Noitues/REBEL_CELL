@@ -1,0 +1,106 @@
+# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v34-1)
+
+Written from the code (function names in `backticks`; all are in `tools/proto_web/campaign_auto.html`, source text of the
+main ones is in `data/code_only.json`). Every number named here is a lever (`data/levers.json`). Where a part was NOT traced
+line by line, it says so at the end ("Not traced"). Words: "segment" = one of the 12 wheel segments (index 0 = the runner's
+start segment), "owner" = `us` or `corp`.
+
+## A. One netrun (fight) turn
+
+### A1. Start of fight: `newFight(cfg, seed, deck)` (TK)
+1. `cfg` comes from `fightCfg(R, node)` (strength row `TK.TIER[row]`, wheel `ARCHS[arch]`, implants, levers).
+2. Stream: `rng = (seed * 2654435761) | 0` (double product, then ToInt32); see `rng.json`.
+3. Runner health `rhp = cfg.rhp0`, `rhpMax`. Start statuses `cfg.startRs` (runner), wheel statuses `cfg.wst` (corp, `ST[k].init()`).
+4. Segment types: expand `ARCHS[arch].layout` ("TYPE:n,..."), pad with NODE to 11, truncate to 11, then ONE `shuffle` of the type list.
+   Segment 0 = `{owner:us, type:NODE, hp:startHp}`; segments 1..11 are the corp's with `hp = TYPES[t].hp + hpBonus - soft.hp (+ counter key hp)`.
+5. SLEEPER implant: segment 6 becomes ours with `flipHp`. `iseed = seed`; `escOrder = escOrderOf(seed, types)`; `intentTo(s, 8)` (the pointer intent display).
+6. Implant starting effects (PLATED, CORTEX, EMITTER, THORNCOAT). Draw pile = `shuffle(deck copy)`, then stable sort so cards with `inn` (innate) come LAST in the array (they are drawn first: `draw` pops from the end), `draw(s)` the opening hand, `startImps(s,cfg)`.
+
+### A2. Playing a card: `play(s, handIndex, target)`
+1. Refuse if outcome set, card not `playable` (junk, cost, `playHp` health, targeting rules `canTarget`).
+2. Pay: `cost = cardCost(s,c)`; a 0-cost card counts toward `freeN` (the `freePerTurn` cap); `en -= cost`; the card leaves the hand to `discard` (or `exh` when `ex`).
+3. Unique `playHp`: health is paid at play (the only health cost the player CHOOSES; can end the fight as `lost`).
+4. `d.fn(s,c,t2,ev)`: the card's effect (hand-written, `code_only.json` TK.CARDS.<id>.fn), then `afterPlay` (CHAIN / echo / ++ rider `up2Run`), `sealFix`.
+5. POWER kind with ENRAGE wheel: `cs.ENRAGE += stEnrage`. ROOTACCESS draw. TWIN BREACH repeat. Kind counters. PRIMED draw on the first takeover.
+6. `bossCheck` (boss phase change at owned >= bossP2 / bossP3: phase 2 adds `purge` integrity to every corp segment), `check`: owned == 12 -> `won`, owned == 0 -> `lost`.
+   A segment broken to 0 integrity changes owner with `flipHp` (`flip`), and does nothing until the next END TURN (it is in `ev.fresh`).
+
+### A3. END TURN: `endTurn(s)` -> `resolve(s)` (TK), in this exact order
+`resolve` first: `ev = newEv()`; `s.ph = "end"`; then
+1. `sealDrop` (last turn's seals expire), `preResolve` (OVERWATCH / OVERSEER, TEMPOENGINE, LEDGERCHIP, AUTODOC, U_MARK spread, U_DISABLE hits).
+2. **`own0` = the owner of every segment, captured NOW (after step 1, before anything below).** This is the health baseline (see A5).
+3. Escalation counts: `n0 = escN(s)`, ramp `m0 = rampN(s)`; STALL (`s.stall`) subtracts one; `s.escD = rampDmg(s, ramp)` = damage added to corp protocol / counterattack hits.
+4. OVERCHARGE implant: unspent energy -> integrity on your weakest segment. TRACKER implant: mark ticks. 
+5. Virus ticks: corp segments with virus (`virusDmg`, ANTIVIRUS caps, PYRE bonus); CORROD E status ticks; YOUR segments' virus ticks (`pro.virus`); QUARANTINE / PURGE wheel-counter clears.
+6. `chargesTick` (DELAYED charges: TIME BOMB / TIME LOCK count down; at 0 `fireCharges`), DEFUSE counter.
+7. Walls of the previous plan fall: `ev.wallsDown`, `s.walls = []`.
+8. Pointers: `spinNow` -> `s.rot += spin`; `firePointers(s, ev, 1)`: for each pointer position (`ptrs(s)` = [0,4,8], or [0,3,6,9] with p4/boss phase 2+), segment `i = mod(p - rot)`: if ours -> `fire(s,i)` (GHOST pointer extra; U_FIRE twice); if corp (and not freshly taken, not JAM) -> its TYPE is armed; escalation arms extra types (`escArms`); then each armed type's protocols run for every corp segment of that type (`proto` via `fire`), unless disarmed.
+9. Second spin (`spin2Now`, only some wheels) -> `firePointers(..., 2)`.
+10. SWARM brood (`broodNow`): every 2nd END TURN from `broodFrom`: all corp segments +floor(SPAWNERs x broodHp), capped by `broodMax` per start SPAWNER.
+11. **Plan step `seqRun(s, ev)`** (skipped when JAMmed): `seqStepAt(s,turn)` = `SEQS[arch][(turn-1) % len]` (boss: `BOSSSEQ[bp-1]`) + optional signature step every 3rd turn; effects in order: strike, inflict status, junk in, shield, retake, WALL, SEAL, LOCK CRUSH / LOCK WAVE (`aimc` / `aimw`: locks a target, lands NEXT END TURN), CRUSH, WAVE, purge.
+12. Boss phase 3: the CORE segment fires. LOCK ON powers fire. FAILOVER counter.
+13. **Counterattack**: every unsealed corp segment adjacent to one of yours deals `counter (+ bp3) + escD` to it (`hit(...,"counter")`, summed per target).
+14. `bossCheck`; **escalation step** (`ev.escStep`): every corp segment `+escHp` integrity (capped by `escHpMax` unless the caps lifted `capOff`); SOFT OPENING end bonus.
+15. Clean-up: player SEALs removed, `statusEnd` (statuses tick down per their `dur` rule: `statuses.json`), jam / nudge / reverse / blackout / lockon reset, GUARD resets (U_BLOCK keeps), COUNTERMEASURE / BULWARK cleared, `s.turn++`, `ph = "play"`.
+16. `healthTick(s, ev, own0)` (A5), then `check(s)` (win / lose).
+`endTurn` then: hand discarded (GLITCH exhausted, not discarded); energy = `cfg.energy` (- U_ENERGY) + bonusE (+ CAPACITOR carry, FUSION, FEEDBACK; DRAIN cap; THROTTLED subtracts); JAMMED HAND adds draw penalty; per-turn counters reset; `draw(s, drawPen)`: draws until the hand holds `cfg.hand - drawPen` cards (`uHand` with U_TWICE, + OVERFLOW), then `bonusD` extra draws (`draw1`, `drawCeil` caps draws per turn during play). `draw1` pops the END of the draw pile; when the pile is empty the discard pile is sorted by card id ascending, then `shuffle`d with the fight stream and becomes the draw pile (no reshuffle during the play phase unless `drawing`).
+
+### A4. Win / lose
+`check`: you own all 12 -> `won`; you own 0 -> `lost`. Runner health 0 (`healthTick`) -> `lost`, `dead = true`. In a street the runner is then lost for good unless the once-per-campaign safety net applies (`streetDeath`).
+
+### A5. Health loss: the exact rule (`healthTick`)  [verified]
+Health is lost at the END of `resolve` (after the turn counter increments) from these terms, in this order:
+1. `lost` = number of segments `i` with `own0[i] == us` and owner now `corp`. `own0` is the ownership at the START of `resolve` (after `sealDrop` and `preResolve`, before the virus ticks, pointers, plan and counterattack). So: a segment you took during your play phase counts as "owned at the start of END TURN" and costs health if retaken; a segment lost and taken back inside the same END TURN costs nothing; a segment that was corp's at the start costs nothing even if it flips twice.
+2. `hpCost = lost * hpPerLoss` (1).
+3. `+ burnHp * (BURN cards in hand at END TURN)`.
+4. If `hpCost > 0` and the runner has TRACED: `hpCost *= 2`, TRACED removed.
+5. Direct trace `ev.trace` (only from TURRET / NODE protocols when `cfg.hitRunner > 0`; capped per hit `traceMax` and per fight `traceFight`; **`hit` is 0 on every row in v34, so it never fires**), added AFTER doubling.
+6. `+ ev.crushPen` (`crushPen` for each CRUSH that took its segment, `wavePen` for each WAVE-lost segment).
+7. SHROUD (runner status) absorbs min(SHROUD, hpCost) health.
+8. `rhp -= hpCost`. Then if you own 0 segments: THROWN OUT: `rhp -= hpWipe` (8) and you re-enter on segment 0 (owner us, `startHp`).
+9. `rhp <= 0` -> `lost`.
+The v33 "opening trace" (a fixed health cost at END TURN 1, 2 whatever you owned) was REMOVED in v34. Nothing replaces it.
+Other health changes: card heal (`cardHeal`, +1 / +2 on TIME LOCK-type healing cards: `ucost` etc. in card fn), `playHp` unique cost at play time, street-level heals (terminals, racks, patch).
+
+## B. One raid round: `AM.resolveRound(s)`  (s = raid state from `newState` / `makeRaid`)
+Precondition: no result yet and `phase == "plan"`. Order:
+1. Wave of the round (`s.waves[round-1]`, unit letters of `UNITS`) enters the corp list (`fresh`); flankers start `flankBack` cells before the end.
+2. Per unit reset; **entry order**: `enter` tick = `1 + entryStagger*(lane-1) + floor(index / ENTRY)` (units sorted fresh last, then id); flankers enter at `flankTick`.
+3. Fielded operators sorted by spot. `teamOf` synergies. Operator calc `opCalc`: each weapon becomes an `act` (shots, dmg, reach, tags, star riders); wall weapons (NAIL, BARRIER, CHARGE) add wall hp on `wallCellFor(spot)`; BARRICADE devices add wall hp; FORTIFIER +3 on walls within 1; MENDER / DRONE set `mend`.
+4. Turrets (defense slots) and SENTRY devices become acts too (turret hits 1 shot of `TURD`).
+5. **For tick t = 1..TICKS (8):**
+   a. units with `enter == t` become `on`; `rangedPhase(t)`: Snipers / Mortars / EMP / Flankers shoot first (a DECOY in reach takes it, else the front-most / nearest operator in reach; ties: GHOST last, then distance, then id; pin = lose that many shots / support).
+   b. every operative weapon, turret and sentry acts IN SPOT ORDER (acts array order), `reps = 1 + (t==1 ? t1extra : 0) + (hose ? 1 : 0)`; each shot picks `c = live units in reach (inR: shape/reach) that the shot would damage`, sorted by `ld` (remaining distance to the end: remOf asc, then unit id; for COOL HAND / big / vs heavy sort by hp desc first); first = target. Damage `dmgOf` (adds, then multipliers, then armor, min 0); splash, pierce, pline, knockback, chain shots (`chain` up to `chainMax`, each kill gives another shot when the weapon's star rider allows). Kill -> `kill()` records, chains.
+   c. **corp movement** only when `t % stepTicks == 0`: units move lead-first (`ld` order). A jammed unit skips (and the jam clears), a slowed unit skips (`slow--`); each of `spd` steps: if the next cell has a wall with hp, it stops there (`bt++`) and adds `smash` pressure (summed if `WALLSUM`, else max); spikes / reflect / mend counter-hits apply; else it advances: devices on the cell trigger (MINE bursts, TAR slows, SHOCK hits, LURE holds, GATE reroutes to the longest path), CLAYMORE; reaching the end breaches (`core -= br`).
+   d. walls take their pressure (+ erosion `wallErode` after `wallErodeFrom` held unit-ticks); a broken wall blasts (`blasts`); menders heal; frame `{t, queued, units, walls, pops, fired, calls, kills}` is recorded (this is what the golden digest stores).
+6. End of round: each path's front = farthest cell any non-flank corp unit reached; `front` (scalar) = worst path scaled; survivors regroup there. Credits per operative, XP / level-ups (`rollOffer` for talents, uses the raid stream), devices overrun by the front are lost, **site contest**: a claimed slot whose depth the front reached (`slotDepth >= 0`) with no defender (`slotDef` false) is `contested` for this round. Operators in the new no-go zone are moved to the nearest free legal cell (or benched). `leak` totals. `core <= 0` -> `lost`; `round >= ROUNDS` -> `won`; else `round++`, interest + INCOME credits, shop re-roll (`rollShop`).
+7. Chains (`ev.chains`): tags added in `hit` when a damage rider fires (`CHAIN_IDS`); chain bonuses are inside `dmgOf` (`CH` block: PIN + SNIPE, HELD + BOMBARD, SHRED + ANY, REDIRECT + HELD, SUPPORT + REACH, BLOCK + MEND); `data/chains.json` lists which roles make a chain "ready".
+8. "Auto-move" of operators: only the no-go relocation in step 6 (there is no other automatic move).
+Preview: `AM.forecast` / the page's `previewState` run the same `resolveRound` on a clone (exact mode, lever `forecast`); `CMA.state()` shows it in the `round` move line (recorded in the golden files as `forecast`).
+
+## C. Raid in the campaign (`beginRaid`, `aftermath`)
+1. `heatAdd(C, n)` raises Heat; when Heat crosses a threshold `heatRaid1/2/3` (25/50/75) for the first time (`C.fired`) the threshold is pushed to `C.raidQ`; the PURGE at `heatPurge` (100).
+2. `maybeRaid(C)` (called after a move; not on the end screen, not while a raid is active): pops one threshold -> `beginRaid`: `rctx = {thr, idx, purge, st (1..3), interlude: !!C.run (a raid can interrupt a street), seed: thr*131 + raids so far, name}`; `routeFor(C, thr)` picks the source site (one draw from the "raid source" stream) and the route to HQ along 1-3 paths over claimed / corp sites; `initSlots` creates the defense slots on claimed sites of the route; `terrRD` builds the raid shop levels; screen = `brief`.
+3. `deploy` -> `makeRaid` -> `AM.newState` (layout via `gridFromLayout` / `genLayout`, doctrine via `doctrineOf` / Heat, waves via `doctrineWave`, unit hp scaled by `heatPctOf`).
+4. Rounds as in B. After the result: `aftermath(C)`:
+   a. grade (`gradeOf`: overrun / held ...); Heat change `-raidVent` (held) or `-raidVentLost`;
+   b. HQ integrity damage only if the front reached the HQ (`core < coreMax`): `hqHitOf0(tier)` capped by `hqCapOf`; repair `hqRepair` when held;
+   c. credits: clean-raid bonus, kept leftover credits; crew keeps level / XP / talents; weapons not kept unless a relic says so (`carryOn`);
+   d. **taken back**: if the HQ was reached and `raidTakeBack`, the LAST claimed site on the route becomes `taken` (reclaim by a short street); 
+   e. **retake**: contested sites (not the source, not the last) -> the one nearest the entrance becomes `taken` (`retakeMax` per raid, `retakeHeat` Heat) unless `retakeBar` says the raid held enough;
+   f. relic offer (`relicOffer`, order from the operatives stream), recruit offer, `screen = "after"`; `nextStep` -> map or HQ.
+
+## D. Street flow and campaign flow
+1. Site visit: `enterSite(C, site)` -> `startStreet` -> `streetGen(seed, st, opts)` (order of draws in `street_gen.json`); the runner picks a node layer by layer (`go:NODEID` to a linked node of the next layer).
+2. A fight node: `enterNode` -> `startStreetFight` -> `fightCfg` (row = node.tier) -> `newFight(cfg, fightSeed(C,n), fightDeck(C,op))`. Runner health carries over the whole street (`R.hp`), `runHp<class> + runHpPerLv*lv` at start.
+3. Fight end `finishFight(C)`: records, credits (over-cap segments, fast win), Heat (street fights add none; elite taken `heatElite`), boss -> `end`; lost -> `streetDeath` (safety net once, else operative lost for good + unbanked loot gone); won -> `offer = {cards: rollOffer(C, [class], 3, rich, rewardClass), imps (elite only: 2), powerPick on the last T3 rack (rollPowers), uq: uniqueRoll on the T3 rack}`; screen `reward`.
+4. Shop / terminal nodes: prices in `campaign.json`; remove / upgrade / transform / reroll use per-operative use counters (`useOf`).
+5. Claim: `claimSite(C, s)`: site -> `claimed`, assets by kind (`siteUnits`), unlocks the next tier of the chain, extracts the T3 hack (3 of 5 open the Corp HQ), Heat `heatHack` etc. (`clearHeatItems`). HQ street: boss wheel; win = campaign won.
+6. Loss: HQ integrity 0, the BLOCK SERVER lost, or no operative left.
+
+## Not traced line by line (the port must read the code for these)
+- `enterNode` / `enterSite` bookkeeping, shop move legality (`shopWhy`, `wsWhy`), `mfMove`, recruit flow, `uniqueRoll` pick order after the 100-roll.
+- The card effect functions (174) and unique effects: `code_only.json`, not described here.
+- `fire` / `proto` per segment type beyond the summary in A3.8, `hit` / `hit0` damage modifiers (shields, guard, armor-like statuses).
+- Raid shop rolls (`rollShop`, `rollWShop`, `rollDShop`, `rollMShop`), `merge` rules, `genPaths` layout generator.
+- The bot decision logic (not part of the rules).

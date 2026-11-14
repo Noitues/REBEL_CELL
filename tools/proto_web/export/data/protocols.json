@@ -1,0 +1,148 @@
+{
+ "note": "Segment types (TYPES) and what their PROTOCOL does when the corp pointer arms and fires them (proto() in code_only: TK.PRO). 'fire' = what the segment does for its owner when a pointer lands on it (fire()). Glossary: kw.",
+ "types": [
+  {
+   "id": "CACHE",
+   "hp": 2,
+   "glyph": "C",
+   "fire_text": "Fires for you: draw 2 cards.",
+   "protocol_name": "LOCKOUT",
+   "protocol_text": "You draw 1 fewer card next turn.",
+   "protocol_fn": "$fn:TK.PRO.CACHE.tx",
+   "raid_role": "+1 starting energy or a trap"
+  },
+  {
+   "id": "CORE",
+   "hp": 8,
+   "glyph": "◆",
+   "fire_text": "The block server. Fires for you: 1 damage to every corp segment.",
+   "protocol_name": "OVERRIDE",
+   "protocol_text": "+1 integrity to every corp segment and 2 damage to each of your neighbors.",
+   "protocol_fn": "$fn:TK.PRO.CORE.tx",
+   "raid_role": "server keys (the corp HQ route is shown)"
+  },
+  {
+   "id": "FIREWALL",
+   "hp": 4,
+   "glyph": "F",
+   "fire_text": "Shields its own-side neighbors (they take 1 less per hit). Fires for you: +1 integrity to each of your neighbors.",
+   "protocol_name": "SCRUB",
+   "protocol_text": "Clears all virus from itself and its corp neighbors; +1 integrity to each corp neighbor.",
+   "protocol_fn": "$fn:TK.PRO.FIREWALL.tx",
+   "raid_role": "BARRICADE device (the column loses a street)"
+  },
+  {
+   "id": "ICE",
+   "hp": 6,
+   "glyph": "I",
+   "fire_text": "Tough. Fires for you: +1 integrity to itself.",
+   "protocol_name": "INFECT",
+   "protocol_text": "1 virus on each of your neighbors (it ticks 2 a turn).",
+   "protocol_fn": "$fn:TK.PRO.ICE.tx",
+   "raid_role": "nothing (cold storage)"
+  },
+  {
+   "id": "NODE",
+   "hp": 4,
+   "glyph": "N",
+   "fire_text": "Fires for you: 1 damage to each corp neighbor.",
+   "protocol_name": "TRACE",
+   "protocol_text": "1 damage to each of your segments within 2.",
+   "protocol_fn": "$fn:TK.PRO.NODE.tx",
+   "raid_role": "intel (see one hidden corp unit)"
+  },
+  {
+   "id": "RELAY",
+   "hp": 4,
+   "glyph": "R",
+   "fire_text": "Fires for you: +2 integrity to each of your neighbors.",
+   "protocol_name": "REPAIR",
+   "protocol_text": "+2 integrity to each corp neighbor.",
+   "protocol_fn": "$fn:TK.PRO.RELAY.tx",
+   "raid_role": "hacked junction (one free fork switch)"
+  },
+  {
+   "id": "SPAWNER",
+   "hp": 5,
+   "glyph": "S",
+   "fire_text": "Fires for you: +1 energy.",
+   "protocol_name": "REINFORCE",
+   "protocol_text": "2 damage to each of your neighbors, then takes back one of them with 3 or less integrity left (the weaker; ties: lower index): it becomes corp, but does nothing until the next END TURN.",
+   "protocol_fn": "$fn:TK.PRO.SPAWNER.tx",
+   "raid_role": "one fewer reinforcement in the column"
+  },
+  {
+   "id": "TURRET",
+   "hp": 5,
+   "glyph": "T",
+   "fire_text": "Fires for you: 2 damage to each corp neighbor.",
+   "protocol_name": "VOLLEY",
+   "protocol_text": "3 damage to each of your neighbors.",
+   "protocol_fn": "$fn:TK.PRO.TURRET.tx",
+   "raid_role": "gun nest beside the route"
+  }
+ ],
+ "kw": {
+  "ARMED": [
+   "armed",
+   "A type with a pointer on one of its corp segments this END TURN: all its corp segments run their protocol, once. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment (or every one of the type) defuses it."
+  ],
+  "BROOD": [
+   "brood",
+   "SWARM wheel: every 2nd END TURN every corp segment gets +1 integrity for each corp SPAWNER."
+  ],
+  "COUNTER": [
+   "counterattack",
+   "At END TURN every corp segment next to one of yours hits it (0 in district 1 and 2 fights, 1 in harder ones; the boss adds 1 in its last phase)."
+  ],
+  "DRAW": [
+   "draw",
+   "Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."
+  ],
+  "ESCALATION": [
+   "escalation",
+   "From a set turn the corp escalates every END TURN: one more protocol type is armed (JAM still stops it) and every corp segment gets +1 integrity, up to a small cap; its hits grow slowly, also capped. The caps lift only after a long stall. There is no turn limit: you lose only by owning 0 segments."
+  ],
+  "EXHAUST": [
+   "exhaust",
+   "After you play it, the card is gone for the rest of this fight."
+  ],
+  "FIRES": [
+   "fires",
+   "The segment does its type's effect for its owner (see Segments)."
+  ],
+  "HQ": [
+   "HQ integrity",
+   "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the runner instead (the first time, the safety net saves them)."
+  ],
+  "NEXT": [
+   "next to yours",
+   "A corp segment touching one of your segments on the wheel."
+  ],
+  "POINTER": [
+   "pointer",
+   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you; a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."
+  ],
+  "PROTOCOL": [
+   "protocol",
+   "The corp's END TURN action for one segment type (Segments lists them). It runs when a pointer arms the type; each type runs at most once per END TURN, in arming order (in the boss's last phase the CORE also runs). A segment that changed hands this END TURN does not act."
+  ],
+  "SHIELD": [
+   "shield",
+   "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, PAYLOAD or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."
+  ],
+  "TAKE": [
+   "take over",
+   "A corp segment broken to 0 integrity becomes yours with 3 integrity (yours broken goes back to the corp the same way). A segment that changes hands does nothing until the next END TURN: it never fires or runs a protocol on the flip. Energy per takeover comes only from the CHAIN REACTOR implant or the CHAIN RUNNER talent."
+  ],
+  "VIRUS": [
+   "virus",
+   "At each END TURN a segment with virus loses 1 virus and takes damage (yours on corp segments: 2; ICE's on your segments: 2). Virus ignores shields. FORTIFY cleans it off one of yours."
+  ],
+  "X": [
+   "X",
+   "An X card spends all your energy; X is that amount."
+  ]
+ },
+ "pointer_levers": []
+}

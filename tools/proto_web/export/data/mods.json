@@ -1,0 +1,94 @@
+{
+ "note": "A mod fits a shooting weapon (REACH: also jamming). Price modCostS. Fit / strip: fitMod / stripMod.",
+ "mods": [
+  {
+   "id": "ANTIAIR",
+   "cost": 2,
+   "n": "Flak Rounds",
+   "rar": 1,
+   "tx": {
+    "$fn": "$fn:AM.MODS.ANTIAIR.tx",
+    "text": "+2 damage on Bikes and Drones. Partners: WIDE, BANK (cheap shots), a swarm answer."
+   }
+  },
+  {
+   "id": "ANTIARM",
+   "cost": 3,
+   "n": "Tungsten Rounds",
+   "rar": 2,
+   "tx": {
+    "$fn": "$fn:AM.MODS.ANTIARM.tx",
+    "text": "+2 damage on Heavies and Riots. Partners: WIDE vs Armored, BRAWLER."
+   }
+  },
+  {
+   "id": "BELT",
+   "cost": 2,
+   "n": "Belt Feed",
+   "rar": 1,
+   "tx": "$fn:AM.MODS.BELT.tx"
+  },
+  {
+   "id": "CHOKE",
+   "cost": 3,
+   "n": "Chokepoint Sights",
+   "rar": 2,
+   "tx": "$fn:AM.MODS.CHOKE.tx"
+  },
+  {
+   "id": "HOT",
+   "cost": 3,
+   "n": "Hot Load",
+   "rar": 2,
+   "tx": "$fn:AM.MODS.HOT.tx"
+  },
+  {
+   "id": "OPENER",
+   "cost": 4,
+   "n": "Hair Trigger",
+   "rar": 3,
+   "tx": "$fn:AM.MODS.OPENER.tx"
+  },
+  {
+   "id": "REACH",
+   "cost": 2,
+   "n": "Long Barrel",
+   "rar": 1,
+   "tx": {
+    "$fn": "$fn:AM.MODS.REACH.tx",
+    "text": "+1 reach (any shooting or jamming weapon). Partners: NEST, LOCKDOWN."
+   }
+  },
+  {
+   "id": "SHRED",
+   "cost": 3,
+   "n": "Shred Rounds",
+   "rar": 2,
+   "tx": "$fn:AM.MODS.SHRED.tx"
+  },
+  {
+   "id": "SLOW",
+   "cost": 2,
+   "n": "Sticky Rounds",
+   "rar": 1,
+   "tx": "$fn:AM.MODS.SLOW.tx"
+  },
+  {
+   "id": "SOLO",
+   "cost": 4,
+   "n": "Lone Wolf Rig",
+   "rar": 3,
+   "tx": "$fn:AM.MODS.SOLO.tx"
+  },
+  {
+   "id": "SPLASH",
+   "cost": 4,
+   "n": "Scatter Round",
+   "rar": 3,
+   "tx": {
+    "$fn": "$fn:AM.MODS.SPLASH.tx",
+    "text": "Its shots become a splash on the target cell (a splash weapon gets +1 splash damage). Partners: KILLZONE, WIDE, RESONANCE."
+   }
+  }
+ ]
+}

@@ -1,0 +1,206 @@
+{
+ "note": "A rolled operator gets 1 signature trait of its class (45% a second one at recruit, always for a veteran). synergies = trait x weapon-tag. pair_synergies = links between two classes.",
+ "traits": [
+  {
+   "id": "BRAWLER",
+   "n": "BRAWLER",
+   "tx": "+1 damage on units within 1 cell of its cell."
+  },
+  {
+   "id": "COOLHAND",
+   "n": "COOL HAND",
+   "tx": "Its first shot each round goes to the toughest unit in reach, ×2."
+  },
+  {
+   "id": "CROSSFIRE",
+   "n": "CROSSFIRE",
+   "tx": "+1 damage a hit while it stands within 1 cell of a crossing or chokepoint. Partners: FORTRESS, KILLZONE, the Crossroads Cannon."
+  },
+  {
+   "id": "DEMO",
+   "n": "DEMO",
+   "tx": "Barricades from its weapons +3 hp; splash and blasts +1 damage."
+  },
+  {
+   "id": "GHOST",
+   "n": "GHOST",
+   "tx": "May set up inside the no-go zone."
+  },
+  {
+   "id": "INVESTOR",
+   "n": "INVESTOR",
+   "tx": "Raid interest cap +1 for each INVESTOR in the crew. Partners: BANK, BANKER, the Vault."
+  },
+  {
+   "id": "LONER",
+   "n": "LONER",
+   "tx": "+1 damage and +1 reach while no other operator stands within 2 cells (alone on its stretch of road). Partners: NEST, the Lone Wolf Rig mod, a Relay Mast."
+  },
+  {
+   "id": "MASTER",
+   "n": "MASTER",
+   "tx": "A weapon it holds ALONE counts one star higher (a second weapon takes that away)."
+  },
+  {
+   "id": "OPPORTUNIST",
+   "n": "OPPORTUNIST",
+   "tx": "+1 damage to a unit that is jammed, slowed (TAR, LURE, Slick) or held at a barricade. Partners: LOCKDOWN, FORTRESS, KILLZONE."
+  },
+  {
+   "id": "OVERCLOCK",
+   "n": "OVERCLOCK",
+   "tx": "Acts twice on tick 1."
+  },
+  {
+   "id": "POINTMAN",
+   "n": "POINT MAN",
+   "tx": "+2 damage on hits on the lead unit (the corp unit farthest down the track)."
+  },
+  {
+   "id": "SCAVENGER",
+   "n": "SCAVENGER",
+   "tx": "+1 credit for each kill it lands."
+  },
+  {
+   "id": "SPOTTER",
+   "n": "SPOTTER",
+   "tx": "Operators on the spots next to it get +1 reach."
+  },
+  {
+   "id": "STEADY",
+   "n": "STEADY",
+   "tx": "+1 reach."
+  },
+  {
+   "id": "STOIC",
+   "n": "STOIC",
+   "tx": "+1 armor against suppression (Snipers, Mortars, EMP Drones, Flankers cost it fewer shots). Partners: LOCKDOWN vs JAMMING, NEST vs SHELLING."
+  },
+  {
+   "id": "TINKER",
+   "n": "TINKER",
+   "tx": "Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round."
+  },
+  {
+   "id": "TWOGUN",
+   "n": "TWO-GUN",
+   "tx": "Holds 2 weapons; both fire."
+  },
+  {
+   "id": "WIRED",
+   "n": "WIRED",
+   "tx": "Jams +1; every unit its other weapons hit is jammed too."
+  }
+ ],
+ "synergies": [
+  {
+   "g": "HEAVY",
+   "id": "DEADEYE",
+   "t": "COOLHAND",
+   "tx": "Every kill with its HEAVY weapon gives that weapon another shot at once (up to 3 a tick)."
+  },
+  {
+   "g": "HEAVY",
+   "id": "KNOCKBACK",
+   "t": "POINTMAN",
+   "tx": "A HEAVY kill knocks the new lead unit back 2 nodes."
+  },
+  {
+   "g": "EXPLOSIVE",
+   "id": "DEMOLITION",
+   "t": "DEMO",
+   "tx": "Splash and blasts deal ×2 and also hit the node behind."
+  },
+  {
+   "g": "BUILD",
+   "id": "KILL BOX",
+   "t": "DEMO",
+   "tx": "Its barricades get ×2 hp and deal 2 to every unit smashing them, each tick."
+  },
+  {
+   "g": "AUTO",
+   "id": "AKIMBO",
+   "t": "TWOGUN",
+   "tx": "Each AUTO weapon it holds fires twice as many shots."
+  },
+  {
+   "g": "TECH",
+   "id": "UPLINK",
+   "t": "SPOTTER",
+   "tx": "Every fielded operator gets +1 reach, not just its neighbors."
+  },
+  {
+   "g": "TECH",
+   "id": "BLACKOUT",
+   "t": "WIRED",
+   "tx": "Jammed units take ×2 damage from every hit, from any operator."
+  },
+  {
+   "g": "AUTO",
+   "id": "BULLET HOSE",
+   "t": "OVERCLOCK",
+   "tx": "Its AUTO weapon acts twice on every tick, not just tick 1."
+  },
+  {
+   "g": "SILENT",
+   "id": "PHANTOM",
+   "t": "GHOST",
+   "tx": "SILENT ×2 becomes ×3, and it may set up right on the front node."
+  },
+  {
+   "g": "SILENT",
+   "id": "BOUNTY",
+   "t": "SCAVENGER",
+   "tx": "Kills with its SILENT weapon pay 3 credits instead of 1."
+  },
+  {
+   "g": "HEAVY",
+   "id": "BREACHER",
+   "t": "BRAWLER",
+   "tx": "HEAVY hits within 1 node deal ×2 and ignore armor."
+  },
+  {
+   "g": "EXPLOSIVE",
+   "id": "MORTAR",
+   "t": "STEADY",
+   "tx": "EXPLOSIVE reach +2, and splash also hits both neighboring nodes."
+  },
+  {
+   "g": "AUTO",
+   "id": "VOLLEY",
+   "t": "SPOTTER",
+   "tx": "Its AUTO weapon and the AUTO weapons of the operators on the spots next to it fire +1 shot."
+  },
+  {
+   "g": "AUTO",
+   "id": "SCRAPPER",
+   "t": "SCAVENGER",
+   "tx": "Kills with its AUTO weapon pay 2 credits instead of 1."
+  }
+ ],
+ "class_signature": {
+  "FIXER": [
+   "SCAVENGER",
+   "STEADY",
+   "DEMO",
+   "TINKER"
+  ],
+  "GUNNER": [
+   "TWOGUN",
+   "COOLHAND",
+   "POINTMAN",
+   "MASTER"
+  ],
+  "HACKER": [
+   "WIRED",
+   "SPOTTER",
+   "OVERCLOCK"
+  ],
+  "SAPPER": [
+   "DEMO",
+   "BRAWLER",
+   "GHOST"
+  ]
+ },
+ "pair_synergies": null
+}

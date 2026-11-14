@@ -1,0 +1,180 @@
+{
+ "note": "A level-up offers 3 (rollOffer). Some talents stack (see pickTalent in code_only).",
+ "talents": [
+  {
+   "id": "AP",
+   "n": "AP ROUNDS",
+   "tx": "Its hits ignore armor."
+  },
+  {
+   "id": "BANK",
+   "n": "BANKER",
+   "tx": "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop."
+  },
+  {
+   "id": "COMBO",
+   "n": "CHAIN RUNNER",
+   "tx": "Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round."
+  },
+  {
+   "id": "CQB",
+   "c": "SAPPER",
+   "n": "CLOSE QUARTERS",
+   "tx": "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER."
+  },
+  {
+   "id": "CROSS",
+   "n": "CROSS-TRAINED",
+   "tx": "Learns one more trait (named on the offer)."
+  },
+  {
+   "id": "DMG",
+   "n": "HOLLOW POINTS",
+   "tx": "+1 damage per hit."
+  },
+  {
+   "id": "EXEC",
+   "n": "EXECUTIONER",
+   "tx": "A hit that leaves a unit at 2 hp or less kills it."
+  },
+  {
+   "id": "FORT",
+   "n": "FORTIFIER",
+   "tx": "Barricades on nodes within 1 of its spot +3 hp."
+  },
+  {
+   "id": "HAGGLE",
+   "c": "FIXER",
+   "n": "HAGGLER",
+   "tx": "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys)."
+  },
+  {
+   "id": "HEAD",
+   "n": "HEADHUNTER",
+   "tx": "Its first kill each round pays 2 credits."
+  },
+  {
+   "id": "HOLSTER",
+   "n": "SECOND HOLSTER",
+   "tx": "Holds one more weapon."
+  },
+  {
+   "id": "LEARN",
+   "n": "FAST LEARNER",
+   "tx": "Earns double XP."
+  },
+  {
+   "id": "MENDER",
+   "c": "FIXER",
+   "n": "MENDER",
+   "tx": "Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER."
+  },
+  {
+   "id": "OVERRIDE",
+   "n": "OVERRIDE",
+   "tx": "+1 damage to a JAMMED unit, every hit."
+  },
+  {
+   "id": "OVERSEER",
+   "c": "FIXER",
+   "n": "OVERSEER",
+   "tx": "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE."
+  },
+  {
+   "id": "PACK",
+   "n": "PACK RAT",
+   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it."
+  },
+  {
+   "id": "PIERCE",
+   "n": "OVERPENETRATION",
+   "tx": "Each hit also deals 1 to every unit on the node behind the target."
+  },
+  {
+   "id": "QUICK",
+   "n": "QUICK DRAW",
+   "tx": "One more action on tick 1."
+  },
+  {
+   "id": "RANGEFINDER",
+   "c": "GUNNER",
+   "n": "RANGE FINDER",
+   "tx": "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT."
+  },
+  {
+   "id": "REACH",
+   "n": "LONG ARM",
+   "tx": "+1 reach."
+  },
+  {
+   "id": "RESON",
+   "n": "RESONANCE",
+   "tx": "Its splash hits deal +1 for each other unit on the node (up to +3)."
+  },
+  {
+   "id": "SCOPE",
+   "n": "LONG SHOT",
+   "tx": "+2 damage on hits at 4 or more nodes from the target."
+  },
+  {
+   "id": "SHOT",
+   "n": "EXTRA MAG",
+   "tx": "+1 shot for each shooting weapon."
+  },
+  {
+   "id": "SHRAPNEL",
+   "c": "SAPPER",
+   "n": "SHRAPNEL",
+   "tx": "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION."
+  },
+  {
+   "id": "SIGNAL",
+   "n": "SIGNAL BOOST",
+   "tx": "Jams +1 and jam reach +1."
+  },
+  {
+   "id": "SKEET",
+   "n": "SKEET",
+   "tx": "+2 damage on Bikes and Drones."
+  },
+  {
+   "id": "STAR",
+   "n": "STAR POWER",
+   "tx": "Its weapons count one star higher."
+  },
+  {
+   "id": "STATIC",
+   "c": "HACKER",
+   "n": "STATIC BURST",
+   "tx": "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE."
+  },
+  {
+   "id": "SWARMTAC",
+   "c": "HACKER",
+   "n": "SWARM TACTICS",
+   "tx": "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
+  },
+  {
+   "id": "TANK",
+   "n": "TANK BUSTER",
+   "tx": "+2 damage on Heavies and Riots."
+  },
+  {
+   "id": "TRAINER",
+   "n": "TRAINER",
+   "tx": "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build."
+  },
+  {
+   "id": "VETHANDS",
+   "c": "GUNNER",
+   "n": "VETERAN HANDS",
+   "tx": "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
+  }
+ ],
+ "xp_levers": [
+  8,
+  19,
+  35,
+  58
+ ]
+}
