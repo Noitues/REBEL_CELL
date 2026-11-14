@@ -39,3 +39,5 @@ is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netr
 | prototype concept | suggested Godot home |
 |---|---|
 | | |
+
+Filled by the coordinator 2026-11-14: the mapping lives in `docs/design/campaign_b/PORT_SPEC.md` section 4 (rules 4.1, data 4.2, views 4.3); the port session copies it here in slice S0 once the name map is approved, and keeps it current. Known gaps of this export: PORT_SPEC section 3.1.
