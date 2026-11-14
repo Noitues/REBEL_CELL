@@ -1,0 +1,319 @@
+# REBEL_CELL Campaign B: port spec (browser prototype to Godot 4.7 / GDScript)
+
+Written 2026-11-14 by the prototype coordinator session, on the designer's order of the same day:
+"Make a port spec for all of it, a prompt for a new session to do the port effort. Ensure this new branch will
+rework all effected docs as well as the code. Be sure to review the parallel art passes so the porting session
+can find (approve with me) the right version to make the final art vision."
+
+Companions in this folder: `ART_CANDIDATES.md` (the art review and the picks the designer must make) and
+`PORT_SESSION_PROMPT.md` (the prompt that starts the port session).
+
+## 0. What is being ported, and what state it is in
+
+**Source.** One browser page, `tools/proto_web/campaign_auto.html` (about 1.26 MB, branch `game-v2`), called
+Campaign B. It holds the whole game loop the designer chose between 2026-11-05 and 2026-11-14:
+
+| Layer | Prototype engine | One line |
+|---|---|---|
+| Fight ("netrun node") | `TK` (Takeover) | A 12-segment wheel. Cards take corp segments; the corp runs a visible plan and retakes. Won at 12 segments. Exact forecast, nothing hidden, no turn limit. |
+| Street ("netrun") | `CMA` | An 8-node branching street per site. Run health carries, no refill. Rewards, shop, removal, upgrade, uniques. |
+| Raid | `AM` | A grid autobattler on a street layout. Operatives carry weapons; emplacements sit on claimed city sites. Four steps: INCOMING, CREW + SHOP, PLACE, WATCH. |
+| Campaign | `CMA` | City sites in tiers; claim sites by netruns; Heat 25 / 50 / 75 / 100 triggers raids; 3 of 5 tier 3 sites, then the corp HQ. HQ integrity 0 = lost. |
+
+**Machine-readable half of this spec.** `tools/proto_web/export/` (written by the v34 export task): content
+tables, every lever, layouts, reference decks and crews, golden runs, the RNG description and
+`ENGINE_ORDER.md`. The port is written from those files, not by re-reading the page. Section 3 lists them.
+
+**What the designer has and has not approved (do not overstate this in any doc):**
+- Fights: played on a phone on 2026-11-13, "fine". Walls and seals "ok, not great but will be alright and needed".
+- Raids: **not approved.** He could not read them on a phone on V30; V31 / V32 redid the presentation; he has
+  not reviewed since. His verdict is pending. The raid RULES are the best current guess; the raid SCREEN must
+  be readable before he will judge the rules.
+- Campaign: no human has played a full campaign since V15. No bot campaign was run on V33 / V34. The economy
+  ("can a campaign afford an OK deck") was never measured.
+- Tuning is unfinished on purpose. The designer: "our combat and raid tuning should largely not affect
+  reintegration efforts. New abilities and effect will, but ok."
+
+## 1. The one architectural rule: data driven
+
+Three layers, with a hard line between them:
+
+1. **Data.** Every card, implant, unique, status number, wheel, corp plan, strength row, street rule, price,
+   weapon, unit, chain, role, layout and lever is a read-only Resource (or a config field) GENERATED from the
+   export JSON by an importer tool. No rule code holds a number, a card id or a wheel id.
+2. **Rules.** Pure `RefCounted` classes under `scripts/core/`. They implement a closed vocabulary of effect
+   operations, statuses, plan steps, unit rules and chain rules. They read data; they never branch on a
+   content id.
+3. **Views.** Scenes and UI. They show what the rules report and emit intents upward.
+
+Consequences, which are the acceptance test for "data driven":
+- **A tuning change** (any number, a card's cost, a wheel's segments, a strength row, a price, a layout, a
+  reference deck) is a change to the export data, a re-run of the importer, and zero code changes. The port
+  proves this with a test: change three levers and one card in a copy of the data, re-import, and the golden
+  runs for those change while no script changes.
+- **A new card built from existing operations** is data only.
+- **A new ability** (a new operation, status, plan step, unit rule or chain) is one handler, its data fields,
+  its schema check, and its test. This is the only kind of design change that costs code.
+- The export lists every card / status / device whose behavior is a hand-written function in the prototype
+  ("effects that live only in code"). Each of those becomes a named operation with parameters in the port.
+  If two cards differ only by a number, they share an operation.
+
+**Source of truth over time.**
+- Until the port reaches rule parity (section 6, gate G2), the PROTOTYPE is the tuning bench: changes are
+  made in the page, re-exported, re-imported. Generated `.tres` files are never edited by hand.
+- At G2 the designer decides the switch: after it, the Godot data is the source and the prototype is frozen
+  (tagged). Until he says so, both stay in step through the importer.
+- The importer is idempotent (same input, same bytes out), sorts by id, and fails loudly on an unknown field,
+  operation or id.
+
+## 2. Branch, scope and the swap
+
+- **Branch:** a new branch `port-campaign-b`, cut from the head of `game-v2` (which already holds the v2 city,
+  HQ, jack-in, save and test tooling, and is 426 commits ahead of `main`). `main` is the old v0.9 game and is
+  not touched. Nothing is pushed without the designer's word (push gate).
+- **Build beside, then swap** (the decision the v2 port plan already took, kept): the new core sits beside
+  the Shifting Waves and Infected Tide code with one seam in the netrun and one in the raid entry, so the
+  suite stays green. The old code and content are deleted in their own late slice (S10).
+- **Replaced by this port** (delete in S10, not before): `scripts/core/waves_*`, `scripts/state/waves_*`,
+  `scripts/ui/waves*`, `content/waves`, `scripts/core/solace_tide_*`, `scripts/state/solace_tide_state`,
+  the Tide raid UI, `bloom_rules` where only the Tide used it, firmware / daemons content and schemas (their
+  role is taken by implants and uniques), the old map generators where the street replaces them, the old
+  wheel (`wheel_math`, `scripts/ui/wheel`, `content/rings`, `content/slices`) if S0 finds nothing else uses it.
+- **Kept and reused:** the autoloads (`RngService`, `SaveService`, `ContentRegistry`, `RunManager`,
+  `SignalBus`), `id_sort`, the UI kit, the 3D city (`scripts/city3d`, the city data and planner formats), the
+  HQ scenes, jack-in and prewarm, the street view (`scripts/netrun_art`, `street_route_*`), the test tooling
+  (`tools/run_tests.py`, `precommit.sh`, `run_windowed.py`, the playtest harness), the process docs.
+- **S0 confirms this list by reading the code.** It was drawn from file names and the earlier port plan, not
+  from a dependency walk.
+- Old saves are not migrated: the save version is bumped and an old campaign file is refused with a clear
+  message (log it in DECISIONS).
+
+## 3. Inputs: the export (read these first)
+
+`tools/proto_web/export/` (see its `README.md` for the build id and commit it came from):
+
+| File | Holds | Becomes in Godot |
+|---|---|---|
+| `data/levers.json` | every lever: id, default, group, description | generated typed config resources (section 4.2) |
+| `data/cards.json`, `implants.json`, `uniques.json`, `junk.json` | netrun content with upgrade tiers and prices | `content/b/cards`, `implants`, `uniques` |
+| `data/statuses.json`, `protocols.json` | statuses and segment types | `content/b/statuses`, `protocols` + handlers |
+| `data/builds.json`, `classes.json`, `talents.json`, `traits.json` | the 12 builds, 4 classes, talents, rolled traits | `content/b/builds`, `classes`, `talents`, `traits` |
+| `data/wheels.json`, `plans.json`, `strength_table.json` | corp wheels, plans, tier-only strength rows | `content/b/wheels`, `plans`, config |
+| `data/street_gen.json`, `campaign.json` | street shape, rewards, prices, sites, Heat, raid schedule | config + `content/b/sites` |
+| `data/weapons.json`, `mods.json`, `devices.json`, `emplacements.json` | raid kit | `content/b/raid/...` |
+| `data/units.json`, `doctrines.json`, `raid_levels.json` | corp raid forces and scaling by Heat | `content/b/raid/...` + config |
+| `data/chains.json`, `roles.json`, `rbuilds.json` | role synergies | `content/b/raid/...` |
+| `data/layouts.json`, `site_slots.json` | 16 library layouts in the layout format, validator rules, slot rules | `content/b/raid/layouts` + validator |
+| `data/ref_decks.json`, `ref_crews.json`, `scenarios.json` | reference decks per build and band, reference crews, built-in scenarios | test fixtures + a dev scenario menu |
+| `golden/fights/*.json`, `golden/raids/*.json` | recorded runs: spec, seeds, moves, a state digest after every move, forecasts | parity tests (section 6) |
+| `rng.json` | algorithm, stream derivation, 20 sample values per stream | `ProtoRng` + its test |
+| `ENGINE_ORDER.md` | numbered order of resolution, with source function names | the text the rules are written from; folded into GDD and TECH_SPEC |
+
+If the export is missing something a slice needs (S0 checks: a full-campaign golden, undo / reset rules, the
+session-log format, the bot), the fix is an addition to `export_proto.js`, never a hand-copied number.
+
+## 4. Mapping: prototype concept to Godot home
+
+Names are a proposal; S0 fixes the name map with the designer (the GDD words win over prototype words).
+All new code is statically typed, one class per file, under the usual folders.
+
+### 4.1 Rules (pure `RefCounted`, `scripts/core/`)
+
+| Prototype | Godot | Notes |
+|---|---|---|
+| RNG (see `rng.json`) | `core/proto_rng.gd` + `RngService` streams | Section 5.1. |
+| TK fight state, card play, END TURN | `core/takeover_rules.gd`, `takeover_resolver.gd`, `takeover_session.gd`; state in `state/takeover_state.gd`, `takeover_segment_state.gd`, `takeover_deck_state.gd` | Written from `ENGINE_ORDER.md`, turn section. |
+| Card effects | `core/takeover_effects/` one handler per operation, registered by operation id | Closed vocabulary; data picks operations. |
+| Statuses | `core/takeover_statuses.gd` (+ handlers) | Holder, duration rule, tick point come from data. |
+| Corp plans (`SEQS`), WALL, SEAL, CRUSH, WAVE, boss phases | `core/takeover_plan.gd` | Plan steps are data; step kinds are handlers. |
+| Exact forecast | `core/takeover_forecast.gd` | Must be the resolver run on a copy, not a second implementation. Test: forecast equals real. |
+| Strength table (`TK.TIER`) | config + `core/takeover_setup.gd` | Reads tier and node type only. **Never reads the player's build** (ruling 2026-11-12). |
+| Street generation, node types, rewards, shop, prices, unique roll | `core/street_generator.gd`, `street_session.gd`, `reward_rules.gd`, `price_rules.gd`; state in `state/street_state.gd` | Rising prices for removal / upgrade / transform; flat card prices per rarity; implants priced one by one. |
+| AM raid: layout, validator | `core/raid_layout.gd`, `raid_layout_validator.gd` | Layout format is data. Must accept arbitrary street shapes (section 7). |
+| AM raid: tick resolution, targeting, movement | `core/raid_resolver.gd` (replaces the Tide one at the swap), `raid_session.gd`; state in `state/raid_state.gd`, `raid_unit_state.gd` | Written from `ENGINE_ORDER.md`, raid section. Ties by id (rule 7). |
+| Roles and chains | `core/raid_chains.gd` | Chain kinds are handlers; numbers are data. |
+| Emplacements on claimed sites, supply, retake | `core/raid_sites.gd` | Sites come from the campaign state. |
+| Campaign: sites, tiers, claims, Heat, raid triggers, HQ integrity, recruit, operative loss, win / lose | `core/war_campaign_rules.gd`, `heat_rules.gd` (reworked); state in `state/campaign_state.gd` (reworked), `operative_state.gd` (own deck per operative, weapon, traits) | |
+| Session log (designer asked for logs, seeded saves, restart) | `core/session_log.gd` + `SaveService` | Same record kinds as the prototype log so tools can read both. |
+| Bots (`CMA_BOT`, `AMR_BOT`) | `tools/` only, not in `scripts/` | Used for smoke runs and soak tests. They never steer design. |
+
+### 4.2 Data (`scripts/data/` schemas, `content/b/` resources, config)
+
+- One schema per content kind listed in section 3. Each has `validate()`; each gets a check in
+  `tools/schema_smoke_checks.gd`; the set is logged once in `docs/DECISIONS.md` as the Campaign B schema entry
+  (CLAUDE.md rule 8 asks for minimal schema change: this port is the exception, and the entry says so).
+- Levers: the importer generates typed config resources from `levers.json`, grouped as the prototype groups
+  them: `content/config/b_fight_config.tres`, `b_street_config.tres`, `b_raid_config.tres`,
+  `b_campaign_config.tres`, with schema scripts generated beside them. Code reads typed fields. No lever is
+  read by string in rule code.
+- The importer: `tools/import_b/import_b.gd` (headless Godot script) reads `tools/proto_web/export/data/*.json`
+  and writes the resources; `tools/import_b/check_import.gd` re-reads them and compares counts and a content
+  hash with the export. Both are part of `tools/precommit.sh` when the export or a schema is touched.
+- Text: all player-facing strings in US English, through the existing string tables.
+
+### 4.3 Views (`scenes/`, `scripts/ui/`)
+
+| Screen | Reuse | New |
+|---|---|---|
+| Campaign map | `scripts/city3d` city view; claimed / contested / corp site states as markers | Heat track with the four raid marks, HQ integrity, operative roster |
+| Street (netrun) | street view, room kit, jack-in | 8-node branching route, node cards (fight, elite, shop, event, cache, boss), run health |
+| Fight | UI kit, card widgets if they fit | The 12-segment wheel with pointers, corp plan strip, exact forecast on END TURN, statuses, walls / seals, hand, energy, health; "unusable card is red and says why" |
+| Rewards, shop, removal, upgrade, unique offer | kit | Stat-diff tooltips; prices that show the next price |
+| Raid | 3D city or a 2D street map (art decision, see ART_CANDIDATES) | The four steps with a pinned action bar; paths, ranges, wave preview; role colors; chain callouts in playback; outcome facts (no grade) |
+| HQ | HQ scenes | Recruit, weapon inventory and manual merges, talents |
+| End screens | campaign_end | Per ART_CANDIDATES |
+
+Before art lands, every screen ships with placeholders and theme hooks. Mouse and keyboard at text 1.0 only
+(CLAUDE.md scope). The prototype's phone layout is not a port target, but its lessons are requirements:
+section 7.
+
+## 5. Parity: how the port is proven equal to the prototype
+
+### 5.1 RNG
+- Implement the prototype's generator exactly in `ProtoRng` (pure GDScript, 32-bit integer math with explicit
+  masks; `rng.json` gives the algorithm and 20 values per stream for seed 1). `RngService` hands out
+  `ProtoRng` streams for the Campaign B core, derived from the campaign seed the way `rng.json` states, with
+  the stream names it lists. Stream state is saved.
+- Test: the 20 values per stream match bit for bit. With that, golden runs replay exactly, including
+  shuffles and rolls. (The v2 port could not do this and fell back to distribution bands. Do not repeat it.)
+
+### 5.2 Golden runs
+- `golden/fights` and `golden/raids`: each file is a scenario spec, seeds, the ordered moves and a digest
+  after every move. The port's tests load the spec, apply the moves and compare every digest and every
+  forecast. A mismatch names the file, the move index and the first differing field.
+- The digest format and the order of resolution are in `golden/README.md` and `ENGINE_ORDER.md`.
+- A fix for a mismatch goes into the Godot rules. If the prototype is wrong (a real bug), fix the page,
+  re-export, and log it in DECISIONS; never bend a golden by hand.
+- S0 adds what the first export may lack: at least 3 full-campaign goldens (seeded, bot-played, digests at
+  every node and raid end), and coverage rows for anything the export's coverage table lists as uncovered.
+
+### 5.3 JavaScript to GDScript traps (every rules brief repeats these)
+- **Numbers.** JS has one number type. Decide per field whether it is an int or a float and say so in the
+  schema. `Math.round` rounds halves up (toward +infinity); GDScript `round()` rounds halves away from zero:
+  write one `proto_round()` and use it everywhere the prototype rounds. `Math.floor` on negatives, `|0`
+  truncation and `%` on negatives differ too: use the helpers, test them against `rng.json`-style tables.
+- **Sorting.** JS `Array.sort` is stable; GDScript `sort_custom` is not. Every sort gets a total order
+  (key, then content id, then node id), which is also CLAUDE.md rule 7.
+- **Iteration order.** Never depend on Dictionary order. Where the prototype iterates an object, the export
+  states the order; the port iterates a sorted array.
+- **Shared references.** The prototype mutates plain objects freely. In Godot, content Resources are
+  read-only: copy numbers into state objects at fight / raid start.
+- **Undefined and falsy.** A missing field in the export means the prototype's default; the importer writes
+  the default explicitly, so rule code never tests for "missing".
+
+## 6. Slices, in dependency order
+
+One agent at a time (designer rule after the memory crashes). Each slice ends with `tools/precommit.sh`,
+its docs updated in the same commits (section 8), and a hand-back against its acceptance list.
+Gates: **G1** data in, **G2** rule parity (headless), **G3** playable placeholder game (designer playtest),
+**G4** art in, **G5** swap.
+
+| # | Slice | Depends | Acceptance |
+|---|---|---|---|
+| S0 | Inventory, name map, export gaps, doc skeletons | none | Dependency walk confirms section 2 lists; name map approved by the designer; export extended (campaign goldens, any gap); the GDD v3 outline and the new MILESTONES section are written; DECISIONS entry "Campaign B replaces Shifting Waves and the Infected Tide" with the designer rulings of 11-05 to 11-14 cited. |
+| S1 | Schemas, importer, config generation | S0 | All content imported; counts and hash equal the export; `validate_content` and the schema smoke test pass; the "tuning is data only" test (section 1) passes on the importer. **G1.** |
+| S2 | `ProtoRng`, number helpers | S0 | Bit-identical streams; rounding and sort helper tables pass. |
+| S3 | Fight core: state, card play, statuses, effects | S1, S2 | Every operation and status has a test; golden fights replay up to their first END TURN. |
+| S4 | Fight core: END TURN, plans, walls / seals, crush / wave, escalation, boss phases, forecast, fight end | S3 | All golden fights replay exactly; forecast equals real on 300 random turns; no turn limit; no unavoidable damage (a test lists every health-loss source and its answer, from the v34 hand-back). |
+| S5 | Street: generation, session, rewards, shop, prices, uniques, run health, operative loss | S4 | Seeded street replays match; price rules tested; unique roll 33 / 66 / 100 % by the rule in the data; fight types can be masked by a config flag (`maskTypes`, default as the designer rules at G3). |
+| S6 | Raid core: layouts, validator, resolver, roles, chains, emplacements, site slots | S1, S2 | All golden raids replay exactly; the validator accepts the 16 library layouts and rejects each rule's counter-example; a layout generated from real city streets passes or is rejected with a reason (section 7). |
+| S7 | Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, classes, talents, win / lose, session log, save / load | S5, S6 | Full-campaign goldens replay exactly; save, load, replay equals no-save run; old saves refused cleanly. **G2: rule parity.** The designer decides the source-of-truth switch. |
+| S8 | Screens with placeholders: campaign map, street, fight, rewards / shop, raid (four steps), HQ, end | S7 | One flow test per screen; a full campaign playable by mouse; the raid screen passes the readability checklist (section 7). **G3: designer playtest in Godot.** His notes are triaged before anything else is built. |
+| S9 | Art integration per `ART_CANDIDATES.md`, in the order the designer picks | S8, designer picks | Art-pass session owns the look; build wires data and hooks; one comparison sheet per screen approved by the designer. **G4.** |
+| S10 | Swap: delete Waves, Tide, old content and tests; final docs pass; full suite once | S8 (S9 may trail) | Suite green in isolation; smoke and validate pass; no doc mentions Shifting Waves or the Infected Tide as current rules. **G5.** |
+
+Parallel work is possible only between sessions that do not run Godot at the same time; inside the port
+session, one agent at a time.
+
+## 7. Raid requirements that the prototype taught (binding)
+
+1. **Any street layout.** Designer 2026-11-11: "we are going to lay our raid paths over the real city streets
+   and they will be forced to be different layouts." The resolver takes a layout as data; the validator states
+   why a layout is rejected; S6 feeds it layouts cut from the real city data, and S8 shows a raid on one.
+2. **Claimed sites are where defenses go.** The original concept, re-confirmed 2026-11-11: netruns gain
+   territory; the corp raids to retake sites and assault the HQ. Emplacement slots, levels by site tier,
+   supply and retake limits are data.
+3. **Readability checklist** (he could not read V30 on a phone; "visuals will help immensely"): paths and
+   intersections visible before placing; every range drawn when a piece is picked; the incoming waves
+   previewed as pictures, not sentences; one primary action pinned on screen per step; no wall-of-text panel
+   anywhere (hard fail, also in the raid visual vision); role colors consistent between shop, map and
+   playback; the playback shows why a kill happened (chain callouts); the result is facts (held, leaked,
+   sites lost, HQ damage), no letter grade.
+4. **HQ damage only when a raid reaches the HQ**, flat. Raids at Heat 25 / 50 / 75 / 100.
+5. Operative role synergies first, scale second; cash must be required; no shop padding with the solution;
+   no hired guns.
+6. Raid rules may still change after his review. Because of section 1, that is data plus, at worst, a
+   handler.
+
+## 8. Docs the port branch must rework (same branch, same slices as the code)
+
+No doc is left describing the old game as current. Each slice updates the docs it invalidates; S10 does the
+final sweep.
+
+| Doc | Change |
+|---|---|
+| `docs/GDD.md` | Becomes v3. Section 2 Combat: Takeover fight replaces Shifting Waves. Section 3 Campaign: sites, tiers, 3 of 5 then HQ, Heat marks, HQ integrity, permanent operative loss. Section 4 City / netruns: the 8-node street. Section 5 Operatives: own deck per operative, classes, traits, weapons. Section 6: implants and uniques replace firmware and daemons. Section 7 Raids: the grid autobattler on claimed sites replaces the Infected Tide. Appendix: content lists generated from the data, not typed. Rules text is written from `ENGINE_ORDER.md`. The old text moves to `docs/design/v2/GDD_v2_archived.md`. |
+| `docs/TECH_SPEC.md` | Section 1 gains the data-driven rule (this spec, section 1). Section 2 layout. Section 4 RNG: `ProtoRng`, stream list. Section 5: the Takeover core replaces wheel math. Section 6: street generator. Section 7: raid resolver and layouts. Section 8: save version and refusal of old saves. Section 9: golden parity tests, importer checks. |
+| `docs/MILESTONES.md` | A new milestone block for S0 to S10 with the gates G1 to G5 as acceptance; the M-series for Waves marked superseded, not deleted. |
+| `docs/DECISIONS.md` | Append only: the replacement decision, the schema entry, the save break, the name map, each parity fix that changed the prototype, every open question for the designer. |
+| `docs/STYLE_GUIDE.md`, `docs/ART_BIBLE.md` | Updated only from designer-approved picks in `ART_CANDIDATES.md` (S9). Until then they carry a banner: combat and raid sections describe the retired screens. |
+| `docs/TEST_SUITE.md`, `tests/test_manifest.json` | New tiers: importer, parity (golden), flow. Old Waves / Tide tests listed for deletion at S10. |
+| `docs/CONTENT_SLICES.md`, `docs/GAP_ANALYSIS.md` | Rewritten against the new content kinds, or archived with a pointer if they no longer serve. |
+| `docs/ART_REINTEGRATION_PLAN.md` / `_PROMPT.md` | Superseded by `ART_CANDIDATES.md` decisions; mark and point. |
+| `docs/design/v2/PORT_PLAN.md` | Marked superseded by this spec (its decisions 1 and 2 are kept here; decision 4 is replaced by section 5.1). |
+| `CLAUDE.md` | "Read before working" points at GDD v3 and this spec; the Solver section stays; add the importer and parity commands; rule 5 names the new config files; the one-line game description changes ("spinning 30-tick wheels" is no longer true). |
+| `README.md`, `.claude/HANDOFF.md` | README: current game in two paragraphs. HANDOFF.md belongs to the session that owns it: the port session writes its own hand-off, it does not edit the 2026-11-07 one. |
+| `docs/handoff/netrun_art/MAILBOX_TO_ART.md` | New B-entries for every art ask; the Running board updated. |
+| `docs/process/*` | Unchanged unless a rule here contradicts them; then a CP entry. |
+| `tools/proto_web/export/README.md` | The "prototype concept to Godot home" table filled from section 4 and kept current. |
+
+## 9. Constraints: designer rulings the port must not break
+
+Fights: exact forecast, nothing hidden. No turn limit. Escalation soft and capped. Elites start weaker. Won
+at 12 segments. No forced health loss of any kind (2026-11-14: the opening trace was removed; damage comes
+only from mechanics the player can play around; an overpowered deck losing 0 to 5 % is fine). No base energy
+refund. The corp never scales off or aims at the player's build; difficulty is the tier-only strength table
+tuned against hand-made reference decks. Randomness is never tailored to the build ("If the randomness
+happens to hurt the player then so be it"). In the real game, fight types are masked: only regular versus
+elite is shown. Walls (between two of the caster's own segments, one turn) and sealed segments (immune to
+everything) exist for both sides; crusher and wave enemies need them. No per-turn take cap.
+
+Street and campaign: run health carries across a street, no refill. Runner loss is permanent. Own deck per
+operative. Signature devices on. Fair first hour. Every build viable and every build countered. Prices:
+repeatable actions rise per use, cards are flat per rarity, implants are priced by value and never rise,
+uniques have costs. No hired guns.
+
+Raids: section 7.
+
+Process: designer feel is the gate; bots and critics never steer. Playtest feedback is triaged before it is
+acted on. No tutorial work. US English. Text 1.0, mouse and keyboard. Nothing deferred silently: every
+finding gets a slice or a DECISIONS entry.
+
+Shelved, do not build: the second ring (only possible continuation: phased bosses where a new ring flies in,
+low priority).
+
+## 10. Open items the port session carries (ask the designer; do not decide alone)
+
+1. Raid verdict on the V32+ presentation (pending). Until then the raid rules are provisional.
+2. Should losing a site to a retake bite harder?
+3. The economy check: can a campaign afford an OK reference deck by tier 3? Run it on the prototype (bot
+   campaign with the reference shopping lists) or in Godot after G2; report, do not tune without him.
+4. Known tuning gaps (data only, not port blockers): OK decks lose too much health late; FIRE weak against
+   seals; VIRUS and ENERGY weak at the boss; BLOCK boss fights long; the snipe line no better than guns;
+   bombard / shred best on 14 of 16 maps; he has never won Heat 100.
+5. `maskTypes` default for G3.
+6. The name map (prototype words to GDD words).
+7. The source-of-truth switch at G2.
+8. Every art pick in `ART_CANDIDATES.md`.
+
+## 11. Machine and process rules (repeat in every brief)
+
+- Read `CLAUDE.md`. One agent at a time. Godot runs: tests through `python tools/run_tests.py` (fast tier to
+  iterate), windowed only through `tools/run_windowed.py`, solvers only through `tools/run_solver.py`.
+- Never start python reading a script from stdin, and never tack a python filler onto a command; write a
+  `.py` or `.js` file and run it by path. Never pipe Godot output; log to a file and read the file.
+- All temp, logs and scratch on `D:/rc_tmp` (`TEMP` and `TMP` set there for commits and precommit).
+- Between gates: `bash tools/precommit.sh --base game-v2`. The full suite once at G2, G3 and G5, on a quiet
+  machine, never three times.
+- Never push without the designer. Merge finished slice branches into `port-campaign-b` promptly.
+- Art asks go through the mailbox files; read the art mailbox at the start of every turn.
