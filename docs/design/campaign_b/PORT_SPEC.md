@@ -112,6 +112,61 @@ Consequences, which are the acceptance test for "data driven":
 If the export is missing something a slice needs (S0 checks: a full-campaign golden, undo / reset rules, the
 session-log format, the bot), the fix is an addition to `export_proto.js`, never a hand-copied number.
 
+### 3.1 The export as delivered (commits c22fd517, 9803ca66; prototype build `v34-1`, b61512af)
+
+Checked by the coordinator: `node tools/proto_web/export/replay_golden.js` replays 83 files, 3,241 steps, 0
+mismatches. Counts: 741 levers, 174 cards, 52 implants, 14 uniques, 25 statuses, 12 builds, 29 wheels, 8
+strength rows, 8 protocols, 25 weapons, 11 mods, 11 devices, 6 emplacements, 32 talents, 18 traits, 10 units,
+8 doctrines, 7 chains, 16 layouts, 180 reference decks, 60 reference crews, 2,217 scenarios, 51 golden fights,
+32 golden raids (109 rounds). Extra files: `data/code_only.json`, `data/export_info.json`,
+`golden_sources/designer_logs.json`.
+
+**The prototype is NOT data driven where it matters most. This is the largest job in the port.**
+- All 174 card effects are hand-written functions (`TK.CARDS.<id>.fn`), with their numbers inside
+  expressions such as `c.up?4:3`. The export gives the card texts per tier (which carry the numbers), the cost
+  cut and the ++ rider as data, and the function SOURCE in `code_only.json` (630 functions in all).
+- The same is true of every status behavior, the 14 unique effects, segment types and protocols, the plan-step
+  runner, raid devices, chains, weapon star riders, traits, talents and the raid round resolver.
+- So section 1's "closed vocabulary of operations" does not exist yet. **Slice S1b designs it:** read the 630
+  functions, define the smallest set of operations (with typed parameters) that expresses them, and rewrite
+  every card, status, unique, device, rider, trait and talent as a list of operations with numbers in data.
+  A behavior that fits no shared operation gets its own named operation; it never becomes an id check in
+  rule code. S1b's output is reviewed against the card texts (every number in a text must come from a data
+  field) and proven by the golden runs in S3 / S4 / S6.
+- Until S1b is done, "tuning is data only" holds for levers, wheels, strength rows, prices, layouts and
+  reference sets, but not for card numbers. Say so at G1.
+
+**Gaps S0 must close in the export (extend `export_proto.js`; never hand-copy):**
+1. Tables the script could not reach inside the page closure, exported only as source text: `TURRET_SITES`,
+   `SYS`, `DOCTRINE_PUN`, `DOCTRINE_SYN`, `RB19` (so trait pair synergies, doctrine punish / synergy, `rb19`
+   and turret sites are null in the JSON). `genLayout` was not found at all. Add a small export hook to the
+   page (no behavior change).
+2. Golden coverage holes: unique `U_DEAD`; statuses THROTTLED, STUN, WALL, PWALL; the combined
+   SIGNATURE:CRUSH plan step; about 21 of 174 cards never played. Add hand-scripted fights.
+3. Raid goldens stop at the round result: `aftermath` (retake, take-back, HQ damage) is not recorded, and
+   chain ids are not in the digest. Add both.
+4. No full-campaign golden exists. Add at least 3 (seeded, bot-played, digest at every node and raid end).
+5. RNG: ten streams are documented, but it is not verified that no eleventh exists (shop rolls,
+   `doctrineWave`), and the draw order inside each function was not enumerated. Verify by instrumenting the
+   generator and logging stream and call site over a full campaign.
+6. `ENGINE_ORDER.md` has a "Not traced" list (node / site entry bookkeeping, shop move legality, recruit flow,
+   unique roll pick order, per-type `fire()` and protocol detail, `hit()` modifiers, raid shop rolls, merge
+   rules, `genPaths`). Trace each before the slice that implements it.
+7. 13 raid levers have no description; lever `group` is null where the description has no colon; status
+   `levers` lists are empty. Fill these so the generated config is readable.
+8. Golden files do not name their RNG streams and seeds; a lost fight's digest collapses to
+   `{screen, last}`. Add both.
+
+**RNG trap, already known:** the generator is a mulberry32 variant; the fight stream's state is
+`(seed * 2654435761) | 0`, a DOUBLE product then ToInt32, so the product loses low bits above 2^53. `ProtoRng`
+must reproduce that double arithmetic, not 64-bit integer math.
+
+**Health-loss sources in a fight** (for the S4 "no unavoidable damage" test): segments retaken at END TURN
+(only those owned at the start of resolution); BURN junk in hand at END TURN; the CRUSH / WAVE penalty when
+the locked segment is lost; TRACED doubling; direct protocol trace (dormant: 0 on every row in v34, capped);
+holding 0 segments; unique cards with a health cost. SHROUD absorbs any of them. BURN is the nearest thing to
+unavoidable (a draw and hand-space problem): flagged for the designer, open item 9.
+
 ## 4. Mapping: prototype concept to Godot home
 
 Names are a proposal; S0 fixes the name map with the designer (the GDD words win over prototype words).
@@ -212,11 +267,12 @@ Gates: **G1** data in, **G2** rule parity (headless), **G3** playable placeholde
 |---|---|---|---|
 | S0 | Inventory, name map, export gaps, doc skeletons | none | Dependency walk confirms section 2 lists; name map approved by the designer; export extended (campaign goldens, any gap); the GDD v3 outline and the new MILESTONES section are written; DECISIONS entry "Campaign B replaces Shifting Waves and the Infected Tide" with the designer rulings of 11-05 to 11-14 cited. |
 | S1 | Schemas, importer, config generation | S0 | All content imported; counts and hash equal the export; `validate_content` and the schema smoke test pass; the "tuning is data only" test (section 1) passes on the importer. **G1.** |
+| S1b | Operation vocabulary: every card, status, unique, device, rider, trait and talent rewritten from its prototype function into operations with numbers in data (section 3.1) | S1 | Vocabulary document approved by the coordinator; every number in a card text comes from a data field; no content id in rule code; hand-backs list any behavior that needed its own operation. Proven by goldens in S3, S4, S6. |
 | S2 | `ProtoRng`, number helpers | S0 | Bit-identical streams; rounding and sort helper tables pass. |
-| S3 | Fight core: state, card play, statuses, effects | S1, S2 | Every operation and status has a test; golden fights replay up to their first END TURN. |
+| S3 | Fight core: state, card play, statuses, effects | S1b, S2 | Every operation and status has a test; golden fights replay up to their first END TURN. |
 | S4 | Fight core: END TURN, plans, walls / seals, crush / wave, escalation, boss phases, forecast, fight end | S3 | All golden fights replay exactly; forecast equals real on 300 random turns; no turn limit; no unavoidable damage (a test lists every health-loss source and its answer, from the v34 hand-back). |
 | S5 | Street: generation, session, rewards, shop, prices, uniques, run health, operative loss | S4 | Seeded street replays match; price rules tested; unique roll 33 / 66 / 100 % by the rule in the data; fight types can be masked by a config flag (`maskTypes`, default as the designer rules at G3). |
-| S6 | Raid core: layouts, validator, resolver, roles, chains, emplacements, site slots | S1, S2 | All golden raids replay exactly; the validator accepts the 16 library layouts and rejects each rule's counter-example; a layout generated from real city streets passes or is rejected with a reason (section 7). |
+| S6 | Raid core: layouts, validator, resolver, roles, chains, emplacements, site slots | S1b, S2 | All golden raids replay exactly; the validator accepts the 16 library layouts and rejects each rule's counter-example; a layout generated from real city streets passes or is rejected with a reason (section 7). |
 | S7 | Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, classes, talents, win / lose, session log, save / load | S5, S6 | Full-campaign goldens replay exactly; save, load, replay equals no-save run; old saves refused cleanly. **G2: rule parity.** The designer decides the source-of-truth switch. |
 | S8 | Screens with placeholders: campaign map, street, fight, rewards / shop, raid (four steps), HQ, end | S7 | One flow test per screen; a full campaign playable by mouse; the raid screen passes the readability checklist (section 7). **G3: designer playtest in Godot.** His notes are triaged before anything else is built. |
 | S9 | Art integration per `ART_CANDIDATES.md`, in the order the designer picks | S8, designer picks | Art-pass session owns the look; build wires data and hooks; one comparison sheet per screen approved by the designer. **G4.** |
@@ -305,6 +361,9 @@ low priority).
 6. The name map (prototype words to GDD words).
 7. The source-of-truth switch at G2.
 8. Every art pick in `ART_CANDIDATES.md`.
+9. BURN junk: health lost for an unplayable card in hand at END TURN, answered only by junk-exhaust cards or a
+   small hand. Does it pass "no forced health loss"?
+10. After v34, VIRUS OK still wins 0 % at the boss (data; not a blocker).
 
 ## 11. Machine and process rules (repeat in every brief)
 
