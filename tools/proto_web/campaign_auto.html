@@ -253,6 +253,19 @@ body:has(#screen .amr) #deckView,body:has(#screen .amr) #deckView~*{order:21}
 .amr .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:78vh;overflow:auto;background:#0f161f;border-top:2px solid var(--us);border-radius:14px 14px 0 0;padding:12px 14px 18px;box-shadow:0 -8px 30px #000a}
 .amr .sheet h3{margin:0 0 6px;color:var(--us)}
 .amr .sheet .x{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px}
+.amr .pu{transition:transform .6s linear}.amr .pu.die{animation:pudie .5s ease-out forwards}.amr .pu.leak{animation:pudie .5s ease-in forwards}
+@keyframes pudie{to{opacity:0;transform-box:fill-box;scale:1.8}}
+.amr .dn{animation:dnf 1.05s ease-out forwards;paint-order:stroke;stroke:#05080c;stroke-width:3px}@keyframes dnf{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+.amr .shot{animation:shotf .5s ease-out forwards}@keyframes shotf{from{opacity:1}to{opacity:0}}
+.amr .ring,.amr .fl{animation:ringf .8s ease-out forwards}@keyframes ringf{from{opacity:1}to{opacity:0}}
+.amr .burst{animation:burstf .6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes burstf{from{opacity:1;scale:.6}to{opacity:0;scale:2.6}}
+.amr .co{animation:cof 1.7s ease-out forwards}@keyframes cof{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.amr .pu{transition:none}.amr .pu.die,.amr .pu.leak{animation:none;opacity:0}.amr .burst,.amr .shot{animation-duration:.01s}.amr .dn{animation:dnfade 1.2s linear forwards}@keyframes dnfade{from{opacity:1}to{opacity:0}}}
+.amr .pbc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.amr .pbh{font-size:13px}.amr .pbh b{font-family:var(--display);font-size:17px}.amr .pbh .g,.amr .rb .g{color:var(--good)}.amr .pbh .n,.amr .rb .n{color:var(--bad)}.amr .rb .s{color:var(--gold)}
+.amr .pbb{display:flex;flex-wrap:wrap;gap:6px}.amr .pbb button{min-height:44px;flex:1 1 auto}.amr .pbb button.on{border-color:var(--gold);color:var(--gold)}
+.amr .rt{font-family:var(--display);font-size:17px;color:var(--gold)}.amr .rb{font-size:13px;line-height:1.5}.amr .rb ul{margin:3px 0 0;padding-left:18px}
+.amr .chp{display:inline-block;border:1px solid;border-radius:10px;padding:1px 8px;font-size:12px;margin:1px 0}
 @media (max-width:760px){
   body{padding-left:8px;padding-right:8px}
   .amr .wrap{grid-template-columns:minmax(0,1fr)!important}
@@ -2322,7 +2335,7 @@ const interestOf=s=>s.lv.interestPer>0?Math.min(imaxOf(s),Math.floor(Math.max(0,
 function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv;const g=GR(s);
   s.moveNote=[];
   const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[],devs:[],dlog:[],sup:[],snipes:[],links:[],dug:[],paths:[],noWall:[],chains:{}};const CH=!s.noChain;
-  const chn=(nm,u,n)=>{const c=ev.chains[nm]=ev.chains[nm]||{n:0,units:[],kills:0};c.n+=(n===undefined?1:n);if(u&&!c.units.includes(u.id))c.units.push(u.id)};
+  const chn=(nm,u,n,cellAt)=>{const c=ev.chains[nm]=ev.chains[nm]||{n:0,units:[],kills:0};c.n+=(n===undefined?1:n);if(u&&!c.units.includes(u.id))c.units.push(u.id);tcalls.push({nm,cell:u?uc(u):(cellAt===undefined?null:cellAt),n:(n===undefined?1:n)})/* v31: recording only, for the round playback */};
   const ulane=u=>(u.lane||1)-1;const uc=u=>ucell(g,u);const ld=(x,y)=>remOf(g,x)-remOf(g,y)||x.id-y.id;const inR=(a,u)=>inShape(g,a.cell,uc(u),a.rng,a.shape);
   const DV=s.dev;const dh={};const dstat={};for(const d of DV)dstat[d.id]={id:d.id,k:d.k,cell:d.cell,hp0:d.hp,hp:d.hp,fx:[]};const dfx=(d,t)=>{if(dstat[d.id])dstat[d.id].fx.push(t)};
   const beacOn=a=>a.cell!=null&&DV.some(d=>d.k==="BEACON"&&d.hp>0&&g.cheb(d.cell,a.cell)<=lv.beaconReach);
@@ -2347,7 +2360,7 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   const clay=s.clay!==null?{cell:s.clay,used:0}:null;
   const live=()=>U.filter(u=>!u.dead&&u.on);
   const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&!UNITS[u.k].flank&&(!b||remOf(g,u)<remOf(g,b)||(remOf(g,u)===remOf(g,b)&&u.id<b.id)))b=u;return b?b.id:null};
-  let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.cell!=null&&!fired.some(f=>f.id===id&&f.cell===a.cell))fired.push({id,cell:a.cell})};
+  let pops=[],fired=[],tcalls=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.cell!=null&&!fired.some(f=>f.id===id&&f.cell===a.cell))fired.push({id,cell:a.cell})};
   const rampN={};
   const kill=(u,t,a,how)=>{u.dead=true;if(CH&&a&&a.snipe&&heldU(u)&&isFront(u)){const ln=ulane(u);rampN[ln]=(rampN[ln]||0)+1;const bh=live().filter(x=>ulane(x)===ln&&x.pos<=u.pos&&!UNITS[x.k].flank).sort((x,y)=>y.pos-x.pos||x.id-y.id);for(const x of bh.slice(0,lv.chStaggerN)){x.slow=Math.max(x.slow||0,lv.chStagger)}
       if(lv.chCarry&&u.hp<0&&bh.length&&!a.carrying){const v=bh[0];a.carrying=true;const dd=Math.max(0,-u.hp-(a.ap?0:Math.max(0,(UNITS[v.k].armor||0)-(v.shred||0))));if(dd>0)hit(a,v,dd,t,["PIN + SNIPE"],"carry");a.carrying=false}}
@@ -2372,7 +2385,7 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
   const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;if(a.devId)dh[a.devId]=(dh[a.devId]||0)+1;
     {const pct=(a.dugP||0)+(a.bandP||0);if(pct!==0&&a.opId!=null){const os=OS[a.opId];os.frac+=d*pct/100;const ex=Math.trunc(os.frac+(os.frac>=0?1e-9:-1e-9));os.frac-=ex;if(ex!==0){d+=ex;tags=tags||[];if(a.dugP&&ex>0)tags.push("DUG IN");if(a.bandP>0&&ex>0)tags.push("SHORT RANGE");if(a.bandP<0&&ex<0)tags.push("LONG RANGE")}}
     if(d<=0)return false}
-    u.hp-=d;u.hurt=true;if(CH&&a.shredder){u.exp=true;if(lv.chExposeSpread)for(const v of live())if(v!==u&&uc(v)===uc(u))v.exp=true}if(a.shred)u.shred=Math.min(UNITS[u.k].armor||0,(u.shred||0)+a.shred);const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
+    u.hp-=d;u.hurt=true;if(CH&&a.shredder){u.exp=true;if(lv.chExposeSpread)for(const v of live())if(v!==u&&uc(v)===uc(u))v.exp=true}if(a.shred)u.shred=Math.min(UNITS[u.k].armor||0,(u.shred||0)+a.shred);const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({cell:uc(u),d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0,from:a.cell==null?null:a.cell,id:u.id});
     if(tags)for(const g of tags){if(CHAIN_IDS.has(g)){chn(g,u);u.combo=true;(u.cn=u.cn||[]).includes(g)||u.cn.push(g)}if(g!=="COOL HAND")proc(a,g)}
     if(a.wiredHits&&u.hp>0&&!u.jam){u.jam=true;u.jamBy=a.label}
     if(a.exec&&u.hp>0&&u.hp<=2){u.hp=0;u.hits[a.label+" EXECUTIONER"]=1}
@@ -2385,7 +2398,7 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
       const set=[tg];if(kind==="mortar")for(const o of F)if(o!==tg&&g.cheb(o.spot,tg.spot)<=lv.linkReach)set.push(o);const pw=kind==="snipe"?lv.snipeSup:kind==="mortar"?lv.mortarSup:kind==="emp"?lv.empSup:lv.flankSup;
       for(const o of set){const sp=Math.max(0,pw-OS[o.id].armor);OS[o.id].sup+=sp;OS[o.id].pinned+=sp}
       ev.snipes.push({t,u:uName(u),at:set.map(o=>o.cs).join("+"),sup:set.map(o=>Math.max(0,pw-OS[o.id].armor)).join("/")})}};
-  for(let t=1;t<=lv.TICKS;t++){pops=[];fired=[];for(const u of U)if(u.enter===t)u.on=true;rangedPhase(t);
+  for(let t=1;t<=lv.TICKS;t++){pops=[];fired=[];tcalls=[];for(const u of U)if(u.enter===t)u.on=true;rangedPhase(t);
     // 1. every operative weapon and turret acts, in spot order
     for(const a of acts){const reps=1+(t===1?a.t1extra:0)+(a.hose?1:0);for(let rep=0;rep<reps;rep++){if(rep>0&&a.hose&&!(t===1&&rep<=a.t1extra))proc(a,"BULLET HOSE");
       if(a.jam){const os0=a.opId!=null?OS[a.opId]:null;if(os0&&os0.sup>0&&!a.unpin){os0.sup--;os0.lost++;continue}const c=live().filter(u=>inR(a,u)&&!u.jam&&(!lv.jamCap||u.jt<lv.jamCap)).sort((x,y)=>UNITS[y.k].spd-UNITS[x.k].spd||ld(x,y)).slice(0,a.jam);for(const u of c){u.jam=true;u.jamBy=a.label;if(a.jamDmg)hit(a,u,a.jamDmg,t,["STATIC"],"static")}continue}
@@ -2423,9 +2436,9 @@ function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv
         if(clay&&!clay.used&&nc===clay.cell&&!d.air){clay.used=t;const ca={label:"Claymore",cell:null,syn:[]};for(const v of live())if(uc(v)===nc&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
     for(const w of walls.values())if(w.press){if(lv.wallErode>0&&(w.held||0)>=lv.wallErodeFrom)w.press+=lv.wallErode;w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0&&!w.broke){w.broke=t;
       for(const b of w.blasts){for(const v of live().filter(u=>g.cheb(uc(u),w.cell)<=(b.blastR||(b.deep?2:1)))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
-    for(const w of walls.values()){if(w.mend&&w.hp>0&&w.hp<w.hp0){const ex=CH?lv.chMendPer*Math.min(lv.chMendCap,w.ht||0):0;w.hp=Math.min(w.hp0,w.hp+w.mend+ex);if(ex>0)chn("BLOCK + MEND",null,1)}w.ht=0}
+    for(const w of walls.values()){if(w.mend&&w.hp>0&&w.hp<w.hp0){const ex=CH?lv.chMendPer*Math.min(lv.chMendCap,w.ht||0):0;w.hp=Math.min(w.hp0,w.hp+w.mend+ex);if(ex>0)chn("BLOCK + MEND",null,1,w.cell)}w.ht=0}
     for(const u of U)if(u.jam&&u.dead)u.jam=false;
-    ev.frames.push({t,queued:U.filter(u=>!u.dead&&!u.on).length,units:U.filter(u=>!u.dead&&u.on).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos,lane:u.lane,cell:uc(u)})),walls:[...walls.values()].map(w=>({cell:w.cell,hp:w.hp})),pops,fired,kills:ev.kills.filter(x=>x.tick===t).length})}
+    ev.frames.push({t,queued:U.filter(u=>!u.dead&&!u.on).length,units:U.filter(u=>!u.dead&&u.on).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos,lane:u.lane,cell:uc(u)})),walls:[...walls.values()].map(w=>({cell:w.cell,hp:w.hp})),pops,fired,calls:tcalls,kills:ev.kills.filter(x=>x.tick===t).length})}
   // end of round: each path has its own front (the farthest any corp unit on it got); survivors regroup there. The scalar front is the worst path, scaled to L.
   const nlf=s.lf.slice();let far=s.front,lead=null;const scl=(p,i)=>Math.round(i*L/g.paths[p].n);
   for(const u of U)if(!u.breach&&!UNITS[u.k].flank&&(lv.FRONTDEAD||!u.dead)){const p=ulane(u);if(u.max>nlf[p])nlf[p]=u.max;const sc=scl(p,u.max);if(sc>far){far=sc;lead=u.id}}
@@ -2591,9 +2604,75 @@ function startRound(){if(UI.anim){finishAnim();return}const s=UI.s;if(s.result||
 function roundLog(ev,s){const cr=ev.cred.reduce((a,c)=>a+c.c,0);const pr=Object.entries(ev.procs).map(([k,v])=>`${k} ×${v}`).join(", ");
   let t=`Round ${ev.round}: front ${ev.from} → ${ev.to}, ${ev.kills.length} killed, core ${ev.coreFrom} → ${ev.coreTo}${ev.breaches.length?` (${ev.breaches.length} reached it)`:""}${cr?`, +${cr}c from kills`:""}.${pr?` Synergies: ${pr}.`:""}${Object.keys(ev.chains||{}).length?` Chains: ${chainsTx(ev,s.lv)}.`:""}${ev.lvUp.length?` Level up: ${ev.lvUp.map(x=>x.cs+" → "+x.lv).join(", ")}.`:""}${ev.benched.length?` Auto-move: ${ev.benched.join("; ")}.`:""}`;
   if(s.result)t+=` Result: ${resultTx(s.result)}.`;return t}
-function animate(s,pre,ev){UI.step=4;applyStep();if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}UI.s=s;UI.hover=null;UI.tool=null;UI.sel=null;UI.lastEv=ev;UI.anim={ev,i:0,pre};UI.anim.timer=setTimeout(stepAnim,380);render()}
-function stepAnim(){const a=UI.anim;if(!a)return;a.i++;if(a.i>=a.ev.frames.length){finishAnim();return}render();a.timer=setTimeout(stepAnim,380)}
+/* v31: the round playback. The resolver already records one frame per tick (units, walls, pops, fired, chain calls); this only draws them: units are SVG groups moved with CSS transforms (no layout), effects are short CSS animations. Controls: play / pause, step, 1x 2x 4x, skip. */
+const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+const CH_COL={"HELD + BOMBARD":"#ff9f43","BLOCK + MEND":"#7ee787","PIN + SNIPE":"#ff7eb6","SHRED + ANY":"#ffe066","REDIRECT + HELD":"#8fd3ff","SUPPORT + REACH":"#c792ea","ECON + COMBO":"#ffd166"};
+function chMul(nm,lv){return{"HELD + BOMBARD":"x"+lv.chHeldMul,"PIN + SNIPE":"+"+lv.chPin,"SHRED + ANY":"+"+lv.chExposePct+"%","SUPPORT + REACH":"+"+lv.chSupDmg,"ECON + COMBO":"+"+lv.chEconPay+"c","BLOCK + MEND":"mend","REDIRECT + HELD":"slow"}[nm]||""}
+function pbMs(){const a=UI.anim;return Math.round(800/((a&&a.speed)||1))}
+function animate(s,pre,ev){UI.step=4;applyStep();if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}UI.s=s;UI.hover=null;UI.tool=null;UI.sel=null;UI.lastEv=ev;UI.lastPre=pre;UI.anim={ev,i:0,pre,playing:true,speed:UI.speed||1,els:new Map(),wels:new Map(),hp0:{},calls:0};window.scrollTo({top:0});render();UI.anim.timer=setTimeout(stepAnim,pbMs()+250)}
+function stepAnim(){const a=UI.anim;if(!a)return;clearTimeout(a.timer);if(a.i>=a.ev.frames.length-1){a.timer=setTimeout(finishAnim,pbMs()+200);return}a.i++;pbTick(false);if(a.playing)a.timer=setTimeout(stepAnim,pbMs())}
 function finishAnim(){if(!UI.anim)return;clearTimeout(UI.anim.timer);UI.anim=null;fixSel();render()}
+const mkS=(tag,att,inner)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in att)e.setAttribute(k,att[k]);if(inner)e.innerHTML=inner;return e};
+function pbLater(el,ms){setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},ms)}
+/** draw (rebuild=true) or advance (false) the playback layer to the current frame */
+function pbTick(rebuild){const a=UI.anim;if(!a)return;const LU=$("pbu"),LW=$("pbw"),LF=$("pbf");if(!LU)return;const ev=a.ev,f=ev.frames[a.i];if(!f)return;const g=GG,ms=pbMs(),rm=RM(),lv=UI.s.lv;
+  const by=new Map();for(const u of f.units){const key=(u.lane||1)+"|"+u.pos;if(!by.has(key))by.set(key,[]);by.get(key).push(u)}
+  const live=new Set();
+  for(const [key,gr] of by){gr.sort((x,y)=>x.id-y.id);gr.forEach((u,k)=>{const p=(u.lane||1)-1;const col=Math.floor(k/3),lat=(k%3-1)*15;const [x0,y0]=uXY(p,u.pos);const [dx,dy]=pathDir(p,u.pos);const x=x0-dy*lat-dx*col*14,y=y0+dx*lat-dy*col*14;live.add(u.id);
+    a.hp0[u.id]=Math.max(a.hp0[u.id]||0,u.hp);let el=a.els.get(u.id);const pct=Math.max(2,Math.round(100*u.hp/(a.hp0[u.id]||1)));
+    if(!el){el=mkS("g",{class:"pu"});el.style.transform=`translate(${x}px,${y}px)`;el.innerHTML=unitShape(u.k,0,0,8,UNITS[u.k].col,false,null)+`<circle class="hpa" r="12" fill="none" stroke="#7ee787" stroke-width="2.5" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90)"/>`;LU.appendChild(el);a.els.set(u.id,el)}
+    else{el.style.transition=rm?"none":`transform ${Math.round(ms*0.85)}ms linear`;el.style.transform=`translate(${x}px,${y}px)`;const h=el.querySelector(".hpa");if(h){h.setAttribute("stroke-dasharray",pct+" 100");h.setAttribute("stroke",pct<35?"#ff5d6c":pct<70?"#ffb547":"#7ee787")}}})}
+  for(const [id,el] of [...a.els]){if(!live.has(id)){a.els.delete(id);const leak=ev.breaches.some(b=>b.id===id&&b.tick<=f.t);if(rebuild){el.remove();continue}el.classList.add(leak?"leak":"die");pbLater(el,600)}}
+  /* walls: hp text, a flash when it drops or is mended */
+  for(const w of f.walls){const [x,y]=cxy(w.cell);let el=a.wels.get(w.cell);
+    if(!el){el=mkS("g",{class:"pw"});el.innerHTML=`<rect x="${x-CW/2+6}" y="${y-6}" width="${CW-12}" height="12" rx="3" fill="#ff9f43" fill-opacity="${w.hp<=0?.25:.95}" stroke="#05080c"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#05080c">${w.hp}</text>`;el.dataset.hp=w.hp;LW.appendChild(el);a.wels.set(w.cell,el)}
+    else{const was=+el.dataset.hp;if(w.hp!==was){el.querySelector("text").textContent=w.hp;el.querySelector("rect").setAttribute("fill-opacity",w.hp<=0?.25:.95);if(!rebuild){const fx=mkS("rect",{x:x-CW/2+4,y:y-8,width:CW-8,height:16,rx:4,fill:"none",stroke:w.hp>was?"#7ee787":"#ff5d6c","stroke-width":3,class:"fl"});LF.appendChild(fx);pbLater(fx,900)}el.dataset.hp=w.hp}}}
+  if(rebuild){pbHud();return}
+  /* damage numbers, shots, splash */
+  const pn=new Map();for(const p of f.pops){const e=pn.get(p.cell)||{d:0,g:false};e.d+=p.d;e.g=e.g||p.g;pn.set(p.cell,e)}
+  let n=0;for(const [c,p] of pn){const [x,y]=cxy(c);const t=mkS("text",{x,y:y-CW/2+14,"text-anchor":"middle","font-size":p.d>=10?16:13,"font-weight":700,fill:p.g?"#ffe066":"#ff9f9f",class:"dn"});t.textContent="-"+p.d;LF.appendChild(t);pbLater(t,1100);if(++n>14)break}
+  const seen=new Set();let ln=0;for(const p of f.pops){if(p.from==null||p.from===p.cell)continue;const k=p.from+">"+p.cell;if(seen.has(k))continue;seen.add(k);if(++ln>24)break;const [x1,y1]=cxy(p.from),[x2,y2]=cxy(p.cell);const l=mkS("line",{x1,y1,x2,y2,stroke:p.g?"#ffe066":"#36d6c3","stroke-width":2.5,"stroke-linecap":"round",class:"shot"});LF.appendChild(l);pbLater(l,520)}
+  const fromN=new Map();for(const p of f.pops)if(p.from!=null)fromN.set(p.from,(fromN.get(p.from)||0)+1);
+  for(const [fr,c] of fromN)if(c>=3){const ps=f.pops.filter(p=>p.from===fr);const cx=ps.reduce((q,p)=>q+cxy(p.cell)[0],0)/ps.length,cy=ps.reduce((q,p)=>q+cxy(p.cell)[1],0)/ps.length;const r=mkS("circle",{cx,cy,r:CW*.8,fill:"#ff9f43","fill-opacity":.18,stroke:"#ff9f43","stroke-width":2.5,class:"ring"});LF.appendChild(r);pbLater(r,800)}
+  for(const k of ev.kills.filter(q=>q.tick===f.t)){const [x,y]=cxy(k.cell);const b=mkS("circle",{cx:x,cy:y,r:10,fill:"none",stroke:"#ff5d6c","stroke-width":3,class:"burst"});LF.appendChild(b);pbLater(b,650)}
+  /* chain callouts at the spot: name, multiplier, count */
+  const cg=new Map();for(const c of (f.calls||[])){const key=c.nm+"|"+c.cell;const e=cg.get(key)||{nm:c.nm,cell:c.cell,n:0};e.n+=c.n;cg.set(key,e)}
+  let ci=0;for(const c of cg.values()){a.calls+=c.n;const col=CH_COL[c.nm]||"#ffe066";const [x,y]=c.cell==null?cxy(g.hq):cxy(c.cell);const w=Math.max(70,(c.nm.length+5)*6.2);const yy=y-CW/2-4-ci*20;const tx=Math.max(w/2+2,Math.min(VWc()-w/2-2,x));
+    const o=mkS("g",{class:"co",transform:`translate(${tx} ${yy})`});o.innerHTML=`<rect x="${-w/2}" y="-10" width="${w}" height="19" rx="9" fill="#05080c" stroke="${col}" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" font-family="Oxanium,sans-serif">${esc(c.nm)} ${chMul(c.nm,lv)}${c.n>1?" ×"+c.n:""}</text>`;LF.appendChild(o);pbLater(o,1700);ci++}
+  /* a leak to the Safehouse flashes it and shows the cost */
+  for(const b of ev.breaches.filter(q=>q.tick===f.t)){const [x,y]=cxy(g.hq);const r=mkS("circle",{cx:x,cy:y,r:CW*.6,fill:"#ff5d6c","fill-opacity":.35,stroke:"#ff5d6c","stroke-width":4,class:"ring"});LF.appendChild(r);pbLater(r,900);const t=mkS("text",{x,y:y-CW/2-6,"text-anchor":"middle","font-size":18,"font-weight":700,fill:"#ff5d6c",class:"dn"});t.textContent="-"+b.dmg+" CORE";LF.appendChild(t);pbLater(t,1400)}
+  pbHud()}
+function VWc(){const m=$("map");const vb=m.viewBox.baseVal;return vb.width}
+function pbHud(){const a=UI.anim;const h=$("pbhud");if(!h||!a)return;const f=a.ev.frames[a.i];const k=a.ev.kills.filter(q=>q.tick<=f.t).length,lk=a.ev.breaches.filter(q=>q.tick<=f.t).length;h.innerHTML=`Tick <b>${a.i+1}</b>/${a.ev.frames.length} · killed <b class="g">${k}</b> · leaked <b class="${lk?"n":""}">${lk}</b>${f.queued?` · ${f.queued} still to enter`:""}`}
+function pbCtl(act,v){const a=UI.anim;if(act==="replay"){if(UI.lastEv)animate(UI.s,UI.lastPre,UI.lastEv);return}if(act==="next"){setStep(1);return}if(!a)return;
+  if(act==="play"){a.playing=!a.playing;clearTimeout(a.timer);if(a.playing)a.timer=setTimeout(stepAnim,60);watchHtml();return}
+  if(act==="step"){a.playing=false;clearTimeout(a.timer);if(a.i<a.ev.frames.length-1){a.i++;pbTick(false)}watchHtml();return}
+  if(act==="speed"){a.speed=+v;UI.speed=+v;watchHtml();return}
+  if(act==="skip"){finishAnim()}}
+/** the WATCH panel: controls while the round plays, the result card after it */
+function watchHtml(){const W=$("watch");if(!W)return;const a=UI.anim,ev=UI.lastEv,s=UI.s;
+  if(a){W.innerHTML=`<div class="pbc"><div class="pbh" id="a_pbhud"></div><div class="pbb"><button data-pb="play">${a.playing?"❚❚ Pause":"▶ Play"}</button><button data-pb="step" title="Advance one tick">Step ▶|</button>${[1,2,4].map(v=>`<button data-pb="speed" data-v="${v}" class="${a.speed===v?"on":""}">${v}x</button>`).join("")}<button data-pb="skip">Skip to result</button></div></div>`;pbHud();return}
+  if(!ev){W.innerHTML=`<div class="pbc d">Press START ROUND to watch the round play out on the map.</div>`;return}
+  W.innerHTML=resultCard(ev,s,UI.lastPre)}
+function resultCard(ev,s,pre){const lv=s.lv,g=GR(pre||s);const nU=ev.units.length,kn=ev.kills.length,lk=ev.breaches.length;
+  const grp=(arr,key)=>{const m={};for(const x of arr){const k=key(x);m[k]=(m[k]||0)+1}return Object.entries(m).map(([k,n])=>n+" "+k).join(", ")};
+  let h=`<div class="pbc res"><div class="rt">Round ${ev.round} result</div><div class="rb">Killed <b class="g">${kn}</b> of ${nU}. ${lk?`<b class="n">${lk} reached the Safehouse</b> (${esc(grp(ev.breaches,b=>UNITS[b.k].n+" down "+(g.paths[b.path-1]?g.paths[b.path-1].name:"a path")))}): core <b class="n">-${ev.coreFrom-ev.coreTo}</b>, ${ev.coreFrom} to ${ev.coreTo}.`:`<b class="g">Nothing reached the Safehouse.</b>`}</div>`;
+  const cr=ev.cred.reduce((q,c)=>q+c.c,0);if(cr)h+=`<div class="rb">Kill pay: <b class="s">+${cr}c</b> (${esc(ev.cred.map(c=>c.cs+" "+c.c).join(", "))}).</div>`;
+  const ch=Object.entries(ev.chains||{});h+=`<div class="rb">Chains: ${ch.length?ch.map(([nm,c])=>`<span class="chp" style="border-color:${CH_COL[nm]||"#ffe066"};color:${CH_COL[nm]||"#ffe066"}">${esc(nm)} ×${c.n}${c.kills?`, ${c.kills} kill${c.kills===1?"":"s"}`:""}</span>`).join(" "):'<span class="d">none fired</span>'}</div>`;
+  const top=[...ev.xp].sort((x,y)=>y.kills-x.kills||(x.cs<y.cs?-1:1))[0];if(top&&top.kills)h+=`<div class="rb">Most kills: <b>${esc(top.cs)}</b> (${top.kills}).${ev.lvUp.length?` Level up: ${esc(ev.lvUp.map(x=>x.cs+" to "+x.lv).join(", "))}.`:""}</div>`;
+  if(ev.contested&&ev.contested.length)h+=`<div class="rb n">Claimed site${ev.contested.length>1?"s":""} contested: ${esc(ev.contested.join(", "))}.</div>`;
+  const facts=helpFacts(ev,s,pre);if(facts.length)h+=`<div class="rb"><b>What the log shows</b><ul>${facts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  h+=`<div class="pbb"><button data-pb="replay">&#8635; Replay</button>${s.result?"":`<button class="end" data-pb="next">NEXT ROUND &#9654;</button>`}</div></div>`;return h}
+/** facts only: where units got through and what was (not) on that street; no shop hints */
+function helpFacts(ev,s,pre){const out=[];const st=pre||s,g=GR(st);
+  g.paths.forEach((pp,p)=>{const lkp=ev.breaches.filter(b=>b.path===p+1);const adv=ev.paths&&ev.paths[p]?ev.paths[p].front>(st.lf?st.lf[p]:0):false;if(!lkp.length&&!adv)return;
+    const kinds={};for(const b of lkp)kinds[UNITS[b.k].n]=(kinds[UNITS[b.k].n]||0)+1;const kt=Object.entries(kinds).map(([k,n])=>n+" "+k+(n>1?"s":"")).join(", ");
+    const road=(st.dev||[]).filter(d=>ROADDEV.has(d.k)&&pp.cells.includes(d.cell)),wl=ev.walls.filter(w=>pp.cells.includes(w.cell));
+    const cov=st.ops.filter(o=>o.spot!==null).map(o=>coverOf(g,o.spot,reachOf(st,o),reachShape(st,o)).byPath[p]).filter(n=>n>0).length;
+    const bits=[];if(!road.length&&!wl.length)bits.push("nothing was placed on the road to block or slow it");else{const broke=ev.frames.map(f=>f.walls.find(w=>pp.cells.includes(w.cell)&&w.hp<=0)).findIndex(Boolean);if(broke>=0)bits.push("a wall fell on tick "+(broke+1))}
+    bits.push(cov?cov+" operative"+(cov===1?"":"s")+" could reach it":"no operative could reach it");
+    out.push(`${pp.name}: ${lkp.length?kt+" got through":"the front advanced"}; ${bits.join("; ")}.`)});
+  return out}
 const wById=(s,id)=>s.wpns.find(w=>w.id===id);
 const wName=w=>WPN[w.k].n+stars(w.st);
 /* the state the forecast reads: the real one, or the hovered move applied to a clone */
@@ -2680,20 +2759,15 @@ function renderMap(P,fc){const A=UI.anim;const s=A?A.pre:P.st;const real=A?A.pre
     o+=`<g data-spot="${c}" style="cursor:pointer">${syn?`<circle cx="${x}" cy="${y-6}" r="21" fill="none" stroke="#ffe066" stroke-width="2" stroke-dasharray="4 2"/>`:""}<circle cx="${x}" cy="${y-6}" r="17" fill="#0f2b28" stroke="${selc?"#ffe066":"#36d6c3"}" stroke-width="${selc?3:2}"/><text x="${x}" y="${y-1.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#36d6c3" font-family="Oxanium,sans-serif">${esc(op.cs.slice(0,2).toUpperCase())}</text>`;
     const wt=ws.length?ws.map(w=>WPN[w.k].ab+(w.st>1?"★"+w.st:"")).join("+"):"no gun";o+=`<text x="${x}" y="${y+27}" text-anchor="middle" font-size="9" font-weight="700" fill="${syn?"#ffe066":"#9fb0c3"}" font-family="Oxanium,sans-serif">${esc(wt)} L${op.lv}</text>${(()=>{const dg=opCalc(s,op,fielded(s),T).dug;return dg?`<text x="${x+20}" y="${y-18}" font-size="10" font-weight="700" fill="#7ee787" font-family="Oxanium,sans-serif">DUG ${dg}</text>`:""})()}</g>`}
   /* ---- barricades (forecast or replay), kills, the forecast end of each front ---- */
-  const wl=A?(A.ev.frames[A.i]||{walls:[]}).walls.map(w=>({cell:w.cell,hp:w.hp,hp0:(A.ev.walls.find(x=>x.cell===w.cell)||{}).hp0})):fc?fc.walls:[];
+  const wl=A?[]:fc?fc.walls:[];
   for(const w of wl){const [x,y]=cxy(w.cell);const broke=w.hp<=0;o+=`<rect x="${x-CW/2+8}" y="${y-5}" width="${CW-16}" height="10" rx="2" fill="#ff9f43" fill-opacity="${broke?.25:.9}" stroke="#05080c" pointer-events="none"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="9" font-weight="700" fill="#05080c" pointer-events="none">${A?w.hp:w.hp0+(w.hp<w.hp0?"→"+w.hp:"")}</text>`}
   if(fc&&!A){g.paths.forEach((pp,p)=>{const a=real.lf[p],b=fc.paths[p].front;if(b>a){const [x,y]=cxy(pp.cells[b]);o+=`<circle cx="${x}" cy="${y}" r="15" fill="#ffe066" fill-opacity=".12" stroke="#ffe066" stroke-width="2" pointer-events="none"/><text x="${x}" y="${y-CW/2+22}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe066" stroke="#05080c" stroke-width="3" paint-order="stroke" font-family="Oxanium,sans-serif" pointer-events="none">REACH ${PATH_LET[p]}</text>`}});
     const kn={};for(const k of fc.kills)kn[k.cell]=(kn[k.cell]||0)+1;for(const [c,n] of Object.entries(kn)){const [x,y]=cxy(+c);o+=`<text x="${x+CW/2-8}" y="${y+4}" text-anchor="end" font-size="14" font-weight="700" fill="#ff5d6c" stroke="#05080c" stroke-width="3" paint-order="stroke" pointer-events="none">✕${n>1?n:""}</text>`}
     if(fc.breaches.length){const [x,y]=cxy(g.hq);o+=`<text x="${x}" y="${y+CW/2-6}" text-anchor="middle" font-size="13" font-weight="700" fill="#ff5d6c" stroke="#05080c" stroke-width="3" paint-order="stroke" pointer-events="none">−${fc.coreFrom-fc.coreTo}</text>`}}
-  if(A){const f2=A.ev.frames[A.i];if(f2){o+=drawUnits(f2.units.map(u=>({...u})));
-      const pn={};for(const p of f2.pops){pn[p.cell]=pn[p.cell]||{d:0,g:false};pn[p.cell].d+=p.d;pn[p.cell].g=pn[p.cell].g||p.g}
-      for(const [c,p] of Object.entries(pn)){const [x,y]=cxy(+c);o+=`<text x="${x}" y="${y-CW/2+20}" text-anchor="middle" font-size="${p.d>=10?15:12}" font-weight="700" fill="${p.g?"#ffe066":"#ff9f9f"}" font-family="Oxanium,sans-serif" stroke="#05080c" stroke-width="3" paint-order="stroke">−${p.d}</text>`}
-      const fs={};for(const f of f2.fired)(fs[f.cell]=fs[f.cell]||[]).push(f.id);for(const [c,ids] of Object.entries(fs)){const [x,y]=cxy(+c);o+=`<text x="${x}" y="${y+CW/2-3}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe066" font-family="Oxanium,sans-serif" stroke="#05080c" stroke-width="3" paint-order="stroke">${esc(ids.join(" · "))}!</text>`}}
-    for(const k of A.ev.kills)if(k.tick<=tk){const [x,y]=cxy(k.cell);o+=`<text x="${x+CW/2-8}" y="${y+4}" text-anchor="end" font-size="13" font-weight="700" fill="#ff5d6c" stroke="#05080c" stroke-width="3" paint-order="stroke">✕</text>`}
-    o+=`<text x="${VW/2}" y="${VH-8}" text-anchor="middle" font-size="14" fill="#ffe066" font-family="Oxanium,sans-serif">ROUND ${A.ev.round} · TICK ${A.i+1} / ${A.ev.frames.length} · KILLS ${A.ev.kills.filter(k=>k.tick<=tk).length} (Space skips)</text>`}
+  if(A){o+=`<g id="a_pbl"><g id="a_pbw"></g><g id="a_pbu"></g><g id="a_pbf"></g></g>`}
   else if(!real.result&&plan)o+=drawUnits(real.corp.map(u=>({...u})));
   else o+=drawUnits(real.corp.map(u=>({...u})));
-  $("map").innerHTML=o;
+  $("map").innerHTML=o;if(A){A.els=new Map();A.wels=new Map();pbTick(true)}
   /* the range line under the map: what is shaded and how much road it covers */
   let rt="";const hv=UI.hover;
   if(!A){if(sub&&sub.cell!==null){const cv=coverOf(g,sub.cell,sub.r,sub.shape);rt=`<b>${esc(sub.who)}</b> on ${cname(sub.cell,g.W)}: shades ${sub.shape?shapeTx(sub.shape,sub.r):sqTx(sub.r)+" around it (Chebyshev distance: a reach of "+sub.r+" covers every cell within "+sub.r+" columns and "+sub.r+" rows)"} · ${g.paths.map((pp,i)=>`<span style="color:${pp.col}">${cv.byPath[i]} road cell${cv.byPath[i]===1?"":"s"} on PATH ${PATH_LET[i]}</span>`).join(", ")}${cv.inter?`, <span class="gold">${cv.inter} crossing${cv.inter===1?"":"s"}</span>`:""}${cv.choke?`, ${cv.choke} chokepoint${cv.choke===1?"":"s"}`:""}.${sub.kind==="op"||sub.kind==="tur"?(sub.shape?" It hits any corp unit in that shape, on any path.":" It hits any corp unit in the square, on any path."):""}${sub.kind==="dev"&&sub.d&&ROADDEV.has(sub.d.k)?` ${DEV[sub.d.k].n} works on that road cell only${g.cells[sub.cell].paths.length>1?" and it is shared by both paths":""}.`:""}`}
@@ -2815,7 +2889,7 @@ function renderSide(P,fc,lite){const s=UI.s;const pendT=pending(s).length?`Block
      if(fc.links.length)ex.push(`<li class="s">LINKS: ${esc(fc.links.map(l=>`${l.a} ~ ${l.b} ${l.id}`).join("; "))}</li>`);const dg=fc.dug.filter(x=>x.steps>0);if(dg.length)ex.push(`<li class="g">DUG IN: ${esc(dg.map(x=>`${x.cs} ${x.steps}`).join(", "))}</li>`);if(ex.length)f+=`<ul>${ex.join("")}</ul>`}
     if(s.round>=s.lv.ROUNDS)f+=`<div class="s">Last round: hold it and you win.</div>`}
   else if(!fcExact()&&plan&&!r&&!UI.anim){f=P.label?`<div class="s">PREVIEW: ${esc(P.label)} (click to do it)</div>`:`<div class="d">Partial forecast: kills, where the front stops and the leaks are hidden (page toggle "Exact forecast" at the top shows them). You still see the waves, the doctrine, each operator's reach and numbers, and every device's rules. Press START ROUND to see what happens.</div>`}
-  $("fc").innerHTML=f;
+  $("fc").innerHTML=f;watchHtml();
   // hint
   let h="";const sel=UI.sel;if(r||UI.anim)h="";
   else if(pending(s).length)h=`${pending(s).map(o=>o.cs).join(", ")} levelled up: pick a talent first.`;
@@ -2929,6 +3003,7 @@ function onCard(e){const s=UI.s;if(UI.anim||s.result)return;const t=e.target;
   const ac=t.closest("#a_armory [data-wid]");if(ac){selW(+ac.dataset.wid);return}}
 function bind(){const m=$("map");
   $("stepbar").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)setStep(+b.dataset.step)});
+  $("watch").addEventListener("click",e=>{const b=e.target.closest("[data-pb]");if(b)pbCtl(b.dataset.pb,b.dataset.v)});
   /* the map is re-drawn on every hover, so the cell under the pointer is found from its position, never from the event target */
   const at=e=>{GG=GR(UI.s);const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.getScreenCTM().inverse());const cx=Math.floor((p.x-MX)/CW),cy=Math.floor((p.y-MY)/CW);return cx>=0&&cx<GG.W&&cy>=0&&cy<GG.H?cy*GG.W+cx:null};
   m.addEventListener("mousedown",e=>{if(e.button!==0)return;const c=at(e);if(c!==null){onCell(c);return}if(UI.sel||UI.tool){UI.sel=null;UI.tool=null;render()}});
@@ -2967,7 +3042,7 @@ function key(e,k){const s=UI.s;if(!s)return false;
 /* v31: the four steps. data-s on a panel = the steps it shows in; data-ph = the steps the map-side element shows in on a phone (under 760 px). */
 function stepInit(el){const A=el.querySelector(".amr");if(!A)return;UI.step=1;const S=(id,st,ph)=>{const e=A.querySelector("#a_"+id);if(!e)return;if(st)e.setAttribute("data-s",st);if(ph)e.setAttribute("data-ph",ph)};
   const side=A.querySelector(".side");const lf=A.querySelector(".left");
-  S("map",null,"1 3 4");S("waves","1");S("doctrine","1");S("intro","1");S("crewinv","2 3");S("crewRow","2");S("devRow","3");S("armRow","2");S("mbagRow","2");S("tools","2 3");S("shoppanel","2");S("fc","3");S("histBox","3 4");S("range",null,"3");
+  S("map",null,"1 3 4");S("waves","1");S("doctrine","1");S("intro","1");S("crewinv","2 3");S("crewRow","2");S("devRow","3");S("armRow","2");S("mbagRow","2");S("tools","2 3");S("shoppanel","2");S("fc","3");S("histBox","3");S("range",null,"3");
   /* on a wide screen the INCOMING panel lives in the side column with the other step panels */
   for(const id of ["intro","doctrine","waves"]){const e=A.querySelector("#a_"+id);if(e&&side)side.prepend(e)}
   const sy=A.querySelector("#a_syn");if(sy&&sy.parentElement){sy.parentElement.setAttribute("data-s","2");sy.parentElement.open=false;if(side)side.append(sy.parentElement)}
@@ -2978,7 +3053,7 @@ function applyStep(){const A=document.querySelector(".amr");if(!A)return;A.datas
 function setStep(n){UI.step=n;applyStep();if(n!==4&&!UI.anim)render();window.scrollTo({top:0})}
 function mount(el,s,hooks){if(UI.anim){clearTimeout(UI.anim.timer);UI.anim=null}H=hooks;UI.s=s;UI.sel=null;UI.tool=null;UI.hover=null;UI.lastEv=null;el.innerHTML=SKEL();stepInit(el);bind();render()}
 function show(s){UI.s=s;fixSel();if(!UI.anim)render()}
-function setHover(h){const k=JSON.stringify(h),k0=JSON.stringify(UI.hover);if(k!==k0){UI.hover=h;render(true)}}
+function setHover(h){if(UI.anim)return;const k=JSON.stringify(h),k0=JSON.stringify(UI.hover);if(k!==k0){UI.hover=h;render(true)}}
 /* the raid screen (ids prefixed a_ so they never meet the campaign's own; CSS scoped under .amr) */
 function SKEL(){const lv=UI.s.lv;return`<div class="amr">
 <div class="amrhead"><h2>Raid: ${esc(H.title())}</h2><div class="steps" id="a_steps"><span hidden>0</span><span>1 DRAFT</span><span>2 PAIR + SET UP</span><span>3 ROUND</span></div><div class="stepbar" id="a_stepbar"><button data-step="1"><b>1</b>INCOMING</button><button data-step="2"><b>2</b>CREW + SHOP</button><button data-step="3"><b>3</b>PLACE</button><button data-step="4"><b>4</b>WATCH</button></div><div class="stats"><span>Raid <b id="a_raid"></b></span><span>Round <b id="a_rnd"></b></span><span>Core <b id="a_core"></b></span><span>Credits <b id="a_cred"></b></span><span>Fronts <b id="a_front"></b></span><span>Corp <b id="a_doc"></b></span></div></div>
@@ -4330,7 +4405,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
 const BUILD_ID="v31-1 (2026-11-13)";
-if(innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
+if(typeof innerWidth!=="undefined"&&innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
   const cfg={autosave:true,log:true,fcCtx:true};
@@ -4869,7 +4944,7 @@ Object.assign(CMP,{log:()=>DEV.logArr(),logText:()=>DEV.logText(),note:t=>DEV.lo
   if(typeof document==="undefined")return;
   const $=id=>document.getElementById(id);const esc=TK.esc;
   const U={on:true,confirm:null,txt:"",saves:[],dbSaves:null,dbMsg:"",scnMsg:""};
-  try{const v=localStorage.getItem("rc_cma_devtools");if(v==="0")U.on=false;else if(v===null&&innerWidth<600)U.on=false}catch(e){if(innerWidth<600)U.on=false}/* v31: collapsed by default on a phone, one button opens it */
+  try{const v=localStorage.getItem("rc_cma_devtools");if(v==="0")U.on=false;else if(v===null&&typeof innerWidth!=="undefined"&&innerWidth<600)U.on=false}catch(e){if(typeof innerWidth!=="undefined"&&innerWidth<600)U.on=false}/* v31: collapsed by default on a phone, one button opens it */
   const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
   const CSS=`#devHost{margin:6px 0}#devHost .devbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}#devHost .devbar .tag{font-size:11px;color:var(--dim)}
 #devHost details.dp{margin:4px 0}#devHost details.dp>summary{cursor:pointer;color:var(--dim)}#devHost .dpb{padding:6px 0}
