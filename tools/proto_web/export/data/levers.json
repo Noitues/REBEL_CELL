@@ -709,6 +709,13 @@
    "description": "Prices (v26): price of an implant that has no entry in the implant price table"
   },
   {
+   "id": "purgeBossPct",
+   "domain": "campaign",
+   "default": 0,
+   "group": null,
+   "description": null
+  },
+  {
    "id": "purgePct",
    "domain": "campaign",
    "default": 250,
@@ -2424,6 +2431,48 @@
    "description": "Implant offer weight, uncommon (tier 3)"
   },
   {
+   "id": "junkDead",
+   "domain": "netrun",
+   "default": 2,
+   "group": "DEAD CODE",
+   "description": "DEAD CODE: cards a DUMP DEAD CODE plan step shuffles into your draw pile (junk that does nothing and cycles)"
+  },
+  {
+   "id": "junkHand",
+   "domain": "netrun",
+   "default": 1,
+   "group": "HANDSHAKE",
+   "description": "HANDSHAKE: cards a DUMP HANDSHAKE plan step shuffles into your draw pile"
+  },
+  {
+   "id": "junkLeak",
+   "domain": "netrun",
+   "default": 1,
+   "group": "LEAK",
+   "description": "LEAK: cards a DUMP LEAK plan step shuffles into your draw pile"
+  },
+  {
+   "id": "junkToll",
+   "domain": "netrun",
+   "default": 1,
+   "group": "TOLL",
+   "description": "TOLL: cards a DUMP TOLL plan step shuffles into your draw pile"
+  },
+  {
+   "id": "leakDmg",
+   "domain": "netrun",
+   "default": 1,
+   "group": "LEAK",
+   "description": "LEAK: integrity your weakest segment loses at END TURN for each LEAK in your hand"
+  },
+  {
+   "id": "leakFloor",
+   "domain": "netrun",
+   "default": 1,
+   "group": "LEAK",
+   "description": "LEAK: the integrity a LEAK never takes a segment below (it cannot lose you a segment or health)"
+  },
+  {
    "id": "lockDelay",
    "domain": "netrun",
    "default": 2,
@@ -2709,6 +2758,41 @@
    "default": 3,
    "group": null,
    "description": "Boss PURGE integrity"
+  },
+  {
+   "id": "purgeAN",
+   "domain": "netrun",
+   "default": 2,
+   "group": "AUTOCLAVE A (steady scrub)",
+   "description": "AUTOCLAVE A (steady scrub): virus stacks the plan removes from every corp segment each END TURN, after the virus ticks"
+  },
+  {
+   "id": "purgeBEvery",
+   "domain": "netrun",
+   "default": 2,
+   "group": "AUTOCLAVE B (timed purge)",
+   "description": "AUTOCLAVE B (timed purge): the plan clears ALL virus on every corp segment on every Nth END TURN (turn number divisible by N), after the ticks; the strip shows it ahead"
+  },
+  {
+   "id": "purgeBossVar",
+   "domain": "netrun",
+   "default": 1,
+   "group": null,
+   "description": "AUTOCLAVE in the campaign boss roll (only when CL.purgeBossPct > 0): 1 = A, 2 = B, 3 = C"
+  },
+  {
+   "id": "purgeCFw",
+   "domain": "netrun",
+   "default": 3,
+   "group": "AUTOCLAVE C (scrubbers)",
+   "description": "AUTOCLAVE C (scrubbers): FIREWALL segments in the boss layout (the default layout has 1; extra ones replace a TURRET, then a NODE, alternately); each clears the virus on its two corp neighbors at every END TURN after the ticks"
+  },
+  {
+   "id": "purgeCShield",
+   "domain": "netrun",
+   "default": 0,
+   "group": "AUTOCLAVE C",
+   "description": "AUTOCLAVE C: 1 = the scrubbers keep the FIREWALL shield (neighbors take 1 less per hit), 0 = no shield on this boss (so the cleanse is not a defense bonus too)"
   },
   {
    "id": "pyreAt",
@@ -3129,6 +3213,13 @@
    "default": 1,
    "group": "HACKER",
    "description": "HACKER: MARK cards (TAG, EXECUTE, DETONATE) cost this much less"
+  },
+  {
+   "id": "tollMax",
+   "domain": "netrun",
+   "default": 1,
+   "group": "TOLL",
+   "description": "TOLL: the most extra cost TOLL cards in your hand add to each of your other cards (stacking cap)"
   },
   {
    "id": "traceFight",

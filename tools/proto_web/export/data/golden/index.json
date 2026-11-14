@@ -248,7 +248,7 @@
    "kind": "fight",
    "id": "syn:tracer:5",
    "moves": 23,
-   "tags": 25
+   "tags": 26
   },
   {
    "file": "fights/35_syn_vault_5.json",
@@ -282,8 +282,8 @@
    "file": "fights/39_ref_draw_strong_boss.json",
    "kind": "fight",
    "id": "ref-draw-strong-boss",
-   "moves": 39,
-   "tags": 39
+   "moves": 25,
+   "tags": 36
   },
   {
    "file": "fights/40_ref_delay_weak_t3b.json",

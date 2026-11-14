@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2217,
+ "count": 2328,
  "scenarios": [
   {
    "id": "boss-block",
@@ -33,6 +33,219 @@
    "group": "boss",
    "desc": "The BLOCK SERVER with the designer's final deck and implants, 3 hacks, Heat 50.",
    "spec": {
+    "cls": "SAPPER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "CONVERGENCE+",
+     "FEEDBACK LOOP+",
+     "FIRESTORM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "FUSION CORE+",
+     "FUSION CORE+",
+     "INCUBATE+",
+     "NECROSIS+",
+     "NUDGE+",
+     "OUTBREAK+",
+     "OUTBREAK+",
+     "OVERFLOW+",
+     "PANDEMIC+",
+     "PATCH+",
+     "PAYLOAD+",
+     "RECURSION+",
+     "ROOTKIT+",
+     "SIGHTLINE+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+",
+     "WORM+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "GHOSTPTR",
+     "HOTSTREAK",
+     "SHAPED",
+     "PLAGUE",
+     "NEURAL",
+     "SLEEPER",
+     "FAILSAFE",
+     "BACKDOOR",
+     "REGULATOR",
+     "DEMOLITIONS",
+     "ZERODAY",
+     "CHAINRX",
+     "PARALLAX",
+     "TRACKER",
+     "POWERCELL",
+     "BLASTDOORS",
+     "VIRALLOAD",
+     "CAPACITOR",
+     "ROOTACCESS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 502
+   }
+  },
+  {
+   "id": "boss-purge-a-designer-deck",
+   "name": "Boss AUTOCLAVE A: the designer deck",
+   "kind": "boss",
+   "group": "boss",
+   "desc": "The BLOCK SERVER's virus-cleansing variant A (AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.) with the designer's final deck and implants, 3 hacks, Heat 50.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "CONVERGENCE+",
+     "FEEDBACK LOOP+",
+     "FIRESTORM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "FUSION CORE+",
+     "FUSION CORE+",
+     "INCUBATE+",
+     "NECROSIS+",
+     "NUDGE+",
+     "OUTBREAK+",
+     "OUTBREAK+",
+     "OVERFLOW+",
+     "PANDEMIC+",
+     "PATCH+",
+     "PAYLOAD+",
+     "RECURSION+",
+     "ROOTKIT+",
+     "SIGHTLINE+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+",
+     "WORM+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "GHOSTPTR",
+     "HOTSTREAK",
+     "SHAPED",
+     "PLAGUE",
+     "NEURAL",
+     "SLEEPER",
+     "FAILSAFE",
+     "BACKDOOR",
+     "REGULATOR",
+     "DEMOLITIONS",
+     "ZERODAY",
+     "CHAINRX",
+     "PARALLAX",
+     "TRACKER",
+     "POWERCELL",
+     "BLASTDOORS",
+     "VIRALLOAD",
+     "CAPACITOR",
+     "ROOTACCESS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 502
+   }
+  },
+  {
+   "id": "boss-purge-b-designer-deck",
+   "name": "Boss AUTOCLAVE B: the designer deck",
+   "kind": "boss",
+   "group": "boss",
+   "desc": "The BLOCK SERVER's virus-cleansing variant B (AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.) with the designer's final deck and implants, 3 hacks, Heat 50.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "CONVERGENCE+",
+     "FEEDBACK LOOP+",
+     "FIRESTORM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "FUSION CORE+",
+     "FUSION CORE+",
+     "INCUBATE+",
+     "NECROSIS+",
+     "NUDGE+",
+     "OUTBREAK+",
+     "OUTBREAK+",
+     "OVERFLOW+",
+     "PANDEMIC+",
+     "PATCH+",
+     "PAYLOAD+",
+     "RECURSION+",
+     "ROOTKIT+",
+     "SIGHTLINE+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "SKIM+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+",
+     "WORM+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "GHOSTPTR",
+     "HOTSTREAK",
+     "SHAPED",
+     "PLAGUE",
+     "NEURAL",
+     "SLEEPER",
+     "FAILSAFE",
+     "BACKDOOR",
+     "REGULATOR",
+     "DEMOLITIONS",
+     "ZERODAY",
+     "CHAINRX",
+     "PARALLAX",
+     "TRACKER",
+     "POWERCELL",
+     "BLASTDOORS",
+     "VIRALLOAD",
+     "CAPACITOR",
+     "ROOTACCESS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 502
+   }
+  },
+  {
+   "id": "boss-purge-c-designer-deck",
+   "name": "Boss AUTOCLAVE C: the designer deck",
+   "kind": "boss",
+   "group": "boss",
+   "desc": "The BLOCK SERVER's virus-cleansing variant C (AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.) with the designer's final deck and implants, 3 hacks, Heat 50.",
+   "spec": {
+    "bossVar": "c",
     "cls": "SAPPER",
     "deck": [
      "BLACKOUT+",
@@ -2777,6 +2990,141 @@
    }
   },
   {
+   "id": "ref-block-ok-bosspurge-a",
+   "name": "Reference: BLOCK OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-ok-bosspurge-b",
+   "name": "Reference: BLOCK OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-ok-bosspurge-c",
+   "name": "Reference: BLOCK OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-block-ok-t1",
    "name": "Reference: BLOCK OK deck, T1",
    "kind": "fight",
@@ -5018,6 +5366,150 @@
    }
   },
   {
+   "id": "ref-block-strong-bosspurge-a",
+   "name": "Reference: BLOCK STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-strong-bosspurge-b",
+   "name": "Reference: BLOCK STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-strong-bosspurge-c",
+   "name": "Reference: BLOCK STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-block-strong-t1",
    "name": "Reference: BLOCK STRONG deck, T1",
    "kind": "fight",
@@ -7182,6 +7674,108 @@
      "SURGE"
     ],
     "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "FAILSAFE",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-weak-bosspurge-a",
+   "name": "Reference: BLOCK WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "FORTIFY",
+     "FORTIFY+",
+     "GUARD",
+     "NUDGE",
+     "SANDBAG",
+     "SPILLWAY",
+     "SURGE"
+    ],
+    "implants": [
+     "HEATSINK",
+     "FAILSAFE",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-weak-bosspurge-b",
+   "name": "Reference: BLOCK WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "FORTIFY",
+     "FORTIFY+",
+     "GUARD",
+     "NUDGE",
+     "SANDBAG",
+     "SPILLWAY",
+     "SURGE"
+    ],
+    "implants": [
+     "HEATSINK",
+     "FAILSAFE",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-block-weak-bosspurge-c",
+   "name": "Reference: BLOCK WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "BLOCK (FIXER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "FORTIFY",
+     "FORTIFY+",
+     "GUARD",
+     "NUDGE",
+     "SANDBAG",
+     "SPILLWAY",
+     "SURGE"
+    ],
     "implants": [
      "HEATSINK",
      "FAILSAFE",
@@ -9090,6 +9684,138 @@
      "WARPATH"
     ],
     "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-ok-bosspurge-a",
+   "name": "Reference: CHAIN OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-ok-bosspurge-b",
+   "name": "Reference: CHAIN OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-ok-bosspurge-c",
+   "name": "Reference: CHAIN OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
     "implants": [
      "CHAINRX",
      "HOTSTREAK",
@@ -11312,6 +12038,147 @@
    }
   },
   {
+   "id": "ref-chain-strong-bosspurge-a",
+   "name": "Reference: CHAIN STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-strong-bosspurge-b",
+   "name": "Reference: CHAIN STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-strong-bosspurge-c",
+   "name": "Reference: CHAIN STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-chain-strong-t1",
    "name": "Reference: CHAIN STRONG deck, T1",
    "kind": "fight",
@@ -13432,6 +14299,108 @@
      "RICOCHET+"
     ],
     "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-weak-bosspurge-a",
+   "name": "Reference: CHAIN WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "DOMINO+",
+     "FOLLOW-UP",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "RICOCHET+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-weak-bosspurge-b",
+   "name": "Reference: CHAIN WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "DOMINO+",
+     "FOLLOW-UP",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "RICOCHET+"
+    ],
+    "implants": [
+     "CHAINRX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-chain-weak-bosspurge-c",
+   "name": "Reference: CHAIN WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "CHAIN (GUNNER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "DOMINO+",
+     "FOLLOW-UP",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "RICOCHET+"
+    ],
     "implants": [
      "CHAINRX",
      "HEATSINK",
@@ -15329,6 +16298,135 @@
      "VIRUS"
     ],
     "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-ok-bosspurge-a",
+   "name": "Reference: DELAY OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-ok-bosspurge-b",
+   "name": "Reference: DELAY OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-ok-bosspurge-c",
+   "name": "Reference: DELAY OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
     "implants": [
      "DEMOLITIONS",
      "FUSEWIRE",
@@ -17529,6 +18627,144 @@
    }
   },
   {
+   "id": "ref-delay-strong-bosspurge-a",
+   "name": "Reference: DELAY STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-strong-bosspurge-b",
+   "name": "Reference: DELAY STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-strong-bosspurge-c",
+   "name": "Reference: DELAY STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-delay-strong-t1",
    "name": "Reference: DELAY STRONG deck, T1",
    "kind": "fight",
@@ -19605,6 +20841,108 @@
      "WORM"
     ],
     "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-weak-bosspurge-a",
+   "name": "Reference: DELAY WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "TIME BOMB+",
+     "TIME LOCK+",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-weak-bosspurge-b",
+   "name": "Reference: DELAY WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "TIME BOMB+",
+     "TIME LOCK+",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "DEMOLITIONS",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-delay-weak-bosspurge-c",
+   "name": "Reference: DELAY WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DELAY (SAPPER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "TIME BOMB+",
+     "TIME LOCK+",
+     "VIRUS",
+     "WORM"
+    ],
     "implants": [
      "DEMOLITIONS",
      "HEATSINK",
@@ -23878,6 +25216,135 @@
    }
   },
   {
+   "id": "ref-disable-ok-bosspurge-a",
+   "name": "Reference: DISABLE OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-ok-bosspurge-b",
+   "name": "Reference: DISABLE OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-ok-bosspurge-c",
+   "name": "Reference: DISABLE OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-disable-ok-t1",
    "name": "Reference: DISABLE OK deck, T1",
    "kind": "fight",
@@ -26053,6 +27520,141 @@
    }
   },
   {
+   "id": "ref-disable-strong-bosspurge-a",
+   "name": "Reference: DISABLE STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-strong-bosspurge-b",
+   "name": "Reference: DISABLE STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-strong-bosspurge-c",
+   "name": "Reference: DISABLE STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-disable-strong-t1",
    "name": "Reference: DISABLE STRONG deck, T1",
    "kind": "fight",
@@ -28096,6 +29698,108 @@
    }
   },
   {
+   "id": "ref-disable-weak-bosspurge-a",
+   "name": "Reference: DISABLE WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM+",
+     "NUDGE",
+     "SCRAMBLE",
+     "SIGNAL LOSS",
+     "SOFT SPOT+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "HEATSINK",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-weak-bosspurge-b",
+   "name": "Reference: DISABLE WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM+",
+     "NUDGE",
+     "SCRAMBLE",
+     "SIGNAL LOSS",
+     "SOFT SPOT+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "HEATSINK",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-disable-weak-bosspurge-c",
+   "name": "Reference: DISABLE WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DISABLE (HACKER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM+",
+     "NUDGE",
+     "SCRAMBLE",
+     "SIGNAL LOSS",
+     "SOFT SPOT+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "FAILSAFE",
+     "HEATSINK",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-disable-weak-t1",
    "name": "Reference: DISABLE WEAK deck, T1",
    "kind": "fight",
@@ -29985,6 +31689,132 @@
    }
   },
   {
+   "id": "ref-draw-ok-bosspurge-a",
+   "name": "Reference: DRAW OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-ok-bosspurge-b",
+   "name": "Reference: DRAW OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-ok-bosspurge-c",
+   "name": "Reference: DRAW OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-draw-ok-t1",
    "name": "Reference: DRAW OK deck, T1",
    "kind": "fight",
@@ -31678,10 +33508,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -31721,10 +33551,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -31764,54 +33594,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
-    ],
-    "kind": "boss",
-    "level": 3,
-    "seed": 900
-   }
-  },
-  {
-   "id": "ref-draw-strong-boss",
-   "name": "Reference: DRAW STRONG deck, BOSS",
-   "kind": "boss",
-   "group": "ref",
-   "desc": "DRAW (HACKER) STRONG reference deck of 16 cards and 10 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: win easily. Use the Wheel selector on the fight screen to swap the archetype.",
-   "spec": {
-    "cls": "HACKER",
-    "deck": [
-     "ARCHIVE++",
-     "BOOTSTRAP++",
-     "BREACH+",
-     "BREACH+",
-     "BROADCAST++",
-     "DATA SPIKE++",
-     "HOT BOOT+",
-     "MIND MELD+",
-     "OVERFLOW++",
-     "OVERLOAD+",
-     "PROBE+",
-     "PROBE++",
-     "RECURSION++",
-     "SHRAPNEL+",
-     "SKIM+",
-     "SKIM++"
-    ],
-    "heat": 10,
-    "implants": [
-     "NEURAL",
-     "PRIMED",
-     "BUFFERED",
-     "HEATSINK",
-     "FAILSAFE",
-     "ANTIBODY",
-     "PLATED",
-     "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -31852,10 +33638,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -31896,10 +33682,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -31940,10 +33726,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -31984,10 +33770,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -32028,10 +33814,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -32072,10 +33858,10 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -32116,10 +33902,186 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
      "ZERODAY",
-     "CAPACITOR",
-     "BLASTDOORS"
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-strong-boss",
+   "name": "Reference: DRAW STRONG deck, BOSS",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck of 16 cards and 10 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: win easily. Use the Wheel selector on the fight screen to swap the archetype.",
+   "spec": {
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-strong-bosspurge-a",
+   "name": "Reference: DRAW STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-strong-bosspurge-b",
+   "name": "Reference: DRAW STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-strong-bosspurge-c",
+   "name": "Reference: DRAW STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
     ],
     "kind": "boss",
     "level": 3,
@@ -32862,8 +34824,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -32903,8 +34865,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -32944,8 +34906,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -32985,8 +34947,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33026,8 +34988,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33067,8 +35029,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33108,8 +35070,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33149,8 +35111,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33190,8 +35152,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33231,8 +35193,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33272,8 +35234,8 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
-     "PLATED",
-     "ZERODAY"
+     "FILTER",
+     "PLATED"
     ],
     "kind": "fight",
     "level": 3,
@@ -33314,9 +35276,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33357,9 +35319,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33400,9 +35362,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33443,9 +35405,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33486,9 +35448,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33529,9 +35491,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33572,9 +35534,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33615,9 +35577,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33658,9 +35620,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33701,9 +35663,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -33744,9 +35706,9 @@
      "HEATSINK",
      "FAILSAFE",
      "ANTIBODY",
+     "FILTER",
      "PLATED",
-     "ZERODAY",
-     "CAPACITOR"
+     "ZERODAY"
     ],
     "kind": "fight",
     "level": 3,
@@ -34115,6 +36077,108 @@
      "TAG"
     ],
     "heat": 10,
+    "implants": [
+     "NEURAL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-weak-bosspurge-a",
+   "name": "Reference: DRAW WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM",
+     "NUDGE",
+     "RECURSION+",
+     "SKIM",
+     "SKIM+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "NEURAL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-weak-bosspurge-b",
+   "name": "Reference: DRAW WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM",
+     "NUDGE",
+     "RECURSION+",
+     "SKIM",
+     "SKIM+",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "NEURAL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-draw-weak-bosspurge-c",
+   "name": "Reference: DRAW WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "DRAW (HACKER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE",
+     "FORTIFY",
+     "FORTIFY",
+     "JAM",
+     "NUDGE",
+     "RECURSION+",
+     "SKIM",
+     "SKIM+",
+     "SPLICE",
+     "TAG"
+    ],
     "implants": [
      "NEURAL",
      "HEATSINK",
@@ -36012,6 +38076,135 @@
      "SURGE+"
     ],
     "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-ok-bosspurge-a",
+   "name": "Reference: ENERGY OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-ok-bosspurge-b",
+   "name": "Reference: ENERGY OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-ok-bosspurge-c",
+   "name": "Reference: ENERGY OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
     "implants": [
      "CAPACITOR",
      "ZERODAY",
@@ -38212,6 +40405,144 @@
    }
   },
   {
+   "id": "ref-energy-strong-bosspurge-a",
+   "name": "Reference: ENERGY STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-strong-bosspurge-b",
+   "name": "Reference: ENERGY STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-strong-bosspurge-c",
+   "name": "Reference: ENERGY STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-energy-strong-t1",
    "name": "Reference: ENERGY STRONG deck, T1",
    "kind": "fight",
@@ -40288,6 +42619,108 @@
      "SURGE+"
     ],
     "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-weak-bosspurge-a",
+   "name": "Reference: ENERGY WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "FLYWHEEL",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SIPHON",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-weak-bosspurge-b",
+   "name": "Reference: ENERGY WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "FLYWHEEL",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SIPHON",
+     "SURGE+"
+    ],
+    "implants": [
+     "CAPACITOR",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-energy-weak-bosspurge-c",
+   "name": "Reference: ENERGY WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "ENERGY (FIXER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "FLYWHEEL",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SIPHON",
+     "SURGE+"
+    ],
     "implants": [
      "CAPACITOR",
      "HEATSINK",
@@ -42185,6 +44618,135 @@
      "SUPPRESSION++"
     ],
     "heat": 10,
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-bosspurge-a",
+   "name": "Reference: FIRE OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-bosspurge-b",
+   "name": "Reference: FIRE OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-bosspurge-c",
+   "name": "Reference: FIRE OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
     "implants": [
      "AUTOLOADER",
      "GHOSTPTR",
@@ -44363,6 +46925,141 @@
    }
   },
   {
+   "id": "ref-fire-strong-bosspurge-a",
+   "name": "Reference: FIRE STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-strong-bosspurge-b",
+   "name": "Reference: FIRE STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-strong-bosspurge-c",
+   "name": "Reference: FIRE STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "LIVEWIRE",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-fire-strong-t1",
    "name": "Reference: FIRE STRONG deck, T1",
    "kind": "fight",
@@ -46395,6 +49092,108 @@
      "SALVO+"
     ],
     "heat": 10,
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-weak-bosspurge-a",
+   "name": "Reference: FIRE WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-weak-bosspurge-b",
+   "name": "Reference: FIRE WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
+    "implants": [
+     "AUTOLOADER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-weak-bosspurge-c",
+   "name": "Reference: FIRE WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
     "implants": [
      "AUTOLOADER",
      "HEATSINK",
@@ -48303,6 +51102,138 @@
      "TETHER LINE"
     ],
     "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-ok-bosspurge-a",
+   "name": "Reference: MARK OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-ok-bosspurge-b",
+   "name": "Reference: MARK OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-ok-bosspurge-c",
+   "name": "Reference: MARK OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
     "implants": [
      "TRACKER",
      "DOSSIERCHIP",
@@ -50525,6 +53456,147 @@
    }
   },
   {
+   "id": "ref-mark-strong-bosspurge-a",
+   "name": "Reference: MARK STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-strong-bosspurge-b",
+   "name": "Reference: MARK STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-strong-bosspurge-c",
+   "name": "Reference: MARK STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-mark-strong-t1",
    "name": "Reference: MARK STRONG deck, T1",
    "kind": "fight",
@@ -52645,6 +55717,108 @@
      "TAG"
     ],
     "heat": 10,
+    "implants": [
+     "TRACKER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-weak-bosspurge-a",
+   "name": "Reference: MARK WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DETONATE+",
+     "DOSSIER",
+     "FORTIFY",
+     "FORTIFY",
+     "HUNTER-KILLER",
+     "JAM",
+     "NUDGE",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "TRACKER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-weak-bosspurge-b",
+   "name": "Reference: MARK WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DETONATE+",
+     "DOSSIER",
+     "FORTIFY",
+     "FORTIFY",
+     "HUNTER-KILLER",
+     "JAM",
+     "NUDGE",
+     "SPLICE",
+     "TAG"
+    ],
+    "implants": [
+     "TRACKER",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-mark-weak-bosspurge-c",
+   "name": "Reference: MARK WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "MARK (HACKER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DETONATE+",
+     "DOSSIER",
+     "FORTIFY",
+     "FORTIFY",
+     "HUNTER-KILLER",
+     "JAM",
+     "NUDGE",
+     "SPLICE",
+     "TAG"
+    ],
     "implants": [
      "TRACKER",
      "HEATSINK",
@@ -54542,6 +57716,135 @@
      "TRIANGULATE+"
     ],
     "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-ok-bosspurge-a",
+   "name": "Reference: POINTER OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-ok-bosspurge-b",
+   "name": "Reference: POINTER OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-ok-bosspurge-c",
+   "name": "Reference: POINTER OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
     "implants": [
      "PARALLAX",
      "LONGNUDGE",
@@ -56742,6 +60045,144 @@
    }
   },
   {
+   "id": "ref-pointer-strong-bosspurge-a",
+   "name": "Reference: POINTER STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-strong-bosspurge-b",
+   "name": "Reference: POINTER STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-strong-bosspurge-c",
+   "name": "Reference: POINTER STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-pointer-strong-t1",
    "name": "Reference: POINTER STRONG deck, T1",
    "kind": "fight",
@@ -58818,6 +62259,108 @@
      "TRIANGULATE"
     ],
     "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-weak-bosspurge-a",
+   "name": "Reference: POINTER WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER+",
+     "SIGHTLINE+",
+     "TRIANGULATE"
+    ],
+    "implants": [
+     "PARALLAX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-weak-bosspurge-b",
+   "name": "Reference: POINTER WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER+",
+     "SIGHTLINE+",
+     "TRIANGULATE"
+    ],
+    "implants": [
+     "PARALLAX",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-pointer-weak-bosspurge-c",
+   "name": "Reference: POINTER WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POINTER (GUNNER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER+",
+     "SIGHTLINE+",
+     "TRIANGULATE"
+    ],
     "implants": [
      "PARALLAX",
      "HEATSINK",
@@ -60682,6 +64225,126 @@
      "TWIN BREACH+"
     ],
     "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-ok-bosspurge-a",
+   "name": "Reference: POWER OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-ok-bosspurge-b",
+   "name": "Reference: POWER OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-ok-bosspurge-c",
+   "name": "Reference: POWER OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
     "implants": [
      "POWERCELL",
      "OVERSEER",
@@ -62816,6 +66479,135 @@
    }
   },
   {
+   "id": "ref-power-strong-bosspurge-a",
+   "name": "Reference: POWER STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-strong-bosspurge-b",
+   "name": "Reference: POWER STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-strong-bosspurge-c",
+   "name": "Reference: POWER STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-power-strong-t1",
    "name": "Reference: POWER STRONG deck, T1",
    "kind": "fight",
@@ -64782,6 +68574,102 @@
      "TEMPO ENGINE+"
     ],
     "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-weak-bosspurge-a",
+   "name": "Reference: POWER WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH+",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SURGE",
+     "TEMPO ENGINE+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-weak-bosspurge-b",
+   "name": "Reference: POWER WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH+",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SURGE",
+     "TEMPO ENGINE+"
+    ],
+    "implants": [
+     "POWERCELL",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-power-weak-bosspurge-c",
+   "name": "Reference: POWER WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "POWER (FIXER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "FIXER",
+    "deck": [
+     "BASTION",
+     "BATTERY",
+     "BREACH",
+     "BREACH",
+     "BREACH+",
+     "FORTIFY",
+     "FORTIFY",
+     "GUARD",
+     "NUDGE",
+     "SURGE",
+     "TEMPO ENGINE+"
+    ],
     "implants": [
      "POWERCELL",
      "HEATSINK",
@@ -66635,6 +70523,135 @@
      "WORM"
     ],
     "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-ok-bosspurge-a",
+   "name": "Reference: SPLASH OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-ok-bosspurge-b",
+   "name": "Reference: SPLASH OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-ok-bosspurge-c",
+   "name": "Reference: SPLASH OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
     "implants": [
      "SHAPED",
      "CLUSTERPACK",
@@ -68824,6 +72841,141 @@
    }
   },
   {
+   "id": "ref-splash-strong-bosspurge-a",
+   "name": "Reference: SPLASH STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-strong-bosspurge-b",
+   "name": "Reference: SPLASH STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-strong-bosspurge-c",
+   "name": "Reference: SPLASH STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-splash-strong-t1",
    "name": "Reference: SPLASH STRONG deck, T1",
    "kind": "fight",
@@ -70856,6 +75008,108 @@
      "WORM"
     ],
     "heat": 10,
+    "implants": [
+     "SHAPED",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-weak-bosspurge-a",
+   "name": "Reference: SPLASH WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHOCKWAVE+",
+     "SHRAPNEL",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-weak-bosspurge-b",
+   "name": "Reference: SPLASH WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHOCKWAVE+",
+     "SHRAPNEL",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM"
+    ],
+    "implants": [
+     "SHAPED",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-splash-weak-bosspurge-c",
+   "name": "Reference: SPLASH WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "SPLASH (SAPPER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "NUDGE",
+     "SHOCKWAVE+",
+     "SHRAPNEL",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM"
+    ],
     "implants": [
      "SHAPED",
      "HEATSINK",
@@ -73999,6 +78253,135 @@
    }
   },
   {
+   "id": "ref-virus-ok-bosspurge-a",
+   "name": "Reference: VIRUS OK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) OK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-ok-bosspurge-b",
+   "name": "Reference: VIRUS OK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) OK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-ok-bosspurge-c",
+   "name": "Reference: VIRUS OK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) OK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-virus-ok-t1",
    "name": "Reference: VIRUS OK deck, T1",
    "kind": "fight",
@@ -76185,6 +80568,144 @@
    }
   },
   {
+   "id": "ref-virus-strong-bosspurge-a",
+   "name": "Reference: VIRUS STRONG deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-strong-bosspurge-b",
+   "name": "Reference: VIRUS STRONG deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-strong-bosspurge-c",
+   "name": "Reference: VIRUS STRONG deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
    "id": "ref-virus-strong-t1",
    "name": "Reference: VIRUS STRONG deck, T1",
    "kind": "fight",
@@ -78261,6 +82782,108 @@
      "WORM+"
     ],
     "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-weak-bosspurge-a",
+   "name": "Reference: VIRUS WEAK deck, BOSS AUTOCLAVE A",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) WEAK reference deck vs the AUTOCLAVE A boss. AUTOCLAVE A (steady scrub): every END TURN, after the virus ticks, the plan (shown on the plan strip) removes 2 virus from EVERY corp segment; JAM stops the plan. How to beat it: virus still ticks and spreads, so build stacks and spend them the same turn (NECROSIS, PAYLOAD, PANDEMIC), stack more than 2 per segment, or JAM it; area, TIME BOMB and card damage do not care.",
+   "spec": {
+    "bossVar": "a",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "INCUBATE",
+     "NUDGE",
+     "PAYLOAD+",
+     "SPORE",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-weak-bosspurge-b",
+   "name": "Reference: VIRUS WEAK deck, BOSS AUTOCLAVE B",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) WEAK reference deck vs the AUTOCLAVE B boss. AUTOCLAVE B (timed purge): on every 2nd END TURN (turns divisible by 2) the plan clears ALL virus on every corp segment, after that turn's ticks; the strip shows it two turns ahead. How to beat it: pay the stacks off (NECROSIS, PAYLOAD) before a purge turn, build on the turn after, or JAM the plan.",
+   "spec": {
+    "bossVar": "b",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "INCUBATE",
+     "NUDGE",
+     "PAYLOAD+",
+     "SPORE",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM+"
+    ],
+    "implants": [
+     "PLAGUE",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-virus-weak-bosspurge-c",
+   "name": "Reference: VIRUS WEAK deck, BOSS AUTOCLAVE C",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "VIRUS (SAPPER) WEAK reference deck vs the AUTOCLAVE C boss. AUTOCLAVE C (scrubbers): 3 of its segments are FIREWALLs that act as SCRUBBERS: at every END TURN, after the ticks, each clears the virus on its two corp neighbors, for as long as the corp owns it (they give no shield here, and the layout has fewer TURRET / NODE segments). How to beat it: take the scrubbers first, or infect segments away from them.",
+   "spec": {
+    "bossVar": "c",
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "FORTIFY",
+     "FORTIFY",
+     "INCUBATE",
+     "NUDGE",
+     "PAYLOAD+",
+     "SPORE",
+     "TIME BOMB",
+     "TIME LOCK",
+     "VIRUS",
+     "WORM+"
+    ],
     "implants": [
      "PLAGUE",
      "HEATSINK",

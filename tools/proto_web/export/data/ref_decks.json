@@ -2569,10 +2569,10 @@
     "HEATSINK",
     "FAILSAFE",
     "ANTIBODY",
+    "FILTER",
     "PLATED",
     "ZERODAY",
-    "CAPACITOR",
-    "BLASTDOORS"
+    "CAPACITOR"
    ]
   },
   {
@@ -2661,8 +2661,8 @@
     "HEATSINK",
     "FAILSAFE",
     "ANTIBODY",
-    "PLATED",
-    "ZERODAY"
+    "FILTER",
+    "PLATED"
    ]
   },
   {
@@ -2698,9 +2698,9 @@
     "HEATSINK",
     "FAILSAFE",
     "ANTIBODY",
+    "FILTER",
     "PLATED",
-    "ZERODAY",
-    "CAPACITOR"
+    "ZERODAY"
    ]
   },
   {

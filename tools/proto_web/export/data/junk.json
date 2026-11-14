@@ -1,5 +1,5 @@
 {
- "note": "BURN costs burnHp health at END TURN for each BURN still in hand (healthTick). junk cards cannot be played; RECYCLE-type cards exhaust them.",
+ "note": "v35: six junk kinds. BURN costs burnHp health at END TURN for each BURN in hand (healthTick); LEAK takes leakDmg integrity from the weakest segment per LEAK in hand at END TURN (never below leakFloor, resolve()); TOLL adds +1 (cap tollMax) to the cost of every other non-answer card while in hand (cost0); HANDSHAKE (playable_junk) must be played before any other non-answer card (playable / why); DEAD CODE and GLITCH only fill the hand (GLITCH is exhausted at END TURN). Junk is dumped by plan steps (plans.json: dc, lk, tl, hs, gl, bn). Answers (CARDS with ans:true: RECYCLE, SWEEP, DEFRAG) exhaust junk worst-first (JUNKPRI); the implant FILTER exhausts the first junk drawn each fight (draw1).",
  "junk": [
   {
    "id": "BURN",
@@ -7,7 +7,19 @@
    "cost": 0,
    "text": "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and cards.",
    "why": "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN.",
-   "lever_burnHp": "burnHp"
+   "lever_burnHp": "burnHp",
+   "levers": "burnHp",
+   "playable_junk": false
+  },
+  {
+   "id": "DEADCODE",
+   "name": "DEAD CODE",
+   "cost": 0,
+   "text": "Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again.",
+   "lever_burnHp": null,
+   "levers": "junkDead",
+   "playable_junk": false
   },
   {
    "id": "GLITCH",
@@ -15,7 +27,39 @@
    "cost": 0,
    "text": "Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel.",
    "why": "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and cards.",
-   "lever_burnHp": null
+   "lever_burnHp": null,
+   "levers": null,
+   "playable_junk": false
+  },
+  {
+   "id": "HANDSHAKE",
+   "name": "HANDSHAKE",
+   "cost": 1,
+   "text": "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other card this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played.",
+   "why": "HANDSHAKE: play it (1 energy, no effect) before any other card this turn.",
+   "lever_burnHp": null,
+   "levers": "junkHand",
+   "playable_junk": true
+  },
+  {
+   "id": "LEAK",
+   "name": "LEAK",
+   "cost": 0,
+   "text": "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor).",
+   "lever_burnHp": null,
+   "levers": "leakDmg, leakFloor, junkLeak",
+   "playable_junk": false
+  },
+  {
+   "id": "TOLL",
+   "name": "TOLL",
+   "cost": 0,
+   "text": "Junk. Cannot be played. While it is in your hand each of your other cards costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "TOLL: junk, cannot be played. While it is in your hand every other card you play costs 1 more.",
+   "lever_burnHp": null,
+   "levers": "tollMax, junkToll",
+   "playable_junk": false
   }
  ],
  "uqJunk": "$fn:TK.uqJunk"

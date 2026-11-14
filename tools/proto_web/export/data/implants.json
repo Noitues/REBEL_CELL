@@ -232,6 +232,16 @@
    "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)"
   },
   {
+   "id": "FILTER",
+   "name": "TRASH FILTER",
+   "rarity": "common",
+   "price_credits": 12,
+   "text": "Trash filter: the first junk card you draw each fight is exhausted instead of joining your hand (and you draw another card).",
+   "spike": false,
+   "build": "DRAW",
+   "plus": "draw 1 extra card in the opening hand (DRAW bonus)"
+  },
+  {
    "id": "FUSEWIRE",
    "name": "FUSE WIRE",
    "rarity": "uncommon",

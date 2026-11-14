@@ -237,7 +237,8 @@
     "NEURAL",
     "PRIMED",
     "BUFFERED",
-    "ANTIBODY"
+    "ANTIBODY",
+    "FILTER"
    ],
    "payoff": [
     "DATASPIKE",

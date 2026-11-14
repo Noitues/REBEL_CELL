@@ -141,6 +141,7 @@
   "lieLowHeat": 2,
   "netRestoreHeat": 2,
   "patrolHeat": 1,
+  "purgeBossPct": 0,
   "purgePct": 250,
   "raidVent": 5,
   "raidVentLost": 0,

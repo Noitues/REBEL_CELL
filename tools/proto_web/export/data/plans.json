@@ -40,6 +40,17 @@
    "nm": "CRUSH"
   },
   {
+   "id": "dc",
+   "fx": [
+    {
+     "c": "DEADCODE",
+     "k": "junk",
+     "n": 2
+    }
+   ],
+   "nm": "DUMP DEAD CODE"
+  },
+  {
    "id": "fr2",
    "fx": [
     {
@@ -74,6 +85,28 @@
     }
    ],
    "nm": "DUMP GLITCH"
+  },
+  {
+   "id": "hs",
+   "fx": [
+    {
+     "c": "HANDSHAKE",
+     "k": "junk",
+     "n": 1
+    }
+   ],
+   "nm": "DUMP HANDSHAKE"
+  },
+  {
+   "id": "lk",
+   "fx": [
+    {
+     "c": "LEAK",
+     "k": "junk",
+     "n": 1
+    }
+   ],
+   "nm": "DUMP LEAK"
   },
   {
    "id": "pg",
@@ -223,6 +256,17 @@
    "nm": "THROTTLE"
   },
   {
+   "id": "tl",
+   "fx": [
+    {
+     "c": "TOLL",
+     "k": "junk",
+     "n": 1
+    }
+   ],
+   "nm": "DUMP TOLL"
+  },
+  {
    "id": "trc",
    "fx": [
     {
@@ -307,7 +351,8 @@
    "st1",
    "ch",
    "st1",
-   "st2"
+   "st2",
+   "hs"
   ],
   "noise": [
    "stat",
@@ -332,13 +377,15 @@
    "rt",
    "ch",
    "sh",
-   "st1"
+   "st1",
+   "dc"
   ],
   "tracer": [
    "trc",
    "st1",
    "ch",
-   "tcs"
+   "tcs",
+   "lk"
   ],
   "tsunami": [
    "wa",
@@ -351,7 +398,8 @@
   "warden": [
    "sh",
    "ch",
-   "st3"
+   "st3",
+   "tl"
   ]
  },
  "boss_phases": [

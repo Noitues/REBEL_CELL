@@ -396,7 +396,8 @@
     "st1",
     "ch",
     "st1",
-    "st2"
+    "st2",
+    "hs"
    ],
    "wall_seal_rule": {
     "s": "hit"
@@ -408,7 +409,7 @@
    "hp": -1,
    "nm": "MIMIC [counters: CHAIN]",
    "counters": "CHAIN",
-   "how": "Mix card, area, fire and virus damage: it resists whichever dealt the most last turn.",
+   "how": "Mix card, area, fire and virus damage: it resists whichever dealt the most last turn. Its plan also dumps a HANDSHAKE: play it (1 energy, no effect) before any other card; the answers SWEEP, DEFRAG and RECYCLE may go first.",
    "wst": [
     "ADAPT"
    ],
@@ -643,7 +644,8 @@
     "rt",
     "ch",
     "sh",
-    "st1"
+    "st1",
+    "dc"
    ],
    "wall_seal_rule": {
     "s": "weak"
@@ -654,7 +656,7 @@
    "crush_type": null,
    "nm": "SWARM",
    "layout": "SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1",
-   "rule": "[BROOD|Brood]: every 2nd END TURN from turn 4 (none before) the corp spawns after the pointers: every corp segment gets +(0.75 x the number of corp SPAWNERs, rounded down) integrity (take SPAWNERs to slow it). The brood adds at most +2 per SPAWNER the wheel started with over the whole fight."
+   "rule": "[BROOD|Brood]: every 2nd END TURN from turn 4 (none before) the corp spawns after the pointers: every corp segment gets +(0.75 x the number of corp SPAWNERs, rounded down) integrity (take SPAWNERs to slow it). The brood adds at most +2 per SPAWNER the wheel started with over the whole fight. Its plan ends each cycle by dumping DEAD CODE into your draw pile (junk that does nothing: SWEEP, DEFRAG and RECYCLE exhaust it)."
   },
   {
    "id": "throttle",
@@ -693,7 +695,8 @@
     "trc",
     "st1",
     "ch",
-    "tcs"
+    "tcs",
+    "lk"
    ],
    "wall_seal_rule": {
     "w": "arc"
@@ -705,7 +708,7 @@
    "hp": -1,
    "nm": "TRACER [counters: ENERGY]",
    "counters": "ENERGY",
-   "how": "Keep SHROUD or PLATING up or clear TRACED with DEBUG before you lose segments.",
+   "how": "Keep SHROUD or PLATING up or clear TRACED with DEBUG before you lose segments. Its plan also dumps a LEAK: in your hand at END TURN it costs your weakest segment 1 integrity (never below 1), so play around it or exhaust it with SWEEP, DEFRAG or RECYCLE.",
    "wst": [],
    "layout": "NODE:4,TURRET:3,ICE:1,RELAY:2,CACHE:1,SPAWNER:1",
    "rule": "Plan: TRACE (TRACED: your next health loss doubles), strike, charge, then TRACE and strike together. Protect your weakest segment in the TRACED turns."
@@ -759,7 +762,8 @@
    "plan_steps": [
     "sh",
     "ch",
-    "st3"
+    "st3",
+    "tl"
    ],
    "wall_seal_rule": {
     "w": "key",
@@ -772,12 +776,12 @@
    "hp": -1,
    "nm": "WARDEN [counters: DELAY]",
    "counters": "DELAY",
-   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike.",
+   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other cards cost +1 (a second TOLL adds nothing).",
    "wst": [
     "HARDEN"
    ],
    "layout": "FIREWALL:3,NODE:3,TURRET:2,RELAY:2,ICE:1,CACHE:1",
-   "rule": "HARDEN: untouched corp segments gain 1 integrity each END TURN. Plan: shield up, charge, heavy strike."
+   "rule": "HARDEN: untouched corp segments gain 1 integrity each END TURN. Plan: shield up, charge, heavy strike, dump toll."
   }
  ]
 }
