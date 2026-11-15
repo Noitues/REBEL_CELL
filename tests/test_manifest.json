@@ -1508,6 +1508,10 @@
 		"res://tests/unit/test_raid_setup.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_site_builder.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
 		}
 	}
 }
