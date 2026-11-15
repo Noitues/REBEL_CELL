@@ -11,5 +11,11 @@ why = "HANDSHAKE: play it (1 energy, no effect) before any other card this turn.
 lever_burn_hp = ""
 levers = "junkHand"
 playable_junk = true
+ops = {
+"base": [{
+"except_tag": "answer",
+"op": "play_lock"
+}]
+}
 id = &"b_junk_handshake"
 proto_id = "HANDSHAKE"

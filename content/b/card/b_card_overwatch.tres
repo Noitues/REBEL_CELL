@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): at each END TURN your weakest segment gains
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.OVERWATCH.fn"
-tx_ref = "$fn:TK.CARDS.OVERWATCH.tx"
-ok_ref = "$fn:TK.CARDS.OVERWATCH.ok"
+ops = {
+"base": [{
+"id": "OVERWATCH",
+"op": "power"
+}],
+"up1": [{
+"id": "OVERWATCH",
+"op": "power"
+}],
+"up2": [{
+"id": "OVERWATCH",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "OVERWATCH"
+}], [{
+"c": "power_absent",
+"id": "OVERWATCH"
+}], [{
+"c": "power_absent",
+"id": "OVERWATCH"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

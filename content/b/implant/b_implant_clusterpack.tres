@@ -11,5 +11,22 @@ text = "Cluster pack: the first area card you play each turn also leaves EXPOSED
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false
 build = "SPLASH"
+ops = {
+"base": [{
+"if": {
+"c": "card_has_tag",
+"tag": "aoe"
+},
+"on": "play.after",
+"once": "turn",
+"op": "trigger",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}]
+}]
+}
 id = &"b_implant_clusterpack"
 proto_id = "CLUSTERPACK"

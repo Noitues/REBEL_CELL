@@ -9,7 +9,26 @@ holder = "runner"
 side = "debuff"
 icon = "JMD"
 text = "You draw 1 fewer card next turn per stack."
-text_ref = "$fn:TK.ST.JAMMED.tx"
+ops = {
+"base": [{
+"on": "turn.energy",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "status_stacks",
+"sel": "runner",
+"st": "JAMMED"
+},
+"op": "rule_mod",
+"rule": "draw_pen_next"
+}, {
+"n": 0,
+"op": "status_set",
+"sel": "runner",
+"st": "JAMMED"
+}]
+}]
+}
 levers = PackedStringArray()
 duration_rule = "used"
 runner_debuff = true

@@ -31,9 +31,60 @@ text_up2 = "[DRAW|Draw] 4 cards and +1 energy, but TRACED 1 (the next health you
 has_ok_rule = true
 has_why = false
 nm = "HOT BOOT"
-fn_ref = "$fn:TK.CARDS.HOTBOOT.fn"
-tx_ref = "$fn:TK.CARDS.HOTBOOT.tx"
-ok_ref = "$fn:TK.CARDS.HOTBOOT.ok"
+ops = {
+"base": [{
+"n": 3,
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TRACED"
+}],
+"up1": [{
+"n": 4,
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TRACED"
+}],
+"up2": [{
+"n": 4,
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TRACED"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

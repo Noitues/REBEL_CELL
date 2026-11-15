@@ -11,5 +11,17 @@ text = "Viral load: when you take a segment that had virus, each of its corp nei
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+ops = {
+"base": [{
+"on": "take_virus",
+"op": "trigger",
+"then": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "self_corp_nb"
+}]
+}]
+}
 id = &"b_implant_viralload"
 proto_id = "VIRALLOAD"

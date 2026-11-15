@@ -31,9 +31,54 @@ text_up2 = "Every corp segment takes 1 damage for every card you have drawn this
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.BROADCAST.fn"
-tx_ref = "$fn:TK.CARDS.BROADCAST.tx"
-ok_ref = "$fn:TK.CARDS.BROADCAST.ok"
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Cast"
+},
+"count": "drawn_this_turn"
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Cast"
+},
+"count": "drawn_this_turn"
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Cast"
+},
+"count": "drawn_this_turn"
+},
+"op": "hit",
+"sel": "corp_all"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

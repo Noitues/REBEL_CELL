@@ -9,7 +9,25 @@ holder = "runner"
 side = "buff"
 icon = "THN"
 text = "A corp protocol that damages one of your segments takes 1 per stack back (the segment that ran it)."
-text_ref = "$fn:TK.ST.THORNS.tx"
+ops = {
+"base": [{
+"on": "hit.protocol_on_ours",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "status_stacks",
+"mul": {
+"lv": "stThorns"
+},
+"sel": "runner",
+"st": "THORNS"
+},
+"op": "hit",
+"sel": "attacker",
+"src": "tether"
+}]
+}]
+}
 levers = PackedStringArray("stThorns")
 duration_rule = "perm"
 runner_debuff = false

@@ -31,9 +31,20 @@ text_up2 = "Junk. Cannot be played. While it is in your hand each of your other 
 has_ok_rule = true
 has_why = true
 nm = "TOLL"
-fn_ref = "$fn:TK.CARDS.TOLL.fn"
-tx_ref = "$fn:TK.CARDS.TOLL.tx"
-ok_ref = "$fn:TK.CARDS.TOLL.ok"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "TOLL: junk, cannot be played. While it is in your hand every other card you play costs 1 more."
 up2_rider = ""
 unique_def = {}

@@ -31,9 +31,74 @@ text_up2 = "Every infected corp segment passes 1 [VIRUS|virus] to each corp neig
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.CONTAGION.fn"
-tx_ref = "$fn:TK.CARDS.CONTAGION.tx"
-ok_ref = "$fn:TK.CARDS.CONTAGION.ok"
+ops = {
+"base": [{
+"from": "corp_infected",
+"n": 1,
+"op": "virus_spread"
+}, {
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18ContCap"
+},
+"count": "seg_virus"
+},
+"op": "hit",
+"sel": "corp_infected",
+"src": "virus"
+}],
+"up1": [{
+"from": "corp_infected",
+"n": 1,
+"op": "virus_spread"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18ContCap"
+},
+"count": "seg_virus"
+},
+"op": "hit",
+"sel": "corp_infected",
+"src": "virus"
+}],
+"up2": [{
+"from": "corp_infected",
+"n": 1,
+"op": "virus_spread"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18ContCap"
+},
+"count": "seg_virus"
+},
+"op": "hit",
+"sel": "corp_infected",
+"src": "virus"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

@@ -31,9 +31,50 @@ text_up2 = "CORRODE 2 and 1 [VIRUS|virus] on any corp segment. Partners: WORM, I
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.ROT.fn"
-tx_ref = "$fn:TK.CARDS.ROT.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}, {
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target"
+}],
+"up1": [{
+"n": 2,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}, {
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target"
+}],
+"up2": [{
+"n": 2,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}, {
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

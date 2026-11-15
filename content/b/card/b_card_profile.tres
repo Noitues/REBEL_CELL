@@ -31,9 +31,65 @@ text_up2 = "MARK the 3 corp segments with the least integrity (ties: lower index
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.PROFILE.fn"
-tx_ref = "$fn:TK.CARDS.PROFILE.tx"
-ok_ref = "$fn:TK.CARDS.PROFILE.ok"
+ops = {
+"base": [{
+"n_sel": {
+"add": 0,
+"lv": "markProfileN"
+},
+"op": "mark",
+"sel": "corp_weakest",
+"unmarked": true
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"n_sel": {
+"add": 1,
+"lv": "markProfileN"
+},
+"op": "mark",
+"sel": "corp_weakest",
+"unmarked": true
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"n_sel": {
+"add": 1,
+"lv": "markProfileN"
+},
+"op": "mark",
+"sel": "corp_weakest",
+"unmarked": true
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_weakest",
+"unmarked": true
+}], [{
+"c": "exists",
+"sel": "corp_weakest",
+"unmarked": true
+}], [{
+"c": "exists",
+"sel": "corp_weakest",
+"unmarked": true
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

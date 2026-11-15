@@ -31,9 +31,41 @@ text_up2 = "EXPOSED 3 on every corp segment. Costs 1. Partners: OVERLOAD, FIREST
 has_ok_rule = true
 has_why = false
 nm = "OPEN WIDE"
-fn_ref = "$fn:TK.CARDS.OPENWIDE.fn"
-tx_ref = "$fn:TK.CARDS.OPENWIDE.tx"
-ok_ref = "$fn:TK.CARDS.OPENWIDE.ok"
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

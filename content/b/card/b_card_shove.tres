@@ -31,9 +31,41 @@ text_up2 = "The corp spin is 2 more or 2 less this END TURN. [DRAW|Draw] a card.
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SHOVE.fn"
-tx_ref = "$fn:TK.CARDS.SHOVE.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "nudge",
+"snap_ok": false
+}, {
+"ctrl": false,
+"n": 0,
+"op": "draw"
+}],
+"up1": [{
+"n": 2,
+"op": "nudge",
+"snap_ok": false
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"n": 2,
+"op": "nudge",
+"snap_ok": false
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

@@ -31,9 +31,41 @@ text_up2 = "A corp segment with [VIRUS]: remove all its virus; it takes 3 damage
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.NECROSIS.fn"
-tx_ref = "$fn:TK.CARDS.NECROSIS.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"op": "virus_purge_hit",
+"per": {
+"add": 0,
+"lv": "virusNecroPer"
+},
+"sel": "target"
+}],
+"up1": [{
+"op": "virus_purge_hit",
+"per": {
+"add": 1,
+"lv": "virusNecroPer"
+},
+"sel": "target"
+}],
+"up2": [{
+"op": "virus_purge_hit",
+"per": {
+"add": 1,
+"lv": "virusNecroPer"
+},
+"sel": "target"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

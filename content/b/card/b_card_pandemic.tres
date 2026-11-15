@@ -31,9 +31,62 @@ text_up2 = "Every corp segment with [VIRUS] doubles it; then every corp segment 
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.PANDEMIC.fn"
-tx_ref = "$fn:TK.CARDS.PANDEMIC.tx"
-ok_ref = "$fn:TK.CARDS.PANDEMIC.ok"
+ops = {
+"base": [{
+"mode": "double",
+"op": "virus",
+"sel": "corp_infected"
+}, {
+"args": {
+"from": "corp_infected_snap",
+"n": 1
+},
+"id": "virus_seed_nb",
+"op": "named"
+}],
+"up1": [{
+"mode": "double",
+"op": "virus",
+"sel": "corp_infected"
+}, {
+"args": {
+"from": "corp_infected_snap",
+"n": 1
+},
+"id": "virus_seed_nb",
+"op": "named"
+}],
+"up2": [{
+"mode": "double",
+"op": "virus",
+"sel": "corp_infected"
+}, {
+"args": {
+"from": "corp_infected_snap",
+"n": 1
+},
+"id": "virus_seed_nb",
+"op": "named"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

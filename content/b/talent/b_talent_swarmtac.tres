@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "SWARM TACTICS"
 text = "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
 class_id = "HACKER"
+ops = {}
+ops_held = "raid"
 id = &"b_talent_swarmtac"
 proto_id = "SWARMTAC"

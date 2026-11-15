@@ -11,5 +11,22 @@ text = "Iron hide: start every fight with PLATING 3, but your hand is 1 card sma
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+ops = {
+"base": [{
+"n": {
+"lv": "ironPlate"
+},
+"op": "start_status",
+"sel": "runner",
+"st": "PLATING"
+}, {
+"field": "hand",
+"n": {
+"lv": "ironHand",
+"mul": -1
+},
+"op": "start_mod"
+}]
+}
 id = &"b_implant_ironhide"
 proto_id = "IRONHIDE"

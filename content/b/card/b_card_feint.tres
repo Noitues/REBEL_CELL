@@ -31,9 +31,41 @@ text_up2 = "EXPOSED 2 on every corp segment next to yours. Partners: SHOCKWAVE, 
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.FEINT.fn"
-tx_ref = "$fn:TK.CARDS.FEINT.tx"
-ok_ref = "$fn:TK.CARDS.FEINT.ok"
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "corp_adj_ours",
+"st": "EXPOSED"
+}],
+"up1": [{
+"n": 2,
+"op": "status",
+"sel": "corp_adj_ours",
+"st": "EXPOSED"
+}],
+"up2": [{
+"n": 2,
+"op": "status",
+"sel": "corp_adj_ours",
+"st": "EXPOSED"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_adj_ours"
+}], [{
+"c": "exists",
+"sel": "corp_adj_ours"
+}], [{
+"c": "exists",
+"sel": "corp_adj_ours"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no corp segment touches yours"
 up2_rider = "draw"
 unique_def = {}

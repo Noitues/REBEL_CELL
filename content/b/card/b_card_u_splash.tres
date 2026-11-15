@@ -31,9 +31,23 @@ text_up2 = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORROD
 has_ok_rule = true
 has_why = false
 nm = "WILDFIRE"
-fn_ref = "$fn:TK.CARDS.U_SPLASH.fn"
-tx_ref = "$fn:TK.CARDS.U_SPLASH.tx"
-ok_ref = "$fn:TK.CARDS.U_SPLASH.ok"
+ops = {
+"base": [{
+"id": "U_SPLASH",
+"op": "power"
+}],
+"up1": [{
+"id": "U_SPLASH",
+"op": "power"
+}],
+"up2": [{
+"id": "U_SPLASH",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {

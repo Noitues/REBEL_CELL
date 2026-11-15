@@ -18,6 +18,17 @@ setup = PackedStringArray("DOSSIER", "TAG", "PROFILE")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("DOSSIER", "COLLECTOR", "DEATHWARRANT", "DEEPSCAN", "FALSEFLAG", "AUDIT")
 implant_up_text = "the weakest corp segment starts MARKED too"
-implant_up_ref = "$fn:TK.IUPB.MARK.fn"
+implant_up_ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"n_sel": 1,
+"op": "mark",
+"sel": "corp_weakest",
+"unmarked": true
+}]
+}]
+}
 id = &"b_build_mark"
 proto_id = "MARK"

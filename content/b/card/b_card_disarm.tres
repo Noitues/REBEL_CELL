@@ -31,9 +31,34 @@ text_up2 = "Pick an [ARMED|armed] corp type: none of that type run their protoco
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.DISARM.fn"
-tx_ref = "$fn:TK.CARDS.DISARM.tx"
-ok_ref = "$fn:TK.CARDS.DISARM.ok"
+ops = {
+"base": [{
+"op": "disarm_type",
+"sel": "target"
+}],
+"up1": [{
+"op": "disarm_type",
+"sel": "target"
+}],
+"up2": [{
+"op": "disarm_type",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_armed_type_free"
+}], [{
+"c": "seg_armed_type_free"
+}], [{
+"c": "seg_armed_type_free"
+}]]
+ops_tags = PackedStringArray("disabler")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

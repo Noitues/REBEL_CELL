@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "SIGNAL BOOST"
 text = "Jams +1 and jam reach +1."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_signal"
 proto_id = "SIGNAL"

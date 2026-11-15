@@ -11,5 +11,19 @@ text = "Marksman chip: card hits deal +1 on MARKED segments (MARK)."
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
 build = "MARK"
+ops = {
+"base": [{
+"add": {
+"lv": "markCard"
+},
+"if": {
+"c": "seg_marked"
+},
+"op": "damage_mod",
+"prio": 1,
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
 id = &"b_implant_marksman"
 proto_id = "MARKSMAN"

@@ -31,9 +31,59 @@ text_up2 = "N = 4 for each segment you own (at most 12), doubled if the target h
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.BASTION.fn"
-tx_ref = "$fn:TK.CARDS.BASTION.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"args": {
+"guard_mul": 2,
+"max": {
+"lv": "bastionMax"
+},
+"per": {
+"add": 0,
+"lv": "bastionPer"
+}
+},
+"id": "bastion",
+"op": "named"
+}],
+"up1": [{
+"args": {
+"guard_mul": 2,
+"max": {
+"lv": "bastionMax"
+},
+"per": {
+"add": 1,
+"lv": "bastionPer"
+}
+},
+"id": "bastion",
+"op": "named"
+}],
+"up2": [{
+"args": {
+"guard_mul": 2,
+"max": {
+"lv": "bastionMax"
+},
+"per": {
+"add": 1,
+"lv": "bastionPer"
+}
+},
+"id": "bastion",
+"op": "named"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

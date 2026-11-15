@@ -31,9 +31,82 @@ text_up2 = "1 damage to a corp segment [NEXT]; if you took a segment this turn: 
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.OPPORTUNIST.fn"
-tx_ref = "$fn:TK.CARDS.OPPORTUNIST.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"else": [{
+"n": 1,
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "taken_gt0"
+},
+"op": "branch",
+"then": [{
+"n": {
+"add": 0,
+"lv": "b18Opp"
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}],
+"up1": [{
+"else": [{
+"n": 1,
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "taken_gt0"
+},
+"op": "branch",
+"then": [{
+"n": {
+"add": 1,
+"lv": "b18Opp"
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}],
+"up2": [{
+"else": [{
+"n": 1,
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "taken_gt0"
+},
+"op": "branch",
+"then": [{
+"n": {
+"add": 1,
+"lv": "b18Opp"
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

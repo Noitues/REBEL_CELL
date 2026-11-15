@@ -4,92 +4,110 @@
   {
    "id": "BRAWLER",
    "n": "BRAWLER",
-   "tx": "+1 damage on units within 1 cell of its cell."
+   "tx": "+1 damage on units within 1 cell of its cell.",
+   "ops_held": "raid"
   },
   {
    "id": "COOLHAND",
    "n": "COOL HAND",
-   "tx": "Its first shot each round goes to the toughest unit in reach, ×2."
+   "tx": "Its first shot each round goes to the toughest unit in reach, ×2.",
+   "ops_held": "raid"
   },
   {
    "id": "CROSSFIRE",
    "n": "CROSSFIRE",
-   "tx": "+1 damage a hit while it stands within 1 cell of a crossing or chokepoint. Partners: FORTRESS, KILLZONE, the Crossroads Cannon."
+   "tx": "+1 damage a hit while it stands within 1 cell of a crossing or chokepoint. Partners: FORTRESS, KILLZONE, the Crossroads Cannon.",
+   "ops_held": "raid"
   },
   {
    "id": "DEMO",
    "n": "DEMO",
-   "tx": "Barricades from its weapons +3 hp; splash and blasts +1 damage."
+   "tx": "Barricades from its weapons +3 hp; splash and blasts +1 damage.",
+   "ops_held": "raid"
   },
   {
    "id": "GHOST",
    "n": "GHOST",
-   "tx": "May set up inside the no-go zone."
+   "tx": "May set up inside the no-go zone.",
+   "ops_held": "raid"
   },
   {
    "id": "INVESTOR",
    "n": "INVESTOR",
-   "tx": "Raid interest cap +1 for each INVESTOR in the crew. Partners: BANK, BANKER, the Vault."
+   "tx": "Raid interest cap +1 for each INVESTOR in the crew. Partners: BANK, BANKER, the Vault.",
+   "ops_held": "raid"
   },
   {
    "id": "LONER",
    "n": "LONER",
-   "tx": "+1 damage and +1 reach while no other operator stands within 2 cells (alone on its stretch of road). Partners: NEST, the Lone Wolf Rig mod, a Relay Mast."
+   "tx": "+1 damage and +1 reach while no other operator stands within 2 cells (alone on its stretch of road). Partners: NEST, the Lone Wolf Rig mod, a Relay Mast.",
+   "ops_held": "raid"
   },
   {
    "id": "MASTER",
    "n": "MASTER",
-   "tx": "A weapon it holds ALONE counts one star higher (a second weapon takes that away)."
+   "tx": "A weapon it holds ALONE counts one star higher (a second weapon takes that away).",
+   "ops_held": "raid"
   },
   {
    "id": "OPPORTUNIST",
    "n": "OPPORTUNIST",
-   "tx": "+1 damage to a unit that is jammed, slowed (TAR, LURE, Slick) or held at a barricade. Partners: LOCKDOWN, FORTRESS, KILLZONE."
+   "tx": "+1 damage to a unit that is jammed, slowed (TAR, LURE, Slick) or held at a barricade. Partners: LOCKDOWN, FORTRESS, KILLZONE.",
+   "ops_held": "raid"
   },
   {
    "id": "OVERCLOCK",
    "n": "OVERCLOCK",
-   "tx": "Acts twice on tick 1."
+   "tx": "Acts twice on tick 1.",
+   "ops_held": "raid"
   },
   {
    "id": "POINTMAN",
    "n": "POINT MAN",
-   "tx": "+2 damage on hits on the lead unit (the corp unit farthest down the track)."
+   "tx": "+2 damage on hits on the lead unit (the corp unit farthest down the track).",
+   "ops_held": "raid"
   },
   {
    "id": "SCAVENGER",
    "n": "SCAVENGER",
-   "tx": "+1 credit for each kill it lands."
+   "tx": "+1 credit for each kill it lands.",
+   "ops_held": "raid"
   },
   {
    "id": "SPOTTER",
    "n": "SPOTTER",
-   "tx": "Operators on the spots next to it get +1 reach."
+   "tx": "Operators on the spots next to it get +1 reach.",
+   "ops_held": "raid"
   },
   {
    "id": "STEADY",
    "n": "STEADY",
-   "tx": "+1 reach."
+   "tx": "+1 reach.",
+   "ops_held": "raid"
   },
   {
    "id": "STOIC",
    "n": "STOIC",
-   "tx": "+1 armor against suppression (Snipers, Mortars, EMP Drones, Flankers cost it fewer shots). Partners: LOCKDOWN vs JAMMING, NEST vs SHELLING."
+   "tx": "+1 armor against suppression (Snipers, Mortars, EMP Drones, Flankers cost it fewer shots). Partners: LOCKDOWN vs JAMMING, NEST vs SHELLING.",
+   "ops_held": "raid"
   },
   {
    "id": "TINKER",
    "n": "TINKER",
-   "tx": "Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round."
+   "tx": "Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round.",
+   "ops_held": "raid"
   },
   {
    "id": "TWOGUN",
    "n": "TWO-GUN",
-   "tx": "Holds 2 weapons; both fire."
+   "tx": "Holds 2 weapons; both fire.",
+   "ops_held": "raid"
   },
   {
    "id": "WIRED",
    "n": "WIRED",
-   "tx": "Jams +1; every unit its other weapons hit is jammed too."
+   "tx": "Jams +1; every unit its other weapons hit is jammed too.",
+   "ops_held": "raid"
   }
  ],
  "synergies": [

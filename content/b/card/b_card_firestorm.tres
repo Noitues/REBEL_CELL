@@ -31,9 +31,62 @@ text_up2 = "2 damage to EVERY corp segment, +2 more to each one with [VIRUS] or 
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.FIRESTORM.fn"
-tx_ref = "$fn:TK.CARDS.FIRESTORM.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"sum": [{
+"lv": "splashStorm"
+}, {
+"else": 0,
+"if": {
+"c": "seg_infected_or_marked"
+},
+"then": {
+"lv": "splashStormExtra"
+}
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up1": [{
+"n": {
+"sum": [{
+"lv": "splashStorm"
+}, {
+"else": 0,
+"if": {
+"c": "seg_infected_or_marked"
+},
+"then": {
+"lv": "splashStormExtra"
+}
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up2": [{
+"n": {
+"sum": [{
+"lv": "splashStorm"
+}, {
+"else": 0,
+"if": {
+"c": "seg_infected_or_marked"
+},
+"then": {
+"lv": "splashStormExtra"
+}
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

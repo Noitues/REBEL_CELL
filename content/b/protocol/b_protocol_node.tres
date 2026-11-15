@@ -9,7 +9,28 @@ glyph = "N"
 fire_text = "Fires for you: 1 damage to each corp neighbor."
 protocol_name = "TRACE"
 protocol_text = "1 damage to each of your segments within 2."
-protocol_ref = "$fn:TK.PRO.NODE.tx"
+ops = {
+"fire": [{
+"n": {
+"cfg": "nodeDmg"
+},
+"op": "hit",
+"sel": "self_foe_reach",
+"src": "plain"
+}],
+"passive": [],
+"proto": [{
+"n": {
+"lv": "proNode"
+},
+"op": "hit",
+"reach": {
+"lv": "nodeReach"
+},
+"sel": "self_ours_within",
+"src": "protocol"
+}]
+}
 raid_role = "intel (see one hidden corp unit)"
 id = &"b_protocol_node"
 proto_id = "NODE"

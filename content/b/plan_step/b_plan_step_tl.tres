@@ -12,5 +12,14 @@ effects = [{
 "n": 1
 }
 }]
+ops = {
+"base": [{
+"card": "TOLL",
+"n": {
+"lv": "junkToll"
+},
+"op": "junk_in"
+}]
+}
 id = &"b_plan_step_tl"
 proto_id = "tl"

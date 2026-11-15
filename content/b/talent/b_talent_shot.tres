@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "EXTRA MAG"
 text = "+1 shot for each shooting weapon."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_shot"
 proto_id = "SHOT"

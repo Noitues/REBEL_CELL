@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): your first BREACH each turn hits 2 times. C
 has_ok_rule = true
 has_why = false
 nm = "TWIN BREACH"
-fn_ref = "$fn:TK.CARDS.TWIN.fn"
-tx_ref = "$fn:TK.CARDS.TWIN.tx"
-ok_ref = "$fn:TK.CARDS.TWIN.ok"
+ops = {
+"base": [{
+"id": "TWIN",
+"op": "power"
+}],
+"up1": [{
+"id": "TWIN",
+"op": "power"
+}],
+"up2": [{
+"id": "TWIN",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "TWIN"
+}], [{
+"c": "power_absent",
+"id": "TWIN"
+}], [{
+"c": "power_absent",
+"id": "TWIN"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

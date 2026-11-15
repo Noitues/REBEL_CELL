@@ -1576,7 +1576,7 @@ func _s1_campaign_b_schemas() -> int:
 		[BProtocolData, "protocol"], [BStrengthRowData, "strength_row"], [BRefDeckData, "ref_deck"],
 		[BStreetSampleData, "street_sample"], [BRelicData, "relic"], [BTakeoverRulesData, "takeover_rules"],
 		[BStreetRulesData, "street_rules"], [BCampaignRulesData, "campaign_rules"], [BFightConfigData, "fight_config"],
-		[BStreetConfigData, "street_config"], [BCampaignConfigData, "campaign_config"],
+		[BStreetConfigData, "street_config"], [BCampaignConfigData, "campaign_config"], [BOpVocabularyData, "op_vocabulary"],
 	]
 	for pair in kinds:
 		var r: BContentData = (pair[0] as GDScript).new()
@@ -1609,10 +1609,11 @@ func _s1_campaign_b_schemas() -> int:
 		fails += 1
 	card.rarity = "mythic"
 	card.target = "everywhere"
-	card.fn_ref = "TK.CARDS.X.fn"
+	card.ops = {"base": [{"op": "teleport"}]}
 	if card.validate().size() != 3:
-		print("S1 card: expected 3 problems (rarity, target, fn_ref), got ", card.validate())
+		print("S1b card: expected 3 problems (rarity, target, unknown op), got ", card.validate())
 		fails += 1
+	fails += _s1b_ops_checks()
 	var wheel := BWheelData.new()
 	wheel.id = &"b_wheel_x"
 	wheel.proto_id = "x"
@@ -1684,3 +1685,36 @@ func _s1_campaign_b_schemas() -> int:
 	if typeof(fight.brood_hp) != TYPE_FLOAT or fight.brood_hp != 0.75:
 		fails += 1
 	return fails
+
+
+## Slice S1b: BOpData / BOpVocabularyData accept a good op, refuse an unknown op, an unknown or mistyped param, an
+## unknown selector / enum, and the ops fields of the rule-bearing schemas use them.
+func _s1b_ops_checks() -> int:
+	var fails := 0
+	var vocab: BOpVocabularyData = load("res://content/b/op_vocabulary/b_op_vocabulary.tres")
+	if vocab == null or not vocab.validate().is_empty() or vocab.ops.size() != 61:
+		print("S1b vocabulary missing or invalid: ", vocab.validate() if vocab != null else "null")
+		return fails + 1
+	var good := BOpData.from_dict({"op": "status", "sel": "runner", "st": "PLATING", "n": 1})
+	if not good.validate(vocab).is_empty():
+		print("S1b op: a good op failed: ", good.validate(vocab))
+		fails += 1
+	for bad in [{"op": "teleport"}, {"op": "status", "sel": "runner", "st": "PLATING", "n": 1, "zzz": 1},
+			{"op": "status", "sel": "runner", "st": "PLATING", "n": "one"}, {"op": "status", "sel": "moon", "st": "PLATING", "n": 1},
+			{"op": "trigger", "on": "moon.rises", "then": []}]:
+		if BOpData.from_dict(bad).validate(vocab).is_empty():
+			print("S1b op: a bad op validated: ", bad)
+			fails += 1
+	var status := BStatusData.new()
+	status.id = &"b_status_x"
+	status.proto_id = "x"
+	status.ops = {"base": [{"op": "status", "sel": "runner", "st": "PLATING", "n": 1}]}
+	if not status.validate().is_empty():
+		print("S1b status: a good ops field failed: ", status.validate())
+		fails += 1
+	status.ops = {"base": [{"op": "status", "sel": "runner", "st": "PLATING", "n": 1, "zzz": 1}], "up9": []}
+	if status.validate().size() != 2:
+		print("S1b status: expected 2 problems (unknown param, unknown slot), got ", status.validate())
+		fails += 1
+	return fails
+

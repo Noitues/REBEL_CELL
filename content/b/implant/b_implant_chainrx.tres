@@ -11,5 +11,14 @@ text = "Chain reactor: +1 energy for each segment you take (the lever chainImpla
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+ops = {
+"base": [{
+"field": "chain_energy",
+"n": {
+"lv": "chainImplant"
+},
+"op": "start_mod"
+}]
+}
 id = &"b_implant_chainrx"
 proto_id = "CHAINRX"

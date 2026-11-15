@@ -11,5 +11,22 @@ text = "Overseer: at every END TURN your weakest segment gains 1 integrity per P
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
 build = "POWER"
+ops = {
+"base": [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"count": "powers_in_play",
+"mul": {
+"lv": "watchImp"
+}
+},
+"op": "heal",
+"sel": "ours_weakest"
+}]
+}]
+}
 id = &"b_implant_overseer"
 proto_id = "OVERSEER"

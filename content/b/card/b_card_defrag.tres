@@ -31,9 +31,48 @@ text_up2 = "[EXHAUST|Exhaust] up to 4 junk cards in your hand (the worst first) 
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.DEFRAG.fn"
-tx_ref = "$fn:TK.CARDS.DEFRAG.tx"
-ok_ref = "$fn:TK.CARDS.DEFRAG.ok"
+ops = {
+"base": [{
+"n": 3,
+"op": "junk_exhaust"
+}, {
+"n": {
+"count": "prev"
+},
+"op": "draw"
+}],
+"up1": [{
+"n": 4,
+"op": "junk_exhaust"
+}, {
+"n": {
+"count": "prev"
+},
+"op": "draw"
+}],
+"up2": [{
+"n": 4,
+"op": "junk_exhaust"
+}, {
+"n": {
+"count": "prev"
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}]]
+ops_tags = PackedStringArray("answer")
+ops_tgt_hp_max = []
 why = "no junk card in your hand"
 up2_rider = "en"
 unique_def = {}

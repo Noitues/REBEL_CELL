@@ -31,9 +31,40 @@ text_up2 = "TETHER 4 on any corp segment whose opposite segment is also corp: da
 has_ok_rule = true
 has_why = false
 nm = "TETHER LINE"
-fn_ref = "$fn:TK.CARDS.TETHERLINE.fn"
-tx_ref = "$fn:TK.CARDS.TETHERLINE.tx"
-ok_ref = "$fn:TK.CARDS.TETHERLINE.ok"
+ops = {
+"base": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}],
+"up1": [{
+"n": 4,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}],
+"up2": [{
+"n": 4,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_opposite_corp"
+}], [{
+"c": "seg_opposite_corp"
+}], [{
+"c": "seg_opposite_corp"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

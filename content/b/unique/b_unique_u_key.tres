@@ -13,7 +13,37 @@ cost_status = "FRAGILE"
 cost_card = ""
 cost_text = "you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)"
 effect_text = "SPLICE takes a corp segment of any integrity, costs 0 and draws 1."
-effect_ref = "$fn:TK.UQTX.U_KEY"
+ops = {
+"power": [{
+"op": "rule_mod",
+"rule": "splice_any_hp",
+"tag": "splice"
+}, {
+"op": "cost_mod",
+"set": 0,
+"tag": "splice",
+"which": "tag"
+}, {
+"if": {
+"c": "card_has_tag",
+"tag": "splice"
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uKeyDraw"
+},
+"op": "draw"
+}, {
+"n": {
+"lv": "uKeyEn"
+},
+"op": "energy",
+"when": "now"
+}]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)."
 text_up1 = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. Costs 0. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)."
 id = &"b_unique_u_key"

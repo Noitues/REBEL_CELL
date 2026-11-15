@@ -31,9 +31,101 @@ text_up2 = "A MARKED corp segment (anywhere): if it has 6 or less integrity, tak
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.EXECUTE.fn"
-tx_ref = "$fn:TK.CARDS.EXECUTE.tx"
-ok_ref = "$fn:TK.CARDS.EXECUTE.ok"
+ops = {
+"base": [{
+"op": "unmark",
+"sel": "target"
+}, {
+"else": [{
+"n": {
+"add": 0,
+"lv": "markExecDmg"
+},
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "seg_hp_le",
+"n": {
+"add": 0,
+"lv": "markExecHp"
+}
+},
+"op": "branch",
+"then": [{
+"energy": {
+"lv": "markExecRefund"
+},
+"op": "take",
+"sel": "target"
+}]
+}],
+"up1": [{
+"op": "unmark",
+"sel": "target"
+}, {
+"else": [{
+"n": {
+"add": 2,
+"lv": "markExecDmg"
+},
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "seg_hp_le",
+"n": {
+"add": 2,
+"lv": "markExecHp"
+}
+},
+"op": "branch",
+"then": [{
+"energy": {
+"lv": "markExecRefund"
+},
+"op": "take",
+"sel": "target"
+}]
+}],
+"up2": [{
+"op": "unmark",
+"sel": "target"
+}, {
+"else": [{
+"n": {
+"add": 2,
+"lv": "markExecDmg"
+},
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "seg_hp_le",
+"n": {
+"add": 2,
+"lv": "markExecHp"
+}
+},
+"op": "branch",
+"then": [{
+"energy": {
+"lv": "markExecRefund"
+},
+"op": "take",
+"sel": "target"
+}]
+}]
+}
+ops_ok = [[{
+"c": "seg_marked"
+}], [{
+"c": "seg_marked"
+}], [{
+"c": "seg_marked"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

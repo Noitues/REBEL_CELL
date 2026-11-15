@@ -31,9 +31,34 @@ text_up2 = "EXPOSED 3 on any corp segment: it takes +50% from your cards and are
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.EXPOSE.fn"
-tx_ref = "$fn:TK.CARDS.EXPOSE.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

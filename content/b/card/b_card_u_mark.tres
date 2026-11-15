@@ -31,9 +31,23 @@ text_up2 = "UNIQUE POWER (lasts the fight): marks are never used up by your card
 has_ok_rule = true
 has_why = false
 nm = "SPREADING BRAND"
-fn_ref = "$fn:TK.CARDS.U_MARK.fn"
-tx_ref = "$fn:TK.CARDS.U_MARK.tx"
-ok_ref = "$fn:TK.CARDS.U_MARK.ok"
+ops = {
+"base": [{
+"id": "U_MARK",
+"op": "power"
+}],
+"up1": [{
+"id": "U_MARK",
+"op": "power"
+}],
+"up2": [{
+"id": "U_MARK",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {

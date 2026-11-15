@@ -11,5 +11,22 @@ text = "Hollow point: card hits deal +1 on a segment with 3 or less integrity (C
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+ops = {
+"base": [{
+"add": {
+"lv": "hollowDmg"
+},
+"if": {
+"c": "seg_hp_le",
+"n": {
+"lv": "hollowHp"
+}
+},
+"op": "damage_mod",
+"prio": 2,
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
 id = &"b_implant_hollowpoint"
 proto_id = "HOLLOWPOINT"

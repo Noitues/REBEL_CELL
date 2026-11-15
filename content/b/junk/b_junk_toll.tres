@@ -11,5 +11,16 @@ why = "TOLL: junk, cannot be played. While it is in your hand every other card y
 lever_burn_hp = ""
 levers = "tollMax, junkToll"
 playable_junk = false
+ops = {
+"base": [{
+"add": 1,
+"cap_total": {
+"lv": "tollMax"
+},
+"op": "cost_mod",
+"per_copy_in_hand": true,
+"which": "all_but_answers"
+}]
+}
 id = &"b_junk_toll"
 proto_id = "TOLL"

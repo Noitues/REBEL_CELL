@@ -31,9 +31,53 @@ text_up2 = "+4 integrity to one of your segments and clear its [VIRUS|virus]. [D
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.FORTIFY.fn"
-tx_ref = "$fn:TK.CARDS.FORTIFY.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "heal",
+"sel": "target"
+}, {
+"op": "clear_virus",
+"sel": "target"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"n": 4,
+"op": "heal",
+"sel": "target"
+}, {
+"op": "clear_virus",
+"sel": "target"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"n": 4,
+"op": "heal",
+"sel": "target"
+}, {
+"op": "clear_virus",
+"sel": "target"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

@@ -11,5 +11,25 @@ text = "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
 build = "DISABLE"
+ops = {
+"base": [{
+"if": {
+"c": "card_has_tag",
+"sel": "target",
+"side": "corp",
+"tag": "snare"
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "snareWeak"
+},
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}]
+}]
+}
 id = &"b_implant_snare"
 proto_id = "SNARE"

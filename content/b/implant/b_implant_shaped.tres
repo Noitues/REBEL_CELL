@@ -11,5 +11,15 @@ text = "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SH
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false
 build = "SPLASH"
+ops = {
+"base": [{
+"add": {
+"lv": "shapedBonus"
+},
+"op": "damage_mod",
+"src": "area",
+"stage": "hitmods_area"
+}]
+}
 id = &"b_implant_shaped"
 proto_id = "SHAPED"

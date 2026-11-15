@@ -8,8 +8,8 @@ extends BContentData
 @export_multiline var fire_text: String = ""
 @export var protocol_name: String = ""
 @export_multiline var protocol_text: String = ""
-## Opaque "$fn:<path>" reference to the prototype's protocol function until S1b.
-@export var protocol_ref: String = ""
+## Operations by slot: proto (what the segment does), fire (what it does when the pointer fires), passive.
+@export var ops: Dictionary = {}
 ## What the type does in a raid (prose; the raid kit is on hold).
 @export var raid_role: String = ""
 
@@ -24,4 +24,5 @@ func validate() -> PackedStringArray:
 		errors.append("Segment type %s: hp must be positive." % id)
 	if protocol_name == "" or fire_text == "":
 		errors.append("Segment type %s: protocol name or fire text missing." % id)
+	errors.append_array(BOpData.check_row("Protocol %s" % id, ops, ["proto", "fire", "passive"]))
 	return errors

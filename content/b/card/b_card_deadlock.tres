@@ -31,9 +31,47 @@ text_up2 = "4 damage to every corp segment whose protocol is switched off this E
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.DEADLOCK.fn"
-tx_ref = "$fn:TK.CARDS.DEADLOCK.tx"
-ok_ref = "$fn:TK.CARDS.DEADLOCK.ok"
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "b18Deadlock"
+},
+"op": "hit",
+"sel": "corp_switched_off"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "b18Deadlock"
+},
+"op": "hit",
+"sel": "corp_switched_off"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "b18Deadlock"
+},
+"op": "hit",
+"sel": "corp_switched_off"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_switched_off"
+}], [{
+"c": "exists",
+"sel": "corp_switched_off"
+}], [{
+"c": "exists",
+"sel": "corp_switched_off"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no corp segment is switched off this END TURN (SCRAMBLE, DISARM, SHOCK or JAM first)"
 up2_rider = "draw"
 unique_def = {}

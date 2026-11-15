@@ -13,7 +13,15 @@ cost_status = ""
 cost_card = ""
 cost_text = "your max health is 4 lower on every street while it is in your deck"
 effect_text = ""
-effect_ref = "$fn:TK.UQTX.U_ECHO"
+ops = {
+"power": [{
+"n": {
+"lv": "uEchoMul"
+},
+"op": "rule_mod",
+"rule": "power_mul"
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER card. COST: your max health is 4 lower on every street while it is in your deck."
 text_up1 = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER card. Costs 1. COST: your max health is 4 lower on every street while it is in your deck."
 id = &"b_unique_u_echo"

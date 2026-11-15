@@ -31,9 +31,59 @@ text_up2 = "DELAYED: put a charge on one of your segments. In 2 END TURNs (this 
 has_ok_rule = true
 has_why = false
 nm = "TIME LOCK"
-fn_ref = "$fn:TK.CARDS.TIMELOCK.fn"
-tx_ref = "$fn:TK.CARDS.TIMELOCK.tx"
-ok_ref = "$fn:TK.CARDS.TIMELOCK.ok"
+ops = {
+"base": [{
+"delay": {
+"lv": "lockDelay"
+},
+"hp": {
+"add": 0,
+"lv": "lockHp"
+},
+"kind": "lock",
+"op": "charge",
+"sel": "target"
+}],
+"up1": [{
+"delay": {
+"lv": "lockDelay"
+},
+"hp": {
+"add": 2,
+"lv": "lockHp"
+},
+"kind": "lock",
+"op": "charge",
+"sel": "target"
+}],
+"up2": [{
+"delay": {
+"lv": "lockDelay"
+},
+"hp": {
+"add": 2,
+"lv": "lockHp"
+},
+"kind": "lock",
+"op": "charge",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

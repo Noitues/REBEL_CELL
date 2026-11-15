@@ -9,7 +9,12 @@ holder = "seg"
 side = "buff"
 icon = "SEL"
 text = "Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after."
-text_ref = "$fn:TK.ST.SEALED.tx"
+ops = {
+"base": [{
+"op": "immune",
+"to": ["damage", "status", "take", "target", "protocol", "counter", "tick", "expire", "reseal"]
+}]
+}
 levers = PackedStringArray()
 duration_rule = "seal"
 runner_debuff = false

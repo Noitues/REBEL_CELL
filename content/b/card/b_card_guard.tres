@@ -31,9 +31,71 @@ text_up2 = "The next 2 hits on one of your segments this END TURN (a protocol or
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.GUARD.fn"
-tx_ref = "$fn:TK.CARDS.GUARD.tx"
-ok_ref = "$fn:TK.CARDS.GUARD.ok"
+ops = {
+"base": [{
+"args": {
+"sel": "target"
+},
+"id": "syn_block_hp",
+"op": "named"
+}, {
+"imp_bonus": true,
+"mode": "add",
+"n": {
+"lv": "guardHits",
+"mul": 1
+},
+"op": "guard",
+"sel": "target"
+}],
+"up1": [{
+"args": {
+"sel": "target"
+},
+"id": "syn_block_hp",
+"op": "named"
+}, {
+"imp_bonus": true,
+"mode": "add",
+"n": {
+"lv": "guardHits",
+"mul": 2
+},
+"op": "guard",
+"sel": "target"
+}],
+"up2": [{
+"args": {
+"sel": "target"
+},
+"id": "syn_block_hp",
+"op": "named"
+}, {
+"imp_bonus": true,
+"mode": "add",
+"n": {
+"lv": "guardHits",
+"mul": 2
+},
+"op": "guard",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_unguarded"
+}], [{
+"c": "seg_unguarded"
+}], [{
+"c": "seg_unguarded"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

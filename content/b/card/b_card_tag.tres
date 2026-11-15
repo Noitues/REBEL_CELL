@@ -31,9 +31,40 @@ text_up2 = "MARK a corp segment (anywhere): the mark stays until you take it. Al
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.TAG.fn"
-tx_ref = "$fn:TK.CARDS.TAG.tx"
-ok_ref = "$fn:TK.CARDS.TAG.ok"
+ops = {
+"base": [{
+"op": "mark",
+"sel": "target"
+}],
+"up1": [{
+"op": "mark",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_nb_corp_raw"
+}],
+"up2": [{
+"op": "mark",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_nb_corp_raw"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_unmarked"
+}], [{
+"c": "seg_unmarked"
+}], [{
+"c": "seg_unmarked"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

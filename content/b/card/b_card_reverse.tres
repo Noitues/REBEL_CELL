@@ -31,9 +31,35 @@ text_up2 = "This END TURN the corp spin goes the other way. Costs 0. ++: draw a 
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.REVERSE.fn"
-tx_ref = "$fn:TK.CARDS.REVERSE.tx"
-ok_ref = "$fn:TK.CARDS.REVERSE.ok"
+ops = {
+"base": [{
+"flag": "rev",
+"op": "turn_flag"
+}],
+"up1": [{
+"flag": "rev",
+"op": "turn_flag"
+}],
+"up2": [{
+"flag": "rev",
+"op": "turn_flag"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "flag_unset",
+"flag": "rev"
+}], [{
+"c": "flag_unset",
+"flag": "rev"
+}], [{
+"c": "flag_unset",
+"flag": "rev"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

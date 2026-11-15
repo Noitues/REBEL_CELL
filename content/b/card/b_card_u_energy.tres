@@ -31,9 +31,48 @@ text_up2 = "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energ
 has_ok_rule = true
 has_why = false
 nm = "FIRST STRIKE"
-fn_ref = "$fn:TK.CARDS.U_ENERGY.fn"
-tx_ref = "$fn:TK.CARDS.U_ENERGY.tx"
-ok_ref = "$fn:TK.CARDS.U_ENERGY.ok"
+ops = {
+"base": [{
+"id": "U_ENERGY",
+"op": "power"
+}, {
+"n": {
+"add": 0,
+"lv": "uEnergyNow"
+},
+"op": "energy",
+"when": "now"
+}],
+"up1": [{
+"id": "U_ENERGY",
+"op": "power"
+}, {
+"n": {
+"add": 3,
+"lv": "uEnergyNow"
+},
+"op": "energy",
+"when": "now"
+}],
+"up2": [{
+"id": "U_ENERGY",
+"op": "power"
+}, {
+"n": {
+"add": 3,
+"lv": "uEnergyNow"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {

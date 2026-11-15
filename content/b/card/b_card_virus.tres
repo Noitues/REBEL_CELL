@@ -31,9 +31,47 @@ text_up2 = "Any corp segment: 2 damage now and 2 [VIRUS]. ++: +1 virus on the ta
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.VIRUS.fn"
-tx_ref = "$fn:TK.CARDS.VIRUS.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target"
+}, {
+"n": 2,
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"mode": "add",
+"n": 2,
+"op": "virus",
+"sel": "target"
+}, {
+"n": 2,
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"mode": "add",
+"n": 2,
+"op": "virus",
+"sel": "target"
+}, {
+"n": 2,
+"op": "hit",
+"sel": "target"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

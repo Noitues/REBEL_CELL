@@ -31,9 +31,83 @@ text_up2 = "A MARKED corp segment: if it is EXPOSED, take it whatever its integr
 has_ok_rule = true
 has_why = false
 nm = "DEATH WARRANT"
-fn_ref = "$fn:TK.CARDS.DEATHWARRANT.fn"
-tx_ref = "$fn:TK.CARDS.DEATHWARRANT.tx"
-ok_ref = "$fn:TK.CARDS.DEATHWARRANT.ok"
+ops = {
+"base": [{
+"op": "unmark",
+"sel": "target"
+}, {
+"else": [{
+"n": {
+"add": 0,
+"lv": "b18Warrant"
+},
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "branch",
+"then": [{
+"op": "take",
+"sel": "target"
+}]
+}],
+"up1": [{
+"op": "unmark",
+"sel": "target"
+}, {
+"else": [{
+"n": {
+"add": 2,
+"lv": "b18Warrant"
+},
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "branch",
+"then": [{
+"op": "take",
+"sel": "target"
+}]
+}],
+"up2": [{
+"op": "unmark",
+"sel": "target"
+}, {
+"else": [{
+"n": {
+"add": 2,
+"lv": "b18Warrant"
+},
+"op": "hit",
+"sel": "target"
+}],
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "branch",
+"then": [{
+"op": "take",
+"sel": "target"
+}]
+}]
+}
+ops_ok = [[{
+"c": "seg_marked"
+}], [{
+"c": "seg_marked"
+}], [{
+"c": "seg_marked"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

@@ -9,7 +9,29 @@ holder = "seg"
 side = "debuff"
 icon = "STN"
 text = "Its next protocol does not run. It cannot be stunned again for 1 END TURN after that."
-text_ref = "$fn:TK.ST.STUN.tx"
+ops = {
+"base": [{
+"on": "proto.run",
+"op": "trigger",
+"prio": 3,
+"then": [{
+"op": "cancel",
+"what": "protocol"
+}, {
+"n": 0,
+"op": "status_set",
+"sel": "self",
+"st": "STUN"
+}, {
+"n": {
+"lv": "stStunCd"
+},
+"op": "status_set",
+"sel": "self",
+"st": "STUNCD"
+}]
+}]
+}
 levers = PackedStringArray("stStunCd")
 duration_rule = "used"
 runner_debuff = false

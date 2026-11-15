@@ -31,9 +31,54 @@ text_up2 = "[EXHAUST|Exhaust] every junk card (GLITCH, BURN, DEAD CODE, LEAK, TO
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.RECYCLE.fn"
-tx_ref = "$fn:TK.CARDS.RECYCLE.tx"
-ok_ref = "$fn:TK.CARDS.RECYCLE.ok"
+ops = {
+"base": [{
+"all": true,
+"energy_each": 1,
+"op": "junk_exhaust"
+}, {
+"n": {
+"count": "prev",
+"mul": 1
+},
+"op": "draw"
+}],
+"up1": [{
+"all": true,
+"energy_each": 1,
+"op": "junk_exhaust"
+}, {
+"n": {
+"count": "prev",
+"mul": 2
+},
+"op": "draw"
+}],
+"up2": [{
+"all": true,
+"energy_each": 1,
+"op": "junk_exhaust"
+}, {
+"n": {
+"count": "prev",
+"mul": 2
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}]]
+ops_tags = PackedStringArray("answer")
+ops_tgt_hp_max = []
 why = "no junk card in your hand"
 up2_rider = "en"
 unique_def = {}

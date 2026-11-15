@@ -11,5 +11,20 @@ text = "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAI
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+ops = {
+"base": [{
+"every": {
+"lv": "rageEvery"
+},
+"on": "take",
+"op": "trigger",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}]
+}]
+}
 id = &"b_implant_momcell"
 proto_id = "MOMCELL"

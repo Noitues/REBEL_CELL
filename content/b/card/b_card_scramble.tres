@@ -31,9 +31,34 @@ text_up2 = "A corp segment: its protocol does not run this END TURN. Costs 0. ++
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SCRAMBLE.fn"
-tx_ref = "$fn:TK.CARDS.SCRAMBLE.tx"
-ok_ref = "$fn:TK.CARDS.SCRAMBLE.ok"
+ops = {
+"base": [{
+"op": "scramble",
+"sel": "target"
+}],
+"up1": [{
+"op": "scramble",
+"sel": "target"
+}],
+"up2": [{
+"op": "scramble",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_scrambled"
+}], [{
+"c": "seg_not_scrambled"
+}], [{
+"c": "seg_not_scrambled"
+}]]
+ops_tags = PackedStringArray("disabler")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

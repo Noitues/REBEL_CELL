@@ -18,6 +18,13 @@ setup = PackedStringArray("SIGNALLOSS", "SCRAMBLE", "SPOOF", "JAM")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("SIGNALLOSS", "DEADLOCK", "FLATLINE", "SHRED", "HIJACK", "CORDON")
 implant_up_text = "every corp segment starts WEAKENED 1"
-implant_up_ref = "$fn:TK.IUPB.DISABLE.fn"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "corp_all",
+"st": "WEAKENED"
+}]
+}
 id = &"b_build_disable"
 proto_id = "DISABLE"

@@ -11,5 +11,19 @@ text = "Autoloader: TURRETs and NODEs that fire from a card (not a pointer) deal
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
 build = "FIRE"
+ops = {
+"base": [{
+"add": {
+"lv": "fireAuto"
+},
+"if": {
+"c": "phase_is",
+"id": "play"
+},
+"op": "damage_mod",
+"src": "fire_card",
+"stage": "fire_out"
+}]
+}
 id = &"b_implant_autoloader"
 proto_id = "AUTOLOADER"

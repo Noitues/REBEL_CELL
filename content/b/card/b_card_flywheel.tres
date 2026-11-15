@@ -31,9 +31,42 @@ text_up2 = "+1 energy for every 2 other cards in your hand (at most 3). Partners
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.FLYWHEEL.fn"
-tx_ref = "$fn:TK.CARDS.FLYWHEEL.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"cap": 2,
+"count": "hand_size",
+"div": 2
+},
+"op": "energy",
+"when": "now"
+}],
+"up1": [{
+"n": {
+"cap": 3,
+"count": "hand_size",
+"div": 2
+},
+"op": "energy",
+"when": "now"
+}],
+"up2": [{
+"n": {
+"cap": 3,
+"count": "hand_size",
+"div": 2
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

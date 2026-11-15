@@ -11,5 +11,23 @@ text = "Buffered cache: the 4th card you play each turn draws 1 (DRAW)."
 plus = "draw 1 extra card in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
+ops = {
+"base": [{
+"if": {
+"c": "nth_in_turn",
+"n": {
+"lv": "bufN"
+}
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "bufDraw"
+},
+"op": "draw"
+}]
+}]
+}
 id = &"b_implant_buffered"
 proto_id = "BUFFERED"

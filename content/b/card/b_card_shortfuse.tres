@@ -31,9 +31,47 @@ text_up2 = "Every DELAYED charge you have counts down 2 END TURNs sooner (never 
 has_ok_rule = true
 has_why = false
 nm = "SHORT FUSE"
-fn_ref = "$fn:TK.CARDS.SHORTFUSE.fn"
-tx_ref = "$fn:TK.CARDS.SHORTFUSE.tx"
-ok_ref = "$fn:TK.CARDS.SHORTFUSE.ok"
+ops = {
+"base": [{
+"floor": 1,
+"n": {
+"add": 0,
+"lv": "fuseStep"
+},
+"op": "charges_advance"
+}],
+"up1": [{
+"floor": 1,
+"n": {
+"add": 1,
+"lv": "fuseStep"
+},
+"op": "charges_advance"
+}],
+"up2": [{
+"floor": 1,
+"n": {
+"add": 1,
+"lv": "fuseStep"
+},
+"op": "charges_advance"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "charge_left_gt1"
+}], [{
+"c": "charge_left_gt1"
+}], [{
+"c": "charge_left_gt1"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

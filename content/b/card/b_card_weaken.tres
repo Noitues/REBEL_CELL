@@ -31,9 +31,46 @@ text_up2 = "WEAKENED 4 on any corp segment: its protocol deals 1 less for 4 turn
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.WEAKEN.fn"
-tx_ref = "$fn:TK.CARDS.WEAKEN.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"n": 4,
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"n": 4,
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

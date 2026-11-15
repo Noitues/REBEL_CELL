@@ -11,5 +11,29 @@ text = "Hot streak: when you take your 3rd segment in one turn: +2 energy and dr
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+ops = {
+"base": [{
+"if": {
+"c": "nth_take_turn",
+"n": {
+"lv": "hotStreakN"
+}
+},
+"on": "take",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "hotStreakE"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"lv": "hotStreakD"
+},
+"op": "draw"
+}]
+}]
+}
 id = &"b_implant_hotstreak"
 proto_id = "HOTSTREAK"

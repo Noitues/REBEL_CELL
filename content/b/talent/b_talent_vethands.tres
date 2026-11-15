@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "VETERAN HANDS"
 text = "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
 class_id = "GUNNER"
+ops = {}
+ops_held = "raid"
 id = &"b_talent_vethands"
 proto_id = "VETHANDS"

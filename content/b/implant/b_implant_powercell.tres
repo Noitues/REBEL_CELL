@@ -11,5 +11,17 @@ text = "Power cell: POWER cards cost 1 less (never below 0). Build: POWER."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
 build = "POWER"
+ops = {
+"base": [{
+"add": {
+"lv": "powerCostCut",
+"mul": -1
+},
+"floor": 0,
+"kind": "POWER",
+"op": "cost_mod",
+"which": "kind"
+}]
+}
 id = &"b_implant_powercell"
 proto_id = "POWERCELL"

@@ -31,9 +31,36 @@ text_up2 = "POWER (lasts the fight): every other POWER you play from now on draw
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.CATALYST.fn"
-tx_ref = "$fn:TK.CARDS.CATALYST.tx"
-ok_ref = "$fn:TK.CARDS.CATALYST.ok"
+ops = {
+"base": [{
+"id": "CATALYST",
+"op": "power"
+}],
+"up1": [{
+"id": "CATALYST",
+"op": "power"
+}],
+"up2": [{
+"id": "CATALYST",
+"op": "power"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "CATALYST"
+}], [{
+"c": "power_absent",
+"id": "CATALYST"
+}], [{
+"c": "power_absent",
+"id": "CATALYST"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

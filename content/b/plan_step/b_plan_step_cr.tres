@@ -9,5 +9,17 @@ effects = [{
 "kind": "crush",
 "params": {}
 }]
+ops = {
+"base": [{
+"kind": "crush",
+"n": {
+"cfg": "crushDmg"
+},
+"op": "aim_land",
+"pen": {
+"lv": "crushPen"
+}
+}]
+}
 id = &"b_plan_step_cr"
 proto_id = "cr"

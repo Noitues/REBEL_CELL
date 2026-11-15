@@ -31,9 +31,23 @@ text_up2 = "UNIQUE POWER (lasts the fight): every NODE and TURRET you own hits o
 has_ok_rule = true
 has_why = false
 nm = "CROSSFIRE NEXUS"
-fn_ref = "$fn:TK.CARDS.U_FIRE.fn"
-tx_ref = "$fn:TK.CARDS.U_FIRE.tx"
-ok_ref = "$fn:TK.CARDS.U_FIRE.ok"
+ops = {
+"base": [{
+"id": "U_FIRE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_FIRE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_FIRE",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {

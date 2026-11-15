@@ -11,5 +11,15 @@ text = "Etching acid: CORRODE deals 1 more on every segment that has it (VIRUS, 
 plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false
 build = "DELAY"
+ops = {
+"base": [{
+"add": {
+"lv": "etchAdd"
+},
+"op": "damage_mod",
+"src": "virus",
+"stage": "corrode_tick"
+}]
+}
 id = &"b_implant_etching"
 proto_id = "ETCHING"

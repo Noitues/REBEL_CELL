@@ -9,7 +9,23 @@ holder = "runner"
 side = "debuff"
 icon = "STA"
 text = "Your card damage is 25% lower (rounded up, never below 1). Stacks = turns left."
-text_ref = "$fn:TK.ST.STATIC.tx"
+ops = {
+"base": [{
+"if": {
+"c": "runner_has_status",
+"st": "STATIC"
+},
+"min1": true,
+"op": "damage_mod",
+"pct": {
+"lv": "stStaticPct",
+"mul": -1
+},
+"round": "up",
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
 levers = PackedStringArray("stStaticPct")
 duration_rule = "decay"
 runner_debuff = true

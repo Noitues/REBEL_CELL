@@ -31,9 +31,44 @@ text_up2 = "Every corp segment next to one of yours is scrambled: its protocol d
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.LOCKDOWN.fn"
-tx_ref = "$fn:TK.CARDS.LOCKDOWN.tx"
-ok_ref = "$fn:TK.CARDS.LOCKDOWN.ok"
+ops = {
+"base": [{
+"op": "scramble",
+"sel": "corp_adj_ours"
+}],
+"up1": [{
+"op": "scramble",
+"sel": "corp_adj_ours"
+}],
+"up2": [{
+"op": "scramble",
+"sel": "corp_adj_ours"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"if": {
+"c": "seg_not_scrambled"
+},
+"sel": "corp_adj_ours"
+}], [{
+"c": "exists",
+"if": {
+"c": "seg_not_scrambled"
+},
+"sel": "corp_adj_ours"
+}], [{
+"c": "exists",
+"if": {
+"c": "seg_not_scrambled"
+},
+"sel": "corp_adj_ours"
+}]]
+ops_tags = PackedStringArray("disabler")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

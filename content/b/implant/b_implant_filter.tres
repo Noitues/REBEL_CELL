@@ -11,5 +11,19 @@ text = "Trash filter: the first junk card you draw each fight is exhausted inste
 plus = "draw 1 extra card in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
+ops = {
+"base": [{
+"on": "draw_junk",
+"once": "fight",
+"op": "trigger",
+"then": [{
+"op": "cancel",
+"what": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}]
+}
 id = &"b_implant_filter"
 proto_id = "FILTER"

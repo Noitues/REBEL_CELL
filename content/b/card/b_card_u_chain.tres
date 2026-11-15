@@ -31,9 +31,26 @@ text_up2 = "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. C
 has_ok_rule = true
 has_why = false
 nm = "UNBROKEN LINE"
-fn_ref = "$fn:TK.CARDS.U_CHAIN.fn"
-tx_ref = "$fn:TK.CARDS.U_CHAIN.tx"
-ok_ref = "$fn:TK.CARDS.U_CHAIN.ok"
+ops = {
+"base": [{
+"id": "U_CHAIN",
+"op": "power"
+}],
+"up1": [{
+"id": "U_CHAIN",
+"op": "power"
+}],
+"up2": [{
+"id": "U_CHAIN",
+"op": "power"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {

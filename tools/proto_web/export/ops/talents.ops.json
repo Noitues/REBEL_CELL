@@ -1,0 +1,11 @@
+{
+ "note": "Talents that act in a fight or street (slice S1b part 2). RAID HOLD: every other talent acts only in raids or in the campaign XP / shop layer and is listed in held (no ops yet; S5).",
+ "talents": {
+  "COMBO": {"ops": [{"op": "start_mod", "field": "chain_energy", "n": {"lv": "chainTalent"}, "per": "holder"}], "engine": ["fightCfg0 L793 (chainEnergy + chainTalent per crew operative with COMBO; holders stack)"], "text_slots": ["netrun"], "note": "the tx's 'Raid:' half is raid, held"}
+ },
+ "held": {
+  "raid": ["AP", "BANK", "CQB", "CROSS", "DMG", "EXEC", "FORT", "HAGGLE", "HEAD", "HOLSTER", "MENDER", "OVERRIDE", "OVERSEER", "PACK", "PIERCE", "QUICK", "RANGEFINDER", "REACH", "RESON", "SCOPE", "SHOT", "SHRAPNEL", "SIGNAL", "SKEET", "STAR", "STATIC", "SWARMTAC", "TANK", "VETHANDS"],
+  "campaign_xp": ["LEARN", "TRAINER"],
+  "partial_raid": ["COMBO"]
+ }
+}

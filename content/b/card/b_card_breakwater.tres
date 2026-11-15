@@ -31,9 +31,47 @@ text_up2 = "SEAL one of your segments for the corp's next END TURN (as SANCTUARY
 has_ok_rule = true
 has_why = false
 nm = "BREAKWATER"
-fn_ref = "$fn:TK.CARDS.BREAKWATER.fn"
-tx_ref = "$fn:TK.CARDS.BREAKWATER.tx"
-ok_ref = "$fn:TK.CARDS.BREAKWATER.ok"
+ops = {
+"base": [{
+"op": "seal_own",
+"pay": 1,
+"pay_n": {
+"lv": "sealPayN"
+},
+"sel": "target"
+}],
+"up1": [{
+"op": "seal_own",
+"pay": 2,
+"pay_n": {
+"lv": "sealPayN"
+},
+"sel": "target"
+}],
+"up2": [{
+"op": "seal_own",
+"pay": 2,
+"pay_n": {
+"lv": "sealPayN"
+},
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_psealed"
+}], [{
+"c": "seg_not_psealed"
+}], [{
+"c": "seg_not_psealed"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

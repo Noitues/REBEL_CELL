@@ -13,7 +13,23 @@ cost_status = "TRACED"
 cost_card = ""
 cost_text = "you start every fight TRACED (the first segment the corp takes costs double health)"
 effect_text = "hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free)."
-effect_ref = "$fn:TK.UQTX.U_TWICE"
+ops = {
+"power": [{
+"n": {
+"lv": "uHand"
+},
+"op": "rule_mod",
+"rule": "hand_size_set"
+}, {
+"cost_min": 1,
+"free": true,
+"max_turn": {
+"lv": "uTwiceMax"
+},
+"op": "replay_card",
+"skip_kinds": ["POWER"]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
 text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
 id = &"b_unique_u_twice"

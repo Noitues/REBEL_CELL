@@ -11,5 +11,19 @@ text = "Tracker: every MARKED corp segment takes 1 damage at the start of each E
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
 build = "MARK"
+ops = {
+"base": [{
+"on": "end.marks",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "markTrackDmg"
+},
+"op": "hit",
+"sel": "corp_marked_any",
+"src": "tick"
+}]
+}]
+}
 id = &"b_implant_tracker"
 proto_id = "TRACKER"

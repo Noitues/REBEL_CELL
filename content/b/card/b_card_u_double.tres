@@ -31,9 +31,23 @@ text_up2 = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice.
 has_ok_rule = true
 has_why = false
 nm = "DOUBLE TAP"
-fn_ref = "$fn:TK.CARDS.U_DOUBLE.fn"
-tx_ref = "$fn:TK.CARDS.U_DOUBLE.tx"
-ok_ref = "$fn:TK.CARDS.U_DOUBLE.ok"
+ops = {
+"base": [{
+"id": "U_DOUBLE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_DOUBLE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_DOUBLE",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {

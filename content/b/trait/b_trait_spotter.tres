@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "SPOTTER"
 text = "Operators on the spots next to it get +1 reach."
 signature_for = PackedStringArray("HACKER")
+ops = {}
+ops_held = "raid"
 id = &"b_trait_spotter"
 proto_id = "SPOTTER"

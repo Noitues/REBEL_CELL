@@ -9,7 +9,25 @@
    "why": "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN.",
    "lever_burnHp": "burnHp",
    "levers": "burnHp",
-   "playable_junk": false
+   "playable_junk": false,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 0,
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "add",
+        "n": {
+         "lv": "burnHp"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "DEADCODE",
@@ -19,7 +37,10 @@
    "why": "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again.",
    "lever_burnHp": null,
    "levers": "junkDead",
-   "playable_junk": false
+   "playable_junk": false,
+   "ops": {
+    "base": []
+   }
   },
   {
    "id": "GLITCH",
@@ -29,7 +50,22 @@
    "why": "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and cards.",
    "lever_burnHp": null,
    "levers": null,
-   "playable_junk": false
+   "playable_junk": false,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.clean",
+      "then": [
+       {
+        "op": "junk_exhaust",
+        "n": 1,
+        "all": false
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "HANDSHAKE",
@@ -39,7 +75,15 @@
    "why": "HANDSHAKE: play it (1 energy, no effect) before any other card this turn.",
    "lever_burnHp": null,
    "levers": "junkHand",
-   "playable_junk": true
+   "playable_junk": true,
+   "ops": {
+    "base": [
+     {
+      "op": "play_lock",
+      "except_tag": "answer"
+     }
+    ]
+   }
   },
   {
    "id": "LEAK",
@@ -49,7 +93,28 @@
    "why": "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor).",
    "lever_burnHp": null,
    "levers": "leakDmg, leakFloor, junkLeak",
-   "playable_junk": false
+   "playable_junk": false,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.hand",
+      "then": [
+       {
+        "op": "spend_hp",
+        "sel": "ours_weakest_any",
+        "skip_sealed": true,
+        "keep": {
+         "lv": "leakFloor"
+        },
+        "max": {
+         "lv": "leakDmg"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "TOLL",
@@ -59,7 +124,20 @@
    "why": "TOLL: junk, cannot be played. While it is in your hand every other card you play costs 1 more.",
    "lever_burnHp": null,
    "levers": "tollMax, junkToll",
-   "playable_junk": false
+   "playable_junk": false,
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "all_but_answers",
+      "add": 1,
+      "per_copy_in_hand": true,
+      "cap_total": {
+       "lv": "tollMax"
+      }
+     }
+    ]
+   }
   }
  ],
  "uqJunk": "$fn:TK.uqJunk"

@@ -9,7 +9,23 @@ holder = "seg"
 side = "debuff"
 icon = "TET"
 text = "When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left."
-text_ref = "$fn:TK.ST.TETHER.tx"
+ops = {
+"base": [{
+"on": "hit.taken",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "hit_dmg"
+},
+"op": "hit",
+"reach": {
+"lv": "stTetherLink"
+},
+"sel": "self_link",
+"src": "tether"
+}]
+}]
+}
 levers = PackedStringArray("stTetherLink")
 duration_rule = "decay"
 runner_debuff = false

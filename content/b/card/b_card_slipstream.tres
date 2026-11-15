@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): the first segment you take each turn draws 
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SLIPSTREAM.fn"
-tx_ref = "$fn:TK.CARDS.SLIPSTREAM.tx"
-ok_ref = "$fn:TK.CARDS.SLIPSTREAM.ok"
+ops = {
+"base": [{
+"id": "SLIPSTREAM",
+"op": "power"
+}],
+"up1": [{
+"id": "SLIPSTREAM",
+"op": "power"
+}],
+"up2": [{
+"id": "SLIPSTREAM",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "SLIPSTREAM"
+}], [{
+"c": "power_absent",
+"id": "SLIPSTREAM"
+}], [{
+"c": "power_absent",
+"id": "SLIPSTREAM"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

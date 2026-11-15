@@ -31,9 +31,38 @@ text_up2 = "Raise WALLs on up to 3 boundaries between two of your own segments (
 has_ok_rule = true
 has_why = false
 nm = "CORDON"
-fn_ref = "$fn:TK.CARDS.CORDON.fn"
-tx_ref = "$fn:TK.CARDS.CORDON.tx"
-ok_ref = "$fn:TK.CARDS.CORDON.ok"
+ops = {
+"base": [{
+"mode": "lowest",
+"n": 2,
+"op": "wall_own"
+}],
+"up1": [{
+"mode": "lowest",
+"n": 3,
+"op": "wall_own"
+}],
+"up2": [{
+"mode": "lowest",
+"n": 3,
+"op": "wall_own"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "own_bound_free"
+}], [{
+"c": "exists",
+"sel": "own_bound_free"
+}], [{
+"c": "exists",
+"sel": "own_bound_free"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

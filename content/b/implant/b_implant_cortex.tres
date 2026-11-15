@@ -11,5 +11,14 @@ text = "Overclocked cortex: start every fight with FOCUS 1."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
 build = "FIRE"
+ops = {
+"base": [{
+"mode": "set",
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "FOCUS"
+}]
+}
 id = &"b_implant_cortex"
 proto_id = "CORTEX"

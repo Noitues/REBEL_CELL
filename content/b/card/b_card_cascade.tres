@@ -31,9 +31,50 @@ text_up2 = "Every corp segment doubles its CORRODE and EXPOSED stacks, and every
 has_ok_rule = true
 has_why = true
 nm = "CASCADE FAILURE"
-fn_ref = "$fn:TK.CARDS.CASCADE.fn"
-tx_ref = "$fn:TK.CARDS.CASCADE.tx"
-ok_ref = "$fn:TK.CARDS.CASCADE.ok"
+ops = {
+"base": [{
+"mul": 2,
+"op": "stack_mul",
+"sel": "corp_all",
+"sts": ["CORRODE", "EXPOSED"],
+"virus_if": "CORRODE"
+}],
+"up1": [{
+"mul": 2,
+"op": "stack_mul",
+"sel": "corp_all",
+"sts": ["CORRODE", "EXPOSED"],
+"virus_if": "CORRODE"
+}],
+"up2": [{
+"mul": 2,
+"op": "stack_mul",
+"sel": "corp_all",
+"sts": ["CORRODE", "EXPOSED"],
+"virus_if": "CORRODE"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_with_status",
+"st": ["CORRODE", "EXPOSED"]
+}], [{
+"c": "exists",
+"sel": "corp_with_status",
+"st": ["CORRODE", "EXPOSED"]
+}], [{
+"c": "exists",
+"sel": "corp_with_status",
+"st": ["CORRODE", "EXPOSED"]
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no corp segment is corroding or exposed"
 up2_rider = "vir"
 unique_def = {}

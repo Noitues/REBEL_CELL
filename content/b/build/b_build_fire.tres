@@ -18,6 +18,13 @@ setup = PackedStringArray("BURST", "OVERCLOCK", "CROSSFIRE")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("BURST", "COVERFIRE", "KILLZONE", "CALIBRATION", "FOCUSEDFIRE", "GUNLINE")
 implant_up_text = "start with THORNS 1"
-implant_up_ref = "$fn:TK.IUPB.FIRE.fn"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "THORNS"
+}]
+}
 id = &"b_build_fire"
 proto_id = "FIRE"

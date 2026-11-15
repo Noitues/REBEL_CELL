@@ -13,7 +13,30 @@ cost_status = ""
 cost_card = "GLITCH"
 cost_text = "adds 1 GLITCH junk card to your deck when you take it"
 effect_text = "GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it."
-effect_ref = "$fn:TK.UQTX.U_BLOCK"
+ops = {
+"power": [{
+"n": {
+"lv": "uBlockKeep"
+},
+"op": "rule_mod",
+"rule": "guard_keep"
+}, {
+"if": {
+"c": "src_is",
+"side": "corp"
+},
+"on": "guard_block",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uBlockDmg"
+},
+"op": "hit",
+"sel": "attacker",
+"src": "cm"
+}]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk card to your deck when you take it."
 text_up1 = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it."
 id = &"b_unique_u_block"

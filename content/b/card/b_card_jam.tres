@@ -31,9 +31,47 @@ text_up2 = "The corp wheel does not spin and no type is [ARMED|armed] this END T
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.JAM.fn"
-tx_ref = "$fn:TK.CARDS.JAM.tx"
-ok_ref = "$fn:TK.CARDS.JAM.ok"
+ops = {
+"base": [{
+"flag": "jam",
+"op": "turn_flag"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"flag": "jam",
+"op": "turn_flag"
+}, {
+"ctrl": true,
+"n": 2,
+"op": "draw"
+}],
+"up2": [{
+"flag": "jam",
+"op": "turn_flag"
+}, {
+"ctrl": true,
+"n": 2,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "flag_unset",
+"flag": "jam"
+}], [{
+"c": "flag_unset",
+"flag": "jam"
+}], [{
+"c": "flag_unset",
+"flag": "jam"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

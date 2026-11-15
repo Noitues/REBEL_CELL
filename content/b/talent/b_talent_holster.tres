@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "SECOND HOLSTER"
 text = "Holds one more weapon."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_holster"
 proto_id = "HOLSTER"

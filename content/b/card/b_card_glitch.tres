@@ -31,9 +31,20 @@ text_up2 = "Junk. Cannot be played. Exhausted (gone for the fight) when you end 
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.GLITCH.fn"
-tx_ref = "$fn:TK.CARDS.GLITCH.tx"
-ok_ref = "$fn:TK.CARDS.GLITCH.ok"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and cards."
 up2_rider = ""
 unique_def = {}

@@ -9,7 +9,14 @@ holder = "runner"
 side = "buff"
 icon = "TMP"
 text = "The first card each turn costs 1 less."
-text_ref = "$fn:TK.ST.TEMPO.tx"
+ops = {
+"base": [{
+"add": -1,
+"floor": 0,
+"op": "cost_mod",
+"which": "first_in_turn"
+}]
+}
 levers = PackedStringArray()
 duration_rule = "perm"
 runner_debuff = false

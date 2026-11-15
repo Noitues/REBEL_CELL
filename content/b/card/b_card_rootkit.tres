@@ -31,9 +31,35 @@ text_up2 = "Every corp segment gets 1 [VIRUS]. Costs 1. ++: +1 virus on the targ
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.ROOTKIT.fn"
-tx_ref = "$fn:TK.CARDS.ROOTKIT.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}],
+"up1": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}],
+"up2": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

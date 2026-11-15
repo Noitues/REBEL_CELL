@@ -31,9 +31,23 @@ text_up2 = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp se
 has_ok_rule = true
 has_why = false
 nm = "DEAD AIR"
-fn_ref = "$fn:TK.CARDS.U_DISABLE.fn"
-tx_ref = "$fn:TK.CARDS.U_DISABLE.tx"
-ok_ref = "$fn:TK.CARDS.U_DISABLE.ok"
+ops = {
+"base": [{
+"id": "U_DISABLE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_DISABLE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_DISABLE",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {

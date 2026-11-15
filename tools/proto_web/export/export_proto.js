@@ -44,7 +44,8 @@ function srcOf(name){
   const m=new RegExp("(^|\\n)\\s*const "+name+"\\s*=").exec(code);if(!m)return null;
   const a=m.index+m[0].indexOf("const ");const e=code.indexOf("\n",a);return code.slice(a,e<0?code.length:e)}
 const sortById=a=>a.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id)));
-function write(rel,obj,count){const f=path.join(OUT,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(obj,null,1)+"\n");if(count!=null)COUNTS[rel]=count}
+const OUTS={};           /* rel -> the object written (the ops merge rewrites some) */
+function write(rel,obj,count){OUTS[rel]=obj;const f=path.join(OUT,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(obj,null,1)+"\n");if(count!=null)COUNTS[rel]=count}
 const tryTx=(f,...a)=>{try{const r=f(...a);return typeof r==="string"?r:null}catch(e){return null}};
 const grp=d=>{const m=/^([^:]{2,40}):/.exec(d||"");return m?m[1]:null};
 
@@ -525,7 +526,11 @@ function recordCampaigns(seeds){
     fs.mkdirSync(path.dirname(CAMP_SRC),{recursive:true});fs.writeFileSync(CAMP_SRC,JSON.stringify(all)+String.fromCharCode(10));console.log("seed",seed,"won",e.won,e.end_kind,"screen",e.screen_end,"moves",e.moves,"conceded",e.conceded,e.ms+"ms")}}
 
 /* ------------------------------------------------------------------ main (grows below) */
-const STEPS=[exportLevers,exportNetrun,exportCorp,exportCampaign,exportRaid,exportRefs,exportRng,exportGolden];
+/* S1b: merge ops/*.ops.json into the rows (field ops), validated against ops/vocabulary.json, text staleness checked */
+function exportOps(){const {mergeOps,FILES}=require("./ops_merge.js");const D={};for(const f of FILES){if(!OUTS[f])throw new Error("EXPORT FAILED: ops merge needs "+f);D[f]=OUTS[f]}
+  const r=mergeOps(D);for(const f of FILES)if(f!=="levers.json")write(f,D[f]);for(const s of r.stale_known)WARN.push("known stale text: "+s);
+  write("ops_vocabulary.json",r.vocabulary,Object.keys(r.vocabulary.ops).length)}
+const STEPS=[exportLevers,exportNetrun,exportCorp,exportCampaign,exportRaid,exportRefs,exportOps,exportRng,exportGolden];
 function main(){fs.mkdirSync(OUT,{recursive:true});{const i=process.argv.indexOf("--record-campaigns");if(i>=0){recordCampaigns(process.argv[i+1].split(",").map(Number));return}}if(process.argv.includes("--probe-scripted")){probeScripted();return}if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
   write("code_only.json",{note:"Hand-written behavior: function source text keyed by '<table>.<id>.<field>'. The Godot port must hand-write these (or generate from the rules in ENGINE_ORDER.md). Source is the page's own minified-ish JS.",count:Object.keys(CODE).length,functions:Object.fromEntries(Object.keys(CODE).sort().map(k=>[k,CODE[k]]))},Object.keys(CODE).length);
   const build=(html.match(/const BUILD_ID="([^"]+)"/)||[])[1];

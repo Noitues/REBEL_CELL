@@ -11,5 +11,13 @@ text = "Regulator: the free-card limit is gone (zero-cost cards stay free). Buil
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+ops = {
+"base": [{
+"field": "free_per_turn",
+"mode": "set",
+"n": 0,
+"op": "start_mod"
+}]
+}
 id = &"b_implant_regulator"
 proto_id = "REGULATOR"

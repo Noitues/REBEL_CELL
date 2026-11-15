@@ -20,8 +20,8 @@ const COST_KINDS: Array[String] = ["corphp", "counter", "esc", "harden", "implan
 @export var cost_text: String = ""
 ## What the power does, as text ("" = none given).
 @export_multiline var effect_text: String = ""
-## Opaque "$fn:<path>" reference to the prototype's effect function until S1b.
-@export var effect_ref: String = ""
+## The standing effect while the power is in play: {power: [ops]} (the card itself is the U_ row of BCardData).
+@export var ops: Dictionary = {}
 @export_multiline var text_base: String = ""
 @export_multiline var text_up1: String = ""
 
@@ -36,6 +36,5 @@ func validate() -> PackedStringArray:
 		errors.append("Unique %s: unknown cost kind '%s'." % [id, cost_kind])
 	if class_id == "" or build == "":
 		errors.append("Unique %s: class or build missing." % id)
-	if effect_ref != "" and not effect_ref.begins_with("$fn:"):
-		errors.append("Unique %s: effect_ref is not a $fn: reference." % id)
+	errors.append_array(BOpData.check_row("Unique %s" % id, ops, ["power"]))
 	return errors

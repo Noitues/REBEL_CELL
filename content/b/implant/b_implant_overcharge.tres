@@ -11,5 +11,24 @@ text = "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity pe
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = true
 build = "BLOCK"
+ops = {
+"base": [{
+"on": "end.energy_left",
+"op": "trigger",
+"then": [{
+"n": {
+"cap": {
+"lv": "spOverMax"
+},
+"count": "energy_unspent",
+"mul": {
+"lv": "spOverHp"
+}
+},
+"op": "heal",
+"sel": "ours_weakest"
+}]
+}]
+}
 id = &"b_implant_overcharge"
 proto_id = "OVERCHARGE"

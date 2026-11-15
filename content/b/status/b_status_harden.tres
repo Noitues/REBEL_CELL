@@ -9,7 +9,22 @@ holder = "wheel"
 side = "buff"
 icon = "HRD"
 text = "Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN."
-text_ref = "$fn:TK.ST.HARDEN.tx"
+ops = {
+"base": [{
+"on": "end.status",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"count": "status_stacks",
+"sel": "wheel",
+"st": "HARDEN"
+},
+"op": "heal",
+"sel": "corp_unhit_turn"
+}]
+}]
+}
 levers = PackedStringArray("stHarden")
 duration_rule = ""
 runner_debuff = false

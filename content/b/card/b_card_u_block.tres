@@ -31,9 +31,23 @@ text_up2 = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a seg
 has_ok_rule = true
 has_why = false
 nm = "KINETIC WALL"
-fn_ref = "$fn:TK.CARDS.U_BLOCK.fn"
-tx_ref = "$fn:TK.CARDS.U_BLOCK.tx"
-ok_ref = "$fn:TK.CARDS.U_BLOCK.ok"
+ops = {
+"base": [{
+"id": "U_BLOCK",
+"op": "power"
+}],
+"up1": [{
+"id": "U_BLOCK",
+"op": "power"
+}],
+"up2": [{
+"id": "U_BLOCK",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {

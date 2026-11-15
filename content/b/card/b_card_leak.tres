@@ -31,9 +31,20 @@ text_up2 = "Junk. Cannot be played. For each LEAK in your hand at END TURN your 
 has_ok_rule = true
 has_why = true
 nm = "LEAK"
-fn_ref = "$fn:TK.CARDS.LEAK.fn"
-tx_ref = "$fn:TK.CARDS.LEAK.tx"
-ok_ref = "$fn:TK.CARDS.LEAK.ok"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor)."
 up2_rider = ""
 unique_def = {}

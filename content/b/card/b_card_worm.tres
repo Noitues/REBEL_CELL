@@ -31,9 +31,47 @@ text_up2 = "Any corp segment and its corp neighbors: 1 [VIRUS] each. 2 damage to
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.WORM.fn"
-tx_ref = "$fn:TK.CARDS.WORM.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target_and_corp_nb"
+}, {
+"n": 0,
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target_and_corp_nb"
+}, {
+"n": 2,
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "target_and_corp_nb"
+}, {
+"n": 2,
+"op": "hit",
+"sel": "target"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

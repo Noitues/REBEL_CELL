@@ -11,5 +11,8 @@ why = "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, 
 lever_burn_hp = ""
 levers = "junkDead"
 playable_junk = false
+ops = {
+"base": []
+}
 id = &"b_junk_deadcode"
 proto_id = "DEADCODE"

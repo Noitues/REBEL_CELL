@@ -13,7 +13,19 @@ cost_status = "STATIC"
 cost_card = ""
 cost_text = "you start every fight STATIC 1 (your card damage is lower on the first turn)"
 effect_text = ""
-effect_ref = "$fn:TK.UQTX.U_MARK"
+ops = {
+"power": [{
+"op": "rule_mod",
+"rule": "marks_kept"
+}, {
+"on": "end.pre",
+"op": "trigger",
+"prio": 5,
+"then": [{
+"op": "mark_spread"
+}]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
 text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
 id = &"b_unique_u_mark"

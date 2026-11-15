@@ -18,6 +18,12 @@ setup = PackedStringArray("FLYWHEEL", "BATTERY", "DYNAMO")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("FLYWHEEL", "REACTOR", "DISCHARGE", "SALVAGE")
 implant_up_text = "+1 energy on the first turn"
-implant_up_ref = "$fn:TK.IUPB.ENERGY.fn"
+implant_up_ops = {
+"base": [{
+"field": "energy_turn1",
+"n": 1,
+"op": "start_mod"
+}]
+}
 id = &"b_build_energy"
 proto_id = "ENERGY"

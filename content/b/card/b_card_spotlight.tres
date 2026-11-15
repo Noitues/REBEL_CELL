@@ -31,9 +31,41 @@ text_up2 = "EXPOSED 3 on every MARKED corp segment. Costs 0. Partners: TAG, EXEC
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.SPOTLIGHT.fn"
-tx_ref = "$fn:TK.CARDS.SPOTLIGHT.tx"
-ok_ref = "$fn:TK.CARDS.SPOTLIGHT.ok"
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "corp_marked",
+"st": "EXPOSED"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "corp_marked",
+"st": "EXPOSED"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "corp_marked",
+"st": "EXPOSED"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_marked"
+}], [{
+"c": "exists",
+"sel": "corp_marked"
+}], [{
+"c": "exists",
+"sel": "corp_marked"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no corp segment is marked (play TAG first)"
 up2_rider = "draw"
 unique_def = {}

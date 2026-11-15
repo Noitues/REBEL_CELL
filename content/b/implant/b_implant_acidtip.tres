@@ -11,5 +11,22 @@ text = "Acid tip: the first card each turn that puts virus on a corp segment als
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+ops = {
+"base": [{
+"if": {
+"arch": "virus",
+"c": "card_targets_corp"
+},
+"on": "play.after",
+"once": "turn",
+"op": "trigger",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}]
+}]
+}
 id = &"b_implant_acidtip"
 proto_id = "ACIDTIP"

@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "BANKER"
 text = "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_bank"
 proto_id = "BANK"

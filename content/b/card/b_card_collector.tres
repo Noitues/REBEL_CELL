@@ -31,9 +31,47 @@ text_up2 = "Every MARKED corp segment takes damage equal to the number of marks 
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.COLLECTOR.fn"
-tx_ref = "$fn:TK.CARDS.COLLECTOR.tx"
-ok_ref = "$fn:TK.CARDS.COLLECTOR.ok"
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"count": "marks_held_corp"
+},
+"op": "hit",
+"sel": "corp_marked"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"count": "marks_held_corp"
+},
+"op": "hit",
+"sel": "corp_marked"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"count": "marks_held_corp"
+},
+"op": "hit",
+"sel": "corp_marked"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_marked"
+}], [{
+"c": "exists",
+"sel": "corp_marked"
+}], [{
+"c": "exists",
+"sel": "corp_marked"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no corp segment is marked (play TAG or DOSSIER first)"
 up2_rider = "draw"
 unique_def = {}

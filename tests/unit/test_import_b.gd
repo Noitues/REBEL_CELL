@@ -3,12 +3,17 @@ extends GutTest
 ## what the export implies (counts and a content hash per kind), ids never collide with old content, the raid
 ## hold is honored, the importer fails loudly, and "tuning is data only" holds at the importer level: three
 ## levers (one per config) and one card changed in a copy of the export change exactly those generated
-## resources and no script. Card NUMBERS are still inside the prototype functions until S1b: this proves the
-## rule for levers, wheels, strength rows, prices, street rules and reference decks, not yet for card effects.
+## resources and no script. Slice S1b: the card effects are ops data now, so one card's op number (with its
+## text) is tuned the same way; the ops are checked against the vocabulary (BOpData) and no content id appears
+## as a literal in a port script.
 
 const Lib := preload("res://tools/import_b/b_import_lib.gd")
 const Check := preload("res://tools/import_b/check_import.gd")
 const WORK := "user://b_import_test"
+
+## Closed enumerations of the rules that happen to spell a content id (a card kind and a card id both "POWER", say):
+## script file -> the literals allowed there. Keep this list empty if you can.
+const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {}
 
 var _lib: RefCounted = null
 
@@ -92,6 +97,17 @@ func test_the_importer_fails_loudly() -> void:
 		["a grouped lever table that disagrees", "campaign", func(j: Dictionary) -> void: j["prices"]["buyDepot"] = 999, "differs from levers.json"],
 		["an unknown card in a reference deck", "ref_decks", func(j: Dictionary) -> void: j["decks"][0]["deck"][0] = "NOSUCHCARD", "no card id or name"],
 		["a float where the schema has an int", "cards", func(j: Dictionary) -> void: j["cards"][0]["price_credits"] = 12.5, "does not fit"],
+		["an unknown op in a card", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops"]["base"][0]["op"] = "teleport", "unknown op"],
+		["an unknown param of an op", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops"]["up1"][0]["bogus"] = 1, "unknown param bogus"],
+		["an unknown selector", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops"]["base"][0]["sel"] = "nowhere", "bad sel value"],
+		["a mistyped amount", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops"]["base"][0]["n"] = "many", "bad amt"],
+		["an unknown status id in an op", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops"]["base"][0]["st"] = "NOSUCH", "bad st value"],
+		["an unknown lever in an amount", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops"]["base"][0]["n"] = {"lv": "noSuchLever"}, "unknown lever"],
+		["an unknown enum value", "implants", func(j: Dictionary) -> void: j["implants"][0]["ops"]["base"][0]["on"] = "moon.rises", "bad enum:hooks"],
+		["an unknown ops slot", "statuses", func(j: Dictionary) -> void: j["statuses"][0]["ops"]["up9"] = [], "unknown ops slot"],
+		["a card without ops", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE").erase("ops"), "no ops"],
+		["a boss variant with an unknown op", "plans", func(j: Dictionary) -> void: j["boss_variants"]["a"]["ops"][0]["op"] = "teleport", "unknown op"],
+		["an op the vocabulary lacks", "ops_vocabulary", func(j: Dictionary) -> void: j["ops"].erase("status"), "unknown op status"],
 	]
 	var n: int = 0
 	for c in cases:
@@ -124,6 +140,7 @@ func test_tuning_is_data_only_at_the_importer_level() -> void:
 			for c in j["cards"]:
 				if c["id"] == "ABLATIVE":
 					c["cost"] = 2
+					c["ops"]["base"][0]["n"] = 3
 					c["text_base"] = String(c["text_base"]).replace("PLATING 1", "PLATING 3")],
 	]
 	var dir: String = _tuned_copy("tune_copy", edits)
@@ -142,13 +159,80 @@ func test_tuning_is_data_only_at_the_importer_level() -> void:
 	assert_eq(_changed_lines(String(base["config/b_street_config.tres"]), String(tuned["config/b_street_config.tres"])), ["rw_c1 = 40 -> rw_c1 = 41"])
 	assert_eq(_changed_lines(String(base["config/b_campaign_config.tres"]), String(tuned["config/b_campaign_config.tres"])), ["buy_depot = 18 -> buy_depot = 19"])
 	var card_lines: Array[String] = _changed_lines(String(base["content/card/b_card_ablative.tres"]), String(tuned["content/card/b_card_ablative.tres"]))
-	assert_eq(card_lines.size(), 2, "the cost line and the text line")
+	assert_eq(card_lines.size(), 3, "the cost line, the ops line (one number) and the text line")
+	assert_true(card_lines.has("\"n\": 1, -> \"n\": 3,"), "the ops number is one of them: %s" % str(card_lines))
 	# no script changed: the generated schemas are byte-equal to the shipped ones, and nothing under scripts/ moved
 	for cfg in Lib.CONFIGS:
 		var name: String = "b_%s_config_data.gd" % cfg
 		assert_eq(String(tuned["scripts/" + name]), String(base["scripts/" + name]), "%s does not change when a value is tuned" % name)
 		assert_eq(String(tuned["scripts/" + name]), FileAccess.get_file_as_string(Lib.SCHEMA_DIR.path_join(name)), "%s equals the shipped schema" % name)
 	assert_eq(_tree_hash("res://scripts"), scripts_before, "the importer wrote nothing under scripts/")
+
+
+func test_ops_are_validated_against_the_vocabulary() -> void:
+	var vocab: BOpVocabularyData = load("res://content/b/op_vocabulary/b_op_vocabulary.tres")
+	assert_not_null(vocab, "the vocabulary resource ships")
+	assert_eq(vocab.ops.size(), 61, "61 operations")
+	assert_eq(vocab.validate().size(), 0, "the vocabulary validates: %s" % "; ".join(vocab.validate()))
+	var good: BOpData = BOpData.from_dict({"op": "status", "sel": "runner", "st": "PLATING", "n": 2})
+	assert_eq(good.validate(vocab).size(), 0, "a good op: %s" % "; ".join(good.validate(vocab)))
+	assert_eq(good.to_dict(), {"op": "status", "sel": "runner", "st": "PLATING", "n": 2}, "round trip")
+	for bad in [
+		[{"op": "teleport"}, "unknown op"],
+		[{"op": "status", "sel": "runner", "st": "PLATING", "n": 2, "color": "red"}, "unknown param color"],
+		[{"op": "status", "sel": "moon", "st": "PLATING", "n": 2}, "bad sel"],
+		[{"op": "status", "sel": "runner", "st": "PLATING", "n": "two"}, "bad amt"],
+		[{"op": "status", "sel": "runner", "st": "PLATING", "n": {"count": "nothing"}}, "unknown count"],
+		[{"op": "trigger", "on": "moon.rises", "then": []}, "bad enum:hooks"],
+		[{"op": "trigger", "on": "take", "then": [{"op": "teleport"}]}, "unknown op"],
+		[{"op": "status", "sel": "runner", "st": "PLATING", "n": 1, "if": {"c": "nonsense"}}, "unknown condition"],
+	]:
+		var errs: PackedStringArray = BOpData.from_dict(bad[0]).validate(vocab)
+		assert_true(" | ".join(errs).contains(String(bad[1])), "%s is rejected with '%s' (got %s)" % [str(bad[0]), bad[1], " | ".join(errs)])
+	# the context checks (levers / cards / statuses of the whole export) only run when a context is given
+	var amt: Dictionary = {"op": "status", "sel": "runner", "st": "PLATING", "n": {"lv": "noSuchLever"}}
+	assert_eq(BOpData.from_dict(amt).validate(vocab).size(), 0, "no context: lever membership unchecked")
+	assert_eq(BOpData.from_dict(amt).validate(vocab, {"levers": {"stPlating": true}}).size(), 1, "with a context: unknown lever")
+	# every shipped row validates by itself (the rows load the shipped vocabulary)
+	var bad_rows: Array[String] = []
+	for kind in ["card", "status", "unique", "implant", "junk", "protocol", "plan_step", "talent", "trait", "build"]:
+		for entry in _lib.kinds[kind]:
+			var res: Resource = ResourceLoader.load("%s/%s/%s.tres" % [Lib.DEFAULT_CONTENT, kind, entry["id"]], "", ResourceLoader.CACHE_MODE_IGNORE)
+			if res == null or not (res as BContentData).validate().is_empty():
+				bad_rows.append(String(entry["id"]))
+	assert_eq(bad_rows, [], "every shipped row validates")
+
+
+## Slice S1b: rule code never names a Campaign B content id. Every id of the card / unique / implant / junk /
+## status / plan step / talent / trait kinds (the b_ form and the prototype's own) is searched as a string literal
+## in the port-added scripts (scripts/**/b_*.gd, the schemas). Not searched: `const` lines (closed enumerations of
+## the rules, e.g. the card kinds), the generated lever schemas (b_*_config_data.gd: lever group labels), and the
+## ids of kinds whose names are plain words (wheel, build, class).
+func test_no_content_id_in_port_scripts() -> void:
+	var ids: Dictionary = {}
+	for kind in ["card", "unique", "implant", "junk", "status", "plan_step", "talent", "trait"]:
+		for entry in _lib.kinds[kind]:
+			ids[String(entry["id"])] = kind
+			ids[String(entry["props"]["proto_id"])] = kind
+	var allowed: Dictionary = PORT_SCRIPT_ENUM_LITERALS
+	var hits: Array[String] = []
+	var scanned: int = 0
+	for path in _port_scripts("res://scripts"):
+		scanned += 1
+		if path.get_file().ends_with("_config_data.gd"):
+			continue
+		var rx := RegEx.new()
+		rx.compile("\"([^\"\n]+)\"")
+		for line in FileAccess.get_file_as_string(path).split("
+"):
+			if line.begins_with("const ") or line.strip_edges().begins_with("##"):
+				continue
+			for m in rx.search_all(line):
+				var lit: String = m.get_string(1)
+				if ids.has(lit) and not allowed.get(path.get_file(), []).has(lit):
+					hits.append("%s: \"%s\" is a %s id" % [path.get_file(), lit, ids[lit]])
+	assert_gt(scanned, 25, "the port scripts were found")
+	assert_eq(hits, [], "no content id literal in a port script: %s" % "; ".join(hits))
 
 
 # --- helpers -------------------------------------------------------------------------------------------
@@ -193,6 +277,26 @@ func _tuned_copy(name: String, edits: Array) -> String:
 		out.store_string(text)
 		out.close()
 	return dir
+
+
+## The export row of card `id` in a parsed cards.json.
+func _card(j: Dictionary, id: String) -> Dictionary:
+	for c in j["cards"]:
+		if c["id"] == id:
+			return c
+	push_error("no card %s" % id)
+	return {}
+
+
+## Every scripts/**/b_*.gd (the port's schemas and rule scripts carry the b_ prefix).
+func _port_scripts(root: String) -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(root):
+		if f.begins_with("b_") and f.get_extension() == "gd":
+			out.append(root.path_join(f))
+	for d in DirAccess.get_directories_at(root):
+		out.append_array(_port_scripts(root.path_join(d)))
+	return out
 
 
 func _set_lever(j: Dictionary, config: String, id: String, value: int) -> void:

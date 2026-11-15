@@ -9,7 +9,14 @@ holder = "wheel"
 side = "buff"
 icon = "WAL"
 text = "A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly."
-text_ref = "$fn:TK.ST.WALL.tx"
+ops = {
+"base": [{
+"blocks": ["spread", "splash", "carry", "tether"],
+"for": "runner",
+"op": "barrier",
+"turns": 1
+}]
+}
 levers = PackedStringArray()
 duration_rule = ""
 runner_debuff = false

@@ -9,5 +9,10 @@ effects = [{
 "kind": "seal",
 "params": {}
 }]
+ops = {
+"base": [{
+"op": "seal_corp"
+}]
+}
 id = &"b_plan_step_sl"
 proto_id = "sl"

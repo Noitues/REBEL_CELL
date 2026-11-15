@@ -11,5 +11,14 @@ text = "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIR
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+ops = {
+"base": [{
+"field": "virus_dmg",
+"n": {
+"lv": "plagueDmg"
+},
+"op": "start_mod"
+}]
+}
 id = &"b_implant_plague"
 proto_id = "PLAGUE"

@@ -31,9 +31,53 @@ text_up2 = "FOCUS 3 for the fight, and JAMMED HAND 1: you draw 1 fewer card next
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.REDLINE.fn"
-tx_ref = "$fn:TK.CARDS.REDLINE.tx"
-ok_ref = "$fn:TK.CARDS.REDLINE.ok"
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

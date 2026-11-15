@@ -9,5 +9,11 @@ effects = [{
 "kind": "purge",
 "params": {}
 }]
+ops = {
+"base": [{
+"charges": true,
+"op": "purge_marks"
+}]
+}
 id = &"b_plan_step_pg"
 proto_id = "pg"

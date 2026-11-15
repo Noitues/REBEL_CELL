@@ -31,9 +31,68 @@ text_up2 = "DELAYED: put a charge on a corp segment (anywhere). In 2 END TURNs (
 has_ok_rule = true
 has_why = false
 nm = "TIME BOMB"
-fn_ref = "$fn:TK.CARDS.TIMEBOMB.fn"
-tx_ref = "$fn:TK.CARDS.TIMEBOMB.tx"
-ok_ref = "$fn:TK.CARDS.TIMEBOMB.ok"
+ops = {
+"base": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 0,
+"lv": "bombDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": {
+"lv": "bombSplash"
+}
+}],
+"up1": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": {
+"lv": "bombSplash"
+}
+}],
+"up2": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": {
+"lv": "bombSplash"
+}
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

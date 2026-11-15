@@ -11,5 +11,16 @@ text = "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK)."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+ops = {
+"base": [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 4,
+"then": [{
+"n": 1,
+"op": "clear_debuffs"
+}]
+}]
+}
 id = &"b_implant_autodoc"
 proto_id = "AUTODOC"

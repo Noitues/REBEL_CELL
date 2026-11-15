@@ -13,6 +13,8 @@ extends BContentData
 ## Names of the levers the junk reads (comma separated; "" = none).
 @export var levers: String = ""
 @export var playable_junk: bool = false
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -23,4 +25,5 @@ func validate() -> PackedStringArray:
 	var errors := super.validate()
 	if text == "" or why == "":
 		errors.append("Junk %s: text or why missing." % id)
+	errors.append_array(BOpData.check_row("Junk %s" % id, ops, ["base"]))
 	return errors

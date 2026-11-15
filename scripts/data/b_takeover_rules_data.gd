@@ -42,6 +42,10 @@ extends BContentData
 @export var ref_general_implants: PackedStringArray = PackedStringArray()
 @export var ref_neutral_implants: PackedStringArray = PackedStringArray()
 @export var ref_cores: Dictionary = {}
+## Boss plan variants a-f and sig: id -> {name, every (amt), if (cond, optional), append_step (optional), ops}.
+@export var boss_variants: Dictionary = {}
+## Operations of the wheel rows' own rules ({retake: [ops]}): protocols.json wheel_rows.
+@export var wheel_row_ops: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -56,4 +60,13 @@ func validate() -> PackedStringArray:
 		errors.append("Takeover rules: expected 3 boss phases, found %d." % boss_phases.size())
 	if ref_cells.size() != 5 or ref_bands.size() != 3:
 		errors.append("Takeover rules: reference deck cells or bands incomplete.")
+	var vocab: BOpVocabularyData = BOpData.shipped_vocabulary()
+	if vocab != null:
+		for vid in boss_variants.keys():
+			var variant: Variant = boss_variants[vid]
+			if not variant is Dictionary or not (variant as Dictionary).has("ops"):
+				errors.append("Takeover rules: boss variant '%s' has no ops." % vid)
+			else:
+				errors.append_array(BOpData.validate_ops(variant["ops"], vocab, {}, "Boss variant %s" % vid))
+		errors.append_array(BOpData.validate_slots(wheel_row_ops, ["retake"], vocab, {}, "Wheel row ops"))
 	return errors

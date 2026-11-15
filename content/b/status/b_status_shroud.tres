@@ -9,7 +9,23 @@ holder = "runner"
 side = "buff"
 icon = "SHR"
 text = "The next health you would lose is prevented, 1 per stack."
-text_ref = "$fn:TK.ST.SHROUD.tx"
+ops = {
+"base": [{
+"on": "end.health",
+"op": "trigger",
+"prio": 3,
+"then": [{
+"consume": true,
+"mode": "absorb",
+"n": {
+"count": "status_stacks",
+"sel": "runner",
+"st": "SHROUD"
+},
+"op": "health_mod"
+}]
+}]
+}
 levers = PackedStringArray()
 duration_rule = "used"
 runner_debuff = false

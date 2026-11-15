@@ -31,9 +31,56 @@ text_up2 = "Every corp segment takes 2 damage plus 1 for each EXPOSED turn on it
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SHOCKWAVE.fn"
-tx_ref = "$fn:TK.CARDS.SHOCKWAVE.tx"
-ok_ref = "$fn:TK.CARDS.SHOCKWAVE.ok"
+ops = {
+"base": [{
+"n": {
+"sum": [{
+"add": 0,
+"lv": "b18Shock"
+}, {
+"count": "seg_exposed"
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up1": [{
+"n": {
+"sum": [{
+"add": 1,
+"lv": "b18Shock"
+}, {
+"count": "seg_exposed"
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up2": [{
+"n": {
+"sum": [{
+"add": 1,
+"lv": "b18Shock"
+}, {
+"count": "seg_exposed"
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

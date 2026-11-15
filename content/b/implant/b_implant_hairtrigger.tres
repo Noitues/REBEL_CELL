@@ -11,5 +11,20 @@ text = "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first hea
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+ops = {
+"base": [{
+"n": 2,
+"op": "start_status",
+"sel": "runner",
+"st": "FOCUS"
+}, {
+"n": {
+"lv": "hairTrace"
+},
+"op": "start_status",
+"sel": "runner",
+"st": "TRACED"
+}]
+}
 id = &"b_implant_hairtrigger"
 proto_id = "HAIRTRIGGER"

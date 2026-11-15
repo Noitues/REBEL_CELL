@@ -11,5 +11,14 @@ text = "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+ops = {
+"base": [{
+"n": {
+"lv": "blastDoors"
+},
+"op": "rule_mod",
+"rule": "guard_extra"
+}]
+}
 id = &"b_implant_blastdoors"
 proto_id = "BLASTDOORS"

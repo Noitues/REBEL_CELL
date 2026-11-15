@@ -31,9 +31,20 @@ text_up2 = "Junk. Cannot be played and does nothing: it only fills a hand slot, 
 has_ok_rule = true
 has_why = true
 nm = "DEAD CODE"
-fn_ref = "$fn:TK.CARDS.DEADCODE.fn"
-tx_ref = "$fn:TK.CARDS.DEADCODE.tx"
-ok_ref = "$fn:TK.CARDS.DEADCODE.ok"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again."
 up2_rider = ""
 unique_def = {}

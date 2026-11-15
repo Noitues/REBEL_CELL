@@ -12,8 +12,8 @@ const DURATION_RULES: Array[String] = ["", "count", "decay", "perm", "seal", "us
 @export var side: String = "buff"
 @export var icon: String = ""
 @export_multiline var text: String = ""
-## Opaque "$fn:<path>" reference to the prototype's text function.
-@export var text_ref: String = ""
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
 ## Names of the config levers this status reads.
 @export var levers: PackedStringArray = PackedStringArray()
 ## "" = none given in the export (the prototype has no rule for it).
@@ -34,4 +34,5 @@ func validate() -> PackedStringArray:
 		errors.append("Status %s: unknown side '%s'." % [id, side])
 	if not DURATION_RULES.has(duration_rule):
 		errors.append("Status %s: unknown duration rule '%s'." % [id, duration_rule])
+	errors.append_array(BOpData.check_row("Status %s" % id, ops, ["base"]))
 	return errors

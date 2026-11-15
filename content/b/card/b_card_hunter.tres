@@ -31,9 +31,58 @@ text_up2 = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its 
 has_ok_rule = true
 has_why = false
 nm = "HUNTER-KILLER"
-fn_ref = "$fn:TK.CARDS.HUNTER.fn"
-tx_ref = "$fn:TK.CARDS.HUNTER.tx"
-ok_ref = "$fn:TK.CARDS.HUNTER.ok"
+ops = {
+"base": [{
+"op": "take",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_corp_nb_post"
+}],
+"up1": [{
+"op": "take",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_corp_nb_post"
+}],
+"up2": [{
+"op": "take",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_corp_nb_post"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_marked"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "markHuntHp"
+}
+}], [{
+"c": "seg_marked"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "markHuntHp"
+}
+}], [{
+"c": "seg_marked"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "markHuntHp"
+}
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

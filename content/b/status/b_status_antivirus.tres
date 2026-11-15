@@ -9,7 +9,16 @@ holder = "wheel"
 side = "buff"
 icon = "ANV"
 text = "A virus tick on this wheel deals at most 1."
-text_ref = "$fn:TK.ST.ANTIVIRUS.tx"
+ops = {
+"base": [{
+"cap": {
+"lv": "stAntivirus"
+},
+"op": "damage_mod",
+"src": "virus",
+"stage": "virus_tick"
+}]
+}
 levers = PackedStringArray("stAntivirus")
 duration_rule = ""
 runner_debuff = false

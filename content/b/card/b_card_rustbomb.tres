@@ -31,9 +31,35 @@ text_up2 = "CORRODE 3 on any corp segment: it loses 1 integrity per stack at eve
 has_ok_rule = false
 has_why = false
 nm = "RUST BOMB"
-fn_ref = "$fn:TK.CARDS.RUSTBOMB.fn"
-tx_ref = "$fn:TK.CARDS.RUSTBOMB.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "CORRODE"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

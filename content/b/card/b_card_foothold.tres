@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): each time you take a segment, +1 integrity 
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.FOOTHOLD.fn"
-tx_ref = "$fn:TK.CARDS.FOOTHOLD.tx"
-ok_ref = "$fn:TK.CARDS.FOOTHOLD.ok"
+ops = {
+"base": [{
+"id": "FOOTHOLD",
+"op": "power"
+}],
+"up1": [{
+"id": "FOOTHOLD",
+"op": "power"
+}],
+"up2": [{
+"id": "FOOTHOLD",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "FOOTHOLD"
+}], [{
+"c": "power_absent",
+"id": "FOOTHOLD"
+}], [{
+"c": "power_absent",
+"id": "FOOTHOLD"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

@@ -31,9 +31,36 @@ text_up2 = "[DRAW|Draw] 3 cards. [EXHAUST|Exhaust]. ++: +1 energy."
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SKIM.fn"
-tx_ref = "$fn:TK.CARDS.SKIM.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "drawSkim"
+},
+"op": "draw"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "drawSkim"
+},
+"op": "draw"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "drawSkim"
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

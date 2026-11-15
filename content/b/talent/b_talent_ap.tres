@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "AP ROUNDS"
 text = "Its hits ignore armor."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_ap"
 proto_id = "AP"

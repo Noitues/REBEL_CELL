@@ -31,9 +31,81 @@ text_up2 = "For each segment you took this turn (at most 3): +1 energy and [DRAW
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SALVAGE.fn"
-tx_ref = "$fn:TK.CARDS.SALVAGE.tx"
-ok_ref = "$fn:TK.CARDS.SALVAGE.ok"
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "draw"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "draw"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

@@ -11,5 +11,11 @@ text = "Snap nudge: NUDGE moves the spin to the next stop in that direction that
 plus = "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
 spike = true
 build = "POINTER"
+ops = {
+"base": [{
+"op": "rule_mod",
+"rule": "nudge_snap"
+}]
+}
 id = &"b_implant_snapnudge"
 proto_id = "SNAPNUDGE"

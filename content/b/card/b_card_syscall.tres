@@ -31,9 +31,39 @@ text_up2 = "[DRAW|Draw] up to 4 cards, stopping after the first POWER card drawn
 has_ok_rule = false
 has_why = false
 nm = "SYSTEM CALL"
-fn_ref = "$fn:TK.CARDS.SYSCALL.fn"
-tx_ref = "$fn:TK.CARDS.SYSCALL.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"kind": "POWER",
+"max": {
+"add": 0,
+"lv": "powerSearchMax"
+},
+"op": "draw_until_kind"
+}],
+"up1": [{
+"kind": "POWER",
+"max": {
+"add": 1,
+"lv": "powerSearchMax"
+},
+"op": "draw_until_kind"
+}],
+"up2": [{
+"kind": "POWER",
+"max": {
+"add": 1,
+"lv": "powerSearchMax"
+},
+"op": "draw_until_kind"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}
