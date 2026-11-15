@@ -114,6 +114,7 @@ func test_the_stationed_cells_are_imported() -> void:
 	# SY1 (prototype v37): the stationing levers, the pin table read from the page, the move grammar and the flow references
 	var rules: BCampaignRulesData = load("res://content/b/campaign_rules/b_campaign_rules.tres")
 	assert_true(rules.validate().is_empty(), "the shipped campaign rules validate: %s" % str(rules.validate()))
+	assert_eq(rules.station_held, "stationing (trial, not approved)", "the stationed cells are held until the designer rules")
 	assert_eq(rules.station_pin_rules.size(), 4, "one pin row per pinRule value")
 	var by_id: Dictionary = {}
 	for r in rules.station_pin_rules:

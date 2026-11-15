@@ -2,9 +2,9 @@
 
 Each file is one recorded run: a scenario (`scenario` id or an inline `spec`), the ordered move ids, and a digest of the game state.
 The port's tests replay `moves` through the port's rules and compare digests (or the subset it implements). `index.json` lists the
-files and the coverage. Build: `v36-1` (see `../export_info.json`).
+files and the coverage. Build: `v37-2` (see `../export_info.json`; the stationed cells of v37 are ON in every run: lever `stationing` 1, crew 4).
 
-Files: `fights/NN_<id>.json` (64: 50 chosen by coverage, 12 hand-scripted `scripted_*`, the designer's 2 logged fights), `raids/NN_<id>.json` (32),
+Files: `fights/NN_<id>.json` (63: 49 chosen by coverage, 12 hand-scripted `scripted_*`, the designer's 2 logged fights), `raids/NN_<id>.json` (32),
 `campaigns/NN_seedS_<won|lost>.json` (3). Header fields: `kind`, `id`, `scenario`, `spec`, `driver` (how the moves were generated: `seed_string` +
 policy, `scripted: true` + the script, or `recorded`), `rng` (`streams` = the streams the run draws from, `seeds` = the seed and initial state of each: see
 `../rng.json`), `moves`, `steps` (one line per move: `{move, forecast, digest}`). `forecast` = the page's own line for END TURN (`end — ...`) or START ROUND
@@ -38,11 +38,11 @@ recruit, relic).
 
 ## Campaign digest (every screen that is not a fight or a raid)
 `screen, heat, hq [hp, max], credits, step, result, end_kind, safety_net, imps, hacks, kit, ops_unlocked, lost_ops, crew [cs, cls, lv, xp, traits, tal, deck {n, h = FNV-1a of the
-card tags}], sites ("id:state:takenCount,..."), fights_n, raids_n, moves`. Decks are compared by size and hash, not card by card.
+card tags}], sites ("id:state:takenCount,..."), fights_n, raids_n, moves, stations` (v37: `{at (operative id -> station), last (the pinned last runner), paid, launches, regroup, adv (pending advance), n (counters)}`; null when the page has no stations). In the raid digest every `ops` entry ends with the operative's station site (`HQ`, a site id or null). Decks are compared by size and hash, not card by card.
 
 ## Full-campaign goldens (`campaigns/`)
-Three whole campaigns played by the page's own bots (`CMA_BOT` for the campaign, `AMR_BOT` for the raid setup): seed 2 WON (3,138 moves), seed 3 LOST at the HQ (1,716 moves),
-seed 4 WON (6,961 moves). The bots only make moves; they never steer design. A file holds the move list and `checkpoints` (not a digest per move): one at the end of every node
+Three whole campaigns played by the page's own bots (`CMA_BOT` for the campaign, `AMR_BOT` for the raid setup): seed 2 WON (4,552 moves), seed 3 LOST at the HQ (1,370 moves),
+seed 4 WON (3,800 moves). Re-recorded on v37 (stationed cells): the moves include `station:`, `advance:` and `evac:` ids. The bots only make moves; they never steer design. A file holds the move list and `checkpoints` (not a digest per move): one at the end of every node
 (`node_end`), every street (`street_end`), every raid (`raid_end`, the aftermath), after every `bot:raid_setup` (`raid_setup`) and the campaign end (`campaign_end`).
 Each checkpoint is `{at (index into moves), move, kind, screen, digest}`.
 
@@ -65,11 +65,14 @@ spot (`place:OID@SPOT`) and the node number (`dplace:ID@NODE`).
 RNG note: the digests depend on the page's RNG (`rng.json`); a port that does not reproduce the algorithm bit-for-bit cannot match hands, wheel layouts or wave draws, only rule-level
 properties (health rule, ownership transitions given a position). `rng.json` `draw_order` gives the order in which each function draws.
 
-## Coverage (64 fights, 32 raids, 3 campaigns; build v36-1; `index.json` has the machine-readable form)
+## Known defects (PORT_SPEC section 13.1): `known_defect` steps
+An END TURN step whose forecast line promises a health that the real turn then undercuts (the thrown-out turn that the forecast read as 0) is flagged `"known_defect": "forecast_vs_result"` in its file and listed under the header key `known_defects` (and as `known_defects: n` in `index.json`). It is a recorded page defect, NOT a target: S4's forecast test must skip the page's forecast on such a step; the digests of every step still compare (they are the page's real result). The detector runs over all 929 END steps of the fight goldens (exact-forecast mode, health `A→B` against the digest): in this selection it flags 0 steps (the defect needs one owned segment at 6 integrity next to two corp neighbors, which no recorded run reaches; the designer's own PILEDRIVER run is not a golden). The port's own test starts from that state (PORT_SPEC 13.1a).
+
+## Coverage (63 fights, 32 raids, 3 campaigns; build v37-2; `index.json` has the machine-readable form)
 Fights: the coverage universe is every tag the game can produce: cards played (`card:`), upgrade tiers (`up:`), uniques played (`uq:`), statuses APPLIED (`st:`, counted when the
 fight applies them, not only when they sit in a digest; WALL and PWALL count when `walls` / `player_walls` are non-empty), plan step names including SIGNATURE: CRUSH (`plan:`), boss
 variants (`bossvar:`: AUTOCLAVE A / B / C, DEMINER, CAISSON, BAFFLE), junk kinds (`junk:`), wheel archetypes (`arch:`), segment types, implants, outcomes. 349 tags in the universe,
-349 covered, `fights_uncovered` is empty (`fights_uncovered_reasons` is empty: no id needed a written reason). The seeded random policy covers most (388 candidates, 50 chosen by greedy
+349 covered, `fights_uncovered` is empty (`fights_uncovered_reasons` is empty: no id needed a written reason). The seeded random policy covers most (388 candidates, 49 chosen by greedy
 coverage); the 12 hand-scripted fights in `golden_sources/scripted_fights.json` (fixed seeds, scripted card plays) reach the rest: 24 cards the policy never played (SHOCK, WEAKEN,
 SPOTLIGHT, CORDON, OPENWIDE, CASCADE, TRIPWIRE, ACIDRAIN, DISSOLVE, ABLATIVE, BARBED, MIRRORPLATE, FIREBREAK, FIELDREPAIR, BREAKWATER, AUDIT, SALVAGE, FALSEFLAG, HIJACK, DEBUG,
 DEFRAG, SWEEP, FACTORYRESET, the unique U_DEAD), STUN, WALL, PWALL, and the plan step SIGNATURE: CRUSH (an elite piledriver: `spec.type: "elite"`; the combined step is tagged on the

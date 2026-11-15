@@ -104,7 +104,8 @@ const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_para
 	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "raid_fields", "rules", "sel_params", "selectors"]
 ## Top-level keys of each imported export file (anything else fails; `note` is prose, not imported).
 ## campaign.json `stations` (v37 stationed cells): the keys the importer knows; anything else fails.
-const STATION_KEYS: Array[String] = ["note", "levers", "raid_levers", "pin_rules", "reach", "moves", "raid", "flow_code"]
+const STATION_HELD: String = "stationing (trial, not approved)"
+const STATION_KEYS: Array[String] = ["note", "held", "adjacency", "state_fields", "log_records", "levers", "raid_levers", "pin_rules", "reach", "moves", "raid", "flow_code"]
 const FILE_KEYS: Dictionary = {
 	"cards": ["note", "classes", "neutral", "pool", "up2_riders", "cards"],
 	"implants": ["note", "iupb", "implants"],
@@ -927,6 +928,8 @@ func _build_singletons() -> void:
 	for k in STATION_KEYS:
 		if not stn.has(k):
 			_err("campaign.json stations: key '%s' is missing" % k)
+	if String(stn.get("held", "")) != STATION_HELD:
+		_err("campaign.json stations: held marker is '%s', expected '%s'" % [stn.get("held", ""), STATION_HELD])
 	if not errors.is_empty():
 		return
 	_single("campaign_rules", {
@@ -941,6 +944,7 @@ func _build_singletons() -> void:
 		"xp_thresholds": export["classes"]["levels"]["xp"],
 		"starter_weapon_bias": cp["starter_weapon_bias"],
 		"flow_refs": cp["flow_code"],
+		"station_held": stn["held"],
 		"station_pin_rules": stn["pin_rules"],
 		"station_moves": stn["moves"],
 		"station_reach_rule": stn["reach"]["rule"],

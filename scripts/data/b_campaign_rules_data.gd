@@ -22,6 +22,8 @@ extends BContentData
 @export var starter_weapon_bias: Dictionary = {}
 ## campaign.json `flow_code`: flow step -> opaque "$fn:" reference.
 @export var flow_refs: Dictionary = {}
+## "stationing (trial, not approved)": the stationed cells are held until the designer rules (lever `stationing`; 0 = the v36 rules).
+@export var station_held: String = ""
 ## v37 stationed cells (campaign.json `stations`). Array of Dictionary {id, name, last_runner_pinned, others_pinned,
 ## regroup_unpins, restation_free, pin_text}, one row per pinRule value 0..3, read from the prototype's own pinOf / moveFree.
 @export var station_pin_rules: Array = []
@@ -50,6 +52,8 @@ func validate() -> PackedStringArray:
 			errors.append("Campaign rules: Heat marks must rise.")
 	if xp_thresholds.size() != 4:
 		errors.append("Campaign rules: expected 4 XP thresholds.")
+	if station_held != "stationing (trial, not approved)":
+		errors.append("Campaign rules: the stationed cells must carry the held marker.")
 	if station_pin_rules.size() != 4:
 		errors.append("Campaign rules: expected 4 station pin rules (pinRule 0..3).")
 	for i in station_pin_rules.size():

@@ -1674,6 +1674,7 @@ func _s1_campaign_b_schemas() -> int:
 	srules.heat_mark_levers = PackedStringArray(["a", "b"])
 	srules.heat_marks = PackedInt32Array([25, 50])
 	srules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
+	srules.station_held = "stationing (trial, not approved)"
 	srules.station_pin_rules = [{"id": 0}, {"id": 2}, {"id": 1}, {"id": 3}]
 	srules.station_flow_refs = {"stn": "campaign.stn"}
 	if srules.validate().size() != 4:

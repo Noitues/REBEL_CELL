@@ -50,6 +50,7 @@ flow_refs = {
 "newCampaign": "$fn:campaign.newCampaign",
 "nextThr": "$fn:campaign.nextThr"
 }
+station_held = "stationing (trial, not approved)"
 station_pin_rules = [{
 "id": 0,
 "last_runner_pinned": true,
