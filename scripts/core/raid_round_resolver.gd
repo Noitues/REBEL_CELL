@@ -95,6 +95,11 @@ static func forecast(state: BRaidState, content: RaidContent) -> Variant:
 	return resolve(state.clone(), content)
 
 
+## Resolves the round of `state` on this resolver (its round-local records, e.g. `acts`, stay readable afterwards).
+func run(state: BRaidState, content: RaidContent) -> Variant:
+	return _run(state, content)
+
+
 func _label(rule: String) -> String:
 	return String(_lbl.get(rule, ""))
 
