@@ -166,7 +166,7 @@ func load_export(dir: String = DEFAULT_EXPORT) -> bool:
 	for f in listing:
 		if f.get_extension() == "json":
 			names.append(f.get_basename())
-	names.sort()
+	IdSort.sort_ids(names)
 	for n in names:
 		var file := FileAccess.open(dir.path_join(n + ".json"), FileAccess.READ)
 		if file == null:
@@ -1279,7 +1279,7 @@ func outputs() -> Array:
 		# the config schema is generated: its property order is the field order, id / proto_id first
 		out.append({"root": "config", "path": "b_%s_config.tres" % cfg, "text": _config_tres(cfg, entry)})
 	var ks: Array = kinds.keys()
-	ks.sort()
+	IdSort.sort_ids(ks)
 	for k in ks:
 		for e in kinds[k]:
 			out.append({"root": "content", "path": "%s/%s.tres" % [k, e["id"]], "text": tres_text(e)})
@@ -1361,7 +1361,7 @@ static func summary_of_written(content_dir: String, config_dir: String) -> Dicti
 		for f in DirAccess.get_files_at(content_dir.path_join(k)):
 			if f.get_extension() == "tres":
 				ids.append(f)
-		ids.sort()
+		IdSort.sort_ids(ids)
 		var lines: PackedStringArray = PackedStringArray()
 		for f in ids:
 			var res: Resource = ResourceLoader.load(content_dir.path_join(k).path_join(f), "", ResourceLoader.CACHE_MODE_IGNORE)

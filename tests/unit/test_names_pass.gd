@@ -28,6 +28,12 @@ const CODE_EXTS: Array[String] = ["gd", "tres", "tscn", "py", "cfg", "json"]
 ## compound manifests hash them) keep the concept's words; the names pass does not scan them.
 const VENDORED_PREFIX := "vendor_"
 
+## Campaign-B rows (content/b, a faithful copy of the prototype export; FX1, DECISIONS "FX1"): `kind` / `target` / `archetype` /
+## `rarity` hold enum words (ATTACK, ...), not player text, and DEFRAG is a campaign-B card of its own, not the wheel-era slice.
+const B_PREFIX := "res://content/b/"
+const B_ENUM_KEYS: Array[String] = ["kind", "target", "archetype", "rarity"]
+const B_OWN_WORDS: Array[String] = ["DEFRAG"]
+
 var _quoted := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 
 
@@ -54,6 +60,8 @@ func _content_strings() -> Array[String]:
 	for path in _files("res://content", ["tres"]):
 		for line in FileAccess.get_file_as_string(path).split("\n"):
 			if line.begins_with(";"):
+				continue
+			if path.begins_with(B_PREFIX) and B_ENUM_KEYS.has(line.get_slice(" = ", 0)):
 				continue
 			for m in _quoted.search_all(line):
 				out.append("%s: %s" % [path, m.get_string(1)])
@@ -220,6 +228,9 @@ func _part2_player_hits(entry: Array) -> Array[String]:
 		var rest := s
 		for a in entry[3]:
 			rest = rest.replace(String(a), "")
+		if s.begins_with(B_PREFIX):
+			for w in B_OWN_WORDS:
+				rest = rest.replace(w, "")
 		if re.search(rest) != null:
 			hits.append(s)
 	return hits

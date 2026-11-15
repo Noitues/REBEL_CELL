@@ -7,6 +7,9 @@ extends GutTest
 const SKIP_PROPS: Array[String] = ["resource_path", "resource_name", "resource_local_to_scene", "script"]
 const CORP_OWNED: Array[String] = ["CorporationData", "EnemyData", "TerminalEventData", "RaidData", "StoryPathData",
 	"StoryBeatData", "SiteData", "CityGridData", "ExploitData"]
+## Imported campaign-B data no view reads yet (FX1, DECISIONS "FX1"): "script class:field" strings the slice cannot show.
+## The row stays a faithful copy of the prototype export; a slice that shows the field must gate it by the focus corp.
+const UNREAD_FIELDS: Array[String] = ["BCampaignRulesData:corps"]
 const OTHER_CORPS: Array[StringName] = [&"meridian", &"halcyon", &"orbital", &"rebel_cell"]
 
 
@@ -74,6 +77,9 @@ func _strings(res: Resource) -> Dictionary:
 		if (int(p["usage"]) & PROPERTY_USAGE_STORAGE) == 0 or String(p["name"]) in SKIP_PROPS:
 			continue
 		var name := String(p["name"])
+		var script: Script = res.get_script()
+		if script != null and ("%s:%s" % [script.get_global_name(), name]) in UNREAD_FIELDS:
+			continue
 		var v: Variant = res.get(name)
 		if v is String and String(v) != "":
 			out[name] = TextDb.t(res, name)
