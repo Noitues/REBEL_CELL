@@ -34,6 +34,16 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: stationed cells and site raids (prototype v38) are IN the port scope
+The designer played v38 and told the prototype session: "Perfect, this is feeling like the right direction. Ship it over to the
+porting session." He confirmed it to the port session himself ("Yes, sync to v38"). The port's base moves from v37-2 to v38
+(game-v2 bd6dc71f, page 6dde87e5): 85 goldens, crew 4, the stationing / site-raid levers (PORT_SPEC section 14). The
+"held: stationing (trial, not approved)" rows are no longer held. The order is a sync slice SY2 (merge game-v2, re-export,
+re-import, re-prove the fight and street harnesses), then S6 raid core (it gains site raids), then S7 campaign (it gains
+stations, reach, pins, restation, advance, trace, PURGE recall). Still open for the designer: a site raid that interrupts a
+street makes the runner sit out, which contradicts the fiction (PORT_SPEC 14). Still tuning: remoteHeat, site-raid wave size,
+support strength, PURGE strength by crew size. PORT_SPEC 13 (two v36 defects, do not port) still applies.
+
 ### 2026-11-15 — Campaign B port: the street (slice S5)
 - **Ported**: street state (`StreetState`, `StreetNodeState`, `StreetOfferState`, `BCampaignState`, `BOperativeState`),
   `StreetGenerator` (page streetGen bit for bit), `StreetSession` (go / fight / reward / MAINFRAME / TERMINAL moves,
