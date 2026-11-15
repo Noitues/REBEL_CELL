@@ -152,3 +152,11 @@ Change (lever `siteRaid`, default 1 in v38; 0 = v37 road raids):
    Evacuate still gives the site up without a fight.
 5. **The PURGE at Heat 100 is the full-crew fight at HQ**: the corp has found the safehouse, every operative
    is recalled and fights there on the full road, placed freely as in v36. HQ damage as today.
+
+## 10. No raids inside a street (designer 2026-11-15, v39)
+
+Designer, to the port session: "I think we will stop the mid netrun raids, as i dont want the conflict."
+Built as lever `raidWaitStreet` (default 1): a raid never starts inside a street; one whose Heat threshold is
+crossed during a netrun waits and fires when the street ends (won, lost or left), after the claim and the
+advance choice. 0 = v38 (fought as an interlude between two street nodes, the runner sits out). This closes
+the open question about the runner sitting out of a site raid.
