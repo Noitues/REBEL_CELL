@@ -195,6 +195,7 @@
   "raidRounds2": 6,
   "raidTakeBack": 1,
   "raidTarCap": 1,
+  "raidToTrace": 1,
   "raidVent": 5,
   "raidVentLost": 0,
   "raidWallErode": 2,
@@ -203,7 +204,7 @@
   "routeCostOwn": 1
  },
  "recruit": {
-  "crewPlaces": 3,
+  "crewPlaces": 4,
   "distHpPct": 100,
   "recruitAfterOverrun": 1,
   "recruitCost": 10,
@@ -267,6 +268,74 @@
   "upgStep": 5,
   "vaultInt": 2,
   "vaultMax": 1
+ },
+ "stationing": {
+  "note": "v37 stationed cells (designer 2026-11-14). Every number is a lever (levers.json); stationing 0 = the v36 rules. Adjacency in this city: sites sit on a grid (column = tier 1..3, row = chain); adjacent = one step along a chain or one step to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site. Station ids: HQ (our HQ) or a claimed site id.",
+  "levers": {
+   "evacuate": 1,
+   "pinRule": 3,
+   "raidToTrace": 1,
+   "reinforce": 0,
+   "remoteHeat": 4,
+   "restationCost": 10,
+   "restationHeat": 4,
+   "restationStep": 5,
+   "stationCap": 1,
+   "stationing": 1
+  },
+  "raid_levers": {
+   "stnSpread": 2,
+   "stnHqSpread": 3,
+   "CREW": 4
+  },
+  "crew_places": 4,
+  "state_fields": {
+   "C.stn.at": "operative id -> station (HQ or claimed site id)",
+   "C.stn.last": "id of the operative who launched the most recent netrun (the pin under pinRule 2 and 3), cleared when the next raid has resolved",
+   "C.stn.paid": "paid restation moves since the last raid (raises the credit price by restationStep each)",
+   "C.stn.launches": "station id -> netruns launched from it since the last raid (the trace road)",
+   "C.stn.regroup": "operative ids that may still restation once for free (pinRule 0), set when a raid resolves, cleared at the next launch",
+   "C.stn.n": "cumulative counters for reports",
+   "C.adv": "pending advance choice after a won netrun: {op, site}"
+  },
+  "move_ids": [
+   "station:OPID@SITE|HQ:heat|cr|free",
+   "advance:yes|no",
+   "evac:OPID",
+   "site:SITE@OPID (a launch: reach is checked, a remote run adds remoteHeat)"
+  ],
+  "log_records": [
+   "launch",
+   "station",
+   "advance",
+   "evac"
+  ],
+  "pin_rules": [
+   "0 A locked cells",
+   "1 B paid restation",
+   "2 C last runner pinned, the rest free",
+   "3 last runner pinned, the rest at the price (default)"
+  ],
+  "flow_code": {
+   "stn": "$fn:campaign.stn",
+   "nbrIds": "$fn:campaign.nbrIds",
+   "reachInfo": "$fn:campaign.reachInfo",
+   "noRun": "$fn:campaign.noRun",
+   "pinOf": "$fn:campaign.pinOf",
+   "stationWhy": "$fn:campaign.stationWhy",
+   "stationMove": "$fn:campaign.stationMove",
+   "advMoves": "$fn:campaign.advMoves",
+   "advanceMove": "$fn:campaign.advanceMove",
+   "rosterOf": "$fn:campaign.rosterOf",
+   "raidForecast": "$fn:campaign.raidForecast",
+   "traceSite": "$fn:campaign.traceSite",
+   "traceRoad": "$fn:campaign.traceRoad",
+   "evacWhy": "$fn:campaign.evacWhy",
+   "evacMove": "$fn:campaign.evacMove",
+   "stnAfterRaid": "$fn:campaign.stnAfterRaid",
+   "stnAnchor": "$fn:campaign.stnAnchor",
+   "stnAutoPlace": "$fn:campaign.stnAutoPlace"
+  }
  },
  "relics": {
   "armorer": {

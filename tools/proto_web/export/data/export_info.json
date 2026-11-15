@@ -1,8 +1,8 @@
 {
- "build_id": "v36-1 (2026-11-14)",
+ "build_id": "v37-1 (2026-11-15)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
-  "levers.json": 762,
+  "levers.json": 774,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -14,7 +14,7 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 192,
+  "campaign.json": 202,
   "classes.json": 4,
   "weapons.json": 25,
   "mods.json": 11,
@@ -29,14 +29,14 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 192,
+  "site_slots.json": 202,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2439,
   "rng.json": 10,
   "golden fights": 51,
   "golden raids": 32,
-  "code_only.json": 648
+  "code_only.json": 666
  },
  "warnings": [
   "levers without a description: raid.stepTicks,raid.mapMaxPx,raid.gridW,raid.gridH,raid.gridMinPath,raid.gridMinPath3,raid.gridMaxRun,raid.spotBeside,raid.noGoCells,raid.flankBack,raid.mineSplashR,raid.turretReach,raid.wallReach,campaign.purgeBossPct,campaign.blastBossPct",

@@ -1,4 +1,4 @@
-# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v34-1)
+# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v37-1; section E is new in v37)
 
 Written from the code (function names in `backticks`; all are in `tools/proto_web/campaign_auto.html`, source text of the
 main ones is in `data/code_only.json`). Every number named here is a lever (`data/levers.json`). Where a part was NOT traced
@@ -97,6 +97,17 @@ Preview: `AM.forecast` / the page's `previewState` run the same `resolveRound` o
 4. Shop / terminal nodes: prices in `campaign.json`; remove / upgrade / transform / reroll use per-operative use counters (`useOf`).
 5. Claim: `claimSite(C, s)`: site -> `claimed`, assets by kind (`siteUnits`), unlocks the next tier of the chain, extracts the T3 hack (3 of 5 open the Corp HQ), Heat `heatHack` etc. (`clearHeatItems`). HQ street: boss wheel; win = campaign won.
 6. Loss: HQ integrity 0, the BLOCK SERVER lost, or no operative left.
+
+## E. Stationed cells (v37, lever `stationing`, 0 = every rule above unchanged)
+Written from the code (`campaign.json` -> `stationing` lists the levers, state fields and move ids; the functions are in `code_only.json` under `campaign.*`).
+1. **Station** per operative (`C.stn.at`): `HQ` or a claimed site; new campaign and every recruit: HQ. `stationCap` per site, HQ unlimited.
+2. **Launch** `site:SITE@OPID` (`siteWhy` / `reachInfo`): the target must be open or taken AND adjacent to the operative's station (grid: column = tier, row = chain; one step along a chain or to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site). An operative at HQ may also run REMOTE at any open site next to a claimed site: `remoteHeat` added by `heatAdd` at launch (a threshold crossing queues the raid: it fires as an interlude). Launch sets `C.stn.last`, clears `regroup`, counts `launches[station]` (not from HQ).
+3. **Advance**: when a street is won (`streetOver`), `claimSite` runs, then `C.adv = {op, site}` and no raid starts until `advance:yes|no` (`maybeRaid` refuses while `C.adv`). Free, ignores pins. A lost runner leaves no operative: the site they ran from is a dormant tap (claimed, nobody stationed).
+4. **Restation** `station:OPID@DEST:heat|cr|free` on the map only: not to the current station, DEST = HQ or a claimed site with room. `pinRule` 0: only the regroup (free, once each, set when a raid resolves, closed by the next launch); 1: anyone, priced; 2: the last runner is pinned, the rest free; 3: the last runner is pinned, the rest priced. Price: Heat `restationHeat`, or `restationCost + restationStep x paid` credits (`paid` counts every paid move since the last raid). A Heat price that crosses a threshold queues and starts that raid at once (`maybeRaid`). If no operative can launch (`noRun`), every operative may fall back to HQ for free (dead-end guard).
+5. **Raid start** (`beginRaid`): `routeFor` takes the trace road when `raidToTrace` is on and a site has launches (`traceRoad`: layered Dijkstra on (cell, passed the site); the site with the most launches, ties by site id; a road that would revisit a cell falls back to the usual road); else the usual random corp-held source. `rosterOf`: HQ operatives fight at HQ, operatives stationed on a claimed road site fight there, the rest sit out (`reinforce` > 0: an off-road operative within that many grid steps joins the nearest road site, ties by site id). `raidForecast` runs the same two functions ahead of time.
+6. **Briefing**: `evac:OPID` (`evacuate` on) for an operative on the road: the site becomes `taken` (retook), the operative moves to HQ, the road / slots / terrain are rebuilt without the site.
+7. **Placement**: the raid engine keeps its placement phase, but an operative's legal cells are limited to `stnSpread` cells of their site's cell or `stnHqSpread` of the HQ cell (`whyCell`); `makeRaid` puts each unplaced operative on the nearest legal cell (cell id breaks ties). A raid with no operative at all runs with an empty roster (slots only).
+8. **Aftermath** (`aftermath` -> `stnAfterRaid`): pins clear (`last`), `paid` and `launches` reset, everyone may regroup, and an operative at a site the raid took falls back to HQ.
 
 ## Not traced line by line (the port must read the code for these)
 - `enterNode` / `enterSite` bookkeeping, shop move legality (`shopWhy`, `wsWhy`), `mfMove`, recruit flow, `uniqueRoll` pick order after the 100-roll.

@@ -158,7 +158,7 @@
   {
    "id": "crewPlaces",
    "domain": "campaign",
-   "default": 3,
+   "default": 4,
    "group": "Raid",
    "description": "Raid: crew places (a smaller crew fights short-handed)"
   },
@@ -280,6 +280,13 @@
    "default": 3,
    "group": null,
    "description": "Log energy overflow from this much unspent with an empty hand"
+  },
+  {
+   "id": "evacuate",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v37 (0/1)",
+   "description": "v37 (0/1): before a raid, an operative stationed on its road may evacuate: the site is lost without a fight and they fight at HQ"
   },
   {
    "id": "forecast",
@@ -688,6 +695,13 @@
    "description": "Heat on entering a patrolled district"
   },
   {
+   "id": "pinRule",
+   "domain": "campaign",
+   "default": 3,
+   "group": null,
+   "description": "v37 pins until the next raid has resolved: 0 = A locked cells (no move but advance on a win and one free regroup after each raid), 1 = B paid restation (anyone, any time), 2 = C last runner pinned (the rest move free), 3 = the last runner is pinned and the rest move at the price"
+  },
+  {
    "id": "priceCardC",
    "domain": "campaign",
    "default": 8,
@@ -835,6 +849,13 @@
    "description": "Raid (v15): most moves one corp unit loses to TAR in a round (0 = no limit)"
   },
   {
+   "id": "raidToTrace",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v37 (0/1)",
+   "description": "v37 (0/1): the raid takes the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid"
+  },
+  {
    "id": "raidVent",
    "domain": "campaign",
    "default": 5,
@@ -891,11 +912,25 @@
    "description": "Recruit is free while the crew is below the crew places (0 = off, 1 = on)"
   },
   {
+   "id": "reinforce",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v37",
+   "description": "v37: an off-road operative within this many streets of the raid's road joins at the nearest road site (0 = off-road operatives sit the raid out)"
+  },
+  {
    "id": "relicOffer",
    "domain": "campaign",
    "default": 2,
    "group": null,
    "description": "Relics offered after a clean raid (0 = none)"
+  },
+  {
+   "id": "remoteHeat",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v37",
+   "description": "v37: Heat added when an operative at HQ launches a remote run (a target not next to our HQ)"
   },
   {
    "id": "removeStep",
@@ -931,6 +966,27 @@
    "default": 2,
    "group": "Reward card reroll",
    "description": "Reward card reroll: price added for each reroll on the same reward"
+  },
+  {
+   "id": "restationCost",
+   "domain": "campaign",
+   "default": 10,
+   "group": "v37",
+   "description": "v37: restation price paid in credits (first paid move since the last raid)"
+  },
+  {
+   "id": "restationHeat",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v37",
+   "description": "v37: restation price paid in Heat (the player picks Heat or credits on each move)"
+  },
+  {
+   "id": "restationStep",
+   "domain": "campaign",
+   "default": 5,
+   "group": "v37",
+   "description": "v37: each paid move since the last raid makes the credit price this much dearer"
   },
   {
    "id": "rewardClass",
@@ -1092,6 +1148,20 @@
    "default": 1,
    "group": null,
    "description": "Starter weapons per operator (persistent, never sold; counts toward a merge and survives it)"
+  },
+  {
+   "id": "stationCap",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v37",
+   "description": "v37: operatives per claimed site (our HQ has no cap)"
+  },
+  {
+   "id": "stationing",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v37 stationed cells (0/1)",
+   "description": "v37 stationed cells (0/1): every operative is stationed at our HQ or a claimed site, netruns launch from the station, raids fight where they stand. 0 = the v36 rules exactly"
   },
   {
    "id": "streetDepth",
@@ -3784,7 +3854,7 @@
   {
    "id": "CREW",
    "domain": "raid",
-   "default": 3,
+   "default": 4,
    "group": null,
    "description": "Crew picked at the start"
   },
@@ -5089,6 +5159,20 @@
    "default": 2,
    "group": null,
    "description": null
+  },
+  {
+   "id": "stnHqSpread",
+   "domain": "raid",
+   "default": 3,
+   "group": "v37 stationed raid",
+   "description": "v37 stationed raid: cells from our HQ an operative stationed at HQ may stand"
+  },
+  {
+   "id": "stnSpread",
+   "domain": "raid",
+   "default": 2,
+   "group": "v37 stationed raid",
+   "description": "v37 stationed raid: cells from its site an operative stationed there may stand (2 = the site's own defense radius)"
   },
   {
    "id": "stoicArmor",

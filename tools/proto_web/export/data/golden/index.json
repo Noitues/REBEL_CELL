@@ -16,8 +16,8 @@
    "file": "fights/01_boss_designer_deck.json",
    "kind": "fight",
    "id": "boss-designer-deck",
-   "moves": 41,
-   "tags": 58
+   "moves": 57,
+   "tags": 62
   },
   {
    "file": "fights/02_ref_fire_strong_boss.json",
@@ -38,7 +38,7 @@
    "kind": "fight",
    "id": "ref-pointer-strong-boss",
    "moves": 42,
-   "tags": 45
+   "tags": 43
   },
   {
    "file": "fights/05_syn_shatter_6.json",
@@ -51,8 +51,8 @@
    "file": "fights/06_ref_chain_strong_boss.json",
    "kind": "fight",
    "id": "ref-chain-strong-boss",
-   "moves": 65,
-   "tags": 52
+   "moves": 70,
+   "tags": 51
   },
   {
    "file": "fights/07_fight_crusher.json",
@@ -66,7 +66,7 @@
    "kind": "fight",
    "id": "ref-disable-strong-boss",
    "moves": 70,
-   "tags": 43
+   "tags": 42
   },
   {
    "file": "fights/09_ref_energy_strong_t3b.json",
@@ -93,14 +93,14 @@
    "file": "fights/12_ref_splash_ok_boss.json",
    "kind": "fight",
    "id": "ref-splash-ok-boss",
-   "moves": 46,
-   "tags": 43
+   "moves": 58,
+   "tags": 44
   },
   {
    "file": "fights/13_ref_virus_strong_boss.json",
    "kind": "fight",
    "id": "ref-virus-strong-boss",
-   "moves": 67,
+   "moves": 70,
    "tags": 48
   },
   {
@@ -304,7 +304,7 @@
    "kind": "fight",
    "id": "ref-energy-ok-boss",
    "moves": 70,
-   "tags": 48
+   "tags": 47
   },
   {
    "file": "fights/43_ref_disable_ok_boss.json",

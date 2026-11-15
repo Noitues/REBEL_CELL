@@ -1,7 +1,7 @@
 # Prototype export for the Godot port
 
 Machine-readable half of the port spec (designer 2026-11-14: the game is data driven, tuning must not cost reintegration work).
-Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v35-1 (2026-11-14)`); branch `game-v2`
+Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v37-1 (2026-11-15)`); branch `game-v2`
 (the commit is the one that contains this folder: `git log -1 -- tools/proto_web/export`).
 
 ## Regenerate
@@ -21,7 +21,7 @@ exports `TK`, `AM`, `CMA`, top-level consts reachable by `vm.runInContext`, and 
 | `levers.json` | every lever: id, domain (netrun / raid / campaign), default, group (text before the colon of the description), description |
 | `cards.json`, `implants.json`, `uniques.json`, `statuses.json`, `builds.json`, `junk.json` | netrun content; card numbers live in the card's hand-written `fn` (see `code_only.json`), the page's own `text_base / text_up1 / text_up2` hold them as text |
 | `wheels.json`, `plans.json`, `strength_table.json`, `protocols.json` | netrun corp: 29 wheels with plan and wall / seal rule, plan steps, `TK.TIER` rows and the site-tier -> row mapping, segment types and protocols |
-| `street_gen.json`, `campaign.json`, `classes.json` | street generation levers + 10 sample streets, city / Heat / raid / HQ / recruit / price levers, the 4 classes |
+| `street_gen.json`, `campaign.json`, `classes.json` | street generation levers + 10 sample streets, city / Heat / raid / HQ / recruit / price levers, the 4 classes; `campaign.json` -> `stationing` (v37): the stationed-cells levers, state fields, move ids, adjacency |
 | `weapons.json`, `mods.json`, `devices.json`, `emplacements.json`, `talents.json`, `traits.json`, `units.json`, `doctrines.json`, `raid_levels.json`, `chains.json`, `roles.json`, `rbuilds.json`, `layouts.json`, `site_slots.json` | raid content |
 | `ref_decks.json`, `ref_crews.json`, `scenarios.json` | 180 resolved reference decks, the 60 raid reference crews, all 2217 built-in scenario specs |
 | `rng.json` | the RNG algorithm, how each stream is seeded, 20 samples per stream for seed 1 |
