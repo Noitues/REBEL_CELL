@@ -1,0 +1,573 @@
+{
+ "note": "Campaign B operation vocabulary (slice S1b). The closed set every ops file may name; export_proto.js and the Godot importer reject anything else. Prose: docs/design/campaign_b/OPERATIONS.md. Param types: amt (see amt_forms), int, bool, enum:<list>, sel (selectors), cond (conditions), st (status id), kind (card kind), ops (nested op list). A param written as a 2- or 3-element array is per tier [base, +, ++] (++ defaults to +). hook = when the op runs (ENGINE_ORDER section). rng = stream and draws.",
+ "amt_forms": {
+  "int": "a literal number",
+  "tier": "[base, up1] or [base, up1, up2]: one value per tier",
+  "lever": "{\"lv\": <lever id>, \"add\": amt?, \"mul\": amt?}: lever value (levers.json default) * mul + add",
+  "count": "{\"count\": <count id>, \"mul\": amt?, \"add\": amt?, \"div\": int?, \"cap\": amt?, \"floor0\": bool?}: floor(count / div) * mul + add, then min(cap)",
+  "sum": "{\"sum\": [amt, ...], \"cap\": amt?}",
+  "if": "{\"if\": cond, \"then\": amt, \"else\": amt}"
+ },
+ "counts": [
+  "drawn_this_turn",
+  "discard_size",
+  "marks_held",
+  "owned",
+  "owned_minus_1",
+  "taken_this_turn",
+  "seg_stack_sum",
+  "seg_virus",
+  "seg_corrode",
+  "seg_exposed",
+  "hand_size",
+  "hand_room",
+  "guns_owned",
+  "disabled_n",
+  "x",
+  "ptrs_near_target",
+  "owned_spawner_cache",
+  "prev",
+  "powers_in_play",
+  "other_powers",
+  "cards_played_turn",
+  "energy_left",
+  "target_hp",
+  "marks_held_corp"
+ ],
+ "selectors": {
+  "target": "the aimed segment",
+  "target_and_corp_nb": "target, then its corp neighbors not across a wall (nbx 'p'); neighbors listed before the hit",
+  "target_corp_nb": "corp neighbors of the target, not across a wall (nbx 'p')",
+  "target_nb_corp_raw": "corp neighbors of the target by adjacency only (nb, walls ignored)",
+  "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
+  "target_nb_unmarked": "corp neighbors of the target (TAG +: nb, HUNTER: nbx 'p'; param wall=true for nbx)",
+  "corp_all": "every corp segment, index order",
+  "corp_adj_ours": "corp segments next to one of yours",
+  "corp_marked": "MARKED corp segments, index order",
+  "corp_infected": "corp segments with virus >= 1 (snapshot before the op)",
+  "corp_with_bomb": "corp segments carrying one of your TIME BOMB charges",
+  "corp_exposed_no_charge": "EXPOSED corp segments without a charge",
+  "corp_hit_this_turn": "corp segments damaged this turn (s.hitT)",
+  "corp_ptr_now": "corp segments under a pointer now (ptrCorp)",
+  "corp_ptr_lands": "corp segments a pointer lands on after this END TURN's spin (pointerLands)",
+  "corp_switched_off": "corp segments whose protocol is off this END TURN (switchedOff)",
+  "corp_next_to_gun": "corp segments next to one of your TURRET / NODE",
+  "corp_lost_hp": "corp segments with less integrity than at the op's snapshot (param snap = op index)",
+  "corp_strongest": "corp segments by integrity desc, then index; param n",
+  "corp_weakest": "corp segments by integrity asc, then index; params n, unmarked (bool)",
+  "corp_with_status": "corp segments with status st > 0",
+  "corp_with_charge_none_adj": "the target and its corp neighbors without a charge",
+  "ours_all": "every segment of yours",
+  "ours_weakest": "your segment with the least integrity (first lowest index)",
+  "ours_weakest_unguarded": "your unguarded segments by integrity asc, then index; param n",
+  "ours_touching_corp": "your segments with a corp neighbor",
+  "ours_type": "your segments of the types in param types",
+  "runner": "the runner (runner statuses)",
+  "it": "inside a branch with sel: the current segment of that selector (snapshotted list, each re-checked owner corp)",
+  "corp_marked_any": "any mark held (Object.keys(s.marks)), index order; entries not owned by the corp are skipped",
+  "own_bound_free": "boundaries between two of your segments without a PWALL",
+  "target_corp_nb_post": "corp neighbors of the target (nbx 'p') read after the op before it",
+  "corp_infected_snap": "the corp_infected list of the first op of this card"
+ },
+ "conditions": [
+  "seg_taken_now",
+  "seg_landing",
+  "seg_guarded",
+  "seg_has_status",
+  "seg_infected_or_marked",
+  "seg_both_nb_ours",
+  "seg_hp_le",
+  "seg_owner_corp",
+  "seg_marked",
+  "seg_unmarked",
+  "seg_no_charge",
+  "seg_opposite_corp",
+  "seg_type_in",
+  "seg_not_scrambled",
+  "seg_not_lockon",
+  "seg_unguarded",
+  "seg_no_cm",
+  "seg_not_psealed",
+  "seg_armed_type_free",
+  "seg_wall_bound_free",
+  "seg_stun_free",
+  "seg_infected",
+  "seg_spill_ok",
+  "taken_gt0",
+  "chain_active",
+  "played_kind",
+  "exists",
+  "flag_unset",
+  "power_absent",
+  "ptr_lands_ours",
+  "has_junk",
+  "has_charges",
+  "charge_left_gt1",
+  "runner_debuffed_or_our_virus",
+  "wheel_enrage_or_adapt",
+  "nth_in_turn",
+  "nth_in_fight",
+  "always",
+  "never",
+  "seg_adj_ours",
+  "seg_owner_us",
+  "seg_stack_sum_gt0",
+  "prev_gt0"
+ ],
+ "ops": {
+  "hit": {
+   "params": {
+    "sel": "sel",
+    "n": "amt",
+    "src": "enum:card,virus"
+   },
+   "hook": "card play (A2.4) or the hook of the enclosing trigger",
+   "rng": "none",
+   "desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus"
+  },
+  "status": {
+   "params": {
+    "sel": "sel",
+    "st": "st",
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "giveSt: add n stacks of st (runner or segment; LENS / ANTIBODY hooks apply)"
+  },
+  "stack_mul": {
+   "params": {
+    "sel": "sel",
+    "sts": "list:st",
+    "mul": "int",
+    "virus_if": "st"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "multiply existing stacks (CASCADE); virus_if: +1 virus on segments that had that status"
+  },
+  "virus": {
+   "params": {
+    "sel": "sel",
+    "n": "amt",
+    "mode": "enum:add,double,seed1,add_up_to_own"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "virus on segments: add n; double; seed1 = set 1 where 0; add_up_to_own = add min(n, own virus)"
+  },
+  "virus_spread": {
+   "params": {
+    "n": "amt",
+    "from": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "every listed infected corp segment gives n virus to each corp neighbor (nbx 'p'); list snapshotted first"
+  },
+  "virus_purge_hit": {
+   "params": {
+    "sel": "sel",
+    "per": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "remove all virus from the segment, then hit it for per x removed (src virus)"
+  },
+  "heal": {
+   "params": {
+    "sel": "sel",
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "+n integrity"
+  },
+  "clear_virus": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "virus = 0"
+  },
+  "clear_debuffs": {
+   "params": {
+    "n": "int",
+    "our_virus": "bool"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "remove runner debuffs (statuses.json debuffs order); n 0 = all, else the first n present; our_virus clears virus on your segments"
+  },
+  "runner_heal": {
+   "params": {
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "runner health + n x cardHeal, capped at max (only when cardHeal > 0)"
+  },
+  "draw": {
+   "params": {
+    "n": "amt",
+    "ctrl": "bool",
+    "nudge": "bool"
+   },
+   "hook": "play",
+   "rng": "fight stream: one shuffle of the discard (sorted by card id) when the draw pile empties",
+   "desc": "drawN; ctrl adds ctrlDraw (CONTROL build bonus); nudge marks a NUDGE draw (GYROSTAB hook)"
+  },
+  "draw_to": {
+   "params": {
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "as draw",
+   "desc": "draw until the hand holds n"
+  },
+  "draw_until_kind": {
+   "params": {
+    "max": "amt",
+    "kind": "kind"
+   },
+   "hook": "play",
+   "rng": "as draw",
+   "desc": "draw one at a time up to max, stop after drawing a card of kind or when nothing is drawn"
+  },
+  "energy": {
+   "params": {
+    "n": "amt",
+    "when": "enum:now,next"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "now: s.en += n; next: bonusE += n"
+  },
+  "guard": {
+   "params": {
+    "sel": "sel",
+    "n": "amt",
+    "mode": "enum:add,set",
+    "imp_bonus": "bool"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "GUARD hits on the segment; imp_bonus lets guard-bonus hooks (BLASTDOORS) add"
+  },
+  "fire": {
+   "params": {
+    "sel": "sel",
+    "times": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "the segment fires for you (E2 fire); repeats re-check ownership; sel snapshotted first"
+  },
+  "lockon": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play; fires at END TURN A3.12",
+   "rng": "none",
+   "desc": "add to s.lockon (skips those already locked)"
+  },
+  "charge": {
+   "params": {
+    "sel": "sel",
+    "kind": "enum:bomb,lock",
+    "delay": "amt",
+    "fixed": "bool",
+    "dmg": "amt",
+    "splash": "amt",
+    "hp": "amt",
+    "skip_charged": "bool"
+   },
+   "hook": "play; ticks A3.6",
+   "rng": "none",
+   "desc": "push a DELAYED charge; delay through delayOf (FUSEWIRE hook) unless fixed"
+  },
+  "charges_detonate": {
+   "params": {},
+   "hook": "play",
+   "rng": "none",
+   "desc": "every charge goes off now (fireCharges), list emptied first"
+  },
+  "charges_advance": {
+   "params": {
+    "n": "amt",
+    "floor": "int"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "left = max(floor, left - n)"
+  },
+  "mark": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "mark()"
+  },
+  "unmark": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "clear marks (all when sel corp_marked)"
+  },
+  "take": {
+   "params": {
+    "sel": "sel",
+    "energy": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "flip the segment to you whatever its integrity; + energy now"
+  },
+  "power": {
+   "params": {
+    "id": "enum:powers"
+   },
+   "hook": "play; behavior in the powers table",
+   "rng": "none",
+   "desc": "s.powers[id] = 1; the power's own trigger / modifier rows say what it does"
+  },
+  "turn_flag": {
+   "params": {
+    "flag": "enum:blackout,jam,rev,stall,bulwark,countermeasure",
+    "n": "amt",
+    "sel": "sel"
+   },
+   "hook": "play; read at END TURN; cleared A3.15",
+   "rng": "none",
+   "desc": "a this-END-TURN switch; bulwark n = cfg.bulwark x n; countermeasure n on the target"
+  },
+  "scramble": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play; read at A3.8",
+   "rng": "none",
+   "desc": "add to s.scram"
+  },
+  "disarm_type": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play; read at A3.8",
+   "rng": "none",
+   "desc": "disarm the type of the target"
+  },
+  "nudge": {
+   "params": {
+    "n": "amt",
+    "snap_ok": "bool"
+   },
+   "hook": "play; read at A3.8",
+   "rng": "none",
+   "desc": "spin +/- n in the chosen direction; snap_ok lets nudge hooks (LONGNUDGE, SNAPNUDGE) change it"
+  },
+  "wall_own": {
+   "params": {
+    "mode": "enum:beside_target,lowest",
+    "n": "amt"
+   },
+   "hook": "play; read A3.8-13",
+   "rng": "none",
+   "desc": "PWALL bars between two of your segments"
+  },
+  "seal_own": {
+   "params": {
+    "sel": "sel",
+    "pay": "amt",
+    "pay_n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "sealMine; pay = energy per absorbed hit (x sealPay), up to pay_n hits"
+  },
+  "wheel_status_reset": {
+   "params": {
+    "sts": "list:st"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "ENRAGE to 0, ADAPT forgets"
+  },
+  "junk_exhaust": {
+   "params": {
+    "n": "amt",
+    "all": "bool",
+    "energy_each": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "exhaust junk from hand, worst first (junk.json order); result = count"
+  },
+  "shuffle_discard": {
+   "params": {},
+   "hook": "play",
+   "rng": "fight stream: one shuffle of draw + discard sorted by id",
+   "desc": "RECURSION"
+  },
+  "spend_hp": {
+   "params": {
+    "sel": "sel",
+    "keep": "amt",
+    "max": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "take min(max, hp - keep) integrity from the segment; result = spent"
+  },
+  "branch": {
+   "params": {
+    "if": "cond",
+    "then": "ops",
+    "else": "ops"
+   },
+   "hook": "as parent",
+   "rng": "none",
+   "desc": "conditional op list"
+  },
+  "trigger": {
+   "params": {
+    "on": "enum:hooks",
+    "if": "cond",
+    "every": "int",
+    "once": "enum:none,turn,fight",
+    "then": "ops",
+    "prio": "int"
+   },
+   "hook": "param on",
+   "rng": "as the ops",
+   "desc": "run ops when the hook fires (powers, implants, uniques, build riders); prio orders rows on the same hook (prototype code order)"
+  },
+  "damage_mod": {
+   "params": {
+    "stage": "enum:hitmods_pre,hitmods_card,hitmods_area,gun_first,hit0_protocol,hit0_ours,virus_tick,corrode_tick,fire_out",
+    "src": "enum:card,area,virus,protocol,counter,any,fire_card",
+    "add": "amt",
+    "pct": "amt",
+    "per_stack": "st",
+    "if": "cond",
+    "min1": "bool",
+    "round": "enum:up,none"
+   },
+   "hook": "hit() E1 at stage",
+   "rng": "none",
+   "desc": "add or percent change to a hit, in E1 order"
+  },
+  "start_status": {
+   "params": {
+    "sel": "sel",
+    "st": "st",
+    "n": "amt"
+   },
+   "hook": "newFight A1.6",
+   "rng": "none",
+   "desc": "a status at fight start (runner or every corp segment)"
+  },
+  "start_mod": {
+   "params": {
+    "field": "enum:hand,energy_turn1,energy_turn,counter,esc_from,opening_draw,corp_hp,draw_pen",
+    "n": "amt"
+   },
+   "hook": "fightCfg / newFight",
+   "rng": "none",
+   "desc": "a fight-config number changed by content"
+  },
+  "named": {
+   "params": {
+    "id": "enum:named_ops",
+    "args": "dict"
+   },
+   "hook": "per named op",
+   "rng": "per named op",
+   "desc": "a behavior that fits no shared op; each listed in named_ops with its reason"
+  }
+ },
+ "hooks": [
+  "play.after",
+  "take",
+  "take_first_turn",
+  "lose_seg",
+  "guard_block",
+  "power_played",
+  "card_played",
+  "draw_junk",
+  "fight.start",
+  "turn.start",
+  "end.pre",
+  "end.energy_left",
+  "end.marks",
+  "end.after_ticks",
+  "end.draw"
+ ],
+ "named_ops": {
+  "bastion": {
+   "params": {
+    "per": "amt",
+    "max": "amt",
+    "guard_mul": "int"
+   },
+   "reason": "one N = min(max, owned x per), doubled with GUARD, used twice (heal target, hit corp neighbors raw nb): a shared N across two ops has no generic form",
+   "replaces": [
+    "TK.CARDS.BASTION.fn"
+   ]
+  },
+  "detonate_marks": {
+   "params": {
+    "dmg": "amt",
+    "splash": "amt"
+   },
+   "reason": "clears all marks first, then per mark (index order, owner corp and hp > 0): hit dmg, then splash to its corp neighbors (nbx 'p'); interleaved hits per mark",
+   "replaces": [
+    "TK.CARDS.DETONATE.fn"
+   ]
+  },
+  "kill_list": {
+   "params": {
+    "hp": "amt",
+    "dmg": "amt",
+    "refund": "amt"
+   },
+   "reason": "clears all marks, then per mark in index order take-or-hit with refund; a per-element branch over a cleared list",
+   "replaces": [
+    "TK.CARDS.KILLLIST.fn"
+   ]
+  },
+  "syn_block_hp": {
+   "params": {
+    "sel": "sel"
+   },
+   "reason": "build synergy cfg.synBlockHp (BLOCK class rider) added to the selected segments when > 0; the amount is a fight-config value set by the build, not the card",
+   "replaces": [
+    "part of TK.CARDS.GUARD.fn",
+    "part of TK.CARDS.BULWARK.fn"
+   ]
+  },
+  "virus_seed_nb": {
+   "params": {
+    "from": "sel",
+    "n": "int"
+   },
+   "reason": "PANDEMIC second half: each corp neighbor (nbx 'p') of the snapshotted infected list with 0 virus gets exactly n (set, not add)",
+   "replaces": [
+    "part of TK.CARDS.PANDEMIC.fn"
+   ]
+  },
+  "rider_virus": {
+   "params": {
+    "n": "int"
+   },
+   "reason": "the ++ rider 'vir': +n virus on the target, or on each infected corp segment for an untargeted card (up2Run)",
+   "replaces": [
+    "up2Run vir branch"
+   ]
+  }
+ }
+}

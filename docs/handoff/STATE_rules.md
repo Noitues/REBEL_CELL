@@ -1,11 +1,66 @@
-# STATE_rules: S0b / S0b2 export gaps (branch port-b/s0b, base port-campaign-b 9d1d0a6e)
+# STATE — rules (Campaign B port, slice S1b) — 2026-11-14
 
-Status: DONE (S0b2 finished the S0b work). Briefs: D:/rc_tmp/port_b/briefs/S0b_export_gaps.md, S0b2_export_gaps_finish.md.
+| | |
+|---|---|
+| Session | S1b part 1 (Opus) |
+| Branch / commit | port-b/s1b (from port-campaign-b 230b1992), see `git log -1` (not pushed) |
+| Context at handoff | about 60 % of the window |
+| Reason | threshold |
 
-Proven (logs in D:/rc_tmp/port_b/s0b2_*.log):
-- Page changes (AM.__export hooks, __XP switch) change no behavior: replay_golden_legacy.js (old digest, 83 goldens exported at 9d1d0a6e) = 0 mismatches over 3227 steps.
-- New export (digest with player_walls, last_fight, aftermath, chains): replay_golden.js 99 files / 15741 steps / 0 mismatches. Two export runs byte-identical (136 data files).
-- Coverage: 349 fight tags, 349 covered (12 scripted fights in golden_sources/scripted_fights.json); 86 raid tags covered.
-- RNG audit over 3 bot campaigns (602k draws): one stream beyond the ten, the raid doctrine pick (doctrineOf, seed raidSeed^0x3C6EF372); rng.json now has 11 streams, draw_order, audit.
+## Current goal
+Brief `D:/rc_tmp/port_b/briefs/S1b_operation_vocabulary.md` (the whole task). Acceptance: every fight / street card,
+status, unique, implant, junk kind, protocol, plan step, fight-side trait and talent has an ops list; every number in
+their texts comes from a data field (export check green); no content id in any port `scripts/` file; import_b +
+check_import green; replay_golden.js 0 mismatches after re-export; two exports byte-identical.
 
-Regenerate: see tools/proto_web/export/README.md. Prototype notes for the port: see the RESULT of S0b2.
+## Done (part 1)
+- `tools/proto_web/export/ops/vocabulary.json`: the vocabulary (ops with params / hook / rng, amt forms, selectors,
+  counts, conditions, hooks, named_ops with reasons). It is the machine section; extend it, do not fork it.
+- `tools/proto_web/export/ops/cards.ops.json`: ALL 166 non-unique cards (incl. 6 junk with `ops: []`) translated from
+  `TK.CARDS.<id>.fn` / `.ok`, plus the ++ `riders`. 36 ops, 6 named. Checked by `D:/rc_tmp/port_b/s1b/cover.py`
+  (ids vs cards.json, unknown ops). `text_levers` / `text_fixed` are filled only where obvious: the staleness check will
+  list the rest (expect ~20-40 misses: fix them by adding text_levers, never by loosening the check).
+- `docs/design/campaign_b/OPERATIONS.md`: design rules (read it first) and the part-2 list.
+
+## Facts found (save re-reading)
+- `code_only.json` has NO behavior functions for statuses, protocols, uniques or implants: only text fns (`TK.ST.*.tx`,
+  `TK.PRO.*.tx`, `TK.UQTX.*`); every number in them is already a lever (`LV.stExposedPct` ...). Their behavior is
+  inline in the page engine: `hit` / `hitMods` / `hit0` (E1), `proto` / `fire` (E2), `resolve` (A3), `afterPlay`
+  (implants BUFFERED, SNARE, CLUSTERPACK, ACIDTIP; CATALYST; U_TWICE; U_MARK), `cost0` (SPLICE + U_KEY, ZERODAY),
+  `canTarget` (BACKDOOR, `spliceMax = c.up?4:3`), `playable` (HANDSHAKE, `ans`, `playHp`). Read them with
+  `D:/rc_tmp/port_b/s1b/grep_html.py "<regex>" <before> <after> <max>` (never open the 1.3 MB page).
+- `TK.IUPB.<build>.fn` (12) = the implant + rider per build: start_status (BLOCK PLATING, CHAIN FOCUS, FIRE THORNS,
+  POINTER TEMPO, POWER SHROUD), all-corp status (DISABLE WEAKENED, SPLASH EXPOSED), VIRUS +1 virus all corp, MARK mark
+  weakest unmarked, DELAY bomb on strongest (left bombDelay+1, dmg bombDmg, sp bombSplash), DRAW one opening draw,
+  ENERGY +1 en. All literal 1s: make them params.
+- Engine id tables: `AOE_CARDS={OVERLOAD,SALVO,DETONATE}` -> tag `aoe`; `DISABLERS={SCRAMBLE,DISARM,SPOOF,LOCKDOWN,STALL}`
+  -> tag `disabler` (SIGNALLOSS has `snare` for SNARE's list). Lever values: `levers.json` field `default`.
+- Unique cards (`U_*`, 14 rows in cards.json): fn is `s.powers[key]=1` (U_ENERGY also `s.en += uEnergyNow+(up?3:0)`);
+  write them from uniques.ops.json in the export (op `power` id U_x) rather than in cards.ops.json.
+
+## Open items (next agent, in order)
+1. statuses.ops.json (25): per status holder / duration rule / tick point / hooks as `damage_mod` / `trigger` rows with
+   lever params (E1 / A3 places). uniques.ops.json (14; cost kinds stay data in BUniqueData), implants.ops.json (53 +
+   `iupb` 12), junk.ops.json (6: BURN healthTick, LEAK leakDmg/leakFloor, TOLL tollMax cost, HANDSHAKE must-play,
+   DEADCODE / GLITCH filler; GLITCH exhausted at END TURN), protocols.ops.json (8: proto + fire per E2),
+   plan_steps.ops.json (the 13 BPlanStepData kinds already data; add boss variants scrub / scrubC / defuse /
+   compartments / damp and the junk dumps), traits.ops.json / talents.ops.json (fight-side only, e.g. talent COMBO
+   "Netrun: +1 energy per take"; raid ones listed "raid, held" with a count).
+2. `export_proto.js`: merge `ops/` into rows (field `ops: {base, up1, up2}` expanded), fail on a missing in-scope `$fn`,
+   unknown op / param / selector / condition, and the text staleness check (id, tier, number). Fix UTF-8 decoding
+   (mojibake "Ã—"); re-export; `node tools/proto_web/export/replay_golden.js` 0 mismatches; export twice, byte-identical.
+3. Schema: `scripts/data/b_op_data.gd` (`BOpData`: op + params, `validate()` against the vocabulary resource
+   `content/b/ops/vocabulary.tres`, generated by import_b from vocabulary.json), `ops` field on BCardData /
+   BStatusData / BUniqueData / BImplantData / BJunkData / BProtocolData / BPlanStepData / BTraitData / BTalentData;
+   drop `fn_ref` dependency where covered (keep proto_id); schema smoke checks; DECISIONS line (schema change);
+   test in test_import_b.gd (unknown op / missing param rejected) and a grep test (no content id in port scripts).
+4. `tools/import_b/ops_coverage.py` (or .js) -> `docs/design/campaign_b/OPS_COVERAGE.md`.
+5. `QUICK=1 bash tools/precommit.sh --base game-v2` (TEMP=TMP=D:/rc_tmp/tmp, log to a file), RESULT block.
+
+## Gotchas
+- `python -` hangs: write scripts under D:/rc_tmp/port_b/ and run by path.
+- Selectors inside `branch` with `sel` use `it` for the current element (CROSSHAIR, FALLOUT).
+- SOFTSPOT caps the count before the multiplier; SCATTER hits neighbors for d-1 (op params `nb_sel` / `nb_n`); SUPPRESSION
+  fires round-robin (`order`); TAG + marks raw neighbors (`if_tier`); BARRICADE / DEEPSCAN / DOSSIER / PROFILE use
+  `n_sel` = how many the selector picks. These extra params must be added to vocabulary.json `ops` when the validator
+  lands (part 1 left them in the card rows only).
