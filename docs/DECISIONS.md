@@ -34,6 +34,20 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: fight-screen rulings on A-116 (designer, given to art-pass; A-118)
+Recorded by art-pass in `docs/concepts/takeover_board/NOTES.md` "Designer rulings, 2026-11-15" (branch `art-pass`).
+Amends the 2026-11-14 "forecast lives on the wedges" entry (the wedge marks and numbered hover arrows stand; the "no text
+panel" part is replaced by the HUD lines below).
+1. **Card type words stay** on the type plate: CONTROL, VIRUS, FIRE, BLOCK, DELAY.
+2. **Forecast in both places.** At rest: the wedge outcome marks plus ONE HUD totals line (taken, lost, owned after, HP
+   after). Hovering a segment: the numbered arrows on the wheel plus the same numbered steps listed in the HUD. The S4
+   forecast trace (resolution number, source, target, kind, amount) feeds both; no extra rules data needed.
+3. **The locked-family board direction is NOT approved as is:** the space either side of the wheel is wasted and
+   playing cards do not read as netrunning. Art-pass offers five layout directions (A Icebreaker Rig, B Shell, C Token
+   Ring, D Versus, E Platter Deck; art recommends A) and a word map (program, RAM, STACK / SPENT / PURGED, EXECUTE,
+   ROLLBACK, SCHEDULE, trace heads). **Open for the designer:** pick a direction; adopt the word map or keep the approved
+   NAME_MAP words. No Godot screen work on the fight until he picks (rules slices S3 / S4 are unaffected).
+
 ### 2026-11-14 — Campaign B port: the END TURN forecast lives on the wedges, not in a text list (designer)
 Designer, on the A-116 plates: "recommend that our end of turn forecast is not a text box list. Rather it be on the
 wedge itself for the cumulative outcome, and we can hover over that wedge to see all of the arrows and effects that are
@@ -8325,6 +8339,9 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **Campaign B port (2026-11-15): fight screen direction.** Pick one of art-pass's five Takeover layouts (A Icebreaker Rig,
+  B Shell, C Token Ring, D Versus, E Platter Deck; art recommends A), and say whether the netrunning word map (program,
+  RAM, STACK / SPENT / PURGED, EXECUTE, ROLLBACK, SCHEDULE) replaces any approved NAME_MAP words in player text.
 - **Campaign B port (2026-11-14): raid hold.** S6 / raid import / raid screens wait for the designer's word after his
   Campaign B playtest. When lifted: do raid rules change first (re-export), and is G2 split into G2a (fight + street
   parity, reachable now) and G2b (raids + campaign)?
