@@ -49,6 +49,30 @@ const tryTx=(f,...a)=>{try{const r=f(...a);return typeof r==="string"?r:null}cat
 const grp=d=>{const m=/^([^:]{2,40}):/.exec(d||"");return m?m[1]:null};
 
 /* ------------------------------------------------------------------ 1. levers */
+/* Lever descriptions the page does not carry (13 raid levers, 2 campaign levers); each is written from the code that reads the lever (S0b item 7). */
+const LEVER_DESC_FILL={
+  "raid.stepTicks":"Pace: the corp steps one cell every this many ticks (a round is TICKS ticks); read by resolveRound and the forecast",
+  "raid.mapMaxPx":"View only: maximum height in pixels of the raid map on a narrow screen",
+  "raid.gridW":"Raid grid width in cells (generated layouts)",
+  "raid.gridH":"Raid grid height in cells (generated layouts)",
+  "raid.gridMinPath":"Generated layouts: minimum path length in cells (1 or 2 paths)",
+  "raid.gridMinPath3":"Generated layouts: minimum path length in cells when there are 3 paths",
+  "raid.gridMaxRun":"Generated layouts: longest corridor, in cells, that paths may share",
+  "raid.spotBeside":"Operatives stand on open ground within this many cells of a road; turrets, sentries and beacons work by the same cell distance",
+  "raid.noGoCells":"No-go zone: open ground within this many cells of road the corp already holds (GHOST may stand there)",
+  "raid.flankBack":"A Flanker enters this many cells before the Safehouse",
+  "raid.mineSplashR":"Mine splash radius in cells (a mine hits units this close to the one that stepped on it)",
+  "raid.turretReach":"Reach in cells of a claimed-site turret (the Turret device and site turrets shoot this far)",
+  "raid.wallReach":"A BUILD weapon's barricade goes on the road cell within this many cells of its operator that the most paths cross",
+  "campaign.purgeBossPct":"Percent chance (a hash of the HQ street seed) that the Corp HQ boss is an AUTOCLAVE variant (purgeBossVar picks it); 0 = never, the default",
+  "campaign.blastBossPct":"Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default"};
+/* config domain of a netrun lever: where the code READS it. street = read only by reward / offer / implant roll / upgrade price code, or a reward-weight family read by a computed name
+   (rw..., iw...); fight = everything else (card, status, unique, plan and wheel rules). Raid levers are config raid, CL0 levers config campaign. */
+const STREET_FN=new Set(["rollOffer","rollPowers","rollImps","classOffers","starterCards","up2Cost"]);
+function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z0-9_])","g");const fns=new Set();let m;
+  const fnAt=p=>{const sub=code.slice(Math.max(0,p-8000),p);let best=null;const r2=/(?:^|[\n;{} ])(?:function\s+([A-Za-z0-9_$]+)\s*[(]|(?:const|let)\s+([A-Za-z0-9_$]+)\s*=\s*(?:[(]?[A-Za-z0-9_$,]*[)]?\s*=>|function))/g;let q;while((q=r2.exec(sub)))best=q[1]||q[2];return best||"?"};
+  while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
+function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -58,9 +82,11 @@ function exportLevers(){
   const LV_PAIRS={};{const m=code.match(/const LEVERS=\[([\s\S]*?)\];/);if(m)for(const x of m[1].matchAll(/\["(\w+)","([^"]+)"\]/g))LV_PAIRS[x[1]]=x[2]}
   for(const r of rows)if(r.domain==="raid"&&r.description==null&&LV_PAIRS[r.id]){r.description=LV_PAIRS[r.id]}
   for(const k of Object.keys(CL0))rows.push({id:k,domain:"campaign",default:CL0[k],group:grp(CLNAME[k]),description:CLNAME[k]||null});
+  for(const r of rows){const k=r.domain+"."+r.id;if(r.description==null&&LEVER_DESC_FILL[k])r.description=LEVER_DESC_FILL[k];
+    r.config=r.domain==="netrun"?netrunConfig(r.id):r.domain==="raid"?"raid":"campaign"}
   const undoc=rows.filter(r=>r.description==null).map(r=>r.domain+"."+r.id);if(undoc.length)WARN.push("levers without a description: "+undoc.join(","));
   rows.sort((a,b)=>a.domain.localeCompare(b.domain)||a.id.localeCompare(b.id));
-  write("levers.json",{note:"domain netrun = TK.LVDEF, raid = AM.LVDEF, campaign = CL0 (the live CL object may differ only by campaign-time overrides). An id can exist in two domains with different meaning.",levers:rows},rows.length);
+  write("levers.json",{note:"domain netrun = TK.LVDEF, raid = AM.LVDEF, campaign = CL0 (the live CL object may differ only by campaign-time overrides). An id can exist in two domains with different meaning. config = the generated Godot config the lever goes to: fight | street | raid | campaign. Rule: raid domain -> raid, campaign domain -> campaign; netrun domain -> street when every read of the lever (LV.id) sits in reward / offer / implant roll / upgrade price code (rollOffer, rollPowers, rollImps, classOffers, starterCards, up2Cost) or the id is a reward-weight family read by a computed name (rwC1.., iwU2..), else fight (card, status, unique, plan and wheel rules). The group field is the version label of the prototype (text before the colon of the description) and stays as is.",levers:rows},rows.length);
 }
 
 /* ------------------------------------------------------------------ 2. netrun content */
@@ -104,7 +130,11 @@ function exportNetrun(){
   /* statuses */
   const st=Object.keys(TK.ST).sort().map(k=>{const s=TK.ST[k];const o={id:k,holder:s.h,side:s.side,duration_rule:s.dur,icon:s.ic,name:s.nm,text:tryTx(s.tx,1,null)||tryTx(s.tx,1)||tryTx(s.tx),text_fn:"$fn:TK.ST."+k+".tx",levers:[]};
     for(const f of Object.keys(s))if(typeof s[f]==="function")CODE["TK.ST."+k+"."+f]=s[f].toString();else if(!["h","side","dur","ic","nm"].includes(f))o[f]=ser(s[f],"TK.ST."+k+"."+f);
-    if(o.text==null)WARN.push("status text not callable: "+k);return o});
+    if(o.text==null)WARN.push("status text not callable: "+k);
+    /* levers a status uses: LV.id reads inside its own functions, the lever ids st<Name>*, and levers whose description starts with the status name */
+    const ls=new Set();for(const f of Object.keys(s))if(typeof s[f]==="function"){for(const m of s[f].toString().matchAll(/LV[.]([A-Za-z0-9_]+)/g))if(TK.LVDEF[m[1]]!==undefined)ls.add(m[1])}
+    const cap=k[0]+k.slice(1).toLowerCase();for(const id of Object.keys(TK.LVDEF)){if(id.startsWith("st"+cap)||(TK.LVNAME[id]&&TK.LVNAME[id].toUpperCase().startsWith(k+":")))ls.add(id)}
+    o.levers=[...ls].sort();return o});
   write("statuses.json",{note:"duration_rule: decay = loses 1 per tick/turn (see statusEnd in ENGINE_ORDER.md). DEBUFFS = the runner-side debuffs.",debuffs:TK.DEBUFFS,statuses:st},st.length);
   write("builds.json",{builds:ser(TK.BUILDS,"TK.BUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),v18b_map:ser(TK.V18B_MAP,"TK.V18B_MAP"),v18b_neutral:TK.V18B_NEUTRAL,v18b_imps:TK.V18B_IMPS,counterK:TK.COUNTERK,newK:TK.NEWK},TK.BUILDS.length);
   const junk=Object.keys(CARDS).filter(k=>CARDS[k].junk).sort().map(k=>({id:k,name:TK.cname(k),cost:CARDS[k].cost,text:tryTx(CARDS[k].tx,false,null),why:typeof CARDS[k].why==="string"?CARDS[k].why:null,lever_burnHp:k==="BURN"?"burnHp":null,levers:({BURN:"burnHp",LEAK:"leakDmg, leakFloor, junkLeak",TOLL:"tollMax, junkToll",DEADCODE:"junkDead",HANDSHAKE:"junkHand"})[k]||null,playable_junk:!!CARDS[k].pl}));
@@ -268,7 +298,7 @@ const cardTag=c=>c.id+":"+c.k+(c.up===2?"++":c.up?"+":"");
 const stStr=o=>Object.keys(o||{}).sort().map(k=>k+"="+o[k]).join(",");
 function sortedObj(o){const r={};for(const k of Object.keys(o||{}).sort())r[k]=o[k];return r}
 function fightDigest(C,TKx){
-  const S=C.S;if(!S||C.screen!=="fight")return{screen:C.screen,last:C.last?C.last.outcome||null:null};
+  const S=C.S;if(!S)return null;
   let plan=null;try{const st=TKx.seqStepAt(S,S.turn);plan=st?st.nm:null}catch(e){}
   let ptr=null;try{ptr=TKx.ptrs(S)}catch(e){}
   return{screen:C.screen,turn:S.turn,rot:S.rot,energy:S.en,phase:S.ph,outcome:S.outcome,health:[S.rhp==null?null:S.rhp,S.rhpMax==null?null:S.rhpMax],
@@ -276,38 +306,67 @@ function fightDigest(C,TKx){
     pointers:ptr,intent:S.intent,intent2:S.intent2,hand:S.hand.map(cardTag),draw_pile:S.draw.map(c=>c.id),discard_pile:S.discard.map(c=>c.id),exhaust_pile:S.exh.map(c=>c.id),
     runner_status:sortedObj(S.rs),corp_status:sortedObj(S.cs),marks:sortedObj(S.marks),charges:S.charges,walls:S.walls,sealed:S.sealed,disarm:S.disarm,perm_disarm:S.permDis,
     plan_step:plan,chain:S.chain,esc_steps:S.escSteps,powers:sortedObj(S.powers)}}
-function raidDigest(C){
+function raidDigest(C,AMx){
   const R=C.rs;if(!R||C.screen!=="raid")return{screen:C.screen};
+  let chainsReady=null;try{chainsReady=AMx.chainsReady(R).ready}catch(e){}
   const d={screen:C.screen,round:R.round,front:R.front,core:R.core,credits:R.credits,phase:R.phase,doctrine:R.doctrine,
     ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot]),weapons:R.wpns.map(w=>[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
-    slots:(R.slots||[]).map(x=>[x.id,x.cell,x.kind,!!x.match,x.units])};
-  const v=C.rev;if(v&&v.round===R.round-1||v&&R.phase==="result"||v&&v.round===R.round)d.last_round={round:v.round,from:v.from,to:v.to,core_from:v.coreFrom,core_to:v.coreTo,kills:v.kills,breaches:v.breaches,contested:v.contested,
+    chains_ready:chainsReady,slots:(R.slots||[]).map(x=>[x.id,x.cell,x.kind,!!x.match,x.units])};
+  const v=C.rev;if(v&&v.round===R.round-1||v&&R.phase==="result"||v&&v.round===R.round)d.last_round={round:v.round,from:v.from,to:v.to,core_from:v.coreFrom,core_to:v.coreTo,kills:v.kills,breaches:v.breaches,contested:v.contested,chains:sortedObj(v.chains),
     frames:v.frames.map(f=>({t:f.t,queued:f.queued,units:f.units.map(u=>[u.id,u.k,u.hp,u.pos,u.lane,u.cell,u.st]),walls:f.walls,pops:f.pops,fired:f.fired,calls:f.calls,kills:f.kills}))};
   return d}
-function digestOf(ctxx){const C=ctxx.CMA.C;if(!C)return null;const d=C.screen==="raid"?raidDigest(C):fightDigest(C,ctxx.TK);return JSON.parse(JSON.stringify(d))/* deep copy: the digest must not alias live state arrays */}
+const hashS=s=>{let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+/* campaign-level state (every screen that is not a fight or a raid): enough to catch any drift in Heat, HQ, credits, crew, decks, sites */
+function campDigest(C){
+  const deck=op=>({n:op.deck.length,h:hashS(op.deck.map(cardTag).join(","))});
+  const o={screen:C.screen,heat:C.heat,hq:[C.hqHp,C.hqMax],credits:C.credits,step:C.step,result:C.result||null,end_kind:C.endKind||null,safety_net:C.safetyNet,imps:C.imps.slice().sort(),hacks:C.hacks.slice(),kit:sortedObj(C.kit),
+    ops_unlocked:C.ops.slice(),lost_ops:C.lostOps.map(x=>x.cs),
+    crew:C.crew.map(x=>({cs:x.cs,cls:x.cls,lv:x.lv,xp:x.xp,traits:(x.traits||[]).slice(),tal:(x.tal||[]).slice(),deck:x.deck?deck(x):null})),
+    sites:C.city?C.city.sites.map(s=>s.id+":"+s.state+":"+(s.takenCount||0)).join(","):null,fights_n:C.fights?C.fights.length:0,raids_n:C.raids?C.raids.length:0,moves:C.moves};
+  return o}
+/* the raid aftermath (screen "after"): grade, Heat change, HQ damage, retake, take-back, credits, relic and recruit offer */
+function afterDigest(C){const a=C.after;if(!a)return{screen:C.screen};
+  return{screen:C.screen,aftermath:{grade:a.grade,tier:a.tier,doctrine:a.doctrine,rounds:a.rounds,reached:a.reached,killed:a.killed,leaked:a.leaked,front:a.front,core:a.core,core_max:a.coreMax,
+    heat_before:a.heat,heat_delta:a.dh,heat_after:a.heatAfter,hq_before:a.hq0,hq_damage:a.hqDmg,hq_raw:a.hqRaw,hq_capped:a.hqCapped,hq_after:a.hqAfter,
+    taken_back:a.taken&&!a.retaken?a.taken:null,retaken:a.retaken,retake_blocked_why:a.keptWhy,retake_heat:a.retakeHeat,contested:a.contested,route_sites:a.routeSites,
+    credits_clean:a.credClean,credits_kept:a.credKept,credits_now:a.credNow,recruit_offered:a.recruit,relics_offered:a.relics,relic_taken:a.relicTaken,crew:a.crew,crew_stats:a.crewStats,syn:a.syn,procs:sortedObj(a.procs)},
+    campaign:campDigest(C),recruit_pool:C.rcand?C.rcand.map(x=>x.cls||x.k||x):null}}
+/* every other screen: the last fight's full final state is kept (a lost or won fight is not collapsed to {screen,last}) */
+function otherDigest(C,ctxx){const o=campDigest(C);o.last=C.last?C.last.outcome||null:null;if(ctxx.__lf)o.last_fight=ctxx.__lf;return o}
+function digestOf(ctxx){const C=ctxx.CMA.C;if(!C)return null;let d;
+  if(C.screen==="raid")d=raidDigest(C,ctxx.AM);else if(C.screen==="fight"&&C.S){d=fightDigest(C,ctxx.TK);ctxx.__lf=JSON.parse(JSON.stringify(d))}
+  else if(C.screen==="after")d=afterDigest(C);else d=otherDigest(C,ctxx);
+  return JSON.parse(JSON.stringify(d))/* deep copy: the digest must not alias live state arrays */}
 function movesOf(st){return st.moves.filter(l=>/^[a-z]/.test(l)&&!/[<>]|:N\b/.test(l.split(" — ")[0])).map(l=>({id:l.split(" — ")[0].trim().split(/\s+/)[0],line:l}))}
 function lcg(seed){let x=(seed>>>0)||1;return()=>{x=(Math.imul(x,1103515245)+12345)&0x7fffffff;return x/0x80000000}}
 function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
-function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);return c}
+function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);c.__st=new Set();vm.runInContext("__XP",c).cov=(k,id)=>{if(k==="st")c.__st.add(id)};return c}
 /* ---- a recorded run: scenario (id or spec) + the ordered move ids; `driver` produces the moves, `replay` re-applies them */
 function startRun(c,scn){c.CMA.dev.exact(true);const r=vm.runInContext("CMA.scenario("+JSON.stringify(scn)+")",c);if(r&&r.ok===false)throw new Error("scenario failed: "+JSON.stringify(scn).slice(0,80)+" "+(r.msg||""));}
 function applyMove(c,id){const r=c.CMA.move(id);return r}
+/* coverage of one fight run: everything a tag can name. Statuses count when applied (giveSt hook), not only when seen in a digest. */
+function newCov(){return{statuses:new Set(),plan:new Set(),cards:new Set(),ups:new Set(),segTypes:new Set(),arch:null,imps:new Set(),uniq:new Set(),outcome:null,bossvars:new Set(),junk:new Set()}}
+function noteFight(c,cov){const C=c.CMA.C;const S=C.S;if(!S)return;cov.arch=S.cfg.arch;for(const k of Object.keys(S.rs||{}))cov.statuses.add(k);for(const k of Object.keys(S.cs||{}))cov.statuses.add(k);for(const g of S.segs){cov.segTypes.add(g.type);for(const k of Object.keys(g.st||{}))cov.statuses.add(k)}
+  try{const st=c.TK.seqStepAt(S,S.turn);if(st)cov.plan.add(st.nm)}catch(e){}for(const k of Object.keys(S.cfg.imp||{}))if(S.cfg.imp[k])cov.imps.add(k);if(S.outcome)cov.outcome=S.outcome;
+  if(S.cfg.boss&&S.cfg.pv)for(const l of String(S.cfg.pv))cov.bossvars.add(l);
+  for(const pile of [S.hand,S.draw,S.discard,S.exh])for(const cd of pile)if(c.TK.CARDS[cd.k]&&c.TK.CARDS[cd.k].junk)cov.junk.add(cd.k)}
+function notePlay(c,cov,id){const C=c.CMA.C;const hc=C.S&&C.S.hand[+id.split(":")[1].split("@")[0]];if(!hc)return;cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}
+function finishCov(c,cov){for(const k of c.__st)cov.statuses.add(k)}
 function fightDriver(c,seedStr,cap){
   const rnd=lcg(hashStr(seedStr));const steps=[];let n=0;
-  const cov={statuses:new Set(),plan:new Set(),cards:new Set(),ups:new Set(),segTypes:new Set(),arch:null,imps:new Set(),uniq:new Set(),outcome:null};
-  const note=()=>{const C=c.CMA.C;const S=C.S;if(!S)return;cov.arch=S.cfg.arch;for(const k of Object.keys(S.rs||{}))cov.statuses.add(k);for(const k of Object.keys(S.cs||{}))cov.statuses.add(k);for(const g of S.segs){cov.segTypes.add(g.type);for(const k of Object.keys(g.st||{}))cov.statuses.add(k)}
-    try{const st=c.TK.seqStepAt(S,S.turn);if(st)cov.plan.add(st.nm)}catch(e){}for(const k of Object.keys(S.cfg.imp||{}))if(S.cfg.imp[k])cov.imps.add(k);if(S.outcome)cov.outcome=S.outcome};
+  const cov=newCov();
+  const note=()=>noteFight(c,cov);
   note();
   while(n<cap){const C=c.CMA.C;const st=c.CMA.state();const mv=movesOf(st);let id=null,fc=null;
     if(C.screen==="fight"&&C.S&&!C.S.outcome){const plays=mv.filter(m=>/^play:/.test(m.id));const endM=mv.find(m=>m.id==="end");
-      if(plays.length&&rnd()<0.9){const wts=plays.map(m=>{const hc=C.S.hand[+m.id.split(":")[1].split("@")[0]];const d=hc?c.TK.CARDS[hc.k]:null;return d&&(d.uq||d.kd==="POWER")?4:1});let tot=0;for(const w of wts)tot+=w;let x=rnd()*tot,pi=0;for(;pi<plays.length-1;pi++){x-=wts[pi];if(x<0)break}const m=plays[pi];id=m.id;const hc=C.S.hand[+id.split(":")[1].split("@")[0]];if(hc){cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}}
+      if(plays.length&&rnd()<0.9){const wts=plays.map(m=>{const hc=C.S.hand[+m.id.split(":")[1].split("@")[0]];const d=hc?c.TK.CARDS[hc.k]:null;return d&&(d.uq||d.kd==="POWER")?4:1});let tot=0;for(const w of wts)tot+=w;let x=rnd()*tot,pi=0;for(;pi<plays.length-1;pi++){x-=wts[pi];if(x<0)break}const m=plays[pi];id=m.id;notePlay(c,cov,id)}
       else{id="end";fc=endM?endM.line:null}}
     else{const cont=mv.find(m=>m.id==="continue");if(cont&&n>0){id="continue";steps.push(rec(c,id,null));n++}break}
     steps.push(rec(c,id,fc));n++;note();if(c.CMA.C.screen!=="fight"&&!c.CMA.C.S)break}
-  return{steps,cov}
+  finishCov(c,cov);return{steps,cov}
   function rec(c,id,fc){const r=applyMove(c,id);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;return{move:id,ok,forecast:fc,digest:digestOf(c)}}}
 function raidDriver(c,seedStr,cap){
-  const rnd=lcg(hashStr(seedStr));const steps=[];let n=0;const cov={units:new Set(),devices:new Set(),doctrine:null,layout:null,weapons:new Set(),contested:0,retaken:0,rounds:0,chains:new Set()};
+  const rnd=lcg(hashStr(seedStr));const steps=[];let n=0;const cov={units:new Set(),devices:new Set(),doctrine:null,layout:null,weapons:new Set(),contested:0,retaken:0,rounds:0,chains:new Set(),aftermath:new Set()};
   const rec=(id,fc)=>{const r=applyMove(c,id);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;steps.push({move:id,ok,forecast:fc||null,digest:digestOf(c)});n++;return ok};
   const note=()=>{const C=c.CMA.C;const R=C.rs;if(!R)return;cov.doctrine=R.doctrine;if(R.gspec)cov.layout=R.gspec.layout||null;for(const w of R.wpns)cov.weapons.add(w.k);for(const d of R.dev)cov.devices.add(d.k);const v=C.rev;if(v){for(const f of v.frames)for(const u of f.units)cov.units.add(u.k);if(v.contested&&Object.keys(v.contested).length)cov.contested++;if(v.chains)for(const k of Object.keys(v.chains))cov.chains.add(k)}};
   let st=c.CMA.state();if(c.CMA.C.screen==="brief"){const mv=movesOf(st);const sl=mv.filter(m=>/^slot:/.test(m.id));if(sl.length&&rnd()<0.5)rec(sl[Math.floor(rnd()*sl.length)].id);rec("deploy")}
@@ -318,8 +377,13 @@ function raidDriver(c,seedStr,cap){
    for(const d of R.dinv.slice()){const cells=shuf(AMx.allCells(R).filter(x=>AMx.whyDev(R,d.id,x)===null));if(cells.length)rec("dplace:"+d.id+"@"+AMx.cname(cells[0],W))}}
   while(n<cap){const C=c.CMA.C;if(C.screen!=="raid"){break}const st2=c.CMA.state();const mv=movesOf(st2);const rd=mv.find(m=>m.id==="round");const ct=mv.find(m=>m.id==="continue");
     if(rd&&!(C.rs&&C.rs.result)){rec("round",rd.line);cov.rounds++;note()}else if(ct){rec("continue");note();if(c.CMA.C.screen!=="raid")break}else break}
+  /* aftermath (v36-2): the raid's own continue runs aftermath(C) (screen "after"); take the first relic offered, continue, accept the first recruit offered else skip */
+  for(let g=0;g<4&&n<cap+8;g++){const C=c.CMA.C;if(C.screen==="after"&&C.after){const a=C.after;cov.aftermath.add("grade:"+a.grade);if(a.retaken)cov.aftermath.add("retaken");if(a.taken&&!a.retaken)cov.aftermath.add("takeback");if(a.reached)cov.aftermath.add("hq_reached");if(a.hqDmg>0)cov.aftermath.add("hq_damage");if(a.recruit)cov.aftermath.add("recruit_offer");
+      if(a.relics.length&&!a.relicTaken){cov.aftermath.add("relic_offer");rec("relic:"+a.relics[0])}rec("continue")}
+    else if(C.screen==="recruit"){const mv=movesOf(c.CMA.state()).filter(m=>/^recruit:/.test(m.id)&&m.id!=="recruit:skip");rec(mv.length?mv[0].id:"recruit:skip")}else break}
   return{steps,cov}}
-function runCandidate(kind,scn,tag,cap){const c=loadPage();startRun(c,scn);const out=kind==="fight"?fightDriver(c,tag,cap):raidDriver(c,tag,cap);return{c,...out}}
+function raidSeeds(c,spec){const C=c.CMA.C;let rs=null;try{rs=c.vm_raidSeed?c.vm_raidSeed():vm.runInContext("raidSeed(CMA.C)",c)}catch(e){}return{scenario_seed:spec&&spec.seed!=null?spec.seed:null,campaign_seed:C.seed,raid_context_seed:C.rctx?C.rctx.seed:null,raid_state_seed:rs}}
+function runCandidate(kind,scn,tag,cap){const c=loadPage();startRun(c,scn);const seeds=kind==="fight"?fightSeeds(c):raidSeeds(c,typeof scn==="object"?scn:null);const out=kind==="fight"?fightDriver(c,tag,cap):raidDriver(c,tag,cap);return{c,seeds,...out}}
 function replaySteps(c,scn,moves){startRun(c,scn);const dg=[];for(const m of moves){const r=applyMove(c,m);dg.push({ok:(r&&typeof r==="object")?r.ok!==false:!!r,digest:digestOf(c)})}return dg}
 
 const GOLD=path.join(OUT,"golden");
@@ -327,13 +391,45 @@ const SEL_FILE=path.join(GOLD,"selection.json");
 const DESIGNER_SRC=path.join(HERE,"golden_sources","designer_logs.json");
 function fmtGolden(o){/* pretty header, one line per step */
   const {steps,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+",\n \"steps\": [\n"+steps.map(x=>"  "+JSON.stringify(x)).join(",\n")+"\n ]\n}\n";return s}
-function tagsOfFight(cov){const t=[];for(const k of cov.statuses)t.push("st:"+k);for(const k of cov.plan)t.push("plan:"+k);for(const k of cov.cards)t.push("card:"+k);for(const k of cov.ups)t.push("up:"+k);for(const k of cov.segTypes)t.push("seg:"+k);for(const k of cov.imps)t.push("imp:"+k);for(const k of cov.uniq)t.push("uq:"+k);if(cov.arch)t.push("arch:"+cov.arch);if(cov.outcome)t.push("out:"+cov.outcome);return t}
-function tagsOfRaid(cov,c){const t=[];for(const k of cov.units)t.push("unit:"+k);for(const k of cov.devices)t.push("dev:"+k);for(const k of cov.weapons)t.push("wpn:"+k);if(cov.doctrine)t.push("doc:"+cov.doctrine);if(cov.layout)t.push("lay:"+cov.layout);if(cov.contested)t.push("contested");for(const k of (cov.chains||[]))t.push("chain:"+k);if(cov.retaken)t.push("retaken");return t}
-function greedy(cands,min,max){const have=new Set(),pick=[];const left=cands.slice();
+const NL=String.fromCharCode(10);
+function fmtCamp(o){const {moves,checkpoints,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+","+NL+' "moves": ['+NL+moves.map((m,i)=>(i%12===0?"  ":"")+JSON.stringify(m)+(i<moves.length-1?(i%12===11?","+NL:","):"")).join("")+NL+" ],"+NL+' "checkpoints": ['+NL+checkpoints.map(x=>"  "+JSON.stringify(x)).join(","+NL)+NL+" ]"+NL+"}"+NL;return s}
+function tagsOfFight(cov){const t=[];for(const k of cov.statuses)t.push("st:"+k);for(const k of cov.plan)t.push("plan:"+k);for(const k of cov.cards)t.push("card:"+k);for(const k of cov.ups)t.push("up:"+k);for(const k of cov.segTypes)t.push("seg:"+k);for(const k of cov.imps)t.push("imp:"+k);for(const k of cov.uniq)t.push("uq:"+k);if(cov.arch)t.push("arch:"+cov.arch);if(cov.outcome)t.push("out:"+cov.outcome);for(const k of cov.bossvars)t.push("bossvar:"+k);for(const k of cov.junk)t.push("junk:"+k);return t}
+function tagsOfRaid(cov,c){const t=[];for(const k of cov.units)t.push("unit:"+k);for(const k of cov.devices)t.push("dev:"+k);for(const k of cov.weapons)t.push("wpn:"+k);if(cov.doctrine)t.push("doc:"+cov.doctrine);if(cov.layout)t.push("lay:"+cov.layout);if(cov.contested)t.push("contested");for(const k of (cov.chains||[]))t.push("chain:"+k);if(cov.retaken)t.push("retaken");for(const k of (cov.aftermath||[]))t.push("after:"+k);return t}
+function greedy(cands,min,max,have0){const have=new Set(have0||[]),pick=[];const left=cands.slice();
   while(pick.length<max&&left.length){let bi=-1,bg=0;left.forEach((c,i)=>{let g=0;for(const t of c.tags)if(!have.has(t))g++;if(g>bg){bg=g;bi=i}});
     if(bi<0){if(pick.length>=min)break;bi=0}
     const c=left.splice(bi,1)[0];pick.push(c);for(const t of c.tags)have.add(t)}
   return{pick,have}}
+/* ---- hand-scripted fights (golden_sources/scripted_fights.json): fixed seeds + scripted moves, not the random policy.
+   script steps: "end" | "p:CARD" (first legal play of that card id) | "p:CARD#n" (the n-th legal target, 0-based) | "turn" (play every card first-legal in hand order, then end) | "turns:N" */
+const SCRIPT_SRC=path.join(HERE,"golden_sources","scripted_fights.json");
+function loadScripted(){return fs.existsSync(SCRIPT_SRC)?JSON.parse(fs.readFileSync(SCRIPT_SRC,"utf8")):{fights:[],unreachable:{}}}
+function fightSeeds(c){const S=c.CMA.C.S;return S?{fight_seed:S.iseed,fight_state_at_start:S.rng}:null}
+function scriptedFight(c,script,id){const steps=[];const cov=newCov();let n=0;
+  const rec=(mv,fc)=>{const r=applyMove(c,mv);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;if(!ok)throw new Error("scripted fight "+id+": move refused: "+mv+" ("+(r&&r.msg)+")");steps.push({move:mv,forecast:fc||null,digest:digestOf(c)});n++;noteFight(c,cov)};
+  const plays=()=>movesOf(c.CMA.state()).filter(m=>/^play:/.test(m.id));
+  const cardOf=m=>{const hc=c.CMA.C.S.hand[+m.id.split(":")[1].split("@")[0]];return hc?hc.k:null};
+  const endLine=()=>{const m=movesOf(c.CMA.state()).find(x=>x.id==="end");return m?m.line:null};
+  noteFight(c,cov);
+  const live=()=>c.CMA.C.screen==="fight"&&c.CMA.C.S&&!c.CMA.C.S.outcome;
+  const playMove=(mv)=>{notePlay(c,cov,mv.id);rec(mv.id)};
+  const doStep=st=>{if(!live())return;
+    if(st==="end"){rec("end",endLine());return}
+    if(st==="turn"){for(let g=0;g<14&&live();g++){const pl=plays();if(!pl.length)break;playMove(pl[0])}if(live())rec("end",endLine());return}
+    let m=/^turns:([0-9]+)$/.exec(st);if(m){for(let i=0;i<+m[1];i++)doStep("turn");return}
+    m=/^p:([A-Z0-9_]+)(?:#([0-9]+))?$/.exec(st);if(!m)throw new Error("scripted fight "+id+": bad step "+st);
+    const cand=plays().filter(x=>cardOf(x)===m[1]);const k=m[2]?+m[2]:0;if(!cand[k])throw new Error("scripted fight "+id+": no legal play for "+st+" (hand "+c.CMA.C.S.hand.map(h=>h.k).join(",")+")");playMove(cand[k])};
+  for(const st of script){doStep(st)}
+  /* a fight not over is played out with END TURN so the file ends at an outcome; then one continue */
+  for(let g=0;g<400&&live();g++)rec("end",endLine());
+  if(c.CMA.C.screen==="fight"&&c.CMA.C.S&&c.CMA.C.S.outcome)rec("continue");
+  finishCov(c,cov);return{steps,cov}}
+/* the coverage universe of the game itself (not of the candidates): every id a tag can name */
+function fightUniverse(c){const TK=c.TK,u=new Set();
+  for(const k of Object.keys(TK.CARDS)){const d=TK.CARDS[k];if(d.junk){u.add("junk:"+k);if(d.pl)u.add("card:"+k)}else u.add("card:"+k)}
+  for(const k of TK.UNIQS)u.add("uq:"+k);for(const k of Object.keys(TK.ST))u.add("st:"+k);for(const k of Object.values(TK.SQ))u.add("plan:"+k.nm);
+  for(const l of "abcdef")u.add("bossvar:"+l);for(const k of Object.keys(TK.IMPS))u.add("imp:"+k);for(const k of Object.keys(TK.TYPES))u.add("seg:"+k);for(const k of Object.keys(TK.ARCHS))u.add("arch:"+k);
+  for(const k of ["base","+","++"])u.add("up:"+k);u.add("out:won");u.add("out:lost");return u}
 function selectGolden(){
   ev("CMP.scenarios()");const L=ev("DEV.SCENARIOS"),meta={};for(const m of ev("CMP.scenarios()"))meta[m.id]=m;
   const fightIds=L.filter(x=>["fight","boss"].includes((meta[x.id]||{}).kind)).map(x=>x.id);
@@ -341,15 +437,16 @@ function selectGolden(){
   const fc=[];const items=[...nonRef,...ref].map(id=>({id}));{const archs=Object.keys(ev("TK.ARCHS")).filter(a=>a!=="boss").sort(),bl=ev("TK.BUILDS").map(b=>b.id);let k=0;for(const a of archs)for(const t of [3,5,6]){items.push({id:"syn:"+a+":"+t,scn:{kind:"fight",arch:a,build:bl[(k++)%bl.length],seed:700+k,tier:t}})}
     for(const u of ev("TK.UNIQS")){const b=ev("TK.CARDS")[u].ub;items.push({id:"syn:"+u,scn:{kind:"fight",arch:"firewall",build:b,seed:900+items.length,tier:5,unique:u}})}}
   for(const it of items){const id=it.id;try{const r=runCandidate("fight",it.scn||id,"g:"+id,70);fc.push({id,scn:it.scn,tags:tagsOfFight(r.cov),steps:r.steps.length})}catch(e){WARN.push("candidate fight "+id+": "+e.message.slice(0,60))}}
-  const fg=greedy(fc.filter(c=>c.steps>=3),44,90);
+  const SCR=loadScripted();const scrTags=new Set();for(const f of SCR.fights){const c=loadPage();startRun(c,f.spec);const r=scriptedFight(c,f.script,f.id);for(const t of tagsOfFight(r.cov))scrTags.add(t)}
+  const fg=greedy(fc.filter(c=>c.steps>=3),44,90,scrTags);const FU=fightUniverse(loadPage());for(const t of scrTags)fg.have.add(t);
   const prevSel=fs.existsSync(SEL_FILE)?JSON.parse(fs.readFileSync(SEL_FILE,"utf8")):null;const keepR=!!(process.env.KEEP_RAIDS&&prevSel);const raidIds=keepR?[]:L.filter(x=>(meta[x.id]||{}).kind==="raid").map(x=>x.id);const rc=[];
   for(const id of raidIds){try{const r=runCandidate("raid",id,"g:"+id,60);const cov=r.cov;rc.push({id,tags:tagsOfRaid(cov),steps:r.steps.length,rounds:cov.rounds})}catch(e){WARN.push("candidate raid "+id+": "+e.message.slice(0,60))}}
   const rg=greedy(rc.filter(c=>c.rounds>=1),32,45);
   const univ=(arr)=>[...new Set(arr.flatMap(c=>c.tags))].sort();
   const sel={note:"Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change.",
     fights:fg.pick.map(c=>({id:c.id,...(c.scn?{scn:c.scn}:{}),tag:"g:"+c.id,cap:70})),raids:keepR?prevSel.raids:rg.pick.map(c=>({id:c.id,tag:"g:"+c.id,cap:60})),
-    coverage:{fights_candidates:fc.length,fights_universe_tags:univ(fc).length,fights_covered_tags:fg.have.size,raids_candidates:keepR?prevSel.coverage.raids_candidates:rc.length,raids_universe_tags:keepR?prevSel.coverage.raids_universe_tags:univ(rc).length,raids_covered_tags:keepR?prevSel.coverage.raids_covered_tags:rg.have.size,
-      fights_uncovered:univ(fc).filter(t=>!fg.have.has(t)),raids_uncovered:keepR?prevSel.coverage.raids_uncovered:univ(rc).filter(t=>!rg.have.has(t))}};
+    coverage:{fights_candidates:fc.length,scripted_fights:SCR.fights.length,fights_universe_tags:FU.size,fights_covered_tags:[...FU].filter(t=>fg.have.has(t)).length,raids_candidates:keepR?prevSel.coverage.raids_candidates:rc.length,raids_universe_tags:keepR?prevSel.coverage.raids_universe_tags:univ(rc).length,raids_covered_tags:keepR?prevSel.coverage.raids_covered_tags:rg.have.size,
+      fights_uncovered:[...FU].filter(t=>!fg.have.has(t)).sort(),fights_uncovered_reasons:SCR.unreachable||{},raids_uncovered:keepR?prevSel.coverage.raids_uncovered:univ(rc).filter(t=>!rg.have.has(t))}};
   fs.mkdirSync(GOLD,{recursive:true});fs.writeFileSync(SEL_FILE,JSON.stringify(sel,null,1)+"\n");console.log("selection written:",sel.fights.length,"fights,",sel.raids.length,"raids");console.log(JSON.stringify(sel.coverage).slice(0,1500))}
 function exportGolden(){
   if(NO_GOLDEN)return;if(!fs.existsSync(SEL_FILE))throw new Error("EXPORT FAILED: golden/selection.json missing: run with --select first");
@@ -358,23 +455,62 @@ function exportGolden(){
   const index=[];const pad=(n,w)=>String(n).padStart(w,"0");let nf=0,nr=0;
   for(const s of sel.fights){const r=runCandidate("fight",s.scn||s.id,s.tag,s.cap);
     const o={kind:"fight",id:s.id,scenario:s.scn?null:s.id,name:s.id,spec:s.scn?ser(s.scn,"scn."+s.id):ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); each step: 90% a random legal play move (unique and POWER cards weighted x4), else END TURN; stop at the outcome; one continue after it"},
-      rng:{note:"fight stream seed iseed and initial state are in the first digest source: see rng.json (fight)",},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
+      rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:r.seeds,note:"fight_seed = S.iseed (spin and escalation streams derive from it), fight_state_at_start = S.rng; see rng.json"},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
     const f="fights/"+pad(++nf,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:s.id,moves:o.moves.length,tags:o.coverage_tags.length});}
   /* the designer's two logged fights (recorded move lists, undo included) */
   if(fs.existsSync(DESIGNER_SRC)){const D=JSON.parse(fs.readFileSync(DESIGNER_SRC,"utf8"));
-    for(const g of D.fights){const c=loadPage();startRun(c,g.spec);const steps=[];for(const m of g.moves){const fc=(()=>{if(m!=="end")return null;const mv=movesOf(c.CMA.state()).find(x=>x.id==="end");return mv?mv.line:null})();const r=applyMove(c,m);steps.push({move:m,forecast:fc,digest:digestOf(c)})}
-      const o={kind:"fight",id:g.id,scenario:null,name:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},moves:g.moves,logged_end:g.logged_end,steps};
+    for(const g of D.fights){const c=loadPage();startRun(c,g.spec);const dseeds=fightSeeds(c);const steps=[];for(const m of g.moves){const fc=(()=>{if(m!=="end")return null;const mv=movesOf(c.CMA.state()).find(x=>x.id==="end");return mv?mv.line:null})();const r=applyMove(c,m);steps.push({move:m,forecast:fc,digest:digestOf(c)})}
+      const o={kind:"fight",id:g.id,scenario:null,name:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:dseeds},moves:g.moves,logged_end:g.logged_end,steps};
       const f="fights/"+pad(++nf,2)+"_"+g.id+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:g.moves.length,designer_log:true})}}
   else WARN.push("designer logs missing: "+DESIGNER_SRC);
+  const SCR=loadScripted();
+  for(const g of SCR.fights){const c=loadPage();startRun(c,g.spec);const sd=fightSeeds(c);const r=scriptedFight(c,g.script,g.id);
+    const o={kind:"fight",id:g.id,scenario:null,name:g.name||g.id,spec:ser(g.spec,"scn."+g.id),driver:{scripted:true,script:g.script,purpose:g.purpose||null},rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:sd},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps};
+    const f="fights/"+pad(++nf,2)+"_scripted_"+g.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:o.moves.length,scripted:true,tags:o.coverage_tags.length})}
   for(const s of sel.raids){const r=runCandidate("raid",s.id,s.tag,s.cap);
-    const o={kind:"raid",id:s.id,scenario:s.id,spec:ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); deploy, place each operative on the first accepted spot of a seeded permutation of 1..23, place each device on the first accepted node of a seeded permutation of 1..60, then round / continue"},
+    const o={kind:"raid",id:s.id,scenario:s.id,spec:ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),rng:{streams:["raid round state","raid layout (generated layouts only)","campaign (relic order)","operatives (orng)"],seeds:r.seeds,note:"raid_state_seed derives the raid round state stream (rng.json); aftermath draws the relic order from the campaign stream"},coverage_tags:tagsOfRaid(r.cov).sort(),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); deploy, place each operative on the first accepted spot of a seeded permutation of 1..23, place each device on the first accepted node of a seeded permutation of 1..60, then round / continue"},
       moves:r.steps.map(x=>x.move),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
     const f="raids/"+pad(++nr,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"raid",id:s.id,moves:o.moves.length})}
-  write("golden/index.json",{fights:nf,raids:nr,coverage:sel.coverage,files:index});COUNTS["golden fights"]=nf;COUNTS["golden raids"]=nr}
+  /* full-campaign goldens: replay the recorded bot moves; a digest at every node end, raid end and the campaign end */
+  fs.mkdirSync(path.join(GOLD,"campaigns"),{recursive:true});for(const f of fs.readdirSync(path.join(GOLD,"campaigns")))if(f.endsWith(".json"))fs.unlinkSync(path.join(GOLD,"campaigns",f));
+  let nc=0,nck=0;if(fs.existsSync(CAMP_SRC)){const CS=JSON.parse(fs.readFileSync(CAMP_SRC,"utf8"));const want=sel.campaigns||CS.campaigns.map(x=>x.seed);
+    for(const e of CS.campaigns.filter(x=>want.includes(x.seed))){const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(e.seed);const seeds={campaign_seed:e.seed,campaign_state:c.CMA.C.rng,operatives_state:c.CMA.C.orng};
+      const cks=[];const ARR=new Set(["netrun","map","after","recruit","end"]);let i=0;
+      for(const m of e.list){const pre=c.CMA.C.screen;if(!campMove(c,m))throw new Error("campaign "+e.seed+": move refused at "+i+": "+m);i++;const C=c.CMA.C;
+        const last=i===e.list.length;if(m==="bot:raid_setup")cks.push({at:i,move:m,kind:"raid_setup",screen:C.screen,digest:digestOf(c)});else if((C.screen!==pre&&ARR.has(C.screen))||last)cks.push({at:i,move:m,kind:C.screen==="after"?"raid_end":C.screen==="end"?"campaign_end":C.screen==="map"?"street_end":last?"campaign_end":"node_end",screen:C.screen,digest:digestOf(c)})}
+      const C=c.CMA.C;const o={kind:"campaign",id:"campaign_seed"+e.seed,seed:e.seed,ops:e.ops,won:C.result==="won",end_kind:C.endKind||"",final_screen:C.screen,driver:{bot:"CMA_BOT.runOne(seed,{C: page campaign}) after op: / start moves; the bot only makes moves, moves[] is authoritative",moves:e.list.length,checkpoints:cks.length},
+        rng:{streams:["campaign","operatives (orng)","street (per site visit)","fight","fight spin (per turn)","fight escalation order","unique roll","raid source","raid round state","raid layout (generated layouts only)"],seeds,note:"all ten streams derive from the campaign seed; see rng.json and draw_order"},
+        moves:e.list,checkpoints:cks};
+      const f="campaigns/"+pad(++nc,2)+"_seed"+e.seed+"_"+(o.won?"won":"lost")+".json";fs.writeFileSync(path.join(GOLD,f),fmtCamp(o));nck+=cks.length;index.push({file:f,kind:"campaign",id:o.id,moves:e.list.length,checkpoints:cks.length,won:o.won})}}
+  /* coverage recomputed from what the files actually hold */
+  const FU=fightUniverse(loadPage());const have=new Set();for(const x of index)if(x.kind==="fight"){const g=JSON.parse(fs.readFileSync(path.join(GOLD,x.file),"utf8"));for(const t of (g.coverage_tags||[]))have.add(t)}
+  const cov=Object.assign({},sel.coverage);cov.fights_universe_tags=FU.size;cov.fights_covered_tags=[...FU].filter(t=>have.has(t)).length;cov.fights_uncovered=[...FU].filter(t=>!have.has(t)).sort();cov.fights_uncovered_reasons=loadScripted().unreachable||{};cov.scripted_fights=loadScripted().fights.length;
+  write("golden/index.json",{fights:nf,raids:nr,campaigns:nc,coverage:cov,files:index});COUNTS["golden fights"]=nf;COUNTS["golden raids"]=nr;COUNTS["golden campaigns"]=nc;COUNTS["golden campaign checkpoints"]=nck}
+
+/* ---- full-campaign recording: the bot (CMA_BOT.runOne on the page campaign) only MAKES moves; every move id is captured through the session-log hook DEV.LOG.post.
+   node export_proto.js --record-campaigns 1,2,3 [ops=GUNNER+SAPPER]   appends/replaces entries in golden_sources/campaigns.json (about 70 s per campaign). */
+const CAMP_SRC=path.join(HERE,"golden_sources","campaigns.json");
+/* apply one campaign move: a page move, or a pseudo-move that runs the bot's direct raid edits through the page's own functions (same code as CMP_BOT.raid / runOne0) */
+function campMove(c,m){
+  if(m==="bot:brief_slots"){vm.runInContext("botSlots(CMA.C)",c);return true}
+  if(m==="bot:raid_setup"){const B=c.AM.BOT,s=c.CMA.C.rs;B.talents(s);B.auction(s);B.draft(s);B.devDraft(s);B.talents(s);B.setup(s);if(B.late(s)){B.talents(s);B.setup(s)}return true}
+  const r=c.CMA.move(m);return !(r&&r.ok===false)}
+function recordCampaigns(seeds){
+  let all={note:"Bot-played full campaigns (CMA_BOT.runOne on the page campaign; the bot makes moves, it never steers design). moves = every accepted move id in order. Regenerate with --record-campaigns; the export only replays these.",campaigns:[]};
+  if(fs.existsSync(CAMP_SRC))all=JSON.parse(fs.readFileSync(CAMP_SRC,"utf8"));
+  for(const seed of seeds){const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(seed);const moves=[];const old=c.DEV.LOG.post;
+    c.DEV.LOG.post=function(C,id,ok,pre){if(ok)moves.push(id);return old.apply(this,arguments)};
+    /* the bot also changes the raid directly (AMR_BOT placement, drafting, slot kinds); those changes are not moves. They are recorded as the pseudo-moves bot:brief_slots (before deploy) and bot:raid_setup (before every round); replay runs the same page functions (campMove) */
+    const oldPre=c.DEV.LOG.pre;c.DEV.LOG.pre=function(C,id){if(C&&C.screen==="brief"&&/^deploy:/.test(id))moves.push("bot:brief_slots");if(C&&C.screen==="raid"&&id==="round")moves.push("bot:raid_setup");return oldPre.apply(this,arguments)};
+    const pair=ev("CMP_BOT.PAIRS")[(seed-1)%6];for(const m of ["op:"+pair[0],"op:"+pair[1],"start"])c.CMA.move(m);
+    const t=Date.now();const r=vm.runInContext("CMA_BOT.runOne("+seed+",{C:CMA.C})",c);const C=c.CMA.C;
+    const e={seed,ops:pair.join("+"),won:C.result==="won",end_kind:C.endKind||"",screen_end:C.screen,moves:moves.length,conceded:C.conceded||0,ms:Date.now()-t,list:moves};
+    all.campaigns=all.campaigns.filter(x=>x.seed!==seed);all.campaigns.push(e);all.campaigns.sort((x,y)=>x.seed-y.seed);
+    fs.mkdirSync(path.dirname(CAMP_SRC),{recursive:true});fs.writeFileSync(CAMP_SRC,JSON.stringify(all)+String.fromCharCode(10));console.log("seed",seed,"won",e.won,e.end_kind,"screen",e.screen_end,"moves",e.moves,"conceded",e.conceded,e.ms+"ms")}}
 
 /* ------------------------------------------------------------------ main (grows below) */
 const STEPS=[exportLevers,exportNetrun,exportCorp,exportCampaign,exportRaid,exportRefs,exportRng,exportGolden];
-function main(){fs.mkdirSync(OUT,{recursive:true});if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
+function main(){fs.mkdirSync(OUT,{recursive:true});{const i=process.argv.indexOf("--record-campaigns");if(i>=0){recordCampaigns(process.argv[i+1].split(",").map(Number));return}}if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
   write("code_only.json",{note:"Hand-written behavior: function source text keyed by '<table>.<id>.<field>'. The Godot port must hand-write these (or generate from the rules in ENGINE_ORDER.md). Source is the page's own minified-ish JS.",count:Object.keys(CODE).length,functions:Object.fromEntries(Object.keys(CODE).sort().map(k=>[k,CODE[k]]))},Object.keys(CODE).length);
   const build=(html.match(/const BUILD_ID="([^"]+)"/)||[])[1];
   write("export_info.json",{build_id:build,source:"tools/proto_web/campaign_auto.html",counts:COUNTS,warnings:WARN});

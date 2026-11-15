@@ -1,4 +1,4 @@
-# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v34-1)
+# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v36-1)
 
 Written from the code (function names in `backticks`; all are in `tools/proto_web/campaign_auto.html`, source text of the
 main ones is in `data/code_only.json`). Every number named here is a lever (`data/levers.json`). Where a part was NOT traced
@@ -98,9 +98,59 @@ Preview: `AM.forecast` / the page's `previewState` run the same `resolveRound` o
 5. Claim: `claimSite(C, s)`: site -> `claimed`, assets by kind (`siteUnits`), unlocks the next tier of the chain, extracts the T3 hack (3 of 5 open the Corp HQ), Heat `heatHack` etc. (`clearHeatItems`). HQ street: boss wheel; win = campaign won.
 6. Loss: HQ integrity 0, the BLOCK SERVER lost, or no operative left.
 
-## Not traced line by line (the port must read the code for these)
-- `enterNode` / `enterSite` bookkeeping, shop move legality (`shopWhy`, `wsWhy`), `mfMove`, recruit flow, `uniqueRoll` pick order after the 100-roll.
-- The card effect functions (174) and unique effects: `code_only.json`, not described here.
-- `fire` / `proto` per segment type beyond the summary in A3.8, `hit` / `hit0` damage modifiers (shields, guard, armor-like statuses).
-- Raid shop rolls (`rollShop`, `rollWShop`, `rollDShop`, `rollMShop`), `merge` rules, `genPaths` layout generator.
+## E. Traced in S0b (build v36-1): damage, protocols, boss variants, rolls, shops, merge, generator
+
+### E1. A hit on a segment: `hit(s,i,d,ev,src)` -> `hitMods` -> `hit0` (src = null for a card, "virus", "pro", "counter", "tether", "cm")
+Order inside `hit` (TK): (1) `g.hp<=0` returns 0. (2) `hitMods` (corp targets only, `d>0`): BAFFLE (variant f) damp on area hits `ceil(d*(100-dampPct)/100)`, min 1; U_PLAGUE virus bonus (FOCUS, EXPOSED);
+MARKSMAN / HOLLOWPOINT card bonuses; runner `FOCUS` added to card damage; runner `STATIC` cuts card damage by `stStaticPct` (min 1); target `EXPOSED` adds `ceil(d*stExposedPct/100)` to a card or an unattributed area hit;
+CONVERGENCE; SHAPED area bonus; counter `firebreak` caps card damage after `cntFbAfter` plays while a corp FIREWALL lives. (3) GUNNER `gunFirst`: first damaging card each turn +`gunFirst`.
+(4) `hit0` runs; (5) after it: U_SPLASH area hits apply EXPOSED + CORRODE; the `mirror` counter reflects `cntMirrorDmg` onto the neighbors of an ICE hit by area; COUNTERMEASURE (`s.cm[i]`) returns its damage to the attacking segment.
+
+`hit0(s,i,d,...)` order: a sealed corp segment returns 0 (`SEALED`); our PS-sealed segment returns 0 and pays (`psPay`); hostile protocol damage gets `+escD +ENRAGE`; FIREWALL shield `-1` (not for virus, tether, shield-ignoring area);
+runner HEATSINK `-1`, BLACKOUT `-1`; our BULWARK `-bulwark` (unless `ignoreBlock` / the breach counter); our GUARD absorbs a hit that would do damage (once per guard; refund energy once per segment); HACKER spoof `-hackSpoof` once per END TURN; `d<=0` returns 0;
+corp target: ADAPT cuts the dominant source by `stAdaptCut` (min 1) and the damage tally by source (`dmgBy`) is kept; then `g.hp -= d`; TETHER passes the hit to the segment `stTetherLink` away (not across a wall), BRITTLE passes the overkill to the lowest-index live corp neighbor,
+runner THORNS reflects `stThorns` per stack at the attacker; `hp<=0` records the cause and calls `flip(s,i,ev)` (ownership changes).
+
+### E2. A corp protocol: `fire(s,i)` (corp) -> `proto(s,i,ev)`; ours: `fire` (us)
+`proto` order: sealed / scrambled segments do nothing; a STUN segment loses STUN and gets `STUNCD`; WEAKENED lowers every protocol damage by `stWeakDmg`. The `breach` counter on that type sets `ignoreBlock`. Then by type (P = the strength row `cfg.pro`):
+TURRET `P.turret` to each adjacent segment of ours; NODE `P.node` to ours within `P.reach` (`withinx`, walls stop it); ICE `+P.ice` virus on adjacent ours (not PS-sealed); RELAY `+P.relay` hp to adjacent corp; SPAWNER `P.spawnDmg` to adjacent ours, then retakes our adjacent segment with hp <= `P.spawn` (lowest hp, then lower index);
+CACHE `drawPen += P.cache`; FIREWALL clears virus on itself and neighbors, neighbors `+P.fw`; CORE every corp segment `+1`, `2` damage to adjacent ours. TURRET and NODE also add `ev.trace` (`cfg.hitRunner`, cap `traceMax`; dormant at 0). Then the wheel's RETAKE (`cfg.retake`) and `cntProto` (counter effects).
+`fire` for OUR segment (pointer on it, or the U_FIRE / AUTOLOADER paths): ICE `+1` hp; NODE `nodeDmg(+aut)` to corp in reach; TURRET `turretDmg(+aut)`; RELAY `+2` hp to adjacent own; FIREWALL `+1`; SPAWNER `+1` energy (END TURN: bonusE); CACHE draw 2 (END TURN: bonusD 2); CORE 1 damage to every corp segment. `reachOf` = neighbors (+ `uFireRange` either side with U_FIRE).
+A segment freshly flipped in END TURN does not fire that END TURN (`ev.fresh`).
+
+### E3. Plan steps and boss variants: `seqStepAt(s,t)` (v35 / v36)
+`list[(t-1) % len]` from `SEQS[arch]` (after `wsApply` / `rareApply`) or `BOSSSEQ[bp-1]`; the signature step is combined every 3rd turn into the name `STEP + SIGNATURE-NAME` (this is the combined `SIGNATURE: CRUSH` step of the coverage list). Boss variants (`cfg.pv` letters, several stack) then append to the step, in this order:
+a AUTOCLAVE A: `+ STERILIZE` (`scrub n=purgeAN`: removes that much virus from every corp segment after the END TURN ticks, `scrubVirus`); b AUTOCLAVE B: every `purgeBEvery`-th turn `+ STERILIZE ALL`; c AUTOCLAVE C: no step, `scrubC` after the ticks: corp FIREWALLs cleanse virus on their neighbors (`purgeCFw` extra FIREWALLs, `purgeCShield` 0 = FIREWALL does not shield);
+d DEMINER: every `defEvery`-th turn `+ DEFUSE` (`defuse n=defN`: removes your TIME BOMBs, oldest first, BEFORE charges tick); e CAISSON: every `compEvery`-th turn `+ COMPARTMENTS` (a `wall` step, `compN` walls splitting the corp segments into equal groups, rule `split` in `wallPick`); f BAFFLE: area damage on damped segments is cut (see E1), `dampFw` extra FIREWALLs.
+Junk plan steps (`SQ`): `bn` DUMP BURN (2 BURN), `dc` DEAD CODE (`junkDead`), `lk` LEAK (`junkLeak`), `tl` TOLL (`junkToll`), `hs` HANDSHAKE (`junkHand`), `gl` GLITCH; the effect `junk` calls `junkIn(s,card,n)`: n cards with ids 9001.. are appended to the draw pile, which is then SHUFFLED (`shuffle(s, L)` on the fight stream).
+The campaign boss roll uses the variants only when `purgeBossPct` / `blastBossPct` > 0 (a hash of the HQ street seed in `streetGen`).
+
+### E4. `uniqueRoll(C,op)` pick order
+`idx = C.uq.sites.length` (every visit counts); `chance = uniquePct(idx)`; stream `uqStream(C,idx)` (rng.json "unique roll"); ONE draw `roll = floor(rnd*100)`; hit when `uniquePerCampaign > 0`, none found yet, and (`forced` or `roll < chance`).
+On a hit: `dom` = the builds dominant in the deck; score `sc(k)` = 4 if the unique's build is dominant + 2 if its class is the runner's + 1 if a build of that class; the list is `shuffle(stream, UNIQS not banned)` (one Fisher-Yates on the SAME stream, after the roll) then STABLE-sorted by `sc` descending (JS sort is stable: ties keep shuffle order; GDScript must use a stable merge); offer = the first `uniqueOffer`.
+
+### E5. Safehouse / workshop move legality: `shopWhy(C,w,id)`, `wsWhy(C,w,x)` (null = legal; the string is the refusal)
+`shopWhy` delegates `WSK` words to `wsWhy`. heat: Heat > 0 and credits >= `shopHeatCost` (`shopHeat` + `shopHeatStep` per buy this visit). net: no safety net yet and credits >= `shopNet`. hq: `hqHp < hqMax` and credits >= `shopHqCost` (+`shopHq`).
+remove: some deck above 6 cards; the card exists; that operative's deck > 6; price `remP(op)` unless `freeShop`. upgrade: card exists, not at `maxUp`; price `upgP`. `wsWhy`: slot (operative exists, bought < `buySlotMax`, price `wsSlotCost`), inv (< `buyInvMax`, `buyInv`), dev (kind in `WS_DEVK`, not already star 2, `buyDevStar`),
+repair (HQ below max, `repairCost`, +`repairAmt`), order (one pending order, weapon not rare, star 1..`orderStarMax`, `wsOrderCost`), depot (< `depotMax`, `buyDepot`), vault (not built, `buyVault`). `restoreWhy`: no net yet and `heat + netRestoreHeat <= 5`. Street shop / mainframe moves: `mfMove` (one free card action per visit, `freeShop`; more cost credits).
+
+### E6. Node entry: `enterNode(C,n)` / `enterSite`
+`enterNode`: push the node id on the path, `R.hpAt[layer] = R.hp`; fight node -> `startStreetFight` (`fightCfg` with `{type, f: tier, arch, pv}`, `rhp0 = R.hp`, the boss adds HQ-Heat and short-crew health bonuses, hacks adjust); shop node -> `C.offer = {mf, buy: rollOffer(C,[cls],3,true,rewardClass), freeOk (first street of a tier-1 site only), impSale: rollImps(C,1)[0]}`, screen `safe`;
+other -> event offer `{imp: rollImps(C,1)[0], ups: first 2 of shuffle(C, deck cards without an upgrade)}`, screen `event`. Draw order there: rollOffer (campaign stream), then rollImps, then the shuffle. `enterSite(C,id,opId)` is legal only on screen `map` with an open or taken site; it starts the street via `streetGen` (rng.json "street").
+
+### E7. Raid shop rolls and merge (AM, stream = raid round state)
+`rollShop(s)` = `rollWShop`, `rollDShop`, `rollMShop` in this order. `rollWShop`: pool `wpool` = `WK` order without rare weapons (LONG when the longrifle relic is held) and without banned ones; `SHOP` slots each `rarPick(s, pool, rarity)`; an empty pool leaves `null`. `rollDShop`: `shopDevices` slots over `DEVK` order. `rollMShop`: `modShop` slots over `MODK` order.
+`rarPick`: weights `rarW(s, rarity)` = lever `rw<C|U|R><raid no 1..4>`; if the total <= 0 a plain `pick`; else ONE draw `x = rnd*total`, walk the keys subtracting weights (the first key whose weight exceeds the remainder). `reroll` redraws the WEAPON shop only (`rollWShop`), cost `REROLL + rerollStep * rrN` unless a free reroll remains.
+`merge(s,k,st)`: needs `canMerge` (`mergePlan`: `mergeN` = 3 copies, 2 with the armorer relic, of the same weapon at the same star, not owned by an operative; unheld copies first, then lower id; a starter weapon at that star counts); pays `mergeFee` (only for the star-4 merge, `s4Fee`); mods of the consumed copies go to the mod bag; the kept copy gets star + 1.
+
+### E8. Raid layout generator: `genLayout(spec)` / `genPaths(W,H,np,r,minLen,att)`
+`genLayout` tries `att = 0..399` with a fresh stream per attempt (rng.json "raid layout"); the first attempt that passes the checks (lengths, one entry per path, road cells <= `W*H*0.62` (0.70 after attempt 150), longest shared run <= `gridMaxRun` (+1 after 150), shared cells <= 45% of roads (55%), 2+ paths need >= 2 crossings and >= 1 choke) wins; a fixed fallback of straight roads exists and is never expected.
+`genPaths` draw order (one stream `r` per attempt; `ri(a,b) = a + floor(rnd*(b-a+1))`): (1) shuffle the three HQ approach cells (Fisher-Yates from the end, `ri(0,i)`); (2) entry rows on the west edge: np=1 one `ri(0,H-1)`; np=2 `ri(0,floor((H-1)/2))` and `ri(ceil(H/2),H-1)`; np=3 fixed top / middle / bottom; then a Fisher-Yates shuffle of the rows;
+(3) two shared hubs `h1` (x `ri(2,mid-1)`, y `ri(1,H-2)`) and `h2` (x `ri(mid+1,W-3)`, y `ri(1,H-2)`, moved if it shares h1's row); (4) per path waypoints (np=1: two random mid points, np=2: h1, h2, np=3: h1 / h1+h2 / h2) then the approach cell and the HQ; (5) per path one `rnd()<0.5` per leg for horizontal-first; loops are cut; too-short paths zig-zag to the far wall up to 3 times (drawing `ri` and new leg orientations again).
+Samples: `layouts.json` -> `generator.samples`. Sites are then placed on the nearest free road cell (no draws).
+
+## Traced in S0b, still NOT traced (reasons)
+- `mfMove` per-card detail and the recruit flow (`recruit:K`, the pool is drawn with `orand`): the legality rules are in E5 / `afterDone`; the pool draw order comes from the S0b RNG audit (`rng.json` `draw_order`). Left for slice S5 to trace against the audit.
+- The card effect functions (174) and unique effects (`code_only.json`) belong to slice S1b.
 - The bot decision logic (not part of the rules).
+

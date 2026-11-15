@@ -391,6 +391,8 @@ const CLASSSYN={SAPPER:{card:"DELAY",weapon:SYNW.SAPPER,tx:()=>"DELAY cards (TIM
   FIXER:{card:"BLOCK",weapon:SYNW.FIXER,tx:()=>"Block cards (GUARD, BULWARK) also give +"+(typeof LV!=="undefined"?LV.synBlockHp:1)+" integrity."}};
 /* ===== TK: the Takeover engine, copied from takeover_run.html (commit c4654392); fix 1 (designer 2026-11-08): corp protocols armed by pointers, virus on both sides, no JACK OUT, takeover energy only from CHAIN REACTOR / CHAIN RUNNER. ===== */
 const upS=c=>c.up>1?"++":c.up?"+":"";
+/* export-only switch (port export, v36-2): the export script sets __XP.rng / __XP.cov to count RNG draws and applied statuses; null everywhere else, no behavior change */
+const __XP={rng:null,cov:null};
 const TK=(function(){
 const N=12;
 /* ---------- content ---------- */
@@ -768,7 +770,7 @@ const BUILDS=[
 /* STRENGTH TABLE (v26, designer 2026-11-12): the ONLY thing that sets how strong the corp is. Columns: hp = integrity of every corp segment; counter = retakes per turn; flip = extra integrity of a segment you take; seq = intent sequences (plans) on; esc = turns earlier that escalation starts; plan = extra damage of a plan strike; shield = extra integrity of a plan shield step; pro = extra damage of a TURRET / NODE protocol; hit = health the runner loses at END TURN straight from the corp while it still owns this many segments or more (0 = off); buff = wheel statuses every ordinary wheel of this tier also has. A row is picked by the site tier and layer band (CL stTier..); elite and boss rows replace hp / counter and add p4 / bossy. Nothing here reads the runner's deck, implants or upgrades. */
 const TIER={1:{hp:1,counter:1,flip:0,seq:0,plan:0,shield:0,pro:0,hit:0,esc:0,buff:[]},2:{hp:3,counter:1,flip:0,seq:0,plan:0,shield:0,pro:0,hit:0,esc:0,buff:[]},3:{hp:2,counter:1,flip:0,seq:0,plan:0,shield:0,pro:0,hit:0,esc:0,buff:[]},4:{crush:10,waveB:3,waveS:3,waveL:4,hp:6,counter:2,flip:1,seq:0,plan:0,shield:0,pro:0,hit:0,esc:3,buff:[]},5:{crush:12,waveB:4,waveS:3,waveL:5,hp:12,wall:1,seal:2,counter:2,flip:1,seq:1,plan:1,shield:0,pro:1,hit:0,esc:3,buff:[]},6:{crush:14,waveB:4,waveS:4,waveL:6,hp:20,wall:2,seal:2,counter:2,flip:2,seq:1,plan:1,shield:0,pro:1,hit:0,esc:2,buff:[]},elite:{hp:3,counter:1,p4:true},boss:{hp:14,wall:2,seal:2,counter:2,flip:0,seq:1,plan:0,shield:0,pro:1,hit:0,esc:0,buff:[]}};
 /* ---------- rng ---------- */
-function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function rnd(s){if(__XP.rng)__XP.rng(s);let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
 const mod=a=>((a%N)+N)%N;const nb=i=>[mod(i-1),mod(i+1)];
@@ -966,7 +968,7 @@ const stSegN=(g,id)=>(g.st&&g.st[id])||0;
 const rsN=(s,id)=>(s.rs&&s.rs[id])||0;
 const decSt=(o,k,n)=>{if(o[k]>0){o[k]-=n||1;if(o[k]<=0)delete o[k]}};
 /** Applies a status. h: segment index (seg statuses) | "runner" | "wheel" (not applicable: the wheel's statuses are set by the archetype). Returns true when it landed. */
-function giveSt(s,h,id,n,ev){const d=ST[id];if(!d||!(n>0))return false;if(s.cfg.imp.ANTIBODY&&(id==="THROTTLED"||id==="JAMMED"))return false;if(s.cfg.imp.LENS&&h!=="runner"&&(id==="EXPOSED"||id==="WEAKENED"))n++;
+function giveSt(s,h,id,n,ev){const d=ST[id];if(!d||!(n>0))return false;if(s.cfg.imp.ANTIBODY&&(id==="THROTTLED"||id==="JAMMED"))return false;if(s.cfg.imp.LENS&&h!=="runner"&&(id==="EXPOSED"||id==="WEAKENED"))n++;if(__XP.cov)__XP.cov("st",id);
   if(d.h==="seg"){const g=s.segs[h];if(!g||g.hp<=0)return false;if(id!=="SEALED"&&isSealed(s,h))return false;g.st=g.st||{};if(id==="STUN"&&((g.st.STUN||0)>0||(g.st.STUNCD||0)>0))return false;
     g.st[id]=d.dur==="used"?1:d.dur==="count"?n:(g.st[id]||0)+n;arrow(ev,h,d.ic+(d.dur==="used"?"":"+"+n),"v");if(ev)ev.spk.push({k:id,txt:`${d.nm}${d.dur==="used"?"":" +"+n} on ${gl(s,h)}`});return true}
   if(d.h==="runner"){s.rs=s.rs||{};s.rs[id]=(s.rs[id]||0)+n;if(ev)ev.spk.push({k:id,txt:`${d.nm}${n>1?" +"+n:""} on the runner`});return true}
@@ -1729,7 +1731,7 @@ const TKB=(function(){const T=TK;const N=12;
 /* ===== AM: Autobattle Rounds v2, copied from raid_auto_rounds.html (AMR core, bot and UI). Fix 2 (designer 2026-11-08): one persistent starter weapon per operator, shop purchases go to an inventory, merges are manual (a button), no hired guns and no veteran auction, talent pick first, placement kept. The UI sends move ids to the campaign. ===== */
 const AM=(function(){
 /* ================= core (no DOM; runs headless for AMR_BOT) ================= */
-function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function rnd(s){if(__XP.rng)__XP.rng(s);let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
 const clone=o=>structuredClone(o);
 const L=24;                       // ground nodes 0 (corp entry) .. 24 (Safehouse core)
