@@ -20,7 +20,7 @@
   "U_ECHO": {"card": [{"op": "power", "id": "U_ECHO"}], "power": [
     {"op": "rule_mod", "rule": "power_mul", "n": {"lv": "uEchoMul"}}],
    "engine": ["echo() L515 (every POWER number x uEchoMul)"]},
-  "U_ENERGY": {"card": [{"op": "power", "id": "U_ENERGY"}, {"op": "energy", "n": {"lv": "uEnergyNow", "add": [0, 3]}, "when": "now"}], "power": [
+  "U_ENERGY": {"text_fixed": {"1": "turn 1 (the first turn)"}, "card": [{"op": "power", "id": "U_ENERGY"}, {"op": "energy", "n": {"lv": "uEnergyNow", "add": [0, 3]}, "when": "now"}], "power": [
     {"op": "rule_mod", "rule": "energy_turn_add", "n": {"lv": "uEnergyCut", "mul": -1}}],
    "engine": ["uqDef U_ENERGY fn L1396", "endTurn L1243 (en = cfg.energy - uEnergyCut + ...)"],
    "text_amts": [{"lv": "energy", "add": {"lv": "uEnergyCut", "mul": -1}}]},

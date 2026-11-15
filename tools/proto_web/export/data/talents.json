@@ -4,171 +4,214 @@
   {
    "id": "AP",
    "n": "AP ROUNDS",
-   "tx": "Its hits ignore armor."
+   "tx": "Its hits ignore armor.",
+   "ops_held": "raid"
   },
   {
    "id": "BANK",
    "n": "BANKER",
-   "tx": "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop."
+   "tx": "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop.",
+   "ops_held": "raid"
   },
   {
    "id": "COMBO",
    "n": "CHAIN RUNNER",
-   "tx": "Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round."
+   "tx": "Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round.",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "chain_energy",
+      "n": {
+       "lv": "chainTalent"
+      },
+      "per": "holder"
+     }
+    ]
+   }
   },
   {
    "id": "CQB",
    "c": "SAPPER",
    "n": "CLOSE QUARTERS",
-   "tx": "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER."
+   "tx": "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER.",
+   "ops_held": "raid"
   },
   {
    "id": "CROSS",
    "n": "CROSS-TRAINED",
-   "tx": "Learns one more trait (named on the offer)."
+   "tx": "Learns one more trait (named on the offer).",
+   "ops_held": "raid"
   },
   {
    "id": "DMG",
    "n": "HOLLOW POINTS",
-   "tx": "+1 damage per hit."
+   "tx": "+1 damage per hit.",
+   "ops_held": "raid"
   },
   {
    "id": "EXEC",
    "n": "EXECUTIONER",
-   "tx": "A hit that leaves a unit at 2 hp or less kills it."
+   "tx": "A hit that leaves a unit at 2 hp or less kills it.",
+   "ops_held": "raid"
   },
   {
    "id": "FORT",
    "n": "FORTIFIER",
-   "tx": "Barricades on nodes within 1 of its spot +3 hp."
+   "tx": "Barricades on nodes within 1 of its spot +3 hp.",
+   "ops_held": "raid"
   },
   {
    "id": "HAGGLE",
    "c": "FIXER",
    "n": "HAGGLER",
-   "tx": "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys)."
+   "tx": "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys).",
+   "ops_held": "raid"
   },
   {
    "id": "HEAD",
    "n": "HEADHUNTER",
-   "tx": "Its first kill each round pays 2 credits."
+   "tx": "Its first kill each round pays 2 credits.",
+   "ops_held": "raid"
   },
   {
    "id": "HOLSTER",
    "n": "SECOND HOLSTER",
-   "tx": "Holds one more weapon."
+   "tx": "Holds one more weapon.",
+   "ops_held": "raid"
   },
   {
    "id": "LEARN",
    "n": "FAST LEARNER",
-   "tx": "Earns double XP."
+   "tx": "Earns double XP.",
+   "ops_held": "campaign_xp"
   },
   {
    "id": "MENDER",
    "c": "FIXER",
    "n": "MENDER",
-   "tx": "Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER."
+   "tx": "Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER.",
+   "ops_held": "raid"
   },
   {
    "id": "OVERRIDE",
    "n": "OVERRIDE",
-   "tx": "+1 damage to a JAMMED unit, every hit."
+   "tx": "+1 damage to a JAMMED unit, every hit.",
+   "ops_held": "raid"
   },
   {
    "id": "OVERSEER",
    "c": "FIXER",
    "n": "OVERSEER",
-   "tx": "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE."
+   "tx": "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE.",
+   "ops_held": "raid"
   },
   {
    "id": "PACK",
    "n": "PACK RAT",
-   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it."
+   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it.",
+   "ops_held": "raid"
   },
   {
    "id": "PIERCE",
    "n": "OVERPENETRATION",
-   "tx": "Each hit also deals 1 to every unit on the node behind the target."
+   "tx": "Each hit also deals 1 to every unit on the node behind the target.",
+   "ops_held": "raid"
   },
   {
    "id": "QUICK",
    "n": "QUICK DRAW",
-   "tx": "One more action on tick 1."
+   "tx": "One more action on tick 1.",
+   "ops_held": "raid"
   },
   {
    "id": "RANGEFINDER",
    "c": "GUNNER",
    "n": "RANGE FINDER",
-   "tx": "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT."
+   "tx": "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT.",
+   "ops_held": "raid"
   },
   {
    "id": "REACH",
    "n": "LONG ARM",
-   "tx": "+1 reach."
+   "tx": "+1 reach.",
+   "ops_held": "raid"
   },
   {
    "id": "RESON",
    "n": "RESONANCE",
-   "tx": "Its splash hits deal +1 for each other unit on the node (up to +3)."
+   "tx": "Its splash hits deal +1 for each other unit on the node (up to +3).",
+   "ops_held": "raid"
   },
   {
    "id": "SCOPE",
    "n": "LONG SHOT",
-   "tx": "+2 damage on hits at 4 or more nodes from the target."
+   "tx": "+2 damage on hits at 4 or more nodes from the target.",
+   "ops_held": "raid"
   },
   {
    "id": "SHOT",
    "n": "EXTRA MAG",
-   "tx": "+1 shot for each shooting weapon."
+   "tx": "+1 shot for each shooting weapon.",
+   "ops_held": "raid"
   },
   {
    "id": "SHRAPNEL",
    "c": "SAPPER",
    "n": "SHRAPNEL",
-   "tx": "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION."
+   "tx": "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION.",
+   "ops_held": "raid"
   },
   {
    "id": "SIGNAL",
    "n": "SIGNAL BOOST",
-   "tx": "Jams +1 and jam reach +1."
+   "tx": "Jams +1 and jam reach +1.",
+   "ops_held": "raid"
   },
   {
    "id": "SKEET",
    "n": "SKEET",
-   "tx": "+2 damage on Bikes and Drones."
+   "tx": "+2 damage on Bikes and Drones.",
+   "ops_held": "raid"
   },
   {
    "id": "STAR",
    "n": "STAR POWER",
-   "tx": "Its weapons count one star higher."
+   "tx": "Its weapons count one star higher.",
+   "ops_held": "raid"
   },
   {
    "id": "STATIC",
    "c": "HACKER",
    "n": "STATIC BURST",
-   "tx": "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE."
+   "tx": "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE.",
+   "ops_held": "raid"
   },
   {
    "id": "SWARMTAC",
    "c": "HACKER",
    "n": "SWARM TACTICS",
-   "tx": "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
+   "tx": "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER.",
+   "ops_held": "raid"
   },
   {
    "id": "TANK",
    "n": "TANK BUSTER",
-   "tx": "+2 damage on Heavies and Riots."
+   "tx": "+2 damage on Heavies and Riots.",
+   "ops_held": "raid"
   },
   {
    "id": "TRAINER",
    "n": "TRAINER",
-   "tx": "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build."
+   "tx": "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build.",
+   "ops_held": "campaign_xp"
   },
   {
    "id": "VETHANDS",
    "c": "GUNNER",
    "n": "VETERAN HANDS",
-   "tx": "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
+   "tx": "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink.",
+   "ops_held": "raid"
   }
  ],
  "xp_levers": [

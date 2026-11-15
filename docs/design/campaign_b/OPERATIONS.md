@@ -43,7 +43,43 @@ Parameters, hook and RNG per operation: `vocabulary.json` `ops`.
 ## Named one-off operations (each with its reason in vocabulary.json)
 `bastion`, `detonate_marks`, `kill_list`, `syn_block_hp`, `virus_seed_nb`, `rider_virus`.
 
-## Still to write (slice S1b part 2; see docs/handoff/STATE_rules.md)
-Statuses (25), uniques (14), implants (53) + build riders (12 `iupb`), junk (6), protocols / segment types (8),
-plan steps (28 + boss variants: scrub, defuse, compartments, damp), fight-side traits and talents (raid ones:
-"raid, held", with a count), the export merge + staleness check, the schema (`BOpData`), importer and coverage report.
+
+## Part 2: engine-inline behavior (statuses, uniques, implants, junk, protocols, plan steps, talents)
+Each entry of `statuses / uniques / implants / junk / protocols / plan_steps / talents / traits .ops.json` cites the page
+places it replaces (`engine`: function + line of `campaign_auto.html` v36-1). The shared hook operations carry it:
+- `trigger` (on a hook of `vocabulary.json` `hooks`, documented in `hook_doc`; `once` turn / fight / end_turn, `every`
+  an amt, `prio` = the page's code order on the same hook), `damage_mod` (a stage of the E1 / E2 order: `hitmods_*`,
+  `hit0_*`, `virus_tick`, `corrode_tick`, `proto_out`, `fire_out`), `start_status` / `start_mod` (fight start).
+- `rule_mod`: one named engine rule number changed by content (`rules` table, each rule with its engine place:
+  `guard_keep`, `chain_keep`, `reach_add`, `hand_size_set`, `take_hp_add`, `draw_pen_next`, `delay_add` ...). The
+  engine owns the rule; content only switches it and gives the number. It is the replacement for `s.cfg.imp.X` and
+  `pwr(s,"U_X")` checks.
+- Shared ops added in part 2 (each used by two or more rows, or the one generic form of a page mechanism): `retake`
+  (SPAWNER, RETAKE, plan SUMMON, REBOOT), `cancel` (STUN, FILTER), `status_set`, `status_extend` (LENS), `cost_mod`
+  (TEMPO, ZERODAY, POWERCELL, TOLL, U_KEY), `barrier` (WALL, PWALL), `immune` (SEALED), `health_mod` (BURN, TRACED,
+  SHROUD), `play_lock` (HANDSHAKE), `replay_card` (U_TWICE), `junk_in`, `aim` / `aim_land` (LOCK ON / CRUSH, LOCK WAVE /
+  WAVE), `wall_corp` (WALL, COMPARTMENTS), `seal_corp`, `scrub` (STERILIZE a / b), `defuse`, `purge_marks`, `mark_spread`
+  (U_MARK), `fight_flag` (boss variants c / f).
+- Plan-step boss variants and the signature step: `plan_steps.ops.json` `variants` (letter, `every`, appended ops or
+  step), merged into `plans.json` `boss_variants`.
+
+## Declared extra params (part 1 left them undeclared)
+`op_mods` (any op: `if`, `if_tier`, `note`), `sel_params` (any op with a selector: `n_sel`, `unmarked`, `types`, `st`,
+`wall`, `hp_max`, `reach`, `snap`, `order`, `skip_sealed`), `hit.nb_sel` / `hit.nb_n` (SCATTER), `fire.order` (SUPPRESSION),
+`cond_params`, `count_params`. The export rejects any key outside these.
+
+## Export (ops_merge.js)
+`tools/proto_web/export/ops_merge.js`, run by `export_proto.js` (step `exportOps`) and alone (`node .../ops_merge.js`):
+validates every op, condition, amt, selector, lever, status, kind and enum value; expands tier arrays into `ops.base /
+up1 / up2` (cards; ++ appends the `up2_rider`), `ops.power` (uniques), `ops.proto / fire / passive` (protocols),
+`ops.base` (the rest); writes `data/ops_vocabulary.json`; fails on a `$fn` (TK.CARDS fn / ok, TK.IUPB fn) or a row
+without ops, on mojibake in a row, and on a stale text: each number of a text must be a value its ops can take, a
+lever of the row / `text_levers`, a `text_amts` amount, a cost field, or a `text_fixed` derivation.
+`text_known_stale` lists page texts that really are stale (WARN, not fail; a designer question each):
+the TURRET and NODE `fire_text` say 2 and 1, but your TURRET / NODE fire for 2 / 1 + `gunTurretAdd` / `gunNodeAdd` = 3 / 2.
+Self-test: `node tools/proto_web/export/ops_merge_selftest.js` (clean pass; stale lever, unknown op / param, missing
+entry each fail).
+
+## RAID HOLD (part 2 counts)
+Traits: 18 of 18 raid, held. Talents: 1 fight-side (COMBO, its netrun half), 29 raid, 2 campaign XP (LEARN, TRAINER):
+held. Raid functions of `code_only.json` (AM.*: weapons, devices, mods, chains): untouched.

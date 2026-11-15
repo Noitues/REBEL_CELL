@@ -18,7 +18,21 @@
    "text_fn": "$fn:TK.ST.ADAPT.tx",
    "levers": [
     "stAdaptCut"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hit0_corp",
+      "src": "dominant_prev",
+      "add": {
+       "lv": "stAdaptCut",
+       "mul": -1
+      },
+      "min1": true
+     }
+    ]
+   }
   },
   {
    "id": "ANTIVIRUS",
@@ -30,7 +44,19 @@
    "text_fn": "$fn:TK.ST.ANTIVIRUS.tx",
    "levers": [
     "stAntivirus"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "virus_tick",
+      "src": "virus",
+      "cap": {
+       "lv": "stAntivirus"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BRITTLE",
@@ -41,7 +67,25 @@
    "name": "BRITTLE",
    "text": "Damage beyond what breaks it carries to its corp neighbor with the lower index. Stacks = turns left.",
    "text_fn": "$fn:TK.ST.BRITTLE.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "hit.overkill",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self_corp_nb_lowest",
+        "n": {
+         "count": "overkill"
+        },
+        "src": "tether"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "CORRODE",
@@ -54,7 +98,30 @@
    "text_fn": "$fn:TK.ST.CORRODE.tx",
    "levers": [
     "stCorrode"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.ticks",
+      "prio": 2,
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self",
+        "n": {
+         "count": "status_stacks",
+         "st": "CORRODE",
+         "mul": {
+          "lv": "stCorrode"
+         }
+        },
+        "src": "tick"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "ENRAGE",
@@ -66,7 +133,35 @@
    "text_fn": "$fn:TK.ST.ENRAGE.tx",
    "levers": [
     "stEnrage"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "power_played",
+      "then": [
+       {
+        "op": "status",
+        "sel": "wheel",
+        "st": "ENRAGE",
+        "n": {
+         "lv": "stEnrage"
+        }
+       }
+      ]
+     },
+     {
+      "op": "damage_mod",
+      "stage": "hit0_protocol",
+      "src": "protocol",
+      "add": {
+       "count": "status_stacks",
+       "st": "ENRAGE",
+       "sel": "wheel"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "EXPOSED",
@@ -79,7 +174,37 @@
    "text_fn": "$fn:TK.ST.EXPOSED.tx",
    "levers": [
     "stExposedPct"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "pct": {
+       "lv": "stExposedPct"
+      },
+      "round": "up",
+      "if": {
+       "c": "seg_has_status",
+       "st": "EXPOSED"
+      }
+     },
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "area",
+      "pct": {
+       "lv": "stExposedPct"
+      },
+      "round": "up",
+      "if": {
+       "c": "seg_has_status",
+       "st": "EXPOSED"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "FOCUS",
@@ -90,7 +215,21 @@
    "name": "FOCUS",
    "text": "+1 damage on every card hit per stack, for the rest of the fight.",
    "text_fn": "$fn:TK.ST.FOCUS.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "add": {
+       "count": "status_stacks",
+       "st": "FOCUS",
+       "sel": "runner"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "FRAGILE",
@@ -103,7 +242,19 @@
    "text_fn": "$fn:TK.ST.FRAGILE.tx",
    "levers": [
     "stFragile"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "take_hp_add",
+      "n": {
+       "lv": "stFragile",
+       "mul": -1
+      }
+     }
+    ]
+   }
   },
   {
    "id": "HARDEN",
@@ -115,7 +266,27 @@
    "text_fn": "$fn:TK.ST.HARDEN.tx",
    "levers": [
     "stHarden"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.status",
+      "prio": 1,
+      "then": [
+       {
+        "op": "heal",
+        "sel": "corp_unhit_turn",
+        "n": {
+         "count": "status_stacks",
+         "st": "HARDEN",
+         "sel": "wheel"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "JAMMED",
@@ -126,7 +297,32 @@
    "name": "JAMMED HAND",
    "text": "You draw 1 fewer card next turn per stack.",
    "text_fn": "$fn:TK.ST.JAMMED.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "turn.energy",
+      "then": [
+       {
+        "op": "rule_mod",
+        "rule": "draw_pen_next",
+        "n": {
+         "count": "status_stacks",
+         "st": "JAMMED",
+         "sel": "runner"
+        }
+       },
+       {
+        "op": "status_set",
+        "sel": "runner",
+        "st": "JAMMED",
+        "n": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "PLATING",
@@ -139,7 +335,45 @@
    "text_fn": "$fn:TK.ST.PLATING.tx",
    "levers": [
     "stPlating"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.status",
+      "prio": 2,
+      "then": [
+       {
+        "op": "heal",
+        "sel": "ours_all",
+        "n": {
+         "count": "status_stacks",
+         "st": "PLATING",
+         "sel": "runner",
+         "mul": {
+          "lv": "stPlating"
+         }
+        },
+        "if": {
+         "c": "seg_fresh_free"
+        }
+       }
+      ]
+     },
+     {
+      "op": "trigger",
+      "on": "lose_seg",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "PLATING",
+        "n": -1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "PWALL",
@@ -149,7 +383,19 @@
    "name": "YOUR WALL",
    "text": "A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach).",
    "text_fn": "$fn:TK.ST.PWALL.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "barrier",
+      "for": "corp",
+      "blocks": [
+       "protocol_reach"
+      ],
+      "turns": 1
+     }
+    ]
+   }
   },
   {
    "id": "REBOOT",
@@ -162,7 +408,57 @@
    "text_fn": "$fn:TK.ST.REBOOT.tx",
    "levers": [
     "stRebootTurns"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.status",
+      "prio": 3,
+      "if": {
+       "c": "seg_fresh_free"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "self",
+        "st": "REBOOT",
+        "n": -1
+       },
+       {
+        "op": "branch",
+        "if": {
+         "c": "seg_status_le",
+         "st": "REBOOT",
+         "n": 0
+        },
+        "then": [
+         {
+          "op": "branch",
+          "if": {
+           "c": "seg_both_nb_ours"
+          },
+          "then": [
+           {
+            "op": "status_set",
+            "sel": "self",
+            "st": "REBOOT",
+            "n": 1
+           }
+          ],
+          "else": [
+           {
+            "op": "retake",
+            "sel": "self"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "REBOOTW",
@@ -174,7 +470,30 @@
    "text_fn": "$fn:TK.ST.REBOOTW.tx",
    "levers": [
     "stRebootTurns"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "if": {
+       "c": "seg_rebootable"
+      },
+      "then": [
+       {
+        "op": "status_set",
+        "sel": "taken",
+        "st": "REBOOT",
+        "n": {
+         "count": "status_stacks",
+         "st": "REBOOTW",
+         "sel": "wheel"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "SEALED",
@@ -185,7 +504,25 @@
    "name": "SEALED (quarantined)",
    "text": "Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after.",
    "text_fn": "$fn:TK.ST.SEALED.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "immune",
+      "to": [
+       "damage",
+       "status",
+       "take",
+       "target",
+       "protocol",
+       "counter",
+       "tick",
+       "expire",
+       "reseal"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "SHROUD",
@@ -196,7 +533,28 @@
    "name": "SHROUD",
    "text": "The next health you would lose is prevented, 1 per stack.",
    "text_fn": "$fn:TK.ST.SHROUD.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 3,
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "absorb",
+        "n": {
+         "count": "status_stacks",
+         "st": "SHROUD",
+         "sel": "runner"
+        },
+        "consume": true
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "STATIC",
@@ -209,7 +567,26 @@
    "text_fn": "$fn:TK.ST.STATIC.tx",
    "levers": [
     "stStaticPct"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "pct": {
+       "lv": "stStaticPct",
+       "mul": -1
+      },
+      "round": "up",
+      "min1": true,
+      "if": {
+       "c": "runner_has_status",
+       "st": "STATIC"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "STUN",
@@ -222,7 +599,36 @@
    "text_fn": "$fn:TK.ST.STUN.tx",
    "levers": [
     "stStunCd"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "proto.run",
+      "prio": 3,
+      "then": [
+       {
+        "op": "cancel",
+        "what": "protocol"
+       },
+       {
+        "op": "status_set",
+        "sel": "self",
+        "st": "STUN",
+        "n": 0
+       },
+       {
+        "op": "status_set",
+        "sel": "self",
+        "st": "STUNCD",
+        "n": {
+         "lv": "stStunCd"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "TEMPO",
@@ -233,7 +639,17 @@
    "name": "TEMPO",
    "text": "The first card each turn costs 1 less.",
    "text_fn": "$fn:TK.ST.TEMPO.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "first_in_turn",
+      "add": -1,
+      "floor": 0
+     }
+    ]
+   }
   },
   {
    "id": "TETHER",
@@ -246,7 +662,28 @@
    "text_fn": "$fn:TK.ST.TETHER.tx",
    "levers": [
     "stTetherLink"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "hit.taken",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self_link",
+        "reach": {
+         "lv": "stTetherLink"
+        },
+        "n": {
+         "count": "hit_dmg"
+        },
+        "src": "tether"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "THORNS",
@@ -259,7 +696,30 @@
    "text_fn": "$fn:TK.ST.THORNS.tx",
    "levers": [
     "stThorns"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "hit.protocol_on_ours",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "attacker",
+        "n": {
+         "count": "status_stacks",
+         "st": "THORNS",
+         "sel": "runner",
+         "mul": {
+          "lv": "stThorns"
+         }
+        },
+        "src": "tether"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "THROTTLED",
@@ -270,7 +730,32 @@
    "name": "THROTTLED",
    "text": "You have 1 less energy next turn per stack.",
    "text_fn": "$fn:TK.ST.THROTTLED.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "turn.energy",
+      "then": [
+       {
+        "op": "rule_mod",
+        "rule": "energy_pen_next",
+        "n": {
+         "count": "status_stacks",
+         "st": "THROTTLED",
+         "sel": "runner"
+        }
+       },
+       {
+        "op": "status_set",
+        "sel": "runner",
+        "st": "THROTTLED",
+        "n": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "TRACED",
@@ -281,7 +766,31 @@
    "name": "TRACED",
    "text": "The next health you lose is doubled, then this clears.",
    "text_fn": "$fn:TK.ST.TRACED.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 1,
+      "if": {
+       "c": "prev_gt0"
+      },
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "double"
+       },
+       {
+        "op": "status_set",
+        "sel": "runner",
+        "st": "TRACED",
+        "n": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "WALL",
@@ -291,7 +800,22 @@
    "name": "WALL",
    "text": "A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly.",
    "text_fn": "$fn:TK.ST.WALL.tx",
-   "levers": []
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "barrier",
+      "for": "runner",
+      "blocks": [
+       "spread",
+       "splash",
+       "carry",
+       "tether"
+      ],
+      "turns": 1
+     }
+    ]
+   }
   },
   {
    "id": "WEAKENED",
@@ -304,7 +828,21 @@
    "text_fn": "$fn:TK.ST.WEAKENED.tx",
    "levers": [
     "stWeakDmg"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "proto_out",
+      "src": "protocol",
+      "sel": "self",
+      "add": {
+       "lv": "stWeakDmg",
+       "mul": -1
+      }
+     }
+    ]
+   }
   }
  ]
 }

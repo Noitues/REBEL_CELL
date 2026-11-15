@@ -18,7 +18,7 @@
     {"op": "trigger", "on": "power_played", "then": [{"op": "status", "sel": "wheel", "st": "ENRAGE", "n": {"lv": "stEnrage"}}]},
     {"op": "damage_mod", "stage": "hit0_protocol", "src": "protocol", "add": {"count": "status_stacks", "st": "ENRAGE", "sel": "wheel"}}],
    "engine": ["play A2.5 (POWER kind: cs.ENRAGE += stEnrage)", "hit0 L1077 (hostile protocol + escD + cs.ENRAGE)"]},
-  "EXPOSED": {"ops": [
+  "EXPOSED": {"text_fixed": {"1": "duration rule decay: loses 1 per END TURN (statusEnd)"}, "ops": [
     {"op": "damage_mod", "stage": "hitmods_card", "src": "card", "pct": {"lv": "stExposedPct"}, "round": "up", "if": {"c": "seg_has_status", "st": "EXPOSED"}},
     {"op": "damage_mod", "stage": "hitmods_card", "src": "area", "pct": {"lv": "stExposedPct"}, "round": "up", "if": {"c": "seg_has_status", "st": "EXPOSED"}}],
    "engine": ["hitMods L747 ((card || unattributed area) && EXPOSED: + ceil(d*stExposedPct/100))"]},

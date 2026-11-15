@@ -18,7 +18,11 @@ const DEFAULT_CONFIG := "res://content/config"
 const RAID_HOLD_FILES: Array[String] = ["chains", "devices", "doctrines", "emplacements", "layouts", "mods",
 	"raid_levels", "rbuilds", "ref_crews", "roles", "site_slots", "units", "weapons"]
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios"]
+## ops_vocabulary: imported as content by S1b item 3 (BOpData + vocabulary.tres); listed here until then.
+## Row fields the S1b export merge adds (ops lists). Not imported yet: S1b item 3 adds BOpData and the schema fields,
+## then this list goes away.
+const OPS_FIELDS_PENDING: Array[String] = ["ops", "ops_held", "ops_ok", "ops_tags", "ops_tgt_hp_max"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "ops_vocabulary", "rng", "scenarios"]
 ## Levers whose value is a float (everything else numeric is an int: the prototype computes percents and
 ## multipliers in integers). Decided per lever from default and usage; a value that does not fit fails.
 const FLOAT_LEVERS: Array[String] = ["broodHp"]
@@ -74,9 +78,9 @@ const FILE_KEYS: Dictionary = {
 	"statuses": ["note", "debuffs", "statuses"],
 	"builds": ["builds", "v18b_map", "v18b_neutral", "v18b_imps", "counterK", "newK"],
 	"wheels": ["note", "wheels"],
-	"plans": ["note", "steps", "plans", "boss_phases", "boss_notes", "crush_types", "wave_levers"],
+	"plans": ["note", "steps", "plans", "boss_phases", "boss_notes", "crush_types", "wave_levers", "boss_variants"],
 	"strength_table": ["note", "columns", "rows", "selection_levers", "default_row_by_site_tier"],
-	"protocols": ["note", "types", "kw", "pointer_levers"],
+	"protocols": ["note", "types", "kw", "pointer_levers", "wheel_rows"],
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
 		"arch_pool_tier2plus", "counter_wheels", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
@@ -447,7 +451,7 @@ func _map_row(spec: Dictionary, row: Dictionary, where: String) -> Dictionary:
 	var rename: Dictionary = spec.get("rename", {})
 	for key in row.keys():
 		var k: String = String(key)
-		if k == "id":
+		if k == "id" or OPS_FIELDS_PENDING.has(k):
 			continue
 		var pname: String = String(rename[k]) if rename.has(k) else snake(k)
 		if pname == "id" or pname == "proto_id" or not info["types"].has(pname):
@@ -570,7 +574,7 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 		"build":
 			var iupb: Dictionary = export["implants"]["iupb"]
 			var up: Variant = iupb.get(row["id"])
-			if not up is Dictionary or (up as Dictionary).keys().size() != 2:
+			if not up is Dictionary or not ((up as Dictionary).has("fn") and (up as Dictionary).has("tx")):
 				_err("%s: no implant upgrade rider {fn, tx} in implants.json iupb" % where)
 			else:
 				row["implant_up_ref"] = up["fn"]
