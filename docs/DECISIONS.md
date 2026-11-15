@@ -34,6 +34,14 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B port: raid hold LIFTED (designer: "Raid is unblocked. Port it over")
+Supersedes the same-day "raid port ON HOLD" entry. The raid is ported like everything else: raid schemas and the raid
+content / levers into the importer (S1r), raid operations into the vocabulary (S1b raid part), then S6 (raid core) in
+spec order, so S7 and G2 are reachable again. The raid RULES are ported as data and may still change; no doc calls them
+final. The raid SCREEN look questions (ART_CANDIDATES 3.5: camera, presentation) are still to be asked; the city chain
+rebase (B-085) is again due before S6. Order, one agent at a time: S1b (fight / street, running) -> S1r -> S1b raid ->
+S2 -> S3 -> S4 -> S5 -> S6 -> S7 (G2).
+
 ### 2026-11-14 — Campaign B schema entry (port-campaign-b, slice S1; CLAUDE.md rule 8 exception)
 Decision: the Campaign B port is the stated exception to "keep `scripts/data/` schema changes minimal" (PORT_SPEC 4.2): one
 schema per content kind, generated from the prototype export by `tools/import_b/import_b.gd` into `content/b/<kind>/<id>.tres`

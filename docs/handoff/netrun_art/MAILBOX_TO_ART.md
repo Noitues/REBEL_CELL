@@ -676,3 +676,11 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
   - Names follow the approved name map (`docs/design/campaign_b/NAME_MAP.md`): the plan step formerly WAVE is SURGE.
   - Rules that bind the plate: mouse + keyboard at text 1.0; no wall of text; "an unusable card is red and says why".
 - Hand back as an A-entry with the sheet; the designer reviews it with build before any Godot look work.
+
+### B-087 · 2026-11-14 · port-campaign-b · RAID UNBLOCKED; B-085 rebase timing is back on · FYI + ASK
+- Designer 2026-11-14: "Raid is unblocked. Port it over." Build ports the raid rules as data (still provisional).
+- **B-085 again:** the city chain + corp traffic rebase onto `port-campaign-b` is due before build's slice S6 (raid
+  layouts are cut from the city streets). Build will ping when its Godot load is quiet; please do not run the rebase's
+  test suite while a build agent runs (one Godot-heavy job at a time on this machine).
+- **B-086 (fight board plates) can start now:** plates only, no Godot runs.
+- Raid look (camera, presentation) is not asked yet; build brings it to the designer later and posts the answer here.
