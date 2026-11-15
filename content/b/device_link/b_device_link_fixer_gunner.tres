@@ -7,5 +7,13 @@ script = ExtResource("1_b")
 effect_id = "SECOND WIND"
 effect_key = "wind"
 text = "after one lands a kill the partner fires one extra shot"
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_link",
+"tag": "wind"
+}]
+}
 id = &"b_device_link_fixer_gunner"
 proto_id = "FIXER+GUNNER"

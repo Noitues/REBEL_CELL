@@ -20,6 +20,9 @@ extends BContentData
 @export_multiline var text: String = ""
 @export_multiline var tell: String = ""
 
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
+
 
 func kind_name() -> String:
 	return "unit"
@@ -33,4 +36,5 @@ func validate() -> PackedStringArray:
 		errors.append("Unit %s: hp and speed must be positive." % id)
 	if armor < 0 or smash < 0 or br < 0:
 		errors.append("Unit %s: negative column." % id)
+	errors.append_array(BOpData.check_row("Unit %s" % id, ops, ["base"]))
 	return errors

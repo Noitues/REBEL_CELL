@@ -8,5 +8,20 @@ display_name = "Jamming"
 text = "EMP Drones replace some Troopers and Bikes: they fly over devices and barricades and suppress your TECH operators first. Bring a DECOY, shoot them early, or win with damage that needs no jam."
 counter_text = "a DECOY (it draws the EMP), SMG / Drone Swarm to shoot them down, damage that needs no jam (Rail Rifle, Pulse Lance, barricades)"
 punish = "LOCKDOWN"
+ops = {
+"base": [{
+"at": 1,
+"every": 3,
+"from": "T",
+"op": "r_wave",
+"to": "E"
+}, {
+"at": 0,
+"every": 2,
+"from": "B",
+"op": "r_wave",
+"to": "E"
+}]
+}
 id = &"b_doctrine_jamming"
 proto_id = "JAMMING"

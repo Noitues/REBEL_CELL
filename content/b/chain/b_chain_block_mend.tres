@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["BLOCK"], ["MEND"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.BLOCK + MEND.tx"
+text = "A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor)."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chCounter"
+},
+"op": "rule_mod",
+"rule": "r_ch_block_mend"
+}]
+}
 id = &"b_chain_block_mend"
 proto_id = "BLOCK + MEND"

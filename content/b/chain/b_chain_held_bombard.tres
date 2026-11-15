@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["SLOW", "BLOCK", "REDIRECT"], ["BOMBARD"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.HELD + BOMBARD.tx"
+text = "A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3)."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chHeldMul"
+},
+"op": "rule_mod",
+"rule": "r_ch_held_bombard"
+}]
+}
 id = &"b_chain_held_bombard"
 proto_id = "HELD + BOMBARD"

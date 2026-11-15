@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "¤"
 text = "pays for kills and savings"
+ops = {
+"base": []
+}
 id = &"b_role_econ"
 proto_id = "ECON"

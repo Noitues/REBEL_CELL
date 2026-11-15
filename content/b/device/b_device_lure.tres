@@ -11,9 +11,17 @@ cost_lever = "dcLure"
 hp_lever = "devDecoyHp"
 job = "catches ground units"
 rar = 1
-text = ""
-text_fn = "$fn:AM.DEV.LURE.tx"
+text = "Stands BESIDE the road. The first time each ground unit ends a step within 2 cells of it, that unit skips its next 1 move (it stops to take the bait) and the Lure loses 1 hp. A Bike stops at once. Drones fly past. Partners: KILLZONE, WIDE (more ticks under fire); Wreckers smash it."
 roles = PackedStringArray("SLOW", "REDIRECT")
 signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "lureTurns"
+},
+"op": "rule_mod",
+"rule": "r_dev_lure"
+}]
+}
 id = &"b_device_lure"
 proto_id = "LURE"

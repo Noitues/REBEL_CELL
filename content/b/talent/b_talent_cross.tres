@@ -7,7 +7,12 @@ script = ExtResource("1_b")
 display_name = "CROSS-TRAINED"
 text = "Learns one more trait (named on the offer)."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_extra_trait"
+}]
+}
 id = &"b_talent_cross"
 proto_id = "CROSS"

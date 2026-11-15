@@ -18,5 +18,19 @@ wreck = false
 rng = "flank"
 text = "Enters 4 cells before the Safehouse on a path in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire."
 tell = "Flankers come from behind (round 3+, round 2+ in your first raid): they hit the operator nearest to THEM, so the back is not free. A lane's Flanker is shown one round ahead."
+ops = {
+"base": [{
+"n": {
+"lv": "flankBack"
+},
+"op": "rule_mod",
+"rule": "r_unit_flank"
+}, {
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_ranged",
+"tag": "flank"
+}]
+}
 id = &"b_unit_f"
 proto_id = "F"

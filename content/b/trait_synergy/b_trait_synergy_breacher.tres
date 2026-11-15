@@ -8,5 +8,13 @@ weapon_group = "HEAVY"
 trait_id = "BRAWLER"
 text = "HEAVY hits within 1 node deal ×2 and ignore armor."
 short_text = "HEAVY within 1 node: x2, ignores armor"
+ops = {
+"base": [{
+"field": "breacher",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_breacher"
 proto_id = "BREACHER"

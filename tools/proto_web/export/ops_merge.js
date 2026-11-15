@@ -16,12 +16,13 @@ function load(f) { return JSON.parse(fs.readFileSync(path.join(OPS, f), "utf8"))
 function mergeOps(D) {
   const V = load("vocabulary.json");
   const ERR = [], WARNS = [], STALE_KNOWN = [];
-  const lever = {}; for (const r of D["levers.json"].levers) if (!(r.id in lever)) lever[r.id] = r.default;
+  let lever = {}; for (const r of D["levers.json"].levers) if (!(r.id in lever)) lever[r.id] = r.default;
+  const leverRaid = {}; for (const r of D["levers.json"].levers) if (r.domain === "raid" || !(r.id in leverRaid)) leverRaid[r.id] = r.default;
   const cards = D["cards.json"].cards, cardIds = new Set(cards.map(c => c.id));
   const kinds = new Set(cards.map(c => c.kind)); for (const k of ["POWER", "ATTACK", "DELAY", "MARK"]) kinds.add(k);
   const stIds = new Set(D["statuses.json"].statuses.map(s => s.id).concat(Object.keys(V.internal_statuses || {})));
   const types = new Set(D["protocols.json"].types.map(t => t.id));
-  const lists = { hooks: new Set(V.hooks), rules: new Set(Object.keys(V.rules)), flags: new Set(V.flags), named_ops: new Set(Object.keys(V.named_ops)), powers: cardIds };
+  const lists = { hooks: new Set(V.hooks), rules: new Set(Object.keys(V.rules)), flags: new Set(V.flags), named_ops: new Set(Object.keys(V.named_ops)), powers: cardIds, raid_fields: new Set(Object.keys(V.raid_fields)) };
   const sels = new Set(Object.keys(V.selectors)), conds = new Set(V.conditions), counts = new Set(V.counts);
   const condP = new Set(V.cond_params), countP = new Set(V.count_params), selP = V.sel_params, opMods = V.op_mods;
   const used = {};
@@ -144,8 +145,8 @@ function mergeOps(D) {
     const fixed = entry.text_fixed || {};
     const known = (entry.text_known_stale || {})[slot] || {};
     for (const n of textNums(text)) {
-      if (acc.has(n) || String(n) in fixed) continue;
       if (String(n) in known) { STALE_KNOWN.push(kind + " " + id + " " + slot + " " + n + ": " + known[String(n)]); continue; }
+      if (acc.has(n) || String(n) in fixed) continue;
       ERR.push("STALE " + kind + " " + id + " " + slot + ": text number " + n + " is in no op param, lever or text_fixed (" + String(text).slice(0, 90) + ")");
     }
   }
@@ -238,26 +239,49 @@ function mergeOps(D) {
     if (e.if) o.if = walkCond(e.if, 0, "variant " + k + ".if"); if (e.append_step) { if (!QO.steps[e.append_step]) ERR.push("variant " + k + ": unknown step"); o.append_step = e.append_step; }
     o.ops = expand(e.ops || [], 0, "variant " + k); for (const l of e.text_levers || []) if (!(l in lever)) ERR.push("variant " + k + ": unknown lever " + l); VV[k] = o; }
   PJ.boss_variants = VV;
-  /* ---- talents / traits (fight-side only; raid ones held) */
-  const TO = load("talents.ops.json");
-  for (const r of D["talents.json"].talents) {
-    const e = TO.talents[r.id]; const held = Object.values(TO.held).some(L => L.includes(r.id));
-    if (e) { r.ops = { base: expand(e.ops, 0, "talent " + r.id) }; stale("talent", r.id, "base", String(r.tx || "").split("Raid:")[0], r.ops.base, e, { levers: [] }); }
-    else if (held) r.ops_held = Object.keys(TO.held).find(k => TO.held[k].includes(r.id));
-    else ERR.push("talent " + r.id + ": neither ops nor held");
-    mojibake("talent", r.id, r);
+  /* ---- raid kinds (slice S1x): talents, traits, synergies, weapons, mods, devices, units, doctrines, chains, emplacements, roles.
+     Raid levers prefer the raid domain (7 ids exist in two domains). Every row names its ops (or an empty list) and the page place. */
+  lever = leverRaid;
+  const txt = x => (x && typeof x === "object" ? x.text : x);
+  const flat = o => Object.keys(o).map(k => o[k]);
+  const rowNums = (r, keys) => keys.map(k => r[k]).filter(x => typeof x === "number");
+  /* slots: [[slot, entry key, text]]; one stale check per slot over the union of the row's op lists */
+  function raid(kind, rows, ents, idOf, slotsOf, numsOf, setOps) {
+    for (const r of rows) {
+      const id = idOf(r), e = ents[id];
+      if (!e) { ERR.push(kind + " " + id + ": no ops entry"); continue; }
+      if (!Array.isArray(e.engine) || !e.engine.length) ERR.push(kind + " " + id + ": engine place missing");
+      const sl = slotsOf(r), ops = {};
+      for (const [slot, key] of sl) ops[slot] = expand(e[key], 0, kind + " " + id + "." + slot);
+      for (const [slot, key, text] of sl) if (text) stale(kind, id, slot, txt(text), ["base", "star3", "star4"].includes(slot) ? ["base", "star3", "star4"].slice(0, ["base", "star3", "star4"].indexOf(slot) + 1).map(k => ops[k]) : flat(ops), e, { nums: numsOf ? numsOf(r, slot) : [], levers: [] });
+      setOps(r, ops); mojibake(kind, id, r);
+    }
+    for (const id of Object.keys(ents)) if (!rows.some(r => idOf(r) === id)) ERR.push(kind + ": ops entry for unknown id " + id);
   }
-  const RO = load("traits.ops.json");
-  for (const r of D["traits.json"].traits) {
-    const e = RO.traits[r.id]; const held = Object.values(RO.held).some(L => L.includes(r.id));
-    if (e) r.ops = { base: expand(e.ops, 0, "trait " + r.id) }; else if (held) r.ops_held = "raid"; else ERR.push("trait " + r.id + ": neither ops nor held");
-    mojibake("trait", r.id, r);
-  }
+  const TO = load("talents.ops.json").talents, RO = load("traits.ops.json");
+  raid("talent", D["talents.json"].talents, TO, r => r.id, r => [["base", "ops", r.tx]], null, (r, o) => { r.ops = o; });
+  raid("trait", D["traits.json"].traits, RO.traits, r => r.id, r => [["base", "ops", r.tx]], null, (r, o) => { r.ops = o; });
+  raid("synergy", D["traits.json"].synergies, RO.synergies, r => r.id, r => [["base", "ops", r.tx]], null, (r, o) => { r.ops = o; });
+  const WN = ["cost", "shots", "damage", "reach", "wall", "blast", "spikes", "jam", "slick", "pay"];
+  raid("weapon", D["weapons.json"].weapons, load("weapons.ops.json").weapons, r => r.id,
+    r => [["base", "base", r.text], ["star3", "star3", r.star3_rider && r.star3_rider.tx], ["star4", "star4", r.star4_rider && r.star4_rider.tx]], (r, slot) => rowNums(r, WN).concat(slot === "star3" ? [3] : slot === "star4" ? [4] : []), (r, o) => { r.ops = o; });
+  raid("mod", D["mods.json"].mods, load("mods.ops.json").mods, r => r.id, r => [["base", "ops", r.tx]], r => rowNums(r, ["cost", "rar"]), (r, o) => { r.ops = o; });
+  const DO = load("devices.ops.json");
+  raid("device", D["devices.json"].devices, DO.devices, r => r.id, r => [["base", "ops", r.tx]], r => rowNums(r, ["rar"]).concat([lever[r.hp], lever[r.cost]]), (r, o) => { r.ops = o; });
+  const LE = D["devices.json"].link_effects, LEK = Object.keys(LE);
+  raid("link_effect", LEK.map(k => Object.assign({ key: k }, LE[k])), DO.link_effects, r => r.key, r => [["base", "ops", r.tx]], null, (r, o) => { LE[r.key].ops = o; });
+  raid("unit", D["units.json"].units, load("units.ops.json").units, r => r.id, r => [["base", "ops", r.tx], ["tell", "ops", r.tell]], r => rowNums(r, ["spd", "br", "smash", "armor", "hp_value"]), (r, o) => { r.ops = { base: o.base }; });
+  raid("doctrine", D["doctrines.json"].doctrines, load("doctrines.ops.json").doctrines, r => r.id, r => [["base", "ops", r.tx]], null, (r, o) => { r.ops = o; });
+  raid("chain", D["chains.json"].chains, load("chains.ops.json").chains, r => r.id, r => [["base", "ops", r.text]], null, (r, o) => { r.ops = o; });
+  const EJ = D["emplacements.json"], EO = load("emplacements.ops.json").emplacements; EJ.ops = {};
+  raid("emplacement", EJ.kinds.map(k => ({ id: k })), EO, r => r.id, r => [["asset", "asset", EJ.asset_text[r.id]], ["slot", "slot", EJ.slot_text[r.id]]], null, (r, o) => { EJ.ops[r.id] = o; });
+  const RLJ = D["roles.json"], RLO = load("roles.ops.json").roles;
+  raid("role", Object.keys(RLJ.roles).map(k => ({ id: k })), RLO, r => r.id, r => [["base", "ops", null]], null, (r, o) => { RLJ.roles[r.id].ops = o; });
   if (ERR.length) throw new Error("EXPORT FAILED: ops merge, " + ERR.length + " problem(s):\n  " + ERR.join("\n  "));
   return { used, stale_known: STALE_KNOWN, vocabulary: V };
 }
 
-const FILES = ["levers.json", "cards.json", "uniques.json", "statuses.json", "implants.json", "junk.json", "protocols.json", "plans.json", "talents.json", "traits.json"];
+const FILES = ["levers.json", "cards.json", "uniques.json", "statuses.json", "implants.json", "junk.json", "protocols.json", "plans.json", "talents.json", "traits.json", "weapons.json", "mods.json", "devices.json", "units.json", "doctrines.json", "chains.json", "emplacements.json", "roles.json"];
 module.exports = { mergeOps, FILES };
 
 if (require.main === module) {

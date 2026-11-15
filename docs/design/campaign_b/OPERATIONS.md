@@ -80,6 +80,27 @@ the TURRET and NODE `fire_text` say 2 and 1, but your TURRET / NODE fire for 2 /
 Self-test: `node tools/proto_web/export/ops_merge_selftest.js` (clean pass; stale lever, unknown op / param, missing
 entry each fail).
 
-## RAID HOLD (part 2 counts)
-Traits: 18 of 18 raid, held. Talents: 1 fight-side (COMBO, its netrun half), 29 raid, 2 campaign XP (LEARN, TRAINER):
-held. Raid functions of `code_only.json` (AM.*: weapons, devices, mods, chains): untouched.
+## Raid operations (slice S1x; replaces the RAID HOLD)
+The raid hold is lifted. Raid rules are PROVISIONAL (the designer has not approved them). The round resolver
+(`AM.resolveRound`, campaign_auto.html L2455-2593) stays code (slice S6); content switches its fields and rules and supplies the numbers.
+
+- **One act record per weapon** (`wCalc` L2371-2446). Weapons, mods, star riders, traits, talents and trait x tag synergies only set
+  fields of that act, which the resolver reads at a fixed place. `r_act {field, mode: set|add|max|mul, n, if}` carries them; the closed
+  field table `raid_fields` (65 fields, each with scope, hook and page place) is the only list of fields. `n` of a flag field is 1; some
+  fields read `n` as a value (exec: hp threshold; cool, breacher, blackout: multiplier; knock: cells; shape: 1 row, 2 diamond).
+- **Effects on others in a radius** (SPOTTER, UPLINK, BLACKOUT, MAST, BEACON reach, DRONE, MENDER, FORTIFIER, TINKER, OVERSEER, VOLLEY):
+  `r_aura {to: ops|ops_other|all_ops|walls|devices|acts_auto, radius, field, mode, n, if}`.
+- **Waves**: doctrines are `r_wave {from, to, every, at}` (per letter, in list order, first match wins) plus `r_wave_append`.
+- **Engine branches** (devices, units, chains, emplacement kinds, campaign economy talents) are `rule_mod` with an `r_*` rule (one per
+  resolver branch, page place in the rules table); the content supplies the lever. Units carry rules by flag (air, flank, wreck, ranged
+  kind, armor), never by id.
+- Conditions: `r_tag`, `r_has`, `r_alone`, `r_near_x`, `r_home`, `r_solo_weapon`. Counts: `r_auto_ops_near` (param `radius`), `r_star_above_1`.
+- Hooks (documentation of where the resolver reads): `r.round_start`, `r.tick_start`, `r.shot`, `r.hit`, `r.kill`, `r.move`, `r.wall_press`,
+  `r.wall_break`, `r.tick_end`, `r.round_end`, `r.aftermath`.
+- **Rows**: weapons (`base`, `star3`, `star4`; the numeric row fields shots, damage, reach, wall, blast, spikes, jam, slick, pay stay row
+  data and count as stated numbers for the staleness check), mods, devices (+ link effects), units, doctrines, chains, emplacement kinds
+  (`asset` / `slot`), roles (labels, no ops), talents, traits, synergies. Each ops entry cites its page place in `engine`.
+- Levers: raid ops read the raid domain first (7 ids exist in two domains).
+- Known stale page texts (staleness check reports them, designer questions): SCOPE (+2 / 4 nodes vs longShotDmg 3 / longShotMin 3),
+  MARKS ("reach 4", row reach 2). Found by hand because a number coincides with another value the check accepts: COIL ("reach 3",
+  row reach 2; 3 is its cost), TINKER ("within 2 cells", tinkReach 1; 2 is devTinkShock).

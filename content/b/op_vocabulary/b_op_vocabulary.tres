@@ -14,7 +14,7 @@ amt_forms = {
 "sum": "{\"sum\": [amt, ...], \"cap\": amt?}",
 "tier": "[base, up1] or [base, up1, up2]: one value per tier"
 }
-counts = PackedStringArray("drawn_this_turn", "discard_size", "marks_held", "owned", "owned_minus_1", "taken_this_turn", "seg_stack_sum", "seg_virus", "seg_corrode", "seg_exposed", "hand_size", "hand_room", "guns_owned", "disabled_n", "x", "ptrs_near_target", "owned_spawner_cache", "prev", "powers_in_play", "other_powers", "cards_played_turn", "energy_left", "target_hp", "marks_held_corp", "status_stacks", "overkill", "hit_dmg", "energy_unspent", "takes_in_fight", "takes_in_turn", "virus_on_seg")
+counts = PackedStringArray("drawn_this_turn", "discard_size", "marks_held", "owned", "owned_minus_1", "taken_this_turn", "seg_stack_sum", "seg_virus", "seg_corrode", "seg_exposed", "hand_size", "hand_room", "guns_owned", "disabled_n", "x", "ptrs_near_target", "owned_spawner_cache", "prev", "powers_in_play", "other_powers", "cards_played_turn", "energy_left", "target_hp", "marks_held_corp", "status_stacks", "overkill", "hit_dmg", "energy_unspent", "takes_in_fight", "takes_in_turn", "virus_on_seg", "r_auto_ops_near", "r_star_above_1")
 selectors = {
 "attacker": "the corp segment whose protocol made the hooked hit (ev.act.i)",
 "corp_adj_ours": "corp segments next to one of yours",
@@ -69,7 +69,7 @@ selectors = {
 "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
 "wheel": "the corp wheel (wheel statuses: cs)"
 }
-conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "always", "never", "seg_adj_ours", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le")
+conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "always", "never", "seg_adj_ours", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon")
 ops = {
 "aim": {
 "desc": "lock a CRUSH (crushPick) or WAVE (wavePick) on your segment; it lands next END TURN (s.aim)",
@@ -405,6 +405,49 @@ ops = {
 },
 "rng": "none"
 },
+"r_act": {
+"desc": "set / add / max / multiply one field of the act (or the operator calc for scope op fields); n = 1 for a flag",
+"hook": "wCalc / opCalc (the field's own hook reads it)",
+"params": {
+"field": "enum:raid_fields",
+"if": "cond",
+"mode": "enum:set,add,max,mul",
+"n": "amt"
+},
+"rng": "none"
+},
+"r_aura": {
+"desc": "change a field of every target within radius (Chebyshev from the holder's spot or the device cell); all_ops ignores radius",
+"hook": "opCalc (ops) / resolveRound setup L2469-2479 (walls, devices)",
+"params": {
+"field": "enum:raid_fields",
+"if": "cond",
+"mode": "enum:set,add,max,mul",
+"n": "amt",
+"radius": "amt",
+"to": "enum:ops,ops_other,all_ops,walls,devices,acts_auto"
+},
+"rng": "none"
+},
+"r_wave": {
+"desc": "rewrite wave letters: letter from at index i with i % every == at (every 1 = all) becomes the string to (one or more unit letters)",
+"hook": "doctrineWave L2031 (makeRaid)",
+"params": {
+"at": "int",
+"every": "int",
+"from": "enum:T,B,H,R,D,S,W,M,F,E",
+"to": "str"
+},
+"rng": "none"
+},
+"r_wave_append": {
+"desc": "append unit letters to every wave string",
+"hook": "doctrineWave L2031",
+"params": {
+"to": "str"
+},
+"rng": "none"
+},
 "replay_card": {
 "desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE)",
 "hook": "play.after",
@@ -652,7 +695,7 @@ ops = {
 "rng": "none"
 }
 }
-hooks = PackedStringArray("play.after", "take", "take_first_turn", "lose_seg", "guard_block", "power_played", "card_played", "draw_junk", "fight.start", "turn.start", "end.pre", "end.energy_left", "end.marks", "end.after_ticks", "end.draw", "give_status", "draw_card", "proto.run", "fire.ours", "pointer.lands_corp", "pointer.lands_ours", "hit.after", "hit.overkill", "hit.taken", "hit.protocol_on_ours", "area_hit", "end.ticks", "end.pre_charges", "end.status", "end.hand", "end.clean", "end.health", "turn.energy", "take_virus", "play.before")
+hooks = PackedStringArray("play.after", "take", "take_first_turn", "lose_seg", "guard_block", "power_played", "card_played", "draw_junk", "fight.start", "turn.start", "end.pre", "end.energy_left", "end.marks", "end.after_ticks", "end.draw", "give_status", "draw_card", "proto.run", "fire.ours", "pointer.lands_corp", "pointer.lands_ours", "hit.after", "hit.overkill", "hit.taken", "hit.protocol_on_ours", "area_hit", "end.ticks", "end.pre_charges", "end.status", "end.hand", "end.clean", "end.health", "turn.energy", "take_virus", "play.before", "r.round_start", "r.tick_start", "r.shot", "r.hit", "r.kill", "r.move", "r.wall_press", "r.wall_break", "r.tick_end", "r.round_end", "r.aftermath")
 named_ops = {
 "bastion": {
 "params": {
@@ -741,8 +784,8 @@ sel_params = {
 "unmarked": "bool: only unmarked segments",
 "wall": "bool: neighbors not across a WALL (nbx)"
 }
-cond_params = PackedStringArray("c", "if", "sel", "st", "types", "unmarked", "id", "flag", "n", "or_virus", "kind", "or_chain_free", "or_kind", "of", "tag", "side", "arch")
-count_params = PackedStringArray("count", "mul", "add", "div", "cap", "floor0", "sel", "st")
+cond_params = PackedStringArray("c", "if", "sel", "st", "types", "unmarked", "id", "flag", "n", "or_virus", "kind", "or_chain_free", "or_kind", "of", "tag", "side", "arch", "field")
+count_params = PackedStringArray("count", "mul", "add", "div", "cap", "floor0", "sel", "st", "radius")
 rules = {
 "chain_energy_add": "+ n energy per segment you take (fightCfg0 L793 chainEnergy)",
 "chain_keep": "CHAIN is not reset at END TURN, kept up to n (endTurn L1244)",
@@ -768,6 +811,43 @@ rules = {
 "pointer_fire_times": "a pointer on your segment fires it n times (firePointers L1185)",
 "power_mul": "every POWER's numbers x n (echo() L515)",
 "psealed_immune": "PWALL / PS seal (isPS): your sealed segment absorbs hostile hits and pays (hit0 L1075)",
+"r_asset_barricade": "FIREWALL: one BARRICADE device (devBarHp) in the inventory",
+"r_asset_credits": "CACHE: +n credits in round 1",
+"r_asset_peek": "NODE: one more round of reinforcements shown",
+"r_asset_reroll": "RELAY: free shop rerolls per round (L2592 freeRR)",
+"r_asset_strike": "SPAWNER: the toughest unit of the biggest wave is struck (x.cut)",
+"r_asset_turret": "TURRET emplacement: an act of 1 shot of TURD, reach turretReach (L2478)",
+"r_ch_block_mend": "BLOCK + MEND: chCounter on a smasher; mend + chMendPer per presser (cap chMendCap) (L2544, L2559)",
+"r_ch_econ_combo": "ECON + COMBO: +chEconPay on a kill of a chain-touched unit by an ECON act (kill L2488)",
+"r_ch_held_bombard": "HELD + BOMBARD: x chHeldMul, + chBunch per other held unit on the cell (cap chBunchMax) (dmgOf L2498, L2503; mine L2550)",
+"r_ch_pin_snipe": "PIN + SNIPE: +chPin, ramp chRamp (cap chRampMax), chPinPct of hp0, chPinAp, chBox, Heavy resist chSnipeResist, stagger chStagger x chStaggerN, carry chCarry (dmgOf L2496-2497, kill L2485-2486)",
+"r_ch_redirect_held": "REDIRECT + HELD: chRedirSlow, +chRedirPct% (L2500, L2555)",
+"r_ch_shred_any": "SHRED + ANY: exposed +chExposePct% from other sources, chExposeSpread (dmgOf L2499, hit L2508)",
+"r_ch_support_reach": "SUPPORT + REACH: chSupDmg, chSupPct, chSupOut (wCalc L2444-2445, dmgOf L2494-2495)",
+"r_dev_beacon": "BEACON: +devBeaconDmg a hit (dmgOf L2501) and +beaconRng reach (opCalc L2364) within beaconReach",
+"r_dev_cover_armor": "BARRICADE: +barArmor suppression armor to operators within barArmorReach (opCalc L2369)",
+"r_dev_decoy": "DECOY: ranged units within their reach shoot it first, decoyTake a shot (TINKER: the first free) (rangedPhase L2514-2515)",
+"r_dev_drone": "DRONE: walls within droneReach mend +droneMend a tick (L2477)",
+"r_dev_gate": "GATE: a ground unit stepping on it moves to the crossing path with the most cells left; chain REDIRECT (L2554-2555)",
+"r_dev_lure": "LURE: first step within lureReach: slow lureTurns, the lure loses lureTake (L2553)",
+"r_dev_mast": "MAST: +mastRng reach within mastReach (opCalc L2365)",
+"r_dev_mine": "MINE: on a ground step, devMineDmg (+devTinkMine) x tarMul, ignores armor; splash devMineSplash within mineSplashR (x chHeldMul on held); one use (L2550)",
+"r_dev_sentry": "SENTRY: an act of 1 shot, devSentryDmg (+devTinkSentry), reach sentryReach, snipe (L2479)",
+"r_dev_shock": "SHOCK: on a ground step, devShockDmg (+devTinkShock) x tarMul (L2552)",
+"r_dev_tar": "TAR: on a ground step, slow tarTurns (+devTinkTar) up to tarCap a round; tarred x tarMul on the next device (L2551)",
+"r_dev_wall": "BARRICADE: a wall of the device hp on its cell (L2472)",
+"r_extra_trait": "CROSS: learn one more trait (rollOffer / pickTalent L2328)",
+"r_interest_cap": "BANK (once per crew) +bankInt, INVESTOR +investorInt each (imaxOf L2451)",
+"r_keep_extra": "PACK: one more kept weapon (keptOf L2334)",
+"r_link": "LINKFX pair bonus to operators within linkReach (opCalc L2367, linksOf; k reach / first / focus / armor / dug / wind)",
+"r_shop_discount": "HAGGLE: shop prices -n, at least 1 (haggle, modCostS L2341)",
+"r_unit_air": "flies over walls, road devices, lure, gate and claymore (L2543-2556)",
+"r_unit_armor": "armor (dmgOf L2504)",
+"r_unit_flank": "enters flankBack cells before the end at flankTick, walks back, never breaches (L2462-2464, L2539)",
+"r_unit_ranged": "shoots at tick start with reach / suppression by kind snipe / mortar / emp / flank (rangedPhase L2514-2520)",
+"r_unit_wreck": "smashes one device within wreckReach for wreckDmg instead of moving (L2540)",
+"r_xp_mul": "LEARN: XP x n (L2576)",
+"r_xp_team": "TRAINER: every fielded operator +trainerXp a round (L2576)",
 "reach_add": "your NODE / TURRET also hit segments n away either side (reachOf L1116)",
 "splice_any_hp": "cards with tag splice take any integrity (canTarget L1138)",
 "start_owned_opposite": "you also start owning the segment opposite your beachhead, at flipHp (newFight L1027)",
@@ -776,6 +856,333 @@ rules = {
 "take_hp_add": "a segment you take enters with n more integrity, at least 1 (flip L1046)"
 }
 flags = PackedStringArray("shield_aoe", "seq_on", "boss_damp", "boss_scrub_fw")
+raid_fields = {
+"akimbo": {
+"engine": "AKIMBO",
+"hook": "wCalc L2379 shots x2, dmg +akimboDmg",
+"scope": "act"
+},
+"ap": {
+"engine": "wCalc L2379 / riders",
+"hook": "dmgOf armor L2504",
+"scope": "act"
+},
+"armor_sup": {
+"engine": "opCalc L2369 armor (DUG IN, LINK, BARRICADE COVER, STOIC)",
+"hook": "rangedPhase L2519",
+"scope": "op"
+},
+"band_pct": {
+"engine": "wCalc L2379, class SHORT / LONG / TECH, RANGEFINDER and LONG s4 floor 0",
+"hook": "hit L2506 (SHORT / LONG band percent)",
+"scope": "act"
+},
+"big": {
+"engine": "LONG",
+"hook": "target sort L2528",
+"scope": "act"
+},
+"blackout": {
+"engine": "BLACKOUT (team)",
+"hook": "dmgOf L2503 (x2 on jammed)",
+"scope": "act"
+},
+"blast": {
+"engine": "CHARGE row blast x st, DEMO +1, DEMOLITION x2, SHRAPNEL",
+"hook": "r.wall_break L2558",
+"scope": "act"
+},
+"blast_radius": {
+"engine": "CHARGE s4 2, DEMOLITION deep 2",
+"hook": "L2558 blastR",
+"scope": "act"
+},
+"breacher": {
+"engine": "BREACHER",
+"hook": "dmgOf L2503-2504 (x2 + ap within 1, HEAVY)",
+"scope": "act"
+},
+"chain": {
+"engine": "DEADEYE, RAIL / BLADE s3, RAIL s4",
+"hook": "r.kill L2536 (HEAVY kill: another shot)",
+"scope": "act"
+},
+"chain_any": {
+"engine": "SMG s4",
+"hook": "r.kill L2536",
+"scope": "act"
+},
+"chain_max": {
+"engine": "s4Chain",
+"hook": "r.kill L2536 (default 3)",
+"scope": "act"
+},
+"cool": {
+"engine": "COOLHAND",
+"hook": "first shot x2 + toughest L2526-2528, dmgOf L2502",
+"scope": "act"
+},
+"cross_dmg": {
+"engine": "CROSS (xBonus)",
+"hook": "dmgOf L2493 (xb: target on a crossing)",
+"scope": "act"
+},
+"cross_splash": {
+"engine": "CROSS s4",
+"hook": "L2529 xSplash",
+"scope": "act"
+},
+"crowd": {
+"engine": "WIRE s4",
+"hook": "r.wall_press L2546",
+"scope": "act"
+},
+"dmg": {
+"engine": "wCalc L2379 r.dmg",
+"hook": "r.shot dmgOf L2491",
+"scope": "act"
+},
+"exec": {
+"engine": "EXEC",
+"hook": "hit L2511 (hp <= 2 -> 0)",
+"scope": "act"
+},
+"far_dmg": {
+"engine": "SCOPE",
+"hook": "dmgOf L2492 (scope: distance >= longShotMin)",
+"scope": "act"
+},
+"head_pay": {
+"engine": "HEAD",
+"hook": "r.kill L2488 (+2 once a round)",
+"scope": "act"
+},
+"hose": {
+"engine": "BULLET HOSE, SMG s3",
+"hook": "tick loop reps L2523",
+"scope": "act"
+},
+"jam": {
+"engine": "JAMMER row jam x st, WIRED +1, SIGNAL +1",
+"hook": "jam branch L2524",
+"scope": "act"
+},
+"jam_dmg": {
+"engine": "JAMMER s4, STATIC talent",
+"hook": "L2524 static",
+"scope": "act"
+},
+"kill_pay": {
+"engine": "BOUNTY, SCRAPPER, SCAVENGER",
+"hook": "r.kill L2488 (bounty 3 / scrap scrapPay / scav 1, first match)",
+"scope": "act"
+},
+"knock": {
+"engine": "KNOCKBACK",
+"hook": "r.kill L2535 (lead unit back 2)",
+"scope": "act"
+},
+"near_dmg": {
+"engine": "BRAWLER (+1), CQB (+cqbDmg)",
+"hook": "dmgOf L2492-2493 (within 1 cell)",
+"scope": "act"
+},
+"nogo_ok": {
+"engine": "GHOST; PHANTOM front node",
+"hook": "spotFree (placement)",
+"scope": "op"
+},
+"opener_mul": {
+"engine": "OPENER (mdOpenMul)",
+"hook": "dmgOf L2503 / L2533 (first shot each round)",
+"scope": "act"
+},
+"pay": {
+"engine": "BOUNTYG (row pay), BOUNTYG s4",
+"hook": "r.kill L2488 credits",
+"scope": "act"
+},
+"pierce_behind": {
+"engine": "PIERCE talent",
+"hook": "L2534 (1 to the cell behind)",
+"scope": "act"
+},
+"pierce_line": {
+"engine": "MARKS s4",
+"hook": "L2532 pline",
+"scope": "act"
+},
+"pointman": {
+"engine": "POINTMAN",
+"hook": "dmgOf L2492 (+n on the lead)",
+"scope": "act"
+},
+"reach_bonus": {
+"engine": "opCalc rb (STEADY, LONG ARM, SPOTTER, UPLINK, BEACON, MAST, SHARED REACH)",
+"hook": "opCalc L2361 rb",
+"scope": "op"
+},
+"reflect": {
+"engine": "BARRIER s4",
+"hook": "r.wall_press L2547",
+"scope": "act"
+},
+"reson": {
+"engine": "RESON",
+"hook": "L2530 +1 per other unit (cap resonMax)",
+"scope": "act"
+},
+"rng": {
+"engine": "wCalc L2379 / L2381 r.rng",
+"hook": "inR L2459",
+"scope": "act"
+},
+"shape": {
+"engine": "row (LANEG, PULSE), diamond (MORTAR)",
+"hook": "inShape L1989 (n 1 = row, 2 = diamond)",
+"scope": "act"
+},
+"shots": {
+"engine": "wCalc L2379 r.shots",
+"hook": "r.shot (tick loop L2525)",
+"scope": "act"
+},
+"shred": {
+"engine": "LANCE s4, SHRED mod",
+"hook": "hit L2508 (armor strip, max)",
+"scope": "act"
+},
+"silent_mul": {
+"engine": "SILENT tag 2, PHANTOM 3, PISTOL s4 +1",
+"hook": "dmgOf L2502 (x on a unit not hurt)",
+"scope": "act"
+},
+"skeet_dmg": {
+"engine": "SKEET talent +2, ANTIAIR mod +2",
+"hook": "dmgOf L2492 (+n on Bike B and Drone D)",
+"scope": "act"
+},
+"slick": {
+"engine": "SLICK, SLOW mod, FLAMER s4 (max), SLICK s4 (add)",
+"hook": "L2530 / L2531 slow on hit",
+"scope": "act"
+},
+"slots": {
+"engine": "TWOGUN, HOLSTER",
+"hook": "slots L2232",
+"scope": "op"
+},
+"spikes": {
+"engine": "row spikes x st, KILL BOX 2, BARRIER s3 s3Spikes (max)",
+"hook": "r.wall_press L2545",
+"scope": "act"
+},
+"splash": {
+"engine": "GL, FLAMER, SLICK, MORTAR, FLAK, SPLASH mod, SHOTGUN s4",
+"hook": "splash branch L2529-2530",
+"scope": "act"
+},
+"splash_add": {
+"engine": "DEMO +1, SHRAPNEL, SPLASH mod +1",
+"hook": "L2527 / L2530 sAdd",
+"scope": "act"
+},
+"splash_ahead": {
+"engine": "MORTAR syn, s3 wide, FLAK s4",
+"hook": "L2529 ahead",
+"scope": "act"
+},
+"splash_behind": {
+"engine": "DEMOLITION, MORTAR syn, s3 wide, FLAK s4",
+"hook": "L2529 behind",
+"scope": "act"
+},
+"splash_mul": {
+"engine": "DEMOLITION x2",
+"hook": "L2530 sMul",
+"scope": "act"
+},
+"splash_radius": {
+"engine": "GL s4 cluster, MORTAR s4",
+"hook": "L2529 sR (8 cells around)",
+"scope": "act"
+},
+"star_add": {
+"engine": "STAR POWER (+1), MASTER (+masterStars while one weapon)",
+"hook": "wCalc L2372 st",
+"scope": "act"
+},
+"sup_order_last": {
+"engine": "GHOST picked last",
+"hook": "rangedPhase L2516 gh",
+"scope": "op"
+},
+"t1extra": {
+"engine": "OVERCLOCK, QUICK",
+"hook": "tick loop reps L2523",
+"scope": "act"
+},
+"tank_dmg": {
+"engine": "TANK talent +2, ANTIARM mod +2",
+"hook": "dmgOf L2492 (+n on Heavy H and Riot R)",
+"scope": "act"
+},
+"tinker": {
+"engine": "TINKER, OVERSEER",
+"hook": "tink L2465 (device bonuses)",
+"scope": "device"
+},
+"unpin": {
+"engine": "DRONES s4",
+"hook": "suppression skip L2524 / L2526",
+"scope": "act"
+},
+"vol_shots": {
+"engine": "VOLLEY: +volleyShots for self and adjacent AUTO acts",
+"hook": "wCalc L2379 vol",
+"scope": "act"
+},
+"vs_held_dmg": {
+"engine": "OPPORTUNIST, NAIL s4 pin",
+"hook": "dmgOf L2493 (opp: jammed / slowed / held; vsHeld: held at a wall)",
+"scope": "act"
+},
+"vs_hurt_dmg": {
+"engine": "COMBO, LINK focus",
+"hook": "dmgOf L2492 (combo) / L2501 (focus)",
+"scope": "act"
+},
+"vs_jam_dmg": {
+"engine": "OVERRIDE",
+"hook": "dmgOf L2492 (override)",
+"scope": "act"
+},
+"vs_jam_mul": {
+"engine": "COIL 2, COIL s4 3",
+"hook": "dmgOf L2503 (vsJam x vsJamX)",
+"scope": "act"
+},
+"wall": {
+"engine": "row wall x st, DEMO +3, KILL BOX x2, class BUILD",
+"hook": "walls setup L2470",
+"scope": "act"
+},
+"wall_hp": {
+"engine": "FORT +3 within 1",
+"hook": "walls setup L2474",
+"scope": "wall"
+},
+"wall_mend": {
+"engine": "BULWARK s4 (max), MENDER (max), DRONE (add)",
+"hook": "r.tick_end walls L2559",
+"scope": "act"
+},
+"wired_hits": {
+"engine": "WIRED (non-jam weapons), COIL s3, PULSE s4",
+"hook": "hit L2510 (jam on hit)",
+"scope": "act"
+}
+}
 hook_doc = {
 "area_hit": "E1 hit: an area hit that did damage (L1071)",
 "card_played": "any card resolved (A2.5)",
@@ -807,6 +1214,17 @@ hook_doc = {
 "pointer.lands_ours": "A3.8 a pointer lands on your segment (firePointers L1185)",
 "power_played": "a POWER card resolved (A2.5)",
 "proto.run": "E2 proto() before the type effect (L1092)",
+"r.aftermath": "campaign.aftermath (ENGINE_ORDER C4)",
+"r.hit": "hit L2505-2512",
+"r.kill": "kill L2485-2488",
+"r.move": "corp movement L2538-2556 (per unit step: walls, road devices, lure, gate, claymore)",
+"r.round_end": "L2562-2592 (fronts, credits, XP, devices overrun, contest, relocation, interest, shop)",
+"r.round_start": "resolveRound setup L2462-2479 (waves in, acts, walls, auras)",
+"r.shot": "the act loop L2523-2536 (per shot: target, dmgOf, hit)",
+"r.tick_end": "L2559 (mends)",
+"r.tick_start": "rangedPhase L2514-2520",
+"r.wall_break": "L2557-2558 (pressure, erosion, blasts)",
+"r.wall_press": "L2543-2547 (a unit held at a wall)",
 "take": "flip to you (flip L1043-1054)",
 "take_first_turn": "the first take this turn",
 "take_virus": "flip to you of a segment that had virus (flip L1053)",

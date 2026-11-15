@@ -8,5 +8,13 @@ weapon_group = "HEAVY"
 trait_id = "POINTMAN"
 text = "A HEAVY kill knocks the new lead unit back 2 nodes."
 short_text = "a HEAVY kill knocks the lead back 2"
+ops = {
+"base": [{
+"field": "knock",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_knockback"
 proto_id = "KNOCKBACK"

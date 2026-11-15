@@ -8368,6 +8368,7 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **Campaign B port (2026-11-15): stale raid texts (S1x).** The page's raid texts disagree with its own levers / rows: SCOPE talent says +2 damage at 4 or more nodes but longShotDmg = 3, longShotMin = 3; MARKS says reach 4 but the row reach is 2; COIL says reach 3 but the row reach is 2 (WPN.COIL tx L1823); TINKER says within 2 cells but tinkReach = 1 (TRAITS.TINKER L1935; OVERSEER says 1). The ops carry the levers / rows; each is a known WARN in ops_merge (text_known_stale). Fix the page texts or the levers?
 - **Campaign B port (2026-11-15): fight screen direction.** Pick one of art-pass's five Takeover layouts (A Icebreaker Rig,
   B Shell, C Token Ring, D Versus, E Platter Deck; art recommends A), and say whether the netrunning word map (program,
   RAM, STACK / SPENT / PURGED, EXECUTE, ROLLBACK, SCHEDULE) replaces any approved NAME_MAP words in player text.

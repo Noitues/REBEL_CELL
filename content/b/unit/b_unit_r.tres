@@ -18,5 +18,12 @@ wreck = false
 rng = ""
 text = "Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2."
 tell = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_unit_armor"
+}]
+}
 id = &"b_unit_r"
 proto_id = "R"

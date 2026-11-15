@@ -7,7 +7,13 @@ script = ExtResource("1_b")
 display_name = "SCAVENGER"
 text = "+1 credit for each kill it lands."
 signature_for = PackedStringArray("FIXER")
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "kill_pay",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_scavenger"
 proto_id = "SCAVENGER"

@@ -7,7 +7,30 @@ script = ExtResource("1_b")
 display_name = "SHRAPNEL"
 text = "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION."
 class_id = "SAPPER"
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "splash_add",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "add",
+"n": {
+"lv": "shrapnelAdd"
+},
+"op": "r_act"
+}, {
+"field": "blast",
+"if": {
+"c": "r_has",
+"field": "blast"
+},
+"mode": "add",
+"n": {
+"lv": "shrapnelAdd"
+},
+"op": "r_act"
+}]
+}
 id = &"b_talent_shrapnel"
 proto_id = "SHRAPNEL"

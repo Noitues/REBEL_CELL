@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "✚"
 text = "keeps blocks standing (repair drone, mender)"
+ops = {
+"base": []
+}
 id = &"b_role_mend"
 proto_id = "MEND"

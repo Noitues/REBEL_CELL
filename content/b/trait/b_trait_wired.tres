@@ -7,7 +7,22 @@ script = ExtResource("1_b")
 display_name = "WIRED"
 text = "Jams +1; every unit its other weapons hit is jammed too."
 signature_for = PackedStringArray("HACKER")
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "jam",
+"if": {
+"c": "r_has",
+"field": "jam"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "wired_hits",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_wired"
 proto_id = "WIRED"

@@ -18,5 +18,14 @@ wreck = true
 rng = ""
 text = "Smashes ONE device within 1 cell each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2."
 tell = "Wreckers destroy your devices first (a device in their reach is smashed before they move)."
+ops = {
+"base": [{
+"n": {
+"lv": "wreckDmg"
+},
+"op": "rule_mod",
+"rule": "r_unit_wreck"
+}]
+}
 id = &"b_unit_w"
 proto_id = "W"

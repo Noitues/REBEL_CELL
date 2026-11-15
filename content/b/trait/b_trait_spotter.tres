@@ -7,7 +7,15 @@ script = ExtResource("1_b")
 display_name = "SPOTTER"
 text = "Operators on the spots next to it get +1 reach."
 signature_for = PackedStringArray("HACKER")
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "reach_bonus",
+"mode": "add",
+"n": 1,
+"op": "r_aura",
+"radius": 1,
+"to": "ops_other"
+}]
+}
 id = &"b_trait_spotter"
 proto_id = "SPOTTER"

@@ -15,8 +15,14 @@ ops = {
 },
 "op": "start_mod",
 "per": "holder"
+}, {
+"field": "vs_hurt_dmg",
+"mode": "add",
+"n": {
+"lv": "comboRaidDmg"
+},
+"op": "r_act"
 }]
 }
-ops_held = ""
 id = &"b_talent_combo"
 proto_id = "COMBO"

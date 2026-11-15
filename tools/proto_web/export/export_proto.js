@@ -202,7 +202,7 @@ function exportCampaign(){
 /* ------------------------------------------------------------------ 5. raid content */
 /* like ser(), but a zero-argument function that returns a string becomes {text, $fn} */
 function serT(v,p){
-  if(typeof v==="function"){CODE[p]=v.toString();const t=tryTx(v);return t!=null?{"$fn":"$fn:"+p,text:t}:"$fn:"+p}
+  if(typeof v==="function"){CODE[p]=v.toString();const t=tryTx(v,need("AM").LVDEF);return t!=null?{"$fn":"$fn:"+p,text:t}:"$fn:"+p}
   if(v===null||typeof v!=="object")return v;
   if(Array.isArray(v))return v.map((x,i)=>serT(x,p+"["+i+"]"));
   const o={};for(const k of Object.keys(v).sort())o[k]=serT(v[k],p+"."+k);return o}
@@ -236,7 +236,7 @@ function exportRaid(){
   write("raid_levels.json",{note:"Raid length and strength by Heat. Unit health scales by heatPctOf(heat) (raidHp25..100); waves = AM.FIGHTS letters (T B H R D S W M F E = unit ids).",
     levers:Object.fromEntries(Object.keys(CL0).filter(k=>/^(raidRounds|raidHp|heat75Pct|purgePct|heat50Hp|raidCounter|raidJam|raidTar|raidWall|raidTakeBack|raidKeep|raidCredits|doctrineFrom|heatRaidPct)/.test(k)).sort().map(k=>[k,CL0[k]])),
     raid_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(ROUNDS|TICKS|stepTicks|ENTRY|GAP|FRONTDEAD|WALLSUM|CORE|START|INCOME|HP[A-Z]|ARMORY|SHOP|REROLL)/.test(k)).map(k=>[k,AL[k]])),heat_hp_pct_samples:hpTable,fights:ser(AM.FIGHTS,"AM.FIGHTS"),raid_heats:ev("AM.RREF_HEATS")},Object.keys(AM.FIGHTS).length);
-  const ch=AM.CHAINS.map(c=>{if(typeof c.tx==="function")CODE["AM.CHAINS."+c.id+".tx"]=c.tx.toString();return{id:c.id,need:c.need,text:tryTx(c.tx),fn:"$fn:AM.CHAINS."+c.id+".tx",extra:Object.fromEntries(Object.keys(c).filter(k=>!["id","need","tx"].includes(k)).map(k=>[k,ser(c[k],"AM.CHAINS."+c.id+"."+k)]))}});
+  const ch=AM.CHAINS.map(c=>{if(typeof c.tx==="function")CODE["AM.CHAINS."+c.id+".tx"]=c.tx.toString();return{id:c.id,need:c.need,text:tryTx(c.tx,AL),fn:"$fn:AM.CHAINS."+c.id+".tx",extra:Object.fromEntries(Object.keys(c).filter(k=>!["id","need","tx"].includes(k)).map(k=>[k,ser(c[k],"AM.CHAINS."+c.id+"."+k)]))}});
   write("chains.json",{note:"A chain is ready when the crew holds a role from each 'need' group (crewRoles / chainsReady). The effect is hand-written in resolveRound.",chains:ch.sort((a,b)=>a.id.localeCompare(b.id))},ch.length);
   write("roles.json",{note:"ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",roles:ser(AM.ROLES,"AM.ROLES"),role_order:AM.ROLEK,role_tab:ser(AM.ROLE_TAB,"AM.ROLE_TAB"),class_roles:ser(AM.CLASS_ROLES,"AM.CLASS_ROLES")},Object.keys(AM.ROLE_TAB).length);
   write("rbuilds.json",{note:"Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",rbuilds:ser(AM.RBUILDS,"AM.RBUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),rb19:ser(hook("RB19"),"RB19")},AM.RBUILDS.length);

@@ -30,9 +30,35 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "bigflak"
 star4_rider_text = "★4 AIRBURST: the splash also hits the cells before and behind the target."
-star4_rider_fn = "$fn:AM.WPN.FLAK.s4.tx"
+ops = {
+"base": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "splash_behind",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_ahead",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_weapon_flak"
 proto_id = "FLAK"

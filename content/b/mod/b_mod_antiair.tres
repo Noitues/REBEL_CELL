@@ -8,6 +8,13 @@ display_name = "Flak Rounds"
 cost = 2
 rar = 1
 text = "+2 damage on Bikes and Drones. Partners: WIDE, BANK (cheap shots), a swarm answer."
-text_fn = "$fn:AM.MODS.ANTIAIR.tx"
+ops = {
+"base": [{
+"field": "skeet_dmg",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_mod_antiair"
 proto_id = "ANTIAIR"

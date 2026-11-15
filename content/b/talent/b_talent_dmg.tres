@@ -7,7 +7,13 @@ script = ExtResource("1_b")
 display_name = "HOLLOW POINTS"
 text = "+1 damage per hit."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "dmg",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_talent_dmg"
 proto_id = "DMG"

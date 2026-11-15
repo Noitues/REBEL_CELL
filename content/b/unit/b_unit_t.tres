@@ -18,5 +18,8 @@ wreck = false
 rng = ""
 text = "Walks 1 cell a tick. Smashes a barricade for 1."
 tell = ""
+ops = {
+"base": []
+}
 id = &"b_unit_t"
 proto_id = "T"

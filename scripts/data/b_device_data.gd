@@ -1,8 +1,7 @@
 class_name BDeviceData
 extends BContentData
 ## A raid device (devices.json `devices`). `cost_lever` and `hp_lever` are the NAMES of raid levers
-## (BRaidConfigData.PROTO_IDS values), not numbers. Behavior is hand-written in the prototype (opaque until
-## the raid operations slice). `text` / `text_fn` as in BModData.
+## (BRaidConfigData.PROTO_IDS values), not numbers. Behavior is its `ops` (the raid operations slice).
 
 @export var display_name: String = ""
 @export var abbr: String = ""
@@ -13,9 +12,11 @@ extends BContentData
 @export var job: String = ""
 @export var rar: int = 1
 @export_multiline var text: String = ""
-@export var text_fn: String = ""
 @export var roles: PackedStringArray = PackedStringArray()
 @export var signature_for_classes: PackedStringArray = PackedStringArray()
+
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -30,8 +31,9 @@ func validate() -> PackedStringArray:
 		errors.append("Device %s: cost or hp lever missing." % id)
 	if not color.begins_with("#"):
 		errors.append("Device %s: color '%s' is not #rrggbb." % [id, color])
-	if text == "" and text_fn == "":
+	if text == "":
 		errors.append("Device %s: no text." % id)
 	if rar < 1 or rar > 3:
 		errors.append("Device %s: rarity tier out of range." % id)
+	errors.append_array(BOpData.check_row("Device %s" % id, ops, ["base"]))
 	return errors

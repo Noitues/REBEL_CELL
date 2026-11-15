@@ -8,5 +8,22 @@ weapon_group = "SILENT"
 trait_id = "GHOST"
 text = "SILENT ×2 becomes ×3, and it may set up right on the front node."
 short_text = "SILENT x3, may stand on the front"
+ops = {
+"base": [{
+"field": "silent_mul",
+"if": {
+"c": "r_has",
+"field": "silent_mul"
+},
+"mode": "set",
+"n": 3,
+"op": "r_act"
+}, {
+"field": "nogo_ok",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_phantom"
 proto_id = "PHANTOM"

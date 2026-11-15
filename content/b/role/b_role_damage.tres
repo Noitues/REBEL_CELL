@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "•"
 text = "plain damage: no role of its own"
+ops = {
+"base": []
+}
 id = &"b_role_damage"
 proto_id = "DAMAGE"

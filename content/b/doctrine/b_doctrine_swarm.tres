@@ -8,5 +8,20 @@ display_name = "Swarm"
 text = "Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE."
 counter_text = "AUTO (SMG, Drone Swarm) and EXPLOSIVE splash (Grenade Launcher, Flamer)"
 punish = "TALL, KILLZONE"
+ops = {
+"base": [{
+"at": 1,
+"every": 2,
+"from": "T",
+"op": "r_wave",
+"to": "D"
+}, {
+"at": 0,
+"every": 1,
+"from": "H",
+"op": "r_wave",
+"to": "BDD"
+}]
+}
 id = &"b_doctrine_swarm"
 proto_id = "SWARM"

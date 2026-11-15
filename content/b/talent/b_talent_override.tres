@@ -7,7 +7,15 @@ script = ExtResource("1_b")
 display_name = "OVERRIDE"
 text = "+1 damage to a JAMMED unit, every hit."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "vs_jam_dmg",
+"mode": "add",
+"n": {
+"lv": "overrideDmg"
+},
+"op": "r_act"
+}]
+}
 id = &"b_talent_override"
 proto_id = "OVERRIDE"

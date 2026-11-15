@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "▣"
 text = "stops the front (barricades, walls, bulwark)"
+ops = {
+"base": []
+}
 id = &"b_role_block"
 proto_id = "BLOCK"

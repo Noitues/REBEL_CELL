@@ -7,7 +7,16 @@ script = ExtResource("1_b")
 display_name = "Sticky Rounds"
 cost = 2
 rar = 1
-text = ""
-text_fn = "$fn:AM.MODS.SLOW.tx"
+text = "Every unit it hits skips its next 1 move. Partners: SHOCK, MINE, a TAR pile-up; KILLZONE."
+ops = {
+"base": [{
+"field": "slick",
+"mode": "max",
+"n": {
+"lv": "mdSlow"
+},
+"op": "r_act"
+}]
+}
 id = &"b_mod_slow"
 proto_id = "SLOW"

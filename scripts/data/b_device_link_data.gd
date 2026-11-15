@@ -7,6 +7,9 @@ extends BContentData
 @export var effect_key: String = ""
 @export_multiline var text: String = ""
 
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
+
 
 func kind_name() -> String:
 	return "device_link"
@@ -18,4 +21,5 @@ func validate() -> PackedStringArray:
 		errors.append("Link effect %s: name, key or text missing." % id)
 	if proto_id.split("+").size() != 2:
 		errors.append("Link effect %s: proto id is not CLASS+CLASS." % id)
+	errors.append_array(BOpData.check_row("Link effect %s" % id, ops, ["base"]))
 	return errors

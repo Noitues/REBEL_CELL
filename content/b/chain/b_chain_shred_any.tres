@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["SHRED"], ["SNIPE", "BOMBARD", "SLOW", "BLOCK", "DAMAGE"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.SHRED + ANY.tx"
+text = "A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chExposePct"
+},
+"op": "rule_mod",
+"rule": "r_ch_shred_any"
+}]
+}
 id = &"b_chain_shred_any"
 proto_id = "SHRED + ANY"

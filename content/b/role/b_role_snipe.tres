@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "◎"
 text = "high single-target damage; full value on a pinned front unit"
+ops = {
+"base": []
+}
 id = &"b_role_snipe"
 proto_id = "SNIPE"

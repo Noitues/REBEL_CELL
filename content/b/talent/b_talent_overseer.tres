@@ -7,7 +7,17 @@ script = ExtResource("1_b")
 display_name = "OVERSEER"
 text = "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE."
 class_id = "FIXER"
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "tinker",
+"mode": "set",
+"n": 1,
+"op": "r_aura",
+"radius": {
+"lv": "tinkReach"
+},
+"to": "devices"
+}]
+}
 id = &"b_talent_overseer"
 proto_id = "OVERSEER"

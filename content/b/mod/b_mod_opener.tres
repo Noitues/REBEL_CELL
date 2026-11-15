@@ -7,7 +7,16 @@ script = ExtResource("1_b")
 display_name = "Hair Trigger"
 cost = 4
 rar = 3
-text = ""
-text_fn = "$fn:AM.MODS.OPENER.tx"
+text = "Its first shot each round deals ×2. Partners: TALL, NEST (one big opening shot), COOL HAND."
+ops = {
+"base": [{
+"field": "opener_mul",
+"mode": "set",
+"n": {
+"lv": "mdOpenMul"
+},
+"op": "r_act"
+}]
+}
 id = &"b_mod_opener"
 proto_id = "OPENER"

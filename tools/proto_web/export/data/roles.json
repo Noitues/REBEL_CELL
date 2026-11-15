@@ -3,43 +3,73 @@
  "roles": {
   "BLOCK": {
    "ic": "▣",
-   "tx": "stops the front (barricades, walls, bulwark)"
+   "tx": "stops the front (barricades, walls, bulwark)",
+   "ops": {
+    "base": []
+   }
   },
   "BOMBARD": {
    "ic": "✹",
-   "tx": "area damage: weak per target, strong on a bunched or held group"
+   "tx": "area damage: weak per target, strong on a bunched or held group",
+   "ops": {
+    "base": []
+   }
   },
   "DAMAGE": {
    "ic": "•",
-   "tx": "plain damage: no role of its own"
+   "tx": "plain damage: no role of its own",
+   "ops": {
+    "base": []
+   }
   },
   "ECON": {
    "ic": "¤",
-   "tx": "pays for kills and savings"
+   "tx": "pays for kills and savings",
+   "ops": {
+    "base": []
+   }
   },
   "MEND": {
    "ic": "✚",
-   "tx": "keeps blocks standing (repair drone, mender)"
+   "tx": "keeps blocks standing (repair drone, mender)",
+   "ops": {
+    "base": []
+   }
   },
   "REDIRECT": {
    "ic": "⤳",
-   "tx": "changes where units walk (gate, lure)"
+   "tx": "changes where units walk (gate, lure)",
+   "ops": {
+    "base": []
+   }
   },
   "SHRED": {
    "ic": "✂",
-   "tx": "exposes targets: every other source then deals more"
+   "tx": "exposes targets: every other source then deals more",
+   "ops": {
+    "base": []
+   }
   },
   "SLOW": {
    "ic": "⏱",
-   "tx": "holds units in the kill zone (tar, jams, stun, sticky rounds, lure)"
+   "tx": "holds units in the kill zone (tar, jams, stun, sticky rounds, lure)",
+   "ops": {
+    "base": []
+   }
   },
   "SNIPE": {
    "ic": "◎",
-   "tx": "high single-target damage; full value on a pinned front unit"
+   "tx": "high single-target damage; full value on a pinned front unit",
+   "ops": {
+    "base": []
+   }
   },
   "SUPPORT": {
    "ic": "✦",
-   "tx": "buffs neighbors and reach (relay, spotter, beacon, decoy)"
+   "tx": "buffs neighbors and reach (relay, spotter, beacon, decoy)",
+   "ops": {
+    "base": []
+   }
   }
  },
  "role_order": [

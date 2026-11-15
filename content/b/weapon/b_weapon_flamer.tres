@@ -30,9 +30,24 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "napalm"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.FLAMER.s4.tx"
+star4_rider_text = "★4 NAPALM: every unit its bursts hit skips its next 1 move (partners: DEMOLITION, RESONANCE, a TAR pile-up)."
+ops = {
+"base": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "slick",
+"mode": "max",
+"n": {
+"lv": "s4Slow"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_flamer"
 proto_id = "FLAMER"

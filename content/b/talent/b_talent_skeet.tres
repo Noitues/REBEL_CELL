@@ -7,7 +7,13 @@ script = ExtResource("1_b")
 display_name = "SKEET"
 text = "+2 damage on Bikes and Drones."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "skeet_dmg",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_talent_skeet"
 proto_id = "SKEET"

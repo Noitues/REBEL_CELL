@@ -7,7 +7,15 @@ script = ExtResource("1_b")
 display_name = "FORTIFIER"
 text = "Barricades on nodes within 1 of its spot +3 hp."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "wall_hp",
+"mode": "add",
+"n": 3,
+"op": "r_aura",
+"radius": 1,
+"to": "walls"
+}]
+}
 id = &"b_talent_fort"
 proto_id = "FORT"

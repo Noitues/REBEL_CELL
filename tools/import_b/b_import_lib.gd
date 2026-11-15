@@ -3,8 +3,8 @@ extends RefCounted
 ## builds, in memory, every Campaign B resource and the four generated config classes; writes
 ## them as .tres / .gd text with fixed bytes (same input = same output) and compares them back.
 ## Fails loudly: an unknown field, an unknown operation, an unknown id or a table that disagrees with the
-## levers is an error, never a skip. The raid kit (slice S1r, hold lifted) is imported like the rest; raid
-## behaviors that are "$fn" references stay opaque strings until the raid operations slice.
+## levers is an error, never a skip. The raid kit (slices S1r, S1x) is imported like the rest; raid behaviors are
+## operations (`ops`) validated against the vocabulary.
 ## Used by import_b.gd (the tool), check_import.gd and the tuning test. No class_name: preload it.
 
 const BContent := preload("res://scripts/data/b_content_data.gd")
@@ -20,9 +20,14 @@ const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "sc
 const OPS_SLOTS: Dictionary = {
 	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
 	"protocol": ["proto", "fire", "passive"], "plan_step": ["base"], "talent": ["base"], "trait": ["base"],
+	"weapon": ["base", "star3", "star4"], "mod": ["base"], "device": ["base"], "device_link": ["base"], "unit": ["base"],
+	"doctrine": ["base"], "chain": ["base"], "role": ["base"], "trait_synergy": ["base"],
 }
-## Kinds whose every row must carry ops (a talent / trait row may instead be held with the raid kit: ops_held).
-const OPS_REQUIRED: Array[String] = ["card", "status", "unique", "implant", "junk", "protocol", "plan_step"]
+## Slots of an emplacement kind's ops (BRaidRulesData.emplacement_ops): the claimed-site asset and the defense slot.
+const EMPLACEMENT_SLOTS: Array = ["asset", "slot"]
+## Kinds whose every row must carry ops (an empty slot list is fine; a row without an `ops` table is not).
+const OPS_REQUIRED: Array[String] = ["card", "status", "unique", "implant", "junk", "protocol", "plan_step", "talent", "trait",
+	"weapon", "mod", "device", "device_link", "unit", "doctrine", "chain", "role", "trait_synergy"]
 ## Levers whose value is a float (everything else numeric is an int: the prototype computes percents and
 ## multipliers in integers). Decided per lever from default and usage; a value that does not fit fails.
 const FLOAT_LEVERS: Array[String] = ["broodHp", "botSlotCostW", "botSlotTie"]
@@ -75,7 +80,7 @@ const KIND_SPECS: Array = [
 	{"kind": "doctrine", "file": "doctrines", "path": "doctrines", "script": "b_doctrine_data", "klass": "BDoctrineData",
 		"rename": {"n": "display_name", "tx": "text", "ctr": "counter_text", "pun": "punish"}},
 	{"kind": "raid_level", "file": "raid_levels", "path": "fights", "dict_rows": true, "script": "b_raid_level_data", "klass": "BRaidLevelData", "rename": {"nm": "display_name"}},
-	{"kind": "chain", "file": "chains", "path": "chains", "script": "b_chain_data", "klass": "BChainData", "rename": {"fn": "fn_ref"}},
+	{"kind": "chain", "file": "chains", "path": "chains", "script": "b_chain_data", "klass": "BChainData", "rename": {}},
 	{"kind": "role", "file": "roles", "path": "roles", "dict_rows": true, "script": "b_role_data", "klass": "BRoleData", "rename": {"ic": "icon", "tx": "text"}},
 	{"kind": "rbuild", "file": "rbuilds", "path": "rbuilds", "script": "b_rbuild_data", "klass": "BRBuildData",
 		"rename": {"cls": "class_id", "nm": "display_name", "wpn": "weapons", "mod": "mods", "dev": "devices", "tal": "talents", "tr": "traits",
@@ -96,7 +101,7 @@ const SINGLETONS: Array = [
 ]
 ## Top-level keys of ops_vocabulary.json; each becomes a field of BOpVocabularyData.
 const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_params", "conditions", "count_params", "counts", "flags",
-	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "rules", "sel_params", "selectors"]
+	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "raid_fields", "rules", "sel_params", "selectors"]
 ## Top-level keys of each imported export file (anything else fails; `note` is prose, not imported).
 const FILE_KEYS: Dictionary = {
 	"cards": ["note", "classes", "neutral", "pool", "up2_riders", "cards"],
@@ -121,7 +126,7 @@ const FILE_KEYS: Dictionary = {
 	"weapons": ["note", "reach_shape_levers", "weapon_levers", "weapons"],
 	"mods": ["note", "mods"],
 	"devices": ["note", "link_effects", "devices"],
-	"emplacements": ["note", "kinds", "asset_text", "slot_kinds", "slot_text", "slot_levers", "turret_sites", "levers"],
+	"emplacements": ["note", "kinds", "asset_text", "slot_kinds", "slot_text", "slot_levers", "turret_sites", "levers", "ops"],
 	"units": ["note", "units"],
 	"doctrines": ["note", "order", "doctrines", "punish", "doctrine_synergy"],
 	"raid_levels": ["note", "levers", "raid_levers", "heat_hp_pct_samples", "fights", "raid_heats"],
@@ -713,16 +718,19 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 				var rsplit: Array = _split_tx(rider["tx"], "%s.%s.tx" % [where, rk])
 				row[rk + "_id"] = rider["id"]
 				row[rk + "_text"] = rsplit[0]
-				row[rk + "_fn"] = rsplit[1]
 		"mod", "device":
 			var msplit: Array = _split_tx(row.get("tx"), where + ".tx")
 			row.erase("tx")
 			row["text"] = msplit[0]
-			row["text_fn"] = msplit[1]
 			if kind == "device":
 				for lk in ["cost", "hp"]:
 					if not _lever_values.has(String(row.get(lk, ""))):
 						_err("%s: %s lever '%s' is not in levers.json" % [where, lk, row.get(lk)])
+		"chain":
+			# the page function is replaced by the row's ops; a row's text is the page's rendering of it
+			var csplit: Array = _split_tx(row.get("text"), where + ".text")
+			row["text"] = csplit[0]
+			row.erase("fn")
 		"unit":
 			if row.get("hp") != row.get("hp_lever"):
 				_err("%s: hp '%s' differs from hp_lever '%s'" % [where, row.get("hp"), row.get("hp_lever")])
@@ -747,8 +755,9 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 	return row
 
 
-## A raid text field in its export forms: a plain string, a "$fn:" reference string, or {"$fn": ref, "text": plain}.
-## Returns [plain text, fn ref] ("" for a part the row does not have).
+## A raid text field in its export forms: a plain string or {"$fn": ref, "text": plain} (the page's rendering of a
+## text built by code; the reference itself is not imported). Returns [plain text, fn ref]; a text with no plain
+## part is an error for the caller to report ("" text).
 func _split_tx(v: Variant, where: String) -> Array:
 	if v is String:
 		if (v as String).begins_with("$fn:"):
@@ -872,6 +881,7 @@ func _build_singletons() -> void:
 		"slot_levers": emp["slot_levers"],
 		"emplacement_levers": emp["levers"],
 		"turret_sites": emp["turret_sites"],
+		"emplacement_ops": emp["ops"],
 		"site_slot_levers": export["site_slots"]["levers"],
 		"raid_level_levers": rl["levers"],
 		"raid_round_levers": rl["raid_levers"],
@@ -1109,10 +1119,6 @@ func _check_ops() -> void:
 				_err("%s: no ops" % where)
 			for e in BOpData.validate_slots(ops, OPS_SLOTS[kind], vocab, ctx, where):
 				_err(e)
-			if kind in ["talent", "trait"] and ops.is_empty() and String(props["ops_held"]) == "":
-				_err("%s: neither ops nor held with the raid kit" % where)
-			if kind in ["talent", "trait"] and not ops.is_empty() and String(props["ops_held"]) != "":
-				_err("%s: both ops and ops_held" % where)
 			if kind == "card":
 				for conds in props["ops_ok"]:
 					for e in BOpData.validate_cond(conds, vocab, ctx, where + ".ops_ok"):
@@ -1121,6 +1127,18 @@ func _check_ops() -> void:
 					for e in BOpData.validate_amount(amt, vocab, ctx, where + ".ops_tgt_hp_max"):
 						_err(e)
 			_count_ops(ops, used)
+	var emp_ops: Dictionary = kinds["raid_rules"][0]["props"]["emplacement_ops"]
+	var emp_kinds: Array = export["emplacements"]["kinds"]
+	for ek in emp_kinds:
+		if not emp_ops.has(ek):
+			_err("emplacement kind '%s': no ops" % ek)
+	for ek in emp_ops.keys():
+		if not emp_kinds.has(ek):
+			_err("emplacement ops: unknown kind '%s'" % ek)
+			continue
+		for e in BOpData.validate_slots(emp_ops[ek], EMPLACEMENT_SLOTS, vocab, ctx, "emplacement '%s'" % ek):
+			_err(e)
+		_count_ops(emp_ops[ek], used)
 	for entry in kinds.get("build", []):
 		var rider: Dictionary = entry["props"]["implant_up_ops"]
 		var bwhere: String = "build '%s' implant rider" % entry["props"]["proto_id"]

@@ -30,9 +30,32 @@ slick = 0
 spikes = 0
 star3_rider_id = "spikes"
 star3_rider_text = "its barricade deals 4 to every unit smashing it, each tick"
-star3_rider_fn = ""
 star4_rider_id = "reflect"
 star4_rider_text = "★4 REFLECT: every smash on its wall is dealt back to the smashing unit (a Heavy takes 3, a Riot 2)."
-star4_rider_fn = "$fn:AM.WPN.BARRIER.s4.tx"
+ops = {
+"base": [],
+"star3": [{
+"field": "spikes",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "max",
+"n": {
+"lv": "s3Spikes"
+},
+"op": "r_act"
+}],
+"star4": [{
+"field": "reflect",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_weapon_barrier"
 proto_id = "BARRIER"

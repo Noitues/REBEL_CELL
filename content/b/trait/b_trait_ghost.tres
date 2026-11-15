@@ -7,7 +7,18 @@ script = ExtResource("1_b")
 display_name = "GHOST"
 text = "May set up inside the no-go zone."
 signature_for = PackedStringArray("SAPPER")
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "nogo_ok",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "sup_order_last",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_ghost"
 proto_id = "GHOST"

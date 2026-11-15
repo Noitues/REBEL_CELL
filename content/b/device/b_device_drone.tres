@@ -11,9 +11,22 @@ cost_lever = "dcDrone"
 hp_lever = "devHp"
 job = "mends barricades"
 rar = 2
-text = ""
-text_fn = "$fn:AM.DEV.DRONE.tx"
+text = "Stands BESIDE the road. Every barricade within 2 cells of it (a Barricade device or a BUILD weapon's wall, on any path) mends 1 hp a tick, up to the hp it had at the start of the round. Partners: FORTRESS (Barrier Kit, Bulwark Plate), a MENDER. Wreckers smash it."
 roles = PackedStringArray("MEND")
 signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"field": "wall_mend",
+"mode": "add",
+"n": {
+"lv": "droneMend"
+},
+"op": "r_aura",
+"radius": {
+"lv": "droneReach"
+},
+"to": "walls"
+}]
+}
 id = &"b_device_drone"
 proto_id = "DRONE"

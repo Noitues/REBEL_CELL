@@ -8,5 +8,13 @@ weapon_group = "AUTO"
 trait_id = "TWOGUN"
 text = "Each AUTO weapon it holds fires twice as many shots."
 short_text = "AUTO weapons fire twice the shots"
+ops = {
+"base": [{
+"field": "akimbo",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_akimbo"
 proto_id = "AKIMBO"

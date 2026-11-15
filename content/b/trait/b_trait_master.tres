@@ -7,7 +7,18 @@ script = ExtResource("1_b")
 display_name = "MASTER"
 text = "A weapon it holds ALONE counts one star higher (a second weapon takes that away)."
 signature_for = PackedStringArray("GUNNER")
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "star_add",
+"if": {
+"c": "r_solo_weapon"
+},
+"mode": "add",
+"n": {
+"lv": "masterStars"
+},
+"op": "r_act"
+}]
+}
 id = &"b_trait_master"
 proto_id = "MASTER"

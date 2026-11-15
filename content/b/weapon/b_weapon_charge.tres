@@ -30,9 +30,21 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "megacharge"
 star4_rider_text = "★4 MEGACHARGE: its blast reaches 2 cells instead of 1 (all paths)."
-star4_rider_fn = "$fn:AM.WPN.CHARGE.s4.tx"
+ops = {
+"base": [],
+"star3": [],
+"star4": [{
+"field": "blast_radius",
+"if": {
+"c": "r_has",
+"field": "blast"
+},
+"mode": "max",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_weapon_charge"
 proto_id = "CHARGE"

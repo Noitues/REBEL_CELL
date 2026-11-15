@@ -8,8 +8,6 @@ extends BContentData
 @export var signature_for: PackedStringArray = PackedStringArray()
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
-## "raid" = the effect is a raid rule, held with the raid kit (RAID HOLD); ops is then empty.
-@export var ops_held: String = ""
 
 
 func kind_name() -> String:

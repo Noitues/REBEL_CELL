@@ -18,5 +18,13 @@ wreck = false
 rng = "mortar"
 text = "Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1."
 tell = "Mortars shell the operator nearest to them AND every operator linked to it: clumping is punished, spread out."
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_ranged",
+"tag": "mortar"
+}]
+}
 id = &"b_unit_m"
 proto_id = "M"

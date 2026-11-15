@@ -1,0 +1,200 @@
+{
+ "note": "Weapon mod ops (slice S1x).",
+ "mods": {
+  "REACH": {
+   "engine": [
+    "wCalc xr L2373 (REACH mod +1 reach)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": 1
+    }
+   ]
+  },
+  "SLOW": {
+   "engine": [
+    "wCalc mod SLOW L2419 slick max mdSlow"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "slick",
+     "mode": "max",
+     "n": {
+      "lv": "mdSlow"
+     }
+    }
+   ],
+   "text_levers": [
+    "mdSlow"
+   ]
+  },
+  "ANTIAIR": {
+   "engine": [
+    "wCalc mod ANTIAIR L2420 skeet; dmgOf L2492 (+2 on B, D)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "skeet_dmg",
+     "mode": "add",
+     "n": 2
+    }
+   ]
+  },
+  "ANTIARM": {
+   "engine": [
+    "wCalc mod ANTIARM L2421 tank; dmgOf L2492 (+2 on H, R)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "tank_dmg",
+     "mode": "add",
+     "n": 2
+    }
+   ]
+  },
+  "SHRED": {
+   "engine": [
+    "wCalc mod SHRED L2422 shred max mdShred; hit L2508"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "shred",
+     "mode": "max",
+     "n": {
+      "lv": "mdShred"
+     }
+    }
+   ],
+   "text_levers": [
+    "mdShred"
+   ]
+  },
+  "CHOKE": {
+   "engine": [
+    "wCalc mod CHOKE L2423 (+mdChoke within 1 of a crossing, nearX L2338)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": {
+      "lv": "mdChoke"
+     },
+     "if": {
+      "c": "r_near_x"
+     }
+    }
+   ],
+   "text_levers": [
+    "mdChoke"
+   ]
+  },
+  "SPLASH": {
+   "engine": [
+    "wCalc mod SPLASH L2424 (splash, +1 splash damage when already a splash)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "splash_add",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ]
+  },
+  "OPENER": {
+   "engine": [
+    "wCalc mod OPENER L2425; dmgOf L2503 / L2533 (first shot x mdOpenMul)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "opener_mul",
+     "mode": "set",
+     "n": {
+      "lv": "mdOpenMul"
+     }
+    }
+   ],
+   "text_levers": [
+    "mdOpenMul"
+   ]
+  },
+  "SOLO": {
+   "engine": [
+    "wCalc mod SOLO L2427 (+mdSolo while alone, aloneOp L2337)"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": {
+      "lv": "mdSolo"
+     },
+     "if": {
+      "c": "r_alone"
+     }
+    }
+   ],
+   "text_levers": [
+    "lonerR",
+    "mdSolo"
+   ]
+  },
+  "BELT": {
+   "engine": [
+    "wCalc mod BELT L2426 shots + mdBelt"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "shots",
+     "mode": "add",
+     "n": {
+      "lv": "mdBelt"
+     }
+    }
+   ],
+   "text_levers": [
+    "mdBelt"
+   ]
+  },
+  "HOT": {
+   "engine": [
+    "wCalc mod HOT L2428 dmg + mdHot"
+   ],
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": {
+      "lv": "mdHot"
+     }
+    }
+   ],
+   "text_levers": [
+    "mdHot"
+   ]
+  }
+ }
+}

@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["SUPPORT"], ["SNIPE", "BOMBARD"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.SUPPORT + REACH.tx"
+text = "A SNIPE or BOMBARD weapon whose reach (from a Spotter, Uplink, Beacon or Relay Mast) covers 2 paths it could not cover without it deals +1 a hit."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chSupDmg"
+},
+"op": "rule_mod",
+"rule": "r_ch_support_reach"
+}]
+}
 id = &"b_chain_support_reach"
 proto_id = "SUPPORT + REACH"

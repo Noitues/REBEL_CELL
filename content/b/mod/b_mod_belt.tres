@@ -7,7 +7,16 @@ script = ExtResource("1_b")
 display_name = "Belt Feed"
 cost = 2
 rar = 1
-text = ""
-text_fn = "$fn:AM.MODS.BELT.tx"
+text = "+1 shot a tick (every cheap automatic weapon gains most). Partners: WIDE (one on each weapon), VOLLEY, AKIMBO, BANK."
+ops = {
+"base": [{
+"field": "shots",
+"mode": "add",
+"n": {
+"lv": "mdBelt"
+},
+"op": "r_act"
+}]
+}
 id = &"b_mod_belt"
 proto_id = "BELT"

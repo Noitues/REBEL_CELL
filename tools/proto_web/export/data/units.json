@@ -11,7 +11,10 @@
    "spd": 2,
    "tx": "2 cells a tick. Smashes a barricade for 1.",
    "hp_value": 7,
-   "hp_lever": "HPB"
+   "hp_lever": "HPB",
+   "ops": {
+    "base": []
+   }
   },
   {
    "id": "D",
@@ -24,7 +27,16 @@
    "spd": 1,
    "tx": "Flies over barricades and claymores.",
    "hp_value": 5,
-   "hp_lever": "HPD"
+   "hp_lever": "HPD",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_air",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "E",
@@ -39,7 +51,22 @@
    "tell": "EMP Drones suppress your TECH operators first (their shots and jams are lost); a DECOY in their reach takes the fire instead.",
    "tx": "Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams.",
    "hp_value": 8,
-   "hp_lever": "HPE"
+   "hp_lever": "HPE",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_air",
+      "n": 1
+     },
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "emp"
+     }
+    ]
+   }
   },
   {
    "id": "F",
@@ -54,7 +81,24 @@
    "tell": "Flankers come from behind (round 3+, round 2+ in your first raid): they hit the operator nearest to THEM, so the back is not free. A lane's Flanker is shown one round ahead.",
    "tx": "Enters 4 cells before the Safehouse on a path in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire.",
    "hp_value": 6,
-   "hp_lever": "HPF"
+   "hp_lever": "HPF",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_flank",
+      "n": {
+       "lv": "flankBack"
+      }
+     },
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "flank"
+     }
+    ]
+   }
   },
   {
    "id": "H",
@@ -67,7 +111,16 @@
    "spd": 1,
    "tx": "Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3.",
    "hp_value": 18,
-   "hp_lever": "HPH"
+   "hp_lever": "HPH",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_armor",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "M",
@@ -81,7 +134,17 @@
    "tell": "Mortars shell the operator nearest to them AND every operator linked to it: clumping is punished, spread out.",
    "tx": "Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1.",
    "hp_value": 10,
-   "hp_lever": "HPM"
+   "hp_lever": "HPM",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "mortar"
+     }
+    ]
+   }
   },
   {
    "id": "R",
@@ -94,7 +157,16 @@
    "spd": 1,
    "tx": "Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2.",
    "hp_value": 11,
-   "hp_lever": "HPR"
+   "hp_lever": "HPR",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_armor",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "S",
@@ -108,7 +180,17 @@
    "tell": "Snipers shoot the operator NEAREST to them every tick (it loses shots; DUG IN armor resists; GHOST is picked last; a DECOY in their reach takes the fire instead).",
    "tx": "Walks 1 cell a tick and shoots every tick: it hits the operator NEAREST to it in reach (GHOST last; a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1.",
    "hp_value": 7,
-   "hp_lever": "HPS"
+   "hp_lever": "HPS",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "snipe"
+     }
+    ]
+   }
   },
   {
    "id": "T",
@@ -120,7 +202,10 @@
    "spd": 1,
    "tx": "Walks 1 cell a tick. Smashes a barricade for 1.",
    "hp_value": 8,
-   "hp_lever": "HPT"
+   "hp_lever": "HPT",
+   "ops": {
+    "base": []
+   }
   },
   {
    "id": "W",
@@ -134,7 +219,18 @@
    "tx": "Smashes ONE device within 1 cell each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2.",
    "wreck": true,
    "hp_value": 12,
-   "hp_lever": "HPW"
+   "hp_lever": "HPW",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_wreck",
+      "n": {
+       "lv": "wreckDmg"
+      }
+     }
+    ]
+   }
   }
  ]
 }

@@ -97,6 +97,88 @@ emplacement_levers = {
 "turretReach": 2
 }
 turret_sites = PackedInt32Array(11, 5, 17, 20)
+emplacement_ops = {
+"CACHE": {
+"asset": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_asset_credits"
+}],
+"slot": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_asset_credits"
+}]
+},
+"FIREWALL": {
+"asset": [{
+"n": {
+"lv": "FWHP"
+},
+"op": "rule_mod",
+"rule": "r_asset_barricade"
+}],
+"slot": [{
+"n": {
+"lv": "dsBarHp"
+},
+"op": "rule_mod",
+"rule": "r_asset_barricade"
+}]
+},
+"NODE": {
+"asset": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_peek"
+}],
+"slot": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_peek"
+}]
+},
+"RELAY": {
+"asset": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_reroll"
+}],
+"slot": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_reroll"
+}]
+},
+"SPAWNER": {
+"asset": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_strike"
+}],
+"slot": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_strike"
+}]
+},
+"TURRET": {
+"asset": [{
+"n": {
+"lv": "turretReach"
+},
+"op": "rule_mod",
+"rule": "r_asset_turret"
+}],
+"slot": [{
+"n": {
+"lv": "turretReach"
+},
+"op": "rule_mod",
+"rule": "r_asset_turret"
+}]
+}
+}
 site_slot_levers = {
 "buySlot": 30,
 "buySlotMax": 2,
