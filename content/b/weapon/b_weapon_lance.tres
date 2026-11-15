@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Pulse Lance"
+abbr = "LNC"
+type_tags = PackedStringArray("HEAVY", "TECH")
+rarity = "rare"
+cost = 3
+shots = 1
+damage = 3
+reach = 1
+roles = PackedStringArray("SHRED")
+starter_bias_classes = PackedStringArray()
+text = "Ignores armor."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = true
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star3_rider_fn = ""
+star4_rider_id = "shred"
+star4_rider_text = ""
+star4_rider_fn = "$fn:AM.WPN.LANCE.s4.tx"
+id = &"b_weapon_lance"
+proto_id = "LANCE"

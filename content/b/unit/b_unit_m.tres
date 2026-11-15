@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Mortar"
+color = "#b388ff"
+hp_lever = "HPM"
+hp_value = 10
+spd = 1
+br = 2
+smash = 1
+armor = 0
+air = false
+flank = false
+wreck = false
+rng = "mortar"
+text = "Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1."
+tell = "Mortars shell the operator nearest to them AND every operator linked to it: clumping is punished, spread out."
+id = &"b_unit_m"
+proto_id = "M"

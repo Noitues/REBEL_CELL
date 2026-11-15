@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "EMP Drone"
+color = "#7be0ff"
+hp_lever = "HPE"
+hp_value = 8
+spd = 1
+br = 1
+smash = 0
+armor = 0
+air = true
+flank = false
+wreck = false
+rng = "emp"
+text = "Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams."
+tell = "EMP Drones suppress your TECH operators first (their shots and jams are lost); a DECOY in their reach takes the fire instead."
+id = &"b_unit_e"
+proto_id = "E"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "T junction"
+width = 9
+height = 7
+hq_cell = PackedInt32Array(8, 3)
+paths = [{
+"cells": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3]]
+}, {
+"cells": [[4, 6], [4, 5], [4, 4], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3]]
+}]
+sites = [[2, 3], [4, 5], [6, 3]]
+no_build = []
+spur = []
+note = "a stem from the south meets a main street and they share the last stretch"
+validator_errors = PackedStringArray()
+id = &"b_layout_tjunction"
+proto_id = "tjunction"

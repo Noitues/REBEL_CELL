@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Brawler line"
+class_id = "SAPPER"
+counter = "SIEGE"
+weapons = PackedStringArray("SMG", "FLAMER", "BLADE", "SHOTGUN", "PISTOL")
+mods = PackedStringArray("CHOKE", "ANTIARM", "SLOW")
+devices = PackedStringArray("MINE", "SHOCK", "LURE")
+talents = PackedStringArray("DMG", "EXEC", "TANK", "QUICK", "CQB")
+traits = PackedStringArray("BRAWLER", "POINTMAN", "GHOST", "DEMO", "CROSSFIRE", "OPPORTUNIST")
+traits_start = PackedStringArray("BRAWLER", "POINTMAN", "GHOST", "DEMO")
+assets = PackedStringArray("TURRET")
+kit = PackedStringArray()
+workshop = PackedStringArray("slot")
+synergies = PackedStringArray("BREACHER", "KNOCKBACK", "PHANTOM")
+answers = PackedStringArray("a DECOY", "staying DUG IN", "a MARKS or RAIL behind the line", "spreading out (no LINKS)")
+capstone = "Breach Shotgun star 3 (its pellets ignore armor) or Monoblade star 3 (every kill is another cut)"
+chain = "SLOW (Shock Fence, Lure) holds the front, then point-blank SNIPE (Blade, Shotgun) = PIN + SNIPE; a Mine on the held = HELD + BOMBARD"
+plan = "Stand at the front in the SHORT band and cut everything down at reach 1-2."
+scaling = "BRAWLER + SHOTGUN = BREACHER (x2, ignores armor, within 1 node); the SAPPER class gives SHORT +25% more"
+weak = "Snipers pin the operator nearest the front; Mortars shell a clumped front."
+rb19 = {
+"dev": ["LURE"],
+"mod": ["CHOKE", "ANTIARM", "SLOW"],
+"tal": ["CQB"],
+"tr": ["CROSSFIRE", "OPPORTUNIST"]
+}
+id = &"b_rbuild_brawler"
+proto_id = "BRAWLER"

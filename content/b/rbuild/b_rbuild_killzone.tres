@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Kill zone"
+class_id = "SAPPER"
+counter = "SWARM"
+weapons = PackedStringArray("GL", "FLAMER", "SLICK", "CHARGE", "MORTAR", "FLAK", "CROSS")
+mods = PackedStringArray("SLOW", "SPLASH")
+devices = PackedStringArray("TAR", "MINE", "SHOCK", "LURE", "GATE")
+talents = PackedStringArray("RESON", "PIERCE", "SHRAPNEL")
+traits = PackedStringArray("DEMO", "STEADY", "CROSSFIRE")
+traits_start = PackedStringArray("DEMO", "STEADY")
+assets = PackedStringArray("TURRET")
+kit = PackedStringArray("claymore")
+workshop = PackedStringArray("dev")
+synergies = PackedStringArray("DEMOLITION", "MORTAR")
+answers = PackedStringArray("an SMG or DRONES for the flyers", "a TURRET asset", "a second operator with AUTO")
+capstone = "Grenade Launcher star 3 (splash on three nodes) with DEMOLITION, or Slick Grenade star 3"
+chain = "SLOW (Slick Grenade, Tar) + BOMBARD (Grenade Launcher, Mortar, Mine) = HELD + BOMBARD (x2 and a bunch bonus)"
+plan = "Slow the column in a clump with TAR and Slick Grenades, then drop area damage on the pile."
+scaling = "RESONANCE (+1 per other unit on the node) and a TAR pile-up; MORTAR/DEMOLITION widen the splash"
+weak = "Drones fly over devices and barricades."
+rb19 = {
+"dev": ["LURE", "GATE"],
+"mod": ["SLOW", "SPLASH"],
+"tal": ["SHRAPNEL"],
+"tr": ["CROSSFIRE"],
+"wpn": ["MORTAR", "FLAK", "CROSS"]
+}
+id = &"b_rbuild_killzone"
+proto_id = "KILLZONE"

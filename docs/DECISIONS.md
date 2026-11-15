@@ -76,13 +76,13 @@ and `content/config/b_{fight,street,campaign}_config.tres`. All extend `BContent
 - **int / float:** every lever is an int except those listed in `FLOAT_LEVERS` of `tools/import_b/b_import_lib.gd` (today only
   `broodHp` 0.75); percents and multipliers are integers, as the prototype computes them. A lever whose export value is a non-integer
   and is not listed fails the importer (a deliberate review point). Five campaign levers are strings (`tierD1..HQ`, `doctrineFrom`).
-- **RAID HOLD:** weapons, mods, devices, emplacements, units, doctrines, raid_levels, chains, roles, rbuilds, layouts, site_slots,
-  ref_crews and the 263 `config == "raid"` levers are not imported; the importer reports them as "skipped: raid hold".
+- **RAID HOLD (S1 only; LIFTED, see the S1r entry below):** weapons, mods, devices, emplacements, units, doctrines, raid_levels,
+  chains, roles, rbuilds, layouts, site_slots, ref_crews and the 263 `config == "raid"` levers were skipped in S1.
 - **Cross checks the importer enforces (fail loudly):** every grouped lever table of the export (campaign heat / raid_schedule /
   recruit / prices / site levers, street_gen levers and weights, strength selection levers, SURGE levers) equals `levers.json`;
   wheel `plan_steps` equal `plans.json`; every reference deck card, build card and implant, plan step and wheel id resolves.
 - **Tier `importer`:** `tests/unit/test_import_b.gd` (idempotent bytes, counts + hash equal the export, ids do not collide with old
-  content, raid hold, loud failures, "tuning is data only" at the importer level). `tools/precommit.sh` runs `import_b` +
+  content, raid kit imported, loud failures, "tuning is data only" at the importer level). `tools/precommit.sh` runs `import_b` +
   `check_import` when the export, a `b_*` schema or the importer changes.
 - **Not yet data (S1b; superseded by the S1b entry below):** card, status, unique, trait and talent NUMBERS are still inside the prototype functions (`$fn:` refs) and
   the card texts. "Tuning is data only" therefore holds for levers, wheels, strength rows, prices, street rules and reference decks,
@@ -91,6 +91,27 @@ and `content/config/b_{fight,street,campaign}_config.tres`. All extend `BContent
   schema accepts 11 or 12 until S3 says whether the 12th is a start segment added by setup. (2) The export texts carry mojibake
   ("Ã—" for "x", "â—†" for a glyph) in a few strings (`traits`, `protocols` glyphs): imported verbatim; the fix belongs in the
   prototype export. (3) `wheels.json` `hp` is -1 on one wheel and absent on 14: both are written -1 ("no override").
+
+### 2026-11-14 — Campaign B schema entry (port-campaign-b, slice S1r): the raid kit imported (CLAUDE.md rule 8 exception, same as S1)
+- **Schemas** (`scripts/data/`, base `BContentData`, ids `b_<kind>_<proto id>`): `BWeaponData` (25; star 3 / star 4 riders flattened to
+  `*_rider_id / _text / _fn`), `BModData` (11), `BDeviceData` (11; `cost_lever` / `hp_lever` are lever NAMES), `BDeviceLinkData` (the 6
+  link effects), `BUnitData` (10), `BDoctrineData` (8), `BRaidLevelData` (3), `BChainData` (7), `BRoleData` (10), `BRBuildData` (9; the
+  v19 table row is `rb19`), `BLayoutData` (16; any grid shape: width x height, HQ cell, paths, sites, no-build, spur; `validate()` only
+  checks it is a coherent grid, the full legality validator is slice S6), `BLayoutSampleData` (12 generator samples = the S6 parity
+  fixture), `BRefCrewData` (60), singleton `BRaidRulesData` (`b_raid_rules`: emplacement / site-slot kinds and texts, doctrine order,
+  role tables, layout order and validator templates, reference crew tables, the export's grouped lever copies) and the generated
+  `BRaidConfigData` (`content/config/b_raid_config.tres`, the 263 raid levers; floats: `botSlotCostW`, `botSlotTie`, added to
+  `FLOAT_LEVERS`). Emplacements and site_slots have no rows of their own (kinds and tables live in `BRaidRulesData`; export_info's 6
+  = emplacement kinds, 5 = role_tab groups, and site_slots.json's 192 is not a row count of that file, reported only).
+- **Opaque behaviors:** a `$fn:` text reference of a weapon rider, mod, device or chain stays a string (`text_fn` / `*_fn` / `fn_ref`);
+  the raid operations slice turns them into ops. Weapon / unit / device NUMBERS are data now (weapon columns, unit hp lever + value,
+  device cost / hp lever names, raid levers); the resolution rules are code in the prototype and not yet ported.
+- **Cross checks added (fail loudly):** the export's grouped raid lever tables equal `levers.json`; roles named by weapons, devices,
+  chains, `role_tab` and `class_roles` exist; `rbuilds` name real weapons / mods / devices / doctrine / class; `rb19` keys are rbuilds;
+  `ref_crews` specs name real layouts, doctrines, devices, weapons, mods and classes and number lines x Heat marks x strengths; wave letters
+  are unit ids; a device or unit lever name exists and a unit's `hp_value` equals its lever; a layout the export calls illegal fails.
+- **Removed:** the "skipped: raid hold" report line and `RAID_HOLD_FILES`. The importer test now asserts the raid kit is imported and
+  extends "tuning is data only" with one raid lever (`akimboDmg`) and one weapon number (Barrier Kit wall).
 
 ### 2026-11-14 — Campaign B schema entry (port-campaign-b, slice S1b items 4-5): operations as data (CLAUDE.md rule 8 exception, same as S1)
 - **Schemas:** `BOpData` (`op` + `params`; `validate(vocabulary, ctx)`; also the validator for whole `ops` fields, mirroring

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Marksman Rifle"
+abbr = "MRK"
+type_tags = PackedStringArray("HEAVY", "SILENT")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 3
+reach = 2
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "reach2"
+star3_rider_text = "+2 reach (into the LONG band)"
+star3_rider_fn = ""
+star4_rider_id = "pierce"
+star4_rider_text = ""
+star4_rider_fn = "$fn:AM.WPN.MARKS.s4.tx"
+id = &"b_weapon_marks"
+proto_id = "MARKS"

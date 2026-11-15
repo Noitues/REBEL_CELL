@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Relay Mast"
+abbr = "MAST"
+color = "#7fd1ff"
+cost_lever = "dcMast"
+hp_lever = "devHp"
+job = "+reach for neighbors"
+rar = 2
+text = ""
+text_fn = "$fn:AM.DEV.MAST.tx"
+roles = PackedStringArray("SUPPORT")
+signature_for_classes = PackedStringArray()
+id = &"b_device_mast"
+proto_id = "MAST"

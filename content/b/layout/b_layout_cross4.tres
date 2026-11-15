@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Four-way crossing"
+width = 9
+height = 9
+hq_cell = PackedInt32Array(8, 4)
+paths = [{
+"cells": [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4]]
+}, {
+"cells": [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [8, 5], [8, 4]]
+}, {
+"cells": [[4, 8], [4, 7], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [8, 5], [8, 4]]
+}]
+sites = [[2, 4], [4, 2], [6, 6]]
+no_build = []
+spur = []
+note = "a street crosses another in the middle of the map, a third joins from the south"
+validator_errors = PackedStringArray()
+id = &"b_layout_cross4"
+proto_id = "cross4"

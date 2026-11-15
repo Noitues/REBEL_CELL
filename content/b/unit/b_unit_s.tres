@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Sniper"
+color = "#ff9ec4"
+hp_lever = "HPS"
+hp_value = 7
+spd = 1
+br = 2
+smash = 1
+armor = 0
+air = false
+flank = false
+wreck = false
+rng = "snipe"
+text = "Walks 1 cell a tick and shoots every tick: it hits the operator NEAREST to it in reach (GHOST last; a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1."
+tell = "Snipers shoot the operator NEAREST to them every tick (it loses shots; DUG IN armor resists; GHOST is picked last; a DECOY in their reach takes the fire instead)."
+id = &"b_unit_s"
+proto_id = "S"

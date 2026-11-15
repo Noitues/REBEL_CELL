@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Merge-tall carry"
+class_id = "GUNNER"
+counter = "SWARM"
+weapons = PackedStringArray("RAIL", "BLADE", "LONG", "LANCE", "FLAK")
+mods = PackedStringArray("OPENER", "SOLO")
+devices = PackedStringArray()
+talents = PackedStringArray("STAR", "PACK", "AP", "VETHANDS")
+traits = PackedStringArray("MASTER", "COOLHAND", "LONER")
+traits_start = PackedStringArray("MASTER", "COOLHAND")
+assets = PackedStringArray("SPAWNER")
+kit = PackedStringArray("armorer")
+workshop = PackedStringArray("order")
+synergies = PackedStringArray("DEADEYE")
+answers = PackedStringArray("a Grenade Launcher or Flamer", "an SMG on a second operator", "a TURRET asset")
+capstone = "Rail Rifle star 3 (every kill is another shot) held alone by a MASTER (star 4)"
+chain = "one SNIPE weapon pinned by a block or a slow (PIN + SNIPE), opened by SHRED (Lance, Shred Rounds)"
+plan = "Put every resource into one weapon at star 3 on one operator."
+scaling = "MASTER and STAR POWER add stars, PACK RAT and the kept star 2 carry the weapon, Armorer merges at 2 copies"
+weak = "Swarms of small units outnumber one big gun."
+rb19 = {
+"mod": ["OPENER", "SOLO"],
+"tal": ["VETHANDS"],
+"tr": ["LONER"],
+"wpn": ["FLAK"]
+}
+id = &"b_rbuild_tall"
+proto_id = "TALL"

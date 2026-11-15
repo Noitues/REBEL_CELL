@@ -1,7 +1,7 @@
 extends GutTest
 ## Port S1 (PORT_SPEC 1, 4.2; tier importer): the Campaign B importer is idempotent, the shipped resources equal
 ## what the export implies (counts and a content hash per kind), ids never collide with old content, the raid
-## hold is honored, the importer fails loudly, and "tuning is data only" holds at the importer level: three
+## kit is imported (slice S1r: the hold is lifted), the importer fails loudly, and "tuning is data only" holds at the importer level: three
 ## levers (one per config) and one card changed in a copy of the export change exactly those generated
 ## resources and no script. Slice S1b: the card effects are ops data now, so one card's op number (with its
 ## text) is tuned the same way; the ops are checked against the vocabulary (BOpData) and no content id appears
@@ -33,6 +33,9 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
 	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 499, "499 non-raid levers")
+	assert_eq(int(summary["raid_config"]["count"]), 263, "263 raid levers")
+	assert_eq(int(summary["weapon"]["count"]), 25)
+	assert_eq(int(summary["ref_crew"]["count"]), 60)
 
 
 func test_import_is_idempotent_and_equals_the_shipped_bytes() -> void:
@@ -66,25 +69,44 @@ func test_every_id_is_namespaced_and_collides_with_no_old_content() -> void:
 			b_ids += 1
 		else:
 			assert_false(String(id).begins_with("b_card_") or String(id).begins_with("b_wheel_"), "old content id %s must not look like Campaign B" % id)
-	var expected: int = 3
+	var expected: int = Lib.CONFIGS.size()
 	for k in _lib.kinds.keys():
 		expected += _lib.kinds[k].size()
 	assert_eq(b_ids, expected, "every Campaign B resource is registered once")
 	registry.free()
 
 
-func test_the_raid_hold_is_honored() -> void:
-	for kind in ["weapon", "mod", "device", "emplacement", "unit", "doctrine", "raid_level", "chain", "role", "rbuild", "layout", "site_slot", "ref_crew"]:
-		assert_false(_lib.kinds.has(kind), "no %s resources while the raid hold stands" % kind)
-		assert_false(DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(Lib.DEFAULT_CONTENT).path_join(kind)), "no content/b/%s folder" % kind)
-	var report: String = "\n".join(_lib.report)
-	assert_true(report.contains("skipped: raid hold"), "the report lists the skipped raid kinds")
-	assert_true(report.contains("263 raid levers"), "and the raid levers")
-	for cfg in Lib.CONFIGS:
-		for f in _lib.configs[cfg]["fields"]:
-			for e in _lib.export["levers"]["levers"]:
-				if e["id"] == f["lever"] and e["config"] == cfg:
-					assert_ne(e["config"], "raid")
+func test_the_raid_kit_is_imported() -> void:
+	var want: Dictionary = {"weapon": 25, "mod": 11, "device": 11, "device_link": 6, "unit": 10, "doctrine": 8, "raid_level": 3, "chain": 7,
+		"role": 10, "rbuild": 9, "layout": 16, "layout_sample": 12, "ref_crew": 60, "raid_rules": 1}
+	for kind in want.keys():
+		assert_eq(_lib.kinds[kind].size(), int(want[kind]), "%s rows imported" % kind)
+		assert_true(DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(Lib.DEFAULT_CONTENT).path_join(kind)), "content/b/%s exists" % kind)
+	var report: String = "
+".join(_lib.report)
+	assert_false(report.contains("skipped"), "nothing is skipped any more")
+	assert_true(report.contains("762 levers = 762 imported"), "all 762 levers are imported")
+	assert_eq(_lib.configs["raid"]["fields"].size(), 263, "263 raid levers in BRaidConfigData")
+	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
+	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")
+	assert_eq(raid.akimbo_dmg, 1)
+	# raid behaviors stay opaque references in this slice
+	var barrier: BWeaponData = load("res://content/b/weapon/b_weapon_barrier.tres")
+	assert_eq(barrier.star4_rider_fn, "$fn:AM.WPN.BARRIER.s4.tx")
+	assert_true(barrier.validate().is_empty(), "a shipped weapon validates")
+	# the layout schema takes any street shape: a made-up 4x3 layout with two paths validates, a broken one does not
+	var lay := BLayoutData.new()
+	lay.id = &"b_layout_x"
+	lay.proto_id = "x"
+	lay.width = 4
+	lay.height = 3
+	lay.hq_cell = PackedInt32Array([3, 1])
+	lay.paths = [{"cells": [[0, 0], [1, 0], [2, 1], [3, 1]]}, {"cells": [[0, 2], [1, 2], [2, 1], [3, 1]]}]
+	lay.sites = [[1, 0], [1, 2]]
+	assert_true(lay.validate().is_empty(), "a two-path layout is legal: %s" % str(lay.validate()))
+	lay.sites = [[0, 1]]
+	lay.paths = [{"cells": [[0, 0], [1, 0], [2, 1], [3, 2]]}]
+	assert_eq(lay.validate().size(), 2, "a path that misses the HQ and a site off every path")
 
 
 func test_the_importer_fails_loudly() -> void:
@@ -108,6 +130,14 @@ func test_the_importer_fails_loudly() -> void:
 		["a card without ops", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE").erase("ops"), "no ops"],
 		["a boss variant with an unknown op", "plans", func(j: Dictionary) -> void: j["boss_variants"]["a"]["ops"][0]["op"] = "teleport", "unknown op"],
 		["an op the vocabulary lacks", "ops_vocabulary", func(j: Dictionary) -> void: j["ops"].erase("status"), "unknown op status"],
+		["an unknown weapon field", "weapons", func(j: Dictionary) -> void: j["weapons"][0]["mystery"] = 1, "unknown field"],
+		["a weapon rider that is not {id, tx}", "weapons", func(j: Dictionary) -> void: j["weapons"][0]["star4_rider"] = {"id": "x"}, "not {id, tx}"],
+		["a raid lever table that disagrees", "raid_levels", func(j: Dictionary) -> void: j["raid_levers"]["CORE"] = 99, "differs from levers.json"],
+		["a device naming an unknown lever", "devices", func(j: Dictionary) -> void: j["devices"][0]["hp"] = "noSuchLever", "not in levers.json"],
+		["a unit whose hp differs from its lever", "units", func(j: Dictionary) -> void: j["units"][0]["hp_value"] = 99, "hp_value differs"],
+		["a reference crew on an unknown layout", "ref_crews", func(j: Dictionary) -> void: j["crews"][0]["spec"]["layout"] = "nowhere", "not a known id"],
+		["a raid build countered by an unknown doctrine", "rbuilds", func(j: Dictionary) -> void: j["rbuilds"][0]["counter"] = "NOSUCH", "not a known id"],
+		["a wave letter that is no unit", "raid_levels", func(j: Dictionary) -> void: j["fights"]["easy"]["waves"][0] = "TTQ", "not a unit id"],
 	]
 	var n: int = 0
 	for c in cases:
@@ -133,7 +163,13 @@ func test_tuning_is_data_only_at_the_importer_level() -> void:
 		["levers", func(j: Dictionary) -> void:
 			_set_lever(j, "fight", "bulwark", 2)
 			_set_lever(j, "street", "rwC1", 41)
-			_set_lever(j, "campaign", "buyDepot", 19)],
+			_set_lever(j, "campaign", "buyDepot", 19)
+			_set_lever(j, "raid", "akimboDmg", 2)],
+		["weapons", func(j: Dictionary) -> void:
+			for w in j["weapons"]:
+				if w["id"] == "BARRIER":
+					w["wall"] = 7
+					w["text"] = String(w["text"]).replace("6 hp", "7 hp")],
 		["campaign", func(j: Dictionary) -> void: j["prices"]["buyDepot"] = 19],
 		["street_gen", func(j: Dictionary) -> void: j["card_rarity_weights"]["rwC1"] = 41],
 		["cards", func(j: Dictionary) -> void:
@@ -152,12 +188,15 @@ func test_tuning_is_data_only_at_the_importer_level() -> void:
 	changed.sort()
 	assert_eq(tuned.keys().size(), base.keys().size(), "same set of files")
 	assert_eq(changed, [
-		"config/b_campaign_config.tres", "config/b_fight_config.tres", "config/b_street_config.tres",
-		"content/card/b_card_ablative.tres"], "exactly the three configs and the one card changed")
+		"config/b_campaign_config.tres", "config/b_fight_config.tres", "config/b_raid_config.tres", "config/b_street_config.tres",
+		"content/card/b_card_ablative.tres", "content/weapon/b_weapon_barrier.tres"], "exactly the four configs, the one card and the one weapon changed")
 	# and exactly the tuned lines inside them
 	assert_eq(_changed_lines(String(base["config/b_fight_config.tres"]), String(tuned["config/b_fight_config.tres"])), ["bulwark = 1 -> bulwark = 2"])
 	assert_eq(_changed_lines(String(base["config/b_street_config.tres"]), String(tuned["config/b_street_config.tres"])), ["rw_c1 = 40 -> rw_c1 = 41"])
 	assert_eq(_changed_lines(String(base["config/b_campaign_config.tres"]), String(tuned["config/b_campaign_config.tres"])), ["buy_depot = 18 -> buy_depot = 19"])
+	assert_eq(_changed_lines(String(base["config/b_raid_config.tres"]), String(tuned["config/b_raid_config.tres"])), ["akimbo_dmg = 1 -> akimbo_dmg = 2"])
+	assert_eq(_changed_lines(String(base["content/weapon/b_weapon_barrier.tres"]), String(tuned["content/weapon/b_weapon_barrier.tres"])),
+		["text = \"A 6 hp barricade on its cell.\" -> text = \"A 7 hp barricade on its cell.\"", "wall = 6 -> wall = 7"])
 	var card_lines: Array[String] = _changed_lines(String(base["content/card/b_card_ablative.tres"]), String(tuned["content/card/b_card_ablative.tres"]))
 	assert_eq(card_lines.size(), 3, "the cost line, the ops line (one number) and the text line")
 	assert_true(card_lines.has("\"n\": 1, -> \"n\": 3,"), "the ops number is one of them: %s" % str(card_lines))

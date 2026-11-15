@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Device engineer"
+class_id = "FIXER"
+counter = "SIEGE"
+weapons = PackedStringArray("PISTOL")
+mods = PackedStringArray("CHOKE")
+devices = PackedStringArray("MINE", "TAR", "SHOCK", "SENTRY", "DECOY", "BEACON", "BARRICADE", "GATE", "LURE", "DRONE", "MAST")
+talents = PackedStringArray("LEARN", "CROSS", "OVERSEER")
+traits = PackedStringArray("TINKER", "STOIC")
+traits_start = PackedStringArray("TINKER")
+assets = PackedStringArray("RELAY", "FIREWALL")
+kit = PackedStringArray("claymore")
+workshop = PackedStringArray("dev", "inv")
+synergies = PackedStringArray()
+answers = PackedStringArray("operators within 2 nodes of the devices", "kill the Wreckers first", "a DECOY")
+capstone = "a SENTRY at star 2 with a TINKER and a BEACON beside it, or MINE at star 2 behind a TAR"
+chain = "REDIRECT (Gate, Lure) + SLOW (Tar) feed BOMBARD (Mine, Sentry): REDIRECT + HELD, then HELD + BOMBARD"
+plan = "Win with devices: mines, tar, shock, sentries and a decoy, tuned by a TINKER standing next to them."
+scaling = "Workshop device stars (ws:dev) and TINKER within 2 nodes of the devices"
+weak = "Wreckers smash devices one per tick."
+rb19 = {
+"dev": ["GATE", "LURE", "DRONE", "MAST"],
+"mod": ["CHOKE"],
+"tal": ["OVERSEER"],
+"tr": ["STOIC"]
+}
+id = &"b_rbuild_engineer"
+proto_id = "ENGINEER"

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flamer"
+abbr = "FLM"
+type_tags = PackedStringArray("EXPLOSIVE", "AUTO")
+rarity = "common"
+cost = 2
+shots = 2
+damage = 1
+reach = 1
+roles = PackedStringArray("BOMBARD")
+starter_bias_classes = PackedStringArray("SAPPER")
+text = "2 bursts at reach 1; each hits every unit on the cell."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = true
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star3_rider_fn = ""
+star4_rider_id = "napalm"
+star4_rider_text = ""
+star4_rider_fn = "$fn:AM.WPN.FLAMER.s4.tx"
+id = &"b_weapon_flamer"
+proto_id = "FLAMER"

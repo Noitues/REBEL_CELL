@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Heavy"
+color = "#c792ea"
+hp_lever = "HPH"
+hp_value = 18
+spd = 1
+br = 4
+smash = 3
+armor = 1
+air = false
+flank = false
+wreck = false
+rng = ""
+text = "Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3."
+tell = ""
+id = &"b_unit_h"
+proto_id = "H"

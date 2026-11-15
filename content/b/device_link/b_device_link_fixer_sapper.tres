@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BDeviceLinkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_link_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+effect_id = "ENTRENCH"
+effect_key = "dug"
+text = "both start one DUG IN step deeper"
+id = &"b_device_link_fixer_sapper"
+proto_id = "FIXER+SAPPER"

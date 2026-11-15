@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Economy"
+class_id = "FIXER"
+counter = "BLITZ"
+weapons = PackedStringArray("SMG", "PISTOL", "BOUNTYG", "LANEG")
+mods = PackedStringArray("ANTIAIR", "BELT")
+devices = PackedStringArray()
+talents = PackedStringArray("BANK", "HEAD", "HAGGLE", "TRAINER")
+traits = PackedStringArray("SCAVENGER", "INVESTOR")
+traits_start = PackedStringArray("SCAVENGER")
+assets = PackedStringArray("CACHE")
+kit = PackedStringArray("fence")
+workshop = PackedStringArray("vault", "depot", "slot")
+synergies = PackedStringArray("SCRAPPER", "BOUNTY")
+answers = PackedStringArray("a Barrier Kit or Razor Wire early", "a Jammer Rig", "TAR")
+capstone = "BANKER + Vault: interest cap +4, every AUTO kill pays 2"
+chain = "ECON + COMBO: a kill on a unit any chain touched pays +2; Bounty Carbine, SCRAPPER and BOUNTY stack on top"
+plan = "Earn on every kill and every saved credit, then convert it to Workshop power between raids."
+scaling = "interest (the BANKER talent and the Vault) plus SCRAPPER and BOUNTY kill pay; credits come home to the Workshop"
+weak = "A slow start: early pressure (Blitz) arrives before the money does."
+rb19 = {
+"mod": ["ANTIAIR", "BELT"],
+"tal": ["HAGGLE", "TRAINER"],
+"tr": ["INVESTOR"],
+"wpn": ["BOUNTYG", "LANEG"]
+}
+id = &"b_rbuild_bank"
+proto_id = "BANK"

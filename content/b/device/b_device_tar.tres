@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Tar"
+abbr = "TAR"
+color = "#8a6d3b"
+cost_lever = "dcTar"
+hp_lever = "devHp"
+job = "slows the column"
+rar = 1
+text = ""
+text_fn = "$fn:AM.DEV.TAR.tx"
+roles = PackedStringArray("SLOW")
+signature_for_classes = PackedStringArray()
+id = &"b_device_tar"
+proto_id = "TAR"
