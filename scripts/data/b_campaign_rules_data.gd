@@ -22,6 +22,17 @@ extends BContentData
 @export var starter_weapon_bias: Dictionary = {}
 ## campaign.json `flow_code`: flow step -> opaque "$fn:" reference.
 @export var flow_refs: Dictionary = {}
+## v37 stationed cells (campaign.json `stations`). Array of Dictionary {id, name, last_runner_pinned, others_pinned,
+## regroup_unpins, restation_free, pin_text}, one row per pinRule value 0..3, read from the prototype's own pinOf / moveFree.
+@export var station_pin_rules: Array = []
+## Array of Dictionary {id_form, screen, rule, code}: the station / advance / evac move grammar.
+@export var station_moves: Array = []
+@export_multiline var station_reach_rule: String = ""
+@export_multiline var station_raid_rule: String = ""
+## roster / forecast / trace_road / anchor / auto_place / after_raid -> opaque "$fn:" reference.
+@export var station_raid_refs: Dictionary = {}
+## The stationing functions (reach, pins, restation, advance, evacuate, roster, trace road) -> opaque "$fn:" reference.
+@export var station_flow_refs: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -39,4 +50,14 @@ func validate() -> PackedStringArray:
 			errors.append("Campaign rules: Heat marks must rise.")
 	if xp_thresholds.size() != 4:
 		errors.append("Campaign rules: expected 4 XP thresholds.")
+	if station_pin_rules.size() != 4:
+		errors.append("Campaign rules: expected 4 station pin rules (pinRule 0..3).")
+	for i in station_pin_rules.size():
+		if int((station_pin_rules[i] as Dictionary).get("id", -1)) != i:
+			errors.append("Campaign rules: station pin rule %d is out of order." % i)
+	if station_moves.is_empty():
+		errors.append("Campaign rules: no station moves.")
+	for ref in station_flow_refs.values():
+		if not String(ref).begins_with("$fn:"):
+			errors.append("Campaign rules: station flow reference '%s' is not a $fn: reference." % ref)
 	return errors

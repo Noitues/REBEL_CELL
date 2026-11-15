@@ -169,6 +169,27 @@ function exportCorp(){
 }
 
 /* ------------------------------------------------------------------ 4. street, campaign, classes */
+/* v37 stationed cells (SY1): the campaign rule block as data + references. The numbers are levers (levers.json); the pin table is READ from the page by running pinOf / moveFree
+   for every pinRule (not typed), the move grammar and the hand-written functions go to code_only.json. */
+function exportStations(CL0,AM,pickL){
+  const lev=pickL(/^(stationing|stationCap|pinRule|restation|remoteHeat|raidToTrace|evacuate|reinforce)/);
+  const names={0:"A locked cells",1:"B paid restation",2:"C last runner fixed",3:"last runner fixed, the rest pay"};
+  const pin_rules=[0,1,2,3].map(r=>{const o=ev("(function(r){const sv=CL.pinRule,ss=CL.stationing;CL.pinRule=r;CL.stationing=1;try{const mk=reg=>({crew:[{id:1,cs:'X'}],stn:{at:{1:'HQ'},last:1,paid:0,launches:{},regroup:reg}});"+
+    "const pinned=pinOf(mk([]),{id:1,cs:'X'}),inRegroup=pinOf(mk([1]),{id:1,cs:'X'});const other=(function(){const C=mk([]);C.crew.push({id:2,cs:'Y'});C.stn.at[2]='HQ';return pinOf(C,{id:2,cs:'Y'})})();"+
+    "return{last_runner_pinned:!!pinned,others_pinned:!!other,regroup_unpins:!!pinned&&!inRegroup,restation_free:!!moveFree(null,null),pin_text:pinned||''}}finally{CL.pinRule=sv;CL.stationing=ss}})("+r+")");
+    return{id:r,name:names[r],last_runner_pinned:o.last_runner_pinned,others_pinned:o.others_pinned,regroup_unpins:o.regroup_unpins,restation_free:o.restation_free,pin_text:o.pin_text}});
+  const fns=["stn","stOf","nbrIds","claimedIds","reachInfo","runnable","noRun","pinOf","moveFree","restPrice","occupants","stationWhy","stationMove","stationMoves","advMoves","advanceMove","rosterOf","raidForecast","traceSite","traceRoad","evacWhy","evacMove","stnAfterRaid","stnAnchor","stnAutoPlace","enterSite","routeFor","raidCrew","makeRaid"];
+  const flow={};for(const n of fns){try{CODE["campaign."+n]=ev(n).toString();flow[n]="$fn:campaign."+n}catch(e){WARN.push("stations fn missing "+n)}}
+  return{note:"v37 stationed cells (designer 2026-11-14, docs/design/campaign_b/STATIONING_SPEC.md). All of it is behind lever stationing (0 = the v36 rules exactly). Every operative is stationed at our HQ or at one claimed site (state C.stn.at). The numbers are levers (levers.json domain campaign, plus the raid levers stnSpread and stnHqSpread). pin_rules is computed from the page's own pinOf / moveFree, one row per pinRule value. Behavior is hand-written campaign code (flow_code, code_only.json 'campaign.*'): the port hand-writes it like the other campaign flow.",
+    levers:lev,raid_levers:{stnSpread:AM.LVDEF.stnSpread,stnHqSpread:AM.LVDEF.stnHqSpread},pin_rules,
+    reach:{rule:"A netrun is launched by one operative at a site ADJACENT to their station. Adjacent = one step along a chain (tier 1 - 2 - 3 of one chain) or one step to the next chain at the same tier; our HQ is next to every tier 1 site; a tier 3 site is also next to the Corp HQ. An operative at HQ may run REMOTE at any open site next to a claimed site: Heat +remoteHeat at launch. A claimed site with nobody in it is a dormant tap.",code:"$fn:campaign.reachInfo",neighbors:"$fn:campaign.nbrIds"},
+    moves:[{id_form:"station:<opid>@<HQ|site id>:<heat|cr|free>",screen:"map",rule:"restation an operative; the price is Heat (restationHeat), credits (restationCost + restationStep x paid moves since the last raid) or free (pin rules A and C, the regroup, or the dead-end fallback)",code:"$fn:campaign.stationMove"},
+      {id_form:"advance:<yes|no>",screen:"map (after a won netrun, state C.adv)",rule:"the winner stays or moves into the site just taken, free whatever the pins",code:"$fn:campaign.advanceMove"},
+      {id_form:"evac:<opid>",screen:"brief (raid briefing)",rule:"an operative stationed on the raid's road gives the site up without a fight (the site becomes taken) and fights at HQ; needs lever evacuate",code:"$fn:campaign.evacMove"}],
+    raid:{roster:"$fn:campaign.rosterOf",forecast:"$fn:campaign.raidForecast",trace_road:"$fn:campaign.traceRoad",anchor:"$fn:campaign.stnAnchor",auto_place:"$fn:campaign.stnAutoPlace",after_raid:"$fn:campaign.stnAfterRaid",
+      rule:"Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."},
+    flow_code:flow}}
+
 function exportCampaign(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0");
   const pickL=re=>Object.fromEntries(Object.keys(CL0).filter(k=>re.test(k)).sort().map(k=>[k,CL0[k]]));
@@ -191,6 +212,7 @@ function exportCampaign(){
     recruit:pickL(/^(recruit|crewPlaces|starter|reward|relic|maxOps|distHp)/),
     prices:pickL(/^(price|shop|remove|upg|upg2|transform|reroll|buy|repair|order|impUp|unique|patch|depot|vault|credits)/),
     relics:ser(ev("RELIC"),"RELIC"),starter_weapon_bias:ser(ev("STARTER_BIAS"),"STARTER_BIAS"),
+    stations:exportStations(CL0,AM,pickL),
     flow_code:["maybeRaid","beginRaid","finishFight","aftermath","claimSite","heatAdd","nextThr","genCity2","newCampaign"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("campaign fn missing "+n)}return o},{})},Object.keys(CL0).length);
   /* classes */
   const classes=Object.keys(TK.OPS).sort().map(c=>({id:c,name:AM.CLS[c].n,netrun_archetype:TK.OPS[c].a,netrun_starter_cards:TK.OPS[c].cards,netrun_passive:TK.OPS[c].tx,raid_role_text:TK.OPS[c].raid,class_starter_deck:TK.CLASSCARDS[c].starter,class_pool:TK.CLASSCARDS[c].pool,
@@ -324,7 +346,7 @@ function raidDigest(C,AMx){
   const R=C.rs;if(!R||C.screen!=="raid")return{screen:C.screen};
   let chainsReady=null;try{chainsReady=AMx.chainsReady(R).ready}catch(e){}
   const d={screen:C.screen,round:R.round,front:R.front,core:R.core,credits:R.credits,phase:R.phase,doctrine:R.doctrine,
-    ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot]),weapons:R.wpns.map(w=>[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
+    ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot,o.stn?(o.stn.kind==="site"?o.stn.site:"HQ"):null]),weapons:R.wpns.map(w=>[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
     chains_ready:chainsReady,slots:(R.slots||[]).map(x=>[x.id,x.cell,x.kind,!!x.match,x.units])};
   const v=C.rev;if(v&&v.round===R.round-1||v&&R.phase==="result"||v&&v.round===R.round)d.last_round={round:v.round,from:v.from,to:v.to,core_from:v.coreFrom,core_to:v.coreTo,kills:v.kills,breaches:v.breaches,contested:v.contested,chains:sortedObj(v.chains),
     frames:v.frames.map(f=>({t:f.t,queued:f.queued,units:f.units.map(u=>[u.id,u.k,u.hp,u.pos,u.lane,u.cell,u.st]),walls:f.walls,pops:f.pops,fired:f.fired,calls:f.calls,kills:f.kills}))};
@@ -336,7 +358,9 @@ function campDigest(C){
   const o={screen:C.screen,heat:C.heat,hq:[C.hqHp,C.hqMax],credits:C.credits,step:C.step,result:C.result||null,end_kind:C.endKind||null,safety_net:C.safetyNet,imps:C.imps.slice().sort(),hacks:C.hacks.slice(),kit:sortedObj(C.kit),
     ops_unlocked:C.ops.slice(),lost_ops:C.lostOps.map(x=>x.cs),
     crew:C.crew.map(x=>({cs:x.cs,cls:x.cls,lv:x.lv,xp:x.xp,traits:(x.traits||[]).slice(),tal:(x.tal||[]).slice(),deck:x.deck?deck(x):null})),
-    sites:C.city?C.city.sites.map(s=>s.id+":"+s.state+":"+(s.takenCount||0)).join(","):null,fights_n:C.fights?C.fights.length:0,raids_n:C.raids?C.raids.length:0,moves:C.moves};
+    sites:C.city?C.city.sites.map(s=>s.id+":"+s.state+":"+(s.takenCount||0)).join(","):null,fights_n:C.fights?C.fights.length:0,raids_n:C.raids?C.raids.length:0,moves:C.moves,
+    /* v37 stationed cells (SY1): where every operative stands, the pin, paid moves, launch counts, the pending advance */
+    stations:C.stn?{at:sortedObj(C.stn.at),last:C.stn.last,paid:C.stn.paid,launches:sortedObj(C.stn.launches),regroup:C.stn.regroup.slice().sort((x,y)=>x-y),adv:C.adv?{op:C.adv.op,site:C.adv.site}:null,n:sortedObj(C.stn.n)}:null};
   return o}
 /* the raid aftermath (screen "after"): grade, Heat change, HQ damage, retake, take-back, credits, relic and recruit offer */
 function afterDigest(C){const a=C.after;if(!a)return{screen:C.screen};
@@ -403,8 +427,16 @@ function replaySteps(c,scn,moves){startRun(c,scn);const dg=[];for(const m of mov
 const GOLD=path.join(OUT,"golden");
 const SEL_FILE=path.join(GOLD,"selection.json");
 const DESIGNER_SRC=path.join(HERE,"golden_sources","designer_logs.json");
+/* PORT_SPEC 13.1 (known prototype defect, designer 2026-11-14): an END TURN whose forecast line promises a health that the real turn then undercuts (the thrown-out turn that the
+   forecast reads as 0). Such a step is flagged `known_defect` and listed in the header: it is a recorded page defect, NOT a target, so S4's forecast test must not compare the
+   page's forecast there (the digests still compare: they are the page's real result). Detected from the data, not typed. */
+function markDefects(o){if(o.kind!=="fight")return;const out=[];
+  o.steps.forEach((st,i)=>{if(st.move!=="end"||typeof st.forecast!=="string")return;const m=/health (\d+)→(\d+)/.exec(st.forecast);if(!m)return;
+    const d=st.digest||{};const h=d.health||(d.last_fight&&d.last_fight.health);if(!h||h[0]==null)return;
+    if(h[0]<+m[2]){st.known_defect="forecast_vs_result";out.push({step:i,kind:"forecast_vs_result",forecast_health_after:+m[2],real_health_after:h[0],spec:"PORT_SPEC 13.1"})}});
+  o.known_defects=out}
 function fmtGolden(o){/* pretty header, one line per step */
-  const {steps,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+",\n \"steps\": [\n"+steps.map(x=>"  "+JSON.stringify(x)).join(",\n")+"\n ]\n}\n";return s}
+  markDefects(o);const {steps,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+",\n \"steps\": [\n"+steps.map(x=>"  "+JSON.stringify(x)).join(",\n")+"\n ]\n}\n";return s}
 const NL=String.fromCharCode(10);
 function fmtCamp(o){const {moves,checkpoints,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+","+NL+' "moves": ['+NL+moves.map((m,i)=>(i%12===0?"  ":"")+JSON.stringify(m)+(i<moves.length-1?(i%12===11?","+NL:","):"")).join("")+NL+" ],"+NL+' "checkpoints": ['+NL+checkpoints.map(x=>"  "+JSON.stringify(x)).join(","+NL)+NL+" ]"+NL+"}"+NL;return s}
 function tagsOfFight(cov){const t=[];for(const k of cov.statuses)t.push("st:"+k);for(const k of cov.plan)t.push("plan:"+k);for(const k of cov.cards)t.push("card:"+k);for(const k of cov.ups)t.push("up:"+k);for(const k of cov.segTypes)t.push("seg:"+k);for(const k of cov.imps)t.push("imp:"+k);for(const k of cov.uniq)t.push("uq:"+k);if(cov.arch)t.push("arch:"+cov.arch);if(cov.outcome)t.push("out:"+cov.outcome);for(const k of cov.bossvars)t.push("bossvar:"+k);for(const k of cov.junk)t.push("junk:"+k);return t}
@@ -473,12 +505,12 @@ function exportGolden(){
   for(const s of sel.fights){const r=runCandidate("fight",s.scn||s.id,s.tag,s.cap);
     const o={kind:"fight",id:s.id,scenario:s.scn?null:s.id,name:s.id,spec:s.scn?ser(s.scn,"scn."+s.id):ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); each step: 90% a random legal play move (unique and POWER cards weighted x4), else END TURN; stop at the outcome; one continue after it"},
       rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:r.seeds,note:"fight_seed = S.iseed (spin and escalation streams derive from it), fight_state_at_start = S.rng; see rng.json"},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
-    const f="fights/"+pad(++nf,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:s.id,moves:o.moves.length,tags:o.coverage_tags.length});}
+    const f="fights/"+pad(++nf,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:s.id,moves:o.moves.length,tags:o.coverage_tags.length,...(o.known_defects&&o.known_defects.length?{known_defects:o.known_defects.length}:{})});}
   /* the designer's two logged fights (recorded move lists, undo included) */
   if(fs.existsSync(DESIGNER_SRC)){const D=JSON.parse(fs.readFileSync(DESIGNER_SRC,"utf8"));
     for(const g of D.fights){const c=loadPage();startRun(c,g.spec);const dseeds=fightSeeds(c);const steps=[];for(const m of g.moves){const fc=(()=>{if(m!=="end")return null;const mv=movesOf(c.CMA.state()).find(x=>x.id==="end");return mv?mv.line:null})();const r=applyMove(c,m);steps.push({move:m,forecast:fc,digest:digestOf(c)})}
       const o={kind:"fight",id:g.id,scenario:null,name:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:dseeds},moves:g.moves,logged_end:g.logged_end,steps};
-      const f="fights/"+pad(++nf,2)+"_"+g.id+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:g.moves.length,designer_log:true})}}
+      const f="fights/"+pad(++nf,2)+"_"+g.id+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:g.moves.length,designer_log:true,...(o.known_defects&&o.known_defects.length?{known_defects:o.known_defects.length}:{})})}}
   else WARN.push("designer logs missing: "+DESIGNER_SRC);
   const SCR=loadScripted();
   for(const g of SCR.fights){const c=loadPage();startRun(c,g.spec);const sd=fightSeeds(c);const r=scriptedFight(c,g.script,g.id);

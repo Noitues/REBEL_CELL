@@ -50,5 +50,95 @@ flow_refs = {
 "newCampaign": "$fn:campaign.newCampaign",
 "nextThr": "$fn:campaign.nextThr"
 }
+station_pin_rules = [{
+"id": 0,
+"last_runner_pinned": true,
+"name": "A locked cells",
+"others_pinned": true,
+"pin_text": "locked cells: a cell moves only by advancing on a win, or in the free regroup after a raid",
+"regroup_unpins": true,
+"restation_free": true
+}, {
+"id": 1,
+"last_runner_pinned": false,
+"name": "B paid restation",
+"others_pinned": false,
+"pin_text": "",
+"regroup_unpins": false,
+"restation_free": false
+}, {
+"id": 2,
+"last_runner_pinned": true,
+"name": "C last runner fixed",
+"others_pinned": false,
+"pin_text": "ran the last netrun: held at their tap until the next raid has resolved",
+"regroup_unpins": false,
+"restation_free": true
+}, {
+"id": 3,
+"last_runner_pinned": true,
+"name": "last runner fixed, the rest pay",
+"others_pinned": false,
+"pin_text": "ran the last netrun: held at their tap until the next raid has resolved",
+"regroup_unpins": false,
+"restation_free": false
+}]
+station_moves = [{
+"code": "$fn:campaign.stationMove",
+"id_form": "station:<opid>@<HQ|site id>:<heat|cr|free>",
+"rule": "restation an operative; the price is Heat (restationHeat), credits (restationCost + restationStep x paid moves since the last raid) or free (pin rules A and C, the regroup, or the dead-end fallback)",
+"screen": "map"
+}, {
+"code": "$fn:campaign.advanceMove",
+"id_form": "advance:<yes|no>",
+"rule": "the winner stays or moves into the site just taken, free whatever the pins",
+"screen": "map (after a won netrun, state C.adv)"
+}, {
+"code": "$fn:campaign.evacMove",
+"id_form": "evac:<opid>",
+"rule": "an operative stationed on the raid's road gives the site up without a fight (the site becomes taken) and fights at HQ; needs lever evacuate",
+"screen": "brief (raid briefing)"
+}]
+station_reach_rule = "A netrun is launched by one operative at a site ADJACENT to their station. Adjacent = one step along a chain (tier 1 - 2 - 3 of one chain) or one step to the next chain at the same tier; our HQ is next to every tier 1 site; a tier 3 site is also next to the Corp HQ. An operative at HQ may run REMOTE at any open site next to a claimed site: Heat +remoteHeat at launch. A claimed site with nobody in it is a dormant tap."
+station_raid_rule = "Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."
+station_raid_refs = {
+"after_raid": "$fn:campaign.stnAfterRaid",
+"anchor": "$fn:campaign.stnAnchor",
+"auto_place": "$fn:campaign.stnAutoPlace",
+"forecast": "$fn:campaign.raidForecast",
+"roster": "$fn:campaign.rosterOf",
+"trace_road": "$fn:campaign.traceRoad"
+}
+station_flow_refs = {
+"advMoves": "$fn:campaign.advMoves",
+"advanceMove": "$fn:campaign.advanceMove",
+"claimedIds": "$fn:campaign.claimedIds",
+"enterSite": "$fn:campaign.enterSite",
+"evacMove": "$fn:campaign.evacMove",
+"evacWhy": "$fn:campaign.evacWhy",
+"makeRaid": "$fn:campaign.makeRaid",
+"moveFree": "$fn:campaign.moveFree",
+"nbrIds": "$fn:campaign.nbrIds",
+"noRun": "$fn:campaign.noRun",
+"occupants": "$fn:campaign.occupants",
+"pinOf": "$fn:campaign.pinOf",
+"raidCrew": "$fn:campaign.raidCrew",
+"raidForecast": "$fn:campaign.raidForecast",
+"reachInfo": "$fn:campaign.reachInfo",
+"restPrice": "$fn:campaign.restPrice",
+"rosterOf": "$fn:campaign.rosterOf",
+"routeFor": "$fn:campaign.routeFor",
+"runnable": "$fn:campaign.runnable",
+"stOf": "$fn:campaign.stOf",
+"stationMove": "$fn:campaign.stationMove",
+"stationMoves": "$fn:campaign.stationMoves",
+"stationWhy": "$fn:campaign.stationWhy",
+"stn": "$fn:campaign.stn",
+"stnAfterRaid": "$fn:campaign.stnAfterRaid",
+"stnAnchor": "$fn:campaign.stnAnchor",
+"stnAutoPlace": "$fn:campaign.stnAutoPlace",
+"traceRoad": "$fn:campaign.traceRoad",
+"traceSite": "$fn:campaign.traceSite"
+}
 id = &"b_campaign_rules"
 proto_id = "campaign_rules"

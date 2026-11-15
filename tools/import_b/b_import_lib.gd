@@ -103,6 +103,8 @@ const SINGLETONS: Array = [
 const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_params", "conditions", "count_params", "counts", "flags",
 	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "raid_fields", "rules", "sel_params", "selectors"]
 ## Top-level keys of each imported export file (anything else fails; `note` is prose, not imported).
+## campaign.json `stations` (v37 stationed cells): the keys the importer knows; anything else fails.
+const STATION_KEYS: Array[String] = ["note", "levers", "raid_levers", "pin_rules", "reach", "moves", "raid", "flow_code"]
 const FILE_KEYS: Dictionary = {
 	"cards": ["note", "classes", "neutral", "pool", "up2_riders", "cards"],
 	"implants": ["note", "iupb", "implants"],
@@ -117,7 +119,7 @@ const FILE_KEYS: Dictionary = {
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
 		"arch_pool_tier2plus", "counter_wheels", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
-		"starter_weapon_bias", "flow_code"],
+		"starter_weapon_bias", "stations", "flow_code"],
 	"classes": ["note", "levels", "classes", "talents_file"],
 	"talents": ["note", "talents", "xp_levers"],
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],
@@ -918,6 +920,15 @@ func _build_singletons() -> void:
 	var cp: Dictionary = export["campaign"]
 	var city: Dictionary = cp["city"]
 	var ht: Dictionary = cp["heat_thresholds"]
+	var stn: Dictionary = cp["stations"]
+	for k in stn.keys():
+		if not STATION_KEYS.has(k):
+			_err("campaign.json stations: unknown key '%s'" % k)
+	for k in STATION_KEYS:
+		if not stn.has(k):
+			_err("campaign.json stations: key '%s' is missing" % k)
+	if not errors.is_empty():
+		return
 	_single("campaign_rules", {
 		"corps": cp["corps"],
 		"city_chains": city["chains"],
@@ -930,6 +941,13 @@ func _build_singletons() -> void:
 		"xp_thresholds": export["classes"]["levels"]["xp"],
 		"starter_weapon_bias": cp["starter_weapon_bias"],
 		"flow_refs": cp["flow_code"],
+		"station_pin_rules": stn["pin_rules"],
+		"station_moves": stn["moves"],
+		"station_reach_rule": stn["reach"]["rule"],
+		"station_raid_rule": stn["raid"]["rule"],
+		"station_raid_refs": {"roster": stn["raid"]["roster"], "forecast": stn["raid"]["forecast"], "trace_road": stn["raid"]["trace_road"],
+			"anchor": stn["raid"]["anchor"], "auto_place": stn["raid"]["auto_place"], "after_raid": stn["raid"]["after_raid"]},
+		"station_flow_refs": stn["flow_code"],
 	})
 
 
@@ -941,6 +959,7 @@ func _cross_checks() -> void:
 	var grouped: Dictionary = {
 		"campaign.heat": cp["heat"], "campaign.raid_schedule": cp["raid_schedule"], "campaign.recruit": cp["recruit"],
 		"campaign.prices": cp["prices"], "campaign.city.site_levers": city["site_levers"],
+		"campaign.stations.levers": cp["stations"]["levers"], "campaign.stations.raid_levers": cp["stations"]["raid_levers"],
 		"street_gen.levers": export["street_gen"]["levers"], "street_gen.card_rarity_weights": export["street_gen"]["card_rarity_weights"],
 		"street_gen.implant_rarity_weights": export["street_gen"]["implant_rarity_weights"],
 		"strength_table.selection_levers": export["strength_table"]["selection_levers"],

@@ -1,8 +1,8 @@
 {
- "build_id": "v36-1 (2026-11-14)",
+ "build_id": "v37-2 (2026-11-15)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
-  "levers.json": 762,
+  "levers.json": 774,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -14,7 +14,7 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 192,
+  "campaign.json": 202,
   "classes.json": 4,
   "weapons.json": 25,
   "mods.json": 11,
@@ -29,23 +29,26 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 192,
+  "site_slots.json": 202,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2439,
   "ops_vocabulary.json": 65,
   "rng.json": 11,
-  "golden fights": 64,
+  "golden fights": 63,
   "golden raids": 32,
   "golden campaigns": 3,
-  "golden campaign checkpoints": 384,
-  "code_only.json": 649
+  "golden campaign checkpoints": 363,
+  "code_only.json": 675
  },
  "warnings": [
   "known stale text: protocol NODE fire_text 1: page TYPES text says 1; your NODE fires for cfg.nodeDmg = 1 + gunNodeAdd = 2 (fightCfg0 L796). Q designer: page text stale",
   "known stale text: protocol TURRET fire_text 2: page TYPES text says 2; your TURRET fires for cfg.turretDmg = 2 + gunTurretAdd = 3 (fightCfg0 L796). Q designer: page text stale",
   "known stale text: talent SCOPE base 2: page TALENTS text says +2; lever longShotDmg = 3 (dmgOf L2492). Q designer: page text stale",
   "known stale text: talent SCOPE base 4: page TALENTS text says 4 or more nodes; lever longShotMin = 3. Q designer: page text stale",
+  "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
+  "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
+  "known stale text: weapon COIL base 3: page WPN text says reach 3; the row reach is 2 (no reach offset: LANEG / PULSE / MORTAR / CROSS texts match their rows). Q designer: page text stale",
   "known stale text: weapon MARKS base 4: page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale"
  ]
 }

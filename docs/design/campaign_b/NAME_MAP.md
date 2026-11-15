@@ -95,6 +95,13 @@ by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
 | recruit | recruit | recruit | `recruit` | G | |
 | operator (raid) | operative | (none) | `operative` | G | `?` Prototype "operator" = the runner in a raid; GDD "operative" is the same person (ruling 2026-11-07). One word. |
 | roster | roster | roster | `roster` | G | |
+| station / stationed cell (v37) | **station** (the operative's tap: HQ or a claimed site) | (none) | `station` | G | Added at SY1 (STATIONING_SPEC, designer 2026-11-14). `?` text: "stationed at", "cell" for the operative at a site; a claimed site nobody is stationed at is a **dormant tap**. Proposed, not yet approved. |
+| reach / run remote (v37) | **reach** / **remote run** | (none) | `reach`, `remote_run` | G | A netrun launches from the station at a site next to it; an operative at HQ may run **remote** (Heat +`remoteHeat`). Proposed. |
+| pin / regroup (v37) | **pinned** / **regroup** | (none) | `pin`, `regroup` | G | Pinned = held at the station until the next raid has resolved; regroup = the free restation after a raid (pin rule A). Proposed. |
+| restation (v37) | **restation** | (none) | `restation` | G | Move a cell to another station, paying Heat or credits. Proposed. |
+| advance (v37) | **advance** | (none) | `advance` | G | After a won netrun the winner moves into the site just taken, free. Proposed. |
+| trace / trace road (v37) | **trace** / **trace road** | (none) | `trace`, `trace_road` | G | `?` "trace" already names the Heat story word and the TRACED status; the raid road that passes the site with the most launches. Proposed; check the clash before it reaches text. |
+| evacuate (v37) | **evacuate** | (none) | `evacuate` | G | Before a raid an operative on its road gives the site up without a fight and fights at HQ. Proposed. |
 | XP / level | Rank | Rank (GDD 5.3) | `rank` | G | `?` check numbers differ. |
 | session log | session log | (none) | `session_log` | G | |
 | operative loss (permanent) | operative lost | operative death | `operative_lost` | G | Same rule as GDD 1.2. |
