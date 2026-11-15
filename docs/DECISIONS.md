@@ -34,6 +34,13 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B: no raid interrupts a netrun (designer)
+Designer, on the open question (a site raid that interrupts a street makes the runner sit out, against the fiction): "I think
+we will stop the mid netrun raids, as i dont want the conflict." Ruling: a raid never starts inside a street. A raid whose
+Heat threshold is crossed during a netrun waits and fires when the street ends (won, lost or left), before the next campaign
+move. The prototype carries this first (game-v2, behind a lever, re-export), so the goldens stay the source of truth; the
+port follows that export. The open question in PORT_SPEC 14 is closed.
+
 ### 2026-11-15 — Campaign B port: stationed cells and site raids (prototype v38) are IN the port scope
 The designer played v38 and told the prototype session: "Perfect, this is feeling like the right direction. Ship it over to the
 porting session." He confirmed it to the port session himself ("Yes, sync to v38"). The port's base moves from v37-2 to v38
