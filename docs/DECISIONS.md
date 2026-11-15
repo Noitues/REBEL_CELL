@@ -34,6 +34,24 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B port: designer rulings at the start of S0 (port-campaign-b)
+Port session started on branch `port-campaign-b`, cut from `game-v2` 3a202384 (spec:
+`docs/design/campaign_b/PORT_SPEC.md`; art picks: `docs/design/campaign_b/ART_CANDIDATES.md`).
+- **City look (ART_CANDIDATES 3.1, designer 2026-11-14):** the r43 city chain is approved ("R43 with the grey diamonds
+  removed": `art/city-lint`, `art/city-layout-p0`, `art/city-layout-p1`, `art/city-test-fixes`, `art/tide-r41`, `-r42`,
+  `-r43`), **plus the corp-colored traffic** (`art/tide-traffic-corp`, adopted 2026-10-30, tuned a74be602): the colored
+  street strips and lane glow are gone (neutral grey), corp color rides in the traffic. In the port its switch
+  `traffic_corp_colour_on` defaults ON. The designer felt the r42 / r43 sheets lagged the art-pass updates; the traffic
+  branch is the street-color rework he meant. Art-pass rebases the chain onto `port-campaign-b` before slice S6 cuts raid
+  layouts from the city (B-085). Still open on the art side: the three Site buildings (teal apron tower, pale slab,
+  glass cluster) need a build decision; the netrun street keeps its own look until the netrun-zoom review.
+- **Prototype page edits (designer 2026-11-14, coordinator's recommendation):** S0's export hook and RNG instrumentation
+  in `tools/proto_web/campaign_auto.html` (no behavior change) are made on `port-campaign-b`. When the designer's tuning
+  session changes the page or the export on `game-v2`, `game-v2` is merged into `port-campaign-b` and the export is
+  re-run; `replay_golden.js` must stay at 0 mismatches. The prototype stays the tuning bench until the G2 switch.
+- **Checked at start:** `replay_golden.js` on the v36-1 page: 83 files, 3,227 steps, 0 mismatches. Export counts are
+  taken from `export_info.json` (v36-1: 762 levers, 180 cards, 53 implants, 648 functions), not from the spec text.
+
 ### 2026-10-19 — Designer rulings: corporation theme sheet (THEMES_SHEET answers; supersede the 2026-10-18 overnight theme defaults)
 Answered on `docs/handoff/gates/DESIGNER_DECISIONS_2026-10-19.md` / `drafts/themes/THEMES_SHEET.md`. Each line below replaces the
 matching default in "2026-10-18 — Overnight: defaults taken on open calls" and REPLAN_2026-10-19 §B / §G.
