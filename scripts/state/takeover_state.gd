@@ -68,6 +68,8 @@ var brood_given: int = 0
 ## Per-turn and per-fight flags of the engine that have no field of their own yet: page name -> value.
 ## (S3 keeps the rarely used ones here so the state stays serializable; S4 may promote them.)
 var flags: Dictionary = {}
+## True while an area card's ops run (page `s.aoe`: the card has the area tag).
+var aoe: bool = false
 ## True while draw() runs (the page's `s.drawing`: an empty pile reshuffles only then or at END TURN).
 var drawing: bool = false
 

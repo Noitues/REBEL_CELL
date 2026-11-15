@@ -10,6 +10,7 @@
    "lever_burnHp": "burnHp",
    "levers": "burnHp",
    "playable_junk": false,
+   "exhaust_rank": 0,
    "ops": {
     "base": [
      {
@@ -38,6 +39,7 @@
    "lever_burnHp": null,
    "levers": "junkDead",
    "playable_junk": false,
+   "exhaust_rank": 4,
    "ops": {
     "base": []
    }
@@ -51,6 +53,7 @@
    "lever_burnHp": null,
    "levers": null,
    "playable_junk": false,
+   "exhaust_rank": 5,
    "ops": {
     "base": [
      {
@@ -76,6 +79,7 @@
    "lever_burnHp": null,
    "levers": "junkHand",
    "playable_junk": true,
+   "exhaust_rank": 2,
    "ops": {
     "base": [
      {
@@ -94,6 +98,7 @@
    "lever_burnHp": null,
    "levers": "leakDmg, leakFloor, junkLeak",
    "playable_junk": false,
+   "exhaust_rank": 1,
    "ops": {
     "base": [
      {
@@ -125,6 +130,7 @@
    "lever_burnHp": null,
    "levers": "tollMax, junkToll",
    "playable_junk": false,
+   "exhaust_rank": 3,
    "ops": {
     "base": [
      {

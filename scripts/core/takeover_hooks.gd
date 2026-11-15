@@ -1,0 +1,247 @@
+class_name TakeoverHooks
+extends RefCounted
+## The hook rows of the content that are live in a fight, and the three ways rule code reads them:
+## `fire` (the `trigger` rows on a hook), `damage` (the `damage_mod` rows at a stage of the E1 order) and
+## `cost` (the `cost_mod` rows of cost0). A row is live when its source is: an implant the runner carries,
+## a runner status with stacks, a status of the segment the hook is about, a wheel status the wheel has, a
+## protocol type on the wheel (its passive rows), a POWER in play, or a junk card in hand.
+## Order (CLAUDE.md rule 7): `prio` (the page's code order on the same hook), then the source rank below,
+## then the source id, then the row's index. Nothing here names a content id.
+
+const RANK_IMPLANT := 1
+const RANK_RUNNER := 2
+const RANK_SEG := 3
+const RANK_WHEEL := 4
+const RANK_PROTOCOL := 5
+const RANK_POWER := 6
+const RANK_JUNK := 7
+## prio and rank in one sort key: prio x PRIO_SCALE + rank.
+const PRIO_SCALE := 100
+
+const ONCE_TURN := "turn"
+const ONCE_FIGHT := "fight"
+const ONCE_END := "end_turn"
+
+
+## The live rows whose op is `op` (and, for trigger / damage_mod / rule_mod, whose `on` / `stage` / `rule` is `key`),
+## for segment `seg` (-1 = no segment: no segment-status rows). Each entry: {row, rank, src, idx, seg}.
+static func rows(s: TakeoverState, C: TakeoverContent, op: String, key: String, seg: int = -1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var add := func(rank: int, src: String, list: Array) -> void:
+		for i in list.size():
+			var r: Dictionary = list[i]
+			if String(r.get("op", "")) != op:
+				continue
+			if key != "" and String(r.get(_key_field(op), "")) != key:
+				continue
+			out.append({"row": r, "rank": rank, "src": src, "idx": i, "seg": seg})
+	for k in _sorted(Array(s.cfg.imps)):
+		var imp: BImplantData = C.implants.get(k, null)
+		if imp != null:
+			add.call(RANK_IMPLANT, k, imp.ops.get("base", []))
+	for k in _sorted(s.rs.keys()):
+		if int(s.rs[k]) > 0 and C.statuses.has(k):
+			add.call(RANK_RUNNER, k, (C.statuses[k] as BStatusData).ops.get("base", []))
+	if seg >= 0 and seg < s.segs.size():
+		var st: Dictionary = s.segs[seg].st
+		for k in _sorted(st.keys()):
+			if int(st[k]) > 0 and C.statuses.has(k):
+				add.call(RANK_SEG, k, (C.statuses[k] as BStatusData).ops.get("base", []))
+	for k in _sorted(s.cs.keys()):
+		if C.statuses.has(k):
+			add.call(RANK_WHEEL, k, (C.statuses[k] as BStatusData).ops.get("base", []))
+	if op == "damage_mod":
+		var types: Array = []
+		for g in s.segs:
+			if not types.has(g.type):
+				types.append(g.type)
+		for t in _sorted(types):
+			var p: BProtocolData = C.protocols.get(t, null)
+			if p != null:
+				add.call(RANK_PROTOCOL, t, p.ops.get("passive", []))
+	for k in _sorted(s.powers.keys()):
+		if not TakeoverRules.pwr(s, String(k)):
+			continue
+		if C.uniques.has(k):
+			add.call(RANK_POWER, k, (C.uniques[k] as BUniqueData).ops.get("power", []))
+		elif C.cards.has(k):
+			add.call(RANK_POWER, k, (C.cards[k] as BCardData).ops_power)
+	var seen: Dictionary = {}
+	for c in s.deck.hand:
+		if C.junk.has(c.k) and not seen.has(c.k):
+			seen[c.k] = true
+			add.call(RANK_JUNK, c.k, (C.junk[c.k] as BJunkData).ops.get("base", []))
+	var sorted: Array[Dictionary] = []
+	sorted.assign(ProtoNum.sort_total(out, func(e: Dictionary) -> int: return int(e["row"].get("prio", 0)) * PRIO_SCALE + int(e["rank"]),
+		func(e: Dictionary) -> String: return String(e["src"]), func(e: Dictionary) -> int: return int(e["idx"])))
+	return sorted
+
+
+## True when a live row of `op` / `key` exists (a rule_mod switch, a play_lock).
+static func has_row(s: TakeoverState, C: TakeoverContent, op: String, key: String, seg: int = -1) -> bool:
+	return not rows(s, C, op, key, seg).is_empty()
+
+
+## Runs the trigger rows on hook `on` for segment `seg` (the hook's segment: selector self / taken), with the
+## `if`, `once` and `every` of each row. `base` gives the card, target and event; returns the rows that ran.
+static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int = -1) -> int:
+	var ran: int = 0
+	for e in rows(s, base.C, "trigger", on, seg):
+		var r: Dictionary = e["row"]
+		var key: String = "%s:%s:%d" % [on, e["src"], int(e["idx"])]
+		var x: TakeoverOpContext = base.derive(seg)
+		if r.has("every"):
+			var n: int = int(s.flags.get("every:" + key, 0)) + 1
+			s.flags["every:" + key] = n
+			if n % maxi(1, int(TakeoverAmt.value(r["every"], x, base.C))) != 0:
+				continue
+		if r.has("if") and not TakeoverEffects.cond(r["if"], x):
+			continue
+		var once: String = String(r.get("once", "none"))
+		if once == ONCE_TURN:
+			if int(s.flags.get("once:" + key, 0)) == s.turn:
+				continue
+			s.flags["once:" + key] = s.turn
+		elif once == ONCE_FIGHT:
+			if s.flags.has("once:" + key):
+				continue
+			s.flags["once:" + key] = s.turn
+		elif once == ONCE_END:
+			if base.ev.once.has(key):
+				continue
+			base.ev.once[key] = true
+		TakeoverEffects.run(s, r["then"], x)
+		ran += 1
+	return ran
+
+
+## The damage `d` after the `damage_mod` rows of `stage` that match the hit (page src `src`: "" for a card or a
+## fire, "virus", "pro", "counter", "tether", "cm"; `is_card` / `is_area` as hitMods works them out) on segment `i`.
+## `cls` is the hit's damage class (TakeoverHit.dmg_class) for the rows with src "dominant_prev" (ADAPT: the class
+## the wheel status holds).
+static func damage(s: TakeoverState, C: TakeoverContent, stage: String, d: int, i: int, src: String, is_card: bool, x: TakeoverOpContext, cls: String = "") -> int:
+	var applied: Dictionary = {}
+	for e in rows(s, C, "damage_mod", stage, i):
+		var r: Dictionary = e["row"]
+		var want: String = String(r.get("src", "any"))
+		if want == "dominant_prev":
+			if cls == "" or str(s.cs.get(e["src"], "")) != cls:
+				continue
+		elif not _src_ok(want, src, is_card, s.aoe):
+			continue
+		# rows of one source that differ only by `src` are alternatives (EXPOSED: card or area): one applies
+		var alt: String = "%s:%s" % [e["src"], _without_src(r)]
+		if applied.has(alt):
+			continue
+		var hx: TakeoverOpContext = x.derive(i)
+		if r.has("sel") and not TakeoverEffects.in_sel(String(r["sel"]), i, hx):
+			continue
+		if r.has("if") and not TakeoverEffects.cond(r["if"], hx):
+			continue
+		applied[alt] = true
+		var d0: int = d
+		if r.has("add"):
+			d += int(TakeoverAmt.value(r["add"], hx, C))
+		if r.has("pct"):
+			var p: float = float(d) * float(TakeoverAmt.value(r["pct"], hx, C)) / 100.0
+			d += _rounded(p, String(r.get("round", "none")))
+		if r.has("cap"):
+			d = mini(d, int(TakeoverAmt.value(r["cap"], hx, C)))
+		if bool(r.get("min1", false)) and d0 >= 1:
+			d = maxi(1, d)
+	return d
+
+
+## Page cost0, the content's part: the `cost_mod` rows that apply to card `c`, from cost `v`. Returns {"set": bool,
+## "v": the cost after the subtractions (each with its floor, row order), "add": the additions to make after the
+## engine's own build cuts}. A `set` row (U_KEY) wins outright ({"set": true, "v": its value}).
+static func cost(s: TakeoverState, C: TakeoverContent, c: TakeoverCardState, v: int) -> Dictionary:
+	var def: BCardData = C.card(c.k)
+	var adds: int = 0
+	for e in rows(s, C, "cost_mod", ""):
+		var r: Dictionary = e["row"]
+		if not _cost_applies(s, C, r, def, String(e["src"])):
+			continue
+		var x := TakeoverOpContext.make(s, C)
+		if r.has("set"):
+			return {"set": true, "v": int(TakeoverAmt.value(r["set"], x, C)), "add": 0}
+		var a: int = int(TakeoverAmt.value(r.get("add", 0), x, C))
+		if bool(r.get("per_copy_in_hand", false)):
+			var n: int = 0
+			for h in s.deck.hand:
+				if h.k == String(e["src"]):
+					n += 1
+			a *= n
+			if r.has("cap_total"):
+				a = mini(a, int(TakeoverAmt.value(r["cap_total"], x, C)))
+		if a < 0:
+			v = maxi(int(r.get("floor", 0)), v + a)
+		else:
+			adds += a
+	return {"set": false, "v": v, "add": adds}
+
+
+## The `n` of the first live rule_mod row named `rule` (0 when none; a row without `n` counts as 1).
+static func rule_n(s: TakeoverState, C: TakeoverContent, rule: String) -> int:
+	var tot: int = 0
+	for e in rows(s, C, "rule_mod", rule):
+		var r: Dictionary = e["row"]
+		tot += int(TakeoverAmt.value(r.get("n", 1), TakeoverOpContext.make(s, C), C))
+	return tot
+
+
+static func _cost_applies(s: TakeoverState, C: TakeoverContent, r: Dictionary, def: BCardData, src: String) -> bool:
+	match String(r.get("which", "")):
+		"first_in_turn":
+			return int(s.flags.get("nPlayed", 0)) == 0
+		"first_while_zd":
+			return bool(s.flags.get("zd", false))
+		"kind":
+			return def.kind == String(r["kind"])
+		"tag":
+			return def.ops_tags.has(String(r["tag"]))
+		"all_but_answers":
+			return not def.junk and not def.ops_tags.has(TakeoverEffects.TAG_ANSWER)
+	assert(false, "cost_mod which %s has no rule" % str(r.get("which")))
+	return false
+
+
+## A percentage change rounded as the row says: "up" rounds its size up (page `d - Math.ceil(d * pct / 100)`,
+## `d + Math.ceil(...)`), "none" truncates it.
+static func _rounded(p: float, mode: String) -> int:
+	var m: int = int(ceilf(absf(p))) if mode == "up" else int(absf(p))
+	return -m if p < 0.0 else m
+
+
+static func _src_ok(want: String, src: String, is_card: bool, aoe: bool) -> bool:
+	match want:
+		"any": return true
+		"card": return is_card
+		"area": return aoe and src == ""
+		"virus": return src == "virus"
+		"protocol": return src == "pro"
+		"counter": return src == "counter"
+		"hostile": return src == "pro" or src == "counter"
+		"tether": return src == "tether"
+		"fire_card": return src == ""
+	return false
+
+
+static func _without_src(r: Dictionary) -> String:
+	var d: Dictionary = r.duplicate()
+	d.erase("src")
+	return JSON.stringify(d, "", true)
+
+
+static func _key_field(op: String) -> String:
+	match op:
+		"trigger": return "on"
+		"damage_mod": return "stage"
+		"rule_mod": return "rule"
+	return "which"
+
+
+static func _sorted(a: Array) -> Array:
+	var out: Array = a.duplicate()
+	IdSort.sort_ids(out)
+	return out

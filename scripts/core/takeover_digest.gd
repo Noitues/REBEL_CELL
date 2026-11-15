@@ -39,7 +39,7 @@ static func first_diff(got: Variant, want: Variant, path: String = "") -> String
 		if not got is Dictionary:
 			return "%s: not a dictionary (%s)" % [path, str(got)]
 		var keys: Array = (want as Dictionary).keys()
-		keys.sort()
+		IdSort.sort_ids(keys)
 		for k in keys:
 			if not (got as Dictionary).has(k):
 				return "%s.%s: missing" % [path, k]

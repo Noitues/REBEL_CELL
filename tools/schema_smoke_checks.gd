@@ -1680,6 +1680,20 @@ func _s1_campaign_b_schemas() -> int:
 	if not status.validate().is_empty():
 		print("EG1 status: a wheel status with a lever start value failed: ", status.validate())
 		fails += 1
+	# S3b: a junk kind's exhaust rank (page JUNKPRI) is -1 (unranked) or a rank from 0.
+	var junk := BJunkData.new()
+	junk.id = &"b_junk_x"
+	junk.proto_id = "x"
+	junk.text = "t"
+	junk.why = "w"
+	junk.exhaust_rank = -2
+	if junk.validate().size() != 1:
+		print("S3b junk: expected 1 problem (exhaust_rank -2), got ", junk.validate())
+		fails += 1
+	junk.exhaust_rank = 0
+	if not junk.validate().is_empty():
+		print("S3b junk: rank 0 failed: ", junk.validate())
+		fails += 1
 	# EG1: the corp spin table is required and the back spin range must be ordered.
 	var spin_rules := BTakeoverRulesData.new()
 	spin_rules.id = &"b_takeover_rules"

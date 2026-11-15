@@ -188,6 +188,7 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 					g.owner = TakeoverSegmentState.OWNER_US
 					g.hp = cfg.flip_hp
 	s.iseed = seed
+	s.flags["zd"] = true  # page newFight zd: true (ZERO DAY: the first card while it holds)
 	s.esc_order = esc_order_of(seed, types)
 	intent_to(s, 8, C)
 	for k in cfg.wst:
@@ -237,7 +238,7 @@ static func esc_order_of(seed: int, types: Array) -> PackedStringArray:
 	for t in types:
 		if t != "CORE" and not u.has(t):
 			u.append(t)
-	u.sort()
+	IdSort.sort_ids(u)
 	ProtoRng.from_state(ProtoRng.fight_escalation_order_seed(seed)).shuffle(u)
 	return PackedStringArray(u)
 

@@ -40,7 +40,7 @@ func is_ours() -> bool:
 ## The golden digest form `owner:TYPE:hp:virus:statuses` (statuses `NAME=n` sorted by name).
 func digest() -> String:
 	var keys: Array = st.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var parts: PackedStringArray = PackedStringArray()
 	for k in keys:
 		parts.append("%s=%s" % [k, str(st[k])])

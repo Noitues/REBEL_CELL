@@ -74,7 +74,7 @@ ops_ok = [[{
 "flag": "jam"
 }]]
 ops_power = []
-ops_tags = PackedStringArray()
+ops_tags = PackedStringArray("disabler")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"

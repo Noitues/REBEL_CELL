@@ -1,75 +1,57 @@
-# STATE — rules (Campaign B port, slice S3 fight core) — 2026-11-15
+# STATE — rules (Campaign B port, slice S3 fight core, part 2) — 2026-11-15
 
 | | |
 |---|---|
-| Session | S3 fix-rules agent, Opus (first session of S3) |
-| Branch / commit | port-b/s3 from port-campaign-b @ 41d218c4 (pushed: no) |
+| Session | S3b fix-rules agent, Opus (second session of S3) |
+| Branch / commit | port-b/s3 (see the hand-back RESULT for the sha; pushed: no) |
 | Context at handoff | about 60 % of the window |
-| Reason | threshold (the brief: "This slice is large: stop at 60 %") |
+| Reason | threshold; the play phase is done and green, the rest is listed below |
 
-## Current goal
-Brief `D:/rc_tmp/port_b/briefs/S3_fight_core.md` (read it first). PORT_SPEC 6, S3: "Every operation and status has a
-test; golden fights replay up to their first END TURN." Scope: everything up to, not including, END TURN.
+## Goal
+Briefs `D:/rc_tmp/port_b/briefs/S3b_card_play_handlers.md` and `S3_fight_core.md` (machine rules binding).
 
-## Done (part 1)
-- State: `scripts/state/takeover_state.gd`, `takeover_segment_state.gd`, `takeover_deck_state.gd`,
-  `takeover_card_state.gd`, `takeover_fight_config.gd`, `takeover_fight_request.gd`.
-- Setup: `scripts/core/takeover_setup.gd` (fightCfg0 + fightCfg + applyUq + startStreetFight numbers; newFight +
-  startImps). **Bit-exact on all 63 goldens**: whole cfg and the post-setup digest incl. the fight-stream state
-  (`tests/unit/test_takeover_setup.gd`, 3 tests green).
-- Content access: `scripts/core/takeover_content.gd` (kinds by proto id, levers id -> value from the 4 configs).
-- Engine primitives: `scripts/core/takeover_rules.gd` (cnt_key, null_on, pwr, soft_on, ptrs, draw1 / draw,
-  plan_step_name / plan_list = seqStepAt names for the digest).
-- Digest + comparator: `scripts/core/takeover_digest.gd`.
-- Handler registry: `scripts/core/takeover_effects/` (`TakeoverEffects` registry + selectors / conditions / counts,
-  `TakeoverAmt`, `TakeoverOpContext`, `TakeoverOpHandler`; ONE handler so far: `takeover_op_mark.gd`). Selectors
-  ported: target, it/self, corp_all, ours_all, corp_weakest, corp_strongest; counts: status_stacks; conditions: none.
-  Unknown ones assert (fail loudly).
-- Fixture tool: `tools/import_b/golden_fight_inputs.js` (node, run by path) -> `tests/fixtures/b_golden_fights/inputs.json`:
-  per golden fight the request inputs, the page cfg and the page's setup digest. Re-run after any re-export.
-- Importer fix: `BWheelData.hp` default -1 -> 0 (14 wheels re-imported). DECISIONS "Takeover fight start ported bit
-  for bit; one importer default fixed; three export gaps (slice S3, part 1)".
-- `test_import_b` id grep now also scans `takeover_*.gd` (allowed literal: `sig` in takeover_fight_config.gd = page cfg field).
-- TECH_SPEC 5.7 "Takeover core" written (short).
+## Done (part 1 + EG1 + part 2)
+- Part 1: state, setup bit for bit (`test_takeover_setup`), digest, registry. EG1: spins, wheel status starts, POWER rows,
+  IUPB as data.
+- Part 2 (this session):
+  - `scripts/core/takeover_session.gd` (A2: why_not codes as data, cost0 / cardCost, canTarget, play, afterPlay, replay,
+    boss_check, check, seal_fix, undo, golden move ids `play:I`, `play:I@T`, `play:I@+1/-1`, `undo`).
+  - `scripts/core/takeover_hit.gd` (hitMods / hit / hit0 / flip / coreDisarm / fire (yours) / spike_fire / giveSt /
+    fire_charges / isPS / psPay), `takeover_hooks.gd` (live rows: rows / fire / damage / cost / rule_n),
+    `takeover_event.gd` (page ev: took, flips, fresh, fired, gb, blk, the act in progress).
+  - `takeover_rules.gd` gained nb / within / nbx / withinx / wl_blocked / adj_ours / corp_segs / throttled / draw_n /
+    lock_on / spin_now / pointer_lands / delay_of / has_junk / junk_out / ours / armed_types (+ `armed_types_fn` for S4).
+  - Effects: selectors (about 30), conditions (about 60), counts (about 30) in `takeover_effects.gd`; 54 handler files
+    `takeover_op_<id>.gd` (12 are standing rows: trigger, damage_mod, cost_mod, rule_mod, start_status, start_mod,
+    status_extend, play_lock, barrier, immune, fight_flag, health_mod).
+  - Harness `tests/unit/test_takeover_golden_fights.gd`: 63 / 63 match up to the first END TURN; 2 of them
+    (05_ref_pointer_strong_boss, 33_fight_unique_key) only up to their DISARM move (needs armed types = S4 resolver).
+    203 of 212 moves replayed. `tests/unit/test_takeover_ops.gd`: one test per handler group (23 tests).
+  - Translation fixes (DECISIONS "Takeover card play and the operation handlers"): aoe tags, disabler tags + SNARE,
+    junk `exhaust_rank` (export reads JUNKPRI from the page source; `BJunkData.exhaust_rank` + smoke check).
+  - GDD v3 section 2 rules draft in `docs/design/campaign_b/GDD_v3_OUTLINE.md`.
+  - Bare `.sort()` in the takeover scripts switched to `IdSort.sort_ids`.
 
-## Checks
-- `python tools/run_tests.py -j 1 --select test_takeover` 7/7, `--select test_import_b` 9/9, `--select test_suite_integrity` 8/8.
-- QUICK precommit: see the commit's RESULT block.
+## Open items (in order)
+1. S4: register `TakeoverRules.armed_types_fn` (resolve on a copy, disarm cleared) -> the 2 DISARM fights replay fully
+   (remove them from NEEDS_RESOLVER in the harness). SNAP NUDGE (`nudge` asserts) needs the same resolver.
+2. Ops still without a handler (END TURN pickers): aim, aim_land, junk_in, seal_corp, wall_corp, wall_own
+   (`test_takeover_ops.gd` PENDING lists them; remove from it as they land).
+3. Statuses: play-phase behavior is covered through the hooks (FOCUS, STATIC, EXPOSED, ADAPT, TETHER, BRITTLE, THORNS,
+   PLATING, REBOOTW, ENRAGE, TEMPO, FRAGILE, SEALED, STUN give-rules). Per-status unit tests for each hook row are thin:
+   the END TURN ones (CORRODE, HARDEN, PLATING tick, REBOOT, JAMMED, THROTTLED, TRACED, SHROUD, STUN proto cancel) are
+   S4's call order; add a test per status there (rule 6).
+4. Named ops not ported: kill_list, virus_seed_nb, rider_virus (assert loudly).
+5. Data order gaps for the coordinator (DECISIONS entry): hitmods_card prio (FOCUS / STATIC / EXPOSED vs MARKSMAN /
+   HOLLOWPOINT), boss variant f damp rounding, corp_fw_nb naming. Plan rows of boss variants are not a hook source yet.
+6. Remaining literals EG1 left (class bonuses in fight_config, pointer positions [0,4,8] / [0,3,6,9] in ptrs, boss
+   phase test): untouched.
 
-## Open items (part 2, in order)
-1. **Card play A2** in `scripts/core/takeover_session.gd`: `play(s, hand_index, target)` with the page order: refuse
-   (outcome, `playable`, `canTarget`), pay (`cardCost`, freePerTurn / freeN), card to discard / exh, playHp, the card's
-   ops (`BCardData.ops` base / up1 / up2 by tier; `ops_ok` conditions; `ops_tgt_hp_max`), afterPlay riders (CHAIN, echo,
-   `up2_rider`), kind counters, bossCheck, check (won / lost), fresh flips. Unusable reasons as data (`why` text).
-   Read the page: `tools/proto_web/campaign_auto.html` L1145-1167 (canTarget / playable / play), L1501 (afterPlay),
-   L753 (hitMods), L1051 (flip), L1076-1099 (hit / hit0), L1168-1173 (check / bossCheck). Moves are `play:I` / `play:I@T`.
-2. **Handlers** for every op the 63 goldens hit before their first `end` (71 distinct cards; list via
-   `D:/rc_tmp/port_b/s3/scope.py`), then the rest of the 61 fight ops (raid `r_*` are S6). Each with a unit test in
-   `test_takeover_effects.gd` (or one file per group, add to the manifest).
-3. **Parity harness** `tests/unit/test_takeover_golden_fights.gd` (parity tier in the manifest): from inputs.json build
-   the fight, apply each golden move up to the first `end`, compare `TakeoverDigest.of` with `steps[i].digest`
-   (first diff: file, move index, field). 212 play moves in all.
-4. Statuses: holder / duration / tick from `BStatusData`; END-TURN hooks as pure handlers (call order is S4).
-5. GDD v3 section 2 (Combat) first draft from ENGINE_ORDER A1 / A2 into `docs/design/campaign_b/GDD_v3_OUTLINE.md`.
-6. `QUICK=1 bash tools/precommit.sh --base game-v2` at the end (known pre-existing red: test_no_bare_id_sort).
-
-## Export gaps (NEEDS for the coordinator; held as const tables meanwhile)
-- `SPINS` and the corp wheel-status start values (`ST[k].init()`): `takeover_setup.gd` consts.
-- Behavior rows of the 12 non-unique POWER cards (OVERFLOW etc.): `TakeoverRules.POWER_RULE` names three.
-- Upgraded implants (IUPB, `cfg.impUp`): not ported, no golden uses them; setup asserts empty.
-- Boss variant step names (STERILIZE / DEFUSE / COMPARTMENTS suffixes) are literal in `plan_step_name`; they belong
-  in `plans.json` boss_variants (BTakeoverRulesData.boss_variants) — switch to the data when S4 runs the steps.
-
-## Next three actions
-1. Read the page's play / playable / canTarget / cardCost (L1145-1167) and write `takeover_session.gd`.
-2. Write `test_takeover_golden_fights.gd` early (it reports the first failing op per file) and iterate handlers.
-3. Port hit / hitMods / hit0 / flip into `takeover_rules.gd` (E1 order), then the `hit` / `status` / `draw` /
-   `energy` handlers (the most used ops).
-
-## Gotchas (new this session)
-- `godot -s addons/gut/gut_cmdln.gd -gtest=...` runs the WHOLE suite here (the .gutconfig dirs win): use
-  `python tools/run_tests.py -j 1 --select <name>` only.
-- Python `open(...,'w')` on Windows writes CRLF: use `newline=''`. `test_import_b`'s id grep splits on "\n" literally,
-  so a CRLF test file makes every literal look like a hit.
-- Plan step `effects` entries are `{"kind", "params"}` (not the page's `{"k"}`).
-- Node is available (v24); load the page in `vm` like `replay_golden.js` to dump any page state for debugging.
+## Gotchas (new)
+- `TakeoverEffects.run` treats an op's `if` as the op_mods guard EXCEPT for ops in OWN_IF (branch, trigger, damage_mod,
+  r_*), whose `if` is their own parameter. A branch whose condition was false used to vanish.
+- Hit / status / heal re-check the selector's side per segment (`sel_side`; `target` follows the card's target kind).
+- Re-export: `node tools/proto_web/export/export_proto.js --no-golden` (several minutes; run in the background), then
+  `git checkout tools/proto_web/export/data/export_info.json` (--no-golden drops the golden counts), then
+  `godot --headless --path . -s tools/import_b/import_b.gd`. A crashed export leaves half-written data: `git checkout` it.
+- Debug a move: `D:/rc_tmp/port_b/s3b/peek_move.py <fight prefix> <move index>` (card, before / after).

@@ -34,6 +34,33 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: Takeover card play and the operation handlers; three translation fixes (slice S3, part 2)
+- **Card play (A2)** is `TakeoverSession` (legality with the reason as data: `why_not` codes fight_over / junk / play_lock /
+  health / energy_x / energy / rule / no_target; pay; ops; afterPlay; kind counters; boss phase; win / lose; undo that
+  S4 clears at END TURN). The hit pipeline (hitMods / hit / hit0 / flip / fire / giveSt / fireCharges) is `TakeoverHit`;
+  content rows are read through `TakeoverHooks` (trigger, damage_mod by E1 stage, cost_mod, rule_mod) from the live
+  sources: implants, runner / segment / wheel statuses, protocol passives, POWERs in play, junk in hand.
+- **Row order** on one hook or stage: `prio`, then source rank (implant, runner status, segment status, wheel status,
+  protocol, power, junk), then source id, then row index (rule 7). Rows of one source that differ only by `src` are
+  alternatives (EXPOSED: card or area hit; applied once). A percentage `round: up` rounds the size of the change up
+  (page `d - Math.ceil(d*p/100)`).
+- **Translation fixes** (the export's ops files, re-exported with `--no-golden`, re-imported; goldens untouched):
+  (1) card tag `aoe` on all 13 cards of the page's AOE_CARDS (only OVERLOAD, SALVO, DETONATE had it: SHRAPNEL, BARRAGE,
+  FIRESTORM, ORBITAL, SCATTER, SHOCKWAVE, FALLOUT, DOMINO, BROADCAST, GUNLINE did not); (2) tag `disabler` on SIGNALLOSS
+  and FLATLINE (page DISABLERS), and the SNARE implant reads `disabler` (it read `snare`, which only SIGNALLOSS had);
+  (3) junk rows carry `exhaust_rank` (page JUNKPRI, read from the page source; `BJunkData.exhaust_rank`, schema smoke
+  check): answers exhaust BURN, LEAK, HANDSHAKE, TOLL, DEADCODE, GLITCH in that order (the vocabulary's "junk.json
+  order" was alphabetical). Each made a golden fight match.
+- **Armed types** (DISARM's rule; page armedTypes runs the END TURN resolver on a copy) are a hook S4 fills
+  (`TakeoverRules.armed_types_fn`); the two golden fights that play DISARM before their first END TURN replay up to that
+  move until then. SNAP NUDGE asserts the same way. Plan-step ops aim, aim_land, junk_in, seal_corp, wall_corp and the
+  card op wall_own wait for S4 (their pickers are END TURN code).
+- Open for the coordinator (not changed here): data `prio` on hitmods_card rows does not reproduce the page order when
+  STATIC / EXPOSED meet MARKSMAN / HOLLOWPOINT (FOCUS, STATIC, EXPOSED carry prio 0, the implants 1 and 2; page order is
+  implants first); the boss variant f damp row (`round: up` on a negative pct) needs "round the result up" (page
+  `ceil(d*(100-p)/100)`), the opposite of STATIC's; the FIREWALL shield selector is named corp_fw_nb but the page shields
+  either owner's segments next to their own FIREWALL (ported as the page does).
+
 ### 2026-11-15 — Campaign B port: the three Takeover export gaps closed as data (EG1)
 - **Spins and wheel-status starts**: `wheels.json` carries `spins` (page `SPINS`, read from the page source by `srcOf`) and
   `spin_back` (min 1, max 3: the second spin of `spinAt`; the export fails if the page's form changes); `statuses.json`

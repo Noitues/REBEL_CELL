@@ -1296,6 +1296,9 @@
       "sel": "corp_adj_ours"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -1985,6 +1988,9 @@
       "c": "always"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -5263,7 +5269,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "DOSSIER",
@@ -6059,6 +6068,9 @@
       "sel": "corp_hit_this_turn"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -6628,7 +6640,10 @@
       }
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "FLATLINE",
@@ -6730,6 +6745,9 @@
       "flag": "jam"
      }
     ]
+   ],
+   "ops_tags": [
+    "disabler"
    ]
   },
   {
@@ -7767,6 +7785,9 @@
       ]
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -10081,7 +10102,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "OUTBREAK",
@@ -12640,7 +12664,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "SCRAMBLE",
@@ -12922,6 +12949,9 @@
       "sel": "corp_all"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -13196,7 +13226,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "SHRED",
@@ -13510,7 +13543,7 @@
     ]
    ],
    "ops_tags": [
-    "snare"
+    "disabler"
    ]
   },
   {

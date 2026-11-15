@@ -104,7 +104,7 @@ ops_ok = [[{
 "sel": "corp_hit_this_turn"
 }]]
 ops_power = []
-ops_tags = PackedStringArray()
+ops_tags = PackedStringArray("aoe")
 ops_tgt_hp_max = []
 why = "no corp segment was damaged this turn"
 up2_rider = ""

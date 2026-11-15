@@ -62,7 +62,7 @@ func load_all() -> void:
 		var res: Resource = load(path)
 		var ids: Dictionary = res.get_script().get_script_constant_map().get("PROTO_IDS", {})
 		var fields: Array = ids.keys()
-		fields.sort()
+		IdSort.sort_ids(fields)
 		for f in fields:
 			var lid: String = ids[f]
 			if not levers.has(lid):
@@ -92,7 +92,7 @@ func _load_kind(kind: String) -> Dictionary:
 	var dir: String = ROOT.path_join(kind)
 	var files: PackedStringArray = DirAccess.get_files_at(dir)
 	var names: Array = Array(files)
-	names.sort()
+	IdSort.sort_ids(names)
 	for f in names:
 		var fn: String = String(f).trim_suffix(".remap")
 		if fn.get_extension() != "tres":

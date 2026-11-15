@@ -11,6 +11,7 @@ why = "LEAK: junk, cannot be played. While it is in your hand at END TURN your w
 lever_burn_hp = ""
 levers = "leakDmg, leakFloor, junkLeak"
 playable_junk = false
+exhaust_rank = 1
 ops = {
 "base": [{
 "on": "end.hand",

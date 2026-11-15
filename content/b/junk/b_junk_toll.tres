@@ -11,6 +11,7 @@ why = "TOLL: junk, cannot be played. While it is in your hand every other card y
 lever_burn_hp = ""
 levers = "tollMax, junkToll"
 playable_junk = false
+exhaust_rank = 3
 ops = {
 "base": [{
 "add": 1,
