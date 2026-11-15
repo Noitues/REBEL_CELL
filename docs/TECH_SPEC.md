@@ -201,6 +201,21 @@ subscribe and animate events with Tweens. Views emit intent signals up
   digest after every street move, the fight digest at each fight's first and last state), `test_street_rules`. The
   fixtures are written from the page by `tools/proto_web/export/street_fixture.js` (read-only: no hook).
 
+### 5.10 Raid core (Campaign B, port slice S6; raids PROVISIONAL)
+- **State**: `state/b_raid_state.gd` holds the page's raid record `d` (ops, weapons, devices, waves, front per path,
+  HQ integrity, history), `lv` (a typed copy of `BRaidConfigData` with the raid's own lever overrides) and the derived
+  `grid` (`core/raid_grid.gd`: cells, paths, crossings, chokes, operative and turret spots, sites).
+- **Layouts** (`core/raid_layout.gd`, `raid_layout_validator.gd`): a library layout (`content/b/layouts`), a page dict or
+  a generated one; the validator returns `{rule, text}` errors (grid size, path shape, entries, sites, no-build...);
+  `raid_city_cut.gd` cuts a layout from `content/city/city_A2.json` roads.
+- **Round** (`core/raid_round_resolver.gd`): `resolve(state, content)` plays the 8 ticks in ENGINE_ORDER B order
+  (ranged, acts, moves, walls, frames, round end: fronts, pay, XP, level-ups, device overrun, contested slots,
+  next round); `forecast` runs it on a clone (preview == result). Acts are summed from data ops (`core/raid_acts.gd`),
+  never from content ids; ties break by id. Placement (`raid_placement.gd`) says why a cell is refused.
+- **Rolls**: `raid_rolls.gd` on the raid state's own `rng` stream (shop, offers, auction).
+- **Tests**: test_raid_layout_validator, test_raid_golden (fixtures by `tools/proto_web/export/raid_fixture.js`, read-only),
+  test_raid_ops.
+
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
 1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;

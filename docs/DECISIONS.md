@@ -34,6 +34,35 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the raid core (slice S6; raids PROVISIONAL)
+- **Scope landed**: raid layout + validator (`core/raid_layout.gd`, `raid_layout_validator.gd`, `raid_grid.gd`,
+  `raid_city_cut.gd`), raid state (`state/b_raid_state.gd`, the page's raid record + a typed `lv` copy of
+  `BRaidConfigData`), the round resolver (`core/raid_round_resolver.gd`, page `resolveRound`, ENGINE_ORDER B order) with
+  data-driven acts (`core/raid_acts.gd`), placement, rolls (shop, offers, auction) and the raid digest. Not landed (open,
+  STATE_rules.md): `newState` / `makeRaid` (waves, lane plan, turrets), the layout generator, the site-raid builder and
+  the aftermath (S7).
+- **Schema change (rule 8)**: `BRaidRulesData` gains the page's engine tables (weapon / device / mod / trait / talent /
+  synergy / chain orders, talent stacking, unit tags, strike rank, class-weapon synergy, link default, relic effects,
+  auction rule, max traits), exported as `roles.json engine_tables` by export_proto.js from page literals (regex reads that
+  fail loudly), imported by b_import_lib.gd; validate refuses empty orders; schema smoke check added. Only roles.json
+  changed on re-export.
+- **Acts from data**: every r_act / r_aura / rule_mod op of weapons (base, star3, star4), mods, traits, talents and trait
+  synergies sums in the page's wCalc stage order; flag fields (tank_dmg, skeet_dmg) combine add -> max (mods ANTIARM /
+  ANTIAIR write them as "add"); count-form amounts are applied in the late block. Unit tags (tank, skeet, snipe resist)
+  come from the engine table, device behavior from `r_dev_*` rules, chain labels from `chain_by_rule`; no content id in
+  rule code (proc labels are `const` lines, as in S3).
+- **Parity fix**: the kill-pay procs (BOUNTY, SCRAPPER, ...) fire in REVERSE synergy order, as the page's `fired[]` shows
+  (campaign raid rounds 34 -> 37 / 37).
+- **Real-city cut**: the plain Old City cut (11 x 9 of 120 m, 3 paths) is REFUSED by the validator ("the entry of path C
+  (D1) lies on the way of path A (step 3)"); cutting with `avoid_shared_entries` gives a legal layout (old_city_b).
+- **Data quirks noted, no prototype bug changed**: the SPLASH mod's op order matters (kept); the VOLLEY aura counts once
+  per neighbor; MENDER's op radius is a literal while the `menderR` lever exists; OPPORTUNIST and NAIL star 4 both write
+  vs_held_dmg; some page texts are stale against the ops. Designer question: none new.
+- **Tests**: test_raid_layout_validator (16 library layouts legal with the page's verdict, one counter-example per rule,
+  real city), test_raid_golden (35 / 35 raids, 450 digests, 960 tick frames, forecast == result; 37 / 37 campaign raid
+  rounds from the injected AMR_BOT setup), test_raid_ops (every role and chain live, 54 / 65 act fields; the rest listed;
+  result = facts; HQ damage only on a breach).
+
 ### 2026-11-15 — Campaign B: no raid interrupts a netrun (designer)
 Designer, on the open question (a site raid that interrupts a street makes the runner sit out, against the fiction): "I think
 we will stop the mid netrun raids, as i dont want the conflict." Ruling: a raid never starts inside a street. A raid whose
