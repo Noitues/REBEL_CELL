@@ -104,3 +104,25 @@ func test_a_changed_golden_is_caught() -> void:
 	bad["last_round"]["frames"][3]["units"][0][2] = -1
 	assert_ne(RaidDigest.first_diff(dg, bad, ""), "", "a changed unit hp in a tick frame is a difference")
 	assert_eq(RaidDigest.first_diff(dg, dg.duplicate(true), ""), "", "equal digests")
+
+
+## The raid rounds inside the 3 campaign goldens: the state after each AMR_BOT setup is injected (the port does not
+## port the bot), the round resolves, and the digest equals the page's after that `round` move.
+func test_campaign_raid_rounds_replay_exactly() -> void:
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/b_raid/campaign_rounds.json"))
+	var rounds: Array = (j as Dictionary)["rounds"]
+	var bad: Array[String] = []
+	for r in rounds:
+		var s: BRaidState = BRaidState.from_page(r["pre"], K.cfg, K)
+		var fc: Variant = RaidRoundResolver.forecast(s, K)
+		var ev: Variant = RaidRoundResolver.resolve(s, K)
+		var why: String = "refused" if ev == null else RaidDigest.first_diff(RaidDigest.of(s, K, ev, r.get("site_raid")), r["digest"], "")
+		if why == "" and fc != null:
+			why = RaidDigest.first_diff(fc["frames"], ev["frames"], "forecast.frames")
+		if why != "":
+			bad.append("%s move %d: %s" % [r["file"], int(r["at"]), why])
+	gut.p("campaign raid rounds: %d / %d exact" % [rounds.size() - bad.size(), rounds.size()])
+	for b in bad:
+		gut.p("  " + b)
+	assert_gt(rounds.size(), 30, "the campaign goldens hold raid rounds")
+	assert_eq(bad.size(), 0, "every campaign raid round replays exactly")

@@ -47,6 +47,27 @@ for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
   const sr = C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rctx.route.sr.kind, target: C.rctx.route.sr.target, why: C.rctx.route.sr.why, n: C.rctx.route.sr.n, core: C.rctx.route.sr.core, lanes: C.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null;
   out.push({ file: f, new_state: { seed: last.seed, opt: plain(last.opt), raw: last.raw }, start, site_raid: sr, moves: g.moves.slice(di + 1), deploy_step: di });
 }
+/* the raid rounds inside the campaign goldens: the raid state right after each `bot:raid_setup` (the AMR_BOT setup the port does not port) and the
+   page's raid digest after the `round` move that follows it */
+const campRounds = [];
+const withGen = (C, AMx) => { const st = plain(C.rs); if (!st.gspec.layout) { const L = AMx.__export.genLayout(C.rs.gspec); st.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: [], spur: [] }) } return st };
+const srOf = C => C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rctx.route.sr.kind, target: C.rctx.route.sr.target, why: C.rctx.route.sr.why, n: C.rctx.route.sr.n, core: C.rctx.route.sr.core, lanes: C.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null;
+const CG = path.join(HERE, "data", "golden", "campaigns");
+for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
+  const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
+  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed); let pending = null, raidNo = 0, lastRaids = 0;
+  for (let i = 0; i < g.moves.length; i++) {
+    const m = g.moves[i];
+    if (m === "bot:brief_slots") { require("vm").runInContext("botSlots(CMA.C)", c); continue }
+    if (m === "bot:raid_setup") { const B = c.AM.BOT, s = c.CMA.C.rs; B.talents(s); B.auction(s); B.draft(s); B.devDraft(s); B.talents(s); B.setup(s); if (B.late(s)) { B.talents(s); B.setup(s) }
+      pending = { file: f, at: i + 1, pre: withGen(c.CMA.C, c.AM), site_raid: srOf(c.CMA.C) }; continue }
+    const r = c.CMA.move(m); if (r && r.ok === false) throw new Error(f + ": move " + i + " refused: " + m);
+    if (m === "round" && pending) { pending.digest = RG.digestOf(c); campRounds.push(pending); pending = null }
+  }
+}
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, "campaign_rounds.json"), JSON.stringify({ about: "raid rounds of the campaign goldens (slice S6), written by tools/proto_web/export/raid_fixture.js; do not edit", rounds: campRounds }) + "\n");
+console.log("wrote", campRounds.length, "campaign raid rounds");
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "raids.json"), JSON.stringify({ about: "raid fixtures of slice S6, written by tools/proto_web/export/raid_fixture.js from the golden raids; do not edit", raids: out }) + "\n");
 console.log("wrote", out.length, "raids to", path.join(OUT, "raids.json"));

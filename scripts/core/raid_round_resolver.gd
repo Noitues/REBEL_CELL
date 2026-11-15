@@ -540,7 +540,11 @@ func _kill(u: Dictionary, t: int, a: Variant, how: String) -> void:
 		var os: Dictionary = ost[a["opId"]]
 		os["kills"] = int(os["kills"]) + 1
 		var c: int = int(a.get("kill_pay", 0)) + int(a.get("pay", 0))
-		for sid in a.get("kill_pay_by", []):
+		# the kill-pay synergies proc in reverse synergy order (the page tests SCRAPPER before BOUNTY; the pay itself is
+		# the first in synergy order)
+		var kpb: Array = (a.get("kill_pay_by", []) as Array).duplicate()
+		kpb.reverse()
+		for sid in kpb:
 			_proc(a, String(sid))
 		if int(a.get("head_pay", 0)) > 0 and not bool(os["head"]):
 			c += int(a["head_pay"])
