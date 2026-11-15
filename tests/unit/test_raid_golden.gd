@@ -21,10 +21,11 @@ func before_all() -> void:
 	fix = (j as Dictionary)["raids"]
 
 
-## Replays one fixture; returns "" when every digest matches, else the first difference.
-func replay(r: Dictionary) -> String:
+## Replays one fixture; returns "" when every digest matches, else the first difference. `start` = the raid state to
+## start from (null = the fixture's injected `start`).
+func replay(r: Dictionary, start: BRaidState = null) -> String:
 	var gold: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLD + String(r["file"])))
-	var s: BRaidState = BRaidState.from_page(r["start"], K.cfg, K)
+	var s: BRaidState = start if start != null else BRaidState.from_page(r["start"], K.cfg, K)
 	var steps: Array = gold["steps"]
 	var di: int = int(r["deploy_step"])
 	var first: String = RaidDigest.first_diff(RaidDigest.of(s, K, null, r.get("site_raid")), steps[di]["digest"], "")
@@ -93,6 +94,39 @@ func test_golden_raids_replay_exactly() -> void:
 	for b in bad:
 		gut.p("  " + b)
 	assert_eq(bad.size(), 0, "every golden raid replays exactly (%d / %d)" % [good, fix.size()])
+
+
+## Slice S6b: the raid starts from the port's own opening state (RaidSetup.new_state on the page's seed and option
+## record) instead of the injected one. What the campaign does after newState (makeRaid / deploy: station auto-place,
+## site-raid trim, unit health by Heat, the credits brought, campaign device stars and inventory) is copied from the
+## injected state, and only those fields may differ; then every recorded move replays exactly.
+const CAMPAIGN_SIDE := ["credits", "did", "dinv", "dev", "hpPct", "mid", "minv", "startLog", "waves", "ops"]
+
+
+func test_golden_raids_replay_from_the_built_setup() -> void:
+	var bad: Array[String] = []
+	for r in fix:
+		var ns: Dictionary = r["new_state"]
+		var s: BRaidState = RaidSetup.new_state(int(ns["seed"]), ns["opt"], K)
+		var raw: Dictionary = BRaidState.normalize((ns["raw"] as Dictionary).duplicate(true))
+		var st: Dictionary = BRaidState.normalize((r["start"] as Dictionary).duplicate(true))
+		var why: String = ""
+		for key in st:
+			if key == "lv" or key == "gspec":
+				continue
+			if RaidDigest.first_diff(raw.get(key), st[key], key) == "":
+				continue
+			if not CAMPAIGN_SIDE.has(key):
+				why = "%s: field %s changes after newState (not a campaign-side field)" % [r["file"], key]
+				break
+			s.d[key] = (st[key] as Variant) if not (st[key] is Dictionary or st[key] is Array) else st[key].duplicate(true)
+		if why == "":
+			why = replay(r, s)
+		if why != "":
+			bad.append(why)
+	for b in bad:
+		gut.p("  " + b)
+	assert_eq(bad.size(), 0, "every golden raid replays from the built setup (%d / %d)" % [fix.size() - bad.size(), fix.size()])
 
 
 func test_a_changed_golden_is_caught() -> void:

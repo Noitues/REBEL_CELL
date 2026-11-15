@@ -20,17 +20,21 @@ static func from_page(rec: Dictionary, base: BRaidConfigData, content: RaidConte
 	var out := BRaidState.new()
 	out.d = normalize(rec.duplicate(true))
 	out.lv = base.duplicate()
-	var ids: Dictionary = base.get_script().get_script_constant_map().get("PROTO_IDS", {})
-	var field_of: Dictionary = {}
-	for f in ids:
-		field_of[String(ids[f])] = String(f)
-	var rec_lv: Dictionary = out.d.get("lv", {})
-	for k in rec_lv:
-		if field_of.has(k):
-			out.lv.set(field_of[k], rec_lv[k])
+	apply_levers(out.lv, out.d.get("lv", {}))
 	out.d.erase("lv")
 	out.build_grid(content)
 	return out
+
+
+## Sets the levers of `rec_lv` (lever ids as the page names them) on `lv` (a raid's own copy); unknown ids are skipped.
+static func apply_levers(lv: BRaidConfigData, rec_lv: Dictionary) -> void:
+	var ids: Dictionary = lv.get_script().get_script_constant_map().get("PROTO_IDS", {})
+	var field_of: Dictionary = {}
+	for f in ids:
+		field_of[String(ids[f])] = String(f)
+	for k in rec_lv:
+		if field_of.has(k):
+			lv.set(field_of[k], rec_lv[k])
 
 
 ## The page record of this state (`lv` written back as lever ids), for saves and clones.
@@ -62,8 +66,10 @@ func build_grid(content: RaidContent) -> void:
 		layout = RaidLayout.from_data(load("res://content/b/layout/b_layout_%s.tres" % String(lay)))
 	elif lay is Dictionary:
 		layout = RaidLayout.from_dict(_page_layout(lay))
+	elif gs.get("generated") is Dictionary:
+		layout = RaidLayout.from_dict(gs["generated"])
 	else:
-		layout = RaidLayout.from_dict(gs.get("generated", {}))
+		layout = RaidLayout.from_dict(RaidLayoutGen.gen_layout(gs, content.cfg))
 	grid = RaidGrid.build(layout, gs.get("sites", []), bool(gs.get("manhattan", false)), lv.spot_beside, gs.get("names", []))
 
 

@@ -22,6 +22,9 @@ var talents: Dictionary = {}
 var chains: Dictionary = {}
 var roles: Dictionary = {}
 var link_effects: Dictionary = {}
+## Raid strength tiers (page FIGHTS: easy / medium / hard) and corp doctrines, by proto id.
+var levels: Dictionary = {}
+var doctrines: Dictionary = {}
 ## Trait synergies in the page's SYN order (Array of BTraitSynergyData).
 var synergies: Array = []
 ## Chain proto id by its rule (`r_ch_*`), and the rule set of each device kind.
@@ -57,6 +60,8 @@ func load_all() -> void:
 	for k in links:
 		var l: BDeviceLinkData = links[k]
 		link_effects[l.proto_id] = l
+	levels = _load_kind("raid_level")
+	doctrines = _load_kind("doctrine")
 	var syn: Dictionary = _load_kind("trait_synergy")
 	for k in rules.synergy_order:
 		synergies.append(syn[k])
