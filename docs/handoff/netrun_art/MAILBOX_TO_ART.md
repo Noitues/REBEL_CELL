@@ -657,3 +657,22 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
   whether the netrun street adopts the city look (netrun-zoom review, ART_CANDIDATES 3.2).
 - **Coming next from build (one at a time with the designer):** raid presentation / camera, the Takeover fight board in
   the locked family, netrun-zoom, cards and icon systems, HQ / end screens / transitions.
+
+### B-086 · 2026-11-14 · port-campaign-b · FIGHT BOARD: carry the locked family to the Takeover board · ASK
+- **Designer ruling (2026-11-14, ART_CANDIDATES 3.3):** the locked family's style system (ART CALL 53) carries over to the
+  Campaign B fight, the Takeover wheel. The Shifting Waves layout does not. The three open questions of the locked review
+  (slot-0 hover lift, end of T6, FOCUS brightness) are dropped; the locked `GODOT_PORT_SPEC.md` is for the retired board.
+- **Ask: brief "Takeover board in the locked family"** (concept plates, no Godot work yet):
+  - One board plate and the prototype's five fight states (play phase with a card lifted, the END TURN forecast shown,
+    the resolution with pointers firing and a retake, a wall and a seal on the wheel, the win at 12 segments).
+  - Content of the screen (layout reference = the prototype's own fight screen, Rebel Cell Campaign B v36, artifact
+    https://claude.ai/artifact/RShW7PB5uKDDg17s6TLrQs; rules = `tools/proto_web/export/ENGINE_ORDER.md` section A on
+    branch `port-campaign-b`): a 12-segment wheel, segment 0 is the runner's start; ownership (runner / corp) as the
+    punk / enamel materials; segment type (8 types: CACHE CORE FIREWALL ICE NODE RELAY SPAWNER TURRET) and integrity;
+    3 or 4 pointers that turn each END TURN; the corp plan strip (this turn's step, the next steps); walls (between two
+    of the caster's own segments, one turn) and seals (immune) as physical pieces, for both sides; statuses; hand, energy,
+    run health, draw / discard counts; the exact forecast of END TURN in the HUD layer. Nothing hidden. In the real game
+    fight types are masked: only regular vs elite is shown.
+  - Names follow the approved name map (`docs/design/campaign_b/NAME_MAP.md`): the plan step formerly WAVE is SURGE.
+  - Rules that bind the plate: mouse + keyboard at text 1.0; no wall of text; "an unusable card is red and says why".
+- Hand back as an A-entry with the sheet; the designer reviews it with build before any Godot look work.

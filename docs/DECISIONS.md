@@ -34,6 +34,18 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B port: the Takeover fight board carries the locked combat family (ART_CANDIDATES 3.3)
+Designer: "Carry the style over per your recommendation." The STYLE SYSTEM of the locked family (ART CALL 53,
+`docs/concepts/combat_redesign/locked/` on art-pass) carries over to the Takeover board: spinner in xerox flat inks with a
+linocut key line and scissor-cut halo; WPAP cards with a color per type band; corp skins = color plus material; three
+layers (player punk, corp enamel, system HUD); its hover / effect grammar and flash limits. Its LAYOUT does not (tower,
+wave rings, sector digits, HOLD / SEND IT, Spin cards are retired): the layout reference is the prototype's own fight
+screen. Next: one art-pass brief, "Takeover board in the locked family" (12 segments, ownership as punk / enamel
+materials, pointers, plan strip, walls and seals as physical pieces, the exact forecast in the HUD layer): one board
+plate plus the prototype's five states, reviewed by the designer before any Godot work (B-086). The three open
+questions of the locked review (slot-0 hover lift, end of transition T6, FOCUS brightness) are DROPPED: they concern the
+retired board. The `GODOT_PORT_SPEC.md` of the locked family is for the wrong board and is not used.
+
 ### 2026-11-14 — Campaign B port: raid port ON HOLD until the designer finishes his Campaign B playtest
 Designer: "Still playtesting campaign B. Skip the raid port till i have had a chance to finish that. Ill let you know
 when its ready." Effect on the port plan (PORT_SPEC section 6):
