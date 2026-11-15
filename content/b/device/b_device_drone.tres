@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Repair Drone"
+abbr = "DRN"
+color = "#9be0a0"
+cost_lever = "dcDrone"
+hp_lever = "devHp"
+job = "mends barricades"
+rar = 2
+text = ""
+text_fn = "$fn:AM.DEV.DRONE.tx"
+roles = PackedStringArray("MEND")
+signature_for_classes = PackedStringArray()
+id = &"b_device_drone"
+proto_id = "DRONE"

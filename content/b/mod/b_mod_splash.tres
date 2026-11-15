@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Scatter Round"
+cost = 4
+rar = 3
+text = "Its shots become a splash on the target cell (a splash weapon gets +1 splash damage). Partners: KILLZONE, WIDE, RESONANCE."
+text_fn = "$fn:AM.MODS.SPLASH.tx"
+id = &"b_mod_splash"
+proto_id = "SPLASH"

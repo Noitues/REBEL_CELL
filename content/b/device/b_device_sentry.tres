@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Sentry"
+abbr = "SEN"
+color = "#9be564"
+cost_lever = "dcSentry"
+hp_lever = "devHp"
+job = "a gun beside the road"
+rar = 2
+text = ""
+text_fn = "$fn:AM.DEV.SENTRY.tx"
+roles = PackedStringArray("SNIPE")
+signature_for_classes = PackedStringArray()
+id = &"b_device_sentry"
+proto_id = "SENTRY"

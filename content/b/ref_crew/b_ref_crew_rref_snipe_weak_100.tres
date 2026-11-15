@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BRefCrewData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_crew_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Reference crew: SNIPE kill box, WEAK, Heat 100"
+crew_kind = "raid"
+group = "rref"
+text = "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid."
+spec = {
+"bag": [],
+"crew": [{
+"cls": "GUNNER",
+"lv": 3,
+"talents": ["DMG", "SHOT"],
+"weapons": [{
+"k": "RAIL",
+"st": 2
+}]
+}, {
+"cls": "SAPPER",
+"lv": 3,
+"talents": ["DMG", "SHOT"],
+"weapons": [{
+"k": "SMG",
+"st": 1
+}]
+}, {
+"cls": "HACKER",
+"lv": 3,
+"talents": ["DMG", "SHOT"],
+"weapons": [{
+"k": "DRONES",
+"st": 1
+}]
+}],
+"devices": [],
+"doctrine": "STANDARD",
+"heat": 100,
+"kind": "raid",
+"layout": "cross4",
+"raidCredits": 22,
+"seed": 823
+}
+id = &"b_ref_crew_rref_snipe_weak_100"
+proto_id = "rref-snipe-weak-100"

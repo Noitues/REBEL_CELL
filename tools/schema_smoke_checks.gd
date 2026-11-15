@@ -1577,6 +1577,10 @@ func _s1_campaign_b_schemas() -> int:
 		[BStreetSampleData, "street_sample"], [BRelicData, "relic"], [BTakeoverRulesData, "takeover_rules"],
 		[BStreetRulesData, "street_rules"], [BCampaignRulesData, "campaign_rules"], [BFightConfigData, "fight_config"],
 		[BStreetConfigData, "street_config"], [BCampaignConfigData, "campaign_config"], [BOpVocabularyData, "op_vocabulary"],
+		[BWeaponData, "weapon"], [BModData, "mod"], [BDeviceData, "device"], [BDeviceLinkData, "device_link"], [BUnitData, "unit"],
+		[BDoctrineData, "doctrine"], [BRaidLevelData, "raid_level"], [BChainData, "chain"], [BRoleData, "role"], [BRBuildData, "rbuild"],
+		[BLayoutData, "layout"], [BLayoutSampleData, "layout_sample"], [BRefCrewData, "ref_crew"], [BRaidRulesData, "raid_rules"],
+		[BRaidConfigData, "raid_config"],
 	]
 	for pair in kinds:
 		var r: BContentData = (pair[0] as GDScript).new()
@@ -1662,8 +1666,60 @@ func _s1_campaign_b_schemas() -> int:
 	if rules.validate().is_empty():
 		print("S1 campaign rules: falling Heat marks validated")
 		fails += 1
+	# Slice S1r: one malformed raid row per rule-bearing schema.
+	var weapon := BWeaponData.new()
+	weapon.id = &"b_weapon_x"
+	weapon.proto_id = "X"
+	weapon.display_name = "W"
+	weapon.abbr = "W"
+	weapon.text = "t"
+	weapon.star4_rider_id = "r"
+	weapon.star4_rider_fn = "$fn:x"
+	if not weapon.validate().is_empty():
+		print("S1r weapon: a minimal good weapon failed: ", weapon.validate())
+		fails += 1
+	weapon.rarity = "mythic"
+	weapon.shots = 2
+	weapon.star4_rider_fn = ""
+	if weapon.validate().size() != 3:
+		print("S1r weapon: expected 3 problems (rarity, shots without damage, rider text), got ", weapon.validate())
+		fails += 1
+	var layout := BLayoutData.new()
+	layout.id = &"b_layout_x"
+	layout.proto_id = "x"
+	layout.width = 5
+	layout.height = 3
+	layout.hq_cell = PackedInt32Array([4, 1])
+	layout.paths = [{"cells": [[0, 1], [1, 1], [4, 1]]}]
+	layout.sites = [[1, 1]]
+	if not layout.validate().is_empty():
+		print("S1r layout: a good layout failed: ", layout.validate())
+		fails += 1
+	layout.hq_cell = PackedInt32Array([9, 9])
+	layout.sites = [[2, 2]]
+	if layout.validate().size() < 2:
+		print("S1r layout: an HQ off the grid and a site off the path validated: ", layout.validate())
+		fails += 1
+	var chain := BChainData.new()
+	chain.id = &"b_chain_x"
+	chain.proto_id = "x"
+	chain.need = [["A"], []]
+	chain.fn_ref = "$fn:x"
+	if chain.validate().size() != 1:
+		print("S1r chain: expected 1 problem (empty role group), got ", chain.validate())
+		fails += 1
+	var crew := BRefCrewData.new()
+	crew.id = &"b_ref_crew_x"
+	crew.proto_id = "x"
+	if crew.validate().size() < 3:
+		print("S1r ref crew: an empty crew spec validated: ", crew.validate())
+		fails += 1
+	var raid_cfg: BRaidConfigData = load("res://content/config/b_raid_config.tres")
+	print("S1r raid config (expect float 0.5): ", typeof(raid_cfg.bot_slot_tie) == TYPE_FLOAT, " ", raid_cfg.bot_slot_tie)
+	if typeof(raid_cfg.bot_slot_tie) != TYPE_FLOAT or raid_cfg.bot_slot_tie != 0.5:
+		fails += 1
 	# Shipped configs: one field per lever, the float lever typed float, and a clean validate().
-	for cfg in [["fight", BFightConfigData], ["street", BStreetConfigData], ["campaign", BCampaignConfigData]]:
+	for cfg in [["fight", BFightConfigData], ["street", BStreetConfigData], ["campaign", BCampaignConfigData], ["raid", BRaidConfigData]]:
 		var shipped: BContentData = load("res://content/config/b_%s_config.tres" % cfg[0])
 		if shipped == null or not is_instance_of(shipped, cfg[1]):
 			print("S1 shipped config ", cfg[0], " missing or of the wrong class")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Shock Fence"
+abbr = "FENCE"
+color = "#ffe066"
+cost_lever = "dcShock"
+hp_lever = "devHp"
+job = "chips every unit"
+rar = 2
+text = ""
+text_fn = "$fn:AM.DEV.SHOCK.tx"
+roles = PackedStringArray("BOMBARD")
+signature_for_classes = PackedStringArray()
+id = &"b_device_shock"
+proto_id = "SHOCK"

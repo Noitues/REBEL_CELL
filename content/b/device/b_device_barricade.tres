@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Barricade"
+abbr = "BAR"
+color = "#ff9f43"
+cost_lever = "dcBarricade"
+hp_lever = "devBarHp"
+job = "stops the column"
+rar = 1
+text = ""
+text_fn = "$fn:AM.DEV.BARRICADE.tx"
+roles = PackedStringArray("BLOCK")
+signature_for_classes = PackedStringArray("FIXER")
+id = &"b_device_barricade"
+proto_id = "BARRICADE"

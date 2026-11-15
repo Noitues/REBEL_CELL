@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BRefCrewData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_crew_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Reference crew: REDIRECT maze, WEAK, Heat 25"
+crew_kind = "raid"
+group = "rref"
+text = "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 6 raid credits left. Budget assumed 14 credits put into the crew by this raid."
+spec = {
+"bag": [],
+"crew": [{
+"cls": "GUNNER",
+"lv": 2,
+"talents": ["DMG"],
+"weapons": [{
+"k": "RAIL",
+"st": 1
+}]
+}, {
+"cls": "SAPPER",
+"lv": 2,
+"talents": ["DMG"],
+"weapons": [{
+"k": "SMG",
+"st": 1
+}]
+}, {
+"cls": "HACKER",
+"lv": 2,
+"talents": ["DMG"],
+"weapons": [{
+"k": "DRONES",
+"st": 1
+}]
+}],
+"devices": [],
+"doctrine": "STANDARD",
+"heat": 25,
+"kind": "raid",
+"layout": "cross4",
+"raidCredits": 6,
+"seed": 860
+}
+id = &"b_ref_crew_rref_redirect_weak_25"
+proto_id = "rref-redirect-weak-25"

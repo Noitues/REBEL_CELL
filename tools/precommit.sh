@@ -56,7 +56,7 @@ if echo "$FILES" | grep -qE '^(tools/proto_web/export/data/|scripts/data/b_|tool
   echo "import_b=$r"; [ $r -ne 0 ] && { grep -E '^  - |IMPORT B' "$SP/import_b.log" | head -n 8; exit 1; }
   timeout 300 godot --headless --path . -s tools/import_b/check_import.gd > "$SP/check_import.log" 2>&1; r=$?
   echo "check_import=$r"; [ $r -ne 0 ] && { grep -E '^  - |IMPORT CHECK' "$SP/check_import.log" | head -n 8; exit 1; }
-  GEN='content/b content/config/b_fight_config.tres content/config/b_street_config.tres content/config/b_campaign_config.tres scripts/data/b_fight_config_data.gd scripts/data/b_street_config_data.gd scripts/data/b_campaign_config_data.gd'
+  GEN='content/b content/config/b_fight_config.tres content/config/b_street_config.tres content/config/b_campaign_config.tres content/config/b_raid_config.tres scripts/data/b_raid_config_data.gd scripts/data/b_fight_config_data.gd scripts/data/b_street_config_data.gd scripts/data/b_campaign_config_data.gd'
   STALE=$( (git diff --name-only -- $GEN; git ls-files --others --exclude-standard -- $GEN) | sort -u | head -n 5)
   [ -n "$STALE" ] && { echo "import_b: regenerated files not staged / committed (git add them; never edit them by hand):"; echo "$STALE"; exit 1; }
 fi

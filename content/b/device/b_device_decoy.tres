@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Decoy"
+abbr = "DECOY"
+color = "#36d6c3"
+cost_lever = "dcDecoy"
+hp_lever = "devDecoyHp"
+job = "draws ranged fire"
+rar = 2
+text = ""
+text_fn = "$fn:AM.DEV.DECOY.tx"
+roles = PackedStringArray("SUPPORT")
+signature_for_classes = PackedStringArray("HACKER")
+id = &"b_device_decoy"
+proto_id = "DECOY"

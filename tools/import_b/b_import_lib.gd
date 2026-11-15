@@ -1,10 +1,10 @@
 extends RefCounted
 ## Campaign B importer library (PORT_SPEC 4.2, slice S1). Reads tools/proto_web/export/data/*.json and
-## builds, in memory, every non-raid Campaign B resource and the three generated config classes; writes
+## builds, in memory, every Campaign B resource and the four generated config classes; writes
 ## them as .tres / .gd text with fixed bytes (same input = same output) and compares them back.
 ## Fails loudly: an unknown field, an unknown operation, an unknown id or a table that disagrees with the
-## levers is an error, never a skip. RAID HOLD (designer 2026-11-14): the raid kit files and every lever
-## with config "raid" are listed as skipped, not imported.
+## levers is an error, never a skip. The raid kit (slice S1r, hold lifted) is imported like the rest; raid
+## behaviors that are "$fn" references stay opaque strings until the raid operations slice.
 ## Used by import_b.gd (the tool), check_import.gd and the tuning test. No class_name: preload it.
 
 const BContent := preload("res://scripts/data/b_content_data.gd")
@@ -14,9 +14,6 @@ const DEFAULT_EXPORT := "res://tools/proto_web/export/data"
 const DEFAULT_CONTENT := "res://content/b"
 const DEFAULT_CONFIG := "res://content/config"
 
-## Export files of the raid kit: skipped while the RAID HOLD stands.
-const RAID_HOLD_FILES: Array[String] = ["chains", "devices", "doctrines", "emplacements", "layouts", "mods",
-	"raid_levels", "rbuilds", "ref_crews", "roles", "site_slots", "units", "weapons"]
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
 const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios"]
 ## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
@@ -28,14 +25,16 @@ const OPS_SLOTS: Dictionary = {
 const OPS_REQUIRED: Array[String] = ["card", "status", "unique", "implant", "junk", "protocol", "plan_step"]
 ## Levers whose value is a float (everything else numeric is an int: the prototype computes percents and
 ## multipliers in integers). Decided per lever from default and usage; a value that does not fit fails.
-const FLOAT_LEVERS: Array[String] = ["broodHp"]
-## The levers' config names that are imported; "raid" is on hold.
-const CONFIGS: Array[String] = ["fight", "street", "campaign"]
-const CONFIG_CLASSES: Dictionary = {"fight": "BFightConfigData", "street": "BStreetConfigData", "campaign": "BCampaignConfigData"}
+const FLOAT_LEVERS: Array[String] = ["broodHp", "botSlotCostW", "botSlotTie"]
+## The levers' config names.
+const CONFIGS: Array[String] = ["fight", "street", "campaign", "raid"]
+const CONFIG_CLASSES: Dictionary = {"fight": "BFightConfigData", "street": "BStreetConfigData", "campaign": "BCampaignConfigData",
+	"raid": "BRaidConfigData"}
 const CONFIG_BLURB: Dictionary = {
 	"fight": "Takeover (fight) levers: card, status, unique, plan and wheel rules.",
 	"street": "Street levers: reward, offer, implant roll and upgrade price rules.",
 	"campaign": "Campaign levers: city, Heat, raid timing, HQ integrity, recruit, prices, street generation.",
+	"raid": "Raid levers: rounds and ticks, units, weapons, devices, doctrines, claimed-site slots, layouts, bot rules.",
 }
 const GD_KEYWORDS: Array[String] = ["var", "func", "class", "extends", "signal", "const", "enum", "static", "match", "if", "else",
 	"elif", "for", "while", "in", "is", "as", "self", "true", "false", "null", "pass", "return", "break", "continue", "and", "or",
@@ -65,6 +64,27 @@ const KIND_SPECS: Array = [
 	{"kind": "ref_deck", "file": "ref_decks", "path": "decks", "script": "b_ref_deck_data", "klass": "BRefDeckData", "rename": {"class": "class_id"}},
 	{"kind": "street_sample", "file": "street_gen", "path": "samples", "script": "b_street_sample_data", "klass": "BStreetSampleData", "rename": {"seed": "seed_value"}},
 	{"kind": "relic", "file": "campaign", "path": "relics", "dict_rows": true, "script": "b_relic_data", "klass": "BRelicData", "rename": {"n": "display_name", "tx": "text"}},
+	# --- the raid kit (slice S1r) ---
+	{"kind": "weapon", "file": "weapons", "path": "weapons", "script": "b_weapon_data", "klass": "BWeaponData", "rename": {"name": "display_name"}},
+	{"kind": "mod", "file": "mods", "path": "mods", "script": "b_mod_data", "klass": "BModData", "rename": {"n": "display_name"}},
+	{"kind": "device", "file": "devices", "path": "devices", "script": "b_device_data", "klass": "BDeviceData",
+		"rename": {"n": "display_name", "ab": "abbr", "col": "color", "cost": "cost_lever", "hp": "hp_lever"}},
+	{"kind": "device_link", "file": "devices", "path": "link_effects", "dict_rows": true, "script": "b_device_link_data", "klass": "BDeviceLinkData",
+		"rename": {"k": "effect_key", "tx": "text"}},
+	{"kind": "unit", "file": "units", "path": "units", "script": "b_unit_data", "klass": "BUnitData", "rename": {"n": "display_name", "col": "color", "tx": "text"}},
+	{"kind": "doctrine", "file": "doctrines", "path": "doctrines", "script": "b_doctrine_data", "klass": "BDoctrineData",
+		"rename": {"n": "display_name", "tx": "text", "ctr": "counter_text", "pun": "punish"}},
+	{"kind": "raid_level", "file": "raid_levels", "path": "fights", "dict_rows": true, "script": "b_raid_level_data", "klass": "BRaidLevelData", "rename": {"nm": "display_name"}},
+	{"kind": "chain", "file": "chains", "path": "chains", "script": "b_chain_data", "klass": "BChainData", "rename": {"fn": "fn_ref"}},
+	{"kind": "role", "file": "roles", "path": "roles", "dict_rows": true, "script": "b_role_data", "klass": "BRoleData", "rename": {"ic": "icon", "tx": "text"}},
+	{"kind": "rbuild", "file": "rbuilds", "path": "rbuilds", "script": "b_rbuild_data", "klass": "BRBuildData",
+		"rename": {"cls": "class_id", "nm": "display_name", "wpn": "weapons", "mod": "mods", "dev": "devices", "tal": "talents", "tr": "traits",
+			"tr0": "traits_start", "asset": "assets", "ws": "workshop", "syn": "synergies"}},
+	{"kind": "layout", "file": "layouts", "path": "layouts", "script": "b_layout_data", "klass": "BLayoutData",
+		"rename": {"name": "display_name", "W": "width", "H": "height", "hq": "hq_cell"}},
+	{"kind": "layout_sample", "file": "layouts", "path": "generator.samples", "script": "b_layout_sample_data", "klass": "BLayoutSampleData", "rename": {}},
+	{"kind": "ref_crew", "file": "ref_crews", "path": "crews", "script": "b_ref_crew_data", "klass": "BRefCrewData",
+		"rename": {"name": "display_name", "kind": "crew_kind", "desc": "text"}},
 ]
 ## The singleton resources (one per file group): kind, script, class.
 const SINGLETONS: Array = [
@@ -72,6 +92,7 @@ const SINGLETONS: Array = [
 	{"kind": "street_rules", "script": "b_street_rules_data", "klass": "BStreetRulesData"},
 	{"kind": "campaign_rules", "script": "b_campaign_rules_data", "klass": "BCampaignRulesData"},
 	{"kind": "op_vocabulary", "script": "b_op_vocabulary_data", "klass": "BOpVocabularyData"},
+	{"kind": "raid_rules", "script": "b_raid_rules_data", "klass": "BRaidRulesData"},
 ]
 ## Top-level keys of ops_vocabulary.json; each becomes a field of BOpVocabularyData.
 const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_params", "conditions", "count_params", "counts", "flags",
@@ -97,6 +118,19 @@ const FILE_KEYS: Dictionary = {
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],
 	"ref_decks": ["note", "cell_f", "boss_heat", "bands", "growth", "cells", "general_imps", "neutral_imps", "cores", "decks"],
 	"levers": ["note", "levers"],
+	"weapons": ["note", "reach_shape_levers", "weapon_levers", "weapons"],
+	"mods": ["note", "mods"],
+	"devices": ["note", "link_effects", "devices"],
+	"emplacements": ["note", "kinds", "asset_text", "slot_kinds", "slot_text", "slot_levers", "turret_sites", "levers"],
+	"units": ["note", "units"],
+	"doctrines": ["note", "order", "doctrines", "punish", "doctrine_synergy"],
+	"raid_levels": ["note", "levers", "raid_levers", "heat_hp_pct_samples", "fights", "raid_heats"],
+	"chains": ["note", "chains"],
+	"roles": ["note", "roles", "role_order", "role_tab", "class_roles"],
+	"rbuilds": ["note", "rbuilds", "rb19"],
+	"layouts": ["note", "validator_rules", "validator_levers", "order", "layouts", "generator"],
+	"site_slots": ["note", "levers", "slot_kinds", "slot_text"],
+	"ref_crews": ["note", "lines", "heats", "budget", "strength", "star", "crews"],
 	"ops_vocabulary": OP_VOCABULARY_KEYS,
 }
 
@@ -112,7 +146,6 @@ var _info_cache: Dictionary = {}
 var _seen_ids: Dictionary = {}
 ## lever id -> Array of {config, value} over ALL configs (raid too: used only to cross-check grouped tables).
 var _lever_values: Dictionary = {}
-var _skipped_raid_levers: int = 0
 ## op id -> uses at the top level of every ops list (set by build()).
 var ops_used: Dictionary = {}
 
@@ -138,17 +171,13 @@ func load_export(dir: String = DEFAULT_EXPORT) -> bool:
 		export[n] = norm(parsed)
 	var known: Array[String] = []
 	known.append_array(FILE_KEYS.keys())
-	known.append_array(RAID_HOLD_FILES)
 	known.append_array(NON_CONTENT_FILES)
 	for n in names:
 		if not known.has(n):
-			_err("export file %s.json is neither imported, raid-hold nor non-content: classify it in b_import_lib.gd" % n)
+			_err("export file %s.json is neither imported nor non-content: classify it in b_import_lib.gd" % n)
 	for n in FILE_KEYS.keys():
 		if not export.has(n):
 			_err("export file %s.json is missing" % n)
-	for n in RAID_HOLD_FILES:
-		if not export.has(n):
-			_err("raid-hold export file %s.json is missing (the skip list must stay honest)" % n)
 	return errors.is_empty()
 
 
@@ -282,13 +311,9 @@ func _build_configs() -> void:
 	var by_cfg: Dictionary = {}
 	for c in CONFIGS:
 		by_cfg[c] = []
-	_skipped_raid_levers = 0
 	var seen_cfg_ids: Dictionary = {}
 	for lv in export["levers"]["levers"]:
 		var cfg: String = String(lv["config"])
-		if cfg == "raid":
-			_skipped_raid_levers += 1
-			continue
 		if not by_cfg.has(cfg):
 			_err("lever %s: unknown config '%s'" % [lv["id"], cfg])
 			continue
@@ -493,7 +518,9 @@ func _add(kind: String, klass: String, script: String, proto: String, props: Dic
 # ---------------------------------------------------------------------------------------------------------
 
 func _rows_of(spec: Dictionary) -> Array:
-	var src: Variant = export[spec["file"]][spec["path"]]
+	var src: Variant = export[spec["file"]]
+	for part in String(spec["path"]).split("."):
+		src = src[part]
 	var rows: Array = []
 	if spec.get("dict_rows", false):
 		for k in (src as Dictionary).keys():
@@ -502,6 +529,8 @@ func _rows_of(spec: Dictionary) -> Array:
 				rows.append({"id": k, "steps": v})
 			elif v is Dictionary:
 				var d: Dictionary = (v as Dictionary).duplicate(true)
+				if spec["kind"] == "device_link":
+					d["effect_id"] = d.get("id", "")
 				d["id"] = k
 				rows.append(d)
 			else:
@@ -532,6 +561,12 @@ func _build_kind(spec: Dictionary) -> void:
 func _proto_of(kind: String, row: Dictionary) -> String:
 	if kind == "street_sample":
 		return "seed%d_tier%d%s" % [int(row.get("seed", -1)), int(row.get("site_tier", -1)), "_hq" if row.get("hq", false) else ""]
+	if kind == "layout_sample":
+		var sp: Variant = row.get("spec")
+		if not sp is Dictionary or not (sp as Dictionary).has("seed") or not (sp as Dictionary).has("np"):
+			_err("layout sample: no spec {seed, np}")
+			return ""
+		return "seed%d_np%d" % [int(sp["seed"]), int(sp["np"])]
 	if not row.has("id"):
 		_err("%s: a row has no id" % kind)
 		return ""
@@ -665,7 +700,66 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 					_err("%s: implant '%s' is unknown" % [where, imp])
 		"street_sample":
 			row.erase("id")
+		"weapon":
+			for star in [3, 4]:
+				var rk: String = "star%d_rider" % star
+				var rider: Variant = row.get(rk)
+				row.erase(rk)
+				if rider == null:
+					continue
+				if not rider is Dictionary or (rider as Dictionary).keys().size() != 2 or not (rider as Dictionary).has("id") or not (rider as Dictionary).has("tx"):
+					_err("%s: %s is not {id, tx}" % [where, rk])
+					continue
+				var rsplit: Array = _split_tx(rider["tx"], "%s.%s.tx" % [where, rk])
+				row[rk + "_id"] = rider["id"]
+				row[rk + "_text"] = rsplit[0]
+				row[rk + "_fn"] = rsplit[1]
+		"mod", "device":
+			var msplit: Array = _split_tx(row.get("tx"), where + ".tx")
+			row.erase("tx")
+			row["text"] = msplit[0]
+			row["text_fn"] = msplit[1]
+			if kind == "device":
+				for lk in ["cost", "hp"]:
+					if not _lever_values.has(String(row.get(lk, ""))):
+						_err("%s: %s lever '%s' is not in levers.json" % [where, lk, row.get(lk)])
+		"unit":
+			if row.get("hp") != row.get("hp_lever"):
+				_err("%s: hp '%s' differs from hp_lever '%s'" % [where, row.get("hp"), row.get("hp_lever")])
+			row.erase("hp")
+			if not _lever_values.has(String(row.get("hp_lever", ""))) or _lever_values[row["hp_lever"]][0]["value"] != row.get("hp_value"):
+				_err("%s: hp_value differs from lever %s" % [where, row.get("hp_lever")])
+		"rbuild":
+			var rb19: Dictionary = export["rbuilds"]["rb19"]
+			row["rb19"] = rb19.get(row["id"], {})
+		"layout_sample":
+			var spec_in: Dictionary = row["spec"]
+			row.erase("spec")
+			for sk in spec_in.keys():
+				if not ["seed", "np", "sites"].has(sk):
+					_err("%s: unknown spec key '%s'" % [where, sk])
+			row["seed_value"] = spec_in.get("seed")
+			row["np"] = spec_in.get("np")
+			row["sites"] = spec_in.get("sites", [])
+		"layout":
+			if not (row.get("validator_errors") as Array).is_empty():
+				_err("%s: the export says this layout is illegal: %s" % [where, str(row["validator_errors"])])
 	return row
+
+
+## A raid text field in its export forms: a plain string, a "$fn:" reference string, or {"$fn": ref, "text": plain}.
+## Returns [plain text, fn ref] ("" for a part the row does not have).
+func _split_tx(v: Variant, where: String) -> Array:
+	if v is String:
+		if (v as String).begins_with("$fn:"):
+			return ["", v]
+		return [v, ""]
+	if v is Dictionary:
+		var d: Dictionary = v
+		if d.keys().size() == 2 and d.get("$fn") is String and (d["$fn"] as String).begins_with("$fn:") and d.get("text") is String:
+			return [d["text"], d["$fn"]]
+	_err("%s: not a text, a $fn: reference or {$fn, text}" % where)
+	return ["", ""]
 
 
 const BContentPlanKinds: Array[String] = ["aimc", "aimw", "charge", "crush", "inflict", "junk", "purge", "retake", "seal", "shield", "strike", "wall", "wave"]
@@ -761,6 +855,44 @@ func _build_singletons() -> void:
 	for k in OP_VOCABULARY_KEYS:
 		vocab_fields[k] = export["ops_vocabulary"][k]
 	_single("op_vocabulary", vocab_fields)
+	var weapons: Dictionary = export["weapons"]
+	var emp: Dictionary = export["emplacements"]
+	var rl: Dictionary = export["raid_levels"]
+	var dc: Dictionary = export["doctrines"]
+	var ro: Dictionary = export["roles"]
+	var lo: Dictionary = export["layouts"]
+	var rc: Dictionary = export["ref_crews"]
+	_single("raid_rules", {
+		"reach_shape_levers": weapons["reach_shape_levers"],
+		"weapon_levers": weapons["weapon_levers"],
+		"emplacement_kinds": emp["kinds"],
+		"asset_text": emp["asset_text"],
+		"slot_kinds": emp["slot_kinds"],
+		"slot_text": emp["slot_text"],
+		"slot_levers": emp["slot_levers"],
+		"emplacement_levers": emp["levers"],
+		"turret_sites": emp["turret_sites"],
+		"site_slot_levers": export["site_slots"]["levers"],
+		"raid_level_levers": rl["levers"],
+		"raid_round_levers": rl["raid_levers"],
+		"heat_hp_pct_samples": rl["heat_hp_pct_samples"],
+		"raid_heats": rl["raid_heats"],
+		"doctrine_order": dc["order"],
+		"doctrine_punish": dc["punish"],
+		"doctrine_synergy": dc["doctrine_synergy"],
+		"role_order": ro["role_order"],
+		"role_tab": ro["role_tab"],
+		"class_roles": ro["class_roles"],
+		"layout_order": lo["order"],
+		"layout_validator_rules": lo["validator_rules"],
+		"layout_validator_levers": lo["validator_levers"],
+		"layout_generator_note": lo["generator"]["note"],
+		"ref_crew_lines": rc["lines"],
+		"ref_crew_heats": rc["heats"],
+		"ref_crew_budget": rc["budget"],
+		"ref_crew_strength": rc["strength"],
+		"ref_crew_star": rc["star"],
+	})
 	var sg: Dictionary = export["street_gen"]
 	_single("street_rules", {
 		"node_labels": sg["node_labels"],
@@ -802,6 +934,10 @@ func _cross_checks() -> void:
 		"street_gen.levers": export["street_gen"]["levers"], "street_gen.card_rarity_weights": export["street_gen"]["card_rarity_weights"],
 		"street_gen.implant_rarity_weights": export["street_gen"]["implant_rarity_weights"],
 		"strength_table.selection_levers": export["strength_table"]["selection_levers"],
+		"weapons.reach_shape_levers": export["weapons"]["reach_shape_levers"], "weapons.weapon_levers": export["weapons"]["weapon_levers"],
+		"emplacements.slot_levers": export["emplacements"]["slot_levers"], "emplacements.levers": export["emplacements"]["levers"],
+		"raid_levels.levers": export["raid_levels"]["levers"], "raid_levels.raid_levers": export["raid_levels"]["raid_levers"],
+		"site_slots.levers": export["site_slots"]["levers"], "layouts.validator_levers": export["layouts"]["validator_levers"],
 		"classes.levels.runHpPerLv": {"runHpPerLv": export["classes"]["levels"]["runHpPerLv"]},
 		"campaign.city.hack levers": {"hackBossHp": city["hackBossHp"], "hacksNeeded": city["hacksNeeded"]},
 	}
@@ -864,6 +1000,83 @@ func _cross_checks() -> void:
 	for dk in export["ref_decks"]["decks"]:
 		if not export["strength_table"]["rows"].has(str(dk["strength_row"])):
 			_err("reference deck %s: strength row %s unknown" % [dk["id"], dk["strength_row"]])
+	_cross_checks_raid()
+
+
+## The raid kit's references between its own files (and to the classes): every id named must exist.
+func _cross_checks_raid() -> void:
+	var weapon_ids: Array = export["weapons"]["weapons"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var mod_ids: Array = export["mods"]["mods"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var device_ids: Array = export["devices"]["devices"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var doctrine_ids: Array = export["doctrines"]["doctrines"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var unit_ids: Array = export["units"]["units"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var role_ids: Array = (export["roles"]["roles"] as Dictionary).keys()
+	var layout_ids: Array = export["layouts"]["layouts"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var rbuild_ids: Array = export["rbuilds"]["rbuilds"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var cl: Array = export["classes"]["classes"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var tab: Dictionary = export["roles"]["role_tab"]
+	_expect_in(role_ids, export["roles"]["role_order"], "role_order")
+	_expect_in(weapon_ids, (tab["W"] as Dictionary).keys(), "role_tab.W")
+	_expect_in(device_ids, (tab["D"] as Dictionary).keys(), "role_tab.D")
+	_expect_in(mod_ids, (tab["M"] as Dictionary).keys(), "role_tab.M")
+	for grp in tab.keys():
+		for item in tab[grp].keys():
+			_expect_in(role_ids, tab[grp][item], "role_tab.%s.%s" % [grp, item])
+	for cls in export["roles"]["class_roles"].keys():
+		_expect_in(role_ids, export["roles"]["class_roles"][cls], "class_roles.%s" % cls)
+	for w in export["weapons"]["weapons"]:
+		_expect_in(role_ids, w["roles"], "weapon %s roles" % w["id"])
+	for d in export["devices"]["devices"]:
+		_expect_in(role_ids, d["roles"], "device %s roles" % d["id"])
+		_expect_in(cl, d["signature_for_classes"], "device %s signature classes" % d["id"])
+	for c in export["chains"]["chains"]:
+		for group in c["need"]:
+			_expect_in(role_ids, group, "chain %s need" % c["id"])
+	_expect_in(doctrine_ids, export["doctrines"]["order"], "doctrine order")
+	if export["doctrines"]["order"].size() != doctrine_ids.size():
+		_err("doctrines.json: order lists %d doctrines, rows %d" % [export["doctrines"]["order"].size(), doctrine_ids.size()])
+	for d in export["doctrines"]["doctrines"]:
+		if d.has("pun") and export["doctrines"]["punish"].get(d["id"]) != d["pun"]:
+			_err("doctrine %s: pun differs from the punish table" % d["id"])
+	_expect_in(layout_ids, export["layouts"]["order"], "layout order")
+	if export["layouts"]["order"].size() != layout_ids.size():
+		_err("layouts.json: order lists %d layouts, rows %d" % [export["layouts"]["order"].size(), layout_ids.size()])
+	for rb in export["rbuilds"]["rbuilds"]:
+		_expect_in(weapon_ids, rb["wpn"], "rbuild %s weapons" % rb["id"])
+		_expect_in(mod_ids, rb["mod"], "rbuild %s mods" % rb["id"])
+		_expect_in(device_ids, rb["dev"], "rbuild %s devices" % rb["id"])
+		_expect_in(doctrine_ids, [rb["counter"]], "rbuild %s counter" % rb["id"])
+		_expect_in(cl, [rb["cls"]], "rbuild %s class" % rb["id"])
+	_expect_in(rbuild_ids, (export["rbuilds"]["rb19"] as Dictionary).keys(), "rb19")
+	_expect_in(export["emplacements"]["slot_kinds"], export["emplacements"]["kinds"], "emplacement kinds")
+	if export["emplacements"]["slot_kinds"] != export["site_slots"]["slot_kinds"] or export["emplacements"]["slot_text"] != export["site_slots"]["slot_text"]:
+		_err("site_slots.json: slot kinds / texts differ from emplacements.json")
+	for f in export["raid_levels"]["fights"].values():
+		for wave in f["waves"]:
+			for ch in String(wave):
+				if not unit_ids.has(ch):
+					_err("raid_levels.json: wave letter '%s' is not a unit id" % ch)
+	var crews: Array = export["ref_crews"]["crews"]
+	if crews.size() != export["ref_crews"]["lines"].size() * export["ref_crews"]["heats"].size() * export["ref_crews"]["strength"].size():
+		_err("ref_crews.json: %d crews, not lines x heats x strength" % crews.size())
+	for c in crews:
+		var sp: Dictionary = c["spec"]
+		_expect_in(layout_ids, [sp["layout"]], "crew %s layout" % c["id"])
+		_expect_in(doctrine_ids, [sp["doctrine"]], "crew %s doctrine" % c["id"])
+		_expect_in(device_ids, sp["devices"], "crew %s devices" % c["id"])
+		for m in sp["crew"]:
+			_expect_in(cl, [m["cls"]], "crew %s class" % c["id"])
+			for w in m["weapons"]:
+				_expect_in(weapon_ids, [w["k"]], "crew %s weapon" % c["id"])
+				if w.has("mod"):
+					_expect_in(mod_ids, [w["mod"]], "crew %s mod" % c["id"])
+
+
+## Every entry of `have` must be in `allowed` (error naming `what` otherwise).
+func _expect_in(allowed: Array, have: Array, what: String) -> void:
+	for h in have:
+		if not allowed.has(h):
+			_err("%s: '%s' is not a known id" % [what, str(h)])
 
 
 ## Every ops field of every row checked against the vocabulary resource built from ops_vocabulary.json,
@@ -951,9 +1164,11 @@ func _report_counts() -> void:
 	var by_file: Dictionary = {}
 	for k in kinds.keys():
 		by_file[k] = kinds[k].size()
-	lines.append("levers.json: %d levers = %d imported (fight %d, street %d, campaign %d) + %d skipped: raid hold" % [
+	lines.append("levers.json: %d levers = %d imported (fight %d, street %d, campaign %d, raid %d)" % [
 		export["levers"]["levers"].size(), _imported_levers(), configs["fight"]["fields"].size(), configs["street"]["fields"].size(),
-		configs["campaign"]["fields"].size(), _skipped_raid_levers])
+		configs["campaign"]["fields"].size(), configs["raid"]["fields"].size()])
+	if _imported_levers() != export["levers"]["levers"].size():
+		_err("levers.json: %d levers, %d imported" % [export["levers"]["levers"].size(), _imported_levers()])
 	if int(counts["levers.json"]) != export["levers"]["levers"].size():
 		_err("export_info says %d levers, levers.json has %d" % [counts["levers.json"], export["levers"]["levers"].size()])
 	if int(counts["campaign.json"]) != configs["campaign"]["fields"].size():
@@ -961,20 +1176,30 @@ func _report_counts() -> void:
 	for pair in [["cards.json", "card"], ["implants.json", "implant"], ["uniques.json", "unique"], ["statuses.json", "status"],
 			["builds.json", "build"], ["junk.json", "junk"], ["wheels.json", "wheel"], ["plans.json", "plan_step"],
 			["strength_table.json", "strength_row"], ["protocols.json", "protocol"], ["street_gen.json", "street_sample"],
-			["classes.json", "class"], ["talents.json", "talent"], ["traits.json", "trait"], ["ref_decks.json", "ref_deck"]]:
+			["classes.json", "class"], ["talents.json", "talent"], ["traits.json", "trait"], ["ref_decks.json", "ref_deck"],
+			["weapons.json", "weapon"], ["mods.json", "mod"], ["devices.json", "device"], ["units.json", "unit"],
+			["doctrines.json", "doctrine"], ["raid_levels.json", "raid_level"], ["chains.json", "chain"], ["rbuilds.json", "rbuild"],
+			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"]]:
 		var want: int = int(counts[pair[0]])
 		var got: int = int(by_file.get(pair[1], 0))
 		lines.append("%s: export %d, imported %d (%s)" % [pair[0], want, got, pair[1]])
 		if want != got:
 			_err("%s: export_info counts %d rows, %d imported" % [pair[0], want, got])
-	for extra in [["plan", "plans.json plans"], ["trait_synergy", "traits.json synergies"], ["relic", "campaign.json relics"]]:
+	# export_info counts that are not a row kind of their own: emplacements = asset kinds, roles = role_tab groups
+	var emp_kinds: int = (export["emplacements"]["kinds"] as Array).size()
+	var role_groups: int = (export["roles"]["role_tab"] as Dictionary).size()
+	lines.append("emplacements.json: export %d, imported %d (kinds in raid_rules)" % [counts["emplacements.json"], emp_kinds])
+	lines.append("roles.json: export %d (role_tab groups %d), imported %d role rows" % [counts["roles.json"], role_groups, by_file.get("role", 0)])
+	if int(counts["emplacements.json"]) != emp_kinds:
+		_err("emplacements.json: export_info counts %d, %d kinds" % [counts["emplacements.json"], emp_kinds])
+	if int(counts["roles.json"]) != role_groups:
+		_err("roles.json: export_info counts %d, role_tab has %d groups" % [counts["roles.json"], role_groups])
+	lines.append("site_slots.json: export_info counts %d (not a row count of the file); its levers and slot tables are in raid_rules" % int(counts["site_slots.json"]))
+	for extra in [["plan", "plans.json plans"], ["trait_synergy", "traits.json synergies"], ["relic", "campaign.json relics"],
+			["device_link", "devices.json link_effects"], ["role", "roles.json roles"], ["layout_sample", "layouts.json generator samples"]]:
 		lines.append("%s: imported %d (%s)" % [extra[1], by_file.get(extra[0], 0), extra[0]])
 	for s in SINGLETONS:
 		lines.append("singleton %s: 1" % s["kind"])
-	var skipped: PackedStringArray = PackedStringArray()
-	for f in RAID_HOLD_FILES:
-		skipped.append("%s.json (%d)" % [f, int(counts.get(f + ".json", 0))])
-	lines.append("skipped: raid hold: %s; %d raid levers" % [", ".join(skipped), _skipped_raid_levers])
 	lines.append("not content (fixtures for later slices): code_only.json (S1b), rng.json (S2), scenarios.json, golden/")
 	report = lines
 

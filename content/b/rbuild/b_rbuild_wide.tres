@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Go wide"
+class_id = "HACKER"
+counter = "ARMORED"
+weapons = PackedStringArray("SMG", "PISTOL", "DRONES", "FLAMER", "NAIL", "LANEG", "BOUNTYG")
+mods = PackedStringArray("BELT", "HOT", "ANTIAIR", "SHRED", "SPLASH")
+devices = PackedStringArray("LURE")
+talents = PackedStringArray("SHOT", "HOLSTER", "QUICK", "SKEET", "SWARMTAC")
+traits = PackedStringArray("TWOGUN", "OVERCLOCK", "SPOTTER")
+traits_start = PackedStringArray("TWOGUN", "OVERCLOCK", "SPOTTER")
+assets = PackedStringArray()
+kit = PackedStringArray()
+workshop = PackedStringArray("slot", "inv", "depot")
+synergies = PackedStringArray("AKIMBO", "BULLET HOSE", "VOLLEY")
+answers = PackedStringArray("one RAIL, LANCE or SHOTGUN star 3", "TANK BUSTER or AP ROUNDS", "a Shaped Charge")
+capstone = "SMG star 3 (acts twice every tick) with BULLET HOSE"
+chain = "SHRED + ANY: one Shred Rounds mod or Lance exposes a unit and every other small AUTO hit deals +50% rounded up (a 1-damage hit becomes 2); Spotter reach = SUPPORT + REACH. WIDE stays a build (v13 to v27 it was unviable alone; the chain is its way in)"
+plan = "Many cheap automatic weapons on many operators, linked and spotted."
+scaling = "VOLLEY (+1 shot beside a SPOTTER), AKIMBO and EXTRA MAG multiply the shots; LINKS add COVER FIRE"
+weak = "Armor 2 turns 1-damage hits into nothing."
+rb19 = {
+"dev": ["LURE"],
+"mod": ["BELT", "HOT", "ANTIAIR", "SHRED", "SPLASH"],
+"tal": ["SWARMTAC"],
+"wpn": ["LANEG", "BOUNTYG"]
+}
+id = &"b_rbuild_wide"
+proto_id = "WIDE"

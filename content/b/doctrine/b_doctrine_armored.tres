@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Armored"
+text = "Riots (armor 2) replace some Troopers, Troopers replace Bikes: 1-damage hits do nothing. Bring HEAVY, AP or BLACKOUT."
+counter_text = "PIERCE (Pulse Lance, AP ROUNDS), HEAVY hits (Rail Rifle, Monoblade) or a Shaped Charge"
+punish = "WIDE"
+id = &"b_doctrine_armored"
+proto_id = "ARMORED"

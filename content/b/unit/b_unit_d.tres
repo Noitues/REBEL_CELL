@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Drone"
+color = "#8fd3ff"
+hp_lever = "HPD"
+hp_value = 5
+spd = 1
+br = 1
+smash = 0
+armor = 0
+air = true
+flank = false
+wreck = false
+rng = ""
+text = "Flies over barricades and claymores."
+tell = ""
+id = &"b_unit_d"
+proto_id = "D"

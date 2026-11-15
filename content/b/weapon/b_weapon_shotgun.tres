@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Breach Shotgun"
+abbr = "SHG"
+type_tags = PackedStringArray("HEAVY")
+rarity = "common"
+cost = 3
+shots = 2
+damage = 2
+reach = 1
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "ap"
+star3_rider_text = "its pellets ignore armor"
+star3_rider_fn = ""
+star4_rider_id = "buckshot"
+star4_rider_text = "★4 BUCKSHOT: each blast hits every unit on the target cell (a splash) - at a crossing, units of both paths."
+star4_rider_fn = "$fn:AM.WPN.SHOTGUN.s4.tx"
+id = &"b_weapon_shotgun"
+proto_id = "SHOTGUN"

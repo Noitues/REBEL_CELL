@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flak Cannon"
+abbr = "FLK"
+type_tags = PackedStringArray("HEAVY", "EXPLOSIVE")
+rarity = "rare"
+cost = 4
+shots = 1
+damage = 4
+reach = 2
+roles = PackedStringArray("BOMBARD")
+starter_bias_classes = PackedStringArray()
+text = "1 heavy shell, hits every unit on the target cell. Rare. Build: TALL (a MASTER or STAR POWER carry), KILLZONE."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = true
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star3_rider_fn = ""
+star4_rider_id = "bigflak"
+star4_rider_text = "★4 AIRBURST: the splash also hits the cells before and behind the target."
+star4_rider_fn = "$fn:AM.WPN.FLAK.s4.tx"
+id = &"b_weapon_flak"
+proto_id = "FLAK"
