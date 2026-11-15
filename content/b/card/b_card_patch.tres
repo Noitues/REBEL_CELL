@@ -31,9 +31,38 @@ text_up2 = "+3 integrity to every segment you own. The runner heals 2 health. ++
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.PATCH.fn"
-tx_ref = "$fn:TK.CARDS.PATCH.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "heal",
+"sel": "ours_all"
+}, {
+"n": 1,
+"op": "runner_heal"
+}],
+"up1": [{
+"n": 3,
+"op": "heal",
+"sel": "ours_all"
+}, {
+"n": 2,
+"op": "runner_heal"
+}],
+"up2": [{
+"n": 3,
+"op": "heal",
+"sel": "ours_all"
+}, {
+"n": 2,
+"op": "runner_heal"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

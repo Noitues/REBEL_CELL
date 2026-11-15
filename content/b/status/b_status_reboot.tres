@@ -9,7 +9,45 @@ holder = "seg"
 side = "debuff"
 icon = "RBT"
 text = "A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1)."
-text_ref = "$fn:TK.ST.REBOOT.tx"
+ops = {
+"base": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"on": "end.status",
+"op": "trigger",
+"prio": 3,
+"then": [{
+"n": -1,
+"op": "status",
+"sel": "self",
+"st": "REBOOT"
+}, {
+"if": {
+"c": "seg_status_le",
+"n": 0,
+"st": "REBOOT"
+},
+"op": "branch",
+"then": [{
+"else": [{
+"op": "retake",
+"sel": "self"
+}],
+"if": {
+"c": "seg_both_nb_ours"
+},
+"op": "branch",
+"then": [{
+"n": 1,
+"op": "status_set",
+"sel": "self",
+"st": "REBOOT"
+}]
+}]
+}]
+}]
+}
 levers = PackedStringArray("stRebootTurns")
 duration_rule = "count"
 runner_debuff = false

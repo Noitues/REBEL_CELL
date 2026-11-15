@@ -31,9 +31,20 @@ text_up2 = "Junk. Costs 1 and does nothing, but while it is in your hand you mus
 has_ok_rule = true
 has_why = true
 nm = "HANDSHAKE"
-fn_ref = "$fn:TK.CARDS.HANDSHAKE.fn"
-tx_ref = "$fn:TK.CARDS.HANDSHAKE.tx"
-ok_ref = "$fn:TK.CARDS.HANDSHAKE.ok"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "HANDSHAKE: play it (1 energy, no effect) before any other card this turn."
 up2_rider = ""
 unique_def = {}

@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): every hit your cards deal gets +1 for each 
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.CONVERGENCE.fn"
-tx_ref = "$fn:TK.CARDS.CONVERGENCE.tx"
-ok_ref = "$fn:TK.CARDS.CONVERGENCE.ok"
+ops = {
+"base": [{
+"id": "CONVERGENCE",
+"op": "power"
+}],
+"up1": [{
+"id": "CONVERGENCE",
+"op": "power"
+}],
+"up2": [{
+"id": "CONVERGENCE",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "CONVERGENCE"
+}], [{
+"c": "power_absent",
+"id": "CONVERGENCE"
+}], [{
+"c": "power_absent",
+"id": "CONVERGENCE"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

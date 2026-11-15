@@ -31,9 +31,20 @@ text_up2 = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.BURN.fn"
-tx_ref = "$fn:TK.CARDS.BURN.tx"
-ok_ref = "$fn:TK.CARDS.BURN.ok"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN."
 up2_rider = ""
 unique_def = {}

@@ -31,9 +31,65 @@ text_up2 = "Every MARKED corp segment, lowest index first: take it (+1 energy) i
 has_ok_rule = true
 has_why = false
 nm = "KILL LIST"
-fn_ref = "$fn:TK.CARDS.KILLLIST.fn"
-tx_ref = "$fn:TK.CARDS.KILLLIST.tx"
-ok_ref = "$fn:TK.CARDS.KILLLIST.ok"
+ops = {
+"base": [{
+"args": {
+"dmg": {
+"lv": "markKillDmg"
+},
+"hp": {
+"lv": "markKillHp"
+},
+"refund": {
+"lv": "markExecRefund"
+}
+},
+"id": "kill_list",
+"op": "named"
+}],
+"up1": [{
+"args": {
+"dmg": {
+"lv": "markKillDmg"
+},
+"hp": {
+"lv": "markKillHp"
+},
+"refund": {
+"lv": "markExecRefund"
+}
+},
+"id": "kill_list",
+"op": "named"
+}],
+"up2": [{
+"args": {
+"dmg": {
+"lv": "markKillDmg"
+},
+"hp": {
+"lv": "markKillHp"
+},
+"refund": {
+"lv": "markExecRefund"
+}
+},
+"id": "kill_list",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

@@ -18,6 +18,28 @@ setup = PackedStringArray("SLOWBURN", "TIMEBOMB", "TIMELOCK", "CLUSTER")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("SLOWBURN", "ACIDCHARGE", "TRIPWIRE")
 implant_up_text = "a TIME BOMB charge starts on the strongest corp segment"
-implant_up_ref = "$fn:TK.IUPB.DELAY.fn"
+implant_up_ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"delay": {
+"add": 1,
+"lv": "bombDelay"
+},
+"dmg": {
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"n_sel": 1,
+"op": "charge",
+"sel": "corp_strongest",
+"splash": {
+"lv": "bombSplash"
+}
+}]
+}]
+}
 id = &"b_build_delay"
 proto_id = "DELAY"

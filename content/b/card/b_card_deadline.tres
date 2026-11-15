@@ -31,9 +31,32 @@ text_up2 = "Every DELAYED charge you have goes off NOW (a TIME BOMB hits its seg
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.DEADLINE.fn"
-tx_ref = "$fn:TK.CARDS.DEADLINE.tx"
-ok_ref = "$fn:TK.CARDS.DEADLINE.ok"
+ops = {
+"base": [{
+"op": "charges_detonate"
+}],
+"up1": [{
+"op": "charges_detonate"
+}],
+"up2": [{
+"op": "charges_detonate"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "has_charges"
+}], [{
+"c": "has_charges"
+}], [{
+"c": "has_charges"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

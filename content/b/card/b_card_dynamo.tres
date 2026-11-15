@@ -31,9 +31,57 @@ text_up2 = "+2 energy now and +1 energy next turn. [EXHAUST|Exhaust]. ++: +1 ene
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.DYNAMO.fn"
-tx_ref = "$fn:TK.CARDS.DYNAMO.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "energyDynamo"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"lv": "energyDynamo"
+},
+"op": "energy",
+"when": "next"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "energyDynamo"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"lv": "energyDynamo"
+},
+"op": "energy",
+"when": "next"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "energyDynamo"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"lv": "energyDynamo"
+},
+"op": "energy",
+"when": "next"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

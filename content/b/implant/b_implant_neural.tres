@@ -11,5 +11,14 @@ text = "Neural cache: hand size +1. Build: DRAW."
 plus = "draw 1 extra card in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
+ops = {
+"base": [{
+"field": "hand",
+"n": {
+"lv": "drawNeural"
+},
+"op": "start_mod"
+}]
+}
 id = &"b_implant_neural"
 proto_id = "NEURAL"

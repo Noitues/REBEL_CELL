@@ -31,9 +31,54 @@ text_up2 = "[DRAW|Draw] 1 card for every 3 cards in your discard pile (at most 4
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.ARCHIVE.fn"
-tx_ref = "$fn:TK.CARDS.ARCHIVE.tx"
-ok_ref = "$fn:TK.CARDS.ARCHIVE.ok"
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Archive"
+},
+"count": "discard_size",
+"div": 3
+},
+"op": "draw"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Archive"
+},
+"count": "discard_size",
+"div": 3
+},
+"op": "draw"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Archive"
+},
+"count": "discard_size",
+"div": 3
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

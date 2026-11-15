@@ -15,5 +15,19 @@ effects = [{
 "kind": "retake",
 "params": {}
 }]
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "runner",
+"st": "FRAGILE"
+}, {
+"hp_max": {
+"lv": "seqRetakeHp"
+},
+"op": "retake",
+"sel": "ours_weakest_any"
+}]
+}
 id = &"b_plan_step_fr2"
 proto_id = "fr2"

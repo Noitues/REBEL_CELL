@@ -31,9 +31,32 @@ text_up2 = "Every TURRET and NODE you own [FIRES|fires]. Costs 1. ++: draw a car
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SALVO.fn"
-tx_ref = "$fn:TK.CARDS.SALVO.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"op": "fire",
+"sel": "ours_type",
+"times": 1,
+"types": ["TURRET", "NODE"]
+}],
+"up1": [{
+"op": "fire",
+"sel": "ours_type",
+"times": 1,
+"types": ["TURRET", "NODE"]
+}],
+"up2": [{
+"op": "fire",
+"sel": "ours_type",
+"times": 1,
+"types": ["TURRET", "NODE"]
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray("aoe")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

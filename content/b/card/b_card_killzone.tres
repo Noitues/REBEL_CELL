@@ -31,9 +31,41 @@ text_up2 = "Every NODE and TURRET you own also [FIRES|fires] at END TURN, like a
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.KILLZONE.fn"
-tx_ref = "$fn:TK.CARDS.KILLZONE.tx"
-ok_ref = "$fn:TK.CARDS.KILLZONE.ok"
+ops = {
+"base": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}],
+"up1": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}],
+"up2": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

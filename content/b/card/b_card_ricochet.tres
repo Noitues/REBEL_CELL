@@ -31,9 +31,58 @@ text_up2 = "3 damage to a corp segment [NEXT]; +1 more for each segment you alre
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.RICOCHET.fn"
-tx_ref = "$fn:TK.CARDS.RICOCHET.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"add": {
+"add": 0,
+"lv": "chainRicoBase"
+},
+"count": "taken_this_turn",
+"mul": {
+"lv": "chainRicoPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": {
+"add": {
+"add": 1,
+"lv": "chainRicoBase"
+},
+"count": "taken_this_turn",
+"mul": {
+"lv": "chainRicoPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": {
+"add": {
+"add": 1,
+"lv": "chainRicoBase"
+},
+"count": "taken_this_turn",
+"mul": {
+"lv": "chainRicoPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

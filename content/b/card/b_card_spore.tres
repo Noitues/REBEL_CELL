@@ -31,9 +31,62 @@ text_up2 = "2 [VIRUS|virus] on a corp segment, 3 if it has CORRODE. Partners: RO
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SPORE.fn"
-tx_ref = "$fn:TK.CARDS.SPORE.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"mode": "add",
+"n": {
+"sum": [{
+"else": 1,
+"if": {
+"c": "seg_has_status",
+"st": "CORRODE"
+},
+"then": 2
+}, 0]
+},
+"op": "virus",
+"sel": "target"
+}],
+"up1": [{
+"mode": "add",
+"n": {
+"sum": [{
+"else": 1,
+"if": {
+"c": "seg_has_status",
+"st": "CORRODE"
+},
+"then": 2
+}, 1]
+},
+"op": "virus",
+"sel": "target"
+}],
+"up2": [{
+"mode": "add",
+"n": {
+"sum": [{
+"else": 1,
+"if": {
+"c": "seg_has_status",
+"st": "CORRODE"
+},
+"then": 2
+}, 1]
+},
+"op": "virus",
+"sel": "target"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

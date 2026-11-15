@@ -31,9 +31,44 @@ text_up2 = "Clear every debuff on you (TRACED, THROTTLED, STATIC, FRAGILE, JAMME
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.DEBUG.fn"
-tx_ref = "$fn:TK.CARDS.DEBUG.tx"
-ok_ref = "$fn:TK.CARDS.DEBUG.ok"
+ops = {
+"base": [{
+"n": 0,
+"op": "clear_debuffs",
+"our_virus": true
+}, {
+"n": 0,
+"op": "draw"
+}],
+"up1": [{
+"n": 0,
+"op": "clear_debuffs",
+"our_virus": true
+}, {
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"n": 0,
+"op": "clear_debuffs",
+"our_virus": true
+}, {
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "runner_debuffed_or_our_virus"
+}], [{
+"c": "runner_debuffed_or_our_virus"
+}], [{
+"c": "runner_debuffed_or_our_virus"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "nothing to clear: no debuff on you and no virus on your segments"
 up2_rider = "draw"
 unique_def = {}

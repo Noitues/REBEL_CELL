@@ -17,5 +17,24 @@ effects = [{
 "m": 1
 }
 }]
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TRACED"
+}, {
+"n": {
+"add": {
+"cfg": "seqPlus"
+},
+"lv": "seqStrike",
+"mul": 1
+},
+"op": "hit",
+"sel": "ours_weakest_any",
+"src": "protocol"
+}]
+}
 id = &"b_plan_step_tcs"
 proto_id = "tcs"

@@ -31,9 +31,47 @@ text_up2 = "TETHER 3 on a corp segment whose opposite is also corp, then 4 damag
 has_ok_rule = true
 has_why = false
 nm = "FALSE FLAG"
-fn_ref = "$fn:TK.CARDS.FALSEFLAG.fn"
-tx_ref = "$fn:TK.CARDS.FALSEFLAG.tx"
-ok_ref = "$fn:TK.CARDS.FALSEFLAG.ok"
+ops = {
+"base": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 3,
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 4,
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 4,
+"op": "hit",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_opposite_corp"
+}], [{
+"c": "seg_opposite_corp"
+}], [{
+"c": "seg_opposite_corp"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

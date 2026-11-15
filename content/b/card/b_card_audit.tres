@@ -31,9 +31,65 @@ text_up2 = "Every corp segment takes 1 damage per status stack on it (EXPOSED, W
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.AUDIT.fn"
-tx_ref = "$fn:TK.CARDS.AUDIT.tx"
-ok_ref = "$fn:TK.CARDS.AUDIT.ok"
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Audit"
+},
+"count": "seg_stack_sum"
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Audit"
+},
+"count": "seg_stack_sum"
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Audit"
+},
+"count": "seg_stack_sum"
+},
+"op": "hit",
+"sel": "corp_all"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"if": {
+"c": "seg_stack_sum_gt0"
+},
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"if": {
+"c": "seg_stack_sum_gt0"
+},
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"if": {
+"c": "seg_stack_sum_gt0"
+},
+"sel": "corp_all"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no corp segment carries a status"
 up2_rider = "draw"
 unique_def = {}

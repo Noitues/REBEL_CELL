@@ -11,5 +11,22 @@ text = "Parallax: a pointer that lands on one of your segments gives it +1 integ
 plus = "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
 spike = false
 build = "POINTER"
+ops = {
+"base": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"on": "pointer.lands_ours",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"lv": "posParallaxHp"
+},
+"op": "heal",
+"sel": "self"
+}]
+}]
+}
 id = &"b_implant_parallax"
 proto_id = "PARALLAX"

@@ -31,9 +31,53 @@ text_up2 = "THORNS 2 and SHROUD 1: a protocol that hurts your segment takes 1 pe
 has_ok_rule = true
 has_why = false
 nm = "MIRROR PLATE"
-fn_ref = "$fn:TK.CARDS.MIRRORPLATE.fn"
-tx_ref = "$fn:TK.CARDS.MIRRORPLATE.tx"
-ok_ref = "$fn:TK.CARDS.MIRRORPLATE.ok"
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "THORNS"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "SHROUD"
+}],
+"up1": [{
+"n": 2,
+"op": "status",
+"sel": "runner",
+"st": "THORNS"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "SHROUD"
+}],
+"up2": [{
+"n": 2,
+"op": "status",
+"sel": "runner",
+"st": "THORNS"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "SHROUD"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

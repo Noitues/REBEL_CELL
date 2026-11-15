@@ -11,5 +11,14 @@ text = "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). 
 plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false
 build = "DELAY"
+ops = {
+"base": [{
+"n": {
+"lv": "delayImpBonus"
+},
+"op": "rule_mod",
+"rule": "charge_dmg_add"
+}]
+}
 id = &"b_implant_demolitions"
 proto_id = "DEMOLITIONS"

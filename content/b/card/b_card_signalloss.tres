@@ -31,9 +31,49 @@ text_up2 = "A corp segment: its protocol does not run this END TURN, and it is W
 has_ok_rule = true
 has_why = false
 nm = "SIGNAL LOSS"
-fn_ref = "$fn:TK.CARDS.SIGNALLOSS.fn"
-tx_ref = "$fn:TK.CARDS.SIGNALLOSS.tx"
-ok_ref = "$fn:TK.CARDS.SIGNALLOSS.ok"
+ops = {
+"base": [{
+"op": "scramble",
+"sel": "target"
+}, {
+"n": 2,
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}],
+"up1": [{
+"op": "scramble",
+"sel": "target"
+}, {
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}],
+"up2": [{
+"op": "scramble",
+"sel": "target"
+}, {
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "WEAKENED"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_scrambled"
+}], [{
+"c": "seg_not_scrambled"
+}], [{
+"c": "seg_not_scrambled"
+}]]
+ops_tags = PackedStringArray("snare")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

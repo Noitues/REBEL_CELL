@@ -31,9 +31,50 @@ text_up2 = "One of your segments: if a corp protocol hits it this END TURN, the 
 has_ok_rule = true
 has_why = false
 nm = "COUNTERMEASURE"
-fn_ref = "$fn:TK.CARDS.COUNTERMEASURE.fn"
-tx_ref = "$fn:TK.CARDS.COUNTERMEASURE.tx"
-ok_ref = "$fn:TK.CARDS.COUNTERMEASURE.ok"
+ops = {
+"base": [{
+"flag": "countermeasure",
+"n": {
+"lv": "cmDmg",
+"mul": 1
+},
+"op": "turn_flag",
+"sel": "target"
+}],
+"up1": [{
+"flag": "countermeasure",
+"n": {
+"lv": "cmDmg",
+"mul": 2
+},
+"op": "turn_flag",
+"sel": "target"
+}],
+"up2": [{
+"flag": "countermeasure",
+"n": {
+"lv": "cmDmg",
+"mul": 2
+},
+"op": "turn_flag",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_cm"
+}], [{
+"c": "seg_no_cm"
+}], [{
+"c": "seg_no_cm"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

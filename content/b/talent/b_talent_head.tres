@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "HEADHUNTER"
 text = "Its first kill each round pays 2 credits."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_head"
 proto_id = "HEAD"

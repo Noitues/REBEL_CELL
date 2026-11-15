@@ -31,9 +31,62 @@ text_up2 = "Every MARKED corp segment takes 4 damage and its corp neighbors 1; t
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.DETONATE.fn"
-tx_ref = "$fn:TK.CARDS.DETONATE.tx"
-ok_ref = "$fn:TK.CARDS.DETONATE.ok"
+ops = {
+"base": [{
+"args": {
+"dmg": {
+"add": 0,
+"lv": "markDetDmg"
+},
+"splash": {
+"lv": "markDetSplash"
+}
+},
+"id": "detonate_marks",
+"op": "named"
+}],
+"up1": [{
+"args": {
+"dmg": {
+"add": 1,
+"lv": "markDetDmg"
+},
+"splash": {
+"lv": "markDetSplash"
+}
+},
+"id": "detonate_marks",
+"op": "named"
+}],
+"up2": [{
+"args": {
+"dmg": {
+"add": 1,
+"lv": "markDetDmg"
+},
+"splash": {
+"lv": "markDetSplash"
+}
+},
+"id": "detonate_marks",
+"op": "named"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}]]
+ops_tags = PackedStringArray("aoe")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

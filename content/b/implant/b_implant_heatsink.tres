@@ -11,5 +11,13 @@ text = "Every corp protocol hit and counterattack deals 1 less to your segments.
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+ops = {
+"base": [{
+"add": -1,
+"op": "damage_mod",
+"src": "hostile",
+"stage": "hit0_ours"
+}]
+}
 id = &"b_implant_heatsink"
 proto_id = "HEATSINK"

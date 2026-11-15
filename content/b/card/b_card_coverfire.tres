@@ -31,9 +31,62 @@ text_up2 = "Every TURRET you own [FIRES|fires]; every corp segment that lost int
 has_ok_rule = true
 has_why = true
 nm = "COVERING FIRE"
-fn_ref = "$fn:TK.CARDS.COVERFIRE.fn"
-tx_ref = "$fn:TK.CARDS.COVERFIRE.tx"
-ok_ref = "$fn:TK.CARDS.COVERFIRE.ok"
+ops = {
+"base": [{
+"op": "fire",
+"sel": "ours_type",
+"snap": true,
+"times": 1,
+"types": ["TURRET"]
+}, {
+"n": 2,
+"op": "status",
+"sel": "corp_lost_hp",
+"st": "WEAKENED"
+}],
+"up1": [{
+"op": "fire",
+"sel": "ours_type",
+"snap": true,
+"times": 1,
+"types": ["TURRET"]
+}, {
+"n": 3,
+"op": "status",
+"sel": "corp_lost_hp",
+"st": "WEAKENED"
+}],
+"up2": [{
+"op": "fire",
+"sel": "ours_type",
+"snap": true,
+"times": 1,
+"types": ["TURRET"]
+}, {
+"n": 3,
+"op": "status",
+"sel": "corp_lost_hp",
+"st": "WEAKENED"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET"]
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "you own no TURRET"
 up2_rider = "draw"
 unique_def = {}

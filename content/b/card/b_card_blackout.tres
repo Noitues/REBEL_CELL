@@ -31,9 +31,44 @@ text_up2 = "No base [COUNTER] this END TURN (the damage ramp still hits), and ev
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.BLACKOUT.fn"
-tx_ref = "$fn:TK.CARDS.BLACKOUT.tx"
-ok_ref = "$fn:TK.CARDS.BLACKOUT.ok"
+ops = {
+"base": [{
+"flag": "blackout",
+"op": "turn_flag"
+}, {
+"n": 0,
+"op": "draw"
+}],
+"up1": [{
+"flag": "blackout",
+"op": "turn_flag"
+}, {
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"flag": "blackout",
+"op": "turn_flag"
+}, {
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "flag_unset",
+"flag": "blackout"
+}], [{
+"c": "flag_unset",
+"flag": "blackout"
+}], [{
+"c": "flag_unset",
+"flag": "blackout"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

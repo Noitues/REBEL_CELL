@@ -31,9 +31,56 @@ text_up2 = "EXPOSED 3 on the corp segment with the most integrity (ties: lower i
 has_ok_rule = true
 has_why = false
 nm = "DEEP SCAN"
-fn_ref = "$fn:TK.CARDS.DEEPSCAN.fn"
-tx_ref = "$fn:TK.CARDS.DEEPSCAN.tx"
-ok_ref = "$fn:TK.CARDS.DEEPSCAN.ok"
+ops = {
+"base": [{
+"n": 2,
+"n_sel": 1,
+"op": "status",
+"sel": "corp_strongest",
+"st": "EXPOSED"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"n": 3,
+"n_sel": 1,
+"op": "status",
+"sel": "corp_strongest",
+"st": "EXPOSED"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"n": 3,
+"n_sel": 1,
+"op": "status",
+"sel": "corp_strongest",
+"st": "EXPOSED"
+}, {
+"ctrl": true,
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

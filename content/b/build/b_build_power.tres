@@ -18,6 +18,13 @@ setup = PackedStringArray("SYSCALL")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("CATALYST", "OVERWATCH", "TEMPOENGINE")
 implant_up_text = "start with SHROUD 1"
-implant_up_ref = "$fn:TK.IUPB.POWER.fn"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "SHROUD"
+}]
+}
 id = &"b_build_power"
 proto_id = "POWER"

@@ -31,9 +31,101 @@ text_up2 = "Spend every point of integrity above 2 on one of your segments (at m
 has_ok_rule = true
 has_why = true
 nm = "SPILLWAY"
-fn_ref = "$fn:TK.CARDS.SPILLWAY.fn"
-tx_ref = "$fn:TK.CARDS.SPILLWAY.tx"
-ok_ref = "$fn:TK.CARDS.SPILLWAY.ok"
+ops = {
+"base": [{
+"keep": {
+"lv": "spillKeep"
+},
+"max": {
+"lv": "spillMax"
+},
+"op": "spend_hp",
+"sel": "target"
+}, {
+"n": {
+"count": "prev",
+"mul": {
+"else": 1,
+"if": {
+"c": "seg_guarded",
+"of": "target"
+},
+"then": {
+"lv": "spillGuardMul"
+}
+}
+},
+"op": "hit",
+"sel": "target_nb_corp_raw"
+}],
+"up1": [{
+"keep": {
+"lv": "spillKeepUp"
+},
+"max": {
+"lv": "spillMax"
+},
+"op": "spend_hp",
+"sel": "target"
+}, {
+"n": {
+"count": "prev",
+"mul": {
+"else": 1,
+"if": {
+"c": "seg_guarded",
+"of": "target"
+},
+"then": {
+"lv": "spillGuardMul"
+}
+}
+},
+"op": "hit",
+"sel": "target_nb_corp_raw"
+}],
+"up2": [{
+"keep": {
+"lv": "spillKeepUp"
+},
+"max": {
+"lv": "spillMax"
+},
+"op": "spend_hp",
+"sel": "target"
+}, {
+"n": {
+"count": "prev",
+"mul": {
+"else": 1,
+"if": {
+"c": "seg_guarded",
+"of": "target"
+},
+"then": {
+"lv": "spillGuardMul"
+}
+}
+},
+"op": "hit",
+"sel": "target_nb_corp_raw"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_spill_ok"
+}], [{
+"c": "seg_spill_ok"
+}], [{
+"c": "seg_spill_ok"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "needs one of your segments next to a corp segment with integrity above the floor"
 up2_rider = "plate"
 unique_def = {}

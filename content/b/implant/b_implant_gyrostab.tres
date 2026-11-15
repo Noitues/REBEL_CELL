@@ -11,5 +11,19 @@ text = "Gyro stabilizer: NUDGE draws 1 more card (POINTER)."
 plus = "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
 spike = false
 build = "POINTER"
+ops = {
+"base": [{
+"if": {
+"c": "card_has_tag",
+"tag": "nudge"
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": 1,
+"op": "draw"
+}]
+}]
+}
 id = &"b_implant_gyrostab"
 proto_id = "GYROSTAB"

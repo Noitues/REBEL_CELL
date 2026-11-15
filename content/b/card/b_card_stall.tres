@@ -31,9 +31,35 @@ text_up2 = "The corp spin is 0 this END TURN and the escalation does not step th
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.STALL.fn"
-tx_ref = "$fn:TK.CARDS.STALL.tx"
-ok_ref = "$fn:TK.CARDS.STALL.ok"
+ops = {
+"base": [{
+"flag": "stall",
+"op": "turn_flag"
+}],
+"up1": [{
+"flag": "stall",
+"op": "turn_flag"
+}],
+"up2": [{
+"flag": "stall",
+"op": "turn_flag"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "flag_unset",
+"flag": "stall"
+}], [{
+"c": "flag_unset",
+"flag": "stall"
+}], [{
+"c": "flag_unset",
+"flag": "stall"
+}]]
+ops_tags = PackedStringArray("disabler")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

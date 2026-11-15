@@ -9,7 +9,14 @@ holder = "wheel"
 side = "buff"
 icon = "PWL"
 text = "A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach)."
-text_ref = "$fn:TK.ST.PWALL.tx"
+ops = {
+"base": [{
+"blocks": ["protocol_reach"],
+"for": "corp",
+"op": "barrier",
+"turns": 1
+}]
+}
 levers = PackedStringArray()
 duration_rule = ""
 runner_debuff = false

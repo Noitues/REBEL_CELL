@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "TINKER"
 text = "Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round."
 signature_for = PackedStringArray("FIXER")
+ops = {}
+ops_held = "raid"
 id = &"b_trait_tinker"
 proto_id = "TINKER"

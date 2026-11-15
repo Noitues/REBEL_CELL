@@ -31,9 +31,69 @@ text_up2 = "+1 energy for each segment you took this turn (at most 4) and FOCUS 
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.WARPATH.fn"
-tx_ref = "$fn:TK.CARDS.WARPATH.tx"
-ok_ref = "$fn:TK.CARDS.WARPATH.ok"
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Warp"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Warp"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Warp"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

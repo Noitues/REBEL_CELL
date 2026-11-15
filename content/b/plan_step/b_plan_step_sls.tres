@@ -14,5 +14,21 @@ effects = [{
 "m": 1
 }
 }]
+ops = {
+"base": [{
+"op": "seal_corp"
+}, {
+"n": {
+"add": {
+"cfg": "seqPlus"
+},
+"lv": "seqStrike",
+"mul": 1
+},
+"op": "hit",
+"sel": "ours_weakest_any",
+"src": "protocol"
+}]
+}
 id = &"b_plan_step_sls"
 proto_id = "sls"

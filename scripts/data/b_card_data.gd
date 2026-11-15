@@ -1,7 +1,7 @@
 class_name BCardData
 extends BContentData
 ## A Takeover card (cards.json: 174 playable, 14 unique, 6 junk rows). The numbers of a card's effect are
-## still inside its hand-written prototype function until slice S1b; the three texts hold them as text.
+## are in `ops` (by tier); the three texts hold them as text and are checked against the ops by the export.
 
 const RARITIES: Array[String] = ["common", "junk", "rare", "start", "uncommon", "unique"]
 const TARGETS: Array[String] = ["adj", "corp", "corpv", "dir", "none", "ours"]
@@ -42,10 +42,14 @@ const UP2_RIDERS: Array[String] = ["", "draw", "en", "exp", "plate", "vir"]
 @export var has_why: bool = false
 ## Short name used in some prototype texts ("" = none).
 @export var nm: String = ""
-## Opaque "$fn:<path>" references to the prototype functions until S1b turns them into operations.
-@export var fn_ref: String = ""
-@export var tx_ref: String = ""
-@export var ok_ref: String = ""
+## Operations of the card by tier ({base, up1, up2}, the ++ rider included). Replaces the prototype's functions.
+@export var ops: Dictionary = {}
+## The "can it be played" rule by tier: [cond list base, +, ++]; empty = always playable (has_ok_rule false).
+@export var ops_ok: Array = []
+## Tags the card gives the ones it plays with (e.g. "breach"); empty = none.
+@export var ops_tags: PackedStringArray = PackedStringArray()
+## Highest integrity of a target the card accepts, by tier [base, +, ++] (amt); empty = no limit.
+@export var ops_tgt_hp_max: Array = []
 ## Why the card cannot be played (text, "" = none).
 @export var why: String = ""
 ## Which ++ rider the card carries ("" = none): draw | en | exp | plate | vir.
@@ -70,8 +74,7 @@ func validate() -> PackedStringArray:
 		errors.append("Card %s: unknown ++ rider '%s'." % [id, up2_rider])
 	if cost < 0 and not cost_x:
 		errors.append("Card %s: negative cost without cost_x." % id)
-	if fn_ref != "" and not fn_ref.begins_with("$fn:"):
-		errors.append("Card %s: fn_ref is not a $fn: reference." % id)
+	errors.append_array(BOpData.check_row("Card %s" % id, ops, ["base", "up1", "up2"]))
 	if text_base == "":
 		errors.append("Card %s: no base text." % id)
 	return errors

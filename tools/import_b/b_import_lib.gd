@@ -18,11 +18,14 @@ const DEFAULT_CONFIG := "res://content/config"
 const RAID_HOLD_FILES: Array[String] = ["chains", "devices", "doctrines", "emplacements", "layouts", "mods",
 	"raid_levels", "rbuilds", "ref_crews", "roles", "site_slots", "units", "weapons"]
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-## ops_vocabulary: imported as content by S1b item 3 (BOpData + vocabulary.tres); listed here until then.
-## Row fields the S1b export merge adds (ops lists). Not imported yet: S1b item 3 adds BOpData and the schema fields,
-## then this list goes away.
-const OPS_FIELDS_PENDING: Array[String] = ["ops", "ops_held", "ops_ok", "ops_tags", "ops_tgt_hp_max"]
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "ops_vocabulary", "rng", "scenarios"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios"]
+## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
+const OPS_SLOTS: Dictionary = {
+	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
+	"protocol": ["proto", "fire", "passive"], "plan_step": ["base"], "talent": ["base"], "trait": ["base"],
+}
+## Kinds whose every row must carry ops (a talent / trait row may instead be held with the raid kit: ops_held).
+const OPS_REQUIRED: Array[String] = ["card", "status", "unique", "implant", "junk", "protocol", "plan_step"]
 ## Levers whose value is a float (everything else numeric is an int: the prototype computes percents and
 ## multipliers in integers). Decided per lever from default and usage; a value that does not fit fails.
 const FLOAT_LEVERS: Array[String] = ["broodHp"]
@@ -48,7 +51,7 @@ const KIND_SPECS: Array = [
 	{"kind": "implant", "file": "implants", "path": "implants", "script": "b_implant_data", "klass": "BImplantData", "rename": {"name": "display_name"}},
 	{"kind": "unique", "file": "uniques", "path": "uniques", "script": "b_unique_data", "klass": "BUniqueData", "rename": {"name": "display_name", "class": "class_id"}},
 	{"kind": "junk", "file": "junk", "path": "junk", "script": "b_junk_data", "klass": "BJunkData", "rename": {"name": "display_name"}},
-	{"kind": "status", "file": "statuses", "path": "statuses", "script": "b_status_data", "klass": "BStatusData", "rename": {"name": "display_name", "text_fn": "text_ref"}},
+	{"kind": "status", "file": "statuses", "path": "statuses", "script": "b_status_data", "klass": "BStatusData", "rename": {"name": "display_name"}},
 	{"kind": "build", "file": "builds", "path": "builds", "script": "b_build_data", "klass": "BBuildData", "rename": {"cls": "class_id"}},
 	{"kind": "class", "file": "classes", "path": "classes", "script": "b_class_data", "klass": "BClassData", "rename": {"name": "display_name"}},
 	{"kind": "talent", "file": "talents", "path": "talents", "script": "b_talent_data", "klass": "BTalentData", "rename": {"n": "display_name", "tx": "text", "c": "class_id"}},
@@ -57,7 +60,7 @@ const KIND_SPECS: Array = [
 	{"kind": "wheel", "file": "wheels", "path": "wheels", "script": "b_wheel_data", "klass": "BWheelData", "rename": {"nm": "display_name"}},
 	{"kind": "plan", "file": "plans", "path": "plans", "dict_rows": true, "script": "b_plan_data", "klass": "BPlanData", "rename": {}},
 	{"kind": "plan_step", "file": "plans", "path": "steps", "script": "b_plan_step_data", "klass": "BPlanStepData", "rename": {"nm": "display_name"}},
-	{"kind": "protocol", "file": "protocols", "path": "types", "script": "b_protocol_data", "klass": "BProtocolData", "rename": {"protocol_fn": "protocol_ref"}},
+	{"kind": "protocol", "file": "protocols", "path": "types", "script": "b_protocol_data", "klass": "BProtocolData", "rename": {}},
 	{"kind": "strength_row", "file": "strength_table", "path": "rows", "dict_rows": true, "script": "b_strength_row_data", "klass": "BStrengthRowData", "rename": {}},
 	{"kind": "ref_deck", "file": "ref_decks", "path": "decks", "script": "b_ref_deck_data", "klass": "BRefDeckData", "rename": {"class": "class_id"}},
 	{"kind": "street_sample", "file": "street_gen", "path": "samples", "script": "b_street_sample_data", "klass": "BStreetSampleData", "rename": {"seed": "seed_value"}},
@@ -68,7 +71,11 @@ const SINGLETONS: Array = [
 	{"kind": "takeover_rules", "script": "b_takeover_rules_data", "klass": "BTakeoverRulesData"},
 	{"kind": "street_rules", "script": "b_street_rules_data", "klass": "BStreetRulesData"},
 	{"kind": "campaign_rules", "script": "b_campaign_rules_data", "klass": "BCampaignRulesData"},
+	{"kind": "op_vocabulary", "script": "b_op_vocabulary_data", "klass": "BOpVocabularyData"},
 ]
+## Top-level keys of ops_vocabulary.json; each becomes a field of BOpVocabularyData.
+const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_params", "conditions", "count_params", "counts", "flags",
+	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "rules", "sel_params", "selectors"]
 ## Top-level keys of each imported export file (anything else fails; `note` is prose, not imported).
 const FILE_KEYS: Dictionary = {
 	"cards": ["note", "classes", "neutral", "pool", "up2_riders", "cards"],
@@ -90,6 +97,7 @@ const FILE_KEYS: Dictionary = {
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],
 	"ref_decks": ["note", "cell_f", "boss_heat", "bands", "growth", "cells", "general_imps", "neutral_imps", "cores", "decks"],
 	"levers": ["note", "levers"],
+	"ops_vocabulary": OP_VOCABULARY_KEYS,
 }
 
 var errors: PackedStringArray = PackedStringArray()
@@ -105,6 +113,8 @@ var _seen_ids: Dictionary = {}
 ## lever id -> Array of {config, value} over ALL configs (raid too: used only to cross-check grouped tables).
 var _lever_values: Dictionary = {}
 var _skipped_raid_levers: int = 0
+## op id -> uses at the top level of every ops list (set by build()).
+var ops_used: Dictionary = {}
 
 
 ## Parses every export file under `dir`. Returns false (with errors) when a file is missing or unreadable.
@@ -161,6 +171,7 @@ func build() -> bool:
 		_build_kind(spec)
 	_build_singletons()
 	_cross_checks()
+	_check_ops()
 	for k in kinds.keys():
 		kinds[k].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
 	_report_counts()
@@ -451,7 +462,7 @@ func _map_row(spec: Dictionary, row: Dictionary, where: String) -> Dictionary:
 	var rename: Dictionary = spec.get("rename", {})
 	for key in row.keys():
 		var k: String = String(key)
-		if k == "id" or OPS_FIELDS_PENDING.has(k):
+		if k == "id":
 			continue
 		var pname: String = String(rename[k]) if rename.has(k) else snake(k)
 		if pname == "id" or pname == "proto_id" or not info["types"].has(pname):
@@ -544,9 +555,8 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 						_err("%s: code.%s is not a $fn: reference" % [where, k])
 					elif not must and ref != null:
 						_err("%s: code.ok is set but has_ok_rule is false" % where)
-				row["fn_ref"] = code.get("fn")
-				row["tx_ref"] = code.get("tx")
-				row["ok_ref"] = code.get("ok")
+			if bool(row.get("has_ok_rule", false)) and not bool(row.get("unique", false)) and not (row.get("ops_ok") is Array and (row["ops_ok"] as Array).size() == 3):
+				_err("%s: has_ok_rule but no ops_ok for the three tiers" % where)
 			for c in ["cost", "cost_up1"]:
 				if row.get(c) is String:
 					if row[c] != "X":
@@ -567,18 +577,19 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 				row["cost_status"] = cd.get("st")
 				row["cost_card"] = cd.get("card")
 				row["cost_text"] = cd.get("tx")
-			row["effect_ref"] = row.get("effect_fn")
+			# the power's own operations replace the prototype function: effect_fn is dropped, ops are required
 			row.erase("effect_fn")
 		"status":
 			row["runner_debuff"] = (export["statuses"]["debuffs"] as Array).has(row["id"])
+			row.erase("text_fn")
 		"build":
 			var iupb: Dictionary = export["implants"]["iupb"]
 			var up: Variant = iupb.get(row["id"])
-			if not up is Dictionary or not ((up as Dictionary).has("fn") and (up as Dictionary).has("tx")):
-				_err("%s: no implant upgrade rider {fn, tx} in implants.json iupb" % where)
+			if not up is Dictionary or not ((up as Dictionary).has("tx") and (up as Dictionary).get("ops") is Dictionary):
+				_err("%s: no implant upgrade rider {tx, ops} in implants.json iupb" % where)
 			else:
-				row["implant_up_ref"] = up["fn"]
 				row["implant_up_text"] = up["tx"]
+				row["implant_up_ops"] = up["ops"]
 			var v18: Variant = export["builds"]["v18b_map"].get(row["id"])
 			if not v18 is Array:
 				_err("%s: no entry in builds.json v18b_map" % where)
@@ -640,6 +651,7 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 		"protocol":
 			if not BContentSegmentTypes.has(String(row["id"])):
 				_err("%s: unknown segment type" % where)
+			row.erase("protocol_fn")
 		"strength_row":
 			pass
 		"ref_deck":
@@ -742,7 +754,13 @@ func _build_singletons() -> void:
 		"ref_general_implants": rd["general_imps"],
 		"ref_neutral_implants": rd["neutral_imps"],
 		"ref_cores": rd["cores"],
+		"boss_variants": pl["boss_variants"],
+		"wheel_row_ops": export["protocols"]["wheel_rows"],
 	})
+	var vocab_fields: Dictionary = {}
+	for k in OP_VOCABULARY_KEYS:
+		vocab_fields[k] = export["ops_vocabulary"][k]
+	_single("op_vocabulary", vocab_fields)
 	var sg: Dictionary = export["street_gen"]
 	_single("street_rules", {
 		"node_labels": sg["node_labels"],
@@ -846,6 +864,85 @@ func _cross_checks() -> void:
 	for dk in export["ref_decks"]["decks"]:
 		if not export["strength_table"]["rows"].has(str(dk["strength_row"])):
 			_err("reference deck %s: strength row %s unknown" % [dk["id"], dk["strength_row"]])
+
+
+## Every ops field of every row checked against the vocabulary resource built from ops_vocabulary.json,
+## with the export's own levers, cards and statuses as context. Mirrors tools/proto_web/export/ops_merge.js.
+func _check_ops() -> void:
+	if not errors.is_empty() or not kinds.has("op_vocabulary"):
+		return
+	var vocab := BOpVocabularyData.new()
+	var vprops: Dictionary = kinds["op_vocabulary"][0]["props"]
+	for k in OP_VOCABULARY_KEYS:
+		vocab.set(k, vprops[k])
+	vocab.id = &"b_op_vocabulary"
+	vocab.proto_id = "op_vocabulary"
+	for e in vocab.validate():
+		_err("ops vocabulary: %s" % e)
+	var ctx: Dictionary = {"levers": {}, "cards": {}, "statuses": {}}
+	for lid in _lever_values.keys():
+		ctx["levers"][lid] = true
+	for c in export["cards"]["cards"]:
+		ctx["cards"][String(c["id"])] = true
+	for st in export["statuses"]["statuses"]:
+		ctx["statuses"][String(st["id"])] = true
+	var used: Dictionary = {}
+	for kind in OPS_SLOTS.keys():
+		for entry in kinds.get(kind, []):
+			var props: Dictionary = entry["props"]
+			var where: String = "%s '%s'" % [kind, entry["props"]["proto_id"]]
+			var ops: Dictionary = props["ops"]
+			if ops.is_empty() and OPS_REQUIRED.has(kind):
+				_err("%s: no ops" % where)
+			for e in BOpData.validate_slots(ops, OPS_SLOTS[kind], vocab, ctx, where):
+				_err(e)
+			if kind in ["talent", "trait"] and ops.is_empty() and String(props["ops_held"]) == "":
+				_err("%s: neither ops nor held with the raid kit" % where)
+			if kind in ["talent", "trait"] and not ops.is_empty() and String(props["ops_held"]) != "":
+				_err("%s: both ops and ops_held" % where)
+			if kind == "card":
+				for conds in props["ops_ok"]:
+					for e in BOpData.validate_cond(conds, vocab, ctx, where + ".ops_ok"):
+						_err(e)
+				for amt in props["ops_tgt_hp_max"]:
+					for e in BOpData.validate_amount(amt, vocab, ctx, where + ".ops_tgt_hp_max"):
+						_err(e)
+			_count_ops(ops, used)
+	for entry in kinds.get("build", []):
+		var rider: Dictionary = entry["props"]["implant_up_ops"]
+		var bwhere: String = "build '%s' implant rider" % entry["props"]["proto_id"]
+		for e in BOpData.validate_slots(rider, ["base"], vocab, ctx, bwhere):
+			_err(e)
+		_count_ops(rider, used)
+	var rules_props: Dictionary = kinds["takeover_rules"][0]["props"]
+	for vid in (rules_props["boss_variants"] as Dictionary).keys():
+		var variant: Variant = rules_props["boss_variants"][vid]
+		if not variant is Dictionary or not (variant as Dictionary).get("ops") is Array:
+			_err("boss variant '%s': no ops list" % vid)
+			continue
+		for e in BOpData.validate_ops(variant["ops"], vocab, ctx, "boss variant '%s'" % vid):
+			_err(e)
+		if variant.has("if"):
+			for e in BOpData.validate_cond(variant["if"], vocab, ctx, "boss variant '%s'.if" % vid):
+				_err(e)
+		for e in BOpData.validate_amount(variant.get("every"), vocab, ctx, "boss variant '%s'.every" % vid):
+			_err(e)
+		_count_ops({"v": variant["ops"]}, used)
+	for e in BOpData.validate_slots(rules_props["wheel_row_ops"], ["retake"], vocab, ctx, "wheel row ops"):
+		_err(e)
+	_count_ops(rules_props["wheel_row_ops"], used)
+	for op_id in used.keys():
+		if not vocab.ops.has(op_id):
+			_err("ops: '%s' is used but not in the vocabulary" % op_id)
+	ops_used = used
+
+
+## op id -> times used, over a slot table's lists (nested then / do lists are not walked: top level only).
+func _count_ops(ops: Dictionary, used: Dictionary) -> void:
+	for slot in ops.keys():
+		for o in ops[slot]:
+			if o is Dictionary:
+				used[String(o["op"])] = int(used.get(String(o["op"]), 0)) + 1
 
 
 func _report_counts() -> void:

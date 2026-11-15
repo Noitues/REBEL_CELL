@@ -31,9 +31,36 @@ text_up2 = "POWER (lasts the fight): at each END TURN, +1 energy next turn for e
 has_ok_rule = true
 has_why = false
 nm = "FEEDBACK LOOP"
-fn_ref = "$fn:TK.CARDS.FEEDBACK.fn"
-tx_ref = "$fn:TK.CARDS.FEEDBACK.tx"
-ok_ref = "$fn:TK.CARDS.FEEDBACK.ok"
+ops = {
+"base": [{
+"id": "FEEDBACK",
+"op": "power"
+}],
+"up1": [{
+"id": "FEEDBACK",
+"op": "power"
+}],
+"up2": [{
+"id": "FEEDBACK",
+"op": "power"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "FEEDBACK"
+}], [{
+"c": "power_absent",
+"id": "FEEDBACK"
+}], [{
+"c": "power_absent",
+"id": "FEEDBACK"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

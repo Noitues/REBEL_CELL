@@ -31,9 +31,26 @@ text_up2 = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any i
 has_ok_rule = true
 has_why = false
 nm = "MASTER KEY"
-fn_ref = "$fn:TK.CARDS.U_KEY.fn"
-tx_ref = "$fn:TK.CARDS.U_KEY.tx"
-ok_ref = "$fn:TK.CARDS.U_KEY.ok"
+ops = {
+"base": [{
+"id": "U_KEY",
+"op": "power"
+}],
+"up1": [{
+"id": "U_KEY",
+"op": "power"
+}],
+"up2": [{
+"id": "U_KEY",
+"op": "power"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {

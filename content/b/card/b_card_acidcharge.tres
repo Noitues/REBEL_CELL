@@ -31,9 +31,44 @@ text_up2 = "CORRODE 3 on every corp segment that carries one of your charges. Pa
 has_ok_rule = true
 has_why = true
 nm = "ACID CHARGE"
-fn_ref = "$fn:TK.CARDS.ACIDCHARGE.fn"
-tx_ref = "$fn:TK.CARDS.ACIDCHARGE.tx"
-ok_ref = "$fn:TK.CARDS.ACIDCHARGE.ok"
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "corp_with_bomb",
+"st": "CORRODE"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "corp_with_bomb",
+"st": "CORRODE"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "corp_with_bomb",
+"st": "CORRODE"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_with_bomb"
+}], [{
+"c": "exists",
+"sel": "corp_with_bomb"
+}], [{
+"c": "exists",
+"sel": "corp_with_bomb"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no charge of yours sits on a corp segment"
 up2_rider = "vir"
 unique_def = {}

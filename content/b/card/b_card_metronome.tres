@@ -31,9 +31,47 @@ text_up2 = "POWER (lasts the fight): TEMPO, the first card you play each turn co
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.METRONOME.fn"
-tx_ref = "$fn:TK.CARDS.METRONOME.tx"
-ok_ref = "$fn:TK.CARDS.METRONOME.ok"
+ops = {
+"base": [{
+"id": "METRONOME",
+"op": "power"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TEMPO"
+}],
+"up1": [{
+"id": "METRONOME",
+"op": "power"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TEMPO"
+}],
+"up2": [{
+"id": "METRONOME",
+"op": "power"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "TEMPO"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "METRONOME"
+}], [{
+"c": "power_absent",
+"id": "METRONOME"
+}], [{
+"c": "power_absent",
+"id": "METRONOME"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

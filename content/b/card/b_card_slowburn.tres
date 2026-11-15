@@ -31,9 +31,83 @@ text_up2 = "DELAYED: a charge on a corp segment (anywhere) that goes off in 3 EN
 has_ok_rule = true
 has_why = false
 nm = "SLOW BURN"
-fn_ref = "$fn:TK.CARDS.SLOWBURN.fn"
-tx_ref = "$fn:TK.CARDS.SLOWBURN.tx"
-ok_ref = "$fn:TK.CARDS.SLOWBURN.ok"
+ops = {
+"base": [{
+"delay": {
+"sum": [{
+"lv": "bombDelay"
+}, {
+"lv": "b18SlowAdd"
+}]
+},
+"dmg": {
+"sum": [{
+"lv": "bombDmg"
+}, {
+"lv": "b18SlowDmg"
+}, 0]
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": 0
+}],
+"up1": [{
+"delay": {
+"sum": [{
+"lv": "bombDelay"
+}, {
+"lv": "b18SlowAdd"
+}]
+},
+"dmg": {
+"sum": [{
+"lv": "bombDmg"
+}, {
+"lv": "b18SlowDmg"
+}, 2]
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": 0
+}],
+"up2": [{
+"delay": {
+"sum": [{
+"lv": "bombDelay"
+}, {
+"lv": "b18SlowAdd"
+}]
+},
+"dmg": {
+"sum": [{
+"lv": "bombDmg"
+}, {
+"lv": "b18SlowDmg"
+}, 2]
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": 0
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

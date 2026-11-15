@@ -9,7 +9,37 @@ holder = "runner"
 side = "buff"
 icon = "PLT"
 text = "Each of your segments gains +1 integrity per stack at END TURN. Loses 1 stack each time the corp retakes one of yours."
-text_ref = "$fn:TK.ST.PLATING.tx"
+ops = {
+"base": [{
+"on": "end.status",
+"op": "trigger",
+"prio": 2,
+"then": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"n": {
+"count": "status_stacks",
+"mul": {
+"lv": "stPlating"
+},
+"sel": "runner",
+"st": "PLATING"
+},
+"op": "heal",
+"sel": "ours_all"
+}]
+}, {
+"on": "lose_seg",
+"op": "trigger",
+"then": [{
+"n": -1,
+"op": "status",
+"sel": "runner",
+"st": "PLATING"
+}]
+}]
+}
 levers = PackedStringArray("stPlating")
 duration_rule = "perm"
 runner_debuff = false

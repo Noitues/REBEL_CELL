@@ -7,5 +7,16 @@ script = ExtResource("1_b")
 display_name = "CHAIN RUNNER"
 text = "Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round."
 class_id = ""
+ops = {
+"base": [{
+"field": "chain_energy",
+"n": {
+"lv": "chainTalent"
+},
+"op": "start_mod",
+"per": "holder"
+}]
+}
+ops_held = ""
 id = &"b_talent_combo"
 proto_id = "COMBO"

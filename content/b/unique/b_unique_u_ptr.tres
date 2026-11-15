@@ -13,7 +13,23 @@ cost_status = ""
 cost_card = ""
 cost_text = "playing it costs you 1 health"
 effect_text = "each pointer that lands on a corp segment also hits it for 5."
-effect_ref = "$fn:TK.UQTX.U_PTR"
+ops = {
+"power": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"on": "pointer.lands_corp",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uPtrDmg"
+},
+"op": "hit",
+"sel": "self",
+"src": "plain"
+}]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. COST: playing it costs you 1 health."
 text_up1 = "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. Costs 1. COST: playing it costs you 1 health."
 id = &"b_unique_u_ptr"

@@ -31,9 +31,52 @@ text_up2 = "3 damage to a corp segment [NEXT] for each card you have drawn this 
 has_ok_rule = false
 has_why = false
 nm = "DATA SPIKE"
-fn_ref = "$fn:TK.CARDS.DATASPIKE.fn"
-tx_ref = "$fn:TK.CARDS.DATASPIKE.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Spike"
+},
+"count": "drawn_this_turn",
+"mul": 2
+},
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 2,
+"lv": "b18Spike"
+},
+"count": "drawn_this_turn",
+"mul": 3
+},
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 2,
+"lv": "b18Spike"
+},
+"count": "drawn_this_turn",
+"mul": 3
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

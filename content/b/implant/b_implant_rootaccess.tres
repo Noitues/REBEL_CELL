@@ -11,5 +11,21 @@ text = "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: 
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
 build = "DISABLE"
+ops = {
+"base": [{
+"if": {
+"c": "card_has_tag",
+"tag": "disabler"
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "rootDraw"
+},
+"op": "draw"
+}]
+}]
+}
 id = &"b_implant_rootaccess"
 proto_id = "ROOTACCESS"

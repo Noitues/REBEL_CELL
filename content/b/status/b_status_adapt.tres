@@ -9,7 +9,18 @@ holder = "wheel"
 side = "buff"
 icon = "ADP"
 text = "The wheel resists the damage source that dealt the most last turn (card, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
-text_ref = "$fn:TK.ST.ADAPT.tx"
+ops = {
+"base": [{
+"add": {
+"lv": "stAdaptCut",
+"mul": -1
+},
+"min1": true,
+"op": "damage_mod",
+"src": "dominant_prev",
+"stage": "hit0_corp"
+}]
+}
 levers = PackedStringArray("stAdaptCut")
 duration_rule = ""
 runner_debuff = false

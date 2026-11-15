@@ -31,9 +31,41 @@ text_up2 = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists.
 has_ok_rule = true
 has_why = true
 nm = "FACTORY RESET"
-fn_ref = "$fn:TK.CARDS.FACTORYRESET.fn"
-tx_ref = "$fn:TK.CARDS.FACTORYRESET.tx"
-ok_ref = "$fn:TK.CARDS.FACTORYRESET.ok"
+ops = {
+"base": [{
+"op": "wheel_status_reset",
+"sts": ["ENRAGE", "ADAPT"]
+}, {
+"n": 0,
+"op": "draw"
+}],
+"up1": [{
+"op": "wheel_status_reset",
+"sts": ["ENRAGE", "ADAPT"]
+}, {
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"op": "wheel_status_reset",
+"sts": ["ENRAGE", "ADAPT"]
+}, {
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "wheel_enrage_or_adapt"
+}], [{
+"c": "wheel_enrage_or_adapt"
+}], [{
+"c": "wheel_enrage_or_adapt"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "the wheel has no ENRAGE or ADAPT to reset"
 up2_rider = "draw"
 unique_def = {}

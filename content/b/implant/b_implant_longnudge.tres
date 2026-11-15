@@ -11,5 +11,14 @@ text = "Long nudge: NUDGE shifts the corp spin by 2 instead of 1."
 plus = "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
 spike = true
 build = "POINTER"
+ops = {
+"base": [{
+"n": {
+"lv": "spLongNudge"
+},
+"op": "rule_mod",
+"rule": "nudge_size"
+}]
+}
 id = &"b_implant_longnudge"
 proto_id = "LONGNUDGE"

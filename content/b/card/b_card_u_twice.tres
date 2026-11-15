@@ -31,9 +31,27 @@ text_up2 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a tur
 has_ok_rule = true
 has_why = false
 nm = "TWIN SOUL"
-fn_ref = "$fn:TK.CARDS.U_TWICE.fn"
-tx_ref = "$fn:TK.CARDS.U_TWICE.tx"
-ok_ref = "$fn:TK.CARDS.U_TWICE.ok"
+ops = {
+"base": [{
+"id": "U_TWICE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_TWICE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_TWICE",
+"op": "power"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {

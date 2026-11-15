@@ -31,9 +31,51 @@ text_up2 = "[EXHAUST|Exhaust] the worst junk card in your hand (BURN, LEAK, HAND
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.SWEEP.fn"
-tx_ref = "$fn:TK.CARDS.SWEEP.tx"
-ok_ref = "$fn:TK.CARDS.SWEEP.ok"
+ops = {
+"base": [{
+"n": 1,
+"op": "junk_exhaust"
+}, {
+"if": {
+"c": "prev_gt0"
+},
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"n": 1,
+"op": "junk_exhaust"
+}, {
+"if": {
+"c": "prev_gt0"
+},
+"n": 2,
+"op": "draw"
+}],
+"up2": [{
+"n": 1,
+"op": "junk_exhaust"
+}, {
+"if": {
+"c": "prev_gt0"
+},
+"n": 2,
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}]]
+ops_tags = PackedStringArray("answer")
+ops_tgt_hp_max = []
 why = "no junk card in your hand"
 up2_rider = "en"
 unique_def = {}

@@ -11,5 +11,14 @@ text = "Plated chassis: start every fight with PLATING 1."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+ops = {
+"base": [{
+"mode": "set",
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "PLATING"
+}]
+}
 id = &"b_implant_plated"
 proto_id = "PLATED"

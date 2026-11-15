@@ -9,7 +9,16 @@ holder = "runner"
 side = "debuff"
 icon = "FRG"
 text = "Segments you take enter with 1 less integrity (at least 1). Stacks = turns left."
-text_ref = "$fn:TK.ST.FRAGILE.tx"
+ops = {
+"base": [{
+"n": {
+"lv": "stFragile",
+"mul": -1
+},
+"op": "rule_mod",
+"rule": "take_hp_add"
+}]
+}
 levers = PackedStringArray("stFragile")
 duration_rule = "decay"
 runner_debuff = true

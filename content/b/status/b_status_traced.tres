@@ -9,7 +9,25 @@ holder = "runner"
 side = "debuff"
 icon = "TRC"
 text = "The next health you lose is doubled, then this clears."
-text_ref = "$fn:TK.ST.TRACED.tx"
+ops = {
+"base": [{
+"if": {
+"c": "prev_gt0"
+},
+"on": "end.health",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"mode": "double",
+"op": "health_mod"
+}, {
+"n": 0,
+"op": "status_set",
+"sel": "runner",
+"st": "TRACED"
+}]
+}]
+}
 levers = PackedStringArray()
 duration_rule = "used"
 runner_debuff = true

@@ -13,7 +13,33 @@ cost_status = ""
 cost_card = "GLITCH"
 cost_text = "adds 1 GLITCH junk card to your deck when you take it"
 effect_text = "your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%."
-effect_ref = "$fn:TK.UQTX.U_PLAGUE"
+ops = {
+"power": [{
+"add": {
+"count": "status_stacks",
+"mul": {
+"lv": "uPlagueFocus"
+},
+"sel": "runner",
+"st": "FOCUS"
+},
+"op": "damage_mod",
+"src": "virus",
+"stage": "hitmods_pre"
+}, {
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "damage_mod",
+"pct": {
+"lv": "stExposedPct"
+},
+"round": "up",
+"src": "virus",
+"stage": "hitmods_pre"
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk card to your deck when you take it."
 text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it."
 id = &"b_unique_u_plague"

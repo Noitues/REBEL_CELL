@@ -31,9 +31,35 @@ text_up2 = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a
 has_ok_rule = true
 has_why = false
 nm = "LOCK-ON"
-fn_ref = "$fn:TK.CARDS.LOCKON.fn"
-tx_ref = "$fn:TK.CARDS.LOCKON.tx"
-ok_ref = "$fn:TK.CARDS.LOCKON.ok"
+ops = {
+"base": [{
+"op": "lockon",
+"sel": "target"
+}],
+"up1": [{
+"op": "lockon",
+"sel": "target"
+}],
+"up2": [{
+"op": "lockon",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_lockon"
+}], [{
+"c": "seg_not_lockon"
+}], [{
+"c": "seg_not_lockon"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

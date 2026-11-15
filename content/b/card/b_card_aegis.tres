@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): each time a GUARD blocks a hit, the guarded
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.AEGIS.fn"
-tx_ref = "$fn:TK.CARDS.AEGIS.tx"
-ok_ref = "$fn:TK.CARDS.AEGIS.ok"
+ops = {
+"base": [{
+"id": "AEGIS",
+"op": "power"
+}],
+"up1": [{
+"id": "AEGIS",
+"op": "power"
+}],
+"up2": [{
+"id": "AEGIS",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "AEGIS"
+}], [{
+"c": "power_absent",
+"id": "AEGIS"
+}], [{
+"c": "power_absent",
+"id": "AEGIS"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

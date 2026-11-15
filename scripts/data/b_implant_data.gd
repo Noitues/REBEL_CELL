@@ -12,6 +12,8 @@ extends BContentData
 @export var spike: bool = false
 ## The build tag the implant belongs to.
 @export var build: String = ""
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -26,4 +28,5 @@ func validate() -> PackedStringArray:
 		errors.append("Implant %s: no build." % id)
 	if text == "":
 		errors.append("Implant %s: no text." % id)
+	errors.append_array(BOpData.check_row("Implant %s" % id, ops, ["base"]))
 	return errors

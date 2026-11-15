@@ -18,6 +18,17 @@ setup = PackedStringArray("SPORE", "VIRUS", "WORM", "INCUBATE")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("SPORE", "TOXIN", "CONTAGION", "DISSOLVE", "ACIDRAIN")
 implant_up_text = "every corp segment starts with 1 virus"
-implant_up_ref = "$fn:TK.IUPB.VIRUS.fn"
+implant_up_ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}]
+}]
+}
 id = &"b_build_virus"
 proto_id = "VIRUS"

@@ -18,6 +18,13 @@ setup = PackedStringArray("SHOVE", "NUDGE", "CALIBRATE")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("SHOVE", "PINPOINT", "CROSSHAIR")
 implant_up_text = "start with TEMPO (the first card each turn costs 1 less)"
-implant_up_ref = "$fn:TK.IUPB.POINTER.fn"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "TEMPO"
+}]
+}
 id = &"b_build_pointer"
 proto_id = "POINTER"

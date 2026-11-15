@@ -11,5 +11,14 @@ text = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+ops = {
+"base": [{
+"field": "energy_turn1",
+"n": {
+"lv": "deepWell"
+},
+"op": "start_mod"
+}]
+}
 id = &"b_implant_deepwell"
 proto_id = "DEEPWELL"

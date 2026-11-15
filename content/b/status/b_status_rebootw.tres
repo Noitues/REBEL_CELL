@@ -9,7 +9,25 @@ holder = "wheel"
 side = "buff"
 icon = "RBW"
 text = "A key segment you take comes back to the corp 3 END TURNs later unless both its neighbors are yours."
-text_ref = "$fn:TK.ST.REBOOTW.tx"
+ops = {
+"base": [{
+"if": {
+"c": "seg_rebootable"
+},
+"on": "take",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "status_stacks",
+"sel": "wheel",
+"st": "REBOOTW"
+},
+"op": "status_set",
+"sel": "taken",
+"st": "REBOOT"
+}]
+}]
+}
 levers = PackedStringArray("stRebootTurns")
 duration_rule = ""
 runner_debuff = false

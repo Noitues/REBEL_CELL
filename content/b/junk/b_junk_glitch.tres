@@ -11,5 +11,16 @@ why = "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turn
 lever_burn_hp = ""
 levers = ""
 playable_junk = false
+ops = {
+"base": [{
+"on": "end.clean",
+"op": "trigger",
+"then": [{
+"all": false,
+"n": 1,
+"op": "junk_exhaust"
+}]
+}]
+}
 id = &"b_junk_glitch"
 proto_id = "GLITCH"

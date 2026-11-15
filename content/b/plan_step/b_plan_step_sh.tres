@@ -11,5 +11,18 @@ effects = [{
 "m": 1
 }
 }]
+ops = {
+"base": [{
+"n": {
+"add": {
+"cfg": "seqHp"
+},
+"lv": "seqShield",
+"mul": 1
+},
+"op": "heal",
+"sel": "corp_all"
+}]
+}
 id = &"b_plan_step_sh"
 proto_id = "sh"

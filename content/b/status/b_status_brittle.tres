@@ -9,7 +9,20 @@ holder = "seg"
 side = "debuff"
 icon = "BRT"
 text = "Damage beyond what breaks it carries to its corp neighbor with the lower index. Stacks = turns left."
-text_ref = "$fn:TK.ST.BRITTLE.tx"
+ops = {
+"base": [{
+"on": "hit.overkill",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "overkill"
+},
+"op": "hit",
+"sel": "self_corp_nb_lowest",
+"src": "tether"
+}]
+}]
+}
 levers = PackedStringArray()
 duration_rule = "decay"
 runner_debuff = false

@@ -31,9 +31,53 @@ text_up2 = "Every TURRET and NODE you own [FIRES|fires] 6 times. Costs 1. Partne
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SUPPRESSION.fn"
-tx_ref = "$fn:TK.CARDS.SUPPRESSION.tx"
-ok_ref = "$fn:TK.CARDS.SUPPRESSION.ok"
+ops = {
+"base": [{
+"op": "fire",
+"order": "round_robin",
+"sel": "ours_type",
+"times": {
+"lv": "fireSuppressN"
+},
+"types": ["TURRET", "NODE"]
+}],
+"up1": [{
+"op": "fire",
+"order": "round_robin",
+"sel": "ours_type",
+"times": {
+"lv": "fireSuppressN"
+},
+"types": ["TURRET", "NODE"]
+}],
+"up2": [{
+"op": "fire",
+"order": "round_robin",
+"sel": "ours_type",
+"times": {
+"lv": "fireSuppressN"
+},
+"types": ["TURRET", "NODE"]
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

@@ -11,5 +11,12 @@ text = "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DE
 plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false
 build = "DELAY"
+ops = {
+"base": [{
+"n": -1,
+"op": "rule_mod",
+"rule": "delay_add"
+}]
+}
 id = &"b_implant_fusewire"
 proto_id = "FUSEWIRE"

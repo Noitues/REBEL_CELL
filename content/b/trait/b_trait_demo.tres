@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "DEMO"
 text = "Barricades from its weapons +3 hp; splash and blasts +1 damage."
 signature_for = PackedStringArray("FIXER", "SAPPER")
+ops = {}
+ops_held = "raid"
 id = &"b_trait_demo"
 proto_id = "DEMO"

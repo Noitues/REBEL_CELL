@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight): when you END TURN having played 3 or more c
 has_ok_rule = true
 has_why = false
 nm = "TEMPO ENGINE"
-fn_ref = "$fn:TK.CARDS.TEMPOENGINE.fn"
-tx_ref = "$fn:TK.CARDS.TEMPOENGINE.tx"
-ok_ref = "$fn:TK.CARDS.TEMPOENGINE.ok"
+ops = {
+"base": [{
+"id": "TEMPOENGINE",
+"op": "power"
+}],
+"up1": [{
+"id": "TEMPOENGINE",
+"op": "power"
+}],
+"up2": [{
+"id": "TEMPOENGINE",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "TEMPOENGINE"
+}], [{
+"c": "power_absent",
+"id": "TEMPOENGINE"
+}], [{
+"c": "power_absent",
+"id": "TEMPOENGINE"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

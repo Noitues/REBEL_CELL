@@ -31,9 +31,26 @@ text_up2 = "3 damage to a corp segment [NEXT] and to its corp neighbors. ++: cos
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.OVERLOAD.fn"
-tx_ref = "$fn:TK.CARDS.OVERLOAD.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "hit",
+"sel": "target_and_corp_nb"
+}],
+"up1": [{
+"n": 3,
+"op": "hit",
+"sel": "target_and_corp_nb"
+}],
+"up2": [{
+"n": 3,
+"op": "hit",
+"sel": "target_and_corp_nb"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray("aoe", "backdoor_ok")
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

@@ -31,9 +31,38 @@ text_up2 = "+3 integrity to each of your segments that touches a corp segment. P
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.FIREBREAK.fn"
-tx_ref = "$fn:TK.CARDS.FIREBREAK.tx"
-ok_ref = "$fn:TK.CARDS.FIREBREAK.ok"
+ops = {
+"base": [{
+"n": 2,
+"op": "heal",
+"sel": "ours_touching_corp"
+}],
+"up1": [{
+"n": 3,
+"op": "heal",
+"sel": "ours_touching_corp"
+}],
+"up2": [{
+"n": 3,
+"op": "heal",
+"sel": "ours_touching_corp"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_touching_corp"
+}], [{
+"c": "exists",
+"sel": "ours_touching_corp"
+}], [{
+"c": "exists",
+"sel": "ours_touching_corp"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "none of your segments touches a corp segment"
 up2_rider = "draw"
 unique_def = {}

@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "LONG SHOT"
 text = "+2 damage on hits at 4 or more nodes from the target."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_scope"
 proto_id = "SCOPE"

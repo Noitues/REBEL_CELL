@@ -11,5 +11,13 @@ text = "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer."
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false
 build = "SPLASH"
+ops = {
+"base": [{
+"n": 1,
+"op": "status_extend",
+"side": "corp",
+"sts": ["EXPOSED", "WEAKENED"]
+}]
+}
 id = &"b_implant_lens"
 proto_id = "LENS"

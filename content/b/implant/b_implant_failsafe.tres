@@ -11,5 +11,12 @@ text = "Corp escalation starts 1 turn later in every fight."
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
 build = "DISABLE"
+ops = {
+"base": [{
+"field": "esc_from",
+"n": 1,
+"op": "start_mod"
+}]
+}
 id = &"b_implant_failsafe"
 proto_id = "FAILSAFE"

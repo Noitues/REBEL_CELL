@@ -31,9 +31,56 @@ text_up2 = "Every corp segment next to one of your TURRETs or NODEs takes damage
 has_ok_rule = true
 has_why = false
 nm = "GUN LINE"
-fn_ref = "$fn:TK.CARDS.GUNLINE.fn"
-tx_ref = "$fn:TK.CARDS.GUNLINE.tx"
-ok_ref = "$fn:TK.CARDS.GUNLINE.ok"
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Line"
+},
+"count": "guns_owned"
+},
+"op": "hit",
+"sel": "corp_next_to_gun"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Line"
+},
+"count": "guns_owned"
+},
+"op": "hit",
+"sel": "corp_next_to_gun"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Line"
+},
+"count": "guns_owned"
+},
+"op": "hit",
+"sel": "corp_next_to_gun"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}

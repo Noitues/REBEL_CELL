@@ -9,5 +9,8 @@ effects = [{
 "kind": "charge",
 "params": {}
 }]
+ops = {
+"base": []
+}
 id = &"b_plan_step_ch"
 proto_id = "ch"

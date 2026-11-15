@@ -18,6 +18,13 @@ setup = PackedStringArray("SCATTER", "SHRAPNEL", "OVERLOAD")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("SCATTER", "SHOCKWAVE", "FALLOUT", "FEINT")
 implant_up_text = "every corp segment starts EXPOSED 1"
-implant_up_ref = "$fn:TK.IUPB.SPLASH.fn"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}]
+}
 id = &"b_build_splash"
 proto_id = "SPLASH"

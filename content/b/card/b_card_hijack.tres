@@ -31,9 +31,58 @@ text_up2 = "[TAKE|Take] an EXPOSED corp segment [NEXT] with 7 or less integrity.
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.HIJACK.fn"
-tx_ref = "$fn:TK.CARDS.HIJACK.tx"
-ok_ref = "$fn:TK.CARDS.HIJACK.ok"
+ops = {
+"base": [{
+"op": "take",
+"sel": "target"
+}],
+"up1": [{
+"op": "take",
+"sel": "target"
+}],
+"up2": [{
+"op": "take",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_adj_ours"
+}, {
+"c": "seg_has_status",
+"st": "EXPOSED"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "b18Hijack"
+}
+}], [{
+"c": "seg_adj_ours"
+}, {
+"c": "seg_has_status",
+"st": "EXPOSED"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "b18Hijack"
+}
+}], [{
+"c": "seg_adj_ours"
+}, {
+"c": "seg_has_status",
+"st": "EXPOSED"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "b18Hijack"
+}
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}

@@ -11,5 +11,22 @@ text = "Dead man's switch: when the corp takes one of your segments at END TURN,
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = true
 build = "FIRE"
+ops = {
+"base": [{
+"if": {
+"c": "phase_is",
+"id": "end"
+},
+"on": "lose_seg",
+"once": "end_turn",
+"op": "trigger",
+"then": [{
+"op": "fire",
+"sel": "self",
+"spike": true,
+"times": 1
+}]
+}]
+}
 id = &"b_implant_deadman"
 proto_id = "DEADMAN"

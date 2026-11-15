@@ -10,6 +10,8 @@ const KINDS: Array[String] = ["aimc", "aimw", "charge", "crush", "inflict", "jun
 @export var display_name: String = ""
 ## Array of Dictionary {kind: String, params: Dictionary}; params hold n / m / st / c as the export has them.
 @export var effects: Array = []
+## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
+@export var ops: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -23,4 +25,5 @@ func validate() -> PackedStringArray:
 	for e in effects:
 		if not e is Dictionary or not KINDS.has(String(e.get("kind", ""))) or not e.get("params") is Dictionary:
 			errors.append("Plan step %s: bad effect %s." % [id, str(e)])
+	errors.append_array(BOpData.check_row("Plan step %s" % id, ops, ["base"]))
 	return errors

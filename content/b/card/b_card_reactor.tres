@@ -31,9 +31,60 @@ text_up2 = "+4 energy now and JAMMED HAND 1 (you draw 1 fewer card next turn). [
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.REACTOR.fn"
-tx_ref = "$fn:TK.CARDS.REACTOR.tx"
-ok_ref = "$fn:TK.CARDS.REACTOR.ok"
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "b18React"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "b18React"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "b18React"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

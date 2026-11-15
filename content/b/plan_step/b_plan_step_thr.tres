@@ -12,5 +12,13 @@ effects = [{
 "st": "THROTTLED"
 }
 }]
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "THROTTLED"
+}]
+}
 id = &"b_plan_step_thr"
 proto_id = "thr"

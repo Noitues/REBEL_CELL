@@ -61,13 +61,36 @@ and `content/config/b_{fight,street,campaign}_config.tres`. All extend `BContent
 - **Tier `importer`:** `tests/unit/test_import_b.gd` (idempotent bytes, counts + hash equal the export, ids do not collide with old
   content, raid hold, loud failures, "tuning is data only" at the importer level). `tools/precommit.sh` runs `import_b` +
   `check_import` when the export, a `b_*` schema or the importer changes.
-- **Not yet data (S1b):** card, status, unique, trait and talent NUMBERS are still inside the prototype functions (`$fn:` refs) and
+- **Not yet data (S1b; superseded by the S1b entry below):** card, status, unique, trait and talent NUMBERS are still inside the prototype functions (`$fn:` refs) and
   the card texts. "Tuning is data only" therefore holds for levers, wheels, strength rows, prices, street rules and reference decks,
   not yet for card effects.
 - **Open questions for the designer / S3:** (1) `wheels.json` says "12 starting segment types" but 18 of 29 wheels list 11; the
   schema accepts 11 or 12 until S3 says whether the 12th is a start segment added by setup. (2) The export texts carry mojibake
   ("Ã—" for "x", "â—†" for a glyph) in a few strings (`traits`, `protocols` glyphs): imported verbatim; the fix belongs in the
   prototype export. (3) `wheels.json` `hp` is -1 on one wheel and absent on 14: both are written -1 ("no override").
+
+### 2026-11-14 — Campaign B schema entry (port-campaign-b, slice S1b items 4-5): operations as data (CLAUDE.md rule 8 exception, same as S1)
+- **Schemas:** `BOpData` (`op` + `params`; `validate(vocabulary, ctx)`; also the validator for whole `ops` fields, mirroring
+  `tools/proto_web/export/ops_merge.js`: unknown op / param / selector / condition / count / enum value, mistyped value, unknown slot;
+  `ctx` adds lever / card / status membership when the importer has the whole export) and `BOpVocabularyData` (singleton `b_op_vocabulary`,
+  `content/b/op_vocabulary/`, the 61 ops, selectors, conditions, counts, hooks, rules, flags, named ops, cfg values from
+  `ops_vocabulary.json`; its own `validate()`). Ops stay plain dictionaries (`{"op": id, ...params}`) in `ops` slots of the rows, not
+  sub-resources: the generated `.tres` stay text and hash-comparable; `BOpData.from_dict` is the typed view.
+- **New fields:** `ops` (slot -> list) on `BCardData` (base / up1 / up2, plus `ops_ok`, `ops_tags`, `ops_tgt_hp_max`), `BStatusData`,
+  `BUniqueData` (power), `BImplantData`, `BJunkData`, `BProtocolData` (proto / fire / passive), `BPlanStepData`, `BTalentData`,
+  `BTraitData` (the last two also `ops_held`: "raid" / "campaign_xp" rows keep it empty), `BBuildData.implant_up_ops` (the implant rider),
+  `BTakeoverRulesData.boss_variants` and `wheel_row_ops`. Each row's `validate()` checks its ops against the shipped vocabulary.
+- **Removed:** `fn_ref` / `tx_ref` / `ok_ref` (cards), `effect_ref` (uniques), `text_ref` (statuses), `protocol_ref` (protocols),
+  `implant_up_ref` (builds): the ops replace the prototype functions. `proto_id` stays. The importer's temporary bridge
+  (`OPS_FIELDS_PENDING`, `ops_vocabulary` in `NON_CONTENT_FILES`) is gone; it fails loudly on any ops problem and requires ops on every
+  card, status, unique, implant, junk, protocol and plan step.
+- **Tests:** `test_import_b.gd` (tier importer): ops validation, 11 new loud-failure cases, the card op number tuned with its text
+  changes only that card (`"n": 1 -> "n": 3`) and no script, and a grep test that no card / unique / implant / junk / status / plan step /
+  talent / trait id appears as a string literal in a `scripts/**/b_*.gd` file. Staleness of texts against ops stays in
+  `ops_merge_selftest.js` (it needs node, so the importer test edits the merged export instead of `ops/cards.ops.json`).
+- **Coverage:** `node tools/proto_web/export/ops_coverage.js` writes `docs/design/campaign_b/OPS_COVERAGE.md` (335 rows with ops, 49 held).
+- **Open questions for the designer:** the TURRET and NODE fire texts in the page say 2 and 1 damage but your segments fire for 3 and 2
+  (`gunTurretAdd` / `gunNodeAdd` = 1, fightCfg0 L796): fix the page text or the levers? The export reports it as a WARN (`text_known_stale`).
 
 ### 2026-11-14 — Campaign B port: the Takeover fight board carries the locked combat family (ART_CANDIDATES 3.3)
 Designer: "Carry the style over per your recommendation." The STYLE SYSTEM of the locked family (ART CALL 53,

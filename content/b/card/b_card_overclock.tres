@@ -31,9 +31,41 @@ text_up2 = "One of your segments [FIRES|fires] now. [DRAW|Draw] 2. ++: +2 integr
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.OVERCLOCK.fn"
-tx_ref = "$fn:TK.CARDS.OVERCLOCK.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"op": "fire",
+"sel": "target",
+"times": 1
+}, {
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"op": "fire",
+"sel": "target",
+"times": 1
+}, {
+"n": 2,
+"op": "draw"
+}],
+"up2": [{
+"op": "fire",
+"sel": "target",
+"times": 1
+}, {
+"n": 2,
+"op": "draw"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

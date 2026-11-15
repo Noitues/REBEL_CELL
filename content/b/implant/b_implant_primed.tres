@@ -11,5 +11,21 @@ text = "Primed: the first card you play each fight that takes a segment draws 2 
 plus = "draw 1 extra card in the opening hand (DRAW bonus)"
 spike = true
 build = "DRAW"
+ops = {
+"base": [{
+"if": {
+"c": "taken_gt0"
+},
+"on": "play.after",
+"once": "fight",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "spPrimedDraw"
+},
+"op": "draw"
+}]
+}]
+}
 id = &"b_implant_primed"
 proto_id = "PRIMED"

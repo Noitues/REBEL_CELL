@@ -11,5 +11,22 @@ text = "Live wire: the first segment you take each turn fires once for you at on
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = true
 build = "FIRE"
+ops = {
+"base": [{
+"if": {
+"c": "phase_is",
+"id": "play"
+},
+"on": "take",
+"once": "turn",
+"op": "trigger",
+"then": [{
+"op": "fire",
+"sel": "taken",
+"spike": true,
+"times": 1
+}]
+}]
+}
 id = &"b_implant_livewire"
 proto_id = "LIVEWIRE"

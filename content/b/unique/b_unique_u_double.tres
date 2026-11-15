@@ -13,7 +13,13 @@ cost_status = ""
 cost_card = ""
 cost_text = "the corp escalation starts 1 turn earlier in every fight"
 effect_text = ""
-effect_ref = "$fn:TK.UQTX.U_DOUBLE"
+ops = {
+"power": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "charge_repeat"
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. COST: the corp escalation starts 1 turn earlier in every fight."
 text_up1 = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. Costs 1. COST: the corp escalation starts 1 turn earlier in every fight."
 id = &"b_unique_u_double"

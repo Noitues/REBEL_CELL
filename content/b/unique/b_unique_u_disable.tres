@@ -13,7 +13,21 @@ cost_status = ""
 cost_card = ""
 cost_text = "your first implant is switched off in every fight"
 effect_text = "2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count)."
-effect_ref = "$fn:TK.UQTX.U_DISABLE"
+ops = {
+"power": [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 6,
+"then": [{
+"n": {
+"lv": "uDisDmg"
+},
+"op": "hit",
+"sel": "corp_switched_off",
+"src": "plain"
+}]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). COST: your first implant is switched off in every fight."
 text_up1 = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). Costs 1. COST: your first implant is switched off in every fight."
 id = &"b_unique_u_disable"

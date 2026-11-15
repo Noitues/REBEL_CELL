@@ -11,5 +11,16 @@ text = "Dossier chip: the 2 corp segments with the least integrity start every f
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
 build = "MARK"
+ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"n_sel": 2,
+"op": "mark",
+"sel": "corp_weakest"
+}]
+}]
+}
 id = &"b_implant_dossierchip"
 proto_id = "DOSSIERCHIP"

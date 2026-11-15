@@ -9,7 +9,25 @@ holder = "seg"
 side = "debuff"
 icon = "COR"
 text = "Loses 1 integrity per stack at every END TURN (ignores shields) until it is taken."
-text_ref = "$fn:TK.ST.CORRODE.tx"
+ops = {
+"base": [{
+"on": "end.ticks",
+"op": "trigger",
+"prio": 2,
+"then": [{
+"n": {
+"count": "status_stacks",
+"mul": {
+"lv": "stCorrode"
+},
+"st": "CORRODE"
+},
+"op": "hit",
+"sel": "self",
+"src": "tick"
+}]
+}]
+}
 levers = PackedStringArray("stCorrode")
 duration_rule = "perm"
 runner_debuff = false

@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "LONG ARM"
 text = "+1 reach."
 class_id = ""
+ops = {}
+ops_held = "raid"
 id = &"b_talent_reach"
 proto_id = "REACH"

@@ -31,9 +31,56 @@ text_up2 = "GUARD on every segment you own (the next hit on each does nothing) a
 has_ok_rule = true
 has_why = false
 nm = "IRON CURTAIN"
-fn_ref = "$fn:TK.CARDS.IRONCURTAIN.fn"
-tx_ref = "$fn:TK.CARDS.IRONCURTAIN.tx"
-ok_ref = "$fn:TK.CARDS.IRONCURTAIN.ok"
+ops = {
+"base": [{
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "ours_all"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "PLATING"
+}],
+"up1": [{
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "ours_all"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "PLATING"
+}],
+"up2": [{
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "ours_all"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "PLATING"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_all"
+}], [{
+"c": "exists",
+"sel": "ours_all"
+}], [{
+"c": "exists",
+"sel": "ours_all"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

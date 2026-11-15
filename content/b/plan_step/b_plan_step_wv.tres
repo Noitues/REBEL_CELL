@@ -9,5 +9,14 @@ effects = [{
 "kind": "wave",
 "params": {}
 }]
+ops = {
+"base": [{
+"kind": "wave",
+"op": "aim_land",
+"pen": {
+"lv": "wavePen"
+}
+}]
+}
 id = &"b_plan_step_wv"
 proto_id = "wv"

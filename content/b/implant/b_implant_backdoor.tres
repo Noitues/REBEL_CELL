@@ -11,5 +11,12 @@ text = "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+ops = {
+"base": [{
+"op": "rule_mod",
+"rule": "tag_target_virus",
+"tag": "backdoor_ok"
+}]
+}
 id = &"b_implant_backdoor"
 proto_id = "BACKDOOR"

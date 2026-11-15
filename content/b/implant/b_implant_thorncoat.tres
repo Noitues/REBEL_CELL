@@ -11,5 +11,14 @@ text = "Thorn coat: start every fight with THORNS 1."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
 build = "POWER"
+ops = {
+"base": [{
+"mode": "set",
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "THORNS"
+}]
+}
 id = &"b_implant_thorncoat"
 proto_id = "THORNCOAT"

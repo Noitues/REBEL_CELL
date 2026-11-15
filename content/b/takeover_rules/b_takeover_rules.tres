@@ -133,5 +133,110 @@ ref_cores = {
 "SPLASH": ["SCATTER", "SHRAPNEL", "OVERLOAD", "SHOCKWAVE", "FALLOUT", "BARRAGE", "DETONATE", "FIRESTORM", "SCATTER", "SHRAPNEL", "TIMEBOMB", "FEINT", "EXPOSE", "OPENWIDE", "OVERLOAD", "SALVO"],
 "VIRUS": ["SPORE", "VIRUS", "WORM", "INCUBATE", "TOXIN", "PAYLOAD", "CONTAGION", "SPORE", "NECROSIS", "PANDEMIC", "VIRUS", "WORM", "INCUBATE", "OUTBREAK", "ROT", "ROOTKIT"]
 }
+boss_variants = {
+"a": {
+"every": 1,
+"name": "STERILIZE",
+"ops": [{
+"n": {
+"lv": "purgeAN"
+},
+"op": "scrub"
+}]
+},
+"b": {
+"every": {
+"lv": "purgeBEvery"
+},
+"name": "STERILIZE ALL",
+"ops": [{
+"all": true,
+"op": "scrub"
+}]
+},
+"c": {
+"every": 0,
+"name": "AUTOCLAVE C",
+"ops": [{
+"flag": "boss_scrub_fw",
+"op": "fight_flag"
+}, {
+"field": "corp_layout_fw",
+"n": {
+"lv": "purgeCFw"
+},
+"op": "start_mod"
+}]
+},
+"d": {
+"every": {
+"lv": "defEvery"
+},
+"name": "DEFUSE",
+"ops": [{
+"n": {
+"lv": "defN"
+},
+"op": "defuse"
+}]
+},
+"e": {
+"every": {
+"lv": "compEvery"
+},
+"if": {
+"c": "step_has_wall",
+"n": 0
+},
+"name": "COMPARTMENTS",
+"ops": [{
+"n": {
+"lv": "compN"
+},
+"op": "wall_corp",
+"rule": "split"
+}]
+},
+"f": {
+"every": 0,
+"name": "BAFFLE",
+"ops": [{
+"flag": "boss_damp",
+"op": "fight_flag"
+}, {
+"min1": true,
+"op": "damage_mod",
+"pct": {
+"lv": "dampPct",
+"mul": -1
+},
+"round": "up",
+"sel": "corp_damped",
+"src": "area",
+"stage": "hitmods_pre"
+}, {
+"field": "corp_layout_fw",
+"n": {
+"lv": "dampFw"
+},
+"op": "start_mod"
+}]
+},
+"sig": {
+"append_step": "sig",
+"every": 3,
+"name": "SIGNATURE",
+"ops": []
+}
+}
+wheel_row_ops = {
+"retake": [{
+"hp_max": {
+"cfg": "retake.hp"
+},
+"op": "retake",
+"sel": "self_ours_nb_weakest"
+}]
+}
 id = &"b_takeover_rules"
 proto_id = "takeover_rules"

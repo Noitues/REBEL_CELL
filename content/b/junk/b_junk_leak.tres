@@ -11,5 +11,22 @@ why = "LEAK: junk, cannot be played. While it is in your hand at END TURN your w
 lever_burn_hp = ""
 levers = "leakDmg, leakFloor, junkLeak"
 playable_junk = false
+ops = {
+"base": [{
+"on": "end.hand",
+"op": "trigger",
+"then": [{
+"keep": {
+"lv": "leakFloor"
+},
+"max": {
+"lv": "leakDmg"
+},
+"op": "spend_hp",
+"sel": "ours_weakest_any",
+"skip_sealed": true
+}]
+}]
+}
 id = &"b_junk_leak"
 proto_id = "LEAK"

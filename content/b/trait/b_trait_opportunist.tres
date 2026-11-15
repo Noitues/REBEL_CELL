@@ -7,5 +7,7 @@ script = ExtResource("1_b")
 display_name = "OPPORTUNIST"
 text = "+1 damage to a unit that is jammed, slowed (TAR, LURE, Slick) or held at a barricade. Partners: LOCKDOWN, FORTRESS, KILLZONE."
 signature_for = PackedStringArray()
+ops = {}
+ops_held = "raid"
 id = &"b_trait_opportunist"
 proto_id = "OPPORTUNIST"

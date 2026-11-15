@@ -9,7 +9,18 @@ holder = "runner"
 side = "buff"
 icon = "FOC"
 text = "+1 damage on every card hit per stack, for the rest of the fight."
-text_ref = "$fn:TK.ST.FOCUS.tx"
+ops = {
+"base": [{
+"add": {
+"count": "status_stacks",
+"sel": "runner",
+"st": "FOCUS"
+},
+"op": "damage_mod",
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
 levers = PackedStringArray()
 duration_rule = "perm"
 runner_debuff = false

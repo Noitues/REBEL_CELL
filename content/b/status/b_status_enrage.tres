@@ -9,7 +9,29 @@ holder = "wheel"
 side = "buff"
 icon = "ENR"
 text = "The corp gains +1 protocol damage each time you play a POWER (permanent for the fight). Shown: the bonus so far."
-text_ref = "$fn:TK.ST.ENRAGE.tx"
+ops = {
+"base": [{
+"on": "power_played",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "stEnrage"
+},
+"op": "status",
+"sel": "wheel",
+"st": "ENRAGE"
+}]
+}, {
+"add": {
+"count": "status_stacks",
+"sel": "wheel",
+"st": "ENRAGE"
+},
+"op": "damage_mod",
+"src": "protocol",
+"stage": "hit0_protocol"
+}]
+}
 levers = PackedStringArray("stEnrage")
 duration_rule = ""
 runner_debuff = false

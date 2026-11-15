@@ -31,9 +31,62 @@ text_up2 = "GUARD (the next 1 hit on it this END TURN does nothing) on your 3 we
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.BARRICADE.fn"
-tx_ref = "$fn:TK.CARDS.BARRICADE.tx"
-ok_ref = "$fn:TK.CARDS.BARRICADE.ok"
+ops = {
+"base": [{
+"imp_bonus": true,
+"mode": "set",
+"n": {
+"lv": "guardHits"
+},
+"n_sel": {
+"add": 0,
+"lv": "blockBarN"
+},
+"op": "guard",
+"sel": "ours_weakest_unguarded"
+}],
+"up1": [{
+"imp_bonus": true,
+"mode": "set",
+"n": {
+"lv": "guardHits"
+},
+"n_sel": {
+"add": 1,
+"lv": "blockBarN"
+},
+"op": "guard",
+"sel": "ours_weakest_unguarded"
+}],
+"up2": [{
+"imp_bonus": true,
+"mode": "set",
+"n": {
+"lv": "guardHits"
+},
+"n_sel": {
+"add": 1,
+"lv": "blockBarN"
+},
+"op": "guard",
+"sel": "ours_weakest_unguarded"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_weakest_unguarded"
+}], [{
+"c": "exists",
+"sel": "ours_weakest_unguarded"
+}], [{
+"c": "exists",
+"sel": "ours_weakest_unguarded"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

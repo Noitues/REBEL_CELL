@@ -31,9 +31,30 @@ text_up2 = "+3 energy now. [EXHAUST|Exhaust]. ++: +1 energy."
 has_ok_rule = false
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.OVERDRIVE.fn"
-tx_ref = "$fn:TK.CARDS.OVERDRIVE.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "energy",
+"when": "now"
+}],
+"up1": [{
+"n": 3,
+"op": "energy",
+"when": "now"
+}],
+"up2": [{
+"n": 3,
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}

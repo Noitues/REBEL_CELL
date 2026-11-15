@@ -31,9 +31,71 @@ text_up2 = "CORRODE 2 on every corp segment, plus 1 [VIRUS|virus] on each EXPOSE
 has_ok_rule = true
 has_why = false
 nm = "ACID RAIN"
-fn_ref = "$fn:TK.CARDS.ACIDRAIN.fn"
-tx_ref = "$fn:TK.CARDS.ACIDRAIN.tx"
-ok_ref = "$fn:TK.CARDS.ACIDRAIN.ok"
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "b18Rain"
+},
+"op": "status",
+"sel": "corp_all",
+"st": "CORRODE"
+}, {
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_with_status",
+"st": "EXPOSED"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "b18Rain"
+},
+"op": "status",
+"sel": "corp_all",
+"st": "CORRODE"
+}, {
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_with_status",
+"st": "EXPOSED"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "b18Rain"
+},
+"op": "status",
+"sel": "corp_all",
+"st": "CORRODE"
+}, {
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_with_status",
+"st": "EXPOSED"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

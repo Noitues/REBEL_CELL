@@ -31,9 +31,56 @@ text_up2 = "DELAYED: a charge on every EXPOSED corp segment that has none; it go
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.TRIPWIRE.fn"
-tx_ref = "$fn:TK.CARDS.TRIPWIRE.tx"
-ok_ref = "$fn:TK.CARDS.TRIPWIRE.ok"
+ops = {
+"base": [{
+"delay": 1,
+"dmg": {
+"add": 0,
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_exposed_no_charge",
+"splash": 0
+}],
+"up1": [{
+"delay": 1,
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_exposed_no_charge",
+"splash": 0
+}],
+"up2": [{
+"delay": 1,
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_exposed_no_charge",
+"splash": 0
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_exposed_no_charge"
+}], [{
+"c": "exists",
+"sel": "corp_exposed_no_charge"
+}], [{
+"c": "exists",
+"sel": "corp_exposed_no_charge"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no EXPOSED corp segment without a charge"
 up2_rider = ""
 unique_def = {}

@@ -31,9 +31,74 @@ text_up2 = "Every corp segment a pointer lands on this END TURN is EXPOSED 1, th
 has_ok_rule = true
 has_why = true
 nm = ""
-fn_ref = "$fn:TK.CARDS.CROSSHAIR.fn"
-tx_ref = "$fn:TK.CARDS.CROSSHAIR.tx"
-ok_ref = "$fn:TK.CARDS.CROSSHAIR.ok"
+ops = {
+"base": [{
+"op": "branch",
+"sel": "corp_ptr_now",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "it",
+"st": "EXPOSED"
+}, {
+"n": {
+"add": 0,
+"lv": "b18Cross"
+},
+"op": "hit",
+"sel": "it"
+}]
+}],
+"up1": [{
+"op": "branch",
+"sel": "corp_ptr_now",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "it",
+"st": "EXPOSED"
+}, {
+"n": {
+"add": 2,
+"lv": "b18Cross"
+},
+"op": "hit",
+"sel": "it"
+}]
+}],
+"up2": [{
+"op": "branch",
+"sel": "corp_ptr_now",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "it",
+"st": "EXPOSED"
+}, {
+"n": {
+"add": 2,
+"lv": "b18Cross"
+},
+"op": "hit",
+"sel": "it"
+}]
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_ptr_now"
+}], [{
+"c": "exists",
+"sel": "corp_ptr_now"
+}], [{
+"c": "exists",
+"sel": "corp_ptr_now"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = "no pointer lands on a corp segment this END TURN"
 up2_rider = "draw"
 unique_def = {}

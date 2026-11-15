@@ -31,9 +31,62 @@ text_up2 = "+5 integrity to one of your segments and GUARD it (the next hit on i
 has_ok_rule = true
 has_why = false
 nm = ""
-fn_ref = "$fn:TK.CARDS.SANDBAG.fn"
-tx_ref = "$fn:TK.CARDS.SANDBAG.tx"
-ok_ref = "$fn:TK.CARDS.SANDBAG.ok"
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "b18Sand"
+},
+"op": "heal",
+"sel": "target"
+}, {
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "target"
+}],
+"up1": [{
+"n": {
+"add": 2,
+"lv": "b18Sand"
+},
+"op": "heal",
+"sel": "target"
+}, {
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "target"
+}],
+"up2": [{
+"n": {
+"add": 2,
+"lv": "b18Sand"
+},
+"op": "heal",
+"sel": "target"
+}, {
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_unguarded"
+}], [{
+"c": "seg_unguarded"
+}], [{
+"c": "seg_unguarded"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}

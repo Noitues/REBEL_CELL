@@ -11,5 +11,19 @@ why = "BURN: junk, cannot be played. It costs health while it is in your hand at
 lever_burn_hp = "burnHp"
 levers = "burnHp"
 playable_junk = false
+ops = {
+"base": [{
+"on": "end.health",
+"op": "trigger",
+"prio": 0,
+"then": [{
+"mode": "add",
+"n": {
+"lv": "burnHp"
+},
+"op": "health_mod"
+}]
+}]
+}
 id = &"b_junk_burn"
 proto_id = "BURN"

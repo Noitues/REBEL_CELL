@@ -11,5 +11,12 @@ text = "Up to 2 unspent energy carries over to your next turn."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+ops = {
+"base": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "energy_carry"
+}]
+}
 id = &"b_implant_capacitor"
 proto_id = "CAPACITOR"

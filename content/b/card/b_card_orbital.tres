@@ -31,9 +31,35 @@ text_up2 = "4 damage to every corp segment a pointer will land on after this END
 has_ok_rule = false
 has_why = false
 nm = "ORBITAL STRIKE"
-fn_ref = "$fn:TK.CARDS.ORBITAL.fn"
-tx_ref = "$fn:TK.CARDS.ORBITAL.tx"
-ok_ref = ""
+ops = {
+"base": [{
+"n": {
+"lv": "posOrbDmg"
+},
+"op": "hit",
+"sel": "corp_ptr_lands"
+}],
+"up1": [{
+"n": {
+"lv": "posOrbDmg"
+},
+"op": "hit",
+"sel": "corp_ptr_lands"
+}],
+"up2": [{
+"n": {
+"lv": "posOrbDmg"
+},
+"op": "hit",
+"sel": "corp_ptr_lands"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}

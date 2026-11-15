@@ -13,7 +13,30 @@ cost_status = ""
 cost_card = ""
 cost_text = "every corp segment has 1 more integrity in every fight"
 effect_text = "area hits leave EXPOSED 3 and CORRODE 2."
-effect_ref = "$fn:TK.UQTX.U_SPLASH"
+ops = {
+"power": [{
+"if": {
+"c": "seg_owner_corp"
+},
+"on": "area_hit",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uWildExp"
+},
+"op": "status",
+"sel": "self",
+"st": "EXPOSED"
+}, {
+"n": {
+"lv": "uWildCor"
+},
+"op": "status",
+"sel": "self",
+"st": "CORRODE"
+}]
+}]
+}
 text_base = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. COST: every corp segment has 1 more integrity in every fight."
 text_up1 = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. Costs 1. COST: every corp segment has 1 more integrity in every fight."
 id = &"b_unique_u_splash"

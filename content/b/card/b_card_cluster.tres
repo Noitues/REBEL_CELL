@@ -31,9 +31,62 @@ text_up2 = "DELAYED: put a charge on a corp segment (anywhere) and on each of it
 has_ok_rule = true
 has_why = false
 nm = "CLUSTER CHARGE"
-fn_ref = "$fn:TK.CARDS.CLUSTER.fn"
-tx_ref = "$fn:TK.CARDS.CLUSTER.tx"
-ok_ref = "$fn:TK.CARDS.CLUSTER.ok"
+ops = {
+"base": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 0,
+"lv": "clusterDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_with_charge_none_adj",
+"splash": 0
+}],
+"up1": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 2,
+"lv": "clusterDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_with_charge_none_adj",
+"splash": 0
+}],
+"up2": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 2,
+"lv": "clusterDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_with_charge_none_adj",
+"splash": 0
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}

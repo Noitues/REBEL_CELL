@@ -19,9 +19,10 @@ extends BContentData
 @export var tal: PackedStringArray = PackedStringArray()
 ## builds.json `v18b_map`: the v18b card list of this build.
 @export var v18b_cards: PackedStringArray = PackedStringArray()
-## implants.json `iupb`: the implant upgrade rider of this build (text + opaque $fn: reference).
+## implants.json `iupb`: the implant upgrade rider of this build (text + operations).
 @export var implant_up_text: String = ""
-@export var implant_up_ref: String = ""
+## Operations of the build's implant rider ({base: [ops]}).
+@export var implant_up_ops: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -34,6 +35,5 @@ func validate() -> PackedStringArray:
 		errors.append("Build %s: class, plan or counter missing." % id)
 	if cards.is_empty():
 		errors.append("Build %s: no cards." % id)
-	if implant_up_ref != "" and not implant_up_ref.begins_with("$fn:"):
-		errors.append("Build %s: implant_up_ref is not a $fn: reference." % id)
+	errors.append_array(BOpData.check_row("Build %s implant rider" % id, implant_up_ops, ["base"]))
 	return errors

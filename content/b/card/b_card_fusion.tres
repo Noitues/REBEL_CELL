@@ -31,9 +31,32 @@ text_up2 = "POWER (lasts the fight, unique: you can hold one copy): +1 energy at
 has_ok_rule = true
 has_why = false
 nm = "FUSION CORE"
-fn_ref = "$fn:TK.CARDS.FUSION.fn"
-tx_ref = "$fn:TK.CARDS.FUSION.tx"
-ok_ref = "$fn:TK.CARDS.FUSION.ok"
+ops = {
+"base": [{
+"id": "FUSION",
+"op": "power"
+}],
+"up1": [{
+"id": "FUSION",
+"op": "power"
+}],
+"up2": [{
+"id": "FUSION",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "FUSION"
+}], [{
+"c": "power_absent",
+"id": "FUSION"
+}], [{
+"c": "power_absent",
+"id": "FUSION"
+}]]
+ops_tags = PackedStringArray()
+ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
 unique_def = {}
