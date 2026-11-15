@@ -44,7 +44,7 @@ Conventions: pretty JSON, keys sorted, rows sorted by id, US English. `"$fn:<pat
 is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netrun and raid lever sets share some names.
 
 ## Prototype concept -> suggested Godot home
-**Proposal until the name map is approved** (PORT_SPEC section 4; names may change with `docs/design/campaign_b/NAME_MAP.md`).
+**Approved 2026-11-14** with the name map (`docs/design/campaign_b/NAME_MAP.md`, DECISIONS "name map and S0 inventory calls approved").
 
 | prototype concept | suggested Godot home |
 |---|---|
@@ -52,12 +52,12 @@ is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netr
 | TK fight state, card play, END TURN | `core/takeover_rules.gd`, `takeover_resolver.gd`, `takeover_session.gd`; `state/takeover_state.gd`, `takeover_segment_state.gd`, `takeover_deck_state.gd` |
 | Card effects (`TK.CARDS.<id>.fn`) | `core/takeover_effects/` one handler per operation (S1b vocabulary) |
 | Statuses | `core/takeover_statuses.gd` (+ handlers) |
-| Corp plans (`SEQS`), WALL, SEAL, CRUSH, WAVE, boss phases | `core/takeover_plan.gd` |
+| Corp plans (`SEQS`), WALL, SEAL, CRUSH, WAVE (named SURGE in the port), boss phases | `core/takeover_plan.gd` |
 | Exact forecast | `core/takeover_forecast.gd` (the resolver on a copy) |
 | Strength table (`TK.TIER`) | config + `core/takeover_setup.gd` (tier and node type only) |
 | Street generation, node types, rewards, shop, prices, unique roll | `core/street_generator.gd`, `street_session.gd`, `reward_rules.gd`, `price_rules.gd`; `state/street_state.gd` |
 | AM raid layout and validator | `core/raid_layout.gd`, `raid_layout_validator.gd` |
-| AM raid tick resolution, targeting, movement | `core/raid_resolver.gd` (name collides with the existing v0.9 file: see S0_INVENTORY), `raid_session.gd`; `state/raid_state.gd`, `raid_unit_state.gd` |
+| AM raid tick resolution, targeting, movement | `core/raid_round_resolver.gd` (`RaidRoundResolver`; the v0.9 `raid_resolver.gd` is deleted at S10), `raid_session.gd`; `state/raid_state.gd`, `raid_unit_state.gd` |
 | Roles and chains | `core/raid_chains.gd` |
 | Emplacements on claimed sites, supply, retake | `core/raid_sites.gd` |
 | Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, operative loss, win / lose | `core/war_campaign_rules.gd`, `heat_rules.gd` (reworked); `state/campaign_state.gd` (reworked), `operative_state.gd` |
