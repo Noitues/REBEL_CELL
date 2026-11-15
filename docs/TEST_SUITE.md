@@ -146,6 +146,11 @@ tier:
 - `full`: the rest (the big screen, city and animation sweeps). They run only in the
   full suite.
 
+- `importer`: the Campaign B importer test (`test_import_b.gd`; port slice S1). It also runs in the full suite and in
+  `--tier all`; `python tools/run_tests.py --tier importer` runs only it. It writes under `user://b_import_test` and
+  removes it. `tools/precommit.sh` additionally runs `tools/import_b/import_b.gd` and `check_import.gd` when the export,
+  a `scripts/data/b_*` schema or `tools/import_b/` changes.
+
 - `deferred`: scripts whose only purpose is text scale above 1.0, high contrast, gamepad
   (pad focus, pad glyphs) or colour-blind / greyscale checks (designer ruling 2026-10-13:
   gameplay is finalized at text 1.0, mouse and keyboard; the rest waits until gameplay is

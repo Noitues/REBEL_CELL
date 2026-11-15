@@ -13,6 +13,11 @@ Godot **4.7** (pinned since M1, was 4.3; schemas verified on 4.3 and 4.7.2). GDS
 4. **No magic numbers.** Tuning values come from `CampaignConfigData`
    (`content/config/campaign_config.tres`) or content `.tres`, never literals in code.
 5. **Every rule has a test.**
+6. **Campaign B is data driven (PORT_SPEC 1).** Cards, implants, uniques, statuses, wheels, plans, strength rows, street rules,
+   prices and levers are read-only Resources GENERATED from the prototype export (`tools/proto_web/export/data/*.json`) by
+   `tools/import_b/import_b.gd`; generated files are never edited by hand. Rule code holds no number, card id or wheel id
+   and never branches on a content id; a tuning change is a data change plus a re-import, zero code changes. A new ability
+   (operation, status, plan step) is one handler, its data fields, its schema check and its test.
 
 ## 2. Project Layout
 ```
@@ -173,6 +178,11 @@ Ties are broken by content id, then node id — never by dictionary order.
 - Schema check: `godot --headless --path . -s tools/schema_smoke_test.gd`
 - Content check (M0): `godot --headless --path . -s tools/validate_content.gd` runs every
   Resource's `validate()`.
+- Campaign B importer check (port S1): `godot --headless --path . -s tools/import_b/import_b.gd` regenerates
+  `content/b` and the three lever configs; `... -s tools/import_b/check_import.gd` re-reads them and compares counts and a
+  content hash per kind with the export (and runs every `validate()`). Both run in `tools/precommit.sh` when the export, a
+  Campaign B schema or the importer is touched; `tests/unit/test_import_b.gd` (tier `importer`) proves idempotence and that a
+  tuning change touches data only.
 - Required test types: wheel math tables; each GDD rule (resistance, flip blocking,
   resolution order, pointer rule, satellites, statuses); **preview == actual**; **rewind
   cannot cross a checkpoint**; **seeded replay determinism** (record inputs, replay, compare
