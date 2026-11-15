@@ -35,7 +35,7 @@ static func compare(lib: RefCounted, content_dir: String, config_dir: String, sc
 	for k in got.keys():
 		if not want.has(k):
 			names.append(k)
-	names.sort()
+	IdSort.sort_ids(names)
 	for k in names:
 		if not want.has(k):
 			problems.append("%s: on disk but not in the export (stale)" % k)
@@ -67,7 +67,7 @@ static func _validate_all(content_dir: String, config_dir: String) -> PackedStri
 				paths.append(content_dir.path_join(k).path_join(f))
 	for cfg in Lib.CONFIGS:
 		paths.append(config_dir.path_join("b_%s_config.tres" % cfg))
-	paths.sort()
+	IdSort.sort_ids(paths)
 	for p in paths:
 		var res: Resource = ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE)
 		if res == null or not res.has_method("validate"):
