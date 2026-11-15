@@ -412,3 +412,40 @@ func test_end_turn_picks_break_ties_by_index() -> void:
 	s.segs[4].owner = TakeoverSegmentState.OWNER_US
 	s.segs[4].type = "NODE"
 	assert_eq(TakeoverEffects.select({"sel": "self_ours_nb_weakest", "hp_max": 9}, x.derive(3)), [2], "neighbors 2 and 4 tie: 2")
+
+
+## SY2b (seed 3 / seed 4 street diffs): a clear of one debuff (AUTO-DOC at END TURN, FIELD REPAIR) takes the first
+## present in the page's DEBUFFS order (TRACED, THROTTLED, STATIC, FRAGILE, JAMMED), not the id order. The forecast
+## equals the result.
+func test_a_one_debuff_clear_walks_the_page_debuff_order() -> void:
+	assert_eq(Array(C.rules.debuff_order), ["TRACED", "THROTTLED", "STATIC", "FRAGILE", "JAMMED"], "statuses.json debuffs")
+	var s := _quiet()
+	s.cfg.imps = PackedStringArray(["AUTODOC"])
+	s.rs = {"FRAGILE": 2, "TRACED": 1}
+	var fc: Dictionary = TakeoverForecast.of(s, C)
+	var t := _after(s)
+	assert_false(t.rs.has("TRACED"), "AUTO-DOC clears TRACED, the first in the page order")
+	assert_eq(int(t.rs.get("FRAGILE", 0)), 1, "FRAGILE stays and ticks down")
+	assert_eq(TakeoverDigest.first_diff(TakeoverDigest.of(t, C), TakeoverDigest.of(fc["state"], C)), "", "forecast == result")
+	var q := _quiet()
+	q.rs = {"FRAGILE": 1, "STATIC": 1}
+	TakeoverEffects.run(q, [{"op": "clear_debuffs", "n": 1}], _x(q))
+	assert_eq(q.rs.keys(), ["FRAGILE"], "STATIC comes before FRAGILE in the page order")
+
+
+## SY2b (seed 4 street diff 4): LEAK passes over a segment already at the floor (page: only segments above
+## leakFloor are candidates), so the next weakest one loses the integrity. The forecast equals the result.
+func test_leak_passes_over_a_segment_at_the_floor() -> void:
+	var s := _quiet()
+	var floor_hp: int = C.lv("leakFloor")
+	s.segs[0].hp = floor_hp
+	s.segs[1].hp = floor_hp + 2
+	s.segs[2].hp = floor_hp + 1
+	s.deck.hand.append(TakeoverCardState.make(9001, "LEAK", 0))
+	var fc: Dictionary = TakeoverForecast.of(s, C)
+	var base := _after(s, func(x: TakeoverState) -> void: x.deck.hand.clear())
+	var t := _after(s)
+	assert_eq(t.segs[0].hp, base.segs[0].hp, "the segment at the floor is passed over")
+	assert_eq(base.segs[2].hp - t.segs[2].hp, mini(C.lv("leakDmg"), 1), "the weakest one above the floor loses it")
+	assert_eq(t.segs[1].hp, base.segs[1].hp)
+	assert_eq(TakeoverDigest.first_diff(TakeoverDigest.of(t, C), TakeoverDigest.of(fc["state"], C)), "", "forecast == result")

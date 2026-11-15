@@ -17,6 +17,9 @@ ops = {
 "on": "end.hand",
 "op": "trigger",
 "then": [{
+"hp_over": {
+"lv": "leakFloor"
+},
 "keep": {
 "lv": "leakFloor"
 },

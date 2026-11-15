@@ -1,4 +1,4 @@
-# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v37-2; section F, stationed cells, is new in v37)
+# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v39-2; section F, stationed cells, is new in v37, section G, site raids, in v38, G.7 in v39)
 
 Written from the code (function names in `backticks`; all are in `tools/proto_web/campaign_auto.html`, source text of the
 main ones is in `data/code_only.json`). Every number named here is a lever (`data/levers.json`). Where a part was NOT traced
@@ -159,6 +159,16 @@ Written from the code (`campaign.json` -> `stationing` lists the levers, state f
 6. **Briefing**: `evac:OPID` (`evacuate` on) for an operative on the road: the site becomes `taken` (retook), the operative moves to HQ, the road / slots / terrain are rebuilt without the site.
 7. **Placement**: the raid engine keeps its placement phase, but an operative's legal cells are limited to `stnSpread` cells of their site's cell or `stnHqSpread` of the HQ cell (`whyCell`); `makeRaid` puts each unplaced operative on the nearest legal cell (cell id breaks ties). A raid with no operative at all runs with an empty roster (slots only).
 8. **Aftermath** (`aftermath` -> `stnAfterRaid`): pins clear (`last`), `paid` and `launches` reset, everyone may regroup, and an operative at a site the raid took falls back to HQ.
+
+## G. Site raids (v38, lever `siteRaid`, 0 = section F exactly)
+Functions in `campaign_auto.html`: `siteRaidTarget`, `siteRaidRoute`, `siteRosterOf`, `recallRosterOf`, `smallTrim`, `smallHp`, `smallLv`, `smallEvacEnd`, `aftermath`.
+1. Heat 25 / 50 / 75 raids (not scenarios of kind raid, unless the spec has `site`): `routeFor` returns `siteRaidRoute`. Target = claimed site with the most launches since the last raid (ties: smaller id), else the latest claimed site (`claimedAt`), else HQ.
+2. Layout = cross of lanes of `siteRaidRadius` cells meeting on the site cell (the engine site), one core cell behind it on the side of the first neighbor that is ours (W, N, S, E); a lane per side whose neighbor is not ours; none: one lane from the nearest corp-held site. A plain layout object in `gspec.layout`.
+3. `makeRaid`: `AM.newState` with `ROUNDS = siteRaidRounds`, `CORE = siteRaidCore`, `INCOME` scaled; `smallTrim` keeps `siteRaidWavePct<tier>` percent of each wave (evenly spaced units, at least one); `smallHp` multiplies unit health by `siteRaidHp<tier>` percent.
+4. Roster: target operative (stn kind site), supporters from claimed sites next to the target (stn kind support, side = direction of their site; cells within `stnSupSpread` of the target and strictly on that side), the rest sit out. Empty roster allowed.
+5. Result: lost = outcome lost or the target contested; site becomes taken (retook), its operative to HQ, no HQ damage, Heat as overrun; held = Heat vents as held. Evacuate ends the raid at once (same loss, no fight).
+6. PURGE (Heat 100, `purgeRecall`): road raid, everyone fights, no placement restriction, usual random road (no trace).
+7. No raid inside a street (v39, lever `raidWaitStreet` 1; designer 2026-11-15): `maybeRaid` returns false while a street runs (`C.run`), so a threshold crossed mid-street stays in `C.raidQ` and fires when the street ends (won, lost or left), after `claimSite` and the advance choice (`C.adv`). 0 = the v38 interlude between two street nodes.
 
 ## Traced in S0b, still NOT traced (reasons)
 - `mfMove` per-card detail and the recruit flow (`recruit:K`, the pool is drawn with `orand`): the legality rules are in E5 / `afterDone`; the pool draw order comes from the S0b RNG audit (`rng.json` `draw_order`). Left for slice S5 to trace against the audit.

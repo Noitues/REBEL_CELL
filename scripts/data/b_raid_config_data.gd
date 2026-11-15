@@ -271,6 +271,7 @@ const PROTO_IDS: Dictionary = {
 	"ch_stagger_n": "chStaggerN",
 	"stn_hq_spread": "stnHqSpread",
 	"stn_spread": "stnSpread",
+	"stn_sup_spread": "stnSupSpread",
 }
 
 @export_group("(no group)")
@@ -954,6 +955,10 @@ const PROTO_IDS: Dictionary = {
 @export var stn_hq_spread: int = 0
 ## v37 stationed raid: cells from its site an operative stationed there may stand (2 = the site's own defense radius)
 @export var stn_spread: int = 0
+
+@export_group("v38 site raid")
+## v38 site raid: cells from the target site a supporter from the next site may stand (on their own side of it)
+@export var stn_sup_spread: int = 0
 
 
 func kind_name() -> String:

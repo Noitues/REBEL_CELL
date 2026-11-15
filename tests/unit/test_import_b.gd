@@ -35,8 +35,8 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	assert_eq(problems.size(), 0, "check_import finds no difference: %s" % "; ".join(problems))
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 509, "509 non-raid levers")
-	assert_eq(int(summary["raid_config"]["count"]), 265, "265 raid levers")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 525, "525 non-raid levers (v39: 15 site-raid levers + raidWaitStreet)")
+	assert_eq(int(summary["raid_config"]["count"]), 266, "266 raid levers (v38: stnSupSpread)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
 
@@ -88,8 +88,8 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("774 levers = 774 imported"), "all 774 levers are imported")
-	assert_eq(_lib.configs["raid"]["fields"].size(), 265, "265 raid levers in BRaidConfigData")
+	assert_true(report.contains("791 levers = 791 imported"), "all 791 levers are imported")
+	assert_eq(_lib.configs["raid"]["fields"].size(), 266, "266 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")
 	assert_eq(raid.akimbo_dmg, 1)
@@ -117,7 +117,7 @@ func test_the_stationed_cells_are_imported() -> void:
 	# SY1 (prototype v37): the stationing levers, the pin table read from the page, the move grammar and the flow references
 	var rules: BCampaignRulesData = load("res://content/b/campaign_rules/b_campaign_rules.tres")
 	assert_true(rules.validate().is_empty(), "the shipped campaign rules validate: %s" % str(rules.validate()))
-	assert_eq(rules.station_held, "stationing (trial, not approved)", "the stationed cells are held until the designer rules")
+	assert_false("station_held" in rules, "nothing is held any more: stationing and site raids are in the port scope (designer 2026-11-15)")
 	assert_eq(rules.station_pin_rules.size(), 4, "one pin row per pinRule value")
 	var by_id: Dictionary = {}
 	for r in rules.station_pin_rules:
@@ -139,6 +139,23 @@ func test_the_stationed_cells_are_imported() -> void:
 	assert_eq(raid.stn_hq_spread, 3)
 
 
+func test_the_site_raids_are_imported() -> void:
+	# SY2 (prototype v38): the site-raid levers, rules and function references (designer 2026-11-15: in the port scope)
+	var rules: BCampaignRulesData = load("res://content/b/campaign_rules/b_campaign_rules.tres")
+	assert_eq(rules.site_raid_rules.size(), 7, "target, layout, size, roster, result, PURGE recall and when a raid is a site raid")
+	for key in ["siteRaidTarget", "siteRaidRoute", "siteRosterOf", "recallRosterOf", "smallTrim", "smallHp", "smallLv", "smallEvacEnd"]:
+		assert_true(String(rules.site_raid_flow_refs.get(key, "")).begins_with("$fn:"), "%s is referenced" % key)
+	assert_true(rules.site_raid_state_fields.has("site.claimedAt"), "the claim order is a named state field")
+	var camp: BCampaignConfigData = load("res://content/config/b_campaign_config.tres")
+	assert_eq(camp.site_raid, 1, "site raids are on in v38")
+	assert_eq(camp.purge_recall, 1, "the PURGE recalls the crew")
+	assert_eq(camp.site_raid_radius, 5)
+	assert_eq(camp.site_raid_rounds, 3)
+	assert_eq(camp.site_raid_wave_pct50, 70)
+	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
+	assert_eq(raid.stn_sup_spread, 3, "a supporter stands within 3 cells of the target")
+
+
 func test_the_importer_fails_loudly() -> void:
 	var cases: Array = [
 		["unknown card field", "cards", func(j: Dictionary) -> void: j["cards"][0]["mystery"] = 1, "unknown field"],
@@ -148,6 +165,8 @@ func test_the_importer_fails_loudly() -> void:
 		["unknown segment type in a layout", "wheels", func(j: Dictionary) -> void: j["wheels"][0]["layout"] = "LASER:12", "bad layout part"],
 		["a grouped lever table that disagrees", "campaign", func(j: Dictionary) -> void: j["prices"]["buyDepot"] = 999, "differs from levers.json"],
 		["an unknown key in the stations block", "campaign", func(j: Dictionary) -> void: j["stations"]["surprise"] = 1, "stations: unknown key"],
+		["a held marker back in the stations block", "campaign", func(j: Dictionary) -> void: j["stations"]["held"] = "x", "stations: unknown key 'held'"],
+		["an unknown key in the site raids block", "campaign", func(j: Dictionary) -> void: j["stations"]["site_raids"]["surprise"] = 1, "site_raids: unknown key"],
 		["a station lever that disagrees with levers.json", "campaign", func(j: Dictionary) -> void: j["stations"]["levers"]["restationHeat"] = 99, "differs from levers.json"],
 		["an unknown card in a reference deck", "ref_decks", func(j: Dictionary) -> void: j["decks"][0]["deck"][0] = "NOSUCHCARD", "no card id or name"],
 		["a float where the schema has an int", "cards", func(j: Dictionary) -> void: j["cards"][0]["price_credits"] = 12.5, "does not fit"],

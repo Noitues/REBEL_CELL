@@ -143,6 +143,7 @@
   "patrolHeat": 1,
   "purgeBossPct": 0,
   "purgePct": 250,
+  "purgeRecall": 1,
   "raidVent": 5,
   "raidVentLost": 0,
   "shopHeat": 18,
@@ -198,6 +199,7 @@
   "raidToTrace": 1,
   "raidVent": 5,
   "raidVentLost": 0,
+  "raidWaitStreet": 1,
   "raidWallErode": 2,
   "raidWallErodeFrom": 3,
   "routeCostCorp": 3,
@@ -315,7 +317,7 @@
   ]
  },
  "stations": {
-  "note": "v37 stationed cells (designer 2026-11-14, docs/design/campaign_b/STATIONING_SPEC.md). All of it is behind lever stationing (0 = the v36 rules exactly). Every operative is stationed at our HQ or at one claimed site (state C.stn.at). The numbers are levers (levers.json domain campaign, plus the raid levers stnSpread and stnHqSpread). pin_rules is computed from the page's own pinOf / moveFree, one row per pinRule value. Designer ruling pending after a hands-on playtest of v37: no operations are designed for any of it, every row here is held. Behavior is hand-written campaign code (flow_code, code_only.json 'campaign.*'): the port hand-writes it like the other campaign flow.",
+  "note": "v37 stationed cells (designer 2026-11-14) and v38 site raids (designer 2026-11-15), docs/design/campaign_b/STATIONING_SPEC.md sections 3, 8, 9; IN the port scope (designer 2026-11-15, PORT_SPEC section 14). Stationing is behind lever stationing (0 = the v36 rules exactly), site raids behind lever siteRaid (0 = the v37 road raids exactly). Every operative is stationed at our HQ or at one claimed site (state C.stn.at). The numbers are levers (levers.json domain campaign, plus the raid levers stnSpread and stnHqSpread). pin_rules is computed from the page's own pinOf / moveFree, one row per pinRule value. Like the rest of the campaign flow (campaign.json flow_code) it is not content: no row needs an operation (ops are for content rows: cards, statuses, units, devices...). Behavior is hand-written campaign code (flow_code, code_only.json 'campaign.*'): the port hand-writes it like the other campaign flow.",
   "adjacency": "Sites sit on a grid (column = tier 1..3, row = chain); adjacent = one step along a chain or one step to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site. Station ids: HQ (our HQ) or a claimed site id.",
   "state_fields": {
    "C.stn.at": "operative id -> station (HQ or claimed site id)",
@@ -332,7 +334,6 @@
    "advance",
    "evac"
   ],
-  "held": "stationing (trial, not approved)",
   "levers": {
    "evacuate": 1,
    "pinRule": 3,
@@ -421,6 +422,57 @@
    "after_raid": "$fn:campaign.stnAfterRaid",
    "rule": "Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."
   },
+  "site_raids": {
+   "levers": {
+    "purgeRecall": 1,
+    "siteRaid": 1,
+    "siteRaidCore": 8,
+    "siteRaidHp25": 100,
+    "siteRaidHp50": 100,
+    "siteRaidHp75": 100,
+    "siteRaidHqLanes": 2,
+    "siteRaidIncomePct": 100,
+    "siteRaidPad": 2,
+    "siteRaidRadius": 5,
+    "siteRaidRounds": 3,
+    "siteRaidSupport": 1,
+    "siteRaidWavePct25": 100,
+    "siteRaidWavePct50": 70,
+    "siteRaidWavePct75": 65
+   },
+   "raid_levers": {
+    "stnSupSpread": 3
+   },
+   "rules": [
+    "The Heat 25 / 50 / 75 raids (not raid scenarios unless the spec has site) take routeFor -> siteRaidRoute; the PURGE (heatPurge) stays a road raid.",
+    "Target (siteRaidTarget): the claimed site with the most netruns launched from it since the last raid (traceSite; ties: smaller id), else the latest claimed site (largest claimedAt; ties: smaller id), else our HQ.",
+    "Layout (siteRaidRoute): a cross of lanes siteRaidRadius cells long (at least 3) meeting on the target cell, padded by siteRaidPad; the core cell sits one step behind the target on the side of the first neighbor that is ours (order W, N, S, E; none: W); one lane per other side whose neighbor is not ours; no such side: one lane from the nearest site not claimed (ties: smaller id). Target HQ: siteRaidHqLanes lanes (E, N, S).",
+    "Size (makeRaid): ROUNDS = siteRaidRounds, CORE = siteRaidCore, INCOME = round(INCOME x siteRaidIncomePct / 100) (smallLv); smallTrim keeps round(n x siteRaidWavePct<tier> / 100) units of each wave (at least 1, evenly spaced: unit floor(i x n / k)); smallHp scales unit health by siteRaidHp<tier> percent (at least 1). tier = the Heat tier 25 / 50 / 75 (srTier).",
+    "Roster (siteRosterOf): the target operative (kind site), with siteRaidSupport every operative at a claimed site next to the target (kind support, side = the direction of their site: W / E by column, else N / S by row; placed within stnSupSpread cells of the target); everyone else sits out (kind out); the operative away on a netrun (awayCs) is away. Target HQ: the operatives at HQ (kind hq). An empty roster is allowed (the slots defend alone).",
+    "Result (aftermath): lost (outcome lost, or the target contested) = the site is taken back, its operative falls back to HQ, no HQ damage, Heat as an overrun; held = Heat vents as held. Evacuate ends the raid at once as lost without a fight (smallEvacEnd).",
+    "PURGE with purgeRecall (recallRosterOf): every living operative is recalled to HQ (kind recall) and fights on the full road, placed freely; the road is the usual random road (no trace); HQ damage as in v36."
+   ],
+   "state_fields": {
+    "site.claimedAt": "claim order of a site (C.claimSeq + 1 at each claim): the latest claimed site is the fallback target",
+    "C.claimSeq": "claims so far",
+    "C.rctx.route.sr": "the site raid of the current raid: {small, kind site|hq, target, why launches|latest|hq, n, core, lanes [{side, from, far}], neighbors}",
+    "roster where[op]": "site | support {site, from, side} | hq | recall | out {at} | away"
+   },
+   "flow_code": {
+    "siteRaidOn": "$fn:campaign.siteRaidOn",
+    "isPurgeThr": "$fn:campaign.isPurgeThr",
+    "siteRaidTarget": "$fn:campaign.siteRaidTarget",
+    "siteRaidRoute": "$fn:campaign.siteRaidRoute",
+    "siteNbr": "$fn:campaign.siteNbr",
+    "siteRosterOf": "$fn:campaign.siteRosterOf",
+    "recallRosterOf": "$fn:campaign.recallRosterOf",
+    "smallTrim": "$fn:campaign.smallTrim",
+    "smallHp": "$fn:campaign.smallHp",
+    "smallLv": "$fn:campaign.smallLv",
+    "srTier": "$fn:campaign.srTier",
+    "smallEvacEnd": "$fn:campaign.smallEvacEnd"
+   }
+  },
   "flow_code": {
    "stn": "$fn:campaign.stn",
    "stOf": "$fn:campaign.stOf",
@@ -450,7 +502,9 @@
    "enterSite": "$fn:campaign.enterSite",
    "routeFor": "$fn:campaign.routeFor",
    "raidCrew": "$fn:campaign.raidCrew",
-   "makeRaid": "$fn:campaign.makeRaid"
+   "makeRaid": "$fn:campaign.makeRaid",
+   "stnOn": "$fn:campaign.stnOn",
+   "stnActive": "$fn:campaign.stnActive"
   }
  },
  "flow_code": {

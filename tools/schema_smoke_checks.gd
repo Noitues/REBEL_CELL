@@ -1732,6 +1732,14 @@ func _s1_campaign_b_schemas() -> int:
 	if order_problems != 1:
 		print("S5 takeover rules: a missing card / implant key order must be refused")
 		fails += 1
+	# SY2b: the runner debuff order (page DEBUFFS) is required: a clear of n debuffs walks it.
+	if not Array(spin_rules.validate()).any(func(e: String) -> bool: return e.contains("debuff order")):
+		print("SY2b takeover rules: a missing runner debuff order must be refused")
+		fails += 1
+	spin_rules.debuff_order = PackedStringArray(["TRACED"])
+	if Array(spin_rules.validate()).any(func(e: String) -> bool: return e.contains("debuff order")):
+		print("SY2b takeover rules: a given runner debuff order must pass")
+		fails += 1
 	var rules := BCampaignRulesData.new()
 	rules.id = &"b_campaign_rules"
 	rules.proto_id = "campaign_rules"
@@ -1750,11 +1758,19 @@ func _s1_campaign_b_schemas() -> int:
 	srules.heat_mark_levers = PackedStringArray(["a", "b"])
 	srules.heat_marks = PackedInt32Array([25, 50])
 	srules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
-	srules.station_held = "stationing (trial, not approved)"
 	srules.station_pin_rules = [{"id": 0}, {"id": 2}, {"id": 1}, {"id": 3}]
 	srules.station_flow_refs = {"stn": "campaign.stn"}
+	srules.site_raid_rules = PackedStringArray(["target"])
+	for key in ["siteRaidTarget", "siteRaidRoute", "siteRosterOf", "recallRosterOf", "smallTrim", "smallHp", "smallLv", "smallEvacEnd"]:
+		srules.site_raid_flow_refs[key] = "$fn:campaign." + key
 	if srules.validate().size() != 4:
 		print("SY1 campaign rules: expected 4 station problems (order x2, no moves, bad ref), got ", srules.validate())
+		fails += 1
+	# SY2: the v38 site-raid fields are checked (no rules, a function without its $fn: reference).
+	srules.site_raid_rules = PackedStringArray()
+	srules.site_raid_flow_refs.erase("smallTrim")
+	if srules.validate().size() != 6:
+		print("SY2 campaign rules: expected 6 problems (4 station + no site raid rules + smallTrim unreferenced), got ", srules.validate())
 		fails += 1
 	# Slice S1r: one malformed raid row per rule-bearing schema.
 	var weapon := BWeaponData.new()

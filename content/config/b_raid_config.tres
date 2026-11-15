@@ -271,3 +271,4 @@ ch_ramp_max = 4
 ch_stagger_n = 3
 stn_hq_spread = 3
 stn_spread = 2
+stn_sup_spread = 3

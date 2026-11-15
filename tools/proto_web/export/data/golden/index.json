@@ -1,6 +1,6 @@
 {
  "fights": 63,
- "raids": 32,
+ "raids": 35,
  "campaigns": 3,
  "coverage": {
   "fights_candidates": 388,
@@ -661,27 +661,45 @@
    "moves": 18
   },
   {
+   "file": "raids/33_siteraid_25_1.json",
+   "kind": "raid",
+   "id": "siteraid-25-1",
+   "moves": 14
+  },
+  {
+   "file": "raids/34_siteraid_50_2.json",
+   "kind": "raid",
+   "id": "siteraid-50-2",
+   "moves": 13
+  },
+  {
+   "file": "raids/35_siteraid_75_0.json",
+   "kind": "raid",
+   "id": "siteraid-75-0",
+   "moves": 11
+  },
+  {
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 4552,
-   "checkpoints": 164,
+   "moves": 3500,
+   "checkpoints": 136,
    "won": true
   },
   {
-   "file": "campaigns/02_seed3_lost.json",
+   "file": "campaigns/02_seed3_won.json",
    "kind": "campaign",
    "id": "campaign_seed3",
-   "moves": 1370,
-   "checkpoints": 62,
-   "won": false
+   "moves": 4444,
+   "checkpoints": 156,
+   "won": true
   },
   {
    "file": "campaigns/03_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 3800,
-   "checkpoints": 137,
+   "moves": 4184,
+   "checkpoints": 140,
    "won": true
   }
  ]

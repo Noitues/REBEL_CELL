@@ -435,9 +435,15 @@ func next_floor() -> Dictionary:
 		return _street_over(OVER_CLEARED)
 	c.offer = null
 	c.screen = BCampaignState.SCREEN_NETRUN
-	if not c.raid_q.is_empty():
+	if not c.raid_q.is_empty() and not raids_wait_for_street_end():
 		c.screen = BCampaignState.SCREEN_BRIEF
 	return _ok()
+
+
+## v39 (page maybeRaid guard, lever raidWaitStreet; designer 2026-11-15): a raid never starts inside a street. A
+## threshold crossed mid-street stays in raid_q and fires when the street ends (slice S7). 0 = the v38 interlude.
+func raids_wait_for_street_end() -> bool:
+	return K.lv("raidWaitStreet") != 0
 
 
 ## The street is over (page streetOver: the claim, the clear Heat and the return to the city are slice S7's).

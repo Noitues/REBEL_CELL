@@ -1,5 +1,5 @@
 {
- "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change.",
+ "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change. SY2 (v38): fights and raids kept from the port selection, plus the three site-raid goldens the prototype session chose for v38 (6dde87e5: siteraid-25-1, siteraid-50-2, siteraid-75-0).",
  "fights": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -483,6 +483,21 @@
   {
    "id": "raid50-tall",
    "tag": "g:raid50-tall",
+   "cap": 60
+  },
+  {
+   "id": "siteraid-25-1",
+   "tag": "g:siteraid-25-1",
+   "cap": 60
+  },
+  {
+   "id": "siteraid-50-2",
+   "tag": "g:siteraid-50-2",
+   "cap": 60
+  },
+  {
+   "id": "siteraid-75-0",
+   "tag": "g:siteraid-75-0",
    "cap": 60
   }
  ],

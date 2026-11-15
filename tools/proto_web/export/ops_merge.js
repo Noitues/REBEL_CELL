@@ -98,7 +98,7 @@ function mergeOps(D) {
         out.args = a; continue;
       }
       if (type === undefined && k in opMods) type = k === "if" ? "cond" : k === "if_tier" ? "bool" : "str";
-      if (type === undefined && hasSel && k in selP) type = { n_sel: "amt", unmarked: "bool", types: "list:type", st: "st", wall: "bool", hp_max: "amt", reach: "amt", snap: "any", order: "enum:index,round_robin", skip_sealed: "bool" }[k];
+      if (type === undefined && hasSel && k in selP) type = { n_sel: "amt", unmarked: "bool", types: "list:type", st: "st", wall: "bool", hp_max: "amt", reach: "amt", snap: "any", order: "enum:index,round_robin", skip_sealed: "bool", hp_over: "amt" }[k];
       if (type === undefined) { ERR.push(w + ": op " + o.op + " unknown param " + k); continue; }
       out[k] = type === "any" ? pick(o[k], t) : walk(o[k], type, t, w + "." + k);
     }
