@@ -212,9 +212,18 @@ subscribe and animate events with Tweens. Views emit intent signals up
   (ranged, acts, moves, walls, frames, round end: fronts, pay, XP, level-ups, device overrun, contested slots,
   next round); `forecast` runs it on a clone (preview == result). Acts are summed from data ops (`core/raid_acts.gd`),
   never from content ids; ties break by id. Placement (`raid_placement.gd`) says why a cell is refused.
-- **Rolls**: `raid_rolls.gd` on the raid state's own `rng` stream (shop, offers, auction).
-- **Tests**: test_raid_layout_validator, test_raid_golden (fixtures by `tools/proto_web/export/raid_fixture.js`, read-only),
-  test_raid_ops.
+- **Rolls**: `raid_rolls.gd` on the raid state's own `rng` stream (shop, offers, auction); shop prices with the
+  discount rule.
+- **Setup** (S6b): `core/raid_setup.gd` `new_state(seed, opt, content)` = the page's newState: levers, assets, the
+  layout spec and grid, turrets, doctrine-rewritten waves (`r_wave` ops), flankers, the stateless lane plan, SPAWNER
+  strikes (strike rank), the roster's starter / kept weapons, signature devices, FIREWALL barricades, then the shops
+  (the only draws). `core/raid_layout_gen.gd` = genLayout / genPaths (seeded per attempt, bit-exact; a spec without a
+  library layout builds through it). `core/raid_site_builder.gd` = the raid side of a site raid from a plain campaign
+  snapshot (target, route + layout, roster, levers, wave cut, unit health by Heat, auto-place, evacuated end, outcome
+  facts, flat HQ damage). Campaign triggering and the aftermath stay S7's.
+- **Tests**: test_raid_layout_validator, test_raid_golden (fixtures by `tools/proto_web/export/raid_fixture.js`, read-only;
+  also replayed from the built setup), test_raid_ops, test_raid_setup, test_raid_site_builder, test_raid_crafted
+  (`raid_crafted.js`).
 
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
