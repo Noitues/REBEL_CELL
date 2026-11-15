@@ -41,6 +41,22 @@ Heat threshold is crossed during a netrun waits and fires when the street ends (
 move. The prototype carries this first (game-v2, behind a lever, re-export), so the goldens stay the source of truth; the
 port follows that export. The open question in PORT_SPEC 14 is closed.
 
+### 2026-11-15 — Campaign B port: the 5 late-campaign street diffs were two fight translation gaps (slice SY2b)
+Traced with a per-move fight digest (page vs Godot after every fight move of the 5 streets); the brief's symptoms (health
+26 / 27, SHROUD missing, +1 integrity) were later consequences of two first differences:
+- **One-debuff clear order** (seed 3 @3698 and @4019, seed 4 @1858 and @3107): AUTO-DOC (END TURN) and FIELD REPAIR clear
+  the first debuff present in the page's `DEBUFFS` order (TRACED, THROTTLED, STATIC, FRAGILE, JAMMED; page
+  `firstDebuff`); `TakeoverOpClearDebuffs` walked the ids sorted (FRAGILE, JAMMED, STATIC, ...), so it cleared FRAGILE /
+  STATIC and left TRACED, which then doubled a later health loss. Data fix: `BTakeoverRulesData.debuff_order` (imported
+  from statuses.json `debuffs`, validate refuses it empty, schema smoke check); the op walks it.
+- **LEAK floor** (seed 4 @2190): the page's LEAK picks the weakest segment among those ABOVE `leakFloor`; Godot's
+  `ours_weakest_any` picked the weakest (a segment at the floor) and then spent 0. Data fix: selector param `hp_over`
+  (`ops/junk.ops.json` LEAK `hp_over: {lv: leakFloor}`, vocabulary + ops_merge.js + BOpData types), re-exported (only
+  junk.json and ops_vocabulary.json changed) and re-imported.
+- No prototype bug. Tests: `test_a_one_debuff_clear_walks_the_page_debuff_order`, `test_leak_passes_over_a_segment_at_the_floor`
+  (test_takeover_end_turn, both forecast == result). Streets 51 / 51, golden fights 63 / 63 with 929 / 929 forecasts.
+  The HQ hacks (POWER, VOLT, ARMOR, KILL, PLANS) were not on any diff's path; they stay consts in street_session.gd.
+
 ### 2026-11-15 — Campaign B port: stationed cells and site raids (prototype v38) are IN the port scope
 The designer played v38 and told the prototype session: "Perfect, this is feeling like the right direction. Ship it over to the
 porting session." He confirmed it to the port session himself ("Yes, sync to v38"). The port's base moves from v37-2 to v38
@@ -50,6 +66,34 @@ re-import, re-prove the fight and street harnesses), then S6 raid core (it gains
 stations, reach, pins, restation, advance, trace, PURGE recall). Still open for the designer: a site raid that interrupts a
 street makes the runner sit out, which contradicts the fiction (PORT_SPEC 14). Still tuning: remoteHeat, site-raid wave size,
 support strength, PURGE strength by crew size. PORT_SPEC 13 (two v36 defects, do not port) still applies.
+
+### 2026-11-15 — Campaign B port: port synced to prototype v38 / v39 (slice SY2)
+- **Merged** game-v2 e593243d (page v39-1 = v38 site raids + lever `raidWaitStreet`; the coordinator moved the target from
+  bd6dc71f to e593243d mid-slice). Page build `v39-2` = v39-1 + the export hooks (`__XP`, `AM.__export`) + the `pinRule`
+  description edit; `hook_proof.js` over all 101 goldens / 16,048 steps against plain v39: 0 differences.
+- **Export** (port exporter, twice byte-identical over 138 files; `replay_golden.js` 101 files 0 mismatches): 791 levers
+  (+16: `siteRaid`, `siteRaidSupport`, `purgeRecall`, `raidWaitStreet`, `siteRaidRadius/Pad/Rounds/Core/IncomePct/HqLanes`,
+  `siteRaidWavePct25/50/75`, `siteRaidHp25/50/75` -> config `campaign`; `stnSupSpread` -> config `raid`; all described).
+  `campaign.json` `stations`: the `held` marker is gone (the importer now fails on one), new `site_raids` block (levers,
+  7 numbered rules, state fields incl. `site.claimedAt`, 12 `$fn:` references); stations flow also references `stnOn`,
+  `stnActive`. Raid digest: a supporter's station is `support:<from>:<side>` and site raids carry `site_raid`
+  (road raids digest as before). Goldens: the 63 fights and 32 raids are byte-identical to v37-2; the 3 site raids the
+  prototype session chose (siteraid-25-1 / 50-2 / 75-0) are added; the 3 campaigns re-recorded on v39 (seeds 2, 3, 4 all
+  WON now; 432 checkpoints). No `known_defect` step in the selection (PORT_SPEC 13.1 detector: 0 of 929 END steps).
+  Raid coverage stays the v37 universe (86 tags); the 9 v38 site-raid scenarios were not re-run for coverage.
+- **No new operations**: stationing and site raids are campaign / raid flow (hand-written, like `flow_code`); no content
+  row changed. `OPS_COVERAGE.md`: 0 held. Schema: BCampaignRulesData drops `station_held`, adds `site_raid_rules`,
+  `site_raid_state_fields`, `site_raid_flow_refs` (validate + schema smoke check); importer checks the `site_raids` keys.
+- **Rule ported**: `raidWaitStreet` (v39) in `StreetSession.next_floor` (a queued raid no longer opens the briefing
+  between two nodes; test `test_a_raid_never_starts_inside_a_street`). Site raids, stations, the PURGE recall: S6 / S7.
+- **Harnesses**: takeover 63 / 63 golden fights, 929 / 929 forecasts; streets 46 / 51 (seed 2 14 / 14, seed 3 19 / 21,
+  seed 4 13 / 16). The 5 streets that differ are new late-campaign streets (heat 100, 16-43 implants) the v37 goldens never
+  reached; no fight rule changed in v38 / v39 (no fight function differs), so they are fight translation gaps of S3 / S4,
+  open (STATE_rules.md lists each move).
+- **Open questions for the designer**: GAME_DESIGN_NARRATIVE section 9 items 1-7, 9, 10 (raid weapons locker, the mid-raid
+  shop, shop naming in a netrun, lie low as an action, safety-net name, recruits after an overrun, remote runs and
+  `remoteHeat`, site-slot names, what differs per corp); item 8 (a raid interrupting a street) is closed by the ruling
+  above. NAME_MAP: clashes for pin / reach / trace / support (section B note), proposals only.
 
 ### 2026-11-15 — Campaign B port: the street (slice S5)
 - **Ported**: street state (`StreetState`, `StreetNodeState`, `StreetOfferState`, `BCampaignState`, `BOperativeState`),

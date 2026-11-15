@@ -50,6 +50,7 @@ const PROTO_IDS: Dictionary = {
 	"reward_class": "rewardClass",
 	"run_hp_per_lv": "runHpPerLv",
 	"seg_per_asset": "segPerAsset",
+	"site_raid_hq_lanes": "siteRaidHqLanes",
 	"st_tier1a": "stTier1a",
 	"st_tier1b": "stTier1b",
 	"st_tier1c": "stTier1c",
@@ -208,6 +209,21 @@ const PROTO_IDS: Dictionary = {
 	"evacuate": "evacuate",
 	"raid_to_trace": "raidToTrace",
 	"stationing": "stationing",
+	"purge_recall": "purgeRecall",
+	"site_raid_support": "siteRaidSupport",
+	"site_raid": "siteRaid",
+	"site_raid_core": "siteRaidCore",
+	"site_raid_income_pct": "siteRaidIncomePct",
+	"site_raid_pad": "siteRaidPad",
+	"site_raid_radius": "siteRaidRadius",
+	"site_raid_rounds": "siteRaidRounds",
+	"site_raid_hp25": "siteRaidHp25",
+	"site_raid_wave_pct25": "siteRaidWavePct25",
+	"site_raid_hp50": "siteRaidHp50",
+	"site_raid_wave_pct50": "siteRaidWavePct50",
+	"site_raid_hp75": "siteRaidHp75",
+	"site_raid_wave_pct75": "siteRaidWavePct75",
+	"raid_wait_street": "raidWaitStreet",
 }
 
 @export_group("(no group)")
@@ -299,6 +315,8 @@ const PROTO_IDS: Dictionary = {
 @export var run_hp_per_lv: int = 0
 ## Held segments per asset unit (1 = one each)
 @export var seg_per_asset: int = 0
+## v38 small fight at HQ (no claimed site at all): lanes in
+@export var site_raid_hq_lanes: int = 0
 ## Fight strength tier (1,2,4,5,6) site 1, layers 1-3
 @export var st_tier1a: int = 0
 ## Fight strength tier, site 1, layers 4-6
@@ -709,6 +727,50 @@ const PROTO_IDS: Dictionary = {
 @export_group("v37 stationed cells (0/1)")
 ## v37 stationed cells (0/1): every operative is stationed at our HQ or a claimed site, netruns launch from the station, raids fight where they stand. 0 = the v36 rules exactly
 @export var stationing: int = 0
+
+@export_group("v38 (0/1)")
+## v38 (0/1): the PURGE (Heat 100) recalls every living operative to HQ and is the full-crew fight on the full road with free placement (their stations are unchanged afterward)
+@export var purge_recall: int = 0
+## v38 (0/1): operatives stationed at sites next to the target join the small fight, each on their own side of it (0 = the target's operative alone)
+@export var site_raid_support: int = 0
+
+@export_group("v38 site raids (0/1)")
+## v38 site raids (0/1): the Heat 25 / 50 / 75 raids hit ONE claimed site (most netruns launched from it since the last raid; none: the latest claimed; no site: the HQ) as a small fight on the streets around it. 0 = the v37 road raids exactly
+@export var site_raid: int = 0
+
+@export_group("v38 small fight")
+## v38 small fight: core hp of the block behind the site (0 = the site falls)
+@export var site_raid_core: int = 0
+## v38 small fight: percent of the usual raid shop income per round
+@export var site_raid_income_pct: int = 0
+## v38 small fight: ground cells around the streets where operatives may stand
+@export var site_raid_pad: int = 0
+## v38 small fight: street cells from the target site to the entrance of each lane (at least 3: the closed camp)
+@export var site_raid_radius: int = 0
+## v38 small fight: rounds (the first N waves)
+@export var site_raid_rounds: int = 0
+
+@export_group("v38 small fight at Heat 25")
+## v38 small fight at Heat 25: unit health percent (on top of the road raid's)
+@export var site_raid_hp25: int = 0
+## v38 small fight at Heat 25: percent of the units of each wave that come (rounded, at least one)
+@export var site_raid_wave_pct25: int = 0
+
+@export_group("v38 small fight at Heat 50")
+## v38 small fight at Heat 50: unit health percent (on top of the road raid's)
+@export var site_raid_hp50: int = 0
+## v38 small fight at Heat 50: percent of the units of each wave
+@export var site_raid_wave_pct50: int = 0
+
+@export_group("v38 small fight at Heat 75")
+## v38 small fight at Heat 75: unit health percent (on top of the road raid's)
+@export var site_raid_hp75: int = 0
+## v38 small fight at Heat 75: percent of the units of each wave
+@export var site_raid_wave_pct75: int = 0
+
+@export_group("v39 (0/1)")
+## v39 (0/1): a raid never starts inside a street; one whose Heat threshold is crossed during a netrun waits and fires when the street ends (won, lost or left). 0 = v38: it is fought as an interlude between two street nodes
+@export var raid_wait_street: int = 0
 
 
 func kind_name() -> String:

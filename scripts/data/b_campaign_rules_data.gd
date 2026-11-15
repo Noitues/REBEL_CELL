@@ -22,8 +22,7 @@ extends BContentData
 @export var starter_weapon_bias: Dictionary = {}
 ## campaign.json `flow_code`: flow step -> opaque "$fn:" reference.
 @export var flow_refs: Dictionary = {}
-## "stationing (trial, not approved)": the stationed cells are held until the designer rules (lever `stationing`; 0 = the v36 rules).
-@export var station_held: String = ""
+## v37 stationed cells and v38 site raids are in the port scope (designer 2026-11-15, PORT_SPEC section 14): no held marker.
 ## v37 stationed cells (campaign.json `stations`). Array of Dictionary {id, name, last_runner_pinned, others_pinned,
 ## regroup_unpins, restation_free, pin_text}, one row per pinRule value 0..3, read from the prototype's own pinOf / moveFree.
 @export var station_pin_rules: Array = []
@@ -35,6 +34,12 @@ extends BContentData
 @export var station_raid_refs: Dictionary = {}
 ## The stationing functions (reach, pins, restation, advance, evacuate, roster, trace road) -> opaque "$fn:" reference.
 @export var station_flow_refs: Dictionary = {}
+## v38 site raids (campaign.json `stations.site_raids`): the numbered rules (target, layout, size, roster, result, PURGE recall).
+@export var site_raid_rules: PackedStringArray = PackedStringArray()
+## State field -> meaning (site.claimedAt, C.claimSeq, the route's sr block, the roster kinds).
+@export var site_raid_state_fields: Dictionary = {}
+## The site-raid functions (target, route, rosters, trim, health, rounds, evacuated end) -> opaque "$fn:" reference.
+@export var site_raid_flow_refs: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -52,8 +57,6 @@ func validate() -> PackedStringArray:
 			errors.append("Campaign rules: Heat marks must rise.")
 	if xp_thresholds.size() != 4:
 		errors.append("Campaign rules: expected 4 XP thresholds.")
-	if station_held != "stationing (trial, not approved)":
-		errors.append("Campaign rules: the stationed cells must carry the held marker.")
 	if station_pin_rules.size() != 4:
 		errors.append("Campaign rules: expected 4 station pin rules (pinRule 0..3).")
 	for i in station_pin_rules.size():
@@ -64,4 +67,9 @@ func validate() -> PackedStringArray:
 	for ref in station_flow_refs.values():
 		if not String(ref).begins_with("$fn:"):
 			errors.append("Campaign rules: station flow reference '%s' is not a $fn: reference." % ref)
+	if site_raid_rules.is_empty():
+		errors.append("Campaign rules: no site raid rules.")
+	for key in ["siteRaidTarget", "siteRaidRoute", "siteRosterOf", "recallRosterOf", "smallTrim", "smallHp", "smallLv", "smallEvacEnd"]:
+		if not String(site_raid_flow_refs.get(key, "")).begins_with("$fn:"):
+			errors.append("Campaign rules: site raid function '%s' has no $fn: reference." % key)
 	return errors

@@ -243,6 +243,37 @@ func test_run_health_carries_over_the_street() -> void:
 		assert_eq(ss.fight_request(n2).rhp0, c.street.max_hp - 7, "the next fight starts at that health (no refill)")
 
 
+## Wins the first node of the street with a raid queued, then takes the reward: the screen after the node.
+func _node_with_a_queued_raid() -> String:
+	var ss: StreetSession = _street()
+	var c: BCampaignState = ss.c
+	var n: StreetNodeState = c.street.next_nodes()[0]
+	assert_true(ss.enter_node(n)["ok"])
+	if not n.is_fight():
+		c.street.cur = n.id
+		ss.start_fight(n)
+	c.fight.outcome = "won"
+	c.fight.rhp = c.street.max_hp
+	assert_true(ss.move("continue")["ok"])
+	c.raid_q.append(0)
+	ss.move("card:skip")
+	if c.screen == BCampaignState.SCREEN_REWARD:
+		ss.move("imp:skip")
+	assert_eq(ss.over, "", "the street goes on")
+	assert_eq(c.raid_q.size(), 1, "the raid stays queued either way")
+	return c.screen
+
+
+func test_a_raid_never_starts_inside_a_street() -> void:
+	# v39 (designer 2026-11-15, lever raidWaitStreet): the queued raid waits for the street end; 0 = the v38 interlude.
+	var keep: Variant = K.levers["raidWaitStreet"]
+	assert_eq(int(keep), 1, "the shipped rule: raids wait")
+	assert_eq(_node_with_a_queued_raid(), BCampaignState.SCREEN_NETRUN, "the next node, no raid briefing")
+	K.levers["raidWaitStreet"] = 0
+	assert_eq(_node_with_a_queued_raid(), BCampaignState.SCREEN_BRIEF, "v38: the raid briefing between two nodes")
+	K.levers["raidWaitStreet"] = keep
+
+
 func test_mask_types_hides_the_wheel() -> void:
 	var ss: StreetSession = _street()
 	var n: StreetNodeState = ss.c.street.next_nodes()[0]

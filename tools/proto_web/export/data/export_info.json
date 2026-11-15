@@ -1,8 +1,8 @@
 {
- "build_id": "v37-2 (2026-11-15)",
+ "build_id": "v39-2 (2026-11-15)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
-  "levers.json": 774,
+  "levers.json": 791,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -14,7 +14,7 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 202,
+  "campaign.json": 218,
   "classes.json": 4,
   "weapons.json": 25,
   "mods.json": 11,
@@ -29,17 +29,17 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 202,
+  "site_slots.json": 218,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
-  "scenarios.json": 2439,
+  "scenarios.json": 2448,
   "ops_vocabulary.json": 65,
   "rng.json": 11,
   "golden fights": 63,
-  "golden raids": 32,
+  "golden raids": 35,
   "golden campaigns": 3,
-  "golden campaign checkpoints": 363,
-  "code_only.json": 675
+  "golden campaign checkpoints": 432,
+  "code_only.json": 689
  },
  "warnings": [
   "known stale text: protocol NODE fire_text 1: page TYPES text says 1; your NODE fires for cfg.nodeDmg = 1 + gunNodeAdd = 2 (fightCfg0 L796). Q designer: page text stale",

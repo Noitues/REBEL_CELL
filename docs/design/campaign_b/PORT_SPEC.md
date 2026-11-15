@@ -412,3 +412,33 @@ keeps both; the Godot rules must not reproduce them, and a golden run that shows
 
 The lost fight itself is winnable (search bot at a deeper setting: turn 8, 15 of 25 health, by FORTIFY and JAM
 against the CRUSH on turns 2 and 3 before expanding), so it is not a tuning defect.
+
+## 14. Stationed cells and site raids are IN the port scope (designer 2026-11-15)
+
+Designer, after playing v38: "Perfect, this is feeling like the right direction. Ship it over to the porting
+session." The port now carries the game as it is at **v38** (game-v2 6dde87e5), not v36.
+
+- Rules and fiction: `STATIONING_SPEC.md` (sections 3, 8 and 9 are what was built; sections 4, 5 and 7 are
+  the history of the proposal) and `GAME_DESIGN_NARRATIVE.md` (fiction to mechanics; its section 9 lists
+  mismatches the designer has not ruled on: do not act on them, list them as open questions).
+- In short: every operative is stationed at HQ or a claimed site (one per site, ruled: never two); netruns
+  launch at sites adjacent to the station, or remote from HQ for extra Heat; the winner may advance into the
+  site taken; the last runner is pinned until the next raid, others restation for Heat or credits; raids at
+  Heat 25 / 50 / 75 hit the traced site as a small fight (its operative plus neighbors), losing costs the
+  site and never the operative or HQ; the PURGE at 100 recalls the whole crew to HQ. Crew of 4.
+- Export: levers `stationing`, `stationCap`, `pinRule`, `restationHeat/Cost/Step`, `remoteHeat`,
+  `raidToTrace`, `evacuate`, `reinforce`, `stnSpread`, `stnHqSpread`, `stnSupSpread`, `siteRaid*`,
+  `purgeRecall`, `CREW` 4, `crewPlaces` 4; `campaign.json` stationing block; ENGINE_ORDER.md section E; 85
+  goldens (site-raid goldens included; 14 boss goldens re-recorded for crew 4). Replay: 0 mismatches.
+- Where it lands in the slices: stations, reach, pins, restation, advance and the trace are campaign rules
+  (the campaign slice); the site-raid layout builder, roster and outcome are raid rules (the raid slice);
+  the map markers, target ring and roster marks are views. All of it data driven like the rest: the legacy
+  levers stay (`stationing` 0, `siteRaid` 0) only if they cost nothing; the default path is what must be
+  right.
+- Still tuning, expect lever changes: `remoteHeat` (about half of bot runs were remote at 4), site-raid wave
+  size (a cliff: small changes swing results), support makes site raids easy, PURGE strength by crew size.
+- Not verified in the prototype, check in the port: a site raid that interrupts a street (the runner
+  currently sits out, which contradicts the fiction that the pinned runner is at the door: ask the
+  designer); multi-lane site raids; a real phone; one console error seen once on the raid screen under
+  rapid scripted moves.
+- Section 13 still applies: the two v36 defects are still in the page and must not be ported.

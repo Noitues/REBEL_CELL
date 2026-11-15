@@ -1,0 +1,121 @@
+{
+ "kind": "raid",
+ "id": "siteraid-50-2",
+ "scenario": "siteraid-50-2",
+ "spec": {
+  "bag": [],
+  "crew": [
+   {
+    "cls": "HACKER",
+    "lv": 2,
+    "talents": [
+     "OVERRIDE"
+    ],
+    "weapons": [
+     {
+      "k": "LANCE",
+      "st": 2
+     }
+    ]
+   },
+   {
+    "cls": "GUNNER",
+    "lv": 2,
+    "talents": [
+     "SHOT"
+    ],
+    "weapons": [
+     {
+      "k": "RAIL",
+      "st": 1
+     }
+    ]
+   }
+  ],
+  "devices": [
+   "SENTRY",
+   "BEACON",
+   "TAR"
+  ],
+  "doctrine": "STANDARD",
+  "heat": 50,
+  "kind": "raid",
+  "raidCredits": 3,
+  "seed": 952,
+  "site": {
+   "claimNeighbors": [
+    "A2"
+   ],
+   "defender": 1,
+   "supporters": 1,
+   "target": "B2"
+  }
+ },
+ "rng": {
+  "streams": [
+   "raid round state",
+   "raid layout (generated layouts only)",
+   "campaign (relic order)",
+   "operatives (orng)"
+  ],
+  "seeds": {
+   "scenario_seed": null,
+   "campaign_seed": 952,
+   "raid_context_seed": 6550,
+   "raid_state_seed": 539772004
+  },
+  "note": "raid_state_seed derives the raid round state stream (rng.json); aftermath draws the relic order from the campaign stream"
+ },
+ "coverage_tags": [
+  "chain:PIN + SNIPE",
+  "chain:SHRED + ANY",
+  "chain:SUPPORT + REACH",
+  "dev:BARRICADE",
+  "dev:BEACON",
+  "dev:DECOY",
+  "dev:SENTRY",
+  "dev:TAR",
+  "doc:STANDARD",
+  "lay:[object Object]",
+  "unit:B",
+  "unit:D",
+  "unit:T",
+  "wpn:LANCE",
+  "wpn:RAIL"
+ ],
+ "driver": {
+  "seed_string": "g:siteraid-50-2",
+  "cap": 60,
+  "policy": "lcg(fnv1a(seed_string)); deploy, place each operative on the first accepted spot of a seeded permutation of 1..23, place each device on the first accepted node of a seeded permutation of 1..60, then round / continue"
+ },
+ "moves": [
+  "deploy",
+  "place:1@C1",
+  "place:2@C2",
+  "dplace:1@F5",
+  "dplace:2@E5",
+  "dplace:3@G3",
+  "dplace:4@F3",
+  "dplace:5@H3",
+  "dplace:6@B5",
+  "dplace:7@F1",
+  "dplace:8@E3",
+  "round",
+  "round"
+ ],
+ "steps": [
+  {"move":"deploy","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,13,"B2"],[2,"GUNNER",2,8,1,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[],"dev_inventory":[1,2,3,4,5,6,7,8],"walls":[],"contested":{},"chains_ready":["SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"place:1@C1","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,1,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[],"dev_inventory":[1,2,3,4,5,6,7,8],"walls":[],"contested":{},"chains_ready":["SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"place:2@C2","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[],"dev_inventory":[1,2,3,4,5,6,7,8],"walls":[],"contested":{},"chains_ready":["SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:1@F5","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12]],"dev_inventory":[2,3,4,5,6,7,8],"walls":[],"contested":{},"chains_ready":["SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:2@E5","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5]],"dev_inventory":[3,4,5,6,7,8],"walls":[],"contested":{},"chains_ready":["SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:3@G3","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[3,"BARRICADE",28,9]],"dev_inventory":[4,5,6,7,8],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:4@F3","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[3,"BARRICADE",28,9],[4,"BARRICADE",27,9]],"dev_inventory":[5,6,7,8],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:5@H3","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[3,"BARRICADE",28,9],[4,"BARRICADE",27,9],[5,"BARRICADE",29,9]],"dev_inventory":[6,7,8],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:6@B5","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[3,"BARRICADE",28,9],[4,"BARRICADE",27,9],[5,"BARRICADE",29,9],[6,"SENTRY",45,5]],"dev_inventory":[7,8],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:7@F1","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[3,"BARRICADE",28,9],[4,"BARRICADE",27,9],[5,"BARRICADE",29,9],[6,"SENTRY",45,5],[7,"BEACON",5,5]],"dev_inventory":[8],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"dplace:8@E3","forecast":null,"digest":{"screen":"raid","round":1,"front":0,"core":8,"credits":3,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,8,2,"B2"],[2,"GUNNER",2,8,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[3,"BARRICADE",28,9],[4,"BARRICADE",27,9],[5,"BARRICADE",29,9],[6,"SENTRY",45,5],[7,"BEACON",5,5],[8,"TAR",26,5]],"dev_inventory":[],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]}}},
+  {"move":"round","forecast":"round — START ROUND 1/3: Front 0 → 8; core safe; 0/7 killed; outlook if the rounds to come go like this one: the front ends at 24 of 24","digest":{"screen":"raid","round":2,"front":8,"core":8,"credits":8,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,9,2,"B2"],[2,"GUNNER",2,9,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[4,"BARRICADE",27,7],[6,"SENTRY",45,5],[7,"BEACON",5,5],[8,"TAR",26,5]],"dev_inventory":[],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]},"last_round":{"round":1,"from":0,"to":8,"core_from":8,"core_to":8,"kills":[],"breaches":[],"contested":[],"chains":{},"frames":[{"t":1,"queued":3,"units":[[1,"T",58,0,1,30,""],[2,"T",58,0,1,30,""],[3,"T",58,0,1,30,""],[4,"B",50,0,1,30,""]],"walls":[{"cell":28,"hp":9},{"cell":27,"hp":9},{"cell":29,"hp":9}],"pops":[],"fired":[],"calls":[],"kills":0},{"t":2,"queued":0,"units":[[1,"T",58,0,1,30,"H"],[2,"T",58,0,1,30,"H"],[3,"T",58,0,1,30,"H"],[4,"B",50,0,1,30,"H"],[5,"T",58,0,1,30,"H"],[6,"B",50,0,1,30,"H"],[7,"T",58,0,1,30,"H"]],"walls":[{"cell":28,"hp":9},{"cell":27,"hp":9},{"cell":29,"hp":0}],"pops":[],"fired":[],"calls":[],"kills":0},{"t":3,"queued":0,"units":[[1,"T",58,0,1,30,"H"],[2,"T",58,0,1,30,"H"],[3,"T",58,0,1,30,"H"],[4,"B",50,0,1,30,"H"],[5,"T",58,0,1,30,"H"],[6,"B",50,0,1,30,"H"],[7,"T",58,0,1,30,"H"]],"walls":[{"cell":28,"hp":9},{"cell":27,"hp":9},{"cell":29,"hp":0}],"pops":[],"fired":[],"calls":[],"kills":0},{"t":4,"queued":0,"units":[[1,"T",58,1,1,29,"H"],[2,"T",58,1,1,29,"H"],[3,"T",58,1,1,29,"H"],[4,"B",50,1,1,29,"H"],[5,"T",58,1,1,29,"H"],[6,"B",50,1,1,29,"H"],[7,"T",58,1,1,29,"H"]],"walls":[{"cell":28,"hp":7},{"cell":27,"hp":9},{"cell":29,"hp":0}],"pops":[],"fired":[],"calls":[],"kills":0},{"t":5,"queued":0,"units":[[1,"T",56,1,1,29,"H"],[2,"T",58,1,1,29,"H"],[3,"T",58,1,1,29,"H"],[4,"B",50,1,1,29,"H"],[5,"T",58,1,1,29,"H"],[6,"B",50,1,1,29,"H"],[7,"T",58,1,1,29,"H"]],"walls":[{"cell":28,"hp":7},{"cell":27,"hp":9},{"cell":29,"hp":0}],"pops":[{"cell":29,"d":2,"g":false,"from":16,"id":1}],"fired":[],"calls":[],"kills":0},{"t":6,"queued":0,"units":[[1,"T",54,1,1,29,"H"],[2,"T",58,1,1,29,"H"],[3,"T",58,1,1,29,"H"],[4,"B",50,1,1,29,"H"],[5,"T",58,1,1,29,"H"],[6,"B",50,1,1,29,"H"],[7,"T",58,1,1,29,"H"]],"walls":[{"cell":28,"hp":0},{"cell":27,"hp":9},{"cell":29,"hp":0}],"pops":[{"cell":29,"d":2,"g":false,"from":16,"id":1}],"fired":[],"calls":[],"kills":0},{"t":7,"queued":0,"units":[[1,"T",52,1,1,29,"H"],[2,"T",58,1,1,29,"H"],[3,"T",58,1,1,29,"H"],[4,"B",50,1,1,29,"H"],[5,"T",58,1,1,29,"H"],[6,"B",50,1,1,29,"H"],[7,"T",58,1,1,29,"H"]],"walls":[{"cell":28,"hp":0},{"cell":27,"hp":9},{"cell":29,"hp":0}],"pops":[{"cell":29,"d":2,"g":false,"from":16,"id":1}],"fired":[],"calls":[],"kills":0},{"t":8,"queued":0,"units":[[1,"T",50,2,1,28,"H"],[2,"T",58,2,1,28,"H"],[3,"T",58,2,1,28,"H"],[4,"B",50,2,1,28,"H"],[5,"T",58,2,1,28,"H"],[6,"B",50,2,1,28,"H"],[7,"T",58,2,1,28,"H"]],"walls":[{"cell":28,"hp":0},{"cell":27,"hp":7},{"cell":29,"hp":0}],"pops":[{"cell":29,"d":2,"g":false,"from":16,"id":1}],"fired":[],"calls":[],"kills":0}]}}},
+  {"move":"round","forecast":"round — START ROUND 2/3: Front 8 → 8; core safe; 15/15 killed; outlook if the rounds to come go like this one: the front ends at 8 of 24, procs SUPPORT + REACH×15 DUG IN×25 FOCUS FIRE×12 PIN + SNIPE×21 SHORT RANGE×1 SHRED + ANY×1 KNOCKBACK×2","digest":{"screen":"raid","round":3,"front":8,"core":8,"credits":14,"phase":"plan","doctrine":"STANDARD","ops":[[1,"HACKER",2,10,2,"B2"],[2,"GUNNER",3,24,13,"support:A2:N"]],"weapons":[[1,"LANCE",2,"",1],[2,"RAIL",1,"",2]],"devices":[[1,"DECOY",49,12],[2,"BEACON",48,5],[6,"SENTRY",45,5],[7,"BEACON",5,5],[8,"TAR",26,5]],"dev_inventory":[],"walls":[],"contested":{},"chains_ready":["PIN + SNIPE","SHRED + ANY","SUPPORT + REACH"],"slots":[["B2",25,"NODE",true,3]],"site_raid":{"kind":"site","target":"B2","why":"launches","n":1,"core":"W","lanes":[["E","B3",false]],"rounds":3,"core_max":8,"income":5,"waves":[7,8,9]},"last_round":{"round":2,"from":8,"to":8,"core_from":8,"core_to":8,"kills":[{"id":1,"k":"T","cell":28,"path":0,"tick":1,"how":"Turret@E2","by":"Turret@E2"},{"id":3,"k":"T","cell":28,"path":0,"tick":3,"how":"Rook + Rail Rifle (KNOCKBACK) carry","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":2,"k":"T","cell":28,"path":0,"tick":3,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":4,"k":"B","cell":28,"path":0,"tick":3,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":5,"k":"T","cell":28,"path":0,"tick":4,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":6,"k":"B","cell":28,"path":0,"tick":4,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":11,"k":"D","cell":27,"path":0,"tick":5,"how":"Rook + Rail Rifle (KNOCKBACK) carry","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":10,"k":"B","cell":26,"path":0,"tick":5,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":13,"k":"T","cell":27,"path":0,"tick":5,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":15,"k":"T","cell":27,"path":0,"tick":6,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":8,"k":"T","cell":28,"path":0,"tick":6,"how":"Rook + Rail Rifle (KNOCKBACK) carry","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":7,"k":"T","cell":28,"path":0,"tick":6,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":9,"k":"T","cell":28,"path":0,"tick":7,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":12,"k":"T","cell":28,"path":0,"tick":7,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"},{"id":14,"k":"T","cell":28,"path":0,"tick":8,"how":"Rook + Rail Rifle (KNOCKBACK)","by":"Rook + Rail Rifle (KNOCKBACK)"}],"breaches":[],"contested":[],"chains":{"PIN + SNIPE":{"n":21,"units":[2,3,4,5,6,7,10,11,13,14,15,8,9,12],"kills":14},"SHRED + ANY":{"n":1,"units":[10],"kills":1},"SUPPORT + REACH":{"n":15,"units":[1,2,4,5,6,10,13,15,7,9,12,14],"kills":12}},"frames":[{"t":1,"queued":11,"units":[[2,"T",56,2,1,28,""],[3,"T",58,2,1,28,""],[4,"B",50,2,1,28,""]],"walls":[{"cell":27,"hp":7}],"pops":[{"cell":28,"d":23,"g":true,"from":13,"id":1},{"cell":28,"d":25,"g":true,"from":13,"id":1},{"cell":28,"d":2,"g":false,"from":15,"id":1},{"cell":28,"d":2,"g":false,"from":16,"id":2}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"DUG IN","cell":13},{"id":"FOCUS FIRE","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"SUPPORT + REACH","cell":28,"n":1}],"kills":1},{"t":2,"queued":7,"units":[[2,"T",2,2,1,28,"H"],[3,"T",58,2,1,28,"H"],[4,"B",50,2,1,28,"H"],[5,"T",58,2,1,28,"H"],[6,"B",50,2,1,28,"H"],[7,"T",58,2,1,28,"H"],[8,"T",58,2,1,28,"H"]],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":28,"d":25,"g":true,"from":13,"id":2},{"cell":28,"d":25,"g":true,"from":13,"id":2},{"cell":28,"d":2,"g":false,"from":15,"id":2},{"cell":28,"d":2,"g":false,"from":16,"id":2}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"SUPPORT + REACH","cell":28,"n":1}],"kills":0},{"t":3,"queued":3,"units":[[5,"T",48,2,1,28,"HS"],[6,"B",50,2,1,28,"HS"],[7,"T",58,2,1,28,"HS"],[8,"T",58,2,1,28,"H"],[9,"T",58,2,1,28,""],[10,"B",50,2,1,28,""],[11,"D",36,2,1,28,""],[12,"T",58,2,1,28,""]],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":28,"d":52,"g":true,"from":13,"id":2},{"cell":28,"d":62,"g":true,"from":13,"id":3},{"cell":28,"d":55,"g":true,"from":13,"id":4},{"cell":28,"d":6,"g":true,"from":13,"id":5},{"cell":28,"d":2,"g":false,"from":15,"id":5},{"cell":28,"d":2,"g":false,"from":16,"id":5}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"PIN + SNIPE","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1}],"kills":3},{"t":4,"queued":0,"units":[[7,"T",14,2,1,28,"HS"],[8,"T",58,2,1,28,"HS"],[9,"T",58,2,1,28,"HS"],[10,"B",50,4,1,26,"HS"],[11,"D",36,3,1,27,""],[12,"T",58,3,1,27,""],[13,"T",58,3,1,27,""],[14,"T",58,3,1,27,""],[15,"T",58,3,1,27,""]],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":28,"d":63,"g":true,"from":13,"id":5},{"cell":28,"d":19,"g":true,"from":13,"id":6},{"cell":28,"d":63,"g":true,"from":13,"id":6},{"cell":28,"d":40,"g":true,"from":13,"id":7},{"cell":28,"d":2,"g":false,"from":15,"id":7},{"cell":28,"d":2,"g":false,"from":16,"id":7}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"PIN + SNIPE","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1}],"kills":2},{"t":5,"queued":0,"units":[[7,"T",14,2,1,28,"HS"],[8,"T",58,2,1,28,"HS"],[9,"T",58,2,1,28,"HS"],[12,"T",58,2,1,28,"HS"],[14,"T",57,2,1,28,"HS"],[15,"T",52,3,1,27,"HS"]],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":26,"d":9,"g":true,"from":2,"id":10},{"cell":26,"d":100,"g":true,"from":13,"id":10},{"cell":27,"d":74,"g":true,"from":13,"id":11},{"cell":27,"d":59,"g":true,"from":13,"id":13},{"cell":27,"d":1,"g":true,"from":13,"id":14},{"cell":27,"d":2,"g":false,"from":14,"id":15},{"cell":27,"d":2,"g":false,"from":15,"id":15},{"cell":27,"d":2,"g":false,"from":16,"id":15}],"fired":[{"id":"DUG IN","cell":2},{"id":"SHORT RANGE","cell":2},{"id":"SUPPORT + REACH","cell":13},{"id":"PIN + SNIPE","cell":13},{"id":"SHRED + ANY","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13},{"id":"KNOCKBACK","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":26,"n":1},{"nm":"PIN + SNIPE","cell":26,"n":1},{"nm":"SHRED + ANY","cell":26,"n":1},{"nm":"PIN + SNIPE","cell":27,"n":1},{"nm":"SUPPORT + REACH","cell":27,"n":1},{"nm":"PIN + SNIPE","cell":27,"n":1},{"nm":"PIN + SNIPE","cell":27,"n":1}],"kills":3},{"t":6,"queued":0,"units":[[9,"T",54,2,1,28,"HS"],[12,"T",58,2,1,28,"HS"],[14,"T",57,2,1,28,"HS"]],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":27,"d":60,"g":true,"from":13,"id":15},{"cell":28,"d":10,"g":true,"from":13,"id":7},{"cell":28,"d":66,"g":true,"from":13,"id":7},{"cell":28,"d":78,"g":true,"from":13,"id":8},{"cell":28,"d":2,"g":false,"from":15,"id":9},{"cell":28,"d":2,"g":false,"from":16,"id":9}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"PIN + SNIPE","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":27,"n":1},{"nm":"PIN + SNIPE","cell":27,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1}],"kills":3},{"t":7,"queued":0,"units":[[14,"T",24,2,1,28,"HS"]],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":28,"d":66,"g":true,"from":13,"id":9},{"cell":28,"d":15,"g":true,"from":13,"id":12},{"cell":28,"d":66,"g":true,"from":13,"id":12},{"cell":28,"d":29,"g":true,"from":13,"id":14},{"cell":28,"d":2,"g":false,"from":15,"id":14},{"cell":28,"d":2,"g":false,"from":16,"id":14}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"PIN + SNIPE","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1}],"kills":2},{"t":8,"queued":0,"units":[],"walls":[{"cell":27,"hp":0}],"pops":[{"cell":28,"d":66,"g":true,"from":13,"id":14}],"fired":[{"id":"SUPPORT + REACH","cell":13},{"id":"PIN + SNIPE","cell":13},{"id":"FOCUS FIRE","cell":13},{"id":"DUG IN","cell":13}],"calls":[{"nm":"SUPPORT + REACH","cell":28,"n":1},{"nm":"PIN + SNIPE","cell":28,"n":1}],"kills":1}]}}}
+ ]
+}

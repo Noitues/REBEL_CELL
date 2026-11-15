@@ -116,10 +116,12 @@ P("- Talents: " + talents.talents.length + " rows, " + talents.talents.filter(t 
 P("- Traits: " + traits.traits.length + " rows, " + traits.traits.filter(t => t.ops).length + " with ops, " + heldR.length + " held.");
 {
   const S = J("campaign.json").stations;
-  const nL = Object.keys(S.levers).length, nR = Object.keys(S.raid_levers).length, nP = S.pin_rules.length, nM = S.moves.length, nF = Object.keys(S.flow_code).length;
-  P("- **Stationed cells (v37 trial, not approved): `" + S.held + "`.** Held rows: " + (nL + nR + nP + nM + nF) + " = " + nL + " campaign levers + " + nR + " raid levers + " + nP
-    + " pin rules + " + nM + " move forms + " + nF + " hand-written campaign functions. No operations are designed for them: the levers are data (levers.json, config `campaign` / `raid`), the behavior stays hand-written campaign code (`code_only.json` `campaign.*`, referenced by `campaign.json` `stations`).");
-  P("  The export and the importer accept this marker for the stationing levers and fields only (`stations.held`); any other row with no ops still fails. If the designer drops the trial: lever `stationing` 0 restores the v36 rules.");
+  if (S.held) throw new Error("campaign.json stations carries a held marker again: " + S.held);
+  const SR = S.site_raids;
+  const nL = Object.keys(S.levers).length + Object.keys(SR.levers).length, nR = Object.keys(S.raid_levers).length + Object.keys(SR.raid_levers).length;
+  const nP = S.pin_rules.length, nM = S.moves.length, nF = Object.keys(S.flow_code).length + Object.keys(SR.flow_code).length;
+  P("- Stationed cells (v37) and site raids (v38): **0 held** (designer 2026-11-15: in the port scope, PORT_SPEC section 14). " + (nL + nR + nP + nM + nF) + " rows = " + nL + " campaign levers + " + nR + " raid levers + " + nP
+    + " pin rules + " + nM + " move forms + " + nF + " hand-written campaign functions. They are campaign / raid flow, not content: the levers are data (levers.json, config `campaign` / `raid`), the behavior is hand-written campaign code (`code_only.json` `campaign.*`, referenced by `campaign.json` `stations` and `stations.site_raids`), like the rest of `campaign.json` `flow_code`. No operation is needed: no content row (card, status, unit, device...) changed in v38.");
 }
 const fns = Object.keys(codeOnly.functions);
 const byTable = {};

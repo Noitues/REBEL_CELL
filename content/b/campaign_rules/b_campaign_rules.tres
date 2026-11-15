@@ -50,7 +50,6 @@ flow_refs = {
 "newCampaign": "$fn:campaign.newCampaign",
 "nextThr": "$fn:campaign.nextThr"
 }
-station_held = "stationing (trial, not approved)"
 station_pin_rules = [{
 "id": 0,
 "last_runner_pinned": true,
@@ -135,11 +134,34 @@ station_flow_refs = {
 "stationMoves": "$fn:campaign.stationMoves",
 "stationWhy": "$fn:campaign.stationWhy",
 "stn": "$fn:campaign.stn",
+"stnActive": "$fn:campaign.stnActive",
 "stnAfterRaid": "$fn:campaign.stnAfterRaid",
 "stnAnchor": "$fn:campaign.stnAnchor",
 "stnAutoPlace": "$fn:campaign.stnAutoPlace",
+"stnOn": "$fn:campaign.stnOn",
 "traceRoad": "$fn:campaign.traceRoad",
 "traceSite": "$fn:campaign.traceSite"
+}
+site_raid_rules = PackedStringArray("The Heat 25 / 50 / 75 raids (not raid scenarios unless the spec has site) take routeFor -> siteRaidRoute; the PURGE (heatPurge) stays a road raid.", "Target (siteRaidTarget): the claimed site with the most netruns launched from it since the last raid (traceSite; ties: smaller id), else the latest claimed site (largest claimedAt; ties: smaller id), else our HQ.", "Layout (siteRaidRoute): a cross of lanes siteRaidRadius cells long (at least 3) meeting on the target cell, padded by siteRaidPad; the core cell sits one step behind the target on the side of the first neighbor that is ours (order W, N, S, E; none: W); one lane per other side whose neighbor is not ours; no such side: one lane from the nearest site not claimed (ties: smaller id). Target HQ: siteRaidHqLanes lanes (E, N, S).", "Size (makeRaid): ROUNDS = siteRaidRounds, CORE = siteRaidCore, INCOME = round(INCOME x siteRaidIncomePct / 100) (smallLv); smallTrim keeps round(n x siteRaidWavePct<tier> / 100) units of each wave (at least 1, evenly spaced: unit floor(i x n / k)); smallHp scales unit health by siteRaidHp<tier> percent (at least 1). tier = the Heat tier 25 / 50 / 75 (srTier).", "Roster (siteRosterOf): the target operative (kind site), with siteRaidSupport every operative at a claimed site next to the target (kind support, side = the direction of their site: W / E by column, else N / S by row; placed within stnSupSpread cells of the target); everyone else sits out (kind out); the operative away on a netrun (awayCs) is away. Target HQ: the operatives at HQ (kind hq). An empty roster is allowed (the slots defend alone).", "Result (aftermath): lost (outcome lost, or the target contested) = the site is taken back, its operative falls back to HQ, no HQ damage, Heat as an overrun; held = Heat vents as held. Evacuate ends the raid at once as lost without a fight (smallEvacEnd).", "PURGE with purgeRecall (recallRosterOf): every living operative is recalled to HQ (kind recall) and fights on the full road, placed freely; the road is the usual random road (no trace); HQ damage as in v36.")
+site_raid_state_fields = {
+"C.claimSeq": "claims so far",
+"C.rctx.route.sr": "the site raid of the current raid: {small, kind site|hq, target, why launches|latest|hq, n, core, lanes [{side, from, far}], neighbors}",
+"roster where[op]": "site | support {site, from, side} | hq | recall | out {at} | away",
+"site.claimedAt": "claim order of a site (C.claimSeq + 1 at each claim): the latest claimed site is the fallback target"
+}
+site_raid_flow_refs = {
+"isPurgeThr": "$fn:campaign.isPurgeThr",
+"recallRosterOf": "$fn:campaign.recallRosterOf",
+"siteNbr": "$fn:campaign.siteNbr",
+"siteRaidOn": "$fn:campaign.siteRaidOn",
+"siteRaidRoute": "$fn:campaign.siteRaidRoute",
+"siteRaidTarget": "$fn:campaign.siteRaidTarget",
+"siteRosterOf": "$fn:campaign.siteRosterOf",
+"smallEvacEnd": "$fn:campaign.smallEvacEnd",
+"smallHp": "$fn:campaign.smallHp",
+"smallLv": "$fn:campaign.smallLv",
+"smallTrim": "$fn:campaign.smallTrim",
+"srTier": "$fn:campaign.srTier"
 }
 id = &"b_campaign_rules"
 proto_id = "campaign_rules"

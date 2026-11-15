@@ -39,9 +39,9 @@ func test_every_campaign_street_replays() -> void:
 			if String(r["diff"]) == "":
 				ok_n += 1
 				good += 1
-			elif first == "":
-				first = "%s street at move %d: %s" % [p.get_file(), int(sx["at"]), r["diff"]]
-		report.append("%s: %d / %d streets%s" % [p.get_file(), ok_n, (fx["streets"] as Array).size(), "" if first == "" else "; first: " + first])
+			else:
+				first += ("" if first == "" else " | ") + "street at move %d: %s" % [int(sx["at"]), r["diff"]]
+		report.append("%s: %d / %d streets%s" % [p.get_file(), ok_n, (fx["streets"] as Array).size(), "" if first == "" else "; differs: " + first])
 	gut.p("\n".join(report))
 	assert_eq(good, total, "\n".join(report))
 	assert_gt(moves, 9000, "street moves replayed")

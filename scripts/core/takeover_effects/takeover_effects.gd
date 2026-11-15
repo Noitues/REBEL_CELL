@@ -157,8 +157,10 @@ static func select(op: Dictionary, x: TakeoverOpContext) -> Array:
 		"ours_weakest_any":
 			var w: int = -1
 			var skip: bool = bool(op.get("skip_sealed", false))
+			# page LEAK: a segment at the floor (hp_over) is passed over, the next weakest one loses the integrity
+			var over: int = int(TakeoverAmt.value(op["hp_over"], x, C)) if op.has("hp_over") else 0
 			for i in TakeoverRules.ours(s):
-				if s.segs[i].hp > 0 and not (skip and TakeoverHit.is_ps(s, i)) and (w < 0 or s.segs[i].hp < s.segs[w].hp):
+				if s.segs[i].hp > over and not (skip and TakeoverHit.is_ps(s, i)) and (w < 0 or s.segs[i].hp < s.segs[w].hp):
 					w = i
 			if w >= 0:
 				out = [w]

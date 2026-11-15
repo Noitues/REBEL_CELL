@@ -44,7 +44,7 @@ selectors = {
 "ours_touching_corp": "your segments with a corp neighbor",
 "ours_type": "your segments of the types in param types",
 "ours_weakest": "your segment with the least integrity (first lowest index)",
-"ours_weakest_any": "your weakest segment (integrity asc, then index), SEALED skipped when param skip_sealed",
+"ours_weakest_any": "your weakest segment (integrity asc, then index), SEALED skipped when param skip_sealed, only those above param hp_over when given",
 "ours_weakest_unguarded": "your unguarded segments by integrity asc, then index; param n",
 "own_bound_free": "boundaries between two of your segments without a PWALL",
 "runner": "the runner (runner statuses)",
@@ -779,6 +779,7 @@ op_mods = {
 }
 sel_params = {
 "hp_max": "amt: only segments with this much integrity or less",
+"hp_over": "amt: only segments with more integrity than this (LEAK: a segment at the floor is passed over)",
 "n_sel": "amt: how many segments the selector picks, in its order (BARRICADE, DEEPSCAN, DOSSIER, PROFILE)",
 "order": "enum:index,round_robin: the order a multi-fire walks the list",
 "reach": "amt: distance for a within selector",

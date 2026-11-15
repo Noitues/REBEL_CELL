@@ -102,10 +102,16 @@ by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
 | advance (v37) | **advance** | (none) | `advance` | G | After a won netrun the winner moves into the site just taken, free. Proposed. |
 | trace / trace road (v37) | **trace** / **trace road** | (none) | `trace`, `trace_road` | G | `?` "trace" already names the Heat story word and the TRACED status; the raid road that passes the site with the most launches. Proposed; check the clash before it reaches text. |
 | evacuate (v37) | **evacuate** | (none) | `evacuate` | G | Before a raid an operative on its road gives the site up without a fight and fights at HQ. Proposed. |
+| site raid (v38) | **site raid** | (none) | `site_raid` | G | Added at SY2 (STATIONING_SPEC 9, designer 2026-11-15). The Heat 25 / 50 / 75 raid on one claimed site (the traced one) as a small fight on the streets around it. No clash. Proposed. |
+| supporter (v38) | **backup** (player text) | (none) | `support` (code, as the page) | G | An operative at a claimed site next to the target joins the site raid from their side. `?` "support" is the raid role SUPPORT and the chain SUPPORT + REACH (19 texts): player text **backup**. Proposed. |
+| PURGE recall (v38) | **recall** ("the crew is recalled to HQ") | (none) | `purge_recall` | G | The Heat 100 PURGE recalls every living operative to HQ for the full-crew fight. No clash ("recall" is in no export name or text). Proposed. |
+| claim order (v38) | (no player text) | (none) | `claimed_at` | -- | The latest claimed site is the fallback site-raid target; never shown as a number. |
 | XP / level | Rank | Rank (GDD 5.3) | `rank` | G | `?` check numbers differ. |
 | session log | session log | (none) | `session_log` | G | |
 | operative loss (permanent) | operative lost | operative death | `operative_lost` | G | Same rule as GDD 1.2. |
 | safety net (once per campaign) | safety net | (none) | `safety_net` | G | |
+
+**SY2 clash check (2026-11-15, v38 export, every name and text of the content files).** station / stationed, restation, advance, evacuate, remote, regroup, dormant, site raid, recall: no clash. **pin**: the raid chain PIN + SNIPE and the weapon tag `pin` (9 texts, raid screen: a pinned unit stops moving): `?` keep "pinned" on the map only, or player text **holding** for the station pin. **reach**: 87 texts (raid reach in cells, talent / mod REACH, chain SUPPORT + REACH, device SHARED REACH): `?` player text **next door** / **in range of your station** for the station reach; code stem `reach` stays. **trace**: plan steps TRACE / TRACE AND STRIKE and the status TRACED (40 texts): `?` player text **trail** ("the corp follows the trail") for the trace road and the traced site. **support**: role SUPPORT (above). **tap** (dormant tap): DOUBLE TAP card name only, reads fine. All proposed, for the designer.
 
 ## C. Raid (PROVISIONAL, not approved by the designer)
 

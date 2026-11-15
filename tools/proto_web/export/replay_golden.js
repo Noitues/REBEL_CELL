@@ -23,8 +23,9 @@ function raidDigest(C,AMx){
   const R=C.rs;if(!R||C.screen!=="raid")return{screen:C.screen};
   let chainsReady=null;try{chainsReady=AMx.chainsReady(R).ready}catch(e){}
   const d={screen:C.screen,round:R.round,front:R.front,core:R.core,credits:R.credits,phase:R.phase,doctrine:R.doctrine,
-    ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot,o.stn?(o.stn.kind==="site"?o.stn.site:"HQ"):null]),weapons:R.wpns.map(w=>[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
+    ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot,o.stn?(o.stn.kind==="site"?o.stn.site:o.stn.kind==="support"?"support:"+o.stn.from+":"+o.stn.side:"HQ"):null]),weapons:R.wpns.map(w=>[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
     chains_ready:chainsReady,slots:(R.slots||[]).map(x=>[x.id,x.cell,x.kind,!!x.match,x.units])};
+  const sr=C.rctx&&C.rctx.route&&C.rctx.route.sr;if(sr)d.site_raid={kind:sr.kind,target:sr.target,why:sr.why,n:sr.n,core:sr.core,lanes:sr.lanes.map(l=>[l.side,l.from,!!l.far]),rounds:R.lv.ROUNDS,core_max:R.lv.CORE,income:R.lv.INCOME,waves:R.waves.map(w=>w.length)};
   const v=C.rev;if(v&&v.round===R.round-1||v&&R.phase==="result"||v&&v.round===R.round)d.last_round={round:v.round,from:v.from,to:v.to,core_from:v.coreFrom,core_to:v.coreTo,kills:v.kills,breaches:v.breaches,contested:v.contested,chains:sortedObj(v.chains),
     frames:v.frames.map(f=>({t:f.t,queued:f.queued,units:f.units.map(u=>[u.id,u.k,u.hp,u.pos,u.lane,u.cell,u.st]),walls:f.walls,pops:f.pops,fired:f.fired,calls:f.calls,kills:f.kills}))};
   return d}

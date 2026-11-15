@@ -28,6 +28,9 @@ extends BContentData
 ## rollPowers, the unique list and rollImps walk; the content files themselves are sorted by id).
 @export var card_order: PackedStringArray = PackedStringArray()
 @export var implant_order: PackedStringArray = PackedStringArray()
+## statuses.json `debuffs` (page DEBUFFS): the runner debuffs in the order a clear of n of them walks (AUTO-DOC,
+## FIELD REPAIR clear the first present).
+@export var debuff_order: PackedStringArray = PackedStringArray()
 ## builds.json extras.
 @export var build_v18b_neutral: PackedStringArray = PackedStringArray()
 @export var build_v18b_imps: PackedStringArray = PackedStringArray()
@@ -73,6 +76,8 @@ func validate() -> PackedStringArray:
 		errors.append("Takeover rules: reference deck cells or bands incomplete.")
 	if card_order.is_empty() or implant_order.is_empty():
 		errors.append("Takeover rules: card or implant key order missing.")
+	if debuff_order.is_empty():
+		errors.append("Takeover rules: runner debuff order missing.")
 	var vocab: BOpVocabularyData = BOpData.shipped_vocabulary()
 	if vocab != null:
 		for vid in boss_variants.keys():

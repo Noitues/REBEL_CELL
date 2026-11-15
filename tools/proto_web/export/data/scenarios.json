@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2439,
+ "count": 2448,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -92764,6 +92764,436 @@
     "layout": "cross4",
     "raidCredits": 16,
     "seed": 882
+   }
+  },
+  {
+   "id": "siteraid-25-0",
+   "name": "Site raid at Heat 25: a dormant site (nobody stationed; the emplacement alone, the one operative waits at HQ)",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). a dormant site (nobody stationed; the emplacement alone, the one operative waits at HQ). Reference SHRED crew at OK strength, Heat 25, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 25,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 925,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 0,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-25-1",
+   "name": "Site raid at Heat 25: 1 defender",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). 1 defender. Reference SHRED crew at OK strength, Heat 25, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 25,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 926,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-25-2",
+   "name": "Site raid at Heat 25: 1 defender + 1 supporter (from A2, on its north side)",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). 1 defender + 1 supporter (from A2, on its north side). Reference SHRED crew at OK strength, Heat 25, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 2,
+      "talents": [
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 25,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 927,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 1,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-50-0",
+   "name": "Site raid at Heat 50: a dormant site (nobody stationed; the emplacement alone, the one operative waits at HQ)",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). a dormant site (nobody stationed; the emplacement alone, the one operative waits at HQ). Reference SHRED crew at OK strength, Heat 50, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 2
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 950,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 0,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-50-1",
+   "name": "Site raid at Heat 50: 1 defender",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). 1 defender. Reference SHRED crew at OK strength, Heat 50, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 2
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 951,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-50-2",
+   "name": "Site raid at Heat 50: 1 defender + 1 supporter (from A2, on its north side)",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). 1 defender + 1 supporter (from A2, on its north side). Reference SHRED crew at OK strength, Heat 50, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 2
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 2,
+      "talents": [
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 952,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 1,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-75-0",
+   "name": "Site raid at Heat 75: a dormant site (nobody stationed; the emplacement alone, the one operative waits at HQ)",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). a dormant site (nobody stationed; the emplacement alone, the one operative waits at HQ). Reference SHRED crew at OK strength, Heat 75, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 3
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 75,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 975,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 0,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-75-1",
+   "name": "Site raid at Heat 75: 1 defender",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). 1 defender. Reference SHRED crew at OK strength, Heat 75, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 3
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 75,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 976,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "siteraid-75-2",
+   "name": "Site raid at Heat 75: 1 defender + 1 supporter (from A2, on its north side)",
+   "kind": "raid",
+   "group": "siteraid",
+   "desc": "A SITE RAID (v38): the corp hits B2, the site with the most netruns launched from it, as a small fight on the streets around it (3 rounds). 1 defender + 1 supporter (from A2, on its north side). Reference SHRED crew at OK strength, Heat 75, STANDARD doctrine. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 3
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 3,
+      "talents": [
+       "SHOT",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 2
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 75,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 977,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 1,
+     "target": "B2"
+    }
    }
   },
   {

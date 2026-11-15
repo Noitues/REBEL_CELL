@@ -2,9 +2,9 @@
 
 Each file is one recorded run: a scenario (`scenario` id or an inline `spec`), the ordered move ids, and a digest of the game state.
 The port's tests replay `moves` through the port's rules and compare digests (or the subset it implements). `index.json` lists the
-files and the coverage. Build: `v37-2` (see `../export_info.json`; the stationed cells of v37 are ON in every run: lever `stationing` 1, crew 4).
+files and the coverage. Build: `v39-2` (see `../export_info.json`; stationed cells, site raids and no raid inside a street are ON in every run: levers `stationing`, `siteRaid`, `raidWaitStreet` 1, crew 4).
 
-Files: `fights/NN_<id>.json` (63: 49 chosen by coverage, 12 hand-scripted `scripted_*`, the designer's 2 logged fights), `raids/NN_<id>.json` (32),
+Files: `fights/NN_<id>.json` (63: 49 chosen by coverage, 12 hand-scripted `scripted_*`, the designer's 2 logged fights), `raids/NN_<id>.json` (35: 32 road / library raids + the 3 site raids `siteraid-25-1`, `siteraid-50-2`, `siteraid-75-0` the prototype session chose for v38),
 `campaigns/NN_seedS_<won|lost>.json` (3). Header fields: `kind`, `id`, `scenario`, `spec`, `driver` (how the moves were generated: `seed_string` +
 policy, `scripted: true` + the script, or `recorded`), `rng` (`streams` = the streams the run draws from, `seeds` = the seed and initial state of each: see
 `../rng.json`), `moves`, `steps` (one line per move: `{move, forecast, digest}`). `forecast` = the page's own line for END TURN (`end — ...`) or START ROUND
@@ -38,11 +38,11 @@ recruit, relic).
 
 ## Campaign digest (every screen that is not a fight or a raid)
 `screen, heat, hq [hp, max], credits, step, result, end_kind, safety_net, imps, hacks, kit, ops_unlocked, lost_ops, crew [cs, cls, lv, xp, traits, tal, deck {n, h = FNV-1a of the
-card tags}], sites ("id:state:takenCount,..."), fights_n, raids_n, moves, stations` (v37: `{at (operative id -> station), last (the pinned last runner), paid, launches, regroup, adv (pending advance), n (counters)}`; null when the page has no stations). In the raid digest every `ops` entry ends with the operative's station site (`HQ`, a site id or null). Decks are compared by size and hash, not card by card.
+card tags}], sites ("id:state:takenCount,..."), fights_n, raids_n, moves, stations` (v37: `{at (operative id -> station), last (the pinned last runner), paid, launches, regroup, adv (pending advance), n (counters)}`; null when the page has no stations). In the raid digest every `ops` entry ends with the operative's station site (`HQ`, a site id, `support:<from site>:<side>` for a v38 site-raid supporter, or null); a site raid adds `site_raid` {kind, target, why, n, core, lanes [side, from, far], rounds, core_max, income, waves (sizes)}. Decks are compared by size and hash, not card by card.
 
 ## Full-campaign goldens (`campaigns/`)
-Three whole campaigns played by the page's own bots (`CMA_BOT` for the campaign, `AMR_BOT` for the raid setup): seed 2 WON (4,552 moves), seed 3 LOST at the HQ (1,370 moves),
-seed 4 WON (3,800 moves). Re-recorded on v37 (stationed cells): the moves include `station:`, `advance:` and `evac:` ids. The bots only make moves; they never steer design. A file holds the move list and `checkpoints` (not a digest per move): one at the end of every node
+Three whole campaigns played by the page's own bots (`CMA_BOT` for the campaign, `AMR_BOT` for the raid setup): seed 2 WON (3,500 moves), seed 3 WON (4,444 moves),
+seed 4 WON (4,184 moves). Re-recorded on v39 (SY2: stationed cells, site raids, raids wait for the street end): the moves include `station:`, `advance:` and `evac:` ids. The bots only make moves; they never steer design. A file holds the move list and `checkpoints` (not a digest per move): one at the end of every node
 (`node_end`), every street (`street_end`), every raid (`raid_end`, the aftermath), after every `bot:raid_setup` (`raid_setup`) and the campaign end (`campaign_end`).
 Each checkpoint is `{at (index into moves), move, kind, screen, digest}`.
 
@@ -68,7 +68,7 @@ properties (health rule, ownership transitions given a position). `rng.json` `dr
 ## Known defects (PORT_SPEC section 13.1): `known_defect` steps
 An END TURN step whose forecast line promises a health that the real turn then undercuts (the thrown-out turn that the forecast read as 0) is flagged `"known_defect": "forecast_vs_result"` in its file and listed under the header key `known_defects` (and as `known_defects: n` in `index.json`). It is a recorded page defect, NOT a target: S4's forecast test must skip the page's forecast on such a step; the digests of every step still compare (they are the page's real result). The detector runs over all 929 END steps of the fight goldens (exact-forecast mode, health `A→B` against the digest): in this selection it flags 0 steps (the defect needs one owned segment at 6 integrity next to two corp neighbors, which no recorded run reaches; the designer's own PILEDRIVER run is not a golden). The port's own test starts from that state (PORT_SPEC 13.1a).
 
-## Coverage (63 fights, 32 raids, 3 campaigns; build v37-2; `index.json` has the machine-readable form)
+## Coverage (63 fights, 35 raids, 3 campaigns; build v39-2; `index.json` has the machine-readable form)
 Fights: the coverage universe is every tag the game can produce: cards played (`card:`), upgrade tiers (`up:`), uniques played (`uq:`), statuses APPLIED (`st:`, counted when the
 fight applies them, not only when they sit in a digest; WALL and PWALL count when `walls` / `player_walls` are non-empty), plan step names including SIGNATURE: CRUSH (`plan:`), boss
 variants (`bossvar:`: AUTOCLAVE A / B / C, DEMINER, CAISSON, BAFFLE), junk kinds (`junk:`), wheel archetypes (`arch:`), segment types, implants, outcomes. 349 tags in the universe,
@@ -78,4 +78,4 @@ SPOTLIGHT, CORDON, OPENWIDE, CASCADE, TRIPWIRE, ACIDRAIN, DISSOLVE, ABLATIVE, BA
 DEFRAG, SWEEP, FACTORYRESET, the unique U_DEAD), STUN, WALL, PWALL, and the plan step SIGNATURE: CRUSH (an elite piledriver: `spec.type: "elite"`; the combined step is tagged on the
 turns where the signature adds the crush, `turn % 3 == 0`). Plan steps only run at strength rows 5 and 6 (and the boss, and the piledriver / tsunami wheels): rows 1-4 have no plan.
 Raids: all 16 library layouts, all 8 doctrines, all 10 unit letters, all 11 device kinds, all 25 weapons held, the 7 chains, contested and retaken sites, the aftermath outcomes
-(`after:*`): 86 tags, all covered, 32 raids chosen from 119 candidates. Campaigns: 2 won, 1 lost.
+(`after:*`): 86 tags, all covered, 32 raids chosen from 119 candidates (the v37 candidate set; SY2 added the 3 site raids on top without re-running the raid selection: the 9 site-raid scenarios of v38 are not in the port's raid universe, the prototype session's v38 select chose these 3 for its own tags). Campaigns: 3 won (v39; v37 had seed 3 lost), so the campaign goldens no longer hold a lost campaign.

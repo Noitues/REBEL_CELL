@@ -103,9 +103,10 @@ const SINGLETONS: Array = [
 const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_params", "conditions", "count_params", "counts", "flags",
 	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "raid_fields", "rules", "sel_params", "selectors"]
 ## Top-level keys of each imported export file (anything else fails; `note` is prose, not imported).
-## campaign.json `stations` (v37 stationed cells): the keys the importer knows; anything else fails.
-const STATION_HELD: String = "stationing (trial, not approved)"
-const STATION_KEYS: Array[String] = ["note", "held", "adjacency", "state_fields", "log_records", "levers", "raid_levers", "pin_rules", "reach", "moves", "raid", "flow_code"]
+## campaign.json `stations` (v37 stationed cells, v38 site raids; in the port scope, designer 2026-11-15): the keys the importer
+## knows; anything else fails (a `held` marker included: nothing in the block is held any more).
+const STATION_KEYS: Array[String] = ["note", "adjacency", "state_fields", "log_records", "levers", "raid_levers", "pin_rules", "reach", "moves", "raid", "site_raids", "flow_code"]
+const SITE_RAID_KEYS: Array[String] = ["levers", "raid_levers", "rules", "state_fields", "flow_code"]
 const FILE_KEYS: Dictionary = {
 	"cards": ["note", "classes", "neutral", "pool", "key_order", "up2_riders", "cards"],
 	"implants": ["note", "iupb", "key_order", "implants"],
@@ -858,6 +859,7 @@ func _build_singletons() -> void:
 		"pool_cards": cards["pool"],
 		"card_order": cards["key_order"],
 		"implant_order": export["implants"]["key_order"],
+		"debuff_order": export["statuses"]["debuffs"],
 		"build_v18b_neutral": export["builds"]["v18b_neutral"],
 		"build_v18b_imps": export["builds"]["v18b_imps"],
 		"counter_wheel_keys": export["builds"]["counterK"],
@@ -946,8 +948,13 @@ func _build_singletons() -> void:
 	for k in STATION_KEYS:
 		if not stn.has(k):
 			_err("campaign.json stations: key '%s' is missing" % k)
-	if String(stn.get("held", "")) != STATION_HELD:
-		_err("campaign.json stations: held marker is '%s', expected '%s'" % [stn.get("held", ""), STATION_HELD])
+	var sr: Dictionary = stn.get("site_raids", {})
+	for k in sr.keys():
+		if not SITE_RAID_KEYS.has(k):
+			_err("campaign.json stations.site_raids: unknown key '%s'" % k)
+	for k in SITE_RAID_KEYS:
+		if not sr.has(k):
+			_err("campaign.json stations.site_raids: key '%s' is missing" % k)
 	if not errors.is_empty():
 		return
 	_single("campaign_rules", {
@@ -962,7 +969,6 @@ func _build_singletons() -> void:
 		"xp_thresholds": export["classes"]["levels"]["xp"],
 		"starter_weapon_bias": cp["starter_weapon_bias"],
 		"flow_refs": cp["flow_code"],
-		"station_held": stn["held"],
 		"station_pin_rules": stn["pin_rules"],
 		"station_moves": stn["moves"],
 		"station_reach_rule": stn["reach"]["rule"],
@@ -970,6 +976,9 @@ func _build_singletons() -> void:
 		"station_raid_refs": {"roster": stn["raid"]["roster"], "forecast": stn["raid"]["forecast"], "trace_road": stn["raid"]["trace_road"],
 			"anchor": stn["raid"]["anchor"], "auto_place": stn["raid"]["auto_place"], "after_raid": stn["raid"]["after_raid"]},
 		"station_flow_refs": stn["flow_code"],
+		"site_raid_rules": sr["rules"],
+		"site_raid_state_fields": sr["state_fields"],
+		"site_raid_flow_refs": sr["flow_code"],
 	})
 
 
@@ -982,6 +991,8 @@ func _cross_checks() -> void:
 		"campaign.heat": cp["heat"], "campaign.raid_schedule": cp["raid_schedule"], "campaign.recruit": cp["recruit"],
 		"campaign.prices": cp["prices"], "campaign.city.site_levers": city["site_levers"],
 		"campaign.stations.levers": cp["stations"]["levers"], "campaign.stations.raid_levers": cp["stations"]["raid_levers"],
+		"campaign.stations.site_raids.levers": cp["stations"]["site_raids"]["levers"],
+		"campaign.stations.site_raids.raid_levers": cp["stations"]["site_raids"]["raid_levers"],
 		"street_gen.levers": export["street_gen"]["levers"], "street_gen.card_rarity_weights": export["street_gen"]["card_rarity_weights"],
 		"street_gen.implant_rarity_weights": export["street_gen"]["implant_rarity_weights"],
 		"strength_table.selection_levers": export["strength_table"]["selection_levers"],

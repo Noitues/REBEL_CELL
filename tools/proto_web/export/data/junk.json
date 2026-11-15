@@ -109,6 +109,9 @@
         "op": "spend_hp",
         "sel": "ours_weakest_any",
         "skip_sealed": true,
+        "hp_over": {
+         "lv": "leakFloor"
+        },
         "keep": {
          "lv": "leakFloor"
         },

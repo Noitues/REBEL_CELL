@@ -15,7 +15,7 @@ const SEGMENT_TYPES: Array[String] = ["CACHE", "CORE", "FIREWALL", "ICE", "NODE"
 ## Declared types of the selector params (vocabulary sel_params carries only the prose).
 const SEL_PARAM_TYPES: Dictionary = {
 	"n_sel": "amt", "unmarked": "bool", "types": "list:type", "st": "st", "wall": "bool", "hp_max": "amt",
-	"reach": "amt", "snap": "any", "order": "enum:index,round_robin", "skip_sealed": "bool",
+	"reach": "amt", "snap": "any", "order": "enum:index,round_robin", "skip_sealed": "bool", "hp_over": "amt",
 }
 ## Amount keys that may sit beside a lever / cfg reference.
 const LEVER_AMT_KEYS: Array[String] = ["lv", "cfg", "add", "mul"]

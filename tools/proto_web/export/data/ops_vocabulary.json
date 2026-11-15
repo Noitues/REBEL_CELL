@@ -92,7 +92,7 @@
   "attacker": "the corp segment whose protocol made the hooked hit (ev.act.i)",
   "taken": "the segment the hook just took / lost",
   "corp_unhit_turn": "corp segments not damaged this turn (s.hitT), index order",
-  "ours_weakest_any": "your weakest segment (integrity asc, then index), SEALED skipped when param skip_sealed",
+  "ours_weakest_any": "your weakest segment (integrity asc, then index), SEALED skipped when param skip_sealed, only those above param hp_over when given",
   "ours_nb_of_corp": "corp segments next to one of yours, with the summed damage per target (counterattack)",
   "corp_fw_nb": "corp segments next to a live corp FIREWALL (the FIREWALL shield)",
   "corp_damped": "corp segments the BAFFLE variant damps (damped())",
@@ -956,7 +956,8 @@
   "reach": "amt: distance for a within selector",
   "snap": "bool or int: true = the list is snapshotted before the op; an int = compare with the snapshot taken at that op index",
   "order": "enum:index,round_robin: the order a multi-fire walks the list",
-  "skip_sealed": "bool: SEALED segments are skipped (LEAK)"
+  "skip_sealed": "bool: SEALED segments are skipped (LEAK)",
+  "hp_over": "amt: only segments with more integrity than this (LEAK: a segment at the floor is passed over)"
  },
  "cond_params": [
   "c",
