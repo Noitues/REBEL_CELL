@@ -34,6 +34,30 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: port synced to prototype v37 data; stationing held until the designer's ruling (lever `stationing`) (slice SY1)
+Prototype `game-v2` b0403ed2 (page `v37-1`, stationed cells: STATIONING_SPEC.md, designer 2026-11-14) merged into `port-b/sy1`; the page on the
+port branch is build `v37-2` (v37-1 + the export hooks `AM.__export` / `__XP` + one lever description edit: `pinRule` now reads "v37: pins ...", so its group
+is "v37"). The prototype session's own copy of the export (old exporter) was NOT taken: the port's `export_proto.js` stays and everything under
+`tools/proto_web/export/data` was re-exported (twice, byte-identical).
+- **Stationed cells are a TRIAL, not approved** (coordinator, designer rules after playing v37). Everything is behind lever `stationing` (default 1; 0 = the
+  v36 rules exactly). CREW 4 / `crewPlaces` 4 are the new defaults (a 3-operative scenario crew is short by one: +3 boss integrity, `bossShortHp`).
+- **Data that changed:** levers 762 -> 774 (campaign 192 -> 202: `stationing`, `stationCap`, `pinRule`, `restationHeat`, `restationCost`, `restationStep`,
+  `remoteHeat`, `raidToTrace`, `evacuate`, `reinforce`; raid 263 -> 265: `stnSpread`, `stnHqSpread`; `crewPlaces` and raid `CREW` 3 -> 4). `campaign.json` has a new
+  `stations` block (the pin table READ from the page's own `pinOf` / `moveFree`, the move grammar `station:` / `advance:` / `evac:`, state fields, the roster / trace road / evacuation
+  functions as `$fn:` references, `held`), the golden digests carry the station state (`stations` in the campaign digest, a station column per raid operative),
+  the 3 campaigns were re-recorded on v37 (seed 2 won, 3 lost, 4 won, as before), 14 boss goldens changed (+3 integrity), the fight selection was re-chosen
+  (coverage 349 / 349, 86 / 86, nothing uncovered) because the changed boss runs no longer reached RECYCLE.
+- **Importer / schema:** `BCampaignRulesData` takes `station_held`, `station_pin_rules`, `station_moves`, `station_reach_rule`, `station_raid_rule`, `station_raid_refs`,
+  `station_flow_refs` (a minimal `scripts/data` change under CLAUDE.md rule 8; `tools/schema_smoke_checks.gd` has the check); the importer fails on any unknown or missing `stations` key and
+  on a held marker that is not `stationing (trial, not approved)`; grouped station levers must equal `levers.json`.
+- **No ops for stationing** (coordinator): reach, pins, restation, advance, roster, trace road and evacuation are hand-written campaign code (`code_only.json` `campaign.*`).
+  `OPS_COVERAGE.md` counts them as 48 held rows (`stationing (trial, not approved)`: 12 levers, 4 pin rules, 3 move forms, 29 functions), content rows (cards, statuses, units ...) stay 0 held.
+- **Hooks proven harmless:** `hook_proof.js` plays every golden file through the plain v37 page (no hooks) and the hooked page: 0 differences.
+- **PORT_SPEC section 13 defects:** no golden step shows defect 1 (the exporter detects "forecast promises a health that the real END TURN undercuts"; 0 steps flagged over 929); the marker
+  `known_defect` is generated if one ever appears, and S4's forecast test must skip those steps. Defect 2 (silent shop-buy refusal) is not in any golden (the rules refuse, the page showed no message).
+- NAME_MAP has proposed rows for station, reach / remote run, pin / regroup, restation, advance, trace road, evacuate (not approved; none reaches player text before the ruling).
+- Page defect found on the way: in v36-2 / v37-1 every fight / boss / street scenario failed to build (the reach rule refused the scenario runner); the prototype fixed it in b0403ed2 (`scnBuild`), the port page took that fix.
+
 ### 2026-11-15 — Campaign B port: netrunning words in player text (designer delegated: "Do whatever netrunning words you think work and avoid conflicts")
 Coordinator's pick from art-pass's A-118 word map, checked by grep against every content name, status and text in the
 export. Code identifiers keep the NAME_MAP stems (`card`, `hand`, `energy`, `draw_pile`, `plan`, ...): these are player
@@ -8368,6 +8392,8 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **Campaign B port (2026-11-15): stationed cells.** Keep (port its rules: stations, reach, pins, raid roster from stations, trace road, evacuate, crew 4) or drop (lever `stationing` 0)? Held until the designer has played v37.
+- **Campaign B port (2026-11-15): thrown-out opening turn (PORT_SPEC 13.1b).** May a fight open with a start segment that the first END TURN breaks before any answer can be drawn?
 - **Campaign B port (2026-11-15): stale raid texts (S1x).** The page's raid texts disagree with its own levers / rows: SCOPE talent says +2 damage at 4 or more nodes but longShotDmg = 3, longShotMin = 3; MARKS says reach 4 but the row reach is 2; COIL says reach 3 but the row reach is 2 (WPN.COIL tx L1823); TINKER says within 2 cells but tinkReach = 1 (TRAITS.TINKER L1935; OVERSEER says 1). The ops carry the levers / rows; each is a known WARN in ops_merge (text_known_stale). Fix the page texts or the levers?
 - **Campaign B port (2026-11-15): fight screen direction.** Pick one of art-pass's five Takeover layouts (A Icebreaker Rig,
   B Shell, C Token Ring, D Versus, E Platter Deck; art recommends A), and say whether the netrunning word map (program,

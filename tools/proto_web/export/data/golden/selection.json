@@ -2,18 +2,18 @@
  "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change.",
  "fights": [
   {
-   "id": "boss-blast-e-designer-deck",
-   "tag": "g:boss-blast-e-designer-deck",
+   "id": "boss-blast-d-designer-deck",
+   "tag": "g:boss-blast-d-designer-deck",
    "cap": 70
   },
   {
-   "id": "ref-energy-ok-bosspurge-a",
-   "tag": "g:ref-energy-ok-bosspurge-a",
+   "id": "ref-chain-ok-bosspurge-a",
+   "tag": "g:ref-chain-ok-bosspurge-a",
    "cap": 70
   },
   {
-   "id": "ref-chain-ok-bosspurge-b",
-   "tag": "g:ref-chain-ok-bosspurge-b",
+   "id": "ref-energy-ok-bosspurge-b",
+   "tag": "g:ref-energy-ok-bosspurge-b",
    "cap": 70
   },
   {
@@ -24,6 +24,11 @@
   {
    "id": "ref-pointer-strong-boss",
    "tag": "g:ref-pointer-strong-boss",
+   "cap": 70
+  },
+  {
+   "id": "ref-energy-ok-bossblast-e",
+   "tag": "g:ref-energy-ok-bossblast-e",
    "cap": 70
   },
   {
@@ -44,8 +49,13 @@
    "cap": 70
   },
   {
-   "id": "ref-draw-ok-bossblast-d",
-   "tag": "g:ref-draw-ok-bossblast-d",
+   "id": "ref-draw-ok-bosspurge-c",
+   "tag": "g:ref-draw-ok-bosspurge-c",
+   "cap": 70
+  },
+  {
+   "id": "ref-splash-ok-boss",
+   "tag": "g:ref-splash-ok-boss",
    "cap": 70
   },
   {
@@ -59,18 +69,8 @@
    "cap": 70
   },
   {
-   "id": "ref-splash-ok-boss",
-   "tag": "g:ref-splash-ok-boss",
-   "cap": 70
-  },
-  {
    "id": "ref-mark-ok-t3b",
    "tag": "g:ref-mark-ok-t3b",
-   "cap": 70
-  },
-  {
-   "id": "ref-energy-ok-bossblast-d",
-   "tag": "g:ref-energy-ok-bossblast-d",
    "cap": 70
   },
   {
@@ -94,8 +94,8 @@
    "cap": 70
   },
   {
-   "id": "ref-energy-ok-bossblast-e",
-   "tag": "g:ref-energy-ok-bossblast-e",
+   "id": "ref-chain-ok-bossblast-d",
+   "tag": "g:ref-chain-ok-bossblast-d",
    "cap": 70
   },
   {
@@ -148,11 +148,6 @@
   {
    "id": "ref-energy-strong-boss",
    "tag": "g:ref-energy-strong-boss",
-   "cap": 70
-  },
-  {
-   "id": "ref-energy-ok-bosspurge-b",
-   "tag": "g:ref-energy-ok-bosspurge-b",
    "cap": 70
   },
   {
@@ -219,13 +214,18 @@
    "cap": 70
   },
   {
+   "id": "boss-purge-a-designer-deck",
+   "tag": "g:boss-purge-a-designer-deck",
+   "cap": 70
+  },
+  {
    "id": "ref-delay-ok-t3b",
    "tag": "g:ref-delay-ok-t3b",
    "cap": 70
   },
   {
-   "id": "ref-draw-ok-bosspurge-b",
-   "tag": "g:ref-draw-ok-bosspurge-b",
+   "id": "ref-energy-ok-bossblast-d",
+   "tag": "g:ref-energy-ok-bossblast-d",
    "cap": 70
   },
   {
@@ -270,13 +270,8 @@
    "cap": 70
   },
   {
-   "id": "boss-purge-c-designer-deck",
-   "tag": "g:boss-purge-c-designer-deck",
-   "cap": 70
-  },
-  {
-   "id": "boss-blast-d-designer-deck",
-   "tag": "g:boss-blast-d-designer-deck",
+   "id": "boss-purge-b-designer-deck",
+   "tag": "g:boss-purge-b-designer-deck",
    "cap": 70
   },
   {
@@ -300,8 +295,8 @@
    "cap": 70
   },
   {
-   "id": "ref-chain-ok-bossblast-d",
-   "tag": "g:ref-chain-ok-bossblast-d",
+   "id": "ref-chain-ok-bossblast-e",
+   "tag": "g:ref-chain-ok-bossblast-e",
    "cap": 70
   },
   {

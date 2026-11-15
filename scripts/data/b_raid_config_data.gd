@@ -269,6 +269,8 @@ const PROTO_IDS: Dictionary = {
 	"ch_ramp": "chRamp",
 	"ch_ramp_max": "chRampMax",
 	"ch_stagger_n": "chStaggerN",
+	"stn_hq_spread": "stnHqSpread",
+	"stn_spread": "stnSpread",
 }
 
 @export_group("(no group)")
@@ -946,6 +948,12 @@ const PROTO_IDS: Dictionary = {
 @export var ch_ramp_max: int = 0
 ## v30 kill box: how many units behind the kill are staggered
 @export var ch_stagger_n: int = 0
+
+@export_group("v37 stationed raid")
+## v37 stationed raid: cells from our HQ an operative stationed at HQ may stand
+@export var stn_hq_spread: int = 0
+## v37 stationed raid: cells from its site an operative stationed there may stand (2 = the site's own defense radius)
+@export var stn_spread: int = 0
 
 
 func kind_name() -> String:

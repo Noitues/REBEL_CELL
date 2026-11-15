@@ -1666,6 +1666,20 @@ func _s1_campaign_b_schemas() -> int:
 	if rules.validate().is_empty():
 		print("S1 campaign rules: falling Heat marks validated")
 		fails += 1
+	# SY1: the stationed-cells fields are checked (an empty set, an out-of-order pin rule, a flow reference without $fn:).
+	var srules := BCampaignRulesData.new()
+	srules.id = &"b_campaign_rules"
+	srules.proto_id = "campaign_rules"
+	srules.corps = PackedStringArray(["A"])
+	srules.heat_mark_levers = PackedStringArray(["a", "b"])
+	srules.heat_marks = PackedInt32Array([25, 50])
+	srules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
+	srules.station_held = "stationing (trial, not approved)"
+	srules.station_pin_rules = [{"id": 0}, {"id": 2}, {"id": 1}, {"id": 3}]
+	srules.station_flow_refs = {"stn": "campaign.stn"}
+	if srules.validate().size() != 4:
+		print("SY1 campaign rules: expected 4 station problems (order x2, no moves, bad ref), got ", srules.validate())
+		fails += 1
 	# Slice S1r: one malformed raid row per rule-bearing schema.
 	var weapon := BWeaponData.new()
 	weapon.id = &"b_weapon_x"

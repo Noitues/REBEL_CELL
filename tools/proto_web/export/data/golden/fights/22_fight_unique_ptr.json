@@ -124,6 +124,7 @@
   "up:base",
   "uq:U_PTR"
  ],
+ "known_defects": [],
  "steps": [
   {"move":"play:0@11","forecast":null,"digest":{"screen":"fight","turn":1,"rot":0,"energy":2,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:6:0:","c:SPAWNER:15:0:","c:TURRET:8:0:","c:TURRET:8:0:","c:CACHE:5:0:","c:SPAWNER:15:0:","c:NODE:7:0:","c:ICE:9:0:","c:NODE:7:0:","c:NODE:7:0:","c:RELAY:7:0:","c:SPAWNER:10:0:"],"pointers":[0,4,8],"intent":[3,-2,-1,-2,2,3,3,1],"intent2":[-3,2,1,1,-3,-2,-2,-2],"hand":["28:OVERCLOCK","39:CALIBRATE","37:PINCER","23:BREACH"],"draw_pile":[31,21,40,22,29,33,36,38,32,30,26,35],"discard_pile":[34],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
   {"move":"play:3@11","forecast":null,"digest":{"screen":"fight","turn":1,"rot":0,"energy":1,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:6:0:","c:SPAWNER:15:0:","c:TURRET:8:0:","c:TURRET:8:0:","c:CACHE:5:0:","c:SPAWNER:15:0:","c:NODE:7:0:","c:ICE:9:0:","c:NODE:7:0:","c:NODE:7:0:","c:RELAY:7:0:","c:SPAWNER:7:0:"],"pointers":[0,4,8],"intent":[3,-2,-1,-2,2,3,3,1],"intent2":[-3,2,1,1,-3,-2,-2,-2],"hand":["28:OVERCLOCK","39:CALIBRATE","37:PINCER"],"draw_pile":[31,21,40,22,29,33,36,38,32,30,26,35],"discard_pile":[34,23],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},

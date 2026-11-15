@@ -198,6 +198,16 @@ const PROTO_IDS: Dictionary = {
 	"raid_hp25": "raidHp25",
 	"raid_hp50": "raidHp50",
 	"raid_hp75": "raidHp75",
+	"pin_rule": "pinRule",
+	"reinforce": "reinforce",
+	"remote_heat": "remoteHeat",
+	"restation_cost": "restationCost",
+	"restation_heat": "restationHeat",
+	"restation_step": "restationStep",
+	"station_cap": "stationCap",
+	"evacuate": "evacuate",
+	"raid_to_trace": "raidToTrace",
+	"stationing": "stationing",
 }
 
 @export_group("(no group)")
@@ -673,6 +683,32 @@ const PROTO_IDS: Dictionary = {
 @export var raid_hp50: int = 0
 ## v30 corp: unit health percent of the raid at Heat 75
 @export var raid_hp75: int = 0
+
+@export_group("v37")
+## v37: pins until the next raid has resolved: 0 = A locked cells (no move but advance on a win and one free regroup after each raid), 1 = B paid restation (anyone, any time), 2 = C last runner pinned (the rest move free), 3 = the last runner is pinned and the rest move at the price
+@export var pin_rule: int = 0
+## v37: an off-road operative within this many streets of the raid's road joins at the nearest road site (0 = off-road operatives sit the raid out)
+@export var reinforce: int = 0
+## v37: Heat added when an operative at HQ launches a remote run (a target not next to our HQ)
+@export var remote_heat: int = 0
+## v37: restation price paid in credits (first paid move since the last raid)
+@export var restation_cost: int = 0
+## v37: restation price paid in Heat (the player picks Heat or credits on each move)
+@export var restation_heat: int = 0
+## v37: each paid move since the last raid makes the credit price this much dearer
+@export var restation_step: int = 0
+## v37: operatives per claimed site (our HQ has no cap)
+@export var station_cap: int = 0
+
+@export_group("v37 (0/1)")
+## v37 (0/1): before a raid, an operative stationed on its road may evacuate: the site is lost without a fight and they fight at HQ
+@export var evacuate: int = 0
+## v37 (0/1): the raid takes the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid
+@export var raid_to_trace: int = 0
+
+@export_group("v37 stationed cells (0/1)")
+## v37 stationed cells (0/1): every operative is stationed at our HQ or a claimed site, netruns launch from the station, raids fight where they stand. 0 = the v36 rules exactly
+@export var stationing: int = 0
 
 
 func kind_name() -> String:

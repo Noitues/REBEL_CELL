@@ -195,6 +195,7 @@
   "raidRounds2": 6,
   "raidTakeBack": 1,
   "raidTarCap": 1,
+  "raidToTrace": 1,
   "raidVent": 5,
   "raidVentLost": 0,
   "raidWallErode": 2,
@@ -203,7 +204,7 @@
   "routeCostOwn": 1
  },
  "recruit": {
-  "crewPlaces": 3,
+  "crewPlaces": 4,
   "distHpPct": 100,
   "recruitAfterOverrun": 1,
   "recruitCost": 10,
@@ -312,6 +313,145 @@
    "FLAMER",
    "CHARGE"
   ]
+ },
+ "stations": {
+  "note": "v37 stationed cells (designer 2026-11-14, docs/design/campaign_b/STATIONING_SPEC.md). All of it is behind lever stationing (0 = the v36 rules exactly). Every operative is stationed at our HQ or at one claimed site (state C.stn.at). The numbers are levers (levers.json domain campaign, plus the raid levers stnSpread and stnHqSpread). pin_rules is computed from the page's own pinOf / moveFree, one row per pinRule value. Designer ruling pending after a hands-on playtest of v37: no operations are designed for any of it, every row here is held. Behavior is hand-written campaign code (flow_code, code_only.json 'campaign.*'): the port hand-writes it like the other campaign flow.",
+  "adjacency": "Sites sit on a grid (column = tier 1..3, row = chain); adjacent = one step along a chain or one step to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site. Station ids: HQ (our HQ) or a claimed site id.",
+  "state_fields": {
+   "C.stn.at": "operative id -> station (HQ or claimed site id)",
+   "C.stn.last": "id of the operative who launched the most recent netrun (the pin under pinRule 2 and 3), cleared when the next raid has resolved",
+   "C.stn.paid": "paid restation moves since the last raid (raises the credit price by restationStep each)",
+   "C.stn.launches": "station id -> netruns launched from it since the last raid (the trace road)",
+   "C.stn.regroup": "operative ids that may still restation once for free (pinRule 0), set when a raid resolves, cleared at the next launch",
+   "C.stn.n": "cumulative counters for reports",
+   "C.adv": "pending advance choice after a won netrun: {op, site}"
+  },
+  "log_records": [
+   "launch",
+   "station",
+   "advance",
+   "evac"
+  ],
+  "held": "stationing (trial, not approved)",
+  "levers": {
+   "evacuate": 1,
+   "pinRule": 3,
+   "raidToTrace": 1,
+   "reinforce": 0,
+   "remoteHeat": 4,
+   "restationCost": 10,
+   "restationHeat": 4,
+   "restationStep": 5,
+   "stationCap": 1,
+   "stationing": 1
+  },
+  "raid_levers": {
+   "stnSpread": 2,
+   "stnHqSpread": 3
+  },
+  "pin_rules": [
+   {
+    "id": 0,
+    "name": "A locked cells",
+    "last_runner_pinned": true,
+    "others_pinned": true,
+    "regroup_unpins": true,
+    "restation_free": true,
+    "pin_text": "locked cells: a cell moves only by advancing on a win, or in the free regroup after a raid"
+   },
+   {
+    "id": 1,
+    "name": "B paid restation",
+    "last_runner_pinned": false,
+    "others_pinned": false,
+    "regroup_unpins": false,
+    "restation_free": false,
+    "pin_text": ""
+   },
+   {
+    "id": 2,
+    "name": "C last runner fixed",
+    "last_runner_pinned": true,
+    "others_pinned": false,
+    "regroup_unpins": false,
+    "restation_free": true,
+    "pin_text": "ran the last netrun: held at their tap until the next raid has resolved"
+   },
+   {
+    "id": 3,
+    "name": "last runner fixed, the rest pay",
+    "last_runner_pinned": true,
+    "others_pinned": false,
+    "regroup_unpins": false,
+    "restation_free": false,
+    "pin_text": "ran the last netrun: held at their tap until the next raid has resolved"
+   }
+  ],
+  "reach": {
+   "rule": "A netrun is launched by one operative at a site ADJACENT to their station. Adjacent = one step along a chain (tier 1 - 2 - 3 of one chain) or one step to the next chain at the same tier; our HQ is next to every tier 1 site; a tier 3 site is also next to the Corp HQ. An operative at HQ may run REMOTE at any open site next to a claimed site: Heat +remoteHeat at launch. A claimed site with nobody in it is a dormant tap.",
+   "code": "$fn:campaign.reachInfo",
+   "neighbors": "$fn:campaign.nbrIds"
+  },
+  "moves": [
+   {
+    "id_form": "station:<opid>@<HQ|site id>:<heat|cr|free>",
+    "screen": "map",
+    "rule": "restation an operative; the price is Heat (restationHeat), credits (restationCost + restationStep x paid moves since the last raid) or free (pin rules A and C, the regroup, or the dead-end fallback)",
+    "code": "$fn:campaign.stationMove"
+   },
+   {
+    "id_form": "advance:<yes|no>",
+    "screen": "map (after a won netrun, state C.adv)",
+    "rule": "the winner stays or moves into the site just taken, free whatever the pins",
+    "code": "$fn:campaign.advanceMove"
+   },
+   {
+    "id_form": "evac:<opid>",
+    "screen": "brief (raid briefing)",
+    "rule": "an operative stationed on the raid's road gives the site up without a fight (the site becomes taken) and fights at HQ; needs lever evacuate",
+    "code": "$fn:campaign.evacMove"
+   }
+  ],
+  "raid": {
+   "roster": "$fn:campaign.rosterOf",
+   "forecast": "$fn:campaign.raidForecast",
+   "trace_road": "$fn:campaign.traceRoad",
+   "anchor": "$fn:campaign.stnAnchor",
+   "auto_place": "$fn:campaign.stnAutoPlace",
+   "after_raid": "$fn:campaign.stnAfterRaid",
+   "rule": "Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."
+  },
+  "flow_code": {
+   "stn": "$fn:campaign.stn",
+   "stOf": "$fn:campaign.stOf",
+   "nbrIds": "$fn:campaign.nbrIds",
+   "claimedIds": "$fn:campaign.claimedIds",
+   "reachInfo": "$fn:campaign.reachInfo",
+   "runnable": "$fn:campaign.runnable",
+   "noRun": "$fn:campaign.noRun",
+   "pinOf": "$fn:campaign.pinOf",
+   "moveFree": "$fn:campaign.moveFree",
+   "restPrice": "$fn:campaign.restPrice",
+   "occupants": "$fn:campaign.occupants",
+   "stationWhy": "$fn:campaign.stationWhy",
+   "stationMove": "$fn:campaign.stationMove",
+   "stationMoves": "$fn:campaign.stationMoves",
+   "advMoves": "$fn:campaign.advMoves",
+   "advanceMove": "$fn:campaign.advanceMove",
+   "rosterOf": "$fn:campaign.rosterOf",
+   "raidForecast": "$fn:campaign.raidForecast",
+   "traceSite": "$fn:campaign.traceSite",
+   "traceRoad": "$fn:campaign.traceRoad",
+   "evacWhy": "$fn:campaign.evacWhy",
+   "evacMove": "$fn:campaign.evacMove",
+   "stnAfterRaid": "$fn:campaign.stnAfterRaid",
+   "stnAnchor": "$fn:campaign.stnAnchor",
+   "stnAutoPlace": "$fn:campaign.stnAutoPlace",
+   "enterSite": "$fn:campaign.enterSite",
+   "routeFor": "$fn:campaign.routeFor",
+   "raidCrew": "$fn:campaign.raidCrew",
+   "makeRaid": "$fn:campaign.makeRaid"
+  }
  },
  "flow_code": {
   "maybeRaid": "$fn:campaign.maybeRaid",
