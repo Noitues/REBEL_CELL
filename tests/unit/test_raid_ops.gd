@@ -7,11 +7,11 @@ extends GutTest
 const FIX := "res://tests/fixtures/b_raid/raids.json"
 const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 
-## Not live in any golden round yet (S6 hand-back): each needs a crafted-state unit test (open, listed in
-## docs/handoff/STATE_rules.md). The list may only shrink: a field or rule that drops out of the goldens fails.
-const NOT_YET_LIVE_FIELDS := ["chain_any", "cross_splash", "crowd", "head_pay", "jam_dmg", "pierce_line", "reflect", "reson", "splash_radius", "tank_dmg", "unpin"]
-## r_asset_*: campaign-side assets (raid setup, slice S7); the rest are shop / XP rules of the aftermath and offers.
-const NOT_YET_LIVE_RULES := ["r_asset_barricade", "r_asset_credits", "r_asset_peek", "r_asset_reroll", "r_asset_strike", "r_keep_extra", "r_shop_discount", "r_xp_mul", "r_xp_team"]
+## Not live in any golden or crafted round (S6b hand-back). The list may only shrink: a field or rule that drops out
+## fails. r_keep_extra (PACK RAT) is the aftermath's weapon keep (slice S7, campaign side).
+const NOT_YET_LIVE_FIELDS := []
+const NOT_YET_LIVE_RULES := ["r_keep_extra"]
+const CRAFTED := "res://tests/fixtures/b_raid/crafted.json"
 
 var K: RaidContent = null
 var vocab: BOpVocabularyData = null
@@ -38,6 +38,22 @@ func before_all() -> void:
 	var camp: Array = (JSON.parse_string(FileAccess.get_file_as_string(CAMP)) as Dictionary)["rounds"]
 	for r in camp:
 		_round(BRaidState.from_page(r["pre"], K.cfg, K))
+	# S6b: the opening's asset rules (RaidSetup.new_state, test_raid_setup: equal to the page on every golden raid)
+	for r in raids:
+		var assets: Dictionary = r["new_state"]["opt"].get("assets", {})
+		for a in assets:
+			if int(assets[a]) <= 0:
+				continue
+			for op in (K.raid_rules().emplacement_ops.get(a, {}) as Dictionary).get("asset", []):
+				_mark("rule:" + String(op["rule"]))
+	# S6b: the crafted rounds (test_raid_crafted: equal to the page, state after every round)
+	var crafted: Array = (JSON.parse_string(FileAccess.get_file_as_string(CRAFTED)) as Dictionary)["cases"]
+	for c in crafted:
+		var s: BRaidState = BRaidState.from_page(c["start"], K.cfg, K)
+		if RaidRolls.haggle(s, K) > 0:
+			_mark("rule:" + RaidRolls.RULE_SHOP_DISCOUNT)
+		for _i in (c["rounds"] as Array).size():
+			_round(s)
 
 
 func _mark(key: String) -> void:

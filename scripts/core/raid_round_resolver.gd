@@ -1250,9 +1250,10 @@ func _round_end() -> void:
 			return da < db or (da == db and a < b))
 		if not cand.is_empty():
 			o["spot"] = cand[0]
-			ev["benched"].append("%s moved %s -> %s" % [o["cs"], RaidLayout.cell_name(last, g.w), RaidLayout.cell_name(int(cand[0]), g.w)])
+			# the page's record line, kept as written so the state compares (S6b); the view maps it to text (S8)
+			ev["benched"].append("%s moved %s → %s (the corp took the ground beside %s)" % [o["cs"], RaidLayout.cell_name(last, g.w), RaidLayout.cell_name(int(cand[0]), g.w), RaidLayout.cell_name(last, g.w)])
 		else:
-			ev["benched"].append("%s benched" % o["cs"])
+			ev["benched"].append("%s benched (no free legal cell near %s)" % [o["cs"], RaidLayout.cell_name(last, g.w)])
 	s.d["moveNote"] = (ev["benched"] as Array).duplicate()
 	s.d["leak"] = int(s.d.get("leak", 0)) + (ev["breaches"] as Array).size()
 	if not s.d.has("leakK") or s.d["leakK"] == null:

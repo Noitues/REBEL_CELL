@@ -48,7 +48,7 @@ const TIERS: Array[int] = [25, 50, 75]
 static func target(snap: Dictionary) -> Dictionary:
 	var launches: Dictionary = snap.get("launches", {})
 	var ids: Array = launches.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var best: Variant = null
 	for id in ids:
 		var s: Variant = site_of(snap, String(id))
@@ -391,3 +391,24 @@ static func outcome(s: BRaidState, sr: Dictionary) -> Dictionary:
 	if r is Dictionary:
 		lost = String(r.get("outcome", "")) == OUTCOME_LOST or (String(sr.get("kind", "")) == "site" and bool((s.d.get("contested", {}) as Dictionary).get(String(sr["target"]), false)))
 	return {"target": sr.get("target"), "kind": sr.get("kind"), "over": r is Dictionary, "site_lost": lost and String(sr.get("kind", "")) == "site", "hq_at_stake": String(sr.get("kind", "")) == "hq", "operative_at_stake": false}
+
+
+## Whether the raid reached our HQ (page `reached`): the core took damage.
+static func reached(result: Dictionary) -> bool:
+	return int(result["core"]) < int(result["coreMax"])
+
+
+## The flat HQ damage a raid's result asks for (page hqRaw, PORT_SPEC 7.4): the fight tier's hqHit when the raid
+## reached the HQ (one unit or ten), nothing when held, never in a site raid (`kind` "site"). The campaign applies it
+## (slice S7), capped by `hq_cap`.
+static func hq_hit_raw(result: Dictionary, kind: String, fight: String, cc: BCampaignConfigData) -> int:
+	if not reached(result) or kind == "site":
+		return 0
+	return cc.hq_hit_hard if fight == "hard" else cc.hq_hit_med if fight == "medium" else cc.hq_hit_easy
+
+
+## One raid's HQ damage cap (page hqCapOf): hqRaidCapPct percent of the HQ's max (at least 1), off at 0 or 100.
+static func hq_cap(hq_max: int, cc: BCampaignConfigData) -> int:
+	if cc.hq_raid_cap_pct > 0 and cc.hq_raid_cap_pct < 100:
+		return maxi(1, floori(float(hq_max * cc.hq_raid_cap_pct) / 100.0 + 1e-9))
+	return hq_max

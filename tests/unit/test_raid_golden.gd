@@ -13,6 +13,8 @@ var K: RaidContent = null
 var fix: Array = []
 var compared: int = 0
 var frames_compared: int = 0
+var hq_checked: int = 0
+var CC: BCampaignConfigData = load("res://content/config/b_campaign_config.tres")
 
 
 func before_all() -> void:
@@ -60,6 +62,15 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 				for f in facts:
 					if int(facts[f]) != int(a[f]):
 						return "%s step %d (%s): result %s %s, golden %s" % [r["file"], di + 1 + i, mv, f, facts[f], a[f]]
+				# PORT_SPEC 7.4: flat HQ damage only when the raid reached the HQ, never in a site raid (S6b)
+				var sr: Variant = r.get("site_raid")
+				var kind: String = String((sr as Dictionary).get("kind", "")) if sr is Dictionary else ""
+				var raw_hit: int = RaidSiteBuilder.hq_hit_raw(res, kind, String(s.d["fight"]), CC)
+				if raw_hit != int(a["hq_raw"]) or RaidSiteBuilder.reached(res) != bool(a["reached"]):
+					return "%s step %d: HQ damage %d (reached %s), golden %s (reached %s)" % [r["file"], di + 1 + i, raw_hit, RaidSiteBuilder.reached(res), a["hq_raw"], a["reached"]]
+				if not bool(a["hq_capped"]) and int(a["hq_damage"]) != raw_hit:
+					return "%s step %d: HQ damage %d, golden %s" % [r["file"], di + 1 + i, raw_hit, a["hq_damage"]]
+				hq_checked += 1
 			continue
 		if not ok:
 			return "%s step %d (%s): refused" % [r["file"], di + 1 + i, mv]
@@ -89,8 +100,9 @@ func test_golden_raids_replay_exactly() -> void:
 			good += 1
 		else:
 			bad.append(why)
-	gut.p("golden raids: %d / %d exact (%d digests, %d tick frames compared)" % [good, fix.size(), compared, frames_compared])
+	gut.p("golden raids: %d / %d exact (%d digests, %d tick frames, %d HQ damages compared)" % [good, fix.size(), compared, frames_compared, hq_checked])
 	assert_gt(frames_compared, 500, "the tick frames were compared")
+	assert_gt(hq_checked, 20, "the flat HQ damage was compared against the aftermath")
 	for b in bad:
 		gut.p("  " + b)
 	assert_eq(bad.size(), 0, "every golden raid replays exactly (%d / %d)" % [good, fix.size()])

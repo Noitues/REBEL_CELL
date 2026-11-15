@@ -9,6 +9,8 @@ const RARITY: Array[String] = ["", "common", "uncommon", "rare"]
 const RARITY_LETTER: Array[String] = ["", "C", "U", "R"]
 ## The crew rule of the talent that teaches one more trait.
 const RULE_EXTRA_TRAIT := "r_extra_trait"
+## The crew rule of the shop discount talent.
+const RULE_SHOP_DISCOUNT := "r_shop_discount"
 
 
 ## One draw in [0, 1) from the raid stream (page `rnd(s)`).
@@ -166,3 +168,23 @@ static func interest(s: BRaidState, k: RaidContent) -> int:
 				if String(op.get("op", "")) == "rule_mod" and String(op.get("rule", "")) == RaidActs.RULE_INTEREST:
 					bank = maxi(bank, A._amt(op.get("n", 0), o, null))
 	return mini(cap + bank, int(floor(float(maxi(0, int(s.d["credits"]))) / float(s.lv.interest_per))))
+
+
+## The shop discount (page haggle): haggleOff when an operative of the crew carries the shop-discount rule
+## (r_shop_discount, HAGGLE), else 0.
+static func haggle(s: BRaidState, k: RaidContent) -> int:
+	var A := RaidActs.make(s, k)
+	for o in s.d["ops"]:
+		if A.has_rule(o, RULE_SHOP_DISCOUNT):
+			return s.lv.haggle_off
+	return 0
+
+
+## A weapon's shop price (page costOf): its cost plus WCOST, less the discount, at least 1.
+static func weapon_cost(s: BRaidState, k: RaidContent, key: String) -> int:
+	return maxi(1, (k.weapons[key] as BWeaponData).cost + s.lv.wcost - haggle(s, k))
+
+
+## A device's shop price (page devCostS): its cost lever (at least 1), less the discount, at least 1.
+static func device_cost(s: BRaidState, k: RaidContent, key: String) -> int:
+	return maxi(1, maxi(1, k.lever(s.lv, (k.devices[key] as BDeviceData).cost_lever)) - haggle(s, k))
