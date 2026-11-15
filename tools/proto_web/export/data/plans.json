@@ -920,7 +920,7 @@
       "lv": "dampPct",
       "mul": -1
      },
-     "round": "up",
+     "round": "none",
      "min1": true
     },
     {

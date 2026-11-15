@@ -128,25 +128,7 @@ static func echo(s: TakeoverState, C: TakeoverContent) -> int:
 
 ## The plan step name of turn `t` (page `seqStepAt(s, t).nm`), "" when the wheel has no plan that turn.
 static func plan_step_name(s: TakeoverState, t: int, C: TakeoverContent) -> String:
-	if not s.cfg.seq_on or soft_on(s):
-		return ""
-	var list: Array = plan_list(s, C)
-	var k: String = String(list[(t - 1) % list.size()])
-	var nm: String = (C.plan_steps[k] as BPlanStepData).display_name
-	var has_wall: bool = _step_has(C, k, "wall")
-	if s.cfg.sig and t % 3 == 0:
-		nm += " + " + (C.plan_steps[STEP_SIGNATURE] as BPlanStepData).display_name
-		has_wall = has_wall or _step_has(C, STEP_SIGNATURE, "wall")
-	var pv: String = s.cfg.pv if s.cfg.boss else ""
-	if pv.contains("a"):
-		nm += " + STERILIZE"
-	if pv.contains("b") and t % maxi(1, C.lv("purgeBEvery")) == 0:
-		nm += " + STERILIZE ALL"
-	if pv.contains("d") and t % maxi(1, C.lv("defEvery")) == 0:
-		nm += " + DEFUSE"
-	if pv.contains("e") and t % maxi(1, C.lv("compEvery")) == 0 and not has_wall:
-		nm += " + COMPARTMENTS"
-	return nm
+	return String(TakeoverPlan.step_at(s, t, C).get("name", ""))
 
 
 ## Page `seqOf(cfg)` (or the boss phase list): the plan step ids in order.
@@ -172,13 +154,6 @@ static func plan_list(s: TakeoverState, C: TakeoverContent) -> Array:
 	if s.cfg.rare != "" and s.cfg.rare_on and not w.sig_plan:
 		list.append_array(STEPS_CRUSH if s.cfg.rare == "crush" else STEPS_WAVE)
 	return list
-
-
-static func _step_has(C: TakeoverContent, k: String, kind: String) -> bool:
-	for f in (C.plan_steps[k] as BPlanStepData).effects:
-		if String(f.get("kind", "")) == kind:
-			return true
-	return false
 
 
 static func _has_draw_junk_cancel(s: TakeoverState, C: TakeoverContent) -> bool:
@@ -370,13 +345,14 @@ static func ours(s: TakeoverState) -> Array:
 
 
 ## Page `armedTypes(s)`: the corp types armed at this END TURN as it stands (the real resolve on a copy, disarms
-## cleared). The resolver is END TURN (slice S4): it registers itself in `armed_types_fn` (s, C) -> Array.
+## cleared). TakeoverResolver registers itself here (`register()`, called by TakeoverSession.make): (s, C) -> Array.
 static var armed_types_fn: Callable = Callable()
 
 
 ## The armed corp types (see armed_types_fn); fails loudly until S4 provides the resolver.
 static func armed_types(s: TakeoverState, C: TakeoverContent) -> Array:
-	assert(armed_types_fn.is_valid(), "armed types need the END TURN resolver (slice S4)")
+	if not armed_types_fn.is_valid():
+		TakeoverResolver.register()
 	if not armed_types_fn.is_valid():
 		return []
 	return armed_types_fn.call(s, C)

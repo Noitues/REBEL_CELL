@@ -37,6 +37,6 @@
   "c": {"name": "AUTOCLAVE C", "every": 0, "ops": [{"op": "fight_flag", "flag": "boss_scrub_fw"}, {"op": "start_mod", "field": "corp_layout_fw", "n": {"lv": "purgeCFw"}}], "engine": ["fightCfg L789 (layoutOv FIREWALLs)", "resolve A3.5 scrubC after the ticks"], "text_levers": ["purgeCShield"]},
   "d": {"name": "DEFUSE", "every": {"lv": "defEvery"}, "ops": [{"op": "defuse", "n": {"lv": "defN"}}], "engine": ["seqStepAt L901", "chargesTick L1235 (s.defNow before the countdown)"]},
   "e": {"name": "COMPARTMENTS", "every": {"lv": "compEvery"}, "if": {"c": "step_has_wall", "n": 0}, "ops": [{"op": "wall_corp", "rule": "split", "n": {"lv": "compN"}}], "engine": ["seqStepAt L902 (only when the step has no wall)", "wallPick L841 split"]},
-  "f": {"name": "BAFFLE", "every": 0, "ops": [{"op": "fight_flag", "flag": "boss_damp"}, {"op": "damage_mod", "stage": "hitmods_pre", "src": "area", "sel": "corp_damped", "pct": {"lv": "dampPct", "mul": -1}, "round": "up", "min1": true}, {"op": "start_mod", "field": "corp_layout_fw", "n": {"lv": "dampFw"}}], "engine": ["hitMods L745 (s.aoe && pv f && damped: ceil(d*(100-dampPct)/100), min 1)", "fightCfg L789"]}
+  "f": {"name": "BAFFLE", "every": 0, "ops": [{"op": "fight_flag", "flag": "boss_damp"}, {"op": "damage_mod", "stage": "hitmods_pre", "src": "area", "sel": "corp_damped", "pct": {"lv": "dampPct", "mul": -1}, "round": "none", "min1": true}, {"op": "start_mod", "field": "corp_layout_fw", "n": {"lv": "dampFw"}}], "engine": ["hitMods L745 (s.aoe && pv f && damped: ceil(d*(100-dampPct)/100), min 1)", "fightCfg L789"]}
  }
 }

@@ -99,6 +99,7 @@
        {
         "op": "hit",
         "sel": "self_corp_nb",
+        "wall": true,
         "n": {
          "lv": "uDeadHand"
         },
@@ -133,6 +134,7 @@
        {
         "op": "hit",
         "sel": "corp_switched_off",
+        "no_jam": true,
         "n": {
          "lv": "uDisDmg"
         },

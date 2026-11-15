@@ -9,10 +9,10 @@
     {"op": "rule_mod", "rule": "chain_keep", "n": {"lv": "uChainCap"}}],
    "engine": ["endTurn L1244 (s.chain = min(chain, uChainCap))"]},
   "U_DEAD": {"card": [{"op": "power", "id": "U_DEAD"}], "power": [
-    {"op": "trigger", "on": "lose_seg", "prio": 1, "if": {"c": "never_nested"}, "then": [{"op": "hit", "sel": "self_corp_nb", "n": {"lv": "uDeadHand"}, "src": "area"}]}],
+    {"op": "trigger", "on": "lose_seg", "prio": 1, "if": {"c": "never_nested"}, "then": [{"op": "hit", "sel": "self_corp_nb", "wall": true, "n": {"lv": "uDeadHand"}, "src": "area"}]}],
    "engine": ["flip L1043 (before the flip, not re-entrant: s.inDead; s.aoe on: area hits to each corp neighbor)"]},
   "U_DISABLE": {"card": [{"op": "power", "id": "U_DISABLE"}], "power": [
-    {"op": "trigger", "on": "end.pre", "prio": 6, "then": [{"op": "hit", "sel": "corp_switched_off", "n": {"lv": "uDisDmg"}, "src": "plain"}]}],
+    {"op": "trigger", "on": "end.pre", "prio": 6, "then": [{"op": "hit", "sel": "corp_switched_off", "no_jam": true, "n": {"lv": "uDisDmg"}, "src": "plain"}]}],
    "engine": ["preResolve L1480 (switchedOff(s,true): one by one, a blanket JAM excluded)"]},
   "U_DOUBLE": {"card": [{"op": "power", "id": "U_DOUBLE"}], "power": [
     {"op": "rule_mod", "rule": "charge_repeat", "n": 2}],

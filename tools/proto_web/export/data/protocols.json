@@ -16,7 +16,7 @@
       "op": "rule_mod",
       "rule": "draw_pen_next",
       "n": {
-       "lv": "proCache"
+       "cfg": "pro.cache"
       }
      }
     ],
@@ -84,7 +84,7 @@
       "op": "heal",
       "sel": "self_corp_nb",
       "n": {
-       "lv": "proFw"
+       "cfg": "pro.fw"
       }
      }
     ],
@@ -121,7 +121,7 @@
       "op": "virus",
       "sel": "self_ours_nb_open",
       "n": {
-       "lv": "proIce"
+       "cfg": "pro.ice"
       },
       "mode": "add"
      }
@@ -151,10 +151,10 @@
       "op": "hit",
       "sel": "self_ours_within",
       "reach": {
-       "lv": "nodeReach"
+       "cfg": "pro.reach"
       },
       "n": {
-       "lv": "proNode"
+       "cfg": "pro.node"
       },
       "src": "protocol"
      }
@@ -187,7 +187,7 @@
       "op": "heal",
       "sel": "self_corp_nb",
       "n": {
-       "lv": "proRelay"
+       "cfg": "pro.relay"
       }
      }
     ],
@@ -216,7 +216,7 @@
       "op": "hit",
       "sel": "self_ours_nb",
       "n": {
-       "lv": "proSpawnDmg"
+       "cfg": "pro.spawnDmg"
       },
       "src": "protocol"
      },
@@ -224,7 +224,7 @@
       "op": "retake",
       "sel": "self_ours_nb_weakest",
       "hp_max": {
-       "lv": "proSpawn"
+       "cfg": "pro.spawn"
       }
      }
     ],
@@ -253,7 +253,7 @@
       "op": "hit",
       "sel": "self_ours_nb",
       "n": {
-       "lv": "proTurret"
+       "cfg": "pro.turret"
       },
       "src": "protocol"
      }

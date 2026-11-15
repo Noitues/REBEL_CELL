@@ -37,6 +37,8 @@ static func value(v: Variant, x: TakeoverOpContext, C: TakeoverContent, tier: in
 		if d.has("count"):
 			assert(x != null, "a count amount needs a fight")
 			var n: int = TakeoverEffects.count(d, x)
+			if d.has("cap_n"):
+				n = mini(n, int(value(d["cap_n"], x, C, t)))
 			var div: int = int(d.get("div", 1))
 			var r: int = ProtoNum.js_floor(float(n) / float(div)) * int(value(d.get("mul", 1), x, C, t)) + int(value(d.get("add", 0), x, C, t))
 			if d.has("cap"):

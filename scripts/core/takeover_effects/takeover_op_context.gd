@@ -27,6 +27,11 @@ var overkill: int = 0
 var attacker: int = -1
 ## The corp_infected list of the first op of the card (selector corp_infected_snap), null = not taken yet.
 var infected_snap: Variant = null
+## Every segment's integrity when an op with `snap` ran (selector corp_lost_hp), null = none taken.
+var hp_snap: Variant = null
+## The counts a per-segment hit reads once before its first segment (guns_owned, marks_held_corp: the page counts
+## before its loop); set by the hit op on its per-segment contexts only, null = read live.
+var memo: Variant = null
 
 
 ## A context with no card.
@@ -54,4 +59,5 @@ func derive(p_it: int) -> TakeoverOpContext:
 	x.prev = prev
 	x.hit_dmg = hit_dmg
 	x.overkill = overkill
+	x.hp_snap = hp_snap
 	return x

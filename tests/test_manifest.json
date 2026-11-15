@@ -589,11 +589,19 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_takeover_end_turn.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_takeover_golden_fights.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_takeover_ops.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_vocabulary.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
 		},

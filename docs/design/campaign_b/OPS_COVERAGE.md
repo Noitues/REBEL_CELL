@@ -34,7 +34,7 @@ which only appends the signature step). Held = none: the raid hold is lifted (sl
 | traits | 18 | 0 | 18 | 3 ops, 23 uses |
 | **all** | **492** | **0** | **492** | 65 of 65 ops |
 
-Cards: 174 of 180 have a ++ list; `ops_ok` (play rule) on 103 rows, `ops_tags` on 16, `ops_tgt_hp_max` on 1.
+Cards: 174 of 180 have a ++ list; `ops_ok` (play rule) on 103 rows, `ops_tags` on 45, `ops_tgt_hp_max` on 1.
 
 ## Ops used, by count
 

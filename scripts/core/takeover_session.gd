@@ -3,8 +3,8 @@ extends RefCounted
 ## Card play of a Takeover fight (ENGINE_ORDER A2; page play / playable / why / canTarget / cardCost):
 ## legality with its reason as data, paying, the card's ops, the after-play riders and hooks, the kind
 ## counters, the boss phase and win / lose checks. Also the move ids of the goldens (`play:I`, `play:I@T`,
-## `play:I@+1` / `@-1`, `undo`) and the undo stack (it never crosses an END TURN: S4 clears it there).
-## END TURN (A3) is slice S4.
+## `play:I@+1` / `@-1`, `undo`, `end`) and the undo stack (it never crosses an END TURN: end_turn clears it).
+## END TURN itself is TakeoverResolver.
 
 ## Card targeting rules (BCardData.target).
 const T_NONE := "none"
@@ -27,6 +27,8 @@ const WHY_ENERGY := "energy"
 const WHY_RULE := "rule"
 const WHY_TARGET := "no_target"
 const TIERS: Array[String] = ["base", "up1", "up2"]
+## The golden move id of END TURN.
+const MOVE_END := "end"
 
 var s: TakeoverState = null
 var C: TakeoverContent = null
@@ -34,6 +36,8 @@ var C: TakeoverContent = null
 var history: Array[TakeoverState] = []
 ## The event of the last card played (the view's arrows; S4's forecast trace).
 var last: TakeoverEvent = null
+## The event of the last END TURN.
+var last_end: TakeoverEvent = null
 
 
 ## A session over fight `p_s`.
@@ -41,6 +45,7 @@ static func make(p_s: TakeoverState, p_C: TakeoverContent) -> TakeoverSession:
 	var ss := TakeoverSession.new()
 	ss.s = p_s
 	ss.C = p_C
+	TakeoverResolver.register()
 	return ss
 
 
@@ -48,6 +53,8 @@ static func make(p_s: TakeoverState, p_C: TakeoverContent) -> TakeoverSession:
 func apply_move(m: String) -> bool:
 	if m == "undo":
 		return undo()
+	if m == MOVE_END:
+		return end_turn()
 	if not m.begins_with("play:"):
 		return false
 	var rest: String = m.substr(5)
@@ -62,6 +69,16 @@ func apply_move(m: String) -> bool:
 		else:
 			target = int(t)
 	return play(int(rest), target, dir)
+
+
+## END TURN (TakeoverResolver.end_turn); the undo history is cleared (undo never crosses an END TURN). False when
+## the fight is over. The event is kept in `last_end` (the screen's arrows and step list).
+func end_turn() -> bool:
+	if s.outcome != "":
+		return false
+	history.clear()
+	last_end = TakeoverResolver.end_turn(s, C)
+	return true
 
 
 ## Restores the state before the last card played this turn; false when there is none.

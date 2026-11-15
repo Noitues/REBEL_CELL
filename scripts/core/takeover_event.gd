@@ -27,6 +27,59 @@ var once: Dictionary = {}
 ## True while a spike fire runs (page ev.inSpk): it never triggers another spike.
 var in_spike: bool = false
 
+# ---- END TURN (slice S4: TakeoverResolver; page newEv fields of resolve) ----
+## The turn the END TURN resolved (page ev.t0).
+var t0: int = 0
+## Segments the pointers landed on (each pass, pointer order) and the extra fires (GHOST, boss CORE, LOCK ON).
+var ptr: Array[int] = []
+var extra: Array[int] = []
+## Armed corp types: {i (-1 = escalation), type, pass, esc}; types run (in order) and types disarmed.
+var arm: Array[Dictionary] = []
+var ran: Array[String] = []
+var dis: Array[String] = []
+## Escalation step number this END TURN, whether it applies (+escHp), and the damage ramp step.
+var esc: int = 0
+var esc_step: bool = false
+var ramp: int = 0
+## The spins (spin2 = -1000 when the wheel has no second spin).
+var spin: int = 0
+var spin2: int = SPIN_NONE
+## The counterattack per hit (page ev.counter).
+var counter: int = 0
+## Unspent energy OVERCHARGE turned into integrity (page ev.oc).
+var oc: int = 0
+## Health terms of healthTick (A5): baseline health, segments lost (own0 us -> corp now), the cost, BURN cards,
+## TRACED doubling, SHROUD absorbed, the plan's CRUSH / WAVE penalty, the direct trace, thrown out, the result.
+var hp0: int = 0
+var hp1: int = 0
+var hp_lost: int = 0
+var hp_segs: Array[int] = []
+var hp_cost: int = 0
+var burn: int = 0
+var traced: bool = false
+var shrouded: int = 0
+var crush_pen: int = 0
+var trace_hp: int = 0
+var thrown: bool = false
+var hp_wipe: int = 0
+var dead: bool = false
+## Walls and seals that fell / rose this END TURN; the boss phase changes (2: purge, 3).
+var walls_down: Array = []
+var walls_up: Array = []
+var seals_down: Array = []
+var seals_up: Array = []
+var purge: bool = false
+var p3: bool = false
+## The source label of the act in progress (page ev.src) and why each segment was retaken: index -> label.
+var src: String = ""
+var cause: Dictionary = {}
+## The per-segment contribution trace (TakeoverForecast reads it): one entry per change, in resolution order:
+## {n: "step.order", step, order, src, src_seg, label, target, kind (damage | heal | virus | flip | health), amount}.
+var trace: Array[Dictionary] = []
+var _tr_order: Dictionary = {}
+
+const SPIN_NONE := -1000
+
 
 ## A fresh event with a card act (side us, segment -1).
 static func for_card() -> TakeoverEvent:
@@ -55,3 +108,40 @@ func pop_act(prev: Array) -> void:
 	act_side = prev[0]
 	act_i = prev[1]
 	act_type = prev[2]
+
+
+## A snapshot of the board for the trace (begin_act / end_act around each act of the resolver).
+static func board(s: TakeoverState) -> PackedInt32Array:
+	var b := PackedInt32Array()
+	for g in s.segs:
+		b.append(g.hp)
+		b.append(g.virus)
+		b.append(1 if g.is_ours() else 0)
+	b.append(s.rhp)
+	return b
+
+
+## Records what changed since snapshot `b0` as trace entries of A3 step `step` (source kind `src_kind`, acting
+## segment `src_seg` (-1 = none), its label).
+func record(s: TakeoverState, b0: PackedInt32Array, step: int, src_kind: String, src_seg: int, label: String) -> void:
+	var b1: PackedInt32Array = board(s)
+	for i in s.segs.size():
+		var o: int = i * 3
+		if b1[o + 2] != b0[o + 2]:
+			_add(step, src_kind, src_seg, label, i, "flip", b1[o + 2])
+		var dh: int = b1[o] - b0[o]
+		if dh != 0:
+			_add(step, src_kind, src_seg, label, i, "damage" if dh < 0 else "heal", absi(dh))
+		var dv: int = b1[o + 1] - b0[o + 1]
+		if dv != 0:
+			_add(step, src_kind, src_seg, label, i, "virus", dv)
+	var dr: int = b1[b1.size() - 1] - b0[b0.size() - 1]
+	if dr != 0:
+		_add(step, src_kind, src_seg, label, -1, "health", dr)
+
+
+func _add(step: int, src_kind: String, src_seg: int, label: String, target: int, kind: String, amount: int) -> void:
+	var o: int = int(_tr_order.get(step, 0)) + 1
+	_tr_order[step] = o
+	trace.append({"n": "%d.%d" % [step, o], "step": step, "order": o, "src": src_kind, "src_seg": src_seg, "label": label,
+		"target": target, "kind": kind, "amount": amount})

@@ -34,6 +34,68 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: Takeover END TURN parity complete, the rest of the play-phase vocabulary (slice S4, part 2)
+- Adds to "slice S4, part 1" (above, unchanged). All 63 golden fights now replay every move and every forecast line.
+- **Vocabulary ported** (each with a test in `test_takeover_vocabulary`):
+  - selectors corp_lost_hp (fire `snap`), corp_next_to_gun, corp_with_bomb, corp_hit_this_turn, corp_ptr_now,
+    corp_ptr_lands, target_corp_nb_post; corp_with_status takes a list of statuses;
+  - conditions seg_infected_or_marked, seg_wall_bound_free, charge_left_gt1, runner_debuffed_or_our_virus, and the new
+    seg_next_to_gun;
+  - counts disabled_n, marks_held_corp;
+  - the hit's nb_sel / nb_n (SCATTER);
+  - named ops kill_list, virus_seed_nb, rider_virus;
+  - SNAP NUDGE (`TakeoverResolver.armed_after`, page armedAfter / nudgeInfo).
+- **Vocabulary additions**, data-driven, no content id in code:
+  - hit `live_if`: a segment condition re-checked as the hit reaches each segment. The page's GUNLINE and DOMINO test
+    adjacency live, so a segment taken by an earlier hit of the same card counts.
+  - `TakeoverEffects.COUNT_ONCE` (guns_owned, marks_held_corp, taken_this_turn): a per-segment hit reads these counts
+    once, before its first segment, as the page computes n before its loop.
+  - count `cap_n` caps the count before `mul` (SOFTSPOT: min(max, n) x per). The `cap` that already existed caps after.
+  - selector params: `no_jam` on corp_switched_off (U_DISABLE: switchedOff(s, true)); `wall` on self_corp_nb (U_DEAD:
+    nbx 'p').
+  - hit src `area` sets the area flag for its hits (U_DEAD sets s.aoe).
+- **Translation fixes**. These are export / port errors; no golden changed and no page behavior changed.
+  - Data: NUDGE tag `nudge` (GYROSTAB never fired). CONTAGION spreads and hits the infected list from before the
+    spread (`corp_infected_snap`). `backdoor_ok` added to the 19 other t:"adj" cards (the page's BACKDOOR covers every
+    adj card). GUNLINE and DOMINO use live_if. SOFTSPOT uses cap_n. U_DISABLE no_jam, U_DEAD wall.
+  - Code:
+    - RECURSION sorts only the discard by id before the shuffle (the port sorted draw + discard).
+    - corp_switched_off includes JAM.
+    - syn_block_hp honors its `sel` (BULWARK FIXER: every segment of yours).
+    - A branch with `sel` and no `if` runs always.
+    - The never_nested trigger (U_DEAD) holds the inDead flag while it runs.
+- **Golden harness**: the designer fights (export: replayed without the ok check) record moves the page refused.
+  The harness accepts a refused move only when the page's digest did not move. `data/golden/README.md` says "Refused
+  moves are never recorded"; that line holds for the seeded fights only (a documentation gap, not a behavior change).
+
+### 2026-11-15 — Campaign B port: Takeover END TURN resolver and the exact forecast; parity fixes (slice S4, part 1, HANDOFF)
+- END TURN is `TakeoverResolver` (A3 steps 1-16 plus the redraw). The forecast (`TakeoverForecast.of`) is that same
+  resolver run on a copy of the state and its stream, so preview == result holds by construction. The trace is built
+  from board diffs around each resolver act. Undo history is cleared at END TURN (`TakeoverSession.end_turn`).
+- After END TURN the page extends intents to turn + 3 (NEXT_SPINS_SHOWN), but only while the fight is still going.
+- Schema (rule 8): `BWheelData.spins_back` and `brood` (bools) replace hard-coded wheel ids for the second spin and the
+  brood step. The export parses them from the page's spin2Now / broodNow; a check is in schema_smoke_checks (exactly
+  one of each).
+- Data parity fixes. These are export-data translation errors; no golden was changed.
+  - Statuses: hitmods prio FOCUS 3, STATIC 4, EXPOSED 4. CORRODE count sel "self". STUN status_set `keep` (the page
+    keeps STUN=0).
+  - Implants: OVERCHARGE amount = spOverHp × energy unspent, capped by spOverMax. PRIMED reads the new condition
+    `card_took` (the card took a segment), not OPPORTUNIST's taken_gt0. PYRE prio 1.
+  - Plans: BAFFLE damp rounding "none", as data.
+  - Protocols: every protocol op reads cfg pro.* (the strength row's proPlus was missing); text_levers added.
+- Code parity fixes:
+  - `charge_repeat` fires max(1, n) times; U_DOUBLE went off 3 times.
+  - A seg_ condition on an op that has a selector but no segment of its own now filters per segment (PLATING never
+    applied).
+  - OVERWATCH and OVERSEER heals of the same prio and selector are summed.
+  - TWIN resolves before PRIMED.
+- Open question for the designer (PORT_SPEC 13.1): the page's forecast can miss a thrown-out turn; the port always
+  forecasts it, because it runs the real END TURN. Steps marked `known_defect` in the goldens skip the forecast
+  check.
+- State at handoff: 35 / 63 golden fights replay to their end. Every forecast compared so far equals the page's
+  (661 / 661). The rest is listed in docs/handoff/STATE_rules.md: mostly play-phase vocabulary S3 never ported, plus
+  draw-order differences.
+
 ### 2026-11-15 — Campaign B port: Takeover card play and the operation handlers; three translation fixes (slice S3, part 2)
 - **Card play (A2)** is `TakeoverSession` (legality with the reason as data: `why_not` codes fight_over / junk / play_lock /
   health / energy_x / energy / rule / no_target; pay; ops; afterPlay; kind counters; boss phase; win / lose; undo that

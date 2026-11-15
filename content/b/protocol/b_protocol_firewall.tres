@@ -27,7 +27,7 @@ ops = {
 "sel": "self_and_corp_nb"
 }, {
 "n": {
-"lv": "proFw"
+"cfg": "pro.fw"
 },
 "op": "heal",
 "sel": "self_corp_nb"

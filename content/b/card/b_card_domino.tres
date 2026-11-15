@@ -33,6 +33,9 @@ has_why = false
 nm = ""
 ops = {
 "base": [{
+"live_if": {
+"c": "seg_adj_ours"
+},
 "n": {
 "cap": {
 "add": 0,
@@ -41,9 +44,12 @@ ops = {
 "count": "taken_this_turn"
 },
 "op": "hit",
-"sel": "corp_adj_ours"
+"sel": "corp_all"
 }],
 "up1": [{
+"live_if": {
+"c": "seg_adj_ours"
+},
 "n": {
 "cap": {
 "add": 1,
@@ -52,9 +58,12 @@ ops = {
 "count": "taken_this_turn"
 },
 "op": "hit",
-"sel": "corp_adj_ours"
+"sel": "corp_all"
 }],
 "up2": [{
+"live_if": {
+"c": "seg_adj_ours"
+},
 "n": {
 "cap": {
 "add": 1,
@@ -63,7 +72,7 @@ ops = {
 "count": "taken_this_turn"
 },
 "op": "hit",
-"sel": "corp_adj_ours"
+"sel": "corp_all"
 }, {
 "n": 1,
 "op": "draw"

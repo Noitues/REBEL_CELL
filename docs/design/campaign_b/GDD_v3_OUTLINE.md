@@ -49,6 +49,28 @@ A segment broken to 0 integrity changes owner at the flip integrity; taking one 
 gives the chain energy; the take hooks run (implants, POWERs). Carried hits (TETHER, BRITTLE overkill, THORNS) do not
 carry again.
 
+### 2 draft: END TURN (slice S4, from ENGINE_ORDER A3 / A5)
+**END TURN.** The corp's turn resolves in a fixed order: last turn's corp seals drop and the start-of-END-TURN effects run
+(OVERWATCH, OVERSEER, TEMPO ENGINE, LEDGER, AUTODOC, spreading marks); then ownership is noted (it is what health is
+counted against); unspent energy and junk in hand act (OVERCHARGE, LEAK), marks tick (TRACKER); virus ticks on corp
+segments, CORRODE ticks, virus ticks on yours, and the wheel's own clears run (QUARANTINE, scrubbers, PURGE); a boss
+DEFUSE step removes time bombs, then your charges count down and go off; the corp's walls of last turn fall; the wheel
+spins (JAM stops it, REVERSE and NUDGE change it) and each pointer fires your segment under it or arms the corp type
+under it, escalation arms more types, and every corp segment of each armed type runs its protocol unless the type is
+disarmed (a wheel that spins back does it a second time); SPAWNERs brood; the plan step of the turn runs (JAM stops it):
+strikes, statuses, junk shuffled into your draw pile, shields, retakes, WALLs and SEALs for your next turn, a CRUSH or
+WAVE locked last turn lands; the boss CORE fires in phase 3 and LOCK ON segments fire; every unsealed corp segment next
+to one of yours counterattacks it; the boss phase and the escalation step (+integrity on every corp segment) apply;
+your seals and walls end, statuses tick down, the turn counter rises. Then health is lost (below), the fight is won when
+you own all 12, the hand is discarded, the next turn's energy is set and you draw back to your hand size.
+**Health.** You lose 1 health for each segment you owned when END TURN began that the corp owns at its end (a segment
+lost and taken back inside the same END TURN costs nothing), plus each BURN card in hand; TRACED doubles that and
+clears; a CRUSH or WAVE that takes a segment adds its penalty; SHROUD absorbs what it can. Holding no segment at the end
+throws you out: 8 more health, and you re-enter on segment 0. At 0 health the fight is lost. There is no turn limit.
+**Forecast.** Before you end the turn the screen shows exactly what END TURN will do (it is END TURN itself, run on a copy
+of the fight): what each pointer, protocol, plan step, tick and status does to each segment, in order, and the health,
+owned and thrown-out totals.
+
 ## 3. Campaign
 - 3.1 Sites and tiers (3 of 5 tier 3, then HQ). Source: ENGINE_ORDER D5; `export/campaign.json`.
 - 3.2 Claim, contested, retake, take-back. Source: ENGINE_ORDER C4; ruling 2026-11-11.

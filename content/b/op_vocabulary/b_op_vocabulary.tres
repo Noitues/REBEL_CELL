@@ -7,7 +7,7 @@ script = ExtResource("1_b")
 note = "Campaign B operation vocabulary (slice S1b). The closed set every ops file may name; export_proto.js and the Godot importer reject anything else. Prose: docs/design/campaign_b/OPERATIONS.md. Param types: amt (see amt_forms), int, bool, enum:<list> (a list name of this file or literal values), sel (selectors), cond (conditions), st (status id), kind (card kind), type (segment type), card (card id), ops (nested op list), list:<type>, dict. A param written as a 2- or 3-element array of numbers / booleans / amt objects is per tier [base, +, ++] (++ defaults to +). Every op may also carry the op_mods; every op with a sel param (and every condition with sel) may carry the sel_params. hook = when the op runs (ENGINE_ORDER section). rng = stream and draws."
 amt_forms = {
 "cfg": "{\"cfg\": <cfg_values id>, \"mul\": amt?, \"add\": amt?}: a fight-config value (fightCfg / the strength row), read live",
-"count": "{\"count\": <count id>, \"mul\": amt?, \"add\": amt?, \"div\": int?, \"cap\": amt?, \"floor0\": bool?}: floor(count / div) * mul + add, then min(cap)",
+"count": "{\"count\": <count id>, \"mul\": amt?, \"add\": amt?, \"div\": int?, \"cap_n\": amt?, \"cap\": amt?, \"floor0\": bool?}: floor(min(count, cap_n) / div) * mul + add, then min(cap) (cap_n caps the count itself: SOFTSPOT)",
 "if": "{\"if\": cond, \"then\": amt, \"else\": amt}",
 "int": "a literal number",
 "lever": "{\"lv\": <lever id>, \"add\": amt?, \"mul\": amt?}: lever value (levers.json default) * mul + add",
@@ -32,7 +32,7 @@ selectors = {
 "corp_ptr_lands": "corp segments a pointer lands on after this END TURN's spin (pointerLands)",
 "corp_ptr_now": "corp segments under a pointer now (ptrCorp)",
 "corp_strongest": "corp segments by integrity desc, then index; param n",
-"corp_switched_off": "corp segments whose protocol is off this END TURN (switchedOff)",
+"corp_switched_off": "corp segments whose protocol is off this END TURN (switchedOff: JAM = all of them, unless param no_jam)",
 "corp_unhit_turn": "corp segments not damaged this turn (s.hitT), index order",
 "corp_weakest": "corp segments by integrity asc, then index; params n, unmarked (bool)",
 "corp_with_bomb": "corp segments carrying one of your TIME BOMB charges",
@@ -69,7 +69,7 @@ selectors = {
 "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
 "wheel": "the corp wheel (wheel statuses: cs)"
 }
-conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon")
+conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "card_took", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_next_to_gun", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon")
 ops = {
 "aim": {
 "desc": "lock a CRUSH (crushPick) or WAVE (wavePick) on your segment; it lands next END TURN (s.aim)",
@@ -301,15 +301,18 @@ ops = {
 "rng": "none"
 },
 "hit": {
-"desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus; nb_sel / nb_n: the listed neighbors (taken before the main hit) are hit for nb_n after it (SCATTER); ignore_block: GUARD and BULWARK do not apply (CRUSH); src plain = an unattributed hit outside the play phase (no card modifiers); cm = COUNTERMEASURE-class reflect",
+"desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus; nb_sel / nb_n: the listed neighbors (taken before the main hit) are hit for nb_n after it (SCATTER); ignore_block: GUARD and BULWARK do not apply (CRUSH); no_jam: selector corp_switched_off without the JAM clause (U_DISABLE); live_if: a segment condition re-checked as the hit reaches each listed segment (GUNLINE, DOMINO: a segment taken by an earlier hit of the op counts), the fight-wide counts of n read once before the first; src plain = an unattributed hit outside the play phase (no card modifiers); cm = COUNTERMEASURE-class reflect",
 "hook": "card play (A2.4) or the hook of the enclosing trigger",
 "params": {
 "ignore_block": "bool",
+"live_if": "cond",
 "n": "amt",
 "nb_n": "amt",
 "nb_sel": "sel",
+"no_jam": "bool",
 "sel": "sel",
-"src": "enum:card,virus,area,protocol,counter,tick,tether,plan,cm,plain"
+"src": "enum:card,virus,area,protocol,counter,tick,tether,plan,cm,plain",
+"wall": "bool"
 },
 "rng": "none"
 },
@@ -526,7 +529,7 @@ ops = {
 "desc": "RECURSION",
 "hook": "play",
 "params": {},
-"rng": "fight stream: one shuffle of draw + discard sorted by id"
+"rng": "fight stream: one shuffle of the draw pile followed by the discard sorted by id (only the discard is sorted)"
 },
 "spend_hp": {
 "desc": "take min(max, hp - keep) integrity from the segment; result = spent",
@@ -592,9 +595,10 @@ ops = {
 "rng": "none"
 },
 "status_set": {
-"desc": "set the stacks of st to n (0 removes; STUN -> STUNCD, TRACED cleared after doubling, REBOOT waits at 1)",
+"desc": "set the stacks of st to n (0 removes, unless keep: the status stays at 0 as the page's STUN does; STUN -> STUNCD, TRACED cleared after doubling, REBOOT waits at 1)",
 "hook": "as parent",
 "params": {
+"keep": "bool",
 "n": "amt",
 "sel": "sel",
 "st": "st"
@@ -786,7 +790,7 @@ sel_params = {
 "wall": "bool: neighbors not across a WALL (nbx)"
 }
 cond_params = PackedStringArray("c", "if", "sel", "st", "types", "unmarked", "id", "flag", "n", "or_virus", "kind", "or_chain_free", "or_kind", "of", "tag", "side", "arch", "field")
-count_params = PackedStringArray("count", "mul", "add", "div", "cap", "floor0", "sel", "st", "radius")
+count_params = PackedStringArray("count", "mul", "add", "div", "cap_n", "cap", "floor0", "sel", "st", "radius")
 rules = {
 "chain_energy_add": "+ n energy per segment you take (fightCfg0 L793 chainEnergy)",
 "chain_keep": "CHAIN is not reset at END TURN, kept up to n (endTurn L1244)",

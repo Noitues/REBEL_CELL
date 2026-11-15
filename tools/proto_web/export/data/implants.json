@@ -1065,12 +1065,12 @@
         "op": "heal",
         "sel": "ours_weakest",
         "n": {
-         "count": "energy_unspent",
-         "cap": {
-          "lv": "spOverMax"
-         },
+         "lv": "spOverHp",
          "mul": {
-          "lv": "spOverHp"
+          "count": "energy_unspent",
+          "cap": {
+           "lv": "spOverMax"
+          }
          }
         }
        }
@@ -1250,8 +1250,9 @@
       "op": "trigger",
       "on": "play.after",
       "once": "fight",
+      "prio": 10,
       "if": {
-       "c": "taken_gt0"
+       "c": "card_took"
       },
       "then": [
        {
@@ -1280,6 +1281,7 @@
       "op": "damage_mod",
       "stage": "virus_tick",
       "src": "virus",
+      "prio": 1,
       "add": 1,
       "if": {
        "c": "seg_virus_ge",

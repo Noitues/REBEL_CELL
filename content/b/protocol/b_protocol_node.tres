@@ -21,11 +21,11 @@ ops = {
 "passive": [],
 "proto": [{
 "n": {
-"lv": "proNode"
+"cfg": "pro.node"
 },
 "op": "hit",
 "reach": {
-"lv": "nodeReach"
+"cfg": "pro.reach"
 },
 "sel": "self_ours_within",
 "src": "protocol"

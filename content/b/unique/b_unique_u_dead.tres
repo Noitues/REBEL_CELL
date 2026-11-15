@@ -27,7 +27,8 @@ ops = {
 },
 "op": "hit",
 "sel": "self_corp_nb",
-"src": "area"
+"src": "area",
+"wall": true
 }]
 }]
 }

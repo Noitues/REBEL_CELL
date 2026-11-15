@@ -21,6 +21,7 @@ ops = {
 "lv": "stStaticPct",
 "mul": -1
 },
+"prio": 4,
 "round": "up",
 "src": "card",
 "stage": "hitmods_card"

@@ -19,6 +19,7 @@ ops = {
 "pct": {
 "lv": "stExposedPct"
 },
+"prio": 4,
 "round": "up",
 "src": "card",
 "stage": "hitmods_card"
@@ -31,6 +32,7 @@ ops = {
 "pct": {
 "lv": "stExposedPct"
 },
+"prio": 4,
 "round": "up",
 "src": "area",
 "stage": "hitmods_card"

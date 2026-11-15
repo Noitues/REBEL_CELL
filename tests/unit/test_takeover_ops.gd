@@ -4,7 +4,7 @@ extends GutTest
 
 ## Plan-step and wall operations whose pickers (crushPick, wavePick, wallPick, sealPick, junkIn, the PWALL bars)
 ## are END TURN code: slice S4 ports them with the resolver (docs/handoff/STATE_rules.md).
-const PENDING: Array = ["aim", "aim_land", "junk_in", "seal_corp", "wall_corp", "wall_own"]
+const PENDING: Array = []
 
 var C: TakeoverContent = null
 var s: TakeoverState = null
@@ -53,7 +53,7 @@ func test_every_vocabulary_op_of_the_fight_has_a_handler() -> void:
 	for id in vocab.ops.keys():
 		if not String(id).begins_with("r_") and not TakeoverEffects.has_handler(id):
 			missing.append(id)
-	assert_eq(missing, PENDING, "every fight operation has a handler but the listed END TURN plan ops")
+	assert_eq(missing, PENDING, "every fight operation has a handler")
 
 
 func test_hit_damages_and_takes_at_zero() -> void:
