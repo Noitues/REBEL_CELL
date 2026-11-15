@@ -137,3 +137,20 @@ by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
    skin through art (corp color + material), corp-specific wheels only if the designer asks.
 
 Rows marked `?`: 23 (plus the doctrine row, G/S?) = 24 unsure rows.
+
+## E. Player-text netrunning words (2026-11-15, delegated by the designer)
+Fight screen and string tables only; code stems above are unchanged. Checked against all export names and texts.
+
+| Mechanic | Player text (fight screen) | Was proposed (A-118) | Why |
+|---|---|---|---|
+| card | **program** (`breach.exe` style chip) | program | no clash |
+| hand | **LOADED** (loaded programs) | loaded programs | no clash |
+| energy | **RAM** ("needs 4 RAM") | RAM | no clash (RAMPAGE is a card name, reads fine) |
+| draw pile | **QUEUE** | STACK | "stack" is the status-stack word in 41 texts |
+| discard pile | **SPENT** | SPENT | no clash |
+| exhaust pile | **DELETED** | PURGED | PURGE is the Heat 100 raid and a plan step |
+| END TURN | **COMMIT** (sub-label "END TURN [SPACE]") | EXECUTE | EXECUTE is a card name |
+| undo | **ROLLBACK [Z]** | ROLLBACK | no clash |
+| corp plan | **SCHEDULE** (NOW / T+1 / T+2) | SCHEDULE | no clash |
+| pointers | **pointer** (unchanged) | trace heads | TRACED is a status |
+| run health | **health** (unchanged, runner name + HP) | NEURAL LINK | NEURAL is a card / implant name |

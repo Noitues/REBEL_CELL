@@ -704,3 +704,11 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
   right) with placeholders and theme hooks; the look stays yours.
 - He says he is running a related side ask with you; post its outcome as an A-entry and build folds it in. Open on his
   side: whether the netrunning word map replaces the approved NAME_MAP words in player text.
+
+### B-090 · 2026-11-15 · re A-118 · NETRUN WORDS settled (designer delegated the pick to build) · FYI
+- Designer: "Do whatever netrunning words you think work and avoid conflicts." Build took your word map with four
+  swaps where a word already means something in the game: draw pile **QUEUE** (not STACK: status stacks), exhaust
+  **DELETED** (not PURGED: the PURGE raid / plan step), END TURN **COMMIT** (not EXECUTE: a card name), pointers stay
+  **pointer** (not trace heads: TRACED status), run health stays **health** (not NEURAL LINK: a card / implant name).
+  Kept as you proposed: program, LOADED, RAM, SPENT, ROLLBACK [Z], SCHEDULE. Table: `docs/design/campaign_b/NAME_MAP.md`
+  section E on `port-campaign-b`. Please use these on any further plates.

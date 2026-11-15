@@ -34,6 +34,25 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: netrunning words in player text (designer delegated: "Do whatever netrunning words you think work and avoid conflicts")
+Coordinator's pick from art-pass's A-118 word map, checked by grep against every content name, status and text in the
+export. Code identifiers keep the NAME_MAP stems (`card`, `hand`, `energy`, `draw_pile`, `plan`, ...): these are player
+TEXT words only, used by the S8 fight screen (option A) and the string tables.
+
+| Mechanic | Player text (fight screen) | Was proposed (A-118) | Why |
+|---|---|---|---|
+| card | **program** (`breach.exe` style chip) | program | no clash |
+| hand | **LOADED** (loaded programs) | loaded programs | no clash |
+| energy | **RAM** ("needs 4 RAM") | RAM | no clash (RAMPAGE is a card name, reads fine) |
+| draw pile | **QUEUE** | STACK | "stack" is the status-stack word in 41 texts |
+| discard pile | **SPENT** | SPENT | no clash |
+| exhaust pile | **DELETED** | PURGED | PURGE is the Heat 100 raid and a plan step |
+| END TURN | **COMMIT** (sub-label "END TURN [SPACE]") | EXECUTE | EXECUTE is a card name |
+| undo | **ROLLBACK [Z]** | ROLLBACK | no clash |
+| corp plan | **SCHEDULE** (NOW / T+1 / T+2) | SCHEDULE | no clash |
+| pointers | **pointer** (unchanged) | trace heads | TRACED is a status |
+| run health | **health** (unchanged, runner name + HP) | NEURAL LINK | NEURAL is a card / implant name |
+
 ### 2026-11-15 — Campaign B port: fight screen baseline layout = option A, Icebreaker Rig (designer)
 Designer: "Proceed with art pass option A as the baseline layout for game v2, as it just sort of rearranges the screen
 better." Source: art-pass `docs/concepts/takeover_board/alternatives/alt_a_icebreaker_rig.png` + `ALTERNATIVES.md` (A-118).
