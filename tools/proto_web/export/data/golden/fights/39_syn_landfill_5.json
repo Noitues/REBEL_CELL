@@ -1,0 +1,103 @@
+{
+ "kind": "fight",
+ "id": "syn:landfill:5",
+ "scenario": null,
+ "name": "syn:landfill:5",
+ "spec": {
+  "arch": "landfill",
+  "build": "CHAIN",
+  "kind": "fight",
+  "seed": 738,
+  "tier": 5
+ },
+ "driver": {
+  "seed_string": "g:syn:landfill:5",
+  "cap": 70,
+  "policy": "lcg(fnv1a(seed_string)); each step: 90% a random legal play move (unique and POWER cards weighted x4), else END TURN; stop at the outcome; one continue after it"
+ },
+ "rng": {
+  "streams": [
+   "fight",
+   "fight spin (per turn)",
+   "fight escalation order"
+  ],
+  "seeds": {
+   "fight_seed": 189441419,
+   "fight_state_at_start": 452399341
+  },
+  "note": "fight_seed = S.iseed (spin and escalation streams derive from it), fight_state_at_start = S.rng; see rng.json"
+ },
+ "moves": [
+  "play:0@11",
+  "play:3@11",
+  "play:0@11",
+  "end",
+  "play:1@11",
+  "play:0",
+  "end",
+  "play:1",
+  "play:0@1",
+  "play:3@11",
+  "end",
+  "play:1",
+  "play:1@1",
+  "play:0@0",
+  "play:0@1",
+  "end",
+  "end",
+  "end",
+  "continue"
+ ],
+ "coverage_tags": [
+  "arch:landfill",
+  "card:BREACH",
+  "card:DAISY",
+  "card:FOLLOWUP",
+  "card:MOMENTUM",
+  "card:OVERCLOCK",
+  "card:PINCER",
+  "card:RAMPAGE",
+  "card:RICOCHET",
+  "card:SNOWBALL",
+  "imp:CHAINRX",
+  "imp:HOTSTREAK",
+  "junk:BURN",
+  "junk:GLITCH",
+  "out:lost",
+  "plan:DUMP BURN",
+  "plan:DUMP GLITCH",
+  "plan:LOCK WAVE",
+  "plan:PURGE",
+  "plan:SEAL",
+  "plan:WAVE",
+  "seg:CACHE",
+  "seg:NODE",
+  "seg:RELAY",
+  "seg:SPAWNER",
+  "seg:TURRET",
+  "st:SEALED",
+  "up:+",
+  "up:base"
+ ],
+ "steps": [
+  {"move":"play:0@11","forecast":null,"digest":{"screen":"fight","turn":1,"rot":0,"energy":2,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:6:0:","c:NODE:15:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:15:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:CACHE:13:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:TURRET:16:0:","c:NODE:13:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["36:RICOCHET","35:RICOCHET","27:FOLLOWUP","22:BREACH"],"draw_pile":[32,34,39,38,37,21,23,31,33,29,28],"discard_pile":[30],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP BURN","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:3@11","forecast":null,"digest":{"screen":"fight","turn":1,"rot":0,"energy":1,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:6:0:","c:NODE:15:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:15:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:CACHE:13:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:TURRET:16:0:","c:NODE:10:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["36:RICOCHET","35:RICOCHET","27:FOLLOWUP"],"draw_pile":[32,34,39,38,37,21,23,31,33,29,28],"discard_pile":[30,22],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP BURN","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0@11","forecast":null,"digest":{"screen":"fight","turn":1,"rot":0,"energy":0,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:6:0:","c:NODE:15:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:15:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:CACHE:13:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:TURRET:16:0:","c:NODE:7:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["35:RICOCHET","27:FOLLOWUP"],"draw_pile":[32,34,39,38,37,21,23,31,33,29,28],"discard_pile":[30,22,36],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP BURN","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — END TURN: owned 1→1, health 32→32 (no segment of yours is retaken, no trace)","digest":{"screen":"fight","turn":2,"rot":2,"energy":3,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:2:0:","c:NODE:15:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:15:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:CACHE:13:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:TURRET:16:0:","c:NODE:7:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["33:MOMENTUM+","31:FOLLOWUP"],"draw_pile":[34,23,38,9001,28,21,9002,32,29,37,39],"discard_pile":[30,22,36,35,27],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP GLITCH","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:1@11","forecast":null,"digest":{"screen":"fight","turn":2,"rot":2,"energy":2,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:2:0:","c:NODE:15:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:15:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:CACHE:13:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:TURRET:16:0:","c:NODE:2:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["33:MOMENTUM+"],"draw_pile":[34,23,38,9001,28,21,9002,32,29,37,39],"discard_pile":[30,22,36,35,27,31],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP GLITCH","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0","forecast":null,"digest":{"screen":"fight","turn":2,"rot":2,"energy":4,"phase":"play","outcome":"","health":[32,32],"segments":["u:NODE:2:0:","c:NODE:15:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:15:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:CACHE:13:0:","c:RELAY:15:0:","c:CACHE:13:0:","c:TURRET:16:0:","c:NODE:2:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":[],"draw_pile":[34,23,38,9001,28,21,9002,32,29,37,39],"discard_pile":[30,22,36,35,27,31,33],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP GLITCH","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — WARNING: END TURN: owned 1→1, health 32→23 (-1 health = segment 0 (NODE) retaken by NODE TRACE (NODE@1) (-1)); THROWN OUT: you will hold 0 segments: -8 health, re-enter at segment 0. end stays a legal move (the page asks for a second click); play a card that changes the result first, or undo.","digest":{"screen":"fight","turn":3,"rot":0,"energy":4,"phase":"play","outcome":"","health":[23,32],"segments":["u:NODE:6:0:","c:NODE:13:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:17:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:CACHE:15:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["21:BREACH","38:SNOWBALL","29:DAISY","9002:BURN","9001:BURN"],"draw_pile":[9003,9004,34,32,23,37,28,39],"discard_pile":[30,22,36,35,27,31,33],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"PURGE","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:1","forecast":null,"digest":{"screen":"fight","turn":3,"rot":0,"energy":4,"phase":"play","outcome":"","health":[23,32],"segments":["u:NODE:6:0:","c:NODE:13:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:17:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:CACHE:15:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["21:BREACH","29:DAISY","9002:BURN","9001:BURN","39:RAMPAGE+"],"draw_pile":[9003,9004,34,32,23,37,28],"discard_pile":[30,22,36,35,27,31,33,38],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"PURGE","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0@1","forecast":null,"digest":{"screen":"fight","turn":3,"rot":0,"energy":3,"phase":"play","outcome":"","health":[23,32],"segments":["u:NODE:6:0:","c:NODE:10:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:17:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:CACHE:15:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["29:DAISY","9002:BURN","9001:BURN","39:RAMPAGE+"],"draw_pile":[9003,9004,34,32,23,37,28],"discard_pile":[30,22,36,35,27,31,33,38,21],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"PURGE","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:3@11","forecast":null,"digest":{"screen":"fight","turn":3,"rot":0,"energy":3,"phase":"play","outcome":"","health":[23,32],"segments":["u:NODE:6:0:","c:NODE:10:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:17:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:CACHE:15:0:","c:RELAY:15:0:","c:CACHE:15:0:","c:TURRET:16:0:","u:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["29:DAISY","9002:BURN","9001:BURN"],"draw_pile":[9003,9004,34,32,23,37,28],"discard_pile":[30,22,36,35,27,31,33,38,21,39],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"PURGE","chain":1,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — END TURN: owned 2→1, health 23→20 (-3 health = segment 11 (NODE) retaken by the counterattack (-1), BURN in hand (-2))","digest":{"screen":"fight","turn":4,"rot":3,"energy":3,"phase":"play","outcome":"","health":[20,32],"segments":["u:NODE:2:0:","c:NODE:10:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:19:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:CACHE:17:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["28:OVERCLOCK","37:SNOWBALL+"],"draw_pile":[9003,9004,34,32,23],"discard_pile":[30,22,36,35,27,31,33,38,21,39,29,9002,9001],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"SEAL","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:1","forecast":null,"digest":{"screen":"fight","turn":4,"rot":3,"energy":3,"phase":"play","outcome":"","health":[20,32],"segments":["u:NODE:2:0:","c:NODE:10:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:19:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:CACHE:17:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["28:OVERCLOCK","23:BREACH"],"draw_pile":[9003,9004,34,32],"discard_pile":[30,22,36,35,27,31,33,38,21,39,29,9002,9001,37],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"SEAL","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:1@1","forecast":null,"digest":{"screen":"fight","turn":4,"rot":3,"energy":2,"phase":"play","outcome":"","health":[20,32],"segments":["u:NODE:2:0:","c:NODE:7:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:19:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:CACHE:17:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["28:OVERCLOCK"],"draw_pile":[9003,9004,34,32],"discard_pile":[30,22,36,35,27,31,33,38,21,39,29,9002,9001,37,23],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"SEAL","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0@0","forecast":null,"digest":{"screen":"fight","turn":4,"rot":3,"energy":2,"phase":"play","outcome":"","health":[20,32],"segments":["u:NODE:2:0:","c:NODE:5:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:19:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:CACHE:17:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:TURRET:16:0:","c:NODE:1:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["32:DAISY"],"draw_pile":[9003,9004,34],"discard_pile":[30,22,36,35,27,31,33,38,21,39,29,9002,9001,37,23,28],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"SEAL","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0@1","forecast":null,"digest":{"screen":"fight","turn":4,"rot":3,"energy":1,"phase":"play","outcome":"","health":[20,32],"segments":["u:NODE:2:0:","c:NODE:3:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:19:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:CACHE:17:0:","c:RELAY:15:0:","c:CACHE:17:0:","c:TURRET:16:0:","c:NODE:1:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":[],"draw_pile":[9003,9004,34],"discard_pile":[30,22,36,35,27,31,33,38,21,39,29,9002,9001,37,23,28,32],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"SEAL","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — WARNING: END TURN: owned 1→1, health 20→11 (-1 health = segment 0 (NODE) retaken by NODE TRACE (NODE@1) (-1)); THROWN OUT: you will hold 0 segments: -8 health, re-enter at segment 0. end stays a legal move (the page asks for a second click); play a card that changes the result first, or undo.","digest":{"screen":"fight","turn":5,"rot":4,"energy":4,"phase":"play","outcome":"","health":[11,32],"segments":["u:NODE:6:0:SEALED=1","c:NODE:1:0:SEALED=1","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:21:0:","c:RELAY:15:0:","c:CACHE:19:0:","c:CACHE:19:0:","c:RELAY:15:0:","c:CACHE:19:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2],"intent2":[-3,2,-2,-3,-2,3,3,2],"hand":["34:MOMENTUM+","9004:GLITCH","9003:GLITCH","38:SNOWBALL","23:BREACH"],"draw_pile":[22,27,21,28,30,37,32,29,9001,9002,35,39,33,31,36],"discard_pile":[],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[1,0],"disarm":[],"perm_disarm":[],"plan_step":"LOCK WAVE","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — WARNING: END TURN: owned 1→1, health 11→2 (-1 health = segment 0 (NODE) retaken by the counterattack (-1)); THROWN OUT: you will hold 0 segments: -8 health, re-enter at segment 0. end stays a legal move (the page asks for a second click); play a card that changes the result first, or undo.","digest":{"screen":"fight","turn":6,"rot":5,"energy":3,"phase":"play","outcome":"","health":[2,32],"segments":["u:NODE:6:0:","c:NODE:1:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:21:0:","c:RELAY:15:0:","c:CACHE:19:0:","c:CACHE:19:0:","c:RELAY:15:0:","c:CACHE:19:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2,2],"intent2":[-3,2,-2,-3,-2,3,3,2,-1],"hand":["36:RICOCHET","31:FOLLOWUP"],"draw_pile":[22,27,21,28,30,37,32,29,9001,9002,35,39,33],"discard_pile":[34,38,23],"exhaust_pile":[9004,9003],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"WAVE","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — WARNING: END TURN: owned 1→0, health 2→0 (-3 health = segment 0 (NODE) retaken by the wheel's plan (WAVE) (-1), CRUSH (-2)); THROWN OUT: you will hold 0 segments: -8 health, re-enter at segment 0; THIS KILLS Rook: runner, deck and unbanked loot are lost (the SAFETY NET saves Rook this once: the street ends and the unbanked loot is lost; Heat +15). end stays a legal move (the page asks for a second click); play a card that changes the result first, or undo.","digest":{"screen":"fight","turn":7,"rot":3,"energy":3,"phase":"play","outcome":"lost","health":[0,32],"segments":["c:NODE:3:0:","c:NODE:1:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:23:0:","c:RELAY:15:0:","c:CACHE:21:0:","c:CACHE:21:0:","c:RELAY:15:0:","c:CACHE:21:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2,2],"intent2":[-3,2,-2,-3,-2,3,3,2,-1],"hand":[],"draw_pile":[22,27,21,28,30,37,32,29,9001,9002,35,39,33],"discard_pile":[34,38,23,36,31],"exhaust_pile":[9004,9003],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP BURN","chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"continue","forecast":null,"digest":{"screen":"reward","heat":15,"hq":[20,20],"credits":0,"step":0,"result":null,"end_kind":null,"safety_net":false,"imps":["CHAINRX","HOTSTREAK"],"hacks":[],"kit":{},"ops_unlocked":["GUNNER","HACKER"],"lost_ops":[],"crew":[{"cs":"Rook","cls":"GUNNER","lv":2,"xp":8,"traits":["POINTMAN","OVERCLOCK"],"tal":[],"deck":{"n":16,"h":"420fdb49"}},{"cs":"Nyx","cls":"HACKER","lv":1,"xp":0,"traits":["SPOTTER","GHOST"],"tal":[],"deck":{"n":10,"h":"565d953b"}}],"sites":"A1:open:0,A2:locked:0,A3:open:0,B1:open:0,B2:locked:0,B3:locked:0,C1:open:0,C2:locked:0,C3:locked:0,D1:open:0,D2:locked:0,D3:locked:0,E1:open:0,E2:locked:0,E3:locked:0,HQ:locked:0","fights_n":2,"raids_n":0,"moves":19,"last":"lost","last_fight":{"screen":"fight","turn":7,"rot":3,"energy":3,"phase":"play","outcome":"lost","health":[0,32],"segments":["c:NODE:3:0:","c:NODE:1:0:","c:SPAWNER:16:0:","c:TURRET:16:0:","c:NODE:23:0:","c:RELAY:15:0:","c:CACHE:21:0:","c:CACHE:21:0:","c:RELAY:15:0:","c:CACHE:21:0:","c:TURRET:16:0:","c:NODE:3:0:"],"pointers":[0,4,8],"intent":[2,-2,3,1,1,-2,-1,-2,2],"intent2":[-3,2,-2,-3,-2,3,3,2,-1],"hand":[],"draw_pile":[22,27,21,28,30,37,32,29,9001,9002,35,39,33],"discard_pile":[34,38,23,36,31],"exhaust_pile":[9004,9003],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":"DUMP BURN","chain":0,"esc_steps":0,"powers":{}}}}
+ ]
+}

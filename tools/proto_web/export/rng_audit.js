@@ -6,21 +6,21 @@
 const vm=require("vm");
 
 /* functions that only wrap a draw: skipped when naming the call site */
-const GENERIC=new Set(["rnd","shuffle","pick","pickN","Object.<anonymous>","Array.map","Array.forEach","Array.sort","Array.filter","Array.find","Array.some","Array.every","Array.reduce","new","eval","runInContext","Script.runInContext","Module._compile","<anonymous>","anonymous"]);
+const GENERIC=new Set(["X.rng","chance","ri","rn","draw1","drawFrom","rarPick","junkIn","rnd","shuffle","pick","pickN","Object.<anonymous>","Array.map","Array.forEach","Array.sort","Array.filter","Array.find","Array.some","Array.every","Array.reduce","new","eval","runInContext","Script.runInContext","Module._compile","<anonymous>","anonymous"]);
 /* the ten documented streams, recognized by the function that draws (stack) or by the identity of the state object */
 const BY_FN=[
   ["spinAt","fight spin (per turn)"],["escOrderOf","fight escalation order"],["streetGen","street (per site visit)"],["uniqueRoll","unique roll"],
-  ["orand","operatives (orng)"],["genLayout","raid layout"],["genPaths","raid layout"],["maybeRaid","raid source"],["routeFor","raid source"]];
+  ["orand","operatives (orng)"],["rollSet","operatives (orng)"],["doctrineOf","raid doctrine pick"],["genLayout","raid layout"],["genPaths","raid layout"],["maybeRaid","raid source"],["routeFor","raid source"]];
 
 function frames(stack){
   const out=[];for(const l of String(stack).split("\n").slice(1)){
-    const m=/at (?:new )?([A-Za-z0-9_$.<>]+) [(].*:([0-9]+):([0-9]+)[)]/.exec(l);if(m)out.push({fn:m[1],line:+m[2]});
+    const m=/at (?:new )?([A-Za-z0-9_$.<>]+) [(].*:([0-9]+):([0-9]+)[)]/.exec(l);if(m)out.push({fn:m[1].replace(/^Object\./,""),line:+m[2]});
     else{const m2=/at .*:([0-9]+):([0-9]+)$/.exec(l);if(m2)out.push({fn:"<anonymous>",line:+m2[1]})}}
   return out}
 
 /* run the audit over campaigns [{seed,list}]; returns {streams:{name:{draws}}, unknown:[...], draw_order:{fn:{...}}, total} */
-function audit(loadPage,campaigns,apply){
-  Error.stackTraceLimit=14;
+function audit(loadPage,campaigns,apply,lineOffset){const OFF=lineOffset||0;
+  Error.stackTraceLimit=24;
   const streams={},unknown={},byFn={};let total=0;
   for(const e of campaigns){const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(e.seed);
     const X=vm.runInContext("__XP",c);
@@ -38,7 +38,7 @@ function audit(loadPage,campaigns,apply){
       streams[name]=(streams[name]||0)+1;if(/copy/.test(name))return;
       const k=first.fn;const rec=byFn[k]||(byFn[k]={stream:{},sites:new Map(),seq:[],seqFull:0});
       rec.stream[name]=(rec.stream[name]||0)+1;
-      const sk=first.line+":"+kind;rec.sites.set(sk,(rec.sites.get(sk)||0)+1);
+      const sk=(first.line+OFF)+":"+kind;rec.sites.set(sk,(rec.sites.get(sk)||0)+1);
       rec.seqFull++;const last=rec.seq[rec.seq.length-1];
       if(last&&last.site===sk)last.n++;else if(rec.seq.length<48)rec.seq.push({site:sk,n:1})};
     try{for(const m of e.list){if(!(apply?apply(c,m):!(c.CMA.move(m)||{}).ok===false))throw new Error("audit: move refused "+m)}}finally{X.rng=null}}

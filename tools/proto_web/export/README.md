@@ -1,34 +1,44 @@
 # Prototype export for the Godot port
 
 Machine-readable half of the port spec (designer 2026-11-14: the game is data driven, tuning must not cost reintegration work).
-Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v35-1 (2026-11-14)`); branch `game-v2`
+Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v36-1 (2026-11-14)`); branch `game-v2`
 (the commit is the one that contains this folder: `git log -1 -- tools/proto_web/export`).
 
 ## Regenerate
 ```
 node tools/proto_web/export/export_proto.js            # all tables + golden runs (reads golden/selection.json)
-node tools/proto_web/export/export_proto.js --select   # re-choose the golden runs (slow, minutes; writes golden/selection.json)
+node tools/proto_web/export/export_proto.js --select   # re-choose the golden runs (slow, 40+ min; writes golden/selection.json; KEEP_RAIDS=1 keeps the chosen raids and takes a few minutes)
+node tools/proto_web/export/export_proto.js --probe-scripted [id]   # runs only the scripted fights (golden_sources/scripted_fights.json) and prints the rare tags each one covers
+node tools/proto_web/export/export_proto.js --record-campaigns 2,3,4   # re-records the bot-played campaigns (golden_sources/campaigns.json), about 2 min each
+node tools/proto_web/export/rng_audit.js               # prints the RNG audit of campaign 1 alone (the export runs it over all recorded campaigns)
 node tools/proto_web/export/export_proto.js --no-golden
-node tools/proto_web/export/replay_golden.js           # replays every golden run through a fresh page; exit 0 = all digests equal
+node tools/proto_web/export/replay_golden.js           # replays every golden run (fights, raids, campaigns) through a fresh page; exit 0 = all digests equal
+node tools/proto_web/export/replay_golden_legacy.js    # the replay of the first export (old digest format): proves a page edit changed no behavior against goldens exported at 9d1d0a6e
 ```
 No dependencies, no DOM. The script loads the page in a `vm`, reads its tables, prints the counts and FAILS LOUDLY when an expected
-table is missing. Two runs give identical bytes (tested). Page hooks: none added (the tables are read through the page's own
-exports `TK`, `AM`, `CMA`, top-level consts reachable by `vm.runInContext`, and the source text of closure-internal items).
+table is missing. Two runs give identical bytes (tested). Page hooks now present in `campaign_auto.html` (both are export-only, no behavior change; proven by `replay_golden_legacy.js` = 0 mismatches over 83 files / 3227 steps
+before any golden was regenerated): `AM.__export` (TURRET_SITES, SYS, DOCTRINE_PUN / DOCTRINE_SYN, RB19, genLayout, genPaths, doctrineWave, wCalc: closure data and functions the
+export could not reach) and the switch `__XP = {rng, cov}` (null in play: the export sets `__XP.rng` to count RNG draws per stream and call site and `__XP.cov` to see every status
+the fight applies). Everything else is read through the page's own exports `TK`, `AM`, `CMA`, top-level consts and the source text of closure-internal items.
 
 ## Files (`data/`)
 | file | content |
 |---|---|
-| `levers.json` | every lever: id, domain (netrun / raid / campaign), default, group (text before the colon of the description), description |
+| `levers.json` | every lever (762): id, domain (netrun / raid / campaign), default, group (text before the colon of the description = a prototype version label), description, `config` |
 | `cards.json`, `implants.json`, `uniques.json`, `statuses.json`, `builds.json`, `junk.json` | netrun content; card numbers live in the card's hand-written `fn` (see `code_only.json`), the page's own `text_base / text_up1 / text_up2` hold them as text |
 | `wheels.json`, `plans.json`, `strength_table.json`, `protocols.json` | netrun corp: 29 wheels with plan and wall / seal rule, plan steps, `TK.TIER` rows and the site-tier -> row mapping, segment types and protocols |
 | `street_gen.json`, `campaign.json`, `classes.json` | street generation levers + 10 sample streets, city / Heat / raid / HQ / recruit / price levers, the 4 classes |
 | `weapons.json`, `mods.json`, `devices.json`, `emplacements.json`, `talents.json`, `traits.json`, `units.json`, `doctrines.json`, `raid_levels.json`, `chains.json`, `roles.json`, `rbuilds.json`, `layouts.json`, `site_slots.json` | raid content |
-| `ref_decks.json`, `ref_crews.json`, `scenarios.json` | 180 resolved reference decks, the 60 raid reference crews, all 2217 built-in scenario specs |
-| `rng.json` | the RNG algorithm, how each stream is seeded, 20 samples per stream for seed 1 |
+| `ref_decks.json`, `ref_crews.json`, `scenarios.json` | 180 resolved reference decks, the 60 raid reference crews, all 2439 built-in scenario specs |
+| `rng.json` | the RNG algorithm, how each stream is seeded (eleven streams: the ten first documented + the raid doctrine pick found by the audit), 20 samples per stream for seed 1, `draw_order` (per drawing function: streams, draw counts per call site, the first call sequence) and `audit` (verdict over the 3 campaigns: 602k draws) |
 | `code_only.json` | source text of every hand-written function the data refers to (`"$fn:<path>"`): the port hand-writes these |
-| `golden/` | recorded runs (fights, raids) with a digest after every move; `golden/README.md` states the digest format |
+| `golden/` | recorded runs: 64 fights (12 hand-scripted), 32 raids (each ends in the raid aftermath), 3 full bot-played campaigns (2 won, 1 lost; 384 checkpoints) with digests; `golden/README.md` states the digest format and the coverage |
 | `export_info.json` | build id, counts, warnings of the last export |
 | `../ENGINE_ORDER.md` | the order of resolution, from the code |
+
+**`config` rule (levers.json).** Each lever names the generated Godot config it goes to: `fight`, `street`, `raid` or `campaign`. Domain `raid` -> `raid`; domain `campaign` -> `campaign`; domain `netrun` -> `street` when every read of the lever (`LV.<id>`) sits in reward / offer / implant roll / upgrade price code (`rollOffer`, `rollPowers`, `rollImps`, `classOffers`, `starterCards`, `up2Cost`) or the id is a reward-weight family read through a computed name (`rwC1..`, `iwU2..`); every other `netrun` lever (card, status, unique, plan and wheel rules) -> `fight`. The `group` field stays the prototype's version label.
+
+Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v36-1`.
 
 Conventions: pretty JSON, keys sorted, rows sorted by id, US English. `"$fn:<path>"` = the behavior is a function in the page; its source
 is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netrun and raid lever sets share some names.

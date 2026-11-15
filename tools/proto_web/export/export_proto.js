@@ -286,10 +286,23 @@ function exportRng(){
     {name:"raid source",used_for:"maybeRaid / routeFor: which frontier site the raid starts at (one draw, floor(rnd*cands.length)); thr = the Heat threshold index, C.raids.length = raids so far",seed_expr:"(imul(C.seed,0x9E3779B1)^imul(thr+1,0x85EBCA6B)^(C.raids.length*0x27D4EB2F))|0",init:(imul(seed,0x9E3779B1)^imul(0+1,0x85EBCA6B)^(0*0x27D4EB2F))|0,example:"seed 1, thr 0, no raid yet"},
     {name:"raid round state",used_for:"AM.newState: raid shop rolls (weapons, devices, mods), rarity picks, operative trait / talent rolls inside the raid, wave composition (doctrineWave); seed = raidSeed(C) = (imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0",seed_expr:"(imul(raidSeed,0x9E3779B1)^0x2C1B3A)|0",init:(imul(imul(seed,92821)+1*68917+1*31|0,0x9E3779B1)^0x2C1B3A)|0,example:"campaign seed 1, rctx.seed 1, st 1"},
     {name:"raid layout",used_for:"genLayout attempt loop: stream per attempt att (0..399)",seed_expr:"(imul((spec.seed|0)||1,0x9E3779B1)^imul(att+1,0x85EBCA6B))|0",init:(imul(1,0x9E3779B1)^imul(0+1,0x85EBCA6B))|0,example:"spec.seed 1, att 0"}
+  ,{name:"raid doctrine pick",used_for:"doctrineOf(C,tier): found by the S0b2 RNG audit (not in the first ten). Own stream r={rng:raidSeed(C)^0x3C6EF372} (the state is the XOR itself, NOT multiplied); two draws: u=rnd (compared with raidCounterPct once the raid number reaches raidCounterFrom) then floor(rnd*pool.length) picks the doctrine from ARMORED / SWARM / BLITZ (+ the four counter doctrines from raidCounterFrom); skipped (STANDARD) below the doctrineFrom tier or when a scenario forces the doctrine. raidSeed(C) = (imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0",seed_expr:"(raidSeed(C)^0x3C6EF372)|0",init:((imul(imul(seed,92821)+1*68917+1*31|0,1))^0x3C6EF372)|0,example:"campaign seed 1, rctx.seed 1, st 1"}
   ].map(s=>({...s,samples_seed_1:samples(s.init,20)}));
+  const AUD=rngAudit();
   write("rng.json",{note:"Algorithm 'mulberry32 variant' (the same in TK.rnd and AM.rnd). state is an int32; next(): t=(state=(state+0x6D2B79F5)|0); t=imul(t^(t>>>15),t|1); t^=t+imul(t^(t>>>7),t|61); value=((t^(t>>>14))>>>0)/4294967296. shuffle (Fisher-Yates from the end): for i=len-1..1: j=floor(next()*(i+1)); swap(i,j). pick(a)=a[floor(next()*len)]. Streams are plain {rng:int32} objects; the port must keep each draw in the same ORDER for bit-identical results, or may use another PRNG as long as every system has its own stream (then golden digests that depend on a draw cannot be matched: use the move lists with the stated seeds only with this exact algorithm). 20 sample values per stream for seed 1 follow.",
-    algorithm:{name:"mulberry32 (variant, state advanced before mixing)",add_constant:"0x6D2B79F5",source:{"TK.rnd":ev("TK.rnd").toString(),"AM.rnd (module-internal, same text; checked)":(()=>{const m=code.match(/function rnd\(s\)\{[^\n]*/g);if(!m||m.length<2||m[0]!==m[1])WARN.push("TK.rnd and AM.rnd texts differ or are not both found");return m?m[m.length-1]:null})()},shuffle:ev("TK.shuffle").toString(),pick:ev("TK.pick").toString()},streams:S},S.length);
+    algorithm:{name:"mulberry32 (variant, state advanced before mixing)",add_constant:"0x6D2B79F5",source:{"TK.rnd":ev("TK.rnd").toString().replace("if(__XP.rng)__XP.rng(s);",""),"AM.rnd (module-internal, same text; checked)":(()=>{const m=code.match(/function rnd\(s\)\{[^\n]*/g);if(!m||m.length<2||m[0]!==m[1])WARN.push("TK.rnd and AM.rnd texts differ or are not both found");return m?m[m.length-1].replace("if(__XP.rng)__XP.rng(s);",""):null})()},shuffle:ev("TK.shuffle").toString(),pick:ev("TK.pick").toString()},streams:S,draw_order:AUD.draw_order,audit:AUD.verdict},S.length);
 }
+
+/* RNG audit (S0b item 5): replays the recorded bot campaigns with the export-only switch __XP.rng and logs stream + call site of every draw (rng_audit.js) */
+function rngAudit(){
+  const CS=JSON.parse(fs.readFileSync(path.join(HERE,"golden_sources","campaigns.json"),"utf8"));
+  const r=require("./rng_audit.js").audit(loadPage,CS.campaigns,(c,m)=>campMove(c,m),html.slice(0,html.indexOf("<script>")).split("\n").length-1);
+  const named=Object.keys(r.streams).filter(k=>k!=="UNRESOLVED"&&!/copy/.test(k)).sort();
+  const verdict={campaigns:CS.campaigns.map(x=>x.seed),total_draws:r.total,draws_per_stream:r.streams,unresolved:r.unknown,
+    streams_beyond_the_ten:Object.keys(r.unknown).length?Object.keys(r.unknown):["raid doctrine pick (doctrineOf): one stream, two draws; now listed in streams (11th)"],
+    note:"Site numbers are line numbers of campaign_auto.html (build in export_info.json). Every draw of TK.rnd / AM.rnd over the recorded campaigns was attributed to a stream by the state object it advanced or by the drawing function. 'campaign' and 'fight' / 'raid round state' are the state objects; draws on forecast copies are excluded from draw_order (the exact forecast and previews run the rules on a copy)."};
+  if(Object.keys(r.unknown).length)WARN.push("RNG audit: UNRESOLVED draws (possible eleventh stream): "+Object.keys(r.unknown).join(" | ").slice(0,300));
+  return{draw_order:r.draw_order,verdict}}
 
 /* ------------------------------------------------------------------ 7. golden runs */
 /* The digest + driver functions below are mirrored in replay_golden.js (the replayer): keep them identical. */
@@ -304,7 +317,7 @@ function fightDigest(C,TKx){
   return{screen:C.screen,turn:S.turn,rot:S.rot,energy:S.en,phase:S.ph,outcome:S.outcome,health:[S.rhp==null?null:S.rhp,S.rhpMax==null?null:S.rhpMax],
     segments:S.segs.map(g=>g.owner[0]+":"+g.type+":"+g.hp+":"+(g.virus||0)+":"+stStr(g.st)),
     pointers:ptr,intent:S.intent,intent2:S.intent2,hand:S.hand.map(cardTag),draw_pile:S.draw.map(c=>c.id),discard_pile:S.discard.map(c=>c.id),exhaust_pile:S.exh.map(c=>c.id),
-    runner_status:sortedObj(S.rs),corp_status:sortedObj(S.cs),marks:sortedObj(S.marks),charges:S.charges,walls:S.walls,sealed:S.sealed,disarm:S.disarm,perm_disarm:S.permDis,
+    runner_status:sortedObj(S.rs),corp_status:sortedObj(S.cs),marks:sortedObj(S.marks),charges:S.charges,walls:S.walls,player_walls:S.pw,sealed:S.sealed,disarm:S.disarm,perm_disarm:S.permDis,
     plan_step:plan,chain:S.chain,esc_steps:S.escSteps,powers:sortedObj(S.powers)}}
 function raidDigest(C,AMx){
   const R=C.rs;if(!R||C.screen!=="raid")return{screen:C.screen};
@@ -346,8 +359,8 @@ function startRun(c,scn){c.CMA.dev.exact(true);const r=vm.runInContext("CMA.scen
 function applyMove(c,id){const r=c.CMA.move(id);return r}
 /* coverage of one fight run: everything a tag can name. Statuses count when applied (giveSt hook), not only when seen in a digest. */
 function newCov(){return{statuses:new Set(),plan:new Set(),cards:new Set(),ups:new Set(),segTypes:new Set(),arch:null,imps:new Set(),uniq:new Set(),outcome:null,bossvars:new Set(),junk:new Set()}}
-function noteFight(c,cov){const C=c.CMA.C;const S=C.S;if(!S)return;cov.arch=S.cfg.arch;for(const k of Object.keys(S.rs||{}))cov.statuses.add(k);for(const k of Object.keys(S.cs||{}))cov.statuses.add(k);for(const g of S.segs){cov.segTypes.add(g.type);for(const k of Object.keys(g.st||{}))cov.statuses.add(k)}
-  try{const st=c.TK.seqStepAt(S,S.turn);if(st)cov.plan.add(st.nm)}catch(e){}for(const k of Object.keys(S.cfg.imp||{}))if(S.cfg.imp[k])cov.imps.add(k);if(S.outcome)cov.outcome=S.outcome;
+function noteFight(c,cov){const C=c.CMA.C;const S=C.S;if(!S)return;cov.arch=S.cfg.arch;for(const k of Object.keys(S.rs||{}))cov.statuses.add(k);for(const k of Object.keys(S.cs||{}))cov.statuses.add(k);if(S.walls&&S.walls.length)cov.statuses.add("WALL");if(S.pw&&S.pw.length)cov.statuses.add("PWALL");for(const g of S.segs){cov.segTypes.add(g.type);for(const k of Object.keys(g.st||{}))cov.statuses.add(k)}
+  try{const st=c.TK.seqStepAt(S,S.turn);if(st){cov.plan.add(st.nm);if(S.cfg.sig&&S.turn%3===0)cov.plan.add("SIGNATURE: CRUSH")}}catch(e){}for(const k of Object.keys(S.cfg.imp||{}))if(S.cfg.imp[k])cov.imps.add(k);if(S.outcome)cov.outcome=S.outcome;
   if(S.cfg.boss&&S.cfg.pv)for(const l of String(S.cfg.pv))cov.bossvars.add(l);
   for(const pile of [S.hand,S.draw,S.discard,S.exh])for(const cd of pile)if(c.TK.CARDS[cd.k]&&c.TK.CARDS[cd.k].junk)cov.junk.add(cd.k)}
 function notePlay(c,cov,id){const C=c.CMA.C;const hc=C.S&&C.S.hand[+id.split(":")[1].split("@")[0]];if(!hc)return;cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}
@@ -424,6 +437,9 @@ function scriptedFight(c,script,id){const steps=[];const cov=newCov();let n=0;
   for(let g=0;g<400&&live();g++)rec("end",endLine());
   if(c.CMA.C.screen==="fight"&&c.CMA.C.S&&c.CMA.C.S.outcome)rec("continue");
   finishCov(c,cov);return{steps,cov}}
+/* --probe-scripted [id-substring]: runs the scripted fights only and prints, per fight, the tags it covers that the seeded policy never reached (node export_proto.js --probe-scripted) */
+function probeScripted(){const SCR=loadScripted();const filt=process.argv[process.argv.indexOf("--probe-scripted")+1];const want=new Set((process.env.WANT||"").split(",").filter(Boolean));
+  for(const f of SCR.fights){if(filt&&!filt.startsWith("--")&&!f.id.includes(filt))continue;try{const c=loadPage();startRun(c,f.spec);const r=scriptedFight(c,f.script,f.id);const t=tagsOfFight(r.cov).filter(x=>/^(card|plan|st|uq|bossvar|junk):/.test(x));const rare=t.filter(x=>!want.size||want.has(x));console.log(f.id,"steps",r.steps.length,"out",(r.cov.outcome||"-"),rare.join(" "))}catch(e){console.log(f.id,"ERROR",String(e.message).slice(0,200))}}}
 /* the coverage universe of the game itself (not of the candidates): every id a tag can name */
 function fightUniverse(c){const TK=c.TK,u=new Set();
   for(const k of Object.keys(TK.CARDS)){const d=TK.CARDS[k];if(d.junk){u.add("junk:"+k);if(d.pl)u.add("card:"+k)}else u.add("card:"+k)}
@@ -479,7 +495,7 @@ function exportGolden(){
       for(const m of e.list){const pre=c.CMA.C.screen;if(!campMove(c,m))throw new Error("campaign "+e.seed+": move refused at "+i+": "+m);i++;const C=c.CMA.C;
         const last=i===e.list.length;if(m==="bot:raid_setup")cks.push({at:i,move:m,kind:"raid_setup",screen:C.screen,digest:digestOf(c)});else if((C.screen!==pre&&ARR.has(C.screen))||last)cks.push({at:i,move:m,kind:C.screen==="after"?"raid_end":C.screen==="end"?"campaign_end":C.screen==="map"?"street_end":last?"campaign_end":"node_end",screen:C.screen,digest:digestOf(c)})}
       const C=c.CMA.C;const o={kind:"campaign",id:"campaign_seed"+e.seed,seed:e.seed,ops:e.ops,won:C.result==="won",end_kind:C.endKind||"",final_screen:C.screen,driver:{bot:"CMA_BOT.runOne(seed,{C: page campaign}) after op: / start moves; the bot only makes moves, moves[] is authoritative",moves:e.list.length,checkpoints:cks.length},
-        rng:{streams:["campaign","operatives (orng)","street (per site visit)","fight","fight spin (per turn)","fight escalation order","unique roll","raid source","raid round state","raid layout (generated layouts only)"],seeds,note:"all ten streams derive from the campaign seed; see rng.json and draw_order"},
+        rng:{streams:["campaign","operatives (orng)","street (per site visit)","fight","fight spin (per turn)","fight escalation order","unique roll","raid source","raid round state","raid layout (generated layouts only)","raid doctrine pick"],seeds,note:"all eleven streams derive from the campaign seed; see rng.json and draw_order"},
         moves:e.list,checkpoints:cks};
       const f="campaigns/"+pad(++nc,2)+"_seed"+e.seed+"_"+(o.won?"won":"lost")+".json";fs.writeFileSync(path.join(GOLD,f),fmtCamp(o));nck+=cks.length;index.push({file:f,kind:"campaign",id:o.id,moves:e.list.length,checkpoints:cks.length,won:o.won})}}
   /* coverage recomputed from what the files actually hold */
@@ -510,7 +526,7 @@ function recordCampaigns(seeds){
 
 /* ------------------------------------------------------------------ main (grows below) */
 const STEPS=[exportLevers,exportNetrun,exportCorp,exportCampaign,exportRaid,exportRefs,exportRng,exportGolden];
-function main(){fs.mkdirSync(OUT,{recursive:true});{const i=process.argv.indexOf("--record-campaigns");if(i>=0){recordCampaigns(process.argv[i+1].split(",").map(Number));return}}if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
+function main(){fs.mkdirSync(OUT,{recursive:true});{const i=process.argv.indexOf("--record-campaigns");if(i>=0){recordCampaigns(process.argv[i+1].split(",").map(Number));return}}if(process.argv.includes("--probe-scripted")){probeScripted();return}if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
   write("code_only.json",{note:"Hand-written behavior: function source text keyed by '<table>.<id>.<field>'. The Godot port must hand-write these (or generate from the rules in ENGINE_ORDER.md). Source is the page's own minified-ish JS.",count:Object.keys(CODE).length,functions:Object.fromEntries(Object.keys(CODE).sort().map(k=>[k,CODE[k]]))},Object.keys(CODE).length);
   const build=(html.match(/const BUILD_ID="([^"]+)"/)||[])[1];
   write("export_info.json",{build_id:build,source:"tools/proto_web/campaign_auto.html",counts:COUNTS,warnings:WARN});
