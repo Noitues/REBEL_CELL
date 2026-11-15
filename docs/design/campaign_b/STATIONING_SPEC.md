@@ -100,7 +100,29 @@ raid closer. A, B and C stay selectable so all are played before a ruling.
 - **Port:** if ruled in, it is a campaign-rules slice after G2 with its own golden campaigns; the prototype
   export gains `stations` in campaign state and the new levers.
 
-## 7. Open questions for the designer
+## 8. Rulings and overnight calls (designer 2026-11-14, evening)
+
+Designer rulings on section 7:
+1. Reach from HQ: **any site adjacent to our network** (any claimed site), not only the T1 sites beside HQ.
+2. Off-road operatives **sit out** (`reinforce` default 0).
+3. Restation price: **both**: the player pays Heat or credits, their choice on each move.
+4. Crew of **4** (`CREW` 4, `crewPlaces` 4).
+5. Extras in: 1 (the trace picks the road), 6 (evacuate), 7 (crew 4). Extras 2 to 5 are **out**.
+6. Build it now in the prototype (v37).
+
+Calls made by the coordinator overnight (designer asleep; each is a lever, all open to overrule):
+- A stationed operative reaches sites adjacent to **their own station**. An operative at HQ runs **remote**
+  through the network to any site adjacent to it, and a remote run adds `remoteHeat` (default 4) on launch: a
+  longer signal path is easier to trace. Without a difference between remote and local runs the best play
+  is everyone at HQ, and stationing means nothing outside raids.
+- Default `pinRule` 3: the last runner is pinned, everyone else may restation at the price. A, B, C
+  selectable in the dev menu.
+- `stationing` 1 by default in v37; 0 restores v36 exactly.
+- Prices: `restationHeat` 4, or `restationCost` 10 credits rising by `restationStep` 5 for each paid move
+  since the last raid.
+- Runs launched from HQ do not count toward the trace that picks the road (every road ends at HQ anyway).
+
+## 7. Open questions for the designer (answered in section 8)
 
 1. Does an operative at HQ reach only the T1 sites next to HQ (proposed), or any site next to any claimed
    site (HQ as a long-range rig, weaker runs)?
