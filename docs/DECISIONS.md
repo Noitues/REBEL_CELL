@@ -12187,3 +12187,5 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   worth 1 energy (paid 0.05): lower the price, or give the free step a second use? (3) With the field this crowded the
   "BLOCKED" labels on a full OUTER ring overlap each other.
 
+
+- **2026-11-15 Campaign B port S2:** `ProtoRng` (mulberry32 variant, bit for bit with explicit 32-bit masks), `ProtoNum` (JS rounding / floor / `|0` / `%` / imul / total-order sort) and `ProtoStreams` (eleven rng.json streams; `campaign` and `operatives` persist and are saved through `RngService.proto_*`, the rest are made on demand and saved by their owning state; forecasts use `copy()`). v2 streams stay until S10. Tests: `tests/unit/test_proto_rng.gd` against rng.json and `tests/fixtures/proto_rng/parity.json` (made by `tools/proto_web/export/rng_parity_table.js`).
