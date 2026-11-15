@@ -1,0 +1,7 @@
+{
+ "note": "Operative traits (slice S1b part 2). Every trait of traits.json acts in raids only (the raid round resolver AM); none acts in a fight or street. RAID HOLD: listed as held, no ops (S5).",
+ "traits": {},
+ "held": {
+  "raid": ["BRAWLER", "COOLHAND", "CROSSFIRE", "DEMO", "GHOST", "INVESTOR", "LONER", "MASTER", "OPPORTUNIST", "OVERCLOCK", "POINTMAN", "SCAVENGER", "SPOTTER", "STEADY", "STOIC", "TINKER", "TWOGUN", "WIRED"]
+ }
+}
