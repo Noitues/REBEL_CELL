@@ -388,3 +388,27 @@ low priority).
   builds. WARDEN with the TOLL junk is too hard for the reference decks (34 / 40 to 25 / 40): data, his call.
 - Boss variants and junk are more operations for S1b (cleanse, defuse, scheduled walls, dampers, hand-junk
   rules): port them as data-selected plan steps like every other.
+
+## 13. Known prototype defects: do NOT port (designer 2026-11-14: left for the port)
+
+Found by replaying the designer's logged campaign of 2026-11-14 (build `v36-1`, seed 1, session
+`s20261114-134600-5r0`; logs in `D:/rc_tmp/pt1114`, replay script `D:/rc_tmp/pt1114/run/rp.js`). The prototype
+keeps both; the Godot rules must not reproduce them, and a golden run that shows either is wrong, not a target.
+
+1. **Forecast says 0, the turn costs 9 health.** Tier 3 PILEDRIVER fight (strength row 6), turn 1, one owned
+   segment at 6 integrity. The forecast reads "You take 0, lose 0; owned after 1". The real END TURN breaks the
+   segment (TURRET VOLLEY 3 plus counterattack 2 from each corp neighbor), throws the runner out (8 health plus
+   the segment), and re-seats them: 25 to 16 health, with nothing played. Cause not traced. Two rulings are
+   broken: exact forecast, and no forced health loss (the opening hand had no answer; the deepest bot search
+   took the loss too). The port must (a) make the forecast the resolver run on a copy, so this cannot differ,
+   with a test that starts from one owned segment next to two corp neighbors; (b) put to the designer whether a
+   fight may open with a start segment that the first END TURN breaks before any answer can be drawn.
+   Note for S4: the existing "forecast equals real" tests passed over this, so they do not cover the
+   thrown-out case; the port's test must.
+2. **Shop buy without an operative is refused silently.** At a MAINFRAME shop the button sent
+   `buy:DEATHWARRANT`; the rules need `buy:DEATHWARRANT@<operative>` and refused it three times with no message
+   on screen. In Godot a refused intent always shows why (spec 4.3: "unusable card is red and says why" applies
+   to every button), and a buy for the only eligible operative needs no extra choice.
+
+The lost fight itself is winnable (search bot at a deeper setting: turn 8, 15 of 25 health, by FORTIFY and JAM
+against the CRUSH on turns 2 and 3 before expanding), so it is not a tuning defect.
