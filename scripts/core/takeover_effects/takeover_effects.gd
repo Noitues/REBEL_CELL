@@ -8,6 +8,9 @@ extends RefCounted
 const HANDLER_DIR := "res://scripts/core/takeover_effects"
 ## Card tags the engine reads (vocabulary design rule 5: hooks name tags, never card ids).
 const TAG_ANSWER := "answer"
+## Corp status keys a condition reads (engine enumeration).
+const ST_ENRAGE := "ENRAGE"
+const ST_ADAPT := "ADAPT"
 const TAG_AOE := "aoe"
 ## Segment types the selectors name (protocol types).
 const GUN_TYPES: Array[String] = ["TURRET", "NODE"]
@@ -364,7 +367,7 @@ static func cond(c: Variant, x: TakeoverOpContext) -> bool:
 		"prev_gt0":
 			return x.prev > 0
 		"wheel_enrage_or_adapt":
-			return int(s.cs.get("ENRAGE", 0)) > 0 or str(s.cs.get("ADAPT", "")) != ""
+			return int(s.cs.get(ST_ENRAGE, 0)) > 0 or str(s.cs.get(ST_ADAPT, "")) != ""
 		"taken_gt0":
 			return maxi(s.chain, 1 if s.flags.get("chainFree", false) else 0) > 0
 		"card_took":

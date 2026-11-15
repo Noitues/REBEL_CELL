@@ -27,6 +27,8 @@ const UP2_RIDERS: Array[String] = ["", "draw", "en", "exp", "plate", "vir"]
 @export var exhaust: bool = false
 @export var junk: bool = false
 @export var unique: bool = false
+## One copy per cell (page `uniq`): never offered while any operative holds one.
+@export var one_per_cell: bool = false
 ## Innate: starts in the opening hand.
 @export var inn: bool = false
 @export var classes: PackedStringArray = PackedStringArray()

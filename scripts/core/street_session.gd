@@ -1,0 +1,725 @@
+class_name StreetSession
+extends RefCounted
+## A Campaign B street (ENGINE_ORDER D, E5, E6): the runner walks the street node by node (`go:NODE`), fights at
+## fight / elite / rack / boss nodes (TakeoverSession; the fight config comes from the node tier and type only, never
+## the build), takes rewards (`card:` / `imp:` / `uniq:` / `reroll` / `continue`), shops at a MAINFRAME (`buy:`,
+## `buyimp:`, `upgrade:`, `remove:`, `impup:`, `transform:`, `patch`, `leave`), uses a TERMINAL (`heal`, `implant`,
+## `upgrade2`), carries run health over the whole street, banks at a SERVER RACK, and on a lost fight uses the safety
+## net once or loses the operative for good with the unbanked loot. Every move returns {ok: true} or
+## {ok: false, why: <code>, ...details} (PORT_SPEC 13.2: a refused intent always says why).
+## The claim, the city and the raid that may follow belong to slice S7 / S6: the street ends with `over` set.
+
+## Refusal codes (the screen words them through TextDb).
+const WHY_UNKNOWN := "unknown_move"
+const WHY_SCREEN := "wrong_screen"
+const WHY_NODE := "not_next_node"
+const WHY_FIGHT_ON := "fight_not_over"
+const WHY_PLAY := "play_refused"
+const WHY_TAKEN := "already_taken"
+const WHY_NOT_OFFERED := "not_offered"
+const WHY_CREDITS := "not_enough_credits"
+const WHY_NO_CARD := "no_such_card"
+const WHY_MAX_UP := "upgraded_already"
+const WHY_DECK_MIN := "deck_minimum"
+const WHY_CARRIED := "implant_carried"
+const WHY_NOT_CARRIED := "implant_not_carried"
+const WHY_IMP_UP := "implant_upgraded_already"
+const WHY_UNIQUE := "unique_card"
+const WHY_NO_TRANSFORM := "no_transform_target"
+const WHY_FULL := "health_full"
+const WHY_POWER_PICK := "power_pick_no_reroll"
+const WHY_NO_IMPLANT := "no_implant"
+## Street end kinds.
+const OVER_CLEARED := "cleared"
+const OVER_DEAD := "dead"
+## Page fight-config hacks of the HQ street (campaign.json hacks; their effects become data in slice S7).
+const HACK_POWER := "POWER"
+const HACK_VOLT := "VOLT"
+const HACK_ARMOR := "ARMOR"
+const HACK_KILL := "KILL"
+const HACK_PLANS := "PLANS"
+## Unique cost kind that lowers the run's max health.
+const UQ_COST_MAXHP := "maxhp"
+## Page deck floor of a removal (the MAINFRAME refuses below it).
+const DECK_MIN := 6
+## The node type a rack fight is configured as.
+const RACK_FIGHT_TYPE := "elite"
+
+var c: BCampaignState = null
+var K: TakeoverContent = null
+var fs: TakeoverSession = null
+## "" while the street runs; cleared / dead once it is over (S7 claims the site / goes back to the city).
+var over: String = ""
+
+
+static func make(p_c: BCampaignState, p_K: TakeoverContent) -> StreetSession:
+	var ss := StreetSession.new()
+	ss.c = p_c
+	ss.K = p_K
+	return ss
+
+
+## Generation options of a district visit (page newRun): the HQ street is hqDepth deep with the boss, a reclaim
+## reclaimDepth, else streetDepth; Heat at the first raid mark adds heatElitePlus to the elite chance; PLANS: no elites.
+static func gen_options(snap: Dictionary, K: TakeoverContent) -> Dictionary:
+	var dd: Dictionary = snap["district"]
+	var boss: bool = bool(dd["boss"])
+	var depth: int = K.lv("hqDepth") if boss else (K.lv("reclaimDepth") if bool(dd["reclaim"]) else K.lv("streetDepth"))
+	var heat: int = int(snap["heat"])
+	var ep: int = K.lv("elitePct") + (K.lv("heatElitePlus") if heat >= K.lv("heatRaid1") else 0)
+	var hacks: Array = snap["hacks"]
+	return StreetGenerator.options(depth, boss, PackedStringArray(), boss and hacks.has(HACK_PLANS), ep)
+
+
+## Page `startStreet` / `newRun` for district `d` (a StreetState holding the district fields) and operative `op_id`:
+## the street is generated from the run seed, run health = runMaxHp (+ hackRunHp on the HQ street with VOLT).
+func start(d: StreetState, op_id: int, opt: Dictionary) -> StreetState:
+	var seed: int = StreetGenerator.run_seed(c.seed, d.d_seed, d.street_no, K)
+	var s: StreetState = StreetGenerator.generate(seed, d.d_st, opt, K)
+	_copy_district(d, s)
+	var o: BOperativeState = c.op(op_id)
+	s.op = op_id
+	s.deck0 = BOperativeState.clone_deck(o.deck)
+	var hb: int = K.lv("hackRunHp") if s.boss and c.hacks.has(HACK_VOLT) else 0
+	s.max_hp = run_max_hp(o) + hb
+	s.hp = s.max_hp
+	c.street = s
+	c.screen = BCampaignState.SCREEN_NETRUN
+	over = ""
+	return s
+
+
+static func _copy_district(d: StreetState, s: StreetState) -> void:
+	s.d_st = d.d_st
+	s.d_seed = d.d_seed
+	s.street_no = d.street_no
+	s.boss = d.boss
+	s.reclaim = d.reclaim
+	s.patrol = d.patrol
+	s.site_id = d.site_id
+	s.name = d.name
+	s.d_fights = d.d_fights.duplicate(true)
+
+
+## Page `runMaxHp(o)`: runHp<class> + runHpPerLv x (level - 1), minus the maxhp costs of the uniques in the deck; at least 1.
+func run_max_hp(o: BOperativeState) -> int:
+	var cut: int = 0
+	for x in o.deck:
+		var d: BCardData = K.card(x.k)
+		if d.unique:
+			var cost: Dictionary = d.unique_def.get("cost", {})
+			if String(cost.get("k", "")) == UQ_COST_MAXHP:
+				cut += int(cost.get("n", 0))
+	return maxi(1, K.lv("runHp%s" % o.cls) + K.lv("runHpPerLv") * maxi(0, o.lv - 1) - cut)
+
+
+## Page `nodeWheel(n)`: the wheel a fight node shows on the street map; "" (hidden until the fight opens) when the
+## maskTypes lever is on (designer: the real game shows only regular versus elite; default ruled at G3).
+static func shown_wheel(n: StreetNodeState, K: TakeoverContent) -> String:
+	if not n.is_fight() or K.lv("maskTypes") > 0:
+		return ""
+	return n.arch
+
+
+## The runner (page `runOp(C)`).
+func runner() -> BOperativeState:
+	return c.op(c.street.op) if c.street != null else null
+
+
+func _ok() -> Dictionary:
+	return {"ok": true}
+
+
+func _no(why: String, extra: Dictionary = {}) -> Dictionary:
+	var d: Dictionary = {"ok": false, "why": why}
+	d.merge(extra)
+	return d
+
+
+## Applies one move id (the golden / page move vocabulary of the street screens).
+func move(m: String) -> Dictionary:
+	if over != "" or c.street == null:
+		return _no(WHY_SCREEN)
+	var i: int = m.find(":")
+	var a: String = m if i < 0 else m.left(i)
+	var b: String = "" if i < 0 else m.substr(i + 1)
+	match c.screen:
+		BCampaignState.SCREEN_NETRUN:
+			if a == "go":
+				for n in c.street.next_nodes():
+					if n.id == int(b) and b.is_valid_int():
+						return enter_node(n)
+				return _no(WHY_NODE, {"node": b})
+			return _no(WHY_UNKNOWN, {"move": m})
+		BCampaignState.SCREEN_FIGHT:
+			return _fight_move(m, a)
+		BCampaignState.SCREEN_REWARD:
+			return _reward_move(a, b)
+		BCampaignState.SCREEN_SAFE:
+			if a == "mf":
+				var j: int = b.find(":")
+				return shop_move(b if j < 0 else b.left(j), "" if j < 0 else b.substr(j + 1))
+			return shop_move(a, b)
+		BCampaignState.SCREEN_EVENT:
+			return _event_move(a)
+	return _no(WHY_SCREEN, {"screen": c.screen})
+
+
+# ---------------------------------------------------------------- nodes and fights
+
+## Page `enterNode(C, n)` (ENGINE_ORDER E6).
+func enter_node(n: StreetNodeState) -> Dictionary:
+	var s: StreetState = c.street
+	s.path.append(n.id)
+	s.pos = n.id
+	s.cur = n.id
+	s.hp_at[n.layer] = s.hp
+	if n.is_fight():
+		return start_fight(n)
+	var op: BOperativeState = runner()
+	var o := StreetOfferState.new()
+	if n.type == StreetNodeState.T_SHOP:
+		o.kind = StreetOfferState.K_SHOP
+		o.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, K.lv("rewardClass"), K)
+		o.free_ok = s.d_st == 1 and not (s.street_no > 0)
+		var sale: PackedStringArray = RewardRules.roll_imps(c, 1, K)
+		o.imp_sale = sale[0] if not sale.is_empty() else ""
+		c.offer = o
+		c.screen = BCampaignState.SCREEN_SAFE
+		return _ok()
+	o.kind = StreetOfferState.K_EVENT
+	var imp: PackedStringArray = RewardRules.roll_imps(c, 1, K)
+	o.imp = imp[0] if not imp.is_empty() else ""
+	var plain: Array = []
+	for x in op.deck:
+		if x.up == 0:
+			plain.append(x)
+	c.rng.shuffle(plain)
+	for x in plain.slice(0, 2):
+		o.ups.append((x as TakeoverCardState).id)
+	c.offer = o
+	c.screen = BCampaignState.SCREEN_EVENT
+	return _ok()
+
+
+## The fight request of node `n` (page startStreetFight): tier, type, wheel and boss variant of the node, the cell's
+## implants, the runner's class / talents / deck and run health; Heat and the HQ boss add corp integrity.
+func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
+	var s: StreetState = c.street
+	var op: BOperativeState = runner()
+	var q := TakeoverFightRequest.new()
+	q.node_type = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
+	q.row = n.tier
+	q.arch = n.arch
+	q.pv = n.pv
+	q.imps = c.imps.duplicate()
+	# The page passes no impUp to a street fight (DECISIONS slice S5: prototype bug, mirrored for parity).
+	q.imp_up = PackedStringArray()
+	q.classes = PackedStringArray([op.cls])
+	q.crew_talents = [op.tal.duplicate()]
+	q.first = c.fights.is_empty()
+	q.deck = op.deck
+	q.rhp0 = s.hp
+	q.rhp_max = s.max_hp
+	q.hp_per_loss = K.lv("hpLossT1") if s.d_st == 1 and K.lv("hpLossT1") > 0 else K.lv("hpPerLoss")
+	var add: int = 0
+	if c.heat >= K.lv("heatRaid2"):
+		add += K.lv("heat50Hp")
+	if n.type == StreetNodeState.T_BOSS:
+		add += (c.heat / K.lv("heatUnit")) * K.lv("hqHeatHp") + K.lv("bossHpBase") \
+			+ K.lv("bossShortHp") * maxi(0, K.lv("crewPlaces") - c.crew.size()) - (K.lv("hackBossHp") if c.hacks.has(HACK_ARMOR) else 0)
+	q.hp_bonus_add = add
+	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+	return q
+
+
+## Page `startStreetFight(C, n)`.
+func start_fight(n: StreetNodeState) -> Dictionary:
+	var q: TakeoverFightRequest = fight_request(n)
+	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
+	if n.type == StreetNodeState.T_BOSS and c.hacks.has(HACK_KILL) and cfg.esc_from > 0:
+		cfg.esc_from += K.lv("hackEsc")
+	c.fight = TakeoverSetup.new_fight(cfg, q.seed, q.deck, K)
+	fs = TakeoverSession.make(c.fight, K)
+	c.fighter = c.street.op
+	c.fturns = 0
+	c.screen = BCampaignState.SCREEN_FIGHT
+	return _ok()
+
+
+func _fight_move(m: String, a: String) -> Dictionary:
+	if a == "continue":
+		if c.fight.outcome == "":
+			return _no(WHY_FIGHT_ON)
+		return finish_fight()
+	if c.fight.outcome != "":
+		return _no(WHY_PLAY, {"move": m})
+	if not fs.apply_move(m):
+		return _no(WHY_PLAY, {"move": m})
+	c.fight = fs.s
+	if c.fight.outcome != "" and c.fturns == 0:
+		c.fturns = c.fight.turn - 1 if m == TakeoverSession.MOVE_END else c.fight.turn
+	return _ok()
+
+
+## Page `heldOf(S)`: our segments by type.
+static func held_of(f: TakeoverState) -> Dictionary:
+	var h: Dictionary = {}
+	for g in f.segs:
+		if g.is_ours():
+			h[g.type] = int(h.get(g.type, 0)) + 1
+	return h
+
+
+## Page `overCap(C, held)`: segments held this fight beyond the cap per asset type over the visit's banked fights.
+func over_cap(held: Dictionary) -> int:
+	var prior: Dictionary = {}
+	for f in c.street.d_fights:
+		for k in f.keys():
+			prior[k] = int(prior.get(k, 0)) + int(f[k])
+	var cap: int = K.street_rules.asset_cap * maxi(1, K.lv("segPerAsset"))
+	var n: int = 0
+	for k in K.street_rules.asset_keys:
+		var h: int = int(held.get(k, 0))
+		if h == 0:
+			continue
+		n += mini(h, maxi(0, int(prior.get(k, 0)) + h - cap))
+	return n
+
+
+## Page `finishFight(C)` on a street (ENGINE_ORDER D3).
+func finish_fight() -> Dictionary:
+	var f: TakeoverState = c.fight
+	var s: StreetState = c.street
+	var n: StreetNodeState = s.node(s.cur)
+	var held: Dictionary = held_of(f)
+	var won: bool = f.outcome == "won"
+	var turns: int = c.fturns if c.fturns != 0 else f.turn
+	var esc: int = f.cfg.esc_from
+	var fast: bool = K.lv("creditsFast") > 0 and won and n.type != StreetNodeState.T_BOSS and esc > 0 and turns < esc
+	var op: BOperativeState = c.op(c.fighter)
+	var over_n: int = over_cap(held) if won and n.type != StreetNodeState.T_BOSS else 0
+	var cred_over: int = mini(over_n * K.lv("creditsPerSeg"), K.lv("creditsOverCap"))
+	var cred_fast: int = K.lv("creditsFast") if fast else 0
+	s.unb_credits += cred_over + cred_fast
+	var rec: Dictionary = {"node": n.id, "layer": n.layer, "type": n.type, "arch": n.arch, "outcome": f.outcome, "turns": turns,
+		"held": held, "heat": 0, "over": over_n, "credOver": cred_over, "fast": fast, "credFast": cred_fast, "netUsed": false, "runnerLost": false}
+	c.fights.append(rec)
+	s.unb_fights.append(rec)
+	s.hp = maxi(0, f.rhp)
+	s.fight_n += 1
+	c.fight = null
+	fs = null
+	c.last = rec
+	c.fighter = 0
+	if n.type == StreetNodeState.T_BOSS:
+		c.result = "won" if won else "lost"
+		c.end_kind = "won" if won else "boss"
+		c.screen = BCampaignState.SCREEN_END
+		over = OVER_CLEARED if won else OVER_DEAD
+		return _ok()
+	if not won:
+		return street_death(op, rec, n)
+	if n.type == StreetNodeState.T_ELITE or (n.type == StreetNodeState.T_RACK and n.layer < s.depth):
+		heat_add(K.lv("heatElite"))
+		rec["heat"] = K.lv("heatElite")
+	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
+		s.done = true
+	var pp: bool = K.lv("bossPrep") > 0 and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth and not s.reclaim \
+		and not c.power_picked
+	if pp:
+		c.power_picked = true
+	var uq: Dictionary = {}
+	if not s.reclaim and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth and not c.uq_sites.has(s.name):
+		uq = RewardRules.unique_roll(c, op, s.name, K)
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_REWARD
+	o.power_pick = pp
+	o.for_op = op.id
+	o.for_cs = op.cs
+	o.for_cls = op.cls
+	o.rich = n.is_elite() or s.patrol
+	o.cards = RewardRules.roll_powers(c, 3, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, o.rich, K.lv("rewardClass"), K)
+	o.imps = RewardRules.roll_imps(c, 2, K) if n.is_elite() else PackedStringArray()
+	o.uq = uq
+	c.offer = o
+	c.screen = BCampaignState.SCREEN_REWARD
+	return _ok()
+
+
+## Page `heatAdd(C, n)`: Heat within 0..heatMax; a raise across a raid mark not yet fired queues that raid.
+func heat_add(n: int) -> void:
+	var h0: int = c.heat
+	c.heat = clampi(h0 + n, 0, K.lv("heatMax"))
+	if n <= 0:
+		return
+	for t in [K.lv("heatRaid1"), K.lv("heatRaid2"), K.lv("heatRaid3"), K.lv("heatPurge")]:
+		if h0 < t and c.heat >= t and not c.fired.has(t):
+			c.fired.append(t)
+			c.raid_q.append(t)
+
+
+## Page `streetDeath(C, op, rec, n)`: the unbanked loot is gone, Heat heatDeath + min(3, tier); the safety net (once)
+## restores the deck of the last bank, else the operative is lost for good (no operative left: the campaign is lost).
+func street_death(op: BOperativeState, rec: Dictionary, n: StreetNodeState) -> Dictionary:
+	var s: StreetState = c.street
+	s.dead = true
+	s.lost_cr = s.unb_credits
+	var dh: int = K.lv("heatDeath") + mini(3, s.d_st)
+	heat_add(dh)
+	rec["heat"] = dh
+	s.unb_credits = 0
+	s.unb_fights.clear()
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_LOST
+	if op != null and c.safety_net:
+		c.safety_net = false
+		rec["netUsed"] = true
+		op.deck = BOperativeState.clone_deck(s.deck0)
+		o.saved = true
+	elif op != null:
+		rec["runnerLost"] = true
+		c.crew.erase(op)
+		var oi: int = c.ops.find(op.cls)
+		if oi >= 0:
+			c.ops.remove_at(oi)
+		c.lost_ops.append(op.cs)
+		if c.crew.is_empty():
+			c.result = "lost"
+			c.end_kind = "cell"
+			c.screen = BCampaignState.SCREEN_END
+			over = OVER_DEAD
+			return _ok()
+	c.offer = o
+	c.screen = BCampaignState.SCREEN_REWARD
+	return _ok()
+
+
+## Page `bankRun(C)`: the unbanked credits and fights become the cell's; the deck as it stands is the new bank.
+func bank_run() -> void:
+	var s: StreetState = c.street
+	c.credits += s.unb_credits
+	s.banked_cr += s.unb_credits
+	for f in s.unb_fights:
+		s.d_fights.append(f["held"])
+	s.unb_credits = 0
+	s.unb_fights.clear()
+	var op: BOperativeState = runner()
+	if op != null:
+		s.deck0 = BOperativeState.clone_deck(op.deck)
+
+
+## Page `healRun(C, n)`: heals up to max run health; returns the health gained.
+func heal_run(n: int) -> int:
+	var s: StreetState = c.street
+	var h: int = maxi(0, mini(n, s.max_hp - s.hp))
+	s.hp += h
+	return h
+
+
+## Page `nextFloor(C)`: after a node: bank at a rack (the mid rack heals), end the street when it is done or lost,
+## else back to the street map; a queued raid starts there (slice S6: screen brief).
+func next_floor() -> Dictionary:
+	var s: StreetState = c.street
+	if c.offer != null and c.offer.kind == StreetOfferState.K_LOST:
+		return _street_over(OVER_DEAD)
+	var n: StreetNodeState = s.node(s.cur) if s.cur >= 0 else null
+	if n != null and n.type == StreetNodeState.T_RACK and s.pos == n.id and not s.banked.has(n.id):
+		s.banked.append(n.id)
+		s.racks += 1
+		bank_run()
+		if n.layer < s.depth:
+			s.rack_healed = heal_run(K.lv("rackHeal"))
+			s.mid_taken = true
+	if s.done:
+		return _street_over(OVER_CLEARED)
+	c.offer = null
+	c.screen = BCampaignState.SCREEN_NETRUN
+	if not c.raid_q.is_empty():
+		c.screen = BCampaignState.SCREEN_BRIEF
+	return _ok()
+
+
+## The street is over (page streetOver: the claim, the clear Heat and the return to the city are slice S7's).
+func _street_over(kind: String) -> Dictionary:
+	over = kind
+	c.offer = null
+	c.screen = BCampaignState.SCREEN_MAP
+	return _ok()
+
+
+# ---------------------------------------------------------------- reward
+
+func _reward_move(a: String, b: String) -> Dictionary:
+	var o: StreetOfferState = c.offer
+	if a == "continue" and o.kind == StreetOfferState.K_LOST:
+		return next_floor()
+	if a == "uniq":
+		return _uniq_move(o, b)
+	if a == "reroll":
+		if o.card_taken or o.power_pick or o.kind == StreetOfferState.K_LOST:
+			return _no(WHY_POWER_PICK if o.power_pick else WHY_TAKEN)
+		var pr: int = PriceRules.reroll_price(o.rerolls, K)
+		if c.purse() < pr:
+			return _no(WHY_CREDITS, {"price": pr, "have": c.purse()})
+		c.spend(pr)
+		o.rerolls += 1
+		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), 3, o.rich, K.lv("rewardClass"), K)
+		return _ok()
+	if a == "card":
+		if o.card_taken:
+			return _no(WHY_TAKEN)
+		if b != "skip":
+			if not o.cards.has(b):
+				return _no(WHY_NOT_OFFERED, {"card": b})
+			var ro: BOperativeState = c.op(o.for_op)
+			if ro == null:
+				return _no(WHY_NOT_OFFERED)
+			ro.deck.append(TakeoverCardState.make(_uid(), b, 0))
+		o.card_taken = true
+		return _reward_done()
+	if a == "imp":
+		if o.imp_taken:
+			return _no(WHY_TAKEN)
+		if b == "skip" and not o.imps.is_empty():
+			o.imp_taken = true
+			return _reward_done()
+		if not o.imps.has(b):
+			return _no(WHY_NOT_OFFERED, {"implant": b})
+		c.imps.append(b)
+		o.imp_taken = true
+		return _reward_done()
+	return _no(WHY_UNKNOWN, {"move": a})
+
+
+func _uid() -> int:
+	var u: int = c.uid
+	c.uid += 1
+	return u
+
+
+func _uniq_move(o: StreetOfferState, b: String) -> Dictionary:
+	if o.uq.is_empty() or bool(o.uq["done"]):
+		return _no(WHY_NOT_OFFERED)
+	if b == "skip":
+		o.uq["done"] = true
+		c.uq_skips += 1
+		return _reward_done()
+	if not (o.uq["opts"] as Array).has(b):
+		return _no(WHY_NOT_OFFERED, {"card": b})
+	var ro: BOperativeState = c.op(o.for_op)
+	if ro == null:
+		return _no(WHY_NOT_OFFERED)
+	ro.deck.append(TakeoverCardState.make(_uid(), b, 0))
+	for j in RewardRules.unique_junk(b, K):
+		ro.deck.append(TakeoverCardState.make(_uid(), j, 0))
+	c.uq_found = b
+	o.uq["done"] = true
+	return _reward_done()
+
+
+## Page `rewardDone(C)`: on when the card is settled, the implant too (or none was offered) and the unique offer.
+func _reward_done() -> Dictionary:
+	var o: StreetOfferState = c.offer
+	if o.card_taken and (o.imp_taken or o.imps.is_empty()) and (o.uq.is_empty() or bool(o.uq["done"])):
+		return next_floor()
+	return _ok()
+
+
+# ---------------------------------------------------------------- MAINFRAME
+
+## Page `mfFree(C)`: the one free card action of a tier-1 first visit.
+func _mf_free() -> bool:
+	return not c.offer.free_used and c.offer.free_ok
+
+
+## Page `mfWhy(C, w, x)`: why a MAINFRAME move is refused ({} = legal).
+func shop_why(w: String, x: String) -> Dictionary:
+	var op: BOperativeState = runner()
+	var o: StreetOfferState = c.offer
+	match w:
+		"leave":
+			return {}
+		"buy":
+			if not o.buy.has(x):
+				return _no(WHY_NOT_OFFERED, {"card": x})
+			if not _mf_free() and c.purse() < PriceRules.card_price(x, K):
+				return _no(WHY_CREDITS, {"price": PriceRules.card_price(x, K), "have": c.purse()})
+			return {}
+		"buyimp":
+			if o.imp_sale != x or x == "":
+				return _no(WHY_NOT_OFFERED, {"implant": x})
+			if c.imps.has(x):
+				return _no(WHY_CARRIED, {"implant": x})
+			if c.purse() < PriceRules.implant_price(x, K):
+				return _no(WHY_CREDITS, {"price": PriceRules.implant_price(x, K), "have": c.purse()})
+			return {}
+		"upgrade":
+			var cu: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
+			if cu == null:
+				return _no(WHY_NO_CARD, {"card": x})
+			if cu.up >= PriceRules.max_up(cu, K):
+				return _no(WHY_MAX_UP, {"card": x, "unique": K.card(cu.k).unique})
+			if not _mf_free() and c.purse() < PriceRules.upgrade_price(cu, op, K):
+				return _no(WHY_CREDITS, {"price": PriceRules.upgrade_price(cu, op, K), "have": c.purse()})
+			return {}
+		"impup":
+			if not c.imps.has(x):
+				return _no(WHY_NOT_CARRIED, {"implant": x})
+			if c.imp_up.has(x):
+				return _no(WHY_IMP_UP, {"implant": x})
+			if c.purse() < PriceRules.implant_up_price(c, K):
+				return _no(WHY_CREDITS, {"price": PriceRules.implant_up_price(c, K), "have": c.purse()})
+			return {}
+		"transform":
+			var ct: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
+			if ct == null:
+				return _no(WHY_NO_CARD, {"card": x})
+			if K.card(ct.k).unique:
+				return _no(WHY_UNIQUE, {"card": x})
+			if transform_pool(op, ct).is_empty():
+				return _no(WHY_NO_TRANSFORM, {"card": x})
+			if c.purse() < PriceRules.transform_price(op, K):
+				return _no(WHY_CREDITS, {"price": PriceRules.transform_price(op, K), "have": c.purse()})
+			return {}
+		"remove":
+			var cr: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
+			if cr == null:
+				return _no(WHY_NO_CARD, {"card": x})
+			if op.deck.size() <= DECK_MIN:
+				return _no(WHY_DECK_MIN, {"min": DECK_MIN, "operative": op.cs})
+			if not _mf_free() and c.purse() < PriceRules.remove_price(op, K):
+				return _no(WHY_CREDITS, {"price": PriceRules.remove_price(op, K), "have": c.purse()})
+			return {}
+		"patch":
+			if c.street.hp >= c.street.max_hp:
+				return _no(WHY_FULL)
+			var pc: int = PriceRules.patch_price(o.patches, K)
+			if c.purse() < pc:
+				return _no(WHY_CREDITS, {"price": pc, "have": c.purse()})
+			return {}
+	return _no(WHY_UNKNOWN, {"move": w})
+
+
+## Page `transformPool(C, op, c)`: the runner's class offers of the same rarity and the same POWER-ness, not the card
+## itself, not banned, not unique, no second copy of a one-per-cell card; sorted by id.
+func transform_pool(op: BOperativeState, card: TakeoverCardState) -> Array:
+	var d: BCardData = K.card(card.k)
+	var out: Array = []
+	var offers: Array = Array((K.classes[op.cls] as BClassData).class_pool)
+	for k in K.rules.neutral_cards:
+		if not offers.has(k):
+			offers.append(k)
+	for k in offers:
+		var e: BCardData = K.card(k)
+		if k == card.k or c.ban.has(k) or e.rarity != d.rarity or e.unique:
+			continue
+		if (e.kind == RewardRules.KIND_POWER) != (d.kind == RewardRules.KIND_POWER):
+			continue
+		if e.one_per_cell and op.deck.any(func(x: TakeoverCardState) -> bool: return x.k == k):
+			continue
+		out.append(k)
+	IdSort.sort_ids(out)
+	return out
+
+
+## Page `mfMove(C, w, x)`: one MAINFRAME move (ENGINE_ORDER E5).
+func shop_move(w: String, x: String) -> Dictionary:
+	var why: Dictionary = shop_why(w, x)
+	if not why.is_empty():
+		return why
+	var op: BOperativeState = runner()
+	var o: StreetOfferState = c.offer
+	match w:
+		"leave":
+			return next_floor()
+		"buy":
+			if _mf_free():
+				o.free_used = true
+			else:
+				c.spend(PriceRules.card_price(x, K))
+			op.deck.append(TakeoverCardState.make(_uid(), x, 0))
+			o.buy.remove_at(o.buy.find(x))
+		"buyimp":
+			c.spend(PriceRules.implant_price(x, K))
+			c.imps.append(x)
+			o.imp_sale = ""
+		"upgrade":
+			var cu: TakeoverCardState = op.card(int(x))
+			if not _mf_free():
+				c.spend(PriceRules.upgrade_price(cu, op, K))
+			else:
+				o.free_used = true
+			PriceRules.bump_up(cu, op)
+			cu.up = (1 if cu.up > 0 else 0) + 1
+		"impup":
+			c.spend(PriceRules.implant_up_price(c, K))
+			c.imp_up.append(x)
+		"transform":
+			var ct: TakeoverCardState = op.card(int(x))
+			c.spend(PriceRules.transform_price(op, K))
+			op.bump_use(BOperativeState.USE_TRANSFORM)
+			var L: Array = transform_pool(op, ct)
+			var nk: String = String(L[ProtoNum.js_floor(c.rng.next_float() * float(L.size()))])
+			o.transformed.append([ct.k, nk])
+			ct.k = nk
+		"remove":
+			var cr: TakeoverCardState = op.card(int(x))
+			if not _mf_free():
+				c.spend(PriceRules.remove_price(op, K))
+			else:
+				o.free_used = true
+			op.bump_use(BOperativeState.USE_REMOVE)
+			op.deck.erase(cr)
+		"patch":
+			c.spend(PriceRules.patch_price(o.patches, K))
+			heal_run(K.lv("patchHeal"))
+			o.patches += 1
+	return _ok()
+
+
+# ---------------------------------------------------------------- TERMINAL
+
+func _event_move(a: String) -> Dictionary:
+	var o: StreetOfferState = c.offer
+	match a:
+		"heal":
+			if c.street.hp >= c.street.max_hp:
+				return _no(WHY_FULL)
+			heal_run(K.lv("termHeal"))
+			return next_floor()
+		"implant":
+			if o.imp == "":
+				return _no(WHY_NO_IMPLANT)
+			c.imps.append(o.imp)
+			return next_floor()
+		"upgrade2":
+			for id in o.ups:
+				var f: Dictionary = c.find_card(id)
+				if not f.is_empty():
+					(f["c"] as TakeoverCardState).up = 1
+			return next_floor()
+	return _no(WHY_UNKNOWN, {"move": a})
+
+
+# ---------------------------------------------------------------- digest
+
+## The street digest (tests/fixtures/b_street, page streetDigest of street_fixture.js).
+func digest() -> Dictionary:
+	var crew: Array = []
+	for o in c.crew:
+		crew.append(o.digest())
+	return {"screen": c.screen, "credits": c.credits, "heat": c.heat, "safety_net": c.safety_net, "imps": Array(c.imps), "imp_up": Array(c.imp_up),
+		"uid": c.uid, "rng": c.rng.get_state(), "crew": crew, "lost_ops": Array(c.lost_ops), "fights_n": c.fights.size(),
+		"run": c.street.run_digest() if c.street != null and over == "" else null,
+		"offer": c.offer.digest() if c.offer != null and c.screen != BCampaignState.SCREEN_FIGHT else null,
+		"uq": {"sites": Array(c.uq_sites), "found": c.uq_found if c.uq_found != "" else null, "skips": c.uq_skips},
+		"power_picked": c.power_picked, "raid_q": c.raid_q.duplicate(), "last": _last_digest()}
+
+
+func _last_digest() -> Variant:
+	if c.last.is_empty():
+		return null
+	var L: Dictionary = c.last
+	return {"outcome": L["outcome"], "over": L["over"], "cred_over": L["credOver"], "heat": L["heat"], "net_used": L["netUsed"],
+		"runner_lost": L["runnerLost"], "turns": L["turns"]}

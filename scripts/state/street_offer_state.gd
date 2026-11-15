@@ -1,0 +1,54 @@
+class_name StreetOfferState
+extends RefCounted
+## What a street screen offers (page `C.offer`): the reward after a fight (cards, implants, the unique offer, the
+## power pick), the lost-runner screen, the MAINFRAME shop, the TERMINAL event.
+
+const K_REWARD := "reward"
+const K_LOST := "lost"
+const K_SHOP := "shop"
+const K_EVENT := "event"
+
+var kind: String = K_REWARD
+# reward / lost
+var power_pick: bool = false
+var for_op: int = 0
+var for_cs: String = ""
+var for_cls: String = ""
+var cards: PackedStringArray = PackedStringArray()
+var imps: PackedStringArray = PackedStringArray()
+var card_taken: bool = false
+var imp_taken: bool = false
+var rich: bool = false
+var rerolls: int = 0
+## The unique offer {opts, chance, roll, idx, done} or {} (no unique this time).
+var uq: Dictionary = {}
+var saved: bool = false
+# shop
+var buy: PackedStringArray = PackedStringArray()
+var free_used: bool = false
+var free_ok: bool = false
+var imp_sale: String = ""
+var patches: int = 0
+## Card ids changed by a transform: [[old key, new key]].
+var transformed: Array = []
+# event
+var imp: String = ""
+var ups: Array[int] = []
+
+
+## The page's offer object for the digest (only the keys the page's offer of this kind has).
+func digest() -> Dictionary:
+	match kind:
+		K_LOST:
+			return {"cards": [], "imps": [], "cardTaken": true, "impTaken": true, "lost": true, "saved": saved}
+		K_SHOP:
+			var d: Dictionary = {"mf": true, "buy": Array(buy), "freeUsed": free_used, "freeOk": free_ok, "impSale": imp_sale if imp_sale != "" else null,
+				"patches": patches, "free": null}
+			if not transformed.is_empty():
+				d["transformed"] = transformed.duplicate(true)
+			return d
+		K_EVENT:
+			return {"imp": imp if imp != "" else null, "ups": ups.duplicate(), "street": true}
+	return {"powerPick": power_pick, "forOp": for_op, "forCs": for_cs, "forCls": for_cls, "cards": Array(cards), "imps": Array(imps),
+		"cardTaken": card_taken, "impTaken": imp_taken, "rich": rich, "rerolls": rerolls,
+		"uq": {"opts": uq["opts"], "chance": uq["chance"], "roll": uq["roll"], "idx": uq["idx"], "done": uq["done"]} if not uq.is_empty() else null}

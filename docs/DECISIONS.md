@@ -34,6 +34,36 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the street (slice S5)
+- **Ported**: street state (`StreetState`, `StreetNodeState`, `StreetOfferState`, `BCampaignState`, `BOperativeState`),
+  `StreetGenerator` (page streetGen bit for bit), `StreetSession` (go / fight / reward / MAINFRAME / TERMINAL moves,
+  finishFight, the rack bank, streetDeath), `RewardRules` (rollOffer, rollImps, rollPowers, the unique roll, domBuilds),
+  `PriceRules`. Every move returns `{ok}` or `{ok: false, why, ...}` (PORT_SPEC 13.2); `PriceRules.buy_target` gives
+  the only eligible operative without a choice and names the choice otherwise. TECH_SPEC 5.9, GDD v3 outline 4 draft.
+- **Export additions (no page change, hook_proof unaffected)**: `cards.json` / `implants.json` `key_order` (the page's
+  `Object.keys` order: rollPowers, the unique list and rollImps walk it; the content files are sorted by id), card
+  `one_per_cell` (page `uniq`, FUSION), `street_gen.json` `asset_keys` / `asset_cap` (page AKEYS / ASSET_CAP, overCap)
+  and `implant_exclusive` (the LONG NUDGE / SNAP NUDGE pair, written in rollImps' code). Schema fields:
+  BTakeoverRulesData `card_order`, `implant_order`; BCardData `one_per_cell`; BStreetRulesData `asset_keys`,
+  `asset_cap`, `implant_exclusive` (validate + schema smoke checks).
+- **Parity method**: `tools/proto_web/export/street_fixture.js` replays the three campaign goldens in the page and
+  records, at every street start (and every resume after a raid interlude), a snapshot of what the street reads, then
+  the street digest after every street move and the fight digest at each fight's first and last state. Godot starts
+  each street from its snapshot (`test_street_golden`), so every street of every seed is checked now, not only up to
+  the first raid / recruit (the first S7 move of every seed is move 3, `recruit:`). The generator golden
+  (`street_gen.json` fixture: 24 seeds x tiers x street / heat / reclaim / HQ / HQ with PLANS) is written by the same
+  script.
+- **Prototype bug (reported, mirrored for parity)**: `startStreetFight` builds the fight config without `impUp`, so an
+  implant upgraded at a MAINFRAME (`impup:`, paid) has no effect in any campaign fight (seed 2 buys `impup:MARKSMAN`).
+  The port mirrors the page (request `imp_up` empty) until the page is fixed and re-exported; then `fight_request`
+  passes `c.imp_up`.
+- **Not ported (lever off)**: the aimed counter wheel (`counterAimPct` > 0; shipped 0): it walks `Object.keys(TK.ARCHS)`
+  minus a named wheel. The generator asserts the lever is 0.
+- **Named in code until S7**: the HQ hacks POWER / VOLT / ARMOR / KILL / PLANS (consts in `street_session.gd`); S7
+  ports hacks with their effects as data.
+- **Open questions for the designer**: (1) the impUp bug above: fix the page (upgraded implants work in campaign
+  fights) — recommended; (2) `maskTypes` default at G3 (PORT_SPEC 10.5; the prototype ships 0).
+
 ### 2026-11-15 — Campaign B port: Takeover END TURN parity complete, the rest of the play-phase vocabulary (slice S4, part 2)
 - Adds to "slice S4, part 1" (above, unchanged). All 63 golden fights now replay every move and every forecast line.
 - **Vocabulary ported** (each with a test in `test_takeover_vocabulary`):

@@ -1724,6 +1724,14 @@ func _s1_campaign_b_schemas() -> int:
 	if spin_problems != 2:
 		print("EG1 takeover rules: an empty spin table and an inverted back range must both be refused")
 		fails += 1
+	# S5: the page key orders of cards and implants are required (rollImps / rollPowers / the unique list walk them).
+	var order_problems: int = 0
+	for e in spin_rules.validate():
+		if e.contains("key order"):
+			order_problems += 1
+	if order_problems != 1:
+		print("S5 takeover rules: a missing card / implant key order must be refused")
+		fails += 1
 	var rules := BCampaignRulesData.new()
 	rules.id = &"b_campaign_rules"
 	rules.proto_id = "campaign_rules"

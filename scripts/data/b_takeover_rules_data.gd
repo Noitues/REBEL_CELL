@@ -24,6 +24,10 @@ extends BContentData
 @export var up2_rider_texts: Dictionary = {}
 @export var neutral_cards: PackedStringArray = PackedStringArray()
 @export var pool_cards: PackedStringArray = PackedStringArray()
+## cards.json `key_order` / implants.json `key_order`: the page's key order of every card and implant (the order
+## rollPowers, the unique list and rollImps walk; the content files themselves are sorted by id).
+@export var card_order: PackedStringArray = PackedStringArray()
+@export var implant_order: PackedStringArray = PackedStringArray()
 ## builds.json extras.
 @export var build_v18b_neutral: PackedStringArray = PackedStringArray()
 @export var build_v18b_imps: PackedStringArray = PackedStringArray()
@@ -67,6 +71,8 @@ func validate() -> PackedStringArray:
 		errors.append("Takeover rules: corp spin table incomplete.")
 	if ref_cells.size() != 5 or ref_bands.size() != 3:
 		errors.append("Takeover rules: reference deck cells or bands incomplete.")
+	if card_order.is_empty() or implant_order.is_empty():
+		errors.append("Takeover rules: card or implant key order missing.")
 	var vocab: BOpVocabularyData = BOpData.shipped_vocabulary()
 	if vocab != null:
 		for vid in boss_variants.keys():

@@ -13,6 +13,12 @@ extends BContentData
 @export var arch_pool_tier1: PackedStringArray = PackedStringArray()
 @export var arch_pool_tier2plus: PackedStringArray = PackedStringArray()
 @export var counter_wheels: PackedStringArray = PackedStringArray()
+## Asset types a won fight counts (page `AKEYS`) and the cap per type and site (page `ASSET_CAP`): segments
+## held over the cap pay credits (overCap).
+@export var asset_keys: PackedStringArray = PackedStringArray()
+@export var asset_cap: int = 0
+## Implant pairs that exclude each other in rollImps (page code: LONG NUDGE / SNAP NUDGE), each [a, b].
+@export var implant_exclusive: Array = []
 @export_multiline var offer_rules: String = ""
 ## Opaque "streetGen" generation order note of the export (prose; the contract is in ENGINE_ORDER.md).
 @export_multiline var generation_note: String = ""
@@ -29,4 +35,6 @@ func validate() -> PackedStringArray:
 			errors.append("Street rules: no label for node type '%s'." % t)
 	if arch_pool_tier1.is_empty() or arch_pool_tier2plus.size() < arch_pool_tier1.size():
 		errors.append("Street rules: archetype pools look wrong.")
+	if asset_keys.is_empty() or asset_cap < 1:
+		errors.append("Street rules: asset keys or asset cap missing.")
 	return errors

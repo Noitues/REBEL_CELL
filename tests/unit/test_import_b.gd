@@ -13,6 +13,9 @@ const WORK := "user://b_import_test"
 
 ## Closed enumerations of the rules that happen to spell a content id (a card kind and a card id both "POWER", say):
 ## script file -> the literals allowed there. Keep this list empty if you can.
+## Slice S5 street scripts (the old game has street_*.gd views too, so they are listed by name).
+const S5_SCRIPTS: Array[String] = ["street_generator.gd", "street_session.gd", "street_state.gd", "street_node_state.gd", "street_offer_state.gd",
+	"reward_rules.gd", "price_rules.gd"]
 const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"]}  # the page cfg field `sig` (signature plan on), not the step
 
 var _lib: RefCounted = null
@@ -280,7 +283,8 @@ func test_ops_are_validated_against_the_vocabulary() -> void:
 
 ## Slice S1b: rule code never names a Campaign B content id. Every id of the card / unique / implant / junk /
 ## status / plan step / talent / trait kinds and the raid kinds (weapon, mod, device, doctrine, chain, role; not unit: its ids are single letters) (the b_ form and the prototype's own) is searched as a string literal
-## in the port-added scripts (scripts/**/b_*.gd, the schemas; scripts/**/takeover_*.gd, the Takeover core of S3). Not searched: `const` lines (closed enumerations of
+## in the port-added scripts (scripts/**/b_*.gd, the schemas; scripts/**/takeover_*.gd, the Takeover core of S3; the S5 street scripts
+## (S5_SCRIPTS)). Not searched: `const` lines (closed enumerations of
 ## the rules, e.g. the card kinds), the generated lever schemas (b_*_config_data.gd: lever group labels), and the
 ## ids of kinds whose names are plain words (wheel, build, class).
 func test_no_content_id_in_port_scripts() -> void:
@@ -376,7 +380,7 @@ func _card(j: Dictionary, id: String) -> Dictionary:
 func _port_scripts(root: String) -> Array[String]:
 	var out: Array[String] = []
 	for f in DirAccess.get_files_at(root):
-		if (f.begins_with("b_") or f.begins_with("takeover_")) and f.get_extension() == "gd":
+		if (f.begins_with("b_") or f.begins_with("takeover_") or f in S5_SCRIPTS) and f.get_extension() == "gd":
 			out.append(root.path_join(f))
 	for d in DirAccess.get_directories_at(root):
 		out.append_array(_port_scripts(root.path_join(d)))

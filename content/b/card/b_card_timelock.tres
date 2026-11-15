@@ -18,6 +18,7 @@ kind = "DELAY"
 exhaust = false
 junk = false
 unique = false
+one_per_cell = false
 inn = false
 classes = PackedStringArray("FIXER", "SAPPER")
 neutral = false

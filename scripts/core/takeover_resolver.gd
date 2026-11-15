@@ -9,6 +9,9 @@ extends RefCounted
 ## stream are the only inputs; the forecast runs this same code on copies (TakeoverForecast).
 
 ## A3 step numbers of the trace (ENGINE_ORDER A3).
+## Corp status keys the engine itself reads (closed enumeration of the engine; slice S5 moved them out of the lines).
+const ST_WALL := "WALL"
+const ST_ADAPT := "ADAPT"
 const STEP_PRE := 1
 const STEP_ESC := 3
 const STEP_ENERGY := 4
@@ -219,7 +222,7 @@ static func resolve(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	if not s.walls.is_empty():
 		ev.walls_down = s.walls.duplicate()
 		s.walls = []
-		s.cs.erase("WALL")
+		s.cs.erase(ST_WALL)
 	# 8. spin + pointers
 	ev.spin = TakeoverRules.spin_now(s, C)
 	s.rot = TakeoverState.wrap(s.rot + ev.spin)
@@ -764,7 +767,7 @@ static func _status_end(s: TakeoverState, x: TakeoverOpContext) -> void:
 			for e in TakeoverHooks.rows(s, C, "trigger", "end.status", i):
 				if int(e["rank"]) == TakeoverHooks.RANK_SEG and int(e["row"].get("prio", 0)) == p:
 					_run_row(s, e, x, i)
-	if s.cs.has("ADAPT"):
+	if s.cs.has(ST_ADAPT):
 		var best: String = ""
 		var bv: int = 0
 		var by: Dictionary = s.flags.get("dmgBy", {})
@@ -773,7 +776,7 @@ static func _status_end(s: TakeoverState, x: TakeoverOpContext) -> void:
 			if v > bv:
 				bv = v
 				best = c
-		s.cs["ADAPT"] = best
+		s.cs[ST_ADAPT] = best
 	s.flags["dmgBy"] = {}
 	s.flags["hitT"] = {}
 	s.flags["dmgSeg"] = {}
