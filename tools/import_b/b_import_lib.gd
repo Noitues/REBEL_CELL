@@ -107,8 +107,8 @@ const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_para
 const STATION_HELD: String = "stationing (trial, not approved)"
 const STATION_KEYS: Array[String] = ["note", "held", "adjacency", "state_fields", "log_records", "levers", "raid_levers", "pin_rules", "reach", "moves", "raid", "flow_code"]
 const FILE_KEYS: Dictionary = {
-	"cards": ["note", "classes", "neutral", "pool", "up2_riders", "cards"],
-	"implants": ["note", "iupb", "implants"],
+	"cards": ["note", "classes", "neutral", "pool", "key_order", "up2_riders", "cards"],
+	"implants": ["note", "iupb", "key_order", "implants"],
 	"uniques": ["note", "uniques", "roll"],
 	"junk": ["note", "junk", "uqJunk"],
 	"statuses": ["note", "debuffs", "statuses"],
@@ -118,7 +118,7 @@ const FILE_KEYS: Dictionary = {
 	"strength_table": ["note", "columns", "rows", "selection_levers", "default_row_by_site_tier"],
 	"protocols": ["note", "types", "kw", "pointer_levers", "wheel_rows"],
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
-		"arch_pool_tier2plus", "counter_wheels", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
+		"arch_pool_tier2plus", "counter_wheels", "asset_keys", "asset_cap", "implant_exclusive", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
 		"starter_weapon_bias", "stations", "flow_code"],
 	"classes": ["note", "levels", "classes", "talents_file"],
@@ -856,6 +856,8 @@ func _build_singletons() -> void:
 		"up2_rider_texts": cards["up2_riders"],
 		"neutral_cards": cards["neutral"],
 		"pool_cards": cards["pool"],
+		"card_order": cards["key_order"],
+		"implant_order": export["implants"]["key_order"],
 		"build_v18b_neutral": export["builds"]["v18b_neutral"],
 		"build_v18b_imps": export["builds"]["v18b_imps"],
 		"counter_wheel_keys": export["builds"]["counterK"],
@@ -928,6 +930,9 @@ func _build_singletons() -> void:
 		"arch_pool_tier1": sg["arch_pool_tier1"],
 		"arch_pool_tier2plus": sg["arch_pool_tier2plus"],
 		"counter_wheels": sg["counter_wheels"],
+		"asset_keys": sg["asset_keys"],
+		"asset_cap": sg["asset_cap"],
+		"implant_exclusive": sg["implant_exclusive"],
 		"offer_rules": sg["offer_rules"],
 		"generation_note": sg["note"],
 	})

@@ -28,6 +28,9 @@ var talents: Dictionary = {}
 var builds: Dictionary = {}
 var rules: BTakeoverRulesData = null
 var fight_config: BFightConfigData = null
+## Street rules (labels, pools, asset keys; slice S5) and the class definitions by proto id.
+var street_rules: BStreetRulesData = null
+var classes: Dictionary = {}
 ## Lever id (page name) -> value.
 var levers: Dictionary = {}
 
@@ -58,6 +61,9 @@ func load_all() -> void:
 	builds = _load_kind("build")
 	var r: Dictionary = _load_kind("takeover_rules")
 	rules = r.values()[0] if not r.is_empty() else null
+	var sr: Dictionary = _load_kind("street_rules")
+	street_rules = sr.values()[0] if not sr.is_empty() else null
+	classes = _load_kind("class")
 	for path in CONFIG_PATHS:
 		var res: Resource = load(path)
 		var ids: Dictionary = res.get_script().get_script_constant_map().get("PROTO_IDS", {})

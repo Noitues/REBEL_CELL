@@ -605,6 +605,18 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_street_generator.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_street_golden.gd": {
+			"seconds": 45.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_street_rules.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_takeover_setup.gd": {
 			"seconds": 8.0,
 			"tier": "fast"

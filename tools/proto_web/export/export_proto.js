@@ -100,7 +100,7 @@ function exportNetrun(){
   const neutral=new Set(TK.NEUTRAL),pool=new Set(TK.POOL);
   const cards=[];
   for(const id of Object.keys(CARDS).sort()){const c=CARDS[id];const row={id,name:TK.cname(id),cost:c.cost,cost_up1:c.ucost!=null?c.ucost:c.cost,cost_up2:null,
-    target:c.t,archetype:c.a,archetype_name:TK.ARCH_C[c.a]||null,rarity:c.r,kind:c.kd||"ATTACK",exhaust:!!c.ex,junk:!!c.junk,unique:!!c.uq,inn:!!c.inn,
+    target:c.t,archetype:c.a,archetype_name:TK.ARCH_C[c.a]||null,rarity:c.r,kind:c.kd||"ATTACK",exhaust:!!c.ex,junk:!!c.junk,unique:!!c.uq,one_per_cell:!!c.uniq,inn:!!c.inn,
     classes:(classOf[id]||[]).slice().sort(),neutral:neutral.has(id),in_pool:pool.has(id),builds:(buildOf[id]||[]).slice().sort(),builds_v18:(v18of[id]||[]).slice().sort(),
     price_credits:price(id),text_base:tryTx(c.tx,false,null),text_up1:tryTx(c.tx,true,null),text_up2:tryTx(c.tx,2,null),
     has_ok_rule:typeof c.ok==="function",has_why:c.why!==undefined&&typeof c.why!=="undefined",nm:c.nm||null,
@@ -112,7 +112,7 @@ function exportNetrun(){
     if(typeof c.why==="function")CODE["TK.CARDS."+id+".why"]=c.why.toString();else if(typeof c.why==="string")row.why=c.why;
     cards.push(row)}
   write("cards.json",{note:"text_* are the page's own card texts (they hold the numbers). The numbers live in the hand-written fn of each card: see code_only.json (TK.CARDS.<id>.fn). up1 = '+', up2 = '++' (the ++ rider: cost cut or rider text inside text_up2).",
-    classes:Object.keys(TK.CLASSCARDS).sort().map(c=>({id:c,starter:TK.CLASSCARDS[c].starter,pool:TK.CLASSCARDS[c].pool})),neutral:TK.NEUTRAL,pool:TK.POOL,
+    classes:Object.keys(TK.CLASSCARDS).sort().map(c=>({id:c,starter:TK.CLASSCARDS[c].starter,pool:TK.CLASSCARDS[c].pool})),neutral:TK.NEUTRAL,pool:TK.POOL,key_order:Object.keys(TK.CARDS),
     up2_riders:ser(TK.UP2TX,"TK.UP2TX"),cards},cards.length);
   /* implants */
   const imps=[];const impBuild=ev("TK.impBuild"),irar=ev("TK.irar"),impUpTx=ev("TK.impUpTx");
@@ -122,7 +122,7 @@ function exportNetrun(){
     try{r.plus=ser(impUpTx(id),"TK.impUpTx."+id)}catch(e){}
     imps.push(r)}
   const iupb=ser(TK.IUPB,"TK.IUPB");
-  write("implants.json",{note:"plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id).",iupb,implants:imps},imps.length);
+  write("implants.json",{note:"plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id). key_order = Object.keys(TK.IMPS) (the order rollImps walks).",iupb,key_order:Object.keys(TK.IMPS),implants:imps},imps.length);
   /* uniques */
   for(const k of Object.keys(TK.UQTX))CODE["TK.UQTX."+k]=TK.UQTX[k].toString();
   const uq=TK.UNIQS.slice().sort().map(k=>({id:k,name:TK.cname(k),build:CARDS[k].ub,class:CARDS[k].ucls,cost_def:ser(TK.UQCOST[k],"TK.UQCOST."+k),effect_text:tryTx(TK.UQTX[k]),effect_fn:"$fn:TK.UQTX."+k,text_base:tryTx(CARDS[k].tx,false,null),text_up1:tryTx(CARDS[k].tx,true,null)}));
@@ -217,7 +217,7 @@ function exportCampaign(){
   CODE["street.streetGen"]=streetGen.toString();CODE["street.enterNode"]=ev("enterNode").toString();CODE["street.finishFight"]=ev("finishFight").toString();CODE["street.rewardDone"]=ev("rewardDone").toString();CODE["street.nextNodes"]=ev("nextNodes").toString();CODE["street.nodeWheel"]=ev("nodeWheel").toString();
   write("street_gen.json",{note:"Street = CL.streetDepth layers of 1..4 nodes (rows 0-3), links forward; seed = Math.imul(seed,0x9E3779B1)^Math.imul(st+1,0x85EBCA6B)^0x1B873593 (stream 'street', see rng.json). The generation order (streetGen in code_only 'street.streetGen') is part of the contract: shuffles and chance() calls must happen in that order for identical streets. Node types: fight (ROUTER), elite, event (TERMINAL), shop (MAINFRAME), rack (SERVER RACK), boss. Rewards per node type: see the street flow in ENGINE_ORDER.md.",
     levers:pickL(/^(street|archMax|counterPct|counterAim|rack|elite|mf|terminal|linkExtra|stTier|hpLoss|patch|term|runHp|reward|heal)/),
-    node_labels:ser(ev("NODE_LBL"),"NODE_LBL"),room_labels:ser(ev("ROOM_LBL"),"ROOM_LBL"),story_labels:ev("STORY_LBL"),places_mid:ev("PLACES_MID"),arch_pool_tier1:ev("ARCHK"),arch_pool_tier2plus:[...ev("ARCHK"),...TK.NEWK],counter_wheels:TK.COUNTERK,
+    node_labels:ser(ev("NODE_LBL"),"NODE_LBL"),room_labels:ser(ev("ROOM_LBL"),"ROOM_LBL"),story_labels:ev("STORY_LBL"),places_mid:ev("PLACES_MID"),arch_pool_tier1:ev("ARCHK"),arch_pool_tier2plus:[...ev("ARCHK"),...TK.NEWK],counter_wheels:TK.COUNTERK,asset_keys:ev("AKEYS"),asset_cap:ev("ASSET_CAP"),implant_exclusive:[["LONGNUDGE","SNAPNUDGE"]],
     card_rarity_weights:Object.fromEntries(Object.keys(TK.LV).filter(k=>/^rw[CUR]\d$/.test(k)).sort().map(k=>[k,TK.LV[k]])),implant_rarity_weights:Object.fromEntries(Object.keys(TK.LV).filter(k=>/^iw[CUR]\d$/.test(k)).sort().map(k=>[k,TK.LV[k]])),
     offer_rules:"rollOffer(R,classes,n,rich,nClass): n cards, at least nClass from the class pools, rest neutral; weights rwC/rwU/rwR + tr where tr = 0 normal, 1 rich (street tier < 3) or 2 rich (tier 3); POWER kind only when rich. rollImps: weights iwC/U/R + 1 or 2 (tier 3).",
     samples},samples.length);

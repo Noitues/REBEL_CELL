@@ -1,0 +1,109 @@
+class_name BOperativeState
+extends RefCounted
+## One Campaign B operative (page crew member): id, callsign, class, level, XP, traits, talents, the own deck and
+## the per-operative use counters of the rising prices (page `o.use`: rem / up1 / up2 / tr). Slice S5 holds what the
+## street reads and writes; S7 adds the raid side (weapon, station).
+
+const USE_REMOVE := "rem"
+const USE_UP1 := "up1"
+const USE_UP2 := "up2"
+const USE_TRANSFORM := "tr"
+
+var id: int = 0
+var cs: String = ""
+var cls: String = ""
+var lv: int = 1
+var xp: int = 0
+var traits: PackedStringArray = PackedStringArray()
+var tal: PackedStringArray = PackedStringArray()
+var deck: Array[TakeoverCardState] = []
+var use: Dictionary = {}
+
+
+## Page `useOf(o, k)`.
+func use_of(k: String) -> int:
+	return int(use.get(k, 0))
+
+
+## Page `bumpUse(o, k)`.
+func bump_use(k: String) -> void:
+	use[k] = use_of(k) + 1
+
+
+## The card with id `card_id` in this deck, or null.
+func card(card_id: int) -> TakeoverCardState:
+	for c in deck:
+		if c.id == card_id:
+			return c
+	return null
+
+
+func deck_tags() -> Array:
+	var out: Array = []
+	for c in deck:
+		out.append(c.tag())
+	return out
+
+
+## The campaign digest's deck field {n, h}: h = FNV-1a (32 bit) of the card tags joined by ",", lower-case hex
+## (golden README "Campaign digest"; replay_golden.js `hashS`).
+func deck_hash() -> Dictionary:
+	var s: String = ",".join(PackedStringArray(deck_tags()))
+	var h: int = 2166136261
+	for i in s.length():
+		h = (h ^ s.unicode_at(i)) & 0xFFFFFFFF
+		h = (h * 16777619) & 0xFFFFFFFF
+	return {"n": deck.size(), "h": "%x" % h}
+
+
+## The fixture / digest form (page `crewOut`).
+func digest() -> Dictionary:
+	var u: Dictionary = {}
+	var ks: Array = use.keys()
+	IdSort.sort_ids(ks)
+	for k in ks:
+		u[k] = use[k]
+	return {"id": id, "cs": cs, "cls": cls, "lv": lv, "xp": xp, "traits": Array(traits), "tal": Array(tal), "deck": deck_tags(), "use": u}
+
+
+## From the digest form (a deck tag `id:KEY`, `+`, `++`).
+static func from_digest(d: Dictionary) -> BOperativeState:
+	var o := BOperativeState.new()
+	o.id = int(d["id"])
+	o.cs = String(d["cs"])
+	o.cls = String(d["cls"])
+	o.lv = int(d["lv"])
+	o.xp = int(d.get("xp", 0))
+	o.traits = PackedStringArray(d.get("traits", []))
+	o.tal = PackedStringArray(d.get("tal", []))
+	o.deck = cards_from_tags(d["deck"])
+	var u: Dictionary = d.get("use", {})
+	for k in u.keys():
+		o.use[String(k)] = int(u[k])
+	return o
+
+
+## Cards from digest tags.
+static func cards_from_tags(tags: Array) -> Array[TakeoverCardState]:
+	var out: Array[TakeoverCardState] = []
+	for t in tags:
+		var s: String = String(t)
+		var i: int = s.find(":")
+		var k: String = s.substr(i + 1)
+		var up: int = 0
+		if k.ends_with("++"):
+			up = 2
+			k = k.left(k.length() - 2)
+		elif k.ends_with("+"):
+			up = 1
+			k = k.left(k.length() - 1)
+		out.append(TakeoverCardState.make(int(s.left(i)), k, up))
+	return out
+
+
+## A deep copy of a deck.
+static func clone_deck(d: Array[TakeoverCardState]) -> Array[TakeoverCardState]:
+	var out: Array[TakeoverCardState] = []
+	for c in d:
+		out.append(c.copy())
+	return out

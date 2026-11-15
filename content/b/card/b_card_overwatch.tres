@@ -18,6 +18,7 @@ kind = "POWER"
 exhaust = true
 junk = false
 unique = false
+one_per_cell = false
 inn = false
 classes = PackedStringArray("FIXER")
 neutral = false

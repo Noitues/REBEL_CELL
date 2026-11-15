@@ -86,6 +86,36 @@ owned and thrown-out totals.
 - 4.4 Uniques and implants (roll 33 / 66 / 100). Source: `export/uniques.json`, `implants.json`.
 - 4.5 Events (Terminal). Source: existing event content (reworked at S10).
 
+### 4 draft: the street (slice S5, from ENGINE_ORDER D / E5 / E6; numbers are levers, named here by lever)
+- **Shape.** A site visit is one street: `streetDepth` layers (`hqDepth` at the Corp HQ, `reclaimDepth` for a
+  reclaim) of `streetMin`..`streetMax` nodes, each linked forward to one to three nodes of the next layer; every node of
+  a layer is reachable. The last node is a SERVER RACK (the BLOCK SERVER boss at the HQ); layer `rackMid` holds a mid
+  RACK. Elites appear on layers `eliteFrom`..`eliteTo` (`elitePct`, more at the first raid mark), one MAINFRAME on
+  layers `mfFrom`..`mfTo`, more MAINFRAMEs (`mfExtraPct`) and TERMINALs (`terminalPct`) in layers with two or more
+  fights. Each fight node has a corp wheel (tier 1: the three basic wheels; tier 2+: every wheel, at most `archMax`
+  of each); from tier 2 a layer may hold a counter wheel (`counterPct`), never the only way through. The strength row
+  of a node is `stTier<site tier><a|b|c>` by layer band.
+- **Masking.** With `maskTypes` on, the street map shows only regular versus elite; the wheel shows when the fight
+  opens (default ruled at G3).
+- **Run health.** The runner starts at `runHp<class> + runHpPerLv x (level - 1)` (less the max-health cost of a
+  unique in the deck) and carries it over the whole street: no refill. It heals at a MAINFRAME (patch: `patchHeal` for
+  `patchCost`, `patchStep` more each time), a TERMINAL (`termHeal`) and the mid RACK (`rackHeal`).
+- **Fights.** The fight's strength comes from the node tier and type only, never from the build; Heat at the second
+  raid mark and the HQ boss add corp integrity. A won fight pays credits for segments held over the per-type cap
+  (`creditsPerSeg`, at most `creditsOverCap`), an elite or mid RACK adds `heatElite` Heat. The reward: 3 cards
+  (`rewardClass` of them from the runner's class pool, rarer when rich: elites and racks), 2 implants after an elite or
+  rack, a POWER pick on the last tier 3 RACK (`bossPrep`), and the unique roll there.
+- **Unique roll.** Every tier 3 RACK visit counts; the chance is `uniquePct1` / `2` / `3` (33 / 66 / 100 %), one per
+  campaign (`uniquePerCampaign`); the offer (`uniqueOffer` uniques) leads with the build that dominates the deck.
+  Taking a unique pays its cost (junk cards, max health, ...).
+- **Banking and loss.** Credits and fights are unbanked until a RACK banks them (and the deck as it stands). A lost
+  fight loses the unbanked loot and adds `heatDeath` + tier Heat; the safety net (once per campaign) restores the deck
+  of the last bank, else the operative is lost for good.
+- **MAINFRAME.** Three cards to buy (flat `priceCard<rarity>`), one implant for sale (its own price), upgrades (+ then
+  ++, rising per operative use), removals (rising, never below 6 cards), transforms, implant upgrades (rising per
+  implant upgraded), patches; the first visit of a tier 1 site gives one free card action. A TERMINAL offers an implant,
+  a heal, or two free upgrades.
+
 ## 5. Operatives
 - 5.1 Model: own deck per operative, class, traits, permanent loss. Source: `export/classes.json`, `traits.json`; rulings
   2026-11-10, 2026-11-12.

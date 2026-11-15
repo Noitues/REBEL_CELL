@@ -180,6 +180,27 @@ subscribe and animate events with Tweens. Views emit intent signals up
   named ops ported in S4 part 2. A designer-played golden fight records the moves the page refused too; the harness
   accepts a refusal only when the page's digest did not move.
 
+### 5.9 Street (Campaign B, port slice S5)
+- **State**: `state/street_state.gd` (the generated street: layers of `StreetNodeState`, places; the district: tier,
+  seed, visit number, boss / reclaim, banked fights; the run: runner, position, path, run health, unbanked credits and
+  fights, the deck of the last bank, racks), `state/street_offer_state.gd` (reward / lost / shop / event offers),
+  `state/b_campaign_state.gd` + `b_operative_state.gd` (the campaign fields the street touches; S7 grows them).
+- **Generator** (`core/street_generator.gd`): page `streetGen` bit for bit on the "street" stream (draw order of
+  ENGINE_ORDER D1 / `street_gen.json`); the run seed is `StreetGenerator.run_seed`.
+- **Session** (`core/street_session.gd`): `move(id)` for the street screens (netrun, fight, reward, safe, event);
+  every move returns `{ok}` or `{ok: false, why, ...}`. The fight request comes from the node tier / type / wheel and
+  the run health only. `finish_fight` (records, over-cap credits, elite Heat, the reward with `RewardRules`), the
+  rack bank and heal, `street_death` (safety net once, else the operative is lost for good), the MAINFRAME
+  (`PriceRules`), the TERMINAL. The claim, clear Heat and the city after the street are S7's; a raid queued by Heat
+  sets screen `brief` (S6).
+- **Rolls and prices** (`core/reward_rules.gd`, `core/price_rules.gd`): rollOffer / rollImps / rollPowers / the
+  unique roll on the campaign or unique stream, pools in the page's key order (`BTakeoverRulesData.card_order`,
+  `implant_order`); rising prices per operative use, flat card prices per rarity, implants by value.
+- **Tests**: `test_street_generator` (the generator golden `tests/fixtures/b_street/street_gen.json`, 264 streets, and
+  every campaign street), `test_street_golden` (every street of the three campaign goldens from its snapshot, the street
+  digest after every street move, the fight digest at each fight's first and last state), `test_street_rules`. The
+  fixtures are written from the page by `tools/proto_web/export/street_fixture.js` (read-only: no hook).
+
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
 1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;

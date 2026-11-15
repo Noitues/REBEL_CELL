@@ -370,6 +370,188 @@
   "BREAKWATER",
   "SPILLWAY"
  ],
+ "key_order": [
+  "BREACH",
+  "OVERLOAD",
+  "FORTIFY",
+  "NUDGE",
+  "VIRUS",
+  "SPLICE",
+  "JAM",
+  "REVERSE",
+  "BLACKOUT",
+  "PATCH",
+  "OVERCLOCK",
+  "SALVO",
+  "LOCKON",
+  "DAISY",
+  "WORM",
+  "PAYLOAD",
+  "INCUBATE",
+  "ROOTKIT",
+  "BATTERY",
+  "OVERDRIVE",
+  "BOOTSTRAP",
+  "SIPHON",
+  "SURGE",
+  "GUARD",
+  "BULWARK",
+  "COUNTERMEASURE",
+  "SCRAMBLE",
+  "DISARM",
+  "STALL",
+  "TAG",
+  "EXECUTE",
+  "DETONATE",
+  "FOLLOWUP",
+  "EXPLOIT",
+  "MOMENTUM",
+  "FOOTHOLD",
+  "TWIN",
+  "SLIPSTREAM",
+  "PINCER",
+  "SIGHTLINE",
+  "ANCHOR",
+  "TIMEBOMB",
+  "TIMELOCK",
+  "PROFILE",
+  "HUNTER",
+  "KILLLIST",
+  "RICOCHET",
+  "SNOWBALL",
+  "RAMPAGE",
+  "SHORTFUSE",
+  "CLUSTER",
+  "DEADLINE",
+  "BARRICADE",
+  "BASTION",
+  "AEGIS",
+  "OUTBREAK",
+  "NECROSIS",
+  "PANDEMIC",
+  "SYSCALL",
+  "FEEDBACK",
+  "CONVERGENCE",
+  "CALIBRATE",
+  "TRIANGULATE",
+  "ORBITAL",
+  "DYNAMO",
+  "GRIDTIE",
+  "FUSION",
+  "SPOOF",
+  "SOFTSPOT",
+  "LOCKDOWN",
+  "SHRAPNEL",
+  "BARRAGE",
+  "FIRESTORM",
+  "SKIM",
+  "RECURSION",
+  "OVERFLOW",
+  "CROSSFIRE",
+  "HARDPOINT",
+  "SUPPRESSION",
+  "DEBUG",
+  "FACTORYRESET",
+  "EXPOSE",
+  "WEAKEN",
+  "SHOCK",
+  "TETHERLINE",
+  "SPOTLIGHT",
+  "FRACTURE",
+  "LASERSIGHT",
+  "REDLINE",
+  "RUSTBOMB",
+  "ROT",
+  "CASCADE",
+  "OPENWIDE",
+  "ABLATIVE",
+  "BARBED",
+  "BUFFER",
+  "METRONOME",
+  "RECYCLE",
+  "GLITCH",
+  "BURN",
+  "DEADCODE",
+  "LEAK",
+  "TOLL",
+  "HANDSHAKE",
+  "SWEEP",
+  "DEFRAG",
+  "DOSSIER",
+  "COLLECTOR",
+  "DEATHWARRANT",
+  "SLOWBURN",
+  "ACIDCHARGE",
+  "TRIPWIRE",
+  "SANDBAG",
+  "MIRRORPLATE",
+  "IRONCURTAIN",
+  "SPORE",
+  "TOXIN",
+  "CONTAGION",
+  "CATALYST",
+  "OVERWATCH",
+  "TEMPOENGINE",
+  "SHOVE",
+  "PINPOINT",
+  "CROSSHAIR",
+  "FLYWHEEL",
+  "REACTOR",
+  "DISCHARGE",
+  "SIGNALLOSS",
+  "DEADLOCK",
+  "FLATLINE",
+  "SCATTER",
+  "SHOCKWAVE",
+  "FALLOUT",
+  "PROBE",
+  "ARCHIVE",
+  "MINDMELD",
+  "BURST",
+  "COVERFIRE",
+  "KILLZONE",
+  "OPPORTUNIST",
+  "DOMINO",
+  "WARPATH",
+  "SLEDGE",
+  "LEECH",
+  "FIREBREAK",
+  "DISSOLVE",
+  "DEEPSCAN",
+  "HOTBOOT",
+  "ACIDRAIN",
+  "SHRED",
+  "FIELDREPAIR",
+  "FALSEFLAG",
+  "CALIBRATION",
+  "SALVAGE",
+  "FEINT",
+  "HIJACK",
+  "AUDIT",
+  "DATASPIKE",
+  "BROADCAST",
+  "FOCUSEDFIRE",
+  "GUNLINE",
+  "BULKHEAD",
+  "CORDON",
+  "SANCTUARY",
+  "BREAKWATER",
+  "SPILLWAY",
+  "U_PLAGUE",
+  "U_ECHO",
+  "U_BLOCK",
+  "U_PTR",
+  "U_CHAIN",
+  "U_MARK",
+  "U_DOUBLE",
+  "U_TWICE",
+  "U_ENERGY",
+  "U_FIRE",
+  "U_SPLASH",
+  "U_DISABLE",
+  "U_DEAD",
+  "U_KEY"
+ ],
  "up2_riders": {
   "draw": "draw a card",
   "en": "+1 energy",
@@ -392,6 +574,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -477,6 +660,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -571,6 +755,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -692,6 +877,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -805,6 +991,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -921,6 +1108,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -1024,6 +1212,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -1137,6 +1326,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -1222,6 +1412,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -1315,6 +1506,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -1424,6 +1616,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -1519,6 +1712,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -1585,6 +1779,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -1677,6 +1872,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -1738,6 +1934,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -1807,6 +2004,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -1901,6 +2099,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -2007,6 +2206,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -2108,6 +2308,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -2228,6 +2429,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -2334,6 +2536,7 @@
    "exhaust": false,
    "junk": true,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -2391,6 +2594,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -2485,6 +2689,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -2581,6 +2786,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -2685,6 +2891,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -2801,6 +3008,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -2904,6 +3112,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -3013,6 +3222,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -3110,6 +3320,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -3236,6 +3447,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -3329,6 +3541,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -3416,6 +3629,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER",
@@ -3514,6 +3728,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -3641,6 +3856,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -3759,6 +3975,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -3892,6 +4109,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -3983,6 +4201,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -4076,6 +4295,7 @@
    "exhaust": false,
    "junk": true,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -4133,6 +4353,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -4212,6 +4433,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -4309,6 +4531,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -4455,6 +4678,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -4548,6 +4772,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -4654,6 +4879,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -4752,6 +4978,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -4865,6 +5092,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER",
@@ -4950,6 +5178,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -5070,6 +5299,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -5206,6 +5436,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -5303,6 +5534,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -5412,6 +5644,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -5508,6 +5741,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -5670,6 +5904,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER",
@@ -5795,6 +6030,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -5865,6 +6101,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -5964,6 +6201,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -6105,6 +6343,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -6201,6 +6440,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -6301,6 +6541,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -6390,6 +6631,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -6482,6 +6724,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -6568,6 +6811,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -6677,6 +6921,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -6782,6 +7027,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -6862,6 +7108,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -6976,6 +7223,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -7094,6 +7342,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -7185,6 +7434,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -7278,6 +7528,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -7366,6 +7617,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": true,
    "inn": false,
    "classes": [
     "FIXER"
@@ -7453,6 +7705,7 @@
    "exhaust": false,
    "junk": true,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -7510,6 +7763,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -7594,6 +7848,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -7715,6 +7970,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -7840,6 +8096,7 @@
    "exhaust": true,
    "junk": true,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -7897,6 +8154,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -8024,6 +8282,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -8135,6 +8394,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -8248,6 +8508,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -8359,6 +8620,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -8442,6 +8704,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -8550,6 +8813,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -8647,6 +8911,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -8758,6 +9023,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -8866,6 +9132,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -8951,6 +9218,7 @@
    "exhaust": false,
    "junk": true,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -9008,6 +9276,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -9099,6 +9368,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER",
@@ -9194,6 +9464,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -9276,6 +9547,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -9373,6 +9645,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -9482,6 +9755,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -9587,6 +9861,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -9707,6 +9982,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -9784,6 +10060,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -9868,6 +10145,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -9956,6 +10234,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -10094,6 +10373,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -10166,6 +10446,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -10254,6 +10535,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -10334,6 +10616,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -10400,6 +10683,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -10485,6 +10769,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -10548,6 +10833,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -10647,6 +10933,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -10759,6 +11046,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -10834,6 +11122,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -10905,6 +11194,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -11023,6 +11313,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -11122,6 +11413,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -11209,6 +11501,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -11324,6 +11617,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -11418,6 +11712,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -11530,6 +11825,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -11609,6 +11905,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -11717,6 +12014,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -11820,6 +12118,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -11902,6 +12201,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -11999,6 +12299,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -12070,6 +12371,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -12159,6 +12461,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -12230,6 +12533,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -12361,6 +12665,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -12442,6 +12747,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -12530,6 +12836,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -12644,6 +12951,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -12741,6 +13049,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -12823,6 +13132,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -12910,6 +13220,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -13026,6 +13337,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -13120,6 +13432,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -13202,6 +13515,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER",
@@ -13304,6 +13618,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -13401,6 +13716,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER",
@@ -13521,6 +13837,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -13625,6 +13942,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -13700,6 +14018,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -13770,6 +14089,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -13885,6 +14205,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -13980,6 +14301,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -14133,6 +14455,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -14213,6 +14536,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -14331,6 +14655,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -14485,6 +14810,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER",
@@ -14559,6 +14885,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -14655,6 +14982,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -14764,6 +15092,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -14853,6 +15182,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -14938,6 +15268,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -15056,6 +15387,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -15174,6 +15506,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -15275,6 +15608,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -15348,6 +15682,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -15437,6 +15772,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER"
@@ -15537,6 +15873,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -15624,6 +15961,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -15740,6 +16078,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "FIXER",
@@ -15847,6 +16186,7 @@
    "exhaust": false,
    "junk": true,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -15904,6 +16244,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -15995,6 +16336,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": true,
@@ -16090,6 +16432,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -16195,6 +16538,7 @@
    "exhaust": true,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16292,6 +16636,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16356,6 +16701,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16423,6 +16769,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16490,6 +16837,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16553,6 +16901,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16616,6 +16965,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16679,6 +17029,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": true,
    "classes": [],
    "neutral": false,
@@ -16771,6 +17122,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16834,6 +17186,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16902,6 +17255,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -16966,6 +17320,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -17030,6 +17385,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -17093,6 +17449,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -17156,6 +17513,7 @@
    "exhaust": true,
    "junk": false,
    "unique": true,
+   "one_per_cell": false,
    "inn": false,
    "classes": [],
    "neutral": false,
@@ -17225,6 +17583,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"
@@ -17311,6 +17670,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "GUNNER"
@@ -17432,6 +17792,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "HACKER"
@@ -17517,6 +17878,7 @@
    "exhaust": false,
    "junk": false,
    "unique": false,
+   "one_per_cell": false,
    "inn": false,
    "classes": [
     "SAPPER"

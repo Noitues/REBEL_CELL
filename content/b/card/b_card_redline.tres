@@ -18,6 +18,7 @@ kind = "ATTACK"
 exhaust = true
 junk = false
 unique = false
+one_per_cell = false
 inn = false
 classes = PackedStringArray("GUNNER")
 neutral = false
