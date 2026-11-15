@@ -34,6 +34,21 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B port: the END TURN forecast lives on the wedges, not in a text list (designer)
+Designer, on the A-116 plates: "recommend that our end of turn forecast is not a text box list. Rather it be on the
+wedge itself for the cumulative outcome, and we can hover over that wedge to see all of the arrows and effects that are
+leading to that outcome. Likely need a resolution number tied to those arrows and such." Answers A-116 question 2.
+- **Screen:** each segment (wedge) shows its own cumulative END TURN outcome (owner after, integrity after, health cost
+  if it is lost). No itemised forecast text panel. Hovering a wedge draws every arrow / effect that contributes to that
+  outcome (pointer fire, armed protocols, plan step, counterattack, virus, charges, escalation, statuses), each tagged
+  with its RESOLUTION NUMBER = its step in `ENGINE_ORDER.md` A3 (and its order inside the step), so the player can read
+  the chain in order. Run health keeps a single cumulative "-n HP" outcome with the same hover.
+- **Rules consequence (S4):** `takeover_forecast` returns, besides the end state, a per-segment contribution trace:
+  for every change, its resolution number (A3 step + sequence inside the step), source (segment / pointer / plan step /
+  status / card), target segment, kind and amount. The trace is produced by the real resolver run on a copy (so preview
+  still equals result) and gets its own test: replaying the trace's amounts in order yields the forecast end state.
+- **Art:** B-088 to art-pass (wedge outcome marks, hover arrows with resolution numbers; no wall of text).
+
 ### 2026-11-14 — Campaign B port: raid hold LIFTED (designer: "Raid is unblocked. Port it over")
 Supersedes the same-day "raid port ON HOLD" entry. The raid is ported like everything else: raid schemas and the raid
 content / levers into the importer (S1r), raid operations into the vocabulary (S1b raid part), then S6 (raid core) in

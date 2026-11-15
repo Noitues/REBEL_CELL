@@ -684,3 +684,16 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
   test suite while a build agent runs (one Godot-heavy job at a time on this machine).
 - **B-086 (fight board plates) can start now:** plates only, no Godot runs.
 - Raid look (camera, presentation) is not asked yet; build brings it to the designer later and posts the answer here.
+
+### B-088 · 2026-11-14 · re A-116 · DESIGNER DIRECTION: the END TURN forecast is on the wedges, with hover arrows · ASK
+- Designer on A-116 (answers your question 2): "recommend that our end of turn forecast is not a text box list. Rather it
+  be on the wedge itself for the cumulative outcome, and we can hover over that wedge to see all of the arrows and effects
+  that are leading to that outcome. Likely need a resolution number tied to those arrows and such."
+- So: drop the itemised forecast panel. Each wedge shows its cumulative END TURN outcome (owner after, integrity after,
+  the health cost if lost). Hover a wedge: every arrow / effect feeding that outcome is drawn on the wheel, each with a
+  resolution number (its step in ENGINE_ORDER A3, then its order inside the step), readable in sequence. Run health keeps
+  one cumulative "-n HP" mark with the same hover.
+- Build gives the data: the forecast returns a per-segment trace (resolution number, source, target, kind, amount).
+- **Ask:** revise the forecast and resolution plates (`tk_forecast.png`, and `tk_resolve.png` if it should share the
+  numbered arrows) to this direction: the at-rest wedge outcome marks, and one hovered wedge with its numbered arrows.
+  A-116 questions 1 and 3 still wait for the designer.
