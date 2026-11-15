@@ -13,7 +13,7 @@ const WORK := "user://b_import_test"
 
 ## Closed enumerations of the rules that happen to spell a content id (a card kind and a card id both "POWER", say):
 ## script file -> the literals allowed there. Keep this list empty if you can.
-const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {}
+const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"]}  # the page cfg field `sig` (signature plan on), not the step
 
 var _lib: RefCounted = null
 
@@ -166,6 +166,12 @@ func test_the_importer_fails_loudly() -> void:
 		["a unit whose hp differs from its lever", "units", func(j: Dictionary) -> void: j["units"][0]["hp_value"] = 99, "hp_value differs"],
 		["a reference crew on an unknown layout", "ref_crews", func(j: Dictionary) -> void: j["crews"][0]["spec"]["layout"] = "nowhere", "not a known id"],
 		["a raid build countered by an unknown doctrine", "rbuilds", func(j: Dictionary) -> void: j["rbuilds"][0]["counter"] = "NOSUCH", "not a known id"],
+		["a POWER card without its standing rows", "cards", func(j: Dictionary) -> void: _card(j, "AEGIS").erase("ops_power"), "ops_power missing"],
+		["an unknown op in a power row", "cards", func(j: Dictionary) -> void: _card(j, "AEGIS")["ops_power"][0]["op"] = "teleport", "unknown op"],
+		["a non-power card with power rows", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops_power"] = [], "ops_power present"],
+		["a status start value that is no lever, 0 or text", "statuses", func(j: Dictionary) -> void: _status(j, "HARDEN")["init"] = 5, "start value"],
+		["a status start value naming an unknown lever", "statuses", func(j: Dictionary) -> void: _status(j, "HARDEN")["init"] = {"lv": "noSuchLever"}, "start-value lever"],
+		["a wheel status without a start value", "statuses", func(j: Dictionary) -> void: _status(j, "HARDEN").erase("init"), "no start value"],
 		["a wave letter that is no unit", "raid_levels", func(j: Dictionary) -> void: j["fights"]["easy"]["waves"][0] = "TTQ", "not a unit id"],
 	]
 	var n: int = 0
@@ -274,7 +280,7 @@ func test_ops_are_validated_against_the_vocabulary() -> void:
 
 ## Slice S1b: rule code never names a Campaign B content id. Every id of the card / unique / implant / junk /
 ## status / plan step / talent / trait kinds and the raid kinds (weapon, mod, device, doctrine, chain, role; not unit: its ids are single letters) (the b_ form and the prototype's own) is searched as a string literal
-## in the port-added scripts (scripts/**/b_*.gd, the schemas). Not searched: `const` lines (closed enumerations of
+## in the port-added scripts (scripts/**/b_*.gd, the schemas; scripts/**/takeover_*.gd, the Takeover core of S3). Not searched: `const` lines (closed enumerations of
 ## the rules, e.g. the card kinds), the generated lever schemas (b_*_config_data.gd: lever group labels), and the
 ## ids of kinds whose names are plain words (wheel, build, class).
 func test_no_content_id_in_port_scripts() -> void:
@@ -348,6 +354,15 @@ func _tuned_copy(name: String, edits: Array) -> String:
 	return dir
 
 
+## The export row of status `id` in a parsed statuses.json.
+func _status(j: Dictionary, id: String) -> Dictionary:
+	for s in j["statuses"]:
+		if s["id"] == id:
+			return s
+	push_error("no status %s" % id)
+	return {}
+
+
 ## The export row of card `id` in a parsed cards.json.
 func _card(j: Dictionary, id: String) -> Dictionary:
 	for c in j["cards"]:
@@ -361,7 +376,7 @@ func _card(j: Dictionary, id: String) -> Dictionary:
 func _port_scripts(root: String) -> Array[String]:
 	var out: Array[String] = []
 	for f in DirAccess.get_files_at(root):
-		if f.begins_with("b_") and f.get_extension() == "gd":
+		if (f.begins_with("b_") or f.begins_with("takeover_")) and f.get_extension() == "gd":
 			out.append(root.path_join(f))
 	for d in DirAccess.get_directories_at(root):
 		out.append_array(_port_scripts(root.path_join(d)))

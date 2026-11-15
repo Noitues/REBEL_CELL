@@ -1617,6 +1617,15 @@ func _s1_campaign_b_schemas() -> int:
 	if card.validate().size() != 3:
 		print("S1b card: expected 3 problems (rarity, target, unknown op), got ", card.validate())
 		fails += 1
+	# EG1: a POWER card's standing rows are checked like every ops list.
+	card.rarity = "common"
+	card.target = "none"
+	card.ops = {"base": []}
+	card.ops_power = [{"op": "teleport"}]
+	if card.validate().size() != 1:
+		print("EG1 card: expected 1 problem (unknown op in ops_power), got ", card.validate())
+		fails += 1
+	card.ops_power = []
 	fails += _s1b_ops_checks()
 	var wheel := BWheelData.new()
 	wheel.id = &"b_wheel_x"
@@ -1655,6 +1664,52 @@ func _s1_campaign_b_schemas() -> int:
 	status.holder = "moon"
 	if status.validate().is_empty():
 		print("S1 status: an unknown holder validated")
+		fails += 1
+	# EG1: a start value belongs to a wheel status only, and is a lever or text, not both.
+	status.holder = "seg"
+	status.init_lever = "stHarden"
+	if status.validate().size() != 1:
+		print("EG1 status: expected 1 problem (start value on a segment status), got ", status.validate())
+		fails += 1
+	status.holder = "wheel"
+	status.init_text = true
+	if status.validate().size() != 1:
+		print("EG1 status: expected 1 problem (lever and text start value), got ", status.validate())
+		fails += 1
+	status.init_text = false
+	if not status.validate().is_empty():
+		print("EG1 status: a wheel status with a lever start value failed: ", status.validate())
+		fails += 1
+	# S3b: a junk kind's exhaust rank (page JUNKPRI) is -1 (unranked) or a rank from 0.
+	var junk := BJunkData.new()
+	junk.id = &"b_junk_x"
+	junk.proto_id = "x"
+	junk.text = "t"
+	junk.why = "w"
+	junk.exhaust_rank = -2
+	if junk.validate().size() != 1:
+		print("S3b junk: expected 1 problem (exhaust_rank -2), got ", junk.validate())
+		fails += 1
+	junk.exhaust_rank = 0
+	if not junk.validate().is_empty():
+		print("S3b junk: rank 0 failed: ", junk.validate())
+		fails += 1
+	# EG1: the corp spin table is required and the back spin range must be ordered.
+	var spin_rules := BTakeoverRulesData.new()
+	spin_rules.id = &"b_takeover_rules"
+	spin_rules.proto_id = "takeover_rules"
+	var spin_problems: int = 0
+	for e in spin_rules.validate():
+		if e.contains("spin table"):
+			spin_problems += 1
+	spin_rules.corp_spins = PackedInt32Array([1, -1])
+	spin_rules.spin_back_min = 3
+	spin_rules.spin_back_max = 1
+	for e in spin_rules.validate():
+		if e.contains("spin table"):
+			spin_problems += 1
+	if spin_problems != 2:
+		print("EG1 takeover rules: an empty spin table and an inverted back range must both be refused")
 		fails += 1
 	var rules := BCampaignRulesData.new()
 	rules.id = &"b_campaign_rules"

@@ -21,6 +21,8 @@ ops = {
 }
 levers = PackedStringArray("stFragile")
 duration_rule = "decay"
+init_lever = ""
+init_text = false
 runner_debuff = true
 id = &"b_status_fragile"
 proto_id = "FRAGILE"

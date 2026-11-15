@@ -229,6 +229,9 @@ boss_variants = {
 "ops": []
 }
 }
+corp_spins = PackedInt32Array(1, 2, 3, -1, -2)
+spin_back_min = 1
+spin_back_max = 3
 wheel_row_ops = {
 "retake": [{
 "hp_max": {

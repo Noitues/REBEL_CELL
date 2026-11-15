@@ -46,6 +46,9 @@ const UP2_RIDERS: Array[String] = ["", "draw", "en", "exp", "plate", "vir"]
 @export var ops: Dictionary = {}
 ## The "can it be played" rule by tier: [cond list base, +, ++]; empty = always playable (has_ok_rule false).
 @export var ops_ok: Array = []
+## A non-unique POWER card's standing effect while it is in play: the hook rows ([ops], one tier; the unique powers keep
+## theirs in BUniqueData.ops). Empty = the card has none (METRONOME) or is not a non-unique POWER.
+@export var ops_power: Array = []
 ## Tags the card gives the ones it plays with (e.g. "breach"); empty = none.
 @export var ops_tags: PackedStringArray = PackedStringArray()
 ## Highest integrity of a target the card accepts, by tier [base, +, ++] (amt); empty = no limit.
@@ -75,6 +78,7 @@ func validate() -> PackedStringArray:
 	if cost < 0 and not cost_x:
 		errors.append("Card %s: negative cost without cost_x." % id)
 	errors.append_array(BOpData.check_row("Card %s" % id, ops, ["base", "up1", "up2"]))
+	errors.append_array(BOpData.check_row("Card %s power" % id, {"power": ops_power}, ["power"]))
 	if text_base == "":
 		errors.append("Card %s: no base text." % id)
 	return errors

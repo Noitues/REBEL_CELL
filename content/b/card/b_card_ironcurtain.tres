@@ -79,6 +79,7 @@ ops_ok = [[{
 "c": "exists",
 "sel": "ours_all"
 }]]
+ops_power = []
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

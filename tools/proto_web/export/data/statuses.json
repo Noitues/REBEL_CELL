@@ -19,6 +19,7 @@
    "levers": [
     "stAdaptCut"
    ],
+   "init": "",
    "ops": {
     "base": [
      {
@@ -45,6 +46,9 @@
    "levers": [
     "stAntivirus"
    ],
+   "init": {
+    "lv": "stAntivirus"
+   },
    "ops": {
     "base": [
      {
@@ -134,6 +138,7 @@
    "levers": [
     "stEnrage"
    ],
+   "init": 0,
    "ops": {
     "base": [
      {
@@ -267,6 +272,9 @@
    "levers": [
     "stHarden"
    ],
+   "init": {
+    "lv": "stHarden"
+   },
    "ops": {
     "base": [
      {
@@ -384,6 +392,7 @@
    "text": "A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach).",
    "text_fn": "$fn:TK.ST.PWALL.tx",
    "levers": [],
+   "init": 0,
    "ops": {
     "base": [
      {
@@ -471,6 +480,9 @@
    "levers": [
     "stRebootTurns"
    ],
+   "init": {
+    "lv": "stRebootTurns"
+   },
    "ops": {
     "base": [
      {
@@ -801,6 +813,7 @@
    "text": "A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly.",
    "text_fn": "$fn:TK.ST.WALL.tx",
    "levers": [],
+   "init": 0,
    "ops": {
     "base": [
      {

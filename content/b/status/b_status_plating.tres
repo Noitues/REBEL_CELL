@@ -42,6 +42,8 @@ ops = {
 }
 levers = PackedStringArray("stPlating")
 duration_rule = "perm"
+init_lever = ""
+init_text = false
 runner_debuff = false
 id = &"b_status_plating"
 proto_id = "PLATING"

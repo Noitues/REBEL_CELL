@@ -27,6 +27,28 @@ campaign since V15.
 - 2.9 Exact forecast. Source: ruling 2026-11-10; PORT_SPEC 4.1.
 - 2.10 Display rules (unusable card red and why; masked fight types). Source: playtest 2026-11-09, 2026-11-13.
 
+### 2 draft: rules text (slice S3b, from ENGINE_ORDER A1 / A2; content lists are generated, not typed here)
+**Start of a fight.** The wheel has 12 segments. Segment 0 is yours (a NODE at the start integrity); the other 11 are the
+corp's, their types from the wheel's layout (padded with NODE, one shuffle on the fight stream), each at its type's
+integrity plus the strength row's bonus. The strength row depends on the site tier and node type only, never on your
+build. Implants set their start statuses; the draw pile is shuffled, innate cards are drawn first into the opening hand.
+**Playing a card.** A card can be played when the fight is on, it is not unplayable junk, no lock card (HANDSHAKE) in
+hand forbids it, you can pay its health cost (uniques) and its energy, its own rule holds, and (if it is aimed) a legal
+target exists: an adjacent card needs a corp segment next to one of yours, an ours card one of your segments, a corp
+card any corp segment, a corpv card an infected one; a sealed corp segment is never a target. When a card cannot be
+played the hand shows it red with the reason. Cost: the printed cost of its tier, less content cuts (first card while
+ZERO DAY holds, POWER cuts, TEMPO on the first card), less the build's MARK cut, plus the wheel's kind tax and TOLL;
+after the free-card limit a zero-cost card costs 1. X cards spend all your energy. Paying moves the card to the discard
+(or exhaust) pile, then the card's operations run in order, then the after-play riders (a replay power, kept marks,
+POWER hooks, implant hooks), then the card's kind is counted, the boss phase is checked (owning enough segments moves the
+boss to phase 2, which adds integrity to every corp segment, and phase 3), and the fight ends when you own all 12 (won)
+or none (lost). Undo takes back cards of this turn only.
+**Damage.** A hit on a corp segment is changed by the content's modifiers in a fixed order (statuses such as FOCUS,
+STATIC, EXPOSED; implants; POWERs; area bonuses), then by seals, shields, BULWARK and GUARD (on your side), then lands.
+A segment broken to 0 integrity changes owner at the flip integrity; taking one in the play phase adds to CHAIN and
+gives the chain energy; the take hooks run (implants, POWERs). Carried hits (TETHER, BRITTLE overkill, THORNS) do not
+carry again.
+
 ## 3. Campaign
 - 3.1 Sites and tiers (3 of 5 tier 3, then HQ). Source: ENGINE_ORDER D5; `export/campaign.json`.
 - 3.2 Claim, contested, retake, take-back. Source: ENGINE_ORDER C4; ruling 2026-11-11.

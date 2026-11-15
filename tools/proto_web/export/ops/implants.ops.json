@@ -49,7 +49,7 @@
   "SHAPED": {"ops": [{"op": "damage_mod", "stage": "hitmods_area", "src": "area", "add": {"lv": "shapedBonus"}}], "engine": ["hitMods L749"]},
   "SLEEPER": {"ops": [{"op": "rule_mod", "rule": "start_owned_opposite"}], "engine": ["newFight L1027 (segment N/2 is yours at flipHp)"]},
   "SNAPNUDGE": {"ops": [{"op": "rule_mod", "rule": "nudge_snap"}], "engine": ["nudgeInfo (snap to the next stop arming a new type)", "fightText L1581"]},
-  "SNARE": {"ops": [{"op": "trigger", "on": "play.after", "if": {"c": "card_has_tag", "tag": "snare", "sel": "target", "side": "corp"}, "then": [{"op": "status", "sel": "target", "st": "WEAKENED", "n": {"lv": "snareWeak"}}]}], "engine": ["afterPlay L1499 (DISABLERS + SIGNALLOSS (tag snare), corp target: WEAKENED snareWeak)"]},
+  "SNARE": {"ops": [{"op": "trigger", "on": "play.after", "if": {"c": "card_has_tag", "tag": "disabler", "sel": "target", "side": "corp"}, "then": [{"op": "status", "sel": "target", "st": "WEAKENED", "n": {"lv": "snareWeak"}}]}], "engine": ["afterPlay L1499 (DISABLERS incl. SIGNALLOSS, FLATLINE: tag disabler; corp target: WEAKENED snareWeak)"]},
   "THORNCOAT": {"ops": [{"op": "start_status", "sel": "runner", "st": "THORNS", "n": 1, "mode": "set"}], "engine": ["newFight L1028 (rs.THORNS = 1)"]},
   "TRACKER": {"ops": [{"op": "trigger", "on": "end.marks", "then": [{"op": "hit", "sel": "corp_marked_any", "n": {"lv": "markTrackDmg"}, "src": "tick"}]}], "engine": ["resolve L1206 (each mark, index order, corp: hit markTrackDmg)"]},
   "VIRALLOAD": {"ops": [{"op": "trigger", "on": "take_virus", "then": [{"op": "virus", "sel": "self_corp_nb", "n": 1, "mode": "add"}]}], "engine": ["flip L1053 (had virus: each nb corp +1 virus)"]},

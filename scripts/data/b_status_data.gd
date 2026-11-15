@@ -18,6 +18,10 @@ const DURATION_RULES: Array[String] = ["", "count", "decay", "perm", "seal", "us
 @export var levers: PackedStringArray = PackedStringArray()
 ## "" = none given in the export (the prototype has no rule for it).
 @export var duration_rule: String = ""
+## The start value of a wheel status (page `ST[k].init()`): the lever that gives it ("" = none), or text (a status that
+## starts as the empty text, ADAPT), else 0. Only wheel statuses (holder "wheel") have one; the fight starts them at it.
+@export var init_lever: String = ""
+@export var init_text: bool = false
 ## True for the five runner-side debuffs the corp inflicts on the runner (statuses.json `debuffs`).
 @export var runner_debuff: bool = false
 
@@ -35,4 +39,8 @@ func validate() -> PackedStringArray:
 	if not DURATION_RULES.has(duration_rule):
 		errors.append("Status %s: unknown duration rule '%s'." % [id, duration_rule])
 	errors.append_array(BOpData.check_row("Status %s" % id, ops, ["base"]))
+	if holder != "wheel" and (init_lever != "" or init_text):
+		errors.append("Status %s: only a wheel status has a start value." % id)
+	if init_lever != "" and init_text:
+		errors.append("Status %s: start value is both a lever and text." % id)
 	return errors

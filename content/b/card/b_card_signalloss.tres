@@ -72,7 +72,8 @@ ops_ok = [[{
 }], [{
 "c": "seg_not_scrambled"
 }]]
-ops_tags = PackedStringArray("snare")
+ops_power = []
+ops_tags = PackedStringArray("disabler")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"

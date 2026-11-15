@@ -57,6 +57,7 @@ ops_ok = [[{
 }], [{
 "c": "seg_armed_type_free"
 }]]
+ops_power = []
 ops_tags = PackedStringArray("disabler")
 ops_tgt_hp_max = []
 why = ""

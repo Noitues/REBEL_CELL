@@ -735,6 +735,41 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "guard_block",
+     "prio": 1,
+     "then": [
+      {
+       "op": "heal",
+       "sel": "self",
+       "n": {
+        "lv": "aegisHp"
+       }
+      }
+     ]
+    },
+    {
+     "op": "trigger",
+     "on": "guard_block",
+     "prio": 2,
+     "if": {
+      "c": "src_is",
+      "side": "corp"
+     },
+     "then": [
+      {
+       "op": "hit",
+       "sel": "attacker",
+       "n": {
+        "lv": "aegisDmg"
+       },
+       "src": "cm"
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -1261,6 +1296,9 @@
       "sel": "corp_adj_ours"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -1950,6 +1988,9 @@
       "c": "always"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -2810,6 +2851,24 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "power_played",
+     "if": {
+      "c": "card_is_not",
+      "id": "CATALYST"
+     },
+     "then": [
+      {
+       "op": "draw",
+       "n": {
+        "lv": "b18Catalyst"
+       }
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -3218,6 +3277,23 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "damage_mod",
+     "stage": "hitmods_card",
+     "src": "card",
+     "prio": 5,
+     "add": {
+      "lv": "powerConvDmg",
+      "mul": {
+       "count": "other_powers",
+       "cap": {
+        "lv": "powerConvMax"
+       }
+      }
+     }
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -5193,7 +5269,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "DOSSIER",
@@ -5989,6 +6068,9 @@
       "sel": "corp_hit_this_turn"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -6147,6 +6229,25 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "turn.energy",
+     "prio": 2,
+     "then": [
+      {
+       "op": "energy",
+       "n": {
+        "count": "other_powers",
+        "cap": {
+         "lv": "powerFeedbackMax"
+        }
+       },
+       "when": "now"
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -6539,7 +6640,10 @@
       }
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "FLATLINE",
@@ -6641,6 +6745,9 @@
       "flag": "jam"
      }
     ]
+   ],
+   "ops_tags": [
+    "disabler"
    ]
   },
   {
@@ -7004,6 +7111,21 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "take",
+     "then": [
+      {
+       "op": "heal",
+       "sel": "ours_weakest",
+       "n": {
+        "lv": "powerFoothold"
+       }
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -7260,6 +7382,15 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "rule_mod",
+     "rule": "energy_turn_add",
+     "n": {
+      "lv": "energyFusion"
+     }
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -7654,6 +7785,9 @@
       ]
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -9164,6 +9298,7 @@
      }
     ]
    },
+   "ops_power": [],
    "ops_ok": [
     [
      {
@@ -9967,7 +10102,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "OUTBREAK",
@@ -10258,6 +10396,15 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "rule_mod",
+     "rule": "hand_add",
+     "n": {
+      "lv": "drawOverflow"
+     }
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -10401,6 +10548,25 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "end.pre",
+     "prio": 1,
+     "then": [
+      {
+       "op": "heal",
+       "sel": "ours_weakest",
+       "n": {
+        "count": "powers_in_play",
+        "mul": {
+         "lv": "b18Watch"
+        }
+       }
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -12498,7 +12664,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "SCRAMBLE",
@@ -12780,6 +12949,9 @@
       "sel": "corp_all"
      }
     ]
+   ],
+   "ops_tags": [
+    "aoe"
    ]
   },
   {
@@ -13054,7 +13226,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "aoe"
+   ]
   },
   {
    "id": "SHRED",
@@ -13368,7 +13543,7 @@
     ]
    ],
    "ops_tags": [
-    "snare"
+    "disabler"
    ]
   },
   {
@@ -13683,6 +13858,25 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "take",
+     "once": "turn",
+     "if": {
+      "c": "phase_is",
+      "id": "play"
+     },
+     "then": [
+      {
+       "op": "draw",
+       "n": {
+        "lv": "powerSlipDraw"
+       }
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -15217,6 +15411,26 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "end.pre",
+     "prio": 2,
+     "if": {
+      "c": "played_turn_ge",
+      "n": {
+       "lv": "b18Tempo"
+      }
+     },
+     "then": [
+      {
+       "op": "energy",
+       "n": 1,
+       "when": "next"
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {
@@ -15948,6 +16162,27 @@
      }
     ]
    },
+   "ops_power": [
+    {
+     "op": "trigger",
+     "on": "play.after",
+     "once": "turn",
+     "prio": 9,
+     "if": {
+      "c": "card_is",
+      "id": "BREACH"
+     },
+     "then": [
+      {
+       "op": "replay_card",
+       "times": {
+        "lv": "powerTwin"
+       },
+       "free": true
+      }
+     ]
+    }
+   ],
    "ops_ok": [
     [
      {

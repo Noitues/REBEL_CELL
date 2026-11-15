@@ -55,6 +55,34 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "AEGIS"
 }]]
+ops_power = [{
+"on": "guard_block",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"lv": "aegisHp"
+},
+"op": "heal",
+"sel": "self"
+}]
+}, {
+"if": {
+"c": "src_is",
+"side": "corp"
+},
+"on": "guard_block",
+"op": "trigger",
+"prio": 2,
+"then": [{
+"n": {
+"lv": "aegisDmg"
+},
+"op": "hit",
+"sel": "attacker",
+"src": "cm"
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

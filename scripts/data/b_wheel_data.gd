@@ -32,9 +32,10 @@ const LAYOUT_SIZES: Array[int] = [11, 12]
 @export var is_new_kind: bool = false
 ## "" | "crush" | "wave": which damaging plan step the wheel uses (crush / the SURGE step).
 @export var crush_type: String = ""
-## Wheel-specific integrity override; -1 = none (the strength row decides). The export gives -1 on one
-## wheel and omits the field on 14: both are written -1.
-@export var hp: int = -1
+## Integrity added to every corp segment of this wheel at fight start (page `ARCHS[arch].hp||0`, a signed
+## offset, not an override). The export gives -1 on 14 wheels, 1 on one, and omits it on the rest: omitted is 0
+## (S3 fix: the S1 default -1 made the omitted wheels read -1).
+@export var hp: int = 0
 @export var counters: String = ""
 @export var how: String = ""
 ## Array of Dictionary {build, answers (Array of card ids), weak (text)}: the counter wheel's answer per build.

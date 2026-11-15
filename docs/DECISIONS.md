@@ -34,6 +34,64 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: Takeover card play and the operation handlers; three translation fixes (slice S3, part 2)
+- **Card play (A2)** is `TakeoverSession` (legality with the reason as data: `why_not` codes fight_over / junk / play_lock /
+  health / energy_x / energy / rule / no_target; pay; ops; afterPlay; kind counters; boss phase; win / lose; undo that
+  S4 clears at END TURN). The hit pipeline (hitMods / hit / hit0 / flip / fire / giveSt / fireCharges) is `TakeoverHit`;
+  content rows are read through `TakeoverHooks` (trigger, damage_mod by E1 stage, cost_mod, rule_mod) from the live
+  sources: implants, runner / segment / wheel statuses, protocol passives, POWERs in play, junk in hand.
+- **Row order** on one hook or stage: `prio`, then source rank (implant, runner status, segment status, wheel status,
+  protocol, power, junk), then source id, then row index (rule 7). Rows of one source that differ only by `src` are
+  alternatives (EXPOSED: card or area hit; applied once). A percentage `round: up` rounds the size of the change up
+  (page `d - Math.ceil(d*p/100)`).
+- **Translation fixes** (the export's ops files, re-exported with `--no-golden`, re-imported; goldens untouched):
+  (1) card tag `aoe` on all 13 cards of the page's AOE_CARDS (only OVERLOAD, SALVO, DETONATE had it: SHRAPNEL, BARRAGE,
+  FIRESTORM, ORBITAL, SCATTER, SHOCKWAVE, FALLOUT, DOMINO, BROADCAST, GUNLINE did not); (2) tag `disabler` on SIGNALLOSS
+  and FLATLINE (page DISABLERS), and the SNARE implant reads `disabler` (it read `snare`, which only SIGNALLOSS had);
+  (3) junk rows carry `exhaust_rank` (page JUNKPRI, read from the page source; `BJunkData.exhaust_rank`, schema smoke
+  check): answers exhaust BURN, LEAK, HANDSHAKE, TOLL, DEADCODE, GLITCH in that order (the vocabulary's "junk.json
+  order" was alphabetical). Each made a golden fight match.
+- **Armed types** (DISARM's rule; page armedTypes runs the END TURN resolver on a copy) are a hook S4 fills
+  (`TakeoverRules.armed_types_fn`); the two golden fights that play DISARM before their first END TURN replay up to that
+  move until then. SNAP NUDGE asserts the same way. Plan-step ops aim, aim_land, junk_in, seal_corp, wall_corp and the
+  card op wall_own wait for S4 (their pickers are END TURN code).
+- Open for the coordinator (not changed here): data `prio` on hitmods_card rows does not reproduce the page order when
+  STATIC / EXPOSED meet MARKSMAN / HOLLOWPOINT (FOCUS, STATIC, EXPOSED carry prio 0, the implants 1 and 2; page order is
+  implants first); the boss variant f damp row (`round: up` on a negative pct) needs "round the result up" (page
+  `ceil(d*(100-p)/100)`), the opposite of STATIC's; the FIREWALL shield selector is named corp_fw_nb but the page shields
+  either owner's segments next to their own FIREWALL (ported as the page does).
+
+### 2026-11-15 — Campaign B port: the three Takeover export gaps closed as data (EG1)
+- **Spins and wheel-status starts**: `wheels.json` carries `spins` (page `SPINS`, read from the page source by `srcOf`) and
+  `spin_back` (min 1, max 3: the second spin of `spinAt`; the export fails if the page's form changes); `statuses.json`
+  rows carry `init` (`{lv}` / 0 / "" parsed from `ST[k].init`, anything else fails the export). Imported as
+  `BTakeoverRulesData.corp_spins / spin_back_min / spin_back_max` and `BStatusData.init_lever / init_text`. The const
+  tables of `takeover_setup.gd` are gone.
+- **The 12 non-unique POWER cards**: new `ops/powers.ops.json`, merged into the card rows as `ops_power` (standing hook
+  rows, same shape as the uniques' `power` rows; METRONOME has none, TEMPO is its status). `TakeoverRules.POWER_RULE` is
+  gone: `power_rules(s, rule, C)` reads the active powers' `rule_mod` rows. Vocabulary additions, no op fit: conditions
+  `card_is`, `card_is_not` (CATALYST excludes itself; TWIN names BREACH), `played_turn_ge` (TEMPO ENGINE tests ">= n
+  cards", `nth_in_turn` is "=="); `replay_card` gets `times` (TWIN BREACH repeats the card n times while its target
+  lives). For S4: OVERWATCH and the OVERSEER implant are one sum on one segment in the page (two prio 1 `end.pre` heals).
+- **IUPB**: already exported (`implants.json` `iupb` with ops, imported as `BBuildData.implant_up_ops`); the S3 note "not
+  exported" was wrong. Only the handlers wait (setup still asserts `imp_up` empty); `TakeoverContent.builds` added.
+
+### 2026-11-15 — Campaign B port: Takeover fight start ported bit for bit; one importer default fixed; three export gaps (slice S3, part 1)
+- **Parity**: `TakeoverSetup.fight_config` + `new_fight` reproduce the page's `fightCfg` / `applyUq` / `newFight` /
+  `startImps` on all 63 golden fights: the whole cfg object and the state after setup (layout shuffle, integrity,
+  implant starts, opening hand, piles, intent spins, fight-stream state) are equal field by field
+  (`test_takeover_setup.gd`). The goldens have no digest before the first move, so the setup target is taken from the
+  page by `tools/import_b/golden_fight_inputs.js` into `tests/fixtures/b_golden_fights/inputs.json` (the fight's
+  inputs as the street hands them over, plus the page's cfg and setup digest; the goldens are untouched).
+- **Fix (S1 importer default)**: `BWheelData.hp` defaulted to -1 for an omitted field, so 14 wheels read -1 where the
+  page reads 0 (`ARCHS[arch].hp||0`; the export has -1 on 14 other wheels, 1 on gyro). Default is now 0; the 14
+  wheel resources were re-imported. The prototype is right; no golden changed.
+- **Export gaps (NEEDS, coordinator)**: (1) `SPINS` (the pointer spin choices) and (2) the start value of the corp wheel
+  statuses (`ST[k].init()`: HARDEN / REBOOTW / ANTIVIRUS from levers, ADAPT "") are not in the export: held as two const
+  tables in `takeover_setup.gd`. (3) The 12 non-unique POWER cards have no behavior rows (the `power` op says "the
+  powers table", which the export lacks): `TakeoverRules.POWER_RULE` names the three the draw needs; S3 part 2 needs
+  the rest. Upgraded implants (IUPB, `cfg.impUp`) are not ported: no golden uses them (setup asserts).
+
 ### 2026-11-15 — Campaign B port: port synced to prototype v37 data; stationing held until the designer's ruling (lever `stationing`) (slice SY1)
 Prototype `game-v2` b0403ed2 (page `v37-1`, stationed cells: STATIONING_SPEC.md, designer 2026-11-14) merged into `port-b/sy1`; the page on the
 port branch is build `v37-2` (v37-1 + the export hooks `AM.__export` / `__XP` + one lever description edit: `pinRule` now reads "v37: pins ...", so its group

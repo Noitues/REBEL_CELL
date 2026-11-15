@@ -55,6 +55,21 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "OVERWATCH"
 }]]
+ops_power = [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"count": "powers_in_play",
+"mul": {
+"lv": "b18Watch"
+}
+},
+"op": "heal",
+"sel": "ours_weakest"
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

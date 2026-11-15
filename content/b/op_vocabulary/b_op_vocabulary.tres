@@ -69,7 +69,7 @@ selectors = {
 "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
 "wheel": "the corp wheel (wheel statuses: cs)"
 }
-conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "always", "never", "seg_adj_ours", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon")
+conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon")
 ops = {
 "aim": {
 "desc": "lock a CRUSH (crushPick) or WAVE (wavePick) on your segment; it lands next END TURN (s.aim)",
@@ -449,13 +449,14 @@ ops = {
 "rng": "none"
 },
 "replay_card": {
-"desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE)",
+"desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE); times = repeat it n times in a row, each only while its corp target is alive (TWIN BREACH, via a trigger with once turn and card_is)",
 "hook": "play.after",
 "params": {
 "cost_min": "int",
 "free": "bool",
 "max_turn": "amt",
-"skip_kinds": "list:kind"
+"skip_kinds": "list:kind",
+"times": "amt"
 },
 "rng": "as the card"
 },

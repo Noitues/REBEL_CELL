@@ -11,6 +11,7 @@ why = "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turn
 lever_burn_hp = ""
 levers = ""
 playable_junk = false
+exhaust_rank = 5
 ops = {
 "base": [{
 "on": "end.clean",

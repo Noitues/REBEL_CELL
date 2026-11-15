@@ -153,14 +153,15 @@ function mergeOps(D) {
   function mojibake(kind, id, obj) { const s = JSON.stringify(obj); if (MOJIBAKE.test(s)) ERR.push("MOJIBAKE " + kind + " " + id); }
 
   /* ---- cards (+ the U_* rows from uniques.ops.json) */
-  const CO = load("cards.ops.json"), UO = load("uniques.ops.json"), JO = load("junk.ops.json").junk;
+  const CO = load("cards.ops.json"), UO = load("uniques.ops.json"), JO = load("junk.ops.json").junk, PWO = load("powers.ops.json").powers;
   const junkRow = {}; for (const r of D["junk.json"].junk) junkRow[r.id] = r;
   const riders = {}; for (const k of Object.keys(CO.riders)) riders[k] = CO.riders[k];
   for (const c of cards) {
     const uq = c.id.startsWith("U_"); const ue = UO.uniques[c.id];
     const e = uq ? (ue ? Object.assign({}, ue, { ops: ue.card }) : null) : CO.cards[c.id];
     /* what else the card's text describes: a unique's power rows, a junk card's in-hand rule */
-    const side = uq && ue ? ue.power : c.junk && JO[c.id] ? JO[c.id].ops : [];
+    const pw = !uq && c.kind === "POWER" ? PWO[c.id] : null;
+    const side = uq && ue ? ue.power : c.junk && JO[c.id] ? JO[c.id].ops : pw ? pw.power : [];
     const sideE = c.junk && JO[c.id] ? JO[c.id] : {};
     const jr = junkRow[c.id]; const jl = jr ? (typeof jr.levers === "string" ? jr.levers.split(/,\s*/) : jr.levers || []) : [];
     if (!e) { ERR.push("card " + c.id + ": $fn " + (c.code && c.code.fn) + " has no ops entry"); continue; }
@@ -177,12 +178,14 @@ function mergeOps(D) {
       stale("card", c.id, tn, c["text_" + tn], [L, ok, sideL, thm], Object.assign({}, sideE, e, { text_fixed: Object.assign({}, sideE.text_fixed, e.text_fixed) }), { tier: t, nums: [c.cost, c.cost_up1, c.cost_up2].concat(uqCost), levers: jl });
     });
     c.ops = out;
+    if (!uq && c.kind === "POWER") { if (!pw) ERR.push("power card " + c.id + ": no entry in powers.ops.json"); else c.ops_power = expand(pw.power, 0, "card " + c.id + ".power"); }
     if (e.ok) c.ops_ok = TIERS.map((tn, t) => walkCond(e.ok, t, "card " + c.id + ".ok"));
     if (e.tags) c.ops_tags = e.tags.slice();
     if (e.tgt_hp_max != null) c.ops_tgt_hp_max = TIERS.map((tn, t) => walkAmt(e.tgt_hp_max, t, "card " + c.id + ".tgt_hp_max"));
     mojibake("card", c.id, c);
   }
   for (const id of Object.keys(CO.cards)) if (!cardIds.has(id)) ERR.push("cards.ops.json: unknown card " + id);
+  for (const id of Object.keys(PWO)) if (!cardIds.has(id) || id.startsWith("U_")) ERR.push("powers.ops.json: not a non-unique card: " + id);
 
   /* ---- uniques */
   for (const u of D["uniques.json"].uniques) {

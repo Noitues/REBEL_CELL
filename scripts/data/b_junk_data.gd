@@ -13,6 +13,8 @@ extends BContentData
 ## Names of the levers the junk reads (comma separated; "" = none).
 @export var levers: String = ""
 @export var playable_junk: bool = false
+## Rank when an answer card exhausts junk from hand (page JUNKPRI: 0 = exhausted first); -1 = unranked (after the ranked).
+@export var exhaust_rank: int = -1
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
 
@@ -25,5 +27,7 @@ func validate() -> PackedStringArray:
 	var errors := super.validate()
 	if text == "" or why == "":
 		errors.append("Junk %s: text or why missing." % id)
+	if exhaust_rank < -1:
+		errors.append("Junk %s: exhaust_rank below -1." % id)
 	errors.append_array(BOpData.check_row("Junk %s" % id, ops, ["base"]))
 	return errors

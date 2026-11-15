@@ -140,6 +140,21 @@ subscribe and animate events with Tweens. Views emit intent signals up
 (`card_hovered`, `card_played`, `nudge_requested`, `target_selected`, `end_turn_pressed`,
 `rewind_pressed`).
 
+### 5.7 Takeover core (Campaign B, port slice S3; replaces 5.1-5.6 at the swap)
+- **State** (`scripts/state/`): `TakeoverState` (the page's fight `s`: wheel, piles, runner, statuses, marks /
+  charges / walls / seals, per-turn counters; `copy()` is the forecast copy), `TakeoverSegmentState`,
+  `TakeoverDeckState` + `TakeoverCardState` (draw pops the END), `TakeoverFightConfig` (the page's `cfg`, copied
+  from content and levers at fight start), `TakeoverFightRequest` (what the street hands over: node type, tier
+  row, wheel, implants, class, deck, seed, run health).
+- **Setup** (`takeover_setup.gd`): `fight_config` (tier row and node type only, never the build) and `new_fight`
+  (one shuffle of the 11 corp types on the fight stream, intent spins on per-turn streams, escalation order on its
+  own stream, implant starts from their `start_mod` / `start_status` / `trigger fight.start` ops, opening draw).
+- **Handlers** (`scripts/core/takeover_effects/`): `TakeoverEffects` registers one `TakeoverOpHandler` subclass
+  per operation id (`takeover_op_<id>.gd`) and owns the vocabulary's selectors, conditions and counts;
+  `TakeoverAmt` evaluates amounts. Rule code never branches on a content id (`test_import_b` greps
+  `takeover_*.gd`).
+- **Parity**: `TakeoverDigest` is the golden fight digest; `first_diff` names the first differing field.
+
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
 1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;

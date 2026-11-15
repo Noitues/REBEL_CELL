@@ -55,6 +55,22 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "TEMPOENGINE"
 }]]
+ops_power = [{
+"if": {
+"c": "played_turn_ge",
+"n": {
+"lv": "b18Tempo"
+}
+},
+"on": "end.pre",
+"op": "trigger",
+"prio": 2,
+"then": [{
+"n": 1,
+"op": "energy",
+"when": "next"
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

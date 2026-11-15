@@ -1415,7 +1415,7 @@
       "on": "play.after",
       "if": {
        "c": "card_has_tag",
-       "tag": "snare",
+       "tag": "disabler",
        "sel": "target",
        "side": "corp"
       },

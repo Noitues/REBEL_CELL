@@ -136,6 +136,9 @@
   "wheel_enrage_or_adapt",
   "nth_in_turn",
   "nth_in_fight",
+  "played_turn_ge",
+  "card_is",
+  "card_is_not",
   "always",
   "never",
   "seg_adj_ours",
@@ -648,13 +651,14 @@
   "replay_card": {
    "params": {
     "max_turn": "amt",
+    "times": "amt",
     "cost_min": "int",
     "skip_kinds": "list:kind",
     "free": "bool"
    },
    "hook": "play.after",
    "rng": "as the card",
-   "desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE)"
+   "desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE); times = repeat it n times in a row, each only while its corp target is alive (TWIN BREACH, via a trigger with once turn and card_is)"
   },
   "junk_in": {
    "params": {

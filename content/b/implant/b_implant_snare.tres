@@ -17,7 +17,7 @@ ops = {
 "c": "card_has_tag",
 "sel": "target",
 "side": "corp",
-"tag": "snare"
+"tag": "disabler"
 },
 "on": "play.after",
 "op": "trigger",

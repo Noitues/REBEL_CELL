@@ -55,6 +55,7 @@ ops = {
 }]
 }
 ops_ok = []
+ops_power = []
 ops_tags = PackedStringArray("aoe")
 ops_tgt_hp_max = []
 why = ""

@@ -59,6 +59,21 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "FEEDBACK"
 }]]
+ops_power = [{
+"on": "turn.energy",
+"op": "trigger",
+"prio": 2,
+"then": [{
+"n": {
+"cap": {
+"lv": "powerFeedbackMax"
+},
+"count": "other_powers"
+},
+"op": "energy",
+"when": "now"
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

@@ -30,6 +30,8 @@ ops = {
 }
 levers = PackedStringArray()
 duration_rule = "used"
+init_lever = ""
+init_text = false
 runner_debuff = true
 id = &"b_status_traced"
 proto_id = "TRACED"

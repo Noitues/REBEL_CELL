@@ -11,6 +11,7 @@ why = "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, 
 lever_burn_hp = ""
 levers = "junkDead"
 playable_junk = false
+exhaust_rank = 4
 ops = {
 "base": []
 }

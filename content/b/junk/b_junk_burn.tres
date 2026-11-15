@@ -11,6 +11,7 @@ why = "BURN: junk, cannot be played. It costs health while it is in your hand at
 lever_burn_hp = "burnHp"
 levers = "burnHp"
 playable_junk = false
+exhaust_rank = 0
 ops = {
 "base": [{
 "on": "end.health",
