@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WARPATH"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "rare"
+kind = "CHAIN"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("CHAIN")
+builds_v18 = PackedStringArray("CHAIN")
+price_credits = 18
+text_base = "+1 energy for each segment you took this turn (at most 3) and FOCUS 1. Partners: MOMENTUM, FOLLOW-UP, LASER SIGHT."
+text_up1 = "+1 energy for each segment you took this turn (at most 4) and FOCUS 1. Costs 1. Partners: MOMENTUM, FOLLOW-UP, LASER SIGHT."
+text_up2 = "+1 energy for each segment you took this turn (at most 4) and FOCUS 1. Costs 1. Partners: MOMENTUM, FOLLOW-UP, LASER SIGHT. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.WARPATH.fn"
+tx_ref = "$fn:TK.CARDS.WARPATH.tx"
+ok_ref = "$fn:TK.CARDS.WARPATH.ok"
+why = ""
+up2_rider = "en"
+unique_def = {}
+id = &"b_card_warpath"
+proto_id = "WARPATH"

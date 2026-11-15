@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "OVERSEER"
+rarity = "common"
+price_credits = 10
+text = "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER)."
+plus = "start with SHROUD 1 (POWER bonus)"
+spike = false
+build = "POWER"
+id = &"b_implant_overseer"
+proto_id = "OVERSEER"

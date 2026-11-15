@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "JAMMED HAND"
+holder = "runner"
+side = "debuff"
+icon = "JMD"
+text = "You draw 1 fewer card next turn per stack."
+text_ref = "$fn:TK.ST.JAMMED.tx"
+levers = PackedStringArray()
+duration_rule = "used"
+runner_debuff = true
+id = &"b_status_jammed"
+proto_id = "JAMMED"

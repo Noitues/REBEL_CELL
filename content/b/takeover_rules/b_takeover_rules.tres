@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="BTakeoverRulesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_takeover_rules_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+strength_columns = {
+"buff": "wheel buffs at start",
+"counter": "retakes per turn",
+"crush": "CRUSH damage",
+"esc": "escalation starts this many turns earlier",
+"flip": "taken-segment bonus (flip)",
+"hit": "direct trace health (0 on all rows in v34)",
+"hp": "corp integrity added to every segment",
+"p4": "elite: protocol 4 on",
+"plan": "plan strike +",
+"pro": "protocol VOLLEY/TRACE damage +",
+"seal": "seals per SEAL cast",
+"seq": "plans",
+"shield": "plan shield +",
+"wall": "walls per WALL cast",
+"waveB": "WAVE base",
+"waveL": "WAVE length",
+"waveS": "WAVE step"
+}
+default_row_by_site_tier = {
+"1": [1, 3, 3],
+"2": [2, 4, 4],
+"3": [5, 6, 6],
+"4": [5, 6, 6]
+}
+strength_selection_levers = PackedStringArray("bossHpBase", "bossShortHp", "hackBossHp", "hackEsc", "hqHeatHp", "stTier1a", "stTier1b", "stTier1c", "stTier2a", "stTier2b", "stTier2c", "stTier3a", "stTier3b", "stTier3c", "stTier4a", "stTier4b", "stTier4c", "tierD1", "tierD2", "tierD3", "tierHQ")
+boss_phases = [["wl", "tcs", "gl"], ["sh", "rt", "sl", "pg"], ["wl", "st3", "sl", "st3", "thr"]]
+boss_notes = PackedStringArray("Phase 1 plan: wall its key segment, trace and strike, dump glitch.", "Phase 2 plan: shield up, summon, seal, purge.", "Phase 3 plan: wall, heavy strike, seal, heavy strike, throttle.")
+crush_types = {
+"berserk": "crush",
+"bunker": "crush",
+"landfill": "wave",
+"mimic": "crush",
+"noise": "wave",
+"shatter": "wave"
+}
+wave_lever_names = PackedStringArray("crushDmg", "crushPen", "sealMaxOwned", "sealMinCorp", "sealPay", "sealPayN", "waveBase", "waveLen", "wavePen", "waveStep")
+keyword_glossary = {
+"ARMED": ["armed", "A type with a pointer on one of its corp segments this END TURN: all its corp segments run their protocol, once. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment (or every one of the type) defuses it."],
+"BROOD": ["brood", "SWARM wheel: every 2nd END TURN every corp segment gets +1 integrity for each corp SPAWNER."],
+"COUNTER": ["counterattack", "At END TURN every corp segment next to one of yours hits it (0 in district 1 and 2 fights, 1 in harder ones; the boss adds 1 in its last phase)."],
+"DRAW": ["draw", "Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."],
+"ESCALATION": ["escalation", "From a set turn the corp escalates every END TURN: one more protocol type is armed (JAM still stops it) and every corp segment gets +1 integrity, up to a small cap; its hits grow slowly, also capped. The caps lift only after a long stall. There is no turn limit: you lose only by owning 0 segments."],
+"EXHAUST": ["exhaust", "After you play it, the card is gone for the rest of this fight."],
+"FIRES": ["fires", "The segment does its type's effect for its owner (see Segments)."],
+"HQ": ["HQ integrity", "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the runner instead (the first time, the safety net saves them)."],
+"NEXT": ["next to yours", "A corp segment touching one of your segments on the wheel."],
+"POINTER": ["pointer", "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you; a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."],
+"PROTOCOL": ["protocol", "The corp's END TURN action for one segment type (Segments lists them). It runs when a pointer arms the type; each type runs at most once per END TURN, in arming order (in the boss's last phase the CORE also runs). A segment that changed hands this END TURN does not act."],
+"SHIELD": ["shield", "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, PAYLOAD or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."],
+"TAKE": ["take over", "A corp segment broken to 0 integrity becomes yours with 3 integrity (yours broken goes back to the corp the same way). A segment that changes hands does nothing until the next END TURN: it never fires or runs a protocol on the flip. Energy per takeover comes only from the CHAIN REACTOR implant or the CHAIN RUNNER talent."],
+"VIRUS": ["virus", "At each END TURN a segment with virus loses 1 virus and takes damage (yours on corp segments: 2; ICE's on your segments: 2). Virus ignores shields. FORTIFY cleans it off one of yours."],
+"X": ["X", "An X card spends all your energy; X is that amount."]
+}
+pointer_levers = PackedStringArray()
+up2_rider_texts = {
+"draw": "draw a card",
+"en": "+1 energy",
+"exp": "EXPOSED 1 on the target",
+"plate": "+2 integrity to the target",
+"vir": "+1 virus on the target (or on each infected segment)"
+}
+neutral_cards = PackedStringArray("OVERLOAD", "SCRAMBLE", "PATCH", "BOOTSTRAP", "BLACKOUT", "SYSCALL", "FEEDBACK", "CONVERGENCE", "CALIBRATE", "TRIANGULATE", "ORBITAL", "SKIM", "RECURSION", "OVERFLOW", "DEBUG", "FACTORYRESET", "SWEEP", "DEFRAG", "SANCTUARY", "BREAKWATER", "SLEDGE", "LEECH", "FIREBREAK", "DISSOLVE", "DEEPSCAN", "HOTBOOT", "ACIDRAIN", "SHRED", "FIELDREPAIR", "FALSEFLAG", "CALIBRATION", "SALVAGE", "FEINT", "HIJACK", "AUDIT")
+pool_cards = PackedStringArray("OVERLOAD", "VIRUS", "SPLICE", "JAM", "REVERSE", "BLACKOUT", "PATCH", "OVERCLOCK", "SALVO", "LOCKON", "DAISY", "WORM", "PAYLOAD", "INCUBATE", "ROOTKIT", "BATTERY", "OVERDRIVE", "BOOTSTRAP", "SIPHON", "SURGE", "GUARD", "BULWARK", "COUNTERMEASURE", "SCRAMBLE", "DISARM", "STALL", "TAG", "EXECUTE", "DETONATE", "FOLLOWUP", "EXPLOIT", "MOMENTUM", "FOOTHOLD", "TWIN", "SLIPSTREAM", "PINCER", "SIGHTLINE", "ANCHOR", "TIMEBOMB", "TIMELOCK", "PROFILE", "HUNTER", "KILLLIST", "RICOCHET", "SNOWBALL", "RAMPAGE", "SHORTFUSE", "CLUSTER", "DEADLINE", "BARRICADE", "BASTION", "AEGIS", "OUTBREAK", "NECROSIS", "PANDEMIC", "SYSCALL", "FEEDBACK", "CONVERGENCE", "CALIBRATE", "TRIANGULATE", "ORBITAL", "DYNAMO", "GRIDTIE", "FUSION", "SPOOF", "SOFTSPOT", "LOCKDOWN", "SHRAPNEL", "BARRAGE", "FIRESTORM", "SKIM", "RECURSION", "OVERFLOW", "CROSSFIRE", "HARDPOINT", "SUPPRESSION", "DEBUG", "FACTORYRESET", "EXPOSE", "WEAKEN", "SHOCK", "TETHERLINE", "SPOTLIGHT", "FRACTURE", "LASERSIGHT", "REDLINE", "RUSTBOMB", "ROT", "CASCADE", "OPENWIDE", "ABLATIVE", "BARBED", "BUFFER", "METRONOME", "RECYCLE", "SWEEP", "DEFRAG", "DOSSIER", "COLLECTOR", "DEATHWARRANT", "SLOWBURN", "ACIDCHARGE", "TRIPWIRE", "SANDBAG", "MIRRORPLATE", "IRONCURTAIN", "SPORE", "TOXIN", "CONTAGION", "CATALYST", "OVERWATCH", "TEMPOENGINE", "SHOVE", "PINPOINT", "CROSSHAIR", "FLYWHEEL", "REACTOR", "DISCHARGE", "SIGNALLOSS", "DEADLOCK", "FLATLINE", "SCATTER", "SHOCKWAVE", "FALLOUT", "PROBE", "ARCHIVE", "MINDMELD", "BURST", "COVERFIRE", "KILLZONE", "OPPORTUNIST", "DOMINO", "WARPATH", "SLEDGE", "LEECH", "FIREBREAK", "DISSOLVE", "DEEPSCAN", "HOTBOOT", "ACIDRAIN", "SHRED", "FIELDREPAIR", "FALSEFLAG", "CALIBRATION", "SALVAGE", "FEINT", "HIJACK", "AUDIT", "DATASPIKE", "BROADCAST", "FOCUSEDFIRE", "GUNLINE", "BULKHEAD", "CORDON", "SANCTUARY", "BREAKWATER", "SPILLWAY")
+build_v18b_neutral = PackedStringArray("SANCTUARY", "BREAKWATER", "SLEDGE", "LEECH", "FIREBREAK", "DISSOLVE", "DEEPSCAN", "HOTBOOT", "ACIDRAIN", "SHRED", "FIELDREPAIR", "FALSEFLAG", "CALIBRATION", "SALVAGE", "FEINT", "HIJACK", "AUDIT")
+build_v18b_imps = PackedStringArray("IRONHIDE", "HAIRTRIGGER", "DOSSIERCHIP", "DEEPWELL", "BUFFERED", "PYRE", "OVERSEER", "ETCHING", "FUSEWIRE", "GYROSTAB", "CLUSTERPACK", "SNARE", "LEDGERCHIP", "MOMCELL", "OVERVOLT", "MARKSMAN", "AUTODOC", "HOLLOWPOINT", "ACIDTIP")
+counter_wheel_keys = PackedStringArray("purge", "firebreak", "defuse", "breach", "quar", "null", "gyrolock", "drain", "failover", "mirror", "throttle")
+new_wheel_keys = PackedStringArray("bunker", "berserk", "mimic", "immune", "phoenix", "tracer", "noise", "landfill", "shatter", "warden", "citadel", "vault", "piledriver", "tsunami")
+unique_roll_refs = {
+"offer": "CL.uniqueOffer",
+"pct1": "CL.uniquePct1",
+"pct2": "CL.uniquePct2",
+"pct3": "CL.uniquePct3",
+"perCampaign": "CL.uniquePerCampaign",
+"stream": "uqStream"
+}
+unique_junk_ref = "$fn:TK.uqJunk"
+ref_cell_rows = {
+"boss": 6,
+"t1": 3,
+"t2": 4,
+"t3a": 5,
+"t3b": 6
+}
+ref_boss_heat = 10
+ref_bands = PackedStringArray("WEAK", "OK", "STRONG")
+ref_cells = PackedStringArray("t1", "t2", "t3a", "t3b", "boss")
+ref_growth = {
+"OK": {
+"ans": [0, 0, 1, 1, 2],
+"imp": [2, 4, 5, 6, 6],
+"pick": [4, 7, 10, 12, 13],
+"rm": [1, 3, 5, 6, 6],
+"up1": [1, 3, 6, 8, 10],
+"up2": [0, 0, 1, 2, 3]
+},
+"STRONG": {
+"ans": [0, 0, 2, 2, 2],
+"imp": [3, 6, 8, 9, 10],
+"pick": [5, 8, 10, 11, 12],
+"rm": [99, 99, 99, 99, 99],
+"up1": [99, 99, 99, 99, 99],
+"up2": [0, 2, 4, 6, 8]
+},
+"WEAK": {
+"ans": [0, 0, 0, 0, 0],
+"imp": [1, 1, 2, 2, 3],
+"pick": [1, 2, 2, 3, 3],
+"rm": [0, 0, 0, 0, 0],
+"up1": [0, 0, 0, 1, 2],
+"up2": [0, 0, 0, 0, 0]
+}
+}
+ref_general_implants = PackedStringArray("HEATSINK", "FAILSAFE", "PLATED", "ZERODAY", "CAPACITOR", "ANTIBODY", "BLASTDOORS", "AUTODOC")
+ref_neutral_implants = PackedStringArray("HEATSINK", "FAILSAFE", "BLASTDOORS", "ANTIBODY")
+ref_cores = {
+"BLOCK": ["GUARD", "SANDBAG", "BASTION", "COUNTERMEASURE", "SPILLWAY", "SPILLWAY", "BASTION", "LEECH", "IRONCURTAIN", "SPILLWAY", "AEGIS", "BASTION", "COUNTERMEASURE", "LEECH", "SANDBAG", "MIRRORPLATE"],
+"CHAIN": ["OPPORTUNIST", "FOLLOWUP", "DAISY", "DOMINO", "OPPORTUNIST", "RICOCHET", "MOMENTUM", "RAMPAGE", "SNOWBALL", "FOLLOWUP", "DAISY", "WARPATH", "SLEDGE", "FRACTURE", "RICOCHET", "DOMINO"],
+"DELAY": ["SLOWBURN", "TIMEBOMB", "TIMELOCK", "CLUSTER", "ACIDCHARGE", "SLOWBURN", "TIMEBOMB", "DEADLINE", "CLUSTER", "SHORTFUSE", "TRIPWIRE", "ACIDCHARGE", "RUSTBOMB", "TIMELOCK", "SLOWBURN", "TIMEBOMB"],
+"DISABLE": ["JAM", "SCRAMBLE", "SPOOF", "SIGNALLOSS", "DEADLOCK", "SOFTSPOT", "STALL", "LOCKDOWN", "DISARM", "BLACKOUT", "JAM", "SPOOF", "FLATLINE", "SHRED", "WEAKEN", "HIJACK"],
+"DRAW": ["PROBE", "SKIM", "BOOTSTRAP", "SKIM", "DATASPIKE", "BROADCAST", "ARCHIVE", "RECURSION", "OVERFLOW", "MINDMELD", "HOTBOOT", "PROBE", "RECYCLE", "BOOTSTRAP", "DATASPIKE", "SKIM"],
+"ENERGY": ["DYNAMO", "FLYWHEEL", "SURGE", "DISCHARGE", "OVERDRIVE", "SIPHON", "SURGE", "FUSION", "DISCHARGE", "BUFFER", "SURGE", "GRIDTIE", "DISCHARGE", "REACTOR", "SURGE", "BATTERY"],
+"FIRE": ["BURST", "OVERCLOCK", "CROSSFIRE", "FOCUSEDFIRE", "GUNLINE", "SALVO", "KILLZONE", "SUPPRESSION", "BURST", "LOCKON", "HARDPOINT", "COVERFIRE", "REDLINE", "CALIBRATION", "OVERCLOCK", "FOCUSEDFIRE"],
+"MARK": ["DOSSIER", "TAG", "PROFILE", "DOSSIER", "EXECUTE", "COLLECTOR", "PROFILE", "HUNTER", "EXPLOIT", "DEATHWARRANT", "KILLLIST", "DETONATE", "TAG", "TETHERLINE", "DEEPSCAN", "FALSEFLAG"],
+"POINTER": ["SHOVE", "NUDGE", "CALIBRATE", "SIGHTLINE", "PINCER", "ANCHOR", "PINPOINT", "TRIANGULATE", "CROSSHAIR", "LASERSIGHT", "ORBITAL", "REVERSE", "SHOVE", "CALIBRATE", "PINPOINT", "ANCHOR"],
+"POWER": ["SYSCALL", "FOOTHOLD", "SYSCALL", "TWIN", "FEEDBACK", "CONVERGENCE", "CATALYST", "SLIPSTREAM", "OVERWATCH", "TEMPOENGINE", "METRONOME", "BATTERY", "SURGE", "GUARD", "BASTION", "FORTIFY"],
+"SPLASH": ["SCATTER", "SHRAPNEL", "OVERLOAD", "SHOCKWAVE", "FALLOUT", "BARRAGE", "DETONATE", "FIRESTORM", "SCATTER", "SHRAPNEL", "TIMEBOMB", "FEINT", "EXPOSE", "OPENWIDE", "OVERLOAD", "SALVO"],
+"VIRUS": ["SPORE", "VIRUS", "WORM", "INCUBATE", "TOXIN", "PAYLOAD", "CONTAGION", "SPORE", "NECROSIS", "PANDEMIC", "VIRUS", "WORM", "INCUBATE", "OUTBREAK", "ROT", "ROOTKIT"]
+}
+id = &"b_takeover_rules"
+proto_id = "takeover_rules"

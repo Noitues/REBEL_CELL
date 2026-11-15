@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "MIRROR PLATE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray("BLOCK")
+price_credits = 12
+text_base = "THORNS 1 and SHROUD 1: a protocol that hurts your segment takes 1 per stack back, and the next health you would lose is prevented. Partners: BARBED WIRE, COUNTERMEASURE."
+text_up1 = "THORNS 2 and SHROUD 1: a protocol that hurts your segment takes 1 per stack back, and the next health you would lose is prevented. Partners: BARBED WIRE, COUNTERMEASURE."
+text_up2 = "THORNS 2 and SHROUD 1: a protocol that hurts your segment takes 1 per stack back, and the next health you would lose is prevented. Partners: BARBED WIRE, COUNTERMEASURE. ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = "MIRROR PLATE"
+fn_ref = "$fn:TK.CARDS.MIRRORPLATE.fn"
+tx_ref = "$fn:TK.CARDS.MIRRORPLATE.tx"
+ok_ref = "$fn:TK.CARDS.MIRRORPLATE.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_mirrorplate"
+proto_id = "MIRRORPLATE"

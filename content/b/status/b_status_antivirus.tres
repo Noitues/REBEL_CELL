@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ANTIVIRUS"
+holder = "wheel"
+side = "buff"
+icon = "ANV"
+text = "A virus tick on this wheel deals at most 1."
+text_ref = "$fn:TK.ST.ANTIVIRUS.tx"
+levers = PackedStringArray("stAntivirus")
+duration_rule = ""
+runner_debuff = false
+id = &"b_status_antivirus"
+proto_id = "ANTIVIRUS"

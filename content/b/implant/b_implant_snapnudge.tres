@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SNAP NUDGE"
+rarity = "common"
+price_credits = 9
+text = "Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type."
+plus = "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
+spike = true
+build = "POINTER"
+id = &"b_implant_snapnudge"
+proto_id = "SNAPNUDGE"

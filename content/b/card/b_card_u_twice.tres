@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TWIN SOUL"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_up2 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health). ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = "TWIN SOUL"
+fn_ref = "$fn:TK.CARDS.U_TWICE.fn"
+tx_ref = "$fn:TK.CARDS.U_TWICE.tx"
+ok_ref = "$fn:TK.CARDS.U_TWICE.ok"
+why = ""
+up2_rider = "en"
+unique_def = {
+"build": "DRAW",
+"class": "HACKER",
+"cost": {
+"k": "start",
+"n": 1,
+"st": "TRACED",
+"tx": "you start every fight TRACED (the first segment the corp takes costs double health)"
+}
+}
+id = &"b_card_u_twice"
+proto_id = "U_TWICE"

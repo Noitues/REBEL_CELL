@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "EXPOSURE LENS"
+rarity = "uncommon"
+price_credits = 15
+text = "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer."
+plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+spike = false
+build = "SPLASH"
+id = &"b_implant_lens"
+proto_id = "LENS"

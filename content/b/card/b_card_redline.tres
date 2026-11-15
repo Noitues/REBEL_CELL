@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REDLINE"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "rare"
+kind = "ATTACK"
+exhaust = true
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "FOCUS 2 for the fight, and JAMMED HAND 1: you draw 1 fewer card next turn. [EXHAUST|Exhaust]. Partners: RECYCLE (it clears the cost), SKIM."
+text_up1 = "FOCUS 3 for the fight, and JAMMED HAND 1: you draw 1 fewer card next turn. [EXHAUST|Exhaust]. Partners: RECYCLE (it clears the cost), SKIM."
+text_up2 = "FOCUS 3 for the fight, and JAMMED HAND 1: you draw 1 fewer card next turn. [EXHAUST|Exhaust]. Partners: RECYCLE (it clears the cost), SKIM. ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.REDLINE.fn"
+tx_ref = "$fn:TK.CARDS.REDLINE.tx"
+ok_ref = "$fn:TK.CARDS.REDLINE.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_redline"
+proto_id = "REDLINE"

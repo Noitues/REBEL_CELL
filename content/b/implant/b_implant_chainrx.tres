@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CHAIN REACTOR"
+rarity = "uncommon"
+price_credits = 16
+text = "Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment."
+plus = "start with FOCUS 1 (CHAIN bonus)"
+spike = false
+build = "CHAIN"
+id = &"b_implant_chainrx"
+proto_id = "CHAINRX"

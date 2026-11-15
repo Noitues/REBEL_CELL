@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REVERSE"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("POINTER")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "This END TURN the corp spin goes the other way."
+text_up1 = "This END TURN the corp spin goes the other way. Costs 0."
+text_up2 = "This END TURN the corp spin goes the other way. Costs 0. ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.REVERSE.fn"
+tx_ref = "$fn:TK.CARDS.REVERSE.tx"
+ok_ref = "$fn:TK.CARDS.REVERSE.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_reverse"
+proto_id = "REVERSE"

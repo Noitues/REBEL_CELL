@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CLOSE QUARTERS"
+text = "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER."
+class_id = "SAPPER"
+id = &"b_talent_cqb"
+proto_id = "CQB"

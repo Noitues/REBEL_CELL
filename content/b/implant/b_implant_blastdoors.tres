@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BLAST DOORS"
+rarity = "uncommon"
+price_credits = 18
+text = "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK."
+plus = "start with PLATING 1 (BLOCK bonus)"
+spike = false
+build = "BLOCK"
+id = &"b_implant_blastdoors"
+proto_id = "BLASTDOORS"

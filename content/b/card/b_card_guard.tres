@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GUARD"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "The next 1 hit on one of your segments this END TURN (a protocol or the counterattack) does nothing. If it blocks a hit: +1 energy next turn."
+text_up1 = "The next 2 hits on one of your segments this END TURN (a protocol or the counterattack) do nothing. If it blocks a hit: +1 energy next turn."
+text_up2 = "The next 2 hits on one of your segments this END TURN (a protocol or the counterattack) do nothing. If it blocks a hit: +1 energy next turn. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.GUARD.fn"
+tx_ref = "$fn:TK.CARDS.GUARD.tx"
+ok_ref = "$fn:TK.CARDS.GUARD.ok"
+why = ""
+up2_rider = "plate"
+unique_def = {}
+id = &"b_card_guard"
+proto_id = "GUARD"

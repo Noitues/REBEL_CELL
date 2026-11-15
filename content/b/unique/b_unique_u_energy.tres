@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FIRST STRIKE"
+build = "ENERGY"
+class_id = "FIXER"
+cost_kind = "maxhp"
+cost_n = 3
+cost_status = ""
+cost_card = ""
+cost_text = "your max health is 3 lower on every street while it is in your deck"
+effect_text = ""
+effect_ref = "$fn:TK.UQTX.U_ENERGY"
+text_base = "UNIQUE POWER (lasts the fight), INNATE: +12 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+text_up1 = "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+id = &"b_unique_u_energy"
+proto_id = "U_ENERGY"

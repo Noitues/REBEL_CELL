@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FOCUS"
+holder = "runner"
+side = "buff"
+icon = "FOC"
+text = "+1 damage on every card hit per stack, for the rest of the fight."
+text_ref = "$fn:TK.ST.FOCUS.tx"
+levers = PackedStringArray()
+duration_rule = "perm"
+runner_debuff = false
+id = &"b_status_focus"
+proto_id = "FOCUS"

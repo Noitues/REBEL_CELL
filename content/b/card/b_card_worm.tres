@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WORM"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "Any corp segment and its corp neighbors: 1 [VIRUS] each."
+text_up1 = "Any corp segment and its corp neighbors: 1 [VIRUS] each. 2 damage to the first."
+text_up2 = "Any corp segment and its corp neighbors: 1 [VIRUS] each. 2 damage to the first. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = false
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.WORM.fn"
+tx_ref = "$fn:TK.CARDS.WORM.tx"
+ok_ref = ""
+why = ""
+up2_rider = "vir"
+unique_def = {}
+id = &"b_card_worm"
+proto_id = "WORM"

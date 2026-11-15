@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HOT BOOT"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "ATTACK"
+exhaust = true
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DRAW")
+builds_v18 = PackedStringArray("DRAW")
+price_credits = 8
+text_base = "[DRAW|Draw] 3 cards and +1 energy, but TRACED 1 (the next health you lose is doubled). [EXHAUST|Exhaust]. Partners: DEBUG, SHROUD, BUFFER."
+text_up1 = "[DRAW|Draw] 4 cards and +1 energy, but TRACED 1 (the next health you lose is doubled). [EXHAUST|Exhaust]. Partners: DEBUG, SHROUD, BUFFER."
+text_up2 = "[DRAW|Draw] 4 cards and +1 energy, but TRACED 1 (the next health you lose is doubled). [EXHAUST|Exhaust]. Partners: DEBUG, SHROUD, BUFFER. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = "HOT BOOT"
+fn_ref = "$fn:TK.CARDS.HOTBOOT.fn"
+tx_ref = "$fn:TK.CARDS.HOTBOOT.tx"
+ok_ref = "$fn:TK.CARDS.HOTBOOT.ok"
+why = ""
+up2_rider = "en"
+unique_def = {}
+id = &"b_card_hotboot"
+proto_id = "HOTBOOT"

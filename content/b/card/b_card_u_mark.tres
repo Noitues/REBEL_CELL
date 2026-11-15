@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SPREADING BRAND"
+cost = 2
+cost_up1 = 1
+cost_up2 = 0
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
+text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
+text_up2 = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn). ++: costs 0."
+has_ok_rule = true
+has_why = false
+nm = "SPREADING BRAND"
+fn_ref = "$fn:TK.CARDS.U_MARK.fn"
+tx_ref = "$fn:TK.CARDS.U_MARK.tx"
+ok_ref = "$fn:TK.CARDS.U_MARK.ok"
+why = ""
+up2_rider = ""
+unique_def = {
+"build": "MARK",
+"class": "HACKER",
+"cost": {
+"k": "start",
+"n": 1,
+"st": "STATIC",
+"tx": "you start every fight STATIC 1 (your card damage is lower on the first turn)"
+}
+}
+id = &"b_card_u_mark"
+proto_id = "U_MARK"

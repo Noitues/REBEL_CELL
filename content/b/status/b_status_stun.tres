@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "STUN"
+holder = "seg"
+side = "debuff"
+icon = "STN"
+text = "Its next protocol does not run. It cannot be stunned again for 1 END TURN after that."
+text_ref = "$fn:TK.ST.STUN.tx"
+levers = PackedStringArray("stStunCd")
+duration_rule = "used"
+runner_debuff = false
+id = &"b_status_stun"
+proto_id = "STUN"

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ACID RAIN"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray("VIRUS")
+price_credits = 18
+text_base = "CORRODE 1 on every corp segment, plus 1 [VIRUS|virus] on each EXPOSED one. Partners: DISSOLVE, CASCADE FAILURE, OPEN WIDE."
+text_up1 = "CORRODE 2 on every corp segment, plus 1 [VIRUS|virus] on each EXPOSED one. Costs 1. Partners: DISSOLVE, CASCADE FAILURE, OPEN WIDE."
+text_up2 = "CORRODE 2 on every corp segment, plus 1 [VIRUS|virus] on each EXPOSED one. Costs 1. Partners: DISSOLVE, CASCADE FAILURE, OPEN WIDE. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = "ACID RAIN"
+fn_ref = "$fn:TK.CARDS.ACIDRAIN.fn"
+tx_ref = "$fn:TK.CARDS.ACIDRAIN.tx"
+ok_ref = "$fn:TK.CARDS.ACIDRAIN.ok"
+why = ""
+up2_rider = "vir"
+unique_def = {}
+id = &"b_card_acidrain"
+proto_id = "ACIDRAIN"

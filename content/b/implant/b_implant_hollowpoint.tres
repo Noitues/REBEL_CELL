@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HOLLOW POINT"
+rarity = "common"
+price_credits = 10
+text = "Hollow point: card hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH)."
+plus = "start with FOCUS 1 (CHAIN bonus)"
+spike = false
+build = "CHAIN"
+id = &"b_implant_hollowpoint"
+proto_id = "HOLLOWPOINT"

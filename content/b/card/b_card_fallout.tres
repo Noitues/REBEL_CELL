@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FALLOUT"
+cost = 2
+cost_up1 = 2
+cost_up2 = 1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "SPLASH"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("SPLASH")
+builds_v18 = PackedStringArray("SPLASH")
+price_credits = 12
+text_base = "Every corp segment that took damage this turn takes 2 more (area) and is EXPOSED 1. Partners: SCATTER, OVERLOAD, DETONATE."
+text_up1 = "Every corp segment that took damage this turn takes 3 more (area) and is EXPOSED 1. Partners: SCATTER, OVERLOAD, DETONATE."
+text_up2 = "Every corp segment that took damage this turn takes 3 more (area) and is EXPOSED 1. Partners: SCATTER, OVERLOAD, DETONATE. ++: costs 1."
+has_ok_rule = true
+has_why = true
+nm = ""
+fn_ref = "$fn:TK.CARDS.FALLOUT.fn"
+tx_ref = "$fn:TK.CARDS.FALLOUT.tx"
+ok_ref = "$fn:TK.CARDS.FALLOUT.ok"
+why = "no corp segment was damaged this turn"
+up2_rider = ""
+unique_def = {}
+id = &"b_card_fallout"
+proto_id = "FALLOUT"

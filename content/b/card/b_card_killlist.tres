@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "KILL LIST"
+cost = 3
+cost_up1 = 2
+cost_up2 = 1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "rare"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every MARKED corp segment, lowest index first: take it (+1 energy) if it has 5 or less integrity, else 3 damage. Clears all marks. Needs TAG, PROFILE."
+text_up1 = "Every MARKED corp segment, lowest index first: take it (+1 energy) if it has 5 or less integrity, else 3 damage. Clears all marks. Costs 2. Needs TAG, PROFILE."
+text_up2 = "Every MARKED corp segment, lowest index first: take it (+1 energy) if it has 5 or less integrity, else 3 damage. Clears all marks. Costs 2. Needs TAG, PROFILE. ++: costs 1."
+has_ok_rule = true
+has_why = false
+nm = "KILL LIST"
+fn_ref = "$fn:TK.CARDS.KILLLIST.fn"
+tx_ref = "$fn:TK.CARDS.KILLLIST.tx"
+ok_ref = "$fn:TK.CARDS.KILLLIST.ok"
+why = ""
+up2_rider = ""
+unique_def = {}
+id = &"b_card_killlist"
+proto_id = "KILLLIST"

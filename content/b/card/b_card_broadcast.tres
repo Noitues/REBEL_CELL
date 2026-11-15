@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BROADCAST"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "rare"
+kind = "DRAW"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DRAW")
+builds_v18 = PackedStringArray("DRAW")
+price_credits = 18
+text_base = "Every corp segment takes 1 damage for every card you have drawn this turn (at most 4; area). Partners: SKIM, BOOTSTRAP, ARCHIVE, MIND MELD."
+text_up1 = "Every corp segment takes 1 damage for every card you have drawn this turn (at most 5; area). Partners: SKIM, BOOTSTRAP, ARCHIVE, MIND MELD."
+text_up2 = "Every corp segment takes 1 damage for every card you have drawn this turn (at most 5; area). Partners: SKIM, BOOTSTRAP, ARCHIVE, MIND MELD. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.BROADCAST.fn"
+tx_ref = "$fn:TK.CARDS.BROADCAST.tx"
+ok_ref = "$fn:TK.CARDS.BROADCAST.ok"
+why = ""
+up2_rider = "en"
+unique_def = {}
+id = &"b_card_broadcast"
+proto_id = "BROADCAST"

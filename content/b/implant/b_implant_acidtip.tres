@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ACID TIP"
+rarity = "uncommon"
+price_credits = 16
+text = "Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS)."
+plus = "every corp segment starts with 1 virus (VIRUS bonus)"
+spike = false
+build = "VIRUS"
+id = &"b_implant_acidtip"
+proto_id = "ACIDTIP"

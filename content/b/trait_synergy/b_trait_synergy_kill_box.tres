@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "BUILD"
+trait_id = "DEMO"
+text = "Its barricades get ×2 hp and deal 2 to every unit smashing them, each tick."
+short_text = "barricades x2 hp, 2 damage to smashers"
+id = &"b_trait_synergy_kill_box"
+proto_id = "KILL BOX"

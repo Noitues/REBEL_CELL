@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHRAPNEL"
+text = "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION."
+class_id = "SAPPER"
+id = &"b_talent_shrapnel"
+proto_id = "SHRAPNEL"

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TAG"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "MARK a corp segment (anywhere): the mark stays until you take it. Payoffs: EXECUTE, DETONATE; EXPLOIT counts the play."
+text_up1 = "MARK a corp segment (anywhere): the mark stays until you take it. Also marks its corp neighbors. Payoffs: EXECUTE, DETONATE; EXPLOIT counts the play."
+text_up2 = "MARK a corp segment (anywhere): the mark stays until you take it. Also marks its corp neighbors. Payoffs: EXECUTE, DETONATE; EXPLOIT counts the play. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.TAG.fn"
+tx_ref = "$fn:TK.CARDS.TAG.tx"
+ok_ref = "$fn:TK.CARDS.TAG.ok"
+why = ""
+up2_rider = "exp"
+unique_def = {}
+id = &"b_card_tag"
+proto_id = "TAG"

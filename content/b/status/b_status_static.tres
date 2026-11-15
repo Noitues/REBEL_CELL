@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "STATIC"
+holder = "runner"
+side = "debuff"
+icon = "STA"
+text = "Your card damage is 25% lower (rounded up, never below 1). Stacks = turns left."
+text_ref = "$fn:TK.ST.STATIC.tx"
+levers = PackedStringArray("stStaticPct")
+duration_rule = "decay"
+runner_debuff = true
+id = &"b_status_static"
+proto_id = "STATIC"

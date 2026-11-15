@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REBOOT"
+holder = "seg"
+side = "debuff"
+icon = "RBT"
+text = "A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1)."
+text_ref = "$fn:TK.ST.REBOOT.tx"
+levers = PackedStringArray("stRebootTurns")
+duration_rule = "count"
+runner_debuff = false
+id = &"b_status_reboot"
+proto_id = "REBOOT"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FRAGILE"
+holder = "runner"
+side = "debuff"
+icon = "FRG"
+text = "Segments you take enter with 1 less integrity (at least 1). Stacks = turns left."
+text_ref = "$fn:TK.ST.FRAGILE.tx"
+levers = PackedStringArray("stFragile")
+duration_rule = "decay"
+runner_debuff = true
+id = &"b_status_fragile"
+proto_id = "FRAGILE"

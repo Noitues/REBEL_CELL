@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "POINTER"
+band = "STRONG"
+cell = "t3a"
+class_id = "GUNNER"
+strength_row = 5
+boss = false
+deck = PackedStringArray("ANCHOR+", "BREACH+", "BREACH+", "CALIBRATE+", "CROSSHAIR++", "DISARM+", "LASER SIGHT+", "NUDGE+", "ORBITAL STRIKE++", "PINCER++", "PINPOINT+", "REVERSE+", "SCRAMBLE+", "SHOVE+", "SIGHTLINE++", "TRIANGULATE+")
+deck_size = 16
+implants = PackedStringArray("PARALLAX", "LONGNUDGE", "SNAPNUDGE", "HEATSINK", "FAILSAFE", "GYROSTAB", "PLATED", "ZERODAY")
+id = &"b_ref_deck_pointer_strong_t3a"
+proto_id = "POINTER/STRONG/t3a"

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SUPPRESSION"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "rare"
+kind = "FIRE"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every TURRET and NODE you own [FIRES|fires] 6 times. Partners: HARDPOINT, SALVO, AUTOLOADER."
+text_up1 = "Every TURRET and NODE you own [FIRES|fires] 6 times. Costs 1. Partners: HARDPOINT, SALVO, AUTOLOADER."
+text_up2 = "Every TURRET and NODE you own [FIRES|fires] 6 times. Costs 1. Partners: HARDPOINT, SALVO, AUTOLOADER. ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.SUPPRESSION.fn"
+tx_ref = "$fn:TK.CARDS.SUPPRESSION.tx"
+ok_ref = "$fn:TK.CARDS.SUPPRESSION.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_suppression"
+proto_id = "SUPPRESSION"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 4
+glyph = "F"
+fire_text = "Shields its own-side neighbors (they take 1 less per hit). Fires for you: +1 integrity to each of your neighbors."
+protocol_name = "SCRUB"
+protocol_text = "Clears all virus from itself and its corp neighbors; +1 integrity to each corp neighbor."
+protocol_ref = "$fn:TK.PRO.FIREWALL.tx"
+raid_role = "BARRICADE device (the column loses a street)"
+id = &"b_protocol_firewall"
+proto_id = "FIREWALL"

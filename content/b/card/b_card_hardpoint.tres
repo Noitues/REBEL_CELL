@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HARDPOINT"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "FIRE"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "One of your TURRET or NODE segments: +6 integrity and it also [FIRES|fires] at END TURN, like a [POINTER|pointer]."
+text_up1 = "One of your TURRET or NODE segments: +8 integrity and it also [FIRES|fires] at END TURN, like a [POINTER|pointer]."
+text_up2 = "One of your TURRET or NODE segments: +8 integrity and it also [FIRES|fires] at END TURN, like a [POINTER|pointer]. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.HARDPOINT.fn"
+tx_ref = "$fn:TK.CARDS.HARDPOINT.tx"
+ok_ref = "$fn:TK.CARDS.HARDPOINT.ok"
+why = ""
+up2_rider = "plate"
+unique_def = {}
+id = &"b_card_hardpoint"
+proto_id = "HARDPOINT"

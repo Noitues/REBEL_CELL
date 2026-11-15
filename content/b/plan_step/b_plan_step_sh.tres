@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BPlanStepData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_plan_step_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHIELD UP"
+effects = [{
+"kind": "shield",
+"params": {
+"m": 1
+}
+}]
+id = &"b_plan_step_sh"
+proto_id = "sh"

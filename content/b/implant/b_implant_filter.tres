@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TRASH FILTER"
+rarity = "common"
+price_credits = 12
+text = "Trash filter: the first junk card you draw each fight is exhausted instead of joining your hand (and you draw another card)."
+plus = "draw 1 extra card in the opening hand (DRAW bonus)"
+spike = false
+build = "DRAW"
+id = &"b_implant_filter"
+proto_id = "FILTER"

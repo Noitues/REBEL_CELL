@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FLATLINE"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "DISABLE"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray("DISABLE")
+price_credits = 12
+text_base = "JAM (the corp wheel does not spin and arms nothing this END TURN) and WEAKENED 2 on every corp segment. Partners: DEADLOCK, STALL, LOCKDOWN."
+text_up1 = "JAM (the corp wheel does not spin and arms nothing this END TURN) and WEAKENED 3 on every corp segment. Costs 1. Partners: DEADLOCK, STALL, LOCKDOWN."
+text_up2 = "JAM (the corp wheel does not spin and arms nothing this END TURN) and WEAKENED 3 on every corp segment. Costs 1. Partners: DEADLOCK, STALL, LOCKDOWN. ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.FLATLINE.fn"
+tx_ref = "$fn:TK.CARDS.FLATLINE.tx"
+ok_ref = "$fn:TK.CARDS.FLATLINE.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_flatline"
+proto_id = "FLATLINE"

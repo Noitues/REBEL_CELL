@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "DISABLE"
+band = "OK"
+cell = "t2"
+class_id = "HACKER"
+strength_row = 4
+boss = false
+deck = PackedStringArray("BREACH", "BREACH", "BREACH", "DEADLOCK+", "DETONATE", "JAM", "LOCKDOWN+", "SCRAMBLE", "SIGNAL LOSS", "SOFT SPOT+", "SPLICE", "SPOOF", "STALL", "TAG")
+deck_size = 14
+implants = PackedStringArray("FAILSAFE", "ROOTACCESS", "SNARE", "HEATSINK")
+id = &"b_ref_deck_disable_ok_t2"
+proto_id = "DISABLE/OK/t2"

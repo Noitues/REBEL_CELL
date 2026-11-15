@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEEP WELL"
+rarity = "common"
+price_credits = 10
+text = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
+plus = "+1 energy on the first turn (ENERGY bonus)"
+spike = false
+build = "ENERGY"
+id = &"b_implant_deepwell"
+proto_id = "DEEPWELL"
