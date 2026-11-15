@@ -1,0 +1,96 @@
+# GDD v3 outline (Campaign B port; slice S0a, 2026-11-14)
+
+Headings and stubs only. `docs/GDD.md` is NOT edited yet; it becomes v3 slice by slice (PORT_SPEC section 8) and the old text
+moves to `docs/design/v2/GDD_v2_archived.md`. Sources: `ENGINE_ORDER.md` = `tools/proto_web/export/ENGINE_ORDER.md`;
+`export/<file>` = `tools/proto_web/export/data/<file>`; rulings cite the DECISIONS / memory date. Words follow `NAME_MAP.md`
+once the designer approves it. **Everything about raids is PROVISIONAL: the designer has not approved the raid rules or
+screen (PORT_SPEC section 0, open item 1).** Fights were played on a phone on 2026-11-13 ("fine"); no human has played a full
+campaign since V15.
+
+## 1. Overview
+- 1.1 Pitch: guerrilla war crawl to the corp HQ; netruns take territory, the corp raids to retake it. Source: rulings
+  2026-11-05 (war vision), 2026-11-11 (claimed sites).
+- 1.2 Design pillars: exact forecast and nothing hidden, no forced health loss, every build viable and countered, data driven.
+  Source: PORT_SPEC sections 1 and 9; rulings 2026-11-10, 2026-11-12, 2026-11-14.
+- 1.3 Structure: campaign > site > street (netrun) > fight; raid on claimed sites. Source: PORT_SPEC section 0 table.
+
+## 2. Combat: Takeover (fight)
+- 2.1 The wheel and segments (12, owner, integrity). Source: ENGINE_ORDER A1; `export/wheels.json`.
+- 2.2 Turn flow: play phase, END TURN. Source: ENGINE_ORDER A2, A3.
+- 2.3 Cards, energy, hand, innate, ++ rider. Source: ENGINE_ORDER A2; `export/cards.json`, `junk.json`.
+- 2.4 Statuses and segment types / protocols. Source: `export/statuses.json`, `protocols.json`.
+- 2.5 Corp plans, walls, seals, CRUSH, surge (WAVE). Source: ENGINE_ORDER A3.11; `export/plans.json`.
+- 2.6 Escalation and ramp, strength rows (tier only). Source: ENGINE_ORDER A3.3, A3.14; `export/strength_table.json`;
+  ruling 2026-11-10, 2026-11-12.
+- 2.7 Boss phases and variants. Source: ENGINE_ORDER A2.6; PORT_SPEC section 12.
+- 2.8 Win, lose, health loss (the exact rule, no forced loss). Source: ENGINE_ORDER A4, A5; ruling 2026-11-14.
+- 2.9 Exact forecast. Source: ruling 2026-11-10; PORT_SPEC 4.1.
+- 2.10 Display rules (unusable card red and why; masked fight types). Source: playtest 2026-11-09, 2026-11-13.
+
+## 3. Campaign
+- 3.1 Sites and tiers (3 of 5 tier 3, then HQ). Source: ENGINE_ORDER D5; `export/campaign.json`.
+- 3.2 Claim, contested, retake, take-back. Source: ENGINE_ORDER C4; ruling 2026-11-11.
+- 3.3 Heat and raid marks (25 / 50 / 75, PURGE 100). Source: ENGINE_ORDER C1; `export/campaign.json`.
+- 3.4 HQ integrity, win and lose. Source: ENGINE_ORDER C4b, D6; ruling 2026-11-08.
+- 3.5 Profile, session log, saves, restart. Source: playtest 2026-11-11; PORT_SPEC 4.1.
+
+## 4. City and netruns (the street)
+- 4.1 City (3D city, claimed / contested / corp markers). Source: ART_CANDIDATES 3.1; DECISIONS 2026-11-14.
+- 4.2 The 8-node branching street, node kinds, run health. Source: ENGINE_ORDER D1-D3; `export/street_gen.json`;
+  ruling 2026-11-10.
+- 4.3 Rewards, shop, removal, upgrade, transform, rising prices. Source: `export/campaign.json` prices; ruling 2026-11-12.
+- 4.4 Uniques and implants (roll 33 / 66 / 100). Source: `export/uniques.json`, `implants.json`.
+- 4.5 Events (Terminal). Source: existing event content (reworked at S10).
+
+## 5. Operatives
+- 5.1 Model: own deck per operative, class, traits, permanent loss. Source: `export/classes.json`, `traits.json`; rulings
+  2026-11-10, 2026-11-12.
+- 5.2 Classes (4) and talents. Source: `export/classes.json`, `talents.json`.
+- 5.3 Recruit, roster, rank. Source: ENGINE_ORDER D; `export/campaign.json` recruit.
+
+## 6. The build: cards, implants, uniques
+- 6.1 Builds and tags (12). Source: `export/builds.json`; ruling 2026-11-10 (every build viable, every build countered).
+- 6.2 Reference decks per tier (tuning target). Source: `export/ref_decks.json`; ruling 2026-11-12.
+- 6.3 Build diversity levers. Source: `export/levers.json`.
+
+## 7. Raids (PROVISIONAL, not designer-approved)
+- 7.1 When raids fire (Heat marks, interlude in a street). Source: ENGINE_ORDER C1-C3.
+- 7.2 The four steps: INCOMING, CREW + SHOP, PLACE, WATCH. Source: PORT_SPEC section 0; ruling 2026-11-07.
+- 7.3 Layouts on real city streets, validator. Source: `export/layouts.json`; ruling 2026-11-11; PORT_SPEC section 7.
+- 7.4 Operatives, weapons, mods, devices, emplacements on claimed sites. Source: `export/weapons.json`, `mods.json`,
+  `devices.json`, `emplacements.json`.
+- 7.5 Corp units, doctrines, scaling by Heat. Source: `export/units.json`, `doctrines.json`, `raid_levels.json`.
+- 7.6 Round resolution (8 ticks). Source: ENGINE_ORDER B.
+- 7.7 Roles and chains. Source: `export/roles.json`, `chains.json`.
+- 7.8 Aftermath: HQ damage only if the front reached the HQ, retake, take-back. Source: ENGINE_ORDER C4; ruling 2026-11-08.
+- 7.9 Readability checklist (binding for the screen). Source: PORT_SPEC section 7.3; ruling 2026-11-13.
+
+## 8. World and narrative
+- 8.1 Tone, the Cell, Solace (first corp; the rest hibernated). Source: existing GDD 8 (kept); ruling 2026-10-19 (one corp at a time).
+- 8.2 Corp content generic vs Solace. Source: ART_CANDIDATES 3.9; `NAME_MAP.md`.
+
+## 9. UX and visual direction
+- 9.1 Visual baseline per ART_CANDIDATES picks (STYLE_GUIDE / ART_BIBLE updated only from approved picks, S9). Source:
+  ART_CANDIDATES.
+- 9.2 Fight readability, raid readability (see 7.9), Heat feedback, input (mouse and keyboard at text 1.0). Source:
+  CLAUDE.md scope; playtest notes.
+
+## 10. Audio
+- Kept from GDD v2 section 10 unless the designer rules otherwise.
+
+## 11. Economy and balancing
+- 11.1 Resources (credits vs Cycles / Schematics: open, NAME_MAP). Source: `export/campaign.json`.
+- 11.2 Prices and rising-price rules. Source: ruling 2026-11-12.
+- 11.3 Tuning method: reference decks, tier-only strength, 10-20 % loss for OK decks. Source: ruling 2026-11-12; PORT_SPEC 10.
+- 11.4 Pacing targets (a campaign of several hours). Source: ruling 2026-11-10 (converge on mainline structure).
+
+## 12. Technical architecture (summary)
+- Data driven, three layers; ProtoRng; golden parity; importer. Source: PORT_SPEC sections 1, 4, 5. Full text in TECH_SPEC.
+
+## 13. Open items
+- PORT_SPEC section 10 (items 1-8, 10) and the name map questions. Source: DECISIONS "Open questions for the designer".
+
+## Appendix: generated content lists
+- A.1 Cards (per class and rarity), A.2 implants, A.3 uniques, A.4 junk, A.5 statuses, A.6 wheels and plans, A.7 strength rows,
+  A.8 weapons, mods, devices, emplacements, A.9 units, doctrines, chains, roles, A.10 layouts. Generated from the data by a tool,
+  not typed. Source: `export/data/*.json` through the importer output (S1).

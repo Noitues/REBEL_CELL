@@ -52,6 +52,33 @@ Port session started on branch `port-campaign-b`, cut from `game-v2` 3a202384 (s
 - **Checked at start:** `replay_golden.js` on the v36-1 page: 83 files, 3,227 steps, 0 mismatches. Export counts are
   taken from `export_info.json` (v36-1: 762 levers, 180 cards, 53 implants, 648 functions), not from the spec text.
 
+### 2026-11-14 — Campaign B replaces Shifting Waves and the Infected Tide (port-campaign-b, slice S0a)
+Decision (designer 2026-11-14, ordering the port; spec `docs/design/campaign_b/PORT_SPEC.md`): the Godot game is rebuilt on
+Campaign B, the browser prototype `tools/proto_web/campaign_auto.html` (Takeover fight, 8-node street, grid autobattler raid on
+claimed sites, Heat and HQ integrity). It replaces the Shifting Waves combat and the Infected Tide raid of GDD v2. Rulings it
+rests on (full texts in `docs/design/proto/CONSIDERATION_LIST.md` and `docs/design/campaign_b/PORT_SPEC.md` section 9):
+- 2026-11-05: "Switch to browser prototypes, we need a good game before we spend millions of tokens on art and content."
+  (`docs/design/proto/ROADMAP_BROWSER_2026-11-05.md`): combat and raid are found in browser prototypes, then one Godot port.
+- 2026-11-05 / 11-06: Takeover becomes the combat; Roadblock Maze (11-07) and Autobattle Rounds are raid candidates; v2 combat and
+  raid judged unplayable (2026-11-03).
+- 2026-11-07 / 11-08: the raid is the autobattler with operator and weapon pairings; "the campaign raid is B (Autobattle
+  Rounds)" (`CONSIDERATION_LIST.md`, "Designer rulings ... on variant B (11-08)"); HQ integrity replaces Cover; no JACK OUT;
+  weapon inventory with manual merges; no hired guns.
+- 2026-11-09: playtest notes (unusable cards red and why, attack sources visible, no cascades, one-time operative save).
+- 2026-11-10: no turn limit (escalation and ramp); runner loss permanent; refund only as talent; the street is 8 nodes, 3 of 5 tier 3
+  sites then the HQ; per-operative class decks; elites start weaker; exact forecast stays.
+- 2026-11-11: claimed sites are where raid defenses are deployed; raid paths over real city streets; wants seeded saves, session
+  logs, restart.
+- 2026-11-12: the corp never scales off the player build (tier-only strength rows tuned to reference decks); price rules.
+- 2026-11-13: combat fine on a phone; raids unreadable, review held for a visual pass; the second ring is shelved.
+- 2026-11-14: no forced health loss (the opening trace removed); data driven so tuning never blocks reintegration; BURN "as is".
+Build-beside-then-swap (kept from the v2 port plan): the new core sits beside the Waves and Tide code with one seam in the netrun
+and one at the raid entry; the old code, content and tests are deleted in slice S10 only. **Save break:** `SAVE_VERSION` is
+bumped and old campaign files are refused with a clear message (no migration; `RunManager.OLD_SAVE_ERROR` is the message to reuse).
+**Raids are PROVISIONAL:** the designer has not approved the raid rules or the raid screen; every doc says so until he rules.
+S0a findings that change PORT_SPEC section 2 are in `docs/design/campaign_b/S0_INVENTORY.md` (the old wheel schemas, firmware
+and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); the name map is a draft in `NAME_MAP.md`.
+
 ### 2026-10-19 — Designer rulings: corporation theme sheet (THEMES_SHEET answers; supersede the 2026-10-18 overnight theme defaults)
 Answered on `docs/handoff/gates/DESIGNER_DECISIONS_2026-10-19.md` / `drafts/themes/THEMES_SHEET.md`. Each line below replaces the
 matching default in "2026-10-18 — Overnight: defaults taken on open calls" and REPLAN_2026-10-19 §B / §G.
@@ -8154,6 +8181,18 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **2026-11-14 Campaign B port (S0a), open items carried from PORT_SPEC section 10 (ask, do not decide alone):**
+  1. Raid verdict on the V32+ presentation (pending); raid rules provisional until then.
+  2. Should losing a site to a retake bite harder?
+  3. Economy check: can a campaign afford an OK reference deck by tier 3? Run it and report; do not tune without the designer.
+  4. Known tuning gaps (data only): OK decks lose too much health late; FIRE weak against seals; VIRUS and ENERGY weak at the
+     boss; BLOCK boss fights long; snipe line no better than guns; bombard / shred best on 14 of 16 maps; Heat 100 never won.
+  5. `maskTypes` default for G3 (fight types masked: only regular vs elite shown).
+  6. The name map (`docs/design/campaign_b/NAME_MAP.md`, 24 unsure rows) and S0_INVENTORY questions Q1-Q4 (old wheel schemas,
+     the Bloom, the new raid resolver name, the `test_proto_*` scripts).
+  7. The source-of-truth switch at gate G2 (prototype tuning bench to Godot data).
+  8. Every art pick in `ART_CANDIDATES.md`.
+  10. After v34, VIRUS OK still wins 0 % at the boss (data; not a blocker).
 - **2026-11-03 PROTO2, slice prototype P2 (defaults built):** (a) drones consumed by their hit (recommended) or staying
   until shot (`drone_consumed`, measured unwinnable)? (b) 36 HP / empty socket costs 3 are solver picks, tune by feel;
   (c) keep the hovered-install preview? Details: the PROTO2 entry.

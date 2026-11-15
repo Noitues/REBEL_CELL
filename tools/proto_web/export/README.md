@@ -34,10 +34,28 @@ Conventions: pretty JSON, keys sorted, rows sorted by id, US English. `"$fn:<pat
 is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netrun and raid lever sets share some names.
 
 ## Prototype concept -> suggested Godot home
-(left empty for the coordinator)
+**Proposal until the name map is approved** (PORT_SPEC section 4; names may change with `docs/design/campaign_b/NAME_MAP.md`).
 
 | prototype concept | suggested Godot home |
 |---|---|
-| | |
+| RNG (`rng.json`) | `core/proto_rng.gd` + `RngService` streams |
+| TK fight state, card play, END TURN | `core/takeover_rules.gd`, `takeover_resolver.gd`, `takeover_session.gd`; `state/takeover_state.gd`, `takeover_segment_state.gd`, `takeover_deck_state.gd` |
+| Card effects (`TK.CARDS.<id>.fn`) | `core/takeover_effects/` one handler per operation (S1b vocabulary) |
+| Statuses | `core/takeover_statuses.gd` (+ handlers) |
+| Corp plans (`SEQS`), WALL, SEAL, CRUSH, WAVE, boss phases | `core/takeover_plan.gd` |
+| Exact forecast | `core/takeover_forecast.gd` (the resolver on a copy) |
+| Strength table (`TK.TIER`) | config + `core/takeover_setup.gd` (tier and node type only) |
+| Street generation, node types, rewards, shop, prices, unique roll | `core/street_generator.gd`, `street_session.gd`, `reward_rules.gd`, `price_rules.gd`; `state/street_state.gd` |
+| AM raid layout and validator | `core/raid_layout.gd`, `raid_layout_validator.gd` |
+| AM raid tick resolution, targeting, movement | `core/raid_resolver.gd` (name collides with the existing v0.9 file: see S0_INVENTORY), `raid_session.gd`; `state/raid_state.gd`, `raid_unit_state.gd` |
+| Roles and chains | `core/raid_chains.gd` |
+| Emplacements on claimed sites, supply, retake | `core/raid_sites.gd` |
+| Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, operative loss, win / lose | `core/war_campaign_rules.gd`, `heat_rules.gd` (reworked); `state/campaign_state.gd` (reworked), `operative_state.gd` |
+| Session log | `core/session_log.gd` + `SaveService` |
+| Bots (`CMA_BOT`, `AMR_BOT`) | `tools/` only |
+| Levers (`levers.json`) | generated `content/config/b_{fight,street,raid,campaign}_config.tres` |
+| Cards, implants, uniques, statuses, builds, classes, talents, traits | `content/b/...` resources via `tools/import_b/import_b.gd` |
+| Weapons, mods, devices, emplacements, units, doctrines, chains, roles, layouts | `content/b/raid/...` |
+| Reference decks and crews, scenarios, golden runs | test fixtures, a dev scenario menu, parity tests |
 
 Filled by the coordinator 2026-11-14: the mapping lives in `docs/design/campaign_b/PORT_SPEC.md` section 4 (rules 4.1, data 4.2, views 4.3); the port session copies it here in slice S0 once the name map is approved, and keeps it current. Known gaps of this export: PORT_SPEC section 3.1.
