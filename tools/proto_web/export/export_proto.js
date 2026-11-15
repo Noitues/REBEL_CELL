@@ -29,6 +29,8 @@ function ser(v,p){
   const o={};for(const k of Object.keys(v).sort())o[k]=ser(v[k],p+"."+k);return o}
 /* optional table: null + a warning when it lives inside a closure of the page (not reachable from outside) */
 function opt(expr){try{return ev(expr)}catch(e){WARN.push("not reachable from outside the page closure: "+expr);return null}}
+/* closure-internal tables and generators: the page exposes them as AM.__export (a read-only hook added for the port export, no behavior change); fails loudly if the hook is missing */
+function hook(name){let h;try{h=ev("AM.__export")}catch(e){h=null}if(!h||h[name]===undefined)throw new Error("EXPORT FAILED: page export hook AM.__export."+name+" missing");return h[name]}
 /* source text of a top-level declaration that sits inside a closure of the page (not reachable at run time): cut out of the script text.
    A function is cut by brace matching, a const to the end of its line; a function cut is compiled to prove it is whole. */
 function srcOf(name){
@@ -191,14 +193,14 @@ function exportRaid(){
   write("devices.json",{note:"hp / cost fields name raid levers (devHp, dcMine ...). Device behavior is hand-written (resolveRound / devAt).",link_effects:serT(AM.LINKFX,"AM.LINKFX"),devices:dev},dev.length);
   const slotLv=Object.fromEntries(Object.keys(CL0).filter(k=>/^ds[A-Z]|^raidWall|^slot/.test(k)).sort().map(k=>[k,CL0[k]]));
   write("emplacements.json",{note:"Asset kinds a claimed site can hold; slot kinds (SLOTK) are the defense slots a raid uses. Fortify levels: fortCost / fortify in code_only.",
-    kinds:Object.keys(AM.ASSETS),asset_text:ser(AM.ASSETS,"AM.ASSETS"),slot_kinds:ev("SLOTK"),slot_text:ser(ev("SLOTTX"),"SLOTTX"),slot_levers:slotLv,turret_sites:ser(opt("TURRET_SITES"),"TURRET_SITES"),levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(FWHP|TURD|CLAYD|fort|devFort|turret|clay)/i.test(k)).sort().map(k=>[k,AL[k]]))},Object.keys(AM.ASSETS).length);
+    kinds:Object.keys(AM.ASSETS),asset_text:ser(AM.ASSETS,"AM.ASSETS"),slot_kinds:ev("SLOTK"),slot_text:ser(ev("SLOTTX"),"SLOTTX"),slot_levers:slotLv,turret_sites:ser(hook("TURRET_SITES"),"TURRET_SITES"),levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(FWHP|TURD|CLAYD|fort|devFort|turret|clay)/i.test(k)).sort().map(k=>[k,AL[k]]))},Object.keys(AM.ASSETS).length);
   write("talents.json",{note:"A level-up offers 3 (rollOffer). Some talents stack (see pickTalent in code_only).",talents:byIdArr(AM.TALENTS,"AM.TALENTS"),xp_levers:[2,3,4,5].map(n=>AL["XP"+n])},Object.keys(AM.TALENTS).length);
   write("traits.json",{note:"A rolled operator gets 1 signature trait of its class (45% a second one at recruit, always for a veteran). synergies = trait x weapon-tag. pair_synergies = links between two classes.",traits:byIdArr(AM.TRAITS,"AM.TRAITS"),synergies:serT(AM.SYN,"AM.SYN"),class_signature:Object.fromEntries(Object.keys(AM.CLS).sort().map(c=>[c,AM.CLS[c].sig])),
-    pair_synergies:ser(opt("SYS"),"SYS")},Object.keys(AM.TRAITS).length);
+    pair_synergies:ser(hook("SYS"),"SYS")},Object.keys(AM.TRAITS).length);
   const units=Object.keys(AM.UNITS).sort().map(k=>{const u=AM.UNITS[k];return{id:k,...serT(u,"AM.UNITS."+k),hp_value:typeof u.hp==="string"?AL[u.hp]:u.hp,hp_lever:typeof u.hp==="string"?u.hp:null}});
   write("units.json",{note:"spd = cells per tick, br = barricade smash, armor = hits of that damage or less do nothing unless they ignore armor.",units},units.length);
   const doc=Object.keys(AM.DOCTRINES).sort().map(k=>({id:k,...serT(AM.DOCTRINES[k],"AM.DOCTRINES."+k)}));
-  write("doctrines.json",{note:"A doctrine reshapes the waves (doctrineWave) and says what counters it (ctr, pun). Order = DOK. Unlocked from Heat per CL.doctrineFrom.",order:AM.DOK,doctrines:doc,punish:ser(opt("DOCTRINE_PUN"),"DOCTRINE_PUN"),doctrine_synergy:ser(opt("DOCTRINE_SYN"),"DOCTRINE_SYN")},doc.length);
+  write("doctrines.json",{note:"A doctrine reshapes the waves (doctrineWave) and says what counters it (ctr, pun). Order = DOK. Unlocked from Heat per CL.doctrineFrom.",order:AM.DOK,doctrines:doc,punish:ser(hook("DOCTRINE_PUN"),"DOCTRINE_PUN"),doctrine_synergy:ser(hook("DOCTRINE_SYN"),"DOCTRINE_SYN")},doc.length);
   const hpPct=ev("heatPctOf");const hpTable={};for(const h of [0,10,25,26,50,51,75,76,100])hpTable[h]=hpPct(h);
   write("raid_levels.json",{note:"Raid length and strength by Heat. Unit health scales by heatPctOf(heat) (raidHp25..100); waves = AM.FIGHTS letters (T B H R D S W M F E = unit ids).",
     levers:Object.fromEntries(Object.keys(CL0).filter(k=>/^(raidRounds|raidHp|heat75Pct|purgePct|heat50Hp|raidCounter|raidJam|raidTar|raidWall|raidTakeBack|raidKeep|raidCredits|doctrineFrom|heatRaidPct)/.test(k)).sort().map(k=>[k,CL0[k]])),
@@ -206,15 +208,16 @@ function exportRaid(){
   const ch=AM.CHAINS.map(c=>{if(typeof c.tx==="function")CODE["AM.CHAINS."+c.id+".tx"]=c.tx.toString();return{id:c.id,need:c.need,text:tryTx(c.tx),fn:"$fn:AM.CHAINS."+c.id+".tx",extra:Object.fromEntries(Object.keys(c).filter(k=>!["id","need","tx"].includes(k)).map(k=>[k,ser(c[k],"AM.CHAINS."+c.id+"."+k)]))}});
   write("chains.json",{note:"A chain is ready when the crew holds a role from each 'need' group (crewRoles / chainsReady). The effect is hand-written in resolveRound.",chains:ch.sort((a,b)=>a.id.localeCompare(b.id))},ch.length);
   write("roles.json",{note:"ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",roles:ser(AM.ROLES,"AM.ROLES"),role_order:AM.ROLEK,role_tab:ser(AM.ROLE_TAB,"AM.ROLE_TAB"),class_roles:ser(AM.CLASS_ROLES,"AM.CLASS_ROLES")},Object.keys(AM.ROLE_TAB).length);
-  write("rbuilds.json",{note:"Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",rbuilds:ser(AM.RBUILDS,"AM.RBUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),rb19:ser(opt("RB19"),"RB19")},AM.RBUILDS.length);
+  write("rbuilds.json",{note:"Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",rbuilds:ser(AM.RBUILDS,"AM.RBUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),rb19:ser(hook("RB19"),"RB19")},AM.RBUILDS.length);
   const lay=AM.LAYOUT_ORDER.map(id=>{const L=AM.LAYOUTS[id];let errs=[];try{errs=AM.layoutErrors(L)}catch(e){errs=["(layoutErrors failed: "+e.message+")"]}return{...ser(L,"AM.LAYOUTS."+id),validator_errors:errs}});
+  const genL=hook("genLayout"),genSamples=[];for(const np of [1,2,3])for(const seed of [1,2,3,4])genSamples.push({spec:{seed,np,sites:[{f:0.3},{f:0.6},{f:0.85}]},layout:ser(genL({seed,np,sites:[{f:0.3},{f:0.6},{f:0.85}]}),"genLayout.sample")});
   const vsrc=AM.validateLayout.toString();CODE["AM.validateLayout"]=vsrc;
   const rules=[...vsrc.matchAll(/`([^`]*)`|"([^"]{12,})"/g)].map(m=>(m[1]||m[2]).replace(/\$\{[^}]*\}/g,"<x>"));
   write("layouts.json",{note:"Layout format: W,H grid (x right, y down), hq [x,y], paths [{cells:[[x,y],...]}] each ending at the HQ, sites = claimed-site cells on a path (defense slots), noBuild cells, spur. validator_rules are the error templates of validateLayout (a layout is legal when none fires); source: code_only AM.validateLayout. Order = LAYOUT_ORDER.",
-    validator_rules:[...new Set(rules)],validator_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(layout|grid|mapM|noGo|spot|flank)/.test(k)).sort().map(k=>[k,AL[k]])),order:AM.LAYOUT_ORDER,layouts:lay},lay.length);
+    validator_rules:[...new Set(rules)],validator_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(layout|grid|mapM|noGo|spot|flank)/.test(k)).sort().map(k=>[k,AL[k]])),order:AM.LAYOUT_ORDER,layouts:lay,generator:{note:"genLayout(spec) (source: code_only src.genLayout / src.genPaths) draws on the 'raid layout' stream per attempt (rng.json). Samples: spec {seed,np,sites:[{f}]} -> layout; sites f = place along the route 0..1 (spec.sites is optional).",samples:genSamples}},lay.length);
   write("site_slots.json",{note:"Defense slots on claimed sites: initSlots / slotCfg / supplyOf / refreshSlots / retakeRisk (code_only campaign.*).",
     levers:Object.fromEntries(Object.keys(CL0).filter(k=>/slot|supply|retake|reclaim|fort/i.test(k)).sort().map(k=>[k,CL0[k]])),slot_kinds:ev("SLOTK"),slot_text:ser(ev("SLOTTX"),"SLOTTX")},Object.keys(CL0).length);
-  for(const n of ["TURRET_SITES","SYS","DOCTRINE_PUN","DOCTRINE_SYN","RB19","doctrineWave","wCalc","genLayout","genPaths"]){const s=srcOf(n);if(s)CODE["src."+n]=s;else WARN.push("source not found: "+n)}
+  for(const n of ["TURRET_SITES","SYS","DOCTRINE_PUN","DOCTRINE_SYN","RB19","doctrineWave","wCalc","genLayout","genPaths"]){let s=null;try{const h=ev("AM.__export")[n];if(typeof h==="function")s=h.toString()}catch(e){}if(!s)s=srcOf(n);if(s)CODE["src."+n]=s;else WARN.push("source not found: "+n)}
   for(const n of ["initSlots","slotCfg","supplyOf","refreshSlots","retakeRisk","slotN","slotCostTotal","routeFor","raidCrew","raidCfg","makeRaid","doctrineOf","heatPctOf","nextStep","aftermath"]){try{CODE["campaign."+n]=ev(n).toString()}catch(e){WARN.push("campaign fn not reachable: "+n)}}
   for(const n of ["resolveRound","forecast","newState","rollOp","rollOffer","pickTalent","merge","buy","reroll","place","opCalc","gridFromLayout"]){const f=AM[n];if(typeof f==="function")CODE["AM."+n]=f.toString();else WARN.push("AM fn not reachable: "+n)}
 }

@@ -45,7 +45,12 @@
   "raidWallErode": 2,
   "raidWallErodeFrom": 3
  },
- "turret_sites": null,
+ "turret_sites": [
+  11,
+  5,
+  17,
+  20
+ ],
  "levers": {
   "CLAYD": 4,
   "FWHP": 2,
