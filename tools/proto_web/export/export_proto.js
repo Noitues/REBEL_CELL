@@ -291,7 +291,23 @@ function exportRaid(){
     raid_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(ROUNDS|TICKS|stepTicks|ENTRY|GAP|FRONTDEAD|WALLSUM|CORE|START|INCOME|HP[A-Z]|ARMORY|SHOP|REROLL)/.test(k)).map(k=>[k,AL[k]])),heat_hp_pct_samples:hpTable,fights:ser(AM.FIGHTS,"AM.FIGHTS"),raid_heats:ev("AM.RREF_HEATS")},Object.keys(AM.FIGHTS).length);
   const ch=AM.CHAINS.map(c=>{if(typeof c.tx==="function")CODE["AM.CHAINS."+c.id+".tx"]=c.tx.toString();return{id:c.id,need:c.need,text:tryTx(c.tx,AL),fn:"$fn:AM.CHAINS."+c.id+".tx",extra:Object.fromEntries(Object.keys(c).filter(k=>!["id","need","tx"].includes(k)).map(k=>[k,ser(c[k],"AM.CHAINS."+c.id+"."+k)]))}});
   write("chains.json",{note:"A chain is ready when the crew holds a role from each 'need' group (crewRoles / chainsReady). The effect is hand-written in resolveRound.",chains:ch.sort((a,b)=>a.id.localeCompare(b.id))},ch.length);
-  write("roles.json",{note:"ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",roles:ser(AM.ROLES,"AM.ROLES"),role_order:AM.ROLEK,role_tab:ser(AM.ROLE_TAB,"AM.ROLE_TAB"),class_roles:ser(AM.CLASS_ROLES,"AM.CLASS_ROLES")},Object.keys(AM.ROLE_TAB).length);
+  /* slice S6: engine tables the raid round reads that the content rows do not carry (key orders of the page objects, which the rows lose when sorted by
+     id; unit letters the resolver tests inline; the class weapon synergy). Literals inside AM's closure are read from the page source and fail loudly. */
+  const pageLit=(rx,what)=>{const m=code.match(rx);if(!m)throw new Error("EXPORT FAILED: engine table "+what+" not found in the page source");return m};
+  const lettersOf=(rx,what)=>[...pageLit(rx,what)[1].matchAll(/u\.k==="([A-Z])"/g)].map(m=>m[1]);
+  const engineTables={weapon_order:AM.WK.slice(),device_order:AM.DEVK.slice(),mod_order:AM.MODK.slice(),trait_order:Object.keys(AM.TRAITS),talent_order:Object.keys(AM.TALENTS),
+    synergy_order:AM.SYN.map(y=>y.id),chain_order:AM.CHAINS.map(c=>c.id),
+    talent_stack:JSON.parse(pageLit(/const STACK=new Set\((\[[^\]]*\])\)/,"STACK")[1]),
+    unit_tags:{tank:lettersOf(/a\.tank&&\(([^)]*)\)/,"tank targets"),skeet:lettersOf(/a\.skeet&&\(([^)]*)\)/,"skeet targets"),snipe_resist:lettersOf(/if\((u\.k==="[A-Z]")&&!u\.exp&&!\(u\.shred>0\)/,"snipe resist")},
+    strike_rank:JSON.parse(pageLit(/const rank=(\{[^}]*\})/,"SPAWNER rank")[1].replace(/([A-Z]):/g,'"$1":')),
+    relic_effects:(()=>{for(const lit of ['s.kit.fence?1:0','(k==="LONG"&&s.kit.longrifle)','s.kit.armorer?2:3','!s.kit.claymore'])if(!code.includes(lit))throw new Error("EXPORT FAILED: relic literal "+lit+" not in the page");
+      return{fence:{income:1},longrifle:{shop_weapon:"LONG"},armorer:{merge_n:2},claymore:{claymore:1}}})(),
+    auction:(()=>{const lit='const long=!s.ban.includes("LONG")&&rnd(s)<0.5;';if(!code.includes(lit))throw new Error("EXPORT FAILED: openAuction literal not in the page");return{weapon:"LONG",p:0.5,star_weapon:1,star_other:2}})(),
+    max_traits:(()=>{if(!code.includes('(k!=="CROSS"||o.traits.length<3)'))throw new Error("EXPORT FAILED: rollOffer trait cap literal not in the page");return 3})(),
+    link_default:(()=>{const m=pageLit(/const LINKDEF=\{id:"([^"]+)",k:"([^"]+)"/,"LINKDEF");return{id:m[1],k:m[2]}})(),
+    class_weapon_syn:Object.fromEntries(Object.keys(AM.CLS).sort().map(c=>[c,ev("CLASSSYN")[c]&&ev("CLASSSYN")[c].weapon?ev("CLASSSYN")[c].weapon.id:null])),
+    note:"slice S6: key orders of WPN / DEV / MODS / TRAITS / TALENTS (shop rolls, talent offers), STACK (stacking talents), unit letters the resolver tests inline (dmgOf tank / skeet, the Heavy SNIPE resist), the SPAWNER strike rank (newState), the class weapon synergy (CLASSSYN weapon id), the link of a pair without its own LINKFX (LINKDEF)"};
+  write("roles.json",{note:"ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",roles:ser(AM.ROLES,"AM.ROLES"),role_order:AM.ROLEK,role_tab:ser(AM.ROLE_TAB,"AM.ROLE_TAB"),class_roles:ser(AM.CLASS_ROLES,"AM.CLASS_ROLES"),engine_tables:engineTables},Object.keys(AM.ROLE_TAB).length);
   write("rbuilds.json",{note:"Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",rbuilds:ser(AM.RBUILDS,"AM.RBUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),rb19:ser(hook("RB19"),"RB19")},AM.RBUILDS.length);
   const lay=AM.LAYOUT_ORDER.map(id=>{const L=AM.LAYOUTS[id];let errs=[];try{errs=AM.layoutErrors(L)}catch(e){errs=["(layoutErrors failed: "+e.message+")"]}return{...ser(L,"AM.LAYOUTS."+id),validator_errors:errs}});
   const genL=hook("genLayout"),genSamples=[];for(const np of [1,2,3])for(const seed of [1,2,3,4])genSamples.push({spec:{seed,np,sites:[{f:0.3},{f:0.6},{f:0.85}]},layout:ser(genL({seed,np,sites:[{f:0.3},{f:0.6},{f:0.85}]}),"genLayout.sample")});

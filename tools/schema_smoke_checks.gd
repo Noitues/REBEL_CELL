@@ -1772,6 +1772,15 @@ func _s1_campaign_b_schemas() -> int:
 	if srules.validate().size() != 6:
 		print("SY2 campaign rules: expected 6 problems (4 station + no site raid rules + smallTrim unreferenced), got ", srules.validate())
 		fails += 1
+	# Slice S6: the raid engine tables are checked (an empty key order, a unit tag listing no unit, no strike rank).
+	var rr := BRaidRulesData.new()
+	rr.id = &"b_raid_rules"
+	rr.proto_id = "raid_rules"
+	var rr_errs: String = " | ".join(rr.validate())
+	for want in ["engine key order", "unit tag tank", "no strike rank"]:
+		if not rr_errs.contains(want):
+			print("S6 raid rules: an empty engine table is not reported (", want, "): ", rr_errs)
+			fails += 1
 	# Slice S1r: one malformed raid row per rule-bearing schema.
 	var weapon := BWeaponData.new()
 	weapon.id = &"b_weapon_x"

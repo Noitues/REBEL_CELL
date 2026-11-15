@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+/* Slice S6 (Campaign B port): raid fixtures for the Godot raid tests, read from the page WITHOUT changing it (no page hooks:
+   AM.newState is wrapped on the loaded copy only; hook_proof.js unaffected).
+     node tools/proto_web/export/raid_fixture.js [out dir, default tests/fixtures/b_raid]
+   Writes raids.json: for every golden raid (data/golden/raids, in file order)
+   - file, the golden file name;
+   - new_state: {seed, opt} = the arguments the page's makeRaid passed to AM.newState on the `deploy` move, and `raw` = the state AM.newState
+     returned (before makeRaid's campaign-side adjustments: station auto-place, site-raid trim, hp scaling, deploy's credits);
+   - start: the raid state right after `deploy` (what the Godot raid starts from; the campaign side that builds it is slice S7);
+   - moves: the golden's moves after `deploy` (place / dplace / round / continue / relic).
+   The Godot test (tests/unit/test_raid_golden.gd) injects `start`, replays `moves` and compares the golden's own digests. */
+"use strict";
+const fs = require("fs"), path = require("path");
+const HERE = __dirname;
+const OUT = process.argv[2] || path.join(HERE, "..", "..", "..", "tests", "fixtures", "b_raid");
+let src = fs.readFileSync(path.join(HERE, "replay_golden.js"), "utf8").replace(/^#!.*\n/, "").replace(/const GOLD=[\s\S]*$/, "module.exports={loadPage,startRun,digestOf,canon};");
+const M = { exports: {} };
+new Function("require", "module", "__dirname", "process", src)(require, M, HERE, process);
+const RG = M.exports;
+/* a plain JSON copy of a raid state: functions and the grid cache key dropped, keys sorted (stable bytes) */
+function plain(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "function") return undefined;
+  if (Array.isArray(v)) return v.map(x => { const y = plain(x); return y === undefined ? null : y });
+  if (typeof v === "object") { const r = {}; for (const k of Object.keys(v).sort()) { if (k === "gk") continue; const y = plain(v[k]); if (y !== undefined) r[k] = y } return r }
+  if (typeof v === "number" && !Number.isFinite(v)) return null;
+  return v;
+}
+const GOLD = path.join(HERE, "data", "golden", "raids");
+const out = [];
+for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
+  const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8"));
+  const c = RG.loadPage(); RG.startRun(c, g.scenario || g.spec);
+  const AM = c.AM; const orig = AM.newState; let calls = [];
+  AM.newState = function (seed, opt) { const s = orig.call(this, seed, opt); calls.push({ seed, opt: JSON.parse(JSON.stringify(opt || {})), raw: plain(s) }); return s };
+  const di = g.moves.indexOf("deploy"); if (di < 0) throw new Error(f + ": no deploy");
+  for (let i = 0; i < di; i++) c.CMA.move(g.moves[i]);
+  calls = []; const r = c.CMA.move("deploy"); if (r && r.ok === false) throw new Error(f + ": deploy refused");
+  AM.newState = orig;
+  const C = c.CMA.C; if (!C.rs || !calls.length) throw new Error(f + ": no raid state after deploy");
+  const last = calls[calls.length - 1];
+  const d = RG.digestOf(c); if (RG.canon(d) !== RG.canon(g.steps[di].digest)) throw new Error(f + ": deploy digest differs from the golden");
+  const start = plain(C.rs);
+  /* a raid without a library layout runs on the generator's layout (AM.genLayout of its gspec, ENGINE_ORDER E8): carried as gspec.generated so the
+     Godot grid builds without the generator (its own test replays layouts.json generator samples) */
+  if (!start.gspec.layout) { const L = AM.__export.genLayout(C.rs.gspec); start.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: [], spur: [] }) }
+  const sr = C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rctx.route.sr.kind, target: C.rctx.route.sr.target, why: C.rctx.route.sr.why, n: C.rctx.route.sr.n, core: C.rctx.route.sr.core, lanes: C.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null;
+  out.push({ file: f, new_state: { seed: last.seed, opt: plain(last.opt), raw: last.raw }, start, site_raid: sr, moves: g.moves.slice(di + 1), deploy_step: di });
+}
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, "raids.json"), JSON.stringify({ about: "raid fixtures of slice S6, written by tools/proto_web/export/raid_fixture.js from the golden raids; do not edit", raids: out }) + "\n");
+console.log("wrote", out.length, "raids to", path.join(OUT, "raids.json"));

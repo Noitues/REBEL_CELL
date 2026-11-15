@@ -16,6 +16,9 @@ const WORK := "user://b_import_test"
 ## Slice S5 street scripts (the old game has street_*.gd views too, so they are listed by name).
 const S5_SCRIPTS: Array[String] = ["street_generator.gd", "street_session.gd", "street_state.gd", "street_node_state.gd", "street_offer_state.gd",
 	"reward_rules.gd", "price_rules.gd"]
+## Slice S6: the raid core (the v0.9 raid_resolver / raid_outcome / raid_countdown are not port scripts).
+const S6_SCRIPTS: Array[String] = ["raid_layout.gd", "raid_layout_validator.gd", "raid_grid.gd", "raid_city_cut.gd", "raid_content.gd",
+	"raid_acts.gd", "raid_round_resolver.gd", "raid_rolls.gd", "raid_placement.gd", "raid_digest.gd"]
 const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"]}  # the page cfg field `sig` (signature plan on), not the step
 
 var _lib: RefCounted = null
@@ -399,7 +402,7 @@ func _card(j: Dictionary, id: String) -> Dictionary:
 func _port_scripts(root: String) -> Array[String]:
 	var out: Array[String] = []
 	for f in DirAccess.get_files_at(root):
-		if (f.begins_with("b_") or f.begins_with("takeover_") or f in S5_SCRIPTS) and f.get_extension() == "gd":
+		if (f.begins_with("b_") or f.begins_with("takeover_") or f in S5_SCRIPTS or f in S6_SCRIPTS) and f.get_extension() == "gd":
 			out.append(root.path_join(f))
 	for d in DirAccess.get_directories_at(root):
 		out.append_array(_port_scripts(root.path_join(d)))
