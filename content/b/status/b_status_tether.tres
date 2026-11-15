@@ -28,6 +28,8 @@ ops = {
 }
 levers = PackedStringArray("stTetherLink")
 duration_rule = "decay"
+init_lever = ""
+init_text = false
 runner_debuff = false
 id = &"b_status_tether"
 proto_id = "TETHER"

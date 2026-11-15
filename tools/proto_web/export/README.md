@@ -46,6 +46,8 @@ Counts of the last export are in `data/export_info.json` (`counts`); the page bu
 node tools/proto_web/export/hook_proof.js <plain page.html> [filter]   # every golden file through the plain page (git show game-v2:tools/proto_web/campaign_auto.html) and the hooked page: 0 differences = the hooks change no behavior
 ```
 
+EG1: `wheels.json` also holds `spins` (the corp pointer spin table) and `spin_back`; every wheel-status row of `statuses.json` has `init` (its start value: a lever, 0 or empty text); the 12 non-unique POWER cards carry `ops_power` (the standing rows, from `ops/powers.ops.json`).
+
 Conventions: pretty JSON, keys sorted, rows sorted by id, US English. `"$fn:<path>"` = the behavior is a function in the page; its source
 is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netrun and raid lever sets share some names.
 

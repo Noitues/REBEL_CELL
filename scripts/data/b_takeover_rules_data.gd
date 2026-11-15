@@ -44,6 +44,11 @@ extends BContentData
 @export var ref_cores: Dictionary = {}
 ## Boss plan variants a-f and sig: id -> {name, every (amt), if (cond, optional), append_step (optional), ops}.
 @export var boss_variants: Dictionary = {}
+## wheels.json `spins`: the corp pointer spin choices (a pick per turn on the fight spin stream).
+@export var corp_spins: PackedInt32Array = PackedInt32Array()
+## wheels.json `spin_back`: the second spin of a turn runs the other way by min + a draw in 0 .. max - min.
+@export var spin_back_min: int = 0
+@export var spin_back_max: int = 0
 ## Operations of the wheel rows' own rules ({retake: [ops]}): protocols.json wheel_rows.
 @export var wheel_row_ops: Dictionary = {}
 
@@ -58,6 +63,8 @@ func validate() -> PackedStringArray:
 		errors.append("Takeover rules: strength meta incomplete.")
 	if boss_phases.size() != 3:
 		errors.append("Takeover rules: expected 3 boss phases, found %d." % boss_phases.size())
+	if corp_spins.is_empty() or spin_back_min < 1 or spin_back_max < spin_back_min:
+		errors.append("Takeover rules: corp spin table incomplete.")
 	if ref_cells.size() != 5 or ref_bands.size() != 3:
 		errors.append("Takeover rules: reference deck cells or bands incomplete.")
 	var vocab: BOpVocabularyData = BOpData.shipped_vocabulary()

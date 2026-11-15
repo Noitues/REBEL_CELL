@@ -55,6 +55,23 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "TWIN"
 }]]
+ops_power = [{
+"if": {
+"c": "card_is",
+"id": "BREACH"
+},
+"on": "play.after",
+"once": "turn",
+"op": "trigger",
+"prio": 9,
+"then": [{
+"free": true,
+"op": "replay_card",
+"times": {
+"lv": "powerTwin"
+}
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

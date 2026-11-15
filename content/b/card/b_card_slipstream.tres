@@ -55,6 +55,21 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "SLIPSTREAM"
 }]]
+ops_power = [{
+"if": {
+"c": "phase_is",
+"id": "play"
+},
+"on": "take",
+"once": "turn",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "powerSlipDraw"
+},
+"op": "draw"
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

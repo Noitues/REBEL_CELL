@@ -4,10 +4,6 @@ extends RefCounted
 ## (page TK helpers: draw, cntKey, ptrs, the plan step of a turn). Pure static functions of the state.
 ## Card play (A2) is TakeoverSession; END TURN (A3) is S4.
 
-## Engine rule -> the POWER that switches it on. Export gap (S3 NEEDS): the behavior rows of the 12
-## non-unique POWER cards are not in the export (the `power` op says "the powers table", which does not
-## exist yet); until it does, the engine names the power per rule here, in one closed table.
-const POWER_RULE: Dictionary = {"hand_size_set": "U_TWICE", "hand_add": "OVERFLOW", "echo_mul": "U_ECHO"}
 ## Plan step ids the wall / seal rule and the crush / wave rule put into a wheel's plan (page wsApply / rareApply).
 const STEP_CHARGE := "ch"
 const STEP_SHIELD := "sh"
@@ -83,10 +79,36 @@ static func draw1(s: TakeoverState, C: TakeoverContent) -> bool:
 	return true
 
 
+## The `rule_mod` rows named `rule` of the POWERs in play (the standing rows of the content: BCardData.ops_power for the
+## 12 non-unique POWER cards, BUniqueData.ops["power"] for the uniques), powers in id order. A NULL FIELD switches them off.
+static func power_rules(s: TakeoverState, rule: String, C: TakeoverContent) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids: Array = s.powers.keys()
+	ids.sort()
+	for k in ids:
+		if not pwr(s, String(k)):
+			continue
+		var rows: Array = []
+		if C.uniques.has(k):
+			rows = (C.uniques[k] as BUniqueData).ops.get("power", [])
+		elif C.cards.has(k):
+			rows = (C.cards[k] as BCardData).ops_power
+		for row in rows:
+			if String(row["op"]) == "rule_mod" and String(row["rule"]) == rule:
+				out.append(row)
+	return out
+
+
 ## Page `draw(s, pen)`: draws until the hand holds the hand size minus `pen` (at least 1).
 static func draw(s: TakeoverState, pen: int, C: TakeoverContent) -> void:
 	s.drawing = true
-	var size: int = C.lv("uHand") if pwr(s, POWER_RULE["hand_size_set"]) else s.cfg.hand + (C.lv("drawOverflow") * echo(s, C) if pwr(s, POWER_RULE["hand_add"]) else 0)
+	var size: int = s.cfg.hand
+	var set_rows: Array[Dictionary] = power_rules(s, "hand_size_set", C)
+	if not set_rows.is_empty():
+		size = TakeoverAmt.static_int(set_rows[0]["n"], C)
+	else:
+		for row in power_rules(s, "hand_add", C):
+			size += TakeoverAmt.static_int(row["n"], C) * echo(s, C)
 	var to: int = maxi(1, size - pen)
 	while s.deck.hand.size() < to:
 		if not draw1(s, C):
@@ -96,7 +118,8 @@ static func draw(s: TakeoverState, pen: int, C: TakeoverContent) -> void:
 
 ## Page `echo(s)`: the U_ECHO multiplier.
 static func echo(s: TakeoverState, C: TakeoverContent) -> int:
-	return C.lv("uEchoMul") if pwr(s, POWER_RULE["echo_mul"]) else 1
+	var rows: Array[Dictionary] = power_rules(s, "power_mul", C)
+	return TakeoverAmt.static_int(rows[0]["n"], C) if not rows.is_empty() else 1
 
 
 ## The plan step name of turn `t` (page `seqStepAt(s, t).nm`), "" when the wheel has no plan that turn.

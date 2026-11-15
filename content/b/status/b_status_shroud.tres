@@ -28,6 +28,8 @@ ops = {
 }
 levers = PackedStringArray()
 duration_rule = "used"
+init_lever = ""
+init_text = false
 runner_debuff = false
 id = &"b_status_shroud"
 proto_id = "SHROUD"

@@ -59,6 +59,20 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "CATALYST"
 }]]
+ops_power = [{
+"if": {
+"c": "card_is_not",
+"id": "CATALYST"
+},
+"on": "power_played",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "b18Catalyst"
+},
+"op": "draw"
+}]
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

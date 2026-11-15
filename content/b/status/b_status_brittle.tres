@@ -25,6 +25,8 @@ ops = {
 }
 levers = PackedStringArray()
 duration_rule = "decay"
+init_lever = ""
+init_text = false
 runner_debuff = false
 id = &"b_status_brittle"
 proto_id = "BRITTLE"

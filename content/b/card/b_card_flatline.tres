@@ -73,6 +73,7 @@ ops_ok = [[{
 "c": "flag_unset",
 "flag": "jam"
 }]]
+ops_power = []
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

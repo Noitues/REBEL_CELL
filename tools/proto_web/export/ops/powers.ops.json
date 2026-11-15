@@ -1,0 +1,41 @@
+{
+ "note": "The 12 non-unique POWER cards as standing effects (slice EG1; the unique powers are in uniques.ops.json). The card's own play ops (s.powers[id] = 1) are in cards.ops.json; power = the hook rows that act while the power is in play (written into the card row of cards.json as ops_power). Numbers are levers; the echo rule (U_ECHO power_mul: every POWER's numbers x n) is the engine's, not repeated per row. engine = the page places replaced (campaign_auto.html v37-2).",
+ "powers": {
+  "AEGIS": {"power": [
+    {"op": "trigger", "on": "guard_block", "prio": 1, "then": [{"op": "heal", "sel": "self", "n": {"lv": "aegisHp"}}]},
+    {"op": "trigger", "on": "guard_block", "prio": 2, "if": {"c": "src_is", "side": "corp"}, "then": [{"op": "hit", "sel": "attacker", "n": {"lv": "aegisDmg"}, "src": "cm"}]}],
+   "engine": ["aegis() L750 (the guarded segment +aegisHp whoever hit it; a live corp attacker takes aegisDmg, hit0 src cm; not multiplied by echo)"]},
+  "CATALYST": {"power": [
+    {"op": "trigger", "on": "power_played", "if": {"c": "card_is_not", "id": "CATALYST"}, "then": [{"op": "draw", "n": {"lv": "b18Catalyst"}}]}],
+   "engine": ["afterPlay L1505 (kind POWER and not CATALYST itself: drawN b18Catalyst; not multiplied by echo)"]},
+  "CONVERGENCE": {"power": [
+    {"op": "damage_mod", "stage": "hitmods_card", "src": "card", "prio": 5, "add": {"lv": "powerConvDmg", "mul": {"count": "other_powers", "cap": {"lv": "powerConvMax"}}}}],
+   "engine": ["hitMods L756 (a card hit: + powerConvDmg x echo x min(powerConvMax, other POWERs in play), after EXPOSED)"]},
+  "FEEDBACK": {"power": [
+    {"op": "trigger", "on": "turn.energy", "prio": 2, "then": [{"op": "energy", "n": {"count": "other_powers", "cap": {"lv": "powerFeedbackMax"}}, "when": "now"}]}],
+   "engine": ["endTurn L1251 (en += echo x min(powerFeedbackMax, other POWERs in play), after FUSION, before the DRAIN cap)"]},
+  "FOOTHOLD": {"power": [
+    {"op": "trigger", "on": "take", "then": [{"op": "heal", "sel": "ours_weakest", "n": {"lv": "powerFoothold"}}]}],
+   "engine": ["flip L1057 (each segment you take: + powerFoothold x echo on your weakest segment, lowest index on a tie)"]},
+  "FUSION": {"power": [
+    {"op": "rule_mod", "rule": "energy_turn_add", "n": {"lv": "energyFusion"}}],
+   "engine": ["endTurn L1251 (en += energyFusion x echo at the start of every turn)"]},
+  "METRONOME": {"power": [],
+   "engine": ["TK.CARDS.METRONOME.fn L1276 (the card gives TEMPO 1 when played; the page reads powers.METRONOME nowhere else, so no standing row: TEMPO is a status with its own ops)"]},
+  "OVERFLOW": {"power": [
+    {"op": "rule_mod", "rule": "hand_add", "n": {"lv": "drawOverflow"}}],
+   "engine": ["draw L1043 (hand size + drawOverflow x echo at every END TURN draw; U_TWICE sets the size instead)"]},
+  "OVERWATCH": {"power": [
+    {"op": "trigger", "on": "end.pre", "prio": 1, "then": [{"op": "heal", "sel": "ours_weakest", "n": {"count": "powers_in_play", "mul": {"lv": "b18Watch"}}}]}],
+   "engine": ["preResolve L1483 (weakest of yours + b18Watch x POWERs in play, this one included; the page adds this and the OVERSEER implant row in ONE sum on ONE segment: a handler sums every prio 1 end.pre heal before applying it)"]},
+  "SLIPSTREAM": {"power": [
+    {"op": "trigger", "on": "take", "once": "turn", "if": {"c": "phase_is", "id": "play"}, "then": [{"op": "draw", "n": {"lv": "powerSlipDraw"}}]}],
+   "engine": ["flip L1058 (the first segment you take each turn, in the play phase: drawN powerSlipDraw x echo)"]},
+  "TEMPOENGINE": {"power": [
+    {"op": "trigger", "on": "end.pre", "prio": 2, "if": {"c": "played_turn_ge", "n": {"lv": "b18Tempo"}}, "then": [{"op": "energy", "n": 1, "when": "next"}]}],
+   "engine": ["preResolve L1484 (cards played this turn >= b18Tempo: bonusE + 1, after OVERWATCH)"]},
+  "TWIN": {"power": [
+    {"op": "trigger", "on": "play.after", "once": "turn", "prio": 9, "if": {"c": "card_is", "id": "BREACH"}, "then": [{"op": "replay_card", "times": {"lv": "powerTwin"}, "free": true}]}],
+   "engine": ["play L1164 (the first BREACH each turn: its fn runs powerTwin more times, each only while the target is a live corp segment; after afterPlay, ENRAGE and ROOTACCESS)"]}
+ }
+}

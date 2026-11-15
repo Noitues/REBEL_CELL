@@ -54,6 +54,7 @@ ops = {
 }]
 }
 ops_ok = []
+ops_power = []
 ops_tags = PackedStringArray("breach", "backdoor_ok")
 ops_tgt_hp_max = []
 why = ""

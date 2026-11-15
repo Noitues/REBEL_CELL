@@ -55,6 +55,13 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "OVERFLOW"
 }]]
+ops_power = [{
+"n": {
+"lv": "drawOverflow"
+},
+"op": "rule_mod",
+"rule": "hand_add"
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

@@ -131,6 +131,10 @@ function exportNetrun(){
   /* statuses */
   const st=Object.keys(TK.ST).sort().map(k=>{const s=TK.ST[k];const o={id:k,holder:s.h,side:s.side,duration_rule:s.dur,icon:s.ic,name:s.nm,text:tryTx(s.tx,1,null)||tryTx(s.tx,1)||tryTx(s.tx),text_fn:"$fn:TK.ST."+k+".tx",levers:[]};
     for(const f of Object.keys(s))if(typeof s[f]==="function")CODE["TK.ST."+k+"."+f]=s[f].toString();else if(!["h","side","dur","ic","nm"].includes(f))o[f]=ser(s[f],"TK.ST."+k+"."+f);
+    if(typeof s.init==="function"){const src=s.init.toString().replace(/\s+/g,"");let m;
+      if((m=/^\(\)=>LV\.(\w+)$/.exec(src))){if(TK.LVDEF[m[1]]===undefined)throw new Error("EXPORT FAILED: status "+k+" init reads unknown lever "+m[1]);o.init={lv:m[1]}}
+      else if(src==="()=>0")o.init=0;else if(src==='()=>""')o.init="";
+      else throw new Error("EXPORT FAILED: status "+k+" init is not a lever, 0 or empty text: "+src)}
     if(o.text==null)WARN.push("status text not callable: "+k);
     /* levers a status uses: LV.id reads inside its own functions, the lever ids st<Name>*, and levers whose description starts with the status name */
     const ls=new Set();for(const f of Object.keys(s))if(typeof s[f]==="function"){for(const m of s[f].toString().matchAll(/LV[.]([A-Za-z0-9_]+)/g))if(TK.LVDEF[m[1]]!==undefined)ls.add(m[1])}
@@ -150,7 +154,11 @@ function exportCorp(){
     for(const f of Object.keys(a)){if(typeof a[f]==="function"){CODE["TK.ARCHS."+k+"."+f]=a[f].toString();o[f]="$fn:TK.ARCHS."+k+"."+f;const t=tryTx(a[f]);if(t!=null)o[f+"_text"]=t}else o[f]=ser(a[f],"TK.ARCHS."+k+"."+f)}
     const hb=TK.BUILDS.filter(b=>b.counter===k).map(b=>b.weak);if(hb.length)o.how_to_beat=TK.BUILDS.filter(b=>b.counter===k).map(b=>({build:b.id,answers:b.answers,weak:b.weak}));
     return o});
-  write("wheels.json",{note:"layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",wheels},wheels.length);
+  /* the corp pointer spin table (page const SPINS) and the range of the second (back) spin, read from spinAt's own source: fails loudly if the page changes the form */
+  const spinSrc=(srcOf("spinAt")||"").replace(/\s+/g,"");const spinM=/\[a,-Math\.sign\(a\)\*\(1\+Math\.floor\(rnd\(r\)\*3\)\)\]/.exec(spinSrc);
+  if(!spinM)throw new Error("EXPORT FAILED: spinAt no longer has the form [a,-sign(a)*(1+floor(rnd*3))]: update the spin_back export");
+  const spinsM=/^constSPINS=(\[[-0-9,]+\]);?$/.exec((srcOf("SPINS")||"").replace(/\s+/g,""));const spins=spinsM?JSON.parse(spinsM[1]):null;if(!Array.isArray(spins)||!spins.length||!spins.every(Number.isInteger))throw new Error("EXPORT FAILED: SPINS is not an integer list");
+  write("wheels.json",{spins,spin_back:{min:1,max:3,rule:"second spin of a turn = -sign(first) * (min + floor(rnd * (max - min + 1))), one more draw on the same spin stream (spinAt)"},note:"layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",wheels},wheels.length);
   const steps=Object.keys(TK.SQ).sort().map(k=>{const s=TK.SQ[k];return{id:k,...ser(s,"TK.SQ."+k)}});
   const bossPhases=ser(TK.BOSSSEQ,"TK.BOSSSEQ");
   write("plans.json",{note:"SEQS: wheel id -> ordered list of plan step ids; the plan cycles (seqCycle / seqStepAt). WALL / SEAL / CRUSH / WAVE steps read the strength row (TIER wall, seal, crush, waveB/S/L) and the wheel's WSMAP rule. BOSSSEQ: boss phases (phase 1, phase 2 ...). Step behavior is hand-written in seqRun (code_only.json).",

@@ -5,12 +5,6 @@ extends RefCounted
 ## fight itself (page `newFight` + `startImps`), bit for bit with the prototype's streams.
 ## Never reads the player's build beyond the runner's own deck, implants and class (ruling 2026-11-12).
 
-## Page `SPINS` (the corp pointer spin choices). Export gap: not in the export data yet (S3 hand-back NEEDS).
-const SPINS: Array[int] = [1, 2, 3, -1, -2]
-## Corp wheel statuses: the lever that gives the start value (page `ST[k].init()`); a status not listed
-## starts at 0, ADAPT starts at "" (no source yet). Export gap like SPINS.
-const WHEEL_STATUS_INIT_LEVER: Dictionary = {"HARDEN": "stHarden", "REBOOTW": "stRebootTurns", "ANTIVIRUS": "stAntivirus"}
-const WHEEL_STATUS_INIT_TEXT: Array[String] = ["ADAPT"]
 ## Implant start_mod fields -> how they change the config (an engine table: the vocabulary's field names).
 ## The wheel status a "harden" unique cost adds (the cost kind names it; the unique row has no status field).
 const HARDEN_STATUS := "HARDEN"
@@ -195,11 +189,12 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 					g.hp = cfg.flip_hp
 	s.iseed = seed
 	s.esc_order = esc_order_of(seed, types)
-	intent_to(s, 8)
+	intent_to(s, 8, C)
 	for k in cfg.wst:
-		if WHEEL_STATUS_INIT_LEVER.has(k):
-			s.cs[k] = C.lv(WHEEL_STATUS_INIT_LEVER[k])
-		elif WHEEL_STATUS_INIT_TEXT.has(k):
+		var st: BStatusData = C.statuses[k]
+		if st.init_lever != "":
+			s.cs[k] = C.lv(st.init_lever)
+		elif st.init_text:
 			s.cs[k] = ""
 		else:
 			s.cs[k] = 0
@@ -226,12 +221,13 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 
 
 ## Page `intentTo(s, n)`: the spins of turns up to n (pure function of the seed and the turn index).
-static func intent_to(s: TakeoverState, n: int) -> void:
+static func intent_to(s: TakeoverState, n: int, C: TakeoverContent) -> void:
+	var R: BTakeoverRulesData = C.rules
 	while s.intent.size() < n:
 		var r := ProtoRng.from_state(ProtoRng.fight_spin_seed(s.iseed, s.intent.size()))
-		var a: int = int(r.pick(SPINS))
+		var a: int = int(r.pick(Array(R.corp_spins)))
 		s.intent.append(a)
-		s.intent2.append(-signi(a) * (1 + r.next_below(3)))
+		s.intent2.append(-signi(a) * (R.spin_back_min + r.next_below(R.spin_back_max - R.spin_back_min + 1)))
 
 
 ## Page `escOrderOf(seed, types)`: the corp types (CORE excluded) sorted by name, one shuffle on the
@@ -288,7 +284,9 @@ static func _start_imps(s: TakeoverState, C: TakeoverContent) -> void:
 				s.en += TakeoverAmt.static_int(op["n"], C)
 			elif String(op["op"]) == "trigger" and String(op["on"]) == "fight.start":
 				TakeoverEffects.run(s, op["then"], TakeoverOpContext.make(s, C))
-	assert(s.cfg.imp_up.is_empty(), "upgraded implants (IUPB) are not ported yet (S3 hand-off)")
+	# Upgraded implants: the data is in BBuildData.implant_up_ops (one rider per build); no golden uses them yet, the
+	# handlers for their rows (charge, virus, start_mod opening_draw) come with the slice that needs them.
+	assert(s.cfg.imp_up.is_empty(), "upgraded implants (IUPB): their rows have no handlers yet")
 
 
 ## Page `applyUq(c, deck)`: the costs of the uniques in the runner's deck, in deck order.

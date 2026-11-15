@@ -1,4 +1,16 @@
 {
+ "spins": [
+  1,
+  2,
+  3,
+  -1,
+  -2
+ ],
+ "spin_back": {
+  "min": 1,
+  "max": 3,
+  "rule": "second spin of a turn = -sign(first) * (min + floor(rnd * (max - min + 1))), one more draw on the same spin stream (spinAt)"
+ },
  "note": "layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",
  "wheels": [
   {

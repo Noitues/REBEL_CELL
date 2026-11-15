@@ -166,6 +166,12 @@ func test_the_importer_fails_loudly() -> void:
 		["a unit whose hp differs from its lever", "units", func(j: Dictionary) -> void: j["units"][0]["hp_value"] = 99, "hp_value differs"],
 		["a reference crew on an unknown layout", "ref_crews", func(j: Dictionary) -> void: j["crews"][0]["spec"]["layout"] = "nowhere", "not a known id"],
 		["a raid build countered by an unknown doctrine", "rbuilds", func(j: Dictionary) -> void: j["rbuilds"][0]["counter"] = "NOSUCH", "not a known id"],
+		["a POWER card without its standing rows", "cards", func(j: Dictionary) -> void: _card(j, "AEGIS").erase("ops_power"), "ops_power missing"],
+		["an unknown op in a power row", "cards", func(j: Dictionary) -> void: _card(j, "AEGIS")["ops_power"][0]["op"] = "teleport", "unknown op"],
+		["a non-power card with power rows", "cards", func(j: Dictionary) -> void: _card(j, "ABLATIVE")["ops_power"] = [], "ops_power present"],
+		["a status start value that is no lever, 0 or text", "statuses", func(j: Dictionary) -> void: _status(j, "HARDEN")["init"] = 5, "start value"],
+		["a status start value naming an unknown lever", "statuses", func(j: Dictionary) -> void: _status(j, "HARDEN")["init"] = {"lv": "noSuchLever"}, "start-value lever"],
+		["a wheel status without a start value", "statuses", func(j: Dictionary) -> void: _status(j, "HARDEN").erase("init"), "no start value"],
 		["a wave letter that is no unit", "raid_levels", func(j: Dictionary) -> void: j["fights"]["easy"]["waves"][0] = "TTQ", "not a unit id"],
 	]
 	var n: int = 0
@@ -346,6 +352,15 @@ func _tuned_copy(name: String, edits: Array) -> String:
 		out.store_string(text)
 		out.close()
 	return dir
+
+
+## The export row of status `id` in a parsed statuses.json.
+func _status(j: Dictionary, id: String) -> Dictionary:
+	for s in j["statuses"]:
+		if s["id"] == id:
+			return s
+	push_error("no status %s" % id)
+	return {}
 
 
 ## The export row of card `id` in a parsed cards.json.

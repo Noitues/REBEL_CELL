@@ -67,6 +67,7 @@ ops_ok = [[{
 }], [{
 "c": "runner_debuffed_or_our_virus"
 }]]
+ops_power = []
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "nothing to clear: no debuff on you and no virus on your segments"

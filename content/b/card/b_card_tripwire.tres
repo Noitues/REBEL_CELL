@@ -79,6 +79,7 @@ ops_ok = [[{
 "c": "exists",
 "sel": "corp_exposed_no_charge"
 }]]
+ops_power = []
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "no EXPOSED corp segment without a charge"

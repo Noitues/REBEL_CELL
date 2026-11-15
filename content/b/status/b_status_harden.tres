@@ -27,6 +27,8 @@ ops = {
 }
 levers = PackedStringArray("stHarden")
 duration_rule = ""
+init_lever = "stHarden"
+init_text = false
 runner_debuff = false
 id = &"b_status_harden"
 proto_id = "HARDEN"

@@ -58,6 +58,7 @@ ops_ok = [[{
 "c": "flag_unset",
 "flag": "stall"
 }]]
+ops_power = []
 ops_tags = PackedStringArray("disabler")
 ops_tgt_hp_max = []
 why = ""

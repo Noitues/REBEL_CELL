@@ -113,7 +113,7 @@ const FILE_KEYS: Dictionary = {
 	"junk": ["note", "junk", "uqJunk"],
 	"statuses": ["note", "debuffs", "statuses"],
 	"builds": ["builds", "v18b_map", "v18b_neutral", "v18b_imps", "counterK", "newK"],
-	"wheels": ["note", "wheels"],
+	"wheels": ["note", "spins", "spin_back", "wheels"],
 	"plans": ["note", "steps", "plans", "boss_phases", "boss_notes", "crush_types", "wave_levers", "boss_variants"],
 	"strength_table": ["note", "columns", "rows", "selection_levers", "default_row_by_site_tier"],
 	"protocols": ["note", "types", "kw", "pointer_levers", "wheel_rows"],
@@ -625,6 +625,16 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 		"status":
 			row["runner_debuff"] = (export["statuses"]["debuffs"] as Array).has(row["id"])
 			row.erase("text_fn")
+			var init: Variant = row.get("init")
+			row.erase("init")
+			if init is Dictionary and (init as Dictionary).keys() == ["lv"]:
+				row["init_lever"] = String(init["lv"])
+			elif init is String and init == "":
+				row["init_text"] = true
+			elif init != null and not ((init is int or init is float) and init == 0):
+				_err("%s: start value %s is not {lv}, 0 or empty text" % [where, str(init)])
+			if init == null and row.get("holder") == "wheel":
+				_err("%s: a wheel status has no start value (init)" % where)
 		"build":
 			var iupb: Dictionary = export["implants"]["iupb"]
 			var up: Variant = iupb.get(row["id"])
@@ -861,6 +871,9 @@ func _build_singletons() -> void:
 		"ref_neutral_implants": rd["neutral_imps"],
 		"ref_cores": rd["cores"],
 		"boss_variants": pl["boss_variants"],
+		"corp_spins": export["wheels"]["spins"],
+		"spin_back_min": export["wheels"]["spin_back"]["min"],
+		"spin_back_max": export["wheels"]["spin_back"]["max"],
 		"wheel_row_ops": export["protocols"]["wheel_rows"],
 	})
 	var vocab_fields: Dictionary = {}
@@ -992,6 +1005,15 @@ func _cross_checks() -> void:
 	for lid in export["statuses"]["statuses"].map(func(s: Dictionary) -> Array: return s["levers"]).reduce(func(a: Array, b: Array) -> Array: return a + b, []):
 		if not _lever_values.has(lid):
 			_err("status lever '%s' is not in levers.json" % lid)
+	for st in export["statuses"]["statuses"]:
+		var init: Variant = st.get("init")
+		if init is Dictionary and not _lever_values.has((init as Dictionary).get("lv")):
+			_err("status '%s': start-value lever '%s' is not in levers.json" % [st["id"], str((init as Dictionary).get("lv"))])
+	for c in export["cards"]["cards"]:
+		# every non-unique POWER card carries its standing-effect rows (maybe empty); no other card does
+		var is_power: bool = c["kind"] == "POWER" and not bool(c.get("unique", false))
+		if is_power != c.has("ops_power"):
+			_err("card '%s': ops_power %s (a non-unique POWER card has it, no other card)" % [c["id"], "missing" if is_power else "present"])
 	var ht: Dictionary = cp["heat_thresholds"]
 	for i in ht["levers"].size():
 		if not _lever_values.has(ht["levers"][i]) or _lever_values[ht["levers"][i]][0]["value"] != ht["values"][i]:
@@ -1143,6 +1165,9 @@ func _check_ops() -> void:
 			for e in BOpData.validate_slots(ops, OPS_SLOTS[kind], vocab, ctx, where):
 				_err(e)
 			if kind == "card":
+				for e in BOpData.validate_slots({"power": props["ops_power"]}, ["power"], vocab, ctx, where + ".ops_power"):
+					_err(e)
+				_count_ops({"power": props["ops_power"]}, used)
 				for conds in props["ops_ok"]:
 					for e in BOpData.validate_cond(conds, vocab, ctx, where + ".ops_ok"):
 						_err(e)

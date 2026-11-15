@@ -30,6 +30,8 @@ ops = {
 }
 levers = PackedStringArray("stRebootTurns")
 duration_rule = ""
+init_lever = "stRebootTurns"
+init_text = false
 runner_debuff = false
 id = &"b_status_rebootw"
 proto_id = "REBOOTW"

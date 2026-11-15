@@ -55,6 +55,13 @@ ops_ok = [[{
 "c": "power_absent",
 "id": "FUSION"
 }]]
+ops_power = [{
+"n": {
+"lv": "energyFusion"
+},
+"op": "rule_mod",
+"rule": "energy_turn_add"
+}]
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

@@ -88,6 +88,7 @@ ops_ok = [[{
 "sel": "corp_weakest",
 "unmarked": true
 }]]
+ops_power = []
 ops_tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""

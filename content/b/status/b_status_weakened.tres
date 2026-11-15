@@ -23,6 +23,8 @@ ops = {
 }
 levers = PackedStringArray("stWeakDmg")
 duration_rule = "decay"
+init_lever = ""
+init_text = false
 runner_debuff = false
 id = &"b_status_weakened"
 proto_id = "WEAKENED"

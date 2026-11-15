@@ -50,6 +50,8 @@ ops = {
 }
 levers = PackedStringArray("stRebootTurns")
 duration_rule = "count"
+init_lever = ""
+init_text = false
 runner_debuff = false
 id = &"b_status_reboot"
 proto_id = "REBOOT"

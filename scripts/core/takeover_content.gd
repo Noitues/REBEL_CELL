@@ -24,6 +24,8 @@ var uniques: Dictionary = {}
 var implants: Dictionary = {}
 var junk: Dictionary = {}
 var talents: Dictionary = {}
+## The 12 builds by proto id (the upgraded-implant riders are BBuildData.implant_up_ops).
+var builds: Dictionary = {}
 var rules: BTakeoverRulesData = null
 var fight_config: BFightConfigData = null
 ## Lever id (page name) -> value.
@@ -53,6 +55,7 @@ func load_all() -> void:
 	implants = _load_kind("implant")
 	junk = _load_kind("junk")
 	talents = _load_kind("talent")
+	builds = _load_kind("build")
 	var r: Dictionary = _load_kind("takeover_rules")
 	rules = r.values()[0] if not r.is_empty() else null
 	for path in CONFIG_PATHS:

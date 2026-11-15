@@ -34,6 +34,21 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the three Takeover export gaps closed as data (EG1)
+- **Spins and wheel-status starts**: `wheels.json` carries `spins` (page `SPINS`, read from the page source by `srcOf`) and
+  `spin_back` (min 1, max 3: the second spin of `spinAt`; the export fails if the page's form changes); `statuses.json`
+  rows carry `init` (`{lv}` / 0 / "" parsed from `ST[k].init`, anything else fails the export). Imported as
+  `BTakeoverRulesData.corp_spins / spin_back_min / spin_back_max` and `BStatusData.init_lever / init_text`. The const
+  tables of `takeover_setup.gd` are gone.
+- **The 12 non-unique POWER cards**: new `ops/powers.ops.json`, merged into the card rows as `ops_power` (standing hook
+  rows, same shape as the uniques' `power` rows; METRONOME has none, TEMPO is its status). `TakeoverRules.POWER_RULE` is
+  gone: `power_rules(s, rule, C)` reads the active powers' `rule_mod` rows. Vocabulary additions, no op fit: conditions
+  `card_is`, `card_is_not` (CATALYST excludes itself; TWIN names BREACH), `played_turn_ge` (TEMPO ENGINE tests ">= n
+  cards", `nth_in_turn` is "=="); `replay_card` gets `times` (TWIN BREACH repeats the card n times while its target
+  lives). For S4: OVERWATCH and the OVERSEER implant are one sum on one segment in the page (two prio 1 `end.pre` heals).
+- **IUPB**: already exported (`implants.json` `iupb` with ops, imported as `BBuildData.implant_up_ops`); the S3 note "not
+  exported" was wrong. Only the handlers wait (setup still asserts `imp_up` empty); `TakeoverContent.builds` added.
+
 ### 2026-11-15 — Campaign B port: Takeover fight start ported bit for bit; one importer default fixed; three export gaps (slice S3, part 1)
 - **Parity**: `TakeoverSetup.fight_config` + `new_fight` reproduce the page's `fightCfg` / `applyUq` / `newFight` /
   `startImps` on all 63 golden fights: the whole cfg object and the state after setup (layout shuffle, integrity,

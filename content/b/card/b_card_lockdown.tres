@@ -67,6 +67,7 @@ ops_ok = [[{
 },
 "sel": "corp_adj_ours"
 }]]
+ops_power = []
 ops_tags = PackedStringArray("disabler")
 ops_tgt_hp_max = []
 why = ""

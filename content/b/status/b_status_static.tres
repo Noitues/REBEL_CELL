@@ -28,6 +28,8 @@ ops = {
 }
 levers = PackedStringArray("stStaticPct")
 duration_rule = "decay"
+init_lever = ""
+init_text = false
 runner_debuff = true
 id = &"b_status_static"
 proto_id = "STATIC"

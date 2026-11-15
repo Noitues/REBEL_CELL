@@ -51,6 +51,7 @@ ops = {
 }]
 }
 ops_ok = []
+ops_power = []
 ops_tags = PackedStringArray("splice", "backdoor_ok")
 ops_tgt_hp_max = [3, 4, 4]
 why = ""
