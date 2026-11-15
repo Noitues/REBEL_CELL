@@ -16,7 +16,9 @@
    "name": "ADAPT",
    "text": "The wheel resists the damage source that dealt the most last turn (card, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage.",
    "text_fn": "$fn:TK.ST.ADAPT.tx",
-   "levers": []
+   "levers": [
+    "stAdaptCut"
+   ]
   },
   {
    "id": "ANTIVIRUS",
@@ -26,7 +28,9 @@
    "name": "ANTIVIRUS",
    "text": "A virus tick on this wheel deals at most 1.",
    "text_fn": "$fn:TK.ST.ANTIVIRUS.tx",
-   "levers": []
+   "levers": [
+    "stAntivirus"
+   ]
   },
   {
    "id": "BRITTLE",
@@ -48,7 +52,9 @@
    "name": "CORRODE",
    "text": "Loses 1 integrity per stack at every END TURN (ignores shields) until it is taken.",
    "text_fn": "$fn:TK.ST.CORRODE.tx",
-   "levers": []
+   "levers": [
+    "stCorrode"
+   ]
   },
   {
    "id": "ENRAGE",
@@ -58,7 +64,9 @@
    "name": "ENRAGE",
    "text": "The corp gains +1 protocol damage each time you play a POWER (permanent for the fight). Shown: the bonus so far.",
    "text_fn": "$fn:TK.ST.ENRAGE.tx",
-   "levers": []
+   "levers": [
+    "stEnrage"
+   ]
   },
   {
    "id": "EXPOSED",
@@ -69,7 +77,9 @@
    "name": "EXPOSED",
    "text": "Takes +50% damage from your cards and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.",
    "text_fn": "$fn:TK.ST.EXPOSED.tx",
-   "levers": []
+   "levers": [
+    "stExposedPct"
+   ]
   },
   {
    "id": "FOCUS",
@@ -91,7 +101,9 @@
    "name": "FRAGILE",
    "text": "Segments you take enter with 1 less integrity (at least 1). Stacks = turns left.",
    "text_fn": "$fn:TK.ST.FRAGILE.tx",
-   "levers": []
+   "levers": [
+    "stFragile"
+   ]
   },
   {
    "id": "HARDEN",
@@ -101,7 +113,9 @@
    "name": "HARDEN",
    "text": "Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN.",
    "text_fn": "$fn:TK.ST.HARDEN.tx",
-   "levers": []
+   "levers": [
+    "stHarden"
+   ]
   },
   {
    "id": "JAMMED",
@@ -123,7 +137,9 @@
    "name": "PLATING",
    "text": "Each of your segments gains +1 integrity per stack at END TURN. Loses 1 stack each time the corp retakes one of yours.",
    "text_fn": "$fn:TK.ST.PLATING.tx",
-   "levers": []
+   "levers": [
+    "stPlating"
+   ]
   },
   {
    "id": "PWALL",
@@ -144,7 +160,9 @@
    "name": "REBOOT",
    "text": "A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1).",
    "text_fn": "$fn:TK.ST.REBOOT.tx",
-   "levers": []
+   "levers": [
+    "stRebootTurns"
+   ]
   },
   {
    "id": "REBOOTW",
@@ -154,7 +172,9 @@
    "name": "REBOOT",
    "text": "A key segment you take comes back to the corp 3 END TURNs later unless both its neighbors are yours.",
    "text_fn": "$fn:TK.ST.REBOOTW.tx",
-   "levers": []
+   "levers": [
+    "stRebootTurns"
+   ]
   },
   {
    "id": "SEALED",
@@ -187,7 +207,9 @@
    "name": "STATIC",
    "text": "Your card damage is 25% lower (rounded up, never below 1). Stacks = turns left.",
    "text_fn": "$fn:TK.ST.STATIC.tx",
-   "levers": []
+   "levers": [
+    "stStaticPct"
+   ]
   },
   {
    "id": "STUN",
@@ -198,7 +220,9 @@
    "name": "STUN",
    "text": "Its next protocol does not run. It cannot be stunned again for 1 END TURN after that.",
    "text_fn": "$fn:TK.ST.STUN.tx",
-   "levers": []
+   "levers": [
+    "stStunCd"
+   ]
   },
   {
    "id": "TEMPO",
@@ -220,7 +244,9 @@
    "name": "TETHER",
    "text": "When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left.",
    "text_fn": "$fn:TK.ST.TETHER.tx",
-   "levers": []
+   "levers": [
+    "stTetherLink"
+   ]
   },
   {
    "id": "THORNS",
@@ -231,7 +257,9 @@
    "name": "THORNS",
    "text": "A corp protocol that damages one of your segments takes 1 per stack back (the segment that ran it).",
    "text_fn": "$fn:TK.ST.THORNS.tx",
-   "levers": []
+   "levers": [
+    "stThorns"
+   ]
   },
   {
    "id": "THROTTLED",
@@ -274,7 +302,9 @@
    "name": "WEAKENED",
    "text": "Its protocol deals 1 less damage. Stacks = turns left; loses 1 each END TURN.",
    "text_fn": "$fn:TK.ST.WEAKENED.tx",
-   "levers": []
+   "levers": [
+    "stWeakDmg"
+   ]
   }
  ]
 }

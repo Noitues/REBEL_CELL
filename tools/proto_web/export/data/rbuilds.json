@@ -551,5 +551,172 @@
    ]
   }
  ],
- "rb19": null
+ "rb19": {
+  "BANK": {
+   "mod": [
+    "ANTIAIR",
+    "BELT"
+   ],
+   "tal": [
+    "HAGGLE",
+    "TRAINER"
+   ],
+   "tr": [
+    "INVESTOR"
+   ],
+   "wpn": [
+    "BOUNTYG",
+    "LANEG"
+   ]
+  },
+  "BRAWLER": {
+   "dev": [
+    "LURE"
+   ],
+   "mod": [
+    "CHOKE",
+    "ANTIARM",
+    "SLOW"
+   ],
+   "tal": [
+    "CQB"
+   ],
+   "tr": [
+    "CROSSFIRE",
+    "OPPORTUNIST"
+   ]
+  },
+  "ENGINEER": {
+   "dev": [
+    "GATE",
+    "LURE",
+    "DRONE",
+    "MAST"
+   ],
+   "mod": [
+    "CHOKE"
+   ],
+   "tal": [
+    "OVERSEER"
+   ],
+   "tr": [
+    "STOIC"
+   ]
+  },
+  "FORTRESS": {
+   "dev": [
+    "DRONE",
+    "GATE"
+   ],
+   "mod": [
+    "CHOKE",
+    "ANTIARM"
+   ],
+   "tal": [
+    "MENDER"
+   ],
+   "tr": [
+    "CROSSFIRE",
+    "OPPORTUNIST"
+   ],
+   "wpn": [
+    "BULWARK"
+   ]
+  },
+  "KILLZONE": {
+   "dev": [
+    "LURE",
+    "GATE"
+   ],
+   "mod": [
+    "SLOW",
+    "SPLASH"
+   ],
+   "tal": [
+    "SHRAPNEL"
+   ],
+   "tr": [
+    "CROSSFIRE"
+   ],
+   "wpn": [
+    "MORTAR",
+    "FLAK",
+    "CROSS"
+   ]
+  },
+  "LOCKDOWN": {
+   "dev": [
+    "MAST",
+    "LURE"
+   ],
+   "mod": [
+    "REACH",
+    "SHRED"
+   ],
+   "tal": [
+    "STATIC"
+   ],
+   "tr": [
+    "STOIC",
+    "OPPORTUNIST"
+   ],
+   "wpn": [
+    "PULSE"
+   ]
+  },
+  "NEST": {
+   "dev": [
+    "MAST"
+   ],
+   "mod": [
+    "REACH",
+    "SOLO",
+    "OPENER"
+   ],
+   "tal": [
+    "RANGEFINDER"
+   ],
+   "tr": [
+    "LONER"
+   ],
+   "wpn": [
+    "PULSE",
+    "CROSS"
+   ]
+  },
+  "TALL": {
+   "mod": [
+    "OPENER",
+    "SOLO"
+   ],
+   "tal": [
+    "VETHANDS"
+   ],
+   "tr": [
+    "LONER"
+   ],
+   "wpn": [
+    "FLAK"
+   ]
+  },
+  "WIDE": {
+   "dev": [
+    "LURE"
+   ],
+   "mod": [
+    "BELT",
+    "HOT",
+    "ANTIAIR",
+    "SHRED",
+    "SPLASH"
+   ],
+   "tal": [
+    "SWARMTAC"
+   ],
+   "wpn": [
+    "LANEG",
+    "BOUNTYG"
+   ]
+  }
+ }
 }

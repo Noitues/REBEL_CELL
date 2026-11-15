@@ -202,5 +202,20 @@
    "GHOST"
   ]
  },
- "pair_synergies": null
+ "pair_synergies": {
+  "AKIMBO": "AUTO weapons fire twice the shots",
+  "BLACKOUT": "jammed units take x2",
+  "BOUNTY": "SILENT kills pay 3c",
+  "BREACHER": "HEAVY within 1 node: x2, ignores armor",
+  "BULLET HOSE": "AUTO acts twice every tick",
+  "DEADEYE": "every HEAVY kill gives another shot",
+  "DEMOLITION": "splash x2, also hits the node behind",
+  "KILL BOX": "barricades x2 hp, 2 damage to smashers",
+  "KNOCKBACK": "a HEAVY kill knocks the lead back 2",
+  "MORTAR": "EXPLOSIVE reach +2, splash both sides",
+  "PHANTOM": "SILENT x3, may stand on the front",
+  "SCRAPPER": "AUTO kills pay 2c",
+  "UPLINK": "+1 reach for every operator",
+  "VOLLEY": "AUTO next to a SPOTTER: +1 shot"
+ }
 }

@@ -33,18 +33,12 @@
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2439,
-  "rng.json": 10,
-  "golden fights": 51,
+  "rng.json": 11,
+  "golden fights": 64,
   "golden raids": 32,
-  "code_only.json": 648
+  "golden campaigns": 3,
+  "golden campaign checkpoints": 384,
+  "code_only.json": 649
  },
- "warnings": [
-  "levers without a description: raid.stepTicks,raid.mapMaxPx,raid.gridW,raid.gridH,raid.gridMinPath,raid.gridMinPath3,raid.gridMaxRun,raid.spotBeside,raid.noGoCells,raid.flankBack,raid.mineSplashR,raid.turretReach,raid.wallReach,campaign.purgeBossPct,campaign.blastBossPct",
-  "not reachable from outside the page closure: TURRET_SITES",
-  "not reachable from outside the page closure: SYS",
-  "not reachable from outside the page closure: DOCTRINE_PUN",
-  "not reachable from outside the page closure: DOCTRINE_SYN",
-  "not reachable from outside the page closure: RB19",
-  "source not found: genLayout"
- ]
+ "warnings": []
 }

@@ -67,6 +67,47 @@
    "tx": "Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE."
   }
  ],
- "punish": null,
- "doctrine_synergy": null
+ "punish": {
+  "ARMORED": "WIDE",
+  "BLITZ": "BANK",
+  "FLANKING": "FORTRESS",
+  "JAMMING": "LOCKDOWN",
+  "SHELLING": "NEST",
+  "SIEGE": "BRAWLER, ENGINEER",
+  "SWARM": "TALL, KILLZONE"
+ },
+ "doctrine_synergy": {
+  "ARMORED": [
+   "BREACHER",
+   "BLACKOUT"
+  ],
+  "BLITZ": [
+   "BLACKOUT",
+   "UPLINK",
+   "KILL BOX"
+  ],
+  "FLANKING": [
+   "UPLINK",
+   "MORTAR"
+  ],
+  "JAMMING": [
+   "UPLINK"
+  ],
+  "SHELLING": [
+   "UPLINK",
+   "MORTAR"
+  ],
+  "SIEGE": [
+   "UPLINK",
+   "MORTAR",
+   "BLACKOUT"
+  ],
+  "STANDARD": [],
+  "SWARM": [
+   "AKIMBO",
+   "BULLET HOSE",
+   "DEMOLITION",
+   "MORTAR"
+  ]
+ }
 }
