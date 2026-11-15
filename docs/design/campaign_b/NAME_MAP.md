@@ -1,11 +1,31 @@
-# Campaign B name map (DRAFT for the designer; slice S0a, 2026-11-14)
+# Campaign B name map (APPROVED 2026-11-14; drafted in slice S0a)
+
+## Approved 2026-11-14 (designer: "All defaults")
+The `?` rows below are settled by these rulings (also in `docs/DECISIONS.md`):
+1. Fight plan step WAVE is renamed **SURGE** (code `plan_surge`); "wave" is the raid wave only.
+2. Player text: "netrun" = the run on one site; "street" = its 8-node map (code `street`).
+3. Our base = **HQ**, the corp's = **Corp HQ**; the raid's `core` / `coreMax` = HQ integrity.
+4. One currency, **credits** (the old Cycles / Schematics are not mapped onto it).
+5. The raid "operator" is the **operative** (one word everywhere).
+6. **Retake** (corp retakes a contested site) and **take-back** (the last claimed site on the route falls when a raid
+   reaches the HQ) stay two words.
+7. **Star** = a weapon upgrade only; the Waves star rating retires.
+8. Wheels, plans, doctrines and units are **generic** content; Solace identity comes through art (corp color + material).
+9. Every other row as drafted; corp units use the export's own names (`units.json` field `n`: Bike, Drone, EMP Drone ...).
+10. Old wheel types (`WheelData`, `SliceData`, `RingSegmentData`, `WheelSlotData`, `InnerRingData`, glyph tables) are deleted
+    with the old enemy / class / boss / rank-reward content at S10.
+11. The Solace Bloom stays as a street LOOK (art-pass owns it); its rules (`bloom_rules`) retire at S10.
+12. The new raid resolver is `scripts/core/raid_round_resolver.gd` (`RaidRoundResolver`); the v0.9 `raid_resolver.gd` is
+    deleted at S10.
+13. The `test_proto_*` scripts are deleted at S10 with the prototype code they test.
+
 
 Prototype word (from `ENGINE_ORDER.md` and the export data) -> proposed GDD word -> the GDD v2 word it replaces -> code
 identifier stem -> Solace or generic -> note. Rules used: GDD words win where the concept is the same (grep of `docs/GDD.md`);
 US English; no new mechanic. "Solace or generic" follows ART_CANDIDATES 3.9 (one corp at a time, Solace first; the
 prototype's content names carry no corp identity): G = generic content that every corp can use, S = could take a Solace
-skin later, G/S? = the designer must say. Rows marked `?` are unsure (reason in the note). This changes no code. Awaiting
-approval: PORT_SPEC S0 acceptance "name map approved by the designer".
+skin later, G/S? = the designer must say. Rows marked `?` are unsure (reason in the note). This changes no code. Approved
+by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
 
 ## A. Fight (the Takeover netrun node)
 
@@ -22,7 +42,7 @@ approval: PORT_SPEC S0 acceptance "name map approved by the designer".
 | wall / WALL / PWALL | wall | defense type "Block" | `wall` | G | Walls last one turn. |
 | seal / SEALED | seal (sealed segment) | (none) | `seal` | G | Immune to everything. |
 | CRUSH, LOCK CRUSH | crush | (none) | `crush` | G | Plan step names stay uppercase in UI. |
-| WAVE, LOCK WAVE | surge | wave (GDD 2: unit wave) | `surge` | G | `?` Rename: "wave" in GDD v2 means an enemy wave in Shifting Waves; keeping WAVE would collide in text. Proposed `surge`; code `plan_surge`. |
+| WAVE, LOCK WAVE | SURGE | wave (GDD 2: unit wave) | `surge` | G | `?` Rename: "wave" in GDD v2 means an enemy wave in Shifting Waves; keeping WAVE would collide in text. Proposed `surge`; code `plan_surge`. |
 | escalation | escalation | (none) | `escalation` | G | Soft, capped (ruling 2026-11-10). |
 | ramp | ramp | (none) | `ramp` | G | |
 | strength row / TIER (`TK.TIER`) | strength row | tier table (GDD 11.8 ICE levels) | `strength_row` | G | Tier-only; never reads the build. `?` GDD 11.8 "ICE difficulty" is a different knob; kept separate. |
@@ -69,7 +89,7 @@ approval: PORT_SPEC S0 acceptance "name map approved by the designer".
 | HQ integrity | HQ integrity | Home Server integrity (GDD 3.2) | `hq_integrity` | G | `?` v2 "Home Server" = our base. Proposed: our base = "HQ" (the corp's is "Corp HQ"). 0 = campaign lost. |
 | corp HQ | Corp HQ | Block Server / HQ | `corp_hq` | S | |
 | Cover | (none) | -- | -- | -- | Not in GDD; prototype never used it after 11-08. |
-| credits | Cycles (netrun), Schematics (campaign) | Cycles, Schematics | `cycles`, `schematics` | G | `?` Prototype has one currency "credits" and a raid cash. Needs a ruling: map to Cycles (street) and Schematics (HQ)? |
+| credits | credits | Cycles, Schematics | `credits` | G | `?` Prototype has one currency "credits" and a raid cash. Needs a ruling: map to Cycles (street) and Schematics (HQ)? |
 | relic | relic | (none) | `relic` | G | Raid reward. |
 | operative | operative | operative | `operative` | G | Own deck each. |
 | recruit | recruit | recruit | `recruit` | G | |

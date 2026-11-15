@@ -34,6 +34,25 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B port: name map and S0 inventory calls approved (designer: "All defaults")
+Source: `docs/design/campaign_b/NAME_MAP.md` (S0a draft) and `S0_INVENTORY.md`. The designer accepted every default:
+1. Fight plan step WAVE is renamed **SURGE** (code `plan_surge`); "wave" is the raid wave only.
+2. Player text: "netrun" = the run on one site; "street" = its 8-node map (code `street`).
+3. Our base = **HQ**, the corp's = **Corp HQ**; the raid's `core` / `coreMax` = HQ integrity.
+4. One currency, **credits** (the old Cycles / Schematics are not mapped onto it).
+5. The raid "operator" is the **operative** (one word everywhere).
+6. **Retake** (corp retakes a contested site) and **take-back** (the last claimed site on the route falls when a raid
+   reaches the HQ) stay two words.
+7. **Star** = a weapon upgrade only; the Waves star rating retires.
+8. Wheels, plans, doctrines and units are **generic** content; Solace identity comes through art (corp color + material).
+9. Every other row as drafted; corp units use the export's own names (`units.json` field `n`: Bike, Drone, EMP Drone ...).
+10. Old wheel types (`WheelData`, `SliceData`, `RingSegmentData`, `WheelSlotData`, `InnerRingData`, glyph tables) are deleted
+    with the old enemy / class / boss / rank-reward content at S10.
+11. The Solace Bloom stays as a street LOOK (art-pass owns it); its rules (`bloom_rules`) retire at S10.
+12. The new raid resolver is `scripts/core/raid_round_resolver.gd` (`RaidRoundResolver`); the v0.9 `raid_resolver.gd` is
+    deleted at S10.
+13. The `test_proto_*` scripts are deleted at S10 with the prototype code they test.
+
 ### 2026-11-14 — Campaign B port: designer rulings at the start of S0 (port-campaign-b)
 Port session started on branch `port-campaign-b`, cut from `game-v2` 3a202384 (spec:
 `docs/design/campaign_b/PORT_SPEC.md`; art picks: `docs/design/campaign_b/ART_CANDIDATES.md`).
