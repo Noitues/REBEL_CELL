@@ -64,6 +64,16 @@ addons/gut/             GUT 9.x (installed in M0)
   `hash([campaign_seed, stream_name])`.
 - Stream state (`rng.state`) is saved. Core code receives the RNG it needs as a parameter;
   it never calls global `randi()`/`randf()`.
+- **Campaign B (ProtoRng).** The Campaign B core uses `ProtoRng` (`scripts/core/proto_rng.gd`): the prototype's mulberry32
+  variant bit for bit (explicit 32-bit masks; shuffle = Fisher-Yates from the end; `pick` = one draw), so golden runs replay
+  exactly. `RngService.proto_*` (backed by `ProtoStreams`) hands out the streams, named as in `rng.json` (snake_case):
+  `campaign`, `operatives`, `street`, `fight`, `fight_spin`, `fight_escalation_order`, `unique_roll`, `raid_source`,
+  `raid_round_state`, `raid_layout`, `raid_doctrine_pick`. `campaign` and `operatives` live for the campaign and are saved
+  (int32 states); the others are made on demand from their seed expression (`ProtoRng.*_seed`) and saved by the fight / raid
+  state that owns them. The fight state is `(fightSeed*2654435761)|0` as a DOUBLE product then ToInt32 (not 64-bit integer
+  math); the doctrine stream's state is the XOR itself. A forecast runs on `copy()` of a stream and never advances the real
+  one. JS number semantics (Math.round halves up, floor, `|0`, `%`, imul, total-order sort) are in `ProtoNum`.
+  The v2 streams above remain until S10.
 - Rewinding combat restores the `combat` stream state; it never touches other streams, so
   rewinds cannot change maps or rewards.
 
