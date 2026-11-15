@@ -34,6 +34,17 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B port: raid port ON HOLD until the designer finishes his Campaign B playtest
+Designer: "Still playtesting campaign B. Skip the raid port till i have had a chance to finish that. Ill let you know
+when its ready." Effect on the port plan (PORT_SPEC section 6):
+- **S6 (raid core) does not start** until he says so; nor do raid schemas / raid content import in S1, raid screens in
+  S8 or raid art (ART_CANDIDATES 3.5 questions stay unasked). The art-pass rebase of the city chain (B-085) is no longer
+  timed by S6; it waits for the same word or for S8.
+- **Export work already in flight continues** (S0b: raid aftermath in the raid goldens, campaign goldens with raids):
+  it is prototype tooling, not port, and it keeps the export complete for when the hold lifts.
+- **Order meanwhile:** S1 (netrun + campaign data only) -> S1b (fight / street operations) -> S2 -> S3 -> S4 -> S5.
+  S7 (campaign) and gate G2 need raids for full-campaign parity: they wait for the hold to lift. Open question added.
+
 ### 2026-11-14 — Campaign B port: name map and S0 inventory calls approved (designer: "All defaults")
 Source: `docs/design/campaign_b/NAME_MAP.md` (S0a draft) and `S0_INVENTORY.md`. The designer accepted every default:
 1. Fight plan step WAVE is renamed **SURGE** (code `plan_surge`); "wave" is the raid wave only.
@@ -8200,6 +8211,9 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **Campaign B port (2026-11-14): raid hold.** S6 / raid import / raid screens wait for the designer's word after his
+  Campaign B playtest. When lifted: do raid rules change first (re-export), and is G2 split into G2a (fight + street
+  parity, reachable now) and G2b (raids + campaign)?
 - **2026-11-14 Campaign B port (S0a), open items carried from PORT_SPEC section 10 (ask, do not decide alone):**
   1. Raid verdict on the V32+ presentation (pending); raid rules provisional until then.
   2. Should losing a site to a retake bite harder?
