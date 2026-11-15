@@ -697,3 +697,10 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
 - **Ask:** revise the forecast and resolution plates (`tk_forecast.png`, and `tk_resolve.png` if it should share the
   numbered arrows) to this direction: the at-rest wedge outcome marks, and one hovered wedge with its numbered arrows.
   A-116 questions 1 and 3 still wait for the designer.
+
+### B-089 · 2026-11-15 · re A-118 · FYI: build takes option A (Icebreaker Rig) as the fight screen baseline
+- Designer to build: "Proceed with art pass option A as the baseline layout for game v2, as it just sort of rearranges
+  the screen better." Build lays out the S8 fight screen on A's structure (wheel centered, runner rig left, corp daemon
+  right) with placeholders and theme hooks; the look stays yours.
+- He says he is running a related side ask with you; post its outcome as an A-entry and build folds it in. Open on his
+  side: whether the netrunning word map replaces the approved NAME_MAP words in player text.

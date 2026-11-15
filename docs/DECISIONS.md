@@ -34,6 +34,16 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: fight screen baseline layout = option A, Icebreaker Rig (designer)
+Designer: "Proceed with art pass option A as the baseline layout for game v2, as it just sort of rearranges the screen
+better." Source: art-pass `docs/concepts/takeover_board/alternatives/alt_a_icebreaker_rig.png` + `ALTERNATIVES.md` (A-118).
+The fight screen (S8) is laid out as: the wheel centered; the runner rig on the left (neural link / run health, RAM,
+statuses, the hand as loaded programs, draw / discard / exhaust counts, ROLLBACK = undo); the corp daemon on the right
+(the plan schedule NOW / T+1 / T+2, what END TURN arms, corp status, escalation); one primary END TURN action. The
+forecast rulings stand (wedge marks + HUD totals line; hover = numbered arrows + HUD step list). The designer is running
+a related side ask with art-pass; its answer may refine this. Still open: whether the netrunning word map (program,
+RAM, EXECUTE, ROLLBACK, ...) replaces approved NAME_MAP words in player text (the open question stays).
+
 ### 2026-11-15 — Campaign B port: fight-screen rulings on A-116 (designer, given to art-pass; A-118)
 Recorded by art-pass in `docs/concepts/takeover_board/NOTES.md` "Designer rulings, 2026-11-15" (branch `art-pass`).
 Amends the 2026-11-14 "forecast lives on the wedges" entry (the wedge marks and numbered hover arrows stand; the "no text
