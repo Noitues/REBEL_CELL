@@ -103,7 +103,7 @@ static func check(layout: Variant, cfg: BRaidConfigData) -> Array[Dictionary]:
 		if not road_of.has(sid):
 			continue
 		var users: Array = (road_of[sid] as Dictionary).keys()
-		users.sort()
+		IdSort.sort_ids(users)
 		for q in users:
 			if q == s["i"]:
 				continue

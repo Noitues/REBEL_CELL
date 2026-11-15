@@ -45,7 +45,7 @@ static func cut(roads: Array, center: Vector2, cell_m: float, w: int, h: int, hq
 	var hq: int = -1
 	var best: int = 1 << 30
 	var keys: Array = road.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for c in keys:
 		var d: int = absi(c % w - hq_cell.x) + absi(c / w - hq_cell.y)
 		if d < best:

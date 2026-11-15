@@ -117,7 +117,7 @@ func _load_kind(kind: String) -> Dictionary:
 	var out: Dictionary = {}
 	var dir: String = ROOT.path_join(kind)
 	var names: Array = Array(DirAccess.get_files_at(dir))
-	names.sort()
+	IdSort.sort_ids(names)
 	for f in names:
 		var fn: String = String(f).trim_suffix(".remap")
 		if not fn.ends_with(".tres"):

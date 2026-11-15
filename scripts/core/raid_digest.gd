@@ -127,7 +127,7 @@ static func _deep(v: Variant) -> Variant:
 
 static func _sorted(dd: Dictionary) -> Dictionary:
 	var keys: Array = dd.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var out: Dictionary = {}
 	for kk in keys:
 		out[kk] = dd[kk]
@@ -145,7 +145,7 @@ static func _diff(a: Variant, b: Variant, path: String) -> String:
 		for kk in (b as Dictionary).keys():
 			if not keys.has(kk):
 				keys.append(kk)
-		keys.sort()
+		IdSort.sort_ids(keys)
 		for kk in keys:
 			if not (a as Dictionary).has(kk):
 				return "%s.%s: missing in the port (golden %s)" % [path, kk, JSON.stringify(b[kk]).left(160)]

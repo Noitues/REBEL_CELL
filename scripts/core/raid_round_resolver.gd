@@ -256,7 +256,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				_dfx(d, "mends %d" % nn if nn > 0 else "no barricade in reach")
 	# 4. turrets and sentries
 	var tur: Array = (s.d["turrets"] as Array).duplicate()
-	tur.sort()
+	IdSort.sort_ids(tur)
 	for n in tur:
 		acts.append({"label": "Turret@" + RaidLayout.cell_name(int(n), g.w), "cell": n, "shots": 1, "dmg": lv.turd, "rng": lv.turret_reach,
 			"silent_mul": 1, "syn": [], "t1extra": 0, "opId": null, "blackout": T["blackout"]})

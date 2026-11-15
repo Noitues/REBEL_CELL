@@ -227,7 +227,7 @@ func links_of(F: Array) -> Array:
 ## The link effect of two classes ({id, k}): the pair's own row, else the default link.
 func link_fx(c1: String, c2: String) -> Dictionary:
 	var pair: Array = [c1, c2]
-	pair.sort()
+	IdSort.sort_ids(pair)
 	var key: String = "%s+%s" % pair
 	var l: BDeviceLinkData = k.link_effects.get(key)
 	if l != null:
