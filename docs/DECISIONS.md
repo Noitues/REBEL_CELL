@@ -34,6 +34,22 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: Takeover fight start ported bit for bit; one importer default fixed; three export gaps (slice S3, part 1)
+- **Parity**: `TakeoverSetup.fight_config` + `new_fight` reproduce the page's `fightCfg` / `applyUq` / `newFight` /
+  `startImps` on all 63 golden fights: the whole cfg object and the state after setup (layout shuffle, integrity,
+  implant starts, opening hand, piles, intent spins, fight-stream state) are equal field by field
+  (`test_takeover_setup.gd`). The goldens have no digest before the first move, so the setup target is taken from the
+  page by `tools/import_b/golden_fight_inputs.js` into `tests/fixtures/b_golden_fights/inputs.json` (the fight's
+  inputs as the street hands them over, plus the page's cfg and setup digest; the goldens are untouched).
+- **Fix (S1 importer default)**: `BWheelData.hp` defaulted to -1 for an omitted field, so 14 wheels read -1 where the
+  page reads 0 (`ARCHS[arch].hp||0`; the export has -1 on 14 other wheels, 1 on gyro). Default is now 0; the 14
+  wheel resources were re-imported. The prototype is right; no golden changed.
+- **Export gaps (NEEDS, coordinator)**: (1) `SPINS` (the pointer spin choices) and (2) the start value of the corp wheel
+  statuses (`ST[k].init()`: HARDEN / REBOOTW / ANTIVIRUS from levers, ADAPT "") are not in the export: held as two const
+  tables in `takeover_setup.gd`. (3) The 12 non-unique POWER cards have no behavior rows (the `power` op says "the
+  powers table", which the export lacks): `TakeoverRules.POWER_RULE` names the three the draw needs; S3 part 2 needs
+  the rest. Upgraded implants (IUPB, `cfg.impUp`) are not ported: no golden uses them (setup asserts).
+
 ### 2026-11-15 — Campaign B port: port synced to prototype v37 data; stationing held until the designer's ruling (lever `stationing`) (slice SY1)
 Prototype `game-v2` b0403ed2 (page `v37-1`, stationed cells: STATIONING_SPEC.md, designer 2026-11-14) merged into `port-b/sy1`; the page on the
 port branch is build `v37-2` (v37-1 + the export hooks `AM.__export` / `__XP` + one lever description edit: `pinRule` now reads "v37: pins ...", so its group

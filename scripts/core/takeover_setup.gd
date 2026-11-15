@@ -1,0 +1,348 @@
+class_name TakeoverSetup
+extends RefCounted
+## Start of a Takeover fight (ENGINE_ORDER A1): the fight config from the strength row and node type
+## (page `fightCfg0` + `fightCfg` + `applyUq` + the street numbers of `startStreetFight`), then the
+## fight itself (page `newFight` + `startImps`), bit for bit with the prototype's streams.
+## Never reads the player's build beyond the runner's own deck, implants and class (ruling 2026-11-12).
+
+## Page `SPINS` (the corp pointer spin choices). Export gap: not in the export data yet (S3 hand-back NEEDS).
+const SPINS: Array[int] = [1, 2, 3, -1, -2]
+## Corp wheel statuses: the lever that gives the start value (page `ST[k].init()`); a status not listed
+## starts at 0, ADAPT starts at "" (no source yet). Export gap like SPINS.
+const WHEEL_STATUS_INIT_LEVER: Dictionary = {"HARDEN": "stHarden", "REBOOTW": "stRebootTurns", "ANTIVIRUS": "stAntivirus"}
+const WHEEL_STATUS_INIT_TEXT: Array[String] = ["ADAPT"]
+## Implant start_mod fields -> how they change the config (an engine table: the vocabulary's field names).
+## The wheel status a "harden" unique cost adds (the cost kind names it; the unique row has no status field).
+const HARDEN_STATUS := "HARDEN"
+const START_MOD_FIELDS: Array[String] = ["chain_energy", "esc_from", "hand", "energy_turn", "counter", "virus_dmg", "free_per_turn"]
+
+
+## The fight config of a request (page `fightCfg(R, node)` and the street numbers after it).
+static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> TakeoverFightConfig:
+	var F: BFightConfigData = C.fight_config
+	var c := TakeoverFightConfig.new()
+	var boss: bool = q.node_type == "boss"
+	var elite: bool = q.node_type == "elite"
+	var t: BStrengthRowData = C.rows.get("elite" if elite else ("boss" if boss else str(q.row)), C.rows.get("6"))
+	var tf: BStrengthRowData = C.rows.get(str(q.row), null)
+	var wheel: BWheelData = C.wheels[q.arch]
+	var early: bool = q.node_type == "fight" and q.row <= 2
+	var class_old: bool = C.lv("classOld") > 0
+	var has_cls := func(k: String) -> bool: return q.classes.has(k)
+	c.arch = q.arch
+	c.elite = elite
+	c.boss = boss
+	c.energy = F.energy
+	c.hand = F.hand + (1 if class_old and has_cls.call("FIXER") else 0)
+	c.counter = maxi(0, t.counter + F.counter_delta - F.counter_cut)
+	c.hp_bonus = maxi(-2, t.hp + F.hp_delta + (C.lv("cntHp") if not wheel.cnt.is_empty() else 0) + wheel.hp + (F.early_hp if early else 0))
+	c.flip_hp = F.flip_hp + (tf.flip if tf != null else 0)
+	c.start_hp = F.start_hp
+	c.chain_energy = F.chain_energy
+	if elite and C.lv("eliteSoftTurns") > 0:
+		c.soft = {"turns": C.lv("eliteSoftTurns"), "hp": C.lv("eliteSoftHp"), "arm": C.lv("eliteSoftArm")}
+	c.shield_aoe = C.lv("shieldAoe")
+	c.pro = {"broodMax": C.lever("broodMax"), "broodFrom": C.lever("broodFrom"), "turret": C.lever("proTurret"), "node": C.lever("proNode"),
+		"reach": C.lever("nodeReach"), "ice": C.lever("proIce"), "virus": C.lever("proVirus"), "relay": C.lever("proRelay"),
+		"spawn": C.lever("proSpawn"), "broodHp": C.lever("broodHp"), "broodEvery": C.lever("broodEvery"),
+		"spawnDmg": C.lever("proSpawnDmg"), "cache": C.lever("proCache"), "fw": C.lever("proFw")}
+	c.esc_from = (C.lv("bossEscFrom") if boss else C.lv("escFrom")) - (F.early_lock if early else 0)
+	c.esc_arm = C.lv("escArm")
+	c.esc_hp = C.lv("escHp")
+	c.esc_arm_max = C.lv("escArmMax")
+	c.esc_hp_max = C.lv("escHpMax")
+	c.p4 = t.p4
+	var gunner: bool = class_old and has_cls.call("GUNNER")
+	var sapper: bool = class_old and has_cls.call("SAPPER")
+	var hacker: bool = class_old and has_cls.call("HACKER")
+	var fixer: bool = class_old and has_cls.call("FIXER")
+	c.turret_dmg = (3 if gunner else 2) + C.lv("gunTurretAdd")
+	c.node_dmg = (2 if gunner else 1) + C.lv("gunNodeAdd")
+	c.virus_dmg = 3 if sapper else 2
+	c.ctrl_draw = 1 if hacker else 0
+	c.sap_first_hp = C.lv("sapFirstHp") if sapper else 0
+	c.hack_spoof = C.lv("hackSpoof") if hacker else 0
+	c.gun_first = C.lv("gunFirst") if gunner else 0
+	c.fix_start = C.lv("fixStart") if fixer else 0
+	c.syn_delay = C.lv("synDelay") if has_cls.call("SAPPER") else 0
+	c.syn_mark_cost = C.lv("synMarkCost") if has_cls.call("HACKER") else 0
+	c.syn_chain = C.lv("synChain") if has_cls.call("GUNNER") else 0
+	c.syn_block_hp = C.lv("synBlockHp") if has_cls.call("FIXER") else 0
+	c.free_per_turn = F.free_per_turn
+	c.guard_refund = C.lv("guardRefund")
+	c.esc_flip = F.esc_flip
+	if wheel.retake != "" and (C.lv("retakeFirst") > 0 or not q.first):
+		c.retake = {"type": wheel.retake, "hp": F.retake_hp}
+	c.purge = F.purge
+	c.sp = {"longNudge": C.lever("spLongNudge"), "overMax": C.lever("spOverMax"), "overHp": C.lever("spOverHp"), "primed": C.lever("spPrimedDraw")}
+	c.imps = q.imps.duplicate()
+	# Talent config changes (start_mod ops of every crew member's talents, page fightCfg0 chainTalent).
+	for tal in q.crew_talents:
+		for tk in tal:
+			var td: BTalentData = C.talents.get(tk, null)
+			if td != null:
+				for op in td.ops.get("base", []):
+					if String(op["op"]) == "start_mod":
+						_start_mod(c, op, C)
+	# Implant config changes (start_mod ops). The page applies them in fightCfg0 / fightCfg; every one is a
+	# plain add or set on its own field, so their order among themselves does not matter, but they come
+	# before the escalation adjustments below (FAILSAFE's esc_from is in fightCfg0).
+	for k in q.imps:
+		var imp: BImplantData = C.implants.get(k, null)
+		if imp == null:
+			continue
+		for op in imp.ops.get("base", []):
+			if String(op["op"]) == "start_mod":
+				_start_mod(c, op, C)
+	# fightCfg proper
+	var t0: BStrengthRowData = C.rows.get("boss" if boss else str(q.row), null)
+	if t0 != null and t0.esc > 0 and c.esc_from > 0:
+		c.esc_from = maxi(C.lv("escMinFrom"), c.esc_from - t0.esc)
+	c.esc_dmg = C.lv("escDmg")
+	c.esc_dmg_every = C.lv("escDmgEvery")
+	c.esc_dmg_max = C.lv("escDmgMax")
+	c.esc_cap_turns = F.esc_cap_turns
+	var edf: int = C.lv("bossEscDmgFrom") if boss else C.lv("escDmgFrom")
+	c.esc_dmg_from = (edf if edf > 0 else c.esc_from + C.lv("escDmgOff")) if c.esc_from > 0 else 0
+	c.hp_per_loss = F.hp_per_loss
+	c.hp_wipe = F.hp_wipe
+	c.card_heal = F.card_heal
+	c.guard_hits = C.lv("guardHits")
+	c.bulwark = C.lv("bulwark")
+	c.cm_dmg = C.lv("cmDmg")
+	c.cnt = wheel.cnt.duplicate()
+	var T: BStrengthRowData = C.rows.get("boss" if boss else str(q.row), null)
+	c.seq_plus = T.plan if T != null else 0
+	c.seq_hp = T.shield if T != null else 0
+	var tpro: int = T.pro if T != null else 0
+	c.pro["turret"] = int(c.pro["turret"]) + tpro
+	c.pro["node"] = int(c.pro["node"]) + tpro
+	c.pro_plus = tpro
+	c.hit_runner = T.hit if T != null else 0
+	c.wall_n = T.wall if T != null else 0
+	c.seal_n = T.seal if T != null else 0
+	c.crush_dmg = T.crush if T != null and T.crush != 0 else C.lv("crushDmg")
+	c.wave_b = T.wave_b if T != null and T.wave_b != 0 else C.lv("waveBase")
+	c.wave_s = T.wave_s if T != null and T.wave_s != 0 else C.lv("waveStep")
+	c.wave_l = T.wave_l if T != null and T.wave_l != 0 else C.lv("waveLen")
+	c.rare_on = T != null and T.crush != 0
+	if wheel.crush_type != "":
+		c.rare = wheel.crush_type
+	elif elite:
+		c.rare = "crush" if q.arch.length() % 2 == 1 else "wave"
+	var ws: PackedStringArray = wheel.wst.duplicate()
+	if q.arch != "boss" and T != null:
+		for w in T.buff:
+			if not ws.has(w):
+				ws.append(w)
+	c.wst_scale = ws
+	c.seq_on = boss or (tf != null and tf.seq != 0) or wheel.sig_plan
+	c.sig = c.seq_on and (boss or elite or q.node_type == "rack")
+	c.wst = ws.duplicate()
+	c.reboot_type = wheel.reboot_type
+	for k in q.imp_up:
+		if q.imps.has(k):
+			c.imp_up.append(k)
+	_apply_unique_costs(c, q.deck, C)
+	c.pv = q.pv if boss else ""
+	if c.pv.contains("c") or c.pv.contains("f"):
+		c.layout_ov = _variant_layout(c.pv, C)
+	# startStreetFight: the street's numbers
+	c.rhp0 = q.rhp0
+	c.rhp_max = q.rhp_max
+	c.hp_per_loss = q.hp_per_loss
+	c.hp_bonus += q.hp_bonus_add
+	c.esc_from += q.esc_from_add
+	return c
+
+
+## A new fight (page `newFight(cfg, seed, deck)` + `startImps`). `deck` is copied.
+static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverCardState], C: TakeoverContent) -> TakeoverState:
+	var s := TakeoverState.new()
+	s.cfg = cfg
+	s.rng = ProtoRng.from_state(ProtoRng.fight_seed(seed))
+	s.en = cfg.energy + cfg.fix_start
+	for k in cfg.start_rs.keys():
+		s.rs[k] = cfg.start_rs[k]
+	s.rhp = cfg.rhp0
+	s.rhp_max = cfg.rhp_max
+	var types: Array = []
+	var layout: String = cfg.layout_ov if cfg.layout_ov != "" else (C.wheels[cfg.arch] as BWheelData).layout
+	for part in layout.split(","):
+		var kv: PackedStringArray = part.split(":")
+		for i in int(kv[1]):
+			types.append(kv[0])
+	while types.size() < TakeoverState.N - 1:
+		types.append("NODE")
+	types.resize(TakeoverState.N - 1)
+	s.rng.shuffle(types)
+	s.brood_sp = types.count("SPAWNER")
+	s.segs.append(TakeoverSegmentState.make(TakeoverSegmentState.OWNER_US, "NODE", cfg.start_hp))
+	var soft_hp: int = int(cfg.soft.get("hp", 0))
+	var key_type: String = String(cfg.cnt.get("type", ""))
+	for t in types:
+		var hp: int = (C.protocols[t] as BProtocolData).hp + cfg.hp_bonus - soft_hp
+		if key_type != "" and key_type == t:
+			hp += C.lv("cntKeyHp") + int(cfg.cnt.get("x", 0))
+		s.segs.append(TakeoverSegmentState.make(TakeoverSegmentState.OWNER_CORP, t, hp))
+	for k in cfg.imps:
+		var imp: BImplantData = C.implants.get(k, null)
+		if imp != null:
+			for op in imp.ops.get("base", []):
+				if String(op["op"]) == "rule_mod" and String(op["rule"]) == "start_owned_opposite":
+					var g: TakeoverSegmentState = s.segs[TakeoverState.N / 2]
+					g.owner = TakeoverSegmentState.OWNER_US
+					g.hp = cfg.flip_hp
+	s.iseed = seed
+	s.esc_order = esc_order_of(seed, types)
+	intent_to(s, 8)
+	for k in cfg.wst:
+		if WHEEL_STATUS_INIT_LEVER.has(k):
+			s.cs[k] = C.lv(WHEEL_STATUS_INIT_LEVER[k])
+		elif WHEEL_STATUS_INIT_TEXT.has(k):
+			s.cs[k] = ""
+		else:
+			s.cs[k] = 0
+	_start_statuses(s, C, "set")
+	if TakeoverRules.cnt_key(s, "drain"):
+		s.en = mini(s.en, C.lv("cntDrainCap"))
+	var pile: Array = []
+	for c in deck:
+		pile.append(c.copy())
+	s.rng.shuffle(pile)
+	# stable: innate cards go LAST (drawn first)
+	var plain: Array[TakeoverCardState] = []
+	var inn: Array[TakeoverCardState] = []
+	for c in pile:
+		if C.card(c.k).inn:
+			inn.append(c)
+		else:
+			plain.append(c)
+	plain.append_array(inn)
+	s.deck.draw = plain
+	TakeoverRules.draw(s, 0, C)
+	_start_imps(s, C)
+	return s
+
+
+## Page `intentTo(s, n)`: the spins of turns up to n (pure function of the seed and the turn index).
+static func intent_to(s: TakeoverState, n: int) -> void:
+	while s.intent.size() < n:
+		var r := ProtoRng.from_state(ProtoRng.fight_spin_seed(s.iseed, s.intent.size()))
+		var a: int = int(r.pick(SPINS))
+		s.intent.append(a)
+		s.intent2.append(-signi(a) * (1 + r.next_below(3)))
+
+
+## Page `escOrderOf(seed, types)`: the corp types (CORE excluded) sorted by name, one shuffle on the
+## escalation-order stream.
+static func esc_order_of(seed: int, types: Array) -> PackedStringArray:
+	var u: Array = []
+	for t in types:
+		if t != "CORE" and not u.has(t):
+			u.append(t)
+	u.sort()
+	ProtoRng.from_state(ProtoRng.fight_escalation_order_seed(seed)).shuffle(u)
+	return PackedStringArray(u)
+
+
+static func _start_mod(c: TakeoverFightConfig, op: Dictionary, C: TakeoverContent) -> void:
+	var f: String = String(op["field"])
+	var n: int = TakeoverAmt.static_int(op["n"], C)
+	var set_mode: bool = String(op.get("mode", "add")) == "set"
+	match f:
+		"chain_energy": c.chain_energy = n if set_mode else c.chain_energy + n
+		"esc_from": c.esc_from = n if set_mode else c.esc_from + n
+		"hand": c.hand = n if set_mode else c.hand + n
+		"energy_turn": c.energy = n if set_mode else c.energy + n
+		"counter": c.counter = n if set_mode else c.counter + n
+		"virus_dmg": c.virus_dmg = n if set_mode else c.virus_dmg + n
+		"free_per_turn": c.free_per_turn = n if set_mode else c.free_per_turn + n
+		"energy_turn1": pass  # applied to the fight's first energy in _start_imps
+		_: assert(false, "start_mod field %s has no rule" % f)
+
+
+## Runner start statuses of the implants: `mode` "set" at newFight, "add" at startImps (page order).
+static func _start_statuses(s: TakeoverState, C: TakeoverContent, mode: String) -> void:
+	for k in s.cfg.imps:
+		var imp: BImplantData = C.implants.get(k, null)
+		if imp == null:
+			continue
+		for op in imp.ops.get("base", []):
+			if String(op["op"]) != "start_status" or String(op.get("mode", "add")) != mode:
+				continue
+			var st: String = String(op["st"])
+			var n: int = TakeoverAmt.static_int(op["n"], C)
+			s.rs[st] = n if mode == "set" else int(s.rs.get(st, 0)) + n
+
+
+## Page `startImps`: additive start statuses, first-turn energy, fight-start triggers, upgraded implants.
+static func _start_imps(s: TakeoverState, C: TakeoverContent) -> void:
+	_start_statuses(s, C, "add")
+	for k in s.cfg.imps:
+		var imp: BImplantData = C.implants.get(k, null)
+		if imp == null:
+			continue
+		for op in imp.ops.get("base", []):
+			if String(op["op"]) == "start_mod" and String(op["field"]) == "energy_turn1":
+				s.en += TakeoverAmt.static_int(op["n"], C)
+			elif String(op["op"]) == "trigger" and String(op["on"]) == "fight.start":
+				TakeoverEffects.run(s, op["then"], TakeoverOpContext.make(s, C))
+	assert(s.cfg.imp_up.is_empty(), "upgraded implants (IUPB) are not ported yet (S3 hand-off)")
+
+
+## Page `applyUq(c, deck)`: the costs of the uniques in the runner's deck, in deck order.
+static func _apply_unique_costs(c: TakeoverFightConfig, deck: Array[TakeoverCardState], C: TakeoverContent) -> void:
+	var F: BFightConfigData = C.fight_config
+	for card in deck:
+		var u: BUniqueData = C.uniques.get(card.k, null)
+		if u == null or u.cost_kind == "":
+			continue
+		match u.cost_kind:
+			"counter": c.counter += u.cost_n
+			"corphp": c.hp_bonus += u.cost_n
+			"esc":
+				if c.esc_from > 0:
+					c.esc_from = maxi(C.lv("escMinFrom"), c.esc_from - u.cost_n)
+					if c.esc_dmg_from > 0:
+						c.esc_dmg_from = maxi(1, c.esc_dmg_from - u.cost_n)
+			"harden":
+				if not c.wst.has(HARDEN_STATUS):
+					c.wst.append(HARDEN_STATUS)
+			"playhp": c.play_hp[card.k] = u.cost_n
+			"start": c.start_rs[u.cost_status] = u.cost_n
+			"implant":
+				if not c.imps.is_empty():
+					c.imps.remove_at(0)
+			_: pass  # junk / maxhp act on the deck and the street, not on the fight
+	if F == null:
+		return
+
+
+## Boss variants c / f: FIREWALLs added by taking TURRETs and NODEs in turn (page fightCfg).
+static func _variant_layout(pv: String, C: TakeoverContent) -> String:
+	var fw_n: int = maxi(C.lv("purgeCFw") if pv.contains("c") else 0, C.lv("dampFw") if pv.contains("f") else 0)
+	var m: Dictionary = {}
+	var order: Array = []
+	for p in (C.wheels["boss"] as BWheelData).layout.split(","):
+		var kv: PackedStringArray = p.split(":")
+		if not m.has(kv[0]):
+			order.append(kv[0])
+		m[kv[0]] = int(kv[1])
+	if not m.has("FIREWALL"):
+		m["FIREWALL"] = 0
+		order.append("FIREWALL")
+	var need: int = maxi(0, fw_n - int(m["FIREWALL"]))
+	var q: int = 0
+	var ord: Array[String] = ["TURRET", "NODE"]
+	while need > 0 and (int(m.get("TURRET", 0)) > 1 or int(m.get("NODE", 0)) > 1):
+		var k: String = ord[q % 2]
+		q += 1
+		if int(m.get(k, 0)) > 1:
+			m[k] = int(m[k]) - 1
+			m["FIREWALL"] = int(m["FIREWALL"]) + 1
+			need -= 1
+	var parts: PackedStringArray = PackedStringArray()
+	for k in order:
+		parts.append("%s:%d" % [k, int(m[k])])
+	return ",".join(parts)
