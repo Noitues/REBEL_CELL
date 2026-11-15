@@ -139,6 +139,15 @@ owned and thrown-out totals.
 - 7.8 Aftermath: HQ damage only if the front reached the HQ, retake, take-back. Source: ENGINE_ORDER C4; ruling 2026-11-08.
 - 7.9 Readability checklist (binding for the screen). Source: PORT_SPEC section 7.3; ruling 2026-11-13.
 
+### 7 draft: the raid round (slice S6, from ENGINE_ORDER B; PROVISIONAL, numbers are levers)
+- A raid runs on a grid layout: corp paths from entries to our HQ (or to a site in a site raid), operatives and beside-
+  the-road devices next to the road, road devices on it more than `gap` cells past the front; the entrance camp and the
+  no-go zone beside lost road are closed. A layout is legal only if the validator accepts it (every refusal is a reason).
+- Each round plays 8 ticks: ranged shots, operative acts (from weapons, mods, traits, talents, synergies and chains),
+  unit moves, walls and devices. A unit reaching the HQ is a breach and costs flat HQ integrity; nothing else damages it.
+- Round end: the front per path moves, kills pay credits and XP, devices overrun by the front are lost, then income,
+  interest and the next shop. The result is facts: units, killed, leaked, front kept, HQ integrity, rounds.
+
 ## 8. World and narrative
 - 8.1 Tone, the Cell, Solace (first corp; the rest hibernated). Source: existing GDD 8 (kept); ruling 2026-10-19 (one corp at a time).
 - 8.2 Corp content generic vs Solace. Source: ART_CANDIDATES 3.9; `NAME_MAP.md`.

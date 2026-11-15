@@ -1,38 +1,39 @@
-# STATE — rules (Campaign B port, slice SY2 sync to v38 / v39) — 2026-11-15
+# STATE — rules (Campaign B port, slice S6 raid core) — 2026-11-15
 
 | | |
 |---|---|
-| Session | SY2 fix-rules agent, Opus (previous: S5) |
-| Branch / commit | port-b/sy2 (merge of game-v2 e593243d into port-campaign-b 97ca473a; sha in the RESULT; not pushed) |
-| Reason | SY2b closed the 5 street diffs; merge committed |
+| Session | S6 fix-rules agent, Opus (previous: SY2) |
+| Branch / commit | port-b/s6 from port-campaign-b 90304cf7 (sha in the RESULT; not pushed) |
+| Reason | end of slice with items left (HANDOFF): context used by the resolver parity |
 
 ## Goal
-Brief `D:/rc_tmp/port_b/briefs/SY2_sync_v38.md`, plus the coordinator's updates: merge e593243d (v39, lever
-`raidWaitStreet`) instead of bd6dc71f; no street replay stops for a mid-street raid.
+Brief `D:/rc_tmp/port_b/briefs/S6_raid_core.md`: raid state, layout + validator, round resolver, site raids, parity with
+the 35 golden raids and the campaign raid rounds, every raid op and role tested. Raids are PROVISIONAL.
 
 ## Done
-- Merge, page `v39-2` (hooks + pinRule text), hook proof 0 differences (101 files, 16,048 steps; plain page
-  `git show e593243d:tools/proto_web/campaign_auto.html`).
-- Export twice byte-identical (138 files), replay_golden 0 mismatches, campaigns re-recorded on v39 (3 won).
-- Exporter: `stations` without `held`, `stations.site_raids`; raid digest `support:` stations and `site_raid` (same edit in
-  replay_golden.js). ops_coverage.js: 0 held. Importer + BCampaignRulesData + smoke check + test_import_b for site raids.
-- `raidWaitStreet` ported (`StreetSession.raids_wait_for_street_end`, test in test_street_rules).
-- Fixtures regenerated: tests/fixtures/b_golden_fights/inputs.json (unchanged), tests/fixtures/b_street/*.
-- Docs: export README, golden README, ENGINE_ORDER G (+ G.7), NAME_MAP rows + clash note, DECISIONS "slice SY2".
-- Tests green: test_takeover_* (63 / 63, 929 forecasts), test_street_generator, test_street_rules, test_import_b,
-  schema smoke, check_import. RED: test_street_golden 46 / 51.
+- Layout / grid / validator / real-city cut (`scripts/core/raid_layout*.gd`, `raid_grid.gd`, `raid_city_cut.gd`): 16
+  library layouts legal (same verdict as the page), one counter-example per rule; Old City cut REFUSED with a reason,
+  `old_city_b` (avoid_shared_entries) legal.
+- State `scripts/state/b_raid_state.gd`; content index `scripts/core/raid_content.gd`; acts `raid_acts.gd`; resolver
+  `raid_round_resolver.gd`; `raid_placement.gd`, `raid_rolls.gd`, `raid_digest.gd`.
+- Engine tables exported (`roles.json engine_tables`), imported into `BRaidRulesData`, smoke check.
+- Parity: golden raids 35 / 35 (450 digests, 960 tick frames, forecast == result); campaign raid rounds 37 / 37.
+- test_raid_ops: every role and chain live; 54 / 65 act fields live; result is facts; HQ damage only on a breach.
+- Docs: TECH_SPEC 5.10, GDD_v3_OUTLINE "7 draft: the raid round", DECISIONS "the raid core (slice S6)".
 
-## SY2b (done): the 5 street diffs
-- Two fight translation gaps (DECISIONS "slice SY2b"): one-debuff clear order (BTakeoverRulesData.debuff_order, page DEBUFFS)
-  and the LEAK floor (selector param `hp_over`). Streets 51 / 51, fights 63 / 63, 929 / 929 forecasts.
-- Probes kept under D:/rc_tmp/port_b/sy2b/: dump_fight.js (page fight digest after every move of a street),
-  probe_street.gd (Godot side, first differing move), page_ev.js (page END TURN acts / ev on a clone).
+## Open items
+1. Crafted-state unit tests for the act fields not live in any golden: chain_any, cross_splash, crowd, head_pay,
+   jam_dmg, pierce_line, reflect, reson, splash_radius, tank_dmg, unpin; and the rules r_asset_* (5, raid setup, S7),
+   r_keep_extra, r_shop_discount, r_xp_mul, r_xp_team. Lists: `NOT_YET_LIVE_*` in tests/unit/test_raid_ops.gd (shrink only).
+2. `newState` / `makeRaid` port (waves via doctrineWave, lane plan, SPAWNER strike rank, turrets, signature devices):
+   test against `tests/fixtures/b_raid/raids.json` `new_state.raw` (seed + opt already exported).
+3. Layout generator (`genLayout` / `genPaths`): test against layouts.json generator samples; the fixtures now carry the
+   generated layout as `gspec.generated`.
+4. Site-raid builder (radius / pad / rounds / core / HQ lanes, roster with supporters within stnSupSpread, wave size
+   and HP by threshold, evacuated end, outcome = lose the site): `site_raid` route facts are in the fixtures; build side
+   is campaign code (with S7).
+5. S8 readability data: frames carry calls / pops / fired / kills per tick; ev has walls, paths, dug, snipes; ranges per
+   act (`rng`, shape) from RaidActs; the incoming waves are `d.waves`; result facts `RaidRoundResolver.make_result`.
 
-## Not done
-- Nothing for SY2 / SY2b (merge committed, port-campaign-b merged in, one precommit --base game-v2 at hand-back).
-- Next: S6 raid core (site raids), S7 campaign (stations). The HQ hack consts in street_session.gd are still consts.
-
-## Recipes
-- Full export: `node tools/proto_web/export/export_proto.js` (about 6 min); campaigns: `--record-campaigns 2,3,4`.
-- Pipeline used: `D:/rc_tmp/port_b/sy2/run39.sh` (record, export x2 + hash, replay, hook proof); fixtures
-  `D:/rc_tmp/port_b/sy2/fix39.sh`; then `godot --headless --path . -s tools/import_b/import_b.gd`.
+## Probes
+- `tools/proto_web/export/raid_fixture.js` rewrites tests/fixtures/b_raid/ (read-only on the page).

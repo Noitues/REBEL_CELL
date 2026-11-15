@@ -1492,6 +1492,18 @@
 		"res://tests/integration/test_rb1_raid_bot.gd": {
 			"seconds": 60.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_raid_layout_validator.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_golden.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_ops.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
 		}
 	}
 }
