@@ -744,6 +744,13 @@
    "description": "The PURGE: raid unit hp +percent on top"
   },
   {
+   "id": "purgeRecall",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v38 (0/1)",
+   "description": "v38 (0/1): the PURGE (Heat 100) recalls every living operative to HQ and is the full-crew fight on the full road with free placement (their stations are unchanged afterward)"
+  },
+  {
    "id": "rackHeal",
    "domain": "campaign",
    "default": 6,
@@ -1106,6 +1113,104 @@
    "default": 14,
    "group": "Safehouse shop",
    "description": "Safehouse shop: upgrade a card, price in credits"
+  },
+  {
+   "id": "siteRaid",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v38 site raids (0/1)",
+   "description": "v38 site raids (0/1): the Heat 25 / 50 / 75 raids hit ONE claimed site (most netruns launched from it since the last raid; none: the latest claimed; no site: the HQ) as a small fight on the streets around it. 0 = the v37 road raids exactly"
+  },
+  {
+   "id": "siteRaidCore",
+   "domain": "campaign",
+   "default": 8,
+   "group": "v38 small fight",
+   "description": "v38 small fight: core hp of the block behind the site (0 = the site falls)"
+  },
+  {
+   "id": "siteRaidHp25",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v38 small fight at Heat 25",
+   "description": "v38 small fight at Heat 25: unit health percent (on top of the road raid's)"
+  },
+  {
+   "id": "siteRaidHp50",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v38 small fight at Heat 50",
+   "description": "v38 small fight at Heat 50: unit health percent (on top of the road raid's)"
+  },
+  {
+   "id": "siteRaidHp75",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v38 small fight at Heat 75",
+   "description": "v38 small fight at Heat 75: unit health percent (on top of the road raid's)"
+  },
+  {
+   "id": "siteRaidHqLanes",
+   "domain": "campaign",
+   "default": 2,
+   "group": null,
+   "description": "v38 small fight at HQ (no claimed site at all): lanes in"
+  },
+  {
+   "id": "siteRaidIncomePct",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v38 small fight",
+   "description": "v38 small fight: percent of the usual raid shop income per round"
+  },
+  {
+   "id": "siteRaidPad",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v38 small fight",
+   "description": "v38 small fight: ground cells around the streets where operatives may stand"
+  },
+  {
+   "id": "siteRaidRadius",
+   "domain": "campaign",
+   "default": 5,
+   "group": "v38 small fight",
+   "description": "v38 small fight: street cells from the target site to the entrance of each lane (at least 3: the closed camp)"
+  },
+  {
+   "id": "siteRaidRounds",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v38 small fight",
+   "description": "v38 small fight: rounds (the first N waves)"
+  },
+  {
+   "id": "siteRaidSupport",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v38 (0/1)",
+   "description": "v38 (0/1): operatives stationed at sites next to the target join the small fight, each on their own side of it (0 = the target's operative alone)"
+  },
+  {
+   "id": "siteRaidWavePct25",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v38 small fight at Heat 25",
+   "description": "v38 small fight at Heat 25: percent of the units of each wave that come (rounded, at least one)"
+  },
+  {
+   "id": "siteRaidWavePct50",
+   "domain": "campaign",
+   "default": 70,
+   "group": "v38 small fight at Heat 50",
+   "description": "v38 small fight at Heat 50: percent of the units of each wave"
+  },
+  {
+   "id": "siteRaidWavePct75",
+   "domain": "campaign",
+   "default": 65,
+   "group": "v38 small fight at Heat 75",
+   "description": "v38 small fight at Heat 75: percent of the units of each wave"
   },
   {
    "id": "siteUnits1",
@@ -5173,6 +5278,13 @@
    "default": 2,
    "group": "v37 stationed raid",
    "description": "v37 stationed raid: cells from its site an operative stationed there may stand (2 = the site's own defense radius)"
+  },
+  {
+   "id": "stnSupSpread",
+   "domain": "raid",
+   "default": 3,
+   "group": "v38 site raid",
+   "description": "v38 site raid: cells from the target site a supporter from the next site may stand (on their own side of it)"
   },
   {
    "id": "stoicArmor",

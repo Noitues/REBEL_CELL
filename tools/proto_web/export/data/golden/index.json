@@ -1,13 +1,13 @@
 {
  "fights": 51,
- "raids": 32,
+ "raids": 34,
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,
   "fights_covered_tags": 308,
-  "raids_candidates": 119,
-  "raids_universe_tags": 78,
-  "raids_covered_tags": 78,
+  "raids_candidates": 128,
+  "raids_universe_tags": 79,
+  "raids_covered_tags": 79,
   "fights_uncovered": [],
   "raids_uncovered": []
  },
@@ -544,22 +544,34 @@
    "moves": 14
   },
   {
-   "file": "raids/30_raid50_nest.json",
+   "file": "raids/30_siteraid_25_1.json",
+   "kind": "raid",
+   "id": "siteraid-25-1",
+   "moves": 13
+  },
+  {
+   "file": "raids/31_raid50_nest.json",
    "kind": "raid",
    "id": "raid50-nest",
    "moves": 16
   },
   {
-   "file": "raids/31_raid50_tall.json",
+   "file": "raids/32_raid50_tall.json",
    "kind": "raid",
    "id": "raid50-tall",
    "moves": 17
   },
   {
-   "file": "raids/32_raid75_tall.json",
+   "file": "raids/33_siteraid_50_2.json",
    "kind": "raid",
-   "id": "raid75-tall",
-   "moves": 14
+   "id": "siteraid-50-2",
+   "moves": 13
+  },
+  {
+   "file": "raids/34_siteraid_75_0.json",
+   "kind": "raid",
+   "id": "siteraid-75-0",
+   "moves": 10
   }
  ]
 }
