@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WEAKEN"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "WEAKENED 3 on any corp segment: its protocol deals 1 less for 3 turns. [DRAW|Draw] a card. Partners: SCRAMBLE, BLACKOUT."
+text_up1 = "WEAKENED 4 on any corp segment: its protocol deals 1 less for 4 turns. [DRAW|Draw] a card. Partners: SCRAMBLE, BLACKOUT."
+text_up2 = "WEAKENED 4 on any corp segment: its protocol deals 1 less for 4 turns. [DRAW|Draw] a card. Partners: SCRAMBLE, BLACKOUT. ++: EXPOSED 1 on the target."
+has_ok_rule = false
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.WEAKEN.fn"
+tx_ref = "$fn:TK.CARDS.WEAKEN.tx"
+ok_ref = ""
+why = ""
+up2_rider = "exp"
+unique_def = {}
+id = &"b_card_weaken"
+proto_id = "WEAKEN"

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PLAGUE HEART"
+cost = 2
+cost_up1 = 1
+cost_up2 = 0
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk card to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it."
+text_up2 = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it. ++: costs 0."
+has_ok_rule = true
+has_why = false
+nm = "PLAGUE HEART"
+fn_ref = "$fn:TK.CARDS.U_PLAGUE.fn"
+tx_ref = "$fn:TK.CARDS.U_PLAGUE.tx"
+ok_ref = "$fn:TK.CARDS.U_PLAGUE.ok"
+why = ""
+up2_rider = ""
+unique_def = {
+"build": "VIRUS",
+"class": "SAPPER",
+"cost": {
+"card": "GLITCH",
+"k": "junk",
+"n": 1,
+"tx": "adds 1 GLITCH junk card to your deck when you take it"
+}
+}
+id = &"b_card_u_plague"
+proto_id = "U_PLAGUE"

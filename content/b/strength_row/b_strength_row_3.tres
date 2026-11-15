@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BStrengthRowData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_strength_row_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 2
+wall = 0
+seal = 0
+counter = 1
+flip = 0
+seq = 0
+shield = 0
+plan = 0
+pro = 0
+hit = 0
+esc = 0
+crush = 0
+wave_b = 0
+wave_s = 0
+wave_l = 0
+buff = PackedStringArray()
+p4 = false
+id = &"b_strength_row_3"
+proto_id = "3"

@@ -34,6 +34,41 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-14 — Campaign B schema entry (port-campaign-b, slice S1; CLAUDE.md rule 8 exception)
+Decision: the Campaign B port is the stated exception to "keep `scripts/data/` schema changes minimal" (PORT_SPEC 4.2): one
+schema per content kind, generated from the prototype export by `tools/import_b/import_b.gd` into `content/b/<kind>/<id>.tres`
+and `content/config/b_{fight,street,campaign}_config.tres`. All extend `BContentData` (`id` = `b_<kind>_<proto id lowercased>`,
+`proto_id` = the prototype id verbatim, `validate()`, `to_canonical()`). Every field is always written (explicit defaults).
+- **Schemas (24):** `BCardData` (180: 174 playable + 14 unique + 6 junk rows of cards.json; `fn_ref` / `tx_ref` / `ok_ref` keep the
+  `$fn:` paths opaque until S1b), `BImplantData` (53), `BUniqueData` (14), `BJunkData` (6), `BStatusData` (25), `BBuildData` (12,
+  with the implant upgrade rider and v18b cards), `BClassData` (4), `BTalentData` (32), `BTraitData` (18), `BTraitSynergyData` (14),
+  `BWheelData` (29: layout text + parsed counts, plan, wall / seal rule, archetype), `BPlanData` (18), `BPlanStepData` (28: effects as
+  `{kind, params}`; the plan step WAVE is the data kind `wave`, SURGE in text and code, NAME_MAP 1), `BProtocolData` (8 segment types),
+  `BStrengthRowData` (8), `BRefDeckData` (180), `BStreetSampleData` (10 parity streets), `BRelicData` (5), and three singletons:
+  `BTakeoverRulesData`, `BStreetRulesData`, `BCampaignRulesData` (the lists, labels and tables that are not one row per id: boss
+  phases, site-tier -> strength row map, Heat marks, city names, hacks, class XP thresholds).
+- **Typed configs (generated .gd + .tres):** `BFightConfigData` (291 levers), `BStreetConfigData` (16), `BCampaignConfigData` (192).
+  Field = snake_case of the lever id, `PROTO_IDS` maps back, group and description become `@export_group` and `##` text. The .gd holds
+  names, types and docs only (type zero as default): tuning a lever changes the .tres, never a script.
+- **int / float:** every lever is an int except those listed in `FLOAT_LEVERS` of `tools/import_b/b_import_lib.gd` (today only
+  `broodHp` 0.75); percents and multipliers are integers, as the prototype computes them. A lever whose export value is a non-integer
+  and is not listed fails the importer (a deliberate review point). Five campaign levers are strings (`tierD1..HQ`, `doctrineFrom`).
+- **RAID HOLD:** weapons, mods, devices, emplacements, units, doctrines, raid_levels, chains, roles, rbuilds, layouts, site_slots,
+  ref_crews and the 263 `config == "raid"` levers are not imported; the importer reports them as "skipped: raid hold".
+- **Cross checks the importer enforces (fail loudly):** every grouped lever table of the export (campaign heat / raid_schedule /
+  recruit / prices / site levers, street_gen levers and weights, strength selection levers, SURGE levers) equals `levers.json`;
+  wheel `plan_steps` equal `plans.json`; every reference deck card, build card and implant, plan step and wheel id resolves.
+- **Tier `importer`:** `tests/unit/test_import_b.gd` (idempotent bytes, counts + hash equal the export, ids do not collide with old
+  content, raid hold, loud failures, "tuning is data only" at the importer level). `tools/precommit.sh` runs `import_b` +
+  `check_import` when the export, a `b_*` schema or the importer changes.
+- **Not yet data (S1b):** card, status, unique, trait and talent NUMBERS are still inside the prototype functions (`$fn:` refs) and
+  the card texts. "Tuning is data only" therefore holds for levers, wheels, strength rows, prices, street rules and reference decks,
+  not yet for card effects.
+- **Open questions for the designer / S3:** (1) `wheels.json` says "12 starting segment types" but 18 of 29 wheels list 11; the
+  schema accepts 11 or 12 until S3 says whether the 12th is a start segment added by setup. (2) The export texts carry mojibake
+  ("Ã—" for "x", "â—†" for a glyph) in a few strings (`traits`, `protocols` glyphs): imported verbatim; the fix belongs in the
+  prototype export. (3) `wheels.json` `hp` is -1 on one wheel and absent on 14: both are written -1 ("no override").
+
 ### 2026-11-14 — Campaign B port: the Takeover fight board carries the locked combat family (ART_CANDIDATES 3.3)
 Designer: "Carry the style over per your recommendation." The STYLE SYSTEM of the locked family (ART CALL 53,
 `docs/concepts/combat_redesign/locked/` on art-pass) carries over to the Takeover board: spinner in xerox flat inks with a

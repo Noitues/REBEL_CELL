@@ -18,6 +18,8 @@ spinning 30-tick wheels; a campaign layer adds a City Grid map, Heat, and raid d
   `python tools/run_tests.py` (4 shards; `-j N` for N). Fast tier for iteration (a
   couple of minutes): `python tools/run_tests.py --tier fast`. See `docs/TEST_SUITE.md`.
 - Schema smoke test: `godot --headless --path . -s tools/schema_smoke_test.gd`
+- Campaign B import (generated content, never hand-edited): `godot --headless --path . -s tools/import_b/import_b.gd`
+- Campaign B import check (counts + content hash vs the export): `godot --headless --path . -s tools/import_b/check_import.gd`
 - Content validation (from M0): `godot --headless --path . -s tools/validate_content.gd`
 - Anything that must render in a real window (Movie Maker captures, storyboard, motion
   lab, profiling): `python tools/run_windowed.py --log <file> -- <godot args>`, from a

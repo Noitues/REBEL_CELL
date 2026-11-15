@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CLUSTER PACK"
+rarity = "uncommon"
+price_credits = 16
+text = "Cluster pack: the first area card you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH)."
+plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+spike = false
+build = "SPLASH"
+id = &"b_implant_clusterpack"
+proto_id = "CLUSTERPACK"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "THORNS"
+holder = "runner"
+side = "buff"
+icon = "THN"
+text = "A corp protocol that damages one of your segments takes 1 per stack back (the segment that ran it)."
+text_ref = "$fn:TK.ST.THORNS.tx"
+levers = PackedStringArray("stThorns")
+duration_rule = "perm"
+runner_debuff = false
+id = &"b_status_thorns"
+proto_id = "THORNS"

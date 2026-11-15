@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GHOST POINTER"
+rarity = "uncommon"
+price_credits = 16
+text = "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments."
+plus = "start with THORNS 1 (FIRE bonus)"
+spike = false
+build = "FIRE"
+id = &"b_implant_ghostptr"
+proto_id = "GHOSTPTR"

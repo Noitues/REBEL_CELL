@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REGULATOR"
+rarity = "uncommon"
+price_credits = 15
+text = "Regulator: the free-card limit is gone (zero-cost cards stay free). Build: ENERGY."
+plus = "+1 energy on the first turn (ENERGY bonus)"
+spike = false
+build = "ENERGY"
+id = &"b_implant_regulator"
+proto_id = "REGULATOR"

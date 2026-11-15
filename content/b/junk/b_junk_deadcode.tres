@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD CODE"
+cost = 0
+text = "Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
+why = "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again."
+lever_burn_hp = ""
+levers = "junkDead"
+playable_junk = false
+id = &"b_junk_deadcode"
+proto_id = "DEADCODE"

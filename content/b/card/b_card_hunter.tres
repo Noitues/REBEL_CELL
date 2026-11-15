@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HUNTER-KILLER"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its corp neighbors become MARKED, so the next HUNTER-KILLER has a target. Needs TAG, PROFILE."
+text_up1 = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its corp neighbors become MARKED, so the next HUNTER-KILLER has a target. Costs 0. Needs TAG, PROFILE."
+text_up2 = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its corp neighbors become MARKED, so the next HUNTER-KILLER has a target. Costs 0. Needs TAG, PROFILE. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = "HUNTER-KILLER"
+fn_ref = "$fn:TK.CARDS.HUNTER.fn"
+tx_ref = "$fn:TK.CARDS.HUNTER.tx"
+ok_ref = "$fn:TK.CARDS.HUNTER.ok"
+why = ""
+up2_rider = "exp"
+unique_def = {}
+id = &"b_card_hunter"
+proto_id = "HUNTER"

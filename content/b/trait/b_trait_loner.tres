@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LONER"
+text = "+1 damage and +1 reach while no other operator stands within 2 cells (alone on its stretch of road). Partners: NEST, the Lone Wolf Rig mod, a Relay Mast."
+signature_for = PackedStringArray()
+id = &"b_trait_loner"
+proto_id = "LONER"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "MARKSMAN CHIP"
+rarity = "common"
+price_credits = 10
+text = "Marksman chip: card hits deal +1 on MARKED segments (MARK)."
+plus = "the weakest corp segment starts MARKED too (MARK bonus)"
+spike = false
+build = "MARK"
+id = &"b_implant_marksman"
+proto_id = "MARKSMAN"

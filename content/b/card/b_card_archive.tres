@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ARCHIVE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "DRAW"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DRAW")
+builds_v18 = PackedStringArray("DRAW")
+price_credits = 8
+text_base = "[DRAW|Draw] 1 card for every 3 cards in your discard pile (at most 3). Partners: SKIM, RECURSION, BOOTSTRAP."
+text_up1 = "[DRAW|Draw] 1 card for every 3 cards in your discard pile (at most 4). Partners: SKIM, RECURSION, BOOTSTRAP."
+text_up2 = "[DRAW|Draw] 1 card for every 3 cards in your discard pile (at most 4). Partners: SKIM, RECURSION, BOOTSTRAP. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.ARCHIVE.fn"
+tx_ref = "$fn:TK.CARDS.ARCHIVE.tx"
+ok_ref = "$fn:TK.CARDS.ARCHIVE.ok"
+why = ""
+up2_rider = "en"
+unique_def = {}
+id = &"b_card_archive"
+proto_id = "ARCHIVE"

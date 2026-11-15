@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SANCTUARY"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray("BLOCK")
+price_credits = 8
+text_base = "SEAL one of your segments for the corp's next END TURN: immune to its damage, virus and being taken, and its own protocol does not fire. A CRUSH or the front of a WAVE hits it and is absorbed (a WAVE stops there). Partners: GUARD, BULKHEAD, JAM."
+text_up1 = "SEAL one of your segments for the corp's next END TURN: immune to its damage, virus and being taken, and its own protocol does not fire. A CRUSH or the front of a WAVE hits it and is absorbed (a WAVE stops there). Costs 0. Partners: GUARD, BULKHEAD, JAM."
+text_up2 = "SEAL one of your segments for the corp's next END TURN: immune to its damage, virus and being taken, and its own protocol does not fire. A CRUSH or the front of a WAVE hits it and is absorbed (a WAVE stops there). Costs 0. Partners: GUARD, BULKHEAD, JAM. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = "SANCTUARY"
+fn_ref = "$fn:TK.CARDS.SANCTUARY.fn"
+tx_ref = "$fn:TK.CARDS.SANCTUARY.tx"
+ok_ref = "$fn:TK.CARDS.SANCTUARY.ok"
+why = ""
+up2_rider = "plate"
+unique_def = {}
+id = &"b_card_sanctuary"
+proto_id = "SANCTUARY"

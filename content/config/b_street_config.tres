@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BStreetConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_street_config_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+id = &"b_street_config"
+proto_id = "street"
+iw_c1 = 50
+iw_c2 = 30
+iw_r1 = 15
+iw_r2 = 28
+iw_u1 = 35
+iw_u2 = 42
+rw_c0 = 62
+rw_c1 = 40
+rw_c2 = 28
+rw_r0 = 8
+rw_r1 = 18
+rw_r2 = 30
+rw_u0 = 30
+rw_u1 = 42
+rw_u2 = 42
+up2_cost_from = 2

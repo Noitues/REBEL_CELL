@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "HEAVY"
+trait_id = "BRAWLER"
+text = "HEAVY hits within 1 node deal ×2 and ignore armor."
+short_text = "HEAVY within 1 node: x2, ignores armor"
+id = &"b_trait_synergy_breacher"
+proto_id = "BREACHER"

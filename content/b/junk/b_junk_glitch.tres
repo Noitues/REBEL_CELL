@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GLITCH"
+cost = 0
+text = "Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel."
+why = "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and cards."
+lever_burn_hp = ""
+levers = ""
+playable_junk = false
+id = &"b_junk_glitch"
+proto_id = "GLITCH"

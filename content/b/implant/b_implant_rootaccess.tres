@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ROOT ACCESS"
+rarity = "uncommon"
+price_credits = 16
+text = "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE."
+plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
+spike = false
+build = "DISABLE"
+id = &"b_implant_rootaccess"
+proto_id = "ROOTACCESS"

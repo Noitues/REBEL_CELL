@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 8
+glyph = "◆"
+fire_text = "The block server. Fires for you: 1 damage to every corp segment."
+protocol_name = "OVERRIDE"
+protocol_text = "+1 integrity to every corp segment and 2 damage to each of your neighbors."
+protocol_ref = "$fn:TK.PRO.CORE.tx"
+raid_role = "server keys (the corp HQ route is shown)"
+id = &"b_protocol_core"
+proto_id = "CORE"

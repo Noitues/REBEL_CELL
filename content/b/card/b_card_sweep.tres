@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SWEEP"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "[EXHAUST|Exhaust] the worst junk card in your hand (BURN, LEAK, HANDSHAKE, TOLL, DEAD CODE, GLITCH, in that order) and [DRAW|draw] 1. Answers the corp's junk."
+text_up1 = "[EXHAUST|Exhaust] the worst junk card in your hand (BURN, LEAK, HANDSHAKE, TOLL, DEAD CODE, GLITCH, in that order) and [DRAW|draw] 2. Answers the corp's junk."
+text_up2 = "[EXHAUST|Exhaust] the worst junk card in your hand (BURN, LEAK, HANDSHAKE, TOLL, DEAD CODE, GLITCH, in that order) and [DRAW|draw] 2. Answers the corp's junk. ++: +1 energy."
+has_ok_rule = true
+has_why = true
+nm = ""
+fn_ref = "$fn:TK.CARDS.SWEEP.fn"
+tx_ref = "$fn:TK.CARDS.SWEEP.tx"
+ok_ref = "$fn:TK.CARDS.SWEEP.ok"
+why = "no junk card in your hand"
+up2_rider = "en"
+unique_def = {}
+id = &"b_card_sweep"
+proto_id = "SWEEP"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHROUD"
+holder = "runner"
+side = "buff"
+icon = "SHR"
+text = "The next health you would lose is prevented, 1 per stack."
+text_ref = "$fn:TK.ST.SHROUD.tx"
+levers = PackedStringArray()
+duration_rule = "used"
+runner_debuff = false
+id = &"b_status_shroud"
+proto_id = "SHROUD"

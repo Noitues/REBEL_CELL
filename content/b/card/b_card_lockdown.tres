@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LOCKDOWN"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "rare"
+kind = "DISABLE"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("FIXER", "HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every corp segment next to one of yours is scrambled: its protocol does not run this END TURN. Partners: SOFT SPOT."
+text_up1 = "Every corp segment next to one of yours is scrambled: its protocol does not run this END TURN. Costs 1. Partners: SOFT SPOT."
+text_up2 = "Every corp segment next to one of yours is scrambled: its protocol does not run this END TURN. Costs 1. Partners: SOFT SPOT. ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.LOCKDOWN.fn"
+tx_ref = "$fn:TK.CARDS.LOCKDOWN.tx"
+ok_ref = "$fn:TK.CARDS.LOCKDOWN.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_lockdown"
+proto_id = "LOCKDOWN"

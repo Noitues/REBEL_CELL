@@ -1,0 +1,59 @@
+class_name BTakeoverRulesData
+extends BContentData
+## The Takeover (fight) tables that are not one row per id: strength-table meta, boss phases, crush types,
+## segment glossary, card pools, build tables, ref-deck tables. One resource, id b_takeover_rules.
+## Numbers that tune fights are levers (BFightConfigData); this holds the structure around them.
+
+## strength_table.json `columns`: column -> meaning.
+@export var strength_columns: Dictionary = {}
+## strength_table.json `default_row_by_site_tier`: site tier ("1".."4") -> [row for layers 1-3, 4-6, 7+].
+@export var default_row_by_site_tier: Dictionary = {}
+## strength_table.json `selection_levers`: the lever names that choose the row (checked against the levers).
+@export var strength_selection_levers: PackedStringArray = PackedStringArray()
+## plans.json `boss_phases`: one Array of plan step ids per boss phase.
+@export var boss_phases: Array = []
+@export var boss_notes: PackedStringArray = PackedStringArray()
+## plans.json `crush_types`: wheel id -> "crush" | "wave" (the SURGE step is "wave" in the data).
+@export var crush_types: Dictionary = {}
+## plans.json `wave_levers`: the lever names the SURGE step reads (checked against the levers).
+@export var wave_lever_names: PackedStringArray = PackedStringArray()
+## protocols.json `kw`: keyword -> [short name, glossary text].
+@export var keyword_glossary: Dictionary = {}
+@export var pointer_levers: PackedStringArray = PackedStringArray()
+## cards.json: the ++ rider texts, and the neutral / pool card id lists.
+@export var up2_rider_texts: Dictionary = {}
+@export var neutral_cards: PackedStringArray = PackedStringArray()
+@export var pool_cards: PackedStringArray = PackedStringArray()
+## builds.json extras.
+@export var build_v18b_neutral: PackedStringArray = PackedStringArray()
+@export var build_v18b_imps: PackedStringArray = PackedStringArray()
+@export var counter_wheel_keys: PackedStringArray = PackedStringArray()
+@export var new_wheel_keys: PackedStringArray = PackedStringArray()
+## uniques.json `roll`: field -> the lever name or stream name it reads.
+@export var unique_roll_refs: Dictionary = {}
+## junk.json `uqJunk`: opaque "$fn:" reference.
+@export var unique_junk_ref: String = ""
+## ref_decks.json tables: cell -> strength row, boss Heat, bands, growth tables, cells, implant lists, cores.
+@export var ref_cell_rows: Dictionary = {}
+@export var ref_boss_heat: int = 0
+@export var ref_bands: PackedStringArray = PackedStringArray()
+@export var ref_cells: PackedStringArray = PackedStringArray()
+@export var ref_growth: Dictionary = {}
+@export var ref_general_implants: PackedStringArray = PackedStringArray()
+@export var ref_neutral_implants: PackedStringArray = PackedStringArray()
+@export var ref_cores: Dictionary = {}
+
+
+func kind_name() -> String:
+	return "takeover_rules"
+
+
+func validate() -> PackedStringArray:
+	var errors := super.validate()
+	if strength_columns.is_empty() or default_row_by_site_tier.size() != 4:
+		errors.append("Takeover rules: strength meta incomplete.")
+	if boss_phases.size() != 3:
+		errors.append("Takeover rules: expected 3 boss phases, found %d." % boss_phases.size())
+	if ref_cells.size() != 5 or ref_bands.size() != 3:
+		errors.append("Takeover rules: reference deck cells or bands incomplete.")
+	return errors

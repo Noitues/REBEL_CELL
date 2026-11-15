@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "UNBROKEN LINE"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)."
+text_up1 = "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. Costs 0. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)."
+text_up2 = "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. Costs 0. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN). ++: draw a card."
+has_ok_rule = true
+has_why = false
+nm = "UNBROKEN LINE"
+fn_ref = "$fn:TK.CARDS.U_CHAIN.fn"
+tx_ref = "$fn:TK.CARDS.U_CHAIN.tx"
+ok_ref = "$fn:TK.CARDS.U_CHAIN.ok"
+why = ""
+up2_rider = "draw"
+unique_def = {
+"build": "CHAIN",
+"class": "GUNNER",
+"cost": {
+"k": "harden",
+"n": 1,
+"tx": "the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)"
+}
+}
+id = &"b_card_u_chain"
+proto_id = "U_CHAIN"

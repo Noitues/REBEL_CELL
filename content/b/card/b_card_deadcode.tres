@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD CODE"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "start"
+archetype_name = "Starter"
+rarity = "junk"
+kind = "ATTACK"
+exhaust = false
+junk = true
+unique = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
+text_up1 = "Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
+text_up2 = "Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
+has_ok_rule = true
+has_why = true
+nm = "DEAD CODE"
+fn_ref = "$fn:TK.CARDS.DEADCODE.fn"
+tx_ref = "$fn:TK.CARDS.DEADCODE.tx"
+ok_ref = "$fn:TK.CARDS.DEADCODE.ok"
+why = "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again."
+up2_rider = ""
+unique_def = {}
+id = &"b_card_deadcode"
+proto_id = "DEADCODE"

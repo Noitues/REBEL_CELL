@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "AUTO-DOC"
+rarity = "uncommon"
+price_credits = 16
+text = "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK)."
+plus = "start with PLATING 1 (BLOCK bonus)"
+spike = false
+build = "BLOCK"
+id = &"b_implant_autodoc"
+proto_id = "AUTODOC"

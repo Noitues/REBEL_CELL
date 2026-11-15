@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LOCK-ON"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer]."
+text_up1 = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer]. Costs 0."
+text_up2 = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer]. Costs 0. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = "LOCK-ON"
+fn_ref = "$fn:TK.CARDS.LOCKON.fn"
+tx_ref = "$fn:TK.CARDS.LOCKON.tx"
+ok_ref = "$fn:TK.CARDS.LOCKON.ok"
+why = ""
+up2_rider = "plate"
+unique_def = {}
+id = &"b_card_lockon"
+proto_id = "LOCKON"

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DISARM"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("FIXER", "HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Pick an [ARMED|armed] corp type: none of that type run their protocol this END TURN."
+text_up1 = "Pick an [ARMED|armed] corp type: none of that type run their protocol this END TURN. Costs 1."
+text_up2 = "Pick an [ARMED|armed] corp type: none of that type run their protocol this END TURN. Costs 1. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.DISARM.fn"
+tx_ref = "$fn:TK.CARDS.DISARM.tx"
+ok_ref = "$fn:TK.CARDS.DISARM.ok"
+why = ""
+up2_rider = "exp"
+unique_def = {}
+id = &"b_card_disarm"
+proto_id = "DISARM"

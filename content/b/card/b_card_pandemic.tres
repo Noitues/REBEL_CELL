@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PANDEMIC"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "VIRUS"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every corp segment with [VIRUS] doubles it; then every corp segment next to an infected one that has none gets 1. Partners: every VIRUS card."
+text_up1 = "Every corp segment with [VIRUS] doubles it; then every corp segment next to an infected one that has none gets 1. Costs 1. Partners: every VIRUS card."
+text_up2 = "Every corp segment with [VIRUS] doubles it; then every corp segment next to an infected one that has none gets 1. Costs 1. Partners: every VIRUS card. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = ""
+fn_ref = "$fn:TK.CARDS.PANDEMIC.fn"
+tx_ref = "$fn:TK.CARDS.PANDEMIC.tx"
+ok_ref = "$fn:TK.CARDS.PANDEMIC.ok"
+why = ""
+up2_rider = "vir"
+unique_def = {}
+id = &"b_card_pandemic"
+proto_id = "PANDEMIC"

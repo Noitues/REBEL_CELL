@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "POWER"
+band = "STRONG"
+cell = "t3a"
+class_id = "FIXER"
+strength_row = 5
+boss = false
+deck = PackedStringArray("BREACH+", "BREACH+", "CATALYST+", "CONVERGENCE++", "FEEDBACK LOOP+", "FOOTHOLD++", "OVERLOAD+", "OVERWATCH+", "SCRAMBLE+", "SLIPSTREAM+", "SYSTEM CALL++", "SYSTEM CALL++", "TEMPO ENGINE+", "TWIN BREACH+")
+deck_size = 14
+implants = PackedStringArray("POWERCELL", "OVERSEER", "THORNCOAT", "HEATSINK", "FAILSAFE", "PLATED", "ZERODAY", "CAPACITOR")
+id = &"b_ref_deck_power_strong_t3a"
+proto_id = "POWER/STRONG/t3a"

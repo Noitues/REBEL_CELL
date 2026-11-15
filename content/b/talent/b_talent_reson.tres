@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "RESONANCE"
+text = "Its splash hits deal +1 for each other unit on the node (up to +3)."
+class_id = ""
+id = &"b_talent_reson"
+proto_id = "RESON"

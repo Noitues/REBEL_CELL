@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "THROTTLED"
+holder = "runner"
+side = "debuff"
+icon = "THR"
+text = "You have 1 less energy next turn per stack."
+text_ref = "$fn:TK.ST.THROTTLED.tx"
+levers = PackedStringArray()
+duration_rule = "used"
+runner_debuff = true
+id = &"b_status_throttled"
+proto_id = "THROTTLED"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HOT STREAK"
+rarity = "uncommon"
+price_credits = 17
+text = "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN."
+plus = "start with FOCUS 1 (CHAIN bonus)"
+spike = false
+build = "CHAIN"
+id = &"b_implant_hotstreak"
+proto_id = "HOTSTREAK"

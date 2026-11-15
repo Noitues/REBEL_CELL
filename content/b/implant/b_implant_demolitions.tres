@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEMOLITIONS"
+rarity = "uncommon"
+price_credits = 16
+text = "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY."
+plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
+spike = false
+build = "DELAY"
+id = &"b_implant_demolitions"
+proto_id = "DEMOLITIONS"

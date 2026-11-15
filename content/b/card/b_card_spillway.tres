@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SPILLWAY"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray("BLOCK")
+price_credits = 12
+text_base = "Spend every point of integrity above 3 on one of your segments (at most 30): each corp segment next to it takes that much damage, multiplied by 3 if the segment has a GUARD. The finisher of a fortress: stored integrity becomes takes. Partners: SANDBAG, FORTIFY, BASTION."
+text_up1 = "Spend every point of integrity above 2 on one of your segments (at most 30): each corp segment next to it takes that much damage, multiplied by 3 if the segment has a GUARD. The finisher of a fortress: stored integrity becomes takes. Partners: SANDBAG, FORTIFY, BASTION."
+text_up2 = "Spend every point of integrity above 2 on one of your segments (at most 30): each corp segment next to it takes that much damage, multiplied by 3 if the segment has a GUARD. The finisher of a fortress: stored integrity becomes takes. Partners: SANDBAG, FORTIFY, BASTION. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = true
+nm = "SPILLWAY"
+fn_ref = "$fn:TK.CARDS.SPILLWAY.fn"
+tx_ref = "$fn:TK.CARDS.SPILLWAY.tx"
+ok_ref = "$fn:TK.CARDS.SPILLWAY.ok"
+why = "needs one of your segments next to a corp segment with integrity above the floor"
+up2_rider = "plate"
+unique_def = {}
+id = &"b_card_spillway"
+proto_id = "SPILLWAY"

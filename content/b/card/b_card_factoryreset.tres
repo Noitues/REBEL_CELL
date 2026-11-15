@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FACTORY RESET"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists. Answer to the BERSERKER and MIMIC wheels."
+text_up1 = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists. [DRAW|Draw] a card. Answer to the BERSERKER and MIMIC wheels."
+text_up2 = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists. [DRAW|Draw] a card. Answer to the BERSERKER and MIMIC wheels. ++: draw a card."
+has_ok_rule = true
+has_why = true
+nm = "FACTORY RESET"
+fn_ref = "$fn:TK.CARDS.FACTORYRESET.fn"
+tx_ref = "$fn:TK.CARDS.FACTORYRESET.tx"
+ok_ref = "$fn:TK.CARDS.FACTORYRESET.ok"
+why = "the wheel has no ENRAGE or ADAPT to reset"
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_factoryreset"
+proto_id = "FACTORYRESET"

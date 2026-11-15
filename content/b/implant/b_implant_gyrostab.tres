@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GYRO STABILIZER"
+rarity = "common"
+price_credits = 10
+text = "Gyro stabilizer: NUDGE draws 1 more card (POINTER)."
+plus = "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
+spike = false
+build = "POINTER"
+id = &"b_implant_gyrostab"
+proto_id = "GYROSTAB"

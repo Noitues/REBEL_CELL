@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LEAK"
+cost = 0
+text = "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
+why = "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor)."
+lever_burn_hp = ""
+levers = "leakDmg, leakFloor, junkLeak"
+playable_junk = false
+id = &"b_junk_leak"
+proto_id = "LEAK"

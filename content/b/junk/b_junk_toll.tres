@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TOLL"
+cost = 0
+text = "Junk. Cannot be played. While it is in your hand each of your other cards costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it."
+why = "TOLL: junk, cannot be played. While it is in your hand every other card you play costs 1 more."
+lever_burn_hp = ""
+levers = "tollMax, junkToll"
+playable_junk = false
+id = &"b_junk_toll"
+proto_id = "TOLL"

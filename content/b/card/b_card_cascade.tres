@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CASCADE FAILURE"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every corp segment doubles its CORRODE and EXPOSED stacks, and every corroding one gets 1 [VIRUS|virus]. Partners: ROT, RUST BOMB, EXPOSE."
+text_up1 = "Every corp segment doubles its CORRODE and EXPOSED stacks, and every corroding one gets 1 [VIRUS|virus]. Costs 1. Partners: ROT, RUST BOMB, EXPOSE."
+text_up2 = "Every corp segment doubles its CORRODE and EXPOSED stacks, and every corroding one gets 1 [VIRUS|virus]. Costs 1. Partners: ROT, RUST BOMB, EXPOSE. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = true
+nm = "CASCADE FAILURE"
+fn_ref = "$fn:TK.CARDS.CASCADE.fn"
+tx_ref = "$fn:TK.CARDS.CASCADE.tx"
+ok_ref = "$fn:TK.CARDS.CASCADE.ok"
+why = "no corp segment is corroding or exposed"
+up2_rider = "vir"
+unique_def = {}
+id = &"b_card_cascade"
+proto_id = "CASCADE"

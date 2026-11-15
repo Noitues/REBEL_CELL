@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1562,4 +1562,125 @@ func _s5_netrun_config() -> int:
 	o.waves_tower = [&"burst"]
 	var o2 := OperativeState.from_dict(o.to_dict())
 	if o2.waves_deck != o.waves_deck or o2.waves_tower != o.waves_tower: fails += 1
+	return fails
+
+
+## Port S1 (Campaign B): every generated-content schema validates a well-formed row, refuses a malformed
+## one, and the shipped lever configs carry one field per lever (PROTO_IDS), typed as the schema says.
+func _s1_campaign_b_schemas() -> int:
+	var fails := 0
+	var kinds: Array = [
+		[BCardData, "card"], [BImplantData, "implant"], [BUniqueData, "unique"], [BJunkData, "junk"], [BStatusData, "status"],
+		[BBuildData, "build"], [BClassData, "class"], [BTalentData, "talent"], [BTraitData, "trait"],
+		[BTraitSynergyData, "trait_synergy"], [BWheelData, "wheel"], [BPlanData, "plan"], [BPlanStepData, "plan_step"],
+		[BProtocolData, "protocol"], [BStrengthRowData, "strength_row"], [BRefDeckData, "ref_deck"],
+		[BStreetSampleData, "street_sample"], [BRelicData, "relic"], [BTakeoverRulesData, "takeover_rules"],
+		[BStreetRulesData, "street_rules"], [BCampaignRulesData, "campaign_rules"], [BFightConfigData, "fight_config"],
+		[BStreetConfigData, "street_config"], [BCampaignConfigData, "campaign_config"],
+	]
+	for pair in kinds:
+		var r: BContentData = (pair[0] as GDScript).new()
+		if r.kind_name() != pair[1]:
+			print("S1 schema ", pair[1], ": kind_name is '", r.kind_name(), "'")
+			fails += 1
+		if r.validate().is_empty():
+			print("S1 schema ", pair[1], ": a default row (no id, no proto id) validated")
+			fails += 1
+		r.id = StringName("b_%s_x" % pair[1])
+		r.proto_id = "X"
+		var base_errors: PackedStringArray = r.validate()
+		for e in base_errors:
+			if "id must start" in e or "proto_id" in e or "no kind_name" in e:
+				print("S1 schema ", pair[1], ": ", e)
+				fails += 1
+		var wrong: BContentData = (pair[0] as GDScript).new()
+		wrong.id = &"b_zzz_x"
+		wrong.proto_id = "X"
+		if wrong.validate().is_empty():
+			print("S1 schema ", pair[1], ": a wrong-kind id validated")
+			fails += 1
+	# Specific refusals: one malformed row per rule-bearing schema.
+	var card := BCardData.new()
+	card.id = &"b_card_x"
+	card.proto_id = "X"
+	card.text_base = "t"
+	if not card.validate().is_empty():
+		print("S1 card: a minimal good card failed: ", card.validate())
+		fails += 1
+	card.rarity = "mythic"
+	card.target = "everywhere"
+	card.fn_ref = "TK.CARDS.X.fn"
+	if card.validate().size() != 3:
+		print("S1 card: expected 3 problems (rarity, target, fn_ref), got ", card.validate())
+		fails += 1
+	var wheel := BWheelData.new()
+	wheel.id = &"b_wheel_x"
+	wheel.proto_id = "x"
+	wheel.layout_counts = {"TURRET": 11}
+	if not wheel.validate().is_empty():
+		print("S1 wheel: a good wheel failed: ", wheel.validate())
+		fails += 1
+	wheel.layout_counts = {"TURRET": 5}
+	wheel.plan_id = "p"
+	if wheel.validate().size() != 2:
+		print("S1 wheel: expected 2 problems (size, plan without steps), got ", wheel.validate())
+		fails += 1
+	var step := BPlanStepData.new()
+	step.id = &"b_plan_step_x"
+	step.proto_id = "x"
+	step.effects = [{"kind": "strike", "params": {"m": 1}}]
+	if not step.validate().is_empty():
+		print("S1 plan step: a good step failed: ", step.validate())
+		fails += 1
+	step.effects = [{"kind": "teleport", "params": {}}]
+	if step.validate().is_empty():
+		print("S1 plan step: an unknown operation validated")
+		fails += 1
+	var deck := BRefDeckData.new()
+	deck.id = &"b_ref_deck_x"
+	deck.proto_id = "x"
+	deck.deck = PackedStringArray(["A", "B"])
+	deck.deck_size = 3
+	if deck.validate().is_empty():
+		print("S1 ref deck: a deck_size mismatch validated")
+		fails += 1
+	var status := BStatusData.new()
+	status.id = &"b_status_x"
+	status.proto_id = "x"
+	status.holder = "moon"
+	if status.validate().is_empty():
+		print("S1 status: an unknown holder validated")
+		fails += 1
+	var rules := BCampaignRulesData.new()
+	rules.id = &"b_campaign_rules"
+	rules.proto_id = "campaign_rules"
+	rules.corps = PackedStringArray(["A"])
+	rules.heat_mark_levers = PackedStringArray(["a", "b"])
+	rules.heat_marks = PackedInt32Array([50, 25])
+	rules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
+	if rules.validate().is_empty():
+		print("S1 campaign rules: falling Heat marks validated")
+		fails += 1
+	# Shipped configs: one field per lever, the float lever typed float, and a clean validate().
+	for cfg in [["fight", BFightConfigData], ["street", BStreetConfigData], ["campaign", BCampaignConfigData]]:
+		var shipped: BContentData = load("res://content/config/b_%s_config.tres" % cfg[0])
+		if shipped == null or not is_instance_of(shipped, cfg[1]):
+			print("S1 shipped config ", cfg[0], " missing or of the wrong class")
+			fails += 1
+			continue
+		var protos: Dictionary = shipped.get_script().get_script_constant_map()["PROTO_IDS"]
+		var fields := 0
+		for p in shipped.get_property_list():
+			if (int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and p["name"] != "id" and p["name"] != "proto_id":
+				fields += 1
+				if not protos.has(p["name"]):
+					print("S1 config ", cfg[0], ": field ", p["name"], " has no lever id")
+					fails += 1
+		if fields != protos.size() or not shipped.validate().is_empty():
+			print("S1 config ", cfg[0], ": ", fields, " fields, ", protos.size(), " levers, problems ", shipped.validate())
+			fails += 1
+	var fight: BFightConfigData = load("res://content/config/b_fight_config.tres")
+	print("S1 fight config (expect float 0.75): ", typeof(fight.brood_hp) == TYPE_FLOAT, " ", fight.brood_hp)
+	if typeof(fight.brood_hp) != TYPE_FLOAT or fight.brood_hp != 0.75:
+		fails += 1
 	return fails

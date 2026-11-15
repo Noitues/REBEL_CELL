@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "COLLECTOR"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray("MARK")
+price_credits = 12
+text_base = "Every MARKED corp segment takes damage equal to the number of marks you hold. The marks stay. Partners: TAG, PROFILE, DOSSIER, TRACKER."
+text_up1 = "Every MARKED corp segment takes damage equal to the number of marks you hold +1. The marks stay. Partners: TAG, PROFILE, DOSSIER, TRACKER."
+text_up2 = "Every MARKED corp segment takes damage equal to the number of marks you hold +1. The marks stay. Partners: TAG, PROFILE, DOSSIER, TRACKER. ++: draw a card."
+has_ok_rule = true
+has_why = true
+nm = ""
+fn_ref = "$fn:TK.CARDS.COLLECTOR.fn"
+tx_ref = "$fn:TK.CARDS.COLLECTOR.tx"
+ok_ref = "$fn:TK.CARDS.COLLECTOR.ok"
+why = "no corp segment is marked (play TAG or DOSSIER first)"
+up2_rider = "draw"
+unique_def = {}
+id = &"b_card_collector"
+proto_id = "COLLECTOR"

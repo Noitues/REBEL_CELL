@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BCampaignRulesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_campaign_rules_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+corps = PackedStringArray("Halcyon", "Meridian", "Solace", "Vantor", "Orbis")
+city_chains = "ABCDEFGH"
+avenue_names = PackedStringArray("Neon Avenue", "Copper Row", "Gantry Way", "Slate Street", "Harbor Line", "Vector Road", "Ember Drive", "Static Alley")
+cross_street_names = PackedStringArray("Mercer St", "Dockside", "Foundry Rd", "Lantern Ln", "Ward Gate", "Tanner St", "Spire St", "Ninth Cross")
+district_names = PackedStringArray("Kowloon Stack", "Neon Flats", "Rustbelt", "Canal Ward", "Old Spine", "Glasshouse", "Low Docks", "Ashgrove", "Static Row", "Iron Market", "Blackwater", "Sunken Mile")
+hacks = [{
+"id": "KILL",
+"name": "Kill switch",
+"text": "the BLOCK SERVER's escalation starts 4 turns later"
+}, {
+"id": "ARMOR",
+"name": "Armor strip",
+"text": "every BLOCK SERVER segment has 2 less integrity"
+}, {
+"id": "VOLT",
+"name": "Overvolt",
+"text": "+8 runner health on the HQ street"
+}, {
+"id": "POWER",
+"name": "Black market",
+"text": "the HQ runner starts with 1 free POWER card"
+}, {
+"id": "PLANS",
+"name": "Floor plans",
+"text": "the HQ street has no ELITE nodes"
+}]
+heat_mark_levers = PackedStringArray("heatRaid1", "heatRaid2", "heatRaid3", "heatPurge")
+heat_marks = PackedInt32Array(25, 50, 75, 100)
+xp_thresholds = PackedInt32Array(8, 19, 35, 58)
+starter_weapon_bias = {
+"FIXER": ["SMG", "GL", "BARRIER"],
+"GUNNER": ["SMG", "RAIL", "PISTOL"],
+"HACKER": ["JAMMER", "DRONES", "PISTOL"],
+"SAPPER": ["NAIL", "BARRIER", "FLAMER", "CHARGE"]
+}
+flow_refs = {
+"aftermath": "$fn:campaign.aftermath",
+"beginRaid": "$fn:campaign.beginRaid",
+"claimSite": "$fn:campaign.claimSite",
+"finishFight": "$fn:campaign.finishFight",
+"genCity2": "$fn:campaign.genCity2",
+"heatAdd": "$fn:campaign.heatAdd",
+"maybeRaid": "$fn:campaign.maybeRaid",
+"newCampaign": "$fn:campaign.newCampaign",
+"nextThr": "$fn:campaign.nextThr"
+}
+id = &"b_campaign_rules"
+proto_id = "campaign_rules"

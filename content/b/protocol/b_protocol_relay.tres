@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 4
+glyph = "R"
+fire_text = "Fires for you: +2 integrity to each of your neighbors."
+protocol_name = "REPAIR"
+protocol_text = "+2 integrity to each corp neighbor."
+protocol_ref = "$fn:TK.PRO.RELAY.tx"
+raid_role = "hacked junction (one free fork switch)"
+id = &"b_protocol_relay"
+proto_id = "RELAY"

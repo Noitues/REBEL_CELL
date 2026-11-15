@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "SILENT"
+trait_id = "GHOST"
+text = "SILENT ×2 becomes ×3, and it may set up right on the front node."
+short_text = "SILENT x3, may stand on the front"
+id = &"b_trait_synergy_phantom"
+proto_id = "PHANTOM"

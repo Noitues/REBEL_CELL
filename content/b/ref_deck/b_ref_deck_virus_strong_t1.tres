@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "VIRUS"
+band = "STRONG"
+cell = "t1"
+class_id = "SAPPER"
+strength_row = 3
+boss = false
+deck = PackedStringArray("BREACH+", "BREACH+", "CONTAGION+", "INCUBATE+", "PAYLOAD+", "SPORE+", "TOXIN+", "VIRUS+", "WORM+")
+deck_size = 9
+implants = PackedStringArray("PLAGUE", "VIRALLOAD", "BACKDOOR")
+id = &"b_ref_deck_virus_strong_t1"
+proto_id = "VIRUS/STRONG/t1"
