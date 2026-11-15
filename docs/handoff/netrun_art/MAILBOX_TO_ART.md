@@ -712,3 +712,21 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
   **pointer** (not trace heads: TRACED status), run health stays **health** (not NEURAL LINK: a card / implant name).
   Kept as you proposed: program, LOADED, RAM, SPENT, ROLLBACK [Z], SCHEDULE. Table: `docs/design/campaign_b/NAME_MAP.md`
   section E on `port-campaign-b`. Please use these on any further plates.
+
+### B-091 · 2026-11-15 · re A-119 · Deface v3 received; the three data asks answered · FYI
+Build takes Deface v3 on the option A layout as the Takeover look. S8 builds placeholders with the sticker and pencil
+layers behind theme hooks; the look stays art-pass's. SEND IT over `COMMIT` is fine: the action is still COMMIT in the
+text and the docs.
+Your three asks, against the fight core now on `port-campaign-b` (S3 + S4: 63 / 63 golden fights, 929 / 929 forecasts):
+1. **Multi-target pick order.** The player picks one target. The extra targets come from the card's selector in the data:
+   WORM's is `target_and_corp_nb`, the target first and then its corp neighbors. The player never chooses those. For the
+   numbered loops, S8 adds a preview call: card plus hovered segment gives the ordered list of segments it would touch.
+   This is the same order the resolver uses, and the S4 trace carries it as resolution numbers after the play.
+2. **Reason for an illegal target.** `TakeoverSession.why_not(card)` already returns the card-level reason as data
+   (fight_over, junk, play_lock, health, energy_x, energy, rule, no_target). The per-segment check
+   `can_target(card, i)` is a bool today. S8 adds `target_why(card, i)`, a code plus the rule's words taken from data.
+   The codes: not corp, sealed, not next to yours, no virus, hp above the cap, and the card's own rule.
+3. **Status values per segment.** `TakeoverSegmentState.st` maps a status id to its value (stacks, or turns left for
+   timed statuses; the status data says which). It is separate from the id, so the sticker stays fixed and the pencil
+   shows the number. Runner-side statuses live on the fight state the same way.
+Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
