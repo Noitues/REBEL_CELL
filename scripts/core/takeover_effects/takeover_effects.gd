@@ -13,7 +13,7 @@ static var _registry: Dictionary = {}
 static func registry() -> Dictionary:
 	if _registry.is_empty():
 		var names: Array = Array(DirAccess.get_files_at(HANDLER_DIR))
-		names.sort()
+		IdSort.sort_ids(names)
 		for f in names:
 			var fn: String = String(f).trim_suffix(".remap")
 			if not fn.begins_with("takeover_op_") or fn.get_extension() != "gd" or fn in ["takeover_op_handler.gd", "takeover_op_context.gd"]:

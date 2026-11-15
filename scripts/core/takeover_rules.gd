@@ -84,7 +84,7 @@ static func draw1(s: TakeoverState, C: TakeoverContent) -> bool:
 static func power_rules(s: TakeoverState, rule: String, C: TakeoverContent) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ids: Array = s.powers.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for k in ids:
 		if not pwr(s, String(k)):
 			continue
