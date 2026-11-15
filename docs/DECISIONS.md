@@ -34,6 +34,33 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: raid setup, layout generator, site-raid builder (slice S6b; raids PROVISIONAL)
+- **Landed**: `core/raid_setup.gd` (page newState: waves via the doctrine's `r_wave` ops, flankers, lane plan, SPAWNER
+  strikes, turrets, roster weapons, signature devices, FIREWALL barricades, shops), `core/raid_layout_gen.gd` (genLayout
+  / genPaths bit-exact), `core/raid_site_builder.gd` (the raid side of a site raid from a plain campaign snapshot: target,
+  route + layout, roster, levers, wave cut, unit health by Heat, auto-place, evacuated end, outcome facts, flat HQ
+  damage), shop prices with HAGGLE (`RaidRolls.weapon_cost / device_cost`). BRaidState builds a spec without a layout
+  through the generator. Not ported: the standalone recruit phase (the campaign always hands a roster).
+- **Parity**: newState equals the page's raw state on 35 / 35 golden raids; the goldens replay from the built setup
+  (only makeRaid / deploy fields copied); the generator matches 40 layouts (13 golden raids, 15 campaign rounds, 12
+  samples); the site-raid builder matches 12 site raids (3 golden, 9 from the campaign goldens; fixture
+  `site_raids.json`, exporter extended); 17 crafted cases (`raid_crafted.js` -> `crafted.json`) equal the page state after
+  every round: all 65 act fields live, r_asset_*, r_xp_mul, r_xp_team, r_shop_discount live; r_keep_extra stays S7 (the
+  aftermath's weapon keep). Flat HQ damage (PORT_SPEC 7.4) equals the page's `hq_raw` on 26 aftermaths.
+- **Parity fix**: the auto-move note (`moveNote`) is written as the page writes it (the crafted states caught it; no
+  digest carries it). The page's device tally `dt` (statistics from English log lines) is not ported (telemetry).
+- **Prototype bug, reported, goldens unchanged**: the page's generator can put one path's entry on another path's road,
+  which the page's own validator refuses ("entry_on_other_path"); the page never validates a generated layout, so those
+  raids run (golden raids 16, 31; 6 rounds of campaign 03; 40 of 180 sweep seeds; sample seed2_np3). The port keeps both
+  bit-exact; the test pins the page's verdicts.
+- **Data quirks**: FLANKING's op names `flankN` but the page uses flankNDoc / flankFromDoc (the port reads the doctrine's
+  flank rule and the page's levers); r_asset_barricade's amount is the barricade hp lever, the count is one per asset;
+  HAGGLE's op n is 1 while the page uses `haggleOff`. The page's fixed engine numbers (4 turrets, 1..3 generated lanes,
+  60 % main lane, generator fractions) are named constants, not levers. Record strings (device `src`, `startLog`,
+  `moveNote`, lane names) are kept as the page writes them; the view maps them to text (S8).
+- **Open question for the designer**: should a generated raid layout that breaks entry_on_other_path be regenerated
+  (a page change, then a re-export), or is spawning on a shared road acceptable?
+
 ### 2026-11-15 — Campaign B port: the raid core (slice S6; raids PROVISIONAL)
 - **Scope landed**: raid layout + validator (`core/raid_layout.gd`, `raid_layout_validator.gd`, `raid_grid.gd`,
   `raid_city_cut.gd`), raid state (`state/b_raid_state.gd`, the page's raid record + a typed `lv` copy of

@@ -2,7 +2,7 @@
 /* Slice S6 (Campaign B port): raid fixtures for the Godot raid tests, read from the page WITHOUT changing it (no page hooks:
    AM.newState is wrapped on the loaded copy only; hook_proof.js unaffected).
      node tools/proto_web/export/raid_fixture.js [out dir, default tests/fixtures/b_raid]
-   Writes raids.json: for every golden raid (data/golden/raids, in file order)
+   Writes raids.json, campaign_rounds.json and (S6b) site_raids.json. raids.json: for every golden raid (data/golden/raids, in file order)
    - file, the golden file name;
    - new_state: {seed, opt} = the arguments the page's makeRaid passed to AM.newState on the `deploy` move, and `raw` = the state AM.newState
      returned (before makeRaid's campaign-side adjustments: station auto-place, site-raid trim, hp scaling, deploy's credits);
@@ -65,6 +65,51 @@ for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
     if (m === "round" && pending) { pending.digest = RG.digestOf(c); campRounds.push(pending); pending = null }
   }
 }
+/* Slice S6b: the site-raid builder's fixtures (site_raids.json). For every site raid (the golden raids' site-raid scenarios and the site
+   raids inside the campaign goldens), right before `deploy`: `input` = the plain campaign-state snapshot the raid side reads (Heat, the
+   city's sites, the station launches and stations, the crew, the operative away, the raid's street tier, PURGE flag, the raid number);
+   `expect` = what the page builds from it: the route (siteRaidRoute: layout, lanes, core, target), the roster (siteRosterOf), the
+   option record and raw state of AM.newState, the raid state after deploy (makeRaid's trim, unit health, auto-place), and, on a copy of the
+   page, the result of evacuating the target's operative (smallEvacEnd) when one stands there. */
+const VM = require("vm");
+const snapOf = c => { const C = c.CMA.C, S = VM.runInContext("stn(CMA.C)", c);
+  return plain({ heat: C.heat, st: C.rctx.st, purge: !!C.rctx.purge, raidNo: (C.rctx && C.rctx.raidNo) || C.raids.length + 1, away: C.rctx.awayCs || null,
+    city: { nCh: C.city.nCh, ourRow: C.city.ourRow, sites: C.city.sites.map(s => ({ id: s.id, col: s.col, row: s.row, state: s.state, claimedAt: s.claimedAt || 0 })) },
+    launches: S.launches, at: S.at, crew: C.crew.map(o => ({ id: o.id, cs: o.cs })) }) };
+const expectOf = c => { const C = c.CMA.C, rt = C.rctx.route;
+  return plain({ route: { layout: rt.layout, sr: rt.sr, lanes: rt.lanes, names: rt.names, sites: rt.sites }, roster: VM.runInContext("siteRosterOf(CMA.C,CMA.C.rctx.route.sr.target,CMA.C.rctx.awayCs)", c) }) };
+const siteOut = [];
+function siteDeploy(c, label, moves, di) {
+  const C = c.CMA.C; if (!C.rctx || !C.rctx.route || !C.rctx.route.sr) return false;
+  const rec = { label, input: snapOf(c), expect: expectOf(c) };
+  /* evacuation on a fresh copy of the page at the same point */
+  const tgt = C.rctx.route.sr.target, S = VM.runInContext("stn(CMA.C)", c), op = C.crew.find(o => S.at[o.id] === tgt);
+  if (op) { const c2 = RG.loadPage(); const g0 = moves.g; if (g0.scenario || g0.spec) RG.startRun(c2, g0.scenario || g0.spec); else { c2.CMA.dev.exact(true); c2.CMA.newCampaign(g0.seed) }
+    for (let i = 0; i < di; i++) { const m = moves.list[i]; if (m === "bot:brief_slots") { VM.runInContext("botSlots(CMA.C)", c2); continue } if (m.startsWith("bot:")) continue; c2.CMA.move(m) }
+    /* the loaded copy's aftermath is wrapped to read the evacuated raid's result before the campaign takes it over (the page is unchanged) */
+    VM.runInContext("var __aft=aftermath;aftermath=function(C){globalThis.__evac=JSON.parse(JSON.stringify({result:C.rs.result,waves:C.rs.waves}));return __aft(C)}", c2);
+    const r = c2.CMA.move("evac:" + op.id); const ev = VM.runInContext("globalThis.__evac||null", c2); if (r && r.ok !== false && ev) rec.expect.evac = { op: op.id, result: plain(ev.result), waves: plain(ev.waves) } }
+  const AM = c.AM, orig = AM.newState; let last = null;
+  AM.newState = function (seed, opt) { const s = orig.call(this, seed, opt); last = { seed, opt: plain(JSON.parse(JSON.stringify(opt || {}))), raw: plain(s) }; return s };
+  rec.deploy = () => { AM.newState = orig; rec.expect.new_state = last; rec.expect.start = plain(C.rs); delete rec.deploy };
+  siteOut.push(rec); return true }
+for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
+  const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8")); if (!/siteraid/.test(f)) continue;
+  const c = RG.loadPage(); RG.startRun(c, g.scenario || g.spec); const di = g.moves.indexOf("deploy");
+  for (let i = 0; i < di; i++) c.CMA.move(g.moves[i]);
+  if (siteDeploy(c, f, { g, list: g.moves }, di)) { c.CMA.move("deploy"); siteOut[siteOut.length - 1].deploy() } }
+for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
+  const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
+  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
+  for (let i = 0; i < g.moves.length; i++) { const m = g.moves[i];
+    if (m === "bot:brief_slots") { VM.runInContext("botSlots(CMA.C)", c); continue }
+    if (m === "bot:raid_setup") { const B = c.AM.BOT, s = c.CMA.C.rs; B.talents(s); B.auction(s); B.draft(s); B.devDraft(s); B.talents(s); B.setup(s); if (B.late(s)) { B.talents(s); B.setup(s) } continue }
+    const isDep = /^deploy(:|$)/.test(m) && c.CMA.C.screen === "brief" && siteDeploy(c, f + " move " + i, { g, list: g.moves }, i);
+    const r = c.CMA.move(m); if (r && r.ok === false) throw new Error(f + ": move " + i + " refused: " + m);
+    if (isDep) siteOut[siteOut.length - 1].deploy() } }
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, "site_raids.json"), JSON.stringify({ about: "site-raid builder fixtures of slice S6b (campaign snapshot -> the raid the page builds), written by tools/proto_web/export/raid_fixture.js; do not edit", raids: siteOut }) + "\n");
+console.log("wrote", siteOut.length, "site raids");
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "campaign_rounds.json"), JSON.stringify({ about: "raid rounds of the campaign goldens (slice S6), written by tools/proto_web/export/raid_fixture.js; do not edit", rounds: campRounds }) + "\n");
 console.log("wrote", campRounds.length, "campaign raid rounds");
