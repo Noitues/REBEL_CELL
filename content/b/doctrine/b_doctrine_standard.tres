@@ -8,5 +8,8 @@ display_name = "Standard"
 text = "The plain column."
 counter_text = "nothing special: any mix works"
 punish = ""
+ops = {
+"base": []
+}
 id = &"b_doctrine_standard"
 proto_id = "STANDARD"

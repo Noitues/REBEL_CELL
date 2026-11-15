@@ -9,6 +9,16 @@
    "tx": {
     "$fn": "$fn:AM.MODS.ANTIAIR.tx",
     "text": "+2 damage on Bikes and Drones. Partners: WIDE, BANK (cheap shots), a swarm answer."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "skeet_dmg",
+      "mode": "add",
+      "n": 2
+     }
+    ]
    }
   },
   {
@@ -19,6 +29,16 @@
    "tx": {
     "$fn": "$fn:AM.MODS.ANTIARM.tx",
     "text": "+2 damage on Heavies and Riots. Partners: WIDE vs Armored, BRAWLER."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "tank_dmg",
+      "mode": "add",
+      "n": 2
+     }
+    ]
    }
   },
   {
@@ -26,28 +46,91 @@
    "cost": 2,
    "n": "Belt Feed",
    "rar": 1,
-   "tx": "$fn:AM.MODS.BELT.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.BELT.tx",
+    "text": "+1 shot a tick (every cheap automatic weapon gains most). Partners: WIDE (one on each weapon), VOLLEY, AKIMBO, BANK."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shots",
+      "mode": "add",
+      "n": {
+       "lv": "mdBelt"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "CHOKE",
    "cost": 3,
    "n": "Chokepoint Sights",
    "rar": 2,
-   "tx": "$fn:AM.MODS.CHOKE.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.CHOKE.tx",
+    "text": "+1 damage a hit while its operator stands within 1 cell of a crossing or chokepoint (the grid pays). Partners: FORTRESS, BRAWLER."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "lv": "mdChoke"
+      },
+      "if": {
+       "c": "r_near_x"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "HOT",
    "cost": 3,
    "n": "Hot Load",
    "rar": 2,
-   "tx": "$fn:AM.MODS.HOT.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.HOT.tx",
+    "text": "+1 damage a hit: twice an SMG or Drone shot, so armor 1 stops nothing. Partners: WIDE (many weapons, one mod each), BULLET HOSE, SCRAPPER."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "lv": "mdHot"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "OPENER",
    "cost": 4,
    "n": "Hair Trigger",
    "rar": 3,
-   "tx": "$fn:AM.MODS.OPENER.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.OPENER.tx",
+    "text": "Its first shot each round deals ×2. Partners: TALL, NEST (one big opening shot), COOL HAND."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "opener_mul",
+      "mode": "set",
+      "n": {
+       "lv": "mdOpenMul"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "REACH",
@@ -57,6 +140,16 @@
    "tx": {
     "$fn": "$fn:AM.MODS.REACH.tx",
     "text": "+1 reach (any shooting or jamming weapon). Partners: NEST, LOCKDOWN."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 1
+     }
+    ]
    }
   },
   {
@@ -64,21 +157,69 @@
    "cost": 3,
    "n": "Shred Rounds",
    "rar": 2,
-   "tx": "$fn:AM.MODS.SHRED.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.SHRED.tx",
+    "text": "Each hit strips 1 armor from the unit for the round (the next shot from anyone does more). Partners: WIDE, LOCKDOWN."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shred",
+      "mode": "max",
+      "n": {
+       "lv": "mdShred"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SLOW",
    "cost": 2,
    "n": "Sticky Rounds",
    "rar": 1,
-   "tx": "$fn:AM.MODS.SLOW.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.SLOW.tx",
+    "text": "Every unit it hits skips its next 1 move. Partners: SHOCK, MINE, a TAR pile-up; KILLZONE."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "slick",
+      "mode": "max",
+      "n": {
+       "lv": "mdSlow"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SOLO",
    "cost": 4,
    "n": "Lone Wolf Rig",
    "rar": 3,
-   "tx": "$fn:AM.MODS.SOLO.tx"
+   "tx": {
+    "$fn": "$fn:AM.MODS.SOLO.tx",
+    "text": "+2 damage a hit while no other operator stands within 2 cells. Partners: NEST, the LONER trait."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "lv": "mdSolo"
+      },
+      "if": {
+       "c": "r_alone"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SPLASH",
@@ -88,6 +229,26 @@
    "tx": {
     "$fn": "$fn:AM.MODS.SPLASH.tx",
     "text": "Its shots become a splash on the target cell (a splash weapon gets +1 splash damage). Partners: KILLZONE, WIDE, RESONANCE."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "splash_add",
+      "mode": "add",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
    }
   }
  ]

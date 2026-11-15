@@ -7,7 +7,18 @@ script = ExtResource("1_b")
 display_name = "CROSSFIRE"
 text = "+1 damage a hit while it stands within 1 cell of a crossing or chokepoint. Partners: FORTRESS, KILLZONE, the Crossroads Cannon."
 signature_for = PackedStringArray()
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "dmg",
+"if": {
+"c": "r_near_x"
+},
+"mode": "add",
+"n": {
+"lv": "crossfireDmg"
+},
+"op": "r_act"
+}]
+}
 id = &"b_trait_crossfire"
 proto_id = "CROSSFIRE"

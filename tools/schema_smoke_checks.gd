@@ -1674,13 +1674,13 @@ func _s1_campaign_b_schemas() -> int:
 	weapon.abbr = "W"
 	weapon.text = "t"
 	weapon.star4_rider_id = "r"
-	weapon.star4_rider_fn = "$fn:x"
+	weapon.star4_rider_text = "t"
 	if not weapon.validate().is_empty():
 		print("S1r weapon: a minimal good weapon failed: ", weapon.validate())
 		fails += 1
 	weapon.rarity = "mythic"
 	weapon.shots = 2
-	weapon.star4_rider_fn = ""
+	weapon.star4_rider_text = ""
 	if weapon.validate().size() != 3:
 		print("S1r weapon: expected 3 problems (rarity, shots without damage, rider text), got ", weapon.validate())
 		fails += 1
@@ -1704,7 +1704,7 @@ func _s1_campaign_b_schemas() -> int:
 	chain.id = &"b_chain_x"
 	chain.proto_id = "x"
 	chain.need = [["A"], []]
-	chain.fn_ref = "$fn:x"
+	chain.text = "t"
 	if chain.validate().size() != 1:
 		print("S1r chain: expected 1 problem (empty role group), got ", chain.validate())
 		fails += 1
@@ -1748,7 +1748,7 @@ func _s1_campaign_b_schemas() -> int:
 func _s1b_ops_checks() -> int:
 	var fails := 0
 	var vocab: BOpVocabularyData = load("res://content/b/op_vocabulary/b_op_vocabulary.tres")
-	if vocab == null or not vocab.validate().is_empty() or vocab.ops.size() != 61:
+	if vocab == null or not vocab.validate().is_empty() or vocab.ops.size() != 65 or vocab.raid_fields.size() != 65:
 		print("S1b vocabulary missing or invalid: ", vocab.validate() if vocab != null else "null")
 		return fails + 1
 	var good := BOpData.from_dict({"op": "status", "sel": "runner", "st": "PLATING", "n": 1})
@@ -1761,6 +1761,31 @@ func _s1b_ops_checks() -> int:
 		if BOpData.from_dict(bad).validate(vocab).is_empty():
 			print("S1b op: a bad op validated: ", bad)
 			fails += 1
+	# Slice S1x: the raid operation r_act (a good field, a bad field) and a raid weapon's ops slots
+	var r_good := BOpData.from_dict({"op": "r_act", "field": "spikes", "mode": "max", "n": 4})
+	if not r_good.validate(vocab).is_empty():
+		print("S1x op: a good r_act failed: ", r_good.validate(vocab))
+		fails += 1
+	for r_bad in [{"op": "r_act", "field": "no_such_field", "mode": "max", "n": 4}, {"op": "r_act", "field": "spikes", "mode": "multiply", "n": 4}]:
+		if BOpData.from_dict(r_bad).validate(vocab).is_empty():
+			print("S1x op: a bad r_act validated: ", r_bad)
+			fails += 1
+	var rweapon := BWeaponData.new()
+	rweapon.id = &"b_weapon_x"
+	rweapon.proto_id = "X"
+	rweapon.display_name = "W"
+	rweapon.abbr = "W"
+	rweapon.text = "t"
+	rweapon.star4_rider_id = "r"
+	rweapon.star4_rider_text = "t"
+	rweapon.ops = {"base": [], "star4": [{"op": "r_act", "field": "reflect", "mode": "set", "n": 1}]}
+	if not rweapon.validate().is_empty():
+		print("S1x weapon: good ops failed: ", rweapon.validate())
+		fails += 1
+	rweapon.ops = {"star9": []}
+	if rweapon.validate().size() != 1:
+		print("S1x weapon: expected 1 problem (unknown slot), got ", rweapon.validate())
+		fails += 1
 	var status := BStatusData.new()
 	status.id = &"b_status_x"
 	status.proto_id = "x"

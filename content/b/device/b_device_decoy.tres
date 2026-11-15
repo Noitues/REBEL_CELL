@@ -11,9 +11,17 @@ cost_lever = "dcDecoy"
 hp_lever = "devDecoyHp"
 job = "draws ranged fire"
 rar = 2
-text = ""
-text_fn = "$fn:AM.DEV.DECOY.tx"
+text = "Stands BESIDE the road like an operative. While it lives, Snipers and Mortars within 3 cells of it shoot it (1 hp a shot) instead of your operators; Flankers too. Wreckers within 1 cell smash it."
 roles = PackedStringArray("SUPPORT")
 signature_for_classes = PackedStringArray("HACKER")
+ops = {
+"base": [{
+"n": {
+"lv": "decoyTake"
+},
+"op": "rule_mod",
+"rule": "r_dev_decoy"
+}]
+}
 id = &"b_device_decoy"
 proto_id = "DECOY"

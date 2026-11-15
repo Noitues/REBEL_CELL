@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["REDIRECT"], ["BOMBARD", "SNIPE", "BLOCK"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.REDIRECT + HELD.tx"
+text = "A unit sent onto another path by a Gate loses 1 move, so it is HELD on the longer way (the chains above then apply)."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chRedirSlow"
+},
+"op": "rule_mod",
+"rule": "r_ch_redirect_held"
+}]
+}
 id = &"b_chain_redirect_held"
 proto_id = "REDIRECT + HELD"

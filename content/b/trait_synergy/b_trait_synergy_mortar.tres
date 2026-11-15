@@ -8,5 +8,31 @@ weapon_group = "EXPLOSIVE"
 trait_id = "STEADY"
 text = "EXPLOSIVE reach +2, and splash also hits both neighboring nodes."
 short_text = "EXPLOSIVE reach +2, splash both sides"
+ops = {
+"base": [{
+"field": "rng",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "splash_behind",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_ahead",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_mortar"
 proto_id = "MORTAR"

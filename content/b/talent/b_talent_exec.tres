@@ -7,7 +7,13 @@ script = ExtResource("1_b")
 display_name = "EXECUTIONER"
 text = "A hit that leaves a unit at 2 hp or less kills it."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "exec",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_talent_exec"
 proto_id = "EXEC"

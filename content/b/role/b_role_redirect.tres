@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "⤳"
 text = "changes where units walk (gate, lure)"
+ops = {
+"base": []
+}
 id = &"b_role_redirect"
 proto_id = "REDIRECT"

@@ -1,0 +1,132 @@
+{
+ "note": "Synergy chain ops (slice S1x).",
+ "chains": {
+  "BLOCK + MEND": {
+   "engine": [
+    "CHAINS L1884; wall_press L2544, tick_end L2559"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_block_mend",
+     "n": {
+      "lv": "chCounter"
+     }
+    }
+   ],
+   "text_levers": [
+    "chCounter",
+    "chMendCap",
+    "chMendPer"
+   ]
+  },
+  "ECON + COMBO": {
+   "engine": [
+    "CHAINS L1889; kill L2488"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_econ_combo",
+     "n": {
+      "lv": "chEconPay"
+     }
+    }
+   ],
+   "text_levers": [
+    "chEconPay"
+   ]
+  },
+  "HELD + BOMBARD": {
+   "engine": [
+    "CHAINS L1883; dmgOf L2498, L2503; mine L2550"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_held_bombard",
+     "n": {
+      "lv": "chHeldMul"
+     }
+    }
+   ],
+   "text_levers": [
+    "chBunch",
+    "chBunchMax",
+    "chHeldMul"
+   ]
+  },
+  "PIN + SNIPE": {
+   "engine": [
+    "CHAINS L1885; dmgOf L2496-2497, kill L2485-2486"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_pin_snipe",
+     "n": {
+      "lv": "chPin"
+     }
+    }
+   ],
+   "text_levers": [
+    "chPin",
+    "chSnipeResist"
+   ]
+  },
+  "REDIRECT + HELD": {
+   "engine": [
+    "CHAINS L1887; dmgOf L2500, move L2555"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_redirect_held",
+     "n": {
+      "lv": "chRedirSlow"
+     }
+    }
+   ],
+   "text_levers": [
+    "chRedirSlow"
+   ]
+  },
+  "SHRED + ANY": {
+   "engine": [
+    "CHAINS L1886; dmgOf L2499, hit L2508"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_shred_any",
+     "n": {
+      "lv": "chExposePct"
+     }
+    }
+   ],
+   "text_levers": [
+    "chExposePct"
+   ]
+  },
+  "SUPPORT + REACH": {
+   "engine": [
+    "CHAINS L1888; wCalc L2444-2445, dmgOf L2494-2495"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_ch_support_reach",
+     "n": {
+      "lv": "chSupDmg"
+     }
+    }
+   ],
+   "text_levers": [
+    "chSupDmg"
+   ],
+   "text_fixed": {
+    "2": "covers 2 paths (a condition of supChain, wCalc L2444)"
+   }
+  }
+ }
+}

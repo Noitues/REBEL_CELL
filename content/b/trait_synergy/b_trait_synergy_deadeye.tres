@@ -8,5 +8,18 @@ weapon_group = "HEAVY"
 trait_id = "COOLHAND"
 text = "Every kill with its HEAVY weapon gives that weapon another shot at once (up to 3 a tick)."
 short_text = "every HEAVY kill gives another shot"
+ops = {
+"base": [{
+"field": "chain",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "chain_max",
+"mode": "set",
+"n": 3,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_deadeye"
 proto_id = "DEADEYE"

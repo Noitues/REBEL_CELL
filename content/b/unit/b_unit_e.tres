@@ -18,5 +18,17 @@ wreck = false
 rng = "emp"
 text = "Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams."
 tell = "EMP Drones suppress your TECH operators first (their shots and jams are lost); a DECOY in their reach takes the fire instead."
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_air"
+}, {
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_ranged",
+"tag": "emp"
+}]
+}
 id = &"b_unit_e"
 proto_id = "E"

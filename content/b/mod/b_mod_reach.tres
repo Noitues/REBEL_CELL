@@ -8,6 +8,13 @@ display_name = "Long Barrel"
 cost = 2
 rar = 1
 text = "+1 reach (any shooting or jamming weapon). Partners: NEST, LOCKDOWN."
-text_fn = "$fn:AM.MODS.REACH.tx"
+ops = {
+"base": [{
+"field": "rng",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_mod_reach"
 proto_id = "REACH"

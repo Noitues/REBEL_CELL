@@ -7,7 +7,16 @@ script = ExtResource("1_b")
 display_name = "Shred Rounds"
 cost = 3
 rar = 2
-text = ""
-text_fn = "$fn:AM.MODS.SHRED.tx"
+text = "Each hit strips 1 armor from the unit for the round (the next shot from anyone does more). Partners: WIDE, LOCKDOWN."
+ops = {
+"base": [{
+"field": "shred",
+"mode": "max",
+"n": {
+"lv": "mdShred"
+},
+"op": "r_act"
+}]
+}
 id = &"b_mod_shred"
 proto_id = "SHRED"

@@ -30,9 +30,28 @@ slick = 0
 spikes = 0
 star3_rider_id = "reach2"
 star3_rider_text = "+2 reach"
-star3_rider_fn = ""
 star4_rider_id = "static"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.JAMMER.s4.tx"
+star4_rider_text = "★4 STATIC: every unit it jams also takes 2 (ignores armor); partners: BLACKOUT, OVERRIDE, a Coil."
+ops = {
+"base": [],
+"star3": [{
+"field": "rng",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}],
+"star4": [{
+"field": "jam_dmg",
+"if": {
+"c": "r_has",
+"field": "jam"
+},
+"mode": "add",
+"n": {
+"lv": "s4JamDmg"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_jammer"
 proto_id = "JAMMER"

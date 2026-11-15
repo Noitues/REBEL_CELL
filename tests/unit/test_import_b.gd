@@ -90,9 +90,10 @@ func test_the_raid_kit_is_imported() -> void:
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")
 	assert_eq(raid.akimbo_dmg, 1)
-	# raid behaviors stay opaque references in this slice
+	# raid behaviors are operations on the rows
 	var barrier: BWeaponData = load("res://content/b/weapon/b_weapon_barrier.tres")
-	assert_eq(barrier.star4_rider_fn, "$fn:AM.WPN.BARRIER.s4.tx")
+	assert_eq(barrier.ops["star4"][0]["op"], "r_act")
+	assert_eq(barrier.ops["star4"][0]["field"], "reflect")
 	assert_true(barrier.validate().is_empty(), "a shipped weapon validates")
 	# the layout schema takes any street shape: a made-up 4x3 layout with two paths validates, a broken one does not
 	var lay := BLayoutData.new()
@@ -211,7 +212,7 @@ func test_tuning_is_data_only_at_the_importer_level() -> void:
 func test_ops_are_validated_against_the_vocabulary() -> void:
 	var vocab: BOpVocabularyData = load("res://content/b/op_vocabulary/b_op_vocabulary.tres")
 	assert_not_null(vocab, "the vocabulary resource ships")
-	assert_eq(vocab.ops.size(), 61, "61 operations")
+	assert_eq(vocab.ops.size(), 65, "65 operations")
 	assert_eq(vocab.validate().size(), 0, "the vocabulary validates: %s" % "; ".join(vocab.validate()))
 	var good: BOpData = BOpData.from_dict({"op": "status", "sel": "runner", "st": "PLATING", "n": 2})
 	assert_eq(good.validate(vocab).size(), 0, "a good op: %s" % "; ".join(good.validate(vocab)))
@@ -234,7 +235,8 @@ func test_ops_are_validated_against_the_vocabulary() -> void:
 	assert_eq(BOpData.from_dict(amt).validate(vocab, {"levers": {"stPlating": true}}).size(), 1, "with a context: unknown lever")
 	# every shipped row validates by itself (the rows load the shipped vocabulary)
 	var bad_rows: Array[String] = []
-	for kind in ["card", "status", "unique", "implant", "junk", "protocol", "plan_step", "talent", "trait", "build"]:
+	for kind in ["card", "status", "unique", "implant", "junk", "protocol", "plan_step", "talent", "trait", "build", "weapon", "mod", "device",
+			"device_link", "unit", "doctrine", "chain", "role", "trait_synergy"]:
 		for entry in _lib.kinds[kind]:
 			var res: Resource = ResourceLoader.load("%s/%s/%s.tres" % [Lib.DEFAULT_CONTENT, kind, entry["id"]], "", ResourceLoader.CACHE_MODE_IGNORE)
 			if res == null or not (res as BContentData).validate().is_empty():
@@ -243,13 +245,13 @@ func test_ops_are_validated_against_the_vocabulary() -> void:
 
 
 ## Slice S1b: rule code never names a Campaign B content id. Every id of the card / unique / implant / junk /
-## status / plan step / talent / trait kinds (the b_ form and the prototype's own) is searched as a string literal
+## status / plan step / talent / trait kinds and the raid kinds (weapon, mod, device, doctrine, chain, role; not unit: its ids are single letters) (the b_ form and the prototype's own) is searched as a string literal
 ## in the port-added scripts (scripts/**/b_*.gd, the schemas). Not searched: `const` lines (closed enumerations of
 ## the rules, e.g. the card kinds), the generated lever schemas (b_*_config_data.gd: lever group labels), and the
 ## ids of kinds whose names are plain words (wheel, build, class).
 func test_no_content_id_in_port_scripts() -> void:
 	var ids: Dictionary = {}
-	for kind in ["card", "unique", "implant", "junk", "status", "plan_step", "talent", "trait"]:
+	for kind in ["card", "unique", "implant", "junk", "status", "plan_step", "talent", "trait", "weapon", "mod", "device", "doctrine", "chain", "role"]:
 		for entry in _lib.kinds[kind]:
 			ids[String(entry["id"])] = kind
 			ids[String(entry["props"]["proto_id"])] = kind

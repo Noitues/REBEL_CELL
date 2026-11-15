@@ -11,9 +11,17 @@ cost_lever = "dcSentry"
 hp_lever = "devHp"
 job = "a gun beside the road"
 rar = 2
-text = ""
-text_fn = "$fn:AM.DEV.SENTRY.tx"
+text = "Stands BESIDE the road. Fires one shot of 2 a tick at the unit nearest the Safehouse within 2 cells of it, on ANY path, all raid, no operator needed. It does not need ammo, but Wreckers smash it. A TINKER next to it adds 1 damage; a Beacon adds its damage too."
 roles = PackedStringArray("SNIPE")
 signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "devSentryDmg"
+},
+"op": "rule_mod",
+"rule": "r_dev_sentry"
+}]
+}
 id = &"b_device_sentry"
 proto_id = "SENTRY"

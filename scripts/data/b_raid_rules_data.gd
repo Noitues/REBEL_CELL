@@ -17,6 +17,8 @@ extends BContentData
 @export var emplacement_levers: Dictionary = {}
 ## Cell indexes of the fixed turret sites.
 @export var turret_sites: PackedInt32Array = PackedInt32Array()
+## Emplacement kind -> {"asset": [ops], "slot": [ops]} (what an asset / a defense slot of that kind does).
+@export var emplacement_ops: Dictionary = {}
 @export var site_slot_levers: Dictionary = {}
 ## Raid length / strength tables: lever copies, the Heat -> unit health percent samples, the Heat marks of a raid.
 @export var raid_level_levers: Dictionary = {}
@@ -60,4 +62,10 @@ func validate() -> PackedStringArray:
 	for h in ref_crew_heats:
 		if not ref_crew_budget.has(str(h)):
 			errors.append("Raid rules: no reference crew budget for Heat %d." % h)
+	for kind in emplacement_kinds:
+		var eo: Variant = emplacement_ops.get(kind)
+		if not eo is Dictionary:
+			errors.append("Raid rules: emplacement kind %s has no ops." % kind)
+			continue
+		errors.append_array(BOpData.check_row("Raid rules emplacement %s" % kind, eo, ["asset", "slot"]))
 	return errors

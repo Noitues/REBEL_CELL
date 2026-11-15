@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["ECON"], ["SLOW", "BLOCK", "SNIPE", "BOMBARD", "SHRED", "REDIRECT", "MEND"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.ECON + COMBO.tx"
+text = "A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chEconPay"
+},
+"op": "rule_mod",
+"rule": "r_ch_econ_combo"
+}]
+}
 id = &"b_chain_econ_combo"
 proto_id = "ECON + COMBO"

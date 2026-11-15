@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "✹"
 text = "area damage: weak per target, strong on a bunched or held group"
+ops = {
+"base": []
+}
 id = &"b_role_bombard"
 proto_id = "BOMBARD"

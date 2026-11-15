@@ -8,5 +8,13 @@ weapon_group = "SILENT"
 trait_id = "SCAVENGER"
 text = "Kills with its SILENT weapon pay 3 credits instead of 1."
 short_text = "SILENT kills pay 3c"
+ops = {
+"base": [{
+"field": "kill_pay",
+"mode": "set",
+"n": 3,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_bounty"
 proto_id = "BOUNTY"

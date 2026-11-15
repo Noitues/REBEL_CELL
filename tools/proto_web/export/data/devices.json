@@ -4,32 +4,92 @@
   "FIXER+GUNNER": {
    "id": "SECOND WIND",
    "k": "wind",
-   "tx": "after one lands a kill the partner fires one extra shot"
+   "tx": "after one lands a kill the partner fires one extra shot",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_link",
+      "n": 1,
+      "tag": "wind"
+     }
+    ]
+   }
   },
   "FIXER+HACKER": {
    "id": "COVER",
    "k": "armor",
-   "tx": "both get +1 armor against suppression"
+   "tx": "both get +1 armor against suppression",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_link",
+      "n": 1,
+      "tag": "armor"
+     }
+    ]
+   }
   },
   "FIXER+SAPPER": {
    "id": "ENTRENCH",
    "k": "dug",
-   "tx": "both start one DUG IN step deeper"
+   "tx": "both start one DUG IN step deeper",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_link",
+      "n": 1,
+      "tag": "dug"
+     }
+    ]
+   }
   },
   "GUNNER+HACKER": {
    "id": "FOCUS FIRE",
    "k": "focus",
-   "tx": "both deal +1 to units already hurt this round"
+   "tx": "both deal +1 to units already hurt this round",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_link",
+      "n": 1,
+      "tag": "focus"
+     }
+    ]
+   }
   },
   "GUNNER+SAPPER": {
    "id": "COVER FIRE",
    "k": "first",
-   "tx": "each partner's first shot every tick deals +1"
+   "tx": "each partner's first shot every tick deals +1",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_link",
+      "n": 1,
+      "tag": "first"
+     }
+    ]
+   }
   },
   "HACKER+SAPPER": {
    "id": "SHARED REACH",
    "k": "reach",
-   "tx": "both get +1 reach"
+   "tx": "both get +1 reach",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_link",
+      "n": 1,
+      "tag": "reach"
+     }
+    ]
+   }
   }
  },
  "devices": [
@@ -42,13 +102,34 @@
    "job": "stops the column",
    "n": "Barricade",
    "rar": 1,
-   "tx": "$fn:AM.DEV.BARRICADE.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.BARRICADE.tx",
+    "text": "Goes on a ROAD cell more than 0 cells past the front (other devices: 2). Blocks it (6 hp): ground units of EVERY path through that cell cannot pass until the smashes chew through it, so one on a crossing holds two paths (and both smash it). An operator within 1 cell of it gets +1 armor against suppression. Its hp is kept between rounds. Drones fly over."
+   },
    "roles": [
     "BLOCK"
    ],
    "signature_for_classes": [
     "FIXER"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_wall",
+      "n": {
+       "lv": "devBarHp"
+      }
+     },
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_cover_armor",
+      "n": {
+       "lv": "barArmor"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BEACON",
@@ -59,13 +140,39 @@
    "job": "boosts damage",
    "n": "Beacon",
    "rar": 2,
-   "tx": "$fn:AM.DEV.BEACON.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.BEACON.tx",
+    "text": "Stands BESIDE the road. Operators within 2 cells of it (the square around it, across any path) deal +1 damage on every hit and get +1 reach. Wreckers smash it."
+   },
    "roles": [
     "SUPPORT"
    ],
    "signature_for_classes": [
     "GUNNER"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_beacon",
+      "n": {
+       "lv": "devBeaconDmg"
+      }
+     },
+     {
+      "op": "r_aura",
+      "to": "ops",
+      "radius": {
+       "lv": "beaconReach"
+      },
+      "field": "reach_bonus",
+      "mode": "add",
+      "n": {
+       "lv": "beaconRng"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "DECOY",
@@ -76,13 +183,27 @@
    "job": "draws ranged fire",
    "n": "Decoy",
    "rar": 2,
-   "tx": "$fn:AM.DEV.DECOY.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.DECOY.tx",
+    "text": "Stands BESIDE the road like an operative. While it lives, Snipers and Mortars within 3 cells of it shoot it (1 hp a shot) instead of your operators; Flankers too. Wreckers within 1 cell smash it."
+   },
    "roles": [
     "SUPPORT"
    ],
    "signature_for_classes": [
     "HACKER"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_decoy",
+      "n": {
+       "lv": "decoyTake"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "DRONE",
@@ -93,11 +214,30 @@
    "job": "mends barricades",
    "n": "Repair Drone",
    "rar": 2,
-   "tx": "$fn:AM.DEV.DRONE.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.DRONE.tx",
+    "text": "Stands BESIDE the road. Every barricade within 2 cells of it (a Barricade device or a BUILD weapon's wall, on any path) mends 1 hp a tick, up to the hp it had at the start of the round. Partners: FORTRESS (Barrier Kit, Bulwark Plate), a MENDER. Wreckers smash it."
+   },
    "roles": [
     "MEND"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "r_aura",
+      "to": "walls",
+      "radius": {
+       "lv": "droneReach"
+      },
+      "field": "wall_mend",
+      "mode": "add",
+      "n": {
+       "lv": "droneMend"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "GATE",
@@ -115,7 +255,16 @@
    "roles": [
     "REDIRECT"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_gate",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "LURE",
@@ -126,12 +275,26 @@
    "job": "catches ground units",
    "n": "Lure",
    "rar": 1,
-   "tx": "$fn:AM.DEV.LURE.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.LURE.tx",
+    "text": "Stands BESIDE the road. The first time each ground unit ends a step within 2 cells of it, that unit skips its next 1 move (it stops to take the bait) and the Lure loses 1 hp. A Bike stops at once. Drones fly past. Partners: KILLZONE, WIDE (more ticks under fire); Wreckers smash it."
+   },
    "roles": [
     "SLOW",
     "REDIRECT"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_lure",
+      "n": {
+       "lv": "lureTurns"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "MAST",
@@ -142,11 +305,30 @@
    "job": "+reach for neighbors",
    "n": "Relay Mast",
    "rar": 2,
-   "tx": "$fn:AM.DEV.MAST.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.MAST.tx",
+    "text": "Stands BESIDE the road. Operators within 2 cells of it (the square around it, across any path) get +1 reach, no damage bonus. Partners: NEST, LOCKDOWN and any long-reach build; stacks with a Beacon and a SPOTTER. Wreckers smash it."
+   },
    "roles": [
     "SUPPORT"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "r_aura",
+      "to": "ops",
+      "radius": {
+       "lv": "mastReach"
+      },
+      "field": "reach_bonus",
+      "mode": "add",
+      "n": {
+       "lv": "mastRng"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "MINE",
@@ -157,13 +339,27 @@
    "job": "one big burst",
    "n": "Mine",
    "rar": 1,
-   "tx": "$fn:AM.DEV.MINE.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.MINE.tx",
+    "text": "Goes on a ROAD cell. The first ground unit to step on it takes 8 (ignores armor); every ground unit within 1 cell of it, on ANY path, takes 3. One use. 2x on a unit slowed by Tar."
+   },
    "roles": [
     "BOMBARD"
    ],
    "signature_for_classes": [
     "SAPPER"
-   ]
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_mine",
+      "n": {
+       "lv": "devMineDmg"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SENTRY",
@@ -174,11 +370,25 @@
    "job": "a gun beside the road",
    "n": "Sentry",
    "rar": 2,
-   "tx": "$fn:AM.DEV.SENTRY.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.SENTRY.tx",
+    "text": "Stands BESIDE the road. Fires one shot of 2 a tick at the unit nearest the Safehouse within 2 cells of it, on ANY path, all raid, no operator needed. It does not need ammo, but Wreckers smash it. A TINKER next to it adds 1 damage; a Beacon adds its damage too."
+   },
    "roles": [
     "SNIPE"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_sentry",
+      "n": {
+       "lv": "devSentryDmg"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SHOCK",
@@ -189,11 +399,25 @@
    "job": "chips every unit",
    "n": "Shock Fence",
    "rar": 2,
-   "tx": "$fn:AM.DEV.SHOCK.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.SHOCK.tx",
+    "text": "Goes on a ROAD cell. Every ground unit that steps on it takes 4 (ignores armor), every crossing, every unit, on any path through it, all raid. 2x on a unit slowed by Tar."
+   },
    "roles": [
     "BOMBARD"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_shock",
+      "n": {
+       "lv": "devShockDmg"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "TAR",
@@ -204,11 +428,25 @@
    "job": "slows the column",
    "n": "Tar",
    "rar": 1,
-   "tx": "$fn:AM.DEV.TAR.tx",
+   "tx": {
+    "$fn": "$fn:AM.DEV.TAR.tx",
+    "text": "Goes on a ROAD cell. Every ground unit that steps on it, on any path through it, skips its next 2 moves (a Bike stops at once). Stays all raid. A unit it slowed takes 2x from a Shock Fence or Mine on its next step."
+   },
    "roles": [
     "SLOW"
    ],
-   "signature_for_classes": []
+   "signature_for_classes": [],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_dev_tar",
+      "n": {
+       "lv": "tarTurns"
+      }
+     }
+    ]
+   }
   }
  ]
 }

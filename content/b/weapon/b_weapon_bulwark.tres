@@ -30,9 +30,23 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "mend"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.BULWARK.s4.tx"
+star4_rider_text = "★4 SELF-MENDING: its barricade mends 1 hp a tick."
+ops = {
+"base": [],
+"star3": [],
+"star4": [{
+"field": "wall_mend",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "max",
+"n": {
+"lv": "s4Mend"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_bulwark"
 proto_id = "BULWARK"

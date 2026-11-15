@@ -30,9 +30,31 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "tubecluster"
 star4_rider_text = "★4 BARRAGE: the splash also hits the 8 cells around the target cell."
-star4_rider_fn = "$fn:AM.WPN.MORTAR.s4.tx"
+ops = {
+"base": [{
+"field": "shape",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "splash_radius",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_weapon_mortar"
 proto_id = "MORTAR"

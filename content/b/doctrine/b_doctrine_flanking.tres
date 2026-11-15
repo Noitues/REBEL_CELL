@@ -8,5 +8,14 @@ display_name = "Flanking"
 text = "Three Flankers every round from round 2 (every raid): they come in from behind and shoot the operator nearest to them, so the back line is not free. Bring a DECOY, a rear guard, a SENTRY or reach."
 counter_text = "a DECOY, an operator far back with reach, a SENTRY or TURRET behind the line, spreading out"
 punish = "FORTRESS"
+ops = {
+"base": [{
+"n": {
+"lv": "flankN"
+},
+"op": "rule_mod",
+"rule": "r_unit_flank"
+}]
+}
 id = &"b_doctrine_flanking"
 proto_id = "FLANKING"

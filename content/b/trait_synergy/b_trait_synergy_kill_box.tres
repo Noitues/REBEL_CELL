@@ -8,5 +8,26 @@ weapon_group = "BUILD"
 trait_id = "DEMO"
 text = "Its barricades get ×2 hp and deal 2 to every unit smashing them, each tick."
 short_text = "barricades x2 hp, 2 damage to smashers"
+ops = {
+"base": [{
+"field": "wall",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "mul",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "spikes",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "max",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_trait_synergy_kill_box"
 proto_id = "KILL BOX"

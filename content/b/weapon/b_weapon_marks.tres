@@ -30,9 +30,33 @@ slick = 0
 spikes = 0
 star3_rider_id = "reach2"
 star3_rider_text = "+2 reach (into the LONG band)"
-star3_rider_fn = ""
 star4_rider_id = "pierce"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.MARKS.s4.tx"
+star4_rider_text = "★4 PIERCING SLUG: each shot also hits the next 1 unit behind its target on the same path, at full damage, if in reach (partners: a column, BEACON, UPLINK)."
+ops = {
+"base": [{
+"field": "silent_mul",
+"if": {
+"c": "r_tag",
+"tag": "SILENT"
+},
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}],
+"star3": [{
+"field": "rng",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}],
+"star4": [{
+"field": "pierce_line",
+"mode": "set",
+"n": {
+"lv": "s4Pierce"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_marks"
 proto_id = "MARKS"

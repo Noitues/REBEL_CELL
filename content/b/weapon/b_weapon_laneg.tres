@@ -30,9 +30,24 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "rowbarrage"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.LANEG.s4.tx"
+star4_rider_text = "★4 ROW BARRAGE: +3 reach along its row."
+ops = {
+"base": [{
+"field": "shape",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "rng",
+"mode": "add",
+"n": {
+"lv": "s4RowReach"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_laneg"
 proto_id = "LANEG"

@@ -18,5 +18,12 @@ wreck = false
 rng = ""
 text = "Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3."
 tell = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_armor"
+}]
+}
 id = &"b_unit_h"
 proto_id = "H"

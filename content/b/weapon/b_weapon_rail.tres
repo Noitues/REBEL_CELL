@@ -30,9 +30,34 @@ slick = 0
 spikes = 0
 star3_rider_id = "chain"
 star3_rider_text = "every kill gives another shot (up to 3 a tick)"
-star3_rider_fn = ""
 star4_rider_id = "railbreak"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.RAIL.s4.tx"
+star4_rider_text = "★4 RAILBREAK: ignores armor, and every kill gives another shot, up to 5 a tick (partners: DEADEYE, a MASTER)."
+ops = {
+"base": [],
+"star3": [{
+"field": "chain",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star4": [{
+"field": "ap",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "chain",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "chain_max",
+"mode": "set",
+"n": {
+"lv": "s4Chain"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_rail"
 proto_id = "RAIL"

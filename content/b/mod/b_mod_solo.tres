@@ -7,7 +7,19 @@ script = ExtResource("1_b")
 display_name = "Lone Wolf Rig"
 cost = 4
 rar = 3
-text = ""
-text_fn = "$fn:AM.MODS.SOLO.tx"
+text = "+2 damage a hit while no other operator stands within 2 cells. Partners: NEST, the LONER trait."
+ops = {
+"base": [{
+"field": "dmg",
+"if": {
+"c": "r_alone"
+},
+"mode": "add",
+"n": {
+"lv": "mdSolo"
+},
+"op": "r_act"
+}]
+}
 id = &"b_mod_solo"
 proto_id = "SOLO"

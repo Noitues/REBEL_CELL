@@ -8,5 +8,17 @@ display_name = "Blitz"
 text = "Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach."
 counter_text = "jams (Jammer Rig), barricades (Barrier Kit, Nail Gun) and reach"
 punish = "BANK"
+ops = {
+"base": [{
+"at": 0,
+"every": 3,
+"from": "T",
+"op": "r_wave",
+"to": "B"
+}, {
+"op": "r_wave_append",
+"to": "B"
+}]
+}
 id = &"b_doctrine_blitz"
 proto_id = "BLITZ"

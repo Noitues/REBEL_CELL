@@ -7,7 +7,7 @@ extends BContentData
 
 ## Param types an op may declare (the ones BOpData knows how to check). `enum:<list>` names a list of this resource.
 const SCALAR_TYPES: Array[String] = ["amt", "int", "bool", "sel", "st", "kind", "type", "card", "str", "dict", "cond", "ops", "any"]
-const ENUM_LISTS: Array[String] = ["hooks", "rules", "flags", "named_ops", "powers"]
+const ENUM_LISTS: Array[String] = ["hooks", "rules", "flags", "named_ops", "powers", "raid_fields"]
 
 @export_multiline var note: String = ""
 ## Amount forms (int, tier, lever, count, sum, if, cfg) with a one-line description each.
@@ -35,6 +35,8 @@ const ENUM_LISTS: Array[String] = ["hooks", "rules", "flags", "named_ops", "powe
 ## Rule id -> description (rule_mod ops).
 @export var rules: Dictionary = {}
 @export var flags: PackedStringArray = PackedStringArray()
+## Raid act / operator / wall / device fields an r_act or r_aura op may change: id -> {scope, hook, engine} (slice S1x).
+@export var raid_fields: Dictionary = {}
 ## Hook id -> description.
 @export var hook_doc: Dictionary = {}
 ## Statuses the engine uses that are not rows of statuses.json: id -> description.

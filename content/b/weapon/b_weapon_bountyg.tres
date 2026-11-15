@@ -30,9 +30,28 @@ slick = 0
 spikes = 0
 star3_rider_id = ""
 star3_rider_text = ""
-star3_rider_fn = ""
 star4_rider_id = "bounty2"
-star4_rider_text = ""
-star4_rider_fn = "$fn:AM.WPN.BOUNTYG.s4.tx"
+star4_rider_text = "★4 BLOOD MONEY: each kill pays 2 credits."
+ops = {
+"base": [{
+"field": "silent_mul",
+"if": {
+"c": "r_tag",
+"tag": "SILENT"
+},
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "pay",
+"mode": "set",
+"n": {
+"lv": "s4Bounty"
+},
+"op": "r_act"
+}]
+}
 id = &"b_weapon_bountyg"
 proto_id = "BOUNTYG"

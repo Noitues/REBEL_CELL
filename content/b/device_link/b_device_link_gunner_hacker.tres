@@ -7,5 +7,13 @@ script = ExtResource("1_b")
 effect_id = "FOCUS FIRE"
 effect_key = "focus"
 text = "both deal +1 to units already hurt this round"
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_link",
+"tag": "focus"
+}]
+}
 id = &"b_device_link_gunner_hacker"
 proto_id = "GUNNER+HACKER"

@@ -6,5 +6,8 @@
 script = ExtResource("1_b")
 icon = "⏱"
 text = "holds units in the kill zone (tar, jams, stun, sticky rounds, lure)"
+ops = {
+"base": []
+}
 id = &"b_role_slow"
 proto_id = "SLOW"

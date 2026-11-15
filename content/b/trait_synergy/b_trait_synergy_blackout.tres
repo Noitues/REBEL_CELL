@@ -8,5 +8,15 @@ weapon_group = "TECH"
 trait_id = "WIRED"
 text = "Jammed units take ×2 damage from every hit, from any operator."
 short_text = "jammed units take x2"
+ops = {
+"base": [{
+"field": "blackout",
+"mode": "set",
+"n": 2,
+"op": "r_aura",
+"radius": 0,
+"to": "all_ops"
+}]
+}
 id = &"b_trait_synergy_blackout"
 proto_id = "BLACKOUT"

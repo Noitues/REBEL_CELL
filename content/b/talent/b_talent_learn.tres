@@ -7,7 +7,12 @@ script = ExtResource("1_b")
 display_name = "FAST LEARNER"
 text = "Earns double XP."
 class_id = ""
-ops = {}
-ops_held = "campaign_xp"
+ops = {
+"base": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_xp_mul"
+}]
+}
 id = &"b_talent_learn"
 proto_id = "LEARN"

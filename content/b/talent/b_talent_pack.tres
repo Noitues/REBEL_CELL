@@ -7,7 +7,12 @@ script = ExtResource("1_b")
 display_name = "PACK RAT"
 text = "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it."
 class_id = ""
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_keep_extra"
+}]
+}
 id = &"b_talent_pack"
 proto_id = "PACK"

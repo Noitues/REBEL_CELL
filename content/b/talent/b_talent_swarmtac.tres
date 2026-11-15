@@ -7,7 +7,23 @@ script = ExtResource("1_b")
 display_name = "SWARM TACTICS"
 text = "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
 class_id = "HACKER"
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "shots",
+"if": {
+"c": "r_tag",
+"tag": "AUTO"
+},
+"mode": "add",
+"n": {
+"cap": {
+"lv": "swarmTacMax"
+},
+"count": "r_auto_ops_near",
+"radius": 2
+},
+"op": "r_act"
+}]
+}
 id = &"b_talent_swarmtac"
 proto_id = "SWARMTAC"

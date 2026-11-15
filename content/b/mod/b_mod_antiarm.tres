@@ -8,6 +8,13 @@ display_name = "Tungsten Rounds"
 cost = 3
 rar = 2
 text = "+2 damage on Heavies and Riots. Partners: WIDE vs Armored, BRAWLER."
-text_fn = "$fn:AM.MODS.ANTIARM.tx"
+ops = {
+"base": [{
+"field": "tank_dmg",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}]
+}
 id = &"b_mod_antiarm"
 proto_id = "ANTIARM"

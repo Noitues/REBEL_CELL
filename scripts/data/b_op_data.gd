@@ -217,6 +217,8 @@ static func _enum_ok(spec: String, v: Variant, vocab: BOpVocabularyData, ctx: Di
 			return v is String and vocab.rules.has(v)
 		"flags":
 			return v is String and vocab.flags.has(v)
+		"raid_fields":
+			return v is String and vocab.raid_fields.has(v)
 		"named_ops":
 			return v is String and vocab.named_ops.has(v)
 		"powers":

@@ -7,7 +7,13 @@ script = ExtResource("1_b")
 display_name = "BRAWLER"
 text = "+1 damage on units within 1 cell of its cell."
 signature_for = PackedStringArray("SAPPER")
-ops = {}
-ops_held = "raid"
+ops = {
+"base": [{
+"field": "near_dmg",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
 id = &"b_trait_brawler"
 proto_id = "BRAWLER"

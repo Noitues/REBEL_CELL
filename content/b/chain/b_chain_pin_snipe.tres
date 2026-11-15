@@ -5,8 +5,16 @@
 [resource]
 script = ExtResource("1_b")
 need = [["SLOW", "BLOCK", "REDIRECT"], ["SNIPE"]]
-text = ""
-fn_ref = "$fn:AM.CHAINS.PIN + SNIPE.tx"
+text = "A SNIPE hit on the HELD front unit of a path deals +6. A Heavy resists SNIPE (-1) until it is exposed or stripped."
 extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chPin"
+},
+"op": "rule_mod",
+"rule": "r_ch_pin_snipe"
+}]
+}
 id = &"b_chain_pin_snipe"
 proto_id = "PIN + SNIPE"

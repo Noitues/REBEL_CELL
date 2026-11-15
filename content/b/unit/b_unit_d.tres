@@ -18,5 +18,12 @@ wreck = false
 rng = ""
 text = "Flies over barricades and claymores."
 tell = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_air"
+}]
+}
 id = &"b_unit_d"
 proto_id = "D"
