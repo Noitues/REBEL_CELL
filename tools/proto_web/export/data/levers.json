@@ -877,6 +877,13 @@
    "description": "Heat an overrun raid vents"
   },
   {
+   "id": "raidWaitStreet",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v39 (0/1)",
+   "description": "v39 (0/1): a raid never starts inside a street; one whose Heat threshold is crossed during a netrun waits and fires when the street ends (won, lost or left). 0 = v38: it is fought as an interlude between two street nodes"
+  },
+  {
    "id": "raidWallErode",
    "domain": "campaign",
    "default": 2,

@@ -199,6 +199,7 @@
   "raidToTrace": 1,
   "raidVent": 5,
   "raidVentLost": 0,
+  "raidWaitStreet": 1,
   "raidWallErode": 2,
   "raidWallErodeFrom": 3,
   "routeCostCorp": 3,
