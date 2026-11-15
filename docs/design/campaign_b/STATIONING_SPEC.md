@@ -131,3 +131,24 @@ Calls made by the coordinator overnight (designer asleep; each is a lever, all o
 4. Crew of 3 or 4 for the comparison?
 5. Which of the section 5 ideas go into the first comparison build? Proposed: 1 (trace picks the road) and 6
    (evacuate); the rest wait.
+
+## 9. Site raids (designer 2026-11-15: "try your second idea"; two operatives per site ruled OUT)
+
+Problem measured in v37: raids were built for a full crew with role synergies, and stationing spreads the
+crew one per site, so the Heat 75 / 100 road raids mostly fail short-handed.
+
+Change (lever `siteRaid`, default 1 in v38; 0 = v37 road raids):
+1. The raids at Heat 25 / 50 / 75 hit **one address**: the traced site (the claimed site with the most
+   netruns launched from it since the last raid; ties by site id; no launches: the most recently claimed
+   site; no claimed site at all: a small raid on HQ). Shown on the map ahead.
+2. It is a **small fight** on the streets around that site: short lanes in from the neighboring sites the
+   corp still holds, fewer rounds, waves sized for one defender with the site's slots (`siteRaid*` levers,
+   never read from the build).
+3. Defenders: the operative stationed at the target. Coordinator call, lever `siteRaidSupport` 1: operatives
+   stationed at sites **adjacent** to the target join from their side (they are next door). Everyone else
+   sits out. 0 = the target's operative alone.
+4. Held: the site stays, Heat vents as today. Lost: the site is taken back, its operative falls back to HQ
+   (not lost), no HQ damage (the raid never reached HQ). A dormant target is defended by its slots only.
+   Evacuate still gives the site up without a fight.
+5. **The PURGE at Heat 100 is the full-crew fight at HQ**: the corp has found the safehouse, every operative
+   is recalled and fights there on the full road, placed freely as in v36. HQ damage as today.
