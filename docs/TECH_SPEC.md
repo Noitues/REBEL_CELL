@@ -155,6 +155,31 @@ subscribe and animate events with Tweens. Views emit intent signals up
   `takeover_*.gd`).
 - **Parity**: `TakeoverDigest` is the golden fight digest; `first_diff` names the first differing field.
 
+### 5.8 Takeover END TURN, forecast and trace (Campaign B, port slice S4)
+- **Resolver** (`takeover_resolver.gd`): `end_turn` = `resolve` in ENGINE_ORDER A3 order (seals drop, preResolve, the
+  `own0` health baseline, escalation counts, unspent energy / junk in hand / mark ticks, virus and CORRODE ticks, charges,
+  walls down, spin + pointers + armed protocols, the back spin, brood, the plan step, boss CORE / LOCK ON / FAILOVER,
+  counterattack, boss phase + escalation step, clean-up + statusEnd, healthTick A5, win / lose), then the hand discard,
+  next turn's energy and the redraw. Content acts only through its ops and hook rows (protocol `proto`, plan step and
+  boss variant ops, `end.*` / `pointer.*` / `proto.run` / `turn.energy` rows); the engine owns the order. A corp
+  segment's protocol is `TakeoverResolver.proto` (TakeoverHit.fire calls it). `register()` hands card play the armed
+  types (`armed_types`: resolve on a copy, disarms cleared).
+- **Plan** (`takeover_plan.gd`): the step of a turn as data (`step_at`: step ops, the signature step every 3rd turn,
+  the boss variants' ops on their turns) and the board picks (`wall_pick`, `seal_pick`, `crush_pick`, `wave_pick`,
+  `wave_path`), ties by index.
+- **Forecast** (`takeover_forecast.gd`): `TakeoverForecast.of(s)` runs `end_turn` on `s.copy()` (state and fight
+  stream), never a second implementation, so preview == result by construction (thrown-out turns included, PORT_SPEC
+  13.1). It returns the trace (`TakeoverEvent.trace`: per change `n` = "A3 step.order", `src` kind, acting segment,
+  label, target segment (-1 = the runner's health), kind damage / heal / virus / flip / health, amount) and the HUD
+  totals (owned / health before and after, taken, lost, thrown, outcome). `replay_trace` applies a trace to the state
+  before END TURN and gives the forecast's board. The fight screen reads only this.
+- **Tests**: `test_takeover_golden_fights` (every golden fight to its end: every digest, every END forecast line not
+  flagged `known_defect`), `test_takeover_end_turn` (END TURN statuses, plan ops, 300 seeded random turns forecast ==
+  real + trace replay, the 13.1 thrown-out case, no turn limit, health-loss sources with their answers, index ties).
+  `test_takeover_vocabulary`: the play-phase selectors, conditions, counts, the hit's `nb_sel` / `live_if` and the
+  named ops ported in S4 part 2. A designer-played golden fight records the moves the page refused too; the harness
+  accepts a refusal only when the page's digest did not move.
+
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
 1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;

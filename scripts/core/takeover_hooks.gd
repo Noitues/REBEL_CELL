@@ -4,10 +4,13 @@ extends RefCounted
 ## `fire` (the `trigger` rows on a hook), `damage` (the `damage_mod` rows at a stage of the E1 order) and
 ## `cost` (the `cost_mod` rows of cost0). A row is live when its source is: an implant the runner carries,
 ## a runner status with stacks, a status of the segment the hook is about, a wheel status the wheel has, a
-## protocol type on the wheel (its passive rows), a POWER in play, or a junk card in hand.
+## protocol type on the wheel (its passive rows), a POWER in play, a junk card in hand, or a boss variant of the
+## fight (its standing rows; its step ops are TakeoverPlan's).
 ## Order (CLAUDE.md rule 7): `prio` (the page's code order on the same hook), then the source rank below,
 ## then the source id, then the row's index. Nothing here names a content id.
 
+## A boss variant's standing rows (plans.json boss_variants: BAFFLE's damp) come first on their stage.
+const RANK_VARIANT := 0
 const RANK_IMPLANT := 1
 const RANK_RUNNER := 2
 const RANK_SEG := 3
@@ -17,6 +20,9 @@ const RANK_POWER := 6
 const RANK_JUNK := 7
 ## prio and rank in one sort key: prio x PRIO_SCALE + rank.
 const PRIO_SCALE := 100
+## The condition of a hook row that must not fire from inside itself, and the state flag it holds meanwhile.
+const COND_NEVER_NESTED := "never_nested"
+const FLAG_IN_DEAD := "inDead"
 
 const ONCE_TURN := "turn"
 const ONCE_FIGHT := "fight"
@@ -35,6 +41,12 @@ static func rows(s: TakeoverState, C: TakeoverContent, op: String, key: String, 
 			if key != "" and String(r.get(_key_field(op), "")) != key:
 				continue
 			out.append({"row": r, "rank": rank, "src": src, "idx": i, "seg": seg})
+	if s.cfg.boss:
+		for i in s.cfg.pv.length():
+			var letter: String = s.cfg.pv.substr(i, 1)
+			var v: Dictionary = C.rules.boss_variants.get(letter, {})
+			if not v.is_empty():
+				add.call(RANK_VARIANT, letter, v.get("ops", []))
 	for k in _sorted(Array(s.cfg.imps)):
 		var imp: BImplantData = C.implants.get(k, null)
 		if imp != null:
@@ -110,7 +122,13 @@ static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int
 			if base.ev.once.has(key):
 				continue
 			base.ev.once[key] = true
+		# a never_nested row (U_DEAD) holds the inDead flag while it runs: its own flips do not fire it again
+		var nest: bool = r.has("if") and r["if"] is Dictionary and String((r["if"] as Dictionary).get("c", "")) == COND_NEVER_NESTED
+		if nest:
+			s.flags[FLAG_IN_DEAD] = true
 		TakeoverEffects.run(s, r["then"], x)
+		if nest:
+			s.flags.erase(FLAG_IN_DEAD)
 		ran += 1
 	return ran
 

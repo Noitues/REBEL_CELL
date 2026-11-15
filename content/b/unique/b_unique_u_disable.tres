@@ -22,6 +22,7 @@ ops = {
 "n": {
 "lv": "uDisDmg"
 },
+"no_jam": true,
 "op": "hit",
 "sel": "corp_switched_off",
 "src": "plain"

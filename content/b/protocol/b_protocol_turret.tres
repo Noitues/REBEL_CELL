@@ -21,7 +21,7 @@ ops = {
 "passive": [],
 "proto": [{
 "n": {
-"lv": "proTurret"
+"cfg": "pro.turret"
 },
 "op": "hit",
 "sel": "self_ours_nb",

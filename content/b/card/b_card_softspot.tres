@@ -38,7 +38,7 @@ ops = {
 "add": 0,
 "lv": "disWindowBase"
 }, {
-"cap": {
+"cap_n": {
 "lv": "disWindowMax"
 },
 "count": "disabled_n",
@@ -56,7 +56,7 @@ ops = {
 "add": 1,
 "lv": "disWindowBase"
 }, {
-"cap": {
+"cap_n": {
 "lv": "disWindowMax"
 },
 "count": "disabled_n",
@@ -74,7 +74,7 @@ ops = {
 "add": 1,
 "lv": "disWindowBase"
 }, {
-"cap": {
+"cap_n": {
 "lv": "disWindowMax"
 },
 "count": "disabled_n",
@@ -94,7 +94,7 @@ ops = {
 }
 ops_ok = []
 ops_power = []
-ops_tags = PackedStringArray()
+ops_tags = PackedStringArray("backdoor_ok")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"

@@ -48,6 +48,10 @@ const LAYOUT_SIZES: Array[int] = [11, 12]
 @export var retake: String = ""
 @export var reboot_type: String = ""
 @export var sig_plan: bool = false
+## The wheel spins back each END TURN (a second spin and pointer pass; page spin2Now's wheel). Slice S4.
+@export var spins_back: bool = false
+## The wheel's SPAWNERs brood at END TURN (page broodNow's wheel). Slice S4.
+@export var brood: bool = false
 
 
 func kind_name() -> String:

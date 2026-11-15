@@ -18,6 +18,7 @@ ops = {
 "op": "cancel",
 "what": "protocol"
 }, {
+"keep": true,
 "n": 0,
 "op": "status_set",
 "sel": "self",

@@ -20,8 +20,10 @@ func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 		for i in TakeoverEffects.select(op, x):
 			bags.append(s.segs[i].st)
 	for b in bags:
-		if n <= 0:
+		if n <= 0 and not bool(op.get("keep", false)):
 			(b as Dictionary).erase(st)
+		elif n <= 0:
+			b[st] = 0
 		else:
 			b[st] = n
 	return bags.size()

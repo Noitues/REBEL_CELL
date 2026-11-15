@@ -151,8 +151,12 @@ function exportNetrun(){
 /* ------------------------------------------------------------------ 3. netrun corp: wheels, plans, strength table, protocols */
 function exportCorp(){
   const TK=need("TK");const WS=TK.WSMAP,SEQS=TK.SEQS;
+  /* S4: the wheels with a second (back) spin and with the SPAWNER brood, read from spin2Now / broodNow's own source: fails loudly if the page changes the form */
+  const sb=/s\.cfg\.arch!=="([a-z0-9_]+)"/.exec((srcOf("spin2Now")||"").replace(/\s+/g,""));const bd=/s\.cfg\.arch==="([a-z0-9_]+)"/.exec((srcOf("broodNow")||"").replace(/\s+/g,""));
+  if(!sb||!bd||!TK.ARCHS[sb[1]]||!TK.ARCHS[bd[1]])throw new Error("EXPORT FAILED: spin2Now / broodNow no longer name one wheel by cfg.arch: update the spins_back / brood export");
+  const SPINBACK_ARCH=sb[1],BROOD_ARCH=bd[1];
   const wheels=Object.keys(TK.ARCHS).sort().map(k=>{const a=TK.ARCHS[k];const o={id:k,plan_id:SEQS[k]?k:null,plan_steps:SEQS[k]||null,wall_seal_rule:WS[k]||null,beaten_by_builds:TK.BUILDS.filter(b=>b.counter===k).map(b=>b.id),
-    is_counter_wheel:TK.COUNTERK.includes(k),is_new_kind:TK.NEWK.includes(k),crush_type:(TK.CRW[k]||null)};
+    is_counter_wheel:TK.COUNTERK.includes(k),is_new_kind:TK.NEWK.includes(k),crush_type:(TK.CRW[k]||null),spins_back:k===SPINBACK_ARCH,brood:k===BROOD_ARCH};
     for(const f of Object.keys(a)){if(typeof a[f]==="function"){CODE["TK.ARCHS."+k+"."+f]=a[f].toString();o[f]="$fn:TK.ARCHS."+k+"."+f;const t=tryTx(a[f]);if(t!=null)o[f+"_text"]=t}else o[f]=ser(a[f],"TK.ARCHS."+k+"."+f)}
     const hb=TK.BUILDS.filter(b=>b.counter===k).map(b=>b.weak);if(hb.length)o.how_to_beat=TK.BUILDS.filter(b=>b.counter===k).map(b=>({build:b.id,answers:b.answers,weak:b.weak}));
     return o});

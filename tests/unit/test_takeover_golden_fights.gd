@@ -1,35 +1,33 @@
 extends GutTest
-## Slice S3 parity harness: every golden fight replayed move by move up to its first END TURN through
-## TakeoverSession (card play A2, the operation handlers, undo), the fight digest compared with the page's after
-## every move; the first difference is named (file, move index, move, field). Inputs: the fixture of
-## tools/import_b/golden_fight_inputs.js; digests: the golden files themselves.
+## Slices S3 + S4 parity harness: every golden fight replayed move by move to its end through TakeoverSession (card
+## play A2, the operation handlers, undo, END TURN A3 through TakeoverResolver), the fight digest compared with the
+## page's after every move (after the fight is over: with the page's `last_fight`), and before every END TURN the
+## exact forecast (TakeoverForecast) compared with the page's forecast line (owned and health before -> after) unless
+## the step is a recorded page defect (`known_defect`, PORT_SPEC 13.1). The first difference is named (file, move
+## index, move, field). Inputs: the fixture of tools/import_b/golden_fight_inputs.js; digests: the golden files.
+## Moves after the fight (the reward screen's `continue`) are the street's (slice S5) and are not replayed.
 
 const INPUTS := "res://tests/fixtures/b_golden_fights/inputs.json"
 const GOLDEN := "res://tools/proto_web/export/data/golden/"
-## Fights whose first END TURN prefix plays a card whose rule reads the armed types (DISARM: page armedTypes runs the
-## END TURN resolver on a copy). Until S4 registers TakeoverRules.armed_types_fn they replay up to that move and are
-## listed as pending; with the resolver they must match like the rest.
-const NEEDS_RESOLVER: Dictionary = {"fights/05_ref_pointer_strong_boss.json": 0, "fights/33_fight_unique_key.json": 0}
+const FIGHT_SCREEN := "fight"
 
 
-func test_every_golden_fight_replays_to_its_first_end_turn() -> void:
+func test_every_golden_fight_replays_to_its_end() -> void:
 	var rows: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(INPUTS)) as Dictionary)["fights"]
 	var keys: Array = rows.keys()
 	keys.sort()
 	var bad: Array[String] = []
-	var waiting: Array[String] = []
 	var moves: int = 0
+	var ends: int = 0
+	var fc: int = 0
 	for f in keys:
-		var stop: int = -1
-		if NEEDS_RESOLVER.has(f) and not TakeoverRules.armed_types_fn.is_valid():
-			stop = int(NEEDS_RESOLVER[f])
-			waiting.append(String(f))
-		var r: String = _replay(String(f), rows[f], stop)
-		moves += int(r.get_slice("|", 0))
-		var diff: String = r.get_slice("|", 1)
-		if diff != "":
-			bad.append("%s: %s" % [f, diff])
-	gut.p("golden fights: %d / %d match up to their first END TURN (%d of them up to the armed-types move: S4); %d moves replayed" % [keys.size() - bad.size(), keys.size(), waiting.size(), moves])
+		var r: Dictionary = _replay(String(f), rows[f])
+		moves += int(r["moves"])
+		ends += int(r["ends"])
+		fc += int(r["forecasts"])
+		if String(r["diff"]) != "":
+			bad.append("%s: %s" % [f, r["diff"]])
+	gut.p("golden fights: %d / %d match to their end; %d moves replayed, %d END TURNs, %d forecasts compared" % [keys.size() - bad.size(), keys.size(), moves, ends, fc])
 	assert_eq(keys.size(), 63, "all golden fights have inputs")
 	assert_eq(bad, [], "first differences:\n%s" % "\n".join(bad))
 
@@ -57,30 +55,70 @@ func test_undo_restores_the_state_before_the_card() -> void:
 	assert_false(ss.apply_move("undo"), "nothing more to undo")
 
 
-## "<moves replayed>|<first difference or empty>"; `stop` >= 0 replays only the moves before that index.
-func _replay(f: String, row: Dictionary, stop: int = -1) -> String:
+## {moves, ends, forecasts, refused (moves the page refused too), diff ("" = every digest and forecast matched)}.
+func _replay(f: String, row: Dictionary) -> Dictionary:
 	var C := TakeoverContent.shared()
 	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + f))
 	var q := TakeoverFightRequest.from_fixture(row)
 	var ss := TakeoverSession.make(TakeoverSetup.new_fight(TakeoverSetup.fight_config(q, C), q.seed, q.deck, C), C)
 	var mv: Array = g["moves"]
 	var steps: Array = g["steps"]
-	var n: int = 0
+	var out: Dictionary = {"moves": 0, "ends": 0, "forecasts": 0, "refused": 0, "diff": ""}
 	for i in mv.size():
 		var m: String = String(mv[i])
-		if m == "end" or i == stop:
-			break
-		if not ss.apply_move(m):
-			return "%d|move %d %s refused (%s)" % [n, i, m, str(_why(ss, m))]
-		n += 1
 		var want: Dictionary = steps[i]["digest"]
-		var d: String = TakeoverDigest.first_diff(_json_round(TakeoverDigest.of(ss.s, C)), want, "digest")
+		if ss.s.outcome != "":
+			break
+		if m == TakeoverSession.MOVE_END:
+			out["ends"] = int(out["ends"]) + 1
+			var line: Variant = steps[i].get("forecast")
+			if line is String and not steps[i].has("known_defect"):
+				var fd: String = forecast_diff(ss.s, C, String(line))
+				out["forecasts"] = int(out["forecasts"]) + 1
+				if fd != "":
+					out["diff"] = "move %d end: forecast %s" % [i, fd]
+					return out
+		if not ss.apply_move(m):
+			# a designer fight's moves are recorded as the designer played them, refusals included (export: the
+			# designer fights are replayed without the ok check): a refusal matches when the page's state did not move
+			var same: String = TakeoverDigest.first_diff(_json_round(TakeoverDigest.of(ss.s, C)), want, "digest")
+			if same != "" or String(want.get("screen", FIGHT_SCREEN)) != FIGHT_SCREEN:
+				out["diff"] = "move %d %s refused (%s)" % [i, m, str(_why(ss, m))]
+				return out
+			out["refused"] = int(out["refused"]) + 1
+			continue
+		out["moves"] = int(out["moves"]) + 1
+		var w: Dictionary = want if String(want.get("screen", FIGHT_SCREEN)) == FIGHT_SCREEN else want.get("last_fight", {})
+		var got: Dictionary = _json_round(TakeoverDigest.of(ss.s, C))
+		if String(want.get("screen", FIGHT_SCREEN)) != FIGHT_SCREEN:
+			got.erase("screen")
+			w = w.duplicate()
+			w.erase("screen")
+		var d: String = TakeoverDigest.first_diff(got, w, "digest")
 		if d != "":
-			return "%d|move %d %s: %s" % [n, i, m, d]
-	return "%d|" % n
+			out["diff"] = "move %d %s: %s" % [i, m, d]
+			return out
+	return out
+
+
+## "" when TakeoverForecast agrees with the page's forecast line ("owned A→B[ WIN], health C→D"), else both.
+static func forecast_diff(s: TakeoverState, C: TakeoverContent, line: String) -> String:
+	var re := RegEx.new()
+	re.compile("owned (\\d+)→(\\d+).*?health (\\d+)→(\\d+)")
+	var m: RegExMatch = re.search(line)
+	if m == null:
+		return ""
+	var fc: Dictionary = TakeoverForecast.of(s, C)
+	var got: Array = [fc["owned_before"], fc["owned_after"], fc["hp_before"], fc["hp_after"]]
+	var want: Array = [int(m.get_string(1)), int(m.get_string(2)), int(m.get_string(3)), int(m.get_string(4))]
+	if got != want:
+		return "owned / health %s, page %s (%s)" % [str(got), str(want), line.substr(0, 120)]
+	return ""
 
 
 func _why(ss: TakeoverSession, m: String) -> Variant:
+	if not m.begins_with("play:"):
+		return "outcome %s" % ss.s.outcome
 	var hi: int = int(m.substr(5).get_slice("@", 0))
 	if hi < ss.s.deck.hand.size():
 		return [ss.s.deck.hand[hi].tag(), ss.why_not(ss.s.deck.hand[hi])]

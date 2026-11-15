@@ -19,7 +19,7 @@ ops = {
 "proto": [{
 "mode": "add",
 "n": {
-"lv": "proIce"
+"cfg": "pro.ice"
 },
 "op": "virus",
 "sel": "self_ours_nb_open"

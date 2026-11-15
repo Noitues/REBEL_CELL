@@ -18,14 +18,14 @@ ops = {
 "passive": [],
 "proto": [{
 "n": {
-"lv": "proSpawnDmg"
+"cfg": "pro.spawnDmg"
 },
 "op": "hit",
 "sel": "self_ours_nb",
 "src": "protocol"
 }, {
 "hp_max": {
-"lv": "proSpawn"
+"cfg": "pro.spawn"
 },
 "op": "retake",
 "sel": "self_ours_nb_weakest"

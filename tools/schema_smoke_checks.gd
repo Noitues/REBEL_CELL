@@ -1694,6 +1694,19 @@ func _s1_campaign_b_schemas() -> int:
 	if not junk.validate().is_empty():
 		print("S3b junk: rank 0 failed: ", junk.validate())
 		fails += 1
+	# S4: the imported wheels carry the END TURN wheel flags: one wheel spins back (page spin2Now), one broods
+	# (page broodNow); a fresh wheel has neither.
+	var spin_back_n: int = 0
+	var brood_n: int = 0
+	for f in DirAccess.get_files_at("res://content/b/wheel"):
+		var fn: String = String(f).trim_suffix(".remap")
+		if fn.get_extension() == "tres":
+			var wd: BWheelData = load("res://content/b/wheel".path_join(fn))
+			spin_back_n += 1 if wd.spins_back else 0
+			brood_n += 1 if wd.brood else 0
+	if spin_back_n != 1 or brood_n != 1 or BWheelData.new().spins_back or BWheelData.new().brood:
+		print("S4 wheel flags: expected one spins_back and one brood wheel, got ", spin_back_n, " / ", brood_n)
+		fails += 1
 	# EG1: the corp spin table is required and the back spin range must be ordered.
 	var spin_rules := BTakeoverRulesData.new()
 	spin_rules.id = &"b_takeover_rules"

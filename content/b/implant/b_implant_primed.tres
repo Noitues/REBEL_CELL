@@ -14,11 +14,12 @@ build = "DRAW"
 ops = {
 "base": [{
 "if": {
-"c": "taken_gt0"
+"c": "card_took"
 },
 "on": "play.after",
 "once": "fight",
 "op": "trigger",
+"prio": 10,
 "then": [{
 "n": {
 "lv": "spPrimedDraw"

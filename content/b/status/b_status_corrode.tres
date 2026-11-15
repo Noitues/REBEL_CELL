@@ -20,6 +20,7 @@ ops = {
 "mul": {
 "lv": "stCorrode"
 },
+"sel": "self",
 "st": "CORRODE"
 },
 "op": "hit",

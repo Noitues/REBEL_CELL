@@ -210,7 +210,7 @@ boss_variants = {
 "lv": "dampPct",
 "mul": -1
 },
-"round": "up",
+"round": "none",
 "sel": "corp_damped",
 "src": "area",
 "stage": "hitmods_pre"

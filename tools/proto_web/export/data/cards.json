@@ -3139,12 +3139,12 @@
     "base": [
      {
       "op": "virus_spread",
-      "from": "corp_infected",
+      "from": "corp_infected_snap",
       "n": 1
      },
      {
       "op": "hit",
-      "sel": "corp_infected",
+      "sel": "corp_infected_snap",
       "src": "virus",
       "n": {
        "count": "seg_virus",
@@ -3158,12 +3158,12 @@
     "up1": [
      {
       "op": "virus_spread",
-      "from": "corp_infected",
+      "from": "corp_infected_snap",
       "n": 1
      },
      {
       "op": "hit",
-      "sel": "corp_infected",
+      "sel": "corp_infected_snap",
       "src": "virus",
       "n": {
        "count": "seg_virus",
@@ -3177,12 +3177,12 @@
     "up2": [
      {
       "op": "virus_spread",
-      "from": "corp_infected",
+      "from": "corp_infected_snap",
       "n": 1
      },
      {
       "op": "hit",
-      "sel": "corp_infected",
+      "sel": "corp_infected_snap",
       "src": "virus",
       "n": {
        "count": "seg_virus",
@@ -4057,7 +4057,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "DEADCODE",
@@ -5048,7 +5051,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "DISSOLVE",
@@ -5229,7 +5235,10 @@
     "base": [
      {
       "op": "hit",
-      "sel": "corp_adj_ours",
+      "sel": "corp_all",
+      "live_if": {
+       "c": "seg_adj_ours"
+      },
       "n": {
        "count": "taken_this_turn",
        "cap": {
@@ -5242,7 +5251,10 @@
     "up1": [
      {
       "op": "hit",
-      "sel": "corp_adj_ours",
+      "sel": "corp_all",
+      "live_if": {
+       "c": "seg_adj_ours"
+      },
       "n": {
        "count": "taken_this_turn",
        "cap": {
@@ -5255,7 +5267,10 @@
     "up2": [
      {
       "op": "hit",
-      "sel": "corp_adj_ours",
+      "sel": "corp_all",
+      "live_if": {
+       "c": "seg_adj_ours"
+      },
       "n": {
        "count": "taken_this_turn",
        "cap": {
@@ -5761,7 +5776,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "EXPOSE",
@@ -6939,7 +6957,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "FOLLOWUP",
@@ -7054,7 +7075,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "FOOTHOLD",
@@ -7323,7 +7347,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "FUSION",
@@ -7717,7 +7744,10 @@
     "base": [
      {
       "op": "hit",
-      "sel": "corp_next_to_gun",
+      "sel": "corp_all",
+      "live_if": {
+       "c": "seg_next_to_gun"
+      },
       "n": {
        "count": "guns_owned",
        "cap": {
@@ -7730,7 +7760,10 @@
     "up1": [
      {
       "op": "hit",
-      "sel": "corp_next_to_gun",
+      "sel": "corp_all",
+      "live_if": {
+       "c": "seg_next_to_gun"
+      },
       "n": {
        "count": "guns_owned",
        "cap": {
@@ -7743,7 +7776,10 @@
     "up2": [
      {
       "op": "hit",
-      "sel": "corp_next_to_gun",
+      "sel": "corp_all",
+      "live_if": {
+       "c": "seg_next_to_gun"
+      },
       "n": {
        "count": "guns_owned",
        "cap": {
@@ -9044,7 +9080,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "LOCKDOWN",
@@ -9810,7 +9849,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "nudge"
+   ]
   },
   {
    "id": "OPENWIDE",
@@ -10033,7 +10075,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "ORBITAL",
@@ -10959,7 +11004,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "PINPOINT",
@@ -11055,7 +11103,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "PROBE",
@@ -11348,7 +11399,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "REACTOR",
@@ -11926,7 +11980,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "ROOTKIT",
@@ -12666,7 +12723,8 @@
     ]
    },
    "ops_tags": [
-    "aoe"
+    "aoe",
+    "backdoor_ok"
    ]
   },
   {
@@ -13228,7 +13286,8 @@
     ]
    },
    "ops_tags": [
-    "aoe"
+    "aoe",
+    "backdoor_ok"
    ]
   },
   {
@@ -13323,7 +13382,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "SIGHTLINE",
@@ -13440,7 +13502,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "SIGNALLOSS",
@@ -13801,7 +13866,10 @@
       }
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "SLIPSTREAM",
@@ -14181,7 +14249,7 @@
         },
         {
          "count": "disabled_n",
-         "cap": {
+         "cap_n": {
           "lv": "disWindowMax"
          },
          "mul": {
@@ -14204,7 +14272,7 @@
         },
         {
          "count": "disabled_n",
-         "cap": {
+         "cap_n": {
           "lv": "disWindowMax"
          },
          "mul": {
@@ -14227,7 +14295,7 @@
         },
         {
          "count": "disabled_n",
-         "cap": {
+         "cap_n": {
           "lv": "disWindowMax"
          },
          "mul": {
@@ -14244,7 +14312,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "SPILLWAY",
@@ -16000,7 +16071,10 @@
       "n": 1
      }
     ]
-   }
+   },
+   "ops_tags": [
+    "backdoor_ok"
+   ]
   },
   {
    "id": "TRIPWIRE",

@@ -21,6 +21,7 @@ ops = {
 }
 },
 "op": "damage_mod",
+"prio": 1,
 "src": "virus",
 "stage": "virus_tick"
 }]

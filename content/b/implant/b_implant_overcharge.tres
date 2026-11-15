@@ -17,12 +17,12 @@ ops = {
 "op": "trigger",
 "then": [{
 "n": {
+"lv": "spOverHp",
+"mul": {
 "cap": {
 "lv": "spOverMax"
 },
-"count": "energy_unspent",
-"mul": {
-"lv": "spOverHp"
+"count": "energy_unspent"
 }
 },
 "op": "heal",

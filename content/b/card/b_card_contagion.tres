@@ -33,7 +33,7 @@ has_why = false
 nm = ""
 ops = {
 "base": [{
-"from": "corp_infected",
+"from": "corp_infected_snap",
 "n": 1,
 "op": "virus_spread"
 }, {
@@ -45,11 +45,11 @@ ops = {
 "count": "seg_virus"
 },
 "op": "hit",
-"sel": "corp_infected",
+"sel": "corp_infected_snap",
 "src": "virus"
 }],
 "up1": [{
-"from": "corp_infected",
+"from": "corp_infected_snap",
 "n": 1,
 "op": "virus_spread"
 }, {
@@ -61,11 +61,11 @@ ops = {
 "count": "seg_virus"
 },
 "op": "hit",
-"sel": "corp_infected",
+"sel": "corp_infected_snap",
 "src": "virus"
 }],
 "up2": [{
-"from": "corp_infected",
+"from": "corp_infected_snap",
 "n": 1,
 "op": "virus_spread"
 }, {
@@ -77,7 +77,7 @@ ops = {
 "count": "seg_virus"
 },
 "op": "hit",
-"sel": "corp_infected",
+"sel": "corp_infected_snap",
 "src": "virus"
 }, {
 "args": {

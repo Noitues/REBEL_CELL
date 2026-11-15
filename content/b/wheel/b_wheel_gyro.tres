@@ -34,5 +34,7 @@ cnt = {}
 retake = "NODE"
 reboot_type = ""
 sig_plan = false
+spins_back = true
+brood = false
 id = &"b_wheel_gyro"
 proto_id = "gyro"

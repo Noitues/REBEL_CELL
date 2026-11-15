@@ -17,6 +17,7 @@ ops = {
 "st": "FOCUS"
 },
 "op": "damage_mod",
+"prio": 3,
 "src": "card",
 "stage": "hitmods_card"
 }]

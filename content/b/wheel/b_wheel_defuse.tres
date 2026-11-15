@@ -43,5 +43,7 @@ cnt = {
 retake = ""
 reboot_type = ""
 sig_plan = false
+spins_back = false
+brood = false
 id = &"b_wheel_defuse"
 proto_id = "defuse"

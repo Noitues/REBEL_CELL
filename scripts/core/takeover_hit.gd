@@ -211,6 +211,8 @@ static func flip(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 	ev.flips.append(i)
 	if s.ph == "end":
 		ev.fresh.append(i)
+		if not g.is_ours():
+			ev.cause[i] = ev.src
 	if not g.is_ours():
 		return
 	ev.took.append(i)
@@ -244,8 +246,9 @@ static func core_disarm(s: TakeoverState) -> void:
 	s.perm_dis.append(ks[0])
 
 
-## Page `fire(s, i, ev)` for your segment: its type's fire rows run (protocol `fire` ops), with `i` as self.
-## A sealed segment, or one taken during this END TURN, does not fire.
+## Page `fire(s, i, ev)`: your segment's type's fire rows run (protocol `fire` ops), with `i` as self; a corp
+## segment runs its protocol (TakeoverResolver.proto). A sealed segment of yours, or one taken during this END
+## TURN, does not fire.
 static func fire(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 	var g: TakeoverSegmentState = s.segs[i]
 	var ev: TakeoverEvent = x.ev
@@ -254,8 +257,8 @@ static func fire(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 	if s.ph == "end" and ev.fresh.has(i):
 		return
 	ev.fired.append(i)
-	assert(g.is_ours(), "a corp segment's protocol (proto) is END TURN, slice S4")
 	if not g.is_ours():
+		TakeoverResolver.proto(s, i, x)
 		return
 	var pa: Array = ev.push_act(TakeoverEvent.SIDE_US, i, g.type)
 	var fx: TakeoverOpContext = x.derive(i)
@@ -341,7 +344,7 @@ static func _carry(s: TakeoverState, on: String, x: TakeoverOpContext, i: int) -
 static func fire_charges(s: TakeoverState, list: Array, x: TakeoverOpContext) -> void:
 	var C: TakeoverContent = x.C
 	var db: int = TakeoverHooks.rule_n(s, C, "charge_dmg_add")
-	var reps: int = 1 + TakeoverHooks.rule_n(s, C, "charge_repeat")
+	var reps: int = maxi(1, TakeoverHooks.rule_n(s, C, "charge_repeat"))
 	var ev: TakeoverEvent = x.ev
 	for c in list:
 		for r in reps:

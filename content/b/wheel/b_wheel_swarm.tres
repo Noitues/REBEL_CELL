@@ -34,5 +34,7 @@ cnt = {}
 retake = ""
 reboot_type = ""
 sig_plan = false
+spins_back = false
+brood = true
 id = &"b_wheel_swarm"
 proto_id = "swarm"

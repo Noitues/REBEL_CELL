@@ -116,6 +116,7 @@
         "n": {
          "count": "status_stacks",
          "st": "CORRODE",
+         "sel": "self",
          "mul": {
           "lv": "stCorrode"
          }
@@ -186,6 +187,7 @@
       "op": "damage_mod",
       "stage": "hitmods_card",
       "src": "card",
+      "prio": 4,
       "pct": {
        "lv": "stExposedPct"
       },
@@ -199,6 +201,7 @@
       "op": "damage_mod",
       "stage": "hitmods_card",
       "src": "area",
+      "prio": 4,
       "pct": {
        "lv": "stExposedPct"
       },
@@ -227,6 +230,7 @@
       "op": "damage_mod",
       "stage": "hitmods_card",
       "src": "card",
+      "prio": 3,
       "add": {
        "count": "status_stacks",
        "st": "FOCUS",
@@ -586,6 +590,7 @@
       "op": "damage_mod",
       "stage": "hitmods_card",
       "src": "card",
+      "prio": 4,
       "pct": {
        "lv": "stStaticPct",
        "mul": -1
@@ -627,7 +632,8 @@
         "op": "status_set",
         "sel": "self",
         "st": "STUN",
-        "n": 0
+        "n": 0,
+        "keep": true
        },
        {
         "op": "status_set",
