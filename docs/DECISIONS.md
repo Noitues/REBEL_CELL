@@ -34,6 +34,29 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: screens part 1 (slice S8a; placeholders, art owns the look)
+First playable Godot build of Campaign B: `scenes/b/b_game.tscn` (BGame root; `project.godot` untouched, so the old title
+stays the main scene until S10: open the scene directly). Signal up / call down: every view emits move ids of the session
+vocabulary, BGame applies them to `BCampaignSession` and words refusals through `BWords` (tr / TranslationServer keys,
+strings.csv re-exported).
+- Screens: title (seed shown and editable, seeded restart from the menu), class pick, campaign map (site grid overlay on
+  art's 3D city `NeonCity.city3d`, crew, Heat bar with the raid marks, HQ, launch / restation / advance / recruit / map
+  shop), netrun street (placeholder room web as generated; hover = the next room only; node words ROUTER, ELITE ROUTER,
+  SERVER RACK, MAINFRAME, TERMINAL, BLOCK SERVER via BWords, content/b untouched), fight (option A layout, seams
+  `Wheel` / `StickerLayer` / `PencilLayer`; wedge forecast marks and the HUD totals line from `TakeoverForecast.of` on a
+  copy; hover = numbered trace arrows + the HUD step list; held program = legal loops, WORM order, circle-and-slash with
+  the reason; number keys play at the mouse, Space COMMIT, Z ROLLBACK, Esc drop), reward / MAINFRAME / TERMINAL (refused
+  items red with the reason), session log dev panel [F2] with a raw move line. Raid, HQ, recruit, end: a pending view
+  (S8b).
+- View API (art A-119 / B-091) on `TakeoverSession`: `target_why(card, i)` {code: not_corp | not_ours | sealed |
+  not_adjacent | no_virus | hp_cap | rule | untargeted, text = the card's own why for rule}, empty exactly when
+  `can_target`; `preview_targets(card, i)` the selectors' segments in order, picked target first. Status values read
+  `TakeoverSegmentState.st`. Test `test_takeover_view_api`.
+- Choices made (no ruling needed, change freely): `not_ours` is a seventh target code (OURS cards); the corp's wall
+  bars are not drawn yet (left for the art pass with the sticker set); the map shows Corp HQ and our HQ apart although
+  both use the id "HQ".
+- Flow tests `test_b_screens_flow` (7): seeded campaign seed 7 reaches its first claim through the views in 387 inputs.
+
 ### 2026-11-15 — Campaign B port: PORT_SPEC 16 rulings (designer, confirmed first-hand to the port session)
 Relayed by the vertical slice session (game-v2 01b690c6, PORT_SPEC section 16, docs only); the designer to the port
 session: "yes, I changed my mind toward a more reliable and generally fun option. Rest is confirmed".

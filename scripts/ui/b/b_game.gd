@@ -1,0 +1,241 @@
+class_name BGame
+extends Control
+## Campaign B game root (S8a): one scene flow for a whole campaign. It owns the BCampaignSession, shows the view of
+## the session's screen, applies the views' intents to the session (rule 4: views never change state) and words
+## every refusal through BWords. Menu: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
+## panel with a raw move line). The raid, HQ and end screens are S8b's: a pending view stands in.
+
+## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
+signal applied(move: String, result: Dictionary)
+
+const SAVE_PATH := "user://campaign_b.save"
+const LOG_ROWS := 40
+const VIEWS: Dictionary = {
+	BCampaignState.SCREEN_OPS: preload("res://scripts/ui/b/b_ops_view.gd"),
+	BCampaignState.SCREEN_MAP: preload("res://scripts/ui/b/b_map_view.gd"),
+	BCampaignState.SCREEN_NETRUN: preload("res://scripts/ui/b/b_street_view.gd"),
+	BCampaignState.SCREEN_FIGHT: preload("res://scripts/ui/b/b_fight_view.gd"),
+	BCampaignState.SCREEN_REWARD: preload("res://scripts/ui/b/b_offer_view.gd"),
+	BCampaignState.SCREEN_SAFE: preload("res://scripts/ui/b/b_offer_view.gd"),
+	BCampaignState.SCREEN_EVENT: preload("res://scripts/ui/b/b_offer_view.gd"),
+}
+const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
+const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
+
+## The save file (tests point it elsewhere).
+var save_path: String = SAVE_PATH
+var gs: BCampaignSession = null
+## The screen's view (or the title).
+var view: Control = null
+var _view_script: Script = null
+var _body: Control = null
+var _top: HBoxContainer = null
+var _status: Label = null
+var _msg: Label = null
+var _log_panel: PanelContainer = null
+var _log_text: Label = null
+var _dev_line: LineEdit = null
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Palette.NIGHT_SKY
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	_body = Control.new()
+	_body.name = "Body"
+	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_body.offset_top = 34
+	add_child(_body)
+	_build_top()
+	_build_log()
+	show_title()
+
+
+func _build_top() -> void:
+	_top = HBoxContainer.new()
+	_top.name = "TopBar"
+	_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_top.offset_bottom = 32
+	_top.add_theme_constant_override("separation", 10)
+	add_child(_top)
+	_status = Label.new()
+	_status.name = "Status"
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
+	_top.add_child(_status)
+	for pair in [[tr("SAVE"), save_game], [tr("LOAD"), load_game], [tr("RESTART FIGHT"), restart],
+			[tr("LOG [F2]"), toggle_log], [tr("MENU"), show_title]]:
+		var b := Button.new()
+		b.text = pair[0]
+		b.name = "Menu_" + String(pair[0]).split(" ")[0]
+		var f: Callable = pair[1]
+		b.pressed.connect(func() -> void: f.call())
+		_top.add_child(b)
+	_msg = Label.new()
+	_msg.name = "Refusal"
+	_msg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_msg.offset_top = -30
+	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_msg.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+	_msg.add_theme_color_override("font_color", BView.PENCIL_RED)
+	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_msg)
+
+
+func _build_log() -> void:
+	_log_panel = PanelContainer.new()
+	_log_panel.name = "LogPanel"
+	_log_panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	_log_panel.offset_left = -520
+	_log_panel.offset_top = 34
+	_log_panel.visible = false
+	add_child(_log_panel)
+	var v := VBoxContainer.new()
+	_log_panel.add_child(v)
+	var head := Label.new()
+	head.text = tr("SESSION LOG (dev)")
+	v.add_child(head)
+	_log_text = Label.new()
+	_log_text.name = "LogText"
+	_log_text.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	_log_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log_text.clip_text = true
+	v.add_child(_log_text)
+	_dev_line = LineEdit.new()
+	_dev_line.name = "DevMove"
+	_dev_line.placeholder_text = tr("raw move id, Enter applies (dev)")
+	_dev_line.text_submitted.connect(func(t: String) -> void:
+		_dev_line.clear()
+		apply_intent(t.strip_edges()))
+	v.add_child(_dev_line)
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
+		toggle_log()
+		accept_event()
+
+
+## The title screen (new campaign with a seed, continue from the save).
+func show_title() -> void:
+	_set_view(TITLE_VIEW)
+	view.call("setup", self)
+	_status.text = tr("REBEL_CELL: Campaign B")
+
+
+## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
+func new_campaign(p_seed: int) -> void:
+	gs = BCampaignSession.new_campaign(p_seed)
+	_msg.text = ""
+	refresh()
+
+
+## Applies one move of the views (or the dev line); a refusal is worded on screen. Returns the session's answer.
+func apply_intent(m: String) -> Dictionary:
+	if gs == null or m == "":
+		return {"ok": false, "why": BCampaignSession.WHY_UNKNOWN}
+	var r: Dictionary = gs.move(m)
+	_msg.text = "" if bool(r["ok"]) else BWords.why(r)
+	refresh()
+	applied.emit(m, r)
+	return r
+
+
+## The refusal line now shown ("" = none).
+func refusal_text() -> String:
+	return _msg.text
+
+
+## Shows a refusal the view found itself (a wedge it cannot aim at, say) without a move.
+func show_refusal(text: String) -> void:
+	_msg.text = text
+
+
+## Saves the campaign to `save_path`; false when there is nothing to save or the file cannot be written.
+func save_game() -> bool:
+	if gs == null:
+		return false
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	if f == null:
+		_msg.text = tr("The save could not be written.")
+		return false
+	f.store_string(BCampaignSave.to_text(BCampaignSave.save(gs)))
+	f.close()
+	_msg.text = tr("Saved.")
+	return true
+
+
+## Loads the campaign from `save_path` (the save replays its inputs); a refused save is worded and changes nothing.
+func load_game() -> bool:
+	if not FileAccess.file_exists(save_path):
+		_msg.text = tr("No save yet.")
+		return false
+	var d: Variant = BCampaignSave.from_text(FileAccess.get_file_as_string(save_path))
+	var g: Variant = BCampaignSave.load_save(d)
+	if not (g is BCampaignSession):
+		_msg.text = tr("This save cannot be loaded.")
+		return false
+	gs = g
+	_msg.text = ""
+	refresh()
+	return true
+
+
+## Seeded restart of the current fight (the campaign replays from its seed to the fight's first move).
+func restart() -> void:
+	if gs == null:
+		return
+	var g: Variant = gs.restart()
+	if g is BCampaignSession:
+		gs = g
+		_msg.text = ""
+		refresh()
+	else:
+		_msg.text = tr("Restart works inside a fight or a raid.")
+
+
+func toggle_log() -> void:
+	_log_panel.visible = not _log_panel.visible
+	_refresh_log()
+
+
+## Redraws the top bar, the log and the screen's view.
+func refresh() -> void:
+	if gs == null:
+		return
+	var c: BCampaignState = gs.c
+	_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
+		c.hq_hp, c.hq_max, c.credits]
+	var sc: Script = VIEWS.get(c.screen, PENDING_VIEW)
+	if sc != _view_script:
+		_set_view(sc)
+	(view as BView).refresh(gs)
+	_refresh_log()
+
+
+func _refresh_log() -> void:
+	if gs == null or not _log_panel.visible:
+		return
+	var lines: PackedStringArray = []
+	for e in gs.log.slice(maxi(0, gs.log.size() - LOG_ROWS)):
+		lines.append(JSON.stringify(e))
+	_log_text.text = "\n".join(lines)
+
+
+func _set_view(sc: Script) -> void:
+	if view != null:
+		_body.remove_child(view)
+		view.queue_free()
+	view = sc.new()
+	view.name = "View"
+	view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_body.add_child(view)
+	_view_script = sc
+	if view.has_signal("intent"):
+		view.connect("intent", func(m: String) -> void: apply_intent(m))
+		if view.has_signal("refused"):
+			view.connect("refused", show_refusal)

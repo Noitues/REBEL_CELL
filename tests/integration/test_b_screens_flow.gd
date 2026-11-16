@@ -1,0 +1,211 @@
+extends GutTest
+## S8a flow tests (CP-001.1: one flow test per screen, no unit tests for view glue): title -> class pick -> map ->
+## street -> fight -> reward / shop / event, all driven through the views (buttons, wedge clicks, number keys at
+## the mouse, room clicks, site clicks), a seeded campaign to the first claim, refusals worded on screen, the
+## session log panel and save / load from the menu.
+
+const SCENE := "res://scenes/b/b_game.tscn"
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const SEED := 7
+const MAX_STEPS := 1500
+const SAVE := "user://gut_campaign_b.save"
+
+var game: BGame = null
+## Moves the views had no button for (the test then emits the intent itself and counts it).
+var fallbacks: PackedStringArray = []
+
+
+func before_each() -> void:
+	game = add_child_autofree(load(SCENE).instantiate())
+	game.save_path = SAVE
+	fallbacks.clear()
+
+
+func after_each() -> void:
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+
+
+func _new() -> void:
+	var title: Control = game.view
+	(title.get("seed_edit") as LineEdit).text = str(SEED)
+	title.call("press_new")
+
+
+## Plays move `m` through the shown view the way a player would; returns the session's answer.
+func _through_view(m: String) -> Dictionary:
+	var v: Control = game.view
+	var before: int = game.gs.inputs.size()
+	var res: Array = [{}]
+	var cb := func(_mv: String, r: Dictionary) -> void: res[0] = r
+	game.applied.connect(cb)
+	var screen: String = game.gs.c.screen
+	if screen == BCampaignState.SCREEN_FIGHT and m.begins_with("play:") and not m.contains("@+") and not m.contains("@-"):
+		var rest: String = m.substr(5)
+		var hi: int = int(rest.get_slice("@", 0))
+		v.call("set_hover", int(rest.get_slice("@", 1)) if rest.contains("@") else -1)
+		v.call("press_card", hi)
+	elif screen == BCampaignState.SCREEN_MAP and m.begins_with("site:"):
+		v.set("sel_op", int(m.get_slice("@", 1)))
+		v.call("click_site", m.substr(5).get_slice("@", 0))
+	elif screen == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
+		v.call("click_room", int(m.substr(3)))
+	else:
+		if screen == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
+			v.call("press_card", int(m.substr(5).get_slice("@", 0)))
+			v = game.view
+		var b: Button = _button_for(v, m)
+		if b != null and not b.disabled:
+			b.pressed.emit()
+		else:
+			fallbacks.append(m)
+			v.emit_signal("intent", m)
+	game.applied.disconnect(cb)
+	assert_eq(game.gs.inputs.size(), before + 1, "one input per move (%s)" % m)
+	return res[0]
+
+
+func _button_for(n: Node, m: String) -> Button:
+	for ch in n.get_children():
+		if ch is Button and String(ch.get_meta("move", "")) == m:
+			return ch
+		if ch is Button and m == TakeoverSession.MOVE_END and ch.name == "Commit":
+			return ch
+		var f: Button = _button_for(ch, m)
+		if f != null:
+			return f
+	return null
+
+
+func _claimed() -> int:
+	return game.gs.claimed_ids().size()
+
+
+func _play_until(stop: Callable) -> Dictionary:
+	var seen: Dictionary = {}
+	for n in MAX_STEPS:
+		if stop.call():
+			break
+		seen[game.gs.c.screen] = true
+		var m: String = Driver.next_move(game.gs)
+		if m == "":
+			break
+		var r: Dictionary = _through_view(m)
+		assert_true(bool(r.get("ok", false)), "%s refused: %s" % [m, r])
+		if not bool(r.get("ok", false)):
+			break
+	return seen
+
+
+func test_title_new_campaign_opens_the_class_pick() -> void:
+	assert_eq(game.view.get_script().resource_path, "res://scripts/ui/b/b_title_view.gd")
+	_new()
+	assert_eq(game.gs.c.seed, SEED)
+	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_OPS)
+	assert_string_contains((game.get_node("TopBar/Status") as Label).text, "SEED %d" % SEED)
+	var start: Button = _button_for(game.view, "start")
+	assert_true(start.disabled, "START waits for two picks")
+
+
+func test_seeded_campaign_to_the_first_claim_through_the_views() -> void:
+	_new()
+	var seen: Dictionary = _play_until(func() -> bool: return _claimed() > 0)
+	assert_gt(_claimed(), 0, "a site claimed")
+	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN,
+			BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD]:
+		assert_true(seen.has(sc), "screen %s shown" % sc)
+	assert_eq(fallbacks, PackedStringArray(), "every move had its control on screen")
+	gut.p("first claim after %d inputs; screens %s" % [game.gs.inputs.size(), seen.keys()])
+
+
+func test_refused_moves_are_worded_on_screen() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_MAP)
+	var locked: String = ""
+	for s in game.gs.c.sites:
+		if game.gs.site_state(s) == "locked":
+			locked = String(s["id"])
+			break
+	game.view.call("click_site", locked)
+	assert_eq(game.refusal_text(), BWords.code_word(BCampaignSession.WHY_LOCKED))
+
+
+func test_fight_screen_forecast_hold_and_cannot_stick() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_FIGHT)
+	var v: Control = game.view
+	assert_not_null(v.get_node("Wheel"))
+	assert_not_null(v.get_node("PencilLayer"))
+	assert_not_null(v.get_node("StickerLayer"))
+	var fc: Dictionary = v.get("fc")
+	var real := TakeoverForecast.of(game.gs.c.fight.copy(), game.gs.K)
+	assert_eq(int(fc["owned_after"]), int(real["owned_after"]), "the shown forecast is the forecast")
+	assert_string_contains((v.find_child("Totals", true, false) as Label).text, "%d taken" % int(fc["taken"]))
+	var fs: TakeoverSession = game.gs.ss.fs
+	for hi in fs.s.deck.hand.size():
+		var c: TakeoverCardState = fs.s.deck.hand[hi]
+		if not TakeoverSession.TARGETED.has(fs.C.card(c.k).target) or not fs.why_not(c).is_empty():
+			continue
+		var bad: int = -1
+		for i in fs.s.segs.size():
+			if not fs.can_target(c, i):
+				bad = i
+				break
+		if bad < 0:
+			continue
+		var n0: int = game.gs.inputs.size()
+		v.call("set_hover", -1)
+		v.call("press_card", hi)
+		assert_eq(int(v.get("held")), hi, "the program is held")
+		v.call("set_hover", bad)
+		assert_ne((v.find_child("AimLine", true, false) as Label).text, "", "the aim line words the refusal")
+		v.call("click_wedge", bad)
+		assert_eq(game.gs.inputs.size(), n0, "an illegal wedge plays nothing")
+		assert_eq(game.refusal_text(), BWords.why(fs.target_why(c, bad)))
+		return
+	pass_test("no aimed program with an illegal wedge in this hand")
+
+
+func test_hover_step_list_matches_the_trace() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_FIGHT)
+	var v: Control = game.view
+	var fc: Dictionary = v.get("fc")
+	var hit: int = -1
+	for e in fc["trace"]:
+		hit = int(e["target"])
+		break
+	if hit < 0:
+		pass_test("END TURN changes nothing this turn")
+		return
+	v.call("set_hover", hit)
+	var steps: String = (v.find_child("StepList", true, false) as Label).text
+	for e in fc["trace"]:
+		if int(e["target"]) == hit:
+			assert_string_contains(steps, String(e["n"]))
+
+
+func test_log_panel_and_save_load_from_the_menu() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_NETRUN)
+	game.toggle_log()
+	assert_true((game.get_node("LogPanel") as Control).visible)
+	assert_string_contains((game.find_child("LogText", true, false) as Label).text, "start")
+	var inputs: Array = game.gs.inputs.duplicate()
+	assert_true(game.save_game())
+	game.new_campaign(SEED + 1)
+	assert_true(game.load_game())
+	assert_eq(game.gs.inputs, inputs, "the save replays to the same inputs")
+	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
+
+
+func test_offer_screens_word_refusals_in_red() -> void:
+	_new()
+	var shown: Dictionary = _play_until(func() -> bool:
+		return game.gs.c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT] or _claimed() > 0)
+	if game.gs.c.screen == BCampaignState.SCREEN_SAFE:
+		var leave: Button = _button_for(game.view, "leave")
+		assert_not_null(leave, "MAINFRAME has LEAVE")
+	elif game.gs.c.screen == BCampaignState.SCREEN_EVENT:
+		assert_not_null(_button_for(game.view, "upgrade2"), "TERMINAL offers the upgrade")
+	assert_true(shown.has(BCampaignState.SCREEN_REWARD), "the reward screen was shown on the way")

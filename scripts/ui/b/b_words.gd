@@ -23,6 +23,12 @@ static func why(r: Dictionary) -> String:
 		"rule", "junk":
 			var t: String = String(r.get("text", ""))
 			return t if t != "" else _t(TranslationServer.translate("The program's own rule refuses it."))
+		"workshop_refused":
+			match String(r.get("rule", "")):
+				"heat_zero": return _t(TranslationServer.translate("Heat is already 0."))
+				"net_ready": return _t(TranslationServer.translate("The safety net is ready."))
+				"hq_full": return _t(TranslationServer.translate("HQ is at full integrity."))
+			return code_word(code)
 		"play_lock":
 			return _t(TranslationServer.translate("A locked program in your hand blocks it."))
 	return code_word(code)
