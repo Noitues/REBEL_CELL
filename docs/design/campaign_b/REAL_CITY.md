@@ -175,6 +175,51 @@ Sloped runs: the ground changes 10 BU or more along 4-7 of the 16 runs a seed (u
 neighbouring lots), seed 7 included (4 runs, steepest 15.6 BU; its flattest runs are the park sites B3 and E1 at under 3 BU).
 Per-site rows: `D:/rc_tmp/port_b/rc2b/probe2_gut.log`; the script: `D:/rc_tmp/port_b/rc2b/straight_run_probe.gd`.
 
+## RC3: the netrun on one straight street (port-b/rc3)
+
+The designer, 2026-11-16 (DECISIONS "a netrun is one straight real street, seen square-on like the golden plate" and
+"the netrun's target plate, underground rooms under buildings and the street"): "Netruns should be a single straight
+street. We should be looking at the buildings on that street. ... Our netrun should look like the golden plate of the
+netrun street." (target: art-pass `golden_plates/hq_rebel_cell_decision.png`) and "I think we can use underground rooms
+for normal buildings as well as for areas without buildings. Things like basements, subway stations, utility rooms,
+etc." About 40 % underground is fine. Art (A-145 / A-147): prefer a built frontage, terraced street (ground per lot),
+`frame_span_max_bu` 44.
+
+- **The run (`BStreetRun.pick`, `BCityMap.run_of`):** candidates are every `layers` x `room_pitch_lots` + 1 lots (17;
+  HQ 21) of main-network street in one row or column with a lot within `run_door_reach_lots` (6) of the site's door
+  (x2, x3 up to `run_reach_steps` while none seats). The run ends at the door's end. Its frontage side is the side with
+  more usable drawn buildings (not another station's), ties: more open lots, then +1. The winner is the first candidate
+  that seats a full web (four rows a layer, every room within the step reach, below) in the order: most frontage
+  buildings, the site's own building on the frontage, nearer the door, a row before a column, the first lot (row, then
+  column). A park frontage (no building) wins only when nothing else seats (never happens on the seeds below).
+- **Rooms (`BStreetRun.place_rooms`):** layer l of D stands at (l + 0.5) / D along the run; its nodes in row order;
+  per layer the running share `run_underground_share` (0.35) sends the last rows below grade. A frontage room takes the
+  nearest frontage building within the step reach (2 lots either side: (6-lot span - pitch 2) / 2, so every step fits
+  `step_span_max_bu` by construction) at the storey of its layer (`storey_of`: 0 .. min(floors - 1, `storey_max` 7)
+  spread over the layers, floors = roof / `storey_bu` 1.8), one room per building and storey, a lot without a room first;
+  no room on a building taller than `frame_span_max_bu` - 3.6 (the frame rule on a fixed frontage; the building stays
+  drawn). An underground room takes the nearest free slot: a basement under a frontage building or a plaza under an open
+  frontage lot (tier 1, the lower drop, `underground_depth_bu` 9, clamped by the frame rule), else the room under the
+  run's street lot: subway where a cross street meets the run, else utility (tier 0, under the road,
+  `under_street_depth_bu` 3.6). No slot of the wanted kind: the other; none: the reach widens; last the street lot. The
+  last layer's first node is the site's own building when the frontage holds it (at its top storey).
+- **Contract:** `BCityMap.street_run(site, street)` / `gs.street_run()` (STATE_screens.md RC3). `room_lot` keeps working
+  (derived from the run; `straight_run` false = the RC2b placement, kept for the RC2 / RC2b tests).
+
+Measured on seeds 1-8 and campaign 11 (153 netruns, each site's real web; `test_b_street_run`):
+
+| share | frontage buildings (min / mean) | park fallbacks | own building on the frontage | rooms | underground | under the road | widened / street | widest frame |
+|---|---|---|---|---|---|---|---|---|
+| 0.40 | 2 / 10.8 | 0 | 11 | 3 364 | 1 497 (44.5 %) | 637 | 0 / 0 | 44.0 |
+| **0.35 (shipped)** | 2 / 10.8 | 0 | 11 | 3 364 | 1 373 (40.8 %) | 594 | 0 / 0 | 44.0 |
+| 0.30 | 2 / 10.8 | 0 | 11 | 3 364 | 1 262 (37.5 %) | 531 | 0 / 0 | 44.0 |
+| 0.35, `run_own_first` | 2 / 9.9 | 0 | 54 | 3 364 | 1 417 (42.1 %) | 667 | 0 / 0 | 44.0 |
+
+Per seed at 0.35: 38-46 % underground. Every netrun seats on its first run in reach (door at most 12 lots off). Before the
+"no room above cap - 3.6" rule the widest frame was 60.8 BU (a 57 BU frontage tower + a 3.6 BU tunnel). Open question:
+the site's own building is on the picked frontage in 11 of 153 netruns (54 with `run_own_first`, which costs 0.9
+frontage buildings a run); the brief's order (frontage count first) ships.
+
 ## What stays the prototype's
 
 Every rule given a layout and a web: the raid rounds, units, slots, docks, placement, the street generator, fights. The

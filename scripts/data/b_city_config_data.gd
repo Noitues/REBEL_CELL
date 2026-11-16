@@ -76,6 +76,33 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## options may stand. Not frame_span_max_bu (that one bounds height, above + below grade). 0 = off.
 @export var step_span_max_bu: float = 40.0
 
+@export_group("The straight street run (RC3)")
+## RC3 (designer 2026-11-16: "Netruns should be a single straight street. We should be looking at the buildings on that
+## street."): every netrun stands on ONE straight run of main-network street lots near the site's door, its rooms on the
+## run's frontage buildings (at a storey) or underground (basements, subway / utility rooms under the street, plazas under
+## open lots); BCityMap.street_run. false = the RC2b placement along the real walk.
+@export var straight_run: bool = true
+## A run is a candidate when one of its street lots lies at most this far (Chebyshev lots) from the site's door.
+@export var run_door_reach_lots: int = 6
+## No candidate in that reach seats the layers: the reach grows to 2x, 3x, ... up to this many times.
+@export var run_reach_steps: int = 3
+## true: a run whose frontage holds the site's own building wins before the frontage count (the netrun then ends in the
+## site's building); false (the brief's order): the most frontage buildings first, the site's building only breaks ties.
+@export var run_own_first: bool = false
+## About this share of a netrun's rooms stands underground (designer 2026-11-16: "About 40 % underground is fine"):
+## per layer, the nodes past the running share go below grade (the site's own building never). Rooms with no frontage
+## building free in the step reach go below too, so 0.35 lays 40.8 % underground on seeds 1-8 + 11 (0.4: 44.5 %).
+@export var run_underground_share: float = 0.35
+## BU per storey of a frontage building (its floors = roof / this, at least 1).
+@export var storey_bu: float = 1.8
+## The highest storey a room is placed at (storeys spread 0 .. min(floors - 1, this) over the layers).
+@export var storey_max: int = 7
+## Tier 1 underground rooms (subway / utility rooms right under the street) reach this far below grade (BU); tier 2
+## (basements and plazas) reach `underground_depth_bu`, which the frame rule may clamp.
+@export var under_street_depth_bu: float = 3.6
+## Lots of the near side (between the camera and the street, opposite the frontage) street_run lists for art to flatten.
+@export var near_side_lots: int = 2
+
 
 ## The shipped config.
 static func shipped() -> BCityConfigData:
@@ -109,4 +136,12 @@ func validate() -> PackedStringArray:
 		out.append("City config: frame_layers must be above 0 and frame_span_max_bu above underground_min_bu.")
 	if step_span_max_bu < 0.0:
 		out.append("City config: step_span_max_bu must not be negative (0 = off).")
+	if run_door_reach_lots < 0 or run_reach_steps < 1 or near_side_lots < 0:
+		out.append("City config: run_door_reach_lots and near_side_lots must not be negative, run_reach_steps at least 1.")
+	if run_underground_share < 0.0 or run_underground_share > 1.0:
+		out.append("City config: run_underground_share must be within 0..1.")
+	if storey_bu <= 0.0 or storey_max < 0:
+		out.append("City config: storey_bu must be above 0 and storey_max at least 0.")
+	if under_street_depth_bu <= 0.0 or under_street_depth_bu > underground_depth_bu:
+		out.append("City config: 0 < under_street_depth_bu <= underground_depth_bu.")
 	return out

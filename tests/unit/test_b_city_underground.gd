@@ -16,7 +16,10 @@ var _states: Dictionary = {}
 
 
 func before_all() -> void:
-	ccfg = BCityConfigData.shipped()
+	# RC3: these tests pin the RC2 / RC2b placement along the real walk (straight_run off); the straight run is
+	# test_b_street_run.
+	ccfg = BCityConfigData.shipped().duplicate() as BCityConfigData
+	ccfg.straight_run = false
 
 
 func _state(seed: int) -> BCampaignState:

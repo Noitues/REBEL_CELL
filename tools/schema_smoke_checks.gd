@@ -1989,10 +1989,10 @@ func _rc1_city_config() -> int:
 	bad4.room_min_lots = 0
 	if bad4.validate().is_empty(): fails += 1
 	# RC2: underground netrun rooms and the street frame's span cap (designer 2026-11-16).
-	print("RC2 underground rooms (expect true 1 2 9 3.6 3.5 40): ", c.underground_rooms, " ", c.room_search_steps, " ", c.underground_lots, " ",
+	print("RC2 underground rooms (expect true 1 2 9 3.6 3.5 44; RC3 cap 40 -> 44): ", c.underground_rooms, " ", c.room_search_steps, " ", c.underground_lots, " ",
 		c.underground_depth_bu, " ", c.underground_min_bu, " ", c.frame_layers, " ", c.frame_span_max_bu)
 	if not c.underground_rooms or c.room_search_steps != 1 or c.underground_lots != 2 or not is_equal_approx(c.underground_depth_bu, 9.0) \
-			or not is_equal_approx(c.underground_min_bu, 3.6) or not is_equal_approx(c.frame_layers, 3.5) or not is_equal_approx(c.frame_span_max_bu, 40.0):
+			or not is_equal_approx(c.underground_min_bu, 3.6) or not is_equal_approx(c.frame_layers, 3.5) or not is_equal_approx(c.frame_span_max_bu, 44.0):
 		fails += 1
 	var bad5 := BCityConfigData.new()
 	bad5.underground_min_bu = 0.0
@@ -2006,6 +2006,21 @@ func _rc1_city_config() -> int:
 	var bad7 := BCityConfigData.new()
 	bad7.step_span_max_bu = -1.0
 	if bad7.validate().is_empty(): fails += 1
+	# RC3: the straight street run (designer 2026-11-16 "a single straight street"; about 40 % underground).
+	print("RC3 straight run (expect true 6 3 false 0.35 1.8 7 3.6 2): ", c.straight_run, " ", c.run_door_reach_lots, " ", c.run_reach_steps, " ",
+		c.run_own_first, " ", c.run_underground_share, " ", c.storey_bu, " ", c.storey_max, " ", c.under_street_depth_bu, " ", c.near_side_lots)
+	if not c.straight_run or c.run_door_reach_lots != 6 or c.run_reach_steps != 3 or c.run_own_first or not is_equal_approx(c.run_underground_share, 0.35) \
+			or not is_equal_approx(c.storey_bu, 1.8) or c.storey_max != 7 or not is_equal_approx(c.under_street_depth_bu, 3.6) or c.near_side_lots != 2:
+		fails += 1
+	var bad8 := BCityConfigData.new()
+	bad8.run_underground_share = 1.5
+	if bad8.validate().is_empty(): fails += 1
+	var bad9 := BCityConfigData.new()
+	bad9.under_street_depth_bu = bad9.underground_depth_bu + 1.0
+	if bad9.validate().is_empty(): fails += 1
+	var bad10 := BCityConfigData.new()
+	bad10.run_reach_steps = 0
+	if bad10.validate().is_empty(): fails += 1
 	return fails
 
 

@@ -1,0 +1,419 @@
+class_name BStreetRun
+extends RefCounted
+## RC3 (designer 2026-11-16: "Netruns should be a single straight street. We should be looking at the buildings on that
+## street. ... Our netrun should look like the golden plate of the netrun street."; "I think we can use underground rooms
+## for normal buildings as well as for areas without buildings. Things like basements, subway stations, utility rooms,
+## etc."): a netrun's ONE straight run of main-network street lots near the site's door, its frontage (the side with more
+## drawn buildings, the side the camera looks at) and its rooms, each on a frontage building at a storey or underground.
+## Pure functions of the city map (`BCityMap`) and the street web; ties by lot (row, then column) and node id (rule 7).
+## The web (layers, forks, kinds) stays StreetGenerator's. Contract: BCityMap.street_run (docs/handoff/STATE_screens.md RC3).
+
+const PLACE_FRONTAGE := "frontage"
+const PLACE_UNDERGROUND := "underground"
+## The last resort (no frontage building or underground room within reach of the layer, even widened): the run's street
+## lot itself, above grade. Counted in the run's "street" stat.
+const PLACE_STREET := "street"
+const UNDER_BASEMENT := "basement"
+const UNDER_SUBWAY := "subway"
+const UNDER_UTILITY := "utility"
+const UNDER_PLAZA := "plaza"
+const OPEN_NAMES: Dictionary = {BCityMap.OPEN_PARK: "park", BCityMap.OPEN_PLAZA: "plaza", BCityMap.OPEN_LAWN: "lawn"}
+## Underground tiers (art A-147): 0 = under the road (subway and utility rooms, the street-level tunnel wall); 1 = the lower
+## drop (basements under frontage buildings, plazas under open lots). A room above grade has no tier (TIER_NONE).
+const TIER_STREET := 0
+const TIER_LOWER := 1
+const TIER_NONE := -1
+
+
+## The run of netrun `id` with `layers` layers (see BCityMap.street_run for the fields), plus the pick's internals:
+## "seats" (a full web, BCityMap.ROOM_ROWS nodes a layer, finds a room within the step reach for every node), "park" (the
+## frontage has no drawn building: every room underground), "own_i" (the run index whose frontage lot is the site's own
+## building, -1 = not on the frontage), "door_d" (Chebyshev lots from the door to the run), "reach" (the door reach used).
+## Candidates: every `layers` x room_pitch_lots + 1 lots of straight main-network street (one row or one column) with a lot
+## within `run_door_reach_lots` of the door (widening x2, x3 .. run_reach_steps while none seats); the best that seats
+## wins: the most usable drawn buildings on its frontage, then the site's own building on it, then nearer the door, then a
+## row before a column, then its first lot (row, then column). None seats: the best. {} when the site has no place.
+static func pick(m: BCityMap, id: String, layers: int) -> Dictionary:
+	var place: Dictionary = m.site_place(id)
+	if place.is_empty() or layers <= 0:
+		return {}
+	var own_k: int = int(place.get("cell_idx", -1)) if String(place.get("kind", "")) == BCityMap.KIND_SITE else -1
+	var door: Vector2i = place["door"]
+	var need: int = ceili(float(layers) * m.cfg.room_pitch_lots) + 1
+	var synth: Array = []
+	var nid: int = 0
+	for l in layers:
+		var row: Array = []
+		for r in BCityMap.ROOM_ROWS:
+			row.append([nid, r])
+			nid += 1
+		synth.append(row)
+	var first: Dictionary = {}
+	for step in range(1, m.cfg.run_reach_steps + 1):
+		var reach: int = m.cfg.run_door_reach_lots * step
+		var cands: Array = _candidates(m, door, need, reach, own_k)
+		if cands.is_empty():
+			continue
+		cands.sort_custom(_better if not m.cfg.run_own_first else _better_own)
+		for c in cands:
+			var run: Dictionary = describe(m, c, own_k)
+			run["door_d"] = int(c["door_d"])
+			run["reach"] = reach
+			var got: Dictionary = place_rooms(m, run, synth, false)
+			if int(got["widened"]) == 0 and int(got["street"]) == 0:
+				run["seats"] = true
+				return run
+			if first.is_empty():
+				first = run
+	if not first.is_empty():
+		first["seats"] = false
+	return first
+
+
+static func _cheb(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+## A frontage lot's usable drawn building (a room may stand in it): drawn, not another station's building; -1 = none.
+static func _usable(m: BCityMap, lot: Vector2i, own_k: int) -> int:
+	var k: int = m.cell_index_at(lot)
+	if k < 0 or not m.drawn_building(k) or (m._taken.has(k) and k != own_k):
+		return -1
+	return k
+
+
+static func _candidates(m: BCityMap, door: Vector2i, need: int, reach: int, own_k: int) -> Array:
+	var out: Array = []
+	for h in [true, false]:
+		var along := Vector2i(1, 0) if h else Vector2i(0, 1)
+		var across := Vector2i(0, 1) if h else Vector2i(1, 0)
+		for k in range(-reach, reach + 1):
+			var base: Vector2i = door + across * k
+			var lo: int = -reach - need + 1
+			var hi: int = reach + need - 1
+			var len: int = 0
+			for t in range(lo, hi + 1):
+				var l: Vector2i = base + along * t
+				len = len + 1 if m._is_street(l) else 0
+				if len < need:
+					continue
+				var t0: int = t - need + 1
+				var near: int = absi(k) if t0 <= 0 and t >= 0 else maxi(absi(k), mini(absi(t0), absi(t)))
+				if near > reach:
+					continue
+				var cells: Array[Vector2i] = []
+				for q in range(t0, t + 1):
+					cells.append(base + along * q)
+				var dir: Vector2i = along
+				if _cheb(door, cells[0]) < _cheb(door, cells[-1]):
+					cells.reverse()  # the run ends at the door's end
+					dir = -along
+				var perp := Vector2i(-dir.y, dir.x)
+				var best_side: int = 1
+				var best: Array = []
+				for side in [1, -1]:
+					var seen: Dictionary = {}
+					var open: int = 0
+					var own: bool = false
+					for c in cells:
+						var f: Vector2i = c + perp * side
+						var bk: int = _usable(m, f, own_k)
+						if bk >= 0:
+							seen[bk] = true
+							own = own or bk == own_k
+						elif m.open_lot(f):
+							open += 1
+					var sc: Array = [seen.size(), open, own]
+					if best.is_empty() or int(sc[0]) > int(best[0]) or (int(sc[0]) == int(best[0]) and int(sc[1]) > int(best[1])):
+						best = sc
+						best_side = side
+				out.append({"cells": cells, "dir": dir, "side": best_side, "bld": int(best[0]), "own": bool(best[2]), "door_d": near,
+					"h": h, "start": base + along * t0})
+	return out
+
+
+## `run_own_first`: a run whose frontage holds the site's own building first, then as _better.
+static func _better_own(a: Dictionary, b: Dictionary) -> bool:
+	if bool(a["own"]) != bool(b["own"]):
+		return bool(a["own"])
+	return _better(a, b)
+
+
+static func _better(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["bld"]) != int(b["bld"]):
+		return int(a["bld"]) > int(b["bld"])
+	if bool(a["own"]) != bool(b["own"]):
+		return bool(a["own"])
+	if int(a["door_d"]) != int(b["door_d"]):
+		return int(a["door_d"]) < int(b["door_d"])
+	if bool(a["h"]) != bool(b["h"]):
+		return bool(a["h"])
+	var sa: Vector2i = a["start"]
+	var sb: Vector2i = b["start"]
+	return sa.y < sb.y or (sa.y == sb.y and sa.x < sb.x)
+
+
+## The contract fields of candidate `c` (cells, dir, frontage_side, frontage, near_side) and the placement's per-index
+## slots ("front_k": usable building cell or -1, "base": a basement can stand under the frontage lot, "plaza": the frontage
+## lot is open land, "junction": the street lot meets a cross street, "own_i").
+static func describe(m: BCityMap, c: Dictionary, own_k: int) -> Dictionary:
+	var cells: Array[Vector2i] = c["cells"]
+	var dir: Vector2i = c["dir"]
+	var side: int = int(c["side"])
+	var perp := Vector2i(-dir.y, dir.x)
+	var bu: float = m.lot_bu if m.lot_bu > 0.0 else 1.0
+	var frontage: Array = []
+	var front_k := PackedInt32Array()
+	var base := PackedByteArray()
+	var plaza := PackedByteArray()
+	var junction := PackedByteArray()
+	var own_i: int = -1
+	var front_ks: Dictionary = {}
+	for i in cells.size():
+		var f: Vector2i = cells[i] + perp * side
+		var k: int = m.cell_index_at(f)
+		var drawn: bool = k >= 0 and m.drawn_building(k)
+		var top: float = m._top(k) if k >= 0 else 0.0
+		var open_kind: String = ""
+		if not drawn and m.open_lot(f):
+			open_kind = "lawn" if k >= 0 else String(OPEN_NAMES.get(m.open_kind_at(f), "lawn"))
+		frontage.append({"lot": f, "x_along_bu": float(i) * bu, "width_bu": bu, "ground_z_bu": m.ground_z(f, k if drawn else -1),
+			"top_bu": top if drawn else 0.0, "floors": maxi(1, floori(top / m.cfg.storey_bu + 0.0001)) if drawn else 0, "drawn": drawn,
+			"open_kind": open_kind, "bid": "%d:%d" % [m.cells[k].position.x, m.cells[k].position.y] if drawn else "",
+			"prism_key": m.prism_keys[k] if drawn and k < m.prism_keys.size() else -1,
+			"base_y_bu": m.base_ys[k] if drawn and k < m.base_ys.size() else m.ground_z(f, k if drawn else -1)})
+		var uk: int = _usable(m, f, own_k)
+		front_k.append(uk)
+		if k >= 0:
+			front_ks[k] = true
+		if uk >= 0 and uk == own_k and own_i < 0:
+			own_i = i
+		base.append(1 if drawn else 0)
+		plaza.append(1 if open_kind != "" else 0)
+		var j: bool = m._is_street(cells[i] + perp) or m._is_street(cells[i] - perp)
+		junction.append(1 if j else 0)
+	# the near side: the lots between the camera side and the street (art flattens them), and the building cells on them
+	var near_lots: Array[Vector2i] = []
+	var near_ks: Dictionary = {}
+	var front_lots: Dictionary = {}
+	for e in frontage:
+		front_lots[e["lot"]] = true
+	for i in cells.size():
+		for d in range(1, m.cfg.near_side_lots + 1):
+			var l: Vector2i = cells[i] - perp * side * d
+			if m._is_street(l) or front_lots.has(l) or not m.rect.has_point(l):
+				continue
+			near_lots.append(l)
+			var k: int = m.cell_index_at(l)
+			if k >= 0 and not front_ks.has(k):
+				near_ks[k] = true
+	var ks: Array = near_ks.keys()
+	IdSort.sort_ids(ks)
+	var near_cells: Array[Rect2i] = []
+	for k in ks:
+		near_cells.append(m.cells[int(k)])
+	# the section (art A-147): the grade at the near curb per run lot (the edge between the run lot and its near-side
+	# neighbor: the mean of their lot grounds), and the flattened near-side lots
+	var grade := PackedFloat32Array()
+	for i in cells.size():
+		var near: Vector2i = cells[i] - perp * side
+		var g0: float = m.ground_z(cells[i])
+		grade.append((g0 + (m.ground_z(near) if m.rect.has_point(near) else g0)) * 0.5)
+	var first: Vector2i = cells[0]
+	return {"cells": cells, "dir": dir, "frontage_side": side, "frontage": frontage, "near_side": {"lots": near_lots, "cells": near_cells},
+		"section": {"grade_bu": grade, "near_lots": near_lots},
+		"run_id": "%d:%d/%d:%d/%+d" % [first.x, first.y, dir.x, dir.y, side], "center_lot": cells[(cells.size() - 1) >> 1],
+		"front_k": front_k, "base": base, "plaza": plaza, "junction": junction, "own_i": own_i, "own_k": own_k,
+		"park": int(c["bld"]) == 0}
+
+
+## The step reach (lots either side of a layer's point on the run): every room of a layer within it keeps a node and its
+## options inside `step_span_max_bu` (span <= pitch + 2 x reach); room_search_lots when the span rule is off.
+static func step_reach(m: BCityMap) -> float:
+	if m.cfg.step_span_max_bu <= 0.0 or m.lot_bu <= 0.0:
+		return float(m.cfg.room_search_lots)
+	var w: int = floori(m.cfg.step_span_max_bu / m.lot_bu + 0.0001)
+	return maxf(0.0, floorf((float(w) - m.cfg.room_pitch_lots) * 0.5))
+
+
+## The storey of a layer-`l` room (of `depth` layers) on a building of `floors` floors: spread 0 .. min(floors - 1,
+## storey_max) over the layers (the first layer at street level, the last at the top).
+static func storey_of(m: BCityMap, l: int, depth: int, floors: int) -> int:
+	var top: int = mini(maxi(floors - 1, 0), m.cfg.storey_max)
+	return roundi(float(l) * float(top) / float(maxi(depth - 1, 1)))
+
+
+## Lays the rooms of `layers` (per layer, in the web's order, [node id, row] pairs) on `run`. Per layer l of D its point
+## is (l + 0.5) / D along the run; its nodes in row order (ties by id); the running underground share
+## (`run_underground_share`, rounded) sends the layer's last rows below grade (the site's own building, the last layer's
+## first node when the frontage holds it, never). A frontage room takes the nearest frontage building within the step reach
+## no taller than room_top_max (the frame rule on a fixed frontage)
+## that has no room at its storey yet (nearest lot first, ties: the lower run index); an underground room the nearest free
+## slot (the basement or plaza under the frontage lot before the subway / utility room under the street lot; ties: the
+## lower index). No slot of the wanted kind: the other kind; none at all: the reach widens (x2 .. run_reach_steps, counted
+## in "widened"), last the street lot (PLACE_STREET, counted in "street"). `bound`: apply the frame rule (clamps tier 2
+## depths so tallest frontage room + deepest underground room stays within `frame_span_max_bu` per street frame).
+## Returns {"recs": node id -> room record (BCityMap.room_lot's fields + the contract's), "widened", "street", "under"}.
+static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool) -> Dictionary:
+	var cells: Array[Vector2i] = run["cells"]
+	var n: int = cells.size()
+	var depth: int = layers.size()
+	var reach: float = step_reach(m)
+	var front_k: PackedInt32Array = run["front_k"]
+	var frontage: Array = run["frontage"]
+	var used_above: Dictionary = {}  # "k/storey" -> true
+	var lot_rooms: Dictionary = {}  # run index -> above-grade rooms on its frontage lot
+	var used_under: Dictionary = {}  # "f/i" (basement / plaza) or "s/i" (under the street) -> true
+	var recs: Dictionary = {}
+	var widened: int = 0
+	var street: int = 0
+	var under_n: int = 0
+	var seen_n: int = 0
+	var bu: float = m.lot_bu if m.lot_bu > 0.0 else 1.0
+	for l in depth:
+		var t: float = (float(l) + 0.5) / float(depth) * float(n - 1)
+		var nodes: Array = (layers[l] as Array).duplicate()
+		var own_id: int = -1
+		if l == depth - 1 and not nodes.is_empty() and int(run["own_i"]) >= 0:
+			own_id = int(nodes[0][0])
+		nodes.sort_custom(func(a: Array, b: Array) -> bool: return int(a[1]) < int(b[1]) or (int(a[1]) == int(b[1]) and int(a[0]) < int(b[0])))
+		seen_n += nodes.size()
+		var u_want: int = clampi(roundi(float(seen_n) * m.cfg.run_underground_share) - under_n, 0, nodes.size() - (1 if own_id >= 0 else 0))
+		var below_from: int = nodes.size() - u_want
+		var at: int = clampi(roundi(t), 0, n - 1)
+		for idx in nodes.size():
+			var id: int = int(nodes[idx][0])
+			var rec: Dictionary = {}
+			if id == own_id:
+				var oi: int = int(run["own_i"])
+				var ok: int = int(run["own_k"])
+				var fl: int = int(frontage[oi]["floors"])
+				var sto: int = storey_of(m, l, depth, fl)
+				used_above["%d/%d" % [ok, sto]] = true
+				lot_rooms[oi] = int(lot_rooms.get(oi, 0)) + 1
+				rec = _above(m, run, oi, ok, sto)
+				rec["own"] = true
+			else:
+				var want_under: bool = idx >= below_from
+				for stp in range(1, m.cfg.run_reach_steps + 1):
+					var r: float = reach * float(stp)
+					var order: Array[int] = _window(t, r, n)
+					for kind in ([true, false] if want_under else [false, true]):
+						rec = _take_under(m, run, order, used_under) if kind else _take_above(m, run, order, l, depth, used_above, lot_rooms)
+						if not rec.is_empty():
+							break
+					if not rec.is_empty():
+						if stp > 1:
+							widened += 1
+						break
+				if rec.is_empty():
+					street += 1
+					rec = {"lot": cells[at], "cell": Rect2i(cells[at], Vector2i.ONE), "pos": Vector2(cells[at]) + Vector2(0.5, 0.5),
+						"bid": "%d:%d" % [cells[at].x, cells[at].y], "building": false, "underground": false, "depth_bu": 0.0, "height_bu": 0.0,
+						"place": PLACE_STREET, "storey": 0, "under_kind": "", "tier": TIER_NONE, "run_i": at}
+			if bool(rec["underground"]):
+				under_n += 1
+			rec["street"] = cells[at]
+			rec["along"] = at
+			rec["anchor"] = int(rec["run_i"])
+			rec["x_along_bu"] = float(int(rec["run_i"])) * bu
+			rec["run_cell"] = cells[int(rec["run_i"])]
+			rec["layer"] = l
+			rec["slot_x_bu"] = null  # reserved: a later slot within an underground tier (art), not laid yet
+			recs[id] = rec
+	if bound:
+		_bound_frames(m, layers, recs)
+	return {"recs": recs, "widened": widened, "street": street, "under": under_n}
+
+
+## The run indices within `r` of point `t` (at least the nearest), nearest first, ties: the lower index.
+static func _window(t: float, r: float, n: int) -> Array[int]:
+	var lo: int = maxi(0, mini(ceili(t - r - 0.0001), roundi(t)))
+	var hi: int = mini(n - 1, maxi(floori(t + r + 0.0001), roundi(t)))
+	var out: Array[int] = []
+	for i in range(lo, hi + 1):
+		out.append(i)
+	out.sort_custom(func(a: int, b: int) -> bool: return absf(float(a) - t) < absf(float(b) - t) or (absf(float(a) - t) == absf(float(b) - t) and a < b))
+	return out
+
+
+static func _above(m: BCityMap, run: Dictionary, i: int, k: int, sto: int) -> Dictionary:
+	var f: Vector2i = run["frontage"][i]["lot"]
+	var r: Rect2i = m.cells[k]
+	var bid: String = "%d:%d" % [r.position.x, r.position.y]
+	return {"lot": r.position, "cell": r, "pos": Vector2(f) + Vector2(0.5, 0.5), "bid": bid if k == int(run["own_k"]) else "%s/%d" % [bid, sto],
+		"building": true, "underground": false, "depth_bu": 0.0, "height_bu": m._top(k), "place": PLACE_FRONTAGE, "storey": sto,
+		"under_kind": "", "tier": TIER_NONE, "run_i": i, "front_lot": f}
+
+
+## The frame rule on a fixed frontage: a room (not the site's own building) stands only on a frontage building whose roof
+## leaves the shallowest underground tier room under `frame_span_max_bu` (cap - the tier floor); taller frontage buildings
+## stay drawn on the frontage, with no room.
+static func room_top_max(m: BCityMap) -> float:
+	return m.cfg.frame_span_max_bu - maxf(m.cfg.underground_min_bu, m.cfg.under_street_depth_bu)
+
+
+static func _take_above(m: BCityMap, run: Dictionary, order: Array[int], l: int, depth: int, used: Dictionary, lot_rooms: Dictionary) -> Dictionary:
+	var front_k: PackedInt32Array = run["front_k"]
+	var best: int = -1
+	var tallest: float = room_top_max(m)
+	for pass_i in 2:  # a frontage lot with no room yet first, then any
+		for i in order:
+			var k: int = front_k[i]
+			if k < 0 or k == int(run["own_k"]) or m._top(k) > tallest:
+				continue
+			if pass_i == 0 and lot_rooms.has(i):
+				continue
+			var sto: int = storey_of(m, l, depth, int(run["frontage"][i]["floors"]))
+			if used.has("%d/%d" % [k, sto]):
+				continue
+			best = i
+			break
+		if best >= 0:
+			break
+	if best < 0:
+		return {}
+	var bk: int = front_k[best]
+	var s: int = storey_of(m, l, depth, int(run["frontage"][best]["floors"]))
+	used["%d/%d" % [bk, s]] = true
+	lot_rooms[best] = int(lot_rooms.get(best, 0)) + 1
+	return _above(m, run, best, bk, s)
+
+
+static func _take_under(m: BCityMap, run: Dictionary, order: Array[int], used: Dictionary) -> Dictionary:
+	var cells: Array[Vector2i] = run["cells"]
+	for i in order:
+		var f: Vector2i = run["frontage"][i]["lot"]
+		if not used.has("f/%d" % i) and (int(run["base"][i]) == 1 or int(run["plaza"][i]) == 1):
+			used["f/%d" % i] = true
+			var kind: String = UNDER_BASEMENT if int(run["base"][i]) == 1 else UNDER_PLAZA
+			return {"lot": f, "cell": Rect2i(f, Vector2i.ONE), "pos": Vector2(f) + Vector2(0.5, 0.5), "bid": "u:%d:%d" % [f.x, f.y],
+				"building": false, "underground": true, "depth_bu": m.cfg.underground_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
+				"storey": 0, "under_kind": kind, "tier": TIER_LOWER, "run_i": i}
+		if not used.has("s/%d" % i):
+			used["s/%d" % i] = true
+			var c: Vector2i = cells[i]
+			return {"lot": c, "cell": Rect2i(c, Vector2i.ONE), "pos": Vector2(c) + Vector2(0.5, 0.5), "bid": "s:%d:%d" % [c.x, c.y],
+				"building": false, "underground": true, "depth_bu": m.cfg.under_street_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
+				"storey": 0, "under_kind": UNDER_SUBWAY if int(run["junction"][i]) == 1 else UNDER_UTILITY, "tier": TIER_STREET, "run_i": i}
+	return {}
+
+
+## The frame rule on the run (RC2's, reduced to the frame windows along the run): per street frame (BCityMap.frames), the
+## tallest frontage room's roof plus the deepest underground room stays within `frame_span_max_bu`: the frame's tier 2
+## rooms are clamped (never shallower than under_street_depth_bu, the tier 1 depth, nor underground_min_bu). The frontage is
+## the street's own, so nothing moves.
+static func _bound_frames(m: BCityMap, layers: Array, recs: Dictionary) -> void:
+	var floor_bu: float = maxf(m.cfg.underground_min_bu, m.cfg.under_street_depth_bu)
+	for w in m.frames(layers.size()):
+		var above: float = 0.0
+		for li in w:
+			for nd in layers[li]:
+				var r: Dictionary = recs[int(nd[0])]
+				if bool(r["building"]):
+					above = maxf(above, float(r["height_bu"]))
+		for li in w:
+			for nd in layers[li]:
+				var r: Dictionary = recs[int(nd[0])]
+				if bool(r["underground"]) and int(r["tier"]) == TIER_LOWER and above + float(r["depth_bu"]) > m.cfg.frame_span_max_bu:
+					r["depth_bu"] = maxf(floor_bu, minf(float(r["depth_bu"]), m.cfg.frame_span_max_bu - above))
