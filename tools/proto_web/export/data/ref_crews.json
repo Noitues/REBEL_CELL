@@ -632,21 +632,21 @@
    "name": "Reference crew: BOMBARD hold, WEAK, Heat 100",
    "kind": "raid",
    "group": "rref",
-   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
+   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Fixer BAR*1, Sapper GL*2, Hacker SLK*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
-      "cls": "GUNNER",
+      "cls": "FIXER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "MENDER",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "RAIL",
-        "st": 2
+        "k": "BARRIER",
+        "st": 1
        }
       ]
      },
@@ -654,13 +654,13 @@
       "cls": "SAPPER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "SHRAPNEL",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "SMG",
-        "st": 1
+        "k": "GL",
+        "st": 2
        }
       ]
      },
@@ -673,7 +673,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SLICK",
         "st": 1
        }
       ]
@@ -684,7 +684,7 @@
     "heat": 100,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 22,
+    "raidCredits": 3,
     "seed": 803
    }
   },
@@ -693,19 +693,19 @@
    "name": "Reference crew: BOMBARD hold, WEAK, Heat 25",
    "kind": "raid",
    "group": "rref",
-   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 6 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
+   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Fixer BAR*1, Sapper GL*1, Hacker SLK*1; devices none; 3 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
-      "cls": "GUNNER",
+      "cls": "FIXER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "MENDER"
       ],
       "weapons": [
        {
-        "k": "RAIL",
+        "k": "BARRIER",
         "st": 1
        }
       ]
@@ -714,11 +714,11 @@
       "cls": "SAPPER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "SHRAPNEL"
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "GL",
         "st": 1
        }
       ]
@@ -731,7 +731,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SLICK",
         "st": 1
        }
       ]
@@ -742,7 +742,7 @@
     "heat": 25,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 6,
+    "raidCredits": 3,
     "seed": 800
    }
   },
@@ -751,19 +751,19 @@
    "name": "Reference crew: BOMBARD hold, WEAK, Heat 50",
    "kind": "raid",
    "group": "rref",
-   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 10 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
+   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Fixer BAR*1, Sapper GL*1, Hacker SLK*1; devices none; 3 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
-      "cls": "GUNNER",
+      "cls": "FIXER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "MENDER"
       ],
       "weapons": [
        {
-        "k": "RAIL",
+        "k": "BARRIER",
         "st": 1
        }
       ]
@@ -772,11 +772,11 @@
       "cls": "SAPPER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "SHRAPNEL"
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "GL",
         "st": 1
        }
       ]
@@ -789,7 +789,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SLICK",
         "st": 1
        }
       ]
@@ -800,7 +800,7 @@
     "heat": 50,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 10,
+    "raidCredits": 3,
     "seed": 801
    }
   },
@@ -809,20 +809,20 @@
    "name": "Reference crew: BOMBARD hold, WEAK, Heat 75",
    "kind": "raid",
    "group": "rref",
-   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 16 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
+   "desc": "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Fixer BAR*1, Sapper GL*1, Hacker SLK*1; devices none; 3 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
-      "cls": "GUNNER",
+      "cls": "FIXER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "MENDER",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "RAIL",
+        "k": "BARRIER",
         "st": 1
        }
       ]
@@ -831,12 +831,12 @@
       "cls": "SAPPER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "SHRAPNEL",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "GL",
         "st": 1
        }
       ]
@@ -850,7 +850,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SLICK",
         "st": 1
        }
       ]
@@ -861,7 +861,7 @@
     "heat": 75,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 16,
+    "raidCredits": 3,
     "seed": 802
    }
   },
@@ -1391,10 +1391,24 @@
    "name": "Reference crew: REDIRECT maze, WEAK, Heat 100",
    "kind": "raid",
    "group": "rref",
-   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
+   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Fixer BAR*1, Gunner RAIL*2, Hacker SMG*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 3,
+      "talents": [
+       "MENDER",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 3,
@@ -1410,20 +1424,6 @@
       ]
      },
      {
-      "cls": "SAPPER",
-      "lv": 3,
-      "talents": [
-       "DMG",
-       "SHOT"
-      ],
-      "weapons": [
-       {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
       "cls": "HACKER",
       "lv": 3,
       "talents": [
@@ -1432,7 +1432,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SMG",
         "st": 1
        }
       ]
@@ -1443,7 +1443,7 @@
     "heat": 100,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 22,
+    "raidCredits": 3,
     "seed": 863
    }
   },
@@ -1452,10 +1452,23 @@
    "name": "Reference crew: REDIRECT maze, WEAK, Heat 25",
    "kind": "raid",
    "group": "rref",
-   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 6 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
+   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Fixer BAR*1, Gunner RAIL*1, Hacker SMG*1; devices none; 3 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 2,
+      "talents": [
+       "MENDER"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 2,
@@ -1470,19 +1483,6 @@
       ]
      },
      {
-      "cls": "SAPPER",
-      "lv": 2,
-      "talents": [
-       "DMG"
-      ],
-      "weapons": [
-       {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
       "cls": "HACKER",
       "lv": 2,
       "talents": [
@@ -1490,7 +1490,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SMG",
         "st": 1
        }
       ]
@@ -1501,7 +1501,7 @@
     "heat": 25,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 6,
+    "raidCredits": 3,
     "seed": 860
    }
   },
@@ -1510,10 +1510,23 @@
    "name": "Reference crew: REDIRECT maze, WEAK, Heat 50",
    "kind": "raid",
    "group": "rref",
-   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 10 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
+   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Fixer BAR*1, Gunner RAIL*1, Hacker SMG*1; devices none; 3 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 2,
+      "talents": [
+       "MENDER"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 2,
@@ -1528,19 +1541,6 @@
       ]
      },
      {
-      "cls": "SAPPER",
-      "lv": 2,
-      "talents": [
-       "DMG"
-      ],
-      "weapons": [
-       {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
       "cls": "HACKER",
       "lv": 2,
       "talents": [
@@ -1548,7 +1548,7 @@
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "SMG",
         "st": 1
        }
       ]
@@ -1559,7 +1559,7 @@
     "heat": 50,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 10,
+    "raidCredits": 3,
     "seed": 861
    }
   },
@@ -1568,10 +1568,24 @@
    "name": "Reference crew: REDIRECT maze, WEAK, Heat 75",
    "kind": "raid",
    "group": "rref",
-   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 16 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
+   "desc": "Gates and lures send units the long way, held at walls on the longer road. Chain: REDIRECT + HELD. WEAK: Fixer BAR*1, Gunner RAIL*1, Hacker SMG*1; devices none; 3 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 3,
+      "talents": [
+       "MENDER",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 3,
@@ -1587,7 +1601,7 @@
       ]
      },
      {
-      "cls": "SAPPER",
+      "cls": "HACKER",
       "lv": 3,
       "talents": [
        "DMG",
@@ -1599,20 +1613,6 @@
         "st": 1
        }
       ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 3,
-      "talents": [
-       "DMG",
-       "SHOT"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
-        "st": 1
-       }
-      ]
      }
     ],
     "devices": [],
@@ -1620,7 +1620,7 @@
     "heat": 75,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 16,
+    "raidCredits": 3,
     "seed": 862
    }
   },
@@ -2154,21 +2154,35 @@
    "name": "Reference crew: SHRED swarm, WEAK, Heat 100",
    "kind": "raid",
    "group": "rref",
-   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
+   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Hacker LNC*2, Gunner RAIL*1, Sapper SMG*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 2
+       }
+      ]
+     },
+     {
       "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "SHOT",
+       "DMG"
       ],
       "weapons": [
        {
         "k": "RAIL",
-        "st": 2
+        "st": 1
        }
       ]
      },
@@ -2182,20 +2196,6 @@
       "weapons": [
        {
         "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 3,
-      "talents": [
-       "DMG",
-       "SHOT"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
         "st": 1
        }
       ]
@@ -2206,7 +2206,7 @@
     "heat": 100,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 22,
+    "raidCredits": 3,
     "seed": 843
    }
   },
@@ -2215,15 +2215,28 @@
    "name": "Reference crew: SHRED swarm, WEAK, Heat 25",
    "kind": "raid",
    "group": "rref",
-   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 6 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
+   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Hacker LNC*1, Gunner RAIL*1, Sapper SMG*1; devices none; 3 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     },
+     {
       "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "SHOT"
       ],
       "weapons": [
        {
@@ -2241,19 +2254,6 @@
       "weapons": [
        {
         "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 2,
-      "talents": [
-       "DMG"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
         "st": 1
        }
       ]
@@ -2264,7 +2264,7 @@
     "heat": 25,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 6,
+    "raidCredits": 3,
     "seed": 840
    }
   },
@@ -2273,15 +2273,28 @@
    "name": "Reference crew: SHRED swarm, WEAK, Heat 50",
    "kind": "raid",
    "group": "rref",
-   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 10 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
+   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Hacker LNC*1, Gunner RAIL*1, Sapper SMG*1; devices none; 3 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     },
+     {
       "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "SHOT"
       ],
       "weapons": [
        {
@@ -2299,19 +2312,6 @@
       "weapons": [
        {
         "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 2,
-      "talents": [
-       "DMG"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
         "st": 1
        }
       ]
@@ -2322,7 +2322,7 @@
     "heat": 50,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 10,
+    "raidCredits": 3,
     "seed": 841
    }
   },
@@ -2331,16 +2331,30 @@
    "name": "Reference crew: SHRED swarm, WEAK, Heat 75",
    "kind": "raid",
    "group": "rref",
-   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 16 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
+   "desc": "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Hacker LNC*1, Gunner RAIL*1, Sapper SMG*1; devices none; 3 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
      {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     },
+     {
       "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "SHOT",
+       "DMG"
       ],
       "weapons": [
        {
@@ -2362,20 +2376,6 @@
         "st": 1
        }
       ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 3,
-      "talents": [
-       "DMG",
-       "SHOT"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
-        "st": 1
-       }
-      ]
      }
     ],
     "devices": [],
@@ -2383,7 +2383,7 @@
     "heat": 75,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 16,
+    "raidCredits": 3,
     "seed": 842
    }
   },
@@ -2913,10 +2913,24 @@
    "name": "Reference crew: SNIPE kill box, WEAK, Heat 100",
    "kind": "raid",
    "group": "rref",
-   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
+   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Fixer BAR*1, Gunner RAIL*2, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 3,
+      "talents": [
+       "MENDER",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 3,
@@ -2932,29 +2946,15 @@
       ]
      },
      {
-      "cls": "SAPPER",
+      "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "SCOPE",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 3,
-      "talents": [
-       "DMG",
-       "SHOT"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -2965,7 +2965,7 @@
     "heat": 100,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 22,
+    "raidCredits": 3,
     "seed": 823
    }
   },
@@ -2974,10 +2974,23 @@
    "name": "Reference crew: SNIPE kill box, WEAK, Heat 25",
    "kind": "raid",
    "group": "rref",
-   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 6 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
+   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Fixer BAR*1, Gunner RAIL*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 2,
+      "talents": [
+       "MENDER"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 2,
@@ -2992,27 +3005,14 @@
       ]
      },
      {
-      "cls": "SAPPER",
+      "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "SCOPE"
       ],
       "weapons": [
        {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 2,
-      "talents": [
-       "DMG"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3023,7 +3023,7 @@
     "heat": 25,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 6,
+    "raidCredits": 3,
     "seed": 820
    }
   },
@@ -3032,10 +3032,23 @@
    "name": "Reference crew: SNIPE kill box, WEAK, Heat 50",
    "kind": "raid",
    "group": "rref",
-   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 10 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
+   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Fixer BAR*1, Gunner RAIL*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 2,
+      "talents": [
+       "MENDER"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 2,
@@ -3050,27 +3063,14 @@
       ]
      },
      {
-      "cls": "SAPPER",
+      "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "SCOPE"
       ],
       "weapons": [
        {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 2,
-      "talents": [
-       "DMG"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3081,7 +3081,7 @@
     "heat": 50,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 10,
+    "raidCredits": 3,
     "seed": 821
    }
   },
@@ -3090,10 +3090,24 @@
    "name": "Reference crew: SNIPE kill box, WEAK, Heat 75",
    "kind": "raid",
    "group": "rref",
-   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 16 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
+   "desc": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). WEAK: Fixer BAR*1, Gunner RAIL*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
+     {
+      "cls": "FIXER",
+      "lv": 3,
+      "talents": [
+       "MENDER",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "BARRIER",
+        "st": 1
+       }
+      ]
+     },
      {
       "cls": "GUNNER",
       "lv": 3,
@@ -3109,29 +3123,15 @@
       ]
      },
      {
-      "cls": "SAPPER",
+      "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "SCOPE",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "SMG",
-        "st": 1
-       }
-      ]
-     },
-     {
-      "cls": "HACKER",
-      "lv": 3,
-      "talents": [
-       "DMG",
-       "SHOT"
-      ],
-      "weapons": [
-       {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3142,7 +3142,7 @@
     "heat": 75,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 16,
+    "raidCredits": 3,
     "seed": 822
    }
   },
@@ -3692,7 +3692,7 @@
    "name": "Reference crew: SUPPORT nest, WEAK, Heat 100",
    "kind": "raid",
    "group": "rref",
-   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
+   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*2, Sapper MTR*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
@@ -3700,8 +3700,11 @@
       "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "REACH",
+       "SCOPE"
+      ],
+      "traits": [
+       "STEADY"
       ],
       "weapons": [
        {
@@ -3715,25 +3718,25 @@
       "lv": 3,
       "talents": [
        "DMG",
-       "SHOT"
+       "SHRAPNEL"
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "MORTAR",
         "st": 1
        }
       ]
      },
      {
-      "cls": "HACKER",
+      "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "REACH",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3744,7 +3747,7 @@
     "heat": 100,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 22,
+    "raidCredits": 3,
     "seed": 883
    }
   },
@@ -3753,7 +3756,7 @@
    "name": "Reference crew: SUPPORT nest, WEAK, Heat 25",
    "kind": "raid",
    "group": "rref",
-   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 6 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
+   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*1, Sapper MTR*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 14 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
@@ -3761,7 +3764,10 @@
       "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "REACH"
+      ],
+      "traits": [
+       "STEADY"
       ],
       "weapons": [
        {
@@ -3778,20 +3784,20 @@
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "MORTAR",
         "st": 1
        }
       ]
      },
      {
-      "cls": "HACKER",
+      "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "REACH"
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3802,7 +3808,7 @@
     "heat": 25,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 6,
+    "raidCredits": 3,
     "seed": 880
    }
   },
@@ -3811,7 +3817,7 @@
    "name": "Reference crew: SUPPORT nest, WEAK, Heat 50",
    "kind": "raid",
    "group": "rref",
-   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 10 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
+   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*1, Sapper MTR*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 26 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
@@ -3819,7 +3825,10 @@
       "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "REACH"
+      ],
+      "traits": [
+       "STEADY"
       ],
       "weapons": [
        {
@@ -3836,20 +3845,20 @@
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "MORTAR",
         "st": 1
        }
       ]
      },
      {
-      "cls": "HACKER",
+      "cls": "GUNNER",
       "lv": 2,
       "talents": [
-       "DMG"
+       "REACH"
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3860,7 +3869,7 @@
     "heat": 50,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 10,
+    "raidCredits": 3,
     "seed": 881
    }
   },
@@ -3869,7 +3878,7 @@
    "name": "Reference crew: SUPPORT nest, WEAK, Heat 75",
    "kind": "raid",
    "group": "rref",
-   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*1, Sapper SMG*1, Hacker DRN*1; devices none; 16 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
+   "desc": "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. WEAK: Gunner RAIL*1, Sapper MTR*1, Gunner MRK*1; devices none; 3 raid credits left. Budget assumed 40 credits put into the crew by this raid.",
    "spec": {
     "bag": [],
     "crew": [
@@ -3877,8 +3886,11 @@
       "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "REACH",
+       "SCOPE"
+      ],
+      "traits": [
+       "STEADY"
       ],
       "weapons": [
        {
@@ -3892,25 +3904,25 @@
       "lv": 3,
       "talents": [
        "DMG",
-       "SHOT"
+       "SHRAPNEL"
       ],
       "weapons": [
        {
-        "k": "SMG",
+        "k": "MORTAR",
         "st": 1
        }
       ]
      },
      {
-      "cls": "HACKER",
+      "cls": "GUNNER",
       "lv": 3,
       "talents": [
-       "DMG",
-       "SHOT"
+       "REACH",
+       "DMG"
       ],
       "weapons": [
        {
-        "k": "DRONES",
+        "k": "MARKS",
         "st": 1
        }
       ]
@@ -3921,7 +3933,7 @@
     "heat": 75,
     "kind": "raid",
     "layout": "cross4",
-    "raidCredits": 16,
+    "raidCredits": 3,
     "seed": 882
    }
   }

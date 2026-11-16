@@ -204,6 +204,9 @@ static func why_equip(s: BRaidState, wid: int, oid: int) -> Dictionary:
 		return p
 	if w.get("hold") != null and int(w["hold"]) == oid:
 		return _no(WHY_RULE, "%s already holds it." % String(o["cs"]))
+	if RaidDock.sup_kept(s, w, oid):
+		var ow: Variant = _o(s, w["own"])
+		return _no(RaidDock.WHY_SUP_KEPT, "%s covers from next door with its own guns: they stay with it in this fight." % String(ow["cs"]))
 	return {}
 
 

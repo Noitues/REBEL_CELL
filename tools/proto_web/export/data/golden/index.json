@@ -520,7 +520,7 @@
    "file": "raids/09_siteraid_25_1.json",
    "kind": "raid",
    "id": "siteraid-25-1",
-   "moves": 15
+   "moves": 14
   },
   {
    "file": "raids/10_raid50_w_mortar.json",
@@ -664,7 +664,7 @@
    "file": "raids/33_siteraid_50_2.json",
    "kind": "raid",
    "id": "siteraid-50-2",
-   "moves": 13
+   "moves": 16
   },
   {
    "file": "raids/34_siteraid_75_0.json",
@@ -676,8 +676,8 @@
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 4341,
-   "checkpoints": 144,
+   "moves": 2806,
+   "checkpoints": 137,
    "won": true
   },
   {
@@ -692,8 +692,8 @@
    "file": "campaigns/03_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 4044,
-   "checkpoints": 141,
+   "moves": 4623,
+   "checkpoints": 146,
    "won": true
   }
  ]

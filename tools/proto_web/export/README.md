@@ -1,7 +1,7 @@
 # Prototype export for the Godot port
 
 Machine-readable half of the port spec (designer 2026-11-14: the game is data driven, tuning must not cost reintegration work).
-Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v40-2 (2026-11-15)`); branch `game-v2`
+Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v41-2 (2026-11-15)`); branch `game-v2`
 (the commit is the one that contains this folder: `git log -1 -- tools/proto_web/export`).
 
 ## Regenerate
@@ -24,7 +24,7 @@ the fight applies). Everything else is read through the page's own exports `TK`,
 ## Files (`data/`)
 | file | content |
 |---|---|
-| `levers.json` | every lever (812): id, domain (netrun / raid / campaign), default, group (text before the colon of the description = a prototype version label), description, `config` |
+| `levers.json` | every lever (822): id, domain (netrun / raid / campaign), default, group (text before the colon of the description = a prototype version label), description, `config` |
 | `cards.json`, `implants.json`, `uniques.json`, `statuses.json`, `builds.json`, `junk.json` | netrun content; card numbers live in the card's hand-written `fn` (see `code_only.json`), the page's own `text_base / text_up1 / text_up2` hold them as text |
 | `wheels.json`, `plans.json`, `strength_table.json`, `protocols.json` | netrun corp: 29 wheels with plan and wall / seal rule, plan steps, `TK.TIER` rows and the site-tier -> row mapping, segment types and protocols |
 | `street_gen.json`, `campaign.json`, `classes.json` | street generation levers + 10 sample streets, city / Heat / raid / HQ / recruit / price levers, the 4 classes |
@@ -32,13 +32,15 @@ the fight applies). Everything else is read through the page's own exports `TK`,
 | `ref_decks.json`, `ref_crews.json`, `scenarios.json` | 180 resolved reference decks, the 60 raid reference crews, all 2439 built-in scenario specs |
 | `rng.json` | the RNG algorithm, how each stream is seeded (eleven streams: the ten first documented + the raid doctrine pick found by the audit), 20 samples per stream for seed 1, `draw_order` (per drawing function: streams, draw counts per call site, the first call sequence) and `audit` (verdict over the 3 campaigns: 602k draws) |
 | `code_only.json` | source text of every hand-written function the data refers to (`"$fn:<path>"`): the port hand-writes these |
-| `golden/` | recorded runs: 63 fights (12 hand-scripted), 34 raids (3 site raids and the docked PURGE `dock-purge-4`; each ends in the raid aftermath), 3 full bot-played campaigns (3 won, re-recorded for v40; 441 checkpoints) with digests; `golden/README.md` states the digest format and the coverage |
+| `golden/` | recorded runs: 63 fights (12 hand-scripted), 34 raids (3 site raids and the docked PURGE `dock-purge-4`; each ends in the raid aftermath), 3 full bot-played campaigns (3 won, re-recorded for v41; 439 checkpoints) with digests; `golden/README.md` states the digest format and the coverage |
 | `export_info.json` | build id, counts, warnings of the last export |
 | `../ENGINE_ORDER.md` | the order of resolution, from the code |
 
 **`config` rule (levers.json).** Each lever names the generated Godot config it goes to: `fight`, `street`, `raid` or `campaign`. Domain `raid` -> `raid`; domain `campaign` -> `campaign`; domain `netrun` -> `street` when every read of the lever (`LV.<id>`) sits in reward / offer / implant roll / upgrade price code (`rollOffer`, `rollPowers`, `rollImps`, `classOffers`, `starterCards`, `up2Cost`) or the id is a reward-weight family read through a computed name (`rwC1..`, `iwU2..`); every other `netrun` lever (card, status, unique, plan and wheel rules) -> `fight`. The `group` field stays the prototype's version label.
 
-Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v40-2` (v40-1 of the prototype, game-v2 8609e64a, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3).
+Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v41-2` (v41-1 of the prototype, game-v2 427c6ecd, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3, SY4a).
+
+**Docked raid balance (v41, SY4a).** New levers on both sides: `dockSupKeep`, `dockSupPct`, `dockSupSide`, `dockSupReach`, `dockSupMax` (config groups `v41 dock`; the campaign copies them onto a docking raid with the v40 dock levers). Changed defaults: `dockHit` 1, `siteRaidHp25` 140, `siteRaidWavePct50` 74, `siteRaidHp50` 105, `siteRaidWavePct75` 60, `siteRaidHp75` 92; the WEAK reference crews; the campaign bot's `BOT_RETRY` (campaigns re-recorded). SY4a port-side export edit: `raid_fixture.js` writes a `sup` probe (the page with the supporter levers on) for every docking site raid with a supporter.
 
 **Dock at the site (v40): IN the port scope (designer 2026-11-15, PORT_SPEC 15).** Levers `dockRule` (campaign 1; raid 0 = v39 exactly, the campaign copies `dockRule`, `dockRadius`, `dockRadiusHq`, `dockPerSocket`, `dockMin`, `dockMax`, `dockMaxHq`, `dockGap`, `dockOverrun`, `dockHit` and sets `dockHq` for the PURGE), config groups `v40 dock`. Moves `dock:W@CELL` / `undock:W` (hand-written raid flow like `place:`; no content row needs an operation). SY3 port-side export edits: the raid digest's weapon rows carry the socket (`[id, k, st, mod, hold, sock]`) only when the raid docks (every other digest is byte-for-byte the v39 format); `raid_fixture.js` writes a `dock` probe (the page's junctions, every beacon's sockets, the dockWhy short code of every weapon on every cell) for every docking raid; the raid selection is the prototype session's v40 one plus the port's `siteraid-50-2` and `siteraid-75-0` (a docked supporter, a Heat 75 site raid); the three campaigns re-recorded (`--record-campaigns 2,3,4`: the bot docks).
 

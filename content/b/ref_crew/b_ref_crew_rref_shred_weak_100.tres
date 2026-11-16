@@ -7,16 +7,24 @@ script = ExtResource("1_b")
 display_name = "Reference crew: SHRED swarm, WEAK, Heat 100"
 crew_kind = "raid"
 group = "rref"
-text = "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid."
+text = "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Hacker LNC*2, Gunner RAIL*1, Sapper SMG*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid."
 spec = {
 "bag": [],
 "crew": [{
+"cls": "HACKER",
+"lv": 3,
+"talents": ["OVERRIDE", "DMG"],
+"weapons": [{
+"k": "LANCE",
+"st": 2
+}]
+}, {
 "cls": "GUNNER",
 "lv": 3,
-"talents": ["DMG", "SHOT"],
+"talents": ["SHOT", "DMG"],
 "weapons": [{
 "k": "RAIL",
-"st": 2
+"st": 1
 }]
 }, {
 "cls": "SAPPER",
@@ -26,21 +34,13 @@ spec = {
 "k": "SMG",
 "st": 1
 }]
-}, {
-"cls": "HACKER",
-"lv": 3,
-"talents": ["DMG", "SHOT"],
-"weapons": [{
-"k": "DRONES",
-"st": 1
-}]
 }],
 "devices": [],
 "doctrine": "STANDARD",
 "heat": 100,
 "kind": "raid",
 "layout": "cross4",
-"raidCredits": 22,
+"raidCredits": 3,
 "seed": 843
 }
 id = &"b_ref_crew_rref_shred_weak_100"
