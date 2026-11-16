@@ -50,3 +50,41 @@
   `BGame.apply_intent` / `new_campaign` free them (`BView.free_buried`) before the next move: 49 orphans in that test,
   0 in test_takeover_view_api. test_b_screens_flow is still slow (337 s, 204 s of it the seeded campaign): it was
   ~100 s on port-b/s8a2 before the Deface merge, so the fight view's rebuild cost is in art's share.
+
+## S8c (2026-11-16, branch port-b/s8c): the raid screen, four steps
+- `scripts/ui/raid/b_raid_view.gd` `BRaidView` (extends BView) is BGame's view of SCREEN_BRIEF / SCREEN_RAID / SCREEN_AFTER.
+  `step()`: brief (work order, defense slots, who fights + EVACUATE with the rules' refusal, credits to bring, DEPLOY),
+  plan (shop with prices and refusals red before the press, crew with weapon tags to hold, LIFT, UNDO inside the round,
+  RESTART RAID -> `BGame.restart`, SEND IT / CONTINUE), playback (the round's tick frames: < > PLAY >|, round facts,
+  chains; DONE), after (facts panel `BRaidFacts.rows`, relic / talent picks, CONTINUE). Space = the pinned primary,
+  Esc drops a held piece. View selections only (held piece, tick, seen round, credits to bring).
+- **Placement adapter** `BRaidPlaceModel`: `pieces`, `slots(pid)` (lit while held), `targets`, `why(pid, cell)`,
+  `move_for`, `lift_move`, `piece_at`, `radius`, `act_of(pid, at)` (the shot from a hovered slot: the same rules on a
+  clone), `reach_cells`. v40: weapons dock (`dock:` / `undock:`), devices `dplace:` / `dpick:`, dockRule 0 places
+  operatives (`place:` / `bench:`). SY4b (v42 route slots) should only touch this file.
+- Stage `BRaidStage`: the raid grid laid on the 3D city round `CityConfig.views["raid"]`, CELL_LOTS lots per cell,
+  camera fitted and clamped to `raid_fit_min / max`; `CityView3D` with `band_lock = RAID`, network layer hidden.
+- Briefing preview: `gs.raid.make_raid()["s"]` (pure: the test checks the session digest does not change).
+- Flow test `tests/integration/test_b_raid_flow.gd` (fast, 29 s, 0 orphans reported): golden seed 2 raid 1 (site) and
+  raid 4 (the PURGE, a road raid on HQ; planning as the golden's bot set it, loaded at its first round so kills and
+  chains happen), each loaded through the top bar's LOAD; restart raid. Checklist counts printed per raid.
+- Captures: `tools/b_capture/b_raid_capture.tscn` (run_windowed, `--out=<dir>`).
+
+### Seam nodes for art's raid look (`scripts/ui/raid/look/`)
+`RaidCity` (CityView3D) + `RaidCityPicture` (its TextureRect), `RaidBoard` (BRaidBoard: `centers`, `polys`,
+`cell_center(c)`, `rs`, `model`, `held`, `hover`, `ev`, `frame`; signals `cell_pressed(cell, button)`,
+`hover_changed(cell)`), `WorkOrder` (BRaidWorkOrder: `rows`, `round_now`, `heat`, `target`; `rows_of(s)`),
+`CrewPanel`, `StepPanel`, `RaidStrip`, `PrimaryBox` / `Primary`, `FactsPanel` / `Facts`, `Undo`, `RestartRaid`,
+`TickLabel`, `TickPrev` / `TickNext` / `TickPlay` / `TickEnd`, buttons `Hold_<w|d|o>_<id>` and `Move_<move>`.
+Colors: `BRaidLook` (role / class / unit colors, weapon tag) is the placeholder look art replaces.
+
+### Missing rule APIs (not added: scripts/core is SY4's)
+1. `slot_why(id, kind)` for the briefing's slot kinds: the cost check runs only on the press (the view pre-marks only
+   "already that kind").
+2. A named pure `brief_preview()` (the view calls `make_raid()`; pure today, proven by the digest check).
+3. A raid forecast for the player is not shown (forecasts stay dev-only).
+
+### Next
+- Art's raid look on the seams; motion of the playback (units move between ticks: one jump per tick now, PLAY steps by
+  `raid_move`'s duration).
+- Units placed per frame cell with a small id offset; walls (`frame.walls`) and snipes not drawn yet.

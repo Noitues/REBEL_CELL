@@ -7,7 +7,8 @@ extends RefCounted
 const SWATCHES: Array[Color] = [Palette.CELL_ACID, Palette.CORP_SOLACE, Palette.CRT_AMBER, Palette.NEON_VIOLET,
 	Palette.CELL_PINK, Palette.RESIST_GOLD, Palette.CORP_HALCYON, Palette.CORP_ORBITAL, Palette.NOTE_YELLOW,
 	Palette.CORP_MERIDIAN, Palette.TERMINAL_TEXT, Palette.STICKER_PINK]
-## Faint cell grid, sockets and other rule geometry (set 8: system marks are cyan; placeholder teal, the player's plan is pencil).
+## Faint cell grid, sockets and other rule geometry (set 8: system marks are cyan; placeholder teal here).
+## The player's plan is pencil.
 const GRID := Palette.TERMINAL_TEXT
 const ROUTE := Palette.PENCIL_THREAT
 const PLAN := Palette.PENCIL_PLAN

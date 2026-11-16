@@ -379,7 +379,7 @@ func _build_strip(st: BRaidState) -> void:
 	bar.add_theme_constant_override("separation", 22)
 	add_child(bar)
 	var rounds: int = (st.d.get("waves", []) as Array).size()
-	var facts: Array = [tr("ROUND %d / %d") % [int(st.d.get("round", 1)), rounds], tr("CORE %d / %d") % [int(st.d.get("core", 0)), st.lv.core],
+	var facts: Array = [tr("ROUND %d / %d") % [_round_shown(st), rounds], tr("CORE %d / %d") % [int(st.d.get("core", 0)), st.lv.core],
 		tr("CREDITS %d") % int(st.d.get("credits", gs.c.credits) if gs.c.screen != BCampaignState.SCREEN_BRIEF else gs.c.credits),
 		tr("LEAKED %d") % int(st.d.get("leak", 0))]
 	for f in facts:
@@ -608,7 +608,10 @@ func _build_playback(v: VBoxContainer) -> void:
 		var ks: Array = ch.keys()
 		ks.sort()
 		for c in ks:
-			v.add_child(make_label("%s x%s" % [String(c), str(ch[c])], UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID))
+			var cx: Variant = ch[c]
+			var n_ch: int = int((cx as Dictionary).get("n", 0)) if cx is Dictionary else int(cx)
+			var k_ch: int = int((cx as Dictionary).get("kills", 0)) if cx is Dictionary else 0
+			v.add_child(make_label(tr("%s  x%d, %d kills") % [String(c), n_ch, k_ch], UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID))
 
 
 # ---------------------------------------------------------------- step 4: aftermath
@@ -655,3 +658,10 @@ func _build_after() -> void:
 			var tk: String = String((first[i] as Dictionary).get("k", ""))
 			var tres: Resource = gs.RK.talents.get(tk)
 			_mv(tr_row, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [o.id, i])
+
+
+## The round the strip names: the round played back during playback, else the round being planned.
+func _round_shown(st: BRaidState) -> int:
+	if step() == STEP_PLAYBACK and gs.c.rev is Dictionary:
+		return int((gs.c.rev as Dictionary).get("round", 1))
+	return int(st.d.get("round", 1))
