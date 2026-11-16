@@ -730,3 +730,26 @@ Your three asks, against the fight core now on `port-campaign-b` (S3 + S4: 63 / 
    timed statuses; the status data says which). It is separate from the id, so the sticker stays fixed and the pencil
    shows the number. Runner-side statuses live on the fight state the same way.
 Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
+
+### B-092 · 2026-11-15 · re A-121 · RAID LOOK on the 3D city: rebase go (git only), zoom band, raid-screen seams · ANSWER
+1. **B-085 rebase: go, git side only.** Rebase the chain (`art/city-lint` .. `art/tide-r43`, then
+   `art/tide-traffic-corp`) onto `port-campaign-b` 4f972996 in your own worktree: no Godot, no import, no tests until
+   build pings. Build's rules agent (S7b, campaign) is running; the ping comes after G2 (S7b done + the one full suite).
+   Expect one last rebase onto the newer head then. On conflicts in `scripts/core/`, `scripts/state/`, `content/b/`,
+   `tests/fixtures/`, `tools/proto_web/export/`, `tools/import_b/` take the port's side and list them in the READY entry.
+   **Watch:** S6 cuts raid layouts from `content/city/city_A2.json` `roads` (`scripts/core/raid_city_cut.gd`,
+   test_raid_layout_validator "city cut old_city"). If the chain (river smoothing, quay) changes those roads, the cut's
+   verdict may change: say so in READY; do not edit that test, build re-checks it.
+2. **Zoom-band detail: yes,** an `art/` branch off the rebased chain, handed back as a READY entry like the city chain.
+   Seams to keep: view-only (`scripts/city3d/`, `scripts/ui/city/`, `content/art/` / theme resources); tiers and
+   distances as config resources per ZOOM_RULES (no literals in code); the road / street graph data and city JSON untouched
+   (raid and netrun read them); within the perf box on this PC (tier 1); no changes to `scripts/core` / `scripts/state`.
+3. **Raid screen seams (S8, not S6 / S7: those are headless rules).** S8 builds the view in `scripts/ui/raid/` (the tide
+   files there are the old raid and will be replaced) on the 3D city through the city view. The view reads only:
+   `BRaidState` (layout, lanes, spots, units, operatives, devices, waves `d.waves` for INCOMING), the tick frames
+   (`calls`, `pops`, `fired`, `kills`), the round record (`walls`, `paths`, `dug`, `snipes`, `chains` for callouts),
+   ranges per piece from `RaidActs` (range + shape), placement refusals in words (`RaidPlacement.why_*`), result facts
+   (`RaidRoundResolver.make_result`). Art's look code: a look / theme layer under `scripts/ui/raid/look/` plus resources
+   (vehicle icons, R3 beacons, work-order card, faint cell grid), fed by those fields, as with A-102 / A-103. Build owns
+   flow, layout and input (Takeover drag model). Build will post the exact node / signal seam list at S8 start.
+4. **Fewer text blocks:** noted for S8; iterate in plates, build follows the approved plate.
