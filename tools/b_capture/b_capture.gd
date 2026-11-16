@@ -1,0 +1,111 @@
+extends Node
+## S8a capture pack: plays a seeded Campaign B through the screens (the flow driver's moves, fed to the session via
+## the game root) and saves one PNG per screen state for the contact sheet. Windowed only, through
+## `python tools/run_windowed.py --log <log> -- res://tools/b_capture/b_capture.tscn -- --out=<dir> [--seed=N]`.
+
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const MAX_STEPS := 2000
+const SETTLE := 6
+const CITY_SETTLE := 90
+
+var out_dir: String = "user://b_capture"
+var seed_n: int = 7
+var game: BGame = null
+var shots: Dictionary = {}
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.substr(6)
+		elif a.begins_with("--seed="):
+			seed_n = int(a.substr(7))
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	game = load("res://scenes/b/b_game.tscn").instantiate()
+	add_child(game)
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _shot(name: String, settle: int = SETTLE) -> void:
+	await _frames(settle)
+	var img: Image = get_viewport().get_texture().get_image()
+	img.save_png(out_dir.path_join(name + ".png"))
+	shots[name] = true
+	print("b_capture: ", name)
+
+
+func _run() -> void:
+	await _shot("01_title")
+	game.new_campaign(seed_n)
+	game.apply_intent(Driver.next_move(game.gs))
+	await _shot("02_class_pick")
+	for n in MAX_STEPS:
+		var c: BCampaignState = game.gs.c
+		var sc: String = c.screen
+		if sc == BCampaignState.SCREEN_MAP and not shots.has("03_map"):
+			await _shot("03_map", CITY_SETTLE)
+		elif sc == BCampaignState.SCREEN_NETRUN and not shots.has("04_street"):
+			var v: Control = game.view
+			var nx: Array = v.call("next_ids")
+			v.set("hover_room", nx[0] if not nx.is_empty() else -1)
+			(v.get_node("RoomWeb") as Control).queue_redraw()
+			await _shot("04_street")
+		elif sc == BCampaignState.SCREEN_FIGHT and not shots.has("05_fight") and c.fight.outcome == "":
+			await _fight_shots()
+		elif sc == BCampaignState.SCREEN_REWARD and not shots.has("08_reward") and c.offer.kind != StreetOfferState.K_LOST:
+			await _shot("08_reward")
+		elif sc == BCampaignState.SCREEN_SAFE and not shots.has("09_mainframe"):
+			await _shot("09_mainframe")
+		elif sc == BCampaignState.SCREEN_EVENT and not shots.has("10_terminal"):
+			await _shot("10_terminal")
+		elif sc == BCampaignState.SCREEN_MAP and not game.gs.claimed_ids().is_empty() and not shots.has("11_map_claimed"):
+			await _shot("11_map_claimed", SETTLE)
+			game.toggle_log()
+			await _shot("12_log_panel")
+			game.toggle_log()
+			break
+		var m: String = Driver.next_move(game.gs)
+		if m == "":
+			break
+		var r: Dictionary = game.apply_intent(m)
+		if not bool(r["ok"]):
+			print("b_capture: refused ", m, " ", r)
+			break
+		if c.screen == BCampaignState.SCREEN_FIGHT and c.fight.outcome != "" and not shots.has("07_fight_end"):
+			await _shot("07_fight_end")
+	print("b_capture: done ", shots.keys())
+	get_tree().quit(0)
+
+
+func _fight_shots() -> void:
+	var v: Control = game.view
+	var fc: Dictionary = v.get("fc")
+	var hit: int = int((fc["trace"] as Array)[0]["target"]) if not (fc["trace"] as Array).is_empty() else 0
+	v.call("set_hover", hit)
+	await _shot("05_fight")
+	var fs: TakeoverSession = game.gs.ss.fs
+	for hi in fs.s.deck.hand.size():
+		var card: TakeoverCardState = fs.s.deck.hand[hi]
+		if not TakeoverSession.TARGETED.has(fs.C.card(card.k).target) or not fs.why_not(card).is_empty():
+			continue
+		v.call("set_hover", -1)
+		v.call("press_card", hi)
+		v = game.view
+		for i in fs.s.segs.size():
+			if fs.can_target(card, i):
+				v.call("set_hover", i)
+				break
+		await _shot("06_fight_held")
+		for i in fs.s.segs.size():
+			if not fs.can_target(card, i):
+				v.call("set_hover", i)
+				v.call("click_wedge", i)
+				break
+		await _shot("06b_fight_cannot_stick")
+		v.call("_drop")
+		break

@@ -160,6 +160,84 @@ func can_target(c: TakeoverCardState, i: int) -> bool:
 	return false
 
 
+## Target refusal codes of one wedge (S8 view API, A-119 / B-091; the screen words them through TextDb, `rule`
+## with the card's own `why` text).
+const TW_NOT_CORP := "not_corp"
+const TW_NOT_OURS := "not_ours"
+const TW_SEALED := "sealed"
+const TW_NOT_ADJ := "not_adjacent"
+const TW_NO_VIRUS := "no_virus"
+const TW_HP_CAP := "hp_cap"
+const TW_RULE := "rule"
+const TW_UNTARGETED := "untargeted"
+
+
+## Why card `c` cannot be aimed at segment `i` ({} = it can, exactly when can_target is true): {code, text, ...}.
+## `text` is the card's own `why` for a `rule` refusal ("" otherwise: the screen words the code); `hp_cap` carries
+## `cap` and `hp`. The checks run in can_target's order, so the first failing one is reported.
+func target_why(c: TakeoverCardState, i: int) -> Dictionary:
+	var d: BCardData = C.card(c.k)
+	if not TARGETED.has(d.target):
+		return {"code": TW_UNTARGETED, "text": ""}
+	var g: TakeoverSegmentState = s.segs[i]
+	if g.owner == TakeoverSegmentState.OWNER_CORP and TakeoverEffects.is_sealed(s, i):
+		return {"code": TW_SEALED, "text": ""}
+	match d.target:
+		T_ADJ:
+			if g.owner != TakeoverSegmentState.OWNER_CORP:
+				return {"code": TW_NOT_CORP, "text": ""}
+			if not TakeoverRules.adj_ours(s, i) and not (g.virus > 0 and _tag_rule(d, "tag_target_virus")):
+				return {"code": TW_NOT_ADJ, "text": ""}
+			if not d.ops_tgt_hp_max.is_empty() and not _tag_rule(d, "splice_any_hp"):
+				var cap: int = int(TakeoverAmt.value(d.ops_tgt_hp_max, _ctx(c, i), C, c.up))
+				if g.hp > cap:
+					return {"code": TW_HP_CAP, "text": "", "cap": cap, "hp": g.hp}
+		T_OURS:
+			if not g.is_ours():
+				return {"code": TW_NOT_OURS, "text": ""}
+			if not _ok(c, i):
+				return {"code": TW_RULE, "text": d.why}
+		T_CORP:
+			if g.owner != TakeoverSegmentState.OWNER_CORP:
+				return {"code": TW_NOT_CORP, "text": ""}
+			if not _ok(c, i):
+				return {"code": TW_RULE, "text": d.why}
+		T_CORPV:
+			if g.owner != TakeoverSegmentState.OWNER_CORP:
+				return {"code": TW_NOT_CORP, "text": ""}
+			if g.virus <= 0:
+				return {"code": TW_NO_VIRUS, "text": ""}
+	return {}
+
+
+## The segments card `c` aimed at segment `i` acts on, in the order its ops' selectors list them (the resolver's
+## order; the picked target first when a selector names it). Each selector is read on the board as it stands, the
+## way the page snapshots a selector's list before the op runs. [] when the card cannot be aimed there.
+func preview_targets(c: TakeoverCardState, i: int) -> Array:
+	var d: BCardData = C.card(c.k)
+	if TARGETED.has(d.target) and not can_target(c, i):
+		return []
+	var out: Array = []
+	_collect_targets(card_ops(c), _ctx(c, i), out)
+	if out.is_empty() and i >= 0:
+		out.append(i)
+	return out
+
+
+func _collect_targets(ops: Array, x: TakeoverOpContext, out: Array) -> void:
+	for op in ops:
+		if not (op is Dictionary):
+			continue
+		if (op as Dictionary).has("sel"):
+			for j in TakeoverEffects.select(op, x):
+				if not out.has(j):
+					out.append(j)
+		for key in ["ops", "then", "else"]:
+			var sub: Variant = (op as Dictionary).get(key, null)
+			if sub is Array:
+				_collect_targets(sub, x, out)
+
+
 ## Page `playable(s, c)`.
 func playable(c: TakeoverCardState) -> bool:
 	return why_not(c).is_empty() or String(why_not(c).get("why", "")) == WHY_TARGET
