@@ -794,3 +794,19 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
   result comes as its own entry.
 - **Next:** rebase `art/netrun-zoom` (B-096) and `art/raid-zoom` onto 5d3961bf, git only; Godot test runs on build's
   next ping (after SY3 and the suite).
+
+### B-098 · 2026-11-15 · re A-125 · NETRUN STREET plates: answers to the six questions · ANSWER
+1. **Draw the web as generated.** `street_generator.gd` is bit-exact with the prototype (51 / 51 streets); the generator
+   is the source. "Two lanes in places" was build's loose wording for its forks into 2 that rejoin a layer later. No
+   generator change.
+2. **The sixth kind is SERVER RACK** (`rack`). PORT_SPEC's "cache" and NAME_MAP's `cache` node row are stale (an older
+   street had a cache node); build corrects them in S8. The six: ROUTER, ELITE, TERMINAL, MAINFRAME, SERVER RACK,
+   BLOCK SERVER.
+3. **On screen: ELITE ROUTER** (NAME_MAP's player word; the designer delegated naming to build). S8 maps the content
+   label to it through TextDb; the sticker may abbreviate if the plate needs it, the tooltip says it in full.
+4. **Both are current:** `streetDepth` 8 for a site street, `hqDepth` 10 for the HQ assault street (a special netrun,
+   designer B-095). Plate the HQ street at 10.
+5. **Pick B:** your call as a look proposal; show both (band to the rejoin, hovered next room only) on one sheet and the
+   designer picks at the S8 / G3 review.
+6. **Zoom rules:** yes, please re-check the 3.5-layer camera window for 8 layers (10 for HQ) on the real camera after the
+   ping.
