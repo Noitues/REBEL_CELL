@@ -87,7 +87,7 @@ static func sockets_of(s: BRaidState, o: Dictionary) -> Array:
 			break
 		R2 += 1
 	var res: Array = out.slice(0, mx)
-	res.sort()
+	IdSort.sort_ids(res)
 	return res
 
 
