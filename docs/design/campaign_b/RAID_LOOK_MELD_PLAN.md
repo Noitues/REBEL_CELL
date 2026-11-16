@@ -1,6 +1,6 @@
 # Campaign B: melding the raid rules with the round 22 / round 40 raid look (plan, 2026-11-15)
 
-Status: **plan for the designer to rule on. Nothing built. Not in the port scope.**
+Status: **option 2 built as v40 and ruled in by the designer 2026-11-15 ("I like the design, but the data needs tuning"); in the port scope (PORT_SPEC section 15); balance in progress.**
 
 Sources reviewed (art-pass, `D:/rc_art/art-pass/docs/concepts/`): `round40_city_unified/raid_gifs/index.md`
 (31 locked raid interactions), `round40_city_unified/raid_view_v3.png`, `round40_city_unified/NOTES.md`,

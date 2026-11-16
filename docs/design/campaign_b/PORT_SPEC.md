@@ -442,3 +442,21 @@ session." The port now carries the game as it is at **v38** (game-v2 6dde87e5), 
   designer); multi-lane site raids; a real phone; one console error seen once on the raid screen under
   rapid scripted moves.
 - Section 13 still applies: the two v36 defects are still in the page and must not be ported.
+
+## 15. Dock at the site is IN the port scope (designer 2026-11-15)
+
+Designer after playing v40: "I like the design, but the data needs tuning. Lets let port know its a go, and
+continue to work balancing data in parallel."
+
+- The port carries v40 (`dockRule` 1): the operative is a fixed beacon on their site, each weapon is docked
+  on a street-intersection socket near its operative, same damage math. Rules and levers are described in
+  RAID_LOOK_MELD_PLAN.md and in the export at a119566e (moves `dock:` / `undock:`; levers `dockRule`,
+  `dockRadius`, `dockRadiusHq`, `dockPerSocket`, `dockMin`, `dockMax`, `dockMaxHq`, `dockOverrun`, `dockHit`).
+- `dockRule` 0 stays in the data as the v39 behavior; the port may implement the dock path only if that is
+  cheaper, and must say so in DECISIONS.
+- **Balance is still moving** (prototype session, in parallel): supporters must not guarantee a hold, the
+  PURGE got easier, operatives are no longer suppressed by corp ranged fire. Expect lever value changes and
+  re-recorded raid goldens in later game-v2 commits, and possibly one new lever for which sockets a
+  supporter may use. Each is announced with its sha. Per section 1, none of it should need more than data
+  plus, at worst, one handler.
+- The raid look this was built toward: art-pass round 22 raid world and round 40 raid gifs.
