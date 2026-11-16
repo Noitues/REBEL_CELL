@@ -34,6 +34,21 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: a netrun is one straight real street, seen square-on like the golden plate
+The designer to art-pass, confirmed to the port session ("Yes, and let me know if that is an issue. If it is, we can push
+for art pass to find a way to render curved streets in a way that doesn't look bad"): "Netruns should be a single
+straight street. We should be looking at the buildings on that street. We should flatten all foreground buildings and
+other models between the camera and the netrun buildings. Our netrun should look like the golden plate of the netrun
+street."
+- Rules (build): the netrun path lies along ONE straight run of real street cells (no turns) near the site, picked from
+  real lots only, ties by id; all rooms on the drawn buildings of ONE frontage of that run (the side facing the camera),
+  underground rooms in parks / plazas on that frontage; the run is long enough for the netrun's layers;
+  `step_span_max_bu` still bounds each step; the run is exposed on gs (start cell, direction, frontage side). First
+  measure on seeds 1-8 whether every site has a long-enough straight run; if not, report to the designer (fallback:
+  art renders a curved street well).
+- View (art): a square-on golden-plate camera to that frontage (street_cam ppb 38, fov 40); everything between camera
+  and frontage flattened; the cutaway rooms in the frontage row. Replaces art's in-street eye pose (A-145).
+
 ### 2026-11-16 — Art: zoom to building on RC1b's seams (art/zoom-to-building, rebased on port-campaign-b)
 - **Rebase:** c60f3bb80 (art's staged-street seams in BStreetStage / BStreetView) dropped; RC1b's files are the base
   (rooms on drawn buildings, route line, seeded city, pinned; RC2's underground marker and `is_underground` kept) and the
