@@ -11,6 +11,8 @@ var _band_t: float = -10.0
 var _applied_w: Dictionary = {}  # prism index -> packed w last written
 var _hosts: Dictionary = {}
 var _flat: Dictionary = {}
+var _flat_line: Vector4 = Vector4.ZERO
+var _flat_cut: float = 0.0
 var _last_key: String = ""
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
@@ -117,10 +119,21 @@ func set_hosts(keys: Dictionary) -> void:
 
 ## Art (designer ruling: "flatten all foreground buildings and other models between the camera and the netrun buildings"): the
 ## prisms (index -> true; BStreetStage.foreground_keys) the melt hides whatever the classifier says (hosts excepted), on top of
-## its own occluders; {} gives them back. The classification is redone on the next sync.
-func set_flatten(idx: Dictionary) -> void:
+## its own occluders; {} gives them back. The classification is redone on the next sync. `line` (world x, z of a point on
+## the netrun frontage, then the unit world x, z toward it): the neon and props standing more than `cut` BU in front of it
+## go too (filter_neon), and so do the masts' toy diamonds; Vector4.ZERO keeps them.
+func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0) -> void:
 	_flat = idx.duplicate()
+	_flat_line = line
+	_flat_cut = cut
 	_last_key = ""
+
+
+## True when world point `p` stands in front of the flattened band's line (set_flatten): on the camera's side, beyond the cut.
+func flattened_at(p: Vector3) -> bool:
+	if _flat.is_empty() or _flat_line == Vector4.ZERO:
+		return false
+	return (Vector2(p.x, p.z) - Vector2(_flat_line.x, _flat_line.y)).dot(Vector2(_flat_line.z, _flat_line.w)) < -_flat_cut
 
 
 ## B-103: the staged run when camera `cam` stands on it (the staging active and CityZoomRun.covers its eye and look), else null.
@@ -199,6 +212,8 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		_apply({}, 0.0)
 		return
 	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
+	if not _flat.is_empty():
+		amt = 1.0  # the netrun street (designer ruling): its foreground is gone at any focus, not melted by ppb
 	if amt <= 0.0:
 		_apply({}, 0.0)
 		return
@@ -308,6 +323,20 @@ func release() -> void:
 ## (and any screen over the cap) are dropped from the neon mesh. Pure function of the quads and the camera; the quads keep their order.
 func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 	var cam := _view.iso
+	if not _flat.is_empty():
+		# the netrun street: the flattened band's neon goes with its buildings, the masts' diamonds everywhere
+		var band: Array[Dictionary] = []
+		for q: Dictionary in quads:
+			if bool(q.get("mast", false)):
+				continue
+			var pts: Array = q["pts"]
+			var c := Vector3.ZERO
+			for p: Vector3 in pts:
+				c += p
+			if flattened_at(c / maxf(float(pts.size()), 1.0)):
+				continue
+			band.append(q)
+		quads = band
 	if cam == null or not cam.perspective() or CityZoomOcclude.amount(_cfg, CityZoomLayers.focus_ppb(cam)) < 1.0:
 		return quads
 	if CityZoomStage.active(_cfg, cam, true):

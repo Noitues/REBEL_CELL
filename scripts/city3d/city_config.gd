@@ -1806,9 +1806,9 @@ extends Resource
 ## `zr_net_aim_lots` lots in front of the street lot centre toward the camera and `zr_net_aim_bu` over the ground.
 @export var zr_net_pitch_deg: float = 23.8
 @export var zr_net_fov_h_deg: float = 61.93
-@export var zr_net_frame_w_bu: float = 110.0
-@export var zr_net_aim_lots: float = 1.5
-@export var zr_net_aim_bu: float = 0.0
+@export var zr_net_frame_w_bu: float = 130.0
+@export var zr_net_aim_lots: float = -0.5
+@export var zr_net_aim_bu: float = 8.0
 ## The ground's section along the street's near side (BStreetStage.section_of, CityStreetRooms.show_section): `depth` BU
 ## below grade, as long as the frame's width times `len_k`, reaching toward the camera `w_k` of the eye's ground distance;
 ## its two tiers (the mid ledge at `ledge_k` of the depth, `ledge_w_k` of the width deep), lamps every `lamp_bu`.

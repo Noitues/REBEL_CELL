@@ -1,0 +1,284 @@
+extends Node
+## Art fixture (designer: "our netrun should look like the golden plate", golden_plates/hq_rebel_cell_decision.png): ONE real
+## straight street of a seeded city, framed from the plate's pose, the foreground flattened, lit cutaway rooms in the real
+## frontage buildings. Everything comes from the city's own data by the same rules the game will use (the BCityMap street
+## lots and building cells, the CityModel prisms, BStreetRooms boxes, BStreetStage.plate_cam, foreground_keys): the run is
+## picked view-side here (the longest flat straight street run with the most drawn frontage buildings, outside landmark
+## districts) until build lays straight netrun streets; the rooms are a hand-listed pattern over that frontage (which
+## buildings along the run, which floor, which kit), nothing placed by hand in the world.
+##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1920x1080 \
+##       res://tools/b_capture/netrun_plate_fixture.tscn -- --out=<dir> [--seed=7] [--pick=0] [--run=14]
+## Saves plate_view.png (the plate pose) and overview.png (a debug look from above); prints FIXTURE lines.
+
+const CITY_WAIT_CAP := 4000
+const SETTLE := 90
+const VIEW := Vector2i(1920, 1080)
+## The fixture's rooms, along the frontage (share of the run's length), the floor (ground / mid / roof) and the node type
+## (its kit): the plate's mix of storefront, mid-level and rooftop cutaways.
+const ROOMS: Array[Dictionary] = [
+	{"at": 0.08, "floor": "mid", "type": "fight"},
+	{"at": 0.28, "floor": "ground", "type": "event"},
+	{"at": 0.45, "floor": "roof", "type": "elite"},
+	{"at": 0.62, "floor": "ground", "type": "shop"},
+	{"at": 0.78, "floor": "mid", "type": "rack"},
+	{"at": 0.95, "floor": "roof", "type": "fight"},
+]
+## Rooms walked / you / next / ahead, by index into ROOMS (the plate's route: lime behind, amber next, white ahead).
+const RING_OF: Array[int] = [0, 0, 1, 2, 3, 3]
+## How deep behind the frontage (lots) the run's score counts the backdrop's buildings.
+const BEHIND := 12
+
+var _out := "user://netrun_plate_fixture"
+var _seed := 7
+var _pick := 0
+var _run_len := 14
+var city: CityView3D = null
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.trim_prefix("--out=")
+		elif a.begins_with("--seed="):
+			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--pick="):
+			_pick = int(a.trim_prefix("--pick="))
+		elif a.begins_with("--run="):
+			_run_len = int(a.trim_prefix("--run="))
+	DirAccess.make_dir_recursive_absolute(_out)
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+## The city view's own picture at its full size VIEW (the run_windowed window is smaller and shows a crop of it).
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	city.get_texture().get_image().save_png(_out.path_join(file))
+	print("FIXTURE shot ", file)
+
+
+## The straight street runs of `bm` `n` lots long: {lots: Array[Vector2i], side: Vector2i (lot step toward the faced
+## frontage), score: Vector3 (drawn frontage buildings, flat, length)}, best first (ties: first lot, row then column).
+func _runs(bm: BCityMap, m: CityModel, n: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var r: Rect2i = bm.rect
+	for dir: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var l0 := Vector2i(x, y)
+				if not _street(bm, l0) or _street(bm, l0 - dir):
+					continue  # a run starts here
+				var lots: Array[Vector2i] = []
+				var l: Vector2i = l0
+				while _street(bm, l):
+					lots.append(l)
+					l += dir
+				if lots.size() < n:
+					continue
+				# every n-long window of the run, both sides
+				for s0 in range(0, lots.size() - n + 1, maxi(1, n / 4)):
+					var win: Array[Vector2i] = lots.slice(s0, s0 + n)
+					for sd: Vector2i in [Vector2i(-dir.y, dir.x), Vector2i(dir.y, -dir.x)]:
+						out.append(_score(bm, m, win, sd))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["score"] != b["score"]:
+			return a["score"] > b["score"]
+		var la: Vector2i = (a["lots"] as Array)[0]
+		var lb: Vector2i = (b["lots"] as Array)[0]
+		return la.y < lb.y or (la.y == lb.y and la.x < lb.x))
+	return out
+
+
+func _street(bm: BCityMap, l: Vector2i) -> bool:
+	return bm.rect.has_point(l) and bm.street[(l.y - bm.rect.position.y) * bm.rect.size.x + (l.x - bm.rect.position.x)] == 1
+
+
+func _score(bm: BCityMap, m: CityModel, win: Array[Vector2i], sd: Vector2i) -> Dictionary:
+	var cells := {}
+	var behind := {}
+	var tall := 0.0
+	var lo := INF
+	var hi := -INF
+	var bad := 0
+	for l in win:
+		var g: float = m.ground_at(Vector2(l))
+		lo = minf(lo, g)
+		hi = maxf(hi, g)
+		var w: Vector3 = CityIsoCamera.lot_to_world(city.cfg, Vector2(l) + Vector2(0.5, 0.5))
+		if city.is_cleared(Vector2(w.x, w.z)) or bm.home_rect.has_point(l) or bm.corp_rect.has_point(l):
+			bad += 1
+		if _street(bm, l + sd):
+			continue
+		var k: int = bm.cell_index_at(l + sd)
+		if k >= 0 and bm.drawn_building(k) and not cells.has(k):
+			cells[k] = true
+			tall += bm.tops[k] if bm.tops.size() == bm.cells.size() else 0.0
+		# the city behind the frontage (the plate's dense backdrop): drawn building cells BEHIND lots deep
+		for dd in range(2, BEHIND + 2):
+			var kb: int = bm.cell_index_at(l + sd * dd)
+			if kb >= 0 and bm.drawn_building(kb):
+				behind[kb] = true
+	var flat: bool = hi - lo <= city.cfg.zr_floor_bu
+	var mean_top: float = tall / maxf(float(cells.size()), 1.0)
+	var sc: float = -1.0 if bad > 0 or not flat else float(cells.size()) + float(behind.size()) * 0.25 + mean_top * 0.5
+	return {"lots": win, "side": sd, "cells": cells.size(), "behind": behind.size(), "mean_top": mean_top, "score": sc}
+
+
+## The prisms (indices) standing on building cell `c` (not HQ).
+func _prisms_on(m: CityModel, c: Rect2i) -> Array[int]:
+	var out: Array[int] = []
+	for ck in CityModel.chunk_keys(m.cfg, c):
+		if not m.chunks.has(ck):
+			continue
+		for n: int in (m.chunks[ck]["prisms"] as PackedInt32Array):
+			var pr: Dictionary = m.prisms[n]
+			if not bool(pr.get("hq", false)) and (pr["cell"] as Rect2i).intersects(c) and not out.has(n):
+				out.append(n)
+	out.sort()
+	return out
+
+
+func _run() -> void:
+	var st: BCampaignState = BCampaignSession.new_campaign(_seed).c
+	var city_seed: int = st.city_seed
+	city = CityView3D.new()
+	city.city_seed = city_seed
+	city.size = VIEW
+	add_child(city)
+	var tex := TextureRect.new()
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tex.size = get_viewport().get_visible_rect().size
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.texture = city.get_texture()
+	CityZoomToRun.dress(city, tex)
+	add_child(tex)
+	for i in CITY_WAIT_CAP:
+		if city.model != null and city.built():
+			break
+		await get_tree().process_frame
+	var cfg: CityConfig = city.cfg
+	var m: CityModel = city.model
+	var bm: BCityMap = BCitySource.map_for(st, city_seed, BCampaignSession.TIERS)
+	var runs: Array[Dictionary] = _runs(bm, m, _run_len)
+	print("FIXTURE seed=%d city_seed=%d runs=%d" % [_seed, city_seed, runs.size()])
+	for i in mini(8, runs.size()):
+		print("FIXTURE   cand %d from=%s side=%s cells=%d behind=%d mean_top=%.1f score=%.2f" % [i, str(runs[i]["lots"][0]), str(runs[i]["side"]),
+			int(runs[i]["cells"]), int(runs[i]["behind"]), float(runs[i]["mean_top"]), float(runs[i]["score"])])
+	if runs.is_empty():
+		get_tree().quit(1)
+		return
+	var run: Dictionary = runs[clampi(_pick, 0, runs.size() - 1)]
+	var lots: Array = run["lots"]
+	var sd: Vector2i = run["side"]
+	var poly := PackedVector2Array()
+	for l: Vector2i in lots:
+		poly.append(Vector2(l) + Vector2(0.5, 0.5))
+	var look := Vector2(sd)
+	var mid: Vector2 = (poly[0] + poly[poly.size() - 1]) * 0.5
+	var ground: Callable = m.ground_at
+	var cam: CityIsoCamera = BStreetStage.plate_cam(cfg, mid, look, Vector2(VIEW), ground)
+	print("FIXTURE run from=%s to=%s side=%s eye=%s target=%s yaw=%.1f pitch=%.1f fov=%.2f" % [str(lots[0]), str(lots[lots.size() - 1]),
+		str(sd), str(cam.eye()), str(cam.target), cam.yaw_deg, cam.pitch_deg, cam.fov_deg])
+	# the frontage buildings along the run, in order
+	var fronts: Array[Dictionary] = []
+	var seen := {}
+	for i in lots.size():
+		var l: Vector2i = lots[i]
+		var k: int = bm.cell_index_at(l + sd)
+		if k < 0 or seen.has(k) or not bm.drawn_building(k):
+			continue
+		seen[k] = true
+		fronts.append({"k": k, "cell": bm.cells[k], "lot": l + sd, "street": l, "along": i})
+	# the rooms: the hand-listed pattern over the frontage buildings
+	var recs: Array[Dictionary] = []
+	var host := {}
+	for j in ROOMS.size():
+		if fronts.is_empty():
+			break
+		var want: Dictionary = ROOMS[j]
+		var fi: int = clampi(int(round(float(want["at"]) * float(fronts.size() - 1))), 0, fronts.size() - 1)
+		var f: Dictionary = fronts[fi]
+		var ps: Array[int] = _prisms_on(m, f["cell"])
+		if ps.is_empty():
+			continue
+		var base: float = INF
+		var top: float = -INF
+		for n in ps:
+			base = minf(base, float(m.prisms[n]["y0"]))
+			top = maxf(top, float(m.prisms[n]["y0"]) + float(m.prisms[n]["h"]))
+			host[int(m.prisms[n]["key"])] = true
+		var h: float = cfg.zr_room_floors * cfg.zr_floor_bu
+		var y: float = base
+		match String(want["floor"]):
+			"mid":
+				y = base + floorf(((top - base) * 0.5 - h * 0.5) / cfg.zr_floor_bu) * cfg.zr_floor_bu
+			"roof":
+				y = top - h - cfg.zr_room_sill_bu * 2.0
+		y = clampf(y, base, maxf(base, top - h - cfg.zr_room_sill_bu * 2.0))
+		# the prism that holds that floor: its footprint is the wall the room opens in
+		var foot := PackedVector2Array()
+		for n in ps:
+			var pr: Dictionary = m.prisms[n]
+			if float(pr["y0"]) <= y + 0.01 and float(pr["y0"]) + float(pr["h"]) >= y + h:
+				foot = pr["poly"]
+		var rec := {"lot": f["lot"], "cell": f["cell"], "street": f["street"], "along": int(f["along"]), "pos": Vector2(f["street"]),
+			"underground": false, "depth_bu": 0.0}
+		rec = BStreetRooms.with_box(cfg, rec, ground.call(Vector2(f["street"])), foot, y)
+		rec["type"] = want["type"]
+		rec["id"] = j + 1
+		recs.append(rec)
+		print("FIXTURE   room %d type=%s floor=%s lot=%s base=%.2f top=%.2f y=%.2f foot=%d" % [j + 1, want["type"], want["floor"],
+			str(f["lot"]), base, top, y, foot.size()])
+	for f in fronts:
+		for n in _prisms_on(m, f["cell"]):
+			host[int(m.prisms[n]["key"])] = true
+	# flatten everything between the camera and the frontage; the frontage buildings stay
+	var pose := {"cam": cam, "look": look, "frontage": mid + look * 0.5}
+	var flat: Dictionary = BStreetStage.foreground_keys(cfg, pose, m.prisms, cfg.zr_net_flat_margin_lots)
+	if city.zoom_street != null:
+		city.zoom_street.set_hosts(host)
+		var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 0.5)
+		var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 1.5) - fw
+		var ln := Vector2(lw.x, lw.z).normalized()
+		city.zoom_street.set_flatten(flat, Vector4(fw.x, fw.z, ln.x, ln.y), cfg.lot_bu)
+	if city.features != null:
+		city.features.visible = false
+	print("FIXTURE fronts=%d rooms=%d flattened=%d hosts=%d" % [fronts.size(), recs.size(), flat.size(), host.size()])
+	var rooms3d := CityStreetRooms.new()
+	rooms3d.name = "StreetRooms"
+	city.add_child(rooms3d)
+	rooms3d.setup(city)
+	var rings: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI]
+	var list: Array[Dictionary] = []
+	for j in recs.size():
+		var rec: Dictionary = recs[j]
+		var kind: String = BStreetRooms.kit_kind(String(rec["type"]))
+		var elite: bool = String(rec["type"]) == StreetNodeState.T_ELITE
+		var rg: int = RING_OF[mini(j, RING_OF.size() - 1)]
+		var col: Color = CityStreetRooms.kit_color(kind, elite)
+		if rg <= 1:
+			col = col.lerp(Palette.CELL_ACID, cfg.zr_room_ours_k)
+		list.append({"id": int(rec["id"]), "box": rec["box"], "kind": kind, "elite": elite, "col": col,
+			"energy": cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit, "ring": rings[rg], "open": 1.0, "sign": "",
+			"sign_col": Palette.CELL_ACID})
+	var links: Array[Dictionary] = []
+	for j in range(1, recs.size()):
+		var rg: int = RING_OF[mini(j, RING_OF.size() - 1)]
+		links.append({"pts": BStreetRooms.link_path(cfg, poly, recs[j - 1], recs[j], ground, cfg.zr_link_lift_bu, 0.0),
+			"col": rings[rg], "width": cfg.zr_link_w_hi_bu if rg == 2 else cfg.zr_link_w_bu,
+			"dash": cfg.zr_link_dash_bu if rg == 3 else 0.0})
+	rooms3d.show_street(list, links)
+	city.set_iso(cam)
+	await _frames(SETTLE)
+	await _shot("plate_view.png")
+	var e: Vector3 = cam.eye()
+	city.set_iso(CityIsoCamera.make(cfg, CityIsoCamera.lot_to_world(cfg, mid, ground.call(mid)), 160.0, Vector2(VIEW)))
+	await _frames(SETTLE)
+	await _shot("overview.png")
+	print("FIXTURE done eye=%s" % str(e))
+	get_tree().quit(0)
