@@ -26,6 +26,8 @@ var streak_count: int = 0
 var rebuilds: int = 0
 var _last_sync_frame: int = 0
 var _road_on: bool = false
+var _run_built: CityZoomRun = null
+var _run_rect: Rect2 = Rect2()
 
 
 func setup(view: CityView3D) -> void:
@@ -245,8 +247,15 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 	if not on:
 		return
 	var rect := CityZoomDress.rect_for(_cfg, cam)
+	var stg := CityZoomStreet.stage_of(_view, cam)
+	# B-103: on the staged run the road covers the whole run once (its rect fixed per target), so sliding the camera along it rebuilds nothing
+	var on_run: CityZoomRun = _view.zoom_street.run_for(cam) if _view.zoom_street != null else null
+	if on_run != null:
+		if on_run != _run_built:
+			_run_built = on_run
+			_run_rect = on_run.road_rect(_cfg)
+		rect = _run_rect
 	var ctr := rect.get_center()
-	var stg := CityZoomStage.for_cam(_cfg, cam, true)
 	var hid := _view.zr_hidden.size() + stg.size() * 13  # the staged road appearing or leaving rebuilds the mesh (the dolly reaches the street band after the road was built)
 	if _built_at == Vector2.INF or ctr.distance_to(_built_at) > rect.size.x * 0.125 or hid != _built_hidden:
 		_built_hidden = hid
@@ -259,6 +268,15 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 			for yy in range(cell.position.y, cell.end.y):
 				for xx in range(cell.position.x, cell.end.x):
 					fc[Vector2i(xx, yy)] = true
+		var street_now := _street_at
+		if on_run != null:
+			# the melted near side is one wet forecourt, cross streets included; the infill lots are building, not road
+			street_now = _street_at.duplicate()
+			for nl: Vector2i in on_run.near:
+				street_now.erase(nl)
+				fc[nl] = true
+			for il: Vector2i in on_run.fill:
+				street_now.erase(il)
 		# the plaza: lots in the wedge between the eye and the frontage that no visible prism covers (a park, a lawn) become wet forecourt too
 		var vis: Array = []
 		for n in m.prisms.size():
@@ -277,7 +295,7 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 			var s_along := (Vector2(pl) + Vector2(0.5, 0.5) - eye_lot).dot(look3.normalized())
 			if absf(s_along - cam.eye_distance() / _cfg.lot_bu) <= _cfg.zr_plaza_cars_lots:
 				strip[pl] = true
-		_mesh_node.mesh = mesh_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), rect, fc, stg)
+		_mesh_node.mesh = mesh_for(_cfg, street_now, func(l: Vector2) -> float: return m.ground_at(l), rect, fc, stg)
 		if not stg.is_empty():
 			strip = stg
 			stage_axis = int((stg.values()[0] as Dictionary)["axis"])
@@ -286,7 +304,7 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		for c: StringName in corps:
 			var r: Rect2i = m.hqs[c] if m.hqs.has(c) else m.hqs[String(c)]
 			hq_at[c] = Vector2(r.get_center())
-		var q := streaks_for(_cfg, _street_at, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5, corps, hq_at, m.city_seed, CityZoomLayers.focus_ppb(cam), strip, (stage_axis if stage_axis >= 0 else (1 if absf(look3.x) >= absf(look3.y) else 0)))
+		var q := streaks_for(_cfg, street_now, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5, corps, hq_at, m.city_seed, CityZoomLayers.focus_ppb(cam), strip, (stage_axis if stage_axis >= 0 else (1 if absf(look3.x) >= absf(look3.y) else 0)))
 		streak_count = q.size()
 		_streaks.mesh = CityZoomPlan.mesh(q, true, CityZoomPlan.Cls.WET)
 		((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", 1.0)

@@ -26,6 +26,9 @@ var rebuilds: int = 0
 ## Screens the hero rule dropped from the last neon build, and the screens it saw (tests, notes).
 var neon_dropped: int = 0
 var neon_screens: int = 0
+## B-103: the staged run of the target set by `set_target` (CityZoomRun; null: no target, a target without layers, or zr_run_on off) and its infill node.
+var run: CityZoomRun = null
+var _infill: CityZoomInfill = null
 
 
 ## Binds the view and the config.
@@ -39,6 +42,10 @@ func setup(view: CityView3D) -> void:
 		add_child(n)
 		n.call(&"setup", view)
 		_children.append(n)
+	_infill = CityZoomInfill.new()
+	add_child(_infill)
+	_infill.setup(view, self)
+	_children.append(_infill)
 
 
 ## The street-facade uniforms of a building material from `cfg` (the switch `on`).
@@ -80,7 +87,8 @@ static func frontage_of(cam: CityIsoCamera, ground_y: float) -> Dictionary:
 
 
 ## Round 6: show the target street (CityZoomTarget) as a highlight in the city view. Off unless called (the City band stays the r43 pixels); the highlight node lives on this node, so it
-## exists only while the zoom rules are on, and it fades out over zr_hl_fade (focus ppb).
+## exists only while the zoom rules are on, and it fades out over zr_hl_fade (focus ppb). B-103: a target with layers (CityZoomTarget.for_layers) is also staged as one run
+## (CityZoomRun.build, once per target; zr_run_on) for the street cameras that stand on it.
 func set_target(t: CityZoomTarget) -> void:
 	if _hl == null:
 		_hl = CityZoomHighlight.new()
@@ -88,6 +96,29 @@ func set_target(t: CityZoomTarget) -> void:
 		_hl.setup(_view)
 		_children.append(_hl)
 	_hl.set_target(t)
+	var same := run != null and t != null and run.target == t
+	if not same:
+		run = CityZoomRun.build(_cfg, t, _view.model.prisms, func(l: Vector2) -> float: return _view.model.ground_at(l), _hosts) if (_cfg.zr_run_on and t != null and t.layers > 0 and _view.model != null) else null
+		_infill.set_run(run)
+		_last_key = ""
+
+
+## B-103: the staged run when camera `cam` stands on it (the staging active and CityZoomRun.covers its eye and look), else null.
+func run_for(cam: CityIsoCamera) -> CityZoomRun:
+	return CityZoomRun.on_cam(_cfg, run, cam)
+
+
+## The staged road for `cam`: the whole run's rows when it stands on the run, else the round-3 per-camera rows (CityZoomStage.for_cam).
+func stage_for(cam: CityIsoCamera) -> Dictionary:
+	var r := run_for(cam)
+	return r.cells if r != null else CityZoomStage.for_cam(_cfg, cam, true)
+
+
+## The staged road of `view`'s zoom node for `cam` (CityZoomStage.for_cam without a zoom node).
+static func stage_of(view: CityView3D, cam: CityIsoCamera) -> Dictionary:
+	if view != null and view.zoom_street != null:
+		return view.zoom_street.stage_for(cam)
+	return CityZoomStage.for_cam(view.cfg, cam, true) if view != null else {}
 
 
 ## Called by the view on every camera change.
@@ -147,6 +178,14 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
 	if amt <= 0.0:
 		_apply({}, 0.0)
+		return
+	# B-103: on the staged run the classes are the run's, fixed for the whole slide (no chunk rebuild from pose to pose)
+	var on_run := run_for(cam)
+	if on_run != null:
+		if _last_key != "run":
+			_last_key = "run"
+			classes = on_run.classes()
+		_apply(classes, amt)
 		return
 	var e := cam.eye()
 	var key := "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
