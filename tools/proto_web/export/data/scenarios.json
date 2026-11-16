@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2448,
+ "count": 2452,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -641,6 +641,237 @@
     "hq": 17,
     "kind": "city",
     "seed": 602
+   }
+  },
+  {
+   "id": "dock-25-1",
+   "name": "Dock at Heat 25: 1 defender",
+   "kind": "raid",
+   "group": "dock",
+   "desc": "DOCK (v40): a site raid on B2 where the operative is a beacon on the site and each weapon is docked on a street intersection near it (tap a weapon, then a pulsing socket). 1 defender. Reference SHRED crew at OK strength, Heat 25. Opens at the briefing; deploy, then dock.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 25,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 976,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "dock-50-2",
+   "name": "Dock at Heat 50: 1 defender + 1 supporter (from A2, on its north side)",
+   "kind": "raid",
+   "group": "dock",
+   "desc": "DOCK (v40): a site raid on B2 where the operative is a beacon on the site and each weapon is docked on a street intersection near it (tap a weapon, then a pulsing socket). 1 defender + 1 supporter (from A2, on its north side). Reference SHRED crew at OK strength, Heat 50. Opens at the briefing; deploy, then dock.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 2
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 2,
+      "talents": [
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 1002,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 1,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "dock-75-1",
+   "name": "Dock at Heat 75: 1 defender",
+   "kind": "raid",
+   "group": "dock",
+   "desc": "DOCK (v40): a site raid on B2 where the operative is a beacon on the site and each weapon is docked on a street intersection near it (tap a weapon, then a pulsing socket). 1 defender. Reference SHRED crew at OK strength, Heat 75. Opens at the briefing; deploy, then dock.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 3
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 75,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 1026,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "dock-purge-4",
+   "name": "Dock: the PURGE with 4 operatives",
+   "kind": "raid",
+   "group": "dock",
+   "desc": "DOCK (v40): the PURGE (Heat 100): the corp has found the safehouse and all four operatives are recalled as beacons at HQ; every weapon is docked on a street intersection within the PURGE radius. Reference SHRED crew at OK strength plus a fourth. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "mod": "SHRED",
+        "st": 3
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 3,
+      "talents": [
+       "SHOT",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "mod": "BELT",
+        "st": 2
+       }
+      ]
+     },
+     {
+      "cls": "SAPPER",
+      "lv": 3,
+      "talents": [
+       "DMG",
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "SMG",
+        "mod": "BELT",
+        "st": 2
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 3,
+      "talents": [
+       "SHOT",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "mod": "BELT",
+        "st": 2
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 100,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 990,
+    "site": {
+     "claimNeighbors": [],
+     "defender": 0,
+     "supporters": 0,
+     "target": "B2"
+    }
    }
   },
   {

@@ -51,7 +51,7 @@ func test_new_state_equals_the_page_raw_state() -> void:
 			bad.append("%s: %s" % [r["file"], why])
 	for b in bad:
 		gut.p("  " + b)
-	assert_eq(fix.size(), 35, "35 golden raids")
+	assert_eq(fix.size(), 34, "34 golden raids (v40 selection)")
 	assert_eq(bad.size(), 0, "newState equals the page for every golden raid (%d / %d)" % [fix.size() - bad.size(), fix.size()])
 
 
@@ -132,9 +132,9 @@ func _layout_diff(got: Dictionary, want: Dictionary) -> String:
 ## run. The port keeps the generator bit-exact and the validator's verdict the page's: the only rule a generated layout
 ## may break is that one ("" = fine, else the unexpected violation).
 const GEN_KNOWN_RULE := &"entry_on_other_path"
-## The page's verdicts (tools/proto_web/export probe, S6b): the golden raids and campaign rounds whose generated layout
+## The page's verdicts (tools/proto_web/export probe, S6b; re-probed at SY3 on the v40 selection and the re-recorded campaigns): the golden raids and campaign rounds whose generated layout
 ## the page's validator refuses, and the sweep count below.
-const GEN_REFUSED := ["16_raid50_w_bulwark.json", "31_raid50_fortress.json", "03_seed4_won.json move 2175", "03_seed4_won.json move 2177", "03_seed4_won.json move 2179", "03_seed4_won.json move 2181", "03_seed4_won.json move 2183", "03_seed4_won.json move 2185", "b_layout_sample_seed2_np3.tres"]
+const GEN_REFUSED := ["04_raid50_fortress.json", "17_raid50_w_bulwark.json", "31_dock_purge_4.json", "03_seed4_won.json move 2177", "03_seed4_won.json move 2179", "03_seed4_won.json move 2181", "03_seed4_won.json move 2183", "03_seed4_won.json move 2185", "03_seed4_won.json move 2187", "b_layout_sample_seed2_np3.tres"]
 const GEN_SWEEP_REFUSED: int = 40
 
 var refused: Array = []

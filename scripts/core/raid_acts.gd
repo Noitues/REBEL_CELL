@@ -164,11 +164,20 @@ func alone(o: Dictionary) -> bool:
 	return true
 
 
-## The page's nearX: a crossing or a chokepoint within 1 cell.
-func near_crossing(o: Dictionary) -> bool:
-	if o.get("spot") == null:
+## The cell an act leaves from: a docked weapon's socket (v40), else the operative's cell.
+func act_cell(o: Dictionary, w: Variant) -> Variant:
+	if RaidDock.on(s) and w != null and (w as Dictionary).get("sock") != null:
+		return int(w["sock"])
+	return o.get("spot")
+
+
+## The page's nearX(s, o, cell): a crossing or a chokepoint within 1 cell of `cell` (the act's cell; default: the
+## operative's).
+func near_crossing(o: Dictionary, cell: Variant = null) -> bool:
+	var sp: Variant = cell if cell != null else o.get("spot")
+	if sp == null:
 		return false
-	var c: int = int(o["spot"])
+	var c: int = int(sp)
 	for x in g.inter:
 		if g.cheb(x, c) <= 1:
 			return true
@@ -268,8 +277,8 @@ func op_calc(o: Dictionary, F: Array, T: Dictionary) -> Dictionary:
 	if bool(T["reach"]):
 		rb += 1
 		sup_rb += 1
-	if spot != null:
-		# reach auras of devices (BEACON, MAST): each kind once
+	if spot != null and not RaidDock.on(s):
+		# reach auras of devices (BEACON, MAST): each kind once (docked: per socket, below)
 		var kinds_done: Dictionary = {}
 		for dk in k.raid_rules().device_order:
 			for dv in s.d["dev"]:
@@ -303,6 +312,18 @@ func op_calc(o: Dictionary, F: Array, T: Dictionary) -> Dictionary:
 	var X: Dictionary = {"dug": dug, "LK": LK, "sup_role": sup_role, "sup_rb": sup_rb}
 	var ws: Array = in_hand(o)
 	var list: Array = []
+	if RaidDock.on(s):
+		# v40 dock: only docked weapons fire, each from its socket with the device reach near it; none = the sidearm
+		var dw: Array = ws.filter(func(x: Dictionary) -> bool: return x.get("sock") != null)
+		if dw.is_empty():
+			list.append(w_calc(o, null, rb, T, X, trait_ops, tal_ops))
+		for w in dw:
+			var dv: Dictionary = RaidDock.dev_bonus(s, k, w["sock"], self, o)
+			var X2: Dictionary = X.duplicate()
+			X2["sup_role"] = sup_role + int(dv["role"])
+			X2["sup_rb"] = sup_rb + int(dv["sup_rb"])
+			list.append(w_calc(o, w, rb + int(dv["rb"]), T, X2, trait_ops, tal_ops))
+		return {"rb": rb, "armor": armor, "dug": dug, "LK": LK, "list": list}
 	if ws.is_empty():
 		list.append(w_calc(o, null, rb, T, X, trait_ops, tal_ops))
 	else:
@@ -349,7 +370,8 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 	elif not tags.is_empty():
 		label += " (%s)" % " ".join(tags)
 	var r: Dictionary = {"k": w["k"] if w != null else null, "wid": w["id"] if w != null else null, "nm": nm, "tags": Array(tags),
-		"syn": syn_ids, "label": label, "opId": o["id"], "cs": o["cs"], "cell": o.get("spot"), "st": st}
+		"syn": syn_ids, "label": label, "opId": o["id"], "cs": o["cs"], "cell": act_cell(o, w), "st": st}
+	ctx["cell"] = r["cell"]
 	r["cool"] = _set_ops(trait_ops, "cool", o, ctx)
 	r["pointman"] = _sum_ops(trait_ops, "pointman", o, ctx)
 	r["near_dmg"] = _sum_ops(trait_ops, "near_dmg", o, ctx)
@@ -527,9 +549,9 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 	if d_jam > 0 and int(r.get("jam_dmg", 0)) > 0:
 		r["shredder"] = true
 	r["econ"] = rl.has(ROLE_ECON) or _crew_role(o, ROLE_ECON)
-	if d_shots > 0 and int(X["sup_rb"]) > 0 and o.get("spot") != null and (bool(r.get("snipe", false)) or bool(r.get("bombard", false))):
+	if d_shots > 0 and int(X["sup_rb"]) > 0 and r["cell"] != null and (bool(r.get("snipe", false)) or bool(r.get("bombard", false))):
 		var shape: String = String(r.get("shape", ""))
-		if _paths_covered(int(o["spot"]), int(r["rng"]), shape) >= 2 and _paths_covered(int(o["spot"]), maxi(0, int(r["rng"]) - int(X["sup_rb"])), shape) < 2:
+		if _paths_covered(int(r["cell"]), int(r["rng"]), shape) >= 2 and _paths_covered(int(r["cell"]), maxi(0, int(r["rng"]) - int(X["sup_rb"])), shape) < 2:
 			r["supChain"] = true
 	if d_shots > 0 and (bool(r.get("snipe", false)) or bool(r.get("bombard", false))):
 		var reach_tal: int = 1 if _sum_ops(tal_ops, "reach_bonus", o, ctx, true) > 0 else 0
@@ -642,7 +664,7 @@ func _ok(op: Dictionary, o: Dictionary, ctx: Variant, r: Variant = null) -> bool
 		"r_alone":
 			return alone(o)
 		"r_near_x":
-			return near_crossing(o)
+			return near_crossing(o, ctx["cell"] if ctx != null and (ctx as Dictionary).has("cell") else o.get("spot"))
 		"r_home":
 			return home(o)
 		"r_solo_weapon":

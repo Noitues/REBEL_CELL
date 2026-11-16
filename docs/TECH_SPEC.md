@@ -221,7 +221,16 @@ subscribe and animate events with Tweens. Views emit intent signals up
   library layout builds through it). `core/raid_site_builder.gd` = the raid side of a site raid from a plain campaign
   snapshot (target, route + layout, roster, levers, wave cut, unit health by Heat, auto-place, evacuated end, outcome
   facts, flat HQ damage). Campaign triggering and the aftermath stay S7's.
-- **Tests**: test_raid_layout_validator, test_raid_golden (fixtures by `tools/proto_web/export/raid_fixture.js`, read-only;
+- **Dock** (SY3, prototype v40, lever `dockRule`; 0 = v39 exactly): `core/raid_dock.gd` (RaidDock). In a site raid or
+  the PURGE (the campaign copies its dock levers onto the raid's own: BCampaignRaid.dock_lv) every operative is a fixed
+  beacon (`beacons`: its site cell, a supporter's cell on its side, HQ) and each weapon in hand is docked on a socket
+  (`w.sock`): the street intersections within dockRadius / dockRadiusHq of the beacon, filled to dockMin with the
+  nearest street cells, at most dockMax / dockMaxHq. RaidActs: only docked weapons fire, from their socket (reach,
+  the device reach auras, near-crossing conditions, the wall cell); the operative's own conditions stay on the beacon.
+  RaidRoundResolver: works reached from the beacon or any own socket (tinker, wall-hp / mend auras); ranged corp
+  units do not target a beacon unless `dockHit`; `dockOverrun` 1 moves weapons off ground the corp took instead of
+  relocating operatives. Moves `dock:W@CELL` / `undock:W` in RaidPlan with `why_dock` short codes and words.
+- **Tests**: test_raid_dock (SY3), test_raid_layout_validator, test_raid_golden (fixtures by `tools/proto_web/export/raid_fixture.js`, read-only;
   also replayed from the built setup), test_raid_ops, test_raid_setup, test_raid_site_builder, test_raid_crafted
   (`raid_crafted.js`).
 

@@ -37,6 +37,8 @@ const WHY_RELIC := "relic_refused"
 const WHY_TALENT := "talent_refused"
 const WHY_NOT_OVER := "raid_not_over"
 const WHY_UNDO := "nothing_to_undo"
+## Page dockLv: the campaign dock levers a docking raid copies onto its own levers (lever ids, not numbers).
+const DOCK_LEVERS: Array[String] = ["dockRadius", "dockRadiusHq", "dockPerSocket", "dockMin", "dockMax", "dockMaxHq", "dockGap", "dockOverrun", "dockHit"]
 ## Page rAct: the raid's undo stack keeps this many planning moves.
 const UNDO_MAX: int = 300
 
@@ -684,6 +686,26 @@ func raid_crew() -> Array:
 	return out
 
 
+## Page `dockActive(C)` (v40): this raid docks: stationing on, the campaign lever dockRule set, and the raid is a
+## site raid or the recalled PURGE.
+func dock_active() -> bool:
+	if not stn_active() or lv("dockRule") == 0:
+		return false
+	var rt: Variant = _c().rctx.get("route")
+	return rt is Dictionary and ((rt as Dictionary).get("sr") != null or bool((rt as Dictionary).get("recall", false)))
+
+
+## Page `dockLv(C)`: the campaign's dock levers onto the raid's own copy (dockHq 1 = the PURGE, the larger radius).
+func dock_lv() -> Dictionary:
+	if not dock_active():
+		return {}
+	var out: Dictionary = {"dockRule": 1}
+	for id in DOCK_LEVERS:
+		out[id] = lv(id)
+	out["dockHq"] = 1 if bool((_c().rctx["route"] as Dictionary).get("recall", false)) else 0
+	return out
+
+
 ## Page `raidCfg(C)`: the option record the raid is built from.
 func raid_cfg() -> Dictionary:
 	var C := _c()
@@ -698,6 +720,7 @@ func raid_cfg() -> Dictionary:
 	if C.rctx.get("sr") != null:
 		l.merge(RaidSiteBuilder.levers(g.cc, g.RK.cfg), true)
 	l.merge(ws_lv(), true)
+	l.merge(dock_lv(), true)
 	return {"fight": T["tier"], "doctrine": doctrine_of(String(T["tier"])), "why": T["why"], "assets": assets, "kit": C.kit.duplicate(true), "lv": l,
 		"roster": raid_crew(), "emptyRoster": stn_active(), "slots": slot_cfg(), "raidNo": C.rctx.get("raidNo", C.raids.size() + 1),
 		"lanes": C.rctx["lanes"], "turretSites": C.rctx.get("turretSites", []), "gspec": C.rctx["gspec"]}
@@ -936,6 +959,11 @@ func raid_move(a: String, b: String) -> Dictionary:
 	if a == "round":
 		if not can_start(s):
 			return g._no(WHY_ROUND, {"rule": "result" if s.d.get("result") != null else "pending"})
+		if RaidDock.on(s):
+			# page rRound: the raid record carries each round's sockets (C.rdocks; kept here in the raid's stats)
+			if not C.rstat.has("docks"):
+				C.rstat["docks"] = []
+			C.rstat["docks"].append(RaidDock.round_line(s, g.RK))
 		for y in live_syn(s):
 			C.rstat["syn"][y] = int(C.rstat["syn"].get(y, 0)) + 1
 		var ev: Variant = RaidRoundResolver.resolve(s, g.RK)
@@ -1145,7 +1173,7 @@ func aftermath() -> void:
 	var ops_line: Array = []
 	for o in s.d["ops"]:
 		ops_line.append("%s L%d" % [o["cs"], int(o["lv"])])
-	var rec: Dictionary = {"small": sr != null, "taken": taken_id if taken_id != null else retaken_id, "retaken": retaken_id, "keptWhy": kept_why,
+	var rec: Dictionary = {"docks": (C.rstat.get("docks", []) as Array).duplicate(), "small": sr != null, "taken": taken_id if taken_id != null else retaken_id, "retaken": retaken_id, "keptWhy": kept_why,
 		"retakeHeat": rl("retakeHeat") if retaken_id != null else 0, "contested": contested.duplicate(), "slotPicks": (C.rctx.get("slots", []) as Array).map(func(x: Dictionary) -> String: return "%s:%s" % [x["id"], x["kind"]]),
 		"sourceId": rt.get("sourceId"), "routeSites": route_sites, "lanes": C.rctx["lanes"], "st": C.rctx["st"], "thr": C.rctx["thr"], "purge": C.rctx["purge"],
 		"interlude": C.rctx["interlude"], "dist": C.rctx["name"], "tier": s.d["fight"], "doctrine": s.d["doctrine"], "heat": h0, "grade": grade,

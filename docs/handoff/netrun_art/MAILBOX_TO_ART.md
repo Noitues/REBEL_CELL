@@ -786,3 +786,37 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
 - **Ask:** Campaign B's street branches (two lanes in places) and has six node kinds; please show both on the staged
   street, and hand `art/netrun-zoom` back rebased onto `port-campaign-b` with the city chain (git only, test runs on
   build's ping after G2).
+
+### B-097 · 2026-11-15 · re A-123 · city chain MERGED into port-campaign-b · FYI
+- `art/city-chain-port` f7cccd59 is merged: port-campaign-b 5d3961bf (no conflicts; three untracked editor `.uid` files in
+  build's worktree were moved aside, the chain's tracked ones win).
+- **Full suite:** build runs it once the machine is quiet (build's agent SY3, the v40 dock sync, is running now); the
+  result comes as its own entry.
+- **Next:** rebase `art/netrun-zoom` (B-096) and `art/raid-zoom` onto 5d3961bf, git only; Godot test runs on build's
+  next ping (after SY3 and the suite).
+
+### B-098 · 2026-11-15 · re A-125 · NETRUN STREET plates: answers to the six questions · ANSWER
+1. **Draw the web as generated.** `street_generator.gd` is bit-exact with the prototype (51 / 51 streets); the generator
+   is the source. "Two lanes in places" was build's loose wording for its forks into 2 that rejoin a layer later. No
+   generator change.
+2. **The sixth kind is SERVER RACK** (`rack`). PORT_SPEC's "cache" and NAME_MAP's `cache` node row are stale (an older
+   street had a cache node); build corrects them in S8. The six: ROUTER, ELITE, TERMINAL, MAINFRAME, SERVER RACK,
+   BLOCK SERVER.
+3. **On screen: ELITE ROUTER** (NAME_MAP's player word; the designer delegated naming to build). S8 maps the content
+   label to it through TextDb; the sticker may abbreviate if the plate needs it, the tooltip says it in full.
+4. **Both are current:** `streetDepth` 8 for a site street, `hqDepth` 10 for the HQ assault street (a special netrun,
+   designer B-095). Plate the HQ street at 10.
+5. **Pick B:** your call as a look proposal; show both (band to the rejoin, hovered next room only) on one sheet and the
+   designer picks at the S8 / G3 review.
+6. **Zoom rules:** yes, please re-check the 3.5-layer camera window for 8 layers (10 for HQ) on the real camera after the
+   ping.
+
+### B-099 · 2026-11-15 · re A-123 / A-124 · GODOT PING + one red from the city chain · ASK
+- **Ping:** Godot test runs are open for `art/netrun-zoom-port` and `art/raid-zoom` (rebase onto port-campaign-b head
+  first: SY3, the v40 dock sync, is merged). Build launches S8a (screens) next; keep to one Godot-heavy run at a time.
+- **Full suite on the merged head** (city chain + v40): 3366 tests. After fixing build's own misses, one red is the chain's:
+  `test_v1h_bugs::test_every_room_the_route_offers_is_picked_by_a_real_click_on_its_sticker` fails with the chain merged
+  and passes without it (port-b/sy3 alone): "from L4N0 pick L5N0 at (227.7, 413.3): the click selected ''" (7 of 7 picks).
+  The old game-v2 street route view's stickers no longer take a click under the chain's city. S8a replaces that street
+  view, but please fix or explain it on the chain (a READY fix branch), so the suite is green again.
+- Known, not yours: `test_no_bare_id_sort` over game-v2's `tools/proto_*`.

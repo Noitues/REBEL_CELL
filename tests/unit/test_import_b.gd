@@ -40,8 +40,8 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	assert_eq(problems.size(), 0, "check_import finds no difference: %s" % "; ".join(problems))
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 525, "525 non-raid levers (v39: 15 site-raid levers + raidWaitStreet)")
-	assert_eq(int(summary["raid_config"]["count"]), 266, "266 raid levers (v38: stnSupSpread)")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 535, "535 non-raid levers (v40: 10 campaign dock levers)")
+	assert_eq(int(summary["raid_config"]["count"]), 277, "277 raid levers (v40: 11 dock levers incl. dockHq)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
 
@@ -93,8 +93,8 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("791 levers = 791 imported"), "all 791 levers are imported")
-	assert_eq(_lib.configs["raid"]["fields"].size(), 266, "266 raid levers in BRaidConfigData")
+	assert_true(report.contains("812 levers = 812 imported"), "all 812 levers are imported")
+	assert_eq(_lib.configs["raid"]["fields"].size(), 277, "277 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")
 	assert_eq(raid.akimbo_dmg, 1)
@@ -142,6 +142,21 @@ func test_the_stationed_cells_are_imported() -> void:
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(raid.stn_spread, 2, "a stationed operative fights within 2 cells of its site")
 	assert_eq(raid.stn_hq_spread, 3)
+
+
+func test_the_dock_levers_are_imported() -> void:
+	# SY3 (prototype v40, designer 2026-11-15: in the port scope): the campaign turns the dock on for site raids and the
+	# PURGE; the raid levers default to off (dockRule 0 = v39) and take the campaign's values when a raid docks
+	var camp: BCampaignConfigData = load("res://content/config/b_campaign_config.tres")
+	assert_eq(camp.dock_rule, 1, "v40 docks")
+	assert_eq(camp.dock_radius, 3)
+	assert_eq(camp.dock_radius_hq, 6)
+	assert_eq(camp.dock_min, 4)
+	assert_eq(camp.dock_max, 8)
+	assert_eq(camp.dock_per_socket, 1)
+	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
+	assert_eq(raid.dock_rule, 0, "a raid docks only when the campaign says so")
+	assert_eq(raid.dock_hq, 0, "set by the game for the PURGE")
 
 
 func test_the_site_raids_are_imported() -> void:

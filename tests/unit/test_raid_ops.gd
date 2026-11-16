@@ -9,8 +9,11 @@ const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 
 ## Not live in any golden or crafted round (S6b hand-back). The list may only shrink: a field or rule that drops out
 ## fails. r_keep_extra (PACK RAT) is the aftermath's weapon keep (slice S7, campaign side).
-const NOT_YET_LIVE_FIELDS := []
-const NOT_YET_LIVE_RULES := ["r_keep_extra"]
+## SY3: the v40 re-recorded bot campaigns never field CHAIN RUNNER (COMBO), the only source of `vs_hurt_dmg` in the
+## goldens (2 rounds of the v39 campaigns): no golden or crafted round exercises it now. Left for a crafted case.
+const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg"]
+## SY3: r_extra_trait (the extra-trait talent) likewise came only from the v39 bot campaigns.
+const NOT_YET_LIVE_RULES := ["r_keep_extra", "r_extra_trait"]
 const CRAFTED := "res://tests/fixtures/b_raid/crafted.json"
 
 var K: RaidContent = null

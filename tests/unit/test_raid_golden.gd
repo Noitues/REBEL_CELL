@@ -1,5 +1,5 @@
 extends GutTest
-## Slice S6 parity: every golden raid (tools/proto_web/export/data/golden/raids, 35 incl. 3 site raids) replays
+## Slice S6 parity: every golden raid (tools/proto_web/export/data/golden/raids, 34 incl. 3 site raids and the docked PURGE) replays
 ## exactly. The raid starts from the state the page had right after `deploy` (tests/fixtures/b_raid/raids.json,
 ## written by tools/proto_web/export/raid_fixture.js: the campaign side that builds it is slice S7), then the
 ## recorded moves run through the port (place / dplace / round), and the digest after every move must equal the
@@ -53,6 +53,10 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 			var id: int = int(parts[0])
 			var c: int = RaidLayout.cell_ref(parts[1], s.grid.w) if not parts[1].is_valid_int() else int(parts[1])
 			ok = RaidPlacement.place(s, K, id, c) if mv.begins_with("place:") else RaidPlacement.place_dev(s, K, id, c)
+		elif mv.begins_with("dock:") or mv.begins_with("undock:"):
+			# v40: a weapon docked on (or taken off) a socket of its operative's beacon
+			var dq: PackedStringArray = mv.split(":")
+			ok = bool(RaidPlan.move(s, K, dq[0], dq[1])["ok"])
 		else:
 			# continue / relic: the aftermath is the campaign's (slice S7); the raid's own facts are compared here
 			if String(dg.get("screen", "")) == "after" and s.d.get("result") != null:
@@ -88,7 +92,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 func test_fixtures_cover_every_golden_raid() -> void:
 	var files: Array = Array(DirAccess.get_files_at(GOLD)).filter(func(f: String) -> bool: return f.ends_with(".json"))
 	assert_eq(fix.size(), files.size(), "one fixture per golden raid")
-	assert_eq(files.size(), 35, "35 golden raids")
+	assert_eq(files.size(), 34, "34 golden raids (v40 selection)")
 
 
 func test_golden_raids_replay_exactly() -> void:
@@ -123,8 +127,14 @@ func test_golden_raids_replay_from_the_built_setup() -> void:
 		var raw: Dictionary = BRaidState.normalize((ns["raw"] as Dictionary).duplicate(true))
 		var st: Dictionary = BRaidState.normalize((r["start"] as Dictionary).duplicate(true))
 		var why: String = ""
+		if RaidDock.on(s):
+			# v40: makeRaid fixes the beacons and clears every socket (the port's own RaidDock.beacons, not copied)
+			RaidDock.beacons(s, K)
+			var wd: String = RaidDigest.first_diff(BRaidState.normalize((s.d["wpns"] as Array).duplicate(true)), st["wpns"], "wpns")
+			if wd != "":
+				why = "%s: the beacons' weapons differ: %s" % [r["file"], wd]
 		for key in st:
-			if key == "lv" or key == "gspec":
+			if key == "lv" or key == "gspec" or (key == "wpns" and RaidDock.on(s)):
 				continue
 			if RaidDigest.first_diff(raw.get(key), st[key], key) == "":
 				continue

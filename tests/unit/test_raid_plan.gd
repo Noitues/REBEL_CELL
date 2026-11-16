@@ -33,12 +33,19 @@ static func _split(m: String) -> Array:
 
 func test_fixture_covers_every_planning_move() -> void:
 	var kinds: Dictionary = {}
+	var refused: Dictionary = {}
 	for c in fix["cases"]:
 		var a: String = _split(String(c["move"]))[0]
 		if bool(c["ok"]):
 			kinds[a] = true
-	for a in ["buy", "reroll", "sell", "equip", "unequip", "merge", "place", "bench", "talent", "rare", "mbuy", "train", "fort", "dbuy", "dplace", "dpick", "clay", "mstrip"]:
+		else:
+			refused[a] = true
+	for a in ["buy", "reroll", "sell", "equip", "unequip", "merge", "talent", "rare", "mbuy", "train", "fort", "dbuy", "dplace", "dpick", "clay", "mstrip", "dock", "undock"]:
 		assert_true(kinds.has(a), "a legal %s case is probed" % a)
+	# v40 (SY3): every raid of the three campaigns docks (site raids and the PURGE), so an operative is a beacon there and
+	# place / bench are refused cases here; legal ones replay in test_raid_golden's road raids
+	for a in ["place", "bench"]:
+		assert_true(refused.has(a), "a refused %s case (a beacon) is probed" % a)
 
 
 func test_planning_moves_equal_the_page() -> void:

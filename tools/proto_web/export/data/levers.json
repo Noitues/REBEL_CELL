@@ -202,6 +202,86 @@
    "config": "campaign"
   },
   {
+   "id": "dockGap",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v40 dock (only with dockOverrun 1)",
+   "description": "v40 dock (only with dockOverrun 1): a socket must be more than this many cells past the front",
+   "config": "campaign"
+  },
+  {
+   "id": "dockHit",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v40 dock",
+   "description": "v40 dock: 0 = corp snipers, mortars and EMPs cannot hit a beacon (v39 suppressed the operative); 1 = they still suppress the beacon as in v39",
+   "config": "campaign"
+  },
+  {
+   "id": "dockMax",
+   "domain": "campaign",
+   "default": 8,
+   "group": "v40 dock",
+   "description": "v40 dock: most sockets one beacon offers (site raid; the nearest win)",
+   "config": "campaign"
+  },
+  {
+   "id": "dockMaxHq",
+   "domain": "campaign",
+   "default": 12,
+   "group": "v40 dock",
+   "description": "v40 dock: the same for the PURGE",
+   "config": "campaign"
+  },
+  {
+   "id": "dockMin",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v40 dock",
+   "description": "v40 dock: when a layout has fewer intersections than this near a beacon, the nearest street cells fill the sockets up to this many",
+   "config": "campaign"
+  },
+  {
+   "id": "dockOverrun",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v40 dock",
+   "description": "v40 dock: 0 = sockets stay open and weapons stay docked whatever the front does (the gear is bolted on); 1 = ground the corp holds closes its sockets: a weapon on it moves to the nearest free socket after the round, or is undocked",
+   "config": "campaign"
+  },
+  {
+   "id": "dockPerSocket",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v40 dock",
+   "description": "v40 dock: weapons one socket holds",
+   "config": "campaign"
+  },
+  {
+   "id": "dockRadius",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v40 dock",
+   "description": "v40 dock: cells from the beacon within which a weapon may dock (site raid)",
+   "config": "campaign"
+  },
+  {
+   "id": "dockRadiusHq",
+   "domain": "campaign",
+   "default": 6,
+   "group": "v40 dock",
+   "description": "v40 dock: the same for the PURGE at HQ",
+   "config": "campaign"
+  },
+  {
+   "id": "dockRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v40 dock (0/1)",
+   "description": "v40 dock (0/1): 1 = in a site raid or the PURGE the operative is a fixed beacon and each weapon it runs is docked on a socket (a street intersection) near it; 0 = v39 exactly (the operative stands on a cell and fires what it carries)",
+   "config": "campaign"
+  },
+  {
    "id": "doctrineFrom",
    "domain": "campaign",
    "default": "easy",
@@ -4743,6 +4823,94 @@
    "default": 1,
    "group": "TINKER",
    "description": "TINKER: extra TAR skipped moves",
+   "config": "raid"
+  },
+  {
+   "id": "dockGap",
+   "domain": "raid",
+   "default": 1,
+   "group": "v40 dock (only with dockOverrun 1)",
+   "description": "v40 dock (only with dockOverrun 1): a socket must be more than this many cells past the front",
+   "config": "raid"
+  },
+  {
+   "id": "dockHit",
+   "domain": "raid",
+   "default": 0,
+   "group": "v40 dock",
+   "description": "v40 dock: 0 = corp snipers, mortars and EMPs cannot hit a beacon (v39 suppressed the operative); 1 = they still suppress the beacon as in v39",
+   "config": "raid"
+  },
+  {
+   "id": "dockHq",
+   "domain": "raid",
+   "default": 0,
+   "group": "v40 dock",
+   "description": "v40 dock: set by the game: this raid is the PURGE (the larger radius)",
+   "config": "raid"
+  },
+  {
+   "id": "dockMax",
+   "domain": "raid",
+   "default": 8,
+   "group": "v40 dock",
+   "description": "v40 dock: most sockets one beacon offers (site raid; the nearest win)",
+   "config": "raid"
+  },
+  {
+   "id": "dockMaxHq",
+   "domain": "raid",
+   "default": 12,
+   "group": "v40 dock",
+   "description": "v40 dock: the same for the PURGE",
+   "config": "raid"
+  },
+  {
+   "id": "dockMin",
+   "domain": "raid",
+   "default": 4,
+   "group": "v40 dock",
+   "description": "v40 dock: when a layout has fewer intersections than this near a beacon, the nearest street cells fill the sockets up to this many",
+   "config": "raid"
+  },
+  {
+   "id": "dockOverrun",
+   "domain": "raid",
+   "default": 0,
+   "group": "v40 dock",
+   "description": "v40 dock: 0 = sockets stay open and weapons stay docked whatever the front does (the gear is bolted on); 1 = ground the corp holds closes its sockets: a weapon on it moves to the nearest free socket after the round, or is undocked",
+   "config": "raid"
+  },
+  {
+   "id": "dockPerSocket",
+   "domain": "raid",
+   "default": 1,
+   "group": "v40 dock",
+   "description": "v40 dock: weapons one socket holds",
+   "config": "raid"
+  },
+  {
+   "id": "dockRadius",
+   "domain": "raid",
+   "default": 3,
+   "group": "v40 dock",
+   "description": "v40 dock: cells from the beacon within which a weapon may dock (site raid)",
+   "config": "raid"
+  },
+  {
+   "id": "dockRadiusHq",
+   "domain": "raid",
+   "default": 6,
+   "group": "v40 dock",
+   "description": "v40 dock: the same for the PURGE at HQ",
+   "config": "raid"
+  },
+  {
+   "id": "dockRule",
+   "domain": "raid",
+   "default": 0,
+   "group": "v40 dock (0/1)",
+   "description": "v40 dock (0/1): 1 = in a site raid or the PURGE the operative is a fixed beacon and each weapon it runs is docked on a socket (a street intersection) near it; 0 = v39 exactly (the operative stands on a cell and fires what it carries)",
    "config": "raid"
   },
   {
