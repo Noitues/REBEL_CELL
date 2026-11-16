@@ -1,0 +1,156 @@
+class_name DefaceLook
+extends Resource
+## The Deface v3 look of the Takeover fight (TAKEOVER_PORT_SPEC, art-pass 2026-11-15; v3 plates): the colours,
+## sizes and view timings the fight view (b_fight_view.gd) draws its seams with. View-side only, like HeatGaugeLook:
+## read-only content at `content/config/deface_look.tres`; a view never writes it. Kit timings that already exist
+## (pencil write-on / wipe, sticker slap, temporary label) stay in `ui_motion.tres` and are read through Motion.
+
+const PATH := "res://content/config/deface_look.tres"
+
+@export_group("Wheel")
+## Your wedge is a vinyl sticker (pale face, halftone dots, white die-cut, ink keyline); the corp's is enamel.
+@export var vinyl_ours: Color = Color("#F7DDE6")
+@export var vinyl_dot: Color = Color("#E79BB8")
+@export var enamel_corp: Color = Color("#2E3640")
+@export var enamel_bevel: Color = Color("#47525E")
+@export var enamel_rim: Color = Color("#2FA39A")
+## The corp's seal: the enamel lid over a wedge (marked SEALED) and its wall: a steel bar on the boundary.
+@export var enamel_lid: Color = Color("#1B2027")
+@export var enamel_steel: Color = Color("#9AA6B2")
+@export var steel_px: float = 9.0
+## Halftone dots on your wedges: spacing and radius (px).
+@export var dot_step: float = 14.0
+@export var dot_px: float = 1.6
+## The die-cut white and the ink keyline of every sticker; the keyline's width (px).
+@export var die_cut: Color = Color("#FBF8F2")
+@export var keyline: Color = Color("#0B0B10")
+@export var keyline_px: float = 2.0
+## The engraved integrity on corp enamel and the ink integrity on your vinyl.
+@export var engraved: Color = Color("#C8D2DC")
+@export var ink_on_vinyl: Color = Color("#2A1A22")
+
+@export_group("Stickers")
+## Bible 2.9: the die-cut border is this share of the lettering size, at most `die_cut_max` px.
+@export var die_cut_share: float = 0.14
+@export var die_cut_max: float = 12.0
+## A status sticker's lettering (Anton px) and how far in from the rim it sits (px).
+@export var status_px: int = 14
+@export var status_inset: float = 20.0
+## Status stickers in their family's colour (status id -> colour); a status not listed takes the side's colour.
+@export var status_colors: Dictionary = {}
+@export var status_buff: Color = Color("#3D7BFF")
+@export var status_debuff: Color = Color("#FF3DA8")
+## How a status's pencil value is written, per duration rule ("stacks" = x2, "turns" = 1 turn, "none" = no pencil),
+## and per status id where the rule alone does not say (TRACED has no count).
+@export var value_modes: Dictionary = {}
+@export var value_mode_ids: Dictionary = {}
+## The pencil value sits this far beside its sticker (px, along the rim).
+@export var value_gap: float = 8.0
+## Your wall: a sticker plank on the boundary (length, thickness px).
+@export var plank_size: Vector2 = Vector2(64.0, 14.0)
+@export var plank_color: Color = Color("#FF3DA8")
+## The resting tilt range of the stickers on the glass (deg, ±).
+@export var tilt_max_deg: float = 8.0
+## Gloss band alpha and share of the face it covers.
+@export var gloss_alpha: float = 0.22
+@export var gloss_share: float = 0.38
+
+@export_group("Programs")
+## A program sticker's die-cut silhouette per card kind (burst, shield, bomb, wriggle, spin, tag) and its colour.
+@export var kind_shapes: Dictionary = {}
+@export var kind_colors: Dictionary = {}
+@export var kind_default: Color = Color("#B07CFF")
+## The type plate: teal for a program you aim at a segment, lilac for one you don't.
+@export var plate_aimed: Color = Color("#2FD3C4")
+@export var plate_free: Color = Color("#B9A2FF")
+## The yellow cost dot (RAM), grey when it cannot be paid; the dot's radius (px).
+@export var cost_dot: Color = Color("#FFE200")
+@export var cost_dot_off: Color = Color("#8A8F99")
+@export var cost_dot_px: float = 13.0
+## Lettering: the name (Anton px), the plate word, the key chip (mono px).
+@export var name_px: int = 22
+@export var plate_px: int = 12
+@export var key_px: int = 12
+## Can't use: greyscale vinyl at this alpha (bible DISABLED: 80 %).
+@export var disabled_alpha: float = 0.8
+## The held sticker's place (top right of the wheel, NOTES call 5), its lift (px) and peel curl (share of size).
+@export var held_at: Vector2 = Vector2(872, 92)
+@export var held_lift: float = 8.0
+@export var peel_curl: float = 0.22
+## Idle bob (px) and its period (s).
+@export var bob_px: float = 2.0
+@export var bob_period: float = 2.4
+## Slap squash (bible 3.18.5: 1.13 / 0.86).
+@export var slap_squash: Vector2 = Vector2(1.13, 0.86)
+
+@export_group("Pencil")
+## Pencil steps (UiTheme steps): marks on the wedges, numbers in circles, the big words (TAKEN, OURS NOW).
+@export var pencil_step: int = UiTheme.LABEL
+@export var pencil_num_step: int = UiTheme.CAPTION
+@export var pencil_big_step: int = UiTheme.HEADING
+## The forecast mark sits this far out from the wedge's middle (px), its arrow this long (px).
+@export var mark_radius: float = 0.0
+@export var mark_arrow_px: float = 18.0
+## Loops: a legal wedge, a WORM pick (1 = the picked target, heavier), the illegal circle-and-slash (radii px).
+@export var loop_radius: float = 30.0
+@export var pick_radius: float = 34.0
+@export var slash_radius: float = 34.0
+## Resolution numbers in a pencil circle (radius px) and the stagger between stacked circles (px).
+@export var step_circle_px: float = 16.0
+@export var step_stagger: float = 22.0
+## The win ring round the wheel (px out from the rim).
+@export var win_ring_pad: float = 26.0
+
+@export_group("Replay")
+## The COMMIT replay: seconds per played step; the corp-teal 0/1 bits round the rim (count, glyph px range, the
+## white-hot flash at decode).
+@export var replay_step_s: float = 0.7
+@export var bits_color: Color = Color("#2FD3C4")
+@export var bits_count: int = 14
+@export var bits_px: Vector2i = Vector2i(19, 25)
+@export var bits_hot_s: float = 0.08
+
+@export_group("Stamps")
+## The win stamp (yellow vinyl on the hub) and the loss stamp, Anton px.
+@export var stamp_px: int = 34
+@export var stamp_win: Color = Color("#FFE200")
+@export var stamp_loss: Color = Color("#FF1C2C")
+
+
+static var _shared: DefaceLook = null
+
+
+## The shipped look (loaded once; read-only).
+static func shared() -> DefaceLook:
+	if _shared == null:
+		_shared = load(PATH) as DefaceLook
+	return _shared
+
+
+## The sticker colour of status `id` on side `side` ("buff" / "debuff").
+func status_color(id: String, side: String) -> Color:
+	if status_colors.has(id):
+		return status_colors[id]
+	return status_debuff if side == "debuff" else status_buff
+
+
+## How status `id` with duration rule `rule` writes its value: "stacks", "turns" or "none".
+func value_mode(id: String, rule: String) -> String:
+	if value_mode_ids.has(id):
+		return String(value_mode_ids[id])
+	return String(value_modes.get(rule, "stacks"))
+
+
+## The silhouette of a program of card kind `kind`.
+func kind_shape(kind: String) -> String:
+	return String(kind_shapes.get(kind, "tag"))
+
+
+## The vinyl colour of a program of card kind `kind`.
+func kind_color(kind: String) -> Color:
+	return kind_colors.get(kind, kind_default)
+
+
+## The die-cut border (px) round lettering of `px`.
+func die_cut_for(px: float) -> float:
+	return minf(px * die_cut_share, die_cut_max)
