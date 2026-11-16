@@ -57,11 +57,22 @@ var inputs: Array = []
 var log: Array[Dictionary] = []
 ## The input count at the start of the current fight or raid (-1 = none): `restart` goes back there.
 var restart_at: int = -1
+## RC1 city mode: the campaign's street grid on its seeded city (raid layouts, netrun rooms), or null (golden mode).
+## Derived, never saved: `city_maker` (a Callable(BCampaignState) -> BCityMap, BCitySource.map_for outside the core)
+## builds it again on a load or a restart.
+var city: BCityMap = null
+var city_maker: Callable = Callable()
+## The city config (corp, cut mode).
+var city_cfg: BCityConfigData = null
 
 
 ## Page `newCampaign(seed)`: the streams, HQ integrity, credits, the city (genCity2) and the class candidates.
-static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null) -> BCampaignSession:
+## RC1: with a valid `p_city_maker` and `city_mode` on in the city config, the campaign is in city mode: its own city
+## seed, the config's corp (Solace; the pick draws no RNG, so no stream moves) and the city map built from the city.
+static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null, p_city_maker: Callable = Callable()) -> BCampaignSession:
 	var g := BCampaignSession.new()
+	g.city_cfg = load(BCityConfigData.CONFIG_PATH) as BCityConfigData
+	g.city_maker = p_city_maker
 	g.K = p_K if p_K != null else TakeoverContent.shared()
 	g.RK = p_RK if p_RK != null else RaidContent.shared()
 	g.cr = load(RULES_PATH) as BCampaignRulesData
@@ -78,8 +89,27 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	C.credits = g.K.lv("creditsStart")
 	C.screen = BCampaignState.SCREEN_OPS
 	g.gen_city()
+	if p_city_maker.is_valid() and g.city_cfg.city_mode:
+		C.city_mode = true
+		C.city_seed = CampaignRules.city_seed_for(C.seed)
+		C.corp = g.city_cfg.corp
+		g.city = p_city_maker.call(C) as BCityMap
 	C.cand = g.roll_set(g.cr.op_classes)
 	return g
+
+
+## RC1: the room of node `node` of the current netrun street on the city ({} in golden mode or off the street).
+func room_lot(node: int) -> Dictionary:
+	if city == null or c.street == null:
+		return {}
+	return city.room_lot(c.street.site_id, c.street, node)
+
+
+## RC1: the current netrun street's polyline (lot centers) for the street camera (empty in golden mode).
+func street_polyline() -> PackedVector2Array:
+	if city == null or c.street == null:
+		return PackedVector2Array()
+	return city.street_polyline(c.street.site_id, c.street.layers.size())
 
 
 func _ok() -> Dictionary:
@@ -301,7 +331,7 @@ func apply_input(inp: Variant) -> bool:
 func restart() -> Variant:
 	if restart_at < 0:
 		return _no("no_restart_point", {"screen": c.screen})
-	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK)
+	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker)
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)

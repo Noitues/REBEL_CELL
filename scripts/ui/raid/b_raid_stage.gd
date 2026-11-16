@@ -43,6 +43,11 @@ const LAND_SEARCH_LOTS: int = 60
 ## raid's route (the target site, or our HQ at the end of a road raid), moved to the nearest point whose whole grid
 ## stands on land inside the city (`on_land`). The view target when the route, our HQ or the corp is not on the plan.
 static func target_lot(cfg: CityConfig, plan: CityPlan, c: BCampaignState, g: RaidGrid) -> Vector2:
+	if g.city.has("origin"):
+		# RC1 city mode: the grid's center on the lots the rules cut it from (no projection, no land search)
+		var o: Array = g.city["origin"]
+		var cl: float = float(g.city["cell_lots"])
+		return Vector2(float(o[0]) + g.w * cl * 0.5, float(o[1]) + g.h * cl * 0.5)
 	var rt: Variant = c.rctx.get("route")
 	if plan == null or not rt is Dictionary or ((rt as Dictionary).get("path", []) as Array).is_empty():
 		return view_lot(cfg)
@@ -92,6 +97,8 @@ static func cell_lot(cfg: CityConfig, g: RaidGrid, x: float, y: float, origin: V
 ## Lots per cell side of grid `g`: CELL_LOTS, or more for a grid too small to fill the closest raid frame (the iso
 ## view shows a square grid's width + height along its diagonal).
 static func cell_lots(cfg: CityConfig, g: RaidGrid) -> float:
+	if g.city.has("cell_lots"):
+		return float(g.city["cell_lots"])  # RC1 city mode: the cut's own cells, on exactly its lots
 	return maxf(CELL_LOTS, cfg.raid_fit_min * FILL / (cfg.lot_bu * float(g.w + g.h) * sqrt(0.5)))
 
 

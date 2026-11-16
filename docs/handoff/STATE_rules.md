@@ -1,3 +1,71 @@
+# STATE — rules (Campaign B port, slice RC1: the real city, Solace only, a city per seed) — 2026-11-16
+
+| | |
+|---|---|
+| Session | RC1 fix-rules agent, Opus (previous: SY4b) |
+| Branch / commit | port-b/rc1 from port-campaign-b d44936b3 (sha in the RESULT; not pushed) |
+| Reason | HANDOFF at the context limit: port-b/sy4d merged, city mode wired in the rules and the raid view; street view rooms, map route line and the "pinned" text left (see Next) |
+
+## Goal
+Brief `D:/rc_tmp/port_b/briefs/RC1_real_city.md`: designer rulings 2026-11-16 ("Always solace."; "every city should be
+slightly different based on seed"; "Real city lots. Raid graph should be built from the real city lots between our HQ
+and corp HQ."; "No staged streets ... Nothing faked."). Rules stay bit-exact on the prototype's layouts (golden mode).
+
+## Done (RC1, part 1: no shared file touched)
+- Design note `docs/design/campaign_b/REAL_CITY.md`; DECISIONS 2026-11-16 "the real city, golden mode and city mode".
+- `scripts/data/b_city_config_data.gd` (BCityConfigData, new schema) + `content/config/b_city_config.tres`: city_mode,
+  corp "Solace", the territories, station / raid / room lot numbers. Schema check `_rc1_city_config`.
+- `scripts/core/b_city_map.gd` (BCityMap, pure on plain data): stations on real buildings, street walks, raid layouts
+  (`raid_layout(rt, lanes, w, h, rcfg)`), netrun streets and rooms (`netrun_street`, `street_polyline`, `rooms`,
+  `room_lot`). `scripts/city3d/b_city_source.gd` (BCitySource): the plain city of a seed from `CityA2Builder.lots_for`,
+  `map_for(c, city_seed, tiers)`.
+- `RaidCityCut.cut_lots` (successor of `cut`, which is unchanged): a cut on the street-lot graph.
+- Test `test_b_city_map` (fast): seeds 1-4, every road raid (each source x 1-3 lanes) and every site raid (1-2 lanes)
+  legal with every path cell on a real street; every room of an 8-layer site street and of the 10-layer HQ street its
+  own building; the last room is the site's building; pure and seeded. ~60 s (city builds).
+- Docs: TECH_SPEC 5.12, PORT_SPEC section 7 note, NAME_MAP "pinned".
+
+## Done (RC1, part 2: after merging port-campaign-b 7459cf30 = SY4d)
+- `BCampaignState.city_mode` / `city_seed`; `BCampaignSession.new_campaign(seed, K, RK, city_maker)`: with a valid
+  maker and `city_mode` on, Solace, `CampaignRules.city_seed_for(seed)`, `g.city` (BCityMap); `room_lot(node)`,
+  `street_polyline()`; restart keeps the maker. Golden mode (no maker) unchanged.
+- `BCampaignRaid.begin_raid`: with `g.city`, `gspec.layout` = the city cut and `gspec.city` = {origin, cell_lots}
+  (road and site raids). `RaidGrid.city` carries it (derived).
+- Designer (b) via the coordinator: `b_city_config.tres` `road_cut` = `last_stretch` (default: 2-lot cells, only the
+  last stretch before our HQ, lanes B / C enter at the board edge on a real street; `route_polyline(path)` gives the
+  whole route for the map's line) or `whole_route` (cells grow, 2-12 lots, median 7). Both legal on seeds 1-4.
+- Save format 4 (`city_mode`, `city_seed`); a city save loads only with a city maker (`BCitySource.maker()`).
+- Views: BGame / menu pass `BCitySource.maker()`; `CityPlan.b_campaign_seed` (set in BGame.refresh, cleared on exit) so
+  every view draws the campaign's own city; BRaidStage lays the board on `gspec.city` (cell_lots, target_lot).
+- Test `test_b_city_map` 8/8 (adds last_stretch / whole_route sweeps and `test_city_mode_campaign`: briefing layout,
+  save round trip, golden mode unchanged).
+
+## Next
+1. Street view (`b_street_view.gd` / `BStreetStage`): drop `picked_target` (the staged run, withdrawn); frame
+   `gs.street_polyline()` and put each room at `gs.room_lot(node).cell` (project the cell instead of
+   `BStreetStage.room_rect`'s segment slot). Map view: draw sites at `g.city.site_place(id)` and the raid's whole route
+   (`g.city.route_polyline(rctx.route.path)`) as a line (the map is a NeonCity backdrop with screen-space boxes today).
+2. Player text "post" -> "pinned": "ON POST", "the operative's post", "post them elsewhere" (assets/text/strings.csv +
+   the tr() sources; re-export with tools/export_text.gd).
+3. Flow tests that build BGame now run in city mode (a city build per new campaign); if one keyed on a generated layout,
+   point it at golden mode (`BCampaignSession.new_campaign(seed)`) or update it.
+4. ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/rc1/, cap 2400 s).
+
+
+## Re-export recipe (unchanged from SY4b)
+`node tools/proto_web/export/export_proto.js` (after a page change that moves the bot: `--record-campaigns 2,3,4`
+first), `hook_proof.js <plain page>`, `replay_golden.js`, then street_fixture, raid_fixture, raid_crafted,
+campaign_fixture, raid_plan_fixture, `tools/import_b/golden_fight_inputs.js`; then `import_b.gd`, `check_import.gd`, and
+re-probe GEN_REFUSED with `D:/rc_tmp/port_b/sy4b/genref.js`.
+
+## Open items carried
+- Designer: (a) answered (other corps' HQ districts stay, unreachable, no design work); (b) open with the designer, built as
+  the config value `road_cut` (default last_stretch, the coordinator's recommendation).
+- Prototype: `slotShare` has no description group (levers.json group null; imported under "(no group)").
+
+---
+
+# (SY4d, previous slice, kept for its API notes)
 # STATE — rules (Campaign B port, slice SY4d: integration + sync to prototype v44, armory and resupply) — 2026-11-16
 
 | | |

@@ -1,0 +1,77 @@
+class_name BCityConfigData
+extends Resource
+## Campaign B on the real city (slice RC1, designer rulings 2026-11-16, docs/design/campaign_b/REAL_CITY.md): the
+## numbers that lay the campaign's street grid, its raids and its netrun rooms on the seeded 3D city's lots and
+## streets (`BCityMap`). Port-only (not imported from the prototype). Read-only at runtime; the shipped values live in
+## `content/config/b_city_config.tres`. Lengths are city lots.
+
+const CONFIG_PATH := "res://content/config/b_city_config.tres"
+const CUT_LAST_STRETCH := &"last_stretch"
+const CUT_WHOLE_ROUTE := &"whole_route"
+
+@export_group("Mode and corporation")
+## City mode on: the game plays the city-built raid layouts and netrun rooms (false = the prototype's own layouts
+## everywhere, golden mode).
+@export var city_mode: bool = true
+## The corporation of every city-mode campaign ("Always solace."): a name of the campaign rules' `corps`.
+@export var corp: String = "Solace"
+## The corporation's territory id on the city plan (its HQ rect).
+@export var corp_territory: StringName = &"solace"
+## Our HQ's territory id on the city plan.
+@export var home_territory: StringName = &"rebel_cell"
+
+@export_group("Stations (the campaign street grid on the city)")
+## Lots between two avenues (campaign rows) across the HQ-to-HQ axis.
+@export var station_row_lots: float = 12.0
+## A station's building is looked for at most this far (Chebyshev lots) from its aim point.
+@export var station_search_lots: int = 24
+
+@export_group("Raids")
+## How a road raid is cut (the designer's open question, 2026-11-16): `last_stretch` (default): `raid_cell_lots_min`
+## cells, only the last stretch of the route before our HQ, the waves entering at the board edge on a real street, the
+## whole route drawn on the city map; `whole_route`: the window holds the whole route, cells grow to fit it.
+@export var road_cut: StringName = CUT_LAST_STRETCH
+## Lots per raid cell side (whole_route: at least; the cells grow until the window holds the whole route).
+@export var raid_cell_lots_min: int = 2
+## Lots per raid cell side of a site raid (a window round the site's own building).
+@export var site_raid_cell_lots: int = 2
+## Two lane entries at least this many cells apart (Chebyshev).
+@export var raid_entry_gap: int = 3
+## Coarser cells tried (one lot more each) when the validator refuses a cut, before lanes are dropped.
+@export var raid_cut_retries: int = 3
+
+@export_group("Netrun rooms")
+## Lots of street per netrun layer (A-127: one layer every 2 lots).
+@export var room_pitch_lots: float = 2.0
+## A room's building is looked for at most this far (Chebyshev lots) from its point on the street.
+@export var room_search_lots: int = 6
+## A room with no free building in that reach looks again at 2x, 3x, ... up to this many times the reach (a sparse
+## park block, the Solace lawn).
+@export var room_search_steps: int = 3
+
+
+## The shipped config.
+static func shipped() -> BCityConfigData:
+	return load(CONFIG_PATH) as BCityConfigData
+
+
+## Every rule this config breaks, in words (empty when sound).
+func validate() -> PackedStringArray:
+	var out := PackedStringArray()
+	if corp == "":
+		out.append("City config: corp is empty.")
+	if corp_territory == &"" or home_territory == &"" or corp_territory == home_territory:
+		out.append("City config: corp_territory and home_territory must be two different ids.")
+	if station_row_lots <= 0.0:
+		out.append("City config: station_row_lots must be above 0.")
+	if station_search_lots < 1 or room_search_lots < 1 or room_search_steps < 1:
+		out.append("City config: the search radii must be at least 1 lot.")
+	if road_cut != CUT_LAST_STRETCH and road_cut != CUT_WHOLE_ROUTE:
+		out.append("City config: road_cut must be last_stretch or whole_route.")
+	if raid_cell_lots_min < 1 or site_raid_cell_lots < 1:
+		out.append("City config: raid cells must be at least 1 lot.")
+	if raid_entry_gap < 1 or raid_cut_retries < 0:
+		out.append("City config: raid_entry_gap must be at least 1 and raid_cut_retries at least 0.")
+	if room_pitch_lots <= 0.0:
+		out.append("City config: room_pitch_lots must be above 0.")
+	return out

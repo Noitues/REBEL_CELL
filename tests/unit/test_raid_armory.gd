@@ -212,7 +212,7 @@ func test_raid_end_spares_go_to_the_defender_locker() -> void:
 func test_a_format_2_save_is_refused() -> void:
 	var w: Dictionary = BCampaignSave.why_not({"kind": BCampaignSave.KIND, "version": 2, "seed": 2, "inputs": []})
 	assert_eq(String(w.get("why", "")), BCampaignSave.WHY_OLD, "a v43 save (format 2) is refused with the reason")
-	assert_eq(BCampaignSave.VERSION, 3, "the v44 format")
+	assert_gte(BCampaignSave.VERSION, 3, "the v44 format (RC1 city mode: 4)")
 
 
 # ---------------------------------------------------------------- the page probes

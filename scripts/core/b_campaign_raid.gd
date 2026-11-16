@@ -117,6 +117,12 @@ func begin_raid(thr: int) -> void:
 	var gs: Dictionary = {"seed": raid_seed(), "np": rt["lanes"], "names": (rt["streets"] as Array).slice(0, int(rt["lanes"]))}
 	if bool(rt.get("small", false)):
 		gs["layout"] = rt["layout"]
+	if g.city != null:
+		# RC1 city mode: the layout is cut from the campaign's real city (road and site raids alike); the rules read it
+		# like any page-form layout. `city` = where the board lies on the city's lots (the view's).
+		var cut: Dictionary = g.city.raid_layout(rt, int(rt["lanes"]), g.RK.cfg.grid_w, g.RK.cfg.grid_h, g.RK.cfg)
+		gs["layout"] = cut["layout"]
+		gs["city"] = cut["city"]
 	var gsites: Array = []
 	for x in rt["sites"]:
 		gsites.append({"id": x["id"], "f": x["f"], "claimed": x["claimed"], "source": x["source"]})

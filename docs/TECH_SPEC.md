@@ -252,6 +252,20 @@ subscribe and animate events with Tweens. Views emit intent signals up
 - Parity: `test_campaign_golden` replays the 3 full-campaign goldens from move 0 to the end (432 checkpoints) and proves
   the port's state equals the page's before every bot injection (`tests/fixtures/b_campaign/campaign_raids.json`).
 
+### 5.12 City mode (Campaign B on the real city, slice RC1; design note `design/campaign_b/REAL_CITY.md`)
+- Two modes, one rule code. **Golden mode** (every parity test, golden, fixture, page bot): the prototype's corp pick
+  and raid layouts (`RaidLayoutGen`, the library). **City mode** (the game; `content/config/b_city_config.tres`,
+  `BCityConfigData`): the corp is Solace (`corp`), the city is the campaign's own seed (`CampaignRules.city_seed_for`),
+  raid layouts and netrun rooms come from that city. The rules read a city layout like any other page-form layout
+  (`gspec.layout`); given a layout and a web they are bit-exact with the prototype.
+- `core/b_city_map.gd` (BCityMap) is pure on plain city data: `city3d/b_city_source.gd` (BCitySource) reads the 3D city's
+  own lots (`CityA2Builder.lots_for`: street lots, building cells, HQ rects) so the rules core never loads city code. The
+  map lays the campaign stations on real buildings (our HQ = the `rebel_cell` HQ, the Corp HQ = the `solace` HQ, sites on
+  the nearest free building to their aim point), walks the real streets between them, cuts raid layouts
+  (`RaidCityCut.cut_lots`: cells linked only where a real street crosses, validator-checked, fallbacks still real city)
+  and puts every netrun room on its own real building along the site's real street (`room_lot`, `street_polyline`).
+  Derived data, never saved (the city seed is). Test: `test_b_city_map`.
+
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
 1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;

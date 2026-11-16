@@ -1,0 +1,574 @@
+class_name BCityMap
+extends RefCounted
+## Campaign B on the real city (slice RC1, designer rulings 2026-11-16; docs/design/campaign_b/REAL_CITY.md). Lays the
+## campaign's street grid (the rules' [col, row] stations: our HQ at col 0, the Solace HQ at col TIERS + 1, a site per
+## chain and tier, the border-road junctions at col 0) on the real lots and streets of the campaign's seeded city, and
+## derives from it, in city mode: the raid layouts (cut from the street lots between the route's stations and our HQ,
+## or round a site's own building), the netrun street of each site (the real street walk into its building) and one
+## real building per netrun room along that street. Derived data only: a pure function of the city (plain data from
+## `BCitySource`), the campaign's street grid and `BCityConfigData`; no RNG stream is read; never saved (the city seed
+## is, in the campaign state). The rules never read it except through the layout dictionary a raid is given.
+##
+## City input (plain): {"seed": int, "rect": Rect2i (lots), "street": PackedByteArray (1 = street lot, row order over
+## rect), "cells": Array of Rect2i (building cells, row order of their top-left lot), "hqs": {territory id (String):
+## Rect2i}}. Lots: +i east, +j south (CityPlan's lot grid).
+##
+## A place: {"key": col * 100 + row, "col", "row", "kind": "home" / "corp" / "site" / "junction", "id": site id
+## ("" for a junction), "lot": Vector2i (the building cell's top-left lot), "cell": Rect2i, "pos": Vector2 (its center,
+## lots), "door": Vector2i (the street lot in front of it, on the city's main street network), "bid": "i:j"}.
+
+const KIND_HOME := "home"
+const KIND_CORP := "corp"
+const KIND_SITE := "site"
+const KIND_JUNCTION := "junction"
+## Lot neighbors in increasing lot index order (N, W, E, S): ties break by lot.
+const NBRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]
+## Rows per netrun layer (StreetGenerator.ROWS): rows 0-1 stand on one side of the street, 2-3 on the other.
+const ROOM_ROWS := 4
+## No lot (lots can be negative: the city rect starts west and north of lot 0).
+const NO_LOT := Vector2i(1 << 30, 1 << 30)
+
+var cfg: BCityConfigData = null
+var city_seed: int = 0
+var rect: Rect2i = Rect2i()
+## 1 = a street lot on the main network (the largest connected street network; the rest is not walkable).
+var street: PackedByteArray = PackedByteArray()
+var cells: Array[Rect2i] = []
+var home_rect: Rect2i = Rect2i()
+var corp_rect: Rect2i = Rect2i()
+var n_ch: int = 0
+var our_row: int = 0
+var tiers: int = 0
+## key -> place.
+var places: Dictionary = {}
+## site id -> key.
+var site_keys: Dictionary = {}
+## Why a place could not be laid (empty when sound).
+var problems: PackedStringArray = PackedStringArray()
+
+var _cell_at: Dictionary = {}  # lot -> cell index
+var _taken: Dictionary = {}  # cell index -> place key (station buildings)
+var _walks: Dictionary = {}
+var _rooms: Dictionary = {}
+
+
+## The campaign street grid of `c` (BCampaignState): {"n_ch", "our_row", "tiers", "sites": [{id, col, row}]}.
+static func graph_of(c: BCampaignState, p_tiers: int) -> Dictionary:
+	var sites: Array = []
+	for s in c.sites:
+		sites.append({"id": String(s["id"]), "col": int(s["col"]), "row": int(s["row"])})
+	return {"n_ch": c.n_ch, "our_row": c.our_row, "tiers": p_tiers, "sites": sites}
+
+
+## The map of `city` (plain city data) for campaign street grid `graph` (graph_of).
+static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) -> BCityMap:
+	var m := BCityMap.new()
+	m.cfg = p_cfg
+	m.city_seed = int(city.get("seed", 0))
+	m.rect = city["rect"]
+	m.cells.assign(city.get("cells", []))
+	var hqs: Dictionary = city.get("hqs", {})
+	m.home_rect = hqs.get(String(p_cfg.home_territory), Rect2i())
+	m.corp_rect = hqs.get(String(p_cfg.corp_territory), Rect2i())
+	m.n_ch = int(graph["n_ch"])
+	m.our_row = int(graph["our_row"])
+	m.tiers = int(graph["tiers"])
+	m.street = _main_network(city["street"], m.rect)
+	for k in m.cells.size():
+		var r: Rect2i = m.cells[k]
+		for j in range(r.position.y, r.end.y):
+			for i in range(r.position.x, r.end.x):
+				m._cell_at[Vector2i(i, j)] = k
+	m._lay_stations(graph.get("sites", []))
+	return m
+
+
+# ---------------------------------------------------------------- stations
+
+## The place of station (col, row), or {} when the grid has none there.
+func place_at(col: int, row: int) -> Dictionary:
+	return places.get(col * 100 + row, {})
+
+
+## The place of campaign site `id` (the Corp HQ site is the Solace HQ), or {}.
+func site_place(id: String) -> Dictionary:
+	return places.get(site_keys.get(id, -1), {})
+
+
+func _lay_stations(sites: Array) -> void:
+	var home_c: Vector2 = Vector2(home_rect.position) + Vector2(home_rect.size) * 0.5
+	var corp_c: Vector2 = Vector2(corp_rect.position) + Vector2(corp_rect.size) * 0.5
+	if home_rect.size == Vector2i.ZERO or corp_rect.size == Vector2i.ZERO:
+		problems.append("the city has no %s or no %s HQ" % [cfg.home_territory, cfg.corp_territory])
+		return
+	_add_hq(KIND_HOME, 0, our_row, home_rect, corp_c)
+	var by_key: Dictionary = {}
+	for s in sites:
+		by_key[int(s["col"]) * 100 + int(s["row"])] = String(s["id"])
+	var keys: Array = by_key.keys()
+	IdSort.sort_ids(keys)
+	for k in keys:
+		var col: int = int(k) / 100
+		var row: int = int(k) % 100
+		if col == tiers + 1:
+			_add_hq(KIND_CORP, col, row, corp_rect, home_c)
+			site_keys[by_key[k]] = int(k)
+			places[int(k)]["id"] = by_key[k]
+			continue
+		var aim: Vector2 = _aim(home_c, corp_c, float(col), float(row))
+		var p: Dictionary = _building_near(aim, cfg.station_search_lots, {})
+		if p.is_empty():
+			problems.append("site %s: no building within %d lots of %s" % [by_key[k], cfg.station_search_lots, aim.floor()])
+			continue
+		p.merge({"key": int(k), "col": col, "row": row, "kind": KIND_SITE, "id": by_key[k]}, true)
+		places[int(k)] = p
+		site_keys[by_key[k]] = int(k)
+		_taken[int(p["cell_idx"])] = int(k)
+	for row in n_ch:
+		if row == our_row:
+			continue
+		var aim2: Vector2 = _aim(home_c, corp_c, 0.0, float(row))
+		var d: Vector2i = _street_near(aim2.floor(), cfg.station_search_lots * 2)
+		if not _is_street(d):
+			problems.append("junction row %d: no street within %d lots" % [row, cfg.station_search_lots * 2])
+			continue
+		places[row] = {"key": row, "col": 0, "row": row, "kind": KIND_JUNCTION, "id": "", "lot": d, "cell": Rect2i(d, Vector2i.ONE),
+			"pos": Vector2(d) + Vector2(0.5, 0.5), "door": d, "bid": "%d:%d" % [d.x, d.y], "cell_idx": -1}
+
+
+## The aim point of station (col, row): on the line from our HQ (col 0, row our_row) to the corp HQ (col tiers + 1, the
+## middle row), avenues `station_row_lots` apart across it (BRaidStage.station_lot's form).
+func _aim(home: Vector2, corp: Vector2, col: float, row: float) -> Vector2:
+	var f: float = col / float(maxi(1, tiers + 1))
+	var ax: Vector2 = corp - home
+	var across: Vector2 = ax.orthogonal().normalized() if ax.length() > 0.0 else Vector2.DOWN
+	var mid: float = lerpf(float(our_row), float(n_ch / 2), f)
+	return home.lerp(corp, f) + across * (row - mid) * cfg.station_row_lots
+
+
+func _add_hq(kind: String, col: int, row: int, r: Rect2i, toward: Vector2) -> void:
+	var d: Vector2i = _door_of(r, toward, cfg.station_search_lots)
+	if not _is_street(d):
+		problems.append("%s HQ: no street round its lots" % kind)
+	places[col * 100 + row] = {"key": col * 100 + row, "col": col, "row": row, "kind": kind, "id": "", "lot": r.position, "cell": r,
+		"pos": Vector2(r.position) + Vector2(r.size) * 0.5, "door": d, "bid": "%d:%d" % [r.position.x, r.position.y], "cell_idx": -1}
+
+
+## The nearest free building cell to `aim` (cell centers by squared distance, ties by top-left lot j then i) whose door
+## is on the main network and which keeps off both HQs; `skip` = cell indices not to take. {} when none in `reach`.
+func _building_near(aim: Vector2, reach: int, skip: Dictionary) -> Dictionary:
+	var a: Vector2i = Vector2i(aim.floor())
+	var seen: Dictionary = {}
+	var best: Dictionary = {}
+	var best_s: float = INF
+	for j in range(a.y - reach, a.y + reach + 1):
+		for i in range(a.x - reach, a.x + reach + 1):
+			var k: int = int(_cell_at.get(Vector2i(i, j), -1))
+			if k < 0 or seen.has(k) or _taken.has(k) or skip.has(k):
+				continue
+			seen[k] = true
+			var r: Rect2i = cells[k]
+			if r.grow(1).intersects(home_rect) or r.grow(1).intersects(corp_rect):
+				continue
+			var c: Vector2 = Vector2(r.position) + Vector2(r.size) * 0.5
+			var s: float = c.distance_squared_to(aim)
+			var d: Vector2i = _door_of(r, c, 1)
+			if not _is_street(d):
+				continue
+			if s < best_s or (s == best_s and (r.position.y < (best["lot"] as Vector2i).y or (r.position.y == (best["lot"] as Vector2i).y and r.position.x < (best["lot"] as Vector2i).x))):
+				best_s = s
+				best = {"lot": r.position, "cell": r, "pos": c, "door": d, "bid": "%d:%d" % [r.position.x, r.position.y], "cell_idx": k}
+	return best
+
+
+## The street lot of the main network on the rings round `r` (out to `reach` lots) nearest `toward`, ties by lot (j,
+## then i); NO_LOT when none.
+func _door_of(r: Rect2i, toward: Vector2, reach: int) -> Vector2i:
+	for g in range(1, reach + 1):
+		var gr: Rect2i = r.grow(g)
+		var best := NO_LOT
+		var best_s: float = INF
+		for j in range(gr.position.y, gr.end.y):
+			for i in range(gr.position.x, gr.end.x):
+				if j != gr.position.y and j != gr.end.y - 1 and i != gr.position.x and i != gr.end.x - 1:
+					continue
+				var l := Vector2i(i, j)
+				if not _is_street(l):
+					continue
+				var s: float = (Vector2(l) + Vector2(0.5, 0.5)).distance_squared_to(toward)
+				if s < best_s:
+					best_s = s
+					best = l
+		if _is_street(best):
+			return best
+	return NO_LOT
+
+
+## The main-network street lot nearest `at` (rings outward, row order inside a ring); NO_LOT when none in `reach`.
+func _street_near(at: Vector2, reach: int) -> Vector2i:
+	var a := Vector2i(at)
+	for g in reach + 1:
+		for j in range(a.y - g, a.y + g + 1):
+			for i in range(a.x - g, a.x + g + 1):
+				if maxi(absi(i - a.x), absi(j - a.y)) != g:
+					continue
+				if _is_street(Vector2i(i, j)):
+					return Vector2i(i, j)
+	return NO_LOT
+
+
+func _is_street(l: Vector2i) -> bool:
+	if not rect.has_point(l):
+		return false
+	return street[(l.y - rect.position.y) * rect.size.x + (l.x - rect.position.x)] == 1
+
+
+## `kind` reduced to its largest 4-connected street network (ties: the one holding the lowest lot index).
+static func _main_network(kind: PackedByteArray, r: Rect2i) -> PackedByteArray:
+	var n: int = r.size.x * r.size.y
+	var label := PackedInt32Array()
+	label.resize(n)
+	label.fill(-1)
+	var best: int = -1
+	var best_n: int = 0
+	var lab: int = 0
+	for k in n:
+		if kind[k] != 1 or label[k] >= 0:
+			continue
+		var cnt: int = 0
+		var queue: Array[int] = [k]
+		label[k] = lab
+		var head: int = 0
+		while head < queue.size():
+			var c: int = queue[head]
+			head += 1
+			cnt += 1
+			var x: int = c % r.size.x
+			var y: int = c / r.size.x
+			for d in NBRS:
+				var nx: int = x + d.x
+				var ny: int = y + d.y
+				if nx < 0 or ny < 0 or nx >= r.size.x or ny >= r.size.y:
+					continue
+				var q: int = ny * r.size.x + nx
+				if kind[q] == 1 and label[q] < 0:
+					label[q] = lab
+					queue.append(q)
+		if cnt > best_n:
+			best_n = cnt
+			best = lab
+		lab += 1
+	var out := PackedByteArray()
+	out.resize(n)
+	for k in n:
+		out[k] = 1 if label[k] == best and best >= 0 else 0
+	return out
+
+
+# ---------------------------------------------------------------- walks
+
+## The real street walk (lots, door to door) from station key `a` to station key `b` (shortest by street steps;
+## lowest-index neighbor first on ties); [] when either has no place.
+func walk(a: int, b: int) -> Array[Vector2i]:
+	var key: String = "%d>%d" % [a, b]
+	if _walks.has(key):
+		return _walks[key]
+	var out: Array[Vector2i] = []
+	if not places.has(a) or not places.has(b):
+		return out
+	var from: Vector2i = places[a]["door"]
+	var to: Vector2i = places[b]["door"]
+	out = _lot_walk(from, to)
+	_walks[key] = out
+	return out
+
+
+## The route's real street walk: the walks between its stations ([[col, row], ...], first to last) joined.
+func route_walk(path: Array) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for i in range(1, path.size()):
+		var seg: Array[Vector2i] = walk(int(path[i - 1][0]) * 100 + int(path[i - 1][1]), int(path[i][0]) * 100 + int(path[i][1]))
+		for k in seg.size():
+			if k == 0 and not out.is_empty():
+				continue
+			out.append(seg[k])
+	return out
+
+
+func _lot_walk(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if not _is_street(from) or not _is_street(to):
+		return out
+	var dist: Dictionary = {to: 0}
+	var queue: Array[Vector2i] = [to]
+	var head: int = 0
+	while head < queue.size() and not dist.has(from):
+		var c: Vector2i = queue[head]
+		head += 1
+		for d in NBRS:
+			var nb: Vector2i = c + d
+			if _is_street(nb) and not dist.has(nb):
+				dist[nb] = int(dist[c]) + 1
+				queue.append(nb)
+	if not dist.has(from):
+		return out
+	var at: Vector2i = from
+	out.append(at)
+	while at != to:
+		for d in NBRS:
+			var nb: Vector2i = at + d
+			if dist.has(nb) and int(dist[nb]) == int(dist[at]) - 1:
+				at = nb
+				break
+		out.append(at)
+	return out
+
+
+# ---------------------------------------------------------------- raids
+
+## The city-mode layout of raid route `rt` (BCampaignRaid.route_for / site_route: `path` of stations, `small`, `sites`
+## with their route `idx`) with `lanes` paths on a `w` x `h` grid; `rcfg` = the raid levers (the validator's). A road raid
+## cuts the window holding the route's real walk (cells grow from `raid_cell_lots_min` until it fits) with path A through
+## the route's stations; a site raid cuts the window of `site_raid_cell_lots` round the target's building. Refused cuts
+## are retried coarser (`raid_cut_retries` lots more), then with fewer lanes, then as a plain farthest-entry cut; the
+## result is always real city. Returns {"layout": page form, "city": {"origin": [i, j], "cell_lots": int}, "errors":
+## the validator's refusals of the returned layout ([] = legal), "tries": [reason per refused try]}.
+func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigData) -> Dictionary:
+	var path: Array = rt.get("path", [])
+	var small: bool = bool(rt.get("small", false))
+	var stops: Array = []
+	for p in path:
+		var pl: Dictionary = place_at(int(p[0]), int(p[1]))
+		stops.append(pl["door"] if not pl.is_empty() else NO_LOT)
+	var target: Dictionary = place_at(int(path[-1][0]), int(path[-1][1])) if not path.is_empty() else {}
+	var hq_lot: Vector2i = target["door"] if not target.is_empty() else NO_LOT
+	var lots: Array[Vector2i] = []
+	if not small:
+		lots = route_walk(path)
+	if lots.is_empty():
+		lots.append(hq_lot)
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := Vector2i(-(1 << 30), -(1 << 30))
+	for l in lots:
+		lo = Vector2i(mini(lo.x, l.x), mini(lo.y, l.y))
+		hi = Vector2i(maxi(hi.x, l.x), maxi(hi.y, l.y))
+	var span: Vector2i = hi - lo + Vector2i.ONE
+	var stretch: bool = not small and cfg.road_cut == BCityConfigData.CUT_LAST_STRETCH
+	var cl0: int = cfg.site_raid_cell_lots if small else (cfg.raid_cell_lots_min if stretch else maxi(cfg.raid_cell_lots_min,
+		maxi(ceili(float(span.x) / float(maxi(1, w - 1))), ceili(float(span.y) / float(maxi(1, h - 1))))))
+	var mid: Vector2i = (lo + hi + Vector2i.ONE) / 2
+	var tries: Array = []
+	var plan: Array = []  # [cell lots, lanes, stops?, back (last stretch: lots walked back from the HQ to the window's middle)]
+	if stretch:
+		var back0: int = (w * cl0) / 2
+		for k in cfg.raid_cut_retries + 1:
+			plan.append([cl0, lanes, true, back0 + k * cl0])
+	else:
+		for k in cfg.raid_cut_retries + 1:
+			plan.append([cl0 + k, lanes, true, 0])
+	for n in range(lanes - 1, 0, -1):
+		plan.append([cl0, n, true, (w * cl0) / 2])
+	plan.append([cl0, 1, false, (w * cl0) / 2])
+	var last: Dictionary = {}
+	for t in plan:
+		var cl: int = int(t[0])
+		var cut_stops: Array = [] if small else stops
+		if stretch:
+			mid = _stretch_mid(lots, hq_lot, int(t[3]), cl, w, h)
+		var origin := Vector2i(mid.x - (w * cl) / 2, mid.y - (h * cl) / 2)
+		if stretch:
+			cut_stops = _stretch_stops(lots, origin, cl, w, h)
+		var lay: Dictionary = RaidCityCut.cut_lots(street, rect, origin, cl, w, h, hq_lot, cut_stops if bool(t[2]) else [], int(t[1]), cfg.raid_entry_gap,
+			"city_%d_%s" % [city_seed, "_".join(PackedStringArray(path.map(func(p: Array) -> String: return "%d.%d" % [int(p[0]), int(p[1])])))], stretch or small)
+		var stop_cells: Array = []
+		for s in stops:
+			stop_cells.append(RaidCityCut._lot_cell(s as Vector2i, origin, cl, w, h))
+		lay.erase("stop_cells")
+		if not small:
+			lay["sites"] = _site_cells(rt, lay, stop_cells)
+		var errs: Array[Dictionary] = RaidLayoutValidator.errors(lay, rcfg)
+		last = {"layout": lay, "city": {"origin": [origin.x, origin.y], "cell_lots": cl}, "errors": errs, "tries": tries, "stop_cells": stop_cells}
+		if errs.is_empty():
+			return last
+		tries.append("%d lots x %d lanes%s: %s" % [cl, int(t[1]), "" if bool(t[2]) else " (no stops)", ", ".join(PackedStringArray(RaidLayoutValidator.rule_ids(errs)))])
+	return last
+
+
+## The fixed road cells of the route's sites on cut `lay` (RaidGrid.build takes them over the `f` places): each route site
+## on the cell of its station where that cell is on path A and is neither the HQ nor an entry, distinct; [] (the `f`
+## places) when any site has no such cell.
+## The whole route's real street walk as a polyline (lot centers, source first), for the city map's route line.
+func route_polyline(path: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for l in route_walk(path):
+		out.append(Vector2(l) + Vector2(0.5, 0.5))
+	return out
+
+
+## Last stretch: the window's middle lot, `back` lots walked back from the HQ along the route walk `lots`, kept so the
+## HQ stands at least one cell inside the `w` x `h` window of `cl`-lot cells.
+func _stretch_mid(lots: Array[Vector2i], hq: Vector2i, back: int, cl: int, w: int, h: int) -> Vector2i:
+	var m: Vector2i = lots[maxi(0, lots.size() - 1 - back)]
+	var hw: int = (w * cl) / 2
+	var hh: int = (h * cl) / 2
+	return Vector2i(clampi(m.x, hq.x - hw + cl + 1, hq.x + hw - cl), clampi(m.y, hq.y - hh + cl + 1, hq.y + hh - cl))
+
+
+## Last stretch: the route walk's lots from where it last enters the window (on the board edge) to the HQ: path A follows
+## the real route there; the whole walk when it never leaves the window.
+func _stretch_stops(lots: Array[Vector2i], origin: Vector2i, cl: int, w: int, h: int) -> Array:
+	var from: int = 0
+	for i in lots.size():
+		if RaidCityCut._lot_cell(lots[i], origin, cl, w, h) < 0:
+			from = i + 1
+	var out: Array = []
+	for i in range(from, lots.size()):
+		out.append(lots[i])
+	return out
+
+
+func _site_cells(rt: Dictionary, lay: Dictionary, stop_cells: Array) -> Array:
+	var ps: Array = lay["paths"]
+	if ps.is_empty():
+		return []
+	var w: int = int(lay["W"])
+	var a: Dictionary = {}
+	for c in (ps[0] as Dictionary)["cells"]:
+		a[int(c[1]) * w + int(c[0])] = true
+	var bad: Dictionary = {int(lay["hq"][1]) * w + int(lay["hq"][0]): true}
+	for p in ps:
+		var e: Array = (p as Dictionary)["cells"][0]
+		bad[int(e[1]) * w + int(e[0])] = true
+	var out: Array = []
+	for s in rt.get("sites", []):
+		var i: int = int((s as Dictionary).get("idx", -1))
+		if i < 0 or i >= stop_cells.size():
+			return []
+		var c: int = int(stop_cells[i])
+		if c < 0 or not a.has(c) or bad.has(c):
+			return []
+		bad[c] = true
+		out.append([c % w, c / w])
+	return out
+
+
+# ---------------------------------------------------------------- netrun streets and rooms
+
+## The netrun street of site `id` for a street of `layers` layers: the real street walk (lots) into the site's building
+## from the station before it on its avenue (col - 1, the junction / our HQ at col 0), walked further back along the
+## avenue while it is shorter than `layers` x `room_pitch_lots` + 1 lots, then cut to that length (ending at the site's
+## door). The Solace HQ's street comes in from the last tier's middle station. [] when the site has no place.
+func netrun_street(id: String, layers: int) -> Array[Vector2i]:
+	var key: int = int(site_keys.get(id, -1))
+	var out: Array[Vector2i] = []
+	if key < 0:
+		return out
+	var need: int = ceili(float(layers) * cfg.room_pitch_lots) + 1
+	var row: int = key % 100
+	var chain: Array[int] = [key]  # the site, then the stations back along its avenue to our HQ
+	for col in range(key / 100 - 1, 0, -1):
+		if places.has(col * 100 + row):
+			chain.append(col * 100 + row)
+	if row != our_row and places.has(row):
+		chain.append(row)  # the junction of its avenue on the border road
+	chain.append(our_row)  # our HQ (col 0)
+	for i in range(1, chain.size()):
+		if out.size() >= need:
+			break
+		var seg: Array[Vector2i] = walk(chain[i], chain[i - 1]).duplicate()  # the walk is cached: never append to it
+		if seg.is_empty():
+			break
+		for k in range(1, out.size()):
+			seg.append(out[k])
+		out = seg
+	if out.size() > need:
+		out = out.slice(out.size() - need)
+	return out
+
+
+## The netrun street's polyline for the camera (lot centers, first layer first).
+func street_polyline(id: String, layers: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for l in netrun_street(id, layers):
+		out.append(Vector2(l) + Vector2(0.5, 0.5))
+	return out
+
+
+## The room of node `node` of `s` (a StreetState of site `id`): {"lot": Vector2i (its building cell's top-left lot),
+## "cell": Rect2i, "pos": Vector2 (center, lots), "street": Vector2i (the street lot of the netrun street in front),
+## "along": int (that lot's index on the street), "bid": "i:j", "building": bool (false: no building in reach, the street
+## lot itself)}; {} when the node or the site is unknown.
+func room_lot(id: String, s: StreetState, node: int) -> Dictionary:
+	return rooms(id, s).get(node, {})
+
+
+## Every room of street `s` of site `id` (node id -> room_lot's record). Layer l (1-based) of D stands at
+## (l - 0.5) / D along the netrun street; rows 0-1 on its left, 2-3 on its right (facing the site), odd rows a lot
+## further on; each room takes the nearest free building on its side within `room_search_lots` (centers by squared
+## distance, ties by top-left lot). The last layer's first node is the site's own building. No building is shared.
+func rooms(id: String, s: StreetState) -> Dictionary:
+	var ck: String = "%s/%d/%d/%d" % [id, s.seed, s.st, s.layers.size()]
+	if _rooms.has(ck):
+		return _rooms[ck]
+	var out: Dictionary = {}
+	var D: int = s.layers.size()
+	var st: Array[Vector2i] = netrun_street(id, D)
+	var own: Dictionary = site_place(id)
+	if st.is_empty() or D == 0:
+		return out
+	var used: Dictionary = {}
+	for layer_i in D:
+		var a: int = clampi(roundi((float(layer_i) + 0.5) / float(D) * float(st.size() - 1)), 0, st.size() - 1)
+		var nodes: Array = s.layers[layer_i]
+		for n in nodes:
+			var nd: StreetNodeState = n
+			if layer_i == D - 1 and nd == nodes[0] and not own.is_empty() and own["kind"] == KIND_SITE:
+				out[nd.id] = {"lot": own["lot"], "cell": own["cell"], "pos": own["pos"], "street": st[-1], "along": st.size() - 1, "bid": own["bid"], "building": true}
+				used[int(own["cell_idx"])] = true
+				continue
+			var ai: int = clampi(a + (nd.row % 2), 0, st.size() - 1)
+			var here: Vector2i = st[ai]
+			var dir: Vector2i = st[mini(ai + 1, st.size() - 1)] - st[maxi(ai - 1, 0)]
+			var left := Vector2(dir.y, -dir.x).normalized() if dir != Vector2i.ZERO else Vector2.UP
+			var side: float = -1.0 if nd.row < ROOM_ROWS / 2 else 1.0
+			var aim: Vector2 = Vector2(here) + Vector2(0.5, 0.5) - left * side * 1.5
+			var rec: Dictionary = {}
+			for step in range(1, cfg.room_search_steps + 1):
+				rec = _room_building(aim, Vector2(here) + Vector2(0.5, 0.5), -left * side, used, cfg.room_search_lots * step)
+				if not rec.is_empty():
+					break
+			if rec.is_empty():
+				rec = {"lot": here, "cell": Rect2i(here, Vector2i.ONE), "pos": Vector2(here) + Vector2(0.5, 0.5), "bid": "%d:%d" % [here.x, here.y], "building": false}
+			else:
+				used[int(rec["cell_idx"])] = true
+				rec.erase("cell_idx")
+				rec["building"] = true
+			rec["street"] = here
+			rec["along"] = ai
+			out[nd.id] = rec
+	_rooms[ck] = out
+	return out
+
+
+## The nearest free building to `aim` on the side `side_dir` of street point `at` (falls back to either side), not a
+## station's building and not in `used`.
+func _room_building(aim: Vector2, at: Vector2, side_dir: Vector2, used: Dictionary, reach: int) -> Dictionary:
+	var a: Vector2i = Vector2i(aim.floor())
+	var best: Dictionary = {}
+	var best_s: float = INF
+	var seen: Dictionary = {}
+	for j in range(a.y - reach, a.y + reach + 1):
+		for i in range(a.x - reach, a.x + reach + 1):
+			var k: int = int(_cell_at.get(Vector2i(i, j), -1))
+			if k < 0 or seen.has(k) or used.has(k) or _taken.has(k):
+				continue
+			seen[k] = true
+			var r: Rect2i = cells[k]
+			var c: Vector2 = Vector2(r.position) + Vector2(r.size) * 0.5
+			var s: float = c.distance_squared_to(aim)
+			if (c - at).dot(side_dir) < 0.0:
+				s += float(reach * reach * 4)  # the wrong side of the street only when this side has none
+			if s < best_s or (s == best_s and (r.position.y < (best["lot"] as Vector2i).y or (r.position.y == (best["lot"] as Vector2i).y and r.position.x < (best["lot"] as Vector2i).x))):
+				best_s = s
+				best = {"lot": r.position, "cell": r, "pos": c, "bid": "%d:%d" % [r.position.x, r.position.y], "cell_idx": k}
+	return best

@@ -71,6 +71,7 @@ func build_grid(content: RaidContent) -> void:
 	else:
 		layout = RaidLayout.from_dict(RaidLayoutGen.gen_layout(gs, content.cfg))
 	grid = RaidGrid.build(layout, gs.get("sites", []), bool(gs.get("manhattan", false)), lv.spot_beside, gs.get("names", []))
+	grid.city = gs.get("city", {}) if gs.get("city") is Dictionary else {}
 
 
 static func _page_layout(x: Dictionary) -> Dictionary:

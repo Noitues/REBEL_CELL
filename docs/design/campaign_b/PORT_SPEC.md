@@ -481,6 +481,12 @@ RaidActs and RaidRoundResolver (test_raid_dock_sup); the new defaults and WEAK c
 walls skip a weapon's slot; test_raid_slots); `dockMax` / `dockMaxHq` 0 = no cap. The balance bench
 (`tools/proto_web/balance/`) is not port scope. Raids stay PROVISIONAL.
 
+**Real city (RC1, designer 2026-11-16):** "Real city lots. Raid graph should be built from the real city lots between
+our HQ and corp HQ." / "No staged streets." In the game (city mode) every raid layout is cut from the campaign's seeded
+city (`BCityMap.raid_layout`, `RaidCityCut.cut_lots`) and every netrun room is a real building on the site's real street;
+the prototype has no 3D city, so its goldens keep proving the rules on its own layouts (golden mode). Design note:
+`REAL_CITY.md`; Solace only ("Always solace.", `b_city_config.tres` `corp`).
+
 ## 16. Designer rulings 2026-11-15 (evening) that touch the port
 
 Full list: GAME_DESIGN_NARRATIVE.md section 10. For the port:

@@ -44,6 +44,9 @@ const HEIGHT_DECIMALS := 3
 const FIXED_CONFIG_PATH := "res://content/config/campaign_config.tres"
 
 static var _cache: Dictionary = {}
+## RC1: the running Campaign B campaign's city seed (BGame sets it on a new campaign or a load in city mode; 0 = none),
+## so every view of the game draws that campaign's own city.
+static var b_campaign_seed: int = 0
 static var _mutex: Mutex = Mutex.new()
 static var _gen_config: CampaignConfigData = null
 ## The corporations' Site layouts (corp id -> PackedVector2Array of uv), read once from CORP_DIR.
@@ -223,6 +226,8 @@ static func default_seed() -> int:
 
 ## The city seed of the running campaign (its `city_seed`; 0 = the default city), else the default seed.
 static func current_seed() -> int:
+	if b_campaign_seed != 0:
+		return b_campaign_seed
 	var loop := Engine.get_main_loop() as SceneTree
 	var rm: Node = loop.root.get_node_or_null("RunManager") if loop != null else null
 	if rm != null:

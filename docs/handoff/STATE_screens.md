@@ -143,3 +143,22 @@ Colors: `BRaidLook` (role / class / unit colors, weapon tag) is the placeholder 
   every slot button, round_now = strip round in every playback, corp, FactsPanel data).
 - **Captures:** `b_raid_capture` shots 10-12 (v42 plan, device refused on a weapon's slot, weapon refused on the
   device's slot).
+
+## RC1: the real city API for the views (designer 2026-11-16: "No staged streets ... we zoom to those exact building")
+The staged-street run (A-132 / A-133 / A-141 staging, the 11-15 option 1) is withdrawn: netruns and raids use the real
+lots and streets of the campaign's own city. `BCityMap` (scripts/core/b_city_map.gd; build it with
+`BCitySource.map_for(c, city_seed, BCampaignSession.TIERS)`, cached per seed; design note
+`docs/design/campaign_b/REAL_CITY.md`). Lots: +i east, +j south; `pos` values are lot points (CityPlan's grid).
+- `site_place(id)` / `place_at(col, row)`: {key, col, row, kind (home / corp / site / junction), id, lot, cell (Rect2i),
+  pos (center), door (street lot in front), bid ("i:j")}. The map view draws a site on its `cell` (our HQ and the
+  Solace HQ: their HQ rects).
+- `street_polyline(site_id, layers) -> PackedVector2Array`: the netrun street (lot centers, first layer first, ending at
+  the site's door) for the street camera; `netrun_street` gives the lots.
+- `room_lot(site_id, street: StreetState, node_id) -> {lot, cell, pos, street (the street lot in front), along (its index
+  on the street), bid, building}`; `rooms(site_id, street)` gives all. The last layer's first room is the site's own
+  building. The camera zooms to `cell` / `pos` (art: LOD as it zooms, the final street lighting).
+- Raids (after the session wiring): `gspec.city = {origin: [i, j], cell_lots}`: raid cell (x, y) covers lots
+  origin + (x, y) * cell_lots, cell_lots x cell_lots; the board is laid there (replaces `BRaidStage.target_lot`'s
+  station projection in city mode).
+- Pending (RC1 part 2, after the port-b/sy4d merge): BGame building the map on new / load, the map / street / raid views
+  switched to it, the "post" -> "pinned" text.

@@ -129,6 +129,7 @@ func _build_log() -> void:
 
 
 func _exit_tree() -> void:
+	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
 	BView.free_buried()
 
 
@@ -149,7 +150,7 @@ func show_title() -> void:
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
 func new_campaign(p_seed: int) -> void:
 	BView.free_buried()
-	gs = BCampaignSession.new_campaign(p_seed)
+	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
 	_msg.text = ""
 	refresh()
 
@@ -196,7 +197,7 @@ func load_game() -> bool:
 		_msg.text = tr("No save yet.")
 		return false
 	var d: Variant = BCampaignSave.from_text(FileAccess.get_file_as_string(save_path))
-	var g: Variant = BCampaignSave.load_save(d)
+	var g: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
 	if not (g is BCampaignSession):
 		_msg.text = tr("This save cannot be loaded.")
 		return false
@@ -228,6 +229,7 @@ func toggle_log() -> void:
 func refresh() -> void:
 	if gs == null:
 		return
+	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
 	_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
 		c.hq_hp, c.hq_max, c.credits]

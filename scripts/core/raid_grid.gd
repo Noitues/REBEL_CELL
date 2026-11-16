@@ -42,6 +42,8 @@ var spot_cells: Array[int] = []
 var turret_cells: Array[int] = []
 ## {id: String, cell, path, idx, claimed: bool, source: bool}, in the order of the spec's sites.
 var sites: Array[Dictionary] = []
+## RC1 city mode: where the grid lies on the city ({"origin": [i, j], "cell_lots"}, gspec.city), {} otherwise. Derived.
+var city: Dictionary = {}
 ## Road cells that are not the HQ.
 var road_all: Array[int] = []
 
