@@ -41,7 +41,54 @@ static func why(r: Dictionary) -> String:
 			return code_word(code)
 		"play_lock":
 			return _t(TranslationServer.translate("A locked program in your hand blocks it."))
+		"slot_refused":
+			match String(r.get("rule", "")):
+				"no_slot": return _t(TranslationServer.translate("No defense slot there."))
+				"no_kind": return _t(TranslationServer.translate("A slot cannot take that kind."))
+				"already": return _t(TranslationServer.translate("The slot is that kind already."))
+		"evac_refused":
+			match String(r.get("rule", "")):
+				"recall": return _t(TranslationServer.translate("The PURGE recalls everyone: nobody evacuates."))
+				"at_hq": return _t(TranslationServer.translate("Already at HQ."))
+				"away": return _t(TranslationServer.translate("Away on a netrun."))
+				"not_target", "not_on_road": return _t(TranslationServer.translate("Only the operative at the raided site can evacuate."))
+				"brief_only": return _t(TranslationServer.translate("Evacuate only at the briefing."))
+			return _t(TranslationServer.translate("Nobody evacuates in this raid."))
+		"deploy_refused":
+			if String(r.get("rule", "")) == "bring":
+				return _t(TranslationServer.translate("Bring at most %d credits.")) % [int(r.get("most", 0))]
+			return _t(TranslationServer.translate("Deploy with a number of credits."))
+		"round_refused":
+			match String(r.get("rule", "")):
+				"pending": return _t(TranslationServer.translate("Pick the talent on offer first."))
+				"result": return _t(TranslationServer.translate("The raid is over."))
+			return _t(TranslationServer.translate("The round cannot start."))
+	# Raid planning and docking refusals carry the rules' own sentence (RaidPlan / RaidDock / RaidPlacement).
+	var txt: String = String(r.get("text", ""))
+	if txt != "" and RAID_TEXT_CODES.has(code):
+		return txt
 	return code_word(code)
+
+
+## Raid refusal codes (RaidPlan / RaidDock / the raid's undo) whose record carries the rules' sentence.
+const RAID_TEXT_CODES: Array[String] = ["not_planning", "no_such_thing", "inventory_full", "rule_refused", "dock_off",
+	"no_weapon", "equip_first", "no_beacon", "no_free_slot", "no_such_cell", "not_a_street", "safehouse", "corp_entry",
+	"too_far", "not_a_socket", "ground_lost", "already_here", "socket_taken", "not_docked", "nothing_to_undo"]
+
+
+## The short word of a refusal for a badge or a red button caption (S8c raid screen): the rules' short code when
+## they give one, else a few words; the full sentence stays in `why`.
+static func short(r: Dictionary) -> String:
+	var code: String = String(r.get("why", ""))
+	if code == "not_enough_credits":
+		return _t(TranslationServer.translate("need %d")) % [int(r.get("need", r.get("price", 0)))]
+	if String(r.get("short", "")) != "":
+		return String(r.get("short", ""))
+	match code:
+		"inventory_full": return _t(TranslationServer.translate("full"))
+		"not_planning": return _t(TranslationServer.translate("not now"))
+		"no_such_thing": return _t(TranslationServer.translate("none"))
+	return why(r)
 
 
 ## The fixed sentence of a refusal code (no details).
@@ -88,6 +135,9 @@ static func code_word(code: String) -> String:
 		"talent_refused": return _t(TranslationServer.translate("That talent cannot be picked now."))
 		"relic_refused": return _t(TranslationServer.translate("No relic to take now."))
 		"no_restart_point": return _t(TranslationServer.translate("Restart works only inside a fight or a raid."))
+		"no_raid": return _t(TranslationServer.translate("No raid is on."))
+		"raid_not_over": return _t(TranslationServer.translate("The raid is not over."))
+		"nothing_to_undo": return _t(TranslationServer.translate("Nothing to undo since the round started."))
 	return _t(TranslationServer.translate("Refused."))
 
 
