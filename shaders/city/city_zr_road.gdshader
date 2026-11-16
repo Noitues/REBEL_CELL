@@ -4,6 +4,7 @@
 // Per vertex: COLOR = (road axis 0 = runs along X / 1 = along Z, across offset of the lot in the road, 1 / road width in lots, intersection flag), UV = lot-local 0..1, UV2 = (crossing mask, hash).
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, unshaded;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 uniform sampler2D refl_tex : filter_linear, repeat_disable;
 uniform mat4 refl_vp;
