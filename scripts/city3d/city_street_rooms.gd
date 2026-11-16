@@ -75,6 +75,10 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		var pts: PackedVector3Array = l["pts"]
 		if pts.size() < 2:
 			continue
+		if bool(l.get("walk", false)):
+			_walkway(pts, l["col"], float(l.get("dash", 0.0)))
+			link_count += 1
+			continue
 		var mi := MeshInstance3D.new()
 		mi.name = "Link_%d" % link_count
 		mi.mesh = _ribbon(pts, float(l["width"]), l["col"])
@@ -367,6 +371,47 @@ func _sign(box: Dictionary, word: String, col: Color) -> ArrayMesh:
 
 
 ## A flat ribbon `w` BU wide along `pts` (world), lying on the road, in colour `col`; UV.x the distance along it, UV.y 0..1 across.
+## A walkway / stair along `pts` (BStreetRooms.walk_path): a deck `zr_walk_w_bu` wide in `col` times zr_walk_deck_k, a handrail
+## each side `zr_walk_rail_bu` over it, treads every `zr_stair_tread_bu` on the sloped parts, all lit (the route's state colour).
+func _walkway(pts: PackedVector3Array, col: Color, dash: float) -> void:
+	var half: float = _cfg.zr_walk_w_bu * 0.5
+	var parts: Array = [[pts, _cfg.zr_walk_w_bu, Color(col * _cfg.zr_walk_deck_k, 1.0)]]
+	for sgn: float in [-1.0, 1.0]:
+		var rail := PackedVector3Array()
+		for k in pts.size():
+			var d: Vector3 = pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]
+			d.y = 0.0
+			var side: Vector3 = Vector3(-d.z, 0.0, d.x).normalized() * half * sgn
+			rail.append(pts[k] + side + Vector3(0.0, _cfg.zr_walk_rail_bu, 0.0))
+		parts.append([rail, _cfg.zr_walk_rail_w_bu, col])
+	for k in pts.size() - 1:
+		var p0: Vector3 = pts[k]
+		var p1: Vector3 = pts[k + 1]
+		if absf(p1.y - p0.y) < 0.01:
+			continue
+		var n: int = maxi(1, int(Vector2(p1.x - p0.x, p1.z - p0.z).length() / _cfg.zr_stair_tread_bu))
+		var d: Vector3 = p1 - p0
+		var side: Vector3 = Vector3(-d.z, 0.0, d.x).normalized() * half
+		for j in n + 1:
+			var c: Vector3 = p0.lerp(p1, float(j) / float(n))
+			parts.append([PackedVector3Array([c - side, c + side]), _cfg.zr_walk_rail_w_bu, col])
+	var mi := MeshInstance3D.new()
+	mi.name = "Walk_%d" % link_count
+	var mesh := ArrayMesh.new()
+	for part: Array in parts:
+		var m: ArrayMesh = _ribbon(part[0], float(part[1]), part[2])
+		var arr: Array = m.surface_get_arrays(0)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = LINK_SHADER
+	mat.set_shader_parameter(&"gain", _cfg.zr_link_gain)
+	mat.set_shader_parameter(&"dash", dash)
+	mi.material_override = mat
+	add_child(mi)
+
+
 static func _ribbon(pts: PackedVector3Array, w: float, col: Color) -> ArrayMesh:
 	var p := PackedVector3Array()
 	var uv := PackedVector2Array()

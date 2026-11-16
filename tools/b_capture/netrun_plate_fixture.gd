@@ -15,13 +15,15 @@ const SETTLE := 90
 const VIEW := Vector2i(1920, 1080)
 ## The fixture's rooms, along the frontage (share of the run's length), the floor (ground / mid / roof) and the node type
 ## (its kit): the plate's mix of storefront, mid-level and rooftop cutaways.
+## `floor`: the storey (zr_floor_bu each) over the building's base the room's floor stands on; a building too low for it gets the
+## room on its roof (the plate's rooftop rooms).
 const ROOMS: Array[Dictionary] = [
-	{"at": 0.08, "floor": "mid", "type": "fight"},
-	{"at": 0.28, "floor": "ground", "type": "event"},
-	{"at": 0.45, "floor": "roof", "type": "elite"},
-	{"at": 0.62, "floor": "ground", "type": "shop"},
-	{"at": 0.78, "floor": "mid", "type": "rack"},
-	{"at": 0.95, "floor": "roof", "type": "fight"},
+	{"at": 0.08, "floor": 3, "type": "fight"},
+	{"at": 0.28, "floor": 0, "type": "event"},
+	{"at": 0.45, "floor": 6, "type": "elite"},
+	{"at": 0.62, "floor": 1, "type": "shop"},
+	{"at": 0.78, "floor": 4, "type": "rack"},
+	{"at": 0.95, "floor": 7, "type": "fight"},
 ]
 ## Rooms walked / you / next / ahead, by index into ROOMS (the plate's route: lime behind, amber next, white ahead).
 const RING_OF: Array[int] = [0, 0, 1, 2, 3, 3]
@@ -269,18 +271,16 @@ func _run() -> void:
 			top = maxf(top, float(m.prisms[n]["y0"]) + float(m.prisms[n]["h"]))
 			host[int(m.prisms[n]["key"])] = true
 		var h: float = cfg.zr_room_floors * cfg.zr_floor_bu
-		var y: float = base
-		match String(want["floor"]):
-			"mid":
-				y = base + floorf(((top - base) * 0.5 - h * 0.5) / cfg.zr_floor_bu) * cfg.zr_floor_bu
-			"roof":
-				y = top - h - cfg.zr_room_sill_bu * 2.0
-		y = clampf(y, base, maxf(base, top - h - cfg.zr_room_sill_bu * 2.0))
-		# the prism that holds that floor: its footprint is the wall the room opens in
+		var y: float = base + float(int(want["floor"])) * cfg.zr_floor_bu
+		var on_roof: bool = y + h > top - cfg.zr_room_sill_bu * 2.0
+		if on_roof:
+			y = top  # the plate's rooftop rooms: a lit box standing on the roof
+		# the prism that holds that floor (on the roof: the top one): its footprint is the wall the room opens in
 		var foot := PackedVector2Array()
 		for n in ps:
 			var pr: Dictionary = m.prisms[n]
-			if float(pr["y0"]) <= y + 0.01 and float(pr["y0"]) + float(pr["h"]) >= y + h:
+			var y1: float = float(pr["y0"]) + float(pr["h"])
+			if (float(pr["y0"]) <= y + 0.01 and y1 >= y + h) or (on_roof and absf(y1 - top) < 0.01):
 				foot = pr["poly"]
 		var rec := {"lot": f["lot"], "cell": f["cell"], "street": f["street"], "along": int(f["along"]), "pos": Vector2(f["street"]),
 			"underground": false, "depth_bu": 0.0}
@@ -319,15 +319,15 @@ func _run() -> void:
 		var col: Color = CityStreetRooms.kit_color(kind, elite)
 		if rg <= 1:
 			col = col.lerp(Palette.CELL_ACID, cfg.zr_room_ours_k)
+		col = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
 		list.append({"id": int(rec["id"]), "box": rec["box"], "kind": kind, "elite": elite, "col": col,
-			"energy": cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit, "ring": rings[rg], "open": 1.0, "sign": "",
+			"energy": (cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit) * cfg.zr_room_net_gain, "ring": rings[rg], "open": 1.0, "sign": "",
 			"sign_col": Palette.CELL_ACID})
 	var links: Array[Dictionary] = []
 	for j in range(1, recs.size()):
 		var rg: int = RING_OF[mini(j, RING_OF.size() - 1)]
-		links.append({"pts": BStreetRooms.link_path(cfg, poly, recs[j - 1], recs[j], ground, cfg.zr_link_lift_bu, 0.0),
-			"col": rings[rg], "width": cfg.zr_link_w_hi_bu if rg == 2 else cfg.zr_link_w_bu,
-			"dash": cfg.zr_link_dash_bu if rg == 3 else 0.0})
+		links.append({"pts": BStreetRooms.walk_path(cfg, recs[j - 1]["box"], recs[j]["box"]), "walk": true,
+			"col": rings[rg], "dash": cfg.zr_link_dash_bu if rg == 3 else 0.0})
 	rooms3d.show_street(list, links)
 	var head: Vector2 = (poly[poly.size() - 1] - poly[0]).normalized()
 	rooms3d.show_apron(BStreetStage.section_of(cfg, cam, mid, head, look, ground))

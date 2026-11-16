@@ -247,6 +247,40 @@ static func link_path(cfg: CityConfig, poly: PackedVector2Array, a: Dictionary, 
 	return dedup
 
 
+## The route between two street rooms as the plate draws it (golden_plates/hq_rebel_cell_decision: lit stairs and walkways on the
+## frontage, not lines on the road): a gallery `zr_walk_off_bu` out from the facade at room A's floor, along the frontage toward B,
+## then a stair at `zr_stair_deg` to B's floor and on to B's door. World points (the deck's centre line), from A's door to B's door;
+## empty when either box is missing. Pure: the same boxes give the same path.
+static func walk_path(cfg: CityConfig, a: Dictionary, b: Dictionary) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if a.is_empty() or b.is_empty():
+		return out
+	var fa: Vector2 = _front_of(a, cfg.zr_walk_off_bu)
+	var fb: Vector2 = _front_of(b, cfg.zr_walk_off_bu)
+	var ya: float = float(a["base"]) + cfg.zr_room_sill_bu * 0.0
+	var yb: float = float(b["base"])
+	var s: Vector2 = a["s"]
+	var da: float = fa.dot(s)
+	var db: float = fb.dot(s)
+	var span: float = db - da
+	var rise: float = yb - ya
+	var run: float = minf(absf(rise) / tan(deg_to_rad(cfg.zr_stair_deg)), absf(span) * cfg.zr_stair_span_k)
+	var k0: float = clampf(1.0 - run / maxf(absf(span), 0.001), 0.0, 1.0)
+	out.append(Vector3(fa.x, ya, fa.y))
+	var m: Vector2 = fa.lerp(fb, k0)
+	out.append(Vector3(m.x, ya, m.y))
+	out.append(Vector3(fb.x, yb, fb.y))
+	return out
+
+
+## The point `off` BU out from the middle of box `box`'s open front (world x/z).
+static func _front_of(box: Dictionary, off: float) -> Vector2:
+	var c: Vector3 = box["centre"]
+	var t: Vector2 = box["t"]
+	var hz: float = (box["half"] as Vector3).z
+	return Vector2(c.x, c.z) - t * (hz + off)
+
+
 ## The unit across-the-road direction (lots) at point k of the street run `pts` (left of the direction of travel).
 static func _lane_off(pts: Array[Vector2], k: int) -> Vector2:
 	if pts.size() < 2:

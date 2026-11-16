@@ -1821,6 +1821,21 @@ extends Resource
 @export var zr_net_section_ledge_k: float = 0.5
 @export var zr_net_section_ledge_w_k: float = 0.35
 @export var zr_net_section_lamp_bu: float = 6.0
+## The route on the frontage (BStreetRooms.walk_path, CityStreetRooms._walkway; the plate's lit stairs and walkways): the gallery
+## `walk_off` BU out from the facades, `walk_w` wide, rails `walk_rail` over the deck and `walk_rail_w` thick, the deck at `walk_deck_k`
+## of the route colour, stairs at `stair_deg` taking at most `stair_span_k` of the way between the rooms, treads every `stair_tread`.
+@export var zr_walk_off_bu: float = 0.8
+@export var zr_walk_w_bu: float = 1.0
+@export var zr_walk_rail_bu: float = 0.9
+@export var zr_walk_rail_w_bu: float = 0.07
+@export var zr_walk_deck_k: float = 0.35
+@export var zr_stair_deg: float = 38.0
+@export var zr_stair_span_k: float = 0.8
+@export var zr_stair_tread_bu: float = 0.35
+## The plate's rooms: the kit colour mixed `zr_room_white_k` toward white (lit white cutaways).
+@export var zr_room_white_k: float = 0.6
+## The rooms' emission under the netrun look's exposure (the street post holds about a quarter stop of the city's): their energy times this.
+@export var zr_room_net_gain: float = 4.0
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
@@ -1843,7 +1858,7 @@ extends Resource
 @export var zr_room_floors: float = 2.0
 @export var zr_room_sill_bu: float = 0.12
 @export var zr_room_w_bu: float = 7.0
-@export var zr_room_side_bu: float = 0.6
+@export var zr_room_side_bu: float = 0.3
 @export var zr_room_depth_bu: float = 3.6
 @export var zr_room_depth_share: float = 0.7
 @export var zr_room_inset_bu: float = 0.06
