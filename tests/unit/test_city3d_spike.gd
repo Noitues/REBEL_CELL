@@ -135,7 +135,7 @@ func test_instances_map_the_unit_footprint_onto_the_layout() -> void:
 		assert_almost_eq((xf * Vector3(0, 1, 0)).y, float(pr["y0"]) + float(pr["h"]), 0.001)
 		assert_gt(xf.basis.determinant(), 0.0, "never mirrored (culling)")
 		checked += 1
-	assert_gt(checked, 50)
+	assert_gt(checked, 40)  # P1: about 15% fewer buildings
 
 
 func test_traffic_is_seeded_on_the_busiest_avenues() -> void:

@@ -1560,6 +1560,10 @@
 		"res://tests/unit/test_city_layout_p0.gd": {
 			"seconds": 30.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_city_layout_p1.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
 		}
 	}
 }

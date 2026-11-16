@@ -120,7 +120,7 @@ func test_the_lanes_on_the_city_model_are_deterministic() -> void:
 	for r in l1.rows.size():
 		assert_eq(l1.rows[r]["points"], l2.rows[r]["points"], "row %d the same each build" % r)
 	assert_gt(l1.street_rows.size(), 0, "busy avenues carry street traffic")
-	assert_gt(s1.roofs.size(), 500, "every building's roof reaches the layers")
+	assert_gt(s1.roofs.size(), 380, "every building's roof reaches the layers")  # P1: about 15% fewer, larger buildings
 	assert_true(s1.bounds.has_point(s1.home), "home inside the city's bounds")
 
 

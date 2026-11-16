@@ -14,6 +14,7 @@ extends RefCounted
 
 const FLAG_PLAZA := "plaza"
 const FLAG_CUL := "cul_de_sac"
+const FLAG_RAMP := "ramp_end"
 const FLAG_SITE := "site_street"
 const FLAG_SOLACE := "solace_border"
 const FLAG_QUAY := "quay"
@@ -46,6 +47,15 @@ static func tidy(plan: CityPlan, cfg: CampaignConfigData, kind: PackedByteArray,
 				if ras.territory(l.x, l.y) == CitySolaceDistrict.TERR:
 					flagged[l] = FLAG_SOLACE
 	var info := {"stations": 0, "sea_trimmed": 0, "pruned": 0, "joined": 0, "dropped": 0, "site_streets": 0, "site_unresolved": 0, "plan_ends": 0, "quays": 0}
+	# 0. P1 rule 6: the lot under a ramp end is a street lot (ground, bare and park lots become one; water and A2 road lots stay).
+	if cfg.city_a2_ramp_land:
+		for l in CityA2Corridors.ramp_ends(plan, CityView3D.CONFIG, R):
+			var kr := _idx(R, l)
+			if kind[kr] == CityA2Builder.K_GROUND or kind[kr] == CityA2Builder.K_BARE or kind[kr] == CityA2Builder.K_PARK:
+				kind[kr] = CityA2Builder.K_STREET
+				rank[kr] = 0
+				flagged[l] = FLAG_RAMP
+				info["ramp_ends"] = int(info.get("ramp_ends", 0)) + 1
 	# 1. Stations.
 	for sl in CityA2Corridors.station_lots(plan, R):
 		var pick := Vector2i(1 << 30, 1 << 30)
@@ -160,9 +170,9 @@ static func _revert(plan: CityPlan, cfg: CampaignConfigData, kind: PackedByteArr
 		kind[k] = b
 		return
 	if plan.terrain != null and CityA2Builder._bare(plan.terrain, cfg, l, zone) and not CityA2Builder._near_site(plan, l):
-		kind[k] = CityA2Builder.K_BARE  # high or steep ground, the sprawl's edge
+		kind[k] = CityA2Corridors.open_kind(plan, cfg, l)  # high or steep ground, the sprawl edge
 		return
-	var open := corr.has(l) and not CityA2Builder._site_ring(plan, l)
+	var open := corr.has(l)
 	var sb := cfg.city_a2_coast_setback
 	if not open and sb > 0 and not plan.a2_sites.has(l):
 		var ras: CityA2Raster = plan.a2

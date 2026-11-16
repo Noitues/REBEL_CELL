@@ -681,6 +681,49 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_fill_depth: float = 0.0
 ## A dead-end street run of at most this many lots that joins the network stays as a flagged cul-de-sac (it keeps its frontage).
 @export var city_a2_cul_de_sac_max: int = 0
+## City layout P1 rule 5 (street hierarchy), on when `city_a2_arterial_lots.y` > 0: one global grid of arterial streets every
+## x..y lots (continuous across districts, cell widths drawn from the seed), each cell split by local streets whose period
+## (lots between two lines) is `city_a2_local_period` and drifts by at most one lot from cell to cell (so the pitch blends).
+@export var city_a2_arterial_lots: Vector2i = Vector2i.ZERO
+@export var city_a2_local_period: Vector2i = Vector2i(4, 6)
+## P1 rule 12 (light): a ground lot with no street beside it merges with a neighbour that has one (a 1 x 2 building).
+@export var city_a2_frontage_merge: bool = false
+## P1 rules 7 and 8 (height field), on when `city_a2_height_block` > 0: building heights follow smooth value noise over blocks of this
+## many lots (mixed with the per-building draw by `city_a2_height_jitter`), x a falloff from the Old City centre
+## (`city_a2_core_falloff`: factor at the far edge, lots at full height, lots at the far edge), blended with the neighbouring
+## territory's range across the territory border, stepped down by `city_a2_edge_step` (factor at the edge, lots to full) beside a
+## park or the water, and `city_a2_low_break` of the dense lots are low breaks (`city_a2_low_k` x the range's low end).
+@export var city_a2_height_block: int = 0
+@export var city_a2_height_jitter: float = 0.2
+@export var city_a2_core_falloff: Vector3 = Vector3(1.0, 0.0, 1.0)
+@export var city_a2_border_mix: float = 1.0
+@export var city_a2_edge_step: Vector2 = Vector2(1.0, 1.0)
+@export var city_a2_low_break: float = 0.0
+@export var city_a2_low_k: float = 0.45
+## P1 rules 9-11 (waterfront and river): lots within `city_a2_waterfront_lots` of the sea are a park promenade on the first lot and
+## low-rise (`city_a2_waterfront_k` x height) beyond; lots within `city_a2_river_reach` of a river are low-rise (`city_a2_river_k`) and
+## the first is a riverside park. 0 = off.
+@export var city_a2_waterfront_lots: int = 0
+@export var city_a2_waterfront_k: float = 0.35
+@export var city_a2_river_reach: int = 0
+@export var city_a2_river_k: float = 0.5
+## P1 rule 10: open sprawl thins in whole blocks of this many lots (0 = lot by lot).
+@export var city_a2_sprawl_block: int = 0
+## P1 rule 6: the lot under a ramp end becomes a (flagged) street lot when it is ground, bare or park.
+@export var city_a2_ramp_land: bool = false
+## P1 rule 9 (shore apron): a ground lot within this many lots of the sea with no other ground lot within `city_a2_apron_radius` stays open
+## (0 = off); bare lots inside the waterfront band become promenade park.
+@export var city_a2_apron_lots: int = 0
+@export var city_a2_apron_radius: int = 2
+## P1 rule 9: a one-lot park sliver between two streets is built on.
+@export var city_a2_park_sliver: bool = false
+## P1 rule 7 (A-107): the share of dense-core buildings that are low breaks (a roof under `city_a2_low_frac` of the median of the 3 x 3
+## blocks of `city_a2_low_block` lots round them, the core being `city_a2_low_exclude` or more lots from water and parks) is steered
+## into this band (x, y; 0 = off).
+@export var city_a2_low_target: Vector2 = Vector2.ZERO
+@export var city_a2_low_frac: float = 0.5
+@export var city_a2_low_block: int = 8
+@export var city_a2_low_exclude: int = 4
 ## Solace district layout (A-069 / A-070, designer 2026-10-21). Off in the script default (every other config and test keeps
 ## the A2 grid); the shipped config turns it on. On: inside the Solace territory the local street grid becomes one park, the
 ## buildings stand in blocks of `city_sol_block_lots` lots a side with a lawn gap of `city_sol_gap_lots` lots, heights are
