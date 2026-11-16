@@ -37,7 +37,20 @@
   test_street_golden floor 8000 (8203 moves).
 - Test `test_raid_sy5c_parity` (fast). DECISIONS SY5 entry: SY5c bullet.
 
-## Next
+## Next (HANDOFF: the precommit against port-campaign-b)
+0. Merge committed 4ccca7cb (hook green: parse / smoke / import_b / check_import / validate / tests 0). The ONE
+   `JOBS=2 bash tools/precommit.sh --base port-campaign-b` hit its 2400 s cap in the fast tier (hub change: the whole
+   fast tier; parse..rules all 0; log D:/rc_tmp/port_b/sy5/precommit_full.log, shards under
+   D:/rc_tmp/tmp/precommit_agent-a3d7ae6d45a5a1ed5/tests; another session's Godot runs shared the machine). Reds seen
+   before the cap, all v45-golden / v45-rule fallout in tests no earlier SY5 brief listed (not SY5c code):
+   - test_raid_brief_api, test_raid_plan: hard-coded v44 golden move indexes (1012 / 1016). Re-indexed to the v45
+     seed-2 golden (963 / 967) after the precommit: both green alone (88 s).
+   - test_b_raid_flow: test_v42_route_slots_for_devices_and_weapons (raid 2 of the v45 seed-2 golden has no street
+     device on the map / no weapon slot the test needs: pick another raid or golden point) and the readability
+     checklist (refusal_worded, ranges_per_piece: same cause, the replayed raids changed).
+   - test_b_campaign_rules test_reach_local_remote_and_refused: "from HQ through a claimed neighbor: remote" expects
+     the v44 reach; v45 remoteReach 1 (option c) says HQ reaches adjacent sites only: update the test to the v45 rule.
+   - Shards 2 / 3 had not finished: rerun the fast tier (or the precommit) once after these, on a quiet machine.
 1. RC1b (map view): the red "not next to HQ" label on sites an HQ operative cannot run (page stnMarks); restyle the
    SY5c restation buttons as RC1b sees fit.
 2. The prototype bot under remoteReach 1 (seed 4 stuck): a prototype-side fix, then re-record.
