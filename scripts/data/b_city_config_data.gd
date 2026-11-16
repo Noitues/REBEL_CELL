@@ -46,13 +46,31 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## A room's building is looked for at most this far (Chebyshev lots) from its point on the street.
 @export var room_search_lots: int = 6
 ## A room with no free building in that reach looks again at 2x, 3x, ... up to this many times the reach (a sparse
-## park block, the Solace lawn).
+## park block, the Solace lawn). RC2: with underground rooms on, an open lot is always in the first reach on seeds 1-8
+## (1, 2 and 5 steps lay the same rooms), so the shipped value dropped back from 5 to 1.
 @export var room_search_steps: int = 3
 ## RC1b (art A-142): a room stands only in a building the city view draws as one (BCitySource.drawn_building): a
 ## footprint of at least this many lots and a roof at least this high (BU). Lower or smaller cells draw as garden pods,
 ## lawn or nothing.
 @export var room_min_lots: int = 1
 @export var room_min_bu: float = 6.0
+
+@export_group("Underground rooms and the street frame (RC2)")
+## RC2 (designer 2026-11-16, "Don't think just above ground, but below as well"): a room with no drawn building in reach
+## stands in an underground room under the nearest open lot in that reach (park, plaza, lawn, bare ground, or a cell
+## too low or small to draw as a building), before the search widens. false = buildings only (RC1b).
+@export var underground_rooms: bool = true
+## An underground room's footprint (lots per side; the lots must all be open and free, else it shrinks to 1).
+@export var underground_lots: int = 2
+## An underground room's depth below grade (BU) before the frame rule clamps it.
+@export var underground_depth_bu: float = 9.0
+## The frame rule never clamps an underground room shallower than this (BU).
+@export var underground_min_bu: float = 3.6
+## Layers in one street frame (BStreetStage.WINDOW_LAYERS, A-127): the window the span bound is checked on.
+@export var frame_layers: float = 3.5
+## The most combined span (BU) one street frame may hold: its tallest above-grade room plus its deepest underground
+## room. Over it, a lower building in reach replaces the tallest room, else the underground rooms are clamped.
+@export var frame_span_max_bu: float = 40.0
 
 
 ## The shipped config.
@@ -81,4 +99,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: room_pitch_lots must be above 0.")
 	if room_min_lots < 1 or room_min_bu < 0.0:
 		out.append("City config: room_min_lots must be at least 1 and room_min_bu at least 0.")
+	if underground_lots < 1 or underground_min_bu <= 0.0 or underground_depth_bu < underground_min_bu:
+		out.append("City config: underground_lots must be at least 1 and 0 < underground_min_bu <= underground_depth_bu.")
+	if frame_layers <= 0.0 or frame_span_max_bu <= underground_min_bu:
+		out.append("City config: frame_layers must be above 0 and frame_span_max_bu above underground_min_bu.")
 	return out

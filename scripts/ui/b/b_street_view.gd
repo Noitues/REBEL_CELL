@@ -221,6 +221,12 @@ func room_footprint(id: int) -> PackedVector2Array:
 	return _feet.get(id, PackedVector2Array())
 
 
+## RC2: true when room `id` is an underground room (below grade under open land; `gs.room_lot(id).depth_bu` is its depth).
+## Art seam: the transparent-foreground cut over underground rooms only (DECISIONS 2026-11-16).
+func is_underground(id: int) -> bool:
+	return gs != null and bool(gs.room_lot(id).get("underground", false))
+
+
 ## The ids of the rooms the runner may enter now.
 func next_ids() -> Array[int]:
 	var out: Array[int] = []
@@ -309,7 +315,10 @@ func _draw_web() -> void:
 		_web.draw_polyline(loop, Color(rc, 0.9), 2.0)
 		if r0.has_area():
 			var foot_c: Vector2 = (fp[0] + fp[2]) * 0.5
-			_web.draw_line(foot_c, r0.get_center(), Color(rc, 0.6), 1.5)
+			if is_underground(node.id):
+				_web.draw_dashed_line(foot_c, r0.get_center(), Color(rc, 0.8), 2.0, 6.0)  # RC2: the shaft down to the room below grade
+			else:
+				_web.draw_line(foot_c, r0.get_center(), Color(rc, 0.6), 1.5)
 	# Links (wax): walked lime, you -> next orange, ahead white dashes, cut off grey.
 	for node in s.nodes():
 		var a: Rect2 = _rects.get(node.id, Rect2())
