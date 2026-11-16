@@ -34,6 +34,12 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the netrun street view is approved (ART_CANDIDATES 3.2)
+After seeing the netrun-zoom round 7b crop sheet and the street overview plate, the designer: "Approved the netrun street
+view". Campaign B's street is art's staged street (`art/netrun-zoom`: connected node rooms, select a room and zoom into
+it), with round 7b's pick B highlight (pink outline). It still needs branching (two lanes in places) and the six node
+kinds, which the concepts do not show yet; build asks art for those through the mailbox.
+
 ### 2026-11-15 — Campaign B port: designer answers to the restated art questions (ART_CANDIDATES 3.2-3.8)
 1. 3.2 netrun street (netrun-zoom round 7b): "Havent seen this image. Need to see it". Sent the round 7b crop sheet and
    the street overview plate; open until he has looked.

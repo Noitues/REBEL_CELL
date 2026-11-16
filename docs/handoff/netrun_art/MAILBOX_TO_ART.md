@@ -779,3 +779,10 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
 - **3.2 netrun street:** he had not seen round 7b; build sent `zoom_rules/round7b/crop_sheet.png` and
   `golden_plates/street_overview.png`. Verdict pending.
 - **3.8 transitions:** build is drafting the Campaign B list from ART CALL 49 with him; it follows as its own entry.
+
+### B-096 · 2026-11-15 · ART_CANDIDATES 3.2 · DESIGNER: netrun street view APPROVED · ASK
+- The designer, after round 7b's crop sheet and `golden_plates/street_overview.png`: "Approved the netrun street view".
+  Campaign B's street is the staged street of `art/netrun-zoom` with round 7b's pick B highlight.
+- **Ask:** Campaign B's street branches (two lanes in places) and has six node kinds; please show both on the staged
+  street, and hand `art/netrun-zoom` back rebased onto `port-campaign-b` with the city chain (git only, test runs on
+  build's ping after G2).
