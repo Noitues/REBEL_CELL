@@ -59,6 +59,11 @@ var _who := Vector2(-1.0, -1.0)
 var _track: Array[String] = []
 var _settle_n := 60
 var _multi: Array[String] = []
+## B-103 staged run: --run=L picks the L-layer run near --anchor=x,y (lot) or --anchor=hq:<corp> (that HQ rect's centre) with CityZoomSegment.pick_or_default and stages it (set_target);
+## --poses=k,k,.. captures the street camera at those layers (stage 5, file <name>_L<k>.png) after a measured slide over every layer (--slide, on by default with --poses).
+var _run_layers := 0
+var _anchor := ""
+var _poses: Array[int] = []
 
 
 func _ready() -> void:
@@ -97,6 +102,13 @@ func _ready() -> void:
 		elif a.begins_with("--multi="):
 			for mm in a.trim_prefix("--multi=").split(";"):
 				_multi.append(mm)
+		elif a.begins_with("--run="):
+			_run_layers = int(a.trim_prefix("--run="))
+		elif a.begins_with("--anchor="):
+			_anchor = a.trim_prefix("--anchor=")
+		elif a.begins_with("--poses="):
+			for pk in a.trim_prefix("--poses=").split(","):
+				_poses.append(int(pk))
 		elif a.begins_with("--settle="):
 			_settle_n = int(a.trim_prefix("--settle="))
 		elif a.begins_with("--who="):
@@ -213,6 +225,11 @@ func _run() -> void:
 		_target = CityZoomTarget.make(v.cfg)
 		_front = _target.frontage_lot()
 		_look = "N" if _target.look.y < 0 else ("S" if _target.look.y > 0 else ("E" if _target.look.x > 0 else "W"))
+	if _zr and _run_layers > 0:
+		_target = _pick_run(v)
+		_use_target = true
+		_front = _target.frontage_lot()
+		_look = "N" if _target.look.y < 0 else ("S" if _target.look.y > 0 else ("E" if _target.look.x > 0 else "W"))
 	if _freeze:
 		v.set_zoom_freeze(true)
 		v.post_material().set_shader_parameter("time_scale", 0.0)
@@ -261,9 +278,12 @@ func _run() -> void:
 		var modes: Array[String] = _modes()
 		for mode in modes:
 			_set_layers(v, mode == "1")
-			if _hl and _target != null and v.zoom_street != null:
+			if (_hl or _run_layers > 0) and _target != null and v.zoom_street != null:
 				v.zoom_street.set_target(_target)
 			for st in _stages:
+				if st == 5 and not _poses.is_empty() and _target != null:
+					await _run_poses(v)
+					continue
 				v.set_iso(stage_cam(v, st))
 				await _settle(_settle_n)
 				_report(v, st)
@@ -740,3 +760,54 @@ func _who_walk(n: Node, p: Vector3) -> void:
 			print("WHO %s (%s) parent=%s size=%s" % [n.name, n.get_class(), n.get_parent().name, str(bb.size)])
 	for c in n.get_children():
 		_who_walk(c, p)
+
+
+## B-103: the --run target: CityZoomSegment.pick near the --anchor lot (or an HQ's centre), the default target lengthened when nothing is eligible. Prints the pick.
+func _pick_run(v: CityView3D) -> CityZoomTarget:
+	var m := v.model
+	var cfg := v.cfg
+	var anchor := Vector2i(roundi(CityZoomTarget.make(cfg).centre.x), roundi(CityZoomTarget.make(cfg).centre.y))
+	if _anchor.begins_with("hq:"):
+		var corp := _anchor.trim_prefix("hq:")
+		for k in m.hqs:
+			if String(k) == corp:
+				anchor = (m.hqs[k] as Rect2i).get_center()
+	elif _anchor != "":
+		var ap := _anchor.split(",")
+		anchor = Vector2i(int(ap[0]), int(ap[1]))
+	var g := func(l: Vector2) -> float: return m.ground_at(l)
+	var t0 := Time.get_ticks_msec()
+	var solid := v.cleared_lots()
+	var p := CityZoomSegment.pick(cfg, CityZoomFrame.occupancy(m.prisms), CityZoomPlan.street_set(m.streets, m.plazas), anchor, _run_layers, g, -1, solid)
+	var t: CityZoomTarget = p["target"]
+	if t == null:
+		t = CityZoomTarget.for_layers(cfg, _run_layers)
+	var cs: Dictionary = (p["check"] as Dictionary).get("staged", {})
+	print("NRZOOM RUN solid_lots=%d" % solid.size())
+	print("NRZOOM RUN layers=%d anchor=%s pick_ms=%d strict=%s staged=%s centre=%s look=%s half_len=%.1f score=%.3f fill=%s melt=%s reason=%s" % [_run_layers, str(anchor), Time.get_ticks_msec() - t0, str(p["strict"]), str(p["staged"]), str(t.centre), str(t.look), t.half_len_lots, float(p["score"]), str(cs.get("fill", "-")), str(cs.get("melt", "-")), String(p["reason"])])
+	return t
+
+
+## B-103: a measured slide over every layer (set_iso cost and the rebuild counters per layer), then the --poses captures.
+func _run_poses(v: CityView3D) -> void:
+	var cfg := v.cfg
+	var zs := v.zoom_street
+	var dress: Node = zs.get_child(1)
+	var road: Node = zs.get_child(2)
+	for pass_i in 2:
+		for k in _target.layers:
+			_front = _target.frontage_at(_target.layer_camera_along(cfg, k))
+			var cam := stage_cam(v, 5)
+			var t0 := Time.get_ticks_usec()
+			v.set_iso(cam)
+			var dt := Time.get_ticks_usec() - t0
+			await _settle(3)
+			print("NRZOOM SLIDE pass=%d layer=%d along=%.2f set_iso_us=%d on_run=%s skip_rebuilds=%d road_rebuilds=%d dress_rebuilds=%d hidden=%d infill=%d chunks=%d" % [pass_i, k, _target.layer_camera_along(cfg, k), dt, str(zs.run_for(v.iso) != null), zs.rebuilds, int(road.get("rebuilds")), int(dress.get("rebuilds")), v.zr_hidden.size(), zs._infill.count if zs._infill.visible else 0, v.chunks_built()])
+	for k in _poses:
+		_front = _target.frontage_at(_target.layer_camera_along(cfg, k))
+		v.set_iso(stage_cam(v, 5))
+		await _settle(_settle_n)
+		_report(v, 5)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(_out.path_join("%s_L%d.png" % [_name, k]))
+		await _settle(2)
