@@ -9,25 +9,25 @@ const PATH := "res://content/config/deface_look.tres"
 
 @export_group("Wheel")
 ## Your wedge is a vinyl sticker (pale face, halftone dots, white die-cut, ink keyline); the corp's is enamel.
-@export var vinyl_ours: Color = Color("#F7DDE6")
-@export var vinyl_dot: Color = Color("#E79BB8")
-@export var enamel_corp: Color = Color("#2E3640")
-@export var enamel_bevel: Color = Color("#47525E")
-@export var enamel_rim: Color = Color("#2FA39A")
+@export var vinyl_ours: Color = Palette.NO_TINT
+@export var vinyl_dot: Color = Palette.NO_TINT
+@export var enamel_corp: Color = Palette.NO_TINT
+@export var enamel_bevel: Color = Palette.NO_TINT
+@export var enamel_rim: Color = Palette.NO_TINT
 ## The corp's seal: the enamel lid over a wedge (marked SEALED) and its wall: a steel bar on the boundary.
-@export var enamel_lid: Color = Color("#1B2027")
-@export var enamel_steel: Color = Color("#9AA6B2")
+@export var enamel_lid: Color = Palette.NO_TINT
+@export var enamel_steel: Color = Palette.NO_TINT
 @export var steel_px: float = 9.0
 ## Halftone dots on your wedges: spacing and radius (px).
 @export var dot_step: float = 14.0
 @export var dot_px: float = 1.6
 ## The die-cut white and the ink keyline of every sticker; the keyline's width (px).
-@export var die_cut: Color = Color("#FBF8F2")
-@export var keyline: Color = Color("#0B0B10")
+@export var die_cut: Color = Palette.NO_TINT
+@export var keyline: Color = Palette.NO_TINT
 @export var keyline_px: float = 2.0
 ## The engraved integrity on corp enamel and the ink integrity on your vinyl.
-@export var engraved: Color = Color("#C8D2DC")
-@export var ink_on_vinyl: Color = Color("#2A1A22")
+@export var engraved: Color = Palette.NO_TINT
+@export var ink_on_vinyl: Color = Palette.NO_TINT
 
 @export_group("Stickers")
 ## Bible 2.9: the die-cut border is this share of the lettering size, at most `die_cut_max` px.
@@ -38,8 +38,8 @@ const PATH := "res://content/config/deface_look.tres"
 @export var status_inset: float = 20.0
 ## Status stickers in their family's colour (status id -> colour); a status not listed takes the side's colour.
 @export var status_colors: Dictionary = {}
-@export var status_buff: Color = Color("#3D7BFF")
-@export var status_debuff: Color = Color("#FF3DA8")
+@export var status_buff: Color = Palette.NO_TINT
+@export var status_debuff: Color = Palette.NO_TINT
 ## How a status's pencil value is written, per duration rule ("stacks" = x2, "turns" = 1 turn, "none" = no pencil),
 ## and per status id where the rule alone does not say (TRACED has no count).
 @export var value_modes: Dictionary = {}
@@ -48,7 +48,7 @@ const PATH := "res://content/config/deface_look.tres"
 @export var value_gap: float = 8.0
 ## Your wall: a sticker plank on the boundary (length, thickness px).
 @export var plank_size: Vector2 = Vector2(64.0, 14.0)
-@export var plank_color: Color = Color("#FF3DA8")
+@export var plank_color: Color = Palette.NO_TINT
 ## The resting tilt range of the stickers on the glass (deg, ±).
 @export var tilt_max_deg: float = 8.0
 ## Gloss band alpha and share of the face it covers.
@@ -59,13 +59,13 @@ const PATH := "res://content/config/deface_look.tres"
 ## A program sticker's die-cut silhouette per card kind (burst, shield, bomb, wriggle, spin, tag) and its colour.
 @export var kind_shapes: Dictionary = {}
 @export var kind_colors: Dictionary = {}
-@export var kind_default: Color = Color("#B07CFF")
+@export var kind_default: Color = Palette.NO_TINT
 ## The type plate: teal for a program you aim at a segment, lilac for one you don't.
-@export var plate_aimed: Color = Color("#2FD3C4")
-@export var plate_free: Color = Color("#B9A2FF")
+@export var plate_aimed: Color = Palette.NO_TINT
+@export var plate_free: Color = Palette.NO_TINT
 ## The yellow cost dot (RAM), grey when it cannot be paid; the dot's radius (px).
-@export var cost_dot: Color = Color("#FFE200")
-@export var cost_dot_off: Color = Color("#8A8F99")
+@export var cost_dot: Color = Palette.NO_TINT
+@export var cost_dot_off: Color = Palette.NO_TINT
 @export var cost_dot_px: float = 13.0
 ## Lettering: the name (Anton px), the plate word, the key chip (mono px).
 @export var name_px: int = 22
@@ -106,7 +106,7 @@ const PATH := "res://content/config/deface_look.tres"
 ## The COMMIT replay: seconds per played step; the corp-teal 0/1 bits round the rim (count, glyph px range, the
 ## white-hot flash at decode).
 @export var replay_step_s: float = 0.7
-@export var bits_color: Color = Color("#2FD3C4")
+@export var bits_color: Color = Palette.NO_TINT
 @export var bits_count: int = 14
 @export var bits_px: Vector2i = Vector2i(19, 25)
 @export var bits_hot_s: float = 0.08
@@ -114,8 +114,8 @@ const PATH := "res://content/config/deface_look.tres"
 @export_group("Stamps")
 ## The win stamp (yellow vinyl on the hub) and the loss stamp, Anton px.
 @export var stamp_px: int = 34
-@export var stamp_win: Color = Color("#FFE200")
-@export var stamp_loss: Color = Color("#FF1C2C")
+@export var stamp_win: Color = Palette.NO_TINT
+@export var stamp_loss: Color = Palette.NO_TINT
 
 
 static var _shared: DefaceLook = null
