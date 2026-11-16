@@ -83,6 +83,13 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
   adds a crafted mod copy so a legal `mstrip` stays probed; `test_raid_setup` GEN_REFUSED re-probed (the seed 4
   campaign's generated layouts are all legal now); `test_raid_plan` undo test at move 1016.
 
+### 2026-11-16 — Campaign B port: netrun street segment, option 1 (build's call, designer asleep)
+Art (A-132): no clean 16-22 lot run exists on seed 7's 3-lot blocks (2-6 cross streets in any long frontage), so the
+segment API alone cannot frame an 8 / 10 layer street. Options: (1) the staged street fills cross streets and melts the
+near block along the run; (2) no slide, 2-3 cut frames per street; (3) re-tune the frame scorer only. Build picked (1):
+the designer approved one continuous staged street of connected rooms ("Keep the web"); (2) breaks it into cuts, (3)
+cannot reach the length. View only. The designer reviews the captures in the morning and may overrule.
+
 ### 2026-11-16 — Campaign B port: netrun street on art's staged street, wall bars, Tab wedges (slice S8a2)
 - The street view (`scripts/ui/b/b_street_view.gd`) now draws the real 3D city at street level (`StreetCity`, a
   CityView3D with the zoom rules and layers on: art's `city_zoom_*` seams) under art's street camera
@@ -135,6 +142,48 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
   each flip.
 - Open (designer): the player word for a supporter's reduced share ("covering at 15%" kept from the page; "cover" also
   names COVER FIRE and the cover readout, NAME_MAP row SY4a).
+
+### 2026-11-16 — Art: the staged street covers the whole netrun run (B-103, option 1 of A-132; art/staged-street-run)
+View only; no rule, state, save or schema change. Build ruled option 1 while the designer sleeps; the look is DRAFT for review.
+1. **One run per target.** `CityZoomStreet.set_target(t)` with a layered target (`CityZoomTarget.for_layers`) builds a `CityZoomRun`
+   once: the 3 staged rows over the segment plus `zr_run_margin_lots` (1) each end; every lot from the staged rows back to the
+   camera line plus `zr_run_back_lots` (1) melts (buildings there are hidden as occluders, hosts never; the lots draw as wet
+   forecourt, near cross streets included); every gap in the frontage row (cross street, empty lot) gets a view-only infill building.
+   While the street camera stands on the run (`CityZoomRun.on_cam`: Street band, staging on, the target's look, eye inside the run)
+   the occluder classes, the staged road and the road mesh rect are the run's, fixed for the whole slide. Off the run (or
+   `zr_run_on` false, or no layered target) the round-3 per-camera staging is unchanged; the City band is untouched.
+2. **Infill look.** The nearest frontage building within `zr_run_fill_search_lots` (4) is the facade template (key, territory,
+   ink, setbacks), the height the mean of the nearest buildings either side, flat roof, plain family mesh, the view's building
+   material (same facade grammar and zoom uniforms); the storefront dressing treats it as a frontage building. Never in the model.
+3. **Picker.** `CityZoomSegment.check_staged` scores the run on the staged maps (`CityZoomRun.staged_maps`): eligible, no pose
+   gated, at most `zr_run_max_fill_share` (0.35) of the frontage row filled (the staging closes gaps in a wall; it does not invent
+   one). `pick` order: strict, then staged (min pose score, then lot / look), then relaxed. The slope gate still applies.
+- Landmark and staged-compound lots (`CityView3D.cleared_lots`) are `solid`: never melted, scored as towers, never a gap, so the
+  picker rejects a run whose camera they block (the landmarks are not prisms; without this the end cameras stood in Meridian's HQ).
+- Seed 7 measured (full city, anchor Meridian HQ 48,40): an 8-layer (centre 53.5,47.5) and a 10-layer run (49.5,53.5), both
+  looking N, stage clean (7 / 8 infill lots, min pose score 0.56 / 0.47). Slide: one chunk and one road rebuild on entry; the
+  per-camera storefront dressing still rebuilds every ~2 layers (0.4-0.7 s). A pick near a flat site takes ~2.5-3 s. Around Halcyon, Orbital and Solace every eligible run fails the slope gate
+  (A2 terrain), so those still fall back to the relaxed pick.
+- Open questions for the designer: (a) the infill look (template facade vs a dedicated gap building); (b) whether hills should be
+  staged too (flatten the ground under the run) so Halcyon / Orbital / Solace get staged runs; (c) the 0.35 fill cap.
+
+### 2026-11-16 — Art: the netrun zoom target grows with street depth; a per-site segment picker (art/zoom-segment, for S8a2)
+View only; no rule or state change. Answers build's S8a2 ask (the street camera runs off the 12-lot default segment).
+1. **Length from layers.** `CityZoomTarget.for_layers(cfg, layers, centre, look)`: half length = layers x
+   `zr_layer_pitch_lots` (2.0) / 2 + `zr_segment_margin_lots` (1.0). A site street of 8 layers is 18 lots and the HQ street of 10 is 22.
+   The camera's along-street pose for layer k is the layer middle clamped so the 8.4-lot frame never leaves the segment
+   (`layer_camera_along`); 1 lot of margin keeps the end layer inside the frame's 8% edge margin. `make()` (12 lots) is unchanged.
+2. **Per-site picker** `CityZoomSegment.pick` (search `zr_segment_search_lots` 12 around the anchor). Strict run: a staged row is street over
+   the whole run, the frontage row has at most `zr_segment_max_cross_lots` (0) street lots, and CityZoomFrame.score is ungated at every camera
+   pose; best by min pose score, ties by centre lot x, y, look.
+3. **Measured on seed 7: no strict run exists.** The dense core has 3-lot blocks between 1-lot local streets, so a built frontage with a street
+   in front is at most 5 lots long (outside two 10-13 lot edges). No CityZoomFrame.score frame in lots (-10..70, -40..30) is ungated: the eye
+   lot sits in the opposite block (806 frames) or the ground slopes (818). The default target itself is gated at its centre pose. So with
+   `zr_segment_relaxed` (true) the picker falls back to the run with the fewest cross-street lots, then the fewest gated poses, the fewest prism
+   lots between camera line and staged rows, and the best raw frame score. With no eligible run at all, the default target lengthened.
+- Open questions for the designer / art: (a) whether cross streets in the frontage are acceptable in the Campaign B street (every 16-22 lot
+  run in the core has 2-6) or the staging should fill them (a new view rule); (b) the frame scorer's open-wedge and eye gates predate the
+  P1 street grid and reject every core frame; they need re-tuning against the view's occluder melt before strict picks can exist.
 
 ### 2026-11-15 — Campaign B port: screens part 1 (slice S8a; placeholders, art owns the look)
 First playable Godot build of Campaign B: `scenes/b/b_game.tscn` (BGame root; `project.godot` untouched, so the old title

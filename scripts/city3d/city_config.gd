@@ -1739,6 +1739,28 @@ extends Resource
 @export var zr_hl_beam_k: float = 3.0
 ## Round 7b: the outline colour (default cyan, as before); set apart from the highway cyan line.
 @export var zr_hl_edge_color: Color = Color(1.0, 0.18, 0.62)
+## Campaign B street depth (art call 2026-11-15 "zoom window for 8 / 10 layers"; CityZoomTarget.for_layers, CityZoomSegment): a street of N layers is a target segment of N x
+## `zr_layer_pitch_lots` lots (3.5 layers fit inside the street camera's 8.4-lot frame at a pitch of 2 lots) plus `zr_segment_margin_lots` at each end (1 lot keeps the end layer inside the
+## frame's 8% edge margin when the camera is clamped to the segment). CityZoomSegment.pick looks for such a run within `zr_segment_search_lots` (square radius) of a site's anchor lot.
+@export var zr_layer_pitch_lots: float = 2.0
+@export var zr_segment_margin_lots: float = 1.0
+@export var zr_segment_search_lots: int = 12
+## A strict run allows `zr_segment_max_cross_lots` street lots in its frontage row (0: no cross street at all). The seed-7 city has 3-lot blocks between 1-lot local streets and no ungated
+## street frame (CityZoomFrame.score) anywhere in the dense core, so no strict 16+ lot run exists there; with `zr_segment_relaxed` the picker then takes the run with the fewest cross-street
+## lots, then the fewest gated camera poses, then the fewest prism lots between the camera line and the staged rows (the occluders the view must melt), then the best frame score.
+@export var zr_segment_max_cross_lots: int = 0
+@export var zr_segment_relaxed: bool = true
+## Campaign B staged run (B-103, build's call for option 1 of A-132; CityZoomRun): with a target of N layers set on the zoom node (CityZoomStreet.set_target), the staged street covers the WHOLE
+## run once per target, not one camera pose: the staged rows run the segment length plus `zr_run_margin_lots` at each end, every building between the staged rows and the camera line (and
+## `zr_run_back_lots` behind it) melts as an occluder, the near side reads as wet forecourt, and every gap in the frontage row (a cross street, an empty lot) gets a view-only infill building
+## (the nearest frontage building within `zr_run_fill_search_lots` lots is its facade template; its height the mean of the nearest buildings either side). CityZoomSegment.pick then accepts a
+## run the staging makes clean (after a strict run, before the relaxed fallback). Street band only (CityZoomStage.active); off: the round-3 per-camera staging.
+@export var zr_run_on: bool = true
+@export var zr_run_margin_lots: float = 1.0
+@export var zr_run_back_lots: float = 1.0
+@export var zr_run_fill_search_lots: int = 4
+## A staged pick (CityZoomSegment.check_staged) fills at most this share of its frontage row: the staging closes cross streets in a street wall (the core: 1 lot in 4), it never invents a whole one.
+@export var zr_run_max_fill_share: float = 0.35
 ## Round 7 motion pass: neon sign flicker (CityZoomFlicker; shaders/lib/zr_flicker.gdshaderinc). Street set: `share` of the neon signs flicker; per sign per `slot_s` seconds one event at most: a dip with
 ## probability `p_dip` (to 1 - `depth`, `dip_s` long) or, rarely (`p_dead`), one letter in `dead_frac` drops to 1 - `dead_depth`. The City band uses the slower `zr_flick_city_*` set (no dead letters).
 ## At most one event per slot and the slot is never under 0.5 s: no strobe (photosensitivity). `zr_flick_on` false, or reduce motion with `zr_flick_reduce_off`, or a frozen capture: no flicker at all.

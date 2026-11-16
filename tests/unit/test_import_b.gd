@@ -22,9 +22,7 @@ const S6_SCRIPTS: Array[String] = ["raid_layout.gd", "raid_layout_validator.gd",
 const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"],  # the page cfg field `sig` (signature plan on), not the step
 	"b_campaign_raid.gd": ["thr"],  # the page rctx field `thr` (the Heat threshold of the raid), not the step
 	"b_campaign_session.gd": ["thr", "cr"],  # `thr` as above; `cr` = the restation pay kind "credits" (page moveCr), not the step
-	# SY4a: S8a's wheel label tr("SEALED") (a TextDb key, red on port-campaign-b 3cee90a6); the screens owner should
-	# move it to a B_* key and drop this entry
-	"b_fight_view.gd": ["SEALED"]}
+	"b_raid_view.gd": ["thr"]}  # S8c: the raid screen's work order reads rctx `thr` (the Heat mark), not the step
 
 var _lib: RefCounted = null
 

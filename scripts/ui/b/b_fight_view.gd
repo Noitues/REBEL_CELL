@@ -733,7 +733,7 @@ func _draw_wheel() -> void:
 			DefaceMarks.WEDGE_SEALED:
 				_wheel.draw_colored_polygon(poly, look.enamel_lid)
 				_wheel.draw_polyline(_wedge_outline(i, R_IN + 6, R_OUT - 6), look.enamel_steel, 2.0, true)
-				_wheel.draw_string(mono, mid + Vector2(-40, -30), tr("SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
+				_wheel.draw_string(mono, mid + Vector2(-40, -30), TextDb.ui_text("B_WEDGE_SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
 					UiTheme.font_px(UiTheme.CAPTION), look.enamel_rim)
 			_:
 				_wheel.draw_colored_polygon(poly, look.enamel_corp.lightened(0.12) if hot else look.enamel_corp)

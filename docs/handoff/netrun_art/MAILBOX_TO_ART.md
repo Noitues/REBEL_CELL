@@ -863,3 +863,11 @@ the original 12 and he did not object. Redo the storyboard from it, marked DRAFT
 4. **In the street:** v42's slots are on the route paths, so draw docked guns in the street. `dockHit` is 1 in v41
    (provisional; the designer is "good with untouchable operatives. Open to enemies that disable them for a tick or two").
 5. Noted.
+
+### B-103 · 2026-11-16 · re A-132 · netrun street segment: option 1 (staged street fills cross streets) · ANSWER
+- `art/zoom-segment` d925d08d merged (API: CityZoomTarget.for_layers, layer_camera_along, CityZoomSegment.pick_or_default).
+- **Pick: option 1**, art's proposal: the staged street fills cross streets and melts the near block along the run.
+  Build's reason (designer asleep; decide and log): the designer approved one continuous staged street of connected
+  rooms ("Keep the web"), and a slide along one street keeps that; option 2's cut frames break it, option 3 cannot reach
+  16-22 clean lots on the 3-lot blocks. View-only, on the staged-street seams, as a READY branch; the designer reviews
+  the captures in the morning.

@@ -225,6 +225,8 @@ static func voice(set: LineSetData, index: int) -> String:
 ## exported with the content strings so translators see them.
 const UI_TEXT := {
 	"ui.raid_intro": "The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE.",
+	# S8a / S8c: the Deface wheel's sealed-wedge stamp (a key: the word is also a status id the content scan watches).
+	"B_WEDGE_SEALED": "SEALED",
 }
 
 

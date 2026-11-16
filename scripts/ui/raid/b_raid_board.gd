@@ -1,0 +1,281 @@
+class_name BRaidBoard
+extends Control
+## Raid board (S8c placeholder marks over the 3D city at raid zoom; art seam `RaidBoard`, art's look code replaces
+## the marks under `scripts/ui/raid/look/`). Draws from what the view hands in, never changes state:
+## the faint cell grid, the corp routes (red pencil) with their entries, HQ / core, the sites; the posts (class
+## color), the slots of a held piece (cyan corner brackets, lit), the dock radius, docked pieces (tag on a role pad,
+## tether to the post), placed devices; the hovered cell (yellow brackets + the piece's reach when legal, a red struck
+## circle + the rules' short word when refused); hovering a piece or a post shows its reach. Playback: the frame's
+## units, shots (tracers from the slot), kills (X, with who did it) and chain callouts.
+
+## A cell was pressed (left: place / pick, right: drop the held piece).
+signal cell_pressed(cell: int, button: int)
+## The hovered cell changed (-1 = none).
+signal hover_changed(cell: int)
+
+var gs: BCampaignSession = null
+var model: BRaidPlaceModel = null
+## The raid state drawn (the raid, or the briefing's preview of it).
+var rs: BRaidState = null
+var centers := PackedVector2Array()
+var polys: Array[PackedVector2Array] = []
+## The held piece ("" = none) and the hovered cell (-1 = none): view selections, not game state.
+var held: String = ""
+var hover: int = -1
+## Playback: the round record and the frame shown ({} = planning).
+var ev: Dictionary = {}
+var frame: Dictionary = {}
+## Dim the board (the aftermath).
+var dim: bool = false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	gui_input.connect(_input_board)
+	mouse_exited.connect(func() -> void: set_hover(-1))
+
+
+## Sets the hovered cell (the view and the tests call it like the mouse does).
+func set_hover(c: int) -> void:
+	if c == hover:
+		return
+	hover = c
+	hover_changed.emit(c)
+	queue_redraw()
+
+
+func _input_board(e: InputEvent) -> void:
+	var mm := e as InputEventMouseMotion
+	if mm != null:
+		set_hover(BRaidStage.cell_at(polys, mm.position))
+		return
+	var mb := e as InputEventMouseButton
+	if mb != null and mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
+		var c: int = BRaidStage.cell_at(polys, mb.position)
+		set_hover(c)
+		cell_pressed.emit(c, mb.button_index)
+		accept_event()
+
+
+## The screen center of cell `c` (art seam: pieces stand here).
+func cell_center(c: int) -> Vector2:
+	return centers[c] if c >= 0 and c < centers.size() else Vector2.ZERO
+
+
+func _cell_px() -> float:
+	if polys.is_empty():
+		return 24.0
+	var p: PackedVector2Array = polys[0]
+	return maxf(8.0, (p[0].distance_to(p[2]) + p[1].distance_to(p[3])) * 0.25)
+
+
+func _draw() -> void:
+	if gs == null or rs == null or model == null or centers.is_empty():
+		return
+	var s: BRaidState = rs
+	var g: RaidGrid = s.grid
+	var font: Font = get_theme_default_font()
+	var px: float = _cell_px()
+	var fs: int = UiTheme.font_px(UiTheme.CAPTION)
+	# Faint cell grid, the street cells a little stronger.
+	for cl in g.cells:
+		var poly: PackedVector2Array = polys[cl.id]
+		if cl.road:
+			draw_colored_polygon(poly, Color(BRaidLook.GRID, 0.10))
+		var ring := poly.duplicate()
+		ring.append(poly[0])
+		draw_polyline(ring, Color(BRaidLook.GRID, 0.16 if cl.road else 0.07), 1.0)
+	# Corp routes (red pencil), entry badge with the route letter.
+	for p in g.paths:
+		var pts := PackedVector2Array()
+		for c in p.cells:
+			pts.append(centers[c])
+		draw_polyline(pts, Color(BRaidLook.ROUTE, 0.85), maxf(2.0, px * 0.12), true)
+		if not pts.is_empty():
+			draw_circle(pts[0], px * 0.32, BRaidLook.ROUTE)
+			_text(font, pts[0], char(65 + p.id), fs, Palette.INK)
+	# Sites and the HQ / core.
+	for st in g.sites:
+		var sc: Vector2 = centers[int(st["cell"])]
+		draw_rect(Rect2(sc - Vector2(px, px) * 0.45, Vector2(px, px) * 0.9), Palette.NOTE_PAPER, false, 2.0)
+		_text(font, sc + Vector2(0, -px * 0.6), String(st["id"]), fs, Palette.NOTE_PAPER)
+	if g.hq >= 0 and g.hq < centers.size():
+		var hc: Vector2 = centers[g.hq]
+		draw_circle(hc, px * 0.42, Color(Palette.CELL_PINK, 0.85))
+		_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
+	_draw_slots(px)
+	_draw_pieces(font, px, fs)
+	if not frame.is_empty():
+		_draw_frame(font, px, fs)
+	else:
+		_draw_hover(font, px, fs)
+	if dim:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.NIGHT_SKY, 0.6))
+
+
+func _draw_slots(px: float) -> void:
+	if not model.planning() or not frame.is_empty():
+		return
+	var lit: Dictionary = {}
+	if held != "":
+		for c in model.slots(held):
+			lit[c] = true
+		var rad: Dictionary = model.radius(held)
+		if not rad.is_empty():
+			_dash_square(int(rad["center"]), int(rad["r"]), BRaidLook.class_color(gs.cr.op_classes, _held_cls()))
+	# Every post's slots as corner brackets; the held piece's slots lit.
+	var seen: Dictionary = {}
+	for pc in model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON:
+			continue
+		for c in model.slots(String(pc["id"])):
+			seen[c] = true
+	for c in lit:
+		seen[c] = true
+	for c in seen:
+		var on: bool = lit.has(c)
+		if on:
+			draw_colored_polygon(polys[c], Color(BRaidLook.GRID, 0.22))
+		_brackets(int(c), Color(BRaidLook.GRID, 0.95 if on else 0.45), 2.0 if on else 1.0)
+		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held:
+			draw_circle(centers[c] + Vector2(px * 0.4, -px * 0.4), px * 0.1, BRaidLook.BAD)
+
+
+func _held_cls() -> String:
+	var p: Dictionary = model.piece(held)
+	for po in model.posts():
+		if int(po["oid"]) == int(p.get("owner", -2)):
+			return String(po["cls"])
+	return ""
+
+
+func _draw_pieces(font: Font, px: float, fs: int) -> void:
+	var post_at: Dictionary = {}
+	for po in model.posts():
+		if int(po["cell"]) >= 0:
+			post_at[int(po["oid"])] = int(po["cell"])
+	for pc in model.pieces():
+		var at: int = int(pc["at"])
+		if at < 0:
+			continue
+		var c: Vector2 = centers[at]
+		match String(pc["kind"]):
+			BRaidPlaceModel.WEAPON:
+				if post_at.has(int(pc["owner"])):
+					_dash_line(centers[post_at[int(pc["owner"])]], c, Color(BRaidLook.weapon_color(gs.RK, String(pc["key"])), 0.8))
+				var r := Rect2(c - Vector2(px * 0.5, px * 0.22), Vector2(px, px * 0.44))
+				draw_rect(r.grow(2.0), BRaidLook.weapon_color(gs.RK, String(pc["key"])))
+				draw_rect(r, Palette.PAPER)
+				_text(font, c, BRaidLook.weapon_tag(gs.RK, String(pc["key"]), int(pc["st"])), fs, Palette.INK)
+			BRaidPlaceModel.DEVICE:
+				draw_rect(Rect2(c - Vector2(px, px) * 0.25, Vector2(px, px) * 0.5), Palette.CRT_AMBER)
+				_text(font, c, String(pc["key"]).left(1), fs, Palette.INK)
+	var dimmed: bool = held != ""
+	for po in model.posts():
+		if int(po["cell"]) < 0:
+			continue
+		var pc2: Vector2 = centers[int(po["cell"])]
+		var col: Color = BRaidLook.class_color(gs.cr.op_classes, String(po["cls"]))
+		draw_circle(pc2 + Vector2(0, -px * 0.3), px * 0.34, Color(col, 0.42 if dimmed else 1.0))
+		_text(font, pc2 + Vector2(0, -px * 0.3), String(po["cs"]).left(3).to_upper(), fs, Palette.INK)
+
+
+func _draw_hover(font: Font, px: float, fs: int) -> void:
+	if hover < 0 or hover >= centers.size():
+		return
+	if held != "":
+		var why: Dictionary = model.why(held, hover)
+		if why.is_empty():
+			_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
+			_brackets(hover, BRaidLook.PLAN, 3.0)
+		else:
+			var c: Vector2 = centers[hover]
+			draw_arc(c, px * 0.4, 0.0, TAU, 24, BRaidLook.BAD, 3.0)
+			draw_line(c + Vector2(-px, px) * 0.28, c + Vector2(px, -px) * 0.28, BRaidLook.BAD, 3.0)
+			var sh: String = String(why.get("short", ""))
+			if sh != "":
+				_badge(font, c + Vector2(0, -px * 0.75), tr(sh), fs, BRaidLook.BAD)
+		return
+	# Ranges per piece on hover: a docked piece, or a post (all its docked pieces).
+	var pid: String = model.piece_at(hover)
+	if pid != "":
+		_reach(model.reach_cells(model.act_of(pid)), BRaidLook.weapon_color(gs.RK, String(model.piece(pid)["key"])))
+		return
+	for po in model.posts():
+		if int(po["cell"]) == hover:
+			for pc in model.pieces():
+				if int(pc["owner"]) == int(po["oid"]):
+					_reach(model.reach_cells(model.act_of(String(pc["id"]))), BRaidLook.class_color(gs.cr.op_classes, String(po["cls"])))
+
+
+## The cells a piece reaches, hatched in `col` (also the art seam's `reach` layer).
+func _reach(cells: Array[int], col: Color) -> void:
+	for c in cells:
+		draw_colored_polygon(polys[c], Color(col, 0.16))
+		var p: PackedVector2Array = polys[c]
+		draw_line(p[0].lerp(p[1], 0.5), p[3].lerp(p[2], 0.5), Color(col, 0.35), 1.0)
+
+
+func _draw_frame(font: Font, px: float, fs: int) -> void:
+	var t: int = int(frame.get("t", 0))
+	for u in frame.get("units", []):
+		var c: int = int(u.get("cell", -1))
+		if c < 0 or c >= centers.size():
+			continue
+		var col: Color = BRaidLook.unit_color(gs.RK, String(u["k"]))
+		var off := Vector2(float(int(u["id"]) % 3 - 1), float(int(u["id"]) / 3 % 3 - 1)) * px * 0.18
+		draw_circle(centers[c] + off, px * 0.2, col)
+		_text(font, centers[c] + off, String(u["k"]), fs, Palette.INK)
+	for p in frame.get("pops", []):
+		if p.get("from") == null:
+			continue
+		draw_line(centers[int(p["from"])], centers[int(p["cell"])], Color(Palette.WHITE_HOT, 0.8), 2.0, true)
+		_text(font, centers[int(p["cell"])] + Vector2(px * 0.3, -px * 0.3), "-%d" % int(p["d"]), fs, Palette.WHITE_HOT)
+	for k in ev.get("kills", []):
+		if int(k.get("tick", -1)) != t:
+			continue
+		var kc: Vector2 = centers[int(k["cell"])]
+		draw_line(kc + Vector2(-px, -px) * 0.3, kc + Vector2(px, px) * 0.3, BRaidLook.BAD, 3.0)
+		draw_line(kc + Vector2(-px, px) * 0.3, kc + Vector2(px, -px) * 0.3, BRaidLook.BAD, 3.0)
+		_badge(font, kc + Vector2(0, px * 0.7), String(k.get("by", k.get("how", ""))), fs, BRaidLook.BAD)
+	for cl in frame.get("calls", []):
+		if cl.get("cell") == null:
+			continue
+		_badge(font, centers[int(cl["cell"])] + Vector2(0, -px * 0.9), "%s x%d" % [String(cl["nm"]), int(cl.get("n", 1))], fs, Palette.CELL_ACID)
+
+
+func _brackets(c: int, col: Color, w: float) -> void:
+	var p: PackedVector2Array = polys[c]
+	for i in 4:
+		var a: Vector2 = p[i]
+		draw_line(a, a.lerp(p[(i + 1) % 4], 0.3), col, w)
+		draw_line(a, a.lerp(p[(i + 3) % 4], 0.3), col, w)
+
+
+func _dash_square(center: int, r: int, col: Color) -> void:
+	var g: RaidGrid = rs.grid
+	var cl: RaidGrid.Cell = g.cells[center]
+	var x0: int = clampi(cl.x - r, 0, g.w - 1)
+	var x1: int = clampi(cl.x + r, 0, g.w - 1)
+	var y0: int = clampi(cl.y - r, 0, g.h - 1)
+	var y1: int = clampi(cl.y + r, 0, g.h - 1)
+	var corners: Array[Vector2] = [polys[y0 * g.w + x0][0], polys[y0 * g.w + x1][1], polys[y1 * g.w + x1][2], polys[y1 * g.w + x0][3]]
+	for i in 4:
+		_dash_line(corners[i], corners[(i + 1) % 4], col)
+
+
+func _dash_line(a: Vector2, b: Vector2, col: Color) -> void:
+	draw_dashed_line(a, b, col, 2.0, 6.0)
+
+
+func _text(font: Font, at: Vector2, t: String, fs: int, col: Color) -> void:
+	var w: float = font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+func _badge(font: Font, at: Vector2, t: String, fs: int, col: Color) -> void:
+	var w: float = font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(at - Vector2(w * 0.5 + 4, fs * 0.7), Vector2(w + 8, fs * 1.4))
+	draw_rect(r, Color(Palette.NIGHT_SKY, 0.85))
+	draw_rect(r, col, false, 1.5)
+	_text(font, at, t, fs, col)
