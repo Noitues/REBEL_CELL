@@ -31,6 +31,9 @@ function movesFor(s, AM) {
   const m = [];
   (s.shop || []).forEach((k, i) => m.push("buy:" + i));
   m.push("buy:9", "reroll");
+  /* SY3 (v40): on a docking raid, dock each held weapon on its first two sockets and one far cell, undock it, and place a beacon (refused) */
+  if (AM.dockOn(s)) for (const w of s.wpns.filter(x => x.hold !== null).slice(0, 3)) { const o = s.ops.find(x => x.id === w.hold); const sk = AM.socketsOf(s, o);
+    for (const n of sk.slice(0, 2)) m.push("dock:" + w.id + "@" + n); m.push("dock:" + w.id + "@0", "undock:" + w.id, "place:" + o.id + "@" + AM.GR(s).spotCells[0]) }
   for (const w of s.wpns.slice(0, 6)) { m.push("sell:" + w.id); if (w.hold !== null) m.push("unequip:" + w.id); for (const o of s.ops.slice(0, 2)) m.push("equip:" + w.id + ":" + o.id) }
   const seen = new Set(); for (const w of s.wpns) { const key = w.k + ":" + w.st; if (!seen.has(key)) { seen.add(key); m.push("merge:" + key) } }
   for (const o of s.ops) { m.push("train:" + o.id, "bench:" + o.id); if (o.offers && o.offers.length) m.push("talent:" + o.id + "@0", "talent:" + o.id + "@2", "talent:" + o.id + "@7") }

@@ -340,7 +340,11 @@ static func heat_pct(h: int, cc: BCampaignConfigData) -> int:
 
 ## Places every stationed operative without a cell on the open cell nearest its anchor (page stnAutoPlace): its site
 ## within stnSpread (a supporter within stnSupSpread of the target), or our HQ within stnHqSpread; ties by cell.
+## A docking raid (v40) fixes every operative on its beacon instead (RaidDock.beacons).
 static func auto_place(s: BRaidState, k: RaidContent) -> void:
+	if RaidDock.on(s):
+		RaidDock.beacons(s, k)
+		return
 	var g: RaidGrid = s.grid
 	for o in s.d["ops"]:
 		if not o.get("stn") is Dictionary or o.get("spot") != null:

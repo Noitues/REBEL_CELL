@@ -70,6 +70,8 @@ static func why_place(s: BRaidState, k: RaidContent, id: int, c: int) -> Variant
 		return "No such operative."
 	if s.d.get("result") != null or String(s.d.get("phase", "")) != "plan":
 		return "The round is not in the planning phase."
+	if RaidDock.on(s):
+		return "%s is a beacon: it stays on its site (dock its weapons on sockets: dock:WID@CELL)." % String(o["cs"])
 	if c < 0 or c >= s.grid.cells.size():
 		return "Cell %d does not exist." % c
 	var w: Variant = why_cell(s, k, o, c)
@@ -171,15 +173,19 @@ static func dev_hp0(s: BRaidState, k: RaidContent, dk: String) -> int:
 
 ## Benches an operative whose cell closed and unequips weapons beyond the slots (page normalize).
 static func normalize(s: BRaidState, k: RaidContent) -> void:
-	for o in s.d["ops"]:
-		if o.get("spot") != null and not spot_free(s, k, int(o["spot"]), o):
-			o["last"] = o["spot"]
-			o["spot"] = null
+	var docked: bool = RaidDock.on(s)
+	if not docked:
+		for o in s.d["ops"]:
+			if o.get("spot") != null and not spot_free(s, k, int(o["spot"]), o):
+				o["last"] = o["spot"]
+				o["spot"] = null
 	var A := RaidActs.make(s, k)
 	for o in s.d["ops"]:
 		var h: Array = A.held(o)
 		for i in range(A.slots(o), h.size()):
 			h[i]["hold"] = null
+	if docked:
+		RaidDock.settle(s, k)
 
 
 static func _nogo_ok(s: BRaidState, k: RaidContent, o: Dictionary) -> bool:

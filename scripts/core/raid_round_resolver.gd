@@ -54,6 +54,9 @@ const CH_REDIRECT := "r_ch_redirect_held"
 const CH_SUPPORT := "r_ch_support_reach"
 const CH_ECON := "r_ch_econ_combo"
 
+## The record of a road device the front passed (counted as acted in the device tally, as the page counts it).
+const FX_OVERRUN := "overrun"
+
 var s: BRaidState = null
 var k: RaidContent = null
 var g: RaidGrid = null
@@ -192,7 +195,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		ev["dug"].append({"cs": o["cs"], "spot": o["spot"], "steps": oc["dug"], "armor": oc["armor"]})
 		for c in oc["list"]:
 			if int(c.get("wall", 0)) > 0:
-				var wc: Variant = wall_cell_for(int(o["spot"]))
+				var wc: Variant = wall_cell_for(int(c["cell"]) if c.get("cell") != null else int(o["spot"]))
 				if wc == null:
 					ev["noWall"].append(o["cs"])
 				else:
@@ -222,7 +225,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		if k.device_has(String(d["k"]), "r_dev_beacon"):
 			var cv: Array = []
 			for o in F:
-				if g.cheb(int(o["spot"]), int(d["cell"])) <= lv.beacon_reach:
+				if _beacon_covers(o, d):
 					cv.append(o["cs"])
 			_dfx(d, "covers %s" % ", ".join(cv) if not cv.is_empty() else "covers nobody")
 	# wall auras of operatives (FORTIFIER: +hp within 1), then the starting hp, then mends (MENDER)
@@ -230,7 +233,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		for op in _aura_ops(o, RaidActs.TO_WALLS, "wall_hp"):
 			for c in wall_order:
 				var w3: Dictionary = walls[c]
-				if g.cheb(int(w3["cell"]), int(o["spot"])) <= _n(op.get("radius", 0)):
+				if _reach_from(o, int(w3["cell"]), _n(op.get("radius", 0))):
 					w3["hp"] = int(w3["hp"]) + _n(op.get("n", 0))
 					w3["src"].append(String(o["cs"]))
 	for c in wall_order:
@@ -240,7 +243,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		for op in _aura_ops(o, RaidActs.TO_WALLS, "wall_mend"):
 			for c in wall_order:
 				var w4: Dictionary = walls[c]
-				if g.cheb(int(w4["cell"]), int(o["spot"])) <= _n(op.get("radius", 0)):
+				if _reach_from(o, int(w4["cell"]), _n(op.get("radius", 0))):
 					w4["mend"] = maxi(int(w4.get("mend", 0)), _n(op.get("n", 0)))
 	for d in DV:
 		if int(d["hp"]) <= 0:
@@ -440,7 +443,7 @@ func cell_lost(c: int) -> bool:
 
 ## A device fx record that counts as the device acting (page /burst|slows|shocks|shot by|smashed|fired|covers [A-Z]/).
 static func _acted(t: String) -> bool:
-	for w in ["burst", "slows", "shocks", "shot", "smashed", "fired"]:
+	for w in ["burst", "slows", "shocks", "shot", "smashed", "fired", FX_OVERRUN]:
 		if t.contains(w):
 			return true
 	var i: int = t.find("covers ")
@@ -459,7 +462,7 @@ func _dfx(d: Dictionary, t: String) -> void:
 func _tink(d: Dictionary) -> bool:
 	for o in F:
 		for op in _aura_ops(o, RaidActs.TO_DEVICES, "tinker"):
-			if g.cheb(int(o["spot"]), int(d["cell"])) <= _n(op.get("radius", 0)):
+			if _reach_from(o, int(d["cell"]), _n(op.get("radius", 0))):
 				return true
 	return false
 
@@ -773,7 +776,7 @@ func _ranged_phase(t: int) -> void:
 			continue
 		var tgs: Array = []
 		for o in F:
-			if g.cheb(int(o["spot"]), _uc(u)) <= R:
+			if (not RaidDock.on(s) or lv.dock_hit != 0) and g.cheb(int(o["spot"]), _uc(u)) <= R:
 				tgs.append(o)
 		if tgs.is_empty():
 			continue
@@ -1220,6 +1223,9 @@ func _round_end() -> void:
 		if int(d["hp"]) <= 0:
 			continue
 		if k.device_on_road(String(d["k"])) and cell_lost(int(d["cell"])):
+			# page: "overrun: the front passed it, so it is gone (... lost, fired or not)"; that text matches the page's
+			# tally regex (`fired`), so a road device lost to the front counts as one that acted (SY3, found by the v40 goldens)
+			_dfx(d, FX_OVERRUN)
 			continue
 		keep.append(d)
 	s.d["dev"] = keep
@@ -1247,40 +1253,11 @@ func _round_end() -> void:
 			if slot_depth(sl) >= 0 and slot_def(sl) == null:
 				s.d["contested"][sl["id"]] = ev["round"]
 				ev["contested"].append(sl["id"])
-	# the no-go relocation
-	var lost: Array = []
-	for o in s.d["ops"]:
-		if o.get("spot") != null and not RaidPlacement.spot_free(s, k, int(o["spot"]), o):
-			lost.append(o)
-	lost.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["spot"]) < int(b["spot"]) or (int(a["spot"]) == int(b["spot"]) and int(a["id"]) < int(b["id"])))
-	for o in lost:
-		o["last"] = o["spot"]
-		o["spot"] = null
-	for o in lost:
-		var cand: Array = []
-		for c in g.spot_cells:
-			if not RaidPlacement.spot_free(s, k, c, o):
-				continue
-			var taken: bool = false
-			for x in s.d["ops"]:
-				if x.get("spot") != null and int(x["spot"]) == c:
-					taken = true
-			for dv in s.d["dev"]:
-				if int(dv["cell"]) == c and int(dv["hp"]) > 0 and not k.device_on_road(String(dv["k"])):
-					taken = true
-			if not taken:
-				cand.append(c)
-		var last: int = int(o["last"])
-		cand.sort_custom(func(a: int, b: int) -> bool:
-			var da: int = g.cheb(a, last)
-			var db: int = g.cheb(b, last)
-			return da < db or (da == db and a < b))
-		if not cand.is_empty():
-			o["spot"] = cand[0]
-			# the page's record line, kept as written so the state compares (S6b); the view maps it to text (S8)
-			ev["benched"].append("%s moved %s → %s (the corp took the ground beside %s)" % [o["cs"], RaidLayout.cell_name(last, g.w), RaidLayout.cell_name(int(cand[0]), g.w), RaidLayout.cell_name(last, g.w)])
-		else:
-			ev["benched"].append("%s benched (no free legal cell near %s)" % [o["cs"], RaidLayout.cell_name(last, g.w)])
+	# the no-go relocation (v40 dockOverrun 1: the docked weapons move instead; the beacons stay)
+	if RaidDock.on(s) and lv.dock_overrun != 0:
+		ev["benched"].append_array(RaidDock.overrun(s, k))
+	else:
+		_relocate()
 	s.d["moveNote"] = (ev["benched"] as Array).duplicate()
 	s.d["leak"] = int(s.d.get("leak", 0)) + (ev["breaches"] as Array).size()
 	if not s.d.has("leakK") or s.d["leakK"] == null:
@@ -1356,3 +1333,60 @@ static func make_result(st: BRaidState, outcome: String) -> Dictionary:
 	return {"outcome": outcome, "units": units, "killed": killed, "leaked": int(st.d.get("leak", 0)), "leakK": (st.d.get("leakK", {}) as Dictionary).duplicate(),
 		"kept": FRONT_SCALE - int(st.d["front"]), "front": st.d["front"], "core": st.d["core"], "coreMax": st.lv.core, "rounds": (st.d["hist"] as Array).size(),
 		"fight": st.d.get("fight"), "seed": st.d.get("seed"), "doctrine": st.d.get("doctrine")}
+
+
+## The no-go relocation (page resolveRound): an operative whose cell closed moves to the nearest free legal cell, else it is benched; the lines go to the result.
+func _relocate() -> void:
+	var lost: Array = []
+	for o in s.d["ops"]:
+		if o.get("spot") != null and not RaidPlacement.spot_free(s, k, int(o["spot"]), o):
+			lost.append(o)
+	lost.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["spot"]) < int(b["spot"]) or (int(a["spot"]) == int(b["spot"]) and int(a["id"]) < int(b["id"])))
+	for o in lost:
+		o["last"] = o["spot"]
+		o["spot"] = null
+	for o in lost:
+		var cand: Array = []
+		for c in g.spot_cells:
+			if not RaidPlacement.spot_free(s, k, c, o):
+				continue
+			var taken: bool = false
+			for x in s.d["ops"]:
+				if x.get("spot") != null and int(x["spot"]) == c:
+					taken = true
+			for dv in s.d["dev"]:
+				if int(dv["cell"]) == c and int(dv["hp"]) > 0 and not k.device_on_road(String(dv["k"])):
+					taken = true
+			if not taken:
+				cand.append(c)
+		var last: int = int(o["last"])
+		cand.sort_custom(func(a: int, b: int) -> bool:
+			var da: int = g.cheb(a, last)
+			var db: int = g.cheb(b, last)
+			return da < db or (da == db and a < b))
+		if not cand.is_empty():
+			o["spot"] = cand[0]
+			# the page's record line, kept as written so the state compares (S6b); the view maps it to text (S8)
+			ev["benched"].append("%s moved %s → %s (the corp took the ground beside %s)" % [o["cs"], RaidLayout.cell_name(last, g.w), RaidLayout.cell_name(int(cand[0]), g.w), RaidLayout.cell_name(last, g.w)])
+		else:
+			ev["benched"].append("%s benched (no free legal cell near %s)" % [o["cs"], RaidLayout.cell_name(last, g.w)])
+
+
+## An operative's works reach `cell` within `r` (page anc: from the beacon, and with the dock on from every socket of
+## its own docked weapons).
+func _reach_from(o: Dictionary, cell: int, r: int) -> bool:
+	for c in RaidDock.anchors(s, o):
+		if g.cheb(int(c), cell) <= r:
+			return true
+	return false
+
+
+## Whom a BEACON device covers (page): the operative's cell within beaconReach; with the dock on, any of its acts'
+## cells (the docked weapons that fire).
+func _beacon_covers(o: Dictionary, d: Dictionary) -> bool:
+	if not RaidDock.on(s):
+		return g.cheb(int(o["spot"]), int(d["cell"])) <= lv.beacon_reach
+	for a in acts:
+		if a.get("opId") != null and int(a["opId"]) == int(o["id"]) and a.get("cell") != null and g.cheb(int(a["cell"]), int(d["cell"])) <= lv.beacon_reach:
+			return true
+	return false

@@ -272,6 +272,17 @@ const PROTO_IDS: Dictionary = {
 	"stn_hq_spread": "stnHqSpread",
 	"stn_spread": "stnSpread",
 	"stn_sup_spread": "stnSupSpread",
+	"dock_hit": "dockHit",
+	"dock_hq": "dockHq",
+	"dock_max": "dockMax",
+	"dock_max_hq": "dockMaxHq",
+	"dock_min": "dockMin",
+	"dock_overrun": "dockOverrun",
+	"dock_per_socket": "dockPerSocket",
+	"dock_radius": "dockRadius",
+	"dock_radius_hq": "dockRadiusHq",
+	"dock_rule": "dockRule",
+	"dock_gap": "dockGap",
 }
 
 @export_group("(no group)")
@@ -959,6 +970,34 @@ const PROTO_IDS: Dictionary = {
 @export_group("v38 site raid")
 ## v38 site raid: cells from the target site a supporter from the next site may stand (on their own side of it)
 @export var stn_sup_spread: int = 0
+
+@export_group("v40 dock")
+## v40 dock: 0 = corp snipers, mortars and EMPs cannot hit a beacon (v39 suppressed the operative); 1 = they still suppress the beacon as in v39
+@export var dock_hit: int = 0
+## v40 dock: set by the game: this raid is the PURGE (the larger radius)
+@export var dock_hq: int = 0
+## v40 dock: most sockets one beacon offers (site raid; the nearest win)
+@export var dock_max: int = 0
+## v40 dock: the same for the PURGE
+@export var dock_max_hq: int = 0
+## v40 dock: when a layout has fewer intersections than this near a beacon, the nearest street cells fill the sockets up to this many
+@export var dock_min: int = 0
+## v40 dock: 0 = sockets stay open and weapons stay docked whatever the front does (the gear is bolted on); 1 = ground the corp holds closes its sockets: a weapon on it moves to the nearest free socket after the round, or is undocked
+@export var dock_overrun: int = 0
+## v40 dock: weapons one socket holds
+@export var dock_per_socket: int = 0
+## v40 dock: cells from the beacon within which a weapon may dock (site raid)
+@export var dock_radius: int = 0
+## v40 dock: the same for the PURGE at HQ
+@export var dock_radius_hq: int = 0
+
+@export_group("v40 dock (0/1)")
+## v40 dock (0/1): 1 = in a site raid or the PURGE the operative is a fixed beacon and each weapon it runs is docked on a socket (a street intersection) near it; 0 = v39 exactly (the operative stands on a cell and fires what it carries)
+@export var dock_rule: int = 0
+
+@export_group("v40 dock (only with dockOverrun 1)")
+## v40 dock (only with dockOverrun 1): a socket must be more than this many cells past the front
+@export var dock_gap: int = 0
 
 
 func kind_name() -> String:
