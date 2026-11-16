@@ -5,7 +5,7 @@ extends Control
 ## every refusal through BWords. Top bar: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
 ## panel with a raw move line), MENU. S8b's standalone screens are mounted (S8a2): the end screen on the session's end
 ## screen (`mounts`), the HQ workshop / recruit as an overlay opened from the map (`open_hq`), the menu as an overlay
-## (`open_menu`). The raid screens still show the pending view.
+## (`open_menu`). S8c: the raid screens (briefing, raid, aftermath) are BRaidView, four steps.
 
 ## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
 signal applied(move: String, result: Dictionary)
@@ -20,6 +20,9 @@ const VIEWS: Dictionary = {
 	BCampaignState.SCREEN_REWARD: preload("res://scripts/ui/b/b_offer_view.gd"),
 	BCampaignState.SCREEN_SAFE: preload("res://scripts/ui/b/b_offer_view.gd"),
 	BCampaignState.SCREEN_EVENT: preload("res://scripts/ui/b/b_offer_view.gd"),
+	BCampaignState.SCREEN_BRIEF: preload("res://scripts/ui/raid/b_raid_view.gd"),
+	BCampaignState.SCREEN_RAID: preload("res://scripts/ui/raid/b_raid_view.gd"),
+	BCampaignState.SCREEN_AFTER: preload("res://scripts/ui/raid/b_raid_view.gd"),
 }
 const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
@@ -344,3 +347,5 @@ func _set_view(sc: Script) -> void:
 			view.connect("refused", show_refusal)
 		if view.has_signal("hq_requested"):
 			view.connect("hq_requested", open_hq)
+		if view.has_signal("restart_requested"):
+			view.connect("restart_requested", restart)

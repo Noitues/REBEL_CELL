@@ -217,6 +217,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_b_raid_flow.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_campaign_flow.gd": {
 			"seconds": 5.7,
 			"tier": "fast"
