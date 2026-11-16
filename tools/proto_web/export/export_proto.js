@@ -263,6 +263,12 @@ function exportRng(){
     algorithm:{name:"mulberry32 (variant, state advanced before mixing)",add_constant:"0x6D2B79F5",source:{"TK.rnd":ev("TK.rnd").toString(),"AM.rnd (module-internal, same text; checked)":(()=>{const m=code.match(/function rnd\(s\)\{[^\n]*/g);if(!m||m.length<2||m[0]!==m[1])WARN.push("TK.rnd and AM.rnd texts differ or are not both found");return m?m[m.length-1]:null})()},shuffle:ev("TK.shuffle").toString(),pick:ev("TK.pick").toString()},streams:S},S.length);
 }
 
+/* ------------------------------------------------------------------ 6b. opening rule (v42) */
+{const oc=ev("openingCheck({seeds:10})"),START=ev("TK.OPEN_START");
+  write("sequence_check.json",{note:"v42 opening rule (designer 2026-11-15): the first END TURN with nothing played may cost at most max_loss run health and must not break the start segment. One row per wheel x strength row (rows 1-6 and elite for every wheel except boss; the boss wheel with each variant letter), worst case over 4 classes x 6 start implants (none, SLEEPER, PLATED, EMITTER, THORNCOAT, CORTEX) x Heat 0 / 100 x seeds 1..10. A fight's spin sequence is a pure function of its seed; the opening guard starts it open_shift steps further along when the opening would break the rule (spin index = turn index + open_shift), then adds start-segment integrity (open_hp, at most open_hp_cap) when no start point passes. start_bonus = extra start-segment integrity per wheel:row (data, applied in the fight config). The port validator asserts: every row passes (max_loss <= max_loss and start_segment_broke 0).",
+    levers:{openMaxLoss:ev("CL.openMaxLoss"),openGuard:ev("CL.openGuard"),openTries:ev("CL.openTries"),openHpCap:ev("CL.openHpCap")},start_bonus:ser(START,"sequence_check.start_bonus"),
+    rows:oc.rows.map(r=>({wheel:r.wheel,row:r.row,boss_variant:r.pv,cases:r.n,max_loss:r.maxLoss,mean_loss:r.meanLoss,start_segment_broke:r.broke,worst:r.worst})),violations:oc.violations.length},oc.rows.length)}
+
 /* ------------------------------------------------------------------ 7. golden runs */
 /* The digest + driver functions below are mirrored in replay_golden.js (the replayer): keep them identical. */
 function canon(v){if(v===null||typeof v!=="object")return JSON.stringify(v===undefined?null:v);if(Array.isArray(v))return "["+v.map(canon).join(",")+"]";return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}"}

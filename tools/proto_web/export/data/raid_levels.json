@@ -10,7 +10,7 @@
   "heatRaidPct3": 0,
   "heatRaidPct4": 8,
   "heatRaidPct5": 16,
-  "purgePct": 250,
+  "purgePct": 500,
   "raidCounterFrom": 2,
   "raidCounterPct": 50,
   "raidCreditsKeep": 1,

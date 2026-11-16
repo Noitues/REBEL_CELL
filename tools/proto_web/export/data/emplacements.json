@@ -43,7 +43,9 @@
   "dsShockDmg": 2,
   "dsTarTurns": 1,
   "raidWallErode": 2,
-  "raidWallErodeFrom": 3
+  "raidWallErodeFrom": 3,
+  "slotRule": 1,
+  "slotShare": 0
  },
  "turret_sites": null,
  "levers": {
