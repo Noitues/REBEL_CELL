@@ -34,6 +34,55 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v42, route slots + the opening rule (slice SY4b)
+- **Base:** game-v2 9a3ae5af (v42-1: page 6d69e786 + f30474b3, export 4507756d, bench 9a3ae5af) merged into port-b/sy4b
+  (from port-campaign-b a2c7c0e8); page build `v42-2` = v42-1 + the export hooks (`__XP`, `AM.__export`) + the `pinRule`
+  description edit. Hook proof (plain v42 page vs the hooked page): 100 files, 15851 steps, 0 differences. Re-export twice byte-identical;
+  `replay_golden.js` 100 files, 15851 steps, 0 mismatches.
+- **The balance bench (`tools/proto_web/balance/`, 9a3ae5af) is prototype tooling, NOT port scope:** merged as files
+  only; the importer, the tests and the port's tools never read it.
+- **Goldens:** the prototype re-recorded 37 fight goldens (the opening guard / start table) and `raids/09_siteraid_25_1`,
+  `raids/31_dock_purge_4`; the port keeps its own golden selection (63 fights), so the export re-recorded the port's
+  fights that move; the port-only site raids `33_siteraid_50_2`, `34_siteraid_75_0` and the three bot campaigns
+  (`--record-campaigns 2,3,4`; the bot's play changed: seeds 2 / 3 / 4 all won, 2934 / 3725 / 5094 moves) regenerated;
+  every fixture exporter re-run.
+- **Levers / data:** new `slotRule` (campaign 1, raid 0 = v41), `slotShare` 0 (3 modes: 0 every street device and BUILD
+  wall excludes a weapon, 1 only the blocking ones (the barricade device, BUILD walls), 2 = v41 sharing), `remoteReach` 0
+  (measurement only, not ruled), `openMaxLoss` 4, `openSeeds` 6, `openGuard` 1, `openTries` 24, `openHpCap` 12. Defaults
+  changed: `dockMax` 8 -> 0 and `dockMaxHq` 12 -> 0 (0 = no cap, in both slot rules), `siteRaidRadius` 5 -> 6,
+  `siteRaidHp50` 105 -> 90, `siteRaidHp75` 92 -> 80, `purgePct` 250 -> 500. The page's OPEN_START table (109 wheel:row
+  entries) is game data: sequence_check.json `start_bonus` -> BTakeoverRulesData `open_start` (schema check in
+  schema_smoke_checks), with the page's check rows (`open_check_rows`) and what it walks (`open_check`).
+  **PROVISIONAL:** `dockSupPct`, `dockHit`, `purgePct`, the site hp levers.
+- **Rules ported:** (1) route slots in `core/raid_dock.gd`: with `slotRule` 1 every street cell within dockRadius
+  (PURGE dockRadiusHq; dockMin still grows the radius) is a slot, no intersection preference; one piece per slot:
+  `why_dock` refuses a slot holding a street device (`slot_piece`, "<device> here" + a sentence), `RaidPlacement.why_dev`
+  refuses a street device on a weapon's slot, a BUILD weapon's wall (`wall_cell_for`) skips a weapon's slot; `slotRule`
+  0 = v41 exactly. New public helpers (added, none renamed): `RaidDock.slot_piece`, `wall_piece`, `slot_dev_at`,
+  `slot_wpn_at`, `weapon_on`, `WHY_SLOT_PIECE`. (2) The opening rule in `core/takeover_setup.gd`: the street sets the
+  guard's levers on every fight (StreetSession.street_request = page streetCfg); `open_guard` after the fight start
+  shifts the fixed spin sequence by the smallest k < openTries that passes (spin index = turn index + `spin_off`), else
+  adds 1..openHpCap to the start segment, else keeps the least bad shift; the start table adds its integrity in the fight
+  config. (3) `core/takeover_opening.gd` = page openingRows / openingCheck; `tools/validate_content.gd` checks the page's
+  rows (0 violations) and replays every wheel x row x boss variant for every class (203 sequences, 4872 cases, 0 violations; the test compares 3 rows with the page's, 1440 cases, bit-equal); a violation is an error that
+  names the sequence and why. (4) `remoteReach` 1 refuses a remote run from HQ (`out_of_reach`, rule `remote_reach`).
+- **Text:** the shop's lie low is "Deflect heat" (ids unchanged; the safehouse free action stays "Lie low"); the port's
+  shop buttons are in `scripts/ui/` (S8c owns them), NAME_MAP row SY4b. "Street slot" for the route slot (NAME_MAP).
+- **PORT_SPEC 13.1:** (b) is answered by the opening rule (section 16); the PILEDRIVER row 6 case passes (start table +7,
+  the guard). No golden carried a `known_defect` mark before or after the re-export (the exporter flags them from the
+  page's own forecast vs result): nothing to remove.
+- **Export edits (port side):** `export_proto.js` writes sequence_check.json `check` (the check's classes, start
+  states, rows, boss variants, Heat values, seeds; read from the page, refused when they move); `raid_fixture.js`
+  writes a `slot` probe per docking raid state (sockets, dockWhy, whyDev, wallCellFor under slotRule / slotShare 0/0,
+  1/0, 1/1, 1/2); `golden_fight_inputs.js` carries the guard's levers in `post`.
+- **Tests:** `test_raid_slots` (new: page parity of the probe in all four modes, one piece per slot both ways with the
+  refusal code and sentence, preview == result), `test_takeover_opening` (new: levers and table are data, the check's
+  rows equal the page's on a slice, a counter-example rejected with a reason, the guard's shift is the sequence k steps
+  along, preview == result, the seeded start replays, openGuard 0 = v41). Coverage shifts from the re-recorded
+  campaigns: `test_raid_ops` lists `pierce_behind` as not yet live (left for a crafted case); `raid_plan_fixture.js`
+  adds a crafted mod copy so a legal `mstrip` stays probed; `test_raid_setup` GEN_REFUSED re-probed (the seed 4
+  campaign's generated layouts are all legal now); `test_raid_plan` undo test at move 1016.
+
 ### 2026-11-16 — Campaign B port: netrun street on art's staged street, wall bars, Tab wedges (slice S8a2)
 - The street view (`scripts/ui/b/b_street_view.gd`) now draws the real 3D city at street level (`StreetCity`, a
   CityView3D with the zoom rules and layers on: art's `city_zoom_*` seams) under art's street camera

@@ -93,6 +93,13 @@ var layout_ov: String = ""
 ## Runner health at fight start and its maximum (the street's run health).
 var rhp0: int = 0
 var rhp_max: int = 0
+## v42 opening rule (page streetCfg: openGuard, openMax, openTries, openHpCap): set on a street fight only
+## (`open_set`); the guard runs in TakeoverSetup.new_fight when open_guard is 1.
+var open_set: bool = false
+var open_guard: int = 0
+var open_max: int = 0
+var open_tries: int = 0
+var open_hp_cap: int = 0
 
 
 ## True when the runner has this implant.
@@ -134,4 +141,9 @@ func to_page_dict() -> Dictionary:
 		d["costKd"] = cost_kd.duplicate()
 	if layout_ov != "":
 		d["layoutOv"] = layout_ov
+	if open_set:
+		d["openGuard"] = open_guard
+		d["openMax"] = open_max
+		d["openTries"] = open_tries
+		d["openHpCap"] = open_hp_cap
 	return d

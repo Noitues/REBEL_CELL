@@ -220,7 +220,7 @@
   {
    "id": "dockMax",
    "domain": "campaign",
-   "default": 8,
+   "default": 0,
    "group": "v40 dock",
    "description": "v40 dock: most sockets one beacon offers (site raid; the nearest win)",
    "config": "campaign"
@@ -228,7 +228,7 @@
   {
    "id": "dockMaxHq",
    "domain": "campaign",
-   "default": 12,
+   "default": 0,
    "group": "v40 dock",
    "description": "v40 dock: the same for the PURGE",
    "config": "campaign"
@@ -858,6 +858,46 @@
    "config": "campaign"
   },
   {
+   "id": "openGuard",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v42 opening rule (0/1)",
+   "description": "v42 opening rule (0/1): 1 = a fight whose first END TURN with nothing played would break the start segment or cost more than openMaxLoss starts its fixed spin sequence the smallest number of steps further along that passes (0 = v41: the sequence always starts at its first step)",
+   "config": "campaign"
+  },
+  {
+   "id": "openHpCap",
+   "domain": "campaign",
+   "default": 12,
+   "group": "v42 opening rule",
+   "description": "v42 opening rule: the most extra start-segment integrity the guard adds when no start point passes (0 = none: the least bad start point is kept)",
+   "config": "campaign"
+  },
+  {
+   "id": "openMaxLoss",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v42 opening rule",
+   "description": "v42 opening rule: the most run health the first END TURN of a fight may cost with nothing played (and it must not break the start segment); checked by openingCheck for every wheel x strength row x start state",
+   "config": "campaign"
+  },
+  {
+   "id": "openSeeds",
+   "domain": "campaign",
+   "default": 6,
+   "group": "v42 opening check",
+   "description": "v42 opening check: how many fight seeds each wheel x row x start state is played with",
+   "config": "campaign"
+  },
+  {
+   "id": "openTries",
+   "domain": "campaign",
+   "default": 24,
+   "group": "v42 opening rule",
+   "description": "v42 opening rule: how many start points the guard tries before it raises the start segment",
+   "config": "campaign"
+  },
+  {
    "id": "orderCost",
    "domain": "campaign",
    "default": 6,
@@ -964,7 +1004,7 @@
   {
    "id": "purgePct",
    "domain": "campaign",
-   "default": 250,
+   "default": 500,
    "group": "The PURGE",
    "description": "The PURGE: raid unit hp +percent on top",
    "config": "campaign"
@@ -1202,6 +1242,14 @@
    "config": "campaign"
   },
   {
+   "id": "remoteReach",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v42 remote runs (0/1)",
+   "description": "v42 remote runs (0/1): 0 = a cell at HQ may run any site next to a claimed site for Heat +remoteHeat; 1 = a cell at HQ runs only the sites next to HQ (no remote runs: move a cell to the claimed site first). Default 0 until the designer rules",
+   "config": "campaign"
+  },
+  {
    "id": "removeStep",
    "domain": "campaign",
    "default": 5,
@@ -1342,15 +1390,15 @@
    "domain": "campaign",
    "default": 18,
    "group": "Safehouse shop",
-   "description": "Safehouse shop: lie low (Heat down) price in credits",
+   "description": "Safehouse shop: deflect heat (Heat down) price in credits",
    "config": "campaign"
   },
   {
    "id": "shopHeatDown",
    "domain": "campaign",
    "default": 5,
-   "group": "HQ shop (lie low)",
-   "description": "HQ shop (lie low): Heat lost per buy",
+   "group": "HQ shop (deflect heat)",
+   "description": "HQ shop (deflect heat): Heat lost per buy",
    "config": "campaign"
   },
   {
@@ -1358,7 +1406,7 @@
    "domain": "campaign",
    "default": 6,
    "group": "Safehouse shop",
-   "description": "Safehouse shop: each lie-low buy in one visit raises the next price by this",
+   "description": "Safehouse shop: each deflect-heat buy in one visit raises the next price by this",
    "config": "campaign"
   },
   {
@@ -1428,7 +1476,7 @@
   {
    "id": "siteRaidHp50",
    "domain": "campaign",
-   "default": 105,
+   "default": 90,
    "group": "v38 small fight at Heat 50",
    "description": "v38 small fight at Heat 50: unit health percent (on top of the road raid's)",
    "config": "campaign"
@@ -1436,7 +1484,7 @@
   {
    "id": "siteRaidHp75",
    "domain": "campaign",
-   "default": 92,
+   "default": 80,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: unit health percent (on top of the road raid's)",
    "config": "campaign"
@@ -1468,7 +1516,7 @@
   {
    "id": "siteRaidRadius",
    "domain": "campaign",
-   "default": 5,
+   "default": 6,
    "group": "v38 small fight",
    "description": "v38 small fight: street cells from the target site to the entrance of each lane (at least 3: the closed camp)",
    "config": "campaign"
@@ -1535,6 +1583,22 @@
    "default": 2,
    "group": "A claimed T3 site",
    "description": "A claimed T3 site: units of its own asset kind",
+   "config": "campaign"
+  },
+  {
+   "id": "slotRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v42 route slots (0/1)",
+   "description": "v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)",
+   "config": "campaign"
+  },
+  {
+   "id": "slotShare",
+   "domain": "campaign",
+   "default": 0,
+   "group": null,
+   "description": "v42 slot sharing (0/1/2; with slotRule 1): 0 = no street device (barricade, mine, tar, shock fence, gate) and no BUILD wall shares a cell with a weapon; 1 = only blocking pieces (barricade, BUILD wall, the site FIREWALL's barricades) exclude weapons, the others (mine, tar, shock fence, gate) may share; 2 = v41 sharing (everything may share)",
    "config": "campaign"
   },
   {
@@ -6199,6 +6263,22 @@
    "default": 1,
    "group": "v22",
    "description": "v22: extra units of effect an emplacement gets at a site of its own type",
+   "config": "raid"
+  },
+  {
+   "id": "slotRule",
+   "domain": "raid",
+   "default": 0,
+   "group": "v42 route slots (0/1)",
+   "description": "v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)",
+   "config": "raid"
+  },
+  {
+   "id": "slotShare",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v42 slot sharing (0/1/2; with slotRule 1): 0 = no street device (barricade, mine, tar, shock fence, gate) and no BUILD wall shares a cell with a weapon; 1 = only blocking pieces (barricade, BUILD wall, the site FIREWALL's barricades) exclude weapons, the others (mine, tar, shock fence, gate) may share; 2 = v41 sharing (everything may share)",
    "config": "raid"
   },
   {

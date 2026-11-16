@@ -16,6 +16,12 @@ var segs: Array[TakeoverSegmentState] = []
 ## Pointer intent display (page `s.intent` / `s.intent2`): the spins of turns 1..n, generated on demand.
 var intent: Array[int] = []
 var intent2: Array[int] = []
+## v42 opening rule: the spin sequence starts this many steps further along (spin index = turn index + spin_off;
+## page `s.spinOff`); the guard's verdict: the shift used (-1 = no start point passed) and the start-segment
+## integrity it added (page `s.openShift` / `s.openHp`).
+var spin_off: int = 0
+var open_shift: int = 0
+var open_hp: int = 0
 var en: int = 0
 var bonus_e: int = 0
 var free_n: int = 0

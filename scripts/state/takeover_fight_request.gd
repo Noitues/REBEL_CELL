@@ -30,6 +30,13 @@ var rhp_max: int = 0
 var hp_per_loss: int = 1
 var hp_bonus_add: int = 0
 var esc_from_add: int = 0
+## v42 opening rule (page streetCfg): the campaign's openGuard / openMaxLoss / openTries / openHpCap levers, set by
+## the street (`open_set`); a request without them starts the sequence at its first step.
+var open_set: bool = false
+var open_guard: int = 0
+var open_max: int = 0
+var open_tries: int = 0
+var open_hp_cap: int = 0
 ## The fight seed (page `fightSeed(C, node)`, `S.iseed`).
 var seed: int = 0
 
@@ -57,5 +64,11 @@ static func from_fixture(row_d: Dictionary) -> TakeoverFightRequest:
 	q.hp_per_loss = int(p["hpPerLoss"])
 	q.hp_bonus_add = int(p["hpBonusAdd"])
 	q.esc_from_add = int(p["escFromAdd"])
+	if p.has("openGuard"):
+		q.open_set = true
+		q.open_guard = int(p["openGuard"])
+		q.open_max = int(p["openMax"])
+		q.open_tries = int(p["openTries"])
+		q.open_hp_cap = int(p["openHpCap"])
 	q.seed = int(row_d["seed"])
 	return q

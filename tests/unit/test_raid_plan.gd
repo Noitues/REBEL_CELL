@@ -91,7 +91,7 @@ func test_planning_moves_equal_the_page() -> void:
 
 ## Undo restores the state before the last planning move; a round clears the undo stack (a checkpoint).
 func test_undo_never_crosses_a_round() -> void:
-	var r: Dictionary = preload("res://tests/unit/test_campaign_golden.gd").replay("01_seed2_won.json", [], 1020)
+	var r: Dictionary = preload("res://tests/unit/test_campaign_golden.gd").replay("01_seed2_won.json", [], 1016)
 	var gs: BCampaignSession = r["session"]
 	assert_eq(gs.c.screen, BCampaignState.SCREEN_RAID, "inside the first raid")
 	var before: String = RaidDigest.canon(_plain(gs.c.rs))

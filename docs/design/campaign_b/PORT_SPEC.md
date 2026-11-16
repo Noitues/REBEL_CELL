@@ -405,6 +405,10 @@ keeps both; the Godot rules must not reproduce them, and a golden run that shows
    fight may open with a start segment that the first END TURN breaks before any answer can be drawn.
    Note for S4: the existing "forecast equals real" tests passed over this, so they do not cover the
    thrown-out case; the port's test must.
+   **(b) answered (section 16; SY4b, prototype v42):** the opening rule. The fight's fixed sequence is shifted by
+   the opening guard, the start table (sequence_check `start_bonus`) gives PILEDRIVER rows 5-6 +7, and this case
+   now passes (test_takeover_opening, the validator over every sequence). No golden carries a `known_defect` mark
+   (the exporter flags one only when the page's forecast and result differ): none to remove.
 2. **Shop buy without an operative is refused silently.** At a MAINFRAME shop the button sent
    `buy:DEATHWARRANT`; the rules need `buy:DEATHWARRANT@<operative>` and refused it three times with no message
    on screen. In Godot a refused intent always shows why (spec 4.3: "unusable card is red and says why" applies
@@ -471,6 +475,11 @@ Raids stay PROVISIONAL; later balance shas are re-synced the same way.
 (`dockSupKeep`, `dockSupPct`, `dockSupSide` / `dockSupReach`, `dockSupMax`) ported in `core/raid_dock.gd`, RaidPlan,
 RaidActs and RaidRoundResolver (test_raid_dock_sup); the new defaults and WEAK crews are data; goldens re-proven.
 `dockSupPct` and `dockHit` PROVISIONAL. v42 (route slots, opening rule) is SY4b.
+
+**Status (SY4b, 2026-11-16):** v42 (game-v2 9a3ae5af, page `v42-2`) synced on port-b/sy4b: route slots (`slotRule`,
+`slotShare` 0 / 1 / 2) in `core/raid_dock.gd`, RaidPlacement and RaidRoundResolver (one piece per slot both ways, BUILD
+walls skip a weapon's slot; test_raid_slots); `dockMax` / `dockMaxHq` 0 = no cap. The balance bench
+(`tools/proto_web/balance/`) is not port scope. Raids stay PROVISIONAL.
 
 ## 16. Designer rulings 2026-11-15 (evening) that touch the port
 

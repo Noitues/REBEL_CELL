@@ -1,0 +1,58 @@
+# Balance bench for `campaign_auto.html`
+
+One command per table, the same tables every balance pass. Node only (no browser, no Godot, no solvers).
+The page under test is `tools/proto_web/campaign_auto.html` (env `HTML=<path>` points the bench at another copy,
+for example an old build for a before / after).
+
+```
+node tools/proto_web/balance/bench.js <table> [--seeds N] [--jobs N] [--lever k=v ...] [--out dir] [--tag name]
+node tools/proto_web/balance/bench.js compare <dirA> <dirB>
+```
+
+| table | what it runs | `--seeds` means |
+|---|---|---|
+| `site` | site raid, crew OK: alone / +1 / +2 / dormant x Heat 25 / 50 / 75, all 5 role lines pooled | seeds per role line (default 10; 50 raids per cell) |
+| `spread` | the same grid for crew WEAK, OK and STRONG | same |
+| `role` | per role line (BOMBARD, SNIPE, SHRED, REDIRECT, SUPPORT), alone and +1, x Heat 25 / 50 / 75 | same |
+| `purge` | the PURGE (Heat 100, everyone recalled): 4 / 3 / 2 recalled, held % and HQ damage | same |
+| `campaign` | the campaign bot, `pinRule` 3 (the lever default), campaign seeds 1..N | campaigns (default 20) |
+| `all` | site, spread, role, purge, campaign in that order | |
+
+`--lever k=v` overrides any campaign lever (`CL`) or raid lever (`AM.LVDEF`) for the whole run; several levers
+as `--lever a=1,b=2` or repeated. A curve is a loop of calls. Output per run: `<out>/<table><tag>.json` (all
+metrics) and `<out>/<table><tag>.md` (the table); `all` also writes `all<tag>.md`. Default `--out` is
+`D:/rc_tmp/bench/<build id>/`; with levers the tag is `_<lever><value>...` unless `--tag` is given.
+`compare dirA dirB` prints every metric of both runs with the delta.
+
+Each table prints its wall time. Seeds are fixed (raids `800 + 37 k`, campaigns `1..N`), so a run is
+reproducible and two builds are comparable.
+
+## Columns
+
+* **held %** (site, spread, role): the site was not taken back by the corp (`grade` not `overrun`, site not lost).
+  `alone` = the defender only; `+1` / `+2` = defender plus 1 or 2 supporters from next-door sites;
+  `dormant` = the site has no operative (its emplacement alone). `Heat 25 / 50 / 75` = the raid tier.
+* **role**: `held/n (%)` for one role line's weapons and operative.
+* **PURGE**: held % and mean HQ damage per raid.
+* **campaign**: `won` of N; `held 25/50/75` = site raids held / raids by tier; `PURGE held`; `HQ damage` total;
+  `sites taken back` (site raids plus PURGE); `operatives lost` total, median per campaign, max (and its seed);
+  `launches` = netruns launched; `remote launches` = launches from HQ at a site next to the network, not
+  next to HQ (they cost Heat); `restation moves` = paid or free moves of a cell; `no-legal-move states` =
+  map states with no legal move (must be 0); `mean Heat at raid` per tier.
+* `err` / `mism` in a cell = raids that threw / raids where the forecast differed from the real round (must be 0).
+
+## Current targets (designer 2026-11-15)
+
+* site, held %: alone 85 / 65 / 40, +1 95 / 85 / 65, +2 100 / 92 / 80 (Heat 25 / 50 / 75);
+  dormant <= 50 / <= 10 / 0.
+* PURGE held %: 85 / 65 / 40 for 4 / 3 / 2 recalled.
+* No role line below 2 of 10 alone at Heat 50.
+* Crew strength: WEAK < OK < STRONG in every cell.
+* Campaign: 0 no-legal-move states; the bot must not loop (launches per seed, seeds 7, 11, 14 are the old loopers).
+
+## Machine rules
+
+* Never more than 4 node processes at once (`--jobs` is capped at 4; do not start two benches together).
+* `campaign` is slow (minutes per seed): run it in the background with a capped wait.
+* No python, no Godot, no solvers. Temp and output on `D:/rc_tmp`.
+* The bench never writes into the repo except this folder's `BASELINE.md`, written by hand from an `all` run.

@@ -423,6 +423,8 @@ func wall_cell_for(c: int) -> Variant:
 			continue
 		if cell_lost(r.id):
 			continue
+		if RaidDock.wall_piece(s) and RaidDock.weapon_on(s, r.id):
+			continue  # v42 route slots: a BUILD wall skips a slot that holds a weapon
 		var mi: int = 1 << 30
 		for p in r.paths:
 			mi = mini(mi, int(r.idx[p]))

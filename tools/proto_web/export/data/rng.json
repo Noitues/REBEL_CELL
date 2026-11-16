@@ -376,334 +376,359 @@
  "draw_order": {
   "doctrineOf": {
    "streams": {
-    "raid doctrine pick": 234
+    "raid doctrine pick": 226
    },
-   "draws": 234,
+   "draws": 226,
    "sites": [
     {
-     "site": "4130:rnd",
-     "draws": 234
+     "site": "4165:rnd",
+     "draws": 226
     }
    ],
    "first_sequence": [
-    "4130:rnd x234"
+    "4165:rnd x226"
    ]
   },
   "draw": {
    "streams": {
-    "fight": 7078
+    "fight": 7258
    },
-   "draws": 7078,
+   "draws": 7258,
    "sites": [
     {
-     "site": "1043:rnd",
-     "draws": 7078
+     "site": "1047:rnd",
+     "draws": 7258
     }
    ],
    "first_sequence": [
-    "1043:rnd x7078"
+    "1047:rnd x7258"
    ]
   },
   "endTurn": {
    "streams": {
-    "fight": 319
+    "fight": 253
    },
-   "draws": 319,
+   "draws": 253,
    "sites": [
     {
-     "site": "1253:rnd",
-     "draws": 319
+     "site": "1257:rnd",
+     "draws": 253
     }
    ],
    "first_sequence": [
-    "1253:rnd x319"
+    "1257:rnd x253"
    ]
   },
   "enterNode": {
    "streams": {
-    "campaign": 230
+    "campaign": 445
    },
-   "draws": 230,
+   "draws": 445,
    "sites": [
     {
-     "site": "3933:rnd",
-     "draws": 230
+     "site": "3950:rnd",
+     "draws": 445
     }
    ],
    "first_sequence": [
-    "3933:rnd x230"
+    "3950:rnd x445"
    ]
   },
   "escOrderOf": {
    "streams": {
-    "fight escalation order": 1352
+    "fight escalation order": 1216
    },
-   "draws": 1352,
+   "draws": 1216,
    "sites": [
     {
-     "site": "809:rnd",
-     "draws": 1352
+     "site": "813:rnd",
+     "draws": 1216
     }
    ],
    "first_sequence": [
-    "809:rnd x1352"
+    "813:rnd x1216"
+   ]
+  },
+  "fn": {
+   "streams": {
+    "fight": 1097
+   },
+   "draws": 1097,
+   "sites": [
+    {
+     "site": "573:rnd",
+     "draws": 1097
+    }
+   ],
+   "first_sequence": [
+    "573:rnd x1097"
    ]
   },
   "genPaths": {
    "streams": {
-    "raid layout": 3070
+    "raid layout": 401
    },
-   "draws": 3070,
+   "draws": 401,
    "sites": [
     {
-     "site": "2053:rnd",
-     "draws": 320
+     "site": "2057:rnd",
+     "draws": 42
     },
     {
-     "site": "2055:rnd",
-     "draws": 6
+     "site": "2059:rnd",
+     "draws": 3
     },
     {
-     "site": "2056:rnd",
-     "draws": 317
+     "site": "2060:rnd",
+     "draws": 39
     },
     {
-     "site": "2058:rnd",
-     "draws": 640
+     "site": "2062:rnd",
+     "draws": 84
     },
     {
-     "site": "2069:rnd",
-     "draws": 1594
+     "site": "2065:rnd",
+     "draws": 4
     },
     {
-     "site": "2071:rnd",
-     "draws": 193
+     "site": "2073:rnd",
+     "draws": 202
+    },
+    {
+     "site": "2075:rnd",
+     "draws": 27
     }
    ],
    "first_sequence": [
-    "2053:rnd x2",
-    "2055:rnd x2",
-    "2056:rnd",
-    "2058:rnd x4",
-    "2069:rnd x8",
-    "2053:rnd x2",
-    "2055:rnd x2",
-    "2056:rnd",
-    "2058:rnd x4",
-    "2069:rnd x8",
-    "2071:rnd x6",
-    "2053:rnd x2",
-    "2055:rnd x2",
-    "2056:rnd",
-    "2058:rnd x4",
-    "2069:rnd x4",
-    "2071:rnd x6",
-    "2069:rnd x4",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x10",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x10",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x10",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x3",
-    "2071:rnd x5",
-    "2069:rnd x7",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x10",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x10",
-    "2053:rnd x2",
-    "2056:rnd x2",
-    "2058:rnd x4",
-    "2069:rnd x1510"
+    "2057:rnd x2",
+    "2059:rnd x2",
+    "2060:rnd",
+    "2062:rnd x4",
+    "2073:rnd x8",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x7",
+    "2075:rnd x6",
+    "2073:rnd x3",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x3",
+    "2075:rnd x5",
+    "2073:rnd x7",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x4",
+    "2073:rnd x10",
+    "2057:rnd x2",
+    "2060:rnd x2",
+    "2062:rnd x44"
    ]
   },
   "openAuction": {
    "streams": {
-    "raid round state": 8
+    "raid round state": 13
    },
-   "draws": 8,
+   "draws": 13,
    "sites": [
     {
-     "site": "2219:rnd",
-     "draws": 6
+     "site": "2223:rnd",
+     "draws": 10
     },
     {
-     "site": "2220:rnd",
-     "draws": 2
+     "site": "2224:rnd",
+     "draws": 3
     }
    ],
    "first_sequence": [
-    "2219:rnd x2",
-    "2220:rnd",
-    "2219:rnd x3",
-    "2220:rnd",
-    "2219:rnd"
+    "2223:rnd",
+    "2224:rnd",
+    "2223:rnd x3",
+    "2224:rnd",
+    "2223:rnd x5",
+    "2224:rnd",
+    "2223:rnd"
    ]
   },
   "orand": {
    "streams": {
-    "operatives (orng)": 38
+    "operatives (orng)": 33
    },
-   "draws": 38,
+   "draws": 33,
    "sites": [
     {
-     "site": "3526:rnd",
-     "draws": 38
+     "site": "3542:rnd",
+     "draws": 33
     }
    ],
    "first_sequence": [
-    "3526:rnd x38"
+    "3542:rnd x33"
    ]
   },
   "rollDShop": {
    "streams": {
-    "raid round state": 48
+    "raid round state": 54
    },
-   "draws": 48,
+   "draws": 54,
    "sites": [
     {
-     "site": "2229:rnd",
-     "draws": 48
+     "site": "2233:rnd",
+     "draws": 54
     }
    ],
    "first_sequence": [
-    "2229:rnd x48"
+    "2233:rnd x54"
    ]
   },
   "rollImps": {
    "streams": {
-    "campaign": 262
+    "campaign": 233
    },
-   "draws": 262,
+   "draws": 233,
    "sites": [
     {
-     "site": "1542:rnd",
-     "draws": 262
+     "site": "1546:rnd",
+     "draws": 233
     }
    ],
    "first_sequence": [
-    "1542:rnd x262"
+    "1546:rnd x233"
    ]
   },
   "rollMShop": {
    "streams": {
-    "raid round state": 48
+    "raid round state": 54
    },
-   "draws": 48,
+   "draws": 54,
    "sites": [
     {
-     "site": "2227:rnd",
-     "draws": 48
+     "site": "2231:rnd",
+     "draws": 54
     }
    ],
    "first_sequence": [
-    "2227:rnd x48"
+    "2231:rnd x54"
    ]
   },
   "rollOffer": {
    "streams": {
-    "campaign": 1500,
-    "raid round state": 62
+    "campaign": 1350,
+    "raid round state": 50
    },
-   "draws": 1562,
+   "draws": 1400,
    "sites": [
     {
-     "site": "1537:rnd",
-     "draws": 1500
+     "site": "1541:rnd",
+     "draws": 1350
     },
     {
-     "site": "2213:rnd",
-     "draws": 62
+     "site": "2217:rnd",
+     "draws": 50
     }
    ],
    "first_sequence": [
-    "1537:rnd x305",
-    "2213:rnd x28",
-    "1537:rnd x765",
-    "2213:rnd x6",
-    "1537:rnd x185",
-    "2213:rnd x28",
-    "1537:rnd x245"
+    "1541:rnd x305",
+    "2217:rnd x19",
+    "1541:rnd x275",
+    "2217:rnd x3",
+    "1541:rnd x95",
+    "2217:rnd x3",
+    "1541:rnd x45",
+    "2217:rnd x22",
+    "1541:rnd x275",
+    "2217:rnd x3",
+    "1541:rnd x355"
    ]
   },
   "rollOp": {
    "streams": {
-    "operatives (orng)": 92
+    "operatives (orng)": 88
    },
-   "draws": 92,
+   "draws": 88,
    "sites": [
     {
-     "site": "2208:rnd",
-     "draws": 27
+     "site": "2212:rnd",
+     "draws": 25
     },
     {
-     "site": "2209:rnd",
-     "draws": 65
+     "site": "2213:rnd",
+     "draws": 63
     }
    ],
    "first_sequence": [
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x3",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x2",
-    "2208:rnd",
-    "2209:rnd x9"
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x2",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x3",
+    "2212:rnd",
+    "2213:rnd x6"
    ]
   },
   "rollPowers": {
@@ -713,178 +738,178 @@
    "draws": 100,
    "sites": [
     {
-     "site": "1539:rnd",
+     "site": "1543:rnd",
      "draws": 100
     }
    ],
    "first_sequence": [
-    "1539:rnd x100"
+    "1543:rnd x100"
    ]
   },
   "rollWShop": {
    "streams": {
-    "raid round state": 463
+    "raid round state": 474
    },
-   "draws": 463,
+   "draws": 474,
    "sites": [
     {
-     "site": "2228:rnd",
-     "draws": 463
+     "site": "2232:rnd",
+     "draws": 474
     }
    ],
    "first_sequence": [
-    "2228:rnd x463"
+    "2232:rnd x474"
    ]
   },
   "routeFor": {
    "streams": {
-    "raid source": 783
+    "raid source": 842
    },
-   "draws": 783,
+   "draws": 842,
    "sites": [
     {
-     "site": "3603:rnd",
-     "draws": 783
+     "site": "3619:rnd",
+     "draws": 842
     }
    ],
    "first_sequence": [
-    "3603:rnd x783"
+    "3619:rnd x842"
    ]
   },
   "seqRun": {
    "streams": {
-    "fight": 477
+    "fight": 623
    },
-   "draws": 477,
+   "draws": 623,
    "sites": [
     {
-     "site": "917:rnd",
-     "draws": 477
+     "site": "921:rnd",
+     "draws": 623
     }
    ],
    "first_sequence": [
-    "917:rnd x477"
+    "921:rnd x623"
    ]
   },
   "spinAt": {
    "streams": {
-    "fight spin (per turn)": 6080
+    "fight spin (per turn)": 10366
    },
-   "draws": 6080,
+   "draws": 10366,
    "sites": [
     {
-     "site": "806:rnd",
-     "draws": 6080
+     "site": "807:rnd",
+     "draws": 10366
     }
    ],
    "first_sequence": [
-    "806:rnd x6080"
+    "807:rnd x10366"
    ]
   },
   "streetGen": {
    "streams": {
-    "street (per site visit)": 5869
+    "street (per site visit)": 5811
    },
-   "draws": 5869,
+   "draws": 5811,
    "sites": [
     {
-     "site": "3864:rnd",
-     "draws": 583
+     "site": "3881:rnd",
+     "draws": 572
     },
     {
-     "site": "3866:rnd",
-     "draws": 332
+     "site": "3883:rnd",
+     "draws": 327
     },
     {
-     "site": "3867:rnd",
-     "draws": 1155
-    },
-    {
-     "site": "3871:rnd",
-     "draws": 991
-    },
-    {
-     "site": "3875:rnd",
-     "draws": 44
-    },
-    {
-     "site": "3876:rnd",
-     "draws": 337
-    },
-    {
-     "site": "3877:rnd",
-     "draws": 144
-    },
-    {
-     "site": "3879:rnd",
-     "draws": 410
-    },
-    {
-     "site": "3880:rnd",
-     "draws": 547
-    },
-    {
-     "site": "3882:rnd",
-     "draws": 823
-    },
-    {
-     "site": "3887:rnd",
-     "draws": 395
+     "site": "3884:rnd",
+     "draws": 1137
     },
     {
      "site": "3888:rnd",
-     "draws": 108
+     "draws": 992
+    },
+    {
+     "site": "3892:rnd",
+     "draws": 43
+    },
+    {
+     "site": "3893:rnd",
+     "draws": 325
+    },
+    {
+     "site": "3894:rnd",
+     "draws": 141
+    },
+    {
+     "site": "3896:rnd",
+     "draws": 419
+    },
+    {
+     "site": "3897:rnd",
+     "draws": 555
+    },
+    {
+     "site": "3899:rnd",
+     "draws": 814
+    },
+    {
+     "site": "3904:rnd",
+     "draws": 384
+    },
+    {
+     "site": "3905:rnd",
+     "draws": 102
     }
    ],
    "first_sequence": [
-    "3864:rnd x11",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x6",
-    "3871:rnd x20",
-    "3875:rnd",
-    "3876:rnd x8",
-    "3877:rnd x3",
-    "3879:rnd x8",
-    "3880:rnd x12",
-    "3882:rnd x18",
-    "3887:rnd x2",
-    "3888:rnd",
-    "3887:rnd x2",
-    "3888:rnd",
-    "3887:rnd x3",
-    "3888:rnd",
-    "3864:rnd x11",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x3",
-    "3866:rnd",
-    "3867:rnd x6",
-    "3871:rnd x24",
-    "3875:rnd",
-    "3876:rnd x8",
-    "3877:rnd x3",
-    "3879:rnd x402"
+    "3881:rnd x11",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x6",
+    "3888:rnd x20",
+    "3892:rnd",
+    "3893:rnd x8",
+    "3894:rnd x3",
+    "3896:rnd x8",
+    "3897:rnd x12",
+    "3899:rnd x18",
+    "3904:rnd x2",
+    "3905:rnd",
+    "3904:rnd x2",
+    "3905:rnd",
+    "3904:rnd x3",
+    "3905:rnd",
+    "3881:rnd x11",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x3",
+    "3883:rnd",
+    "3884:rnd x6",
+    "3888:rnd x24",
+    "3892:rnd",
+    "3893:rnd x8",
+    "3894:rnd x3",
+    "3896:rnd x411"
    ]
   },
   "uniqueRoll": {
@@ -894,21 +919,21 @@
    "draws": 48,
    "sites": [
     {
-     "site": "4106:rnd",
+     "site": "4141:rnd",
      "draws": 9
     },
     {
-     "site": "4111:rnd",
+     "site": "4146:rnd",
      "draws": 39
     }
    ],
    "first_sequence": [
-    "4106:rnd x2",
-    "4111:rnd x13",
-    "4106:rnd x3",
-    "4111:rnd x13",
-    "4106:rnd x4",
-    "4111:rnd x13"
+    "4141:rnd x2",
+    "4146:rnd x13",
+    "4141:rnd x3",
+    "4146:rnd x13",
+    "4141:rnd x4",
+    "4146:rnd x13"
    ]
   }
  },
@@ -918,21 +943,21 @@
    3,
    4
   ],
-  "total_draws": 290134,
+  "total_draws": 345670,
   "draws_per_stream": {
-   "operatives (orng)": 130,
-   "street (per site visit)": 5869,
-   "fight (forecast copy)": 79417,
-   "fight escalation order": 1352,
-   "fight spin (per turn)": 6080,
-   "fight": 7874,
-   "campaign": 2092,
-   "raid doctrine pick": 234,
-   "raid round state (forecast copy)": 182556,
-   "raid round state": 629,
+   "operatives (orng)": 121,
+   "street (per site visit)": 5811,
+   "fight (forecast copy)": 104321,
+   "fight escalation order": 1216,
+   "fight spin (per turn)": 10366,
+   "fight": 9231,
+   "campaign": 2128,
+   "raid doctrine pick": 226,
+   "raid round state (forecast copy)": 210314,
+   "raid round state": 645,
    "unique roll": 48,
-   "raid source": 783,
-   "raid layout": 3070
+   "raid source": 842,
+   "raid layout": 401
   },
   "unresolved": {},
   "streams_beyond_the_ten": [

@@ -9,6 +9,9 @@ extends RefCounted
 ## The wheel status a "harden" unique cost adds (the cost kind names it; the unique row has no status field).
 const HARDEN_STATUS := "HARDEN"
 const START_MOD_FIELDS: Array[String] = ["chain_energy", "esc_from", "hand", "energy_turn", "counter", "virus_dmg", "free_per_turn"]
+## The opening rule's penalty for a broken start segment (page openGuard's 1000: any broken opening is worse than
+## every health loss).
+const OPEN_BROKE: int = 1000
 
 
 ## The fight config of a request (page `fightCfg(R, node)` and the street numbers after it).
@@ -31,7 +34,8 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.counter = maxi(0, t.counter + F.counter_delta - F.counter_cut)
 	c.hp_bonus = maxi(-2, t.hp + F.hp_delta + (C.lv("cntHp") if not wheel.cnt.is_empty() else 0) + wheel.hp + (F.early_hp if early else 0))
 	c.flip_hp = F.flip_hp + (tf.flip if tf != null else 0)
-	c.start_hp = F.start_hp
+	# v42 opening rule data (sequence_check start_bonus, page OPEN_START): extra start-segment integrity per wheel:row
+	c.start_hp = F.start_hp + int(C.rules.open_start.get("%s:%s" % [q.arch, "boss" if boss else ("elite" if elite else str(q.row))], 0))
 	c.chain_energy = F.chain_energy
 	if elite and C.lv("eliteSoftTurns") > 0:
 		c.soft = {"turns": C.lv("eliteSoftTurns"), "hp": C.lv("eliteSoftHp"), "arm": C.lv("eliteSoftArm")}
@@ -147,6 +151,11 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.hp_per_loss = q.hp_per_loss
 	c.hp_bonus += q.hp_bonus_add
 	c.esc_from += q.esc_from_add
+	c.open_set = q.open_set
+	c.open_guard = q.open_guard
+	c.open_max = q.open_max
+	c.open_tries = q.open_tries
+	c.open_hp_cap = q.open_hp_cap
 	return c
 
 
@@ -218,14 +227,69 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 	s.deck.draw = plain
 	TakeoverRules.draw(s, 0, C)
 	_start_imps(s, C)
+	open_guard(s, C)
 	return s
+
+
+## v42 opening rule (page `openGuard(s, cfg)`, designer 2026-11-15): the first END TURN with nothing played must not
+## break the start segment and may cost at most cfg.open_max run health. A fight's spins are one fixed sequence (a pure
+## function of the seed); when its opening breaks the rule the sequence starts k steps further along (the smallest k
+## below open_tries that passes; its order is untouched); when none passes, the start segment gains 1..open_hp_cap
+## integrity (the smallest that lets some k pass). Returns the shift used, -1 when nothing passes (the least bad shift
+## is kept, no integrity added). Off (0) unless the street set the levers.
+static func open_guard(s: TakeoverState, C: TakeoverContent) -> int:
+	var cfg: TakeoverFightConfig = s.cfg
+	if cfg.open_guard == 0 or not cfg.open_set:
+		return 0
+	var tries: int = maxi(1, cfg.open_tries)
+	var best: int = -1
+	var bl: int = 1 << 30
+	for k in tries:
+		var loss: int = opening_loss(s, k, C)
+		if loss <= cfg.open_max:
+			s.open_shift = k
+			return k
+		if loss < bl:
+			bl = loss
+			best = k
+	var base: int = s.segs[0].hp
+	for add in range(1, cfg.open_hp_cap + 1):
+		s.segs[0].hp = base + add
+		for k in tries:
+			if opening_loss(s, k, C) <= cfg.open_max:
+				s.open_shift = k
+				s.open_hp = add
+				return k
+	s.segs[0].hp = base
+	_set_spin_off(s, maxi(0, best), C)
+	s.open_shift = -1
+	return -1
+
+
+## The opening's cost with the sequence started `k` steps along (sets s.spin_off and regenerates the first spins):
+## run health the first END TURN takes with nothing played, plus OPEN_BROKE when it breaks the start segment (thrown
+## out, or segment 0 no longer ours). Plays the END TURN on a copy.
+static func opening_loss(s: TakeoverState, k: int, C: TakeoverContent) -> int:
+	_set_spin_off(s, k, C)
+	var t: TakeoverState = s.copy()
+	var h0: int = t.rhp
+	var ev: TakeoverEvent = TakeoverResolver.end_turn(t, C)
+	TakeoverResolver.keep_intents(s, t)  # the page's copy shares the intent arrays
+	return h0 - t.rhp + (OPEN_BROKE if ev.thrown or not t.segs[0].is_ours() else 0)
+
+
+static func _set_spin_off(s: TakeoverState, k: int, C: TakeoverContent) -> void:
+	s.spin_off = k
+	s.intent.clear()
+	s.intent2.clear()
+	intent_to(s, 8, C)
 
 
 ## Page `intentTo(s, n)`: the spins of turns up to n (pure function of the seed and the turn index).
 static func intent_to(s: TakeoverState, n: int, C: TakeoverContent) -> void:
 	var R: BTakeoverRulesData = C.rules
 	while s.intent.size() < n:
-		var r := ProtoRng.from_state(ProtoRng.fight_spin_seed(s.iseed, s.intent.size()))
+		var r := ProtoRng.from_state(ProtoRng.fight_spin_seed(s.iseed, s.intent.size() + s.spin_off))
 		var a: int = int(r.pick(Array(R.corp_spins)))
 		s.intent.append(a)
 		s.intent2.append(-signi(a) * (R.spin_back_min + r.next_below(R.spin_back_max - R.spin_back_min + 1)))

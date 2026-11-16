@@ -70,7 +70,11 @@ for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
     if (/after$/.test(label) && orig.ops.length) {
       const k0 = (orig.shop || []).find(Boolean); const sw = orig.wpns.find(w => w.own);
       for (const key of [k0, sw && sw.k].filter(Boolean)) { const s2 = AM.clone(orig); for (let j = 0; j < 3; j++) s2.wpns.push({ id: s2.wid++, k: key, st: 1, hold: null }); s2.credits += 20;
-        run(s2, label + " crafted merge " + key, ["merge:" + key + ":1", "merge:" + key + ":2", "merge:" + key + ":0", "sell:" + (s2.wid - 1), "equip:" + (s2.wid - 1) + ":" + s2.ops[0].id]) } }
+        run(s2, label + " crafted merge " + key, ["merge:" + key + ":1", "merge:" + key + ":2", "merge:" + key + ":0", "sell:" + (s2.wid - 1), "equip:" + (s2.wid - 1) + ":" + s2.ops[0].id]) }
+      /* SY4b: the v42 campaigns fit no mod, so a crafted copy gives the first weapon the first shop mod (strip it, twice) */
+      const mk = (orig.mshop || []).find(Boolean) || ((orig.minv || [])[0] || {}).k;
+      if (mk && orig.wpns.length && !orig.wpns.some(w => w.mod)) { const s3 = AM.clone(orig); s3.wpns[0].mod = mk; s3.credits += 20;
+        run(s3, label + " crafted mod " + mk, ["mstrip:" + s3.wpns[0].id, "mstrip:" + s3.wpns[0].id + "9"]) } }
     C.rs = orig; C.moves = moves0; C.rundo = undo0; C.rlog = log0;
   };
   for (let i = 0; i < g.moves.length; i++) {

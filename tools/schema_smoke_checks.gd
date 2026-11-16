@@ -1738,6 +1738,12 @@ func _s1_campaign_b_schemas() -> int:
 	if spin_problems != 2:
 		print("EG1 takeover rules: an empty spin table and an inverted back range must both be refused")
 		fails += 1
+	# SY4b: the opening start table (sequence_check start_bonus): wheel:row keys, positive integer bonuses.
+	var ok_t: PackedStringArray = BTakeoverRulesData.open_start_errors({"gyro:5": 10, "boss:boss": 3, "mimic:elite": 1})
+	var bad_t: PackedStringArray = BTakeoverRulesData.open_start_errors({"gyro": 1, "gyro:7": 2, "gyro:2": 0, "gyro:3": "x"})
+	if not ok_t.is_empty() or bad_t.size() != 4:
+		print("SY4b opening start table: good keys must pass, a bad key / row / zero / text bonus must each fail: ", ok_t, bad_t)
+		fails += 1
 	# S5: the page key orders of cards and implants are required (rollImps / rollPowers / the unique list walk them).
 	var order_problems: int = 0
 	for e in spin_rules.validate():

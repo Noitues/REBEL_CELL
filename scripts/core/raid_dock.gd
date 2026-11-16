@@ -27,6 +27,8 @@ const WHY_TAKEN := "socket_taken"
 const WHY_NOT_DOCKED := "not_docked"
 const WHY_COVER_LIMIT := "cover_limit"
 const WHY_SUP_KEPT := "kept_by_supporter"
+## v42 route slots: the slot holds a street device (one piece per slot, lever slotShare).
+const WHY_SLOT_PIECE := "slot_piece"
 
 
 ## True when this raid docks (page dockOn: the lever is set on the raid's own copy by the campaign).
@@ -79,10 +81,10 @@ static func sockets_of(s: BRaidState, o: Dictionary) -> Array:
 		# beacon (intersections first; plain street cells only when it has none), no filling up
 		var reach: int = mini(R, lv.dock_sup_reach)
 		var nr: Array = road.filter(func(c: int) -> bool: return g.cheb(c, spot) <= reach)
-		var q: Array = nr.filter(func(c: int) -> bool: return jun.has(c))
+		var q: Array = nr if lv.slot_rule != 0 else nr.filter(func(c: int) -> bool: return jun.has(c))
 		if q.is_empty():
 			q = nr
-		var r2: Array = q.slice(0, mx)
+		var r2: Array = q.slice(0, mx) if mx > 0 else q.duplicate()
 		IdSort.sort_ids(r2)
 		return r2
 	var out: Array = []
@@ -90,18 +92,64 @@ static func sockets_of(s: BRaidState, o: Dictionary) -> Array:
 	var max_r: int = maxi(g.w, g.h)
 	while true:
 		var near: Array = road.filter(func(c: int) -> bool: return g.cheb(c, spot) <= R2)
-		out = near.filter(func(c: int) -> bool: return jun.has(c))
-		for c in near:
-			if out.size() >= mn:
-				break
-			if not jun.has(c):
-				out.append(c)
+		if lv.slot_rule != 0:
+			# v42 route slots: every street cell in the radius is a slot (no intersection preference)
+			out = near.duplicate()
+		else:
+			out = near.filter(func(c: int) -> bool: return jun.has(c))
+			for c in near:
+				if out.size() >= mn:
+					break
+				if not jun.has(c):
+					out.append(c)
 		if out.size() >= mn or R2 >= max_r:
 			break
 		R2 += 1
-	var res: Array = out.slice(0, mx)
+	var res: Array = out.slice(0, mx) if mx > 0 else out.duplicate()  # v42: dockMax / dockMaxHq 0 = no cap
 	IdSort.sort_ids(res)
 	return res
+
+
+## v42 route slots (page slotPieceKind): true when a street device of kind `dk` is a piece that excludes a weapon on
+## its cell. slotShare 0: every street (road) device; 1: only the blocking one (the wall device); 2, slotRule 0 or the
+## dock off: none.
+static func slot_piece(s: BRaidState, k: RaidContent, dk: String) -> bool:
+	if not on(s) or s.lv.slot_rule == 0 or s.lv.slot_share >= 2 or not k.device_on_road(dk):
+		return false
+	return s.lv.slot_share == 0 or k.device_has(dk, "r_dev_wall")
+
+
+## v42 route slots: true when a BUILD weapon's wall is a piece (it then skips cells holding a weapon). The wall is the
+## blocking kind, so slotShare 0 and 1 both exclude.
+static func wall_piece(s: BRaidState) -> bool:
+	return on(s) and s.lv.slot_rule != 0 and s.lv.slot_share < 2
+
+
+## v42 route slots (page slotDevAt): the street device holding street cell `c` as a piece, or null.
+static func slot_dev_at(s: BRaidState, k: RaidContent, c: int) -> Variant:
+	for d in s.d.get("dev", []):
+		if d.get("cell") != null and int(d["cell"]) == c and int(d["hp"]) > 0 and slot_piece(s, k, String(d["k"])):
+			return d
+	return null
+
+
+## v42 route slots (page slotWpnAt): the weapon docked on street cell `c` when it excludes a street device of kind
+## `dk`, or null.
+static func slot_wpn_at(s: BRaidState, k: RaidContent, c: int, dk: String) -> Variant:
+	if not slot_piece(s, k, dk):
+		return null
+	for w in s.d["wpns"]:
+		if w.get("sock") != null and int(w["sock"]) == c:
+			return w
+	return null
+
+
+## True when a weapon is docked on cell `c`.
+static func weapon_on(s: BRaidState, c: int) -> bool:
+	for w in s.d["wpns"]:
+		if w.get("sock") != null and int(w["sock"]) == c:
+			return true
+	return false
 
 
 ## Why weapon `wid` cannot dock on cell `c` (page dockWhy): {} = legal, else {ok: false, why, short, text}.
@@ -153,6 +201,10 @@ static func why_dock(s: BRaidState, k: RaidContent, wid: int, c: int) -> Diction
 			return _no(WHY_COVER_LIMIT, "cover limit", "%s covers from next door: at most %d weapon%s dock into this fight (their own site needs its guns)." % [String(o["cs"]), cap, "" if cap == 1 else "s"])
 	if w.get("sock") != null and int(w["sock"]) == c:
 		return _no(WHY_HERE, "already here", "%s is docked on %s already." % [nm, cn])
+	var pc: Variant = slot_dev_at(s, k, c)
+	if pc != null:
+		var dn: String = (k.devices[String(pc["k"])] as BDeviceData).display_name
+		return _no(WHY_SLOT_PIECE, "%s here" % dn.to_lower(), "%s holds a %s: a street slot holds one piece, a weapon or a device (lever slotShare)." % [cn, dn])
 	var other: Array = (s.d["wpns"] as Array).filter(func(x: Dictionary) -> bool: return x != w and x.get("sock") != null and int(x["sock"]) == c)
 	if other.size() >= s.lv.dock_per_socket:
 		return _no(WHY_TAKEN, "socket taken", "%s already holds %s (%d per socket)." % [cn, (k.weapons[String(other[0]["k"])] as BWeaponData).display_name, s.lv.dock_per_socket])
