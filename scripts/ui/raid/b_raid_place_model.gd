@@ -97,7 +97,7 @@ func slots(pid: String) -> Array[int]:
 				seen[c] = true
 				if RaidDock.slot_wpn_at(s, k, int(c), String(p["key"])) != null or why(pid, int(c)).is_empty():
 					out.append(int(c))
-		out.sort()
+		out.sort_custom(func(a: int, b: int) -> bool: return a < b)  # cell numbers, ascending
 		return out
 	return targets(pid)
 
