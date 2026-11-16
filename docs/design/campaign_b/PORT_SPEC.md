@@ -460,3 +460,19 @@ continue to work balancing data in parallel."
   supporter may use. Each is announced with its sha. Per section 1, none of it should need more than data
   plus, at worst, one handler.
 - The raid look this was built toward: art-pass round 22 raid world and round 40 raid gifs.
+
+## 16. Designer rulings 2026-11-15 (evening) that touch the port
+
+Full list: GAME_DESIGN_NARRATIVE.md section 10. For the port:
+- `pinRule` 3 is the rule; variants 0 / 1 / 2 need not be ported.
+- Raid weapons persist per operative. Most raid buying moves to before the raid at stations, with a small
+  mid-raid resupply. Both are prototype work first (not in the export yet); announced with their sha.
+- Section 13 item 1 (b) is answered: every enemy has a set sequence; a sequence must not open with a killing
+  blow (opening damage under a threshold, as data); the opening segment survives turn 1 with nothing played.
+  Altered sequences are a later difficulty layer. The validator should check each sequence against the
+  threshold.
+- Recruit offers after held and overrun raids both stay. A site lost to a retake stays as it is.
+- Boss variants stay off (`bossVar` data may be carried, never rolled). `maskTypes` default 1 from G3.
+- Solace only: other corps' content and narrative are hibernated.
+- Names: "dead-man switch"; terminal (remove / upgrade) and fence (cards / implants); site slot names wait.
+- Netrun tuning gaps (section 10 item 4) wait until the port has landed.
