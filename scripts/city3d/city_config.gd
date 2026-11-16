@@ -1836,6 +1836,15 @@ extends Resource
 @export var zr_room_white_k: float = 0.35
 ## The rooms' emission under the netrun look's exposure (the street post holds about a quarter stop of the city's): their energy times this.
 @export var zr_room_net_gain: float = 4.0
+## The plate's lit interiors: the kit's furniture in this colour (not near-black), the warm light under the room `spill` BU down the
+## facade at `spill_gain` in `spill_col`.
+@export var zr_room_prop: Color = Color(0.42, 0.36, 0.32)
+@export var zr_room_spill_bu: float = 3.0
+@export var zr_room_spill_gain: float = 0.8
+@export var zr_room_spill_col: Color = Color(1.0, 0.78, 0.5)
+## The warm lamp each lit room carries (OmniLight3D just outside its opening): range and energy.
+@export var zr_room_light_range_bu: float = 7.0
+@export var zr_room_light_energy: float = 2.0
 ## The shop band (BStreetRooms.shop_fronts, CityStreetRooms.show_shops; the plate's continuous lit storefronts at street level):
 ## storefronts `sb_side` in from each building's corners (none on a face under `sb_min`), the window `sb_h` tall from `sb_sill`,
 ## `sb_out` proud of the wall at `sb_window_k` of its colour; the fascia `sb_fascia` tall, `sb_fascia_white` toward white; the
@@ -1883,10 +1892,10 @@ extends Resource
 @export var zr_net_section_pipe_bu: float = 0.18
 @export var zr_net_section_pipe_k: float = 2.0
 @export var zr_net_section_drop_k: float = 0.7
-@export var zr_net_section_open_every: int = 3
+@export var zr_net_section_open_every: int = 4
 @export var zr_net_section_open_w_k: float = 0.7
 @export var zr_net_section_open_h_k: float = 0.6
-@export var zr_net_section_open_k: float = 0.8
+@export var zr_net_section_open_k: float = 0.3
 @export var zr_net_section_room_k: float = 1.4
 @export var zr_net_section_side_k: float = 0.7
 @export var zr_net_section_gain: float = 0.35

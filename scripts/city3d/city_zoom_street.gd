@@ -127,6 +127,15 @@ func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0
 	_flat_line = line
 	_flat_cut = cut
 	_last_key = ""
+	# the movers go with the foreground (the netrun street: no traffic streaks over the cut ground, no sky cars in front of it)
+	if _view != null:
+		for ln: StringName in [&"traffic", &"sky"]:
+			var tr: Node3D = _view.layer(ln)
+			if tr != null:
+				tr.visible = idx.is_empty()
+		var st := find_child("Streaks", true, false) as Node3D
+		if st != null:
+			st.visible = idx.is_empty()
 
 
 ## True when world point `p` stands in front of the flattened band's line (set_flatten): on the camera's side, beyond the cut.
@@ -172,6 +181,11 @@ func sync(cam: CityIsoCamera) -> void:
 	_cars(cam)
 	for c: Node in _children:
 		c.call(&"sync", cam, ppb)
+	if not _flat.is_empty():
+		# the netrun street: the road's light streaks run over the flattened band and the section cut; they stay off
+		var st := find_child("Streaks", true, false) as Node3D
+		if st != null:
+			st.visible = false
 
 
 func _post(cam: CityIsoCamera, ppb: float) -> void:

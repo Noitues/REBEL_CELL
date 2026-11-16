@@ -63,8 +63,28 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		shown[int(r["id"])] = r
 		var ug: bool = bool(box["underground"])
 		var kit_h: float = _cfg.zr_room_floors * _cfg.zr_floor_bu if ug else 0.0
+		var room_cfg: Dictionary = kit_cfg
+		if r.has("prop"):
+			# art (the plate's lit interiors): the furniture lit, not near-black silhouettes
+			room_cfg = kit_cfg.duplicate()
+			var pc: Color = r["prop"]
+			room_cfg["prop"] = [pc.r, pc.g, pc.b]
 		var mesh := StreetRoomKit.build_mesh(BStreetRooms.kit_room(box, kit_h), String(r["kind"]), bool(r.get("elite", false)),
-			r["col"], kit_cfg, not ug)
+			r["col"], room_cfg, not ug)
+		if float(r.get("spill", 0.0)) > 0.0 and not ug:
+			_add_spill(box, r["col"], float(r["spill"]))
+		if float(r.get("light", 0.0)) > 0.0:
+			# the plate's lit rooms: a warm lamp inside that also lights the walls and the gallery round the opening
+			var lamp := OmniLight3D.new()
+			lamp.name = "Lamp_%d" % int(r["id"])
+			lamp.light_color = _cfg.zr_room_spill_col
+			lamp.light_energy = float(r["light"])
+			lamp.omni_range = _cfg.zr_room_light_range_bu
+			lamp.shadow_enabled = false
+			add_child(lamp)
+			var lc: Vector3 = box["centre"]
+			var lt: Vector2 = box["t"]
+			lamp.global_position = lc - Vector3(lt.x, 0.0, lt.y) * ((box["half"] as Vector3).z + _cfg.zr_walk_off_bu)
 		if mesh != null:
 			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
 		if ug:
@@ -115,6 +135,35 @@ func clear() -> void:
 	_boxes.clear()
 	link_count = 0
 	_push()
+
+
+## The warm light a lit room throws down the facade under its open front (the plate's rooms): a glow quad `zr_room_spill_bu` tall.
+func _add_spill(box: Dictionary, col: Color, gain: float) -> void:
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - t * (h.z + _cfg.zr_walk_off_bu * 0.5)
+	var y0: float = float(box["base"])
+	var arr: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var hw: Vector2 = s * (h.x + _cfg.zr_room_spill_bu * 0.5)
+	_quad(arr, _w(f - hw, y0), _w(f + hw, y0), _w(f + hw, y0 - _cfg.zr_room_spill_bu), _w(f - hw, y0 - _cfg.zr_room_spill_bu), col)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = arr[0]
+	arrays[Mesh.ARRAY_COLOR] = arr[1]
+	arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "Spill"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = GLOW_SHADER
+	mat.set_shader_parameter(&"gain", gain)
+	mi.material_override = mat
+	add_child(mi)
 
 
 ## The boxes sent to the cut (tests): [{box, ring, open, reach, ring_on}].
@@ -489,13 +538,16 @@ static func _quad(arr: Array, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3
 ## BStreetStage.section_of): the ground from the curb `width` BU toward the camera and `depth` below grade is cut away (a whole-box
 ## cut in the city's shaders), and in its place two tiers: the road slab's cut face, the upper tier's back wall with its pipes and
 ## ceiling lights, its floor with rails and a dashed platform edge, the drop to the lower tier with lit openings, the lower floor.
-## `ug`: underground room slots, each {at: float (0..1 along the section), w: float (BU)}: a lit box let into the drop wall
+## `ug`: underground room slots, each {at: float (0..1 along the section), w: float (BU), tier: int (0 upper, 1 lower), kind:
+## String (its StreetRoomKit dressing)}: a lit box let into the drop wall
 ## (RC2 rooms go there at their depth; a placeholder until they do). {} removes it.
 func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	if _section != null:
 		_section.queue_free()
 		_section = null
 	_sec_boxes.clear()
+	if _view != null and _view.water != null:
+		_view.water.visible = sec.is_empty()  # the sea plane at y 0 would lid the tiers below it
 	if sec.is_empty() or _view == null:
 		_push()
 		return
@@ -577,15 +629,26 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		var deep: Vector2 = -to * _cfg.zr_room_depth_bu
 		var y0r: float = yu if up else yl
 		var y1: float = y0r + rh
-		var yl_s: float = yl
-		yl_s = y0r
-		var col: Color = Color(lamp.lerp(Color.WHITE, _cfg.zr_room_white_k) * _cfg.zr_net_section_room_k, 1.0)
-		vq.call(lit, c - hw + deep, c + hw + deep, yl_s, y1, col)
-		vq.call(lit, c - hw, c - hw + deep, yl_s, y1, Color(col * _cfg.zr_net_section_side_k, 1.0))
-		vq.call(lit, c + hw, c + hw + deep, yl_s, y1, Color(col * _cfg.zr_net_section_side_k, 1.0))
-		_quad(lit, _w(c - hw, yl_s + _cfg.zr_link_lift_bu), _w(c + hw, yl_s + _cfg.zr_link_lift_bu), _w(c + hw + deep, yl_s + _cfg.zr_link_lift_bu),
-			_w(c - hw + deep, yl_s + _cfg.zr_link_lift_bu), Color(col * _cfg.zr_net_section_side_k, 1.0))
-		_quad(lit, _w(c - hw, y1), _w(c + hw, y1), _w(c + hw + deep, y1), _w(c - hw + deep, y1), Color(col * _cfg.zr_net_section_side_k, 1.0))
+		# a kit room (its kind dressing the slot: StreetRoomKit), its open front in the wall plane, lit like the street's rooms
+		var ctr: Vector2 = c + deep * 0.5
+		var sbox := {"centre": Vector3(ctr.x, (y0r + y1) * 0.5, ctr.y), "half": Vector3(float(slot["w"]) * 0.5, rh * 0.5, _cfg.zr_room_depth_bu * 0.5),
+			"s": s_dir, "t": -to, "base": y0r, "top": y1, "underground": false}
+		var kit_cfg: Dictionary = StreetRouteConfigData.shipped().rooms.duplicate()
+		kit_cfg["prop"] = [_cfg.zr_room_prop.r, _cfg.zr_room_prop.g, _cfg.zr_room_prop.b]
+		var kind: String = String(slot.get("kind", "server_rack"))
+		var col: Color = kit_color(kind, false).lerp(Color.WHITE, _cfg.zr_room_white_k)
+		var mesh := StreetRoomKit.build_mesh(BStreetRooms.kit_room(sbox), kind, false, col, kit_cfg, true)
+		if mesh != null:
+			var mi := MeshInstance3D.new()
+			mi.name = "Slot"
+			mi.mesh = mesh
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var mat := ShaderMaterial.new()
+			mat.shader = ROOM_SHADER
+			mat.set_shader_parameter(&"energy", _cfg.zr_room_energy_lit * _cfg.zr_room_net_gain)
+			mat.set_shader_parameter(&"frame_k", 0.0)
+			mi.material_override = mat
+			_section.add_child(mi)
 	for part: Array in [[flat, _cfg.zr_net_section_gain], [lit, _cfg.zr_net_section_lit_gain]]:
 		var arr: Array = part[0]
 		if (arr[0] as PackedVector3Array).is_empty():

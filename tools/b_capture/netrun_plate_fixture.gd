@@ -30,6 +30,8 @@ const RING_OF: Array[int] = [0, 0, 1, 2, 3, 3]
 ## How far past each end of the run (lots) the shop band goes on (the frontage fills the frame's width).
 const SHOP_EXT := 8
 ## The placeholder underground room slots (until RC2 rooms are placed there): (share of the section's length, tier 0 upper / 1 lower).
+## Their provisional dressing (designer: basement / subway / utility until build's under_kind): kit kinds.
+const UG_KINDS: Array[String] = ["server_rack", "terminal", "router", "mainframe", "terminal"]
 const UG_SLOTS: Array[Vector2] = [Vector2(0.36, 0), Vector2(0.47, 0), Vector2(0.58, 0), Vector2(0.44, 1), Vector2(0.52, 1)]
 ## How deep behind the frontage (lots) the run's score counts the backdrop's buildings.
 const BEHIND := 12
@@ -169,7 +171,7 @@ func _street_look() -> void:
 		lane.set_shader_parameter(&"street_gain", float(lk["lane"]["gain"]))
 		lane.set_shader_parameter(&"lane_sat", float(lk["lane"]["sat"]))
 	city.set_aaa_exposure(_expo if _expo > 0.0 else (city.cfg.zr_net_exposure if city.cfg.zr_net_exposure > 0.0 else float((lk["exposure"] as Array)[1])))
-	_held = [[city.building_material(), _uniforms(lk["building"])]]
+	_held.push_front([city.building_material(), _uniforms(lk["building"])])
 	_held[0][1]["haze_k"] = float((lk["haze"] as Array)[1])
 	_held[0][1]["win_top_fade"] = city.cfg.zr_net_win_top_fade
 	_held[0][1]["win_top_keep"] = city.cfg.zr_net_win_top_keep
@@ -331,7 +333,8 @@ func _run() -> void:
 			col = col.lerp(Palette.CELL_ACID, cfg.zr_room_ours_k)
 		col = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
 		list.append({"id": int(rec["id"]), "box": rec["box"], "kind": kind, "elite": elite, "col": col,
-			"energy": (cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit) * cfg.zr_room_net_gain, "ring": Color(0, 0, 0, 0), "frame_k": 0.0, "open": 1.0, "sign": "",
+			"energy": (cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit) * cfg.zr_room_net_gain, "ring": Color(0, 0, 0, 0), "frame_k": 0.0, "open": 1.0, "sign": "", "prop": cfg.zr_room_prop,
+			"spill": cfg.zr_room_spill_gain, "light": cfg.zr_room_light_energy,
 			"sign_col": Palette.CELL_ACID})
 	var links: Array[Dictionary] = []
 	for j in range(1, recs.size()):
@@ -343,8 +346,12 @@ func _run() -> void:
 	# the ground's section in front of the street (the plate's lower third), one placeholder underground room slot
 	var ug: Array[Dictionary] = []
 	for slot: Vector2 in UG_SLOTS:
-		ug.append({"at": slot.x, "tier": int(slot.y), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0})
-	rooms3d.show_section(BStreetStage.section_of(cfg, cam, mid, head, look, ground), ug)
+		ug.append({"at": slot.x, "tier": int(slot.y), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0, "kind": UG_KINDS[ug.size() % UG_KINDS.size()]})
+	var sec: Dictionary = BStreetStage.section_of(cfg, cam, mid, head, look, ground)
+	rooms3d.show_section(sec, ug)
+	city.show_outer_ground(false)  # the plane round the city would lid the cut (B2: the street close-up hides it)
+	if _look > 0.0 and city.post_material() != null:
+		_held.append([city.post_material(), {"aaa_wr_plane_y": float(sec["grade"])}])
 	# the shop band along the whole frontage in frame (the run and SHOP_EXT lots past each end)
 	var shop_in: Array[Dictionary] = []
 	var seen_shop := {}
