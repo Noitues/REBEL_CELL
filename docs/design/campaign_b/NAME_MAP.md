@@ -106,6 +106,9 @@ by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
 | supporter (v38) | **backup** (player text) | (none) | `support` (code, as the page) | G | An operative at a claimed site next to the target joins the site raid from their side. `?` "support" is the raid role SUPPORT and the chain SUPPORT + REACH (19 texts): player text **backup**. Proposed. |
 | PURGE recall (v38) | **recall** ("the crew is recalled to HQ") | (none) | `purge_recall` | G | The Heat 100 PURGE recalls every living operative to HQ for the full-crew fight. No clash ("recall" is in no export name or text). Proposed. |
 | claim order (v38) | (no player text) | (none) | `claimed_at` | -- | The latest claimed site is the fallback site-raid target; never shown as a number. |
+| dock / undock (v40) | **dock** / **undock** | (none) | `dock`, `undock` | G | Added at SY3 (RAID_LOOK_MELD_PLAN 4, designer 2026-11-15). Put a weapon on a socket near its operative / take it off (an undocked weapon does not fire). `?` "loading dock" is a street place name (4 street_gen texts): a noun there, a verb here; no rule clash. Proposed. |
+| socket (v40) | **socket** | (none) | `sock` (state), `socket` (code) | G | A street intersection near the operative where one weapon docks (`dockPerSocket`). No clash (0 export texts). Proposed. |
+| beacon (v40: the operative fixed on its site) | **post** (player text: "holds the post at B2") | (none) | `beacon` (code, as the page: `dockBeacons`, `o.bcn`) | G | `?` "beacon" is the BEACON device (a reach aura) and is in 50 export names and texts (devices, chains, workshop devices): the player word is **post** (0 export texts). Proposed; the designer may prefer another word. |
 | XP / level | Rank | Rank (GDD 5.3) | `rank` | G | `?` check numbers differ. |
 | session log | session log | (none) | `session_log` | G | |
 | operative loss (permanent) | operative lost | operative death | `operative_lost` | G | Same rule as GDD 1.2. |

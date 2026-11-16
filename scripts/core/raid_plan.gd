@@ -218,7 +218,9 @@ static func equip(s: BRaidState, k: RaidContent, wid: int, oid: int) -> Dictiona
 	var h: Array = A.held(o)
 	if h.size() >= A.slots(o):
 		(h[-1] as Dictionary)["hold"] = w.get("hold")
+		(h[-1] as Dictionary)["sock"] = null
 	w["hold"] = oid
+	w["sock"] = null
 	RaidPlacement.normalize(s, k)
 	return {"ok": true}
 
@@ -230,6 +232,7 @@ static func unequip(s: BRaidState, k: RaidContent, wid: int) -> Dictionary:
 	if s.d.get("result") != null:
 		return _no(WHY_PHASE, "The raid is over.")
 	w["hold"] = null
+	w["sock"] = null
 	RaidPlacement.normalize(s, k)
 	return {"ok": true}
 
@@ -300,6 +303,8 @@ static func bench(s: BRaidState, oid: int) -> Dictionary:
 	var o: Variant = _o(s, oid)
 	if o == null or o.get("spot") == null:
 		return _no(WHY_NO_SUCH, "That operative is not placed.")
+	if RaidDock.on(s):
+		return _no(WHY_RULE, "%s is a beacon: it stays on its site." % String(o["cs"]))
 	o["last"] = o["spot"]
 	o["spot"] = null
 	return {"ok": true}
@@ -632,6 +637,10 @@ static func move(s: BRaidState, k: RaidContent, a: String, b: String) -> Diction
 			return {"ok": true}
 		"bench":
 			return bench(s, n1)
+		"dock":
+			return RaidDock.dock(s, k, n1, n2)
+		"undock":
+			return RaidDock.undock(s, n1)
 		"talent":
 			return pick_talent(s, k, n1, n2)
 		"rare":

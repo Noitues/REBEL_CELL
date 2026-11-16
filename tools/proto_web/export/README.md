@@ -1,7 +1,7 @@
 # Prototype export for the Godot port
 
 Machine-readable half of the port spec (designer 2026-11-14: the game is data driven, tuning must not cost reintegration work).
-Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v38-2 (2026-11-15)`); branch `game-v2`
+Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v40-2 (2026-11-15)`); branch `game-v2`
 (the commit is the one that contains this folder: `git log -1 -- tools/proto_web/export`).
 
 ## Regenerate
@@ -24,7 +24,7 @@ the fight applies). Everything else is read through the page's own exports `TK`,
 ## Files (`data/`)
 | file | content |
 |---|---|
-| `levers.json` | every lever (774): id, domain (netrun / raid / campaign), default, group (text before the colon of the description = a prototype version label), description, `config` |
+| `levers.json` | every lever (812): id, domain (netrun / raid / campaign), default, group (text before the colon of the description = a prototype version label), description, `config` |
 | `cards.json`, `implants.json`, `uniques.json`, `statuses.json`, `builds.json`, `junk.json` | netrun content; card numbers live in the card's hand-written `fn` (see `code_only.json`), the page's own `text_base / text_up1 / text_up2` hold them as text |
 | `wheels.json`, `plans.json`, `strength_table.json`, `protocols.json` | netrun corp: 29 wheels with plan and wall / seal rule, plan steps, `TK.TIER` rows and the site-tier -> row mapping, segment types and protocols |
 | `street_gen.json`, `campaign.json`, `classes.json` | street generation levers + 10 sample streets, city / Heat / raid / HQ / recruit / price levers, the 4 classes |
@@ -32,13 +32,15 @@ the fight applies). Everything else is read through the page's own exports `TK`,
 | `ref_decks.json`, `ref_crews.json`, `scenarios.json` | 180 resolved reference decks, the 60 raid reference crews, all 2439 built-in scenario specs |
 | `rng.json` | the RNG algorithm, how each stream is seeded (eleven streams: the ten first documented + the raid doctrine pick found by the audit), 20 samples per stream for seed 1, `draw_order` (per drawing function: streams, draw counts per call site, the first call sequence) and `audit` (verdict over the 3 campaigns: 602k draws) |
 | `code_only.json` | source text of every hand-written function the data refers to (`"$fn:<path>"`): the port hand-writes these |
-| `golden/` | recorded runs: 63 fights (12 hand-scripted), 35 raids (3 site raids; each ends in the raid aftermath), 3 full bot-played campaigns (3 won; 432 checkpoints) with digests; `golden/README.md` states the digest format and the coverage |
+| `golden/` | recorded runs: 63 fights (12 hand-scripted), 34 raids (3 site raids and the docked PURGE `dock-purge-4`; each ends in the raid aftermath), 3 full bot-played campaigns (3 won, re-recorded for v40; 441 checkpoints) with digests; `golden/README.md` states the digest format and the coverage |
 | `export_info.json` | build id, counts, warnings of the last export |
 | `../ENGINE_ORDER.md` | the order of resolution, from the code |
 
 **`config` rule (levers.json).** Each lever names the generated Godot config it goes to: `fight`, `street`, `raid` or `campaign`. Domain `raid` -> `raid`; domain `campaign` -> `campaign`; domain `netrun` -> `street` when every read of the lever (`LV.<id>`) sits in reward / offer / implant roll / upgrade price code (`rollOffer`, `rollPowers`, `rollImps`, `classOffers`, `starterCards`, `up2Cost`) or the id is a reward-weight family read through a computed name (`rwC1..`, `iwU2..`); every other `netrun` lever (card, status, unique, plan and wheel rules) -> `fight`. The `group` field stays the prototype's version label.
 
-Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v39-2` (v39-1 of the prototype, game-v2 e593243d, + the export hooks + the `pinRule` description edit; SY1, SY2).
+Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v40-2` (v40-1 of the prototype, game-v2 8609e64a, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3).
+
+**Dock at the site (v40): IN the port scope (designer 2026-11-15, PORT_SPEC 15).** Levers `dockRule` (campaign 1; raid 0 = v39 exactly, the campaign copies `dockRule`, `dockRadius`, `dockRadiusHq`, `dockPerSocket`, `dockMin`, `dockMax`, `dockMaxHq`, `dockGap`, `dockOverrun`, `dockHit` and sets `dockHq` for the PURGE), config groups `v40 dock`. Moves `dock:W@CELL` / `undock:W` (hand-written raid flow like `place:`; no content row needs an operation). SY3 port-side export edits: the raid digest's weapon rows carry the socket (`[id, k, st, mod, hold, sock]`) only when the raid docks (every other digest is byte-for-byte the v39 format); `raid_fixture.js` writes a `dock` probe (the page's junctions, every beacon's sockets, the dockWhy short code of every weapon on every cell) for every docking raid; the raid selection is the prototype session's v40 one plus the port's `siteraid-50-2` and `siteraid-75-0` (a docked supporter, a Heat 75 site raid); the three campaigns re-recorded (`--record-campaigns 2,3,4`: the bot docks).
 
 **Stationed cells (v37), site raids (v38), no raid inside a street (v39): IN the port scope (designer 2026-11-15, PORT_SPEC 14).** Levers `stationing` (0 = the v36 rules), `siteRaid` (0 = the v37 road raids), `raidWaitStreet` (0 = the v38 mid-street interlude); all default 1. `campaign.json` `stations` holds the pin table (read from the page's `pinOf` / `moveFree`), the move grammar, state fields and `$fn:` references; `stations.site_raids` the site-raid levers, numbered rules, state fields (`claimedAt`, the route's `sr` block, roster kinds) and `$fn:` references. Nothing is held (no `held` marker; the importer fails on one): this is campaign / raid flow, hand-written code like `campaign.json` `flow_code`, no content row needs an operation. The campaign digest carries `stations`; the raid digest a station per operative (`HQ`, a site id, or `support:<from site>:<side>` for a site-raid supporter) and, in a site raid only, `site_raid` (kind, target, why, n, core side, lanes, rounds, core, income, wave sizes).
 

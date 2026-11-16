@@ -34,6 +34,42 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: port synced to prototype v40, dock at the site (slice SY3)
+- **Base:** game-v2 8609e64a merged into port-b/sy3 (from port-campaign-b 2f003777); page build `v40-2` = v40-1 + the
+  export hooks + the `pinRule` description edit. Hook proof (plain v40 page vs the hooked page): 100 files, 16730 steps,
+  0 differences. Re-export twice byte-identical; `replay_golden.js` 100 files, 0 mismatches.
+- **Goldens:** the raid selection is the prototype session's v40 one (renumbered; `dock-purge-4` added; `raid50-tall`,
+  `rref-redirect-weak-25` and the older picks dropped) plus the port's `siteraid-50-2` and `siteraid-75-0` (a docked
+  supporter, a Heat 75 site raid): 34 raids. Fights kept (63). The three bot campaigns were re-recorded (the bot docks
+  at every site raid and the PURGE; seeds 2 / 3 / 4 all won; 441 checkpoints). Every fixture exporter re-run.
+- **Export edits (port side):** the raid digest's weapon rows carry the socket only when the raid docks (every other
+  digest keeps the v39 bytes); `raid_fixture.js` writes a `dock` probe (junctions, every beacon's sockets, the dockWhy
+  short code of every weapon on every cell); `raid_plan_fixture.js` probes `dock:` / `undock:` and a beacon `place:`.
+- **Levers / data:** 21 new levers (812): campaign `dockRule` 1, `dockRadius` 3, `dockRadiusHq` 6, `dockPerSocket` 1,
+  `dockMin` 4, `dockMax` 8, `dockMaxHq` 12, `dockGap` 1, `dockOverrun` 0, `dockHit` 0; the same ten on the raid side
+  (default `dockRule` 0) plus `dockHq` (set by the game for the PURGE). Config group `v40 dock`. No operation was added:
+  docking is raid flow (like `place:`), hand-written in `core/raid_dock.gd`; the device reach a socket gets is read
+  from the devices' own `r_aura` reach ops, so no content id is in the rule.
+- **Rules ported (raids PROVISIONAL):** beacons fixed at the start of a docking raid; sockets = street intersections
+  (two paths, or one path turning) within the radius, filled to dockMin with the nearest street cells, at most dockMax;
+  `dock:W@CELL` / `undock:W` with a short code and a sentence for every refusal; a beacon cannot be placed or benched;
+  only docked weapons fire, from the socket (reach, device reach, near-crossing conditions, the wall cell); the
+  operative's own conditions stay on the beacon; tinker and wall auras reach from the beacon or any own socket; ranged
+  corp units do not target a beacon (`dockHit` 0); `dockOverrun` 1 moves weapons instead of operatives. dockRule 0 is
+  v39 exactly (the three v39 site raids replay unchanged; every road raid runs with it).
+- **Translation choice:** the page's `dockOverrun` sort compares `w.sock` with null / undefined; the port sorts a missing
+  socket as 0 (the page's null), only reachable with `dockOverrun` 1 (default 0).
+- **Translation gap found by the v40 goldens (not a v40 change):** the page records a road device the front passed as
+  "overrun: ... lost, fired or not", and its device tally regex (`fired`) counts that as a device that acted; the port
+  dropped the record, so `rs.dt.<kind>.act` differed in the re-recorded seed 2 campaign (raid 3). The port now records
+  `overrun` and counts it (RaidRoundResolver FX_OVERRUN). Coverage: the re-recorded campaigns no longer field CHAIN
+  RUNNER or the extra-trait talent, so `vs_hurt_dmg` and `r_extra_trait` joined test_raid_ops' not-yet-live lists
+  (left for a crafted case).
+- **Name map:** dock / undock, socket, and the beacon as **post** in player text (the BEACON device owns "beacon":
+  50 export names and texts). Proposed.
+- Open (designer): the player word for the fixed operative ("post" proposed); the v40 PURGE layout of `dock-purge-4`
+  is one the page's own validator refuses (`entry_on_other_path`, the known generator bug of S6b).
+
 ### 2026-11-15 — Campaign B port: G2 reached; dock at the site (prototype v40) is IN the port scope (designer)
 - **G2 (rule parity) reached** on port-campaign-b ea3a12ca: the 3 campaign goldens 432 / 432 from move 0 to the end,
   save / load = no-save run, fights 63 / 63, streets 51 / 51, raids 35 / 35, site raids 12 / 12; full suite once:
