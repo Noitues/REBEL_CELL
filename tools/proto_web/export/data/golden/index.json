@@ -1,6 +1,6 @@
 {
  "fights": 51,
- "raids": 33,
+ "raids": 34,
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,
@@ -566,6 +566,12 @@
    "kind": "raid",
    "id": "raid50-locker",
    "moves": 13
+  },
+  {
+   "file": "raids/34_raid50_armory.json",
+   "kind": "raid",
+   "id": "raid50-armory",
+   "moves": 12
   }
  ]
 }

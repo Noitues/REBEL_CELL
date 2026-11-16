@@ -1,9 +1,9 @@
 {
- "build_id": "v43-1 (2026-11-16)",
+ "build_id": "v44-1 (2026-11-16)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
   "sequence_check.json": 203,
-  "levers.json": 834,
+  "levers.json": 843,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -15,7 +15,7 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 243,
+  "campaign.json": 248,
   "classes.json": 4,
   "weapons.json": 25,
   "mods.json": 11,
@@ -30,13 +30,13 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 243,
+  "site_slots.json": 248,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
-  "scenarios.json": 2453,
+  "scenarios.json": 2454,
   "rng.json": 10,
   "golden fights": 51,
-  "golden raids": 33,
+  "golden raids": 34,
   "code_only.json": 666
  },
  "warnings": [

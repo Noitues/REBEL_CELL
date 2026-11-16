@@ -510,6 +510,11 @@
    "id": "raid50-locker",
    "tag": "g:raid50-locker",
    "cap": 60
+  },
+  {
+   "id": "raid50-armory",
+   "tag": "g:raid50-armory",
+   "cap": 60
   }
  ],
  "coverage": {
