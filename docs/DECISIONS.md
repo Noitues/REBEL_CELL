@@ -13003,3 +13003,19 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   test_city3d_spike). Solace: a gate whose street lot is a Site lot is dropped, and pond points are clamped to 1.45 lots (both latent, exposed by the new grid). Neon kit: two bare sorts fixed earlier.
 - Open for the designer: the Solace lawn, the Site rule (Sites on A2 road / park lots, 773 over 25 seeds, none moved), and whether park strips under decks should be surface parking or yards (a new lot kind
   the view would have to draw) instead of lawn.
+
+## S8f street plate match (art-pass branch art/street-plate-match, 2026-11-16)
+- The Campaign B netrun street (`BStreetView` / `BStreetStage`) now uses the pose and dress of art's staged-run plates
+  (`tools/look_parity/nr_zoom.gd --zr --run=L --anchor=hq:meridian`), view only:
+  1. The round-1 per-zoom layers (`CityZoomLayers`) are off. The plates run the zoom rules only. The layers drew the blade signs,
+     light boxes and prop slabs over the frontage.
+  2. The street city gets `CityViewMotion`, as the HQ city does (`NeonCity`). It drives `CityView3D.set_night_share`, the art
+     look: lit windows, corp tints, the r6 grade, ink and fog 0.04 (it was 0.22). Without it the towers were dark and unlit.
+  3. The page holds the netrun band (`band_lock`). The network decal is hidden. The picture takes the G1 2D finish.
+  4. The run is picked near the HQ named by the new `CityConfig.zr_b_street_anchor_hq` (default `meridian`, as on the
+     plates), at the picked run's own length (`CityZoomTarget.half_len_for`).
+- Test: `tests/unit/test_b_street_plate_match.gd`.
+- Not matched (game side): Campaign B draws the default city (`CityConfig.city_seed` 7). The plates draw campaign A's seed-7
+  city (`CampaignRules.city_seed_for(7)`), so the buildings around the run differ.
+- Open questions for the designer: (a) Should Campaign B's city be the campaign's own city seed, like the A campaign?
+  (b) Should every street stage near one HQ, or near its own site? Meridian is the only HQ the slope gate accepts (B-103 NOTES).
