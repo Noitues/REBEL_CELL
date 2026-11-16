@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/lib/zr_flicker.gdshaderinc"
 
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
@@ -30,6 +31,15 @@ void fragment() {
 	vec3 c = COLOR.rgb;
 	float k = 1.0;
 	float mode = UV2.y;
+	float fl = 1.0;  // round 7: a sign quad carries UV2.y = mode + 8 * (sid + 1); fl_on = 0 leaves the factor at exactly 1 and the mode as it was
+	if (mode > 7.5) {
+		int ic = int(floor(mode + 0.5));
+		int sk = ic / 8;
+		mode = float(ic - sk * 8);
+		if (fl_on > 0.5) {
+			fl = zr_flick(uint(sk - 1), -1);
+		}
+	}
 	if (mode > 3.5) {
 		// A holo ad: scanlined, semi-transparent (half the lines dropped, rolling), a bright edge, gentle flicker.
 		float roll = fract(UV.y * 36.0 - rc_time(TIME) * 0.6 + UV2.x * 5.0);
@@ -75,5 +85,5 @@ void fragment() {
 		c = mix(body * scan, mix(c, vec3(1.0), 0.35) * 1.1, frame);
 		k = screen_gain;
 	}
-	EMISSION = c * emit * k;
+	EMISSION = c * emit * k * fl;
 }
