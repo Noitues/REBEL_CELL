@@ -15,7 +15,7 @@ const PATH := "res://content/config/raid_look.tres"
 @export var min_cap_1080: float = 16.0
 @export var ref_height: float = 1080.0
 @export var layout_height: float = 720.0
-## Cap height as a share of the font size: Anton (display) and the mono face (measured from the faces' metrics).
+## Cap height as a share of the font size: Anton (display) and the mono face (assumed; not measured on a render).
 @export var cap_share_display: float = 0.7
 @export var cap_share_mono: float = 0.66
 ## Anton px: live numbers (strip, roster, pills), the order's round head, the report's titles, callsigns.

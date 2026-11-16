@@ -1,0 +1,156 @@
+class_name RaidBoardLook
+extends Control
+## The raid board in the raid look (set 7, Layers table): the R3 class beacon standing on each operative's post
+## (RaidBeaconLayer's baked strips; faded while a piece is held so the slots read first), and in playback the corp
+## units as the bible's v4 icons (designer ruling 2; RaidVehicle: shape = type, fill = health, the dashed ring with
+## its status, an extra pip for a status with no baked ring, a small offset per unit in a shared cell), the tracers
+## of the tick's shots, and the chain callouts as pink pills of glyphs and x n (no words where a glyph exists). Kill
+## crosses and damage numbers are pencil (the skin's pencil layer). A child of the `RaidBoard` seam, drawing from
+## what the board was handed; the slots and sockets stay the board's. View only.
+
+const NODE_NAME := "BoardLook"
+## The pip sits at this angle on the ring (rad, clockwise from the top right) and steps this far per pip.
+const PIP_ANGLE := -PI * 0.25
+const PIP_STEP := PI * 0.22
+## A unit's tracer from the shooter's cell.
+const TRACER_PX := 2.0
+const TRACER_ALPHA := 0.8
+
+var look: RaidLook = RaidLook.shared()
+var deface: DefaceLook = DefaceLook.shared()
+var board: BRaidBoard = null
+var _t: float = 0.0
+
+
+func _ready() -> void:
+	name = NODE_NAME
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if Motion.live(RaidBeaconLayer.IDLE) and is_visible_in_tree():
+		queue_redraw()
+
+
+## The board's cell size (px): the mean half diagonal of a cell, as the board measures it.
+func cell_px() -> float:
+	if board == null or board.polys.is_empty():
+		return 0.0
+	var p: PackedVector2Array = board.polys[0]
+	return maxf(1.0, (p[0].distance_to(p[2]) + p[1].distance_to(p[3])) * 0.25)
+
+
+## The beacons shown: [{oid, cls, cell}] (the posts with a cell).
+func beacons() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if board == null or board.model == null:
+		return out
+	for po in board.model.posts():
+		if int(po["cell"]) >= 0 and int(po["cell"]) < board.centers.size():
+			out.append({"oid": int(po["oid"]), "cls": String(po["cls"]), "cell": int(po["cell"])})
+	return out
+
+
+## The units drawn this frame: [{id, k, type, cell, hp, ring, pips}].
+func units() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if board == null or board.frame.is_empty():
+		return out
+	var k: RaidContent = board.gs.RK if board.gs != null else null
+	for u in board.frame.get("units", []):
+		var c: int = int(u.get("cell", -1))
+		if c < 0 or c >= board.centers.size():
+			continue
+		var stt: Dictionary = RaidLookMarks.unit_statuses(look, String(u.get("st", "")))
+		out.append({"id": int(u["id"]), "k": String(u["k"]), "type": RaidLookMarks.unit_type(look, String(u["k"])), "cell": c,
+			"hp": RaidLookMarks.unit_hp(k, board.rs.lv if board.rs != null else null, String(u["k"]), int(u.get("hp", 0))),
+			"ring": stt["ring"], "pips": stt["pips"]})
+	return out
+
+
+## The pixel offset of unit `id` in a shared cell (the board's own stagger).
+func unit_offset(id: int) -> Vector2:
+	return Vector2(float(id % 3 - 1), float(id / 3 % 3 - 1)) * cell_px() * look.unit_stack_share
+
+
+func _draw() -> void:
+	if board == null or board.centers.is_empty():
+		return
+	var a: float = look.beacon_held_alpha if board.held != "" else 1.0
+	for b in beacons():
+		_beacon(b, a)
+	if board.frame.is_empty():
+		return
+	for p in board.frame.get("pops", []):
+		if p.get("from") == null:
+			continue
+		draw_line(board.cell_center(int(p["from"])), board.cell_center(int(p["cell"])), Color(Palette.WHITE_HOT, TRACER_ALPHA), TRACER_PX, true)
+	var r: float = cell_px() * look.unit_r_share
+	for u in units():
+		var c: Vector2 = board.cell_center(int(u["cell"])) + unit_offset(int(u["id"]))
+		RaidVehicle.draw(self, c, r, String(u["type"]), StringName(look.unit_corp), float(u["hp"]), u["ring"])
+		var pips: Array = u["pips"]
+		for i in pips.size():
+			_pip(c + Vector2.from_angle(PIP_ANGLE + PIP_STEP * (i + 1)) * r * RaidVehicle.RING, String(pips[i]))
+	for cl in board.frame.get("calls", []):
+		if cl.get("cell") == null:
+			continue
+		_pill(board.cell_center(int(cl["cell"])) + Vector2(0, -cell_px() * look.pill_lift_share),
+			RaidLookMarks.chain_pill(look, String(cl["nm"]), int(cl.get("n", 1))))
+
+
+func _beacon(b: Dictionary, alpha: float) -> void:
+	var foot: Vector2 = board.cell_center(int(b["cell"]))
+	var tex: Texture2D = RaidBeaconLayer.strip(StringName(String(look.class_beacons.get(String(b["cls"]), ""))))
+	if tex == null:
+		draw_circle(foot, cell_px() * 0.4, Color(look.class_color(String(b["cls"])), alpha))
+		return
+	var poly: PackedVector2Array = board.polys[int(b["cell"])]
+	var w: float = PencilShapes.bounds(poly).size.x * look.beacon_cell_share
+	var kk: float = w / RaidBeaconLayer.SOCKET_ART_PX
+	var f: int = RaidBeaconLayer.frame_at(_t)
+	var box := Rect2(foot - RaidBeaconLayer.PAD_PX * kk, RaidBeaconLayer.FRAME_PX * kk)
+	draw_texture_rect_region(tex, box, Rect2(Vector2(RaidBeaconLayer.FRAME_PX.x * f, 0), RaidBeaconLayer.FRAME_PX), Color(Palette.NO_TINT, alpha))
+
+
+func _pip(c: Vector2, letter: String) -> void:
+	var f: Font = Palette.display()
+	var r: float = look.number_px * 0.62
+	draw_circle(c, r, look.pip_color)
+	draw_arc(c, r, 0.0, TAU, 20, look.glyph_ink, 1.5, true)
+	var w: float = f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x
+	draw_string(f, c + Vector2(-w * 0.5, f.get_ascent(look.number_px) * 0.4), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, look.glyph_fill)
+
+
+## The width of a chain pill's contents.
+func _pill_w(pill: Dictionary) -> float:
+	var f: Font = Palette.display()
+	var w: float = 0.0
+	for t in pill["tokens"]:
+		w += (look.glyph_px if RaidGlyphs.has(look, String(t["glyph"])) else f.get_string_size(String(t["word"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x) + 4.0
+	return w + f.get_string_size("x%d" % int(pill["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x
+
+
+func _pill(at: Vector2, pill: Dictionary) -> void:
+	var f: Font = Palette.display()
+	var w: float = _pill_w(pill)
+	var h: float = look.glyph_px + 6.0
+	draw_set_transform(at, 0.0, Vector2.ONE)
+	DefaceDraw.die_cut(self, DefaceDraw.rect_poly(Rect2(Vector2(-w * 0.5 - 8.0, -h * 0.5), Vector2(w + 16.0, h)), h * 0.5), look.chain_pill,
+		deface, deface.die_cut_for(look.number_px))
+	var x: float = -w * 0.5
+	var base: float = f.get_ascent(look.number_px) * 0.4
+	for t in pill["tokens"]:
+		if RaidGlyphs.draw(self, look, String(t["glyph"]), Vector2(x + look.glyph_px * 0.5, 0.0), look.glyph_px * 0.9, look.glyph_fill):
+			x += look.glyph_px + 4.0
+		else:
+			var word: String = String(t["word"])
+			draw_string_outline(f, Vector2(x, base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, int(deface.keyline_px * 2.0), deface.keyline)
+			draw_string(f, Vector2(x, base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, deface.die_cut)
+			x += f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x + 4.0
+	var n: String = "x%d" % int(pill["n"])
+	draw_string_outline(f, Vector2(x, base), n, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, int(deface.keyline_px * 2.0), deface.keyline)
+	draw_string(f, Vector2(x, base), n, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, deface.die_cut)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

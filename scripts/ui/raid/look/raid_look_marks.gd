@@ -113,26 +113,28 @@ static func weapon_abbr(k: RaidContent, key: String) -> String:
 
 ## The CREW roster (option B: the whole crew, in crew order): [{id, cs, cls, lv, state, cell, site, weapons:
 ## [{key, glyph, abbr, st}]}]. `crew` = the campaign's BOperativeState list; `s` = the raid shown (null = none):
-## an operative in its ops is fielded (placed when it has a spot), the rest are away (`sites`: id -> where it is,
-## written in red pencil). A fielded operative's gear is the weapons it holds; an away one's its starters.
+## an operative in its ops (matched by callsign: the raid numbers its ops itself, RaidSetup) is fielded (placed when
+## it has a spot), the rest are away (`sites`: crew id -> where it is, written in red pencil). A fielded operative's
+## gear is the weapons it holds; an away one's its starters.
 static func roster(crew: Array, s: BRaidState, k: RaidContent, look: RaidLook, sites: Dictionary = {}) -> Array[Dictionary]:
 	var ops: Dictionary = {}
 	if s != null:
 		for o in s.d.get("ops", []):
-			ops[int(o["id"])] = o
+			ops[String(o["cs"])] = o
 	var out: Array[Dictionary] = []
 	for x in crew:
 		var op: BOperativeState = x
 		var e: Dictionary = {"id": op.id, "cs": op.cs, "cls": op.cls, "lv": op.lv, "state": AWAY, "cell": -1,
 			"site": String(sites.get(op.id, "")), "weapons": [] as Array[Dictionary]}
 		var gear: Array[Dictionary] = []
-		if ops.has(op.id):
-			var o: Dictionary = ops[op.id]
+		if ops.has(op.cs):
+			var o: Dictionary = ops[op.cs]
+			var oid: int = int(o["id"])
 			e["lv"] = int(o.get("lv", op.lv))
 			e["cell"] = int(o["spot"]) if o.get("spot") != null else -1
 			e["state"] = PLACED if int(e["cell"]) >= 0 else BENCH
 			var held: Array = (s.d.get("wpns", []) as Array).filter(func(w: Dictionary) -> bool:
-				return w.get("hold") != null and int(w["hold"]) == op.id)
+				return w.get("hold") != null and int(w["hold"]) == oid)
 			held.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 			for w in held:
 				gear.append(_gear(look, k, String(w["k"]), int(w.get("st", 1))))
