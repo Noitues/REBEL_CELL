@@ -273,6 +273,28 @@ static func walk_path(cfg: CityConfig, a: Dictionary, b: Dictionary) -> PackedVe
 	return out
 
 
+## The shop band of the frontage (the plate's continuous lit storefronts at street level): for each frontage building of `fronts`
+## ({key: int (prism key), poly: PackedVector2Array (its ground footprint, world x/z), base: float (its y0), street: Vector2 (world
+## x/z of its street lot's centre)}) the storefront on its wall facing the street: {a, b: Vector2 (world x/z ends, read left to right
+## from the street, less zr_sb_side_bu a side), n: Vector2 (unit, out toward the street), base: float, col: int (index into
+## zr_sb_cols by the building's key)}. Faces shorter than zr_sb_min_bu are left out. Pure.
+static func shop_fronts(cfg: CityConfig, fronts: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for f: Dictionary in fronts:
+		var poly: PackedVector2Array = f["poly"]
+		if poly.size() < 3 or cfg.zr_sb_cols.is_empty():
+			continue
+		var e: Array = front_edge(poly, f["street"])
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var s: Vector2 = (b - a).normalized()
+		if a.distance_to(b) - cfg.zr_sb_side_bu * 2.0 < cfg.zr_sb_min_bu:
+			continue
+		out.append({"a": a + s * cfg.zr_sb_side_bu, "b": b - s * cfg.zr_sb_side_bu, "n": e[2], "base": float(f["base"]),
+			"col": posmod(int(f["key"]) * 7919 + 13, cfg.zr_sb_cols.size())})
+	return out
+
+
 ## The point `off` BU out from the middle of box `box`'s open front (world x/z).
 static func _front_of(box: Dictionary, off: float) -> Vector2:
 	var c: Vector3 = box["centre"]

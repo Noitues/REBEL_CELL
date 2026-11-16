@@ -1835,7 +1835,35 @@ extends Resource
 ## The plate's rooms: the kit colour mixed `zr_room_white_k` toward white (lit white cutaways).
 @export var zr_room_white_k: float = 0.6
 ## The rooms' emission under the netrun look's exposure (the street post holds about a quarter stop of the city's): their energy times this.
-@export var zr_room_net_gain: float = 4.0
+@export var zr_room_net_gain: float = 6.0
+## The shop band (BStreetRooms.shop_fronts, CityStreetRooms.show_shops; the plate's continuous lit storefronts at street level):
+## storefronts `sb_side` in from each building's corners (none on a face under `sb_min`), the window `sb_h` tall from `sb_sill`,
+## `sb_out` proud of the wall at `sb_window_k` of its colour; the fascia `sb_fascia` tall, `sb_fascia_white` toward white; the
+## awning `sb_awning` deep dropping `sb_awning_drop` at `sb_awning_k`; the light pooled `sb_spill` out (`sb_spill_gain`);
+## `sb_gain` the band's emission; the colours by building.
+@export var zr_sb_side_bu: float = 0.25
+@export var zr_sb_min_bu: float = 1.5
+@export var zr_sb_sill_bu: float = 0.1
+@export var zr_sb_h_bu: float = 1.4
+@export var zr_sb_out_bu: float = 0.06
+@export var zr_sb_window_k: float = 0.8
+@export var zr_sb_fascia_bu: float = 0.45
+@export var zr_sb_fascia_white: float = 0.25
+@export var zr_sb_awning_bu: float = 0.7
+@export var zr_sb_awning_drop_bu: float = 0.3
+@export var zr_sb_awning_k: float = 0.45
+@export var zr_sb_spill_bu: float = 3.5
+@export var zr_sb_spill_gain: float = 1.6
+@export var zr_sb_gain: float = 1.3
+@export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.86, 0.62), Color(1.0, 0.36, 0.7), Color(0.4, 0.9, 1.0),
+	Color(1.0, 0.7, 0.3), Color(0.95, 0.95, 1.0), Color(0.6, 1.0, 0.5), Color(0.75, 0.5, 1.0)])
+## The netrun street's upper floors (building shader win_top_fade / win_top_keep; the plate reads as a band, the eye on the street and
+## the rooms): window rows from x over y rows lose their lit windows down to `keep`.
+@export var zr_net_win_top_fade: Vector2 = Vector2(6.0, 6.0)
+@export var zr_net_win_top_keep: float = 0.2
+## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
+@export var zr_net_pool_bu: float = 4.0
+@export var zr_net_pool_gain: float = 0.6
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
@@ -1855,7 +1883,7 @@ extends Resource
 ## `zr_room_depth_share` of the building's depth), its open front `zr_room_inset_bu` inside the wall. An underground room
 ## (RC2) is the box from its depth_bu below grade up to `zr_room_grade_bu` under grade over its cell (less zr_room_side_bu a
 ## side); its kit takes the bottom zr_room_floors floors, the shaft above is the section.
-@export var zr_room_floors: float = 2.0
+@export var zr_room_floors: float = 3.0
 @export var zr_room_sill_bu: float = 0.12
 @export var zr_room_w_bu: float = 7.0
 @export var zr_room_side_bu: float = 0.3

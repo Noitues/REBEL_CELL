@@ -151,6 +151,9 @@ uniform float win_share = 0.3;
 uniform float win_floor = 0.5;
 uniform float win_pow = 1.0;
 uniform float win_emit = 1.0;
+// Art (netrun street fixture): window rows over which the lit windows fade (start, length; length 0 = off) and what they keep.
+uniform vec2 win_top_fade = vec2(0.0);
+uniform float win_top_keep = 1.0;
 // LOOK-TOOLBOX module 19 (a): hot buildings (hash < win_hot_bldg; 0 = off, every view but the street look, which sets it through
 // street_route.tres look.building) carry hot floor bands (win_hot_floors floors, hash < win_hot_band): a hot band lights
 // win_hot_lit of its windows, mixed win_hot_white toward white, at win_hot_k times the emission. Clustered lit blocks with whole
@@ -604,6 +607,10 @@ void fragment() {
 				}
 				vec3 zl_wall = base;
 				share = min(share + zk * (zl_win_lit.x + zl_win_lit.y * (1.0 - smoothstep(zl_win_low.x, zl_win_low.y, z))), 1.0);
+				// Art (the netrun street fixture: the plate reads as a band): above win_top_fade.x window rows the lit share and the
+				// light fall to win_top_keep over win_top_fade.y rows; win_top_fade.y 0 = off (every other view).
+				float top_k = win_top_fade.y > 0.0 ? mix(1.0, win_top_keep, smoothstep(win_top_fade.x, win_top_fade.x + win_top_fade.y, vi)) : 1.0;
+				share *= top_k;
 				if (r < share) {
 					int ci = int(hash1(key + 17.0) * 6.0) % 6;
 					vec3 wc = v_crest > 0.5 && hash1(key + 5.0) < 0.8 ? vec3(0.95, 0.24, 0.22) : window_colors[ci];
@@ -623,6 +630,7 @@ void fragment() {
 					if (hot) {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}
+					em *= top_k;
 					base = wc * s * 0.25;
 				}
 				if (zk > 0.0) {

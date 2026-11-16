@@ -12,6 +12,7 @@ extends Node3D
 
 const ROOM_SHADER := preload("res://shaders/city/route_room.gdshader")
 const LINK_SHADER := preload("res://shaders/city/street_link.gdshader")
+const GLOW_SHADER := preload("res://shaders/city/street_glow.gdshader")
 ## The city shaders that carry the cut (street_room_cut.gdshaderinc).
 const CUT_SHADERS: Array[String] = ["res://shaders/city/city_building.gdshader", "res://shaders/city/city_ground.gdshader",
 	"res://shaders/city/wet_street.gdshader", "res://shaders/city/city_zr_road.gdshader", "res://shaders/city/city_zoom_layer.gdshader",
@@ -27,6 +28,7 @@ var _mats: Array[ShaderMaterial] = []
 var _boxes: Array[Dictionary] = []
 var _scan_in: int = 0
 var _apron: Node3D = null
+var _shops: Node3D = null
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
 var shown: Dictionary = {}
 var link_count: int = 0
@@ -133,7 +135,7 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
-		if ch == _apron:
+		if ch == _apron or ch == _shops:
 			continue
 		remove_child(ch)
 		ch.queue_free()
@@ -199,6 +201,30 @@ func show_apron(sec: Dictionary) -> void:
 		var c: Vector2 = a.lerp(b, float(k) / float(n_lamps)) + toward * (walk * 0.5)
 		var s_dir: Vector2 = (b - a).normalized() * lamp
 		lines.append(PackedVector3Array([Vector3(c.x - s_dir.x, y_c, c.y - s_dir.y), Vector3(c.x + s_dir.x, y_c, c.y + s_dir.y)]))
+	# the lamp pools: the light of each curb light on the paving (street_glow, radial)
+	var pools: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var pr: float = _cfg.zr_net_pool_bu * 0.5
+	for k in n_lamps + 1:
+		var c: Vector2 = a.lerp(b, float(k) / float(n_lamps)) + toward * (walk * 0.5)
+		var yp: float = y_c - _cfg.zr_link_lift_bu * 0.5
+		_quad(pools, Vector3(c.x - pr, yp, c.y - pr), Vector3(c.x + pr, yp, c.y - pr), Vector3(c.x + pr, yp, c.y + pr), Vector3(c.x - pr, yp, c.y + pr), _cfg.zr_net_section_lamp)
+	var parr: Array = []
+	parr.resize(Mesh.ARRAY_MAX)
+	parr[Mesh.ARRAY_VERTEX] = pools[0]
+	parr[Mesh.ARRAY_COLOR] = pools[1]
+	parr[Mesh.ARRAY_TEX_UV] = pools[2]
+	var pmesh := ArrayMesh.new()
+	pmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parr)
+	var pmi := MeshInstance3D.new()
+	pmi.name = "Pools"
+	pmi.mesh = pmesh
+	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pmat := ShaderMaterial.new()
+	pmat.shader = GLOW_SHADER
+	pmat.set_shader_parameter(&"gain", _cfg.zr_net_pool_gain)
+	pmat.set_shader_parameter(&"radial", true)
+	pmi.material_override = pmat
+	_apron.add_child(pmi)
 	for k in lines.size():
 		var li := MeshInstance3D.new()
 		li.name = "Curb_%d" % k
@@ -371,6 +397,85 @@ func _sign(box: Dictionary, word: String, col: Color) -> ArrayMesh:
 
 
 ## A flat ribbon `w` BU wide along `pts` (world), lying on the road, in colour `col`; UV.x the distance along it, UV.y 0..1 across.
+## The shop band (BStreetRooms.shop_fronts): per storefront a lit shop window `zr_sb_h_bu` tall from `zr_sb_sill_bu` over its
+## base, `zr_sb_out_bu` proud of the wall, in its zr_sb_cols colour; a fascia strip `zr_sb_fascia_bu` tall over it, brighter;
+## an awning `zr_sb_awning_bu` deep sloping out under the fascia; and its light pooled on the ground `zr_sb_spill_bu` out
+## (street_glow, additive). `skip`: world boxes (room_box) whose storefront the room replaces (a ground-floor room). Replaces the
+## band shown before; [] removes it.
+func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
+	if _shops != null:
+		_shops.queue_free()
+		_shops = null
+	if shops.is_empty() or _view == null:
+		return
+	_shops = Node3D.new()
+	_shops.name = "Shops"
+	add_child(_shops)
+	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var glow: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	for sh: Dictionary in shops:
+		var a: Vector2 = sh["a"]
+		var b: Vector2 = sh["b"]
+		var n: Vector2 = sh["n"]
+		var y0: float = float(sh["base"]) + _cfg.zr_sb_sill_bu
+		var y1: float = y0 + _cfg.zr_sb_h_bu
+		var y2: float = y1 + _cfg.zr_sb_fascia_bu
+		var mid := Vector3((a.x + b.x) * 0.5, (y0 + y1) * 0.5, (a.y + b.y) * 0.5)
+		var covered := false
+		for bx: Dictionary in skip:
+			if BStreetRooms.box_has(bx, mid, _cfg.zr_sb_out_bu + _cfg.zr_room_reach_bu):
+				covered = true
+		if covered:
+			continue
+		var col: Color = _cfg.zr_sb_cols[int(sh["col"])]
+		var o: Vector2 = n * _cfg.zr_sb_out_bu
+		var aw: Vector2 = n * _cfg.zr_sb_awning_bu
+		var sp: Vector2 = n * _cfg.zr_sb_spill_bu
+		var dy: float = _cfg.zr_sb_awning_drop_bu
+		_quad(lit, _w(a + o, y0), _w(b + o, y0), _w(b + o, y1), _w(a + o, y1), Color(col * _cfg.zr_sb_window_k, 1.0))
+		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o, y2), _w(a + o, y2), Color(col.lerp(Color.WHITE, _cfg.zr_sb_fascia_white), 1.0))
+		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o + aw, y1 - dy), _w(a + o + aw, y1 - dy), Color(col * _cfg.zr_sb_awning_k, 1.0))
+		var yg: float = float(sh["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
+		_quad(glow, _w(a + o, yg), _w(b + o, yg), _w(b + o + sp, yg), _w(a + o + sp, yg), col)
+	for part: Array in [[lit, LINK_SHADER, _cfg.zr_sb_gain], [glow, GLOW_SHADER, _cfg.zr_sb_spill_gain]]:
+		var arr: Array = part[0]
+		if (arr[0] as PackedVector3Array).is_empty():
+			continue
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = arr[0]
+		arrays[Mesh.ARRAY_COLOR] = arr[1]
+		arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = part[1]
+		mat.set_shader_parameter(&"gain", float(part[2]))
+		mi.material_override = mat
+		_shops.add_child(mi)
+
+
+static func _w(p: Vector2, y: float) -> Vector3:
+	return Vector3(p.x, y, p.y)
+
+
+## Appends quad p0..p3 (UV 0..1 from p0 to p2) in colour `c` to `arr` ([vertices, colours, uvs]).
+static func _quad(arr: Array, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c: Color) -> void:
+	var v: PackedVector3Array = arr[0]
+	var cs: PackedColorArray = arr[1]
+	var uv: PackedVector2Array = arr[2]
+	v.append_array(PackedVector3Array([p0, p1, p2, p0, p2, p3]))
+	uv.append_array(PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]))
+	for k in 6:
+		cs.append(c)
+	arr[0] = v
+	arr[1] = cs
+	arr[2] = uv
+
+
 ## A walkway / stair along `pts` (BStreetRooms.walk_path): a deck `zr_walk_w_bu` wide in `col` times zr_walk_deck_k, a handrail
 ## each side `zr_walk_rail_bu` over it, treads every `zr_stair_tread_bu` on the sloped parts, all lit (the route's state colour).
 func _walkway(pts: PackedVector3Array, col: Color, dash: float) -> void:

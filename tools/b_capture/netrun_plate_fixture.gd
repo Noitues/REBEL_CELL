@@ -27,6 +27,8 @@ const ROOMS: Array[Dictionary] = [
 ]
 ## Rooms walked / you / next / ahead, by index into ROOMS (the plate's route: lime behind, amber next, white ahead).
 const RING_OF: Array[int] = [0, 0, 1, 2, 3, 3]
+## How far past each end of the run (lots) the shop band goes on (the frontage fills the frame's width).
+const SHOP_EXT := 8
 ## How deep behind the frontage (lots) the run's score counts the backdrop's buildings.
 const BEHIND := 12
 
@@ -163,6 +165,8 @@ func _street_look() -> void:
 	city.set_aaa_exposure(float((lk["exposure"] as Array)[1]))
 	_held = [[city.building_material(), _uniforms(lk["building"])]]
 	_held[0][1]["haze_k"] = float((lk["haze"] as Array)[1])
+	_held[0][1]["win_top_fade"] = city.cfg.zr_net_win_top_fade
+	_held[0][1]["win_top_keep"] = city.cfg.zr_net_win_top_keep
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
@@ -331,6 +335,31 @@ func _run() -> void:
 	rooms3d.show_street(list, links)
 	var head: Vector2 = (poly[poly.size() - 1] - poly[0]).normalized()
 	rooms3d.show_apron(BStreetStage.section_of(cfg, cam, mid, head, look, ground))
+	# the shop band along the whole frontage in frame (the run and SHOP_EXT lots past each end)
+	var shop_in: Array[Dictionary] = []
+	var seen_shop := {}
+	var dir := Vector2i(roundi(head.x), roundi(head.y))
+	for i in range(-SHOP_EXT, lots.size() + SHOP_EXT):
+		var sl: Vector2i = (lots[0] as Vector2i) + dir * i
+		var k: int = bm.cell_index_at(sl + sd)
+		if k < 0 or seen_shop.has(k):
+			continue
+		seen_shop[k] = true
+		var ps: Array[int] = _prisms_on(m, bm.cells[k])
+		var low: int = -1
+		for n in ps:
+			if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
+				low = n
+		if low < 0:
+			continue
+		var sw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5))
+		shop_in.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]), "street": Vector2(sw.x, sw.z)})
+	var room_boxes: Array[Dictionary] = []
+	for r: Dictionary in recs:
+		room_boxes.append(r["box"])
+	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(cfg, shop_in)
+	rooms3d.show_shops(shops, room_boxes)
+	print("FIXTURE shops=%d of %d buildings" % [shops.size(), shop_in.size()])
 	city.set_iso(cam)
 	if _look > 0.0:
 		_street_look()
