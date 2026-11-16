@@ -34,6 +34,26 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: PORT_SPEC 16 rulings (designer, confirmed first-hand to the port session)
+Relayed by the vertical slice session (game-v2 01b690c6, PORT_SPEC section 16, docs only); the designer to the port
+session: "yes, I changed my mind toward a more reliable and generally fun option. Rest is confirmed".
+- **Fight openings (PORT_SPEC 13.1b) REPLACED:** the earlier answer "Yes" (a fight may open with a start segment broken)
+  is withdrawn. Now: "we should have a set sequence for every enemy ... so players can learn it, as well as ease our
+  tuning runs. Then we can introduce altered sequences for harder difficulty levels. A sequence shouldn't start with a
+  killing blow (not to say no damage, but not above some threshold)". So: one fixed sequence per enemy; the opening
+  segment survives turn 1 with nothing played; opening damage under a data threshold; the content validator checks
+  every sequence. Built in the prototype first, then re-synced; the `known_defect` 13.1b marks stay until then.
+- **pinRule:** settle on the default (3); the other variants are dropped.
+- **Recruit offers** after held and after overrun raids both stay.
+- **A site lost to a retake** stays as is.
+- **Boss variants** stay off ("Want to focus on single boss vertical game, before we start spreading out").
+- **maskTypes** default on from the third gate (G3 onward).
+- **Netrun tuning gaps:** "after port lands".
+- **Corps:** "We are only focusing on Solace at the moment, so we should hibernate all other corporation designs and
+  narrative."
+- Coming from the prototype later, each with a sha: raid weapons persist per operative; most raid buying moves to before
+  the raid at stations with a small mid-raid resupply; v41 balance values. Re-synced between slices.
+
 ### 2026-11-15 — Campaign B port: port synced to prototype v40, dock at the site (slice SY3)
 - **Base:** game-v2 8609e64a merged into port-b/sy3 (from port-campaign-b 2f003777); page build `v40-2` = v40-1 + the
   export hooks + the `pinRule` description edit. Hook proof (plain v40 page vs the hooked page): 100 files, 16730 steps,

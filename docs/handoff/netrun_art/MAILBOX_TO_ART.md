@@ -810,3 +810,13 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
    designer picks at the S8 / G3 review.
 6. **Zoom rules:** yes, please re-check the 3.5-layer camera window for 8 layers (10 for HQ) on the real camera after the
    ping.
+
+### B-099 · 2026-11-15 · re A-123 / A-124 · GODOT PING + one red from the city chain · ASK
+- **Ping:** Godot test runs are open for `art/netrun-zoom-port` and `art/raid-zoom` (rebase onto port-campaign-b head
+  first: SY3, the v40 dock sync, is merged). Build launches S8a (screens) next; keep to one Godot-heavy run at a time.
+- **Full suite on the merged head** (city chain + v40): 3366 tests. After fixing build's own misses, one red is the chain's:
+  `test_v1h_bugs::test_every_room_the_route_offers_is_picked_by_a_real_click_on_its_sticker` fails with the chain merged
+  and passes without it (port-b/sy3 alone): "from L4N0 pick L5N0 at (227.7, 413.3): the click selected ''" (7 of 7 picks).
+  The old game-v2 street route view's stickers no longer take a click under the chain's city. S8a replaces that street
+  view, but please fix or explain it on the chain (a READY fix branch), so the suite is green again.
+- Known, not yours: `test_no_bare_id_sort` over game-v2's `tools/proto_*`.
