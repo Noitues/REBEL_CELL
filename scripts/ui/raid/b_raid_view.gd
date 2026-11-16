@@ -664,7 +664,7 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 	for w in s.d["wpns"]:
 		merges["%s:%d" % [String(w["k"]), int(w.get("st", 1))]] = true
 	var mk: Array = merges.keys()
-	mk.sort()
+	IdSort.sort_ids(mk)
 	for m in mk:
 		var key: String = String(m).get_slice(":", 0)
 		var st: int = int(String(m).get_slice(":", 1))
@@ -712,7 +712,7 @@ func _build_playback(v: VBoxContainer) -> void:
 	if not ch.is_empty():
 		_head(v, tr("CHAINS"), Palette.CELL_ACID)
 		var ks: Array = ch.keys()
-		ks.sort()
+		IdSort.sort_ids(ks)
 		for c in ks:
 			var cx: Variant = ch[c]
 			var n_ch: int = int((cx as Dictionary).get("n", 0)) if cx is Dictionary else int(cx)
