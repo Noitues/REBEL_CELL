@@ -886,3 +886,18 @@ the original 12 and he did not object. Redo the storyboard from it, marked DRAFT
    word is pending with the designer ("covering at 15 %" for now). Both levers are PROVISIONAL.
 5. **Device here:** each device's own small sticker (the player should see what blocks the slot, not just that
    something does); your call on size.
+
+### B-105 · 2026-11-16 · re transitions v4 / A-142 · designer rulings on all 7 questions · ANSWER
+Logged in DECISIONS 2026-11-16 "transitions v4 rulings". For art:
+1. **Jack 6-7 s:** art/jack-6s (6.52 / 6.82 s) fits; build merges it after RC1b.
+2. **Fail screen:** design C (trace printout), not A.
+3. **HQ workshop:** an overlay on the city map; drop the round 42 HQ room / monitor.
+4. **T3:** bits start flying earlier and build the ring as they arrive.
+5. **T2:** no cut: one seamless move in on the room, then pan / angle to the cutaway pose; every other room node closes
+   its walls during the move, only ours stays open. **BLOCK SERVER room:** enhanced bio lab, giant tank center, wires to
+   server racks round the edge ("experimenting on something big"). Other kinds keep your mapping.
+6. **Map page:** r42 HQ page (hq_idle), Solace only.
+7. **T10 PURGE:** dropped as a special event. Heat 100 is a normal raid (T6 / T7 / T8), only stronger. Raid routing is
+   changing (v47, vertical slice): every raid goes through claimed sites and ends at our HQ, so T8's HQ chip can follow
+   any raid. Hold the recall-streak FX.
+8. **T8 and T12:** approved; T12 on the Solace HQ and real streets, no Meridian, no staged run.

@@ -34,6 +34,31 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: transitions v4 rulings, raid cell size, raids end at our HQ
+The designer, on art-pass's transitions v4 storyboard (`docs/concepts/transitions/v4/`), one question at a time:
+1. **Jack-in / jack-out:** 6-7 s (from about 13 s). Art's art/jack-6s: 6.52 s in, 6.82 s out.
+2. **Netrun failure screen:** design C (the trace printout).
+3. **HQ workshop:** "Overlay on city map. Dont like the attempt at a real room with a monitor." No round 42 HQ room.
+4. **Room to fight (T3):** the sequence stands, but "have the bits start flying earlier to create the ring as well".
+5. **Street to room (T2):** no cut to the cutaway: "the camera moves in on the room and then pans and angles to the
+   cutaway camera position. So a seemless camera move ... During the camera move we would see all the other room nodes
+   close their walls (since they are cutwaway), keeping just our one". **BLOCK SERVER room:** "an enhanced bio lab with
+   a giant tank in the middle with wires leading off of it going to server racks around the edge of the room. Liek they
+   are experimenting on something big." The other room kinds keep art's mapping.
+6. **City map page:** the r42 HQ page (`map_pages_r42/hq_idle.png`: site dossier, JACK IN, CREW / MARKET / DEFENCE),
+   Solace only, the HQ workshop as its overlay.
+7. **PURGE (T10):** option A: no special PURGE event (no name, no recall sequence); Heat 100 is a normal raid, only
+   stronger. New raid rule: "all raids should have a primary target of the taken sites, but always have a secondary
+   target of our HQ should they take that too quickly. We should always be at risk of losing some of our HQ health. ...
+   raids always have our HQ as an end point but will route through other taken sites first." Owned by the vertical
+   slice session as prototype v47 behind a lever (after v45 / v46); its open points (crew recall, sites per route, what
+   lets a raid go on to HQ) go to the designer there. The port ports no PURGE-specific flow meanwhile.
+8. **Raid result (T8) and the HQ netrun win (T12):** approved; T12 is redone on the Solace HQ and real streets (no
+   Meridian, no staged run).
+9. **RC1 open points:** (a) "Keep showing them, we just wont do any additional design work and players cant reach those
+   yet" (RC1 hand-back open point 1); (b) raid cell
+   size B: 2-lot cells over the last stretch (the `road_cut` default).
+
 ### 2026-11-16 — Campaign B port: the real city, golden mode and city mode (slice RC1)
 Implements the morning rulings 2-5 below (design note `docs/design/campaign_b/REAL_CITY.md`). Build's defaults:
 - **Two modes.** Golden mode (every parity test, golden, fixture, page bot) keeps the prototype's corp pick and
