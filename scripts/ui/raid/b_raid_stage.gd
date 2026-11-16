@@ -35,10 +35,14 @@ static func station_lot(home: Vector2, corp: Vector2, cols: int, n_ch: int, our_
 	return home.lerp(corp, f) + across * (row - mid) * ROW_LOTS
 
 
-## The raided place of campaign state `c` on the city of `plan` (lots): the last station of the raid's route (the
-## target site, or our HQ at the end of a road raid). The view target when the route, our HQ or the corp is not on
-## the plan.
-static func target_lot(cfg: CityConfig, plan: CityPlan, c: BCampaignState) -> Vector2:
+## Lots the land search steps out from a station that stands in the water (rings, nearest first).
+const LAND_SEARCH_LOTS: int = 60
+
+
+## The raided place of campaign state `c` on the city of `plan` (lots) for raid grid `g`: the last station of the
+## raid's route (the target site, or our HQ at the end of a road raid), moved to the nearest point whose whole grid
+## stands on land inside the city (`on_land`). The view target when the route, our HQ or the corp is not on the plan.
+static func target_lot(cfg: CityConfig, plan: CityPlan, c: BCampaignState, g: RaidGrid) -> Vector2:
 	var rt: Variant = c.rctx.get("route")
 	if plan == null or not rt is Dictionary or ((rt as Dictionary).get("path", []) as Array).is_empty():
 		return view_lot(cfg)
@@ -47,8 +51,37 @@ static func target_lot(cfg: CityConfig, plan: CityPlan, c: BCampaignState) -> Ve
 		return view_lot(cfg)
 	var half := Vector2.ONE * NeonCity.HQ_LOTS * 0.5
 	var at: Array = ((rt as Dictionary)["path"] as Array)[-1]
-	return station_lot(plan.hq_of(NeonCity.FIST_TERRITORY) + half, plan.hq_of(corp_id) + half, BCampaignSession.TIERS + 1,
-		c.n_ch, c.our_row, float(at[0]), float(at[1]))
+	var lot: Vector2 = station_lot(plan.hq_of(NeonCity.FIST_TERRITORY) + half, plan.hq_of(corp_id) + half,
+		BCampaignSession.TIERS + 1, c.n_ch, c.our_row, float(at[0]), float(at[1]))
+	return on_land(cfg, plan, g, lot)
+
+
+## The nearest lot point to `lot` (whole-lot steps, rings outward; the first found in ring order) where grid `g` laid
+## round it has its corners, edge middles and center on land inside the plan's city rect; `lot` itself when none is
+## within LAND_SEARCH_LOTS (or the plan has no coast).
+static func on_land(cfg: CityConfig, plan: CityPlan, g: RaidGrid, lot: Vector2) -> Vector2:
+	var hw: float = g.w * 0.5 * cell_lots(cfg, g)
+	var hh: float = g.h * 0.5 * cell_lots(cfg, g)
+	for r in LAND_SEARCH_LOTS + 1:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var o: Vector2 = lot + Vector2(dx, dy)
+				if _grid_on_land(plan, o, hw, hh):
+					return o
+	return lot
+
+
+static func _grid_on_land(plan: CityPlan, o: Vector2, hw: float, hh: float) -> bool:
+	for fy in [-1.0, 0.0, 1.0]:
+		for fx in [-1.0, 0.0, 1.0]:
+			var p: Vector2 = o + Vector2(fx * hw, fy * hh)
+			if plan.rect.size != Vector2i.ZERO and not Rect2(plan.rect).has_point(p):
+				return false
+			if plan.is_water(floori(p.x), floori(p.y)):
+				return false
+	return true
 
 
 ## The lot point of the center of grid cell (x, y) (grid centered on `origin`, lots).

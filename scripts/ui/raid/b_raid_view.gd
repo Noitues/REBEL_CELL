@@ -48,6 +48,9 @@ var _preview: BRaidState = null
 var _preview_key: String = ""
 var _play_t: float = 0.0
 var _grounded: bool = false
+## The raided place (lots), cached per raid (the land search runs once).
+var _lot := Vector2.ZERO
+var _lot_key: String = ""
 
 
 func _ready() -> void:
@@ -190,8 +193,14 @@ func _board_rect() -> Rect2:
 
 ## The raided place on the 3D city (lots; BRaidStage.target_lot on the city this view draws).
 func target_lot() -> Vector2:
-	var plan: CityPlan = CityPlan.for_seed(_city.city_seed if _city != null else CityPlan.current_seed())
-	return BRaidStage.target_lot(CityView3D.CONFIG, plan, gs.c)
+	if board == null or board.rs == null:
+		return BRaidStage.view_lot(CityView3D.CONFIG)
+	var key: String = "%s/%d/%d/%d" % [str(gs.c.rctx.get("seed")), gs.c.raids.size(), board.rs.grid.w, board.rs.grid.h]
+	if key != _lot_key:
+		var plan: CityPlan = CityPlan.for_seed(_city.city_seed if _city != null else CityPlan.current_seed())
+		_lot = BRaidStage.target_lot(CityView3D.CONFIG, plan, gs.c, board.rs.grid)
+		_lot_key = key
+	return _lot
 
 
 ## Seats the camera on the raid grid and lays the board under it (Call Down from refresh / resize).
