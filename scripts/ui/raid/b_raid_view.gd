@@ -52,6 +52,9 @@ var _grounded: bool = false
 ## The raided place (lots), cached per raid (the land search runs once).
 var _lot := Vector2.ZERO
 var _lot_key: String = ""
+## Raid op id -> crew id (crew_ids), cached per shown state and round.
+var _crew_ids: Dictionary = {}
+var _crew_key: String = ""
 
 ## Art's raid look on the seams (scripts/ui/raid/look): dressed after each rebuild, its pencil laid once a frame.
 var skin: RaidLookSkin = null
@@ -148,9 +151,60 @@ func shown_state() -> BRaidState:
 		return gs.c.rs
 	var key: String = "%s/%s" % [str(gs.c.rctx.get("seed")), str(gs.c.rctx.get("slots"))]
 	if _preview == null or key != _preview_key:
-		_preview = gs.raid.make_raid()["s"]
+		_preview = gs.raid.brief_preview()
 		_preview_key = key
 	return _preview
+
+
+## Seam for the look (A-135 gap 1): raid op id -> campaign crew id (BOperativeState.id) of the raid shown. The raid
+## numbers its ops in the order of the roster the rules hand over (BCampaignRaid.raid_crew, RaidSetup._roster); an
+## op whose callsign does not match its roster place is matched by callsign in the crew; -1 = none.
+func crew_ids() -> Dictionary:
+	var st: BRaidState = shown_state()
+	var key: String = "%d/%s" % [st.get_instance_id(), str(st.d.get("round", 0))]
+	if key == _crew_key:
+		return _crew_ids
+	var roster: Array = gs.raid.raid_crew() if gs.c.rctx.get("route") != null else []
+	var out: Dictionary = {}
+	var ops: Array = st.d.get("ops", [])
+	for i in ops.size():
+		var o: Dictionary = ops[i]
+		var cid: int = -1
+		if i < roster.size() and String((roster[i] as Dictionary).get("cs", "")) == String(o["cs"]):
+			cid = int((roster[i] as Dictionary)["id"])
+		else:
+			for x in gs.c.crew:
+				if (x as BOperativeState).cs == String(o["cs"]):
+					cid = (x as BOperativeState).id
+					break
+		out[int(o["id"])] = cid
+	_crew_ids = out
+	_crew_key = key
+	return out
+
+
+## The crew id of raid op `op_id` (-1 = none; A-135 gap 1).
+func crew_id_of(op_id: int) -> int:
+	return int(crew_ids().get(op_id, -1))
+
+
+## Seam for the look (A-135 gap 4): the corp of this campaign (BCampaignState.corp, lower case, as the look's icon
+## sets name it); "" when the campaign names none (the look keeps its default).
+func raid_corp() -> StringName:
+	return StringName(gs.c.corp.to_lower()) if gs != null and gs.c.corp != "" else &""
+
+
+## Seam for the look (A-135 gap 3): a pressed roster gear tag holds that weapon, as the `Hold_` buttons do (planning
+## only; pressing the held one drops it).
+func hold_gear(pid: String) -> void:
+	if step() != STEP_PLAN or pid == "":
+		return
+	hold("" if held == pid else pid)
+
+
+## Seam for the look (A-135 gap 5): the aftermath's facts as data (BRaidFacts.data; FactsPanel meta "facts").
+func facts_data() -> Dictionary:
+	return BRaidFacts.data(gs.c.after, gs.c.crew) if not gs.c.after.is_empty() else {}
 
 
 func _frames() -> Array:
@@ -364,7 +418,7 @@ func _build_order(st: BRaidState) -> void:
 	order.name = "WorkOrder"
 	order.k = gs.RK
 	order.rows = BRaidWorkOrder.rows_of(st)
-	order.round_now = int(st.d.get("round", 1)) if gs.c.screen != BCampaignState.SCREEN_BRIEF else 0
+	order.round_now = _round_shown(st) if gs.c.screen != BCampaignState.SCREEN_BRIEF else 0  # the round the strip shows (A-135 gap 2)
 	order.heat = int(gs.c.rctx.get("thr", 0))
 	var sr: Variant = gs.c.rctx.get("sr")
 	order.target = String((sr as Dictionary).get("target", "")) if sr is Dictionary else tr("OUR HQ")
@@ -511,9 +565,10 @@ func _build_brief(v: VBoxContainer) -> void:
 		v.add_child(g)
 		for kd in gs.cr.slot_kinds:
 			var m: String = "slot:%s@%s" % [String(sl["id"]), kd]
-			var why: Dictionary = {}
-			if String(sl["kind"]) == kd:
-				why = {"why": BCampaignRaid.WHY_SLOT, "rule": "already", "short": tr("now")}
+			# The rules' refusal before the press (v42 BCampaignRaid.slot_why: already that kind, or the credits).
+			var why: Dictionary = gs.raid.slot_why(String(sl["id"]), kd)
+			if String(why.get("rule", "")) == "already":
+				why["short"] = tr("now")
 			_mv(g, kd, m, why)
 	v.add_child(make_label(tr("slot cost %d   supply %d") % [gs.raid.slot_cost_total(), int(rc.get("supply", 0))], UiTheme.font_px(UiTheme.CAPTION), DIM))
 	_head(v, tr("WHO FIGHTS"), TEAL)
@@ -671,6 +726,7 @@ func _build_after() -> void:
 	var r: Rect2 = _board_rect().grow(-40)
 	var bg := PanelContainer.new()
 	bg.name = "FactsPanel"
+	bg.set_meta("facts", facts_data())  # the facts as data beside the worded rows (A-135 gap 5)
 	bg.position = r.position
 	bg.size = r.size
 	var sb := StyleBoxFlat.new()

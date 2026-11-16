@@ -2,7 +2,7 @@ class_name BHqScreen
 extends Control
 ## Campaign B HQ workshop + recruit (slice S8b; PORT_SPEC 4.3 "HQ", ART_CANDIDATES 3.6), placeholders for art.
 ## Shows HQ integrity (as damage to the place), credits and Heat, the workshop (repair, inventory, depot, Vault, device
-## stars, weapon slots, a weapon order), the map services (lie low, safety net, card removal / upgrade), the crew
+## stars, weapon slots, a weapon order), the map services (deflect heat, safety net, card removal / upgrade), the crew
 ## (class, level, station, traits, talents, weapons, talent offers) and the recruit offers. Every control emits a move
 ## upward (`intent`); the flow applies it to the session and calls `show_result` (Signal Up, Call Down: this view never
 ## changes the session). A buy the rules refuse is red with its reason (BHqWhy), before and after it is pressed.
@@ -204,7 +204,7 @@ func _build_workshop(col: VBoxContainer) -> void:
 		ob.add_theme_color_override("font_color", REFUSED)
 		_line(col, BHqWhy.text(ow), UiTheme.CAPTION, REFUSED)
 	_line(col, tr("City services"), UiTheme.LABEL, PaletteSkins.chrome(Palette.NET_CYAN))
-	_item(col, tr("LIE LOW (Heat down)"), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""))
+	_item(col, tr("DEFLECT HEAT (Heat down)"), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""))
 	_item(col, tr("RESTORE THE SAFETY NET"), K.lv("shopNet"), "shop:net", gs.shop_why("net", ""))
 
 

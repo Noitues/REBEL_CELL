@@ -83,7 +83,7 @@ func _rebuild() -> void:
 				"need": gs.recruit_cost(), "have": c.credits})
 			v.add_child(make_move_button("%s  %s" % [o.cs, o.cls.to_upper()], "recruit:" + o.cls, why))
 	v.add_child(make_label(tr("SAFEHOUSE"), UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
-	for pair in [["heat", tr("LIE LOW (Heat -%d)") % gs.K.lv("shopHeatDown"), "shopHeat"],
+	for pair in [["heat", tr("DEFLECT HEAT (Heat -%d)") % gs.K.lv("shopHeatDown"), "shopHeat"],
 			["net", tr("RESTORE SAFETY NET"), "shopNet"], ["hq", tr("REPAIR HQ"), "shopHqCost"]]:
 		var w: Dictionary = gs.shop_why(String(pair[0]), "")
 		var label: String = tr("%s   %d credits") % [String(pair[1]), gs.K.lv(String(pair[2]))]

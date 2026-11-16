@@ -17,6 +17,8 @@ const TRACER_PX := 2.0
 const TRACER_ALPHA := 0.8
 
 var look: RaidLook = RaidLook.shared()
+## The raid's corp (S8e seam: BRaidView.raid_corp, set by the skin; "" = the look's default unit_corp).
+var corp: String = ""
 var deface: DefaceLook = DefaceLook.shared()
 var board: BRaidBoard = null
 var _t: float = 0.0
@@ -90,7 +92,7 @@ func _draw() -> void:
 	var r: float = cell_px() * look.unit_r_share
 	for u in units():
 		var c: Vector2 = board.cell_center(int(u["cell"])) + unit_offset(int(u["id"]))
-		RaidVehicle.draw(self, c, r, String(u["type"]), StringName(look.unit_corp), float(u["hp"]), u["ring"])
+		RaidVehicle.draw(self, c, r, String(u["type"]), StringName(corp_id()), float(u["hp"]), u["ring"])
 		var pips: Array = u["pips"]
 		for i in pips.size():
 			_pip(c + Vector2.from_angle(PIP_ANGLE + PIP_STEP * (i + 1)) * r * RaidVehicle.RING, String(pips[i]))
@@ -154,3 +156,8 @@ func _pill(at: Vector2, pill: Dictionary) -> void:
 	draw_string_outline(f, Vector2(x, base), n, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, int(deface.keyline_px * 2.0), deface.keyline)
 	draw_string(f, Vector2(x, base), n, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, deface.die_cut)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The corp this look draws: the raid's (`corp`), else the look's default.
+func corp_id() -> String:
+	return corp if corp != "" else look.unit_corp

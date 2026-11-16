@@ -73,7 +73,7 @@ static func why(r: Dictionary) -> String:
 ## Raid refusal codes (RaidPlan / RaidDock / the raid's undo) whose record carries the rules' sentence.
 const RAID_TEXT_CODES: Array[String] = ["not_planning", "no_such_thing", "inventory_full", "rule_refused", "dock_off",
 	"no_weapon", "equip_first", "no_beacon", "no_free_slot", "no_such_cell", "not_a_street", "safehouse", "corp_entry",
-	"too_far", "not_a_socket", "ground_lost", "already_here", "socket_taken", "not_docked", "nothing_to_undo"]
+	"too_far", "not_a_socket", "ground_lost", "already_here", "socket_taken", "not_docked", "nothing_to_undo", "slot_piece"]
 
 
 ## The short word of a refusal for a badge or a red button caption (S8c raid screen): the rules' short code when
