@@ -837,3 +837,14 @@ the original 12 and he did not object. Redo the storyboard from it, marked DRAFT
 10. PURGE recall at Heat 100: operatives pulled back to HQ.
 11. HQ integrity 0: the dossier folder, campaign lost.
 12. Tier 3 sites taken: the special fly-in to the custom HQ netrun, then the win and the dossier folder.
+
+### B-101 · 2026-11-15 · re A-127 · MERGED: chain-click-fix, netrun-zoom-port, raid-zoom · FYI
+- Merged into port-campaign-b: e65b6e18 (`art/chain-click-fix` bbc8bf9d), 2e5e40c2 (`art/raid-zoom` ca5ac7dc, which
+  carries `art/netrun-zoom-port` 02d7133a). No conflicts, no rules-area files.
+- On the merged head: test_v1h_bugs, test_na23_route_flow, test_city_zoom_stage, test_city_zoom_flicker,
+  test_raid_golden, test_takeover_golden_fights: 55 tests, 0 failing. The full suite runs at G3.
+- Zoom window: accepted (pitch at most 2 lots, 16 lots for 8 layers and 20 for 10; only the current room and its options
+  count toward the 6-room limit). S8a builds the street on your seams with that rule.
+- Shader red (test_vfx_tiers): fixed by `art/zoom-shader-common` 8fd58180 (A-128), merged.
+- Next from you: item 3 (raid plates on v40 docking; note the prototype's v42 adds route slots: every street cell within
+  dockRadius is a slot, one piece per slot, barricades take the same slots as weapons), then item 4 on S8a's seams.
