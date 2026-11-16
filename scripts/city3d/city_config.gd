@@ -1764,6 +1764,25 @@ extends Resource
 @export var zr_b_street_anchor_hq: StringName = &"meridian"
 ## A staged pick (CityZoomSegment.check_staged) fills at most this share of its frontage row: the staging closes cross streets in a street wall (the core: 1 lot in 4), it never invents a whole one.
 @export var zr_run_max_fill_share: float = 0.35
+## Campaign B zoom to an exact building (designer 2026-11-16: "we zoom to those exact building. Nothing faked"; CityZoomTo): the path starts on the lot at this focus ppb (the City band), pushes
+## straight in (log ppb) to the dolly's start (zr_dolly_ppb.x, at the near-ortho zr_dolly_fov0) over `zr_to_push_share` of the path, then dollies (CityZoomRules.dolly_cam) to the lot's own street pose.
+@export var zr_to_city_ppb: float = 4.0
+@export var zr_to_push_share: float = 0.4
+## A lot "near" an HQ (CityZoomTo.lots_by_hq; tests and captures until the rules hand over real lot ids): the rings x .. y lots out from the HQ rect. The first rings round the Solace HQ are its
+## garden (pods among trees, no street frontage to read), so the search starts past it.
+@export var zr_to_hq_rings: Vector2i = Vector2i(9, 16)
+## ... and a building at least this tall (BU over its base) on more than one lot (single-lot prisms may be the view's pocket fill, not drawn).
+@export var zr_to_min_h_bu: float = 6.0
+## The final street pose frames the real building (CityZoomTo.street_pose_for_lot): its height fills this share of the frame height, the camera never nearer than zr_to_d_min_bu
+## (BU, on the street) nor farther than the street camera's own distance, and its roof sits this share of the frame height from the top (the horizon between mid-frame and zr_horizon).
+@export var zr_to_fill_h: float = 0.55
+@export var zr_to_d_min_bu: float = 9.0
+@export var zr_to_top_share: float = 0.14
+## The HQ the Campaign B netrun street is next to until the rules hand over the room lots (designer 2026-11-16: "Always solace").
+@export var zr_b_street_hq: StringName = &"solace"
+## The Campaign B street's light (CityZoomToRun.dress -> CityZoomStreet.light, the post look only): zr_* key -> value used instead of the shared one, so the final street on a real lot reads
+## (designer 2026-11-16: "final street view will adjust the lighting to be pleasing"). The netrun (A) street keeps the shared values.
+@export var zr_b_street_light: Dictionary = {"zr_fog_max": 0.3, "zr_fog_d_bu": 260.0, "zr_far_dim": 0.2}
 ## Round 7 motion pass: neon sign flicker (CityZoomFlicker; shaders/lib/zr_flicker.gdshaderinc). Street set: `share` of the neon signs flicker; per sign per `slot_s` seconds one event at most: a dip with
 ## probability `p_dip` (to 1 - `depth`, `dip_s` long) or, rarely (`p_dead`), one letter in `dead_frac` drops to 1 - `dead_depth`. The City band uses the slower `zr_flick_city_*` set (no dead letters).
 ## At most one event per slot and the slot is never under 0.5 s: no strobe (photosensitivity). `zr_flick_on` false, or reduce motion with `zr_flick_reduce_off`, or a frozen capture: no flicker at all.

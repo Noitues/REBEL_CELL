@@ -29,12 +29,16 @@ var neon_screens: int = 0
 ## B-103: the staged run of the target set by `set_target` (CityZoomRun; null: no target, a target without layers, or zr_run_on off) and its infill node.
 var run: CityZoomRun = null
 var _infill: CityZoomInfill = null
+## A host's street light (Campaign B final street, CityZoomToRun.dress): CityConfig zr_* key -> value read instead of the
+## config's own by the post look (fog, sky, black point, far dim). Empty: the config's values (every other view).
+var light: Dictionary = {}
 
 
 ## Binds the view and the config.
 func setup(view: CityView3D) -> void:
 	_view = view
 	_cfg = view.cfg
+	light = view.zoom_light
 	name = "ZoomStreet"
 	apply_building_uniforms(view.building_material(), _cfg, true)
 	for ctor: Callable in [CityZoomSky.new, CityZoomDress.new, CityZoomRoad.new]:
@@ -148,12 +152,12 @@ func _post(cam: CityIsoCamera, ppb: float) -> void:
 	if not _black_saved:
 		_black0 = p.get_shader_parameter(&"g1_black") if p.get_shader_parameter(&"g1_black") is Vector2 else Vector2(0.0, 0.35)
 		_black_saved = true
-	p.set_shader_parameter(&"g1_black", _cfg.zr_black if (on and CityZoomStage.active(_cfg, cam, true)) else _black0)
+	p.set_shader_parameter(&"g1_black", _lv(&"zr_black") if (on and CityZoomStage.active(_cfg, cam, true)) else _black0)
 	# round 6: the far towers join the plum / dim rule (and the tower fade) in the staged street only; 0 everywhere else
 	var bm := _view.building_material()
 	if bm != null:
 		var staged := on and CityZoomStage.active(_cfg, cam, true)
-		bm.set_shader_parameter(&"zr_far", Vector2(_cfg.zr_far_dim, _cfg.zr_far_tf) if staged else Vector2.ZERO)
+		bm.set_shader_parameter(&"zr_far", Vector2(float(_lv(&"zr_far_dim")), _cfg.zr_far_tf) if staged else Vector2.ZERO)
 	var gm := _view.ground_material()
 	if gm != null:
 		var e := cam.eye()
@@ -162,11 +166,11 @@ func _post(cam: CityIsoCamera, ppb: float) -> void:
 		p.set_shader_parameter(&"zr_k", Vector2.ZERO)
 		return
 	p.set_shader_parameter(&"zr_k", Vector2(CityZoomRules.sky_k(_cfg, ppb, cam.pitch_deg), CityZoomRules.fade(_cfg.zr_fade_sky, ppb)))
-	p.set_shader_parameter(&"zr_sky_zenith", Vector3(_cfg.zr_sky_zenith.r, _cfg.zr_sky_zenith.g, _cfg.zr_sky_zenith.b))
-	p.set_shader_parameter(&"zr_sky_mid", Vector3(_cfg.zr_sky_mid.r, _cfg.zr_sky_mid.g, _cfg.zr_sky_mid.b))
-	p.set_shader_parameter(&"zr_sky_horizon", Vector3(_cfg.zr_sky_horizon.r, _cfg.zr_sky_horizon.g, _cfg.zr_sky_horizon.b))
-	p.set_shader_parameter(&"zr_fog_col", Vector3(_cfg.zr_fog_color.r, _cfg.zr_fog_color.g, _cfg.zr_fog_color.b))
-	p.set_shader_parameter(&"zr_fog", Vector4(_cfg.zr_fog_d_bu, _cfg.zr_fog_pow, _cfg.zr_fog_max, _cfg.zr_fog_sky_h_bu))
+	p.set_shader_parameter(&"zr_sky_zenith", _rgb(_lv(&"zr_sky_zenith")))
+	p.set_shader_parameter(&"zr_sky_mid", _rgb(_lv(&"zr_sky_mid")))
+	p.set_shader_parameter(&"zr_sky_horizon", _rgb(_lv(&"zr_sky_horizon")))
+	p.set_shader_parameter(&"zr_fog_col", _rgb(_lv(&"zr_fog_color")))
+	p.set_shader_parameter(&"zr_fog", Vector4(float(_lv(&"zr_fog_d_bu")), _cfg.zr_fog_pow, float(_lv(&"zr_fog_max")), _cfg.zr_fog_sky_h_bu))
 
 
 ## Hide / flatten the occluders for `cam` (docs 5.2): the classification is recomputed when the pose changes by a half BU or a degree; the melt amount follows the focus ppb.
@@ -347,3 +351,12 @@ func child_lots() -> int:
 
 func child_streaks() -> int:
 	return int(_children[2].streak_count) if _children.size() > 2 else 0
+
+
+## The street look value `key`: the host's `light` override, else the config's.
+func _lv(key: StringName) -> Variant:
+	return light[key] if light.has(key) else _cfg.get(key)
+
+
+static func _rgb(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
