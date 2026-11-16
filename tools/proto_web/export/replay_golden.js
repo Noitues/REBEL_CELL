@@ -34,11 +34,11 @@ function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCo
 function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);return c}
 
 function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);return c}
-function startRun(c,scn){c.CMA.dev.exact(true);const r=vm.runInContext("CMA.scenario("+JSON.stringify(scn)+")",c);if(r&&r.ok===false)throw new Error("scenario failed")}
+function startRun(c,scn,lv){c.CMA.dev.exact(true);if(lv&&Object.keys(lv).length)vm.runInContext("Object.assign(CL,"+JSON.stringify(lv)+")",c);/* v47: a golden may carry lever overrides */const r=vm.runInContext("CMA.scenario("+JSON.stringify(scn)+")",c);if(r&&r.ok===false)throw new Error("scenario failed")}
 const GOLD=path.join(HERE,"data","golden");const filt=process.argv[2]||"";let bad=0,files=0,steps=0;
 const index=JSON.parse(fs.readFileSync(path.join(GOLD,"index.json"),"utf8"));
 for(const e of index.files){if(filt&&!e.file.includes(filt))continue;const g=JSON.parse(fs.readFileSync(path.join(GOLD,e.file),"utf8"));files++;
-  const c=loadPage();let scn=g.scenario||g.spec;startRun(c,scn);let fileBad=0;
+  const c=loadPage();let scn=g.scenario||g.spec;startRun(c,scn,g.levers);let fileBad=0;
   for(let i=0;i<g.steps.length;i++){const st=g.steps[i];let fc=null;if(st.move==="end"||st.move==="round"){const mv=movesOf(c.CMA.state()).find(x=>x.id===st.move);fc=mv?mv.line:null}
     const r=c.CMA.move(st.move);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;const d=digestOf(c);steps++;
     if(canon(d)!==canon(st.digest)||(st.forecast!==undefined&&st.forecast!==null&&fc!==st.forecast)){fileBad++;if(fileBad===1)console.log("MISMATCH",e.file,"step",i,st.move,canon(d).slice(0,200),"vs",canon(st.digest).slice(0,200))}}

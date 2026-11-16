@@ -269,6 +269,60 @@
   "vaultInt": 2,
   "vaultMax": 1
  },
+ "raid_routes": {
+  "note": "v47 (designer 2026-11-16): every raid routes through claimed sites and ends at our HQ; no special PURGE. Lever routeRule 1 (0 = v46: Heat 100 is the recalled PURGE). The order of resolution is ENGINE_ORDER.md section I. Route = [target, the claimed sites on its shortest street path to HQ (routeMaxStops counts the target; lowest site id breaks ties), HQ]. Stop 1 is exactly the v46 site raid; a stop that holds ends the raid; a stop that falls sends the surviving units (plus routeLeakCarry percent of the units that breached its core in the last round) and the waves not yet played to the next stop (rounds = max(routeMinRounds, rounds not yet played)); the HQ stop is fought by the operatives stationed at HQ when the raid began, HQ damage = routeHqDmg per unit that reaches it (routeHqPerUnit 1) capped by hqRaidCapPct.",
+  "levers": {
+   "routeCarryPct": 100,
+   "routeCostCorp": 3,
+   "routeCostOwn": 1,
+   "routeFallbackFight": 0,
+   "routeHqDmg": 1,
+   "routeHqPerUnit": 1,
+   "routeLeakCarry": 30,
+   "routeMaxStops": 2,
+   "routeMinRounds": 2,
+   "routeNextWavePct": 100,
+   "routeRule": 1,
+   "routeSupOnce": 1,
+   "siteRaidHp100": 180,
+   "siteRaidRounds100": 0,
+   "siteRaidWavePct100": 100
+  },
+  "dead_with_routeRule_1": [
+   "purgePct",
+   "purgeRecall"
+  ],
+  "state_fields": {
+   "C.rctx.stops": "route ids in order, last is HQ",
+   "C.rctx.stopIdx": "index of the stop being fought",
+   "C.rctx.fell": "ids of the sites that fell in this raid",
+   "C.rctx.supUsed": "operative ids that supported a fallen stop",
+   "C.rctx.carry": "{units:[{k,hp,lane}], waves:[[unit]], rounds, from} for the next stop, null at stop 1",
+   "C.rctx.slog": "one record per fallen stop",
+   "rec.fell, rec.stops": "raid record (aftermath)"
+  },
+  "move_ids": "none added (continue, then deploy at the next stop)",
+  "log_records": "none added",
+  "golden_levers": "a golden entry may carry levers (selection.json raids[].levers); dock-purge-4 is recorded under routeRule 0",
+  "flow_code": {
+   "routeOn": "$fn:campaign.routeOn",
+   "routePath": "$fn:campaign.routePath",
+   "routeStops": "$fn:campaign.routeStops",
+   "routeNext": "$fn:campaign.routeNext",
+   "applyCarry": "$fn:campaign.applyCarry",
+   "routeLv": "$fn:campaign.routeLv",
+   "routeSeed": "$fn:campaign.routeSeed",
+   "setupStop": "$fn:campaign.setupStop",
+   "settleCash": "$fn:campaign.settleCash",
+   "settleCrew": "$fn:campaign.settleCrew",
+   "settleStock": "$fn:campaign.settleStock",
+   "stnFallback": "$fn:campaign.stnFallback",
+   "routeFallTx": "$fn:campaign.routeFallTx",
+   "beginRaid": "$fn:campaign.beginRaid",
+   "makeRaid": "$fn:campaign.makeRaid",
+   "aftermath": "$fn:campaign.aftermath"
+  }
+ },
  "merge_anytime": {
   "note": "v46 (designer 2026-11-16): weapon merges at any time. Lever mergeAnytime 1 (0 = v45: merges only in raid setup). NO raid scenario golden is needed: the rule is the raid-setup rule itself (AM.mergePlan / AM.mergeN, fee mergeFee = s4Fee when the result is star 4) run on a stand-in state of one operative's weapons. Where it lives in the page: lkState, lkPlan, lkWhy, lkApply, lkMove, lkMoves, armWhy (mg), armMove (:m), campaign_auto.html. Stand-in state order = raid start order (equipped locker entries, starters, spare locker entries, shared carry, the bought weapon last), so the survivor is the same weapon as in setup: a starter first, else the lowest id equipped copy, else the lowest id. The survivor is never a carry copy (a carry-only set does not merge); consumed carry copies leave C.carry. Mods: the survivor keeps its mod, else takes the first consumed mod, the rest are lost (setup puts them in the raid mod bag; the city has none). Only on the city map (screen map, not in a netrun, not an advance choice); refused in a raid.",
   "levers": {

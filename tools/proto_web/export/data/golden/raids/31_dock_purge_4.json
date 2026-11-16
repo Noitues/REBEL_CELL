@@ -2,6 +2,9 @@
  "kind": "raid",
  "id": "dock-purge-4",
  "scenario": "dock-purge-4",
+ "levers": {
+  "routeRule": 0
+ },
  "spec": {
   "bag": [],
   "crew": [

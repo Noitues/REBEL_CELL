@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2454,
+ "count": 2458,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -89249,6 +89249,259 @@
     "level": 3,
     "seed": 900,
     "tier": 6
+   }
+  },
+  {
+   "id": "route-heat100",
+   "name": "Heat 100: the strongest raid, no PURGE (Heat 100)",
+   "kind": "raid",
+   "group": "route",
+   "desc": "ROUTE (v47): the Heat 100 raid is a normal route raid at its strongest tier: no recall, no special name. Reference SHRED crew at OK strength, Heat 100. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "mod": "SHRED",
+        "st": 3
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 3,
+      "talents": [
+       "SHOT",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "mod": "BELT",
+        "st": 2
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 100,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 934,
+    "site": {
+     "claimNeighbors": [
+      "A2",
+      "B3"
+     ],
+     "defender": 1,
+     "stations": [],
+     "supporters": 0,
+     "target": "B2"
+    },
+    "territory": [
+     "B2",
+     "A2",
+     "B3",
+     "C1"
+    ]
+   }
+  },
+  {
+   "id": "route-hold-25",
+   "name": "Route: the target holds (Heat 25)",
+   "kind": "raid",
+   "group": "route",
+   "desc": "ROUTE (v47): the defender at B2 holds, so the raid ends there and our HQ is untouched. Reference SHRED crew at OK strength, Heat 25. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 2,
+      "talents": [
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 25,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 931,
+    "site": {
+     "claimNeighbors": [
+      "A2",
+      "B3"
+     ],
+     "defender": 1,
+     "stations": [],
+     "supporters": 0,
+     "target": "B2"
+    },
+    "territory": [
+     "B2",
+     "A2",
+     "B3",
+     "C1"
+    ]
+   }
+  },
+  {
+   "id": "route-hq-75",
+   "name": "Route: B2 falls and units reach our HQ (Heat 75)",
+   "kind": "raid",
+   "group": "route",
+   "desc": "ROUTE (v47): nobody defends B2 and nobody is at HQ: the corp walks through C1 to our HQ and each unit that reaches it costs HQ integrity. Reference SHRED crew at OK strength, Heat 75. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 3,
+      "talents": [
+       "OVERRIDE",
+       "DMG"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 3
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 75,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 933,
+    "site": {
+     "claimNeighbors": [
+      "A2",
+      "B3"
+     ],
+     "defender": 0,
+     "stations": [],
+     "supporters": 0,
+     "target": "B2"
+    },
+    "territory": [
+     "B2",
+     "A2",
+     "B3",
+     "C1"
+    ]
+   }
+  },
+  {
+   "id": "route-second-25",
+   "name": "Route: B2 falls, C1 stops the raid (Heat 25)",
+   "kind": "raid",
+   "group": "route",
+   "desc": "ROUTE (v47): nobody defends B2, it falls, the survivors move on to C1 where the second operative stands. Reference SHRED crew at OK strength, Heat 25. Opens at the briefing.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 2,
+      "talents": [
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 25,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 932,
+    "site": {
+     "claimNeighbors": [
+      "A2",
+      "B3"
+     ],
+     "defender": 0,
+     "stations": [
+      {
+       "crew": 1,
+       "site": "C1"
+      }
+     ],
+     "supporters": 0,
+     "target": "B2"
+    },
+    "territory": [
+     "B2",
+     "A2",
+     "B3",
+     "C1"
+    ]
    }
   },
   {

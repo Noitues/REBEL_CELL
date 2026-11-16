@@ -1,6 +1,6 @@
 {
  "fights": 51,
- "raids": 34,
+ "raids": 38,
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,
@@ -421,7 +421,7 @@
    "file": "raids/09_siteraid_25_1.json",
    "kind": "raid",
    "id": "siteraid-25-1",
-   "moves": 13
+   "moves": 20
   },
   {
    "file": "raids/10_raid50_w_mortar.json",
@@ -572,6 +572,30 @@
    "kind": "raid",
    "id": "raid50-armory",
    "moves": 12
+  },
+  {
+   "file": "raids/35_route_hold_25.json",
+   "kind": "raid",
+   "id": "route-hold-25",
+   "moves": 12
+  },
+  {
+   "file": "raids/36_route_second_25.json",
+   "kind": "raid",
+   "id": "route-second-25",
+   "moves": 17
+  },
+  {
+   "file": "raids/37_route_hq_75.json",
+   "kind": "raid",
+   "id": "route-hq-75",
+   "moves": 22
+  },
+  {
+   "file": "raids/38_route_heat100.json",
+   "kind": "raid",
+   "id": "route-heat100",
+   "moves": 24
   }
  ]
 }
