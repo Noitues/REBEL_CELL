@@ -175,3 +175,16 @@ afterward. If the team gets through, it hits the safehouse and takes a tap back 
     for cards and implants; site slots renamed in one pass when the raid look is settled.
 17. **Solace only.** Every other corp's design and narrative is hibernated. The core loop's story is the
     same for any corp.
+
+## 11. Rulings 2026-11-16 (morning, after v42 to v44)
+
+1. Remote runs: **option (c)**. A cell at HQ runs only the sites next to HQ (`remoteReach` 1 becomes the
+   default; in practice no remote runs).
+2. Supporter strength: coordinator decides (no designer opinion).
+3. Site-raid street: **limited real estate is part of the player's choice.** No extra slots, no longer
+   street.
+4. **A fight has little to no randomness on the corp side.** Setup and sequence are fixed for the whole
+   fight: an **opening sequence** of turns, then a **loop** that repeats for the rest of the fight, and an
+   **enrage sequence** once a turn threshold is reached. The only randomness is which enemy is faced. This
+   replaces seeded spin sequences and the v42 runtime opening guard: the opening rule (no killing blow,
+   start segment survives turn 1) is checked against the authored data.
