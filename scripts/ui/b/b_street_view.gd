@@ -34,11 +34,6 @@ func _ready() -> void:
 		_city.name = "StreetCity"
 		_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))
 		add_child(_city)
-		var net: Node3D = _city.layer(&"network")
-		if net != null:
-			net.visible = false
-		_city.set_zoom_rules(true)
-		_city.set_zoom_layers(true)
 		_tex = TextureRect.new()
 		_tex.name = "StreetCityPicture"
 		_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -46,10 +41,30 @@ func _ready() -> void:
 		_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_tex.stretch_mode = TextureRect.STRETCH_SCALE
 		_tex.texture = _city.get_texture()
+		stage_city(_city, _tex)
 		add_child(_tex)
 		move_child(_tex, 0)
 		_city.model_ready.connect(_place)
 		resized.connect(_place)
+
+
+## Dresses `city` (in the tree) and its picture `tex` as art's staged-run plates are shot (tools/look_parity/nr_zoom.gd
+## --zr --run=L on the HQ city; S8f plate match): the zoom rules on and the round-1 per-zoom layers off (CityZoomLayers:
+## blade signs, light boxes and prop slabs over the frontage); the city's own life and night look (CityViewMotion drives
+## CityView3D.set_night_share, which puts on the art look: lit windows, corp tints, the r6 grade, ink and fog; without it
+## the street drew the bare ramp, dark unlit towers in a heavy fog); the netrun band held (see-through LOD and the map
+## grade, as the HQ's raid band on the plates); the network decal hidden; the G1 2D finish on the picture (as NeonCity).
+static func stage_city(city: CityView3D, tex: CanvasItem) -> void:
+	city.add_child(CityViewMotion.make(city))
+	city.band_lock = CityLod.Band.NETRUN
+	var net: Node3D = city.layer(&"network")
+	if net != null:
+		net.visible = false
+	city.set_zoom_rules(true)
+	city.set_zoom_layers(false)
+	var finish: ShaderMaterial = city.finish_material()
+	tex.material = finish
+	city.set_finish_2d(finish != null)
 
 
 func _process(_d: float) -> void:
@@ -111,6 +126,8 @@ func _place() -> void:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var depth: int = s.layers.size()
 	var t: CityZoomTarget = BStreetStage.target_for(cfg, depth)
+	if _city != null and _city.layer(&"network") != null:
+		_city.layer(&"network").visible = false  # the plates hide the network decal (nr_zoom); kept off once the city lands
 	if _city != null and _city.model != null and _city.zoom_street != null:
 		if _target == null or _target_depth != depth:
 			_target = BStreetStage.picked_target(cfg, depth, _city.model, _city.cleared_lots())
