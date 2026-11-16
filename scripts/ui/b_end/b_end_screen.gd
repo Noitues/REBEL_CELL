@@ -75,7 +75,7 @@ func campaign_facts() -> Array:
 		grades[String(a["grade"])] = int(grades.get(String(a["grade"]), 0)) + 1
 		hq_dmg += int(a.get("hqDmg", 0))
 	var gk: Array = grades.keys()
-	gk.sort()
+	IdSort.sort_ids(gk)
 	var gl: PackedStringArray = PackedStringArray()
 	for k in gk:
 		gl.append("%s %d" % [k, int(grades[k])])

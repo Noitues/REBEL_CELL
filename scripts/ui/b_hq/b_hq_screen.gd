@@ -222,7 +222,7 @@ func _orderable() -> Array:
 	for k in gs.RK.weapons:
 		if gs.orderable(String(k)):
 			ks.append(String(k))
-	ks.sort()
+	IdSort.sort_ids(ks)
 	return ks
 
 
