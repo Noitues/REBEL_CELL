@@ -2,6 +2,7 @@
 // Vertex colour = glow; `fade` = 1 in the City band, 0 from the District band (zr_hl_fade).
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_test_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 uniform float fade = 0.0;
 
