@@ -297,6 +297,9 @@ const PROTO_IDS: Dictionary = {
 	"wave_len": "waveLen",
 	"wave_pen": "wavePen",
 	"wave_step": "waveStep",
+	"enrage_turn": "enrageTurn",
+	"open_len": "openLen",
+	"plan_rule": "planRule",
 }
 
 @export_group("(no group)")
@@ -1114,6 +1117,16 @@ const PROTO_IDS: Dictionary = {
 @export var wave_pen: int = 0
 ## v29 WAVE: damage added on every further segment
 @export var wave_step: int = 0
+
+@export_group("v45")
+## v45: 0 = each plan's own enrage turn; above 0 = every plan enrages from this turn
+@export var enrage_turn: int = 0
+## v45: opening turns of a fight plan (the authoring default; each plan carries its own length)
+@export var open_len: int = 0
+
+@export_group("v45 fight plans (0/1)")
+## v45 fight plans (0/1): 1 = every wheel x strength row has ONE authored plan (start wheel, an opening of openLen turns, a loop that repeats, then the enrage); a fight's corp side is a pure function of the plan and your moves, and the v42 opening guard is off. 0 = the v44 seeded fight
+@export var plan_rule: int = 0
 
 
 func kind_name() -> String:

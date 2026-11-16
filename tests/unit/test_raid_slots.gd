@@ -47,7 +47,7 @@ func test_the_v42_defaults_are_data() -> void:
 	assert_eq(cc.slot_share, 0, "slotShare 0 (v42)")
 	assert_eq(cc.dock_max, 0, "dockMax 0 = no cap (v42)")
 	assert_eq(cc.dock_max_hq, 0, "dockMaxHq 0 = no cap (v42)")
-	assert_eq(cc.remote_reach, 0, "remoteReach 0 (measurement only, not ruled)")
+	assert_eq(cc.remote_reach, 1, "remoteReach 1 (v45, designer 2026-11-16 option c: no remote runs from HQ)")
 	assert_eq(K.cfg.slot_rule, 0, "a raid outside the campaign: slotRule 0 = v41")
 	assert_true(BCampaignRaid.DOCK_LEVERS.has("slotRule") and BCampaignRaid.DOCK_LEVERS.has("slotShare"), "the raid copies the slot levers")
 

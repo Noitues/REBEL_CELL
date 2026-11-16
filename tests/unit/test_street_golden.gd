@@ -44,7 +44,8 @@ func test_every_campaign_street_replays() -> void:
 		report.append("%s: %d / %d streets%s" % [p.get_file(), ok_n, (fx["streets"] as Array).size(), "" if first == "" else "; differs: " + first])
 	gut.p("\n".join(report))
 	assert_eq(good, total, "\n".join(report))
-	assert_gt(moves, 9000, "street moves replayed")
+	# a floor (v45 fixtures: 8203 moves in 43 streets; the v44 ones held more than 9000)
+	assert_gt(moves, 8000, "street moves replayed")
 	gut.p("golden node_end checkpoints compared: %d" % cks)
 	assert_gt(cks, 40, "the golden node_end checkpoints inside the streets")
 

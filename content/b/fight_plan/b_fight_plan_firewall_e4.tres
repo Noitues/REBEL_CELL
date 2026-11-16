@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BFightPlanData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_fight_plan_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+wheel = "firewall"
+row = "e4"
+types = PackedStringArray("FIREWALL", "ICE", "TURRET", "TURRET", "CACHE", "NODE", "NODE", "FIREWALL", "RELAY", "FIREWALL", "NODE")
+hp = PackedInt32Array(7, 9, 8, 8, 5, 7, 7, 7, 7, 7, 7)
+hp_bonus0 = 3
+start = 6
+esc_order = PackedStringArray("ICE", "RELAY", "TURRET", "NODE", "CACHE", "FIREWALL")
+open_len = 3
+enrage_turn = 9
+authored_from_seed = 3
+start_bonus_over_base = 0
+phases = [{
+"loop": [[-2, 0, "", 0], [1, 0, "", 0], [-1, 0, "", 0], [1, 0, "", 0]],
+"opening": [[-2, 0, "", 0], [2, 0, "", 0], [2, 0, "", 0]]
+}]
+enrage_arm = PackedInt32Array(1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+enrage_hp = PackedInt32Array(1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
+enrage_dmg = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+enrage_tail = {
+"arm": 1,
+"dmg": 1,
+"hp": 1
+}
+id = &"b_fight_plan_firewall_e4"
+proto_id = "firewall:e4"

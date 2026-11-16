@@ -57,7 +57,16 @@ func test_reach_local_remote_and_refused() -> void:
 	t1["state"] = "claimed"
 	t2["state"] = "open"
 	var ri: Dictionary = g.reach_info(o, t2)
-	assert_true(bool(ri["ok"]) and bool(ri["remote"]), "from HQ through a claimed neighbor: remote")
+	assert_eq(g.K.lv("remoteReach"), 1, "v45 default: remoteReach 1 (option c)")
+	assert_false(bool(ri["ok"]), "remoteReach 1: from HQ through a claimed neighbor is refused")
+	assert_eq(String(ri.get("why", "")), BCampaignSession.WHY_REACH)
+	assert_eq(String(ri.get("rule", "")), "remote_reach")
+	assert_true(BWords.why(ri).contains(String(t2["id"])), "the refusal is worded (BWords) and names the site")
+	# remoteReach 0 (the v44 reach, through the lever): from HQ through a claimed neighbor is a remote run.
+	g.K.levers["remoteReach"] = 0
+	ri = g.reach_info(o, t2)
+	g.K.levers["remoteReach"] = 1
+	assert_true(bool(ri["ok"]) and bool(ri["remote"]), "remoteReach 0: from HQ through a claimed neighbor: remote")
 	assert_eq(int(ri["heat"]), g.K.lv("remoteHeat"))
 	g.c.stn_at[o.id] = String(t1["id"])
 	assert_false(bool(g.reach_info(o, t2)["remote"]), "from the neighbor's tap: local")

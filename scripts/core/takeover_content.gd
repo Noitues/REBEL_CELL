@@ -20,6 +20,8 @@ var protocols: Dictionary = {}
 var statuses: Dictionary = {}
 var plans: Dictionary = {}
 var plan_steps: Dictionary = {}
+## v45 fight plans by proto id "wheel:row" (SY5; read with the fight lever planRule 1).
+var fight_plans: Dictionary = {}
 var uniques: Dictionary = {}
 var implants: Dictionary = {}
 var junk: Dictionary = {}
@@ -54,6 +56,7 @@ func load_all() -> void:
 	statuses = _load_kind("status")
 	plans = _load_kind("plan")
 	plan_steps = _load_kind("plan_step")
+	fight_plans = _load_kind("fight_plan")
 	uniques = _load_kind("unique")
 	implants = _load_kind("implant")
 	junk = _load_kind("junk")

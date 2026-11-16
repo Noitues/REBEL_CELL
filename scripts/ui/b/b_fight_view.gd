@@ -365,6 +365,21 @@ func _tilt(h: int) -> float:
 
 # ---------------------------------------------------------------- corp (right) and HUD
 
+## v45 fight plans (page renderFight): which part of its fixed plan the corp is in, "" without a plan or after the fight.
+func _plan_part_word(s: TakeoverState) -> String:
+	if s.outcome != "":
+		return ""
+	var pp: Dictionary = TakeoverPlan.plan_part(s, s.turn, fs.C)
+	if pp.is_empty():
+		return ""
+	# NAME_MAP E (SY5): the page's "enrage" is ESCALATION here (ENRAGE is a wheel status)
+	match String(pp["part"]):
+		TakeoverPlan.PART_OPENING:
+			return tr("SCHEDULE: opening %d/%d") % [int(pp["i"]), int(pp["n"])]
+		TakeoverPlan.PART_ENRAGE:
+			return tr("SCHEDULE: escalation")
+	return tr("SCHEDULE: loop, escalation next turn") if String(pp["next"]) == TakeoverPlan.PART_ENRAGE else tr("SCHEDULE: loop")
+
 func _build_corp(s: TakeoverState) -> void:
 	var v := VBoxContainer.new()
 	v.name = "Corp"
@@ -376,6 +391,9 @@ func _build_corp(s: TakeoverState) -> void:
 	var kind: String = tr("ELITE") if s.cfg.elite else (tr("BOSS") if s.cfg.boss else tr("FIGHT"))
 	v.add_child(_mono(make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.LABEL), TEAL)))
 	v.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
+	var part: String = _plan_part_word(s)
+	if part != "":
+		v.add_child(_mono(make_label(part, UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	if s.outcome == "":
 		v.add_child(_mono(make_label(tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 		for k in 3:

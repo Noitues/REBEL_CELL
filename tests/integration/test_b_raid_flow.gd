@@ -1,6 +1,6 @@
 extends GutTest
 ## S8c flow test of the raid screen (CP-001.1: one flow test per screen; raids PROVISIONAL): a site raid (golden
-## seed 2, raid 1) and the PURGE road raid (golden seed 2, raid 4, its planning as the golden's bot set it), each
+## seed 3, raid 1) and the PURGE road raid (golden seed 2, raid 4, its planning as the golden's bot set it), each
 ## loaded through the top bar's LOAD from a save at its briefing, then played through the raid view's own controls:
 ## briefing (work order, evacuate, deploy), planning
 ## (hold a weapon, refused slot worded, dock on a lit slot, ranges on hover, shop with refusals red before the press,
@@ -285,7 +285,8 @@ func _crew_ids_match(v: BRaidView) -> void:
 
 
 func test_site_raid_through_the_screen() -> void:
-	_play_raid("01_seed2_won.json", 0)
+	# v45 goldens: seed 2's first raid fields no weapon (nothing to refuse or range); seed 3's first raid does.
+	_play_raid("02_seed3_won.json", 0)
 
 
 func test_purge_road_raid_through_the_screen() -> void:
@@ -305,14 +306,14 @@ func test_restart_raid_goes_back_to_the_raid_start() -> void:
 	assert_true(game.view is BRaidView)
 
 
-## v42 route slots (golden seed 2, raid 2 as its bot planned it: a barricade in hand, one on the map, weapons docked):
+## v42 route slots (golden seed 2, raid 4 as its bot planned it: a street device in hand, one on the map, weapons docked):
 ## a held street device lights the route slots, the weapon-held ones too, refused as "weapon here"; a held weapon is
 ## refused by the slot the barricade holds; both refusals carry the rules' sentence and send no move. The roster's
 ## gear tags hold a weapon (the hold seam).
 func test_v42_route_slots_for_devices_and_weapons() -> void:
 	var file: String = "01_seed2_won.json"
 	var mv: Array = (JSON.parse_string(FileAccess.get_file_as_string(GOLDEN.path_join(file))) as Dictionary)["moves"]
-	_load_at(file, mv.find("round", int(Golden.raids_of(file)[1]["brief"]["at"])), BCampaignState.SCREEN_RAID)
+	_load_at(file, mv.find("round", int(Golden.raids_of(file)[3]["brief"]["at"])), BCampaignState.SCREEN_RAID)
 	var v: BRaidView = _view()
 	var s: BRaidState = game.gs.c.rs
 	var dev: String = ""

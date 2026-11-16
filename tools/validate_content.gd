@@ -45,7 +45,7 @@ func _opening_errors() -> PackedStringArray:
 	for v in TakeoverOpening.violations(K.rules.open_check_rows, mx):
 		errors.append("Opening rule (prototype check): " + String(v["text"]))
 	var sp: Dictionary = K.rules.open_check
-	var opts := {"states": [sp["states"][0]], "heats": [sp["heats"][0]], "seeds": K.lv("openSeeds")}
+	var opts := {"states": [sp["states"][0]], "heats": [sp["heats"][0]], "seeds": int(sp["seeds"]) if TakeoverOpening.planned(K) else K.lv("openSeeds")}
 	var chk: Dictionary = TakeoverOpening.check(K, RaidContent.shared(), opts)
 	for v in chk["violations"]:
 		errors.append("Opening rule: " + String(v["text"]))

@@ -641,6 +641,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_takeover_sy5b_parity.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_takeover_view_api.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
@@ -725,12 +729,20 @@
 			"seconds": 30.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_sy5c_parity.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_brief_api.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_takeover_opening.gd": {
 			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fight_plans.gd": {
+			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_plan.gd": {

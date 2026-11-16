@@ -297,3 +297,6 @@ wave_base = 3
 wave_len = 4
 wave_pen = 2
 wave_step = 3
+enrage_turn = 0
+open_len = 3
+plan_rule = 1

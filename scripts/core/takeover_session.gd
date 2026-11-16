@@ -289,6 +289,9 @@ func play(hi: int, target: int = -1, dir: int = 0) -> bool:
 		return false
 	if d.target == T_DIR and dir != 1 and dir != -1:
 		return false
+	# page legal moves: a card without a target is "play:H" only (SY5: a designer golden's "play:H@seg" on one is refused)
+	if d.target == T_NONE and (target >= 0 or dir != 0):
+		return false
 	history.append(s.copy())
 	var ev := TakeoverEvent.for_card()
 	var cost: int = card_cost(c)

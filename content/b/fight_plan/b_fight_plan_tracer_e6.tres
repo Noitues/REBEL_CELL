@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BFightPlanData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_fight_plan_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+wheel = "tracer"
+row = "e6"
+types = PackedStringArray("NODE", "RELAY", "NODE", "NODE", "RELAY", "NODE", "TURRET", "TURRET", "TURRET", "CACHE", "ICE")
+hp = PackedInt32Array(6, 6, 6, 6, 6, 6, 7, 7, 7, 4, 8)
+hp_bonus0 = 2
+start = 6
+esc_order = PackedStringArray("ICE", "TURRET", "RELAY", "CACHE", "NODE")
+open_len = 3
+enrage_turn = 10
+authored_from_seed = 9
+start_bonus_over_base = 0
+phases = [{
+"loop": [[-1, 0, "tcs", 0], [2, 0, "lk", 0], [2, 0, "wa", 1], [1, 0, "wv", 0], [-1, 0, "trc", 0], [-1, 0, "st1", 1], [-2, 0, "wl", 0], [2, 0, "tcs", 0], [-2, 0, "lk", 1], [1, 0, "wa", 0], [-1, 0, "wv", 0], [3, 0, "trc", 1], [1, 0, "st1", 0], [1, 0, "wl", 0], [1, 0, "tcs", 1], [1, 0, "lk", 0], [-2, 0, "wa", 0], [3, 0, "wv", 1], [3, 0, "trc", 0], [3, 0, "st1", 0], [-1, 0, "wl", 1]],
+"opening": [[-2, 0, "trc", 0], [-1, 0, "st1", 0], [3, 0, "wl", 1]]
+}]
+enrage_arm = PackedInt32Array(1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+enrage_hp = PackedInt32Array(1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
+enrage_dmg = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+enrage_tail = {
+"arm": 1,
+"dmg": 1,
+"hp": 1
+}
+id = &"b_fight_plan_tracer_e6"
+proto_id = "tracer:e6"

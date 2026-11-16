@@ -12,7 +12,7 @@ extends GutTest
 
 const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
 const FIX := "res://tests/fixtures/b_campaign/campaign_raids.json"
-const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
+const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_lost.json"]
 const Gen := preload("res://tests/unit/test_street_generator.gd")
 
 
@@ -179,7 +179,9 @@ func test_campaign_goldens_replay_from_move_0_to_the_end() -> void:
 	var report: Array[String] = []
 	var bad: int = 0
 	var cks: int = 0
+	var want: int = 0
 	for f in FILES:
+		want += (Gen.read_json(GOLDEN.path_join(f))["checkpoints"] as Array).size()
 		var r: Dictionary = replay(f)
 		report.append("%s: %d moves, %d checkpoints, %d pre-bot proofs%s" % [f, int(r["moves"]), int(r["checkpoints"]), int(r["proofs"]),
 			"" if String(r["diff"]) == "" else "; FIRST DIFF " + String(r["diff"])])
@@ -188,4 +190,6 @@ func test_campaign_goldens_replay_from_move_0_to_the_end() -> void:
 		cks += int(r["checkpoints"])
 	gut.p("\n".join(report))
 	assert_eq(bad, 0, "\n".join(report))
-	assert_gt(cks, 400, "golden checkpoints compared")
+	# every checkpoint the goldens hold (v45 re-record: 400; was a floor of > 400 for the v44 goldens)
+	assert_gt(want, 300, "the goldens hold their checkpoints")
+	assert_eq(cks, want, "golden checkpoints compared")

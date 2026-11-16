@@ -2,7 +2,7 @@ class_name TakeoverOpHit
 extends TakeoverOpHandler
 ## `hit`: damage to each selected segment through the E1 pipeline (TakeoverHit.hit; `src` tether / cm go straight
 ## to hit0 like the page's carried hits). `n` is evaluated per segment. A fire's own hits (src plain, your segment
-## acting) take the fire_out modifiers first; a corp protocol's hits (src protocol, a corp segment acting) take its
+## acting) take the fire_out modifiers first (not with no_fire_out: the CORE's flat 1); a corp protocol's hits (src protocol, a corp segment acting) take its
 ## proto_out modifiers (WEAKENED, never below 0) and stop when that segment is no longer the corp's (page proto dmg);
 ## a tick hit inside an END TURN tick stage (state flag tickStage) takes that stage's rows (corrode_tick: ETCHING). A segment that changed side since the list was taken is skipped.
 ## live_if: a segment condition checked when the hit reaches each segment (page GUNLINE, DOMINO: a segment taken by
@@ -22,7 +22,7 @@ func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	var src_id: String = String(op.get("src", "card"))
 	var src: String = String(SRC_MAP.get(src_id, src_id))
 	var side: String = TakeoverEffects.sel_side(op, x)
-	var fire_hit: bool = src_id == "plain" and x.ev.act_side == TakeoverEvent.SIDE_US and x.ev.act_i >= 0
+	var fire_hit: bool = src_id == "plain" and x.ev.act_side == TakeoverEvent.SIDE_US and x.ev.act_i >= 0 and not bool(op.get("no_fire_out", false))
 	var pro_hit: bool = src_id == "protocol" and x.ev.act_side == TakeoverEvent.SIDE_CORP and x.ev.act_i >= 0
 	var stage: String = String(s.flags.get("tickStage", ""))
 	var tot: int = 0

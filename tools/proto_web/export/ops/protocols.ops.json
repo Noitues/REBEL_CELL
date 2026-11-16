@@ -4,7 +4,7 @@
   "CACHE": {"text_levers": ["proCache"], "proto": [{"op": "rule_mod", "rule": "draw_pen_next", "n": {"cfg": "pro.cache"}}],
    "fire": [{"op": "draw", "n": 2, "when": "now_or_next"}], "engine": ["proto L1101", "fire L1125"]},
   "CORE": {"proto": [{"op": "heal", "sel": "corp_all", "n": 1}, {"op": "hit", "sel": "self_ours_nb", "n": 2, "src": "protocol"}],
-   "fire": [{"op": "hit", "sel": "corp_all", "n": 1, "src": "plain", "snap": true}], "engine": ["proto L1103", "fire L1126"]},
+   "fire": [{"op": "hit", "sel": "corp_all", "n": 1, "src": "plain", "snap": true, "no_fire_out": true}], "engine": ["proto L1103", "fire L1126 (a flat 1: no AUTOLOADER fire_out, SY5b)"]},
   "FIREWALL": {"proto": [{"op": "clear_virus", "sel": "self_and_corp_nb"}, {"op": "heal", "sel": "self_corp_nb", "n": {"cfg": "pro.fw"}}],
    "fire": [{"op": "heal", "sel": "self_own_nb", "n": 1}],
    "passive": [{"op": "damage_mod", "stage": "hit0_shield", "src": "any", "sel": "corp_fw_nb", "add": -1}],

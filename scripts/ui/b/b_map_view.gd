@@ -141,6 +141,7 @@ func _rebuild() -> void:
 			_rebuild())
 		v.add_child(b)
 	v.add_child(make_label(tr("Click a site to launch the picked operative; right-click to restation."), UiTheme.font_px(UiTheme.CAPTION), DIM))
+	_restation(v)
 	_heat_bar(v)
 	if not c.adv.is_empty():
 		var o: BOperativeState = c.op(int(c.adv["op"]))
@@ -176,6 +177,40 @@ func _rebuild() -> void:
 	add_child(_info)
 	_place()
 	_show_info()
+
+
+## The restation prices, in the order the buttons show them.
+const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
+
+
+## The picked operative's legal restation moves (page legal `station:OP@DEST:free|heat|cr`), one button each, so
+## the Heat price has a control too (SY5c: the v45 seed-2 golden pays Heat); right-click on a site stays the credits
+## shortcut.
+func _restation(v: VBoxContainer) -> void:
+	var c: BCampaignState = gs.c
+	var o: BOperativeState = c.op(sel_op)
+	if o == null or not gs.stationing():
+		return
+	var dests: Array = [BCampaignState.HQ]
+	dests.append_array(gs.claimed_ids())
+	var row := HFlowContainer.new()
+	row.name = "Restation"
+	for d in dests:
+		for pi in STATION_PAYS.size():
+			var pay: String = STATION_PAYS[pi]
+			if not gs.station_why(o, String(d), pay).is_empty():
+				continue
+			var price: String = tr("free")
+			if pi == 1:
+				price = tr("Heat +%d") % gs.K.lv("restationHeat")
+			elif pi == 2:
+				price = tr("%d credits") % gs.restation_credits()
+			row.add_child(make_move_button(tr("TO %s (%s)") % [String(d), price], "station:%d@%s:%s" % [o.id, String(d), pay]))
+	if row.get_child_count() == 0:
+		row.free()
+		return
+	v.add_child(make_label(tr("RESTATION %s") % o.cs, UiTheme.font_px(UiTheme.CAPTION), TEAL))
+	v.add_child(row)
 
 
 ## v44 city armory (SY4d, minimum view): per station the weapon offers (into the picked operative's locker when it

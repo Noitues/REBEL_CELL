@@ -3,7 +3,7 @@ extends GutTest
 ## refusal the `slot:ID@KIND` move would give, before the press (credits included); `brief_preview()` = the raid the
 ## briefing would deploy, without changing the campaign. Proved on the first briefing of the seed 2 golden campaign.
 
-const STOP_AT_BRIEF := 1012
+const STOP_AT_BRIEF := 963  # the v45 seed-2 golden: its first bot:brief_slots (v44: 1012)
 
 
 func _brief() -> BCampaignSession:

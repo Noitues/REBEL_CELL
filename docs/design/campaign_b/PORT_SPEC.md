@@ -502,3 +502,15 @@ Full list: GAME_DESIGN_NARRATIVE.md section 10. For the port:
 - Solace only: other corps' content and narrative are hibernated.
 - Names: "dead-man switch"; terminal (remove / upgrade) and fence (cards / implants); site slot names wait.
 - Netrun tuning gaps (section 10 item 4) wait until the port has landed.
+
+## 17. Rulings 2026-11-16 touching the port
+
+- `remoteReach` 1 is the default (a cell at HQ runs only the sites next to HQ).
+- Fights: every enemy has a fixed setup and a fixed plan in three parts: opening sequence, repeating loop,
+  enrage sequence from a turn threshold. No seeded spins on the corp side; the only randomness is which
+  enemy is faced. The v42 opening guard (`openGuard`, `openTries`, `openHpCap`) is to be retired once the
+  data carries this (prototype v45, announced with its sha). Until then the export is as v44.
+  **Port status (SY5, game-v2 2bdedd70 = v45-1):** carried. `fight_plans.json` -> `content/b/fight_plan` (337
+  `BFightPlanData`), fight lever `planRule` 1 (0 = the v44 seeded fight, kept with the opening guard and its start
+  table), `openLen` 3, `enrageTurn` 0; ENGINE_ORDER section H (the prototype's G). Save format 5.
+- The site-raid street is not lengthened and gets no extra slots.

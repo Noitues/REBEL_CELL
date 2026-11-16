@@ -21,19 +21,36 @@ const AIM_WAVE := "wave"
 const PV_SPLIT := "e"
 ## The variant condition: the step has no wall yet (vocabulary condition step_has_wall).
 const COND_STEP_WALL := "step_has_wall"
+## The parts of a v45 fight plan (plan_part).
+const PART_OPENING := "opening"
+const PART_LOOP := "loop"
+const PART_ENRAGE := "enrage"
 
 
 ## Page `seqStepAt(s, t)`: {name, ops} of the plan step of turn `t`, or {} when the wheel has no plan that turn.
-## Ops in order: the step's, the signature step's (every 3rd turn), each boss variant's (letter order) on its turns.
+## Ops in order: the step's, the signature step's (every 3rd turn; with a v45 fight plan: the turn record's step and
+## signature), each boss variant's (letter order) on its turns.
 static func step_at(s: TakeoverState, t: int, C: TakeoverContent) -> Dictionary:
 	if not s.cfg.seq_on or TakeoverRules.soft_on(s):
 		return {}
-	var list: Array = TakeoverRules.plan_list(s, C)
-	var k: String = String(list[(t - 1) % list.size()])
+	var k: String = ""
+	var sig_on: bool = false
+	var plan: BFightPlanData = TakeoverSetup.plan_of(s.cfg, C)
+	if plan != null:
+		# v45 (ENGINE_ORDER H.4): the step and the signature of turn t's record; the boss reads its current phase
+		var rec: Array = BFightPlanData.record(plan.timeline(s.bp - 1 if s.cfg.boss else 0), t)
+		k = String(rec[BFightPlanData.T_STEP])
+		if k == "":
+			return {}
+		sig_on = int(rec[BFightPlanData.T_SIG]) != 0
+	else:
+		var list: Array = TakeoverRules.plan_list(s, C)
+		k = String(list[(t - 1) % list.size()])
+		sig_on = s.cfg.sig and t % 3 == 0
 	var st: BPlanStepData = C.plan_steps[k]
 	var nm: String = st.display_name
 	var ops: Array = (st.ops.get("base", []) as Array).duplicate()
-	if s.cfg.sig and t % 3 == 0:
+	if sig_on:
 		var sg: BPlanStepData = C.plan_steps[TakeoverRules.STEP_SIGNATURE]
 		nm += " + " + sg.display_name
 		ops.append_array(sg.ops.get("base", []))
@@ -52,6 +69,23 @@ static func step_at(s: TakeoverState, t: int, C: TakeoverContent) -> Dictionary:
 			nm += " + " + String(v["name"])
 			ops.append_array(v["ops"])
 	return {"name": nm, "ops": ops}
+
+
+## Page `planPart(s, t)` (v45): which part of its fight plan the corp is in on turn `t`: {part: "opening" | "loop" |
+## "enrage", i (the opening turn, else 0), n (opening turns), next (the part of turn t + 1)}; {} without a plan.
+## The enrage starts at the escalation turn (STALL's delay included).
+static func plan_part(s: TakeoverState, t: int, C: TakeoverContent) -> Dictionary:
+	var plan: BFightPlanData = TakeoverSetup.plan_of(s.cfg, C)
+	if plan == null:
+		return {}
+	var ol: int = (plan.timeline(0)["opening"] as Array).size()
+	var ef: int = s.cfg.esc_from + s.esc_delay if s.cfg.esc_from > 0 else 0
+	var at := func(u: int) -> String:
+		if u <= ol:
+			return PART_OPENING
+		return PART_ENRAGE if ef > 0 and u >= ef else PART_LOOP
+	var p: String = at.call(t)
+	return {"part": p, "i": t if p == PART_OPENING else 0, "n": ol, "next": at.call(t + 1)}
 
 
 ## The letters of a variant string in order (page pvHas reads them one by one).

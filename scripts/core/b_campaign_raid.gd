@@ -553,7 +553,9 @@ func build_of(ops: Array) -> BRBuildData:
 		for o in ops:
 			if String(o["cls"]) == b.class_id:
 				v += 1
-			var ws: Array = Array(o.get("starters", []))
+			# a copy: Array(an Array) is the same array, and appending the kept weapons to it grew the record's starters
+			# once per build row (SY5c: seed 2 raid 3 scored TALL over BRAWLER)
+			var ws: Array = Array(o.get("starters", [])).duplicate()
 			for e in o.get("keep", []):
 				ws.append(e["k"])
 			for k in ws:
