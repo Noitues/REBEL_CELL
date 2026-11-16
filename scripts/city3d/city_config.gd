@@ -1808,18 +1808,18 @@ extends Resource
 @export var zr_net_fov_h_deg: float = 61.93
 @export var zr_net_frame_w_bu: float = 120.0
 @export var zr_net_aim_lots: float = -0.5
-@export var zr_net_aim_bu: float = 8.0
+@export var zr_net_aim_bu: float = 5.0
 ## The netrun street's neon (CityZoomStreet.filter_neon while a band is flattened): the categories it drops (the plate: facades
 ## are dark with fine lit windows; no glowing facade panels or holograms; blades, crowns and rooftop signs stay).
 @export var zr_net_neon_drop: PackedStringArray = PackedStringArray(["screen", "holo", "holo_beam", "avenue_strip", "avenue_traffic"])
 ## The ground's section along the street's near side (BStreetStage.section_of, CityStreetRooms.show_section): `depth` BU
 ## below grade, as long as the frame's width times `len_k`, reaching toward the camera `w_k` of the eye's ground distance;
 ## its two tiers (the mid ledge at `ledge_k` of the depth, `ledge_w_k` of the width deep), lamps every `lamp_bu`.
-@export var zr_net_section_depth_bu: float = 12.0
+@export var zr_net_section_depth_bu: float = 16.0
 @export var zr_net_section_len_k: float = 1.6
 @export var zr_net_section_w_k: float = 0.55
-@export var zr_net_section_ledge_k: float = 0.5
-@export var zr_net_section_ledge_w_k: float = 0.35
+@export var zr_net_section_ledge_k: float = 0.45
+@export var zr_net_section_ledge_w_k: float = 0.12
 @export var zr_net_section_lamp_bu: float = 6.0
 ## The route on the frontage (BStreetRooms.walk_path, CityStreetRooms._walkway; the plate's lit stairs and walkways): the gallery
 ## `walk_off` BU out from the facades, `walk_w` wide, rails `walk_rail` over the deck and `walk_rail_w` thick, the deck at `walk_deck_k`
@@ -1833,9 +1833,9 @@ extends Resource
 @export var zr_stair_span_k: float = 0.8
 @export var zr_stair_tread_bu: float = 0.35
 ## The plate's rooms: the kit colour mixed `zr_room_white_k` toward white (lit white cutaways).
-@export var zr_room_white_k: float = 0.6
+@export var zr_room_white_k: float = 0.35
 ## The rooms' emission under the netrun look's exposure (the street post holds about a quarter stop of the city's): their energy times this.
-@export var zr_room_net_gain: float = 6.0
+@export var zr_room_net_gain: float = 4.0
 ## The shop band (BStreetRooms.shop_fronts, CityStreetRooms.show_shops; the plate's continuous lit storefronts at street level):
 ## storefronts `sb_side` in from each building's corners (none on a face under `sb_min`), the window `sb_h` tall from `sb_sill`,
 ## `sb_out` proud of the wall at `sb_window_k` of its colour; the fascia `sb_fascia` tall, `sb_fascia_white` toward white; the
@@ -1861,15 +1861,42 @@ extends Resource
 ## the rooms): window rows from x over y rows lose their lit windows down to `keep`.
 @export var zr_net_win_top_fade: Vector2 = Vector2(6.0, 6.0)
 @export var zr_net_win_top_keep: float = 0.2
+## The netrun street's post exposure (the plate's value band: median about 0.17); 0 = the street route look's DECISION exposure.
+@export var zr_net_exposure: float = 0.6
 ## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
 @export var zr_net_pool_bu: float = 4.0
 @export var zr_net_pool_gain: float = 0.6
+## The section's parts (CityStreetRooms.show_section): the road slab `slab` thick (its cut face in `poche`), the cut reaching `over`
+## BU over grade (the ground's own relief) with a face reach of `eps`; rails at shares `rails` of the upper floor (wall colour times
+## `rail_k`), the dashed platform edge `edge` BU wide, lamps and pipes `proud` off the wall, pipes at shares `pipes` of the wall's
+## height, `pipe` thick at `pipe_k`; the drop wall and lower floor at `drop_k`; an opening every `open_every` lamp pitches, `open_w_k`
+## of a pitch wide and `open_h_k` of the drop tall at `open_k`; the underground room slots at `room_k` (sides `side_k`); the gains.
+@export var zr_net_section_slab_bu: float = 0.6
+@export var zr_net_section_poche: Color = Color(0.2, 0.18, 0.22)
+@export var zr_net_section_over_bu: float = 3.0
+@export var zr_net_section_eps_bu: float = 0.001
+@export var zr_net_section_rails: PackedFloat32Array = PackedFloat32Array([0.35, 0.45, 0.6, 0.7])
+@export var zr_net_section_rail_k: float = 2.5
+@export var zr_net_section_edge_bu: float = 0.25
+@export var zr_net_section_proud_bu: float = 0.05
+@export var zr_net_section_pipes: PackedFloat32Array = PackedFloat32Array([0.55, 0.62])
+@export var zr_net_section_pipe_bu: float = 0.18
+@export var zr_net_section_pipe_k: float = 2.0
+@export var zr_net_section_drop_k: float = 0.7
+@export var zr_net_section_open_every: int = 3
+@export var zr_net_section_open_w_k: float = 0.7
+@export var zr_net_section_open_h_k: float = 0.6
+@export var zr_net_section_open_k: float = 0.8
+@export var zr_net_section_room_k: float = 1.4
+@export var zr_net_section_side_k: float = 0.7
+@export var zr_net_section_gain: float = 0.35
+@export var zr_net_section_lit_gain: float = 1.6
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
 @export var zr_net_walk_bu: float = 2.4
 @export var zr_net_walk_rise_bu: float = 0.15
-@export var zr_net_lamp_bu: float = 0.35
+@export var zr_net_lamp_bu: float = 0.5
 @export var zr_net_curb_col: Color = Color(0.35, 0.3, 0.45)
 ## Its colours: the tier wall, the floors, the lamps, the yellow curb stripe.
 @export var zr_net_section_wall: Color = Color(0.11, 0.08, 0.13)

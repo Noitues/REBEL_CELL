@@ -29,6 +29,8 @@ const ROOMS: Array[Dictionary] = [
 const RING_OF: Array[int] = [0, 0, 1, 2, 3, 3]
 ## How far past each end of the run (lots) the shop band goes on (the frontage fills the frame's width).
 const SHOP_EXT := 8
+## The placeholder underground room slots (until RC2 rooms are placed there): (share of the section's length, tier 0 upper / 1 lower).
+const UG_SLOTS: Array[Vector2] = [Vector2(0.36, 0), Vector2(0.47, 0), Vector2(0.58, 0), Vector2(0.44, 1), Vector2(0.52, 1)]
 ## How deep behind the frontage (lots) the run's score counts the backdrop's buildings.
 const BEHIND := 12
 
@@ -39,6 +41,8 @@ var _run_len := 14
 ## The netrun look's blend (CityView3D.set_look_blend: NA-22 / AAA-2, the lights-out street: near-black facades lit by their
 ## windows and trims, the wet street, the plate's post chain); 0 = the city map's own look.
 var _look := 1.0
+## Tools: a fixed post exposure (0 = zr_net_exposure, else the street look's).
+var _expo := 0.0
 var city: CityView3D = null
 
 
@@ -50,6 +54,8 @@ func _ready() -> void:
 			_seed = int(a.trim_prefix("--seed="))
 		elif a.begins_with("--pick="):
 			_pick = int(a.trim_prefix("--pick="))
+		elif a.begins_with("--expo="):
+			_expo = float(a.trim_prefix("--expo="))
 		elif a.begins_with("--look="):
 			_look = float(a.trim_prefix("--look="))
 		elif a.begins_with("--run="):
@@ -162,7 +168,7 @@ func _street_look() -> void:
 		lane.shader = load("res://shaders/city/route_lane.gdshader")
 		lane.set_shader_parameter(&"street_gain", float(lk["lane"]["gain"]))
 		lane.set_shader_parameter(&"lane_sat", float(lk["lane"]["sat"]))
-	city.set_aaa_exposure(float((lk["exposure"] as Array)[1]))
+	city.set_aaa_exposure(_expo if _expo > 0.0 else (city.cfg.zr_net_exposure if city.cfg.zr_net_exposure > 0.0 else float((lk["exposure"] as Array)[1])))
 	_held = [[city.building_material(), _uniforms(lk["building"])]]
 	_held[0][1]["haze_k"] = float((lk["haze"] as Array)[1])
 	_held[0][1]["win_top_fade"] = city.cfg.zr_net_win_top_fade
@@ -325,7 +331,7 @@ func _run() -> void:
 			col = col.lerp(Palette.CELL_ACID, cfg.zr_room_ours_k)
 		col = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
 		list.append({"id": int(rec["id"]), "box": rec["box"], "kind": kind, "elite": elite, "col": col,
-			"energy": (cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit) * cfg.zr_room_net_gain, "ring": rings[rg], "open": 1.0, "sign": "",
+			"energy": (cfg.zr_room_energy_walked if rg == 0 else cfg.zr_room_energy_lit) * cfg.zr_room_net_gain, "ring": Color(0, 0, 0, 0), "frame_k": 0.0, "open": 1.0, "sign": "",
 			"sign_col": Palette.CELL_ACID})
 	var links: Array[Dictionary] = []
 	for j in range(1, recs.size()):
@@ -334,7 +340,11 @@ func _run() -> void:
 			"col": rings[rg], "dash": cfg.zr_link_dash_bu if rg == 3 else 0.0})
 	rooms3d.show_street(list, links)
 	var head: Vector2 = (poly[poly.size() - 1] - poly[0]).normalized()
-	rooms3d.show_apron(BStreetStage.section_of(cfg, cam, mid, head, look, ground))
+	# the ground's section in front of the street (the plate's lower third), one placeholder underground room slot
+	var ug: Array[Dictionary] = []
+	for slot: Vector2 in UG_SLOTS:
+		ug.append({"at": slot.x, "tier": int(slot.y), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0})
+	rooms3d.show_section(BStreetStage.section_of(cfg, cam, mid, head, look, ground), ug)
 	# the shop band along the whole frontage in frame (the run and SHOP_EXT lots past each end)
 	var shop_in: Array[Dictionary] = []
 	var seen_shop := {}

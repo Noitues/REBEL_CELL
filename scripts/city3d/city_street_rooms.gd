@@ -13,10 +13,11 @@ extends Node3D
 const ROOM_SHADER := preload("res://shaders/city/route_room.gdshader")
 const LINK_SHADER := preload("res://shaders/city/street_link.gdshader")
 const GLOW_SHADER := preload("res://shaders/city/street_glow.gdshader")
+const FLAT_SHADER := preload("res://shaders/city/street_flat.gdshader")
 ## The city shaders that carry the cut (street_room_cut.gdshaderinc).
 const CUT_SHADERS: Array[String] = ["res://shaders/city/city_building.gdshader", "res://shaders/city/city_ground.gdshader",
 	"res://shaders/city/wet_street.gdshader", "res://shaders/city/city_zr_road.gdshader", "res://shaders/city/city_zoom_layer.gdshader",
-	"res://shaders/city/city_neon.gdshader"]
+	"res://shaders/city/city_neon.gdshader", "res://shaders/city/route_lane.gdshader"]
 ## Up to this many boxes (the shader's SRC_MAX).
 const MAX_BOXES := 16
 ## Frames between two scans of the city for materials that carry the cut (the dress and the road are rebuilt as the camera moves).
@@ -29,6 +30,9 @@ var _boxes: Array[Dictionary] = []
 var _scan_in: int = 0
 var _apron: Node3D = null
 var _shops: Node3D = null
+var _section: Node3D = null
+## The section's ground cut (whole-box face cuts, appended to the room boxes in the shader arrays).
+var _sec_boxes: Array[Dictionary] = []
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
 var shown: Dictionary = {}
 var link_count: int = 0
@@ -62,7 +66,7 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		var mesh := StreetRoomKit.build_mesh(BStreetRooms.kit_room(box, kit_h), String(r["kind"]), bool(r.get("elite", false)),
 			r["col"], kit_cfg, not ug)
 		if mesh != null:
-			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]))
+			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
 		if ug:
 			_add_mesh("Shaft_%d" % int(r["id"]), _shaft(box, kit_h, (r["col"] as Color) * _cfg.zr_room_shaft_k), 1.0)
 		if String(r.get("sign", "")) != "":
@@ -124,7 +128,7 @@ func _exit_tree() -> void:
 
 
 func _process(_d: float) -> void:
-	if _boxes.is_empty():
+	if _boxes.is_empty() and _sec_boxes.is_empty():
 		return
 	_scan_in -= 1
 	if _scan_in <= 0:
@@ -135,7 +139,7 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
-		if ch == _apron or ch == _shops:
+		if ch == _apron or ch == _shops or ch == _section:
 			continue
 		remove_child(ch)
 		ch.queue_free()
@@ -237,7 +241,7 @@ func show_apron(sec: Dictionary) -> void:
 		_apron.add_child(li)
 
 
-func _add_mesh(nm: String, mesh: Mesh, energy: float) -> void:
+func _add_mesh(nm: String, mesh: Mesh, energy: float, frame_k: float = 1.0) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	mi.mesh = mesh
@@ -245,6 +249,7 @@ func _add_mesh(nm: String, mesh: Mesh, energy: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = ROOM_SHADER
 	mat.set_shader_parameter(&"energy", energy)
+	mat.set_shader_parameter(&"frame_k", frame_k)
 	mi.material_override = mat
 	add_child(mi)
 
@@ -278,7 +283,11 @@ func _push() -> void:
 	var b := PackedVector4Array()
 	var c := PackedVector4Array()
 	var reach := PackedFloat32Array()
-	for e: Dictionary in _boxes:
+	var all: Array[Dictionary] = _boxes.duplicate()
+	for e: Dictionary in _sec_boxes:
+		if all.size() < MAX_BOXES:
+			all.append(e)
+	for e: Dictionary in all:
 		var box: Dictionary = e["box"]
 		var ctr: Vector3 = box["centre"]
 		var h: Vector3 = box["half"]
@@ -294,7 +303,7 @@ func _push() -> void:
 		c.append(Vector4())
 		reach.append(0.0)
 	for m in _mats:
-		m.set_shader_parameter(&"src_n", _boxes.size())
+		m.set_shader_parameter(&"src_n", all.size())
 		m.set_shader_parameter(&"src_a", a)
 		m.set_shader_parameter(&"src_b", b)
 		m.set_shader_parameter(&"src_c", c)
@@ -474,6 +483,145 @@ static func _quad(arr: Array, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3
 	arr[0] = v
 	arr[1] = cs
 	arr[2] = uv
+
+
+## The section of the ground along the street's near curb (golden plate hq_rebel_cell_decision, the lower third; `sec` from
+## BStreetStage.section_of): the ground from the curb `width` BU toward the camera and `depth` below grade is cut away (a whole-box
+## cut in the city's shaders), and in its place two tiers: the road slab's cut face, the upper tier's back wall with its pipes and
+## ceiling lights, its floor with rails and a dashed platform edge, the drop to the lower tier with lit openings, the lower floor.
+## `ug`: underground room slots, each {at: float (0..1 along the section), w: float (BU)}: a lit box let into the drop wall
+## (RC2 rooms go there at their depth; a placeholder until they do). {} removes it.
+func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
+	if _section != null:
+		_section.queue_free()
+		_section = null
+	_sec_boxes.clear()
+	if sec.is_empty() or _view == null:
+		_push()
+		return
+	_section = Node3D.new()
+	_section.name = "Section"
+	add_child(_section)
+	var a: Vector2 = sec["a"]
+	var b: Vector2 = sec["b"]
+	var lk: Vector2 = sec["look"]
+	var to: Vector2 = -lk
+	var g: float = float(sec["grade"])
+	var d: float = float(sec["depth"])
+	var w: float = float(sec["width"])
+	var s_dir: Vector2 = (b - a).normalized()
+	var length: float = a.distance_to(b)
+	var wu: float = w * _cfg.zr_net_section_ledge_w_k
+	var yu: float = g - d * _cfg.zr_net_section_ledge_k
+	var yl: float = g - d
+	var ys: float = g - _cfg.zr_net_section_slab_bu
+	# the cut: the whole box from the curb toward the camera, from the lower floor to over the ground
+	var mid: Vector2 = (a + b) * 0.5 + to * (w * 0.5)
+	var top: float = g + _cfg.zr_net_section_over_bu
+	var box := {"centre": Vector3(mid.x, (top + yl) * 0.5, mid.y), "half": Vector3(length * 0.5, (top - yl) * 0.5, w * 0.5),
+		"s": s_dir, "t": lk, "base": yl, "top": top, "underground": true}
+	_sec_boxes.append({"box": box, "ring": Color(0, 0, 0, 0), "open": 1.0, "reach": -_cfg.zr_net_section_eps_bu, "ring_on": false})
+	var flat: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var wall: Color = _cfg.zr_net_section_wall
+	var flo: Color = _cfg.zr_net_section_floor
+	var lamp: Color = _cfg.zr_net_section_lamp
+	var vq := func(arr: Array, p0: Vector2, p1: Vector2, y0: float, y1: float, c: Color) -> void:
+		_quad(arr, _w(p0, y0), _w(p1, y0), _w(p1, y1), _w(p0, y1), c)
+	var hq := func(arr: Array, p0: Vector2, p1: Vector2, off0: float, off1: float, y: float, c: Color) -> void:
+		_quad(arr, _w(p0 + to * off0, y), _w(p1 + to * off0, y), _w(p1 + to * off1, y), _w(p0 + to * off1, y), c)
+	# the road slab's cut face and the upper tier's back wall (at the curb)
+	vq.call(flat, a, b, ys, g, _cfg.zr_net_section_poche)
+	var rh: float = _cfg.zr_room_floors * _cfg.zr_floor_bu
+	var holes: Array = [[], []]  # per tier: [t0, t1] along the section (BU from its start)
+	for slot: Dictionary in ug:
+		var tc: float = length * float(slot["at"])
+		(holes[clampi(int(slot.get("tier", 1)), 0, 1)] as Array).append([tc - float(slot["w"]) * 0.5, tc + float(slot["w"]) * 0.5])
+	_holed_wall(flat, a, s_dir, length, yu, minf(yu + rh, ys), ys, holes[0], wall)
+	# the upper floor, its rails and its dashed platform edge
+	hq.call(flat, a, b, 0.0, wu, yu, flo)
+	for k: float in _cfg.zr_net_section_rails:
+		hq.call(lit, a, b, wu * k - _cfg.zr_walk_rail_w_bu, wu * k + _cfg.zr_walk_rail_w_bu, yu + _cfg.zr_link_lift_bu, Color(wall * _cfg.zr_net_section_rail_k, 1.0))
+	var pitch: float = maxf(_cfg.zr_net_section_lamp_bu, 0.1)
+	var n: int = maxi(1, int(length / pitch))
+	for k in n:
+		var p0: Vector2 = a + s_dir * (float(k) * pitch)
+		var p1: Vector2 = p0 + s_dir * (pitch * 0.5)
+		hq.call(lit, p0, p1, wu - _cfg.zr_net_section_edge_bu * 2.0, wu - _cfg.zr_net_section_edge_bu, yu + _cfg.zr_link_lift_bu, _cfg.zr_net_section_stripe)
+		# the ceiling lights along the top of the back wall, the pipes under them
+		var c: Vector2 = a + s_dir * ((float(k) + 0.5) * pitch) + to * _cfg.zr_net_section_proud_bu
+		var lw: Vector2 = s_dir * _cfg.zr_net_lamp_bu
+		vq.call(lit, c - lw, c + lw, ys - _cfg.zr_net_lamp_bu * 1.5, ys - _cfg.zr_net_lamp_bu * 0.5, lamp)
+	for py: float in _cfg.zr_net_section_pipes:
+		var y: float = yu + (ys - yu) * py
+		vq.call(lit, a + to * _cfg.zr_net_section_proud_bu, b + to * _cfg.zr_net_section_proud_bu, y, y + _cfg.zr_net_section_pipe_bu, Color(wall * _cfg.zr_net_section_pipe_k, 1.0))
+	# the drop to the lower tier with its lit openings, the lower floor
+	var da: Vector2 = a + to * wu
+	var db: Vector2 = b + to * wu
+	_holed_wall(flat, da, s_dir, length, yl, minf(yl + rh, yu), yu, holes[1], Color(wall * _cfg.zr_net_section_drop_k, 1.0))
+	hq.call(flat, a, b, wu, w, yl, Color(flo * _cfg.zr_net_section_drop_k, 1.0))
+	var every: int = maxi(1, _cfg.zr_net_section_open_every)
+	var oh: float = (yu - yl) * _cfg.zr_net_section_open_h_k
+	for k in n:
+		if k % every != floori(float(every) * 0.5):
+			continue
+		var c: Vector2 = da + s_dir * ((float(k) + 0.5) * pitch) + to * _cfg.zr_net_section_proud_bu
+		var ow: Vector2 = s_dir * (pitch * _cfg.zr_net_section_open_w_k * 0.5)
+		vq.call(lit, c - ow, c + ow, yl, yl + oh, Color(lamp * _cfg.zr_net_section_open_k, 1.0))
+	# the underground room slots: a lit box let into its tier's wall (0 the upper tier's back wall under the road, 1 the drop
+	# wall), open toward the camera through the hole left in the wall
+	for slot: Dictionary in ug:
+		var up: bool = int(slot.get("tier", 1)) == 0
+		var c: Vector2 = (a if up else da) + s_dir * (length * float(slot["at"]))
+		var hw: Vector2 = s_dir * (float(slot["w"]) * 0.5)
+		var deep: Vector2 = -to * _cfg.zr_room_depth_bu
+		var y0r: float = yu if up else yl
+		var y1: float = y0r + rh
+		var yl_s: float = yl
+		yl_s = y0r
+		var col: Color = Color(lamp.lerp(Color.WHITE, _cfg.zr_room_white_k) * _cfg.zr_net_section_room_k, 1.0)
+		vq.call(lit, c - hw + deep, c + hw + deep, yl_s, y1, col)
+		vq.call(lit, c - hw, c - hw + deep, yl_s, y1, Color(col * _cfg.zr_net_section_side_k, 1.0))
+		vq.call(lit, c + hw, c + hw + deep, yl_s, y1, Color(col * _cfg.zr_net_section_side_k, 1.0))
+		_quad(lit, _w(c - hw, yl_s + _cfg.zr_link_lift_bu), _w(c + hw, yl_s + _cfg.zr_link_lift_bu), _w(c + hw + deep, yl_s + _cfg.zr_link_lift_bu),
+			_w(c - hw + deep, yl_s + _cfg.zr_link_lift_bu), Color(col * _cfg.zr_net_section_side_k, 1.0))
+		_quad(lit, _w(c - hw, y1), _w(c + hw, y1), _w(c + hw + deep, y1), _w(c - hw + deep, y1), Color(col * _cfg.zr_net_section_side_k, 1.0))
+	for part: Array in [[flat, _cfg.zr_net_section_gain], [lit, _cfg.zr_net_section_lit_gain]]:
+		var arr: Array = part[0]
+		if (arr[0] as PackedVector3Array).is_empty():
+			continue
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = arr[0]
+		arrays[Mesh.ARRAY_COLOR] = arr[1]
+		arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = FLAT_SHADER
+		mat.set_shader_parameter(&"gain", float(part[1]))
+		mi.material_override = mat
+		_section.add_child(mi)
+	_scan_in = 0
+	_push()
+
+
+## A wall from `a` along `s_dir`, `length` long, from `y0` to `y2`, with holes [t0, t1] (BU along it) from `y0` to `y1`.
+static func _holed_wall(arr: Array, a: Vector2, s_dir: Vector2, length: float, y0: float, y1: float, y2: float, holes: Array, c: Color) -> void:
+	_quad(arr, _w(a, y1), _w(a + s_dir * length, y1), _w(a + s_dir * length, y2), _w(a, y2), c)
+	var cuts: Array = holes.duplicate()
+	cuts.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
+	var t: float = 0.0
+	for h: Array in cuts:
+		var t0: float = clampf(float(h[0]), 0.0, length)
+		if t0 > t:
+			_quad(arr, _w(a + s_dir * t, y0), _w(a + s_dir * t0, y0), _w(a + s_dir * t0, y1), _w(a + s_dir * t, y1), c)
+		t = maxf(t, clampf(float(h[1]), 0.0, length))
+	if t < length:
+		_quad(arr, _w(a + s_dir * t, y0), _w(a + s_dir * length, y0), _w(a + s_dir * length, y1), _w(a + s_dir * t, y1), c)
 
 
 ## A walkway / stair along `pts` (BStreetRooms.walk_path): a deck `zr_walk_w_bu` wide in `col` times zr_walk_deck_k, a handrail
