@@ -62,6 +62,7 @@ func test_roads_carry_no_colour_with_switch_on() -> void:
 	var on := _cfg.duplicate() as CityConfig
 	on.traffic_corp_colour_on = true
 	var off := _cfg.duplicate() as CityConfig
+	off.traffic_corp_colour_on = false
 	assert_gt(_max_chroma(CityMeshKit.lane_mesh_of(off, _street())), 0.3, "r43: the lane strips carry the street colour")
 	assert_lt(_max_chroma(CityMeshKit.lane_mesh_of(on, _street())), 0.15, "variant: neutral lane strips")
 	var glow := Color(0.55, 0.45, 0.40)
