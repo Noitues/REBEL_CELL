@@ -71,6 +71,8 @@ func start(p_view: CityView3D, p_lot: Vector2i, p_final: CityIsoCamera = null) -
 		_finish()
 		return
 	start_cam = CityZoomTo.city_pose(view.cfg, final_cam)
+	if view.zoom_street != null:
+		view.zoom_street.set_hosts(CityZoomTo.host_keys(view.cfg, view.model, lot))
 	view.set_zoom_rules(true)
 	_total = Motion.seconds_live(DIVE_MOTION) if Motion.camera_moves_allowed() else 0.0
 	_t = 0.0

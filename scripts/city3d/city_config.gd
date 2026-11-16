@@ -1773,16 +1773,27 @@ extends Resource
 @export var zr_to_hq_rings: Vector2i = Vector2i(9, 16)
 ## ... and a building at least this tall (BU over its base) on more than one lot (single-lot prisms may be the view's pocket fill, not drawn).
 @export var zr_to_min_h_bu: float = 6.0
-## The final street pose frames the real building (CityZoomTo.street_pose_for_lot): its height fills this share of the frame height, the camera never nearer than zr_to_d_min_bu
-## (BU, on the street) nor farther than the street camera's own distance, and its roof sits this share of the frame height from the top (the horizon between mid-frame and zr_horizon).
-@export var zr_to_fill_h: float = 0.55
+## The final street pose (CityZoomTo.street_pose_for_lot) stands IN the lot's real street and looks down it at the frontage, so the frame is a street (the target and its neighbours' shopfronts,
+## the road, sky up the street), not a lone tower: the eye stands `zr_to_across_share` of the street's depth out from the face (the street counted up to `zr_to_street_max_lots` lots), up to
+## `zr_to_back_lots` lots back along the street (only on street lots; the side with the most street behind wins, ties the first tangent), and aims at the face line `zr_to_aim_ahead_lots` past the
+## lot, at most `zr_to_yaw_max_deg` off the face's normal (the B street has no widened road, so the look may pass 45). The focus (on the face) never nearer than zr_to_d_min_bu (BU),
+## the horizon at `zr_to_horizon` of the frame from the top by CityIsoCamera's measure (a lens shift, verticals stay vertical). Tuned on captures: the rendered lens shift is about
+## 2.5x CityIsoCamera.project's (open, DECISIONS 2026-11-16), so 0.2 shows the shop row at mid-frame with the wet road below it.
+@export var zr_to_across_share: float = 0.75
+@export var zr_to_street_max_lots: int = 4
+@export var zr_to_back_lots: float = 5.0
+@export var zr_to_aim_ahead_lots: float = 1.0
+@export var zr_to_yaw_max_deg: float = 68.0
 @export var zr_to_d_min_bu: float = 9.0
-@export var zr_to_top_share: float = 0.14
+@export var zr_to_horizon: float = 0.2
+## The street's two walls the camera stands between (CityZoomTo.host_keys): the prisms this many lots either way along the street on both sides, kept out of the occluder melt.
+@export var zr_to_row_lots: int = 8
 ## The HQ the Campaign B netrun street is next to until the rules hand over the room lots (designer 2026-11-16: "Always solace").
 @export var zr_b_street_hq: StringName = &"solace"
 ## The Campaign B street's light (CityZoomToRun.dress -> CityZoomStreet.light, the post look only): zr_* key -> value used instead of the shared one, so the final street on a real lot reads
-## (designer 2026-11-16: "final street view will adjust the lighting to be pleasing"). The netrun (A) street keeps the shared values.
-@export var zr_b_street_light: Dictionary = {"zr_fog_max": 0.3, "zr_fog_d_bu": 260.0, "zr_far_dim": 0.2}
+## (designer 2026-11-16: "final street view will adjust the lighting to be pleasing"). The netrun (A) street keeps the shared values. Tuned so the lit shop row reads warm against a cool
+## blue-violet sky: a lower black point (no crushed murk), a cool fog that layers the far towers, a cooler sky ramp; zr_stage_rows 0: no widened road (the camera stands in the real street).
+@export var zr_b_street_light: Dictionary = {"zr_fog_max": 0.45, "zr_fog_d_bu": 180.0, "zr_far_dim": 0.2, "zr_stage_rows": 0, "zr_black": Vector2(0.05, 0.45), "zr_fog_color": Color(0.16, 0.13, 0.3), "zr_sky_zenith": Color(0.06, 0.07, 0.2), "zr_sky_mid": Color(0.13, 0.12, 0.3), "zr_sky_horizon": Color(0.3, 0.22, 0.42)}
 ## Round 7 motion pass: neon sign flicker (CityZoomFlicker; shaders/lib/zr_flicker.gdshaderinc). Street set: `share` of the neon signs flicker; per sign per `slot_s` seconds one event at most: a dip with
 ## probability `p_dip` (to 1 - `depth`, `dip_s` long) or, rarely (`p_dead`), one letter in `dead_frac` drops to 1 - `dead_depth`. The City band uses the slower `zr_flick_city_*` set (no dead letters).
 ## At most one event per slot and the slot is never under 0.5 s: no strobe (photosensitivity). `zr_flick_on` false, or reduce motion with `zr_flick_reduce_off`, or a frozen capture: no flicker at all.

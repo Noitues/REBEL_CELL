@@ -14,6 +14,8 @@ extends RefCounted
 
 ## The four faces of a footprint, as outward unit lot vectors, in tie-break order (N, E, S, W).
 const FACES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+## The back-off step (lots) of the eye along the street (eye_spot).
+const QUARTER_LOT := 0.25
 
 
 ## The street lots of `m` (lot -> true). Plazas are not street: the camera stands on a real road.
@@ -99,35 +101,98 @@ static func building_top(m: CityModel, lot: Vector2i) -> float:
 	return top
 
 
-## The final street camera for `lot`: the street camera (CityZoomRules.street_cam's lens, eye height and look) on the
-## lot's frontage (the face line in front of it, on the real ground), looking across the real street at the face, framed
-## for the real building: the distance makes its height fill `zr_to_fill_h` of the frame (never nearer than
-## `zr_to_d_min_bu`, never farther than the street camera's own distance), the horizon (lens shift) puts its roof
-## `zr_to_top_share` from the frame top (between mid-frame and zr_horizon). The eye stands `zr_eye_bu` over the ground
-## under it or the frontage's ground, the higher (a camera behind a rise would look into the slope). Null when the lot has
-## no street face.
+## The final street camera for `lot`: standing IN the lot's real street, looking down it at the frontage, so the frame is
+## a street (the building, its neighbours' shopfronts along the same frontage, the road, sky up the street), not a lone
+## tower. The street camera's lens (CityZoomRules.street_cam: zr_fov, zr_eye_bu, zr_near) and a level look; the eye stands
+## `zr_to_across_share` of the street's depth out from the face (street_depth), on a street lot up to `zr_to_back_lots`
+## back along the street (eye_spot), and aims at the face line `zr_to_aim_ahead_lots` past the lot, at most
+## `zr_to_yaw_max_deg` off the face's normal. The focus is never nearer than `zr_to_d_min_bu`; the horizon (lens shift)
+## sits at `zr_to_horizon` of the frame. The eye stands `zr_eye_bu` over the ground under it or the frontage's ground, the
+## higher. Null when the lot has no street face.
 static func street_pose_for_lot(cfg: CityConfig, m: CityModel, lot: Vector2i, viewport: Vector2 = Vector2(1920, 1080)) -> CityIsoCamera:
 	var f := frontage(m, lot)
 	if not bool(f["ok"]):
 		return null
 	var front: Vector2 = f["front"]
-	var look: Vector2i = f["look"]
+	var spot := eye_spot(cfg, m, f)
+	var eye_lot: Vector2 = spot["eye"]
+	var aim_lot: Vector2 = spot["aim"]
 	var g_front := m.ground_at(front)
-	var cam := CityZoomRules.street_cam(cfg, CityIsoCamera.lot_to_world(cfg, front, g_front), Vector2(look), viewport)
-	var tan_v := tan(deg_to_rad(cfg.zr_fov * 0.5))
-	var d_street := cam.eye_distance()
-	var rise := maxf(building_top(m, lot) - g_front, cfg.zr_eye_bu)
-	var d := clampf(rise / (maxf(cfg.zr_to_fill_h, 0.05) * 2.0 * tan_v), minf(cfg.zr_to_d_min_bu, d_street), d_street)
-	var fw := cam.forward()
-	var face_w := CityIsoCamera.lot_to_world(cfg, front, g_front)
+	var cam := CityZoomRules.street_cam(cfg, CityIsoCamera.lot_to_world(cfg, front, g_front), Vector2(f["look"]), viewport)
+	var eye := CityIsoCamera.lot_to_world(cfg, eye_lot, maxf(m.ground_at(eye_lot), g_front) + cfg.zr_eye_bu)
+	var aim := CityIsoCamera.lot_to_world(cfg, aim_lot, eye.y)
+	var dl := Vector2(aim.x - eye.x, aim.z - eye.z)
+	cam.yaw_deg = rad_to_deg(atan2(-dl.y, dl.x))
+	cam.pitch_deg = 0.0
+	var d := maxf(dl.length(), cfg.zr_to_d_min_bu)
 	cam.ortho = 2.0 * d * tan(deg_to_rad(cam.fov_deg) * 0.5)
-	var eye := Vector3(face_w.x - fw.x * d, 0.0, face_w.z - fw.z * d)
-	var ge := maxf(m.ground_at(CityIsoCamera.world_to_lot(cfg, eye)), g_front)  # on the street: never under the frontage's ground
-	eye.y = ge + cfg.zr_eye_bu
-	cam.target = eye + fw * d
-	var above := (building_top(m, lot) - eye.y) / d
-	cam.shift_y = clampf(cfg.zr_to_top_share + above / (2.0 * tan_v), 0.5, cfg.zr_horizon) - 0.5
+	cam.target = eye + cam.forward() * d
+	cam.shift_y = cfg.zr_to_horizon - 0.5
 	return cam
+
+
+## The street lots straight out from the face of frontage `f` (CityZoomTo.frontage), counted from the face up to
+## `zr_to_street_max_lots`: the depth of the real street the camera stands in (at least 1: the frontage has a street lot).
+static func street_depth(cfg: CityConfig, m: CityModel, f: Dictionary) -> int:
+	var streets := street_lots(m)
+	var n: Vector2i = f["face"]
+	var sl: Vector2i = f["street_lot"]
+	var k := 1
+	while k < cfg.zr_to_street_max_lots and streets.has(sl + n * k):
+		k += 1
+	return k
+
+
+## Where the final street camera stands and aims (lot points) for frontage `f`: {"eye", "aim", "tangent", "back"}. The eye
+## is `zr_to_across_share` of the street depth out from the face line, `back` lots along the street behind the frontage
+## point (the largest of zr_to_back_lots, then quarter-lot steps down, whose lot is a real street lot and keeps the look
+## within zr_to_yaw_max_deg of the face's normal); the two street directions are tried in order (the face turned
+## clockwise first), the larger back wins, ties the first. The aim is the face line zr_to_aim_ahead_lots ahead.
+static func eye_spot(cfg: CityConfig, m: CityModel, f: Dictionary) -> Dictionary:
+	var streets := street_lots(m)
+	var n := Vector2(f["face"] as Vector2i)
+	var front: Vector2 = f["front"]
+	var across := clampf(float(street_depth(cfg, m, f)) * cfg.zr_to_across_share, 0.5, float(cfg.zr_to_street_max_lots))
+	var ahead := cfg.zr_to_aim_ahead_lots
+	var back_max := clampf(across * tan(deg_to_rad(cfg.zr_to_yaw_max_deg)) - ahead, 0.0, cfg.zr_to_back_lots)
+	var best := {"eye": front + n * across, "aim": front, "tangent": Vector2.ZERO, "back": -1.0}
+	for t: Vector2 in [Vector2(-n.y, n.x), Vector2(n.y, -n.x)]:
+		var back := back_max
+		while back >= 0.0:
+			var p := front + n * across - t * back
+			if streets.has(Vector2i(floori(p.x), floori(p.y))):
+				break
+			back -= QUARTER_LOT
+		if back > float(best["back"]):
+			best = {"eye": front + n * across - t * maxf(back, 0.0), "aim": front + t * ahead, "tangent": t, "back": maxf(back, 0.0)}
+	return best
+
+
+## The street's two walls at the building on `lot` (prism key -> true): every prism standing on the lot row just inside its
+## street face or on the row across the street (street_depth lots out), `zr_to_row_lots` lots either way along it (the
+## building, its neighbours on the frontage, the opposite wall). The street camera's occluder melt keeps them
+## (CityZoomStreet.set_hosts): the camera stands IN that street, so its walls are the frame, not occluders; what stands
+## nearer the lens or behind them still melts. Empty without a street face.
+static func host_keys(cfg: CityConfig, m: CityModel, lot: Vector2i) -> Dictionary:
+	var out := {}
+	var f := frontage(m, lot)
+	if not bool(f["ok"]):
+		return out
+	var n: Vector2i = f["face"]
+	var t := Vector2i(-n.y, n.x)
+	var inner: Vector2i = f["street_lot"] - n
+	var opposite: Vector2i = f["street_lot"] + n * street_depth(cfg, m, f)
+	var row := {}
+	for k in range(-cfg.zr_to_row_lots, cfg.zr_to_row_lots + 1):
+		row[inner + t * k] = true
+		row[opposite + t * k] = true
+	for pr: Dictionary in m.prisms:
+		var c: Rect2i = pr["cell"]
+		for l: Vector2i in row:
+			if c.has_point(l):
+				out[int(pr["key"])] = true
+				break
+	return out
 
 
 ## The street-layer target on the lot's own street (CityZoomTarget.make: no layers, so no staged run, no infill): its
@@ -166,6 +231,19 @@ static func cam_at(cfg: CityConfig, start: CityIsoCamera, fin: CityIsoCamera, w:
 		return c
 	var dw := 1.0 if share >= 1.0 else (k - share) / (1.0 - share)
 	return CityZoomRules.dolly_cam(cfg, mid, fin, dw)
+
+
+## The street detail the zoom has added at focus scale `ppb`: the sum over the frontage dress classes (CityZoomDress /
+## CityStreetPlan: roof signs, blade signs, shopfronts and fascia text, props and lamps, wet road) of their fade
+## (CityZoomPlan.fade_at); 0 below the District band, where CityZoomDress builds nothing.
+static func detail_at(cfg: CityConfig, ppb: float) -> float:
+	if ppb < cfg.zr_band_edges.y or not cfg.zr_store_on:
+		return 0.0
+	var sum := 0.0
+	for f: Vector4 in CityStreetPlan.fades(cfg):
+		if f.y > 0.0:
+			sum += CityZoomPlan.fade_at(f, ppb)
+	return sum
 
 
 ## The zoom band (CityZoomRules.band_of the focus ppb) at `n` evenly spaced steps of the path, start and end included.

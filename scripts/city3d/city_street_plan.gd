@@ -47,6 +47,17 @@ static func fades(cfg: CityConfig) -> PackedVector4Array:
 	f[CityZoomPlan.Cls.PROPS] = Vector4(cfg.zr_band_edges.y, cfg.zr_band_edges.z, 0.0, 0.0)
 	f[CityZoomPlan.Cls.WET] = Vector4(cfg.zr_fade_road.x, cfg.zr_fade_road.y, 0.0, 0.0)
 	f[TEXT_CLS] = Vector4(cfg.zr_fade_store.x * 0.8, cfg.zr_fade_store.y, 0.0, 0.0)
+	# No pop as the zoom crosses into the Near band: CityZoomDress builds nothing below zr_band_edges.y, so no class may
+	# already be (partly) in there; a class that would be whole by then fades in over the Near band instead.
+	var built := cfg.zr_band_edges.y
+	for i in f.size():
+		var v := f[i]
+		if v.y <= 0.0:
+			continue
+		if v.y <= built:
+			v = Vector4(built, cfg.zr_band_edges.z, v.z, v.w)
+		v.x = maxf(v.x, built)
+		f[i] = v
 	return f
 
 

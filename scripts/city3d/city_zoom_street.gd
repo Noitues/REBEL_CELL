@@ -107,6 +107,13 @@ func set_target(t: CityZoomTarget) -> void:
 		_last_key = ""
 
 
+## The buildings the occluder melt never touches (prism key -> true): a host's subject, e.g. the Campaign B street's
+## frontage row (CityZoomTo.host_keys). The classification is redone on the next sync.
+func set_hosts(keys: Dictionary) -> void:
+	_hosts = keys.duplicate()
+	_last_key = ""
+
+
 ## B-103: the staged run when camera `cam` stands on it (the staging active and CityZoomRun.covers its eye and look), else null.
 func run_for(cam: CityIsoCamera) -> CityZoomRun:
 	return CityZoomRun.on_cam(_cfg, run, cam)
@@ -115,7 +122,10 @@ func run_for(cam: CityIsoCamera) -> CityZoomRun:
 ## The staged road for `cam`: the whole run's rows when it stands on the run, else the round-3 per-camera rows (CityZoomStage.for_cam).
 func stage_for(cam: CityIsoCamera) -> Dictionary:
 	var r := run_for(cam)
-	return r.cells if r != null else CityZoomStage.for_cam(_cfg, cam, true)
+	if r != null:
+		return r.cells
+	# a host street with no widened road (the Campaign B street stands in the real street: zr_stage_rows 0 in its light)
+	return CityZoomStage.for_cam(_cfg, cam, true) if int(_lv(&"zr_stage_rows")) > 0 else {}
 
 
 ## The staged road of `view`'s zoom node for `cam` (CityZoomStage.for_cam without a zoom node).
@@ -199,7 +209,7 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		var fl := CityIsoCamera.world_to_lot(_cfg, fr["focus"])
 		fr["focus"].y = m.ground_at(fl)
 		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg)
-		for n: int in CityZoomStage.hidden_prisms(m.prisms, CityZoomStage.for_cam(_cfg, cam, true)):
+		for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam)):
 			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
 	_apply(classes, amt)
