@@ -134,7 +134,20 @@ static func meshes(cfg: CityConfig, dress: Dictionary, terrain: CityA2Terrain) -
 		any = true
 		anyg = true
 		_ribbon(st, cfg, pl, cfg.park_path_half_lots, terrain, 0.06, path_col)
-		_ribbon(sg, cfg, pl, cfg.park_path_half_lots * 0.22, terrain, 0.09, cfg.park_path_glow)
+		_ribbon(sg, cfg, pl, cfg.park_path_half_lots * cfg.park_path_glow_k, terrain, 0.09, cfg.park_path_glow * 1.6)
+		# Lamp points along the path, inside the park only (the rule against lamps is for open areas and highways).
+		var acc := 0.0
+		for k in pl.size() - 1:
+			acc += pl[k].distance_to(pl[k + 1])
+			if acc >= cfg.park_path_lamp_every:
+				acc = 0.0
+				var lp := pl[k]
+				var g := terrain.height_at(lp.x, lp.y)
+				for i in [0, 1, 2, 0, 2, 3]:
+					var q: Array[Vector2] = [lp + Vector2(-0.06, -0.06), lp + Vector2(0.06, -0.06), lp + Vector2(0.06, 0.06), lp + Vector2(-0.06, 0.06)]
+					sg.set_color(cfg.park_lamp_color * 2.0)
+					sg.set_normal(Vector3.UP)
+					sg.add_vertex(CityIsoCamera.lot_to_world(cfg, q[i], g + 0.8))
 	for pd: Dictionary in dress["ponds"]:
 		any = true
 		var c: Vector2 = pd["c"]

@@ -592,17 +592,21 @@ static func avenue_strips(cfg: CityConfig, streets: Array, ground: Callable, cit
 	for st0: Dictionary in streets:
 		by_lot[st0["lot"]] = st0
 	# Round 37 (rule 18): candidate lots per axis line; a straight lot needs buildings on BOTH sides; an intersection lot is kept when its axis neighbours are street lots.
+	var max_tr := 0.001
+	for stm: Dictionary in streets:
+		max_tr = maxf(max_tr, float(stm["traffic"]))
 	var runs := {}  # Vector3i(axis, line, 0) -> Array[int] along coordinates of kept lots
 	for st: Dictionary in streets:
 		var ai: bool = st["along_i"]
 		var aj: bool = st["along_j"]
 		var l: Vector2i = st["lot"]
-		if zone.has(l) or bool(is_river.call(l.x, l.y)) or _open_run(built, by_lot, l):
+		var arterial := float(st["traffic"]) >= cfg.r6_arterial_frac * max_tr
+		if zone.has(l) or bool(is_river.call(l.x, l.y)) or (not arterial and _open_run(built, by_lot, l)):
 			continue
 		var axes: Array[bool] = []
 		if ai != aj:
 			var latv := Vector2i(1, 0) if ai else Vector2i(0, 1)
-			if built.has(l + latv) and built.has(l - latv):
+			if arterial or (built.has(l + latv) and built.has(l - latv)):  # round 42: an arterial runs on without buildings beside it
 				axes.append(ai)
 		else:
 			if by_lot.has(l + Vector2i(0, 1)) and by_lot.has(l - Vector2i(0, 1)):
@@ -759,7 +763,12 @@ static func _built_around(built: Dictionary, l: Vector2i) -> int:
 
 
 ## Placement audit of the avenue strips (rules 18): every strip lot is a street lot outside `zone` and the river, not in an open run, and a straight lot has buildings on both sides; each run of consecutive strip lots on one line starts and ends at an intersection.
-static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dictionary, is_river: Callable, zone: Dictionary) -> Array[String]:
+static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dictionary, is_river: Callable, zone: Dictionary, cfg: CityConfig = null) -> Array[String]:
+	if cfg == null:
+		cfg = load("res://content/config/city_config.tres")
+	var audit_max := 0.001
+	for stm: Dictionary in streets:
+		audit_max = maxf(audit_max, float(stm["traffic"]))
 	var by_lot := {}
 	for st: Dictionary in streets:
 		by_lot[st["lot"]] = st
@@ -779,9 +788,9 @@ static func audit_avenues(quads: Array[Dictionary], streets: Array, built: Dicti
 			bad.append("avenue_strip:highway")
 		elif bool(is_river.call(l.x, l.y)):
 			bad.append("avenue_strip:river")
-		elif _open_run(built, by_lot, l):
+		elif _open_run(built, by_lot, l) and not (float(sv["traffic"]) >= cfg.r6_arterial_frac * audit_max):
 			bad.append("avenue_strip:open_ground")
-		elif straight:
+		elif straight and not (float(sv["traffic"]) >= cfg.r6_arterial_frac * audit_max):
 			var latv := Vector2i(1, 0) if ai else Vector2i(0, 1)
 			if not (built.has(l + latv) and built.has(l - latv)):
 				bad.append("avenue_strip:one_sided")

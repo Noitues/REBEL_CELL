@@ -588,10 +588,10 @@ city_a2_corridor = {
 &"truck": 1
 }
 city_a2_corridor_m = {
-&"highway": 45.0,
+&"highway": 90.0,
 &"ramp": 40.0,
 &"rail": 30.0,
-&"wall": 45.0
+&"wall": 70.0
 }
 city_a2_hygiene_sweeps = 64
 city_a2_connect_reach = 40
@@ -609,6 +609,7 @@ city_a2_core_falloff = Vector3(0.7, 25, 70)
 city_a2_border_mix = 1.0
 city_a2_edge_step = Vector2(0.55, 4)
 city_a2_low_break = 0.015
+city_a2_low_break_corr_k = 3.0
 city_a2_low_k = 0.45
 city_a2_waterfront_lots = 2
 city_a2_waterfront_k = 0.35

@@ -108,6 +108,8 @@ var night_share: float = 1.0
 
 var _seed: int = 0
 var _bu_per_px: float = 0.23
+## Round 41: the guide dots and the far-tier sky cars hide from this many BU per screen pixel up (set by the city view; 0 = never hide).
+var plan_hide_bu_per_px: float = 1000.0
 var _focus: Vector3 = Vector3.ZERO
 var _ambient_scale: float = -1.0
 var _car_mmis: Array[MultiMeshInstance3D] = []
@@ -357,9 +359,12 @@ func _push_clocks(rm: bool, lives: Array[bool]) -> void:
 
 
 func _apply_visibility() -> void:
-	var shown := sky_cars_visible()
+	var shown := sky_cars_visible() and _bu_per_px < plan_hide_bu_per_px  # round 41: the far-tier white sky-car dots are the stray dots at plan zoom
 	for k in _car_mmis.size():
 		_car_mmis[k].visible = shown and k == car_tier
+	# Round 41: the lane guide dots are dropped at plan zoom (they read as stray white dots over the core's west edge).
+	if _guide_mmi != null:
+		_guide_mmi.visible = _bu_per_px < plan_hide_bu_per_px
 
 
 ## Day / night: the layers' own gains, and the host's look through night_share_changed.

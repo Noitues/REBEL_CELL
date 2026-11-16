@@ -59,3 +59,22 @@ func test_view_skip_lists_are_reported_and_do_not_grow() -> void:
 		var base: Dictionary = SKIP_BASELINE[sd]
 		for k: String in base:
 			assert_lte(int(sz[k]), int(base[k]), "seed %d: skip list %s must not grow past its r36 baseline" % [sd, k])
+
+
+## Round 42 (ART CALL 43): no building stands under a highway deck or within 1 BU of its edge with its top above the deck's underside (seeds 1 and 3). The cause was the layout's corridor (45 m) being narrower than the deck's half width (about 64 m): corridors are now 90 m (highway) and 70 m (wall).
+func test_no_tower_pierces_a_highway_deck() -> void:
+	for sd in [1, 3]:
+		var m := CityModel.build(CITY_CONFIG, sd)
+		var plan := CityPlan.for_seed(sd)
+		var off := CityRoadAudit.deck_clearance(CITY_CONFIG, plan, m.prisms, 3.0, 0.0, 1.0)
+		var keys := {}
+		for o in off:
+			keys[o["key"]] = true
+		assert_eq(off.size(), 0, "seed %d: %d samples in %d buildings pierce a deck" % [sd, off.size(), keys.size()])
+	# The audit catches a synthetic tower on a deck.
+	var plan1 := CityPlan.for_seed(1)
+	var ctx := CityA2Features._Ctx.new(CITY_CONFIG, plan1)
+	var r: Dictionary = CityA2Features.highway_roads(ctx)[0]
+	var w := ctx.at((r["pl"] as PackedVector2Array)[3], float(r["lift"]))
+	var tower: Array[Dictionary] = [{"poly": PackedVector2Array([Vector2(w.x - 4, w.z - 4), Vector2(w.x + 4, w.z - 4), Vector2(w.x + 4, w.z + 4), Vector2(w.x - 4, w.z + 4)]), "y0": 0.0, "h": 80.0, "key": 1}]
+	assert_gt(CityRoadAudit.deck_clearance(CITY_CONFIG, plan1, tower).size(), 0, "a tower on the deck is caught")

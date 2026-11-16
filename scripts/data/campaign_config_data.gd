@@ -699,6 +699,8 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_border_mix: float = 1.0
 @export var city_a2_edge_step: Vector2 = Vector2(1.0, 1.0)
 @export var city_a2_low_break: float = 0.0
+## Round 42: the low-break chance is this many times higher within 3 lots of a highway / rail / wall / ramp corridor (1 = no bias).
+@export var city_a2_low_break_corr_k: float = 1.0
 @export var city_a2_low_k: float = 0.45
 ## P1 rules 9-11 (waterfront and river): lots within `city_a2_waterfront_lots` of the sea are a park promenade on the first lot and
 ## low-rise (`city_a2_waterfront_k` x height) beyond; lots within `city_a2_river_reach` of a river are low-rise (`city_a2_river_k`) and

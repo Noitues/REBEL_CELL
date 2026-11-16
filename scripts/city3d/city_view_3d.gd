@@ -1935,7 +1935,76 @@ func _build_park_dress(m: CityModel) -> void:
 	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
 		return
 	var zone: Dictionary = warm_strip_context(m)["zone"]
-	var dress := CityParkDress.plan(cfg, m.city_seed, CityParkKit.parks_in(m.city_seed, cfg.city_rect), zone, CitySolaceParkKit.lot_set(m.city_seed))
+	var park_list := CityParkKit.parks_in(m.city_seed, cfg.city_rect)
+	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, CitySolaceParkKit.lot_set(m.city_seed))
+	if cfg.apron_dress_on:
+		# Round 41: the bare lots of the city rect (the bay apron, plazas, empty slabs) are dressed view-side: quay + tree line + warehouses on the apron, lawn with trees elsewhere.
+		var ctx := warm_strip_context(m)
+		var street_set := {}
+		for st9: Dictionary in m.streets:
+			street_set[st9["lot"]] = true
+		var park_set := {}
+		for pl9 in park_list:
+			park_set[pl9] = true
+		var plan9 := CityPlan.for_seed(m.city_seed)
+		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
+		var tall_built := {}
+		for n10 in m.prisms.size():
+			var pr9: Dictionary = m.prisms[n10]
+			if wall_skip.has(n10) or _in_cleared(pr9["centre"]) or (pocket_lots.has((pr9["cell"] as Rect2i).position) and (pr9["cell"] as Rect2i).size == Vector2i.ONE):
+				continue  # round 42: a building the view does not draw leaves a bare lot
+			if float(pr9["h"]) >= 2.5:
+				var bc9: Rect2i = pr9["cell"]
+				for yy9 in range(bc9.position.y, bc9.end.y):
+					for xx9 in range(bc9.position.x, bc9.end.x):
+						tall_built[Vector2i(xx9, yy9)] = true
+		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
+		var live_streets := {}
+		for sl9: Vector2i in street_set:
+			var nn9 := 0
+			for d9 in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if street_set.has(sl9 + d9):
+					nn9 += 1
+			if nn9 >= 1:
+				live_streets[sl9] = true
+		var bare := CityApronDress.bare_lots(cfg.city_rect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
+		for bl: Vector2i in bare:
+			if (ctx["zone"] as Dictionary).has(bl):
+				CityParkDress.no_tree[bl] = true  # lawn, no trees, under and beside the decks
+		var ap := CityApronDress.plan(cfg, m.city_seed, cfg.city_rect, bare, ctx["zone"])
+		var lots_l: Array[Vector2i] = []
+		lots_l.append_array(ap["lawn_lots"])
+		lots_l.append_array(ap["tree_lots"])
+		if not lots_l.is_empty():
+			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true)
+			if lawn_mesh != null:
+				var lmi := MeshInstance3D.new()
+				lmi.name = "BareDressLawn"
+				lmi.mesh = lawn_mesh
+				lmi.material_override = _ground_mat
+				lmi.layers = 1 << (WORLD_LAYER - 1)
+				lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_to_layer(&"props", lmi)
+				park_dress_nodes.append(lmi)
+		var am := CityApronDress.meshes(cfg, ap, m.terrain)
+		if am["ground"] != null:
+			var ami := MeshInstance3D.new()
+			ami.name = "ApronDress"
+			ami.mesh = am["ground"]
+			ami.material_override = _ground_mat
+			ami.layers = 1 << (WORLD_LAYER - 1)
+			ami.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_to_layer(&"props", ami)
+			park_dress_nodes.append(ami)
+		if am["glow"] != null:
+			var agi := MeshInstance3D.new()
+			agi.name = "ApronDressGlow"
+			agi.mesh = am["glow"]
+			agi.material_override = _lane_mat
+			agi.layers = 1 << (WORLD_LAYER - 1)
+			agi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_to_layer(&"props", agi)
+			park_dress_nodes.append(agi)
 	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
 	if ms["ground"] != null:
 		var mi := MeshInstance3D.new()

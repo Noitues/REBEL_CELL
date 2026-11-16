@@ -535,9 +535,11 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			var lone: Array[int] = []
 			var rad := cfg.city_a2_apron_radius
 			for k in n:
-				if kind[k] != K_GROUND or d_sea[k] > cfg.city_a2_apron_lots:
-					continue
 				var al := Vector2i(R.position.x + k % w, R.position.y + k / w)
+				# Round 41: the edge of the raster counts as the shore too (the bay is the land past it): a lone building within `apron_lots` of the rect edge stays open.
+				var edge_d := mini(mini(al.x - R.position.x, R.end.x - 1 - al.x), mini(al.y - R.position.y, R.end.y - 1 - al.y))
+				if kind[k] != K_GROUND or (d_sea[k] > cfg.city_a2_apron_lots and edge_d > cfg.city_a2_apron_lots):
+					continue
 				if plan.a2_sites.has(al):
 					continue
 				var alone := true
@@ -698,6 +700,8 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 					dp = mini(dp, d_park[kk2])
 					dsea = mini(dsea, d_sea[kk2])
 					driv = mini(driv, d_riv[kk2])
+			# Round 41: the raster's edge is the bay's shore (the land past it is the bay): the outermost lots step down like a waterfront.
+			dsea = mini(dsea, maxi(mini(mini(cell.position.x - R.position.x, R.end.x - cell.end.x), mini(cell.position.y - R.position.y, R.end.y - cell.end.y)), 0) + 1)
 			var es := cfg.city_a2_edge_step
 			var de := maxi(mini(dp, mini(dsea, driv)), 1)
 			hmul = lerpf(es.x, 1.0, clampf(float(de - 1) / maxf(es.y - 1.0, 1.0), 0.0, 1.0))
@@ -708,7 +712,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			if ras.territory(cell.end.x - 1, cell.end.y - 1) == CitySolaceDistrict.TERR:
 				hmul = 1.0  # Solace sits in its lawn: its blocks scale the plain A2 range (city_sol_height_k), not the park step-down
 		cells.append({"cell": cell, "extrusions": _extrusions(ras, cfg, cell, cell_id, hq_centres, px_per_bu, rng, plan.terrain, plan.a2_sites,
-			on_street, near_hq, false, hmul, plan.city_seed & 0xffff)})
+			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell))})
 	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
 		"flagged": flagged, "street_info": street_info, "corridor_kept": kept}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
@@ -907,9 +911,20 @@ static func _height_kind(ras: CityA2Raster, cfg: CampaignConfigData, l: Vector2i
 
 
 ## A building cell's extrusions (lots, height px): one prism, or a base and a setback tower over `city_a2_setback_from`.
+## Round 42 (ART CALL 43): the low-break probability multiplier of `cell`: `city_a2_low_break_corr_k` when a corridor lot (a highway, rail, wall or ramp corridor) lies within 3 lots, else 1.
+static func _corridor_low_k(cfg: CampaignConfigData, corr: Dictionary, cell: Rect2i) -> float:
+	if cfg.city_a2_low_break_corr_k == 1.0 or corr.is_empty():
+		return 1.0
+	for dj in range(-3, 4):
+		for di in range(-3, 4):
+			if corr.has(cell.position + Vector2i(di, dj)):
+				return cfg.city_a2_low_break_corr_k
+	return 1.0
+
+
 static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i, cell_id: StringName, hq_centres: Array[Vector2],
 		px_per_bu: float, rng: RandomNumberGenerator, t: CityA2Terrain = null, sites: Dictionary = {}, on_street: bool = false, near_hq: bool = false, sol: bool = false,
-		hmul: float = 1.0, field_salt: int = 0) -> Array:
+		hmul: float = 1.0, field_salt: int = 0, low_k: float = 1.0) -> Array:
 	var f := cell.end - Vector2i.ONE
 	var terr := ras.territory(f.x, f.y)
 	var hk := _height_kind(ras, cfg, f, terr, cell_id)
@@ -931,12 +946,13 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 		var dc := Vector2(cell.get_center()).distance_to(ras.lot_of(ras.a2.old_city_centre))
 		m = hmul * lerpf(1.0, cf.x, clampf((dc - cf.y) / maxf(cf.z - cf.y, 0.001), 0.0, 1.0))
 		brk = not near_hq and not sites.has(f) and cfg.city_a2_low_break > 0.0 \
-				and CityMeshKit.hash01(SPIKE_SALT + 7, cell.position.x, cell.position.y) < cfg.city_a2_low_break \
+				and CityMeshKit.hash01(SPIKE_SALT + 7, cell.position.x, cell.position.y) < cfg.city_a2_low_break * low_k \
 				and cfg.city_a2_fill_depth > 0.0 and CityA2Corridors.is_dense(ras, f, cfg.city_a2_fill_depth)
 	var h := _curve(u, hr, hp) * m
 	# LOOK L5: a few lots stand out of the roofline (a hash of the lot: no extra draw from the layout stream); none within
 	# `city_a2_spike_hq_clear` lots of an HQ (the NA-11c HQ zone: no spike there, nothing over its cap).
 	var spike := 1.0
+	# (Round 41 limited spikes to the dense zone; round 42 reverted it: the apron tower is a Site and the layout-rules test counts the spikes.)
 	if not near_hq and CityMeshKit.hash01(SPIKE_SALT, cell.position.x, cell.position.y) < cfg.city_a2_height_spike.x:
 		spike = cfg.city_a2_height_spike.y
 	h *= spike
