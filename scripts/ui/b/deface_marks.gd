@@ -1,0 +1,210 @@
+class_name DefaceMarks
+extends RefCounted
+## What the Deface v3 look draws on the Takeover wheel (TAKEOVER_PORT_SPEC 1-4, v3 NOTES), read from the fight
+## state, the session's view API and the END TURN forecast, never computed on its own: the material of each
+## wedge, your status stickers with their pencil values, the forecast marks at rest, the numbered hover steps, the
+## aim (legal loops, the WORM picks in the session's order, the reason a wedge refuses the program) and the win /
+## loss stamp. Pure: the fight view (b_fight_view.gd) only places and draws what these return.
+
+## Wedge materials: your vinyl sticker, corp enamel, corp enamel under its seal lid.
+const WEDGE_OURS := "ours"
+const WEDGE_CORP := "corp"
+const WEDGE_SEALED := "corp_sealed"
+## Sticker ids for the wheel things that are not statuses (virus count, guard, mark, delayed charges).
+const ST_VIRUS := "VIRUS"
+const ST_BLOCK := "BLOCK"
+const ST_MARK := "MARK"
+const ST_BOMB := "BOMB"
+const ST_LOCK := "LOCK"
+## Pencil value modes (DefaceLook.value_mode).
+const MODE_STACKS := "stacks"
+const MODE_TURNS := "turns"
+const MODE_NONE := "none"
+## Pencil inks of a mark (GreasePencilMark.Ink PLAN = yellow, THREAT = red).
+const INK_PLAN := "plan"
+const INK_THREAT := "threat"
+## Forecast mark kinds.
+const MARK_TAKEN := "taken"
+const MARK_LOST := "lost"
+const MARK_HP := "hp"
+## The charge kind of a TIME BOMB (TakeoverOpCharge).
+const CHARGE_BOMB := "bomb"
+
+
+## The material of wedge `owner` / sealed: yours is vinyl, the corp's enamel (its seal is the enamel lid).
+static func wedge_kind(ours: bool, sealed: bool) -> String:
+	if ours:
+		return WEDGE_OURS
+	return WEDGE_SEALED if sealed else WEDGE_CORP
+
+
+## Your stickers on segment `i` in a fixed order (virus, block, mark, charges, then statuses by id): each
+## {id, word, color, value (the pencil text, "" for none)}. Statuses the content does not list (internal counters)
+## draw nothing.
+static func status_stickers(s: TakeoverState, i: int, C: TakeoverContent, look: DefaceLook) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var g: TakeoverSegmentState = s.segs[i]
+	if g.virus > 0:
+		out.append(_sticker(ST_VIRUS, TranslationServer.translate("VIRUS"), "buff", look, value_text(MODE_STACKS, g.virus)))
+	var guard: int = int(s.guard.get(i, 0))
+	if guard > 0:
+		out.append(_sticker(ST_BLOCK, TranslationServer.translate("BLOCK"), "buff", look, value_text(MODE_STACKS, guard)))
+	if s.marks.has(i):
+		out.append(_sticker(ST_MARK, TranslationServer.translate("MARK"), "debuff", look, ""))
+	for ch in s.charges:
+		if int(ch["i"]) != i:
+			continue
+		if String(ch.get("k", "")) == CHARGE_BOMB:
+			out.append(_sticker(ST_BOMB, TranslationServer.translate("TIME BOMB"), "debuff", look,
+				charge_text(int(ch["left"]), -int(ch.get("dmg", 0)))))
+		else:
+			out.append(_sticker(ST_LOCK, TranslationServer.translate("TIME LOCK"), "buff", look,
+				charge_text(int(ch["left"]), int(ch.get("hp", 0)))))
+	var keys: Array = g.st.keys()
+	IdSort.sort_ids(keys)
+	for k in keys:
+		var d: BStatusData = C.statuses.get(String(k), null)
+		if d == null or int(g.st[k]) <= 0:
+			continue
+		out.append(_sticker(String(k), TextDb.t(d, "display_name"), d.side, look,
+			value_text(look.value_mode(String(k), d.duration_rule), int(g.st[k]))))
+	return out
+
+
+## Your runner statuses (the stickers by RAM), by id: {id, word, color, value}.
+static func runner_stickers(s: TakeoverState, C: TakeoverContent, look: DefaceLook) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var keys: Array = s.rs.keys()
+	IdSort.sort_ids(keys)
+	for k in keys:
+		var d: BStatusData = C.statuses.get(String(k), null)
+		var v: Variant = s.rs[k]
+		if d == null or not (v is int) or int(v) <= 0:
+			continue
+		out.append(_sticker(String(k), TextDb.t(d, "display_name"), d.side, look,
+			value_text(look.value_mode(String(k), d.duration_rule), int(v))))
+	return out
+
+
+static func _sticker(id: String, word: String, side: String, look: DefaceLook, value: String) -> Dictionary:
+	return {"id": id, "word": word.to_upper(), "color": look.status_color(id, side), "value": value}
+
+
+## The pencil value of a status: "x2" for stacks, "1 turn" / "3 turns", "" for none.
+static func value_text(mode: String, v: int) -> String:
+	match mode:
+		MODE_NONE:
+			return ""
+		MODE_TURNS:
+			return TranslationServer.translate("1 turn") if v == 1 else TranslationServer.translate("%d turns") % v
+	return "x%d" % v
+
+
+## The pencil of a delayed charge: "2 turns, then -6" (the countdown is forecast).
+static func charge_text(left: int, amount: int) -> String:
+	return TranslationServer.translate("%s, then %s") % [value_text(MODE_TURNS, left), TextDb.signed(amount)]
+
+
+## The pencil "1 turn" by your walls (a player wall lasts the turn: the resolver clears them at its end).
+static func wall_text() -> String:
+	return value_text(MODE_TURNS, 1)
+
+
+## The forecast at rest (B-088): each wedge COMMIT changes carries one mark, in segment order: {seg, kind, text,
+## ink, arrow (drawn as a pencil arrow before the number: the font has no arrow glyph)}. Unchanged wedges carry
+## nothing. `s` is the fight now, `t` the forecast's state after COMMIT.
+static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in s.segs.size():
+		var a: TakeoverSegmentState = s.segs[i]
+		var b: TakeoverSegmentState = t.segs[i]
+		if a.is_ours() and not b.is_ours():
+			out.append({"seg": i, "kind": MARK_LOST, "ink": INK_THREAT, "arrow": false,
+				"text": TranslationServer.translate("LOST %d HP") % -s.cfg.hp_per_loss if s.cfg.hp_per_loss > 0
+					else TranslationServer.translate("LOST")})
+		elif not a.is_ours() and b.is_ours():
+			out.append({"seg": i, "kind": MARK_TAKEN, "ink": INK_PLAN, "arrow": false, "text": TranslationServer.translate("TAKEN")})
+		elif a.hp != b.hp:
+			var good: bool = (b.hp < a.hp) != a.is_ours()
+			out.append({"seg": i, "kind": MARK_HP, "ink": INK_PLAN if good else INK_THREAT, "arrow": true, "text": str(b.hp)})
+	return out
+
+
+## True when trace entry `e` is bad for you (red pencil): a health loss, a flip to the corp, damage to your wedge
+## or repair of the corp's.
+static func step_bad(e: Dictionary, target_ours: bool) -> bool:
+	var kd: String = String(e["kind"])
+	if kd == TakeoverForecast.KIND_HEALTH:
+		return int(e["amount"]) < 0
+	if kd == TakeoverForecast.KIND_FLIP:
+		return int(e["amount"]) != 1
+	if kd == TakeoverForecast.KIND_VIRUS:
+		return false
+	return (kd == TakeoverForecast.KIND_DAMAGE) == target_ours
+
+
+## The pencil effect word of a trace entry: "-3", "+2", "+1V", TAKEN / RETAKEN, "-1 HP".
+static func step_word(e: Dictionary) -> String:
+	var a: int = int(e["amount"])
+	match String(e["kind"]):
+		TakeoverForecast.KIND_DAMAGE:
+			return TextDb.signed(-a)
+		TakeoverForecast.KIND_HEAL:
+			return TextDb.signed(a)
+		TakeoverForecast.KIND_VIRUS:
+			return TextDb.signed(a) + "V"
+		TakeoverForecast.KIND_FLIP:
+			return TranslationServer.translate("TAKEN") if a == 1 else TranslationServer.translate("RETAKEN")
+		TakeoverForecast.KIND_HEALTH:
+			return TranslationServer.translate("%s HP") % TextDb.signed(a)
+	return str(a)
+
+
+## The numbered steps feeding wedge `hover` (forecast on hover), in the trace's resolution order: each {n (the A3
+## step.order), src_seg, target, word, ink}. `s` is the fight now (who owns the wedge).
+static func hover_steps(trace: Array, s: TakeoverState, hover: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if hover < 0:
+		return out
+	for e in trace:
+		if int(e["target"]) != hover:
+			continue
+		out.append({"n": String(e["n"]), "src_seg": int(e["src_seg"]), "target": hover, "word": step_word(e),
+			"ink": INK_THREAT if step_bad(e, s.segs[hover].is_ours()) else INK_PLAN})
+	return out
+
+
+## The aim while program `c` is held and wedge `hover` is under the mouse (-1 = none): {legal: the wedges it can
+## stick to (index order: the loops), picks: [{seg, n}] in the session's preview order (n = 1 for the picked
+## target; WORM's selector adds the rest), why: the session's refusal for `hover` ({} when legal), reason: its
+## words (red pencil at the wedge)}.
+static func aim(fs: TakeoverSession, c: TakeoverCardState, hover: int) -> Dictionary:
+	var legal: Array[int] = []
+	for i in fs.s.segs.size():
+		if fs.can_target(c, i):
+			legal.append(i)
+	var picks: Array[Dictionary] = []
+	var why: Dictionary = {}
+	if hover >= 0:
+		why = fs.target_why(c, hover)
+		if why.is_empty():
+			var n: int = 0
+			for j in fs.preview_targets(c, hover):
+				n += 1
+				picks.append({"seg": int(j), "n": n})
+	return {"legal": legal, "picks": picks, "why": why, "reason": reason(why)}
+
+
+## The words of a target refusal (the session's target_why; "" when it is legal): the rule's words, per code.
+static func reason(why: Dictionary) -> String:
+	return "" if why.is_empty() else BWords.why(why)
+
+
+## The result stamp of a finished fight: {stamp (the sticker on the hub), pencil (the yellow / red pencil word),
+## won}; {} while it runs.
+static func outcome_stamp(s: TakeoverState) -> Dictionary:
+	if s.outcome == "":
+		return {}
+	var won: bool = s.outcome == "won"
+	return {"won": won, "stamp": TranslationServer.translate("WHEEL TAKEN") if won else TranslationServer.translate("FIGHT LOST"),
+		"pencil": TranslationServer.translate("OURS NOW") if won else ""}
