@@ -34,6 +34,8 @@ var rect: Rect2i = Rect2i()
 ## 1 = a street lot on the main network (the largest connected street network; the rest is not walkable).
 var street: PackedByteArray = PackedByteArray()
 var cells: Array[Rect2i] = []
+## Each cell's roof height in BU as the 3D city draws it (BCitySource "tops"; empty = not known: every cell counts as drawn).
+var tops: PackedFloat32Array = PackedFloat32Array()
 var home_rect: Rect2i = Rect2i()
 var corp_rect: Rect2i = Rect2i()
 var n_ch: int = 0
@@ -67,6 +69,7 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 	m.city_seed = int(city.get("seed", 0))
 	m.rect = city["rect"]
 	m.cells.assign(city.get("cells", []))
+	m.tops = city.get("tops", PackedFloat32Array())
 	var hqs: Dictionary = city.get("hqs", {})
 	m.home_rect = hqs.get(String(p_cfg.home_territory), Rect2i())
 	m.corp_rect = hqs.get(String(p_cfg.corp_territory), Rect2i())
@@ -81,6 +84,22 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 				m._cell_at[Vector2i(i, j)] = k
 	m._lay_stations(graph.get("sites", []))
 	return m
+
+
+## The drawn-building predicate (RC1b, art A-142; the one place it lives): true when the city view draws building cell
+## `k` as a building a room can stand in: a footprint of at least `room_min_lots` lots and a roof at least `room_min_bu`
+## BU high (lower or smaller cells draw as garden pods, lawn or nothing). Every cell passes when the heights are not known.
+func drawn_building(k: int) -> bool:
+	if k < 0 or k >= cells.size():
+		return false
+	if tops.size() != cells.size():
+		return true
+	return cells[k].get_area() >= cfg.room_min_lots and tops[k] >= cfg.room_min_bu
+
+
+## The building cell index holding lot `lot` (-1 = none).
+func cell_index_at(lot: Vector2i) -> int:
+	return int(_cell_at.get(lot, -1))
 
 
 # ---------------------------------------------------------------- stations
@@ -560,7 +579,7 @@ func _room_building(aim: Vector2, at: Vector2, side_dir: Vector2, used: Dictiona
 	for j in range(a.y - reach, a.y + reach + 1):
 		for i in range(a.x - reach, a.x + reach + 1):
 			var k: int = int(_cell_at.get(Vector2i(i, j), -1))
-			if k < 0 or seen.has(k) or used.has(k) or _taken.has(k):
+			if k < 0 or seen.has(k) or used.has(k) or _taken.has(k) or not drawn_building(k):
 				continue
 			seen[k] = true
 			var r: Rect2i = cells[k]

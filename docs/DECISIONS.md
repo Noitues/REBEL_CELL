@@ -59,6 +59,29 @@ The designer, on art-pass's transitions v4 storyboard (`docs/concepts/transition
    yet" (RC1 hand-back open point 1); (b) raid cell
    size B: 2-lot cells over the last stretch (the `road_cut` default).
 
+### 2026-11-16 — Campaign B port: the views on the real city, "pinned" (slice RC1b)
+Ruling "No staged streets ... we zoom to those exact building. Nothing faked." carried into the views. Build's defaults:
+- **Street view.** The staged run is gone from the game (`BStreetStage.picked_target`, `anchor_lot`, `target_for`,
+  `camera`, `room_rect` removed; no `CityZoomStreet.set_target` from the view). The camera is the city's iso pitch turned
+  so the window's stretch of the real netrun street runs left to right, fitted (`BStreetStage.city_camera`) to the
+  window's rooms (3.5 layers, A-127) inside the view's safe rect, the width clamped to the config's close / netrun views.
+  Each room's marker stands on its real building (`gs.room_lot(node)`), the footprint outlined for the current room and
+  its options. Art's dress (zoom rules, motion, night look, grade, finish) stays. Golden mode draws a flat diagram.
+- **Drawn-building predicate** (art A-142): `BCityMap.drawn_building(k)`: a room stands only in a cell of at least
+  `room_min_lots` (1) lots whose roof the 3D city draws at least `room_min_bu` (6 BU) high (`BCitySource` hands the
+  heights as `tops`). Art's picker said "2+ lots"; with 2 most streets found no building in reach (most cells are one
+  lot), so 1. To keep every room on a building, `room_search_steps` 3 -> 5 (rooms on a sparse street look up to 30 lots
+  out). Schema: `BCityConfigData.room_min_lots`, `room_min_bu` (smoke check `_rc1_city_config`). Station siting is
+  unchanged (a site's own building may still be low; it is the last room by rule).
+- **Map view.** The NeonCity backdrop is replaced in city mode by the campaign's own CityView3D under an iso camera
+  fitted to every station; sites sit on their real buildings, links are the real street walks, our HQ on its rect.
+  The briefing (raid view, BRIEF step) frames the board plus the road raid's whole route (`g.city.route_polyline`) and
+  draws it as a line; the map draws the same line whenever a raid context is open.
+- **City seed hand-off.** The street and map views make their CityView3D on `gs.c.city_seed` (remade when the campaign
+  changes cities), not on the process default.
+- **"pinned".** Player text "ON POST" -> "PINNED", "the operative's post" -> "where the operative is pinned", "post them
+  elsewhere" -> "pin them elsewhere" (NAME_MAP).
+
 ### 2026-11-16 — Campaign B port: the real city, golden mode and city mode (slice RC1)
 Implements the morning rulings 2-5 below (design note `docs/design/campaign_b/REAL_CITY.md`). Build's defaults:
 - **Two modes.** Golden mode (every parity test, golden, fixture, page bot) keeps the prototype's corp pick and

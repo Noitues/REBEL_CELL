@@ -7,7 +7,9 @@ extends RefCounted
 static var _cache: Dictionary = {}
 
 
-## {"seed", "rect", "street" (1 = street lot), "cells" (building cells, Rect2i), "hqs" (territory id -> Rect2i)}.
+## {"seed", "rect", "street" (1 = street lot), "cells" (building cells, Rect2i, by row then column), "tops"
+## (PackedFloat32Array, each cell's roof height in BU: the highest extrusion top the 3D city draws, 0 = nothing drawn),
+## "hqs" (territory id -> Rect2i)}. `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
 static func city(city_seed: int) -> Dictionary:
 	if _cache.has(city_seed):
 		return _cache[city_seed]
@@ -18,17 +20,34 @@ static func city(city_seed: int) -> Dictionary:
 	street.resize(kind.size())
 	for k in kind.size():
 		street[k] = 1 if kind[k] == CityA2Builder.K_STREET else 0
-	var cells: Array[Rect2i] = []
+	var recs: Array = []
 	for c in lots["cells"]:
-		cells.append((c as Dictionary)["cell"])
-	cells.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position.y < b.position.y or (a.position.y == b.position.y and a.position.x < b.position.x))
+		recs.append([(c as Dictionary)["cell"], top_bu(c as Dictionary)])
+	recs.sort_custom(func(ra: Array, rb: Array) -> bool:
+		var a: Rect2i = ra[0]
+		var b: Rect2i = rb[0]
+		return a.position.y < b.position.y or (a.position.y == b.position.y and a.position.x < b.position.x))
+	var cells: Array[Rect2i] = []
+	var tops := PackedFloat32Array()
+	for r in recs:
+		cells.append(r[0])
+		tops.append(r[1])
 	var hqs: Dictionary = {}
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
-	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "hqs": hqs}
+	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs}
 	_cache[city_seed] = out
 	return out
+
+
+## The roof height (BU) the 3D city draws for lots_for cell record `rec`: its highest extrusion top (z0 + h, in the
+## builder's height px, scaled as CityModel.prism_of scales them); 0 when it has none.
+static func top_bu(rec: Dictionary) -> float:
+	var top: float = 0.0
+	for e in rec.get("extrusions", []):
+		top = maxf(top, (float((e as Dictionary).get("z0", 0.0)) + float((e as Dictionary).get("h", 0.0))) * CityView3D.CONFIG.height_px_bu)
+	return top
 
 
 ## The city maker the game hands BCampaignSession.new_campaign / BCampaignSave.load_save (city mode): the map of a campaign

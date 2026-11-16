@@ -104,12 +104,15 @@ static func cell_lots(cfg: CityConfig, g: RaidGrid) -> float:
 
 ## The camera that frames grid `g` laid round `origin` (lots) in a view of `size` px (raid zoom, clamped to the
 ## config's raid range).
-static func camera(cfg: CityConfig, g: RaidGrid, size: Vector2, origin: Vector2) -> CityIsoCamera:
+## RC1b: `extra` (lots) are framed too (the briefing's whole raid route on the city).
+static func camera(cfg: CityConfig, g: RaidGrid, size: Vector2, origin: Vector2, extra: PackedVector2Array = PackedVector2Array()) -> CityIsoCamera:
 	var cam := CityIsoCamera.for_view(cfg, VIEW, size)
 	var pts: Array[Vector3] = []
 	for c in [Vector2(-0.5, -0.5), Vector2(g.w - 0.5, -0.5), Vector2(-0.5, g.h - 0.5), Vector2(g.w - 0.5, g.h - 0.5)]:
 		pts.append(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, c.x, c.y, origin)))
 	cam.target = (pts[0] + pts[3]) * 0.5
+	for lp in extra:
+		pts.append(CityIsoCamera.lot_to_world(cfg, lp))
 	cam.fit(pts, cfg.raid_fit_margin, cfg.raid_fit_min, cfg.raid_fit_max)
 	return cam
 

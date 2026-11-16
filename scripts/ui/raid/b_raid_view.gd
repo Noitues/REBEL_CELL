@@ -51,6 +51,9 @@ var _play_t: float = 0.0
 var _grounded: bool = false
 ## The raided place (lots), cached per raid (the land search runs once).
 var _lot := Vector2.ZERO
+## RC1b: the briefing's route line (board-local px) and its layer.
+var route_px: PackedVector2Array = PackedVector2Array()
+var _route_line: Control = null
 var _lot_key: String = ""
 ## Raid op id -> crew id (crew_ids), cached per shown state and round.
 var _crew_ids: Dictionary = {}
@@ -237,6 +240,12 @@ func _rebuild() -> void:
 	board.dim = sp == STEP_AFTER
 	board.cell_pressed.connect(click_cell)
 	add_child(board)
+	# RC1b: the briefing shows the raid's whole route on the real city (art seam `RaidRouteLine`).
+	_route_line = Control.new()
+	_route_line.name = "RaidRouteLine"
+	_route_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_route_line.draw.connect(_draw_route)
+	add_child(_route_line)
 	if sp == STEP_PLAYBACK:
 		tick = clampi(tick, 0, _frames().size() - 1)
 		board.ev = gs.c.rev
@@ -280,6 +289,27 @@ func target_lot() -> Vector2:
 	return _lot
 
 
+## RC1b: the briefing's whole raid route on the campaign's real city (lot centers, source first; `g.city.route_polyline`),
+## empty outside the briefing, for a site raid or in golden mode.
+func route_lots() -> PackedVector2Array:
+	var rt: Variant = gs.c.rctx.get("route")
+	if step() != STEP_BRIEF or gs.city == null or not (rt is Dictionary) or not (rt as Dictionary).has("path") or gs.c.rctx.get("sr") != null:
+		return PackedVector2Array()
+	return gs.city.route_polyline((rt as Dictionary)["path"])
+
+
+func _draw_route() -> void:
+	if route_px.size() < 2:
+		return
+	_route_line.draw_polyline(route_px, Color(PENCIL_RED, 0.35), 9.0)
+	_route_line.draw_polyline(route_px, PENCIL_RED, 4.0)
+	_route_line.draw_circle(route_px[0], 7.0, PENCIL_RED)
+	var a: Vector2 = route_px[route_px.size() - 2]
+	var b: Vector2 = route_px[route_px.size() - 1]
+	var d: Vector2 = (b - a).normalized() if a != b else Vector2.RIGHT
+	_route_line.draw_colored_polygon(PackedVector2Array([b + d * 12.0, b - d * 6.0 + d.orthogonal() * 9.0, b - d * 6.0 - d.orthogonal() * 9.0]), PENCIL_RED)
+
+
 ## Seats the camera on the raid grid and lays the board under it (Call Down from refresh / resize).
 func _place() -> void:
 	if gs == null or board == null or not is_instance_valid(board):
@@ -290,7 +320,15 @@ func _place() -> void:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
 	var at: Vector2 = target_lot()
-	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at)
+	var route: PackedVector2Array = route_lots()
+	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at, route)
+	route_px = PackedVector2Array()
+	for lp in route:
+		route_px.append(cam.project(CityIsoCamera.lot_to_world(cfg, lp)))
+	if _route_line != null and is_instance_valid(_route_line):
+		_route_line.position = r.position
+		_route_line.size = r.size
+		_route_line.queue_redraw()
 	board.centers = BRaidStage.centers(cfg, g, cam, at)
 	board.polys = BRaidStage.polys(cfg, g, cam, at)
 	if _city != null:

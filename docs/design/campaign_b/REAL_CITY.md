@@ -60,7 +60,8 @@ A site's netrun street is the real street walk into its building from the statio
 further back along the avenue (to the junction and our HQ) while it is shorter than `layers` x `room_pitch_lots` (2) + 1
 lots, then cut to that length. The Solace HQ's street comes from the middle tier-3 station. Layer l of D stands at
 (l - 0.5) / D along it; rows 0-1 on its left, 2-3 on its right, odd rows a lot further on; each room takes the nearest
-free building on its side within `room_search_lots`. The last layer's first room is the site's own building. The web
+free building on its side within `room_search_lots` that the 3D city draws as a building (RC1b, A-142:
+`BCityMap.drawn_building`, a roof at least `room_min_bu` high on at least `room_min_lots` lots). The last layer's first room is the site's own building. The web
 (layers, forks, kinds) is the prototype's (`StreetGenerator`), untouched.
 
 View API (`BCityMap`): `room_lot(site, street, node) -> {lot, cell, pos, street, along, bid, building}`,

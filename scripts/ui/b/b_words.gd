@@ -87,12 +87,12 @@ static func why(r: Dictionary) -> String:
 	return code_word(code)
 
 
-## The view sentence of a docking refusal (v42 slots: street cells within reach of the operative's post); the rules'
+## The view sentence of a docking refusal (v42 slots: street cells within reach of where the operative is pinned); the rules'
 ## own text names the v40 sockets and a lever, so the player never reads it. "" for any other code.
 static func dock_word(code: String) -> String:
 	match code:
 		"not_a_socket", "too_far":
-			return _t(TranslationServer.translate("Not a slot: slots are the street cells within reach of the operative's post (lit on the map)."))
+			return _t(TranslationServer.translate("Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map)."))
 		"not_a_street":
 			return _t(TranslationServer.translate("Not a slot: only street cells take a piece here."))
 		"safehouse":

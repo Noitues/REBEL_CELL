@@ -2910,7 +2910,7 @@ Node upgrade level %d.,Node upgrade level %d.
 Nodes,Nodes
 Nodes of your network the raid brings DOWN (offline until repaired) or TAKES (lost to the corporation).,Nodes of your network the raid brings DOWN (offline until repaired) or TAKES (lost to the corporation).
 Not a slot: only street cells take a piece here.,Not a slot: only street cells take a piece here.
-Not a slot: slots are the street cells within reach of the operative's post (lit on the map).,Not a slot: slots are the street cells within reach of the operative's post (lit on the map).
+Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map).,Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map).
 Not a slot: the corp's entry takes no piece.,Not a slot: the corp's entry takes no piece.
 Not a slot: the safehouse takes no piece.,Not a slot: the safehouse takes no piece.
 Not an armory item.,Not an armory item.
@@ -2948,7 +2948,6 @@ ON,ON
 ON %s,ON %s
 ON // slip + split,ON // slip + split
 ON AIR,ON AIR
-ON POST,ON POST
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
 OPENS %d SITE,OPENS %d SITE
@@ -3043,6 +3042,7 @@ PICK,PICK
 "PICK A ROOM: click a numbered room or press its number, then confirm. Z flips OVERVIEW.","PICK A ROOM: click a numbered room or press its number, then confirm. Z flips OVERVIEW."
 PICK THE NODE TO BUILD,PICK THE NODE TO BUILD
 PICK TWO OPERATIVES  (%d / %d),PICK TWO OPERATIVES  (%d / %d)
+PINNED,PINNED
 PIRATE RADIO 88.1,PIRATE RADIO 88.1
 PLAN,PLAN
 PLAY,PLAY
@@ -3763,7 +3763,7 @@ Start from code,Start from code
 Start the defense: the raid plays out on the map; the result matches the forecast.,Start the defense: the raid plays out on the map; the result matches the forecast.
 Starting Bug Card,Starting Bug Card
 Station %s,Station %s
-Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to post them elsewhere.,Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to post them elsewhere.
+Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.,Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.
 Station: %s,Station: %s
 Stationed on %s.,Stationed on %s.
 Stationing %s on %s would change: %s.,Stationing %s on %s would change: %s.

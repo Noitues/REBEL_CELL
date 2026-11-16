@@ -267,16 +267,39 @@ func test_end_screen_is_mounted() -> void:
 	assert_true(game.mounts.has(BCampaignState.SCREEN_END), "the end screen is S8b's")
 
 
-func test_street_rooms_sit_on_the_staged_street() -> void:
+## RC1b: the map draws each site on its real building (site_place), our HQ on its HQ rect, on the campaign's own city.
+func test_map_sites_sit_on_real_lots() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_MAP)
+	var v: Control = game.view
+	assert_not_null(v.get("cam"), "city mode: the map camera is on the real city")
+	assert_eq(int(v.call("city_seed")), game.gs.c.city_seed)
+	for s in game.gs.c.sites:
+		var id: String = String(s["id"])
+		assert_eq((v.call("site_footprint", id) as PackedVector2Array).size(), 4, "%s is outlined on its building" % id)
+		assert_eq(v.call("site_at", (v.get("_rects")[id] as Rect2).get_center()), id, "%s's box picks it" % id)
+	assert_eq((v.call("site_footprint", "_home") as PackedVector2Array).size(), 4, "our HQ is outlined on its rect")
+	assert_true((v.call("route_lots") as PackedVector2Array).is_empty(), "no raid called: no route line")
+
+
+## RC1b: the street view draws the campaign's own city (the seed the rules built the rooms on), frames the real netrun
+## street and puts each option on its real building (marker in the safe rect, footprint outlined).
+func test_street_rooms_sit_on_real_buildings() -> void:
 	_new()
 	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_NETRUN)
 	var v: Control = game.view
 	var s: StreetState = game.gs.c.street
+	assert_true(game.gs.c.city_mode, "the game runs in city mode")
+	assert_eq(int(v.call("city_seed")), game.gs.c.city_seed, "the street view draws the campaign's own city")
+	assert_gt(game.gs.street_polyline().size(), 1, "a real netrun street")
+	var safe: Rect2 = v.call("safe_rect")
 	var nx: Array = v.call("next_ids")
 	assert_false(nx.is_empty())
 	for id in nx:
 		var r: Rect2 = v.call("room_rect", id)
-		assert_true(r.has_area(), "option %d has a room on screen" % id)
+		assert_true(r.has_area() and safe.grow(2.0).encloses(r), "option %d has a room on screen: %s" % [id, r])
+		assert_eq((v.call("room_footprint", id) as PackedVector2Array).size(), 4, "option %d's building is outlined" % id)
+		assert_false(game.gs.room_lot(id).is_empty(), "option %d stands on a real lot" % id)
 	assert_true(BStreetStage.counted(s).size() <= BStreetStage.MAX_FULL_ROOMS)
 	v.call("set_hover", nx[0])
 	assert_eq(int(v.get("hover_room")), int(nx[0]), "a next room lights on hover")
