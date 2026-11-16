@@ -34,6 +34,16 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: designer follow-ups (source of truth, merges anywhere, balance owner)
+1. PORT_SPEC 10 items (retake bite, economy check, source-of-truth switch): "Your call". Build's call: the prototype stays
+   the rules source until G3 is played; the switch to the port is proposed at G3 triage. Retake bite and the economy
+   check keep the prototype's values (balance is the vertical slice session's).
+2. Transitions v4 questions: "Yes bring them here and I can make a call": build asks them one at a time with the sheet.
+3. Weapon merges: "I dont see why not. Allow weapon merges whenever." Manual weapon merges are allowed at any time (not
+   only in raid planning): the prototype adds the rule (vertical slice session), the port follows with its export.
+4. Provisional balance values (dockSupPct, dockHit, purgePct): "With vertical slice session".
+5. Card art and the narrative design doc's open items: wait for the vertical slice session.
+
 ### 2026-11-16 — Campaign B port: designer morning rulings (real city, Solace only, integration)
 The designer to the port session, answering the overnight report:
 1. **Integration:** "Yes integrate to campaign b": the coordinator integrates in the `port-campaign-b` worktree again
