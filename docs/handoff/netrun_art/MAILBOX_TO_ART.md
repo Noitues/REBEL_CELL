@@ -820,3 +820,20 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
   The old game-v2 street route view's stickers no longer take a click under the chain's city. S8a replaces that street
   view, but please fix or explain it on the chain (a READY fix branch), so the suite is green again.
 - Known, not yours: `test_no_bare_id_sort` over game-v2's `tools/proto_*`.
+
+### B-100 · 2026-11-15 · ART_CANDIDATES 3.8 · TRANSITIONS: Campaign B list (DRAFT, designer review in the morning) · ASK
+The designer asked build to re-issue his ART CALL 49 list for Campaign B ("Yes please reissue"); build drafted it from
+the original 12 and he did not object. Redo the storyboard from it, marked DRAFT:
+1. City map to netrun: pick a station / site, jack in, zoom down to the netrun street (no wheel-circle zoom).
+2. Street to room: select a node room, zoom into it (fight, event, shop or another site).
+3. Room to fight: the Deface v3 board assembles from the room (replaces the old wheel fly-in).
+4. Fight ends: the board dissolves back to the street; or the runner falls: the netrun-failure screen (operative lost).
+5. Street end back up to the city map: the claimed site changes on the map, then the advance choice.
+6. Heat threshold crossed: raid alert, the intercepted work order (INCOMING), the city zooms to raid zoom with the faint
+   cell grid.
+7. Raid planning (slots, evacuate, dock / deploy, shop) and back.
+8. Raid plays on the city, then the result facts, back to the map (site held or lost, HQ damage).
+9. City map to the HQ workshop (recruit, weapons, talents) and back.
+10. PURGE recall at Heat 100: operatives pulled back to HQ.
+11. HQ integrity 0: the dossier folder, campaign lost.
+12. Tier 3 sites taken: the special fly-in to the custom HQ netrun, then the win and the dossier folder.
