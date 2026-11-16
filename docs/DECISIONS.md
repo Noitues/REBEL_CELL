@@ -132,6 +132,16 @@ The designer, on the RC1b views (map, route line, street rooms on real buildings
    Frame rule: over the cap, the frame's tallest room moves to a lower building in reach, else its underground rooms
    are clamped (never under 3.6 BU). Span table and limits: `docs/design/campaign_b/REAL_CITY.md`. Open question for the
    designer / art: the cap (40 acts once on seeds 1-8, 30 a few times; 40 % of rooms go underground at the RC1b reach).
+   **RC2b (port-b/rc2b; "nothing faked", art A-145):** (1) the drawn-building predicate, `tops` and the frame rule read the
+   heights the city DRAWS: `BCitySource.ruled_tops` = the prisms of `CityModel.shared` after `CityLayoutRuler` (the same
+   model the view reads), no longer the raw `lots_for` records (lot -47,-26: raw 11.13 BU, drawn 40). (2) A node and all
+   its options (a step; the first layer is the first step) must fit a step span measured ALONG the netrun street between
+   their rooms' street anchors (the street lot nearest the room's center; an underground room by its cell): schema (rule 8)
+   `BCityConfigData.step_span_max_bu` (40, horizontal; not `frame_span_max_bu`, which bounds height; 0 = off), lots =
+   floor(step_span_max_bu / lot_bu), `BCitySource.city` gains `lot_bu`. A step over it moves its room farthest from the
+   step's median anchor (never the site's own building; ties: lower node id) to the nearest free drawn building, else
+   underground room, whose anchor fits every step holding it; the frame rule's re-pick obeys the same bound. Numbers:
+   `docs/design/campaign_b/REAL_CITY.md`.
 3. **Beauty details while zooming:** "take a look at the golden plates for it, and let's make sure we start to introduce
    those beauty details as we zoom in and when at the netrun view. We should ensure that same paradigm continues as we
    zoom further into the room cutaways during a netrun." Art: the netrun street's golden plates are the target; detail is

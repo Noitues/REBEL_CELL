@@ -28,9 +28,11 @@ static func city(city_seed: int) -> Dictionary:
 	for k in kind.size():
 		street[k] = 1 if kind[k] == CityA2Builder.K_STREET else 0
 		open[k] = 1 if OPEN_KINDS.has(int(kind[k])) else 0
+	var ruled: Dictionary = ruled_tops(city_seed)
 	var recs: Array = []
 	for c in lots["cells"]:
-		recs.append([(c as Dictionary)["cell"], top_bu(c as Dictionary)])
+		var cell: Rect2i = (c as Dictionary)["cell"]
+		recs.append([cell, float(ruled[cell]) if ruled.has(cell) else top_bu(c as Dictionary)])
 	recs.sort_custom(func(ra: Array, rb: Array) -> bool:
 		var a: Rect2i = ra[0]
 		var b: Rect2i = rb[0]
@@ -44,13 +46,32 @@ static func city(city_seed: int) -> Dictionary:
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
-	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open}
+	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
+		"lot_bu": CityView3D.CONFIG.lot_bu}
 	_cache[city_seed] = out
 	return out
 
 
-## The roof height (BU) the 3D city draws for lots_for cell record `rec`: its highest extrusion top (z0 + h, in the
-## builder's height px, scaled as CityModel.prism_of scales them); 0 when it has none.
+## RC2b (DECISIONS 2026-11-16 "nothing faked"): each building cell's roof height (BU, above its own ground) as the city
+## draws it: the prisms of the shared CityModel of this seed AFTER CityLayoutRuler (the frontage, border-street and
+## street height rules raise or lower buildings the lots_for records know nothing of). cell -> top. The same model the
+## view reads (CityModel.shared), so the predicate and the prisms never differ; with no content registry the rules do not
+## run and the unruled build is what the view draws too.
+static func ruled_tops(city_seed: int) -> Dictionary:
+	var m: CityModel = CityModel.shared(CityView3D.CONFIG, city_seed)
+	var out: Dictionary = {}
+	for pr in m.prisms:
+		if bool(pr.get("hq", false)):
+			continue
+		var cell: Rect2i = pr["cell"]
+		var top: float = float(pr["y0"]) - float(pr.get("ground", 0.0)) + float(pr["h"])
+		out[cell] = maxf(float(out.get(cell, 0.0)), top)
+	return out
+
+
+## The roof height (BU) the 3D city draws for lots_for cell record `rec` BEFORE the layout rules (RC2b: `ruled_tops` is
+## what the city draws; this is the fallback for a cell the model has no prism for): its highest extrusion top (z0 + h,
+## in the builder's height px, scaled as CityModel.prism_of scales them); 0 when it has none.
 static func top_bu(rec: Dictionary) -> float:
 	var top: float = 0.0
 	for e in rec.get("extrusions", []):
