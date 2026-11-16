@@ -18,6 +18,30 @@ var traits: PackedStringArray = PackedStringArray()
 var tal: PackedStringArray = PackedStringArray()
 var deck: Array[TakeoverCardState] = []
 var use: Dictionary = {}
+# ---- slice S7: the raid side of an operative (page rollOp / rollSet / addOp)
+## Talent offers waiting (page `o.offers`: a list of offers, each a list of {k, ...}).
+var offers: Array = []
+var vet: bool = false
+## The starter raid weapons (page `o.starters`, weapon ids).
+var starters: PackedStringArray = PackedStringArray()
+
+
+## A copy (page `AM.clone(o)` of a roll; the deck is deep-copied).
+func copy() -> BOperativeState:
+	var o := BOperativeState.new()
+	o.id = id
+	o.cs = cs
+	o.cls = cls
+	o.lv = lv
+	o.xp = xp
+	o.traits = traits.duplicate()
+	o.tal = tal.duplicate()
+	o.deck = clone_deck(deck)
+	o.use = use.duplicate()
+	o.offers = offers.duplicate(true)
+	o.vet = vet
+	o.starters = starters.duplicate()
+	return o
 
 
 ## Page `useOf(o, k)`.

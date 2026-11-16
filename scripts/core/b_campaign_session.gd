@@ -1,0 +1,808 @@
+class_name BCampaignSession
+extends RefCounted
+## The Campaign B campaign (ENGINE_ORDER C, D, F, G; slice S7): a new campaign from a seed (the city, the crew
+## candidates), the class pick, the city map (launch a netrun from a station, recruit, restation, advance after a
+## win), the street (StreetSession) with the claim and the clear Heat at its end, Heat and the raid queue, stations
+## and pins. Every move returns {ok: true} or {ok: false, why: <code>, ...} (PORT_SPEC 13.2). No content id in code:
+## names, classes, asset kinds and hacks come from BCampaignRulesData / BStreetRulesData; numbers are levers.
+
+const WHY_UNKNOWN := "unknown_move"
+const WHY_SCREEN := "wrong_screen"
+const WHY_NO_SITE := "no_such_site"
+const WHY_LOCKED := "site_locked"
+const WHY_CLAIMED := "site_claimed"
+const WHY_NO_OP := "no_such_operative"
+const WHY_REACH := "out_of_reach"
+const WHY_ADVANCE := "advance_pending"
+const WHY_NO_ADVANCE := "no_advance"
+const WHY_CREDITS := "not_enough_credits"
+const WHY_CREW_FULL := "crew_full"
+const WHY_NOT_OFFERED := "not_offered"
+const WHY_STATION := "station_refused"
+const WHY_PICK := "pick_two"
+const WHY_RAID := "raid_not_ported"
+## Page fixed engine numbers (not levers): a rolled operative gets a second trait with this chance (rollOp), a city
+## site seed is 1 + floor(rnd * SITE_SEED_SPAN) (genCity2), cross streets per chain (genCity2: 3 tiers), the class
+## pick of a new campaign takes two classes.
+const SECOND_TRAIT_P := 0.45
+const SITE_SEED_SPAN := 900000
+const TIERS := 3
+const PICK_N := 2
+## The roll ids of candidates and recruits start here (page rollSet: oid 90 + index; addOp gives the real id).
+const ROLL_OID0 := 90
+const STREET_SCREENS: Array[String] = [BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD,
+	BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT]
+## Screens where the HQ workshop is open (page WSSC: between raids).
+const WS_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER,
+	BCampaignState.SCREEN_RECRUIT]
+const WHY_WS := "workshop_refused"
+const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
+const CC_PATH := "res://content/config/b_campaign_config.tres"
+
+var c: BCampaignState = null
+var K: TakeoverContent = null
+var RK: RaidContent = null
+var cr: BCampaignRulesData = null
+var cc: BCampaignConfigData = null
+var ss: StreetSession = null
+
+
+## Page `newCampaign(seed)`: the streams, HQ integrity, credits, the city (genCity2) and the class candidates.
+static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null) -> BCampaignSession:
+	var g := BCampaignSession.new()
+	g.K = p_K if p_K != null else TakeoverContent.shared()
+	g.RK = p_RK if p_RK != null else RaidContent.shared()
+	g.cr = load(RULES_PATH) as BCampaignRulesData
+	g.cc = load(CC_PATH) as BCampaignConfigData
+	var C := BCampaignState.new()
+	g.c = C
+	C.seed = maxi(1, p_seed)
+	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
+	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
+	C.hq_hp = g.K.lv("hqStart")
+	C.hq_max = C.hq_hp
+	C.credits = g.K.lv("creditsStart")
+	C.screen = BCampaignState.SCREEN_OPS
+	g.gen_city()
+	C.cand = g.roll_set(g.cr.op_classes)
+	return g
+
+
+func _ok() -> Dictionary:
+	return {"ok": true}
+
+
+func _no(why: String, extra: Dictionary = {}) -> Dictionary:
+	var r: Dictionary = {"ok": false, "why": why}
+	r.merge(extra)
+	return r
+
+
+func stationing() -> bool:
+	return K.lv("stationing") != 0
+
+
+# ---------------------------------------------------------------- the city and the crew rolls
+
+## Page `genCity2(C)`: avenues, cross streets and the hack order shuffled from the campaign stream, one site per
+## chain and tier (asset kind, street seed; tier 1 open), a Heat objective per two chains, the Corp HQ.
+func gen_city() -> void:
+	var n_ch: int = mini(K.lv("cityChains"), cr.city_chains.length())
+	var ave: Array = c.rng.shuffle(Array(cr.avenue_names)).slice(0, n_ch)
+	var xs: Array = c.rng.shuffle(Array(cr.cross_street_names)).slice(0, TIERS)
+	var idx: Array = []
+	for i in cr.hacks.size():
+		idx.append(i)
+	var hack_order: Array = c.rng.shuffle(idx)
+	var akeys: Array = Array(K.street_rules.asset_keys)
+	for r in n_ch:
+		for t in range(1, TIERS + 1):
+			var kind: String = String(c.rng.pick(akeys))
+			var sd: int = 1 + int(floor(c.rng.next_float() * SITE_SEED_SPAN))
+			c.sites.append({"id": cr.city_chains[r] + str(t), "chain": r, "tier": t, "col": t, "row": r, "name": "%s at %s" % [ave[r], xs[t - 1]],
+				"kind": kind, "seed": sd, "state": "open" if t == 1 else "locked", "tries": 0, "cleared": false, "assets": null, "lostAssets": null,
+				"hack": hack_order[r % hack_order.size()] if t == TIERS else null, "heatObj": false, "takenCount": 0, "claimedAt": 0, "retook": false})
+	var p: int = 0
+	while p + 1 < n_ch:
+		var ch: int = p + (0 if c.rng.next_float() < 0.5 else 1)
+		var t2: int = 1 + int(floor(c.rng.next_float() * 2))
+		for s in c.sites:
+			if int(s["chain"]) == ch and int(s["tier"]) == t2:
+				s["heatObj"] = true
+				break
+		p += 2
+	c.sites.append({"id": BCampaignState.HQ, "chain": -1, "tier": TIERS + 1, "col": TIERS + 1, "row": n_ch / 2, "name": "Corp HQ", "kind": null,
+		"seed": 1 + int(floor(c.rng.next_float() * SITE_SEED_SPAN)), "state": "locked", "tries": 0, "cleared": false, "assets": null,
+		"lostAssets": null, "hack": null, "heatObj": false, "takenCount": 0, "claimedAt": 0, "retook": false})
+	c.corp = cr.corps[(c.seed - 1) % cr.corps.size()]
+	c.n_ch = n_ch
+	c.our_row = n_ch / 2
+
+
+## Page `rollSet(C, classes)`: one rolled operative per class from the operatives stream (callsign, traits, starter
+## weapons); callsigns already in the crew, among the lost or earlier in this set are not picked again.
+func roll_set(classes: PackedStringArray) -> Array[BOperativeState]:
+	var out: Array[BOperativeState] = []
+	for k in classes:
+		var used: Dictionary = {}
+		for o in c.crew:
+			used[o.cs] = true
+		for cs in c.lost_ops:
+			used[cs] = true
+		for o in out:
+			used[o.cs] = true
+		var o: BOperativeState = roll_op(k, used, ROLL_OID0 + out.size())
+		o.starters = pick_starters(o)
+		out.append(o)
+	return out
+
+
+## Page `AM.rollOp(s, cls, false)` on the operatives stream.
+func roll_op(cls: String, used: Dictionary, oid: int) -> BOperativeState:
+	var free: Array = []
+	for n in cr.callsigns:
+		if not used.has(n):
+			free.append(n)
+	var o := BOperativeState.new()
+	o.id = oid
+	o.cs = String(c.orng.pick(free)) if not free.is_empty() else "Op%d" % oid
+	o.cls = cls
+	var sig: Array = Array((K.classes[cls] as BClassData).raid_signature_traits)
+	var t1: String = String(c.orng.pick(sig))
+	o.traits = PackedStringArray([t1])
+	if c.orng.next_float() < SECOND_TRAIT_P:
+		var rest: Array = []
+		for t in RK.rules.trait_order:
+			if t != t1:
+				rest.append(t)
+		o.traits.append(String(c.orng.pick(rest)))
+	return o
+
+
+## Page `pickStarters(C, o)`: starterWeapons weapons, not rare, cost <= starterMaxCost, of the class bias or of a
+## weapon group one of the operative's traits has a synergy with; drawn from the operatives stream.
+func pick_starters(o: BOperativeState) -> PackedStringArray:
+	var bias: Array = cr.starter_weapon_bias.get(o.cls, [])
+	var pool: Array = []
+	for k in RK.rules.weapon_order:
+		var w: BWeaponData = RK.weapons[k]
+		if w.rare or w.cost > K.lv("starterMaxCost"):
+			continue
+		var ok: bool = bias.has(k)
+		if not ok:
+			for y in RK.synergies:
+				if o.traits.has((y as BTraitSynergyData).trait_id) and w.type_tags.has((y as BTraitSynergyData).weapon_group):
+					ok = true
+					break
+		if ok:
+			pool.append(k)
+	var out: PackedStringArray = PackedStringArray()
+	while out.size() < K.lv("starterWeapons") and not pool.is_empty():
+		var i: int = int(floor(c.orng.next_float() * pool.size()))
+		out.append(String(pool[i]))
+		pool.remove_at(i)
+	return out
+
+
+## Page `TK.starterCards(cls, size)`: the first (size - class starters) of the core, then the class starters.
+func starter_cards(cls: String) -> Array:
+	var cs: Array = Array((K.classes[cls] as BClassData).class_starter_deck)
+	return Array(cr.starter_core).slice(0, maxi(0, K.lv("starterSize") - cs.size())) + cs
+
+
+## Page `addOp(C, k, o)`: the class joins, the rolled operative gets the next id, its starter deck and HQ as station.
+func add_op(k: String, roll: BOperativeState) -> BOperativeState:
+	c.ops.append(k)
+	var o: BOperativeState = roll.copy()
+	o.id = c.oid_n
+	c.oid_n += 1
+	o.deck.clear()
+	for kk in starter_cards(k):
+		o.deck.append(TakeoverCardState.make(c.uid, String(kk), 0))
+		c.uid += 1
+	c.crew.append(o)
+	stn()
+	c.stn_at[o.id] = BCampaignState.HQ
+	return o
+
+
+## Page `refreshRcand(C)`: a fresh recruit pool of the classes not in the cell (none left: no pool).
+func refresh_rcand() -> void:
+	var rest: PackedStringArray = PackedStringArray()
+	for k in cr.op_classes:
+		if not c.ops.has(k):
+			rest.append(k)
+	c.rcand_on = not rest.is_empty()
+	c.rcand = roll_set(rest) if c.rcand_on else ([] as Array[BOperativeState])
+
+
+## Page `recruitCostNow(C)`: free while the crew is short (recruitFreeShort), else recruitCost.
+func recruit_cost() -> int:
+	return 0 if K.lv("recruitFreeShort") != 0 and c.crew.size() < K.lv("crewPlaces") else K.lv("recruitCost")
+
+
+# ---------------------------------------------------------------- moves
+
+## Applies one move id (the golden / page move vocabulary). Page doMove0: the move counter rises first.
+func move(m: String) -> Dictionary:
+	c.moves += 1
+	var i: int = m.find(":")
+	var a: String = m if i < 0 else m.left(i)
+	var b: String = "" if i < 0 else m.substr(i + 1)
+	if a == "ws" and WS_SCREENS.has(c.screen):
+		return ws_move(b)
+	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
+		var r: Dictionary = ss.move(m)
+		if bool(r["ok"]) and ss.over != "" and c.screen != BCampaignState.SCREEN_END:
+			_after_street(ss.over)
+		return r
+	match c.screen:
+		BCampaignState.SCREEN_OPS:
+			return _ops_move(a, b)
+		BCampaignState.SCREEN_MAP:
+			return _map_move(a, b)
+		BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER, BCampaignState.SCREEN_RECRUIT:
+			return _no(WHY_RAID, {"screen": c.screen})
+	return _no(WHY_SCREEN, {"screen": c.screen})
+
+
+func _ops_move(a: String, b: String) -> Dictionary:
+	if a == "op" and cr.op_classes.has(b):
+		var j: int = c.pick.find(b)
+		if j >= 0:
+			c.pick.remove_at(j)
+		elif c.pick.size() < PICK_N:
+			c.pick.append(b)
+		else:
+			return _no(WHY_PICK)
+		return _ok()
+	if a == "start" and c.pick.size() == PICK_N:
+		for k in c.pick:
+			for o in c.cand:
+				if o.cls == k:
+					add_op(k, o)
+					break
+		c.cand.clear()
+		to_city(false)
+		return _ok()
+	return _no(WHY_PICK if a == "start" else WHY_UNKNOWN)
+
+
+func _map_move(a: String, b: String) -> Dictionary:
+	if not c.adv.is_empty():
+		return advance_move(b) if a == "advance" else _no(WHY_ADVANCE)
+	if a == "station":
+		return station_move(b)
+	if a == "site":
+		var j: int = b.find("@")
+		if j < 0 or j == b.length() - 1:
+			return _no(WHY_NO_OP)
+		return enter_site(b.left(j), int(b.substr(j + 1)))
+	if a == "recruit":
+		if not c.rcand_on or c.crew.size() >= cr.op_classes.size():
+			return _no(WHY_CREW_FULL)
+		for o in c.rcand:
+			if o.cls == b:
+				var rc: int = recruit_cost()
+				if c.credits < rc:
+					return _no(WHY_CREDITS, {"need": rc, "have": c.credits})
+				c.credits -= rc
+				add_op(b, o)
+				refresh_rcand()
+				return _ok()
+		return _no(WHY_NOT_OFFERED, {"class": b})
+	return _no(WHY_UNKNOWN, {"move": a})
+
+
+# ---------------------------------------------------------------- the HQ workshop (ENGINE_ORDER E5)
+
+## Page `wsSlotCost(C)`: buySlot + buySlotStep x slots bought.
+func ws_slot_cost() -> int:
+	return K.lv("buySlot") + K.lv("buySlotStep") * int(c.up["slotsBought"])
+
+
+## Page `wsOrderCost(st)`: round(orderCost x orderStarMul ^ (star - 1)).
+func ws_order_cost(st: int) -> int:
+	return ProtoNum.js_round(float(K.lever("orderCost")) * pow(float(K.lever("orderStarMul")), maxi(1, st) - 1))
+
+
+func _lack(cost: int) -> Dictionary:
+	return {} if c.credits >= cost else _no(WHY_CREDITS, {"need": cost, "have": c.credits})
+
+
+## Page `wsWhy(C, w, x)`: {} = the workshop buy is legal.
+func ws_why(w: String, x: String) -> Dictionary:
+	var u: Dictionary = c.up
+	match w:
+		"slot":
+			var o: BOperativeState = c.op(int(x)) if x.is_valid_int() else null
+			if o == null:
+				return _no(WHY_NO_OP)
+			if int((u["slots"] as Dictionary).get(o.id, 0)) >= K.lv("buySlotMax"):
+				return _no(WHY_WS, {"rule": "slot_max"})
+			return _lack(ws_slot_cost())
+		"inv":
+			return _no(WHY_WS, {"rule": "inv_max"}) if int(u["inv"]) >= K.lv("buyInvMax") else _lack(K.lv("buyInv"))
+		"dev":
+			var k: String = x.to_upper()
+			if not RK.devices.has(k) or not cr.workshop_devices.has(k):
+				return _no(WHY_WS, {"rule": "no_device", "kind": k})
+			return _no(WHY_WS, {"rule": "star2_already"}) if (u["dev"] as Dictionary).has(k) else _lack(K.lv("buyDevStar"))
+		"repair":
+			return _no(WHY_WS, {"rule": "hq_full"}) if c.hq_hp >= c.hq_max else _lack(K.lv("repairCost"))
+		"depot":
+			return _no(WHY_WS, {"rule": "depot_max"}) if int(u["depot"]) >= K.lv("depotMax") else _lack(K.lv("buyDepot"))
+		"vault":
+			return _no(WHY_WS, {"rule": "vault_built"}) if int(u["vault"]) >= K.lv("vaultMax") else _lack(K.lv("buyVault"))
+	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
+
+
+## Page `wsMove(C, b)`: one workshop buy (weapon orders are not ported yet: refused with a reason).
+func ws_move(b: String) -> Dictionary:
+	var j: int = b.find(":")
+	var w: String = b if j < 0 else b.left(j)
+	var x: String = "" if j < 0 else b.substr(j + 1)
+	var why: Dictionary = ws_why(w, x)
+	if not why.is_empty():
+		return why
+	var u: Dictionary = c.up
+	var cost: int = 0
+	match w:
+		"slot":
+			cost = ws_slot_cost()
+			var id: int = int(x)
+			(u["slots"] as Dictionary)[id] = int((u["slots"] as Dictionary).get(id, 0)) + 1
+			u["slotsBought"] = int(u["slotsBought"]) + 1
+		"inv":
+			cost = K.lv("buyInv")
+			u["inv"] = int(u["inv"]) + 1
+		"dev":
+			cost = K.lv("buyDevStar")
+			(u["dev"] as Dictionary)[x.to_upper()] = true
+		"repair":
+			cost = K.lv("repairCost")
+			c.hq_hp = mini(c.hq_max, c.hq_hp + K.lv("repairAmt"))
+		"depot":
+			cost = K.lv("buyDepot")
+			u["depot"] = int(u["depot"]) + 1
+		"vault":
+			cost = K.lv("buyVault")
+			u["vault"] = int(u["vault"]) + 1
+	c.credits -= cost
+	(u["buys"] as Dictionary)[w] = int((u["buys"] as Dictionary)[w]) + 1
+	return _ok()
+
+
+# ---------------------------------------------------------------- stations (ENGINE_ORDER F)
+
+## Page `stn(C)`: every operative has a station (HQ by default), stations of operatives gone are dropped, the pin
+## and the regroup list forget them.
+func stn() -> void:
+	if c.stn_n.is_empty():
+		for k in ["moveHeat", "moveCr", "moveFree", "advance", "evac", "remote", "launch", "fallback"]:
+			c.stn_n[k] = 0
+	var ids: Dictionary = {}
+	for o in c.crew:
+		ids[o.id] = true
+		if not c.stn_at.has(o.id):
+			c.stn_at[o.id] = BCampaignState.HQ
+	for k in c.stn_at.keys():
+		if not ids.has(k):
+			c.stn_at.erase(k)
+	if c.stn_last >= 0 and not ids.has(c.stn_last):
+		c.stn_last = -1
+	var keep: Array[int] = []
+	for id in c.stn_regroup:
+		if ids.has(id):
+			keep.append(id)
+	c.stn_regroup = keep
+
+
+## Page `siteState(C, s)`: the Corp HQ is open once hacksNeeded hacks are extracted.
+func site_state(s: Dictionary) -> String:
+	if String(s["id"]) == BCampaignState.HQ:
+		if String(s["state"]) == "claimed":
+			return "claimed"
+		return "open" if c.hacks.size() >= K.lv("hacksNeeded") else "locked"
+	return String(s["state"])
+
+
+## Page `nbrIds(C, st)`: our HQ is next to every tier 1 site; a site is next to the sites one column or one row away;
+## a tier 3 site is next to the Corp HQ.
+func nbr_ids(st: String) -> Array:
+	var out: Array = []
+	if st == BCampaignState.HQ:
+		for s in c.sites:
+			if int(s["col"]) == 1:
+				out.append(s["id"])
+		return out
+	var a: Dictionary = c.site(st)
+	if a.is_empty() or String(a["id"]) == BCampaignState.HQ:
+		return out
+	for s in c.sites:
+		if String(s["id"]) == BCampaignState.HQ:
+			continue
+		var dc: int = absi(int(s["col"]) - int(a["col"]))
+		var dr: int = absi(int(s["row"]) - int(a["row"]))
+		if (dc == 1 and dr == 0) or (dc == 0 and dr == 1):
+			out.append(s["id"])
+	if int(a["col"]) == TIERS:
+		out.append(BCampaignState.HQ)
+	return out
+
+
+## Page `claimedIds(C)`: claimed sites, sorted by id.
+func claimed_ids() -> Array:
+	var out: Array = []
+	for s in c.sites:
+		if String(s["state"]) == "claimed" and String(s["id"]) != BCampaignState.HQ:
+			out.append(String(s["id"]))
+	IdSort.sort_ids(out)
+	return out
+
+
+## Page `reachInfo(C, op, s)`: {ok, remote, heat} or {ok: false, why}.
+func reach_info(o: BOperativeState, s: Dictionary) -> Dictionary:
+	if not stationing():
+		return {"ok": true, "remote": false, "heat": 0}
+	var st: String = c.station_of(o.id)
+	if nbr_ids(st).has(s["id"]):
+		return {"ok": true, "remote": false, "heat": 0}
+	if st == BCampaignState.HQ:
+		for id in claimed_ids():
+			if nbr_ids(id).has(s["id"]):
+				return {"ok": true, "remote": true, "heat": K.lv("remoteHeat")}
+		return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st}
+	return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st, "op": o.cs}
+
+
+## Page `siteWhy(C, id, opId)`: {} = the launch is legal.
+func site_why(id: String, op_id: int) -> Dictionary:
+	var s: Dictionary = c.site(id)
+	if s.is_empty():
+		return _no(WHY_NO_SITE, {"site": id})
+	var st: String = site_state(s)
+	if st == "locked":
+		return _no(WHY_LOCKED, {"site": id})
+	if st == "claimed":
+		return _no(WHY_CLAIMED, {"site": id})
+	var o: BOperativeState = c.op(op_id)
+	if o == null:
+		return _no(WHY_NO_OP, {"op": op_id})
+	var ri: Dictionary = reach_info(o, s)
+	if not bool(ri["ok"]):
+		return ri
+	return {}
+
+
+## Page `occupants(C, id)`.
+func occupants(id: String) -> Array[BOperativeState]:
+	var out: Array[BOperativeState] = []
+	for o in c.crew:
+		if c.station_of(o.id) == id:
+			out.append(o)
+	return out
+
+
+## Page `runnable` / `noRun(C)`: no operative can launch at any open or taken site.
+func no_run() -> bool:
+	for s in c.sites:
+		var st: String = site_state(s)
+		if st != "open" and st != "taken":
+			continue
+		for o in c.crew:
+			if bool(reach_info(o, s)["ok"]):
+				return false
+	return true
+
+
+## Page `pinOf(C, o)`: "" = not pinned, else the pin rule that holds the operative.
+func pin_of(o: BOperativeState) -> String:
+	if not stationing():
+		return ""
+	stn()
+	var r: int = K.lv("pinRule")
+	if r == 0:
+		return "" if c.stn_regroup.has(o.id) else "locked_cells"
+	if (r == 2 or r == 3) and c.stn_last == o.id:
+		return "last_runner"
+	return ""
+
+
+## Page `moveFree(C, o)`: pinRule 0 and 2 move for free.
+func move_free() -> bool:
+	return K.lv("pinRule") == 0 or K.lv("pinRule") == 2
+
+
+## Page `restPrice(C).cr`: restationCost + restationStep x paid moves since the last raid.
+func restation_credits() -> int:
+	stn()
+	return K.lv("restationCost") + K.lv("restationStep") * c.stn_paid
+
+
+## Page `stationWhy(C, op, dest, pay)`: {} = legal.
+func station_why(o: BOperativeState, dest: String, pay: String) -> Dictionary:
+	if not stationing():
+		return _no(WHY_STATION, {"rule": "off"})
+	if c.screen != BCampaignState.SCREEN_MAP or not c.adv.is_empty() or c.street != null:
+		return _no(WHY_STATION, {"rule": "map_only"})
+	if o == null:
+		return _no(WHY_NO_OP)
+	var cur: String = c.station_of(o.id)
+	if dest == cur:
+		return _no(WHY_STATION, {"rule": "already_there"})
+	if dest != BCampaignState.HQ:
+		var s: Dictionary = c.site(dest)
+		if s.is_empty() or String(s["id"]) == BCampaignState.HQ:
+			return _no(WHY_NO_SITE, {"site": dest})
+		if String(s["state"]) != "claimed":
+			return _no(WHY_STATION, {"rule": "not_claimed"})
+		if occupants(dest).size() >= K.lv("stationCap"):
+			return _no(WHY_STATION, {"rule": "full"})
+	if dest == BCampaignState.HQ and no_run():
+		return {} if pay == "free" else _no(WHY_STATION, {"rule": "fallback_is_free"})
+	var pin: String = pin_of(o)
+	if pin != "":
+		return _no(WHY_STATION, {"rule": "pinned", "pin": pin})
+	if move_free():
+		return {} if pay == "free" else _no(WHY_STATION, {"rule": "free_move"})
+	if pay == "heat":
+		return {}
+	if pay == "cr":
+		var p: int = restation_credits()
+		return {} if c.credits >= p else _no(WHY_CREDITS, {"need": p, "have": c.credits})
+	return _no(WHY_STATION, {"rule": "pick_price"})
+
+
+## Page `stationMove(C, b)`: `OPID@DEST:heat|cr|free`.
+func station_move(b: String) -> Dictionary:
+	var rx := RegEx.create_from_string("^(\\d+)@(HQ|[A-H]\\d):(heat|cr|free)$")
+	var mt: RegExMatch = rx.search(b)
+	if mt == null:
+		return _no(WHY_STATION, {"rule": "syntax"})
+	var o: BOperativeState = c.op(int(mt.get_string(1)))
+	var dest: String = mt.get_string(2)
+	var pay: String = mt.get_string(3)
+	var why: Dictionary = station_why(o, dest, pay)
+	if not why.is_empty():
+		return why
+	stn()
+	var key: String = "moveHeat" if pay == "heat" else ("moveCr" if pay == "cr" else "moveFree")
+	c.stn_n[key] = int(c.stn_n[key]) + 1
+	if pay == "free":
+		var i: int = c.stn_regroup.find(o.id)
+		if i >= 0 and K.lv("pinRule") == 0:
+			c.stn_regroup.remove_at(i)
+	elif pay == "heat":
+		c.stn_paid += 1
+		heat_add(K.lv("restationHeat"))
+	else:
+		var p: int = restation_credits()
+		c.stn_paid += 1
+		c.credits -= p
+	c.stn_at[o.id] = dest
+	maybe_raid()
+	return _ok()
+
+
+## Page `advanceMove(C, b)`: after a won street the runner stays or moves into the site just taken (free).
+func advance_move(b: String) -> Dictionary:
+	if c.adv.is_empty() or (b != "yes" and b != "no"):
+		return _no(WHY_NO_ADVANCE)
+	var o: BOperativeState = c.op(int(c.adv["op"]))
+	stn()
+	if b == "yes":
+		if o == null:
+			return _no(WHY_NO_OP)
+		var s: Dictionary = c.site(String(c.adv["site"]))
+		if s.is_empty() or String(s["state"]) != "claimed" or occupants(String(s["id"])).size() >= K.lv("stationCap"):
+			return _no(WHY_STATION, {"rule": "full"})
+		c.stn_at[o.id] = String(s["id"])
+		c.stn_n["advance"] = int(c.stn_n["advance"]) + 1
+	c.adv = {}
+	maybe_raid()
+	return _ok()
+
+
+# ---------------------------------------------------------------- a netrun at a site (ENGINE_ORDER D)
+
+## Page `enterSite(C, id, opId)`: the launch (station counters, remote Heat), the district visit and the street.
+func enter_site(id: String, op_id: int) -> Dictionary:
+	if c.screen != BCampaignState.SCREEN_MAP:
+		return _no(WHY_SCREEN)
+	if not c.adv.is_empty():
+		return _no(WHY_ADVANCE)
+	var why: Dictionary = site_why(id, op_id)
+	if not why.is_empty():
+		return why
+	var s: Dictionary = c.site(id)
+	var o: BOperativeState = c.op(op_id)
+	if stationing():
+		stn()
+		var ri: Dictionary = reach_info(o, s)
+		var from: String = c.station_of(o.id)
+		c.stn_last = o.id
+		c.stn_regroup.clear()
+		c.stn_n["launch"] = int(c.stn_n["launch"]) + 1
+		if bool(ri["remote"]):
+			c.stn_n["remote"] = int(c.stn_n["remote"]) + 1
+		if from != BCampaignState.HQ:
+			c.stn_launches[from] = int(c.stn_launches.get(from, 0)) + 1
+		if bool(ri["remote"]):
+			heat_add(int(ri["heat"]))
+	s["tries"] = int(s["tries"]) + 1
+	var is_hq: bool = String(s["id"]) == BCampaignState.HQ
+	if is_hq and c.hq_heat < 0:
+		c.hq_heat = c.heat
+	var reclaim: bool = String(s["state"]) == "taken"
+	var st: int = int(s["tier"])
+	if reclaim and bool(s["retook"]):
+		st = maxi(1, st - RK.cfg.reclaim_ease)
+	c.district = {"site": s["id"], "st": st, "name": s["name"], "seed": s["seed"], "streetNo": int(s["tries"]) - 1, "boss": is_hq, "reclaim": reclaim}
+	c.offer = null
+	if is_hq and c.hacks.has(StreetSession.HACK_POWER):
+		for k in RewardRules.roll_powers(c, K.lv("hackPower"), K):
+			o.deck.append(TakeoverCardState.make(c.uid, k, 0))
+			c.uid += 1
+	return start_street(o)
+
+
+## Page `startStreet` / `newRun`: the street generated from the run seed, run health, the runner.
+func start_street(o: BOperativeState) -> Dictionary:
+	var d := StreetState.new()
+	d.d_st = int(c.district["st"])
+	d.d_seed = int(c.district["seed"])
+	d.street_no = int(c.district["streetNo"])
+	d.boss = bool(c.district["boss"])
+	d.reclaim = bool(c.district["reclaim"])
+	d.patrol = false
+	d.site_id = String(c.district["site"])
+	d.name = String(c.district["name"])
+	ss = StreetSession.make(c, K)
+	var snap: Dictionary = {"district": {"boss": d.boss, "reclaim": d.reclaim}, "heat": c.heat, "hacks": Array(c.hacks)}
+	var opt: Dictionary = StreetSession.gen_options(snap, K)
+	if not d.boss:
+		opt["dom"] = RewardRules.dom_builds(o.deck, K)
+	ss.start(d, o.id, opt)
+	c.fighter = 0
+	c.screen = BCampaignState.SCREEN_NETRUN
+	return _ok()
+
+
+## The street ended (StreetSession.over): a cleared street adds its clear Heat, then the claim, the advance choice
+## and the return to the city (page nextFloor -> streetOver).
+func _after_street(kind: String) -> void:
+	var s: Dictionary = c.site(String(c.district.get("site", "")))
+	var R: StreetState = c.street
+	if kind == StreetSession.OVER_CLEARED and not s.is_empty():
+		heat_add(clear_heat(s))
+	if R != null and R.done and not R.dead and not s.is_empty():
+		claim_site(s, R)
+	var won: bool = R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ \
+		and String(s["state"]) == "claimed" and c.op(R.op) != null
+	if won and stationing():
+		to_city(true)
+		c.adv = {"op": R.op, "site": s["id"]}
+		return
+	to_city(false)
+
+
+## Page `clearHeat(C, s)`: heatWin, + heatHack at a tier 3 site not taken back, - heatScrub at an open Heat objective.
+func clear_heat(s: Dictionary) -> int:
+	var h: int = K.lv("heatWin")
+	if int(s["tier"]) == TIERS and String(s["state"]) != "taken":
+		h += K.lv("heatHack")
+	if bool(s["heatObj"]) and site_state(s) == "open":
+		h -= K.lv("heatScrub")
+	return h
+
+
+## Page `claimSite(C, s)`: claimed (claim order), assets from the street's banked fights (or the lost assets on a
+## reclaim), the next tier of the chain opens, a tier 3 site gives its hack.
+func claim_site(s: Dictionary, R: StreetState) -> void:
+	if String(s["id"]) == BCampaignState.HQ:
+		return
+	var re: bool = String(s["state"]) == "taken"
+	s["state"] = "claimed"
+	c.claim_seq += 1
+	s["claimedAt"] = c.claim_seq
+	s["cleared"] = true
+	s["retook"] = false
+	if re:
+		s["assets"] = s["lostAssets"] if s["lostAssets"] != null else {}
+		s["lostAssets"] = null
+		return
+	var t: Dictionary = {}
+	for f in R.d_fights:
+		for k in K.street_rules.asset_keys:
+			if int((f as Dictionary).get(k, 0)) != 0:
+				t[k] = int(t.get(k, 0)) + int(f[k])
+	var cap: int = K.street_rules.asset_cap
+	var a: Dictionary = {}
+	for k in K.street_rules.asset_keys:
+		if int(t.get(k, 0)) != 0:
+			a[k] = mini(cap, int(floor(float(t[k]) / maxi(1, K.lv("segPerAsset")))))
+	var units: int = K.lv("siteUnits%d" % int(s["tier"]))
+	a[s["kind"]] = mini(cap, int(a.get(s["kind"], 0)) + (units if units != 0 else 1))
+	s["assets"] = a
+	for nx in c.sites:
+		if int(nx["chain"]) == int(s["chain"]) and int(nx["tier"]) == int(s["tier"]) + 1 and String(nx["state"]) == "locked":
+			nx["state"] = "open"
+	if s["hack"] != null:
+		var hid: String = String((cr.hacks[int(s["hack"])] as Dictionary)["id"])
+		if not c.hacks.has(hid):
+			c.hacks.append(hid)
+
+
+## Page `toCity(C, noRaid)`: back to the map, a fresh recruit pool, a queued raid starts.
+func to_city(no_raid: bool) -> void:
+	c.district = {}
+	c.street = null
+	c.fighter = 0
+	c.screen = BCampaignState.SCREEN_MAP
+	c.offer = null
+	ss = null
+	refresh_rcand()
+	if not no_raid:
+		maybe_raid()
+
+
+# ---------------------------------------------------------------- Heat and raids (ENGINE_ORDER C)
+
+## Page `heatAdd(C, n)`: Heat within 0..heatMax; a raise across a raid mark not fired yet queues that raid.
+func heat_add(n: int) -> void:
+	var h0: int = c.heat
+	c.heat = clampi(h0 + n, 0, K.lv("heatMax"))
+	if n <= 0:
+		return
+	for lever in cr.heat_mark_levers:
+		var t: int = K.lv(lever)
+		if h0 < t and c.heat >= t and not c.fired.has(t):
+			c.fired.append(t)
+			c.raid_q.append(t)
+
+
+## Page `maybeRaid(C)`: a queued raid starts unless the campaign is over, a raid or an advance choice is pending, or
+## a street runs (raidWaitStreet).
+func maybe_raid() -> bool:
+	if c.raid_q.is_empty() or c.screen == BCampaignState.SCREEN_END or not c.adv.is_empty():
+		return false
+	if c.street != null and K.lv("raidWaitStreet") != 0:
+		return false
+	if c.screen == BCampaignState.SCREEN_BRIEF or c.screen == BCampaignState.SCREEN_RAID or c.screen == BCampaignState.SCREEN_AFTER:
+		return false
+	c.raid_q.remove_at(0)
+	c.screen = BCampaignState.SCREEN_BRIEF
+	return true
+
+
+# ---------------------------------------------------------------- digest
+
+## The golden campaign digest (data/golden/README "Campaign digest"; replay_golden.js campDigest + otherDigest).
+func digest() -> Dictionary:
+	var imps: Array = Array(c.imps)
+	IdSort.sort_ids(imps)
+	var crew: Array = []
+	for o in c.crew:
+		crew.append({"cs": o.cs, "cls": o.cls, "lv": o.lv, "xp": o.xp, "traits": Array(o.traits), "tal": Array(o.tal), "deck": o.deck_hash()})
+	var sp: PackedStringArray = PackedStringArray()
+	for s in c.sites:
+		sp.append("%s:%s:%d" % [s["id"], s["state"], int(s["takenCount"])])
+	var at: Dictionary = {}
+	for k in c.stn_at.keys():
+		at[str(k)] = c.stn_at[k]
+	var la: Dictionary = {}
+	for k in c.stn_launches.keys():
+		la[String(k)] = c.stn_launches[k]
+	var rg: Array = Array(c.stn_regroup)
+	IdSort.sort_ids(rg)
+	var kit: Dictionary = {}
+	for k in c.kit.keys():
+		kit[String(k)] = c.kit[k]
+	return {"screen": c.screen, "heat": c.heat, "hq": [c.hq_hp, c.hq_max], "credits": c.credits, "step": c.step,
+		"result": c.result if c.result != "" else null, "end_kind": c.end_kind if c.end_kind != "" else null, "safety_net": c.safety_net,
+		"imps": imps, "hacks": Array(c.hacks), "kit": kit, "ops_unlocked": Array(c.ops), "lost_ops": Array(c.lost_ops), "crew": crew,
+		"sites": ",".join(sp), "fights_n": c.fights.size(), "raids_n": c.raids.size(), "moves": c.moves,
+		"stations": {"at": at, "last": c.stn_last if c.stn_last >= 0 else null, "paid": c.stn_paid, "launches": la, "regroup": rg,
+			"adv": {"op": c.adv["op"], "site": c.adv["site"]} if not c.adv.is_empty() else null, "n": c.stn_n.duplicate()},
+		"last": c.last.get("outcome") if not c.last.is_empty() else null}

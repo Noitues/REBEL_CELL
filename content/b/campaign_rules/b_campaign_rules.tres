@@ -163,5 +163,10 @@ site_raid_flow_refs = {
 "smallTrim": "$fn:campaign.smallTrim",
 "srTier": "$fn:campaign.srTier"
 }
+callsigns = PackedStringArray("Vex", "Rook", "Juno", "Kestrel", "Mox", "Tallow", "Wren", "Dice", "Sable", "Ozzy", "Pike", "Lark", "Nyx", "Bram", "Cinder", "Fuse", "Halo", "Ivo", "Jinx", "Koda", "Lux", "Mako", "Nell", "Quill", "Rhee", "Sixer", "Tamsin", "Ursa")
+op_classes = PackedStringArray("SAPPER", "HACKER", "GUNNER", "FIXER")
+class_order = PackedStringArray("SAPPER", "HACKER", "GUNNER", "FIXER")
+starter_core = PackedStringArray("BREACH", "BREACH", "BREACH", "FORTIFY", "FORTIFY", "NUDGE", "BREACH", "FORTIFY", "NUDGE", "BREACH", "FORTIFY", "BREACH")
+workshop_devices = PackedStringArray("BARRICADE", "MINE", "TAR", "SHOCK", "DECOY", "BEACON", "SENTRY")
 id = &"b_campaign_rules"
 proto_id = "campaign_rules"

@@ -121,7 +121,7 @@ const FILE_KEYS: Dictionary = {
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
 		"arch_pool_tier2plus", "counter_wheels", "asset_keys", "asset_cap", "implant_exclusive", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
-		"starter_weapon_bias", "stations", "flow_code"],
+		"starter_weapon_bias", "stations", "crew_roll", "flow_code"],
 	"classes": ["note", "levels", "classes", "talents_file"],
 	"talents": ["note", "talents", "xp_levers"],
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],
@@ -994,6 +994,11 @@ func _build_singletons() -> void:
 		"site_raid_rules": sr["rules"],
 		"site_raid_state_fields": sr["state_fields"],
 		"site_raid_flow_refs": sr["flow_code"],
+		"callsigns": cp["crew_roll"]["callsigns"],
+		"op_classes": cp["crew_roll"]["op_classes"],
+		"class_order": cp["crew_roll"]["class_order"],
+		"starter_core": cp["crew_roll"]["starter_core"],
+		"workshop_devices": cp["crew_roll"]["workshop_devices"],
 	})
 
 
