@@ -505,6 +505,11 @@
    "id": "raid50-nest",
    "tag": "g:raid50-nest",
    "cap": 60
+  },
+  {
+   "id": "raid50-locker",
+   "tag": "g:raid50-locker",
+   "cap": 60
   }
  ],
  "coverage": {

@@ -1,6 +1,6 @@
 {
  "fights": 51,
- "raids": 32,
+ "raids": 33,
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,
@@ -560,6 +560,12 @@
    "kind": "raid",
    "id": "raid50-nest",
    "moves": 16
+  },
+  {
+   "file": "raids/33_raid50_locker.json",
+   "kind": "raid",
+   "id": "raid50-locker",
+   "moves": 13
   }
  ]
 }

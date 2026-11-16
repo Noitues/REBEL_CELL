@@ -83,7 +83,7 @@
   {
    "id": "PACK",
    "n": "PACK RAT",
-   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it."
+   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare."
   },
   {
    "id": "PIERCE",

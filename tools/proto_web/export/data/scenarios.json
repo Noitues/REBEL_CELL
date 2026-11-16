@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2452,
+ "count": 2453,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -1532,6 +1532,41 @@
     "kind": "raid",
     "rbuild": "LOCKDOWN",
     "seed": 403
+   }
+  },
+  {
+   "id": "raid50-locker",
+   "name": "Raid at Heat 50: two operatives with weapon lockers",
+   "kind": "raid",
+   "group": "raid",
+   "desc": "v43: each operative starts with the drafted weapons it kept from its last raid (its locker): the GUNNER a Rail Rifle at star 2, the SAPPER a Lance at star 1, on top of the starter weapon. STANDARD doctrine, Heat 50.",
+   "spec": {
+    "crew": [
+     {
+      "cls": "GUNNER",
+      "locker": [
+       {
+        "k": "RAIL",
+        "st": 2
+       }
+      ],
+      "lv": 3
+     },
+     {
+      "cls": "SAPPER",
+      "locker": [
+       {
+        "k": "LANCE",
+        "st": 1
+       }
+      ],
+      "lv": 3
+     }
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "seed": 703
    }
   },
   {
