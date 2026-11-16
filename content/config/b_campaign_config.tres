@@ -247,3 +247,5 @@ open_tries = 24
 open_guard = 1
 remote_reach = 0
 slot_rule = 1
+locker_pack_spare = 1
+locker_rule = 1

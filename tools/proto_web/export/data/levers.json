@@ -818,6 +818,22 @@
    "config": "campaign"
   },
   {
+   "id": "lockerPackSpare",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v43 (with lockerRule 1)",
+   "description": "v43 (with lockerRule 1): PACK RAT keeps one unequipped spare weapon in its locker (0 = PACK RAT does nothing extra)",
+   "config": "campaign"
+  },
+  {
+   "id": "lockerRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v43 weapon lockers (0/1)",
+   "description": "v43 weapon lockers (0/1): 1 = an operative keeps every drafted weapon it holds when a raid ends (held or overrun, any star) and starts its next raid with them; a lost operative's locker goes to the shared inventory; 0 = v42 (only the best merged weapon, plus PACK RAT's extra, is kept)",
+   "config": "campaign"
+  },
+  {
    "id": "maskTypes",
    "domain": "campaign",
    "default": 0,

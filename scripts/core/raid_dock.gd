@@ -356,12 +356,13 @@ static func round_line(s: BRaidState, k: RaidContent) -> String:
 
 
 ## v41 dockSupKeep (page supKept): a supporter's own weapon stays with it in a site raid: it cannot be handed to
-## another operative (the PURGE is exempt; 0 = v40).
+## another operative (the PURGE is exempt; 0 = v40). v43: a locker weapon (`lk`, its owner's id) counts as its own.
 static func sup_kept(s: BRaidState, w: Dictionary, oid: int) -> bool:
 	var lv: BRaidConfigData = s.lv
-	if lv == null or lv.dock_rule == 0 or lv.dock_sup_keep == 0 or lv.dock_hq != 0 or w.get("own") == null or int(w["own"]) == oid:
+	var wo: Variant = w.get("own") if w.get("own") != null else w.get("lk")
+	if lv == null or lv.dock_rule == 0 or lv.dock_sup_keep == 0 or lv.dock_hq != 0 or wo == null or int(wo) == oid:
 		return false
-	var ow: Variant = _o(s, w["own"])
+	var ow: Variant = _o(s, wo)
 	return ow != null and _is_supporter(ow)
 
 

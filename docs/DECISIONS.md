@@ -34,6 +34,53 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v43, raid weapons kept per operative: the weapon locker (slice SY4c)
+- **Base:** game-v2 6c30f3ea (v43-1: page 23f84e95, export f4bd602e, bench + BASELINE 6c30f3ea) merged into port-b/sy4c
+  (from port-campaign-b 6a99f5c0); page build `v43-2` = v43-1 + the export hooks (`__XP`, `AM.__export`) + the `pinRule`
+  description edit. game-v2 has moved on (b468d3de, v44: armory before the raid, resupply): NOT taken here.
+  Hook proof (plain v43 page vs the hooked page): 101 files, 15865 steps, 0 differences. Re-export twice byte-identical
+  (834 levers); `replay_golden.js` 101 files, 15865 steps, 0 mismatches.
+- **The balance bench (`tools/proto_web/balance/`, 6c30f3ea) is prototype tooling, NOT port scope:** merged as files only.
+- **Goldens:** no existing fight or raid golden changed (the prototype's 0 mismatches; the port's own fight / raid
+  selection re-exported with 0 file changes); the prototype's new `raid50-locker` is appended after the port's raids
+  (`raids/35_raid50_locker.json`; the prototype numbers it 33, the port keeps `33_siteraid_50_2` / `34_siteraid_75_0`).
+  The three bot campaigns re-recorded (`--record-campaigns 2,3,4`): seeds 2 and 3 play the same moves as v42 (2934 /
+  3725), seed 4 changes its moves (5094, still won); every campaign digest moves (lockers in the crew, the shared
+  inventory). Every fixture exporter re-run. **Across raids** (the port's campaign goldens; the prototype has no golden
+  crossing two raids): seed 2 carries Mako's SMG star 1 from raid 2 to raid 4 (through raid 3, which Mako sits out),
+  seed 3 Nell's FLAMER star 2 from raid 2 to raid 4 (both equipped first at the start); seed 4 loses two operatives
+  with a locker (Jinx's FLAMER, Ozzy's BOUNTYG) to the shared inventory, which arrives tagged cy in raids 2, 3 and 4
+  (5 weapons) and, unequipped, stays shared. No spare (eq 0) and no PACK RAT spare occur in the three campaigns: the
+  crafted cases in `test_raid_locker` cover them.
+- **Rule (lever `lockerRule`, campaign 1; 0 = v42 exactly):** an operative keeps every drafted weapon it holds when a
+  raid ends (held or overrun, any star, with its mod) as its weapon locker (`keep` entries `{k, st, mod, lk: 1, eq}`);
+  the next raid equips the locker first, then the starter (`RaidSetup._roster`); a locker weapon left in the inventory
+  (`w.lk` = its owner) stays that operative's locker as a spare (eq 0). A lost operative's locker goes to the shared
+  inventory `C.carry` (`StreetSession.lose_locker`, best star first, cut to ARMORY + bought inventory slots); the
+  shared inventory arrives in the next raid's inventory tagged `cy` whether or not the Quartermaster is held; unclaimed
+  it stays shared; equipped, it becomes that operative's locker. Restationed / sent-home operatives keep it (it is on
+  the operative). `RaidDock.sup_kept` (dockSupKeep) covers locker weapons (`w.lk`). makeRaid (the briefing preview and
+  deploy) builds the roster with the lockers, so the preview counts them before setup.
+- **Relics (texts updated, none retired):** PACK RAT (the keep-extra talent rule, no content id in code) with
+  `lockerPackSpare` 1 keeps one unequipped spare (the best unequipped drafted weapon nobody's locker took; 0 = nothing
+  extra); the Quartermaster keeps every unequipped weapon no locker claimed in the shared inventory.
+- **Save:** `BCampaignSave.VERSION` 1 -> 2 (the keep entries changed shape, raid weapons gain lk / cy); a format 1 save is
+  refused as `old_save` with the reason in words (test). Raid records' new `cBefore`, `wHeld`, `wStars` (bench fields,
+  not in digests) are not ported.
+- **Screens:** the HQ screen (`b_hq_screen.gd`) and the raid facts (`b_raid_facts.gd`) read only `k` / `st` / the count
+  of `keep`, which the locker keeps: no view edit. The page's locker chip and crew-panel wording ("locker", "(spare)")
+  are for the screens agent (NAME_MAP row SY4c).
+- **Tests:** `test_raid_locker` (new, fast tier: the levers are data; the locker keeps every held drafted weapon and its
+  spare; lockerRule 0 = v42 keptOf; PACK RAT's spare and lockerPackSpare 0; the Quartermaster; a locker equips first
+  and the briefing preview equals the deployed raid; a lost operative's locker to the shared inventory, its arrival as
+  cy, an equipped cy weapon becoming a locker and the rest staying shared; lockerRule 0 sends nothing; restation keeps
+  it; dockSupKeep covers a locker gun, and its refusal names the locker's owner: `RaidPlan.why_equip` read `own` only);
+  `test_b_campaign_save` (a format 1 save refused); the golden raid count asserts 34 -> 35 (`test_raid_golden`,
+  `test_raid_setup`: `raid50-locker` replays exactly, the port's raid start equals the page's with a locker roster);
+  the campaign goldens prove the locker across raids (page `deploy.opt` roster keep, the deployed raid state and the
+  aftermath crew compared per raid, save / load included). Page field names `lk` / `cy` are consts in BCampaignRaid
+  (`lk` is also a plan step id, which the content-id scan of test_import_b flags as a literal).
+
 ### 2026-11-16 — Raid look on the S8c seams (art, branch art/raid-look; build queue item 6)
 Deface v3 / raid direction C (art-pass `docs/concepts/raid_v3/NOTES.md` set 7, designer rulings 2026-11-15) on the raid
 screen's seams, view only, under `scripts/ui/raid/look/` (B-092); numbers and colours in `content/config/raid_look.tres`

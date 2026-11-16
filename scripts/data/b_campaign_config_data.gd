@@ -247,6 +247,8 @@ const PROTO_IDS: Dictionary = {
 	"open_guard": "openGuard",
 	"remote_reach": "remoteReach",
 	"slot_rule": "slotRule",
+	"locker_pack_spare": "lockerPackSpare",
+	"locker_rule": "lockerRule",
 }
 
 @export_group("(no group)")
@@ -862,6 +864,14 @@ const PROTO_IDS: Dictionary = {
 @export_group("v42 route slots (0/1)")
 ## v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)
 @export var slot_rule: int = 0
+
+@export_group("v43 (with lockerRule 1)")
+## v43 (with lockerRule 1): PACK RAT keeps one unequipped spare weapon in its locker (0 = PACK RAT does nothing extra)
+@export var locker_pack_spare: int = 0
+
+@export_group("v43 weapon lockers (0/1)")
+## v43 weapon lockers (0/1): 1 = an operative keeps every drafted weapon it holds when a raid ends (held or overrun, any star) and starts its next raid with them; a lost operative's locker goes to the shared inventory; 0 = v42 (only the best merged weapon, plus PACK RAT's extra, is kept)
+@export var locker_rule: int = 0
 
 
 func kind_name() -> String:

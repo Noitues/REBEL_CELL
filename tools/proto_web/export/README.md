@@ -1,7 +1,7 @@
 # Prototype export for the Godot port
 
 Machine-readable half of the port spec (designer 2026-11-14: the game is data driven, tuning must not cost reintegration work).
-Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v41-2 (2026-11-15)`); branch `game-v2`
+Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v43-2 (2026-11-16)`); branch `game-v2`
 (the commit is the one that contains this folder: `git log -1 -- tools/proto_web/export`).
 
 ## Regenerate
@@ -38,7 +38,9 @@ the fight applies). Everything else is read through the page's own exports `TK`,
 
 **`config` rule (levers.json).** Each lever names the generated Godot config it goes to: `fight`, `street`, `raid` or `campaign`. Domain `raid` -> `raid`; domain `campaign` -> `campaign`; domain `netrun` -> `street` when every read of the lever (`LV.<id>`) sits in reward / offer / implant roll / upgrade price code (`rollOffer`, `rollPowers`, `rollImps`, `classOffers`, `starterCards`, `up2Cost`) or the id is a reward-weight family read through a computed name (`rwC1..`, `iwU2..`); every other `netrun` lever (card, status, unique, plan and wheel rules) -> `fight`. The `group` field stays the prototype's version label.
 
-Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v42-2` (v42-1 of the prototype, game-v2 9a3ae5af, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3, SY4a, SY4b).
+Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v43-2` (v43-1 of the prototype, game-v2 6c30f3ea, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3, SY4a, SY4b, SY4c).
+
+**Weapon lockers (v43, SY4c).** New campaign levers `lockerRule` 1 (0 = v42: only the best merged weapon plus PACK RAT's extra is kept) and `lockerPackSpare` 1. The crew's `keep` entries are the locker `{k, st, mod, lk, eq}`; raid weapons gain `lk` (the locker's owner id) and `cy` (arrived from the shared inventory `C.carry`, which a lost operative's locker also fills). No digest format change; no existing golden changed. The prototype's new `raid50-locker` is appended after the port's raids (`raids/35_raid50_locker.json`); the three campaigns re-recorded (`--record-campaigns 2,3,4`). The balance bench (`tools/proto_web/balance/`) is not port scope.
 
 **Route slots and the opening rule (v42, SY4b).** New levers: `slotRule` (campaign 1; raid 0 = v41), `slotShare` 0 (0 / 1 / 2), `remoteReach` 0 (measurement only), `openMaxLoss` 4, `openSeeds` 6, `openGuard` 1, `openTries` 24, `openHpCap` 12; `dockMax` / `dockMaxHq` 0 (no cap), `siteRaidRadius` 6, `siteRaidHp50` 90, `siteRaidHp75` 80, `purgePct` 500. New file `sequence_check.json` (the page's opening check: levers, `start_bonus` = OPEN_START, one row per wheel x row x boss variant, `violations`; imported into BTakeoverRulesData). SY4b port-side export edits: sequence_check.json `check` (what the check walks, read from openingRows), `raid_fixture.js` `slot` probe (sockets, dockWhy, whyDev, wallCellFor in the four slot modes), `golden_fight_inputs.js` carries the guard's levers. `tools/proto_web/balance/` (the prototype's bench) is not read by the export or the port.
 

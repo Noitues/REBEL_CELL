@@ -63,7 +63,7 @@ function runCampaignJob(p) {
     const S = C.stn || {}; const n = S.n || {};
     out.push({
       seed, won: !!r.won, endKind: r.endKind, opsLost: r.opsLost, hqLeft: r.hqLeft, takenN: r.takenN, noLegal: nl0, ms: Date.now() - t,
-      raids: r.raids.map(x => ({ heat: x.heat, grade: x.grade, hqDmg: x.hqDmg, taken: !!x.taken, retaken: !!x.retaken })),
+      raids: r.raids.map(x => ({ heat: x.heat, grade: x.grade, hqDmg: x.hqDmg, taken: !!x.taken, retaken: !!x.retaken, small: !!x.small, wHeld: x.wHeld, wStars: x.wStars, nCrew: (x.crew || '').split('+').filter(Boolean).length, bring: x.bring, cBefore: x.cBefore })),
       launch: n.launch || 0, remote: n.remote || 0, moves: (n.moveHeat || 0) + (n.moveCr || 0) + (n.moveFree || 0), moveHeat: n.moveHeat || 0, advance: n.advance || 0, fallback: n.fallback || 0
     });
   }
@@ -174,6 +174,16 @@ function render(table, res, plan, o, build) {
     md += mdTable(["campaigns", "won", "held 25 (held/raids)", "held 50", "held 75", "PURGE held", "HQ damage", "sites taken back", "operatives lost", "median", "max seed", "launches", "remote launches", "restation moves", "no-legal-move states", "mean Heat at raid 25/50/75"],
       [[row.campaigns, row.won, row.held25, row.held50, row.held75, row.purge, row.hqDamage, row.taken, row.opsLost, row.opsLostMedian, row.opsLostMax, row.launches, row.remoteLaunches, row.restationMoves, row.noLegalMove, row.heatAtRaid]]) + "\n";
     md += "Per seed: " + all.map(r => `${r.seed}:${r.won ? "W" : "L"}/${r.launch}l/${r.opsLost}x`).join(" ") + "\n\n";
+    {/* crew strength at each raid vs the OK reference crew (v43): weapons held and stars at the end of the raid, per fighting operative; credits available before the raid (min / median over every raid) */
+      const XR = require("./load.js"); const roles = ["BOMBARD", "SNIPE", "SHRED", "REDIRECT", "SUPPORT"]; const sm = (a) => a.length ? Math.round(10 * a.reduce((x, y) => x + y, 0) / a.length) / 10 : 0; const med = (a) => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
+      const rows = []; for (const k of [25, 50, 75, 100]) { const rs = []; for (const r of all) for (const x of r.raids) { const t = x.heat >= 100 ? 100 : x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; if (t === k && x.nCrew) rs.push(x); }
+        const refs = k < 100 ? roles.map(l => XR.AM.rrefSpec(l, "ok", k)) : []; const refOps = refs.length ? sm(refs.map(s => 1)) : "-";
+        const refW = refs.length ? sm(refs.map(s => s.crew[0].weapons.length)) : "-", refS = refs.length ? sm(refs.map(s => s.crew[0].weapons.reduce((a, w) => a + w.st, 0))) : "-", refC = refs.length ? sm(refs.map(s => s.raidCredits)) : "-";
+        rows.push([k === 100 ? "PURGE" : "Heat " + k, rs.length, sm(rs.map(x => x.nCrew)), sm(rs.map(x => x.wHeld || 0)), sm(rs.map(x => x.wStars || 0)), sm(rs.map(x => (x.wHeld || 0) / x.nCrew)), sm(rs.map(x => x.bring || 0)), refW + " / " + refS + " / " + refC + " (1 operative)"]);
+        metrics["crew." + k + ".wHeldPerOp"] = sm(rs.map(x => (x.wHeld || 0) / x.nCrew)); metrics["crew." + k + ".wStars"] = sm(rs.map(x => x.wStars || 0)); }
+      const cb = []; for (const r of all) for (const x of r.raids) if (x.cBefore != null) cb.push(x.cBefore);
+      md += "Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)\n\n" + mdTable(["raids at", "n", "mean fighting operatives", "mean weapons held", "mean stars held", "weapons per operative", "mean raid credits brought", "OK reference"], rows) + "\n";
+      md += `Credits available before each raid: min ${cb.length ? Math.min(...cb) : 0}, median ${med(cb)}, mean ${sm(cb)} (n ${cb.length})\n\n`; metrics["credBefore.min"] = cb.length ? Math.min(...cb) : 0; metrics["credBefore.median"] = med(cb); }
     metrics.perSeed = all.map(r => ({ seed: r.seed, won: r.won, launches: r.launch, remote: r.remote, moves: r.moves, opsLost: r.opsLost }));
   }
   return { md, metrics };

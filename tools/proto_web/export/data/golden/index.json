@@ -1,6 +1,6 @@
 {
  "fights": 63,
- "raids": 34,
+ "raids": 35,
  "campaigns": 3,
  "coverage": {
   "fights_candidates": 388,
@@ -671,6 +671,12 @@
    "kind": "raid",
    "id": "siteraid-75-0",
    "moves": 11
+  },
+  {
+   "file": "raids/35_raid50_locker.json",
+   "kind": "raid",
+   "id": "raid50-locker",
+   "moves": 14
   },
   {
    "file": "campaigns/01_seed2_won.json",

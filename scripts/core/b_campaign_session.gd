@@ -871,6 +871,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.site_id = String(c.district["site"])
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
+	ss.RK = RK
 	var snap: Dictionary = {"district": {"boss": d.boss, "reclaim": d.reclaim}, "heat": c.heat, "hacks": Array(c.hacks)}
 	var opt: Dictionary = StreetSession.gen_options(snap, K)
 	if not d.boss:

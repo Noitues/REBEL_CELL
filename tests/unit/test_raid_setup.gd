@@ -51,7 +51,7 @@ func test_new_state_equals_the_page_raw_state() -> void:
 			bad.append("%s: %s" % [r["file"], why])
 	for b in bad:
 		gut.p("  " + b)
-	assert_eq(fix.size(), 34, "34 golden raids (v40 selection)")
+	assert_eq(fix.size(), 35, "35 golden raids (v40 selection; v43: + raid50-locker)")
 	assert_eq(bad.size(), 0, "newState equals the page for every golden raid (%d / %d)" % [fix.size() - bad.size(), fix.size()])
 
 

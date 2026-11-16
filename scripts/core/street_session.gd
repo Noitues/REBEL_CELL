@@ -56,6 +56,8 @@ const RACK_FIGHT_TYPE := "elite"
 
 var c: BCampaignState = null
 var K: TakeoverContent = null
+## The raid content (the inventory size a lost operative's weapon locker is cut to); null = RaidContent.shared().
+var RK: RaidContent = null
 var fs: TakeoverSession = null
 ## "" while the street runs; cleared / dead once it is over (S7 claims the site / goes back to the city).
 var over: String = ""
@@ -403,6 +405,7 @@ func street_death(op: BOperativeState, rec: Dictionary, n: StreetNodeState) -> D
 		o.saved = true
 	elif op != null:
 		rec["runnerLost"] = true
+		lose_locker(op)
 		c.crew.erase(op)
 		var oi: int = c.ops.find(op.cls)
 		if oi >= 0:
@@ -420,6 +423,18 @@ func street_death(op: BOperativeState, rec: Dictionary, n: StreetNodeState) -> D
 
 
 ## Page `bankRun(C)`: the unbanked credits and fights become the cell's; the deck as it stands is the new bank.
+## Page `loseRunner` (v43, lockerRule 1): the weapon locker of a lost operative goes to the cell's shared inventory
+## (C.carry, best star first, cut to the raid inventory size incl. bought slots); it arrives in the next raid.
+func lose_locker(op: BOperativeState) -> void:
+	if K.lv("lockerRule") == 0 or op.keep.is_empty():
+		return
+	for e in op.keep:
+		c.carry.append({"k": e["k"], "st": e["st"]})
+	c.carry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and String(a["k"]) < String(b["k"])))
+	var rk: RaidContent = RK if RK != null else RaidContent.shared()
+	c.carry = c.carry.slice(0, rk.lever(rk.cfg, "ARMORY") + int(c.up.get("inv", 0)))
+
+
 func bank_run() -> void:
 	var s: StreetState = c.street
 	c.credits += s.unb_credits

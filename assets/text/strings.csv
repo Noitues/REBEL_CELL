@@ -284,6 +284,7 @@ AT LARGE  (%s offline),AT LARGE  (%s offline)
 AT LARGE (reserve),AT LARGE (reserve)
 AT LARGE (stationed: %s),AT LARGE (stationed: %s)
 AUDIT REPORT,AUDIT REPORT
+AUTHORIZED,AUTHORIZED
 Abandon campaign,Abandon campaign
 Abandon run,Abandon run
 Abandon the campaign?,Abandon the campaign?
@@ -894,7 +895,7 @@ BRelicData.b_relic_fence.text,+1 credit every round.
 BRelicData.b_relic_longrifle.display_name,Long Rifle schematics
 BRelicData.b_relic_longrifle.text,The Long Rifle joins the shop.
 BRelicData.b_relic_quarter.display_name,Quartermaster
-BRelicData.b_relic_quarter.text,Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots).
+BRelicData.b_relic_quarter.text,Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots). With weapon lockers: the unequipped ones carry too (the equipped ones stay in their operative's locker).
 BRoleData.b_role_block.text,"stops the front (barricades, walls, bulwark)"
 BRoleData.b_role_bombard.text,"area damage: weak per target, strong on a bunched or held group"
 BRoleData.b_role_damage.text,plain damage: no role of its own
@@ -986,7 +987,7 @@ BTalentData.b_talent_override.text,"+1 damage to a JAMMED unit, every hit."
 BTalentData.b_talent_overseer.display_name,OVERSEER
 BTalentData.b_talent_overseer.text,"Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE."
 BTalentData.b_talent_pack.display_name,PACK RAT
-BTalentData.b_talent_pack.text,"Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it."
+BTalentData.b_talent_pack.text,"Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare."
 BTalentData.b_talent_pierce.display_name,OVERPENETRATION
 BTalentData.b_talent_pierce.text,Each hit also deals 1 to every unit on the node behind the target.
 BTalentData.b_talent_quick.display_name,QUICK DRAW
@@ -1936,6 +1937,7 @@ FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OP
 FRONT,FRONT
 FROZEN,FROZEN
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
+Field Operations,Field Operations
 Fight,Fight
 Fight over: %d / %d run HP.,Fight over: %d / %d run HP.
 Fight: win it for Cycles and loot,Fight: win it for Cycles and loot
@@ -2262,6 +2264,7 @@ INTERCEPTED  //  %s,INTERCEPTED  //  %s
 INTERCEPTED  //  %s  //  CORP FILE,INTERCEPTED  //  %s  //  CORP FILE
 INTERCEPTED // %s INTERNAL MAIL,INTERCEPTED // %s INTERNAL MAIL
 INTERNAL MEMO,INTERNAL MEMO
+INTERNAL · PAGE 1 OF 1,INTERNAL · PAGE 1 OF 1
 INVENTORY,INVENTORY
 INVENTORY +1  (now %d),INVENTORY +1  (now %d)
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
@@ -3208,6 +3211,7 @@ RING LOCK,RING LOCK
 ROLLBACK [Z],ROLLBACK [Z]
 ROUND %d   TICK %d / %d,ROUND %d   TICK %d / %d
 ROUND %d / %d,ROUND %d / %d
+ROUND %d · %d,ROUND %d · %d
 ROUTE,ROUTE
 ROUTE // pick the next node,ROUTE // pick the next node
 ROUTE VIEW,ROUTE VIEW
