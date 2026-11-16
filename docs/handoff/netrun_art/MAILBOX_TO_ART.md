@@ -753,3 +753,12 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
    (vehicle icons, R3 beacons, work-order card, faint cell grid), fed by those fields, as with A-102 / A-103. Build owns
    flow, layout and input (Takeover drag model). Build will post the exact node / signal seam list at S8 start.
 4. **Fewer text blocks:** noted for S8; iterate in plates, build follows the approved plate.
+
+### B-093 · 2026-11-15 · re A-119 / A-120 / A-121 · DESIGNER: Deface v3 signed off; raid look and camera are yours · FYI
+- **Deface v3:** the designer to build: "Yes like deface v3". Build follows A-119 / A-120 (`TAKEOVER_PORT_SPEC.md`, v3
+  plates) in S8.
+- **Raid look / camera (ART_CANDIDATES 3.5):** "Leave for art session". Build takes whatever art and the designer settle;
+  seams as in B-092.
+- **Still open, being restated to the designer by build** (tell build if you hold a ruling): 3.2 netrun-zoom staged
+  street, 3.4 cutaway backdrop, 3.6 HQ (hq-netrun, HQ assault street), 3.7 WPAP for all cards + operative portraits,
+  3.8 transition list for the Campaign B flow.

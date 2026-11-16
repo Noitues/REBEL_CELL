@@ -34,6 +34,29 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: designer answers to the open port questions (evening)
+The designer answered the port session's numbered list:
+1. Generated raid layouts where one path's entry lies on another path's road (the page's own validator says
+   entry_on_other_path; DECISIONS S6b): "Fine". Kept as the page builds them; no regeneration, no re-export.
+2. PORT_SPEC 13.1b, a fight may open with a start segment broken before any answer: "Yes". It is allowed; the port follows
+   the page, and golden steps marked `known_defect` for 13.1b only are no longer defects (13.1a stands until ruled).
+3. Stale texts (TURRET / NODE fire, SCOPE, MARKS, COIL, TINKER): "Update them then". A text slice rewrites them from
+   the rules (page text edits for the export live on port-campaign-b, staleness checks stay green).
+4. Raid look and camera (ART_CANDIDATES 3.5): "Leave for art session".
+5. PORT_SPEC 10 items (retake bite, economy check, maskTypes default at G3, source-of-truth switch at G2): "No idea on
+   this yet". Still open; the port keeps the page's values and asks again at G2 / G3.
+6. The impUp prototype bug (`impup:` has no effect in campaign fights): "No", the page is not fixed. The port keeps the
+   page's behavior for parity and lists it as a known prototype quirk.
+7. NAME_MAP clashes (holding / next door / trail / backup for pin / reach / trace / support) and the new rows (site raid,
+   recall, claim order): "Make names as you need to resolve clashes". Build picks the names, checked against every
+   existing name, and logs them in NAME_MAP.
+8. GAME_DESIGN_NARRATIVE section 9 items: "No comment yet. Expect vertical slice to pass more back on that". Held for the
+   vertical slice's feedback.
+9. Deface v3 for the Takeover fight board: "Yes like deface v3". Signed off (art-pass DECISIONS "Takeover fight look is
+   Deface v3" stands; build follows A-119 / A-120).
+10. Remaining art questions: the designer believes he answered them in the art session; build found no ruling for
+   ART_CANDIDATES 3.2, 3.4, 3.6, 3.7, 3.8 there and restates them to him.
+
 ### 2026-11-15 — Campaign B port: the campaign from move 0, part 1 (slice S7; HANDOFF, raids PROVISIONAL)
 - **Landed**: `core/b_campaign_session.gd` (BCampaignSession): page newCampaign (campaign and operatives streams, HQ
   integrity, credits), genCity2 (avenues / cross streets / hack order shuffles, site kinds and seeds, Heat objectives,
