@@ -13,6 +13,7 @@ var got: Array = []
 
 
 func after_each() -> void:
+	BView.free_buried()
 	if FileAccess.file_exists(PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 

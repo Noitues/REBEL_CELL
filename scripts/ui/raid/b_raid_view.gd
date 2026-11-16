@@ -15,6 +15,9 @@ extends BView
 signal refused(text: String)
 ## The player asked to restart the raid from its first move (BGame.restart; not a move).
 signal restart_requested
+## The player opened the HQ workshop (BGame.open_hq; the briefing and the aftermath, where the workshop's moves are
+## legal: the page's bot buys devices and slots there).
+signal hq_requested
 
 const STEP_BRIEF := "brief"
 const STEP_PLAN := "plan"
@@ -45,6 +48,9 @@ var _preview: BRaidState = null
 var _preview_key: String = ""
 var _play_t: float = 0.0
 var _grounded: bool = false
+## The raided place (lots), cached per raid (the land search runs once).
+var _lot := Vector2.ZERO
+var _lot_key: String = ""
 
 
 func _ready() -> void:
@@ -185,6 +191,18 @@ func _board_rect() -> Rect2:
 	return Rect2(LEFT_W, 0, v.x - LEFT_W - RIGHT_W, v.y - STRIP_H)
 
 
+## The raided place on the 3D city (lots; BRaidStage.target_lot on the city this view draws).
+func target_lot() -> Vector2:
+	if board == null or board.rs == null:
+		return BRaidStage.view_lot(CityView3D.CONFIG)
+	var key: String = "%s/%d/%d/%d" % [str(gs.c.rctx.get("seed")), gs.c.raids.size(), board.rs.grid.w, board.rs.grid.h]
+	if key != _lot_key:
+		var plan: CityPlan = CityPlan.for_seed(_city.city_seed if _city != null else CityPlan.current_seed())
+		_lot = BRaidStage.target_lot(CityView3D.CONFIG, plan, gs.c, board.rs.grid)
+		_lot_key = key
+	return _lot
+
+
 ## Seats the camera on the raid grid and lays the board under it (Call Down from refresh / resize).
 func _place() -> void:
 	if gs == null or board == null or not is_instance_valid(board):
@@ -194,9 +212,10 @@ func _place() -> void:
 	board.size = r.size
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
-	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size)
-	board.centers = BRaidStage.centers(cfg, g, cam)
-	board.polys = BRaidStage.polys(cfg, g, cam)
+	var at: Vector2 = target_lot()
+	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at)
+	board.centers = BRaidStage.centers(cfg, g, cam, at)
+	board.polys = BRaidStage.polys(cfg, g, cam, at)
 	if _city != null:
 		_tex.position = r.position
 		_tex.size = r.size
@@ -393,6 +412,13 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	add_child(box)
 	var text: String = ""
 	var move: String = ""
+	if sp == STEP_BRIEF or sp == STEP_AFTER:
+		var hq := Button.new()
+		hq.name = "OpenHq"
+		hq.text = tr("HQ WORKSHOP")
+		hq.pressed.connect(func() -> void: hq_requested.emit())
+		buttons["OpenHq"] = hq
+		box.add_child(hq)
 	match sp:
 		STEP_BRIEF:
 			var room: int = gs.c.credits - gs.raid.slot_cost_total()

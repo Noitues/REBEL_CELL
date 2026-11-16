@@ -88,3 +88,29 @@ Colors: `BRaidLook` (role / class / unit colors, weapon tag) is the placeholder 
 - Art's raid look on the seams; motion of the playback (units move between ticks: one jump per tick now, PLAY steps by
   `raid_move`'s duration).
 - Units placed per frame cell with a small id offset; walls (`frame.walls`) and snipes not drawn yet.
+
+## S8d (2026-11-16, branch port-b/s8d): raid polish + G3 playability
+- **Launch (G3):** `tools/play_campaign_b.cmd` or `godot --path . res://scenes/b/b_game.tscn` (project.godot untouched;
+  S10 swaps the main scene). How to play, keys, save / load, F2, known gaps: `docs/handoff/G3_PLAYTEST.md`.
+- **Raid board:** playback draws the frame's walls (`frame.walls` hp over the round record's hp0: a bar across the
+  road cell, "hp/hp0", struck when broken) and the tick's snipes (`ev.snipes`: dashed red line from the shooter unit
+  to each post or DECOY hit, "-n" suppression). `BRaidLook.WALL`.
+- **Raid on the city:** `BRaidStage.target_lot(cfg, plan, c, g)`: the rules' street grid ([col, row] stations, our HQ
+  col 0, Corp HQ col TIERS + 1) laid from our HQ's lot to the Corp HQ's lot on the CityPlan (rows ROW_LOTS apart), the
+  raid on its route's last station, moved to the nearest spot where the whole grid is on land (`on_land`). Presentation
+  only (Campaign B sites have no city lots in the rules); falls back to `views["raid"]`. Cached per raid in the view.
+- **HQ WORKSHOP** on the raid briefing and aftermath (`BRaidView.hq_requested` -> `BGame.open_hq`): the golden bot buys
+  devices / inventory / depot / vault / weapon slots there; without it those moves had no control (13 dead ends).
+- **Whole campaign by mouse:** `tests/integration/test_b_campaign_mouse.gd` (full tier, ~75 s): golden seed 2 title ->
+  end screen through the on-screen controls (513 moves pressed, every fight's first move + first of each kind +
+  every CONTINUE through the fight view, 2276 other fight moves straight to the session), 4 raids incl. the PURGE,
+  0 dead ends, 0 orphans. The page bot's two pseudo-moves (slot kinds, raid planning) are injected.
+- **Orphans:** BFightView, BHqScreen, BEndScreen and BMenuScreen bury removed nodes (`BView.bury` / `BView.clear`)
+  instead of `queue_free` (30940 orphans in the campaign test before, 0 after).
+- **Captures:** `tools/b_capture/b_g3_capture.tscn` (shop, raid playback with walls, HQ, menu, end won / lost) beside
+  `b_capture` and `b_raid_capture`; sheet `D:/rc_tmp/port_b/s8d/g3_contact_sheet.jpg`.
+- **Staged street (A-133):** b_street_view never calls `CityZoomSegment.pick_or_default` (it stages
+  `BStreetStage.target_for`, the default target), so there is no per-refresh pick to cache. A per-site pick, when
+  wanted, must be cached per street.
+- **Left:** snipes did not occur in the captured golden raid (drawn, not yet seen in a capture); small raid grids are
+  small in the raid frame (camera clamp `raid_fit_min`); art's raid look, motion of the playback.

@@ -87,9 +87,7 @@ func _say(text: String, refused: bool) -> bool:
 
 ## Rebuilds the menu.
 func refresh() -> void:
-	for ch in get_children():
-		remove_child(ch)
-		ch.queue_free()
+	BView.clear(self)
 	buttons.clear()
 	var bg := ColorRect.new()
 	bg.color = Palette.NIGHT_SKY

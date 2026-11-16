@@ -221,6 +221,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_b_campaign_mouse.gd": {
+			"seconds": 300.0,
+			"tier": "full"
+		},
 		"res://tests/integration/test_campaign_flow.gd": {
 			"seconds": 5.7,
 			"tier": "fast"

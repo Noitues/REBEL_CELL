@@ -94,9 +94,7 @@ func campaign_facts() -> Array:
 
 ## Rebuilds the folder from the session.
 func refresh() -> void:
-	for ch in get_children():
-		remove_child(ch)
-		ch.queue_free()
+	BView.clear(self)
 	buttons.clear()
 	if gs == null:
 		return

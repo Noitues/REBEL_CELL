@@ -1,0 +1,196 @@
+extends GutTest
+## S8d flow test (G3 playability; CP-001.1 flow test, raids PROVISIONAL): a whole golden campaign (seed 2, won, 4
+## raids with the PURGE) played through BGame's on-screen controls, title to end screen: the class pick, the map
+## (site clicks, ADVANCE, the HQ workshop / recruit overlay opened from the map), the street (room clicks), the fights
+## (program presses at the hovered wedge, COMMIT, CONTINUE), rewards / shops / events, every raid's briefing (the
+## credits spin box, DEPLOY), planning (SEND IT), playback (DONE) and aftermath (relic picks, CONTINUE), the end screen.
+## Each fight's first move, the first move of every kind and every move that leaves a fight go through the fight view;
+## the other fight moves go straight to the session (the fight view's rebuild is the slow part; test_b_screens_flow
+## plays whole fights through it). The page bot's two pseudo-moves (slot kinds, raid planning) are injected as the
+## golden replay does. A move with no enabled control on screen is a dead end: the test lists them and fails.
+
+const SCENE := "res://scenes/b/b_game.tscn"
+const Golden := preload("res://tests/unit/test_campaign_golden.gd")
+const Gen := preload("res://tests/unit/test_street_generator.gd")
+const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const FILE := "01_seed2_won.json"
+const SAVE := "user://gut_campaign_mouse_b.save"
+
+var game: BGame = null
+## Moves with no enabled control on the shown screen: "index move (screen)".
+var dead: PackedStringArray = []
+## Screens a move was pressed on, and transitions (from>to) seen through the controls.
+var screens: Dictionary = {}
+var hops: Dictionary = {}
+var _stale: bool = false
+
+
+func before_each() -> void:
+	game = add_child_autofree(load(SCENE).instantiate())
+	game.save_path = SAVE
+	dead.clear()
+	screens.clear()
+	hops.clear()
+
+
+func after_each() -> void:
+	BView.free_buried()
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+
+
+## Every enabled, visible Button under `n` whose move is `m` (button meta, or a screen's `buttons` map).
+func _find(n: Node, m: String) -> Button:
+	var map: Variant = n.get("buttons") if n is Control else null
+	if map is Dictionary and (map as Dictionary).has(m):
+		var b0: Variant = (map as Dictionary)[m]
+		if b0 is Button and is_instance_valid(b0) and (b0 as Button).is_visible_in_tree() and not (b0 as Button).disabled:
+			return b0
+	for ch in n.get_children():
+		if ch is Button and String(ch.get_meta("move", "")) == m and (ch as Button).is_visible_in_tree() and not (ch as Button).disabled:
+			return ch
+		if ch is Button and m == TakeoverSession.MOVE_END and ch.name == "Commit" and not (ch as Button).disabled:
+			return ch
+		var f: Button = _find(ch, m)
+		if f != null:
+			return f
+	return null
+
+
+## Presses the control of move `m` on the shown screen like a player; false = no control (a dead end).
+func _press(m: String) -> bool:
+	if _stale:
+		game.refresh()
+		_stale = false
+	var v: Control = game.view
+	var sc: String = game.gs.c.screen
+	# A finished round's playback is closed with DONE before the next planning move (view only).
+	if v is BRaidView and (v as BRaidView).step() == BRaidView.STEP_PLAYBACK:
+		var done: Button = (v as BRaidView).buttons.get("Primary")
+		if done == null:
+			return false
+		done.pressed.emit()
+	if sc == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
+		var rest: String = m.substr(5)
+		var hi: int = int(rest.get_slice("@", 0))
+		var at: String = rest.get_slice("@", 1) if rest.contains("@") else ""
+		if at == "+1" or at == "-1":
+			v.call("press_card", hi)
+			v = game.view
+			var spin: Button = _find(v, m)
+			if spin == null:
+				return false
+			spin.pressed.emit()
+			return true
+		v.call("set_hover", int(at) if at != "" else -1)
+		v.call("press_card", hi)
+		return true
+	if sc == BCampaignState.SCREEN_MAP and m.begins_with("site:"):
+		_close_overlay()
+		v.set("sel_op", int(m.get_slice("@", 1)))
+		v.call("click_site", m.substr(5).get_slice("@", 0))
+		return true
+	if sc == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
+		v.call("click_room", int(m.substr(3)))
+		return true
+	if sc == BCampaignState.SCREEN_BRIEF and m.begins_with("deploy:"):
+		var bring: SpinBox = (v as BRaidView).buttons.get("Bring")
+		if bring == null:
+			return false
+		bring.value = int(m.substr(7))
+	var b: Button = null
+	if game.overlay != null:
+		b = _find(game.overlay, m)
+		if b == null:
+			_close_overlay()
+			v = game.view
+	if b == null:
+		b = _find(v, m)
+	if b == null and game.overlay == null:
+		# The workshop, recruit and HQ shop live on the HQ overlay, opened from the map, the briefing or the aftermath.
+		var open: Button = v.find_child("OpenHq", true, false)
+		if open != null:
+			open.pressed.emit()
+			if game.overlay != null:
+				b = _find(game.overlay, m)
+	if b == null:
+		return false
+	b.pressed.emit()
+	return true
+
+
+## Closes the HQ overlay as its BACK does.
+func _close_overlay() -> void:
+	if game.overlay != null:
+		game.overlay.emit_signal("closed")
+
+
+func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
+	var g: Dictionary = Gen.read_json(GOLDEN.path_join(FILE))
+	var raids: Array = Golden.raids_of(FILE)
+	var moves: Array = g["moves"]
+	(game.view.get("seed_edit") as LineEdit).text = str(int(g["seed"]))
+	game.view.call("press_new")
+	assert_eq(game.gs.c.seed, int(g["seed"]), "the title starts the golden's seed")
+	var ri: int = -1
+	var bi: int = 0
+	var direct: int = 0
+	var pressed: int = 0
+	var fight_kinds: Dictionary = {}
+	var fight_start: bool = true
+	for i in moves.size():
+		var m: String = String(moves[i])
+		var gs: BCampaignSession = game.gs
+		if m == "bot:brief_slots":
+			gs.bot_slots(raids[ri]["slots_bot"])
+			_stale = true
+			continue
+		if m == "bot:raid_setup":
+			gs.inject_raid(raids[ri]["bots"][bi]["after"])
+			bi += 1
+			_stale = true
+			continue
+		var sc0: String = gs.c.screen
+		var n0: int = gs.inputs.size()
+		var kind: String = m.get_slice(":", 0) + ("@" if m.contains("@") else "")
+		var via_view: bool = true
+		if sc0 == BCampaignState.SCREEN_FIGHT and m != "continue" and not fight_start and fight_kinds.has(kind):
+			via_view = false
+		if via_view:
+			screens[sc0] = int(screens.get(sc0, 0)) + 1
+			if not _press(m):
+				dead.append("%d %s (%s)" % [i, m, sc0])
+				game.apply_intent(m)
+			pressed += 1
+		else:
+			var r: Dictionary = gs.move(m)
+			assert_true(bool(r.get("ok", false)), "move %d %s: %s" % [i, m, r])
+			_stale = true
+			direct += 1
+		if game.gs.inputs.size() != n0 + 1:
+			fail_test("move %d %s (%s) sent %d inputs; refusal: %s" % [i, m, sc0, game.gs.inputs.size() - n0, game.refusal_text()])
+			break
+		if sc0 == BCampaignState.SCREEN_FIGHT:
+			fight_kinds[kind] = true
+		fight_start = sc0 != BCampaignState.SCREEN_FIGHT
+		var sc1: String = game.gs.c.screen
+		if sc1 != sc0:
+			if via_view:
+				hops["%s>%s" % [sc0, sc1]] = true
+			if sc1 == BCampaignState.SCREEN_BRIEF:
+				ri += 1
+				bi = 0
+	if _stale:
+		game.refresh()
+	gut.p("%s: %d moves pressed on screen, %d fight moves direct; screens %s; transitions %s" % [FILE, pressed,
+		direct, str(screens), str(hops.keys())])
+	gut.p("dead ends: %s" % (", ".join(dead) if not dead.is_empty() else "none"))
+	BView.free_buried()
+	gut.p("orphans after the campaign: %d" % Node.get_orphan_node_ids().size())
+	assert_eq(dead, PackedStringArray(), "every move had its control on screen")
+	assert_eq(ri + 1, raids.size(), "every raid of the golden briefed")
+	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_END, "the campaign ends")
+	assert_true(game.view is BEndScreen, "the end screen is shown")
+	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT,
+			BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]:
+		assert_true(screens.has(sc), "a move pressed on the %s screen" % sc)
