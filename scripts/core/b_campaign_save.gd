@@ -7,9 +7,12 @@ extends RefCounted
 ## A save of another game, another kind, an older or a newer format is refused with the reason, never half loaded.
 
 const KIND := "rebel_cell.campaign_b"
-## The save format. 1 = slice S7 part 2 (seed + inputs + digest). A format change bumps it; older saves are refused
-## (save compatibility is not required: ruling 2026-10-05).
-const VERSION: int = 1
+## The save format. 1 = slice S7 part 2 (seed + inputs + digest); 2 = SY4c (prototype v43: an operative's keep entries
+## are its weapon locker {k, st, mod, lk, eq}, raid weapons carry lk / cy, lost operatives fill the shared carry: a
+## format 1 save replays under other rules). A format change bumps it; older saves are refused (save compatibility is
+## not required: ruling 2026-10-05). 3 = SY4d (prototype v44: the city armory, the site stock C.siteStock, the sold
+## offers C.armSold, the Armory / Resupply raid shop: a format 2 save replays under other rules).
+const VERSION: int = 3
 const WHY_FOREIGN := "foreign_save"
 const WHY_OLD := "old_save"
 const WHY_NEW := "newer_save"

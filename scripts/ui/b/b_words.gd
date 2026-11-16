@@ -21,7 +21,7 @@ static func why(r: Dictionary) -> String:
 		"hp_cap":
 			return _t(TranslationServer.translate("Only a segment at %d integrity or less.")) % [int(r.get("cap", 0))]
 		"rule", "junk":
-			var t: String = String(r.get("text", ""))
+			var t: String = clean_text(String(r.get("text", "")))
 			return t if t != "" else _t(TranslationServer.translate("The program's own rule refuses it."))
 		"workshop_refused":
 			match String(r.get("rule", "")):
@@ -58,16 +58,62 @@ static func why(r: Dictionary) -> String:
 			if String(r.get("rule", "")) == "bring":
 				return _t(TranslationServer.translate("Bring at most %d credits.")) % [int(r.get("most", 0))]
 			return _t(TranslationServer.translate("Deploy with a number of credits."))
+		"armory_refused":
+			match String(r.get("rule", "")):
+				"off": return _t(TranslationServer.translate("The city armory is closed."))
+				"closed": return _t(TranslationServer.translate("The armory opens on the city map, between raids."))
+				"no_station": return _t(TranslationServer.translate("No armory there: station an operative there first."))
+				"sold": return _t(TranslationServer.translate("Sold: the offer comes back after the next raid."))
+				"no_op": return _t(TranslationServer.translate("Pick an operative stationed there."))
+				"locker_full":
+					return _t(TranslationServer.translate("%s's locker is full (%d spare weapons).")) % [String(r.get("op", "")), int(r.get("max", 0))]
+				"stock_full":
+					return _t(TranslationServer.translate("The %s stock is full (%d devices).")) % [String(r.get("station", "")), int(r.get("max", 0))]
+			return _t(TranslationServer.translate("Not an armory item."))
+		"resupply_no_reroll":
+			return _t(TranslationServer.translate("No reroll in the Resupply: only the round 1 Armory rerolls."))
 		"round_refused":
 			match String(r.get("rule", "")):
 				"pending": return _t(TranslationServer.translate("Pick the talent on offer first."))
 				"result": return _t(TranslationServer.translate("The raid is over."))
 			return _t(TranslationServer.translate("The round cannot start."))
 	# Raid planning and docking refusals carry the rules' own sentence (RaidPlan / RaidDock / RaidPlacement).
+	var mapped: String = dock_word(code)
+	if mapped != "":
+		return mapped
 	var txt: String = String(r.get("text", ""))
 	if txt != "" and RAID_TEXT_CODES.has(code):
-		return txt
+		return clean_text(txt)
 	return code_word(code)
+
+
+## The view sentence of a docking refusal (v42 slots: street cells within reach of the operative's post); the rules'
+## own text names the v40 sockets and a lever, so the player never reads it. "" for any other code.
+static func dock_word(code: String) -> String:
+	match code:
+		"not_a_socket", "too_far":
+			return _t(TranslationServer.translate("Not a slot: slots are the street cells within reach of the operative's post (lit on the map)."))
+		"not_a_street":
+			return _t(TranslationServer.translate("Not a slot: only street cells take a piece here."))
+		"safehouse":
+			return _t(TranslationServer.translate("Not a slot: the safehouse takes no piece."))
+		"corp_entry":
+			return _t(TranslationServer.translate("Not a slot: the corp's entry takes no piece."))
+		"socket_taken":
+			return _t(TranslationServer.translate("That slot is full."))
+		"slot_piece":
+			return _t(TranslationServer.translate("That slot already holds a piece: one weapon or one device per slot."))
+	return ""
+
+
+## A rules sentence cleaned for the player: a lever name never shows ("(lever slotShare)" goes), v40 "socket" is "slot".
+static func clean_text(txt: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\s*\\(\\s*levers?\\s+[A-Za-z0-9_]+\\s*\\)")
+	var out: String = re.sub(txt, "", true)
+	out = out.replace("Sockets", "Slots").replace("Socket", "Slot").replace("sockets", "slots").replace("socket", "slot")
+	out = out.replace("street intersections", "street cells")
+	return out
 
 
 ## Raid refusal codes (RaidPlan / RaidDock / the raid's undo) whose record carries the rules' sentence.
@@ -88,6 +134,12 @@ static func short(r: Dictionary) -> String:
 		"inventory_full": return _t(TranslationServer.translate("full"))
 		"not_planning": return _t(TranslationServer.translate("not now"))
 		"no_such_thing": return _t(TranslationServer.translate("none"))
+		"resupply_no_reroll": return _t(TranslationServer.translate("no reroll"))
+		"armory_refused":
+			match String(r.get("rule", "")):
+				"sold": return _t(TranslationServer.translate("sold"))
+				"locker_full": return _t(TranslationServer.translate("locker full"))
+				"stock_full": return _t(TranslationServer.translate("stock full"))
 	return why(r)
 
 

@@ -114,22 +114,52 @@ static func _weapon_rar(k: RaidContent, key: String) -> int:
 ## The three shops in order (page rollShop = rollWShop, rollDShop, rollMShop).
 static func roll_shop(s: BRaidState, k: RaidContent) -> void:
 	roll_weapon_shop(s, k)
+	roll_device_shop(s, k, s.lv.shop_devices)
+	roll_mod_shop(s, k, s.lv.mod_shop)
+
+
+## Page `rollResupply(s)` (v44, armoryRule 1, round 2 on): resupplyOffers offers in total, weapon, device, mod in
+## turn (2 = one weapon and one device), each drawn with the shop's own roll.
+static func roll_resupply(s: BRaidState, k: RaidContent) -> void:
+	var n: int = maxi(0, s.lv.resupply_offers)
+	var per: Array[int] = [0, 0, 0]
+	for i in n:
+		per[i % per.size()] += 1
+	roll_weapon_shop(s, k, per[0])
+	roll_device_shop(s, k, per[1])
+	roll_mod_shop(s, k, per[2])
+
+
+## Page `isResupply(s)` (v44): the raid's shop is the Resupply (armoryRule on and round 2 or later); round 1 is the
+## Armory, the full shop.
+static func is_resupply(s: BRaidState) -> bool:
+	return s.lv.armory_rule != 0 and int(s.d.get("round", 1)) >= 2
+
+
+## The device shop of `n` offers (page rollDShop).
+static func roll_device_shop(s: BRaidState, k: RaidContent, n: int) -> void:
 	var R: BRaidRulesData = k.raid_rules()
 	var ds: Array = []
-	for i in s.lv.shop_devices:
+	for i in n:
 		ds.append(rar_pick(s, k, Array(R.device_order), func(key: String) -> int: return (k.devices[key] as BDeviceData).rar))
 	s.d["dshop"] = ds
+
+
+## The mod shop of `n` offers (page rollMShop).
+static func roll_mod_shop(s: BRaidState, k: RaidContent, n: int) -> void:
+	var R: BRaidRulesData = k.raid_rules()
 	var ms: Array = []
-	for i in s.lv.mod_shop:
+	for i in n:
 		ms.append(rar_pick(s, k, Array(R.mod_order), func(key: String) -> int: return (k.mods[key] as BModData).rar))
 	s.d["mshop"] = ms
 
 
-## The weapon shop alone (a reroll redraws only this one).
-static func roll_weapon_shop(s: BRaidState, k: RaidContent) -> void:
+## The weapon shop alone (a reroll redraws only this one, always the full lever SHOP count, as the page does);
+## `n` < 0 = s.lv.shop.
+static func roll_weapon_shop(s: BRaidState, k: RaidContent, n: int = -1) -> void:
 	var p: Array = weapon_pool(s, k)
 	var out: Array = []
-	for i in s.lv.shop:
+	for i in (s.lv.shop if n < 0 else n):
 		out.append(rar_pick(s, k, p, func(key: String) -> int: return _weapon_rar(k, key)) if not p.is_empty() else null)
 	s.d["shop"] = out
 

@@ -69,6 +69,104 @@ Consequence for parity (build's default, logged for the designer): raid layouts 
 city-driven in the port; the prototype has no 3D city. The prototype goldens keep proving the rules on their own layouts
 (a golden mode the tests use), the game plays the city-built layouts. Rules stay data-driven and bit-exact given a layout.
 
+### 2026-11-16 — Campaign B port: port synced to prototype v44, the armory before the raid and the resupply between rounds (slice SY4d)
+- **Integration first:** port-b/sy4d = port-b/sy4c (ab054a96, v43 lockers) merged with port-campaign-b (0bf86795, screens
+  S8a-S8e, art's looks, v42), then port-b/s8f (b25b7027, view-only player-text fixes) and art/street-plate-match
+  (959b8b32, view-only street dress), the integration branch until the designer fast-forwards port-campaign-b.
+  strings.csv re-exported after each merge; `test_import_b` allows `tr("ARCHIVE")` in `b_end_screen.gd` (A-136, the D1
+  memo's department label); `test_no_bare_id_sort` skips game-v2's frozen Godot combat prototypes (`tools/proto_combat`,
+  `proto_hybrid`, `proto_lanewheel`, `proto_slice`): their bare sorts were the long-standing known red, and the merge
+  touched the test file, so its own commit hook ran it. Every other scripts/ and tools/ file is still scanned.
+- **Base:** game-v2 41767f00 (v44-1: page b468d3de, export da66a0e1, view fix 026ecad2, bench + BASELINE 41767f00, the
+  bench NOT port scope); page build `v44-2` = v44-1 + the export hooks + the `pinRule` description edit. Hook proof
+  (plain v44 page vs the hooked page): 102 files, 15624 steps, 0 differences. Export twice byte-identical (843 levers);
+  `replay_golden.js` 102 files, 15624 steps, 0 mismatches. `rng_audit.js` names the city armory roll (`armoryRoll`, its
+  own state per station and raid) as a documented stream (the audit flagged it UNRESOLVED otherwise).
+- **Goldens:** no existing fight or raid golden changed; the prototype's `raid50-armory` is appended after the port's raids
+  (`raids/36_raid50_armory.json`; the prototype numbers it 34, the port keeps `34_siteraid_75_0`). The three bot
+  campaigns re-recorded (`--record-campaigns 2,3,4`: 2515 / 4161 / 4822 moves, all won; every one changes: the Resupply
+  from round 2 changes the raid bot's buys). Every fixture exporter re-run.
+- **Probes (new `tools/proto_web/export/armory_fixture.js`, read only; `tests/fixtures/b_campaign/armory.json`):** the
+  raid digest does not carry the shop contents, the reroll block or the city armory, so the campaign goldens are replayed
+  on the page and probed: 61 map probes (every station's offers and prices, 2260 armory move cases on copies: 1788 legal buys, 1170 weapon / 618 device, and every refusal kind incl. crafted full-stock / full-locker / no-credit cases) and 86 raid shop probes (62 of them Resupply rounds: shops, rare offer, reroll block). `test_raid_armory` replays the same goldens through the port and compares every
+  probe.
+- **Raid rules (raid lever `armoryRule`, 0 in LVDEF, set from the campaign lever):** round 1 is the Armory (the full
+  shop, as before); from round 2 the Resupply rolls `resupplyOffers` offers in total, weapon, device, mod in turn
+  (`RaidRolls.roll_resupply`), the reroll is refused (`RaidPlan.why_reroll`, code `resupply_no_reroll`, RELAY free rerolls
+  included) unless `resupplyReroll`, and the round-3 rare offer opens only with `resupplyAuction`. A reroll in the
+  Resupply (resupplyReroll 1) redraws the full SHOP count, as the page's rollWShop does. Income and interest unchanged.
+- **City armory (`BCampaignArmory`, campaign lever `armoryRule` 1; 0 = v43 exactly):** every station (HQ with an
+  operative, a claimed site with one) offers `armoryCityOffers` weapons and `armoryCityDevices` devices with the shop's
+  rolls from the page's seed (station id hash, raid count, campaign seed), fixed until the next raid resolves
+  (`C.armSold` {n, STATION: {w, d}}), campaign credits, no reroll, the map only. `arm:w:ST:I@OP`: the weapon into that
+  operative's locker (`{k, st 1, mod null, lk 1, eq}`; eq 1 when a slot is free, else a spare; refused at `lockerMax`
+  spares). `arm:d:ST:I`: the device into `C.siteStock[ST]` (cap `siteStockMax`). The stock of the raid's station (the
+  raided site, else HQ: the PURGE and road raids) enters the raid inventory in makeRaid (`src: stock`), leaves the stock
+  at deploy, the unplaced stock devices come back at raid end (cut to the cap), and a site no longer claimed loses its
+  stock (pruned at raid end and on the way back to the city). At raid end (with lockerRule 1) the unequipped drafted
+  weapons the site paid for (not starters, not from the shared inventory, not claimed by a locker) go to the defender's
+  locker (lowest-id raid operative stationed at a site, else the lowest id), best star first then lowest id, up to
+  `lockerMax` spares; every locker is then cut to `lockerMax` spares (the oldest stay). Refusals carry the page's own
+  sentence (`text`); the screens use BWords' words (no lever names).
+- **Save:** `BCampaignSave.VERSION` 3 (format 2, v43, refused with the reason, test). Levers: 5 campaign + 4 raid rows
+  with descriptions and their generated config groups (count asserts in `test_import_b`: 555 non-raid, 843 levers).
+- **Screens (minimum, mouse reachable):** `b_map_view.gd` lists each station's armory (weapon offers for the picked
+  operative if stationed there, else the station's first; device offers into the stock; the lockers' spares and the stock
+  in one line), every buy a move button with its refusal in words; `b_raid_view.gd` heads the shop ARMORY (round 1) or
+  RESUPPLY (round N); `b_words.gd` words for `armory_refused` / `resupply_no_reroll`. Art owns the look.
+- **Not built (the prototype has none):** a merge at a station; the bot never buys at the city armory, so the campaign
+  goldens carry no armory buy: the probes and `test_raid_armory`'s crafted cases cover the moves, and the prototype's
+  `raid50-armory` raid golden covers a locker weapon and a site stock arriving in a raid.
+- **Open for the designer:** the word "Armory" is also the mainline (wheel-era) asset store and the raid lever ARMORY
+  (inventory size); the page uses it both for the round-1 shop and the station shop (NAME_MAP SY4d rows).
+
+### 2026-11-16 — Campaign B port: port synced to prototype v43, raid weapons kept per operative: the weapon locker (slice SY4c)
+- **Base:** game-v2 6c30f3ea (v43-1: page 23f84e95, export f4bd602e, bench + BASELINE 6c30f3ea) merged into port-b/sy4c
+  (from port-campaign-b 6a99f5c0); page build `v43-2` = v43-1 + the export hooks (`__XP`, `AM.__export`) + the `pinRule`
+  description edit. game-v2 has moved on (b468d3de, v44: armory before the raid, resupply): NOT taken here.
+  Hook proof (plain v43 page vs the hooked page): 101 files, 15865 steps, 0 differences. Re-export twice byte-identical
+  (834 levers); `replay_golden.js` 101 files, 15865 steps, 0 mismatches.
+- **The balance bench (`tools/proto_web/balance/`, 6c30f3ea) is prototype tooling, NOT port scope:** merged as files only.
+- **Goldens:** no existing fight or raid golden changed (the prototype's 0 mismatches; the port's own fight / raid
+  selection re-exported with 0 file changes); the prototype's new `raid50-locker` is appended after the port's raids
+  (`raids/35_raid50_locker.json`; the prototype numbers it 33, the port keeps `33_siteraid_50_2` / `34_siteraid_75_0`).
+  The three bot campaigns re-recorded (`--record-campaigns 2,3,4`): seeds 2 and 3 play the same moves as v42 (2934 /
+  3725), seed 4 changes its moves (5094, still won); every campaign digest moves (lockers in the crew, the shared
+  inventory). Every fixture exporter re-run. **Across raids** (the port's campaign goldens; the prototype has no golden
+  crossing two raids): seed 2 carries Mako's SMG star 1 from raid 2 to raid 4 (through raid 3, which Mako sits out),
+  seed 3 Nell's FLAMER star 2 from raid 2 to raid 4 (both equipped first at the start); seed 4 loses two operatives
+  with a locker (Jinx's FLAMER, Ozzy's BOUNTYG) to the shared inventory, which arrives tagged cy in raids 2, 3 and 4
+  (5 weapons) and, unequipped, stays shared. No spare (eq 0) and no PACK RAT spare occur in the three campaigns: the
+  crafted cases in `test_raid_locker` cover them.
+- **Rule (lever `lockerRule`, campaign 1; 0 = v42 exactly):** an operative keeps every drafted weapon it holds when a
+  raid ends (held or overrun, any star, with its mod) as its weapon locker (`keep` entries `{k, st, mod, lk: 1, eq}`);
+  the next raid equips the locker first, then the starter (`RaidSetup._roster`); a locker weapon left in the inventory
+  (`w.lk` = its owner) stays that operative's locker as a spare (eq 0). A lost operative's locker goes to the shared
+  inventory `C.carry` (`StreetSession.lose_locker`, best star first, cut to ARMORY + bought inventory slots); the
+  shared inventory arrives in the next raid's inventory tagged `cy` whether or not the Quartermaster is held; unclaimed
+  it stays shared; equipped, it becomes that operative's locker. Restationed / sent-home operatives keep it (it is on
+  the operative). `RaidDock.sup_kept` (dockSupKeep) covers locker weapons (`w.lk`). makeRaid (the briefing preview and
+  deploy) builds the roster with the lockers, so the preview counts them before setup.
+- **Relics (texts updated, none retired):** PACK RAT (the keep-extra talent rule, no content id in code) with
+  `lockerPackSpare` 1 keeps one unequipped spare (the best unequipped drafted weapon nobody's locker took; 0 = nothing
+  extra); the Quartermaster keeps every unequipped weapon no locker claimed in the shared inventory.
+- **Save:** `BCampaignSave.VERSION` 1 -> 2 (the keep entries changed shape, raid weapons gain lk / cy); a format 1 save is
+  refused as `old_save` with the reason in words (test). Raid records' new `cBefore`, `wHeld`, `wStars` (bench fields,
+  not in digests) are not ported.
+- **Screens:** the HQ screen (`b_hq_screen.gd`) and the raid facts (`b_raid_facts.gd`) read only `k` / `st` / the count
+  of `keep`, which the locker keeps: no view edit. The page's locker chip and crew-panel wording ("locker", "(spare)")
+  are for the screens agent (NAME_MAP row SY4c).
+- **Tests:** `test_raid_locker` (new, fast tier: the levers are data; the locker keeps every held drafted weapon and its
+  spare; lockerRule 0 = v42 keptOf; PACK RAT's spare and lockerPackSpare 0; the Quartermaster; a locker equips first
+  and the briefing preview equals the deployed raid; a lost operative's locker to the shared inventory, its arrival as
+  cy, an equipped cy weapon becoming a locker and the rest staying shared; lockerRule 0 sends nothing; restation keeps
+  it; dockSupKeep covers a locker gun, and its refusal names the locker's owner: `RaidPlan.why_equip` read `own` only);
+  `test_b_campaign_save` (a format 1 save refused); the golden raid count asserts 34 -> 35 (`test_raid_golden`,
+  `test_raid_setup`: `raid50-locker` replays exactly, the port's raid start equals the page's with a locker roster);
+  the campaign goldens prove the locker across raids (page `deploy.opt` roster keep, the deployed raid state and the
+  aftermath crew compared per raid, save / load included). Page field names `lk` / `cy` are consts in BCampaignRaid
+  (`lk` is also a plan step id, which the content-id scan of test_import_b flags as a literal).
+
 ### 2026-11-16 — Raid look on the S8c seams (art, branch art/raid-look; build queue item 6)
 Deface v3 / raid direction C (art-pass `docs/concepts/raid_v3/NOTES.md` set 7, designer rulings 2026-11-15) on the raid
 screen's seams, view only, under `scripts/ui/raid/look/` (B-092); numbers and colours in `content/config/raid_look.tres`
@@ -12940,3 +13038,19 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   test_city3d_spike). Solace: a gate whose street lot is a Site lot is dropped, and pond points are clamped to 1.45 lots (both latent, exposed by the new grid). Neon kit: two bare sorts fixed earlier.
 - Open for the designer: the Solace lawn, the Site rule (Sites on A2 road / park lots, 773 over 25 seeds, none moved), and whether park strips under decks should be surface parking or yards (a new lot kind
   the view would have to draw) instead of lawn.
+
+## S8f street plate match (art-pass branch art/street-plate-match, 2026-11-16)
+- The Campaign B netrun street (`BStreetView` / `BStreetStage`) now uses the pose and dress of art's staged-run plates
+  (`tools/look_parity/nr_zoom.gd --zr --run=L --anchor=hq:meridian`), view only:
+  1. The round-1 per-zoom layers (`CityZoomLayers`) are off. The plates run the zoom rules only. The layers drew the blade signs,
+     light boxes and prop slabs over the frontage.
+  2. The street city gets `CityViewMotion`, as the HQ city does (`NeonCity`). It drives `CityView3D.set_night_share`, the art
+     look: lit windows, corp tints, the r6 grade, ink and fog 0.04 (it was 0.22). Without it the towers were dark and unlit.
+  3. The page holds the netrun band (`band_lock`). The network decal is hidden. The picture takes the G1 2D finish.
+  4. The run is picked near the HQ named by the new `CityConfig.zr_b_street_anchor_hq` (default `meridian`, as on the
+     plates), at the picked run's own length (`CityZoomTarget.half_len_for`).
+- Test: `tests/unit/test_b_street_plate_match.gd`.
+- Not matched (game side): Campaign B draws the default city (`CityConfig.city_seed` 7). The plates draw campaign A's seed-7
+  city (`CampaignRules.city_seed_for(7)`), so the buildings around the run differ.
+- Open questions for the designer: (a) Should Campaign B's city be the campaign's own city seed, like the A campaign?
+  (b) Should every street stage near one HQ, or near its own site? Meridian is the only HQ the slope gate accepts (B-103 NOTES).

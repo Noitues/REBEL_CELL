@@ -9,7 +9,7 @@ vm.createContext(ctx);
 const names = ("openingRows openingCheck streetCfg runMaxHp siteRaidTarget siteRaidRoute siteRosterOf siteRaidOn smallEvacEnd stnActive evacWhy evacMove stationMove advMoves recallRosterOf " +
   "CMA_BOT AM TK TKB CL CMA newCampaign doMove legal apiState stn stOf raidForecast rosterOf routeFor beginRaid maybeRaid noRun reachInfo siteOf claimedIds pinOf nbrIds thrList nextThr " +
   "heatAdd makeRaid raidCfg claimSite stationWhy CL0 deploy aftermath afterDone traceRoad restPrice doMove0 stnState BUILD_ID addOp toCity nextFloor streetDeath streetOver clearHeat " +
-  "raidCrew occupants siteState runOp OPK loseRunner FCS DEV").split(" ");
+  "raidCrew occupants siteState runOp OPK loseRunner FCS DEV lockerOf lockTx").split(" ");
 vm.runInContext(code + "\n;" + names.map(n => "this." + n + "=(typeof " + n + "!==\"undefined\"?" + n + ":undefined)").join(";") +
   ";this.getCUR=()=>CUR;this.setCUR=c=>{CUR=c};", ctx);
 ctx.PAGE = F;

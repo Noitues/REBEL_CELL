@@ -1759,6 +1759,9 @@ extends Resource
 @export var zr_run_margin_lots: float = 1.0
 @export var zr_run_back_lots: float = 1.0
 @export var zr_run_fill_search_lots: int = 4
+## Campaign B netrun street (S8f plate match, art/street-plate-match): the corporation HQ whose rect centre anchors the street's staged run (CityZoomSegment.pick near it), as art's
+## staged-run plates (nr_zoom --run=L --anchor=hq:meridian). Meridian is the only HQ on flat ground the run staging accepts (B-103 NOTES); empty or unknown: the default target's centre.
+@export var zr_b_street_anchor_hq: StringName = &"meridian"
 ## A staged pick (CityZoomSegment.check_staged) fills at most this share of its frontage row: the staging closes cross streets in a street wall (the core: 1 lot in 4), it never invents a whole one.
 @export var zr_run_max_fill_share: float = 0.35
 ## Round 7 motion pass: neon sign flicker (CityZoomFlicker; shaders/lib/zr_flicker.gdshaderinc). Street set: `share` of the neon signs flicker; per sign per `slot_s` seconds one event at most: a dip with

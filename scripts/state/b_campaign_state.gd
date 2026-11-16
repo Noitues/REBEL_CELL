@@ -119,11 +119,16 @@ var rstat: Dictionary = {}
 var bring: int = 0
 ## The raid's undo stack (page `C.rundo`): the raid state before each planning move since the round started.
 var rundo: Array[BRaidState] = []
-## The last aftermath record (page `C.after`), the drafted weapons the carry relic keeps (`C.carry` [{k, st}]) and
+## The last aftermath record (page `C.after`), the drafted weapons the carry relic keeps (`C.carry` [{k, st}]; v43
+## lockerRule 1: the shared inventory, also filled by a lost operative's locker; it arrives tagged cy) and
 ## the raids done (`C.done` [{st, name, grade}]).
 var after: Dictionary = {}
 var carry: Array = []
 var done: Array = []
+## v44 (armoryRule 1): the device stock bought at a station armory (page `C.siteStock` {site id or "HQ": [device key]})
+## and the armory offers sold since the last raid resolved (page `C.armSold` {n: raids so far, STATION: {w: [i], d: [i]}}).
+var site_stock: Dictionary = {}
+var arm_sold: Dictionary = {}
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.

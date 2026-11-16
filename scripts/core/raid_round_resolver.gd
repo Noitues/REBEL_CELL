@@ -1292,8 +1292,11 @@ func _round_end() -> void:
 		s.d["credits"] = int(s.d["credits"]) + lv.income + (1 if bool((s.d.get("kit", {}) as Dictionary).get("fence", false)) else 0)
 		s.d["freeRR"] = int(s.d["assets"]["RELAY"]) if (s.d.get("assets", {}) as Dictionary).has("RELAY") else 0
 		s.d["rrN"] = 0
-		RaidRolls.roll_shop(s, k)
-		if int(s.d["round"]) == lv.auction:
+		if lv.armory_rule != 0:
+			RaidRolls.roll_resupply(s, k)
+		else:
+			RaidRolls.roll_shop(s, k)
+		if int(s.d["round"]) == lv.auction and (lv.armory_rule == 0 or lv.resupply_auction != 0):
 			RaidRolls.open_auction(s, k)
 
 

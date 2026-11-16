@@ -20,6 +20,7 @@ const WHY_CREDITS := "not_enough_credits"
 const WHY_NO_SUCH := "no_such_thing"
 const WHY_FULL := "inventory_full"
 const WHY_RULE := "rule_refused"
+const WHY_RESUPPLY := "resupply_no_reroll"
 
 
 static func _no(why: String, text: String, extra: Dictionary = {}) -> Dictionary:
@@ -152,6 +153,8 @@ static func why_reroll(s: BRaidState) -> Dictionary:
 	var p: Dictionary = why_phase(s)
 	if not p.is_empty():
 		return p
+	if RaidRolls.is_resupply(s) and s.lv.resupply_reroll == 0:
+		return _no(WHY_RESUPPLY, "No reroll in the Resupply: from round 2 the shop is the Resupply, and only the round 1 Armory rerolls.")
 	if int(s.d.get("freeRR", 0)) > 0:
 		return {}
 	return _lack(s, reroll_cost(s), "a reroll")
@@ -205,7 +208,7 @@ static func why_equip(s: BRaidState, wid: int, oid: int) -> Dictionary:
 	if w.get("hold") != null and int(w["hold"]) == oid:
 		return _no(WHY_RULE, "%s already holds it." % String(o["cs"]))
 	if RaidDock.sup_kept(s, w, oid):
-		var ow: Variant = _o(s, w["own"])
+		var ow: Variant = _o(s, w["own"] if w.get("own") != null else w["lk"])  # v43: a locker gun names its locker's owner
 		return _no(RaidDock.WHY_SUP_KEPT, "%s covers from next door with its own guns: they stay with it in this fight." % String(ow["cs"]))
 	return {}
 

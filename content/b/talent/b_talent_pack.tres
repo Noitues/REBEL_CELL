@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "PACK RAT"
-text = "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it."
+text = "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare."
 class_id = ""
 ops = {
 "base": [{

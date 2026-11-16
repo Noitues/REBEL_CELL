@@ -47,6 +47,8 @@ var cc: BCampaignConfigData = null
 var ss: StreetSession = null
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
+## The city armory (v44, armoryRule; slice SY4d).
+var armory: BCampaignArmory = null
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
@@ -67,6 +69,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	var C := BCampaignState.new()
 	g.c = C
 	g.raid = BCampaignRaid.make(g)
+	g.armory = BCampaignArmory.make(g)
 	C.seed = maxi(1, p_seed)
 	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
 	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
@@ -386,6 +389,8 @@ func _map_move(a: String, b: String) -> Dictionary:
 		return _no(WHY_NOT_OFFERED, {"class": b})
 	if a == "shop":
 		return shop_move(b)
+	if a == "arm":
+		return armory.move(b)
 	return _no(WHY_UNKNOWN, {"move": a})
 
 
@@ -871,6 +876,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.site_id = String(c.district["site"])
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
+	ss.RK = RK
 	var snap: Dictionary = {"district": {"boss": d.boss, "reclaim": d.reclaim}, "heat": c.heat, "hacks": Array(c.hacks)}
 	var opt: Dictionary = StreetSession.gen_options(snap, K)
 	if not d.boss:
@@ -948,6 +954,8 @@ func claim_site(s: Dictionary, R: StreetState) -> void:
 
 ## Page `toCity(C, noRaid)`: back to the map, a fresh recruit pool, a queued raid starts.
 func to_city(no_raid: bool) -> void:
+	if armory.on():
+		armory.prune()
 	c.district = {}
 	c.street = null
 	c.fighter = 0
