@@ -713,8 +713,8 @@ extends Resource
 ## Round 43 switches (A/B captures: `--set=name=false`): the ground sink under lawn lots, and the dressing of the street lots under a raised deck.
 @export var park_ground_sink_on: bool = true
 @export var deck_street_dress_on: bool = true
-## Art variant "traffic carries the corporation colour" (designer 2026-10-30; CityTrafficCorp): ON turns the saturated avenue strips off and gives every car its corporation (weighted like the buildings, seeded per car). Default off (= r43).
-@export var traffic_corp_colour_on: bool = false
+## Art variant "traffic carries the corporation colour" (designer 2026-10-30; CityTrafficCorp): ON turns the saturated avenue strips off and gives every car its corporation (weighted like the buildings, seeded per car). Default ON in the port (designer ruling B-085, 2026-11-14).
+@export var traffic_corp_colour_on: bool = true
 ## Headlight = the corp hue at value `traffic_head_value`; taillight = the same hue darker, at `traffic_tail_value` (both at `traffic_tail_saturation`), with `traffic_tail_gain` extra emission so it still glows; `traffic_corp_salt` seeds the per-car draw.
 @export var traffic_head_value: float = 0.55
 @export var traffic_tail_value: float = 0.38
