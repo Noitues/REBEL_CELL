@@ -323,7 +323,8 @@ func _screen_box(cam: CityIsoCamera, rec: Dictionary, bm: BCityMap, m: CityModel
 	var top: float = g + (bm.tops[k] if k >= 0 and k < bm.tops.size() else 0.0)
 	var box := Rect2()
 	var first := true
-	for y in [g, top]:
+	var low: float = g - float(rec.get("depth_bu", 0.0)) if bool(rec.get("underground", false)) else g  # RC2: below grade
+	for y in [low, top]:
 		for corner in [Vector2(c.position), Vector2(c.end.x, c.position.y), Vector2(c.end), Vector2(c.position.x, c.end.y)]:
 			var p := BStreetStage.pose_px(cam, CityIsoCamera.lot_to_world(_cfg, corner, y))
 			if p == Vector2.INF:

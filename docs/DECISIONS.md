@@ -34,6 +34,39 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Art: zoom to building on RC1b's seams (art/zoom-to-building, rebased on port-campaign-b)
+- **Rebase:** c60f3bb80 (art's staged-street seams in BStreetStage / BStreetView) dropped; RC1b's files are the base
+  (rooms on drawn buildings, route line, seeded city, pinned; RC2's underground marker and `is_underground` kept) and the
+  zoom is folded on top. Art's HQ-ring picker (`CityZoomTo.lots_by_hq`, `zr_to_hq_rings`, `zr_to_min_h_bu`,
+  `zr_b_street_hq`) is gone: the lots are the rules' room lots (`gs.room_lot`, BCityMap.drawn_building).
+- **In-street pose (`BStreetStage.street_pose`, config `zr_to_net_*`):** a drawn city lands on a perspective camera ON the
+  netrun street (`gs.street_polyline()`), behind the zoom room (the current room; before the first step the first option
+  by id) looking at the counted rooms' middle, 9 BU over the street, at least 18 degrees down, the street lens, no lens
+  shift. It backs off 1..10 lots behind the room (past the street's start only over real street lots), then ahead of it
+  looking back, raising the eye by 9 BU steps (up to 63 BU) only when nothing lower holds every counted room in the safe
+  rect. Nothing fits: RC1b's iso `city_camera` (headless always). Tests: every step of the walked streets of campaigns 7
+  and 11 lands in the street; 33 of 34 site streets (all sites and the HQ) on entering (campaign 11 E1 keeps the iso
+  framing: its options are 11 lots apart on both sides of a staircase street).
+- **The zoom:** CityZoomToRun plays from the city view down to that pose the first time a street shows (key: street seed,
+  st, depth; static, so the view remade after a fight lands at once); rooms show when it lands; the counted rooms'
+  buildings are kept out of the occluder melt.
+- **room_rect on the pose:** placed by the live Camera3D (`unproject_position`, scaled from the city's reference width);
+  the pose has no lens shift, so the Camera3D is a plain perspective and `CityIsoCamera.project` gives the same pixels
+  (0.0 px in the capture, < 0.5 px in test_city_zoom_to); the room footprints sit on the drawn building bases in the
+  captures. Markers clamp 40x22..120x66 px (hit tests; the look pass replaces them, B-106).
+- **Lens-shift gap (OPEN_ART_ITEMS #3):** on art's lot pose (shift -0.30) `Camera3D.unproject_position` of the FRUSTUM camera
+  CityView3D.set_iso builds differs from `CityIsoCamera.project` by up to 928 px at 1280x680: unproject behaves as if the
+  frustum `size` were the height (frame 1.78x wider, offset x0.56), project as if it were the width. The netrun pose
+  avoids the frustum; the view never uses unproject_position on a frustum. Which one the render follows is still open
+  (probe shot of lot (-47, -26), city 7, corners marked both ways: `zoom_strip_rc1.jpg`).
+- **For build (lot (-47, -26), city 7):** it passes `drawn_building` (cell (-47, -27) 1x2, top 11.13 BU) and the view draws
+  it (not cleared, no pocket park, not a Solace park lot, no Solace kit) as a 40 BU tower: the "garden pods" are the park
+  tree clumps (CityParkKit / CityView3D._build_park_dress, round 41-43 bare-lot lawn) on the lots in front of its face.
+  But `BCitySource.top_bu` reads the raw `lots_for` extrusions, while the 3D city draws `CityModel` prisms after
+  `CityLayoutRuler` (NA-11: 6-floor frontage, street height passes): here 11.13 vs 40 BU. The drawn-building predicate's
+  height is not the drawn height wherever the layout rules change a prism; a rules-side fix would read the ruled heights
+  (build's call; no rules code changed here).
+
 ### 2026-11-16 — Campaign B: transitions v5 rulings, raid and HQ screens to a commercial bar, T2 / T4 redone
 The designer, on art-pass's transitions storyboard v5 (A-144), question by question:
 1. **T2 / T4 timing:** "1.2s is fine, and 0.8s back is fine."
