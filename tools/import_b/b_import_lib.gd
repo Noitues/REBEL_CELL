@@ -1092,9 +1092,9 @@ func _cross_checks_fight_plans() -> void:
 	for st in export["plans"]["steps"]:
 		steps[String(st["id"])] = true
 	var sk: Array = (export["fight_plans"]["step_keys"] as Dictionary).keys()
-	sk.sort()
+	IdSort.sort_ids(sk)
 	var have: Array = steps.keys()
-	have.sort()
+	IdSort.sort_ids(have)
 	if sk != have:
 		_err("fight_plans.json: step_keys differ from plans.json steps")
 	var wheels: Dictionary = {}
