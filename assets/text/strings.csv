@@ -2902,6 +2902,10 @@ Nobody evacuates in this raid.,Nobody evacuates in this raid.
 Node upgrade level %d.,Node upgrade level %d.
 Nodes,Nodes
 Nodes of your network the raid brings DOWN (offline until repaired) or TAKES (lost to the corporation).,Nodes of your network the raid brings DOWN (offline until repaired) or TAKES (lost to the corporation).
+Not a slot: only street cells take a piece here.,Not a slot: only street cells take a piece here.
+Not a slot: slots are the street cells within reach of the operative's post (lit on the map).,Not a slot: slots are the street cells within reach of the operative's post (lit on the map).
+Not a slot: the corp's entry takes no piece.,Not a slot: the corp's entry takes no piece.
+Not a slot: the safehouse takes no piece.,Not a slot: the safehouse takes no piece.
 Not carried.,Not carried.
 Not earned yet.,Not earned yet.
 Not enough Schematics to patch HOME.,Not enough Schematics to patch HOME.
@@ -4526,6 +4530,8 @@ That is not a campaign code.,That is not a campaign code.
 That is not a move here.,That is not a move here.
 That placement is not legal.,That placement is not legal.
 That program cannot run now.,That program cannot run now.
+That slot already holds a piece: one weapon or one device per slot.,That slot already holds a piece: one weapon or one device per slot.
+That slot is full.,That slot is full.
 That talent cannot be picked now.,That talent cannot be picked now.
 That weapon cannot be ordered (rare weapons need their relic).,That weapon cannot be ordered (rare weapons need their relic).
 "The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played.","The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played."

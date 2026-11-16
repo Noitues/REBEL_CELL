@@ -21,7 +21,7 @@ static func why(r: Dictionary) -> String:
 		"hp_cap":
 			return _t(TranslationServer.translate("Only a segment at %d integrity or less.")) % [int(r.get("cap", 0))]
 		"rule", "junk":
-			var t: String = String(r.get("text", ""))
+			var t: String = clean_text(String(r.get("text", "")))
 			return t if t != "" else _t(TranslationServer.translate("The program's own rule refuses it."))
 		"workshop_refused":
 			match String(r.get("rule", "")):
@@ -64,10 +64,42 @@ static func why(r: Dictionary) -> String:
 				"result": return _t(TranslationServer.translate("The raid is over."))
 			return _t(TranslationServer.translate("The round cannot start."))
 	# Raid planning and docking refusals carry the rules' own sentence (RaidPlan / RaidDock / RaidPlacement).
+	var mapped: String = dock_word(code)
+	if mapped != "":
+		return mapped
 	var txt: String = String(r.get("text", ""))
 	if txt != "" and RAID_TEXT_CODES.has(code):
-		return txt
+		return clean_text(txt)
 	return code_word(code)
+
+
+## The view sentence of a docking refusal (v42 slots: street cells within reach of the operative's post); the rules'
+## own text names the v40 sockets and a lever, so the player never reads it. "" for any other code.
+static func dock_word(code: String) -> String:
+	match code:
+		"not_a_socket", "too_far":
+			return _t(TranslationServer.translate("Not a slot: slots are the street cells within reach of the operative's post (lit on the map)."))
+		"not_a_street":
+			return _t(TranslationServer.translate("Not a slot: only street cells take a piece here."))
+		"safehouse":
+			return _t(TranslationServer.translate("Not a slot: the safehouse takes no piece."))
+		"corp_entry":
+			return _t(TranslationServer.translate("Not a slot: the corp's entry takes no piece."))
+		"socket_taken":
+			return _t(TranslationServer.translate("That slot is full."))
+		"slot_piece":
+			return _t(TranslationServer.translate("That slot already holds a piece: one weapon or one device per slot."))
+	return ""
+
+
+## A rules sentence cleaned for the player: a lever name never shows ("(lever slotShare)" goes), v40 "socket" is "slot".
+static func clean_text(txt: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\s*\\(\\s*levers?\\s+[A-Za-z0-9_]+\\s*\\)")
+	var out: String = re.sub(txt, "", true)
+	out = out.replace("Sockets", "Slots").replace("Socket", "Slot").replace("sockets", "slots").replace("socket", "slot")
+	out = out.replace("street intersections", "street cells")
+	return out
 
 
 ## Raid refusal codes (RaidPlan / RaidDock / the raid's undo) whose record carries the rules' sentence.

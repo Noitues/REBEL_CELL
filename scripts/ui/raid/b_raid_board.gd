@@ -125,7 +125,7 @@ func _draw_slots(px: float) -> void:
 		for c in model.slots(held):
 			lit[c] = true
 		var rad: Dictionary = model.radius(held)
-		if not rad.is_empty():
+		if not rad.is_empty() and model.radius_limits(held):
 			_dash_square(int(rad["center"]), int(rad["r"]), BRaidLook.class_color(gs.cr.op_classes, _held_cls()))
 	# Every post's slots as corner brackets; the held piece's slots lit.
 	var seen: Dictionary = {}

@@ -24,6 +24,8 @@ var _city: CityView3D = null
 var _tex: TextureRect = null
 var _grounded: bool = false
 var _focus: float = 0.0
+var _target: CityZoomTarget = null
+var _target_depth: int = -1
 
 
 func _ready() -> void:
@@ -109,6 +111,12 @@ func _place() -> void:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var depth: int = s.layers.size()
 	var t: CityZoomTarget = BStreetStage.target_for(cfg, depth)
+	if _city != null and _city.model != null and _city.zoom_street != null:
+		if _target == null or _target_depth != depth:
+			_target = BStreetStage.picked_target(cfg, depth, _city.model, _city.cleared_lots())
+			_target_depth = depth
+			_city.zoom_street.set_target(_target)
+		t = _target
 	_focus = BStreetStage.focus_layer(cfg, depth, BStreetStage.cur_layer(s))
 	var ground: Callable = Callable()
 	if _city != null and _city.model != null:
