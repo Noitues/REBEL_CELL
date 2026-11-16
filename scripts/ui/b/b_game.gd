@@ -2,8 +2,10 @@ class_name BGame
 extends Control
 ## Campaign B game root (S8a): one scene flow for a whole campaign. It owns the BCampaignSession, shows the view of
 ## the session's screen, applies the views' intents to the session (rule 4: views never change state) and words
-## every refusal through BWords. Menu: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
-## panel with a raw move line). The raid, HQ and end screens are S8b's: a pending view stands in.
+## every refusal through BWords. Top bar: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
+## panel with a raw move line), MENU. S8b's standalone screens are mounted (S8a2): the end screen on the session's end
+## screen (`mounts`), the HQ workshop / recruit as an overlay opened from the map (`open_hq`), the menu as an overlay
+## (`open_menu`). The raid screens still show the pending view.
 
 ## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
 signal applied(move: String, result: Dictionary)
@@ -21,6 +23,9 @@ const VIEWS: Dictionary = {
 }
 const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
+const HQ_SCENE := preload("res://scenes/b/b_hq.tscn")
+const END_SCENE := preload("res://scenes/b/b_end.tscn")
+const MENU_SCENE := preload("res://scenes/b/b_menu.tscn")
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and
 ## dossier, the save / load menu). Contract: `setup(session)` plus the signals `intent(move)`, `closed()`,
@@ -39,6 +44,8 @@ var _msg: Label = null
 var _log_panel: PanelContainer = null
 var _log_text: Label = null
 var _dev_line: LineEdit = null
+## The open overlay screen (HQ workshop or menu; null = none).
+var overlay: Control = null
 
 
 func _ready() -> void:
@@ -53,6 +60,7 @@ func _ready() -> void:
 	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_body.offset_top = 34
 	add_child(_body)
+	mounts[BCampaignState.SCREEN_END] = END_SCENE
 	_build_top()
 	_build_log()
 	show_title()
@@ -71,7 +79,7 @@ func _build_top() -> void:
 	_status.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
 	_top.add_child(_status)
 	for pair in [[tr("SAVE"), save_game], [tr("LOAD"), load_game], [tr("RESTART FIGHT"), restart],
-			[tr("LOG [F2]"), toggle_log], [tr("MENU"), show_title]]:
+			[tr("LOG [F2]"), toggle_log], [tr("MENU"), open_menu]]:
 		var b := Button.new()
 		b.text = pair[0]
 		b.name = "Menu_" + String(pair[0]).split(" ")[0]
@@ -117,6 +125,10 @@ func _build_log() -> void:
 	v.add_child(_dev_line)
 
 
+func _exit_tree() -> void:
+	BView.free_buried()
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
@@ -133,6 +145,7 @@ func show_title() -> void:
 
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
 func new_campaign(p_seed: int) -> void:
+	BView.free_buried()
 	gs = BCampaignSession.new_campaign(p_seed)
 	_msg.text = ""
 	refresh()
@@ -142,6 +155,7 @@ func new_campaign(p_seed: int) -> void:
 func apply_intent(m: String) -> Dictionary:
 	if gs == null or m == "":
 		return {"ok": false, "why": BCampaignSession.WHY_UNKNOWN}
+	BView.free_buried()
 	var r: Dictionary = gs.move(m)
 	_msg.text = "" if bool(r["ok"]) else BWords.why(r)
 	refresh()
@@ -236,8 +250,7 @@ func _show_mounted(screen: String) -> void:
 	var scene: PackedScene = mounts[screen]
 	if _view_script != null or view == null or view.get_meta("mounted", "") != screen:
 		if view != null:
-			_body.remove_child(view)
-			view.queue_free()
+			BView.bury(view)
 		view = scene.instantiate()
 		view.set_meta("mounted", screen)
 		_body.add_child(view)
@@ -245,11 +258,67 @@ func _show_mounted(screen: String) -> void:
 		if view.has_signal("intent"):
 			view.connect("intent", func(m: String) -> void: apply_intent(m))
 		if view.has_signal("closed"):
-			view.connect("closed", refresh)
+			view.connect("closed", show_title if screen == BCampaignState.SCREEN_END else refresh)
 		if view.has_signal("new_campaign"):
 			view.connect("new_campaign", new_campaign)
 	if view.has_method("setup"):
 		view.call("setup", gs)
+
+
+## Opens the HQ workshop / recruit (S8b `BHqScreen`) over the shown screen; its moves go through the session and
+## come back to it as `show_result`; it closes on BACK or when a move leaves the map (a raid opened, say).
+func open_hq() -> void:
+	if gs == null:
+		return
+	_close_overlay()
+	var hq: Control = HQ_SCENE.instantiate()
+	hq.name = "HqOverlay"
+	_open_overlay(hq)
+	hq.call("setup", gs)
+	hq.connect("intent", func(m: String) -> void:
+		var sc: String = gs.c.screen
+		var r: Dictionary = apply_intent(m)
+		if overlay != hq:
+			return
+		if gs.c.screen != sc:
+			_close_overlay()
+		else:
+			hq.call("show_result", m, r))
+	hq.connect("closed", _close_overlay)
+
+
+## Opens the menu (S8b `BMenuScreen`: new / restart / save / load / resume / quit) over the shown screen.
+func open_menu() -> void:
+	_close_overlay()
+	var menu: Control = MENU_SCENE.instantiate()
+	menu.name = "MenuOverlay"
+	menu.set("save_path", save_path)
+	_open_overlay(menu)
+	menu.call("setup", gs)
+	menu.connect("closed", _close_overlay)
+	menu.connect("new_campaign", func(sd: int) -> void:
+		new_campaign(sd)
+		_close_overlay())
+	menu.connect("loaded", func(g: BCampaignSession) -> void:
+		_close_overlay()
+		gs = g
+		_msg.text = ""
+		refresh())
+	menu.connect("quit_requested", func() -> void: get_tree().quit())
+
+
+func _open_overlay(c: Control) -> void:
+	overlay = c
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+	move_child(c, _log_panel.get_index())
+
+
+func _close_overlay() -> void:
+	if overlay != null:
+		BView.bury(overlay)
+		overlay = null
+		refresh()
 
 
 func _refresh_log() -> void:
@@ -263,8 +332,7 @@ func _refresh_log() -> void:
 
 func _set_view(sc: Script) -> void:
 	if view != null:
-		_body.remove_child(view)
-		view.queue_free()
+		BView.bury(view)
 	view = sc.new()
 	view.name = "View"
 	view.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -274,3 +342,5 @@ func _set_view(sc: Script) -> void:
 		view.connect("intent", func(m: String) -> void: apply_intent(m))
 		if view.has_signal("refused"):
 			view.connect("refused", show_refusal)
+		if view.has_signal("hq_requested"):
+			view.connect("hq_requested", open_hq)

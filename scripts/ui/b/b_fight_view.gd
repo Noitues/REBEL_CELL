@@ -12,7 +12,7 @@ extends BView
 ## Everything drawn comes from the session's view API, the fight state and TakeoverForecast (forecast = result);
 ## what to draw is DefaceMarks', the replay DefaceReplay's. The view never changes game state.
 ## Input: click a program then a wedge, or a number key plays that program at the wedge under the mouse (ruling
-## 11-01); Space = COMMIT, Z = ROLLBACK, Esc / right-click = put it back; during the replay any key or click skips it.
+## 11-01), Tab / Shift+Tab cycle the legal wedges and Enter plays there; Space = COMMIT, Z = ROLLBACK, Esc / right-click = put it back; during the replay any key or click skips it.
 ## Intents: `play:HI[@SEG|@+1|@-1]`, `end`, `undo`, `continue`.
 
 ## A view-found refusal (a wedge the held program cannot target): the game shows it on the refusal line.
@@ -618,9 +618,36 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		intent.emit("undo")
 	elif k.keycode == KEY_ESCAPE:
 		_drop()
+	elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
+		if hover >= 0:
+			click_wedge(hover)
 	else:
 		return
 	accept_event()
+
+
+## Tab / Shift+Tab (S8a2): the hover steps to the next / previous wedge the held program can target (any wedge when none
+## is held), clockwise on screen from the current one; Enter then plays it there. Handled before the GUI so focus
+## navigation never takes it.
+func _input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or not k.pressed or k.keycode != KEY_TAB or fs == null or not is_visible_in_tree():
+		return
+	cycle_hover(-1 if k.shift_pressed else 1)
+	get_viewport().set_input_as_handled()
+
+
+## Steps the hover `dir` (+1 / -1) slots to the next legal wedge (see _input); returns the new hover (-1: none legal).
+func cycle_hover(dir: int) -> int:
+	var c: TakeoverCardState = fs.s.deck.hand[held] if held >= 0 else null
+	var k0: int = slot_of(hover) if hover >= 0 else (-1 if dir > 0 else 0)
+	for step in TakeoverState.N:
+		var k: int = posmod(k0 + dir * (step + 1), TakeoverState.N)
+		var i: int = TakeoverState.wrap(k - shown_state().rot)
+		if c == null or fs.can_target(c, i):
+			set_hover(i)
+			return i
+	return -1
 
 
 func _drop() -> void:

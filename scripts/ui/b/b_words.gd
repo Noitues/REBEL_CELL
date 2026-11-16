@@ -28,6 +28,16 @@ static func why(r: Dictionary) -> String:
 				"heat_zero": return _t(TranslationServer.translate("Heat is already 0."))
 				"net_ready": return _t(TranslationServer.translate("The safety net is ready."))
 				"hq_full": return _t(TranslationServer.translate("HQ is at full integrity."))
+				"slot_max": return _t(TranslationServer.translate("This operative has every weapon slot the workshop sells."))
+				"inv_max": return _t(TranslationServer.translate("The inventory is at its largest."))
+				"no_device": return _t(TranslationServer.translate("The workshop does not build that device."))
+				"star2_already": return _t(TranslationServer.translate("That device is already upgraded."))
+				"depot_max": return _t(TranslationServer.translate("The depot is at its largest."))
+				"vault_built": return _t(TranslationServer.translate("The Vault is already built."))
+				"order_waiting": return _t(TranslationServer.translate("An order is already waiting for the next raid."))
+				"not_orderable": return _t(TranslationServer.translate("That weapon cannot be ordered (rare weapons need their relic)."))
+				"order_star":
+					return _t(TranslationServer.translate("Orders go up to %d stars.")) % [int(r.get("most", 0))]
 			return code_word(code)
 		"play_lock":
 			return _t(TranslationServer.translate("A locked program in your hand blocks it."))
@@ -75,6 +85,9 @@ static func code_word(code: String) -> String:
 		"no_virus": return _t(TranslationServer.translate("Only a corp segment with a virus."))
 		"untargeted": return _t(TranslationServer.translate("This program takes no target."))
 		"raid_not_ported": return _t(TranslationServer.translate("Raids open in the next build."))
+		"talent_refused": return _t(TranslationServer.translate("That talent cannot be picked now."))
+		"relic_refused": return _t(TranslationServer.translate("No relic to take now."))
+		"no_restart_point": return _t(TranslationServer.translate("Restart works only inside a fight or a raid."))
 	return _t(TranslationServer.translate("Refused."))
 
 

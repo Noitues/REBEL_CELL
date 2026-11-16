@@ -28,15 +28,25 @@
 - Map: the 3D city takes a few seconds to appear on first open (bake); placeholder site boxes.
 - Main scene still the old title (project.godot is not ours to touch); S10 swaps it.
 
+## S8a2 (2026-11-16, branch port-b/s8a2)
+- Street on art's staged street: `b_street_view.gd` hosts `StreetCity` (CityView3D, zoom rules + layers on) under the
+  street camera of `BStreetStage` (pure: pitch 2 lots, segment 16 / 20 lots, 3.5-layer window, counted rooms = current +
+  options, ring states); `RoomWeb` draws placeholder rooms + links + legend + `WholeStreet`. Contract unchanged
+  (`next_ids()`, `click_room(id)`, `set_hover(id)`, `room_rect(id)`, `city_built()`). Test `test_b_street_stage`.
+- Fight: Tab / Shift+Tab `cycle_hover`, Enter plays at the hover (wall bars are art's Deface look, merged).
+- S8b mounted: end screen via `mounts`, HQ overlay `BGame.open_hq` (map button `OpenHq`), menu overlay `BGame.open_menu`
+  (top bar MENU). BHqWhy.text delegates to BWords.why (one wording).
+- Captures wait (capped) for the map's and the street's 3D city.
+
 ## Next (resume here)
-1. port-campaign-b 2e5e40c2 (art's staged street, route-click fix, raid-zoom) is MERGED into port-b/s8a and imported.
-   Rebuild `scripts/ui/b/b_street_view.gd` on that branch's seams instead of the placeholder room web: read
-   `scripts/city3d/city_zoom_*.gd` (stage, street, plan, rules, target) and `scripts/ui/street_route_view.gd` with
-   `python tools/batch/context_slice.py --deps`; keep the view contract (`next_ids()`, `click_room(id)` -> `go:ID`,
-   hover = next room only) so `test_b_screens_flow` stays green. Binding (art A-127 zoom-window note): the staged
-   segment grows with a pitch of 2 lots or less (16 lots for an 8-layer street, 20 for a 10-layer HQ street); only the
-   current room and its options count toward the 6-room limit.
-2. Re-capture (`tools/b_capture/b_capture.tscn` via run_windowed) and rebuild the contact sheet.
-3. S8b screens are built in parallel as standalone scenes: mount them with `BGame.mount_screen(screen, PackedScene)`
-   (contract setup(session) + intent(move), closed(), new_campaign(seed); test
-   `test_s8b_mount_point_takes_a_standalone_screen`). Do not build them here.
+1. Room art on the staged street (art: room interiors / die-cut stickers per kind) replaces the placeholder rooms in
+   `RoomWeb`; per-street segments (a real frame per site via CityZoomFrame.best) if art wants them.
+2. Motion pass: camera slide between layers, sticker peel / slap on the fight.
+3. Raid screens (brief / raid / aftermath) still show the pending view; mount them like the end screen when built.
+
+## Orphans (S8a2, coordinator ask)
+- Every S8a view rebuild queue_free'd its children; a run of moves without a frame (flow tests, a replayed save) left
+  them all as orphans (162k in the seeded flow test after the Deface merge). Now `BView.bury` parks removed nodes and
+  `BGame.apply_intent` / `new_campaign` free them (`BView.free_buried`) before the next move: 49 orphans in that test,
+  0 in test_takeover_view_api. test_b_screens_flow is still slow (337 s, 204 s of it the seeded campaign): it was
+  ~100 s on port-b/s8a2 before the Deface merge, so the fight view's rebuild cost is in art's share.
