@@ -8,6 +8,11 @@ const SCENE := "res://scenes/b/b_end.tscn"
 const VIEW := Vector2(1280, 720)
 
 
+## Frees the nodes the screens buried on refresh (BView.bury; BGame frees them before a move, these tests have no BGame).
+func after_each() -> void:
+	BView.free_buried()
+
+
 func _mount(g: BCampaignSession) -> BEndScreen:
 	var s := (load(SCENE) as PackedScene).instantiate() as BEndScreen
 	var holder := Control.new()

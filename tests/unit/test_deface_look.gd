@@ -12,6 +12,11 @@ const MAX_MOVES := 400
 const SHAPES: Array[String] = ["burst", "shield", "bomb", "wriggle", "spin", "tag"]
 
 
+## Frees the nodes the screens buried on refresh (BView.bury; BGame frees them before a move, these tests have no BGame).
+func after_each() -> void:
+	BView.free_buried()
+
+
 func _campaign_at_fight() -> BCampaignSession:
 	var gs := BCampaignSession.new_campaign(SEED)
 	for n in MAX_MOVES:

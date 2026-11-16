@@ -13,6 +13,11 @@ var screen: BHqScreen = null
 var answers: Array = []
 
 
+## Frees the nodes the screens buried on refresh (BView.bury; BGame frees them before a move, these tests have no BGame).
+func after_each() -> void:
+	BView.free_buried()
+
+
 func _map_session(seed: int) -> BCampaignSession:
 	var g := BCampaignSession.new_campaign(seed)
 	g.move("op:" + g.cr.op_classes[0])
