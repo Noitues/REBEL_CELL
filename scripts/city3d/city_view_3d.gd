@@ -1510,8 +1510,10 @@ func _on_model(m: CityModel) -> void:
 	_build_wall_skip(m)
 	if art_look:
 		CityCorpColor.prepare(cfg, m.hqs, m.prisms, m.city_seed)
+		CityCorpColor.traffic = CityTrafficCorp.make(cfg, m.hqs, m.city_seed) if cfg.traffic_corp_colour_on else null
 	else:
 		CityCorpColor.kinds.clear()
+		CityCorpColor.traffic = null
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
@@ -2045,7 +2047,8 @@ func _build_neon(m: CityModel) -> void:
 	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
 	if art_look and cfg.corp_color_on and cfg.r6_look:
 		var sc := warm_strip_context(m)
-		quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
+		if not cfg.traffic_corp_colour_on:
+			quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
 		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
 		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
 	neon_quads = quads.size()

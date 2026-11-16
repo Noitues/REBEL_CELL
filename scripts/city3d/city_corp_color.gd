@@ -7,6 +7,8 @@ extends RefCounted
 
 ## prism key -> kind (1 + the corporation's index in `cfg.corp_order`); the buildings not listed take no corporation colour (HQ stand-ins).
 static var kinds: Dictionary = {}
+## Art variant: the car-corporation picker while `traffic_corp_colour_on` is on (the neon kit reads it for its avenue dashes), else null.
+static var traffic: CityTrafficCorp = null
 
 
 ## The corporations of `cfg.corp_order` that have an HQ in `hqs` (corp id -> Rect2i of lots), in order.

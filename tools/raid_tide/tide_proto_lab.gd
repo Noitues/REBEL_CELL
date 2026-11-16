@@ -72,6 +72,9 @@ func _ready() -> void:
 			_baseline = true
 		elif a == "--plate-cam":
 			_plate_cam = true
+		elif a.begins_with("--set="):
+			var kvs := a.trim_prefix("--set=").split("=")
+			(load("res://content/config/city_config.tres") as Resource).set(kvs[0], float(kvs[1]) if kvs[1] != "false" and kvs[1] != "true" else (kvs[1] == "true"))
 		elif a == "--raid-grade":
 			_raid_grade = true
 		elif a.begins_with("--zoom="):

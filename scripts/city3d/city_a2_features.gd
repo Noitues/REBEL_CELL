@@ -13,6 +13,8 @@ extends Node3D
 var parts: Dictionary = {}
 var hidden: int = 0
 var gates: int = 0
+## Art variant (traffic_corp_colour_on): the deck traffic lanes as world polylines for the motion layers' moving cars, [{"points": PackedVector3Array, "side": +1 (tail lights, travels with the polyline) / -1 (head lights, against it), "seed": int}]. Empty with the switch off (the cars are static quads then).
+var deck_lanes: Array[Dictionary] = []
 
 const ORDER: Array[String] = ["roads", "road_glow", "wall_light", "ramps", "flyovers", "pillars", "rails", "rail_glow", "stations", "walls",
 	"checkpoints", "port", "piers", "entrances", "drowned", "hwy_light"]
@@ -27,6 +29,7 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 	f.parts = b["parts"]
 	f.hidden = b["hidden"]
 	f.gates = b["gates"]
+	f.deck_lanes = b["deck_lanes"]
 	for k: String in ORDER:
 		var p: Dictionary = f.parts[k]
 		if p["mesh"] == null:
@@ -52,7 +55,7 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 	var acc := {}
 	for k: String in ORDER:
 		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light", "hwy_light"])
-	var out := {"parts": {}, "hidden": 0, "gates": 0}
+	var out := {"parts": {}, "hidden": 0, "gates": 0, "deck_lanes": [] as Array[Dictionary]}
 	if plan.a2 != null and plan.terrain != null:
 		var ctx := _Ctx.new(cfg, plan)
 		_roads(ctx, acc)
@@ -64,6 +67,7 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 		_undercity(ctx, acc)
 		out["hidden"] = ctx.hidden
 		out["gates"] = ctx.gates
+		out["deck_lanes"] = ctx.deck_lanes
 	for k: String in ORDER:
 		var a: _Acc = acc[k]
 		out["parts"][k] = {"mesh": a.commit(), "lane": a.lane, "quads": a.quads}
@@ -77,6 +81,8 @@ class _Ctx:
 	var a2: CityPlanA2
 	var hidden: int = 0
 	var gates: int = 0
+	var deck_lanes: Array[Dictionary] = []
+	var lane_groups: int = 0
 	var _trim: Dictionary = {}
 
 	## Round 27 (designer ruling 1): the polyline of road `r`, a highway's ends trimmed where the end segment crosses another highway within `cfg.a2_overhang_max_bu`: the deck stops where the interchange arcs start instead of overhanging it.
@@ -307,7 +313,7 @@ static func _roads(ctx: _Ctx, acc: Dictionary) -> void:
 		var w: float = float(cfg.a2_road_width_ids.get(id, cfg.a2_road_width.get(cls, ctx.bu(float(r["width"])))))
 		var half := maxf(w * 0.5, cfg.a2_road_min_half_bu)
 		var lift: float = float(cfg.a2_road_lift_ids[id]) if cfg.a2_road_lift_ids.has(id) else _lift_of(cfg.a2_road_lift, cls, k)
-		var glow: Color = cfg.a2_road_glow.get(cls, cfg.street)
+		var glow: Color = _road_tint(cfg, cfg.a2_road_glow.get(cls, cfg.street))
 		var tun: Array[PackedVector2Array] = r["tunnels"]
 		if cfg.a2_highway_tunnels_drawn and cls in [&"ring", &"motorway", &"truck"]:
 			tun = [] as Array[PackedVector2Array]  # round 27: a highway's tunnel stretch is drawn too (it read as a random break in the deck)
@@ -392,7 +398,7 @@ static func _flyovers(ctx: _Ctx, acc: Dictionary) -> void:
 		var col: Color = cfg.a2_deck_color.get(hi["cls"], cfg.street)
 		var edge := col * cfg.interchange_edge_shade
 		edge.a = 1.0
-		var glow: Color = cfg.a2_road_glow.get(hi["cls"], cfg.street)
+		var glow: Color = _road_tint(cfg, cfg.a2_road_glow.get(hi["cls"], cfg.street))
 		var half := ctx.metres(cfg.interchange_half_bu)
 		var gm := half * cfg.a2_road_glow_share
 		var n_s := pts.size() - 1
@@ -443,6 +449,8 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 	var run := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 	var num := PackedInt32Array([0, 0, 0, 0])
 	var length := 0.0
+	var moving := CityCorpColor.traffic != null  # art variant: the lanes go to the motion layers as polylines, no static quads
+	var runs: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]
 	for k in pl.size() - 1:
 		var a := pl[k]
 		var b := pl[k + 1]
@@ -451,15 +459,17 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 		var seg := ctx.bu(a.distance_to(b))
 		if not tunnels.is_empty() and _in_tunnel(a, b, tunnels, cfg.a2_tunnel_tol_m) and not cfg.a2_highway_tunnels_drawn:
 			length += seg
+			_flush_lanes(ctx, runs, seed_id, one_way)
 			continue
 		var d := (b - a).normalized()
 		var nrm := Vector2(-d.y, d.x)
 		if not one_way and ctx.covered((a + b) * 0.5, lifts[k], seed_id):
 			length += seg
+			_flush_lanes(ctx, runs, seed_id, one_way)
 			continue  # under an upper deck: no rail, no cars
 		if cfg.hwy_rail_gain > 0.0 and not one_way:  # round 42: a ramp stub has no colour rail (the rails merged into flat coloured rectangles)
 			# Round 28: a colour rail along both deck edges, one colour per highway (a hash of its seed id).
-			var rc: Color = cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()] * cfg.hwy_rail_gain
+			var rc: Color = _road_tint(cfg, cfg.hwy_rail_colors[absi(seed_id) % cfg.hwy_rail_colors.size()]) * cfg.hwy_rail_gain
 			rc.a = 1.0
 			var rh := ctx.metres(cfg.hwy_rail_half_bu)
 			var hm := ctx.metres(half)
@@ -470,6 +480,14 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 			if one_way:
 				side = 1.0 if (seed_id & 1) == 0 else -1.0  # a ramp carries one direction only
 			var om := ctx.metres(offs[ln % 2])
+			if moving:
+				var rl := runs[ln]
+				var oo2 := om * side
+				if rl.is_empty():
+					rl.append(ctx.at(a + nrm * oo2, lifts[k] + ya))
+				rl.append(ctx.at(b + nrm * oo2, lifts[k + 1] + ya))
+				runs[ln] = rl
+				continue
 			while run[ln] < length + seg:
 				var c := num[ln]
 				var clen := lerpf(cfg.hwy_car_len.x, cfg.hwy_car_len.y, CityMeshKit.hash01(seed_id, c * 4 + ln, 81))
@@ -491,6 +509,28 @@ static func _traffic(ctx: _Ctx, acc: Dictionary, pl: PackedVector2Array, lifts: 
 				run[ln] += clen + gap
 				num[ln] += 1
 		length += seg
+	_flush_lanes(ctx, runs, seed_id, one_way)
+
+
+## Art variant: ends the open lane runs of a deck (a tunnel, an upper deck or the end of the road) into `ctx.deck_lanes`, one record per lane (side from the lane number, one direction on a ramp).
+static func _flush_lanes(ctx: _Ctx, runs: Array[PackedVector3Array], seed_id: int, one_way: bool) -> void:
+	ctx.lane_groups += 1
+	for ln in 4:
+		var rl := runs[ln]
+		if rl.size() >= 2 and not (one_way and ln >= 2):  # a ramp's lanes 2 and 3 repeat lanes 0 and 1 (one direction)
+			var side := 1.0 if ln < 2 else -1.0
+			if one_way:
+				side = 1.0 if (seed_id & 1) == 0 else -1.0
+			ctx.deck_lanes.append({"points": rl, "side": side, "seed": seed_id, "lane": ln, "group": ctx.lane_groups})
+		runs[ln] = PackedVector3Array()
+
+
+## Art variant (traffic_corp_colour_on): a road carries no colour but its cars' lights; a road glow / deck rail colour becomes the neutral grey of the same luminance, scaled by `cfg.traffic_road_neutral_gain`. Unchanged with the switch off.
+static func _road_tint(cfg: CityConfig, c: Color) -> Color:
+	if not cfg.traffic_corp_colour_on:
+		return c
+	var lum := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+	return Color(lum, lum, lum, c.a) * cfg.traffic_road_neutral_gain
 
 
 static func _rails(ctx: _Ctx, acc: Dictionary) -> void:

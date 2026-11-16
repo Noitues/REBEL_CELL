@@ -713,6 +713,41 @@ extends Resource
 ## Round 43 switches (A/B captures: `--set=name=false`): the ground sink under lawn lots, and the dressing of the street lots under a raised deck.
 @export var park_ground_sink_on: bool = true
 @export var deck_street_dress_on: bool = true
+## Art variant "traffic carries the corporation colour" (designer 2026-10-30; CityTrafficCorp): ON turns the saturated avenue strips off and gives every car its corporation (weighted like the buildings, seeded per car). Default off (= r43).
+@export var traffic_corp_colour_on: bool = false
+## Headlight = the corp hue at value `traffic_head_value`; taillight = the same hue darker, at `traffic_tail_value` (both at `traffic_tail_saturation`), with `traffic_tail_gain` extra emission so it still glows; `traffic_corp_salt` seeds the per-car draw.
+@export var traffic_head_value: float = 0.55
+@export var traffic_tail_value: float = 0.38
+@export var traffic_tail_gain: float = 1.45
+@export var traffic_tail_saturation: float = 1.0
+@export var traffic_corp_salt: int = 7331
+## Glow (designer follow-up 2): a multiplier on every car light's emission (street and deck cars, avenue dashes; intensity, not size) and a soft halo quad under each avenue dash: its half width is the core's times `traffic_halo_width`, its strength `traffic_halo_gain` of the core's.
+@export var traffic_glow_gain: float = 2.6
+@export var traffic_halo_width: float = 1.6
+@export var traffic_halo_gain: float = 0.12
+## Roads carry no colour but the car lights: the lane glow strips of the street lots become this neutral (a dim white-grey, brightness `traffic_lane_neutral_gain`), and the road glow / highway rail colours their own luminance in grey times `traffic_road_neutral_gain`.
+@export var traffic_lane_neutral: Color = Color(0.80, 0.82, 0.90)
+@export var traffic_lane_neutral_gain: float = 0.45
+@export var traffic_road_neutral_gain: float = 0.8
+## Speeds: a street car runs `traffic_street_speed` x the base street speed (lot size over 2.4 s per lot; 14 = 10x the 1.4 of round 2); a deck car `traffic_deck_speed_mult` x the street car's.
+@export var traffic_street_speed: float = 14.0
+@export var traffic_deck_speed_mult: float = 3.5
+## Random traffic (CityTrafficGen), x street, y deck: the gap between two cars of a lane is the minimum gap plus an exponential of the mean gap / density (BU); `traffic_platoon_share` of the gaps are tight (min to 2 x min) so cars bunch;
+## a share of the streets are quiet; the other densities lie in `traffic_density_range`; each lane's speed varies by +/- `traffic_speed_var`; `traffic_lane_spread` is the lateral spread of a street's two lanes (BU).
+@export var traffic_gap_mean: Vector2 = Vector2(9.0, 16.0)
+@export var traffic_min_gap: Vector2 = Vector2(3.0, 6.0)
+@export var traffic_platoon_share: float = 0.45
+@export var traffic_quiet_share: float = 0.2
+@export var traffic_quiet_density: float = 0.12
+@export var traffic_density_range: Vector2 = Vector2(0.5, 1.6)
+@export var traffic_speed_var: float = 0.25
+@export var traffic_lane_spread: float = 0.45
+## The light-streak swap: above `traffic_streak_px_per_s` (screen px per second) a car turns into a streak (head colour at the front fading into the tail colour), fully at that times `traffic_streak_blend`; the streak
+## is `traffic_streak_time` seconds of travel long (but at least the car's `street_streak`); below the swap the streak is a faint trail of `traffic_streak_base_alpha`.
+@export var traffic_streak_px_per_s: float = 200.0
+@export var traffic_streak_blend: float = 1.5
+@export var traffic_streak_time: float = 0.10
+@export var traffic_streak_base_alpha: float = 0.35
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
 @export var park_clumps: int = 2

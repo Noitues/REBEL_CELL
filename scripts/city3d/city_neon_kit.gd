@@ -432,11 +432,24 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var u3 := (float(k3) + 0.5) / float(cfg.avenue_traffic_per_lot)
 				var a3 := c3 + dr3 * (u3 - 0.5) * 0.9 + lt3 * (0.13 if lane == 0 else -0.13)
 				var tc3: Color = Color(1.0, 0.18, 0.08) if lane == 0 else Color(1.0, 0.96, 0.85)
+				if CityCorpColor.traffic != null:
+					# Art variant: the dash takes a seeded corporation (weighted by the lot), the tail in its dark tint, the head in its white tint.
+					var cc3 := CityCorpColor.traffic.colour_of(c3, l3.x * 7919 + l3.y * 104729 + k3 * 31 + lane)
+					tc3 = CityTrafficCorp.tail(cfg, cc3) * cfg.traffic_tail_gain if lane == 0 else CityTrafficCorp.head(cfg, cc3)
 				tc3 = tc3 * cfg.avenue_traffic_gain * lerpf(0.7, 1.0, CityMeshKit.hash01(l3.x, l3.y, SALT + 81 + lane))
+				if CityCorpColor.traffic != null:
+					tc3 = tc3 * cfg.traffic_glow_gain
 				tc3.a = 1.0
 				var p3: Array = []
 				for v3: Vector2 in [a3 - dr3 * 0.125 - lt3 * 0.03, a3 + dr3 * 0.125 - lt3 * 0.03, a3 + dr3 * 0.125 + lt3 * 0.03, a3 - dr3 * 0.125 + lt3 * 0.03]:
 					p3.append(CityIsoCamera.lot_to_world(cfg, v3, gy3b))
+				if CityCorpColor.traffic != null and cfg.traffic_halo_gain > 0.0:
+					var hc3 := tc3 * cfg.traffic_halo_gain
+					hc3.a = 1.0
+					var ph3: Array = []
+					for v3h: Vector2 in [a3 - dr3 * 0.19 - lt3 * 0.03 * cfg.traffic_halo_width, a3 + dr3 * 0.19 - lt3 * 0.03 * cfg.traffic_halo_width, a3 + dr3 * 0.19 + lt3 * 0.03 * cfg.traffic_halo_width, a3 - dr3 * 0.19 + lt3 * 0.03 * cfg.traffic_halo_width]:
+						ph3.append(CityIsoCamera.lot_to_world(cfg, v3h, gy3b - 0.01))
+					quads.append({"pts": ph3, "cols": [hc3, hc3, hc3, hc3], "phase": 0.0, "mode": 0, "cat": "avenue_traffic", "lot": l3})
 				quads.append({"pts": p3, "cols": [tc3, tc3, tc3, tc3], "phase": 0.0, "mode": 0, "cat": "avenue_traffic", "lot": l3})
 	body_tints.clear()
 	for n3 in prisms.size():
