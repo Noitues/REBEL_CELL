@@ -89,3 +89,10 @@ func test_ring_states() -> void:
 	for n in s.layers[0]:
 		if (n as StreetNodeState).id != go.id:
 			assert_eq(BStreetStage.ring(s, (n as StreetNodeState).id, r), BStreetStage.Ring.CUT, "a skipped first-layer room is cut off")
+
+
+func test_target_is_a_staged_run_of_its_layers() -> void:
+	for depth in [8, 10]:
+		var t: CityZoomTarget = BStreetStage.target_for(cfg, depth)
+		assert_eq(t.layers, depth, "the target stages the whole street as one run (melts the occluders)")
+		assert_eq(t.pitch_lots, BStreetStage.PITCH_LOTS)

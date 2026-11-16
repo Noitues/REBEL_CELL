@@ -66,6 +66,24 @@ static func in_window(cfg: CityConfig, li: int, focus: float) -> bool:
 static func target_for(cfg: CityConfig, depth: int) -> CityZoomTarget:
 	var t := CityZoomTarget.make(cfg)
 	t.half_len_lots = segment_lots(depth) * 0.5
+	# A target with layers is staged as ONE run (CityZoomStreet.set_target): the buildings between the camera and the
+	# frontage melt, gaps get infill, the shopfronts fill the frame like art's plates (S8f).
+	t.layers = maxi(depth, 1)
+	t.pitch_lots = PITCH_LOTS
+	return t
+
+
+## The staged target of a street `depth` layers deep, placed where art's picker finds a clean run near the default street
+## (CityZoomSegment.pick over the city `m`; `solid` = the view's cleared lots); the default place when none is eligible.
+static func picked_target(cfg: CityConfig, depth: int, m: CityModel, solid: Dictionary) -> CityZoomTarget:
+	var t: CityZoomTarget = target_for(cfg, depth)
+	var anchor := Vector2i(roundi(t.centre.x), roundi(t.centre.y))
+	var g := func(l: Vector2) -> float: return m.ground_at(l)
+	var p: Dictionary = CityZoomSegment.pick(cfg, CityZoomFrame.occupancy(m.prisms), CityZoomPlan.street_set(m.streets, m.plazas), anchor, depth, g, -1, solid)
+	var pt: CityZoomTarget = p["target"]
+	if pt != null:
+		t.centre = pt.centre
+		t.look = pt.look
 	return t
 
 

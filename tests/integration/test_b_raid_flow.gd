@@ -131,6 +131,17 @@ func _plan(first: bool) -> void:
 			assert_true(_press("hold:" + pid), "hold %s" % pid)
 			v = _view()
 			assert_eq(v.board.held, pid, "the board shows the held piece")
+			# The dock ring only where it limits something (set 8 radius_limits): drawn exactly when some route (street) cell
+			# is not a slot of the held piece; a post whose slots cover the whole route draws no ring.
+			var lit_now: Dictionary = {}
+			for sc in v.model.slots(pid):
+				lit_now[sc] = true
+			var some_out: bool = false
+			for rc in gs.c.rs.grid.cells:
+				if rc.road and not rc.hq and rc.entry < 0 and not lit_now.has(rc.id):
+					some_out = true
+			assert_eq(v.model.radius_limits(pid), some_out, "the dock ring is drawn only where it limits something")
+			seen["radius_limits"] = 1
 			var legal0: Array[int] = v.model.targets(pid)
 			var bad: int = -1
 			for c in gs.c.rs.grid.cells.size():
@@ -324,7 +335,8 @@ func test_v42_route_slots_for_devices_and_weapons() -> void:
 	var n0: int = game.gs.inputs.size()
 	v.click_cell(wcell)
 	assert_eq(game.gs.inputs.size(), n0, "the refused slot sends no move")
-	assert_eq(game.refusal_text(), String(why["text"]), "refused in the rules' sentence")
+	assert_eq(game.refusal_text(), BWords.why(why), "refused in the view's sentence")
+	assert_false(game.refusal_text().to_lower().contains("lever"), "no lever name in the refusal")
 	v.hold("")
 	# A weapon refused by the slot a street device holds.
 	var dcell: int = -1
@@ -340,7 +352,8 @@ func test_v42_route_slots_for_devices_and_weapons() -> void:
 	assert_ne(wpid, "", "a weapon whose slots include the device's")
 	var wwhy: Dictionary = v.model.why(wpid, dcell)
 	assert_eq(String(wwhy.get("why", "")), RaidDock.WHY_SLOT_PIECE, "the device's slot refuses the weapon")
-	assert_eq(BWords.why(wwhy), String(wwhy["text"]), "worded by the rules")
+	assert_false(BWords.why(wwhy).to_lower().contains("lever"), "no lever name in a player sentence")
+	assert_ne(BWords.why(wwhy), "", "worded")
 	# The gear tags are a hold seam: pressing one holds that weapon, pressing it again drops it.
 	var crew: RaidCrewLook = v.look_skin().crew_look
 	var tag_pid: String = ""

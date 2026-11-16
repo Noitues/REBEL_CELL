@@ -183,6 +183,20 @@ func radius(pid: String) -> Dictionary:
 	return {"center": int(o["spot"]), "r": s.lv.dock_radius_hq if s.lv.dock_hq != 0 else s.lv.dock_radius}
 
 
+## True when the held weapon's dock radius limits something: some route (street) cell is not among its post's slots
+## (art set 8 `radius_limits`, B-104 #3). In the PURGE every route cell is a slot for every post: no ring.
+func radius_limits(pid: String) -> bool:
+	if radius(pid).is_empty():
+		return false
+	var have: Dictionary = {}
+	for c in slots(pid):
+		have[c] = true
+	for cl in s.grid.cells:
+		if cl.road and not cl.hq and cl.entry < 0 and not have.has(cl.id):
+			return true
+	return false
+
+
 ## The shot of `pid` (a weapon, or an operative's first act): {cell, rng, shape} ({} = it does not fire), from
 ## `at` when given (a hovered slot), else from where it is.
 func act_of(pid: String, at: int = -1) -> Dictionary:
