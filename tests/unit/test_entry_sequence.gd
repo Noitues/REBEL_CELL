@@ -71,25 +71,44 @@ func _run(cover: EntryCover, seconds: float) -> void:
 
 # --- The table ----------------------------------------------------------------------------------------------
 
-func test_beats_match_the_animatic_within_a_frame() -> void:
+## The designer's 2026-11-16 ruling ("Can we shorten it to say 6-7 seconds?"): the animatic's beats, each at this share.
+const ANIMATIC_SHARE := 0.5
+## The ruling's window for the whole jack-in and the whole jack-out (s).
+const JACK_MIN_S := 6.0
+const JACK_MAX_S := 7.0
+
+
+func test_beats_keep_the_animatic_proportions_at_half_its_time() -> void:
 	var tbl := EntryBeats.table(EntryBeats.HQ_BEATS + EntryBeats.STREET_BEATS, false, false)
-	# PIPELINE_SPEC 10, animatic seconds relative to the JACK IN press (7.35): beat -> [start, end].
+	# PIPELINE_SPEC 10, animatic seconds relative to the JACK IN press (7.35): beat -> [start, end]; the game plays them
+	# at ANIMATIC_SHARE of that (every beat scaled alike, the order and the proportions kept).
 	var want := {&"terminal": [0.0, 1.40], &"rain": [1.40, 2.65], &"collapse": [2.65, 3.10], &"dive": [3.10, 6.10],
 		&"reveal": [6.10, 9.74], &"mark": [9.74, 10.74], &"mark_hold": [10.74, 11.54], &"zoom": [11.54, 12.54], &"zoom_settle": [12.54, 13.04]}
 	assert_eq(tbl.size(), want.size())
 	for row in tbl:
 		var w: Array = want[row["beat"]]
-		assert_almost_eq(float(row["start"]), float(w[0]), FRAME, "%s starts on the animatic" % row["beat"])
-		assert_almost_eq(float(row["end"]), float(w[1]), FRAME, "%s ends on the animatic" % row["beat"])
+		assert_almost_eq(float(row["start"]), float(w[0]) * ANIMATIC_SHARE, FRAME, "%s starts on the scaled animatic" % row["beat"])
+		assert_almost_eq(float(row["end"]), float(w[1]) * ANIMATIC_SHARE, FRAME, "%s ends on the scaled animatic" % row["beat"])
 
 
-func test_dive_lasts_three_seconds_and_the_order_is_fixed() -> void:
+func test_jack_in_and_jack_out_each_total_six_to_seven_seconds() -> void:
+	# Jack-in: the HQ side (terminal, rain, CRT collapse) then the street side (dive .. settle) to CHOOSE. Jack-out: the
+	# street side backwards, the HQ select hold, then the HQ side backwards (JackSequence.play_out) to the HQ page.
+	var hq := EntryBeats.total(EntryBeats.table(EntryBeats.HQ_BEATS, false, false))
+	var street := EntryBeats.total(EntryBeats.table(EntryBeats.STREET_BEATS, false, false))
+	var jack_in := hq + street
+	var jack_out := street + Motion.seconds(&"entry_select_hold") + hq
+	assert_between(jack_in, JACK_MIN_S, JACK_MAX_S, "jack-in %.2f s" % jack_in)
+	assert_between(jack_out, JACK_MIN_S, JACK_MAX_S, "jack-out %.2f s" % jack_out)
+
+
+func test_dive_lasts_half_the_animatic_and_the_order_is_fixed() -> void:
 	var tbl := EntryBeats.table(EntryBeats.STREET_BEATS, false, false)
 	var ids: Array = []
 	for row in tbl:
 		ids.append(row["beat"])
 	assert_eq(ids, [&"dive", &"reveal", &"mark", &"mark_hold", &"zoom", &"zoom_settle"])
-	assert_almost_eq(float(tbl[0]["end"]) - float(tbl[0]["start"]), 3.0, FRAME)
+	assert_almost_eq(float(tbl[0]["end"]) - float(tbl[0]["start"]), 3.0 * ANIMATIC_SHARE, FRAME)
 
 
 func test_reverse_plays_the_same_beats_backwards_in_the_same_total_time() -> void:
@@ -110,7 +129,7 @@ func test_reverse_plays_the_same_beats_backwards_in_the_same_total_time() -> voi
 
 func test_at_finds_the_beat_and_its_share() -> void:
 	var tbl := EntryBeats.table(EntryBeats.STREET_BEATS, false, false)
-	var s := EntryBeats.at(tbl, 1.5)
+	var s := EntryBeats.at(tbl, 0.75)
 	assert_eq(s["beat"], &"dive")
 	assert_almost_eq(float(s["u"]), 0.5, 0.0001)
 	assert_true(bool(EntryBeats.at(tbl, 99.0)["done"]))
@@ -133,7 +152,7 @@ func test_reveal_writes_links_then_raises_rooms_layer_by_layer() -> void:
 	var total := Motion.seconds(&"entry_reveal")
 	var layers := 5
 	assert_eq(EntryBeats.write_k(1, layers, total, 0.0), 0.0, "nothing before the first wall")
-	assert_eq(EntryBeats.up_k(layers, layers, total, total), 1.0, "the last layer is up when the beat ends")
+	assert_almost_eq(EntryBeats.up_k(layers, layers, total, total), 1.0, 0.0001, "the last layer is up when the beat ends")
 	var prev_start := -1.0
 	for layer in range(1, layers + 1):
 		var lt := EntryBeats.layer_times(layer, layers, total)
@@ -149,11 +168,11 @@ func test_mark_slaps_in_order_then_rings_numbers_and_target() -> void:
 	assert_almost_eq(EntryBeats.slap_scale(0, 0.0), Motion.amplitude(&"entry_mark_slap"), 0.0001, "the first slaps on at its start scale")
 	assert_almost_eq(EntryBeats.slap_scale(0, 5.0), 1.0, 0.0001, "and settles at 1")
 	assert_false(EntryBeats.rings_on(0.0))
-	assert_true(EntryBeats.rings_on(0.2))
-	assert_false(EntryBeats.numbers_on(0.2))
-	assert_true(EntryBeats.numbers_on(0.5))
-	assert_false(EntryBeats.target_on(0.5))
-	assert_true(EntryBeats.target_on(0.7), "the red TARGET circle is last")
+	assert_true(EntryBeats.rings_on(0.1))
+	assert_false(EntryBeats.numbers_on(0.1))
+	assert_true(EntryBeats.numbers_on(0.25))
+	assert_false(EntryBeats.target_on(0.25))
+	assert_true(EntryBeats.target_on(0.35), "the red TARGET circle is last")
 
 
 # --- The cover ----------------------------------------------------------------------------------------------
@@ -172,7 +191,7 @@ func test_the_cover_plays_the_beats_in_order_and_ends_on_choose() -> void:
 
 
 func test_one_press_reaches_the_same_end_state_at_once_at_any_beat() -> void:
-	for at in [0.5, 4.0, 8.0, 9.5]:
+	for at in [0.25, 2.0, 3.5, 4.6]:
 		var made := _cover(false)
 		var cover: EntryCover = made[0]
 		var view: StubView = made[1]
