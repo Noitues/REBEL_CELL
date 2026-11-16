@@ -84,10 +84,11 @@ const PATH := "res://content/config/deface_look.tres"
 @export var slap_squash: Vector2 = Vector2(1.13, 0.86)
 
 @export_group("Pencil")
-## Pencil steps (UiTheme steps): marks on the wedges, numbers in circles, the big words (TAKEN, OURS NOW).
-@export var pencil_step: int = UiTheme.LABEL
-@export var pencil_num_step: int = UiTheme.CAPTION
-@export var pencil_big_step: int = UiTheme.HEADING
+## Pencil steps (UiTheme step values LABEL 18, CAPTION 12, HEADING 30, as plain ints so the content tools load this
+## without the autoloads): marks on the wedges, numbers in circles, the big words (TAKEN, OURS NOW).
+@export var pencil_step: int = 18
+@export var pencil_num_step: int = 12
+@export var pencil_big_step: int = 30
 ## The forecast mark sits this far out from the wedge's middle (px), its arrow this long (px).
 @export var mark_radius: float = 0.0
 @export var mark_arrow_px: float = 18.0
