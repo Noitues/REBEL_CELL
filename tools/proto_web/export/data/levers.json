@@ -284,7 +284,7 @@
   {
    "id": "dockSupPct",
    "domain": "campaign",
-   "default": 15,
+   "default": 25,
    "group": "v41 dock",
    "description": "v41 dock: damage % of a supporter's docked weapons in a neighbor's fight (100 = full)"
   },
