@@ -8,6 +8,7 @@ extends BView
 ## round, restart the raid, SEND IT. (3) PLAYBACK: the round's tick frames on the board (units, shots, kills with who
 ## did them, chain callouts), step / play / end. (4) AFTERMATH: the result as facts (BRaidFacts), relic and talent
 ## picks, CONTINUE. Every placement question goes through BRaidPlaceModel (v42 route slots change only that).
+## Art's raid look (RaidLookSkin, scripts/ui/raid/look) dresses the seams after each rebuild; Tab held unfolds the order.
 ## Art seams (named nodes): `RaidCity` (CityView3D) + `RaidCityPicture`, `RaidBoard` (BRaidBoard), `WorkOrder`
 ## (BRaidWorkOrder), `CrewPanel`, `StepPanel`, `RaidStrip`, `Primary`, `FactsPanel`.
 
@@ -52,6 +53,16 @@ var _grounded: bool = false
 var _lot := Vector2.ZERO
 var _lot_key: String = ""
 
+## Art's raid look on the seams (scripts/ui/raid/look): dressed after each rebuild, its pencil laid once a frame.
+var skin: RaidLookSkin = null
+
+
+## The raid look (made on first use).
+func look_skin() -> RaidLookSkin:
+	if skin == null:
+		skin = RaidLookSkin.make(self)
+	return skin
+
 
 func _ready() -> void:
 	if CityView3D.can_render():
@@ -75,6 +86,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	look_skin().flush()  # many rebuilds / ticks within one frame lay the look's pencil once
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
 		_place()
@@ -88,6 +100,16 @@ func _process(delta: float) -> void:
 			else:
 				playing = false
 				_rebuild()
+
+
+## Tab held unfolds the work order (set 7), at rest and with a piece held; released, it folds back. Read before the
+## GUI so focus navigation does not take it.
+func _input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or k.echo or k.keycode != KEY_TAB or not is_visible_in_tree():
+		return
+	look_skin().set_open(k.pressed)
+	get_viewport().set_input_as_handled()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -137,7 +159,7 @@ func _frames() -> Array:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex
+	return n == _city or n == _tex or look_skin().keeps(n)
 
 
 func _rebuild() -> void:
@@ -179,6 +201,7 @@ func _rebuild() -> void:
 		STEP_AFTER:
 			_build_after()
 	_build_primary(sp, st)
+	look_skin().dress()
 	_place()
 
 
@@ -222,6 +245,7 @@ func _place() -> void:
 		_city.set_view_size(Vector2i(r.size.round()))
 		_city.set_iso(cam)
 	board.queue_redraw()
+	look_skin().mark_dirty()
 
 
 # ---------------------------------------------------------------- input (Signal Up)
@@ -271,6 +295,7 @@ func set_tick(t: int) -> void:
 	if board != null and step() == STEP_PLAYBACK:
 		board.frame = _frames()[tick]
 		board.queue_redraw()
+		look_skin().mark_dirty()
 	var lb: Label = find_child("TickLabel", true, false) as Label
 	if lb != null:
 		lb.text = _tick_text()

@@ -10,6 +10,8 @@ var round_now: int = 1
 var heat: int = 0
 var target: String = ""
 var k: RaidContent = null
+## The raid look (RaidWorkOrderLook, a child) draws the order: skip the placeholder.
+var look_on: bool = false
 
 const ROW_H := 30.0
 const HEAD_H := 44.0
@@ -49,6 +51,8 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if look_on:
+		return
 	var font: Font = get_theme_default_font()
 	var fs: int = UiTheme.font_px(UiTheme.CAPTION)
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.NOTE_PAPER)
