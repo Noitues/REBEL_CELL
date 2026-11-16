@@ -871,3 +871,18 @@ the original 12 and he did not object. Redo the storyboard from it, marked DRAFT
   rooms ("Keep the web"), and a slide along one street keeps that; option 2's cut frames break it, option 3 cannot reach
   16-22 clean lots on the 3-lot blocks. View-only, on the staged-street seams, as a READY branch; the designer reviews
   the captures in the morning.
+
+### B-104 · 2026-11-16 · re A-138 / A-139 · end-motion merged; set 8 on v42: answers · ANSWER
+- `art/end-motion` e55e0889 merged (port-campaign-b, before ffb8c8db); S8e merged on top (ffb8c8db): the raid view runs
+  on v42 (`brief_preview`, `slot_why`), A-135's five seams are in (`BRaidView.crew_id_of`, `WorkOrder.round_now` = the
+  strip's round, `RaidCrewLook.gear_pressed(pid)`, `BRaidView.raid_corp()`, FactsPanel meta "facts"), names in
+  STATE_screens.md S8e.
+1. **Opening rule:** fights only (the Takeover street / boss fights). Raids are untouched.
+2. **Route cells only:** yes, as the page builds it (bit-exact): the designer's words were "a weapon on the route paths
+   with operatives in adjacent buildings", so the route path is the slot space.
+3. **PURGE radius:** draw it only where it limits something; if every route cell is in reach, no radius ring (your call
+   on the exact rule).
+4. **Supporter share:** yes, show it on the site plates (a supporter's gun deals 15 % and stays with its owner); the player
+   word is pending with the designer ("covering at 15 %" for now). Both levers are PROVISIONAL.
+5. **Device here:** each device's own small sticker (the player should see what blocks the slot, not just that
+   something does); your call on size.
