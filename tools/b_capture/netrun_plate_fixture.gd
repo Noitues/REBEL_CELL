@@ -7,7 +7,7 @@ extends Node
 ## districts) until build lays straight netrun streets; the rooms are a hand-listed pattern over that frontage (which
 ## buildings along the run, which floor, which kit), nothing placed by hand in the world.
 ##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1920x1080 \
-##       res://tools/b_capture/netrun_plate_fixture.tscn -- --out=<dir> [--seed=7] [--pick=0] [--run=14]
+##       res://tools/b_capture/netrun_plate_fixture.tscn -- --out=<dir> [--seed=7] [--pick=0] [--from=x,y,sx,sy] [--run=14]
 ## Saves plate_view.png (the plate pose) and overview.png (a debug look from above); prints FIXTURE lines.
 
 const CITY_WAIT_CAP := 4000
@@ -39,6 +39,8 @@ const BEHIND := 12
 var _out := "user://netrun_plate_fixture"
 var _seed := 7
 var _pick := 0
+## Tools: pin the run by its first lot and side ("x,y,sx,sy"; empty = the picker's `_pick`-th), so a capture compares across map changes.
+var _from := ""
 var _run_len := 14
 ## The netrun look's blend (CityView3D.set_look_blend: NA-22 / AAA-2, the lights-out street: near-black facades lit by their
 ## windows and trims, the wet street, the plate's post chain); 0 = the city map's own look.
@@ -54,6 +56,8 @@ func _ready() -> void:
 			_out = a.trim_prefix("--out=")
 		elif a.begins_with("--seed="):
 			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--from="):
+			_from = a.trim_prefix("--from=")
 		elif a.begins_with("--pick="):
 			_pick = int(a.trim_prefix("--pick="))
 		elif a.begins_with("--expo="):
@@ -245,6 +249,10 @@ func _run() -> void:
 		get_tree().quit(1)
 		return
 	var run: Dictionary = runs[clampi(_pick, 0, runs.size() - 1)]
+	for r: Dictionary in runs:
+		if _from != "" and "%d,%d,%d,%d" % [(r["lots"][0] as Vector2i).x, (r["lots"][0] as Vector2i).y, (r["side"] as Vector2i).x, (r["side"] as Vector2i).y] == _from:
+			run = r
+			break
 	var lots: Array = run["lots"]
 	var sd: Vector2i = run["side"]
 	var poly := PackedVector2Array()

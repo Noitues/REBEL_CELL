@@ -523,6 +523,38 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		var pw: Vector2 = sdir * _cfg.zr_sb_pole_w_bu * 0.5
 		_quad(dark, _w(pp - pw, yg), _w(pp + pw, yg), _w(pp + pw, yg + _cfg.zr_sb_pole_h_bu), _w(pp - pw, yg + _cfg.zr_sb_pole_h_bu), _cfg.zr_sb_pole_col)
 		tops.append(_w(pp, yg + _cfg.zr_sb_pole_h_bu))
+		# the second sign row: rectangular signs standing out from the wall on floors 1-2, a small neon word each (Solace pool)
+		for r: int in _cfg.zr_sb_row_floors.size():
+			var fl: int = _cfg.zr_sb_row_floors[r]
+			var rw: float = face_w * _cfg.zr_sb_row_w_k
+			var ru: float = (face_w - rw) * (0.2 + 0.6 * float((int(sh.get("key", 0)) + r) % 3) * 0.5)
+			var ry0: float = float(sh["base"]) + float(fl) * _cfg.zr_floor_bu + _cfg.zr_sb_row_lift_bu
+			var ry1: float = ry0 + _cfg.zr_sb_row_h_bu
+			var ro: Vector2 = n * _cfg.zr_sb_row_out_bu
+			var r0: Vector2 = a + sdir * ru + ro
+			var r1: Vector2 = r0 + sdir * rw
+			var rcol: Color = _cfg.zr_sb_cols[(int(sh["col"]) + 3 + r) % _cfg.zr_sb_cols.size()]
+			_quad(lit, _w(r0, ry0), _w(r1, ry0), _w(r1, ry1), _w(r0, ry1), Color(rcol * _cfg.zr_sb_row_board_k, 1.0))
+			var rcell: float = _cfg.zr_sb_row_h_bu * _cfg.zr_sb_letter_k / 5.0
+			var rword: String = CityStreetPlan.fit_text(_cfg, int(sh.get("key", 0)), fl, r + 1, rcell, rw - rcell * 2.0)
+			if rword != "":
+				var ro2: Vector2 = n * (_cfg.zr_sb_row_out_bu + _cfg.zr_link_lift_bu)
+				var ru0: float = ru + (rw - CityStreetPlan.text_width(rword, rcell)) * 0.5
+				var rv0: float = ry0 + (_cfg.zr_sb_row_h_bu - rcell * 5.0) * 0.5
+				var rlc := Color(rcol.lerp(Color.WHITE, _cfg.zr_sb_fascia_white), 1.0)
+				for rc: Vector4 in CityStreetPlan.text_rects(rword, rcell, ru0, rv0):
+					_quad(lit, _w(a + ro2 + sdir * rc.x, rc.z), _w(a + ro2 + sdir * rc.y, rc.z), _w(a + ro2 + sdir * rc.y, rc.w),
+						_w(a + ro2 + sdir * rc.x, rc.w), rlc)
+		# a lit kiosk / stall on the sidewalk in front of every `zr_sb_kiosk_every`-th shop (by its key): front, top and its pool
+		if _cfg.zr_sb_kiosk_every > 0 and int(sh.get("key", 0)) % _cfg.zr_sb_kiosk_every == 0:
+			var kc: Vector2 = (a + b) * 0.5 + n * _cfg.zr_sb_kiosk_out_bu
+			var kw: Vector2 = sdir * _cfg.zr_sb_kiosk_w_bu * 0.5
+			var kd: Vector2 = n * _cfg.zr_sb_kiosk_d_bu
+			var kcol: Color = _cfg.zr_sb_cols[(int(sh["col"]) + 1) % _cfg.zr_sb_cols.size()]
+			var kh: float = yg + _cfg.zr_sb_kiosk_h_bu
+			_quad(lit, _w(kc - kw + kd, yg), _w(kc + kw + kd, yg), _w(kc + kw + kd, kh), _w(kc - kw + kd, kh), Color(kcol, 1.0))
+			_quad(lit, _w(kc - kw, kh), _w(kc + kw, kh), _w(kc + kw + kd, kh), _w(kc - kw + kd, kh), Color(kcol * _cfg.zr_sb_awning_k, 1.0))
+			_quad(glow, _w(kc - kw * 2.0 + kd, yg), _w(kc + kw * 2.0 + kd, yg), _w(kc + kw * 2.0 + kd + sp, yg), _w(kc - kw * 2.0 + kd + sp, yg), kcol)
 	# the sagging wires between neighbouring poles (two, a little apart in height)
 	for k in range(1, tops.size()):
 		var p0: Vector3 = tops[k - 1]
@@ -696,7 +728,7 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var mat := ShaderMaterial.new()
 			mat.shader = ROOM_SHADER
-			mat.set_shader_parameter(&"energy", _cfg.zr_room_energy_lit * _cfg.zr_room_net_gain)
+			mat.set_shader_parameter(&"energy", _cfg.zr_room_energy_lit * _cfg.zr_room_net_gain * _cfg.zr_net_section_slot_k)
 			mat.set_shader_parameter(&"frame_k", 0.0)
 			mi.material_override = mat
 			_section.add_child(mi)

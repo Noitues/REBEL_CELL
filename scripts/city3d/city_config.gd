@@ -1853,10 +1853,10 @@ extends Resource
 @export var zr_sb_side_bu: float = 0.25
 @export var zr_sb_min_bu: float = 1.5
 @export var zr_sb_sill_bu: float = 0.1
-@export var zr_sb_h_bu: float = 1.4
+@export var zr_sb_h_bu: float = 2.2
 @export var zr_sb_out_bu: float = 0.06
-@export var zr_sb_window_k: float = 1.0
-@export var zr_sb_fascia_bu: float = 0.45
+@export var zr_sb_window_k: float = 0.6
+@export var zr_sb_fascia_bu: float = 0.7
 @export var zr_sb_fascia_white: float = 0.6
 ## The fascia board behind its word at `board_k` of the shop's colour; the letters `letter_k` of the fascia's height.
 @export var zr_sb_board_k: float = 0.35
@@ -1880,20 +1880,36 @@ extends Resource
 ## The netrun street's facades (building uniforms held over the street look's): the pink street wash and the floor bands off.
 @export var zr_net_building: Dictionary = {"wash_gain": 0.0, "band_emit": 0.0}
 @export var zr_sb_letter_k: float = 0.75
+## The shop band's second sign row (golden plate hq_rebel_cell_decision: 2-3 stacked rows of signs over the storefronts): a lit
+## board with a small neon word on each of these floors, `row_w_k` of the shop's width, `row_h_bu` tall, `row_lift_bu` over the
+## floor line, standing `row_out_bu` out from the wall, the board at `row_board_k` of its colour.
+@export var zr_sb_row_floors: PackedInt32Array = PackedInt32Array([1, 2])
+@export var zr_sb_row_w_k: float = 0.55
+@export var zr_sb_row_h_bu: float = 0.9
+@export var zr_sb_row_lift_bu: float = 0.4
+@export var zr_sb_row_out_bu: float = 0.35
+@export var zr_sb_row_board_k: float = 0.45
+## Sidewalk kiosks / stalls: a lit box in front of every `kiosk_every`-th shop (by its key; 0 none), `kiosk_out_bu` out from the
+## wall, `kiosk_w_bu` wide, `kiosk_d_bu` deep, `kiosk_h_bu` tall.
+@export var zr_sb_kiosk_every: int = 2
+@export var zr_sb_kiosk_out_bu: float = 1.0
+@export var zr_sb_kiosk_w_bu: float = 1.0
+@export var zr_sb_kiosk_d_bu: float = 0.7
+@export var zr_sb_kiosk_h_bu: float = 1.1
 @export var zr_sb_awning_bu: float = 0.7
 @export var zr_sb_awning_drop_bu: float = 0.3
 @export var zr_sb_awning_k: float = 0.45
-@export var zr_sb_spill_bu: float = 3.5
-@export var zr_sb_spill_gain: float = 1.6
-@export var zr_sb_gain: float = 2.2
-@export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.86, 0.62), Color(1.0, 0.36, 0.7), Color(0.4, 0.9, 1.0),
-	Color(1.0, 0.7, 0.3), Color(0.95, 0.95, 1.0), Color(0.6, 1.0, 0.5), Color(0.75, 0.5, 1.0)])
+@export var zr_sb_spill_bu: float = 7.0
+@export var zr_sb_spill_gain: float = 2.6
+@export var zr_sb_gain: float = 3.0
+@export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.62, 0.25), Color(1.0, 0.22, 0.6), Color(0.2, 0.78, 1.0),
+	Color(1.0, 0.8, 0.3), Color(0.62, 0.42, 1.0), Color(0.35, 1.0, 0.55), Color(1.0, 0.35, 0.3)])
 ## The netrun street's upper floors (building shader win_top_fade / win_top_keep; the plate reads as a band, the eye on the street and
 ## the rooms): window rows from x over y rows lose their lit windows down to `keep`.
 @export var zr_net_win_top_fade: Vector2 = Vector2(6.0, 6.0)
 @export var zr_net_win_top_keep: float = 0.2
 ## The netrun street's post exposure (the plate's value band: median about 0.17); 0 = the street route look's DECISION exposure.
-@export var zr_net_exposure: float = 0.6
+@export var zr_net_exposure: float = 0.85
 ## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
 @export var zr_net_pool_bu: float = 4.0
 @export var zr_net_pool_gain: float = 0.6
@@ -1922,6 +1938,8 @@ extends Resource
 @export var zr_net_section_side_k: float = 0.7
 @export var zr_net_section_gain: float = 0.35
 @export var zr_net_section_lit_gain: float = 1.6
+## The underground room slots' light against the street rooms' (zr_room_net_gain): the lower tiers read quieter than the street.
+@export var zr_net_section_slot_k: float = 0.45
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
