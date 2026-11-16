@@ -4846,18 +4846,34 @@ const CMP_BOT=(function(){
     /* v38: the next raid is a site raid: one free operative moves next to the target (a claimed site beside it with room), the price rules as for a road raid; the PURGE recalls everyone, nothing to move */
     if(f.recall)return;
     if(f.small){if(!CL.siteRaidSupport||f.target==='HQ')return;const sr=f.sr;if(f.roster.fight.length>=1&&C.crew.some(o=>f.roster.where[o.id].kind==='support'))return;const nbs=nbrIds(C,f.target).filter(id=>id!=='HQ'&&siteOf(C,id).state==='claimed'&&occupants(C,id).length<CL.stationCap).sort();if(!nbs.length)return;
-      for(const o of C.crew.slice().sort((a,b)=>a.id-b.id)){const w=f.roster.where[o.id];if(!w||w.kind!=='out')continue;const ids=legal(C).filter(m=>m.id).map(m=>m.id);for(const d of nbs){const m=ids.find(x=>x===`station:${o.id}@${d}:free`)||ids.find(x=>x===`station:${o.id}@${d}:cr`&&C.credits-restPrice(C).cr>=BOT_BRING)||ids.find(x=>x===`station:${o.id}@${d}:heat`&&!thrList().some(t=>C.heat<t&&C.heat+CL.restationHeat>=t&&!C.fired[t]));if(m){doMove(C,m);return}}}return}
-    for(const o of C.crew.slice().sort((a,b)=>a.id-b.id)){const w=f.roster.where[o.id];if(!w||w.kind!=="out")continue;const ids=legal(C).filter(m=>m.id).map(m=>m.id);const free=f.sites.filter(id=>occupants(C,id).length<CL.stationCap);
+      for(const o of C.crew.slice().sort((a,b)=>a.id-b.id)){const w=f.roster.where[o.id];if(!w||w.kind!=='out'||!botKeepHq(C,o))continue;const ids=legal(C).filter(m=>m.id).map(m=>m.id);for(const d of nbs){const m=ids.find(x=>x===`station:${o.id}@${d}:free`)||ids.find(x=>x===`station:${o.id}@${d}:cr`&&C.credits-restPrice(C).cr>=BOT_BRING)||ids.find(x=>x===`station:${o.id}@${d}:heat`&&!thrList().some(t=>C.heat<t&&C.heat+CL.restationHeat>=t&&!C.fired[t]));if(m){doMove(C,m);return}}}return}
+    for(const o of C.crew.slice().sort((a,b)=>a.id-b.id)){const w=f.roster.where[o.id];if(!w||w.kind!=="out"||!botKeepHq(C,o))continue;const ids=legal(C).filter(m=>m.id).map(m=>m.id);const free=f.sites.filter(id=>occupants(C,id).length<CL.stationCap);
       for(const d of free){const m=ids.find(x=>x===`station:${o.id}@${d}:free`)||ids.find(x=>x===`station:${o.id}@${d}:cr`&&C.credits-restPrice(C).cr>=BOT_BRING)||ids.find(x=>x===`station:${o.id}@${d}:heat`&&!thrList().some(t=>C.heat<t&&C.heat+CL.restationHeat>=t&&!C.fired[t]));if(m){doMove(C,m);break}}}}
   /* v46: the bot merges every legal locker set at the city (it would have merged it in raid setup) */
   function botLkMerge(C){for(let g=0;g<20;g++){const m=lkMoves(C)[0];if(!m)return;if(!doMove(C,m.id))return}}
-  function botCity(C){if(C.adv)return doMove(C,"advance:yes");botWs(C);botShop(C);if(CL.mergeAnytime)botLkMerge(C);if(stnOn()){if(noRun(C)){const o=C.crew.find(q=>stOf(C,q)!=="HQ");if(o)return doMove(C,`station:${o.id}@HQ:free`)}botStation(C);if(C.screen!=="map"||C.adv)return true}
-    if(C.rcand&&C.crew.length<CL.crewPlaces&&C.credits>=recruitCostNow(C)){const k=REC.find(x=>C.rcand.some(o=>o.cls===x));if(k)doMove(C,"recruit:"+k)}
-    const S=C.city.sites,open0=S.filter(s=>{const st=siteState(C,s);return (st==="open"||st==="taken")&&C.crew.some(o=>reachInfo(C,o,s).ok)}),lastP=C.botTry||{id:null,n:0},openF=open0.filter(s=>!(s.id===lastP.id&&lastP.n>=BOT_RETRY)),open=openF.length?openF:open0;let pick=open.find(s=>s.id==="HQ")||open.find(s=>s.state==="taken");const nx=nextThr(C);if(!pick&&nx&&nx.thr-C.heat<=BOT_HEAT_NEAR+CL.heatWin)pick=open.find(s=>s.heatObj&&s.state==="open");
+  /* v48: the bot's site choice (HQ when open, a taken site, a heat objective near a raid, then the chains still needed) over a candidate list; botForward reuses it over every runnable site */
+  function botPick(C,open){const S=C.city.sites;
+    let pick=open.find(s=>s.id==="HQ")||open.find(s=>s.state==="taken");const nx=nextThr(C);if(!pick&&nx&&nx.thr-C.heat<=BOT_HEAT_NEAR+CL.heatWin)pick=open.find(s=>s.heatObj&&s.state==="open");
     if(!pick){const prog=r=>{const ss=S.filter(s=>s.chain===r);return ss.filter(s=>s.state==="claimed"||s.state==="taken"||s.cleared).length};
       const hackDone=r=>C.hacks.includes(hackOf(S.find(s=>s.chain===r&&s.tier===3)).id);const chains=[...Array(C.city.nCh).keys()].sort((a,b)=>(hackDone(b)-hackDone(a))||(prog(b)-prog(a))||(a-b));
       const need=Math.max(0,CL.hacksNeeded-C.hacks.length);const target=chains.filter(r=>!hackDone(r)).slice(0,need);
       const cand=open.filter(s=>target.includes(s.chain)).sort((a,b)=>(b.tier-a.tier)||(a.chain-b.chain));pick=cand[0]||open[0]}
+    return pick}
+  /* v48 (bot only; remoteReach 1: a cell at HQ runs only the sites next to HQ): when no cell reaches the bot's best target over every runnable site (or no cell reaches any site), it stations one operative at a claimed site next to that target (the targets in the choice order, then lowest claimed site id, then lowest operative id; free, else credits it can spare, else Heat when no raid threshold is crossed) and runs from there. With 2 or more operatives it never takes the last one away from HQ. */
+  function botAtHq(C,o){return stOf(C,o)==="HQ"}
+  function botKeepHq(C,o){return C.crew.length<2||!botAtHq(C,o)||C.crew.filter(q=>botAtHq(C,q)).length>1}
+  function botForward(C){if(!stnOn()||CL.remoteReach!==1)return false;let run=C.city.sites.filter(s=>runnable(C,s));if(!run.length)return false;const first=botPick(C,run);if(!first||C.crew.some(o=>reachInfo(C,o,first).ok))return false;
+    const ids=legal(C).filter(m=>m.id).map(m=>m.id);const tried=[];
+    while(run.length){const tgt=botPick(C,run);if(!tgt)break;run=run.filter(s=>s!==tgt);tried.push(tgt.id);
+      for(const d of claimedIds(C).filter(id=>id!=="HQ"&&nbrIds(C,id).includes(tgt.id)&&occupants(C,id).length<CL.stationCap).sort()){
+        for(const o of C.crew.slice().sort((a,b)=>a.id-b.id)){if(stOf(C,o)===d||!botKeepHq(C,o))continue;
+          const m=ids.find(x=>x===`station:${o.id}@${d}:free`)||ids.find(x=>x===`station:${o.id}@${d}:cr`&&C.credits-restPrice(C).cr>=BOT_BRING)||ids.find(x=>x===`station:${o.id}@${d}:heat`&&!thrList().some(t=>C.heat<t&&C.heat+CL.restationHeat>=t&&!C.fired[t]));
+          if(m)return doMove(C,m)}}}
+    return false}
+
+  function botCity(C){if(C.adv)return doMove(C,"advance:yes");botWs(C);botShop(C);if(CL.mergeAnytime)botLkMerge(C);if(stnOn()){if(botForward(C))return true;if(noRun(C)){const o=C.crew.find(q=>stOf(C,q)!=="HQ");if(o)return doMove(C,`station:${o.id}@HQ:free`)}botStation(C);if(C.screen!=="map"||C.adv)return true}
+    if(C.rcand&&C.crew.length<CL.crewPlaces&&C.credits>=recruitCostNow(C)){const k=REC.find(x=>C.rcand.some(o=>o.cls===x));if(k)doMove(C,"recruit:"+k)}
+    const S=C.city.sites,open0=S.filter(s=>{const st=siteState(C,s);return (st==="open"||st==="taken")&&C.crew.some(o=>reachInfo(C,o,s).ok)}),lastP=C.botTry||{id:null,n:0},openF=open0.filter(s=>!(s.id===lastP.id&&lastP.n>=BOT_RETRY)),open=openF.length?openF:open0;let pick=botPick(C,open);
     if(!pick)return false;{const ok=C.crew.filter(o=>reachInfo(C,o,pick).ok).sort((a,b)=>(reachInfo(C,a,pick).remote?1:0)-(reachInfo(C,b,pick).remote?1:0)||b.lv-a.lv||a.id-b.id);const rn=stnOn()?ok[0]:botRunner(C);C.botTry={id:pick.id,n:(lastP.id===pick.id?lastP.n:0)+1};return doMove(C,`site:${pick.id}@${rn.id}`)}}
   function runOne(seed,opt){FCS.bot++;try{return runOne0(seed,opt)}finally{FCS.bot--}}
   /* the bot spends spare credits in the safehouse shop, keeping a recruit's price: the net first, then HQ when worn down, then Heat when hot */
@@ -5147,7 +5163,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v47-1 (2026-11-16)";
+const BUILD_ID="v48-1 (2026-11-16)";
 if(typeof innerWidth!=="undefined"&&innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
