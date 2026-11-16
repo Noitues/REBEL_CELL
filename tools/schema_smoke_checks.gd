@@ -1758,6 +1758,11 @@ func _s1_campaign_b_schemas() -> int:
 	srules.heat_mark_levers = PackedStringArray(["a", "b"])
 	srules.heat_marks = PackedInt32Array([25, 50])
 	srules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
+	srules.callsigns = PackedStringArray(["A"])
+	srules.op_classes = PackedStringArray(["X"])
+	srules.class_order = PackedStringArray(["X"])
+	srules.starter_core = PackedStringArray(["C"])
+	srules.workshop_devices = PackedStringArray(["D"])
 	srules.station_pin_rules = [{"id": 0}, {"id": 2}, {"id": 1}, {"id": 3}]
 	srules.station_flow_refs = {"stn": "campaign.stn"}
 	srules.site_raid_rules = PackedStringArray(["target"])
@@ -1771,6 +1776,11 @@ func _s1_campaign_b_schemas() -> int:
 	srules.site_raid_flow_refs.erase("smallTrim")
 	if srules.validate().size() != 6:
 		print("SY2 campaign rules: expected 6 problems (4 station + no site raid rules + smallTrim unreferenced), got ", srules.validate())
+		fails += 1
+	# Slice S7: the crew roll lists are required (a new campaign rolls its crew from them).
+	srules.callsigns = PackedStringArray()
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("crew roll")):
+		print("S7 campaign rules: an empty callsign list must be refused")
 		fails += 1
 	# Slice S6: the raid engine tables are checked (an empty key order, a unit tag listing no unit, no strike rank).
 	var rr := BRaidRulesData.new()

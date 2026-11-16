@@ -507,6 +507,74 @@
    "stnActive": "$fn:campaign.stnActive"
   }
  },
+ "crew_roll": {
+  "note": "callsigns = AM NAMES (rollOp picks a free one), op_classes = OPK (the new-campaign roll and the recruit pool walk it), class_order = Object.keys(AM.CLS) (rollOp's random class), starter_core = TK STARTER_CORE (starterCards: the first starterSize - class starters of it, then the class starters), workshop_devices = WS_DEVK (the device kinds ws:dev:K may star)",
+  "callsigns": [
+   "Vex",
+   "Rook",
+   "Juno",
+   "Kestrel",
+   "Mox",
+   "Tallow",
+   "Wren",
+   "Dice",
+   "Sable",
+   "Ozzy",
+   "Pike",
+   "Lark",
+   "Nyx",
+   "Bram",
+   "Cinder",
+   "Fuse",
+   "Halo",
+   "Ivo",
+   "Jinx",
+   "Koda",
+   "Lux",
+   "Mako",
+   "Nell",
+   "Quill",
+   "Rhee",
+   "Sixer",
+   "Tamsin",
+   "Ursa"
+  ],
+  "op_classes": [
+   "SAPPER",
+   "HACKER",
+   "GUNNER",
+   "FIXER"
+  ],
+  "class_order": [
+   "SAPPER",
+   "HACKER",
+   "GUNNER",
+   "FIXER"
+  ],
+  "starter_core": [
+   "BREACH",
+   "BREACH",
+   "BREACH",
+   "FORTIFY",
+   "FORTIFY",
+   "NUDGE",
+   "BREACH",
+   "FORTIFY",
+   "NUDGE",
+   "BREACH",
+   "FORTIFY",
+   "BREACH"
+  ],
+  "workshop_devices": [
+   "BARRICADE",
+   "MINE",
+   "TAR",
+   "SHOCK",
+   "DECOY",
+   "BEACON",
+   "SENTRY"
+  ]
+ },
  "flow_code": {
   "maybeRaid": "$fn:campaign.maybeRaid",
   "beginRaid": "$fn:campaign.beginRaid",

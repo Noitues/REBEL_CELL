@@ -40,6 +40,16 @@ extends BContentData
 @export var site_raid_state_fields: Dictionary = {}
 ## The site-raid functions (target, route, rosters, trim, health, rounds, evacuated end) -> opaque "$fn:" reference.
 @export var site_raid_flow_refs: Dictionary = {}
+## Slice S7 (campaign.json `crew_roll`): the callsigns an operative roll picks from (page AM NAMES, in page order).
+@export var callsigns: PackedStringArray = PackedStringArray()
+## The operative classes in page order (page OPK): the new-campaign candidates and the recruit pool walk it.
+@export var op_classes: PackedStringArray = PackedStringArray()
+## The class order of a random class roll (page Object.keys(AM.CLS)).
+@export var class_order: PackedStringArray = PackedStringArray()
+## The common core of every starter deck (page STARTER_CORE): the first starterSize minus the class starters of it.
+@export var starter_core: PackedStringArray = PackedStringArray()
+## The device kinds the HQ workshop can raise to star 2 (page WS_DEVK, `ws:dev:K`).
+@export var workshop_devices: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:
@@ -72,4 +82,6 @@ func validate() -> PackedStringArray:
 	for key in ["siteRaidTarget", "siteRaidRoute", "siteRosterOf", "recallRosterOf", "smallTrim", "smallHp", "smallLv", "smallEvacEnd"]:
 		if not String(site_raid_flow_refs.get(key, "")).begins_with("$fn:"):
 			errors.append("Campaign rules: site raid function '%s' has no $fn: reference." % key)
+	if callsigns.is_empty() or op_classes.is_empty() or class_order.is_empty() or starter_core.is_empty() or workshop_devices.is_empty():
+		errors.append("Campaign rules: the crew roll lists (callsigns, classes, class order, starter core, workshop devices) must not be empty.")
 	return errors

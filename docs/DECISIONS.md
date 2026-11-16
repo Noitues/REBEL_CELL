@@ -34,6 +34,31 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the campaign from move 0, part 1 (slice S7; HANDOFF, raids PROVISIONAL)
+- **Landed**: `core/b_campaign_session.gd` (BCampaignSession): page newCampaign (campaign and operatives streams, HQ
+  integrity, credits), genCity2 (avenues / cross streets / hack order shuffles, site kinds and seeds, Heat objectives,
+  the Corp HQ), rollSet / rollOp / pickStarters (callsigns, signature and second trait, starter weapons), addOp
+  (starter deck = core + class starters), the class pick (`op:` / `start`), recruits (free while short), the city map
+  (launch with reach / remote Heat / launch counts, pins and restation by Heat or rising credits, the advance choice),
+  the street hand-off to StreetSession with the clear Heat then claimSite (assets from banked fights, next tier opens,
+  hack), toCity / maybeRaid with raidWaitStreet, the HQ workshop (`ws:` slot / inv / dev / repair / depot / vault), and
+  the golden campaign digest. State: BCampaignState / BOperativeState gain the S7 fields (city sites as dictionaries
+  with the page's keys, stations, advance, workshop, kit, raids, moves, step).
+- **Parity**: the 3 full-campaign goldens replay from move 0 with no injection up to their first raid briefing: seed 2
+  1016 moves / 37 checkpoints, seed 3 619 / 22, seed 4 481 / 17, 0 differences (`test_campaign_golden`).
+- **Export additions (no page change, closure literals read from the script text, the export fails if one is
+  missing)**: campaign.json `crew_roll` {callsigns (AM NAMES), op_classes (OPK), class_order (Object.keys(AM.CLS)),
+  starter_core (STARTER_CORE), workshop_devices (WS_DEVK)}. Schema (rule 8): BCampaignRulesData `callsigns`,
+  `op_classes`, `class_order`, `starter_core`, `workshop_devices` (validate refuses any empty; schema smoke check).
+  Only campaign.json changed on re-export (`--no-golden`; export_info.json kept).
+- **Page fixed numbers kept as named constants** (not levers): the 0.45 second-trait chance (rollOp), the site seed span
+  900000 (genCity2), 3 tiers, a pick of 2 classes, roll ids from 90.
+- **Not ported yet (S7 part 2, STATE_rules.md)**: the raid hand-over (beginRaid / routeFor / initSlots / brief slots /
+  evac / deploy / makeRaid), raid planning moves, the aftermath, relics, the recruit screen, workshop weapon orders
+  (`ws:order` is refused with a reason), the map `shop:` moves, the HQ hacks as data, session log, save / load.
+- **Agent slip (machine rule)**: one command ended with a `python -` filler and hung; it was stopped by its task id,
+  no process left.
+
 ### 2026-11-15 — Campaign B port: raid setup, layout generator, site-raid builder (slice S6b; raids PROVISIONAL)
 - **Landed**: `core/raid_setup.gd` (page newState: waves via the doctrine's `r_wave` ops, flankers, lane plan, SPAWNER
   strikes, turrets, roster weapons, signature devices, FIREWALL barricades, shops), `core/raid_layout_gen.gd` (genLayout

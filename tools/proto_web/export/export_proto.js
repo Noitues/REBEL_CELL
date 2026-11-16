@@ -244,6 +244,11 @@ function exportCampaign(){
     prices:pickL(/^(price|shop|remove|upg|upg2|transform|reroll|buy|repair|order|impUp|unique|patch|depot|vault|credits)/),
     relics:ser(ev("RELIC"),"RELIC"),starter_weapon_bias:ser(ev("STARTER_BIAS"),"STARTER_BIAS"),
     stations:exportStations(CL0,AM,pickL),
+    /* S7 (campaign from move 0): the closure literals a new campaign and a recruit roll read (page rollSet / rollOp / addOp / starterCards); read from the
+       script text, every literal must exist exactly as the page writes it, else the export fails */
+    crew_roll:(()=>{const lit=n=>{const ms=[...code.matchAll(new RegExp("const "+n+"=(\\[[^\\]]*\\])","g"))].map(m=>m[1]);if(!ms.length||ms.some(x=>x!==ms[0]))throw new Error("EXPORT FAILED: crew_roll literal "+n);return JSON.parse(ms[0])};
+      return{note:"callsigns = AM NAMES (rollOp picks a free one), op_classes = OPK (the new-campaign roll and the recruit pool walk it), class_order = Object.keys(AM.CLS) (rollOp's random class), starter_core = TK STARTER_CORE (starterCards: the first starterSize - class starters of it, then the class starters), workshop_devices = WS_DEVK (the device kinds ws:dev:K may star)",
+        callsigns:lit("NAMES"),op_classes:lit("OPK"),class_order:Object.keys(AM.CLS),starter_core:lit("STARTER_CORE"),workshop_devices:lit("WS_DEVK")}})(),
     flow_code:["maybeRaid","beginRaid","finishFight","aftermath","claimSite","heatAdd","nextThr","genCity2","newCampaign"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("campaign fn missing "+n)}return o},{})},Object.keys(CL0).length);
   /* classes */
   const classes=Object.keys(TK.OPS).sort().map(c=>({id:c,name:AM.CLS[c].n,netrun_archetype:TK.OPS[c].a,netrun_starter_cards:TK.OPS[c].cards,netrun_passive:TK.OPS[c].tx,raid_role_text:TK.OPS[c].raid,class_starter_deck:TK.CLASSCARDS[c].starter,class_pool:TK.CLASSCARDS[c].pool,

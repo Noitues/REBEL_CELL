@@ -14,6 +14,13 @@ const SCREEN_EVENT := "event"
 const SCREEN_END := "end"
 ## A raid queued by Heat starts here (S6 takes over).
 const SCREEN_BRIEF := "brief"
+## Slice S7: the new-campaign class pick, the raid, its aftermath, the recruit offer.
+const SCREEN_OPS := "ops"
+const SCREEN_RAID := "raid"
+const SCREEN_AFTER := "after"
+const SCREEN_RECRUIT := "recruit"
+## The station of an operative at our HQ (page "HQ"; also the Corp HQ site id).
+const HQ := "HQ"
 
 var seed: int = 1
 var rng: ProtoRng = null
@@ -52,6 +59,63 @@ var fturns: int = 0
 var fighter: int = 0
 ## The last fight record (page `C.last`).
 var last: Dictionary = {}
+
+# ---- slice S7: the campaign around the street (page newCampaign fields; numbers copied at creation, rule 3)
+## The operatives stream (page `C.orng`): crew rolls, recruit pools, relic order.
+var orng: ProtoRng = null
+## Moves applied (page `C.moves`, counted before a move is checked) and the HQ step counter (page `C.step`).
+var moves: int = 0
+var step: int = 0
+## The next operative id (page `C.oidN`).
+var oid_n: int = 1
+## The new-campaign class pick and its candidates (page `C.pick`, `C.cand`); the recruit pool (page `C.rcand`, null = none).
+var pick: PackedStringArray = PackedStringArray()
+var cand: Array[BOperativeState] = []
+var rcand: Array[BOperativeState] = []
+var rcand_on: bool = false
+## Relics held (page `C.kit`: relic id -> true).
+var kit: Dictionary = {}
+## Raid records (page `C.raids`).
+var raids: Array[Dictionary] = []
+## The city (page genCity2): corp, chain count, our row, the sites. A site is a Dictionary with the page's own keys
+## (id, chain, tier, col, row, name, kind, seed, state, tries, cleared, assets, lostAssets, hack, heatObj, takenCount,
+## claimedAt, retook), so the raid side reads the same snapshot the page hands it.
+var corp: String = ""
+var n_ch: int = 0
+var our_row: int = 0
+var sites: Array[Dictionary] = []
+## Claim counter (page `C.claimSeq`) and the Heat when the Corp HQ street was first entered (page `C.hqHeat`, -1 = never).
+var claim_seq: int = 0
+var hq_heat: int = -1
+## The current district visit (page `C.D`): {site (id), st, name, seed, streetNo, boss, reclaim}; {} = none.
+var district: Dictionary = {}
+## Stations (page `C.stn`): operative id -> station ("HQ" or a site id), the pinned last runner (-1 = none), paid moves
+## since the last raid, launches per station since the last raid, the free regroup list, the move counters.
+var stn_at: Dictionary = {}
+var stn_last: int = -1
+var stn_paid: int = 0
+var stn_launches: Dictionary = {}
+var stn_regroup: Array[int] = []
+var stn_n: Dictionary = {}
+## The HQ workshop (page `C.up`): extra weapon slots per operative id, slots bought, inventory, raid-shop depot
+## slots, the Vault, device kinds at star 2, the pending weapon order {k, st} ({} = none), buys per item.
+var up: Dictionary = {"slots": {}, "slotsBought": 0, "inv": 0, "depot": 0, "vault": 0, "dev": {}, "order": {},
+	"buys": {"slot": 0, "inv": 0, "dev": 0, "repair": 0, "order": 0, "depot": 0, "vault": 0}}
+## The pending advance choice after a won street (page `C.adv` {op, site}; {} = none).
+var adv: Dictionary = {}
+
+
+## Page `siteOf(C, id)`: the site dictionary or {}.
+func site(id: String) -> Dictionary:
+	for s in sites:
+		if String(s["id"]) == id:
+			return s
+	return {}
+
+
+## Page `stOf(C, o)`: where an operative is stationed.
+func station_of(op_id: int) -> String:
+	return String(stn_at.get(op_id, HQ))
 
 
 ## The operative with id `op_id`, or null.
