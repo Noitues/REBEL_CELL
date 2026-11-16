@@ -22,6 +22,10 @@ const VIEWS: Dictionary = {
 const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 
+## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and
+## dossier, the save / load menu). Contract: `setup(session)` plus the signals `intent(move)`, `closed()`,
+## `new_campaign(seed)`. A mounted screen wins over the S8a view of the same screen id.
+var mounts: Dictionary = {}
 ## The save file (tests point it elsewhere).
 var save_path: String = SAVE_PATH
 var gs: BCampaignSession = null
@@ -210,11 +214,42 @@ func refresh() -> void:
 	var c: BCampaignState = gs.c
 	_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
 		c.hq_hp, c.hq_max, c.credits]
+	if mounts.has(c.screen):
+		_show_mounted(c.screen)
+		_refresh_log()
+		return
 	var sc: Script = VIEWS.get(c.screen, PENDING_VIEW)
 	if sc != _view_script:
 		_set_view(sc)
 	(view as BView).refresh(gs)
 	_refresh_log()
+
+
+## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).
+func mount_screen(screen: String, scene: PackedScene) -> void:
+	mounts[screen] = scene
+	if gs != null and gs.c.screen == screen:
+		refresh()
+
+
+func _show_mounted(screen: String) -> void:
+	var scene: PackedScene = mounts[screen]
+	if _view_script != null or view == null or view.get_meta("mounted", "") != screen:
+		if view != null:
+			_body.remove_child(view)
+			view.queue_free()
+		view = scene.instantiate()
+		view.set_meta("mounted", screen)
+		_body.add_child(view)
+		_view_script = null
+		if view.has_signal("intent"):
+			view.connect("intent", func(m: String) -> void: apply_intent(m))
+		if view.has_signal("closed"):
+			view.connect("closed", refresh)
+		if view.has_signal("new_campaign"):
+			view.connect("new_campaign", new_campaign)
+	if view.has_method("setup"):
+		view.call("setup", gs)
 
 
 func _refresh_log() -> void:

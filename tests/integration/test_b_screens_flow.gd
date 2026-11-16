@@ -209,3 +209,19 @@ func test_offer_screens_word_refusals_in_red() -> void:
 	elif game.gs.c.screen == BCampaignState.SCREEN_EVENT:
 		assert_not_null(_button_for(game.view, "upgrade2"), "TERMINAL offers the upgrade")
 	assert_true(shown.has(BCampaignState.SCREEN_REWARD), "the reward screen was shown on the way")
+
+
+func test_s8b_mount_point_takes_a_standalone_screen() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_MAP)
+	var stub := Control.new()
+	stub.set_script(load("res://tests/helpers/b_mount_stub.gd"))
+	var ps := PackedScene.new()
+	ps.pack(stub)
+	stub.free()
+	game.mount_screen(BCampaignState.SCREEN_MAP, ps)
+	assert_eq(String(game.view.get_meta("mounted", "")), BCampaignState.SCREEN_MAP)
+	assert_eq(game.view.get("session"), game.gs, "setup(session) called")
+	var n0: int = game.gs.inputs.size()
+	game.view.emit_signal("intent", "advance:no")
+	assert_eq(game.gs.inputs.size(), n0 + 1, "its intents reach the session")
