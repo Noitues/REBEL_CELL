@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1959,5 +1959,28 @@ func _s1b_ops_checks() -> int:
 	if status.validate().size() != 2:
 		print("S1b status: expected 2 problems (unknown param, unknown slot), got ", status.validate())
 		fails += 1
+	return fails
+
+
+## RC1: the Campaign B city config (BCityConfigData): shipped values (Solace, city mode on) and validation.
+func _rc1_city_config() -> int:
+	var fails := 0
+	var c: BCityConfigData = load(BCityConfigData.CONFIG_PATH)
+	if c == null:
+		print("RC1 city config: missing")
+		return 1
+	print("RC1 city config (expect true Solace solace rebel_cell 2 2): ", c.city_mode, " ", c.corp, " ", c.corp_territory, " ",
+		c.home_territory, " ", c.raid_cell_lots_min, " ", c.room_pitch_lots)
+	if not c.validate().is_empty() or not c.city_mode or c.corp != "Solace" or c.corp_territory != &"solace":
+		fails += 1
+	var bad := BCityConfigData.new()
+	bad.corp = ""
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := BCityConfigData.new()
+	bad2.raid_cell_lots_min = 0
+	if bad2.validate().is_empty(): fails += 1
+	var bad3 := BCityConfigData.new()
+	bad3.corp_territory = bad3.home_territory
+	if bad3.validate().is_empty(): fails += 1
 	return fails
 

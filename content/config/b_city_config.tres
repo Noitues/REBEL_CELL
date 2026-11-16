@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BCityConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_city_config_data.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+city_mode = true
+corp = "Solace"
+corp_territory = &"solace"
+home_territory = &"rebel_cell"
+station_row_lots = 12.0
+station_search_lots = 24
+raid_cell_lots_min = 2
+site_raid_cell_lots = 2
+raid_entry_gap = 3
+raid_cut_retries = 3
+room_pitch_lots = 2.0
+room_search_lots = 6
+room_search_steps = 3

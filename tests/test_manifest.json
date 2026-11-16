@@ -1613,6 +1613,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_city_map.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_golden.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

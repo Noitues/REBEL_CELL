@@ -1,0 +1,177 @@
+extends GutTest
+## RC1 (designer rulings 2026-11-16, docs/design/campaign_b/REAL_CITY.md): Campaign B on the real city. For a sample of
+## campaign seeds (each its own city seed): every station of the campaign street grid stands on a real building with
+## its door on the city's main street network; every road raid (any source site, 1-3 lanes) and every site raid cuts a
+## layout the validator accepts, every path cell holding a real street; every netrun room of an 8-layer site street and
+## of the 10-layer HQ street is its own real building beside the netrun street; the map is a pure function (two builds
+## agree) and the city differs by seed.
+
+const SEEDS: Array[int] = [1, 2, 3, 4]
+const TIERS := 3
+
+var rcfg: BRaidConfigData = null
+var ccfg: BCityConfigData = null
+var _maps: Dictionary = {}
+
+
+func before_all() -> void:
+	rcfg = load("res://content/config/b_raid_config.tres")
+	ccfg = BCityConfigData.shipped()
+
+
+func _state(seed: int) -> BCampaignState:
+	return BCampaignSession.new_campaign(seed).c
+
+
+func _map(seed: int) -> BCityMap:
+	if not _maps.has(seed):
+		_maps[seed] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+	return _maps[seed]
+
+
+## A road route from site (col, row) home: along its avenue to col 0, then the border road to our HQ.
+func _road(m: BCityMap, col: int, row: int) -> Dictionary:
+	var path: Array = []
+	for c in range(col, -1, -1):
+		path.append([c, row])
+	if row != m.our_row:
+		path.append([0, m.our_row])
+	return {"path": path, "small": false, "sites": [{"idx": 0}]}
+
+
+func _street_cells(m: BCityMap, lay: Dictionary, city: Dictionary) -> int:
+	var o: Array = city["origin"]
+	var cl: int = int(city["cell_lots"])
+	var bad: int = 0
+	for p in lay["paths"]:
+		for c in (p as Dictionary)["cells"]:
+			var any: bool = false
+			for j in cl:
+				for i in cl:
+					if m._is_street(Vector2i(int(o[0]) + int(c[0]) * cl + i, int(o[1]) + int(c[1]) * cl + j)):
+						any = true
+			if not any:
+				bad += 1
+	return bad
+
+
+func test_config_is_sound() -> void:
+	assert_eq(ccfg.validate(), PackedStringArray())
+	var rules: BCampaignRulesData = load(BCampaignSession.RULES_PATH)
+	assert_true(rules.corps.has(ccfg.corp), "the city corp is a campaign corp")
+	assert_eq(ccfg.corp, "Solace", "Always solace.")
+
+
+func test_stations_stand_on_real_buildings() -> void:
+	for seed in SEEDS:
+		var m := _map(seed)
+		assert_eq(m.problems, PackedStringArray(), "seed %d: %s" % [seed, m.problems])
+		var bids: Dictionary = {}
+		for k in m.places:
+			var p: Dictionary = m.places[k]
+			assert_true(m._is_street(p["door"]), "seed %d station %d: door on the main street network" % [seed, k])
+			if p["kind"] == BCityMap.KIND_SITE:
+				assert_false(bids.has(p["bid"]), "seed %d: station buildings are not shared" % seed)
+				bids[p["bid"]] = true
+		for s in _state(seed).sites:
+			assert_false(m.site_place(String(s["id"])).is_empty(), "seed %d: site %s has a place" % [seed, s["id"]])
+
+
+func test_road_raids_cut_legal_city_layouts() -> void:
+	for seed in SEEDS:
+		var m := _map(seed)
+		for col in range(1, TIERS + 1):
+			for row in m.n_ch:
+				for lanes in [1, 2, 3]:
+					var r: Dictionary = m.raid_layout(_road(m, col, row), lanes, rcfg.grid_w, rcfg.grid_h, rcfg)
+					var tag: String = "seed %d road %d.%d x%d" % [seed, col, row, lanes]
+					assert_eq(RaidLayoutValidator.rule_ids(r["errors"]), [] as Array[StringName], tag + " " + str(r["tries"]))
+					assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag + ": every path cell holds a real street")
+					if lanes == 1 and (r["tries"] as Array).size() > 0:
+						gut.p("%s: cut after %s" % [tag, r["tries"]])
+
+
+func test_site_raids_cut_legal_city_layouts() -> void:
+	for seed in SEEDS:
+		var m := _map(seed)
+		for s in _state(seed).sites:
+			var p: Dictionary = m.site_place(String(s["id"]))
+			for lanes in [1, 2]:
+				var rt: Dictionary = {"path": [[int(p["col"]), int(p["row"])]], "small": true}
+				var r: Dictionary = m.raid_layout(rt, lanes, rcfg.grid_w, rcfg.grid_h, rcfg)
+				var tag: String = "seed %d site %s x%d" % [seed, s["id"], lanes]
+				if not (r["errors"] as Array).is_empty():
+					gut.p("%s refused: %s" % [tag, r["tries"]])
+				assert_eq(RaidLayoutValidator.rule_ids(r["errors"]), [] as Array[StringName], tag + " " + str(r["tries"]))
+				assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag)
+
+
+## A street of `depth` layers, 4 rooms a layer (the widest web: every row taken).
+func _street(depth: int, seed: int) -> StreetState:
+	var s := StreetState.new()
+	s.seed = seed
+	s.depth = depth
+	for l in depth:
+		var layer: Array = []
+		for i in StreetGenerator.ROWS:
+			var n := StreetNodeState.new()
+			n.id = (l + 1) * 10 + i + 1
+			n.layer = l + 1
+			n.idx = i
+			n.row = i
+			layer.append(n)
+		s.layers.append(layer)
+	return s
+
+
+func test_netrun_rooms_are_real_buildings_on_the_street() -> void:
+	for seed in SEEDS:
+		var m := _map(seed)
+		for s in _state(seed).sites:
+			var id: String = String(s["id"])
+			var depth: int = 10 if id == BCampaignState.HQ else 8
+			var st := _street(depth, int(s["seed"]))
+			var line: Array[Vector2i] = m.netrun_street(id, depth)
+			assert_gt(line.size(), 1, "seed %d %s: a netrun street" % [seed, id])
+			for l in line:
+				assert_true(m._is_street(l), "seed %d %s: the netrun street is real street" % [seed, id])
+			for k in range(1, line.size()):
+				assert_eq(absi(line[k].x - line[k - 1].x) + absi(line[k].y - line[k - 1].y), 1, "a walk")
+			var rooms: Dictionary = m.rooms(id, st)
+			var bids: Dictionary = {}
+			var missing: int = 0
+			for n in st.nodes():
+				var r: Dictionary = m.room_lot(id, st, n.id)
+				assert_false(r.is_empty(), "every node has a room")
+				if not bool(r["building"]):
+					missing += 1
+					continue
+				assert_false(bids.has(r["bid"]), "seed %d %s: room buildings are not shared" % [seed, id])
+				bids[r["bid"]] = true
+				var c: Rect2i = r["cell"]
+				var near: int = maxi(maxi(c.position.x - (r["street"] as Vector2i).x, (r["street"] as Vector2i).x - c.end.x + 1),
+					maxi(c.position.y - (r["street"] as Vector2i).y, (r["street"] as Vector2i).y - c.end.y + 1))
+				assert_lte(near, ccfg.room_search_lots * ccfg.room_search_steps + 2, "seed %d %s node %d: the room stands by its street lot %s" % [seed, id, n.id, r])
+			assert_eq(missing, 0, "seed %d %s: every room found a building (street %d lots)" % [seed, id, line.size()])
+			assert_eq(rooms.size(), st.nodes().size())
+			if id != BCampaignState.HQ:
+				var last: StreetNodeState = st.layers[depth - 1][0]
+				assert_eq(m.room_lot(id, st, last.id)["bid"], m.site_place(id)["bid"], "the last room is the site's own building")
+
+
+func test_pure_and_seeded() -> void:
+	var a := BCitySource.map_for(_state(1), CampaignRules.city_seed_for(1), TIERS, ccfg)
+	var b := _map(1)
+	var ka: Array = a.places.keys()
+	ka.sort()
+	for k in ka:
+		assert_eq(a.places[k]["bid"], b.places[k]["bid"], "same city, same stations")
+	var ra: Dictionary = a.raid_layout(_road(a, 3, 0), 2, rcfg.grid_w, rcfg.grid_h, rcfg)
+	var rb: Dictionary = b.raid_layout(_road(b, 3, 0), 2, rcfg.grid_w, rcfg.grid_h, rcfg)
+	assert_eq(JSON.stringify(ra["layout"]), JSON.stringify(rb["layout"]), "same raid layout")
+	var c := _map(2)
+	var differ: bool = false
+	for k in ka:
+		if c.places.has(k) and c.places[k]["bid"] != a.places[k]["bid"]:
+			differ = true
+	assert_true(differ, "another campaign seed lays another city")

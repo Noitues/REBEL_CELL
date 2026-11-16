@@ -34,6 +34,29 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: the real city, golden mode and city mode (slice RC1)
+Implements the morning rulings 2-5 below (design note `docs/design/campaign_b/REAL_CITY.md`). Build's defaults:
+- **Two modes.** Golden mode (every parity test, golden, fixture, page bot) keeps the prototype's corp pick and
+  layouts; city mode (the game, `content/config/b_city_config.tres` `city_mode`, new schema `BCityConfigData`) plays
+  Solace (`corp`) and the city-built layouts and rooms. The rules are the same code; city mode only chooses the layout
+  dictionary a raid gets and where rooms stand. The bot goldens that picked another corp keep it in golden mode.
+- **Stations on real lots** (`BCityMap`, pure on the plain lots of `BCitySource`, the 3D city's own
+  `CityA2Builder.lots_for`): our HQ = the `rebel_cell` HQ rect, the Corp HQ = the `solace` HQ rect, each site the nearest
+  free building to its aim point on the HQ-to-HQ line (avenues 12 lots apart), junctions on the nearest street lot; the
+  street between two stations is the real shortest street walk (ties by lot). Only the main street network is walked.
+- **Raid layouts** (`RaidCityCut.cut_lots`): road raids cut the window holding the route's real walk (cells grow from 2
+  lots to fit `grid_w` x `grid_h`), cells linked only where a real street crosses; path A through the route's stations;
+  site raids a 2-lot window round the site's building. Validator-checked; refused cuts retry coarser, then fewer lanes,
+  then a farthest-entry cut, all real city.
+- **Netrun rooms**: the site's real street walk in from its avenue's previous station (2 lots a layer), rooms on the
+  nearest free buildings either side (rows 0-1 left, 2-3 right); the last layer's first room is the site's building.
+- Measured: see the test `test_b_city_map` (seeds 1-4: every road raid of every source x 1-3 lanes and every site raid
+  legal; every room its own building).
+- Open questions for the designer: (a) the other corps' HQ districts still stand in the 3D city (art's city model; the
+  rules use only Solace's): hide or keep as neutral blocks? (b) a road raid's cells grow with the route's length (one
+  cell can be 4-8 lots on a long route), so a raid's grid is the route's street plan at that coarseness; or keep 2-lot
+  cells and cut only the last stretch before our HQ?
+
 ### 2026-11-16 — Campaign B port: designer morning rulings (real city, Solace only, integration)
 The designer to the port session, answering the overnight report:
 1. **Integration:** "Yes integrate to campaign b": the coordinator integrates in the `port-campaign-b` worktree again
