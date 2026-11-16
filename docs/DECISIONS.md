@@ -104,6 +104,35 @@ The designer, on the RC1b views (map, route line, street rooms on real buildings
    zoom further into the room cutaways during a netrun." Art: the netrun street's golden plates are the target; detail is
    added progressively through the zoom, at the street view, and on into the room cutaways (T2's seamless move).
 
+### 2026-11-16 — Art: the zoom to an exact building lands on a lit street (art/zoom-to-building, v2)
+- **Detail by band, real frontages only (choice):** the frontage dress is CityZoomDress / CityStreetPlan on the REAL prisms
+  (shopfront bays, fascia signs with text, awnings, pilasters, pavement, lamps, blade and roof signs; the wet road on the
+  real street lots). The round-1 per-zoom layers (CityZoomLayers) stay off: they draw a second, cruder storefront band on
+  the same walls and carried the white frames, slabs and light boxes A-141 switched off; the infill's dress was only ever
+  for the staged run's view-only lots. No pop: no dress class may already be in where CityZoomDress starts building
+  (`zr_band_edges.y`), so classes that were whole by then (roof signs) fade in over the Near band
+  (`CityStreetPlan.fades`; this also applies to the A street, roof signs are whole by 28 px/BU instead of 16).
+  `CityZoomTo.detail_at(ppb)` (the sum of the class fades) rises monotonically along the path, 0 in the City band.
+- **Final pose stands IN the real street:** `street_pose_for_lot` puts the eye `zr_to_across_share` of the street depth
+  out from the face, up to `zr_to_back_lots` back along the street on a street lot (`eye_spot`), and looks down the street
+  at the face line `zr_to_aim_ahead_lots` past the lot, at most `zr_to_yaw_max_deg` (68) off the face's normal; level look,
+  lens shift `zr_to_horizon`. The street's two walls (`host_keys`, `zr_to_row_lots` either way) are kept out of the
+  occluder melt (`CityZoomStreet.set_hosts`); before, the melt sank the target and its neighbours. The B street light sets
+  `zr_stage_rows` 0: no widened road (the camera stands in the street; `CityZoomStreet.stage_for` honours the host's light).
+- **B street light (config `zr_b_street_light`):** before {fog max 0.3, fog distance 260, far dim 0.2}; after {fog max
+  0.45, fog distance 180, far dim 0.2, black point (0.05, 0.45) (shared 0.12), fog colour (0.16, 0.13, 0.30), sky zenith
+  (0.06, 0.07, 0.20), mid (0.13, 0.12, 0.30), horizon (0.30, 0.22, 0.42), stage rows 0}: warm lit shop row against a cool
+  blue-violet sky, far towers layered in cool haze.
+- **Strip:** `docs/concepts/zoom_to_building/zoom_strip.jpg` (v1 kept as `zoom_strip_v1.jpg`), lot (-24, -26) and finals
+  at (-34, -54), (-47, -55). The picker's first lot (-47, -26) is drawn as a Solace garden pod among trees, so the strip
+  uses the second (`--lot`); open item (2) below stands.
+- **Open:** (1) the rendered lens shift is about 2.5x `CityIsoCamera.project`'s (measured on captures: shift 0.14 put the
+  horizon near 0.86 of the frame, not 0.64), so `zr_to_horizon` is tuned on captures; the frustum offset in
+  `CityView3D.set_iso` or `project` is off (build or art call; the A street plates were tuned under it). (2) The picker
+  (`lots_by_hq`) still returns lots the view draws as garden pods. (3) Mid-dolly the camera can pass under a highway deck
+  (one frame or two of the dense strip); the final pose is clear of it. (4) Close streets: a 1-lot street gives a near
+  wall; the shop row reads, the sky is small. (5) BStreetStage's own netrun camera is still the straight-on A street camera.
+
 ### 2026-11-16 — Campaign B: transitions v4 rulings, raid cell size, raids end at our HQ
 The designer, on art-pass's transitions v4 storyboard (`docs/concepts/transitions/v4/`), one question at a time:
 1. **Jack-in / jack-out:** 6-7 s (from about 13 s). Art's art/jack-6s: 6.52 s in, 6.82 s out.

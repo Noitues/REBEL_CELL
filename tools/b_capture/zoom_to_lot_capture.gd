@@ -3,7 +3,8 @@ extends Node
 ## city view to the final street pose of a building next to the Solace HQ, a dense run of frames for the pop check, and
 ## the final street pose at more lots. Windowed only:
 ##   python tools/run_windowed.py --log <log> --timeout 1200 -- --resolution 1920x1080 \
-##       res://tools/b_capture/zoom_to_lot_capture.tscn -- --out=<dir> [--seed=7] [--strip=6] [--dense=0] [--lots=2]
+##       res://tools/b_capture/zoom_to_lot_capture.tscn -- --out=<dir> [--seed=7] [--strip=6] [--dense=0] [--lots=2] [--lot=x,y]
+## (--lot: the strip's lot instead of the first picker lot; the finals are the other picker lots.)
 ## The city is dressed as the netrun street is (CityZoomToRun.dress, as the netrun street). Prints ZOOMTO lines (lot, face, band per frame).
 
 const VIEW := Vector2i(1920, 1080)
@@ -123,6 +124,7 @@ func _run() -> void:
 	print("ZOOMTO dbg2 is_cleared=%s view_cut=%s" % [str(_city.is_cleared(pr["centre"])), str(_city.in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])))])
 	print("ZOOMTO dbg cleared=%s prism=%d y0=%.2f h=%.2f terr=%s g_front=%.2f eye=%s target=%s ge=%.2f lot_bu=%.2f" % [str(_city.cleared_lots().has(lot)), pn, float(pr["y0"]), float(pr["h"]), str(pr["terr"]), _city.model.ground_at(f["front"]), str(fin.eye()), str(fin.target), _city.model.ground_at(CityIsoCamera.world_to_lot(cfg, fin.eye())), cfg.lot_bu])
 	var start := CityZoomTo.city_pose(cfg, fin)
+	_city.zoom_street.set_hosts(CityZoomTo.host_keys(cfg, _city.model, lot))
 	if _topdown > 0.0:
 		fin = CityIsoCamera.make(cfg, CityIsoCamera.lot_to_world(cfg, Vector2(lot) + Vector2(0.5, 0.5), 6.0), _topdown, Vector2(VIEW))
 		start = fin.copy()
@@ -136,25 +138,24 @@ func _run() -> void:
 		print("ZOOMTO strip %d w=%.3f ppb=%.2f band=%d zoom_band=%d melt=%.2f classes=%d" % [k, w, ppb, CityZoomRules.band_of(cfg, ppb), _city.zoom_street.band if _city.zoom_street != null else -1, _city.zoom_street.melt if _city.zoom_street != null else -1.0, _city.zoom_street.classes.size() if _city.zoom_street != null else -1])
 		if _city.zoom_street != null and _city.zoom_street.classes.has(pn):
 			print("ZOOMTO   target class=%s" % str(_city.zoom_street.classes[pn]))
-		var mk := ColorRect.new()
-		mk.color = Color(1, 0, 0, 1)
-		mk.size = Vector2(16, 16)
 		var cw := Vector3(float(pr["centre"].x), float(pr["y0"]) + float(pr["h"]) * 0.5, float(pr["centre"].y))
 		var sp := _city.iso.project(cw)
-		print("ZOOMTO mark %d px=%s" % [k, str(sp)])
-		if sp.is_finite():
-			mk.position = sp * (get_viewport().get_visible_rect().size / Vector2(VIEW)) - Vector2(8, 8)
+		var dn: CityZoomDress = _city.zoom_street.find_child("ZoomDress", false, false) as CityZoomDress if _city.zoom_street != null else null
+		print("ZOOMTO mark %d px=%s dress=%d detail=%.2f" % [k, str(sp), dn.quad_count if dn != null else -1, CityZoomTo.detail_at(cfg, ppb)])
 		await _shot("strip_%02d.png" % k)
-		mk.queue_free()
 	for k in _dense:
 		var w := float(k) / float(maxi(_dense - 1, 1))
 		_city.set_iso(CityZoomTo.cam_at(cfg, start, fin, w))
 		await _settle(4)
+		print("ZOOMTO dense %d w=%.3f ppb=%.2f detail=%.3f" % [k, w, CityZoomLayers.focus_ppb(_city.iso), CityZoomTo.detail_at(cfg, CityZoomLayers.focus_ppb(_city.iso))])
 		await _shot("dense_%03d.png" % k)
 	for i in range(1, lots.size()):
+		if lots[i] == lot:
+			continue
 		var c := CityZoomTo.street_pose_for_lot(cfg, _city.model, lots[i], Vector2(VIEW))
 		var pri: Dictionary = _city.model.prisms[CityZoomTo.prism_at(_city.model, lots[i])]
 		print("ZOOMTO final lot=%s face=%s is_cleared=%s h=%.1f" % [str(lots[i]), str(CityZoomTo.frontage(_city.model, lots[i])["face"]), str(_city.is_cleared(pri["centre"])), float(pri["h"])])
+		_city.zoom_street.set_hosts(CityZoomTo.host_keys(cfg, _city.model, lots[i]))
 		_city.set_iso(c)
 		await _settle(_settle_n * 2)
 		await _shot("final_lot%d.png" % i)
