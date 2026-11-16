@@ -34,6 +34,15 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
+Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate
+(`golden_plates/hq_rebel_cell_decision.png`) on a pinned real straight street run as a fixture (view-side, an art capture
+scene; the designer wants a Godot render within a few hours); then tie those changes back into procedural generation
+and any street. Build's straight-run table (RC2b) and `gs.street_run()` feed the generalize step; art will hand build a
+"street contract" (per street: run, frontage side, lot spans, room floors, under kinds). Art's fallback if straight runs
+fall short: a camera that dollies along the street square-on to each step's frontage, turning at corners between steps
+(A-132 / A-133: seed 7 had no clean 16-22-lot straight run; sloped sites were weak).
+
 ### 2026-11-16 — Campaign B: the netrun's target plate, underground rooms under buildings and the street
 Two designer rulings given to art-pass directly, relayed to the port session:
 1. **Target look:** art-pass `golden_plates/hq_rebel_cell_decision.png`: a high oblique camera square-on to ONE straight
