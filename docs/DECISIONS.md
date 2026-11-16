@@ -34,6 +34,13 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: netrun street segment, option 1 (build's call, designer asleep)
+Art (A-132): no clean 16-22 lot run exists on seed 7's 3-lot blocks (2-6 cross streets in any long frontage), so the
+segment API alone cannot frame an 8 / 10 layer street. Options: (1) the staged street fills cross streets and melts the
+near block along the run; (2) no slide, 2-3 cut frames per street; (3) re-tune the frame scorer only. Build picked (1):
+the designer approved one continuous staged street of connected rooms ("Keep the web"); (2) breaks it into cuts, (3)
+cannot reach the length. View only. The designer reviews the captures in the morning and may overrule.
+
 ### 2026-11-16 — Campaign B port: netrun street on art's staged street, wall bars, Tab wedges (slice S8a2)
 - The street view (`scripts/ui/b/b_street_view.gd`) now draws the real 3D city at street level (`StreetCity`, a
   CityView3D with the zoom rules and layers on: art's `city_zoom_*` seams) under art's street camera
@@ -86,6 +93,24 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
   each flip.
 - Open (designer): the player word for a supporter's reduced share ("covering at 15%" kept from the page; "cover" also
   names COVER FIRE and the cover readout, NAME_MAP row SY4a).
+
+### 2026-11-16 — Art: the netrun zoom target grows with street depth; a per-site segment picker (art/zoom-segment, for S8a2)
+View only; no rule or state change. Answers build's S8a2 ask (the street camera runs off the 12-lot default segment).
+1. **Length from layers.** `CityZoomTarget.for_layers(cfg, layers, centre, look)`: half length = layers x
+   `zr_layer_pitch_lots` (2.0) / 2 + `zr_segment_margin_lots` (1.0). A site street of 8 layers is 18 lots and the HQ street of 10 is 22.
+   The camera's along-street pose for layer k is the layer middle clamped so the 8.4-lot frame never leaves the segment
+   (`layer_camera_along`); 1 lot of margin keeps the end layer inside the frame's 8% edge margin. `make()` (12 lots) is unchanged.
+2. **Per-site picker** `CityZoomSegment.pick` (search `zr_segment_search_lots` 12 around the anchor). Strict run: a staged row is street over
+   the whole run, the frontage row has at most `zr_segment_max_cross_lots` (0) street lots, and CityZoomFrame.score is ungated at every camera
+   pose; best by min pose score, ties by centre lot x, y, look.
+3. **Measured on seed 7: no strict run exists.** The dense core has 3-lot blocks between 1-lot local streets, so a built frontage with a street
+   in front is at most 5 lots long (outside two 10-13 lot edges). No CityZoomFrame.score frame in lots (-10..70, -40..30) is ungated: the eye
+   lot sits in the opposite block (806 frames) or the ground slopes (818). The default target itself is gated at its centre pose. So with
+   `zr_segment_relaxed` (true) the picker falls back to the run with the fewest cross-street lots, then the fewest gated poses, the fewest prism
+   lots between camera line and staged rows, and the best raw frame score. With no eligible run at all, the default target lengthened.
+- Open questions for the designer / art: (a) whether cross streets in the frontage are acceptable in the Campaign B street (every 16-22 lot
+  run in the core has 2-6) or the staging should fill them (a new view rule); (b) the frame scorer's open-wedge and eye gates predate the
+  P1 street grid and reject every core frame; they need re-tuning against the view's occluder melt before strict picks can exist.
 
 ### 2026-11-15 — Campaign B port: screens part 1 (slice S8a; placeholders, art owns the look)
 First playable Godot build of Campaign B: `scenes/b/b_game.tscn` (BGame root; `project.godot` untouched, so the old title
