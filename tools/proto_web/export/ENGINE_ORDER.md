@@ -1,4 +1,4 @@
-# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v45-1; section E is new in v37, F in v38, G (fight plans) in v45)
+# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v46-1; section E is new in v37, F in v38, G (fight plans) in v45, H (merge anytime) in v46)
 
 Written from the code (function names in `backticks`; all are in `tools/proto_web/campaign_auto.html`, source text of the
 main ones is in `data/code_only.json`). Every number named here is a lever (`data/levers.json`). Where a part was NOT traced
@@ -135,3 +135,7 @@ With a plan (`cfg.planKey` set; not for the boss variants `pv`, which stay on th
 5. Junk (A3.11): `junkIn` inserts the n junk cards into the draw pile at fixed depths `floor((len+1)*(k+1)/(n+1))` (k = 0..n-1) without a random call.
 6. Escalation (A3.14) is unchanged: the arm count, the integrity step and the damage ramp are the same formulas of the turn since `escFrom` (STALL still delays them); `plan.enrage` lists those values per enrage turn (rows `arm`, `hp` = total integrity added so far, `dmg` = the ramp, for the first `escCapTurns` enrage turns, then `tail` per further turn once the caps lift). The wheel's script (spins, steps) does not change when the enrage starts: the loop simply keeps running while the pressure rows rise. A test checks the rows against the engine formulas.
 Every other random call of a fight is on the PLAYER side: the deck shuffle at the start, the discard reshuffle when the draw pile runs out, and the card effects that use the fight stream. With the same plan, the same moves and the same draw order the corp side is identical for any fight seed.
+
+## H. Merge anytime (v46, lever `mergeAnytime`, 1 default; 0 = v45, merges only in raid setup)
+
+On the city map (not in a netrun, not on an advance choice, not in a raid) an operative's weapons merge by the raid-setup rule: `AM.mergePlan` on a stand-in state (equipped locker entries, the operative's starters, spare locker entries, the shared carry, in that order; the bought weapon last). Same copies (`mergeN`: 3, 2 with ARMORER), same star, a starter counts and is the survivor, else the lowest-id equipped copy, else the lowest id; a star 4 result costs `s4Fee` campaign credits. The survivor is never a carry copy. Mods: survivor's own, else the first consumed one, the others are lost (no city mod bag). Moves: `lmerge:OPID:KEY:STAR`; `arm:w:STATION:I@OPID:m` pays the offer price and merges at once (the bought weapon is not stored, so a full locker does not refuse it and the spare cap holds). Code: `lkState`, `lkPlan`, `lkWhy`, `lkApply`, `lkMove`, `lkMoves`, `armWhy` / `armMove` (flag `:m`). No save fields are added. Raid setup and between rounds are unchanged.

@@ -765,6 +765,13 @@
    "description": "Dev switch (v32, designer 2026-11-13; 0 = off while testing): 1 = street maps show only FIGHT / ELITE / RACK / BOSS for combat nodes (no wheel name, no counters tag); the wheel is revealed when the fight opens"
   },
   {
+   "id": "mergeAnytime",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v46 merges at any time (0/1)",
+   "description": "v46 merges at any time (0/1): 1 = on the city map (outside a netrun and a raid) an operative's weapons (starters, locker, shared carry) merge by the raid-setup rule and fee (move lmerge:OPID:KEY:STAR), and an armory purchase that completes a set merges at once even when the locker is full (arm:w:STATION:I@OPID:m); 0 = v45 (merges only in raid setup)"
+  },
+  {
    "id": "mfExtraPct",
    "domain": "campaign",
    "default": 10,
