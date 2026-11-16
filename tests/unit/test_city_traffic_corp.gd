@@ -10,9 +10,9 @@ func before_all() -> void:
 	_cfg = CityView3D.CONFIG
 
 
-func test_switch_off_by_default() -> void:
-	assert_false(CityConfig.new().traffic_corp_colour_on, "script default")
-	assert_false(_cfg.traffic_corp_colour_on, "shipped city_config.tres")
+func test_switch_on_by_default() -> void:
+	assert_true(CityConfig.new().traffic_corp_colour_on, "script default (port: ON, B-085)")
+	assert_true(_cfg.traffic_corp_colour_on, "shipped city_config.tres")
 
 
 func test_car_corp_deterministic_per_seed() -> void:
