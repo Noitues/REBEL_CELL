@@ -16,7 +16,8 @@ node tools/proto_web/balance/bench.js compare <dirA> <dirB>
 | `role` | per role line (BOMBARD, SNIPE, SHRED, REDIRECT, SUPPORT), alone and +1, x Heat 25 / 50 / 75 | same |
 | `purge` | the PURGE (Heat 100, everyone recalled): 4 / 3 / 2 recalled, held % and HQ damage | same |
 | `campaign` | the campaign bot, `pinRule` 3 (the lever default), campaign seeds 1..N | campaigns (default 20) |
-| `all` | site, spread, role, purge, campaign in that order | |
+| `fights` | the netrun reference decks (OK band, BLOCK / CHAIN / VIRUS) vs a set of wheels per strength cell, played by the fight search: won %, run health lost, turns (`--lever planRule=0` = the v44 seeded fights; env `FC=t3b FW=bunker` limits cells / wheels) | seeds per wheel and build (default 20) |
+| `all` | site, spread, role, purge, campaign in that order (not fights) | |
 
 `--lever k=v` overrides any campaign lever (`CL`) or raid lever (`AM.LVDEF`) for the whole run; several levers
 as `--lever a=1,b=2` or repeated. A curve is a loop of calls. Output per run: `<out>/<table><tag>.json` (all
