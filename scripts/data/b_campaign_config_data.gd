@@ -234,6 +234,11 @@ const PROTO_IDS: Dictionary = {
 	"dock_radius_hq": "dockRadiusHq",
 	"dock_rule": "dockRule",
 	"dock_gap": "dockGap",
+	"dock_sup_max": "dockSupMax",
+	"dock_sup_pct": "dockSupPct",
+	"dock_sup_keep": "dockSupKeep",
+	"dock_sup_side": "dockSupSide",
+	"dock_sup_reach": "dockSupReach",
 }
 
 @export_group("(no group)")
@@ -807,6 +812,22 @@ const PROTO_IDS: Dictionary = {
 @export_group("v40 dock (only with dockOverrun 1)")
 ## v40 dock (only with dockOverrun 1): a socket must be more than this many cells past the front
 @export var dock_gap: int = 0
+
+@export_group("v41 dock")
+## v41 dock: most weapons a supporter docks into a neighbor's fight (0 = no cap; their own site still needs its guns)
+@export var dock_sup_max: int = 0
+## v41 dock: damage % of a supporter's docked weapons in a neighbor's fight (100 = full)
+@export var dock_sup_pct: int = 0
+
+@export_group("v41 dock (0/1)")
+## v41 dock (0/1): 1 = a supporter's own weapons stay with it in this fight (it covers with its own guns; they cannot be handed to the defender)
+@export var dock_sup_keep: int = 0
+## v41 dock (0/1): 1 = a supporter covers from next door: its weapons dock only on the near side of the fight, on street cells within dockSupReach of its own beacon
+@export var dock_sup_side: int = 0
+
+@export_group("v41 dock (with dockSupSide 1)")
+## v41 dock (with dockSupSide 1): cells from the supporter's own beacon within which its weapons may dock
+@export var dock_sup_reach: int = 0
 
 
 func kind_name() -> String:

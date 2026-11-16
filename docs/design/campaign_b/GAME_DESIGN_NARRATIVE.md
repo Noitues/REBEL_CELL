@@ -148,3 +148,30 @@ afterward. If the team gets through, it hits the safehouse and takes a tap back 
    Naming pass when the raid look is done.
 10. **Who the corp is.** Five corps exist in data (Halcyon, Meridian, Solace, Vantor, Orbis). The premise
     above works for any of them; what differs per corp (doctrine, wheels, look) should be stated in the GDD.
+
+## 10. Rulings on section 9 and the open list (designer 2026-11-15, evening)
+
+1. Raid weapons **persist per operative** (a locker at their site). Mismatch 1 closed.
+2. The raid shop: **most buying moves to before the raid at stations; a small mid-raid resupply stays.**
+3. Corp ranged fire against the operative at a site: not ruled. He does not want a separate "beacon" piece:
+   the operative influences nearby things, and that is an operative ability. Clarification asked.
+4. Sockets: he read them as item slots and proposed one per operative level. Clarification asked (sockets
+   are street positions; weapon slots are a separate count).
+5. Remote runs: measure (a) a higher Heat price and (c) HQ reaches only the sites next to HQ. His preference
+   is (c).
+6. Pin rule: **settle on the default** (last runner pinned, the rest pay). The other variants are dropped.
+7. Recruits: **keep the offer after held and overrun raids**; rename the overrun one.
+8. Losing a site to a retake: **leave as is.**
+9. **Every enemy has a set sequence** so players can learn it and tuning runs are easier; altered sequences
+   come later as harder difficulty levels. **A sequence must not open with a killing blow**: opening damage
+   is allowed, under a threshold. The opening segment must survive turn 1 with nothing played.
+10. Lie low: he needs a reason for it and a precise "when" before keeping it. Answer owed.
+11. WARDEN with TOLL: coordinator's call (soften, at the netrun tuning pass).
+12. Boss variants stay **off**: one boss, one vertical game, before spreading out.
+13. Fight types masked by default from the port's **third gate**.
+14. Economy check: **go** (after the raid balance).
+15. Netrun tuning gaps: **after the port lands.**
+16. Names approved: "dead-man switch" (safety net); a terminal for mid-run card removal and upgrade, a fence
+    for cards and implants; site slots renamed in one pass when the raid look is settled.
+17. **Solace only.** Every other corp's design and narrative is hibernated. The core loop's story is the
+    same for any corp.

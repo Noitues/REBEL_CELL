@@ -420,6 +420,8 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		var akimbo: bool = _set_ops(syn_ops, "akimbo", o, ctx) != 0
 		r["shots"] = (d_shots + _sum_plain(tal_ops, "shots", o, ctx) + vol * s.lv.volley_shots) * (2 if akimbo else 1)
 		r["dmg"] = d_dmg * st + _sum_plain(tal_ops, "dmg", o, ctx) + (s.lv.akimbo_dmg if akimbo and auto_on else 0)
+		if RaidDock.sup_pct_on(s, o, w):
+			r["supPct"] = s.lv.dock_sup_pct
 		r["rng"] = d_rng + rb + xr + _sum_ops(syn_ops, "rng", o, ctx) + (_sum_ops(RaidContent.ops_of(row, "star3"), "rng", o, ctx) if w != null and st >= 3 else 0)
 		r["ap"] = (row != null and row.ap) or _set_ops(tal_ops, "ap", o, ctx) != 0
 		r["big"] = row != null and row.big

@@ -34,6 +34,32 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v41, docked raid balance + supporter levers (slice SY4a)
+- **Base:** game-v2 427c6ecd merged into port-b/sy4a (from port-campaign-b 3cee90a6); page build `v41-2` = v41-1 + the
+  export hooks (`__XP`, `AM.__export`) + the `pinRule` description edit. Hook proof (plain v41 page vs the hooked page):
+  100 files, 15776 steps, 0 differences. Re-export twice byte-identical; `replay_golden.js` 100 files, 0 mismatches.
+- **Goldens:** the prototype re-recorded only `raids/09_siteraid_25_1`; the port-only site raids `33_siteraid_50_2` and
+  `34_siteraid_75_0` and the three bot campaigns moved with the new defaults and were regenerated (`--record-campaigns
+  2,3,4`: the bot also changed, `BOT_RETRY` 4; seeds 2 / 3 / 4 all won, 2806 / 4444 / 4623 moves). Every fixture
+  exporter re-run. `ref_crews.json`: the 20 WEAK crews are now the OK crew of the line at star 1, no devices, 3 credits.
+- **Levers / data (822):** `dockHit` 0 -> 1 (campaign and raid default), `siteRaidHp25` 100 -> 140, `siteRaidWavePct50`
+  70 -> 74, `siteRaidHp50` 100 -> 105, `siteRaidWavePct75` 65 -> 60, `siteRaidHp75` 100 -> 92; new on both sides
+  `dockSupKeep` (campaign 1, raid 0 = v40), `dockSupPct` (campaign 15, raid 100 = off), `dockSupSide` 0, `dockSupReach`
+  2, `dockSupMax` 0; config groups `v41 dock`. The campaign copies the five onto a docking raid (BCampaignRaid
+  DOCK_LEVERS). **`dockSupPct` and `dockHit` are PROVISIONAL** (not yet played by the designer).
+- **Rules ported (raids PROVISIONAL), `core/raid_dock.gd` + RaidPlan / RaidActs / RaidRoundResolver:** a supporter's own
+  weapons cannot be equipped on another operative in a site raid (`dockSupKeep`, refusal `kept_by_supporter` in words;
+  the PURGE exempt); a supporter's docked shot carries `supPct` and deals that percent of the final hit (after armor,
+  at least 1, 0 at 0%; tag "COVERING n%"); `dockSupSide` 1 limits its sockets to street cells within
+  min(radius, `dockSupReach`) of its beacon, intersections first, no filling; `dockSupMax` caps its docked guns
+  (refusal `cover limit`); `sup_tag` gives the page's supTag words. No content id in rule code.
+- **Export edit (port side):** `raid_fixture.js` writes a `sup` probe for every docking site raid with a supporter (the
+  page with dockSupSide / dockSupMax / dockSupKeep on: sockets, every dockWhy, supTag; canEquip with dockSupKeep 1 and 0).
+- **Tests:** `test_raid_dock_sup` (new): page parity of the probe, both settings of every lever, preview == result under
+  each flip.
+- Open (designer): the player word for a supporter's reduced share ("covering at 15%" kept from the page; "cover" also
+  names COVER FIRE and the cover readout, NAME_MAP row SY4a).
+
 ### 2026-11-15 — Campaign B port: screens part 1 (slice S8a; placeholders, art owns the look)
 First playable Godot build of Campaign B: `scenes/b/b_game.tscn` (BGame root; `project.godot` untouched, so the old title
 stays the main scene until S10: open the scene directly). Signal up / call down: every view emits move ids of the session
