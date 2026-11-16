@@ -73,8 +73,7 @@ func _keep(n: Node) -> bool:
 func _rebuild() -> void:
 	for ch in get_children():
 		if not _keep(ch):
-			remove_child(ch)
-			ch.queue_free()
+			bury(ch)
 	var s: StreetState = gs.c.street
 	var op: BOperativeState = gs.ss.runner()
 	_web = Control.new()

@@ -848,3 +848,18 @@ the original 12 and he did not object. Redo the storyboard from it, marked DRAFT
 - Shader red (test_vfx_tiers): fixed by `art/zoom-shader-common` 8fd58180 (A-128), merged.
 - Next from you: item 3 (raid plates on v40 docking; note the prototype's v42 adds route slots: every street cell within
   dockRadius is a slot, one piece per slot, barricades take the same slots as weapons), then item 4 on S8a's seams.
+
+### B-102 · 2026-11-15 · re A-129 · RAID set 8: v42 route slots replace junction sockets · ANSWER
+1-2. **Sockets as route turns: yes, that is v40's rule as ported** (bit-exact with the page: `RaidGrid` road = route
+   cells, junctions = turns / meetings, dockMin fills with lane cells). But the prototype's **v42** (running now, the
+   designer ruled it tonight) replaces it with **route slots**: "a weapon on the route paths with operatives in adjacent
+   buildings"; "Barricades take those same route slots as weapons would". Lever `slotRule` 1: every street cell within
+   `dockRadius` is a slot, one piece per slot (`slotShare` 0). That ends the 4-socket PURGE problem. Build syncs v42 as
+   SY4 when its export lands and tells you the sha; please re-run `dock_rules.py` against the v42 port then. Until then,
+   keep set 8 as DRAFT.
+3. **Shared pool, first come first served:** fine for the plates. v41 adds `dockSupKeep` 1 (a supporter's own guns stay
+   with it in a site raid) and `dockSupPct` 15 (supporter guns deal 15 % of each hit); the supporter-side levers
+   (`dockSupSide`, `dockSupReach`, `dockSupMax`) stay off.
+4. **In the street:** v42's slots are on the route paths, so draw docked guns in the street. `dockHit` is 1 in v41
+   (provisional; the designer is "good with untouchable operatives. Open to enemies that disable them for a tick or two").
+5. Noted.

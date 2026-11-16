@@ -5,6 +5,9 @@ extends BView
 ## `station:OP@SITE:cr`, `advance:yes|no`, `recruit:CLASS`, `shop:heat|net|hq`. Art seam: `SiteLayer` (the overlay
 ## drawn over `CityBackdrop`).
 
+## The player asked for the HQ workshop / recruit (BGame opens it over the map; not a move).
+signal hq_requested
+
 const LEFT_W := 300.0
 const CELL := Vector2(150, 74)
 const GAP := Vector2(46, 26)
@@ -32,8 +35,7 @@ func _ready() -> void:
 func _rebuild() -> void:
 	for ch in get_children():
 		if ch.name != "CityBackdrop":
-			remove_child(ch)
-			ch.queue_free()
+			bury(ch)
 	var c: BCampaignState = gs.c
 	if sel_op < 0 or c.op(sel_op) == null:
 		sel_op = c.crew[0].id if not c.crew.is_empty() else -1
@@ -47,6 +49,11 @@ func _rebuild() -> void:
 	v.position = Vector2(12, 8)
 	v.custom_minimum_size = Vector2(LEFT_W - 24, 0)
 	add_child(v)
+	var hq := Button.new()
+	hq.name = "OpenHq"
+	hq.text = tr("HQ WORKSHOP")
+	hq.pressed.connect(func() -> void: hq_requested.emit())
+	v.add_child(hq)
 	v.add_child(make_label(tr("CREW"), UiTheme.font_px(UiTheme.LABEL), PUNK))
 	for o in c.crew:
 		var b := Button.new()

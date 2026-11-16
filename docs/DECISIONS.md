@@ -50,9 +50,15 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 - Choices (no ruling needed, change freely): the segment is art's default netrun target (lot 34.5, -7.5, looking N) for
   every street; the layout constants (pitch, margins, room size) are view constants in `BStreetStage`, not config,
   until art settles the room art; no motion (the camera cuts to the new layer).
-- Fight: wall bars on the wheel boundaries (corp walls teal, yours punk; the END TURN forecast's new corp walls as a
-  dashed pencil bar); Tab / Shift+Tab cycle the hover over the held program's legal wedges (every wedge when none is
-  held), Enter plays it there.
+- Fight: the wall bars came with art's Deface look (merged from port-campaign-b: steel corp walls, your wall planks), so
+  S8a2's own bars were dropped in the merge; Tab / Shift+Tab cycle the hover over the held program's legal wedges
+  (every wedge when none is held), Enter plays it there.
+- S8b mounted in BGame: the end screen on the session's `end` screen (`mounts`), the HQ workshop / recruit as an
+  overlay from the map's HQ WORKSHOP button (`open_hq`; its moves go through the session and come back as
+  `show_result`; it closes on BACK or when a move leaves the map), the menu as the top bar's MENU overlay (`open_menu`:
+  new / restart / save / load in the game's save slot / resume / quit). Raid / brief / aftermath still show the pending
+  view. One refusal wording: BWords (S8a) took BHqWhy's workshop / talent / relic / restart sentences; `BHqWhy.text`
+  now returns `BWords.why` (kept for the S8b call sites, with its `tr_fmt` helper).
 - Captures: the map shot waits (capped) for the 3D city to be built; the street shots wait for the staged city.
 
 ### 2026-11-15 — Campaign B port: screens part 1 (slice S8a; placeholders, art owns the look)

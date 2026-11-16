@@ -33,11 +33,20 @@
   street camera of `BStreetStage` (pure: pitch 2 lots, segment 16 / 20 lots, 3.5-layer window, counted rooms = current +
   options, ring states); `RoomWeb` draws placeholder rooms + links + legend + `WholeStreet`. Contract unchanged
   (`next_ids()`, `click_room(id)`, `set_hover(id)`, `room_rect(id)`, `city_built()`). Test `test_b_street_stage`.
-- Fight: wall bars (`_draw_walls`, forecast walls dashed), Tab / Shift+Tab `cycle_hover`, Enter plays at the hover.
+- Fight: Tab / Shift+Tab `cycle_hover`, Enter plays at the hover (wall bars are art's Deface look, merged).
+- S8b mounted: end screen via `mounts`, HQ overlay `BGame.open_hq` (map button `OpenHq`), menu overlay `BGame.open_menu`
+  (top bar MENU). BHqWhy.text delegates to BWords.why (one wording).
 - Captures wait (capped) for the map's and the street's 3D city.
 
 ## Next (resume here)
 1. Room art on the staged street (art: room interiors / die-cut stickers per kind) replaces the placeholder rooms in
    `RoomWeb`; per-street segments (a real frame per site via CityZoomFrame.best) if art wants them.
 2. Motion pass: camera slide between layers, sticker peel / slap on the fight.
-3. S8b screens mount through `BGame.mount_screen(screen, PackedScene)` (test `test_s8b_mount_point_takes_a_standalone_screen`).
+3. Raid screens (brief / raid / aftermath) still show the pending view; mount them like the end screen when built.
+
+## Orphans (S8a2, coordinator ask)
+- Every S8a view rebuild queue_free'd its children; a run of moves without a frame (flow tests, a replayed save) left
+  them all as orphans (162k in the seeded flow test after the Deface merge). Now `BView.bury` parks removed nodes and
+  `BGame.apply_intent` / `new_campaign` free them (`BView.free_buried`) before the next move: 49 orphans in that test,
+  0 in test_takeover_view_api. test_b_screens_flow is still slow (337 s, 204 s of it the seeded campaign): it was
+  ~100 s on port-b/s8a2 before the Deface merge, so the fight view's rebuild cost is in art's share.

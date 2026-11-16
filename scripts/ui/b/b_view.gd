@@ -56,11 +56,35 @@ func make_move_button(text: String, move: String, why: String = "") -> Control:
 	return box
 
 
-## Removes every child built by `_rebuild` under `holder`.
+## Nodes taken off a screen since the last move, freed at the next one (see `bury`).
+static var _graveyard: Array[Node] = []
+
+
+## Takes `n` off its parent and frees it at the next applied move (BGame calls `free_buried` first thing): a rebuild runs
+## inside the signal of a control it removes (a pressed button, a clicked wheel), which cannot be freed while it emits;
+## a queue_free waits for the frame end, and a run of moves without a frame (the flow tests, a replayed save) piled
+## thousands of such nodes up (S8a2 orphans).
+static func bury(n: Node) -> void:
+	if n == null:
+		return
+	if n.get_parent() != null:
+		n.get_parent().remove_child(n)
+	_graveyard.append(n)
+
+
+## Frees what the earlier moves buried (their signals have returned by now). Only BGame calls it, before a move.
+static func free_buried() -> void:
+	var dead: Array[Node] = _graveyard
+	_graveyard = []
+	for n in dead:
+		if is_instance_valid(n) and not n.is_queued_for_deletion() and n.get_parent() == null:
+			n.free()
+
+
+## Removes every child built by `_rebuild` under `holder` (freed at the next move, `bury`).
 static func clear(holder: Node) -> void:
 	for ch in holder.get_children():
-		holder.remove_child(ch)
-		ch.queue_free()
+		bury(ch)
 
 
 ## The display name of a Campaign B card key (content text through TextDb).
