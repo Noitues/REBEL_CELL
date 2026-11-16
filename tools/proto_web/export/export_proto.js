@@ -393,6 +393,15 @@ function rngAudit(){
     note:"Site numbers are line numbers of campaign_auto.html (build in export_info.json). Every draw of TK.rnd / AM.rnd over the recorded campaigns was attributed to a stream by the state object it advanced or by the drawing function. 'campaign' and 'fight' / 'raid round state' are the state objects; draws on forecast copies are excluded from draw_order (the exact forecast and previews run the rules on a copy)."};
   if(Object.keys(r.unknown).length)WARN.push("RNG audit: UNRESOLVED draws (possible eleventh stream): "+Object.keys(r.unknown).join(" | ").slice(0,300));
   return{draw_order:r.draw_order,verdict}}
+/* ------------------------------------------------------------------ 6b. opening rule (v42) */
+{const oc=ev("openingCheck({seeds:10})"),START=ev("TK.OPEN_START");
+  /* port export (SY4b): the check's own inputs, so the port's validator replays the same rows (openingRows' CLS is local: read from its source, refused when it moves) */
+  const orSrc=ev("openingRows.toString()"),clsM=orSrc.match(/CLS=(\[[^\]]*\])/);if(!clsM)throw new Error("sequence_check: openingRows has no CLS list");
+  const check={classes:JSON.parse(clsM[1]),states:ev("OPEN_STATES").map(([nm,imps])=>({name:nm,imps:imps.slice()})),rows:ev("OPEN_ROWS").map(String),boss_variants:ev("OPEN_PV").slice(),heats:JSON.parse((orSrc.match(/heats=o.heats\|\|(\[[^\]]*\])/)||[0,"null"])[1]),seeds:10,seed0:1,campaign_seed:+((orSrc.match(/newCampaign\((\d+)\)/)||[0,"0"])[1])};
+  if(!Array.isArray(check.heats)||!check.campaign_seed)throw new Error("sequence_check: openingRows heats / campaign seed moved");
+  write("sequence_check.json",{note:"v42 opening rule (designer 2026-11-15): the first END TURN with nothing played may cost at most max_loss run health and must not break the start segment. One row per wheel x strength row (rows 1-6 and elite for every wheel except boss; the boss wheel with each variant letter), worst case over 4 classes x 6 start implants (none, SLEEPER, PLATED, EMITTER, THORNCOAT, CORTEX) x Heat 0 / 100 x seeds 1..10. A fight's spin sequence is a pure function of its seed; the opening guard starts it open_shift steps further along when the opening would break the rule (spin index = turn index + open_shift), then adds start-segment integrity (open_hp, at most open_hp_cap) when no start point passes. start_bonus = extra start-segment integrity per wheel:row (data, applied in the fight config). The port validator asserts: every row passes (max_loss <= max_loss and start_segment_broke 0).",
+    levers:{openMaxLoss:ev("CL.openMaxLoss"),openGuard:ev("CL.openGuard"),openTries:ev("CL.openTries"),openHpCap:ev("CL.openHpCap")},start_bonus:ser(START,"sequence_check.start_bonus"),
+    rows:oc.rows.map(r=>({wheel:r.wheel,row:r.row,boss_variant:r.pv,cases:r.n,max_loss:r.maxLoss,mean_loss:r.meanLoss,start_segment_broke:r.broke,worst:r.worst})),violations:oc.violations.length,check},oc.rows.length)}
 
 /* ------------------------------------------------------------------ 7. golden runs */
 /* The digest + driver functions below are mirrored in replay_golden.js (the replayer): keep them identical. */

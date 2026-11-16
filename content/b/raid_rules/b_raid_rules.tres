@@ -85,7 +85,9 @@ slot_levers = {
 "dsShockDmg": 2,
 "dsTarTurns": 1,
 "raidWallErode": 2,
-"raidWallErodeFrom": 3
+"raidWallErodeFrom": 3,
+"slotRule": 1,
+"slotShare": 0
 }
 emplacement_levers = {
 "CLAYD": 4,
@@ -184,7 +186,9 @@ site_slot_levers = {
 "buySlot": 30,
 "buySlotMax": 2,
 "buySlotStep": 15,
-"reclaimDepth": 3
+"reclaimDepth": 3,
+"slotRule": 1,
+"slotShare": 0
 }
 raid_level_levers = {
 "doctrineFrom": "easy",
@@ -196,7 +200,7 @@ raid_level_levers = {
 "heatRaidPct3": 0,
 "heatRaidPct4": 8,
 "heatRaidPct5": 16,
-"purgePct": 250,
+"purgePct": 500,
 "raidCounterFrom": 2,
 "raidCounterPct": 50,
 "raidCreditsKeep": 1,

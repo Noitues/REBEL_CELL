@@ -58,10 +58,34 @@ extends BContentData
 @export var spin_back_max: int = 0
 ## Operations of the wheel rows' own rules ({retake: [ops]}): protocols.json wheel_rows.
 @export var wheel_row_ops: Dictionary = {}
+## v42 opening rule data (sequence_check.json `start_bonus`, page OPEN_START): "wheel:row" -> extra start-segment
+## integrity (row "1".."6", "elite" or "boss"); a wheel:row not listed needs none.
+@export var open_start: Dictionary = {}
+## sequence_check.json `rows`: the prototype's opening check, one row per wheel x row (x boss variant), worst case
+## over its start states and seeds (wheel, row, boss_variant, cases, max_loss, start_segment_broke). The validator
+## re-plays the opening of every row (TakeoverOpening) and compares.
+@export var open_check_rows: Array = []
+## sequence_check.json `check`: what the opening check walks (classes, states [{name, imps}], rows, boss_variants,
+## heats, seeds, seed0, campaign_seed): TakeoverOpening reads it.
+@export var open_check: Dictionary = {}
 
 
 func kind_name() -> String:
 	return "takeover_rules"
+
+
+## The form of an opening start table: "wheel:row" keys (row 1-6, elite or boss), positive integer bonuses.
+static func open_start_errors(t: Dictionary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	for key in t.keys():
+		var parts: PackedStringArray = String(key).split(":")
+		var row: String = parts[1] if parts.size() == 2 else ""
+		if parts.size() != 2 or parts[0] == "" or not (row in ["elite", "boss"] or (row.is_valid_int() and int(row) >= 1 and int(row) <= 6)):
+			errors.append("Takeover rules: opening start key '%s' is not wheel:row." % key)
+		var v: Variant = t[key]
+		if not (v is int) or int(v) < 1:
+			errors.append("Takeover rules: opening start bonus of '%s' is not a positive integer." % key)
+	return errors
 
 
 func validate() -> PackedStringArray:
@@ -78,6 +102,7 @@ func validate() -> PackedStringArray:
 		errors.append("Takeover rules: card or implant key order missing.")
 	if debuff_order.is_empty():
 		errors.append("Takeover rules: runner debuff order missing.")
+	errors.append_array(open_start_errors(open_start))
 	var vocab: BOpVocabularyData = BOpData.shipped_vocabulary()
 	if vocab != null:
 		for vid in boss_variants.keys():

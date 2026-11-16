@@ -657,6 +657,9 @@ func reach_info(o: BOperativeState, s: Dictionary) -> Dictionary:
 	var st: String = c.station_of(o.id)
 	if nbr_ids(st).has(s["id"]):
 		return {"ok": true, "remote": false, "heat": 0}
+	if st == BCampaignState.HQ and K.lv("remoteReach") == 1:
+		# v42 remoteReach 1 (measurement lever, not ruled): a cell at HQ runs only the sites next to HQ
+		return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st, "op": o.cs, "rule": "remote_reach"}
 	if st == BCampaignState.HQ:
 		for id in claimed_ids():
 			if nbr_ids(id).has(s["id"]):

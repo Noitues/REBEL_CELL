@@ -1,0 +1,213 @@
+/* Balance bench for campaign_auto.html (node only; no browser, no Godot).
+   node tools/proto_web/balance/bench.js <site|spread|role|purge|campaign|all> [--seeds N] [--seedlist 7,11,14] [--jobs N<=4] [--lever k=v ...] [--out dir] [--tag name]
+   node tools/proto_web/balance/bench.js compare <dirA> <dirB>
+   See README.md. Deterministic: seeds are fixed (raids 800+37k, campaigns 1..N). */
+"use strict";
+const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
+const LINES = ["BOMBARD", "SNIPE", "SHRED", "REDIRECT", "SUPPORT"];
+const HEATS = [25, 50, 75];
+const CFGS = [["alone", 1, { defender: 1, supporters: 0 }], ["+1", 2, { defender: 1, supporters: 1 }], ["+2", 3, { defender: 1, supporters: 2 }], ["dormant", 1, { defender: 0, supporters: 0 }]];
+const TARGETS = { site: { alone: [85, 65, 40], "+1": [95, 85, 65], "+2": [100, 92, 80], dormant: ["<=50", "<=10", "0"] }, purge: [85, 65, 40] };
+
+/* ------------------------------------------------------------------ worker side */
+function applyLevers(X, lv) {
+  for (const k of Object.keys(lv || {})) {
+    const v = lv[k];
+    if (k in X.CL) X.CL[k] = v;
+    else if (X.AM && X.AM.LVDEF && k in X.AM.LVDEF) X.AM.LVDEF[k] = v;
+    else if (X.TK && X.TK.LV && k in X.TK.LV) X.TK.LV[k] = v;
+    else throw new Error("unknown lever " + k);
+  }
+}
+function raidSpec(X, o) {
+  const sp = X.AM.rrefSpec(o.line, o.str || "ok", o.heat);
+  if (o.kind === "purge") {
+    const spec = { kind: "raid", seed: 800 + 37 * o.k, heat: 100, doctrine: "STANDARD", site: { target: "B2", defender: 0, supporters: 0, claimNeighbors: [] }, ...JSON.parse(JSON.stringify(sp)) };
+    if (o.n === 4) spec.crew.push(JSON.parse(JSON.stringify(spec.crew[1])));
+    spec.crew = spec.crew.slice(0, o.n);
+    return spec;
+  }
+  const c = CFGS.find(x => x[0] === o.cfg);
+  const spec = { kind: "raid", seed: 800 + k37(o.k), heat: o.heat, doctrine: "STANDARD", site: { target: "B2", claimNeighbors: ["A2"], ...c[2] }, ...JSON.parse(JSON.stringify(sp)) };
+  spec.crew = spec.crew.slice(0, c[1]);
+  return spec;
+}
+const k37 = k => 37 * k;
+function runRaidJob(p) {
+  const X = require("./load.js"); X.FCS.bot = 1; applyLevers(X, p.levers);
+  const rows = [];
+  for (let k = 0; k < p.seeds; k++) {
+    const r = { k };
+    try {
+      const spec = raidSpec(X, { ...p, k });
+      const C = X.DEV.scenarioBuild(spec); const ok = X.doMove0(C, "deploy:0"); r.ok = ok;
+      if (ok) {
+        X.CMA_BOT.raid(C); if (C.screen === "raid" && C.rs && C.rs.result) X.doMove0(C, "continue");
+        const rec = C.raids[C.raids.length - 1];
+        if (rec) { const lost = rec.site ? rec.site.lost : null; r.held = (lost === false || (lost !== true && rec.grade !== "overrun")) ? 1 : 0; r.hq = rec.hqDmg || 0; r.mism = C.mism || 0; r.grade = rec.grade; }
+      }
+    } catch (e) { r.err = String(e.stack).split("\n").slice(0, 3).join(" / "); }
+    rows.push(r);
+  }
+  return { build: X.BUILD_ID, rows };
+}
+function runCampaignJob(p) {
+  const X = require("./load.js"); applyLevers(X, p.levers);
+  const out = [];
+  for (let seed = p.s0; seed <= p.s1; seed++) {
+    const t = Date.now();
+    const C = X.newCampaign(seed); const pair = X.CMA_BOT.PAIRS[(seed - 1) % X.CMA_BOT.PAIRS.length];
+    X.doMove0(C, "op:" + pair[0]); X.doMove0(C, "op:" + pair[1]); X.doMove0(C, "start");
+    let nl0 = 0;
+    const r = X.CMA_BOT.runOne(seed, { C, ops: pair, stop: c => { if (c.screen === "map" && !c.adv) { if (!X.legal(c).some(m => m.id)) nl0++; } return false; } });
+    const S = C.stn || {}; const n = S.n || {};
+    out.push({
+      seed, won: !!r.won, endKind: r.endKind, opsLost: r.opsLost, hqLeft: r.hqLeft, takenN: r.takenN, noLegal: nl0, ms: Date.now() - t,
+      raids: r.raids.map(x => ({ heat: x.heat, grade: x.grade, hqDmg: x.hqDmg, taken: !!x.taken, retaken: !!x.retaken })),
+      launch: n.launch || 0, remote: n.remote || 0, moves: (n.moveHeat || 0) + (n.moveCr || 0) + (n.moveFree || 0), moveHeat: n.moveHeat || 0, advance: n.advance || 0, fallback: n.fallback || 0
+    });
+  }
+  return { build: X.BUILD_ID, rows: out };
+}
+function workerMain() {
+  const p = JSON.parse(Buffer.from(process.argv[3], "base64").toString("utf8"));
+  const res = p.kind === "campaign" ? runCampaignJob(p) : runRaidJob(p);
+  process.stdout.write("\n@@RESULT " + JSON.stringify(res) + "\n");
+}
+
+/* ------------------------------------------------------------------ orchestrator */
+function runPool(jobs, nProc, capMs, log) {
+  return new Promise(resolve => {
+    const results = new Map(); let next = 0, live = 0, done = 0;
+    const launch = () => {
+      while (live < nProc && next < jobs.length) {
+        const j = jobs[next++]; live++;
+        const child = spawn(process.execPath, [__filename, "__job", Buffer.from(JSON.stringify(j.p)).toString("base64")], { env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+        let out = ""; child.stdout.on("data", d => { out += d; }); child.stderr.on("data", d => { out += d; });
+        const timer = setTimeout(() => { child.kill(); }, capMs);
+        child.on("close", () => {
+          clearTimeout(timer); live--; done++;
+          const m = out.match(/@@RESULT (.*)/);
+          results.set(j.key, m ? JSON.parse(m[1]) : { error: "no result: " + out.slice(-300) });
+          if (log) process.stderr.write(`  [${done}/${jobs.length}] ${j.key}\n`);
+          if (done === jobs.length) resolve(results); else launch();
+        });
+      }
+    };
+    if (!jobs.length) resolve(results); else launch();
+  });
+}
+const pct = (a, n) => n ? Math.round(100 * a / n) : null;
+function parseArgs(argv) {
+  const o = { levers: {}, seeds: null, jobs: 4, out: null, tag: "" };
+  const pos = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--seeds") o.seeds = +argv[++i];
+    else if (a === "--jobs") o.jobs = Math.max(1, Math.min(4, +argv[++i]));
+    else if (a === "--out") o.out = argv[++i];
+    else if (a === "--tag") o.tag = argv[++i];
+    else if (a === "--seedlist") o.seedlist = argv[++i].split(",").map(Number);
+    else if (a === "--lever") { for (const kv of argv[++i].split(",")) { const [k, v] = kv.split("="); o.levers[k] = isNaN(+v) ? v : +v; } }
+    else pos.push(a);
+  }
+  o.pos = pos; return o;
+}
+function jobKey(p) { return JSON.stringify(p); }
+
+function buildJobs(tables, o) {
+  const jobs = new Map(); const add = p => { p.levers = o.levers; const key = jobKey(p); if (!jobs.has(key)) jobs.set(key, { key, p }); return key; };
+  const S = o.seeds || 10; const plan = {};
+  const raidSet = (name, strs, cfgs) => { plan[name] = []; for (const str of strs) for (const h of HEATS) for (const c of cfgs) for (const line of LINES) plan[name].push(add({ kind: "site", str, heat: h, cfg: c, line, seeds: S })); };
+  if (tables.includes("site")) raidSet("site", ["ok"], ["alone", "+1", "+2", "dormant"]);
+  if (tables.includes("spread")) raidSet("spread", ["weak", "ok", "strong"], ["alone", "+1", "+2", "dormant"]);
+  if (tables.includes("role")) raidSet("role", ["ok"], ["alone", "+1"]);
+  if (tables.includes("purge")) { plan.purge = []; for (const n of [4, 3, 2]) for (const line of LINES) plan.purge.push(add({ kind: "purge", n, line, str: "ok", heat: 100, seeds: S })); }
+  if (tables.includes("campaign") && o.seedlist) { plan.campaign = o.seedlist.map(sd => add({ kind: "campaign", s0: sd, s1: sd })); }
+  else if (tables.includes("campaign")) { const N = o.seeds || 20; plan.campaign = []; const chunk = Math.max(1, Math.ceil(N / 4)); for (let s = 1; s <= N; s += chunk) plan.campaign.push(add({ kind: "campaign", s0: s, s1: Math.min(N, s + chunk - 1) })); }
+  return { jobs: [...jobs.values()], plan };
+}
+const cellOf = (res, keys) => { let n = 0, held = 0, hq = 0, err = 0, mism = 0; for (const k of keys) { const r = res.get(k); if (!r || !r.rows) { err++; continue; } for (const x of r.rows) { if (x.err || !x.ok) { err++; continue; } n++; held += x.held || 0; hq += x.hq || 0; mism += x.mism || 0; } } return { n, held, pct: pct(held, n), hq: n ? Math.round(10 * hq / n) / 10 : 0, err, mism }; };
+const sub = (res, plan, filter) => plan.filter(k => filter(JSON.parse(k)));
+
+function mdTable(head, rows) { return "| " + head.join(" | ") + " |\n|" + head.map(() => "---").join("|") + "|\n" + rows.map(r => "| " + r.join(" | ") + " |").join("\n") + "\n"; }
+const show = c => c.pct === null ? "-" : c.pct + "%" + (c.err ? " (err " + c.err + ")" : "") + (c.mism ? " (mism " + c.mism + ")" : "");
+
+function render(table, res, plan, o, build) {
+  const metrics = {}; let md = `## ${table} (build ${build}${Object.keys(o.levers).length ? ", levers " + JSON.stringify(o.levers) : ""}, ${o.seeds || (table === "campaign" ? 20 : 10)} ${table === "campaign" ? "campaign seeds" : "seeds x 5 lines per cell"})\n\n`;
+  if (table === "site" || table === "spread") {
+    for (const str of table === "site" ? ["ok"] : ["weak", "ok", "strong"]) {
+      const rows = [];
+      for (const [cn] of CFGS) {
+        const cells = HEATS.map(h => cellOf(res, sub(res, plan, p => p.str === str && p.heat === h && p.cfg === cn)));
+        cells.forEach((c, i) => { metrics[`${table}.${str}.${cn}.${HEATS[i]}`] = c.pct; });
+        rows.push([cn, ...cells.map(show)]);
+      }
+      if (table === "site") rows.push(["target", ...[0, 1, 2].map(i => TARGETS.site.alone[i] + " / " + TARGETS.site["+1"][i] + " / " + TARGETS.site["+2"][i] + " / " + TARGETS.site.dormant[i] + " (alone/+1/+2/dormant)")]);
+      md += `Held %, crew strength ${str.toUpperCase()}\n\n` + mdTable(["config", "Heat 25", "Heat 50", "Heat 75"], rows) + "\n";
+    }
+  } else if (table === "role") {
+    const rows = [];
+    for (const line of LINES) for (const cn of ["alone", "+1"]) {
+      const cells = HEATS.map(h => cellOf(res, sub(res, plan, p => p.line === line && p.heat === h && p.cfg === cn)));
+      cells.forEach((c, i) => { metrics[`role.${line}.${cn}.${HEATS[i]}`] = c.pct; });
+      rows.push([line, cn, ...cells.map(c => c.pct === null ? "-" : `${c.held}/${c.n} (${c.pct}%)`)]);
+    }
+    md += "Held per role line (the line's weapons and operative; the table target: no role below 2 of 10 alone at Heat 50)\n\n" + mdTable(["role", "config", "Heat 25", "Heat 50", "Heat 75"], rows) + "\n";
+  } else if (table === "purge") {
+    const rows = [];
+    for (const n of [4, 3, 2]) { const c = cellOf(res, sub(res, plan, p => p.n === n)); metrics[`purge.${n}.held`] = c.pct; metrics[`purge.${n}.hq`] = c.hq; rows.push([n + " recalled", show(c), String(c.hq), TARGETS.purge[[4, 3, 2].indexOf(n)] + "%"]); }
+    md += mdTable(["recalled", "held %", "HQ damage (mean)", "target held"], rows) + "\n";
+  } else if (table === "campaign") {
+    const all = []; for (const k of plan) { const r = res.get(k); if (r && r.rows) all.push(...r.rows); }
+    all.sort((a, b) => a.seed - b.seed);
+    const by = { 25: [0, 0], 50: [0, 0], 75: [0, 0] }; let pg = [0, 0], hq = 0, taken = 0, lost = 0, launches = 0, remote = 0, moves = 0, nl = 0, won = 0; const lostA = [], heatAt = { 25: [], 50: [], 75: [] };
+    for (const r of all) {
+      if (r.won) won++;
+      for (const x of r.raids) { if (x.heat >= 100) { pg[1]++; if (x.grade !== "overrun") pg[0]++; hq += x.hqDmg || 0; } else { const k = x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; by[k][1]++; if (x.grade !== "overrun") by[k][0]++; heatAt[k].push(x.heat); } if (x.taken || x.retaken) taken++; }
+      lost += r.opsLost; lostA.push(r.opsLost); launches += r.launch; remote += r.remote; moves += r.moves; nl += r.noLegal;
+    }
+    const sorted = lostA.slice().sort((a, b) => a - b); let mx = 0, mxSeed = 0; for (const r of all) if (r.opsLost > mx) { mx = r.opsLost; mxSeed = r.seed; }
+    const mean = a => a.length ? Math.round(10 * a.reduce((x, y) => x + y, 0) / a.length) / 10 : 0;
+    const row = { campaigns: all.length, won, held25: by[25].join("/"), held50: by[50].join("/"), held75: by[75].join("/"), purge: pg.join("/"), hqDamage: hq, taken, opsLost: lost, opsLostMedian: sorted[sorted.length >> 1], opsLostMax: mx + " (seed " + mxSeed + ")", launches, remoteLaunches: remote, restationMoves: moves, noLegalMove: nl, heatAtRaid: [25, 50, 75].map(k => mean(heatAt[k])).join("/") };
+    Object.assign(metrics, { "campaign.won": won, "campaign.held25": pct(by[25][0], by[25][1]), "campaign.held50": pct(by[50][0], by[50][1]), "campaign.held75": pct(by[75][0], by[75][1]), "campaign.purge": pct(pg[0], pg[1]), "campaign.hqDamage": hq, "campaign.taken": taken, "campaign.opsLost": lost, "campaign.launches": launches, "campaign.remote": remote, "campaign.moves": moves, "campaign.noLegal": nl });
+    md += mdTable(["campaigns", "won", "held 25 (held/raids)", "held 50", "held 75", "PURGE held", "HQ damage", "sites taken back", "operatives lost", "median", "max seed", "launches", "remote launches", "restation moves", "no-legal-move states", "mean Heat at raid 25/50/75"],
+      [[row.campaigns, row.won, row.held25, row.held50, row.held75, row.purge, row.hqDamage, row.taken, row.opsLost, row.opsLostMedian, row.opsLostMax, row.launches, row.remoteLaunches, row.restationMoves, row.noLegalMove, row.heatAtRaid]]) + "\n";
+    md += "Per seed: " + all.map(r => `${r.seed}:${r.won ? "W" : "L"}/${r.launch}l/${r.opsLost}x`).join(" ") + "\n\n";
+    metrics.perSeed = all.map(r => ({ seed: r.seed, won: r.won, launches: r.launch, remote: r.remote, moves: r.moves, opsLost: r.opsLost }));
+  }
+  return { md, metrics };
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  if (argv[0] === "__job") return workerMain();
+  if (argv[0] === "compare") return compare(argv[1], argv[2]);
+  const o = parseArgs(argv); const t = o.pos[0];
+  if (!["site", "spread", "role", "purge", "campaign", "all"].includes(t)) { console.error("usage: bench.js <site|spread|role|purge|campaign|all> [--seeds N] [--jobs N] [--lever k=v] [--out dir] [--tag name] | compare dirA dirB"); process.exit(2); }
+  const order = t === "all" ? ["site", "spread", "role", "purge", "campaign"] : [t];
+  const build = (fs.readFileSync(process.env.HTML || path.resolve(__dirname, "..", "campaign_auto.html"), "utf8").match(/BUILD_ID="([^"]+)"/) || [0, "unknown"])[1].split(" ")[0];
+  const out = o.out || path.join("D:/rc_tmp/bench", build); fs.mkdirSync(out, { recursive: true });
+  const tag = o.tag || (Object.keys(o.levers).length ? "_" + Object.keys(o.levers).map(k => k + o.levers[k]).join("_") : "");
+  const all = []; const T0 = Date.now();
+  for (const table of order) {
+    const t0 = Date.now();
+    const { jobs, plan } = buildJobs([table], o);
+    const res = await runPool(jobs, o.jobs, table === "campaign" ? 90 * 60 * 1000 : 30 * 60 * 1000, true);
+    const r = render(table, res, plan[table], o, build);
+    const secs = Math.round((Date.now() - t0) / 1000);
+    console.log(r.md + `wall time ${secs} s (${jobs.length} jobs, ${o.jobs} at a time)\n`);
+    fs.writeFileSync(path.join(out, table + tag + ".json"), JSON.stringify({ table, build, levers: o.levers, seeds: o.seeds, secs, metrics: r.metrics }, null, 1));
+    fs.writeFileSync(path.join(out, table + tag + ".md"), r.md + `wall time ${secs} s\n`);
+    all.push(r.md + `wall time ${secs} s\n`);
+  }
+  if (t === "all") fs.writeFileSync(path.join(out, "all" + tag + ".md"), `# Bench ${build}\n\n` + all.join("\n"));
+  console.log("total wall time", Math.round((Date.now() - T0) / 1000), "s; files in", out);
+}
+function compare(a, b) {
+  const rd = d => { const m = {}; for (const f of fs.readdirSync(d).filter(f => f.endsWith(".json"))) { const j = JSON.parse(fs.readFileSync(path.join(d, f), "utf8")); for (const k of Object.keys(j.metrics)) if (k !== "perSeed") m[k] = j.metrics[k]; } return m; };
+  const A = rd(a), B = rd(b); const keys = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort();
+  const rows = keys.map(k => { const x = A[k], y = B[k]; const d = (typeof x === "number" && typeof y === "number") ? (y - x > 0 ? "+" : "") + Math.round(10 * (y - x)) / 10 : ""; return [k, x === undefined ? "-" : x, y === undefined ? "-" : y, d]; });
+  console.log(mdTable(["metric", path.basename(a), path.basename(b), "delta"], rows));
+}
+main();

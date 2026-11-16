@@ -13,7 +13,9 @@ const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 ## goldens (2 rounds of the v39 campaigns): no golden or crafted round exercises it now. Left for a crafted case.
 ## SY4a: the v41 re-recorded bot campaigns (BOT_RETRY, new site-raid sizes) no longer reach a round with the SKEET
 ## talent's `skeet_dmg` (it came only from the v40 campaigns). Left for a crafted case, like vs_hurt_dmg.
-const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg"]
+## SY4b: the v42 re-recorded bot campaigns (route slots, new site-raid sizes) no longer reach a round with
+## `pierce_behind` (the star-4 Marksman pierce; it came only from the v41 campaigns). Left for a crafted case.
+const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg", "pierce_behind"]
 ## SY3: r_extra_trait (the extra-trait talent) likewise came only from the v39 bot campaigns.
 const NOT_YET_LIVE_RULES := ["r_keep_extra", "r_extra_trait"]
 const CRAFTED := "res://tests/fixtures/b_raid/crafted.json"

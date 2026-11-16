@@ -19,8 +19,8 @@
    "file": "fights/01_boss_blast_d_designer_deck.json",
    "kind": "fight",
    "id": "boss-blast-d-designer-deck",
-   "moves": 70,
-   "tags": 69
+   "moves": 67,
+   "tags": 68
   },
   {
    "file": "fights/02_ref_chain_ok_bosspurge_a.json",
@@ -47,8 +47,8 @@
    "file": "fights/05_ref_pointer_strong_boss.json",
    "kind": "fight",
    "id": "ref-pointer-strong-boss",
-   "moves": 42,
-   "tags": 46
+   "moves": 70,
+   "tags": 52
   },
   {
    "file": "fights/06_ref_energy_ok_bossblast_e.json",
@@ -61,7 +61,7 @@
    "file": "fights/07_syn_shatter_6.json",
    "kind": "fight",
    "id": "syn:shatter:6",
-   "moves": 49,
+   "moves": 65,
    "tags": 31
   },
   {
@@ -75,15 +75,15 @@
    "file": "fights/09_ref_draw_ok_bosspurge_c.json",
    "kind": "fight",
    "id": "ref-draw-ok-bosspurge-c",
-   "moves": 54,
+   "moves": 65,
    "tags": 40
   },
   {
    "file": "fights/10_ref_splash_ok_boss.json",
    "kind": "fight",
    "id": "ref-splash-ok-boss",
-   "moves": 58,
-   "tags": 48
+   "moves": 70,
+   "tags": 52
   },
   {
    "file": "fights/11_ref_disable_strong_boss.json",
@@ -103,8 +103,8 @@
    "file": "fights/13_ref_mark_ok_t3b.json",
    "kind": "fight",
    "id": "ref-mark-ok-t3b",
-   "moves": 41,
-   "tags": 36
+   "moves": 59,
+   "tags": 37
   },
   {
    "file": "fights/14_fight_unique_block.json",
@@ -117,8 +117,8 @@
    "file": "fights/15_ref_virus_strong_t3a.json",
    "kind": "fight",
    "id": "ref-virus-strong-t3a",
-   "moves": 38,
-   "tags": 32
+   "moves": 61,
+   "tags": 34
   },
   {
    "file": "fights/16_ref_power_ok_t3b.json",
@@ -145,8 +145,8 @@
    "file": "fights/19_syn_noise_5.json",
    "kind": "fight",
    "id": "syn:noise:5",
-   "moves": 21,
-   "tags": 27
+   "moves": 40,
+   "tags": 30
   },
   {
    "file": "fights/20_fight_unique_plague.json",
@@ -166,8 +166,8 @@
    "file": "fights/22_fight_unique_ptr.json",
    "kind": "fight",
    "id": "fight-unique-ptr",
-   "moves": 70,
-   "tags": 22
+   "moves": 59,
+   "tags": 23
   },
   {
    "file": "fights/23_fight_unique_twice.json",
@@ -187,8 +187,8 @@
    "file": "fights/25_fight_unique_splash.json",
    "kind": "fight",
    "id": "fight-unique-splash",
-   "moves": 56,
-   "tags": 26
+   "moves": 54,
+   "tags": 25
   },
   {
    "file": "fights/26_fight_unique_disable.json",
@@ -202,14 +202,14 @@
    "kind": "fight",
    "id": "ref-energy-strong-boss",
    "moves": 70,
-   "tags": 53
+   "tags": 54
   },
   {
    "file": "fights/28_syn_mimic_5.json",
    "kind": "fight",
    "id": "syn:mimic:5",
-   "moves": 17,
-   "tags": 28
+   "moves": 22,
+   "tags": 29
   },
   {
    "file": "fights/29_syn_phoenix_3.json",
@@ -222,15 +222,15 @@
    "file": "fights/30_syn_swarm_5.json",
    "kind": "fight",
    "id": "syn:swarm:5",
-   "moves": 33,
+   "moves": 57,
    "tags": 27
   },
   {
    "file": "fights/31_syn_warden_5.json",
    "kind": "fight",
    "id": "syn:warden:5",
-   "moves": 20,
-   "tags": 27
+   "moves": 25,
+   "tags": 28
   },
   {
    "file": "fights/32_fight_unique_fire.json",
@@ -244,7 +244,7 @@
    "kind": "fight",
    "id": "fight-unique-key",
    "moves": 70,
-   "tags": 24
+   "tags": 23
   },
   {
    "file": "fights/34_fight_wave.json",
@@ -257,8 +257,8 @@
    "file": "fights/35_boss_purge_a_designer_deck.json",
    "kind": "fight",
    "id": "boss-purge-a-designer-deck",
-   "moves": 62,
-   "tags": 65
+   "moves": 67,
+   "tags": 68
   },
   {
    "file": "fights/36_ref_delay_ok_t3b.json",
@@ -285,21 +285,21 @@
    "file": "fights/39_syn_landfill_5.json",
    "kind": "fight",
    "id": "syn:landfill:5",
-   "moves": 19,
+   "moves": 26,
    "tags": 29
   },
   {
    "file": "fights/40_syn_vault_5.json",
    "kind": "fight",
    "id": "syn:vault:5",
-   "moves": 21,
+   "moves": 35,
    "tags": 23
   },
   {
    "file": "fights/41_fight_designer_deck_t3.json",
    "kind": "fight",
    "id": "fight-designer-deck-t3",
-   "moves": 37,
+   "moves": 41,
    "tags": 53
   },
   {
@@ -320,7 +320,7 @@
    "file": "fights/44_ref_draw_strong_t3a.json",
    "kind": "fight",
    "id": "ref-draw-strong-t3a",
-   "moves": 46,
+   "moves": 56,
    "tags": 36
   },
   {
@@ -342,7 +342,7 @@
    "kind": "fight",
    "id": "ref-chain-ok-bossblast-e",
    "moves": 70,
-   "tags": 51
+   "tags": 52
   },
   {
    "file": "fights/48_syn_bunker_3.json",
@@ -355,8 +355,8 @@
    "file": "fights/49_syn_drain_5.json",
    "kind": "fight",
    "id": "syn:drain:5",
-   "moves": 13,
-   "tags": 21
+   "moves": 23,
+   "tags": 23
   },
   {
    "file": "fights/50_designer_t3_gyro.json",
@@ -464,7 +464,7 @@
    "file": "fights/63_scripted_sf_junk_utility.json",
    "kind": "fight",
    "id": "sf-junk-utility",
-   "moves": 26,
+   "moves": 27,
    "scripted": true,
    "tags": 17
   },
@@ -664,7 +664,7 @@
    "file": "raids/33_siteraid_50_2.json",
    "kind": "raid",
    "id": "siteraid-50-2",
-   "moves": 16
+   "moves": 15
   },
   {
    "file": "raids/34_siteraid_75_0.json",
@@ -676,24 +676,24 @@
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 2806,
-   "checkpoints": 137,
+   "moves": 2934,
+   "checkpoints": 134,
    "won": true
   },
   {
    "file": "campaigns/02_seed3_won.json",
    "kind": "campaign",
    "id": "campaign_seed3",
-   "moves": 4444,
-   "checkpoints": 156,
+   "moves": 3725,
+   "checkpoints": 130,
    "won": true
   },
   {
    "file": "campaigns/03_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 4623,
-   "checkpoints": 146,
+   "moves": 5094,
+   "checkpoints": 154,
    "won": true
   }
  ]

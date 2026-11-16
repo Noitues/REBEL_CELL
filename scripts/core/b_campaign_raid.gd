@@ -38,7 +38,7 @@ const WHY_TALENT := "talent_refused"
 const WHY_NOT_OVER := "raid_not_over"
 const WHY_UNDO := "nothing_to_undo"
 ## Page dockLv: the campaign dock levers a docking raid copies onto its own levers (lever ids, not numbers).
-const DOCK_LEVERS: Array[String] = ["dockRadius", "dockRadiusHq", "dockPerSocket", "dockMin", "dockMax", "dockMaxHq", "dockGap", "dockOverrun", "dockHit", "dockSupSide", "dockSupReach", "dockSupMax", "dockSupPct", "dockSupKeep"]
+const DOCK_LEVERS: Array[String] = ["dockRadius", "dockRadiusHq", "dockPerSocket", "dockMin", "dockMax", "dockMaxHq", "dockGap", "dockOverrun", "dockHit", "dockSupSide", "dockSupReach", "dockSupMax", "dockSupPct", "dockSupKeep", "slotRule", "slotShare"]
 ## Page rAct: the raid's undo stack keeps this many planning moves.
 const UNDO_MAX: int = 300
 
@@ -742,29 +742,50 @@ func make_raid() -> Dictionary:
 	return {"cfg": cfg, "s": s}
 
 
+## The raid the briefing would deploy now (page makeRaid), for the briefing board: pure (a new raid state; the
+## campaign is not changed, the same campaign gives the same raid).
+func brief_preview() -> BRaidState:
+	return make_raid()["s"]
+
+
 # ---------------------------------------------------------------- briefing moves
+
+## Why claimed-site slot `id` may not take kind `kind` now (the `slot:ID@KIND` move): {} = legal, else the move's
+## refusal (WHY_SLOT with rule no_slot / no_kind / already, or not_enough_credits with need / have). Pure.
+func slot_why(id: String, kind: String) -> Dictionary:
+	var C := _c()
+	var sl: Dictionary = _slot_of(id) if kind != "" else {}
+	if sl.is_empty():
+		return g._no(WHY_SLOT, {"rule": "no_slot", "slot": id})
+	if not g.cr.slot_kinds.has(kind):
+		return g._no(WHY_SLOT, {"rule": "no_kind", "kind": kind})
+	if String(sl["kind"]) == kind:
+		return g._no(WHY_SLOT, {"rule": "already", "kind": kind})
+	var old: String = String(sl["kind"])
+	sl["kind"] = kind
+	var need: int = slot_cost_total()
+	sl["kind"] = old
+	if need > C.credits:
+		return g._no(BCampaignSession.WHY_CREDITS, {"need": need, "have": C.credits})
+	return {}
+
+
+func _slot_of(id: String) -> Dictionary:
+	for x in _c().rctx.get("slots", []):
+		if String(x["id"]) == id:
+			return x
+	return {}
+
 
 ## The briefing (screen brief): `slot:ID@KIND`, `evac:OPID`, `deploy[:n]`.
 func brief_move(a: String, b: String) -> Dictionary:
 	var C := _c()
 	if a == "slot":
 		var parts: PackedStringArray = b.split("@")
-		var sl: Dictionary = {}
-		for x in C.rctx.get("slots", []):
-			if parts.size() == 2 and String(x["id"]) == parts[0]:
-				sl = x
-		if sl.is_empty():
-			return g._no(WHY_SLOT, {"rule": "no_slot", "slot": parts[0] if parts.size() > 0 else ""})
-		if not g.cr.slot_kinds.has(parts[1]):
-			return g._no(WHY_SLOT, {"rule": "no_kind", "kind": parts[1]})
-		if String(sl["kind"]) == parts[1]:
-			return g._no(WHY_SLOT, {"rule": "already", "kind": parts[1]})
-		var old: String = String(sl["kind"])
-		sl["kind"] = parts[1]
-		if slot_cost_total() > C.credits:
-			var need: int = slot_cost_total()
-			sl["kind"] = old
-			return g._no(BCampaignSession.WHY_CREDITS, {"need": need, "have": C.credits})
+		var why: Dictionary = slot_why(parts[0] if parts.size() > 0 else "", parts[1] if parts.size() == 2 else "")
+		if not why.is_empty():
+			return why
+		_slot_of(parts[0])["kind"] = parts[1]
 		refresh_slots()
 		return g._ok()
 	if a == "evac":

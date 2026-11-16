@@ -140,6 +140,7 @@ const FILE_KEYS: Dictionary = {
 	"layouts": ["note", "validator_rules", "validator_levers", "order", "layouts", "generator"],
 	"site_slots": ["note", "levers", "slot_kinds", "slot_text"],
 	"ref_crews": ["note", "lines", "heats", "budget", "strength", "star", "crews"],
+	"sequence_check": ["note", "levers", "start_bonus", "rows", "violations", "check"],
 	"ops_vocabulary": OP_VOCABULARY_KEYS,
 }
 
@@ -879,7 +880,12 @@ func _build_singletons() -> void:
 		"spin_back_min": export["wheels"]["spin_back"]["min"],
 		"spin_back_max": export["wheels"]["spin_back"]["max"],
 		"wheel_row_ops": export["protocols"]["wheel_rows"],
+		"open_start": export["sequence_check"]["start_bonus"],
+		"open_check_rows": export["sequence_check"]["rows"],
+		"open_check": export["sequence_check"]["check"],
 	})
+	if int(export["sequence_check"]["violations"]) != 0:
+		_err("sequence_check.json: the prototype's opening check reports %d violations" % int(export["sequence_check"]["violations"]))
 	var vocab_fields: Dictionary = {}
 	for k in OP_VOCABULARY_KEYS:
 		vocab_fields[k] = export["ops_vocabulary"][k]
@@ -1030,6 +1036,7 @@ func _cross_checks() -> void:
 		"emplacements.slot_levers": export["emplacements"]["slot_levers"], "emplacements.levers": export["emplacements"]["levers"],
 		"raid_levels.levers": export["raid_levels"]["levers"], "raid_levels.raid_levers": export["raid_levels"]["raid_levers"],
 		"site_slots.levers": export["site_slots"]["levers"], "layouts.validator_levers": export["layouts"]["validator_levers"],
+		"sequence_check.levers": export["sequence_check"]["levers"],
 		"classes.levels.runHpPerLv": {"runHpPerLv": export["classes"]["levels"]["runHpPerLv"]},
 		"campaign.city.hack levers": {"hackBossHp": city["hackBossHp"], "hacksNeeded": city["hacksNeeded"]},
 	}

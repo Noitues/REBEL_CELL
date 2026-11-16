@@ -51,6 +51,7 @@ const PROTO_IDS: Dictionary = {
 	"run_hp_per_lv": "runHpPerLv",
 	"seg_per_asset": "segPerAsset",
 	"site_raid_hq_lanes": "siteRaidHqLanes",
+	"slot_share": "slotShare",
 	"st_tier1a": "stTier1a",
 	"st_tier1b": "stTier1b",
 	"st_tier1c": "stTier1c",
@@ -239,6 +240,13 @@ const PROTO_IDS: Dictionary = {
 	"dock_sup_keep": "dockSupKeep",
 	"dock_sup_side": "dockSupSide",
 	"dock_sup_reach": "dockSupReach",
+	"open_seeds": "openSeeds",
+	"open_hp_cap": "openHpCap",
+	"open_max_loss": "openMaxLoss",
+	"open_tries": "openTries",
+	"open_guard": "openGuard",
+	"remote_reach": "remoteReach",
+	"slot_rule": "slotRule",
 }
 
 @export_group("(no group)")
@@ -332,6 +340,8 @@ const PROTO_IDS: Dictionary = {
 @export var seg_per_asset: int = 0
 ## v38 small fight at HQ (no claimed site at all): lanes in
 @export var site_raid_hq_lanes: int = 0
+## v42 slot sharing (0/1/2; with slotRule 1): 0 = no street device (barricade, mine, tar, shock fence, gate) and no BUILD wall shares a cell with a weapon; 1 = only blocking pieces (barricade, BUILD wall, the site FIREWALL's barricades) exclude weapons, the others (mine, tar, shock fence, gate) may share; 2 = v41 sharing (everything may share)
+@export var slot_share: int = 0
 ## Fight strength tier (1,2,4,5,6) site 1, layers 1-3
 @export var st_tier1a: int = 0
 ## Fight strength tier, site 1, layers 4-6
@@ -451,8 +461,8 @@ const PROTO_IDS: Dictionary = {
 ## HACK Overvolt: extra runner health on the HQ street
 @export var hack_run_hp: int = 0
 
-@export_group("HQ shop (lie low)")
-## HQ shop (lie low): Heat lost per buy
+@export_group("HQ shop (deflect heat)")
+## HQ shop (deflect heat): Heat lost per buy
 @export var shop_heat_down: int = 0
 
 @export_group("Heat")
@@ -596,9 +606,9 @@ const PROTO_IDS: Dictionary = {
 @export var run_hp_gunner: int = 0
 
 @export_group("Safehouse shop")
-## Safehouse shop: lie low (Heat down) price in credits
+## Safehouse shop: deflect heat (Heat down) price in credits
 @export var shop_heat: int = 0
-## Safehouse shop: each lie-low buy in one visit raises the next price by this
+## Safehouse shop: each deflect-heat buy in one visit raises the next price by this
 @export var shop_heat_step: int = 0
 ## Safehouse shop: HQ integrity restored per repair
 @export var shop_hq: int = 0
@@ -828,6 +838,30 @@ const PROTO_IDS: Dictionary = {
 @export_group("v41 dock (with dockSupSide 1)")
 ## v41 dock (with dockSupSide 1): cells from the supporter's own beacon within which its weapons may dock
 @export var dock_sup_reach: int = 0
+
+@export_group("v42 opening check")
+## v42 opening check: how many fight seeds each wheel x row x start state is played with
+@export var open_seeds: int = 0
+
+@export_group("v42 opening rule")
+## v42 opening rule: the most extra start-segment integrity the guard adds when no start point passes (0 = none: the least bad start point is kept)
+@export var open_hp_cap: int = 0
+## v42 opening rule: the most run health the first END TURN of a fight may cost with nothing played (and it must not break the start segment); checked by openingCheck for every wheel x strength row x start state
+@export var open_max_loss: int = 0
+## v42 opening rule: how many start points the guard tries before it raises the start segment
+@export var open_tries: int = 0
+
+@export_group("v42 opening rule (0/1)")
+## v42 opening rule (0/1): 1 = a fight whose first END TURN with nothing played would break the start segment or cost more than openMaxLoss starts its fixed spin sequence the smallest number of steps further along that passes (0 = v41: the sequence always starts at its first step)
+@export var open_guard: int = 0
+
+@export_group("v42 remote runs (0/1)")
+## v42 remote runs (0/1): 0 = a cell at HQ may run any site next to a claimed site for Heat +remoteHeat; 1 = a cell at HQ runs only the sites next to HQ (no remote runs: move a cell to the claimed site first). Default 0 until the designer rules
+@export var remote_reach: int = 0
+
+@export_group("v42 route slots (0/1)")
+## v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)
+@export var slot_rule: int = 0
 
 
 func kind_name() -> String:

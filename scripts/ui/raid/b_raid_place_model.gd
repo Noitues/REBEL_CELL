@@ -3,8 +3,9 @@ extends RefCounted
 ## Raid placement adapter (S8c): the ONE place the raid screen asks the rules where a piece may go and why not. The
 ## view holds a piece id ("w:ID" a weapon, "d:ID" a device, "o:ID" an operative when the raid does not dock), asks
 ## `slots` (cells lit while it is held), `targets` (legal now), `why` (the refusal of one cell, in the rules' words)
-## and `move_for` (the move id to emit). v40 docks weapons on sockets (RaidDock); v42 (route slots, synced as SY4b)
-## changes which cells are slots: only this file changes then. Read only: it never changes the raid state.
+## and `move_for` (the move id to emit). v40 docks weapons on sockets (RaidDock); v42 route slots (SY4b, slotRule 1):
+## every street cell near a post is a slot, one piece per slot, and a held street device lights the same slots (the
+## ones a weapon holds too, refused as `slot_piece`). Read only: it never changes the raid state.
 
 const WEAPON := "w"
 const DEVICE := "d"
@@ -85,6 +86,19 @@ func slots(pid: String) -> Array[int]:
 			for c in RaidDock.sockets_of(s, o):
 				out.append(int(c))
 		return out
+	if String(p["kind"]) == DEVICE and RaidDock.slot_piece(s, k, String(p["key"])):
+		# v42 route slots (page renderMap): a held street device lights every post's slots that take it now, plus the
+		# slots a weapon holds (shown as refused: one piece per slot)
+		var seen: Dictionary = {}
+		for o in s.d["ops"]:
+			for c in RaidDock.sockets_of(s, o):
+				if seen.has(c):
+					continue
+				seen[c] = true
+				if RaidDock.slot_wpn_at(s, k, int(c), String(p["key"])) != null or why(pid, int(c)).is_empty():
+					out.append(int(c))
+		out.sort_custom(func(a: int, b: int) -> bool: return a < b)  # cell numbers, ascending
+		return out
 	return targets(pid)
 
 
@@ -110,7 +124,12 @@ func why(pid: String, c: int) -> Dictionary:
 			return r
 		DEVICE:
 			var wd: Variant = RaidPlacement.why_dev(s, k, int(p["ref"]), c)
-			return {} if wd == null else {"why": RaidPlan.WHY_RULE, "short": "", "text": String(wd)}
+			if wd == null:
+				return {}
+			if RaidDock.slot_wpn_at(s, k, c, String(p["key"])) != null:
+				# v42: the slot holds a weapon (page "weapon here"); the sentence is the rules' first reason
+				return {"why": RaidDock.WHY_SLOT_PIECE, "short": "weapon here", "text": String(wd)}
+			return {"why": RaidPlan.WHY_RULE, "short": "", "text": String(wd)}
 		OPERATIVE:
 			var wo: Variant = RaidPlacement.why_place(s, k, int(p["ref"]), c)
 			return {} if wo == null else {"why": RaidPlan.WHY_RULE, "short": "", "text": String(wo)}

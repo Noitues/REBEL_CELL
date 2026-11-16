@@ -69,6 +69,7 @@ const PROTO_IDS: Dictionary = {
 	"shop_devices": "shopDevices",
 	"sig_devices": "sigDevices",
 	"slot2_lv": "slot2Lv",
+	"slot_share": "slotShare",
 	"snipe_reach": "snipeReach",
 	"spot_beside": "spotBeside",
 	"step_ticks": "stepTicks",
@@ -288,6 +289,7 @@ const PROTO_IDS: Dictionary = {
 	"dock_sup_keep": "dockSupKeep",
 	"dock_sup_side": "dockSupSide",
 	"dock_sup_reach": "dockSupReach",
+	"slot_rule": "slotRule",
 }
 
 @export_group("(no group)")
@@ -417,6 +419,8 @@ const PROTO_IDS: Dictionary = {
 @export var sig_devices: int = 0
 ## Operator level that unlocks a second weapon slot
 @export var slot2_lv: int = 0
+## v42 slot sharing (0/1/2; with slotRule 1): 0 = no street device (barricade, mine, tar, shock fence, gate) and no BUILD wall shares a cell with a weapon; 1 = only blocking pieces (barricade, BUILD wall, the site FIREWALL's barricades) exclude weapons, the others (mine, tar, shock fence, gate) may share; 2 = v41 sharing (everything may share)
+@export var slot_share: int = 0
 ## Sniper reach (nodes)
 @export var snipe_reach: int = 0
 ## Operatives stand on open ground within this many cells of a road; turrets, sentries and beacons work by the same cell distance
@@ -1019,6 +1023,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v41 dock (with dockSupSide 1)")
 ## v41 dock (with dockSupSide 1): cells from the supporter's own beacon within which its weapons may dock
 @export var dock_sup_reach: int = 0
+
+@export_group("v42 route slots (0/1)")
+## v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)
+@export var slot_rule: int = 0
 
 
 func kind_name() -> String:

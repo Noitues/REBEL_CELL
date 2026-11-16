@@ -138,6 +138,9 @@ static func why_dev(s: BRaidState, k: RaidContent, id: int, c: int) -> Variant:
 		for x in s.d["ops"]:
 			if x.get("spot") != null and int(x["spot"]) == c:
 				return "%s holds an operative." % nm
+	var sw: Variant = RaidDock.slot_wpn_at(s, k, c, dk)
+	if sw != null:
+		return "%s holds %s: a street slot holds one piece, a weapon or a device (lever slotShare)." % [nm, (k.weapons[String(sw["k"])] as BWeaponData).display_name]
 	var at: Variant = null
 	for x in s.d["dev"]:
 		if int(x["cell"]) == c and int(x["hp"]) > 0:

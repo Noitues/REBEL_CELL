@@ -215,12 +215,22 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 ## implants, the runner's class / talents / deck and run health; Heat and the HQ boss add corp integrity.
 func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 	var s: StreetState = c.street
-	var op: BOperativeState = runner()
+	var node_type: String = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
+	var q: TakeoverFightRequest = street_request(c, K, runner(), node_type, n.tier, n.arch, n.pv, s.hp, s.max_hp, s.d_st)
+	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+	return q
+
+
+## Page `streetCfg(C, n, op, hp, maxHp)` (v42: shared by the street fight and the opening check): the request of a
+## fight of type `node_type` ("fight" | "elite" | "boss") at strength `row` on wheel `arch` for operative `op` with
+## run health `hp` / `max_hp` in a district of tier `d_st` (0 = none). The seed is left 0 (the caller sets it).
+static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperativeState, node_type: String, row: int, arch: String,
+		pv: String, hp: int, max_hp: int, d_st: int) -> TakeoverFightRequest:
 	var q := TakeoverFightRequest.new()
-	q.node_type = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
-	q.row = n.tier
-	q.arch = n.arch
-	q.pv = n.pv
+	q.node_type = node_type
+	q.row = row
+	q.arch = arch
+	q.pv = pv
 	q.imps = c.imps.duplicate()
 	# The page passes no impUp to a street fight (DECISIONS slice S5: prototype bug, mirrored for parity).
 	q.imp_up = PackedStringArray()
@@ -228,17 +238,22 @@ func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 	q.crew_talents = [op.tal.duplicate()]
 	q.first = c.fights.is_empty()
 	q.deck = op.deck
-	q.rhp0 = s.hp
-	q.rhp_max = s.max_hp
-	q.hp_per_loss = K.lv("hpLossT1") if s.d_st == 1 and K.lv("hpLossT1") > 0 else K.lv("hpPerLoss")
+	q.rhp0 = hp
+	q.rhp_max = max_hp
+	q.hp_per_loss = K.lv("hpLossT1") if d_st == 1 and K.lv("hpLossT1") > 0 else K.lv("hpPerLoss")
 	var add: int = 0
 	if c.heat >= K.lv("heatRaid2"):
 		add += K.lv("heat50Hp")
-	if n.type == StreetNodeState.T_BOSS:
+	if node_type == StreetNodeState.T_BOSS:
 		add += (c.heat / K.lv("heatUnit")) * K.lv("hqHeatHp") + K.lv("bossHpBase") \
 			+ K.lv("bossShortHp") * maxi(0, K.lv("crewPlaces") - c.crew.size()) - (K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0)
 	q.hp_bonus_add = add
-	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+	# v42 opening rule (page streetCfg): the guard's levers on every street fight
+	q.open_set = true
+	q.open_guard = K.lv("openGuard")
+	q.open_max = K.lv("openMaxLoss")
+	q.open_tries = K.lv("openTries")
+	q.open_hp_cap = K.lv("openHpCap")
 	return q
 
 
