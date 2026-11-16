@@ -177,6 +177,8 @@ func test_netrun_rooms_are_real_buildings_on_the_street() -> void:
 					continue
 				assert_false(bids.has(r["bid"]), "seed %d %s: room buildings are not shared" % [seed, id])
 				bids[r["bid"]] = true
+				if r["bid"] != m.site_place(id).get("bid", ""):
+					assert_true(m.drawn_building(m.cell_index_at(r["lot"])), "seed %d %s node %d: the room is a building the view draws (A-142) %s" % [seed, id, n.id, r])
 				var c: Rect2i = r["cell"]
 				var near: int = maxi(maxi(c.position.x - (r["street"] as Vector2i).x, (r["street"] as Vector2i).x - c.end.x + 1),
 					maxi(c.position.y - (r["street"] as Vector2i).y, (r["street"] as Vector2i).y - c.end.y + 1))
@@ -186,6 +188,25 @@ func test_netrun_rooms_are_real_buildings_on_the_street() -> void:
 			if id != BCampaignState.HQ:
 				var last: StreetNodeState = st.layers[depth - 1][0]
 				assert_eq(m.room_lot(id, st, last.id)["bid"], m.site_place(id)["bid"], "the last room is the site's own building")
+
+
+## RC1b / A-142: the drawn-building predicate reads the heights the 3D city draws: every cell has one, and the floor
+## (room_min_lots, room_min_bu) splits the city (some cells are pods / lawn, most are buildings).
+func test_drawn_building_predicate() -> void:
+	var m := _map(1)
+	assert_eq(m.tops.size(), m.cells.size(), "a roof height per cell")
+	var yes: int = 0
+	var no: int = 0
+	for k in m.cells.size():
+		var want: bool = m.cells[k].get_area() >= ccfg.room_min_lots and m.tops[k] >= ccfg.room_min_bu
+		assert_eq(m.drawn_building(k), want)
+		if want:
+			yes += 1
+		else:
+			no += 1
+	assert_gt(yes, 0, "the city has drawn buildings")
+	assert_gt(no, 0, "the floor keeps some cells out")
+	assert_false(m.drawn_building(-1))
 
 
 func test_pure_and_seeded() -> void:

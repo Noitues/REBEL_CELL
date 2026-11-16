@@ -48,6 +48,11 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## A room with no free building in that reach looks again at 2x, 3x, ... up to this many times the reach (a sparse
 ## park block, the Solace lawn).
 @export var room_search_steps: int = 3
+## RC1b (art A-142): a room stands only in a building the city view draws as one (BCitySource.drawn_building): a
+## footprint of at least this many lots and a roof at least this high (BU). Lower or smaller cells draw as garden pods,
+## lawn or nothing.
+@export var room_min_lots: int = 1
+@export var room_min_bu: float = 6.0
 
 
 ## The shipped config.
@@ -74,4 +79,6 @@ func validate() -> PackedStringArray:
 		out.append("City config: raid_entry_gap must be at least 1 and raid_cut_retries at least 0.")
 	if room_pitch_lots <= 0.0:
 		out.append("City config: room_pitch_lots must be above 0.")
+	if room_min_lots < 1 or room_min_bu < 0.0:
+		out.append("City config: room_min_lots must be at least 1 and room_min_bu at least 0.")
 	return out

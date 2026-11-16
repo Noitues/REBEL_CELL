@@ -1,59 +1,89 @@
 extends BView
-## Netrun street (S8a2) on art's staged street: the real 3D city at street level (`StreetCity`, a CityView3D with
-## the zoom rules and layers on: art's `city_zoom_*` seams), the street camera slid along the staged segment
-## (BStreetStage: one layer every 2 lots, the segment 16 lots for 8 layers / 20 for the HQ street's 10), and the room
-## web drawn as generated over it (`RoomWeb`): one placeholder room per node on its story, links as wax lines in the
-## ring grammar (you / walked lime, next orange, ahead white dashes, cut off grey). Only the current room and its
-## options are drawn in full (A-127), the rest dimmed. Hover = pick-B variant B, the hovered NEXT room only (pink
-## edge, fill and beam). Node words via BWords (ELITE ROUTER, SERVER RACK ...; maskTypes: no wheel name). A click on
-## a room emits `go:ID` (the session refuses a room that is not next, worded by BWords). `WholeStreet`: the whole web
-## small, with the frame's window. Art seams: `StreetCity` (the staged city), `RoomWeb` (room stickers / room art
-## replace its placeholder rooms; it needs `room_rect(id)` and the `go:ID` intent only). No motion (motion pass).
+## Netrun street on the real city (RC1b; designer 2026-11-16: "No staged streets ... each netrun is along those exact
+## city streets and we zoom to those exact building. Nothing faked."). The campaign's own 3D city (`StreetCity`, a
+## CityView3D with art's zoom-rule dress, motion, night look and grade: `stage_city`) framed on the netrun's real street
+## (`gs.street_polyline()`, BStreetStage.city_camera: the window's layers, the current layer and its options always in
+## frame), each room drawn on its real building (`gs.room_lot(node)`: a marker on the building and its footprint outlined).
+## The web is drawn as generated: links as wax lines in the ring grammar (you / walked lime, next orange, ahead white
+## dashes, cut off grey). Only the current room and its options are drawn in full (A-127), the rest dimmed. Hover = the
+## hovered NEXT room only (pink edge, fill and beam). Node words via BWords (ELITE ROUTER, SERVER RACK ...; maskTypes:
+## no wheel name). A click on a room emits `go:ID` (the session refuses a room that is not next, worded by BWords).
+## `WholeStreet`: the whole web small, with the frame's window. Golden mode (no city) draws the web as a flat diagram.
+## Art seams: `StreetCity` (zoom-to-building, LOD as it zooms, the final street lighting: it is handed `cam` only),
+## `RoomWeb` (room stickers / room art replace its placeholder markers; it needs `room_rect(id)`,
+## `room_footprint(id)` and the `go:ID` intent only). No motion (motion pass).
 
 const RING_COL: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI, Palette.TEXT_LO]
 ## Dimmed rooms (not counted toward the 6): alpha of their fill and edge (art NOTES call 3: x0.6).
 const DIM_K := 0.6
 ## Size of the view before it has one (the body under the top bar at 1280 x 720).
 const REF_SIZE := Vector2(1280, 680)
-const MINI := Rect2(1000, 520, 260, 120)
+## The top bar (title, health, hint), the legend strip and the frame's padding (px).
+const HEAD_H := 84.0
+const LEGEND_H := 34.0
+const SAFE_PAD := 16.0
+## The whole web, small, in the top bar's right end (px).
+const MINI := Vector2(240, 62)
 
 var hover_room: int = -1
+## The street camera of the last layout (null in golden mode; art seam).
+var cam: CityIsoCamera = null
 var _web: Control = null
 var _rects: Dictionary = {}
+var _feet: Dictionary = {}
+var _poly: PackedVector2Array = PackedVector2Array()
+var _street_px: PackedVector2Array = PackedVector2Array()
 var _city: CityView3D = null
 var _tex: TextureRect = null
 var _grounded: bool = false
 var _focus: float = 0.0
-var _target: CityZoomTarget = null
-var _target_depth: int = -1
 
 
 func _ready() -> void:
-	if CityView3D.can_render():
-		_city = CityView3D.new()
-		_city.name = "StreetCity"
-		_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))
-		add_child(_city)
-		_tex = TextureRect.new()
-		_tex.name = "StreetCityPicture"
-		_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_tex.stretch_mode = TextureRect.STRETCH_SCALE
-		_tex.texture = _city.get_texture()
-		stage_city(_city, _tex)
-		add_child(_tex)
-		move_child(_tex, 0)
-		_city.model_ready.connect(_place)
-		resized.connect(_place)
+	resized.connect(_place)
 
 
-## Dresses `city` (in the tree) and its picture `tex` as art's staged-run plates are shot (tools/look_parity/nr_zoom.gd
-## --zr --run=L on the HQ city; S8f plate match): the zoom rules on and the round-1 per-zoom layers off (CityZoomLayers:
-## blade signs, light boxes and prop slabs over the frontage); the city's own life and night look (CityViewMotion drives
-## CityView3D.set_night_share, which puts on the art look: lit windows, corp tints, the r6 grade, ink and fog; without it
-## the street drew the bare ramp, dark unlit towers in a heavy fog); the netrun band held (see-through LOD and the map
-## grade, as the HQ's raid band on the plates); the network decal hidden; the G1 2D finish on the picture (as NeonCity).
+## The street's city on the campaign's own city seed (`gs.c.city_seed`, the city the rules built the rooms on; the
+## default city in golden mode): made on the first rebuild, made again when the campaign changes cities.
+func _ensure_city() -> void:
+	if not CityView3D.can_render():
+		return
+	var want: int = city_seed()
+	if _city != null and _city.city_seed == want:
+		return
+	if _city != null:
+		bury(_city)
+		bury(_tex)
+	_grounded = false
+	_city = CityView3D.new()
+	_city.name = "StreetCity"
+	_city.city_seed = want
+	_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))
+	add_child(_city)
+	_tex = TextureRect.new()
+	_tex.name = "StreetCityPicture"
+	_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	_tex.texture = _city.get_texture()
+	stage_city(_city, _tex)
+	add_child(_tex)
+	move_child(_tex, 0)
+	_city.model_ready.connect(_place)
+
+
+## The seed of the city this street is drawn on: the campaign's own (`gs.c.city_seed`, the city the rules laid the rooms
+## on), the running default in golden mode.
+func city_seed() -> int:
+	return gs.c.city_seed if gs != null and gs.c.city_seed != 0 else CityPlan.current_seed()
+
+
+## Dresses `city` (in the tree) and its picture `tex` with art's street look (S8f plate match, minus the staged run, which
+## RC1b withdrew: no target is set, the city stays the real city): the zoom rules on and the round-1 per-zoom layers off
+## (CityZoomLayers); the city's own life and night look (CityViewMotion drives CityView3D.set_night_share: lit windows,
+## corp tints, the r6 grade, ink and fog); the netrun band held (see-through LOD and the map grade); the network decal
+## hidden; the G1 2D finish on the picture (as NeonCity).
 static func stage_city(city: CityView3D, tex: CanvasItem) -> void:
 	city.add_child(CityViewMotion.make(city))
 	city.band_lock = CityLod.Band.NETRUN
@@ -78,7 +108,7 @@ func _view_size() -> Vector2:
 	return size if size.x > 2.0 and size.y > 2.0 else REF_SIZE
 
 
-## True when the staged city is drawn and its chunks are placed (headless: always).
+## True when the street's city is drawn and its chunks are placed (headless: always).
 func city_built() -> bool:
 	return _city == null or _city.built()
 
@@ -88,6 +118,7 @@ func _keep(n: Node) -> bool:
 
 
 func _rebuild() -> void:
+	_ensure_city()
 	for ch in get_children():
 		if not _keep(ch):
 			bury(ch)
@@ -102,9 +133,10 @@ func _rebuild() -> void:
 	add_child(_web)
 	var head := ColorRect.new()
 	head.color = Color(PANEL, 0.8)
-	head.size = Vector2(_view_size().x, 84)
+	head.size = Vector2(_view_size().x, HEAD_H)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(head)
+	move_child(head, _web.get_index())
 	var title := make_label(tr("NETRUN  %s") % s.name, UiTheme.font_px(UiTheme.HEADING), PUNK)
 	title.position = Vector2(12, 2)
 	add_child(title)
@@ -118,45 +150,69 @@ func _rebuild() -> void:
 	_place()
 
 
-## Seats the street camera on the current layer and lays the rooms out under it (Call Down from refresh / resize).
+## Seats the street camera on the current layer and lays the rooms out under it (Call Down from refresh / resize). City
+## mode: the camera framed on the real netrun street, each room on its real building. Golden mode (no city): the web as
+## a flat diagram, the city hidden.
 func _place() -> void:
 	if gs == null or gs.c.street == null:
 		return
 	var s: StreetState = gs.c.street
 	var cfg: CityConfig = CityView3D.CONFIG
 	var depth: int = s.layers.size()
-	var t: CityZoomTarget = BStreetStage.target_for(cfg, depth)
 	if _city != null and _city.layer(&"network") != null:
 		_city.layer(&"network").visible = false  # the plates hide the network decal (nr_zoom); kept off once the city lands
-	if _city != null and _city.model != null and _city.zoom_street != null:
-		if _target == null or _target_depth != depth:
-			_target = BStreetStage.picked_target(cfg, depth, _city.model, _city.cleared_lots())
-			_target_depth = depth
-			_city.zoom_street.set_target(_target)
-		t = _target
-	_focus = BStreetStage.focus_layer(cfg, depth, BStreetStage.cur_layer(s))
-	var ground: Callable = Callable()
-	if _city != null and _city.model != null:
-		ground = _city.model.ground_at
+	_focus = BStreetStage.focus_layer(depth, BStreetStage.cur_layer(s))
 	var vs: Vector2 = _view_size()
-	var cam: CityIsoCamera = BStreetStage.camera(cfg, t, depth, _focus, vs, ground)
-	if _city != null:
-		# The staged city renders at art's reference width (its zoom bands are px per BU at 1920 wide), scaled to the view.
-		var rs: Vector2 = vs * (BStreetStage.REF_VIEW.x / vs.x)
-		_city.set_view_size(Vector2i(rs.round()))
-		_city.set_iso(cam)
+	var safe: Rect2 = safe_rect()
+	_poly = gs.street_polyline()
 	_rects.clear()
-	for li in depth:
-		for n in s.layers[li]:
-			var node: StreetNodeState = n
-			_rects[node.id] = BStreetStage.room_rect(cfg, cam, t, li, node.row, depth, ground)
+	_feet.clear()
+	_street_px = PackedVector2Array()
+	if _poly.size() > 1:
+		var ground: Callable = Callable()
+		if _city != null and _city.model != null:
+			ground = _city.model.ground_at
+		var rooms: Dictionary = {}
+		for node in s.nodes():
+			rooms[node.id] = gs.room_lot(node.id)
+		cam = BStreetStage.city_camera(cfg, _poly, s, rooms, _focus, vs, safe, ground)
+		if _city != null:
+			# The city renders at art's reference width (its zoom bands are px per BU at 1920 wide), scaled to the view.
+			var rs: Vector2 = vs * (BStreetStage.REF_VIEW.x / vs.x)
+			_city.set_view_size(Vector2i(rs.round()))
+			_city.set_iso(cam)
+		if _tex != null:
+			_tex.visible = true
+		for node in s.nodes():
+			_rects[node.id] = BStreetStage.city_room_rect(cfg, cam, rooms[node.id], ground)
+			_feet[node.id] = BStreetStage.footprint(cfg, cam, rooms[node.id], ground)
+		_street_px = BStreetStage.street_px(cfg, cam, _poly, ground)
+	else:
+		cam = null
+		if _tex != null:
+			_tex.visible = false
+		for li in depth:
+			for n in s.layers[li]:
+				var node: StreetNodeState = n
+				_rects[node.id] = BStreetStage.schematic_rect(safe, li, node.row, _focus)
 	if _web != null:
 		_web.queue_redraw()
+
+
+## The part of the view the rooms are framed in (px): under the top bar, over the legend.
+func safe_rect() -> Rect2:
+	var vs: Vector2 = _view_size()
+	return Rect2(SAFE_PAD, HEAD_H + SAFE_PAD, vs.x - SAFE_PAD * 2.0, vs.y - HEAD_H - LEGEND_H - SAFE_PAD * 2.0)
 
 
 ## The screen rect of room `id` (art seam).
 func room_rect(id: int) -> Rect2:
 	return _rects.get(id, Rect2())
+
+
+## The screen outline of room `id`'s real building on the ground (empty in golden mode; art seam).
+func room_footprint(id: int) -> PackedVector2Array:
+	return _feet.get(id, PackedVector2Array())
 
 
 ## The ids of the rooms the runner may enter now.
@@ -167,12 +223,27 @@ func next_ids() -> Array[int]:
 	return out
 
 
+## The room under `p`: the next rooms first (the ones a click can take), then the rest; of those whose marker holds `p`,
+## the nearest center (ties by id).
 func _room_at(p: Vector2) -> int:
-	var ids: Array = _rects.keys()
-	IdSort.sort_ids(ids)
-	for id in ids:
-		if (_rects[id] as Rect2).grow(4.0).has_point(p):
-			return int(id)
+	var nx: Array[int] = next_ids()
+	var rest: Array = []
+	for id in _rects.keys():
+		if not nx.has(int(id)):
+			rest.append(id)
+	IdSort.sort_ids(rest)
+	for group in [nx, rest]:
+		var best: int = -1
+		var best_d: float = INF
+		for id in group:
+			var r: Rect2 = _rects.get(id, Rect2())
+			if r.has_area() and r.grow(4.0).has_point(p):
+				var d: float = r.get_center().distance_squared_to(p)
+				if d < best_d:
+					best_d = d
+					best = int(id)
+		if best >= 0:
+			return best
 	return -1
 
 
@@ -216,7 +287,24 @@ func _draw_web() -> void:
 	var font: Font = get_theme_default_font()
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)
-	# Links first (wax): walked lime, you -> next orange, ahead white dashes, cut off grey.
+	# The real street under the rooms (city mode): the netrun walks it to the site's door.
+	if _street_px.size() > 1:
+		_web.draw_polyline(_street_px, Color(TEAL, 0.45), 3.0)
+	# The real buildings of the counted rooms (and the hovered one): their footprints on the ground, tied to the marker.
+	for node in s.nodes():
+		var fp: PackedVector2Array = _feet.get(node.id, PackedVector2Array())
+		var r0: Rect2 = _rects.get(node.id, Rect2())
+		if fp.size() < 3 or not (full.has(node.id) or node.id == hover_room):
+			continue
+		var rc: Color = PUNK if node.id == hover_room else RING_COL[BStreetStage.ring(s, node.id, reach)]
+		var loop: PackedVector2Array = fp.duplicate()
+		loop.append(fp[0])
+		_web.draw_colored_polygon(fp, Color(rc, 0.16))
+		_web.draw_polyline(loop, Color(rc, 0.9), 2.0)
+		if r0.has_area():
+			var foot_c: Vector2 = (fp[0] + fp[2]) * 0.5
+			_web.draw_line(foot_c, r0.get_center(), Color(rc, 0.6), 1.5)
+	# Links (wax): walked lime, you -> next orange, ahead white dashes, cut off grey.
 	for node in s.nodes():
 		var a: Rect2 = _rects.get(node.id, Rect2())
 		for l in node.links:
@@ -234,14 +322,15 @@ func _draw_web() -> void:
 			else:
 				_web.draw_line(p0, p1, Color(DIM, 0.35), 1.5)
 	if s.pos < 0:
+		var entry: Vector2 = _street_px[0] if not _street_px.is_empty() else Vector2(0, 0)
 		for id in next_ids():
 			var b0: Rect2 = _rects.get(id, Rect2())
 			if b0.has_area():
-				_web.draw_line(Vector2(0, b0.get_center().y), b0.get_center(), Palette.CRT_AMBER, 3.0)
-	# Pick B variant B: the beam behind the rooms above the hovered next room.
+				_web.draw_line(entry if not _street_px.is_empty() else Vector2(0, b0.get_center().y), b0.get_center(), Palette.CRT_AMBER, 3.0)
+	# The beam above the hovered next room.
 	if hover_room >= 0 and _rects.has(hover_room):
 		var hr: Rect2 = _rects[hover_room]
-		_web.draw_line(Vector2(hr.get_center().x, 0), Vector2(hr.get_center().x, hr.position.y), Color(PUNK, 0.55), 4.0)
+		_web.draw_line(Vector2(hr.get_center().x, HEAD_H), Vector2(hr.get_center().x, hr.position.y), Color(PUNK, 0.55), 4.0)
 	for node in s.nodes():
 		var r: Rect2 = _rects.get(node.id, Rect2())
 		if not r.has_area():
@@ -291,21 +380,19 @@ func _draw_legend(font: Font) -> void:
 		x += 22.0 + font.get_string_size(String(it[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs_px).x
 
 
-## The whole web small (layers left to right, stories bottom to top) with the frame's window (`WholeStreet`).
+## The whole web small (layers left to right, stories bottom to top) with the frame's window (`WholeStreet`), in the top
+## bar's right end.
 func _draw_whole_street(s: StreetState, reach: Dictionary) -> void:
-	var cfg: CityConfig = CityView3D.CONFIG
 	var depth: int = s.layers.size()
-	var box: Rect2 = MINI
-	box.position.x = _view_size().x - MINI.size.x - 16.0
-	box.position.y = _view_size().y - MINI.size.y - 40.0
-	_web.draw_rect(box.grow(6.0), Color(PANEL, 0.85))
+	var box := Rect2(Vector2(_view_size().x - MINI.x - 16.0, (HEAD_H - MINI.y) * 0.5), MINI)
+	_web.draw_rect(box.grow(4.0), Color(PANEL, 0.85))
 	var sx: float = box.size.x / maxf(1.0, depth - 1)
 	var sy: float = box.size.y / 3.0
 	var at := func(li: int, row: int) -> Vector2: return box.position + Vector2(li * sx, box.size.y - row * sy)
-	var w: float = BStreetStage.window_layers(cfg)
+	var w: float = BStreetStage.window_layers()
 	var x0: float = clampf(_focus - w * 0.5, -0.5, depth - 0.5)
 	var x1: float = clampf(_focus + w * 0.5, -0.5, depth - 0.5)
-	_web.draw_rect(Rect2(box.position.x + x0 * sx, box.position.y - 6, (x1 - x0) * sx, box.size.y + 12), Color(INK, 0.6), false, 1.0)
+	_web.draw_rect(Rect2(box.position.x + x0 * sx, box.position.y - 4, (x1 - x0) * sx, box.size.y + 8), Color(INK, 0.6), false, 1.0)
 	for li in depth:
 		for n in s.layers[li]:
 			var node: StreetNodeState = n
@@ -319,4 +406,4 @@ func _draw_whole_street(s: StreetState, reach: Dictionary) -> void:
 		for n in s.layers[li]:
 			var node: StreetNodeState = n
 			var rg: int = BStreetStage.ring(s, node.id, reach)
-			_web.draw_circle(at.call(li, node.row), 4.0, RING_COL[rg] if rg != BStreetStage.Ring.AHEAD else _kind_col(node))
+			_web.draw_circle(at.call(li, node.row), 3.5, RING_COL[rg] if rg != BStreetStage.Ring.AHEAD else _kind_col(node))

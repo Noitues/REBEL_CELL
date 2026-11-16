@@ -51,6 +51,8 @@ func _wait_city(ready: Callable) -> void:
 
 
 func _map_city_built() -> bool:
+	if game.view.has_method("city_built"):
+		return bool(game.view.call("city_built"))  # RC1b: the map's own CityView3D on the campaign's city
 	var city: NeonCity = game.view.get_node_or_null("CityBackdrop") as NeonCity
 	return city == null or (city.view3d != null and city.view3d.built())
 
@@ -90,6 +92,13 @@ func _run() -> void:
 			game.toggle_log()
 			await _shot("12_log_panel")
 			game.toggle_log()
+		elif sc == BCampaignState.SCREEN_BRIEF and not shots.has("13_brief_route"):
+			# RC1b: the briefing with the raid's whole route on the real city.
+			await _wait_city(func() -> bool: return game.view.get("_city") == null or (game.view.get("_city") as CityView3D).built())
+			await _shot("13_brief_route", CITY_SETTLE)
+		elif sc == BCampaignState.SCREEN_RAID and not shots.has("14_raid_board"):
+			await _wait_city(func() -> bool: return game.view.get("_city") == null or (game.view.get("_city") as CityView3D).built())
+			await _shot("14_raid_board", CITY_SETTLE)
 			break
 		var m: String = Driver.next_move(game.gs)
 		if m == "":

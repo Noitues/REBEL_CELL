@@ -2518,7 +2518,7 @@ func _fill_crew_hand(cards: HBoxContainer, launchable: Array[SiteData]) -> void:
 			card.status = tr(CrewHandCard.FLATLINED)
 			card.status_color = Palette.TEXT_MID
 		elif op.on_post:
-			card.status = tr(ON_POST_WORD)  # v2 port S7: on post until the next raid closes
+			card.status = tr(ON_POST_WORD)  # v2 port S7: pinned until the next raid closes
 			card.status_color = Palette.RESIST_GOLD
 		elif op.wounded:
 			card.status = tr(WOUNDED_WORD)  # v2 port S7: sits out the next netrun
@@ -2586,7 +2586,7 @@ func _fill_recover_cards(cards: HBoxContainer) -> void:
 
 const RECOVER_FREE := "FREE" # TR
 ## v2 port S7: a crew card's status chip for an operative on post / wounded (CampaignRules.busy_error says why in full).
-const ON_POST_WORD := "ON POST" # TR
+const ON_POST_WORD := "PINNED" # TR
 const WOUNDED_WORD := "WOUNDED" # TR
 const RECOVER_TIP := "Every operative is flatlined. Press to hire a %s rookie (%s); then JACK IN." # TR
 
@@ -5512,10 +5512,10 @@ func _station_crew_button() -> Button:
 		return null
 	b = _crt_line(tr(STATION_LINE) % who.name.to_upper(), func() -> void: station(oid, sid))
 	b.name = "StationCrew"
-	b.tooltip_text = UiTip.fold(tr("Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to post them elsewhere.") % [who.name, site_name(sid)])
+	b.tooltip_text = UiTip.fold(tr("Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.") % [who.name, site_name(sid)])
 	var fx_words := String(station_effect(oid, sid)["words"])
 	if fx_words != "":
-		b.tooltip_text = UiTip.fold(tr(STATION_EFFECT) % fx_words + "\n" + tr("Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to post them elsewhere.") % [who.name, site_name(sid)])
+		b.tooltip_text = UiTip.fold(tr(STATION_EFFECT) % fx_words + "\n" + tr("Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.") % [who.name, site_name(sid)])
 		b.set_meta(&"effect_words", fx_words)
 	return b
 

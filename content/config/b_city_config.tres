@@ -17,4 +17,6 @@ raid_entry_gap = 3
 raid_cut_retries = 3
 room_pitch_lots = 2.0
 room_search_lots = 6
-room_search_steps = 3
+room_search_steps = 5
+room_min_lots = 1
+room_min_bu = 6.0

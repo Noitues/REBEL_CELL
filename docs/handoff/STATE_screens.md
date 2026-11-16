@@ -160,5 +160,19 @@ lots and streets of the campaign's own city. `BCityMap` (scripts/core/b_city_map
 - Raids (after the session wiring): `gspec.city = {origin: [i, j], cell_lots}`: raid cell (x, y) covers lots
   origin + (x, y) * cell_lots, cell_lots x cell_lots; the board is laid there (replaces `BRaidStage.target_lot`'s
   station projection in city mode).
-- Pending (RC1 part 2, after the port-b/sy4d merge): BGame building the map on new / load, the map / street / raid views
-  switched to it, the "post" -> "pinned" text.
+- Session wrappers (the current netrun): `gs.room_lot(node_id)` and `gs.street_polyline()` (both empty in golden mode).
+- **Drawn-building predicate (RC1b, A-142):** `BCityMap.drawn_building(cell_index) -> bool` (with
+  `cell_index_at(lot)`): the cell's footprint is at least `b_city_config.room_min_lots` (1) lots and its roof as the 3D
+  city draws it (`BCityMap.tops`, from `BCitySource.top_bu`: the highest extrusion top, BU) at least `room_min_bu`
+  (6 BU). Every room (but the site's own building, the last room) passes it (`test_b_city_map`). Station siting does not
+  use it yet.
+- **City seed hand-off (RC1b):** `BCampaignState.city_seed` is the city the rules built; `BStreetView.city_seed()` /
+  `BMapView.city_seed()` return it and their CityView3D is made on it (remade if the campaign changes cities).
+  `CityPlan.b_campaign_seed` is still set by BGame for the other views.
+- **Views (RC1b):** street: `BStreetStage.city_camera(cfg, poly, s, rooms, focus, viewport, safe, ground)` (iso pitch,
+  yaw along the window's street stretch, fitted into `safe_rect()`), `city_room_rect`, `footprint`, `street_px`; the view
+  exposes `cam`, `room_rect(id)`, `room_footprint(id)`, `safe_rect()`, `city_built()`. No staged target is ever set.
+  **`BStreetView.zoom_to_lot(lot)` is left free for art/zoom-to-building (c35a3e9d0)**: art's zoom lands on
+  `gs.room_lot(node).lot` / `.cell` and hands back to `_place()`'s framing (or replaces `cam`). Map: `CityBackdrop` is a
+  CityView3D in city mode (`CityBackdropPicture` its picture), `cam`, `site_footprint(id)`, `route_lots()`; raid view
+  BRIEF: `route_lots()`, `route_px`, layer `RaidRouteLine`.

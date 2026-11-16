@@ -138,6 +138,7 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	var pressed: int = 0
 	var fight_kinds: Dictionary = {}
 	var fight_start: bool = true
+	var routes: int = 0
 	for i in moves.size():
 		var m: String = String(moves[i])
 		var gs: BCampaignSession = game.gs
@@ -180,6 +181,14 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 			if sc1 == BCampaignState.SCREEN_BRIEF:
 				ri += 1
 				bi = 0
+				# RC1b: a road raid's briefing draws its whole route on the real city.
+				var rv := game.view as BRaidView
+				if rv != null and game.gs.c.rctx.get("sr") == null:
+					if _stale:
+						game.refresh()
+						_stale = false
+					if rv.route_lots().size() > 1 and rv.route_px.size() > 1:
+						routes += 1
 	if _stale:
 		game.refresh()
 	gut.p("%s: %d moves pressed on screen, %d fight moves direct; screens %s; transitions %s" % [FILE, pressed,
@@ -189,6 +198,8 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	gut.p("orphans after the campaign: %d" % Node.get_orphan_node_ids().size())
 	assert_eq(dead, PackedStringArray(), "every move had its control on screen")
 	assert_eq(ri + 1, raids.size(), "every raid of the golden briefed")
+	gut.p("road raid briefings with the route line on the city: %d" % routes)
+	assert_gt(routes, 0, "a road raid's briefing shows its whole route on the real city")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_END, "the campaign ends")
 	assert_true(game.view is BEndScreen, "the end screen is shown")
 	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT,

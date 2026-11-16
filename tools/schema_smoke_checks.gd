@@ -1982,5 +1982,11 @@ func _rc1_city_config() -> int:
 	var bad3 := BCityConfigData.new()
 	bad3.corp_territory = bad3.home_territory
 	if bad3.validate().is_empty(): fails += 1
+	# RC1b: the drawn-building floor for room buildings (art A-142).
+	print("RC1b room building floor (expect 1 6): ", c.room_min_lots, " ", c.room_min_bu)
+	if c.room_min_lots != 1 or not is_equal_approx(c.room_min_bu, 6.0): fails += 1
+	var bad4 := BCityConfigData.new()
+	bad4.room_min_lots = 0
+	if bad4.validate().is_empty(): fails += 1
 	return fails
 
