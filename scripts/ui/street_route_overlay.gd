@@ -158,8 +158,9 @@ func _instant() -> bool:
 # --- Geometry ---------------------------------------------------------------------------------
 
 ## The sticker's centre of room `id`: on its left cut edge, `anchor.y` of the way down from the top (9.3 rule 2).
-func sticker_pos(id: String) -> Vector2:
-	var c := rig.room_corners_px(id)
+## `at` = a pose other than the displayed one (null = the displayed pose).
+func sticker_pos(id: String, at: NetrunPose = null) -> Vector2:
+	var c := rig.room_corners_px(id, at)
 	if c.size() < 4:
 		return Vector2(INF, INF)
 	var idx := [0, 1, 2, 3]

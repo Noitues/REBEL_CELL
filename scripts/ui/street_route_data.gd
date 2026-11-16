@@ -154,6 +154,17 @@ func decision_state(current: String, options: Array) -> Dictionary:
 	return _states[key]
 
 
+## The DECISION state `dec` with its camera dollied back to `dist` (StreetRouteView's fit): `{pose, rec, ids}`, the occlusion
+## record taken again under the new pose. Cached per state and distance.
+func decision_refit(dec: Dictionary, dist: float) -> Dictionary:
+	var p: NetrunPose = dec["pose"]
+	var key := "fit|%s|%.4f" % [JSON.stringify(p.to_json()), dist]
+	if not _states.has(key):
+		var pose := NetrunPose.make(p.F, p.yaw, p.pitch, dist, p.lens, p.sx, p.sy)
+		_states[key] = {"pose": pose, "rec": NetrunPoseBuilder.state_record(ctx, pose, dec["ids"], true), "ids": dec["ids"]}
+	return _states[key]
+
+
 ## The HOVER state on `node` from the DECISION state `dec`: `{pose, rec}`.
 func hover_state(dec: Dictionary, node: String) -> Dictionary:
 	var key := "hov|%s|%s" % [JSON.stringify(dec["pose"].to_json()), node]

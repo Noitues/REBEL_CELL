@@ -164,17 +164,60 @@ func _sync_toggle() -> void:
 func _on_resized() -> void:
 	if rig == null:
 		return
-	var kk := size.y / float(_cfg().frame["ref_h"])
-	var f := _cfg().frame
-	overlay.usable = Rect2(Vector2(float(f["left_px"]) * kk, float(f["top_px"]) * kk),
-		Vector2(size.x - (float(f["left_px"]) + float(f["right_px"])) * kk, size.y - (float(f["top_px"]) + float(f["bottom_px"])) * kk))
+	overlay.usable = usable_rect(size)
 	overlay.mark_dirty()
+	# V1h B2: a new size can push a room's sticker under the ROUTE column; the DECISION fits again (no glide).
+	if not (_state["options"] as Array).is_empty() and not entry_active:
+		var was: NetrunPose = _dec_state.get("pose") as NetrunPose
+		_dec_state = _fit_decision(data.decision_state(String(_state["current"]), _state["options"]))
+		if was != null and (_dec_state["pose"] as NetrunPose).dist != was.dist:
+			_refresh(false, 0.0)
 	var ms := float(_cfg().hover["mask_scale"])
 	var want := Vector2i(maxi(2, int(size.x * ms)), maxi(2, int(size.y * ms)))
 	if _mask_img != null and Vector2i(_mask_img.get_size()) != want:
 		_mask_img = Image.create(want.x, want.y, false, Image.FORMAT_L8)
 		_mask_tex = ImageTexture.create_from_image(_mask_img)
 		_apply_grade_uniforms()
+
+
+## The usable area (px) of a view of `sz`: the frame minus the HUD, legend and ROUTE window margins (`frame`, px at ref_h), the
+## left margin never under `left_min_px` (the host's ROUTE window keeps its px width at any height).
+func usable_rect(sz: Vector2) -> Rect2:
+	var f := _cfg().frame
+	var kk := sz.y / float(f["ref_h"])
+	var left := maxf(float(f["left_px"]) * kk, float(f["left_min_px"]))
+	return Rect2(Vector2(left, float(f["top_px"]) * kk),
+		Vector2(sz.x - left - float(f["right_px"]) * kk, sz.y - (float(f["top_px"]) + float(f["bottom_px"])) * kk))
+
+
+## True when every option's sticker (its full radius) sits inside the usable area under `pose`.
+func options_fit(pose: NetrunPose, options: Array) -> bool:
+	var u := usable_rect(size).grow(-overlay.sticker_radius())
+	for id: String in options:
+		var p := overlay.sticker_pos(id, pose)
+		if not p.is_finite() or not u.has_point(p):
+			return false
+	return true
+
+
+## V1h B2: the DECISION state `dec`, its camera dollied back (steps of `fit_step`, at most `fit_max` x the distance) until every
+## option's sticker is inside the usable area, so none sits under the ROUTE window. The shipped pose when it fits already, or
+## before the view has a size. Deterministic.
+func _fit_decision(dec: Dictionary) -> Dictionary:
+	var options: Array = _state["options"]
+	if size.x <= 0.0 or size.y <= 0.0 or options.is_empty():
+		return dec
+	var f := _cfg().frame
+	var p: NetrunPose = dec["pose"]
+	if options_fit(p, options):
+		return dec
+	var d := p.dist
+	var top := p.dist * float(f["fit_max"])
+	while d < top:
+		d = minf(d * float(f["fit_step"]), top)
+		if options_fit(NetrunPose.make(p.F, p.yaw, p.pitch, d, p.lens, p.sx, p.sy), options):
+			break
+	return data.decision_refit(dec, d)
 
 
 func _apply_grade_uniforms() -> void:
@@ -200,7 +243,7 @@ func set_run_state(current: String, visited: Array, options: Array, animate: boo
 	overlay.state = _state
 	selected_id = selected_id if options.has(selected_id) else ""
 	hover_id = hover_id if hover_id == "" or data.rooms().has(hover_id) else ""
-	_dec_state = data.decision_state(current, options)
+	_dec_state = _fit_decision(data.decision_state(current, options))
 	_refresh_tags()
 	_refresh(animate, rig.t_step_seconds())
 
