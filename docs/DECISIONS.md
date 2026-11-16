@@ -34,6 +34,17 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: designer answers to the restated art questions (ART_CANDIDATES 3.2-3.8)
+1. 3.2 netrun street (netrun-zoom round 7b): "Havent seen this image. Need to see it". Sent the round 7b crop sheet and
+   the street overview plate; open until he has looked.
+2. 3.4 fight backdrop: "Cut away works". The cutaway room stands for Campaign B.
+3. 3.6 HQ: "Yes special netrun". The HQ assault is a special street in Campaign B (hq-netrun direction).
+4. 3.7 cards / icons: "With the raid changes i think those cards will change ... maybe we should wait on the card
+   updates." Held: no card art system pick (WPAP or other) and no card-art work until the raid rework and the card set
+   settle. The stale-text slice (TURRET / NODE fire, SCOPE, MARKS, COIL, TINKER; evening answers item 3) is held with it.
+   The Takeover fight look (Deface v3) already replaced the old Waves board; the WPAP system was built for that old set.
+5. 3.8 transitions: "Yes please reissue." Build drafts the Campaign B transition list from ART CALL 49 for him to edit.
+
 ### 2026-11-15 — Campaign B port: designer answers to the open port questions (evening)
 The designer answered the port session's numbered list:
 1. Generated raid layouts where one path's entry lies on another path's road (the page's own validator says

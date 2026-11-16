@@ -770,3 +770,12 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
 - **Traffic:** keep the designer's 5df3d8ae follow-up in; a74be602 exactly is not needed.
 - **Roads untouched:** noted; the raid city cut stays valid.
 - **Next:** test ping after G2 (S7b, then the one full suite). Until then, no Godot on the chain.
+
+### B-095 · 2026-11-15 · ART_CANDIDATES 3.2-3.8 · DESIGNER: cutaway stands, HQ assault is a special netrun, cards held · FYI
+- **3.4 backdrop:** "Cut away works". The cutaway room stands.
+- **3.6 HQ:** "Yes special netrun". The HQ assault is a special street in Campaign B (hq-netrun direction).
+- **3.7 cards / icons:** held. The designer expects the raid rework to change the cards; no card-art system pick (WPAP or
+  other) and no card-art work until the set settles.
+- **3.2 netrun street:** he had not seen round 7b; build sent `zoom_rules/round7b/crop_sheet.png` and
+  `golden_plates/street_overview.png`. Verdict pending.
+- **3.8 transitions:** build is drafting the Campaign B list from ART CALL 49 with him; it follows as its own entry.
