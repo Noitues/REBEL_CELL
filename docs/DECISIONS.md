@@ -34,6 +34,21 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: G2 reached; dock at the site (prototype v40) is IN the port scope (designer)
+- **G2 (rule parity) reached** on port-campaign-b ea3a12ca: the 3 campaign goldens 432 / 432 from move 0 to the end,
+  save / load = no-save run, fights 63 / 63, streets 51 / 51, raids 35 / 35, site raids 12 / 12; full suite once:
+  3223 tests, the only red the pre-existing `test_no_bare_id_sort` over game-v2's `tools/proto_*` ports.
+- **Save load time** (load replays the campaign, seconds for a late save): designer "Fine for now".
+- **Next:** designer "Start": the sync SY3, then S8 screens towards G3 (designer playtest in Godot).
+- **Source-of-truth switch:** not yet; the prototype stays the source while balance runs there in parallel (asked again
+  at G3).
+- **v40 dock at the site:** the vertical slice session relayed the designer's go ("So i like the design, but the data
+  needs tuning. Lets let port know its a go, and continue to work balancing data in parallel. For instance support
+  shouldnt guarantee a win"); the designer confirmed it to the port session first-hand: "Yes in scope", "Start it".
+  The port syncs game-v2 8609e64a (export a119566e; PORT_SPEC section 15): `dockRule` 1, operatives fixed on their site,
+  weapons docked on street-intersection sockets (`dock:` / `undock:`). Raids stay PROVISIONAL; balance changes arrive
+  from the prototype session with a sha each and are re-synced.
+
 ### 2026-11-15 — Campaign B port: the netrun street view is approved (ART_CANDIDATES 3.2)
 After seeing the netrun-zoom round 7b crop sheet and the street overview plate, the designer: "Approved the netrun street
 view". Campaign B's street is art's staged street (`art/netrun-zoom`: connected node rooms, select a room and zoom into
