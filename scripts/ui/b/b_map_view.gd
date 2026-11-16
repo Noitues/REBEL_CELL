@@ -17,7 +17,7 @@ const LEFT_W := 300.0
 const CELL := Vector2(150, 74)
 const GAP := Vector2(46, 26)
 ## City mode: a site's label box (px), and the frame's padding round the stations (px).
-const CITY_CELL := Vector2(112, 48)
+const CITY_CELL := Vector2(96, 42)
 const CITY_PAD := 24.0
 ## City mode: the label box stands this far (px) above its building's center.
 const LABEL_LIFT := 34.0

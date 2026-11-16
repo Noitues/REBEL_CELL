@@ -187,6 +187,12 @@ func _place() -> void:
 			_rects[node.id] = BStreetStage.city_room_rect(cfg, cam, rooms[node.id], ground)
 			_feet[node.id] = BStreetStage.footprint(cfg, cam, rooms[node.id], ground)
 		_street_px = BStreetStage.street_px(cfg, cam, _poly, ground)
+		# Rooms framed out of the safe rect (far layers) are not drawn over the top bar or the legend.
+		var keep: Array[int] = BStreetStage.counted(s)
+		for id in _rects.keys():
+			if not keep.has(int(id)) and not safe.grow(8.0).encloses(_rects[id]):
+				_rects.erase(id)
+				_feet.erase(id)
 	else:
 		cam = null
 		if _tex != null:
