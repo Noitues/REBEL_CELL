@@ -648,7 +648,7 @@ func _bound_frames(s: StreetState, recs: Dictionary, seek: Dictionary, used: Dic
 			for n in s.layers[li]:
 				if recs.has((n as StreetNodeState).id):
 					ids.append((n as StreetNodeState).id)
-		ids.sort()
+		IdSort.sort_ids(ids)
 		while true:
 			var below: float = 0.0
 			for nid in ids:

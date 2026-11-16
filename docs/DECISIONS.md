@@ -34,6 +34,39 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Art: zoom to building on RC1b's seams (art/zoom-to-building, rebased on port-campaign-b)
+- **Rebase:** c60f3bb80 (art's staged-street seams in BStreetStage / BStreetView) dropped; RC1b's files are the base
+  (rooms on drawn buildings, route line, seeded city, pinned; RC2's underground marker and `is_underground` kept) and the
+  zoom is folded on top. Art's HQ-ring picker (`CityZoomTo.lots_by_hq`, `zr_to_hq_rings`, `zr_to_min_h_bu`,
+  `zr_b_street_hq`) is gone: the lots are the rules' room lots (`gs.room_lot`, BCityMap.drawn_building).
+- **In-street pose (`BStreetStage.street_pose`, config `zr_to_net_*`):** a drawn city lands on a perspective camera ON the
+  netrun street (`gs.street_polyline()`), behind the zoom room (the current room; before the first step the first option
+  by id) looking at the counted rooms' middle, 9 BU over the street, at least 18 degrees down, the street lens, no lens
+  shift. It backs off 1..10 lots behind the room (past the street's start only over real street lots), then ahead of it
+  looking back, raising the eye by 9 BU steps (up to 63 BU) only when nothing lower holds every counted room in the safe
+  rect. Nothing fits: RC1b's iso `city_camera` (headless always). Tests: every step of the walked streets of campaigns 7
+  and 11 lands in the street; 33 of 34 site streets (all sites and the HQ) on entering (campaign 11 E1 keeps the iso
+  framing: its options are 11 lots apart on both sides of a staircase street).
+- **The zoom:** CityZoomToRun plays from the city view down to that pose the first time a street shows (key: street seed,
+  st, depth; static, so the view remade after a fight lands at once); rooms show when it lands; the counted rooms'
+  buildings are kept out of the occluder melt.
+- **room_rect on the pose:** placed by the live Camera3D (`unproject_position`, scaled from the city's reference width);
+  the pose has no lens shift, so the Camera3D is a plain perspective and `CityIsoCamera.project` gives the same pixels
+  (0.0 px in the capture, < 0.5 px in test_city_zoom_to); the room footprints sit on the drawn building bases in the
+  captures. Markers clamp 40x22..120x66 px (hit tests; the look pass replaces them, B-106).
+- **Lens-shift gap (OPEN_ART_ITEMS #3):** on art's lot pose (shift -0.30) `Camera3D.unproject_position` of the FRUSTUM camera
+  CityView3D.set_iso builds differs from `CityIsoCamera.project` by up to 928 px at 1280x680: unproject behaves as if the
+  frustum `size` were the height (frame 1.78x wider, offset x0.56), project as if it were the width. The netrun pose
+  avoids the frustum; the view never uses unproject_position on a frustum. Which one the render follows is still open
+  (probe shot of lot (-47, -26), city 7, corners marked both ways: `zoom_strip_rc1.jpg`).
+- **For build (lot (-47, -26), city 7):** it passes `drawn_building` (cell (-47, -27) 1x2, top 11.13 BU) and the view draws
+  it (not cleared, no pocket park, not a Solace park lot, no Solace kit) as a 40 BU tower: the "garden pods" are the park
+  tree clumps (CityParkKit / CityView3D._build_park_dress, round 41-43 bare-lot lawn) on the lots in front of its face.
+  But `BCitySource.top_bu` reads the raw `lots_for` extrusions, while the 3D city draws `CityModel` prisms after
+  `CityLayoutRuler` (NA-11: 6-floor frontage, street height passes): here 11.13 vs 40 BU. The drawn-building predicate's
+  height is not the drawn height wherever the layout rules change a prism; a rules-side fix would read the ruled heights
+  (build's call; no rules code changed here).
+
 ### 2026-11-16 — Campaign B: transitions v5 rulings, raid and HQ screens to a commercial bar, T2 / T4 redone
 The designer, on art-pass's transitions storyboard v5 (A-144), question by question:
 1. **T2 / T4 timing:** "1.2s is fine, and 0.8s back is fine."
@@ -103,6 +136,35 @@ The designer, on the RC1b views (map, route line, street rooms on real buildings
    those beauty details as we zoom in and when at the netrun view. We should ensure that same paradigm continues as we
    zoom further into the room cutaways during a netrun." Art: the netrun street's golden plates are the target; detail is
    added progressively through the zoom, at the street view, and on into the room cutaways (T2's seamless move).
+
+### 2026-11-16 — Art: the zoom to an exact building lands on a lit street (art/zoom-to-building, v2)
+- **Detail by band, real frontages only (choice):** the frontage dress is CityZoomDress / CityStreetPlan on the REAL prisms
+  (shopfront bays, fascia signs with text, awnings, pilasters, pavement, lamps, blade and roof signs; the wet road on the
+  real street lots). The round-1 per-zoom layers (CityZoomLayers) stay off: they draw a second, cruder storefront band on
+  the same walls and carried the white frames, slabs and light boxes A-141 switched off; the infill's dress was only ever
+  for the staged run's view-only lots. No pop: no dress class may already be in where CityZoomDress starts building
+  (`zr_band_edges.y`), so classes that were whole by then (roof signs) fade in over the Near band
+  (`CityStreetPlan.fades`; this also applies to the A street, roof signs are whole by 28 px/BU instead of 16).
+  `CityZoomTo.detail_at(ppb)` (the sum of the class fades) rises monotonically along the path, 0 in the City band.
+- **Final pose stands IN the real street:** `street_pose_for_lot` puts the eye `zr_to_across_share` of the street depth
+  out from the face, up to `zr_to_back_lots` back along the street on a street lot (`eye_spot`), and looks down the street
+  at the face line `zr_to_aim_ahead_lots` past the lot, at most `zr_to_yaw_max_deg` (68) off the face's normal; level look,
+  lens shift `zr_to_horizon`. The street's two walls (`host_keys`, `zr_to_row_lots` either way) are kept out of the
+  occluder melt (`CityZoomStreet.set_hosts`); before, the melt sank the target and its neighbours. The B street light sets
+  `zr_stage_rows` 0: no widened road (the camera stands in the street; `CityZoomStreet.stage_for` honours the host's light).
+- **B street light (config `zr_b_street_light`):** before {fog max 0.3, fog distance 260, far dim 0.2}; after {fog max
+  0.45, fog distance 180, far dim 0.2, black point (0.05, 0.45) (shared 0.12), fog colour (0.16, 0.13, 0.30), sky zenith
+  (0.06, 0.07, 0.20), mid (0.13, 0.12, 0.30), horizon (0.30, 0.22, 0.42), stage rows 0}: warm lit shop row against a cool
+  blue-violet sky, far towers layered in cool haze.
+- **Strip:** `docs/concepts/zoom_to_building/zoom_strip.jpg` (v1 kept as `zoom_strip_v1.jpg`), lot (-24, -26) and finals
+  at (-34, -54), (-47, -55). The picker's first lot (-47, -26) is drawn as a Solace garden pod among trees, so the strip
+  uses the second (`--lot`); open item (2) below stands.
+- **Open:** (1) the rendered lens shift is about 2.5x `CityIsoCamera.project`'s (measured on captures: shift 0.14 put the
+  horizon near 0.86 of the frame, not 0.64), so `zr_to_horizon` is tuned on captures; the frustum offset in
+  `CityView3D.set_iso` or `project` is off (build or art call; the A street plates were tuned under it). (2) The picker
+  (`lots_by_hq`) still returns lots the view draws as garden pods. (3) Mid-dolly the camera can pass under a highway deck
+  (one frame or two of the dense strip); the final pose is clear of it. (4) Close streets: a 1-lot street gives a near
+  wall; the shop row reads, the sky is small. (5) BStreetStage's own netrun camera is still the straight-on A street camera.
 
 ### 2026-11-16 — Campaign B: transitions v4 rulings, raid cell size, raids end at our HQ
 The designer, on art-pass's transitions v4 storyboard (`docs/concepts/transitions/v4/`), one question at a time:
@@ -198,6 +260,36 @@ Implements the morning rulings 2-5 below (design note `docs/design/campaign_b/RE
 - **Campaign B:** the B game (`BGame`) switches screens without a jack today; when build wires one, it should play this
   chain (EntryBeats) so the same numbers hold.
 - Kept as is (not beats of the jack): the slap / stagger of MARK's stickers (0.18 s, 25 ms) and the route UI's 0.35 s.
+
+### 2026-11-16 — Art: zoom to an exact building (designer ruling 3; art/zoom-to-building)
+- **API (view side, for build's lot ids):** `CityZoomTo` (pure): `frontage(m, lot)` (the building's face toward a real
+  street: a face with a street lot right in front of the lot wins, then the most street lots, ties N, E, S, W),
+  `street_pose_for_lot(cfg, m, lot, viewport)` (the final camera on that street facing that face, framed for the real
+  building: `zr_to_fill_h`, `zr_to_d_min_bu`, `zr_to_top_share`; the eye never under the frontage's ground),
+  `target_for_lot`, `city_pose`, `cam_at(w)` (a push on the lot to `zr_dolly_ppb.x` over `zr_to_push_share`, then
+  `CityZoomRules.dolly_cam`), `bands`. `CityZoomToRun` (Node): `lot_zoom(view, lot)` / `start(view, lot, final?)` plays it
+  over `entry_dive` (MotionSkip; no animation = the street pose at once); `CityZoomToRun.dress(city, tex)` is A-141's dress
+  (night look, NETRUN band, 2D finish, network hidden, zoom layers off) plus the B street light. `BStreetView`:
+  `zoom_to_lot(lot)`, `street_pose_for_lot(lot)`, `zoom_lot`; the layers lie along the lot's own street
+  (`BStreetStage.target_on_lot`), the rooms show when the zoom lands.
+- **No staging:** the target has no layers, so CityZoomStreet builds no CityZoomRun and no CityZoomInfill (the infill's
+  view-only buildings never show on this path). Port-campaign-b never had the withdrawn picking (`picked_target`,
+  `anchor_lot`, `zr_b_street_anchor_hq` live only on art/street-plate-match / port-b/s8f, not merged): nothing to remove;
+  `test_city_zoom_to` checks the street view does not use them. Kept: the near-block melt (occluders between the camera
+  and the frontage) and CityZoomStage's road rows (it hides what stands in front of the frontage; it adds no building).
+- **Until the rules hand over lots:** the street sits next to `zr_b_street_hq` (solace): `CityZoomTo.lots_by_hq` takes
+  the rings `zr_to_hq_rings` (9..16: the first rings are the Solace garden, pods among trees, no frontage) and buildings
+  of two or more lots at least `zr_to_min_h_bu` tall (single-lot prisms can be the view's pocket fill, not drawn).
+- **B street light:** `CityConfig.zr_b_street_light` (fog max 0.3, fog distance 260 BU, far dim 0.2) overrides the post
+  look through `CityZoomStreet.light`; the A street keeps the shared values. Captures show it changes little: the final
+  street is still murky (open, below).
+- `BStreetStage.camera` now stands the eye on the frontage's ground when the ground under it is lower (a camera behind a
+  rise looked into the slope).
+- **Open:** (1) the final street reads as a building, not yet a lit shop row; the shopfront dress is in the per-zoom
+  layers A-141 switched off (the plates had no such layer); designer call whether the B street turns them back on.
+  (2) The view draws model prisms near the Solace HQ as garden pods and leaves some single-lot prisms undrawn; the rules'
+  room lots should be lots the view draws as buildings (build: a shared "drawn building" predicate?). (3) City seed:
+  BStreetView uses CityView3D's seed (CityPlan.current_seed); build sets the campaign's.
 
 ### 2026-11-16 — Campaign B port: designer morning rulings (real city, Solace only, integration)
 The designer to the port session, answering the overnight report:

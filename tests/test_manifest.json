@@ -1709,6 +1709,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_zoom_to.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_zoom_segment.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

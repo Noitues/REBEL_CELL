@@ -1617,6 +1617,8 @@ func _apply_zoom_layers() -> void:
 ## camera as before (r43 pixels). The prisms the rules hide (building, roof props and neon dropped) or flatten (props and neon dropped; the building is cut by its packed state).
 var zoom_rules_on: bool = false
 var zoom_street: CityZoomStreet = null
+## A host's street light for the zoom rules' post look (CityZoomStreet.light; the Campaign B street, CityZoomToRun.dress); empty: the config's.
+var zoom_light: Dictionary = {}
 var zr_hidden: Dictionary = {}
 var zr_flat: Dictionary = {}
 
