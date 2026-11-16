@@ -118,6 +118,63 @@ counts when it holds an underground room; "moved, clamped" = rooms the rule re-p
 At 40 the rule acts once (seed 1); 30 holds on every seed with a few moves and clamps; 24 breaks the limit above on
 seeds 3 and 5 (an unmovable tall room). Art judges the empty area and picks the cap (`frame_span_max_bu`, data only).
 
+## RC2b: drawn (ruled) heights, the step span (port-b/rc2b)
+
+- **Heights are what is drawn.** The predicate, `tops` and the frame rule read the prisms of the shared `CityModel` after
+  `CityLayoutRuler` (`BCitySource.ruled_tops`), not the raw `lots_for` records: the rules change the roof of 1 176 - 1 682
+  of about 4 000 cells a seed (lot -47,-26: raw 5.25 / 5.09 / 6.98 / 11.74 BU, drawn 34.3 / 13.4 / 38.1 / 21.0 on seeds
+  1 / 2 / 3 / 7). Tallest room (BU) is now 44.8 / 40 / 46 / 40 / 40 / 51.3 / 40 / 40 on seeds 1-8 (the ruler caps most
+  frontage at 40). With these heights the frame rule's limit shows on more seeds: max frame span 43.6 (a 40 BU room that
+  cannot move + the 3.6 BU underground floor) on seeds 3, 4 (41.7 with the step span), 7, 8, 11; art picks the cap.
+- **The step span.** A node and all its options (a step) fit `step_span_max_bu` (40 BU = 6 lots at lot_bu 6) measured along
+  the netrun street between the rooms' anchors (the street lot nearest the room's center among those within
+  `room_search_lots` of the street point the room was looked for at; an underground room by its cell); see DECISIONS.
+  Table (every site and the HQ street as the game generates it, 9 cities; rule off = RC2 placement):
+
+| seed | rooms | underground off / on | widest step off / on (lots) | rooms moved by the span | bare street lots | tallest room | max frame span (rule on) |
+|---|---|---|---|---|---|---|---|
+| 1 | 350 | 63 / 77 | 14 / 6 | 49 | 2 | 44.8 | 40.0 |
+| 2 | 350 | 76 / 96 | 15 / 6 | 66 | 3 | 40.0 | 40.0 |
+| 3 | 347 | 45 / 61 | 13 / 6 | 41 | 0 | 46.0 | 43.6 |
+| 4 | 352 | 48 / 71 | 14 / 6 | 64 | 4 | 40.0 | 41.7 |
+| 5 | 344 | 49 / 67 | 13 / 6 | 36 | 0 | 40.0 | 40.0 |
+| 6 | 337 | 67 / 79 | 13 / 6 | 42 | 2 | 51.3 | 40.0 |
+| 7 | 350 | 7 / 28 | 14 / 6 | 57 | 4 | 40.0 | 43.6 |
+| 8 | 352 | 41 / 59 | 14 / 6 | 49 | 0 | 40.0 | 43.6 |
+| 11 | 345 | 51 / 70 | 12 / 6 | 51 | 0 | 40.0 | 43.6 |
+
+  A "bare street lot" is the last resort (no building or open lot inside the span): 15 of 3 364 rooms on seeds 1-8 and 11.
+  Without the rule a step spreads over up to 15 lots (90 BU); with it, 6.
+
+### Straight street runs (measurement only; designer 2026-11-16 "a netrun is one straight real street")
+
+For every site and the HQ (seeds 1-8, 128 netruns): the longest straight run of main-network street lots (one row or
+column) inside a square of radius = the netrun's street length (17 lots, 21 for the HQ) around the site's door; the
+frontage on the better side (drawn buildings not used by a station, open lots); underground capacity = a basement under each frontage
+building + each frontage open lot + each street cell of the run (the ruling for basements and the street itself). A run
+"holds" the layers when it is at least the street length, a step (pitch + 1 lots) fits the 6-lot span, and every 7-lot
+window along the frontage can seat the 5 rooms of a step (above-grade building + basement + open lot + street cell per lot).
+Caveat: the window is a square, so a run's length is capped at 2 x radius + 1 (35 / 43) and the run may lie a few lots off
+the door.
+
+| seed | netruns | shortest run (lots) | netruns whose frontage buildings < layers (8 / 10) | fewest frontage buildings | netruns with a slope over 10 BU along the run | steepest run (BU) |
+|---|---|---|---|---|---|---|
+| 1 | 16 | 24 | 2 | 0 | 5 | 18.5 |
+| 2 | 16 | 24 | 7 | 0 | 6 | 17.3 |
+| 3 | 16 | 29 | 2 | 6 | 6 | 12.6 |
+| 4 | 16 | 27 | 5 | 4 | 4 | 15.7 |
+| 5 | 16 | 27 | 6 | 2 | 7 | 12.6 |
+| 6 | 16 | 22 | 5 | 0 | 4 | 13.5 |
+| 7 | 16 | 23 | 3 | 0 | 4 | 15.6 |
+| 8 | 16 | 27 | 3 | 2 | 6 | 18.0 |
+
+Totals (128 netruns): no netrun lacks a straight run of the full street length (shortest 22 lots against 17; HQ 27 against 21);
+frontage buildings alone seat the layers (one room a layer) on 95 of 128, with basements, open lots and the street cells on
+all 128; the run holds the layers with every step inside the span on all 128 (the thinnest 7-lot window seats 7 rooms against 5).
+Sloped runs: the ground changes 10 BU or more along 4-7 of the 16 runs a seed (up to 18.5 BU over a run, at most 1.3 BU between
+neighbouring lots), seed 7 included (4 runs, steepest 15.6 BU; its flattest runs are the park sites B3 and E1 at under 3 BU).
+Per-site rows: `D:/rc_tmp/port_b/rc2b/probe2_gut.log`; the script: `D:/rc_tmp/port_b/rc2b/straight_run_probe.gd`.
+
 ## What stays the prototype's
 
 Every rule given a layout and a web: the raid rounds, units, slots, docks, placement, the street generator, fights. The

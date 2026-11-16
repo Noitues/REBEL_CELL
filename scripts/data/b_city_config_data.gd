@@ -71,6 +71,10 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## The most combined span (BU) one street frame may hold: its tallest above-grade room plus its deepest underground
 ## room. Over it, a lower building in reach replaces the tallest room, else the underground rooms are clamped.
 @export var frame_span_max_bu: float = 40.0
+## RC2b (art A-145: the in-street pose must frame a whole step): the farthest apart (BU, HORIZONTAL, measured along the
+## netrun street between the rooms' street anchors; lots x the city's lot_bu) a node's room and the rooms of all its
+## options may stand. Not frame_span_max_bu (that one bounds height, above + below grade). 0 = off.
+@export var step_span_max_bu: float = 40.0
 
 
 ## The shipped config.
@@ -103,4 +107,6 @@ func validate() -> PackedStringArray:
 		out.append("City config: underground_lots must be at least 1 and 0 < underground_min_bu <= underground_depth_bu.")
 	if frame_layers <= 0.0 or frame_span_max_bu <= underground_min_bu:
 		out.append("City config: frame_layers must be above 0 and frame_span_max_bu above underground_min_bu.")
+	if step_span_max_bu < 0.0:
+		out.append("City config: step_span_max_bu must not be negative (0 = off).")
 	return out

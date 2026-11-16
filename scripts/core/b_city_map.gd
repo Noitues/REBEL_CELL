@@ -36,6 +36,10 @@ var street: PackedByteArray = PackedByteArray()
 var cells: Array[Rect2i] = []
 ## Each cell's roof height in BU as the 3D city draws it (BCitySource "tops"; empty = not known: every cell counts as drawn).
 var tops: PackedFloat32Array = PackedFloat32Array()
+## RC2b: BU per lot (BCitySource "lot_bu"; 0 = not known: the step span rule is off).
+var lot_bu: float = 0.0
+## RC2b: rooms the step span rule could place on no building or open lot (a street lot, the last resort); read by the tests.
+var step_fallbacks: int = 0
 ## RC2: 1 = open land (BCitySource "open": park, lawn, plaza, bare or plain ground), row order over rect; empty = none.
 var open: PackedByteArray = PackedByteArray()
 var home_rect: Rect2i = Rect2i()
@@ -73,6 +77,7 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 	m.cells.assign(city.get("cells", []))
 	m.tops = city.get("tops", PackedFloat32Array())
 	m.open = city.get("open", PackedByteArray())
+	m.lot_bu = float(city.get("lot_bu", 0.0))
 	var hqs: Dictionary = city.get("hqs", {})
 	m.home_rect = hqs.get(String(p_cfg.home_territory), Rect2i())
 	m.corp_rect = hqs.get(String(p_cfg.corp_territory), Rect2i())
@@ -521,7 +526,8 @@ func street_polyline(id: String, layers: int) -> PackedVector2Array:
 ## front), "along": int (that lot's index on the street), "bid": "i:j" (an underground room: "u:i:j"), "building": bool
 ## (a drawn building above grade), "underground": bool (RC2: a room below grade under open land), "depth_bu": float (how
 ## far below grade an underground room reaches, BU; 0 above grade), "height_bu": float (an above-grade room's roof, BU;
-## 0 below grade)}; {} when the node or the site is unknown. Neither flag set: nothing in reach, the street lot itself.
+## 0 below grade), "anchor": int (RC2b: the index on the netrun street of the lot the room stands by, among the lots within
+## `room_search_lots` of its `along`; the step span is measured between anchors)}; {} when the node or the site is unknown. Neither flag set: nothing in reach, the street lot itself.
 func room_lot(id: String, s: StreetState, node: int) -> Dictionary:
 	return rooms(id, s).get(node, {})
 
@@ -553,7 +559,8 @@ func rooms(id: String, s: StreetState) -> Dictionary:
 			var nd: StreetNodeState = n
 			if layer_i == D - 1 and nd == nodes[0] and not own.is_empty() and own["kind"] == KIND_SITE:
 				out[nd.id] = {"lot": own["lot"], "cell": own["cell"], "pos": own["pos"], "street": st[-1], "along": st.size() - 1, "bid": own["bid"],
-					"building": true, "underground": false, "depth_bu": 0.0, "height_bu": _top(int(own["cell_idx"])), "own": true}
+					"building": true, "underground": false, "depth_bu": 0.0, "height_bu": _top(int(own["cell_idx"])), "own": true,
+					"anchor": _anchor_near(st, own["pos"], st.size() - 1)}
 				used[int(own["cell_idx"])] = true
 				continue
 			var ai: int = clampi(a + (nd.row % 2), 0, st.size() - 1)
@@ -580,8 +587,11 @@ func rooms(id: String, s: StreetState) -> Dictionary:
 				used[int(rec["cell_idx"])] = true
 			rec["street"] = here
 			rec["along"] = ai
+			rec["anchor"] = _anchor_near(st, rec["pos"], ai)
 			out[nd.id] = rec
-	_bound_frames(s, out, seek, used)
+	var ctx: Dictionary = _step_ctx(s, st)
+	_bound_steps(ctx, out, seek, used, used_lots)
+	_bound_frames(s, out, seek, used, ctx)
 	for nid in out:
 		(out[nid] as Dictionary).erase("cell_idx")
 		(out[nid] as Dictionary).erase("own")
@@ -640,7 +650,7 @@ func _spans(s: StreetState, recs: Dictionary) -> Array:
 ## site's own building; ties by node id) moves to the nearest free drawn building in reach low enough to fit (the lower
 ## candidate), as long as one exists; then the frame's underground rooms are clamped to the room left (never shallower
 ## than `underground_min_bu`). Rooms only ever get lower or shallower, so a frame fixed stays fixed.
-func _bound_frames(s: StreetState, recs: Dictionary, seek: Dictionary, used: Dictionary) -> void:
+func _bound_frames(s: StreetState, recs: Dictionary, seek: Dictionary, used: Dictionary, ctx: Dictionary) -> void:
 	var cap: float = cfg.frame_span_max_bu
 	for w in frames(s.layers.size()):
 		var ids: Array[int] = []
@@ -675,12 +685,14 @@ func _bound_frames(s: StreetState, recs: Dictionary, seek: Dictionary, used: Dic
 				var sk: Array = seek[tall]
 				for room_for in fits:
 					for step in range(1, cfg.room_search_steps + 1):
-						var alt: Dictionary = _room_building(sk[0], sk[1], sk[2], used, cfg.room_search_lots * step, room_for)
+						var alt: Dictionary = _room_building(sk[0], sk[1], sk[2], used, cfg.room_search_lots * step, room_for,
+							_anchor_filter(ctx, _allowed(ctx, recs, tall), int(recs[tall]["along"])))
 						if not alt.is_empty():
 							used.erase(int(recs[tall]["cell_idx"]))
 							used[int(alt["cell_idx"])] = true
 							alt["street"] = recs[tall]["street"]
 							alt["along"] = recs[tall]["along"]
+							alt["anchor"] = _anchor_near(ctx["st"], alt["pos"], int(alt["along"]))
 							recs[tall] = alt
 							moved = true
 							break
@@ -710,7 +722,7 @@ func _mark_lots(d: Dictionary, r: Rect2i, v: bool) -> void:
 
 ## The nearest free building to `aim` on the side `side_dir` of street point `at` (falls back to either side), not a
 ## station's building and not in `used`, whose roof is at most `max_top` BU.
-func _room_building(aim: Vector2, at: Vector2, side_dir: Vector2, used: Dictionary, reach: int, max_top: float = INF) -> Dictionary:
+func _room_building(aim: Vector2, at: Vector2, side_dir: Vector2, used: Dictionary, reach: int, max_top: float = INF, fits: Callable = Callable()) -> Dictionary:
 	var a: Vector2i = Vector2i(aim.floor())
 	var best: Dictionary = {}
 	var best_s: float = INF
@@ -723,6 +735,8 @@ func _room_building(aim: Vector2, at: Vector2, side_dir: Vector2, used: Dictiona
 			seen[k] = true
 			var r: Rect2i = cells[k]
 			var c: Vector2 = Vector2(r.position) + Vector2(r.size) * 0.5
+			if fits.is_valid() and not bool(fits.call(c)):
+				continue
 			var s: float = c.distance_squared_to(aim)
 			if (c - at).dot(side_dir) < 0.0:
 				s += float(reach * reach * 4)  # the wrong side of the street only when this side has none
@@ -749,7 +763,7 @@ func open_lot(l: Vector2i) -> bool:
 ## of street point `at` first (lot centers by squared distance, ties by lot: row, then column). Its footprint is the
 ## `underground_lots` square from that lot east and south when all of it is open and free, else smaller (at least the
 ## lot). {} when no open lot is in reach.
-func _room_open(aim: Vector2, at: Vector2, side_dir: Vector2, used_lots: Dictionary, reach: int) -> Dictionary:
+func _room_open(aim: Vector2, at: Vector2, side_dir: Vector2, used_lots: Dictionary, reach: int, fits: Callable = Callable()) -> Dictionary:
 	var a: Vector2i = Vector2i(aim.floor())
 	var best := NO_LOT
 	var best_s: float = INF
@@ -759,6 +773,8 @@ func _room_open(aim: Vector2, at: Vector2, side_dir: Vector2, used_lots: Diction
 			if used_lots.has(l) or not open_lot(l):
 				continue
 			var c: Vector2 = Vector2(l) + Vector2(0.5, 0.5)
+			if fits.is_valid() and not (bool(fits.call(c)) and bool(fits.call(Vector2(l) + Vector2(float(cfg.underground_lots), float(cfg.underground_lots)) * 0.5))):
+				continue
 			var s: float = c.distance_squared_to(aim)
 			if (c - at).dot(side_dir) < 0.0:
 				s += float(reach * reach * 4)
@@ -780,3 +796,195 @@ func _room_open(aim: Vector2, at: Vector2, side_dir: Vector2, used_lots: Diction
 	var r := Rect2i(best, Vector2i(n, n))
 	return {"lot": best, "cell": r, "pos": Vector2(r.position) + Vector2(r.size) * 0.5, "bid": "u:%d:%d" % [best.x, best.y], "building": false,
 		"underground": true, "depth_bu": cfg.underground_depth_bu, "height_bu": 0.0}
+
+
+# ---------------------------------------------------------------- RC2b: the step span
+
+## The most sweeps `_bound_steps` makes.
+const STEP_PASSES := 24
+## Extra reach steps (x `room_search_lots`) the step span rule tries when nothing is in the normal reach.
+const STEP_WIDEN := 2
+
+
+## The step span rule's inputs for street `s` over its lots `st`: {"st", "w" (the most lots apart two anchors of a step may
+## stand; -1 = off), "groups" (each step: a node and its options, node ids; the first layer's nodes are the first step), "of"
+## (node id -> the group indices holding it)}.
+func _step_ctx(s: StreetState, st: Array[Vector2i]) -> Dictionary:
+	var w: int = -1
+	if cfg.step_span_max_bu > 0.0 and lot_bu > 0.0:
+		w = floori(cfg.step_span_max_bu / lot_bu + 0.0001)
+	var groups: Array = []
+	if not s.layers.is_empty():
+		var first: Array[int] = []
+		for n in s.layers[0]:
+			first.append((n as StreetNodeState).id)
+		groups.append(first)
+	for n in s.nodes():
+		var g: Array[int] = [n.id]
+		for l in n.links:
+			if s.node(l) != null:
+				g.append(l)
+		if g.size() > 1:
+			groups.append(g)
+	var of: Dictionary = {}
+	for gi in groups.size():
+		for nid in groups[gi]:
+			if not of.has(nid):
+				of[nid] = []
+			(of[nid] as Array).append(gi)
+	return {"st": st, "w": w, "groups": groups, "of": of}
+
+
+## A room's anchor: the index in street lots `st` of the lot nearest to `pos` (the room's center) among the lots within
+## `room_search_lots` of index `center` (the street point the room was looked for at; a street that folds back on itself has
+## a lot near the room at the far end, which is not the one the room stands by); ties: the lower index.
+func _anchor_near(st: Array[Vector2i], pos: Vector2, center: int) -> int:
+	var best: int = clampi(center, 0, st.size() - 1)
+	var best_d: float = INF
+	for i in range(maxi(center - cfg.room_search_lots, 0), mini(center + cfg.room_search_lots, st.size() - 1) + 1):
+		var d: float = (Vector2(st[i]) + Vector2(0.5, 0.5)).distance_squared_to(pos)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## The anchors (street lot indices) room `nid` may take so every step holding it (only step `only`, when given) stays within
+## the step span beside the other rooms as they are: Vector2i(low, high); low > high when no anchor can.
+func _allowed(ctx: Dictionary, recs: Dictionary, nid: int, only: int = -1) -> Vector2i:
+	var lo_t: int = -(1 << 20)
+	var hi_t: int = 1 << 20
+	var w: int = int(ctx["w"])
+	if w < 0:
+		return Vector2i(lo_t, hi_t)
+	for gi in ctx["of"].get(nid, []):
+		if only >= 0 and gi != only:
+			continue
+		var lo: int = 1 << 20
+		var hi: int = -(1 << 20)
+		for m in ctx["groups"][gi]:
+			if m == nid or not recs.has(m):
+				continue
+			var a: int = int(recs[m]["anchor"])
+			lo = mini(lo, a)
+			hi = maxi(hi, a)
+		if hi >= lo:
+			lo_t = maxi(lo_t, hi - w)
+			hi_t = mini(hi_t, lo + w)
+	return Vector2i(lo_t, hi_t)
+
+
+## A filter (room center in lots -> bool) for rooms looked for at street index `center` whose anchor lies within `allowed`
+## (_allowed); invalid when the rule is off.
+func _anchor_filter(ctx: Dictionary, allowed: Vector2i, center: int) -> Callable:
+	if int(ctx["w"]) < 0:
+		return Callable()
+	var st: Array[Vector2i] = ctx["st"]
+	return func(c: Vector2) -> bool:
+		var a: int = _anchor_near(st, c, center)
+		return a >= allowed.x and a <= allowed.y
+
+
+## RC2b (art A-145; designer 2026-11-16 "nothing faked"): a node and all its options (a step) must fit within
+## `step_span_max_bu` measured along the netrun street between their rooms' anchors. A step over it moves one of its rooms
+## (never the site's own building), the one farthest from the step's median anchor first (ties: the lower node id), to the
+## nearest free drawn building, else underground room, whose anchor lies where every step holding it still fits (the search
+## first from the room's own aim, then re-aimed on the allowed street lots nearest its layer's, ties as in the first
+## placement, the reach widening by STEP_WIDEN steps when nothing is in it). When no room can move so, the room may leave
+## the other steps it is in (they are fixed in a later sweep); last, the street lot itself (counted in `step_fallbacks`).
+## Repeats until every step fits (at most STEP_PASSES sweeps; steps and nodes in id order: a pure function of the seed).
+func _bound_steps(ctx: Dictionary, recs: Dictionary, seek: Dictionary, used: Dictionary, used_lots: Dictionary) -> void:
+	if int(ctx["w"]) < 0:
+		return
+	for _pass in STEP_PASSES:
+		var changed: bool = false
+		for gi in ctx["groups"].size():
+			var ids: Array[int] = []
+			for nid in ctx["groups"][gi]:
+				if recs.has(nid):
+					ids.append(nid)
+			IdSort.sort_ids(ids)
+			var anchors: Array[int] = []
+			for nid in ids:
+				anchors.append(int(recs[nid]["anchor"]))
+			var sorted: Array[int] = anchors.duplicate()
+			IdSort.sort_ids(sorted)
+			if sorted.is_empty() or sorted[-1] - sorted[0] <= int(ctx["w"]):
+				continue
+			var median: int = sorted[(sorted.size() - 1) >> 1]
+			var order: Array[int] = []  # movable rooms, the farthest from the median first, ties by id
+			var dist: Dictionary = {}
+			for k in ids.size():
+				if bool(recs[ids[k]].get("own", false)) or not seek.has(ids[k]):
+					continue
+				order.append(ids[k])
+				dist[ids[k]] = absi(anchors[k] - median)
+			order.sort_custom(func(a: int, b: int) -> bool: return dist[a] > dist[b] or (dist[a] == dist[b] and a < b))
+			var done: bool = false
+			for mode in [[-1, false], [-1, true], [gi, false], [gi, true]]:  # [step bounding the search (-1 = all), street lot allowed]
+				for nid in order:
+					if _replace(ctx, recs, seek, used, used_lots, nid, int(mode[0]), bool(mode[1])):
+						done = true
+						break
+				if done:
+					break
+			changed = changed or done
+		if not changed:
+			break
+
+
+## Re-places room `nid` where its steps fit (see _bound_steps; `only` >= 0: just that step bounds it; `street`: a bare street
+## lot is the last resort); false, with nothing changed, when it found no place that is not where it already stands.
+func _replace(ctx: Dictionary, recs: Dictionary, seek: Dictionary, used: Dictionary, used_lots: Dictionary, nid: int, only: int, street: bool) -> bool:
+	var al: Vector2i = _allowed(ctx, recs, nid, only)
+	if al.x > al.y:
+		return false
+	var st: Array[Vector2i] = ctx["st"]
+	var old: Dictionary = recs[nid]
+	var sk: Array = seek[nid]
+	# the room's own footprint is free while it looks (the anchor window excludes it unless it already fits)
+	if bool(old["underground"]):
+		_mark_lots(used_lots, old["cell"], false)
+	elif old.has("cell_idx"):
+		used.erase(int(old["cell_idx"]))
+	var rec: Dictionary = {}
+	var along: int = int(old["along"])
+	var targets: Array[int] = []
+	for t in range(maxi(al.x, 0), mini(al.y, st.size() - 1) + 1):
+		targets.append(t)
+	targets.sort_custom(func(a: int, b: int) -> bool: return absi(a - along) < absi(b - along) or (absi(a - along) == absi(b - along) and a < b))
+	var tries: Array = [[sk[0], sk[1], along]]
+	for t in targets:
+		var shift: Vector2 = Vector2(st[t] - st[along])
+		tries.append([sk[0] + shift, sk[1] + shift, t])
+	for step in range(1, cfg.room_search_steps + STEP_WIDEN + 1):
+		for tr in tries:
+			var fits: Callable = _anchor_filter(ctx, al, int(tr[2]))
+			rec = _room_building(tr[0], tr[1], sk[2], used, cfg.room_search_lots * step, INF, fits)
+			if rec.is_empty() and cfg.underground_rooms:
+				rec = _room_open(tr[0], tr[1], sk[2], used_lots, cfg.room_search_lots * step, fits)
+			if not rec.is_empty():
+				rec["anchor"] = _anchor_near(st, rec["pos"], int(tr[2]))
+				break
+		if not rec.is_empty():
+			break
+	if rec.is_empty():
+		if not street or (not bool(old["building"]) and not bool(old["underground"])):
+			if bool(old["underground"]):
+				_mark_lots(used_lots, old["cell"], true)
+			elif old.has("cell_idx"):
+				used[int(old["cell_idx"])] = true
+			return false
+		var t: int = clampi(along, maxi(al.x, 0), mini(al.y, st.size() - 1))
+		var here: Vector2i = st[t]
+		rec = {"lot": here, "cell": Rect2i(here, Vector2i.ONE), "pos": Vector2(here) + Vector2(0.5, 0.5), "bid": "%d:%d" % [here.x, here.y],
+			"building": false, "underground": false, "depth_bu": 0.0, "height_bu": 0.0, "anchor": t}
+		step_fallbacks += 1
+	if bool(rec["underground"]):
+		_mark_lots(used_lots, rec["cell"], true)
+	elif rec.has("cell_idx"):
+		used[int(rec["cell_idx"])] = true
+	rec["street"] = old["street"]
+	rec["along"] = old["along"]
+	recs[nid] = rec
+	return true

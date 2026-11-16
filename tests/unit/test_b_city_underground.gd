@@ -110,6 +110,7 @@ func test_every_room_is_placed() -> void:
 func test_underground_only_where_no_building_in_reach() -> void:
 	var loose := ccfg.duplicate() as BCityConfigData
 	loose.frame_span_max_bu = 1.0e6
+	loose.step_span_max_bu = 0.0  # RC2b: the step span moves rooms underground on purpose
 	var near: int = ccfg.room_search_lots - 2  # the aim is within 2 lots (Chebyshev) of the street point
 	for seed in SEEDS:
 		var m := _map(seed, loose)
@@ -159,8 +160,10 @@ func test_frames_are_the_views() -> void:
 func test_frame_span_bound_holds() -> void:
 	var loose := ccfg.duplicate() as BCityConfigData
 	loose.frame_span_max_bu = 1.0e6
+	loose.step_span_max_bu = 0.0  # RC2b: the step span moves rooms underground on purpose
 	var tight := ccfg.duplicate() as BCityConfigData
 	tight.frame_span_max_bu = 30.0  # a cap that bites (seeds 1, 3, 5): the rule is exercised, not just idle
+	tight.step_span_max_bu = 0.0
 	var acted: int = 0
 	for seed in SEEDS:
 		for cfg in [ccfg, tight]:
@@ -171,7 +174,7 @@ func test_frame_span_bound_holds() -> void:
 				var st := _site_street(id, int(s["seed"]))
 				for f in m.frame_spans(id, st):
 					if float(f["below"]) > 0.0:
-						assert_lte(float(f["span"]), cap + 0.001, "seed %d %s frame %s: span within the cap" % [seed, id, f["layers"]])
+						assert_lte(float(f["span"]), maxf(cap, float(f["above"]) + ccfg.underground_min_bu) + 0.001, "seed %d %s frame %s: span within the cap (or the floor beside an unmovable room: RC2b ruled heights reach 40+ BU)" % [seed, id, f["layers"]])
 		var lm := _map(seed, loose)
 		var tm := _map(seed, tight)
 		for s in _state(seed).sites:

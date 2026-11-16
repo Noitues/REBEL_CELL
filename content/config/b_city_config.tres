@@ -26,3 +26,4 @@ underground_depth_bu = 9.0
 underground_min_bu = 3.6
 frame_layers = 3.5
 frame_span_max_bu = 40.0
+step_span_max_bu = 40.0

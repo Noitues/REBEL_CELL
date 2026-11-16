@@ -2000,5 +2000,11 @@ func _rc1_city_config() -> int:
 	var bad6 := BCityConfigData.new()
 	bad6.frame_span_max_bu = bad6.underground_min_bu
 	if bad6.validate().is_empty(): fails += 1
+	# RC2b: the step span (horizontal, along the street), apart from the frame's height cap.
+	print("RC2b step span (expect 40): ", c.step_span_max_bu)
+	if not is_equal_approx(c.step_span_max_bu, 40.0): fails += 1
+	var bad7 := BCityConfigData.new()
+	bad7.step_span_max_bu = -1.0
+	if bad7.validate().is_empty(): fails += 1
 	return fails
 
