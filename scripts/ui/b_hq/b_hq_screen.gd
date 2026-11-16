@@ -56,9 +56,7 @@ func _ready() -> void:
 
 ## Rebuilds every control from the session.
 func refresh() -> void:
-	for ch in get_children():
-		remove_child(ch)
-		ch.queue_free()
+	BView.clear(self)
 	buttons.clear()
 	deck_picks.clear()
 	if gs == null:

@@ -1,23 +1,59 @@
 class_name BRaidStage
 extends RefCounted
 ## Raid screen stage (S8c, pure maths, presentation only): lays a raid grid on the 3D city at raid zoom. Each raid
-## cell covers CELL_LOTS x CELL_LOTS city lots round the config's raid view target (CityConfig.views["raid"]); the
-## iso camera is fitted to the grid inside the board's rect and clamped to the raid zoom range (raid_fit_min / max).
-## The board draws every cell at its projected corners; art's raid look replaces the placeholder marks, not this.
+## cell covers CELL_LOTS x CELL_LOTS city lots round the raid's origin lot; the iso camera is fitted to the grid inside
+## the board's rect and clamped to the raid zoom range (raid_fit_min / max). S8d: the origin is the raided place on
+## the city (`target_lot`): the campaign's street grid (the rules' [col, row] stations: our HQ at col 0, the Corp HQ
+## at col TIERS + 1) laid from our HQ's lot to the Corp HQ's lot on the city plan, the raid on the last station of
+## its route (the site raided, or our HQ for a road raid). The board draws every cell at its projected corners; art's
+## raid look replaces the placeholder marks, not this.
 
 ## City lots per raid cell side at least (a raid cell is a street block's frontage at raid zoom); a small grid grows
 ## its cells until it fills FILL of the closest raid zoom's frame (raid_fit_min), so the board is never a postage stamp.
 const CELL_LOTS: float = 2.0
 const FILL: float = 0.85
-## The view whose target the raid is centered on (CityConfig.views).
+## The raid zoom view (CityConfig.views): its zoom frames the grid; its target is the origin when the campaign's
+## city has no lot for the raided place.
 const VIEW := "raid"
+## Lots between two avenues (rows) of the campaign's street grid laid on the city (across the HQ-to-HQ axis).
+const ROW_LOTS: float = 12.0
 
 
-## The lot point of the center of grid cell (x, y) (grid centered on the raid view's target).
-static func cell_lot(cfg: CityConfig, g: RaidGrid, x: float, y: float) -> Vector2:
+## The raid view's own target lot (the fallback origin).
+static func view_lot(cfg: CityConfig) -> Vector2:
 	var v: Array = cfg.views[VIEW]
-	var o := Vector2(float(v[0]), float(v[1]))
-	return o + Vector2(x - (g.w - 1) * 0.5, y - (g.h - 1) * 0.5) * cell_lots(cfg, g)
+	return Vector2(float(v[0]), float(v[1]))
+
+
+## The city lot of campaign station (col, row): on the line from our HQ's lot (`home`, col 0, row `our_row`) to the
+## Corp HQ's lot (`corp`, col `cols`, the middle row of `n_ch`), avenues ROW_LOTS apart across it.
+static func station_lot(home: Vector2, corp: Vector2, cols: int, n_ch: int, our_row: int, col: float, row: float) -> Vector2:
+	var f: float = col / float(maxi(1, cols))
+	var ax: Vector2 = corp - home
+	var across: Vector2 = ax.orthogonal().normalized() if ax.length() > 0.0 else Vector2.DOWN
+	var mid: float = lerpf(float(our_row), float(n_ch / 2), f)
+	return home.lerp(corp, f) + across * (row - mid) * ROW_LOTS
+
+
+## The raided place of campaign state `c` on the city of `plan` (lots): the last station of the raid's route (the
+## target site, or our HQ at the end of a road raid). The view target when the route, our HQ or the corp is not on
+## the plan.
+static func target_lot(cfg: CityConfig, plan: CityPlan, c: BCampaignState) -> Vector2:
+	var rt: Variant = c.rctx.get("route")
+	if plan == null or not rt is Dictionary or ((rt as Dictionary).get("path", []) as Array).is_empty():
+		return view_lot(cfg)
+	var corp_id := StringName(c.corp.to_lower())
+	if not plan.has_territory(NeonCity.FIST_TERRITORY) or not plan.has_territory(corp_id):
+		return view_lot(cfg)
+	var half := Vector2.ONE * NeonCity.HQ_LOTS * 0.5
+	var at: Array = ((rt as Dictionary)["path"] as Array)[-1]
+	return station_lot(plan.hq_of(NeonCity.FIST_TERRITORY) + half, plan.hq_of(corp_id) + half, BCampaignSession.TIERS + 1,
+		c.n_ch, c.our_row, float(at[0]), float(at[1]))
+
+
+## The lot point of the center of grid cell (x, y) (grid centered on `origin`, lots).
+static func cell_lot(cfg: CityConfig, g: RaidGrid, x: float, y: float, origin: Vector2) -> Vector2:
+	return origin + Vector2(x - (g.w - 1) * 0.5, y - (g.h - 1) * 0.5) * cell_lots(cfg, g)
 
 
 ## Lots per cell side of grid `g`: CELL_LOTS, or more for a grid too small to fill the closest raid frame (the iso
@@ -26,32 +62,33 @@ static func cell_lots(cfg: CityConfig, g: RaidGrid) -> float:
 	return maxf(CELL_LOTS, cfg.raid_fit_min * FILL / (cfg.lot_bu * float(g.w + g.h) * sqrt(0.5)))
 
 
-## The camera that frames grid `g` in a view of `size` px (raid zoom, clamped to the config's raid range).
-static func camera(cfg: CityConfig, g: RaidGrid, size: Vector2) -> CityIsoCamera:
+## The camera that frames grid `g` laid round `origin` (lots) in a view of `size` px (raid zoom, clamped to the
+## config's raid range).
+static func camera(cfg: CityConfig, g: RaidGrid, size: Vector2, origin: Vector2) -> CityIsoCamera:
 	var cam := CityIsoCamera.for_view(cfg, VIEW, size)
 	var pts: Array[Vector3] = []
 	for c in [Vector2(-0.5, -0.5), Vector2(g.w - 0.5, -0.5), Vector2(-0.5, g.h - 0.5), Vector2(g.w - 0.5, g.h - 0.5)]:
-		pts.append(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, c.x, c.y)))
+		pts.append(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, c.x, c.y, origin)))
 	cam.target = (pts[0] + pts[3]) * 0.5
 	cam.fit(pts, cfg.raid_fit_margin, cfg.raid_fit_min, cfg.raid_fit_max)
 	return cam
 
 
-## Screen centers of every cell (index = cell id) under `cam`.
-static func centers(cfg: CityConfig, g: RaidGrid, cam: CityIsoCamera) -> PackedVector2Array:
+## Screen centers of every cell (index = cell id) under `cam`, the grid laid round `origin`.
+static func centers(cfg: CityConfig, g: RaidGrid, cam: CityIsoCamera, origin: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for cl in g.cells:
-		out.append(cam.project(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, cl.x, cl.y))))
+		out.append(cam.project(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, cl.x, cl.y, origin))))
 	return out
 
 
-## Screen corners of every cell (4 points each, index = cell id) under `cam`.
-static func polys(cfg: CityConfig, g: RaidGrid, cam: CityIsoCamera) -> Array[PackedVector2Array]:
+## Screen corners of every cell (4 points each, index = cell id) under `cam`, the grid laid round `origin`.
+static func polys(cfg: CityConfig, g: RaidGrid, cam: CityIsoCamera, origin: Vector2) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for cl in g.cells:
 		var p := PackedVector2Array()
 		for d in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
-			p.append(cam.project(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, cl.x + d.x, cl.y + d.y))))
+			p.append(cam.project(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, cl.x + d.x, cl.y + d.y, origin))))
 		out.append(p)
 	return out
 

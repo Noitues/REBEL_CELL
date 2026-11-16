@@ -218,6 +218,7 @@ func _reach(cells: Array[int], col: Color) -> void:
 
 func _draw_frame(font: Font, px: float, fs: int) -> void:
 	var t: int = int(frame.get("t", 0))
+	_draw_walls(font, px, fs)
 	for u in frame.get("units", []):
 		var c: int = int(u.get("cell", -1))
 		if c < 0 or c >= centers.size():
@@ -242,6 +243,61 @@ func _draw_frame(font: Font, px: float, fs: int) -> void:
 		if cl.get("cell") == null:
 			continue
 		_badge(font, centers[int(cl["cell"])] + Vector2(0, -px * 0.9), "%s x%d" % [String(cl["nm"]), int(cl.get("n", 1))], fs, Palette.CELL_ACID)
+	_draw_snipes(font, px, fs, t)
+
+
+## The frame's barricades (`frame.walls`: cell, hp now; the round record's `walls` give hp0): a bar across the road
+## cell, its fill the hp left, "hp/hp0" on it; a broken wall (hp 0) is a struck grey bar.
+func _draw_walls(font: Font, px: float, fs: int) -> void:
+	var hp0: Dictionary = {}
+	for w in ev.get("walls", []):
+		hp0[int(w["cell"])] = int(w.get("hp0", 0))
+	for w in frame.get("walls", []):
+		var c: int = int(w["cell"])
+		if c < 0 or c >= polys.size():
+			continue
+		var hp: int = int(w["hp"])
+		var full: int = maxi(hp, int(hp0.get(c, hp)))
+		var p: PackedVector2Array = polys[c]
+		var a: Vector2 = p[0].lerp(p[3], 0.5)
+		var b: Vector2 = p[1].lerp(p[2], 0.5)
+		var col: Color = BRaidLook.WALL if hp > 0 else Color(BRaidLook.GRID, 0.5)
+		draw_line(a, b, Color(Palette.NIGHT_SKY, 0.9), maxf(6.0, px * 0.34))
+		if hp > 0 and full > 0:
+			draw_line(a, a.lerp(b, float(hp) / float(full)), col, maxf(4.0, px * 0.26))
+		else:
+			draw_line(a + Vector2(0, -px * 0.15), b + Vector2(0, px * 0.15), BRaidLook.BAD, 2.0)
+		_badge(font, (a + b) * 0.5 + Vector2(0, px * 0.42), "%d/%d" % [hp, full], fs, col)
+
+
+## The round's snipes on tick `t` (`ev.snipes`: the shooter "Name #id", what it hit "CS+CS" or "DECOY@B4", the
+## suppression dealt "n/n"): a dashed red line from the shooter to each post (or decoy) hit, "-n" at the target.
+func _draw_snipes(font: Font, px: float, fs: int, t: int) -> void:
+	var at_unit: Dictionary = {}
+	for u in frame.get("units", []):
+		at_unit[int(u["id"])] = int(u.get("cell", -1))
+	var post_cell: Dictionary = {}
+	for po in model.posts():
+		post_cell[String(po["cs"])] = int(po["cell"])
+	for sn in ev.get("snipes", []):
+		if int(sn.get("t", -1)) != t:
+			continue
+		var from: int = int(at_unit.get(String(sn["u"]).get_slice("#", 1).to_int(), -1))
+		var hits: PackedStringArray = String(sn["at"]).split("+")
+		var sups: PackedStringArray = String(sn.get("sup", "")).split("/")
+		for i in hits.size():
+			var to: int = -1
+			if hits[i].begins_with("DECOY@"):
+				to = RaidLayout.cell_ref(hits[i].trim_prefix("DECOY@"), rs.grid.w)
+			else:
+				to = int(post_cell.get(hits[i], -1))
+			if to < 0 or to >= centers.size():
+				continue
+			if from >= 0 and from < centers.size():
+				draw_dashed_line(centers[from], centers[to], BRaidLook.BAD, 2.0, 5.0)
+			draw_arc(centers[to], px * 0.46, 0.0, TAU, 20, BRaidLook.BAD, 2.0)
+			var lbl: String = "-%s" % sups[i] if i < sups.size() and sups[i] != "" else "x"
+			_badge(font, centers[to] + Vector2(px * 0.5, px * 0.5), lbl, fs, BRaidLook.BAD)
 
 
 func _brackets(c: int, col: Color, w: float) -> void:

@@ -13,6 +13,8 @@ const GRID := Palette.TERMINAL_TEXT
 const ROUTE := Palette.PENCIL_THREAT
 const PLAN := Palette.PENCIL_PLAN
 const BAD := Palette.HARM
+## Our barricades on the road (playback): the bar's fill is the hp left.
+const WALL := Palette.RESIST_GOLD
 
 
 ## The color of role `role` (a role id of the raid content; unknown ids get the plain ink).

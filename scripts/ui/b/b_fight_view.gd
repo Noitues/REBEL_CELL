@@ -69,8 +69,7 @@ func _rebuild() -> void:
 	# (move_child, so their subtrees never leave and re-enter the tree).
 	for ch in get_children():
 		if ch != _pencil and ch != _commit:
-			remove_child(ch)
-			ch.queue_free()
+			bury(ch)
 	_faces.clear()
 	fs = gs.ss.fs
 	var s: TakeoverState = fs.s
@@ -436,9 +435,7 @@ func _build_corp(s: TakeoverState) -> void:
 		else:
 			add_child(_commit)
 	elif _commit != null:
-		if _commit.get_parent() == self:
-			remove_child(_commit)
-		_commit.queue_free()
+		bury(_commit)
 		_commit = null
 	_update_hud()
 
