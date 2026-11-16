@@ -19,7 +19,9 @@ const S5_SCRIPTS: Array[String] = ["street_generator.gd", "street_session.gd", "
 ## Slice S6: the raid core (the v0.9 raid_resolver / raid_outcome / raid_countdown are not port scripts).
 const S6_SCRIPTS: Array[String] = ["raid_layout.gd", "raid_layout_validator.gd", "raid_grid.gd", "raid_city_cut.gd", "raid_content.gd",
 	"raid_acts.gd", "raid_round_resolver.gd", "raid_rolls.gd", "raid_placement.gd", "raid_digest.gd"]
-const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"]}  # the page cfg field `sig` (signature plan on), not the step
+const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"],  # the page cfg field `sig` (signature plan on), not the step
+	"b_campaign_raid.gd": ["thr"],  # the page rctx field `thr` (the Heat threshold of the raid), not the step
+	"b_campaign_session.gd": ["thr", "cr"]}  # `thr` as above; `cr` = the restation pay kind "credits" (page moveCr), not the step
 
 var _lib: RefCounted = null
 
