@@ -64,7 +64,7 @@ static func doc_rows(rows: Array, round_now: int) -> Array[Dictionary]:
 	for row in rows:
 		var n: int = int(row["round"])
 		var lanes: Array = (row["lanes"] as Dictionary).keys()
-		lanes.sort()
+		IdSort.sort_ids(lanes)
 		var ls: Array[Dictionary] = []
 		for ln in lanes:
 			ls.append({"lane": char(64 + int(ln)), "kinds": round_units({"lanes": {ln: row["lanes"][ln]}})})
