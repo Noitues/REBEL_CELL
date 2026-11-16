@@ -1,11 +1,7 @@
 {
  "note": "City, Heat, raid schedule, HQ, recruit, prices. Every number is a lever (levers.json domain campaign); this file groups them. Prices: removal = shopRemove + removeStep x uses; upgrade = shopUpgrade + upgStep x uses (up2: shopUpgrade + upg2Add + upg2Step x uses); transform = transformPrice + transformStep x uses; reroll = rerollBase + rerollStep x rerolls; flat card prices priceCardC/U/R; implant price table = implants.json; implant upgrade = impUpPrice + impUpStep x count; uniques: uniquePct1..3 chance per T3 rack, uniquePerCampaign, uniqueOffer.",
  "corps": [
-  "Halcyon",
-  "Meridian",
-  "Solace",
-  "Vantor",
-  "Orbis"
+  "Solace"
  ],
  "city": {
   "chains": "ABCDEFGH",

@@ -110,7 +110,7 @@
   },
   {
    "name": "fight",
-   "used_for": "newFight: deck shuffle, every later shuffle / pick of the fight (draw pile reshuffle, wheel random choices, protocol targets); seed = fightSeed(C,node) = (imul(C.seed,7919)+C.D.st*7907+(C.D.seed|0)*613+n.id*104729+(C.D.streetNo||0)*15485863+13)|0. NOTE the state is (seed*2654435761)|0 computed as a DOUBLE product then ToInt32: for |seed| above about 3.4e6 the product exceeds 2^53 and loses low bits; the port must reproduce the double product, not a 32-bit multiply",
+   "used_for": "newFight: the wheel layout shuffle (v45 plans: still run so the deck order is unchanged, the result is replaced by the plan), the deck shuffle, every later shuffle of the fight (draw pile reshuffle; with a plan the junk dump is NOT shuffled any more); seed = fightSeed(C,node) = (imul(C.seed,7919)+C.D.st*7907+(C.D.seed|0)*613+n.id*104729+(C.D.streetNo||0)*15485863+13)|0. NOTE the state is (seed*2654435761)|0 computed as a DOUBLE product then ToInt32: for |seed| above about 3.4e6 the product exceeds 2^53 and loses low bits; the port must reproduce the double product, not a 32-bit multiply",
    "seed_expr": "(fightSeed*2654435761)|0",
    "init": -276067758,
    "example": "campaign seed 1, st 1, street seed 0, node id 11, fightSeed=1167858",
@@ -143,7 +143,7 @@
   },
   {
    "name": "fight spin (per turn)",
-   "used_for": "spinAt(seed,t): the corp pointer spin of turn t (a pick from SPINS and a magnitude 1-3); a fresh stream per turn, seed = the fight seed iseed",
+   "used_for": "ONLY with planRule 0 (v44; with a v45 plan the spins are plan data, see fight_plans.json): spinAt(seed,t): the corp pointer spin of turn t (a pick from SPINS and a magnitude 1-3); a fresh stream per turn, seed = the fight seed iseed",
    "seed_expr": "(imul(seed|0,0x2545F491)^imul(t+1,0x9E3779B1))|0",
    "init": -1442684560,
    "example": "fightSeed above, t=1",
@@ -176,7 +176,7 @@
   },
   {
    "name": "fight escalation order",
-   "used_for": "escOrderOf(seed,types): the order in which corp types are armed by the escalation",
+   "used_for": "ONLY with planRule 0 (v44; a v45 plan carries setup.escOrder): escOrderOf(seed,types): the order in which corp types are armed by the escalation",
    "seed_expr": "(imul(seed|0,0x85EBCA6B)^0x51ED27)|0",
    "init": -1978640127,
    "example": "fightSeed above",

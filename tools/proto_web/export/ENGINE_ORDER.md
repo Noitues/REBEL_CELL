@@ -1,4 +1,4 @@
-# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v38-1; section E is new in v37, section F in v38)
+# ENGINE_ORDER: the order of resolution of the prototype (campaign_auto.html, build v45-1; section E is new in v37, F in v38, G (fight plans) in v45)
 
 Written from the code (function names in `backticks`; all are in `tools/proto_web/campaign_auto.html`, source text of the
 main ones is in `data/code_only.json`). Every number named here is a lever (`data/levers.json`). Where a part was NOT traced
@@ -124,3 +124,14 @@ Functions in `campaign_auto.html`: `siteRaidTarget`, `siteRaidRoute`, `siteRoste
 - `fire` / `proto` per segment type beyond the summary in A3.8, `hit` / `hit0` damage modifiers (shields, guard, armor-like statuses).
 - Raid shop rolls (`rollShop`, `rollWShop`, `rollDShop`, `rollMShop`), `merge` rules, `genPaths` layout generator.
 - The bot decision logic (not part of the rules).
+
+## G. Fight plans (v45, lever `planRule`, 1 default; 0 = sections A to F as written, the v44 seeded fight)
+Designer 2026-11-16: "the setup and sequence is fixed for the whole fight ... an opening sequence of turns then a sequence that repeats for the rest of the fight, and an enrage sequence if we reach a turn threshold. Only randomness should be which enemy we face." Data: `data/fight_plans.json` (one record per wheel x strength row; shape in the `note` of that file). Code: `PLANS`, `planOf`, `planKeyOf`, `planRec`, `planTl`, `planPart`, `intentTo`, `seqStepAt`, `junkIn`, `newFight`, `fightCfg` in `campaign_auto.html`.
+With a plan (`cfg.planKey` set; not for the boss variants `pv`, which stay on the v44 path):
+1. `fightCfg` attaches the plan (`planKeyOf(node)`: `arch:row` for rows 1-6, `arch:e<row>` for an elite on that strength row, `boss:boss`), sets `startHp = plan.setup.start` (the old `OPEN_START` table is not read), `escFrom = plan.enrageTurn` (+1 with FAILSAFE; lever `enrageTurn` > 0 overrides every plan) and `escDmgFrom` from it.
+2. `newFight`: the layout shuffle still runs (it consumes the fight stream, so YOUR deck shuffle and draws are exactly the v44 ones for a given seed) but its result is thrown away: the corp segments are `plan.setup.types` with integrity `plan.setup.hp[i] + (cfg.hpBonus - plan.setup.hpBonus0) - soft.hp` (the second term is the Heat / boss / lever delta on top of the authored row bonus); segment 0 has `startHp`; `escOrder = plan.setup.escOrder`; `openGuard` does nothing (no spin shift, no start-hp top-up).
+3. Spins (A3.8): `intentTo` reads the plan turn record `[spin, spin2, step, sig]` of turn t (the boss: phase 1 record): turn t is `opening[t-1]` while t <= openLen, else `loop[(t - openLen - 1) % loop.length]`. `spin2` is only used by GYRO.
+4. Plan step (A3.11): `seqStepAt` reads `step` (a key of `SQ`, null = none) and `sig` (1 = the SIGNATURE step is added) of the same record; the boss uses the record of its CURRENT phase (`plan.phases[bp-1]`, same indexing by the global turn). `softOn` (elite soft opening) still suppresses the step.
+5. Junk (A3.11): `junkIn` inserts the n junk cards into the draw pile at fixed depths `floor((len+1)*(k+1)/(n+1))` (k = 0..n-1) without a random call.
+6. Escalation (A3.14) is unchanged: the arm count, the integrity step and the damage ramp are the same formulas of the turn since `escFrom` (STALL still delays them); `plan.enrage` lists those values per enrage turn (rows `arm`, `hp` = total integrity added so far, `dmg` = the ramp, for the first `escCapTurns` enrage turns, then `tail` per further turn once the caps lift). The wheel's script (spins, steps) does not change when the enrage starts: the loop simply keeps running while the pressure rows rise. A test checks the rows against the engine formulas.
+Every other random call of a fight is on the PLAYER side: the deck shuffle at the start, the discard reshuffle when the draw pile runs out, and the card effects that use the fight stream. With the same plan, the same moves and the same draw order the corp side is identical for any fight seed.
