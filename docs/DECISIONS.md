@@ -34,6 +34,19 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: the netrun's target plate, underground rooms under buildings and the street
+Two designer rulings given to art-pass directly, relayed to the port session:
+1. **Target look:** art-pass `golden_plates/hq_rebel_cell_decision.png`: a high oblique camera square-on to ONE straight
+   street, nothing between the camera and the street, the ground in front cut open in section showing underground tiers
+   with rooms.
+2. **Underground rooms everywhere:** "I think we can use underground rooms for normal buildings as well as for areas
+   without buildings. Things like basements, subway stations, utility rooms, etc." Rules (build): a room may be
+   underground under a drawn building (basement), under a park / plaza / open lot, or under the netrun street itself or
+   its near side (subway station, utility room); each underground room carries a kind for art's dressing
+   (`room_lot(node).under_kind`: basement, subway, utility, plaza), chosen deterministically (ties by id); depth_bu kept;
+   about 40 % underground stays the target ("40% is fine"); all rooms still along the one straight netrun street, on its
+   frontage or under it. View (art): underground tiers in the section cut in front of the frontage, a room dress per kind.
+
 ### 2026-11-16 — Campaign B: a netrun is one straight real street, seen square-on like the golden plate
 The designer to art-pass, confirmed to the port session ("Yes, and let me know if that is an issue. If it is, we can push
 for art pass to find a way to render curved streets in a way that doesn't look bad"): "Netruns should be a single
