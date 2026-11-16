@@ -1,8 +1,8 @@
 {
- "build_id": "v40-1 (2026-11-15)",
+ "build_id": "v41-1 (2026-11-15)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
-  "levers.json": 812,
+  "levers.json": 822,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -14,7 +14,7 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 228,
+  "campaign.json": 233,
   "classes.json": 4,
   "weapons.json": 25,
   "mods.json": 11,
@@ -29,7 +29,7 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 228,
+  "site_slots.json": 233,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2452,

@@ -186,7 +186,7 @@
   {
    "id": "dockHit",
    "domain": "campaign",
-   "default": 0,
+   "default": 1,
    "group": "v40 dock",
    "description": "v40 dock: 0 = corp snipers, mortars and EMPs cannot hit a beacon (v39 suppressed the operative); 1 = they still suppress the beacon as in v39"
   },
@@ -245,6 +245,41 @@
    "default": 1,
    "group": "v40 dock (0/1)",
    "description": "v40 dock (0/1): 1 = in a site raid or the PURGE the operative is a fixed beacon and each weapon it runs is docked on a socket (a street intersection) near it; 0 = v39 exactly (the operative stands on a cell and fires what it carries)"
+  },
+  {
+   "id": "dockSupKeep",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v41 dock (0/1)",
+   "description": "v41 dock (0/1): 1 = a supporter's own weapons stay with it in this fight (it covers with its own guns; they cannot be handed to the defender)"
+  },
+  {
+   "id": "dockSupMax",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v41 dock",
+   "description": "v41 dock: most weapons a supporter docks into a neighbor's fight (0 = no cap; their own site still needs its guns)"
+  },
+  {
+   "id": "dockSupPct",
+   "domain": "campaign",
+   "default": 15,
+   "group": "v41 dock",
+   "description": "v41 dock: damage % of a supporter's docked weapons in a neighbor's fight (100 = full)"
+  },
+  {
+   "id": "dockSupReach",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v41 dock (with dockSupSide 1)",
+   "description": "v41 dock (with dockSupSide 1): cells from the supporter's own beacon within which its weapons may dock"
+  },
+  {
+   "id": "dockSupSide",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v41 dock (0/1)",
+   "description": "v41 dock (0/1): 1 = a supporter covers from next door: its weapons dock only on the near side of the fight, on street cells within dockSupReach of its own beacon"
   },
   {
    "id": "doctrineFrom",
@@ -1208,21 +1243,21 @@
   {
    "id": "siteRaidHp25",
    "domain": "campaign",
-   "default": 100,
+   "default": 140,
    "group": "v38 small fight at Heat 25",
    "description": "v38 small fight at Heat 25: unit health percent (on top of the road raid's)"
   },
   {
    "id": "siteRaidHp50",
    "domain": "campaign",
-   "default": 100,
+   "default": 105,
    "group": "v38 small fight at Heat 50",
    "description": "v38 small fight at Heat 50: unit health percent (on top of the road raid's)"
   },
   {
    "id": "siteRaidHp75",
    "domain": "campaign",
-   "default": 100,
+   "default": 92,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: unit health percent (on top of the road raid's)"
   },
@@ -1278,14 +1313,14 @@
   {
    "id": "siteRaidWavePct50",
    "domain": "campaign",
-   "default": 70,
+   "default": 74,
    "group": "v38 small fight at Heat 50",
    "description": "v38 small fight at Heat 50: percent of the units of each wave"
   },
   {
    "id": "siteRaidWavePct75",
    "domain": "campaign",
-   "default": 65,
+   "default": 60,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: percent of the units of each wave"
   },
@@ -4232,7 +4267,7 @@
   {
    "id": "dockHit",
    "domain": "raid",
-   "default": 0,
+   "default": 1,
    "group": "v40 dock",
    "description": "v40 dock: 0 = corp snipers, mortars and EMPs cannot hit a beacon (v39 suppressed the operative); 1 = they still suppress the beacon as in v39"
   },
@@ -4298,6 +4333,41 @@
    "default": 0,
    "group": "v40 dock (0/1)",
    "description": "v40 dock (0/1): 1 = in a site raid or the PURGE the operative is a fixed beacon and each weapon it runs is docked on a socket (a street intersection) near it; 0 = v39 exactly (the operative stands on a cell and fires what it carries)"
+  },
+  {
+   "id": "dockSupKeep",
+   "domain": "raid",
+   "default": 0,
+   "group": "v41 dock (0/1)",
+   "description": "v41 dock (0/1): 1 = a supporter's own weapons stay with it in this fight (it covers with its own guns; they cannot be handed to the defender)"
+  },
+  {
+   "id": "dockSupMax",
+   "domain": "raid",
+   "default": 0,
+   "group": "v41 dock",
+   "description": "v41 dock: most weapons a supporter docks into a neighbor's fight (0 = no cap; their own site still needs its guns)"
+  },
+  {
+   "id": "dockSupPct",
+   "domain": "raid",
+   "default": 100,
+   "group": "v41 dock",
+   "description": "v41 dock: damage % of a supporter's docked weapons in a neighbor's fight (100 = full)"
+  },
+  {
+   "id": "dockSupReach",
+   "domain": "raid",
+   "default": 2,
+   "group": "v41 dock (with dockSupSide 1)",
+   "description": "v41 dock (with dockSupSide 1): cells from the supporter's own beacon within which its weapons may dock"
+  },
+  {
+   "id": "dockSupSide",
+   "domain": "raid",
+   "default": 0,
+   "group": "v41 dock (0/1)",
+   "description": "v41 dock (0/1): 1 = a supporter covers from next door: its weapons dock only on the near side of the fight, on street cells within dockSupReach of its own beacon"
   },
   {
    "id": "droneMend",
