@@ -1,30 +1,31 @@
 extends Node
-## Captures CityZoomTo (Campaign B: zoom to an exact building) on the real city, Solace only: a strip of frames from the
-## city view to the final street pose of a building next to the Solace HQ, a dense run of frames for the pop check, and
-## the final street pose at more lots. Windowed only:
-##   python tools/run_windowed.py --log <log> --timeout 1200 -- --resolution 1920x1080 \
-##       res://tools/b_capture/zoom_to_lot_capture.tscn -- --out=<dir> [--seed=7] [--strip=6] [--dense=0] [--lots=2] [--lot=x,y]
-## (--lot: the strip's lot instead of the first picker lot; the finals are the other picker lots.)
-## The city is dressed as the netrun street is (CityZoomToRun.dress, as the netrun street). Prints ZOOMTO lines (lot, face, band per frame).
+## Captures the Campaign B netrun street's zoom to an exact building (CityZoomTo / CityZoomToRun) in the real game on the
+## campaign's own city (RC1b: BStreetView on `gs.c.city_seed`, the rooms on the rules' room lots, drawn buildings; Solace
+## only): plays a seeded campaign (the flow driver's moves) to the first netrun street, holds the zoom and saves `--strip`
+## frames along it (city view to the in-street pose), then the landing with the rooms shown (final_1) and the in-street
+## pose after the next `--finals - 1` steps (each on the current room's own building). Prints ZOOMTO lines: the zoom room
+## and lot, the band per frame, and per counted room the rect centre by the live Camera3D (what room_rect uses) against
+## CityIsoCamera.project (the RC1b maths), the px error. Windowed only:
+##   python tools/run_windowed.py --log <log> --timeout 1500 -- --resolution 1920x1080 \
+##       res://tools/b_capture/zoom_to_lot_capture.tscn -- --out=<dir> [--seed=7] [--strip=6] [--finals=3]
 
-const VIEW := Vector2i(1920, 1080)
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const MAX_STEPS := 4000
+const CITY_WAIT_CAP := 3000
+const SETTLE := 40
+const LAND_SETTLE := 90
 
 var _out := "user://zoom_to_lot"
 var _seed := 7
 var _strip := 6
-var _dense := 0
-var _lots := 2
-var _settle_n := 40
-var _nolock := false
-var _topdown := 0.0
-var _lot_arg := Vector2i.ZERO
-var _has_lot_arg := false
-var _pitch := 0.0
-var _lift := 0.0
-var _default_street := false
-var _norules := false
-var _city: CityView3D = null
-var _tex: TextureRect = null
+var _finals := 3
+var game: BGame = null
+## --probe-lot=x,y [--probe-seed=N]: instead of the game, how city N's 3D view draws the building on that lot (the rules'
+## drawn-building predicate against the view's own skips: cleared landmark rects, pocket parks, the Solace park, kits),
+## with a shot looking down on it.
+var _probing := false
+var _probe := Vector2i.ZERO
+var _probe_seed := 7
 
 
 func _ready() -> void:
@@ -35,33 +36,24 @@ func _ready() -> void:
 			_seed = int(a.trim_prefix("--seed="))
 		elif a.begins_with("--strip="):
 			_strip = int(a.trim_prefix("--strip="))
-		elif a.begins_with("--dense="):
-			_dense = int(a.trim_prefix("--dense="))
-		elif a.begins_with("--lots="):
-			_lots = int(a.trim_prefix("--lots="))
-		elif a == "--default-street":
-			_default_street = true
-		elif a.begins_with("--lift="):
-			_lift = float(a.trim_prefix("--lift="))
-		elif a.begins_with("--pitch="):
-			_pitch = float(a.trim_prefix("--pitch="))
-		elif a.begins_with("--lot="):
-			var lp := a.trim_prefix("--lot=").split(",")
-			_lot_arg = Vector2i(int(lp[0]), int(lp[1]))
-			_has_lot_arg = true
-		elif a.begins_with("--topdown="):
-			_topdown = float(a.trim_prefix("--topdown="))
-		elif a == "--nolock":
-			_nolock = true
-		elif a == "--norules":
-			_norules = true
-		elif a.begins_with("--settle="):
-			_settle_n = int(a.trim_prefix("--settle="))
+		elif a.begins_with("--finals="):
+			_finals = int(a.trim_prefix("--finals="))
+		elif a.begins_with("--probe-lot="):
+			var lp := a.trim_prefix("--probe-lot=").split(",")
+			_probe = Vector2i(int(lp[0]), int(lp[1]))
+			_probing = true
+		elif a.begins_with("--probe-seed="):
+			_probe_seed = int(a.trim_prefix("--probe-seed="))
 	DirAccess.make_dir_recursive_absolute(_out)
+	if _probing:
+		_probe_run.call_deferred()
+		return
+	game = load("res://scenes/b/b_game.tscn").instantiate()
+	add_child(game)
 	_run.call_deferred()
 
 
-func _settle(n: int) -> void:
+func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
@@ -69,98 +61,147 @@ func _settle(n: int) -> void:
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_out.path_join(file))
+	print("ZOOMTO shot ", file)
+
+
+## Waits for the street view's city (built, chunks placed); null when the screen is not the netrun street.
+func _street_view() -> Control:
+	var v: Control = game.view if game.view != null and game.view.has_method("city_built") and game.view.has_method("room_rect") else null
+	if v == null:
+		return null
+	for i in CITY_WAIT_CAP:
+		if bool(v.call("city_built")) and v.get("_city") != null and (v.get("_city") as CityView3D).model != null:
+			break
+		await get_tree().process_frame
+	return v
+
+
+func _report(v: Control, tag: String) -> void:
+	var s: StreetState = game.gs.c.street
+	var city: CityView3D = v.get("_city")
+	var cfg := CityView3D.CONFIG
+	print("ZOOMTO %s in_street=%s zoom_room=%d lot=%s eye=%s yaw=%.1f pitch=%.1f" % [tag, str(v.get("in_street")), int(v.get("zoom_node")), str(v.get("zoom_lot")),
+		str((v.get("cam") as CityIsoCamera).eye()), (v.get("cam") as CityIsoCamera).yaw_deg, (v.get("cam") as CityIsoCamera).pitch_deg])
+	var k: float = v.size.x / float(city.size.x)
+	for id in BStreetStage.counted(s):
+		var rec: Dictionary = game.gs.room_lot(id)
+		var w: Vector3 = BStreetStage._marker_world(cfg, rec, city.model.ground_at(rec["pos"]))
+		var live: Vector2 = city.camera.unproject_position(w) * k
+		var iso: Vector2 = (v.get("cam") as CityIsoCamera).project(w)
+		var r: Rect2 = v.call("room_rect", id)
+		print("ZOOMTO   room %d lot=%s rect=%s live=%s iso=%s err_iso=%.1f px err_rect=%.1f px" % [id, str(rec["lot"]), str(r), str(live), str(iso),
+			iso.distance_to(live), r.get_center().distance_to(live) if r.has_area() else -1.0])
 
 
 func _run() -> void:
-	_city = CityView3D.new()
-	_city.name = "StreetCity"
-	_city.city_seed = _seed
-	_city.size = VIEW
-	add_child(_city)
-	_tex = TextureRect.new()
-	_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_tex.size = Vector2(VIEW)
-	_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_tex.stretch_mode = TextureRect.STRETCH_SCALE
-	_tex.texture = _city.get_texture()
-	CityZoomToRun.dress(_city, _tex)
-	add_child(_tex)
-	if _nolock:
-		_city.band_lock = -1
-	if _norules:
-		_city.set_zoom_rules(false)
-	var left := 3000
-	while (_city.model == null or not _city.built()) and left > 0:
-		left -= 1
+	game.new_campaign(_seed)
+	print("ZOOMTO seed=%d city_seed=%d" % [_seed, game.gs.c.city_seed])
+	var finals := 0
+	var last_k := -1
+	for n in MAX_STEPS:
+		var c: BCampaignState = game.gs.c
+		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and c.street.path.size() != last_k:
+			var v: Control = await _street_view()
+			if v != null:
+				last_k = c.street.path.size()
+				if finals == 0:
+					await _strip_frames(v)
+				else:
+					await _frames(LAND_SETTLE)
+				finals += 1
+				_report(v, "final_%d" % finals)
+				await _shot("final_%d.png" % finals)
+				if finals >= _finals:
+					break
+		var m: String = Driver.next_move(game.gs)
+		if m == "" or not bool(game.apply_intent(m)["ok"]):
+			break
+	print("ZOOMTO done finals=%d" % finals)
+	await _frames(5)
+	get_tree().quit(0)
+
+
+func _probe_run() -> void:
+	var city := CityView3D.new()
+	city.city_seed = _probe_seed
+	city.size = Vector2i(1920, 1080)
+	add_child(city)
+	var tex := TextureRect.new()
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tex.size = Vector2(1920, 1080)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.texture = city.get_texture()
+	CityZoomToRun.dress(city, tex)
+	add_child(tex)
+	for i in CITY_WAIT_CAP:
+		if city.model != null and city.built():
+			break
 		await get_tree().process_frame
-	var cfg := _city.cfg
-	var lots := CityZoomTo.lots_by_hq(cfg, _city.model, cfg.zr_b_street_hq, maxi(_lots, 1))
-	print("ZOOMTO seed=%d hq=%s rect=%s lots=%s" % [_seed, cfg.zr_b_street_hq, str(_city.model.hqs.get(cfg.zr_b_street_hq, _city.model.hqs.get(String(cfg.zr_b_street_hq)))), str(lots)])
-	if lots.is_empty():
-		get_tree().quit(2)
+	var cfg := city.cfg
+	var m := city.model
+	var st: BCampaignState = BCampaignSession.new_campaign(_seed).c
+	var bm := BCitySource.map_for(st, _probe_seed, BCampaignSession.TIERS)
+	var k := bm.cell_index_at(_probe)
+	print("ZOOMTO probe seed=%d lot=%s cell=%s top=%.2f drawn_building=%s" % [_probe_seed, str(_probe), str(bm.cells[k]) if k >= 0 else "-",
+		bm.tops[k] if k >= 0 else -1.0, str(bm.drawn_building(k))])
+	var park: Dictionary = CitySolaceParkKit.data(_probe_seed)
+	var park_lots := {}
+	for l: Vector2i in park.get("lots", []):
+		park_lots[l] = true
+	for n in m.prisms.size():
+		var pr: Dictionary = m.prisms[n]
+		if not (pr["cell"] as Rect2i).has_point(_probe):
+			continue
+		var drawn := false
+		for ck: Vector2i in m.chunks:
+			if (m.chunks[ck]["prisms"] as PackedInt32Array).has(n):
+				drawn = city._chunk_prisms(ck).has(n)
+		print("ZOOMTO probe prism %d cell=%s terr='%s' hq=%s h=%.2f y0=%.2f cleared=%s view_cut=%s pocket=%s solace_park_lot=%s solace_kit=%s drawn_in_chunk=%s" % [n,
+			str(pr["cell"]), str(pr["terr"]), str(pr.get("hq", false)), float(pr["h"]), float(pr["y0"]), str(city.is_cleared(pr["centre"])),
+			str(city.in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"]))), str(city.pocket_lots.has((pr["cell"] as Rect2i).position)),
+			str(park_lots.has(_probe)), str(CitySolaceKit.kit_of(cfg, pr, _probe_seed)), str(drawn)])
+	var look := CityIsoCamera.make(cfg, CityIsoCamera.lot_to_world(cfg, Vector2(_probe) + Vector2(0.5, 0.5), m.ground_at(Vector2(_probe))), 120.0, Vector2(1920, 1080))
+	city.set_iso(look)
+	await _frames(LAND_SETTLE)
+	await _shot("probe_lot.png")
+	var fin := CityZoomTo.street_pose_for_lot(cfg, m, _probe, Vector2(1920, 1080))
+	if fin != null:
+		city.zoom_street.set_hosts(CityZoomTo.host_keys(cfg, m, _probe))
+		city.set_iso(fin)
+		await _frames(LAND_SETTLE)
+		await _shot("probe_street.png")
+		# The lens-shift question (OPEN_ART_ITEMS #3): the building's corners by CityIsoCamera.project and by the live
+		# FRUSTUM Camera3D; the sheet marks both on the shot so the render says which is right.
+		var fp: Rect2i = CityZoomTo.footprint(m, _probe)
+		var top := CityZoomTo.building_top(m, _probe)
+		var g := m.ground_at(Vector2(_probe))
+		for y in [g, top]:
+			for corner in [Vector2(fp.position), Vector2(fp.end.x, fp.position.y), Vector2(fp.end), Vector2(fp.position.x, fp.end.y)]:
+				var w := CityIsoCamera.lot_to_world(cfg, corner, y)
+				print("ZOOMTO probe corner iso=%s live=%s" % [str(city.iso.project(w)), str(city.camera.unproject_position(w))])
+	get_tree().quit(0)
+
+
+## Holds the first street's zoom (its node stops advancing) and saves `_strip` frames along it, then lands it.
+func _strip_frames(v: Control) -> void:
+	for i in 20:
+		if v.get("zoom") != null:
+			break
+		await get_tree().process_frame
+	var city: CityView3D = v.get("_city")
+	var z: CityZoomToRun = v.get("zoom")
+	if z == null or not z.playing:
+		print("ZOOMTO no zoom playing (in_street=%s)" % str(v.get("in_street")))
 		return
-	var lot: Vector2i = _lot_arg if _has_lot_arg else lots[0]
-	var f := CityZoomTo.frontage(_city.model, lot)
-	if not bool(f["ok"]):
-		print("ZOOMTO no street face at %s" % str(lot))
-		get_tree().quit(3)
-		return
-	print("ZOOMTO lot=%s face=%s front=%s street=%s fp=%s" % [str(lot), str(f["face"]), str(f["front"]), str(f["street_lot"]), str(f["footprint"])])
-	var fin := CityZoomTo.street_pose_for_lot(cfg, _city.model, lot, Vector2(VIEW))
-	fin.target.y += _lift
-	fin.pitch_deg += _pitch
-	fin.shift_y = 0.0 if _pitch != 0.0 else fin.shift_y
-	var el := CityIsoCamera.world_to_lot(cfg, fin.eye())
-	var fl: Vector2 = f["front"]
-	for si in 9:
-		var pl := el.lerp(fl + Vector2(f["look"]) * 1.5, float(si) / 8.0)
-		var pi := CityZoomTo.prism_at(_city.model, Vector2i(floori(pl.x), floori(pl.y)))
-		print("ZOOMTO line %d lot=%s g=%.2f prism=%d top=%.2f street=%s" % [si, str(pl), _city.model.ground_at(pl), pi, (float(_city.model.prisms[pi]["y0"]) + float(_city.model.prisms[pi]["h"])) if pi >= 0 else -1.0, str(CityZoomTo.street_lots(_city.model).has(Vector2i(floori(pl.x), floori(pl.y))))])
-	if _default_street:
-		fin = CityZoomTarget.make(cfg).street_cam_at(cfg, 0.0, _city.model.ground_at(CityZoomTarget.make(cfg).frontage_lot()))
-	var pn := CityZoomTo.prism_at(_city.model, lot)
-	var pr: Dictionary = _city.model.prisms[pn]
-	print("ZOOMTO dbg3 centre=%s lot_world=%s poly0=%s" % [str(pr["centre"]), str(CityIsoCamera.lot_to_world(cfg, Vector2(lot) + Vector2(0.5, 0.5))), str((pr["poly"] as PackedVector2Array)[0])])
-	print("ZOOMTO dbg2 is_cleared=%s view_cut=%s" % [str(_city.is_cleared(pr["centre"])), str(_city.in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])))])
-	print("ZOOMTO dbg cleared=%s prism=%d y0=%.2f h=%.2f terr=%s g_front=%.2f eye=%s target=%s ge=%.2f lot_bu=%.2f" % [str(_city.cleared_lots().has(lot)), pn, float(pr["y0"]), float(pr["h"]), str(pr["terr"]), _city.model.ground_at(f["front"]), str(fin.eye()), str(fin.target), _city.model.ground_at(CityIsoCamera.world_to_lot(cfg, fin.eye())), cfg.lot_bu])
-	var start := CityZoomTo.city_pose(cfg, fin)
-	_city.zoom_street.set_hosts(CityZoomTo.host_keys(cfg, _city.model, lot))
-	if _topdown > 0.0:
-		fin = CityIsoCamera.make(cfg, CityIsoCamera.lot_to_world(cfg, Vector2(lot) + Vector2(0.5, 0.5), 6.0), _topdown, Vector2(VIEW))
-		start = fin.copy()
-	_city.set_iso(start)
-	await _settle(_settle_n * 3)
+	z.set_process(false)
+	var cfg := CityView3D.CONFIG
 	for k in _strip:
 		var w := float(k) / float(maxi(_strip - 1, 1))
-		_city.set_iso(CityZoomTo.cam_at(cfg, start, fin, w))
-		await _settle(_settle_n)
-		var ppb := CityZoomLayers.focus_ppb(_city.iso)
-		print("ZOOMTO strip %d w=%.3f ppb=%.2f band=%d zoom_band=%d melt=%.2f classes=%d" % [k, w, ppb, CityZoomRules.band_of(cfg, ppb), _city.zoom_street.band if _city.zoom_street != null else -1, _city.zoom_street.melt if _city.zoom_street != null else -1.0, _city.zoom_street.classes.size() if _city.zoom_street != null else -1])
-		if _city.zoom_street != null and _city.zoom_street.classes.has(pn):
-			print("ZOOMTO   target class=%s" % str(_city.zoom_street.classes[pn]))
-		var cw := Vector3(float(pr["centre"].x), float(pr["y0"]) + float(pr["h"]) * 0.5, float(pr["centre"].y))
-		var sp := _city.iso.project(cw)
-		var dn: CityZoomDress = _city.zoom_street.find_child("ZoomDress", false, false) as CityZoomDress if _city.zoom_street != null else null
-		print("ZOOMTO mark %d px=%s dress=%d detail=%.2f" % [k, str(sp), dn.quad_count if dn != null else -1, CityZoomTo.detail_at(cfg, ppb)])
+		city.set_iso(z.cam_at(w))
+		await _frames(SETTLE)
+		var ppb := CityZoomLayers.focus_ppb(city.iso)
+		print("ZOOMTO strip %d w=%.3f ppb=%.2f band=%d detail=%.2f" % [k, w, ppb, CityZoomRules.band_of(cfg, ppb), CityZoomTo.detail_at(cfg, ppb)])
 		await _shot("strip_%02d.png" % k)
-	for k in _dense:
-		var w := float(k) / float(maxi(_dense - 1, 1))
-		_city.set_iso(CityZoomTo.cam_at(cfg, start, fin, w))
-		await _settle(4)
-		print("ZOOMTO dense %d w=%.3f ppb=%.2f detail=%.3f" % [k, w, CityZoomLayers.focus_ppb(_city.iso), CityZoomTo.detail_at(cfg, CityZoomLayers.focus_ppb(_city.iso))])
-		await _shot("dense_%03d.png" % k)
-	for i in range(1, lots.size()):
-		if lots[i] == lot:
-			continue
-		var c := CityZoomTo.street_pose_for_lot(cfg, _city.model, lots[i], Vector2(VIEW))
-		var pri: Dictionary = _city.model.prisms[CityZoomTo.prism_at(_city.model, lots[i])]
-		print("ZOOMTO final lot=%s face=%s is_cleared=%s h=%.1f" % [str(lots[i]), str(CityZoomTo.frontage(_city.model, lots[i])["face"]), str(_city.is_cleared(pri["centre"])), float(pri["h"])])
-		_city.zoom_street.set_hosts(CityZoomTo.host_keys(cfg, _city.model, lots[i]))
-		_city.set_iso(c)
-		await _settle(_settle_n * 2)
-		await _shot("final_lot%d.png" % i)
-	for ck: Vector2i in _city.model.chunks:
-		if (_city.model.chunks[ck]["prisms"] as PackedInt32Array).has(pn):
-			print("ZOOMTO chunk %s built=%s drawn=%s zr_hidden=%s wall_skip=%s" % [str(ck), str(_city._chunks.has(ck)), str(_city._chunk_prisms(ck).has(pn)), str(_city.zr_hidden.has(pn)), str(_city.wall_skip.has(pn))])
-	print("ZOOMTO done")
-	get_tree().quit(0)
+	z.complete_motion()
+	await _frames(LAND_SETTLE)

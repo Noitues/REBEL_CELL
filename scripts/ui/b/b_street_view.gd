@@ -11,7 +11,12 @@ extends BView
 ## `WholeStreet`: the whole web small, with the frame's window. Golden mode (no city) draws the web as a flat diagram.
 ## Art seams: `StreetCity` (zoom-to-building, LOD as it zooms, the final street lighting: it is handed `cam` only),
 ## `RoomWeb` (room stickers / room art replace its placeholder markers; it needs `room_rect(id)`,
-## `room_footprint(id)` and the `go:ID` intent only). No motion (motion pass).
+## `room_footprint(id)` and the `go:ID` intent only).
+## Art (zoom to building on RC1b): a drawn city lands on the in-street pose (BStreetStage.street_pose: on the netrun
+## street, looking at the current room, before the first step the first option, and its options); the first time a street
+## shows, CityZoomToRun plays the zoom from the city view down to it (the jack-in's dive time; the rooms show when it
+## lands); `room_rect` / `room_footprint` are placed by the live Camera3D on that pose. Headless, or no pose fits: the
+## RC1b iso framing.
 
 const RING_COL: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI, Palette.TEXT_LO]
 ## Dimmed rooms (not counted toward the 6): alpha of their fill and edge (art NOTES call 3: x0.6).
@@ -37,6 +42,14 @@ var _city: CityView3D = null
 var _tex: TextureRect = null
 var _grounded: bool = false
 var _focus: float = 0.0
+## Art (zoom to building): the room the camera zoomed to (BStreetStage.zoom_room) and its building's lot, the zoom from
+## the city view playing / played (once per street, kept across the view being remade after a fight: `_zoomed_street`),
+## and whether `cam` is the in-street pose.
+var zoom_node: int = -1
+var zoom_lot: Vector2i = Vector2i.ZERO
+var zoom: CityZoomToRun = null
+static var _zoomed_street: String = ""
+var in_street: bool = false
 
 
 func _ready() -> void:
@@ -85,16 +98,8 @@ func city_seed() -> int:
 ## corp tints, the r6 grade, ink and fog); the netrun band held (see-through LOD and the map grade); the network decal
 ## hidden; the G1 2D finish on the picture (as NeonCity).
 static func stage_city(city: CityView3D, tex: CanvasItem) -> void:
-	city.add_child(CityViewMotion.make(city))
-	city.band_lock = CityLod.Band.NETRUN
-	var net: Node3D = city.layer(&"network")
-	if net != null:
-		net.visible = false
-	city.set_zoom_rules(true)
-	city.set_zoom_layers(false)
-	var finish: ShaderMaterial = city.finish_material()
-	tex.material = finish
-	city.set_finish_2d(finish != null)
+	# Art: the same dress plus the B street light (CityZoomToRun.dress: zr_b_street_light on the zoom street's post look).
+	CityZoomToRun.dress(city, tex)
 
 
 func _process(_d: float) -> void:
@@ -175,18 +180,30 @@ func _place() -> void:
 		var rooms: Dictionary = {}
 		for node in s.nodes():
 			rooms[node.id] = gs.room_lot(node.id)
-		cam = BStreetStage.city_camera(cfg, _poly, s, rooms, _focus, vs, safe, ground)
+		# Art (zoom to building): a drawn city lands on the in-street pose (the camera on the netrun street looking at the
+		# zoom room and its options); headless, or when no pose holds the counted rooms, RC1b's iso framing.
+		var pose: CityIsoCamera = null
+		if _city != null and _city.model != null:
+			var streets: Dictionary = CityZoomTo.street_lots(_city.model)
+			pose = BStreetStage.street_pose(cfg, _poly, s, rooms, vs, safe, ground, func(l: Vector2i) -> bool: return streets.has(l))
+		in_street = pose != null
+		cam = pose if pose != null else BStreetStage.city_camera(cfg, _poly, s, rooms, _focus, vs, safe, ground)
 		if _city != null:
 			# The city renders at art's reference width (its zoom bands are px per BU at 1920 wide), scaled to the view.
 			var rs: Vector2 = vs * (BStreetStage.REF_VIEW.x / vs.x)
 			_city.set_view_size(Vector2i(rs.round()))
-			_city.set_iso(cam)
+			_seat_city(s, rooms)
 		if _tex != null:
 			_tex.visible = true
+		var px: Callable = _px_fn()
 		for node in s.nodes():
-			_rects[node.id] = BStreetStage.city_room_rect(cfg, cam, rooms[node.id], ground)
-			_feet[node.id] = BStreetStage.footprint(cfg, cam, rooms[node.id], ground)
-		_street_px = BStreetStage.street_px(cfg, cam, _poly, ground)
+			if in_street:
+				_rects[node.id] = BStreetStage.pose_room_rect(cfg, cam, rooms[node.id], ground, px)
+				_feet[node.id] = BStreetStage.pose_footprint(cfg, rooms[node.id], ground, px)
+			else:
+				_rects[node.id] = BStreetStage.city_room_rect(cfg, cam, rooms[node.id], ground)
+				_feet[node.id] = BStreetStage.footprint(cfg, cam, rooms[node.id], ground)
+		_street_px = BStreetStage.pose_street_px(cfg, _poly, ground, px) if in_street else BStreetStage.street_px(cfg, cam, _poly, ground)
 		# Rooms framed out of the safe rect (far layers) are not drawn over the top bar or the legend.
 		var keep: Array[int] = BStreetStage.counted(s)
 		for id in _rects.keys():
@@ -202,7 +219,76 @@ func _place() -> void:
 				var node: StreetNodeState = n
 				_rects[node.id] = BStreetStage.schematic_rect(safe, li, node.row, _focus)
 	if _web != null:
+		_web.visible = not zooming()
 		_web.queue_redraw()
+
+
+## Art: points the city at `cam`. The first in-street pose of a street plays the zoom from the city view down to it
+## (CityZoomToRun over the jack-in's dive; the rooms show when it lands); a later step (or a re-layout) seats the pose at
+## once. The zoom room's building and its options' buildings are kept out of the occluder melt.
+func _seat_city(s: StreetState, rooms: Dictionary) -> void:
+	zoom_node = BStreetStage.zoom_room(s)
+	var rec: Dictionary = rooms.get(zoom_node, {})
+	zoom_lot = rec.get("lot", Vector2i.ZERO)
+	if in_street and _city.zoom_street != null:
+		_city.zoom_street.set_hosts(_host_keys(s, rooms))
+	var key: String = "%d/%d/%d" % [s.seed, s.st, s.layers.size()]
+	if zooming():
+		zoom.final_cam = cam
+	elif in_street and _zoomed_street != key:
+		_zoomed_street = key
+		if zoom != null and is_instance_valid(zoom):
+			zoom.queue_free()
+		zoom = CityZoomToRun.new()
+		zoom.name = "CityZoomToRun"
+		_city.add_child(zoom)
+		zoom.finished.connect(_on_zoom_landed)
+		zoom.start(_city, zoom_lot, cam)
+		if _city.zoom_street != null:
+			_city.zoom_street.set_hosts(_host_keys(s, rooms))  # start() set the lot's own street walls: ours are the rooms
+	else:
+		_city.set_iso(cam)
+
+
+func _on_zoom_landed() -> void:
+	_place()
+
+
+## True while the zoom from the city view to the street plays (the rooms show when it lands).
+func zooming() -> bool:
+	return zoom != null and is_instance_valid(zoom) and zoom.playing
+
+
+## The prisms of the counted rooms' buildings (prism key -> true): the subject of the in-street frame, never melted.
+func _host_keys(s: StreetState, rooms: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	if _city == null or _city.model == null:
+		return out
+	var cells: Array[Rect2i] = []
+	for id in BStreetStage.counted(s):
+		var r: Dictionary = rooms.get(id, {})
+		if not r.is_empty():
+			cells.append(r["cell"])
+	for pr: Dictionary in _city.model.prisms:
+		for c in cells:
+			if (pr["cell"] as Rect2i).intersects(c):
+				out[int(pr["key"])] = true
+				break
+	return out
+
+
+## Screen px (of this view) of a world point under `cam`: the live Camera3D's projection (CityView3D renders at art's
+## reference width, scaled to the view) when the city shows `cam`, else BStreetStage.pose_px.
+func _px_fn() -> Callable:
+	var c3: Camera3D = _city.camera if _city != null and not zooming() else null
+	if c3 != null and c3.projection == Camera3D.PROJECTION_FRUSTUM:
+		c3 = null  # a lens-shifted frustum: unproject_position disagrees with the render maths (open), use pose_px
+	var k: float = _view_size().x / maxf(float(_city.size.x), 1.0) if _city != null else 1.0
+	var pose: CityIsoCamera = cam
+	return func(w: Vector3) -> Vector2:
+		if c3 != null and c3.is_inside_tree():
+			return Vector2.INF if c3.is_position_behind(w) else c3.unproject_position(w) * k
+		return BStreetStage.pose_px(pose, w)
 
 
 ## The part of the view the rooms are framed in (px): under the top bar, over the legend.

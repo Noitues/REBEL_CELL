@@ -255,44 +255,6 @@ static func bands(cfg: CityConfig, start: CityIsoCamera, fin: CityIsoCamera, n: 
 	return out
 
 
-## A building lot next to HQ `corp` (tests and captures until the rules hand over real lot ids): the first of lots_by_hq,
-## or `fallback` when there is none.
-static func lot_by_hq(cfg: CityConfig, m: CityModel, corp: StringName, fallback: Vector2i = Vector2i.ZERO) -> Vector2i:
-	var ls := lots_by_hq(cfg, m, corp, 1)
-	return ls[0] if not ls.is_empty() else fallback
-
-
-## The building lots near HQ `corp`, one per building, up to `count`: the lots in the rings zr_to_hq_rings.x .. y
-## round the HQ rect that hold a non-HQ building (more than one lot, at least zr_to_min_h_bu tall) with a street face,
-## nearest ring first, then lot y, then x.
-static func lots_by_hq(cfg: CityConfig, m: CityModel, corp: StringName, count: int) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	if not m.hqs.has(corp) and not m.hqs.has(String(corp)):
-		return out
-	var hq: Rect2i = m.hqs[corp] if m.hqs.has(corp) else m.hqs[String(corp)]
-	var seen := {}
-	for ring in range(maxi(cfg.zr_to_hq_rings.x, 1), maxi(cfg.zr_to_hq_rings.y, cfg.zr_to_hq_rings.x) + 1):
-		var r := hq.grow(ring)
-		for y in range(r.position.y, r.end.y):
-			for x in range(r.position.x, r.end.x):
-				var l := Vector2i(x, y)
-				if hq.grow(ring - 1).has_point(l):
-					continue
-				var n := prism_at(m, l)
-				if n < 0 or (m.prisms[n]["cell"] as Rect2i) == hq:
-					continue
-				var fp := footprint(m, l)
-				if fp.get_area() < 2 or float(m.prisms[n]["h"]) < cfg.zr_to_min_h_bu:
-					continue
-				if seen.has(fp) or not bool(frontage(m, l)["ok"]):
-					continue
-				seen[fp] = true
-				out.append(l)
-				if out.size() >= count:
-					return out
-	return out
-
-
 static func _own_street_lot(r: Rect2i, lot: Vector2i, n: Vector2i) -> Vector2i:
 	if n.y != 0:
 		return Vector2i(lot.x, r.position.y - 1 if n.y < 0 else r.end.y)

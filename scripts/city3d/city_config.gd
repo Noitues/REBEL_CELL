@@ -1768,11 +1768,6 @@ extends Resource
 ## straight in (log ppb) to the dolly's start (zr_dolly_ppb.x, at the near-ortho zr_dolly_fov0) over `zr_to_push_share` of the path, then dollies (CityZoomRules.dolly_cam) to the lot's own street pose.
 @export var zr_to_city_ppb: float = 4.0
 @export var zr_to_push_share: float = 0.4
-## A lot "near" an HQ (CityZoomTo.lots_by_hq; tests and captures until the rules hand over real lot ids): the rings x .. y lots out from the HQ rect. The first rings round the Solace HQ are its
-## garden (pods among trees, no street frontage to read), so the search starts past it.
-@export var zr_to_hq_rings: Vector2i = Vector2i(9, 16)
-## ... and a building at least this tall (BU over its base) on more than one lot (single-lot prisms may be the view's pocket fill, not drawn).
-@export var zr_to_min_h_bu: float = 6.0
 ## The final street pose (CityZoomTo.street_pose_for_lot) stands IN the lot's real street and looks down it at the frontage, so the frame is a street (the target and its neighbours' shopfronts,
 ## the road, sky up the street), not a lone tower: the eye stands `zr_to_across_share` of the street's depth out from the face (the street counted up to `zr_to_street_max_lots` lots), up to
 ## `zr_to_back_lots` lots back along the street (only on street lots; the side with the most street behind wins, ties the first tangent), and aims at the face line `zr_to_aim_ahead_lots` past the
@@ -1788,8 +1783,18 @@ extends Resource
 @export var zr_to_horizon: float = 0.2
 ## The street's two walls the camera stands between (CityZoomTo.host_keys): the prisms this many lots either way along the street on both sides, kept out of the occluder melt.
 @export var zr_to_row_lots: int = 8
-## The HQ the Campaign B netrun street is next to until the rules hand over the room lots (designer 2026-11-16: "Always solace").
-@export var zr_b_street_hq: StringName = &"solace"
+## The Campaign B netrun street's in-street pose (BStreetStage.street_pose, RC1b's rooms on their real buildings): the camera stands ON the netrun street (BCityMap.street_polyline), behind
+## the room it zooms to (the current room; before the first step the first option) and looks down the street at it and its options, `zr_to_net_eye_bu` BU over the street, pitched down
+## `zr_to_net_pitch_deg` (a low look down the street: the rooms' buildings spread up the frame instead of stacking on the horizon), the street camera's lens (zr_fov, zr_near). It backs off
+## from `zr_to_net_back_lots.x` to `.y` lots behind the room in `zr_to_net_back_step` steps until every counted room (the current one and its options) lands inside the view's safe rect;
+## none fits: the RC1b iso framing (BStreetStage.city_camera).
+@export var zr_to_net_eye_bu: float = 9.0
+@export var zr_to_net_pitch_deg: float = 18.0
+@export var zr_to_net_back_lots: Vector2 = Vector2(1.0, 10.0)
+@export var zr_to_net_back_step: float = 0.5
+## ... and when no pose at that eye holds them (both sides' rooms right at the street's start), the eye rises in steps of
+## zr_to_net_eye_bu up to this much more, looking down at the rooms' middle (never flatter than zr_to_net_pitch_deg).
+@export var zr_to_net_rise_max_bu: float = 63.0
 ## The Campaign B street's light (CityZoomToRun.dress -> CityZoomStreet.light, the post look only): zr_* key -> value used instead of the shared one, so the final street on a real lot reads
 ## (designer 2026-11-16: "final street view will adjust the lighting to be pleasing"). The netrun (A) street keeps the shared values. Tuned so the lit shop row reads warm against a cool
 ## blue-violet sky: a lower black point (no crushed murk), a cool fog that layers the far towers, a cooler sky ramp; zr_stage_rows 0: no widened road (the camera stands in the real street).
