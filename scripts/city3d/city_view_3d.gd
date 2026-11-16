@@ -1525,6 +1525,7 @@ func _on_model(m: CityModel) -> void:
 	_build_terrain_tex(m)
 	_build_lamps(m)
 	_build_neon(m)
+	_build_park_dress(m)
 	if can_render():
 		CityChunkGeometry.start(cfg, m)  # jack-in prewarm: every chunk's ground, parks and lanes on worker threads
 	if network != null and m.terrain != null:
@@ -1921,6 +1922,41 @@ func warm_strip_context(m: CityModel) -> Dictionary:
 		"is_river": func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)}
 
 
+var park_dress_nodes: Array[Node3D] = []
+
+
+## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
+func _build_park_dress(m: CityModel) -> void:
+	for nd in park_dress_nodes:
+		if is_instance_valid(nd):
+			nd.queue_free()
+	park_dress_nodes.clear()
+	CityParkDress.no_tree.clear()
+	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
+		return
+	var zone: Dictionary = warm_strip_context(m)["zone"]
+	var dress := CityParkDress.plan(cfg, m.city_seed, CityParkKit.parks_in(m.city_seed, cfg.city_rect), zone, CitySolaceParkKit.lot_set(m.city_seed))
+	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
+	if ms["ground"] != null:
+		var mi := MeshInstance3D.new()
+		mi.name = "ParkDress"
+		mi.mesh = ms["ground"]
+		mi.material_override = _ground_mat
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_to_layer(&"props", mi)
+		park_dress_nodes.append(mi)
+	if ms["glow"] != null:
+		var gi := MeshInstance3D.new()
+		gi.name = "ParkDressGlow"
+		gi.mesh = ms["glow"]
+		gi.material_override = _lane_mat
+		gi.layers = 1 << (WORLD_LAYER - 1)
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_to_layer(&"props", gi)
+		park_dress_nodes.append(gi)
+
+
 func _build_neon(m: CityModel) -> void:
 	if neon != null:
 		neon.queue_free()
@@ -1931,11 +1967,19 @@ func _build_neon(m: CityModel) -> void:
 	var plaza_lots: Array = []
 	for pz: Dictionary in m.plazas:
 		plaza_lots.append(pz["lot"])
-	var quads := CityNeonKit.plan(cfg, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
+	# Round 39: a building the view does not draw (the wall / pocket skips, the cleared landmark rects) carries no neon: nothing may float over an empty lot.
+	var shown: Array[Dictionary] = []
+	for n9 in m.prisms.size():
+		var p9: Dictionary = m.prisms[n9]
+		if wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
+			continue
+		shown.append(p9)
+	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
 	if art_look and cfg.corp_color_on and cfg.r6_look:
 		var sc := warm_strip_context(m)
 		quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
 		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
+		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
 	neon_quads = quads.size()
 	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:

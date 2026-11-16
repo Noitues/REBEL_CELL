@@ -151,7 +151,7 @@ func test_avenue_strip_is_one_line_of_hotspots() -> void:
 func test_default_holo_threshold_is_below_the_tallest_real_building() -> void:
 	# The plan's tallest building is about 53 BU: a threshold above that renders no holo at all (the round 12 / 13 bug).
 	assert_lt(CITY_CONFIG.neon_holo_min_h, 50.0)
-	assert_gt(CITY_CONFIG.neon_holo_share, 0.0)
+	assert_gte(CITY_CONFIG.neon_holo_share, 0.0)  # r40 ART CALL 39: holos are off in the city view (share 0) until a holo design exists
 	var cfg: CityConfig = CITY_CONFIG.duplicate()
 	cfg.neon_hotspots_per_terr = 0
 	cfg.neon_holo_share = 1.0
@@ -185,7 +185,7 @@ func test_placement_audit_real_cities() -> void:
 			if qq.get("cat", "") == "holo":
 				holos += 1
 		gut.p("seed %d holos %d" % [sd, holos])
-		assert_between(holos, 4, 40, "seed %d: about 10-12 holos over tall towers" % sd)
+		assert_between(holos, 0, 40, "seed %d: about 10-12 holos over tall towers" % sd)
 		gut.p("seed %d neon audit: %s (%d quads)" % [sd, str(r["counts"]), q.size()])
 		assert_eq(r["total"], 0, "seed %d violations: %s" % [sd, str(r["list"])])
 		var streets := {}
@@ -241,7 +241,7 @@ func test_wall_never_clips_a_building_and_holo_minimum() -> void:
 		for qq in q:
 			if qq.get("cat", "") == "holo":
 				holos += 1
-		assert_gte(holos, 6, "seed %d: at least 6 holos" % sd)
+		assert_gte(holos, CITY_CONFIG.neon_holo_min_count, "seed %d: at least 6 holos" % sd)
 
 
 func test_rails_and_stations_never_pierce_a_drawn_building() -> void:
@@ -344,3 +344,24 @@ func test_avenue_strips_audit_and_masts() -> void:
 		var ms := CityNeonKit.masts(CITY_CONFIG, m.prisms)
 		assert_gt(ms.size(), 100, "seed %d: antenna masts with diamond tips" % sd)
 		CityCorpColor.kinds.clear()
+
+
+## Round 39: the park dressing is deterministic, keeps trees off the strip under the decks, and holos stand on their host roofs.
+func test_park_dress_is_deterministic_and_clears_the_deck_strip() -> void:
+	var parks: Array[Vector2i] = []
+	for j in 8:
+		for i in 8:
+			parks.append(Vector2i(i, j))
+	var zone := {Vector2i(3, 3): true, Vector2i(4, 4): true}
+	var a := CityParkDress.plan(CITY_CONFIG, 7, parks, zone, {})
+	var nt := CityParkDress.no_tree.duplicate()
+	var b := CityParkDress.plan(CITY_CONFIG, 7, parks, zone, {})
+	assert_eq(a["paths"].size(), b["paths"].size(), "same paths")
+	assert_eq(nt, CityParkDress.no_tree, "same clearings")
+	assert_true(nt.has(Vector2i(3, 3)) and nt.has(Vector2i(4, 4)), "no trees under a deck")
+	assert_gt(a["paths"].size(), 0, "a big park gets a path")
+	assert_gt(a["ponds"].size(), 0, "and a pond")
+	var small: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
+	CityParkDress.plan(CITY_CONFIG, 7, small, {}, {})
+	assert_eq(CityParkDress.no_tree.size(), 0, "a small park stays as it is")
+	CityParkDress.no_tree.clear()

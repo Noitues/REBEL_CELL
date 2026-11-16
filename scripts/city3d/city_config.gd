@@ -469,12 +469,30 @@ extends Resource
 @export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
 @export var neon_on: bool = true
 ## G1 round 17: at least this many holo ads per city (the tallest non-Solace towers of at least `neon_holo_floor_h` BU get the rest).
-@export var neon_holo_min_count: int = 8
+@export var neon_holo_min_count: int = 0
+## Round 39: the bay bank highlight (gain, half width in lots).
+@export var bay_bank_gain: float = 1.0
+@export var bay_bank_half_lots: float = 0.06
+## Round 39: park dressing (CityParkDress): on, the least connected park lots to dress, the share of park lots left as tree-free clearings, path half width (lots) / colour / lit core colour, pond colour.
+@export var park_dress_on: bool = true
+@export var park_dress_min_lots: int = 20
+@export var park_clearing_share: float = 0.22
+@export var park_path_half_lots: float = 0.1
+@export var park_path_color: Color = Color(0.34, 0.38, 0.30)
+@export var park_path_glow: Color = Color(0.55, 0.95, 0.5)
+@export var park_pond_color: Color = Color(0.04, 0.2, 0.42)
+## Round 39: the gap (BU) between a holo ad's base and its host's roof (the mount).
+@export var neon_holo_gap_bu: float = 0.6
 @export var neon_holo_floor_h: float = 14.0
 ## G1 round 14b: the tree underglow alpha, the holo projection beam gain, and whether the plan's own ground interchange stubs are hidden under the new flyovers.
 @export var neon_tree_glow_alpha: float = 0.0
 @export var neon_holo_beam: float = 0.22
 @export var hide_plan_ramps: bool = true
+## Round 37 (rule 16): draw the plan's own interchange ramps whose ends land on road lots (de-duplicated within this many metres of a drawn ramp); drop view-invented ramps that do not land on road lots; the largest deck-to-raster centre offset (BU) the audit accepts.
+@export var plan_ramps_on: bool = true
+@export var plan_ramp_dedup_m: float = 120.0
+@export var ramp_road_only: bool = true
+@export var road_deck_offset_bu: float = 12.0
 ## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
 @export var district_tints: Dictionary = {"halcyon": Color(0.20, 0.62, 0.66), "meridian": Color(0.72, 0.42, 0.24), "orbital": Color(0.26, 0.36, 0.95), "rebel_cell": Color(0.70, 0.22, 0.60), "": Color(0.45, 0.35, 0.80)}
 @export var district_tint_k: float = 0.5
@@ -500,7 +518,7 @@ extends Resource
 @export var neon_blade_share: float = 0.45
 @export var neon_roof_logo_share: float = 0.15
 @export var neon_holo_min_h: float = 24.0
-@export var neon_holo_share: float = 0.85
+@export var neon_holo_share: float = 0.0
 ## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
 @export var neon_spill_alpha: float = 0.08
 ## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
@@ -1027,6 +1045,9 @@ extends Resource
 @export var r6_avenue_half_lots: float = 0.4
 @export var r6_avenue_core_half_lots: float = 0.17
 @export var r6_avenue_core_cap: float = 1.05
+## Round 36: pieces per lot along an avenue (the band follows the ground) and its lift over the highest ground under it (BU).
+@export var r6_avenue_sub: int = 4
+@export var r6_avenue_lift: float = 0.3
 @export var r6_avenue_palette: Array[Color] = [Color(0.05, 1.0, 0.25), Color(0.0, 0.8, 1.0), Color(0.30, 0.22, 1.0), Color(1.0, 0.6, 0.0)]
 @export var r6_avenue_core_gain: float = 1.0
 @export var r6_avenue_halo_gain: float = 0.6

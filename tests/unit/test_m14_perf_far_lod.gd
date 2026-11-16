@@ -21,7 +21,7 @@ func before_each() -> void:
 
 
 func before_all() -> void:
-	model = CityModel.build(cfg, 7, PART)
+	model = CityModel.build(cfg, 7, CityWindow.densest(7, 64))  # a dense built window of the layout, wider than PART so distant blocks remain (the fixed PART went to park with layout P1)
 
 
 func after_each() -> void:
@@ -190,7 +190,7 @@ func test_the_combat_target_building_and_its_neighbours_are_full_lod() -> void:
 			far += 1
 			assert_true(CityLod.prism_far(cfg, model.prisms[n], held, 0.0), "distant block %d is far LOD" % n)
 	assert_gt(near, 5, "neighbours round the subject")
-	assert_gt(far, 15, "distant blocks take the far LOD")  # P1: merged and park-bounded blocks, about 15% fewer buildings than before
+	assert_gt(far, 50, "distant blocks take the far LOD")
 	# An orthographic or subject-less shot keeps everything full.
 	var ortho := CityIsoCamera.make(cfg, Vector3.ZERO, 200.0, Vector2(1142, 640))
 	assert_false(CombatBackdrop.far_keep(cfg, {"subject": shot["subject"], "camera": ortho}).has_area(), "ortho: no far LOD")

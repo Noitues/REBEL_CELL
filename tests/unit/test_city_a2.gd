@@ -204,7 +204,8 @@ func test_features_are_deterministic_and_complete() -> void:
 			continue
 		if k == "ramps" and CITY_CONFIG.interchange_on and CITY_CONFIG.hide_plan_ramps:
 			# The plan's ground ramp stubs are hidden under the round-10 flyovers: either they are drawn or the flyovers replace them.
-			assert_eq(int(pa["quads"]), 0, "plan ramps hidden")
+			if not CITY_CONFIG.plan_ramps_on:
+				assert_eq(int(pa["quads"]), 0, "plan ramps hidden")  # round 37: with plan_ramps_on the plan ramps that land on road lots are drawn
 			assert_gt(int(a["parts"]["flyovers"]["quads"]), 0, "ramps replaced by flyovers")
 			continue
 		assert_gt(int(pa["quads"]), 0, "%s drawn" % k)
