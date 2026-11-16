@@ -54,7 +54,7 @@ Implements the morning rulings 2-5 below (design note `docs/design/campaign_b/RE
   legal; every room its own building).
 - Open questions for the designer: (a) the other corps' HQ districts still stand in the 3D city (art's city model; the
   rules use only Solace's): hide or keep as neutral blocks? (b) a road raid's cells grow with the route's length (one
-  cell can be 4-8 lots on a long route), so a raid's grid is the route's street plan at that coarseness; or keep 2-lot
+  cell is 2-12 lots, median 7, over the 60 routes of seeds 1-4), so a raid's grid is the route's street plan at that coarseness; or keep 2-lot
   cells and cut only the last stretch before our HQ?
 
 ### 2026-11-16 — Campaign B port: designer morning rulings (real city, Solace only, integration)

@@ -78,6 +78,7 @@ func test_stations_stand_on_real_buildings() -> void:
 
 
 func test_road_raids_cut_legal_city_layouts() -> void:
+	var cls: Array = []
 	for seed in SEEDS:
 		var m := _map(seed)
 		for col in range(1, TIERS + 1):
@@ -89,6 +90,10 @@ func test_road_raids_cut_legal_city_layouts() -> void:
 					assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag + ": every path cell holds a real street")
 					if lanes == 1 and (r["tries"] as Array).size() > 0:
 						gut.p("%s: cut after %s" % [tag, r["tries"]])
+					if lanes == 1:
+						cls.append(int(r["city"]["cell_lots"]))
+	cls.sort()
+	gut.p("road raid cell lots (1 lane, %d routes): min %d median %d max %d" % [cls.size(), cls[0], cls[cls.size() / 2], cls[-1]])
 
 
 func test_site_raids_cut_legal_city_layouts() -> void:
