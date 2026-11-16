@@ -1601,6 +1601,34 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_lod_lab_plan.gd": {
+			"seconds": 25.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_lod_lab_math.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_rules.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_r2.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_flicker.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_stage.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_layers.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_tide_raid_grade.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

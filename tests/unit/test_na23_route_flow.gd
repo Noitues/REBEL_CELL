@@ -398,3 +398,32 @@ func test_the_operative_token_has_a_loaded_texture_and_sits_on_the_current_room(
 	assert_same(tex, o.token_texture(), "the token holds one cached texture (a fresh load() per draw drew white)")
 	var want := o.sticker_pos(String(opts[0])) + StreetRouteOverlay.TOKEN_OFFSET_R * o.sticker_radius()
 	assert_lt(o.token_center().distance_to(want), 3.0, "the token stands at the current room's marker, by its pin offset")
+
+
+## V1h B2 (B-099): at 1280 x 720 the DECISION camera keeps every offered room's sticker inside the usable area, and that area
+## starts right of the host's ROUTE window (its px width holds at any height), so no sticker sits under the window.
+func test_the_decision_fits_every_option_clear_of_the_route_window() -> void:
+	var s := RunManager.netrun
+	var win := _scene._panel.find_child("RouteWindow", true, false) as Control
+	var checked := 0
+	var from_ids: Array[StringName] = [&""]
+	for n in s.run.map.all_nodes():
+		from_ids.append(StringName(n["id"]))
+	for from in from_ids:
+		s.run.current_node_id = from
+		s.run.phase = RunState.Phase.MAP
+		_scene._show_current()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var v := _view()
+		if v == null or not is_instance_valid(v) or s.available_nodes().is_empty():
+			continue
+		win = _scene._panel.find_child("RouteWindow", true, false) as Control
+		var u := v.usable_rect(v.size)
+		if win != null:
+			assert_gte(v.get_global_rect().position.x + u.position.x, win.get_global_rect().end.x,
+				"from %s: the usable area starts right of the ROUTE window" % from)
+		var dec: NetrunPose = v._dec_state["pose"]
+		assert_true(v.options_fit(dec, v.run_state()["options"]), "from %s: every option's sticker is inside the usable area" % from)
+		checked += 1
+	assert_gt(checked, 3, "decisions were checked")
