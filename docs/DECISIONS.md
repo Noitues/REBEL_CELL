@@ -34,6 +34,47 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: transitions v5 rulings, raid and HQ screens to a commercial bar, T2 / T4 redone
+The designer, on art-pass's transitions storyboard v5 (A-144), question by question:
+1. **T2 / T4 timing:** "1.2s is fine, and 0.8s back is fine."
+2. **BLOCK SERVER bio lab:** "Biolab is good, but doens't seem to fit in it 3d building. As such, ditch the pipes coming
+   fromt he top going straight up. Let's add more detail to the specimen." Built as a kit room.
+3. **HQ workshop and raids: separate screens, not one tabbed overlay**, to the quality of the designer's reference
+   screenshots of a released auto-battler (a talent picker with a portrait card and ability cards, a combat setup with
+   inventory left and per-character item slots along the bottom, a shop of item and hero cards with prices): "This is
+   the sort of quality I am looking for visually." References: `D:/rc_tmp/port_b/art_review/v5/ref_*.webp` (quality bar
+   only; nothing is copied from them). Raids are "a sequence of events: 1. Review incoming state 2. Shop 3. Place
+   operatives 4. Execute it 5. Results/Reward screen ... these can all be different screens and given a much higher
+   quality." Recruit: "like guildrun with portrait, details, etc, and a cost." Weapons: "a shop, likely paired with a
+   roster screen". Talents: "do not need to be a tree, but can just be what the operative has. We can have a dossier
+   that shows all the possible things each operative could have for player planning".
+4. **Advance choice (T5):** "A simple sticker over the original site saying STAY and another over the newly acquired site
+   saying GO can be good enough." **Lost raid (T8):** "a results screen stamped in corporate ink saying somethign like
+   'Target Acquired'".
+5. **T2 street to room, redone.** The designer: the netrun view is NOT squares of 3D renders from another camera. "Look
+   at the original golden plates, we have cutaways of the buildings as seen from street level, and the nodes connected
+   by lines ... We can see inside that room, which should be our 3d modeled room. Not from some different angle, but as
+   if we were looking from the street level camera and just hide the wall in front of it." The transition only moves
+   the camera into the combat position: "Not changing the room, or anything, just room as is, and we move camera into
+   place." No boxed render expanding into the fight: "We should just be showign the street int he combat view with the
+   chosne room positioned as needed for the combat view, and the rest of the netrun rooms have their walls un-hidden.
+   Signage, fancy street effects, lighting, all of that should remain". Generic signage (LEAFLET, ORBITAL, CHLORO, HOTEL)
+   "is not good looking and should never pass a critical eye". MAINFRAME is the real MAINFRAME shop, rendered only
+   within the Rebel Cell territory; keep the 3D room model approach and add the MAINFRAME sign as building / room decor.
+6. **T4 fight end, redone.** Only the wheel dissolves to bits ("Why are we makign the whole screen a bunch of bits?!"),
+   the bits flow back to the 3D room behind; meanwhile the room changes to our color (won) or flickers our color for a
+   second and stays corporate (lost). Won: the reward screen (it may bloom as bits from the room); closing it fades to
+   bits toward the room and the rewards fly as bits to where they were added; then the combat camera reverses
+   (un-rotate / un-tilt / pan) to the full netrun street; the room walls dissolve again and the lines / outlines redraw.
+   Lost: after the wheel dissolves, the loss screen appears as bits rising from the bottom of the screen, typewritering
+   into the page; on close the combat camera returns to the netrun camera, the room walls do NOT dissolve again (the lost
+   room's wall shows), then the netrun zoom reverses back to the city / raid view. "No to the glitching failed run view."
+Build notes: the raid's five steps already exist as states of the raid view (S8c-S8e: brief, armory / shop, place,
+playback, result); splitting them into full screens and the HQ recruit / weapons + roster / talents dossier screens is
+a screens slice after art sets the look.
+7. **Underground share:** RC2 places about 40 % of netrun rooms underground (seeds 1-8); the designer: "40% is fine".
+   The frame span cap stays 40 BU (art may tune it from the RC2 table).
+
 ### 2026-11-16 — Campaign B: the real-city look is integrated, underground netrun rooms, plate beauty while zooming
 The designer, on the RC1b views (map, route line, street rooms on real buildings):
 1. **RC1b is a first pass, not final:** "Looks like the 2d prototype hacked onto the screen where the 3d city lives, not

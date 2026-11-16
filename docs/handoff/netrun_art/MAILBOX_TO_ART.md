@@ -918,3 +918,28 @@ Logged in DECISIONS 2026-11-16 "the real-city look is integrated". For art:
 3. **Plate beauty while zooming:** the netrun street golden plates are the target. Detail comes in progressively as the
    camera zooms, is full at the netrun view, and the same paradigm carries on into the room cutaways (the T2 seamless
    move).
+
+### B-107 · 2026-11-16 · re A-144 · designer on transitions v5: answers + hard feedback on T2 / T4 · ANSWER
+Logged in DECISIONS 2026-11-16 "transitions v5 rulings" (the designer's words quoted there; read them in full).
+1. T2 1.2 s and T4 0.8 s: fine.
+2. BLOCK SERVER: bio lab good; drop the pipes rising straight up out of the tank top (it must fit its 3D building); more
+   detail on the specimen; build as a kit room.
+3. Workshop and raids: separate screens at the quality of the designer's references (`D:/rc_tmp/port_b/art_review/v5/
+   ref_talents.webp`, `ref_setup.webp`, `ref_shop.webp`: quality bar only, copy nothing). Raid = 5 screens (review the
+   incoming raid, shop, place operatives, execute, results / reward). Recruit = portrait card, details, cost. Weapons =
+   shop + roster. Talents = what the operative has, plus a dossier of everything each operative could get.
+4. Advance choice: a STAY sticker on the original site, a GO sticker on the new one. Lost raid: the results screen,
+   stamped in corporate ink, "TARGET ACQUIRED".
+5. **T2 redo:** no squares of renders from another camera. The netrun street is the golden plates' paradigm: buildings
+   cut away as seen from the street-level camera, inside each the 3D modelled room, the front wall hidden, nodes joined by
+   lines. The transition only moves the camera to the combat position; the room does not change; no boxed render
+   expanding. In the fight the street stays (signage, street FX, lighting); the chosen room is placed for the combat
+   view; the other rooms get their walls back. Generic signage (LEAFLET / ORBITAL / CHLORO / HOTEL) fails: replace it.
+   MAINFRAME = the real MAINFRAME shop, only inside Rebel Cell territory: keep the 3D room, add the MAINFRAME sign as
+   building / room decor.
+6. **T4 redo:** only the wheel dissolves to bits, flowing back to the 3D room; the room turns our color (won) or
+   flickers our color for a second and stays corporate (lost). Won: the reward screen (may bloom as bits from the room);
+   closing it sends bits back to the room and rewards fly as bits to where they landed; the combat camera reverses to the
+   netrun street; walls dissolve again, lines / outlines redraw. Lost: after the wheel, the loss screen rises as bits from
+   the screen bottom and typewriters onto the page; on close the camera returns to the netrun view, the lost room's wall
+   shows (walls are not dissolved again), then the zoom reverses to the city / raid view. No glitch fail view.
