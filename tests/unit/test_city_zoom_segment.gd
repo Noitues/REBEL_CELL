@@ -149,6 +149,7 @@ func test_a_cross_street_or_an_occluder_rejects_a_run() -> void:
 func _strict_cfg() -> CityConfig:
 	var c := _cfg.duplicate() as CityConfig  # a copy: the loaded config stays read-only
 	c.zr_segment_relaxed = false
+	c.zr_run_on = false  # B-103: the staged pick would take the core run; this pins the strict-only picker
 	return c
 
 
@@ -177,12 +178,14 @@ func test_no_strict_run_falls_back_to_the_default_target_lengthened() -> void:
 
 func test_the_relaxed_pick_takes_the_fewest_cross_streets_and_no_road_still_falls_back() -> void:
 	assert_true(_cfg.zr_segment_relaxed, "shipped: relaxed when no strict run exists")
+	var rc := _cfg.duplicate() as CityConfig  # a copy with the B-103 staged pick off: the relaxed order itself
+	rc.zr_run_on = false
 	var gaps: Array[int] = []
 	for x in range(-40, 41, 4):
 		gaps.append(x)
 	var sc := _street(-40, 40, gaps)
-	var a := CityZoomSegment.pick(_cfg, sc[0], sc[1], Vector2i(0, 0), 8, _flat, 6)
-	var b := CityZoomSegment.pick(_cfg, sc[0], sc[1], Vector2i(0, 0), 8, _flat, 6)
+	var a := CityZoomSegment.pick(rc, sc[0], sc[1], Vector2i(0, 0), 8, _flat, 6)
+	var b := CityZoomSegment.pick(rc, sc[0], sc[1], Vector2i(0, 0), 8, _flat, 6)
 	var t: CityZoomTarget = a["target"]
 	assert_not_null(t, "a relaxed run")
 	assert_false(bool(a["strict"]))

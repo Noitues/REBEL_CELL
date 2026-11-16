@@ -94,6 +94,30 @@ cannot reach the length. View only. The designer reviews the captures in the mor
 - Open (designer): the player word for a supporter's reduced share ("covering at 15%" kept from the page; "cover" also
   names COVER FIRE and the cover readout, NAME_MAP row SY4a).
 
+### 2026-11-16 — Art: the staged street covers the whole netrun run (B-103, option 1 of A-132; art/staged-street-run)
+View only; no rule, state, save or schema change. Build ruled option 1 while the designer sleeps; the look is DRAFT for review.
+1. **One run per target.** `CityZoomStreet.set_target(t)` with a layered target (`CityZoomTarget.for_layers`) builds a `CityZoomRun`
+   once: the 3 staged rows over the segment plus `zr_run_margin_lots` (1) each end; every lot from the staged rows back to the
+   camera line plus `zr_run_back_lots` (1) melts (buildings there are hidden as occluders, hosts never; the lots draw as wet
+   forecourt, near cross streets included); every gap in the frontage row (cross street, empty lot) gets a view-only infill building.
+   While the street camera stands on the run (`CityZoomRun.on_cam`: Street band, staging on, the target's look, eye inside the run)
+   the occluder classes, the staged road and the road mesh rect are the run's, fixed for the whole slide. Off the run (or
+   `zr_run_on` false, or no layered target) the round-3 per-camera staging is unchanged; the City band is untouched.
+2. **Infill look.** The nearest frontage building within `zr_run_fill_search_lots` (4) is the facade template (key, territory,
+   ink, setbacks), the height the mean of the nearest buildings either side, flat roof, plain family mesh, the view's building
+   material (same facade grammar and zoom uniforms); the storefront dressing treats it as a frontage building. Never in the model.
+3. **Picker.** `CityZoomSegment.check_staged` scores the run on the staged maps (`CityZoomRun.staged_maps`): eligible, no pose
+   gated, at most `zr_run_max_fill_share` (0.35) of the frontage row filled (the staging closes gaps in a wall; it does not invent
+   one). `pick` order: strict, then staged (min pose score, then lot / look), then relaxed. The slope gate still applies.
+- Landmark and staged-compound lots (`CityView3D.cleared_lots`) are `solid`: never melted, scored as towers, never a gap, so the
+  picker rejects a run whose camera they block (the landmarks are not prisms; without this the end cameras stood in Meridian's HQ).
+- Seed 7 measured (full city, anchor Meridian HQ 48,40): an 8-layer (centre 53.5,47.5) and a 10-layer run (49.5,53.5), both
+  looking N, stage clean (7 / 8 infill lots, min pose score 0.56 / 0.47). Slide: one chunk and one road rebuild on entry; the
+  per-camera storefront dressing still rebuilds every ~2 layers (0.4-0.7 s). A pick near a flat site takes ~2.5-3 s. Around Halcyon, Orbital and Solace every eligible run fails the slope gate
+  (A2 terrain), so those still fall back to the relaxed pick.
+- Open questions for the designer: (a) the infill look (template facade vs a dedicated gap building); (b) whether hills should be
+  staged too (flatten the ground under the run) so Halcyon / Orbital / Solace get staged runs; (c) the 0.35 fill cap.
+
 ### 2026-11-16 — Art: the netrun zoom target grows with street depth; a per-site segment picker (art/zoom-segment, for S8a2)
 View only; no rule or state change. Answers build's S8a2 ask (the street camera runs off the 12-lot default segment).
 1. **Length from layers.** `CityZoomTarget.for_layers(cfg, layers, centre, look)`: half length = layers x
