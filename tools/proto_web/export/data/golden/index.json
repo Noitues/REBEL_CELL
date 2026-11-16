@@ -1,13 +1,13 @@
 {
  "fights": 51,
- "raids": 34,
+ "raids": 32,
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,
   "fights_covered_tags": 308,
-  "raids_candidates": 128,
-  "raids_universe_tags": 79,
-  "raids_covered_tags": 79,
+  "raids_candidates": 132,
+  "raids_universe_tags": 82,
+  "raids_covered_tags": 82,
   "fights_uncovered": [],
   "raids_uncovered": []
  },
@@ -418,160 +418,148 @@
    "moves": 12
   },
   {
-   "file": "raids/09_raid50_w_mortar.json",
-   "kind": "raid",
-   "id": "raid50-w-mortar",
-   "moves": 15
-  },
-  {
-   "file": "raids/10_raid75_map_spur.json",
-   "kind": "raid",
-   "id": "raid75-map-spur",
-   "moves": 15
-  },
-  {
-   "file": "raids/11_rref_redirect_ok_50.json",
-   "kind": "raid",
-   "id": "rref-redirect-ok-50",
-   "moves": 16
-  },
-  {
-   "file": "raids/12_raid75_fortress.json",
-   "kind": "raid",
-   "id": "raid75-fortress",
-   "moves": 19
-  },
-  {
-   "file": "raids/13_raid50_lockdown.json",
-   "kind": "raid",
-   "id": "raid50-lockdown",
-   "moves": 17
-  },
-  {
-   "file": "raids/14_raid50_slots_1site.json",
-   "kind": "raid",
-   "id": "raid50-slots-1site",
-   "moves": 11
-  },
-  {
-   "file": "raids/15_raid50_w_cross.json",
-   "kind": "raid",
-   "id": "raid50-w-cross",
-   "moves": 14
-  },
-  {
-   "file": "raids/16_raid50_w_bulwark.json",
-   "kind": "raid",
-   "id": "raid50-w-bulwark",
-   "moves": 15
-  },
-  {
-   "file": "raids/17_raid50_w_flak.json",
-   "kind": "raid",
-   "id": "raid50-w-flak",
-   "moves": 13
-  },
-  {
-   "file": "raids/18_raid50_map_avenue.json",
-   "kind": "raid",
-   "id": "raid50-map-avenue",
-   "moves": 15
-  },
-  {
-   "file": "raids/19_raid50_map_parallel.json",
-   "kind": "raid",
-   "id": "raid50-map-parallel",
-   "moves": 13
-  },
-  {
-   "file": "raids/20_raid50_map_tjunction.json",
-   "kind": "raid",
-   "id": "raid50-map-tjunction",
-   "moves": 15
-  },
-  {
-   "file": "raids/21_raid50_map_ring.json",
-   "kind": "raid",
-   "id": "raid50-map-ring",
-   "moves": 15
-  },
-  {
-   "file": "raids/22_raid50_map_corner.json",
-   "kind": "raid",
-   "id": "raid50-map-corner",
-   "moves": 13
-  },
-  {
-   "file": "raids/23_raid50_map_winding.json",
-   "kind": "raid",
-   "id": "raid50-map-winding",
-   "moves": 18
-  },
-  {
-   "file": "raids/24_raid50_map_fan.json",
-   "kind": "raid",
-   "id": "raid50-map-fan",
-   "moves": 13
-  },
-  {
-   "file": "raids/25_raid50_map_split.json",
-   "kind": "raid",
-   "id": "raid50-map-split",
-   "moves": 13
-  },
-  {
-   "file": "raids/26_raid50_map_downtown.json",
-   "kind": "raid",
-   "id": "raid50-map-downtown",
-   "moves": 15
-  },
-  {
-   "file": "raids/27_raid50_map_bridge.json",
-   "kind": "raid",
-   "id": "raid50-map-bridge",
-   "moves": 15
-  },
-  {
-   "file": "raids/28_raid50_map_wide.json",
-   "kind": "raid",
-   "id": "raid50-map-wide",
-   "moves": 13
-  },
-  {
-   "file": "raids/29_raid50_map_siege.json",
-   "kind": "raid",
-   "id": "raid50-map-siege",
-   "moves": 14
-  },
-  {
-   "file": "raids/30_siteraid_25_1.json",
+   "file": "raids/09_siteraid_25_1.json",
    "kind": "raid",
    "id": "siteraid-25-1",
    "moves": 13
   },
   {
-   "file": "raids/31_raid50_nest.json",
+   "file": "raids/10_raid50_w_mortar.json",
    "kind": "raid",
-   "id": "raid50-nest",
+   "id": "raid50-w-mortar",
+   "moves": 15
+  },
+  {
+   "file": "raids/11_raid75_map_spur.json",
+   "kind": "raid",
+   "id": "raid75-map-spur",
+   "moves": 15
+  },
+  {
+   "file": "raids/12_rref_redirect_ok_50.json",
+   "kind": "raid",
+   "id": "rref-redirect-ok-50",
    "moves": 16
   },
   {
-   "file": "raids/32_raid50_tall.json",
+   "file": "raids/13_raid75_fortress.json",
    "kind": "raid",
-   "id": "raid50-tall",
+   "id": "raid75-fortress",
+   "moves": 19
+  },
+  {
+   "file": "raids/14_raid50_lockdown.json",
+   "kind": "raid",
+   "id": "raid50-lockdown",
    "moves": 17
   },
   {
-   "file": "raids/33_siteraid_50_2.json",
+   "file": "raids/15_raid50_slots_1site.json",
    "kind": "raid",
-   "id": "siteraid-50-2",
+   "id": "raid50-slots-1site",
+   "moves": 11
+  },
+  {
+   "file": "raids/16_raid50_w_cross.json",
+   "kind": "raid",
+   "id": "raid50-w-cross",
+   "moves": 14
+  },
+  {
+   "file": "raids/17_raid50_w_bulwark.json",
+   "kind": "raid",
+   "id": "raid50-w-bulwark",
+   "moves": 15
+  },
+  {
+   "file": "raids/18_raid50_w_flak.json",
+   "kind": "raid",
+   "id": "raid50-w-flak",
    "moves": 13
   },
   {
-   "file": "raids/34_siteraid_75_0.json",
+   "file": "raids/19_raid50_map_avenue.json",
    "kind": "raid",
-   "id": "siteraid-75-0",
-   "moves": 10
+   "id": "raid50-map-avenue",
+   "moves": 15
+  },
+  {
+   "file": "raids/20_raid50_map_parallel.json",
+   "kind": "raid",
+   "id": "raid50-map-parallel",
+   "moves": 13
+  },
+  {
+   "file": "raids/21_raid50_map_tjunction.json",
+   "kind": "raid",
+   "id": "raid50-map-tjunction",
+   "moves": 15
+  },
+  {
+   "file": "raids/22_raid50_map_ring.json",
+   "kind": "raid",
+   "id": "raid50-map-ring",
+   "moves": 15
+  },
+  {
+   "file": "raids/23_raid50_map_corner.json",
+   "kind": "raid",
+   "id": "raid50-map-corner",
+   "moves": 13
+  },
+  {
+   "file": "raids/24_raid50_map_winding.json",
+   "kind": "raid",
+   "id": "raid50-map-winding",
+   "moves": 18
+  },
+  {
+   "file": "raids/25_raid50_map_fan.json",
+   "kind": "raid",
+   "id": "raid50-map-fan",
+   "moves": 13
+  },
+  {
+   "file": "raids/26_raid50_map_split.json",
+   "kind": "raid",
+   "id": "raid50-map-split",
+   "moves": 13
+  },
+  {
+   "file": "raids/27_raid50_map_downtown.json",
+   "kind": "raid",
+   "id": "raid50-map-downtown",
+   "moves": 15
+  },
+  {
+   "file": "raids/28_raid50_map_bridge.json",
+   "kind": "raid",
+   "id": "raid50-map-bridge",
+   "moves": 15
+  },
+  {
+   "file": "raids/29_raid50_map_wide.json",
+   "kind": "raid",
+   "id": "raid50-map-wide",
+   "moves": 13
+  },
+  {
+   "file": "raids/30_raid50_map_siege.json",
+   "kind": "raid",
+   "id": "raid50-map-siege",
+   "moves": 14
+  },
+  {
+   "file": "raids/31_dock_purge_4.json",
+   "kind": "raid",
+   "id": "dock-purge-4",
+   "moves": 20
+  },
+  {
+   "file": "raids/32_raid50_nest.json",
+   "kind": "raid",
+   "id": "raid50-nest",
+   "moves": 16
   }
  ]
 }
