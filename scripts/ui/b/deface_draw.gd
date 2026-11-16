@@ -81,7 +81,7 @@ static func die_cut(ci: CanvasItem, poly: PackedVector2Array, fill: Color, look:
 		var sh := PackedVector2Array()
 		for v in p:
 			sh.append(v + SHADOW_OFFSET * (1.0 + lift * 0.25))
-		ci.draw_colored_polygon(sh, Color(0, 0, 0, SHADOW_ALPHA))
+		ci.draw_colored_polygon(sh, Color(Palette.CLEAR, SHADOW_ALPHA))
 	for p in cut:
 		ci.draw_colored_polygon(p, cut_col)
 		ci.draw_polyline(_closed(p), key_col, look.keyline_px, true)
@@ -91,7 +91,7 @@ static func die_cut(ci: CanvasItem, poly: PackedVector2Array, fill: Color, look:
 	var band := Rect2(r.position, Vector2(r.size.x, r.size.y * look.gloss_share))
 	var gloss: Array = Geometry2D.intersect_polygons(poly, rect_poly(band, 0.0))
 	for g in gloss:
-		ci.draw_colored_polygon(g, Color(1, 1, 1, look.gloss_alpha))
+		ci.draw_colored_polygon(g, Color(Palette.NO_TINT, look.gloss_alpha))
 
 
 ## A rectangle as a polygon with corners rounded by `radius` px.
@@ -169,7 +169,7 @@ static func rim_bits(ci: CanvasItem, centre: Vector2, r: float, a0: float, a1: f
 		var px: int = look.bits_px.x + (absi(hash([seed, k, 1])) % maxi(1, look.bits_px.y - look.bits_px.x + 1))
 		var a: float = a0 + span * u
 		var at: Vector2 = centre + Vector2.from_angle(a) * (r + (k % 3) * px * 0.5)
-		var col: Color = Color.WHITE if u < hot else look.bits_color
+		var col: Color = Palette.WHITE_HOT if u < hot else look.bits_color
 		col.a = 1.0 - u * 0.6
 		ci.draw_string(f, at, bit_glyph(seed, k), HORIZONTAL_ALIGNMENT_CENTER, -1, px, col)
 

@@ -192,6 +192,7 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 	var v: Control = add_child_autofree(VIEW.new())
 	v.size = Vector2(1280, 720)
 	v.call("refresh", gs)
+	v.call("flush_pencil")  # the view lays its pencil once per frame; the test lays it now
 	var fs: TakeoverSession = gs.ss.fs
 	var before: Dictionary = TakeoverForecast.board_of(fs.s)
 	for n in ["Wheel", "StickerLayer", "PencilLayer", "FxLayer"]:
@@ -216,6 +217,7 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 		pen = v.get_node("PencilLayer").get_node("Pencil") as PencilSet
 		for i in fs.s.segs.size():
 			v.call("set_hover", i)
+			v.call("flush_pencil")
 			if fs.can_target(c, i):
 				var want: Array = fs.preview_targets(c, i)
 				for k in want.size():
@@ -234,9 +236,39 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 	fs.s.outcome = "won"
 	v.set("held", -1)
 	v.call("refresh", gs)
+	v.call("flush_pencil")
 	pen = v.get_node("PencilLayer").get_node("Pencil") as PencilSet
 	assert_eq(pen.word_of("win_word").text, "OURS NOW")
 	assert_not_null(pen.mark("win_ring"))
 	assert_not_null(v.find_child("Move_continue", true, false), "CONTINUE sticker")
 	assert_null(v.find_child("Loaded", true, false), "the hand is not shown on the win")
 	assert_null(v.get_node_or_null("Commit"), "no COMMIT on the win")
+
+
+## Orphans (B-102 follow-up): rebuilds keep the pencil layer and SEND IT in the tree (the same nodes, never re-entered),
+## and the pencil is laid once per frame however many rebuilds or hovers came before it.
+func test_rebuilds_keep_the_pencil_and_send_it_and_lay_the_pencil_once() -> void:
+	var gs: BCampaignSession = _campaign_at_fight()
+	assert_not_null(gs, "the seeded campaign reaches a fight")
+	var v: Control = add_child_autofree(VIEW.new())
+	v.size = Vector2(1280, 720)
+	v.call("refresh", gs)
+	v.call("flush_pencil")
+	var layer: Node = v.get_node("PencilLayer")
+	var commit: Node = v.get_node("Commit")
+	var exits: Array[int] = [0]
+	layer.tree_exiting.connect(func() -> void: exits[0] += 1)
+	commit.tree_exiting.connect(func() -> void: exits[0] += 1)
+	var pen := layer.get_node("Pencil") as PencilSet
+	var laid: Array[int] = [0]
+	pen.child_entered_tree.connect(func(_n: Node) -> void: laid[0] += 1)
+	for k in 5:
+		v.call("refresh", gs)
+		v.call("set_hover", k)
+	assert_eq(v.get_node("PencilLayer"), layer, "one pencil layer for the view's life")
+	assert_eq(v.get_node("Commit"), commit, "one SEND IT for the view's life")
+	assert_eq(exits[0], 0, "neither leaves the tree on a rebuild")
+	assert_eq(laid[0], 0, "no pencil laid before the frame")
+	assert_eq(v.get_child(v.get_child_count() - 1).name, &"FxLayer", "the FX layer stays on top")
+	v.call("flush_pencil")
+	assert_true(bool(v.get("_pencil_dirty")) == false, "flushed")

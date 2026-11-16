@@ -59,15 +59,18 @@ var _prev: Dictionary = {}
 var _committing: bool = false
 var _clock: float = 0.0
 var _replay_clock: float = 0.0
+## Set when the pencil must be laid again (rebuild, hover); `_process` / `flush_pencil` lays it.
+var _pencil_dirty: bool = false
 
 
 func _rebuild() -> void:
-	# The pencil layer stays across rebuilds (PencilSet keeps the marks still laid, wipes the rest).
-	if _pencil != null and _pencil.get_parent() == self:
-		remove_child(_pencil)
-	if _commit != null and _commit.get_parent() == self:
-		remove_child(_commit)
-	clear(self)
+	# The pencil layer and SEND IT stay in the tree across rebuilds (PencilSet keeps the marks still laid, wipes the
+	# rest; the sticker bakes once): only the rest is freed, and the kept two are moved back into their layer order
+	# (move_child, so their subtrees never leave and re-enter the tree).
+	for ch in get_children():
+		if ch != _pencil and ch != _commit:
+			remove_child(ch)
+			ch.queue_free()
 	_faces.clear()
 	fs = gs.ss.fs
 	var s: TakeoverState = fs.s
@@ -86,11 +89,11 @@ func _rebuild() -> void:
 		_pencil = _layer("PencilLayer", _draw_pencil)
 		_pen = PencilSet.under(_pencil)
 	else:
-		add_child(_pencil)
+		move_child(_pencil, -1)
 	_fx = _layer("FxLayer", _draw_fx)
 	if s.outcome != "" and replay == null:
 		_build_outcome(s)
-	_lay_pencil()
+	_pencil_dirty = true
 	set_process(true)
 
 
@@ -104,8 +107,16 @@ func _layer(n: String, f: Callable) -> Control:
 	return c
 
 
+## Lays the pencil now if a rebuild or hover asked for it (tests; the view itself lays it once per frame).
+func flush_pencil() -> void:
+	if _pencil_dirty:
+		_pencil_dirty = false
+		_lay_pencil()
+
+
 func _process(delta: float) -> void:
 	_clock += delta
+	flush_pencil()  # many rebuilds / hovers within one frame lay the pencil once (its strokes are the costly nodes)
 	if replay != null:
 		_replay_clock += delta
 		if _replay_clock >= look.replay_step_s:
@@ -420,8 +431,13 @@ func _build_corp(s: TakeoverState) -> void:
 			_commit.position = Vector2(RIGHT_X + 20, 560)
 			_commit.pressed.connect(_commit_pressed)
 		_commit.disabled = replay != null
-		add_child(_commit)
+		if _commit.get_parent() == self:
+			move_child(_commit, -1)
+		else:
+			add_child(_commit)
 	elif _commit != null:
+		if _commit.get_parent() == self:
+			remove_child(_commit)
 		_commit.queue_free()
 		_commit = null
 	_update_hud()
@@ -567,7 +583,7 @@ func set_hover(i: int) -> void:
 		return
 	hover = i
 	_update_hud()
-	_lay_pencil()
+	_pencil_dirty = true
 	_wheel.queue_redraw()
 	_fx.queue_redraw()
 
@@ -788,6 +804,12 @@ func _ink(k: String) -> GreasePencilMark.Ink:
 	return GreasePencilMark.Ink.THREAT if k == DefaceMarks.INK_THREAT else GreasePencilMark.Ink.PLAN
 
 
+## The pencil progress a mark is laid at: written on (AUTO) while motion animates; fully written (driven, 1.0) when
+## nothing animates (headless, reduced motion), so a retired mark is freed at once instead of waiting on a wipe.
+func _pa() -> float:
+	return PencilSet.AUTO if Motion.animating() else 1.0
+
+
 ## Lays the grease pencil for what shows now (PencilSet: marks kept between passes write on once, gone ones wipe).
 func _lay_pencil() -> void:
 	if _pen == null:
@@ -819,11 +841,11 @@ func _lay_values(s: TakeoverState) -> void:
 			var spot: Dictionary = sticker_spot(i, k, String(st["word"]))
 			var w: Vector2 = PencilSet.word_size(String(st["value"]), look.pencil_num_step)
 			_pen.word("val_%d_%s" % [i, st["id"]], String(st["value"]), (spot["value_at"] as Vector2) + (spot["tan"] as Vector2) * w.x * 0.5,
-				look.pencil_num_step, GreasePencilMark.Ink.PLAN)
+				look.pencil_num_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
 	for b in s.pw:
 		var a: float = boundary_angle(int(b))
 		_pen.word("wall_%d" % int(b), DefaceMarks.wall_text(), CENTER + Vector2.from_angle(a) * (R_OUT - look.status_inset),
-			look.pencil_num_step, GreasePencilMark.Ink.PLAN)
+			look.pencil_num_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
 
 
 ## The forecast at rest (wedge marks) and, on hover, the numbered arrows feeding the wedge.
@@ -836,8 +858,8 @@ func _lay_forecast(s: TakeoverState) -> void:
 		if bool(m["arrow"]):
 			var x0: Vector2 = p + Vector2(-w.x * 0.5 - look.mark_arrow_px - 4.0, 0)
 			_pen.stroke("fa_%d" % i, PencilShapes.arrow(PackedVector2Array([x0, x0 + Vector2(look.mark_arrow_px, 0)]),
-				look.mark_arrow_px * 0.4, SEED_ARROW + i), ink)
-		_pen.word("fm_%d" % i, String(m["text"]), p, look.pencil_step, ink)
+				look.mark_arrow_px * 0.4, SEED_ARROW + i), ink, _pa())
+		_pen.word("fm_%d" % i, String(m["text"]), p, look.pencil_step, ink, 1.0, _pa())
 	_lay_steps(DefaceMarks.hover_steps(fc["trace"], s, hover), "hv")
 
 
@@ -866,12 +888,12 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 			var from: Vector2 = seg_point(src, R_OUT - look.step_circle_px)
 			var mid: Vector2 = CENTER + (from.lerp(c, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger)
 			_pen.stroke(key + "_a", PencilShapes.arrow(PencilShapes.bezier(from, mid, c + (c - mid).normalized() * -look.step_circle_px, 24),
-				look.mark_arrow_px * 0.6, SEED_ARROW + k), ink)
-		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k)
-		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink)
+				look.mark_arrow_px * 0.6, SEED_ARROW + k), ink, _pa())
+		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k, _pa())
+		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink, 1.0, _pa())
 		var ww: Vector2 = PencilSet.word_size(String(st["word"]), look.pencil_num_step)
 		var side: Vector2 = tan if tan.x >= 0.0 else -tan
-		_pen.word(key + "_w", String(st["word"]), c + side * (look.step_circle_px + 4.0 + ww.x * 0.5), look.pencil_num_step, ink)
+		_pen.word(key + "_w", String(st["word"]), c + side * (look.step_circle_px + 4.0 + ww.x * 0.5), look.pencil_num_step, ink, 1.0, _pa())
 
 
 ## The aim while a program is held: legal loops, the WORM picks numbered in the session's order with one line through
@@ -885,16 +907,16 @@ func _lay_aim() -> void:
 	for i in a["legal"]:
 		if not picked.has(int(i)):
 			_pen.circle("loop_%d" % int(i), seg_point(int(i), (R_IN + R_OUT) / 2.0), Vector2(look.loop_radius, look.loop_radius * 0.9),
-				GreasePencilMark.Ink.PLAN, SEED_LOOP + int(i))
+				GreasePencilMark.Ink.PLAN, SEED_LOOP + int(i), _pa())
 	if hover < 0:
 		return
 	var hp: Vector2 = seg_point(hover, (R_IN + R_OUT) / 2.0)
 	if not (a["why"] as Dictionary).is_empty():
 		var r: float = look.slash_radius
-		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.THREAT, SEED_SLASH)
-		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.THREAT)
+		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.THREAT, SEED_SLASH, _pa())
+		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.THREAT, _pa())
 		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_step,
-			GreasePencilMark.Ink.THREAT)
+			GreasePencilMark.Ink.THREAT, 1.0, _pa())
 		return
 	var route := PackedVector2Array([look.held_at])
 	var rim: Vector2 = seg_point(hover, R_OUT + look.step_stagger)
@@ -904,9 +926,9 @@ func _lay_aim() -> void:
 		if int(p["n"]) > 1:
 			route.append(q)
 		var rr: float = look.pick_radius
-		_pen.circle("pick_%d" % int(p["seg"]), q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), PencilSet.AUTO, int(p["n"]) == 1)
-		_pen.word("pick_n_%d" % int(p["seg"]), str(int(p["n"])), q + Vector2(rr, -rr) * 0.8, look.pencil_step, GreasePencilMark.Ink.PLAN)
-	_pen.stroke("aim", _one(route), GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_ARROW, true)
+		_pen.circle("pick_%d" % int(p["seg"]), q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(), int(p["n"]) == 1)
+		_pen.word("pick_n_%d" % int(p["seg"]), str(int(p["n"])), q + Vector2(rr, -rr) * 0.8, look.pencil_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
+	_pen.stroke("aim", _one(route), GreasePencilMark.Ink.PLAN, _pa(), 0.0, false, SEED_ARROW, true)
 
 
 ## The COMMIT replay: the played steps stay as numbered pencil.
@@ -924,9 +946,9 @@ func _lay_replay() -> void:
 func _lay_win() -> void:
 	var st: Dictionary = DefaceMarks.outcome_stamp(fs.s)
 	var r: float = R_OUT + look.win_ring_pad
-	_pen.circle("win_ring", CENTER, Vector2(r, r), GreasePencilMark.Ink.PLAN, SEED_RING, PencilSet.AUTO, true)
+	_pen.circle("win_ring", CENTER, Vector2(r, r), GreasePencilMark.Ink.PLAN, SEED_RING, _pa(), true)
 	_pen.word("win_word", String(st["pencil"]), CENTER + Vector2(-R_OUT * 0.75, -R_OUT - look.win_ring_pad), look.pencil_big_step,
-		GreasePencilMark.Ink.PLAN, 1.0, PencilSet.AUTO, 0.0, -0.08, true)
+		GreasePencilMark.Ink.PLAN, 1.0, _pa(), 0.0, -0.08, true)
 
 
 # ---------------------------------------------------------------- FX (held sticker, bits, temporary label, stamp)
