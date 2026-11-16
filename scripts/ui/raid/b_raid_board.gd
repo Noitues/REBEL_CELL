@@ -27,6 +27,9 @@ var ev: Dictionary = {}
 var frame: Dictionary = {}
 ## Dim the board (the aftermath).
 var dim: bool = false
+## The raid look (scripts/ui/raid/look, RaidLookSkin) draws the posts as beacons and the playback frame: skip the
+## placeholder marks for those (the routes, sites, slots and hover stay here).
+var look_on: bool = false
 
 
 func _ready() -> void:
@@ -106,7 +109,8 @@ func _draw() -> void:
 	_draw_slots(px)
 	_draw_pieces(font, px, fs)
 	if not frame.is_empty():
-		_draw_frame(font, px, fs)
+		if not look_on:
+			_draw_frame(font, px, fs)
 	else:
 		_draw_hover(font, px, fs)
 	if dim:
@@ -170,6 +174,8 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 			BRaidPlaceModel.DEVICE:
 				draw_rect(Rect2(c - Vector2(px, px) * 0.25, Vector2(px, px) * 0.5), Palette.CRT_AMBER)
 				_text(font, c, String(pc["key"]).left(1), fs, Palette.INK)
+	if look_on:
+		return
 	var dimmed: bool = held != ""
 	for po in model.posts():
 		if int(po["cell"]) < 0:
