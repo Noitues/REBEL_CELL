@@ -225,6 +225,24 @@ subscribe and animate events with Tweens. Views emit intent signals up
   also replayed from the built setup), test_raid_ops, test_raid_setup, test_raid_site_builder, test_raid_crafted
   (`raid_crafted.js`).
 
+### 5.11 Campaign (Campaign B, port slice S7; raids PROVISIONAL)
+- `core/b_campaign_session.gd` (BCampaignSession) runs a campaign from its seed: the city (genCity2), the crew rolls, the
+  class pick, recruits, launches with reach / remote Heat, pins and restation, the advance, the street (StreetSession) with
+  the clear Heat and the claim, Heat marks and the raid queue (raidWaitStreet), the HQ workshop, the map shop. State in
+  `state/b_campaign_state.gd` / `b_operative_state.gd` with the page's own keys (sites, the raid context `rctx`).
+- `core/b_campaign_raid.gd` (BCampaignRaid) is the raid side: a fired mark opens the briefing (page beginRaid: a site
+  raid's route from RaidSiteBuilder, else the road from the raid source, or the PURGE recall; the defense slots and the
+  road's emplacements), the brief moves (`slot:`, `evac:`, `deploy[:n]`), the hand-over (raidCfg: tier, doctrine and
+  the crew's build counter, assets, kit, levers incl. workshop device stars, roster with stations; RaidSetup.new_state,
+  then RaidSiteBuilder), the rounds, the aftermath (grade, Heat vent, flat HQ damage capped by `hq_cap`, credits, the
+  crew's carry-over incl. the keep-extra talent, take-back / retake, relics on the operatives stream, stations after the
+  raid) and afterDone (HQ integrity 0 = lost). `core/raid_plan.gd` (RaidPlan) holds the raid planning moves with their
+  refusals in words; the raid's undo stack is cleared by every round (a checkpoint).
+- Kinds, relics, tiers, doctrine pools, build order and device stars are data (campaign.json `raid_side`,
+  BCampaignRulesData); no content id in rule code. Every move returns {ok} or {ok: false, why, ...}.
+- Parity: `test_campaign_golden` replays the 3 full-campaign goldens from move 0 to the end (432 checkpoints) and proves
+  the port's state equals the page's before every bot injection (`tests/fixtures/b_campaign/campaign_raids.json`).
+
 ## 6. Netrun Map Generation (`map_generator.gd`)
 Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
 1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;
@@ -263,6 +281,15 @@ Ties are broken by content id, then node id — never by dictionary order.
   (`NOTIFICATION_WM_CLOSE_REQUEST`), so a fight resumes on the turn it was left.
   Combat saves include `checkpoint_state`, `actions_since_checkpoint` and RNG stream
   states.
+- Campaign B (port slice S7, `core/b_campaign_save.gd`): a save is `{kind: "rebel_cell.campaign_b", version, seed,
+  inputs, moves, digest, log}`: the seed and every input since the new campaign (move ids; a golden's bot injections as
+  `{inject, data}`), the campaign digest at the save point and the session log. Load replays the inputs on a new
+  campaign (the deterministic core: same seed + inputs = same state, every RNG stream included) and refuses, with the
+  reason in words, a save of another kind, an older or a newer format (`version`, now 1; old saves are never migrated)
+  or one that no longer replays to its digest (content or rules changed). The checkpoint is the new campaign and the
+  actions since it are every input, so a save at any move (mid-street, inside a fight or a raid) continues exactly; the
+  cost is the replay time at load (seconds for a whole campaign). Seeded restart replays to the start of the current
+  fight or raid.
 
 ## 9. Testing
 - **GUT 9.x** (Godot 4 compatible). Tests in `tests/unit` and `tests/integration`.

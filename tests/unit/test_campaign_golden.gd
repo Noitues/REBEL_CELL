@@ -1,17 +1,93 @@
 extends GutTest
-## Slice S7 parity: the three full-campaign goldens (seeds 2, 3, 4) replay from move 0 through BCampaignSession (a new
-## campaign from the seed: the city, the crew rolls, the class pick, recruits, launches, streets, claims, advances,
-## restations), with the golden campaign digest compared at every checkpoint reached. The raid hand-over is not
-## ported yet (STATE_rules.md): the replay stops at the first raid briefing and the test pins how far each seed gets.
+## Slice S7 parity (G2): the three full-campaign goldens (seeds 2, 3, 4) replay from move 0 to the END through
+## BCampaignSession (the city, the crew rolls, the class pick, recruits, launches, streets, claims, advances,
+## restations, raids, site raids, the PURGE, the aftermath, the campaign end), with the golden digest compared at
+## every checkpoint. The page's bots are not ported: at the two pseudo-moves the port injects only the bot's
+## choices, after proving its own state equals the page's right before the bot (tests/fixtures/b_campaign/
+## campaign_raids.json, tools/proto_web/export/campaign_fixture.js):
+## - `bot:brief_slots` (page botSlots): the slot kinds (`rctx.slots[].kind`); the raid context before it is compared.
+## - `bot:raid_setup` (AMR_BOT talents / auction / draft / devDraft / setup / late): the raid state after the bot
+##   replaces the port's; the port's raid state before it equals the page's (every field but the operatives' decks,
+##   which the raid never reads and the port keeps in the campaign).
 
 const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const FIX := "res://tests/fixtures/b_campaign/campaign_raids.json"
 const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
 const Gen := preload("res://tests/unit/test_street_generator.gd")
 
 
-## Replays one golden; {diff, moves (applied), checkpoints (compared), stop (why it stopped)}.
-static func replay(file: String) -> Dictionary:
+static func raids_of(file: String) -> Array:
+	var all: Array = BRaidState.normalize((JSON.parse_string(FileAccess.get_file_as_string(FIX)) as Dictionary)["raids"])
+	return all.filter(func(r: Dictionary) -> bool: return String(r["file"]) == file)
+
+
+## The page record of the port's raid state, as the fixture writes it (keys of the page; the decks dropped).
+static func plain_rs(s: BRaidState) -> Dictionary:
+	var d: Dictionary = BRaidState.normalize(s.to_page())
+	d.erase("lv")
+	for o in d.get("ops", []):
+		(o as Dictionary).erase("deck")
+		(o as Dictionary).erase("use")
+	return d
+
+
+## Every top-level key that differs (first difference of each), for a readable report.
+static func diffs(a: Dictionary, b: Dictionary, path: String) -> String:
+	var ks: Array = a.keys()
+	for k in b.keys():
+		if not ks.has(k):
+			ks.append(k)
+	var out: Array[String] = []
+	for k in ks:
+		var d: String = RaidDigest.first_diff(a.get(k), b.get(k), "%s.%s" % [path, k])
+		if d != "":
+			out.append(d.left(300))
+	return " | ".join(out)
+
+
+static func no_decks(opt: Dictionary) -> Dictionary:
+	var d: Dictionary = opt.duplicate(true)
+	for o in d.get("roster", []):
+		(o as Dictionary).erase("deck")
+		(o as Dictionary).erase("use")
+	return d
+
+
+static func page_rs(rec: Dictionary) -> Dictionary:
+	var d: Dictionary = rec.duplicate(true)
+	d.erase("lv")
+	# the fixture carries a generated layout for tests that build the grid without the generator; the page state has none
+	if d.get("gspec") is Dictionary:
+		(d["gspec"] as Dictionary).erase("generated")
+	for o in d.get("ops", []):
+		(o as Dictionary).erase("deck")
+		(o as Dictionary).erase("use")
+	return d
+
+
+## The port's digest of the current screen, as the golden writes it.
+static func digest_of(gs: BCampaignSession) -> Dictionary:
+	var C: BCampaignState = gs.c
+	if C.screen == BCampaignState.SCREEN_RAID and C.rs != null:
+		var sr: Variant = C.rctx.get("sr")
+		var srd: Variant = null
+		if sr != null:
+			var lanes: Array = []
+			for l in sr["lanes"]:
+				lanes.append([l["side"], l["from"], bool(l["far"])])
+			srd = {"kind": sr["kind"], "target": sr["target"], "why": sr["why"], "n": sr["n"], "core": sr["core"], "lanes": lanes}
+		return RaidDigest.of(C.rs, gs.RK, C.rev, srd)
+	if C.screen == BCampaignState.SCREEN_AFTER:
+		return gs.raid.after_digest()
+	return gs.digest()
+
+
+## Replays one golden; {diff, moves (applied), checkpoints (compared), proofs (pre-bot states compared), stop}.
+## `save_at` (move indices) saves and reloads the session there; the replay continues on the loaded one. `stop_at`
+## (a move index, -1 = none) stops before that move (the session is in the result).
+static func replay(file: String, save_at: Array = [], stop_at: int = -1) -> Dictionary:
 	var g: Dictionary = Gen.read_json(GOLDEN.path_join(file))
+	var raids: Array = raids_of(file)
 	var cps: Dictionary = {}
 	for ck in g["checkpoints"]:
 		var at: int = int(ck["at"])
@@ -20,42 +96,90 @@ static func replay(file: String) -> Dictionary:
 		(cps[at] as Array).append(ck)
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(g["seed"]))
 	var moves: Array = g["moves"]
-	var n: int = 0
-	var cks: int = 0
+	var st: Dictionary = {"moves": 0, "checkpoints": 0, "proofs": 0, "gs": gs}
+	var ri: int = -1
+	var bi: int = 0
+	var out := func(diff: String) -> Dictionary:
+		return {"diff": diff, "moves": st["moves"], "checkpoints": st["checkpoints"], "proofs": st["proofs"], "digest": BRaidState.normalize((st["gs"] as BCampaignSession).digest()), "session": st["gs"]}
 	for i in moves.size():
 		var m: String = String(moves[i])
-		if m.begins_with("bot:") or gs.c.screen == BCampaignState.SCREEN_BRIEF:
-			return {"diff": "", "moves": n, "checkpoints": cks, "stop": "raid at move %d (%s)" % [i, m]}
-		var r: Dictionary = gs.move(m)
-		n += 1
-		if not bool(r["ok"]):
-			return {"diff": "move %d %s refused: %s" % [i, m, str(r)], "moves": n, "checkpoints": cks, "stop": ""}
+		if i == stop_at:
+			return out.call("")
+		if save_at.has(i):
+			var sv: Variant = BCampaignSave.from_text(BCampaignSave.to_text(BCampaignSave.save(gs)))
+			var ld: Variant = BCampaignSave.load_save(sv)
+			if not ld is BCampaignSession:
+				return out.call("move %d: the save did not load: %s" % [i, str(ld)])
+			gs = ld
+			st["gs"] = gs
+		if m == "bot:brief_slots":
+			var rec: Dictionary = raids[ri]
+			var d0: String = RaidDigest.first_diff(BRaidState.normalize(gs.c.rctx.duplicate(true)), rec["brief"]["rctx"], "rctx")
+			if d0 != "":
+				return out.call("move %d %s (raid %d briefing): %s" % [i, m, ri + 1, d0])
+			st["proofs"] += 1
+			gs.bot_slots(rec["slots_bot"])
+			var d1: String = RaidDigest.first_diff(BRaidState.normalize(gs.c.rctx.duplicate(true)), rec["rctx_deploy"], "rctx")
+			if d1 != "":
+				return out.call("move %d %s (raid %d after the slot kinds): %s" % [i, m, ri + 1, d1])
+			continue
+		if m == "bot:raid_setup":
+			var bot: Dictionary = raids[ri]["bots"][bi]
+			bi += 1
+			var d2: String = diffs(plain_rs(gs.c.rs), page_rs(bot["before"]), "rs")
+			if d2 != "":
+				return out.call("move %d %s (raid %d, before bot %d): %s" % [i, m, ri + 1, bi, d2])
+			st["proofs"] += 1
+			gs.inject_raid(bot["after"])
+		else:
+			var sc0: String = gs.c.screen
+			var r: Dictionary = gs.move(m)
+			st["moves"] += 1
+			if not bool(r["ok"]):
+				return out.call("move %d %s refused: %s" % [i, m, str(r)])
+			if sc0 != BCampaignState.SCREEN_BRIEF and gs.c.screen == BCampaignState.SCREEN_BRIEF:
+				ri += 1
+				bi = 0
+				if ri >= raids.size() or int(raids[ri]["brief"]["at"]) != i:
+					return out.call("move %d %s: a raid briefing the page does not open here" % [i, m])
+			if sc0 == BCampaignState.SCREEN_BRIEF and m.begins_with("deploy"):
+				var dep: Dictionary = raids[ri]["deploy"]
+				var d3: String = RaidDigest.first_diff(no_decks(BRaidState.normalize(gs.c.rcfg.duplicate(true))), no_decks(dep["opt"]), "opt")
+				if d3 == "":
+					d3 = RaidDigest.first_diff(plain_rs(gs.c.rs), page_rs(dep["start"]), "start")
+				if d3 == "" and gs.c.credits != int(dep["credits"]):
+					d3 = "credits %d, page %d" % [gs.c.credits, int(dep["credits"])]
+				if d3 != "":
+					return out.call("move %d %s (raid %d deploy): %s" % [i, m, ri + 1, d3])
+				st["proofs"] += 1
 		for ck in cps.get(i + 1, []):
 			if gs.c.screen == BCampaignState.SCREEN_FIGHT:
 				var fd: String = TakeoverDigest.first_diff(TakeoverDigest.of(gs.c.fight, gs.K), ck["digest"])
 				if fd != "":
-					return {"diff": "move %d %s %s fight: %s" % [i, m, ck["kind"], fd], "moves": n, "checkpoints": cks, "stop": ""}
+					return out.call("move %d %s %s fight: %s" % [i, m, ck["kind"], fd])
 			else:
 				var want: Dictionary = (ck["digest"] as Dictionary).duplicate()
 				want.erase("last_fight")
-				var d: String = Gen._diff(gs.digest(), want)
+				var d: String = Gen._diff(digest_of(gs), want)
 				if d != "":
-					return {"diff": "move %d %s %s: %s" % [i, m, ck["kind"], d], "moves": n, "checkpoints": cks, "stop": ""}
-			cks += 1
-	return {"diff": "", "moves": n, "checkpoints": cks, "stop": "end"}
+					return out.call("move %d %s %s: %s" % [i, m, ck["kind"], d])
+			st["checkpoints"] += 1
+	if int(st["checkpoints"]) != (g["checkpoints"] as Array).size():
+		return out.call("%d of %d checkpoints reached" % [st["checkpoints"], (g["checkpoints"] as Array).size()])
+	return out.call("")
 
 
-func test_campaign_goldens_replay_from_move_0() -> void:
+func test_campaign_goldens_replay_from_move_0_to_the_end() -> void:
 	var report: Array[String] = []
 	var bad: int = 0
 	var cks: int = 0
 	for f in FILES:
 		var r: Dictionary = replay(f)
-		report.append("%s: %d moves, %d checkpoints%s%s" % [f, int(r["moves"]), int(r["checkpoints"]),
-			"" if String(r["diff"]) == "" else "; FIRST DIFF " + String(r["diff"]), "" if String(r["stop"]) == "" else "; stopped: " + String(r["stop"])])
+		report.append("%s: %d moves, %d checkpoints, %d pre-bot proofs%s" % [f, int(r["moves"]), int(r["checkpoints"]), int(r["proofs"]),
+			"" if String(r["diff"]) == "" else "; FIRST DIFF " + String(r["diff"])])
 		if String(r["diff"]) != "":
 			bad += 1
 		cks += int(r["checkpoints"])
 	gut.p("\n".join(report))
 	assert_eq(bad, 0, "\n".join(report))
-	assert_gt(cks, 10, "golden checkpoints compared")
+	assert_gt(cks, 400, "golden checkpoints compared")

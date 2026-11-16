@@ -45,6 +45,16 @@ var RK: RaidContent = null
 var cr: BCampaignRulesData = null
 var cc: BCampaignConfigData = null
 var ss: StreetSession = null
+## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
+var raid: BCampaignRaid = null
+## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
+## bot's choice the port does not make itself (golden pseudo-moves).
+var inputs: Array = []
+## The session log (PORT_SPEC 13): one plain record per input {n, move, ok, why, screen, heat, credits, hq, raids},
+## plus fact records {k: raid | aftermath | end | restart, ...}.
+var log: Array[Dictionary] = []
+## The input count at the start of the current fight or raid (-1 = none): `restart` goes back there.
+var restart_at: int = -1
 
 
 ## Page `newCampaign(seed)`: the streams, HQ integrity, credits, the city (genCity2) and the class candidates.
@@ -56,6 +66,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.cc = load(CC_PATH) as BCampaignConfigData
 	var C := BCampaignState.new()
 	g.c = C
+	g.raid = BCampaignRaid.make(g)
 	C.seed = maxi(1, p_seed)
 	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
 	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
@@ -114,6 +125,8 @@ func gen_city() -> void:
 	c.sites.append({"id": BCampaignState.HQ, "chain": -1, "tier": TIERS + 1, "col": TIERS + 1, "row": n_ch / 2, "name": "Corp HQ", "kind": null,
 		"seed": 1 + int(floor(c.rng.next_float() * SITE_SEED_SPAN)), "state": "locked", "tries": 0, "cleared": false, "assets": null,
 		"lostAssets": null, "hack": null, "heatObj": false, "takenCount": 0, "claimedAt": 0, "retook": false})
+	c.ave = PackedStringArray(ave)
+	c.xs = PackedStringArray(xs)
 	c.corp = cr.corps[(c.seed - 1) % cr.corps.size()]
 	c.n_ch = n_ch
 	c.our_row = n_ch / 2
@@ -223,8 +236,78 @@ func recruit_cost() -> int:
 
 # ---------------------------------------------------------------- moves
 
-## Applies one move id (the golden / page move vocabulary). Page doMove0: the move counter rises first.
+## Applies one move id (the golden / page move vocabulary), records it (the save, the session log) and keeps the
+## restart point (the start of a fight or a raid, page DEV RST).
 func move(m: String) -> Dictionary:
+	var sc0: String = c.screen
+	var raids0: int = c.raids.size()
+	var r: Dictionary = move0(m)
+	inputs.append(m)
+	_log_move(m, r, sc0, raids0)
+	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
+		restart_at = inputs.size()
+	elif c.screen != BCampaignState.SCREEN_FIGHT and c.screen != BCampaignState.SCREEN_RAID:
+		restart_at = -1
+	return r
+
+
+func _log_move(m: String, r: Dictionary, sc0: String, raids0: int) -> void:
+	log.append({"n": inputs.size(), "move": m, "ok": bool(r["ok"]), "why": r.get("why"), "screen": c.screen, "heat": c.heat, "credits": c.credits,
+		"hq": c.hq_hp})
+	if sc0 != BCampaignState.SCREEN_BRIEF and c.screen == BCampaignState.SCREEN_BRIEF and not c.rctx.is_empty():
+		log.append({"k": "raid", "name": c.rctx["name"], "thr": c.rctx["thr"], "kind": String((c.rctx["sr"] as Dictionary)["kind"]) if c.rctx.get("sr") != null else "road",
+			"target": (c.rctx["sr"] as Dictionary)["target"] if c.rctx.get("sr") != null else c.rctx["route"].get("sourceId")})
+	if c.raids.size() > raids0:
+		var a: Dictionary = c.raids[-1]
+		log.append({"k": "aftermath", "name": a["dist"], "grade": a["grade"], "hq_damage": a["hqDmg"], "heat_delta": a["dh"], "taken": a["taken"]})
+	if sc0 != BCampaignState.SCREEN_END and c.screen == BCampaignState.SCREEN_END:
+		log.append({"k": "end", "result": c.result, "end_kind": c.end_kind})
+
+
+## The bot's slot kinds at a raid briefing (golden pseudo-move `bot:brief_slots`): recorded as an input.
+func bot_slots(kinds: Array) -> void:
+	raid.bot_slots(kinds)
+	inputs.append({"inject": "brief_slots", "data": kinds.duplicate(true)})
+	log.append({"n": inputs.size(), "move": "bot:brief_slots", "ok": true, "screen": c.screen})
+
+
+## The bot's raid setup (golden pseudo-move `bot:raid_setup`): the page's raid state replaces the port's; recorded.
+func inject_raid(rec: Dictionary) -> void:
+	raid.inject(rec)
+	inputs.append({"inject": "raid_setup", "data": rec.duplicate(true)})
+	log.append({"n": inputs.size(), "move": "bot:raid_setup", "ok": true, "screen": c.screen})
+
+
+## Applies one recorded input (a move or an injection); false when a move is refused.
+func apply_input(inp: Variant) -> bool:
+	if inp is Dictionary:
+		match String(inp.get("inject", "")):
+			"brief_slots":
+				bot_slots(inp["data"])
+				return true
+			"raid_setup":
+				inject_raid(inp["data"])
+				return true
+		return false
+	move(String(inp))
+	return true
+
+
+## Seeded restart (page DEV.restart): the current fight or raid starts over from its first move (the campaign is
+## replayed from its seed up to there); {ok: false} outside a fight or a raid.
+func restart() -> Variant:
+	if restart_at < 0:
+		return _no("no_restart_point", {"screen": c.screen})
+	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK)
+	for i in restart_at:
+		g2.apply_input(inputs[i])
+	g2.log = log.duplicate(true)
+	g2.log.append({"k": "restart", "at": restart_at, "screen": g2.c.screen})
+	return g2
+
+
+## Page doMove0: the move counter rises first (a refused move counts too).
+func move0(m: String) -> Dictionary:
 	c.moves += 1
 	var i: int = m.find(":")
 	var a: String = m if i < 0 else m.left(i)
@@ -233,6 +316,10 @@ func move(m: String) -> Dictionary:
 		return ws_move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
 		var r: Dictionary = ss.move(m)
+		# a runner lost on the street leaves the stations at once (page streetDeath reads stn(C): the pin and the
+		# regroup list forget the operative)
+		if bool(r["ok"]) and stationing():
+			stn()
 		if bool(r["ok"]) and ss.over != "" and c.screen != BCampaignState.SCREEN_END:
 			_after_street(ss.over)
 		return r
@@ -241,8 +328,14 @@ func move(m: String) -> Dictionary:
 			return _ops_move(a, b)
 		BCampaignState.SCREEN_MAP:
 			return _map_move(a, b)
-		BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER, BCampaignState.SCREEN_RECRUIT:
-			return _no(WHY_RAID, {"screen": c.screen})
+		BCampaignState.SCREEN_BRIEF:
+			return raid.brief_move(a, b)
+		BCampaignState.SCREEN_RAID:
+			return raid.raid_move(a, b)
+		BCampaignState.SCREEN_AFTER:
+			return raid.after_move(a, b)
+		BCampaignState.SCREEN_RECRUIT:
+			return _recruit_move(a, b)
 	return _no(WHY_SCREEN, {"screen": c.screen})
 
 
@@ -291,7 +384,85 @@ func _map_move(a: String, b: String) -> Dictionary:
 				refresh_rcand()
 				return _ok()
 		return _no(WHY_NOT_OFFERED, {"class": b})
+	if a == "shop":
+		return shop_move(b)
 	return _no(WHY_UNKNOWN, {"move": a})
+
+
+## Page recruit screen (`recruit:CLASS|skip` then nextStep): no code of the page opens it any more (v39: recruits are
+## a map move, `recruit:CLASS`), so every move there is refused with the reason (DECISIONS slice S7 part 2).
+func _recruit_move(a: String, _b: String) -> Dictionary:
+	return _no(WHY_SCREEN, {"screen": c.screen, "rule": "never_opened", "move": a})
+
+
+# ---------------------------------------------------------------- the map shop (page shopMove on the map)
+
+## Page `shopWhy(C, w, id)` for the map items (heat, net, hq, remove:ID, upgrade:ID); the workshop items go to wsWhy.
+func shop_why(w: String, x: String) -> Dictionary:
+	if ["slot", "inv", "dev", "repair", "order", "depot", "vault"].has(w):
+		return ws_why(w, x)
+	match w:
+		"heat":
+			if c.heat <= 0:
+				return _no(WHY_WS, {"rule": "heat_zero"})
+			return _lack(K.lv("shopHeat"))
+		"net":
+			if c.safety_net:
+				return _no(WHY_WS, {"rule": "net_ready"})
+			return _lack(K.lv("shopNet"))
+		"hq":
+			if c.hq_hp >= c.hq_max:
+				return _no(WHY_WS, {"rule": "hq_full"})
+			return _lack(K.lv("shopHqCost"))
+		"remove", "upgrade":
+			var f: Dictionary = c.find_card(int(x)) if x.is_valid_int() else {}
+			if f.is_empty():
+				return _no(StreetSession.WHY_NO_CARD, {"card": x})
+			var o: BOperativeState = f["o"]
+			var cd: TakeoverCardState = f["c"]
+			if w == "remove":
+				if o.deck.size() <= StreetSession.DECK_MIN:
+					return _no(StreetSession.WHY_DECK_MIN, {"min": StreetSession.DECK_MIN, "operative": o.cs})
+				return _lack(PriceRules.remove_price(o, K))
+			if cd.up >= PriceRules.max_up(cd, K):
+				return _no(StreetSession.WHY_MAX_UP, {"card": x})
+			return _lack(PriceRules.upgrade_price(cd, o, K))
+	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
+
+
+## Page `shopMove(C, b)` on the map: lie low (Heat down), restore the safety net, repair HQ, remove / upgrade a card.
+func shop_move(b: String) -> Dictionary:
+	var j: int = b.find(":")
+	var w: String = b if j < 0 else b.left(j)
+	var x: String = "" if j < 0 else b.substr(j + 1)
+	if ["slot", "inv", "dev", "repair", "order", "depot", "vault"].has(w):
+		return ws_move(b)
+	var why: Dictionary = shop_why(w, x)
+	if not why.is_empty():
+		return why
+	match w:
+		"heat":
+			c.credits -= K.lv("shopHeat")
+			c.heat = clampi(c.heat - K.lv("shopHeatDown"), 0, K.lv("heatMax"))
+		"net":
+			c.credits -= K.lv("shopNet")
+			c.safety_net = true
+		"hq":
+			c.credits -= K.lv("shopHqCost")
+			c.hq_hp = mini(c.hq_max, c.hq_hp + K.lv("shopHq"))
+		"remove":
+			var f: Dictionary = c.find_card(int(x))
+			var o: BOperativeState = f["o"]
+			c.credits -= PriceRules.remove_price(o, K)
+			o.bump_use(BOperativeState.USE_REMOVE)
+			o.deck.erase(f["c"])
+		"upgrade":
+			var f: Dictionary = c.find_card(int(x))
+			var cd: TakeoverCardState = f["c"]
+			c.credits -= PriceRules.upgrade_price(cd, f["o"], K)
+			PriceRules.bump_up(cd, f["o"])
+			cd.up = (1 if cd.up > 0 else 0) + 1
+	return _ok()
 
 
 # ---------------------------------------------------------------- the HQ workshop (ENGINE_ORDER E5)
@@ -334,10 +505,44 @@ func ws_why(w: String, x: String) -> Dictionary:
 			return _no(WHY_WS, {"rule": "depot_max"}) if int(u["depot"]) >= K.lv("depotMax") else _lack(K.lv("buyDepot"))
 		"vault":
 			return _no(WHY_WS, {"rule": "vault_built"}) if int(u["vault"]) >= K.lv("vaultMax") else _lack(K.lv("buyVault"))
+		"order":
+			if u.get("order") is Dictionary and not (u["order"] as Dictionary).is_empty():
+				return _no(WHY_WS, {"rule": "order_waiting", "order": u["order"]})
+			var p: Dictionary = ws_order_parse(x)
+			if not orderable(String(p["k"])):
+				return _no(WHY_WS, {"rule": "not_orderable", "weapon": p["k"]})
+			if int(p["st"]) < 1 or int(p["st"]) > K.lv("orderStarMax"):
+				return _no(WHY_WS, {"rule": "order_star", "most": K.lv("orderStarMax")})
+			return _lack(ws_order_cost(int(p["st"])))
 	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
 
 
-## Page `wsMove(C, b)`: one workshop buy (weapon orders are not ported yet: refused with a reason).
+## Page `wsParse` for `ws:order:KEY[:STAR]`: the weapon key (an id or a display name, any case) and the star (1).
+func ws_order_parse(x: String) -> Dictionary:
+	var q: PackedStringArray = x.split(":")
+	var k: String = q[0].to_upper() if q.size() > 0 else ""
+	if not RK.weapons.has(k):
+		for wk in RK.weapons:
+			if (RK.weapons[wk] as BWeaponData).display_name.to_upper() == k:
+				k = wk
+	var st: int = 1 if q.size() < 2 or q[1] == "" else (int(q[1]) if q[1].is_valid_int() else -1)
+	return {"k": k, "st": st}
+
+
+## A weapon the workshop can order: not rare, unless a relic in the kit opens that rare weapon in the raid shop.
+func orderable(k: String) -> bool:
+	if not RK.weapons.has(k):
+		return false
+	if not (RK.weapons[k] as BWeaponData).rare:
+		return true
+	var R: Dictionary = RK.raid_rules().relic_effects
+	for rel in R:
+		if c.kit.has(rel) and String((R[rel] as Dictionary).get("shop_weapon", "")) == k:
+			return true
+	return false
+
+
+## Page `wsMove(C, b)`: one workshop buy (a weapon order is delivered at the next raid's deploy).
 func ws_move(b: String) -> Dictionary:
 	var j: int = b.find(":")
 	var w: String = b if j < 0 else b.left(j)
@@ -368,6 +573,10 @@ func ws_move(b: String) -> Dictionary:
 		"vault":
 			cost = K.lv("buyVault")
 			u["vault"] = int(u["vault"]) + 1
+		"order":
+			var p: Dictionary = ws_order_parse(x)
+			cost = ws_order_cost(int(p["st"]))
+			u["order"] = {"k": p["k"], "st": p["st"]}
 	c.credits -= cost
 	(u["buys"] as Dictionary)[w] = int((u["buys"] as Dictionary)[w]) + 1
 	return _ok()
@@ -640,7 +849,7 @@ func enter_site(id: String, op_id: int) -> Dictionary:
 		st = maxi(1, st - RK.cfg.reclaim_ease)
 	c.district = {"site": s["id"], "st": st, "name": s["name"], "seed": s["seed"], "streetNo": int(s["tries"]) - 1, "boss": is_hq, "reclaim": reclaim}
 	c.offer = null
-	if is_hq and c.hacks.has(StreetSession.HACK_POWER):
+	if is_hq and c.hacks.has(StreetSession.hack_of(StreetSession.HACK_POWER)):
 		for k in RewardRules.roll_powers(c, K.lv("hackPower"), K):
 			o.deck.append(TakeoverCardState.make(c.uid, k, 0))
 			c.uid += 1
@@ -765,14 +974,13 @@ func heat_add(n: int) -> void:
 ## Page `maybeRaid(C)`: a queued raid starts unless the campaign is over, a raid or an advance choice is pending, or
 ## a street runs (raidWaitStreet).
 func maybe_raid() -> bool:
-	if c.raid_q.is_empty() or c.screen == BCampaignState.SCREEN_END or not c.adv.is_empty():
+	if c.raid_q.is_empty() or c.screen == BCampaignState.SCREEN_END or not c.rctx.is_empty() or not c.adv.is_empty():
 		return false
 	if c.street != null and K.lv("raidWaitStreet") != 0:
 		return false
-	if c.screen == BCampaignState.SCREEN_BRIEF or c.screen == BCampaignState.SCREEN_RAID or c.screen == BCampaignState.SCREEN_AFTER:
-		return false
+	var thr: int = c.raid_q[0]
 	c.raid_q.remove_at(0)
-	c.screen = BCampaignState.SCREEN_BRIEF
+	raid.begin_raid(thr)
 	return true
 
 

@@ -78,6 +78,27 @@ owned and thrown-out totals.
 - 3.4 HQ integrity, win and lose. Source: ENGINE_ORDER C4b, D6; ruling 2026-11-08.
 - 3.5 Profile, session log, saves, restart. Source: playtest 2026-11-11; PORT_SPEC 4.1.
 
+### 3.x Campaign section draft (slice S7, 2026-11-15; raids PROVISIONAL, the port's rules as the page plays them)
+- **Start.** A seed builds the city: 5 chains of 3 tiers of sites (tier 1 open), Heat objectives, the Corp HQ east; the
+  player picks 2 of the rolled operatives (class, traits, starter weapons); recruits join from the map (free while the
+  cell is short of `crewPlaces`, else `recruitCost`).
+- **Netruns.** An operative launches from its station (HQ or a claimed site) at a site next to it; from HQ it may also
+  run remote next to any claimed site for `remoteHeat`. A won street claims the site (assets from the banked fights,
+  the next tier opens, a tier 3 site gives its hack) and the runner may advance into it. Heat rises with clears,
+  hacks and elites; restation costs Heat or rising credits unless the pin rule frees it.
+- **Raids.** Crossing Heat 25 / 50 / 75 queues a raid that starts when the street ends. It is a site raid on the claimed
+  site with the most launches since the last raid (else the latest claim, else our HQ): the operative stationed there
+  fights at the site, neighbors support, the rest sit out; the briefing sets each defense slot's kind (off its own kind
+  costs after `slotFree`), may evacuate the target (the site is lost, no fight) and brings credits. Heat 100 is the
+  PURGE: everyone is recalled to HQ for a road raid. A lost site raid takes the site back (never HQ damage); a road raid
+  that reaches HQ costs flat HQ integrity per tier, capped at `hqRaidCapPct` of the max. A held raid vents Heat, pays
+  `creditsClean` and offers relics. Operatives keep level, XP, talents, their starter weapons' stars and their best
+  merged drafted weapons (one more with PACK RAT).
+- **End.** HQ integrity 0 loses; losing every operative loses; extracting `hacksNeeded` hacks opens the Corp HQ street,
+  whose boss decides the campaign.
+- **Saves.** Any move can be saved and loaded; old or foreign saves are refused with the reason; a fight or a raid can
+  restart from its start (same seed).
+
 ## 4. City and netruns (the street)
 - 4.1 City (3D city, claimed / contested / corp markers). Source: ART_CANDIDATES 3.1; DECISIONS 2026-11-14.
 - 4.2 The 8-node branching street, node kinds, run health. Source: ENGINE_ORDER D1-D3; `export/street_gen.json`;

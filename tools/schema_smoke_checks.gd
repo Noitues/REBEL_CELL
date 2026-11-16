@@ -1763,6 +1763,13 @@ func _s1_campaign_b_schemas() -> int:
 	srules.class_order = PackedStringArray(["X"])
 	srules.starter_core = PackedStringArray(["C"])
 	srules.workshop_devices = PackedStringArray(["D"])
+	srules.relic_order = PackedStringArray(["r"])
+	srules.carry_relic = "r"
+	srules.slot_kinds = PackedStringArray(["T"])
+	srules.slot_default = "T"
+	srules.raid_tiers = PackedStringArray(["easy"])
+	srules.doctrine_shape = PackedStringArray(["A"])
+	srules.rbuild_order = PackedStringArray(["B"])
 	srules.station_pin_rules = [{"id": 0}, {"id": 2}, {"id": 1}, {"id": 3}]
 	srules.station_flow_refs = {"stn": "campaign.stn"}
 	srules.site_raid_rules = PackedStringArray(["target"])
@@ -1781,6 +1788,16 @@ func _s1_campaign_b_schemas() -> int:
 	srules.callsigns = PackedStringArray()
 	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("crew roll")):
 		print("S7 campaign rules: an empty callsign list must be refused")
+		fails += 1
+	# Slice S7 part 2: the raid side lists are required and hold the default slot kind (the brief builds its slots from them).
+	srules.callsigns = PackedStringArray(["A"])
+	srules.slot_default = "X"
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("raid side")):
+		print("S7b campaign rules: a default slot kind outside the slot kinds must be refused")
+		fails += 1
+	srules.hack_effects = {"hackEsc": "NOT_A_HACK"}
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("hack effect")):
+		print("S7b campaign rules: a hack effect naming no hack must be refused")
 		fails += 1
 	# Slice S6: the raid engine tables are checked (an empty key order, a unit tag listing no unit, no strike rank).
 	var rr := BRaidRulesData.new()

@@ -1,0 +1,69 @@
+class_name BCampaignSave
+extends RefCounted
+## Campaign B save / load (slice S7 part 2; TECH_SPEC 8, PORT_SPEC 6 S7): a save is the campaign's seed and every input
+## since the new campaign (moves, and the bot injections of a golden), plus the campaign digest at the save point. Load
+## replays the inputs on a new campaign from the seed (the deterministic core: same seed + inputs = same state) and
+## refuses the save when the replay does not reach the saved digest (the content or the rules changed since).
+## A save of another game, another kind, an older or a newer format is refused with the reason, never half loaded.
+
+const KIND := "rebel_cell.campaign_b"
+## The save format. 1 = slice S7 part 2 (seed + inputs + digest). A format change bumps it; older saves are refused
+## (save compatibility is not required: ruling 2026-10-05).
+const VERSION: int = 1
+const WHY_FOREIGN := "foreign_save"
+const WHY_OLD := "old_save"
+const WHY_NEW := "newer_save"
+const WHY_BROKEN := "broken_save"
+const WHY_DRIFT := "save_does_not_replay"
+
+
+## The save of `gs` at its current input (a plain JSON-able Dictionary).
+static func save(gs: BCampaignSession) -> Dictionary:
+	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
+		"digest": gs.digest(), "log": gs.log.duplicate(true)}
+
+
+## {} when `d` is a save this build can load, else {ok: false, why, ...} in words for the player.
+static func why_not(d: Variant) -> Dictionary:
+	if not d is Dictionary or String((d as Dictionary).get("kind", "")) != KIND:
+		return {"ok": false, "why": WHY_FOREIGN, "text": "This is not a REBEL_CELL campaign save."}
+	var v: Variant = d.get("version")
+	if not (v is int or v is float):
+		return {"ok": false, "why": WHY_BROKEN, "text": "The save has no format version."}
+	if int(v) < VERSION:
+		return {"ok": false, "why": WHY_OLD, "version": int(v), "want": VERSION, "text": "The save is from an older version of the game (format %d, this build reads %d)." % [int(v), VERSION]}
+	if int(v) > VERSION:
+		return {"ok": false, "why": WHY_NEW, "version": int(v), "want": VERSION, "text": "The save is from a newer version of the game (format %d, this build reads %d)." % [int(v), VERSION]}
+	if not (d.get("seed") is int or d.get("seed") is float) or not d.get("inputs") is Array:
+		return {"ok": false, "why": WHY_BROKEN, "text": "The save is incomplete (no seed or no inputs)."}
+	return {}
+
+
+## The session the save holds, or {ok: false, why, ...} when it is refused.
+static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null) -> Variant:
+	var why: Dictionary = why_not(d)
+	if not why.is_empty():
+		return why
+	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK)
+	for inp in d["inputs"]:
+		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
+			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}
+	var want: Variant = d.get("digest")
+	if want is Dictionary and RaidDigest.canon(BRaidState.normalize(gs.digest())) != RaidDigest.canon(BRaidState.normalize((want as Dictionary).duplicate(true))):
+		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
+	if d.get("log") is Array:
+		var L: Array[Dictionary] = []
+		for x in d["log"]:
+			L.append(x)
+		gs.log = L
+	return gs
+
+
+## The save as JSON text, and back (a file round trip).
+static func to_text(d: Dictionary) -> String:
+	return JSON.stringify(d)
+
+
+static func from_text(s: String) -> Variant:
+	var j: Variant = JSON.parse_string(s)
+	return BRaidState.normalize(j) if j != null else null

@@ -617,6 +617,18 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_campaign_save.gd": {
+			"seconds": 300.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_plan.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_campaign_raid_rules.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_street_golden.gd": {
 			"seconds": 45.0,
 			"tier": "fast"

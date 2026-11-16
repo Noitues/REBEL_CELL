@@ -438,6 +438,18 @@ func cell_lost(c: int) -> bool:
 	return false
 
 
+## A device fx record that counts as the device acting (page /burst|slows|shocks|shot by|smashed|fired|covers [A-Z]/).
+static func _acted(t: String) -> bool:
+	for w in ["burst", "slows", "shocks", "shot", "smashed", "fired"]:
+		if t.contains(w):
+			return true
+	var i: int = t.find("covers ")
+	if i >= 0 and t.length() > i + 7:
+		var ch: String = t.substr(i + 7, 1)
+		return ch == ch.to_upper() and ch != ch.to_lower()
+	return false
+
+
 func _dfx(d: Dictionary, t: String) -> void:
 	if dstat.has(d["id"]):
 		dstat[d["id"]]["fx"].append(t)
@@ -1211,6 +1223,21 @@ func _round_end() -> void:
 			continue
 		keep.append(d)
 	s.d["dev"] = keep
+	# the round's device records (page ev.devs, ids in numeric order) and the raid's device tally s.dt {kind: {n, act}}:
+	# a device acted when it burst, slowed, shocked, was shot or smashed, or covered someone (slice S7 part 2)
+	var ids: Array = dstat.keys()
+	IdSort.sort_ids(ids)
+	var tally: Dictionary = s.d.get("dt", {}) if s.d.get("dt") is Dictionary else {}
+	for id in ids:
+		var x: Dictionary = (dstat[id] as Dictionary).duplicate(true)
+		x["gone"] = not keep.any(func(q: Dictionary) -> bool: return int(q["id"]) == int(id))
+		ev["devs"].append(x)
+		var q: Dictionary = tally.get(x["k"], {"n": 0, "act": 0})
+		q["n"] = int(q["n"]) + 1
+		if (x["fx"] as Array).any(func(t: String) -> bool: return _acted(t)):
+			q["act"] = int(q["act"]) + 1
+		tally[x["k"]] = q
+	s.d["dt"] = tally
 	# contested sites
 	ev["contested"] = []
 	if lv.site_slots != 0 and lv.site_retake != 0:

@@ -33,11 +33,20 @@ const WHY_NO_IMPLANT := "no_implant"
 const OVER_CLEARED := "cleared"
 const OVER_DEAD := "dead"
 ## Page fight-config hacks of the HQ street (campaign.json hacks; their effects become data in slice S7).
-const HACK_POWER := "POWER"
-const HACK_VOLT := "VOLT"
-const HACK_ARMOR := "ARMOR"
-const HACK_KILL := "KILL"
-const HACK_PLANS := "PLANS"
+## The HQ hack effects (BCampaignRulesData.hack_effects: the lever each feeds -> the hack id; no hack id in code).
+const HACK_POWER := "hackPower"
+const HACK_VOLT := "hackRunHp"
+const HACK_ARMOR := "hackBossHp"
+const HACK_KILL := "hackEsc"
+const HACK_PLANS := "noElite"
+static var _hack_ids: Dictionary = {}
+
+
+## The id of the hack that grants `effect` (one of the HACK_* effects), "" when none does.
+static func hack_of(effect: String) -> String:
+	if _hack_ids.is_empty():
+		_hack_ids = (load(BCampaignSession.RULES_PATH) as BCampaignRulesData).hack_effects
+	return String(_hack_ids.get(effect, ""))
 ## Unique cost kind that lowers the run's max health.
 const UQ_COST_MAXHP := "maxhp"
 ## Page deck floor of a removal (the MAINFRAME refuses below it).
@@ -68,7 +77,7 @@ static func gen_options(snap: Dictionary, K: TakeoverContent) -> Dictionary:
 	var heat: int = int(snap["heat"])
 	var ep: int = K.lv("elitePct") + (K.lv("heatElitePlus") if heat >= K.lv("heatRaid1") else 0)
 	var hacks: Array = snap["hacks"]
-	return StreetGenerator.options(depth, boss, PackedStringArray(), boss and hacks.has(HACK_PLANS), ep)
+	return StreetGenerator.options(depth, boss, PackedStringArray(), boss and hacks.has(hack_of(HACK_PLANS)), ep)
 
 
 ## Page `startStreet` / `newRun` for district `d` (a StreetState holding the district fields) and operative `op_id`:
@@ -80,7 +89,7 @@ func start(d: StreetState, op_id: int, opt: Dictionary) -> StreetState:
 	var o: BOperativeState = c.op(op_id)
 	s.op = op_id
 	s.deck0 = BOperativeState.clone_deck(o.deck)
-	var hb: int = K.lv("hackRunHp") if s.boss and c.hacks.has(HACK_VOLT) else 0
+	var hb: int = K.lv("hackRunHp") if s.boss and c.hacks.has(hack_of(HACK_VOLT)) else 0
 	s.max_hp = run_max_hp(o) + hb
 	s.hp = s.max_hp
 	c.street = s
@@ -227,7 +236,7 @@ func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 		add += K.lv("heat50Hp")
 	if n.type == StreetNodeState.T_BOSS:
 		add += (c.heat / K.lv("heatUnit")) * K.lv("hqHeatHp") + K.lv("bossHpBase") \
-			+ K.lv("bossShortHp") * maxi(0, K.lv("crewPlaces") - c.crew.size()) - (K.lv("hackBossHp") if c.hacks.has(HACK_ARMOR) else 0)
+			+ K.lv("bossShortHp") * maxi(0, K.lv("crewPlaces") - c.crew.size()) - (K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0)
 	q.hp_bonus_add = add
 	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
 	return q
@@ -237,7 +246,7 @@ func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 func start_fight(n: StreetNodeState) -> Dictionary:
 	var q: TakeoverFightRequest = fight_request(n)
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
-	if n.type == StreetNodeState.T_BOSS and c.hacks.has(HACK_KILL) and cfg.esc_from > 0:
+	if n.type == StreetNodeState.T_BOSS and c.hacks.has(hack_of(HACK_KILL)) and cfg.esc_from > 0:
 		cfg.esc_from += K.lv("hackEsc")
 	c.fight = TakeoverSetup.new_fight(cfg, q.seed, q.deck, K)
 	fs = TakeoverSession.make(c.fight, K)

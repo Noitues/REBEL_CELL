@@ -24,6 +24,13 @@ var offers: Array = []
 var vet: bool = false
 ## The starter raid weapons (page `o.starters`, weapon ids).
 var starters: PackedStringArray = PackedStringArray()
+## What the operative carries from its last raid (page aftermath): the cell it ended on (`home`, null = none), the
+## stars and mods of its starter weapons (`sst`, `smod`, null until a first raid), the kept drafted weapons
+## (`keep`: [{k, st}]).
+var home: Variant = null
+var sst: Variant = null
+var smod: Variant = null
+var keep: Array = []
 
 
 ## A copy (page `AM.clone(o)` of a roll; the deck is deep-copied).
@@ -41,6 +48,10 @@ func copy() -> BOperativeState:
 	o.offers = offers.duplicate(true)
 	o.vet = vet
 	o.starters = starters.duplicate()
+	o.home = home
+	o.sst = (sst as Array).duplicate() if sst is Array else null
+	o.smod = (smod as Array).duplicate() if smod is Array else null
+	o.keep = keep.duplicate(true)
 	return o
 
 
