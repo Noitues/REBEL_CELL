@@ -4,6 +4,34 @@ extends RefCounted
 ## grade). Rows of [label, value] from the aftermath record (BCampaignState.after, page aftermath) and the crew.
 
 
+## The facts of aftermath record `a` as data (A-135 gap 5: the FactsPanel seam's meta "facts", for the look's icons):
+## `result` = the raid's make_result fields the record carries (killed, leaked, front, core, coreMax, rounds, tier,
+## doctrine), then one key per worded row with its raw values (held, sites_lost, hq, credits_kept, heat, kept, crew,
+## relics). Read only.
+static func data(a: Dictionary, crew: Array) -> Dictionary:
+	var res: Dictionary = {}
+	for key in ["killed", "leaked", "front", "core", "coreMax", "rounds", "tier", "doctrine"]:
+		if a.has(key):
+			res[key] = a[key]
+	var lost: Array = []
+	for key in ["taken", "retaken"]:
+		if a.get(key) != null and not lost.has(a[key]):
+			lost.append(a[key])
+	var kept: Dictionary = {}
+	for o in crew:
+		var op: BOperativeState = o
+		if not op.keep.is_empty():
+			kept[op.cs] = op.keep.size()
+	var stats: Array = []
+	for x in a.get("crewStats", []):
+		stats.append({"cs": String(x["k"]), "kills": int(x.get("kills", 0)), "lv": int(x.get("lv", 1)), "up": int(x.get("up", 0))})
+	return {"result": res, "grade": String(a.get("grade", "")), "held": String(a.get("grade", "")) == BCampaignRaid.GRADE_HELD,
+		"killed": int(a.get("killed", 0)), "leaked": int(a.get("leaked", 0)), "core": int(a.get("core", 0)), "core_max": int(a.get("coreMax", 0)),
+		"sites_lost": lost, "hq_dmg": int(a.get("hqDmg", 0)), "hq0": int(a.get("hq0", 0)), "hq_after": int(a.get("hqAfter", 0)),
+		"credits_kept": int(a.get("credKept", 0)), "heat": int(a.get("heat", 0)), "heat_after": int(a.get("heatAfter", 0)), "kept": kept,
+		"crew": stats, "relics": (a.get("relics", []) as Array).duplicate(), "relic_taken": bool(a.get("relicTaken", false))}
+
+
 ## The fact rows of aftermath record `a` for crew `crew` (BOperativeState list).
 static func rows(a: Dictionary, crew: Array) -> Array:
 	var out: Array = []

@@ -114,3 +114,32 @@ Colors: `BRaidLook` (role / class / unit colors, weapon tag) is the placeholder 
   wanted, must be cached per street.
 - **Left:** snipes did not occur in the captured golden raid (drawn, not yet seen in a capture); small raid grids are
   small in the raid frame (camera clamp `raid_fit_min`); art's raid look, motion of the playback.
+
+## S8e (2026-11-16, branch port-b/s8e): v42 in the raid view, art's seam gaps (A-135), Deflect heat
+- **v42:** the briefing board shows `BCampaignRaid.brief_preview()` (no make_raid in the view); every slot kind button
+  carries `slot_why(id, kind)` before the press (already that kind = "now", or the credits it would cost); held street
+  devices light their route slots through the adapter (weapon-held slots lit too, refused "weapon here"), a weapon is
+  refused on a device's slot (`slot_piece`, the rules' sentence: `BWords.RAID_TEXT_CODES` has it now).
+- **New seams (A-135 gaps, view side):**
+  1. `BRaidView.crew_ids()` / `crew_id_of(op_id)`: raid op id -> campaign crew id, from the roster the rules hand over
+     (`raid_crew()` order = RaidSetup's op numbering; callsign fallback). `RaidLookMarks.roster(..., crew_of)` matches by
+     it (callsign only when no map is given).
+  2. `WorkOrder.round_now` = the round the strip shows (playback: the round played back; plan: the round planned;
+     brief: 0).
+  3. Hold seam on the roster's gear tags: entries' weapons carry `pid` ("w:ID"; "" for an away operative's starters),
+     `RaidCrewLook.gear_pressed(pid)` (press on a tag, `tag_at` / `tag_centre`), the skin connects it to
+     `BRaidView.hold_gear(pid)` (planning only; the held one drops), as the `Hold_` buttons.
+  4. `BRaidView.raid_corp()` = `BCampaignState.corp` lower case; the skin sets `corp` on RaidBoardLook,
+     RaidWorkOrderLook and RaidFactsLook (`corp_id()`, falling back to `RaidLook.unit_corp`). Note: the content's corps
+     are Halcyon / Meridian / Solace / Vantor / Orbis; the baked icons are halcyon / meridian / orbital / rebel / solace,
+     so Vantor and Orbis fall back to Halcyon's icons (RaidVehicle.texture).
+  5. `FactsPanel` meta `"facts"` = `BRaidFacts.data(after, crew)`: `result` (the make_result fields the aftermath record
+     carries: killed, leaked, front, core, coreMax, rounds, tier, doctrine) plus one raw value per worded row. The raid
+     state (and make_result itself) is gone at the aftermath (C.rs = null), so the record is the source.
+- **Text:** the shop's lie low reads "DEFLECT HEAT" (b_map_view, b_hq_screen; ids `shop:heat` / `shopHeat` unchanged);
+  strings.csv re-exported.
+- **Tests:** test_b_raid_flow + `test_v42_route_slots_for_devices_and_weapons` (seed 2 raid 2 at its first round: device
+  and weapon refused by each other's slot, gear-tag hold seam, crew ids) and seam asserts in the raid walks (slot_why on
+  every slot button, round_now = strip round in every playback, corp, FactsPanel data).
+- **Captures:** `b_raid_capture` shots 10-12 (v42 plan, device refused on a weapon's slot, weapon refused on the
+  device's slot).

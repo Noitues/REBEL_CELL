@@ -290,6 +290,7 @@ AT LARGE  (%s offline),AT LARGE  (%s offline)
 AT LARGE (reserve),AT LARGE (reserve)
 AT LARGE (stationed: %s),AT LARGE (stationed: %s)
 AUDIT REPORT,AUDIT REPORT
+AUTHORIZED,AUTHORIZED
 Abandon campaign,Abandon campaign
 Abandon run,Abandon run
 Abandon the campaign?,Abandon the campaign?
@@ -1603,6 +1604,8 @@ DEFENSE,DEFENSE
 DEFENSE SLOTS,DEFENSE SLOTS
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
+DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
+DEFLECT HEAT (Heat down),DEFLECT HEAT (Heat down)
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
 DEPLOY  (bring %d),DEPLOY  (bring %d)
@@ -1943,6 +1946,7 @@ FROM:,FROM:
 FRONT,FRONT
 FROZEN,FROZEN
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
+Field Operations,Field Operations
 Fight,Fight
 Fight over: %d / %d run HP.,Fight over: %d / %d run HP.
 Fight: win it for Cycles and loot,Fight: win it for Cycles and loot
@@ -2271,6 +2275,7 @@ INTERCEPTED  //  %s  //  CORP FILE,INTERCEPTED  //  %s  //  CORP FILE
 INTERCEPTED // %s INTERNAL MAIL,INTERCEPTED // %s INTERNAL MAIL
 INTERNAL MEMO,INTERNAL MEMO
 INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION,INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION
+INTERNAL · PAGE 1 OF 1,INTERNAL · PAGE 1 OF 1
 INVENTORY,INVENTORY
 INVENTORY +1  (now %d),INVENTORY +1  (now %d)
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
@@ -2311,8 +2316,6 @@ LEAVE,LEAVE
 LEFT EARLY,LEFT EARLY
 LEGAL,LEGAL
 LEGEND // WHAT THE FIGHT'S MARKS MEAN,LEGEND // WHAT THE FIGHT'S MARKS MEAN
-LIE LOW (Heat -%d),LIE LOW (Heat -%d)
-LIE LOW (Heat down),LIE LOW (Heat down)
 LIEN RECOVERY,LIEN RECOVERY
 LIFT,LIFT
 LIMITED // slow layer only,LIMITED // slow layer only
@@ -3223,6 +3226,7 @@ RING LOCK,RING LOCK
 ROLLBACK [Z],ROLLBACK [Z]
 ROUND %d   TICK %d / %d,ROUND %d   TICK %d / %d
 ROUND %d / %d,ROUND %d / %d
+ROUND %d · %d,ROUND %d · %d
 ROUTE,ROUTE
 ROUTE // pick the next node,ROUTE // pick the next node
 ROUTE VIEW,ROUTE VIEW
