@@ -1,0 +1,128 @@
+extends GutTest
+## Slice S7 part 2: save / load of the Campaign B campaign (BCampaignSave) and the seeded restart. A save at any input
+## (mid-street, inside a fight, at a raid briefing, inside a raid, after it), loaded from its JSON text, continues to
+## the same end as the run that never saved (each golden, several points); old, newer, foreign and broken saves are
+## refused with the reason; a save that no longer replays to its digest is refused.
+
+const Golden := preload("res://tests/unit/test_campaign_golden.gd")
+const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
+const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+
+
+func _moves(file: String) -> Array:
+	return (JSON.parse_string(FileAccess.get_file_as_string(GOLDEN.path_join(file))) as Dictionary)["moves"]
+
+
+## Save points of a golden: inside the first street's fight, at the first raid briefing, inside a raid (after a bot
+## setup), on the map after the last raid.
+func _points(file: String) -> Array:
+	var mv: Array = _moves(file)
+	var raids: Array = Golden.raids_of(file)
+	var mid_fight: int = mv.find("end", 10)
+	var brief: int = int(raids[1]["brief"]["at"]) + 1
+	var in_raid: int = int(raids[1]["bots"][0]["at"]) + 2
+	var late: int = int(raids[-1]["after"]["at"]) + 3
+	return [mid_fight, brief, in_raid, late]
+
+
+func test_save_load_continue_equals_the_no_save_run() -> void:
+	var bad: Array[String] = []
+	var n: int = 0
+	for f in FILES:
+		var base: Dictionary = Golden.replay(f)
+		assert_eq(String(base["diff"]), "", "%s replays" % f)
+		var pts: Array = _points(f)
+		var r: Dictionary = Golden.replay(f, pts)
+		n += pts.size()
+		if String(r["diff"]) != "":
+			bad.append("%s saved at %s: %s" % [f, str(pts), r["diff"]])
+		elif RaidDigest.canon(r["digest"]) != RaidDigest.canon(base["digest"]):
+			bad.append("%s saved at %s: the end differs from the no-save run" % [f, str(pts)])
+	gut.p("save / load at %d points of 3 goldens, every checkpoint compared after each load" % n)
+	assert_eq(bad.size(), 0, "\n".join(bad))
+
+
+func _short() -> BCampaignSession:
+	var gs := BCampaignSession.new_campaign(2)
+	for m in _moves("01_seed2_won.json").slice(0, 60):
+		gs.move(String(m))
+	return gs
+
+
+func test_old_newer_foreign_and_broken_saves_are_refused() -> void:
+	var sv: Dictionary = BCampaignSave.save(_short())
+	var old: Dictionary = sv.duplicate(true)
+	old["version"] = BCampaignSave.VERSION - 1
+	var newer: Dictionary = sv.duplicate(true)
+	newer["version"] = BCampaignSave.VERSION + 1
+	var foreign: Dictionary = sv.duplicate(true)
+	foreign["kind"] = "some_other_game"
+	var broken: Dictionary = sv.duplicate(true)
+	broken.erase("inputs")
+	var cases: Dictionary = {BCampaignSave.WHY_OLD: old, BCampaignSave.WHY_NEW: newer, BCampaignSave.WHY_FOREIGN: foreign, BCampaignSave.WHY_BROKEN: broken}
+	for why in cases:
+		var r: Variant = BCampaignSave.load_save(cases[why])
+		assert_true(r is Dictionary and String(r["why"]) == why, "%s refused: %s" % [why, str(r)])
+		assert_true(r is Dictionary and String(r.get("text", "")) != "", "%s has a reason in words" % why)
+	assert_true(BCampaignSave.load_save("not a save") is Dictionary, "a string is not a save")
+	assert_true(BCampaignSave.load_save(sv) is BCampaignSession, "the save itself loads")
+
+
+func test_a_save_that_no_longer_replays_is_refused() -> void:
+	var sv: Dictionary = BCampaignSave.save(_short())
+	(sv["inputs"] as Array).remove_at(30)
+	var r: Variant = BCampaignSave.load_save(sv)
+	assert_true(r is Dictionary and String(r["why"]) == BCampaignSave.WHY_DRIFT, "a changed input list does not reach the saved digest: %s" % str(r))
+
+
+func test_round_trip_through_text_keeps_state_and_log() -> void:
+	var gs := _short()
+	var txt: String = BCampaignSave.to_text(BCampaignSave.save(gs))
+	var ld: Variant = BCampaignSave.load_save(BCampaignSave.from_text(txt))
+	assert_true(ld is BCampaignSession)
+	assert_eq(RaidDigest.canon((ld as BCampaignSession).digest()), RaidDigest.canon(BRaidState.normalize(gs.digest())), "same campaign after the text round trip")
+	assert_eq((ld as BCampaignSession).log.size(), gs.log.size(), "the session log comes back")
+	assert_eq((ld as BCampaignSession).inputs.size(), gs.inputs.size(), "every input comes back")
+	# the loaded session keeps going exactly as the original
+	var mv: Array = _moves("01_seed2_won.json")
+	for m in mv.slice(60, 120):
+		gs.move(String(m))
+		(ld as BCampaignSession).move(String(m))
+	assert_eq(RaidDigest.canon((ld as BCampaignSession).digest()), RaidDigest.canon(gs.digest()), "the loaded session continues like the original")
+
+
+func test_session_log_has_a_record_per_input_and_raid_facts() -> void:
+	var r: Dictionary = Golden.replay("02_seed3_won.json")
+	assert_eq(String(r["diff"]), "")
+	var gs: BCampaignSession = r["session"]
+	var moves: Array = gs.log.filter(func(x: Dictionary) -> bool: return x.has("n"))
+	assert_eq(moves.size(), gs.inputs.size(), "one record per input")
+	var kinds: Dictionary = {}
+	for x in gs.log:
+		if x.has("k"):
+			kinds[x["k"]] = int(kinds.get(x["k"], 0)) + 1
+	assert_eq(int(kinds.get("raid", 0)), 4, "every raid briefing is logged")
+	assert_eq(int(kinds.get("aftermath", 0)), 4, "every aftermath is logged")
+	assert_eq(int(kinds.get("end", 0)), 1, "the campaign end is logged")
+
+
+func test_seeded_restart_goes_back_to_the_fight_start() -> void:
+	var mv: Array = _moves("01_seed2_won.json")
+	var gs := BCampaignSession.new_campaign(2)
+	var i: int = 0
+	while gs.c.screen != BCampaignState.SCREEN_FIGHT:
+		gs.move(String(mv[i]))
+		i += 1
+	var at_start: String = RaidDigest.canon(TakeoverDigest.of(gs.c.fight, gs.K))
+	var moves0: int = gs.c.moves
+	for k in 3:
+		gs.move(String(mv[i + k]))
+	assert_ne(RaidDigest.canon(TakeoverDigest.of(gs.c.fight, gs.K)), at_start, "the fight moved on")
+	var rs: Variant = gs.restart()
+	assert_true(rs is BCampaignSession, "restart inside a fight")
+	var g2: BCampaignSession = rs
+	assert_eq(RaidDigest.canon(TakeoverDigest.of(g2.c.fight, g2.K)), at_start, "the fight is back at its start, same seed")
+	assert_eq(g2.c.moves, moves0, "the moves since the fight started are undone")
+	assert_eq(String(g2.log[-1]["k"]), "restart", "the restart is logged")
+	var map := BCampaignSession.new_campaign(2)
+	assert_false(bool((map.restart() as Dictionary)["ok"]), "no restart outside a fight or a raid")

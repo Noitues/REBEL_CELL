@@ -84,6 +84,9 @@ var corp: String = ""
 var n_ch: int = 0
 var our_row: int = 0
 var sites: Array[Dictionary] = []
+## The avenue (one per chain) and cross street (one per tier) names of the city (page genCity2 `ave`, `xs`).
+var ave: PackedStringArray = PackedStringArray()
+var xs: PackedStringArray = PackedStringArray()
 ## Claim counter (page `C.claimSeq`) and the Heat when the Corp HQ street was first entered (page `C.hqHeat`, -1 = never).
 var claim_seq: int = 0
 var hq_heat: int = -1
@@ -103,6 +106,22 @@ var up: Dictionary = {"slots": {}, "slotsBought": 0, "inv": 0, "depot": 0, "vaul
 	"buys": {"slot": 0, "inv": 0, "dev": 0, "repair": 0, "order": 0, "depot": 0, "vault": 0}}
 ## The pending advance choice after a won street (page `C.adv` {op, site}; {} = none).
 var adv: Dictionary = {}
+# ---- slice S7 part 2: a raid in the campaign (ENGINE_ORDER C; raids PROVISIONAL)
+## The raid context (page `C.rctx`, the page's own keys: thr, idx, purge, st, interlude, awayCs, seed, name, lanes,
+## route, sr, gspec, slots, supply, turretSites, fwNodes, evacs, evacd); {} = no raid.
+var rctx: Dictionary = {}
+## The raid in play (page `C.rs`), its option record (`C.rcfg`), the last round's event record (`C.rev`), the raid's
+## running tallies (`C.rstat` {kills, syn, procs}) and the credits brought (`C.bring`).
+var rs: BRaidState = null
+var rcfg: Dictionary = {}
+var rev: Variant = null
+var rstat: Dictionary = {}
+var bring: int = 0
+## The last aftermath record (page `C.after`), the drafted weapons the carry relic keeps (`C.carry` [{k, st}]) and
+## the raids done (`C.done` [{st, name, grade}]).
+var after: Dictionary = {}
+var carry: Array = []
+var done: Array = []
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.

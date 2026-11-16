@@ -575,6 +575,105 @@
    "SENTRY"
   ]
  },
+ "raid_side": {
+  "note": "relic_order = RELK (the aftermath shuffles the relics not in the kit, in this order, on the operatives stream), carry_relic = the relic carryOn reads (the Quartermaster: the drafted weapons carry over), slot_kinds = SLOTK (the brief's slot: move), slot_default = the kind a slot of a site with no asset kind gets (initSlots), raid_tiers = tierFor's TIERS (the fight tier steps), doctrine_shape / doctrine_counter = doctrineOf's pools (the counter pool joins from raidCounterFrom), rbuild_order = AM RBUILDS ids in page order (buildOf: the first best build wins)",
+  "relic_order": [
+   "longrifle",
+   "armorer",
+   "claymore",
+   "fence",
+   "quarter"
+  ],
+  "carry_relic": "quarter",
+  "slot_kinds": [
+   "TURRET",
+   "FIREWALL",
+   "RELAY",
+   "NODE",
+   "SPAWNER",
+   "CACHE"
+  ],
+  "slot_default": "TURRET",
+  "raid_tiers": [
+   "easy",
+   "medium",
+   "hard"
+  ],
+  "doctrine_shape": [
+   "ARMORED",
+   "SWARM",
+   "BLITZ"
+  ],
+  "doctrine_counter": [
+   "SIEGE",
+   "SHELLING",
+   "JAMMING",
+   "FLANKING"
+  ],
+  "rbuild_order": [
+   "BRAWLER",
+   "NEST",
+   "LOCKDOWN",
+   "FORTRESS",
+   "ENGINEER",
+   "TALL",
+   "WIDE",
+   "KILLZONE",
+   "BANK"
+  ],
+  "device_stars": {
+   "SENTRY": [
+    [
+     "devSentryDmg",
+     "dsSentry"
+    ]
+   ],
+   "BARRICADE": [
+    [
+     "devBarHp",
+     "dsBarHp"
+    ]
+   ],
+   "MINE": [
+    [
+     "devMineDmg",
+     "dsMineDmg"
+    ],
+    [
+     "devMineSplash",
+     "dsMineSplash"
+    ]
+   ],
+   "TAR": [
+    [
+     "tarTurns",
+     "dsTarTurns"
+    ]
+   ],
+   "SHOCK": [
+    [
+     "devShockDmg",
+     "dsShockDmg"
+    ]
+   ],
+   "DECOY": [
+    [
+     "devDecoyHp",
+     "dsDecoyHp"
+    ]
+   ],
+   "BEACON": [
+    [
+     "devBeaconDmg",
+     "dsBeaconDmg"
+    ],
+    [
+     "beaconReach",
+     "dsBeaconReach"
+    ]
+   ]
+  }
+ },
  "flow_code": {
   "maybeRaid": "$fn:campaign.maybeRaid",
   "beginRaid": "$fn:campaign.beginRaid",
