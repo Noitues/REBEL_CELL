@@ -7,6 +7,7 @@ script = ExtResource("1_b")
 reach_shape_levers = {
 "barArmorReach": 1,
 "beaconReach": 2,
+"dockSupReach": 2,
 "droneReach": 2,
 "empReach": 4,
 "flankReach": 2,

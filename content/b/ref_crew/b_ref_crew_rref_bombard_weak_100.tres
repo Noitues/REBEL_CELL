@@ -7,31 +7,31 @@ script = ExtResource("1_b")
 display_name = "Reference crew: BOMBARD hold, WEAK, Heat 100"
 crew_kind = "raid"
 group = "rref"
-text = "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Gunner RAIL*2, Sapper SMG*1, Hacker DRN*1; devices none; 22 raid credits left. Budget assumed 55 credits put into the crew by this raid."
+text = "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). WEAK: Fixer BAR*1, Sapper GL*2, Hacker SLK*1; devices none; 3 raid credits left. Budget assumed 55 credits put into the crew by this raid."
 spec = {
 "bag": [],
 "crew": [{
-"cls": "GUNNER",
+"cls": "FIXER",
 "lv": 3,
-"talents": ["DMG", "SHOT"],
+"talents": ["MENDER", "DMG"],
 "weapons": [{
-"k": "RAIL",
-"st": 2
+"k": "BARRIER",
+"st": 1
 }]
 }, {
 "cls": "SAPPER",
 "lv": 3,
-"talents": ["DMG", "SHOT"],
+"talents": ["SHRAPNEL", "DMG"],
 "weapons": [{
-"k": "SMG",
-"st": 1
+"k": "GL",
+"st": 2
 }]
 }, {
 "cls": "HACKER",
 "lv": 3,
 "talents": ["DMG", "SHOT"],
 "weapons": [{
-"k": "DRONES",
+"k": "SLICK",
 "st": 1
 }]
 }],
@@ -40,7 +40,7 @@ spec = {
 "heat": 100,
 "kind": "raid",
 "layout": "cross4",
-"raidCredits": 22,
+"raidCredits": 3,
 "seed": 803
 }
 id = &"b_ref_crew_rref_bombard_weak_100"

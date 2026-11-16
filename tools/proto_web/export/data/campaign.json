@@ -427,9 +427,9 @@
     "purgeRecall": 1,
     "siteRaid": 1,
     "siteRaidCore": 8,
-    "siteRaidHp25": 100,
-    "siteRaidHp50": 100,
-    "siteRaidHp75": 100,
+    "siteRaidHp25": 140,
+    "siteRaidHp50": 105,
+    "siteRaidHp75": 92,
     "siteRaidHqLanes": 2,
     "siteRaidIncomePct": 100,
     "siteRaidPad": 2,
@@ -437,8 +437,8 @@
     "siteRaidRounds": 3,
     "siteRaidSupport": 1,
     "siteRaidWavePct25": 100,
-    "siteRaidWavePct50": 70,
-    "siteRaidWavePct75": 65
+    "siteRaidWavePct50": 74,
+    "siteRaidWavePct75": 60
    },
    "raid_levers": {
     "stnSupSpread": 3

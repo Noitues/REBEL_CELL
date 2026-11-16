@@ -466,3 +466,24 @@ sockets, `dock:` / `undock:` with refusals in words, the dockOverrun / dockHit r
 the socket; both `dockRule` 0 (v39 exactly, proven on the three v39 site raids) and 1. Goldens re-proven bit-exact:
 raids 34 / 34 (incl. the docked site raids and `dock-purge-4`), the three campaigns re-recorded and replayed from move 0.
 Raids stay PROVISIONAL; later balance shas are re-synced the same way.
+
+**Status (SY4a, 2026-11-16):** v41 (game-v2 427c6ecd, page `v41-2`) synced on port-b/sy4a: the supporter levers
+(`dockSupKeep`, `dockSupPct`, `dockSupSide` / `dockSupReach`, `dockSupMax`) ported in `core/raid_dock.gd`, RaidPlan,
+RaidActs and RaidRoundResolver (test_raid_dock_sup); the new defaults and WEAK crews are data; goldens re-proven.
+`dockSupPct` and `dockHit` PROVISIONAL. v42 (route slots, opening rule) is SY4b.
+
+## 16. Designer rulings 2026-11-15 (evening) that touch the port
+
+Full list: GAME_DESIGN_NARRATIVE.md section 10. For the port:
+- `pinRule` 3 is the rule; variants 0 / 1 / 2 need not be ported.
+- Raid weapons persist per operative. Most raid buying moves to before the raid at stations, with a small
+  mid-raid resupply. Both are prototype work first (not in the export yet); announced with their sha.
+- Section 13 item 1 (b) is answered: every enemy has a set sequence; a sequence must not open with a killing
+  blow (opening damage under a threshold, as data); the opening segment survives turn 1 with nothing played.
+  Altered sequences are a later difficulty layer. The validator should check each sequence against the
+  threshold.
+- Recruit offers after held and overrun raids both stay. A site lost to a retake stays as it is.
+- Boss variants stay off (`bossVar` data may be carried, never rolled). `maskTypes` default 1 from G3.
+- Solace only: other corps' content and narrative are hibernated.
+- Names: "dead-man switch"; terminal (remove / upgrade) and fence (cards / implants); site slot names wait.
+- Netrun tuning gaps (section 10 item 4) wait until the port has landed.

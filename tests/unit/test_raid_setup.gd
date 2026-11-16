@@ -134,7 +134,7 @@ func _layout_diff(got: Dictionary, want: Dictionary) -> String:
 const GEN_KNOWN_RULE := &"entry_on_other_path"
 ## The page's verdicts (tools/proto_web/export probe, S6b; re-probed at SY3 on the v40 selection and the re-recorded campaigns): the golden raids and campaign rounds whose generated layout
 ## the page's validator refuses, and the sweep count below.
-const GEN_REFUSED := ["04_raid50_fortress.json", "17_raid50_w_bulwark.json", "31_dock_purge_4.json", "03_seed4_won.json move 2177", "03_seed4_won.json move 2179", "03_seed4_won.json move 2181", "03_seed4_won.json move 2183", "03_seed4_won.json move 2185", "03_seed4_won.json move 2187", "b_layout_sample_seed2_np3.tres"]
+const GEN_REFUSED := ["04_raid50_fortress.json", "17_raid50_w_bulwark.json", "31_dock_purge_4.json", "03_seed4_won.json move 2232", "03_seed4_won.json move 2234", "03_seed4_won.json move 2236", "03_seed4_won.json move 2238", "03_seed4_won.json move 2240", "03_seed4_won.json move 2242", "b_layout_sample_seed2_np3.tres"]
 const GEN_SWEEP_REFUSED: int = 40
 
 var refused: Array = []

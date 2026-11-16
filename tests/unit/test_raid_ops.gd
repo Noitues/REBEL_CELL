@@ -11,7 +11,9 @@ const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 ## fails. r_keep_extra (PACK RAT) is the aftermath's weapon keep (slice S7, campaign side).
 ## SY3: the v40 re-recorded bot campaigns never field CHAIN RUNNER (COMBO), the only source of `vs_hurt_dmg` in the
 ## goldens (2 rounds of the v39 campaigns): no golden or crafted round exercises it now. Left for a crafted case.
-const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg"]
+## SY4a: the v41 re-recorded bot campaigns (BOT_RETRY, new site-raid sizes) no longer reach a round with the SKEET
+## talent's `skeet_dmg` (it came only from the v40 campaigns). Left for a crafted case, like vs_hurt_dmg.
+const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg"]
 ## SY3: r_extra_trait (the extra-trait talent) likewise came only from the v39 bot campaigns.
 const NOT_YET_LIVE_RULES := ["r_keep_extra", "r_extra_trait"]
 const CRAFTED := "res://tests/fixtures/b_raid/crafted.json"

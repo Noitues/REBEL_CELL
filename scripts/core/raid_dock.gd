@@ -25,6 +25,8 @@ const WHY_LOST := "ground_lost"
 const WHY_HERE := "already_here"
 const WHY_TAKEN := "socket_taken"
 const WHY_NOT_DOCKED := "not_docked"
+const WHY_COVER_LIMIT := "cover_limit"
+const WHY_SUP_KEPT := "kept_by_supporter"
 
 
 ## True when this raid docks (page dockOn: the lever is set on the raid's own copy by the campaign).
@@ -72,6 +74,17 @@ static func sockets_of(s: BRaidState, o: Dictionary) -> Array:
 		if cl.road and not cl.hq and cl.entry < 0:
 			road.append(cl.id)
 	road.sort_custom(func(a: int, b: int) -> bool: return g.cheb(a, spot) < g.cheb(b, spot) or (g.cheb(a, spot) == g.cheb(b, spot) and a < b))
+	if not hq and lv.dock_sup_side != 0 and _is_supporter(o):
+		# v41 dockSupSide: a supporter covers from next door: only the street cells within dockSupReach of its own
+		# beacon (intersections first; plain street cells only when it has none), no filling up
+		var reach: int = mini(R, lv.dock_sup_reach)
+		var nr: Array = road.filter(func(c: int) -> bool: return g.cheb(c, spot) <= reach)
+		var q: Array = nr.filter(func(c: int) -> bool: return jun.has(c))
+		if q.is_empty():
+			q = nr
+		var r2: Array = q.slice(0, mx)
+		IdSort.sort_ids(r2)
+		return r2
 	var out: Array = []
 	var R2: int = R
 	var max_r: int = maxi(g.w, g.h)
@@ -133,6 +146,11 @@ static func why_dock(s: BRaidState, k: RaidContent, wid: int, c: int) -> Diction
 		return _no(code, sh, "%s is not a socket of %s: sockets are street intersections within %d cells of its beacon (marked on the map)." % [cn, String(o["cs"]), R])
 	if s.lv.dock_overrun != 0 and _ahead_of_front(s, c):
 		return _no(WHY_LOST, "ground lost", "%s is ground the corp holds (or is about to): sockets must be more than %d cell past the front." % [cn, s.lv.dock_gap])
+	var cap: int = s.lv.dock_sup_max
+	if cap > 0 and _is_supporter(o) and s.lv.dock_hq == 0 and w.get("sock") == null:
+		var docked: int = (s.d["wpns"] as Array).filter(func(x: Dictionary) -> bool: return x != w and x.get("hold") != null and int(x["hold"]) == int(o["id"]) and x.get("sock") != null).size()
+		if docked >= cap:
+			return _no(WHY_COVER_LIMIT, "cover limit", "%s covers from next door: at most %d weapon%s dock into this fight (their own site needs its guns)." % [String(o["cs"]), cap, "" if cap == 1 else "s"])
 	if w.get("sock") != null and int(w["sock"]) == c:
 		return _no(WHY_HERE, "already here", "%s is docked on %s already." % [nm, cn])
 	var other: Array = (s.d["wpns"] as Array).filter(func(x: Dictionary) -> bool: return x != w and x.get("sock") != null and int(x["sock"]) == c)
@@ -283,6 +301,46 @@ static func round_line(s: BRaidState, k: RaidContent) -> String:
 		var o: Variant = _o(s, w.get("hold"))
 		parts.append("%s:%s%s@%s" % [String(o["cs"]) if o != null else "?", (k.weapons[String(w["k"])] as BWeaponData).abbr, RaidActs._stars(int(w["st"])), RaidLayout.cell_name(int(w["sock"]), s.grid.w)])
 	return "R%d: %s" % [int(s.d["round"]), " ".join(parts)]
+
+
+## v41 dockSupKeep (page supKept): a supporter's own weapon stays with it in a site raid: it cannot be handed to
+## another operative (the PURGE is exempt; 0 = v40).
+static func sup_kept(s: BRaidState, w: Dictionary, oid: int) -> bool:
+	var lv: BRaidConfigData = s.lv
+	if lv == null or lv.dock_rule == 0 or lv.dock_sup_keep == 0 or lv.dock_hq != 0 or w.get("own") == null or int(w["own"]) == oid:
+		return false
+	var ow: Variant = _o(s, w["own"])
+	return ow != null and _is_supporter(ow)
+
+
+## v41 dockSupPct (page wCalc): true when this operative's shot from weapon `w` deals the reduced supporter share: a
+## docked gun of a supporter in a site raid, with dockSupPct under 100.
+static func sup_pct_on(s: BRaidState, o: Dictionary, w: Variant) -> bool:
+	var lv: BRaidConfigData = s.lv
+	return lv != null and lv.dock_rule != 0 and lv.dock_hq == 0 and lv.dock_sup_pct < 100 and _is_supporter(o) and w is Dictionary and (w as Dictionary).get("sock") != null
+
+
+## v41 (page supTag): what limits a supporter in a neighbor's fight, in a few words ("" for the defender, in the
+## PURGE, or with every limit off); `short` leaves out "keeps its own guns" (the beacon label).
+static func sup_tag(s: BRaidState, o: Variant, short: bool) -> String:
+	if not on(s) or not o is Dictionary or not _is_supporter(o) or s.lv.dock_hq != 0:
+		return ""
+	var lv: BRaidConfigData = s.lv
+	var p: Array[String] = []
+	if lv.dock_sup_pct < 100:
+		p.append("covering at %d%%" % lv.dock_sup_pct)
+	if lv.dock_sup_side != 0:
+		p.append("near sockets only")
+	if lv.dock_sup_max > 0:
+		p.append("max %d gun%s" % [lv.dock_sup_max, "" if lv.dock_sup_max == 1 else "s"])
+	if lv.dock_sup_keep != 0 and not short:
+		p.append("keeps its own guns")
+	return ", ".join(p)
+
+
+static func _is_supporter(o: Dictionary) -> bool:
+	var stn: Variant = o.get("stn")
+	return stn is Dictionary and String((stn as Dictionary).get("kind", "")) == RaidPlacement.STN_SUPPORT
 
 
 static func _ahead_of_front(s: BRaidState, c: int) -> bool:

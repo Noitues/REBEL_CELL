@@ -26,6 +26,7 @@ const P_PIN_DOWN := "PIN DOWN"
 const P_FOCUS := "FOCUS FIRE"
 const P_COVER := "COVER FIRE"
 const P_BEACON := "BEACON"
+const P_COVERING := "COVERING %d%%"
 const P_BREACHER := "BREACHER"
 const P_BLACKOUT := "BLACKOUT"
 const P_OVERLOAD := "OVERLOAD"
@@ -681,6 +682,11 @@ func _dmg_of(a: Dictionary, u: Dictionary, base: int, main: bool, cool: bool, li
 	d *= m
 	if not (bool(a.get("ap", false)) or (pin_hit and lv.ch_pin_ap != 0) or brk):
 		d -= maxi(0, row.armor - int(u["shred"]))
+	# v41 dockSupPct: a supporter's docked gun in a neighbor's fight deals this percent of the final hit (at least 1)
+	if a.get("supPct") != null and d > 0:
+		var sp: int = int(a["supPct"])
+		if tg: tags.append(P_COVERING % sp)
+		d = 0 if sp <= 0 else maxi(1, floori(float(d * sp) / 100.0 + 1e-9))
 	return maxi(0, d)
 
 

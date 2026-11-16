@@ -32,6 +32,19 @@ const GOLD = path.join(HERE, "data", "golden", "raids");
 function dockProbe(AMx, R, all) { if (!AMx.dockOn(R)) return null; const G = AMx.GR(R); const socks = R.ops.map(o => [o.id, AMx.socketsOf(R, o)]);
   const cells = all ? AMx.allCells(R) : [...new Set(socks.flatMap(x => x[1]))].sort((a, b) => a - b);
   return plain({ junctions: [...AMx.dockJunctions(G)].sort((a, b) => a - b), sockets: socks, why: R.wpns.flatMap(w => cells.map(n => { const r = AMx.dockWhy(R, w.id, n); return [w.id, n, r ? r.s : ""] })) }) }
+/* SY4a (v41 supporter levers): for a docking site raid with a supporter, the page under the levers flipped on (dockSupSide 1,
+   dockSupMax 1, dockSupKeep 1): every operative's sockets, the dockWhy short code of every weapon on every cell, supTag of every
+   operative; and canEquip of every weapon on every operative with dockSupKeep 1 and 0. The raid's own levers are restored after. */
+const SUP_LV = ["dockSupSide", "dockSupReach", "dockSupMax", "dockSupKeep", "dockSupPct"];
+function supProbe(AMx, R) { if (!AMx.dockOn(R) || R.lv.dockHq || !R.ops.some(o => o.stn && o.stn.kind === "support")) return null;
+  const keep = {}; for (const k of SUP_LV) keep[k] = R.lv[k]; const out = { levers: keep };
+  try { R.lv.dockSupSide = 1; R.lv.dockSupMax = 1; R.lv.dockSupKeep = 1; const cells = AMx.allCells(R);
+    out.sockets = R.ops.map(o => [o.id, AMx.socketsOf(R, o)]);
+    out.why = R.wpns.flatMap(w => cells.map(n => { const r = AMx.dockWhy(R, w.id, n); return [w.id, n, r ? r.s : ""] }));
+    out.tag = R.ops.map(o => [o.id, AMx.supTag(R, o, false), AMx.supTag(R, o, true)]);
+    out.equip = [1, 0].map(k => { R.lv.dockSupKeep = k; return R.wpns.flatMap(w => R.ops.map(o => [w.id, o.id, AMx.canEquip(R, w.id, o.id) ? 1 : 0])) });
+  } finally { Object.assign(R.lv, keep) }
+  return plain(out) }
 const out = [];
 for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8"));
@@ -50,7 +63,7 @@ for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
      Godot grid builds without the generator (its own test replays layouts.json generator samples) */
   if (!start.gspec.layout) { const L = AM.__export.genLayout(C.rs.gspec); start.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: [], spur: [] }) }
   const sr = C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rctx.route.sr.kind, target: C.rctx.route.sr.target, why: C.rctx.route.sr.why, n: C.rctx.route.sr.n, core: C.rctx.route.sr.core, lanes: C.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null;
-  out.push({ file: f, new_state: { seed: last.seed, opt: plain(last.opt), raw: last.raw }, start, site_raid: sr, moves: g.moves.slice(di + 1), deploy_step: di, dock: dockProbe(AM, C.rs, true) });
+  out.push({ file: f, new_state: { seed: last.seed, opt: plain(last.opt), raw: last.raw }, start, site_raid: sr, moves: g.moves.slice(di + 1), deploy_step: di, dock: dockProbe(AM, C.rs, true), sup: supProbe(AM, C.rs) });
 }
 /* the raid rounds inside the campaign goldens: the raid state right after each `bot:raid_setup` (the AMR_BOT setup the port does not port) and the
    page's raid digest after the `round` move that follows it */
@@ -65,7 +78,7 @@ for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
     const m = g.moves[i];
     if (m === "bot:brief_slots") { require("vm").runInContext("botSlots(CMA.C)", c); continue }
     if (m === "bot:raid_setup") { const B = c.AM.BOT, s = c.CMA.C.rs; B.talents(s); B.auction(s); B.draft(s); B.devDraft(s); B.talents(s); B.setup(s); if (B.late(s)) { B.talents(s); B.setup(s) }
-      pending = { file: f, at: i + 1, pre: withGen(c.CMA.C, c.AM), site_raid: srOf(c.CMA.C), dock: dockProbe(c.AM, c.CMA.C.rs, false) }; continue }
+      pending = { file: f, at: i + 1, pre: withGen(c.CMA.C, c.AM), site_raid: srOf(c.CMA.C), dock: dockProbe(c.AM, c.CMA.C.rs, false), sup: supProbe(c.AM, c.CMA.C.rs) }; continue }
     const r = c.CMA.move(m); if (r && r.ok === false) throw new Error(f + ": move " + i + " refused: " + m);
     if (m === "round" && pending) { pending.digest = RG.digestOf(c); campRounds.push(pending); pending = null }
   }
