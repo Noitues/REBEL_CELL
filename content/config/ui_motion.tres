@@ -3857,11 +3857,11 @@ amplitude = 1.18
 tier = 2
 
 
-; NA-25 (PIPELINE_SPEC 10, beat 3a): the street entry's JACK IN terminal types its lines; duration = the whole typing (the animatic's 1.40 s)
+; NA-25 (PIPELINE_SPEC 10, beat 3a): the street entry's JACK IN terminal types its lines; duration = the whole typing (the animatic's 1.40 s; designer 2026-11-16 "6-7 seconds": every entry beat x0.5, jack-in 13.04 -> 6.52 s, jack-out 13.64 -> 6.82 s)
 [sub_resource type="Resource" id="m_entry_terminal"]
 script = ExtResource("1_entry")
 id = &"entry_terminal"
-duration = 1.4
+duration = 0.7
 delay = 0.0
 ease = 1
 trans = 1
@@ -3872,7 +3872,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_rain"]
 script = ExtResource("1_entry")
 id = &"entry_rain"
-duration = 1.25
+duration = 0.62
 delay = 0.0
 ease = 1
 trans = 1
@@ -3883,18 +3883,18 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_collapse"]
 script = ExtResource("1_entry")
 id = &"entry_collapse"
-duration = 0.45
+duration = 0.23
 delay = 0.0
 ease = 0
 trans = 3
 amplitude = 0.55
 tier = 4
 
-; NA-25 beat 3d: the dive from the HQ page pose to the street OVERVIEW (3.0 s; the camera uses the dive path, smootherstep)
+; NA-25 beat 3d: the dive from the HQ page pose to the street OVERVIEW (3.0 s in the animatic, 1.5 s since the designer's 6-7 s ruling of 2026-11-16; the camera uses the dive path, smootherstep)
 [sub_resource type="Resource" id="m_entry_dive"]
 script = ExtResource("1_entry")
 id = &"entry_dive"
-duration = 3.0
+duration = 1.5
 delay = 0.0
 ease = 2
 trans = 1
@@ -3906,7 +3906,7 @@ kind = 1
 [sub_resource type="Resource" id="m_entry_reveal"]
 script = ExtResource("1_entry")
 id = &"entry_reveal"
-duration = 3.64
+duration = 1.82
 delay = 0.0
 ease = 0
 trans = 0
@@ -3918,7 +3918,7 @@ kind = 1
 [sub_resource type="Resource" id="m_entry_reveal_lead"]
 script = ExtResource("1_entry")
 id = &"entry_reveal_lead"
-duration = 0.35
+duration = 0.18
 delay = 0.0
 ease = 0
 trans = 0
@@ -3929,7 +3929,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_reveal_write"]
 script = ExtResource("1_entry")
 id = &"entry_reveal_write"
-duration = 0.22
+duration = 0.11
 delay = 0.0
 ease = 1
 trans = 1
@@ -3940,7 +3940,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_reveal_dissolve"]
 script = ExtResource("1_entry")
 id = &"entry_reveal_dissolve"
-duration = 0.25
+duration = 0.12
 delay = 0.0
 ease = 1
 trans = 1
@@ -3951,7 +3951,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_mark"]
 script = ExtResource("1_entry")
 id = &"entry_mark"
-duration = 1.0
+duration = 0.5
 delay = 0.0
 ease = 0
 trans = 0
@@ -3962,7 +3962,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_mark_hold"]
 script = ExtResource("1_entry")
 id = &"entry_mark_hold"
-duration = 0.8
+duration = 0.4
 delay = 0.0
 ease = 0
 trans = 0
@@ -3995,8 +3995,8 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_mark_rings"]
 script = ExtResource("1_entry")
 id = &"entry_mark_rings"
-duration = 0.4
-delay = 0.15
+duration = 0.2
+delay = 0.075
 ease = 1
 trans = 1
 amplitude = 0.0
@@ -4006,8 +4006,8 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_mark_numbers"]
 script = ExtResource("1_entry")
 id = &"entry_mark_numbers"
-duration = 0.12
-delay = 0.45
+duration = 0.06
+delay = 0.225
 ease = 1
 trans = 3
 amplitude = 0.0
@@ -4017,8 +4017,8 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_mark_target"]
 script = ExtResource("1_entry")
 id = &"entry_mark_target"
-duration = 0.4
-delay = 0.6
+duration = 0.2
+delay = 0.3
 ease = 1
 trans = 1
 amplitude = 0.0
@@ -4039,7 +4039,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_zoom"]
 script = ExtResource("1_entry")
 id = &"entry_zoom"
-duration = 1.0
+duration = 0.5
 delay = 0.0
 ease = 2
 trans = 1
@@ -4050,7 +4050,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_zoom_settle"]
 script = ExtResource("1_entry")
 id = &"entry_zoom_settle"
-duration = 0.5
+duration = 0.25
 delay = 0.0
 ease = 0
 trans = 0
@@ -4072,7 +4072,7 @@ tier = 4
 [sub_resource type="Resource" id="m_entry_select_hold"]
 script = ExtResource("1_entry")
 id = &"entry_select_hold"
-duration = 0.6
+duration = 0.3
 delay = 0.0
 ease = 0
 trans = 0

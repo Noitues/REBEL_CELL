@@ -34,6 +34,20 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Art: jack-in / jack-out at 6-7 s (designer ruling 7; art/jack-6s)
+- **What a jack is now.** Jack-in = the HQ side (JackSequence: `entry_terminal`, `entry_rain`, `entry_collapse`) then
+  the street side (EntryCover: `entry_dive`, `entry_reveal`, `entry_mark`, `entry_mark_hold`, `entry_zoom`,
+  `entry_zoom_settle`) to CHOOSE. Jack-out = the street side backwards, `entry_select_hold`, then the HQ side backwards
+  (JackSequence.play_out). The 0.8 s `jack_in` / `jack_out` push (HQ workshop, T09) is a different move: unchanged.
+- **Retime.** Every entry beat x0.5 (the animatic's proportions kept, its sub-beats too: REVEAL lead / write / dissolve,
+  MARK rings / numbers / target delays); the select hold 0.6 -> 0.3 s. Beat seconds: jack-in 13.04 -> 6.52 s, jack-out
+  13.64 -> 6.82 s. The scene load under the frozen CRT dot (JackSequence's hold) comes on top and is not a beat.
+  Skip is unchanged (one press, MotionSkip, lands the end state at once). Pinned by
+  `test_entry_sequence` (each total in [6, 7] s; the beats at half the animatic).
+- **Campaign B:** the B game (`BGame`) switches screens without a jack today; when build wires one, it should play this
+  chain (EntryBeats) so the same numbers hold.
+- Kept as is (not beats of the jack): the slap / stagger of MARK's stickers (0.18 s, 25 ms) and the route UI's 0.35 s.
+
 ### 2026-11-16 — Campaign B port: designer morning rulings (real city, Solace only, integration)
 The designer to the port session, answering the overnight report:
 1. **Integration:** "Yes integrate to campaign b": the coordinator integrates in the `port-campaign-b` worktree again
