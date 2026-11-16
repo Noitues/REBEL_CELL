@@ -32,6 +32,9 @@ var _out := "user://netrun_plate_fixture"
 var _seed := 7
 var _pick := 0
 var _run_len := 14
+## The netrun look's blend (CityView3D.set_look_blend: NA-22 / AAA-2, the lights-out street: near-black facades lit by their
+## windows and trims, the wet street, the plate's post chain); 0 = the city map's own look.
+var _look := 1.0
 var city: CityView3D = null
 
 
@@ -43,6 +46,8 @@ func _ready() -> void:
 			_seed = int(a.trim_prefix("--seed="))
 		elif a.begins_with("--pick="):
 			_pick = int(a.trim_prefix("--pick="))
+		elif a.begins_with("--look="):
+			_look = float(a.trim_prefix("--look="))
 		elif a.begins_with("--run="):
 			_run_len = int(a.trim_prefix("--run="))
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -142,11 +147,62 @@ func _prisms_on(m: CityModel, c: Rect2i) -> Array[int]:
 	return out
 
 
+## The street netrun's own look (RouteRig, the street_r2 plates' Godot rig): the lights-out look in full, its environment and fog,
+## the exposure of the near framing, the building / ground uniforms of StreetRouteConfigData.look held every frame, the quiet lanes.
+func _street_look() -> void:
+	city.set_look_blend(_look)
+	NetrunShaderKit.configure_environment(city.environment())
+	var lk: Dictionary = StreetRouteConfigData.shipped().look
+	var lane := city.lane_material()
+	if lane != null:
+		lane.shader = load("res://shaders/city/route_lane.gdshader")
+		lane.set_shader_parameter(&"street_gain", float(lk["lane"]["gain"]))
+		lane.set_shader_parameter(&"lane_sat", float(lk["lane"]["sat"]))
+	city.set_aaa_exposure(float((lk["exposure"] as Array)[1]))
+	_held = [[city.building_material(), _uniforms(lk["building"])]]
+	_held[0][1]["haze_k"] = float((lk["haze"] as Array)[1])
+	if not RenderingServer.frame_pre_draw.is_connected(_hold):
+		RenderingServer.frame_pre_draw.connect(_hold)
+	_hold()
+
+
+var _held: Array = []
+
+
+func _hold() -> void:
+	for pair: Array in _held:
+		var mat: ShaderMaterial = pair[0]
+		if mat == null:
+			continue
+		var d: Dictionary = pair[1]
+		for k: String in d:
+			if mat.get_shader_parameter(StringName(k)) != d[k]:
+				mat.set_shader_parameter(StringName(k), d[k])
+
+
+static func _uniforms(d: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for k: String in d:
+		var v: Variant = d[k]
+		if v is Array:
+			var a: Array = v
+			out[k] = Vector2(float(a[0]), float(a[1])) if a.size() == 2 else (Vector4(float(a[0]), float(a[1]), float(a[2]), float(a[3])) if a.size() == 4 else Vector3(float(a[0]), float(a[1]), float(a[2])))
+		else:
+			out[k] = v if v is bool else float(v)
+	return out
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_hold):
+		RenderingServer.frame_pre_draw.disconnect(_hold)
+
+
 func _run() -> void:
 	var st: BCampaignState = BCampaignSession.new_campaign(_seed).c
 	var city_seed: int = st.city_seed
 	city = CityView3D.new()
 	city.city_seed = city_seed
+	city.art_look = _look <= 0.0  # the street netrun look (as RouteRig): not the city map's art districts
 	city.size = VIEW
 	add_child(city)
 	var tex := TextureRect.new()
@@ -273,7 +329,11 @@ func _run() -> void:
 			"col": rings[rg], "width": cfg.zr_link_w_hi_bu if rg == 2 else cfg.zr_link_w_bu,
 			"dash": cfg.zr_link_dash_bu if rg == 3 else 0.0})
 	rooms3d.show_street(list, links)
+	var head: Vector2 = (poly[poly.size() - 1] - poly[0]).normalized()
+	rooms3d.show_apron(BStreetStage.section_of(cfg, cam, mid, head, look, ground))
 	city.set_iso(cam)
+	if _look > 0.0:
+		_street_look()
 	await _frames(SETTLE)
 	await _shot("plate_view.png")
 	var e: Vector3 = cam.eye()

@@ -1806,9 +1806,12 @@ extends Resource
 ## `zr_net_aim_lots` lots in front of the street lot centre toward the camera and `zr_net_aim_bu` over the ground.
 @export var zr_net_pitch_deg: float = 23.8
 @export var zr_net_fov_h_deg: float = 61.93
-@export var zr_net_frame_w_bu: float = 130.0
+@export var zr_net_frame_w_bu: float = 120.0
 @export var zr_net_aim_lots: float = -0.5
 @export var zr_net_aim_bu: float = 8.0
+## The netrun street's neon (CityZoomStreet.filter_neon while a band is flattened): the categories it drops (the plate: facades
+## are dark with fine lit windows; no glowing facade panels or holograms; blades, crowns and rooftop signs stay).
+@export var zr_net_neon_drop: PackedStringArray = PackedStringArray(["screen", "holo", "holo_beam", "avenue_strip", "avenue_traffic"])
 ## The ground's section along the street's near side (BStreetStage.section_of, CityStreetRooms.show_section): `depth` BU
 ## below grade, as long as the frame's width times `len_k`, reaching toward the camera `w_k` of the eye's ground distance;
 ## its two tiers (the mid ledge at `ledge_k` of the depth, `ledge_w_k` of the width deep), lamps every `lamp_bu`.
@@ -1818,6 +1821,13 @@ extends Resource
 @export var zr_net_section_ledge_k: float = 0.5
 @export var zr_net_section_ledge_w_k: float = 0.35
 @export var zr_net_section_lamp_bu: float = 6.0
+## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
+## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
+@export var zr_net_apron_lift_bu: float = 0.12
+@export var zr_net_walk_bu: float = 2.4
+@export var zr_net_walk_rise_bu: float = 0.15
+@export var zr_net_lamp_bu: float = 0.35
+@export var zr_net_curb_col: Color = Color(0.35, 0.3, 0.45)
 ## Its colours: the tier wall, the floors, the lamps, the yellow curb stripe.
 @export var zr_net_section_wall: Color = Color(0.11, 0.08, 0.13)
 @export var zr_net_section_floor: Color = Color(0.07, 0.06, 0.09)

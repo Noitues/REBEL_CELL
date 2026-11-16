@@ -327,7 +327,7 @@ func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 		# the netrun street: the flattened band's neon goes with its buildings, the masts' diamonds everywhere
 		var band: Array[Dictionary] = []
 		for q: Dictionary in quads:
-			if bool(q.get("mast", false)):
+			if bool(q.get("mast", false)) or _cfg.zr_net_neon_drop.has(String(q.get("cat", ""))):
 				continue
 			var pts: Array = q["pts"]
 			var c := Vector3.ZERO

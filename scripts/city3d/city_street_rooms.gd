@@ -26,6 +26,7 @@ var _cfg: CityConfig = null
 var _mats: Array[ShaderMaterial] = []
 var _boxes: Array[Dictionary] = []
 var _scan_in: int = 0
+var _apron: Node3D = null
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
 var shown: Dictionary = {}
 var link_count: int = 0
@@ -128,8 +129,82 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
+		if ch == _apron:
+			continue
 		remove_child(ch)
 		ch.queue_free()
+
+
+## The netrun street's apron (designer ruling: everything between the camera and the street flattened; the plate's dark wet
+## paving in front of the street): over section `sec` (BStreetStage.section_of) a paving slab from the near curb toward the camera
+## `zr_net_apron_lift_bu` over grade in the city's ground material (the wet street look), a sidewalk `zr_net_walk_bu` wide along the
+## curb raised `zr_net_walk_rise_bu`, a curb line and curb lights every `zr_net_section_lamp_bu`. {} removes it.
+func show_apron(sec: Dictionary) -> void:
+	if _apron != null:
+		_apron.queue_free()
+		_apron = null
+	if sec.is_empty() or _view == null:
+		return
+	_apron = Node3D.new()
+	_apron.name = "Apron"
+	add_child(_apron)
+	var a: Vector2 = sec["a"]
+	var b: Vector2 = sec["b"]
+	var lk: Vector2 = sec["look"]
+	var g: float = float(sec["grade"])
+	var toward: Vector2 = -lk
+	var w: float = float(sec["width"])
+	var walk: float = _cfg.zr_net_walk_bu
+	var slab := func(p0: Vector2, p1: Vector2, d0: float, d1: float, y: float) -> PackedVector3Array:
+		var q0: Vector2 = p0 + toward * d0
+		var q1: Vector2 = p1 + toward * d0
+		var q2: Vector2 = p1 + toward * d1
+		var q3: Vector2 = p0 + toward * d1
+		return PackedVector3Array([Vector3(q0.x, y, q0.y), Vector3(q1.x, y, q1.y), Vector3(q2.x, y, q2.y),
+			Vector3(q0.x, y, q0.y), Vector3(q2.x, y, q2.y), Vector3(q3.x, y, q3.y)])
+	var tris := PackedVector3Array()
+	tris.append_array(slab.call(a, b, walk, w, g + _cfg.zr_net_apron_lift_bu))
+	tris.append_array(slab.call(a, b, 0.0, walk, g + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = tris
+	var nrm := PackedVector3Array()
+	nrm.resize(tris.size())
+	nrm.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL] = nrm
+	var uv := PackedVector2Array()
+	for v in tris:
+		uv.append(Vector2(v.x, v.z))
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "Paving"
+	mi.mesh = mesh
+	mi.material_override = _view.ground_material()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_apron.add_child(mi)
+	# the curb line and the curb lights
+	var y_c: float = g + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
+	var ca: Vector2 = a + toward * walk
+	var cb: Vector2 = b + toward * walk
+	var lines: Array[PackedVector3Array] = [PackedVector3Array([Vector3(ca.x, y_c, ca.y), Vector3(cb.x, y_c, cb.y)])]
+	var n_lamps: int = maxi(1, int(a.distance_to(b) / maxf(_cfg.zr_net_section_lamp_bu, 0.1)))
+	var lamp := _cfg.zr_net_lamp_bu
+	for k in n_lamps + 1:
+		var c: Vector2 = a.lerp(b, float(k) / float(n_lamps)) + toward * (walk * 0.5)
+		var s_dir: Vector2 = (b - a).normalized() * lamp
+		lines.append(PackedVector3Array([Vector3(c.x - s_dir.x, y_c, c.y - s_dir.y), Vector3(c.x + s_dir.x, y_c, c.y + s_dir.y)]))
+	for k in lines.size():
+		var li := MeshInstance3D.new()
+		li.name = "Curb_%d" % k
+		li.mesh = _ribbon(lines[k], _cfg.zr_link_w_bu if k == 0 else lamp * 2.0, _cfg.zr_net_curb_col if k == 0 else _cfg.zr_net_section_lamp)
+		li.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = LINK_SHADER
+		mat.set_shader_parameter(&"gain", _cfg.zr_link_gain)
+		li.material_override = mat
+		_apron.add_child(li)
 
 
 func _add_mesh(nm: String, mesh: Mesh, energy: float) -> void:
