@@ -22,7 +22,10 @@ static func of(s: BRaidState, k: RaidContent, ev: Variant, site_raid: Variant = 
 		ops.append([o["id"], o["cls"], o["lv"], o["xp"], o.get("spot"), stn])
 	var wpns: Array = []
 	for w in d["wpns"]:
-		wpns.append([w["id"], w["k"], w["st"], w["mod"] if w.get("mod") != null else "", w["hold"] if w.get("hold") != null else 0])
+		var wr: Array = [w["id"], w["k"], w["st"], w["mod"] if w.get("mod") != null else "", w["hold"] if w.get("hold") != null else 0]
+		if RaidDock.on(s):
+			wr.append(w.get("sock"))  # v40: the socket a weapon is docked on (null = not docked)
+		wpns.append(wr)
 	var devs: Array = []
 	for x in d["dev"]:
 		devs.append([x["id"], x["k"], x["cell"], x["hp"]])

@@ -1,5 +1,5 @@
 {
- "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change. SY2 (v38): fights and raids kept from the port selection, plus the three site-raid goldens the prototype session chose for v38 (6dde87e5: siteraid-25-1, siteraid-50-2, siteraid-75-0).",
+ "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change. SY2 (v38): fights and raids kept from the port selection, plus the three site-raid goldens the prototype session chose for v38 (6dde87e5: siteraid-25-1, siteraid-50-2, siteraid-75-0). SY3 (v40): raids = the prototype session's v40 selection (game-v2 8609e64a, renumbered, dock-purge-4 added), plus siteraid-50-2 and siteraid-75-0 kept by the port (a docked supporter and a Heat 75 site raid); fights kept from the port selection.",
  "fights": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -341,13 +341,8 @@
    "cap": 60
   },
   {
-   "id": "raid75-map-split",
-   "tag": "g:raid75-map-split",
-   "cap": 60
-  },
-  {
-   "id": "raid75-wide",
-   "tag": "g:raid75-wide",
+   "id": "raid50-fortress",
+   "tag": "g:raid50-fortress",
    "cap": 60
   },
   {
@@ -356,13 +351,28 @@
    "cap": 60
   },
   {
-   "id": "raid50-w-mortar",
-   "tag": "g:raid50-w-mortar",
+   "id": "raid50-wide",
+   "tag": "g:raid50-wide",
+   "cap": 60
+  },
+  {
+   "id": "raid75-map-rush",
+   "tag": "g:raid75-map-rush",
    "cap": 60
   },
   {
    "id": "raid75-map-tall",
    "tag": "g:raid75-map-tall",
+   "cap": 60
+  },
+  {
+   "id": "siteraid-25-1",
+   "tag": "g:siteraid-25-1",
+   "cap": 60
+  },
+  {
+   "id": "raid50-w-mortar",
+   "tag": "g:raid50-w-mortar",
    "cap": 60
   },
   {
@@ -378,11 +388,6 @@
   {
    "id": "raid75-fortress",
    "tag": "g:raid75-fortress",
-   "cap": 60
-  },
-  {
-   "id": "raid50-nest",
-   "tag": "g:raid50-nest",
    "cap": 60
   },
   {
@@ -441,13 +446,13 @@
    "cap": 60
   },
   {
-   "id": "raid50-map-rush",
-   "tag": "g:raid50-map-rush",
+   "id": "raid50-map-fan",
+   "tag": "g:raid50-map-fan",
    "cap": 60
   },
   {
-   "id": "raid50-map-fan",
-   "tag": "g:raid50-map-fan",
+   "id": "raid50-map-split",
+   "tag": "g:raid50-map-split",
    "cap": 60
   },
   {
@@ -471,23 +476,13 @@
    "cap": 60
   },
   {
-   "id": "rref-redirect-weak-25",
-   "tag": "g:rref-redirect-weak-25",
+   "id": "dock-purge-4",
+   "tag": "g:dock-purge-4",
    "cap": 60
   },
   {
-   "id": "raid50-fortress",
-   "tag": "g:raid50-fortress",
-   "cap": 60
-  },
-  {
-   "id": "raid50-tall",
-   "tag": "g:raid50-tall",
-   "cap": 60
-  },
-  {
-   "id": "siteraid-25-1",
-   "tag": "g:siteraid-25-1",
+   "id": "raid50-nest",
+   "tag": "g:raid50-nest",
    "cap": 60
   },
   {
@@ -506,9 +501,9 @@
   "scripted_fights": 12,
   "fights_universe_tags": 349,
   "fights_covered_tags": 349,
-  "raids_candidates": 119,
-  "raids_universe_tags": 86,
-  "raids_covered_tags": 86,
+  "raids_candidates": 132,
+  "raids_universe_tags": 82,
+  "raids_covered_tags": 82,
   "fights_uncovered": [],
   "fights_uncovered_reasons": {},
   "raids_uncovered": []
