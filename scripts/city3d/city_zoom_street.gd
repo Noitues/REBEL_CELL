@@ -98,7 +98,7 @@ func set_target(t: CityZoomTarget) -> void:
 	_hl.set_target(t)
 	var same := run != null and t != null and run.target == t
 	if not same:
-		run = CityZoomRun.build(_cfg, t, _view.model.prisms, func(l: Vector2) -> float: return _view.model.ground_at(l), _hosts) if (_cfg.zr_run_on and t != null and t.layers > 0 and _view.model != null) else null
+		run = CityZoomRun.build(_cfg, t, _view.model.prisms, func(l: Vector2) -> float: return _view.model.ground_at(l), _hosts, _view.cleared_lots()) if (_cfg.zr_run_on and t != null and t.layers > 0 and _view.model != null) else null
 		_infill.set_run(run)
 		_last_key = ""
 

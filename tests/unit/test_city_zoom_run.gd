@@ -270,3 +270,33 @@ func test_the_run_never_applies_off_the_street_band() -> void:
 	var v := CityView3D.new()
 	add_child_autofree(v)
 	assert_null(v.zoom_street, "a new view has no zoom node, so no run")
+
+
+# --- landmarks never melt ---------------------------------------------------------------------------
+
+func test_solid_landmark_lots_never_melt_and_block_the_pick() -> void:
+	var city := _core(-40, 40, -30, 20)
+	var occ: Dictionary = city[1]
+	var road: Dictionary = city[2]
+	var t := _target(8, Vector2i(0, 1))
+	var solid := {}
+	# a landmark on the near block, right where the camera line runs
+	for y in range(-8, -5):
+		for x in range(-1, 3):
+			solid[Vector2i(x, y)] = true
+	var m := CityZoomRun.staged_maps(_cfg, t, occ, road, solid)
+	for c: Vector2i in solid:
+		assert_true((m[0] as Dictionary).has(c), "solid lot %s stays occupied" % str(c))
+	assert_true(bool(CityZoomSegment.check_staged(_cfg, occ, road, t, _flat)["ok"]), "without the landmark the run stages")
+	assert_false(bool(CityZoomSegment.check_staged(_cfg, occ, road, t, _flat, false, -INF, solid)["ok"]), "a landmark in front of the camera gates it")
+	var p := CityZoomSegment.pick(_cfg, occ, road, Vector2i(0, 0), 8, _flat, 6, solid)
+	var pt: CityZoomTarget = p["target"]
+	assert_not_null(pt)
+	var run := CityZoomRun.build(_cfg, pt, city[0], _flat, {}, solid)
+	for c: Vector2i in solid:
+		assert_false(run.near.has(c) and bool(p["staged"]), "the staged pick's near side holds no landmark lot (%s)" % str(c))
+	# a landmark lot in the frontage row is wall, not a gap
+	var front_solid := {CityZoomFrame.cell_at(t.frontage_lot(), t.look, 0.5, 2.0): true}
+	var gap := CityZoomFrame.cell_at(t.frontage_lot(), t.look, 0.5, 2.0)
+	var r2 := CityZoomRun.build(_cfg, t, city[0], _flat, {}, front_solid)
+	assert_false(r2.fill.has(gap), "no infill on a landmark lot")

@@ -105,8 +105,9 @@ static func neighbours(cfg: CityConfig, at: Dictionary, j: int) -> Dictionary:
 
 ## The occupancy and street set the frame scorer sees once the run is staged (CityZoomSegment's staged check): the staged rows and near lots are open road (the melt and the wet
 ## forecourt), every frontage gap holds a building of `fill_height` from its neighbours' heights in `occ`. Returns [occ, road]: new dictionaries over the run's scoring window only
-## (`window`; the inputs are not touched, and a whole-city copy per candidate would cost the picker seconds).
-static func staged_maps(cfg: CityConfig, t: CityZoomTarget, occ: Dictionary, road: Dictionary) -> Array:
+## (`window`; the inputs are not touched, and a whole-city copy per candidate would cost the picker seconds). `solid` lots (lot -> true: a landmark, a staged compound;
+## CityView3D.cleared_lots) never melt and score as towers.
+static func staged_maps(cfg: CityConfig, t: CityZoomTarget, occ: Dictionary, road: Dictionary, solid: Dictionary = {}) -> Array:
 	var o2 := {}
 	var r2 := {}
 	for c: Vector2i in window(cfg, t):
@@ -114,9 +115,13 @@ static func staged_maps(cfg: CityConfig, t: CityZoomTarget, occ: Dictionary, roa
 			o2[c] = occ[c]
 		if road.has(c):
 			r2[c] = true
+		if solid.has(c):
+			o2[c] = maxf(float(occ.get(c, 0.0)), cfg.zr_frame_tower_bu)
 	var cl := stage_cells(cfg, t)
 	cl.merge(near_lots(cfg, t))
 	for c: Vector2i in cl:
+		if solid.has(c):
+			continue
 		o2.erase(c)
 		r2[c] = true
 	var front := t.frontage_lot()
@@ -150,8 +155,9 @@ static func window(cfg: CityConfig, t: CityZoomTarget) -> Array[Vector2i]:
 	return out
 
 
-## Stages the run of target `t` over `prisms` (CityModel prisms). `ground(lot: Vector2) -> float` (BU); `hosts` {prism key -> true} are never hidden.
-static func build(cfg: CityConfig, t: CityZoomTarget, prisms: Array, ground: Callable, hosts: Dictionary = {}) -> CityZoomRun:
+## Stages the run of target `t` over `prisms` (CityModel prisms). `ground(lot: Vector2) -> float` (BU); `hosts` {prism key -> true} are never hidden. `solid` lots
+## (a landmark's, CityView3D.cleared_lots) are never a gap; the run cannot melt them (CityZoomSegment rejects a run whose camera they block).
+static func build(cfg: CityConfig, t: CityZoomTarget, prisms: Array, ground: Callable, hosts: Dictionary = {}, solid: Dictionary = {}) -> CityZoomRun:
 	var r := CityZoomRun.new()
 	r.target = t
 	r.cells = stage_cells(cfg, t)
@@ -194,6 +200,8 @@ static func build(cfg: CityConfig, t: CityZoomTarget, prisms: Array, ground: Cal
 		if at.has(j):
 			continue
 		var c := CityZoomFrame.cell_at(front, t.look, 0.5, float(j))
+		if solid.has(c):
+			continue
 		r.fill.append(c)
 		var nb := neighbours(cfg, at, j)
 		var l: Array = nb["left"]

@@ -118,8 +118,9 @@ static func check(cfg: CityConfig, occ: Dictionary, road: Dictionary, t: CityZoo
 
 ## B-103: the run of `t` once CityZoomRun stages it (CityZoomRun.staged_maps over `occ` and `road`): {"ok": bool (eligible, no camera pose gated, at most zr_run_max_fill_share
 ## of the frontage row filled), "eligible": bool, "score": float (min pose score when ok, else 0), "gated_poses": int, "scores": Array[float] (per pose), "fill": int (frontage gaps
-## the infill closes), "melt": int (prism lots the staging clears), "why": String (the first failure: a gate_of name or "fill_share")}. `quick` (the picker): stop at the first failure, or ("beaten") once a pose scores under `beat`.
-static func check_staged(cfg: CityConfig, occ: Dictionary, road: Dictionary, t: CityZoomTarget, ground: Callable, quick: bool = false, beat: float = -INF) -> Dictionary:
+## the infill closes), "melt": int (prism lots the staging clears), "why": String (the first failure: a gate_of name or "fill_share")}.
+## `quick` (the picker): stop at the first failure, or ("beaten") once a pose scores under `beat`. `solid`: CityZoomRun.staged_maps.
+static func check_staged(cfg: CityConfig, occ: Dictionary, road: Dictionary, t: CityZoomTarget, ground: Callable, quick: bool = false, beat: float = -INF, solid: Dictionary = {}) -> Dictionary:
 	var out := {"ok": false, "eligible": false, "score": 0.0, "gated_poses": 0, "scores": [] as Array[float], "fill": 0, "melt": 0, "why": ""}
 	var front := t.frontage_lot()
 	var offs := run_offsets(t)
@@ -141,7 +142,7 @@ static func check_staged(cfg: CityConfig, occ: Dictionary, road: Dictionary, t: 
 	if quick and not _flat_enough(cfg, t, ground):
 		out["why"] = "slope"
 		return out  # the second shortcut: the slope gate reads only the ground (the staged frontage row is full), so it needs no maps
-	var m := CityZoomRun.staged_maps(cfg, t, occ, road)
+	var m := CityZoomRun.staged_maps(cfg, t, occ, road, solid)
 	var o2: Dictionary = m[0]
 	var r2: Dictionary = m[1]
 	for c: Vector2i in CityZoomRun.window(cfg, t):
@@ -217,8 +218,9 @@ static func gate_of(cfg: CityConfig, sc: Dictionary, flat_d: float) -> String:
 ## The best segment for a street of `layers` layers within `radius` lots (square; < 0 = zr_segment_search_lots) of `anchor`. Frontage points follow CityZoomFrame.best (the along coordinate
 ## on a lot boundary, the lateral one on a lot centre). Returns {"target": CityZoomTarget or null, "strict": bool, "reason": String ("" for a strict pick, else why no strict run passed),
 ## "staged": bool (B-103: a staged pick; its `check` holds "staged", the `check_staged` result), "check": Dictionary (the winner's `check`), "score": float (strict: min frame score;
-## staged: min staged pose score; relaxed: mean raw score), "look": int, "tried": int, "rejects": {REJECT_* -> count}}.
-static func pick(cfg: CityConfig, occ: Dictionary, road: Dictionary, anchor: Vector2i, layers: int, ground: Callable, radius: int = -1) -> Dictionary:
+## staged: min staged pose score; relaxed: mean raw score), "look": int, "tried": int, "rejects": {REJECT_* -> count}}. `solid` (lot -> true; CityView3D.cleared_lots):
+## the landmark lots the staging cannot melt.
+static func pick(cfg: CityConfig, occ: Dictionary, road: Dictionary, anchor: Vector2i, layers: int, ground: Callable, radius: int = -1, solid: Dictionary = {}) -> Dictionary:
 	var r := cfg.zr_segment_search_lots if radius < 0 else radius
 	var rejects := {REJECT_CROSS: 0, REJECT_NO_ROAD: 0, REJECT_GATED: 0}
 	var best: CityZoomTarget = null
@@ -252,7 +254,7 @@ static func pick(cfg: CityConfig, occ: Dictionary, road: Dictionary, anchor: Vec
 				rejects[c["reason"]] = int(rejects[c["reason"]]) + 1
 				# B-103: a run the staging makes clean (only while no strict run is known: a strict run always wins)
 				if cfg.zr_run_on and best == null and bool(c["eligible"]):
-					var cs := check_staged(cfg, occ, road, t, ground, true, float((stg_c["staged"] as Dictionary)["score"]) if stg != null else -INF)
+					var cs := check_staged(cfg, occ, road, t, ground, true, float((stg_c["staged"] as Dictionary)["score"]) if stg != null else -INF, solid)
 					if bool(cs["ok"]) and (stg == null or _before(float(cs["score"]), t.centre, li, float((stg_c["staged"] as Dictionary)["score"]), stg.centre, stg_li)):
 						stg = t
 						stg_c = c.duplicate()
@@ -273,8 +275,8 @@ static func pick(cfg: CityConfig, occ: Dictionary, road: Dictionary, anchor: Vec
 
 
 ## The picked target (strict, else staged, else relaxed), or the default target (CityZoomTarget.for_layers at its default lot) lengthened for `layers` when no run is eligible.
-static func pick_or_default(cfg: CityConfig, occ: Dictionary, road: Dictionary, anchor: Vector2i, layers: int, ground: Callable, radius: int = -1) -> CityZoomTarget:
-	var p := pick(cfg, occ, road, anchor, layers, ground, radius)
+static func pick_or_default(cfg: CityConfig, occ: Dictionary, road: Dictionary, anchor: Vector2i, layers: int, ground: Callable, radius: int = -1, solid: Dictionary = {}) -> CityZoomTarget:
+	var p := pick(cfg, occ, road, anchor, layers, ground, radius, solid)
 	if p["target"] != null:
 		return p["target"]
 	return CityZoomTarget.for_layers(cfg, layers)

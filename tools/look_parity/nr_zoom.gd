@@ -777,11 +777,13 @@ func _pick_run(v: CityView3D) -> CityZoomTarget:
 		anchor = Vector2i(int(ap[0]), int(ap[1]))
 	var g := func(l: Vector2) -> float: return m.ground_at(l)
 	var t0 := Time.get_ticks_msec()
-	var p := CityZoomSegment.pick(cfg, CityZoomFrame.occupancy(m.prisms), CityZoomPlan.street_set(m.streets, m.plazas), anchor, _run_layers, g)
+	var solid := v.cleared_lots()
+	var p := CityZoomSegment.pick(cfg, CityZoomFrame.occupancy(m.prisms), CityZoomPlan.street_set(m.streets, m.plazas), anchor, _run_layers, g, -1, solid)
 	var t: CityZoomTarget = p["target"]
 	if t == null:
 		t = CityZoomTarget.for_layers(cfg, _run_layers)
 	var cs: Dictionary = (p["check"] as Dictionary).get("staged", {})
+	print("NRZOOM RUN solid_lots=%d" % solid.size())
 	print("NRZOOM RUN layers=%d anchor=%s pick_ms=%d strict=%s staged=%s centre=%s look=%s half_len=%.1f score=%.3f fill=%s melt=%s reason=%s" % [_run_layers, str(anchor), Time.get_ticks_msec() - t0, str(p["strict"]), str(p["staged"]), str(t.centre), str(t.look), t.half_len_lots, float(p["score"]), str(cs.get("fill", "-")), str(cs.get("melt", "-")), String(p["reason"])])
 	return t
 

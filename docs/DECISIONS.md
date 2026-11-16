@@ -109,8 +109,11 @@ View only; no rule, state, save or schema change. Build ruled option 1 while the
 3. **Picker.** `CityZoomSegment.check_staged` scores the run on the staged maps (`CityZoomRun.staged_maps`): eligible, no pose
    gated, at most `zr_run_max_fill_share` (0.35) of the frontage row filled (the staging closes gaps in a wall; it does not invent
    one). `pick` order: strict, then staged (min pose score, then lot / look), then relaxed. The slope gate still applies.
-- Seed 7 measured: around Meridian's HQ an 8-layer (centre 53.5,34.5 looking E) and a 10-layer run (50.5,31.5 looking S) stage
-  clean (7 / 8 infill lots, min pose score 0.73 / 0.70). Around Halcyon, Orbital and Solace every eligible run fails the slope gate
+- Landmark and staged-compound lots (`CityView3D.cleared_lots`) are `solid`: never melted, scored as towers, never a gap, so the
+  picker rejects a run whose camera they block (the landmarks are not prisms; without this the end cameras stood in Meridian's HQ).
+- Seed 7 measured (full city, anchor Meridian HQ 48,40): an 8-layer (centre 53.5,47.5) and a 10-layer run (49.5,53.5), both
+  looking N, stage clean (7 / 8 infill lots, min pose score 0.56 / 0.47). Slide: one chunk and one road rebuild on entry; the
+  per-camera storefront dressing still rebuilds every ~2 layers (0.4-0.7 s). A pick near a flat site takes ~2.5-3 s. Around Halcyon, Orbital and Solace every eligible run fails the slope gate
   (A2 terrain), so those still fall back to the relaxed pick.
 - Open questions for the designer: (a) the infill look (template facade vs a dedicated gap building); (b) whether hills should be
   staged too (flatten the ground under the run) so Halcyon / Orbital / Solace get staged runs; (c) the 0.35 fill cap.

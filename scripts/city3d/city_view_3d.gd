@@ -3011,6 +3011,22 @@ static func _lot_of(c: CityConfig, w: Vector2) -> Vector2i:
 	return Vector2i(floori(l.x), floori(l.y))
 
 
+## B-103 (view only): the lots a landmark or staged compound took from the procedural city (lot -> true): the solid lots the zoom staging never melts (CityZoomRun).
+func cleared_lots() -> Dictionary:
+	var out := {}
+	for r in _cleared:
+		var a := CityIsoCamera.world_to_lot(cfg, Vector3(r.position.x, 0.0, r.position.y))
+		var b := CityIsoCamera.world_to_lot(cfg, Vector3(r.end.x, 0.0, r.end.y))
+		for y in range(floori(minf(a.y, b.y)), ceili(maxf(a.y, b.y))):
+			for x in range(floori(minf(a.x, b.x)), ceili(maxf(a.x, b.x))):
+				var l := Vector2i(x, y)
+				var w := CityIsoCamera.lot_to_world(cfg, Vector2(l) + Vector2(0.5, 0.5))
+				var c := Vector2(w.x, w.z)
+				if r.has_point(c) and _in_cleared(c):
+					out[l] = true
+	return out
+
+
 ## The lots (world lot grid, Vector2i -> true) a landmark `node` stands on: under every
 ## triangle of its meshes (beams left out: CityConfig.landmark_footprint_skip) that reaches
 ## the ground (below landmark_footprint_ground BU) and rises (above landmark_footprint_rise
