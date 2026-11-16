@@ -67,6 +67,17 @@ static func make(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 
 
 ## The ground (BU) at lot point (x, y).
+## Round 35: true when lot (x, y) is a plan river cell or touches one (within `reach` lots) in the A2 raster; false outside the raster or without one.
+func near_plan_river(x: int, y: int, reach: int = 1) -> bool:
+	if _ras == null:
+		return false
+	for dj in range(-reach, reach + 1):
+		for di in range(-reach, reach + 1):
+			if _ras.rect.has_point(Vector2i(x + di, y + dj)) and _ras.is_river(x + di, y + dj):
+				return true
+	return false
+
+
 func height_at(x: float, y: float) -> float:
 	var c := _bilerp(coarse, _cw, coarse_rect.position, step, x, y)
 	if x < fine_rect.position.x or y < fine_rect.position.y or x > fine_rect.end.x or y > fine_rect.end.y:
@@ -112,6 +123,11 @@ func is_water_at(x: float, y: float) -> bool:
 	var i := clampi(roundi((x - coarse_rect.position.x) / step), 0, _cw - 1)
 	var j := clampi(roundi((y - coarse_rect.position.y) / step), 0, _ch - 1)
 	return coarse_water[j * _cw + i] != 0
+
+
+## True when lot (i, j) of the raster is river water (not the bay).
+func is_river_lot(i: int, j: int) -> bool:
+	return _ras != null and _ras.rect.has_point(Vector2i(i, j)) and _ras.is_river(i, j)
 
 
 ## The A2 road class over lot (i, j) (&"" = none / a local street).

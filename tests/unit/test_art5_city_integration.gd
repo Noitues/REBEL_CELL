@@ -84,7 +84,9 @@ func test_the_day_look_call_restyles_the_city() -> void:
 	assert_false(bool(view._post.get_shader_parameter(&"rain_on")), "no rain by day")
 	view.set_night_share(1.0, day)
 	assert_true(view._env.background_color.is_equal_approx(cfg.sky), "the night sky again")
-	assert_almost_eq(float(view._building_mat.get_shader_parameter(&"window_gain")), cfg.window_gain, 0.0001)
+	# G1: the graded city carries its window gain multiplier on top of the config's.
+	var wk := CityGradeLook.config().window_gain_k if CityGradeLook.active(int(view.quality.get("tier", 0))) else 1.0
+	assert_almost_eq(float(view._building_mat.get_shader_parameter(&"window_gain")), cfg.window_gain * wk, 0.0001)
 
 
 func test_the_cell_reveal_is_a_t0_motion_with_its_end_state() -> void:

@@ -11,6 +11,10 @@ const DOME_SIDES := 6
 
 
 ## The park lots (CityA2Builder K_PARK) of seed `city_seed` inside `r` (lots).
+## G1: the vertex alpha a tree dome carries (the lawn is 1): the ground shader reads it as the not-street class tag (city_ground `tag_rough`).
+const TREE_TAG_ALPHA := 0.5
+
+
 static func parks_in(city_seed: int, r: Rect2i) -> Array[Vector2i]:
 	return lots_of(city_seed, r, CityA2Builder.K_PARK)
 
@@ -34,7 +38,7 @@ static func lots_of(city_seed: int, r: Rect2i, kind_id: int) -> Array[Vector2i]:
 
 
 ## Lawn quads and tree domes for `parks` on `terrain` (null when there are none).
-static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}) -> MeshBlueprint:
+static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false) -> MeshBlueprint:
 	if parks.is_empty() or terrain == null:
 		return null
 	var st := SurfaceTool.new()
@@ -59,9 +63,9 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 				var ks: Array[int] = [k, k + 1, k + nd + 2, k + nd + 1]
 				for tri: Array in [[0, 1, 2], [0, 2, 3]]:
 					for e: int in tri:
-						st.set_color(lc[ks[e]])
+						st.set_color(Color(lc[ks[e]].r, lc[ks[e]].g, lc[ks[e]].b, 0.9))  # round 27: the lawn takes the park class tag (green ground under parks), not the street class
 						st.add_vertex(lg[ks[e]])
-		if CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
+		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue
 		var cols: Array = cfg.solace_park_tree_colors if solace_lots.has(l) and not cfg.solace_park_tree_colors.is_empty() else cfg.park_tree_colors  # LOOK Solace park: its trees are green
 		var n := 0
@@ -82,8 +86,8 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 
 
 ## The lawn and trees of `blueprint` as a mesh (main thread; null when there are no parks).
-static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}) -> ArrayMesh:
-	var b := blueprint(cfg, parks, terrain, solace_lots)
+static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false) -> ArrayMesh:
+	var b := blueprint(cfg, parks, terrain, solace_lots, force_trees)
 	return b.to_mesh() if b != null else null
 
 
@@ -109,7 +113,8 @@ static func _lawn(cfg: CityConfig, is_park: Dictionary, terrain: CityA2Terrain, 
 
 
 ## A low cone-dome of radius `w` (BU) and height `h` at `base` (a ring of DOME_SIDES faces to an apex).
-static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color) -> void:
+static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color, tag: float = TREE_TAG_ALPHA) -> void:
+	col.a = tag
 	var apex := base + Vector3(0.0, h * cfg.park_tree_h, 0.0)
 	var mid := base + Vector3(0.0, h * cfg.park_tree_h * 0.45, 0.0)
 	for s in DOME_SIDES:

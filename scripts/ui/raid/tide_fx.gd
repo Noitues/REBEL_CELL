@@ -79,7 +79,15 @@ static func rank(tier: String) -> int:
 
 ## The color of card or beam type `t` (D, N, E).
 static func type_color(t: String) -> Color:
-	return TYPE_COLOR.get(t, GREY)
+	var lk := look()
+	match t:
+		"D":
+			return lk.type_color_d
+		"N":
+			return lk.type_color_n
+		"E":
+			return lk.type_color_e
+	return GREY
 
 
 ## The type shape: triangle D, square N, circle E.
@@ -822,3 +830,374 @@ static func odds_bar(ci: CanvasItem, odds: Array, segs: Array[Rect2], lit: Strin
 			x += 19.0
 		if r.size.x >= 14.0:
 			ci.draw_string(f, Vector2(x, r.get_center().y + 5.0), "%d" % int(odds[i]["n"]), HORIZONTAL_ALIGNMENT_LEFT, r.end.x - x, COUNT_PX, INK)
+
+
+# ================================================================================================ P3 prototype: the daemon travel and the HOME hit
+## Warm HOME white, the DAMAGED amber, a dead gauge tick and the head's ink (STYLE_CONTRACT 1).
+const HOME_WHITE := Color(0.9647, 0.9451, 0.8941)
+const HOME_HIT := Color(1.0, 0.6039, 0.0)
+const TICK_DEAD := Color(0.1647, 0.1922, 0.3137)
+const HEAD_INK := Color(0.0549, 0.0314, 0.1098)
+## The heads' SVG viewBox is 2.6 u wide and the N / D footprint is 2.1 u of it.
+const HEAD_VIEW_U := 2.6
+const HEAD_FOOT_U := 2.1
+const HEAD_PATH := "res://assets/tide/heads/%s.svg"
+## The golden angle (turn share) that spreads bits and spokes without an RNG.
+const GOLDEN := 0.38196601
+static var _head_tex: Dictionary = {}
+
+
+## Seconds of `frames` at the look's fps.
+static func frames_secs(frames: float) -> float:
+	return frames / float(look().fps)
+
+
+## The frame (float) of `secs` at the look's fps.
+static func secs_frames(secs: float) -> float:
+	return secs * float(look().fps)
+
+
+## The share of cruise speed kept through a corner that turns `turn_deg` (1 on a straight; `daemon_corner_slow` lost at `daemon_corner_ref_deg`, never below `1 - slow * cap`).
+static func corner_factor(turn_deg: float) -> float:
+	var lk := look()
+	return maxf(0.05, 1.0 - lk.daemon_corner_slow * clampf(absf(turn_deg) / lk.daemon_corner_ref_deg, 0.0, lk.daemon_corner_cap))
+
+
+## The turn (deg, plan view x/z) at vertex `i` of `pts` (0 at the ends).
+static func turn_at(pts: PackedVector3Array, i: int) -> float:
+	if i <= 0 or i >= pts.size() - 1:
+		return 0.0
+	var a := Vector2(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)
+	var b := Vector2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z)
+	if a.length() < 0.001 or b.length() < 0.001:
+		return 0.0
+	return rad_to_deg(absf(a.angle_to(b)))
+
+
+## The cumulative frame at each vertex of `pts` for a head that cruises `daemon_cruise_bu_f` and slows into and out of every corner (a segment runs at the mean of
+## the corner factors of its two ends).
+static func travel_times(pts: PackedVector3Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.append(0.0)
+	var cruise := look().daemon_cruise_bu_f
+	for i in range(1, pts.size()):
+		var seg := pts[i - 1].distance_to(pts[i])
+		var k := 0.5 * (corner_factor(turn_at(pts, i - 1)) + corner_factor(turn_at(pts, i)))
+		out.append(out[i - 1] + seg / maxf(cruise * k, 0.001))
+	return out
+
+
+## How far (BU) along `pts` the head is at travel frame `f` (clamped to the whole path), given `times` from `travel_times`.
+static func travel_dist(pts: PackedVector3Array, times: PackedFloat32Array, f: float) -> float:
+	var run := 0.0
+	if pts.size() < 2 or f <= 0.0:
+		return 0.0
+	for i in range(1, pts.size()):
+		var seg := pts[i - 1].distance_to(pts[i])
+		if f >= times[i]:
+			run += seg
+			continue
+		var span := maxf(times[i] - times[i - 1], 0.0001)
+		return run + seg * clampf((f - times[i - 1]) / span, 0.0, 1.0)
+	return run
+
+
+## The point `dist` BU along `pts` and the unit tangent there: {p, dir}.
+static func point_on(pts: PackedVector3Array, dist: float) -> Dictionary:
+	var run := 0.0
+	for i in range(1, pts.size()):
+		var seg := pts[i - 1].distance_to(pts[i])
+		if run + seg >= dist or i == pts.size() - 1:
+			var k := clampf((dist - run) / maxf(seg, 0.0001), 0.0, 1.0)
+			return {"p": pts[i - 1].lerp(pts[i], k), "dir": (pts[i] - pts[i - 1]).normalized()}
+		run += seg
+	return {"p": Vector3.ZERO, "dir": Vector3.RIGHT}
+
+
+## The total length (BU) of `pts`.
+static func path_len(pts: PackedVector3Array) -> float:
+	var run := 0.0
+	for i in range(1, pts.size()):
+		run += pts[i - 1].distance_to(pts[i])
+	return run
+
+
+## The alpha of an impact flash `f` frames after the hit: `peak` for `flash_f` frames, then an afterglow (a quarter of the peak) held through `hold_f` frames and decayed
+## to 0 over `decay_f`. Under reduce motion: ONE step of `reduce_flash_f` frames capped at `reduce_flash_cap_alpha`.
+static func flash_alpha(f: float, flash_f: int, hold_f: int, decay_f: int, peak: float, reduce: bool) -> float:
+	var lk := look()
+	if f < 0.0:
+		return 0.0
+	if reduce:
+		return minf(peak, lk.reduce_flash_cap_alpha) if f < float(lk.reduce_flash_f) else 0.0
+	if f < float(flash_f):
+		return peak
+	var after := f - float(flash_f)
+	var afterglow := peak * 0.25
+	if after < float(hold_f):
+		return afterglow
+	return afterglow * clampf(1.0 - (after - float(hold_f)) / float(maxi(decay_f, 1)), 0.0, 1.0)
+
+
+## The camera shake (px) `f` frames after a HOME hit: `home_shake_px` for `home_shake_f` frames, `reduce_shake_px` (0) under reduce motion.
+static func shake_px(f: float, reduce: bool) -> float:
+	var lk := look()
+	if reduce:
+		return lk.reduce_shake_px
+	return lk.home_shake_px if f >= 0.0 and f < float(lk.home_shake_f) else 0.0
+
+
+## The texture of head `t` (D, N, E); null when `t` has none.
+static func head_texture(t: String) -> Texture2D:
+	if not _head_tex.has(t):
+		var path := HEAD_PATH % t
+		_head_tex[t] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _head_tex[t]
+
+
+## A soft radial glow (stacked discs) at `c`, squashed to the ground ellipse when `squash` < 1.
+static func glow(ci: CanvasItem, c: Vector2, r: float, col: Color, a: float, squash: float = 1.0) -> void:
+	if a <= 0.0 or r <= 0.0:
+		return
+	var steps := 10
+	ci.draw_set_transform(c, 0.0, Vector2(1.0, squash))
+	for i in steps:
+		var k := float(i) / float(steps)
+		ci.draw_circle(Vector2.ZERO, r * (1.0 - k), Color(col, a * 0.3 * (0.25 + k)))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The beam head `t` at `p` pointing `heading` (rad, 0 = screen right), alpha `a`. `halo` > 0 draws an ink halo of that many px under it (the head redrawn above a flash).
+static func head(ci: CanvasItem, t: String, p: Vector2, heading: float, a: float = 1.0, halo: float = 0.0, scale: float = 1.0) -> void:
+	var lk := look()
+	var tex := head_texture(t)
+	var col := type_color(t)
+	var px := lk.head_px * (lk.head_e_scale if t == "E" else 1.0) * scale
+	var side := px * HEAD_VIEW_U / HEAD_FOOT_U
+	if tex == null:
+		type_shape(ci, p, t, px * 0.4, Color(col, a))
+		return
+	glow(ci, p, px * 0.9, col, lk.head_glow_alpha * a)
+	ci.draw_set_transform(p, heading, Vector2.ONE)
+	var rect := Rect2(Vector2(-side, -side) * 0.5, Vector2(side, side))
+	if halo > 0.0:
+		for k in 8:
+			var d := Vector2.from_angle(TAU * float(k) / 8.0) * halo
+			ci.draw_texture_rect(tex, Rect2(rect.position + d, rect.size), false, Color(HEAD_INK, a))
+	ci.draw_texture_rect(tex, rect, false, Color(1.0, 1.0, 1.0, a))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A hexagon outline of radius `r` at `c`, squashed to the ground.
+static func hex_ring(ci: CanvasItem, c: Vector2, r: float, col: Color, w: float, squash: float) -> void:
+	var pts := PackedVector2Array()
+	for k in 7:
+		var d := Vector2.from_angle(TAU * float(k) / 6.0 + PI / 6.0)
+		pts.append(c + Vector2(d.x * r, d.y * r * squash))
+	ci.draw_polyline(pts, col, w)
+
+
+## The shield flash on a stop block at `p`, `f` frames after the beam met it (type colour `col`): the local flash (a short white step, then an afterglow that holds under
+## the peak), the hex ripple that grows in `shield_ripple_f` and holds, and the bits that fly out. `reduce`: no bits, the ripple at full size, one capped flash step.
+static func shield_flash(ci: CanvasItem, p: Vector2, f: float, col: Color, reduce: bool) -> void:
+	var lk := look()
+	if f < 0.0:
+		return
+	var life := float(lk.shield_flash_f + lk.shield_peak_hold_f + lk.shield_decay_f)
+	var fade := 1.0 - clampf((f - float(lk.shield_flash_f + lk.shield_peak_hold_f)) / float(lk.shield_decay_f), 0.0, 1.0)
+	var grow := 1.0 if reduce else 1.0 - pow(1.0 - clampf(f / float(lk.shield_ripple_f), 0.0, 1.0), 4.0)
+	var r := lk.shield_r * grow
+	var fl := flash_alpha(f, lk.shield_flash_f, lk.shield_peak_hold_f, lk.shield_decay_f, lk.shield_flash_alpha, reduce)
+	glow(ci, p, lk.shield_r * 1.25, Color(1.0, 1.0, 1.0), fl, lk.iso_squash)
+	if f <= life:
+		hex_ring(ci, p, r, Color(HEAD_INK, 0.8 * fade), 7.0, lk.iso_squash)
+		hex_ring(ci, p, r, Color(col.lightened(0.35), fade), 4.0, lk.iso_squash)
+		hex_ring(ci, p, r * 0.62, Color(col, 0.6 * fade), 2.5, lk.iso_squash)
+	if reduce:
+		return
+	var font := ThemeDB.fallback_font
+	for i in lk.shield_bits:
+		var k := clampf(f / float(lk.shield_bits_f), 0.0, 1.0)
+		var ang := TAU * fposmod(float(i) * GOLDEN, 1.0)
+		var dist := lk.shield_r * (0.5 + 1.3 * (0.6 + 0.4 * fposmod(float(i) * 0.618, 1.0))) * (1.0 - pow(1.0 - k, 2.0))
+		var ba := 1.0 - clampf((k - 0.33) / 0.67, 0.0, 1.0)
+		if ba <= 0.0:
+			continue
+		var q := p + Vector2(cos(ang) * dist, sin(ang) * dist * lk.iso_squash * 1.2 - 14.0 * k)
+		ci.draw_string(font, q, "1" if i % 2 == 0 else "0", HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_PX, Color(col.lightened(0.5), ba))
+
+
+## The scorch at `p` (a dark burn with an ember rim), `a` (0..1) of `home_scorch_alpha`.
+static func scorch(ci: CanvasItem, p: Vector2, a: float) -> void:
+	var lk := look()
+	if a <= 0.0:
+		return
+	ci.draw_set_transform(p, 0.0, Vector2(1.0, lk.iso_squash))
+	ci.draw_circle(Vector2.ZERO, lk.home_scorch_r, Color(HEAD_INK, lk.home_scorch_alpha * a))
+	ci.draw_arc(Vector2.ZERO, lk.home_scorch_r, 0.0, TAU, 36, Color(HOME_HIT, 0.7 * a), 2.5)
+	ci.draw_arc(Vector2.ZERO, lk.home_scorch_r * 0.6, 0.0, TAU, 28, Color(HOME_HIT, 0.35 * a), 1.5)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The fracture star of a HOME hit at `p` (ring radius `ring_r` px), `f` frames after it: `home_star_spokes` jagged spokes that reach `home_star_k` x the ring (fast ease-out in 4 frames), hold through the hit
+## hold, then fade over `home_decay_f`. The core is white, the spokes DAMAGED amber.
+static func fracture_star(ci: CanvasItem, p: Vector2, ring_r: float, f: float) -> void:
+	var lk := look()
+	if f < 0.0:
+		return
+	var grow := 1.0 - pow(1.0 - clampf(f / 4.0, 0.0, 1.0), 5.0)
+	var fade := 1.0 - clampf((f - float(lk.home_flash_f + lk.home_hold_f)) / float(lk.home_decay_f), 0.0, 1.0)
+	if fade <= 0.0:
+		return
+	var reach := ring_r * lk.home_star_k
+	var spokes: Array = []
+	for i in lk.home_star_spokes:
+		var ang := TAU * (float(i) / float(lk.home_star_spokes) + 0.03 * sin(float(i) * 12.9898))
+		var ln := reach * grow * (0.45 + 0.55 * fposmod(sin(float(i) * 78.233) * 43758.5, 1.0))
+		spokes.append([Vector2.from_angle(ang), ln])
+	# Thick gold rays under everything (the plates blurred orange streaks), then the thin black spokes.
+	for sp in spokes:
+		var d: Vector2 = sp[0]
+		var ln: float = sp[1]
+		var n := Vector2(-d.y, d.x)
+		var sw := ring_r * lk.home_star_w * lk.home_star_gold_w_k
+		var base := p + d * reach * 0.1
+		ci.draw_colored_polygon(PackedVector2Array([base + n * sw, p + d * ln, base - n * sw]), Color(HOME_HIT, fade * lk.home_star_gold_alpha))
+	for sp in spokes:
+		var d: Vector2 = sp[0]
+		ci.draw_line(p + d * reach * 0.12, p + d * (sp[1] as float) * lk.home_star_black_len_k, Color(HEAD_INK, fade * lk.home_star_black_alpha), 1.5)
+	# The cream star polygon: alternating inner / outer points, the outer ones following the spoke lengths.
+	var pts := PackedVector2Array()
+	for sp in spokes:
+		var d: Vector2 = sp[0]
+		var a_in := d.rotated(-PI / float(lk.home_star_spokes))
+		pts.append(p + a_in * reach * lk.home_star_cream_k.x * grow)
+		pts.append(p + d * (sp[1] as float) * lk.home_star_cream_k.y)
+	ci.draw_colored_polygon(pts, Color(1.0, 0.93, 0.74, fade * lk.home_star_cream_alpha))
+	if lk.home_flare_alpha > 0.0:
+		glow(ci, p, reach * lk.home_flare_r_k, Color(1.0, 0.97, 0.88), lk.home_flare_alpha * fade, lk.iso_squash)
+	ci.draw_circle(p, reach * lk.home_star_core_k * (0.5 + 0.5 * grow), Color(1.0, 1.0, 1.0, fade))
+
+
+## The HOME hit chip (the plates amber hex with the damage number) centred at `c`, `f` frames after the hit; it pops in over 3 frames and fades with the star.
+static func hit_chip(ci: CanvasItem, c: Vector2, dmg: int, f: float) -> void:
+	var lk := look()
+	if f < 0.0:
+		return
+	var k := 1.0 - pow(1.0 - clampf(f / 3.0, 0.0, 1.0), 3.0)
+	var fade := 1.0 - clampf((f - float(lk.home_flash_f + lk.home_hold_f + lk.home_decay_f)) / float(lk.after_hold_f), 0.0, 1.0)
+	var r := lk.home_chip_r * k
+	# The plates chip: an amber hexagon with ink edge holding a broken heart (two halves split by a zigzag crack), the damage number beside it.
+	var pts := PackedVector2Array()
+	for i in 6:
+		pts.append(c + Vector2.from_angle(TAU * float(i) / 6.0 + PI / 6.0) * r)
+	ci.draw_colored_polygon(pts, Color(HOME_HIT, fade))
+	pts.append(pts[0])
+	ci.draw_polyline(pts, Color(HEAD_INK, fade), 2.5)
+	var u := r * 0.5
+	var heart := PackedVector2Array()
+	for i in 24:
+		var t := TAU * float(i) / 24.0
+		heart.append(c + Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * u / 17.0 + Vector2(0.0, u * 0.1))
+	ci.draw_colored_polygon(heart, Color(HEAD_INK, fade))
+	var crack := PackedVector2Array([c + Vector2(u * 0.1, -u * 0.95), c + Vector2(-u * 0.25, -u * 0.35), c + Vector2(u * 0.2, u * 0.05), c + Vector2(-u * 0.15, u * 0.5), c + Vector2(u * 0.05, u * 0.95)])
+	ci.draw_polyline(crack, Color(HOME_HIT, fade), maxf(2.0, r * 0.1))
+	var font := ThemeDB.fallback_font
+	var txt := "-%d" % dmg
+	var sz := int(r * 1.15)
+	var tp := c + Vector2(r * 1.25, r * 0.4)
+	ci.draw_string_outline(font, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 6, Color(HEAD_INK, fade))
+	ci.draw_string(font, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(HOME_HIT.lightened(0.55), fade))
+
+
+## The ticks of the HOME ring a hit throws: the `home_ticks_thrown` slots nearest `arrive` (rad, the direction of the beam's arrival), sorted by slot.
+static func thrown_slots(arrive: float) -> PackedInt32Array:
+	var lk := look()
+	var n := lk.home_ring_ticks
+	var scored: Array = []
+	for i in n:
+		var ang := TAU * float(i) / float(n) - PI * 0.5
+		scored.append([absf(angle_difference(ang, arrive)), i])
+	scored.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var out := PackedInt32Array()
+	for k in mini(lk.home_ticks_thrown, n):
+		out.append(int(scored[k][1]))
+	out.sort()
+	return out
+
+
+## The HOME ring (radius `r` px on the ground ellipse) and its tick gauge at `c`. `f` = frames since the hit (< 0: not hit). The thrown ticks fly off in `home_sparks_f`
+## (amber, fading) and their slots go dead; `reduce`: they dim in place and do not fly. `arrive` = the direction (rad) the beam came from.
+static func home_ring(ci: CanvasItem, c: Vector2, r: float, f: float, arrive: float, reduce: bool) -> void:
+	var lk := look()
+	var sq := lk.iso_squash
+	var thrown := thrown_slots(arrive)
+	ci.draw_set_transform(c, 0.0, Vector2(1.0, sq))
+	ci.draw_arc(Vector2.ZERO, r, 0.0, TAU, 72, Color(HEAD_INK, 0.8), r * lk.home_ring_w * 2.4)
+	ci.draw_arc(Vector2.ZERO, r, 0.0, TAU, 72, HOME_WHITE, r * lk.home_ring_w)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var run := clampf(f / float(lk.home_sparks_f), 0.0, 1.0)
+	var out := 1.0 - pow(1.0 - run, 2.0)
+	for i in lk.home_ring_ticks:
+		var ang := TAU * float(i) / float(lk.home_ring_ticks) - PI * 0.5
+		var d := Vector2.from_angle(ang)
+		var major := i % lk.home_ring_major == 0
+		var rm := r * lk.home_tick_r
+		var half := r * lk.home_tick_len * (lk.home_major_k if major else 1.0) * 0.5
+		var a0 := c + Vector2(d.x * (rm - half), d.y * (rm - half) * sq)
+		var a1 := c + Vector2(d.x * (rm + half), d.y * (rm + half) * sq)
+		var w := r * lk.home_tick_w * (lk.home_major_k if major else 1.0)
+		if f >= 0.0 and thrown.has(i):
+			if reduce:
+				ci.draw_line(a0, a1, Color(HOME_HIT, 0.5), w)
+			else:
+				var off := Vector2(d.x, d.y * sq) * (r * lk.home_throw_r * out) + Vector2(0.0, lk.home_throw_rise * out + lk.home_throw_fall * out * out)
+				ci.draw_line(a0, a1, TICK_DEAD, w)
+				ci.draw_line(a0 + off, a1 + off, Color(HOME_HIT, 1.0 - run), w * 1.2)
+			continue
+		ci.draw_line(a0, a1, HOME_WHITE, w)
+
+
+## A stop block across a street (`quad`: its four corners in px, in order): the tier colour `col` over an ink border and a white rim, with `stop_block_bars` bars (the HOLDS
+## shield-check cue). `pulse` (0..1) lifts the bars' alpha (the HOLDS pulse); `a` is the block's alpha.
+static func stop_block(ci: CanvasItem, quad: PackedVector2Array, col: Color, pulse: float, a: float = 1.0) -> void:
+	if quad.size() < 4:
+		return
+	var lk := look()
+	var poly := closed(quad)
+	ci.draw_colored_polygon(quad, Color(HEAD_INK, 0.85 * a))
+	ci.draw_colored_polygon(shrink_quad(quad, 0.82), Color(col, 0.55 * a))
+	for b in lk.stop_block_bars:
+		var k := (float(b) + 0.5) / float(lk.stop_block_bars)
+		var p0 := quad[0].lerp(quad[1], k).lerp(quad[3].lerp(quad[2], k), 0.18)
+		var p1 := quad[3].lerp(quad[2], k).lerp(quad[0].lerp(quad[1], k), 0.18)
+		ci.draw_line(p0, p1, Color(col.lightened(0.5), (0.55 + 0.45 * pulse) * a), 4.0)
+	ci.draw_polyline(poly, Color(HOME_WHITE, a), 2.0)
+
+
+## `quad` scaled about its centre by `k`.
+static func shrink_quad(quad: PackedVector2Array, k: float) -> PackedVector2Array:
+	var c := Vector2.ZERO
+	for q in quad:
+		c += q
+	c /= float(quad.size())
+	var out := PackedVector2Array()
+	for q in quad:
+		out.append(c + (q - c) * k)
+	return out
+
+
+## The HOME hit's shock ring at `c` (radius `r` px for the ring's own size), `f` frames after the hit: it leaves the ring and grows to 1.6 x in `home_shock_f` (a fast ease-out),
+## fading as it goes; under reduce motion a static ring at 1.2 x that fades in over 4 frames and out with the decay.
+static func shock_ring(ci: CanvasItem, c: Vector2, r: float, f: float, reduce: bool) -> void:
+	var lk := look()
+	if f < 0.0:
+		return
+	var life := float(lk.home_shock_f + lk.home_hold_f)
+	var fade := 1.0 - clampf(f / life, 0.0, 1.0)
+	var k := 1.2 if reduce else 1.0 + 0.6 * (1.0 - pow(1.0 - clampf(f / float(lk.home_shock_f), 0.0, 1.0), 4.0))
+	var a := fade * (clampf(f / 4.0, 0.0, 1.0) if reduce else 1.0) * lk.home_shock_alpha
+	ci.draw_set_transform(c, 0.0, Vector2(1.0, lk.iso_squash))
+	ci.draw_arc(Vector2.ZERO, r * k, 0.0, TAU, 72, Color(HEAD_INK, 0.7 * a), r * lk.home_ring_w * 2.0)
+	ci.draw_arc(Vector2.ZERO, r * k, 0.0, TAU, 72, Color(HOME_HIT.lightened(0.3), a), r * lk.home_ring_w * 1.1)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

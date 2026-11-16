@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="CityGradeConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/city3d/city_grade_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/look/district_warmth.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/look/city_spill.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+warm_map = ExtResource("2")
+spill_map = ExtResource("3")
+warm_tint_warm = Color(1.25, 0.86, 0.85, 1)
+warm_tint_cool = Color(0.58, 1.0, 1.14, 1)
+water_color = Color(0.002, 0.012, 0.045, 1)
+ground_tint = Color(0.15, 0.17, 0.27, 1)
+window_all = true
+park_gain = Color(1.6, 3.2, 1.0, 1)
+shore_dark = Color(0.36, 0.38, 0.6, 1)
+shore_dark_h = Vector2(1.5, 6.0)
+amb_gain = 1.0
+amb_lamp_amp = 0.8
+amb_lamp_sigma_bu = 2.0
+amb_lamp_up_share = 0.15
+amb_lamp_wall_reach_bu = 3.5
+amb_wall_gain = 0.3
+amb_water_gain = 0.0
+ao_strength = 0.0
+black_fade = 0.45
+black_level = 0.05
+bloom_thr = 0.649
+contrast = 1.4
+exposure = 3.05
+green_sat_min = 0.12
+haze_strength = 0.12
+hue_shift_deg = -4.0
+ink_alpha_k = 0.40474
+lamp_core_gain = 0.5
+lamp_pool_amp = 0.7
+lamp_pool_gain = 0.45
+lamp_pool_sigma_bu = 1.0
+lamp_sigma_bu = 0.6
+lamp_wall_gain = 1.3
+lamp_warm_floor = 0.8
+light_blur_lod = 4.6
+light_gain = 9.35
+light_thr = 0.015
+rain_k = 0.0245
+river_lamp_gain = 2.2
+saturation = 1.9
+skyvis_amb = 0.4
+skyvis_block_tan = 12.0
+skyvis_body = 0.2
+skyvis_body_dark = 0.5
+spill_gain = 1.0
+street_hag_bu = 3.0
+tilt_px = 1.8
+warm_bias_down_per_bu = 0.00224
+warm_bias_right_per_bu = -0.00095
+warm_noise_gain = 0.792
+wat_streak_gain = 0.06
+water_sky_fall = 1800.0
+water_sky_k = 1.12
+wet_lamp_gain = 0.3444
+wet_lamp_pool_k = 0.15
+wet_lamp_taps = 48.0
+wet_light_gain = 0.0
+wet_reach_px = 100.0
+wet_ripple_amp = 0.5
+wet_ripple_lo = 0.4
+wet_sheen_puddle = 0.0
+wet_sheen_top = 0.0
+wet_strength = 0.7
+window_dim_min = 0.3
+window_gain_k = 1.8
+window_pitch_k = 0.55
+window_share_k = 2.8
+window_size_k = 0.5
+darks_k = 0.55
+darks_y = 0.55
+land_tint = Color(0.18, 0.33, 0.24, 1)
+lamp_intensity_min = 0.45
+lamp_plaza_spacing_lots = 0
+lamp_wall_sigma_bu = 1.8
+lamp_wall_h0_bu = 2.4
+hero_gain = 0.1
+hero_add = 0.0

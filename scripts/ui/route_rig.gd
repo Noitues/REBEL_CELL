@@ -76,6 +76,7 @@ func setup(p_data: StreetRouteData, model: CityModel) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view = CityView3D.new()
+	view.art_look = false  # round 23: the raid city's art districts are not the street netrun's look
 	view.size = render_px()
 	add_child(view)
 	_tex = TextureRect.new()

@@ -34,6 +34,8 @@ uniform vec2 rough_noise = vec2(0.45, 0.6);
 uniform vec2 rough_wet = vec2(0.3, 0.03);
 uniform float wet_specular = 0.7;
 uniform float albedo_mul = 0.55;
+// Round 32: the r6 look's ground multiplier (the lit-ground path ignored city_ground's): not for the lawn (vertex alpha under 1).
+uniform vec3 ground_mul = vec3(1.0);
 uniform float puddles_sharp = 1.0;
 // AAA-2 P6 (A-034 item 2): the wet road lit by each light's own colour. `streak_k` is how much longer the specular lobe is along
 // the view direction (screen-vertical smears of lamps and glows) on a sharp (puddle) patch; it falls to 1 (a round soft blob, the
@@ -87,7 +89,7 @@ void fragment() {
 		EMISSION = (col * spill * spill_gain + struct_rim * rim * struct_rim_gain
 				+ struct_under * struct_under_gain * smoothstep(-0.3, -0.8, n_w.y)) * emission_multiplier * struct_k;
 	} else {
-		vec3 col = COLOR.rgb;
+		vec3 col = COLOR.a < 0.99 ? COLOR.rgb : COLOR.rgb * ground_mul;
 		if (look_blend > 0.0) {
 			float n = rcl_fbm3_n(vec3(v_world.x, 0.0, v_world.z) * noise_scale, noise_octaves);
 			float rough = rcl_puddle_rough(n, rough_noise, rough_wet);

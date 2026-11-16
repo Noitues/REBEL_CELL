@@ -92,11 +92,13 @@ const BAND_LOOKS := 4
 @export_group("Street traffic (round 24 layer 1)")
 ## Avenues carrying cars: the least mean traffic, the gap (BU), the height (BU), the dot and
 ## streak sizes (BU), the night head / tail colours.
-@export var street_min_traffic: float = 0.3
+@export var street_min_traffic: float = 0.2
 @export var street_gap: float = 9.0
 ## A street car's place in its slot wanders by up to this share of a gap.
 @export var street_jitter: float = 0.3
 @export var street_height: float = 0.5
+## G1 round 9: a street car lane runs only along runs of at least this many contiguous street lots of an avenue.
+@export var street_run_min_lots: int = 3
 @export var street_dot: float = 0.55
 @export var street_streak: float = 2.4
 @export var street_head: Color = Color(1.0, 0.93, 0.78)

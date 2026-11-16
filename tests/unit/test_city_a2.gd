@@ -193,6 +193,20 @@ func test_features_are_deterministic_and_complete() -> void:
 	var b := CityA2Features.build(CITY_CONFIG, plan)
 	for k: String in CityA2Features.ORDER:
 		var pa: Dictionary = a["parts"][k]
+		if k in ["rails", "rail_glow", "stations"] and not CITY_CONFIG.a2_rails_draw:
+			assert_eq(int(pa["quads"]), 0, "rails not drawn")
+			continue
+		if k == "walls":
+			assert_eq(int(pa["quads"]), 0, "round 35: the wall routes draw as highways (roads / road_glow / hwy_light / pillars) or nothing, never as walls")
+			continue
+		if k == "walls" and not CITY_CONFIG.a2_walls_draw:
+			assert_eq(int(pa["quads"]), 0, "district walls are not drawn")
+			continue
+		if k == "ramps" and CITY_CONFIG.interchange_on and CITY_CONFIG.hide_plan_ramps:
+			# The plan's ground ramp stubs are hidden under the round-10 flyovers: either they are drawn or the flyovers replace them.
+			assert_eq(int(pa["quads"]), 0, "plan ramps hidden")
+			assert_gt(int(a["parts"]["flyovers"]["quads"]), 0, "ramps replaced by flyovers")
+			continue
 		assert_gt(int(pa["quads"]), 0, "%s drawn" % k)
 		assert_eq(int(pa["quads"]), int(b["parts"][k]["quads"]), "%s: same count" % k)
 		if pa["mesh"] != null:
@@ -241,7 +255,7 @@ func test_the_land_is_one_surface_with_the_city() -> void:
 			inside += 1
 		elif (is_equal_approx(l.x, r.position.x) or is_equal_approx(l.y, r.position.y)) and r.grow(1).has_point(Vector2i(l.round())):
 			edge += 1
-			if absf(v.y - (t.height_at(roundf(l.x), roundf(l.y)) - 0.02)) > 0.0005:
+			if absf(v.y - (CityMeshKit.shore_h(cc, t, int(roundf(l.x)), int(roundf(l.y))) - 0.02)) > 0.0005:  # G1: the visual ground's beach is smoothed (shore_h), the same on the chunks' corners
 				off_edge += 1
 	assert_eq(inside, 0, "the chunks draw the city rect's ground")
 	assert_gt(edge, 0, "the land meets the city edge")
@@ -323,3 +337,52 @@ func test_open_land_corridors_and_sprawl() -> void:
 	CityA2Builder.forget()
 	var again := CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0)
 	assert_eq(again["kind"], kind, "the same lots again")
+
+
+## Placement audit (round 16): highway traffic dashes ride their deck. Every road_glow vertex is either at street level (under 1 BU, the avenue lines) or at or over the lowest elevated deck lift: nothing floats between the ground and a deck.
+func test_highway_traffic_dashes_ride_the_deck() -> void:
+	var plan := CityPlan.for_seed(SEED)
+	var built := CityA2Features.build(CITY_CONFIG, plan)
+	var mesh: ArrayMesh = built["parts"]["road_glow"]["mesh"]
+	var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var min_lift := 1e9
+	for k in CITY_CONFIG.a2_road_lift:
+		var lv: Variant = CITY_CONFIG.a2_road_lift[k]
+		var f := minf((lv as Vector2).x, (lv as Vector2).y) if lv is Vector2 else float(lv)
+		if f >= CITY_CONFIG.a2_pillar_from:
+			min_lift = minf(min_lift, f)
+	for id in CITY_CONFIG.a2_road_lift_ids:
+		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
+	var floating := 0
+	for p in v:
+		var lp := CityIsoCamera.world_to_lot(CITY_CONFIG, p)
+		var above := p.y - plan.terrain.height_at(lp.x, lp.y)
+		if above > 1.0 and above < min_lift - 0.5:
+			floating += 1
+	assert_eq(floating, 0, "no road glow or dash floats between the ground and the lowest deck (%.1f BU over the terrain)" % min_lift)
+
+
+## Round 19: the rails and stations are hidden (A-106 not landed), and the highway lights (lit streams, deck edges, glow) ride the decks like the dashes did: nothing floats between the ground and the lowest deck.
+func test_rails_hidden_and_highway_lights_ride_the_deck() -> void:
+	assert_false(CITY_CONFIG.a2_rails_draw, "rails and stations are not drawn until the plan's rail is rerouted")
+	var plan := CityPlan.for_seed(SEED)
+	var built := CityA2Features.build(CITY_CONFIG, plan)
+	var min_lift := 1e9
+	for k in CITY_CONFIG.a2_road_lift:
+		var lv: Variant = CITY_CONFIG.a2_road_lift[k]
+		var f := minf((lv as Vector2).x, (lv as Vector2).y) if lv is Vector2 else float(lv)
+		if f >= CITY_CONFIG.a2_pillar_from:
+			min_lift = minf(min_lift, f)
+	for id in CITY_CONFIG.a2_road_lift_ids:
+		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
+	for part in ["hwy_light"]:
+		var pa: Dictionary = built["parts"][part]
+		assert_gt(int(pa["quads"]), 100, "%s drawn" % part)
+		var v: PackedVector3Array = (pa["mesh"] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floating := 0
+		for p in v:
+			var lp := CityIsoCamera.world_to_lot(CITY_CONFIG, p)
+			var above := p.y - plan.terrain.height_at(lp.x, lp.y)
+			if above > 1.0 and above < min_lift - 0.5:
+				floating += 1
+		assert_eq(floating, 0, "%s: nothing floats between the ground and the lowest deck" % part)

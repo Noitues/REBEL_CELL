@@ -15,7 +15,7 @@ const COAST_KERNEL: Array[int] = [1, 4, 6, 4, 1]
 ## `islands` from CityWater.islands_of; null when nothing is wet. A MeshBlueprint (plain arrays: a worker thread builds it; the
 ## main thread makes the mesh with `to_mesh`).
 static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: PackedByteArray, d: PackedFloat32Array,
-		islands: Array[Dictionary]) -> MeshBlueprint:
+		islands: Array[Dictionary], ras: CityA2Raster = null) -> MeshBlueprint:
 	var g := maxi(cfg.seabed_step, 1)
 	var w := r.size.x
 	var h := r.size.y
@@ -35,6 +35,7 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 			var s := 0.0
 			var n := 0
 			var wt := false
+			var river := false
 			for o: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
 				var ii := li + o.x
 				var jj := lj + o.y
@@ -42,6 +43,7 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 					s += d[jj * w + ii]
 					n += 1
 					wt = wt or wet[jj * w + ii] != 0
+					river = river or (ras != null and ras.is_river(r.position.x + ii, r.position.y + jj))
 			var at := Vector2(r.position.x + li, r.position.y + lj)
 			var dc := s / float(maxi(n, 1))
 			var z := bed_z(cfg, terrain, at, dc, wt, islands)
@@ -55,7 +57,8 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 				c = (tc["beach"] as Color).lerp(tc["meadow"], smoothstep(0.0, 0.35, f)).lerp(tc["forest"], smoothstep(0.4, 0.9, f))
 			else:
 				c = cfg.seabed_sand.lerp(cfg.seabed_deep, clampf((dc - cfg.seabed_tone.x) / (cfg.seabed_tone.y - cfg.seabed_tone.x), 0.0, 1.0))
-			cols[k] = Color(c.r * tone, c.g * tone, c.b * tone)
+			# Alpha 0.5 marks a river vertex (the seabed shader tags it as the river class for the grade); the bay keeps 1.
+			cols[k] = Color(c.r * tone, c.g * tone, c.b * tone, 0.5 if river else 1.0)
 	var idx := PackedInt32Array()
 	# Godot's front faces wind clockwise seen from the front: the up-facing order is the one whose cross product points down.
 	var down := (verts[1] - verts[0]).cross(verts[nx] - verts[0]).y < 0.0

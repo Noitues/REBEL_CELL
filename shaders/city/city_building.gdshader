@@ -38,6 +38,13 @@ uniform vec3 window_colors[6];
 // LOOK L5 (whole-city night): the territory's corporation, carried in COLOR.a as 1 - index / 8 (1 = none; CityMeshKit
 // instance_buffer): its colour pulls the lit windows (terr_win_k) and lights the facades faintly (terr_wall_emit).
 uniform vec3 terr_colors[5];
+// Round 19 art districts: COLOR.a = 1 - (terr + 8 * art kind) / 128. Per kind: a window hue to pull toward (rgb, a = strength), a window gain; the white-hot tower kind (the last) lights every window pale and its edges and crown.
+uniform float art_on = 0.0;
+uniform vec4 art_tint[8];
+uniform float art_gain[8];
+uniform vec2 art_lit = vec2(0.4, 1.0);
+// Round 27: x share of buildings with vertical corner neon, y share with a roof-top outline, z neon width (BU), w emission.
+uniform vec4 art_neon = vec4(0.3, 0.3, 0.22, 2.6);
 uniform float terr_win_k = 0.0;
 uniform float terr_wall_emit = 0.0;
 // ... and tints the facades toward it at the same brightness (the plate's districts read by colour by day too).
@@ -48,8 +55,14 @@ uniform float window_first = 1.6;
 uniform float window_share = 0.3;
 uniform float window_dim_min = 0.5;
 uniform float window_gain = 1.0;
+// G1 round 9: 1 = tapered buildings carry the window lattice too (the grade's denser facades); 0 = only the straight prisms, as before.
+uniform float window_all = 0.0;
 uniform vec3 ink_colors[16];
 uniform float trim_bu = 0.22;
+// Round 17: the roof trim's brightness (1 = as before).
+uniform float trim_dim = 1.0;
+// Round 18: how far the roof trim takes the building's own colour (0 = the ink colour).
+uniform float trim_tint = 0.0;
 // LOOK L5: the roof trim's least width in pixels (1.5 keeps it a line at any zoom; 0 lets it fall under a pixel at the
 // whole-city pose, where it otherwise paints whole small roofs in the ink).
 uniform float trim_px_min = 1.5;
@@ -417,11 +430,14 @@ void fragment() {
 	float tone = mix(mix(tone_min, tone_max, fract(v_c0.x + seed * 7.13)), 1.0, look_blend);
 	bool roof = v_c0.y > 0.5;
 	vec3 body = COLOR.rgb;
-	if (look_blend > 0.0) {
+	int terr_code = int(floor((1.0 - COLOR.a) * 128.0 + 0.5));
+	int terr_i = terr_code % 8;
+	int art_i = art_on > 0.5 ? min(terr_code / 8, 7) : 0;
+	// Round 23: a building of an art district (city path only: art_on is 0 for the netrun) keeps its own dark district body; the shared concrete family (white concrete, pale glass) is only for the rest and the white towers (kind 8).
+	if (look_blend > 0.0 && (art_on < 0.5 || (art_i == 0 && terr_i == 0))) {
 		body = mix(body, concrete_fam[int(floor(fract(seed * 17.31) * 6.0)) % 6], look_blend);
 	}
 	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
-	int terr_i = int(floor((1.0 - COLOR.a) * 8.0 + 0.5));
 	vec3 terr_c = terr_i > 0 ? terr_colors[min(terr_i - 1, 4)] : vec3(0.0);
 	if (terr_i > 0 && terr_albedo_k > 0.0) {
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
@@ -491,7 +507,15 @@ void fragment() {
 			}
 		}
 		float L = length(v_edge);
-		if ((v_inst.x > 0.99 || look_blend > 0.0) && v_h > 2.4 && L > 1.2) {
+		if (art_i > 0 && L > 0.5 && hash1(vec3(seed * 9.1, 3.0, 17.0)) < art_neon.x) {
+			// Corporation neon: the vertical corner edges of this building in its corporation colour.
+			float ea8 = dot(v_world - v_corner, v_edge / L);
+			if (min(ea8, L - ea8) < art_neon.z && z < v_h) {
+				em = art_tint[art_i].rgb * art_neon.w;
+				base = art_tint[art_i].rgb * 0.3;
+			}
+		}
+		if ((v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
 			float nx = floor((L - 0.6) / window_pitch.x);
@@ -510,7 +534,8 @@ void fragment() {
 				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (window_pitch.x - window_size.x);
 				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (window_pitch.y - window_size.y);
 			}
-			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < window_size.x && lv < window_size.y) {
+			vec2 wsz = window_size;
+			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < wsz.x && lv < wsz.y) {
 				vec3 key = vec3(ui + floor(v_corner.x * 3.0), vi + floor(v_corner.z * 3.0), seed * 977.0);
 				float r = hash1(key);
 				if (look_blend > 0.0) {
@@ -522,11 +547,14 @@ void fragment() {
 				if (look_blend > 0.0 && v_crest < 0.5) {
 					// NA-23c (art-pass r2_facade.py, repetition.guard): a lit fraction per building, floor bands of 3 floors that are dark
 					// or fully lit, and skipped columns on wide faces. Same window size; the page at 0 keeps its grid.
-					float lit = mix(0.55, 1.0, hash1(vec3(seed * 5.7, 1.0, 3.0)));
+					float lit = art_i > 0 ? mix(art_lit.x, art_lit.y, hash1(vec3(seed * 5.7, 1.0, 3.0))) : mix(0.55, 1.0, hash1(vec3(seed * 5.7, 1.0, 3.0)));
 					float band = floor((vi + floor(hash1(vec3(seed * 8.3, 4.0, 2.0)) * 3.0)) / 3.0);
 					float bh = hash1(vec3(band, seed * 13.1, 7.0));
 					float bm = bh < 0.22 ? 0.12 : (bh > 0.8 ? 2.0 : 1.0);
 					float skip = (L > 5.0 && hash1(vec3(ui, band * 0.37, seed * 3.3)) < 0.2) ? 0.0 : 1.0;
+					if (art_i > 0 && hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 4.4)) < 0.16) {
+						skip *= 0.1;  // a dark facet: a whole face with few lit windows
+					}
 					share = mix(share, min(lit * bm, 1.0) * skip, look_blend);
 				}
 				bool hot = false;
@@ -545,7 +573,13 @@ void fragment() {
 					if (terr_i > 0) {
 						wc = mix(wc, terr_c * max(max(wc.r, wc.g), wc.b) / max(max(max(terr_c.r, terr_c.g), terr_c.b), 1e-3), terr_win_k);
 					}
-					em = wc * s * window_gain * mix(1.0, win_emit, look_blend);
+					float art_g = 1.0;
+					if (art_i > 0) {
+						vec4 at = art_tint[art_i];
+						wc = mix(wc, at.rgb * max(max(wc.r, wc.g), wc.b) / max(max(max(at.r, at.g), at.b), 1e-3), at.a);
+						art_g = art_gain[art_i];
+					}
+					em = wc * s * window_gain * art_g * mix(1.0, win_emit, look_blend);
 					if (hot) {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}
@@ -581,11 +615,25 @@ void fragment() {
 		// Neon roof trim in the building's ink: the rim of the roof fan.
 		float dist = (1.0 - v_rim) * v_half * v_inst.x;
 		float px = fwidth(v_rim) * v_half * v_inst.x;
-		float tw = max(trim_bu, px * trim_px_min);
+		float tw = max(trim_bu * mix(0.5, 1.5, hash1(vec3(v_inst.z * 17.0, 4.0, 9.0))), px * trim_px_min);
 		if (dist < tw) {
 			int ii = clamp(int(v_inst.y) - 1, 0, 15);
-			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * mix(1.0, trim_emit, look_blend);
+			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * trim_dim * mix(1.0, trim_emit, look_blend);
+			em = mix(em, em * (COLOR.rgb / max(max(COLOR.r, max(COLOR.g, COLOR.b)), 0.05)), trim_tint);
 			base = ink_colors[ii] * 0.3;
+		}
+	}
+	if (terr_i == 1 && art_i == 0 && kit == 0 && look_blend > 0.0 && roof) {
+		// A Solace campus block's roof: a lit pavilion roof (pale teal glass), like the main campus.
+		em += vec3(0.35, 0.95, 0.9) * 0.9;
+		base = mix(base, vec3(0.55, 0.8, 0.8), 0.4);
+	}
+	if (art_i > 0 && roof && hash1(vec3(seed * 7.7, 5.0, 11.0)) < art_neon.y) {
+		// Corporation neon along the roof top: the roof's rim in the building's corporation colour.
+		float rd8 = (1.0 - v_rim) * v_half * v_inst.x;
+		float rpx8 = fwidth(v_rim) * v_half * v_inst.x;
+		if (rd8 < max(art_neon.z * 1.2, rpx8 * 1.5)) {
+			em += art_tint[art_i].rgb * art_neon.w;
 		}
 	}
 	if (look_blend > 0.0) {
@@ -662,7 +710,7 @@ void fragment() {
 	ALBEDO = base;
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 spill = toon_spill(v_world, nw, ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
-	EMISSION = (em + base * spill * spill_gain + terr_c * terr_wall_emit) * emission_multiplier;
+	EMISSION = (em + base * spill * spill_gain * 1.0 + terr_c * terr_wall_emit) * emission_multiplier;
 	if (poche_face) {
 		// The open top of a cut building: its back faces show the near-black poche.
 		ALBEDO = poche;

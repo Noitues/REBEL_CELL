@@ -448,6 +448,95 @@ extends Resource
 ## Facet cell (BU) the walls are split into, and the jitter (share of a cell / BU).
 @export var facet_cell: float = 1.7
 @export var facet_jitter: float = 0.28
+## G1 round 10: building shape variety (CityShapeKit). Weights per territory ("" = the sprawl; the corporation id otherwise) over the kinds plain, setback, L, T, chamfered, rounded, cylinder, podium tower, slanted top
+## (a kind below its least height is dropped); roof features (spire, antenna mast, rooftop units) shares for towers over `shape_roof_tall_from` BU (x spire, y mast, z units) and for low buildings (z units).
+@export var shape_weights: Dictionary = {
+	"": [0.28, 0.06, 0.12, 0.08, 0.08, 0.03, 0.02, 0.0, 0.03, 0.14, 0.16],
+	"meridian": [0.56, 0.12, 0.12, 0.08, 0.06, 0.02, 0.0, 0.02, 0.02, 0.0, 0.0],
+	"halcyon": [0.54, 0.18, 0.04, 0.04, 0.06, 0.08, 0.02, 0.02, 0.02, 0.0, 0.0],
+	"orbital": [0.54, 0.10, 0.0, 0.0, 0.04, 0.08, 0.12, 0.08, 0.04, 0.0, 0.0],
+	"rebel_cell": [0.56, 0.10, 0.14, 0.10, 0.04, 0.0, 0.0, 0.0, 0.06, 0.0, 0.0],
+	"solace": [0.5, 0.10, 0.10, 0.08, 0.08, 0.08, 0.02, 0.02, 0.02, 0.0, 0.0]}
+@export var shape_roof_tall_from: float = 30.0
+## G1 round 10: the city's neon (CityNeonKit): hotspots per territory, the least traffic share and building count at one, their spacing and radius (lots); the storefront strips (share of busy-street walls, height BU, gain);
+## the hotspot screens (least building height, share of walls, gain), roof screens (share), wet streaks (length BU, gain) and the LED crowns of the tallest towers.
+## G1 round 10: pocket parks in the Solace sector (CitySolacePockets): how many, the tallest building (BU) that may give way to one, their spacing (lots), the path's width (BU) and colour.
+@export var pocket_park_count: int = 5
+@export var pocket_park_radius_lots: float = 26.0
+@export var pocket_park_max_h: float = 40.0
+@export var pocket_park_sep_lots: float = 5.0
+@export var pocket_path_bu: float = 0.9
+@export var pocket_path_color: Color = Color(0.52, 0.47, 0.40)
+@export var neon_on: bool = true
+## G1 round 17: at least this many holo ads per city (the tallest non-Solace towers of at least `neon_holo_floor_h` BU get the rest).
+@export var neon_holo_min_count: int = 8
+@export var neon_holo_floor_h: float = 14.0
+## G1 round 14b: the tree underglow alpha, the holo projection beam gain, and whether the plan's own ground interchange stubs are hidden under the new flyovers.
+@export var neon_tree_glow_alpha: float = 0.0
+@export var neon_holo_beam: float = 0.22
+@export var hide_plan_ramps: bool = true
+## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
+@export var district_tints: Dictionary = {"halcyon": Color(0.20, 0.62, 0.66), "meridian": Color(0.72, 0.42, 0.24), "orbital": Color(0.26, 0.36, 0.95), "rebel_cell": Color(0.70, 0.22, 0.60), "": Color(0.45, 0.35, 0.80)}
+@export var district_tint_k: float = 0.5
+## Solace buildings (the blocks round the garden) are darkened so the park stays a dark void (no pale boxes).
+@export var solace_body_dark: float = 1.0
+## Solace campus buildings (the non-HQ Solace blocks): body tint toward lit teal glass and its share; roof gardens (green) and a teal lit edge on their roofs.
+@export var solace_campus_tint: Color = Color(0.16, 0.5, 0.46)
+@export var solace_campus_tint_k: float = 0.55
+@export var roof_trim_dim: float = 0.6
+@export var neon_body_dark: float = 0.4
+## Avenue traffic: dashes of tail / head light per avenue lot (count per kerb lane per lot) and their brightness.
+@export var avenue_traffic_per_lot: int = 4
+@export var avenue_traffic_gain: float = 2.2
+## G1 round 14: the round-12 neon look (screen content, per-channel tone map, white-hot glow, bloom in the district colour) on (true) or the round-13 look (false); and the dithered glow (true) instead of the smooth additive gradients.
+@export var neon_r12: bool = true
+@export var neon_dither: bool = false
+## G1 round 13: the full neon avenue strip (a hotspot every N lots along one avenue, at least `min_lots` long) and the avenue glow line's strength.
+@export var neon_strip_every_lots: int = 6
+@export var neon_strip_min_lots: int = 12
+@export var neon_avenue_alpha: float = 0.0
+## G1 round 12: background signage outside hotspots: least building height, blade-sign share per avenue wall, roof logo share, holo ads (least height, share).
+@export var neon_bg_min_h: float = 20.0
+@export var neon_blade_share: float = 0.45
+@export var neon_roof_logo_share: float = 0.15
+@export var neon_holo_min_h: float = 24.0
+@export var neon_holo_share: float = 0.85
+## G1 round 11: the neon's spill (wall halo and street pool: coverage share and the pool's length BU), the streak (coverage), the crossings (lots radius round a hotspot, coverage), stepped-roof lit edges (gain, width BU) and green rooftop gardens (share of low flat roofs, tallest building, gain).
+@export var neon_spill_alpha: float = 0.08
+## G1 round 12: the hotspot colour haze (radius in lots, gain) and the body tint toward the hotspot colour (share at the centre).
+@export var neon_haze_radius_lots: float = 5.0
+@export var neon_haze_gain: float = 0.05
+@export var neon_body_tint: float = 0.15
+@export var neon_spill_len_bu: float = 14.0
+@export var neon_streak_alpha: float = 0.35
+@export var neon_cross_radius_lots: float = 4.5
+@export var neon_cross_alpha: float = 0.05
+@export var neon_edge_gain: float = 1.5
+@export var neon_edge_bu: float = 0.35
+@export var neon_garden_share: float = 0.12
+@export var neon_garden_max_h: float = 40.0
+@export var neon_garden_gain: float = 0.8
+@export var neon_hotspots_per_terr: int = 6
+@export var neon_hotspot_min_traffic: float = 0.6
+@export var neon_hotspot_min_built: int = 9
+@export var neon_hotspot_sep_lots: float = 6.0
+@export var neon_hotspot_radius_lots: float = 12.5
+@export var neon_store_share: float = 0.55
+@export var neon_store_h_bu: float = 2.4
+@export var neon_store_gain: float = 1.4
+@export var neon_screen_min_h: float = 12.0
+@export var neon_screen_share: float = 1.0
+@export var neon_strip_share: float = 0.3
+@export var neon_screen_gain: float = 0.55
+@export var neon_roof_share: float = 0.45
+@export var neon_streak_bu: float = 20.0
+@export var neon_streak_gain: float = 0.4
+@export var neon_crown_min_h: float = 40.0
+@export var neon_crown_share: float = 0.8
+@export var neon_crown_h_bu: float = 1.0
+@export var neon_crown_gain: float = 1.2
+@export var shape_roof_share_tall: Vector3 = Vector3(0.12, 0.22, 0.30)
+@export var shape_roof_share_low: Vector3 = Vector3(0.0, 0.0, 0.32)
 @export var facet_normal_jitter: float = 0.12
 ## Unit-mesh height classes (BU upper bounds) for the facet rows.
 @export var height_classes: Array[float] = [8.0, 20.0, 45.0, 1000.0]
@@ -462,8 +551,8 @@ extends Resource
 @export var territory_tint: float = 0.28
 @export var roof_gain: float = 1.08
 ## Neon roof trim share and width (BU).
-@export var roof_trim_share: float = 0.42
-@export var roof_trim_bu: float = 0.22
+@export var roof_trim_share: float = 0.07
+@export var roof_trim_bu: float = 0.12
 ## Window grid (BU): pitch, size, first floor, lit share, brightness floor.
 @export var window_pitch: Vector2 = Vector2(1.6, 1.9)
 @export var window_size: Vector2 = Vector2(0.8, 0.7)
@@ -474,6 +563,11 @@ extends Resource
 	Color(0.45, 0.9, 1.0), Color(1.0, 0.42, 0.72), Color(0.9, 0.9, 1.0)]
 ## Window emission gain (night).
 @export var window_gain: float = 1.4
+## G1: smooth the beach corners of the visual ground (CityMeshKit.shore_h) so the shoreline is a smooth curve; corners at or above `shore_beach_bu` (BU) keep the terrain height.
+@export var shore_smooth_on: bool = true
+@export var shore_beach_bu: float = 1.5
+## Relaxation passes on the sea wall / river bank chains (0 = the lot-stepped wall; 28 passes is a Gaussian of about 1.3 lots).
+@export var shore_chaikin: int = 28
 ## Ledge every N BU (the ink catches it at raid zoom).
 @export var ledge_every: float = 6.0
 @export var ledge_bu: float = 0.16
@@ -575,12 +669,12 @@ extends Resource
 ## LOOK L5 (hybrid port, Blender city_preset PARKS + city_world_a2 park_trees): park lawn colour and lift (BU), the share
 ## of park lots with trees, clumps per lot, trees per clump, clump spread (lots), tree radius range (BU), dome width and
 ## height factors, and the tree colours.
-@export var park_lawn: Color = Color(0.16, 0.25, 0.10)
+@export var park_lawn: Color = Color(0.06, 0.34, 0.06)
 @export var park_lawn_lift: float = 0.004
 ## Designer 2026-10-20 (no hard lawn squares): the lawn's cells per lot side, its second tone, the colour it fades to
 ## where the park ends, and its noise (x the scale on lot points, y how far a cell's hash breaks the park's edge).
 @export var park_lawn_div: int = 4
-@export var park_lawn_b: Color = Color(0.24, 0.31, 0.13)
+@export var park_lawn_b: Color = Color(0.10, 0.42, 0.08)
 @export var park_edge: Color = Color(0.15, 0.16, 0.14)
 @export var park_lawn_noise: Vector2 = Vector2(1.0, 0.45)
 @export var park_tree_share: float = 0.55
@@ -859,22 +953,126 @@ extends Resource
 @export var a2_road_width: Dictionary = {&"ring": 6.4, &"motorway": 5.4, &"truck": 4.6}
 @export var a2_road_width_ids: Dictionary = {&"road_001": 5.6}
 @export var a2_pillar_from: float = 3.0
+## G1 round 10: interchange ramps where two elevated highways meet (CityInterchangeKit): on, the join distance from the crossing (BU), the smallest sine of the crossing angle, the snap distance (m) for a road
+## that ends just short of another (a T), the ramp deck's half width, its edge thickness (BU) and edge shade, the pillar spacing (BU).
+@export var interchange_on: bool = true
+## G1 round 10: traffic dashes on the elevated highways and their ramps: on, dash and gap length (BU), lane offset (share of the deck half width), dash width (share), tail-light and headlight colours.
+@export var traffic_on: bool = true
+@export var traffic_dash_bu: float = 2.2
+@export var traffic_gap_bu: float = 0.0
+@export var traffic_lane_share: float = 0.45
+@export var traffic_dash_width_share: float = 0.34
+@export var traffic_tail: Color = Color(2.2, 0.28, 0.1)
+@export var traffic_head: Color = Color(2.2, 2.1, 1.9)
+## G1 round 27 (designer rulings 9 / 10): city colour per CORPORATION (CityCorpColor). On; the corporations in colour order (kind = index + 1) and their light colours (ART_BIBLE 2.4 primaries: Solace lime, Halcyon violet, Meridian orange,
+## Orbital ice, Aurelian verdigris); the base weights (uniform, Solace leads in this case study), the HQ boost (weight x (1 + boost x exp(-lots / falloff))), the most one corporation may take at any spot, the share of signs in the
+## corporation's complementary sign colour and those colours. Bodies: a dark value range (x = darkest, y = lightest, per-building hash) tinted toward the light colour by `corp_body_tint`; windows: the lit share range and gain.
+@export var corp_color_on: bool = true
+@export var corp_order: Array[StringName] = [&"solace", &"halcyon", &"meridian", &"orbital", &"aurelian"]
+@export var corp_colors: Dictionary = {&"solace": Color(0.588, 1.0, 0.275), &"halcyon": Color(0.69, 0.43, 1.0), &"meridian": Color(1.0, 0.55, 0.10), &"orbital": Color(0.80, 0.94, 1.0), &"aurelian": Color(0.16, 0.86, 0.65)}
+@export var corp_base_weight: Dictionary = {&"solace": 1.6}
+@export var corp_hq_boost: float = 3.0
+@export var corp_hq_falloff_lots: float = 28.0
+@export var corp_max_share: float = 0.65
+@export var corp_sign_complement: float = 0.25
+@export var corp_complement: Dictionary = {&"solace": Color(0.20, 0.85, 1.0), &"halcyon": Color(0.95, 1.0, 0.30), &"meridian": Color(0.25, 0.60, 1.0), &"orbital": Color(1.0, 0.62, 0.20), &"aurelian": Color(1.0, 0.85, 0.30)}
+@export var corp_body_tint: float = 0.38
+@export var corp_body_value: Vector2 = Vector2(0.10, 0.75)
+@export var corp_window_gain: float = 0.3
+@export var corp_window_lit: Vector2 = Vector2(0.4, 1.0)
+## The corporation neon outlines: the share of buildings with vertical neon on their corner edges, the share with a roof-top outline, the edge width (BU) and emission.
+@export var corp_neon_share: float = 0.3
+@export var corp_neon_roof_share: float = 0.85
+@export var corp_neon_bu: float = 0.22
+@export var corp_neon_emit: float = 1.0
+## G1 round 28 (designer: the city returns to the round-6 look): on; the grade level the raid city's post runs at (0 = the cel + ink post, no realism grade); sparse small square windows (pitch, pane size, lit share, gain); the facet tone jitter range;
+## the ink's base width (px at the plan zoom, scaled up as the camera zooms in); the concrete families (mauve, teal, slate, dusty rose) and their value range; the antenna-mast share and height range (BU).
+@export var r6_look: bool = true
+## Round 29: the r6 post (saturation, contrast, haze, fog, ink alpha / depth threshold / wobble) and the ground multiplier (near-black navy streets and lots).
+@export var r6_saturation: float = 1.3
+@export var r6_contrast: float = 1.15
+@export var r6_haze_k: float = 0.06
+@export var r6_fog: float = 0.04
+@export var r6_ink_alpha: float = 0.8
+@export var r6_ink_depth: float = 3.0
+@export var r6_ink_wobble: float = 0.7
+@export var r6_ground_mul: Color = Color(0.9, 1.0, 0.85)
+## Round 30: the open sea plane / void under the bay (deep water, not the land multiplier).
+## Round 31: the seabed blue (display colour after the ground multiplier), the height under which the land blends to it and the blend span (BU).
+@export var r6_seabed_on: bool = true
+@export var r6_land_mul: Color = Color(1.0, 1.0, 1.0)
+## Round 34: the bay (the OuterLand expanse as water): on, the open-water colour (the river's blue, a little deeper), the variation (x low-frequency, y ripple).
+@export var r6_bay_on: bool = true
+@export var r6_bay: Color = Color(0.07, 0.19, 0.47)
+@export var r6_bay_var: Vector2 = Vector2(0.22, 0.05)
+@export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
+@export var r6_seabed_from: float = 0.4
+@export var r6_seabed_span: float = 1.2
+@export var r6_ground_ramp: Array[Color] = [Color(0.14, 0.15, 0.13), Color(0.22, 0.24, 0.21), Color(0.34, 0.36, 0.32)]
+@export var r6_sea_mul: Color = Color(0.09, 0.30, 0.80)
+@export var r6_bloom: float = 0.3
+@export var r6_ramp: Array[Color] = [Color(0.16, 0.16, 0.34), Color(0.42, 0.40, 0.60), Color(0.80, 0.76, 0.92)]
+@export var r6_grade_level: int = 0
+@export var r6_window_pitch: Vector2 = Vector2(3.0, 3.6)
+@export var r6_window_size: Vector2 = Vector2(1.1, 0.95)
+@export var r6_window_share: float = 0.3
+@export var r6_window_gain: float = 3.0
+@export var r6_tone: Vector2 = Vector2(0.72, 1.22)
+@export var r6_ink_width: float = 0.8
+@export var r6_families: PackedColorArray = PackedColorArray([Color(0.50, 0.34, 0.62), Color(0.14, 0.56, 0.52), Color(0.22, 0.34, 0.72), Color(0.62, 0.38, 0.42), Color(0.20, 0.55, 0.40)])
+@export var r6_value: Vector2 = Vector2(0.6, 1.0)
+@export var r6_mast_share: float = 0.4
+@export var r6_mast_h: Vector2 = Vector2(3.0, 9.0)
+@export var r6_avenue_strength: float = 1.0
+@export var r6_avenue_half_lots: float = 0.4
+@export var r6_avenue_core_half_lots: float = 0.17
+@export var r6_avenue_core_cap: float = 1.05
+@export var r6_avenue_palette: Array[Color] = [Color(0.05, 1.0, 0.25), Color(0.0, 0.8, 1.0), Color(0.30, 0.22, 1.0), Color(1.0, 0.6, 0.0)]
+@export var r6_avenue_core_gain: float = 1.0
+@export var r6_avenue_halo_gain: float = 0.6
+## G1 round 19 (ART CALL 18): the lit highway. Lane offset (share of the deck half width), the two stripe offsets per direction (x lane), stripe half width (share of the half width), tail-light and headlight colours (HDR),
+## the lit deck edge (half width BU, colour by class, gain), and the additive glow beside the deck (width BU, colour, gain).
+@export var hwy_lane_share: float = 0.5
+@export var hwy_stripe_offsets: Vector2 = Vector2(0.75, 1.4)
+@export var hwy_stripe_half_share: float = 0.1
+@export var hwy_tail: Color = Color(6.0, 0.10, 0.04)
+## Round 27: one car's streak length (BU, min / max) and the gap to the next car on its lane (BU), and whether the highway decks draw their tunnel stretches (the designer sees a tunnel stretch as a random break).
+@export var hwy_car_len: Vector2 = Vector2(1.4, 3.0)
+@export var hwy_car_gap: Vector2 = Vector2(2.5, 11.0)
+## Round 28: the colour rail along each deck edge (half width BU, gain, the colours a highway picks from).
+@export var hwy_rail_half_bu: float = 0.28
+@export var hwy_rail_gain: float = 1.0
+@export var hwy_rail_colors: PackedColorArray = PackedColorArray([Color(0.25, 0.95, 0.55), Color(0.2, 0.75, 1.0), Color(1.0, 0.62, 0.15), Color(0.65, 0.4, 1.0)])
+@export var a2_highway_tunnels_drawn: bool = true
+## Round 27: a highway whose end segment crosses another highway within this many BU of its end is cut at the crossing (it overhung the interchange).
+@export var a2_trim_overhang: bool = true
+@export var a2_overhang_max_bu: float = 40.0
+@export var hwy_head: Color = Color(5.0, 4.8, 4.4)
+@export var hwy_edge_half_bu: float = 0.14
+@export var hwy_edge: Dictionary = {&"ring": Color(2.4, 1.1, 0.25), &"motorway": Color(2.4, 0.38, 0.15), &"truck": Color(2.2, 1.0, 0.3)}
+@export var hwy_edge_gain: float = 0.0
+@export var interchange_reach_bu: float = 30.0
+@export var interchange_min_sin: float = 0.42
+@export var interchange_snap_m: float = 160.0
+@export var interchange_half_bu: float = 1.0
+@export var interchange_thick_bu: float = 0.5
+@export var interchange_edge_shade: float = 0.7
+@export var interchange_pillar_every_bu: float = 12.0
 @export var a2_pillar_bu: float = 1.2
 @export var a2_pillar_every_bu: float = 18.0
-@export var a2_road_glow: Dictionary = {&"ring": Color(1.0, 0.62, 0.32), &"motorway": Color(0.95, 0.55, 0.30),
-	&"truck": Color(0.85, 0.48, 0.25), &"arterial": Color(0.55, 0.45, 0.40), &"collector": Color(0.40, 0.36, 0.34)}
+@export var a2_road_glow: Dictionary = {&"ring": Color(0, 0, 0), &"motorway": Color(0, 0, 0),
+	&"truck": Color(0, 0, 0), &"arterial": Color(0.55, 0.45, 0.40), &"collector": Color(0.40, 0.36, 0.34)}
 ## LOOK L5 (whole-city plate parity): the deck colour by road class (the plate's light concrete ring and motorways); others
 ## keep `street`.
-@export var a2_deck_color: Dictionary = {&"ring": Color(0.40, 0.39, 0.38), &"motorway": Color(0.36, 0.35, 0.34), &"truck": Color(0.30, 0.29, 0.28)}
+@export var a2_deck_color: Dictionary = {&"ring": Color(0.16, 0.15, 0.16), &"motorway": Color(0.14, 0.135, 0.15), &"truck": Color(0.12, 0.115, 0.13)}
 @export var a2_road_glow_share: float = 0.5
 @export var a2_road_min_half_bu: float = 0.6
 @export var a2_deck_skirt_from: float = 0.3
 ## Rails by kind (lift BU, glow colour), at least `a2_rail_min_half_bu` half wide; their colour; tunnels are not drawn.
 @export var a2_rail_lift: Dictionary = {&"freight": 5.0, &"commuter": 9.0, &"metro": 14.0}
-@export var a2_rail_glow: Dictionary = {&"freight": Color(0.35, 0.30, 0.22), &"commuter": Color(0.30, 0.60, 0.90),
-	&"metro": Color(0.70, 0.40, 0.95)}
+@export var a2_rail_glow: Dictionary = {&"freight": Color(0.2, 0.6, 0.8), &"commuter": Color(0.15, 0.75, 1.0), &"metro": Color(0.2, 0.9, 1.0)}
 @export var a2_rail_min_half_bu: float = 0.4
-@export var a2_rail_color: Color = Color(0.10, 0.10, 0.12)
+@export var a2_rail_color: Color = Color(0.04, 0.045, 0.06)
 ## Station boxes by kind (x along, y across, z high; BU), standing at the lift of their kind's line (`a2_station_line`).
 @export var a2_station_line: Dictionary = {&"rail": &"commuter", &"metro": &"metro", &"hub": &"commuter", &"freight": &"freight"}
 @export var a2_station_box: Dictionary = {&"rail": Vector3(3.0, 1.5, 1.2), &"metro": Vector3(2.0, 1.2, 1.4),
@@ -882,9 +1080,29 @@ extends Resource
 ## Corporate walls (height, half thickness BU, their colour), open `a2_gate_gap_m` metres round each gate; checkpoint
 ## boxes on the gates; undercity entrance boxes; a road or rail point within `a2_tunnel_tol_m` metres of a tunnel is
 ## underground.
-@export var a2_wall_h_bu: float = 2.5
-@export var a2_wall_half_bu: float = 0.25
-@export var a2_wall_color: Color = Color(0.16, 0.16, 0.20)
+@export var a2_wall_h_bu: float = 6.0
+@export var a2_wall_half_bu: float = 1.4
+@export var a2_wall_color: Color = Color(0.05, 0.055, 0.075)
+## G1 round 15: the corporate district walls are not drawn (a lit brown arc through the core at the plan camera; the walls are plan flavour, not part of the raid view).
+@export var a2_walls_draw: bool = true
+## Round 35: a wall route draws as an elevated highway at this lift (BU) (the Solace ring is not drawn at all).
+@export var a2_wall_hwy_lift: float = 19.0
+## Round 17: the plan's elevated rails and their stations are not drawn: they cut through building lots at the plan camera (a thin grey pole on pillars). Build spec: re-route or lower them clear of buildings.
+@export var a2_rails_draw: bool = false
+## Round 18: the rail deck's cyan underglow half width (BU) and gain; lit station platforms (colour, gain).
+@export var a2_rail_under_half_bu: float = 1.1
+@export var a2_rail_under_gain: float = 1.3
+@export var a2_station_light: Color = Color(0.3, 0.9, 1.0)
+@export var roof_trim_tint: float = 0.65
+## The wall's top light strip colours (red / cyan, by wall), its gain, and the gate lights' colour and size (BU).
+@export var a2_wall_strip_red: Color = Color(1.0, 0.12, 0.2)
+@export var a2_wall_strip_cyan: Color = Color(0.1, 0.85, 1.0)
+@export var a2_wall_strip_gain: float = 2.4
+@export var a2_gate_light: Color = Color(0.3, 1.0, 1.0)
+@export var a2_gate_light_bu: float = 4.0
+## The wall's light strip half width (BU) and the dim glow band beside it.
+@export var a2_wall_strip_half_bu: float = 0.7
+@export var a2_wall_glow_half_bu: float = 1.6
 @export var a2_gate_gap_m: float = 160.0
 @export var a2_checkpoint_box: Vector3 = Vector3(2.0, 2.0, 2.2)
 @export var a2_entrance_box: Vector3 = Vector3(1.0, 1.0, 0.6)
@@ -900,11 +1118,11 @@ extends Resource
 ## the ripple (world BU per cell, speed, brightness swing), the shore-light reflections (reach into the sea in lots,
 ## gain, streak width along the shore in lots, their colours), the netrun look's gain (look_blend 1), and how far the
 ## sea runs past the city rect (lots).
-@export var water_deep_night: Color = Color(0.006, 0.03, 0.05)
+@export var water_deep_night: Color = Color(0.02, 0.13, 0.42)
 @export var water_deep_day: Color = Color(0.03, 0.15, 0.42)
-@export var water_shore_night: Color = Color(0.01, 0.055, 0.075)
+@export var water_shore_night: Color = Color(0.05, 0.30, 0.62)
 @export var water_shore_day: Color = Color(0.12, 0.42, 0.66)
-@export var water_void_night: Color = Color(0.0, 0.0, 0.0)
+@export var water_void_night: Color = Color(0.02, 0.09, 0.32)
 @export var water_void_day: Color = Color(0.035, 0.05, 0.07)
 @export var water_ripple_bu: float = 9.0
 @export var water_ripple_speed: float = 0.12
@@ -1011,6 +1229,23 @@ extends Resource
 @export var seawall_color: Color = Color(0.16, 0.17, 0.2)
 @export var seawall_light_h: float = 0.35
 @export var seawall_light_color: Color = Color(1.0, 0.78, 0.45)
+## G1 round 9: the river's quay. A river bank wall stands this high over the water (BU; the bay keeps `seawall_h`), so the surface lies just under the street, the bridge decks
+## ride at the same level (plus `river_deck_h`), and the river's coping is `river_coping_k` times the sea wall's width.
+@export var river_wall_h: float = 0.55
+@export var river_deck_h: float = 0.04
+@export var river_coping_k: float = 0.5
+## The quay top along the river: stone strip width on the land side (BU) and colour.
+@export var river_quay_bu: float = 1.2
+## Relaxation passes on the river quay chain (0 = it follows the lot edges exactly, so the water, the quay and the ground meet without a gap).
+@export var river_chaikin: int = 12
+## The quay edge stands this far (BU) over the water from the smoothed bank line, so the stone hides the lot staircase of the ground and the water's lot-stepped edge.
+@export var river_out_bu: float = 1.6
+@export var river_quay_color: Color = Color(0.24, 0.25, 0.31)
+## A bridge's parapet (BU high) and its lit top (share of a lot from the deck edge).
+@export var river_rail_h: float = 0.5
+@export var river_rail_w_bu: float = 0.5
+@export var river_rail_color: Color = Color(0.12, 0.13, 0.17)
+@export var river_rail_light: Color = Color(1.0, 0.62, 0.28)
 ## The coping and pier lamps' emission gain (their own, not the streets' lane gain the map zooms step back).
 @export var seawall_light_gain: float = 3.0
 ## NA-12 r3: the coping reads at whole-city zoom. Its top strip is `seawall_coping_bu` wide at `coping_ref_ortho`

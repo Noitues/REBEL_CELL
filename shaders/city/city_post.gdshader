@@ -358,6 +358,8 @@ vec3 aaa_fragment(vec2 uv, vec2 vps, float tt, mat4 ip, mat4 iv) {
 	return to_lin(clamp(d, 0.0, 1.0));
 }
 
+#include "res://shaders/city/city_grade.gdshaderinc"
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	if (aaa_on) {
@@ -368,6 +370,9 @@ void fragment() {
 		vec3 lin = textureLod(screen_tex, uv, 0.0).rgb;
 		vec3 vp = view_pos(uv, INV_PROJECTION_MATRIX);
 		vec4 here = nr(uv);
+		if (g1_level > 0) {
+			lin = g1_smooth(lin, uv, VIEWPORT_SIZE, here, VIEWPORT_SIZE.y / g1_ref_height, INV_PROJECTION_MATRIX);
+		}
 		float bld = step(0.5, here.w) * step(-vp.z, cam_distance * 2.0);
 		// See-through buildings (raid / transit band): the ground pass under, the building
 		// darkened and less grey on top.
@@ -389,7 +394,7 @@ void fragment() {
 		}
 		if (ink_on && ink_k > 0.0) {
 			vec2 sp = SCREEN_UV * VIEWPORT_SIZE;
-			vec2 wob = (vec2(vnoise(sp / 7.0), vnoise(sp / 7.0 + 19.0)) - 0.5) * 2.0 * ink_wobble_px * px;
+			vec2 wob = (vec2(vnoise(sp / 7.0), vnoise(sp / 7.0 + 19.0)) - 0.5) * 2.0 * ink_wobble_px * (g1_level > 0 ? g1_ink.y : 1.0) * px;
 			vec2 u2 = uv + wob;
 			vec4 c0 = nr(u2);
 			float zc = -view_pos(u2, INV_PROJECTION_MATRIX).z;
@@ -405,7 +410,7 @@ void fragment() {
 				e = max(e, step(ink_normal_edge, length(cn.xyz - c0.xyz) * 0.5 + abs(cn.w - c0.w)));
 				e = max(e, step(dthr, abs(zn - zc)));
 			}
-			float a = e * ink_alpha * ink_k * (1.0 - ink_fade);
+			float a = e * ink_alpha * (g1_level > 0 ? g1_ink.x : 1.0) * ink_k * (1.0 - ink_fade);
 			if (has_ground && opacity < 0.999) {
 				a *= 1.0 - (1.0 - opacity) * 0.55 * bld;
 			}
@@ -415,7 +420,7 @@ void fragment() {
 		// Grime: low-frequency blots on the unlit surfaces.
 		vec2 sp2 = SCREEN_UV * VIEWPORT_SIZE;
 		float blot = vnoise(sp2 / 90.0) * 0.6 + vnoise(sp2 / 22.0 + 7.0) * 0.4;
-		img *= mix(1.0 - grime * (blot - 0.5) * 1.4, 1.0, emis);
+		img *= mix(1.0 - grime * (g1_level > 0 ? g1_ink.z : 1.0) * (blot - 0.5) * 1.4, 1.0, emis);
 		// Light spill (multiplies the surroundings) and bloom (adds), post40's three blurs.
 		vec3 b1 = glow_at(uv, glow_lod + 1.0);
 		vec3 b2 = glow_at(uv, glow_lod + 3.0);
@@ -425,7 +430,7 @@ void fragment() {
 		// World position (fog height) and the distance past the target (haze).
 		vec3 wp = (INV_VIEW_MATRIX * vec4(vp, 1.0)).xyz;
 		float dep = -vp.z - cam_distance;
-		if (fog_on) {
+		if (fog_on && g1_level == 0) {
 			vec2 q = wp.xz / 160.0 * 6.0 + vec2(t * 0.02, 0.0);
 			float fnz = vnoise(q) * 0.6 + vnoise(q * 2.7 + 3.0) * 0.4;
 			float low = clamp(1.0 - wp.y / 24.0, 0.0, 1.0) * 0.6 + 0.4 * fog_city;
@@ -434,7 +439,7 @@ void fragment() {
 		}
 		float far = pow(clamp((dep - 0.05 * ortho) / (1.2 * ortho), 0.0, 1.0), 1.2);
 		img = mix(img, haze_color, far * haze_k);
-		if (rain_on) {
+		if (rain_on && g1_level == 0) {
 			vec2 r = sp2;
 			r.x -= r.y * 0.2;
 			vec2 cell = vec2(floor(r.x / 6.0), floor((r.y + t * 900.0 * (0.8 + 0.4 * hash12(vec2(floor(r.x / 6.0), 3.0)))) / 70.0));
@@ -450,6 +455,12 @@ void fragment() {
 			img = mix(vec3(grey), img, map_saturation);
 			img = clamp(vec3(map_mid) + (img - vec3(map_mid)) * map_contrast, 0.0, 1.0);
 		}
-		ALBEDO = to_lin(img);
+		if (g1_level > 0) {
+			// G1: the grade takes the map look as its input (the plates were graded from it), the veil laid in linear as the veil quad does.
+			img = to_srgb(mix(to_lin(img), g1_veil.rgb, g1_veil.a));
+			ALBEDO = g1_finish(img, uv, VIEWPORT_SIZE, here, wp, dep, t, ortho, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+		} else {
+			ALBEDO = to_lin(img);
+		}
 	}
 }
