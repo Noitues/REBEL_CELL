@@ -168,5 +168,29 @@ op_classes = PackedStringArray("SAPPER", "HACKER", "GUNNER", "FIXER")
 class_order = PackedStringArray("SAPPER", "HACKER", "GUNNER", "FIXER")
 starter_core = PackedStringArray("BREACH", "BREACH", "BREACH", "FORTIFY", "FORTIFY", "NUDGE", "BREACH", "FORTIFY", "NUDGE", "BREACH", "FORTIFY", "BREACH")
 workshop_devices = PackedStringArray("BARRICADE", "MINE", "TAR", "SHOCK", "DECOY", "BEACON", "SENTRY")
+relic_order = PackedStringArray("longrifle", "armorer", "claymore", "fence", "quarter")
+carry_relic = "quarter"
+slot_kinds = PackedStringArray("TURRET", "FIREWALL", "RELAY", "NODE", "SPAWNER", "CACHE")
+slot_default = "TURRET"
+raid_tiers = PackedStringArray("easy", "medium", "hard")
+doctrine_shape = PackedStringArray("ARMORED", "SWARM", "BLITZ")
+doctrine_counter = PackedStringArray("SIEGE", "SHELLING", "JAMMING", "FLANKING")
+rbuild_order = PackedStringArray("BRAWLER", "NEST", "LOCKDOWN", "FORTRESS", "ENGINEER", "TALL", "WIDE", "KILLZONE", "BANK")
+device_stars = {
+"BARRICADE": [["devBarHp", "dsBarHp"]],
+"BEACON": [["devBeaconDmg", "dsBeaconDmg"], ["beaconReach", "dsBeaconReach"]],
+"DECOY": [["devDecoyHp", "dsDecoyHp"]],
+"MINE": [["devMineDmg", "dsMineDmg"], ["devMineSplash", "dsMineSplash"]],
+"SENTRY": [["devSentryDmg", "dsSentry"]],
+"SHOCK": [["devShockDmg", "dsShockDmg"]],
+"TAR": [["tarTurns", "dsTarTurns"]]
+}
+hack_effects = {
+"hackBossHp": "ARMOR",
+"hackEsc": "KILL",
+"hackPower": "POWER",
+"hackRunHp": "VOLT",
+"noElite": "PLANS"
+}
 id = &"b_campaign_rules"
 proto_id = "campaign_rules"

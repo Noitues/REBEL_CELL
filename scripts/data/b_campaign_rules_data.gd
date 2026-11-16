@@ -50,6 +50,28 @@ extends BContentData
 @export var starter_core: PackedStringArray = PackedStringArray()
 ## The device kinds the HQ workshop can raise to star 2 (page WS_DEVK, `ws:dev:K`).
 @export var workshop_devices: PackedStringArray = PackedStringArray()
+## Slice S7 part 2 (campaign.json `raid_side`): the relics in offer order (page RELK); the relic whose holder carries its
+## drafted weapons into the next raid (page carryOn).
+@export var relic_order: PackedStringArray = PackedStringArray()
+@export var carry_relic: String = ""
+## The kinds a defense slot can take (page SLOTK, the brief's `slot:` move) and the kind of a slot whose site has no
+## asset kind (page initSlots).
+@export var slot_kinds: PackedStringArray = PackedStringArray()
+@export var slot_default: String = ""
+## The raid fight tiers in step order (page tierFor TIERS).
+@export var raid_tiers: PackedStringArray = PackedStringArray()
+## The doctrine pools of a raid (page doctrineOf): the unit-shape doctrines, then the counter doctrines that join from
+## raidCounterFrom.
+@export var doctrine_shape: PackedStringArray = PackedStringArray()
+@export var doctrine_counter: PackedStringArray = PackedStringArray()
+## The raid builds in page order (AM RBUILDS; buildOf keeps the first best).
+@export var rbuild_order: PackedStringArray = PackedStringArray()
+## The workshop device stars (page wsLv): device kind -> [[raid lever, campaign lever], ...]; a starred device's raid
+## lever rises by the campaign lever.
+@export var device_stars: Dictionary = {}
+## The HQ hacks' effects (page hasHack checks): the lever or flag an effect feeds (hackPower, hackRunHp, hackBossHp,
+## hackEsc, noElite) -> the hack id that grants it.
+@export var hack_effects: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -84,4 +106,10 @@ func validate() -> PackedStringArray:
 			errors.append("Campaign rules: site raid function '%s' has no $fn: reference." % key)
 	if callsigns.is_empty() or op_classes.is_empty() or class_order.is_empty() or starter_core.is_empty() or workshop_devices.is_empty():
 		errors.append("Campaign rules: the crew roll lists (callsigns, classes, class order, starter core, workshop devices) must not be empty.")
+	if relic_order.is_empty() or slot_kinds.is_empty() or raid_tiers.is_empty() or doctrine_shape.is_empty() or rbuild_order.is_empty() 			or not slot_kinds.has(slot_default) or not relic_order.has(carry_relic):
+		errors.append("Campaign rules: the raid side lists (relics, slot kinds, tiers, doctrines, builds) must not be empty and must hold the default slot kind and the carry relic.")
+	var hack_ids: Array = hacks.map(func(h: Dictionary) -> String: return String(h.get("id", "")))
+	for e in hack_effects:
+		if not hack_ids.has(String(hack_effects[e])):
+			errors.append("Campaign rules: hack effect '%s' names no hack ('%s')." % [e, hack_effects[e]])
 	return errors

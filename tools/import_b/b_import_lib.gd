@@ -121,7 +121,7 @@ const FILE_KEYS: Dictionary = {
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
 		"arch_pool_tier2plus", "counter_wheels", "asset_keys", "asset_cap", "implant_exclusive", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
-		"starter_weapon_bias", "stations", "crew_roll", "flow_code"],
+		"starter_weapon_bias", "stations", "crew_roll", "raid_side", "flow_code"],
 	"classes": ["note", "levels", "classes", "talents_file"],
 	"talents": ["note", "talents", "xp_levers"],
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],
@@ -999,6 +999,16 @@ func _build_singletons() -> void:
 		"class_order": cp["crew_roll"]["class_order"],
 		"starter_core": cp["crew_roll"]["starter_core"],
 		"workshop_devices": cp["crew_roll"]["workshop_devices"],
+		"relic_order": cp["raid_side"]["relic_order"],
+		"carry_relic": cp["raid_side"]["carry_relic"],
+		"slot_kinds": cp["raid_side"]["slot_kinds"],
+		"slot_default": cp["raid_side"]["slot_default"],
+		"raid_tiers": cp["raid_side"]["raid_tiers"],
+		"doctrine_shape": cp["raid_side"]["doctrine_shape"],
+		"doctrine_counter": cp["raid_side"]["doctrine_counter"],
+		"rbuild_order": cp["raid_side"]["rbuild_order"],
+		"device_stars": cp["raid_side"]["device_stars"],
+		"hack_effects": cp["raid_side"]["hack_effects"],
 	})
 
 

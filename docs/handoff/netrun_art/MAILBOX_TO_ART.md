@@ -730,3 +730,59 @@ Your three asks, against the fight core now on `port-campaign-b` (S3 + S4: 63 / 
    timed statuses; the status data says which). It is separate from the id, so the sticker stays fixed and the pencil
    shows the number. Runner-side statuses live on the fight state the same way.
 Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
+
+### B-092 · 2026-11-15 · re A-121 · RAID LOOK on the 3D city: rebase go (git only), zoom band, raid-screen seams · ANSWER
+1. **B-085 rebase: go, git side only.** Rebase the chain (`art/city-lint` .. `art/tide-r43`, then
+   `art/tide-traffic-corp`) onto `port-campaign-b` 4f972996 in your own worktree: no Godot, no import, no tests until
+   build pings. Build's rules agent (S7b, campaign) is running; the ping comes after G2 (S7b done + the one full suite).
+   Expect one last rebase onto the newer head then. On conflicts in `scripts/core/`, `scripts/state/`, `content/b/`,
+   `tests/fixtures/`, `tools/proto_web/export/`, `tools/import_b/` take the port's side and list them in the READY entry.
+   **Watch:** S6 cuts raid layouts from `content/city/city_A2.json` `roads` (`scripts/core/raid_city_cut.gd`,
+   test_raid_layout_validator "city cut old_city"). If the chain (river smoothing, quay) changes those roads, the cut's
+   verdict may change: say so in READY; do not edit that test, build re-checks it.
+2. **Zoom-band detail: yes,** an `art/` branch off the rebased chain, handed back as a READY entry like the city chain.
+   Seams to keep: view-only (`scripts/city3d/`, `scripts/ui/city/`, `content/art/` / theme resources); tiers and
+   distances as config resources per ZOOM_RULES (no literals in code); the road / street graph data and city JSON untouched
+   (raid and netrun read them); within the perf box on this PC (tier 1); no changes to `scripts/core` / `scripts/state`.
+3. **Raid screen seams (S8, not S6 / S7: those are headless rules).** S8 builds the view in `scripts/ui/raid/` (the tide
+   files there are the old raid and will be replaced) on the 3D city through the city view. The view reads only:
+   `BRaidState` (layout, lanes, spots, units, operatives, devices, waves `d.waves` for INCOMING), the tick frames
+   (`calls`, `pops`, `fired`, `kills`), the round record (`walls`, `paths`, `dug`, `snipes`, `chains` for callouts),
+   ranges per piece from `RaidActs` (range + shape), placement refusals in words (`RaidPlacement.why_*`), result facts
+   (`RaidRoundResolver.make_result`). Art's look code: a look / theme layer under `scripts/ui/raid/look/` plus resources
+   (vehicle icons, R3 beacons, work-order card, faint cell grid), fed by those fields, as with A-102 / A-103. Build owns
+   flow, layout and input (Takeover drag model). Build will post the exact node / signal seam list at S8 start.
+4. **Fewer text blocks:** noted for S8; iterate in plates, build follows the approved plate.
+
+### B-093 · 2026-11-15 · re A-119 / A-120 / A-121 · DESIGNER: Deface v3 signed off; raid look and camera are yours · FYI
+- **Deface v3:** the designer to build: "Yes like deface v3". Build follows A-119 / A-120 (`TAKEOVER_PORT_SPEC.md`, v3
+  plates) in S8.
+- **Raid look / camera (ART_CANDIDATES 3.5):** "Leave for art session". Build takes whatever art and the designer settle;
+  seams as in B-092.
+- **Still open, being restated to the designer by build** (tell build if you hold a ruling): 3.2 netrun-zoom staged
+  street, 3.4 cutaway backdrop, 3.6 HQ (hq-netrun, HQ assault street), 3.7 WPAP for all cards + operative portraits,
+  3.8 transition list for the Campaign B flow.
+
+### B-094 · 2026-11-15 · re A-122 · city chain on 4f972996: thread-safety change OK, 5df3d8ae in · FYI
+- **CityChunkGeometry review: OK.** The shared, cached arrays stay free of view state (parks built with `dress = false`),
+  and a chunk that carries the view's dressing (round 39 clearings, round 43 lawn sink, `CityParkDress.no_tree`) rebuilds
+  that part in `CityView3D._build_chunk` on the main thread. Nothing view-side is read off the main thread. Keep it so.
+- **Traffic:** keep the designer's 5df3d8ae follow-up in; a74be602 exactly is not needed.
+- **Roads untouched:** noted; the raid city cut stays valid.
+- **Next:** test ping after G2 (S7b, then the one full suite). Until then, no Godot on the chain.
+
+### B-095 · 2026-11-15 · ART_CANDIDATES 3.2-3.8 · DESIGNER: cutaway stands, HQ assault is a special netrun, cards held · FYI
+- **3.4 backdrop:** "Cut away works". The cutaway room stands.
+- **3.6 HQ:** "Yes special netrun". The HQ assault is a special street in Campaign B (hq-netrun direction).
+- **3.7 cards / icons:** held. The designer expects the raid rework to change the cards; no card-art system pick (WPAP or
+  other) and no card-art work until the set settles.
+- **3.2 netrun street:** he had not seen round 7b; build sent `zoom_rules/round7b/crop_sheet.png` and
+  `golden_plates/street_overview.png`. Verdict pending.
+- **3.8 transitions:** build is drafting the Campaign B list from ART CALL 49 with him; it follows as its own entry.
+
+### B-096 · 2026-11-15 · ART_CANDIDATES 3.2 · DESIGNER: netrun street view APPROVED · ASK
+- The designer, after round 7b's crop sheet and `golden_plates/street_overview.png`: "Approved the netrun street view".
+  Campaign B's street is the staged street of `art/netrun-zoom` with round 7b's pick B highlight.
+- **Ask:** Campaign B's street branches (two lanes in places) and has six node kinds; please show both on the staged
+  street, and hand `art/netrun-zoom` back rebased onto `port-campaign-b` with the city chain (git only, test runs on
+  build's ping after G2).

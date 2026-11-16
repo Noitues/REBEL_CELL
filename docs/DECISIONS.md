@@ -34,6 +34,87 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the netrun street view is approved (ART_CANDIDATES 3.2)
+After seeing the netrun-zoom round 7b crop sheet and the street overview plate, the designer: "Approved the netrun street
+view". Campaign B's street is art's staged street (`art/netrun-zoom`: connected node rooms, select a room and zoom into
+it), with round 7b's pick B highlight (pink outline). It still needs branching (two lanes in places) and the six node
+kinds, which the concepts do not show yet; build asks art for those through the mailbox.
+
+### 2026-11-15 — Campaign B port: designer answers to the restated art questions (ART_CANDIDATES 3.2-3.8)
+1. 3.2 netrun street (netrun-zoom round 7b): "Havent seen this image. Need to see it". Sent the round 7b crop sheet and
+   the street overview plate; open until he has looked.
+2. 3.4 fight backdrop: "Cut away works". The cutaway room stands for Campaign B.
+3. 3.6 HQ: "Yes special netrun". The HQ assault is a special street in Campaign B (hq-netrun direction).
+4. 3.7 cards / icons: "With the raid changes i think those cards will change ... maybe we should wait on the card
+   updates." Held: no card art system pick (WPAP or other) and no card-art work until the raid rework and the card set
+   settle. The stale-text slice (TURRET / NODE fire, SCOPE, MARKS, COIL, TINKER; evening answers item 3) is held with it.
+   The Takeover fight look (Deface v3) already replaced the old Waves board; the WPAP system was built for that old set.
+5. 3.8 transitions: "Yes please reissue." Build drafts the Campaign B transition list from ART CALL 49 for him to edit.
+
+### 2026-11-15 — Campaign B port: designer answers to the open port questions (evening)
+The designer answered the port session's numbered list:
+1. Generated raid layouts where one path's entry lies on another path's road (the page's own validator says
+   entry_on_other_path; DECISIONS S6b): "Fine". Kept as the page builds them; no regeneration, no re-export.
+2. PORT_SPEC 13.1b, a fight may open with a start segment broken before any answer: "Yes". It is allowed; the port follows
+   the page, and golden steps marked `known_defect` for 13.1b only are no longer defects (13.1a stands until ruled).
+3. Stale texts (TURRET / NODE fire, SCOPE, MARKS, COIL, TINKER): "Update them then". A text slice rewrites them from
+   the rules (page text edits for the export live on port-campaign-b, staleness checks stay green).
+4. Raid look and camera (ART_CANDIDATES 3.5): "Leave for art session".
+5. PORT_SPEC 10 items (retake bite, economy check, maskTypes default at G3, source-of-truth switch at G2): "No idea on
+   this yet". Still open; the port keeps the page's values and asks again at G2 / G3.
+6. The impUp prototype bug (`impup:` has no effect in campaign fights): "No", the page is not fixed. The port keeps the
+   page's behavior for parity and lists it as a known prototype quirk.
+7. NAME_MAP clashes (holding / next door / trail / backup for pin / reach / trace / support) and the new rows (site raid,
+   recall, claim order): "Make names as you need to resolve clashes". Build picks the names, checked against every
+   existing name, and logs them in NAME_MAP.
+8. GAME_DESIGN_NARRATIVE section 9 items: "No comment yet. Expect vertical slice to pass more back on that". Held for the
+   vertical slice's feedback.
+9. Deface v3 for the Takeover fight board: "Yes like deface v3". Signed off (art-pass DECISIONS "Takeover fight look is
+   Deface v3" stands; build follows A-119 / A-120).
+10. Remaining art questions: the designer believes he answered them in the art session; build found no ruling for
+   ART_CANDIDATES 3.2, 3.4, 3.6, 3.7, 3.8 there and restates them to him.
+
+### 2026-11-15 — Campaign B port: the campaign to the end, raids, save / load (slice S7 part 2 = S7b; raids PROVISIONAL)
+- **Landed**: `core/b_campaign_raid.gd` (BCampaignRaid: beginRaid, routeFor + traceRoad + the site route, initSlots,
+  routeTrack, slotCfg / raidAssets / supply, tierFor, doctrineOf + buildOf, wsLv, rosterOf incl. the PURGE recall,
+  raidCrew, raidCfg, makeRaid, the brief moves `slot:` / `evac:` / `deploy[:n]`, `round`, `undo`, the aftermath incl.
+  keptOf with the keep-extra talent rule (PACK RAT), retakeBar, take-back / retake, relics, stnAfterRaid, afterDone with
+  HQ 0 = lost, the after `relic:` / `talent:` moves), `core/raid_plan.gd` (RaidPlan: buy, reroll, sell, equip / pair,
+  unequip, merge, place, bench, talent, rare, mbuy, mfit, mstrip, train, fort, dbuy, dplace, dpick, clay; each with
+  `why_*` and the refusal in words), `core/b_campaign_save.gd` (BCampaignSave), the map `shop:` moves (heat, net, hq,
+  remove, upgrade), the session log, seeded restart.
+- **Parity**: the 3 full-campaign goldens replay from move 0 to the end: seed 2 3482 moves, seed 3 4431, seed 4 4166;
+  432 / 432 checkpoints (node, street, raid setup, raid end, campaign end), 0 differences (`test_campaign_golden`).
+  Before every injection the port's own state is compared with the page's (61 proofs: 12 briefings (the raid context),
+  12 deploys (the option record, the raid state, the credits), 37 raid states before the bot). Raid planning moves:
+  2655 / 2655 page probes equal (`test_raid_plan`, `tools/proto_web/export/raid_plan_fixture.js`).
+- **Injected (the page's bots, not ported)**: `bot:brief_slots` = the slot kinds `rctx.slots[].kind` the page's
+  botSlots chose (12 raids; 9 slots changed from their own kind); `bot:raid_setup` = the raid state after AMR_BOT
+  (37 times). The fields the bot changes in those 37 states: credits, shop, rng, wpns / wid (drafts, holds), freeRR /
+  rrN (rerolls), dev / dinv / did / dshop (devices), ops (spot, tal, offers, lv, xp, traits: placement, talents,
+  training), trained, fort, auction, mshop / mid. The gspec's fixture-only `generated` layout is dropped on injection:
+  the port builds the road raid's layout with its own generator.
+- **Parity fixes**: RaidRoundResolver now writes the round's device records (page ev.devs) and the raid's device tally
+  `s.dt` {kind: {n, act}} (the page state before the 2nd bot step of every raid differed only there); the stations are
+  normalized after every street move (a runner lost on the street leaves the pin at once, as the page's stn() does).
+- **Export additions (no page change; read from the script text, the export fails if missing)**: campaign.json
+  `raid_side` {relic_order (RELK), carry_relic (carryOn), slot_kinds (SLOTK), slot_default (initSlots), raid_tiers
+  (tierFor TIERS), doctrine_shape / doctrine_counter (doctrineOf pools), rbuild_order (AM RBUILDS), device_stars (wsLv),
+  hack_effects (every hasHack check: the lever it feeds -> the hack id)}. Schema (rule 8): BCampaignRulesData gains
+  those fields (validate refuses empty lists, a default kind outside the kinds, a carry relic outside the relics, a
+  hack effect naming no hack; schema smoke check). StreetSession reads the HQ hacks through `hack_effects` (no hack id
+  in rule code). Re-export with `--no-golden`; export_info.json kept.
+- **Save format (new, version 1)**: `{kind, version, seed, inputs, moves, digest, log}`; load replays the inputs and
+  refuses other kinds, older / newer versions and a save that no longer replays to its digest, with the reason in
+  words (TECH_SPEC 8). Old saves are never migrated (ruling 2026-10-05).
+- **Page quirks (kept as the page does)**: the `recruit` screen is never opened by v39 (recruits are a map move): its
+  moves are refused with the reason. The map's `C.offer` heat-buy count (shopHeatCost) is not kept by the port's map
+  shop (`shop:heat` costs shopHeat; the page resets the map offer at every toCity and the goldens never buy it).
+  `ws:order` (not in the goldens) is ported with its delivery at deploy (a starred order in the inventory, a star-1
+  order in the first shop) and a rule test.
+- **Page fixed numbers kept as named constants**: AM.L = 24 road nodes, the PURGE at mark index 3, merge copies 3 (the
+  relic's merge_n lowers it), the star-4 merge fee, top level 5, the raid undo depth 300.
+
 ### 2026-11-15 — Campaign B port: the campaign from move 0, part 1 (slice S7; HANDOFF, raids PROVISIONAL)
 - **Landed**: `core/b_campaign_session.gd` (BCampaignSession): page newCampaign (campaign and operatives streams, HQ
   integrity, credits), genCity2 (avenues / cross streets / hack order shuffles, site kinds and seeds, Heat objectives,

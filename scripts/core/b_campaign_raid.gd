@@ -1,0 +1,1281 @@
+class_name BCampaignRaid
+extends RefCounted
+## The raid side of the Campaign B campaign (ENGINE_ORDER C, G; slice S7 part 2; raids PROVISIONAL): a fired Heat mark
+## opens the briefing (page beginRaid: the road or the site raid's route, the defense slots, the raid context), the
+## briefing moves (slot kinds, evacuation, deploy), the raid hand-over (page raidCfg / makeRaid / deploy: tier,
+## doctrine, assets, kit, levers, roster, slots, layout spec, then RaidSetup / RaidSiteBuilder), the raid rounds, the
+## aftermath (grade, Heat, HQ damage, credits, the crew's carry-over incl. PACK RAT, retakes, relics, stations) and
+## its moves. The raid context is a Dictionary with the page's own keys so it compares and saves one to one; no
+## content id in code: kinds, relics, tiers, doctrines, builds and device stars come from BCampaignRulesData.
+
+## Page fixed engine numbers (not levers): the ground nodes of a road (page AM.L: 0 = corp entry .. L = the core),
+## the raid number at which the PURGE fires (page beginRaid: idx 3), the stations of the city grid (columns 0..TIERS).
+const NODES_L: int = 24
+const PURGE_IDX: int = 3
+## Page road names (the raid's lane names and the route's node names; the raid state keeps them as the page writes).
+const BORDER_RD := "Border Rd (ours)"
+const OUR_HQ := "OUR HQ"
+const JUNCTION := "junction"
+const KIND_HQ := "hq"
+const KIND_SITE := "site"
+const KIND_SUPPORT := "support"
+const KIND_AWAY := "away"
+const KIND_OUT := "out"
+const KIND_RECALL := "recall"
+const GRADE_OVERRUN := "overrun"
+const GRADE_HELD := "held"
+const GRADE_REACHED := "reached"
+const OUTCOME_LOST := "lost"
+const RULE_KEEP_EXTRA := "r_keep_extra"
+const SKIP := "skip"
+const WHY_NO_RAID := "no_raid"
+const WHY_SLOT := "slot_refused"
+const WHY_EVAC := "evac_refused"
+const WHY_DEPLOY := "deploy_refused"
+const WHY_ROUND := "round_refused"
+const WHY_RELIC := "relic_refused"
+const WHY_TALENT := "talent_refused"
+const WHY_NOT_OVER := "raid_not_over"
+const WHY_UNDO := "nothing_to_undo"
+## Page rAct: the raid's undo stack keeps this many planning moves.
+const UNDO_MAX: int = 300
+
+## The session this raid side belongs to, held weakly (the session holds this object: no reference cycle).
+var _w: WeakRef = null
+var g: BCampaignSession:
+	get:
+		return _w.get_ref() as BCampaignSession
+
+
+static func make(p_g: BCampaignSession) -> BCampaignRaid:
+	var r := BCampaignRaid.new()
+	r._w = weakref(p_g)
+	return r
+
+
+func _c() -> BCampaignState:
+	return g.c
+
+
+## A raid lever (page AM.LVDEF) by its page id.
+func rl(id: String) -> int:
+	return g.RK.lever(g.RK.cfg, id)
+
+
+func lv(id: String) -> int:
+	return g.K.lv(id)
+
+
+func site_raid_on() -> bool:
+	return g.stationing() and lv("siteRaid") != 0
+
+
+func is_purge_thr(thr: int) -> bool:
+	return thr == lv("heatPurge")
+
+
+## Page `stnActive(C)`: the stationed roster rules apply (a campaign raid with a route).
+func stn_active() -> bool:
+	return g.stationing() and not _c().rctx.is_empty() and _c().rctx.get("route") != null
+
+
+## The Heat marks in order (page thrList).
+func thr_list() -> Array:
+	var out: Array = []
+	for l in g.cr.heat_mark_levers:
+		out.append(lv(l))
+	return out
+
+
+## Page `raidSeed(C)`.
+func raid_seed() -> int:
+	return ProtoRng.raid_seed_of(_c().seed, int(_c().rctx["seed"]), int(_c().rctx["st"]))
+
+
+# ---------------------------------------------------------------- the briefing (page beginRaid)
+
+## Page `beginRaid(C, thr)`: the raid context, the route, the layout spec, the slots, the turret sites; screen brief.
+func begin_raid(thr: int) -> void:
+	var C := _c()
+	var idx: int = thr_list().find(thr)
+	var purge: bool = idx == PURGE_IDX
+	var away: BOperativeState = C.op(C.street.op) if C.street != null else null
+	var st: int = mini(3, idx + 1)
+	C.rctx = {"thr": thr, "idx": idx + 1, "purge": purge, "st": st, "interlude": C.street != null,
+		"awayCs": away.cs if away != null and C.crew.size() > 1 else null, "seed": thr * 131 + C.raids.size(),
+		"name": "The PURGE (Heat %d)" % thr if purge else "Raid %d (Heat %d)" % [idx + 1, thr], "lanes": 1, "route": null}
+	var rt: Dictionary = route_for(thr)
+	C.rctx["route"] = rt
+	C.rctx["lanes"] = rt["lanes"]
+	C.rctx["sr"] = rt.get("sr")
+	var gs: Dictionary = {"seed": raid_seed(), "np": rt["lanes"], "names": (rt["streets"] as Array).slice(0, int(rt["lanes"]))}
+	if bool(rt.get("small", false)):
+		gs["layout"] = rt["layout"]
+	var gsites: Array = []
+	for x in rt["sites"]:
+		gsites.append({"id": x["id"], "f": x["f"], "claimed": x["claimed"], "source": x["source"]})
+	gs["sites"] = gsites
+	C.rctx["gspec"] = gs
+	init_slots()
+	C.rctx.merge(route_track(), true)
+	C.offer = null
+	C.screen = BCampaignState.SCREEN_BRIEF
+
+
+## The plain campaign snapshot the raid side reads (RaidSiteBuilder; site_raids.json `input`).
+func snapshot() -> Dictionary:
+	var C := _c()
+	g.stn()
+	var sites: Array = []
+	for s in C.sites:
+		sites.append({"id": s["id"], "col": s["col"], "row": s["row"], "state": s["state"], "claimedAt": s.get("claimedAt", 0)})
+	var at: Dictionary = {}
+	for k in C.stn_at:
+		at[str(k)] = C.stn_at[k]
+	var crew: Array = []
+	for o in C.crew:
+		crew.append({"id": o.id, "cs": o.cs})
+	var rc: Dictionary = C.rctx
+	return {"heat": C.heat, "st": rc.get("st", 1), "purge": bool(rc.get("purge", false)), "raidNo": rc.get("raidNo", C.raids.size() + 1),
+		"away": rc.get("awayCs"), "city": {"nCh": C.n_ch, "ourRow": C.our_row, "sites": sites}, "launches": C.stn_launches.duplicate(),
+		"at": at, "crew": crew}
+
+
+func _site_at(col: int, row: int) -> Dictionary:
+	if col < 1 or col > BCampaignSession.TIERS:
+		return {}
+	for s in _c().sites:
+		if int(s["col"]) == col and int(s["row"]) == row and String(s["id"]) != BCampaignState.HQ:
+			return s
+	return {}
+
+
+func _claimed_at(col: int, row: int) -> bool:
+	var s: Dictionary = _site_at(col, row)
+	return not s.is_empty() and String(s["state"]) == "claimed"
+
+
+func _nb(col: int, row: int) -> Array:
+	var out: Array = []
+	for p in [[col - 1, row], [col + 1, row], [col, row - 1], [col, row + 1]]:
+		if p[0] >= 0 and p[0] <= BCampaignSession.TIERS and p[1] >= 0 and p[1] < _c().n_ch:
+			out.append(p)
+	return out
+
+
+func _cost(col: int, row: int) -> int:
+	return lv("routeCostOwn") if col == 0 or _claimed_at(col, row) else lv("routeCostCorp")
+
+
+## The smallest unsettled key of `dist` (keys walked in numeric order, the first smallest distance wins).
+static func _pick(dist: Dictionary, done: Dictionary) -> Variant:
+	var ks: Array = dist.keys()
+	IdSort.sort_ids(ks)
+	var bk: Variant = null
+	for k in ks:
+		if not done.has(k) and (bk == null or int(dist[k]) < int(dist[bk])):
+			bk = k
+	return bk
+
+
+## Page `routeFor(C, thr)`: a site raid's route (RaidSiteBuilder), else the road from the raid source (the trace road
+## or one draw of the raid-source stream among the corp cells next to our ground) to our HQ, cheapest first.
+func route_for(thr: int) -> Dictionary:
+	var C := _c()
+	if site_raid_on() and not is_purge_thr(thr):
+		return site_route(thr)
+	var recall: bool = site_raid_on() and lv("purgeRecall") != 0 and is_purge_thr(thr)
+	var tr: Variant = trace_road() if g.stationing() and lv("raidToTrace") != 0 and not recall else null
+	var R: int = C.n_ch
+	var o_r: int = C.our_row
+	var any_claimed: bool = false
+	for s in C.sites:
+		if String(s["state"]) == "claimed":
+			any_claimed = true
+	var cands: Array = []
+	for col in range(1, BCampaignSession.TIERS + 1):
+		for row in R:
+			if _claimed_at(col, row):
+				continue
+			for p in _nb(col, row):
+				if (_claimed_at(p[0], p[1]) if any_claimed else p[0] == 0):
+					cands.append([col, row])
+					break
+	var rr := ProtoRng.from_state(ProtoRng.raid_source_seed(C.seed, thr, C.raids.size()))
+	var src: Array = (tr as Dictionary)["src"] if tr != null else (cands[int(floor(rr.next_float() * cands.size()))] if not cands.is_empty() else [1, o_r])
+	var dist: Dictionary = {}
+	var prev: Dictionary = {}
+	var done: Dictionary = {}
+	var sk: int = int(src[0]) * 100 + int(src[1])
+	dist[sk] = 0
+	var hq: int = o_r
+	while true:
+		var bk: Variant = _pick(dist, done)
+		if bk == null or int(bk) == hq:
+			break
+		done[bk] = true
+		for p in _nb(int(bk) / 100, int(bk) % 100):
+			var k: int = int(p[0]) * 100 + int(p[1])
+			var d: int = int(dist[bk]) + _cost(p[0], p[1])
+			if not dist.has(k) or d < int(dist[k]):
+				dist[k] = d
+				prev[k] = bk
+	var path: Array = []
+	if tr != null:
+		for p in (tr as Dictionary)["path"]:
+			path.append([int(p[0]), int(p[1])])
+	else:
+		var k: Variant = hq
+		while k != null:
+			path.push_front([int(k) / 100, int(k) % 100])
+			if int(k) == sk:
+				break
+			k = prev.get(k)
+	var streets: Array = []
+	for i in range(1, path.size()):
+		var a: Array = path[i - 1]
+		var b: Array = path[i]
+		var nm: String = C.ave[int(a[1])] if int(a[1]) == int(b[1]) else (BORDER_RD if int(a[0]) == 0 else C.xs[int(a[0]) - 1])
+		if not streets.has(nm):
+			streets.append(nm)
+	var n: int = maxi(1, path.size() - 1)
+	var sites: Array = []
+	var used: Dictionary = {}
+	for i in path.size():
+		var s: Dictionary = _site_at(int(path[i][0]), int(path[i][1]))
+		if s.is_empty():
+			continue
+		var node: int = clampi(ProtoNum.js_round(1.0 + float(i) / n * (NODES_L - 3)), 1, NODES_L - 2)
+		while used.has(node) and node < NODES_L - 2:
+			node += 1
+		used[node] = true
+		sites.append({"id": s["id"], "idx": i, "node": node, "f": float(i) / n, "claimed": String(s["state"]) == "claimed", "source": i == 0})
+	var names: Array = []
+	for p in path:
+		var s: Dictionary = _site_at(int(p[0]), int(p[1]))
+		names.append(String(s["id"]) if not s.is_empty() else (OUR_HQ if int(p[0]) == 0 and int(p[1]) == o_r else JUNCTION))
+	var src_site: Dictionary = _site_at(int(src[0]), int(src[1]))
+	var out: Dictionary = {"thr": thr, "source": src, "sourceId": String(src_site["id"]) if not src_site.is_empty() else "?", "path": path,
+		"streets": streets, "sites": sites, "names": names, "lanes": clampi(streets.size(), 1, 3)}
+	if recall:
+		out["recall"] = true
+	return out
+
+
+## A site raid's route (page siteRaidRoute = RaidSiteBuilder.route) with the page's road facts (source, path).
+func site_route(thr: int) -> Dictionary:
+	var C := _c()
+	var rt: Dictionary = RaidSiteBuilder.route(snapshot(), g.cc)
+	var t: Dictionary = C.site(String(rt["sr"]["target"]))
+	var hq: bool = String(rt["sr"]["target"]) == BCampaignState.HQ
+	var src: Array = [0 if hq else int(t["col"]), C.our_row if hq else int(t["row"])]
+	rt["thr"] = thr
+	rt["small"] = true
+	rt["source"] = src
+	rt["sourceId"] = rt["sr"]["target"]
+	rt["path"] = [src.duplicate()]
+	return rt
+
+
+## Page `traceSite` + `traceRoad(C)`: the cheapest road home that passes the claimed site with the most launches since
+## the last raid (layered Dijkstra: the second layer once the road has passed it); null = no such road.
+func trace_road() -> Variant:
+	var C := _c()
+	var ids: Array = C.stn_launches.keys()
+	IdSort.sort_ids(ids)
+	var tb: Variant = null
+	for id in ids:
+		var s: Dictionary = C.site(String(id))
+		if s.is_empty() or String(s["state"]) != "claimed":
+			continue
+		if tb == null or int(C.stn_launches[id]) > int(tb["n"]):
+			tb = {"id": String(id), "n": int(C.stn_launches[id])}
+	if tb == null:
+		return null
+	var T: Dictionary = C.site(String(tb["id"]))
+	var tk: int = int(T["col"]) * 100 + int(T["row"])
+	var cands: Array = []
+	for col in range(1, BCampaignSession.TIERS + 1):
+		for row in C.n_ch:
+			if _claimed_at(col, row):
+				continue
+			for p in _nb(col, row):
+				if _claimed_at(p[0], p[1]):
+					cands.append([col, row])
+					break
+	if cands.is_empty():
+		return null
+	var dist: Dictionary = {}
+	var prev: Dictionary = {}
+	var done: Dictionary = {}
+	for p in cands:
+		dist[(int(p[0]) * 100 + int(p[1])) * 2] = 0
+	var hq: int = C.our_row
+	var goal: Variant = null
+	while true:
+		var bk: Variant = _pick(dist, done)
+		if bk == null:
+			break
+		if int(bk) / 2 == hq and int(bk) % 2 == 1:
+			goal = bk
+			break
+		done[bk] = true
+		var cell: int = int(bk) / 2
+		var f: int = int(bk) % 2
+		if cell == hq:
+			continue
+		for p in _nb(cell / 100, cell % 100):
+			var key: int = int(p[0]) * 100 + int(p[1])
+			var nk: int = key * 2 + (1 if f == 1 or key == tk else 0)
+			var d: int = int(dist[bk]) + _cost(p[0], p[1])
+			if not dist.has(nk) or d < int(dist[nk]):
+				dist[nk] = d
+				prev[nk] = bk
+	if goal == null:
+		return null
+	var path: Array = []
+	var k: Variant = goal
+	var seen: Dictionary = {}
+	while k != null:
+		var cell: int = int(k) / 2
+		path.push_front([cell / 100, cell % 100])
+		seen[cell] = true
+		k = prev.get(k)
+	if seen.size() != path.size():
+		return null
+	return {"src": path[0], "path": path}
+
+
+# ---------------------------------------------------------------- defense slots and the road's emplacements
+
+## Page `initSlots(C)`: one slot per claimed site on the route (not the source): its own kind (the site's asset kind,
+## else the default kind), level by the site tier; the supply bonus.
+func init_slots() -> void:
+	var C := _c()
+	var slots: Array = []
+	C.rctx["slots"] = slots
+	if rl("siteSlots") == 0:
+		return
+	for x in C.rctx["route"]["sites"]:
+		if not bool(x["claimed"]) or bool(x["source"]):
+			continue
+		var st: Dictionary = C.site(String(x["id"]))
+		var own: String = String(st["kind"]) if not st.is_empty() and st["kind"] != null and K_assets().has(String(st["kind"])) else g.cr.slot_default
+		var tier: int = int(st["tier"]) if not st.is_empty() else 1
+		var lvl: int = rl("slotLv%d" % mini(3, tier))
+		slots.append({"id": x["id"], "kind": own, "own": own, "lv": maxi(1, lvl if lvl != 0 else 1), "tier": tier})
+	C.rctx["supply"] = supply_of() if not slots.is_empty() else 0
+
+
+func K_assets() -> PackedStringArray:
+	return g.K.street_rules.asset_keys
+
+
+## Page `offRouteClaimed` / `supplyOf(C)`: one supply unit per supplyEvery claimed sites off the route, capped.
+func supply_of() -> int:
+	var e: int = rl("supplyEvery")
+	if e <= 0:
+		return 0
+	var on: Dictionary = {}
+	for x in _c().rctx["route"]["sites"]:
+		on[x["id"]] = true
+	var n: int = 0
+	for s in _c().sites:
+		if String(s["state"]) == "claimed" and String(s["id"]) != BCampaignState.HQ and not on.has(s["id"]):
+			n += 1
+	return mini(rl("supplyCap"), n / e)
+
+
+## Page `slotN(sl)`: the slot's level plus the matching-kind bonus.
+func slot_n(sl: Dictionary) -> int:
+	return maxi(1, int(sl.get("lv", 1))) + (rl("slotMatch") if String(sl["kind"]) == String(sl["own"]) else 0)
+
+
+## Page `slotCostTotal(C)`: every slot off its own kind costs slotCost after the first slotFree.
+func slot_cost_total() -> int:
+	var slots: Variant = _c().rctx.get("slots")
+	if not slots is Array:
+		return 0
+	var free: int = rl("slotFree")
+	var tot: int = 0
+	for sl in slots:
+		if String(sl["kind"]) == String(sl["own"]):
+			continue
+		if free > 0:
+			free -= 1
+		else:
+			tot += rl("slotCost")
+	return tot
+
+
+## The raid grid of the context's layout spec (page AM.buildGrid).
+func grid_of(gs: Dictionary) -> RaidGrid:
+	var s := BRaidState.new()
+	s.lv = g.RK.cfg
+	s.d = {"gspec": BRaidState.normalize(gs.duplicate(true))}
+	s.build_grid(g.RK)
+	return s.grid
+
+
+## Page `slotUnitsOf(C, id)`: null = no slots (the site's assets count), else {kind: units} ({} = not a slot).
+func slot_units_of(id: String) -> Variant:
+	var slots: Variant = _c().rctx.get("slots")
+	if rl("siteSlots") == 0 or not slots is Array:
+		return null
+	for sl in slots:
+		if String(sl["id"]) == id:
+			return {String(sl["kind"]): slot_n(sl)}
+	return {}
+
+
+## Page `routeTrack(C, rt, gs)`: turret cells beside every claimed route site with turret units (most paths first),
+## and one barricade node per firewall unit.
+func route_track() -> Dictionary:
+	var C := _c()
+	var grid: RaidGrid = grid_of(C.rctx["gspec"])
+	var ta: String = RaidSetup._asset_of(g.RK, RaidSetup.R_TURRET)
+	var fa: String = RaidSetup._asset_of(g.RK, RaidSetup.R_BARRICADE)
+	var ts: Array = []
+	var fw: Array = []
+	for x in C.rctx["route"]["sites"]:
+		if not bool(x["claimed"]):
+			continue
+		var sc: Dictionary = {}
+		for q in grid.sites:
+			if String(q["id"]) == String(x["id"]):
+				sc = q
+				break
+		if sc.is_empty():
+			continue
+		var a: Variant = slot_units_of(String(x["id"]))
+		if a == null:
+			var st: Dictionary = C.site(String(x["id"]))
+			a = st["assets"] if st["assets"] is Dictionary else {}
+		var cand: Array = []
+		for cl in grid.cells:
+			if not cl.road and grid.cheb(cl.id, int(sc["cell"])) <= 1 and grid.spot_cells.has(cl.id):
+				cand.append(cl)
+		cand.sort_custom(func(p: RaidGrid.Cell, q: RaidGrid.Cell) -> bool: return p.paths.size() > q.paths.size() or (p.paths.size() == q.paths.size() and p.id < q.id))
+		for u in int((a as Dictionary).get(ta, 0)):
+			var cl: RaidGrid.Cell = cand[u % maxi(1, cand.size())] if not cand.is_empty() else null
+			if cl != null and not ts.has(cl.id):
+				ts.append(cl.id)
+		for u in int((a as Dictionary).get(fa, 0)):
+			fw.append(int(sc["cell"]))
+	return {"turretSites": ts, "fwNodes": fw}
+
+
+## Page `refreshSlots(C)`.
+func refresh_slots() -> void:
+	_c().rctx.merge(route_track(), true)
+
+
+## Page `slotCfg(C)`: the slots the raid builds (cell, kind, matching, units).
+func slot_cfg() -> Array:
+	var slots: Variant = _c().rctx.get("slots")
+	if rl("siteSlots") == 0 or not slots is Array:
+		return []
+	var grid: RaidGrid = grid_of(_c().rctx["gspec"])
+	var out: Array = []
+	for sl in slots:
+		for q in grid.sites:
+			if String(q["id"]) == String(sl["id"]):
+				out.append({"id": sl["id"], "cell": q["cell"], "kind": sl["kind"], "match": String(sl["kind"]) == String(sl["own"]), "units": slot_n(sl)})
+				break
+	return out
+
+
+## Page `raidAssets(C)`: the slots' units plus supply (capped per kind), else the claimed route sites' assets.
+func raid_assets() -> Dictionary:
+	var C := _c()
+	var t: Dictionary = {}
+	if rl("siteSlots") != 0 and C.rctx.get("slots") is Array:
+		for sl in C.rctx["slots"]:
+			t[sl["kind"]] = int(t.get(sl["kind"], 0)) + slot_n(sl)
+		var sp: int = int(C.rctx.get("supply", 0))
+		if sp > 0 and not (C.rctx["slots"] as Array).is_empty():
+			for k in K_assets():
+				t[k] = int(t.get(k, 0)) + sp
+		var fa: String = RaidSetup._asset_of(g.RK, RaidSetup.R_BARRICADE)
+		for k in t.keys():
+			t[k] = mini(int(t[k]), rl("slotFwMax") if k == fa else rl("slotKindMax"))
+		return t
+	for x in C.rctx["route"]["sites"]:
+		if not bool(x["claimed"]):
+			continue
+		var s: Dictionary = C.site(String(x["id"]))
+		if s["assets"] is Dictionary:
+			for k in s["assets"]:
+				t[k] = mini(g.K.street_rules.asset_cap, int(t.get(k, 0)) + int(s["assets"][k]))
+	return t
+
+
+# ---------------------------------------------------------------- the hand-over (page raidCfg / makeRaid)
+
+## Page `tierFor(st, heat)`: the base tier of the raid's street tier, one step down at low Heat or up at high Heat.
+func tier_for(st: int, heat: int) -> Dictionary:
+	var tiers: PackedStringArray = g.cr.raid_tiers
+	var bk: String = String(g.K.lever("tierHQ")) if st >= 4 else String(g.K.lever("tierD%d" % st))
+	var b: int = tiers.find(bk)
+	if b < 0:
+		b = 1
+	var raw: int = -1 if heat <= lv("heatDown") else (1 if heat >= lv("heatUp") else 0)
+	var i: int = clampi(b + raw, 0, tiers.size() - 1)
+	var hp: int = RaidSiteBuilder.heat_pct(heat, g.cc)
+	var nm := func(t: String) -> String: return (g.RK.levels[t] as BRaidLevelData).display_name
+	var why: String = "%s base %s" % ["Corp HQ" if st >= 4 else "Raid %d" % st, nm.call(tiers[b])]
+	if raw != 0:
+		why += "; Heat %d %s → %s" % [heat, "is low: one step down" if raw < 0 else "is high: one step up", nm.call(tiers[i])]
+	else:
+		why += "; Heat %d scales every unit hp %s%d%%" % [heat, "+" if hp >= 0 else "", hp]
+	return {"tier": tiers[i], "base": tiers[b], "raw": raw, "why": why, "hp": hp}
+
+
+## Page `AM.buildOf(ops)`: the raid build the roster most resembles (class 1, weapons / traits / talents 2 each).
+func build_of(ops: Array) -> BRBuildData:
+	var best: BRBuildData = null
+	var bv: int = 0
+	for id in g.cr.rbuild_order:
+		var b: BRBuildData = load("res://content/b/rbuild/b_rbuild_%s.tres" % String(id).to_lower())
+		var v: int = 0
+		for o in ops:
+			if String(o["cls"]) == b.class_id:
+				v += 1
+			var ws: Array = Array(o.get("starters", []))
+			for e in o.get("keep", []):
+				ws.append(e["k"])
+			for k in ws:
+				if b.weapons.has(String(k)):
+					v += 2
+			for t in o.get("traits", []):
+				if b.traits.has(String(t)):
+					v += 2
+			for t in o.get("tal", []):
+				if b.talents.has(String(t)):
+					v += 2
+		if v > bv:
+			bv = v
+			best = b
+	return best
+
+
+## Page `doctrineOf(C, tier)`: STANDARD below doctrineFrom; else one draw for the counter roll and one for the pool
+## (the counter doctrines join from raidCounterFrom); the counter of the crew's build with raidCounterPct.
+func doctrine_of(tier: String) -> String:
+	var C := _c()
+	var tiers: PackedStringArray = g.cr.raid_tiers
+	if tiers.find(tier) < tiers.find(String(g.K.lever("doctrineFrom"))):
+		return RaidSetup.DEFAULT_DOCTRINE
+	var r := ProtoRng.from_state(ProtoRng.raid_doctrine_pick_seed(raid_seed()))
+	var n: int = int(C.rctx.get("raidNo", C.raids.size() + 1))
+	var pool: Array = Array(g.cr.doctrine_shape)
+	if n >= lv("raidCounterFrom"):
+		pool.append_array(Array(g.cr.doctrine_counter))
+	var u: float = r.next_float()
+	var pk: String = String(pool[int(floor(r.next_float() * pool.size()))])
+	if n >= lv("raidCounterFrom") and u * 100.0 < lv("raidCounterPct"):
+		var b: BRBuildData = build_of(raid_crew())
+		if b != null and pool.has(b.counter):
+			return b.counter
+	return pk
+
+
+## Page `wsLv(C)`: the workshop's raid levers (inventory, depot, Vault, device stars).
+func ws_lv() -> Dictionary:
+	var up: Dictionary = _c().up
+	var o: Dictionary = {"ARMORY": rl("ARMORY") + int(up.get("inv", 0)), "SHOP": rl("SHOP") + int(up.get("depot", 0))}
+	if int(up.get("vault", 0)) != 0:
+		o["interestMax"] = rl("interestMax") + int(up["vault"]) * lv("vaultInt")
+	var d: Dictionary = up.get("dev", {})
+	for dk in g.cr.device_stars:
+		if d.has(dk):
+			for pair in g.cr.device_stars[dk]:
+				o[String(pair[0])] = rl(String(pair[0])) + lv(String(pair[1]))
+	return o
+
+
+## Page `rosterOf(C, rt, away)`: who fights and where (a site raid: RaidSiteBuilder.roster; the PURGE recall: all at
+## HQ; a road raid: HQ, a claimed road site, or a reinforcement from a site within `reinforce`).
+func roster_of() -> Dictionary:
+	var C := _c()
+	var rt: Dictionary = C.rctx["route"]
+	var away: Variant = C.rctx.get("awayCs")
+	var crew: Array = C.crew.duplicate()
+	crew.sort_custom(func(a: BOperativeState, b: BOperativeState) -> bool: return a.id < b.id)
+	if rt.get("sr") != null:
+		return RaidSiteBuilder.roster(snapshot(), String(rt["sr"]["target"]), g.cc)
+	var where: Dictionary = {}
+	var fight: Array = []
+	if bool(rt.get("recall", false)):
+		for o in crew:
+			if away != null and o.cs == String(away):
+				where[str(o.id)] = {"kind": KIND_AWAY}
+				continue
+			where[str(o.id)] = {"kind": KIND_RECALL}
+			fight.append(o.id)
+		return {"where": where, "fight": fight}
+	g.stn()
+	var on_road: Array = []
+	for x in rt["sites"]:
+		if bool(x["claimed"]):
+			on_road.append(String(x["id"]))
+	IdSort.sort_ids(on_road)
+	for o in crew:
+		if away != null and o.cs == String(away):
+			where[str(o.id)] = {"kind": KIND_AWAY}
+			continue
+		var st: String = C.station_of(o.id)
+		if st == BCampaignState.HQ:
+			where[str(o.id)] = {"kind": KIND_HQ}
+			fight.append(o.id)
+		elif on_road.has(st):
+			where[str(o.id)] = {"kind": KIND_SITE, "site": st}
+			fight.append(o.id)
+		else:
+			var jn: String = ""
+			if lv("reinforce") > 0:
+				var a: Dictionary = C.site(st)
+				var bd: int = 1000000000
+				for id in on_road:
+					var q: Dictionary = C.site(id)
+					var dd: int = absi(int(q["col"]) - int(a["col"])) + absi(int(q["row"]) - int(a["row"]))
+					if dd <= lv("reinforce") and dd < bd:
+						bd = dd
+						jn = id
+			if jn != "":
+				where[str(o.id)] = {"kind": KIND_SITE, "site": jn, "from": st}
+				fight.append(o.id)
+			else:
+				where[str(o.id)] = {"kind": KIND_OUT, "at": st}
+	return {"where": where, "fight": fight}
+
+
+## The page record of a campaign operative the raid takes (page AM.clone(o); the deck stays in the campaign).
+func op_record(o: BOperativeState) -> Dictionary:
+	var r: Dictionary = {"id": o.id, "cs": o.cs, "cls": o.cls, "lv": o.lv, "xp": o.xp, "traits": Array(o.traits), "tal": Array(o.tal),
+		"offers": o.offers.duplicate(true), "vet": o.vet, "starters": Array(o.starters), "home": o.home, "keep": o.keep.duplicate(true)}
+	if o.sst != null:
+		r["sst"] = (o.sst as Array).duplicate()
+	if o.smod != null:
+		r["smod"] = (o.smod as Array).duplicate()
+	return r
+
+
+## Page `raidCrew(C)`: the crew that fights (not the one away; with stations, the roster's fighters), each with its
+## workshop slots and its station.
+func raid_crew() -> Array:
+	var C := _c()
+	var away: Variant = C.rctx.get("awayCs")
+	var R: Variant = roster_of() if stn_active() else null
+	var out: Array = []
+	for o in C.crew:
+		if away != null and o.cs == String(away):
+			continue
+		if R != null and not ((R as Dictionary)["fight"] as Array).has(o.id):
+			continue
+		var r: Dictionary = op_record(o)
+		r["spot"] = null
+		r["xslot"] = int((C.up["slots"] as Dictionary).get(o.id, 0))
+		if R != null:
+			var w: Dictionary = (R as Dictionary)["where"].get(str(o.id), {})
+			if [KIND_HQ, KIND_SITE, KIND_SUPPORT].has(String(w.get("kind", ""))):
+				r["stn"] = w.duplicate(true)
+		out.append(r)
+	return out
+
+
+## Page `raidCfg(C)`: the option record the raid is built from.
+func raid_cfg() -> Dictionary:
+	var C := _c()
+	var T: Dictionary = tier_for(int(C.rctx["st"]), C.heat)
+	var assets: Dictionary = {}
+	for k in RaidSetup.ASSET_KEYS:
+		assets[k] = 0
+	assets.merge(raid_assets(), true)
+	var l: Dictionary = {"ROUNDS": lv("raidRounds2") if C.heat >= lv("heatRaid2") else lv("raidRounds")}
+	if C.heat >= lv("heatRaid2"):
+		l.merge({"jamCap": lv("raidJamCap"), "tarCap": lv("raidTarCap"), "wallErode": lv("raidWallErode"), "wallErodeFrom": lv("raidWallErodeFrom")}, true)
+	if C.rctx.get("sr") != null:
+		l.merge(RaidSiteBuilder.levers(g.cc, g.RK.cfg), true)
+	l.merge(ws_lv(), true)
+	return {"fight": T["tier"], "doctrine": doctrine_of(String(T["tier"])), "why": T["why"], "assets": assets, "kit": C.kit.duplicate(true), "lv": l,
+		"roster": raid_crew(), "emptyRoster": stn_active(), "slots": slot_cfg(), "raidNo": C.rctx.get("raidNo", C.raids.size() + 1),
+		"lanes": C.rctx["lanes"], "turretSites": C.rctx.get("turretSites", []), "gspec": C.rctx["gspec"]}
+
+
+## Page `makeRaid(C)`: the option record, the opening state, then the campaign side (auto-place, a site raid's wave
+## cut, unit health by street tier and Heat).
+func make_raid() -> Dictionary:
+	var C := _c()
+	var cfg: Dictionary = raid_cfg()
+	var s: BRaidState = RaidSetup.new_state(raid_seed(), cfg, g.RK)
+	var snap: Dictionary = snapshot()
+	if C.rctx.get("sr") != null:
+		RaidSiteBuilder.apply(s, g.RK, snap, g.cc)
+	else:
+		if stn_active():
+			RaidSiteBuilder.auto_place(s, g.RK)
+		s.d["hpPct"] = RaidSiteBuilder.hp_pct(int(s.d["hpPct"]), snap, false, g.cc)
+	return {"cfg": cfg, "s": s}
+
+
+# ---------------------------------------------------------------- briefing moves
+
+## The briefing (screen brief): `slot:ID@KIND`, `evac:OPID`, `deploy[:n]`.
+func brief_move(a: String, b: String) -> Dictionary:
+	var C := _c()
+	if a == "slot":
+		var parts: PackedStringArray = b.split("@")
+		var sl: Dictionary = {}
+		for x in C.rctx.get("slots", []):
+			if parts.size() == 2 and String(x["id"]) == parts[0]:
+				sl = x
+		if sl.is_empty():
+			return g._no(WHY_SLOT, {"rule": "no_slot", "slot": parts[0] if parts.size() > 0 else ""})
+		if not g.cr.slot_kinds.has(parts[1]):
+			return g._no(WHY_SLOT, {"rule": "no_kind", "kind": parts[1]})
+		if String(sl["kind"]) == parts[1]:
+			return g._no(WHY_SLOT, {"rule": "already", "kind": parts[1]})
+		var old: String = String(sl["kind"])
+		sl["kind"] = parts[1]
+		if slot_cost_total() > C.credits:
+			var need: int = slot_cost_total()
+			sl["kind"] = old
+			return g._no(BCampaignSession.WHY_CREDITS, {"need": need, "have": C.credits})
+		refresh_slots()
+		return g._ok()
+	if a == "evac":
+		return evac_move(b)
+	if a == "deploy":
+		var room: int = C.credits - slot_cost_total()
+		if b != "" and not b.is_valid_int():
+			return g._no(WHY_DEPLOY, {"rule": "syntax"})
+		var n: int = room if b == "" else int(b)
+		if n < 0 or n > room:
+			return g._no(WHY_DEPLOY, {"rule": "bring", "most": room, "asked": n})
+		return deploy(n)
+	return g._no(BCampaignSession.WHY_UNKNOWN, {"move": a})
+
+
+## Page `evacWhy(C, opId)`: {} = the operative may evacuate its site.
+func evac_why(op_id: int) -> Dictionary:
+	var C := _c()
+	if not g.stationing() or lv("evacuate") == 0:
+		return g._no(WHY_EVAC, {"rule": "off"})
+	if C.screen != BCampaignState.SCREEN_BRIEF or C.rctx.is_empty():
+		return g._no(WHY_EVAC, {"rule": "brief_only"})
+	var o: BOperativeState = C.op(op_id)
+	if o == null:
+		return g._no(BCampaignSession.WHY_NO_OP, {"op": op_id})
+	if C.rctx.get("awayCs") != null and o.cs == String(C.rctx["awayCs"]):
+		return g._no(WHY_EVAC, {"rule": "away", "op": o.cs})
+	var st: String = C.station_of(o.id)
+	if st == BCampaignState.HQ:
+		return g._no(WHY_EVAC, {"rule": "at_hq", "op": o.cs})
+	var rt: Dictionary = C.rctx["route"]
+	if bool(rt.get("recall", false)):
+		return g._no(WHY_EVAC, {"rule": "recall"})
+	for x in rt["sites"]:
+		if bool(x["claimed"]) and String(x["id"]) == st:
+			return {}
+	return g._no(WHY_EVAC, {"rule": "not_target" if bool(rt.get("small", false)) else "not_on_road", "op": o.cs, "site": st})
+
+
+## Page `evacMove(C, b)`: the site is lost without a fight and the operative goes to HQ; a site raid ends at once.
+func evac_move(b: String) -> Dictionary:
+	var C := _c()
+	if not b.is_valid_int():
+		return g._no(WHY_EVAC, {"rule": "syntax"})
+	var why: Dictionary = evac_why(int(b))
+	if not why.is_empty():
+		return why
+	var o: BOperativeState = C.op(int(b))
+	g.stn()
+	var sid: String = C.station_of(o.id)
+	var ts: Dictionary = C.site(sid)
+	_take(ts, true)
+	C.stn_at[o.id] = BCampaignState.HQ
+	for x in C.rctx["route"]["sites"]:
+		if String(x["id"]) == sid:
+			x["claimed"] = false
+			break
+	for x in C.rctx["gspec"]["sites"]:
+		if String(x["id"]) == sid:
+			x["claimed"] = false
+			break
+	var keep: Array = []
+	for q in C.rctx.get("slots", []):
+		if String(q["id"]) != sid:
+			keep.append(q)
+	C.rctx["slots"] = keep
+	C.rctx["supply"] = supply_of() if not keep.is_empty() else 0
+	refresh_slots()
+	C.stn_n["evac"] = int(C.stn_n["evac"]) + 1
+	C.rctx["evacs"] = int(C.rctx.get("evacs", 0)) + 1
+	if C.rctx.get("sr") != null:
+		var mr: Dictionary = make_raid()
+		var s: BRaidState = mr["s"]
+		s.d["result"] = RaidSiteBuilder.evac_end(s)
+		C.rs = s
+		C.rcfg = mr["cfg"]
+		C.rstat = {"kills": {}, "syn": {}, "procs": {}}
+		C.bring = 0
+		C.rev = null
+		C.rctx["evacd"] = true
+		aftermath()
+	return g._ok()
+
+
+## A claimed site is taken by the corp (page: state taken, assets kept as lostAssets, taken count; `retook` marks a
+## retake / an evacuation, the easier reclaim).
+func _take(ts: Dictionary, retook: bool) -> void:
+	ts["state"] = "taken"
+	ts["lostAssets"] = ts["assets"]
+	ts["assets"] = null
+	ts["takenCount"] = int(ts["takenCount"]) + 1
+	if retook:
+		ts["retook"] = true
+
+
+## Page `deploy(C, bring)`: the slot cost, the raid built, the credits brought, the carried weapons, the order, the
+## workshop notes, the FIREWALL barricades on their nodes; screen raid.
+func deploy(bring: int) -> Dictionary:
+	var C := _c()
+	C.credits -= slot_cost_total()
+	bring = mini(bring, C.credits)
+	var mr: Dictionary = make_raid()
+	C.rcfg = mr["cfg"]
+	var s: BRaidState = mr["s"]
+	C.credits -= bring
+	s.d["credits"] = int(s.d["credits"]) + bring
+	C.bring = bring
+	if C.kit.has(g.cr.carry_relic) and not C.carry.is_empty():
+		for w in C.carry:
+			(s.d["wpns"] as Array).append({"id": int(s.d["wid"]), "k": w["k"], "st": w["st"], "hold": null})
+			s.d["wid"] = int(s.d["wid"]) + 1
+	var log: Array = s.d["startLog"]
+	var od: Dictionary = C.up.get("order", {}) if C.up.get("order") is Dictionary else {}
+	if not od.is_empty():
+		var wn: String = (g.RK.weapons[String(od["k"])] as BWeaponData).display_name
+		if int(od["st"]) <= 1:
+			if not (s.d["shop"] as Array).has(od["k"]):
+				s.d["shop"][0] = od["k"]
+			log.append("Ordered: a %s is in the first shop." % wn)
+		else:
+			(s.d["wpns"] as Array).append({"id": int(s.d["wid"]), "k": od["k"], "st": od["st"], "hold": null})
+			s.d["wid"] = int(s.d["wid"]) + 1
+			log.append("Ordered: a %s%s is in your inventory." % [wn, RaidActs._stars(int(od["st"]))])
+		C.up["order"] = {}
+	var ds: Array = (C.up.get("dev", {}) as Dictionary).keys()
+	if not ds.is_empty():
+		var nm: Array = []
+		for k in ds:
+			nm.append((g.RK.devices[String(k)] as BDeviceData).display_name)
+		log.append("Device stars (campaign): %s." % ", ".join(nm))
+	if int(C.up.get("inv", 0)) != 0:
+		log.append("Bought inventory slots: +%d." % int(C.up["inv"]))
+	var bar: String = ""
+	for dk in g.RK.raid_rules().device_order:
+		if g.RK.device_has(dk, RaidSetup.R_DEV_WALL):
+			bar = dk
+			break
+	for nd in C.rctx.get("fwNodes", []):
+		var d: Variant = null
+		for x in s.d["dinv"]:
+			if String(x["k"]) == bar:
+				d = x
+				break
+		if d == null:
+			break
+		if RaidPlacement.why_dev(s, g.RK, int(d["id"]), int(nd)) == null:
+			RaidPlacement.place_dev(s, g.RK, int(d["id"]), int(nd))
+			log.append("FIREWALL site: a BARRICADE stands on %s." % RaidLayout.cell_name(int(nd), s.grid.w))
+	C.rs = s
+	C.rev = null
+	C.rundo.clear()
+	C.rstat = {"kills": {}, "syn": {}, "procs": {}}
+	C.screen = BCampaignState.SCREEN_RAID
+	return g._ok()
+
+
+# ---------------------------------------------------------------- the raid screen
+
+## Page `AM.canStart(s)`: the plan phase, no result, no talent offer waiting.
+static func can_start(s: BRaidState) -> bool:
+	if s.d.get("result") != null or String(s.d.get("phase", "")) != RaidSetup.PHASE_PLAN:
+		return false
+	for o in s.d["ops"]:
+		if not (o.get("offers", []) as Array).is_empty():
+			return false
+	return true
+
+
+## Page `liveSyn(s)`: the synergies of every fielded operative's weapons in hand.
+func live_syn(s: BRaidState) -> Array:
+	var A := RaidActs.make(s, g.RK)
+	var out: Array = []
+	for o in A.fielded():
+		for w in A.in_hand(o):
+			for y in A.synergies_of(o, w["k"]):
+				out.append((y as BTraitSynergyData).proto_id)
+	return out
+
+
+## The raid screen: `round`, `continue` (after the result: the aftermath), `undo` (the last planning move; a round is
+## a checkpoint: undo never goes back past it), and every planning move (RaidPlan.move).
+func raid_move(a: String, b: String) -> Dictionary:
+	var C := _c()
+	var s: BRaidState = C.rs
+	if s == null:
+		return g._no(WHY_NO_RAID)
+	if a == "continue":
+		if s.d.get("result") == null:
+			return g._no(WHY_NOT_OVER)
+		aftermath()
+		return g._ok()
+	if a == "round":
+		if not can_start(s):
+			return g._no(WHY_ROUND, {"rule": "result" if s.d.get("result") != null else "pending"})
+		for y in live_syn(s):
+			C.rstat["syn"][y] = int(C.rstat["syn"].get(y, 0)) + 1
+		var ev: Variant = RaidRoundResolver.resolve(s, g.RK)
+		if ev == null:
+			return g._no(WHY_ROUND, {"rule": "refused"})
+		for x in ev["xp"]:
+			C.rstat["kills"][x["cs"]] = int(C.rstat["kills"].get(x["cs"], 0)) + int(x["kills"])
+		for k in ev["procs"]:
+			C.rstat["procs"][k] = int(C.rstat["procs"].get(k, 0)) + int(ev["procs"][k])
+		C.rev = ev
+		C.rundo.clear()
+		return g._ok()
+	if a == "undo":
+		if C.rundo.is_empty():
+			return g._no(WHY_UNDO, {"text": "Nothing to undo since the round started."})
+		C.rs = C.rundo.pop_back()
+		return g._ok()
+	var before: BRaidState = s.clone()
+	var r: Dictionary = RaidPlan.move(s, g.RK, a, b)
+	if bool(r["ok"]):
+		C.rundo.append(before)
+		if C.rundo.size() > UNDO_MAX:
+			C.rundo.remove_at(0)
+	return r
+
+
+## The bot's slot kinds (golden pseudo-move `bot:brief_slots`, page botSlots not ported): each slot takes the kind
+## the page's bot chose ([{id, kind}]), then the slots refresh.
+func bot_slots(kinds: Array) -> void:
+	for k in kinds:
+		for sl in _c().rctx.get("slots", []):
+			if String(sl["id"]) == String(k["id"]):
+				sl["kind"] = String(k["kind"])
+	refresh_slots()
+
+
+## The bot's raid setup (golden pseudo-move `bot:raid_setup`, AMR_BOT not ported): the raid state the page has after
+## the bot replaces the port's (the caller proves the port's state equals the page's before it).
+func inject(rec: Dictionary) -> void:
+	var C := _c()
+	var r: Dictionary = rec.duplicate(true)
+	# a fixture's generated layout is a test aid: the port builds the road raid's layout with its own generator
+	if r.get("gspec") is Dictionary:
+		(r["gspec"] as Dictionary).erase("generated")
+	C.rs = BRaidState.from_page(r, g.RK.cfg, g.RK)
+
+
+# ---------------------------------------------------------------- the aftermath (page aftermath)
+
+## Page `AM.keptOf(s, o)`: the best merged drafted weapons held (keepSlots), one more with a keep-extra talent.
+func kept_of(s: BRaidState, o: Dictionary) -> Array:
+	var A := RaidActs.make(s, g.RK)
+	var h: Array = []
+	for w in A.held(o):
+		if w.get("own") == null:
+			h.append(w)
+	h.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and int(a["id"]) < int(b["id"])))
+	var out: Array = []
+	for w in h:
+		if int(w["st"]) >= 2 and out.size() < s.lv.keep_slots:
+			out.append(w)
+	var extra: bool = false
+	for t in o.get("tal", []):
+		if RaidActs._rule_in(RaidActs._ops(g.RK.talents.get(String(t))), RULE_KEEP_EXTRA):
+			extra = true
+	if extra:
+		for w in h:
+			if not out.has(w):
+				out.append(w)
+				break
+	var r: Array = []
+	for w in out:
+		r.append({"k": w["k"], "st": w["st"]})
+	return r
+
+
+## Page `retakeBar(C, reached)`: why the corp retakes nothing ("" = it may).
+func retake_bar(reached: bool) -> String:
+	var C := _c()
+	if rl("retakeUnclean") != 0 and not reached:
+		return "the raid was held clean, so nothing is retaken"
+	var cd: int = rl("retakeCooldown")
+	if cd > 0:
+		for r in C.raids.slice(maxi(0, C.raids.size() - cd)):
+			if r.get("retaken") != null:
+				return "the corp retook a site in the previous raid and does not retake in two raids in a row"
+	var n: int = 0
+	for s in C.sites:
+		if String(s["state"]) == "claimed" and String(s["id"]) != BCampaignState.HQ:
+			n += 1
+	if n - 1 < rl("retakeFloor"):
+		return "it would leave fewer than %d claimed sites (you hold %d)" % [rl("retakeFloor"), n]
+	return ""
+
+
+## Page `gradeOf(r)`.
+static func grade_of(r: Dictionary) -> String:
+	if String(r["outcome"]) == OUTCOME_LOST:
+		return GRADE_OVERRUN
+	return GRADE_HELD if int(r["core"]) >= int(r["coreMax"]) else GRADE_REACHED
+
+
+## Page `aftermath(C)`: grade, Heat vent, HQ damage (flat, capped), credits, the crew's carry-over, the take-back and
+## the retake, the record, the relic offer, the stations after the raid; screen after.
+func aftermath() -> void:
+	var C := _c()
+	var s: BRaidState = C.rs
+	var r: Dictionary = s.d["result"]
+	var sr: Variant = C.rctx.get("sr")
+	var s_site: bool = sr != null and String(sr["kind"]) == KIND_SITE
+	var s_lost: bool = sr != null and (String(r["outcome"]) == OUTCOME_LOST or (s_site and (s.d.get("contested", {}) as Dictionary).has(sr["target"])))
+	var grade: String = GRADE_OVERRUN if sr != null and s_lost else grade_of(r)
+	var h0: int = C.heat
+	var dh: int = -lv("raidVentLost") if grade == GRADE_OVERRUN else -lv("raidVent")
+	var held: bool = grade != GRADE_OVERRUN
+	var reached: bool = int(r["core"]) < int(r["coreMax"])
+	var hq_raw: int = RaidSiteBuilder.hq_hit_raw(r, KIND_SITE if s_site else "", String(s.d["fight"]), g.cc)
+	var hq_dmg: int = mini(hq_raw, RaidSiteBuilder.hq_cap(C.hq_max, g.cc))
+	var hq0: int = C.hq_hp
+	C.hq_hp = clampi(C.hq_hp - hq_dmg + (lv("hqRepair") if held else 0), 0, C.hq_max)
+	var cred_clean: int = lv("creditsClean") if held else 0
+	C.credits += cred_clean
+	var left: int = int(s.d["credits"])
+	var kp: int = (mini(left, lv("raidKeepMax")) if lv("raidKeepMax") > 0 else left) if lv("raidCreditsKeep") != 0 else 0
+	C.credits += kp
+	if dh != 0:
+		g.heat_add(dh)
+	var carry_on: bool = C.kit.has(g.cr.carry_relic)
+	var lv0: Dictionary = {}
+	for o in C.crew:
+		lv0[o.cs] = o.lv
+	for o in C.crew:
+		var x: Dictionary = {}
+		for q in s.d["ops"]:
+			if String(q["cs"]) == o.cs:
+				x = q
+				break
+		if x.is_empty():
+			continue
+		o.lv = int(x["lv"])
+		o.xp = int(x["xp"])
+		o.tal = PackedStringArray(x["tal"])
+		o.traits = PackedStringArray(x["traits"])
+		o.offers = (x.get("offers", []) as Array).duplicate(true)
+		o.home = x["spot"] if x.get("spot") != null else x.get("last")
+		var own: Array = []
+		for w in s.d["wpns"]:
+			if w.get("own") != null and int(w["own"]) == int(x["id"]):
+				own.append(w)
+		own.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+		var sst: Array = []
+		var smod: Array = []
+		for w in own:
+			sst.append(w["st"])
+			smod.append(w.get("mod"))
+		o.sst = sst
+		o.smod = smod
+		o.keep = [] if carry_on else kept_of(s, x)
+	C.carry = []
+	if carry_on:
+		for w in s.d["wpns"]:
+			if w.get("own") == null:
+				C.carry.append({"k": w["k"], "st": w["st"]})
+		C.carry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and String(a["k"]) < String(b["k"])))
+		C.carry = C.carry.slice(0, s.lv.armory)
+	var crew_stats: Array = []
+	for o in s.d["ops"]:
+		crew_stats.append({"k": o["cs"], "cls": o["cls"], "kills": int(C.rstat["kills"].get(o["cs"], 0)), "lv": o["lv"],
+			"up": int(o["lv"]) - int(lv0[o["cs"]]) if lv0.has(o["cs"]) else 0})
+	var rt: Dictionary = C.rctx["route"]
+	var taken_id: Variant = null
+	if s_site and s_lost:
+		var ts: Dictionary = C.site(String(sr["target"]))
+		if not ts.is_empty() and String(ts["state"]) == "claimed":
+			_take(ts, true)
+			taken_id = ts["id"]
+		elif bool(C.rctx.get("evacd", false)):
+			taken_id = sr["target"]
+	if sr == null and reached and lv("raidTakeBack") != 0:
+		var cl: Array = (rt["sites"] as Array).filter(func(x: Dictionary) -> bool: return bool(x["claimed"]))
+		if not cl.is_empty():
+			var ts: Dictionary = C.site(String(cl[-1]["id"]))
+			if not ts.is_empty() and String(ts["state"]) == "claimed":
+				_take(ts, false)
+				taken_id = ts["id"]
+	var contested: Array = (s.d.get("contested", {}) as Dictionary).keys()
+	var retaken_id: Variant = null
+	var kept_why: String = ""
+	var rbar: String = retake_bar(reached)
+	if sr == null and rl("siteRetake") != 0 and not contested.is_empty() and rbar != "":
+		kept_why = rbar
+	if sr == null and rl("siteRetake") != 0 and not contested.is_empty() and rbar == "" and (1 if taken_id != null else 0) < rl("retakeMax"):
+		var cl: Array = (rt["sites"] as Array).filter(func(x: Dictionary) -> bool: return bool(x["claimed"]) and not bool(x["source"]))
+		var last_id: Variant = cl[-1]["id"] if not cl.is_empty() else null
+		var cand: Array = cl.filter(func(x: Dictionary) -> bool:
+			return contested.has(x["id"]) and x["id"] != last_id and not C.site(String(x["id"])).is_empty() and String(C.site(String(x["id"]))["state"]) == "claimed")
+		cand.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["idx"]) < int(b["idx"]) or (int(a["idx"]) == int(b["idx"]) and String(a["id"]) < String(b["id"])))
+		if not cand.is_empty():
+			var ts: Dictionary = C.site(String(cand[0]["id"]))
+			_take(ts, true)
+			retaken_id = ts["id"]
+			g.heat_add(-rl("retakeHeat"))
+	var route_sites: Array = []
+	for x in rt["sites"]:
+		if bool(x["claimed"]):
+			route_sites.append(x["id"])
+	var ops_line: Array = []
+	for o in s.d["ops"]:
+		ops_line.append("%s L%d" % [o["cs"], int(o["lv"])])
+	var rec: Dictionary = {"small": sr != null, "taken": taken_id if taken_id != null else retaken_id, "retaken": retaken_id, "keptWhy": kept_why,
+		"retakeHeat": rl("retakeHeat") if retaken_id != null else 0, "contested": contested.duplicate(), "slotPicks": (C.rctx.get("slots", []) as Array).map(func(x: Dictionary) -> String: return "%s:%s" % [x["id"], x["kind"]]),
+		"sourceId": rt.get("sourceId"), "routeSites": route_sites, "lanes": C.rctx["lanes"], "st": C.rctx["st"], "thr": C.rctx["thr"], "purge": C.rctx["purge"],
+		"interlude": C.rctx["interlude"], "dist": C.rctx["name"], "tier": s.d["fight"], "doctrine": s.d["doctrine"], "heat": h0, "grade": grade,
+		"killed": r["killed"], "leaked": r["leaked"], "front": r["front"], "core": r["core"], "coreMax": r["coreMax"], "rounds": r["rounds"],
+		"crew": ops_line, "crewStats": crew_stats, "syn": (C.rstat["syn"] as Dictionary).keys(), "procs": (C.rstat["procs"] as Dictionary).duplicate(),
+		"hq0": hq0, "hqDmg": hq_dmg, "hqRaw": hq_raw, "reached": reached, "hqCapped": hq_raw > hq_dmg, "hqAfter": C.hq_hp, "credClean": cred_clean,
+		"left": left, "credKept": kp, "credNow": C.credits, "bring": C.bring, "dh": C.heat - h0, "heatAfter": C.heat,
+		"recruit": grade != GRADE_OVERRUN or (lv("recruitAfterOverrun") != 0 and C.crew.size() < lv("crewPlaces")), "relics": [], "relicTaken": false}
+	if held and lv("relicOffer") > 0:
+		var pool: Array = []
+		for k in g.cr.relic_order:
+			if not C.kit.has(k):
+				pool.append(k)
+		for i in range(pool.size() - 1, 0, -1):
+			var j: int = int(floor(C.orng.next_float() * (i + 1)))
+			var t: Variant = pool[i]
+			pool[i] = pool[j]
+			pool[j] = t
+		rec["relics"] = pool.slice(0, lv("relicOffer"))
+	stn_after_raid()
+	C.raids.append(rec)
+	C.done.append({"st": C.rctx["st"], "name": C.rctx["name"], "grade": grade})
+	C.after = rec
+	C.rs = null
+	C.rcfg = {}
+	C.rev = null
+	C.screen = BCampaignState.SCREEN_AFTER
+
+
+## Page `stnAfterRaid(C)`: the pins and counters reset, every operative may regroup for free, an operative whose site
+## the raid took falls back to HQ.
+func stn_after_raid() -> void:
+	var C := _c()
+	if not g.stationing():
+		return
+	g.stn()
+	C.stn_last = -1
+	C.stn_paid = 0
+	C.stn_launches = {}
+	var rg: Array[int] = []
+	for o in C.crew:
+		rg.append(o.id)
+	C.stn_regroup = rg
+	for o in C.crew:
+		var at: String = C.station_of(o.id)
+		if at != BCampaignState.HQ:
+			var st: Dictionary = C.site(at)
+			if st.is_empty() or String(st["state"]) != "claimed":
+				C.stn_at[o.id] = BCampaignState.HQ
+				C.stn_n["fallback"] = int(C.stn_n["fallback"]) + 1
+
+
+## The aftermath screen: `relic:ID|skip`, `continue` (page afterDone).
+func after_move(a: String, b: String) -> Dictionary:
+	var C := _c()
+	var r: Dictionary = C.after
+	if a == "continue":
+		return after_done()
+	if a == "relic":
+		if bool(r["relicTaken"]) or (r["relics"] as Array).is_empty():
+			return g._no(WHY_RELIC, {"rule": "none_offered" if (r["relics"] as Array).is_empty() else "taken"})
+		if b != SKIP:
+			if not (r["relics"] as Array).has(b):
+				return g._no(BCampaignSession.WHY_NOT_OFFERED, {"relic": b})
+			C.kit[b] = true
+		r["relicTaken"] = true
+		return g._ok()
+	if a == "talent":
+		return after_talent(b)
+	return g._no(BCampaignSession.WHY_UNKNOWN, {"move": a})
+
+
+## Page after `talent:OPID@I` (AM.pickTalent on a stand-in raid of the crew): a talent offer left from the raid.
+func after_talent(b: String) -> Dictionary:
+	var C := _c()
+	var xy: PackedStringArray = b.split("@")
+	if xy.size() != 2 or not xy[0].is_valid_int() or not xy[1].is_valid_int():
+		return g._no(WHY_TALENT, {"rule": "syntax"})
+	var o: BOperativeState = C.op(int(xy[0]))
+	if o == null:
+		return g._no(BCampaignSession.WHY_NO_OP, {"op": int(xy[0])})
+	var s := BRaidState.new()
+	s.lv = g.RK.cfg
+	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}
+	var r: Dictionary = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false)
+	if not bool(r["ok"]):
+		return r
+	var x: Dictionary = s.d["ops"][0]
+	o.tal = PackedStringArray(x["tal"])
+	o.traits = PackedStringArray(x["traits"])
+	o.offers = x["offers"]
+	return g._ok()
+
+
+## Page `afterDone(C)`: HQ integrity 0 loses the campaign; else back to the street (an interlude) or the city, and a
+## queued raid starts.
+func after_done() -> Dictionary:
+	var C := _c()
+	if C.hq_hp <= 0:
+		C.result = "lost"
+		C.end_kind = "hq"
+		C.screen = BCampaignState.SCREEN_END
+		return g._ok()
+	var ctx: Dictionary = C.rctx
+	C.rctx = {}
+	if bool(ctx.get("interlude", false)) and C.street != null:
+		C.offer = null
+		C.screen = BCampaignState.SCREEN_NETRUN
+	else:
+		g.to_city(false)
+	g.maybe_raid()
+	return g._ok()
+
+
+## The aftermath digest (data/golden/README "Raid digest", replay_golden.js afterDigest).
+func after_digest() -> Dictionary:
+	var C := _c()
+	var a: Dictionary = C.after
+	var pool: Variant = null
+	if C.rcand_on:
+		pool = []
+		for o in C.rcand:
+			pool.append(o.cls)
+	var d: Dictionary = g.digest()
+	d.erase("last")
+	return {"screen": C.screen, "aftermath": {"grade": a["grade"], "tier": a["tier"], "doctrine": a["doctrine"], "rounds": a["rounds"], "reached": a["reached"],
+		"killed": a["killed"], "leaked": a["leaked"], "front": a["front"], "core": a["core"], "core_max": a["coreMax"], "heat_before": a["heat"],
+		"heat_delta": a["dh"], "heat_after": a["heatAfter"], "hq_before": a["hq0"], "hq_damage": a["hqDmg"], "hq_raw": a["hqRaw"], "hq_capped": a["hqCapped"],
+		"hq_after": a["hqAfter"], "taken_back": a["taken"] if a["taken"] != null and a["retaken"] == null else null, "retaken": a["retaken"],
+		"retake_blocked_why": a["keptWhy"], "retake_heat": a["retakeHeat"], "contested": a["contested"], "route_sites": a["routeSites"],
+		"credits_clean": a["credClean"], "credits_kept": a["credKept"], "credits_now": a["credNow"], "recruit_offered": a["recruit"],
+		"relics_offered": a["relics"], "relic_taken": a["relicTaken"], "crew": a["crew"], "crew_stats": a["crewStats"], "syn": a["syn"], "procs": a["procs"]},
+		"campaign": d, "recruit_pool": pool}
