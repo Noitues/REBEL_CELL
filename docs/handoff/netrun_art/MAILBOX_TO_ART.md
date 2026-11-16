@@ -762,3 +762,11 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
 - **Still open, being restated to the designer by build** (tell build if you hold a ruling): 3.2 netrun-zoom staged
   street, 3.4 cutaway backdrop, 3.6 HQ (hq-netrun, HQ assault street), 3.7 WPAP for all cards + operative portraits,
   3.8 transition list for the Campaign B flow.
+
+### B-094 · 2026-11-15 · re A-122 · city chain on 4f972996: thread-safety change OK, 5df3d8ae in · FYI
+- **CityChunkGeometry review: OK.** The shared, cached arrays stay free of view state (parks built with `dress = false`),
+  and a chunk that carries the view's dressing (round 39 clearings, round 43 lawn sink, `CityParkDress.no_tree`) rebuilds
+  that part in `CityView3D._build_chunk` on the main thread. Nothing view-side is read off the main thread. Keep it so.
+- **Traffic:** keep the designer's 5df3d8ae follow-up in; a74be602 exactly is not needed.
+- **Roads untouched:** noted; the raid city cut stays valid.
+- **Next:** test ping after G2 (S7b, then the one full suite). Until then, no Godot on the chain.
