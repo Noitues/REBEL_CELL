@@ -29,9 +29,10 @@ before it is a rules problem. The rules are now settled enough to draw (prototyp
    the site's core.
 2. **Who defends.** One operative is stationed in the building (fixed, cannot be hurt). Operatives at
    neighboring claimed sites give support from their own buildings (weaker, visibly from a distance).
-3. **Slots.** Street intersections near the building are sockets. Each socket holds ONE piece: a weapon
-   (a card docked from the operative's locker) or a street device (barricade, mine, tar, shock, gate,
-   wall). A full street is a decision, not an error.
+3. **Slots.** Route slots as in v42 (unchanged in v47): every route cell within dock radius of the
+   building is a slot. Each slot holds ONE piece: a weapon (a card docked from the operative's locker)
+   or a street device (the v42 device list; a device excludes a weapon from its slot). A full street is
+   a decision, not an error.
 4. **Rounds.** 3 rounds. Before round 1: full Armory (buy, dock, merge). Between rounds: a small
    Resupply (2 offers). Exact forecast before each round: nothing hidden, the player sees what this
    round will do if run now.
