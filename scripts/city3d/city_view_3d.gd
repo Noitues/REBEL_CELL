@@ -1093,6 +1093,10 @@ func set_iso(cam: CityIsoCamera) -> void:
 	camera.size = iso.ortho
 	if _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
 		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * (0.6 + 160.0 / maxf(iso.ortho, 20.0)))  # round 28: the ink keeps its weight as the camera zooms
+	if zoom_rules_on and _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		# ART zoom rules: a pixel stays a pixel (docs 5.4); the r43 formula below the District zone, so the City band is unchanged.
+		var zppb := CityZoomLayers.focus_ppb(iso)
+		_post.set_shader_parameter(&"ink_width", lerpf(cfg.r6_ink_width * (0.6 + 160.0 / maxf(iso.ortho, 20.0)), CityZoomRules.ink_width(cfg, zppb), CityZoomRules.above(cfg, 0, zppb)))
 	_ground_cam.global_transform = camera.global_transform
 	_ground_cam.size = iso.ortho
 	if water != null:
@@ -1101,6 +1105,16 @@ func set_iso(cam: CityIsoCamera) -> void:
 	for c: Camera3D in [camera, _ground_cam]:
 		c.projection = Camera3D.PROJECTION_PERSPECTIVE if iso.perspective() else Camera3D.PROJECTION_ORTHOGONAL
 		c.fov = iso.fov_deg if iso.perspective() else c.fov
+		if zoom_rules_on:
+			# ART zoom rules: the street camera's near plane (0.25 BU) and vertical lens shift (frustum projection, size = width at the near plane).
+			c.near = iso.near_bu if iso.near_bu > 0.0 else 1.0
+			if iso.perspective() and iso.shift_y != 0.0:
+				# Round 3 fix: the camera keeps its WIDTH (KEEP_WIDTH), so the frustum size is the frame WIDTH at the near plane (rounds 1-2 passed the height: the render was 1.8x zoomed, 22 degrees vertical,
+				# and the frontage sat below the frame); the lens shift is a share of the frame HEIGHT.
+				var fsz_w := 2.0 * c.near * tan(deg_to_rad(iso.fov_deg) * 0.5)
+				c.projection = Camera3D.PROJECTION_FRUSTUM
+				c.size = fsz_w
+				c.frustum_offset = Vector2(0.0, iso.shift_y * fsz_w * float(size.y) / float(size.x))
 	_post.set_shader_parameter("cam_distance", iso.eye_distance())
 	var lod := view_lod(cfg, iso.ortho, band_lock)
 	var op := CityLod.opacity(cfg, lod)
@@ -1135,6 +1149,12 @@ func set_iso(cam: CityIsoCamera) -> void:
 	if band_now != band:
 		band = band_now
 		band_changed.emit(band)
+	if zoom_layers_on and not zoom_rules_on and iso.perspective() and _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * cfg.zl_ink_persp)  # art/netrun-zoom: a low perspective camera keeps a fine ink line
+	if zoom_layers != null:
+		zoom_layers.sync(iso)
+	if zoom_street != null:
+		zoom_street.sync(iso)
 	camera_changed.emit(iso)
 
 
@@ -1202,7 +1222,7 @@ func set_network(d: CityNetworkData) -> void:
 # --- Ambient (pause, reduce effects / motion) -----------------------------------------------
 
 func _sync_ambient() -> void:
-	var live := not covered and _focused and not Settings.reduce_effects and not Settings.reduce_motion
+	var live := not covered and _focused and not Settings.reduce_effects and not Settings.reduce_motion and not zr_freeze
 	var s := 1.0 if live else 0.0
 	if _post != null:
 		_post.set_shader_parameter("time_scale", s)
@@ -1504,6 +1524,16 @@ func _poll_model() -> void:
 ## Takes model `m` and queues its chunks, nearest the camera first.
 func _on_model(m: CityModel) -> void:
 	model = m
+	if zoom_layers != null:
+		zoom_layers.queue_free()
+		zoom_layers = null
+	if zoom_street != null:
+		zoom_street.queue_free()
+		zoom_street = null
+	if cfg.zoom_rules_on:
+		zoom_rules_on = true
+	if cfg.zoom_layers_on:
+		zoom_layers_on = true
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
 	_build_pockets(m)
@@ -1530,6 +1560,8 @@ func _on_model(m: CityModel) -> void:
 	_build_park_dress(m)
 	if can_render():
 		CityChunkGeometry.start(cfg, m)  # jack-in prewarm: every chunk's ground, parks and lanes on worker threads
+	_apply_zoom_layers()
+	_apply_zoom_rules()
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
@@ -1547,6 +1579,120 @@ func _on_model(m: CityModel) -> void:
 		return
 	set_process(true)
 
+
+## ART per-zoom layers (art/netrun-zoom): the view switch (starts at CityConfig.zoom_layers_on, default off), the dressing node and the shader switch of the building material.
+## View only: no game state is read or written. With the switch off the building shader's zl_on stays 0 and no node exists, so every existing view is unchanged.
+var zoom_layers_on: bool = false
+var zoom_layers: CityZoomLayers = null
+
+
+## Switches the per-zoom detail layers on or off at runtime (a capture or a settings toggle).
+func set_zoom_layers(on: bool) -> void:
+	zoom_layers_on = on
+	_apply_zoom_layers()
+	if iso != null:
+		set_iso(iso)
+
+
+func _apply_zoom_layers() -> void:
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"zl_on", 1.0 if zoom_layers_on else 0.0)
+		_building_mat.set_shader_parameter(&"zl_win_ppb", cfg.zl_win_ppb)
+		_building_mat.set_shader_parameter(&"zl_win_grow", cfg.zl_win_grow)
+		_building_mat.set_shader_parameter(&"zl_win_calm", cfg.zl_win_calm)
+		_building_mat.set_shader_parameter(&"zl_pane_mullion", cfg.zl_pane_mullion)
+		_building_mat.set_shader_parameter(&"zl_win_lit", cfg.zl_win_lit)
+		_building_mat.set_shader_parameter(&"zl_win_low", cfg.zl_win_low)
+	if zoom_layers_on and zoom_layers == null and model != null and can_render():
+		zoom_layers = CityZoomLayers.new()
+		add_child(zoom_layers)
+		zoom_layers.setup(self)
+	elif not zoom_layers_on and zoom_layers != null:
+		zoom_layers.queue_free()
+		zoom_layers = null
+
+
+
+## ART zoom rules (art/netrun-zoom round 1, docs ZOOM_RULES.md): the view switch (starts at CityConfig.zoom_rules_on, default off). View only. Off: no node, every zr uniform 0, the
+## camera as before (r43 pixels). The prisms the rules hide (building, roof props and neon dropped) or flatten (props and neon dropped; the building is cut by its packed state).
+var zoom_rules_on: bool = false
+var zoom_street: CityZoomStreet = null
+var zr_hidden: Dictionary = {}
+var zr_flat: Dictionary = {}
+
+
+## ART zoom rules round 2: deterministic capture. On: the post and water clocks, the motion layers (street cars included), the neon screens' rc_time (the global reduce_effects shader switch) and the
+## ambient sky sway stand still, so two renders of one pose are bit-identical. Off (default) restores them. View only; nothing of the game state changes.
+var zr_freeze: bool = false
+
+
+## ART round 7: the neon sign flicker clock (CityZoomFlicker), made on first use; the City neon material and the street dressing register their shader materials with it.
+var flicker: CityZoomFlicker = null
+
+
+func flicker_clock() -> CityZoomFlicker:
+	if flicker == null:
+		flicker = CityZoomFlicker.new()
+		add_child(flicker)
+		flicker.setup(self)
+	return flicker
+
+
+func set_zoom_freeze(on: bool) -> void:
+	zr_freeze = on
+	CityMotionClock.frozen = on
+	RenderingServer.global_shader_parameter_set(&"reduce_effects", 1.0 if (on or Settings.reduce_effects) else 0.0)
+	_sync_ambient()
+
+
+## Switches the street-level zoom rules on or off at runtime (a capture or a settings toggle).
+func set_zoom_rules(on: bool) -> void:
+	zoom_rules_on = on
+	_apply_zoom_rules()
+	if iso != null:
+		set_iso(iso)
+
+
+func _apply_zoom_rules() -> void:
+	if cfg.zr_freeze and not zr_freeze:
+		set_zoom_freeze(true)
+	if _building_mat != null and not zoom_rules_on:
+		CityZoomStreet.apply_building_uniforms(_building_mat, cfg, false)
+	if zoom_rules_on and zoom_street == null and model != null and can_render():
+		zoom_street = CityZoomStreet.new()
+		add_child(zoom_street)
+		zoom_street.setup(self)
+	elif not zoom_rules_on and zoom_street != null:
+		zoom_street.release()
+		camera.near = 1.0
+		_ground_cam.near = 1.0
+		zoom_street.queue_free()
+		zoom_street = null
+		zr_set_skip({}, {})
+		if _post != null:
+			_post.set_shader_parameter(&"zr_on", 0.0)
+			_post.set_shader_parameter(&"zr_k", Vector2.ZERO)
+
+
+## Sets the prisms the zoom rules drop from the chunks (hidden: building, props, neon; flat: props and neon) and rebuilds the chunks and the neon mesh that hold a changed one.
+func zr_set_skip(hidden: Dictionary, flat: Dictionary) -> void:
+	if model == null:
+		return
+	var touched := {}
+	for d: Dictionary in [hidden, flat, zr_hidden, zr_flat]:
+		for n: int in d:
+			var was := zr_hidden.has(n) or zr_flat.has(n)
+			var now := hidden.has(n) or flat.has(n)
+			if was != now or (zr_hidden.has(n) != hidden.has(n)):
+				touched[model.prisms[n].get("chunk", Vector2i(-99999, -99999))] = true
+	zr_hidden = hidden
+	zr_flat = flat
+	for key: Vector2i in touched:
+		if _chunks.has(key):
+			_free_chunk(key)
+			_build_chunk(key)
+	if not touched.is_empty():
+		_build_neon(model)
 
 ## NA-12 r2: the sea of a generated city (CityWater: sea, void, sea wall, piers) for model `m`; none for the fixed city
 ## (no coast) or headless.
@@ -2041,7 +2187,7 @@ func _build_neon(m: CityModel) -> void:
 	var shown: Array[Dictionary] = []
 	for n9 in m.prisms.size():
 		var p9: Dictionary = m.prisms[n9]
-		if wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
+		if zr_hidden.has(n9) or zr_flat.has(n9) or wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
 			continue
 		shown.append(p9)
 	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
@@ -2051,6 +2197,8 @@ func _build_neon(m: CityModel) -> void:
 			quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
 		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
 		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
+	if zoom_street != null:
+		quads = zoom_street.filter_neon(quads)  # ART zoom rules: one hero screen at most, under its area cap
 	neon_quads = quads.size()
 	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
 	if msh == null:
@@ -2058,6 +2206,7 @@ func _build_neon(m: CityModel) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/city/city_neon.gdshader")
 	mat.set_shader_parameter(&"legacy", 1.0 if cfg.neon_r12 else 0.0)
+	flicker_clock().register(mat, false)
 	_post.set_shader_parameter(&"g1_neon_hue", 0.0 if cfg.neon_r12 else 1.0)
 	neon = MeshInstance3D.new()
 	neon.name = "Neon"
@@ -2432,6 +2581,11 @@ func dress_node() -> Node3D:
 	return (_a2_hqs["~dress"] as Dictionary).get("node") as Node3D if _a2_hqs.has("~dress") else null
 
 
+## The ground material (the zoom rules clear the street camera forecourt of trees through it).
+func ground_material() -> ShaderMaterial:
+	return _ground_mat
+
+
 func post_material() -> ShaderMaterial:
 	return _post
 
@@ -2502,7 +2656,7 @@ func _chunk_prisms(key: Vector2i) -> PackedInt32Array:
 		var pr := model.prisms[n]
 		if pr.get("hq", false) and _hidden_hq.has(pr["terr"]):
 			continue
-		if wall_skip.has(n) or (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
+		if zr_hidden.has(n) or wall_skip.has(n) or (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
 			continue
 		idx.append(n)
 	return idx
@@ -3184,6 +3338,12 @@ var _prop_mats: Dictionary = {}
 ## One MultiMesh per prop on the chunk's prisms `idx` under `node` (shadows off); returns them.
 func _add_roof_props(node: Node3D, idx: PackedInt32Array) -> Array:
 	var out: Array = []
+	if not zr_flat.is_empty():
+		var keep := PackedInt32Array()
+		for n: int in idx:
+			if not zr_flat.has(n):
+				keep.append(n)
+		idx = keep
 	var placed := CityRoofProps.place(cfg, model.prisms, idx)
 	for nm in CityRoofProps.names():
 		var xfs: Array = placed[nm]
