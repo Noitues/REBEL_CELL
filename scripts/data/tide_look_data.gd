@@ -111,6 +111,18 @@ const CONFIG_PATH := "res://content/config/tide_look.tres"
 ## The braided beam (G1 round 9, the plates helix): the fillet radius of every corner (BU), the strand's full width and the offset amplitude of its centre from the beam's centreline (BU), the
 ## twist period (BU; a bead sits at every half twist) and the bead's radius along the beam (BU).
 @export var ribbon_fillet_bu: float = 10.0
+
+# ---- round 43: the raid-mode city grade (a view-only dim of the city while a raid is forecast, revealed and played; the raid marks, the tide path and the UI stay ungraded)
+## Per city class: x = brightness multiplier (1 = untouched), y = saturation multiplier. Buildings (and the road decks), the neon class (avenue strips, signs, storefront glow: dimmed and
+## desaturated most), the ground (street, lawn) and the water (bay, river).
+@export var raid_grade_building: Vector2 = Vector2(0.62, 0.72)
+@export var raid_grade_neon: Vector2 = Vector2(0.48, 0.38)
+@export var raid_grade_ground: Vector2 = Vector2(0.86, 0.88)
+@export var raid_grade_water: Vector2 = Vector2(0.86, 0.92)
+## The additive neon haze keeps this share of its light in raid mode (the strips it halos are dimmed).
+@export var raid_grade_haze: float = 0.45
+## Seconds the grade takes to blend in or out (a short blend; the motion pass tunes it).
+@export var raid_grade_secs: float = 0.35
 @export var ribbon_strand_bu: float = 0.84
 @export var ribbon_helix_amp_bu: float = 1.0
 @export var ribbon_helix_period_bu: float = 9.0
@@ -233,6 +245,14 @@ func validate() -> PackedStringArray:
 		var v2 := float(get(f))
 		if v2 < 0.0 or v2 > 1.0:
 			errs.append("%s must be in 0..1" % f)
+	for f in ["raid_grade_building", "raid_grade_neon", "raid_grade_ground", "raid_grade_water"]:
+		var gv: Vector2 = get(f)
+		if gv.x < 0.0 or gv.x > 1.0 or gv.y < 0.0 or gv.y > 1.0:
+			errs.append("%s must be in 0..1 (x brightness, y saturation)" % f)
+	if raid_grade_haze < 0.0 or raid_grade_haze > 1.0:
+		errs.append("raid_grade_haze must be in 0..1")
+	if raid_grade_secs < 0.0:
+		errs.append("raid_grade_secs must be >= 0")
 	if home_ticks_thrown > home_ring_ticks:
 		errs.append("home_ticks_thrown must be <= home_ring_ticks")
 	if impact_spokes < 1 or burst_spokes < 1:

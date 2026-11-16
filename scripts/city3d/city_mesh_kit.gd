@@ -231,8 +231,8 @@ static func ground_mesh_of(cfg: CityConfig, area: Rect2, plazas: Array, streets:
 
 
 ## CITY-A2 step 2: the ground of lots `r` on `terrain`: one asphalt quad per lot at its corners' heights (so the ground,
-## the streets and the plazas follow the hills and stay one surface), then plazas and street lots over them.
-static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain) -> MeshBlueprint:
+## the streets and the plazas follow the hills and stay one surface), then plazas and street lots over them. `sink`: lot -> BU the lot's asphalt is lowered (CityParkKit.ground_sink).
+static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain, sink: Dictionary = {}) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var added := 0
@@ -241,7 +241,7 @@ static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, stree
 			# LOOK L5: no floor over a lot under the sea (all corners at or below 0): the seabed shows through the water.
 			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 and terrain.height_at(i, j + 1) <= 0.0:
 				continue
-			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02)
+			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02 - float(sink.get(Vector2i(i, j), 0.0)))  # round 43: `sink` (lot -> BU) puts a lawn lot's asphalt under its lawn
 			added += 1
 	for p: Dictionary in plazas:
 		_lot_quad_on(st, cfg, terrain, p["lot"], 0.005, cfg.plaza.lerp(Palette.corp_color(p["terr"]), 0.12))
@@ -274,8 +274,8 @@ static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, stree
 
 
 ## The ground of `ground_blueprint_on` as a mesh (main thread).
-static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain) -> ArrayMesh:
-	return ground_blueprint_on(cfg, r, plazas, streets, terrain).to_mesh()
+static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain, sink: Dictionary = {}) -> ArrayMesh:
+	return ground_blueprint_on(cfg, r, plazas, streets, terrain, sink).to_mesh()
 
 
 ## G1 round 9: the deck of bridge lot `s` (a street lot over river water): top at river_wall_h + river_deck_h, sides down into the water, and a parapet along each open

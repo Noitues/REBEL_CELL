@@ -15,6 +15,20 @@ static func bare_lots(rect: Rect2i, built: Dictionary, streets: Dictionary, park
 	return out
 
 
+## Round 43: the street lots that count as streets for the dressing: a lot with a street neighbour (an isolated stub is a grey diamond of the layout and is dressed like the bare lots
+## round it, round 42), and not a lot under a raised deck (`is_deck(lot)`: it draws no street quad, so its ground would stay bare grey).
+static func live_streets(street_set: Dictionary, is_deck: Callable) -> Dictionary:
+	var out := {}
+	for sl: Vector2i in street_set:
+		if bool(is_deck.call(sl)):
+			continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if street_set.has(sl + d):
+				out[sl] = true
+				break
+	return out
+
+
 ## The distance in lots of `l` to the nearest edge of `rect` (0 on the edge lot).
 static func edge_dist(rect: Rect2i, l: Vector2i) -> int:
 	return mini(mini(l.x - rect.position.x, rect.end.x - 1 - l.x), mini(l.y - rect.position.y, rect.end.y - 1 - l.y))

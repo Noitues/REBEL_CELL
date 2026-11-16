@@ -7,7 +7,8 @@ extends RefCounted
 ## 4.6 s for the HQ's and 8.4 s again for the street view's, the bulk of the frames after a jack in.
 ##
 ## View-only and deterministic: no RngService stream, no Node, no game state; same inputs, same arrays. The meshes are made
-## from the blueprints on the main thread (CityView3D._build_chunk).
+## from the blueprints on the main thread (CityView3D._build_chunk). The art look's per-view dressing (round 39 park clearings,
+## round 43 lawn ground sink) is not in here: CityView3D._build_chunk builds a chunk that carries it on the main thread.
 
 ## Chunk geometry by "config|seed|x,y" -> {"ground": MeshBlueprint, "parks": MeshBlueprint or null, "lanes": MeshBlueprint or null}.
 static var _cache: Dictionary = {}
@@ -48,7 +49,7 @@ static func chunk_geometry(cfg: CityConfig, model: CityModel, chunk: Vector2i, c
 		streets.append(model.streets[n])
 	var built := {
 		"ground": CityMeshKit.ground_blueprint_on(cfg, r, plazas, streets, model.terrain),
-		"parks": CityParkKit.blueprint(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed)),
+		"parks": CityParkKit.blueprint(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed), false, false),
 		"lanes": CityMeshKit.lane_blueprint_of(cfg, streets, model.terrain)}
 	if cached:
 		_mutex.lock()

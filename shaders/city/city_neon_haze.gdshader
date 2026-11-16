@@ -4,6 +4,9 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 
+// Round 43: the raid-mode share of the haze kept (1 = off).
+uniform float raid_k = 1.0;
+
 void fragment() {
 	vec3 c = COLOR.rgb;
 	float mode = UV2.y;
@@ -18,5 +21,5 @@ void fragment() {
 		float flick = 0.9 + 0.1 * sin(rc_time(TIME) * 2.3 + UV2.x * 20.0);
 		c *= ex * ey * line * grad * flick * 0.8;
 	}
-	ALBEDO = c;
+	ALBEDO = c * raid_k;
 }

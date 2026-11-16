@@ -37,8 +37,31 @@ static func lots_of(city_seed: int, r: Rect2i, kind_id: int) -> Array[Vector2i]:
 	return out
 
 
+## Round 43: how far (BU, 0 = not at all) the chunk's ground quad of lot `l` must sink so it lies under the lawn drawn over it. The ground is two triangles
+## on the lot's corner heights (diagonal corner 0 - corner 2) at y -0.02; the lawn follows the terrain's own samples at `park_lawn_div` cells per side at
+## `park_lawn_lift`; on a twisted slope the flat triangles rise over the lawn (round 42: grey diamonds on the north park). Pure.
+static func ground_sink(cfg: CityConfig, terrain: CityA2Terrain, l: Vector2i) -> float:
+	var h00 := CityMeshKit.shore_h(cfg, terrain, l.x, l.y)
+	var h10 := CityMeshKit.shore_h(cfg, terrain, l.x + 1, l.y)
+	var h01 := CityMeshKit.shore_h(cfg, terrain, l.x, l.y + 1)
+	var h11 := CityMeshKit.shore_h(cfg, terrain, l.x + 1, l.y + 1)
+	var nd := maxi(cfg.park_lawn_div, 1)
+	var worst := 0.0
+	for vj in nd + 1:
+		for vi in nd + 1:
+			var u := float(vi) / float(nd)
+			var v := float(vj) / float(nd)
+			var ground := (h00 + (h10 - h00) * u + (h11 - h10) * v) if v <= u else (h00 + (h11 - h01) * u + (h01 - h00) * v)
+			ground -= 0.02
+			var lawn := terrain.height_at(float(l.x) + u, float(l.y) + v) + cfg.park_lawn_lift
+			worst = maxf(worst, ground - lawn)
+	return worst + cfg.park_ground_sink_margin if worst > 0.0 else 0.0
+
+
 ## Lawn quads and tree domes for `parks` on `terrain` (null when there are none).
-static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false) -> MeshBlueprint:
+## `dress` false: the view's park dressing (CityParkDress.no_tree, view state) is not read, so the result depends on its inputs only
+## (CityChunkGeometry builds it on worker threads and shares it between views).
+static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, dress: bool = true) -> MeshBlueprint:
 	if parks.is_empty() or terrain == null:
 		return null
 	var st := SurfaceTool.new()
@@ -65,7 +88,7 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 					for e: int in tri:
 						st.set_color(Color(lc[ks[e]].r, lc[ks[e]].g, lc[ks[e]].b, 0.9))  # round 27: the lawn takes the park class tag (green ground under parks), not the street class
 						st.add_vertex(lg[ks[e]])
-		if CityParkDress.no_tree.has(l):
+		if dress and CityParkDress.no_tree.has(l):
 			continue  # round 39: a clearing, a path, a pond or the strip under a deck
 		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue

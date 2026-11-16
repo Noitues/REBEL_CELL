@@ -751,6 +751,14 @@ func _tide_beat(_label: String) -> void:
 	# The raid is not dealt with until its aftermath: RAIDS holds the count it had when the response was committed through the playout.
 	hud_raids_shown = tide_flow.raids_shown() if tide_flow != null else -1
 	_refresh_status()
+	_tide_city_grade(tide_flow.phase if tide_flow != null else TideRaidFlow.Phase.DONE)
+
+
+## Round 43: the city view steps back (the raid-mode grade) while the raid is forecast, revealed, answered and played, and returns to full look at the plan and the aftermath (TideRaidGrade). A view only.
+func _tide_city_grade(phase: int, immediate: bool = false) -> void:
+	if wireframe == null or wireframe.city == null:
+		return
+	TideRaidGrade.apply(wireframe.city.view3d, phase, TideFx.look(), immediate)
 
 
 ## The tide screen fills the page's visible room (it follows the page host when the bars above change its height).
@@ -805,6 +813,7 @@ func _frame_tide() -> void:
 
 ## The tide raid and its HQ step are over: the end page when the campaign is lost, else the HQ (a hub event first when one is owed).
 func _tide_done() -> void:
+	_tide_city_grade(TideRaidFlow.Phase.DONE)
 	tide_screen = null
 	tide_flow = null
 	wireframe.city.release_influence()
@@ -1152,6 +1161,8 @@ func _set_panel(p: Control, name: String) -> void:
 	# ART-5 5a: the City Grid is the unified 3D city; ART-3 6w: the raid's pages too (setup,
 	# playout, report), holding the RAID band (see-through buildings, management lanes). The
 	# other net pages keep the 2D city until their views move onto it.
+	if name != "raid_tide":
+		_tide_city_grade(TideRaidFlow.Phase.DONE, true)  # round 43: any other page shows the city at full look
 	if wireframe != null:
 		wireframe.use_city3d(name == "hq" or name in RAID_CITY_PAGES, CityLod.Band.RAID)
 		# ART-R1 4a (D5): no lime glow pools under the Cell's nodes on the HQ's pages, socket halos only.
