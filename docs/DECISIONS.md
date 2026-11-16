@@ -34,6 +34,21 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Raid look on the S8c seams (art, branch art/raid-look; build queue item 6)
+Deface v3 / raid direction C (art-pass `docs/concepts/raid_v3/NOTES.md` set 7, designer rulings 2026-11-15) on the raid
+screen's seams, view only, under `scripts/ui/raid/look/` (B-092); numbers and colours in `content/config/raid_look.tres`
+(RaidLook). `RaidLookSkin` dresses the seams after each rebuild: WorkOrder (folded corner, Tab held unfolds it, at rest
+and with a piece held), RaidStrip (heart + core cells, round diamonds, credits ring, drop, flame: numbers only), CrewPanel
+(full roster per ruling 4: class die-cut, callsign, class glyph, level pips, gear tag glyph or abbreviation + stars;
+pencil tick / kill tally / an away operative's station in red), RaidBoard (R3 class beacons on the posts; playback units
+as the bible v4 icons via RaidVehicle; tracers; chain pills of glyphs + x n), FactsPanel (the report on corp paper,
+CLASSIFIED in corp teal, HELD sticker, the Cell's pencil). One pencil layer stays across rebuilds and is laid once a frame
+(the fight view's flush pattern). Placement (slots, sockets, hold / LIFT controls) is untouched. Glyphs: the set 7 PNGs
+copied to `assets/raid/glyphs/` (manifest names the source). Art's calls: the roster matches raid ops by callsign (the
+raid numbers its ops itself); text sizes keep 16 px cap at 1080 p from assumed Anton / mono cap shares 0.70 / 0.66 (not
+measured on a render); the corner's next-round row sums kinds that do not fit as "+n";
+Heat sits in the strip, not beside the corner.
+
 ### 2026-11-16 — Campaign B port: netrun street segment, option 1 (build's call, designer asleep)
 Art (A-132): no clean 16-22 lot run exists on seed 7's 3-lot blocks (2-6 cross streets in any long frontage), so the
 segment API alone cannot frame an 8 / 10 layer street. Options: (1) the staged street fills cross streets and melts the
@@ -8961,6 +8976,12 @@ Before covers 43 screens; after covers 53. The remaining findings are low-confid
 - Colour-blind support stays a daltonize correction (ART_BIBLE §12 says "remap").
 
 ## Open questions for the designer
+- **Raid look (2026-11-16, art): glyph and beacon picks not on the set 7 key.** Class glyphs (Gunner target, Hacker key,
+  Fixer vault, Sapper bomb), class beacons (Gunner breaker, Hacker ghost, Fixer rigger, Sapper wrecker: the netrun
+  classes' baked strips), unit kinds to v4 types (Bike / Flanker fast, Drone / EMP Drone flying, Wrecker / Mortar special,
+  the rest heavy) and chain tokens (HELD shield, BOMBARD bomb, BLOCK block, SNIPE rail) are art's guesses in
+  `content/config/raid_look.tres`. Only 4 of 25 raid weapons have a glyph (SMG, rail, shotgun, jammer); the rest show
+  their abbreviation on the gear tag until the bible draws them.
 - **Campaign B port (2026-11-15): stationed cells.** Keep (port its rules: stations, reach, pins, raid roster from stations, trace road, evacuate, crew 4) or drop (lever `stationing` 0)? Held until the designer has played v37.
 - **Campaign B port (2026-11-15): thrown-out opening turn (PORT_SPEC 13.1b).** May a fight open with a start segment that the first END TURN breaks before any answer can be drawn?
 - **Campaign B port (2026-11-15): stale raid texts (S1x).** The page's raid texts disagree with its own levers / rows: SCOPE talent says +2 damage at 4 or more nodes but longShotDmg = 3, longShotMin = 3; MARKS says reach 4 but the row reach is 2; COIL says reach 3 but the row reach is 2 (WPN.COIL tx L1823); TINKER says within 2 cells but tinkReach = 1 (TRAITS.TINKER L1935; OVERSEER says 1). The ops carry the levers / rows; each is a known WARN in ops_merge (text_known_stale). Fix the page texts or the levers?
