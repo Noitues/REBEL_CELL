@@ -69,6 +69,9 @@ extends BContentData
 ## The workshop device stars (page wsLv): device kind -> [[raid lever, campaign lever], ...]; a starred device's raid
 ## lever rises by the campaign lever.
 @export var device_stars: Dictionary = {}
+## The HQ hacks' effects (page hasHack checks): the lever or flag an effect feeds (hackPower, hackRunHp, hackBossHp,
+## hackEsc, noElite) -> the hack id that grants it.
+@export var hack_effects: Dictionary = {}
 
 
 func kind_name() -> String:
@@ -105,4 +108,8 @@ func validate() -> PackedStringArray:
 		errors.append("Campaign rules: the crew roll lists (callsigns, classes, class order, starter core, workshop devices) must not be empty.")
 	if relic_order.is_empty() or slot_kinds.is_empty() or raid_tiers.is_empty() or doctrine_shape.is_empty() or rbuild_order.is_empty() 			or not slot_kinds.has(slot_default) or not relic_order.has(carry_relic):
 		errors.append("Campaign rules: the raid side lists (relics, slot kinds, tiers, doctrines, builds) must not be empty and must hold the default slot kind and the carry relic.")
+	var hack_ids: Array = hacks.map(func(h: Dictionary) -> String: return String(h.get("id", "")))
+	for e in hack_effects:
+		if not hack_ids.has(String(hack_effects[e])):
+			errors.append("Campaign rules: hack effect '%s' names no hack ('%s')." % [e, hack_effects[e]])
 	return errors

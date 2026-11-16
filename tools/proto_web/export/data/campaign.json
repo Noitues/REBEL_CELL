@@ -672,6 +672,13 @@
      "dsBeaconReach"
     ]
    ]
+  },
+  "hack_effects": {
+   "hackPower": "POWER",
+   "hackRunHp": "VOLT",
+   "hackBossHp": "ARMOR",
+   "hackEsc": "KILL",
+   "noElite": "PLANS"
   }
  },
  "flow_code": {

@@ -1,44 +1,40 @@
-# STATE — rules (Campaign B port, slice S7 campaign, part 1) — 2026-11-15
+# STATE — rules (Campaign B port, slice S7 part 2 = S7b: raids in the campaign, save / load) — 2026-11-15
 
 | | |
 |---|---|
-| Session | S7 fix-rules agent, Opus (previous: S6b) |
-| Branch / commit | port-b/s7 from port-campaign-b 12935a43 (sha in the RESULT; not pushed) |
-| Reason | HANDOFF at the context limit: the campaign replays from move 0 to the first raid of every seed |
+| Session | S7b fix-rules agent, Opus (previous: S7 part 1) |
+| Branch / commit | port-b/s7b from port-campaign-b 4f972996 (sha in the RESULT; not pushed) |
+| Reason | DONE: G2 rule parity reached on the port side; the gate run is the coordinator's |
 
 ## Goal
-Brief `D:/rc_tmp/port_b/briefs/S7_campaign.md` (reading lists in S5 / S6 briefs). G2 = the 3 campaign goldens
-replay bit-exact from move 0 incl. raids, plus save / load. Raids are PROVISIONAL.
+Briefs `D:/rc_tmp/port_b/briefs/S7b_campaign_raids.md` and `S7_campaign.md`. G2 = the 3 campaign goldens replay
+bit-exact from move 0 to the end incl. raids, plus save / load. Raids are PROVISIONAL.
 
-## Done (S7 part 1)
-- `scripts/core/b_campaign_session.gd` BCampaignSession: new campaign, city, crew rolls, class pick, recruit, launch /
-  reach / remote, pins + restation, advance, street hand-off (clear Heat, claim), toCity / maybeRaid (raidWaitStreet),
-  workshop (no orders), digest. `maybe_raid` only sets screen `brief` (no rctx yet).
-- Export `campaign.json crew_roll` + schema fields (DECISIONS S7 part 1).
-- Tests: `test_campaign_golden` (replay from move 0; stops at the first `brief` / `bot:` move; seed 2 1016 moves 37
-  checkpoints, seed 3 619 / 22, seed 4 481 / 17, 0 diffs), `test_b_campaign_rules` (7 rule tests).
+## Done (S7b)
+- `scripts/core/b_campaign_raid.gd` BCampaignRaid: briefing (beginRaid, routeFor, trace road, site route, slots,
+  routeTrack), the hand-over (raidCfg, makeRaid), brief moves (`slot:`, `evac:`, `deploy[:n]`), `round`, `undo`, the
+  aftermath (PACK RAT keep, HQ damage cap, take-back / retake, relics, stations), afterDone (HQ 0 = lost), after moves.
+- `scripts/core/raid_plan.gd` RaidPlan: every raid planning move with `why_*` and words; 2655 / 2655 page probes.
+- `scripts/core/b_campaign_save.gd` BCampaignSave (seed + inputs + digest, version 1, refusals); session log and seeded
+  restart in BCampaignSession; map `shop:` moves; `ws:order`.
+- Data: campaign.json `raid_side` (relics, carry relic, slot kinds, tiers, doctrine pools, build order, device stars,
+  hack effects) -> BCampaignRulesData; StreetSession reads the HQ hacks through it.
+- Fixtures / exporters: `tools/proto_web/export/campaign_fixture.js` -> `tests/fixtures/b_campaign/campaign_raids.json`
+  (the page state before / after every bot step), `raid_plan_fixture.js` -> `raid_plan.json` (planning probes).
+- Tests: `test_campaign_golden` (432 / 432 checkpoints, 61 pre-injection proofs), `test_b_campaign_save` (save / load at
+  4 points per golden = no-save run, refusals, text round trip, log, restart; tier full, ~130 s),
+  `test_raid_plan`, `test_b_campaign_raid_rules` (8 rule tests).
 
-## Next (S7 part 2), in order
-1. beginRaid (page `beginRaid`, `routeFor`, `siteRaidRoute` = `RaidSiteBuilder.route`, `initSlots`, `terrRD`):
-   build `rctx`; site raids feed RaidSiteBuilder a snapshot (`site_raids.json input` shape: heat, st, purge, raidNo,
-   away, city {nCh, ourRow, sites}, launches, at, crew). Road raids (PURGE): `routeFor` one draw of the raid-source
-   stream. Golden pseudo-move `bot:brief_slots` = page `botSlots(C)` (a bot): inject its slot kinds (say so).
-2. `brief` moves: `slot:`, `evac:` (RaidSiteBuilder.evac_end), `deploy[:n]` -> makeRaid (RaidSetup.new_state +
-   RaidSiteBuilder.apply). Compare with `tests/fixtures/b_raid/site_raids.json` / raids.json `new_state`.
-3. `bot:raid_setup`: inject the raid state the page has after AMR_BOT. Proposal: extend
-   `raid_fixture.js` campaign_rounds with the state BEFORE the bot, so the test proves the port equals the page right
-   up to the bot, then injects `pre` (list the injected fields in the RESULT).
-4. `round` (RaidRoundResolver), `continue` -> aftermath (page `aftermath`, `stnAfterRaid`, ENGINE_ORDER C4 / G5;
-   r_keep_extra, `RaidSiteBuilder.hq_cap`), `after` moves (`relic:`, `talent:`, `continue` -> afterDone), recruit
-   screen, nextStep / enterHQ (C.step), campaign end. Then the map `shop:` moves (page shopMove), `ws:order`.
-5. Raid planning moves with why_not (item 2 of the brief), session log, save / load + version refusal, seeded restart,
-   TECH_SPEC campaign + save section, GDD v3 campaign draft, PORT_SPEC 6 S7 row, full precommit `--base game-v2`.
+## Next
+- The G2 gate run (coordinator). S8 screens read BCampaignSession / BCampaignRaid / RaidPlan; the refusal texts and the
+  page record strings (raid names, startLog) go to TextDb in S8.
+- Open: the map shop's per-visit heat-buy count (page C.offer.heatBuys) is not kept (DECISIONS S7b); a faster save
+  (a state snapshot instead of the replay) if load time matters in play.
 
 ## Tools / probes
-- `D:/rc_tmp/port_b/s7/fn.py NAME...` prints a page function by brace matching (never read the page whole);
-  `golden_moves.py <file> [n] [k]` lists a golden's moves / checkpoints; `keys.py <json> [path]`.
-- Debug a checkpoint diff: write a node probe that loads the page like `street_fixture.js` and dumps `CMA.C` at a move.
+- `D:/rc_tmp/port_b/s7/fn.py NAME...` prints a page function; `D:/rc_tmp/port_b/s7b/def.py W NAME...` prints a const /
+  arrow definition; `D:/rc_tmp/port_b/s7b/probe.js <golden> <from> <to> <expr>` evaluates an expression in the page
+  around golden moves; `cr.py list` lists the campaign raid fixture.
 
 ## Open items carried
 - S6b designer question (entry_on_other_path layouts); S8 readability strings to TextDb.
-- The precommit 35 / 63 takeover_golden_fights note from S6b was not investigated (no full precommit run here).

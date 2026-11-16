@@ -1008,6 +1008,7 @@ func _build_singletons() -> void:
 		"doctrine_counter": cp["raid_side"]["doctrine_counter"],
 		"rbuild_order": cp["raid_side"]["rbuild_order"],
 		"device_stars": cp["raid_side"]["device_stars"],
+		"hack_effects": cp["raid_side"]["hack_effects"],
 	})
 
 

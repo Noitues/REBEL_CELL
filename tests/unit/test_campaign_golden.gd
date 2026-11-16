@@ -83,8 +83,9 @@ static func digest_of(gs: BCampaignSession) -> Dictionary:
 
 
 ## Replays one golden; {diff, moves (applied), checkpoints (compared), proofs (pre-bot states compared), stop}.
-## `save_at` (move indices) saves and reloads the session there; the replay continues on the loaded one.
-static func replay(file: String, save_at: Array = []) -> Dictionary:
+## `save_at` (move indices) saves and reloads the session there; the replay continues on the loaded one. `stop_at`
+## (a move index, -1 = none) stops before that move (the session is in the result).
+static func replay(file: String, save_at: Array = [], stop_at: int = -1) -> Dictionary:
 	var g: Dictionary = Gen.read_json(GOLDEN.path_join(file))
 	var raids: Array = raids_of(file)
 	var cps: Dictionary = {}
@@ -102,6 +103,8 @@ static func replay(file: String, save_at: Array = []) -> Dictionary:
 		return {"diff": diff, "moves": st["moves"], "checkpoints": st["checkpoints"], "proofs": st["proofs"], "digest": BRaidState.normalize((st["gs"] as BCampaignSession).digest()), "session": st["gs"]}
 	for i in moves.size():
 		var m: String = String(moves[i])
+		if i == stop_at:
+			return out.call("")
 		if save_at.has(i):
 			var sv: Variant = BCampaignSave.from_text(BCampaignSave.to_text(BCampaignSave.save(gs)))
 			var ld: Variant = BCampaignSave.load_save(sv)

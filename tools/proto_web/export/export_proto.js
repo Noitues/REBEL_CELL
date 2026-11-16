@@ -260,7 +260,10 @@ function exportCampaign(){
         doctrine_shape:JSON.parse(dm[1]),doctrine_counter:JSON.parse(dm[2]),rbuild_order:[...rb[1].matchAll(/\{id:"(\w+)"/g)].map(m=>m[1]),
         /* wsLv: a workshop device star raises raid levers by campaign levers (device -> [[raid lever, campaign lever], ...]) */
         device_stars:(()=>{const w=ev("wsLv").toString();const o={};for(const m of w.matchAll(/if\(d\.(\w+)\)(\{[^}]*\}|o\.\w+=L\.\w+\+CL\.\w+;)/g)){o[m[1]]=[...m[2].matchAll(/o\.(\w+)=L\.(\w+)\+CL\.(\w+)/g)].map(x=>{if(x[1]!==x[2])throw new Error("EXPORT FAILED: raid_side wsLv "+x[0]);return[x[1],x[3]]})}
-          if(Object.keys(o).length<7)throw new Error("EXPORT FAILED: raid_side device stars");return o})()}})(),
+          if(Object.keys(o).length<7)throw new Error("EXPORT FAILED: raid_side device stars");return o})(),
+        /* the HQ hacks' effects: the lever (or flag) each hasHack(C,"ID") check feeds -> the hack id */
+        hack_effects:(()=>{const o={};for(const m of code.matchAll(/hasHack\(C,"(\w+)"\)[^;]{0,80}?CL\.(hack\w+)/g))o[m[2]]=m[1];for(const m of code.matchAll(/(noElite):[^,]{0,20}hasHack\(C,"(\w+)"\)/g))o[m[1]]=m[2];
+          const ids=ev("HACKS").map(h=>h.id);if(Object.keys(o).length!==ids.length||Object.values(o).some(x=>!ids.includes(x)))throw new Error("EXPORT FAILED: raid_side hack effects "+JSON.stringify(o));return o})()}})(),
     flow_code:["maybeRaid","beginRaid","finishFight","aftermath","claimSite","heatAdd","nextThr","genCity2","newCampaign"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("campaign fn missing "+n)}return o},{})},Object.keys(CL0).length);
   /* classes */
   const classes=Object.keys(TK.OPS).sort().map(c=>({id:c,name:AM.CLS[c].n,netrun_archetype:TK.OPS[c].a,netrun_starter_cards:TK.OPS[c].cards,netrun_passive:TK.OPS[c].tx,raid_role_text:TK.OPS[c].raid,class_starter_deck:TK.CLASSCARDS[c].starter,class_pool:TK.CLASSCARDS[c].pool,

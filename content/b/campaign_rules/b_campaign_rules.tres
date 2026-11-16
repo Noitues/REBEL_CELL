@@ -185,5 +185,12 @@ device_stars = {
 "SHOCK": [["devShockDmg", "dsShockDmg"]],
 "TAR": [["tarTurns", "dsTarTurns"]]
 }
+hack_effects = {
+"hackBossHp": "ARMOR",
+"hackEsc": "KILL",
+"hackPower": "POWER",
+"hackRunHp": "VOLT",
+"noElite": "PLANS"
+}
 id = &"b_campaign_rules"
 proto_id = "campaign_rules"

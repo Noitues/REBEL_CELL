@@ -505,10 +505,44 @@ func ws_why(w: String, x: String) -> Dictionary:
 			return _no(WHY_WS, {"rule": "depot_max"}) if int(u["depot"]) >= K.lv("depotMax") else _lack(K.lv("buyDepot"))
 		"vault":
 			return _no(WHY_WS, {"rule": "vault_built"}) if int(u["vault"]) >= K.lv("vaultMax") else _lack(K.lv("buyVault"))
+		"order":
+			if u.get("order") is Dictionary and not (u["order"] as Dictionary).is_empty():
+				return _no(WHY_WS, {"rule": "order_waiting", "order": u["order"]})
+			var p: Dictionary = ws_order_parse(x)
+			if not orderable(String(p["k"])):
+				return _no(WHY_WS, {"rule": "not_orderable", "weapon": p["k"]})
+			if int(p["st"]) < 1 or int(p["st"]) > K.lv("orderStarMax"):
+				return _no(WHY_WS, {"rule": "order_star", "most": K.lv("orderStarMax")})
+			return _lack(ws_order_cost(int(p["st"])))
 	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
 
 
-## Page `wsMove(C, b)`: one workshop buy (weapon orders are not ported yet: refused with a reason).
+## Page `wsParse` for `ws:order:KEY[:STAR]`: the weapon key (an id or a display name, any case) and the star (1).
+func ws_order_parse(x: String) -> Dictionary:
+	var q: PackedStringArray = x.split(":")
+	var k: String = q[0].to_upper() if q.size() > 0 else ""
+	if not RK.weapons.has(k):
+		for wk in RK.weapons:
+			if (RK.weapons[wk] as BWeaponData).display_name.to_upper() == k:
+				k = wk
+	var st: int = 1 if q.size() < 2 or q[1] == "" else (int(q[1]) if q[1].is_valid_int() else -1)
+	return {"k": k, "st": st}
+
+
+## A weapon the workshop can order: not rare, unless a relic in the kit opens that rare weapon in the raid shop.
+func orderable(k: String) -> bool:
+	if not RK.weapons.has(k):
+		return false
+	if not (RK.weapons[k] as BWeaponData).rare:
+		return true
+	var R: Dictionary = RK.raid_rules().relic_effects
+	for rel in R:
+		if c.kit.has(rel) and String((R[rel] as Dictionary).get("shop_weapon", "")) == k:
+			return true
+	return false
+
+
+## Page `wsMove(C, b)`: one workshop buy (a weapon order is delivered at the next raid's deploy).
 func ws_move(b: String) -> Dictionary:
 	var j: int = b.find(":")
 	var w: String = b if j < 0 else b.left(j)
@@ -539,6 +573,10 @@ func ws_move(b: String) -> Dictionary:
 		"vault":
 			cost = K.lv("buyVault")
 			u["vault"] = int(u["vault"]) + 1
+		"order":
+			var p: Dictionary = ws_order_parse(x)
+			cost = ws_order_cost(int(p["st"]))
+			u["order"] = {"k": p["k"], "st": p["st"]}
 	c.credits -= cost
 	(u["buys"] as Dictionary)[w] = int((u["buys"] as Dictionary)[w]) + 1
 	return _ok()
@@ -811,7 +849,7 @@ func enter_site(id: String, op_id: int) -> Dictionary:
 		st = maxi(1, st - RK.cfg.reclaim_ease)
 	c.district = {"site": s["id"], "st": st, "name": s["name"], "seed": s["seed"], "streetNo": int(s["tries"]) - 1, "boss": is_hq, "reclaim": reclaim}
 	c.offer = null
-	if is_hq and c.hacks.has(StreetSession.HACK_POWER):
+	if is_hq and c.hacks.has(StreetSession.hack_of(StreetSession.HACK_POWER)):
 		for k in RewardRules.roll_powers(c, K.lv("hackPower"), K):
 			o.deck.append(TakeoverCardState.make(c.uid, k, 0))
 			c.uid += 1

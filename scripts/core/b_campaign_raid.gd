@@ -36,6 +36,9 @@ const WHY_ROUND := "round_refused"
 const WHY_RELIC := "relic_refused"
 const WHY_TALENT := "talent_refused"
 const WHY_NOT_OVER := "raid_not_over"
+const WHY_UNDO := "nothing_to_undo"
+## Page rAct: the raid's undo stack keeps this many planning moves.
+const UNDO_MAX: int = 300
 
 ## The session this raid side belongs to, held weakly (the session holds this object: no reference cycle).
 var _w: WeakRef = null
@@ -889,6 +892,7 @@ func deploy(bring: int) -> Dictionary:
 			log.append("FIREWALL site: a BARRICADE stands on %s." % RaidLayout.cell_name(int(nd), s.grid.w))
 	C.rs = s
 	C.rev = null
+	C.rundo.clear()
 	C.rstat = {"kills": {}, "syn": {}, "procs": {}}
 	C.screen = BCampaignState.SCREEN_RAID
 	return g._ok()
@@ -917,8 +921,9 @@ func live_syn(s: BRaidState) -> Array:
 	return out
 
 
-## The raid screen: `round`, `continue` (after the result: the aftermath).
-func raid_move(a: String, _b: String) -> Dictionary:
+## The raid screen: `round`, `continue` (after the result: the aftermath), `undo` (the last planning move; a round is
+## a checkpoint: undo never goes back past it), and every planning move (RaidPlan.move).
+func raid_move(a: String, b: String) -> Dictionary:
 	var C := _c()
 	var s: BRaidState = C.rs
 	if s == null:
@@ -941,8 +946,20 @@ func raid_move(a: String, _b: String) -> Dictionary:
 		for k in ev["procs"]:
 			C.rstat["procs"][k] = int(C.rstat["procs"].get(k, 0)) + int(ev["procs"][k])
 		C.rev = ev
+		C.rundo.clear()
 		return g._ok()
-	return g._no(BCampaignSession.WHY_RAID, {"move": a})
+	if a == "undo":
+		if C.rundo.is_empty():
+			return g._no(WHY_UNDO, {"text": "Nothing to undo since the round started."})
+		C.rs = C.rundo.pop_back()
+		return g._ok()
+	var before: BRaidState = s.clone()
+	var r: Dictionary = RaidPlan.move(s, g.RK, a, b)
+	if bool(r["ok"]):
+		C.rundo.append(before)
+		if C.rundo.size() > UNDO_MAX:
+			C.rundo.remove_at(0)
+	return r
 
 
 ## The bot's slot kinds (golden pseudo-move `bot:brief_slots`, page botSlots not ported): each slot takes the kind
@@ -1196,7 +1213,31 @@ func after_move(a: String, b: String) -> Dictionary:
 			C.kit[b] = true
 		r["relicTaken"] = true
 		return g._ok()
+	if a == "talent":
+		return after_talent(b)
 	return g._no(BCampaignSession.WHY_UNKNOWN, {"move": a})
+
+
+## Page after `talent:OPID@I` (AM.pickTalent on a stand-in raid of the crew): a talent offer left from the raid.
+func after_talent(b: String) -> Dictionary:
+	var C := _c()
+	var xy: PackedStringArray = b.split("@")
+	if xy.size() != 2 or not xy[0].is_valid_int() or not xy[1].is_valid_int():
+		return g._no(WHY_TALENT, {"rule": "syntax"})
+	var o: BOperativeState = C.op(int(xy[0]))
+	if o == null:
+		return g._no(BCampaignSession.WHY_NO_OP, {"op": int(xy[0])})
+	var s := BRaidState.new()
+	s.lv = g.RK.cfg
+	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}
+	var r: Dictionary = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false)
+	if not bool(r["ok"]):
+		return r
+	var x: Dictionary = s.d["ops"][0]
+	o.tal = PackedStringArray(x["tal"])
+	o.traits = PackedStringArray(x["traits"])
+	o.offers = x["offers"]
+	return g._ok()
 
 
 ## Page `afterDone(C)`: HQ integrity 0 loses the campaign; else back to the street (an interlude) or the city, and a

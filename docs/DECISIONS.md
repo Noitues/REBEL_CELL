@@ -34,6 +34,47 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-15 — Campaign B port: the campaign to the end, raids, save / load (slice S7 part 2 = S7b; raids PROVISIONAL)
+- **Landed**: `core/b_campaign_raid.gd` (BCampaignRaid: beginRaid, routeFor + traceRoad + the site route, initSlots,
+  routeTrack, slotCfg / raidAssets / supply, tierFor, doctrineOf + buildOf, wsLv, rosterOf incl. the PURGE recall,
+  raidCrew, raidCfg, makeRaid, the brief moves `slot:` / `evac:` / `deploy[:n]`, `round`, `undo`, the aftermath incl.
+  keptOf with the keep-extra talent rule (PACK RAT), retakeBar, take-back / retake, relics, stnAfterRaid, afterDone with
+  HQ 0 = lost, the after `relic:` / `talent:` moves), `core/raid_plan.gd` (RaidPlan: buy, reroll, sell, equip / pair,
+  unequip, merge, place, bench, talent, rare, mbuy, mfit, mstrip, train, fort, dbuy, dplace, dpick, clay; each with
+  `why_*` and the refusal in words), `core/b_campaign_save.gd` (BCampaignSave), the map `shop:` moves (heat, net, hq,
+  remove, upgrade), the session log, seeded restart.
+- **Parity**: the 3 full-campaign goldens replay from move 0 to the end: seed 2 3482 moves, seed 3 4431, seed 4 4166;
+  432 / 432 checkpoints (node, street, raid setup, raid end, campaign end), 0 differences (`test_campaign_golden`).
+  Before every injection the port's own state is compared with the page's (61 proofs: 12 briefings (the raid context),
+  12 deploys (the option record, the raid state, the credits), 37 raid states before the bot). Raid planning moves:
+  2655 / 2655 page probes equal (`test_raid_plan`, `tools/proto_web/export/raid_plan_fixture.js`).
+- **Injected (the page's bots, not ported)**: `bot:brief_slots` = the slot kinds `rctx.slots[].kind` the page's
+  botSlots chose (12 raids; 9 slots changed from their own kind); `bot:raid_setup` = the raid state after AMR_BOT
+  (37 times). The fields the bot changes in those 37 states: credits, shop, rng, wpns / wid (drafts, holds), freeRR /
+  rrN (rerolls), dev / dinv / did / dshop (devices), ops (spot, tal, offers, lv, xp, traits: placement, talents,
+  training), trained, fort, auction, mshop / mid. The gspec's fixture-only `generated` layout is dropped on injection:
+  the port builds the road raid's layout with its own generator.
+- **Parity fixes**: RaidRoundResolver now writes the round's device records (page ev.devs) and the raid's device tally
+  `s.dt` {kind: {n, act}} (the page state before the 2nd bot step of every raid differed only there); the stations are
+  normalized after every street move (a runner lost on the street leaves the pin at once, as the page's stn() does).
+- **Export additions (no page change; read from the script text, the export fails if missing)**: campaign.json
+  `raid_side` {relic_order (RELK), carry_relic (carryOn), slot_kinds (SLOTK), slot_default (initSlots), raid_tiers
+  (tierFor TIERS), doctrine_shape / doctrine_counter (doctrineOf pools), rbuild_order (AM RBUILDS), device_stars (wsLv),
+  hack_effects (every hasHack check: the lever it feeds -> the hack id)}. Schema (rule 8): BCampaignRulesData gains
+  those fields (validate refuses empty lists, a default kind outside the kinds, a carry relic outside the relics, a
+  hack effect naming no hack; schema smoke check). StreetSession reads the HQ hacks through `hack_effects` (no hack id
+  in rule code). Re-export with `--no-golden`; export_info.json kept.
+- **Save format (new, version 1)**: `{kind, version, seed, inputs, moves, digest, log}`; load replays the inputs and
+  refuses other kinds, older / newer versions and a save that no longer replays to its digest, with the reason in
+  words (TECH_SPEC 8). Old saves are never migrated (ruling 2026-10-05).
+- **Page quirks (kept as the page does)**: the `recruit` screen is never opened by v39 (recruits are a map move): its
+  moves are refused with the reason. The map's `C.offer` heat-buy count (shopHeatCost) is not kept by the port's map
+  shop (`shop:heat` costs shopHeat; the page resets the map offer at every toCity and the goldens never buy it).
+  `ws:order` (not in the goldens) is ported with its delivery at deploy (a starred order in the inventory, a star-1
+  order in the first shop) and a rule test.
+- **Page fixed numbers kept as named constants**: AM.L = 24 road nodes, the PURGE at mark index 3, merge copies 3 (the
+  relic's merge_n lowers it), the star-4 merge fee, top level 5, the raid undo depth 300.
+
 ### 2026-11-15 — Campaign B port: the campaign from move 0, part 1 (slice S7; HANDOFF, raids PROVISIONAL)
 - **Landed**: `core/b_campaign_session.gd` (BCampaignSession): page newCampaign (campaign and operatives streams, HQ
   integrity, credits), genCity2 (avenues / cross streets / hack order shuffles, site kinds and seeds, Heat objectives,

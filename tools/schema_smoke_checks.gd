@@ -1795,6 +1795,10 @@ func _s1_campaign_b_schemas() -> int:
 	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("raid side")):
 		print("S7b campaign rules: a default slot kind outside the slot kinds must be refused")
 		fails += 1
+	srules.hack_effects = {"hackEsc": "NOT_A_HACK"}
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("hack effect")):
+		print("S7b campaign rules: a hack effect naming no hack must be refused")
+		fails += 1
 	# Slice S6: the raid engine tables are checked (an empty key order, a unit tag listing no unit, no strike rank).
 	var rr := BRaidRulesData.new()
 	rr.id = &"b_raid_rules"
