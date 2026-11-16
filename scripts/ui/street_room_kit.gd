@@ -141,8 +141,9 @@ static func volume(room: Dictionary, pad: float) -> Dictionary:
 
 
 ## The interior mesh of `room` (derive dict) as a kind `kind` room of colour `col` in world space (x, z up, -y), or null when
-## the kind is unknown or the quads are degenerate. `cfg` is `StreetRouteConfigData.rooms`.
-static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, cfg: Dictionary) -> ArrayMesh:
+## the kind is unknown or the quads are degenerate. `cfg` is `StreetRouteConfigData.rooms`. `ceiling` false leaves the ceiling
+## out (art, the netrun street's underground rooms: seen from above grade through the cut ground).
+static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, cfg: Dictionary, ceiling: bool = true) -> ArrayMesh:
 	if not is_kind(kind):
 		return null
 	var fr := frame_of(room)
@@ -173,7 +174,8 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	# Back wall (glow fades toward the top), floor, ceiling, the two side walls.
 	_quad(v, at.call(-0.5, 1.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), wall, wall, wall * 0.55, wall * 0.55)
 	_quad(v, at.call(-0.5, 0.0, 0.0), at.call(0.5, 0.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(-0.5, 1.0, 0.0), floor_c * 1.6, floor_c * 1.6, floor_c * 0.7, floor_c * 0.7)
-	_quad(v, at.call(-0.5, 0.0, 1.0), at.call(0.5, 0.0, 1.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), ceil_c, ceil_c, ceil_c, ceil_c)
+	if ceiling:
+		_quad(v, at.call(-0.5, 0.0, 1.0), at.call(0.5, 0.0, 1.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), ceil_c, ceil_c, ceil_c, ceil_c)
 	for sx: float in [-0.5, 0.5]:
 		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), side_c * 0.8, side_c * 0.6, side_c * 0.45, side_c * 0.6)
 	for b: Array in props(kind, elite):

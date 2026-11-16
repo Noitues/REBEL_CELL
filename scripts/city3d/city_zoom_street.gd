@@ -10,6 +10,7 @@ var _band_tracker: int = 0
 var _band_t: float = -10.0
 var _applied_w: Dictionary = {}  # prism index -> packed w last written
 var _hosts: Dictionary = {}
+var _flat: Dictionary = {}
 var _last_key: String = ""
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
@@ -114,6 +115,14 @@ func set_hosts(keys: Dictionary) -> void:
 	_last_key = ""
 
 
+## Art (designer ruling: "flatten all foreground buildings and other models between the camera and the netrun buildings"): the
+## prisms (index -> true; BStreetStage.foreground_keys) the melt hides whatever the classifier says (hosts excepted), on top of
+## its own occluders; {} gives them back. The classification is redone on the next sync.
+func set_flatten(idx: Dictionary) -> void:
+	_flat = idx.duplicate()
+	_last_key = ""
+
+
 ## B-103: the staged run when camera `cam` stands on it (the staging active and CityZoomRun.covers its eye and look), else null.
 func run_for(cam: CityIsoCamera) -> CityZoomRun:
 	return CityZoomRun.on_cam(_cfg, run, cam)
@@ -210,6 +219,9 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		fr["focus"].y = m.ground_at(fl)
 		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg)
 		for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam)):
+			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
+				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
+		for n: int in _flat:
 			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
 	_apply(classes, amt)

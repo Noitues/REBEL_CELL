@@ -1795,6 +1795,90 @@ extends Resource
 ## ... and when no pose at that eye holds them (both sides' rooms right at the street's start), the eye rises in steps of
 ## zr_to_net_eye_bu up to this much more, looking down at the rooms' middle (never flatter than zr_to_net_pitch_deg).
 @export var zr_to_net_rise_max_bu: float = 63.0
+## Art (the integrated street): of the poses that hold the counted rooms, the first whose eye stands in front of every street
+## room's open front at least this cosine off the wall wins (the cutaways read; BStreetStage._faces); none: the first that holds.
+@export var zr_to_net_face_min: float = 0.3
+## Art (the ruling: the frontage pose, BStreetStage.foreground_keys): the band flattened between the camera and the netrun
+## frontage reaches this many lots past the frame's sides and behind the eye.
+@export var zr_net_flat_margin_lots: float = 1.5
+## Art (designer: the golden plate hq_rebel_cell_decision is the target): the netrun street's camera (BStreetStage.plate_cam):
+## the plate's pitch, its 30 mm lens as a horizontal fov on a 36 mm sensor, the frame's width across at the aim, the aim
+## `zr_net_aim_lots` lots in front of the street lot centre toward the camera and `zr_net_aim_bu` over the ground.
+@export var zr_net_pitch_deg: float = 23.8
+@export var zr_net_fov_h_deg: float = 61.93
+@export var zr_net_frame_w_bu: float = 110.0
+@export var zr_net_aim_lots: float = 1.5
+@export var zr_net_aim_bu: float = 0.0
+## The ground's section along the street's near side (BStreetStage.section_of, CityStreetRooms.show_section): `depth` BU
+## below grade, as long as the frame's width times `len_k`, reaching toward the camera `w_k` of the eye's ground distance;
+## its two tiers (the mid ledge at `ledge_k` of the depth, `ledge_w_k` of the width deep), lamps every `lamp_bu`.
+@export var zr_net_section_depth_bu: float = 12.0
+@export var zr_net_section_len_k: float = 1.6
+@export var zr_net_section_w_k: float = 0.55
+@export var zr_net_section_ledge_k: float = 0.5
+@export var zr_net_section_ledge_w_k: float = 0.35
+@export var zr_net_section_lamp_bu: float = 6.0
+## Its colours: the tier wall, the floors, the lamps, the yellow curb stripe.
+@export var zr_net_section_wall: Color = Color(0.11, 0.08, 0.13)
+@export var zr_net_section_floor: Color = Color(0.07, 0.06, 0.09)
+@export var zr_net_section_lamp: Color = Color(1.0, 0.9, 0.7)
+@export var zr_net_section_stripe: Color = Color(0.95, 0.75, 0.15)
+## Art (the integrated netrun street, B-106 / B-107; BStreetRooms, CityStreetRooms): each room is our 3D room kit in its own drawn
+## building, cut away as seen from the street camera. A street room is a box on its building's ground-floor storefront (the wall
+## facing the room's street lot): `zr_room_floors` floors of zr_floor_bu tall, standing `zr_room_sill_bu` over the building's
+## base, at most `zr_room_w_bu` wide (the face less `zr_room_side_bu` a side), `zr_room_depth_bu` deep (at most
+## `zr_room_depth_share` of the building's depth), its open front `zr_room_inset_bu` inside the wall. An underground room
+## (RC2) is the box from its depth_bu below grade up to `zr_room_grade_bu` under grade over its cell (less zr_room_side_bu a
+## side); its kit takes the bottom zr_room_floors floors, the shaft above is the section.
+@export var zr_room_floors: float = 2.0
+@export var zr_room_sill_bu: float = 0.12
+@export var zr_room_w_bu: float = 7.0
+@export var zr_room_side_bu: float = 0.6
+@export var zr_room_depth_bu: float = 3.6
+@export var zr_room_depth_share: float = 0.7
+@export var zr_room_inset_bu: float = 0.06
+@export var zr_room_grade_bu: float = 0.04
+## The cut (shaders/city/street_room_cut.gdshaderinc): a city pixel whose view ray goes on into an open room's box is cut when it
+## stands at most `zr_room_reach_bu` in front of the box (a street room: its own front wall only), `zr_room_ug_reach_bu` for an
+## underground room (the whole foreground over it goes transparent); a ring `zr_room_rim_bu` wide round the box glows in the
+## room's ring colour at `zr_room_rim_gain`; `zr_room_dither_px` is the cell of the opening / closing wall's dither.
+@export var zr_room_reach_bu: float = 0.9
+@export var zr_room_ug_reach_bu: float = 60.0
+@export var zr_room_rim_bu: float = 0.1
+@export var zr_room_rim_gain: float = 1.5
+@export var zr_room_dither_px: float = 3.0
+## A street room seen past another building (the in-street camera looks down the street): a pixel on a view ray into the open
+## room between `zr_room_xray_bu.x` and `.y` BU in front of it is cut too (the occluder opens on the room; the room's own wall
+## keeps the exact face cut). Vector2.ZERO: off (shipped off: tried at (1.5, 80), the boxes read as floating blocks carved into
+## the towers in front, not as rooms; the pose's facing rule, zr_to_net_face_min, does the job instead).
+@export var zr_room_xray_bu: Vector2 = Vector2.ZERO
+## The room kit's light by ring state (StreetRoomKit energy): the current room and the options, the walked rooms (visited dim),
+## the hovered option (pick B), and how far a walked room's colour turns to ours (B-107: the room turns our colour once won).
+@export var zr_room_energy_lit: float = 0.9
+@export var zr_room_energy_walked: float = 0.45
+@export var zr_room_energy_hover: float = 1.25
+@export var zr_room_ours_k: float = 0.65
+## An underground room's shaft walls (the section above its kit, up to grade): the kit colour times this.
+@export var zr_room_shaft_k: float = 0.35
+## The links (CityStreetRooms): 3D lines on the road along the netrun street from room to room, `zr_link_w_bu` wide
+## (`zr_link_w_hi_bu` for the walked path and the hovered link), `zr_link_lift_bu` over the ground, siblings `zr_link_lane_bu`
+## apart across the road, ahead links dashed `zr_link_dash_bu` (on / off), `zr_link_gain` emission.
+@export var zr_link_w_bu: float = 0.22
+@export var zr_link_w_hi_bu: float = 0.36
+@export var zr_link_lift_bu: float = 0.06
+@export var zr_link_lane_bu: float = 0.42
+@export var zr_link_dash_bu: float = 0.7
+@export var zr_link_gain: float = 1.6
+## The MAINFRAME sign (B-107: the real MAINFRAME shop, only inside Rebel Cell territory): letters `zr_mf_letter_bu` tall on a board
+## `zr_mf_pad_bu` round them, `zr_mf_gap_bu` over the room's opening, `zr_mf_off_bu` off the wall.
+@export var zr_mf_letter_bu: float = 0.55
+@export var zr_mf_pad_bu: float = 0.18
+@export var zr_mf_gap_bu: float = 0.2
+@export var zr_mf_off_bu: float = 0.08
+## The street signage words (CityStreetPlan.fascia_text; B-107: the generic words "should never pass a critical eye"): a curated,
+## Solace-district pool set in content/config/city_config.tres; `zr_sign_small` the small shop boards (OPEN, MENU ...).
+@export var zr_sign_words: PackedStringArray = PackedStringArray()
+@export var zr_sign_small: PackedStringArray = PackedStringArray()
 ## The Campaign B street's light (CityZoomToRun.dress -> CityZoomStreet.light, the post look only): zr_* key -> value used instead of the shared one, so the final street on a real lot reads
 ## (designer 2026-11-16: "final street view will adjust the lighting to be pleasing"). The netrun (A) street keeps the shared values. Tuned so the lit shop row reads warm against a cool
 ## blue-violet sky: a lower black point (no crushed murk), a cool fog that layers the far towers, a cooler sky ramp; zr_stage_rows 0: no widened road (the camera stands in the real street).

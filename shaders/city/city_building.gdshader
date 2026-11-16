@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/kit/toon_bands.gdshaderinc"
+#include "res://shaders/city/street_room_cut.gdshaderinc"
 #include "res://shaders/lib/netrun_clock.gdshaderinc"
 #include "res://addons/rc_look/shaders/rc_sign.gdshaderinc"
 // LOOK Solace THE BLOOM (A Necrosis): the skin over the street's buildings and ground (strength 0 = the shader as before).
@@ -339,6 +340,12 @@ void fragment() {
 	NORMAL = n;
 	ROUGHNESS = 1.0;
 	float neon_px = max(length(dFdx(v_world)), length(dFdy(v_world)));  // one pixel in BU (the neon cores)
+	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
+	vec3 src_ring;
+	int src_k = src_test(v_world, FRAGCOORD.xy, src_ring);
+	if (src_k == 1) {
+		discard;
+	}
 	// INSTANCE_CUSTOM.w = crest + 2 * bits (NetrunInstancePack): cut 9, ghost 5, edge 3, dissolve 5 bits. Decoded here, not
 	// in vertex(): touching the vertex stage moves a few ink-edge pixels of the old page (parity at look_blend 0).
 	int iw = int(floor(v_inst.w + 0.5));
@@ -820,6 +827,10 @@ void fragment() {
 	if (bit_on) {
 		ALBEDO = vec3(0.0);
 		EMISSION = bit_em;
+	}
+	if (src_k == 2 && !id_mode) {
+		ALBEDO = vec3(0.0);
+		EMISSION = src_ring;
 	}
 	if (id_mode) {
 		ALBEDO = vec3(0.0);

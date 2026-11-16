@@ -1,0 +1,19 @@
+// Art (the integrated netrun street, B-106 / B-107; CityStreetRooms): a link between two netrun rooms as a lit line on the
+// road along the real street. Unshaded: the vertex colour is the ring colour (walked / next / ahead / cut off), `gain` its
+// emission; UV.x is the distance along the line (BU), so `dash` > 0 cuts it into dashes of that length (the ahead links).
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+
+uniform float gain = 1.6;
+uniform float dash = 0.0;
+uniform float neon_tag = 0.42;
+
+void fragment() {
+	if (dash > 0.0 && fract(UV.x / (dash * 2.0)) > 0.5) {
+		discard;
+	}
+	// the line's core burns whiter than its edge (UV.y is 0 .. 1 across it)
+	float core = 1.0 - abs(UV.y * 2.0 - 1.0);
+	ALBEDO = mix(COLOR.rgb, vec3(1.0), core * core * 0.35) * gain;
+	ROUGHNESS = neon_tag;
+}

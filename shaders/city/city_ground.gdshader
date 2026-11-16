@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/kit/toon_bands.gdshaderinc"
+#include "res://shaders/city/street_room_cut.gdshaderinc"
 
 // G1: the material class tag this ground writes to ROUGHNESS (0 = street; the outer ground carries the water class, CityGradeConfig.water_class_rough).
 // G1: the class tag of vertices with a vertex alpha under 1 (the park tree domes: not the street).
@@ -51,6 +52,12 @@ void vertex() {
 }
 
 void fragment() {
+	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
+	vec3 src_ring;
+	int src_k = src_test(v_world, FRAGCOORD.xy, src_ring);
+	if (src_k == 1) {
+		discard;
+	}
 	if (zr_clear.w > 0.5 && COLOR.a < 0.99 && COLOR.a > 0.3 && length(v_world.xz - zr_clear.xy) < zr_clear.z) {
 		discard;
 	}
@@ -71,6 +78,10 @@ void fragment() {
 		// Light spill on the streets (1B's banded spill, the key light's bands).
 		vec3 spill = toon_spill(v_world, vec3(0.0, 1.0, 0.0), ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
 		EMISSION = COLOR.rgb * spill * spill_gain;
+	}
+	if (src_k == 2) {
+		ALBEDO = vec3(0.0);
+		EMISSION = src_ring;
 	}
 }
 

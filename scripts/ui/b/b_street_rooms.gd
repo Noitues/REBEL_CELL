@@ -1,0 +1,263 @@
+class_name BStreetRooms
+extends RefCounted
+## Art (the integrated netrun street, B-106 / B-107; designer: "highlighting specific buildings, specific roads, following
+## those roads and paths, a look-into the real city"): the pure maths of the netrun street's rooms on the real city. Each
+## room is a box in its own building (`room_box`): a street room on its drawn building's ground-floor storefront (the wall
+## that faces the room's street lot), an underground room (RC2) below grade under its open lot. The view cuts the city
+## away in front of that box as seen from the street camera (CityStreetRooms, shaders/city/street_room_cut.gdshaderinc) and
+## places our 3D room kit in it (StreetRoomKit, `kit_room`); the links between rooms are lines on the road that follow the
+## netrun street's own lots (`link_path`). The MAINFRAME sign is the real MAINFRAME shop's, on its building only inside
+## Rebel Cell territory (`mainframe_sign`). No state, no Node: the same records give the same boxes and paths.
+
+
+## The box of room `rec` (a BCityMap.room_lot record) on ground `ground_y` (BU): {centre: Vector3, half: Vector3 (local x along
+## the face, y up, z into the building), s: Vector2 (world x/z of local x), t: Vector2 (world x/z of local z, away from the
+## street), door: Vector2 (world x/z: the middle of the room's open front), base: float, top: float, underground: bool}.
+## A street room stands on its building's wall facing the room's street lot: `foot` is the drawn building's ground footprint
+## (world x/z; CityModel prism "poly") on `base_y` (its "y0"); empty, the record's cell. An underground room spans its cell
+## (less zr_room_side_bu a side) from depth_bu below grade up to zr_room_grade_bu under it, its front the cell edge nearest
+## the street lot. Empty for an empty record.
+static func room_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
+		base_y: float = INF) -> Dictionary:
+	if rec.is_empty():
+		return {}
+	var street_w: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(rec.get("street", rec["lot"])) + Vector2(0.5, 0.5))
+	var sp := Vector2(street_w.x, street_w.z)
+	var ug: bool = bool(rec.get("underground", false))
+	var poly: PackedVector2Array = foot if foot.size() >= 3 and not ug else cell_poly(cfg, rec["cell"])
+	var face: Array = front_edge(poly, sp)
+	var a: Vector2 = face[0]
+	var b: Vector2 = face[1]
+	var s: Vector2 = (b - a).normalized()
+	var n_out: Vector2 = face[2]
+	var t: Vector2 = -n_out
+	var length: float = a.distance_to(b)
+	var deep: float = 0.0
+	for p in poly:
+		deep = maxf(deep, (p - a).dot(t))
+	var floor_bu: float = cfg.zr_floor_bu
+	if ug:
+		var depth: float = float(rec.get("depth_bu", 0.0))
+		var w_u: float = maxf(length - cfg.zr_room_side_bu * 2.0, length * 0.5)
+		var d_u: float = maxf(deep - cfg.zr_room_side_bu * 2.0, deep * 0.5)
+		var top_u: float = ground_y - cfg.zr_room_grade_bu
+		var bot_u: float = ground_y - maxf(depth, floor_bu)
+		var mid_u: Vector2 = (a + b) * 0.5 + t * (cfg.zr_room_side_bu + d_u * 0.5)
+		return {"centre": Vector3(mid_u.x, (top_u + bot_u) * 0.5, mid_u.y), "half": Vector3(w_u * 0.5, (top_u - bot_u) * 0.5, d_u * 0.5),
+			"s": s, "t": t, "door": (a + b) * 0.5 + t * cfg.zr_room_side_bu, "base": bot_u, "top": top_u, "underground": true}
+	var w: float = minf(cfg.zr_room_w_bu, length - cfg.zr_room_side_bu * 2.0)
+	if w <= cfg.zr_room_side_bu:
+		w = length * 0.5
+	var d: float = minf(cfg.zr_room_depth_bu, deep * cfg.zr_room_depth_share)
+	var h: float = cfg.zr_room_floors * floor_bu
+	var y0: float = (base_y if base_y != INF else ground_y) + cfg.zr_room_sill_bu
+	var mid: Vector2 = (a + b) * 0.5
+	var c: Vector2 = mid + t * (cfg.zr_room_inset_bu + d * 0.5)
+	return {"centre": Vector3(c.x, y0 + h * 0.5, c.y), "half": Vector3(w * 0.5, h * 0.5, d * 0.5), "s": s, "t": t,
+		"door": mid, "base": y0, "top": y0 + h, "underground": false}
+
+
+## Record `rec` with its box (`room_box`) under "box" (a copy; the rules' record is never changed).
+static func with_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
+		base_y: float = INF) -> Dictionary:
+	if rec.is_empty():
+		return rec
+	var out: Dictionary = rec.duplicate()
+	out["box"] = room_box(cfg, rec, ground_y, foot, base_y)
+	return out
+
+
+## The world x/z corners of lot rect `c` (counter-clockwise on the lot grid).
+static func cell_poly(cfg: CityConfig, c: Rect2i) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for corner in [Vector2(c.position), Vector2(c.end.x, c.position.y), Vector2(c.end), Vector2(c.position.x, c.end.y)]:
+		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, corner)
+		out.append(Vector2(w.x, w.z))
+	return out
+
+
+## The edge of polygon `poly` (world x/z) that faces point `sp` (the room's street lot): [a, b, outward normal]. Of the edges
+## whose outward side holds `sp`, the one whose middle is nearest it (ties: the first edge); none: the edge facing it most.
+static func front_edge(poly: PackedVector2Array, sp: Vector2) -> Array:
+	var c := Vector2.ZERO
+	for p in poly:
+		c += p
+	c /= float(maxi(poly.size(), 1))
+	var best: int = -1
+	var best_d: float = INF
+	var most: int = 0
+	var most_k: float = -INF
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		if a.distance_squared_to(b) < 0.0001:
+			continue
+		var n: Vector2 = _outward(a, b, c)
+		var mid: Vector2 = (a + b) * 0.5
+		var k: float = n.dot((sp - mid).normalized())
+		if k > most_k:
+			most_k = k
+			most = i
+		if k > 0.0:
+			var dd: float = mid.distance_squared_to(sp)
+			if dd < best_d - 0.0001:
+				best_d = dd
+				best = i
+	var e: int = best if best >= 0 else most
+	var ea: Vector2 = poly[e]
+	var eb: Vector2 = poly[(e + 1) % poly.size()]
+	# the face reads left to right from the street: a is on the left of someone looking at it
+	var no: Vector2 = _outward(ea, eb, c)
+	if (eb - ea).cross(no) > 0.0:
+		var tmp: Vector2 = ea
+		ea = eb
+		eb = tmp
+	return [ea, eb, no]
+
+
+static func _outward(a: Vector2, b: Vector2, c: Vector2) -> Vector2:
+	var n := Vector2(b.y - a.y, a.x - b.x).normalized()
+	return n if n.dot((a + b) * 0.5 - c) >= 0.0 else -n
+
+
+## The 8 world corners of box `box` (room_box).
+static func corners(box: Dictionary) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if box.is_empty():
+		return out
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var q: Vector2 = Vector2(c.x, c.z) + s * (h.x * sx) + t * (h.z * sz)
+				out.append(Vector3(q.x, c.y + h.y * sy, q.y))
+	return out
+
+
+## True when world point `w` lies inside box `box` (grown `pad` BU).
+static func box_has(box: Dictionary, w: Vector3, pad: float = 0.0) -> bool:
+	if box.is_empty():
+		return false
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var d := Vector2(w.x - c.x, w.z - c.z)
+	return absf(d.dot(box["s"])) <= h.x + pad and absf(d.dot(box["t"])) <= h.z + pad and absf(w.y - c.y) <= h.y + pad
+
+
+## The street room's cut as the shader makes it (street_room_cut.gdshaderinc, the face test: a negative reach): true when world
+## point `w` (a pixel of the city) lies in box `box`'s front face rectangle, from the box's back to `reach` BU in front of its
+## face. Its own storefront wall goes; the floors above, the side walls and every other building stay.
+static func face_cut(box: Dictionary, w: Vector3, reach: float) -> bool:
+	if box.is_empty():
+		return false
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var d := Vector2(w.x - c.x, w.z - c.z)
+	var z: float = d.dot(box["t"])
+	return absf(d.dot(box["s"])) <= h.x and absf(w.y - c.y) <= h.y and z <= h.z and z >= -h.z - reach
+
+
+## The room kit's derive record (StreetRoomKit.frame_of: plan x = world x, plan y = -world z, z = height) of box `box`: the
+## open front on the box's street face, the back wall at its far side, `kit_h` BU tall from the box's base (0: the whole box).
+static func kit_room(box: Dictionary, kit_h: float = 0.0) -> Dictionary:
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var z0: float = float(box["base"])
+	var z1: float = minf(z0 + kit_h, float(box["top"])) if kit_h > 0.0 else float(box["top"])
+	var cc := Vector2(c.x, c.z)
+	var f0: Vector2 = cc - t * h.z - s * h.x
+	var f1: Vector2 = cc - t * h.z + s * h.x
+	var b0: Vector2 = cc + t * h.z - s * h.x
+	var b1: Vector2 = cc + t * h.z + s * h.x
+	var plan := func(p: Vector2, z: float) -> Array: return [p.x, -p.y, z]
+	return {"front": [plan.call(f0, z0), plan.call(f1, z0), plan.call(f1, z1), plan.call(f0, z1)],
+		"back": [plan.call(b0, z0), plan.call(b1, z0), plan.call(b1, z1), plan.call(b0, z1)], "ground_z": 0.0}
+
+
+## The room kit kind of a street node type (StreetRoomKit.KINDS; the v5 T2 mapping: fight ROUTER, elite ELITE ROUTER, event
+## TERMINAL, shop MAINFRAME, rack and boss the server room).
+static func kit_kind(node_type: String) -> String:
+	match node_type:
+		StreetNodeState.T_FIGHT, StreetNodeState.T_ELITE:
+			return "router"
+		StreetNodeState.T_EVENT:
+			return "terminal"
+		StreetNodeState.T_SHOP:
+			return "mainframe"
+	return "server_rack"
+
+
+## B-107: the MAINFRAME sign hangs on a MAINFRAME room's building only inside Rebel Cell territory (`terr`, the city territory of
+## the room's building, against `home`, b_city_config.home_territory); elsewhere the shop keeps its 3D room and no sign.
+static func mainframe_sign(node_type: String, terr: StringName, home: StringName) -> bool:
+	return node_type == StreetNodeState.T_SHOP and terr != &"" and terr == home
+
+
+## The point (world x/z) where a link leaves room `rec`'s door (its box's open front; the record's lot centre without a box).
+static func door_of(cfg: CityConfig, rec: Dictionary) -> Vector2:
+	var box: Dictionary = rec.get("box", {})
+	if not box.is_empty():
+		return box["door"]
+	var w: Vector3 = CityIsoCamera.lot_to_world(cfg, rec["pos"])
+	return Vector2(w.x, w.z)
+
+
+## The link from room `a` to room `b` (BCityMap.room_lot records with their boxes) as a line on the road (world points,
+## `lift` BU over `ground(lot) -> float`): out of a's door onto its street lot, along the netrun street `poly` (lot centres)
+## from a's lot to b's, `lane` BU across the road (its own lane beside its siblings), onto b's street lot and into b's door.
+## `a` empty: from the street's start (the entry). Consecutive duplicates dropped.
+static func link_path(cfg: CityConfig, poly: PackedVector2Array, a: Dictionary, b: Dictionary, ground: Callable, lift: float,
+		lane: float = 0.0) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if poly.is_empty() or b.is_empty():
+		return out
+	var ia: int = int(a.get("along", 0)) if not a.is_empty() else 0
+	var ib: int = int(b.get("along", 0))
+	ia = clampi(ia, 0, poly.size() - 1)
+	ib = clampi(ib, 0, poly.size() - 1)
+	var street: Array[Vector2] = []
+	var step: int = 1 if ib >= ia else -1
+	var i: int = ia
+	while true:
+		street.append(poly[i])
+		if i == ib:
+			break
+		i += step
+	var lots: Array[Vector2] = []
+	for k in street.size():
+		lots.append(street[k] + _lane_off(street, k) * (lane / cfg.lot_bu))
+	var at := func(lot: Vector2) -> Vector3:
+		return CityIsoCamera.lot_to_world(cfg, lot, (float(ground.call(lot)) if ground.is_valid() else 0.0) + lift)
+	if not a.is_empty():
+		var da: Vector2 = door_of(cfg, a)
+		out.append(_on(cfg, da, ground, lift))
+	for lp in lots:
+		out.append(at.call(lp))
+	var db: Vector2 = door_of(cfg, b)
+	out.append(_on(cfg, db, ground, lift))
+	var dedup := PackedVector3Array()
+	for p in out:
+		if dedup.is_empty() or dedup[dedup.size() - 1].distance_to(p) > 0.01:
+			dedup.append(p)
+	return dedup
+
+
+## The unit across-the-road direction (lots) at point k of the street run `pts` (left of the direction of travel).
+static func _lane_off(pts: Array[Vector2], k: int) -> Vector2:
+	if pts.size() < 2:
+		return Vector2.ZERO
+	var d: Vector2 = pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]
+	if d.length() < 0.0001:
+		return Vector2.ZERO
+	d = d.normalized()
+	return Vector2(-d.y, d.x)
+
+
+static func _on(cfg: CityConfig, xz: Vector2, ground: Callable, lift: float) -> Vector3:
+	var lot: Vector2 = CityIsoCamera.world_to_lot(cfg, Vector3(xz.x, 0.0, xz.y))
+	return Vector3(xz.x, (float(ground.call(lot)) if ground.is_valid() else 0.0) + lift, xz.y)
