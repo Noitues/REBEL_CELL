@@ -22,6 +22,9 @@ signal intent(move: String)
 const SEED_MAX := 999999999
 ## The leader dots after a memo caption (clipped to the caption's column).
 const LEADERS := 60
+## The folder's drop: eased out on a cubic (D1 arrival; durations and offsets are BEndLook's).
+const DROP_EASE := Tween.EASE_OUT
+const DROP_TRANS := Tween.TRANS_CUBIC
 
 var gs: BCampaignSession = null
 var look: BEndLook = BEndLook.shared()
@@ -42,6 +45,11 @@ var note: PostIt = null
 ## The verbs take presses (false while the folder is still arriving).
 var armed: bool = true
 var _board: Control = null
+## The arrival's tweens (drop, stamp / arm beats, reduced fade) and whether the stamps still wait to land.
+var _drop_tw: Tween = null
+var _beats_tw: Tween = null
+var _fade_tw: Tween = null
+var _stamps_pending: bool = false
 
 
 ## Call Down: the finished campaign (screen "end").
@@ -54,6 +62,7 @@ func _ready() -> void:
 	theme = UiTheme.build(1.0)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	resized.connect(_fit_board)
+	MotionSkip.register_passive(self)  # ANIM-R6 D7: a press another helper takes completes the folder's arrival
 	if gs != null:
 		refresh()
 
@@ -349,20 +358,50 @@ func _arrive(won: bool) -> void:
 		stamp.hold_back()
 		slip_stamp.hold_back()
 		_set_armed(false)
-		var tw := folder.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		tw.tween_property(folder, ^"position", Vector2.ZERO, drop)
-		tw.tween_property(folder, ^"rotation_degrees", L.tilt_to, drop)
-		var beats := folder.create_tween()
-		beats.tween_interval(at_stamp)
-		beats.tween_callback(_land_stamps)
-		beats.tween_interval(maxf(0.0, at_arm - at_stamp))
-		beats.tween_callback(_set_armed.bind(true))
+		_stamps_pending = true
+		_drop_tw = folder.create_tween().set_parallel().set_ease(DROP_EASE).set_trans(DROP_TRANS)
+		_drop_tw.tween_property(folder, ^"position", Vector2.ZERO, drop)
+		_drop_tw.tween_property(folder, ^"rotation_degrees", L.tilt_to, drop)
+		_beats_tw = folder.create_tween()
+		_beats_tw.tween_interval(at_stamp)
+		_beats_tw.tween_callback(_land_stamps)
+		_beats_tw.tween_interval(maxf(0.0, at_arm - at_stamp))
+		_beats_tw.tween_callback(_set_armed.bind(true))
 	elif Motion.force_live or DisplayServer.get_name() != "headless":
 		folder.modulate.a = 0.0
-		folder.create_tween().tween_property(folder, ^"modulate:a", 1.0, L.fade_s)
+		_fade_tw = folder.create_tween()
+		_fade_tw.tween_property(folder, ^"modulate:a", 1.0, L.fade_s)
+
+
+## MotionSkip: true while the folder is still arriving.
+func motion_running() -> bool:
+	for tw: Tween in [_drop_tw, _beats_tw, _fade_tw]:
+		if tw != null and tw.is_valid() and tw.is_running():
+			return true
+	return false
+
+
+## MotionSkip: the folder lands at once: settled, stamps down, verbs armed.
+func complete_motion() -> void:
+	for tw: Tween in [_drop_tw, _beats_tw, _fade_tw]:
+		if tw != null and tw.is_valid():
+			tw.kill()
+	_drop_tw = null
+	_beats_tw = null
+	_fade_tw = null
+	if folder == null:
+		return
+	folder.position = Vector2.ZERO
+	folder.rotation_degrees = look.tilt_to
+	folder.modulate.a = 1.0
+	if _stamps_pending:
+		_land_stamps()
+	if not armed:
+		_set_armed(true)
 
 
 func _land_stamps() -> void:
+	_stamps_pending = false
 	slip_stamp.slam(&"result_stamp")
 	stamp.slam(&"result_stamp")
 
