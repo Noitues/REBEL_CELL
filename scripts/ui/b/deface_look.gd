@@ -74,7 +74,7 @@ const PATH := "res://content/config/deface_look.tres"
 ## Can't use: greyscale vinyl at this alpha (bible DISABLED: 80 %).
 @export var disabled_alpha: float = 0.8
 ## The held sticker's place (top right of the wheel, NOTES call 5), its lift (px) and peel curl (share of size).
-@export var held_at: Vector2 = Vector2(872, 92)
+@export var held_at: Vector2 = Vector2(850, 96)
 @export var held_lift: float = 8.0
 @export var peel_curl: float = 0.22
 ## Idle bob (px) and its period (s).

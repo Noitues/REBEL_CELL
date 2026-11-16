@@ -70,14 +70,16 @@ func temp_label() -> Dictionary:
 	return {"seg": int(e["target"]), "word": TranslationServer.translate("RETAKEN")}
 
 
-## True when the step just played sends corp bits round the rim (it is bad for you: DefaceMarks.step_bad on the
-## board before it).
+## True when the step just played sends corp bits round the rim (it is bad for you).
 func corp_bits() -> bool:
-	var e: Dictionary = current()
-	if e.is_empty():
-		return false
+	return at > 0 and bad_at(at - 1)
+
+
+## True when step `k` of the trace is bad for you (red pencil): DefaceMarks.step_bad on the board just before it.
+func bad_at(k: int) -> bool:
+	var e: Dictionary = trace[k]
 	var t: int = int(e["target"])
 	if t < 0:
 		return DefaceMarks.step_bad(e, true)
-	var prev: Dictionary = TakeoverForecast.replay_trace(before, trace.slice(0, at - 1))
+	var prev: Dictionary = TakeoverForecast.replay_trace(before, trace.slice(0, k))
 	return DefaceMarks.step_bad(e, String(prev["owners"][t]) == TakeoverSegmentState.OWNER_US)

@@ -65,6 +65,8 @@ func _rebuild() -> void:
 	# The pencil layer stays across rebuilds (PencilSet keeps the marks still laid, wipes the rest).
 	if _pencil != null and _pencil.get_parent() == self:
 		remove_child(_pencil)
+	if _commit != null and _commit.get_parent() == self:
+		remove_child(_commit)
 	clear(self)
 	_faces.clear()
 	fs = gs.ss.fs
@@ -408,16 +410,20 @@ func _build_corp(s: TakeoverState) -> void:
 		row.add_child(make_move_button(tr("SPIN -1"), "play:%d@-1" % held))
 		v.add_child(row)
 	if s.outcome == "" or replay != null:
-		var commit := SendItSticker.new(tr("SEND IT"), "[SPACE]", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
-		commit.name = "Commit"
-		commit.system_word = "COMMIT"
-		commit.system_line = "END TURN"
-		commit._fit_size()
-		commit.position = Vector2(RIGHT_X + 20, 560)
-		commit.disabled = replay != null
-		commit.pressed.connect(_commit_pressed)
-		add_child(commit)
-		_commit = commit
+		# One SEND IT for the view's life (its vinyl bakes once): kept across rebuilds like the pencil layer.
+		if _commit == null:
+			_commit = SendItSticker.new(tr("SEND IT"), "[SPACE]", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
+			_commit.name = "Commit"
+			(_commit as SendItSticker).system_word = "COMMIT"
+			(_commit as SendItSticker).system_line = "END TURN"
+			(_commit as SendItSticker)._fit_size()
+			_commit.position = Vector2(RIGHT_X + 20, 560)
+			_commit.pressed.connect(_commit_pressed)
+		_commit.disabled = replay != null
+		add_child(_commit)
+	elif _commit != null:
+		_commit.queue_free()
+		_commit = null
 	_update_hud()
 
 
@@ -458,6 +464,7 @@ func _build_outcome(s: TakeoverState) -> void:
 	var b := SendItSticker.new(tr("CONTINUE"), "", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
 	b.name = "Move_continue"
 	b.system_word = ""
+	b.system_line = ""
 	b.fold_room = true
 	b.set_meta("move", "continue")
 	b._fit_size()
@@ -834,28 +841,37 @@ func _lay_forecast(s: TakeoverState) -> void:
 	_lay_steps(DefaceMarks.hover_steps(fc["trace"], s, hover), "hv")
 
 
-## Numbered pencil arrows for `steps` ({n, src_seg, target, word, ink}): each from its source (the hub when none) to
-## its wedge, with the resolution number in a pencil circle and the effect beside it.
+## Numbered pencil arrows for `steps` ({n, src_seg, target, word, ink}) in their order: the k-th step on a wedge sits
+## on a ladder down the wedge from the rim (its resolution number in a pencil circle, the effect beside it, along the
+## rim); a step from another wedge gets an arrow from that wedge's rim, round the outside, to its circle. Steps with
+## no target wedge (health) go on a ladder by the hub.
 func _lay_steps(steps: Array, prefix: String) -> void:
 	var per: Dictionary = {}
 	for st in steps:
 		var t: int = int(st["target"])
 		var k: int = int(per.get(t, 0))
 		per[t] = k + 1
-		var to: Vector2 = seg_point(t, (R_IN + R_OUT) / 2.0) if t >= 0 else CENTER
+		var c: Vector2
+		var tan: Vector2 = Vector2.RIGHT
+		if t >= 0:
+			var a: float = slot_angle(slot_of(t))
+			c = CENTER + Vector2.from_angle(a) * (R_OUT - look.step_circle_px * 1.5 - k * look.step_stagger * 1.6)
+			tan = Vector2.from_angle(a + PI * 0.5)
+		else:
+			c = CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
 		var src: int = int(st["src_seg"])
-		var from: Vector2 = seg_point(src, (R_IN + R_OUT) / 2.0) if src >= 0 else CENTER
 		var ink: GreasePencilMark.Ink = _ink(String(st["ink"]))
 		var key: String = "%s_%s" % [prefix, st["n"]]
-		if from.distance_to(to) > look.step_circle_px * 2.0:
-			var bow: Vector2 = (from.lerp(to, 0.5) - CENTER).normalized() * look.step_stagger
-			_pen.stroke(key + "_a", PencilShapes.arrow(PencilShapes.bezier(from, from.lerp(to, 0.5) + bow, to, 24),
+		if src >= 0 and src != t and t >= 0:
+			var from: Vector2 = seg_point(src, R_OUT - look.step_circle_px)
+			var mid: Vector2 = CENTER + (from.lerp(c, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger)
+			_pen.stroke(key + "_a", PencilShapes.arrow(PencilShapes.bezier(from, mid, c + (c - mid).normalized() * -look.step_circle_px, 24),
 				look.mark_arrow_px * 0.6, SEED_ARROW + k), ink)
-		var c: Vector2 = from.lerp(to, 0.45) + Vector2(0, -look.step_stagger * k)
 		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k)
 		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink)
 		var ww: Vector2 = PencilSet.word_size(String(st["word"]), look.pencil_num_step)
-		_pen.word(key + "_w", String(st["word"]), c + Vector2(look.step_circle_px + 4.0 + ww.x * 0.5, 0), look.pencil_num_step, ink)
+		var side: Vector2 = tan if tan.x >= 0.0 else -tan
+		_pen.word(key + "_w", String(st["word"]), c + side * (look.step_circle_px + 4.0 + ww.x * 0.5), look.pencil_num_step, ink)
 
 
 ## The aim while a program is held: legal loops, the WORM picks numbered in the session's order with one line through
@@ -877,7 +893,7 @@ func _lay_aim() -> void:
 		var r: float = look.slash_radius
 		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.THREAT, SEED_SLASH)
 		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.THREAT)
-		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_num_step,
+		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_step,
 			GreasePencilMark.Ink.THREAT)
 		return
 	var route := PackedVector2Array([look.held_at])
@@ -896,12 +912,11 @@ func _lay_aim() -> void:
 ## The COMMIT replay: the played steps stay as numbered pencil.
 func _lay_replay() -> void:
 	var steps: Array = []
-	var board: Dictionary = replay.board()
-	for e in replay.played():
-		var t: int = int(e["target"])
-		var ours: bool = t >= 0 and String(board["owners"][t]) == TakeoverSegmentState.OWNER_US
-		steps.append({"n": String(e["n"]), "src_seg": int(e["src_seg"]), "target": t, "word": DefaceMarks.step_word(e),
-			"ink": DefaceMarks.INK_THREAT if DefaceMarks.step_bad(e, ours) else DefaceMarks.INK_PLAN})
+	var played: Array = replay.played()
+	for k in played.size():
+		var e: Dictionary = played[k]
+		steps.append({"n": String(e["n"]), "src_seg": int(e["src_seg"]), "target": int(e["target"]), "word": DefaceMarks.step_word(e),
+			"ink": DefaceMarks.INK_THREAT if replay.bad_at(k) else DefaceMarks.INK_PLAN})
 	_lay_steps(steps, "rp")
 
 
