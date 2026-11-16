@@ -4615,6 +4615,7 @@ abandon the campaign [hold A],abandon the campaign [hold A]
 "abandon, lose %s [hold A]","abandon, lose %s [hold A]"
 abandoned,abandoned
 active,active
+ahead,ahead
 an Elite fight,an Elite fight
 an Event,an Event
 an extra Firmware socket (capacity),an extra Firmware socket (capacity)
@@ -4846,6 +4847,7 @@ would go DOWN,would go DOWN
 x%d,x%d
 x%d: %d ways to play it end alike; pick one below.,x%d: %d ways to play it end alike; pick one below.
 x1 %s TAKEN // UNPICKED STICKERS FALL OFF,x1 %s TAKEN // UNPICKED STICKERS FALL OFF
+you / walked,you / walked
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.
 your network holds every threat,your network holds every threat
 your station card shields its Site for %d beams,your station card shields its Site for %d beams

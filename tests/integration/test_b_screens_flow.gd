@@ -185,6 +185,63 @@ func test_hover_step_list_matches_the_trace() -> void:
 			assert_string_contains(steps, String(e["n"]))
 
 
+func test_tab_cycles_the_legal_wedges_of_the_held_program() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_FIGHT)
+	var v: Control = game.view
+	var fs: TakeoverSession = game.gs.ss.fs
+	for hi in fs.s.deck.hand.size():
+		var c: TakeoverCardState = fs.s.deck.hand[hi]
+		if not TakeoverSession.TARGETED.has(fs.C.card(c.k).target) or not fs.why_not(c).is_empty():
+			continue
+		v.call("set_hover", -1)
+		v.call("press_card", hi)
+		var legal: Dictionary = {}
+		for i in fs.s.segs.size():
+			if fs.can_target(c, i):
+				legal[i] = true
+		var seen: Dictionary = {}
+		for n in TakeoverState.N:
+			var tab := InputEventKey.new()
+			tab.keycode = KEY_TAB
+			tab.pressed = true
+			v.call("_input", tab)
+			var h: int = int(v.get("hover"))
+			assert_true(legal.has(h), "Tab lands on a legal wedge only (%d)" % h)
+			seen[h] = true
+		assert_eq(seen.size(), legal.size(), "Tab reaches every legal wedge")
+		var n0: int = game.gs.inputs.size()
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.pressed = true
+		v.call("_unhandled_key_input", enter)
+		assert_eq(game.gs.inputs.size(), n0 + 1, "Enter plays the held program at the Tab wedge")
+		return
+	pass_test("no aimed program in this hand")
+
+
+func test_street_rooms_sit_on_the_staged_street() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_NETRUN)
+	var v: Control = game.view
+	var s: StreetState = game.gs.c.street
+	var nx: Array = v.call("next_ids")
+	assert_false(nx.is_empty())
+	for id in nx:
+		var r: Rect2 = v.call("room_rect", id)
+		assert_true(r.has_area(), "option %d has a room on screen" % id)
+	assert_true(BStreetStage.counted(s).size() <= BStreetStage.MAX_FULL_ROOMS)
+	v.call("set_hover", nx[0])
+	assert_eq(int(v.get("hover_room")), int(nx[0]), "a next room lights on hover")
+	var not_next: int = -1
+	for n in s.nodes():
+		if not nx.has(n.id):
+			not_next = n.id
+			break
+	v.call("set_hover", not_next)
+	assert_eq(int(v.get("hover_room")), -1, "only a next room lights (pick-B variant B)")
+
+
 func test_log_panel_and_save_load_from_the_menu() -> void:
 	_new()
 	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_NETRUN)

@@ -299,9 +299,35 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		intent.emit("undo")
 	elif k.keycode == KEY_ESCAPE:
 		_drop()
+	elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
+		if hover >= 0:
+			click_wedge(hover)
 	else:
 		return
 	accept_event()
+
+
+## Tab / Shift+Tab: the hover steps to the next / previous wedge the held program can target (any wedge when none is
+## held), clockwise on screen from the current one. Handled before the GUI so focus navigation never takes it.
+func _input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or not k.pressed or k.keycode != KEY_TAB or fs == null or not is_visible_in_tree():
+		return
+	cycle_hover(-1 if k.shift_pressed else 1)
+	get_viewport().set_input_as_handled()
+
+
+## Steps the hover `dir` (+1 / -1) slots to the next legal wedge (see _input); returns the new hover (-1: none legal).
+func cycle_hover(dir: int) -> int:
+	var c: TakeoverCardState = fs.s.deck.hand[held] if held >= 0 else null
+	var k0: int = slot_of(hover) if hover >= 0 else (-1 if dir > 0 else 0)
+	for step in TakeoverState.N:
+		var k: int = posmod(k0 + dir * (step + 1), TakeoverState.N)
+		var i: int = TakeoverState.wrap(k - fs.s.rot)
+		if c == null or fs.can_target(c, i):
+			set_hover(i)
+			return i
+	return -1
 
 
 func _drop() -> void:
@@ -364,6 +390,8 @@ func _draw_wheel() -> void:
 		_wheel.draw_string(font, mid + Vector2(-40, 24), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), INK)
 		if TakeoverEffects.is_sealed(s, i):
 			_wheel.draw_string(font, mid + Vector2(-40, -26), tr("SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), TEAL)
+	_draw_walls(_wheel, s.walls, TEAL, false)
+	_draw_walls(_wheel, s.pw, PUNK, false)
 	for p in TakeoverRules.ptrs(s):
 		var a: Vector2 = Vector2.from_angle(slot_angle(int(p)))
 		var tip: Vector2 = CENTER + a * (R_OUT - 6)
@@ -376,6 +404,24 @@ func _draw_wheel() -> void:
 	_wheel.draw_string(font, CENTER + Vector2(-60, -24), tr("CORP SPIN"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiTheme.font_px(UiTheme.CAPTION), DIM)
 	_wheel.draw_string(font, CENTER + Vector2(-60, 22), TextDb.signed(spin), HORIZONTAL_ALIGNMENT_CENTER, 120, UiTheme.font_px(UiTheme.DISPLAY),
 		PENCIL_YELLOW)
+
+
+## The angle (radians) of boundary `b` (between segment b and b + 1) on screen.
+func boundary_angle(b: int) -> float:
+	return slot_angle(slot_of(b)) + deg_to_rad(SLOT_DEG / 2.0)
+
+
+## Wall bars on the boundaries `walls` (corp walls teal, yours punk; `ghost`: the forecast's new walls, pencil outline).
+func _draw_walls(on: Control, walls: Array, col: Color, ghost: bool) -> void:
+	for b in walls:
+		var a: Vector2 = Vector2.from_angle(boundary_angle(int(b)))
+		var p0: Vector2 = CENTER + a * (R_IN - 4)
+		var p1: Vector2 = CENTER + a * (R_OUT + 8)
+		if ghost:
+			on.draw_dashed_line(p0, p1, col, 3.0, 8.0)
+		else:
+			on.draw_line(p0, p1, Palette.SHADOW, 12.0)
+			on.draw_line(p0, p1, col, 7.0)
 
 
 ## Status stickers (yours punk, the corp's teal) with their values; virus counts (art seam: sticker set, A-120 4).
@@ -416,6 +462,7 @@ func _draw_pencil() -> void:
 			elif a.hp != b.hp:
 				var good: bool = (b.hp < a.hp) != a.is_ours()
 				_pencil_word(font, p, "> %d" % b.hp, PENCIL_YELLOW if good else PENCIL_RED)
+		_draw_walls(_pencil, t.walls.filter(func(b: Variant) -> bool: return not s.walls.has(b)), PENCIL_YELLOW, true)
 		if hover >= 0:
 			var n: int = 0
 			for e in fc["trace"]:

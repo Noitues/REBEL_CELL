@@ -7,6 +7,8 @@ const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const MAX_STEPS := 2000
 const SETTLE := 6
 const CITY_SETTLE := 90
+## Cap (frames) on the wait for a 3D city to be built before its shot (the first map shot was taken before it appeared).
+const CITY_WAIT_CAP := 1800
 
 var out_dir: String = "user://b_capture"
 var seed_n: int = 7
@@ -39,6 +41,20 @@ func _shot(name: String, settle: int = SETTLE) -> void:
 	print("b_capture: ", name)
 
 
+## Waits (capped) until `ready` returns true: the 3D city of the shown view is built.
+func _wait_city(ready: Callable) -> void:
+	for i in CITY_WAIT_CAP:
+		if ready.call():
+			return
+		await get_tree().process_frame
+	print("b_capture: city wait hit the cap")
+
+
+func _map_city_built() -> bool:
+	var city: NeonCity = game.view.get_node_or_null("CityBackdrop") as NeonCity
+	return city == null or (city.view3d != null and city.view3d.built())
+
+
 func _run() -> void:
 	await _shot("01_title")
 	game.new_campaign(seed_n)
@@ -48,13 +64,19 @@ func _run() -> void:
 		var c: BCampaignState = game.gs.c
 		var sc: String = c.screen
 		if sc == BCampaignState.SCREEN_MAP and not shots.has("03_map"):
+			await _wait_city(_map_city_built)
 			await _shot("03_map", CITY_SETTLE)
 		elif sc == BCampaignState.SCREEN_NETRUN and not shots.has("04_street"):
 			var v: Control = game.view
+			await _wait_city(func() -> bool: return bool(v.call("city_built")))
+			await _shot("04_street", CITY_SETTLE)
 			var nx: Array = v.call("next_ids")
-			v.set("hover_room", nx[0] if not nx.is_empty() else -1)
-			(v.get_node("RoomWeb") as Control).queue_redraw()
-			await _shot("04_street")
+			v.call("set_hover", nx[0] if not nx.is_empty() else -1)
+			await _shot("04b_street_hover")
+		elif sc == BCampaignState.SCREEN_NETRUN and c.street.path.size() >= 3 and not shots.has("04c_street_mid"):
+			var vm: Control = game.view
+			await _wait_city(func() -> bool: return bool(vm.call("city_built")))
+			await _shot("04c_street_mid", CITY_SETTLE)
 		elif sc == BCampaignState.SCREEN_FIGHT and not shots.has("05_fight") and c.fight.outcome == "":
 			await _fight_shots()
 		elif sc == BCampaignState.SCREEN_REWARD and not shots.has("08_reward") and c.offer.kind != StreetOfferState.K_LOST:

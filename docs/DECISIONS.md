@@ -34,6 +34,27 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: netrun street on art's staged street, wall bars, Tab wedges (slice S8a2)
+- The street view (`scripts/ui/b/b_street_view.gd`) now draws the real 3D city at street level (`StreetCity`, a
+  CityView3D with the zoom rules and layers on: art's `city_zoom_*` seams) under art's street camera
+  (`CityZoomRules.street_cam` on the staged segment `CityZoomTarget`), with the room web as generated over it ("Keep
+  the web", A-126): one room per node on its story, links in the ring grammar (you / walked lime, next orange, ahead
+  white dashes, cut off grey), hover = pick-B variant B (the hovered next room only: pink edge, fill, beam). Rooms are
+  placeholders (kind color + word) until art has room art. A small `WholeStreet` web shows the frame's window.
+- Zoom window (A-127, binding), pure in `BStreetStage`: one layer every 2 lots (`PITCH_LOTS`), the segment grows with
+  depth (16 lots for 8 layers, 20 for the HQ street's 10); the frame holds 3.5 layers inside the 8 % margins; the camera
+  slides so the current layer sits at the left and its options are in frame; only the current room and its options
+  count toward the 6-room limit (drawn in full with their words), the rest dimmed x0.6. Rooms use
+  `CityZoomStage.node_floor` (never above the frame crop). Test `test_b_street_stage` (8 / 10 layers, every step of 10
+  streets keeps the room and its options on screen).
+- Choices (no ruling needed, change freely): the segment is art's default netrun target (lot 34.5, -7.5, looking N) for
+  every street; the layout constants (pitch, margins, room size) are view constants in `BStreetStage`, not config,
+  until art settles the room art; no motion (the camera cuts to the new layer).
+- Fight: wall bars on the wheel boundaries (corp walls teal, yours punk; the END TURN forecast's new corp walls as a
+  dashed pencil bar); Tab / Shift+Tab cycle the hover over the held program's legal wedges (every wedge when none is
+  held), Enter plays it there.
+- Captures: the map shot waits (capped) for the 3D city to be built; the street shots wait for the staged city.
+
 ### 2026-11-15 — Campaign B port: screens part 1 (slice S8a; placeholders, art owns the look)
 First playable Godot build of Campaign B: `scenes/b/b_game.tscn` (BGame root; `project.godot` untouched, so the old title
 stays the main scene until S10: open the scene directly). Signal up / call down: every view emits move ids of the session
