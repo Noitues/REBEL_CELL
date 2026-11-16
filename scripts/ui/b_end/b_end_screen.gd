@@ -1,9 +1,15 @@
 class_name BEndScreen
 extends Control
-## Campaign B end screen (slice S8b; ART_CANDIDATES 3.8: D1, the corp file-folder memo, ART CALL 47), a placeholder
-## folder: won or lost (and how), the campaign facts (seed, moves, the session log in numbers, the sites claimed, HQ
-## integrity, the raids by outcome, the operatives lost, the crew left) and a new campaign with a seed. Read only:
-## it emits `new_campaign(seed)` or `closed()` (back to the menu). Contract: docs/handoff/STATE_screens_s8b.md.
+## Campaign B end screen (slice S8b; ART_CANDIDATES 3.8: D1, the corp file-folder memo, ART CALL 47; art-pass
+## `docs/concepts/solace_endscreens/v2/` slot B). The corporation's case file on the Cell, open on the desk: the tab and
+## hazard strip in the corp's hue (BEndFolder); the survey print with the Cell's network in red grease pencil, looped
+## (won) or crossed out (lost) (BEndSurvey); the log of identified operatives, the lost struck through (BEndLog); the
+## routing slip, ROUTED or FILED (BEndSlip); and the internal memorandum: TO / FROM / RE, the status (the headline:
+## won, or lost and how) and every campaign fact (seed, moves, the session log in numbers, the sites claimed, HQ
+## integrity, the raids by outcome, the operatives lost, the crew left), the corp's stamp and the auditor's post-it.
+## Then a new campaign with a seed. The folder arrives as the transitions storyboard v4 T11 (lost) / T12 (won) say
+## (BEndLook "Arrival"). Read only: it emits `new_campaign(seed)` or `closed()` (back to the menu).
+## Contract: docs/handoff/STATE_screens_s8b.md.
 
 ## Start a new campaign from this seed (the same seed = a seeded restart of the whole campaign).
 signal new_campaign(seed: int)
@@ -14,13 +20,28 @@ signal closed()
 signal intent(move: String)
 
 const SEED_MAX := 999999999
-const FOLDER_W := 760.0
+## The leader dots after a memo caption (clipped to the caption's column).
+const LEADERS := 60
 
 var gs: BCampaignSession = null
+var look: BEndLook = BEndLook.shared()
 var seed_box: SpinBox = null
 var buttons: Dictionary = {}
 ## The facts the folder shows, as [caption, value] rows (the flow test reads them).
 var facts: Array = []
+## The memo's value label per fact caption, the memo's status line and the pieces (tests and captures read them).
+var memo_values: Dictionary = {}
+var status_label: Label = null
+var folder: BEndFolder = null
+var survey: BEndSurvey = null
+var op_log: BEndLog = null
+var slip: BEndSlip = null
+var stamp: RubberStamp = null
+var slip_stamp: RubberStamp = null
+var note: PostIt = null
+## The verbs take presses (false while the folder is still arriving).
+var armed: bool = true
+var _board: Control = null
 
 
 ## Call Down: the finished campaign (screen "end").
@@ -32,6 +53,7 @@ func setup(session: BCampaignSession) -> void:
 func _ready() -> void:
 	theme = UiTheme.build(1.0)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	resized.connect(_fit_board)
 	if gs != null:
 		refresh()
 
@@ -49,6 +71,21 @@ func headline() -> String:
 		"hq":
 			return tr("CASE CLOSED: THE CELL'S HQ WAS OVERRUN")
 	return tr("THE CAMPAIGN IS NOT OVER") if c.screen != BCampaignState.SCREEN_END else tr("CASE CLOSED")
+
+
+## The corp's big stamp on the memo: won, or lost and how (short; the headline says it in full).
+func stamp_word() -> String:
+	var c: BCampaignState = gs.c
+	if c.result == "won":
+		return tr("AT LARGE")
+	match c.end_kind:
+		"boss":
+			return tr("REPELLED")
+		"cell":
+			return tr("TERMINATED")
+		"hq":
+			return tr("OVERRUN")
+	return tr("CASE CLOSED")
 
 
 ## The campaign facts (session log summary, sites, HQ integrity, raids, operatives lost), read from the session.
@@ -96,67 +133,242 @@ func campaign_facts() -> Array:
 func refresh() -> void:
 	BView.clear(self)
 	buttons.clear()
+	memo_values.clear()
 	if gs == null:
 		return
 	facts = campaign_facts()
+	var L := look
+	var c: BCampaignState = gs.c
+	var won: bool = c.result == "won"
+	var house := CorpHouseStyle.of(StringName(c.corp.to_lower()))
+	var hue := L.hue_of(c.corp)
 	var bg := ColorRect.new()
-	bg.color = Palette.DESK_DARK
+	bg.color = L.desk
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var folder := PanelContainer.new()
-	folder.custom_minimum_size.x = FOLDER_W
-	folder.add_theme_stylebox_override("panel", UiTheme.box(Palette.PAPER_ALT, Palette.INK, 2, UiTheme.SP_L, UiTheme.SP_M))
-	center.add_child(folder)
+	_board = Control.new()
+	_board.name = "Board"
+	_board.size = L.board
+	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_board)
+	folder = BEndFolder.new(tr("%s  //  CASE FILE: REBEL_CELL") % c.corp.to_upper(), hue)
+	folder.name = "Folder"
+	folder.size = L.board
+	folder.pivot_offset = L.board * 0.5
+	folder.rotation_degrees = L.tilt_to
+	_board.add_child(folder)
+	_build_survey(won)
+	_build_log()
+	_build_slip(won, tr(house.division))
+	_build_memo(won, house, hue)
+	_build_verbs()
+	_fit_board()
+	_arrive(won)
+
+
+func _place(n: Control, r: Rect2, tilt: float) -> void:
+	n.position = r.position
+	n.size = r.size
+	n.pivot_offset = r.size * 0.5
+	n.rotation_degrees = tilt
+	folder.add_child(n)
+
+
+func _build_survey(won: bool) -> void:
+	var c: BCampaignState = gs.c
+	survey = BEndSurvey.new(look.picture_of(c.corp), won)
+	survey.name = "Survey"
+	survey.rows = maxi(1, c.n_ch)
+	var cols: int = 1
+	for s in c.sites:
+		cols = maxi(cols, int(s["col"]))
+		var hq: bool = String(s["id"]) == BCampaignState.HQ
+		survey.sites.append({"id": String(s["id"]), "col": int(s["col"]), "row": int(s["row"]),
+			"claimed": not hq and String(s["state"]) == "claimed", "hq": hq})
+	survey.cols = cols
+	survey.caption = tr("SITE SURVEY  //  CELL NETWORK") if won else tr("SITE SURVEY  //  NETWORK LOST")
+	survey.title = tr("%s SITE SURVEY") % c.corp.to_upper()
+	_place(survey, look.survey_rect, look.survey_tilt)
+
+
+func _build_log() -> void:
+	var c: BCampaignState = gs.c
+	op_log = BEndLog.new(tr("IDENTIFIED OPERATIVES"))
+	op_log.name = "Log"
+	for o in c.crew:
+		var d: Resource = gs.K.classes.get(o.cls)
+		var cls: String = TextDb.t(d, "display_name") if d != null else o.cls
+		op_log.rows.append({"name": o.cs, "sub": tr("%s  lv %d") % [cls, o.lv], "status": tr("ACTIVE"), "lost": false})
+	for cs in c.lost_ops:
+		op_log.rows.append({"name": cs, "sub": "", "status": tr("LOST"), "lost": true})
+	_place(op_log, look.log_rect, look.log_tilt)
+
+
+func _build_slip(won: bool, division: String) -> void:
+	var depts := PackedStringArray([division, tr("SECURITY OPS"), tr("LEGAL"), tr("ARCHIVE")])
+	slip = BEndSlip.new(tr("ROUTING SLIP"), depts, 2 if won else depts.size(), tr("ACTION:"),
+		tr("NOTE + PURSUE") if won else tr("NOTE + CLOSE"))
+	slip.name = "Slip"
+	_place(slip, look.slip_rect, look.slip_tilt)
+	slip_stamp = RubberStamp.new(tr("ROUTED") if won else tr("FILED"), look.routed if won else look.filed, UiTheme.HEADING, look.slip_stamp_tilt)
+	slip_stamp.name = "SlipStamp"
+	folder.add_child(slip_stamp)
+	slip_stamp.position = look.slip_stamp_at - slip_stamp.size * 0.5
+
+
+func _build_memo(won: bool, house: CorpHouseStyle, hue: Color) -> void:
+	var L := look
+	var memo := PaperSheet.new(Palette.END_REPORT, L.memo_tilt, UiTheme.SP_M)
+	memo.name = "Memo"
+	memo.clip = true
+	_place(memo, L.memo_rect, L.memo_tilt)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", UiTheme.SP_XS)
-	folder.add_child(v)
-	var tab := Label.new()
-	tab.text = tr("CORP FILE  //  REBEL_CELL  //  [ART: D1 FILE-FOLDER MEMO]")
-	tab.add_theme_color_override("font_color", Palette.INK)
-	tab.add_theme_font_size_override("font_size", UiTheme.CAPTION)
-	v.add_child(tab)
-	var stamp := Label.new()
-	stamp.text = headline()
-	stamp.autowrap_mode = TextServer.AUTOWRAP_WORD
-	stamp.add_theme_font_size_override("font_size", UiTheme.TITLE)
-	stamp.add_theme_color_override("font_color", Palette.CORP_REBEL_CELL if gs.c.result != "won" else Palette.INK)
-	v.add_child(stamp)
+	v.add_theme_constant_override("separation", 0)
+	memo.add_child(v)
+	var head := _typed(v, gs.c.corp.to_upper(), UiTheme.HEADING, hue, true)
+	head.add_theme_font_override("font", Palette.display())
+	_typed(v, tr("INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION"), UiTheme.CAPTION, L.ink, false)
+	_rule(v, hue, 3)
+	var to := GridContainer.new()
+	to.columns = 2
+	to.add_theme_constant_override("h_separation", UiTheme.SP_M)
+	to.add_theme_constant_override("v_separation", 0)
+	v.add_child(to)
+	for row in [[tr("TO:"), tr(house.division)], [tr("FROM:"), tr("SECURITY OPERATIONS")],
+			[tr("RE:"), tr("ACTIVITY OF THE CELL (REBEL_CELL)") if won else tr("DISPOSAL OF THE CELL (REBEL_CELL)")]]:
+		_typed(to, String(row[0]), UiTheme.CAPTION, L.ink, true)
+		_typed(to, String(row[1]), UiTheme.CAPTION, L.ink, false)
+	_rule(v, L.ink, 1)
+	status_label = _typed(v, headline(), UiTheme.CAPTION, L.ink if won else L.red, true)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	status_label.custom_minimum_size.x = L.memo_caption_w + L.memo_value_w
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", UiTheme.SP_M)
+	grid.add_theme_constant_override("h_separation", UiTheme.SP_XS)
+	grid.add_theme_constant_override("v_separation", 0)
 	v.add_child(grid)
 	for row in facts:
-		for i in 2:
-			var l := Label.new()
-			l.text = String(row[i])
-			l.add_theme_color_override("font_color", Palette.INK)
-			if i == 1:
-				l.autowrap_mode = TextServer.AUTOWRAP_WORD
-				l.custom_minimum_size.x = FOLDER_W * 0.6
-			grid.add_child(l)
+		var cap := _typed(grid, "%s %s" % [String(row[0]), ".".repeat(LEADERS)], UiTheme.CAPTION, L.ink, false)
+		cap.clip_text = true
+		cap.custom_minimum_size.x = L.memo_caption_w
+		var val := _typed(grid, String(row[1]), UiTheme.CAPTION, L.ink, true)
+		val.autowrap_mode = TextServer.AUTOWRAP_WORD
+		val.custom_minimum_size.x = L.memo_value_w
+		memo_values[String(row[0])] = val
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(spacer)
+	_typed(v, tr("filed by: %s, %s") % [house.auditor, tr(house.division)], UiTheme.CAPTION, L.ink_soft, false)
+	stamp = RubberStamp.new(stamp_word(), L.red, UiTheme.DISPLAY, L.stamp_tilt)
+	stamp.name = "Stamp"
+	folder.add_child(stamp)
+	stamp.position = L.stamp_at - stamp.size * 0.5
+	note = PostIt.new(tr("they got all the way in. who left the door open?") if won else tr("file closed. they will be back."),
+		Palette.END_NOTE_BLUE if won else Palette.END_NOTE_YELLOW, L.note_tilt)
+	note.name = "Note"
+	folder.add_child(note)
+	note.position = L.note_at
+
+
+func _typed(parent: Control, text: String, step: int, color: Color, bold: bool) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", EndFaces.typed_bold() if bold else EndFaces.typed())
+	l.add_theme_font_size_override("font_size", UiTheme.font_px(step))
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+func _rule(parent: Control, color: Color, px: int) -> void:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_top", UiTheme.SP_XS)
+	m.add_theme_constant_override("margin_bottom", UiTheme.SP_XS)
+	parent.add_child(m)
+	var r := ColorRect.new()
+	r.color = color
+	r.custom_minimum_size.y = px
+	m.add_child(r)
+
+
+func _build_verbs() -> void:
+	var L := look
 	var h := HBoxContainer.new()
+	h.name = "Verbs"
+	h.alignment = BoxContainer.ALIGNMENT_END
+	h.position = L.verbs_rect.position
+	h.size = L.verbs_rect.size
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
-	v.add_child(h)
+	_board.add_child(h)
 	var sl := Label.new()
 	sl.text = tr("Seed")
-	sl.add_theme_color_override("font_color", Palette.INK)
+	sl.add_theme_color_override("font_color", Palette.TEXT_HI)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(sl)
 	seed_box = SpinBox.new()
 	seed_box.min_value = 1
 	seed_box.max_value = SEED_MAX
 	seed_box.value = gs.c.seed + 1
+	seed_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(seed_box)
-	_button(h, "new", tr("NEW CAMPAIGN"), func() -> void: new_campaign.emit(int(seed_box.value)))
-	_button(h, "replay", tr("SAME SEED AGAIN"), func() -> void: new_campaign.emit(gs.c.seed))
-	_button(h, "close", tr("MAIN MENU"), func() -> void: closed.emit())
+	_button(h, "new", TextDb.mark("NEW CAMPAIGN"), VinylSticker.Fill.PINK, func() -> void: new_campaign.emit(int(seed_box.value)))
+	_button(h, "replay", TextDb.mark("SAME SEED AGAIN"), VinylSticker.Fill.YELLOW, func() -> void: new_campaign.emit(gs.c.seed))
+	_button(h, "close", TextDb.mark("MAIN MENU"), VinylSticker.Fill.WHITE, func() -> void: closed.emit())
 
 
-func _button(parent: Control, id: String, text: String, f: Callable) -> void:
-	var b := Button.new()
-	b.text = text
+func _button(parent: Control, id: String, text: String, fill: VinylSticker.Fill, f: Callable) -> void:
+	var b := VinylButton.new(text, fill, UiTheme.LABEL)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(f)
 	buttons[id] = b
 	parent.add_child(b)
+
+
+## The board (look.board px) scaled to fit the screen and centred on it.
+func _fit_board() -> void:
+	if _board == null or look == null:
+		return
+	var k: float = minf(size.x / look.board.x, size.y / look.board.y) if size.x > 0.0 and size.y > 0.0 else 1.0
+	_board.scale = Vector2.ONE * k
+	_board.position = (size - look.board * k) * 0.5
+
+
+## T11 / T12: the folder drops from above with its tilt easing to rest (ease-out cubic), the stamps land, then the
+## verbs arm. Reduced effects: a cross-fade to the finished folder. Headless / tests: the finished folder at once.
+func _arrive(won: bool) -> void:
+	var L := look
+	armed = true
+	if Motion.animating():
+		var drop: float = L.drop_s_won if won else L.drop_s_lost
+		var at_stamp: float = L.stamp_s_won if won else L.stamp_s_lost
+		var at_arm: float = L.arm_s_won if won else L.arm_s_lost
+		folder.position = Vector2(0.0, -L.drop_px)
+		folder.rotation_degrees = L.tilt_from
+		stamp.hold_back()
+		slip_stamp.hold_back()
+		_set_armed(false)
+		var tw := folder.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(folder, ^"position", Vector2.ZERO, drop)
+		tw.tween_property(folder, ^"rotation_degrees", L.tilt_to, drop)
+		var beats := folder.create_tween()
+		beats.tween_interval(at_stamp)
+		beats.tween_callback(_land_stamps)
+		beats.tween_interval(maxf(0.0, at_arm - at_stamp))
+		beats.tween_callback(_set_armed.bind(true))
+	elif Motion.force_live or DisplayServer.get_name() != "headless":
+		folder.modulate.a = 0.0
+		folder.create_tween().tween_property(folder, ^"modulate:a", 1.0, L.fade_s)
+
+
+func _land_stamps() -> void:
+	slip_stamp.slam(&"result_stamp")
+	stamp.slam(&"result_stamp")
+
+
+func _set_armed(on: bool) -> void:
+	armed = on
+	for b in buttons.values():
+		(b as Button).disabled = not on
+	seed_box.editable = on
