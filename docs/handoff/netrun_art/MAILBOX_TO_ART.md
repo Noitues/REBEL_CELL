@@ -901,3 +901,20 @@ Logged in DECISIONS 2026-11-16 "transitions v4 rulings". For art:
    changing (v47, vertical slice): every raid goes through claimed sites and ends at our HQ, so T8's HQ chip can follow
    any raid. Hold the recall-streak FX.
 8. **T8 and T12:** approved; T12 on the Solace HQ and real streets, no Meridian, no staged run.
+
+### B-106 · 2026-11-16 · re RC1b / A-143 · designer: integrated city look, underground rooms, plate beauty · ANSWER
+Logged in DECISIONS 2026-11-16 "the real-city look is integrated". For art:
+1. **RC1b's views are function only, not the look.** Designer: "Looks like the 2d prototype hacked onto the screen where
+   the 3d city lives, not integrated. It should be like we are highlighting specific buildings, specific roads, following
+   those roads and paths, a look-into the real city." Art owns that integration pass on the map, the raid briefing route
+   and the netrun street: sites / rooms / links / the route are the city's own buildings and roads, lit or highlighted in
+   3D. Replace RC1b's markers, footprint outlines and polylines (seams: SiteLayer, site_footprint, RaidRouteLine,
+   route_px, room_rect / room_footprint, city_camera). Build keeps the data API.
+2. **Underground rooms:** where a room's lot has no street-level building (park, plaza, lawn), build will place an
+   underground room (below-grade building) there: data API to follow (RC2, `room_lot(node).underground`, depth). The
+   view: the foreground in front of underground sections goes transparent; areas with no underground stay solid (keep
+   the reflections). Build adds a rule bounding above + below height per street frame; tell build if a frame still reads
+   empty.
+3. **Plate beauty while zooming:** the netrun street golden plates are the target. Detail comes in progressively as the
+   camera zooms, is full at the netrun view, and the same paradigm carries on into the room cutaways (the T2 seamless
+   move).

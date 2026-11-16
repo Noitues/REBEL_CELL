@@ -34,6 +34,27 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: the real-city look is integrated, underground netrun rooms, plate beauty while zooming
+The designer, on the RC1b views (map, route line, street rooms on real buildings):
+1. **RC1b is a first pass, not final:** "Looks like the 2d prototype hacked onto the screen where the 3d city lives, not
+   integrated. It should be like we are highlighting specific buildings, specific roads, following those roads and paths,
+   a look-into the real city. Not something tacked on. I am ok if this is a future polish pass". So: RC1b's markers,
+   outlines and polylines are function only; art-pass owns an integration pass where sites, rooms, routes and links are
+   the city's own buildings and roads lit / highlighted in 3D (no 2D overlay look). Not accepted as final.
+2. **Underground netrun rooms:** "When zooming into a netrun view that has no street level buildings, like a park, we
+   should introduce an underground building for the netrun to pass through. Don't think just above ground, but below as
+   well. This should help ease the netrun generation." The underground view: "make the foreground in front of those
+   sections transparent, but leave the areas without the underground solid so we still get the pretty reflectiveness
+   and such. If we find we get too much blank area because we have tall above ground building and tall below ground
+   building, we should evaluate how to look at that, or build a rule to keep that sort of thing from happening."
+   Build: room placement may use an underground room (a below-grade building under a lot with no drawn building: park,
+   plaza, lawn), data-driven, deterministic; plus a framing rule that bounds the combined above + below height in one
+   street frame. Art: the underground look and the transparent foreground cut over underground sections only.
+3. **Beauty details while zooming:** "take a look at the golden plates for it, and let's make sure we start to introduce
+   those beauty details as we zoom in and when at the netrun view. We should ensure that same paradigm continues as we
+   zoom further into the room cutaways during a netrun." Art: the netrun street's golden plates are the target; detail is
+   added progressively through the zoom, at the street view, and on into the room cutaways (T2's seamless move).
+
 ### 2026-11-16 — Campaign B: transitions v4 rulings, raid cell size, raids end at our HQ
 The designer, on art-pass's transitions v4 storyboard (`docs/concepts/transitions/v4/`), one question at a time:
 1. **Jack-in / jack-out:** 6-7 s (from about 13 s). Art's art/jack-6s: 6.52 s in, 6.82 s out.
