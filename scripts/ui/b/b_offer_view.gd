@@ -100,7 +100,7 @@ func _event(o: StreetOfferState) -> void:
 	_v.add_child(make_label(BWords.node_word(StreetNodeState.T_EVENT), UiTheme.font_px(UiTheme.HEADING), PUNK))
 	var s: StreetState = gs.c.street
 	var r := _row()
-	r.add_child(make_move_button(tr("HEAL %d") % gs.K.lv("termHeal"), "heal",
+	r.add_child(make_move_button(tr("RESTORE %d HEALTH") % gs.K.lv("termHeal"), "heal",
 		BWords.code_word(StreetSession.WHY_FULL) if s.hp >= s.max_hp else ""))
 	r.add_child(make_move_button(tr("IMPLANT %s") % implant_name(o.imp) if o.imp != "" else tr("IMPLANT"), "implant",
 		BWords.code_word(StreetSession.WHY_NO_IMPLANT) if o.imp == "" else ""))

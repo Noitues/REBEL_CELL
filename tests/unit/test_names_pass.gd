@@ -33,6 +33,12 @@ const VENDORED_PREFIX := "vendor_"
 const B_PREFIX := "res://content/b/"
 const B_ENUM_KEYS: Array[String] = ["kind", "target", "archetype", "rarity"]
 const B_OWN_WORDS: Array[String] = ["DEFRAG"]
+## strings.csv rows of Campaign-B content (key `B<Kind>Data.b_<id>.<field>`, exported from content/b) count as content/b
+## text: the same B_OWN_WORDS rule applies to them (S8c, coordinator: the junk texts and the DEFRAG card name).
+const B_CSV_KEY := "^B[A-Za-z]+Data[.]b_"
+## Config files whose dictionary keys are Campaign-B enum words (card kinds such as ATTACK), not player text: the Deface
+## look's colors and stickers per card kind (art A-131, content/config/deface_look.tres).
+const B_ENUM_KEY_FILES: Array[String] = ["res://content/config/deface_look.tres"]
 
 var _quoted := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 
@@ -46,11 +52,12 @@ func _csv_strings() -> Array[String]:
 		return out
 	var header := f.get_csv_line()
 	var en := header.find("en")
+	var b_key := RegEx.create_from_string(B_CSV_KEY)
 	while not f.eof_reached():
 		var row := f.get_csv_line()
 		if row.size() > en and en >= 0:
 			out.append(row[0])
-			out.append(row[en])
+			out.append((B_PREFIX + row[0] + ": " + row[en]) if b_key.search(row[0]) != null else row[en])
 	return out
 
 
@@ -64,6 +71,8 @@ func _content_strings() -> Array[String]:
 			if path.begins_with(B_PREFIX) and B_ENUM_KEYS.has(line.get_slice(" = ", 0)):
 				continue
 			for m in _quoted.search_all(line):
+				if B_ENUM_KEY_FILES.has(path) and line.substr(m.get_end()).begins_with(":"):
+					continue
 				out.append("%s: %s" % [path, m.get_string(1)])
 	return out
 
