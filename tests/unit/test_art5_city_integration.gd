@@ -80,11 +80,15 @@ func test_the_day_look_call_restyles_the_city() -> void:
 	view.set_night_share(0.0, day)
 	assert_eq(view.night_share, 0.0)
 	assert_true(view._env.background_color.is_equal_approx(mcfg.day_sky), "the day sky")
-	assert_almost_eq(float(view._building_mat.get_shader_parameter(&"window_gain")), mcfg.day_window_gain, 0.0001)
+	# DIRECTION_REVIEW 2026-10-29 "the city returns to the round-6 look": the round-6 buildings fix the window gain (r6_window_gain), day or night.
+	var r6 := view.art_look and cfg.corp_color_on and cfg.r6_look
+	assert_almost_eq(float(view._building_mat.get_shader_parameter(&"window_gain")), cfg.r6_window_gain if r6 else mcfg.day_window_gain, 0.0001)
 	assert_false(bool(view._post.get_shader_parameter(&"rain_on")), "no rain by day")
 	view.set_night_share(1.0, day)
 	assert_true(view._env.background_color.is_equal_approx(cfg.sky), "the night sky again")
-	assert_almost_eq(float(view._building_mat.get_shader_parameter(&"window_gain")), cfg.window_gain, 0.0001)
+	# G1: the graded city carries its window gain multiplier on top of the config's.
+	var wk := CityGradeLook.config().window_gain_k if CityGradeLook.active(int(view.quality.get("tier", 0))) else 1.0
+	assert_almost_eq(float(view._building_mat.get_shader_parameter(&"window_gain")), cfg.r6_window_gain if r6 else cfg.window_gain * wk, 0.0001)
 
 
 func test_the_cell_reveal_is_a_t0_motion_with_its_end_state() -> void:

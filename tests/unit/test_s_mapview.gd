@@ -102,7 +102,10 @@ func test_map_mode_is_on_for_the_raid_and_netrun_bands_only() -> void:
 		var look := view.map_look()
 		assert_true(look["map_on"], "band %d" % band)
 		assert_eq(look["halo"], cfg.net_halo * cfg.map_net_halo, "band %d" % band)
-		assert_eq(look["veil"], expect[band][0], "band %d: the veil" % band)
+		# G1 (DECISIONS "G1: the raid city grade", 2026-10-28): a graded raid city hides the veil quad (the grade takes the map look as its input).
+		var graded: bool = CityGradeLook.active(int(view.quality.get("tier", 0)))
+		assert_eq(look["veil"], bool(expect[band][0]) and not graded, "band %d: the veil (hidden when the grade runs)" % band)
+		assert_eq(CityView3D.map_grade(cfg, band)["veil"], expect[band][0], "band %d: the map grade still asks for the veil" % band)
 		assert_almost_eq(float(look["saturation"]), float(expect[band][1]), 0.0001, "band %d" % band)
 		assert_almost_eq(float(look["contrast"]), float(expect[band][2]), 0.0001, "band %d" % band)
 		# B3 (review D5): no glow disc (the lime "spray" pool) under a map's node: a thin halo.

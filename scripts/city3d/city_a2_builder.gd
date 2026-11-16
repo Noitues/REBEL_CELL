@@ -11,7 +11,8 @@ extends RefCounted
 ## `lots_for` result: {"rect": Rect2i (the city rect), "kind": PackedByteArray (K_* per lot, row order), "streets":
 ## Dictionary index -> street record, "plazas": Dictionary index -> corp id, "cells": Array of {"cell": Rect2i,
 ## "extrusions": Array (CityLayoutRecorder's extrusion form)}, "front": Dictionary index -> cells index (the cell's
-## front lot, `cell.end - 1`), "sites": Dictionary Vector2i -> true}.
+## front lot, `cell.end - 1`), "sites": Dictionary Vector2i -> true, "flagged": Dictionary Vector2i -> String (the street ends that
+## are allowed: plaza, cul_de_sac, quay, plan_end; CityA2Streets), "street_info": counts of the street hygiene}.
 
 const K_GROUND := 0
 const K_STREET := 1
@@ -25,6 +26,10 @@ const K_BARE := 6
 const SITE_KEEP := 2
 ## LOOK L5: the hash salt of the height spikes and the drowned quarter's sunk blocks.
 const SPIKE_SALT := 7310
+## P1: the hash salt of the height field's value noise.
+const FIELD_SALT := 7420
+## P1: distance fields are capped here (lots).
+const DIST_CAP := 8
 
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 ## A Site heading score below any real one (a rejected heading).
@@ -116,11 +121,12 @@ static func make_plan(p_seed: int, cfg: CampaignConfigData, city_rect: Rect2i, c
 		p.hills.append({"centre": ras.lot_of(h["centre"]), "sigma_x": s.x / cfg.city_a2_metres_per_lot,
 			"sigma_y": s.y / cfg.city_a2_metres_per_lot, "height": float(h["height"]) * scale, "rotation": -float(h["rotation"])})
 	var uvs: Dictionary = frame.get("uvs", {})
+	var corridor := CityA2Corridors.lot_set(p, cfg, CityView3D.CONFIG, city_rect) if cfg.city_a2_site_strict else {}
 	for id: StringName in ids:
 		if not rects.has(id) or not uvs.has(id):
 			continue
 		var plinth_r := plinth_lots(cfg, id, lot_bu)
-		var aim := _aim(ras, cfg, city_rect, id, rects, frame, uvs[id], hq_lots, rng, plinth_r)
+		var aim := _aim(ras, cfg, city_rect, id, rects, frame, uvs[id], hq_lots, rng, plinth_r, corridor)
 		if aim.is_empty():
 			p.fallback = true
 			p.failure = "%s: no Site heading" % id
@@ -141,6 +147,28 @@ static func lots_for(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell
 		out = _subdivide(plan, cfg, hq_lots, cell_id, px_per_bu)
 		_lots[key] = out
 	_mutex.unlock()
+	return out
+
+
+## One axis of the P1 street grid over lots lo..hi (exclusive): {lot coordinate -> 2 (arterial) or 1 (local)}. Arterial cell widths
+## come from `city_a2_arterial_lots`; each cell is split into blocks of the local period, which starts at a random value and drifts
+## by -1 / 0 / +1 lot per cell inside `city_a2_local_period`, so the pitch blends instead of jumping.
+static func _axis_lines(cfg: CampaignConfigData, rng: RandomNumberGenerator, lo: int, hi: int) -> Dictionary:
+	var out := {}
+	var art := cfg.city_a2_arterial_lots
+	var per := cfg.city_a2_local_period
+	var x := lo + rng.randi_range(0, art.y - 1)
+	var target := rng.randi_range(per.x, per.y)
+	while x < hi + art.y:
+		out[x] = 2
+		var w := rng.randi_range(art.x, art.y)
+		target = clampi(target + rng.randi_range(-1, 1), per.x, per.y)
+		var splits := maxi(ceili(float(w) / float(target)) - 1, 0)
+		for i in range(1, splits + 1):
+			var at := x + roundi(float(i) * float(w) / float(splits + 1))
+			if not out.has(at):
+				out[at] = 1
+		x += w
 	return out
 
 
@@ -206,7 +234,7 @@ static func _hq_ok(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i
 ## Site on an A2 road or park lot, whose building then stands next to it; ties: the earlier in the seeded order).
 ## [] when none fits.
 static func _aim(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, id: StringName, rects: Dictionary, frame: Dictionary,
-		uv: PackedVector2Array, hq_lots: int, rng: RandomNumberGenerator, plinth_r: float = 0.0) -> Array:
+		uv: PackedVector2Array, hq_lots: int, rng: RandomNumberGenerator, plinth_r: float = 0.0, corridor: Dictionary = {}) -> Array:
 	var cands: Array = []
 	var steps := maxi(roundi(360.0 / cfg.city_gen_aim_step_deg), 1)
 	for m in [false, true]:
@@ -221,8 +249,12 @@ static func _aim(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 	var centre := _centre(rects[id], hq_lots)
 	var best: Array = []
 	var best_score := -INF_SCORE
+	# City layout P0 (`city_a2_site_strict`): a heading with no Site on an A2 road, park or corridor lot wins over any score.
+	var best_clean: Array = []
+	var best_clean_score := -INF_SCORE
 	for c: Array in cands:
 		var score := 0
+		var clean := true
 		for q: Vector2 in site_points_at(centre, c[0], c[1], frame, uv, plinth_r):
 			var l := Vector2i(q.floor())
 			if not inner.has_point(l) or ras.depth_at(q.x, q.y) < float(cfg.city_gen_coast_clear) or _on_hq(l, rects, id):
@@ -232,9 +264,17 @@ static func _aim(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 				score += 1
 			if ras.road_rank(l.x, l.y) > 0 or ras.is_park(l.x, l.y):
 				score -= 1
+				clean = false
+			if corridor.has(l):
+				clean = false
 		if score > best_score and score > -INF_SCORE:
 			best_score = score
 			best = c
+		if clean and score > best_clean_score and score > -INF_SCORE:
+			best_clean_score = score
+			best_clean = c
+	if cfg.city_a2_site_strict and not best_clean.is_empty():
+		return best_clean
 	return best
 
 
@@ -333,22 +373,39 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			# CITY-A2 r2: open Sprawl land past the suburbs gets no local streets either (no street grid to the rect's edge;
 			# within `city_a2_sprawl_streets` lots of the ring the streets stay, the Sites' routes run on them).
 			kind[k] = K_BARE
+	var base := kind.duplicate()  # the kinds before the local grid is painted (what a street given back returns to)
 	var rng := RngStreams.make_stream(plan.city_seed, RngStreams.CITY_BLOCKS_STREAM)
-	# Local streets: a seeded spacing and phase per A2 district (index 0 = outside every district).
+	# Local streets: a seeded spacing and phase per A2 district (index 0 = outside every district); with the P1 street hierarchy one
+	# global grid of arterial and local lines instead.
 	var grid: Array[Vector4i] = []
-	for d in ras.a2.districts.size() + 1:
-		var sx := rng.randi_range(cfg.city_a2_block_lots.x, cfg.city_a2_block_lots.y)
-		var sy := rng.randi_range(cfg.city_a2_block_lots.x, cfg.city_a2_block_lots.y)
-		grid.append(Vector4i(sx, sy, rng.randi_range(0, sx - 1), rng.randi_range(0, sy - 1)))
+	var hier := cfg.city_a2_arterial_lots.y > 0
+	var xl := {}
+	var yl := {}
+	if hier:
+		xl = _axis_lines(cfg, rng, R.position.x, R.end.x)
+		yl = _axis_lines(cfg, rng, R.position.y, R.end.y)
+	else:
+		for d in ras.a2.districts.size() + 1:
+			var sx := rng.randi_range(cfg.city_a2_block_lots.x, cfg.city_a2_block_lots.y)
+			var sy := rng.randi_range(cfg.city_a2_block_lots.x, cfg.city_a2_block_lots.y)
+			grid.append(Vector4i(sx, sy, rng.randi_range(0, sx - 1), rng.randi_range(0, sy - 1)))
+	var art := PackedByteArray()  # 1 = an arterial street lot (its traffic class)
+	art.resize(n)
 	# They run through parks and bridge rivers; every A2 district border is a street on both sides (the grids of two
 	# districts meet on it, so the streets stay one network).
 	for k in n:
 		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
-		if not (kind[k] == K_GROUND or kind[k] == K_PARK or (kind[k] == K_WATER and ras.is_river(l.x, l.y))):
+		if not (kind[k] == K_GROUND or (kind[k] == K_PARK and not cfg.city_a2_park_clear) or (kind[k] == K_WATER and ras.is_river(l.x, l.y) and not (cfg.city_a2_park_clear and ras.is_park(l.x, l.y)))):
 			continue
-		var di :=int(ras.district[ras.index(l.x, l.y)])
-		var g := grid[di]
-		var line := posmod(l.x - g.z, g.x) == 0 or posmod(l.y - g.w, g.y) == 0
+		var di := int(ras.district[ras.index(l.x, l.y)])
+		var line := false
+		if hier:
+			line = xl.has(l.x) or yl.has(l.y)
+			if int(xl.get(l.x, 0)) == 2 or int(yl.get(l.y, 0)) == 2:
+				art[k] = 1
+		else:
+			var g := grid[di]
+			line = posmod(l.x - g.z, g.x) == 0 or posmod(l.y - g.w, g.y) == 0
 		if not line and kind[k] != K_WATER:
 			for d: Vector2i in DIRS:
 				if int(ras.district[ras.index(l.x + d.x, l.y + d.y)]) != di:
@@ -363,28 +420,6 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 				var q := l + Vector2i(di, dj)
 				if R.has_point(q) and kind[(q.y - R.position.y) * w + (q.x - R.position.x)] == K_PARK:
 					kind[(q.y - R.position.y) * w + (q.x - R.position.x)] = K_GROUND
-	# Streets: their axis from their street neighbours, ink and traffic.
-	var streets := {}
-	var traffic_of := {}
-	for c: StringName in CityPlanA2.ROAD_CLASSES:
-		traffic_of[CityPlanA2.ROAD_CLASSES.find(c) + 1] = float(cfg.city_a2_traffic.get(c, cfg.city_a2_traffic[&"local"]))
-	traffic_of[0] = float(cfg.city_a2_traffic[&"local"])
-	for k in n:
-		if kind[k] != K_STREET:
-			continue
-		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
-		var ai := _street(kind, R, l + Vector2i(0, 1)) or _street(kind, R, l + Vector2i(0, -1))
-		var aj := _street(kind, R, l + Vector2i(1, 0)) or _street(kind, R, l + Vector2i(-1, 0))
-		if not ai and not aj:
-			aj = true
-		var rec := {"lot": l, "along_i": ai, "along_j": aj, "col": Color.BLACK, "traffic": 0.0}
-		var t := ras.territory(l.x, l.y)
-		var corp := t != &"" and t != cell_id and rng.randf() < cfg.city_a2_corp_ink_share
-		var ink := Palette.corp_color(t) if corp else NeonCity.INKS[rng.randi() % NeonCity.INKS.size()]
-		if not (ai and aj):
-			rec["col"] = ink
-			rec["traffic"] = traffic_of[int(rank[k])]
-		streets[k] = rec
 	# CITY-A2 r2: open land (no building; the streets stay, the Sites' routes need them): high or steep ground, the sprawl
 	# thinning past the outer ring.
 	if plan.terrain != null:
@@ -392,7 +427,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			if kind[k] == K_GROUND:
 				var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
 				if _bare(plan.terrain, cfg, l, zone) and not _near_site(plan, l):
-					kind[k] = K_BARE
+					kind[k] = CityA2Corridors.open_kind(plan, cfg, l)  # high or steep ground: a hillside park inside the dense zone
 	# CITY-A2 r2: the elevated roads' corridors (art-pass zoning `clear`): no building within `city_a2_corridor` lots of a
 	# ring / motorway / truck road's lots (streets still cross under the decks).
 	for rd: Dictionary in ras.a2.roads:
@@ -406,11 +441,47 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 					if R.has_point(q):
 						var kq := (q.y - R.position.y) * w + (q.x - R.position.x)
 						if kind[kq] == K_GROUND and not _near_site(plan, q):
-							kind[kq] = K_BARE
+							kind[kq] = CityA2Corridors.open_kind(plan, cfg, q)
+	# City layout P0 rule 1: no building within `city_a2_corridor_m` metres of a drawn highway, rail, wall or ramp polyline
+	# (a Site's own lot keeps its building; the cleared lots are open land, the streets under the decks stay).
+	var corr_all := CityA2Corridors.lot_set(plan, cfg, CityView3D.CONFIG, R)
+	# A Site keeps a building within `art_site_bid_reach_lots`. Only a Site with no ground lot outside the corridors in reach keeps
+	# one corridor lot built: its own lot when that is ground, else its ground neighbours.
+	var kept := {}
+	var reach := CityView3D.CONFIG.art_site_bid_reach_lots
+	var site_list: Array = plan.a2_sites.keys()
+	site_list.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y if p.y != q.y else p.x < q.x)
+	for sl: Vector2i in site_list:
+		if not corr_all.has(sl) and not _near_lot_in(corr_all, sl, 1):
+			continue
+		var served := false
+		for dj in range(-reach, reach + 1):
+			for di in range(-reach, reach + 1):
+				var q := sl + Vector2i(di, dj)
+				if R.has_point(q) and not corr_all.has(q) and kind[(q.y - R.position.y) * w + (q.x - R.position.x)] == K_GROUND:
+					served = true
+					break
+			if served:
+				break
+		if served:
+			continue
+		for dj in range(-1, 2):
+			for di in range(-1, 2):
+				var q := sl + Vector2i(di, dj)
+				if corr_all.has(q) and R.has_point(q) and kind[(q.y - R.position.y) * w + (q.x - R.position.x)] == K_GROUND \
+						and (q == sl or kind[(sl.y - R.position.y) * w + (sl.x - R.position.x)] != K_GROUND):
+					kept[q] = true
+	var corr := corr_all.duplicate()  # the lots the corridors really clear
+	for l: Vector2i in kept:
+		corr.erase(l)
+	for l: Vector2i in corr:
+		var kc := (l.y - R.position.y) * w + (l.x - R.position.x)
+		if kind[kc] == K_GROUND:
+			kind[kc] = CityA2Corridors.open_kind(plan, cfg, l)
 	# LOOK L5 (designer 2026-10-20): the buildings back off the sea: no building within `city_a2_coast_setback` lots of a
 	# sea lot (rivers keep their frontage; a Site keeps its building).
 	var sb := cfg.city_a2_coast_setback
-	if sb > 0:
+	if sb > 0 and cfg.city_a2_waterfront_lots <= 0:
 		var setback: Array[int] = []
 		for k in n:
 			if kind[k] != K_GROUND:
@@ -434,6 +505,56 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 				setback.append(k)
 		for k in setback:
 			kind[k] = K_BARE
+	# P1 rules 9-11 (waterfront band, river infill): the first lot from the sea and from a river is a promenade / embankment park,
+	# the lots within `city_a2_waterfront_lots` / `city_a2_river_reach` are low-rise (the height factors below).
+	var d_sea := PackedByteArray()
+	var d_riv := PackedByteArray()
+	if cfg.city_a2_height_block > 0 or cfg.city_a2_waterfront_lots > 0 or cfg.city_a2_river_reach > 0:
+		var s_sea := PackedByteArray()
+		var s_riv := PackedByteArray()
+		s_sea.resize(n)
+		s_riv.resize(n)
+		for k in n:
+			var wv := ras.water[ras.index(R.position.x + k % w, R.position.y + k / w)]
+			if wv == CityA2Raster.SEA:
+				s_sea[k] = 1
+			elif wv == CityA2Raster.RIVER:
+				s_riv[k] = 1
+		d_sea = CityLowRise.dist_field(R, s_sea, DIST_CAP)
+		d_riv = CityLowRise.dist_field(R, s_riv, DIST_CAP)
+		for k in n:
+			var wl := Vector2i(R.position.x + k % w, R.position.y + k / w)
+			if kind[k] == K_GROUND and ((cfg.city_a2_waterfront_lots > 0 and d_sea[k] <= 1) or (cfg.city_a2_river_reach > 0 and d_riv[k] <= 1)) \
+					and not _site_ring(plan, wl):
+				kind[k] = K_PARK
+			elif kind[k] == K_BARE and cfg.city_a2_waterfront_lots > 0 and d_sea[k] <= cfg.city_a2_waterfront_lots and not plan.a2_sites.has(wl):
+				kind[k] = K_PARK  # the bare apron inside the band is promenade too
+		# P1 rule 9: no lone building on the shore apron: a ground lot within `city_a2_apron_lots` of the sea with no other ground lot
+		# within `city_a2_apron_radius` stays open (a Site's lot keeps its building).
+		if cfg.city_a2_apron_lots > 0:
+			var lone: Array[int] = []
+			var rad := cfg.city_a2_apron_radius
+			for k in n:
+				var al := Vector2i(R.position.x + k % w, R.position.y + k / w)
+				# Round 41: the edge of the raster counts as the shore too (the bay is the land past it): a lone building within `apron_lots` of the rect edge stays open.
+				var edge_d := mini(mini(al.x - R.position.x, R.end.x - 1 - al.x), mini(al.y - R.position.y, R.end.y - 1 - al.y))
+				if kind[k] != K_GROUND or (d_sea[k] > cfg.city_a2_apron_lots and edge_d > cfg.city_a2_apron_lots):
+					continue
+				if plan.a2_sites.has(al):
+					continue
+				var alone := true
+				for dj in range(-rad, rad + 1):
+					for di in range(-rad, rad + 1):
+						var q := al + Vector2i(di, dj)
+						if (di != 0 or dj != 0) and R.has_point(q) and kind[(q.y - R.position.y) * w + (q.x - R.position.x)] == K_GROUND:
+							alone = false
+							break
+					if not alone:
+						break
+				if alone:
+					lone.append(k)
+			for k in lone:
+				kind[k] = CityA2Corridors.open_kind(plan, cfg, Vector2i(R.position.x + k % w, R.position.y + k / w))
 	# LOOK L5 (designer 2026-10-20): a local street with no building lot within `city_a2_prune_streets` lots is open land
 	# too (no empty street blocks round parks and the city's edge; a Site's streets stay).
 	var pr := cfg.city_a2_prune_streets
@@ -457,8 +578,66 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			if not built:
 				drop.append(k)
 		for k in drop:
-			kind[k] = K_BARE
-			streets.erase(k)
+			kind[k] = CityA2Corridors.open_kind(plan, cfg, Vector2i(R.position.x + k % w, R.position.y + k / w))
+	# City layout P0 rules 2-4 and 17: street hygiene (sea, dead ends, islands, Sites, stations), then the street records.
+	var flagged := {}
+	var street_info := {}
+	if cfg.city_a2_hygiene_sweeps > 0:
+		var tidy := CityA2Streets.tidy(plan, cfg, kind, rank, base, corr, zone)
+		flagged = tidy["flagged"]
+		street_info = tidy["info"]
+	# P1 rule 9 (parks bounded by streets, not cut): a one-lot park sliver with a street on both lateral sides is no park. Under a
+	# deck (corridor lot) it becomes a street lot (a service lane joining the two streets); elsewhere it is built on unless the ground
+	# is too steep. The Solace lawn and a Site ring keep their kind.
+	if cfg.city_a2_park_sliver:
+		var slivers: Array[int] = []
+		for k in n:
+			if kind[k] != K_PARK:
+				continue
+			var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+			if ras.territory(l.x, l.y) == CitySolaceDistrict.TERR or _site_ring(plan, l):
+				continue
+			if (_street(kind, R, l + Vector2i(1, 0)) and _street(kind, R, l + Vector2i(-1, 0))) \
+					or (_street(kind, R, l + Vector2i(0, 1)) and _street(kind, R, l + Vector2i(0, -1))):
+				slivers.append(k)
+		for k in slivers:
+			var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+			if corr.has(l):
+				kind[k] = K_STREET
+				flagged[l] = "service_lane"
+			elif plan.terrain == null or not _bare(plan.terrain, cfg, l, zone):
+				kind[k] = K_GROUND
+	# Streets: their axis from their street neighbours, ink and traffic.
+	var streets := {}
+	var traffic_of := {}
+	for c: StringName in CityPlanA2.ROAD_CLASSES:
+		traffic_of[CityPlanA2.ROAD_CLASSES.find(c) + 1] = float(cfg.city_a2_traffic.get(c, cfg.city_a2_traffic[&"local"]))
+	traffic_of[0] = float(cfg.city_a2_traffic[&"local"])
+	for k in n:
+		if kind[k] != K_STREET:
+			continue
+		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		var ai := _street(kind, R, l + Vector2i(0, 1)) or _street(kind, R, l + Vector2i(0, -1))
+		var aj := _street(kind, R, l + Vector2i(1, 0)) or _street(kind, R, l + Vector2i(-1, 0))
+		if not ai and not aj:
+			aj = true
+		var rec := {"lot": l, "along_i": ai, "along_j": aj, "col": Color.BLACK, "traffic": 0.0}
+		var t := ras.territory(l.x, l.y)
+		var corp := t != &"" and t != cell_id and rng.randf() < cfg.city_a2_corp_ink_share
+		var ink := Palette.corp_color(t) if corp else NeonCity.INKS[rng.randi() % NeonCity.INKS.size()]
+		if not (ai and aj):
+			rec["col"] = ink
+			rec["traffic"] = traffic_of[int(rank[k])] if rank[k] != 0 or art[k] == 0 else traffic_of[4]
+		streets[k] = rec
+	# P1 rule 8: distance to the nearest park, for the edge step-down.
+	var d_park := PackedByteArray()
+	if cfg.city_a2_height_block > 0:
+		var s_park := PackedByteArray()
+		s_park.resize(n)
+		for k in n:
+			if kind[k] == K_PARK:
+				s_park[k] = 1
+		d_park = CityLowRise.dist_field(R, s_park, DIST_CAP)
 	# Buildings: row order; a lot may merge with its east or south neighbour.
 	var cells: Array = []
 	var front := {}
@@ -474,7 +653,20 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			continue
 		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
 		var cell := Rect2i(l, Vector2i.ONE)
-		if rng.randf() < cfg.city_a2_merge_share:
+		var fm := false
+		if cfg.city_a2_frontage_merge and not plan.a2_sites.has(l):
+			# P1 rule 12 (light): a lot and its east or south neighbour, exactly one of which has a street beside it, share a building.
+			var fl := _fronted(kind, R, l)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var q := l + d
+				if R.has_point(q):
+					var kq := (q.y - R.position.y) * w + (q.x - R.position.x)
+					if kind[kq] == K_GROUND and owner[kq] < 0 and ras.territory(q.x, q.y) == ras.territory(l.x, l.y) \
+							and not plan.a2_sites.has(q) and fl != _fronted(kind, R, q):
+						cell = Rect2i(l, Vector2i.ONE + d)
+						fm = true
+						break
+		if rng.randf() < cfg.city_a2_merge_share and not fm:
 			var d := Vector2i(1, 0) if rng.randi() % 2 == 0 else Vector2i(0, 1)
 			var q := l + d
 			if R.has_point(q):
@@ -497,10 +689,37 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			if (rects[id] as Rect2i).grow(cfg.city_a2_spike_hq_clear).intersects(cell):
 				near_hq = true
 				break
+		var hmul := 1.0
+		if cfg.city_a2_height_block > 0:
+			var dp := DIST_CAP
+			var dsea := DIST_CAP
+			var driv := DIST_CAP
+			for j in range(cell.position.y, cell.end.y):
+				for i in range(cell.position.x, cell.end.x):
+					var kk2 := (j - R.position.y) * w + (i - R.position.x)
+					dp = mini(dp, d_park[kk2])
+					dsea = mini(dsea, d_sea[kk2])
+					driv = mini(driv, d_riv[kk2])
+			# Round 41: the raster's edge is the bay's shore (the land past it is the bay): the outermost lots step down like a waterfront.
+			dsea = mini(dsea, maxi(mini(mini(cell.position.x - R.position.x, R.end.x - cell.end.x), mini(cell.position.y - R.position.y, R.end.y - cell.end.y)), 0) + 1)
+			var es := cfg.city_a2_edge_step
+			var de := maxi(mini(dp, mini(dsea, driv)), 1)
+			hmul = lerpf(es.x, 1.0, clampf(float(de - 1) / maxf(es.y - 1.0, 1.0), 0.0, 1.0))
+			if cfg.city_a2_waterfront_lots > 0 and dsea <= cfg.city_a2_waterfront_lots:
+				hmul = minf(hmul, cfg.city_a2_waterfront_k)
+			if cfg.city_a2_river_reach > 0 and driv <= cfg.city_a2_river_reach:
+				hmul = minf(hmul, cfg.city_a2_river_k)
+			if ras.territory(cell.end.x - 1, cell.end.y - 1) == CitySolaceDistrict.TERR:
+				hmul = 1.0  # Solace sits in its lawn: its blocks scale the plain A2 range (city_sol_height_k), not the park step-down
 		cells.append({"cell": cell, "extrusions": _extrusions(ras, cfg, cell, cell_id, hq_centres, px_per_bu, rng, plan.terrain, plan.a2_sites,
-			on_street, near_hq)})
-	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites}
+			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell))})
+	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
+		"flagged": flagged, "street_info": street_info, "corridor_kept": kept}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
+	# P1 rule 7: steer the low-rise share first, on the cells outside Solace (the lawn district has its own heights, and nothing outside it
+	# may depend on whether its layout pass runs).
+	if cfg.city_a2_low_target.y > 0.0:
+		_steer_low_rise(res, plan, cfg, hq_centres)
 	CitySolaceDistrict.apply(res, plan, cfg, hq_lots, cell_id, px_per_bu)
 	return res
 
@@ -517,7 +736,73 @@ static func _bare(t: CityA2Terrain, cfg: CampaignConfigData, l: Vector2i, zone: 
 	var d := t.outside_ring(c.x, c.y)
 	if d <= 0.0 or zone.has(l):
 		return false
-	return t.jitter(l.x, l.y) >= _keep(t, cfg, l)
+	return _sprawl_jitter(t, cfg, l) >= _keep(t, cfg, l)
+
+
+## P1 rule 7 (A-107): steers the share of low-rise breaks in the dense core (CityLowRise) into `city_a2_low_target`. Short of the band,
+## the cells whose hash comes first among the core's buildings are lowered to `city_a2_low_k` x their neighbourhood median; over it, the
+## last low cells (by hash) are raised to just under the median. Hash order, no random draw; Sites and the HQ zone are left alone.
+static func _steer_low_rise(res: Dictionary, plan: CityPlan, cfg: CampaignConfigData, hq_centres: Array[Vector2]) -> void:
+	var ras: CityA2Raster = plan.a2
+	var R: Rect2i = res["rect"]
+	var n := R.size.x * R.size.y
+	var water := PackedByteArray()
+	var dense := PackedByteArray()
+	water.resize(n)
+	dense.resize(n)
+	for k in n:
+		var i := R.position.x + k % R.size.x
+		var j := R.position.y + k / R.size.x
+		water[k] = ras.water[ras.index(i, j)]
+		if CityA2Corridors.is_dense(ras, Vector2i(i, j), cfg.city_a2_fill_depth) and ras.territory(i, j) != CitySolaceDistrict.TERR:
+			dense[k] = 1
+	var core := CityLowRise.core_mask(R, res["kind"], water, dense, K_PARK, cfg.city_a2_low_exclude)
+	var cells: Array = res["cells"]
+	var target := (cfg.city_a2_low_target.x + cfg.city_a2_low_target.y) * 0.5
+	for _pass in 4:
+		var an := CityLowRise.analyse(R, cells, core, cfg.city_a2_low_block, cfg.city_a2_low_frac)
+		var members: Array = an["members"]
+		var low: Array = an["low"]
+		if members.is_empty():
+			return
+		var share := float(low.size()) / float(members.size())
+		if share >= cfg.city_a2_low_target.x and share <= cfg.city_a2_low_target.y:
+			return
+		var want := roundi(target * float(members.size()))
+		var order: Array = []
+		var lowset := {}
+		for ci: int in low:
+			lowset[ci] = true
+		for ci: int in members:
+			var c: Rect2i = (cells[ci] as Dictionary)["cell"]
+			var movable := not plan.a2_sites.has(c.end - Vector2i.ONE)
+			for q in hq_centres:
+				if Vector2(c.get_center()).distance_to(q) < cfg.city_a2_hq_rise_lots * 0.25:
+					movable = false
+			if movable and ((share < cfg.city_a2_low_target.x and not lowset.has(ci)) or (share > cfg.city_a2_low_target.y and lowset.has(ci))):
+				order.append([CityMeshKit.hash01(SPIKE_SALT + 11, c.position.x, c.position.y), ci])
+		order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+		var need := absi(want - low.size())
+		for e in mini(need, order.size()):
+			var ci: int = order[e][1]
+			var top := CityLowRise.cell_top(cells[ci])
+			if top <= 0.0:
+				continue
+			var goal: float = float(an["median"][ci]) * (cfg.city_a2_low_frac * 0.9 if share < cfg.city_a2_low_target.x else cfg.city_a2_low_frac * 1.2)
+			var f := goal / top
+			for ex: Dictionary in (cells[ci] as Dictionary)["extrusions"]:
+				ex["h"] = float(ex["h"]) * f
+				if float(ex["z0"]) > 0.0:
+					ex["z0"] = float(ex["z0"]) * f
+
+
+## P1 rule 10: the draw (0..1) that decides whether sprawl lot `l` thins: the lot's own jitter, or with `city_a2_sprawl_block` > 0 the hash of
+## its block of that many lots, so the sprawl thins in whole blocks.
+static func _sprawl_jitter(t: CityA2Terrain, cfg: CampaignConfigData, l: Vector2i) -> float:
+	if cfg.city_a2_sprawl_block > 0:
+		var b := float(cfg.city_a2_sprawl_block)
+		return CityMeshKit.hash01(SPIKE_SALT + 9, floori(float(l.x) / b), floori(float(l.y) / b))
+	return t.jitter(l.x, l.y)
 
 
 ## LOOK L5: the chance (0..1) lot `l` past the outer ring keeps its building: the sprawl's fade past the ring (moved by the
@@ -561,11 +846,40 @@ static func _site_zone(plan: CityPlan, reach: int) -> Dictionary:
 	return out
 
 
+## True when a lot of `set` lies within `r` lots (Chebyshev) of `l`.
+static func _near_lot_in(set: Dictionary, l: Vector2i, r: int) -> bool:
+	for dj in range(-r, r + 1):
+		for di in range(-r, r + 1):
+			if set.has(l + Vector2i(di, dj)):
+				return true
+	return false
+
+
+## True when lot `l` is a Site's lot or one of its 8 neighbours.
+static func _site_ring(plan: CityPlan, l: Vector2i) -> bool:
+	for dj in range(-1, 2):
+		for di in range(-1, 2):
+			if plan.a2_sites.has(l + Vector2i(di, dj)):
+				return true
+	return false
+
+
 ## True when lot `l` is within SITE_KEEP lots of a Site's lot (its buildings stay).
 static func _near_site(plan: CityPlan, l: Vector2i) -> bool:
 	for dj in range(-SITE_KEEP, SITE_KEEP + 1):
 		for di in range(-SITE_KEEP, SITE_KEEP + 1):
 			if plan.a2_sites.has(l + Vector2i(di, dj)):
+				return true
+	return false
+
+
+## True when lot `l` has a street or plaza lot as a 4-neighbour.
+static func _fronted(kind: PackedByteArray, R: Rect2i, l: Vector2i) -> bool:
+	for d in DIRS:
+		var q := l + d
+		if R.has_point(q):
+			var k := kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)]
+			if k == K_STREET or k == K_PLAZA:
 				return true
 	return false
 
@@ -597,17 +911,48 @@ static func _height_kind(ras: CityA2Raster, cfg: CampaignConfigData, l: Vector2i
 
 
 ## A building cell's extrusions (lots, height px): one prism, or a base and a setback tower over `city_a2_setback_from`.
+## Round 42 (ART CALL 43): the low-break probability multiplier of `cell`: `city_a2_low_break_corr_k` when a corridor lot (a highway, rail, wall or ramp corridor) lies within 3 lots, else 1.
+static func _corridor_low_k(cfg: CampaignConfigData, corr: Dictionary, cell: Rect2i) -> float:
+	if cfg.city_a2_low_break_corr_k == 1.0 or corr.is_empty():
+		return 1.0
+	for dj in range(-3, 4):
+		for di in range(-3, 4):
+			if corr.has(cell.position + Vector2i(di, dj)):
+				return cfg.city_a2_low_break_corr_k
+	return 1.0
+
+
 static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i, cell_id: StringName, hq_centres: Array[Vector2],
-		px_per_bu: float, rng: RandomNumberGenerator, t: CityA2Terrain = null, sites: Dictionary = {}, on_street: bool = false, near_hq: bool = false, sol: bool = false) -> Array:
+		px_per_bu: float, rng: RandomNumberGenerator, t: CityA2Terrain = null, sites: Dictionary = {}, on_street: bool = false, near_hq: bool = false, sol: bool = false,
+		hmul: float = 1.0, field_salt: int = 0, low_k: float = 1.0) -> Array:
 	var f := cell.end - Vector2i.ONE
 	var terr := ras.territory(f.x, f.y)
 	var hk := _height_kind(ras, cfg, f, terr, cell_id)
 	var hr: Vector2 = cfg.city_a2_heights[hk]
 	var hp := float(cfg.city_a2_height_pow.get(hk, 1.0))
-	var h := _curve(rng.randf(), hr, hp)
+	var u := rng.randf()
+	var m := 1.0
+	var brk := false
+	if cfg.city_a2_height_block > 0:
+		# P1 rules 7 and 8: smooth block-scale noise, the neighbouring territory's range blended in across the border, a falloff from
+		# the Old City centre, the edge step-down (`hmul`, from the caller) and a few low breaks in the dense zone.
+		var pair := ras.territory_pair(f.x, f.y)
+		var second: StringName = pair[1]
+		if second != terr and float(pair[2]) > 0.0:
+			var hk2 := _height_kind(ras, cfg, f, second, cell_id)
+			hr = hr.lerp(cfg.city_a2_heights[hk2], 0.5 * float(pair[2]) * cfg.city_a2_border_mix)
+		u = lerpf(_vnoise(f, cfg.city_a2_height_block, field_salt), u, cfg.city_a2_height_jitter)
+		var cf := cfg.city_a2_core_falloff
+		var dc := Vector2(cell.get_center()).distance_to(ras.lot_of(ras.a2.old_city_centre))
+		m = hmul * lerpf(1.0, cf.x, clampf((dc - cf.y) / maxf(cf.z - cf.y, 0.001), 0.0, 1.0))
+		brk = not near_hq and not sites.has(f) and cfg.city_a2_low_break > 0.0 \
+				and CityMeshKit.hash01(SPIKE_SALT + 7, cell.position.x, cell.position.y) < cfg.city_a2_low_break * low_k \
+				and cfg.city_a2_fill_depth > 0.0 and CityA2Corridors.is_dense(ras, f, cfg.city_a2_fill_depth)
+	var h := _curve(u, hr, hp) * m
 	# LOOK L5: a few lots stand out of the roofline (a hash of the lot: no extra draw from the layout stream); none within
 	# `city_a2_spike_hq_clear` lots of an HQ (the NA-11c HQ zone: no spike there, nothing over its cap).
 	var spike := 1.0
+	# (Round 41 limited spikes to the dense zone; round 42 reverted it: the apron tower is a Site and the layout-rules test counts the spikes.)
 	if not near_hq and CityMeshKit.hash01(SPIKE_SALT, cell.position.x, cell.position.y) < cfg.city_a2_height_spike.x:
 		spike = cfg.city_a2_height_spike.y
 	h *= spike
@@ -625,6 +970,8 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 		near = minf(near, c.distance_to(q))
 	var rise := 1.0 + cfg.city_a2_hq_rise * maxf(0.0, 1.0 - near / cfg.city_a2_hq_rise_lots)
 	h *= rise
+	if brk:
+		h = minf(h, hr.x * cfg.city_a2_low_k)
 	if sol:
 		# Solace district layout (A-070): mid-rise blocks, a fraction of the A2 Solace height, never under N storeys.
 		h = maxf(h * cfg.city_sol_height_k, float(cfg.city_sol_min_floors) * NetrunArtUnits.floor_bu())
@@ -649,6 +996,10 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 			var lo := Vector2(cell.position) + Vector2(0.5 * (q % 2), 0.5 * (q / 2)) + Vector2(si, si)
 			var hi := lo + Vector2(0.5 - 2.0 * si, 0.5 - 2.0 * si)
 			var hq := _curve(rng.randf(), hr, hp) * cfg.city_a2_sub_h_k * rise * spike
+			if cfg.city_a2_height_block > 0:
+				hq = _curve(clampf(u + (rng.randf() - 0.5) * 0.3 * cfg.city_a2_height_jitter, 0.0, 1.0), hr, hp) * cfg.city_a2_sub_h_k * rise * spike * m
+				if brk:
+					hq = minf(hq, hr.x * cfg.city_a2_low_k)
 			if t != null:
 				hq *= lerpf(cfg.city_a2_dwindle_h_min, 1.0, _keep(t, cfg, f))
 			if z_sink > 0.0:
@@ -665,6 +1016,23 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	else:
 		out.append(_extrusion(cell, ins, 0.0, h * px_per_bu, taper, ink, terr, key))
 	return out
+
+
+## Smooth value noise (0..1) at lot `l`: bilinear over a lattice of `block` lots, hashed from the lot corner and `salt`.
+static func _vnoise(l: Vector2i, block: int, salt: int) -> float:
+	var gx := (float(l.x) + 0.5) / float(block)
+	var gy := (float(l.y) + 0.5) / float(block)
+	var x0 := floori(gx)
+	var y0 := floori(gy)
+	var tx := gx - float(x0)
+	var ty := gy - float(y0)
+	tx = tx * tx * (3.0 - 2.0 * tx)
+	ty = ty * ty * (3.0 - 2.0 * ty)
+	var a := CityMeshKit.hash01(FIELD_SALT + salt, x0, y0)
+	var b := CityMeshKit.hash01(FIELD_SALT + salt, x0 + 1, y0)
+	var c := CityMeshKit.hash01(FIELD_SALT + salt, x0, y0 + 1)
+	var d := CityMeshKit.hash01(FIELD_SALT + salt, x0 + 1, y0 + 1)
+	return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), ty)
 
 
 static func _extrusion(cell: Rect2i, ins: float, z0: float, h: float, taper: float, ink: Color, terr: StringName, key: int) -> Dictionary:

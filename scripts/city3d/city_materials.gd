@@ -54,6 +54,8 @@ static func building(cfg: CityConfig, inks: Array[Color]) -> ShaderMaterial:
 	m.set_shader_parameter("window_dim_min", cfg.window_dim_min)
 	m.set_shader_parameter("window_gain", cfg.window_gain)
 	m.set_shader_parameter("trim_bu", cfg.roof_trim_bu)
+	m.set_shader_parameter("trim_dim", cfg.roof_trim_dim)
+	m.set_shader_parameter("trim_tint", cfg.roof_trim_tint)
 	m.set_shader_parameter("neon_gain", cfg.neon_gain)
 	m.set_shader_parameter("ledge_every", cfg.ledge_every)
 	m.set_shader_parameter("ledge_bu", cfg.ledge_bu)
@@ -78,6 +80,7 @@ static func ground(cfg: CityConfig, lane: bool) -> ShaderMaterial:
 	m.shader = GROUND
 	ramp(cfg, m)
 	m.set_shader_parameter("lane", lane)
+	m.set_shader_parameter("tag_rough", CityGradeLook.park_class())
 	return m
 
 
@@ -117,6 +120,7 @@ static func post(cfg: CityConfig, q: Dictionary, ground_tex: Texture2D) -> Shade
 	m.set_shader_parameter("map_contrast", cfg.map_contrast)
 	m.set_shader_parameter("map_mid", cfg.map_mid)
 	m.set_shader_parameter("map_bloom", cfg.map_bloom)
+	CityGradeLook.apply(m, int(q["tier"]), cfg)
 	return m
 
 

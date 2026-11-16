@@ -12,6 +12,10 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 #include "res://addons/rc_look/shaders/rc_look.gdshaderinc"
 
 uniform bool void_mode = false;
+// G1: the water's material class tag (CityGradeConfig.water_class_rough; under 0.5 = not a building); 0 keeps the old tag.
+uniform float class_rough = 0.0;
+// G1 round 9: the class tag of a river lot (vertex alpha under 0.9); 0 = the old tag.
+uniform float river_class = 0.0;
 uniform float night = 1.0;
 uniform vec3 deep_night;
 uniform vec3 deep_day;
@@ -56,7 +60,7 @@ void vertex() {
 }
 
 void fragment() {
-	ROUGHNESS = 0.0;
+	ROUGHNESS = COLOR.a < 0.9 ? river_class : class_rough;
 	ALBEDO = vec3(0.0);
 	float gain = mix(1.0, look_gain, look_blend);
 	if (void_mode) {

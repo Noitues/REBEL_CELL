@@ -21,7 +21,7 @@ func before_each() -> void:
 
 
 func before_all() -> void:
-	model = CityModel.build(cfg, 7, PART)
+	model = CityModel.build(cfg, 7, CityWindow.densest(7, 64))  # a dense built window of the layout, wider than PART so distant blocks remain (the fixed PART went to park with layout P1)
 
 
 func after_each() -> void:

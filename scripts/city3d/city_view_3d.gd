@@ -58,6 +58,8 @@ var cfg: CityConfig = CONFIG
 ## The city seed (NeonCity.city_seed; NA-12: the running campaign's city, CityPlan.current_seed).
 var city_seed: int = CityPlan.current_seed()
 var model: CityModel = null
+## Round 23 / 27: the raid city's corporation colours (CityCorpColor: bodies, window hues, neon outlines) are on; the street netrun's view turns them off.
+var art_look: bool = true
 var iso: CityIsoCamera = null
 var camera: Camera3D
 var quality: Dictionary = {}
@@ -314,6 +316,14 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		for m in [_building_mat, _ground_mat, _lane_mat, _outer_mat]:
 			if m != null:
 				(m as ShaderMaterial).set_shader_parameter(names[k], Vector3(col.r, col.g, col.b))
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		for gm6: ShaderMaterial in [_ground_mat, _lane_mat, _outer_mat]:
+			if gm6 != null:
+				for k8 in 3:
+					gm6.set_shader_parameter(names[k8], Vector3(cfg.r6_ground_ramp[k8].r, cfg.r6_ground_ramp[k8].g, cfg.r6_ground_ramp[k8].b))  # round 32: a neutral ramp for the ground (the violet building ramp tinted it)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		for k6 in 3:
+			_building_mat.set_shader_parameter(names[k6], Vector3(cfg.r6_ramp[k6].r, cfg.r6_ramp[k6].g, cfg.r6_ramp[k6].b))  # round 28: three hard bands, light enough to read as muted concrete
 	if _compound_aaa.is_empty():
 		_building_mat.set_shader_parameter(&"kit_dark", 1.0)
 		_building_mat.set_shader_parameter(&"kit_band_k", 1.0)
@@ -331,6 +341,26 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		_ground_mat.set_shader_parameter(&"cloud_edge", cfg.whole_cloud_edge)
 	_building_mat.set_shader_parameter(&"window_gain", lerpf(float(day["window_gain"]), cfg.window_gain, night_share))
 	_building_mat.set_shader_parameter(&"neon_gain", lerpf(float(day["neon_gain"]), cfg.neon_gain, night_share))
+	if CityGradeLook.active(int(quality.get("tier", 0))):
+		# G1: the plates towers carry bright, dense window grids.
+		var gc := CityGradeLook.config()
+		_building_mat.set_shader_parameter(&"window_gain", lerpf(float(day["window_gain"]), cfg.window_gain * gc.window_gain_k, night_share))
+		_building_mat.set_shader_parameter(&"window_share", cfg.window_share * gc.window_share_k)
+		_building_mat.set_shader_parameter(&"window_pitch", cfg.window_pitch * gc.window_pitch_k)
+		_building_mat.set_shader_parameter(&"window_size", cfg.window_size * gc.window_size_k)
+		_building_mat.set_shader_parameter(&"window_all", 1.0 if gc.window_all else 0.0)
+		if gc.window_dim_min >= 0.0:
+			_building_mat.set_shader_parameter(&"window_dim_min", gc.window_dim_min)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		# Round 28 (designer: the city returns to the round-6 look): sparse small square windows, hard toon bands with a wide tone jitter per facet.
+		_building_mat.set_shader_parameter(&"window_pitch", cfg.r6_window_pitch)
+		_building_mat.set_shader_parameter(&"window_size", cfg.r6_window_size)
+		_building_mat.set_shader_parameter(&"window_share", cfg.r6_window_share)
+		_building_mat.set_shader_parameter(&"window_all", 1.0)
+		_building_mat.set_shader_parameter(&"window_gain", cfg.r6_window_gain)
+		_building_mat.set_shader_parameter(&"window_dim_min", 0.75)
+		_building_mat.set_shader_parameter(&"tone_min", cfg.r6_tone.x)
+		_building_mat.set_shader_parameter(&"tone_max", cfg.r6_tone.y)
 	CitySolaceKit.apply_material(_building_mat, cfg, night_share)
 	# LOOK L5: the whole-city night keeps the plate's neutral charcoal air, not the map's violet haze and grade.
 	var n_haze: Color = cfg.whole_night_haze if whole_look else cfg.haze
@@ -822,9 +852,39 @@ func _whole_building() -> void:
 		var pc := Palette.corp_color(corp)
 		tc.append(Vector3(pc.r, pc.g, pc.b))
 	_building_mat.set_shader_parameter(&"terr_colors", tc)
-	_building_mat.set_shader_parameter(&"terr_win_k", cfg.whole_terr_win_k * night_share if whole_look else 0.0)
-	_building_mat.set_shader_parameter(&"terr_wall_emit", cfg.whole_terr_wall_emit * night_share if whole_look else 0.0)
-	_building_mat.set_shader_parameter(&"terr_albedo_k", cfg.whole_terr_albedo_k * (1.0 - night_share) if whole_look else 0.0)
+	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.corp_color_on and art_look else 0.0)
+	var at_: Array[Vector4] = [Vector4(0, 0, 0, 0)]
+	var ag_: Array[float] = [1.0]
+	for ak in cfg.corp_order.size():
+		var ac := CityCorpColor.color_of(cfg, ak + 1)
+		at_.append(Vector4(ac.r, ac.g, ac.b, 0.95))
+		ag_.append(cfg.corp_window_gain)
+	while at_.size() < 8:
+		at_.append(Vector4(0, 0, 0, 0))
+		ag_.append(1.0)
+	_building_mat.set_shader_parameter(&"art_tint", at_)
+	_building_mat.set_shader_parameter(&"art_gain", PackedFloat32Array(ag_))
+	_building_mat.set_shader_parameter(&"art_lit", cfg.corp_window_lit)
+	_building_mat.set_shader_parameter(&"art_neon", Vector4(cfg.corp_neon_share, cfg.corp_neon_roof_share, cfg.corp_neon_bu, cfg.corp_neon_emit * night_share))
+	if art_look and cfg.r6_look and _post != null:
+		_post.set_shader_parameter(&"bloom", cfg.r6_bloom)
+		_post.set_shader_parameter(&"map_saturation", cfg.r6_saturation)
+		_post.set_shader_parameter(&"map_contrast", cfg.r6_contrast)
+		_post.set_shader_parameter(&"haze_k", cfg.r6_haze_k)
+		_post.set_shader_parameter(&"fog_amount", cfg.r6_fog)
+		_post.set_shader_parameter(&"ink_alpha", cfg.r6_ink_alpha)
+		_post.set_shader_parameter(&"ink_depth_edge", cfg.r6_ink_depth)
+		_post.set_shader_parameter(&"ink_wobble_px", cfg.r6_ink_wobble)
+		for gm: ShaderMaterial in [_ground_mat, _outer_mat]:
+			if gm != null:
+				for k7 in 3:
+					gm.set_shader_parameter([&"ramp_shadow", &"ramp_mid", &"ramp_lit"][k7], Vector3(cfg.r6_ground_ramp[k7].r, cfg.r6_ground_ramp[k7].g, cfg.r6_ground_ramp[k7].b))  # round 32: a neutral ramp (the violet building ramp tinted the ground)
+		if _ground_mat != null:
+			_ground_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_ground_mul.r, cfg.r6_ground_mul.g, cfg.r6_ground_mul.b))
+		if _outer_mat != null:
+			_outer_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_sea_mul.r, cfg.r6_sea_mul.g, cfg.r6_sea_mul.b))
+		for m6: ShaderMaterial in [_ground_mat, _building_mat]:
+			m6.set_shader_parameter(&"spill_gain", 0.0)  # round 28: no pink street spill; the sign and neon haze fans carry the light spill
 	_whole_road_glow()
 	for m: ShaderMaterial in [_ground_mat, _outer_mat]:
 		if whole_look:
@@ -1031,6 +1091,8 @@ func set_iso(cam: CityIsoCamera) -> void:
 		return
 	camera.global_transform = iso.transform()
 	camera.size = iso.ortho
+	if _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * (0.6 + 160.0 / maxf(iso.ortho, 20.0)))  # round 28: the ink keeps its weight as the camera zooms
 	_ground_cam.global_transform = camera.global_transform
 	_ground_cam.size = iso.ortho
 	if water != null:
@@ -1042,6 +1104,9 @@ func set_iso(cam: CityIsoCamera) -> void:
 	_post.set_shader_parameter("cam_distance", iso.eye_distance())
 	var lod := view_lod(cfg, iso.ortho, band_lock)
 	var op := CityLod.opacity(cfg, lod)
+	# G1: under the grade the buildings are opaque (the plates are): no ground pass shows the roads through them.
+	if CityGradeLook.opaque_buildings(int(quality.get("tier", 0))):
+		op = 1.0
 	var city := CityLod.city_share(cfg, lod)
 	_post.set_shader_parameter("opacity", op)
 	_post.set_shader_parameter("has_ground", op < 0.999)
@@ -1221,12 +1286,16 @@ func _build_scene() -> void:
 	outer.position = Vector3(0, -0.05, 0)
 	var om := CityMaterials.ground(cfg, false)
 	om.set_shader_parameter(&"band_soft", cfg.outer_land_band_soft)
+	outer.set_instance_shader_parameter(&"class_rough", CityGradeLook.outer_class())
 	_outer_mat = om
 	outer.material_override = om
 	outer.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	outer.visible = _outer_ground_on  # B2: a street-level close-up hides it (show_outer_ground)
 	layer(&"ground").add_child(outer)
 	_post = CityMaterials.post(cfg, quality, _ground_vp.get_texture())
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"g1_level", cfg.r6_grade_level)  # round 28: the cel + ink post, no realism grade
+	_post.set_shader_parameter(&"g1_finish_2d", finish_2d)
 	var qm := QuadMesh.new()
 	qm.size = Vector2(2, 2)
 	var post_mi := MeshInstance3D.new()
@@ -1288,7 +1357,9 @@ func _sync_map_mode() -> void:
 	var g := map_grade(cfg, band_lock)
 	_post.set_shader_parameter(&"map_saturation", g["saturation"])
 	_post.set_shader_parameter(&"map_contrast", g["contrast"])
-	_veil_mi.visible = map_mode and bool(g["veil"])
+	# G1: the graded raid city replaces the map greying and its veil.
+	var graded: bool = CityGradeLook.active(int(quality.get("tier", 0)))
+	_veil_mi.visible = map_mode and bool(g["veil"]) and not graded
 	for m in [_net_mat, _net_xray_mat]:
 		(m as ShaderMaterial).set_shader_parameter(&"halo", cfg.net_halo * (cfg.map_net_halo if map_mode or ring_halos else 1.0))
 		# B3 (D5): no glow discs under the map's nodes, a thin halo ring round each instead.
@@ -1435,6 +1506,14 @@ func _on_model(m: CityModel) -> void:
 	model = m
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
+	_build_pockets(m)
+	_build_wall_skip(m)
+	if art_look:
+		CityCorpColor.prepare(cfg, m.hqs, m.prisms, m.city_seed)
+		CityCorpColor.traffic = CityTrafficCorp.make(cfg, m.hqs, m.city_seed) if cfg.traffic_corp_colour_on else null
+	else:
+		CityCorpColor.kinds.clear()
+		CityCorpColor.traffic = null
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
@@ -1444,6 +1523,11 @@ func _on_model(m: CityModel) -> void:
 	_build_water(m)
 	_build_land(m)
 	_build_features(m)
+	_build_facades()
+	_build_terrain_tex(m)
+	_build_lamps(m)
+	_build_neon(m)
+	_build_park_dress(m)
 	if can_render():
 		CityChunkGeometry.start(cfg, m)  # jack-in prewarm: every chunk's ground, parks and lanes on worker threads
 	if network != null and m.terrain != null:
@@ -1561,10 +1645,18 @@ func _attach_land(m: CityModel) -> void:
 	land = MeshInstance3D.new()
 	land.name = "OuterLand"
 	land.mesh = mesh
-	land.material_override = _ground_mat  # CITY-A2 r2: the city's own ground material (day ramp, spill): one surface, one tone
+	if art_look and cfg.corp_color_on and cfg.r6_look and cfg.r6_bay_on:
+		# Round 34 (designer: the land past the city is the bay): the OuterLand expanse draws as opaque deep water in the river's blue family.
+		var bm := CityMaterials.ground(cfg, false)
+		bm.set_shader_parameter(&"bay", Vector4(cfg.r6_bay.r, cfg.r6_bay.g, cfg.r6_bay.b, 1.0))
+		bm.set_shader_parameter(&"bay_var", cfg.r6_bay_var)
+		land.material_override = bm
+	else:
+		land.material_override = _ground_mat  # CITY-A2 r2: the city's own ground material (day ramp, spill): one surface, one tone
 	land.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	land.visible = _outer_ground_on
+	land.set_instance_shader_parameter(&"class_rough", CityGradeLook.outer_class())
 	layer(&"ground").add_child(land)
 	_whole_shadows()
 	var outer := layer(&"ground").get_node_or_null(^"OuterGround") as Node3D
@@ -1577,10 +1669,435 @@ func _attach_land(m: CityModel) -> void:
 		vg.name = "Vegetation"
 		vg.multimesh = vm
 		vg.material_override = _ground_mat
+		vg.set_instance_shader_parameter(&"class_rough", CityGradeLook.park_class())
 		vg.layers = 1 << (WORLD_LAYER - 1)
 		vg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		vg.visible = whole_look
 		land.add_child(vg)
+
+
+## G1: the terrain height over the city rect as a texture (one texel per lot, R = height BU) for the grade post: height above ground tells the street from a bridge deck.
+func _build_terrain_tex(m: CityModel) -> void:
+	if _post == null or not can_render():
+		return
+	var r: Rect2i = cfg.city_rect
+	var img := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			img.set_pixel(x, y, Color(m.ground_at(Vector2(float(r.position.x + x) + 0.5, float(r.position.y + y) + 0.5)), 0.0, 0.0))
+	# The roof height of every lot (the tallest prism over it, else the ground): the height field the sky visibility reads, built from the layout at load, any seed.
+	var himg := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			himg.set_pixel(x, y, Color(img.get_pixel(x, y).r, 0.0, 0.0))
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := CityShapeKit.field_height(cfg, pr)
+		for yy in range(maxi(cell.position.y, r.position.y), mini(cell.end.y, r.end.y)):
+			for xx in range(maxi(cell.position.x, r.position.x), mini(cell.end.x, r.end.x)):
+				var c := himg.get_pixel(xx - r.position.x, yy - r.position.y)
+				if top > c.r:
+					himg.set_pixel(xx - r.position.x, yy - r.position.y, Color(top, 0.0, 0.0))
+	_post.set_shader_parameter(&"g1_height_tex", ImageTexture.create_from_image(himg))
+	var o := lot_world(Vector2(r.position))
+	_post.set_shader_parameter(&"g1_terrain_tex", ImageTexture.create_from_image(img))
+	_post.set_shader_parameter(&"g1_terrain_rect", Vector4(o.x, o.z, float(r.size.x) * cfg.lot_bu, float(r.size.y) * cfg.lot_bu))
+
+
+## G1 round 9: the street lamps from the road network (CityLampPlan) as the post's lamp grid: kerb lamps along the streets, the intersection corners, plaza edges, bridge rails and
+## the river quay. None when the grade is off or headless.
+var lamp_lots: PackedVector2Array = PackedVector2Array()
+## The A2 road classes that run on elevated decks.
+const HIGHWAY_CLASSES: Array[StringName] = [&"ring", &"motorway", &"truck"]
+
+
+func _build_lamps(m: CityModel) -> void:
+	if _post == null or not can_render():
+		return
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	var rect: Rect2i = cfg.city_rect
+	var gcfg := CityGradeLook.config()
+	var is_river := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)
+	var is_water := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_water(i, j)
+	var road := {}
+	for st: Dictionary in m.streets:
+		road[st["lot"]] = true
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+		road[pz["lot"]] = true
+	# The lots a building stands on: a street with none beside it runs through open ground and stays dark.
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var bc: Rect2i = pr["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	lamp_lots = CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_per_lot, built, m.city_seed, gcfg.lamp_plaza_spacing_lots)
+	# No streetlight on or beside an elevated highway (ring, motorway, truck road) or its ramps.
+	var hw: Array = []
+	if ras != null and ras.a2 != null:
+		for rd: Dictionary in ras.a2.roads:
+			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
+				hw.append_array(ras.road_lots[rd["id"]])
+		for ix: Dictionary in ras.a2.interchanges:
+			for pl: PackedVector2Array in ix["ramps"]:
+				for q in pl:
+					var ll := ras.lot_of(q)
+					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+	if ras != null:
+		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
+			for q in rpl:
+				var rl := ras.lot_of(q)
+				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
+	lamp_lots = CityLampPlan.without(lamp_lots, CityLampPlan.highway_zone(hw, gcfg.lamp_highway_reach_lots))
+	lamp_lots = CityLampPlan.merge(lamp_lots, pocket_lamp_lots)
+	# Avenues carry more light than side streets: the street's traffic scales its lamps (the busiest = 1).
+	var max_tr := 0.001
+	for st2: Dictionary in m.streets:
+		max_tr = maxf(max_tr, float(st2["traffic"]))
+	var mean_h := _local_mean_height(m, rect, gcfg.lamp_area_radius_lots)
+	var street_scale := {}
+	for st2: Dictionary in m.streets:
+		var sl: Vector2i = st2["lot"]
+		var mh := float(mean_h.get(sl, 0.0))
+		# The surrounding buildings' mean height blends smoothly from the low-rise scale to 1 (never a hard edge).
+		var area := lerpf(gcfg.lamp_low_scale, gcfg.lamp_high_scale, smoothstep(gcfg.lamp_area_h.x, gcfg.lamp_area_h.y, mh))
+		street_scale[sl] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0)) * area * gcfg.lamp_global_gain
+		if ras != null and ras.is_river(sl.x, sl.y):
+			# A bridge's lamp string is always the full warm amber, whatever the buildings round it.
+			street_scale[sl] = gcfg.lamp_global_gain
+	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
+	var o := lot_world(Vector2(rect.position))
+	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))
+	_post.set_shader_parameter(&"g1_lamp_grid", Vector4(o.x, o.z, float(img.get_width()), float(img.get_height())))
+
+
+## G1 round 10: pocket parks in the Solace sector (CitySolacePockets), visual only: the lots, the building left out there, the lamps at the street edge.
+var pocket_lots: Dictionary = {}
+## Prism indices the district wall route crosses: left out of the draw (view only) so the wall never clips a building.
+var wall_skip: Dictionary = {}
+var pocket_lamp_lots: PackedVector2Array = PackedVector2Array()
+var pocket_node: Node3D = null
+
+
+func _build_wall_skip(m: CityModel) -> void:
+	wall_skip.clear()
+	if not cfg.a2_walls_draw and not cfg.a2_rails_draw:
+		return
+	var plan := CityPlan.for_seed(m.city_seed)
+	for n in CityA2Features.wall_clash(cfg, CityA2Features.wall_segments(cfg, plan), m.prisms):
+		wall_skip[int(n)] = true
+	if cfg.a2_rails_draw:
+		for n in CityA2Features.wall_clash(cfg, CityA2Features.rail_segments(cfg, plan), m.prisms, 1.0, cfg.a2_rail_under_half_bu + 2.5):
+			wall_skip[int(n)] = true
+
+
+func _build_pockets(m: CityModel) -> void:
+	if pocket_node != null:
+		pocket_node.queue_free()
+		pocket_node = null
+	pocket_lots.clear()
+	pocket_lamp_lots = PackedVector2Array()
+	if cfg.pocket_park_count <= 0 or m.terrain == null or not can_render():
+		return
+	var picks := CitySolacePockets.select(cfg, m)
+	if picks.is_empty():
+		return
+	var lots: Array[Vector2i] = []
+	var sol := {}
+	var lamps := PackedVector2Array()
+	for pk in picks:
+		pocket_lots[pk["lot"]] = true
+		lots.append(pk["lot"])
+		sol[pk["lot"]] = true
+		lamps.append_array(CitySolacePockets.lamps(pk, m.city_seed))
+	pocket_lamp_lots = lamps
+	var lawn := CityParkKit.mesh(cfg, lots, m.terrain, sol, true)
+	pocket_node = Node3D.new()
+	pocket_node.name = "PocketParks"
+	if lawn != null:
+		var mi := MeshInstance3D.new()
+		mi.mesh = lawn
+		mi.material_override = _ground_mat
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pocket_node.add_child(mi)
+	var st2 := SurfaceTool.new()
+	st2.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pcol := cfg.pocket_path_color
+	for pk in picks:
+		var q := CitySolacePockets.path_quad(pk, cfg.pocket_path_bu, cfg.lot_bu, func(p: Vector2, lift: float) -> Vector3: return lot_world(p, m.ground_at(p) + lift), cfg.park_lawn_lift * 3.0)
+		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+			for e: int in tri:
+				st2.set_color(Color(pcol.r, pcol.g, pcol.b, CityParkKit.TREE_TAG_ALPHA))
+				st2.add_vertex(q[e])
+	st2.generate_normals()
+	var pm := MeshInstance3D.new()
+	pm.mesh = st2.commit()
+	pm.material_override = _ground_mat
+	pm.layers = 1 << (WORLD_LAYER - 1)
+	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pocket_node.add_child(pm)
+	add_to_layer(&"props", pocket_node)
+
+
+## The mean height (BU) of the buildings within `radius` lots of each street lot (lot -> float), a box blur of the per-lot tallest roof: the local building height the lamp scale reads.
+func _local_mean_height(m: CityModel, rect: Rect2i, radius: int) -> Dictionary:
+	var w := rect.size.x
+	var hh := rect.size.y
+	var sum := PackedFloat32Array()
+	var cnt := PackedFloat32Array()
+	sum.resize(w * hh)
+	cnt.resize(w * hh)
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := float(pr["y0"]) + float(pr["h"])
+		for yy in range(maxi(cell.position.y, rect.position.y), mini(cell.end.y, rect.end.y)):
+			for xx in range(maxi(cell.position.x, rect.position.x), mini(cell.end.x, rect.end.x)):
+				var i := (yy - rect.position.y) * w + (xx - rect.position.x)
+				sum[i] = maxf(sum[i], top)
+				cnt[i] = 1.0
+	# Separable box blur of sum and count.
+	for pass_i in 2:
+		var ns := PackedFloat32Array()
+		var nc := PackedFloat32Array()
+		ns.resize(w * hh)
+		nc.resize(w * hh)
+		for y in hh:
+			for x in w:
+				var a := 0.0
+				var b := 0.0
+				for d in range(-radius, radius + 1):
+					var xx2 := x + d if pass_i == 0 else x
+					var yy2 := y if pass_i == 0 else y + d
+					if xx2 < 0 or yy2 < 0 or xx2 >= w or yy2 >= hh:
+						continue
+					a += sum[yy2 * w + xx2]
+					b += cnt[yy2 * w + xx2]
+				ns[y * w + x] = a
+				nc[y * w + x] = b
+		sum = ns
+		cnt = nc
+	var out := {}
+	for st: Dictionary in m.streets:
+		var l: Vector2i = st["lot"]
+		if not rect.has_point(l):
+			continue
+		var i2 := (l.y - rect.position.y) * w + (l.x - rect.position.x)
+		out[l] = sum[i2] / cnt[i2] if cnt[i2] > 0.5 else 0.0
+	return out
+
+
+## G1 round 10: the city's neon (CityNeonKit): hotspot screens, storefront glow, wet streaks, LED crowns, as one emissive mesh that keeps its colour through the grade (the neon class tag).
+var neon: MeshInstance3D = null
+var neon_quads: int = 0
+
+
+## Round 26: what the warm street strips need to stay off open ground, highways and the river: {"built": lot -> true (a building stands there), "is_river": Callable(i, j), "zone": lots in or beside an elevated highway or ramp}.
+func warm_strip_context(m: CityModel) -> Dictionary:
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	var rect: Rect2i = cfg.city_rect
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var bc: Rect2i = pr["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	var hw: Array = []
+	if ras != null and ras.a2 != null:
+		for rd: Dictionary in ras.a2.roads:
+			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
+				hw.append_array(ras.road_lots[rd["id"]])
+		for ix: Dictionary in ras.a2.interchanges:
+			for pl: PackedVector2Array in ix["ramps"]:
+				for q in pl:
+					var ll := ras.lot_of(q)
+					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
+			for q in rpl:
+				var rl := ras.lot_of(q)
+				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
+	return {"built": built, "zone": CityLampPlan.highway_zone(hw, CityGradeLook.config().lamp_highway_reach_lots),
+		"is_river": func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)}
+
+
+var park_dress_nodes: Array[Node3D] = []
+## Round 43: the bare lots the view dresses as lawn (BareDressLawn), so their chunk ground can sink under the lawn like a park lot's.
+var _dress_lawn_lots: Dictionary = {}
+
+
+## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
+func _build_park_dress(m: CityModel) -> void:
+	for nd in park_dress_nodes:
+		if is_instance_valid(nd):
+			nd.queue_free()
+	park_dress_nodes.clear()
+	_dress_lawn_lots.clear()
+	CityParkDress.no_tree.clear()
+	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
+		return
+	var zone: Dictionary = warm_strip_context(m)["zone"]
+	var park_list := CityParkKit.parks_in(m.city_seed, cfg.city_rect)
+	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, CitySolaceParkKit.lot_set(m.city_seed))
+	if cfg.apron_dress_on:
+		# Round 41: the bare lots of the city rect (the bay apron, plazas, empty slabs) are dressed view-side: quay + tree line + warehouses on the apron, lawn with trees elsewhere.
+		var ctx := warm_strip_context(m)
+		var street_set := {}
+		for st9: Dictionary in m.streets:
+			street_set[st9["lot"]] = true
+		var park_set := {}
+		for pl9 in park_list:
+			park_set[pl9] = true
+		var plan9 := CityPlan.for_seed(m.city_seed)
+		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
+		var tall_built := {}
+		for n10 in m.prisms.size():
+			var pr9: Dictionary = m.prisms[n10]
+			if wall_skip.has(n10) or _in_cleared(pr9["centre"]) or (pocket_lots.has((pr9["cell"] as Rect2i).position) and (pr9["cell"] as Rect2i).size == Vector2i.ONE):
+				continue  # round 42: a building the view does not draw leaves a bare lot
+			if float(pr9["h"]) >= 2.5:
+				var bc9: Rect2i = pr9["cell"]
+				for yy9 in range(bc9.position.y, bc9.end.y):
+					for xx9 in range(bc9.position.x, bc9.end.x):
+						tall_built[Vector2i(xx9, yy9)] = true
+		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
+		# Round 43: a street lot under a raised deck draws no street quad (the deck is the road), so its ground stayed bare grey; it counts as bare and is dressed with the lots around it.
+		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.deck_street_dress_on and cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
+		var bare := CityApronDress.bare_lots(cfg.city_rect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
+		for bl: Vector2i in bare:
+			if (ctx["zone"] as Dictionary).has(bl):
+				CityParkDress.no_tree[bl] = true  # lawn, no trees, under and beside the decks
+		var ap := CityApronDress.plan(cfg, m.city_seed, cfg.city_rect, bare, ctx["zone"])
+		var lots_l: Array[Vector2i] = []
+		lots_l.append_array(ap["lawn_lots"])
+		lots_l.append_array(ap["tree_lots"])
+		for dl: Vector2i in lots_l:
+			_dress_lawn_lots[dl] = true
+		if not lots_l.is_empty():
+			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true)
+			if lawn_mesh != null:
+				var lmi := MeshInstance3D.new()
+				lmi.name = "BareDressLawn"
+				lmi.mesh = lawn_mesh
+				lmi.material_override = _ground_mat
+				lmi.layers = 1 << (WORLD_LAYER - 1)
+				lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_to_layer(&"props", lmi)
+				park_dress_nodes.append(lmi)
+		var am := CityApronDress.meshes(cfg, ap, m.terrain)
+		if am["ground"] != null:
+			var ami := MeshInstance3D.new()
+			ami.name = "ApronDress"
+			ami.mesh = am["ground"]
+			ami.material_override = _ground_mat
+			ami.layers = 1 << (WORLD_LAYER - 1)
+			ami.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_to_layer(&"props", ami)
+			park_dress_nodes.append(ami)
+		if am["glow"] != null:
+			var agi := MeshInstance3D.new()
+			agi.name = "ApronDressGlow"
+			agi.mesh = am["glow"]
+			agi.material_override = _lane_mat
+			agi.layers = 1 << (WORLD_LAYER - 1)
+			agi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_to_layer(&"props", agi)
+			park_dress_nodes.append(agi)
+	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
+	if ms["ground"] != null:
+		var mi := MeshInstance3D.new()
+		mi.name = "ParkDress"
+		mi.mesh = ms["ground"]
+		mi.material_override = _ground_mat
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_to_layer(&"props", mi)
+		park_dress_nodes.append(mi)
+	if ms["glow"] != null:
+		var gi := MeshInstance3D.new()
+		gi.name = "ParkDressGlow"
+		gi.mesh = ms["glow"]
+		gi.material_override = _lane_mat
+		gi.layers = 1 << (WORLD_LAYER - 1)
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_to_layer(&"props", gi)
+		park_dress_nodes.append(gi)
+
+
+func _build_neon(m: CityModel) -> void:
+	if neon != null:
+		neon.queue_free()
+		neon = null
+	neon_quads = 0
+	if not can_render() or not cfg.neon_on or _post == null:
+		return
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+	# Round 39: a building the view does not draw (the wall / pocket skips, the cleared landmark rects) carries no neon: nothing may float over an empty lot.
+	var shown: Array[Dictionary] = []
+	for n9 in m.prisms.size():
+		var p9: Dictionary = m.prisms[n9]
+		if wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
+			continue
+		shown.append(p9)
+	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		var sc := warm_strip_context(m)
+		if not cfg.traffic_corp_colour_on:
+			quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
+		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
+		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
+	neon_quads = quads.size()
+	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
+	if msh == null:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/city/city_neon.gdshader")
+	mat.set_shader_parameter(&"legacy", 1.0 if cfg.neon_r12 else 0.0)
+	_post.set_shader_parameter(&"g1_neon_hue", 0.0 if cfg.neon_r12 else 1.0)
+	neon = MeshInstance3D.new()
+	neon.name = "Neon"
+	neon.mesh = msh
+	neon.material_override = mat
+	neon.layers = 1 << (WORLD_LAYER - 1)
+	var hz := CityNeonKit.mesh(quads, true)
+	if hz != null:
+		var hm := ShaderMaterial.new()
+		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
+		_neon_haze_mat = hm
+		hm.set_shader_parameter(&"raid_k", lerpf(1.0, _raid_haze, _raid_k))
+		var hi := MeshInstance3D.new()
+		hi.name = "NeonHaze"
+		hi.mesh = hz
+		hi.material_override = hm
+		hi.layers = 1 << (WORLD_LAYER - 1)
+		hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		neon.add_child(hi)
+	neon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_to_layer(&"props", neon)
+
+
+## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
+var facades: Node3D = null
+
+
+func _build_facades() -> void:
+	if facades != null:
+		facades.queue_free()
+		facades = null
+	if not can_render():
+		return
+	if art_look and cfg.corp_color_on:
+		return  # round 27: the plates' pale hero facades and signs are off (no fully white buildings; signs are the corporation-coloured neon quads)
+	facades = CityFacadeLook.build(city_seed, int(quality.get("tier", 0)))
+	if _post != null:
+		_post.set_shader_parameter(&"g1_plate_lights", 1.0 if facades != null else 0.0)
+	if facades != null:
+		add_to_layer(&"props", facades)
 
 
 ## CITY-A2 step 2: A2's roads by class, rails and stations, walls and checkpoints, the port, the drowned quarter and the
@@ -1623,6 +2140,23 @@ func _chunk_centre(key: Vector2i) -> Vector2:
 	return Vector2(w.x, w.z)
 
 
+## Round 43: lot -> BU the chunk ground of each lawn lot in `r` (the park lots `parks` and the dressed bare lots) sinks under its lawn (CityParkKit.ground_sink).
+func lawn_sink(r: Rect2i, parks: Array[Vector2i]) -> Dictionary:
+	var out := {}
+	if model == null or model.terrain == null or not cfg.park_ground_sink_on:
+		return out
+	var lots: Array[Vector2i] = []
+	lots.append_array(parks)
+	for dl: Vector2i in _dress_lawn_lots:
+		if r.has_point(dl):
+			lots.append(dl)
+	for l: Vector2i in lots:
+		var d := CityParkKit.ground_sink(cfg, model.terrain, l)
+		if d > 0.0:
+			out[l] = d
+	return out
+
+
 func _build_chunk(key: Vector2i) -> void:
 	var ch: Dictionary = model.chunks[key]
 	var idx := _chunk_prisms(key)
@@ -1662,13 +2196,29 @@ func _build_chunk(key: Vector2i) -> void:
 		for n: int in ch["streets"]:
 			streets.append(model.streets[n])
 	var g := MeshInstance3D.new()
-	g.mesh = (geo["ground"] as MeshBlueprint).to_mesh() if not geo.is_empty() else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
+	# Round 43 (lawn ground sink) and round 39 (park clearings) on the port's prewarm: CityChunkGeometry's shared arrays are the
+	# plain chunk (no view state); a chunk that carries this view's dressing builds that part here, on the main thread.
+	var chunk_parks := CityParkKit.parks_in(model.city_seed, r)
+	var sink := lawn_sink(r, chunk_parks)
+	var dressed := false
+	for pl: Vector2i in chunk_parks:
+		if CityParkDress.no_tree.has(pl):
+			dressed = true
+			break
+	if not geo.is_empty() and not sink.is_empty():
+		for n: int in ch["plazas"]:
+			plazas.append(model.plazas[n])
+		for n: int in ch["streets"]:
+			streets.append(model.streets[n])
+		g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain, sink)
+	else:
+		g.mesh = (geo["ground"] as MeshBlueprint).to_mesh() if not geo.is_empty() else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
 	g.material_override = _ground_mat
 	g.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(g)
 	# LOOK L5: the chunk's park lots as lawn and tree clumps (CityParkKit, the Blender plate's parks).
-	var pm: ArrayMesh = (MeshBlueprint.realize(geo["parks"]) as ArrayMesh) if not geo.is_empty() else CityParkKit.mesh(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
+	var pm: ArrayMesh = (MeshBlueprint.realize(geo["parks"]) as ArrayMesh) if not geo.is_empty() and not dressed else CityParkKit.mesh(cfg, chunk_parks, model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
 	if pm != null:
 		var pk := MeshInstance3D.new()
 		pk.name = "Parks"
@@ -1752,7 +2302,7 @@ func _add_grit(node: Node3D, n: int, out: Array) -> void:
 	mm.use_custom_data = true
 	mm.mesh = _grit_meshes[mk]
 	mm.instance_count = 1
-	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks)
+	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed, art_look)
 	mm.custom_aabb = model.chunk_aabb(pr["chunk"])
 	_inst_of[n] = [mm, 0]
 	if _w_over.has(n):
@@ -1785,7 +2335,7 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.use_custom_data = true
 		mm.mesh = CityMeshKit.family_mesh(cfg, fk, lod)
 		mm.instance_count = ids.size()
-		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks)
+		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look)
 		# A buffer written whole does not refresh the MultiMesh's bounds: the chunk's box
 		# (its prisms) is the cull box.
 		mm.custom_aabb = model.chunk_aabb(key)
@@ -1859,6 +2409,22 @@ func set_ink_keep(px_rect: Rect2) -> void:
 		_post.set_shader_parameter(&"ink_keep_feather", cfg.far_ink_feather_share * float(size.y))
 
 
+## G1: true while the host runs the 2D finish (set_finish_2d).
+var finish_2d: bool = false
+
+
+## G1: the 2D finish material for this view's quality tier (null when the grade is off or lite).
+func finish_material() -> ShaderMaterial:
+	return CityGradeLook.finish_material(int(quality.get("tier", 0)))
+
+
+## G1: tells the post whether the host runs the 2D finish (vignette, scanlines and grain then leave the 3D post).
+func set_finish_2d(on: bool) -> void:
+	finish_2d = on
+	if _post != null:
+		_post.set_shader_parameter(&"g1_finish_2d", on)
+
+
 ## LOOK-TOOLBOX: this view's post material (city_post), for a caller that owns a preset of its own (the combat
 ## backdrop's ink and grime: CityConfig.backdrop_post); null before the scene is built.
 ## LOOK-TOOLBOX: the whole-city dressing's node (CityA2Dress: port, cranes, ships, helicopters), or null.
@@ -1868,6 +2434,52 @@ func dress_node() -> Node3D:
 
 func post_material() -> ShaderMaterial:
 	return _post
+
+
+## Round 43: the raid-mode grade. While a raid is forecast, revealed and played the city steps back so the raid marks lead (a view-only dim: it changes no game state). `on` blends the grade in (or out)
+## over `look.raid_grade_secs`; `immediate` jumps (tests, captures). The numbers are TideLookData `raid_grade_*`. What draws after the post pass (the tide ribbon, the raid FX, the UI) stays ungraded.
+func set_raid_grade(on: bool, look: TideLookData, immediate: bool = false) -> void:
+	_raid_look = look
+	_raid_target = 1.0 if on else 0.0
+	if _raid_tween != null and _raid_tween.is_valid():
+		_raid_tween.kill()
+	_raid_tween = null
+	if look == null or immediate or look.raid_grade_secs <= 0.0 or not is_inside_tree() or not can_render():
+		_apply_raid_k(_raid_target)
+		return
+	_raid_tween = create_tween()
+	_raid_tween.tween_method(_apply_raid_k, _raid_k, _raid_target, look.raid_grade_secs * absf(_raid_target - _raid_k))
+
+
+## The raid grade's blend now (0 = off, 1 = full) and where it is heading.
+func raid_grade_k() -> float:
+	return _raid_k
+
+
+func raid_grade_target() -> float:
+	return _raid_target
+
+
+var _raid_k: float = 0.0
+var _raid_target: float = 0.0
+var _raid_haze: float = 1.0
+var _raid_look: TideLookData = null
+var _raid_tween: Tween = null
+var _neon_haze_mat: ShaderMaterial = null
+
+
+func _apply_raid_k(k: float) -> void:
+	_raid_k = clampf(k, 0.0, 1.0)
+	if _raid_look != null:
+		_raid_haze = _raid_look.raid_grade_haze
+	if _post != null and _raid_look != null:
+		_post.set_shader_parameter(&"raid_mix", _raid_k)
+		_post.set_shader_parameter(&"raid_building", _raid_look.raid_grade_building)
+		_post.set_shader_parameter(&"raid_neon", _raid_look.raid_grade_neon)
+		_post.set_shader_parameter(&"raid_ground", _raid_look.raid_grade_ground)
+		_post.set_shader_parameter(&"raid_water", _raid_look.raid_grade_water)
+	if _neon_haze_mat != null:
+		_neon_haze_mat.set_shader_parameter(&"raid_k", lerpf(1.0, _raid_haze, _raid_k))
 
 
 ## The ink weight (0..1) the post pass gives view pixel `p` (CPU mirror of city_post's ink box).
@@ -1890,7 +2502,7 @@ func _chunk_prisms(key: Vector2i) -> PackedInt32Array:
 		var pr := model.prisms[n]
 		if pr.get("hq", false) and _hidden_hq.has(pr["terr"]):
 			continue
-		if _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
+		if wall_skip.has(n) or (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
 			continue
 		idx.append(n)
 	return idx

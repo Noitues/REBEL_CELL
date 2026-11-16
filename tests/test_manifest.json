@@ -125,6 +125,34 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_lamp_plan.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_shape_kit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_interchange_kit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_neon_kit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_road_audit.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_grade.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_tide_fx_proto.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_tide_raid_screen.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
@@ -1534,6 +1562,34 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_site_builder.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lint.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lint_sweep.gd": {
+			"seconds": 170.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_city_layout_p0.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_layout_p1.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lawn_ground.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_traffic_corp.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_tide_raid_grade.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
 		}

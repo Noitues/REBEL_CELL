@@ -12605,3 +12605,52 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
 - **2026-11-15 Campaign B port S2:** `ProtoRng` (mulberry32 variant, bit for bit with explicit 32-bit masks), `ProtoNum` (JS rounding / floor / `|0` / `%` / imul / total-order sort) and `ProtoStreams` (eleven rng.json streams; `campaign` and `operatives` persist and are saved through `RngService.proto_*`, the rest are made on demand and saved by their owning state; forecasts use `copy()`). v2 streams stay until S10. Tests: `tests/unit/test_proto_rng.gd` against rng.json and `tests/fixtures/proto_rng/parity.json` (made by `tools/proto_web/export/rng_parity_table.js`).
 
 - **2026-11-15 FX1 (fast-tier reds after the Campaign B data slices):** (1) `test_n1_solace_only_names`: the imported row `BCampaignRulesData.corps` (`Halcyon, Meridian, Solace, Vantor, Orbis`) stays a faithful copy of the prototype export and no view reads it yet, so the N1 walk skips only that class:field (`UNREAD_FIELDS`); every other string of the row and of `content/b` is still checked. A slice that shows the corps list must gate it by the focus corp (Solace-only ruling, A-112) and then drop the entry. (2) `test_names_pass` PART2/PART3 scanned `content/b` as player text: `kind = "ATTACK"` etc. are enum words (`kind`, `target`, `archetype`, `rarity` lines of `content/b` are skipped) and DEFRAG is a Campaign B card of its own (the word is ignored on `content/b` strings only; the wheel-era slice name stays banned everywhere else). No page text edited, no re-export needed. (3) `test_no_bare_id_sort`: `tools/import_b` sorts go through `IdSort.sort_ids`.
+
+## G1: the raid city grade (art-pass look work, 2026-10-28, branch art/tide-proto)
+- Art-owned look change, no rules, flow, layout or `scripts/core` touched. The live raid city takes the tide plates' offline grade (P2 STYLE_CONTRACT section 2, P3 look) as real-time post work:
+  `CityGradeConfig` (`content/config/city_grade.tres`, every number) -> `CityGradeLook.apply` -> `g1_*` uniforms of `shaders/city/city_post.gdshader` (include `city_grade.gdshaderinc`).
+  When the grade runs (`level_for(tier) > 0`) it replaces the map mode's grey-down and veil on the raid city (the veil quad is hidden; the grade takes the map look as its input, as the plates did).
+- Quality: city tier 0 = level 1 (colour grade, lamp pools, water, haze, tone map, finish inside the 3D post); tier 1 = level 2 (+ wet-street reflections, light shafts, pool glow on neighbours);
+  tier 2 = level 3 (+ bloom, rain, and the finish moves to a 2D shader on the city view, `city_finish.gdshader`, via `NeonCity._view.material`). `enabled = false` is the old post exactly.
+- Material class tags written to `ROUGHNESS` (all under the building class 0.5 that the ink and see-through read): street 0, the land past the city and the sea 0.15 (`class_rough` instance uniform on the outer ground / land, uniform on the water),
+  park tree domes 0.30 (vertex alpha 0.5 of `CityParkKit` domes, `tag_rough` on the ground shader), buildings 1.0. The post reads the class to tell street from water from trees.
+- Baked plate data (seed-bound, regenerable by the scripts in `tools/look_parity/`): district warmth, light spill (the plates blue ambient / light bleed), the lamp lattice (the plates sin-hash cannot be reproduced in float32), and the 8 hero facades + 15 wordless signs
+  (`content/look/city_facades.tres`, keyed to `CityPlan.current_seed()` of campaign seed 7). Other seeds get the procedural warmth fallback, the mean spill and no facades until build ports the picker (see G1 NOTES, spec items).
+- New 3D parts: `CityFacadeLook` quads (render priority 5, after the post, depth-matched to the wall); a terrain height texture (`CityView3D._build_terrain_tex`) so the street mask can tell a bridge deck from the street.
+- Open for the designer: the plates blue ambient is a baked layer here; a real ambient / AO lighting model for the city would replace it for every seed.
+
+## City layout P0 and CityLint (art-pass branch art/city-layout-p0, 2026-10-29)
+- New pure audit `CityLint` (`scripts/core/city_lint.gd`, 19 rules; `CityLintFeed` reads a seed's layout into plain data; `tests/unit/test_city_lint*.gd`;
+  report by `python tools/city_lint_report.py`). Thresholds are `CityLint.DEFAULTS` (the campaign config has no lint section: lint tooling, not a game rule).
+  Baseline and after sweeps over 25 seeds: `docs/concepts/tide_raid/city_gen_eval/lint_sweep.md` (art-pass worktree).
+- Layout rules from CITY_GEN_EVAL section 3 (rules 1-4, 17), each behind config (schema: `city_a2_corridor_m`, `city_a2_hygiene_sweeps`, `city_a2_connect_reach`,
+  `city_a2_site_street_reach`, `city_a2_park_clear`, `city_a2_site_strict`; all off in the script default, on in the shipped config):
+  1. Corridors in metres (`CityA2Corridors`): the drawn highway / rail / wall / view-ramp polylines (tunnel stretches and wall gate gaps left out) clear every lot whose
+     square is within the class distance (K_GROUND -> K_BARE, a Site lot exempt). Seed-independent, cached.
+  2. Grid lines stop at park edges and never bridge a river inside a park; local street lots touching the sea are given back to the land (`CityA2Streets`).
+  3. Dead ends are pruned to a fixed point; street islands are joined by a carved street (<= `city_a2_connect_reach` lots) or dropped; islands that reach the rect edge
+     or lie over water (bridges) stay. Allowed ends are flagged in `lots["flagged"]`: plaza (A2 stations), cul_de_sac (a Site's street end), quay (an A2 road on the water or
+     along the shore: the plan owns those roads; no plan JSON was edited), plan_end (an A2 road ending on its own), site_street.
+  4. Plan contracts kept: HQ spots, Sites, river, parks, Solace re-lay (streets inside the Solace interior are ignored by the pass, as that district re-lays them).
+     Sites avoid A2 road / park / corridor lots when any heading allows it (`city_a2_site_strict`, else the old soft score); each Site outside the Solace lawn gets a street beside
+     it. The street records moved after the hygiene pass, so seeds draw their random numbers in the same stream order but over the tidied street set (layouts differ from before).
+- Side effects (not P0, measured): bare lots in the dense zone and buildings with no street frontage rise (corridors and pruned stubs open land). They are P1 inputs.
+- Open questions for the designer: (a) A2 roads running along the shore are treated as quays; moving them 1 lot inland needs a plan JSON change. (b) Solace Sites keep
+  their lawn ring and have no street (A-069).
+
+## City layout P1 (art-pass branch art/city-layout-p1, 2026-10-29)
+- CITY_GEN_EVAL section 3 rules 5-12, behind `city_a2_*` config (script defaults off, shipped config on; schema smoke check `City layout P1`).
+  1. Street hierarchy: one global grid, arterials every 8-12 lots across all districts, local streets splitting each cell with a period of 4-6 lots that drifts by at most one per
+     cell; arterials carry the arterial traffic class. A ground lot with no street beside it merges with an east/south neighbour that has one (1 x 2 building).
+  2. Height field: smooth value noise over 8-lot blocks, the neighbouring territory's range blended across territory borders, a falloff from the Old City centre, a step-down beside
+     parks and water (none inside the Solace lawn), low breaks steered into 3-4% of the dense core (`CityLowRise` is the one definition; core = dense zone, 4+ lots from water and parks,
+     Solace excluded). The steering runs before the Solace pass so nothing outside Solace depends on its layout flag.
+  3. Waterfront and river: first lot from the sea / a river is a promenade / embankment park (bare lots in the band too), the next lots are low-rise; lone buildings within 8 lots of
+     the sea stay open; sprawl thins in 4 x 4 blocks; dense-zone open land (under decks, hillsides, given-back streets) is park, never bare; a one-lot park sliver between two streets is
+     built on (a service lane under a deck).
+  4. Ramp ends: the lot under a ramp end is a flagged street lot. 5. The corridor exemption shrank: a Site keeps a corridor building only when no ground lot outside the corridors lies
+     within `art_site_bid_reach_lots` of it (the view's wall skip list is empty on seeds 1 and 3).
+- Side effects in tests: building counts fell about 15% (merged and park-bounded blocks), so three "enough buildings" thresholds were lowered (test_m14_perf_far_lod, test_city_motion,
+  test_city3d_spike). Solace: a gate whose street lot is a Site lot is dropped, and pond points are clamped to 1.45 lots (both latent, exposed by the new grid). Neon kit: two bare sorts fixed earlier.
+- Open for the designer: the Solace lawn, the Site rule (Sites on A2 road / park lots, 773 over 25 seeds, none moved), and whether park strips under decks should be surface parking or yards (a new lot kind
+  the view would have to draw) instead of lawn.

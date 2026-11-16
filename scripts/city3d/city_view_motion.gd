@@ -47,9 +47,14 @@ func _ready() -> void:
 func _attach() -> void:
 	var site := CityMotionSite.from_model(view.model, view.cfg, home_lot)
 	layers = CityMotionLayers.new()
+	layers.plan_hide_bu_per_px = 0.15  # round 41: no stray white sky-car dots at plan zoom (plan is about 0.2 BU per px)
 	view.add_to_layer(&"fx", layers)
 	layers.night_share_changed.connect(_on_night_share)
 	layers.spill_changed.connect(_on_spill)
+	if view.cfg.traffic_corp_colour_on:
+		layers.corp_cars = CityTrafficCorp.make(view.cfg, view.model.hqs, view.city_seed)
+		if view.features != null:
+			layers.deck_lanes = view.features.deck_lanes
 	layers.setup(motion_cfg, site, view.city_seed)
 	for name_ in CityMotionLayers.GROUPS:
 		var g: Node3D = layers.groups[name_]

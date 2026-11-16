@@ -1467,7 +1467,10 @@ func _sync_city3d() -> void:
 		view3d = null
 		city_motion = null
 	if _view != null:
-		_view.material = null if city3d else _live_material
+		var finish: ShaderMaterial = view3d.finish_material() if city3d and view3d != null else null
+		_view.material = finish if finish != null else (null if city3d else _live_material)
+		if view3d != null:
+			view3d.set_finish_2d(finish != null)
 	# ART-7 7w: the 2D bake's stand-in silhouette (ANIM-R3 B4) never draws over the 3D city
 	# (a page that turns the 3D city on after a 2D frame left it showing: flat roof slabs).
 	if _sil != null and city3d:
