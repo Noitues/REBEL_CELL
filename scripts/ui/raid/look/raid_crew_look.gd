@@ -7,6 +7,9 @@ extends Control
 ## tally, an away one's site in red) is laid by the skin on the screen's one pencil layer at `foot_of`. Sits at the
 ## top of the `CrewPanel` seam; the placement controls under it stay build's. View only.
 
+## A pressed gear tag (S8e hold seam, A-135 gap 3): the weapon's piece id ("w:ID"); the view holds it, as `Hold_`.
+signal gear_pressed(pid: String)
+
 const NODE_NAME := "CrewRoster"
 ## The star's points and inner radius (share of the outer).
 const STAR_POINTS := 5
@@ -25,7 +28,7 @@ var roster: Array[Dictionary] = []
 
 func _ready() -> void:
 	name = NODE_NAME
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS  # the gear tags take a press (hold seam); the rest passes on
 
 
 ## Sets the roster and sizes the control (Call Down from the skin).
@@ -48,6 +51,33 @@ func centre_of(i: int) -> Vector2:
 ## Where the pencil under sticker `i` goes (local px).
 func foot_of(i: int) -> Vector2:
 	return centre_of(i) + Vector2(0.0, look.sticker_size.y * 0.5 + look.sticker_gap.y * 0.35)
+
+
+## The centre of gear tag `t` on sticker `i` (local px).
+func tag_centre(i: int, t: int) -> Vector2:
+	var body: Vector2 = look.sticker_size * 0.84
+	return centre_of(i) + Vector2(body.x * 0.5 - look.gear_size.x * TAG_OVERHANG.x, -body.y * 0.5 + look.gear_size.y * TAG_OVERHANG.y
+		+ t * (look.gear_size.y + 4.0))
+
+
+## The weapon piece id under local point `p` ("" = no pressable tag there).
+func tag_at(p: Vector2) -> String:
+	for i in roster.size():
+		var gear: Array = roster[i]["weapons"]
+		for t in mini(MAX_TAGS, gear.size()):
+			if Rect2(tag_centre(i, t) - look.gear_size * 0.5, look.gear_size).has_point(p):
+				return String((gear[t] as Dictionary).get("pid", ""))
+	return ""
+
+
+func _gui_input(e: InputEvent) -> void:
+	var mb := e as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var pid: String = tag_at(mb.position)
+	if pid != "":
+		gear_pressed.emit(pid)
+		accept_event()
 
 
 func _draw() -> void:
@@ -80,9 +110,7 @@ func _sticker(i: int, e: Dictionary) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var gear: Array = e["weapons"]
 	for t in mini(MAX_TAGS, gear.size()):
-		var tc: Vector2 = c + Vector2(body.x * 0.5 - look.gear_size.x * TAG_OVERHANG.x, -body.y * 0.5 + look.gear_size.y * TAG_OVERHANG.y
-			+ t * (look.gear_size.y + 4.0))
-		_tag(tc, gear[t], alpha)
+		_tag(tag_centre(i, t), gear[t], alpha)
 
 
 func _tag(c: Vector2, w: Dictionary, alpha: float) -> void:

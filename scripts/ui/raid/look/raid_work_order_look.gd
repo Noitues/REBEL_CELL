@@ -18,6 +18,8 @@ const SIGN_POINTS := 9
 const SIGN_WOBBLE := 0.18
 
 var look: RaidLook = RaidLook.shared()
+## The raid's corp (S8e seam: BRaidView.raid_corp, set by the skin; "" = the look's default unit_corp).
+var corp: String = ""
 var k: RaidContent = null
 ## The waves as rows (BRaidWorkOrder.rows_of) and the round now (0 = the briefing).
 var rows: Array = []
@@ -91,7 +93,7 @@ func _seal(c: Vector2) -> void:
 
 ## The corp whose order this is (its word for the letterhead).
 func look_corp() -> String:
-	return look.unit_corp.to_upper()
+	return corp_id().to_upper()
 
 
 ## Units [{k, n}] as small printed v4 icons with x counts from `x` on baseline `y`, up to `limit_x`: the kinds that
@@ -109,7 +111,7 @@ func _units(units: Array, x: float, y: float, limit_x: float) -> float:
 		if x + need > limit_x:
 			return x + _text(f, Vector2(x, y), "+%d" % RaidLookMarks.count(units.slice(i)), look.doc_px, look.paper_ink)
 		RaidVehicle.draw(self, Vector2(x + r, y - look.doc_px * 0.35), r, RaidLookMarks.unit_type(look, String(u["k"])),
-			StringName(look.unit_corp))
+			StringName(corp_id()))
 		x += r * 2.4
 		x += _text(f, Vector2(x, y), t, look.doc_px, look.paper_ink) + look.doc_pad * 0.6
 	return x
@@ -206,3 +208,8 @@ func _draw_doc() -> void:
 	draw_rect(Rect2(Vector2(-6.0, -look.head_px * 1.05), Vector2(sw + 12.0, look.head_px * 1.35)), look.stamp_red, false, 2.5)
 	draw_string(fd, Vector2.ZERO, st, HORIZONTAL_ALIGNMENT_LEFT, -1, look.head_px, look.stamp_red)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The corp this look draws: the raid's (`corp`), else the look's default.
+func corp_id() -> String:
+	return corp if corp != "" else look.unit_corp

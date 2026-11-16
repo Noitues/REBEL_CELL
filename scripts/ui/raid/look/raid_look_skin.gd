@@ -96,6 +96,7 @@ func _dress_board() -> void:
 	b.look_on = true
 	board_look = RaidBoardLook.new()
 	board_look.board = b
+	board_look.corp = String(view.raid_corp())
 	b.add_child(board_look)
 
 
@@ -106,6 +107,7 @@ func _dress_order() -> void:
 	o.look_on = true
 	order_look = RaidWorkOrderLook.new()
 	order_look.k = o.k
+	order_look.corp = String(view.raid_corp())
 	order_look.rows = o.rows
 	order_look.round_now = o.round_now
 	order_look.target = o.target
@@ -140,8 +142,9 @@ func _dress_crew(st: BRaidState) -> void:
 	for o in view.gs.c.crew:
 		var op: BOperativeState = o
 		sites[op.id] = view.gs.c.station_of(op.id)
+	crew_look.gear_pressed.connect(view.hold_gear)  # the gear tags are a hold seam (S8e)
 	crew_look.show_roster(RaidLookMarks.roster(view.gs.c.crew, st,
-		view.gs.RK, look, sites))
+		view.gs.RK, look, sites, view.crew_ids()))
 
 
 func _dress_facts() -> void:
@@ -151,6 +154,7 @@ func _dress_facts() -> void:
 	p.add_theme_stylebox_override("panel", RaidFactsLook.panel_style(look))
 	facts_look = RaidFactsLook.new()
 	facts_look.held = RaidLookMarks.held(view.gs.c.after)
+	facts_look.corp = String(view.raid_corp())
 	p.add_child(facts_look)
 	p.move_child(facts_look, 0)
 	var grid: GridContainer = p.find_child("Facts", true, false) as GridContainer

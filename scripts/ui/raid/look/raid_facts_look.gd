@@ -10,6 +10,8 @@ extends Control
 const NODE_NAME := "ReportPaper"
 
 var look: RaidLook = RaidLook.shared()
+## The raid's corp (S8e seam: BRaidView.raid_corp, set by the skin; "" = the look's default unit_corp).
+var corp: String = ""
 var deface: DefaceLook = DefaceLook.shared()
 ## The raid was held (the HELD sticker shows).
 var held: bool = false
@@ -45,8 +47,8 @@ func _draw() -> void:
 	var fm: Font = Palette.mono()
 	var x: float = r.position.x + look.report_margin
 	var y: float = r.position.y + look.report_margin + fd.get_ascent(look.title_px) * 0.8
-	var cw: float = fd.get_string_size(tr(look.unit_corp.to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, look.title_px).x
-	draw_string(fd, Vector2(x, y), tr(look.unit_corp.to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, look.title_px, look.seal)
+	var cw: float = fd.get_string_size(tr(corp_id().to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, look.title_px).x
+	draw_string(fd, Vector2(x, y), tr(corp_id().to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, look.title_px, look.seal)
 	draw_string(fm, Vector2(x + cw + look.report_margin * 0.5, y), tr("Field Operations"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.doc_px, look.seal)
 	draw_line(Vector2(x, y + 8.0), Vector2(r.end.x - look.report_margin, y + 8.0), look.seal, 2.0)
 	var ty: float = y + 8.0 + fd.get_ascent(look.head_px) + 6.0
@@ -66,3 +68,8 @@ func _draw() -> void:
 		var word: String = tr("HELD")
 		var at := Vector2(r.end.x - look.report_margin * 2.0 - DefaceDraw.word_body(word, look.title_px).x * 0.5, r.end.y - look.footer_h - look.report_margin)
 		DefaceDraw.word_sticker(self, at, word, look.held_sticker, look.title_px, look.held_tilt_deg, deface)
+
+
+## The corp this look draws: the raid's (`corp`), else the look's default.
+func corp_id() -> String:
+	return corp if corp != "" else look.unit_corp

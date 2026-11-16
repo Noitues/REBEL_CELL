@@ -92,6 +92,17 @@ func _brief() -> void:
 	v.refresh(game.gs)
 	assert_eq(str(game.gs.digest()), dg, "the briefing preview changes nothing")
 	_refusals_worded()
+	# v42: every slot kind button carries the rules' refusal before the press (BCampaignRaid.slot_why).
+	for sl in game.gs.c.rctx.get("slots", []):
+		for kd in game.gs.cr.slot_kinds:
+			var m: String = "slot:%s@%s" % [String(sl["id"]), kd]
+			var why: Dictionary = game.gs.raid.slot_why(String(sl["id"]), kd)
+			assert_eq((v.buttons[m] as Button).disabled, not why.is_empty(), "%s refused before the press as the rules say" % m)
+			seen["slot_why"] = int(seen.get("slot_why", 0)) + 1
+	assert_eq(v.order.round_now, 0, "the briefing's order has no round now")
+	assert_eq(v.raid_corp(), StringName(game.gs.c.corp.to_lower()), "the raid names the campaign's corp")
+	assert_eq(v.look_skin().board_look.corp, String(v.raid_corp()), "the look draws the raid's corp")
+	_crew_ids_match(v)
 	var n0: int = game.gs.inputs.size()
 	assert_true(_press("Primary"), "DEPLOY")
 	assert_eq(game.gs.inputs.size(), n0 + 1)
@@ -193,6 +204,8 @@ func _playback() -> void:
 		for cl in frames[t]["calls"]:
 			assert_ne(String(cl["nm"]), "", "chain callout named")
 			seen["chain_callouts"] = int(seen.get("chain_callouts", 0)) + 1
+	assert_eq(v.order.round_now, int(ev["round"]), "playback: the order's round_now is the round the strip shows")
+	assert_eq(v.look_skin().strip_look.round_now, v.order.round_now, "the strip and the order show one round")
 	for kl in ev["kills"]:
 		assert_ne(String(kl.get("by", kl.get("how", ""))), "", "every kill says who did it")
 		seen["kill_reasons"] = int(seen.get("kill_reasons", 0)) + 1
@@ -216,6 +229,9 @@ func _after() -> void:
 	for w in words:
 		assert_false(w in ["A", "B", "C", "D", "F", "S"], "no letter grade")
 	seen["facts_result"] = words.size() / 2
+	var data: Dictionary = (v.find_child("FactsPanel", true, false) as Control).get_meta("facts", {})
+	assert_eq(int(data.get("killed", -1)), int(game.gs.c.after["killed"]), "FactsPanel: the facts as data")
+	assert_eq(int((data.get("result", {}) as Dictionary).get("leaked", -1)), int(game.gs.c.after["leaked"]), "FactsPanel: the result fields")
 	_press("relic:skip")
 	for o in game.gs.c.crew:
 		if not o.offers.is_empty():
@@ -246,6 +262,17 @@ func _play_raid(file: String, ri: int, golden_setup: bool = false) -> void:
 		assert_true(seen.has(item), "readability checklist: %s" % item)
 
 
+## Every raid op maps to the crew operative of its callsign (the look's crew id seam).
+func _crew_ids_match(v: BRaidView) -> void:
+	var ops: Array = v.shown_state().d["ops"]
+	for o in ops:
+		var cid: int = v.crew_id_of(int(o["id"]))
+		assert_gt(cid, -1, "op %s has a crew id" % String(o["cs"]))
+		var hit: Array = game.gs.c.crew.filter(func(x: BOperativeState) -> bool: return x.id == cid)
+		assert_eq(String(hit[0].cs) if not hit.is_empty() else "", String(o["cs"]), "op %d -> crew %d" % [int(o["id"]), cid])
+	seen["crew_ids"] = ops.size()
+
+
 func test_site_raid_through_the_screen() -> void:
 	_play_raid("01_seed2_won.json", 0)
 
@@ -265,3 +292,69 @@ func test_restart_raid_goes_back_to_the_raid_start() -> void:
 	assert_true(_press("RestartRaid"), "RESTART RAID")
 	assert_lt(game.gs.inputs.size(), n + 1, "the raid starts over")
 	assert_true(game.view is BRaidView)
+
+
+## v42 route slots (golden seed 2, raid 2 as its bot planned it: a barricade in hand, one on the map, weapons docked):
+## a held street device lights the route slots, the weapon-held ones too, refused as "weapon here"; a held weapon is
+## refused by the slot the barricade holds; both refusals carry the rules' sentence and send no move. The roster's
+## gear tags hold a weapon (the hold seam).
+func test_v42_route_slots_for_devices_and_weapons() -> void:
+	var file: String = "01_seed2_won.json"
+	var mv: Array = (JSON.parse_string(FileAccess.get_file_as_string(GOLDEN.path_join(file))) as Dictionary)["moves"]
+	_load_at(file, mv.find("round", int(Golden.raids_of(file)[1]["brief"]["at"])), BCampaignState.SCREEN_RAID)
+	var v: BRaidView = _view()
+	var s: BRaidState = game.gs.c.rs
+	var dev: String = ""
+	for pc in v.model.pieces():
+		if String(pc["kind"]) == BRaidPlaceModel.DEVICE and int(pc["at"]) < 0 and RaidDock.slot_piece(s, game.gs.RK, String(pc["key"])):
+			dev = String(pc["id"])
+	assert_ne(dev, "", "a street device in hand")
+	assert_true(_press("hold:" + dev), "hold the device")
+	v = _view()
+	var lit: Array[int] = v.model.slots(dev)
+	assert_gt(lit.size(), 0, "a held street device lights route slots")
+	var wcell: int = -1
+	for c in lit:
+		if RaidDock.weapon_on(s, c):
+			wcell = c
+			break
+	assert_gt(wcell, -1, "the weapon-held slots light too")
+	var why: Dictionary = v.model.why(dev, wcell)
+	assert_eq(String(why.get("why", "")), RaidDock.WHY_SLOT_PIECE, "a weapon's slot refuses the device")
+	var n0: int = game.gs.inputs.size()
+	v.click_cell(wcell)
+	assert_eq(game.gs.inputs.size(), n0, "the refused slot sends no move")
+	assert_eq(game.refusal_text(), String(why["text"]), "refused in the rules' sentence")
+	v.hold("")
+	# A weapon refused by the slot a street device holds.
+	var dcell: int = -1
+	for d in s.d.get("dev", []):
+		if RaidDock.slot_piece(s, game.gs.RK, String(d["k"])) and int(d["hp"]) > 0:
+			dcell = int(d["cell"])
+	assert_gt(dcell, -1, "a street device on the map")
+	var wpid: String = ""
+	for pc in v.model.pieces():
+		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and v.model.slots(String(pc["id"])).has(dcell):
+			wpid = String(pc["id"])
+			break
+	assert_ne(wpid, "", "a weapon whose slots include the device's")
+	var wwhy: Dictionary = v.model.why(wpid, dcell)
+	assert_eq(String(wwhy.get("why", "")), RaidDock.WHY_SLOT_PIECE, "the device's slot refuses the weapon")
+	assert_eq(BWords.why(wwhy), String(wwhy["text"]), "worded by the rules")
+	# The gear tags are a hold seam: pressing one holds that weapon, pressing it again drops it.
+	var crew: RaidCrewLook = v.look_skin().crew_look
+	var tag_pid: String = ""
+	var at: Vector2 = Vector2.ZERO
+	for i in crew.roster.size():
+		var gear: Array = crew.roster[i]["weapons"]
+		if not gear.is_empty() and String(gear[0]["pid"]) != "":
+			tag_pid = String(gear[0]["pid"])
+			at = crew.tag_centre(i, 0)
+			break
+	assert_ne(tag_pid, "", "a fielded operative's gear tag carries its piece id")
+	assert_eq(crew.tag_at(at), tag_pid, "the tag is found under its centre")
+	crew.gear_pressed.emit(tag_pid)
+	assert_eq(_view().held, tag_pid, "pressing a gear tag holds that weapon")
+	_view().look_skin().crew_look.gear_pressed.emit(tag_pid)
+	assert_eq(_view().held, "", "pressing it again drops it")
+	_crew_ids_match(_view())

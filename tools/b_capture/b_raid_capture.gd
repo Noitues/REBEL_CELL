@@ -94,6 +94,38 @@ func _run() -> void:
 	_press("Primary")
 	_view().set_tick(_view().gs.c.rev["frames"].size() / 2)
 	await _shot("06_site_playback")
+	# v42 route slots (S8e): raid 2 as the golden's bot planned it, a barricade in hand and one on the map: the held
+	# device lights the route slots (a weapon's slot refused as "weapon here"), then a weapon refused on the device's.
+	await _open(mv.find("round", int(raids[1]["brief"]["at"])))
+	await _shot("10_v42_plan")
+	v = _view()
+	var s: BRaidState = game.gs.c.rs
+	var dev: String = ""
+	for pc in v.model.pieces():
+		if String(pc["kind"]) == BRaidPlaceModel.DEVICE and int(pc["at"]) < 0 and RaidDock.slot_piece(s, game.gs.RK, String(pc["key"])):
+			dev = String(pc["id"])
+	if dev != "":
+		v.hold(dev)
+		v = _view()
+		for c in v.model.slots(dev):
+			if RaidDock.weapon_on(s, c):
+				v.board.set_hover(c)
+				v.click_cell(c)
+				break
+		await _shot("11_v42_device_refused_by_weapon_slot")
+		v.hold("")
+	var dcell: int = -1
+	for d in s.d.get("dev", []):
+		if RaidDock.slot_piece(s, game.gs.RK, String(d["k"])) and int(d["hp"]) > 0:
+			dcell = int(d["cell"])
+	for pc in _view().model.pieces():
+		if dcell >= 0 and String(pc["kind"]) == BRaidPlaceModel.WEAPON and _view().model.slots(String(pc["id"])).has(dcell):
+			_view().hold(String(pc["id"]))
+			_view().board.set_hover(dcell)
+			_view().click_cell(dcell)
+			break
+	await _shot("12_v42_weapon_refused_by_device_slot")
+	_view().hold("")
 	# PURGE with the golden's setup: plan, playback with callouts, aftermath.
 	await _open(mv.find("round", int(raids[3]["brief"]["at"])))
 	await _shot("07_purge_plan")

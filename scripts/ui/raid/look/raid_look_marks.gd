@@ -64,7 +64,7 @@ static func doc_rows(rows: Array, round_now: int) -> Array[Dictionary]:
 	for row in rows:
 		var n: int = int(row["round"])
 		var lanes: Array = (row["lanes"] as Dictionary).keys()
-		lanes.sort()
+		IdSort.sort_ids(lanes)
 		var ls: Array[Dictionary] = []
 		for ln in lanes:
 			ls.append({"lane": char(64 + int(ln)), "kinds": round_units({"lanes": {ln: row["lanes"][ln]}})})
@@ -112,23 +112,29 @@ static func weapon_abbr(k: RaidContent, key: String) -> String:
 
 
 ## The CREW roster (option B: the whole crew, in crew order): [{id, cs, cls, lv, state, cell, site, weapons:
-## [{key, glyph, abbr, st}]}]. `crew` = the campaign's BOperativeState list; `s` = the raid shown (null = none):
-## an operative in its ops (matched by callsign: the raid numbers its ops itself, RaidSetup) is fielded (placed when
-## it has a spot), the rest are away (`sites`: crew id -> where it is, written in red pencil). A fielded operative's
-## gear is the weapons it holds; an away one's its starters.
-static func roster(crew: Array, s: BRaidState, k: RaidContent, look: RaidLook, sites: Dictionary = {}) -> Array[Dictionary]:
+## [{key, glyph, abbr, st, pid}]}]. `crew` = the campaign's BOperativeState list; `s` = the raid shown (null = none):
+## an operative in its ops is fielded (placed when it has a spot), the rest are away (`sites`: crew id -> where it is,
+## written in red pencil). Ops are matched by `crew_of` (raid op id -> crew id, BRaidView.crew_ids; S8e) when given,
+## else by callsign (the raid numbers its ops itself, RaidSetup). A fielded operative's gear is the weapons it holds
+## (pid "w:ID", the view's hold seam); an away one's its starters (pid "").
+static func roster(crew: Array, s: BRaidState, k: RaidContent, look: RaidLook, sites: Dictionary = {},
+		crew_of: Dictionary = {}) -> Array[Dictionary]:
 	var ops: Dictionary = {}
 	if s != null:
 		for o in s.d.get("ops", []):
-			ops[String(o["cs"])] = o
+			if crew_of.is_empty():
+				ops[String(o["cs"])] = o
+			elif int(crew_of.get(int(o["id"]), -1)) >= 0:
+				ops[int(crew_of[int(o["id"])])] = o
 	var out: Array[Dictionary] = []
 	for x in crew:
 		var op: BOperativeState = x
 		var e: Dictionary = {"id": op.id, "cs": op.cs, "cls": op.cls, "lv": op.lv, "state": AWAY, "cell": -1,
 			"site": String(sites.get(op.id, "")), "weapons": [] as Array[Dictionary]}
 		var gear: Array[Dictionary] = []
-		if ops.has(op.cs):
-			var o: Dictionary = ops[op.cs]
+		var mk: Variant = op.cs if crew_of.is_empty() else op.id
+		if ops.has(mk):
+			var o: Dictionary = ops[mk]
 			var oid: int = int(o["id"])
 			e["lv"] = int(o.get("lv", op.lv))
 			e["cell"] = int(o["spot"]) if o.get("spot") != null else -1
@@ -137,7 +143,9 @@ static func roster(crew: Array, s: BRaidState, k: RaidContent, look: RaidLook, s
 				return w.get("hold") != null and int(w["hold"]) == oid)
 			held.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 			for w in held:
-				gear.append(_gear(look, k, String(w["k"]), int(w.get("st", 1))))
+				var gw: Dictionary = _gear(look, k, String(w["k"]), int(w.get("st", 1)))
+				gw["pid"] = "w:%d" % int(w["id"])
+				gear.append(gw)
 		else:
 			for i in op.starters.size():
 				var st: int = int((op.sst as Array)[i]) if op.sst is Array and i < (op.sst as Array).size() else 1
@@ -148,7 +156,7 @@ static func roster(crew: Array, s: BRaidState, k: RaidContent, look: RaidLook, s
 
 
 static func _gear(look: RaidLook, k: RaidContent, key: String, st: int) -> Dictionary:
-	return {"key": key, "glyph": weapon_glyph(look, k, key), "abbr": weapon_abbr(k, key), "st": maxi(1, st)}
+	return {"key": key, "glyph": weapon_glyph(look, k, key), "abbr": weapon_abbr(k, key), "st": maxi(1, st), "pid": ""}
 
 
 ## The v4 icon type (RaidVehicle) of corp unit kind `kind`.

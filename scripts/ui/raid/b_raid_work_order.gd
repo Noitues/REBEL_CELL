@@ -67,7 +67,7 @@ func _draw() -> void:
 		draw_string(font, Vector2(8, y + ROW_H * 0.65), "R%d" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.INK)
 		var x: float = 40.0
 		var lanes: Array = (r["lanes"] as Dictionary).keys()
-		lanes.sort()
+		IdSort.sort_ids(lanes)
 		for ln in lanes:
 			draw_string(font, Vector2(x, y + ROW_H * 0.65), char(64 + int(ln)), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.HARM_INK)
 			x += 14.0

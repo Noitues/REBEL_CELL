@@ -86,12 +86,14 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s  (%d cr),%s  (%d cr)
 %s  (home server BREACHED),%s  (home server BREACHED)
 %s  //  AUDIT %d,%s  //  AUDIT %d
+%s  //  CASE FILE: REBEL_CELL,%s  //  CASE FILE: REBEL_CELL
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
 %s  //  NOTICE,%s  //  NOTICE
 %s  //  SITE FILE %s,%s  //  SITE FILE %s
 %s  //  TIER %d,%s  //  TIER %d
 %s  HP %s → %s  %s,%s  HP %s → %s  %s
 %s  RUN HEALTH  %d,%s  RUN HEALTH  %d
+%s  lv %d,%s  lv %d
 "%s  x%d, %d kills","%s  x%d, %d kills"
 %s %d stars (kept),%s %d stars (kept)
 %s (%d HP),%s (%d HP)
@@ -116,6 +118,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d.","%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d."
 %s SCHEMATICS,%s SCHEMATICS
 %s SECURITY,%s SECURITY
+%s SITE SURVEY,%s SITE SURVEY
 %s Schematics,%s Schematics
 %s Site,%s Site
 %s a card for details.,%s a card for details.
@@ -258,8 +261,10 @@ ABANDON RUN,ABANDON RUN
 ABANDONED,ABANDONED
 ACHIEVEMENTS  %d / %d  //  stickers you keep,ACHIEVEMENTS  %d / %d  //  stickers you keep
 ACROSS,ACROSS
+ACTION:,ACTION:
 ACTIVE,ACTIVE
 ACTIVITY,ACTIVITY
+ACTIVITY OF THE CELL (REBEL_CELL),ACTIVITY OF THE CELL (REBEL_CELL)
 ADJ,ADJ
 ADJ (out of range),ADJ (out of range)
 ADJUSTER,ADJUSTER
@@ -275,6 +280,7 @@ ALTERED,ALTERED
 ANNEX A  //  RECOVERED INTERCEPTS,ANNEX A  //  RECOVERED INTERCEPTS
 ANNEX B  //  RESIDUAL RISK,ANNEX B  //  RESIDUAL RISK
 ANY SLICE,ANY SLICE
+ARCHIVE,ARCHIVE
 ARE YOU SURE?,ARE YOU SURE?
 ARMED  %s,ARMED  %s
 ARMORY %d/%d,ARMORY %d/%d
@@ -1300,7 +1306,6 @@ CORE %d / %d,CORE %d / %d
 CORE RAID,CORE RAID
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 CORP DOWN,CORP DOWN
-CORP FILE  //  REBEL_CELL  //  [ART: D1 FILE-FOLDER MEMO],CORP FILE  //  REBEL_CELL  //  [ART: D1 FILE-FOLDER MEMO]
 CORP NEWS // %s. The story so far is in the Codex (pause menu).,CORP NEWS // %s. The story so far is in the Codex (pause menu).
 CORP SPIN,CORP SPIN
 CORPORATE,CORPORATE
@@ -1599,6 +1604,8 @@ DEFENSE,DEFENSE
 DEFENSE SLOTS,DEFENSE SLOTS
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
+DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
+DEFLECT HEAT (Heat down),DEFLECT HEAT (Heat down)
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
 DEPLOY  (bring %d),DEPLOY  (bring %d)
@@ -1609,6 +1616,7 @@ DISPATCH,DISPATCH
 DISPATCH  //  INTERNAL AFFAIRS  //  CLEAN-UP,DISPATCH  //  INTERNAL AFFAIRS  //  CLEAN-UP
 DISPATCH // ECHO 00,DISPATCH // ECHO 00
 DISPATCH HAS YOUR CELL,DISPATCH HAS YOUR CELL
+DISPOSAL OF THE CELL (REBEL_CELL),DISPOSAL OF THE CELL (REBEL_CELL)
 DO NOT FORWARD,DO NOT FORWARD
 DONE,DONE
 DOSE,DOSE
@@ -1934,6 +1942,7 @@ FREE NUDGE x%d,FREE NUDGE x%d
 FREEZE,FREEZE
 FREEZE: the wheel skips its next respin.,FREEZE: the wheel skips its next respin.
 FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS
+FROM:,FROM:
 FRONT,FRONT
 FROZEN,FROZEN
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
@@ -2230,6 +2239,7 @@ ICE 0: the baseline rules.,ICE 0: the baseline rules.
 ICE Lock on %s holds %s for %d step(s).,ICE Lock on %s holds %s for %d step(s).
 ICE difficulty (0-%d):,ICE difficulty (0-%d):
 ICE is the difficulty ladder: each level adds a rule against the Cell. Clear a level to unlock the next one for this corporation.,ICE is the difficulty ladder: each level adds a rule against the Cell. Clear a level to unlock the next one for this corporation.
+IDENTIFIED OPERATIVES,IDENTIFIED OPERATIVES
 IF CLEARED:,IF CLEARED:
 IF FLATLINED,IF FLATLINED
 IF PLACED,IF PLACED
@@ -2264,6 +2274,7 @@ INTERCEPTED  //  %s,INTERCEPTED  //  %s
 INTERCEPTED  //  %s  //  CORP FILE,INTERCEPTED  //  %s  //  CORP FILE
 INTERCEPTED // %s INTERNAL MAIL,INTERCEPTED // %s INTERNAL MAIL
 INTERNAL MEMO,INTERNAL MEMO
+INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION,INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION
 INTERNAL · PAGE 1 OF 1,INTERNAL · PAGE 1 OF 1
 INVENTORY,INVENTORY
 INVENTORY +1  (now %d),INVENTORY +1  (now %d)
@@ -2303,9 +2314,8 @@ LEAKED,LEAKED
 LEAKED %d,LEAKED %d
 LEAVE,LEAVE
 LEFT EARLY,LEFT EARLY
+LEGAL,LEGAL
 LEGEND // WHAT THE FIGHT'S MARKS MEAN,LEGEND // WHAT THE FIGHT'S MARKS MEAN
-LIE LOW (Heat -%d),LIE LOW (Heat -%d)
-LIE LOW (Heat down),LIE LOW (Heat down)
 LIEN RECOVERY,LIEN RECOVERY
 LIFT,LIFT
 LIMITED // slow layer only,LIMITED // slow layer only
@@ -2797,6 +2807,8 @@ NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
 NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).,NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).
+NOTE + CLOSE,NOTE + CLOSE
+NOTE + PURSUE,NOTE + PURSUE
 NOW,NOW
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
@@ -2942,6 +2954,7 @@ OUTCOME,OUTCOME
 OUTPUT DOWN,OUTPUT DOWN
 OVERCLOCKED,OVERCLOCKED
 OVERFLOW,OVERFLOW
+OVERRUN,OVERRUN
 OVERTHROW,OVERTHROW
 OVERVIEW,OVERVIEW
 OVERVIEW // THE WHOLE NETRUN,OVERVIEW // THE WHOLE NETRUN
@@ -3156,6 +3169,7 @@ RANK %d // %s // CHOOSE A REWARD,RANK %d // %s // CHOOSE A REWARD
 RARE,RARE
 "RARE · three pips, holo die-cut","RARE · three pips, holo die-cut"
 RC1-corporation-ice-seed-home-class,RC1-corporation-ice-seed-home-class
+RE:,RE:
 "READOUTS (HP, RAM and the chips)","READOUTS (HP, RAM and the chips)"
 READY,READY
 REBEL_CELL,REBEL_CELL
@@ -3182,6 +3196,7 @@ REPAIR HQ,REPAIR HQ
 REPAIR a DOWN district or CLEAN an INFECTED card to pull back from the line.,REPAIR a DOWN district or CLEAN an INFECTED card to pull back from the line.
 REPAIR a district,REPAIR a district
 REPAIR: mends the tower,REPAIR: mends the tower
+REPELLED,REPELLED
 REROLL,REROLL
 REROLL  %dc,REROLL  %dc
 RES%s,RES%s
@@ -3215,7 +3230,9 @@ ROUND %d · %d,ROUND %d · %d
 ROUTE,ROUTE
 ROUTE // pick the next node,ROUTE // pick the next node
 ROUTE VIEW,ROUTE VIEW
+ROUTED,ROUTED
 ROUTER,ROUTER
+ROUTING SLIP,ROUTING SLIP
 RUN,RUN
 RUN ASSETS:,RUN ASSETS:
 RUN HISTORY  //  last %d,RUN HISTORY  //  last %d
@@ -3397,6 +3414,8 @@ SCRUB UNAVAILABLE: %s,SCRUB UNAVAILABLE: %s
 SEALED A,SEALED A
 SEALED B,SEALED B
 SEARCH: %d FOUND,SEARCH: %d FOUND
+SECURITY OPERATIONS,SECURITY OPERATIONS
+SECURITY OPS,SECURITY OPS
 SEED,SEED
 SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d,SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d
 SELECTED,SELECTED
@@ -3428,6 +3447,8 @@ SHOWING ALL LINKS,SHOWING ALL LINKS
 SIGNAL DE-ORBITED,SIGNAL DE-ORBITED
 SIMULATE,SIMULATE
 SINKS,SINKS
+SITE SURVEY  //  CELL NETWORK,SITE SURVEY  //  CELL NETWORK
+SITE SURVEY  //  NETWORK LOST,SITE SURVEY  //  NETWORK LOST
 SITES LOST,SITES LOST
 SITES TAKEN,SITES TAKEN
 SKIP,SKIP
@@ -4172,6 +4193,7 @@ TERMINAL,TERMINAL
 TERMINAL // %s,TERMINAL // %s
 TERMINAL // %s // NODE %d OF %d,TERMINAL // %s // NODE %d OF %d
 TERMINAL EVENT,TERMINAL EVENT
+TERMINATED,TERMINATED
 TEXT SCALE,TEXT SCALE
 THE CAMPAIGN IS NOT OVER,THE CAMPAIGN IS NOT OVER
 THE CITY FALLS,THE CITY FALLS
@@ -4193,6 +4215,7 @@ TIME LOCK,TIME LOCK
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO %s,TO %s
+TO:,TO:
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
 TODAY'S RUN,TODAY'S RUN
@@ -4818,6 +4841,8 @@ exploits,exploits
 falls,falls
 falls: no sentry,falls: no sentry
 fewer,fewer
+file closed. they will be back.,file closed. they will be back.
+"filed by: %s, %s","filed by: %s, %s"
 "filed by: %s, AUDIT %d","filed by: %s, AUDIT %d"
 firmware,firmware
 first in path,first in path
@@ -4981,6 +5006,7 @@ the threat is out of reach,the threat is out of reach
 the threat is too strong,the threat is too strong
 the top of the scale,the top of the scale
 then:,then:
+they got all the way in. who left the door open?,they got all the way in. who left the door open?
 they walked away at heat %d. nobody walks away.,they walked away at heat %d. nobody walks away.
 they'll be back. flag ICE %d.,they'll be back. flag ICE %d.
 this play,this play
