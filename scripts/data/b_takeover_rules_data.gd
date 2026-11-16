@@ -58,16 +58,21 @@ extends BContentData
 @export var spin_back_max: int = 0
 ## Operations of the wheel rows' own rules ({retake: [ops]}): protocols.json wheel_rows.
 @export var wheel_row_ops: Dictionary = {}
-## v42 opening rule data (sequence_check.json `start_bonus`, page OPEN_START): "wheel:row" -> extra start-segment
-## integrity (row "1".."6", "elite" or "boss"); a wheel:row not listed needs none.
+## v42 opening rule data (sequence_check.json `start_bonus_v44`, page OPEN_START): "wheel:row" -> extra start-segment
+## integrity (row "1".."6", "elite" or "boss"); a wheel:row not listed needs none. Read with planRule 0 only (v45: a
+## fight plan carries its own start segment).
 @export var open_start: Dictionary = {}
-## sequence_check.json `rows`: the prototype's opening check, one row per wheel x row (x boss variant), worst case
-## over its start states and seeds (wheel, row, boss_variant, cases, max_loss, start_segment_broke). The validator
-## re-plays the opening of every row (TakeoverOpening) and compares.
+## sequence_check.json `rows`: the prototype's opening check with the v45 fight plans (planRule 1), one row per plan
+## (wheel x rows 1-6 and e1-e6, the boss), worst case over its start states (plan, wheel, row, cases, max_loss,
+## start_segment_broke). The validator re-plays the opening of every row (TakeoverOpening) and compares.
 @export var open_check_rows: Array = []
 ## sequence_check.json `check`: what the opening check walks (classes, states [{name, imps}], rows, boss_variants,
 ## heats, seeds, seed0, campaign_seed): TakeoverOpening reads it.
 @export var open_check: Dictionary = {}
+## SY5: the v44 seeded opening check (planRule 0; sequence_check.json `rows_v44` / `check_v44`, port export): one row
+## per wheel x row x boss variant over seeds 1..10, and what it walks.
+@export var open_check_rows_v44: Array = []
+@export var open_check_v44: Dictionary = {}
 
 
 func kind_name() -> String:

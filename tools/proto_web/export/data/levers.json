@@ -324,7 +324,7 @@
   {
    "id": "dockSupPct",
    "domain": "campaign",
-   "default": 15,
+   "default": 25,
    "group": "v41 dock",
    "description": "v41 dock: damage % of a supporter's docked weapons in a neighbor's fight (100 = full)",
    "config": "campaign"
@@ -1292,9 +1292,9 @@
   {
    "id": "remoteReach",
    "domain": "campaign",
-   "default": 0,
+   "default": 1,
    "group": "v42 remote runs (0/1)",
-   "description": "v42 remote runs (0/1): 0 = a cell at HQ may run any site next to a claimed site for Heat +remoteHeat; 1 = a cell at HQ runs only the sites next to HQ (no remote runs: move a cell to the claimed site first). Default 0 until the designer rules",
+   "description": "v42 remote runs (0/1): 0 = a cell at HQ may run any site next to a claimed site for Heat +remoteHeat; 1 = a cell at HQ runs only the sites next to HQ (no remote runs: move a cell to the claimed site first). Default 1 (designer 2026-11-16, option c: no remote runs)",
    "config": "campaign"
   },
   {
@@ -2930,6 +2930,14 @@
    "config": "fight"
   },
   {
+   "id": "enrageTurn",
+   "domain": "netrun",
+   "default": 0,
+   "group": "v45",
+   "description": "v45: 0 = each plan's own enrage turn; above 0 = every plan enrages from this turn",
+   "config": "fight"
+  },
+  {
    "id": "escArm",
    "domain": "netrun",
    "default": 1,
@@ -3450,6 +3458,14 @@
    "config": "fight"
   },
   {
+   "id": "openLen",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v45",
+   "description": "v45: opening turns of a fight plan (the authoring default; each plan carries its own length)",
+   "config": "fight"
+  },
+  {
    "id": "packExp",
    "domain": "netrun",
    "default": 1,
@@ -3479,6 +3495,14 @@
    "default": 1,
    "group": "v12 build lever",
    "description": "v12 build lever: plague dmg",
+   "config": "fight"
+  },
+  {
+   "id": "planRule",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v45 fight plans (0/1)",
+   "description": "v45 fight plans (0/1): 1 = every wheel x strength row has ONE authored plan (start wheel, an opening of openLen turns, a loop that repeats, then the enrage); a fight's corp side is a pure function of the plan and your moves, and the v42 opening guard is off. 0 = the v44 seeded fight",
    "config": "fight"
   },
   {

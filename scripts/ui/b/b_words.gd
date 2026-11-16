@@ -72,6 +72,11 @@ static func why(r: Dictionary) -> String:
 			return _t(TranslationServer.translate("Not an armory item."))
 		"resupply_no_reroll":
 			return _t(TranslationServer.translate("No reroll in the Resupply: only the round 1 Armory rerolls."))
+		"out_of_reach":
+			# v45 remoteReach 1 (designer 2026-11-16, option c): no remote runs from HQ
+			if String(r.get("rule", "")) == "remote_reach":
+				return _t(TranslationServer.translate("%s is at HQ and runs only the sites next to HQ: station an operative at a claimed site next to %s first.")) % [String(r.get("op", "")), String(r.get("site", ""))]
+			return code_word(code)
 		"round_refused":
 			match String(r.get("rule", "")):
 				"pending": return _t(TranslationServer.translate("Pick the talent on offer first."))

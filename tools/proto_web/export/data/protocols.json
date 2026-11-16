@@ -59,7 +59,8 @@
       "sel": "corp_all",
       "n": 1,
       "src": "plain",
-      "snap": true
+      "snap": true,
+      "no_fire_out": true
      }
     ],
     "passive": []

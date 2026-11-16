@@ -1,5 +1,5 @@
 {
- "note": "SEQS: wheel id -> ordered list of plan step ids; the plan cycles (seqCycle / seqStepAt). WALL / SEAL / CRUSH / WAVE steps read the strength row (TIER wall, seal, crush, waveB/S/L) and the wheel's WSMAP rule. BOSSSEQ: boss phases (phase 1, phase 2 ...). Step behavior is hand-written in seqRun (code_only.json).",
+ "note": "v45: with planRule 1 each fight uses the authored record of fight_plans.json instead of these cycles (the steps and their effects below stay the rule). SEQS: wheel id -> ordered list of plan step ids; the plan cycles (seqCycle / seqStepAt). WALL / SEAL / CRUSH / WAVE steps read the strength row (TIER wall, seal, crush, waveB/S/L) and the wheel's WSMAP rule. BOSSSEQ: boss phases (phase 1, phase 2 ...). Step behavior is hand-written in seqRun (code_only.json).",
  "steps": [
   {
    "id": "bn",

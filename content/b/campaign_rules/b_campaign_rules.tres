@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_b")
-corps = PackedStringArray("Halcyon", "Meridian", "Solace", "Vantor", "Orbis")
+corps = PackedStringArray("Solace")
 city_chains = "ABCDEFGH"
 avenue_names = PackedStringArray("Neon Avenue", "Copper Row", "Gantry Way", "Slate Street", "Harbor Line", "Vector Road", "Ember Drive", "Static Alley")
 cross_street_names = PackedStringArray("Mercer St", "Dockside", "Foundry Rd", "Lantern Ln", "Ward Gate", "Tanner St", "Spire St", "Ninth Cross")

@@ -32,6 +32,9 @@ var hp_snap: Variant = null
 ## The counts a per-segment hit reads once before its first segment (guns_owned, marks_held_corp: the page counts
 ## before its loop); set by the hit op on its per-segment contexts only, null = read live.
 var memo: Variant = null
+## The U_ECHO multiplier of the POWER row that runs (TakeoverHooks.ECHO_HOOKS: page `n x echo(s)`); the amount ops
+## that scale by it (draw, heal) multiply their evaluated n. 1 = none.
+var pmul: int = 1
 
 
 ## A context with no card.
@@ -60,4 +63,5 @@ func derive(p_it: int) -> TakeoverOpContext:
 	x.hit_dmg = hit_dmg
 	x.overkill = overkill
 	x.hp_snap = hp_snap
+	x.pmul = pmul
 	return x

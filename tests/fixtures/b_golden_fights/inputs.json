@@ -1735,6 +1735,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -1774,7 +1775,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -1835,24 +1836,24 @@
      42
     ],
     "intent": [
-     -1,
+     3,
      -2,
-     2,
-     2,
-     -2,
-     -1,
      1,
+     -2,
+     3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     2,
-     -1,
-     -1,
-     2,
-     2,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -1876,17 +1877,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:FIREWALL:28:0:",
+     "u:NODE:7:0:",
+     "c:NODE:28:0:",
      "c:CORE:32:0:",
+     "c:NODE:28:0:",
      "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "u:FIREWALL:4:0:",
+     "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "c:NODE:28:0:",
-     "u:TURRET:4:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
-     "c:SPAWNER:29:0:",
-     "c:SPAWNER:29:0:",
+     "c:TURRET:29:0:",
      "c:RELAY:28:0:"
     ],
     "turn": 1,
@@ -2164,6 +2165,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -2203,7 +2205,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -2265,24 +2267,24 @@
      42
     ],
     "intent": [
-     -1,
+     3,
      -2,
-     2,
-     2,
-     -2,
-     -1,
      1,
+     -2,
+     3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     2,
-     -1,
-     -1,
-     2,
-     2,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -2304,17 +2306,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:FIREWALL:28:0:",
+     "u:NODE:7:0:",
+     "c:NODE:28:0:",
      "c:CORE:32:0:",
+     "c:NODE:28:0:",
      "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "c:FIREWALL:28:0:",
+     "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "c:NODE:28:0:",
      "c:TURRET:29:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
-     "c:SPAWNER:29:0:",
-     "c:SPAWNER:29:0:",
      "c:RELAY:28:0:"
     ],
     "turn": 1,
@@ -2985,6 +2987,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "shatter:6",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -3024,7 +3027,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 13,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -3084,24 +3087,24 @@
      35
     ],
     "intent": [
+     1,
      3,
-     -1,
      -2,
-     3,
-     -1,
-     3,
-     3,
-     2
-    ],
-    "intent2": [
-     -2,
-     3,
-     2,
-     -1,
      1,
      -1,
-     -2,
-     -2
+     1,
+     1,
+     1
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -3121,18 +3124,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:13:0:",
-     "c:SPAWNER:24:0:",
-     "c:TURRET:24:0:",
+     "u:NODE:7:0:",
      "c:RELAY:23:0:",
+     "c:SPAWNER:24:0:",
      "c:NODE:23:0:",
+     "c:NODE:23:0:",
+     "c:SPAWNER:24:0:",
      "c:TURRET:24:0:",
      "c:TURRET:24:0:",
      "c:SPAWNER:24:0:",
+     "c:TURRET:24:0:",
      "c:NODE:23:0:",
-     "c:ICE:25:0:",
-     "c:SPAWNER:24:0:",
-     "c:NODE:23:0:"
+     "c:ICE:25:0:"
     ],
     "turn": 1,
     "walls": []
@@ -3387,6 +3390,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "purge:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -3490,28 +3494,28 @@
      29
     ],
     "intent": [
-     2,
      1,
-     1,
-     1,
-     3,
-     1,
-     2,
-     -1
-    ],
-    "intent2": [
-     -2,
-     -2,
-     -2,
-     -3,
-     -3,
      -2,
      -1,
+     1,
+     -1,
+     -1,
+     -2,
      1
     ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
     "marks": {
-     "3": 1,
-     "6": 1
+     "1": 1,
+     "11": 1
     },
     "outcome": "",
     "perm_disarm": [],
@@ -3533,17 +3537,17 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
-     "c:RELAY:14:0:",
-     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:FIREWALL:7:0:",
-     "c:NODE:7:0:",
+     "c:RELAY:14:0:",
      "c:ICE:9:0:",
-     "c:CACHE:5:0:",
+     "c:RELAY:14:0:",
      "c:NODE:7:0:",
      "c:TURRET:8:0:",
      "c:NODE:7:0:",
-     "c:RELAY:14:0:",
-     "c:NODE:7:0:"
+     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
+     "c:CACHE:5:0:"
     ],
     "turn": 1,
     "walls": []
@@ -4241,6 +4245,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -4280,7 +4285,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -4343,24 +4348,24 @@
      42
     ],
     "intent": [
-     -1,
+     3,
      -2,
-     2,
-     2,
-     -2,
-     -1,
      1,
+     -2,
+     3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     2,
-     -1,
-     -1,
-     2,
-     2,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -4380,17 +4385,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:FIREWALL:28:0:",
+     "u:NODE:7:0:",
+     "c:NODE:28:0:",
      "c:CORE:32:0:",
+     "c:NODE:28:0:",
      "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "c:FIREWALL:28:0:",
+     "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "c:NODE:28:0:",
      "c:TURRET:29:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
-     "c:SPAWNER:29:0:",
-     "c:SPAWNER:29:0:",
      "c:RELAY:28:0:"
     ],
     "turn": 1,
@@ -4658,6 +4663,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -4697,7 +4703,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -4758,24 +4764,24 @@
      39
     ],
     "intent": [
-     -1,
+     3,
      -2,
-     2,
-     2,
-     -2,
-     -1,
      1,
+     -2,
+     3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     2,
-     -1,
-     -1,
-     2,
-     2,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -4797,17 +4803,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:FIREWALL:28:0:",
+     "u:NODE:7:0:",
+     "c:NODE:28:0:",
      "c:CORE:32:0:",
+     "c:NODE:28:0:",
      "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "c:FIREWALL:28:0:",
+     "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "c:NODE:28:0:",
      "c:TURRET:29:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
-     "c:SPAWNER:29:0:",
-     "c:SPAWNER:29:0:",
      "c:RELAY:28:0:"
     ],
     "turn": 1,
@@ -5034,10 +5040,10 @@
     "escCapTurns": 20,
     "escDmg": 1,
     "escDmgEvery": 4,
-    "escDmgFrom": 15,
+    "escDmgFrom": 16,
     "escDmgMax": 2,
     "escFlip": 1,
-    "escFrom": 11,
+    "escFrom": 12,
     "escHp": 1,
     "escHpMax": 4,
     "fixStart": 0,
@@ -5063,6 +5069,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "defuse:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -5163,24 +5170,24 @@
      32
     ],
     "intent": [
-     -1,
-     3,
      -2,
-     3,
+     -1,
      -1,
      1,
      -1,
-     -1
+     -2,
+     -1,
+     1
     ],
     "intent2": [
-     2,
-     -2,
-     1,
-     -3,
-     1,
-     -3,
-     1,
-     2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -5202,16 +5209,16 @@
     "segments": [
      "u:NODE:6:0:",
      "c:NODE:7:0:",
-     "c:TURRET:8:0:",
-     "c:SPAWNER:8:0:",
+     "c:NODE:7:0:",
      "c:CACHE:12:0:",
-     "c:ICE:9:0:",
+     "c:CACHE:12:0:",
+     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:RELAY:7:0:",
-     "c:NODE:7:0:",
-     "c:NODE:7:0:",
-     "c:TURRET:8:0:",
      "c:CACHE:12:0:",
-     "c:CACHE:12:0:"
+     "c:SPAWNER:8:0:",
+     "c:TURRET:8:0:",
+     "c:ICE:9:0:"
     ],
     "turn": 1,
     "walls": []
@@ -5480,6 +5487,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:6",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -5522,7 +5530,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -5584,28 +5592,28 @@
      31
     ],
     "intent": [
+     1,
      -2,
-     3,
-     2,
-     2,
-     3,
      -1,
-     2,
-     3
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     -2,
-     -3,
-     -2,
-     -3,
-     1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {
      "1": 1,
-     "11": 1
+     "2": 1
     },
     "outcome": "",
     "perm_disarm": [],
@@ -5626,18 +5634,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:FIREWALL:24:0:",
+     "c:CACHE:22:0:",
      "c:NODE:24:0:",
      "c:ICE:26:0:",
-     "c:FIREWALL:24:0:",
-     "c:TURRET:25:0:",
-     "c:RELAY:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
      "c:TURRET:25:0:",
-     "c:CACHE:22:0:"
+     "c:FIREWALL:24:0:",
+     "c:TURRET:25:0:",
+     "c:FIREWALL:24:0:",
+     "c:RELAY:24:0:"
     ],
     "turn": 1,
     "walls": []
@@ -5902,6 +5910,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "breach:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -5941,7 +5950,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -6003,24 +6012,24 @@
      35
     ],
     "intent": [
-     1,
-     3,
      -2,
-     2,
+     -1,
+     -1,
      1,
-     2,
-     3,
-     2
+     -1,
+     -2,
+     -1,
+     1
     ],
     "intent2": [
-     -1,
-     -2,
-     2,
-     -1,
-     -2,
-     -3,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -6040,18 +6049,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:ICE:9:0:",
+     "u:NODE:6:0:",
+     "c:TURRET:13:0:",
+     "c:NODE:7:0:",
+     "c:TURRET:13:0:",
+     "c:TURRET:13:0:",
      "c:NODE:7:0:",
      "c:NODE:7:0:",
      "c:RELAY:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:TURRET:13:0:",
-     "c:TURRET:13:0:",
-     "c:NODE:7:0:",
      "c:TURRET:13:0:",
      "c:CACHE:5:0:",
-     "c:TURRET:13:0:"
+     "c:FIREWALL:7:0:",
+     "c:ICE:9:0:"
     ],
     "turn": 1,
     "walls": []
@@ -6304,6 +6313,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -6346,7 +6356,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -6406,24 +6416,24 @@
      34
     ],
     "intent": [
+     1,
      -2,
-     3,
-     2,
-     2,
-     3,
      -1,
-     2,
-     3
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     -2,
-     -3,
-     -2,
-     -3,
-     1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -6443,18 +6453,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:FIREWALL:16:0:",
+     "c:CACHE:14:0:",
      "c:NODE:16:0:",
      "c:ICE:18:0:",
-     "c:FIREWALL:16:0:",
-     "c:TURRET:17:0:",
-     "c:RELAY:16:0:",
-     "c:FIREWALL:16:0:",
      "c:NODE:16:0:",
-     "c:FIREWALL:16:0:",
      "c:NODE:16:0:",
      "c:TURRET:17:0:",
-     "c:CACHE:14:0:"
+     "c:FIREWALL:16:0:",
+     "c:TURRET:17:0:",
+     "c:FIREWALL:16:0:",
+     "c:RELAY:16:0:"
     ],
     "turn": 1,
     "walls": []
@@ -6693,6 +6703,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:6",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -6735,7 +6746,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -6794,24 +6805,24 @@
      37
     ],
     "intent": [
+     1,
      -2,
-     3,
-     2,
-     2,
-     3,
      -1,
-     2,
-     3
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     -2,
-     -3,
-     -2,
-     -3,
-     1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -6834,18 +6845,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:FIREWALL:24:0:",
+     "c:CACHE:22:0:",
      "c:NODE:24:0:",
      "c:ICE:26:0:",
-     "c:FIREWALL:24:0:",
-     "c:TURRET:25:0:",
-     "c:RELAY:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
      "c:TURRET:25:0:",
-     "c:CACHE:22:0:"
+     "c:FIREWALL:24:0:",
+     "c:TURRET:25:0:",
+     "c:FIREWALL:24:0:",
+     "c:RELAY:24:0:"
     ],
     "turn": 1,
     "walls": []
@@ -7098,6 +7109,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firebreak:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -7204,22 +7216,22 @@
     "intent": [
      1,
      -2,
-     3,
-     3,
-     2,
-     3,
-     2,
-     -1
+     -1,
+     1,
+     -1,
+     -1,
+     -2,
+     1
     ],
     "intent2": [
-     -3,
-     1,
-     -3,
-     -2,
-     -2,
-     -2,
-     -3,
-     3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -7242,15 +7254,15 @@
      "u:NODE:6:0:",
      "c:NODE:7:0:",
      "c:CACHE:5:0:",
-     "c:TURRET:8:0:",
+     "c:FIREWALL:7:0:",
      "c:ICE:9:0:",
-     "c:NODE:7:0:",
-     "c:NODE:7:0:",
      "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:SPAWNER:8:0:",
+     "c:NODE:7:0:",
      "c:TURRET:8:0:",
-     "c:NODE:7:0:"
+     "c:NODE:7:0:",
+     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
+     "c:SPAWNER:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -7934,6 +7946,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "noise:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -7973,7 +7986,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -8033,24 +8046,24 @@
      29
     ],
     "intent": [
-     -1,
-     -1,
-     2,
-     -1,
      3,
+     3,
+     1,
+     2,
+     2,
+     2,
      -2,
-     -2,
-     1
+     -2
     ],
     "intent2": [
-     3,
-     2,
-     -2,
-     3,
-     -1,
-     1,
-     1,
-     -3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -8070,18 +8083,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:RELAY:15:0:",
+     "c:CACHE:13:0:",
      "c:NODE:15:0:",
-     "c:NODE:15:0:",
-     "c:TURRET:16:0:",
-     "c:TURRET:16:0:",
      "c:ICE:17:0:",
+     "c:ICE:17:0:",
+     "c:NODE:15:0:",
+     "c:TURRET:16:0:",
      "c:NODE:15:0:",
      "c:CACHE:13:0:",
-     "c:ICE:17:0:",
      "c:TURRET:16:0:",
-     "c:RELAY:15:0:",
-     "c:CACHE:13:0:"
+     "c:TURRET:16:0:"
     ],
     "turn": 1,
     "walls": []
@@ -8346,6 +8359,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "quar:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -8447,24 +8461,24 @@
      32
     ],
     "intent": [
-     -2,
-     2,
-     3,
      1,
-     3,
+     -2,
+     -1,
+     1,
      -1,
      -1,
-     -2
+     -2,
+     1
     ],
     "intent2": [
-     3,
-     -1,
-     -1,
-     -2,
-     -1,
-     1,
-     1,
-     2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -8486,15 +8500,15 @@
     "segments": [
      "u:NODE:6:0:",
      "c:NODE:7:0:",
-     "c:TURRET:8:0:",
-     "c:TURRET:8:0:",
      "c:RELAY:7:0:",
      "c:FIREWALL:14:0:",
-     "c:NODE:7:0:",
-     "c:NODE:7:0:",
-     "c:NODE:7:0:",
      "c:ICE:9:0:",
      "c:FIREWALL:14:0:",
+     "c:NODE:7:0:",
+     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
+     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:ICE:9:0:"
     ],
     "turn": 1,
@@ -8749,6 +8763,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "null:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -8851,22 +8866,22 @@
     "intent": [
      1,
      -2,
-     -2,
+     -1,
      1,
-     3,
+     -1,
+     -1,
      -2,
-     3,
-     -2
+     1
     ],
     "intent2": [
-     -1,
-     3,
-     3,
-     -3,
-     -1,
-     2,
-     -1,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -8887,16 +8902,16 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
-     "c:RELAY:7:0:",
+     "c:NODE:7:0:",
      "c:CACHE:5:0:",
-     "c:TURRET:8:0:",
-     "c:NODE:7:0:",
-     "c:NODE:7:0:",
      "c:ICE:12:0:",
-     "c:NODE:7:0:",
+     "c:RELAY:7:0:",
      "c:ICE:12:0:",
      "c:ICE:12:0:",
      "c:TURRET:8:0:",
+     "c:NODE:7:0:",
+     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:SPAWNER:8:0:"
     ],
     "turn": 1,
@@ -9152,6 +9167,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "gyrolock:3",
     "playHp": {
      "U_PTR": 1
     },
@@ -9255,24 +9271,24 @@
      32
     ],
     "intent": [
+     1,
      -2,
      -1,
-     -2,
-     2,
-     3,
-     3,
      1,
+     -1,
+     -1,
+     -2,
      1
     ],
     "intent2": [
-     2,
-     1,
-     1,
-     -3,
-     -2,
-     -2,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -9293,17 +9309,17 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
-     "c:SPAWNER:15:0:",
-     "c:TURRET:8:0:",
-     "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:CACHE:5:0:",
      "c:SPAWNER:15:0:",
-     "c:NODE:7:0:",
      "c:ICE:9:0:",
+     "c:SPAWNER:15:0:",
+     "c:SPAWNER:15:0:",
+     "c:TURRET:8:0:",
      "c:NODE:7:0:",
+     "c:TURRET:8:0:",
      "c:NODE:7:0:",
-     "c:RELAY:7:0:",
-     "c:SPAWNER:15:0:"
+     "c:RELAY:7:0:"
     ],
     "turn": 1,
     "walls": []
@@ -9556,6 +9572,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "throttle:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -9659,24 +9676,24 @@
      29
     ],
     "intent": [
-     1,
      -2,
-     2,
-     2,
+     -1,
+     -1,
      1,
-     -2,
-     1,
-     -2
-    ],
-    "intent2": [
-     -2,
-     3,
      -1,
      -2,
-     -2,
-     3,
      -1,
      1
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -9699,17 +9716,17 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
-     "c:TURRET:8:0:",
      "c:NODE:7:0:",
-     "c:TURRET:8:0:",
-     "c:ICE:9:0:",
-     "c:CACHE:5:0:",
      "c:NODE:7:0:",
      "c:CACHE:5:0:",
-     "c:TURRET:8:0:",
      "c:NODE:7:0:",
+     "c:TURRET:8:0:",
+     "c:TURRET:8:0:",
      "c:RELAY:7:0:",
-     "c:FIREWALL:7:0:"
+     "c:CACHE:5:0:",
+     "c:FIREWALL:7:0:",
+     "c:TURRET:8:0:",
+     "c:ICE:9:0:"
     ],
     "turn": 1,
     "walls": []
@@ -9963,6 +9980,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "drain:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -10063,24 +10081,24 @@
      32
     ],
     "intent": [
-     -1,
-     2,
-     3,
-     2,
-     -1,
+     1,
      3,
      1,
+     2,
+     -1,
+     1,
+     -1,
      2
     ],
     "intent2": [
-     3,
-     -1,
-     -1,
-     -1,
-     3,
-     -3,
-     -3,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -10101,13 +10119,13 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
+     "c:RELAY:7:0:",
+     "c:SPAWNER:8:0:",
      "c:NODE:7:0:",
+     "c:CACHE:8:0:",
      "c:FIREWALL:7:0:",
      "c:TURRET:8:0:",
      "c:TURRET:8:0:",
-     "c:CACHE:8:0:",
-     "c:RELAY:7:0:",
-     "c:SPAWNER:8:0:",
      "c:CACHE:8:0:",
      "c:NODE:7:0:",
      "c:NODE:7:0:",
@@ -10364,6 +10382,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "mirror:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -10464,24 +10483,24 @@
      32
     ],
     "intent": [
-     -1,
-     2,
-     2,
-     2,
-     3,
-     3,
      1,
-     -1
+     -2,
+     -1,
+     1,
+     -1,
+     -1,
+     -2,
+     1
     ],
     "intent2": [
-     2,
-     -3,
-     -2,
-     -2,
-     -1,
-     -2,
-     -2,
-     3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -10502,17 +10521,17 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
-     "c:RELAY:8:0:",
-     "c:ICE:10:0:",
      "c:NODE:8:0:",
      "c:CACHE:6:0:",
-     "c:TURRET:9:0:",
-     "c:NODE:8:0:",
      "c:ICE:10:0:",
      "c:FIREWALL:8:0:",
      "c:ICE:10:0:",
+     "c:ICE:10:0:",
+     "c:TURRET:9:0:",
      "c:NODE:8:0:",
-     "c:TURRET:9:0:"
+     "c:TURRET:9:0:",
+     "c:NODE:8:0:",
+     "c:RELAY:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -10736,10 +10755,10 @@
     "escCapTurns": 20,
     "escDmg": 1,
     "escDmgEvery": 4,
-    "escDmgFrom": 17,
+    "escDmgFrom": 16,
     "escDmgMax": 2,
     "escFlip": 1,
-    "escFrom": 13,
+    "escFrom": 12,
     "escHp": 1,
     "escHpMax": 4,
     "fixStart": 0,
@@ -10764,6 +10783,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "failover:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -10803,7 +10823,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -10864,24 +10884,24 @@
      29
     ],
     "intent": [
-     1,
-     -1,
-     -1,
+     2,
+     3,
      -2,
-     1,
-     1,
+     3,
      -1,
-     2
+     -1,
+     -1,
+     3
     ],
     "intent2": [
-     -3,
-     1,
-     3,
-     2,
-     -1,
-     -1,
-     3,
-     -3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -10901,18 +10921,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:ICE:9:0:",
+     "u:NODE:6:0:",
      "c:NODE:7:0:",
+     "c:NODE:7:0:",
+     "c:ICE:9:0:",
+     "c:ICE:9:0:",
+     "c:TURRET:8:0:",
      "c:SPAWNER:8:0:",
      "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:TURRET:8:0:",
      "c:NODE:7:0:",
-     "c:RELAY:7:0:",
-     "c:TURRET:8:0:",
-     "c:ICE:9:0:",
-     "c:NODE:7:0:",
-     "c:NODE:7:0:"
+     "c:RELAY:7:0:"
     ],
     "turn": 1,
     "walls": []
@@ -11189,6 +11209,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -11228,7 +11249,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -11290,24 +11311,24 @@
      45
     ],
     "intent": [
-     -1,
+     3,
      -2,
-     2,
-     2,
-     -2,
-     -1,
      1,
+     -2,
+     3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     2,
-     -1,
-     -1,
-     2,
-     2,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -11330,17 +11351,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:FIREWALL:28:0:",
+     "u:NODE:7:0:",
+     "c:NODE:28:0:",
      "c:CORE:32:0:",
+     "c:NODE:28:0:",
      "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "c:FIREWALL:28:0:",
+     "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "c:NODE:28:0:",
      "c:TURRET:29:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
-     "c:SPAWNER:29:0:",
-     "c:SPAWNER:29:0:",
      "c:RELAY:28:0:"
     ],
     "turn": 1,
@@ -11582,6 +11603,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "mimic:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -11621,7 +11643,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 14,
+    "startHp": 8,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -11687,24 +11709,24 @@
      32
     ],
     "intent": [
+     2,
+     2,
      1,
      2,
-     -1,
+     3,
      1,
-     -1,
-     -2,
-     2,
-     1
+     3,
+     3
     ],
     "intent2": [
-     -3,
-     -1,
-     2,
-     -3,
-     1,
-     1,
-     -1,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -11724,16 +11746,16 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:14:0:",
-     "c:NODE:15:0:",
+     "u:NODE:8:0:",
+     "c:ICE:17:0:",
      "c:RELAY:15:0:",
      "c:NODE:15:0:",
-     "c:NODE:15:0:",
-     "c:RELAY:15:0:",
      "c:CACHE:13:0:",
      "c:NODE:15:0:",
+     "c:NODE:15:0:",
      "c:TURRET:16:0:",
-     "c:ICE:17:0:",
+     "c:NODE:15:0:",
+     "c:RELAY:15:0:",
      "c:TURRET:16:0:",
      "c:ICE:17:0:"
     ],
@@ -11976,6 +11998,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "phoenix:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -12081,24 +12104,24 @@
      35
     ],
     "intent": [
-     -1,
-     1,
-     -2,
      2,
-     1,
-     1,
+     -2,
      3,
-     -1
+     2,
+     3,
+     -2,
+     1,
+     2
     ],
     "intent2": [
-     2,
-     -2,
-     3,
-     -1,
-     -2,
-     -2,
-     -3,
-     2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -12119,17 +12142,17 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
+     "c:NODE:5:0:",
+     "c:RELAY:5:0:",
+     "c:NODE:5:0:",
+     "c:RELAY:5:0:",
      "c:TURRET:6:0:",
-     "c:NODE:5:0:",
-     "c:RELAY:5:0:",
-     "c:NODE:5:0:",
      "c:TURRET:6:0:",
-     "c:RELAY:5:0:",
-     "c:RELAY:5:0:",
-     "c:NODE:5:0:",
      "c:CACHE:3:0:",
+     "c:ICE:7:0:",
+     "c:RELAY:5:0:",
      "c:NODE:5:0:",
-     "c:ICE:7:0:"
+     "c:NODE:5:0:"
     ],
     "turn": 1,
     "walls": []
@@ -12370,6 +12393,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "swarm:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -12409,7 +12433,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 11,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -12469,24 +12493,24 @@
      35
     ],
     "intent": [
+     2,
+     3,
      -2,
-     -2,
-     2,
-     -2,
-     -2,
-     2,
-     2,
-     -2
-    ],
-    "intent2": [
-     2,
-     2,
-     -2,
-     1,
-     2,
+     3,
+     -1,
      -1,
      -1,
      3
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -12506,18 +12530,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:11:0:",
-     "c:RELAY:16:0:",
-     "c:NODE:16:0:",
-     "c:TURRET:17:0:",
+     "u:NODE:7:0:",
      "c:SPAWNER:17:0:",
+     "c:SPAWNER:17:0:",
+     "c:TURRET:17:0:",
      "c:NODE:16:0:",
      "c:NODE:16:0:",
      "c:CACHE:14:0:",
+     "c:NODE:16:0:",
      "c:SPAWNER:17:0:",
      "c:NODE:16:0:",
      "c:SPAWNER:17:0:",
-     "c:SPAWNER:17:0:"
+     "c:RELAY:16:0:"
     ],
     "turn": 1,
     "walls": []
@@ -12758,6 +12782,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "warden:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -12797,7 +12822,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -12863,24 +12888,24 @@
      29
     ],
     "intent": [
-     3,
      2,
      3,
      -2,
-     -1,
      3,
-     -2,
-     1
+     -1,
+     -1,
+     -1,
+     3
     ],
     "intent2": [
-     -2,
-     -2,
-     -1,
-     1,
-     2,
-     -3,
-     1,
-     -3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -12900,18 +12925,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:TURRET:16:0:",
+     "u:NODE:7:0:",
+     "c:FIREWALL:15:0:",
      "c:NODE:15:0:",
      "c:RELAY:15:0:",
+     "c:TURRET:16:0:",
+     "c:TURRET:16:0:",
      "c:ICE:17:0:",
-     "c:FIREWALL:15:0:",
+     "c:NODE:15:0:",
      "c:FIREWALL:15:0:",
      "c:NODE:15:0:",
      "c:FIREWALL:15:0:",
-     "c:RELAY:15:0:",
-     "c:TURRET:16:0:",
-     "c:NODE:15:0:"
+     "c:RELAY:15:0:"
     ],
     "turn": 1,
     "walls": []
@@ -13162,6 +13187,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -13204,7 +13230,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -13265,24 +13291,24 @@
      32
     ],
     "intent": [
-     -1,
+     2,
+     -2,
+     3,
      2,
      3,
      -2,
-     3,
-     3,
-     2,
-     1
+     1,
+     2
     ],
     "intent2": [
-     3,
-     -2,
-     -1,
-     3,
-     -2,
-     -1,
-     -3,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -13302,18 +13328,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
+     "c:FIREWALL:6:0:",
+     "c:NODE:6:0:",
+     "c:FIREWALL:6:0:",
+     "c:NODE:6:0:",
+     "c:ICE:8:0:",
+     "c:TURRET:7:0:",
+     "c:CACHE:4:0:",
      "c:RELAY:6:0:",
      "c:NODE:6:0:",
-     "c:CACHE:4:0:",
-     "c:TURRET:7:0:",
      "c:FIREWALL:6:0:",
-     "c:NODE:6:0:",
-     "c:FIREWALL:6:0:",
-     "c:TURRET:7:0:",
-     "c:FIREWALL:6:0:",
-     "c:ICE:8:0:",
-     "c:NODE:6:0:"
+     "c:TURRET:7:0:"
     ],
     "turn": 1,
     "walls": []
@@ -13566,6 +13592,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "failover:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -13605,7 +13632,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "startRs": {
      "FRAGILE": 2
     },
@@ -13669,24 +13696,24 @@
      29
     ],
     "intent": [
-     -2,
-     3,
-     -2,
-     -2,
-     3,
-     -2,
      2,
-     -2
+     3,
+     -2,
+     3,
+     -1,
+     -1,
+     -1,
+     3
     ],
     "intent2": [
-     1,
-     -3,
-     3,
-     1,
-     -3,
-     1,
-     -1,
-     2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -13708,18 +13735,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
      "c:NODE:7:0:",
      "c:NODE:7:0:",
-     "c:NODE:7:0:",
-     "c:RELAY:7:0:",
+     "c:ICE:9:0:",
+     "c:ICE:9:0:",
+     "c:TURRET:8:0:",
      "c:SPAWNER:8:0:",
      "c:TURRET:8:0:",
+     "c:NODE:7:0:",
      "c:TURRET:8:0:",
-     "c:ICE:9:0:",
-     "c:TURRET:8:0:",
-     "c:ICE:9:0:",
-     "c:NODE:7:0:"
+     "c:NODE:7:0:",
+     "c:RELAY:7:0:"
     ],
     "turn": 1,
     "walls": []
@@ -13996,6 +14023,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "tsunami:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -14035,7 +14063,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 11,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -14099,23 +14127,23 @@
     ],
     "intent": [
      1,
-     -2,
-     2,
-     1,
-     1,
-     -1,
      3,
-     3
+     1,
+     2,
+     -1,
+     1,
+     2,
+     -1
     ],
     "intent2": [
-     -1,
-     1,
-     -2,
-     -3,
-     -2,
-     3,
-     -2,
-     -3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -14137,18 +14165,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:11:0:",
-     "c:NODE:15:0:",
-     "c:NODE:15:0:",
-     "c:ICE:17:0:",
-     "c:ICE:17:0:",
-     "c:RELAY:15:0:",
-     "c:TURRET:16:0:",
-     "c:NODE:15:0:",
-     "c:TURRET:16:0:",
+     "u:NODE:7:0:",
+     "c:SPAWNER:16:0:",
      "c:CACHE:13:0:",
      "c:NODE:15:0:",
-     "c:SPAWNER:16:0:"
+     "c:NODE:15:0:",
+     "c:RELAY:15:0:",
+     "c:ICE:17:0:",
+     "c:ICE:17:0:",
+     "c:NODE:15:0:",
+     "c:TURRET:16:0:",
+     "c:TURRET:16:0:",
+     "c:NODE:15:0:"
     ],
     "turn": 1,
     "walls": []
@@ -15009,6 +15037,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:6",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -15051,7 +15080,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -15112,24 +15141,24 @@
      34
     ],
     "intent": [
+     1,
      -2,
-     3,
-     2,
-     2,
-     3,
      -1,
-     2,
-     3
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     -2,
-     -3,
-     -2,
-     -3,
-     1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -15151,18 +15180,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:FIREWALL:24:0:",
+     "c:CACHE:22:0:",
      "c:NODE:24:0:",
      "c:ICE:26:0:",
-     "c:FIREWALL:24:0:",
-     "c:TURRET:25:0:",
-     "c:RELAY:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
      "c:TURRET:25:0:",
-     "c:CACHE:22:0:"
+     "c:FIREWALL:24:0:",
+     "c:TURRET:25:0:",
+     "c:FIREWALL:24:0:",
+     "c:RELAY:24:0:"
     ],
     "turn": 1,
     "walls": []
@@ -15832,6 +15861,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "immune:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -15937,24 +15967,24 @@
      32
     ],
     "intent": [
-     -1,
-     -1,
-     1,
      2,
-     -1,
-     2,
-     1,
-     -2
-    ],
-    "intent2": [
      2,
      3,
-     -3,
-     -1,
      1,
+     2,
      -1,
-     -3,
+     -1,
      1
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -15975,17 +16005,17 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
-     "c:NODE:5:0:",
      "c:ICE:7:0:",
-     "c:ICE:7:0:",
-     "c:NODE:5:0:",
      "c:RELAY:5:0:",
+     "c:NODE:5:0:",
+     "c:NODE:5:0:",
      "c:ICE:7:0:",
-     "c:TURRET:6:0:",
-     "c:TURRET:6:0:",
      "c:CACHE:3:0:",
      "c:RELAY:5:0:",
-     "c:NODE:5:0:"
+     "c:NODE:5:0:",
+     "c:TURRET:6:0:",
+     "c:ICE:7:0:",
+     "c:TURRET:6:0:"
     ],
     "turn": 1,
     "walls": []
@@ -16226,6 +16256,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "landfill:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -16265,7 +16296,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -16326,23 +16357,23 @@
     ],
     "intent": [
      2,
+     3,
      -2,
      3,
-     1,
-     1,
-     -2,
      -1,
-     -2
+     -1,
+     -1,
+     3
     ],
     "intent2": [
-     -3,
-     2,
-     -2,
-     -3,
-     -2,
-     3,
-     3,
-     2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -16362,18 +16393,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:7:0:",
+     "c:CACHE:13:0:",
      "c:NODE:15:0:",
+     "c:RELAY:15:0:",
+     "c:TURRET:16:0:",
+     "c:TURRET:16:0:",
      "c:SPAWNER:16:0:",
-     "c:TURRET:16:0:",
      "c:NODE:15:0:",
-     "c:RELAY:15:0:",
      "c:CACHE:13:0:",
+     "c:NODE:15:0:",
      "c:CACHE:13:0:",
-     "c:RELAY:15:0:",
-     "c:CACHE:13:0:",
-     "c:TURRET:16:0:",
-     "c:NODE:15:0:"
+     "c:RELAY:15:0:"
     ],
     "turn": 1,
     "walls": []
@@ -16614,6 +16645,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "vault:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -16653,7 +16685,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 10,
+    "startHp": 6,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -16714,23 +16746,23 @@
     ],
     "intent": [
      -1,
+     3,
+     3,
+     1,
      1,
      2,
-     1,
-     -1,
-     3,
-     -1,
-     2
+     2,
+     1
     ],
     "intent2": [
-     2,
-     -2,
-     -2,
-     -2,
-     1,
-     -3,
-     1,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -16750,18 +16782,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:10:0:",
-     "c:FIREWALL:15:0:",
-     "c:TURRET:16:0:",
-     "c:SPAWNER:16:0:",
-     "c:ICE:17:0:",
-     "c:NODE:15:0:",
-     "c:FIREWALL:15:0:",
+     "u:NODE:6:0:",
      "c:RELAY:15:0:",
      "c:TURRET:16:0:",
-     "c:NODE:15:0:",
      "c:TURRET:16:0:",
-     "c:NODE:15:0:"
+     "c:NODE:15:0:",
+     "c:NODE:15:0:",
+     "c:NODE:15:0:",
+     "c:SPAWNER:16:0:",
+     "c:FIREWALL:15:0:",
+     "c:TURRET:16:0:",
+     "c:ICE:17:0:",
+     "c:FIREWALL:15:0:"
     ],
     "turn": 1,
     "walls": []
@@ -17200,6 +17232,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "gyro:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -17242,7 +17275,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 16,
+    "startHp": 10,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -17318,24 +17351,24 @@
      34
     ],
     "intent": [
-     -1,
-     -1,
      1,
-     1,
-     2,
-     2,
      -2,
-     -2
+     -1,
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     1,
-     -1,
-     -3,
      -2,
+     2,
+     2,
      -3,
      1,
-     2
+     1,
+     -3,
+     1
     ],
     "marks": {},
     "outcome": "",
@@ -17355,18 +17388,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:16:0:",
+     "u:NODE:10:0:",
      "c:NODE:17:0:",
-     "c:NODE:17:0:",
-     "c:NODE:17:0:",
-     "c:TURRET:18:0:",
-     "c:NODE:17:0:",
-     "u:TURRET:3:0:",
      "c:SPAWNER:18:0:",
-     "c:RELAY:17:0:",
+     "c:NODE:17:0:",
      "c:ICE:19:0:",
+     "c:NODE:17:0:",
+     "u:NODE:3:0:",
      "c:ICE:19:0:",
-     "c:TURRET:18:0:"
+     "c:TURRET:18:0:",
+     "c:TURRET:18:0:",
+     "c:TURRET:18:0:",
+     "c:RELAY:17:0:"
     ],
     "turn": 1,
     "walls": []
@@ -18804,6 +18837,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -18846,7 +18880,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -18904,24 +18938,24 @@
      31
     ],
     "intent": [
+     1,
      -2,
-     3,
-     2,
-     2,
-     3,
      -1,
-     2,
-     3
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     -2,
-     -3,
-     -2,
-     -3,
-     1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -18943,18 +18977,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:FIREWALL:16:0:",
+     "c:CACHE:14:0:",
      "c:NODE:16:0:",
      "c:ICE:18:0:",
-     "c:FIREWALL:16:0:",
-     "c:TURRET:17:0:",
-     "c:RELAY:16:0:",
-     "c:FIREWALL:16:0:",
      "c:NODE:16:0:",
-     "c:FIREWALL:16:0:",
      "c:NODE:16:0:",
      "c:TURRET:17:0:",
-     "c:CACHE:14:0:"
+     "c:FIREWALL:16:0:",
+     "c:TURRET:17:0:",
+     "c:FIREWALL:16:0:",
+     "c:RELAY:16:0:"
     ],
     "turn": 1,
     "walls": []
@@ -19165,6 +19199,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:6",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -19207,7 +19242,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -19264,24 +19299,24 @@
      34
     ],
     "intent": [
+     1,
      -2,
-     3,
-     2,
-     2,
-     3,
      -1,
-     2,
-     3
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     -2,
-     -3,
-     -2,
-     -3,
-     1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -19301,18 +19336,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
+     "u:NODE:6:0:",
+     "c:FIREWALL:24:0:",
+     "c:CACHE:22:0:",
      "c:NODE:24:0:",
      "c:ICE:26:0:",
-     "c:FIREWALL:24:0:",
-     "c:TURRET:25:0:",
-     "c:RELAY:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
-     "c:FIREWALL:24:0:",
      "c:NODE:24:0:",
      "c:TURRET:25:0:",
-     "c:CACHE:22:0:"
+     "c:FIREWALL:24:0:",
+     "c:TURRET:25:0:",
+     "c:FIREWALL:24:0:",
+     "c:RELAY:24:0:"
     ],
     "turn": 1,
     "walls": []
@@ -19591,6 +19626,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -19630,7 +19666,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -19693,24 +19729,24 @@
      42
     ],
     "intent": [
-     -1,
+     3,
      -2,
-     2,
-     2,
-     -2,
-     -1,
      1,
+     -2,
+     3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     2,
-     -1,
-     -1,
-     2,
-     2,
-     -1,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -19730,17 +19766,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:FIREWALL:28:0:",
+     "u:NODE:7:0:",
+     "c:NODE:28:0:",
      "c:CORE:32:0:",
+     "c:NODE:28:0:",
      "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "c:FIREWALL:28:0:",
+     "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "c:NODE:28:0:",
      "c:TURRET:29:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
-     "c:SPAWNER:29:0:",
-     "c:SPAWNER:29:0:",
      "c:RELAY:28:0:"
     ],
     "turn": 1,
@@ -20425,6 +20461,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "bunker:3",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -20531,23 +20568,23 @@
     ],
     "intent": [
      1,
-     -1,
-     3,
-     3,
-     3,
      -2,
-     3,
-     3
+     -1,
+     1,
+     -1,
+     -1,
+     -2,
+     1
     ],
     "intent2": [
-     -1,
-     2,
-     -3,
-     -1,
-     -1,
-     3,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -20569,15 +20606,15 @@
     "segments": [
      "u:NODE:6:0:",
      "c:NODE:5:0:",
-     "c:NODE:5:0:",
-     "c:NODE:5:0:",
-     "c:TURRET:6:0:",
-     "c:FIREWALL:5:0:",
-     "c:FIREWALL:5:0:",
      "c:ICE:7:0:",
-     "c:NODE:5:0:",
+     "c:FIREWALL:5:0:",
      "c:RELAY:5:0:",
+     "c:FIREWALL:5:0:",
+     "c:NODE:5:0:",
      "c:TURRET:6:0:",
+     "c:NODE:5:0:",
+     "c:TURRET:6:0:",
+     "c:NODE:5:0:",
      "c:RELAY:5:0:"
     ],
     "turn": 1,
@@ -20822,6 +20859,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "drain:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -20861,7 +20899,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -20921,24 +20959,24 @@
      32
     ],
     "intent": [
+     1,
+     3,
+     1,
+     2,
      -1,
      1,
-     -2,
-     3,
-     1,
-     3,
-     3,
-     1
+     2,
+     -1
     ],
     "intent2": [
-     2,
-     -3,
-     2,
-     -2,
-     -1,
-     -1,
-     -2,
-     -1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -20958,18 +20996,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:CACHE:18:0:",
-     "c:CACHE:18:0:",
-     "c:TURRET:18:0:",
+     "u:NODE:7:0:",
      "c:RELAY:17:0:",
-     "c:TURRET:18:0:",
-     "c:NODE:17:0:",
      "c:SPAWNER:18:0:",
      "c:NODE:17:0:",
      "c:CACHE:18:0:",
      "c:FIREWALL:17:0:",
-     "c:NODE:17:0:"
+     "c:TURRET:18:0:",
+     "c:TURRET:18:0:",
+     "c:CACHE:18:0:",
+     "c:NODE:17:0:",
+     "c:NODE:17:0:",
+     "c:CACHE:18:0:"
     ],
     "turn": 1,
     "walls": []
@@ -21408,6 +21446,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "gyro:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -21450,7 +21489,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 16,
+    "startHp": 10,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -21526,24 +21565,24 @@
      34
     ],
     "intent": [
-     -1,
-     -1,
      1,
-     1,
-     2,
-     2,
      -2,
-     -2
+     -1,
+     1,
+     -1,
+     -1,
+     1,
+     -1
     ],
     "intent2": [
-     1,
-     1,
-     -1,
-     -3,
      -2,
+     2,
+     2,
      -3,
      1,
-     2
+     1,
+     -3,
+     1
     ],
     "marks": {},
     "outcome": "",
@@ -21563,18 +21602,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:16:0:",
+     "u:NODE:10:0:",
      "c:NODE:17:0:",
-     "c:NODE:17:0:",
-     "c:NODE:17:0:",
-     "c:TURRET:18:0:",
-     "c:NODE:17:0:",
-     "u:TURRET:3:0:",
      "c:SPAWNER:18:0:",
-     "c:RELAY:17:0:",
+     "c:NODE:17:0:",
      "c:ICE:19:0:",
+     "c:NODE:17:0:",
+     "u:NODE:3:0:",
      "c:ICE:19:0:",
-     "c:TURRET:18:0:"
+     "c:TURRET:18:0:",
+     "c:TURRET:18:0:",
+     "c:TURRET:18:0:",
+     "c:RELAY:17:0:"
     ],
     "turn": 1,
     "walls": []
@@ -22013,6 +22052,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "boss:boss",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -22052,7 +22092,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -22128,24 +22168,24 @@
      42
     ],
     "intent": [
+     3,
      -2,
      1,
-     -1,
-     2,
-     -2,
      -2,
      3,
+     2,
+     -2,
      3
     ],
     "intent2": [
-     3,
-     -3,
-     2,
-     -1,
-     2,
-     3,
-     -2,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -22165,18 +22205,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:RELAY:28:0:",
-     "c:TURRET:29:0:",
+     "u:NODE:7:0:",
      "c:NODE:28:0:",
+     "c:CORE:32:0:",
+     "c:NODE:28:0:",
+     "c:TURRET:29:0:",
+     "c:SPAWNER:29:0:",
+     "u:FIREWALL:4:0:",
      "c:SPAWNER:29:0:",
      "c:ICE:30:0:",
-     "u:CORE:4:0:",
      "c:TURRET:29:0:",
-     "c:NODE:28:0:",
      "c:TURRET:29:0:",
-     "c:FIREWALL:28:0:",
-     "c:SPAWNER:29:0:"
+     "c:RELAY:28:0:"
     ],
     "turn": 1,
     "walls": []
@@ -22371,6 +22411,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:2",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -22413,7 +22454,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 0,
@@ -22469,24 +22510,24 @@
      31
     ],
     "intent": [
+     2,
+     -2,
      3,
+     2,
      3,
+     -2,
      1,
-     -1,
-     1,
-     -1,
-     -1,
-     -2
+     2
     ],
     "intent2": [
-     -1,
-     -3,
-     -1,
-     3,
-     -1,
-     1,
-     1,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -22506,18 +22547,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
-     "c:TURRET:8:0:",
-     "c:RELAY:7:0:",
+     "u:NODE:7:0:",
      "c:FIREWALL:7:0:",
      "c:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:ICE:9:0:",
+     "c:TURRET:8:0:",
      "c:CACHE:5:0:",
+     "c:RELAY:7:0:",
      "c:NODE:7:0:",
      "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:TURRET:8:0:",
-     "c:NODE:7:0:",
-     "c:ICE:9:0:"
+     "c:TURRET:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -22712,6 +22753,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:2",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -22754,7 +22796,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -22810,24 +22852,24 @@
      34
     ],
     "intent": [
-     3,
-     -1,
      2,
-     -1,
+     -2,
+     3,
+     2,
      3,
      -2,
-     2,
-     3
+     1,
+     2
     ],
     "intent2": [
-     -1,
-     3,
-     -1,
-     2,
-     -3,
-     3,
-     -1,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -22847,18 +22889,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
      "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:TURRET:8:0:",
-     "c:ICE:9:0:",
-     "c:CACHE:5:0:",
      "c:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:ICE:9:0:",
+     "c:TURRET:8:0:",
+     "c:CACHE:5:0:",
      "c:RELAY:7:0:",
      "c:NODE:7:0:",
-     "c:TURRET:8:0:",
-     "c:NODE:7:0:"
+     "c:FIREWALL:7:0:",
+     "c:TURRET:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -23053,6 +23095,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:2",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -23095,7 +23138,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -23153,22 +23196,22 @@
     "intent": [
      2,
      -2,
+     3,
      2,
-     -1,
-     2,
+     3,
+     -2,
      1,
-     2,
-     -2
+     2
     ],
     "intent2": [
-     -3,
-     1,
-     -2,
-     2,
-     -1,
-     -3,
-     -1,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -23188,17 +23231,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:FIREWALL:7:0:",
      "c:NODE:7:0:",
      "c:ICE:9:0:",
-     "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
      "c:TURRET:8:0:",
-     "c:NODE:7:0:",
-     "c:FIREWALL:7:0:",
+     "c:CACHE:5:0:",
      "c:RELAY:7:0:",
      "c:NODE:7:0:",
-     "c:CACHE:5:0:",
+     "c:FIREWALL:7:0:",
      "c:TURRET:8:0:"
     ],
     "turn": 1,
@@ -23414,6 +23457,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:2",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -23456,7 +23500,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -23514,24 +23558,24 @@
      34
     ],
     "intent": [
-     3,
-     3,
+     2,
      -2,
      3,
      2,
-     -1,
      3,
-     -1
+     -2,
+     1,
+     2
     ],
     "intent2": [
-     -2,
-     -2,
-     2,
-     -2,
-     -3,
-     1,
-     -2,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -23551,18 +23595,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:ICE:9:0:",
+     "c:TURRET:8:0:",
      "c:CACHE:5:0:",
-     "c:NODE:7:0:",
-     "c:TURRET:8:0:",
      "c:RELAY:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
      "c:NODE:7:0:",
-     "c:NODE:7:0:",
-     "c:TURRET:8:0:",
      "c:FIREWALL:7:0:",
-     "c:ICE:9:0:"
+     "c:TURRET:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -23727,6 +23771,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:2",
     "playHp": {
      "U_DEAD": 1
     },
@@ -23772,7 +23817,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -23825,24 +23870,24 @@
      34
     ],
     "intent": [
-     -1,
-     -1,
-     -2,
      2,
-     1,
      -2,
-     2,
-     1
-    ],
-    "intent2": [
-     1,
      3,
      2,
-     -2,
+     3,
      -2,
      1,
-     -3,
-     -1
+     2
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -23862,18 +23907,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:FIREWALL:7:0:",
+     "c:NODE:7:0:",
+     "c:ICE:9:0:",
      "c:TURRET:8:0:",
-     "c:TURRET:8:0:",
+     "c:CACHE:5:0:",
      "c:RELAY:7:0:",
      "c:NODE:7:0:",
      "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:CACHE:5:0:",
-     "c:NODE:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:ICE:9:0:",
-     "c:NODE:7:0:"
+     "c:TURRET:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -24130,6 +24175,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": true,
+    "planKey": "piledriver:e5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -24173,7 +24219,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -24237,21 +24283,21 @@
      2,
      -2,
      3,
-     -1,
-     -2,
      2,
+     3,
      -2,
-     -2
+     1,
+     3
     ],
     "intent2": [
-     -2,
-     3,
-     -2,
-     2,
-     2,
-     -2,
-     3,
-     3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -24273,18 +24319,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
+     "c:TURRET:5:0:",
      "c:TURRET:5:0:",
      "c:NODE:4:0:",
+     "c:TURRET:5:0:",
+     "c:FIREWALL:4:0:",
+     "c:FIREWALL:4:0:",
      "c:CACHE:2:0:",
-     "c:TURRET:5:0:",
-     "c:NODE:4:0:",
      "c:RELAY:4:0:",
      "c:TURRET:5:0:",
-     "c:FIREWALL:4:0:",
-     "c:FIREWALL:4:0:",
      "c:NODE:4:0:",
-     "c:TURRET:5:0:"
+     "c:NODE:4:0:"
     ],
     "turn": 1,
     "walls": []
@@ -24409,6 +24455,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "firewall:2",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -24451,7 +24498,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 6,
+    "startHp": 7,
     "synBlockHp": 0,
     "synChain": 0,
     "synDelay": 1,
@@ -24499,24 +24546,24 @@
      34
     ],
     "intent": [
-     -1,
-     -2,
-     -2,
-     -1,
      2,
      -2,
-     -1,
-     -1
+     3,
+     2,
+     3,
+     -2,
+     1,
+     2
     ],
     "intent2": [
-     3,
-     2,
-     3,
-     3,
-     -3,
-     3,
-     1,
-     3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -24536,18 +24583,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:6:0:",
+     "u:NODE:7:0:",
+     "c:FIREWALL:7:0:",
      "c:NODE:7:0:",
+     "c:FIREWALL:7:0:",
      "c:NODE:7:0:",
-     "c:RELAY:7:0:",
      "c:ICE:9:0:",
-     "c:FIREWALL:7:0:",
+     "c:TURRET:8:0:",
+     "c:CACHE:5:0:",
+     "c:RELAY:7:0:",
      "c:NODE:7:0:",
-     "c:TURRET:8:0:",
      "c:FIREWALL:7:0:",
-     "c:FIREWALL:7:0:",
-     "c:TURRET:8:0:",
-     "c:CACHE:5:0:"
+     "c:TURRET:8:0:"
     ],
     "turn": 1,
     "walls": []
@@ -24672,6 +24719,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "citadel:1",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -24759,24 +24807,24 @@
      31
     ],
     "intent": [
-     2,
-     2,
      1,
+     -1,
+     -1,
+     3,
+     -1,
      -2,
-     3,
-     2,
-     3,
-     2
+     1,
+     3
     ],
     "intent2": [
-     -2,
-     -2,
-     -1,
-     1,
-     -1,
-     -1,
-     -2,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -24797,16 +24845,16 @@
     "sealed": [],
     "segments": [
      "u:NODE:6:0:",
+     "c:FIREWALL:4:0:",
+     "c:NODE:4:0:",
      "c:ICE:6:0:",
+     "c:FIREWALL:4:0:",
      "c:RELAY:4:0:",
+     "c:FIREWALL:4:0:",
      "c:NODE:4:0:",
      "c:TURRET:5:0:",
-     "c:NODE:4:0:",
-     "c:FIREWALL:4:0:",
-     "c:FIREWALL:4:0:",
      "c:TURRET:5:0:",
      "c:NODE:4:0:",
-     "c:FIREWALL:4:0:",
      "c:RELAY:4:0:"
     ],
     "turn": 1,
@@ -24942,6 +24990,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "mimic:1",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -25038,23 +25087,23 @@
     ],
     "intent": [
      1,
-     1,
-     3,
-     3,
-     1,
      -2,
-     3,
-     2
+     -1,
+     1,
+     -1,
+     -1,
+     -2,
+     1
     ],
     "intent2": [
-     -1,
-     -3,
-     -1,
-     -3,
-     -2,
-     1,
-     -2,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -25076,15 +25125,15 @@
     "segments": [
      "u:NODE:6:0:",
      "c:NODE:4:0:",
-     "c:RELAY:4:0:",
-     "c:TURRET:5:0:",
-     "c:NODE:4:0:",
-     "c:TURRET:5:0:",
-     "c:ICE:6:0:",
-     "c:ICE:6:0:",
-     "c:NODE:4:0:",
      "c:CACHE:2:0:",
      "c:NODE:4:0:",
+     "c:RELAY:4:0:",
+     "c:NODE:4:0:",
+     "c:NODE:4:0:",
+     "c:TURRET:5:0:",
+     "c:ICE:6:0:",
+     "c:TURRET:5:0:",
+     "c:ICE:6:0:",
      "c:RELAY:4:0:"
     ],
     "turn": 1,
@@ -25342,6 +25391,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "tracer:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -25381,7 +25431,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 13,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -25443,23 +25493,23 @@
     ],
     "intent": [
      1,
-     2,
+     3,
      1,
      2,
-     3,
      -1,
+     1,
      -1,
-     -2
+     -1
     ],
     "intent2": [
-     -2,
-     -3,
-     -3,
-     -3,
-     -3,
-     3,
-     1,
-     3
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -25481,18 +25531,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:13:0:",
-     "c:NODE:15:0:",
-     "c:TURRET:16:0:",
-     "c:TURRET:16:0:",
+     "u:NODE:7:0:",
      "c:RELAY:15:0:",
-     "c:NODE:15:0:",
      "c:CACHE:13:0:",
-     "c:ICE:17:0:",
      "c:NODE:15:0:",
+     "c:NODE:15:0:",
+     "c:RELAY:15:0:",
+     "c:ICE:17:0:",
      "c:TURRET:16:0:",
      "c:NODE:15:0:",
-     "c:RELAY:15:0:"
+     "c:TURRET:16:0:",
+     "c:TURRET:16:0:",
+     "c:NODE:15:0:"
     ],
     "turn": 1,
     "walls": []
@@ -25729,6 +25779,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "citadel:5",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -25768,7 +25819,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 7,
     "synBlockHp": 1,
     "synChain": 0,
     "synDelay": 0,
@@ -25827,24 +25878,24 @@
      37
     ],
     "intent": [
-     -2,
-     2,
-     2,
-     2,
-     -1,
-     -1,
+     1,
      3,
-     3
+     1,
+     2,
+     -1,
+     1,
+     2,
+     -1
     ],
     "intent2": [
-     2,
-     -2,
-     -3,
-     -1,
-     1,
-     1,
-     -1,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -25866,18 +25917,18 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:NODE:15:0:",
+     "u:NODE:7:0:",
      "c:RELAY:15:0:",
-     "c:TURRET:16:0:",
-     "c:FIREWALL:15:0:",
-     "c:NODE:15:0:",
-     "c:TURRET:16:0:",
      "c:ICE:17:0:",
-     "c:FIREWALL:15:0:",
+     "c:NODE:15:0:",
      "c:FIREWALL:15:0:",
      "c:RELAY:15:0:",
-     "c:NODE:15:0:"
+     "c:TURRET:16:0:",
+     "c:TURRET:16:0:",
+     "c:FIREWALL:15:0:",
+     "c:NODE:15:0:",
+     "c:NODE:15:0:",
+     "c:FIREWALL:15:0:"
     ],
     "turn": 1,
     "walls": []
@@ -26022,6 +26073,7 @@
     "openMax": 4,
     "openTries": 24,
     "p4": false,
+    "planKey": "berserk:1",
     "pro": {
      "broodEvery": 2,
      "broodFrom": 4,
@@ -26061,7 +26113,7 @@
      "overMax": 2,
      "primed": 2
     },
-    "startHp": 9,
+    "startHp": 6,
     "synBlockHp": 0,
     "synChain": 1,
     "synDelay": 0,
@@ -26118,24 +26170,24 @@
      34
     ],
     "intent": [
+     2,
+     2,
      1,
      2,
      3,
-     -2,
-     3,
      1,
-     -1,
-     1
+     3,
+     2
     ],
     "intent2": [
-     -1,
-     -3,
-     -1,
-     3,
-     -2,
-     -2,
-     1,
-     -2
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "marks": {},
     "outcome": "",
@@ -26155,17 +26207,17 @@
     "screen": "fight",
     "sealed": [],
     "segments": [
-     "u:NODE:9:0:",
-     "c:TURRET:5:0:",
-     "c:RELAY:4:0:",
-     "c:CACHE:2:0:",
+     "u:NODE:6:0:",
      "c:NODE:4:0:",
      "c:ICE:6:0:",
-     "c:NODE:4:0:",
+     "c:TURRET:5:0:",
+     "c:CACHE:2:0:",
+     "c:TURRET:5:0:",
      "c:TURRET:5:0:",
      "c:NODE:4:0:",
      "c:TURRET:5:0:",
-     "c:TURRET:5:0:",
+     "c:RELAY:4:0:",
+     "c:NODE:4:0:",
      "c:NODE:4:0:"
     ],
     "turn": 1,

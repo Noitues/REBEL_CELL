@@ -43,7 +43,7 @@ func _supporter(s: BRaidState) -> Dictionary:
 func test_the_v41_defaults_are_data() -> void:
 	var cc: BCampaignConfigData = load(BCampaignSession.CC_PATH)
 	assert_eq(cc.dock_sup_keep, 1, "dockSupKeep 1 (v41)")
-	assert_eq(cc.dock_sup_pct, 15, "dockSupPct 15 (v41, PROVISIONAL)")
+	assert_eq(cc.dock_sup_pct, 25, "dockSupPct 25 (v45; v41 15, PROVISIONAL)")
 	assert_eq(cc.dock_sup_side, 0, "dockSupSide off")
 	assert_eq(cc.dock_sup_max, 0, "dockSupMax off")
 	assert_eq(cc.dock_hit, 1, "dockHit 1 (v41, PROVISIONAL)")

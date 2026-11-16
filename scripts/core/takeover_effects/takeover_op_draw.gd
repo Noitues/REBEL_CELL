@@ -1,7 +1,7 @@
 class_name TakeoverOpDraw
 extends TakeoverOpHandler
 ## `draw`: drawN(n) (+ the build's ctrlDraw when `ctrl`); when now_or_next during END TURN: n more draws next turn.
-## Result: cards drawn.
+## n x the context's echo multiplier (pmul: SLIPSTREAM). Result: cards drawn.
 
 func op_id() -> String:
 	return "draw"
@@ -9,7 +9,7 @@ func op_id() -> String:
 
 func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	var s: TakeoverState = x.s
-	var n: int = int(TakeoverAmt.value(op.get("n", 0), x, x.C))
+	var n: int = int(TakeoverAmt.value(op.get("n", 0), x, x.C)) * x.pmul
 	if bool(op.get("ctrl", false)):
 		n += s.cfg.ctrl_draw
 	if String(op.get("when", "now")) == "now_or_next" and s.ph == "end":

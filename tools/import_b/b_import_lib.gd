@@ -64,6 +64,8 @@ const KIND_SPECS: Array = [
 	{"kind": "wheel", "file": "wheels", "path": "wheels", "script": "b_wheel_data", "klass": "BWheelData", "rename": {"nm": "display_name"}},
 	{"kind": "plan", "file": "plans", "path": "plans", "dict_rows": true, "script": "b_plan_data", "klass": "BPlanData", "rename": {}},
 	{"kind": "plan_step", "file": "plans", "path": "steps", "script": "b_plan_step_data", "klass": "BPlanStepData", "rename": {"nm": "display_name"}},
+	# v45 fixed fight plans (SY5): one per wheel x strength row; the hook flattens setup / timelines / enrage rows
+	{"kind": "fight_plan", "file": "fight_plans", "path": "plans", "script": "b_fight_plan_data", "klass": "BFightPlanData", "rename": {}},
 	{"kind": "protocol", "file": "protocols", "path": "types", "script": "b_protocol_data", "klass": "BProtocolData", "rename": {}},
 	{"kind": "strength_row", "file": "strength_table", "path": "rows", "dict_rows": true, "script": "b_strength_row_data", "klass": "BStrengthRowData", "rename": {}},
 	{"kind": "ref_deck", "file": "ref_decks", "path": "decks", "script": "b_ref_deck_data", "klass": "BRefDeckData", "rename": {"class": "class_id"}},
@@ -140,7 +142,8 @@ const FILE_KEYS: Dictionary = {
 	"layouts": ["note", "validator_rules", "validator_levers", "order", "layouts", "generator"],
 	"site_slots": ["note", "levers", "slot_kinds", "slot_text"],
 	"ref_crews": ["note", "lines", "heats", "budget", "strength", "star", "crews"],
-	"sequence_check": ["note", "levers", "start_bonus", "rows", "violations", "check"],
+	"sequence_check": ["note", "levers", "start_bonus_v44", "rows", "violations", "check", "rows_v44", "violations_v44", "check_v44"],
+	"fight_plans": ["note", "levers", "step_keys", "plans"],
 	"ops_vocabulary": OP_VOCABULARY_KEYS,
 }
 
@@ -586,6 +589,8 @@ func _proto_of(kind: String, row: Dictionary) -> String:
 ## Shapes the rows whose export form is not flat. Never changes a number; unknown keys are caught later.
 func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 	match kind:
+		"fight_plan":
+			return _hook_fight_plan(row, where)
 		"card":
 			var code: Variant = row.get("code")
 			row.erase("code")
@@ -770,6 +775,63 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 	return row
 
 
+## SY5 (v45 fight plans): one fight_plans.json record flattened to BFightPlanData. The row key becomes "1".."6",
+## "e<row>" or "boss" (the page's planKeyOf); a turn {spin, spin2, step, signature} becomes [spin, spin2, step or "",
+## 0 / 1]; the setup segments become types / hp. Never changes a number; an unknown key fails.
+func _hook_fight_plan(row: Dictionary, where: String) -> Dictionary:
+	var out: Dictionary = {}
+	var keys_ok: Array[String] = ["id", "wheel", "row", "setup", "open_len", "enrage_turn", "authored_from_seed", "start_bonus_over_base",
+		"opening", "loop", "phases", "enrage"]
+	for k in row.keys():
+		if not keys_ok.has(String(k)):
+			_err("%s: unknown key '%s'" % [where, k])
+	out["id"] = row["id"]
+	out["wheel"] = row["wheel"]
+	var rw: Variant = row["row"]
+	if rw is Dictionary:
+		out["row"] = "e%d" % int((rw as Dictionary)["elite_on_strength_row"])
+	elif rw is String:
+		out["row"] = rw
+	else:
+		out["row"] = str(int(rw))
+	var su: Dictionary = row["setup"]
+	for k in su.keys():
+		if not ["segments_1_to_11", "integrity_row_bonus_authored", "start_segment_integrity", "escalation_order", "note"].has(String(k)):
+			_err("%s: unknown setup key '%s'" % [where, k])
+	var types: Array = []
+	var hp: Array = []
+	for sg in su["segments_1_to_11"]:
+		types.append(sg["type"])
+		hp.append(sg["integrity"])
+	out["types"] = types
+	out["hp"] = hp
+	out["hp_bonus0"] = su["integrity_row_bonus_authored"]
+	out["start"] = su["start_segment_integrity"]
+	out["esc_order"] = su["escalation_order"]
+	for k in ["open_len", "enrage_turn", "authored_from_seed", "start_bonus_over_base"]:
+		out[k] = row.get(k)
+	var turn := func(t: Dictionary) -> Array:
+		var st: Variant = t.get("step")
+		return [int(t["spin"]), int(t["spin2"]), String(st) if st != null else "", 1 if bool(t["signature"]) else 0]
+	var tl := func(d: Dictionary) -> Dictionary:
+		return {"opening": (d["opening"] as Array).map(turn), "loop": (d["loop"] as Array).map(turn)}
+	var phases: Array = []
+	if row.has("phases"):
+		for p in row["phases"]:
+			phases.append(tl.call(p))
+	else:
+		phases.append(tl.call(row))
+	out["phases"] = phases
+	var en: Dictionary = row.get("enrage", {})
+	if not en.is_empty():
+		var r: Dictionary = en["rows_for_enrage_turn_1_to_n"]
+		out["enrage_arm"] = r["armed_types_from_escalation_order"]
+		out["enrage_hp"] = r["integrity_added_to_every_corp_segment_so_far"]
+		out["enrage_dmg"] = r["damage_ramp_added_to_corp_hits"]
+		out["enrage_tail"] = en["then_per_extra_turn_once_the_caps_lift"]
+	return out
+
+
 ## A raid text field in its export forms: a plain string or {"$fn": ref, "text": plain} (the page's rendering of a
 ## text built by code; the reference itself is not imported). Returns [plain text, fn ref]; a text with no plain
 ## part is an error for the caller to report ("" text).
@@ -880,12 +942,15 @@ func _build_singletons() -> void:
 		"spin_back_min": export["wheels"]["spin_back"]["min"],
 		"spin_back_max": export["wheels"]["spin_back"]["max"],
 		"wheel_row_ops": export["protocols"]["wheel_rows"],
-		"open_start": export["sequence_check"]["start_bonus"],
+		"open_start": export["sequence_check"]["start_bonus_v44"],
 		"open_check_rows": export["sequence_check"]["rows"],
 		"open_check": export["sequence_check"]["check"],
+		"open_check_rows_v44": export["sequence_check"]["rows_v44"],
+		"open_check_v44": export["sequence_check"]["check_v44"],
 	})
-	if int(export["sequence_check"]["violations"]) != 0:
-		_err("sequence_check.json: the prototype's opening check reports %d violations" % int(export["sequence_check"]["violations"]))
+	for vk in ["violations", "violations_v44"]:
+		if int(export["sequence_check"][vk]) != 0:
+			_err("sequence_check.json: the prototype's opening check reports %d %s" % [int(export["sequence_check"][vk]), vk])
 	var vocab_fields: Dictionary = {}
 	for k in OP_VOCABULARY_KEYS:
 		vocab_fields[k] = export["ops_vocabulary"][k]
@@ -1020,6 +1085,47 @@ func _build_singletons() -> void:
 
 ## Every grouped lever table of the export must equal the levers.json defaults (they are copies), and the
 ## cross references between files must resolve. Anything else fails.
+## SY5: every fight plan names a wheel, segment types and plan steps that exist; its step keys equal plans.json steps;
+## a boss plan has one timeline per boss phase, every other plan one; every plan key is one the page's planKeyOf makes.
+func _cross_checks_fight_plans() -> void:
+	var steps: Dictionary = {}
+	for st in export["plans"]["steps"]:
+		steps[String(st["id"])] = true
+	var sk: Array = (export["fight_plans"]["step_keys"] as Dictionary).keys()
+	sk.sort()
+	var have: Array = steps.keys()
+	have.sort()
+	if sk != have:
+		_err("fight_plans.json: step_keys differ from plans.json steps")
+	var wheels: Dictionary = {}
+	for w in export["wheels"]["wheels"]:
+		wheels[String(w["id"])] = true
+	var boss_phases: int = (export["plans"]["boss_phases"] as Array).size()
+	for e in kinds.get("fight_plan", []):
+		var p: Dictionary = e["props"]
+		var where: String = "fight_plan '%s'" % p["proto_id"]
+		if not wheels.has(String(p["wheel"])):
+			_err("%s: no wheel %s" % [where, p["wheel"]])
+		var rw: String = String(p["row"])
+		var row_ok: bool = rw == "boss" or (rw.is_valid_int() and int(rw) >= 1 and int(rw) <= 6) \
+			or (rw.begins_with("e") and rw.substr(1).is_valid_int() and int(rw.substr(1)) >= 1 and int(rw.substr(1)) <= 6)
+		if not row_ok or (rw == "boss") != (String(p["wheel"]) == "boss"):
+			_err("%s: row %s is not 1-6, e1-e6 or boss (boss only on the boss wheel)" % [where, rw])
+		for t in p["types"]:
+			if not BContentSegmentTypes.has(String(t)):
+				_err("%s: segment type %s unknown" % [where, t])
+		for t in p["esc_order"]:
+			if not BContentSegmentTypes.has(String(t)):
+				_err("%s: escalation type %s unknown" % [where, t])
+		var want_tl: int = boss_phases if String(p["wheel"]) == "boss" else 1
+		if (p["phases"] as Array).size() != want_tl:
+			_err("%s: %d timelines, want %d" % [where, (p["phases"] as Array).size(), want_tl])
+		for tl in p["phases"]:
+			for r in (tl["opening"] as Array) + (tl["loop"] as Array):
+				if String(r[2]) != "" and not steps.has(String(r[2])):
+					_err("%s: plan step %s unknown" % [where, r[2]])
+
+
 func _cross_checks() -> void:
 	var cp: Dictionary = export["campaign"]
 	var city: Dictionary = (cp["city"] as Dictionary).duplicate()
@@ -1037,6 +1143,7 @@ func _cross_checks() -> void:
 		"raid_levels.levers": export["raid_levels"]["levers"], "raid_levels.raid_levers": export["raid_levels"]["raid_levers"],
 		"site_slots.levers": export["site_slots"]["levers"], "layouts.validator_levers": export["layouts"]["validator_levers"],
 		"sequence_check.levers": export["sequence_check"]["levers"],
+		"fight_plans.levers": export["fight_plans"]["levers"],
 		"classes.levels.runHpPerLv": {"runHpPerLv": export["classes"]["levels"]["runHpPerLv"]},
 		"campaign.city.hack levers": {"hackBossHp": city["hackBossHp"], "hacksNeeded": city["hacksNeeded"]},
 	}
@@ -1055,6 +1162,7 @@ func _cross_checks() -> void:
 					hit = true
 			if not hit:
 				_err("%s: lever '%s' = %s differs from levers.json" % [label, lid, str(grouped[label][lid])])
+	_cross_checks_fight_plans()
 	for lid in export["statuses"]["statuses"].map(func(s: Dictionary) -> Array: return s["levers"]).reduce(func(a: Array, b: Array) -> Array: return a + b, []):
 		if not _lever_values.has(lid):
 			_err("status lever '%s' is not in levers.json" % lid)
@@ -1298,7 +1406,7 @@ func _report_counts() -> void:
 			["classes.json", "class"], ["talents.json", "talent"], ["traits.json", "trait"], ["ref_decks.json", "ref_deck"],
 			["weapons.json", "weapon"], ["mods.json", "mod"], ["devices.json", "device"], ["units.json", "unit"],
 			["doctrines.json", "doctrine"], ["raid_levels.json", "raid_level"], ["chains.json", "chain"], ["rbuilds.json", "rbuild"],
-			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"]]:
+			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"], ["fight_plans.json", "fight_plan"]]:
 		var want: int = int(counts[pair[0]])
 		var got: int = int(by_file.get(pair[1], 0))
 		lines.append("%s: export %d, imported %d (%s)" % [pair[0], want, got, pair[1]])

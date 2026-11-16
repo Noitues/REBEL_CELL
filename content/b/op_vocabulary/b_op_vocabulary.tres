@@ -301,7 +301,7 @@ ops = {
 "rng": "none"
 },
 "hit": {
-"desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus; nb_sel / nb_n: the listed neighbors (taken before the main hit) are hit for nb_n after it (SCATTER); ignore_block: GUARD and BULWARK do not apply (CRUSH); no_jam: selector corp_switched_off without the JAM clause (U_DISABLE); live_if: a segment condition re-checked as the hit reaches each listed segment (GUNLINE, DOMINO: a segment taken by an earlier hit of the op counts), the fight-wide counts of n read once before the first; src plain = an unattributed hit outside the play phase (no card modifiers); cm = COUNTERMEASURE-class reflect",
+"desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus; nb_sel / nb_n: the listed neighbors (taken before the main hit) are hit for nb_n after it (SCATTER); ignore_block: GUARD and BULWARK do not apply (CRUSH); no_fire_out: a fire hit (src plain) that takes no fire_out modifiers (CORE: page fire L1126 hits for 1, aut is only in the NODE / TURRET branches); no_jam: selector corp_switched_off without the JAM clause (U_DISABLE); live_if: a segment condition re-checked as the hit reaches each listed segment (GUNLINE, DOMINO: a segment taken by an earlier hit of the op counts), the fight-wide counts of n read once before the first; src plain = an unattributed hit outside the play phase (no card modifiers); cm = COUNTERMEASURE-class reflect",
 "hook": "card play (A2.4) or the hook of the enclosing trigger",
 "params": {
 "ignore_block": "bool",
@@ -309,6 +309,7 @@ ops = {
 "n": "amt",
 "nb_n": "amt",
 "nb_sel": "sel",
+"no_fire_out": "bool",
 "no_jam": "bool",
 "sel": "sel",
 "src": "enum:card,virus,area,protocol,counter,tick,tether,plan,cm,plain",

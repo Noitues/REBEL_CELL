@@ -863,7 +863,7 @@ const PROTO_IDS: Dictionary = {
 @export var open_guard: int = 0
 
 @export_group("v42 remote runs (0/1)")
-## v42 remote runs (0/1): 0 = a cell at HQ may run any site next to a claimed site for Heat +remoteHeat; 1 = a cell at HQ runs only the sites next to HQ (no remote runs: move a cell to the claimed site first). Default 0 until the designer rules
+## v42 remote runs (0/1): 0 = a cell at HQ may run any site next to a claimed site for Heat +remoteHeat; 1 = a cell at HQ runs only the sites next to HQ (no remote runs: move a cell to the claimed site first). Default 1 (designer 2026-11-16, option c: no remote runs)
 @export var remote_reach: int = 0
 
 @export_group("v42 route slots (0/1)")

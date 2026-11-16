@@ -1,9 +1,10 @@
 {
- "build_id": "v44-2 (2026-11-16)",
+ "build_id": "v45-2 (2026-11-16)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
-  "sequence_check.json": 203,
-  "levers.json": 843,
+  "sequence_check.json": 337,
+  "fight_plans.json": 337,
+  "levers.json": 846,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -39,7 +40,7 @@
   "golden fights": 63,
   "golden raids": 36,
   "golden campaigns": 3,
-  "golden campaign checkpoints": 404,
+  "golden campaign checkpoints": 400,
   "code_only.json": 689
  },
  "warnings": [

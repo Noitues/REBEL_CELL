@@ -693,7 +693,7 @@ func reach_info(o: BOperativeState, s: Dictionary) -> Dictionary:
 	if nbr_ids(st).has(s["id"]):
 		return {"ok": true, "remote": false, "heat": 0}
 	if st == BCampaignState.HQ and K.lv("remoteReach") == 1:
-		# v42 remoteReach 1 (measurement lever, not ruled): a cell at HQ runs only the sites next to HQ
+		# remoteReach 1 (default since v45, designer 2026-11-16 option c): a cell at HQ runs only the sites next to HQ
 		return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st, "op": o.cs, "rule": "remote_reach"}
 	if st == BCampaignState.HQ:
 		for id in claimed_ids():
@@ -1043,7 +1043,7 @@ func digest() -> Dictionary:
 	var la: Dictionary = {}
 	for k in c.stn_launches.keys():
 		la[String(k)] = c.stn_launches[k]
-	var rg: Array = Array(c.stn_regroup)
+	var rg: Array = Array(c.stn_regroup).duplicate()  # a copy: the digest sorts it and must not reorder the state
 	IdSort.sort_ids(rg)
 	var kit: Dictionary = {}
 	for k in c.kit.keys():

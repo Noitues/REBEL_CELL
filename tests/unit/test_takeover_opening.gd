@@ -12,14 +12,30 @@ var K: TakeoverContent = null
 var RK: RaidContent = null
 
 
+var _plan_rule: Variant = null
+
+
 func before_all() -> void:
 	K = TakeoverContent.shared()
 	RK = RaidContent.shared()
 
 
+func before_each() -> void:
+	_plan_rule = K.levers["planRule"]
+
+
+func after_each() -> void:
+	K.levers["planRule"] = _plan_rule
+
+
+## The v42 opening guard and start table act only on the v44 seeded fight (planRule 0; SY5).
+func _v44() -> void:
+	K.levers["planRule"] = 0
+
+
 func _page_row(wheel: String, row: String, pv: String) -> Dictionary:
-	for r in K.rules.open_check_rows:
-		if String(r["wheel"]) == wheel and str(r["row"]) == row and String(r["boss_variant"]) == pv:
+	for r in TakeoverOpening.page_rows(K):
+		if String(r["wheel"]) == wheel and str(r["row"]) == row and String(r.get("boss_variant", "")) == pv:
 			return r
 	return {}
 
@@ -32,15 +48,31 @@ func test_levers_and_table_are_data() -> void:
 	assert_eq(cc.open_hp_cap, 12, "openHpCap 12")
 	assert_eq(K.rules.open_start.size(), 109, "OPEN_START: 109 wheel:row entries")
 	assert_eq(int(K.rules.open_start.get("piledriver:6", 0)), 7, "PILEDRIVER row 6 +7 (the PORT_SPEC 13.1 case)")
-	assert_eq(K.rules.open_check_rows.size(), 203, "the page's check: 203 wheel x row pairs")
+	assert_eq(K.rules.open_check_rows_v44.size(), 203, "the page's v44 check: 203 wheel x row pairs")
+	assert_eq(K.rules.open_check_rows.size(), 337, "the page's v45 check: one row per fight plan")
 	assert_true(BTakeoverRulesData.open_start_errors(K.rules.open_start).is_empty(), "the shipped table has the form")
 
 
-## The port's check equals the page's rows (sequence_check.json, 10 seeds x every start state) on a slice of the wheels.
+## The port's check equals the page's rows (sequence_check.json rows_v44: 10 seeds x every start state) on a slice of
+## the wheels, with planRule 0 (v44).
 func test_rows_equal_the_page() -> void:
-	var opts := {"wheels": ["piledriver"], "rows": ["6", "elite"], "boss_variants": [""]}
+	_v44()
+	_rows_equal({"wheels": ["piledriver"], "rows": ["6", "elite"], "boss_variants": [""]}, 3)
+
+
+## SY5: with the v45 fight plans (planRule 1) the check is one case per plan x start state (no seeds), and the port's
+## rows equal the page's (sequence_check.json rows) on a slice: plain rows, elites on a strength row, the boss.
+func test_plan_rows_equal_the_page() -> void:
+	assert_true(TakeoverOpening.planned(K), "planRule 1 ships")
+	var sp: Dictionary = TakeoverOpening.spec(K)
+	assert_eq(int(sp["seeds"]), 1, "a plan has no seed: one case per start state")
+	assert_eq(sp["boss_variants"], [""], "the boss without variants")
+	_rows_equal({"wheels": ["piledriver", "gyro"], "rows": ["6", "e5"]}, 5)
+
+
+func _rows_equal(opts: Dictionary, n: int) -> void:
 	var rows: Array = TakeoverOpening.rows(K, RK, opts)
-	assert_eq(rows.size(), 3, "two piledriver rows and the boss")
+	assert_eq(rows.size(), n, "the slice's rows and the boss")
 	for r in rows:
 		var p: Dictionary = _page_row(String(r["wheel"]), String(r["row"]), String(r["boss_variant"]))
 		assert_false(p.is_empty(), "the page has %s:%s" % [r["wheel"], r["row"]])
@@ -54,6 +86,7 @@ func test_rows_equal_the_page() -> void:
 ## A counter-example: the guard off and the start table dropped, PILEDRIVER row 6 (PORT_SPEC 13.1) breaks the rule,
 ## and the check says why in words.
 func test_a_counter_example_is_rejected_with_a_reason() -> void:
+	_v44()
 	var opts := {"wheels": ["piledriver"], "rows": ["6"], "boss_variants": [], "guard": 0, "data_bonus": false}
 	var chk: Dictionary = TakeoverOpening.check(K, RK, opts)
 	assert_gt(chk["violations"].size(), 0, "PILEDRIVER row 6 without the guard and the table breaks the opening rule")
@@ -64,6 +97,7 @@ func test_a_counter_example_is_rejected_with_a_reason() -> void:
 
 
 func _guarded_case() -> Dictionary:
+	_v44()
 	var sp: Dictionary = TakeoverOpening.spec(K)
 	var cr: Dictionary = TakeoverOpening.crews(sp, K, RK)
 	var cls: String = String(sp["classes"][0])

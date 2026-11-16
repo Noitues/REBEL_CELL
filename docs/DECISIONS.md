@@ -34,6 +34,72 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v45, fixed fight plans (opening, loop, enrage), remote runs option c (slice SY5)
+- **Base:** game-v2 2bdedd70 (v45-1: page 7494a8da / fd0b1031 / eef71125, export 4c67e8e0 / ace6688b; the balance
+  commits c865c02c and 2bdedd70 are NOT port scope, files only). Page build `v45-2` = v45-1 + the export hooks. Hook
+  proof (plain v45 page vs the hooked page): 102 files, 4162 steps, 0 differences. Export twice byte-identical (846
+  levers, 337 plans); `replay_golden.js` 102 files, 12388 steps, 0 mismatches; import twice byte-identical, check_import
+  PASS. Campaigns re-recorded (`--record-campaigns 2,3,4`): seeds 2 / 3 won (2867 / 2614 moves); seed 4 stops on the map
+  after 3011 moves (the prototype bot finds no runnable site under remoteReach 1 within its 4000-step cap), so its golden
+  is `campaigns/03_seed4_lost.json`. Port fight goldens: 60 / 63 replay to their end; 3 open translation gaps (card /
+  hook side, not the plan rules; see STATE_rules): 04 and 46 (GUN LINE on the boss as phase 2 starts: one corp NODE 1
+  integrity off), 21 (SURGE with SLIPSTREAM / TWIN / U_ECHO: the page draws 2, the port 1). Found and fixed on the way:
+  a card without a target refuses "play:H@seg" (page legal moves), and the plan's FAILSAFE +1 reads the fight's
+  implants after a unique's implant cost (U_DISABLE).
+- **SY5b (the 3 gaps closed, 63 / 63):** (a) 04 / 46: your CORE's fire is a flat 1 to every corp segment (page fire
+  L1126); the port added AUTOLOADER's fire_out bonus to it (page `aut` is only in the NODE / TURRET branches), so a
+  LIVE WIRE spike of a CORE taken in the play phase hit for 2. Op vocabulary: `hit` gains the bool `no_fire_out`
+  (export source `ops/vocabulary.json`, the CORE fire row in `ops/protocols.ops.json`; re-exported, re-imported, check
+  PASS). (b) 21: U_ECHO (`echo(s)`) was applied to FUSION / FEEDBACK / OVERFLOW only; the page also multiplies FOOTHOLD
+  and SLIPSTREAM (flip) and CONVERGENCE (hitMods). Engine rule `TakeoverHooks.ECHO_HOOKS` (take) / `ECHO_STAGES`
+  (hitmods_card) for non-unique POWER card rows; the draw and heal ops multiply by the context's `pmul`. Test
+  `test_takeover_sy5b_parity`.
+- **SY5c (the 2 raid-side campaign gaps closed; both latent port bugs the v45 goldens now reach, not v45 rules):**
+  (a) seed 3 move 1097: the page's round end gives every SENTRY a record ("fired: N hits" / "held fire", page L2660)
+  and the device tally counts "fired" as acted; the port pushed no SENTRY record, so `dt.SENTRY.act` stayed 0
+  (`RaidRoundResolver.FX_SENTRY_FIRED` / `FX_SENTRY_HELD`). (b) seed 2 move 1929: `BCampaignRaid.build_of` appended
+  each operative's kept weapons to `Array(o.starters)`, which is the same array, so the kept weapons were counted again
+  on every later build row: TALL (row 6) outscored BRAWLER (row 1, a 7 / 7 tie the first row wins) and the
+  build-aware doctrine was SWARM, the page's SIEGE (latent since S7b; any crew with kept weapons). Also: the campaign
+  digest sorts a copy of `stn_regroup`, not the state. Map view (minimum, RC1b owns the look): the picked
+  operative's legal restation moves (free / Heat / credits) as buttons; the v45 seed-2 golden restations paying Heat,
+  which had no control (right-click paid credits only). Test `test_raid_sy5c_parity`; `test_campaign_golden` now
+  checks every checkpoint in the files (400) instead of a floor of more than 400.
+- **Prototype finding:** a plan's enrage `tail.arm` (escArm per turn) is plan_author's nominal value; the engine arms
+  n x escArm types at once when the caps lift (every type of the order). `test_fight_plans` checks the rows and the hp /
+  ramp tail against the engine and the arm count after the caps as the engine computes it.
+- **Data, not code (rule 8):** `fight_plans.json` is generated content: new schema `BFightPlanData`
+  (`scripts/data/b_fight_plan_data.gd`, kind `fight_plan`, 337 resources `content/b/fight_plan/`, proto id
+  "wheel:row" with row 1-6, e1-e6 or boss; turns as `[spin, spin2, step, signature]`), smoke check `_sy5_fight_plans`,
+  importer hook + cross-checks (wheels, segment types, plan steps, one timeline per boss phase). `BTakeoverRulesData`
+  gains `open_check_rows_v44` / `open_check_v44` (the v44 seeded opening check, a port-side export edit: the export runs
+  `openingCheck({seeds:10})` once more with planRule 0 for the call and writes `rows_v44` / `check_v44`;
+  `start_bonus_v44` is the old `start_bonus`). No wheel id or plan number in rule code.
+- **Rules (fight lever `planRule` 1; 0 = the v44 seeded fight exactly):** `TakeoverSetup._attach_plan` (page fightCfg:
+  plan key, start segment, escalation from the plan's enrage turn + the implants' own esc_from adds (FAILSAFE +1),
+  `enrageTurn` > 0 overrides every plan; not for a boss variant or a layout override), `new_fight` (the layout shuffle
+  still runs and is thrown away: the deck shuffle is bit-exact v44; plan wheel, integrity + (hpBonus - hpBonus0) - soft,
+  plan escalation order), `intent_to` (spins from the first timeline), `open_guard` off with a plan,
+  `TakeoverPlan.step_at` (the record's step and signature; the boss its current phase), `TakeoverOpJunkIn` (fixed depths
+  floor((len+1)(k+1)/(n+1)), no random call), `TakeoverPlan.plan_part` (opening i/n, loop, enrage). TakeoverOpening
+  walks the plan check (rows 1-6, e1-e6, the boss without variants, one seed) or, with planRule 0, the v44 one.
+- **Tests:** `test_fight_plans` (new, fast): 337 plans are data; every plan's setup and 30 turns of script; the corp side
+  does not move with the seed; the deck, hand and fight stream equal planRule 0's; boss phase steps; junk depths without
+  a draw; enrage turn, FAILSAFE, the enrageTurn lever, plan parts; the enrage rows of every plan equal the engine's
+  escalation formulas (esc_n / esc_arms / ramp_dmg and the escalation step), the tail too. `test_takeover_golden_fights`
+  replays a frozen slice of 10 v44 fight goldens (`tests/fixtures/b_golden_fights_v44`) with planRule 0.
+  `test_takeover_opening` checks both settings against the page's rows.
+- **Remote reach (option c):** `remoteReach` 1 is now the lever default; the refusal reads "X is at HQ and runs only the
+  sites next to HQ: station an operative at a claimed site next to S first." (BWords). The red "not next to HQ" map
+  label is RC1b's (map view), not done here. `dockSupPct` 15 -> 25 (lever). Solace only: campaign.json `corps` =
+  ["Solace"] imports as is; nothing else changed (RC1 had done it).
+- **Save:** format 5 with `plan_rule`; format 4 and a save of the other planRule are refused with a reason.
+- **Screens:** the fight view shows the plan part under the turn line ("SCHEDULE: opening 2/3", "SCHEDULE: loop",
+  "SCHEDULE: loop, escalation next turn", "SCHEDULE: escalation"; NAME_MAP E: the page's ENRAGE is ESCALATION here,
+  ENRAGE being a wheel status).
+- **Scripted fight `sf-cordon` (port golden source):** on the citadel:1 plan its script opens with one END TURN, else
+  CORDON finds no two touching segments of ours; it still covers CORDON, HIJACK, EXPOSED and PWALL.
+
 ### 2026-11-16 — Campaign B: transitions v4 rulings, raid cell size, raids end at our HQ
 The designer, on art-pass's transitions v4 storyboard (`docs/concepts/transitions/v4/`), one question at a time:
 1. **Jack-in / jack-out:** 6-7 s (from about 13 s). Art's art/jack-6s: 6.52 s in, 6.82 s out.

@@ -145,6 +145,7 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.pv = q.pv if boss else ""
 	if c.pv.contains("c") or c.pv.contains("f"):
 		c.layout_ov = _variant_layout(c.pv, C)
+	_attach_plan(c, q, C)
 	# startStreetFight: the street's numbers
 	c.rhp0 = q.rhp0
 	c.rhp_max = q.rhp_max
@@ -157,6 +158,51 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.open_tries = q.open_tries
 	c.open_hp_cap = q.open_hp_cap
 	return c
+
+
+## Page `planKeyOf(node)`: "wheel:row" for rows 1-6, "wheel:e<row>" for an elite on that strength row, "boss:boss".
+static func plan_key_of(q: TakeoverFightRequest) -> String:
+	if q.node_type == "boss":
+		return "%s:boss" % q.arch
+	return "%s:%s%d" % [q.arch, "e" if q.node_type == "elite" else "", q.row]
+
+
+## The fight plan of a config, or null (planRule 0 or no plan: the v44 seeded fight).
+static func plan_of(cfg: TakeoverFightConfig, C: TakeoverContent) -> BFightPlanData:
+	return C.fight_plans.get(cfg.plan_key, null) if cfg != null and cfg.plan_key != "" else null
+
+
+## v45 fight plans (page fightCfg, ENGINE_ORDER H.1; lever planRule): with planRule 1, no layout override and no boss
+## variant, the fight takes the plan of its key: the start segment is the plan's (the v42 start table is not read) and
+## the escalation starts at the plan's enrage turn (lever enrageTurn above 0 overrides every plan), plus the implants'
+## own esc_from additions (page: FAILSAFE +1); escDmgFrom follows it. Unique "esc" costs before it are overridden, as
+## on the page.
+static func _attach_plan(c: TakeoverFightConfig, q: TakeoverFightRequest, C: TakeoverContent) -> void:
+	if C.lv("planRule") == 0 or c.layout_ov != "" or c.pv != "":
+		return
+	var key: String = plan_key_of(q)
+	var p: BFightPlanData = C.fight_plans.get(key, null)
+	if p == null:
+		return
+	c.plan_key = key
+	c.start_hp = p.start
+	var et: int = C.lv("enrageTurn") if C.lv("enrageTurn") > 0 else p.enrage_turn
+	c.esc_from = et + _imp_esc_add(c.imps, C) if et > 0 else 0
+	var edf: int = C.lv("bossEscDmgFrom") if c.boss else C.lv("escDmgFrom")
+	c.esc_dmg_from = (edf if edf > 0 else c.esc_from + C.lv("escDmgOff")) if c.esc_from > 0 else 0
+
+
+## The escalation turns the implants add (their start_mod esc_from rows in add mode).
+static func _imp_esc_add(imps: PackedStringArray, C: TakeoverContent) -> int:
+	var n: int = 0
+	for k in imps:
+		var imp: BImplantData = C.implants.get(k, null)
+		if imp == null:
+			continue
+		for op in imp.ops.get("base", []):
+			if String(op["op"]) == "start_mod" and String(op["field"]) == "esc_from" and String(op.get("mode", "add")) == "add":
+				n += TakeoverAmt.static_int(op["n"], C)
+	return n
 
 
 ## A new fight (page `newFight(cfg, seed, deck)` + `startImps`). `deck` is copied.
@@ -179,14 +225,23 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 		types.append("NODE")
 	types.resize(TakeoverState.N - 1)
 	s.rng.shuffle(types)
+	# v45: with a plan the wheel is the plan's; the shuffle above still runs, so the deck order is the v44 one
+	var plan: BFightPlanData = plan_of(cfg, C)
+	if plan != null:
+		types = Array(plan.types)
 	s.brood_sp = types.count("SPAWNER")
 	s.segs.append(TakeoverSegmentState.make(TakeoverSegmentState.OWNER_US, "NODE", cfg.start_hp))
 	var soft_hp: int = int(cfg.soft.get("hp", 0))
 	var key_type: String = String(cfg.cnt.get("type", ""))
-	for t in types:
-		var hp: int = (C.protocols[t] as BProtocolData).hp + cfg.hp_bonus - soft_hp
-		if key_type != "" and key_type == t:
-			hp += C.lv("cntKeyHp") + int(cfg.cnt.get("x", 0))
+	for ti in types.size():
+		var t: String = String(types[ti])
+		var hp: int = 0
+		if plan != null:
+			hp = plan.hp[ti] + (cfg.hp_bonus - plan.hp_bonus0) - soft_hp
+		else:
+			hp = (C.protocols[t] as BProtocolData).hp + cfg.hp_bonus - soft_hp
+			if key_type != "" and key_type == t:
+				hp += C.lv("cntKeyHp") + int(cfg.cnt.get("x", 0))
 		s.segs.append(TakeoverSegmentState.make(TakeoverSegmentState.OWNER_CORP, t, hp))
 	for k in cfg.imps:
 		var imp: BImplantData = C.implants.get(k, null)
@@ -198,7 +253,7 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 					g.hp = cfg.flip_hp
 	s.iseed = seed
 	s.flags["zd"] = true  # page newFight zd: true (ZERO DAY: the first card while it holds)
-	s.esc_order = esc_order_of(seed, types)
+	s.esc_order = plan.esc_order.duplicate() if plan != null else esc_order_of(seed, types)
 	intent_to(s, 8, C)
 	for k in cfg.wst:
 		var st: BStatusData = C.statuses[k]
@@ -236,10 +291,10 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 ## function of the seed); when its opening breaks the rule the sequence starts k steps further along (the smallest k
 ## below open_tries that passes; its order is untouched); when none passes, the start segment gains 1..open_hp_cap
 ## integrity (the smallest that lets some k pass). Returns the shift used, -1 when nothing passes (the least bad shift
-## is kept, no integrity added). Off (0) unless the street set the levers.
+## is kept, no integrity added). Off (0) unless the street set the levers, and off for a fight with a v45 plan.
 static func open_guard(s: TakeoverState, C: TakeoverContent) -> int:
 	var cfg: TakeoverFightConfig = s.cfg
-	if cfg.open_guard == 0 or not cfg.open_set:
+	if cfg.open_guard == 0 or not cfg.open_set or cfg.plan_key != "":
 		return 0
 	var tries: int = maxi(1, cfg.open_tries)
 	var best: int = -1
@@ -285,9 +340,18 @@ static func _set_spin_off(s: TakeoverState, k: int, C: TakeoverContent) -> void:
 	intent_to(s, 8, C)
 
 
-## Page `intentTo(s, n)`: the spins of turns up to n (pure function of the seed and the turn index).
+## Page `intentTo(s, n)`: the spins of turns up to n (pure function of the seed and the turn index; with a v45 plan the
+## spins of its first timeline, the boss's phase 1 included).
 static func intent_to(s: TakeoverState, n: int, C: TakeoverContent) -> void:
 	var R: BTakeoverRulesData = C.rules
+	var plan: BFightPlanData = plan_of(s.cfg, C)
+	if plan != null:
+		var tl: Dictionary = plan.timeline(0)
+		while s.intent.size() < n:
+			var rec: Array = BFightPlanData.record(tl, s.intent.size() + 1)
+			s.intent.append(int(rec[BFightPlanData.T_SPIN]))
+			s.intent2.append(int(rec[BFightPlanData.T_SPIN2]))
+		return
 	while s.intent.size() < n:
 		var r := ProtoRng.from_state(ProtoRng.fight_spin_seed(s.iseed, s.intent.size() + s.spin_off))
 		var a: int = int(r.pick(Array(R.corp_spins)))

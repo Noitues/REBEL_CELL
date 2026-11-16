@@ -27,6 +27,12 @@ const FLAG_IN_DEAD := "inDead"
 const ONCE_TURN := "turn"
 const ONCE_FIGHT := "fight"
 const ONCE_END := "end_turn"
+## U_ECHO (page `echo(s)`, ENGINE_ORDER A2 / powers.ops.json: "the echo rule is the engine's"): a non-unique POWER
+## card's numbers on these trigger hooks and damage stages count x echo. The page multiplies FOOTHOLD and SLIPSTREAM in
+## flip (L1072-1073) and CONVERGENCE in hitMods (L759); AEGIS, CATALYST, OVERWATCH, TEMPOENGINE and TWIN are not
+## multiplied (their hooks are not listed). FUSION / FEEDBACK / OVERFLOW are TakeoverResolver's and TakeoverRules.draw.
+const ECHO_HOOKS: Array[String] = ["take"]
+const ECHO_STAGES: Array[String] = ["hitmods_card"]
 
 
 ## The live rows whose op is `op` (and, for trigger / damage_mod / rule_mod, whose `on` / `stage` / `rule` is `key`),
@@ -89,6 +95,14 @@ static func rows(s: TakeoverState, C: TakeoverContent, op: String, key: String, 
 	return sorted
 
 
+## The U_ECHO multiplier for live row `e` (from `rows`): TakeoverRules.echo when `listed` (its hook or stage is in
+## ECHO_HOOKS / ECHO_STAGES) and the row is a non-unique POWER card's, else 1.
+static func echo_of(s: TakeoverState, C: TakeoverContent, e: Dictionary, listed: bool) -> int:
+	if not listed or int(e["rank"]) != RANK_POWER or C.uniques.has(e["src"]) or not C.cards.has(e["src"]):
+		return 1
+	return TakeoverRules.echo(s, C)
+
+
 ## True when a live row of `op` / `key` exists (a rule_mod switch, a play_lock).
 static func has_row(s: TakeoverState, C: TakeoverContent, op: String, key: String, seg: int = -1) -> bool:
 	return not rows(s, C, op, key, seg).is_empty()
@@ -102,6 +116,7 @@ static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int
 		var r: Dictionary = e["row"]
 		var key: String = "%s:%s:%d" % [on, e["src"], int(e["idx"])]
 		var x: TakeoverOpContext = base.derive(seg)
+		x.pmul = echo_of(s, base.C, e, ECHO_HOOKS.has(on))
 		if r.has("every"):
 			var n: int = int(s.flags.get("every:" + key, 0)) + 1
 			s.flags["every:" + key] = n
@@ -159,7 +174,7 @@ static func damage(s: TakeoverState, C: TakeoverContent, stage: String, d: int, 
 		applied[alt] = true
 		var d0: int = d
 		if r.has("add"):
-			d += int(TakeoverAmt.value(r["add"], hx, C))
+			d += int(TakeoverAmt.value(r["add"], hx, C)) * echo_of(s, C, e, ECHO_STAGES.has(stage))
 		if r.has("pct"):
 			var p: float = float(d) * float(TakeoverAmt.value(r["pct"], hx, C)) / 100.0
 			d += _rounded(p, String(r.get("round", "none")))

@@ -18,8 +18,10 @@ const WHY_BROKE := "opening_breaks_start"
 ## The check's spec: the data's open_check with `opts` over it (keys classes, states, rows, boss_variants, heats,
 ## seeds, seed0, campaign_seed, wheels; plus guard: int to force the opening guard, data_bonus: false to drop the
 ## start table).
+## With planRule 1 (v45) the data is the plan check (rows 1-6, e1-e6, the boss without variants, one seed: a plan has
+## no seed); with planRule 0 the v44 seeded check (open_check_v44).
 static func spec(K: TakeoverContent, opts: Dictionary = {}) -> Dictionary:
-	var d: Dictionary = (K.rules.open_check as Dictionary).duplicate(true)
+	var d: Dictionary = ((K.rules.open_check if planned(K) else K.rules.open_check_v44) as Dictionary).duplicate(true)
 	d.merge(opts, true)
 	if not d.has("wheels"):
 		var ws: Array = []
@@ -31,13 +33,26 @@ static func spec(K: TakeoverContent, opts: Dictionary = {}) -> Dictionary:
 	return d
 
 
+## True when the fights take their v45 plans (fight lever planRule).
+static func planned(K: TakeoverContent) -> bool:
+	return K.lv("planRule") != 0
+
+
+## The page's prototype rows of the check in force (v45 plan rows, or the v44 seeded rows with planRule 0).
+static func page_rows(K: TakeoverContent) -> Array:
+	return K.rules.open_check_rows if planned(K) else K.rules.open_check_rows_v44
+
+
 ## The fight jobs of a spec: {wheel, row, type, tier, pv} for every wheel x row, then the boss wheel per variant.
+## Row "elite" = an elite on strength row 1 (v44); "e<k>" = an elite on strength row k (v45 plans).
 static func jobs(sp: Dictionary) -> Array:
 	var out: Array = []
 	for w in sp["wheels"]:
 		for r in sp["rows"]:
-			var elite: bool = String(r) == "elite"
-			out.append({"wheel": String(w), "row": String(r), "type": "elite" if elite else "fight", "tier": 1 if elite else int(r), "pv": ""})
+			var rs: String = String(r)
+			var elite: bool = rs == "elite" or rs.begins_with("e")
+			var tier: int = 1 if rs == "elite" else (int(rs.substr(1)) if elite else int(rs))
+			out.append({"wheel": String(w), "row": rs, "type": "elite" if elite else "fight", "tier": tier, "pv": ""})
 	for pv in sp["boss_variants"]:
 		out.append({"wheel": "boss", "row": "boss", "type": "boss", "tier": 1, "pv": String(pv)})
 	return out
@@ -83,7 +98,7 @@ static func config(g: BCampaignSession, op: BOperativeState, job: Dictionary, im
 	if sp.has("guard"):
 		q.open_guard = int(sp["guard"])
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
-	if not bool(sp.get("data_bonus", true)):
+	if not bool(sp.get("data_bonus", true)) and cfg.plan_key == "":
 		cfg.start_hp -= int(K.rules.open_start.get(open_key(job), 0))
 	return cfg
 
@@ -111,6 +126,8 @@ static func rows(K: TakeoverContent, RK: RaidContent, opts: Dictionary = {}) -> 
 	var n_seeds: int = int(sp["seeds"])
 	for job in jobs(sp):
 		var agg: Dictionary = {"wheel": job["wheel"], "row": job["row"], "boss_variant": job["pv"], "cases": 0, "max_loss": 0, "start_segment_broke": 0, "worst": null}
+		if planned(K):
+			agg["plan"] = open_key(job)
 		var sum: int = 0
 		for cls in sp["classes"]:
 			var g: BCampaignSession = cr[String(cls)]["g"]
@@ -143,7 +160,8 @@ static func check(K: TakeoverContent, RK: RaidContent, opts: Dictionary = {}) ->
 static func violations(rs: Array, max_loss: int) -> Array:
 	var out: Array = []
 	for r in rs:
-		var where: String = "%s row %s%s" % [r["wheel"], r["row"], (" variant " + String(r["boss_variant"])) if String(r["boss_variant"]) != "" else ""]
+		var bv: String = String(r.get("boss_variant", ""))
+		var where: String = "%s row %s%s" % [r["wheel"], r["row"], (" variant " + bv) if bv != "" else ""]
 		var w: Variant = r["worst"]
 		var case_tx: String = "" if w == null else " (worst: %s, %s, Heat %d, seed %d)" % [w["cls"], w["imp"], int(w["heat"]), int(w["seed"])]
 		if int(r["start_segment_broke"]) > 0:

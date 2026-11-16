@@ -1,3 +1,54 @@
+# STATE — rules (Campaign B port, slice SY5: sync to prototype v45, fixed fight plans, remote reach c) — 2026-11-16
+
+| | |
+|---|---|
+| Session | SY5 + SY5b + SY5c fix-rules agents, Opus (previous: RC1) |
+| Branch / commit | port-b/sy5 from port-campaign-b 0da4d5ab (sha in the RESULT; not pushed) |
+| Reason | see the RESULT block |
+
+## Done (SY5)
+- Merge of game-v2 2bdedd70 (page v45-2 = v45-1 + hooks); hook proof 0; export twice; replay; campaigns re-recorded
+  (seed 4 is now `03_seed4_lost.json`: the prototype bot sticks on the map under remoteReach 1 after 3011 moves).
+- `BFightPlanData` + importer kind `fight_plan` (337); `TakeoverSetup.plan_of / plan_key_of / _attach_plan`;
+  `TakeoverPlan.step_at` / `plan_part`; `TakeoverOpJunkIn` fixed depths; `TakeoverOpening` both planRule settings
+  (`open_check` / `open_check_v44`); `BCampaignSave.VERSION` 5 + `plan_rule`; BWords remote_reach refusal; fight view
+  plan-part line. DECISIONS "port synced to prototype v45"; ENGINE_ORDER section H (the prototype's G).
+- Tests: `test_fight_plans` (new), `test_takeover_golden_fights` (planRule 0 over `tests/fixtures/b_golden_fights_v44`),
+  `test_takeover_opening` (both settings).
+
+## Done (SY5b, Opus: finish)
+- The 3 fight goldens: 63 / 63. 04 / 46: the CORE's fire is a flat 1 (hit param `no_fire_out`, AUTOLOADER's fire_out
+  is NODE / TURRET only); 21: U_ECHO on FOOTHOLD / SLIPSTREAM (take hook) and CONVERGENCE (hitmods_card)
+  (`TakeoverHooks.ECHO_HOOKS` / `ECHO_STAGES`, context `pmul`). Re-export + re-import (2 files changed each), check PASS.
+  Test `test_takeover_sy5b_parity` (fast). GEN_REFUSED probe (`D:/rc_tmp/port_b/sy5/genref.js`) = the fixture list.
+- Single tests (one Godot, 455 s for 20 scripts): green: test_takeover_* (golden fights 63 / 63, sy5b parity),
+  test_import_b, test_raid_locker, test_raid_slots, test_raid_dock_sup, test_s8b_menu_flow, test_fight_plans. Schema
+  smoke / validate_content: see the RESULT.
+
+## Done (SY5c, Opus: the raid-side campaign gaps)
+- Seed 3 move 1097 (`dt.SENTRY.act`): the port gave a SENTRY no round-end record; the page's "fired: N hits" counts as
+  acted (`RaidRoundResolver.FX_SENTRY_FIRED` / `FX_SENTRY_HELD`). Latent (pre-v45), first reached by the v45 goldens.
+- Seed 2 move 1929 (doctrine SWARM vs SIEGE): `BCampaignRaid.build_of` aliased `Array(o.starters)` and appended the
+  kept weapons once per build row, so TALL outscored BRAWLER. Latent since S7b. Also the digest sorts a copy of
+  `stn_regroup`.
+- Mouse flow: move 1049 `station:1@B1:heat` had no control (the map's right-click paid credits only). Map view: the
+  picked operative's legal restation moves as buttons (free / Heat / credits). Not a remoteReach cause.
+- Stale floors for the shorter v45 goldens: test_campaign_golden compares every checkpoint in the files (400);
+  test_street_golden floor 8000 (8203 moves).
+- Test `test_raid_sy5c_parity` (fast). DECISIONS SY5 entry: SY5c bullet.
+
+## Next
+1. RC1b (map view): the red "not next to HQ" label on sites an HQ operative cannot run (page stnMarks); restyle the
+   SY5c restation buttons as RC1b sees fit.
+2. The prototype bot under remoteReach 1 (seed 4 stuck): a prototype-side fix, then re-record.
+
+## Re-export recipe
+As SY4d. The scripted fights (`golden_sources/scripted_fights.json`) must still play under the plans
+(`--probe-scripted`): sf-cordon was re-scripted in SY5.
+
+---
+
+# (RC1, previous slice)
 # STATE — rules (Campaign B port, slice RC1: the real city, Solace only, a city per seed) — 2026-11-16
 
 | | |

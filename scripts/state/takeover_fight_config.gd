@@ -100,6 +100,9 @@ var open_guard: int = 0
 var open_max: int = 0
 var open_tries: int = 0
 var open_hp_cap: int = 0
+## v45 fight plan (fight lever planRule 1; page cfg.planKey): the "wheel:row" key of the plan this fight plays, "" =
+## none (planRule 0, a boss variant, a layout override or a key without a plan: the v44 seeded fight).
+var plan_key: String = ""
 
 
 ## True when the runner has this implant.
@@ -141,6 +144,8 @@ func to_page_dict() -> Dictionary:
 		d["costKd"] = cost_kd.duplicate()
 	if layout_ov != "":
 		d["layoutOv"] = layout_ov
+	if plan_key != "":
+		d["planKey"] = plan_key
 	if open_set:
 		d["openGuard"] = open_guard
 		d["openMax"] = open_max

@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _sy5_fight_plans()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1982,5 +1982,49 @@ func _rc1_city_config() -> int:
 	var bad3 := BCityConfigData.new()
 	bad3.corp_territory = bad3.home_territory
 	if bad3.validate().is_empty(): fails += 1
+	return fails
+
+
+## SY5 (prototype v45, rule 8): BFightPlanData, one authored fight plan per wheel x strength row (generated from
+## fight_plans.json): the shipped plans load and validate; a plan with a wrong key, a short wheel or an opening of the
+## wrong length is rejected; the turn record indexing (opening, then the loop) holds; the opening check's v44 data is in
+## the takeover rules.
+func _sy5_fight_plans() -> int:
+	var fails := 0
+	var dir := "res://content/b/fight_plan"
+	var n := 0
+	var bad := 0
+	var sample: BFightPlanData = null
+	for f in DirAccess.get_files_at(dir):
+		var fn: String = f.trim_suffix(".remap")
+		if fn.get_extension() != "tres":
+			continue
+		var p: BFightPlanData = load(dir.path_join(fn))
+		n += 1
+		if p == null or not p.validate().is_empty():
+			bad += 1
+		elif p.proto_id == "berserk:1":
+			sample = p
+	print("SY5 fight plans (expect 337 0 true): ", n, " ", bad, " ", sample != null)
+	if n != 337 or bad != 0 or sample == null:
+		return 1
+	var tl: Dictionary = sample.timeline(0)
+	var ol: int = (tl["opening"] as Array).size()
+	var ll: int = (tl["loop"] as Array).size()
+	if BFightPlanData.record(tl, 1) != tl["opening"][0] or BFightPlanData.record(tl, ol + 1) != tl["loop"][0] \
+			or BFightPlanData.record(tl, ol + ll + 1) != tl["loop"][0]:
+		fails += 1
+	var b1: BFightPlanData = sample.duplicate(true)
+	b1.proto_id = "berserk:2"
+	if b1.validate().is_empty(): fails += 1
+	var b2: BFightPlanData = sample.duplicate(true)
+	b2.types = PackedStringArray(["NODE"])
+	if b2.validate().is_empty(): fails += 1
+	var b3: BFightPlanData = sample.duplicate(true)
+	b3.open_len = 4
+	if b3.validate().is_empty(): fails += 1
+	var rules: BTakeoverRulesData = load("res://content/b/takeover_rules/b_takeover_rules.tres")
+	if rules == null or rules.open_check_rows_v44.is_empty() or rules.open_check_v44.is_empty() or rules.open_check_rows.size() != 337:
+		fails += 1
 	return fails
 

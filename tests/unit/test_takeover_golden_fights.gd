@@ -9,6 +9,8 @@ extends GutTest
 
 const INPUTS := "res://tests/fixtures/b_golden_fights/inputs.json"
 const GOLDEN := "res://tools/proto_web/export/data/golden/"
+const INPUTS_V44 := "res://tests/fixtures/b_golden_fights_v44/inputs.json"
+const GOLDEN_V44 := "res://tests/fixtures/b_golden_fights_v44/"
 const FIGHT_SCREEN := "fight"
 
 
@@ -29,6 +31,30 @@ func test_every_golden_fight_replays_to_its_end() -> void:
 			bad.append("%s: %s" % [f, r["diff"]])
 	gut.p("golden fights: %d / %d match to their end; %d moves replayed, %d END TURNs, %d forecasts compared" % [keys.size() - bad.size(), keys.size(), moves, ends, fc])
 	assert_eq(keys.size(), 63, "all golden fights have inputs")
+	assert_eq(bad, [], "first differences:\n%s" % "\n".join(bad))
+
+
+## SY5 (v45 fight plans): planRule 0 is the v44 seeded fight exactly. A frozen slice of the v44 goldens (plain fights,
+## an elite, GYRO, the junk dump, the boss; tests/fixtures/b_golden_fights_v44) replays to its end with planRule 0.
+func test_plan_rule_0_replays_the_v44_goldens() -> void:
+	var C := TakeoverContent.shared()
+	var keep: Variant = C.levers["planRule"]
+	C.levers["planRule"] = 0
+	var rows: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(INPUTS_V44)) as Dictionary)["fights"]
+	var keys: Array = rows.keys()
+	keys.sort()
+	var bad: Array[String] = []
+	var moves: int = 0
+	for f in keys:
+		var q := TakeoverFightRequest.from_fixture(rows[f])
+		assert_eq(TakeoverSetup.fight_config(q, C).plan_key, "", "%s: no plan with planRule 0" % f)
+		var r: Dictionary = _replay(String(f), rows[f], GOLDEN_V44)
+		moves += int(r["moves"])
+		if String(r["diff"]) != "":
+			bad.append("%s: %s" % [f, r["diff"]])
+	C.levers["planRule"] = keep
+	gut.p("v44 goldens with planRule 0: %d / %d match, %d moves" % [keys.size() - bad.size(), keys.size(), moves])
+	assert_eq(keys.size(), 10, "the frozen v44 slice")
 	assert_eq(bad, [], "first differences:\n%s" % "\n".join(bad))
 
 
@@ -56,9 +82,9 @@ func test_undo_restores_the_state_before_the_card() -> void:
 
 
 ## {moves, ends, forecasts, refused (moves the page refused too), diff ("" = every digest and forecast matched)}.
-func _replay(f: String, row: Dictionary) -> Dictionary:
+func _replay(f: String, row: Dictionary, golden: String = GOLDEN) -> Dictionary:
 	var C := TakeoverContent.shared()
-	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + f))
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(golden + f))
 	var q := TakeoverFightRequest.from_fixture(row)
 	var ss := TakeoverSession.make(TakeoverSetup.new_fight(TakeoverSetup.fight_config(q, C), q.seed, q.deck, C), C)
 	var mv: Array = g["moves"]

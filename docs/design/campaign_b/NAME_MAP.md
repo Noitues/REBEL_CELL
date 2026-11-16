@@ -176,5 +176,6 @@ Fight screen and string tables only; code stems above are unchanged. Checked aga
 | END TURN | **COMMIT** (sub-label "END TURN [SPACE]") | EXECUTE | EXECUTE is a card name |
 | undo | **ROLLBACK [Z]** | ROLLBACK | no clash |
 | corp plan | **SCHEDULE** (NOW / T+1 / T+2) | SCHEDULE | no clash |
+| fight plan parts (v45, SY5; page "opening i/n", "loop", "ENRAGE") | **SCHEDULE: opening 2/3**, **SCHEDULE: loop**, **SCHEDULE: loop, escalation next turn**, **SCHEDULE: escalation** | (page words) | ENRAGE is a wheel status (statuses.json), so the page's enrage part is the screen's existing word ESCALATION; "opening" and "loop" clash with no export name or text. Proposed. |
 | pointers | **pointer** (unchanged) | trace heads | TRACED is a status |
 | run health | **health** (unchanged, runner name + HP) | NEURAL LINK | NEURAL is a card / implant name |

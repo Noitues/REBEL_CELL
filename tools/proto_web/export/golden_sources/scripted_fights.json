@@ -220,7 +220,7 @@
   },
   {
    "id": "sf-cordon",
-   "purpose": "HIJACK takes a segment so two of ours touch, then CORDON raises YOUR WALL (PWALL); WALL from the citadel plan",
+   "purpose": "HIJACK takes a segment so two of ours touch, then CORDON raises YOUR WALL (PWALL); WALL from the citadel plan. SY5 (v45 fight plans): on the citadel:1 plan the script opens with one END TURN, else CORDON finds no two touching segments of ours",
    "spec": {
     "kind": "fight",
     "seed": 7107,
@@ -238,6 +238,7 @@
     ]
    },
    "script": [
+    "end",
     "p:EXPOSE",
     "p:HIJACK",
     "end",

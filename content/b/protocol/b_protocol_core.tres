@@ -12,6 +12,7 @@ protocol_text = "+1 integrity to every corp segment and 2 damage to each of your
 ops = {
 "fire": [{
 "n": 1,
+"no_fire_out": true,
 "op": "hit",
 "sel": "corp_all",
 "snap": true,

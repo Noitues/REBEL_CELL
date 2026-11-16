@@ -41,6 +41,7 @@ keys,en
 %d beams,%d beams
 %d beams change nothing: %s,%d beams change nothing: %s
 %d cards,%d cards
+%d credits,%d credits
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
 %d held,%d held
@@ -139,6 +140,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s is DOWN.,%s is DOWN.
 %s is TAKEN.,%s is TAKEN.
 %s is at HQ already.,%s is at HQ already.
+%s is at HQ and runs only the sites next to HQ: station an operative at a claimed site next to %s first.,%s is at HQ and runs only the sites next to HQ: station an operative at a claimed site next to %s first.
 "%s is back at HQ, healed, keeping the deck, Firmware and Daemons. Unspent Cycles became Schematics.","%s is back at HQ, healed, keeping the deck, Firmware and Daemons. Unspent Cycles became Schematics."
 %s is destroyed.,%s is destroyed.
 %s is destroyed. This can't be undone.,%s is destroyed. This can't be undone.
@@ -2138,6 +2140,7 @@ Heat %s: %d → %d.,Heat %s: %d → %d.
 Heat %s: flatlined on a run (and the route before it).,Heat %s: flatlined on a run (and the route before it).
 Heat %s: flatlined on a run.,Heat %s: flatlined on a run.
 Heat %s: from the route's nodes and events.,Heat %s: from the route's nodes and events.
+Heat +%d,Heat +%d
 Heat +0: this run added no Heat.,Heat +0: this run added no Heat.
 Heat Gain,Heat Gain
 Heat Objective Sites,Heat Objective Sites
@@ -3224,6 +3227,7 @@ RESTART FIGHT,RESTART FIGHT
 RESTART RAID,RESTART RAID
 RESTART THE CAMPAIGN (SAME SEED),RESTART THE CAMPAIGN (SAME SEED)
 RESTART THIS FIGHT / RAID,RESTART THIS FIGHT / RAID
+RESTATION %s,RESTATION %s
 RESTORE %d HEALTH,RESTORE %d HEALTH
 RESTORE SAFETY NET,RESTORE SAFETY NET
 RESTORE THE SAFETY NET,RESTORE THE SAFETY NET
@@ -3419,6 +3423,10 @@ SAVE & QUIT,SAVE & QUIT
 SAVED,SAVED
 SBOX,SBOX
 SCHEDULE,SCHEDULE
+SCHEDULE: escalation,SCHEDULE: escalation
+SCHEDULE: loop,SCHEDULE: loop
+"SCHEDULE: loop, escalation next turn","SCHEDULE: loop, escalation next turn"
+SCHEDULE: opening %d/%d,SCHEDULE: opening %d/%d
 SCHEMATICS,SCHEMATICS
 SCHEMATICS %s,SCHEMATICS %s
 SCREEN: %s,SCREEN: %s
@@ -4230,6 +4238,7 @@ TIME LOCK,TIME LOCK
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO %s,TO %s
+TO %s (%s),TO %s (%s)
 TO:,TO:
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
@@ -4868,6 +4877,7 @@ firmware,firmware
 first in path,first in path
 flagged,flagged
 flatlined,flatlined
+free,free
 from %s,from %s
 full,full
 ghost %+d,ghost %+d

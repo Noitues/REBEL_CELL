@@ -13,7 +13,11 @@ const KIND := "rebel_cell.campaign_b"
 ## not required: ruling 2026-10-05). 3 = SY4d (prototype v44: the city armory, the site stock C.siteStock, the sold
 ## offers C.armSold, the Armory / Resupply raid shop: a format 2 save replays under other rules). 4 = RC1 (city mode: the
 ## save says `city_mode` and `city_seed`; a city-mode save replays on its own city, rebuilt by the caller's city maker).
-const VERSION: int = 4
+## 5 = SY5 (prototype v45: fights take their corp side from the authored fight plans; the save says `plan_rule`, the
+## fight lever it was played under; a format 4 save replays its fights under other rules, and a save of the other
+## planRule is refused the same way).
+const VERSION: int = 5
+const WHY_PLAN := "plan_rule_differs"
 const WHY_FOREIGN := "foreign_save"
 const WHY_OLD := "old_save"
 const WHY_NEW := "newer_save"
@@ -24,7 +28,8 @@ const WHY_DRIFT := "save_does_not_replay"
 ## The save of `gs` at its current input (a plain JSON-able Dictionary).
 static func save(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
-		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed)}
+		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
+		"plan_rule": gs.K.lv("planRule")}
 
 
 ## {} when `d` is a save this build can load, else {ok: false, why, ...} in words for the player.
@@ -50,6 +55,9 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var why: Dictionary = why_not(d)
 	if not why.is_empty():
 		return why
+	var KK: TakeoverContent = K if K != null else TakeoverContent.shared()
+	if not (d.get("plan_rule") is int or d.get("plan_rule") is float) or int(d["plan_rule"]) != KK.lv("planRule"):
+		return {"ok": false, "why": WHY_PLAN, "text": "The save was played with other fight rules (fixed fight plans %s) than this build." % ("off" if int(d.get("plan_rule", 0)) == 0 else "on")}
 	var city: bool = bool(d.get("city_mode", false))
 	if city and not city_maker.is_valid():
 		return {"ok": false, "why": WHY_BROKEN, "text": "The save is a city campaign and this build was given no city to replay it on."}

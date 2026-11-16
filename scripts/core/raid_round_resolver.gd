@@ -57,6 +57,9 @@ const CH_ECON := "r_ch_econ_combo"
 
 ## The record of a road device the front passed (counted as acted in the device tally, as the page counts it).
 const FX_OVERRUN := "overrun"
+## A Sentry's end-of-round record: it hit something this round (page "fired: N hits", counted as acted) or it did not.
+const FX_SENTRY_FIRED := "fired"
+const FX_SENTRY_HELD := "held fire"
 
 var s: BRaidState = null
 var k: RaidContent = null
@@ -1161,6 +1164,9 @@ func _round_end() -> void:
 	for d in DV:
 		var st: Dictionary = dstat[d["id"]]
 		st["hp"] = maxi(0, int(d["hp"]))
+		# page: a SENTRY's round record says whether it hit anything (dh); "fired" matches the tally regex (SY5c, seed 3)
+		if k.device_has(String(d["k"]), "r_dev_sentry"):
+			st["fx"].append(FX_SENTRY_FIRED if int(dh.get(d["id"], 0)) > 0 else FX_SENTRY_HELD)
 	ev["to"] = far
 	ev["lead"] = lead
 	for c in wall_order:
