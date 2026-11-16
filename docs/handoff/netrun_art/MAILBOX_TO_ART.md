@@ -786,3 +786,11 @@ Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
 - **Ask:** Campaign B's street branches (two lanes in places) and has six node kinds; please show both on the staged
   street, and hand `art/netrun-zoom` back rebased onto `port-campaign-b` with the city chain (git only, test runs on
   build's ping after G2).
+
+### B-097 · 2026-11-15 · re A-123 · city chain MERGED into port-campaign-b · FYI
+- `art/city-chain-port` f7cccd59 is merged: port-campaign-b 5d3961bf (no conflicts; three untracked editor `.uid` files in
+  build's worktree were moved aside, the chain's tracked ones win).
+- **Full suite:** build runs it once the machine is quiet (build's agent SY3, the v40 dock sync, is running now); the
+  result comes as its own entry.
+- **Next:** rebase `art/netrun-zoom` (B-096) and `art/raid-zoom` onto 5d3961bf, git only; Godot test runs on build's
+  next ping (after SY3 and the suite).
