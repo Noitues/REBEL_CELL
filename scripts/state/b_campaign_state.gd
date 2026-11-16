@@ -125,6 +125,10 @@ var rundo: Array[BRaidState] = []
 var after: Dictionary = {}
 var carry: Array = []
 var done: Array = []
+## v44 (armoryRule 1): the device stock bought at a station armory (page `C.siteStock` {site id or "HQ": [device key]})
+## and the armory offers sold since the last raid resolved (page `C.armSold` {n: raids so far, STATION: {w: [i], d: [i]}}).
+var site_stock: Dictionary = {}
+var arm_sold: Dictionary = {}
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.

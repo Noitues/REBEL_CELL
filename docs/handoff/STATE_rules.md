@@ -1,47 +1,44 @@
-# STATE — rules (Campaign B port, slice SY4c: sync to prototype v43, weapon lockers) — 2026-11-16
+# STATE — rules (Campaign B port, slice SY4d: integration + sync to prototype v44, armory and resupply) — 2026-11-16
 
 | | |
 |---|---|
-| Session | SY4c fix-rules agent, Opus (previous: SY4b) |
-| Branch / commit | port-b/sy4c from port-campaign-b 6a99f5c0 + game-v2 6c30f3ea (sha in the RESULT; not pushed) |
+| Session | SY4d fix-rules agent, Opus (previous: SY4c) |
+| Branch / commit | port-b/sy4d (the integration branch until the designer fast-forwards port-campaign-b; sha in the RESULT; not pushed) |
 | Reason | see the RESULT block |
 
 ## Goal
-Brief `D:/rc_tmp/port_b/briefs/SY4c_sync_v43.md` + the prototype's change list `SY4c_v43_change_list.md`: the port
-carries page v43 (raid weapons kept per operative: the weapon locker, a shared carry inventory, PACK RAT and the
-Quartermaster reworked, a save format bump), every harness re-proven bit-exact. Raids PROVISIONAL.
+Brief `D:/rc_tmp/port_b/briefs/SY4d_sync_v44.md` + `SY4d_v44_change_list.md`: (1) integrate the v43 rules line (SY4c)
+with the screens line (port-campaign-b 0bf86795), then port-b/s8f and art/street-plate-match; (2) carry page v44 (the
+round-1 Armory, the Resupply from round 2, a city armory per station, site stock, raid-end spares to the defender's
+locker), every harness re-proven, page probes for what the digest does not carry. Raids PROVISIONAL.
 
-## Done (SY4c)
-- Merge of game-v2 6c30f3ea; page `v43-2` (hooks + pinRule text kept); hook proof 101 files / 15865 steps, 0 diffs;
-  export twice byte-identical (834 levers); replay_golden 101 files / 15865 steps, 0 mismatches. The port's golden selection kept (the merge's
-  v43 selection.json replaced by the port's plus `raid50-locker`, appended as `raids/35_raid50_locker.json`).
-- Campaigns re-recorded (`--record-campaigns 2,3,4`: 2934 / 3725 / 5094 moves, all won; seeds 2 / 3 same moves as
-  v42); every fixture exporter re-run; strings.csv re-exported (PACK RAT / Quartermaster texts).
-- Rules: `RaidSetup._roster` (locker first, then the starter, spares in the inventory with `lk`);
-  `BCampaignRaid.locker_of` + aftermath (lockerRule branch, the shared carry with `cy`) + deploy (carry arrives with
-  `cy` under lockerRule); `StreetSession.lose_locker` (a lost operative's locker to `C.carry`; `StreetSession.RK` set
-  by the session); `RaidDock.sup_kept` and `RaidPlan.why_equip` read `w.lk` when `own` is null; `BCampaignSave.VERSION`
-  2 (format 1 refused as old_save).
-- Levers (generated): `locker_rule`, `locker_pack_spare` in BCampaignConfigData (groups "v43 weapon lockers (0/1)",
-  "v43 (with lockerRule 1)").
-- Tests: `test_raid_locker` (new, fast tier); `test_b_campaign_save` (format 1 refused); count asserts in
-  test_import_b (550 non-raid, 834 levers).
-- Views: none edited (b_hq_screen / b_raid_facts read only k / st / the count of keep).
+## Done (SY4d)
+- Integration: merge of port-campaign-b (strings.csv re-exported; `b_end_screen.gd` ARCHIVE allowed in test_import_b;
+  test_no_bare_id_sort skips game-v2's frozen `tools/proto_{combat,hybrid,lanewheel,slice}`), merge of port-b/s8f.
+- v44: merge of game-v2 41767f00, page `v44-2`; hook proof 102 files / 15624 steps 0 diffs; export twice
+  byte-identical (843 levers); replay 0 mismatches; campaigns re-recorded (2515 / 4161 / 4822 moves, all won);
+  `raids/36_raid50_armory.json`; `rng_audit.js` names `armoryRoll`.
+- Rules: `RaidRolls.roll_resupply` / `is_resupply` / `roll_device_shop` / `roll_mod_shop`; the round advance in
+  `RaidRoundResolver`; `RaidPlan.why_reroll` (`resupply_no_reroll`); `BCampaignArmory` (new: stations, offers, why,
+  move, stock in / out / back, keep_after); hooks in `BCampaignRaid` (raid_cfg armoryRule, make_raid, deploy,
+  aftermath) and `BCampaignSession` (`arm:` map move, to_city prune); `BCampaignState.site_stock` / `arm_sold`;
+  `BCampaignSave.VERSION` 3.
+- Probes: `tools/proto_web/export/armory_fixture.js` -> `tests/fixtures/b_campaign/armory.json`; `test_raid_armory`
+  (new, fast tier) compares them over the three campaign goldens (the replay helper in test_campaign_golden gained an
+  `on_move` hook) plus unit cases for both armoryRule settings, resupplyReroll, resupplyAuction, the locker / stock caps,
+  the stock round trip, the defender's spares, the save format.
+- Views (minimum): `b_map_view.gd` (armory per station), `b_raid_view.gd` (ARMORY / RESUPPLY heading), `b_words.gd`.
 
-## Re-export recipe (unchanged)
-`node tools/proto_web/export/export_proto.js` (after a page change that moves the bot: `--record-campaigns 2,3,4`
-first), `hook_proof.js <plain page>`, `replay_golden.js`, then street_fixture, raid_fixture, raid_crafted,
-campaign_fixture, raid_plan_fixture, `tools/import_b/golden_fight_inputs.js`; then `import_b.gd`, `check_import.gd`,
-`tools/export_text.gd` when a content text moved, and re-probe GEN_REFUSED with `D:/rc_tmp/port_b/sy4b/genref.js`.
-Locker carries in the campaigns: `D:/rc_tmp/port_b/sy4c/detail.py` over tests/fixtures/b_campaign/campaign_raids.json.
+## Re-export recipe
+As SY4c, plus `node tools/proto_web/export/armory_fixture.js` after the other fixture exporters.
 **Selection:** never take game-v2's `golden/selection.json` in a merge; keep the port's and append the new ids.
 
 ## Next
-- Screens (not mine): the page's locker chip on the city screen and "locker ... (spare)" in the crew panel; the HQ
-  screen still says "(kept)".
-- game-v2 b468d3de (v44: armory before the raid, resupply between rounds) re-synced the same way.
+- Art: the armory panel's look on the map / HQ and the raid shop heading.
+- The bot never buys at the city armory: a bot that does would let a golden carry armory buys across raids.
 
 ## Open items carried
-- Designer: the word for a supporter's reduced share ("covering at 15%"); the player word for the fixed operative
-  ("post"); "street slot" for the route slot; "locker" / "shared inventory" (NAME_MAP SY4c).
-- Prototype: `slotShare` has no description group; raid records' `cBefore` / `wHeld` / `wStars` (bench-only) not ported.
+- Designer: "Armory" also names the mainline asset store and the raid lever ARMORY (NAME_MAP SY4d); the word for a
+  supporter's reduced share; "post"; "street slot"; "locker" / "shared inventory".
+- Prototype: `slotShare` has no description group; raid records' `cBefore` / `wHeld` / `wStars` not ported; GEN_REFUSED
+  re-probe (`D:/rc_tmp/port_b/sy4b/genref.js`) not re-run in SY4d.

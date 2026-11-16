@@ -75,6 +75,7 @@ Press to deploy it to %s (the target: pick another node on the map or in YOUR NE
 ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on your nodes) of the %d it holds.","%s
 ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on your nodes) of the %d it holds."
 %s   %d credits,%s   %d credits
+%s   %d credits  (stock),%s   %d credits  (stock)
 %s   PICK 1 OF %d   >,%s   PICK 1 OF %d   >
 %s   RUN HEALTH %d / %d   CREDITS %d,%s   RUN HEALTH %d / %d   CREDITS %d
 %s   RUN HEALTH %d / %d   unbanked credits %d,%s   RUN HEALTH %d / %d   unbanked credits %d
@@ -95,6 +96,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s  RUN HEALTH  %d,%s  RUN HEALTH  %d
 %s  lv %d,%s  lv %d
 "%s  x%d, %d kills","%s  x%d, %d kills"
+%s %d spare,%s %d spare
 %s %d stars (kept),%s %d stars (kept)
 %s (%d HP),%s (%d HP)
 %s (%d SCHEMATICS),%s (%d SCHEMATICS)
@@ -164,6 +166,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s · %d CYCLES,%s · %d CYCLES
 %s's HP. At 0 the operative flatlines.,%s's HP. At 0 the operative flatlines.
 %s's integrity (HP) now and after the raid: %s → %s. %s,%s's integrity (HP) now and after the raid: %s → %s. %s
+%s's locker is full (%d spare weapons).,%s's locker is full (%d spare weapons).
 "%s, %d damage back","%s, %d damage back"
 "%s, %d runs","%s, %d runs"
 "%s, %d wide","%s, %d wide"
@@ -284,6 +287,8 @@ ARCHIVE,ARCHIVE
 ARE YOU SURE?,ARE YOU SURE?
 ARMED  %s,ARMED  %s
 ARMORY %d/%d,ARMORY %d/%d
+ARMORY %s  (for %s; offers stay until the next raid is over),ARMORY %s  (for %s; offers stay until the next raid is over)
+ARMORY (round 1: the only full shop of this raid),ARMORY (round 1: the only full shop of this raid)
 ARMORY:,ARMORY:
 AT LARGE,AT LARGE
 AT LARGE  (%s offline),AT LARGE  (%s offline)
@@ -2868,6 +2873,7 @@ No First Turn Free Nudge,No First Turn Free Nudge
 No Going Back,No Going Back
 No INFECTED card to clean.,No INFECTED card to clean.
 "No Site lost, no HOME hit: no INFECTED card.","No Site lost, no HOME hit: no INFECTED card."
+No armory there: station an operative there first.,No armory there: station an operative there first.
 No assets to deploy: this run carries none and the Armory is empty. Your nodes hold with what is on them.,No assets to deploy: this run carries none and the Armory is empty. Your nodes hold with what is on them.
 No beam reaches that district.,No beam reaches that district.
 No boss of theirs met yet.,No boss of theirs met yet.
@@ -2892,6 +2898,7 @@ No operatives yet.,No operatives yet.
 No raid is on.,No raid is on.
 No recruits on offer: every class is in the cell.,No recruits on offer: every class is in the cell.
 No relic to take now.,No relic to take now.
+No reroll in the Resupply: only the round 1 Armory rerolls.,No reroll in the Resupply: only the round 1 Armory rerolls.
 No save found.,No save found.
 No save yet.,No save yet.
 No segment it can target.,No segment it can target.
@@ -2906,6 +2913,7 @@ Not a slot: only street cells take a piece here.,Not a slot: only street cells t
 Not a slot: slots are the street cells within reach of the operative's post (lit on the map).,Not a slot: slots are the street cells within reach of the operative's post (lit on the map).
 Not a slot: the corp's entry takes no piece.,Not a slot: the corp's entry takes no piece.
 Not a slot: the safehouse takes no piece.,Not a slot: the safehouse takes no piece.
+Not an armory item.,Not an armory item.
 Not carried.,Not carried.
 Not earned yet.,Not earned yet.
 Not enough Schematics to patch HOME.,Not enough Schematics to patch HOME.
@@ -3063,6 +3071,7 @@ Pick a response first.,Pick a response first.
 Pick a talent:,Pick a talent:
 Pick a target (%d).,Pick a target (%d).
 Pick an operative first.,Pick an operative first.
+Pick an operative stationed there.,Pick an operative stationed there.
 "Pick it up and move it onto a node's row to deploy it there (or press it, then pick the row).","Pick it up and move it onto a node's row to deploy it there (or press it, then pick the row)."
 "Pick it up and move it onto a slot to overwrite that slot (or press it, then pick the slot).","Pick it up and move it onto a slot to overwrite that slot (or press it, then pick the slot)."
 Pick one of the three printed types.,Pick one of the three printed types.
@@ -3219,6 +3228,7 @@ RESTORE %d HEALTH,RESTORE %d HEALTH
 RESTORE SAFETY NET,RESTORE SAFETY NET
 RESTORE THE SAFETY NET,RESTORE THE SAFETY NET
 RESUME,RESUME
+"RESUPPLY (round %d: a few offers, no reroll)","RESUPPLY (round %d: a few offers, no reroll)"
 RETAKEN,RETAKEN
 RETALIATION,RETALIATION
 REWARD,REWARD
@@ -3740,6 +3750,7 @@ Slot %d: %s  %s,Slot %d: %s  %s
 Slot %d: %s%s,Slot %d: %s%s
 "Slot %s: %s. Heat %d, ICE %d, %d runs completed. Campaign %s%s.","Slot %s: %s. Heat %d, ICE %d, %d runs completed. Campaign %s%s."
 Socket %s into slot %d?,Socket %s into slot %d?
+Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
 Something opens at ICE %d everywhere (%d/%d).,Something opens at ICE %d everywhere (%d/%d).
 Spread: the Tide moves on,Spread: the Tide moves on
 Standing guard is free; playing it at the RESPONSE adds %d Heat.,Standing guard is free; playing it at the RESPONSE adds %d Heat.
@@ -4534,6 +4545,7 @@ That slot already holds a piece: one weapon or one device per slot.,That slot al
 That slot is full.,That slot is full.
 That talent cannot be picked now.,That talent cannot be picked now.
 That weapon cannot be ordered (rare weapons need their relic).,That weapon cannot be ordered (rare weapons need their relic).
+The %s stock is full (%d devices).,The %s stock is full (%d devices).
 "The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played.","The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played."
 The Adjuster runs this fight.,The Adjuster runs this fight.
 The Armory is empty: runs bank defense assets from their drops.,The Armory is empty: runs bank defense assets from their drops.
@@ -4552,12 +4564,14 @@ The PURGE recalls everyone: nobody evacuates.,The PURGE recalls everyone: nobody
 The Schematics a clean defense pays.,The Schematics a clean defense pays.
 The Schematics do not cover that.,The Schematics do not cover that.
 The Vault is already built.,The Vault is already built.
+"The armory opens on the city map, between raids.","The armory opens on the city map, between raids."
 The boosts bought for the next run. Drag a boost here to buy it.,The boosts bought for the next run. Drag a boost here to buy it.
 The boosts bought for the next run. Pick a boost up and move it here to buy it.,The boosts bought for the next run. Pick a boost up and move it here to buy it.
 "The campaign against %s ends here, with everything in it:","The campaign against %s ends here, with everything in it:"
 "The campaign in slot %s is lost for good, with everything in it:","The campaign in slot %s is lost for good, with everything in it:"
 The campaign's numbers: they stay between runs.,The campaign's numbers: they stay between runs.
 The card's next page: the rest of its rows and actions.,The card's next page: the rest of its rows and actions.
+The city armory is closed.,The city armory is closed.
 The city holds.,The city holds.
 "The city: click a Site to select it; the wheel zooms, a drag pans.","The city: click a Site to select it; the wheel zooms, a drag pans."
 The city: left and right step through the Sites; down to the hand.,The city: left and right step through the Sites; down to the hand.
@@ -4901,6 +4915,8 @@ lo-fi loop: HQ,lo-fi loop: HQ
 load,load
 locked,locked
 locked link,locked link
+locker %s · stock %s (%d/%d),locker %s · stock %s (%d/%d)
+locker full,locker full
 loot_socket,loot_socket
 lose %d HP,lose %d HP
 lost,lost
@@ -4926,6 +4942,7 @@ no change,no change
 no change: %s,no change: %s
 no names. who ran this cell?,no names. who ran this cell?
 no power,no power
+no reroll,no reroll
 no saved campaign yet,no saved campaign yet
 no soak,no soak
 no threat comes this way,no threat comes this way
@@ -4986,6 +5003,7 @@ slot cost %d   supply %d,slot cost %d   supply %d
 slots,slots
 soak,soak
 socket,socket
+sold,sold
 sold out,sold out
 some,some
 "spend Cycles: cards, Firmware, slices","spend Cycles: cards, Firmware, slices"
@@ -4994,6 +5012,7 @@ stars,stars
 stationed: %s,stationed: %s
 stats,stats
 steady_hand_handler,steady_hand_handler
+stock full,stock full
 "subject's record: %d campaigns won, %d lost, best ICE %s.","subject's record: %d campaigns won, %d lost, best ICE %s."
 supports,supports
 switch tab,switch tab

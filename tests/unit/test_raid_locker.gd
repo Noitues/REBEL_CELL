@@ -14,7 +14,9 @@ var _saved: Dictionary = {}
 
 func before_each() -> void:
 	var K: TakeoverContent = TakeoverContent.shared()
-	_saved = {"lockerRule": K.levers["lockerRule"], "lockerPackSpare": K.levers["lockerPackSpare"]}
+	_saved = {"lockerRule": K.levers["lockerRule"], "lockerPackSpare": K.levers["lockerPackSpare"], "armoryRule": K.levers["armoryRule"]}
+	# v44 (SY4d): these are the v43 locker cases; the armory's raid-end spares (test_raid_armory) are off here
+	K.levers["armoryRule"] = 0
 
 
 func after_each() -> void:

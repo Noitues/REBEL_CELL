@@ -88,6 +88,7 @@ func _rebuild() -> void:
 		var w: Dictionary = gs.shop_why(String(pair[0]), "")
 		var label: String = tr("%s   %d credits") % [String(pair[1]), gs.K.lv(String(pair[2]))]
 		v.add_child(make_move_button(label, "shop:" + String(pair[0]), "" if w.is_empty() else BWords.why(w)))
+	_armory(v)
 	_sites = Control.new()
 	_sites.name = "SiteLayer"
 	_sites.position = Vector2(LEFT_W + 20, 20)
@@ -102,6 +103,48 @@ func _rebuild() -> void:
 	add_child(_info)
 	_layout_sites()
 	_show_info()
+
+
+## v44 city armory (SY4d, minimum view): per station the weapon offers (into the picked operative's locker when it
+## is stationed there, else the station's first operative) and the device offers (into the station's stock), each a
+## move button `arm:w:ST:I@OP` / `arm:d:ST:I` with its refusal in words; the lockers and the stock in one line.
+func _armory(v: VBoxContainer) -> void:
+	var c: BCampaignState = gs.c
+	var A: BCampaignArmory = gs.armory
+	if not c.adv.is_empty():
+		return
+	for S in A.stations():
+		var st: String = S["id"]
+		var ops: Array = S["ops"]
+		var op: BOperativeState = ops[0]
+		for o in ops:
+			if (o as BOperativeState).id == sel_op:
+				op = o
+		v.add_child(make_label(tr("ARMORY %s  (for %s; offers stay until the next raid is over)") % [st, op.cs], UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
+		var of: Dictionary = A.offers(st)
+		for i in (of["w"] as Array).size():
+			if of["w"][i] == null:
+				continue
+			var mv: String = "arm:w:%s:%d@%d" % [st, i, op.id]
+			var w: Dictionary = A.why(BCampaignArmory.KIND_W, st, i, op.id)
+			var wres: Resource = gs.RK.weapons.get(String(of["w"][i]))
+			var wn: String = TextDb.t(wres, "display_name") if wres != null else String(of["w"][i])
+			v.add_child(make_move_button(tr("%s   %d credits") % [wn, int(of["wp"][i])], mv, "" if w.is_empty() else BWords.why(w)))
+		for i in (of["d"] as Array).size():
+			var mv: String = "arm:d:%s:%d" % [st, i]
+			var w: Dictionary = A.why(BCampaignArmory.KIND_D, st, i, -1)
+			var dres: Resource = gs.RK.devices.get(String(of["d"][i]))
+			var dn: String = TextDb.t(dres, "display_name") if dres != null else String(of["d"][i])
+			v.add_child(make_move_button(tr("%s   %d credits  (stock)") % [dn, int(of["dp"][i])], mv, "" if w.is_empty() else BWords.why(w)))
+		var stock: Array = []
+		for k in A.stock_of(st):
+			var dres: Resource = gs.RK.devices.get(String(k))
+			stock.append(TextDb.t(dres, "display_name") if dres != null else String(k))
+		var lk: Array = []
+		for o in ops:
+			lk.append(tr("%s %d spare") % [(o as BOperativeState).cs, BCampaignArmory.spares(o)])
+		v.add_child(make_label(tr("locker %s · stock %s (%d/%d)") % [", ".join(lk), ", ".join(stock) if not stock.is_empty() else tr("none"),
+			stock.size(), gs.K.lv("siteStockMax")], UiTheme.font_px(UiTheme.CAPTION), DIM))
 
 
 func _heat_bar(v: VBoxContainer) -> void:

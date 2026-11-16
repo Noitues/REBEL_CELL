@@ -70,7 +70,7 @@ func test_old_newer_foreign_and_broken_saves_are_refused() -> void:
 
 func test_a_format_1_save_from_before_the_weapon_lockers_is_refused() -> void:
 	# SY4c (prototype v43): the keep entries became the weapon locker, so a format 1 save replays under other rules.
-	assert_eq(BCampaignSave.VERSION, 2, "the locker change bumped the save format to 2")
+	assert_gte(BCampaignSave.VERSION, 2, "the locker change bumped the save format to 2 (v44: 3)")
 	var sv: Dictionary = BCampaignSave.save(_short())
 	sv["version"] = 1
 	var r: Variant = BCampaignSave.load_save(sv)

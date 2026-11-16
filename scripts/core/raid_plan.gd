@@ -20,6 +20,7 @@ const WHY_CREDITS := "not_enough_credits"
 const WHY_NO_SUCH := "no_such_thing"
 const WHY_FULL := "inventory_full"
 const WHY_RULE := "rule_refused"
+const WHY_RESUPPLY := "resupply_no_reroll"
 
 
 static func _no(why: String, text: String, extra: Dictionary = {}) -> Dictionary:
@@ -152,6 +153,8 @@ static func why_reroll(s: BRaidState) -> Dictionary:
 	var p: Dictionary = why_phase(s)
 	if not p.is_empty():
 		return p
+	if RaidRolls.is_resupply(s) and s.lv.resupply_reroll == 0:
+		return _no(WHY_RESUPPLY, "No reroll in the Resupply: from round 2 the shop is the Resupply, and only the round 1 Armory rerolls.")
 	if int(s.d.get("freeRR", 0)) > 0:
 		return {}
 	return _lack(s, reroll_cost(s), "a reroll")

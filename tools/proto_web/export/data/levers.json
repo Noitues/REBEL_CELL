@@ -10,6 +10,30 @@
    "config": "campaign"
   },
   {
+   "id": "armoryCityDevices",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v44 (armoryRule 1)",
+   "description": "v44 (armoryRule 1): devices a station armory offers",
+   "config": "campaign"
+  },
+  {
+   "id": "armoryCityOffers",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v44 (armoryRule 1)",
+   "description": "v44 (armoryRule 1): weapons a station armory offers (seeded per station and raid number, fixed until the next raid resolves, no reroll)",
+   "config": "campaign"
+  },
+  {
+   "id": "armoryRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v44 armory (0/1)",
+   "description": "v44 armory (0/1): 1 = the full raid shop is the ARMORY, open only in the setup of round 1; from round 2 it is the RESUPPLY (resupplyOffers offers, no reroll, the round-3 rare stays if resupplyAuction); every station (claimed site with an operative, HQ) has a city armory between raids paid with campaign credits; unequipped weapons the site paid for stay in the locker up to lockerMax; 0 = v43 exactly",
+   "config": "campaign"
+  },
+  {
    "id": "blastBossPct",
    "domain": "campaign",
    "default": 0,
@@ -818,6 +842,14 @@
    "config": "campaign"
   },
   {
+   "id": "lockerMax",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v44 (armoryRule 1)",
+   "description": "v44 (armoryRule 1): unequipped (spare) weapons one operative's locker may hold; the raid's unequipped drafted weapons go to the site defender's locker up to this",
+   "config": "campaign"
+  },
+  {
    "id": "lockerPackSpare",
    "domain": "campaign",
    "default": 1,
@@ -1575,6 +1607,14 @@
    "default": 60,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: percent of the units of each wave",
+   "config": "campaign"
+  },
+  {
+   "id": "siteStockMax",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v44 (armoryRule 1)",
+   "description": "v44 (armoryRule 1): devices a site's stock may hold (bought at its armory, arrive in that site's raid inventory, unplaced ones stay for the next raid, lost with the site)",
    "config": "campaign"
   },
   {
@@ -4418,6 +4458,14 @@
    "config": "raid"
   },
   {
+   "id": "armoryRule",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v44 armory (0/1, set by the campaign lever of the same name): 1 = the full shop is the ARMORY and is open only in the setup of round 1; from round 2 it shrinks to the RESUPPLY",
+   "config": "raid"
+  },
+  {
    "id": "AUCTION",
    "domain": "raid",
    "default": 3,
@@ -5863,6 +5911,30 @@
    "default": 3,
    "group": "RESONANCE talent",
    "description": "RESONANCE talent: most extra splash damage (one per other unit on the node)",
+   "config": "raid"
+  },
+  {
+   "id": "resupplyAuction",
+   "domain": "raid",
+   "default": 1,
+   "group": "v44 (with armoryRule 1)",
+   "description": "v44 (with armoryRule 1): 1 = the round-3 rare offer stays; 0 = removed",
+   "config": "raid"
+  },
+  {
+   "id": "resupplyOffers",
+   "domain": "raid",
+   "default": 2,
+   "group": "v44 (with armoryRule 1)",
+   "description": "v44 (with armoryRule 1): offers in total in the Resupply from round 2 on (weapon, device, mod in turn; 2 = one weapon and one device)",
+   "config": "raid"
+  },
+  {
+   "id": "resupplyReroll",
+   "domain": "raid",
+   "default": 0,
+   "group": "v44 (with armoryRule 1)",
+   "description": "v44 (with armoryRule 1): 1 = the Resupply may be rerolled like the shop; 0 = no reroll from round 2",
    "config": "raid"
   },
   {

@@ -42,8 +42,8 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	assert_eq(problems.size(), 0, "check_import finds no difference: %s" % "; ".join(problems))
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 550, "550 non-raid levers (v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
-	assert_eq(int(summary["raid_config"]["count"]), 284, "284 raid levers (v40: 11 dock levers incl. dockHq; v41: 5 supporter levers; v42: slotRule, slotShare)")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 555, "555 non-raid levers (v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
+	assert_eq(int(summary["raid_config"]["count"]), 288, "288 raid levers (v44: armoryRule, resupplyOffers, resupplyReroll, resupplyAuction; v40: 11 dock levers incl. dockHq; v41: 5 supporter levers; v42: slotRule, slotShare)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
 
@@ -95,8 +95,8 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("834 levers = 834 imported"), "all 834 levers are imported (v43: +2)")
-	assert_eq(_lib.configs["raid"]["fields"].size(), 284, "284 raid levers in BRaidConfigData")
+	assert_true(report.contains("843 levers = 843 imported"), "all 843 levers are imported (v43: +2; v44: +9)")
+	assert_eq(_lib.configs["raid"]["fields"].size(), 288, "288 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")
 	assert_eq(raid.akimbo_dmg, 1)

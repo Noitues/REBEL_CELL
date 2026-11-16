@@ -1,7 +1,7 @@
 # Prototype export for the Godot port
 
 Machine-readable half of the port spec (designer 2026-11-14: the game is data driven, tuning must not cost reintegration work).
-Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v43-2 (2026-11-16)`); branch `game-v2`
+Source: `tools/proto_web/campaign_auto.html`, build id in `data/export_info.json` (`v44-2 (2026-11-16)`); branch `game-v2`
 (the commit is the one that contains this folder: `git log -1 -- tools/proto_web/export`).
 
 ## Regenerate
@@ -38,7 +38,9 @@ the fight applies). Everything else is read through the page's own exports `TK`,
 
 **`config` rule (levers.json).** Each lever names the generated Godot config it goes to: `fight`, `street`, `raid` or `campaign`. Domain `raid` -> `raid`; domain `campaign` -> `campaign`; domain `netrun` -> `street` when every read of the lever (`LV.<id>`) sits in reward / offer / implant roll / upgrade price code (`rollOffer`, `rollPowers`, `rollImps`, `classOffers`, `starterCards`, `up2Cost`) or the id is a reward-weight family read through a computed name (`rwC1..`, `iwU2..`); every other `netrun` lever (card, status, unique, plan and wheel rules) -> `fight`. The `group` field stays the prototype's version label.
 
-Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v43-2` (v43-1 of the prototype, game-v2 6c30f3ea, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3, SY4a, SY4b, SY4c).
+Counts of the last export are in `data/export_info.json` (`counts`); the page build is `v44-2` (v44-1 of the prototype, game-v2 41767f00, + the export hooks + the `pinRule` description edit; SY1, SY2, SY3, SY4a, SY4b, SY4c, SY4d).
+
+**Armory and resupply (v44, SY4d).** New campaign levers `armoryRule` 1 (0 = v43), `armoryCityOffers` 3, `armoryCityDevices` 2, `lockerMax` 2, `siteStockMax` 3; new raid levers `armoryRule` 0 (the campaign sets it), `resupplyOffers` 2, `resupplyReroll` 0, `resupplyAuction` 1. Campaign moves `arm:w:STATION:I@OPID` / `arm:d:STATION:I` (hand-written map flow like `shop:`; no content row needs an operation); campaign fields `C.siteStock`, `C.armSold`. No digest format change; no existing golden changed. The prototype's `raid50-armory` is appended after the port's raids (`raids/36_raid50_armory.json`). The raid digest does not carry the shop contents, the reroll block or the city armory: `armory_fixture.js` (new, read only) writes `tests/fixtures/b_campaign/armory.json`, page probes over the campaign goldens (the Armory / Resupply shops at every new planning round, every station's offers and prices, armory moves on copies, crafted full stock / full locker cases), compared by `test_raid_armory`. `rng_audit.js` names the city armory roll (`armoryRoll`, its own state per station and raid) as a documented stream. The three campaigns re-recorded (`--record-campaigns 2,3,4`); the bot never buys at the city armory.
 
 **Weapon lockers (v43, SY4c).** New campaign levers `lockerRule` 1 (0 = v42: only the best merged weapon plus PACK RAT's extra is kept) and `lockerPackSpare` 1. The crew's `keep` entries are the locker `{k, st, mod, lk, eq}`; raid weapons gain `lk` (the locker's owner id) and `cy` (arrived from the shared inventory `C.carry`, which a lost operative's locker also fills). No digest format change; no existing golden changed. The prototype's new `raid50-locker` is appended after the port's raids (`raids/35_raid50_locker.json`); the three campaigns re-recorded (`--record-campaigns 2,3,4`). The balance bench (`tools/proto_web/balance/`) is not port scope.
 

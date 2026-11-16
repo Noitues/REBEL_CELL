@@ -725,6 +725,7 @@ func raid_cfg() -> Dictionary:
 		l.merge(RaidSiteBuilder.levers(g.cc, g.RK.cfg), true)
 	l.merge(ws_lv(), true)
 	l.merge(dock_lv(), true)
+	l["armoryRule"] = 1 if lv("armoryRule") != 0 else 0
 	return {"fight": T["tier"], "doctrine": doctrine_of(String(T["tier"])), "why": T["why"], "assets": assets, "kit": C.kit.duplicate(true), "lv": l,
 		"roster": raid_crew(), "emptyRoster": stn_active(), "slots": slot_cfg(), "raidNo": C.rctx.get("raidNo", C.raids.size() + 1),
 		"lanes": C.rctx["lanes"], "turretSites": C.rctx.get("turretSites", []), "gspec": C.rctx["gspec"]}
@@ -736,6 +737,7 @@ func make_raid() -> Dictionary:
 	var C := _c()
 	var cfg: Dictionary = raid_cfg()
 	var s: BRaidState = RaidSetup.new_state(raid_seed(), cfg, g.RK)
+	g.armory.stock_into(s)
 	var snap: Dictionary = snapshot()
 	if C.rctx.get("sr") != null:
 		RaidSiteBuilder.apply(s, g.RK, snap, g.cc)
@@ -894,6 +896,7 @@ func deploy(bring: int) -> Dictionary:
 	var mr: Dictionary = make_raid()
 	C.rcfg = mr["cfg"]
 	var s: BRaidState = mr["s"]
+	g.armory.stock_out()
 	C.credits -= bring
 	s.d["credits"] = int(s.d["credits"]) + bring
 	C.bring = bring
@@ -1193,6 +1196,7 @@ func aftermath() -> void:
 		o.sst = sst
 		o.smod = smod
 		o.keep = locker_of(s, x, lk_taken) if locker else ([] if carry_on else kept_of(s, x))
+	g.armory.keep_after(s, lk_taken)
 	C.carry = []
 	if locker:
 		# v43: the shared inventory keeps the unequipped weapons no locker claimed: all of them with the Quartermaster,
@@ -1245,6 +1249,7 @@ func aftermath() -> void:
 			_take(ts, true)
 			retaken_id = ts["id"]
 			g.heat_add(-rl("retakeHeat"))
+	g.armory.stock_back(s)
 	var route_sites: Array = []
 	for x in rt["sites"]:
 		if bool(x["claimed"]):

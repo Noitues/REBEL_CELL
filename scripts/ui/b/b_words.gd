@@ -58,6 +58,20 @@ static func why(r: Dictionary) -> String:
 			if String(r.get("rule", "")) == "bring":
 				return _t(TranslationServer.translate("Bring at most %d credits.")) % [int(r.get("most", 0))]
 			return _t(TranslationServer.translate("Deploy with a number of credits."))
+		"armory_refused":
+			match String(r.get("rule", "")):
+				"off": return _t(TranslationServer.translate("The city armory is closed."))
+				"closed": return _t(TranslationServer.translate("The armory opens on the city map, between raids."))
+				"no_station": return _t(TranslationServer.translate("No armory there: station an operative there first."))
+				"sold": return _t(TranslationServer.translate("Sold: the offer comes back after the next raid."))
+				"no_op": return _t(TranslationServer.translate("Pick an operative stationed there."))
+				"locker_full":
+					return _t(TranslationServer.translate("%s's locker is full (%d spare weapons).")) % [String(r.get("op", "")), int(r.get("max", 0))]
+				"stock_full":
+					return _t(TranslationServer.translate("The %s stock is full (%d devices).")) % [String(r.get("station", "")), int(r.get("max", 0))]
+			return _t(TranslationServer.translate("Not an armory item."))
+		"resupply_no_reroll":
+			return _t(TranslationServer.translate("No reroll in the Resupply: only the round 1 Armory rerolls."))
 		"round_refused":
 			match String(r.get("rule", "")):
 				"pending": return _t(TranslationServer.translate("Pick the talent on offer first."))
@@ -120,6 +134,12 @@ static func short(r: Dictionary) -> String:
 		"inventory_full": return _t(TranslationServer.translate("full"))
 		"not_planning": return _t(TranslationServer.translate("not now"))
 		"no_such_thing": return _t(TranslationServer.translate("none"))
+		"resupply_no_reroll": return _t(TranslationServer.translate("no reroll"))
+		"armory_refused":
+			match String(r.get("rule", "")):
+				"sold": return _t(TranslationServer.translate("sold"))
+				"locker_full": return _t(TranslationServer.translate("locker full"))
+				"stock_full": return _t(TranslationServer.translate("stock full"))
 	return why(r)
 
 

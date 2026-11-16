@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2453,
+ "count": 2454,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -1476,6 +1476,44 @@
     "kind": "raid",
     "rbuild": "FORTRESS",
     "seed": 498
+   }
+  },
+  {
+   "id": "raid50-armory",
+   "name": "Site raid at Heat 50: armory buys (locker weapon and site stock)",
+   "kind": "raid",
+   "group": "raid",
+   "desc": "v44: the defender of B2 starts with a Rail Rifle at star 2 in its locker and the site stock holds a Tar and a Decoy, all bought at the station armory before the raid; round 1 is the Armory, from round 2 the Resupply. STANDARD doctrine, Heat 50.",
+   "spec": {
+    "crew": [
+     {
+      "cls": "GUNNER",
+      "locker": [
+       {
+        "k": "RAIL",
+        "st": 2
+       }
+      ],
+      "lv": 3
+     }
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "raidCredits": 12,
+    "seed": 704,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 0,
+     "target": "B2"
+    },
+    "stock": [
+     "TAR",
+     "DECOY"
+    ]
    }
   },
   {
