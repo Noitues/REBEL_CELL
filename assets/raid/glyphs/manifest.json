@@ -1,0 +1,33 @@
+{
+ "schema": "rebel_cell.art_export/1",
+ "asset": "raid_glyphs_set7",
+ "about": "Raid look (Deface v3, raid direction C, set 7) glyphs: 256 px, white on transparent (alpha = coverage), drawn by RaidGlyphs with the bible 3.5 dark outline. Copied unchanged; do not edit by hand.",
+ "source": {
+  "new": "art-pass docs/concepts/raid_v3/icons/raid_*.png (commit 23688ca2), drawn by docs/concepts/raid_v3/src/raid_icons.py; proposals, see raid_v3/NOTES.md 'Icons: the LOCKED glyph set first' and icons_key.png",
+  "reused": "art-pass docs/concepts/round17_slice_system/glyphs/*.png (commit d76ff3a6b), the LOCKED glyph set (index.txt there)"
+ },
+ "files": {
+  "raid_smg.png": "new: weapon SMG",
+  "raid_rail.png": "new: weapon rail",
+  "raid_shotgun.png": "new: weapon shotgun",
+  "raid_jammer.png": "new: weapon jammer",
+  "raid_sentry.png": "new: device sentry",
+  "raid_kills.png": "new: units killed (skull)",
+  "raid_leak.png": "new: units that leak (drop)",
+  "raid_place.png": "new: if placed here",
+  "raid_evacuate.png": "new: EVACUATE",
+  "raid_tab.png": "new: the Tab key (unfold the work order)",
+  "picto_hp.png": "reused: core / Safehouse health (heart)",
+  "placeholder_shield.png": "reused: a route held at a wall",
+  "picto_again.png": "reused: reroll",
+  "picto_spin_ccw.png": "reused: undo",
+  "state_locked.png": "reused: shop locked during the round",
+  "picto_spin.png": "reused: the round is resolving",
+  "placeholder_burn.png": "reused: Heat (flame)",
+  "picto_block.png": "reused: device barricade",
+  "placeholder_bomb.png": "reused: device mine",
+  "picto_target.png": "reused (art call, not on icons_key): class glyph Gunner",
+  "placeholder_key.png": "reused (art call, not on icons_key): class glyph Hacker",
+  "placeholder_vault.png": "reused (art call, not on icons_key): class glyph Fixer"
+ }
+}
