@@ -105,7 +105,7 @@ static func cut(roads: Array, center: Vector2, cell_m: float, w: int, h: int, hq
 ## cell id), never closer than `entry_gap` cells (Chebyshev) to another entry or the HQ (path A too), never on a kept path, never walking
 ## through another entry. A cell of a stop that is not on the window's street graph is skipped. Returns the page form
 ## plus `"stop_cells"` (the cell index of each stop, -1 when skipped).
-static func cut_lots(street: PackedByteArray, rect: Rect2i, origin: Vector2i, cl: int, w: int, h: int, hq_lot: Vector2i, stops: Array, lanes: int, entry_gap: int, cut_id: String) -> Dictionary:
+static func cut_lots(street: PackedByteArray, rect: Rect2i, origin: Vector2i, cl: int, w: int, h: int, hq_lot: Vector2i, stops: Array, lanes: int, entry_gap: int, cut_id: String, border_only: bool = false) -> Dictionary:
 	var adj: Dictionary = {}  # cell -> {cell: true}
 	for j in range(origin.y, origin.y + h * cl):
 		for i in range(origin.x, origin.x + w * cl):
@@ -161,7 +161,7 @@ static func cut_lots(street: PackedByteArray, rect: Rect2i, origin: Vector2i, cl
 	for c in cands:
 		if paths.size() >= lanes:
 			break
-		if c == hq or on_path.has(c) or _cheb(c, hq, w) < entry_gap:
+		if c == hq or on_path.has(c) or _cheb(c, hq, w) < entry_gap or (border_only and not _on_border(c, w, h)):
 			continue
 		var far: bool = true
 		for e in entries:
@@ -188,6 +188,10 @@ static func cut_lots(street: PackedByteArray, rect: Rect2i, origin: Vector2i, cl
 		ps.append({"cells": cells})
 	out["paths"] = ps
 	return out
+
+
+static func _on_border(c: int, w: int, h: int) -> bool:
+	return c % w == 0 or c / w == 0 or c % w == w - 1 or c / w == h - 1
 
 
 static func _cheb(a: int, b: int, w: int) -> int:
@@ -218,7 +222,7 @@ static func _graph_bfs(adj: Dictionary, from: int) -> Dictionary:
 		var c: int = queue[head]
 		head += 1
 		var ns: Array = (adj[c] as Dictionary).keys()
-		ns.sort()
+		IdSort.sort_ids(ns)
 		for n in ns:
 			if not dist.has(n):
 				dist[n] = int(dist[c]) + 1
@@ -234,7 +238,7 @@ static func _graph_walk(from: int, to: int, dist: Dictionary, adj: Dictionary) -
 	var at: int = from
 	while at != to:
 		var ns: Array = (adj[at] as Dictionary).keys()
-		ns.sort()
+		IdSort.sort_ids(ns)
 		var nxt: int = -1
 		for n in ns:
 			if dist.has(n) and int(dist[n]) == int(dist[at]) - 1:

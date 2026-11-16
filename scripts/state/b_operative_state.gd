@@ -26,7 +26,8 @@ var vet: bool = false
 var starters: PackedStringArray = PackedStringArray()
 ## What the operative carries from its last raid (page aftermath): the cell it ended on (`home`, null = none), the
 ## stars and mods of its starter weapons (`sst`, `smod`, null until a first raid), the kept drafted weapons
-## (`keep`: [{k, st}]).
+## (`keep`: [{k, st}] under lockerRule 0; v43 lockerRule 1: the weapon locker [{k, st, mod, lk: 1, eq}], eq 1 =
+## equipped at the next raid start, 0 = a spare in the inventory; it stays with the operative when restationed).
 var home: Variant = null
 var sst: Variant = null
 var smod: Variant = null

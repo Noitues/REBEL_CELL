@@ -106,7 +106,7 @@ func _lay_stations(sites: Array) -> void:
 	for s in sites:
 		by_key[int(s["col"]) * 100 + int(s["row"])] = String(s["id"])
 	var keys: Array = by_key.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k in keys:
 		var col: int = int(k) / 100
 		var row: int = int(k) % 100
@@ -353,26 +353,39 @@ func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigDa
 		lo = Vector2i(mini(lo.x, l.x), mini(lo.y, l.y))
 		hi = Vector2i(maxi(hi.x, l.x), maxi(hi.y, l.y))
 	var span: Vector2i = hi - lo + Vector2i.ONE
-	var cl0: int = cfg.site_raid_cell_lots if small else maxi(cfg.raid_cell_lots_min, maxi(ceili(float(span.x) / float(maxi(1, w - 1))), ceili(float(span.y) / float(maxi(1, h - 1)))))
+	var stretch: bool = not small and cfg.road_cut == BCityConfigData.CUT_LAST_STRETCH
+	var cl0: int = cfg.site_raid_cell_lots if small else (cfg.raid_cell_lots_min if stretch else maxi(cfg.raid_cell_lots_min,
+		maxi(ceili(float(span.x) / float(maxi(1, w - 1))), ceili(float(span.y) / float(maxi(1, h - 1))))))
 	var mid: Vector2i = (lo + hi + Vector2i.ONE) / 2
 	var tries: Array = []
-	var cut_stops: Array = [] if small else stops
-	var plan: Array = []  # [cell lots, lanes, stops?]
-	for k in cfg.raid_cut_retries + 1:
-		plan.append([cl0 + k, lanes, true])
+	var plan: Array = []  # [cell lots, lanes, stops?, back (last stretch: lots walked back from the HQ to the window's middle)]
+	if stretch:
+		var back0: int = (w * cl0) / 2
+		for k in cfg.raid_cut_retries + 1:
+			plan.append([cl0, lanes, true, back0 + k * cl0])
+	else:
+		for k in cfg.raid_cut_retries + 1:
+			plan.append([cl0 + k, lanes, true, 0])
 	for n in range(lanes - 1, 0, -1):
-		plan.append([cl0, n, true])
-	plan.append([cl0, 1, false])
+		plan.append([cl0, n, true, (w * cl0) / 2])
+	plan.append([cl0, 1, false, (w * cl0) / 2])
 	var last: Dictionary = {}
 	for t in plan:
 		var cl: int = int(t[0])
+		var cut_stops: Array = [] if small else stops
+		if stretch:
+			mid = _stretch_mid(lots, hq_lot, int(t[3]), cl, w, h)
 		var origin := Vector2i(mid.x - (w * cl) / 2, mid.y - (h * cl) / 2)
+		if stretch:
+			cut_stops = _stretch_stops(lots, origin, cl, w, h)
 		var lay: Dictionary = RaidCityCut.cut_lots(street, rect, origin, cl, w, h, hq_lot, cut_stops if bool(t[2]) else [], int(t[1]), cfg.raid_entry_gap,
-			"city_%d_%s" % [city_seed, "_".join(PackedStringArray(path.map(func(p: Array) -> String: return "%d.%d" % [int(p[0]), int(p[1])])))])
-		if not small:
-			lay["sites"] = _site_cells(rt, lay)
-		var stop_cells: Array = lay["stop_cells"]
+			"city_%d_%s" % [city_seed, "_".join(PackedStringArray(path.map(func(p: Array) -> String: return "%d.%d" % [int(p[0]), int(p[1])])))], stretch or small)
+		var stop_cells: Array = []
+		for s in stops:
+			stop_cells.append(RaidCityCut._lot_cell(s as Vector2i, origin, cl, w, h))
 		lay.erase("stop_cells")
+		if not small:
+			lay["sites"] = _site_cells(rt, lay, stop_cells)
 		var errs: Array[Dictionary] = RaidLayoutValidator.errors(lay, rcfg)
 		last = {"layout": lay, "city": {"origin": [origin.x, origin.y], "cell_lots": cl}, "errors": errs, "tries": tries, "stop_cells": stop_cells}
 		if errs.is_empty():
@@ -384,7 +397,37 @@ func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigDa
 ## The fixed road cells of the route's sites on cut `lay` (RaidGrid.build takes them over the `f` places): each route site
 ## on the cell of its station where that cell is on path A and is neither the HQ nor an entry, distinct; [] (the `f`
 ## places) when any site has no such cell.
-func _site_cells(rt: Dictionary, lay: Dictionary) -> Array:
+## The whole route's real street walk as a polyline (lot centers, source first), for the city map's route line.
+func route_polyline(path: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for l in route_walk(path):
+		out.append(Vector2(l) + Vector2(0.5, 0.5))
+	return out
+
+
+## Last stretch: the window's middle lot, `back` lots walked back from the HQ along the route walk `lots`, kept so the
+## HQ stands at least one cell inside the `w` x `h` window of `cl`-lot cells.
+func _stretch_mid(lots: Array[Vector2i], hq: Vector2i, back: int, cl: int, w: int, h: int) -> Vector2i:
+	var m: Vector2i = lots[maxi(0, lots.size() - 1 - back)]
+	var hw: int = (w * cl) / 2
+	var hh: int = (h * cl) / 2
+	return Vector2i(clampi(m.x, hq.x - hw + cl + 1, hq.x + hw - cl), clampi(m.y, hq.y - hh + cl + 1, hq.y + hh - cl))
+
+
+## Last stretch: the route walk's lots from where it last enters the window (on the board edge) to the HQ: path A follows
+## the real route there; the whole walk when it never leaves the window.
+func _stretch_stops(lots: Array[Vector2i], origin: Vector2i, cl: int, w: int, h: int) -> Array:
+	var from: int = 0
+	for i in lots.size():
+		if RaidCityCut._lot_cell(lots[i], origin, cl, w, h) < 0:
+			from = i + 1
+	var out: Array = []
+	for i in range(from, lots.size()):
+		out.append(lots[i])
+	return out
+
+
+func _site_cells(rt: Dictionary, lay: Dictionary, stop_cells: Array) -> Array:
 	var ps: Array = lay["paths"]
 	if ps.is_empty():
 		return []
@@ -396,7 +439,6 @@ func _site_cells(rt: Dictionary, lay: Dictionary) -> Array:
 	for p in ps:
 		var e: Array = (p as Dictionary)["cells"][0]
 		bad[int(e[1]) * w + int(e[0])] = true
-	var stop_cells: Array = lay["stop_cells"]
 	var out: Array = []
 	for s in rt.get("sites", []):
 		var i: int = int((s as Dictionary).get("idx", -1))

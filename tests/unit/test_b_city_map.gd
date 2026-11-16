@@ -77,23 +77,47 @@ func test_stations_stand_on_real_buildings() -> void:
 			assert_false(m.site_place(String(s["id"])).is_empty(), "seed %d: site %s has a place" % [seed, s["id"]])
 
 
-func test_road_raids_cut_legal_city_layouts() -> void:
+
+
+## Every road raid (each source x 1-3 lanes) under road cut `mode`; returns the 1-lane cell sizes.
+func _roads(mode: StringName) -> Array:
 	var cls: Array = []
+	var c2: BCityConfigData = ccfg.duplicate()
+	c2.road_cut = mode
 	for seed in SEEDS:
 		var m := _map(seed)
+		var keep: BCityConfigData = m.cfg
+		m.cfg = c2
 		for col in range(1, TIERS + 1):
 			for row in m.n_ch:
 				for lanes in [1, 2, 3]:
 					var r: Dictionary = m.raid_layout(_road(m, col, row), lanes, rcfg.grid_w, rcfg.grid_h, rcfg)
-					var tag: String = "seed %d road %d.%d x%d" % [seed, col, row, lanes]
+					var tag: String = "%s seed %d road %d.%d x%d" % [mode, seed, col, row, lanes]
 					assert_eq(RaidLayoutValidator.rule_ids(r["errors"]), [] as Array[StringName], tag + " " + str(r["tries"]))
 					assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag + ": every path cell holds a real street")
-					if lanes == 1 and (r["tries"] as Array).size() > 0:
-						gut.p("%s: cut after %s" % [tag, r["tries"]])
 					if lanes == 1:
 						cls.append(int(r["city"]["cell_lots"]))
-	cls.sort()
-	gut.p("road raid cell lots (1 lane, %d routes): min %d median %d max %d" % [cls.size(), cls[0], cls[cls.size() / 2], cls[-1]])
+					if mode == BCityConfigData.CUT_LAST_STRETCH:
+						var ps: Array = r["layout"]["paths"]
+						for k in range(1, ps.size()):
+							var e: Array = ps[k]["cells"][0]
+							assert_true(int(e[0]) == 0 or int(e[1]) == 0 or int(e[0]) == rcfg.grid_w - 1 or int(e[1]) == rcfg.grid_h - 1,
+								tag + ": lane %d enters at the board edge" % k)
+		m.cfg = keep
+	IdSort.sort_ids(cls)
+	gut.p("%s: road raid cell lots (1 lane, %d routes): min %d median %d max %d" % [mode, cls.size(), cls[0], cls[cls.size() / 2], cls[-1]])
+	return cls
+
+
+func test_road_raids_last_stretch() -> void:
+	var cls: Array = _roads(BCityConfigData.CUT_LAST_STRETCH)
+	assert_eq(cls[-1], ccfg.raid_cell_lots_min, "last stretch: every cell is raid_cell_lots_min lots")
+	var m := _map(1)
+	assert_gt(m.route_polyline(_road(m, 3, 0)["path"]).size(), 2, "the whole route as a line for the city map")
+
+
+func test_road_raids_whole_route() -> void:
+	_roads(BCityConfigData.CUT_WHOLE_ROUTE)
 
 
 func test_site_raids_cut_legal_city_layouts() -> void:
@@ -180,3 +204,33 @@ func test_pure_and_seeded() -> void:
 		if c.places.has(k) and c.places[k]["bid"] != a.places[k]["bid"]:
 			differ = true
 	assert_true(differ, "another campaign seed lays another city")
+
+
+## City mode end to end: a campaign made with the city maker is Solace on its own city seed; its raid briefing gets a
+## validator-legal layout cut from that city (gspec.city = where the board lies); the save says city mode and loads only
+## with a city maker; golden mode (no maker) is unchanged.
+func test_city_mode_campaign() -> void:
+	var g := BCampaignSession.new_campaign(2, null, null, BCitySource.maker())
+	assert_true(g.c.city_mode)
+	assert_eq(g.c.corp, "Solace")
+	assert_eq(g.c.city_seed, CampaignRules.city_seed_for(2))
+	assert_not_null(g.city)
+	g.raid.begin_raid(int(g.raid.thr_list()[0]))
+	var gsp: Dictionary = g.c.rctx["gspec"]
+	assert_true(gsp.get("layout") is Dictionary, "the raid layout is the city's")
+	assert_true(gsp.get("city") is Dictionary, "the board's place on the city")
+	assert_eq(RaidLayoutValidator.rule_ids(RaidLayoutValidator.errors(gsp["layout"], rcfg)), [] as Array[StringName])
+	assert_eq(g.raid.grid_of(gsp).w, rcfg.grid_w)
+	var fresh := BCampaignSession.new_campaign(2, null, null, BCitySource.maker())
+	var d: Dictionary = BCampaignSave.save(fresh)
+	assert_eq(d["city_mode"], true)
+	var back: Variant = BCampaignSave.load_save(BCampaignSave.from_text(BCampaignSave.to_text(d)), null, null, BCitySource.maker())
+	assert_true(back is BCampaignSession, "a city save loads with the city maker")
+	if back is BCampaignSession:
+		assert_eq((back as BCampaignSession).c.city_seed, fresh.c.city_seed)
+	assert_false(BCampaignSave.load_save(d) is BCampaignSession, "a city save needs its city")
+	var gold := BCampaignSession.new_campaign(2)
+	var rules: BCampaignRulesData = load(BCampaignSession.RULES_PATH)
+	assert_false(gold.c.city_mode)
+	assert_eq(gold.c.corp, rules.corps[(2 - 1) % rules.corps.size()], "golden mode keeps the prototype's pick")
+	assert_eq(gold.c.city_seed, 0)

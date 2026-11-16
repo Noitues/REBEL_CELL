@@ -41,6 +41,7 @@ const PROTO_IDS: Dictionary = {
 	"xp3": "XP3",
 	"xp4": "XP4",
 	"xp5": "XP5",
+	"armory_rule": "armoryRule",
 	"dev_bar_hp": "devBarHp",
 	"dev_decoy_hp": "devDecoyHp",
 	"dev_hp": "devHp",
@@ -290,6 +291,9 @@ const PROTO_IDS: Dictionary = {
 	"dock_sup_side": "dockSupSide",
 	"dock_sup_reach": "dockSupReach",
 	"slot_rule": "slotRule",
+	"resupply_auction": "resupplyAuction",
+	"resupply_offers": "resupplyOffers",
+	"resupply_reroll": "resupplyReroll",
 }
 
 @export_group("(no group)")
@@ -363,6 +367,8 @@ const PROTO_IDS: Dictionary = {
 @export var xp4: int = 0
 ## XP for level 5
 @export var xp5: int = 0
+## v44 armory (0/1, set by the campaign lever of the same name): 1 = the full shop is the ARMORY and is open only in the setup of round 1; from round 2 it shrinks to the RESUPPLY
+@export var armory_rule: int = 0
 ## BARRICADE device hp
 @export var dev_bar_hp: int = 0
 ## DECOY hp
@@ -1027,6 +1033,14 @@ const PROTO_IDS: Dictionary = {
 @export_group("v42 route slots (0/1)")
 ## v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)
 @export var slot_rule: int = 0
+
+@export_group("v44 (with armoryRule 1)")
+## v44 (with armoryRule 1): 1 = the round-3 rare offer stays; 0 = removed
+@export var resupply_auction: int = 0
+## v44 (with armoryRule 1): offers in total in the Resupply from round 2 on (weapon, device, mod in turn; 2 = one weapon and one device)
+@export var resupply_offers: int = 0
+## v44 (with armoryRule 1): 1 = the Resupply may be rerolled like the shop; 0 = no reroll from round 2
+@export var resupply_reroll: int = 0
 
 
 func kind_name() -> String:

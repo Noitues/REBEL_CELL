@@ -81,6 +81,10 @@ var raids: Array[Dictionary] = []
 ## (id, chain, tier, col, row, name, kind, seed, state, tries, cleared, assets, lostAssets, hack, heatObj, takenCount,
 ## claimedAt, retook), so the raid side reads the same snapshot the page hands it.
 var corp: String = ""
+## RC1 city mode (the game: Solace, raids and rooms on the real city; false = golden mode, the prototype's layouts) and
+## the campaign's own city seed (CampaignRules.city_seed_for(seed); 0 in golden mode). Saved (BCampaignSave 4).
+var city_mode: bool = false
+var city_seed: int = 0
 var n_ch: int = 0
 var our_row: int = 0
 var sites: Array[Dictionary] = []
@@ -119,11 +123,16 @@ var rstat: Dictionary = {}
 var bring: int = 0
 ## The raid's undo stack (page `C.rundo`): the raid state before each planning move since the round started.
 var rundo: Array[BRaidState] = []
-## The last aftermath record (page `C.after`), the drafted weapons the carry relic keeps (`C.carry` [{k, st}]) and
+## The last aftermath record (page `C.after`), the drafted weapons the carry relic keeps (`C.carry` [{k, st}]; v43
+## lockerRule 1: the shared inventory, also filled by a lost operative's locker; it arrives tagged cy) and
 ## the raids done (`C.done` [{st, name, grade}]).
 var after: Dictionary = {}
 var carry: Array = []
 var done: Array = []
+## v44 (armoryRule 1): the device stock bought at a station armory (page `C.siteStock` {site id or "HQ": [device key]})
+## and the armory offers sold since the last raid resolved (page `C.armSold` {n: raids so far, STATION: {w: [i], d: [i]}}).
+var site_stock: Dictionary = {}
+var arm_sold: Dictionary = {}
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.

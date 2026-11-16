@@ -627,7 +627,12 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 			var tres: Resource = k.talents.get(tk)
 			_mv(v, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [int(o["id"]), i],
 				RaidPlan.why_talent(s, int(o["id"]), i))
-	_head(v, tr("SHOP"))
+	if s.lv.armory_rule == 0:
+		_head(v, tr("SHOP"))
+	elif RaidRolls.is_resupply(s):
+		_head(v, tr("RESUPPLY (round %d: a few offers, no reroll)") % int(s.d["round"]))
+	else:
+		_head(v, tr("ARMORY (round 1: the only full shop of this raid)"))
 	var shop: Array = s.d.get("shop", [])
 	for i in shop.size():
 		if shop[i] == null:

@@ -56,3 +56,6 @@ reproducible and two builds are comparable.
 * `campaign` is slow (minutes per seed): run it in the background with a capped wait.
 * No python, no Godot, no solvers. Temp and output on `D:/rc_tmp`.
 * The bench never writes into the repo except this folder's `BASELINE.md`, written by hand from an `all` run.
+
+## Campaign crew strength (v43)
+The `campaign` table also prints, per raid tier, the bot's mean fighting operatives, weapons and stars held at the end of the raid, weapons per operative and raid credits brought, next to the OK reference crew (one operative alone: weapons / stars / raid credits), and one line with the credits available before each raid (min / median / mean). Raid records carry `cBefore`, `wHeld`, `wStars` for this.

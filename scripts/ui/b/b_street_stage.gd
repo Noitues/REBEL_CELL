@@ -66,7 +66,37 @@ static func in_window(cfg: CityConfig, li: int, focus: float) -> bool:
 static func target_for(cfg: CityConfig, depth: int) -> CityZoomTarget:
 	var t := CityZoomTarget.make(cfg)
 	t.half_len_lots = segment_lots(depth) * 0.5
+	# A target with layers is staged as ONE run (CityZoomStreet.set_target): the buildings between the camera and the
+	# frontage melt, gaps get infill, the shopfronts fill the frame like art's plates (S8f).
+	t.layers = maxi(depth, 1)
+	t.pitch_lots = PITCH_LOTS
 	return t
+
+
+## The staged target of a street `depth` layers deep, placed where art's picker finds a clean run near the default street
+## (CityZoomSegment.pick over the city `m`; `solid` = the view's cleared lots); the default place when none is eligible.
+static func picked_target(cfg: CityConfig, depth: int, m: CityModel, solid: Dictionary) -> CityZoomTarget:
+	var t: CityZoomTarget = target_for(cfg, depth)
+	var anchor: Vector2i = anchor_lot(cfg, t, m)
+	var g := func(l: Vector2) -> float: return m.ground_at(l)
+	var p: Dictionary = CityZoomSegment.pick(cfg, CityZoomFrame.occupancy(m.prisms), CityZoomPlan.street_set(m.streets, m.plazas), anchor, depth, g, -1, solid)
+	var pt: CityZoomTarget = p["target"]
+	if pt != null:
+		t.centre = pt.centre
+		t.look = pt.look
+		# The picked run's own length (CityZoomTarget.for_layers: the layers plus zr_segment_margin_lots at each end), as on art's plates.
+		t.half_len_lots = pt.half_len_lots
+	return t
+
+
+## The lot the street's run is picked near: the centre of the HQ rect named by `cfg.zr_b_street_anchor_hq` (art's staged-run
+## plates anchor at Meridian), else the default target `t`'s centre.
+static func anchor_lot(cfg: CityConfig, t: CityZoomTarget, m: CityModel) -> Vector2i:
+	if m != null and cfg.zr_b_street_anchor_hq != &"":
+		for k in m.hqs:
+			if StringName(k) == cfg.zr_b_street_anchor_hq:
+				return (m.hqs[k] as Rect2i).get_center()
+	return Vector2i(roundi(t.centre.x), roundi(t.centre.y))
 
 
 ## The frontage lot (lot coordinates) of layer `li` (fractional) of a street `depth` layers deep.

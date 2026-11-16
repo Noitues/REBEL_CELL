@@ -9,6 +9,8 @@ const Golden := preload("res://tests/unit/test_campaign_golden.gd")
 const SETTLE := 150
 const HQ_MAX := 20
 const BIG := 3.0
+## Frames to run after the last shot so the freed scenes are gone before the quit.
+const QUIT_FRAMES := 5
 
 var out_dir: String = "user://b_look_capture"
 
@@ -92,4 +94,12 @@ func _run() -> void:
 	await _shot("end_lost_mid_arrival", 6)
 	await _shot("end_lost")
 	print("b_look_capture: done")
+	# Free what the pack holds before the quit (the segfault on exit): the scenes and the session first, then a few frames.
+	_clear()
+	end = null
+	hq = null
+	gs = null
+	g = null
+	rp.clear()
+	await _frames(QUIT_FRAMES)
 	get_tree().quit(0)

@@ -27,6 +27,10 @@ const GRADE_HELD := "held"
 const GRADE_REACHED := "reached"
 const OUTCOME_LOST := "lost"
 const RULE_KEEP_EXTRA := "r_keep_extra"
+## v43 page field names: a weapon's locker owner (`w.lk`; a keep entry's locker flag) and a weapon that came from
+## the shared inventory (`w.cy`). Field names, not content ids (one of them reads like a plan step id).
+const F_LK := "lk"
+const F_CY := "cy"
 const SKIP := "skip"
 const WHY_NO_RAID := "no_raid"
 const WHY_SLOT := "slot_refused"
@@ -113,6 +117,12 @@ func begin_raid(thr: int) -> void:
 	var gs: Dictionary = {"seed": raid_seed(), "np": rt["lanes"], "names": (rt["streets"] as Array).slice(0, int(rt["lanes"]))}
 	if bool(rt.get("small", false)):
 		gs["layout"] = rt["layout"]
+	if g.city != null:
+		# RC1 city mode: the layout is cut from the campaign's real city (road and site raids alike); the rules read it
+		# like any page-form layout. `city` = where the board lies on the city's lots (the view's).
+		var cut: Dictionary = g.city.raid_layout(rt, int(rt["lanes"]), g.RK.cfg.grid_w, g.RK.cfg.grid_h, g.RK.cfg)
+		gs["layout"] = cut["layout"]
+		gs["city"] = cut["city"]
 	var gsites: Array = []
 	for x in rt["sites"]:
 		gsites.append({"id": x["id"], "f": x["f"], "claimed": x["claimed"], "source": x["source"]})
@@ -721,6 +731,7 @@ func raid_cfg() -> Dictionary:
 		l.merge(RaidSiteBuilder.levers(g.cc, g.RK.cfg), true)
 	l.merge(ws_lv(), true)
 	l.merge(dock_lv(), true)
+	l["armoryRule"] = 1 if lv("armoryRule") != 0 else 0
 	return {"fight": T["tier"], "doctrine": doctrine_of(String(T["tier"])), "why": T["why"], "assets": assets, "kit": C.kit.duplicate(true), "lv": l,
 		"roster": raid_crew(), "emptyRoster": stn_active(), "slots": slot_cfg(), "raidNo": C.rctx.get("raidNo", C.raids.size() + 1),
 		"lanes": C.rctx["lanes"], "turretSites": C.rctx.get("turretSites", []), "gspec": C.rctx["gspec"]}
@@ -732,6 +743,7 @@ func make_raid() -> Dictionary:
 	var C := _c()
 	var cfg: Dictionary = raid_cfg()
 	var s: BRaidState = RaidSetup.new_state(raid_seed(), cfg, g.RK)
+	g.armory.stock_into(s)
 	var snap: Dictionary = snapshot()
 	if C.rctx.get("sr") != null:
 		RaidSiteBuilder.apply(s, g.RK, snap, g.cc)
@@ -890,12 +902,17 @@ func deploy(bring: int) -> Dictionary:
 	var mr: Dictionary = make_raid()
 	C.rcfg = mr["cfg"]
 	var s: BRaidState = mr["s"]
+	g.armory.stock_out()
 	C.credits -= bring
 	s.d["credits"] = int(s.d["credits"]) + bring
 	C.bring = bring
-	if C.kit.has(g.cr.carry_relic) and not C.carry.is_empty():
+	var locker: bool = lv("lockerRule") != 0
+	if (C.kit.has(g.cr.carry_relic) or locker) and not C.carry.is_empty():
 		for w in C.carry:
-			(s.d["wpns"] as Array).append({"id": int(s.d["wid"]), "k": w["k"], "st": w["st"], "hold": null})
+			var cw: Dictionary = {"id": int(s.d["wid"]), "k": w["k"], "st": w["st"], "hold": null}
+			if locker:
+				cw[F_CY] = 1
+			(s.d["wpns"] as Array).append(cw)
 			s.d["wid"] = int(s.d["wid"]) + 1
 	var log: Array = s.d["startLog"]
 	var od: Dictionary = C.up.get("order", {}) if C.up.get("order") is Dictionary else {}
@@ -1061,6 +1078,46 @@ func kept_of(s: BRaidState, o: Dictionary) -> Array:
 	return r
 
 
+## Page `lockerOf(s, x, taken)` (v43, lockerRule 1): the drafted weapons operative `x` holds when the raid ends (any
+## star, with its mod) are its weapon locker and start its next raid equipped; a locker weapon of `x` left in the
+## inventory stays in the locker as a spare (eq 0); with lockerPackSpare a keep-extra talent (PACK RAT) adds the best
+## unequipped weapon no one claimed as a spare. `taken` (weapon ids) is shared across the crew so no weapon is kept twice.
+func locker_of(s: BRaidState, x: Dictionary, taken: Dictionary) -> Array:
+	var A := RaidActs.make(s, g.RK)
+	var out: Array = []
+	for w in A.held(x):
+		if w.get("own") == null:
+			taken[int(w["id"])] = true
+			out.append(_locker_entry(w, 1))
+	var inv: Array = (s.d["wpns"] as Array).filter(func(w: Dictionary) -> bool:
+		return w.get("hold") == null and w.get(F_LK) != null and int(w[F_LK]) == int(x["id"]) and not taken.has(int(w["id"])))
+	inv.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	for w in inv:
+		taken[int(w["id"])] = true
+		out.append(_locker_entry(w, 0))
+	if lv("lockerPackSpare") != 0 and _keep_extra(x) and not out.any(func(e: Dictionary) -> bool: return int(e["eq"]) == 0):
+		var free: Array = (s.d["wpns"] as Array).filter(func(w: Dictionary) -> bool:
+			return w.get("own") == null and w.get("hold") == null and not taken.has(int(w["id"])))
+		free.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and int(a["id"]) < int(b["id"])))
+		if not free.is_empty():
+			taken[int(free[0]["id"])] = true
+			out.append(_locker_entry(free[0], 0))
+	return out
+
+
+## One locker entry (page {k, st, mod: w.mod || null, lk: 1, eq}).
+static func _locker_entry(w: Dictionary, eq: int) -> Dictionary:
+	return {"k": w["k"], "st": w["st"], "mod": w["mod"] if w.get("mod") != null and String(w["mod"]) != "" else null, F_LK: 1, "eq": eq}
+
+
+## True when the raid operative `x` has a talent with the keep-extra rule (page `x.tal.includes("PACK")`).
+func _keep_extra(x: Dictionary) -> bool:
+	for t in x.get("tal", []):
+		if RaidActs._rule_in(RaidActs._ops(g.RK.talents.get(String(t))), RULE_KEEP_EXTRA):
+			return true
+	return false
+
+
 ## Page `retakeBar(C, reached)`: why the corp retakes nothing ("" = it may).
 func retake_bar(reached: bool) -> String:
 	var C := _c()
@@ -1113,6 +1170,8 @@ func aftermath() -> void:
 	if dh != 0:
 		g.heat_add(dh)
 	var carry_on: bool = C.kit.has(g.cr.carry_relic)
+	var locker: bool = lv("lockerRule") != 0
+	var lk_taken: Dictionary = {}
 	var lv0: Dictionary = {}
 	for o in C.crew:
 		lv0[o.cs] = o.lv
@@ -1142,9 +1201,18 @@ func aftermath() -> void:
 			smod.append(w.get("mod"))
 		o.sst = sst
 		o.smod = smod
-		o.keep = [] if carry_on else kept_of(s, x)
+		o.keep = locker_of(s, x, lk_taken) if locker else ([] if carry_on else kept_of(s, x))
+	g.armory.keep_after(s, lk_taken)
 	C.carry = []
-	if carry_on:
+	if locker:
+		# v43: the shared inventory keeps the unequipped weapons no locker claimed: all of them with the Quartermaster,
+		# else only those that came from the shared inventory (cy).
+		for w in s.d["wpns"]:
+			if w.get("own") == null and w.get("hold") == null and not lk_taken.has(int(w["id"])) and (carry_on or w.get(F_CY)):
+				C.carry.append({"k": w["k"], "st": w["st"]})
+		C.carry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and String(a["k"]) < String(b["k"])))
+		C.carry = C.carry.slice(0, s.lv.armory)
+	elif carry_on:
 		for w in s.d["wpns"]:
 			if w.get("own") == null:
 				C.carry.append({"k": w["k"], "st": w["st"]})
@@ -1187,6 +1255,7 @@ func aftermath() -> void:
 			_take(ts, true)
 			retaken_id = ts["id"]
 			g.heat_add(-rl("retakeHeat"))
+	g.armory.stock_back(s)
 	var route_sites: Array = []
 	for x in rt["sites"]:
 		if bool(x["claimed"]):

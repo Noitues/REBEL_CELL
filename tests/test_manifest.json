@@ -569,6 +569,10 @@
 			"seconds": 128.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_b_words_player_text.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_names_pass.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -669,6 +673,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_street_plate_match.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_street_stage.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -702,6 +710,14 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_dock_sup.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_armory.gd": {
+			"seconds": 90.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_locker.gd": {
 			"seconds": 30.0,
 			"tier": "fast"
 		},

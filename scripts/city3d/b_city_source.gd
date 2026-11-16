@@ -31,6 +31,12 @@ static func city(city_seed: int) -> Dictionary:
 	return out
 
 
+## The city maker the game hands BCampaignSession.new_campaign / BCampaignSave.load_save (city mode): the map of a campaign
+## state on its own city seed.
+static func maker() -> Callable:
+	return func(c: BCampaignState) -> BCityMap: return map_for(c, c.city_seed, BCampaignSession.TIERS)
+
+
 ## The city map of campaign state `c` on the city of `city_seed` (the campaign's own) with the shipped city config.
 static func map_for(c: BCampaignState, city_seed: int, tiers: int, cfg: BCityConfigData = null) -> BCityMap:
 	var cc: BCityConfigData = cfg if cfg != null else BCityConfigData.shipped()

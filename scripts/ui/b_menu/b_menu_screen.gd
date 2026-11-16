@@ -59,7 +59,7 @@ func load_game() -> bool:
 	if not FileAccess.file_exists(save_path):
 		return _say(tr("No save found."), true)
 	var d: Variant = BCampaignSave.from_text(FileAccess.get_file_as_string(save_path))
-	var r: Variant = BCampaignSave.load_save(d)
+	var r: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
 	if r is BCampaignSession:
 		_say(tr("Save loaded."), false)
 		loaded.emit(r)

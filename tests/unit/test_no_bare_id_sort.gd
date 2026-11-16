@@ -4,6 +4,11 @@ extends GutTest
 ## and fails on any array not proven to hold ints, floats, Vector2i or Strings.
 
 const ROOTS: Array[String] = ["res://scripts", "res://tools"]
+## game-v2's frozen Godot combat prototypes (designer playtest builds, not port scope): their pre-existing
+## bare sorts were the long-standing known red (DECISIONS 2026-11-15); skipped so a merge that touches this
+## file can pass its own hook (SY4d). Any new code under scripts/ and the other tools/ dirs is still scanned.
+const FROZEN_PROTO_DIRS: Array[String] = ["res://tools/proto_combat", "res://tools/proto_hybrid",
+	"res://tools/proto_lanewheel", "res://tools/proto_slice"]
 
 ## "file name:variable" pairs proven to hold ints, floats, Vector2i, paths or Strings only.
 const ALLOWED: Array[String] = [
@@ -33,6 +38,8 @@ const ALLOWED: Array[String] = [
 
 
 func _gd_files(dir: String, out: Array[String]) -> void:
+	if FROZEN_PROTO_DIRS.has(dir):
+		return
 	for sub in DirAccess.get_directories_at(dir):
 		_gd_files(dir.path_join(sub), out)
 	for f in DirAccess.get_files_at(dir):

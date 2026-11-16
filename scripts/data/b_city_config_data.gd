@@ -6,6 +6,8 @@ extends Resource
 ## `content/config/b_city_config.tres`. Lengths are city lots.
 
 const CONFIG_PATH := "res://content/config/b_city_config.tres"
+const CUT_LAST_STRETCH := &"last_stretch"
+const CUT_WHOLE_ROUTE := &"whole_route"
 
 @export_group("Mode and corporation")
 ## City mode on: the game plays the city-built raid layouts and netrun rooms (false = the prototype's own layouts
@@ -25,7 +27,11 @@ const CONFIG_PATH := "res://content/config/b_city_config.tres"
 @export var station_search_lots: int = 24
 
 @export_group("Raids")
-## Lots per raid cell side at least (a road raid's cells grow until its window holds the whole route).
+## How a road raid is cut (the designer's open question, 2026-11-16): `last_stretch` (default): `raid_cell_lots_min`
+## cells, only the last stretch of the route before our HQ, the waves entering at the board edge on a real street, the
+## whole route drawn on the city map; `whole_route`: the window holds the whole route, cells grow to fit it.
+@export var road_cut: StringName = CUT_LAST_STRETCH
+## Lots per raid cell side (whole_route: at least; the cells grow until the window holds the whole route).
 @export var raid_cell_lots_min: int = 2
 ## Lots per raid cell side of a site raid (a window round the site's own building).
 @export var site_raid_cell_lots: int = 2
@@ -60,6 +66,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: station_row_lots must be above 0.")
 	if station_search_lots < 1 or room_search_lots < 1 or room_search_steps < 1:
 		out.append("City config: the search radii must be at least 1 lot.")
+	if road_cut != CUT_LAST_STRETCH and road_cut != CUT_WHOLE_ROUTE:
+		out.append("City config: road_cut must be last_stretch or whole_route.")
 	if raid_cell_lots_min < 1 or site_raid_cell_lots < 1:
 		out.append("City config: raid cells must be at least 1 lot.")
 	if raid_entry_gap < 1 or raid_cut_retries < 0:

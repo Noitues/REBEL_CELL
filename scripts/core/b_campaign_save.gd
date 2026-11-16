@@ -7,9 +7,13 @@ extends RefCounted
 ## A save of another game, another kind, an older or a newer format is refused with the reason, never half loaded.
 
 const KIND := "rebel_cell.campaign_b"
-## The save format. 1 = slice S7 part 2 (seed + inputs + digest). A format change bumps it; older saves are refused
-## (save compatibility is not required: ruling 2026-10-05).
-const VERSION: int = 1
+## The save format. 1 = slice S7 part 2 (seed + inputs + digest); 2 = SY4c (prototype v43: an operative's keep entries
+## are its weapon locker {k, st, mod, lk, eq}, raid weapons carry lk / cy, lost operatives fill the shared carry: a
+## format 1 save replays under other rules). A format change bumps it; older saves are refused (save compatibility is
+## not required: ruling 2026-10-05). 3 = SY4d (prototype v44: the city armory, the site stock C.siteStock, the sold
+## offers C.armSold, the Armory / Resupply raid shop: a format 2 save replays under other rules). 4 = RC1 (city mode: the
+## save says `city_mode` and `city_seed`; a city-mode save replays on its own city, rebuilt by the caller's city maker).
+const VERSION: int = 4
 const WHY_FOREIGN := "foreign_save"
 const WHY_OLD := "old_save"
 const WHY_NEW := "newer_save"
@@ -20,7 +24,7 @@ const WHY_DRIFT := "save_does_not_replay"
 ## The save of `gs` at its current input (a plain JSON-able Dictionary).
 static func save(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
-		"digest": gs.digest(), "log": gs.log.duplicate(true)}
+		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed)}
 
 
 ## {} when `d` is a save this build can load, else {ok: false, why, ...} in words for the player.
@@ -40,11 +44,18 @@ static func why_not(d: Variant) -> Dictionary:
 
 
 ## The session the save holds, or {ok: false, why, ...} when it is refused.
-static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null) -> Variant:
+## RC1: a city-mode save needs `city_maker` (Callable(BCampaignState) -> BCityMap, BCitySource.map_for) to rebuild its
+## city; the replay must land on the saved city seed.
+static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null, city_maker: Callable = Callable()) -> Variant:
 	var why: Dictionary = why_not(d)
 	if not why.is_empty():
 		return why
-	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK)
+	var city: bool = bool(d.get("city_mode", false))
+	if city and not city_maker.is_valid():
+		return {"ok": false, "why": WHY_BROKEN, "text": "The save is a city campaign and this build was given no city to replay it on."}
+	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable())
+	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
+		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}

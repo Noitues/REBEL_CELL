@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "Quartermaster"
-text = "Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots)."
+text = "Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots). With weapon lockers: the unequipped ones carry too (the equipped ones stay in their operative's locker)."
 id = &"b_relic_quarter"
 proto_id = "quarter"

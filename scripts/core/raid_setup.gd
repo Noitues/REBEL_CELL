@@ -248,6 +248,15 @@ static func _roster(s: BRaidState, k: RaidContent, roster: Array) -> void:
 		(d["ops"] as Array).append(o)
 	var A := RaidActs.make(s, k)
 	for o in d["ops"]:
+		# v43 weapon locker: what the operative held at the end of its last raid is equipped first (entries with lk; eq 0
+		# = a spare, added after the starters, in the inventory).
+		for e in o.get("keep", []):
+			if e.get("lk") and not _spare(e):
+				var wl: Dictionary = {"id": int(d["wid"]), "k": e["k"], "st": e["st"], "mod": _mod_of(e),
+					"hold": o["id"] if A.held(o).size() < A.slots(o) else null, "lk": o["id"]}
+				d["wid"] = int(d["wid"]) + 1
+				(d["wpns"] as Array).append(wl)
+				(d["startLog"] as Array).append("%s locker: %s%s." % [o["cs"], (k.weapons[String(e["k"])] as BWeaponData).display_name, RaidActs._stars(int(e["st"]))])
 		var sst: Array = o.get("sst", []) if o.get("sst") is Array else []
 		var smod: Array = o.get("smod", []) if o.get("smod") is Array else []
 		var starters: Array = o.get("starters", []) if o.get("starters") is Array else []
@@ -259,6 +268,13 @@ static func _roster(s: BRaidState, k: RaidContent, roster: Array) -> void:
 			d["wid"] = int(d["wid"]) + 1
 			(d["wpns"] as Array).append(w)
 		for e in o.get("keep", []):
+			if e.get("lk"):
+				if _spare(e):
+					var wsp: Dictionary = {"id": int(d["wid"]), "k": e["k"], "st": e["st"], "mod": _mod_of(e), "hold": null, "lk": o["id"]}
+					d["wid"] = int(d["wid"]) + 1
+					(d["wpns"] as Array).append(wsp)
+					(d["startLog"] as Array).append("%s locker spare: %s%s (in the inventory)." % [o["cs"], (k.weapons[String(e["k"])] as BWeaponData).display_name, RaidActs._stars(int(e["st"]))])
+				continue
 			var w2: Dictionary = {"id": int(d["wid"]), "k": e["k"], "st": e["st"], "hold": o["id"] if A.held(o).size() < A.slots(o) else null}
 			d["wid"] = int(d["wid"]) + 1
 			(d["wpns"] as Array).append(w2)
@@ -276,6 +292,16 @@ static func _roster(s: BRaidState, k: RaidContent, roster: Array) -> void:
 			(d["startLog"] as Array).append("%s returns to %s (the cell %s held at the end of the last raid; move %s if the layout calls for it)." % [o["cs"], RaidLayout.cell_name(int(hm), s.grid.w), o["cs"], o["cs"]])
 	RaidPlacement.normalize(s, k)
 	d["phase"] = PHASE_PLAN
+
+
+## Page `x.mod || null`: a weapon's mod id, or null for none.
+static func _mod_of(e: Dictionary) -> Variant:
+	return e["mod"] if e.get("mod") != null and String(e["mod"]) != "" else null
+
+
+## v43: a locker entry kept unequipped (page `e.eq === 0`; an entry without eq counts as equipped).
+static func _spare(e: Dictionary) -> bool:
+	return e.get("eq") != null and int(e["eq"]) == 0
 
 
 ## Signature devices of each operative's class (sigDevices each) and one barricade per FIREWALL asset.

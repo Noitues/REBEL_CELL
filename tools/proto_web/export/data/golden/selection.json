@@ -1,5 +1,5 @@
 {
- "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change. SY2 (v38): fights and raids kept from the port selection, plus the three site-raid goldens the prototype session chose for v38 (6dde87e5: siteraid-25-1, siteraid-50-2, siteraid-75-0). SY3 (v40): raids = the prototype session's v40 selection (game-v2 8609e64a, renumbered, dock-purge-4 added), plus siteraid-50-2 and siteraid-75-0 kept by the port (a docked supporter and a Heat 75 site raid); fights kept from the port selection.",
+ "note": "Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change. SY2 (v38): fights and raids kept from the port selection, plus the three site-raid goldens the prototype session chose for v38 (6dde87e5: siteraid-25-1, siteraid-50-2, siteraid-75-0). SY3 (v40): raids = the prototype session's v40 selection (game-v2 8609e64a, renumbered, dock-purge-4 added), plus siteraid-50-2 and siteraid-75-0 kept by the port (a docked supporter and a Heat 75 site raid); fights kept from the port selection. SY4c (v43): plus the prototype session's raid50-locker (two operatives with weapon lockers), appended after the port's raids.",
  "fights": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -493,6 +493,16 @@
   {
    "id": "siteraid-75-0",
    "tag": "g:siteraid-75-0",
+   "cap": 60
+  },
+  {
+   "id": "raid50-locker",
+   "tag": "g:raid50-locker",
+   "cap": 60
+  },
+  {
+   "id": "raid50-armory",
+   "tag": "g:raid50-armory",
    "cap": 60
   }
  ],

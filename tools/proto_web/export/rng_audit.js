@@ -10,7 +10,9 @@ const GENERIC=new Set(["X.rng","chance","ri","rn","draw1","drawFrom","rarPick","
 /* the ten documented streams, recognized by the function that draws (stack) or by the identity of the state object */
 const BY_FN=[
   ["spinAt","fight spin (per turn)"],["escOrderOf","fight escalation order"],["streetGen","street (per site visit)"],["uniqueRoll","unique roll"],
-  ["orand","operatives (orng)"],["rollSet","operatives (orng)"],["doctrineOf","raid doctrine pick"],["genLayout","raid layout"],["genPaths","raid layout"],["maybeRaid","raid source"],["routeFor","raid source"]];
+  ["orand","operatives (orng)"],["rollSet","operatives (orng)"],["doctrineOf","raid doctrine pick"],["genLayout","raid layout"],["genPaths","raid layout"],["maybeRaid","raid source"],["routeFor","raid source"],
+  /* SY4d (v44): the city armory roll, its own state per station and raid (armSeed), read-only: a stand-in raid state */
+  ["armoryRoll","city armory (per station and raid)"]];
 
 function frames(stack){
   const out=[];for(const l of String(stack).split("\n").slice(1)){

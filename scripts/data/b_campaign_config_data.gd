@@ -247,6 +247,13 @@ const PROTO_IDS: Dictionary = {
 	"open_guard": "openGuard",
 	"remote_reach": "remoteReach",
 	"slot_rule": "slotRule",
+	"locker_pack_spare": "lockerPackSpare",
+	"locker_rule": "lockerRule",
+	"armory_city_devices": "armoryCityDevices",
+	"armory_city_offers": "armoryCityOffers",
+	"locker_max": "lockerMax",
+	"site_stock_max": "siteStockMax",
+	"armory_rule": "armoryRule",
 }
 
 @export_group("(no group)")
@@ -862,6 +869,28 @@ const PROTO_IDS: Dictionary = {
 @export_group("v42 route slots (0/1)")
 ## v42 route slots (0/1): 1 = every street cell within dockRadius of an operative's site (the PURGE: dockRadiusHq) is a slot for that operative's weapons (no intersection preference; dockMin still grows the radius when there are too few; dockMax / dockMaxHq 0 = no cap); one slot holds ONE piece. 0 = v41 (sockets are street intersections)
 @export var slot_rule: int = 0
+
+@export_group("v43 (with lockerRule 1)")
+## v43 (with lockerRule 1): PACK RAT keeps one unequipped spare weapon in its locker (0 = PACK RAT does nothing extra)
+@export var locker_pack_spare: int = 0
+
+@export_group("v43 weapon lockers (0/1)")
+## v43 weapon lockers (0/1): 1 = an operative keeps every drafted weapon it holds when a raid ends (held or overrun, any star) and starts its next raid with them; a lost operative's locker goes to the shared inventory; 0 = v42 (only the best merged weapon, plus PACK RAT's extra, is kept)
+@export var locker_rule: int = 0
+
+@export_group("v44 (armoryRule 1)")
+## v44 (armoryRule 1): devices a station armory offers
+@export var armory_city_devices: int = 0
+## v44 (armoryRule 1): weapons a station armory offers (seeded per station and raid number, fixed until the next raid resolves, no reroll)
+@export var armory_city_offers: int = 0
+## v44 (armoryRule 1): unequipped (spare) weapons one operative's locker may hold; the raid's unequipped drafted weapons go to the site defender's locker up to this
+@export var locker_max: int = 0
+## v44 (armoryRule 1): devices a site's stock may hold (bought at its armory, arrive in that site's raid inventory, unplaced ones stay for the next raid, lost with the site)
+@export var site_stock_max: int = 0
+
+@export_group("v44 armory (0/1)")
+## v44 armory (0/1): 1 = the full raid shop is the ARMORY, open only in the setup of round 1; from round 2 it is the RESUPPLY (resupplyOffers offers, no reroll, the round-3 rare stays if resupplyAuction); every station (claimed site with an operative, HQ) has a city armory between raids paid with campaign credits; unequipped weapons the site paid for stay in the locker up to lockerMax; 0 = v43 exactly
+@export var armory_rule: int = 0
 
 
 func kind_name() -> String:
