@@ -79,9 +79,26 @@ func test_dead_ends() -> void:
 
 
 func test_connected_components() -> void:
-	assert_eq(_count(_grid(["###", "...", "###"] as Array[String]), &"street_components"), 1, "two separate streets: one stray component")
-	assert_eq(_count(_grid(["###", "#..", "###"] as Array[String]), &"street_components"), 0, "one connected network")
+	assert_eq(_count(_grid([".....", ".##..", ".....", ".##..", "....."] as Array[String]), &"street_components"), 1, "two separate streets: one stray component")
+	assert_eq(_count(_grid([".###.", ".#.#.", ".###."] as Array[String]), &"street_components"), 0, "one connected network")
 	assert_eq(CityLint.run(_grid(["##.#"] as Array[String]))[&"street_components"]["info"]["components"], 2, "components counted")
+	assert_eq(_count(_grid(["###", "...", "###"] as Array[String]), &"street_components"), 0, "islands that reach the grid edge go on beyond it")
+	var isl := _grid([".....", ".##..", ".....", ".##..", "....."] as Array[String], {"bridge_lots": {Vector2i(1, 3): true}})
+	assert_eq(_count(isl, &"street_components"), 0, "an island with a declared bridge passes")
+
+
+func test_flagged_ends_are_declared() -> void:
+	var rows: Array[String] = ["~~~", "###", "..."]
+	assert_eq(_count(_grid(rows, {"flagged": {Vector2i(0, 1): "quay", Vector2i(1, 1): "quay", Vector2i(2, 1): "quay"}}), &"street_touches_sea"), 0, "flagged quay lots may touch the sea")
+	assert_eq(_count(_grid(["...", ".#.", "..."] as Array[String], {"flagged": {Vector2i(1, 1): "cul_de_sac"}}), &"dead_end"), 0, "a flagged cul-de-sac is no dead end")
+	assert_eq(_count(_grid(["PPP", "PpP", "PPP"] as Array[String], {"road": PackedByteArray([0, 0, 0, 0, 1, 0, 0, 0, 0])}), &"street_in_park"), 0, "an A2 road may cross a park by the plan")
+
+
+func test_site_needs_a_street() -> void:
+	var sites := {"sites": {Vector2i(1, 1): true}}
+	assert_eq(_count(_grid(["...", ".B.", "..."] as Array[String], sites), &"site_without_street"), 1, "a Site with no street beside it")
+	assert_eq(_count(_grid(["...", ".B#", "..."] as Array[String], sites), &"site_without_street"), 0, "a street beside it passes")
+	assert_eq(_count(_grid(["...", ".B.", "..."] as Array[String], {"sites": {Vector2i(1, 1): true}, "site_exempt": {Vector2i(1, 1): true}}), &"site_without_street"), 0, "the Solace lawn Site is exempt")
 
 
 func test_corridor_clears_buildings() -> void:
@@ -159,7 +176,10 @@ func test_site_on_road_or_park() -> void:
 	var g := _grid(["#P.", "..."] as Array[String], {"sites": {Vector2i(0, 0): true, Vector2i(1, 0): true, Vector2i(2, 0): true, Vector2i(0, 1): true},
 		"road": PackedByteArray([0, 0, 0, 1, 0, 0])})
 	var res := CityLint.run(g)
-	assert_eq(res[&"site_on_road_or_park"]["count"], 3, "street, park and A2-road sites are caught; the plain ground site passes")
+	assert_eq(res[&"site_on_road_or_park"]["count"], 2, "an A2 park Site and an A2 road Site are caught; the local street Site and the plain ground Site pass")
+	assert_eq(res[&"site_on_road_or_park"]["info"]["on_local_street"], 1, "the local street Site is counted, not an offender")
+	var lawn := _grid(["PP"] as Array[String], {"sites": {Vector2i(0, 0): true}, "site_exempt": {Vector2i(0, 0): true}})
+	assert_eq(_count(lawn, &"site_on_road_or_park"), 0, "the Solace lawn Site is exempt")
 
 
 func test_view_skip_lists() -> void:

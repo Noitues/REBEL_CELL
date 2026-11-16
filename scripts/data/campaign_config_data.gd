@@ -662,6 +662,25 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_sprawl_site_keep: int = 8
 ## CITY-A2 r2 (art-pass zoning `clear`): lots each side of an A2 road of the class kept open under its elevated deck.
 @export var city_a2_corridor: Dictionary = {&"ring": 1, &"motorway": 1, &"truck": 1}
+## City layout P0 (CITY_GEN_EVAL section 3, rules 1-4; art-pass branch art/city-layout-p0). Corridors: no building lot whose square lies
+## within this many METRES of a drawn highway / rail / wall / ramp polyline (class -> metres; {} = rule off). Highway decks are
+## 40 m wide, rails 12 m; the rest is safety offset. A Site's own lot is exempt.
+@export var city_a2_corridor_m: Dictionary = {}
+## Street hygiene (rules 2-4), on when > 0: local street lots that touch the sea, or whose removal leaves a dead end, are given back
+## to the land (fixed point, at most this many sweeps); islands of street are joined to the main network by a carved street of at
+## most `city_a2_connect_reach` lots, else dropped; every Site gets a street (a flagged cul-de-sac) within `city_a2_site_street_reach`
+## lots; every A2 station is a flagged plaza lot joined to the network. Grid lines never cross a park (`city_a2_park_clear`).
+@export var city_a2_hygiene_sweeps: int = 0
+@export var city_a2_connect_reach: int = 40
+@export var city_a2_site_street_reach: int = 12
+@export var city_a2_park_clear: bool = false
+## Sites avoid A2 road lots, park lots and corridors when any heading allows it (else the old soft score applies).
+@export var city_a2_site_strict: bool = false
+## Dense-zone fill (> 0): a lot a corridor or a given-back street leaves open, in the dense zone (an A2 district's land more than
+## this many lots inland), becomes a park strip (linear park under the decks, promenade along the shore) instead of bare ground.
+@export var city_a2_fill_depth: float = 0.0
+## A dead-end street run of at most this many lots that joins the network stays as a flagged cul-de-sac (it keeps its frontage).
+@export var city_a2_cul_de_sac_max: int = 0
 ## Solace district layout (A-069 / A-070, designer 2026-10-21). Off in the script default (every other config and test keeps
 ## the A2 grid); the shipped config turns it on. On: inside the Solace territory the local street grid becomes one park, the
 ## buildings stand in blocks of `city_sol_block_lots` lots a side with a lawn gap of `city_sol_gap_lots` lots, heights are

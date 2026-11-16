@@ -34,7 +34,7 @@ static func inputs(city_seed: int, with_view: bool = true) -> Dictionary:
 		water[k] = ras.water[ix]
 		park[k] = 1 if ras.is_park(i, j) else 0
 		road[k] = ras.road[ix]
-		if ras.territory(i, j) != &"" and ras.water[ix] == 0 and ras.depth_at(i + 0.5, j + 0.5) > DENSE_MIN_DEPTH:
+		if CityA2Corridors.is_dense(ras, Vector2i(i, j), cfg.city_a2_fill_depth if cfg.city_a2_fill_depth > 0.0 else DENSE_MIN_DEPTH):
 			dense[k] = 1
 		if plan.terrain != null and plan.terrain.outside_ring(i + 0.5, j + 0.5) <= 0.0:
 			ring[k] = 1
@@ -45,7 +45,8 @@ static func inputs(city_seed: int, with_view: bool = true) -> Dictionary:
 			top = maxf(top, float(e["z0"]) + float(e["h"]))
 		cells.append({"cell": c["cell"], "h": top})
 	var out := {"rect": R, "kind": lots["kind"], "water": water, "park": park, "road": road, "dense": dense, "in_ring": ring,
-		"cells": cells, "sites": plan.a2_sites, "bridge_lots": _bridge_lots(plan, R), "corridors": _corridors(plan, vcfg),
+		"cells": cells, "sites": plan.a2_sites, "bridge_lots": _bridge_lots(plan, R), "corridors": CityA2Corridors.polylines(plan, vcfg),
+		"flagged": lots.get("flagged", {}), "site_exempt": _solace_sites(plan, cfg), "config": _lint_config(cfg, ras),
 		"ramps": [], "interchanges": [], "skip_lots": {}}
 	var ramps: Array = []
 	for rp: PackedVector2Array in CityA2Features.ramp_polylines(vcfg, plan):
@@ -61,6 +62,27 @@ static func inputs(city_seed: int, with_view: bool = true) -> Dictionary:
 	out["interchanges"] = ixs
 	if with_view:
 		out["skip_lots"] = _skip_lots(plan, vcfg, city_seed)
+	return out
+
+
+## The lint's own settings the layout config fixes: the corridor clearances (metres in the config, lots here).
+static func _lint_config(cfg: CampaignConfigData, ras: CityA2Raster) -> Dictionary:
+	var out := {}
+	if not cfg.city_a2_corridor_m.is_empty():
+		var clr := {}
+		for cls: StringName in [&"highway", &"rail", &"ramp", &"wall"]:
+			clr[cls] = float(cfg.city_a2_corridor_m.get(cls, 0.0)) / ras.metres_per_lot
+		out["clearance_lots"] = clr
+	return out
+
+
+## Site lots in the Solace lawn (A-069): they stand in the park, with no street beside them by design.
+static func _solace_sites(plan: CityPlan, cfg: CampaignConfigData) -> Dictionary:
+	var out := {}
+	if cfg.city_sol_layout and plan.has_territory(CitySolaceDistrict.TERR):
+		for l: Vector2i in plan.a2_sites:
+			if plan.a2.territory(l.x, l.y) == CitySolaceDistrict.TERR:
+				out[l] = true
 	return out
 
 
@@ -90,59 +112,6 @@ static func _lot_points(ras: CityA2Raster, pl: PackedVector2Array) -> PackedVect
 	return out
 
 
-## The highway, rail, wall and view-ramp polylines in lot coordinates (tunnel stretches of rails and gate gaps of walls left out).
-static func _corridors(plan: CityPlan, vcfg: CityConfig) -> Array:
-	var ras: CityA2Raster = plan.a2
-	var out: Array = []
-	for rd: Dictionary in ras.a2.roads:
-		if rd["class"] in [&"ring", &"motorway", &"truck"]:
-			var tun: Array[PackedVector2Array] = rd["tunnels"]
-			if vcfg.a2_highway_tunnels_drawn:
-				tun = [] as Array[PackedVector2Array]
-			out.append_array(_split(ras, &"highway", rd["id"], rd["polyline"], tun, vcfg.a2_tunnel_tol_m))
-	for rl: Dictionary in ras.a2.rails:
-		out.append_array(_split(ras, &"rail", rl["id"], rl["polyline"], rl["tunnels"], vcfg.a2_tunnel_tol_m))
-	var wids: Array = ras.a2.walls.keys()
-	IdSort.sort_ids(wids)
-	for id: StringName in wids:
-		if id == &"solace":
-			continue
-		var w: Dictionary = ras.a2.walls[id]
-		var pl: PackedVector2Array = w["wall"]
-		for k in pl.size():
-			var a := pl[k]
-			var b := pl[(k + 1) % pl.size()]
-			var open := false
-			for gt in w["gates"]:
-				if (gt as Vector2).distance_to((a + b) * 0.5) <= vcfg.a2_gate_gap_m:
-					open = true
-					break
-			if not open:
-				out.append({"class": &"wall", "id": id, "points": PackedVector2Array([ras.lot_of(a), ras.lot_of(b)])})
-	for rp: PackedVector2Array in CityA2Features.ramp_polylines(vcfg, plan):
-		out.append({"class": &"ramp", "id": &"view", "points": _lot_points(ras, rp)})
-	return out
-
-
-## Splits polyline `pl` (metres) into the stretches outside `tunnels` as lot-space corridor records.
-static func _split(ras: CityA2Raster, cls: StringName, id: StringName, pl: PackedVector2Array, tunnels: Array, tol: float) -> Array:
-	var out: Array = []
-	var cur := PackedVector2Array()
-	for k in pl.size() - 1:
-		var hidden := not tunnels.is_empty() and CityA2Features._in_tunnel(pl[k], pl[k + 1], tunnels, tol)
-		if hidden:
-			if cur.size() >= 2:
-				out.append({"class": cls, "id": id, "points": cur})
-			cur = PackedVector2Array()
-			continue
-		if cur.is_empty():
-			cur.append(ras.lot_of(pl[k]))
-		cur.append(ras.lot_of(pl[k + 1]))
-	if cur.size() >= 2:
-		out.append({"class": cls, "id": id, "points": cur})
-	return out
-
-
 ## The view's skip lists as the view builds them (CityView3D._build_wall_skip, pocket_lots): name -> lots.
 static func _skip_lots(plan: CityPlan, vcfg: CityConfig, city_seed: int) -> Dictionary:
 	var m := CityModel.build(vcfg, city_seed)
@@ -156,7 +125,7 @@ static func _skip_lots(plan: CityPlan, vcfg: CityConfig, city_seed: int) -> Dict
 			for k in CityA2Features.wall_clash(vcfg, CityA2Features.rail_segments(vcfg, plan), m.prisms, 1.0, vcfg.a2_rail_under_half_bu + 2.5):
 				hit[int(k)] = true
 		var ks: Array = hit.keys()
-		ks.sort()
+		ks.sort_custom(func(a: int, b: int) -> bool: return a < b)
 		for k: int in ks:
 			ws.append((m.prisms[k]["cell"] as Rect2i).position)
 	out["wall_skip"] = ws
