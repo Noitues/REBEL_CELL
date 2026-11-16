@@ -34,6 +34,31 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: designer morning rulings (real city, Solace only, integration)
+The designer to the port session, answering the overnight report:
+1. **Integration:** "Yes integrate to campaign b": the coordinator integrates in the `port-campaign-b` worktree again
+   (the overnight detour through `port-b/sy4d` folds back into it).
+2. **City per seed:** "Yes every city should be slightly different based on seed": Campaign B draws the campaign's own
+   city seed (as the plates do), not the default city.
+3. **One corp, real streets, nothing faked:** "Why is meridian dicussed at all..one corporation only and Solace is it.
+   Do not include any of the others. No staged streets. We build the raid node graph, and each netrun is along those
+   exact coty streets and we zoom to those exact building. Nothing faked. As we zoom in we build more details, and final
+   street view will adjust the lighting to be pleasing". So: no staged-street run (the 11-15 option 1 pick and A-132 /
+   A-133 staging are withdrawn); every netrun's rooms are real buildings on the real streets of the raid node graph; the
+   camera zooms to those exact buildings, detail is added as it zooms (LOD), the final street view's lighting is tuned.
+4. **Raid graph from real lots:** "Real city lots. Raid graph should be built from the real city lots between our HQ and
+   corp HQ." The raid layout comes from the real city (as `RaidCityCut` started), between our HQ and the Solace HQ.
+5. **Corp:** "Always solace." Every Campaign B campaign is Solace; no other corp in content, views or captures.
+6. **Words:** "I liked pinned instead of post. Good with rest": the operative fixed on its site is **pinned**; "covering",
+   "street slot", "Deflect heat", "locker" / "shared inventory" accepted.
+7. **Jack-in / jack-out:** "Can we shorten it to say 6-7 seconds?" (transitions v4: about 13 s now).
+8. **Class glyphs / unit pictures:** "We made a pass at this a long time ago, lets use those as a baseline and then
+   discuss any new or ones that need changes."
+9. The street framing explanation he asked for is moot under item 3 (no staged streets).
+Consequence for parity (build's default, logged for the designer): raid layouts and netrun street placement become
+city-driven in the port; the prototype has no 3D city. The prototype goldens keep proving the rules on their own layouts
+(a golden mode the tests use), the game plays the city-built layouts. Rules stay data-driven and bit-exact given a layout.
+
 ### 2026-11-16 — Raid look on the S8c seams (art, branch art/raid-look; build queue item 6)
 Deface v3 / raid direction C (art-pass `docs/concepts/raid_v3/NOTES.md` set 7, designer rulings 2026-11-15) on the raid
 screen's seams, view only, under `scripts/ui/raid/look/` (B-092); numbers and colours in `content/config/raid_look.tres`
