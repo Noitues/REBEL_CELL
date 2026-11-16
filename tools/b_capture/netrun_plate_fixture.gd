@@ -175,6 +175,8 @@ func _street_look() -> void:
 	_held[0][1]["haze_k"] = float((lk["haze"] as Array)[1])
 	_held[0][1]["win_top_fade"] = city.cfg.zr_net_win_top_fade
 	_held[0][1]["win_top_keep"] = city.cfg.zr_net_win_top_keep
+	for bk: String in city.cfg.zr_net_building:
+		_held[0][1][bk] = city.cfg.zr_net_building[bk]
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()

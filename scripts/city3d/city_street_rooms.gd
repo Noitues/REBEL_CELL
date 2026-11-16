@@ -471,6 +471,8 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 	add_child(_shops)
 	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var glow: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var tops: Array[Vector3] = []
 	for sh: Dictionary in shops:
 		var a: Vector2 = sh["a"]
 		var b: Vector2 = sh["b"]
@@ -491,11 +493,60 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		var sp: Vector2 = n * _cfg.zr_sb_spill_bu
 		var dy: float = _cfg.zr_sb_awning_drop_bu
 		_quad(lit, _w(a + o, y0), _w(b + o, y0), _w(b + o, y1), _w(a + o, y1), Color(col * _cfg.zr_sb_window_k, 1.0))
-		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o, y2), _w(a + o, y2), Color(col.lerp(Color.WHITE, _cfg.zr_sb_fascia_white), 1.0))
+		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o, y2), _w(a + o, y2), Color(col * _cfg.zr_sb_board_k, 1.0))
+		# the fascia's word (the curated sign pool, CityStreetPlan.fit_text; none when no word fits), lit letters on the board
+		var cell: float = _cfg.zr_sb_fascia_bu * _cfg.zr_sb_letter_k / 5.0
+		var face_w: float = a.distance_to(b)
+		var word: String = CityStreetPlan.fit_text(_cfg, int(sh.get("key", 0)), 0, 0, cell, face_w - cell * 2.0)
+		if word != "":
+			var sd: Vector2 = (b - a) / maxf(face_w, 0.001)
+			var u0: float = (face_w - CityStreetPlan.text_width(word, cell)) * 0.5
+			var v0: float = y1 + (_cfg.zr_sb_fascia_bu - cell * 5.0) * 0.5
+			var o2: Vector2 = n * (_cfg.zr_sb_out_bu + _cfg.zr_link_lift_bu)
+			var lc := Color(col.lerp(Color.WHITE, _cfg.zr_sb_fascia_white), 1.0)
+			for rc: Vector4 in CityStreetPlan.text_rects(word, cell, u0, v0):
+				var p0: Vector2 = a + o2 + sd * rc.x
+				var p1: Vector2 = a + o2 + sd * rc.y
+				_quad(lit, _w(p0, rc.z), _w(p1, rc.z), _w(p1, rc.w), _w(p0, rc.w), lc)
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o + aw, y1 - dy), _w(a + o + aw, y1 - dy), Color(col * _cfg.zr_sb_awning_k, 1.0))
 		var yg: float = float(sh["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
 		_quad(glow, _w(a + o, yg), _w(b + o, yg), _w(b + o + sp, yg), _w(a + o + sp, yg), col)
-	for part: Array in [[lit, LINK_SHADER, _cfg.zr_sb_gain], [glow, GLOW_SHADER, _cfg.zr_sb_spill_gain]]:
+		# a blade sign standing out from the wall by the shop's right end, over the fascia, in the next colour along
+		var bc: Color = _cfg.zr_sb_cols[(int(sh["col"]) + 2) % _cfg.zr_sb_cols.size()]
+		var sdir: Vector2 = (b - a).normalized()
+		var bp: Vector2 = b - sdir * _cfg.zr_sb_blade_in_bu
+		var by0: float = y2 + _cfg.zr_sb_blade_gap_bu
+		_quad(lit, _w(bp + n * _cfg.zr_sb_out_bu, by0), _w(bp + n * _cfg.zr_sb_blade_out_bu, by0), _w(bp + n * _cfg.zr_sb_blade_out_bu, by0 + _cfg.zr_sb_blade_h_bu),
+			_w(bp + n * _cfg.zr_sb_out_bu, by0 + _cfg.zr_sb_blade_h_bu), Color(bc, 1.0))
+		# a pole at the shop's left end out at the kerb (its wires join the next pole's top)
+		var pp: Vector2 = a + n * _cfg.zr_sb_pole_out_bu
+		var pw: Vector2 = sdir * _cfg.zr_sb_pole_w_bu * 0.5
+		_quad(dark, _w(pp - pw, yg), _w(pp + pw, yg), _w(pp + pw, yg + _cfg.zr_sb_pole_h_bu), _w(pp - pw, yg + _cfg.zr_sb_pole_h_bu), _cfg.zr_sb_pole_col)
+		tops.append(_w(pp, yg + _cfg.zr_sb_pole_h_bu))
+	# the sagging wires between neighbouring poles (two, a little apart in height)
+	for k in range(1, tops.size()):
+		var p0: Vector3 = tops[k - 1]
+		var p1: Vector3 = tops[k]
+		if p0.distance_to(p1) > _cfg.zr_sb_wire_max_bu:
+			continue
+		for j in _cfg.zr_sb_wires:
+			var dy := Vector3(0.0, -float(j) * _cfg.zr_sb_wire_gap_bu, 0.0)
+			var pts := PackedVector3Array()
+			for i in _cfg.zr_sb_wire_seg + 1:
+				var u: float = float(i) / float(_cfg.zr_sb_wire_seg)
+				pts.append(p0.lerp(p1, u) + dy - Vector3(0.0, _cfg.zr_sb_wire_sag_bu * 4.0 * u * (1.0 - u), 0.0))
+			var m: ArrayMesh = _ribbon(pts, _cfg.zr_sb_wire_w_bu, _cfg.zr_sb_pole_col)
+			var arr: Array = m.surface_get_arrays(0)
+			var v: PackedVector3Array = dark[0]
+			var cs: PackedColorArray = dark[1]
+			var uv: PackedVector2Array = dark[2]
+			v.append_array(arr[Mesh.ARRAY_VERTEX])
+			cs.append_array(arr[Mesh.ARRAY_COLOR])
+			uv.append_array(arr[Mesh.ARRAY_TEX_UV])
+			dark[0] = v
+			dark[1] = cs
+			dark[2] = uv
+	for part: Array in [[lit, LINK_SHADER, _cfg.zr_sb_gain], [glow, GLOW_SHADER, _cfg.zr_sb_spill_gain], [dark, FLAT_SHADER, 1.0]]:
 		var arr: Array = part[0]
 		if (arr[0] as PackedVector3Array).is_empty():
 			continue

@@ -291,7 +291,7 @@ static func shop_fronts(cfg: CityConfig, fronts: Array[Dictionary]) -> Array[Dic
 		if a.distance_to(b) - cfg.zr_sb_side_bu * 2.0 < cfg.zr_sb_min_bu:
 			continue
 		out.append({"a": a + s * cfg.zr_sb_side_bu, "b": b - s * cfg.zr_sb_side_bu, "n": e[2], "base": float(f["base"]),
-			"col": posmod(int(f["key"]) * 7919 + 13, cfg.zr_sb_cols.size())})
+			"col": posmod(int(f["key"]) * 7919 + 13, cfg.zr_sb_cols.size()), "key": int(f["key"])})
 	return out
 
 

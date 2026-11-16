@@ -1855,15 +1855,37 @@ extends Resource
 @export var zr_sb_sill_bu: float = 0.1
 @export var zr_sb_h_bu: float = 1.4
 @export var zr_sb_out_bu: float = 0.06
-@export var zr_sb_window_k: float = 0.8
+@export var zr_sb_window_k: float = 1.0
 @export var zr_sb_fascia_bu: float = 0.45
-@export var zr_sb_fascia_white: float = 0.25
+@export var zr_sb_fascia_white: float = 0.6
+## The fascia board behind its word at `board_k` of the shop's colour; the letters `letter_k` of the fascia's height.
+@export var zr_sb_board_k: float = 0.35
+## The shop band's blade signs (`blade_in` from the shop's right end, standing `blade_out` from the wall, `blade_h` tall, `blade_gap`
+## over the fascia) and its poles (`pole_out` from the wall at each shop's left end, `pole_h` tall, `pole_w` thick, `pole_col`) with
+## `wires` sagging wires `wire_gap` apart (`wire_sag` at mid span, `wire_seg` segments, `wire_w` thick; none over `wire_max`).
+@export var zr_sb_blade_in_bu: float = 0.5
+@export var zr_sb_blade_out_bu: float = 1.0
+@export var zr_sb_blade_h_bu: float = 2.6
+@export var zr_sb_blade_gap_bu: float = 0.5
+@export var zr_sb_pole_out_bu: float = 2.2
+@export var zr_sb_pole_h_bu: float = 5.5
+@export var zr_sb_pole_w_bu: float = 0.14
+@export var zr_sb_pole_col: Color = Color(0.03, 0.03, 0.04)
+@export var zr_sb_wires: int = 2
+@export var zr_sb_wire_gap_bu: float = 0.35
+@export var zr_sb_wire_sag_bu: float = 0.6
+@export var zr_sb_wire_seg: int = 6
+@export var zr_sb_wire_w_bu: float = 0.05
+@export var zr_sb_wire_max_bu: float = 12.0
+## The netrun street's facades (building uniforms held over the street look's): the pink street wash and the floor bands off.
+@export var zr_net_building: Dictionary = {"wash_gain": 0.0, "band_emit": 0.0}
+@export var zr_sb_letter_k: float = 0.75
 @export var zr_sb_awning_bu: float = 0.7
 @export var zr_sb_awning_drop_bu: float = 0.3
 @export var zr_sb_awning_k: float = 0.45
 @export var zr_sb_spill_bu: float = 3.5
 @export var zr_sb_spill_gain: float = 1.6
-@export var zr_sb_gain: float = 1.3
+@export var zr_sb_gain: float = 2.2
 @export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.86, 0.62), Color(1.0, 0.36, 0.7), Color(0.4, 0.9, 1.0),
 	Color(1.0, 0.7, 0.3), Color(0.95, 0.95, 1.0), Color(0.6, 1.0, 0.5), Color(0.75, 0.5, 1.0)])
 ## The netrun street's upper floors (building shader win_top_fade / win_top_keep; the plate reads as a band, the eye on the street and
