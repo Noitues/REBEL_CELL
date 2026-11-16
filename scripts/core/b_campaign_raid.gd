@@ -170,7 +170,7 @@ func _cost(col: int, row: int) -> int:
 ## The smallest unsettled key of `dist` (keys walked in numeric order, the first smallest distance wins).
 static func _pick(dist: Dictionary, done: Dictionary) -> Variant:
 	var ks: Array = dist.keys()
-	ks.sort()
+	IdSort.sort_ids(ks)
 	var bk: Variant = null
 	for k in ks:
 		if not done.has(k) and (bk == null or int(dist[k]) < int(dist[bk])):
@@ -282,7 +282,7 @@ func site_route(thr: int) -> Dictionary:
 func trace_road() -> Variant:
 	var C := _c()
 	var ids: Array = C.stn_launches.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var tb: Variant = null
 	for id in ids:
 		var s: Dictionary = C.site(String(id))
@@ -619,7 +619,7 @@ func roster_of() -> Dictionary:
 	for x in rt["sites"]:
 		if bool(x["claimed"]):
 			on_road.append(String(x["id"]))
-	on_road.sort()
+	IdSort.sort_ids(on_road)
 	for o in crew:
 		if away != null and o.cs == String(away):
 			where[str(o.id)] = {"kind": KIND_AWAY}

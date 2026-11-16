@@ -1226,7 +1226,7 @@ func _round_end() -> void:
 	# the round's device records (page ev.devs, ids in numeric order) and the raid's device tally s.dt {kind: {n, act}}:
 	# a device acted when it burst, slowed, shocked, was shot or smashed, or covered someone (slice S7 part 2)
 	var ids: Array = dstat.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var tally: Dictionary = s.d.get("dt", {}) if s.d.get("dt") is Dictionary else {}
 	for id in ids:
 		var x: Dictionary = (dstat[id] as Dictionary).duplicate(true)
