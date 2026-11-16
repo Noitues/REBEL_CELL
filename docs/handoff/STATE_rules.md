@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Session | SY4b fix-rules agent, Opus (previous: SY4a) |
-| Branch / commit | port-b/sy4b from port-campaign-b a2c7c0e8 + game-v2 9a3ae5af, then port-campaign-b 86d56f2b (S8c) merged (sha in the RESULT; not pushed) |
+| Branch / commit | port-b/sy4b from port-campaign-b a2c7c0e8 + game-v2 9a3ae5af, then port-campaign-b 96199895 (incl. S8c 86d56f2b) merged (sha in the RESULT; not pushed) |
 | Reason | see the RESULT block |
 
 ## Goal
