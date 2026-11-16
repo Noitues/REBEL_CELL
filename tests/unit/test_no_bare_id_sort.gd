@@ -12,6 +12,10 @@ const ALLOWED: Array[String] = [
 	"content_registry.gd:paths", "save_service.gd:out", "city_mesh_kit.gd:keys",
 	"waves_action.gd:soak", "waves_resolver.gd:out", "waves_fight.gd:want", "waves_bot.gd:q",  # v2 port: PackedInt32Array indices (numeric) / PackedStringArray state keys (text)
 	"city_motion_site.gd:keys", "city_layout_ruler.gd:keys", "city_view_3d.gd:keys", "campaign_rules.gd:crosses",
+	"city_street_plan.gd:order", "city_zoom_occlude.gd:order", "city_zoom_road.gd:lots", "city_zoom_sky.gd:cand",  # ART city / zoom: [distance or height, int prism key, index] number tuples
+	"city_zoom_infill.gd:keys",  # ART zoom run infill: int building-family keys
+	"lod_lab_plan.gd:hk", "lod_lab_plan.gd:cand", "lod_lab_plan.gd:slots", "lod_lab_plan.gd:pk", "lod_lab_plan.gd:sh",  # ART LOD lab tool: heights / [distance, lot, ...] number tuples
+	"nr_zoom.gd:rows", "nr_zoom.gd:hs",  # ART nr_zoom capture tool: [-height, label] rows / heights (floats)
 	"heat_rules.gd:out", "map_graph.gd:targets", "netrun_session.gd:ids",
 	"raid_resolver.gd:steps", "campaign_config_data.gd:out", "netrun_art_export.gd:bids",
 	"netrun_art_export.gd:corps", "netrun_art_export.gd:sorted_keys", "dossier_facts.gd:heat_marks",
