@@ -53,6 +53,7 @@ keys,en
 %d powered,%d powered
 "%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with.","%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with."
 %d still at large.,%d still at large.
+%d turns,%d turns
 "%d-%d Cycles, a card","%d-%d Cycles, a card"
 %d/%d  -  BREACH READY,%d/%d  -  BREACH READY
 %d/%d  -  LOCKED,%d/%d  -  LOCKED
@@ -157,6 +158,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "%s, %d wide","%s, %d wide"
 "%s, Heat %d, ICE %d, %d runs, %s%s","%s, Heat %d, ICE %d, %d runs, %s%s"
 "%s, a T%d %s","%s, a T%d %s"
+"%s, then %s","%s, then %s"
 "%s, your home server","%s, your home server"
 %s.,%s.
 %s: %s,%s: %s
@@ -190,6 +192,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 1 Site falls (no sentry),1 Site falls (no sentry)
 1 more = CITY LOST,1 more = CITY LOST
 1 more choice changes nothing,1 more choice changes nothing
+1 turn,1 turn
 1x,1x
 1x (full replay),1x (full replay)
 2 damage to a unit,2 damage to a unit
@@ -1249,10 +1252,8 @@ CODEX // WHAT THE CELL KNOWS,CODEX // WHAT THE CELL KNOWS
 COLOR-BLIND CORRECTION,COLOR-BLIND CORRECTION
 COMBATS,COMBATS
 COMMIT,COMMIT
-"COMMIT
-END TURN [SPACE]","COMMIT
-END TURN [SPACE]"
 COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d,COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d
+COMMIT REPLAY  step %s of %d,COMMIT REPLAY  step %s of %d
 COMMON,COMMON
 COMMON · one pip,COMMON · one pip
 COMPLETED,COMPLETED
@@ -2269,6 +2270,7 @@ LOOT // NETRUN: %s,LOOT // NETRUN: %s
 LOOT // NETRUN: %s // %s %d OF %d,LOOT // NETRUN: %s // %s %d OF %d
 LOOT SHEET // %s // PICK 1 OF %d,LOOT SHEET // %s // PICK 1 OF %d
 LOST,LOST
+LOST %d HP,LOST %d HP
 LOW,LOW
 "LURES, PULL %d","LURES, PULL %d"
 Language,Language
@@ -2659,6 +2661,7 @@ MAINFRAME // CLERK,MAINFRAME // CLERK
 MAINFRAME SHOP,MAINFRAME SHOP
 MANIFEST MF-0041-C,MANIFEST MF-0041-C
 MAP KEY,MAP KEY
+MARK,MARK
 MARKET,MARKET
 "MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics.","MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics."
 MEND,MEND
@@ -3061,7 +3064,6 @@ RAID SETUP: a raid is coming along the red pencil routes: set up the defense.,RA
 RAIDS,RAIDS
 RAIDS HELD,RAIDS HELD
 RAM,RAM
-RAM  %d,RAM  %d
 RAM %d/%d,RAM %d/%d
 "RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.","RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn."
 RAM FORECAST,RAM FORECAST
@@ -4079,6 +4081,8 @@ THREAT INTEL // SCAN,THREAT INTEL // SCAN
 THREATS STOPPED,THREATS STOPPED
 TIER,TIER
 TIER DOWN,TIER DOWN
+TIME BOMB,TIME BOMB
+TIME LOCK,TIME LOCK
 TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
@@ -4541,7 +4545,6 @@ VICTORY,VICTORY
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
 VIRUS KEY,VIRUS KEY
-VIRUS x%d,VIRUS x%d
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
 VOICE TRANSCRIPT,VOICE TRANSCRIPT
 Virus,Virus
@@ -4551,6 +4554,7 @@ WARD,WARD
 WAVES LEFT,WAVES LEFT
 WEAK,WEAK
 WHEEL,WHEEL
+WHEEL TAKEN,WHEEL TAKEN
 "WHEEL: it turns, nudges or flips a wheel.","WHEEL: it turns, nudges or flips a wheel."
 "WILD: named %s, it answers beams of that type only.","WILD: named %s, it answers beams of that type only."
 WILD: you name its type when you place it; it then answers beams of that type only.,WILD: you name its type when you place it; it then answers beams of that type only.
@@ -4620,6 +4624,7 @@ an Event,an Event
 an extra Firmware socket (capacity),an extra Firmware socket (capacity)
 an operative,an operative
 and %d more,and %d more
+any key: skip the replay,any key: skip the replay
 armory: %s,armory: %s
 "ask about the
 back room","ask about the
@@ -4657,6 +4662,7 @@ deployed on %s,deployed on %s
 depowered,depowered
 difficulty %d of %d,difficulty %d of %d
 does nothing,does nothing
+done %s,done %s
 down,down
 elite,elite
 empty,empty

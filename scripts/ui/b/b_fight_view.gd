@@ -1,13 +1,19 @@
 extends BView
-## Takeover fight (S8a): art option A, Icebreaker Rig, as the baseline layout (DECISIONS 2026-11-15) with the Deface
-## v3 seams named for art (TAKEOVER_PORT_SPEC): `Wheel` (corp enamel: wedges, pointers, hub), `StickerLayer` (your
-## status stickers), `PencilLayer` (grease pencil: forecast marks, hover arrows with resolution numbers, aim line,
-## legal loops, can't-stick slash), the runner rig on the left (health, RAM, statuses, LOADED programs, QUEUE /
-## SPENT / DELETED, ROLLBACK), the corp SCHEDULE on the right with the HUD (OWNED, the totals line, the hover step
-## list, the aim line) and COMMIT. The END TURN forecast is TakeoverForecast on a copy (forecast = result).
+## Takeover fight (S8a): art option A, Icebreaker Rig, as the baseline layout (DECISIONS 2026-11-15), skinned in the
+## Deface v3 look (TAKEOVER_PORT_SPEC; v3 plates; numbers in DefaceLook, `content/config/deface_look.tres`) on its
+## seams: `Wheel` (corp enamel wedges, your wedges as vinyl, corp seals as the enamel lid, corp walls as steel bars,
+## pointers, hub), `StickerLayer` (your status stickers on the wedges' outer edge, your wall planks), `PencilLayer`
+## (grease pencil on the kit's one wax, PencilSet: forecast marks, numbered hover arrows, the aim line, legal loops,
+## the WORM picks numbered in the session's order, the can't-stick circle-and-slash with the rule's words, status
+## values, the COMMIT replay's played steps, the win ring and OURS NOW), `FxLayer` (the held sticker, the replay's
+## corp bits and temporary RETAKEN label, the result stamp). The runner rig on the left (health, RAM pips, runner
+## status stickers, the LOADED programs as die-cut stickers, QUEUE / SPENT / DELETED, ROLLBACK), the corp SCHEDULE
+## on the right with the HUD (OWNED, the totals line, the hover step list, the aim line) and SEND IT over COMMIT.
+## Everything drawn comes from the session's view API, the fight state and TakeoverForecast (forecast = result);
+## what to draw is DefaceMarks', the replay DefaceReplay's. The view never changes game state.
 ## Input: click a program then a wedge, or a number key plays that program at the wedge under the mouse (ruling
-## 11-01); Space = COMMIT, Z = ROLLBACK, Esc / right-click = put it back. Intents: `play:HI[@SEG|@+1|@-1]`, `end`,
-## `undo`, `continue`.
+## 11-01); Space = COMMIT, Z = ROLLBACK, Esc / right-click = put it back; during the replay any key or click skips it.
+## Intents: `play:HI[@SEG|@+1|@-1]`, `end`, `undo`, `continue`.
 
 ## A view-found refusal (a wedge the held program cannot target): the game shows it on the refusal line.
 signal refused(text: String)
@@ -18,7 +24,12 @@ const R_IN := 96.0
 const SLOT_DEG := 30.0
 const LEFT_X := 10.0
 const RIGHT_X := 958.0
-const CARD := Vector2(148, 78)
+const CARD := Vector2(152, 92)
+## Seeds of the pencil marks (each mark kind its own hand).
+const SEED_LOOP := 5
+const SEED_ARROW := 11
+const SEED_SLASH := 17
+const SEED_RING := 23
 
 ## Hand index of the held program (-1 = none) and the wedge under the mouse (-1 = none): view state only.
 var held: int = -1
@@ -26,29 +37,61 @@ var hover: int = -1
 var fs: TakeoverSession = null
 ## The END TURN forecast of the shown state (TakeoverForecast.of on a copy).
 var fc: Dictionary = {}
+## The look (read-only content).
+var look: DefaceLook = DefaceLook.shared()
+## The COMMIT replay playing now (null = none).
+var replay: DefaceReplay = null
 var _wheel: Control = null
 var _pencil: Control = null
+var _pen: PencilSet = null
 var _stickers: Control = null
+var _fx: Control = null
 var _hud_steps: Label = null
 var _hud_aim: Label = null
+var _ram: Control = null
+var _faces: Array[Control] = []
+var _commit: Button = null
+## The program under the mouse (-1 = none): its RAM cost hatches.
+var _card_hot: int = -1
+## The fight as the last rebuild showed it (the replay's board before COMMIT): {fs, turn, outcome, state, trace}.
+var _prev: Dictionary = {}
+## Set when this view sent COMMIT: the next rebuild replays it.
+var _committing: bool = false
+var _clock: float = 0.0
+var _replay_clock: float = 0.0
 
 
 func _rebuild() -> void:
+	# The pencil layer stays across rebuilds (PencilSet keeps the marks still laid, wipes the rest).
+	if _pencil != null and _pencil.get_parent() == self:
+		remove_child(_pencil)
+	if _commit != null and _commit.get_parent() == self:
+		remove_child(_commit)
 	clear(self)
+	_faces.clear()
 	fs = gs.ss.fs
 	var s: TakeoverState = fs.s
+	_start_replay(s)
 	fc = TakeoverForecast.of(s.copy(), fs.C)
-	if held >= s.deck.hand.size():
+	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
+	if held >= s.deck.hand.size() or s.outcome != "":
 		held = -1
 	_wheel = _layer("Wheel", _draw_wheel)
 	_wheel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_wheel.gui_input.connect(_wheel_input)
 	_stickers = _layer("StickerLayer", _draw_stickers)
-	_pencil = _layer("PencilLayer", _draw_pencil)
 	_build_rig(s)
 	_build_corp(s)
-	if s.outcome != "":
+	if _pencil == null:
+		_pencil = _layer("PencilLayer", _draw_pencil)
+		_pen = PencilSet.under(_pencil)
+	else:
+		add_child(_pencil)
+	_fx = _layer("FxLayer", _draw_fx)
+	if s.outcome != "" and replay == null:
 		_build_outcome(s)
+	_lay_pencil()
+	set_process(true)
 
 
 func _layer(n: String, f: Callable) -> Control:
@@ -61,10 +104,64 @@ func _layer(n: String, f: Callable) -> Control:
 	return c
 
 
+func _process(delta: float) -> void:
+	_clock += delta
+	if replay != null:
+		_replay_clock += delta
+		if _replay_clock >= look.replay_step_s:
+			_replay_clock = 0.0
+			if not replay.advance():
+				_end_replay()
+				return
+			_lay_pencil()
+			_wheel.queue_redraw()
+		_fx.queue_redraw()
+	if Motion.live(&"sticker_corner_flutter"):
+		for f in _faces:
+			if is_instance_valid(f):
+				f.queue_redraw()
+
+
+# ---------------------------------------------------------------- COMMIT replay
+
+func _start_replay(s: TakeoverState) -> void:
+	var was: bool = _committing
+	_committing = false
+	if not was or _prev.is_empty() or _prev["fs"] != fs or (_prev["trace"] as Array).is_empty():
+		return
+	if s.turn == int(_prev["turn"]) and s.outcome == String(_prev["outcome"]):
+		return
+	if not Motion.animating() or look.replay_step_s <= 0.0:
+		return
+	replay = DefaceReplay.make(_prev["state"], _prev["trace"])
+	_replay_clock = 0.0
+
+
+func _end_replay() -> void:
+	if replay == null:
+		return
+	replay = null
+	_rebuild()
+
+
+func _commit_pressed() -> void:
+	if replay != null:
+		_end_replay()
+		return
+	_committing = true
+	intent.emit(TakeoverSession.MOVE_END)
+
+
+## The fight the wheel shows: the one before COMMIT while the replay runs, else the fight now.
+func shown_state() -> TakeoverState:
+	return replay.before if replay != null else fs.s
+
+
 # ---------------------------------------------------------------- rig (left)
 
 func _build_rig(s: TakeoverState) -> void:
 	var op: BOperativeState = gs.ss.runner()
+	var won: bool = s.outcome == "won"
 	var v := VBoxContainer.new()
 	v.name = "Rig"
 	v.position = Vector2(LEFT_X, 4)
@@ -73,20 +170,68 @@ func _build_rig(s: TakeoverState) -> void:
 	var hp_line: String = tr("%s  RUN HEALTH  %d") % [op.cs if op != null else "?", s.rhp]
 	if int(fc["hp_after"]) != s.rhp:
 		hp_line += "  ->  %d" % int(fc["hp_after"])
-	v.add_child(make_label(hp_line, UiTheme.font_px(UiTheme.LABEL), PENCIL_RED if int(fc["hp_after"]) < s.rhp else INK))
-	v.add_child(make_label(tr("RAM  %d") % s.en, UiTheme.font_px(UiTheme.LABEL), PENCIL_YELLOW))
-	if not s.rs.is_empty():
-		v.add_child(make_label(_status_line(s.rs), UiTheme.font_px(UiTheme.CAPTION), TEAL))
+	v.add_child(_mono(make_label(hp_line, UiTheme.font_px(UiTheme.LABEL), PENCIL_RED if int(fc["hp_after"]) < s.rhp else INK)))
+	if won:
+		v.add_child(_piles(s))
+		return
+	_ram = Control.new()
+	_ram.name = "Ram"
+	_ram.custom_minimum_size = Vector2(320, 30)
+	_ram.draw.connect(_draw_ram)
+	v.add_child(_ram)
 	var grid := GridContainer.new()
 	grid.name = "Loaded"
 	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
 	v.add_child(grid)
 	for hi in s.deck.hand.size():
 		grid.add_child(_card_face(hi, s.deck.hand[hi]))
-	v.add_child(make_label(tr("LOADED %d   QUEUE %d   SPENT %d   DELETED %d") % [s.deck.hand.size(), s.deck.draw.size(),
-		s.deck.discard.size(), s.deck.exh.size()], UiTheme.font_px(UiTheme.CAPTION), DIM))
+	v.add_child(_piles(s))
 	var rb := make_move_button(tr("ROLLBACK [Z]"), "undo", "" if not fs.history.is_empty() else tr("Nothing to roll back."))
+	for b in rb.find_children("*", "Button", true, false):
+		(b as Button).add_theme_font_override("font", Palette.mono())
 	v.add_child(rb)
+
+
+func _piles(s: TakeoverState) -> Label:
+	return _mono(make_label(tr("LOADED %d   QUEUE %d   SPENT %d   DELETED %d") % [s.deck.hand.size(), s.deck.draw.size(),
+		s.deck.discard.size(), s.deck.exh.size()], UiTheme.font_px(UiTheme.CAPTION), DIM))
+
+
+func _mono(l: Label) -> Label:
+	l.add_theme_font_override("font", Palette.mono())
+	return l
+
+
+## RAM pips (terminal) with the hovered or held program's cost hatched, then your runner status stickers with their
+## pencil values.
+func _draw_ram() -> void:
+	var s: TakeoverState = fs.s
+	var f: Font = Palette.mono()
+	var px: int = UiTheme.font_px(UiTheme.CAPTION)
+	_ram.draw_string(f, Vector2(0, 20), tr("RAM"), HORIZONTAL_ALIGNMENT_LEFT, -1, px, TEAL)
+	var pips: int = maxi(s.en, s.cfg.energy)
+	var cost: int = 0
+	var hi: int = held if held >= 0 else _card_hot
+	if hi >= 0 and hi < s.deck.hand.size() and fs.why_not(s.deck.hand[hi]).is_empty():
+		cost = fs.card_cost(s.deck.hand[hi])
+	var x: float = 40.0
+	for k in pips:
+		var r := Rect2(x, 8, 16, 16)
+		var lit: bool = k < s.en
+		_ram.draw_rect(r, TEAL if lit else TEAL.darkened(0.7), lit)
+		if lit and k >= s.en - cost:
+			for d in 3:
+				_ram.draw_line(r.position + Vector2(d * 6, 16), r.position + Vector2(d * 6 + 6, 0), PENCIL_YELLOW, 2.0)
+		x += 20.0
+	_ram.draw_string(f, Vector2(x + 4, 22), "%d/%d" % [s.en, pips], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.LABEL), INK)
+	x += 64.0
+	for st in DefaceMarks.runner_stickers(s, fs.C, look):
+		var body: Vector2 = DefaceDraw.word_body(String(st["word"]), look.status_px)
+		DefaceDraw.word_sticker(_ram, Vector2(x + body.x * 0.5, 16), String(st["word"]), st["color"], look.status_px,
+			_tilt(String(st["id"]).hash()), look)
+		x += body.x + look.value_gap * 2.0 + (PencilSet.word_size(String(st["value"]), look.pencil_num_step).x if st["value"] != "" else 0.0)
 
 
 func _card_face(hi: int, c: TakeoverCardState) -> Control:
@@ -96,27 +241,116 @@ func _card_face(hi: int, c: TakeoverCardState) -> Control:
 	b.name = "Card_%d" % hi
 	b.custom_minimum_size = CARD
 	b.toggle_mode = true
+	b.flat = true
 	b.button_pressed = hi == held
-	var cost: String = "X" if fs.is_x(c) else str(fs.card_cost(c))
-	var plate: String = d.archetype_name if d.archetype_name != "" else d.kind
-	b.text = "%d  %s%s\n%s   RAM %s" % [hi + 1, card_name(c.k), "+".repeat(c.up), plate.to_upper(), cost]
 	b.tooltip_text = TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)])
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var face := Control.new()
+	face.name = "Face"
+	face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.draw.connect(_draw_face.bind(face, hi))
+	b.add_child(face)
+	_faces.append(face)
 	var box := VBoxContainer.new()
 	box.add_child(b)
 	if not w.is_empty():
-		b.modulate = Palette.DISABLED
-		box.add_child(make_label(BWords.why(w), UiTheme.font_px(UiTheme.CAPTION), PENCIL_RED))
+		var note := Control.new()
+		note.name = "Reason"
+		note.custom_minimum_size = Vector2(CARD.x, PencilSet.word_size("A", look.pencil_num_step).y)
+		box.add_child(note)
+		var ps := PencilSet.under(note)
+		ps.begin()
+		ps.word("why", BWords.why(w), Vector2(CARD.x * 0.5, note.custom_minimum_size.y * 0.5), look.pencil_num_step,
+			GreasePencilMark.Ink.THREAT)
+		ps.end()
 	b.pressed.connect(func() -> void: press_card(hi))
+	b.mouse_entered.connect(func() -> void: _set_card_hot(hi))
+	b.mouse_exited.connect(func() -> void: _set_card_hot(-1))
 	return box
 
 
-func _status_line(st: Dictionary) -> String:
-	var keys: Array = st.keys()
-	IdSort.sort_ids(keys)
-	var parts: PackedStringArray = []
-	for k in keys:
-		parts.append("%s %s" % [String(k).to_upper(), str(st[k])])
-	return "  ".join(parts)
+func _set_card_hot(hi: int) -> void:
+	_card_hot = hi
+	if _ram != null:
+		_ram.queue_redraw()
+	for f in _faces:
+		f.queue_redraw()
+
+
+## Program `hi`'s die-cut sticker on the glass (placeholder silhouette per card kind): the liner outline only while it
+## is held (the sticker itself is drawn held, top right), greyscale vinyl when it cannot be used.
+func _draw_face(face: Control, hi: int) -> void:
+	var s: TakeoverState = fs.s
+	if hi >= s.deck.hand.size():
+		return
+	var c: TakeoverCardState = s.deck.hand[hi]
+	var size: Vector2 = face.size if face.size != Vector2.ZERO else CARD
+	if hi == held:
+		var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(fs.C.card(c.k).kind), size * 0.8)
+		var liner := PackedVector2Array()
+		for p in shape:
+			liner.append(p + size * 0.5)
+		liner.append(liner[0])
+		face.draw_polyline(liner, Color(look.die_cut, 0.25), 1.5, true)
+		return
+	var bob: float = 0.0
+	if Motion.live(&"sticker_corner_flutter") and look.bob_period > 0.0:
+		bob = sin((_clock / look.bob_period + hi * 0.37) * TAU) * look.bob_px
+	var lift: float = look.held_lift * 0.5 if hi == _card_hot else 0.0
+	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, hi, _tilt(hi * 7 + 3), lift)
+
+
+## Draws program `hi` as a sticker centred on `at` in a box of `size` on `ci`.
+func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, hi: int, tilt_deg: float, lift: float, curl: float = 0.0) -> void:
+	var s: TakeoverState = fs.s
+	var c: TakeoverCardState = s.deck.hand[hi]
+	var d: BCardData = fs.C.card(c.k)
+	var greyed: bool = not fs.why_not(c).is_empty()
+	var body: Vector2 = size * 0.8
+	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(d.kind), body)
+	ci.draw_set_transform(at, deg_to_rad(tilt_deg), Vector2.ONE)
+	DefaceDraw.die_cut(ci, shape, look.kind_color(d.kind), look, look.die_cut_for(look.name_px), greyed, lift)
+	var disp: Font = Palette.display()
+	var nm: String = card_name(c.k) + "+".repeat(c.up)
+	var npx: int = look.name_px
+	while npx > look.plate_px and disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx).x > body.x * 0.9:
+		npx -= 1
+	var nw: float = disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx).x
+	var key: Color = DefaceDraw.grey(look.keyline, look.disabled_alpha) if greyed else look.keyline
+	var white: Color = DefaceDraw.grey(look.die_cut, look.disabled_alpha) if greyed else look.die_cut
+	var base := Vector2(-nw * 0.5, npx * 0.3)
+	ci.draw_string_outline(disp, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, int(look.keyline_px * 3.0), key)
+	ci.draw_string(disp, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, white)
+	var plate: String = (d.archetype_name if d.archetype_name != "" else d.kind).to_upper()
+	var pw: float = disp.get_string_size(plate, HORIZONTAL_ALIGNMENT_LEFT, -1, look.plate_px).x + 8.0
+	var pr := Rect2(Vector2(-pw * 0.5, npx * 0.45), Vector2(pw, look.plate_px + 4.0))
+	var pcol: Color = look.plate_aimed if TakeoverSession.TARGETED.has(d.target) else look.plate_free
+	ci.draw_rect(pr, DefaceDraw.grey(pcol, look.disabled_alpha) if greyed else pcol)
+	ci.draw_string(disp, pr.position + Vector2(4, look.plate_px + 1.0), plate, HORIZONTAL_ALIGNMENT_LEFT, -1, look.plate_px, key)
+	var dot: Vector2 = -body * 0.5 + Vector2(look.cost_dot_px * 0.4, look.cost_dot_px * 0.4)
+	ci.draw_circle(dot, look.cost_dot_px + 2.0, white)
+	ci.draw_circle(dot, look.cost_dot_px, look.cost_dot_off if greyed else look.cost_dot)
+	var cost: String = "X" if fs.is_x(c) else str(fs.card_cost(c))
+	var cw: float = disp.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, look.name_px - 4).x
+	ci.draw_string(disp, dot + Vector2(-cw * 0.5, (look.name_px - 4) * 0.36), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, look.name_px - 4, look.keyline)
+	var kr := Rect2(body * 0.5 - Vector2(14, 16), Vector2(18, 18))
+	ci.draw_rect(kr, look.keyline)
+	ci.draw_rect(kr, white, false, 1.0)
+	ci.draw_string(Palette.mono(), kr.position + Vector2(4, 14), str(hi + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, look.key_px, white)
+	if curl > 0.0:
+		var r: Rect2 = PencilShapes.bounds(shape)
+		var k: float = r.size.y * curl
+		var corner := Vector2(r.end.x, r.position.y)
+		ci.draw_colored_polygon(PackedVector2Array([corner + Vector2(-k, 0), corner + Vector2(0, k), corner + Vector2(-k, k)]),
+			look.die_cut.darkened(0.15))
+		ci.draw_polyline(PackedVector2Array([corner + Vector2(-k, 0), corner + Vector2(-k, k), corner + Vector2(0, k)]), look.keyline, 1.5)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A sticker's resting tilt from `h` (deterministic, within ± tilt_max_deg).
+func _tilt(h: int) -> float:
+	return (float(absi(h) % 1000) / 999.0 * 2.0 - 1.0) * look.tilt_max_deg
 
 
 # ---------------------------------------------------------------- corp (right) and HUD
@@ -130,64 +364,113 @@ func _build_corp(s: TakeoverState) -> void:
 	var wd: BWheelData = fs.C.wheels.get(s.cfg.arch, null)
 	var wname: String = TextDb.t(wd, "display_name") if wd != null else s.cfg.arch
 	var kind: String = tr("ELITE") if s.cfg.elite else (tr("BOSS") if s.cfg.boss else tr("FIGHT"))
-	v.add_child(make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.LABEL), TEAL))
-	v.add_child(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK))
-	v.add_child(make_label(tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM))
-	for k in 3:
-		var nm: String = TakeoverRules.plan_step_name(s, s.turn + k, fs.C)
-		var tag: String = tr("NOW") if k == 0 else "T+%d" % k
-		v.add_child(make_label("%s  %s" % [tag, nm.to_upper() if nm != "" else "-"], 18 if k == 0 else 15,
-			PENCIL_YELLOW if k == 0 else INK))
-	var armed: PackedStringArray = []
-	for t in TakeoverRules.armed_types(s.copy(), fs.C):
-		armed.append(String(t))
-	v.add_child(make_label(tr("ARMED  %s") % (", ".join(armed) if not armed.is_empty() else "-"), 14, INK))
-	if not s.cs.is_empty():
-		v.add_child(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL))
-	v.add_child(HSeparator.new())
-	v.add_child(make_label(tr("OWNED  %d / 12  ->  %d") % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.LABEL), INK))
-	var totals := make_label(tr("COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d") % [int(fc["taken"]),
-		int(fc["lost"]), int(fc["hp_before"]), int(fc["hp_after"])], UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)
+	v.add_child(_mono(make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.LABEL), TEAL)))
+	v.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
+	if s.outcome == "":
+		v.add_child(_mono(make_label(tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+		for k in 3:
+			var nm: String = TakeoverRules.plan_step_name(s, s.turn + k, fs.C)
+			var tag: String = tr("NOW") if k == 0 else "T+%d" % k
+			v.add_child(_ticket("%s  %s" % [tag, nm.to_upper() if nm != "" else "-"], k))
+		var armed: PackedStringArray = []
+		for t in TakeoverRules.armed_types(s.copy(), fs.C):
+			armed.append(String(t))
+		v.add_child(_mono(make_label(tr("ARMED  %s") % (", ".join(armed) if not armed.is_empty() else "-"), UiTheme.font_px(UiTheme.CAPTION), INK)))
+		if not s.cs.is_empty():
+			v.add_child(_mono(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL)))
+	var hud := PanelContainer.new()
+	hud.name = "Hud"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(PANEL, 0.9)
+	sb.border_color = TEAL
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(8)
+	hud.add_theme_stylebox_override("panel", sb)
+	v.add_child(hud)
+	var h := VBoxContainer.new()
+	hud.add_child(h)
+	h.add_child(_mono(make_label(tr("OWNED  %d / 12  ->  %d") % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.LABEL), INK)))
+	var totals := _mono(make_label(tr("COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d") % [int(fc["taken"]),
+		int(fc["lost"]), int(fc["hp_before"]), int(fc["hp_after"])], UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
 	totals.name = "Totals"
 	totals.autowrap_mode = TextServer.AUTOWRAP_WORD
-	totals.custom_minimum_size = Vector2(300, 0)
-	v.add_child(totals)
-	_hud_aim = make_label("", UiTheme.font_px(UiTheme.CAPTION), INK)
+	totals.custom_minimum_size = Vector2(290, 0)
+	h.add_child(totals)
+	_hud_aim = _mono(make_label("", UiTheme.font_px(UiTheme.CAPTION), INK))
 	_hud_aim.name = "AimLine"
 	_hud_aim.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_hud_aim.custom_minimum_size = Vector2(300, 0)
-	v.add_child(_hud_aim)
-	_hud_steps = make_label("", UiTheme.font_px(UiTheme.CAPTION), INK)
+	_hud_aim.custom_minimum_size = Vector2(290, 0)
+	h.add_child(_hud_aim)
+	_hud_steps = _mono(make_label("", UiTheme.font_px(UiTheme.CAPTION), INK))
 	_hud_steps.name = "StepList"
-	v.add_child(_hud_steps)
+	h.add_child(_hud_steps)
 	if held >= 0 and fs.C.card(s.deck.hand[held].k).target == TakeoverSession.T_DIR:
 		var row := HBoxContainer.new()
 		row.add_child(make_move_button(tr("SPIN +1"), "play:%d@+1" % held))
 		row.add_child(make_move_button(tr("SPIN -1"), "play:%d@-1" % held))
 		v.add_child(row)
-	var commit := Button.new()
-	commit.name = "Commit"
-	commit.text = tr("COMMIT\nEND TURN [SPACE]")
-	commit.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
-	commit.position = Vector2(1080, 580)
-	commit.custom_minimum_size = Vector2(180, 80)
-	commit.disabled = s.outcome != ""
-	commit.pressed.connect(func() -> void: intent.emit(TakeoverSession.MOVE_END))
-	add_child(commit)
+	if s.outcome == "" or replay != null:
+		# One SEND IT for the view's life (its vinyl bakes once): kept across rebuilds like the pencil layer.
+		if _commit == null:
+			_commit = SendItSticker.new(tr("SEND IT"), "[SPACE]", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
+			_commit.name = "Commit"
+			(_commit as SendItSticker).system_word = "COMMIT"
+			(_commit as SendItSticker).system_line = "END TURN"
+			(_commit as SendItSticker)._fit_size()
+			_commit.position = Vector2(RIGHT_X + 20, 560)
+			_commit.pressed.connect(_commit_pressed)
+		_commit.disabled = replay != null
+		add_child(_commit)
+	elif _commit != null:
+		_commit.queue_free()
+		_commit = null
 	_update_hud()
 
 
-func _build_outcome(s: TakeoverState) -> void:
+## A SCHEDULE ticket (enamel): NOW lit with the schedule's edge, T+1 and T+2 stepped down.
+func _ticket(text: String, k: int) -> Control:
 	var p := PanelContainer.new()
-	p.name = "Outcome"
-	p.position = CENTER - Vector2(150, 60)
-	p.custom_minimum_size = Vector2(300, 120)
-	add_child(p)
-	var v := VBoxContainer.new()
-	p.add_child(v)
-	v.add_child(make_label(tr("FIGHT WON") if s.outcome == "won" else tr("FIGHT LOST"), UiTheme.font_px(UiTheme.HEADING),
-		PENCIL_YELLOW if s.outcome == "won" else PENCIL_RED))
-	v.add_child(make_move_button(tr("CONTINUE"), "continue"))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = look.enamel_corp if k > 0 else look.enamel_bevel
+	sb.border_color = PENCIL_YELLOW if k == 0 else look.enamel_bevel
+	sb.set_border_width_all(2 if k == 0 else 1)
+	sb.set_content_margin_all(4)
+	sb.content_margin_left = 6 + k * 6
+	p.add_theme_stylebox_override("panel", sb)
+	p.add_child(_mono(make_label(text, UiTheme.font_px(UiTheme.LABEL) if k == 0 else UiTheme.font_px(UiTheme.CAPTION), INK if k == 0 else DIM)))
+	return p
+
+
+func _status_line(st: Dictionary) -> String:
+	var keys: Array = st.keys()
+	IdSort.sort_ids(keys)
+	var parts: PackedStringArray = []
+	for k in keys:
+		parts.append("%s %s" % [String(k).to_upper(), str(st[k])])
+	return "  ".join(parts)
+
+
+## The result (v3_win): the stamp on the hub and the pencil are drawn by FxLayer / PencilLayer; CONTINUE is the pink
+## verb sticker where SEND IT stood.
+func _build_outcome(s: TakeoverState) -> void:
+	var o := Control.new()
+	o.name = "Outcome"
+	o.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(o)
+	var won: bool = s.outcome == "won"
+	var res := _mono(make_label(tr("FIGHT WON") if won else tr("FIGHT LOST"), UiTheme.font_px(UiTheme.HEADING), PENCIL_YELLOW if won else PENCIL_RED))
+	res.position = Vector2(RIGHT_X + 10, 470)
+	o.add_child(res)
+	var b := SendItSticker.new(tr("CONTINUE"), "", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
+	b.name = "Move_continue"
+	b.system_word = ""
+	b.system_line = ""
+	b.fold_room = true
+	b.set_meta("move", "continue")
+	b._fit_size()
+	b.position = Vector2(RIGHT_X + 20, 560)
+	b.pressed.connect(func() -> void: intent.emit("continue"))
+	o.add_child(b)
 
 
 func _update_hud() -> void:
@@ -196,18 +479,26 @@ func _update_hud() -> void:
 	var s: TakeoverState = fs.s
 	_hud_aim.text = ""
 	_hud_steps.text = ""
+	if replay != null:
+		var hub: Dictionary = replay.hub()
+		var done: PackedStringArray = []
+		for e in replay.played():
+			done.append(String(e["n"]))
+		_hud_aim.text = tr("COMMIT REPLAY  step %s of %d") % [String(hub.get("n", "-")), replay.trace.size()] + "\n" + tr("any key: skip the replay")
+		_hud_steps.text = tr("done %s") % " ".join(done)
+		return
 	if held >= 0:
 		var c: TakeoverCardState = s.deck.hand[held]
 		var keys: String = tr("click a looped wedge or press its number again  [Esc] put it back")
 		if hover >= 0:
-			var w: Dictionary = fs.target_why(c, hover)
-			if w.is_empty():
+			var a: Dictionary = DefaceMarks.aim(fs, c, hover)
+			if (a["why"] as Dictionary).is_empty():
 				var seq: PackedStringArray = []
-				for j in fs.preview_targets(c, hover):
-					seq.append("%s %d" % [s.segs[j].type, j])
+				for p in a["picks"]:
+					seq.append("%s %d" % [s.segs[int(p["seg"])].type, int(p["seg"])])
 				_hud_aim.text = tr("%s on %s") % [card_name(c.k), " > ".join(seq)] + "\n" + keys
 			else:
-				_hud_aim.text = BWords.why(w)
+				_hud_aim.text = String(a["reason"])
 		else:
 			_hud_aim.text = tr("%s held") % card_name(c.k) + "\n" + keys
 		return
@@ -225,6 +516,9 @@ func _update_hud() -> void:
 ## held (or run at the wedge under the mouse when it is legal).
 func press_card(hi: int) -> void:
 	var s: TakeoverState = fs.s
+	if replay != null:
+		_end_replay()
+		return
 	if hi < 0 or hi >= s.deck.hand.size() or s.outcome != "":
 		return
 	var c: TakeoverCardState = s.deck.hand[hi]
@@ -252,6 +546,9 @@ func press_card(hi: int) -> void:
 
 ## A click on wedge `i`: the held program runs there, or the reason it cannot is shown.
 func click_wedge(i: int) -> void:
+	if replay != null:
+		_end_replay()
+		return
 	if held < 0:
 		return
 	var c: TakeoverCardState = fs.s.deck.hand[held]
@@ -270,8 +567,9 @@ func set_hover(i: int) -> void:
 		return
 	hover = i
 	_update_hud()
-	_pencil.queue_redraw()
+	_lay_pencil()
 	_wheel.queue_redraw()
+	_fx.queue_redraw()
 
 
 func _wheel_input(e: InputEvent) -> void:
@@ -279,7 +577,9 @@ func _wheel_input(e: InputEvent) -> void:
 		set_hover(wedge_at((e as InputEventMouseMotion).position))
 	var mb := e as InputEventMouseButton
 	if mb != null and mb.pressed:
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if replay != null:
+			_end_replay()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_drop()
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			var i: int = wedge_at(mb.position)
@@ -291,10 +591,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k == null or not k.pressed or k.echo or fs == null:
 		return
-	if k.keycode >= KEY_1 and k.keycode <= KEY_9:
+	if replay != null:
+		_end_replay()
+	elif k.keycode >= KEY_1 and k.keycode <= KEY_9:
 		press_card(k.keycode - KEY_1)
 	elif k.keycode == KEY_SPACE:
-		intent.emit(TakeoverSession.MOVE_END)
+		if fs.s.outcome == "":
+			_commit_pressed()
 	elif k.keycode == KEY_Z:
 		intent.emit("undo")
 	elif k.keycode == KEY_ESCAPE:
@@ -314,7 +617,7 @@ func _drop() -> void:
 
 ## The screen slot of segment `i` (the wheel turned by `rot`; pointers stay on their slots).
 func slot_of(i: int) -> int:
-	return TakeoverState.wrap(i + fs.s.rot)
+	return TakeoverState.wrap(i + shown_state().rot)
 
 
 ## The angle (radians) of the middle of slot `k` (slot 0 at the top, clockwise).
@@ -333,12 +636,17 @@ func wedge_at(p: Vector2) -> int:
 	if d.length() < R_IN or d.length() > R_OUT:
 		return -1
 	var k: int = posmod(roundi((rad_to_deg(d.angle()) + 90.0) / SLOT_DEG), TakeoverState.N)
-	return TakeoverState.wrap(k - fs.s.rot)
+	return TakeoverState.wrap(k - shown_state().rot)
 
 
-func _wedge_poly(i: int, r0: float, r1: float) -> PackedVector2Array:
+## The angle (radians) of boundary `b` (between segment b and b + 1).
+func boundary_angle(b: int) -> float:
+	return slot_angle(slot_of(b)) + deg_to_rad(SLOT_DEG / 2.0)
+
+
+func _wedge_poly(i: int, r0: float, r1: float, gap_deg: float = 0.8) -> PackedVector2Array:
 	var a: float = slot_angle(slot_of(i))
-	var h: float = deg_to_rad(SLOT_DEG / 2.0 - 0.8)
+	var h: float = deg_to_rad(SLOT_DEG / 2.0 - gap_deg)
 	var pts := PackedVector2Array()
 	for t in 7:
 		pts.append(CENTER + Vector2.from_angle(a - h + 2.0 * h * t / 6.0) * r1)
@@ -347,114 +655,311 @@ func _wedge_poly(i: int, r0: float, r1: float) -> PackedVector2Array:
 	return pts
 
 
+## Owner and integrity of segment `i` as the wheel shows them (the replay's board while it runs).
+func _shown_seg(i: int) -> Dictionary:
+	if replay != null:
+		var b: Dictionary = replay.board()
+		return {"ours": String(b["owners"][i]) == TakeoverSegmentState.OWNER_US, "hp": int(b["hp"][i])}
+	var g: TakeoverSegmentState = fs.s.segs[i]
+	return {"ours": g.is_ours(), "hp": g.hp}
+
+
 func _draw_wheel() -> void:
-	var s: TakeoverState = fs.s
-	var font: Font = get_theme_default_font()
-	_wheel.draw_circle(CENTER, R_OUT + 10, TEAL.darkened(0.5))
+	var s: TakeoverState = shown_state()
+	var mono: Font = Palette.mono()
+	var disp: Font = Palette.display()
+	_wheel.draw_circle(CENTER, R_OUT + 14, look.enamel_rim)
+	_wheel.draw_circle(CENTER, R_OUT + 6, look.enamel_lid)
 	for i in s.segs.size():
 		var g: TakeoverSegmentState = s.segs[i]
-		var col: Color = PUNK.darkened(0.15) if g.is_ours() else ENAMEL
-		if TakeoverEffects.is_sealed(s, i):
-			col = col.darkened(0.45)
-		if i == hover:
-			col = col.lightened(0.15)
-		_wheel.draw_colored_polygon(_wedge_poly(i, R_IN, R_OUT), col)
+		var sh: Dictionary = _shown_seg(i)
+		var kind: String = DefaceMarks.wedge_kind(bool(sh["ours"]), TakeoverEffects.is_sealed(s, i))
+		var hot: bool = i == hover and replay == null
+		var poly: PackedVector2Array = _wedge_poly(i, R_IN, R_OUT)
 		var mid: Vector2 = seg_point(i, (R_IN + R_OUT) / 2.0 + 30)
-		_wheel.draw_string(font, mid + Vector2(-20, 4), str(g.hp), HORIZONTAL_ALIGNMENT_CENTER, 40, UiTheme.font_px(UiTheme.HEADING), INK)
-		_wheel.draw_string(font, mid + Vector2(-40, 24), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), INK)
-		if TakeoverEffects.is_sealed(s, i):
-			_wheel.draw_string(font, mid + Vector2(-40, -26), tr("SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), TEAL)
+		var num_col: Color = look.engraved
+		match kind:
+			DefaceMarks.WEDGE_OURS:
+				_wheel.draw_colored_polygon(poly, look.vinyl_ours.lightened(0.1) if hot else look.vinyl_ours)
+				_draw_dots(i)
+				var cut := poly.duplicate()
+				cut.append(poly[0])
+				_wheel.draw_polyline(cut, look.die_cut, 4.0, true)
+				_wheel.draw_polyline(_wedge_outline(i, R_IN - 2, R_OUT + 2), look.keyline, look.keyline_px, true)
+				num_col = look.ink_on_vinyl
+			DefaceMarks.WEDGE_SEALED:
+				_wheel.draw_colored_polygon(poly, look.enamel_lid)
+				_wheel.draw_polyline(_wedge_outline(i, R_IN + 6, R_OUT - 6), look.enamel_steel, 2.0, true)
+				_wheel.draw_string(mono, mid + Vector2(-40, -30), tr("SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
+					UiTheme.font_px(UiTheme.CAPTION), look.enamel_rim)
+			_:
+				_wheel.draw_colored_polygon(poly, look.enamel_corp.lightened(0.12) if hot else look.enamel_corp)
+				_wheel.draw_polyline(_wedge_outline(i, R_IN + 3, R_OUT - 3), look.enamel_bevel, 2.0, true)
+		_wheel.draw_string(disp, mid + Vector2(-20, 8), str(int(sh["hp"])), HORIZONTAL_ALIGNMENT_CENTER, 40,
+			UiTheme.font_px(UiTheme.HEADING), num_col)
+		_wheel.draw_string(mono, mid + Vector2(-40, 28), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), num_col)
+	for b in s.walls:
+		var a: float = boundary_angle(int(b))
+		_wheel.draw_line(CENTER + Vector2.from_angle(a) * (R_IN + 4), CENTER + Vector2.from_angle(a) * (R_OUT - 2),
+			look.enamel_steel, look.steel_px)
 	for p in TakeoverRules.ptrs(s):
 		var a: Vector2 = Vector2.from_angle(slot_angle(int(p)))
 		var tip: Vector2 = CENTER + a * (R_OUT - 6)
 		var base: Vector2 = CENTER + a * (R_OUT + 26)
 		var n: Vector2 = a.orthogonal() * 14
-		_wheel.draw_colored_polygon(PackedVector2Array([tip, base + n, base - n]), INK.darkened(0.3))
-	_wheel.draw_circle(CENTER, R_IN - 6, Palette.NIGHT_STREET)
+		_wheel.draw_colored_polygon(PackedVector2Array([tip, base + n, base - n]), look.enamel_steel if replay == null else PENCIL_YELLOW)
+	_wheel.draw_circle(CENTER, R_IN - 4, look.enamel_rim)
+	_wheel.draw_circle(CENTER, R_IN - 10, Palette.NIGHT_STREET)
+	if fs.s.outcome != "" and replay == null:
+		return
+	if replay != null:
+		var hub: Dictionary = replay.hub()
+		_wheel.draw_string(mono, CENTER + Vector2(-60, -28), String(hub.get("title", tr("COMMIT"))), HORIZONTAL_ALIGNMENT_CENTER, 120,
+			UiTheme.font_px(UiTheme.CAPTION), DIM)
+		_wheel.draw_string(disp, CENTER + Vector2(-60, 16), String(hub.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 120,
+			UiTheme.font_px(UiTheme.DISPLAY), PENCIL_YELLOW)
+		_wheel.draw_string(mono, CENTER + Vector2(-60, 40), String(hub.get("label", "")), HORIZONTAL_ALIGNMENT_CENTER, 120,
+			UiTheme.font_px(UiTheme.CAPTION), INK)
+		return
 	var spin: int = TakeoverState.wrap(int((fc["state"] as TakeoverState).rot) - s.rot)
 	spin = spin - TakeoverState.N if spin > TakeoverState.N / 2 else spin
-	_wheel.draw_string(font, CENTER + Vector2(-60, -24), tr("CORP SPIN"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiTheme.font_px(UiTheme.CAPTION), DIM)
-	_wheel.draw_string(font, CENTER + Vector2(-60, 22), TextDb.signed(spin), HORIZONTAL_ALIGNMENT_CENTER, 120, UiTheme.font_px(UiTheme.DISPLAY),
+	_wheel.draw_string(mono, CENTER + Vector2(-60, -24), tr("CORP SPIN"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiTheme.font_px(UiTheme.CAPTION), DIM)
+	_wheel.draw_string(disp, CENTER + Vector2(-60, 22), TextDb.signed(spin), HORIZONTAL_ALIGNMENT_CENTER, 120, UiTheme.font_px(UiTheme.DISPLAY),
 		PENCIL_YELLOW)
 
 
-## Status stickers (yours punk, the corp's teal) with their values; virus counts (art seam: sticker set, A-120 4).
+func _wedge_outline(i: int, r0: float, r1: float) -> PackedVector2Array:
+	var p: PackedVector2Array = _wedge_poly(i, r0, r1)
+	p.append(p[0])
+	return p
+
+
+## The halftone dots on your vinyl wedge `i`.
+func _draw_dots(i: int) -> void:
+	var a: float = slot_angle(slot_of(i))
+	var h: float = deg_to_rad(SLOT_DEG / 2.0 - 2.0)
+	var r: float = R_IN + look.dot_step
+	while r < R_OUT - look.dot_step * 0.5:
+		var n: int = maxi(1, int(2.0 * h * r / look.dot_step))
+		for k in n + 1:
+			var t: float = a - h + 2.0 * h * k / maxf(1.0, n)
+			_wheel.draw_circle(CENTER + Vector2.from_angle(t) * r, look.dot_px, look.vinyl_dot)
+		r += look.dot_step
+
+
+## Where the k-th sticker of wedge `i` sits (stacked in from the rim) and where its pencil value goes (beside it).
+func sticker_spot(i: int, k: int, word: String) -> Dictionary:
+	var a: float = slot_angle(slot_of(i))
+	var r: float = R_OUT - look.status_inset - k * (look.status_px * 2.0 + 4.0)
+	var at: Vector2 = CENTER + Vector2.from_angle(a) * r
+	var tan: Vector2 = Vector2.from_angle(a + PI * 0.5)
+	var half: float = DefaceDraw.word_body(word, look.status_px).x * 0.5 + look.die_cut_for(look.status_px)
+	return {"at": at, "value_at": at + tan * (half + look.value_gap), "tan": tan}
+
+
+## Your status stickers on the wedges' outer edge and your wall planks (values are pencil, PencilLayer).
 func _draw_stickers() -> void:
-	var s: TakeoverState = fs.s
-	var font: Font = get_theme_default_font()
-	for i in s.segs.size():
-		var g: TakeoverSegmentState = s.segs[i]
-		var parts: PackedStringArray = []
-		if g.virus > 0:
-			parts.append(tr("VIRUS x%d") % g.virus)
-		var keys: Array = g.st.keys()
-		IdSort.sort_ids(keys)
-		for k in keys:
-			parts.append("%s %s" % [String(k).to_upper(), str(g.st[k])])
-		if parts.is_empty():
-			continue
-		var p: Vector2 = seg_point(i, R_IN + 22)
-		_stickers.draw_string(font, p + Vector2(-50, 0), " ".join(parts), HORIZONTAL_ALIGNMENT_CENTER, 100, UiTheme.font_px(UiTheme.CAPTION),
-			PUNK.lightened(0.4) if g.is_ours() else TEAL.lightened(0.3))
-
-
-## Grease pencil: forecast marks at rest, numbered hover arrows, legal loops and the WORM order while a program is
-## held, the circle-and-slash on a wedge it cannot target.
-func _draw_pencil() -> void:
-	var s: TakeoverState = fs.s
-	var t: TakeoverState = fc["state"]
-	var font: Font = get_theme_default_font()
-	if held < 0:
-		for i in s.segs.size():
-			var a: TakeoverSegmentState = s.segs[i]
-			var b: TakeoverSegmentState = t.segs[i]
-			var p: Vector2 = seg_point(i, R_OUT + 44)
-			if a.is_ours() and not b.is_ours():
-				_pencil_word(font, p, tr("LOST"), PENCIL_RED)
-			elif not a.is_ours() and b.is_ours():
-				_pencil_word(font, p, tr("TAKEN"), PENCIL_YELLOW)
-			elif a.hp != b.hp:
-				var good: bool = (b.hp < a.hp) != a.is_ours()
-				_pencil_word(font, p, "> %d" % b.hp, PENCIL_YELLOW if good else PENCIL_RED)
-		if hover >= 0:
-			var n: int = 0
-			for e in fc["trace"]:
-				if int(e["target"]) != hover:
-					continue
-				n += 1
-				var to: Vector2 = seg_point(hover, (R_IN + R_OUT) / 2.0)
-				var from: Vector2 = seg_point(int(e["src_seg"]), (R_IN + R_OUT) / 2.0) if int(e["src_seg"]) >= 0 else CENTER
-				var kd: String = String(e["kind"])
-				var bad: bool = kd == "health" or (kd == "flip" and int(e["amount"]) != 1) or ((kd == "damage") == s.segs[hover].is_ours())
-				var col: Color = PENCIL_RED if bad else PENCIL_YELLOW
-				_pencil.draw_line(from, to, col, 4.0)
-				var mid: Vector2 = from.lerp(to, 0.5) + Vector2(0, -10 * n)
-				_pencil.draw_circle(mid, 14, Palette.SHADOW)
-				_pencil.draw_arc(mid, 14, 0, TAU, 20, col, 2.0)
-				_pencil.draw_string(font, mid + Vector2(-14, 5), String(e["n"]), HORIZONTAL_ALIGNMENT_CENTER, 28, UiTheme.font_px(UiTheme.CAPTION), col)
+	var s: TakeoverState = shown_state()
+	if fs.s.outcome == "won" and replay == null:
 		return
-	var c: TakeoverCardState = s.deck.hand[held]
 	for i in s.segs.size():
-		if fs.can_target(c, i):
-			_pencil.draw_arc(seg_point(i, (R_IN + R_OUT) / 2.0), 30, 0, TAU, 28, PENCIL_YELLOW, 3.0)
+		var list: Array[Dictionary] = DefaceMarks.status_stickers(s, i, fs.C, look)
+		for k in list.size():
+			var st: Dictionary = list[k]
+			var spot: Dictionary = sticker_spot(i, k, String(st["word"]))
+			DefaceDraw.word_sticker(_stickers, spot["at"], String(st["word"]), st["color"], look.status_px,
+				_tilt(hash([i, String(st["id"])])), look)
+	for b in s.pw:
+		var a: float = boundary_angle(int(b))
+		var at: Vector2 = CENTER + Vector2.from_angle(a) * ((R_IN + R_OUT) * 0.5)
+		_stickers.draw_set_transform(at, a, Vector2.ONE)
+		DefaceDraw.die_cut(_stickers, DefaceDraw.rect_poly(Rect2(-look.plank_size * 0.5, look.plank_size), 3.0), look.plank_color,
+			look, look.die_cut_for(look.status_px))
+		_stickers.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ---------------------------------------------------------------- pencil
+
+func _draw_pencil() -> void:
+	pass
+
+
+func _ink(k: String) -> GreasePencilMark.Ink:
+	return GreasePencilMark.Ink.THREAT if k == DefaceMarks.INK_THREAT else GreasePencilMark.Ink.PLAN
+
+
+## Lays the grease pencil for what shows now (PencilSet: marks kept between passes write on once, gone ones wipe).
+func _lay_pencil() -> void:
+	if _pen == null:
+		return
+	var s: TakeoverState = shown_state()
+	_pen.begin()
+	if fs.s.outcome == "won" and replay == null:
+		_lay_win()
+		_pen.end()
+		return
+	_lay_values(s)
+	if replay != null:
+		_lay_replay()
+	elif held >= 0:
+		_lay_aim()
+	else:
+		_lay_forecast(s)
+	_pen.end()
+
+
+## Status values beside their stickers, "1 turn" by your walls.
+func _lay_values(s: TakeoverState) -> void:
+	for i in s.segs.size():
+		var list: Array[Dictionary] = DefaceMarks.status_stickers(s, i, fs.C, look)
+		for k in list.size():
+			var st: Dictionary = list[k]
+			if String(st["value"]) == "":
+				continue
+			var spot: Dictionary = sticker_spot(i, k, String(st["word"]))
+			var w: Vector2 = PencilSet.word_size(String(st["value"]), look.pencil_num_step)
+			_pen.word("val_%d_%s" % [i, st["id"]], String(st["value"]), (spot["value_at"] as Vector2) + (spot["tan"] as Vector2) * w.x * 0.5,
+				look.pencil_num_step, GreasePencilMark.Ink.PLAN)
+	for b in s.pw:
+		var a: float = boundary_angle(int(b))
+		_pen.word("wall_%d" % int(b), DefaceMarks.wall_text(), CENTER + Vector2.from_angle(a) * (R_OUT - look.status_inset),
+			look.pencil_num_step, GreasePencilMark.Ink.PLAN)
+
+
+## The forecast at rest (wedge marks) and, on hover, the numbered arrows feeding the wedge.
+func _lay_forecast(s: TakeoverState) -> void:
+	for m in DefaceMarks.forecast_marks(s, fc["state"]):
+		var i: int = int(m["seg"])
+		var p: Vector2 = seg_point(i, look.mark_radius)
+		var ink: GreasePencilMark.Ink = _ink(String(m["ink"]))
+		var w: Vector2 = PencilSet.word_size(String(m["text"]), look.pencil_step)
+		if bool(m["arrow"]):
+			var x0: Vector2 = p + Vector2(-w.x * 0.5 - look.mark_arrow_px - 4.0, 0)
+			_pen.stroke("fa_%d" % i, PencilShapes.arrow(PackedVector2Array([x0, x0 + Vector2(look.mark_arrow_px, 0)]),
+				look.mark_arrow_px * 0.4, SEED_ARROW + i), ink)
+		_pen.word("fm_%d" % i, String(m["text"]), p, look.pencil_step, ink)
+	_lay_steps(DefaceMarks.hover_steps(fc["trace"], s, hover), "hv")
+
+
+## Numbered pencil arrows for `steps` ({n, src_seg, target, word, ink}) in their order: the k-th step on a wedge sits
+## on a ladder down the wedge from the rim (its resolution number in a pencil circle, the effect beside it, along the
+## rim); a step from another wedge gets an arrow from that wedge's rim, round the outside, to its circle. Steps with
+## no target wedge (health) go on a ladder by the hub.
+func _lay_steps(steps: Array, prefix: String) -> void:
+	var per: Dictionary = {}
+	for st in steps:
+		var t: int = int(st["target"])
+		var k: int = int(per.get(t, 0))
+		per[t] = k + 1
+		var c: Vector2
+		var tan: Vector2 = Vector2.RIGHT
+		if t >= 0:
+			var a: float = slot_angle(slot_of(t))
+			c = CENTER + Vector2.from_angle(a) * (R_OUT - look.step_circle_px * 1.5 - k * look.step_stagger * 1.6)
+			tan = Vector2.from_angle(a + PI * 0.5)
+		else:
+			c = CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
+		var src: int = int(st["src_seg"])
+		var ink: GreasePencilMark.Ink = _ink(String(st["ink"]))
+		var key: String = "%s_%s" % [prefix, st["n"]]
+		if src >= 0 and src != t and t >= 0:
+			var from: Vector2 = seg_point(src, R_OUT - look.step_circle_px)
+			var mid: Vector2 = CENTER + (from.lerp(c, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger)
+			_pen.stroke(key + "_a", PencilShapes.arrow(PencilShapes.bezier(from, mid, c + (c - mid).normalized() * -look.step_circle_px, 24),
+				look.mark_arrow_px * 0.6, SEED_ARROW + k), ink)
+		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k)
+		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink)
+		var ww: Vector2 = PencilSet.word_size(String(st["word"]), look.pencil_num_step)
+		var side: Vector2 = tan if tan.x >= 0.0 else -tan
+		_pen.word(key + "_w", String(st["word"]), c + side * (look.step_circle_px + 4.0 + ww.x * 0.5), look.pencil_num_step, ink)
+
+
+## The aim while a program is held: legal loops, the WORM picks numbered in the session's order with one line through
+## them from the sticker, or the circle-and-slash with the rule's words.
+func _lay_aim() -> void:
+	var c: TakeoverCardState = fs.s.deck.hand[held]
+	var a: Dictionary = DefaceMarks.aim(fs, c, hover)
+	var picked: Dictionary = {}
+	for p in a["picks"]:
+		picked[int(p["seg"])] = int(p["n"])
+	for i in a["legal"]:
+		if not picked.has(int(i)):
+			_pen.circle("loop_%d" % int(i), seg_point(int(i), (R_IN + R_OUT) / 2.0), Vector2(look.loop_radius, look.loop_radius * 0.9),
+				GreasePencilMark.Ink.PLAN, SEED_LOOP + int(i))
 	if hover < 0:
 		return
-	var w: Dictionary = fs.target_why(c, hover)
 	var hp: Vector2 = seg_point(hover, (R_IN + R_OUT) / 2.0)
-	if not w.is_empty():
-		_pencil.draw_arc(hp, 34, 0, TAU, 28, PENCIL_RED, 5.0)
-		_pencil.draw_line(hp + Vector2(-24, 24), hp + Vector2(24, -24), PENCIL_RED, 5.0)
+	if not (a["why"] as Dictionary).is_empty():
+		var r: float = look.slash_radius
+		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.THREAT, SEED_SLASH)
+		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.THREAT)
+		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_step,
+			GreasePencilMark.Ink.THREAT)
 		return
-	var prev: Vector2 = Vector2(LEFT_X + 320, 300)
-	var k: int = 0
-	for j in fs.preview_targets(c, hover):
-		k += 1
-		var q: Vector2 = seg_point(int(j), (R_IN + R_OUT) / 2.0)
-		_pencil.draw_line(prev, q, PENCIL_YELLOW, 3.0)
-		_pencil.draw_arc(q, 30, 0, TAU, 28, PENCIL_YELLOW, 5.0)
-		_pencil.draw_string(font, q + Vector2(18, -18), str(k), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.TITLE), PENCIL_YELLOW)
-		prev = q
+	var route := PackedVector2Array([look.held_at])
+	var rim: Vector2 = seg_point(hover, R_OUT + look.step_stagger)
+	route.append_array(PencilShapes.bezier(look.held_at, rim, hp, 24))
+	for p in a["picks"]:
+		var q: Vector2 = seg_point(int(p["seg"]), (R_IN + R_OUT) / 2.0)
+		if int(p["n"]) > 1:
+			route.append(q)
+		var rr: float = look.pick_radius
+		_pen.circle("pick_%d" % int(p["seg"]), q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), PencilSet.AUTO, int(p["n"]) == 1)
+		_pen.word("pick_n_%d" % int(p["seg"]), str(int(p["n"])), q + Vector2(rr, -rr) * 0.8, look.pencil_step, GreasePencilMark.Ink.PLAN)
+	_pen.stroke("aim", _one(route), GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_ARROW, true)
 
 
-func _pencil_word(font: Font, p: Vector2, w: String, col: Color) -> void:
-	_pencil.draw_string(font, p + Vector2(-50, 6), w, HORIZONTAL_ALIGNMENT_CENTER, 100, UiTheme.font_px(UiTheme.LABEL), col)
+## The COMMIT replay: the played steps stay as numbered pencil.
+func _lay_replay() -> void:
+	var steps: Array = []
+	var played: Array = replay.played()
+	for k in played.size():
+		var e: Dictionary = played[k]
+		steps.append({"n": String(e["n"]), "src_seg": int(e["src_seg"]), "target": int(e["target"]), "word": DefaceMarks.step_word(e),
+			"ink": DefaceMarks.INK_THREAT if replay.bad_at(k) else DefaceMarks.INK_PLAN})
+	_lay_steps(steps, "rp")
+
+
+## The win: a yellow pencil ring round the wheel and OURS NOW.
+func _lay_win() -> void:
+	var st: Dictionary = DefaceMarks.outcome_stamp(fs.s)
+	var r: float = R_OUT + look.win_ring_pad
+	_pen.circle("win_ring", CENTER, Vector2(r, r), GreasePencilMark.Ink.PLAN, SEED_RING, PencilSet.AUTO, true)
+	_pen.word("win_word", String(st["pencil"]), CENTER + Vector2(-R_OUT * 0.75, -R_OUT - look.win_ring_pad), look.pencil_big_step,
+		GreasePencilMark.Ink.PLAN, 1.0, PencilSet.AUTO, 0.0, -0.08, true)
+
+
+# ---------------------------------------------------------------- FX (held sticker, bits, temporary label, stamp)
+
+func _draw_fx() -> void:
+	var s: TakeoverState = fs.s
+	if replay != null:
+		var e: Dictionary = replay.current()
+		var t: float = clampf(_replay_clock / maxf(0.01, look.replay_step_s), 0.0, 1.0)
+		if not e.is_empty() and replay.corp_bits():
+			var src: int = int(e["src_seg"])
+			var tg: int = int(e["target"])
+			var a1: float = slot_angle(slot_of(tg)) if tg >= 0 else -PI * 0.5
+			var a0: float = slot_angle(slot_of(src)) if src >= 0 else a1 - PI * 0.5
+			DefaceDraw.rim_bits(_fx, CENTER, R_OUT + 8, a0, a1, t, String(e["n"]).hash(), look, look.bits_hot_s / maxf(0.01, look.replay_step_s))
+		var lab: Dictionary = replay.temp_label()
+		if not lab.is_empty():
+			var hold: float = Motion.amplitude(&"temp_label")
+			var fade: float = Motion.seconds(&"temp_label")
+			var shown: float = _replay_clock
+			if shown < hold + fade:
+				DefaceDraw.word_sticker(_fx, seg_point(int(lab["seg"]), (R_IN + R_OUT) / 2.0 - 10.0), String(lab["word"]), PUNK,
+					look.status_px + 4, _tilt(int(lab["seg"])), look, false, 0.0)
+		return
+	if s.outcome != "":
+		var st: Dictionary = DefaceMarks.outcome_stamp(s)
+		DefaceDraw.word_sticker(_fx, CENTER, String(st["stamp"]), look.stamp_win if bool(st["won"]) else look.stamp_loss, look.stamp_px,
+			-look.tilt_max_deg * 0.5, look)
+		return
+	if held >= 0 and held < s.deck.hand.size():
+		_program_sticker(_fx, look.held_at, CARD, held, 0.0, look.held_lift, look.peel_curl)
+
+
+func _one(p: PackedVector2Array) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = [p]
+	return out
