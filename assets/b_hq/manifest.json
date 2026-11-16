@@ -1,0 +1,17 @@
+{
+ "schema": "rebel_cell.art_export/1",
+ "asset": "b_hq",
+ "about": "Campaign B HQ integrity art (ART_CANDIDATES 3.6): the place BHqIntegrityArt damages in steps. A crop of an existing art-pass concept render; no new rendering.",
+ "items": [
+  {
+   "file": "hq_room_place.jpg",
+   "source": "art-pass docs/concepts/round42_hq_room/hq_room.png (Blender, round 42 HQ room; md5 89156311f718143e9957bf18a966f36d)",
+   "made_by": "PIL crop box (652, 246, 1310, 542) of the 1920 x 1080 source, RGB, JPEG quality 90",
+   "size": [
+    658,
+    296
+   ],
+   "note": "the NEVER SLEEP neon, the bulb and the rain window (with the round 42 grease pencil plan on the glass); aspect 2.22:1 = the HQ header's 160 x 72 art. Feature positions for the damage marks are in content/config/b_hq_damage_look.tres as shares of this image."
+  }
+ ]
+}
