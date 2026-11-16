@@ -176,3 +176,20 @@ lots and streets of the campaign's own city. `BCityMap` (scripts/core/b_city_map
   `gs.room_lot(node).lot` / `.cell` and hands back to `_place()`'s framing (or replaces `cam`). Map: `CityBackdrop` is a
   CityView3D in city mode (`CityBackdropPicture` its picture), `cam`, `site_footprint(id)`, `route_lots()`; raid view
   BRIEF: `route_lots()`, `route_px`, layer `RaidRouteLine`.
+
+## RC2: underground netrun rooms and the frame rule (designer 2026-11-16, DECISIONS "the real-city look is integrated, underground netrun rooms")
+Design note and the before / after span table: `docs/design/campaign_b/REAL_CITY.md` "Underground rooms and the frame rule".
+- **Rules API:** `room_lot` / `rooms` records gain `underground: bool`, `depth_bu` (below grade, BU; 0 above grade) and
+  `height_bu` (the roof the 3D city draws, BU; 0 below grade); an underground room's `cell` is its footprint (1-2 lots a
+  side) under open land, `bid` "u:i:j". Every node of every street on seeds 1-8 gets a room. `BCityMap.open_lot(lot)`,
+  `frames(depth)` (the view's 3.5-layer frames), `frame_spans(site, street)` ({layers, above, below, span} per frame).
+  Config: `b_city_config.tres` `underground_rooms`, `underground_lots`, `underground_depth_bu`, `underground_min_bu`,
+  `frame_layers`, `frame_span_max_bu` (40; art picks the cap from the table), `room_search_steps` 5 -> 1.
+- **View (function only):** `BStreetStage._marker_world` puts an underground room's marker halfway down its depth under
+  its open lot (the camera frames it; it stays clickable through `room_rect`); `BStreetView` draws its footprint on the
+  ground and a dashed shaft from the footprint to the marker; `BStreetView.is_underground(id)`.
+- **Art seam:** the transparent-foreground cut over underground rooms only ("make the foreground in front of those
+  sections transparent, but leave the areas without the underground solid"): read `gs.room_lot(id)` (`underground`,
+  `cell`, `depth_bu`) or `BStreetView.is_underground(id)` / `room_footprint(id)`; the marker point is
+  `BStreetStage._marker_world` (replace it with the room art's anchor); the shaft line in `BStreetView._draw_web` is
+  placeholder. The cap `frame_span_max_bu` is data: art judges the empty area per frame and sets it.

@@ -172,18 +172,20 @@ func test_netrun_rooms_are_real_buildings_on_the_street() -> void:
 			for n in st.nodes():
 				var r: Dictionary = m.room_lot(id, st, n.id)
 				assert_false(r.is_empty(), "every node has a room")
-				if not bool(r["building"]):
+				if not bool(r["building"]) and not bool(r["underground"]):
 					missing += 1
 					continue
 				assert_false(bids.has(r["bid"]), "seed %d %s: room buildings are not shared" % [seed, id])
 				bids[r["bid"]] = true
-				if r["bid"] != m.site_place(id).get("bid", ""):
+				if bool(r["underground"]):
+					assert_true(m.open_lot(r["lot"]), "seed %d %s node %d: an underground room is under open land (RC2) %s" % [seed, id, n.id, r])
+				elif r["bid"] != m.site_place(id).get("bid", ""):
 					assert_true(m.drawn_building(m.cell_index_at(r["lot"])), "seed %d %s node %d: the room is a building the view draws (A-142) %s" % [seed, id, n.id, r])
 				var c: Rect2i = r["cell"]
 				var near: int = maxi(maxi(c.position.x - (r["street"] as Vector2i).x, (r["street"] as Vector2i).x - c.end.x + 1),
 					maxi(c.position.y - (r["street"] as Vector2i).y, (r["street"] as Vector2i).y - c.end.y + 1))
 				assert_lte(near, ccfg.room_search_lots * ccfg.room_search_steps + 2, "seed %d %s node %d: the room stands by its street lot %s" % [seed, id, n.id, r])
-			assert_eq(missing, 0, "seed %d %s: every room found a building (street %d lots)" % [seed, id, line.size()])
+			assert_eq(missing, 0, "seed %d %s: every room found a building or an underground room (street %d lots)" % [seed, id, line.size()])
 			assert_eq(rooms.size(), st.nodes().size())
 			if id != BCampaignState.HQ:
 				var last: StreetNodeState = st.layers[depth - 1][0]

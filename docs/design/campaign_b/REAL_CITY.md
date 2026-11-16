@@ -64,9 +64,59 @@ free building on its side within `room_search_lots` that the 3D city draws as a 
 `BCityMap.drawn_building`, a roof at least `room_min_bu` high on at least `room_min_lots` lots). The last layer's first room is the site's own building. The web
 (layers, forks, kinds) is the prototype's (`StreetGenerator`), untouched.
 
-View API (`BCityMap`): `room_lot(site, street, node) -> {lot, cell, pos, street, along, bid, building}`,
+View API (`BCityMap`): `room_lot(site, street, node) -> {lot, cell, pos, street, along, bid, building, underground,
+depth_bu, height_bu}` (RC2, below),
 `street_polyline(site, layers)` (lot centers, for the camera), `site_place(id)`, `place_at(col, row)`.
 The camera zooms to those exact buildings (art: LOD as it zooms, the final street lighting).
+
+## Underground rooms and the frame rule (slice RC2)
+
+The designer, 2026-11-16 (DECISIONS "the real-city look is integrated, underground netrun rooms"): "When zooming into a
+netrun view that has no street level buildings, like a park, we should introduce an underground building for the netrun
+to pass through. Don't think just above ground, but below as well. This should help ease the netrun generation. ... If we
+find we get too much blank area because we have tall above ground building and tall below ground building, we should
+evaluate how to look at that, or build a rule to keep that sort of thing from happening."
+
+- **Which lots:** open land the city data marks (`BCitySource.OPEN_KINDS`: park and lawn, plaza, bare and plain ground;
+  the Solace lawn is park), plus the lots of a cell the view does not draw as a building (`drawn_building` false: a
+  garden pod, a cell under `room_min_bu` or `room_min_lots`). Never a street, water, an HQ rect or a station's building
+  (`BCityMap.open_lot`).
+- **The search:** a room first takes the nearest free drawn building in reach (`room_search_lots`, as RC1b); when there
+  is none, an underground room under the nearest free open lot in the same reach (lot centers by squared distance, the
+  room's side of the street first, ties by lot: row, then column, rule 7); only then does the reach widen. Measured on
+  campaign seeds 1-8 (every node of every layer, 520 rooms a seed): with buildings only, 1 652 of 4 160 rooms find
+  nothing in the first reach (RC1b needed 5 steps); with underground rooms, every room lands in the first reach and 1, 2
+  and 5 steps lay the same rooms, so `room_search_steps` dropped back from 5 to 1. 1 652 rooms (40 %) go underground
+  (145-263 a seed).
+- **Footprint and depth:** an `underground_lots` (2) square east and south of its lot when all of it is open and free,
+  else smaller (at least the lot); `underground_depth_bu` (9 BU, five floors of 1.8) below grade. No lot holds two rooms.
+- **The frame rule:** a street frame is the layers the street view frames (`frame_layers` 3.5 = `BStreetStage`'s window,
+  one frame per current layer, `BCityMap.frames`). A frame's span is its tallest above-grade room's roof plus its deepest
+  underground room's depth. In a frame holding an underground room whose span passes `frame_span_max_bu` (40 BU), the
+  frame's tallest room (not the site's own building; ties by node id) moves to the nearest free drawn building in reach
+  that fits beside the underground rooms as they are (the lower candidate), else one that fits once they are clamped to
+  `underground_min_bu` (3.6 BU); when no lower building is in reach, the frame's underground rooms are clamped
+  (depth = max(floor, cap - tallest)). Rooms only get lower or shallower, so a frame fixed stays fixed. Limit: a frame
+  whose tallest room cannot move (the site's own building, or nothing lower in reach) and stands above cap - floor
+  keeps a span over the cap; not hit on seeds 1-8 at 40 or 30.
+- **The rules never change:** the web (layers, forks, kinds) is still `StreetGenerator`'s; golden mode has no rooms.
+
+Before / after span on seeds 1-8 (BU; every node of every layer; "before" = underground rooms, no frame rule; a frame
+counts when it holds an underground room; "moved, clamped" = rooms the rule re-picked / made shallower):
+
+| seed | rooms | underground | RC1b tallest room | before: max span | frames over 40 / 30 / 24 | after 40 (shipped): max, moved, clamped | after 30 | after 24 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 520 | 263 | 44.8 | 41.5 | 4 / 5 / 9 | 35.1, 1, 0 | 27.8, 2, 0 | 24.0, 3, 32 |
+| 2 | 520 | 254 | 44.7 | 27.7 | 0 / 0 / 8 | 27.7, 0, 0 | 27.7, 0, 0 | 24.0, 0, 47 |
+| 3 | 520 | 172 | 46.0 | 32.8 | 0 / 3 / 5 | 32.8, 0, 0 | 30.0, 0, 2 | 27.4, 1, 10 |
+| 4 | 520 | 217 | 60.6 | 25.6 | 0 / 0 / 8 | 25.6, 0, 0 | 25.6, 0, 0 | 24.0, 0, 23 |
+| 5 | 520 | 200 | 39.6 | 32.0 | 0 / 1 / 6 | 32.0, 0, 0 | 30.0, 1, 10 | 25.3, 3, 10 |
+| 6 | 520 | 204 | 51.3 | 26.7 | 0 / 0 / 8 | 26.7, 0, 0 | 26.7, 0, 0 | 24.0, 1, 43 |
+| 7 | 520 | 145 | 36.5 | 27.2 | 0 / 0 / 15 | 27.2, 0, 0 | 27.2, 0, 0 | 24.0, 3, 21 |
+| 8 | 520 | 197 | 38.4 | 26.7 | 0 / 0 / 5 | 26.7, 0, 0 | 26.7, 0, 0 | 24.0, 1, 16 |
+
+At 40 the rule acts once (seed 1); 30 holds on every seed with a few moves and clamps; 24 breaks the limit above on
+seeds 3 and 5 (an unmovable tall room). Art judges the empty area and picks the cap (`frame_span_max_bu`, data only).
 
 ## What stays the prototype's
 

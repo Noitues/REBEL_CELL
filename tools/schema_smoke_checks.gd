@@ -1988,5 +1988,17 @@ func _rc1_city_config() -> int:
 	var bad4 := BCityConfigData.new()
 	bad4.room_min_lots = 0
 	if bad4.validate().is_empty(): fails += 1
+	# RC2: underground netrun rooms and the street frame's span cap (designer 2026-11-16).
+	print("RC2 underground rooms (expect true 1 2 9 3.6 3.5 40): ", c.underground_rooms, " ", c.room_search_steps, " ", c.underground_lots, " ",
+		c.underground_depth_bu, " ", c.underground_min_bu, " ", c.frame_layers, " ", c.frame_span_max_bu)
+	if not c.underground_rooms or c.room_search_steps != 1 or c.underground_lots != 2 or not is_equal_approx(c.underground_depth_bu, 9.0) \
+			or not is_equal_approx(c.underground_min_bu, 3.6) or not is_equal_approx(c.frame_layers, 3.5) or not is_equal_approx(c.frame_span_max_bu, 40.0):
+		fails += 1
+	var bad5 := BCityConfigData.new()
+	bad5.underground_min_bu = 0.0
+	if bad5.validate().is_empty(): fails += 1
+	var bad6 := BCityConfigData.new()
+	bad6.frame_span_max_bu = bad6.underground_min_bu
+	if bad6.validate().is_empty(): fails += 1
 	return fails
 

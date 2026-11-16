@@ -50,6 +50,14 @@ The designer, on the RC1b views (map, route line, street rooms on real buildings
    Build: room placement may use an underground room (a below-grade building under a lot with no drawn building: park,
    plaza, lawn), data-driven, deterministic; plus a framing rule that bounds the combined above + below height in one
    street frame. Art: the underground look and the transparent foreground cut over underground sections only.
+   **Built (RC2, port-b/rc2):** `BCityMap.rooms` takes a drawn building in reach, else an underground room under the
+   nearest open lot in the same reach (park / plaza / bare / ground, or an undrawn cell; ties by lot), so every room on
+   seeds 1-8 is placed in the first reach (`room_search_steps` 5 -> 1). Schema (rule 8): `BCityConfigData` gains
+   `underground_rooms` (true), `underground_lots` (2), `underground_depth_bu` (9), `underground_min_bu` (3.6),
+   `frame_layers` (3.5, the view's window) and `frame_span_max_bu` (40); `BCitySource.city` gains an `open` lot mask.
+   Frame rule: over the cap, the frame's tallest room moves to a lower building in reach, else its underground rooms
+   are clamped (never under 3.6 BU). Span table and limits: `docs/design/campaign_b/REAL_CITY.md`. Open question for the
+   designer / art: the cap (40 acts once on seeds 1-8, 30 a few times; 40 % of rooms go underground at the RC1b reach).
 3. **Beauty details while zooming:** "take a look at the golden plates for it, and let's make sure we start to introduce
    those beauty details as we zoom in and when at the netrun view. We should ensure that same paradigm continues as we
    zoom further into the room cutaways during a netrun." Art: the netrun street's golden plates are the target; detail is

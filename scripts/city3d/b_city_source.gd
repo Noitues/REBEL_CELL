@@ -4,12 +4,17 @@ extends RefCounted
 ## the seed (CityPlan.for_seed) and its lots (CityA2Builder.lots_for, the same call the 3D city's recorder makes, so the
 ## lots and streets are the ones the player sees). Cached per seed.
 
+## RC2: the lot kinds the city marks as open land, where an underground netrun room may stand (park and lawn, plaza,
+## bare ground, plain ground): no building, no street, no water.
+const OPEN_KINDS: Array[int] = [CityA2Builder.K_GROUND, CityA2Builder.K_PLAZA, CityA2Builder.K_PARK, CityA2Builder.K_BARE]
+
 static var _cache: Dictionary = {}
 
 
 ## {"seed", "rect", "street" (1 = street lot), "cells" (building cells, Rect2i, by row then column), "tops"
 ## (PackedFloat32Array, each cell's roof height in BU: the highest extrusion top the 3D city draws, 0 = nothing drawn),
-## "hqs" (territory id -> Rect2i)}. `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
+## "hqs" (territory id -> Rect2i), "open" (PackedByteArray, 1 = open land of OPEN_KINDS, row order over rect: RC2
+## underground rooms)}. `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
 static func city(city_seed: int) -> Dictionary:
 	if _cache.has(city_seed):
 		return _cache[city_seed]
@@ -18,8 +23,11 @@ static func city(city_seed: int) -> Dictionary:
 	var kind: PackedByteArray = lots["kind"]
 	var street := PackedByteArray()
 	street.resize(kind.size())
+	var open := PackedByteArray()
+	open.resize(kind.size())
 	for k in kind.size():
 		street[k] = 1 if kind[k] == CityA2Builder.K_STREET else 0
+		open[k] = 1 if OPEN_KINDS.has(int(kind[k])) else 0
 	var recs: Array = []
 	for c in lots["cells"]:
 		recs.append([(c as Dictionary)["cell"], top_bu(c as Dictionary)])
@@ -36,7 +44,7 @@ static func city(city_seed: int) -> Dictionary:
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
-	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs}
+	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open}
 	_cache[city_seed] = out
 	return out
 

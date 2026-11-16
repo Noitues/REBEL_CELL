@@ -146,8 +146,11 @@ static func fit_in_rect(cam: CityIsoCamera, pts: Array[Vector3], margin: float, 
 	cam.target = o + f * ((0.0 - o.y) / f.y)
 
 
-## The world point a room's marker stands on: its building's center, ROOM_LIFT_FLOORS floors up.
+## The world point a room's marker stands on: its building's center, ROOM_LIFT_FLOORS floors up; an underground room
+## (RC2) halfway down its depth below grade, under its open lot. Art seam: the below-grade marker point.
 static func _marker_world(cfg: CityConfig, rec: Dictionary, ground_y: float) -> Vector3:
+	if bool(rec.get("underground", false)):
+		return CityIsoCamera.lot_to_world(cfg, rec["pos"], ground_y - float(rec.get("depth_bu", 0.0)) * 0.5)
 	return CityIsoCamera.lot_to_world(cfg, rec["pos"], ground_y + ROOM_LIFT_FLOORS * cfg.zr_floor_bu)
 
 
