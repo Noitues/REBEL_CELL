@@ -244,3 +244,65 @@ func test_the_box_is_deterministic() -> void:
 	assert_eq(a.size(), b.size())
 	for i in a.size():
 		assert_eq(((a[i]["rec"] as Dictionary)["box"] as Dictionary)["centre"], ((b[i]["rec"] as Dictionary)["box"] as Dictionary)["centre"])
+
+
+func test_the_walkway_runs_from_door_to_door_and_its_stair_holds_the_pitch() -> void:
+	var rooms: Array[Dictionary] = []
+	for r: Dictionary in _boxed_rooms():
+		if not bool((r["rec"] as Dictionary)["underground"]):
+			rooms.append(r)
+	assert_gt(rooms.size(), 1)
+	var checked := 0
+	for i in range(1, rooms.size()):
+		var a: Dictionary = (rooms[i - 1]["rec"] as Dictionary)["box"]
+		var b: Dictionary = (rooms[i]["rec"] as Dictionary)["box"]
+		if a.is_empty() or b.is_empty():
+			continue
+		var p: PackedVector3Array = BStreetRooms.walk_path(_cfg, a, b)
+		assert_eq(p.size(), 3)
+		assert_almost_eq(p[0].y, float(a["base"]), 0.001, "starts at A's floor")
+		assert_almost_eq(p[2].y, float(b["base"]), 0.001, "ends at B's floor")
+		assert_almost_eq(p[1].y, p[0].y, 0.001, "the gallery is level")
+		var run: float = absf(Vector2(p[2].x - p[1].x, p[2].z - p[1].z).dot(a["s"]))  # along the frontage (a step across it is the landing)
+		var rise: float = absf(p[2].y - p[1].y)
+		if run > 0.001 and rise > 0.001:
+			assert_true(rad_to_deg(atan2(rise, run)) >= _cfg.zr_stair_deg - 0.01, "the stair is no shallower than zr_stair_deg")
+		assert_eq(p, BStreetRooms.walk_path(_cfg, a, b), "pure")
+		checked += 1
+	assert_gt(checked, 0)
+	assert_eq(BStreetRooms.walk_path(_cfg, {}, {}).size(), 0)
+
+
+func test_the_shop_band_faces_the_street_inside_its_wall_with_a_palette_colour() -> void:
+	var fronts: Array[Dictionary] = []
+	for r: Dictionary in _boxed_rooms():
+		var host: Array = r["host"]
+		if host.is_empty():
+			continue
+		var rec: Dictionary = r["rec"]
+		var sw: Vector3 = CityIsoCamera.lot_to_world(_cfg, Vector2(rec.get("street", rec["lot"])) + Vector2(0.5, 0.5))
+		fronts.append({"key": fronts.size(), "poly": host[0], "base": float(r["ground"]), "street": Vector2(sw.x, sw.z)})
+	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(_cfg, fronts)
+	assert_gt(shops.size(), 0)
+	for sh: Dictionary in shops:
+		var a: Vector2 = sh["a"]
+		var b: Vector2 = sh["b"]
+		assert_true(a.distance_to(b) >= _cfg.zr_sb_min_bu - 0.001, "no storefront under zr_sb_min_bu")
+		assert_almost_eq((sh["n"] as Vector2).length(), 1.0, 0.001)
+		assert_almost_eq((b - a).dot(sh["n"]), 0.0, 0.01, "the normal is across the wall")
+		assert_between(int(sh["col"]), 0, _cfg.zr_sb_cols.size() - 1)
+	assert_eq(shops, BStreetRooms.shop_fronts(_cfg, fronts), "pure")
+
+
+func test_the_plate_camera_and_the_section_follow_config() -> void:
+	var look := Vector2(0, -1)
+	var mid := Vector2(7, -36)
+	var cam: CityIsoCamera = BStreetStage.plate_cam(_cfg, mid, look, Vector2(1920, 1080))
+	assert_almost_eq(cam.pitch_deg, _cfg.zr_net_pitch_deg, 0.0001)
+	assert_almost_eq(cam.fov_deg, _cfg.zr_net_fov_h_deg, 0.0001)
+	assert_almost_eq(cam.shift_y, 0.0, 0.0001)
+	var sec: Dictionary = BStreetStage.section_of(_cfg, cam, mid, Vector2(1, 0), look, Callable())
+	assert_almost_eq(float(sec["depth"]), _cfg.zr_net_section_depth_bu, 0.0001)
+	assert_almost_eq((sec["a"] as Vector2).distance_to(sec["b"]), _cfg.zr_net_frame_w_bu * _cfg.zr_net_section_len_k, 0.01)
+	assert_true(float(sec["width"]) >= _cfg.lot_bu, "reaches at least a lot toward the camera")
+	assert_almost_eq(((sec["b"] as Vector2) - (sec["a"] as Vector2)).dot(sec["look"]), 0.0, 0.01, "the cut runs along the street")

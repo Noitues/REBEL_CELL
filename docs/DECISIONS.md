@@ -61,6 +61,19 @@ as well as for areas without buildings" (design note `docs/design/campaign_b/REA
   usually lies a street over). `run_own_first` true puts it there in 54 of 153 (0.9 fewer frontage buildings a run). Should
   the netrun end in the site's building on screen?
 
+### 2026-11-16 — Art: the netrun plate fixture street (view-side, branch art/netrun-street-integrated)
+`tools/b_capture/netrun_plate_fixture.tscn` builds ONE street toward `golden_plates/hq_rebel_cell_decision.png` from the
+procedural kits only (comparison sheets `docs/concepts/netrun_plate_fixture/vs_plate_NN.jpg` in art-pass). View-side only:
+no rule, save or `scripts/data/` schema change; every number is a `CityConfig` export (`zr_net_*` camera / section / look,
+`zr_sb_*` shop band, `zr_walk_*` / `zr_stair_*` walkways, `zr_room_*` rooms). Pure helpers with tests:
+`BStreetStage.plate_cam` / `section_of`, `BStreetRooms.walk_path` / `shop_fronts` (`test_netrun_street_integrated.gd`).
+Defaults taken (open for the designer):
+- the run is picked by the fixture's own scorer until build's `gs.street_run()` (RC3) lands; `--from=x,y,sx,sy` pins it
+  (RC2b's ruled tops changed the scorer's pick on seed 7, so captures use `--from=1,-36,0,-1`);
+- underground rooms sit in two section tiers (0: under the road, 1: the lower drop) at placeholder slots, a provisional
+  kit per kind; build's contract should carry a tier index and slot position (see the art report);
+- the netrun facades drop the street wash and floor bands (`zr_net_building`), the shop band carries the light.
+
 ### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
 Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate
 (`golden_plates/hq_rebel_cell_decision.png`) on a pinned real straight street run as a fixture (view-side, an art capture

@@ -1933,13 +1933,18 @@ extends Resource
 @export var zr_net_section_open_every: int = 4
 @export var zr_net_section_open_w_k: float = 0.7
 @export var zr_net_section_open_h_k: float = 0.6
-@export var zr_net_section_open_k: float = 0.3
+@export var zr_net_section_open_k: float = 0.12
 @export var zr_net_section_room_k: float = 1.4
 @export var zr_net_section_side_k: float = 0.7
 @export var zr_net_section_gain: float = 0.35
 @export var zr_net_section_lit_gain: float = 1.6
 ## The underground room slots' light against the street rooms' (zr_room_net_gain): the lower tiers read quieter than the street.
-@export var zr_net_section_slot_k: float = 0.45
+@export var zr_net_section_slot_k: float = 0.16
+## The underground slots as recessed rooms (the plate's lit cutaways below grade): `slot_depth_k` of zr_room_depth_bu deep (side
+## walls read in perspective), the kit colour mixed `slot_warm_k` toward the warm interior `slot_warm` (not toward white).
+@export var zr_net_section_slot_depth_k: float = 1.8
+@export var zr_net_section_slot_warm: Color = Color(1.0, 0.72, 0.42)
+@export var zr_net_section_slot_warm_k: float = 0.55
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12

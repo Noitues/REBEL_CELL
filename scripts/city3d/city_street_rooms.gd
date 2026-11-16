@@ -700,8 +700,16 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	for k in n:
 		if k % every != floori(float(every) * 0.5):
 			continue
-		var c: Vector2 = da + s_dir * ((float(k) + 0.5) * pitch) + to * _cfg.zr_net_section_proud_bu
-		var ow: Vector2 = s_dir * (pitch * _cfg.zr_net_section_open_w_k * 0.5)
+		var ot: float = (float(k) + 0.5) * pitch
+		var ow_bu: float = pitch * _cfg.zr_net_section_open_w_k * 0.5
+		var in_slot := false
+		for h: Array in holes[1]:
+			if ot + ow_bu > float(h[0]) and ot - ow_bu < float(h[1]):
+				in_slot = true
+		if in_slot:
+			continue  # a room slot stands there
+		var c: Vector2 = da + s_dir * ot + to * _cfg.zr_net_section_proud_bu
+		var ow: Vector2 = s_dir * ow_bu
 		vq.call(lit, c - ow, c + ow, yl, yl + oh, Color(lamp * _cfg.zr_net_section_open_k, 1.0))
 	# the underground room slots: a lit box let into its tier's wall (0 the upper tier's back wall under the road, 1 the drop
 	# wall), open toward the camera through the hole left in the wall
@@ -709,17 +717,18 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		var up: bool = int(slot.get("tier", 1)) == 0
 		var c: Vector2 = (a if up else da) + s_dir * (length * float(slot["at"]))
 		var hw: Vector2 = s_dir * (float(slot["w"]) * 0.5)
-		var deep: Vector2 = -to * _cfg.zr_room_depth_bu
+		var sdepth: float = _cfg.zr_room_depth_bu * _cfg.zr_net_section_slot_depth_k
+		var deep: Vector2 = -to * sdepth
 		var y0r: float = yu if up else yl
 		var y1: float = y0r + rh
 		# a kit room (its kind dressing the slot: StreetRoomKit), its open front in the wall plane, lit like the street's rooms
 		var ctr: Vector2 = c + deep * 0.5
-		var sbox := {"centre": Vector3(ctr.x, (y0r + y1) * 0.5, ctr.y), "half": Vector3(float(slot["w"]) * 0.5, rh * 0.5, _cfg.zr_room_depth_bu * 0.5),
+		var sbox := {"centre": Vector3(ctr.x, (y0r + y1) * 0.5, ctr.y), "half": Vector3(float(slot["w"]) * 0.5, rh * 0.5, sdepth * 0.5),
 			"s": s_dir, "t": -to, "base": y0r, "top": y1, "underground": false}
 		var kit_cfg: Dictionary = StreetRouteConfigData.shipped().rooms.duplicate()
 		kit_cfg["prop"] = [_cfg.zr_room_prop.r, _cfg.zr_room_prop.g, _cfg.zr_room_prop.b]
 		var kind: String = String(slot.get("kind", "server_rack"))
-		var col: Color = kit_color(kind, false).lerp(Color.WHITE, _cfg.zr_room_white_k)
+		var col: Color = kit_color(kind, false).lerp(_cfg.zr_net_section_slot_warm, _cfg.zr_net_section_slot_warm_k)
 		var mesh := StreetRoomKit.build_mesh(BStreetRooms.kit_room(sbox), kind, false, col, kit_cfg, true)
 		if mesh != null:
 			var mi := MeshInstance3D.new()
