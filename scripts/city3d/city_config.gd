@@ -2052,6 +2052,9 @@ extends Resource
 @export var zr_net_hut_col: Color = Color(0.05, 0.045, 0.06)
 @export var zr_net_hut_win: Color = Color(1.0, 0.75, 0.45)
 @export var zr_net_hut_gain: float = 1.4
+## The game's netrun screen draws the plate view on build's straight street run (RC3 gs.street_run(): BStreetView with
+## CityNetrunPlate); false = the frontage_pose path on the street polyline.
+@export var zr_net_plate_on: bool = true
 ## Art owns the build's under_kind -> room kit kind mapping (RC3 street_run underground rooms; StreetRoomKit kinds).
 @export var zr_net_under_kits: Dictionary = {"basement": "terminal", "subway": "server_rack", "utility": "router", "plaza": "mainframe"}
 ## Art (the integrated netrun street, B-106 / B-107; BStreetRooms, CityStreetRooms): each room is our 3D room kit in its own drawn

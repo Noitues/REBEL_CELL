@@ -96,7 +96,7 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		if String(r.get("sign", "")) != "":
 			_add_mesh("Sign_%d" % int(r["id"]), _sign(box, String(r["sign"]), r["sign_col"]), 1.0)
 			signs[int(r["id"])] = String(r["sign"])
-		if _boxes.size() < MAX_BOXES:
+		if _boxes.size() < MAX_BOXES and bool(r.get("cut", true)):
 			var ring: Color = r["ring"]
 			_boxes.append({"box": box, "ring": ring if ring.a > 0.0 else Color(0, 0, 0, 0), "open": float(r["open"]),
 				"reach": _cfg.zr_room_ug_reach_bu if ug else -_cfg.zr_room_reach_bu, "ring_on": ring.a > 0.0})
@@ -382,8 +382,9 @@ func _push() -> void:
 	var b := PackedVector4Array()
 	var c := PackedVector4Array()
 	var reach := PackedFloat32Array()
-	var all: Array[Dictionary] = _boxes.duplicate()
-	for e: Dictionary in _sec_boxes:
+	# the section's whole-box cut first (it opens the lower third), then the rooms' (the counted rooms lead their list)
+	var all: Array[Dictionary] = _sec_boxes.duplicate()
+	for e: Dictionary in _boxes:
 		if all.size() < MAX_BOXES:
 			all.append(e)
 	for e: Dictionary in all:
@@ -787,7 +788,8 @@ static func _quad(arr: Array, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3
 ## cut in the city's shaders), and in its place two tiers: the road slab's cut face, the upper tier's back wall with its pipes and
 ## ceiling lights, its floor with rails and a dashed platform edge, the drop to the lower tier with lit openings, the lower floor.
 ## `ug`: underground room slots, each {at: float (0..1 along the section), w: float (BU), tier: int (0 upper, 1 lower), kind:
-## String (its StreetRoomKit dressing)}: a lit box let into the drop wall
+## String (its StreetRoomKit dressing), kit: bool (false: a game room's kit stands there, only the hole is cut)}: a lit box let
+## into its tier's wall (BStreetStage.slot_box)
 ## (RC2 rooms go there at their depth; a placeholder until they do). {} removes it.
 func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	if _section != null:
@@ -817,7 +819,7 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	var ys: float = g - _cfg.zr_net_section_slab_bu
 	# the cut: the whole box from the curb toward the camera, from the lower floor to over the ground
 	var mid: Vector2 = (a + b) * 0.5 + to * (w * 0.5)
-	var top: float = g + _cfg.zr_net_section_over_bu
+	var top: float = float(sec.get("top", g + _cfg.zr_net_section_over_bu))
 	var box := {"centre": Vector3(mid.x, (top + yl) * 0.5, mid.y), "half": Vector3(length * 0.5, (top - yl) * 0.5, w * 0.5),
 		"s": s_dir, "t": lk, "base": yl, "top": top, "underground": true}
 	_sec_boxes.append({"box": box, "ring": Color(0, 0, 0, 0), "open": 1.0, "reach": -_cfg.zr_net_section_eps_bu, "ring_on": false})
@@ -939,17 +941,10 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	# the underground room slots: a lit box let into its tier's wall (0 the upper tier's back wall under the road, 1 the drop
 	# wall), open toward the camera through the hole left in the wall
 	for slot: Dictionary in ug:
-		var up: bool = int(slot.get("tier", 1)) == 0
-		var c: Vector2 = (ar if up else da) + s_dir * (length * float(slot["at"]))
-		var hw: Vector2 = s_dir * (float(slot["w"]) * 0.5)
-		var sdepth: float = _cfg.zr_room_depth_bu * _cfg.zr_net_section_slot_depth_k
-		var deep: Vector2 = -to * sdepth
-		var y0r: float = yu if up else yl
-		var y1: float = y0r + rh
+		if not bool(slot.get("kit", true)):
+			continue  # a game room stands in it (show_street draws its kit in BStreetStage.slot_box): only the hole here
 		# a kit room (its kind dressing the slot: StreetRoomKit), its open front in the wall plane, lit like the street's rooms
-		var ctr: Vector2 = c + deep * 0.5
-		var sbox := {"centre": Vector3(ctr.x, (y0r + y1) * 0.5, ctr.y), "half": Vector3(float(slot["w"]) * 0.5, rh * 0.5, sdepth * 0.5),
-			"s": s_dir, "t": -to, "base": y0r, "top": y1, "underground": false}
+		var sbox: Dictionary = BStreetStage.slot_box(_cfg, sec, slot)
 		var kit_cfg: Dictionary = StreetRouteConfigData.shipped().rooms.duplicate()
 		kit_cfg["prop"] = [_cfg.zr_room_prop.r, _cfg.zr_room_prop.g, _cfg.zr_room_prop.b]
 		var kind: String = String(slot.get("kind", "server_rack"))

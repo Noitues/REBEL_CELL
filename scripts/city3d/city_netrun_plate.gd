@@ -1,0 +1,296 @@
+class_name CityNetrunPlate
+extends Node
+## Art (the netrun street's plate look, golden_plates/hq_rebel_cell_decision; netrun plate fixture vs_plate_01..11): dresses a
+## CityView3D on build's straight street run (RC3 gs.street_run()) the way the plate reads, from config only:
+## the section (the lower third's two tiers, BStreetStage.section_of at build's curb grade) with the underground room slots,
+## the shop band along the frontage in frame, the roof props on the lower frontage roofs, and the street look: the lights-out
+## netrun look (RouteRig's), its exposure, the frontage band fade over the frontage block's depth, the post's wet reflection
+## and softer knee, held every frame (the city's own motion would otherwise set them back). Shared by the game's netrun
+## screen (BStreetView) and the art fixture (tools/b_capture/netrun_plate_fixture). View-side only: never touches state.
+## `clear()` takes it all off again.
+
+## How far past each end of the run (lots) the shop band goes on (the frontage fills the frame's width).
+const SHOP_EXT := 8
+## Lots behind the frontage the band fade's block depth is counted to at most.
+const BLOCK_MAX := 40
+
+var city: CityView3D = null
+var rooms3d: CityStreetRooms = null
+var shown: bool = false
+## What the last show laid (for tests and captures): shops, roofs, slots, the fade's block depth (lots).
+var shop_count: int = 0
+var roof_count: int = 0
+var block_lots: int = 0
+var _held: Array = []
+## The corp HQs (stand-in tiers and landmark) this plate hid: corp -> the landmark's visibility before.
+var _hid_hq: Dictionary = {}
+var _look_on: bool = false
+
+
+func _init(p_city: CityView3D = null, p_rooms: CityStreetRooms = null) -> void:
+	city = p_city
+	rooms3d = p_rooms
+
+
+## Lays the plate on `run` (gs.street_run()) under pose `pose` (BStreetStage.run_pose): section with `slots` (BStreetStage
+## under_slot records plus kind / kit), the shop band (skipping `room_boxes`' storefronts), the roof props, and with `look`
+## the street look held every frame. `bm`: the city map (the frontage lots past the run's ends, the block depth).
+func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictionary], room_boxes: Array[Dictionary], look: bool) -> void:
+	_clear_dress()
+	if city == null or rooms3d == null or city.model == null or run.is_empty() or pose.is_empty():
+		return
+	var cfg: CityConfig = city.cfg
+	var m: CityModel = city.model
+	var sec: Dictionary = pose["section"]
+	rooms3d.show_section(sec, slots)
+	city.show_outer_ground(false)  # the plane round the city would lid the cut (B2: the street close-up hides it)
+	var shop_in: Array[Dictionary] = shop_inputs(cfg, m, bm, run)
+	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(cfg, shop_in)
+	rooms3d.show_shops(shops, room_boxes)
+	shop_count = shops.size()
+	var roofs: Array[Dictionary] = roof_inputs(cfg, m, shops, shop_in)
+	rooms3d.show_roofs(roofs)
+	roof_count = roofs.size()
+	block_lots = block_depth(bm, run)
+	if look:
+		_street_look(pose, sec)
+	shown = true
+
+
+## Takes the plate off (section, shops, roofs, held uniforms, hidden HQs); the city keeps whatever look it had.
+func clear() -> void:
+	_clear_dress()
+	show_hqs()
+
+
+func _clear_dress() -> void:
+	if rooms3d != null and is_instance_valid(rooms3d):
+		rooms3d.show_section({})
+		rooms3d.show_shops([])
+		rooms3d.show_roofs([])
+	if shown and city != null and is_instance_valid(city):
+		city.show_outer_ground(true)
+	_held.clear()
+	_look_on = false
+	if RenderingServer.frame_pre_draw.is_connected(_hold):
+		RenderingServer.frame_pre_draw.disconnect(_hold)
+	shown = false
+	shop_count = 0
+	roof_count = 0
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_hold):
+		RenderingServer.frame_pre_draw.disconnect(_hold)
+
+
+## Hides the corp HQs standing in the flattened foreground `flat` (prism index -> true; the HQ tiers are prisms with "hq",
+## the landmark a node of its own): the stepped stand-in (CityView3D.hide_stand_in) and the landmark go, so build's run
+## can face away from an HQ block the camera stands over (the ruling: ALL foreground buildings flattened). show_hqs() /
+## clear() bring them back.
+func hide_hqs(flat: Dictionary) -> void:
+	if city == null or city.model == null:
+		return
+	for n: int in flat:
+		var pr: Dictionary = city.model.prisms[n]
+		if not bool(pr.get("hq", false)):
+			continue
+		var corp := StringName(pr["terr"])
+		if _hid_hq.has(corp):
+			continue
+		var lm: Node3D = city.landmarks.get(corp, null)
+		_hid_hq[corp] = lm.visible if lm != null else false
+		if lm != null:
+			lm.visible = false
+		city.hide_stand_in(corp, true)
+
+
+## Brings back the HQs hide_hqs hid (a landmark keeps the stand-in hidden, as place_landmarks leaves it).
+func show_hqs() -> void:
+	if city == null or not is_instance_valid(city):
+		_hid_hq.clear()
+		return
+	for corp: StringName in _hid_hq:
+		var lm: Node3D = city.landmarks.get(corp, null)
+		if lm != null:
+			lm.visible = bool(_hid_hq[corp])
+		else:
+			city.hide_stand_in(corp, false)
+	_hid_hq.clear()
+
+
+## The shop band's inputs (BStreetRooms.shop_fronts): per building cell faced along the run and SHOP_EXT lots past each end,
+## its lowest prism (key, poly, base y), the street point in front of it, its cell.
+static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if bm == null or run.is_empty():
+		return out
+	var cells: Array = run["cells"]
+	var dir: Vector2i = run["dir"]
+	var sd: Vector2i = Vector2i(-dir.y, dir.x) * int(run["frontage_side"])
+	var seen := {}
+	for i in range(-SHOP_EXT, cells.size() + SHOP_EXT):
+		var sl: Vector2i = (cells[0] as Vector2i) + dir * i
+		var k: int = bm.cell_index_at(sl + sd)
+		if k < 0 or seen.has(k):
+			continue
+		seen[k] = true
+		var ps: Array[int] = prisms_on(m, bm.cells[k])
+		var low: int = -1
+		for n in ps:
+			if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
+				low = n
+		if low < 0:
+			continue
+		var sw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5))
+		out.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]),
+			"street": Vector2(sw.x, sw.z), "cell": bm.cells[k]})
+	return out
+
+
+## The prism keys of every frontage building along the run and SHOP_EXT lots past its ends (key -> true): the plate's subject,
+## kept out of the zoom street's occluder melt (CityZoomStreet.set_hosts), so the frontage band never ghosts.
+static func frontage_hosts(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for si: Dictionary in shop_inputs(cfg, m, bm, run):
+		for n in prisms_on(m, si["cell"]):
+			out[int(m.prisms[n]["key"])] = true
+	return out
+
+
+## The roof props' inputs (CityStreetRooms.show_roofs): per shop's building at most zr_net_roof_max_floors tall, the roof of
+## its base prism (the widest; setback crowns are too small for props).
+static func roof_inputs(cfg: CityConfig, m: CityModel, shops: Array[Dictionary], shop_in: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for sh: Dictionary in shops:
+		var k2: int = int(sh["key"])
+		var cell := Rect2i()
+		for si: Dictionary in shop_in:
+			if int(si["key"]) == k2:
+				cell = si["cell"]
+		var low: int = -1
+		for n in prisms_on(m, cell):
+			if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
+				low = n
+		if low < 0:
+			continue
+		var base: float = float(m.prisms[low]["y0"])
+		var top: float = base + float(m.prisms[low]["h"])
+		if top - base > cfg.zr_net_roof_max_floors * cfg.zr_floor_bu:
+			continue
+		out.append({"poly": m.prisms[low]["poly"], "top": top, "n": sh["n"], "key": k2})
+	return out
+
+
+## The frontage block's depth (lots): from the frontage to the next street behind it, the deepest along the run (at most
+## BLOCK_MAX); 1 without a map.
+static func block_depth(bm: BCityMap, run: Dictionary) -> int:
+	if bm == null or run.is_empty():
+		return 1
+	var dir: Vector2i = run["dir"]
+	var sd: Vector2i = Vector2i(-dir.y, dir.x) * int(run["frontage_side"])
+	var deep: int = 1
+	for l: Vector2i in run["cells"]:
+		var k: int = 1
+		while k < BLOCK_MAX and bm.rect.has_point(l + sd * k) and not _street(bm, l + sd * k):
+			k += 1
+		deep = maxi(deep, k - 1)
+	return deep
+
+
+static func _street(bm: BCityMap, l: Vector2i) -> bool:
+	return bm.rect.has_point(l) and bm.street[(l.y - bm.rect.position.y) * bm.rect.size.x + (l.x - bm.rect.position.x)] == 1
+
+
+## The prisms (indices) standing on building cell `c` (not HQ), ascending.
+static func prisms_on(m: CityModel, c: Rect2i) -> Array[int]:
+	var out: Array[int] = []
+	if c.size == Vector2i.ZERO:
+		return out
+	for ck in CityModel.chunk_keys(m.cfg, c):
+		if not m.chunks.has(ck):
+			continue
+		for n: int in (m.chunks[ck]["prisms"] as PackedInt32Array):
+			var pr: Dictionary = m.prisms[n]
+			if not bool(pr.get("hq", false)) and (pr["cell"] as Rect2i).intersects(c) and not out.has(n):
+				out.append(n)
+	out.sort()
+	return out
+
+
+## The street netrun's own look (RouteRig, the street_r2 plates' Godot rig): the lights-out look in full, its environment and
+## fog, the exposure zr_net_exposure, the building / ground uniforms of StreetRouteConfigData.look, the band fade over the
+## frontage block, the quiet lanes, the post's wet reflection plane at the section's grade and the zr_net_post overrides.
+func _street_look(pose: Dictionary, sec: Dictionary) -> void:
+	var cfg: CityConfig = city.cfg
+	if city.whole_look:
+		city.whole_look = false  # the zoom from the city view starts in the whole-city look; the street is the netrun look
+	_look_on = true
+	_base_look()
+	var lk: Dictionary = StreetRouteConfigData.shipped().look
+	var lane := city.lane_material()
+	if lane != null:
+		lane.shader = load("res://shaders/city/route_lane.gdshader")
+		lane.set_shader_parameter(&"street_gain", float(lk["lane"]["gain"]))
+		lane.set_shader_parameter(&"lane_sat", float(lk["lane"]["sat"]))
+	var bu: Dictionary = uniforms(lk["building"])
+	bu["haze_k"] = float((lk["haze"] as Array)[1])
+	bu["win_top_fade"] = cfg.zr_net_win_top_fade
+	bu["win_top_keep"] = cfg.zr_net_win_top_keep
+	for bk: String in cfg.zr_net_building:
+		bu[bk] = cfg.zr_net_building[bk]
+	if cfg.zr_net_band_fade_depth_bu > 0.0:
+		var mid: Vector2 = pose["mid"]
+		var look: Vector2 = pose["look"]
+		var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 0.5)
+		var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 1.5) - fw
+		var ln := Vector2(lw.x, lw.z).normalized()
+		var depth_bu: float = float(block_lots) * cfg.lot_bu if cfg.zr_net_band_fade_block else cfg.zr_net_band_fade_depth_bu
+		bu["band_fade"] = Vector4(float(sec["grade"]) + cfg.zr_net_band_fade_floors * cfg.zr_floor_bu, cfg.zr_net_band_fade_len * cfg.zr_floor_bu,
+			cfg.zr_net_band_fade_keep, depth_bu)
+		bu["band_line"] = Vector4(fw.x, fw.z, ln.x, ln.y)
+	_held.append([city.building_material(), bu])
+	if city.post_material() != null:
+		var post: Dictionary = {"aaa_wr_plane_y": float(sec["grade"])}
+		if cfg.zr_net_wr_march != Vector4.ZERO:
+			post["aaa_wr_march"] = cfg.zr_net_wr_march
+			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
+		post.merge(cfg.zr_net_post, true)
+		_held.append([city.post_material(), post])
+	if not RenderingServer.frame_pre_draw.is_connected(_hold):
+		RenderingServer.frame_pre_draw.connect(_hold)
+	_hold()
+
+
+## The netrun look in full, its environment and exposure (set again by _hold whenever the city's own look code takes it back).
+func _base_look() -> void:
+	var lk: Dictionary = StreetRouteConfigData.shipped().look
+	city.set_look_blend(1.0)
+	NetrunShaderKit.configure_environment(city.environment())
+	city.set_aaa_exposure(city.cfg.zr_net_exposure if city.cfg.zr_net_exposure > 0.0 else float((lk["exposure"] as Array)[1]))
+
+
+func _hold() -> void:
+	if _look_on and city != null and is_instance_valid(city) and city.look_blend < 1.0:
+		_base_look()
+	for pair: Array in _held:
+		var mat: ShaderMaterial = pair[0]
+		if mat == null or not is_instance_valid(mat):
+			continue
+		var d: Dictionary = pair[1]
+		for k: String in d:
+			if mat.get_shader_parameter(StringName(k)) != d[k]:
+				mat.set_shader_parameter(StringName(k), d[k])
+
+
+## Shader uniforms from a config dictionary (arrays of 2 / 3 / 4 numbers to vectors, numbers to floats, bools kept).
+static func uniforms(d: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for k: String in d:
+		var v: Variant = d[k]
+		if v is Array:
+			var a: Array = v
+			out[k] = Vector2(float(a[0]), float(a[1])) if a.size() == 2 else (Vector4(float(a[0]), float(a[1]), float(a[2]), float(a[3])) if a.size() == 4 else Vector3(float(a[0]), float(a[1]), float(a[2])))
+		else:
+			out[k] = v if v is bool else float(v)
+	return out
