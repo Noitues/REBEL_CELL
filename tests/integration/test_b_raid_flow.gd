@@ -320,6 +320,28 @@ func test_restart_raid_goes_back_to_the_raid_start() -> void:
 	assert_true(game.view is BRaidView)
 
 
+## SC4f: RESTART RAID and the planning forecast chips (HOLDS / FALLS / HQ) draw only while the dev strip is shown; UNDO stays.
+func test_restart_and_forecast_chips_are_dev_only() -> void:
+	_load_brief("01_seed2_won.json", 0)
+	_press("Primary")
+	assert_true(game.dev_strip)
+	assert_true(_view().buttons.has("RestartRaid"), "strip on: RESTART RAID")
+	var fc := func() -> int:
+		var n: int = 0
+		for id in ["Falls", "Holds", "HqForecast"]:
+			if _view().moments.find_child(id, true, false) != null:
+				n += 1
+		return n
+	assert_gt(fc.call(), 0, "strip on: the planning forecast chip")
+	game.set_dev_strip(false)
+	assert_true(game.view is BRaidView)
+	assert_false(_view().buttons.has("RestartRaid"), "strip off: no RESTART RAID")
+	assert_true(_view().buttons.has("undo"), "UNDO stays a player control")
+	assert_eq(fc.call(), 0, "strip off: no forecast chip")
+	game.set_dev_strip(true)
+	assert_true(_view().buttons.has("RestartRaid"))
+
+
 ## v42 route slots (golden seed 2, briefing 2 (v47: raid 1 stop 2) as its bot planned it: a street device in hand, one on the map, weapons docked):
 ## a held street device lights the route slots, the weapon-held ones too, refused as "weapon here"; a held weapon is
 ## refused by the slot the barricade holds; both refusals carry the rules' sentence and send no move. The roster's

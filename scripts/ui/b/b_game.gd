@@ -306,6 +306,8 @@ func refresh() -> void:
 		return
 	if sc != _view_script:
 		_set_view(sc)
+	if view is BRaidView:
+		(view as BRaidView).dev = dev_strip
 	(view as BView).refresh(gs)
 	# SC2b (A-159 item 5): the raid view's HQ tape / Heat / credits chips are the plate's single bar, so the host's
 	# status text is not drawn there (it stays in the tree: it anchors the credit flights).
