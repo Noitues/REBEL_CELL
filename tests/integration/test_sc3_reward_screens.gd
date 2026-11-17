@@ -159,7 +159,7 @@ func test_page_seams_and_words() -> void:
 	var key: String = gs.c.offer.cards[0]
 	(v.items["card:" + key] as BaseButton).pressed.emit()
 	v = game.view as BRewardScreen
-	assert_true((v.items["card:" + key] as BRewardCard).selected, "the pressed card is selected")
+	assert_true((v.items["card:" + key] as BRewardSticker).selected, "the pressed card is selected")
 	assert_not_null(v.find_child("DeckPencil", true, false), "the deck pencil counts the picked card")
 	var fl: Array[Dictionary] = v.reward_flights()
 	assert_true(fl.any(func(e: Dictionary) -> bool: return e["to"] == "deck" and e["from"] is Vector2), "the card flies to the deck")
