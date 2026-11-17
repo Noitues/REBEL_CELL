@@ -14113,3 +14113,29 @@ netrun deferred.
 ## SC4a: dev strip behind a flag (2026-11-17)
 - Decision: `CampaignConfigData.b_dev_strip` (default true, campaign_config.tres) sets whether the B game host draws its dev strip (SEED in the status text, SAVE / LOAD / RESTART FIGHT / LOG buttons, the F2 log) at start. F3 toggles it at runtime (`BGame.dev_strip`, `set_dev_strip`); the player view keeps MENU and HEAT / HQ / CREDITS. The status label stays in the tree (it anchors the credit flights). Default is SHOWN because the designer plays with seeded saves, restart and the log; captures turn it off with F3 / `set_dev_strip(false)`.
 - SC4a findings: end_05 (a lost campaign showing the won memo) is a capture-harness artifact (it sets only `c.result = "lost"`). The reward_10 HEAT +8 sticker is the pending clear Heat (`clear_heat`, applied by `_after_street` when the street ends), so the HUD is not stale: a wording / timing question for the designer. The worm prompt printed segment indices, now the wheel's pick numbers (`DefaceMarks.pick_words`).
+
+## Netrun street B4 in game (art lane A, branch art/netrun-b4, 2026-11-17)
+Designer pick A-169: build the netrun street concept B4 ("Down the wet street") in game. Art owns the 3D street look, room
+state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / minimap / GO and GRID VIEW structure.
+- **Route-state tokens** (`NetrunStreetInk`, scripts/ui/kit/netrun_street_ink.gd, merged to port-campaign-b at f74e535e7):
+  walked CELL_ACID, next RING_AVAILABLE, hovered CELL_PINK, ahead RING_UNAVAILABLE (dashed), cut off RING_CUT + hatch
+  (TEXT_LO at 0.55). Shared with build's ROUTE KEY and minimap; names and values stay stable.
+- **Camera** (`BStreetStage.b4_cam`, CityConfig `zr_b4_*`): the plate camera turned toward the run's heading, fixed angle,
+  aim tracking the current room's layer (`zr_b4_lead_lots` ahead), fit keeping the layers from one behind the current one
+  to the end in frame. B4's concept angle (21 deg down, 34 deg along) was tuned in game to **15 deg down, 50 deg along**:
+  on the real procedural street (a longer run than the concept's block) 21 / 34 framed the whole run from far above, so
+  the rooms read as a map; the lower, more along-the-street view brings the near rooms closer (golden plate
+  street_decision). Both are config.
+- **Atmosphere:** rain sheets and depth haze as the netrun look's held post (`zr_b4_post`), scaled by `zr_b4_rain_k` and
+  `zr_b4_haze_k` (0 turns each off) for low-end machines.
+- **Room state light:** next rooms back-lit (x `zr_b4_next_k`), hovered x `zr_b4_hover_k`, ahead half-lit (`zr_b4_ahead_k`,
+  wall cut), cut off shown dark (`zr_b4_cut_k`, no lamp) with the hatch drawn over them; B4's ground-row fix on section-slot
+  rooms (emission x0.45, light x0.4, spill x0.5). The plate's lit walkways are off under B4 (`zr_b4_walkways`); the route
+  is the overlay's.
+- **Marks** (`NetrunB4Marks`, screen space from the live camera): stickers on the room lintels with a state ring (min size
+  `zr_b4_sticker_min_px` so far layers keep a readable sticker), frames on next / hovered rooms, curved links (walked lime,
+  next orange, hovered onward pink, ahead white dashes, cut-off links omitted), L1..Ln ticks on the road centre, neutral
+  pencil labels YOU / JACK IN / THE VAULT, the vault's red loop and a searchlight beam from the vault into the sky. The
+  room word chips (pass 5) are not drawn under B4 (R-codes and words are the hover card's).
+- Open questions for the designer: (a) the camera angle change above (15 / 50 against B4's 21 / 34); (b) the far layers'
+  stickers still overlap where two rooms of one layer stand close in depth (no de-overlap yet): accept, or nudge them apart?
