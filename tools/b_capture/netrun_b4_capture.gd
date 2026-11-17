@@ -1,0 +1,197 @@
+extends Node
+## Art lane A (netrun street B4, designer pick A-169): captures the real game's netrun street mid-run with a room hovered, at
+## 1920x1080, for the side-by-side against the B4 concept (D:/rc_tmp/critic/alts/netrun_street/alt_B4.png). Plays a seeded
+## Campaign B with the flow driver (as critic_world_capture's netrun group) until the first street's path reaches `--mid`
+## rooms, saves that campaign (`<out>/mid_run_save.txt`, reloaded with `--load=` to skip the play), then shoots the street
+## unhovered and with the most central option hovered (the mouse's own path: a motion over the room). Windowed only:
+##   python tools/run_windowed.py --log <log> --timeout 1800 -- --resolution 1920x1080 --fixed-fps 30 \
+##       res://tools/b_capture/netrun_b4_capture.tscn -- --out=<dir> [--seed=7] [--mid=3] [--load=<save>] [--tag=<prefix>]
+## Saves <out>/<tag>_NN_<state>.png and <out>/shots_<tag>.json; prints B4CAP lines.
+
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const MAX_STEPS := 6000
+const CITY_WAIT_CAP := 3000
+const SETTLE := 60
+const SIZE_SETTLE := 10
+const SIZE_TRIES := 8
+const SIZE_TOL := 2
+const IDLE_FRAMES := 20
+const IDLE_CAP := 900
+const SAVE_FILE := "mid_run_save.txt"
+
+var _out := "user://netrun_b4_capture"
+var _seed := 7
+var _mid := 3
+var _load := ""
+var _tag := "netrun_b4"
+var _size := Vector2i(1920, 1080)
+var game: BGame = null
+var _n := 0
+var _shots: Array = []
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.trim_prefix("--out=")
+		elif a.begins_with("--seed="):
+			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--mid="):
+			_mid = int(a.trim_prefix("--mid="))
+		elif a.begins_with("--load="):
+			_load = a.trim_prefix("--load=")
+		elif a.begins_with("--tag="):
+			_tag = a.trim_prefix("--tag=")
+	DirAccess.make_dir_recursive_absolute(_out)
+	Settings.resolution = _size
+	Settings.apply_display()
+	game = load("res://scenes/b/b_game.tscn").instantiate()
+	add_child(game)
+	game.set_dev_strip(false)
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+## Re-asks the window until the root frame is `_size` (as critic_world_capture).
+func _settle_size() -> void:
+	var last := Vector2i.ZERO
+	for i in SIZE_TRIES:
+		await _frames(SIZE_SETTLE)
+		var got: Vector2i = get_viewport().get_texture().get_size()
+		if got.x <= 0 or (absi(got.x - _size.x) <= SIZE_TOL and absi(got.y - _size.y) <= SIZE_TOL):
+			return
+		if got == last:
+			var k: Vector2 = Vector2(_size) / Vector2(got)
+			Settings.resolution = Vector2i((Vector2(Settings.resolution) * Vector2(sqrt(k.x), sqrt(k.y))).round())
+			Settings.apply_display()
+			last = Vector2i.ZERO
+		else:
+			last = got
+
+
+func _shot(state: String, settle: int = SETTLE) -> void:
+	await _frames(settle)
+	await RenderingServer.frame_post_draw
+	var img: Image = get_viewport().get_texture().get_image()
+	if img.get_size() != _size:
+		img.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)
+	_n += 1
+	var file: String = "%s_%02d_%s.png" % [_tag, _n, state]
+	img.save_png(_out.path_join(file))
+	_shots.append({"file": file, "state": state})
+	print("B4CAP shot %s" % file)
+
+
+func _run() -> void:
+	await _frames(3)
+	await _settle_size()
+	print("B4CAP seed=%d frame=%s" % [_seed, str(get_viewport().get_texture().get_size())])
+	if _load != "":
+		game.save_path = _load
+		if not game.load_game():
+			print("B4CAP load refused %s" % _load)
+			get_tree().quit(1)
+			return
+	else:
+		await _play_to_mid()
+	var c: BCampaignState = game.gs.c
+	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
+		var v: Control = await _street_view()
+		if v != null:
+			print("B4CAP street=%s path=%s pos=%d" % [c.street.name, str(c.street.path), c.street.pos])
+			var mk: Variant = v.get("marks")
+			print("B4CAP beam=%s ticks=%d cam_eye=%s" % [str((mk as NetrunB4Marks).data.get("beam", "none")) if mk != null else "no marks",
+				((mk as NetrunB4Marks).data.get("ticks", []) as Array).size() if mk != null else 0,
+				str((v.get("cam") as CityIsoCamera).eye()) if v.get("cam") != null else "none"])
+			await _shot("mid_run")
+			var h: int = _hover_pick(v)
+			if h >= 0:
+				var mv := InputEventMouseMotion.new()
+				mv.position = (v.call("room_rect", h) as Rect2).get_center()
+				v.call("_web_input", mv)
+				if int(v.get("hover_room")) != h:
+					v.call("set_hover", h)
+				await _frames(IDLE_FRAMES)
+				print("B4CAP hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
+				await _shot("mid_run_hover")
+	else:
+		print("B4CAP missing mid_run (screen %s)" % c.screen)
+	var mf := FileAccess.open(_out.path_join("shots_%s.json" % _tag), FileAccess.WRITE)
+	mf.store_string(JSON.stringify(_shots, "  "))
+	mf.close()
+	print("B4CAP done %d shots" % _shots.size())
+	await _frames(5)
+	get_tree().quit(0)
+
+
+## Plays the flow driver's moves until the first street's path holds `_mid` rooms on the street screen; saves the campaign.
+func _play_to_mid() -> void:
+	game.new_campaign(_seed)
+	var first_street := ""
+	for step in MAX_STEPS:
+		var c: BCampaignState = game.gs.c
+		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and not _busy():
+			if first_street == "":
+				first_street = c.street.name
+			if c.street.name == first_street and c.street.path.size() >= _mid:
+				var f := FileAccess.open(_out.path_join(SAVE_FILE), FileAccess.WRITE)
+				f.store_string(BCampaignSave.to_text(BCampaignSave.save(game.gs)))
+				f.close()
+				print("B4CAP saved %s" % _out.path_join(SAVE_FILE))
+				return
+		var m: String = Driver.next_move(game.gs)
+		if m == "":
+			return
+		if not bool(game.apply_intent(m)["ok"]):
+			print("B4CAP refused %s" % m)
+			return
+		MotionSkip.complete_all(game)
+		await _frames(2)
+
+
+func _busy() -> bool:
+	if game.jacking or (game.jack != null and game.jack.playing()) or (game.fx != null and game.fx.playing()):
+		return true
+	return false
+
+
+func _street_view() -> Control:
+	for i in CITY_WAIT_CAP:
+		if not _busy():
+			break
+		await get_tree().process_frame
+	var v: Control = game.view if game.view != null and game.view.has_method("can_dock") else null
+	if v == null:
+		return null
+	for i in CITY_WAIT_CAP:
+		if bool(v.call("city_built")) and v.get("_city") != null and (v.get("_city") as CityView3D).model != null:
+			break
+		await get_tree().process_frame
+	await _frames(IDLE_FRAMES)
+	var z: CityZoomToRun = v.get("zoom")
+	if z != null and is_instance_valid(z) and z.playing:
+		z.complete_motion()
+	var mo: BStreetMotion = v.get("motion")
+	if mo != null and is_instance_valid(mo) and mo.playing():
+		mo.complete_motion()
+	await _frames(SETTLE)
+	return v
+
+
+## The option to hover: the next room furthest along the street's layers' middle (ties by id): the central one on screen.
+func _hover_pick(v: Control) -> int:
+	var best := -1
+	var best_d := INF
+	var ids: Array = (v.call("next_ids") as Array).duplicate()
+	IdSort.sort_ids(ids)
+	var mid: Vector2 = v.size * 0.5
+	for id in ids:
+		var r: Rect2 = v.call("room_rect", int(id))
+		if r.has_area() and r.get_center().distance_to(mid) < best_d:
+			best_d = r.get_center().distance_to(mid)
+			best = int(id)
+	return best
