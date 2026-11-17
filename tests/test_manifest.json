@@ -685,6 +685,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_netrun_street_integrated.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_campaign_save.gd": {
 			"seconds": 300.0,
 			"tier": "full"

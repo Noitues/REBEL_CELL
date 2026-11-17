@@ -17,11 +17,10 @@ extends RefCounted
 const WINDOW_LAYERS := 3.5
 ## The most rooms in full (A-127: the current room and its options only).
 const MAX_FULL_ROOMS := 6
-## Placeholder room marker until art has room art: width (BU) and the share of a floor's height it fills, standing one
-## floor up on its building's center.
+## The hit size of a room on the iso framing (headless, the fallback): width (BU) and the share of a floor's height it fills
+## round the room's anchor (the box's middle, `_marker_world`; art: the room art is the cutaway, BStreetRooms / CityStreetRooms).
 const ROOM_W_BU := 2.6
 const ROOM_FILL := 0.8
-const ROOM_LIFT_FLOORS := 1.0
 ## The smallest marker on screen (px): a sparse street (the Solace lawn) is framed wide, the markers keep this size.
 const ROOM_MIN_PX := Vector2(40, 22)
 ## Art (the in-street pose): the largest marker on screen (px), so a room near the lens stays a marker on its building.
@@ -150,12 +149,35 @@ static func fit_in_rect(cam: CityIsoCamera, pts: Array[Vector3], margin: float, 
 	cam.target = o + f * ((0.0 - o.y) / f.y)
 
 
-## The world point a room's marker stands on: its building's center, ROOM_LIFT_FLOORS floors up; an underground room
-## (RC2) halfway down its depth below grade, under its open lot. Art seam: the below-grade marker point.
+## The world point a room stands on: the centre of its box (art, B-106 / B-107: BStreetRooms.room_box, the record's "box" when
+## the view placed it on its drawn building, else from the record's cell): a street room on its building's ground-floor
+## storefront facing the street, an underground room (RC2) below grade under its open lot. The room's anchor for the
+## framing, the hit rect and the cutaway.
 static func _marker_world(cfg: CityConfig, rec: Dictionary, ground_y: float) -> Vector3:
-	if bool(rec.get("underground", false)):
-		return CityIsoCamera.lot_to_world(cfg, rec["pos"], ground_y - float(rec.get("depth_bu", 0.0)) * 0.5)
-	return CityIsoCamera.lot_to_world(cfg, rec["pos"], ground_y + ROOM_LIFT_FLOORS * cfg.zr_floor_bu)
+	return _box_of(cfg, rec, ground_y)["centre"]
+
+
+## Room `rec`'s box: its "box" (placed by the view) or BStreetRooms.room_box on its cell.
+static func _box_of(cfg: CityConfig, rec: Dictionary, ground_y: float) -> Dictionary:
+	var box: Dictionary = rec.get("box", {})
+	return box if not box.is_empty() else BStreetRooms.room_box(cfg, rec, ground_y)
+
+
+## The screen size (px) of room `rec`'s box placed by `px(world) -> Vector2` (its corners' bounds); Vector2.ZERO when a corner
+## is behind the eye.
+static func _box_px(cfg: CityConfig, rec: Dictionary, ground_y: float, px: Callable) -> Vector2:
+	var r := Rect2()
+	var first := true
+	for w: Vector3 in BStreetRooms.corners(_box_of(cfg, rec, ground_y)):
+		var p: Vector2 = px.call(w)
+		if p == Vector2.INF:
+			return Vector2.ZERO
+		if first:
+			r = Rect2(p, Vector2.ZERO)
+			first = false
+		else:
+			r = r.expand(p)
+	return r.size
 
 
 static func _g(ground: Callable, lot: Vector2) -> float:
@@ -170,8 +192,8 @@ static func city_room_rect(cfg: CityConfig, cam: CityIsoCamera, rec: Dictionary,
 	var c: Vector2 = cam.project(_marker_world(cfg, rec, _g(ground, rec["pos"])))
 	if c == Vector2.INF:
 		return Rect2()
-	var bu_px: float = cam.bu_per_px()
-	var sz := (Vector2(ROOM_W_BU, cfg.zr_floor_bu * ROOM_FILL) / maxf(bu_px, 0.0001)).max(ROOM_MIN_PX)
+	# the iso framing (headless, the fallback) keeps RC1b's hit size round the room's anchor
+	var sz := (Vector2(ROOM_W_BU, cfg.zr_floor_bu * ROOM_FILL) / maxf(cam.bu_per_px(), 0.0001)).max(ROOM_MIN_PX)
 	return Rect2(c - sz * 0.5, sz)
 
 
@@ -197,6 +219,345 @@ static func street_px(cfg: CityConfig, cam: CityIsoCamera, poly: PackedVector2Ar
 		var p: Vector2 = cam.project(CityIsoCamera.lot_to_world(cfg, lp, _g(ground, lp)))
 		if p != Vector2.INF:
 			out.append(p)
+	return out
+
+
+# ---------------------------------------------------------------- art: the frontage pose (designer ruling, the netrun street plates)
+
+## Designer ruling (2026-11-16, via the art lead): "Netruns should be a single straight street. We should be looking at the
+## buildings on that street. We should flatten all foreground buildings and other models between the camera and the netrun
+## buildings. Our netrun should look like the golden plate of the netrun street." The camera of the netrun street plates
+## (CityZoomRules.street_cam: zr_ppb_target px per BU on the frontage, zr_fov, eye zr_eye_bu over the ground, a level look,
+## the horizon at zr_horizon) square on to ONE straight stretch of the real netrun street, looking across it at the frontage
+## that holds the step's rooms. Until the rules lay every street straight with its rooms on one frontage (build), the
+## stretch is the longest straight run of `poly` (constant lot step) holding the most counted rooms (the current room and
+## its options; ties: the run holding the zoom room, then the longer run, then the first), the faced side the one holding
+## most of them (ties: the zoom room's side), the frame centred along the run on their middle. Returns {cam, run: Vector2i
+## (first, last index of the run on poly), look: Vector2 (unit lot vector across the street, toward the frontage),
+## frontage: Vector2 (lot point on the frontage line at the frame's centre), fits: bool (every counted room on the faced
+## frontage of the run and its rect in `safe`), off: Array[int] (the counted rooms that are not)}; {} without a street.
+static func frontage_pose(cfg: CityConfig, poly: PackedVector2Array, s: StreetState, rooms: Dictionary, viewport: Vector2,
+		safe: Rect2, ground: Callable = Callable()) -> Dictionary:
+	if poly.size() < 2:
+		return {}
+	var runs: Array[Vector2i] = straight_runs(poly)
+	var ids: Array[int] = counted(s)
+	var zr: int = zoom_room(s)
+	var best: Vector2i = runs[0]
+	var best_k := Vector3(-1.0, -1.0, -1.0)
+	for r in runs:
+		var n := 0
+		var has_zoom := 0
+		for id in ids:
+			var rec: Dictionary = rooms.get(id, {})
+			if rec.is_empty():
+				continue
+			var a: int = int(rec.get("along", -1))
+			if a >= r.x and a <= r.y:
+				n += 1
+				if id == zr:
+					has_zoom = 1
+		var k := Vector3(float(n), float(has_zoom), float(r.y - r.x))
+		if k > best_k:
+			best_k = k
+			best = r
+	var head: Vector2 = (poly[best.y] - poly[best.x]).normalized() if best.y > best.x else Vector2.RIGHT
+	var left := Vector2(-head.y, head.x)
+	# the side of each counted room on the run: + left, - right of the heading
+	var side_n := {1: 0, -1: 0}
+	var zoom_side: int = 0
+	for id in ids:
+		var rec: Dictionary = rooms.get(id, {})
+		if rec.is_empty():
+			continue
+		var a: int = int(rec.get("along", -1))
+		if a < best.x or a > best.y:
+			continue
+		var sd: int = _side_of(rec, poly, a, left)
+		side_n[sd] = int(side_n[sd]) + 1
+		if id == zr:
+			zoom_side = sd
+	var side: int = 1 if int(side_n[1]) > int(side_n[-1]) else (-1 if int(side_n[-1]) > int(side_n[1]) else (zoom_side if zoom_side != 0 else 1))
+	var look: Vector2 = left * float(side)
+	# the frame's centre along the run: the middle of the faced rooms (all counted rooms on the run when none faces)
+	var lo := INF
+	var hi := -INF
+	for id in ids:
+		var rec: Dictionary = rooms.get(id, {})
+		if rec.is_empty():
+			continue
+		var a: int = int(rec.get("along", -1))
+		if a < best.x or a > best.y or _side_of(rec, poly, a, left) != side:
+			continue
+		var t: float = (Vector2(rec["street"]) + Vector2(0.5, 0.5) - poly[best.x]).dot(head)
+		lo = minf(lo, t)
+		hi = maxf(hi, t)
+	if lo == INF:
+		lo = 0.0
+		hi = (poly[best.y] - poly[best.x]).length()
+	var mid: Vector2 = poly[best.x] + head * ((lo + hi) * 0.5)
+	var front: Vector2 = mid + look * 0.5  # the street lot's edge on the faced side: the frontage line
+	var cam: CityIsoCamera = plate_cam(cfg, mid, look, viewport, ground)
+	var off: Array[int] = []
+	var px := func(w: Vector3) -> Vector2: return pose_px(cam, w)
+	for id in ids:
+		var rec: Dictionary = rooms.get(id, {})
+		if rec.is_empty():
+			off.append(id)
+			continue
+		var a: int = int(rec.get("along", -1))
+		var rr: Rect2 = pose_room_rect(cfg, cam, rec, ground, px)
+		if a < best.x or a > best.y or _side_of(rec, poly, a, left) != side or not rr.has_area() or not safe.encloses(rr):
+			off.append(id)
+	return {"cam": cam, "run": best, "look": look, "frontage": front, "fits": off.is_empty(), "off": off,
+		"section": section_of(cfg, cam, mid, head, look, ground)}
+
+
+## The golden plate's camera (designer: golden_plates/hq_rebel_cell_decision.png, "that is the look we are striving for"):
+## high oblique and square on to the street, `zr_net_pitch_deg` (23.8) down, the plate's 30 mm lens as a horizontal fov
+## (`zr_net_fov_h_deg`, 61.9 on a 36 mm sensor), no lens shift (the plate's is a few hundredths: left out so the view's
+## Camera3D stays a plain perspective and room_rect stays exact); framing `zr_net_frame_w_bu` across at the aim, which is
+## `zr_net_aim_lots` lots from the street lot centre `mid` (lots) toward the camera, `zr_net_aim_bu` over the ground.
+static func plate_cam(cfg: CityConfig, mid: Vector2, look: Vector2, viewport: Vector2, ground: Callable = Callable()) -> CityIsoCamera:
+	var c := CityIsoCamera.new()
+	var l: Vector2 = look.normalized()
+	c.viewport = viewport
+	c.yaw_deg = rad_to_deg(atan2(-l.y, l.x))
+	c.pitch_deg = cfg.zr_net_pitch_deg
+	c.fov_deg = cfg.zr_net_fov_h_deg
+	c.shift_y = 0.0
+	c.near_bu = cfg.zr_near
+	var d: float = cfg.zr_net_frame_w_bu * 0.5 / tan(deg_to_rad(c.fov_deg) * 0.5)
+	c.ortho = 2.0 * d * tan(deg_to_rad(c.fov_deg) * 0.5)
+	var aim_lot: Vector2 = mid - l * cfg.zr_net_aim_lots
+	c.target = CityIsoCamera.lot_to_world(cfg, aim_lot, _g(ground, aim_lot) + cfg.zr_net_aim_bu)
+	return c
+
+
+## The ground's section along the near side of the street (the plate: the ground in front of the street is cut open, the
+## below-grade tiers showing): {a, b: Vector2 (world x/z ends of the near curb line, along the run), look: Vector2 (unit world
+## x/z toward the frontage), grade: float (BU, the ground at the curb), depth: float (BU, `zr_net_section_depth_bu`), width:
+## float (BU, how far toward the camera it reaches, out past the frame's foot), top: float (BU, the cut's top: over the
+## highest ground the cut spans)}. The view cuts the ground over it and draws
+## its tiers (CityStreetRooms.show_section).
+## `grade`: the curb grade (BU) when the caller knows it (RC3: gs.street_run().section.grade_bu), NAN = sampled from `ground`.
+static func section_of(cfg: CityConfig, cam: CityIsoCamera, mid: Vector2, head: Vector2, look: Vector2, ground: Callable,
+		grade: float = NAN) -> Dictionary:
+	var curb: Vector2 = mid - look * 0.5
+	var cw: Vector3 = CityIsoCamera.lot_to_world(cfg, curb)
+	var hw: Vector3 = CityIsoCamera.lot_to_world(cfg, curb + head) - cw
+	var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, curb + look) - cw
+	var h2 := Vector2(hw.x, hw.z).normalized()
+	var l2 := Vector2(lw.x, lw.z).normalized()
+	var half: float = cfg.zr_net_frame_w_bu * cfg.zr_net_section_len_k * 0.5
+	var c2 := Vector2(cw.x, cw.z)
+	var e: Vector3 = cam.eye()
+	var g: float = _g(ground, curb) if is_nan(grade) else grade
+	var width: float = maxf(Vector2(e.x, e.z).distance_to(c2) * cfg.zr_net_section_w_k, cfg.lot_bu)
+	# the cut's top: over the highest ground it spans (a street at the foot of a rise: the rise toward the camera goes too)
+	var top: float = g + cfg.zr_net_section_over_bu
+	if ground.is_valid():
+		var hl: float = half / cfg.lot_bu
+		var wl: float = width / cfg.lot_bu
+		for i in 9:
+			for j in 5:
+				var p: Vector2 = curb + head * (hl * (float(i) / 4.0 - 1.0)) - look * (wl * float(j) / 4.0)
+				top = maxf(top, float(ground.call(p)) + cfg.zr_net_section_over_bu)
+	return {"a": c2 - h2 * half, "b": c2 + h2 * half, "look": l2, "grade": g, "top": top,
+		"depth": cfg.zr_net_section_depth_bu, "width": width}
+
+
+# ---------------------------------------------------------------- art: the plate view on build's street run (RC3)
+
+## The plate pose on build's straight street run `run` (gs.street_run(): cells, dir, frontage_side, center_lot, section): the
+## plate camera (plate_cam) on the run's centre lot looking at its frontage, and the section at build's curb grade for that
+## lot. Same keys as frontage_pose ({cam, run, look, frontage, fits, off, section}) plus head (unit lot vector along the run),
+## mid (the centre lot's centre, lots) and grade; {} for an empty run.
+static func run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, ground: Callable = Callable()) -> Dictionary:
+	if run.is_empty() or (run.get("cells", []) as Array).is_empty():
+		return {}
+	var cells: Array = run["cells"]
+	var dir: Vector2i = run["dir"]
+	var side: int = int(run["frontage_side"])
+	var look := Vector2(Vector2i(-dir.y, dir.x) * side)
+	var head := Vector2(dir)
+	var cl: Vector2i = run["center_lot"]
+	var mid: Vector2 = Vector2(cl) + Vector2(0.5, 0.5)
+	var cam: CityIsoCamera = plate_cam(cfg, mid, look, viewport, ground)
+	var grade: float = run_grade(run, cl)
+	return {"cam": cam, "run": Vector2i(0, cells.size() - 1), "look": look, "head": head, "mid": mid, "frontage": mid + look * 0.5,
+		"fits": true, "off": [], "grade": grade, "section": section_of(cfg, cam, mid, head, look, ground, grade)}
+
+
+## Build's curb grade (BU) at run lot `lot` (RC3 section.grade_bu, per run lot); NAN when the run has none for it.
+static func run_grade(run: Dictionary, lot: Vector2i) -> float:
+	var cells: Array = run.get("cells", [])
+	var g: PackedFloat32Array = (run.get("section", {}) as Dictionary).get("grade_bu", PackedFloat32Array())
+	var i: int = cells.find(lot)
+	return float(g[i]) if i >= 0 and i < g.size() else NAN
+
+
+## The section slot (CityStreetRooms.show_section) of an underground room of `run` (its contract record `room`: tier 0 under the
+## road, 1 the lower drop; x_along_bu from the run's first lot centre along `dir`) on section `sec`: {at: share of the section's
+## length, tier, w: BU}. {} for a room above grade.
+static func under_slot(cfg: CityConfig, sec: Dictionary, run: Dictionary, room: Dictionary) -> Dictionary:
+	var tier: int = int(room.get("tier", -1))
+	if tier < 0 or sec.is_empty():
+		return {}
+	var c0: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(run["cells"][0]) + Vector2(0.5, 0.5))
+	var d: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(run["cells"][0]) + Vector2(0.5, 0.5) + Vector2(run["dir"])) - c0
+	var dw := Vector2(d.x, d.z).normalized()
+	var p: Vector2 = Vector2(c0.x, c0.z) + dw * float(room.get("x_along_bu", 0.0))
+	var a: Vector2 = sec["a"]
+	var b: Vector2 = sec["b"]
+	var length: float = maxf(a.distance_to(b), 0.001)
+	return {"at": (p - a).dot((b - a) / length) / length, "tier": mini(tier, 1), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0}
+
+
+## The box of section slot `slot` (under_slot) on section `sec`: a room `slot.w` wide let into its tier's wall (tier 0 the
+## tunnel's back wall, recessed zr_net_section_recess_bu under the road; tier 1 the drop wall), zr_room_floors storeys tall,
+## zr_room_depth_bu x zr_net_section_slot_depth_k deep, open toward the camera (a BStreetRooms box, "underground" false: the
+## section holds it open). The same maths CityStreetRooms.show_section cuts the wall's hole with.
+static func slot_box(cfg: CityConfig, sec: Dictionary, slot: Dictionary) -> Dictionary:
+	if sec.is_empty() or slot.is_empty():
+		return {}
+	var a: Vector2 = sec["a"]
+	var b: Vector2 = sec["b"]
+	var to: Vector2 = -(sec["look"] as Vector2)
+	var g: float = float(sec["grade"])
+	var dd: float = float(sec["depth"])
+	var s_dir: Vector2 = (b - a).normalized()
+	var length: float = a.distance_to(b)
+	var wu: float = float(sec["width"]) * cfg.zr_net_section_ledge_w_k
+	var yu: float = g - dd * cfg.zr_net_section_ledge_k
+	var yl: float = g - dd
+	var up: bool = int(slot.get("tier", 1)) == 0
+	var ar: Vector2 = a - to * cfg.zr_net_section_recess_bu
+	var da: Vector2 = a + to * wu
+	var c: Vector2 = (ar if up else da) + s_dir * (length * float(slot["at"]))
+	var rh: float = cfg.zr_room_floors * cfg.zr_floor_bu
+	var sdepth: float = cfg.zr_room_depth_bu * cfg.zr_net_section_slot_depth_k
+	var y0: float = yu if up else yl
+	var ctr: Vector2 = c - to * (sdepth * 0.5)
+	return {"centre": Vector3(ctr.x, y0 + rh * 0.5, ctr.y), "half": Vector3(float(slot["w"]) * 0.5, rh * 0.5, sdepth * 0.5),
+		"s": s_dir, "t": -to, "door": c, "base": y0, "top": y0 + rh, "underground": false}
+
+
+## Room record `rec` (gs.room_lot on RC3: place, storey, tier, x_along_bu ...) with its box on the plate pose `rp` (run_pose
+## of `run`): a frontage room cut at its storey in its building (BStreetRooms.storey_box over `m`'s prisms on its cell), an
+## underground room in its tier's section slot at x_along_bu (under_slot / slot_box; the slot kept under "slot"), anything
+## else (a street fallback, no model) its plain box (BStreetRooms.with_box). Pure: the same records give the same boxes.
+static func plate_room(cfg: CityConfig, m: CityModel, run: Dictionary, rp: Dictionary, rec: Dictionary, ground: Callable) -> Dictionary:
+	if rec.is_empty():
+		return rec
+	var place: String = String(rec.get("place", ""))
+	var gy: float = _g(ground, rec["pos"])
+	if place == BStreetRun.PLACE_UNDERGROUND or int(rec.get("tier", -1)) >= 0:
+		var slot: Dictionary = under_slot(cfg, rp["section"], run, rec)
+		var out: Dictionary = rec.duplicate()
+		out["slot"] = slot
+		out["box"] = slot_box(cfg, rp["section"], slot)
+		return out
+	if place != BStreetRun.PLACE_FRONTAGE or m == null:
+		return BStreetRooms.with_box(cfg, rec, gy)
+	var prs: Array[Dictionary] = []
+	for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
+		prs.append(m.prisms[n])
+	return BStreetRooms.storey_box(cfg, rec, gy, prs, int(rec.get("storey", 0)))
+
+
+## The plate level room record `rec` (plate_room's) stands on: "frontage" (cut at its storey in the frontage), "slot" (a
+## section slot), "" (a street fallback or no record: off the plate). Walkways join only rooms on one level.
+static func plate_level(rec: Dictionary) -> String:
+	if rec.is_empty():
+		return ""
+	if not (rec.get("slot", {}) as Dictionary).is_empty():
+		return "slot"
+	return "frontage" if String(rec.get("place", "")) == BStreetRun.PLACE_FRONTAGE else ""
+
+
+## The prisms (indices into `prisms`, CityModel) standing on build's near-side building cells `cells` (RC3 near_side.cells):
+## the lots between the camera and the street art flattens. Index -> true.
+static func near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:
+	var out: Dictionary = {}
+	if cells.is_empty():
+		return out
+	for n in prisms.size():
+		var pr: Dictionary = prisms[n]
+		if bool(pr.get("hq", false)):
+			continue
+		for c: Rect2i in cells:
+			if (pr["cell"] as Rect2i).intersects(c):
+				out[n] = true
+				break
+	return out
+
+
+## The straight runs of `poly` (lot centres): [first, last] index pairs of maximal stretches with one lot step direction, in
+## order along the street (a lone point is a run of its own).
+static func straight_runs(poly: PackedVector2Array) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if poly.size() < 2:
+		if poly.size() == 1:
+			out.append(Vector2i(0, 0))
+		return out
+	var start: int = 0
+	var dir: Vector2 = (poly[1] - poly[0]).normalized()
+	for i in range(1, poly.size() - 1):
+		var d: Vector2 = (poly[i + 1] - poly[i]).normalized()
+		if d.distance_to(dir) > 0.01:
+			out.append(Vector2i(start, i))
+			start = i
+			dir = d
+	out.append(Vector2i(start, poly.size() - 1))
+	return out
+
+
+## The side (+1 left, -1 right of the run's heading) of the street room `rec` standing at index `a` of `poly`.
+static func _side_of(rec: Dictionary, poly: PackedVector2Array, a: int, left: Vector2) -> int:
+	var c: Rect2i = rec["cell"]
+	var cc: Vector2 = Vector2(c.position) + Vector2(c.size) * 0.5
+	return 1 if (cc - poly[clampi(a, 0, poly.size() - 1)]).dot(left) >= 0.0 else -1
+
+
+## The prisms of `prisms` (CityModel) standing between the frontage pose's eye and its frontage line (designer ruling:
+## "flatten all foreground buildings ... between the camera and the netrun buildings"): their footprint centre in front of
+## the frontage line (on the camera's side, beyond `-margin` lots) and within the frame's width plus `margin` lots either
+## side, out to the eye and `margin` lots behind it. Prism index (into `prisms`) -> true. `pose` is frontage_pose's record.
+## `with_hq`: a corp HQ's tiers in that foreground go too (RC3 plate view: build's run may put the camera over an HQ block;
+## the ruling flattens ALL foreground buildings).
+static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dictionary], margin: float, with_hq: bool = false) -> Dictionary:
+	var out: Dictionary = {}
+	if pose.is_empty():
+		return out
+	var cam: CityIsoCamera = pose["cam"]
+	var look: Vector2 = pose["look"]
+	var front: Vector2 = pose["frontage"]
+	var e: Vector3 = cam.eye()
+	var el: Vector2 = CityIsoCamera.world_to_lot(cfg, e)
+	var depth: float = (front - el).dot(look)
+	var half_w: float = depth * tan(deg_to_rad(cam.fov_deg) * 0.5) + margin
+	var across := Vector2(-look.y, look.x)
+	for n in prisms.size():
+		var pr: Dictionary = prisms[n]
+		var c: Rect2i = pr["cell"]
+		var cc: Vector2 = Vector2(c.position) + Vector2(c.size) * 0.5
+		if bool(pr.get("hq", false)):
+			# an HQ block: flattened (with_hq) when it reaches into the foreground at all (its centre may lie far behind the eye)
+			if not with_hq:
+				continue
+			var nearest: Vector2 = el.clamp(Vector2(c.position), Vector2(c.end))
+			var fn: float = (nearest - el).dot(look)
+			if fn > depth - 0.5 or absf((nearest - el).dot(Vector2(-look.y, look.x))) > depth * tan(deg_to_rad(cam.fov_deg) * 0.5) + margin:
+				continue
+			out[n] = true
+			continue
+		var f: float = (cc - el).dot(look)
+		if f < -margin or f > depth - 0.5:
+			continue
+		if absf((cc - el).dot(across)) > half_w:
+			continue
+		out[n] = true
 	return out
 
 
@@ -241,6 +602,7 @@ static func street_pose(cfg: CityConfig, poly: PackedVector2Array, s: StreetStat
 	# The eye rises in steps of zr_to_net_eye_bu (up to zr_to_net_rise_max_bu more) only when no pose at a lower eye holds
 	# the rooms (rooms on both sides right at the street's start want a higher look down the street).
 	var rise: float = 0.0
+	var fallback: CityIsoCamera = null
 	while rise <= cfg.zr_to_net_rise_max_bu + 0.0001:
 		for dir in [-1.0, 1.0]:
 			var back: float = cfg.zr_to_net_back_lots.x
@@ -253,10 +615,15 @@ static func street_pose(cfg: CityConfig, poly: PackedVector2Array, s: StreetStat
 					break  # past the netrun street's start and not on the street it came in by
 				var cam: CityIsoCamera = _pose_at(cfg, lp, recs, viewport, ground, rise)
 				if cam != null and _fits(cfg, cam, recs, inner, ground):
-					return cam
+					# art (the integrated street): the first pose that also sees every counted room's open front
+					# (its cutaway) wins; else the first that fits (RC1b's rule)
+					if _faces(cfg, cam, recs, ground):
+						return cam
+					if fallback == null:
+						fallback = cam
 				back += step
 		rise += maxf(cfg.zr_to_net_eye_bu, 1.0)
-	return null
+	return fallback
 
 
 ## The eye's lot point at fractional index `t` of `poly`; below 0, -t lots back along its first stretch.
@@ -289,6 +656,21 @@ static func _pose_at(cfg: CityConfig, lp: Vector2, recs: Array[Dictionary], view
 	cam.ortho = 2.0 * d * tan(deg_to_rad(cam.fov_deg) * 0.5)
 	cam.target = eye + cam.forward() * d
 	return cam
+
+
+## Art (the integrated street): true when the eye of `cam` stands in front of every room's open front (BStreetRooms.room_box: the
+## cutaway reads from the street camera), at least `zr_to_net_face_min` (the cosine) off the wall; an underground room (seen
+## from above through the cut ground) always.
+static func _faces(cfg: CityConfig, cam: CityIsoCamera, recs: Array[Dictionary], ground: Callable) -> bool:
+	var e: Vector3 = cam.eye()
+	for r in recs:
+		var box: Dictionary = _box_of(cfg, r, _g(ground, r["pos"]))
+		if bool(box["underground"]):
+			continue
+		var to_eye := Vector2(e.x, e.z) - (box["door"] as Vector2)
+		if to_eye.length() < 0.001 or to_eye.normalized().dot(-(box["t"] as Vector2)) < cfg.zr_to_net_face_min:
+			return false
+	return true
 
 
 static func _fits(cfg: CityConfig, cam: CityIsoCamera, recs: Array[Dictionary], inner: Rect2, ground: Callable) -> bool:
@@ -327,8 +709,11 @@ static func pose_room_rect(cfg: CityConfig, cam: CityIsoCamera, rec: Dictionary,
 	var z: float = (w - cam.eye()).dot(cam.forward())
 	if c == Vector2.INF or z <= 0.0:
 		return Rect2()
-	var ppb: float = cam.viewport.x / (2.0 * z * tan(deg_to_rad(cam.fov_deg) * 0.5)) if cam.perspective() else 1.0 / maxf(cam.bu_per_px(), 0.0001)
-	var sz := (Vector2(ROOM_W_BU, cfg.zr_floor_bu * ROOM_FILL) * ppb).clamp(ROOM_MIN_PX, ROOM_MAX_PX)
+	var sz := _box_px(cfg, rec, _g(ground, rec["pos"]), px)
+	if sz == Vector2.ZERO:
+		var ppb: float = cam.viewport.x / (2.0 * z * tan(deg_to_rad(cam.fov_deg) * 0.5)) if cam.perspective() else 1.0 / maxf(cam.bu_per_px(), 0.0001)
+		sz = Vector2(ROOM_W_BU, cfg.zr_floor_bu * ROOM_FILL) * ppb
+	sz = sz.clamp(ROOM_MIN_PX, ROOM_MAX_PX)
 	return Rect2(c - sz * 0.5, sz)
 
 

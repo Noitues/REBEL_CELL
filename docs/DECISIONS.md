@@ -86,6 +86,45 @@ as well as for areas without buildings" (design note `docs/design/campaign_b/REA
 - **View (minimum, B-107 draws it later):** `b_map_view.gd` armory panel: a "+MERGE" buy button when legal and one MERGE
   button per weapon and star of the picked operative (refusal in words). Words in `b_words.gd` via tr().
 
+### 2026-11-16 — Art: the game's netrun screen draws the plate view on RC3's gs.street_run() (view-side)
+`BStreetView` (with `zr_net_plate_on`, default true) drives the netrun street from `gs.street_run()`: the plate camera on
+`center_lot` (`BStreetStage.run_pose`; the zoom from the city lands on it), the section at build's curb grade, frontage rooms
+cut at their `storey` (`BStreetRooms.storey_box`, never moved or clamped), underground rooms in their tier's section slot at
+`x_along_bu` (`BStreetStage.under_slot` / `slot_box`), the run's links as walkways (`walk_path`), and the plate dress shared
+with the fixture (`CityNetrunPlate`: shop band, lamps, roof props, band fade, the street look) from config. Without a run
+(golden mode, headless, the flag off) the frontage_pose path is unchanged. Defaults taken:
+- the flatten is build's near-side cells PLUS the view's camera-side foreground: `near_side_lots` 2 covers 46 of the 213
+  prisms the seed-7 frame needs gone (the section alone reaches 7.8 lots toward the camera, the eye ~15 lots back);
+- a corp HQ standing in that foreground is hidden too (stand-in and landmark; seed 7's first run has the camera over an HQ
+  block), and the section's cut reaches over the highest ground it spans (that run sits at the foot of a rise);
+- underground rooms take the node type's room kit (as street rooms); `zr_net_under_kits` dresses only placeholder slots;
+- the street's city uses the netrun look (`art_look` off) while the plate view is on.
+
+### 2026-11-16 — Art: the netrun plate fixture street (view-side, branch art/netrun-street-integrated)
+`tools/b_capture/netrun_plate_fixture.tscn` builds ONE street toward `golden_plates/hq_rebel_cell_decision.png` from the
+procedural kits only (comparison sheets `docs/concepts/netrun_plate_fixture/vs_plate_NN.jpg` in art-pass). View-side only:
+no rule, save or `scripts/data/` schema change; every number is a `CityConfig` export (`zr_net_*` camera / section / look,
+`zr_sb_*` shop band, `zr_walk_*` / `zr_stair_*` walkways, `zr_room_*` rooms). Pure helpers with tests:
+`BStreetStage.plate_cam` / `section_of`, `BStreetRooms.walk_path` / `shop_fronts` (`test_netrun_street_integrated.gd`).
+Defaults taken (open for the designer):
+- the run is picked by the fixture's own scorer until build's `gs.street_run()` (RC3) lands; `--from=x,y,sx,sy` pins it
+  (RC2b's ruled tops changed the scorer's pick on seed 7, so captures use `--from=1,-36,0,-1`);
+- underground rooms sit in two section tiers (0: under the road, 1: the lower drop) at placeholder slots, a provisional
+  kit per kind; build's contract should carry a tier index and slot position (see the art report);
+- the netrun facades drop the street wash and floor bands (`zr_net_building`), the shop band carries the light.
+Pass 10-11 (vs_plate_10 / 11) adds, all `CityConfig` exports, view-side only:
+- the section's lower third as two tiers: the tunnel tier recessed `zr_net_section_recess_bu` under the road with a ceiling
+  strip, lamps and pools; the lower tier dark (`zr_net_section_floor_low`), warm doorways, one stair; both floors tiled with
+  puddles reflecting their lights (`shaders/city/street_floor.gdshader`, `zr_net_floor_refl_*`);
+- road lamp posts (`zr_net_post_*`), wet streaks of the shop band (`zr_sb_refl_*`), furnished rooms (`zr_room_screen*`,
+  `zr_room_desk_*`), roof tanks and huts on frontage roofs of at most `zr_net_roof_max_floors` (`zr_net_tank_*`, `zr_net_hut*`);
+- the frontage band read: facades within the frontage block's depth fade toward black above `zr_net_band_fade_floors` over
+  grade (city_building `band_fade`, off in every other view); the plate view holds a softer post knee, lighter bloom and a
+  gentler contrast (`zr_net_post`) at exposure `zr_net_exposure` 1.35;
+- art owns build's RC3 `under_kind` -> room kit mapping: `zr_net_under_kits` (tested);
+- rooms never move or clamp on the game path (build guarantees storey < floors); the fixture's rooftop fallback for its
+  hand-listed pattern stays behind `--roof_fallback` and prints ROOF_FALLBACK whenever it fires.
+
 ### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
 Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate
 (`golden_plates/hq_rebel_cell_decision.png`) on a pinned real straight street run as a fixture (view-side, an art capture

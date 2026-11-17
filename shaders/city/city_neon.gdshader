@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/lib/zr_flicker.gdshaderinc"
+#include "res://shaders/city/street_room_cut.gdshaderinc"
 
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
@@ -26,6 +27,12 @@ float h21(vec2 p) {
 }
 
 void fragment() {
+	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
+	vec3 src_ring;
+	int src_k = src_test((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy, src_ring);
+	if (src_k == 1) {
+		discard;
+	}
 	ALBEDO = vec3(0.0);
 	ROUGHNESS = neon_tag;
 	vec3 c = COLOR.rgb;

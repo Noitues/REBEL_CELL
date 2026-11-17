@@ -15,6 +15,7 @@ render_mode cull_disabled;
 // LOOK Solace THE BLOOM (A Necrosis): the skin over the street's buildings and ground (strength 0 = the shader as before).
 #define BL_STREET
 #include "res://shaders/city/bloom_necrosis.gdshaderinc"
+#include "res://shaders/city/street_room_cut.gdshaderinc"
 
 uniform vec3 ramp_shadow;
 uniform vec3 ramp_mid;
@@ -74,6 +75,12 @@ void vertex() {
 
 
 void fragment() {
+	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
+	vec3 src_ring;
+	int src_k = src_test(v_world, FRAGCOORD.xy, src_ring);
+	if (src_k == 1) {
+		discard;
+	}
 	ROUGHNESS = 0.0;
 	v_bl = 0.0;  // (set on every path: the lane strips share this shader and light() reads it)
 	if (lane) {
@@ -106,6 +113,10 @@ void fragment() {
 		if (bl_strength > 0.0) {
 			v_bl = bl_apply_street(v_world, ALBEDO, EMISSION);  // the skin is matte: the wet lobe fades by it (light())
 		}
+	}
+	if (src_k == 2) {
+		ALBEDO = vec3(0.0);
+		EMISSION = src_ring;
 	}
 }
 

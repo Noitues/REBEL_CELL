@@ -8,9 +8,11 @@ extends RefCounted
 const TEXT_CLS := 7
 const SALT := 9800
 const EPS := 0.004
-## Invented names (no real brands): docs ZOOM_RULES 2.1.5 and netrun_cel/NOTES.md.
-const NAMES: Array[String] = ["SOLACE", "LEAFLET", "HELIX", "CHLORO", "BIO-TEA", "PETAL", "SPORE BAR", "VIRIDIAN", "GENEBAR", "SOLACE RX", "NOODLE", "KARAOKE", "PAWN", "VOLTA", "HOTEL", "DATA", "PHARMA", "TEA", "BAR", "ARCADE", "ORBITAL"]
-const SMALL: Array[String] = ["OPEN", "MENU", "24H", "ATM", "WIFI", "TAXI"]
+## The shipped city config: the signage words (B-107) live in its `zr_sign_words` / `zr_sign_small` (content, not code).
+const SHIPPED: CityConfig = preload("res://content/config/city_config.tres")
+## The pre-B-107 word pool (LEAFLET, ORBITAL, CHLORO, HOTEL ...), withdrawn by the designer ("is not good looking and should never pass
+## a critical eye"); kept only so test_netrun_street_integrated can prove none of it is drawn any more. Never read by the plan.
+const LEGACY_WORDS: Array[String] = ["LEAFLET", "HELIX", "CHLORO", "BIO-TEA", "PETAL", "SPORE BAR", "VIRIDIAN", "GENEBAR", "SOLACE RX", "NOODLE", "KARAOKE", "PAWN", "VOLTA", "HOTEL", "DATA", "PHARMA", "TEA", "BAR", "ARCADE", "ORBITAL"]
 ## A 3 x 5 pixel font, rows top to bottom as 3 bits (left bit first).
 const GLYPHS := {
 	"A": "010101111101101", "B": "110101110101110", "C": "011100100100011", "D": "110101101101110", "E": "111100110100111", "F": "111100110100100",
@@ -66,9 +68,35 @@ static func is_neon(cfg: CityConfig, key: int) -> bool:
 	return CityMeshKit.hash01(key, SALT + 30, 0) < cfg.zr_neon_share
 
 
-## The text of fascia `bay` of wall `e` of building `key` (a hash of the ids).
-static func fascia_text(key: int, e: int, bay: int) -> String:
-	return NAMES[int(CityMeshKit.hash01(key, SALT + 31, e * 32 + bay) * float(NAMES.size())) % NAMES.size()]
+## The text of fascia `bay` of wall `e` of building `key` (a hash of the ids) from `cfg`'s curated word pool (the shipped config
+## when null; "" when the pool is empty).
+static func fascia_text(key: int, e: int, bay: int, cfg: CityConfig = null) -> String:
+	var words: PackedStringArray = (cfg if cfg != null else SHIPPED).zr_sign_words
+	if words.is_empty():
+		return ""
+	return words[int(CityMeshKit.hash01(key, SALT + 31, e * 32 + bay) * float(words.size())) % words.size()]
+
+
+## The sign word of fascia `bay` of wall `e` of building `key` that fits `room` BU at letter cell `cell`: fascia_text, else
+## the next pool words in order until one fits; "" when none does (a sign never shows a word cut short).
+static func fit_text(cfg: CityConfig, key: int, e: int, bay: int, cell: float, room: float) -> String:
+	var words: PackedStringArray = cfg.zr_sign_words if not cfg.zr_sign_words.is_empty() else SHIPPED.zr_sign_words
+	if words.is_empty():
+		return ""
+	var i0: int = words.find(fascia_text(key, e, bay, cfg))
+	for k in words.size():
+		var t: String = words[(maxi(i0, 0) + k) % words.size()]
+		if text_width(t, cell) <= room:
+			return t
+	return ""
+
+
+## The small shop board word of bay `bay` of wall `e` of building `key` (OPEN, MENU ...: `zr_sign_small`).
+static func small_text(cfg: CityConfig, key: int, e: int, bay: int) -> String:
+	var small: PackedStringArray = cfg.zr_sign_small if not cfg.zr_sign_small.is_empty() else SHIPPED.zr_sign_small
+	if small.is_empty():
+		return ""
+	return small[int(CityMeshKit.hash01(key, SALT + 28, e * 64 + bay) * float(small.size())) % small.size()]
 
 
 ## The sign hue of bay `bay`: the building's corp colour or a palette colour (CityZoomPlan.sign_hue), a second hue for alternate bays (never more than 2 per building).
@@ -249,20 +277,17 @@ static func wall(cfg: CityConfig, out: Array[Dictionary], w_in: Dictionary, key:
 			if CityMeshKit.hash01(key, SALT + 26, e * 64 + i) < cfg.zr_open_share:
 				var oc := _em(Color(1.0, 0.3, 0.2) if CityMeshKit.hash01(key, SALT + 27, i) < 0.5 else Color(0.2, 0.9, 1.0), cfg.zr_gain_text)
 				var ccell := 0.045
-				var otxt := SMALL[int(CityMeshKit.hash01(key, SALT + 28, e * 64 + i) * float(SMALL.size())) % SMALL.size()]
+				var otxt := small_text(cfg, key, e, i)
 				var tw := text_width(otxt, ccell)
 				for r: Vector4 in text_rects(otxt, ccell, wu1 - tw - 0.1, 0.35):
 					_q(out, o, du, Vector3.UP, nv, 4, r.x, r.y, r.z, r.w, oc, oc, CityZoomPlan.Cls.STORE, own)
 		# fascia sign: the sign board above the shop window (docs tier T5): lit box or neon tube frame, with text
 		var v0 := fh - 0.3
 		var v1 := v0 + cfg.zr_fascia_h
-		var txt := fascia_text(key, e, i)
 		var cell := fascia_cell(cfg, key, e, i)
+		var txt := fit_text(cfg, key, e, i, cell, (u1 - u0) - 0.2)
 		var tv0 := v0 + (cfg.zr_fascia_h - 5.0 * cell) * 0.5
 		var need := text_width(txt, cell)
-		while need > (u1 - u0) - 0.2 and txt.length() > 3:
-			txt = txt.substr(0, txt.length() - 1)
-			need = text_width(txt, cell)
 		# below the minimum text height in pixels the letters fall back to one glyph bar (a sign never shows unreadable specks)
 		var bars := 5.0 * cell * ppb < cfg.zr_text_min_px
 		var fc := _em(hue, cfg.zr_gain_neon * cfg.zr_fascia_gain)
@@ -341,8 +366,9 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 			_board(cfg, out, o + nv * EPS * 8.0, du, nv, bu, bu + cfg.zr_tier_blade_size.x, bv, bv + cfg.zr_tier_blade_size.y, hue, gain, neon, own)
 			if neon:
 				CityZoomFlicker.tag(out, bn0 + 1, bsid)
-			var txt := fascia_text(key, e + 7, 0)
 			var cell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 0.6) / 5.0
+			# the blade stacks one letter a row: the word must fit the rows (as wide as 4 cells a letter)
+			var txt := fit_text(cfg, key, e + 7, 0, cell, float(int(floorf((cfg.zr_tier_blade_size.y - 0.2) / (cell * 6.0)))) * 4.0 * cell)
 			var tc := _em(hue.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
 			var rows := mini(txt.length(), int(floorf((cfg.zr_tier_blade_size.y - 0.2) / (cell * 6.0))))
 			for r in rows:
@@ -363,12 +389,9 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 			_board(cfg, out, o + nv * EPS * 8.0, du, nv, pu, pu + cfg.zr_tier_panel_size.x, pv, pv + cfg.zr_tier_panel_size.y, ph, gain, neon, own)
 			if neon:
 				CityZoomFlicker.tag(out, pn0 + 1, psid)  # the tube frame (the first quad is the dark board)
-			var ptxt := fascia_text(key, e + 11, 0)
 			var pcell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 0.8) / 5.0
+			var ptxt := fit_text(cfg, key, e + 11, 0, pcell, cfg.zr_tier_panel_size.x - 0.3)
 			var pneed := text_width(ptxt, pcell)
-			while pneed > cfg.zr_tier_panel_size.x - 0.3 and ptxt.length() > 3:
-				ptxt = ptxt.substr(0, ptxt.length() - 1)
-				pneed = text_width(ptxt, pcell)
 			var ptc := _em(ph.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
 			var ptu0 := pu + (cfg.zr_tier_panel_size.x - pneed) * 0.5
 			for rc: Vector4 in text_rects(ptxt, pcell, ptu0, pv + (cfg.zr_tier_panel_size.y - 5.0 * pcell) * 0.5):
@@ -391,12 +414,9 @@ static func signs(cfg: CityConfig, out: Array[Dictionary], w: Dictionary, key: i
 			_board(cfg, out, ro, du, nv, ru, ru + cfg.zr_tier_roof_size.x, rv, rv + cfg.zr_tier_roof_size.y, rh, gain, neon, own, CityZoomPlan.Cls.ROOF)
 			if neon:
 				CityZoomFlicker.tag(out, rn0 + 1, rsid)
-			var rtxt := fascia_text(key, e + 13, 0)
 			var rcell := lerpf(cfg.zr_text_h_bu.x, cfg.zr_text_h_bu.y, 1.0) / 5.0 * 2.0
+			var rtxt := fit_text(cfg, key, e + 13, 0, rcell, cfg.zr_tier_roof_size.x - 0.3)
 			var rneed := text_width(rtxt, rcell)
-			while rneed > cfg.zr_tier_roof_size.x - 0.3 and rtxt.length() > 3:
-				rtxt = rtxt.substr(0, rtxt.length() - 1)
-				rneed = text_width(rtxt, rcell)
 			var rtc := _em(rh.lerp(Color.WHITE, 0.35), cfg.zr_gain_text) if neon else Color(0.03, 0.02, 0.05)
 			var rtu0 := ru + (cfg.zr_tier_roof_size.x - rneed) * 0.5
 			for rc: Vector4 in text_rects(rtxt, rcell, rtu0, rv + (cfg.zr_tier_roof_size.y - 5.0 * rcell) * 0.5):
@@ -489,7 +509,7 @@ static func build_for_band(element: StringName, band: int, seed: int, cfg: CityC
 		&"text":
 			if band >= CityZoomRules.Band.NEAR:
 				var c := Color(1, 1, 1, 1)
-				for r: Vector4 in text_rects(fascia_text(seed, 0, 0), 0.09, 0.0, 0.0):
+				for r: Vector4 in text_rects(fascia_text(seed, 0, 0, cfg), 0.09, 0.0, 0.0):
 					out.append(CityZoomPlan._rect_q(Vector3.ZERO, Vector3.RIGHT, Vector3.UP, r.x, r.y, r.z, r.w, c, c, TEXT_CLS, 0))
 	return out
 

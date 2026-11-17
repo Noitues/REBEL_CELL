@@ -58,3 +58,5 @@ park_edge = Color(0.03, 0.06, 0.04, 1)
 park_lawn = Color(0.05, 0.09, 0.05, 1)
 park_lawn_b = Color(0.07, 0.12, 0.06, 1)
 park_tree_share = 0.8
+zr_sign_words = PackedStringArray("SOLACE", "SOLACE CARE", "RAMEN", "PHO 88", "DUMPLINGS", "CONGEE", "BAO", "BENTO", "KEBAB", "BAKERY", "SOY MILK", "COFFEE", "KOMBUCHA", "MEI EATS", "NIGHT MKT", "CLINIC", "DENTAL", "OPTICIAN", "HERBALIST", "VET", "PHYSIO", "IV DRIPS", "SLEEP LAB", "GENE TEST", "FLORIST", "SEEDS", "NURSERY", "GROW SHOP", "HYDROPONIC", "LAUNDRY", "TAILOR", "REPAIRS", "LOCKSMITH", "CAPSULES", "BATHHOUSE", "BARBER", "NAILS", "TATTOO", "PRINTS", "PHONES", "CHEMIST", "GROCER", "BOOKS", "MAHJONG", "LOUNGE")
+zr_sign_small = PackedStringArray("OPEN", "MENU", "24H", "ATM", "WIFI", "TAXI")

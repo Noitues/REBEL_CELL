@@ -240,6 +240,9 @@ float aaa_rain_layer(vec2 p, vec3 a, vec3 b, float tt, float seed) {
 }
 
 // The ground plane (world y = 0) depth along the view axis at `uv`, or -1 above the horizon.
+// Art (the netrun street fixture): the height (world BU) of the wet ground plane the reflections march from (0 = the old y = 0;
+// the netrun street sets its own grade, so the section's tiers under it are not taken for the wet street).
+uniform float aaa_wr_plane_y = 0.0;
 float aaa_plane_depth(vec2 uv, mat4 ip, mat4 iv) {
 	vec4 p = ip * vec4(uv * 2.0 - 1.0, 0.5, 1.0);
 	vec3 dv = normalize(p.xyz / p.w);
@@ -247,7 +250,7 @@ float aaa_plane_depth(vec2 uv, mat4 ip, mat4 iv) {
 	if (dw.y > -0.0005) {
 		return -1.0;
 	}
-	return (iv[3].y / -dw.y) * -dv.z;
+	return ((iv[3].y - aaa_wr_plane_y) / -dw.y) * -dv.z;
 }
 
 // The wet street's reflected light at a ground pixel (scene-linear, added before exposure), 0 elsewhere.

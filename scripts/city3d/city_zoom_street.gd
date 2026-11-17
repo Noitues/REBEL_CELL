@@ -10,6 +10,9 @@ var _band_tracker: int = 0
 var _band_t: float = -10.0
 var _applied_w: Dictionary = {}  # prism index -> packed w last written
 var _hosts: Dictionary = {}
+var _flat: Dictionary = {}
+var _flat_line: Vector4 = Vector4.ZERO
+var _flat_cut: float = 0.0
 var _last_key: String = ""
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
@@ -114,6 +117,34 @@ func set_hosts(keys: Dictionary) -> void:
 	_last_key = ""
 
 
+## Art (designer ruling: "flatten all foreground buildings and other models between the camera and the netrun buildings"): the
+## prisms (index -> true; BStreetStage.foreground_keys) the melt hides whatever the classifier says (hosts excepted), on top of
+## its own occluders; {} gives them back. The classification is redone on the next sync. `line` (world x, z of a point on
+## the netrun frontage, then the unit world x, z toward it): the neon and props standing more than `cut` BU in front of it
+## go too (filter_neon), and so do the masts' toy diamonds; Vector4.ZERO keeps them.
+func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0) -> void:
+	_flat = idx.duplicate()
+	_flat_line = line
+	_flat_cut = cut
+	_last_key = ""
+	# the movers go with the foreground (the netrun street: no traffic streaks over the cut ground, no sky cars in front of it)
+	if _view != null:
+		for ln: StringName in [&"traffic", &"sky"]:
+			var tr: Node3D = _view.layer(ln)
+			if tr != null:
+				tr.visible = idx.is_empty()
+		var st := find_child("Streaks", true, false) as Node3D
+		if st != null:
+			st.visible = idx.is_empty()
+
+
+## True when world point `p` stands in front of the flattened band's line (set_flatten): on the camera's side, beyond the cut.
+func flattened_at(p: Vector3) -> bool:
+	if _flat.is_empty() or _flat_line == Vector4.ZERO:
+		return false
+	return (Vector2(p.x, p.z) - Vector2(_flat_line.x, _flat_line.y)).dot(Vector2(_flat_line.z, _flat_line.w)) < -_flat_cut
+
+
 ## B-103: the staged run when camera `cam` stands on it (the staging active and CityZoomRun.covers its eye and look), else null.
 func run_for(cam: CityIsoCamera) -> CityZoomRun:
 	return CityZoomRun.on_cam(_cfg, run, cam)
@@ -150,6 +181,11 @@ func sync(cam: CityIsoCamera) -> void:
 	_cars(cam)
 	for c: Node in _children:
 		c.call(&"sync", cam, ppb)
+	if not _flat.is_empty():
+		# the netrun street: the road's light streaks run over the flattened band and the section cut; they stay off
+		var st := find_child("Streaks", true, false) as Node3D
+		if st != null:
+			st.visible = false
 
 
 func _post(cam: CityIsoCamera, ppb: float) -> void:
@@ -190,6 +226,8 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		_apply({}, 0.0)
 		return
 	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
+	if not _flat.is_empty():
+		amt = 1.0  # the netrun street (designer ruling): its foreground is gone at any focus, not melted by ppb
 	if amt <= 0.0:
 		_apply({}, 0.0)
 		return
@@ -210,6 +248,9 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		fr["focus"].y = m.ground_at(fl)
 		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg)
 		for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam)):
+			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
+				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
+		for n: int in _flat:
 			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
 	_apply(classes, amt)
@@ -268,7 +309,9 @@ func _cars(cam: CityIsoCamera) -> void:
 	var tl := _view.layer(&"traffic")
 	if tl == null:
 		return
-	var want := _cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)
+	# the netrun street (a flattened band, set_flatten): the cars go with the foreground for good (left on, their neon bodies
+	# drive the camera side's roads as bright bars over the section's cut)
+	var want := (_cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)) or not _flat.is_empty()
 	if tl.visible == want:
 		tl.visible = not want
 
@@ -296,6 +339,20 @@ func release() -> void:
 ## (and any screen over the cap) are dropped from the neon mesh. Pure function of the quads and the camera; the quads keep their order.
 func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 	var cam := _view.iso
+	if not _flat.is_empty():
+		# the netrun street: the flattened band's neon goes with its buildings, the masts' diamonds everywhere
+		var band: Array[Dictionary] = []
+		for q: Dictionary in quads:
+			if bool(q.get("mast", false)) or _cfg.zr_net_neon_drop.has(String(q.get("cat", ""))):
+				continue
+			var pts: Array = q["pts"]
+			var c := Vector3.ZERO
+			for p: Vector3 in pts:
+				c += p
+			if flattened_at(c / maxf(float(pts.size()), 1.0)):
+				continue
+			band.append(q)
+		quads = band
 	if cam == null or not cam.perspective() or CityZoomOcclude.amount(_cfg, CityZoomLayers.focus_ppb(cam)) < 1.0:
 		return quads
 	if CityZoomStage.active(_cfg, cam, true):

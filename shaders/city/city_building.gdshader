@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/kit/toon_bands.gdshaderinc"
+#include "res://shaders/city/street_room_cut.gdshaderinc"
 #include "res://shaders/lib/netrun_clock.gdshaderinc"
 #include "res://addons/rc_look/shaders/rc_sign.gdshaderinc"
 // LOOK Solace THE BLOOM (A Necrosis): the skin over the street's buildings and ground (strength 0 = the shader as before).
@@ -150,6 +151,14 @@ uniform float win_share = 0.3;
 uniform float win_floor = 0.5;
 uniform float win_pow = 1.0;
 uniform float win_emit = 1.0;
+// Art (netrun street fixture): window rows over which the lit windows fade (start, length; length 0 = off) and what they keep.
+uniform vec2 win_top_fade = vec2(0.0);
+uniform float win_top_keep = 1.0;
+// Art (the netrun plate fixture, the frontage band read): faces whose corner stands within band_fade.w BU behind the line
+// band_line (x, z of a point, unit x, z away from the camera) fade toward band_fade.z from world y band_fade.x over band_fade.y BU
+// (albedo and emission); band_fade.w 0 = off (every other view).
+uniform vec4 band_fade = vec4(0.0);
+uniform vec4 band_line = vec4(0.0);
 // LOOK-TOOLBOX module 19 (a): hot buildings (hash < win_hot_bldg; 0 = off, every view but the street look, which sets it through
 // street_route.tres look.building) carry hot floor bands (win_hot_floors floors, hash < win_hot_band): a hot band lights
 // win_hot_lit of its windows, mixed win_hot_white toward white, at win_hot_k times the emission. Clustered lit blocks with whole
@@ -339,6 +348,12 @@ void fragment() {
 	NORMAL = n;
 	ROUGHNESS = 1.0;
 	float neon_px = max(length(dFdx(v_world)), length(dFdy(v_world)));  // one pixel in BU (the neon cores)
+	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
+	vec3 src_ring;
+	int src_k = src_test(v_world, FRAGCOORD.xy, src_ring);
+	if (src_k == 1) {
+		discard;
+	}
 	// INSTANCE_CUSTOM.w = crest + 2 * bits (NetrunInstancePack): cut 9, ghost 5, edge 3, dissolve 5 bits. Decoded here, not
 	// in vertex(): touching the vertex stage moves a few ink-edge pixels of the old page (parity at look_blend 0).
 	int iw = int(floor(v_inst.w + 0.5));
@@ -597,6 +612,10 @@ void fragment() {
 				}
 				vec3 zl_wall = base;
 				share = min(share + zk * (zl_win_lit.x + zl_win_lit.y * (1.0 - smoothstep(zl_win_low.x, zl_win_low.y, z))), 1.0);
+				// Art (the netrun street fixture: the plate reads as a band): above win_top_fade.x window rows the lit share and the
+				// light fall to win_top_keep over win_top_fade.y rows; win_top_fade.y 0 = off (every other view).
+				float top_k = win_top_fade.y > 0.0 ? mix(1.0, win_top_keep, smoothstep(win_top_fade.x, win_top_fade.x + win_top_fade.y, vi)) : 1.0;
+				share *= top_k;
 				if (r < share) {
 					int ci = int(hash1(key + 17.0) * 6.0) % 6;
 					vec3 wc = v_crest > 0.5 && hash1(key + 5.0) < 0.8 ? vec3(0.95, 0.24, 0.22) : window_colors[ci];
@@ -616,6 +635,7 @@ void fragment() {
 					if (hot) {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}
+					em *= top_k;
 					base = wc * s * 0.25;
 				}
 				if (zk > 0.0) {
@@ -813,6 +833,14 @@ void fragment() {
 			v_pbr = vec3(wr, 0.0, wet_spec);
 		}
 	}
+	if (band_fade.w > 0.0) {
+		float bd = dot(v_corner.xz - band_line.xy, band_line.zw);
+		if (bd > -1.0 && bd < band_fade.w) {
+			float bk = mix(1.0, band_fade.z, smoothstep(band_fade.x, band_fade.x + band_fade.y, v_world.y));
+			ALBEDO *= bk;
+			EMISSION *= bk;
+		}
+	}
 	if (bl_strength > 0.0 && !bit_on && !id_mode) {
 		float blf = bl_apply_street_w(v_world, 1.0 - abs(nw.y), ALBEDO, EMISSION);
 		v_pbr = vec3(mix(v_pbr.x, bl_rough, blf), v_pbr.y * (1.0 - blf), v_pbr.z * (1.0 - blf));
@@ -820,6 +848,10 @@ void fragment() {
 	if (bit_on) {
 		ALBEDO = vec3(0.0);
 		EMISSION = bit_em;
+	}
+	if (src_k == 2 && !id_mode) {
+		ALBEDO = vec3(0.0);
+		EMISSION = src_ring;
 	}
 	if (id_mode) {
 		ALBEDO = vec3(0.0);

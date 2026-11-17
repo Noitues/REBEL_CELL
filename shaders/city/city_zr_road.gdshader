@@ -5,6 +5,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, unshaded;
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/city/street_room_cut.gdshaderinc"
 
 uniform sampler2D refl_tex : filter_linear, repeat_disable;
 uniform mat4 refl_vp;
@@ -51,6 +52,12 @@ void vertex() {
 }
 
 void fragment() {
+	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
+	vec3 src_ring;
+	int src_k = src_test(v_world, FRAGCOORD.xy, src_ring);
+	if (src_k == 1) {
+		discard;
+	}
 
 	ROUGHNESS = neon_tag;
 	vec2 wxz = v_world.xz;
