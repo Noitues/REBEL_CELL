@@ -1957,10 +1957,10 @@ extends Resource
 @export var zr_net_section_pipe_bu: float = 0.18
 @export var zr_net_section_pipe_k: float = 2.0
 @export var zr_net_section_drop_k: float = 0.7
-@export var zr_net_section_open_every: int = 4
-@export var zr_net_section_open_w_k: float = 0.3
+@export var zr_net_section_open_every: int = 1
+@export var zr_net_section_open_w_k: float = 0.45
 @export var zr_net_section_open_h_k: float = 0.5
-@export var zr_net_section_open_k: float = 0.7
+@export var zr_net_section_open_k: float = 0.14
 @export var zr_net_section_room_k: float = 1.4
 @export var zr_net_section_side_k: float = 0.7
 @export var zr_net_section_gain: float = 0.32
@@ -2002,7 +2002,7 @@ extends Resource
 ## The tier floors (street_floor): the lower tier's floor colour (a dark room), and per floor (`refl_u` the tunnel platform, `refl_l`
 ## the lower tier) x the puddles' reflection gain of its lights, y the reflection length BU, z the puddle cover (noise threshold,
 ## higher = fewer), w the tile size BU.
-@export var zr_net_section_floor_low: Color = Color(0.014, 0.011, 0.013)
+@export var zr_net_section_floor_low: Color = Color(0.022, 0.017, 0.016)
 @export var zr_net_floor_refl_u: Vector4 = Vector4(0.12, 2.5, 0.52, 1.5)
 @export var zr_net_floor_refl_l: Vector4 = Vector4(0.35, 4.0, 0.5, 1.5)
 ## The frontage band fade over the frontage block's whole depth (to the next street behind, counted in the fixture) instead of
@@ -2014,9 +2014,17 @@ extends Resource
 ## The lower tier: darker (`low_k` on top of drop_k), warm openings (`warm_open`, times open_k; a pool `open_pool_k` of it on the
 ## floor), stairs down from the platform edge at `stair_at` of the section (`stair_w` BU wide, a riser every `stair_rise` BU, a run
 ## `stair_run_k` of the drop, treads `stair_col`, risers `stair_riser_k` of it, lit rails `stair_rail`).
-@export var zr_net_section_low_k: float = 0.55
+@export var zr_net_section_low_k: float = 0.6
+## Pass 2, the lower tier as the plate's lit gallery: a lit walkway strip `low_walk_bu` wide along the foot of the drop wall
+## (`low_walk`), a lit ceiling strip `low_strip_bu` tall along the drop's top (`low_strip`) with lamps every `low_lamp_pitch_bu`
+## (0 width = none).
+@export var zr_net_section_low_walk_bu: float = 2.2
+@export var zr_net_section_low_walk: Color = Color(0.16, 0.11, 0.08)
+@export var zr_net_section_low_strip_bu: float = 0.3
+@export var zr_net_section_low_strip: Color = Color(0.55, 0.42, 0.3)
+@export var zr_net_section_low_lamp_pitch_bu: float = 6.0
 @export var zr_net_section_warm_open: Color = Color(1.0, 0.62, 0.3)
-@export var zr_net_section_open_pool_k: float = 0.6
+@export var zr_net_section_open_pool_k: float = 0.25
 @export var zr_net_section_stair_at: float = 0.4
 @export var zr_net_section_stair_w_bu: float = 2.4
 @export var zr_net_section_stair_rise_bu: float = 0.6

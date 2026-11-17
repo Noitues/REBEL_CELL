@@ -906,6 +906,27 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	var lowk: float = _cfg.zr_net_section_drop_k * _cfg.zr_net_section_low_k
 	_holed_wall(flat, da, s_dir, length, yl, minf(yl + rh, yu), yu, holes[1], Color(wall * lowk, 1.0))
 	hq.call(floor_l, a, b, wu, w, yl, _cfg.zr_net_section_floor_low)
+	# pass 2 (the plate's lower tier is a lit gallery): a lit walkway strip along the foot of the drop wall, a lit ceiling strip
+	# along the top of the drop (the upper platform's edge seen from below) with lamps at an even pitch, each lamp a light the
+	# lower floor reflects and a pool on the walkway
+	var lw_bu: float = _cfg.zr_net_section_low_walk_bu
+	if lw_bu > 0.0:
+		hq.call(lit, a, b, wu + _cfg.zr_net_section_proud_bu, wu + lw_bu, yl + _cfg.zr_link_lift_bu, _cfg.zr_net_section_low_walk)
+	var ls_bu: float = _cfg.zr_net_section_low_strip_bu
+	if ls_bu > 0.0:
+		var sy: float = yu - ls_bu
+		vq.call(lit, da + to * _cfg.zr_net_section_proud_bu, db + to * _cfg.zr_net_section_proud_bu, sy, yu, _cfg.zr_net_section_low_strip)
+		var lpl: float = maxf(_cfg.zr_net_section_low_lamp_pitch_bu, 0.5)
+		var lnl: int = maxi(1, int(length / lpl))
+		for k in lnl:
+			var lc: Vector2 = da + s_dir * ((float(k) + 0.5) * lpl) + to * (_cfg.zr_net_section_proud_bu * 2.0)
+			vq.call(lit, lc - s_dir * lz, lc + s_dir * lz, sy - lz * 0.6, sy + lz * 0.2, lamp)
+			var hl2: float = lz * _cfg.zr_net_section_halo_k
+			vq.call(pools, lc - s_dir * hl2 + to * 0.05, lc + s_dir * hl2 + to * 0.05, sy - hl2 * 0.7, sy + hl2 * 0.5, lamp)
+			src_l.append(Vector4(lc.x, lc.y, lz * 2.0, 1.0))
+			var wp: Vector2 = lc + to * (lw_bu * 0.5)
+			_quad(pools, _w(wp - s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _w(wp + s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu * 2.0),
+				_w(wp + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _w(wp - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _cfg.zr_net_section_tpool)
 	# the stairs down from the platform edge to the lower tier at one point (the plate's), lit rails, a lamp pool at their foot
 	var st_t: float = length * _cfg.zr_net_section_stair_at
 	var rise: float = yu - yl
