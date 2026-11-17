@@ -514,3 +514,85 @@ func test_the_shop_band_splits_a_long_face_into_lit_bays() -> void:
 	assert_eq(signs.size(), 3, "each bay its own sign pick")
 	var short := PackedVector2Array([Vector2(0, 0), Vector2(_cfg.zr_sb_bay_bu * 1.5, 0), Vector2(_cfg.zr_sb_bay_bu * 1.5, -8), Vector2(0, -8)])
 	assert_eq(BStreetRooms.shop_fronts(_cfg, [{"key": 3, "poly": short, "base": 0.0, "street": Vector2(1.0, 6.0)}]).size(), 1, "a short face one shop")
+
+
+func test_the_deep_window_dim_spares_the_frontage() -> void:
+	# pass 3 (the plate's dark upper city, the ruling: no fade on the frontage towers): the netrun look dims the lit light of
+	# faces deep behind the frontage line only: deep_dim from config, its line through the frontage, its start past it
+	var lk: Dictionary = StreetRouteConfigData.shipped().look
+	var got: Array = _run_session(SEEDS[0])
+	var run: Dictionary = got[1]
+	assert_false(run.is_empty(), "a run")
+	var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080))
+	var bu: Dictionary = CityNetrunPlate.building_uniforms(_cfg, lk, rp, 6)
+	assert_eq(bu["deep_dim"], _cfg.zr_net_deep_dim, "deep_dim from config")
+	assert_gt(_cfg.zr_net_deep_dim.x, _cfg.lot_bu, "starts past the frontage lot")
+	var bl: Vector4 = bu["band_line"]
+	var fw: Vector3 = CityIsoCamera.lot_to_world(_cfg, (rp["mid"] as Vector2) + (rp["look"] as Vector2) * 0.5)
+	assert_almost_eq(Vector2(bl.x, bl.y).distance_to(Vector2(fw.x, fw.z)), 0.0, 0.001, "the line on the frontage edge")
+	assert_almost_eq(Vector2(bl.z, bl.w).length(), 1.0, 0.001, "a unit normal")
+	assert_eq(CityNetrunPlate.building_uniforms(_cfg, lk, {}, 6)["deep_dim"], Vector4.ZERO, "off without a plate pose")
+	var off: CityConfig = _cfg.duplicate()
+	off.zr_net_deep_dim = Vector4.ZERO
+	assert_eq(CityNetrunPlate.building_uniforms(off, lk, rp, 6)["deep_dim"], Vector4.ZERO, "w 0 = off")
+
+
+func test_the_gallery_bays_hash_is_pure_and_varied() -> void:
+	# pass 3 (the lower gallery is not a picket fence): each bay's choices come from a pure hash of its index, the section's
+	# length and a channel, in [0, 1), the same every call, and varied along a run
+	var seen := {}
+	var dark := 0
+	for k in 40:
+		var h: float = CityStreetRooms.gal_hash(k, 1234, 0)
+		assert_eq(h, CityStreetRooms.gal_hash(k, 1234, 0), "deterministic")
+		assert_true(h >= 0.0 and h < 1.0, "in [0, 1)")
+		seen[snappedf(h, 0.1)] = true
+		if h < _cfg.zr_net_gal_gap_share:
+			dark += 1
+	assert_gt(seen.size(), 5, "varied")
+	assert_true(dark > 0 and dark < 40, "some bays dark, not all")
+	assert_ne(CityStreetRooms.gal_hash(3, 1234, 0), CityStreetRooms.gal_hash(3, 1234, 1), "channels differ")
+
+
+func test_a_set_back_building_gets_a_shop_strip_at_the_street_edge() -> void:
+	# pass 3 (seed 3's patchy frontage): the setback is measured on the line across the frontage lot; the strip stands on the
+	# lot's street edge, no deeper than configured
+	var lot := Vector2i(4, 9)
+	var dir := Vector2i(1, 0)
+	var sd := Vector2i(0, 1)
+	var sw: Vector3 = CityIsoCamera.lot_to_world(_cfg, Vector2(lot - sd) + Vector2(0.5, 0.5))
+	var tw: Vector3 = CityIsoCamera.lot_to_world(_cfg, Vector2(lot) + Vector2(0.5, 0.5)) - sw
+	var toward := Vector2(tw.x, tw.z).normalized()
+	var st := Vector2(sw.x, sw.z)
+	var back := func(at_k: float) -> PackedVector2Array:
+		var p0: Vector2 = st + toward * (_cfg.lot_bu * at_k)
+		var side := Vector2(-toward.y, toward.x) * _cfg.lot_bu
+		return PackedVector2Array([p0 - side, p0 + side, p0 + side + toward * 4.0, p0 - side + toward * 4.0])
+	assert_almost_eq(CityNetrunPlate._setback(_cfg, back.call(0.5), st, toward), 0.0, 0.01, "flush: no setback")
+	assert_almost_eq(CityNetrunPlate._setback(_cfg, back.call(0.9), st, toward), _cfg.lot_bu * 0.4, 0.01, "set back 0.4 lot")
+	var strip: PackedVector2Array = CityNetrunPlate.strip_poly(_cfg, lot, dir, sd, 2.0)
+	assert_eq(strip.size(), 4)
+	var near := INF
+	var far := -INF
+	for p in strip:
+		var d: float = (p - st).dot(toward)
+		near = minf(near, d)
+		far = maxf(far, d)
+	assert_almost_eq(near, _cfg.lot_bu * 0.52, 0.05, "on the street edge")
+	assert_almost_eq(far - _cfg.lot_bu * 0.5, 2.0, 0.05, "as deep as asked")
+
+
+func test_the_netrun_look_holds_the_neon_haze_not_the_finish() -> void:
+	# pass 3 (seed 11's green at its source): the neon haze draws after the city post, so the netrun look holds the haze's own
+	# net_k / green_pull from config; the pass-2 finish workaround is gone
+	var hz := load("res://shaders/city/city_neon_haze.gdshader") as Shader
+	var names := {}
+	for u: Dictionary in hz.get_shader_uniform_list():
+		names[String(u["name"])] = true
+	assert_true(names.has("net_k") and names.has("green_pull"), "the haze takes the netrun look's gain and green pull")
+	assert_true(_cfg.zr_net_haze_k > 0.0 and _cfg.zr_net_haze_k <= 1.0, "a share of the haze kept")
+	assert_true(_cfg.zr_net_haze_green_pull >= 0.0 and _cfg.zr_net_haze_green_pull <= 1.0, "a share of its green taken back")
+	var fin := load("res://shaders/city/city_finish.gdshader") as Shader
+	for u: Dictionary in fin.get_shader_uniform_list():
+		assert_ne(String(u["name"]), "green_tame", "no finish workaround")
+	assert_false("zr_net_green_tame" in _cfg, "no green_tame config")

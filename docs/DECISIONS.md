@@ -13724,12 +13724,7 @@ cut and no fade, the camera only keeps every room node in frame; RC4 rooms on th
 - **Lower tier as a lit gallery**: warm openings at every pitch along the drop wall (`zr_net_section_open_every` 1, dim so the
   rooms stay the brightest, distinct nodes), a lit walkway strip and a lit ceiling strip with lamps (`zr_net_section_low_*`;
   the lamps light the lower floor's reflections).
-- **Seed 11's green / teal cast**: taken back on the final picture: the city's 2D finish gets `green_tame` (city_finish), held
-  by CityNetrunPlate at `zr_net_green_tame` in the netrun look (green over the mean of red and blue, in the darks and mids;
-  bright neon keeps its green). The source was not pinned down: the green ground patches behind seed 11's frontage do not
-  react to the post's exposure, spill, bloom, wet reflection, haze or fog, nor to hiding the neon mesh, the shop band, the
-  roof props, the section, the lanes or the pocket / Solace parks (probes in the pass log). Open item for art: find the layer
-  and fix it at the source, then drop the tame.
+- **Seed 11's green / teal cast**: superseded by pass 3 (source found; the finish workaround removed).
 - **Slot rooms as distinct nodes (RC4b: underground about half the rooms, rows on adjacent lots, tier 0 / tier 1 stacked on one
   lot)**: a section slot's hit rect and anchor are its open front in the wall plane (mid-height left / right, top / bottom
   middles: `BStreetStage._front_cross`), not its whole box, whose depth into the wall and leaning edges reached over the
@@ -13739,3 +13734,32 @@ cut and no fade, the camera only keeps every room node in frame; RC4 rooms on th
   rooms spread wide or high; past that the rooms are centred and may touch the margin. Is a wider-than-plate frame acceptable,
   or should such runs be refused by build's frame rule? (b) `zr_net_win_top_fade` (fewer lit windows high up) is kept for the
   value band; say if "no fade" covers it too.
+
+## Netrun plate pass 3 (art-pass branch art/netrun-plate-pass2, 2026-11-17)
+Judged against the golden plate (hq_rebel_cell_decision). Rulings kept: no fade on the frontage towers.
+- **Rooms are the hero**: kit colour less white (`zr_room_white_k` 0.08), more light (`zr_room_net_gain` 4.4), dark furniture
+  silhouettes (`zr_room_prop`), a longer facade spill, and a radial glow pool on the floor in front of every lit room (the
+  street at its door, the gallery floor under a slot: `zr_room_pool_*`, CityStreetRooms._add_pool). Slot rooms brighter
+  (`zr_net_section_slot_k` 0.16 -> 0.5), their kind colour kept (`slot_warm_k` 0.22), their screens / lamps glowing and their
+  pool from config (`zr_net_section_slot_glow`, `slot_pool_k`) instead of hard-coded off in the view.
+- **Lower gallery as furnished bays**: each bay hashed (`CityStreetRooms.gal_hash`, pure: bay index, section length, channel):
+  some left dark, width / height / warmth varied, some cool, a dark counter, shutters part down, lit signs in the shop band's
+  colours; dark piers between bays, a dark rail along the walkway; one glass block per run near the middle on the first span
+  free of slots and stairs, dimmer than the rooms (`zr_net_gal_*`). Arches not built.
+- **Shop row as one lit wall**: each storefront's pool runs `zr_sb_spill_join_bu` past its ends and is shorter
+  (`zr_sb_spill_bu` 4.5); the road reflection streaks quieter (`zr_sb_refl_gain` 0.5). A frontage building standing more than
+  `zr_sb_setback_bu` back from the street gets a shop strip in its forecourt (`CityNetrunPlate.strip_poly`), so seed 3's
+  set-back frontage keeps the band.
+- **Darks**: faces more than `zr_net_deep_dim.x` BU behind the frontage line lose lit light to `.z` (city_building
+  `deep_dim`, held by `CityNetrunPlate.building_uniforms`); the frontage is untouched (the ruling). The neon haze is kept at
+  `zr_net_haze_k`.
+- **Seed 11's green, at the source**: the Solace hotspots' neon haze (city_neon_haze, the additive veils under Props/Neon) draws
+  after the city post, so no post or finish setting reached it; hiding it removes the green patches. The netrun look holds the
+  haze's new `net_k` / `green_pull` (`zr_net_haze_k`, `zr_net_haze_green_pull`; 1 / 0 = the city's own). The pass-2
+  `green_tame` on city_finish and `zr_net_green_tame` are removed.
+- **Underground slots by under_kind**: `BStreetStage.under_slot` carries the room's `under_kind`; show_section dresses the
+  slot's surround by it (subway tiled lintel and jambs, utility hazard-striped lintel, basement lintel and bulb, plaza lit
+  canopy; `zr_net_under_*`). Tier-1 rooms stay on the lower drop wall (the lower level).
+- Open questions for the designer: (a) is one glass block per run the right count for long runs? (b) the deep-window dim
+  depth (`zr_net_deep_dim`, 24 BU past the frontage line, 36 BU ramp, 55 % kept) is art's pick; say if the mid-depth towers
+  should go darker still.
