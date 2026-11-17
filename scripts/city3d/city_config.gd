@@ -1809,6 +1809,16 @@ extends Resource
 @export var zr_net_frame_w_bu: float = 120.0
 @export var zr_net_aim_lots: float = -0.5
 @export var zr_net_aim_bu: float = 5.0
+## Art (pass 2, designer: tall buildings run off the top; the camera only keeps every room node in frame): the plate camera
+## fitted to the run's rooms (BStreetStage.fit_cam): every room's box and hit rect inside the view's safe rect less
+## `fit_margin_k` of its height; the pitch, lens and yaw stay the plate's, only the target and the distance move: the distance
+## from the plate's (1.0) up to `fit_dist_max_k` in `fit_dist_step_k` steps, the target slid in the image plane over up to
+## `fit_iters` tries per distance; `fit_passes` rounds of fit -> section -> re-placed rooms (the lower slots sit by the section).
+@export var zr_net_fit_margin_k: float = 0.03
+@export var zr_net_fit_dist_max_k: float = 1.8
+@export var zr_net_fit_dist_step_k: float = 0.05
+@export var zr_net_fit_iters: int = 6
+@export var zr_net_fit_passes: int = 3
 ## The netrun street's neon (CityZoomStreet.filter_neon while a band is flattened): the categories it drops (the plate: facades
 ## are dark with fine lit windows; no glowing facade panels or holograms; blades, crowns and rooftop signs stay).
 @export var zr_net_neon_drop: PackedStringArray = PackedStringArray(["screen", "holo", "holo_beam", "avenue_strip", "avenue_traffic"])

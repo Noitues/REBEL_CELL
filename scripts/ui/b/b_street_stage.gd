@@ -389,6 +389,110 @@ static func run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, ground
 		"fits": true, "off": [], "grade": grade, "section": section_of(cfg, cam, mid, head, look, ground, grade)}
 
 
+## The plate pose of `run` fitted to its rooms (pass 2; designer: tall buildings run off the top of the frame, the camera only
+## has to keep every room node in frame): run_pose, then `zr_net_fit_passes` rounds of placing the rooms on the pose
+## (`place.call(pose) -> {id: placed record with "box"}`, e.g. plate_room over gs.room_lot) and fitting the camera to them
+## (fit_cam), the section taken again from each fitted camera (its slots move with it). {pose, rooms}: the last pose and the
+## rooms placed on it; {} for an empty run. Pure for a pure `place`.
+static func fit_run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe: Rect2, place: Callable, ground: Callable = Callable()) -> Dictionary:
+	var rp: Dictionary = run_pose(cfg, run, viewport, ground)
+	if rp.is_empty():
+		return {}
+	var rooms: Dictionary = place.call(rp)
+	var cam0: CityIsoCamera = rp["cam"]
+	for i in maxi(cfg.zr_net_fit_passes, 1):
+		var cam: CityIsoCamera = fit_cam(cfg, cam0, rooms.values(), safe, ground)
+		if cam.target.is_equal_approx((rp["cam"] as CityIsoCamera).target) and is_equal_approx(cam.ortho, (rp["cam"] as CityIsoCamera).ortho):
+			break
+		var nx: Dictionary = rp.duplicate()
+		nx["cam"] = cam
+		nx["section"] = section_of(cfg, cam, rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
+		rp = nx
+		rooms = place.call(rp)
+	return {"pose": rp, "rooms": rooms}
+
+
+## The screen bounds (px, under `cam`'s projection: pose_px, the view's own for a lens-shift-free camera) of rooms `recs`
+## (placed records with a box): every box corner and each room's hit rect (pose_room_rect). Rect2() with ok false when a
+## corner is behind the eye: {rect, ok, z (the corners' mean depth along forward)}.
+static func rooms_px(cfg: CityConfig, cam: CityIsoCamera, recs: Array, ground: Callable = Callable()) -> Dictionary:
+	var r := Rect2()
+	var first := true
+	var zs := 0.0
+	var nz := 0
+	var px := func(w: Vector3) -> Vector2: return pose_px(cam, w)
+	for rec: Dictionary in recs:
+		if rec.is_empty() or (rec.get("box", {}) as Dictionary).is_empty():
+			continue
+		var pts: Array[Vector2] = []
+		for w: Vector3 in BStreetRooms.corners(rec["box"]):
+			var p: Vector2 = cam.project(w)
+			if p == Vector2.INF:
+				return {"rect": Rect2(), "ok": false, "z": 0.0}
+			pts.append(p)
+			zs += (w - cam.eye()).dot(cam.forward())
+			nz += 1
+		var hr: Rect2 = pose_room_rect(cfg, cam, rec, ground, px)
+		if hr.has_area():
+			pts.append(hr.position)
+			pts.append(hr.end)
+		for p in pts:
+			if first:
+				r = Rect2(p, Vector2.ZERO)
+				first = false
+			else:
+				r = r.expand(p)
+	return {"rect": r, "ok": not first, "z": zs / float(maxi(nz, 1))}
+
+
+## The frame rooms must stay in: `safe` less zr_net_fit_margin_k of its height on every side.
+static func fit_inner(cfg: CityConfig, safe: Rect2) -> Rect2:
+	return safe.grow(-safe.size.y * cfg.zr_net_fit_margin_k)
+
+
+## The plate camera `cam0` fitted to rooms `recs` (placed records with a box): the plate's pitch, lens and yaw kept; the first
+## distance from the plate's (cam0.ortho, the frame width at the aim) up to zr_net_fit_dist_max_k x it, in zr_net_fit_dist_step_k
+## steps, at which sliding the target in the image plane (right / up, the least slide: a room set already in frame keeps the
+## plate's own framing) brings every room's box and hit rect inside fit_inner(safe). None fits: the widest, slid to centre
+## the rooms. Pure.
+static func fit_cam(cfg: CityConfig, cam0: CityIsoCamera, recs: Array, safe: Rect2, ground: Callable = Callable()) -> CityIsoCamera:
+	var inner: Rect2 = fit_inner(cfg, safe)
+	var steps: int = maxi(0, ceili((cfg.zr_net_fit_dist_max_k - 1.0) / maxf(cfg.zr_net_fit_dist_step_k, 0.001) - 0.0001))
+	var last: CityIsoCamera = cam0.copy()
+	for i in steps + 1:
+		var k: float = minf(1.0 + float(i) * cfg.zr_net_fit_dist_step_k, cfg.zr_net_fit_dist_max_k)
+		var c: CityIsoCamera = cam0.copy()
+		c.ortho = cam0.ortho * k
+		var widest: bool = i == steps
+		for it in maxi(cfg.zr_net_fit_iters, 1):
+			var b: Dictionary = rooms_px(cfg, c, recs, ground)
+			if not bool(b["ok"]):
+				break
+			var r: Rect2 = b["rect"]
+			var d := Vector2.ZERO
+			if r.size.x > inner.size.x or r.size.y > inner.size.y:
+				if not widest:
+					break
+				d = inner.get_center() - r.get_center()  # the widest still too small: centre the rooms
+			else:
+				d.x = inner.position.x - r.position.x if r.position.x < inner.position.x else (inner.end.x - r.end.x if r.end.x > inner.end.x else 0.0)
+				d.y = inner.position.y - r.position.y if r.position.y < inner.position.y else (inner.end.y - r.end.y if r.end.y > inner.end.y else 0.0)
+			if d == Vector2.ZERO:
+				return c
+			# the image moves by d px when the camera slides by -d x (BU per px at the rooms' depth) along right / up
+			var bu_px: float = c.ortho / c.viewport.x * float(b["z"]) / maxf(c.eye_distance(), 0.001)
+			c.target += -c.right() * (d.x * bu_px) + c.up() * (d.y * bu_px)
+		last = c
+	return last
+
+
+## True when every room of `recs` (placed, with a box) lies inside fit_inner(safe) under `cam` (box corners and hit rects), with
+## `tol` px of slack.
+static func rooms_in_frame(cfg: CityConfig, cam: CityIsoCamera, recs: Array, safe: Rect2, ground: Callable = Callable(), tol: float = 0.5) -> bool:
+	var b: Dictionary = rooms_px(cfg, cam, recs, ground)
+	return bool(b["ok"]) and fit_inner(cfg, safe).grow(tol).encloses(b["rect"])
+
+
 ## Build's curb grade (BU) at run lot `lot` (RC3 section.grade_bu, per run lot); NAN when the run has none for it.
 static func run_grade(run: Dictionary, lot: Vector2i) -> float:
 	var cells: Array = run.get("cells", [])
