@@ -200,13 +200,18 @@ func label_size(s: Dictionary) -> Vector2:
 
 
 ## Critic r1 (raid_08 / raid_10): every stop's chip centre, laid in route order so no chip overlaps an earlier one or
-## an earlier stop's mark (its ring, and the site sticker the moments put on it: `stop_mark_keep` round its anchor).
+## an earlier stop's mark (its ring, and the site sticker the moments put on it: `stop_mark_keep` round its anchor) or a
+## wax word of the layer's.
 ## A chip that would overlap moves to the first clear spot of a fixed list: sideways by `stop_chip_gap` steps (right,
 ## then left, `stop_chip_nudge_steps` each), then under its ring; every spot kept inside the board (the free window).
 ## No clear spot: it keeps its place.
 func label_centres() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var taken: Array[Rect2] = []
+	# the wax words laid beside the stops ("retake: tier easier", "<CS> falls back") are kept clear too
+	for w in pencil_words():
+		var ws: Vector2 = PencilSet.word_size(String(w["text"]), look.map_pencil_px)
+		taken.append(Rect2(Vector2(w["c"]) - ws * 0.5, ws))
 	for s in stops:
 		var sz: Vector2 = label_size(s)
 		var base: Vector2 = label_centre(s, sz)
