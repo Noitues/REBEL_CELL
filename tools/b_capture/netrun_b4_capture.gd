@@ -124,6 +124,7 @@ func _run() -> void:
 				await _frames(IDLE_FRAMES)
 				print("B4CAP hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
 				await _shot("mid_run_hover")
+				_dump_marks(v)
 				if _probe != Vector2.INF:
 					_probe_at(v, _probe)
 	else:
@@ -203,6 +204,32 @@ func _hover_pick(v: Control) -> int:
 			best_d = r.get_center().distance_to(mid)
 			best = int(id)
 	return best
+
+
+## Saves `<out>/marks_<tag>.json`: the hovered shot's marks input (each room's id, rect, state, layer, vault flag; the safe
+## rect; the road ticks) and where the stickers, the vault label and the tick labels went (the fixture of the B4 tests).
+func _dump_marks(v: Control) -> void:
+	var mk: NetrunB4Marks = v.get("marks")
+	if mk == null:
+		return
+	var rooms: Array = []
+	for rm: Dictionary in mk.data.get("rooms", []):
+		var r: Rect2 = rm["rect"]
+		var at: Vector2 = rm["at"]
+		rooms.append({"id": int(rm["id"]), "rect": [r.position.x, r.position.y, r.size.x, r.size.y], "state": String(rm["state"]),
+			"layer": int(rm["layer"]), "vault": bool(rm["vault"]), "at": [at.x, at.y], "fp": float(rm["fp"])})
+	var ticks: Array = []
+	for t: Dictionary in mk.data.get("ticks", []):
+		var lr: Rect2 = t["label"]
+		ticks.append({"p": [(t["p"] as Vector2).x, (t["p"] as Vector2).y], "layer": int(t["layer"]),
+			"label": [lr.position.x, lr.position.y, lr.size.x, lr.size.y]})
+	var sr: Rect2 = v.call("safe_rect")
+	var vl: Rect2 = mk.data.get("vault_label", Rect2())
+	var f := FileAccess.open(_out.path_join("marks_%s.json" % _tag), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"safe_rect": [sr.position.x, sr.position.y, sr.size.x, sr.size.y], "rooms": rooms,
+		"ticks": ticks, "vault_label": [vl.position.x, vl.position.y, vl.size.x, vl.size.y]}, "  "))
+	f.close()
+	print("B4CAP marks %d rooms %d ticks" % [rooms.size(), ticks.size()])
 
 
 ## Debug: the visible meshes of the street's city near screen point `p` (view px): path, AABB size, material shader.
