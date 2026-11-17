@@ -1,0 +1,137 @@
+class_name BRaidCorpCard
+extends Control
+## SC5c: the corp card of the raid screen (designer B5 hybrid, top right): the corp's seal and name, ROUND r / R, one icon
+## with xN per unit kind of the round (every kind, never an overflow "+n", no total: only counts the lanes can back), the
+## INTERCEPTED stamp (designer 2026-11-17) and the INTEL tab under its bottom left edge. Screen-anchored HUD: art draws
+## the world marks; the card reads the work order's rows (BRaidWorkOrder.rows_of) and the raid look (RaidLook) for its
+## paper, ink, seal and stamp. Read only; Tab (held) still unfolds the full order (art's RaidWorkOrderLook).
+
+const NODE_NAME := "CorpCard"
+## The card and its tab at the 1920 reference (px): paper, tab height, tilt and the row heights inside the paper.
+const PAPER_SIZE := Vector2(270, 125)
+const TAB_SIZE := Vector2(72, 28)
+const TILT_DEG := 2.0
+const PAD := 14.0
+const SEAL_R := 17.0
+const HEAD_PX := 24
+const ROUND_PX := 26
+const UNIT_PX := 22
+const STAMP_PX := 15
+const ICON_R := 11.0
+
+var look: RaidLook = RaidLook.shared()
+## The raid's corp id as the look's icon sets name it ("" = the look's default).
+var corp: String = ""
+var round_now: int = 1
+var rounds: int = 1
+## The round's units [{k, n}] in content id order (RaidLookMarks.round_units).
+var units: Array[Dictionary] = []
+## The scale of the 1920 reference to this view's width.
+var u: float = 1.0
+var _xf := Transform2D.IDENTITY
+
+
+func _ready() -> void:
+	name = NODE_NAME
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	tooltip_text = tr("Known intel on this raid. Hold TAB for the full order.")
+
+
+## Sets what the card shows and sizes the control (paper plus the tab under it).
+func show_card(p_corp: String, p_round: int, p_rounds: int, p_units: Array[Dictionary], p_u: float) -> void:
+	corp = p_corp
+	round_now = p_round
+	rounds = p_rounds
+	units = p_units
+	u = p_u
+	custom_minimum_size = (PAPER_SIZE + Vector2(0, TAB_SIZE.y)) * u
+	size = custom_minimum_size
+	queue_redraw()
+
+
+func _px(base: float) -> int:
+	return maxi(10, roundi(base * u))
+
+
+func _corp_id() -> String:
+	return corp if corp != "" else look.unit_corp
+
+
+func _draw() -> void:
+	var paper := Rect2(Vector2.ZERO, PAPER_SIZE * u)
+	var c: Vector2 = paper.get_center()
+	_xf = Transform2D(deg_to_rad(TILT_DEG), c)
+	draw_set_transform_matrix(_xf)
+	var q := Rect2(paper.position - c, paper.size)
+	draw_rect(Rect2(q.position + DefaceDraw.SHADOW_OFFSET, q.size), Color(Palette.CLEAR, DefaceDraw.SHADOW_ALPHA))
+	draw_rect(q, look.paper)
+	draw_rect(q, look.paper_shade, false, 1.0)
+	var fd: Font = Palette.display()
+	var pad: float = PAD * u
+	# row 1: the seal and the corp's name, the INTERCEPTED stamp at the right
+	var sc: Vector2 = q.position + Vector2(pad + SEAL_R * u, pad + SEAL_R * u)
+	draw_arc(sc, SEAL_R * u, 0.0, TAU, 32, look.seal, 2.0, true)
+	draw_arc(sc, SEAL_R * u * 0.78, 0.0, TAU, 32, look.seal, 1.0, true)
+	var initial: String = tr(_corp_id().to_upper()).left(1)
+	var ipx: int = _px(HEAD_PX)
+	var iw: float = fd.get_string_size(initial, HORIZONTAL_ALIGNMENT_LEFT, -1, ipx).x
+	draw_string(fd, sc + Vector2(-iw * 0.5, fd.get_ascent(ipx) * 0.36), initial, HORIZONTAL_ALIGNMENT_LEFT, -1, ipx, look.seal)
+	var name_w: float = _text(fd, sc + Vector2(SEAL_R * u + 8.0 * u, fd.get_ascent(ipx) * 0.36), tr(_corp_id().to_upper()), ipx, look.seal)
+	_stamp(Vector2(q.end.x - pad, sc.y), sc.x + SEAL_R * u + 8.0 * u + name_w + 10.0 * u)
+	# row 2: ROUND r / R
+	var rpx: int = _px(ROUND_PX)
+	var ry: float = sc.y + SEAL_R * u + fd.get_ascent(rpx) + 4.0 * u
+	_text(fd, Vector2(q.position.x + pad, ry), tr("ROUND %d / %d") % [round_now, rounds], rpx, look.paper_ink)
+	# row 3: every unit kind of the round with xN (squeezed to fit, never cut)
+	var upx: int = _px(UNIT_PX)
+	var uy: float = q.end.y - pad * 0.7
+	var x: float = q.position.x + pad
+	var fm: Font = Palette.display()
+	var r: float = ICON_R * u
+	var gap: float = 8.0 * u
+	var avail: float = q.size.x - pad * 2.0
+	var need: float = 0.0
+	for e in units:
+		need += r * 2.4 + fm.get_string_size("x%d" % int(e["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, upx).x + gap
+	var shrink: float = minf(1.0, avail / maxf(1.0, need))
+	for e in units:
+		RaidVehicle.draw(self, Vector2(x + r, uy - upx * 0.35), r * shrink, RaidLookMarks.unit_type(look, String(e["k"])), StringName(_corp_id()))
+		x += r * 2.4 * shrink
+		x += _text(fm, Vector2(x, uy), "x%d" % int(e["n"]), maxi(10, roundi(upx * shrink)), look.paper_ink) + gap * shrink
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_tab(paper)
+
+
+## The INTERCEPTED stamp (the raid look's stamp red and tilt), right aligned at `right`, vertically centered on `cy`, kept to the
+## right of `min_x` (it shrinks to fit).
+func _stamp(at: Vector2, min_x: float) -> void:
+	var fd: Font = Palette.display()
+	var word: String = tr("INTERCEPTED")
+	var px: int = _px(STAMP_PX)
+	var w: float = fd.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var room: float = at.x - min_x - 12.0 * u
+	if w > room and room > 0.0:
+		px = maxi(8, floori(px * room / w))
+		w = fd.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var h: float = fd.get_ascent(px)
+	var origin := Vector2(at.x - w - 6.0 * u, at.y + h * 0.5)
+	draw_set_transform_matrix(_xf * Transform2D(deg_to_rad(look.stamp_tilt_deg), origin))
+	draw_rect(Rect2(Vector2(-4.0 * u, -h * 1.1), Vector2(w + 8.0 * u, h * 1.4)), look.stamp_red, false, 2.0)
+	draw_string(fd, Vector2.ZERO, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.stamp_red)
+	draw_set_transform_matrix(_xf)
+
+
+## The INTEL tab under the paper's bottom left edge: the corp's ink with INTEL in the paper's color.
+func _tab(paper: Rect2) -> void:
+	var r := Rect2(Vector2(paper.position.x + 10.0 * u, paper.end.y - 2.0 * u), TAB_SIZE * u)
+	draw_rect(r, look.seal)
+	var f: Font = Palette.display()
+	var px: int = _px(14.0)
+	var word: String = tr("INTEL")
+	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_string(f, Vector2(r.get_center().x - w * 0.5, r.get_center().y + f.get_ascent(px) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.paper)
+
+
+func _text(f: Font, at: Vector2, t: String, px: int, col: Color) -> float:
+	draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
