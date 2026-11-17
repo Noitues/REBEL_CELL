@@ -95,16 +95,25 @@ func shown_text() -> String:
 ## The label is already translated (its caller builds it from translated parts with a
 ## number or key hint in it, which no translation key matches).
 var pre_translated := false
+## Critic UI r1 (HQ): a disabled sticker draws its lock inside its face (left, in the icon room) instead of the kit's
+## corner badge, which a big primary sticker shows clipped onto its corner.
+var lock_inside := false
+## The tape strip on the sticker's top edge (off for the HQ workshop's big primaries, where it read as an artifact).
+var taped := true
 
 
 func _fit() -> void:
 	var scale := Settings.text_scale
-	var w := Palette.marker().get_string_size(shown_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px()).x + PADDING * scale + (ICON_ROOM * scale if drawn_icon != "" else 0.0)
+	var w := Palette.marker().get_string_size(shown_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px()).x + PADDING * scale + (ICON_ROOM * scale if _icon_room() else 0.0)
 	custom_minimum_size = Vector2(maxf(MIN_WIDTH * scale, w), HEIGHT * scale)
 	size = get_combined_minimum_size()
 
 
 ## Re-measures after a text-scale change.
+func _icon_room() -> bool:
+	return drawn_icon != "" or (lock_inside and disabled)
+
+
 func refit() -> void:
 	_fit()
 	queue_redraw()
@@ -143,7 +152,8 @@ func _draw() -> void:
 	draw_rect(Rect2(rr.position + SHADOW_OFFSET, rr.size), Palette.SHADOW)
 	draw_rect(rr, paper if not disabled else paper.darkened(DISABLED_DARKEN))
 	draw_rect(rr, Color(Palette.INK, OUTLINE_ALPHA), false, 1.0)
-	draw_rect(Rect2(Vector2(TAPE_OFFSET_X, rr.position.y - TAPE_RISE_PX), TAPE_SIZE), Palette.NOTE_TAPE)
+	if taped:
+		draw_rect(Rect2(Vector2(TAPE_OFFSET_X, rr.position.y - TAPE_RISE_PX), TAPE_SIZE), Palette.NOTE_TAPE)
 	var fs := font_px()
 	var baseline := rr.position.y + (rr.size.y + Palette.marker().get_ascent(fs) - Palette.marker().get_descent(fs)) * 0.5
 	var ink := Palette.INK if not disabled else Color(Palette.INK, DISABLED_INK_ALPHA)
@@ -155,9 +165,15 @@ func _draw() -> void:
 		_draw_icon(ic, 7.0 * s, ink)
 		text_x += ICON_ROOM * s
 		text_w -= ICON_ROOM * s
+	elif lock_inside and disabled:
+		var s2 := Settings.text_scale
+		KitState.draw_lock_badge(self, Vector2(rr.position.x + ICON_ROOM * 0.5 * s2 + 4.0, rr.position.y + rr.size.y * 0.5))
+		text_x += ICON_ROOM * s2
+		text_w -= ICON_ROOM * s2
 	HighContrast.draw_text(self, Palette.marker(), Vector2(text_x, baseline), shown_text(), HORIZONTAL_ALIGNMENT_CENTER, text_w, fs, ink)
 	# ART-0 F (§6): the disabled lock and the refused mark on the sticker's face; its focus is
 	# the lime halo above (a sticker's focus, v2 §2.10), never brackets.
-	KitState.draw_frame(self, rr, st, false)
+	if not (lock_inside and st == KitState.DISABLED):
+		KitState.draw_frame(self, rr, st, false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	r = r

@@ -35,6 +35,11 @@ const NOTE_H := 22.0
 const PRIMARY_SCALE := 1.4
 ## A paper price tag's smallest size (px).
 const TAG_MIN := Vector2(66, 32)
+## The grease-pencil answer's tilt (rad).
+const NOTE_TILT := -0.02
+## A refused primary's NEEDS note: its tilt (rad) and its gap under the sticker (px).
+const NEEDS_TILT := -0.06
+const NEEDS_GAP := 6.0
 
 var gs: BCampaignSession = null
 ## The last answer in words (what was done, or why it was refused) and whether it was a refusal.
@@ -106,11 +111,12 @@ func refresh() -> void:
 	_build_head()
 	_build_doors()
 	_build_page(page)
-	var n := BHqLook.text(note, Palette.mono(), UiTheme.font_px(UiTheme.BODY), Palette.HARM if note_refused else Palette.CELL_ACID, true)
-	n.name = "Note"
-	n.position = Vector2(DOOR_W + 24.0, REF.y - NOTE_H - 4.0)
-	n.size = Vector2(REF.x - DOOR_W - 48.0, NOTE_H)
-	add_child(n)
+	if note != "":
+		# critic UI r1 (HQ): the answer is a grease-pencil note on the glass (red: refused), never a console line
+		var n := PencilNote.new(note, Palette.PENCIL_THREAT if note_refused else Palette.PENCIL_PLAN, NOTE_TILT)
+		n.name = "Note"
+		n.position = Vector2(DOOR_W + 24.0, REF.y - NOTE_H - 8.0)
+		add_child(n)
 
 
 ## Each screen builds its page here (positions in the 1280 x 720 frame).
@@ -259,16 +265,32 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 	s.position = at
 	s.scale = Vector2.ONE * PRIMARY_SCALE
 	s.disabled = not why.is_empty()
+	s.taped = false
+	s.lock_inside = true
+	s.refit()
 	s.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = s
 	parent.add_child(s)
 	if not why.is_empty():
-		var w := BHqLook.text(BWords.why(why), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.HARM, true)
+		# critic UI r1 (HQ): the reason in muted words (never a red sentence); short of credits it is the grease NEEDS
+		var under := at + Vector2(0, s.size.y * PRIMARY_SCALE + NEEDS_GAP)
+		var w := BHqLook.text(BWords.why(why), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
 		w.name = "Why_" + s.name
-		w.position = at + Vector2(0, s.size.y * PRIMARY_SCALE + 4.0)
+		w.position = under
 		w.size = Vector2(maxf(s.size.x, 240.0), 0)
 		parent.add_child(w)
+		if why.has("need"):
+			w.visible = false
+			var nd := PencilNote.new(needs_words(int(why["need"])), Palette.PENCIL_THREAT, NEEDS_TILT)
+			nd.name = "Needs_" + s.name
+			nd.position = under
+			parent.add_child(nd)
 	return s
+
+
+## The grease-pencil words of a price the cell cannot pay ("NEEDS 14 CR").
+static func needs_words(need: int) -> String:
+	return TranslationServer.translate("needs %d cr") % need
 
 
 ## A small text button that sends `move` (a row's +SLOT, MERGE), disabled with its reason as the tooltip and a red line.
