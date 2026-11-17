@@ -340,18 +340,20 @@ func _build_result(board: Rect2) -> void:
 ## SEAM (art lane B, A-159: the raid city's stop marks): where stop `i` of the route is on the screen, in this layer's
 ## space, or null. A no-op until the view answers `stop_screen_pos(i) -> Vector2`; the stickers then anchor to it.
 func stop_anchor(i: int) -> Variant:
-	if i < 0 or view == null or not view.has_method("stop_screen_pos"):
+	var skin: Object = view.call("look_skin") if view != null and view.has_method("look_skin") else null
+	if i < 0 or skin == null or not skin.has_method("stop_screen_pos"):
 		return null
-	var p: Variant = view.call("stop_screen_pos", i)
-	return p if p is Vector2 else null
+	var p: Variant = skin.call("stop_screen_pos", i)
+	return p if p is Vector2 and is_finite((p as Vector2).x) and is_finite((p as Vector2).y) else null
 
 
 ## SEAM (art lane B): the crew badge's rect for crew id `id` (`crew_rect(id) -> Rect2` on the view), or null. Nothing here
 ## anchors to it yet; the +XP / LEVEL UP chips and "salvage kept" are art's.
 func crew_anchor(id: int) -> Variant:
-	if view == null or not view.has_method("crew_rect"):
+	var skin: Object = view.call("look_skin") if view != null and view.has_method("look_skin") else null
+	if skin == null or not skin.has_method("crew_rect"):
 		return null
-	var r: Variant = view.call("crew_rect", id)
+	var r: Variant = skin.call("crew_rect", id)
 	return r if r is Rect2 else null
 
 

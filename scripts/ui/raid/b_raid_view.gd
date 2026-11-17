@@ -867,7 +867,7 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 		if ms[i] != null:
 			_card(cards, String(ms[i]), null, RaidPlan.mod_cost(s, k, String(ms[i])), "mbuy:%d" % i, RaidPlan.why_mbuy(s, k, i), TEAL)
 	_card(cards, tr("RARE"), null, -1, "rare", RaidPlan.why_rare(s), BRewardLook.AMBER)
-	_card(cards, tr("FORTIFY"), null, RaidPlan.fort_cost(s), "fort", RaidPlan.why_fort(s), BRewardLook.AMBER)
+	_card(cards, tr("FORTIFY  %dc") % RaidPlan.fort_cost(s), null, -1, "fort", RaidPlan.why_fort(s), BRewardLook.AMBER)
 	for o in s.d["ops"]:
 		var badge: Control = BHqLook.class_badge(String(o.get("cls", "")), TILE_ICON.y)
 		_card(cards, tr("TRAIN %s") % String(o["cs"]), badge, RaidPlan.train_cost(s), "train:%d" % int(o["id"]), RaidPlan.why_train(s, int(o["id"])),
