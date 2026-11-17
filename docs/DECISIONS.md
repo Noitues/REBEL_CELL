@@ -34,6 +34,40 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-17 — Art lane B (motion and the city), batch 3: review fixes and B-106 integrated city map, first pass (art/motion-lane-b)
+View only; no rule, schema or content changes.
+1. **T1's dive in the night grade:** the street look (the plate dress and its lights-out look, the rooms with their walls shut)
+   is laid from the dive's start instead of at its landing (`zr_mo_dive_street_look`); the city's own look read as flat
+   lavender at the dive's heights.
+2. **T5's street side shows:** in the jack's REVEAL and its reverse each room lights (or goes dark, to `zr_mo_jack_dark_k` of
+   its light) with its wall, and its front breaks to (or gathers from) bits as the wall passes half way (`zr_mo_front_*`,
+   BRoomFx over the street). The beats keep v6's times (walls close 1.65-3.47 s of the jack-out); nothing was shortened.
+   **Not yet effective in the captures:** the lit boxes the eye reads are the plate's slot glow, not the rooms' own light.
+3. **T5's dive back:** the plate dress is taken off and the city's LOD band freed (`zr_mo_dive_band_free`) as the dive back
+   starts, so the overview the CRT opens from reads as the city, not the netrun band's see-through outlines at that height.
+   **Not yet effective:** the 6.83 s frame still shows the see-through outlines (the band is held again elsewhere).
+4. **The combat room:** `zr_mo_room_warm_k` 0.9 of the way to lane A's slot warm (their own k 0.55 read pale cream at the
+   combat pose's light) and `zr_mo_room_energy_k` 0.4.
+5. **Captures at 1920x1080:** Settings applies its own resolution to the quiet window over `--resolution`, and the display's
+   scale can size the window in its own pixels: the capture tools set Settings.resolution (not saved) and save every frame at
+   the asked size.
+6. **B-106, first pass (CityMapMarks):** the map's marks as 3D light in the map's own CityView3D instead of RC1b's 2D
+   overlays (`zr_mm_on`): each station's building outlined on the ground in its state's colour (ours lime, open Solace
+   green, taken corp red), drawn with the street's opaque link line so the city's post grades it (transparent marks vanish
+   under the post), the links along the real streets (ours solid lime, others dashed amber), and while a
+   raid is called its route as lit dots from the source with TARGET (red, crosshair), THEN (white, dashed) and END at our HQ
+   (pink) rings, as screens_b107 raid_a. Widths are screen px at the map's framing. BMapView (build's) gained one hook: the
+   marks laid after its layout, and its 2D links / route / outlines skipped while they are on; its labels, stickers and input
+   are untouched.
+   **First pass only:** at the map's framing the ground-level marks are mostly hidden by the buildings; the next pass draws
+   them through the city's network decal (the layer the map's links already use) or at roof height. A site raid (RC4) has no
+   road path: its route is drawn as the walk TARGET > THEN > our HQ.
+7. **BRoomFx:** a job's node is read as a Variant and checked before it is typed (no "previously freed instance" errors).
+- Tests: `tests/unit/test_street_motion.gd` (jack fronts in order, the dive back told once, jack light, RC4b stacked rooms),
+  `tests/unit/test_city_map_marks.gd` (new).
+- Open questions for the designer: (a) B-106's site labels: keep build's boxes, or art's stickers over the 3D marks (the
+  advance plate)? (b) Should the raid route's dots walk (animate toward the target) on the review screen?
+
 ### 2026-11-16 — Campaign B SC3: the netrun room reward pages and the lost room's printout (B-107 plates, A-150)
 View only; no rule, schema or content changes. `scripts/ui/b_reward/` (BRewardScreen for SCREEN_REWARD / SCREEN_EVENT,
 BRewardCard, BLossPrintout, BRewardLook); the MAINFRAME shop stays on `b_offer_view.gd` (not this slice).

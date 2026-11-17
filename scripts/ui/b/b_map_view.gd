@@ -53,6 +53,8 @@ var _route_px: PackedVector2Array = PackedVector2Array()
 var _city: CityView3D = null
 var _tex: TextureRect = null
 var _grounded: bool = false
+## Art lane B (B-106): the marks as 3D light in the city (CityMapMarks; null in golden mode or with zr_mm_on off).
+var marks3d: CityMapMarks = null
 
 
 func _ready() -> void:
@@ -85,6 +87,10 @@ func _ensure_city() -> void:
 	if net != null:
 		net.visible = false
 	_city.add_child(CityViewMotion.make(_city))
+	marks3d = null
+	if CityView3D.CONFIG.zr_mm_on:
+		marks3d = CityMapMarks.new()  # art lane B (B-106)
+		_city.add_child(marks3d)
 	_tex = TextureRect.new()
 	_tex.name = "CityBackdropPicture"
 	_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -499,6 +505,8 @@ func _layout_city() -> void:
 			_links.append(_px(cfg, m.route_polyline(home_path), ground, off))
 	if not route.is_empty():
 		_route_px = _px(cfg, route, ground, off)
+	if marks3d != null:
+		marks3d.show_marks(CityMapMarks.marks_for(gs, places, route), ground, cam.ortho / maxf(vs.x, 1.0))  # art lane B (B-106)
 
 
 ## The called raid's whole route on the city (lot centers, source first; empty when no road raid is called).
@@ -642,6 +650,8 @@ func _draw_sites() -> void:
 
 ## City mode: the street links, the called raid's route, each station's real building outlined and tied to its box.
 func _draw_city_marks() -> void:
+	if marks3d != null:
+		return  # art lane B (B-106): the links, route and buildings are 3D light in the city (CityMapMarks)
 	for line in _links:
 		if line.size() > 1:
 			_sites.draw_polyline(line, Color(TEAL, 0.45), 2.0)
