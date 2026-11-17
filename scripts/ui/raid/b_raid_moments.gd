@@ -43,6 +43,9 @@ const STOP_KEEP_LIFT := 30.0
 ## Critic r1 (raid 3): the corp's TARGET ACQUIRED stamp is printed in the corp paper's teal (RaidLook.classified),
 ## never the player's lime, at this alpha.
 const STAMP_ALPHA := 0.75
+## Critic r1 (raid_10): where the stamp may print, in order (shares of the board): centre, then the clear corners.
+const STAMP_SPOTS: Array[Vector2] = [Vector2(0.5, 0.42), Vector2(0.5, 0.7), Vector2(0.62, 0.72), Vector2(0.38, 0.72), Vector2(0.62, 0.3),
+	Vector2(0.38, 0.3)]
 
 ## Facts to draw (BRaidView.moments_data): step, banner (BCampaignRaid.route_banner), banner_words, hq, hq_max,
 ## heat, credits, after (BCampaignState.after), corp, board (Rect2 of the board in the view), side (the right column the
@@ -328,6 +331,14 @@ func _build_result(board: Rect2) -> void:
 		# SC2b (A-159 item 3): the stamp, tilted, stays inside the board, so the report in the right column never meets it.
 		var reach: float = stp.size.x * 0.5 * (1.0 + absf(sin(deg_to_rad(TILT_STAMP)))) + UiTheme.SP_M
 		stp.position.x = clampf(stp.position.x, board.position.x + reach - stp.size.x * 0.5, board.end.x - reach - stp.size.x * 0.5)
+		# critic r1 (raid_10): the stamp keeps off the stop marks and their chips (FELL, END . HQ): the first clear spot of
+		# a fixed list (shares of the board, `STAMP_SPOTS`), its tilted box grown by its reach
+		var half := Vector2(reach, stp.size.y * 0.5 + stp.size.x * 0.5 * absf(sin(deg_to_rad(TILT_STAMP))))
+		var spots: Array = []
+		for k in STAMP_SPOTS:
+			spots.append(board.position + board.size * (k as Vector2) - half)
+		var spot: Vector2 = _clear_spot(board, half * 2.0, spots)
+		stp.position = spot + half - stp.size * 0.5
 		add_child(stp)
 		var x: float = board.end.x - UiTheme.SP_L
 		for id in _lost_sites(a):
