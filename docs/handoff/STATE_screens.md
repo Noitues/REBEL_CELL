@@ -223,3 +223,24 @@ Rules and table: `docs/design/campaign_b/REAL_CITY.md` RC3; code `scripts/core/b
 - Config (`b_city_config.tres`, group "The straight street run (RC3)"): straight_run, run_door_reach_lots 6,
   run_reach_steps 3, run_own_first false, run_underground_share 0.35, storey_bu 1.8, storey_max 7, under_street_depth_bu
   3.6, near_side_lots 2; frame_span_max_bu 40 -> 44.
+
+## RC4: the netrun ends at its site; tall buildings take bottom-floor rooms (port-b/rc4)
+Rules and table: `docs/design/campaign_b/REAL_CITY.md` RC4; code `scripts/core/b_street_run.gd` (`end_slot`, `own_of`,
+`_end_room`, `is_tall`, `frame_bu`, `synth_web`) + `BCityMap.fronts_run` (the re-site lever, off). The RC3 contract keeps
+its shape (same fields, same value sets). What changed in the values, for art's plate view:
+- **The last room** (the last layer's one node, the site node) stands in the site's own building or a frontage building
+  sharing a lot edge with it (a park site: also underground under its own / a neighbor's lot); the run ends there (its
+  last lots, within the step reach of the last layer). The frontage side follows the site (it may hold fewer buildings
+  than the other side). `room_lot(node)` carries `end` ("at" | "adjacent" | "across") on that room.
+- **The HQ netrun's last room is the Solace HQ itself:** `place` frontage, `storey` 0, `lot` = the run's frontage lot
+  facing the HQ grounds (within `run_end_hq_lots` 10 of the HQ rect; that lot's frontage entry is whatever stands there),
+  `room_lot` `cell` = the HQ rect, `hq` true, `height_bu` 0 (the landmark is art's). Draw the HQ landmark as the room.
+- **Tall buildings** (roof above `frame_span_max_bu` - 3.6 = 40.4 BU) now take rooms, on storeys 0 ..
+  min(floors - 1, `tall_room_max_storey` 2) only (RC3 left them roomless). The frame rule counts such a room up to its
+  storey's top (`room_lot` `frame_bu` = (storey + 1) x 1.8), not the roof: the tower runs off the top of the frame
+  (designer: "just let it go off screen"). `frame_spans` reads `frame_bu`.
+- Exceptions (documented, `test_b_run_end_at_site`): netruns whose site has no straight street of the walk's length
+  beside it, or whose runs past the site cannot seat the fullest web; they keep RC3's pick (no `end`).
+- Config (`b_city_config.tres`, group "The run ends at the site (RC4)"): run_end_at_site true, run_end_adjacent_lots 1,
+  run_end_across true, run_end_hq_lots 10, run_end_across_lots 3, run_end_extend_lots 0, site_on_straight_run false,
+  site_run_layers 8, tall_rooms true, tall_room_max_storey 2.

@@ -220,6 +220,73 @@ Per seed at 0.35: 38-46 % underground. Every netrun seats on its first run in re
 the site's own building is on the picked frontage in 11 of 153 netruns (54 with `run_own_first`, which costs 0.9
 frontage buildings a run); the brief's order (frontage count first) ships.
 
+## RC4: the netrun ends at its site; tall buildings take rooms (port-b/rc4)
+
+The designer, 2026-11-16: "End at or adjacent to the site. Can we achieve 100%?" Then, on tall buildings: "I dont know
+why we have a rule to avoid putting rooms in tall buildings. Its ok to do it, just keep the room nodes to that tall
+buildings bottom floors." and "just let it go off screen and we only keep its netrun room nodes in frame".
+
+- **The end constraint (`run_end_at_site`, `BStreetRun.end_slot`):** the last room (the last layer's one node, the
+  site node) must stand within the step reach (2 lots) of the last layer's point, so the walk ends there, on one of:
+  **at** = the frontage lot is the site's own building (above grade at its top storey; a park site, whose cell the
+  view does not draw as a building: the plaza under its own lot); **adjacent** = a frontage building whose cell lies
+  `run_end_adjacent_lots` (1, Manhattan between the nearest lots: sharing a lot edge) from the site's cell (a park
+  site: also the basement / plaza under such a lot); **across** (`run_end_across`, default on) = the frontage building
+  whose run lot faces the site's building directly across the street (the first non-street lot opposite, within
+  `run_end_across_lots` 3). Underground only for a park site. **The Solace HQ** stands in its own grounds (no street
+  lot touches its rect on any seed; its door is 4-13 lots out): the HQ netrun ends at it when its last frontage lot is
+  within `run_end_hq_lots` (10, Chebyshev) of the HQ rect, and that room is the HQ itself (the landmark).
+- **The pick:** candidates run both ways along the street (RC3 only took the way that ends nearer the door); each
+  frontage side carries its end slot and the side with the better end wins before the building count (the frontage
+  follows the site: the site on the camera side when it can be, across only when no run has it or an edge neighbor on
+  the frontage); the first run that seats AND ends at the site wins, in the order end class (at, adjacent, across),
+  then RC3's order, then RC3's way. "Seats" is now checked on the fullest web the generator can lay (`synth_web`: 3
+  nodes in the first and next-to-last layer, 1 in the last, 4 elsewhere) instead of 4 everywhere. No run in reach seats
+  and ends at the site: RC3's pick (an exception, below).
+- **Tall buildings (`tall_rooms`):** a frontage building taller than `frame_span_max_bu` - 3.6 (40.4 BU at 44) takes
+  rooms on storeys 0 .. min(floors - 1, `tall_room_max_storey` 2) only (RC3 left it roomless); the frame rule counts
+  such a room up to its storey's top ((storey + 1) x 1.8 BU, `frame_bu`), not its roof: the tower runs off the frame.
+  The depth clamp of tier 1 underground rooms is unchanged.
+- **Levers measured, not shipped:** `run_end_extend_lots` (the run continues past the walk's end; the end window
+  only gains its one last lot) and `site_on_straight_run` (a site only takes a building beside a straight street long
+  enough for the walk to end at it; it moves the stations, so the raid cuts change: designer decision).
+
+Measured on seeds 1-8 and campaign 11 (153 netruns as RC3 counts them: every site and the HQ street; the HQ is listed
+twice in the sites list, so 9 of the 153 are repeats; `test_b_run_end_at_site`, ~140 s):
+
+| config | at | adjacent | across | fail | frontage buildings a run (taking rooms) | underground | rooms on tall buildings |
+|---|---|---|---|---|---|---|---|
+| RC3 (end off, tall off) | 11 | 0 | 4 | 138 | 10.77 (10.71) | 1 373 (40.8 %) | 0 |
+| end off, tall on | 11 | 0 | 4 | 138 | 10.77 (10.77) | 1 373 (40.8 %) | 8 |
+| end on, tall off | 111 | 12 | 0 | 30 | 8.49 (8.44) | 1 629 (48.4 %) | 0 |
+| **shipped (end on, tall on, HQ 10)** | **111** | **12** | **0** | **30** | **8.49 (8.49)** | **1 628 (48.4 %)** | **6** |
+| shipped, across off | 111 | 12 | - | 30 | 8.49 | 1 628 | 6 |
+| shipped, HQ 6 | 105 | 12 | 0 | 36 | 8.33 | 1 645 | 6 |
+| shipped, extend 2 | 112 | 11 | 0 | 30 | 9.25 | 1 641 (48.8 %) | 5 |
+| shipped + sites on a straight run | 138 | 7 | 0 | 8 | 7.91 | 1 730 (51.4 %) | 6 |
+| shipped + sites on a straight run, HQ 6 | 132 | 7 | 0 | 14 | 7.75 | 1 748 | 6 |
+
+Every row: 0 rooms widened past the step reach, 0 street fallbacks, every step inside the 6-lot span, every frame within
+the cap (`test_b_street_run`, `test_b_run_end_at_site`). **Cost** of the shipped end: 2.3 fewer frontage buildings a run
+(10.77 -> 8.49), underground 40.8 % -> 48.4 %. **Tall rooms** add 0.05 room-taking buildings a run and 6 rooms (8 with
+the end off) and do not change the end count (the end slot already allowed the site's own tall building; tall
+neighbors were not the blocker).
+
+**Can we reach 100 %?** Not with the brief's levers: 123 of 153 (80 %). The 30 exceptions (each keeps RC3's pick, with
+RC3's "own building at the end" only inside the last layer's step reach, so the step span holds):
+- **No straight run passes the site (23):** the street beside the site's own building is shorter than the walk (17
+  lots; 0-14 on these sites), so no straight run can end by it, and no edge neighbor stands on a longer one. Seed 1 B3
+  (park, 12 lots), C3 (6); seed 2 C1 (park, 13); seed 3 B3 (5), C3 (3); seed 4 C2 (park, 10), C3 (13); seed 5 B3 (13),
+  C3 (14), D2 (park, 11); seed 6 B3 (5), C3 (13), D2 (park, 8); seed 7 A3 (13), B3 (0), C1 (13), C3 (1); seed 8 C2
+  (park, 4), C3 (5), D2 (park, 14); seed 11 B3 (13), C1 (9), C3 (13).
+- **No run that ends by the site seats the web (7):** runs end there (3-18 each), but their frontage cannot seat the
+  fullest web inside the step reach: seed 1 C2 (park), seed 2 C3, seed 3 C1 (park), seed 4 B3, seed 5 C1, seed 5 E2
+  (park), seed 6 E2 (park).
+With `site_on_straight_run` (the station takes the nearest building that fronts a long enough straight street): 145 of
+153; the 8 left are "no seat" (seed 1 C2, 2 C3, 4 B3, 5 C1, 6 E2, 7 C3, 8 B3, 8 C3). Reaching 100 % from
+there needs one more relaxation (designer): a second room on a building at the next storey of the same layer, or a
+thinner seat check (the real web instead of the fullest).
+
 ## What stays the prototype's
 
 Every rule given a layout and a web: the raid rounds, units, slots, docks, placement, the street generator, fights. The

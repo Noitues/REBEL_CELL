@@ -103,6 +103,43 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## Lots of the near side (between the camera and the street, opposite the frontage) street_run lists for art to flatten.
 @export var near_side_lots: int = 2
 
+@export_group("The run ends at the site (RC4)")
+## RC4 (designer 2026-11-16: "End at or adjacent to the site. Can we achieve 100%?"): the netrun's LAST room (the last
+## layer's one node, the site node) is the site's own building (the Solace HQ for the HQ netrun), or a frontage building
+## adjacent to it; a hard constraint on the run pick (inside it RC3's preferences hold). false = RC3's pick.
+@export var run_end_at_site: bool = true
+## "Adjacent" by a shared lot edge: a frontage building whose cell lies at most this many lots (Manhattan, between the
+## nearest lots of the two cells; 1 = sharing a lot edge) from the site's own cell.
+@export var run_end_adjacent_lots: int = 1
+## "Adjacent" across the street: the last room's frontage building faces the site's own building directly across the
+## run's street (the first non-street lot opposite the room's run lot, at most `run_end_across_lots` lots away, is the
+## site's). The site then stands on the near (camera) side; it counts only after every run with the site (or an
+## edge neighbor) on the frontage failed. false = edge neighbors only.
+@export var run_end_across: bool = true
+## The Solace HQ stands in its own grounds (no street lot touches its rect on any seed of the sample: its door is 4-13
+## lots out): the HQ netrun ends at the HQ when its last room's frontage lot lies within this many lots (Chebyshev) of
+## the HQ's rect; that room is the HQ itself (the landmark art draws).
+@export var run_end_hq_lots: int = 10
+## How far (lots, from the run lot, the far curb's lot included) "directly across the street" looks.
+@export var run_end_across_lots: int = 3
+## The run may continue past the walk's end by up to this many straight street lots (the site is the end of the walk,
+## not of the street); 0 = the run is exactly the walk.
+@export var run_end_extend_lots: int = 0
+## RC4 lever (designer decision): a site only takes a building that stands beside a straight street long enough for a
+## netrun of `site_run_layers` layers to end at it (BCityMap.fronts_run); moves the stations, so the raid cuts change.
+## false = RC1's nearest building.
+@export var site_on_straight_run: bool = false
+## The layers that test assumes (the street depth lever, streetDepth).
+@export var site_run_layers: int = 8
+## RC4 (designer 2026-11-16: "I dont know why we have a rule to avoid putting rooms in tall buildings. Its ok to do it,
+## just keep the room nodes to that tall buildings bottom floors." and "just let it go off screen and we only keep its
+## netrun room nodes in frame"): a frontage building taller than frame_span_max_bu - the shallowest underground tier
+## (RC3 left it without rooms) takes rooms, on storeys 0 .. min(floors - 1, tall_room_max_storey) only; the frame rule
+## counts it up to its highest room's storey, not its roof. false = RC3 (no room on it).
+@export var tall_rooms: bool = true
+## The highest storey (0 = street level) a room on a tall building stands at.
+@export var tall_room_max_storey: int = 2
+
 
 ## The shipped config.
 static func shipped() -> BCityConfigData:
@@ -142,6 +179,10 @@ func validate() -> PackedStringArray:
 		out.append("City config: run_underground_share must be within 0..1.")
 	if storey_bu <= 0.0 or storey_max < 0:
 		out.append("City config: storey_bu must be above 0 and storey_max at least 0.")
+	if tall_room_max_storey < 0 or site_run_layers < 1 or run_end_hq_lots < 0:
+		out.append("City config: tall_room_max_storey and run_end_hq_lots must be at least 0, site_run_layers at least 1.")
+	if run_end_adjacent_lots < 1 or run_end_across_lots < 1 or run_end_extend_lots < 0:
+		out.append("City config: run_end_adjacent_lots and run_end_across_lots must be at least 1, run_end_extend_lots at least 0.")
 	if under_street_depth_bu <= 0.0 or under_street_depth_bu > underground_depth_bu:
 		out.append("City config: 0 < under_street_depth_bu <= underground_depth_bu.")
 	return out

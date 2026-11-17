@@ -56,6 +56,34 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 9. **Heat 100 supporter guns:** "Supporter gun can be overridden by full gun if the player has one." Prototype v50
    (lever supOverride) by the vertical slice session; the port follows.
 
+### 2026-11-16 — Campaign B port: the netrun ends at its site; tall buildings take bottom-floor rooms (slice RC4)
+Build's calls on the rulings "End at or adjacent to the site. Can we achieve 100%?", "Its ok to do it [rooms in tall
+buildings], just keep the room nodes to that tall buildings bottom floors" and "just let it go off screen and we only
+keep its netrun room nodes in frame" (design note `docs/design/campaign_b/REAL_CITY.md` RC4, table and exceptions there):
+- **Adjacent, in lots:** a frontage building sharing a lot edge with the site's cell (`run_end_adjacent_lots` 1,
+  Manhattan between nearest lots), or directly across the run's street (`run_end_across`, default on; never needed on the
+  sample: 0 netruns). The HQ (no street touches its rect): the last frontage lot within `run_end_hq_lots` 10 of it, and
+  the room is the HQ itself. Underground last room only for a park site (its cell not drawn as a building).
+- **Hard constraint in the pick** (`run_end_at_site`): both ways along the street, the frontage side follows the site,
+  then RC3's order. Seat check on the generator's fullest web (3 / 4 / 3 / 1 nodes) instead of 4 a layer.
+- **Result:** 123 of 153 netruns (111 at, 12 adjacent) on seeds 1-8 + 11 (RC3: 15 by chance). 30 documented
+  exceptions keep RC3's pick: 23 sites have no straight street of the walk's 17 lots beside them, 7 have runs that end
+  there but cannot seat the fullest web. Cost: 2.3 fewer frontage buildings a run, underground 40.8 % -> 48.4 %; step
+  span, frame rule, widening and street fallbacks still 0 violations.
+- **Tall buildings** (`tall_rooms`, `tall_room_max_storey` 2): rooms on storeys 0-2 of a building over frame_span_max_bu
+  - 3.6; the frame rule counts them to that storey's top (`frame_bu`), not the roof. RC3's "no room above cap - 3.6" is
+  gone. Gain: 6 rooms, 0.05 room-taking buildings a run; the end count is unchanged by it.
+- Schema (rule 8; `tools/schema_smoke_checks.gd` RC4): BCityConfigData gains run_end_at_site, run_end_adjacent_lots,
+  run_end_across, run_end_hq_lots, run_end_across_lots, run_end_extend_lots, site_on_straight_run, site_run_layers,
+  tall_rooms, tall_room_max_storey. Contract shape unchanged (STATE_screens.md RC4: the HQ room, `frame_bu`, `end`).
+
+### Open questions for the designer (RC4)
+- 100 % needs moving sites: `site_on_straight_run` (a site takes the nearest building beside a straight street long
+  enough for the walk to end at it) reaches 145 of 153, but it moves stations, so every city raid cut changes. Turn it on?
+  The last 8 then need a seat relaxation (a second room per building and layer at the next storey, or seating the real
+  web, not the fullest one).
+- Is "within 10 lots of the HQ's rect" (its grounds) the HQ's "adjacent"? At 6 lots the HQ netrun fails on 3 of the 9 cities.
+
 ### 2026-11-16 — Campaign B port: the netrun on one straight street, the street contract (slice RC3)
 Build's calls on the rulings "Netruns should be a single straight street" and "underground rooms for normal buildings
 as well as for areas without buildings" (design note `docs/design/campaign_b/REAL_CITY.md` RC3; contract
@@ -81,7 +109,7 @@ as well as for areas without buildings" (design note `docs/design/campaign_b/REA
 ### Open questions for the designer (RC3)
 - The site's own building is on the picked frontage in only 11 of 153 netruns (the run with the most frontage buildings
   usually lies a street over). `run_own_first` true puts it there in 54 of 153 (0.9 fewer frontage buildings a run). Should
-  the netrun end in the site's building on screen?
+  the netrun end in the site's building on screen? **Answered** (designer 2026-11-16 "End at or adjacent to the site"; RC4).
 
 ### 2026-11-16 — Campaign B port: port synced to prototype v46, weapon merges at any time (slice SY6, part 1)
 - **Base:** game-v2 53d7ec44 (v46-1: page cfee7660, export 53d7ec44; designer 2026-11-16 "weapon merges anytime").

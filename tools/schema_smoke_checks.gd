@@ -2018,6 +2018,21 @@ func _rc1_city_config() -> int:
 	var bad9 := BCityConfigData.new()
 	bad9.under_street_depth_bu = bad9.underground_depth_bu + 1.0
 	if bad9.validate().is_empty(): fails += 1
+	# RC4: the run ends at the site (designer 2026-11-16 "End at or adjacent to the site"); tall buildings take rooms on
+	# their bottom floors ("keep the room nodes to that tall buildings bottom floors").
+	print("RC4 end at site (expect true 1 true 3 0 true): ", c.run_end_at_site, " ", c.run_end_adjacent_lots, " ", c.run_end_across, " ",
+		c.run_end_across_lots, " ", c.run_end_extend_lots, " ", c.tall_rooms, " ", c.tall_room_max_storey)
+	if not c.run_end_at_site or c.run_end_adjacent_lots != 1 or not c.run_end_across or c.run_end_across_lots != 3 or c.run_end_extend_lots != 0 \
+			or not c.tall_rooms or c.tall_room_max_storey < 0:
+		fails += 1
+	var bad12 := BCityConfigData.new()
+	bad12.run_end_adjacent_lots = 0
+	if bad12.validate().is_empty(): fails += 1
+	var bad13 := BCityConfigData.new()
+	bad13.tall_room_max_storey = -1
+	if bad13.validate().is_empty(): fails += 1
+	print("RC4 HQ grounds and re-site lever (expect 10 false 8): ", c.run_end_hq_lots, " ", c.site_on_straight_run, " ", c.site_run_layers)
+	if c.run_end_hq_lots != 10 or c.site_on_straight_run or c.site_run_layers != 8: fails += 1
 	var bad10 := BCityConfigData.new()
 	bad10.run_reach_steps = 0
 	if bad10.validate().is_empty(): fails += 1
