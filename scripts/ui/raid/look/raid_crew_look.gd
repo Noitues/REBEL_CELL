@@ -24,6 +24,11 @@ var look: RaidLook = RaidLook.shared()
 var deface: DefaceLook = DefaceLook.shared()
 ## RaidLookMarks.roster entries.
 var roster: Array[Dictionary] = []
+## Art lane B batch 4 (A-159 b): crew id -> RaidCrewStates state (the chip under the sticker; {} = none), crew id ->
+## result chips {xp, up} (+XP, LEVEL UP over the sticker), and the salvage kept ([{cs, k, st, glyph, abbr}]).
+var states: Dictionary = {}
+var chips: Dictionary = {}
+var salvage: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -34,18 +39,69 @@ func _ready() -> void:
 ## Sets the roster and sizes the control (Call Down from the skin).
 func show_roster(p_roster: Array[Dictionary]) -> void:
 	roster = p_roster
+	_size_to_fit()
+
+
+## Sets the crew's state chips, result chips and salvage (Call Down from the skin, after `show_roster`).
+func show_states(p_states: Dictionary, p_chips: Dictionary = {}, p_salvage: Array[Dictionary] = []) -> void:
+	states = p_states
+	chips = p_chips
+	salvage = p_salvage
+	_size_to_fit()
+
+
+func _size_to_fit() -> void:
 	var cols: int = maxi(1, look.roster_columns)
 	var rows_n: int = ceili(float(roster.size()) / float(cols))
-	custom_minimum_size = Vector2(cols * (look.sticker_size.x + look.sticker_gap.x), rows_n * (look.sticker_size.y + look.sticker_gap.y)
-		+ look.sticker_gap.y * 0.5)
+	custom_minimum_size = Vector2(cols * (look.sticker_size.x + look.sticker_gap.x), rows_n * (_top() + look.sticker_size.y + look.sticker_gap.y)
+		+ look.sticker_gap.y * 0.5 + (look.salvage_h if not salvage.is_empty() else 0.0))
 	queue_redraw()
+
+
+## The band over each row the result chips take (px; 0 without result chips).
+func _top() -> float:
+	return look.result_band_px if not chips.is_empty() else 0.0
 
 
 ## The centre of roster sticker `i` (local px).
 func centre_of(i: int) -> Vector2:
 	var cols: int = maxi(1, look.roster_columns)
 	var cell := look.sticker_size + look.sticker_gap
-	return Vector2((i % cols) * cell.x + cell.x * 0.5, (i / cols) * cell.y + look.sticker_size.y * 0.5 + look.sticker_gap.y * 0.5)
+	return Vector2((i % cols) * cell.x + cell.x * 0.5, (i / cols) * (cell.y + _top()) + _top() + look.sticker_size.y * 0.5 + look.sticker_gap.y * 0.5)
+
+
+## The roster place of the operative with crew id `id` (-1 = not shown).
+func index_of(id: int) -> int:
+	for i in roster.size():
+		if int(roster[i].get("id", -1)) == id:
+			return i
+	return -1
+
+
+## Sticker `i`'s box (local px): its die-cut body round its centre.
+func sticker_rect(i: int) -> Rect2:
+	return Rect2(centre_of(i) - look.sticker_size * 0.5, look.sticker_size)
+
+
+## The state chip's words under sticker `i` ("" = none).
+func state_word(i: int) -> String:
+	var st: String = String(states.get(int(roster[i].get("id", -1)), "")) if i >= 0 and i < roster.size() else ""
+	return tr(st.replace("_", " ").to_upper()) if st != "" else ""
+
+
+## The state chip's size under sticker `i` (px; zero = none).
+func state_chip_size(i: int) -> Vector2:
+	var w: String = state_word(i)
+	if w == "":
+		return Vector2.ZERO
+	var f: Font = Palette.display()
+	return Vector2(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, look.crew_state_px).x, f.get_ascent(look.crew_state_px)) + look.crew_chip_pad * 2.0
+
+
+## True when sticker `i` is grey vinyl: away from this raid, or a state that is not fighting here (OFF, FELL BACK).
+func is_grey(i: int) -> bool:
+	var e: Dictionary = roster[i]
+	return String(e["state"]) == RaidLookMarks.AWAY if states.is_empty() else RaidCrewStates.GREY.has(String(states.get(int(e.get("id", -1)), "")))
 
 
 ## Where the pencil under sticker `i` goes (local px).
@@ -83,11 +139,72 @@ func _gui_input(e: InputEvent) -> void:
 func _draw() -> void:
 	for i in roster.size():
 		_sticker(i, roster[i])
+	for i in roster.size():
+		_state_chip(i)
+		_result_chips(i)
+	_salvage()
+
+
+## The state chip under sticker `i` (HERE / HELPS / AT HQ / OFF / FELL BACK / DEFENDS), at its pencil foot.
+func _state_chip(i: int) -> void:
+	var w: String = state_word(i)
+	if w == "":
+		return
+	var st: String = String(states[int(roster[i]["id"])])
+	var sz: Vector2 = state_chip_size(i)
+	_chip(Rect2(foot_of(i) - sz * 0.5, sz), w, look.crew_state_px, look.crew_state_fills.get(st, Palette.TEXT_LO), look.crew_state_inks.get(st, Palette.INK))
+
+
+## +XP (and LEVEL UP when it levelled) over sticker `i` on the result.
+func _result_chips(i: int) -> void:
+	var ch: Dictionary = chips.get(int(roster[i].get("id", -1)), {})
+	if ch.is_empty():
+		return
+	var f: Font = Palette.display()
+	var top: Vector2 = centre_of(i) - Vector2(0.0, look.sticker_size.y * 0.5)
+	var xp: int = int(ch.get("xp", -1))
+	var w: String = tr("+%d XP") % xp if xp >= 0 else tr("+XP")
+	var sz := Vector2(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, look.crew_state_px).x, f.get_ascent(look.crew_state_px)) + look.crew_chip_pad * 2.0
+	var xr := Rect2(top - Vector2(sz.x * 0.5, sz.y), sz)
+	_chip(xr, w, look.crew_state_px, look.xp_fill, look.xp_ink)
+	if int(ch.get("up", 0)) <= 0:
+		return
+	var lw: String = tr("LEVEL UP")
+	var lsz := Vector2(f.get_string_size(lw, HORIZONTAL_ALIGNMENT_LEFT, -1, look.level_up_px).x, f.get_ascent(look.level_up_px)) + look.stop_chip_pad * 2.0
+	draw_set_transform(xr.position + Vector2(xr.size.x * 0.5, -lsz.y * 0.5 - deface.keyline_px * 2.0), deg_to_rad(look.level_up_tilt_deg), Vector2.ONE)
+	var lr := Rect2(-lsz * 0.5, lsz)
+	draw_rect(lr.grow(deface.keyline_px * 2.0), deface.die_cut)
+	_chip(lr, lw, look.level_up_px, look.level_up_fill, look.level_up_ink)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## "salvage kept" under the roster: the first kept weapon's gear tag and the lime pencil.
+func _salvage() -> void:
+	if salvage.is_empty() or roster.is_empty():
+		return
+	var y: float = custom_minimum_size.y - look.salvage_h * 0.5
+	var tag_c := Vector2(look.gear_size.x * 0.5 + look.sticker_gap.x, y)
+	_tag(tag_c, salvage[0], 1.0)
+	var f: Font = Palette.pencil()
+	var word: String = tr("salvage kept")
+	var at := Vector2(tag_c.x + look.gear_size.x * 0.5 + look.sticker_gap.x, y + f.get_ascent(look.salvage_px) * 0.35)
+	draw_string_outline(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.salvage_px, int(deface.keyline_px * 2.0), Palette.PENCIL_SHADOW)
+	draw_string(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.salvage_px, look.salvage_ink)
+
+
+## A die-cut chip: `fill` with an ink edge, `word` in Anton `px` and `ink`, centred in `r`.
+func _chip(r: Rect2, word: String, px: int, fill: Color, ink: Color) -> void:
+	var f: Font = Palette.display()
+	draw_rect(r.grow(deface.keyline_px), Palette.INK)
+	draw_rect(r, fill)
+	var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_string(f, Vector2(r.get_center().x - tw * 0.5, r.end.y - look.crew_chip_pad.y - f.get_descent(px) * 0.4), word, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		px, ink)
 
 
 func _sticker(i: int, e: Dictionary) -> void:
 	var c: Vector2 = centre_of(i)
-	var away: bool = String(e["state"]) == RaidLookMarks.AWAY
+	var away: bool = is_grey(i)
 	var tilt: float = look.sticker_tilt_deg * (1.0 if i % 2 == 0 else -1.0)
 	var body: Vector2 = look.sticker_size * 0.84
 	var shape: PackedVector2Array = DefaceDraw.silhouette(look.class_shape(String(e["cls"])), body)

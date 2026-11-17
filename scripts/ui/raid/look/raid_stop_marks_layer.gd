@@ -1,0 +1,222 @@
+class_name RaidStopMarksLayer
+extends Control
+## Art lane B, batch 4 (B-107 raid plates a-f, A-159 item a): the raid route's stops drawn over the raid city in
+## screen space (CityMapMarks' B-106 approach: the rings are world circles floating over the roofs, projected, so no
+## building hides them). Per stop: its ring by state (TARGET corp-red crosshair, THEN white dashed, END our pink with
+## the heart badge, FELL / taken a struck crosshair, HELD lime with a tick, called off grey), a lost site's corp glow
+## and "retake: tier easier", and its label chip (TARGET / THEN / END . HQ, or the stamped FELL / HELD); the dotted
+## route stop to stop with its arrowheads, greyed past a hold; the amber falls-back arrow from a fallen stop to our HQ.
+## A stop off the board pins its label to the board's edge with a pointer. The stamped labels land with the look's
+## motion entry; MotionSkip lands them at once. View only: RaidLookSkin fills `stops` / `legs` / `falls` (Call Down).
+
+const NODE_NAME := "RaidStopMarks"
+## Label word ids (RaidStopMarks.label) -> the words drawn.
+const WORDS: Dictionary = {"target": "TARGET", "then": "THEN", "end": "END . HQ", "fell": "FELL", "held": "HELD"}
+## The heart badge's sides and the heart's points round its outline.
+const BADGE_SIDES := 6
+const HEART_POINTS := 20
+const HEART_UNITS := 16.0
+## The HELD tick's points as shares of the ring's radius.
+const TICK: Array[Vector2] = [Vector2(-0.45, 0.0), Vector2(-0.1, 0.4), Vector2(0.55, -0.45)]
+
+var look: RaidLook = RaidLook.shared()
+## The board's rect in this layer's px (off-board stops pin to its edge).
+var board: Rect2 = Rect2()
+## RaidStopMarks.stops entries, each with {c (Vector2, INF = not projected), parts, r_px, on (on the board), anchor}.
+var stops: Array[Dictionary] = []
+## Route legs: [{pts: PackedVector2Array (screen), off}].
+var legs: Array[Dictionary] = []
+## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
+var falls: Array[Dictionary] = []
+## The corp's ink (a lost site's glow and its "retake" pencil).
+var corp_ink: Color = Palette.CORP_SOLACE
+## The stamped labels' landing (0 = not yet, 1 = at rest); animated by `land_in`.
+var land: float = 1.0:
+	set(v):
+		land = v
+		queue_redraw()
+var _tw: Tween = null
+
+
+func _init() -> void:
+	name = NODE_NAME
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	MotionSkip.register_passive(self)  # ANIM-R6 D7: the stamped labels land with any press that ends a motion
+
+
+## Lands the stamped labels (FELL / HELD) with the look's motion entry; at rest at once when the motion does not play.
+func land_in() -> void:
+	land = 0.0
+	_tw = Motion.run(look.stop_land_motion, self, ^"land", 1.0)
+
+
+## MotionSkip: the labels are landing.
+func motion_running() -> bool:
+	return _tw != null and _tw.is_valid() and _tw.is_running()
+
+
+## MotionSkip: the labels at rest.
+func complete_motion() -> void:
+	if _tw != null and _tw.is_valid():
+		_tw.kill()
+	_tw = null
+	land = 1.0
+
+
+## The label anchor of stop `i` (layer px: over its ring, or on the board's edge when it is off the board); INF when
+## there is no stop `i`.
+func anchor(i: int) -> Vector2:
+	return Vector2(stops[i]["anchor"]) if i >= 0 and i < stops.size() else Vector2.INF
+
+
+func _draw() -> void:
+	for s in stops:
+		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
+			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
+		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
+			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.PENCIL_THREAT), look.stop_glow_alpha))
+	for lg in legs:
+		_leg(lg["pts"], bool(lg["off"]))
+	for f in falls:
+		_falls_back(f["from"], f["to"], String(f["cs"]))
+	for s in stops:
+		if bool(s["on"]):
+			_ring(s)
+	for s in stops:
+		_label(s)
+
+
+func _ring(s: Dictionary) -> void:
+	var st: String = String(s["state"])
+	var ink: Color = look.stop_inks.get(st, Palette.TEXT_HI)
+	for pp: PackedVector2Array in s["parts"]:
+		if pp.size() > 1:
+			draw_polyline(pp, Color(ink, look.stop_halo_alpha), look.stop_halo_px)
+			draw_polyline(pp, ink, look.stop_line_px)
+	var c: Vector2 = s["c"]
+	var r: float = float(s["r_px"])
+	if st == RaidStopMarks.HELD:
+		var pts := PackedVector2Array()
+		for t in TICK:
+			pts.append(c + t * r)
+		draw_polyline(pts, Palette.INK, look.stop_halo_px)
+		draw_polyline(pts, ink, look.stop_line_px * 1.5)
+	if bool(s["hq"]):
+		_badge(c)
+
+
+## Our HQ's badge: a pink hexagon with a white heart (the plates' END . HQ).
+func _badge(c: Vector2) -> void:
+	var r: float = look.hq_badge_px
+	var hexa := PackedVector2Array()
+	for k in BADGE_SIDES:
+		hexa.append(c + Vector2.from_angle(-PI * 0.5 + TAU * float(k) / BADGE_SIDES) * r)
+	var edge: Array = Geometry2D.offset_polygon(hexa, look.stop_line_px * 0.6, Geometry2D.JOIN_ROUND)
+	for e in edge:
+		draw_colored_polygon(e, Palette.TEXT_HI)
+	draw_colored_polygon(hexa, Palette.CELL_PINK)
+	var heart := PackedVector2Array()
+	var u: float = r * 0.55 / HEART_UNITS
+	for i in HEART_POINTS:
+		var t: float = TAU * float(i) / float(HEART_POINTS)
+		heart.append(c + Vector2(HEART_UNITS * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * u)
+	draw_colored_polygon(heart, Palette.TEXT_HI)
+
+
+func _leg(pts: PackedVector2Array, off: bool) -> void:
+	var ink: Color = look.route_off_ink if off else look.route_dot_ink
+	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
+	for d in ds:
+		if board.has_point(d["p"]):
+			draw_circle(d["p"], look.route_dot_px + 1.5, look.route_dot_edge)
+			draw_circle(d["p"], look.route_dot_px, ink)
+	if ds.size() < 3:
+		return
+	var a: Dictionary = ds[clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1)]
+	if board.has_point(a["p"]):
+		var dv: Vector2 = a["d"]
+		var h: float = look.route_arrow_px
+		var tri := PackedVector2Array([a["p"] + dv * h, a["p"] - dv * h * 0.6 + dv.orthogonal() * h * 0.8, a["p"] - dv * h * 0.6 - dv.orthogonal() * h * 0.8])
+		var edge: Array = Geometry2D.offset_polygon(tri, 2.0, Geometry2D.JOIN_ROUND)
+		for e in edge:
+			draw_colored_polygon(e, look.route_dot_edge)
+		draw_colored_polygon(tri, ink)
+
+
+## The amber pencil arrow from a fallen stop to our HQ, bent to one side, with "<CS> falls back".
+func _falls_back(a: Vector2, b: Vector2, cs: String) -> void:
+	var mid: Vector2 = (a + b) * 0.5 + (b - a).orthogonal() * look.falls_back_bend
+	var pts := PackedVector2Array([a, mid, b])
+	draw_polyline(pts, Color(Palette.INK, look.stop_halo_alpha), look.falls_back_w_px * 2.5)
+	draw_polyline(pts, look.falls_back_ink, look.falls_back_w_px)
+	var d: Vector2 = (b - mid).normalized() if b != mid else Vector2.RIGHT
+	var h: float = look.falls_back_head_px
+	draw_polyline(PackedVector2Array([b - d * h + d.orthogonal() * h * 0.6, b, b - d * h - d.orthogonal() * h * 0.6]), look.falls_back_ink,
+		look.falls_back_w_px)
+	var word: String = tr("%s falls back") % cs
+	var w: float = Palette.pencil().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.map_pencil_px).x
+	var side: Vector2 = (b - a).orthogonal().normalized() if b != a else Vector2.RIGHT
+	_pencil(word, mid + side * (w * 0.5 + look.stop_chip_lift) + Vector2(0.0, look.map_pencil_px * 0.3), look.falls_back_ink)
+
+
+func _label(s: Dictionary) -> void:
+	var id: String = RaidStopMarks.label(s)
+	var word: String = tr(String(WORDS.get(id, id.to_upper())))
+	var f: Font = Palette.display()
+	var px: int = look.stop_chip_px
+	var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var sz := Vector2(tw, f.get_ascent(px)) + look.stop_chip_pad * 2.0
+	var top: Vector2 = label_centre(s, sz)
+	var on: bool = bool(s["on"])
+	var stamped: bool = id == RaidStopMarks.FELL or id == RaidStopMarks.HELD
+	var k: float = (1.0 + (1.0 - land) * 0.6) if stamped else 1.0
+	if stamped and land <= 0.0:
+		return
+	var off: bool = String(s["state"]) == RaidStopMarks.CALLED_OFF
+	draw_set_transform(top, 0.0, Vector2(k, k))
+	var r := Rect2(-sz * 0.5, sz)
+	draw_rect(r.grow(2.0), Palette.INK)
+	draw_rect(r, look.route_off_ink if off else look.stop_chip_fills.get(id, Palette.TEXT_HI))
+	draw_string(f, Vector2(-tw * 0.5, sz.y * 0.5 - look.stop_chip_pad.y - f.get_descent(px) * 0.5), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px,
+		Palette.INK if off else look.stop_chip_inks.get(id, Palette.INK))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not on:
+		_pointer(top, sz, s["c"])
+	if on and String(s["state"]) == RaidStopMarks.TAKEN:
+		var word2: String = tr("retake: tier easier")
+		var w2: float = Palette.pencil().get_string_size(word2, HORIZONTAL_ALIGNMENT_LEFT, -1, look.map_pencil_px).x
+		_pencil(word2, Vector2(s["c"]) - Vector2(float(s["r_px"]) + look.stop_chip_lift + w2 * 0.5, -look.map_pencil_px * 0.3), corp_ink)  # left of the ring
+
+
+## Where stop `s`'s label chip of size `sz` sits (layer px): over its ring, or under it when over would reach into the
+## top band build's banner and verdicts take (`stop_label_top_clear`); an off-board stop's pin kept inside the board.
+func label_centre(s: Dictionary, sz: Vector2) -> Vector2:
+	var at: Vector2 = s["anchor"]
+	var lift: float = float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5
+	if bool(s["on"]):
+		var over: Vector2 = at - Vector2(0.0, lift)
+		if over.y - sz.y * 0.5 >= board.position.y + look.stop_label_top_clear:
+			return over
+		return at + Vector2(float(s["r_px"]) + look.stop_chip_lift + sz.x * 0.5, 0.0)  # beside the ring, clear of the banner
+	var g: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+	return Vector2(clampf(at.x, g.position.x, g.end.x), clampf(at.y, g.position.y, g.end.y))
+
+
+## The pointer from an edge-pinned label toward its stop (`to`: where it projects; INF = nowhere on this camera).
+func _pointer(at: Vector2, sz: Vector2, to: Vector2) -> void:
+	if to == Vector2.INF:
+		return
+	var d: Vector2 = (to - at).normalized() if to != at else Vector2.DOWN
+	var base: Vector2 = at + d * (sz.length() * 0.5)
+	var h: float = look.stop_pointer_px
+	draw_colored_polygon(PackedVector2Array([base + d * h, base + d.orthogonal() * h * 0.6, base - d.orthogonal() * h * 0.6]), look.route_dot_ink)
+
+
+## A wax-pencil word centred on `c`, shadowed so it reads on the city.
+func _pencil(word: String, c: Vector2, ink: Color) -> void:
+	var f: Font = Palette.pencil()
+	var px: int = look.map_pencil_px
+	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2(c.x - w * 0.5, c.y)
+	draw_string_outline(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, int(look.stop_halo_px), Palette.PENCIL_SHADOW)
+	draw_string(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)

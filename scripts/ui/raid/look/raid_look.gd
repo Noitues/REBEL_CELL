@@ -165,6 +165,78 @@ const PATH := "res://content/config/raid_look.tres"
 @export var tick_px: float = 9.0
 @export var tally_cross_px: float = 7.0
 
+@export_group("Stop marks")
+## Art lane B batch 4 (B-107 raid plates a-f, `raid_marks.png` ROUTE): the route's stops on the raid city
+## (RaidStopMarksLayer; the ring geometry is CityConfig's zr_mm_* block, as on the campaign map). The ring's ink by
+## stop state (RaidStopMarks: cur, next, end, fell, held, taken, called_off), its line and halo (px, halo alpha).
+@export var stop_inks: Dictionary = {"cur": Palette.PENCIL_THREAT, "next": Palette.TEXT_HI, "end": Palette.CELL_PINK,
+	"fell": Palette.PENCIL_THREAT, "held": Palette.CELL_ACID, "taken": Palette.PENCIL_THREAT, "called_off": Palette.TEXT_LO}
+@export var stop_line_px: float = 4.0
+@export var stop_halo_px: float = 10.0
+@export var stop_halo_alpha: float = 0.35
+## A lost site's glow (the corp's ink, B-107 "the lost sites glow Solace teal"): radius as a share of the ring, alpha.
+@export var stop_glow_share: float = 1.6
+@export var stop_glow_alpha: float = 0.35
+## A stop's building when the campaign has no city map (golden mode: the station's lot on the city plan): its side, lots.
+@export var stop_cell_lots: int = 4
+## The label chip over a ring (TARGET, THEN, END . HQ, FELL, HELD): fill by label id, its words' ink, Anton px,
+## padding (px) and lift over the ring's top (px); the stamped labels (FELL, HELD) land with the motion entry.
+@export var stop_chip_fills: Dictionary = {"target": Palette.PENCIL_THREAT, "then": Palette.TEXT_HI, "end": Palette.CELL_PINK,
+	"fell": Palette.PENCIL_THREAT, "held": Palette.CELL_ACID}
+@export var stop_chip_inks: Dictionary = {"target": Palette.TEXT_HI, "then": Palette.INK, "end": Palette.TEXT_HI, "fell": Palette.TEXT_HI,
+	"held": Palette.INK}
+@export var stop_chip_px: int = 20
+@export var stop_chip_pad: Vector2 = Vector2(8.0, 3.0)
+@export var stop_chip_lift: float = 10.0
+## A label that would reach into the board's top band (build's stop banner and verdict chips, px from the board's top)
+## goes under its ring instead.
+@export var stop_label_top_clear: float = 140.0
+@export var stop_land_motion: StringName = &"poster_stamp"
+## The HQ stop's heart badge (pink hexagon, white heart): radius px.
+@export var hq_badge_px: float = 15.0
+## The dotted route stop to stop: dot radius and spacing (px), its outline, the called-off ink; an arrowhead at this
+## share of each leg, its size (px).
+@export var route_dot_px: float = 4.5
+@export var route_step_px: float = 15.0
+@export var route_dot_ink: Color = Palette.TEXT_HI
+@export var route_dot_edge: Color = Palette.INK
+@export var route_off_ink: Color = Palette.TEXT_LO
+@export var route_arrow_at: float = 0.72
+@export var route_arrow_px: float = 11.0
+## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
+@export var stop_edge_inset: float = 34.0
+@export var stop_pointer_px: float = 10.0
+## The pencil on the city (wax pencil face, px): "retake: tier easier" under a lost site (corp ink), "<CS> falls back"
+## beside the amber falls-back arrow (its width px, the bend as a share of the leg, the head px).
+@export var map_pencil_px: int = 22
+@export var falls_back_ink: Color = Palette.CRT_AMBER
+@export var falls_back_w_px: float = 4.0
+@export var falls_back_bend: float = 0.45
+@export var falls_back_head_px: float = 14.0
+
+@export_group("Crew states")
+## The chip under each CREW sticker (RaidCrewStates: HERE / HELPS / AT HQ / OFF / FELL BACK / DEFENDS): fill and ink
+## by state, Anton px, padding (px).
+@export var crew_state_fills: Dictionary = {"here": Palette.PENCIL_THREAT, "helps": Palette.CELL_ACID, "at_hq": Palette.CELL_PINK,
+	"off": Palette.TEXT_LO, "fell_back": Palette.CRT_AMBER, "defends": Palette.CELL_PINK}
+@export var crew_state_inks: Dictionary = {"here": Palette.TEXT_HI, "helps": Palette.INK, "at_hq": Palette.TEXT_HI, "off": Palette.INK,
+	"fell_back": Palette.INK, "defends": Palette.TEXT_HI}
+@export var crew_state_px: int = 17
+@export var crew_chip_pad: Vector2 = Vector2(6.0, 2.0)
+## The result chips over a sticker: +XP (lime) and the LEVEL UP sticker (dark vinyl, lime words, tilted deg); the band
+## they take over the roster's first row (px).
+@export var xp_fill: Color = Palette.CELL_ACID
+@export var xp_ink: Color = Palette.INK
+@export var level_up_fill: Color = Palette.INK
+@export var level_up_ink: Color = Palette.CELL_ACID
+@export var level_up_px: int = 20
+@export var level_up_tilt_deg: float = -4.0
+@export var result_band_px: float = 66.0
+## "salvage kept" under the roster: the kept weapon's gear tag and the lime pencil (px), the block's height (px).
+@export var salvage_ink: Color = Palette.CELL_ACID
+@export var salvage_px: int = 20
+@export var salvage_h: float = 44.0
+
 
 static var _shared: RaidLook = null
 
