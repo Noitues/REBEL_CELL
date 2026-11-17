@@ -2341,3 +2341,18 @@ func tier_for(city_quality: int) -> int:
 ## B-106 pass 3: the route is drawn at `zr_mm_route_gain` (the marks' `zr_mm_gain` burns the red line and the dots white
 ## under the post); its dots are small white nodes on the red line, as the 2D route's diamonds.
 @export var zr_mm_route_gain: float = 1.0
+## B-106 pass 4: the raid route is drawn in screen space (BMapView's red line, projected from the route at the stops'
+## height) instead of as 3D dots (`zr_mm_route_screen`); the stop rings and the route float `zr_mm_stop_float_bu` over
+## the ground (lower than the stations' `zr_mm_float_bu`) so the TARGET ring sits clear of the map's GO sticker.
+@export var zr_mm_route_screen: bool = true
+@export var zr_mm_stop_float_bu: float = 12.0
+## B-106 pass 5: a stop ring is never smaller than `zr_mm_ring_min_px` screen px in radius at the map's framing (a one-lot
+## site's TARGET ring read as a dot under the route's red line).
+@export var zr_mm_ring_min_px: float = 22.0
+## B-106 pass 5: the stop rings are drawn in screen space too (`zr_mm_stops_screen`): the link line's opaque rings at the
+## stops' float sat under the downtown roofs (the TARGET ring of a one-lot site was hidden). Each ring part is a line
+## `zr_mm_stop_line_px` wide over a halo `zr_mm_stop_halo_px` wide at `zr_mm_stop_halo_alpha`, as the route's line.
+@export var zr_mm_stops_screen: bool = true
+@export var zr_mm_stop_line_px: float = 4.0
+@export var zr_mm_stop_halo_px: float = 9.0
+@export var zr_mm_stop_halo_alpha: float = 0.35

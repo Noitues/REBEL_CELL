@@ -57,6 +57,23 @@ func _map_view() -> Control:
 	return null
 
 
+## Prints each stop ring's centre and the route's ends as the map camera's px (where to look for them in the stills).
+func _print_stops(v: Control, mk: CityMapMarks) -> void:
+	if mk == null:
+		return
+	var cam: CityIsoCamera = v.get("cam")
+	var cfg: CityConfig = mk.cfg
+	var m: Dictionary = CityMapMarks.marks_for(game.gs, v.call("_places"), v.call("route_lots"))
+	for st: Dictionary in m.get("stops", []):
+		var cell: Rect2i = st["cell"]
+		var c := Vector2(cell.position) + Vector2(cell.size) * 0.5
+		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, c, cfg.zr_mm_lift_bu + cfg.zr_mm_stop_float_bu + cfg.zr_mm_over_lift_bu)
+		print("B106CAP stop %s %s cell=%s px=%s" % [st["id"], st["role"], str(cell), str(cam.project(w))])
+	if mk.route_world.size() > 1:
+		print("B106CAP route px %s .. %s view=%s" % [str(cam.project(mk.route_world[0])), str(cam.project(mk.route_world[-1])),
+			str(v.get_global_rect())])
+
+
 ## Shoots the map with the marks on, then off (the 2D overlays), then on again.
 func _both(tag: String) -> void:
 	var v: Control = await _map_view()
@@ -66,6 +83,7 @@ func _both(tag: String) -> void:
 	await _frames(SETTLE)
 	var mk: CityMapMarks = v.get("marks3d")
 	print("B106CAP %s marks=%s" % [tag, str(mk.mark_names().size()) if mk != null else "-"])
+	_print_stops(v, mk)
 	await _shot(tag + "_3d.png")
 	if mk != null:
 		mk.visible = false

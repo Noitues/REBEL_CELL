@@ -22,6 +22,12 @@ const P_RING := "MarkRing_"
 var cfg: CityConfig = null
 var _mat_depth: ShaderMaterial = null
 var _mat_over: ShaderMaterial = null
+## The called raid's route as world points at the stops' float (`zr_mm_stop_float_bu`), source first: with
+## `zr_mm_route_screen` the map draws it in screen space over the marks (its 2D red line) instead of as 3D dots.
+var route_world: PackedVector3Array = PackedVector3Array()
+## The called raid's stop rings as world polylines, [{role, parts: Array[PackedVector3Array]}] (the ring, the TARGET's hairs,
+## the THEN ring's dashes): with `zr_mm_stops_screen` the map draws them in screen space instead of as 3D rings.
+var stop_rings: Array[Dictionary] = []
 ## The raid route's own material: a lower gain, so the post keeps it corp red instead of burning it white.
 var _mat_route: ShaderMaterial = null
 var _parts: PackedStringArray = PackedStringArray()
@@ -118,7 +124,9 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 			_add(P_LINK + str(k), ribbon_mesh(p, cfg.zr_mm_link_w_px * bpp, col2), false)
 			k += 1
 	var route: PackedVector2Array = m.get("route", PackedVector2Array())
-	if route.size() > 1:
+	var stop_lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_stop_float_bu + cfg.zr_mm_over_lift_bu
+	route_world = _lift(route, ground, stop_lift) if route.size() > 1 else PackedVector3Array()
+	if route.size() > 1 and not cfg.zr_mm_route_screen:
 		var rp: PackedVector3Array = _lift(route, ground, lift + cfg.zr_mm_over_lift_bu)
 		var under := PackedVector3Array()
 		for p in rp:
@@ -127,10 +135,13 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 		_add(P_ROUTE, dots_mesh(dots_along(rp, cfg.zr_mm_route_step_px * bpp), cfg.zr_mm_dot_px * bpp, Palette.TEXT_HI, rp[0], Palette.PENCIL_THREAT), true)
 	for st: Dictionary in m.get("stops", []):
 		var cell2: Rect2i = st["cell"]
-		var c0: Vector3 = _cell_centre(cell2, ground, lift + cfg.zr_mm_over_lift_bu)
-		var r: float = _cell_r(cell2)
+		var c0: Vector3 = _cell_centre(cell2, ground, stop_lift)  # lower than the stations: clear of the map's labels and stickers
+		var r: float = ring_r(cell2, bpp)
 		var role: String = String(st["role"])
 		var ring: PackedVector3Array = ring_points(c0, r, cfg.zr_mm_ring_n)
+		stop_rings.append({"role": role, "parts": stop_parts(role, c0, r, ring, bpp)})
+		if cfg.zr_mm_stops_screen:
+			continue
 		match role:
 			R_TARGET:
 				_add(P_RING + role, ribbon_mesh(ring, cfg.zr_mm_ring_w_px * bpp, Palette.PENCIL_THREAT), true)
@@ -155,6 +166,8 @@ func clear() -> void:
 		ch.queue_free()
 	_parts = PackedStringArray()
 	_groups = {}
+	route_world = PackedVector3Array()
+	stop_rings = []
 
 
 ## The marks laid, one name per part (tests, captures); they draw as one mesh per kind (GROUPS).
@@ -232,8 +245,34 @@ func _cell_centre(cell: Rect2i, ground: Callable, lift: float) -> Vector3:
 	return CityIsoCamera.lot_to_world(cfg, c, _g(ground, c) + lift)
 
 
-func _cell_r(cell: Rect2i) -> float:
-	return Vector2(cell.size).length() * 0.5 * cfg.lot_bu * cfg.zr_mm_ring_r_k
+## A stop ring's polylines (world): the ring, plus the TARGET's crosshair hairs; the THEN ring cut into dashes.
+func stop_parts(role: String, c0: Vector3, r: float, ring: PackedVector3Array, bpp: float) -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	if role == R_THEN:
+		out.append_array(dashed(ring, cfg.zr_mm_dash_px * bpp, cfg.zr_mm_gap_px * bpp))
+		return out
+	out.append(ring)
+	if role == R_TARGET:
+		for q in 4:
+			var d: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * float(q) / 4.0)
+			out.append(PackedVector3Array([c0 + d * r * cfg.zr_mm_hair_in_k, c0 + d * r * cfg.zr_mm_hair_out_k]))
+	return out
+
+
+## The ink of a stop ring's role: TARGET corp red, THEN white, END our pink.
+static func stop_colour(role: String) -> Color:
+	match role:
+		R_TARGET:
+			return Palette.PENCIL_THREAT
+		R_THEN:
+			return Palette.TEXT_HI
+	return Palette.CELL_PINK
+
+
+## A stop ring's radius (BU) on `cell`: `zr_mm_ring_r_k` of the cell's half diagonal, never under `zr_mm_ring_min_px` screen
+## px at the map's framing (`bpp` BU per px), so a one-lot site's ring reads as a ring, not a dot.
+func ring_r(cell: Rect2i, bpp: float) -> float:
+	return maxf(Vector2(cell.size).length() * 0.5 * cfg.lot_bu * cfg.zr_mm_ring_r_k, cfg.zr_mm_ring_min_px * bpp)
 
 
 static func _g(ground: Callable, lot: Vector2) -> float:

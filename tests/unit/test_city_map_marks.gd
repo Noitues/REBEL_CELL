@@ -105,8 +105,21 @@ func test_laid_marks_name_each_part() -> void:
 		"stops": [{"id": "A1", "cell": cell, "role": CityMapMarks.R_TARGET}, {"id": "_home", "cell": Rect2i(0, 0, 1, 1), "role": CityMapMarks.R_END}]},
 		Callable())
 	var names: PackedStringArray = mk.mark_names()
-	for want in ["MarkFoot_A1", "MarkFoot_B1", "MarkFoot__home", "MarkRoute", "MarkRing_target", "MarkRing_end"]:
+	for want in ["MarkFoot_A1", "MarkFoot_B1", "MarkFoot__home"]:
 		assert_true(names.has(want), "%s laid" % want)
+	for want in ["MarkRing_target", "MarkRing_end"]:
+		assert_eq(names.has(want), not _cfg.zr_mm_stops_screen, "%s is 3D only when the stops are not drawn in screen space" % want)
+	assert_eq(mk.stop_rings.size(), 2, "both stops' rings for the map's screen-space draw")
+	assert_eq(String(mk.stop_rings[0]["role"]), CityMapMarks.R_TARGET, "the TARGET first")
+	assert_eq((mk.stop_rings[0]["parts"] as Array).size(), 5, "the TARGET: its ring and four hairs")
+	assert_eq((mk.stop_rings[0]["parts"][0] as PackedVector3Array).size(), _cfg.zr_mm_ring_n + 1, "the ring closed")
+	assert_true(CityMapMarks.stop_colour(CityMapMarks.R_TARGET).is_equal_approx(Palette.PENCIL_THREAT), "TARGET corp red")
+	assert_true(CityMapMarks.stop_colour(CityMapMarks.R_END).is_equal_approx(Palette.CELL_PINK), "END our pink")
+	assert_eq(names.has("MarkRoute"), not _cfg.zr_mm_route_screen, "the route is 3D only when not drawn in screen space")
+	assert_eq(mk.route_world.size(), 2, "the route's world points for the map's screen-space line")
+	assert_almost_eq(mk.route_world[0].y - mk.route_world[1].y, 0.0, EPS, "at one height on flat ground")
+	assert_almost_eq(mk.route_world[0].y, _cfg.zr_mm_lift_bu + _cfg.zr_mm_stop_float_bu + _cfg.zr_mm_over_lift_bu, EPS,
+		"at the stop rings' float")
 	var links: int = 0
 	for n in names:
 		if n.begins_with(CityMapMarks.P_LINK):
@@ -115,6 +128,16 @@ func test_laid_marks_name_each_part() -> void:
 	mk.clear()
 	await get_tree().process_frame
 	assert_eq(mk.mark_names().size(), 0, "cleared")
+
+
+func test_a_stop_ring_keeps_its_screen_minimum() -> void:
+	var mk: CityMapMarks = autofree(CityMapMarks.new(_cfg))
+	var bpp: float = 2.0
+	assert_almost_eq(mk.ring_r(Rect2i(0, 0, 1, 1), bpp), _cfg.zr_mm_ring_min_px * bpp, EPS,
+		"a one-lot site's ring is zr_mm_ring_min_px on screen")
+	var big := Rect2i(0, 0, 400, 400)
+	assert_almost_eq(mk.ring_r(big, bpp), Vector2(big.size).length() * 0.5 * _cfg.lot_bu * _cfg.zr_mm_ring_r_k, EPS,
+		"a big cell's ring follows the cell")
 
 
 func test_sizes_come_from_config() -> void:
