@@ -462,8 +462,22 @@ func _lay_stops() -> void:
 				q.append(_at(stop_layer, p))
 			strokes.append(q)
 		pen.stroke("falls_arrow_%d" % i, strokes, GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_FALLS + i)
+	var page: Rect2 = _page_rect()
 	for w in stop_layer.pencil_words():
-		pen.word("city_%s" % String(w["key"]), String(w["text"]), _at(stop_layer, w["c"]), look.map_pencil_px, GreasePencilMark.Ink.PLAN)
+		var at: Vector2 = _at(stop_layer, w["c"])
+		if page.has_point(at):
+			continue  # critic r1 (raid_11): a map word under the report page is not written over the page
+		pen.word("city_%s" % String(w["key"]), String(w["text"]), at, look.map_pencil_px, GreasePencilMark.Ink.PLAN)
+
+
+## The report page's rect in the pencil layer's px (its paper included; empty while it is not shown).
+func _page_rect() -> Rect2:
+	if facts_look == null or not is_instance_valid(facts_look) or not facts_look.is_visible_in_tree():
+		return Rect2()
+	var r: Rect2 = facts_look.paper_rect()
+	var a: Vector2 = _at(facts_look, r.position)
+	var b: Vector2 = _at(facts_look, r.end)
+	return Rect2(a.min(b), (b - a).abs())
 
 
 ## The round the strip shows: the round played back during playback, else the round being planned.
