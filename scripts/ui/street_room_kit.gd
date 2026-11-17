@@ -11,6 +11,10 @@ extends RefCounted
 ## Vertex alpha of the frame bars (a marker; every other surface is 1).
 const FRAME_ALPHA := 0.5
 const KINDS: Array[String] = ["router", "terminal", "mainframe", "server_rack", "rest", "workshop", "cache"]
+## Art (lane A pass 4): kinds only the netrun street draws (not DressReader's): the BLOCK SERVER's bio lab (the designer, v5
+## Q2 / v6 Q5: "an enhanced bio lab with a giant tank in the middle with wires leading off of it going to server racks around
+## the edge of the room ... experimenting on something big"; no pipes going straight up; more detail on the specimen).
+const STREET_KINDS: Array[String] = ["bio_lab"]
 
 ## Prop boxes per kind in the room's unit frame: [s0, s1, v0, v1, t0, t1, lit]. `s` -0.5..0.5 across the width, `v` 0..1 up
 ## the height, `t` 0 (the window) .. 1 (the back wall); `lit` 1 = glows in the kind colour (a screen, an indicator).
@@ -40,6 +44,21 @@ const PROPS: Dictionary = {
 		[-0.42, -0.36, 0.0, 0.34, 0.5, 0.8, 0], [0.36, 0.42, 0.0, 0.34, 0.5, 0.8, 0], [-0.44, 0.44, 0.34, 0.41, 0.45, 0.85, 0],
 		[0.18, 0.30, 0.41, 0.56, 0.55, 0.75, 0], [-0.42, -0.04, 0.58, 0.90, 0.78, 0.82, 0], [-0.30, -0.22, 0.62, 0.86, 0.7, 0.78, 1],
 	],
+	"bio_lab": [
+		# the racks round the edge (left, right, back corners) and their lit indicators
+		[-0.47, -0.37, 0.0, 0.86, 0.45, 0.9, 0], [0.37, 0.47, 0.0, 0.86, 0.45, 0.9, 0], [-0.36, -0.26, 0.0, 0.7, 0.82, 0.95, 0],
+		[0.26, 0.36, 0.0, 0.7, 0.82, 0.95, 0], [-0.44, -0.40, 0.55, 0.58, 0.43, 0.45, 1], [0.40, 0.44, 0.30, 0.33, 0.43, 0.45, 1],
+		[-0.33, -0.29, 0.45, 0.48, 0.80, 0.82, 1],
+		# the giant tank in the middle: lit fluid between dark base and cap rings, no pipe up out of it
+		[-0.2, 0.2, 0.0, 0.08, 0.4, 0.7, 0], [-0.17, 0.17, 0.08, 0.84, 0.42, 0.68, 1], [-0.2, 0.2, 0.84, 0.92, 0.4, 0.7, 0],
+		# the specimen in the fluid (in front of its glow): a hunched body, a big head, long arms, legs folded, a tail
+		[-0.06, 0.07, 0.3, 0.6, 0.40, 0.41, 0], [-0.05, 0.06, 0.6, 0.74, 0.40, 0.41, 0], [-0.12, -0.06, 0.36, 0.56, 0.40, 0.41, 0],
+		[0.07, 0.13, 0.4, 0.58, 0.40, 0.41, 0], [-0.08, -0.02, 0.16, 0.3, 0.40, 0.41, 0], [0.03, 0.09, 0.14, 0.3, 0.40, 0.41, 0],
+		[0.09, 0.15, 0.12, 0.16, 0.40, 0.41, 0],
+		# the wires off the tank to the racks (two heights each side) and across the floor
+		[-0.37, -0.2, 0.62, 0.64, 0.5, 0.52, 0], [0.2, 0.37, 0.7, 0.72, 0.5, 0.52, 0], [-0.37, -0.2, 0.3, 0.32, 0.55, 0.57, 0],
+		[0.2, 0.37, 0.38, 0.4, 0.55, 0.57, 0], [-0.26, 0.26, 0.0, 0.02, 0.72, 0.76, 0],
+	],
 	"cache": [
 		[-0.36, 0.08, 0.0, 0.46, 0.45, 0.85, 0], [0.10, 0.40, 0.0, 0.30, 0.45, 0.85, 0], [-0.26, 0.02, 0.46, 0.66, 0.5, 0.8, 0],
 		[-0.30, -0.22, 0.20, 0.30, 0.43, 0.45, 1],
@@ -53,7 +72,7 @@ const ELITE_CROWN: Array = [
 
 ## True for a room kind the view can draw.
 static func is_kind(kind: String) -> bool:
-	return KINDS.has(kind)
+	return KINDS.has(kind) or STREET_KINDS.has(kind)
 
 
 ## The prop boxes of `kind` (an elite router adds the crown); empty for an unknown kind.
@@ -143,6 +162,10 @@ static func volume(room: Dictionary, pad: float) -> Dictionary:
 ## The interior mesh of `room` (derive dict) as a kind `kind` room of colour `col` in world space (x, z up, -y), or null when
 ## the kind is unknown or the quads are degenerate. `cfg` is `StreetRouteConfigData.rooms`. `ceiling` false leaves the ceiling
 ## out (art, the netrun street's underground rooms: seen from above grade through the cut ground).
+## Art (netrun plate pass 4, the plate's lit interiors): `cfg.interior` (a Dictionary, see `interior_cfg`) turns the shell from a
+## flat kind-colour fill into a lit room: a warm white back wall bright at the bottom, darker side walls and ceiling, a floor lit
+## toward the window, near-black props, the kind colour in the light (the lit props, a wash on the back wall's foot) and a dark
+## frame. Without it the shell is the NA-23 look.
 static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, cfg: Dictionary, ceiling: bool = true) -> ArrayMesh:
 	if not is_kind(kind):
 		return null
@@ -171,6 +194,10 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	var at := func(ss: float, tt: float, vv: float) -> Vector3:
 		var q: Vector2 = o + s * (ss * w) + t * (tt * d)
 		return Vector3(q.x, z0 + vv * h, -q.y)
+	var inn: Dictionary = cfg.get("interior", {})
+	if not inn.is_empty():
+		_interior(v, at, kind, elite, col, inn, ceiling, w, h, d)
+		return _commit(v)
 	# Back wall (glow fades toward the top), floor, ceiling, the two side walls.
 	_quad(v, at.call(-0.5, 1.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), wall, wall, wall * 0.55, wall * 0.55)
 	_quad(v, at.call(-0.5, 0.0, 0.0), at.call(0.5, 0.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(-0.5, 1.0, 0.0), floor_c * 1.6, floor_c * 1.6, floor_c * 0.7, floor_c * 0.7)
@@ -191,6 +218,10 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	_box(v, at, -0.5, 0.5, 0.0, fv, -ft, ft, frame_c)
 	_box(v, at, -0.5, -0.5 + fs, 0.0, 1.0, -ft, ft, frame_c)
 	_box(v, at, 0.5 - fs, 0.5, 0.0, 1.0, -ft, ft, frame_c)
+	return _commit(v)
+
+
+static func _commit(v: Dictionary) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v["p"]
@@ -198,6 +229,51 @@ static func build_mesh(room: Dictionary, kind: String, elite: bool, col: Color, 
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+## The lit-interior keys (all colours [r, g, b]): base (the lit wall's white), tint_k (base toward the kind colour), back
+## [foot, top] (the back wall's light), wash (the kind colour's share at the back wall's foot), side [window, back], ceil, floor
+## [window, back], prop (the furniture), lit_k (the lit props: the kind colour times this), frame (the frame bars' colour),
+## frame_bu (their width, BU). Built from CityConfig by the caller: the kit itself holds no numbers.
+static func interior_cfg(base: Color, tint_k: float, back: Vector2, wash: float, side: Vector2, ceil_k: float, floor_k: Vector2,
+		prop: Color, lit_k: float, frame: Color, frame_bu: float) -> Dictionary:
+	return {"base": [base.r, base.g, base.b], "tint_k": tint_k, "back": back, "wash": wash, "side": side, "ceil": ceil_k,
+		"floor": floor_k, "prop": [prop.r, prop.g, prop.b], "lit_k": lit_k, "frame": [frame.r, frame.g, frame.b], "frame_bu": frame_bu}
+
+
+static func _interior(v: Dictionary, at: Callable, kind: String, elite: bool, col: Color, inn: Dictionary, ceiling: bool,
+		w: float, h: float, d: float) -> void:
+	var lit: Color = _rgb(inn["base"]).lerp(Color(col, 1.0), float(inn["tint_k"]))
+	var back: Vector2 = inn["back"]
+	var side: Vector2 = inn["side"]
+	var fl: Vector2 = inn["floor"]
+	var foot: Color = (lit * back.x).lerp(Color(col, 1.0) * back.x, float(inn["wash"]))
+	foot.a = 1.0
+	var top: Color = Color(lit * back.y, 1.0)
+	_quad(v, at.call(-0.5, 1.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), foot, foot, top, top)
+	var fn: Color = Color(lit * fl.x, 1.0)
+	var fb: Color = Color(lit * fl.y, 1.0)
+	_quad(v, at.call(-0.5, 0.0, 0.0), at.call(0.5, 0.0, 0.0), at.call(0.5, 1.0, 0.0), at.call(-0.5, 1.0, 0.0), fn, fn, fb, fb)
+	if ceiling:
+		var cc: Color = Color(lit * float(inn["ceil"]), 1.0)
+		_quad(v, at.call(-0.5, 0.0, 1.0), at.call(0.5, 0.0, 1.0), at.call(0.5, 1.0, 1.0), at.call(-0.5, 1.0, 1.0), cc, cc, cc, cc)
+	var sw: Color = Color(lit * side.x, 1.0)
+	var sb: Color = Color(lit * side.y, 1.0)
+	for sx: float in [-0.5, 0.5]:
+		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), sw, sb, Color(sb * 0.6, 1.0), Color(sw * 0.6, 1.0))
+	var prop: Color = _rgb(inn["prop"])
+	for b: Array in props(kind, elite):
+		var c: Color = Color(col * float(inn["lit_k"]), 1.0) if int(b[6]) == 1 else prop
+		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5]), c)
+	var frame_c: Color = _rgb(inn["frame"])
+	frame_c.a = FRAME_ALPHA
+	var fs: float = float(inn["frame_bu"]) / w
+	var fv: float = float(inn["frame_bu"]) / h
+	var ft: float = 0.04 / d
+	_box(v, at, -0.5, 0.5, 1.0 - fv, 1.0, -ft, ft, frame_c)
+	_box(v, at, -0.5, 0.5, 0.0, fv * 0.5, -ft, ft, frame_c)
+	_box(v, at, -0.5, -0.5 + fs, 0.0, 1.0, -ft, ft, frame_c)
+	_box(v, at, 0.5 - fs, 0.5, 0.0, 1.0, -ft, ft, frame_c)
 
 
 static func _rgb(a: Array) -> Color:

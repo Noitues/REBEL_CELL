@@ -596,3 +596,104 @@ func test_the_netrun_look_holds_the_neon_haze_not_the_finish() -> void:
 	for u: Dictionary in fin.get_shader_uniform_list():
 		assert_ne(String(u["name"]), "green_tame", "no finish workaround")
 	assert_false("zr_net_green_tame" in _cfg, "no green_tame config")
+
+
+func test_the_rooms_kit_draws_a_lit_interior_not_a_flat_fill() -> void:
+	# pass 4 (the plate's lit interiors): with the interior look the kit's walls are the lit white toward the kind colour (the
+	# back wall's foot brighter than its top and the ceiling), the furniture near-black, the screens the kind colour, the frame dark
+	var room: Dictionary = BStreetRooms.kit_room({"centre": Vector3(0, 1.5, 0), "half": Vector3(3, 1.5, 2), "s": Vector2(1, 0),
+		"t": Vector2(0, 1), "base": 0.0, "top": 3.0, "underground": false}, 0.0)
+	var kc := Color(0.2, 0.6, 1.0)
+	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms.duplicate()
+	cfg["interior"] = CityStreetRooms.interior_cfg(_cfg)
+	var m: ArrayMesh = StreetRoomKit.build_mesh(room, "terminal", false, kc, cfg)
+	assert_not_null(m)
+	var cols: PackedColorArray = m.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var has_prop := false
+	var has_lit := false
+	var has_frame := false
+	var brightest := 0.0
+	for c in cols:
+		brightest = maxf(brightest, c.get_luminance())
+		if _near(c, Color(_cfg.zr_room_in_prop, 1.0)):
+			has_prop = true
+		if _near(c, Color(kc * _cfg.zr_room_in_lit_k, 1.0)):
+			has_lit = true
+		if _near(c, Color(_cfg.zr_room_in_frame, StreetRoomKit.FRAME_ALPHA)):
+			has_frame = true
+	assert_true(has_prop, "near-black furniture silhouettes")
+	assert_true(has_lit, "the screens in the kind colour")
+	assert_true(has_frame, "a dark frame")
+	assert_gt(_cfg.zr_room_in_back.x, _cfg.zr_room_in_back.y, "the back wall bright at its foot, dimmer up top")
+	assert_gt(_cfg.zr_room_in_back.y, _cfg.zr_room_in_ceil, "the ceiling darker still")
+	assert_gt(_cfg.zr_room_in_floor.x, _cfg.zr_room_in_floor.y, "the floor lit toward the window")
+	var flat: ArrayMesh = StreetRoomKit.build_mesh(room, "terminal", false, kc, StreetRouteConfigData.shipped().rooms)
+	assert_ne((flat.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray), cols, "the NA-23 shell without the key")
+
+
+## Vertex colours come back as 8-bit unorm: equal within two steps, the wanted colour clamped to 0..1.
+func _near(c: Color, want: Color) -> bool:
+	var w := Color(clampf(want.r, 0.0, 1.0), clampf(want.g, 0.0, 1.0), clampf(want.b, 0.0, 1.0), clampf(want.a, 0.0, 1.0))
+	return absf(c.r - w.r) < 0.01 and absf(c.g - w.g) < 0.01 and absf(c.b - w.b) < 0.01 and absf(c.a - w.a) < 0.01
+
+
+func test_the_block_server_is_a_bio_lab_kit() -> void:
+	# designer (v5 Q2, v6 Q5): the BLOCK SERVER room is an enhanced bio lab: a giant tank in the middle with a detailed specimen,
+	# wires off it to server racks round the edge; no pipes going straight up. A street-only kind (DressReader's seven unchanged)
+	assert_eq(BStreetRooms.kit_kind(StreetNodeState.T_BOSS), "bio_lab")
+	assert_true(StreetRoomKit.is_kind("bio_lab"))
+	assert_eq(StreetRoomKit.KINDS.size(), 7, "DressReader's kinds unchanged")
+	var bio := StreetRoomKit.silhouette("bio_lab")
+	for k: String in StreetRoomKit.KINDS:
+		var o := StreetRoomKit.silhouette(k)
+		var diff := 0
+		for i in bio.size():
+			if bio[i] != o[i]:
+				diff += 1
+		assert_gt(diff, 12, "bio_lab reads differently from %s" % k)
+	var tank := 0
+	var specimen := 0
+	for b: Array in StreetRoomKit.props("bio_lab"):
+		assert_lt(float(b[3]), 0.95, "nothing runs up out of the room (no pipes straight up)")
+		if int(b[6]) == 1 and float(b[1]) - float(b[0]) > 0.3:
+			tank += 1
+		if int(b[6]) == 0 and absf(float(b[0]) + float(b[1])) < 0.4 and float(b[4]) < 0.42 and float(b[5]) < 0.42:
+			specimen += 1
+	assert_eq(tank, 1, "one giant lit tank")
+	assert_gte(specimen, 5, "a detailed specimen (body, head, limbs)")
+
+
+func test_a_park_frontage_gets_park_dress_not_shop_pavilions() -> void:
+	# pass 4: park lots on the frontage carry no shop pavilion; park_inputs lists exactly the park lots (campaign 5's C2, a park
+	# frontage); entrances stand only over plaza / subway slots
+	var gs := BCampaignSession.new_campaign(5, null, null, BCitySource.maker())
+	for i in 400:
+		if gs.c.screen == BCampaignState.SCREEN_MAP and not gs.c.sites.is_empty():
+			break
+		var mv: String = Driver.next_move(gs)
+		if mv == "" or not bool(gs.move(mv)["ok"]):
+			break
+	var run: Dictionary = {}
+	for site: Dictionary in gs.c.sites:
+		if String(site["id"]) != "C2":
+			continue
+		site["tries"] = int(site["tries"]) + 1
+		gs.c.district = {"site": site["id"], "st": 1, "name": site["name"], "seed": site["seed"], "streetNo": int(site["tries"]) - 1,
+			"boss": false, "reclaim": false}
+		gs.c.offer = null
+		gs.start_street(gs.c.crew[0])
+		run = gs.street_run()
+	assert_false(run.is_empty(), "C2 has a run")
+	var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
+	var parks: Array[Dictionary] = CityNetrunPlate.park_inputs(_cfg, m, gs.city, run)
+	assert_gt(parks.size(), 3, "a park frontage")
+	var keys := {}
+	for pk: Dictionary in parks:
+		keys[int(pk["key"])] = true
+		assert_almost_eq((pk["n"] as Vector2).length(), 1.0, 0.001)
+	for si: Dictionary in CityNetrunPlate.shop_inputs(_cfg, m, gs.city, run):
+		assert_false(keys.has(int(si["key"])), "no shop pavilion on a park lot")
+	var sec := {"a": Vector2(0, 0), "b": Vector2(100, 0)}
+	var slots: Array[Dictionary] = [{"at": 0.25, "under": BStreetRun.UNDER_PLAZA}, {"at": 0.5, "under": BStreetRun.UNDER_BASEMENT},
+		{"at": 0.75, "under": BStreetRun.UNDER_SUBWAY}]
+	assert_eq(CityNetrunPlate.entrance_points(sec, slots), [Vector2(25, 0), Vector2(75, 0)] as Array[Vector2], "plaza and subway only")

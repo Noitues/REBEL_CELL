@@ -48,6 +48,7 @@ func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictiona
 	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(cfg, shop_in)
 	rooms3d.show_shops(shops, room_boxes)
 	shop_count = shops.size()
+	rooms3d.show_park(park_inputs(cfg, m, bm, run), entrance_points(sec, slots))
 	var roofs: Array[Dictionary] = roof_inputs(cfg, m, shops, shop_in)
 	rooms3d.show_roofs(roofs)
 	roof_count = roofs.size()
@@ -67,6 +68,7 @@ func _clear_dress() -> void:
 	if rooms3d != null and is_instance_valid(rooms3d):
 		rooms3d.show_section({})
 		rooms3d.show_shops([])
+		rooms3d.show_park([], [])
 		rooms3d.show_roofs([])
 	if shown and city != null and is_instance_valid(city):
 		city.show_outer_ground(true)
@@ -160,7 +162,8 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 		if low >= 0:
 			out.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]),
 				"street": Vector2(sw.x, sw.z), "cell": bm.cells[k]})
-		elif cfg.zr_sb_infill and bm.rect.has_point(fl) and not _street(bm, fl):
+		elif cfg.zr_sb_infill and bm.rect.has_point(fl) and not _street(bm, fl) \
+				and not (cfg.zr_net_park_on and bm.open_kind_at(fl) == BCityMap.OPEN_PARK):
 			# pass 2 (the plate's storefront band runs unbroken): a frontage lot with no building gets a low shop pavilion
 			# (CityStreetRooms.show_shops draws its box): the lot inset zr_sb_infill_inset_bu, on the ground
 			out.append({"key": infill_key(fl), "poly": infill_poly(cfg, fl), "base": m.ground_at(Vector2(fl) + Vector2(0.5, 0.5)),
@@ -191,6 +194,41 @@ static func strip_poly(cfg: CityConfig, lot: Vector2i, dir: Vector2i, sd: Vector
 		var lp: Vector2 = c0 + Vector2(dir) * (uv.x - 0.5) + Vector2(sd) * (uv.y - 0.5)
 		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, lp)
 		out.append(Vector2(w.x, w.z))
+	return out
+
+
+## Art (pass 4, a park on the frontage): per park lot faced along the run and SHOP_EXT lots past its ends, its street edge
+## {a, b: Vector2 (world x/z), n: Vector2 (unit, toward the street), base: float (its ground), key: int (infill_key)}, in run order.
+static func park_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if bm == null or run.is_empty() or not cfg.zr_net_park_on:
+		return out
+	var cells: Array = run["cells"]
+	var dir: Vector2i = run["dir"]
+	var sd: Vector2i = Vector2i(-dir.y, dir.x) * int(run["frontage_side"])
+	for i in range(-SHOP_EXT, cells.size() + SHOP_EXT):
+		var fl: Vector2i = (cells[0] as Vector2i) + dir * i + sd
+		if not bm.rect.has_point(fl) or bm.open_kind_at(fl) != BCityMap.OPEN_PARK:
+			continue
+		var c0: Vector2 = Vector2(fl) + Vector2(0.5, 0.5)
+		var a: Vector3 = CityIsoCamera.lot_to_world(cfg, c0 - Vector2(dir) * 0.5 - Vector2(sd) * 0.5)
+		var b: Vector3 = CityIsoCamera.lot_to_world(cfg, c0 + Vector2(dir) * 0.5 - Vector2(sd) * 0.5)
+		var inn: Vector3 = CityIsoCamera.lot_to_world(cfg, c0) - CityIsoCamera.lot_to_world(cfg, c0 - Vector2(sd) * 0.5)
+		out.append({"a": Vector2(a.x, a.z), "b": Vector2(b.x, b.z), "n": -Vector2(inn.x, inn.z).normalized(),
+			"base": m.ground_at(c0), "key": infill_key(fl)})
+	return out
+
+
+## The world points (x/z, on the section's curb line) of the plaza and subway rooms among section slots `slots`: where a park
+## frontage puts its entrances.
+static func entrance_points(sec: Dictionary, slots: Array[Dictionary]) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if sec.is_empty():
+		return out
+	for sl: Dictionary in slots:
+		var uk: String = String(sl.get("under", ""))
+		if uk == BStreetRun.UNDER_PLAZA or uk == BStreetRun.UNDER_SUBWAY:
+			out.append((sec["a"] as Vector2).lerp(sec["b"], float(sl["at"])))
 	return out
 
 

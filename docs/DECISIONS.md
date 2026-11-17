@@ -13935,3 +13935,37 @@ Judged against the golden plate (hq_rebel_cell_decision). Rulings kept: no fade 
 - Open questions for the designer: (a) is one glass block per run the right count for long runs? (b) the deep-window dim
   depth (`zr_net_deep_dim`, 24 BU past the frontage line, 36 BU ramp, 55 % kept) is art's pick; say if the mid-depth towers
   should go darker still.
+
+## Netrun plate pass 4 (art-pass branch art/netrun-plate-pass2, 2026-11-17)
+Judged on 1:1 crops of the plate at 2560x1440 against the game at the same frame scale (crops_04.jpg): a gallery room, a frontage
+room, a shopfront. The rooms, bays and pavilions were flat pastel fills; the plate's openings are dark frames round lit
+interiors with depth.
+- **Lit interiors** (`StreetRoomKit` interior look, `cfg.interior` from `CityStreetRooms.interior_cfg`, `zr_room_in_*`): a warm
+  white back wall bright at its foot with a wash of the kind colour, darker side walls and ceiling, a floor lit toward the
+  window, near-black furniture, the screens / indicators in the kind colour, a dark frame; an additive glass sheen stripe on an
+  open front (`zr_room_sheen_*`). The kind colour is in the light, not a fill. The facade spill under a room is off
+  (`zr_room_spill_gain` 0). The NA-23 route rooms keep their shell (no `interior` key).
+- **Gallery bays and the glass block** are shallow lit boxes out from the drop wall (`_bay_box`: gradient back, lit floor,
+  darker sides, roof slab, dark frame; `zr_net_gal_depth_bu` etc.). The plaza canopy is a dark slab, not a lit plane.
+- **Shopfronts**: the window a gradient from a white-lit foot (`zr_sb_in_white`) to its colour, dark mullions and counter, a
+  sheen stripe; the pool on the walk lerped toward the interior white (`zr_sb_spill_white`). Seed 7's clipping pulled back
+  (`zr_sb_spill_gain` 1.3, `zr_sb_gain` 3.0).
+- **Park frontage** (`CityNetrunPlate.park_inputs`, `CityStreetRooms.show_park`, `zr_net_park_*`): no shop pavilions on park
+  lots; a hedge and railing along the street edge, a lit path into every other lot, a path lamp and pool per lot, a kiosk now
+  and then, and over a plaza / subway underground room an entrance (dark box, lit sign, lit stairwell;
+  `CityNetrunPlate.entrance_points`).
+- **Sloped streets**: when the ground the section spans rises more than `zr_net_slope_cut_bu` over the cut's top, the cut also
+  takes the run's own street from the curb toward the frontage (`zr_net_slope_street_k` of a lot) and a flat deck stands at the
+  curb grade (`zr_net_slope_deck`). Only the street between the camera and the frontage; the frontage lots keep their ground.
+- **T5 band release** (lane B found it): when the jack-out's street side lands (BStreetMotion `finished` K_EXIT) the street view
+  gives its city back: the NETRUN view band released (`band_lock` -1, so the city beyond the street's band draws again), the
+  plate cleared (outer ground back, section / shops / park gone, haze its own), the flatten and the elevated features back
+  (`BStreetView.release_city`).
+- **BLOCK SERVER bio lab** (designer v5 Q2 / v6 Q5): a street-only kit kind `bio_lab` (`StreetRoomKit.STREET_KINDS`; DressReader's
+  seven unchanged): a giant lit tank in the middle with a specimen silhouette (body, head, arms, legs, tail), wires off it to
+  server racks round the edge, nothing rising out of the room. `BStreetRooms.kit_kind` maps the boss to it; its light is the
+  rack's colour until content gives it one.
+- The capture tool waits for lane B's jack-in / room bits and lands the street's own move before a shot (port-campaign-b SC3).
+- Open questions for the designer: (a) rooms not yet reachable keep their wall shut (the AHEAD state), so most frontage rooms
+  read as plain building at the landing, unlike the plate where every room is lit; open them all at the landing? (b) the bio
+  lab's light colour (it borrows the server rack's).
