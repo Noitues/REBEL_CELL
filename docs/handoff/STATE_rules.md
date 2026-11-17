@@ -1,3 +1,26 @@
+# STATE — rules (Campaign B port, slice SY6c: v48 + v49 done, v50 and the precommit next) — 2026-11-16
+
+| | |
+|---|---|
+| Session | SY6c fix-rules agent, Sonnet |
+| Branch / commit | port-b/sy6: v48 commit 10e1d739c, v49 commit 18154e391 (not pushed) |
+| Reason | HANDOFF at the context limit after v49: v50 and the one precommit not started |
+
+## Done
+- v48 (merge 3a873d2a6, page `v48-2`): importer `enrage.then_once_the_caps_lift` + `enrage_turn_by_turn` key; test_fight_plans (tail record, 6 x 40 table, n = 21 jump); campaigns re-recorded 3258 / 4278 / 3262 moves, seed 4 wins (`03_seed4_won.json`); hook proof 106 / 14794 0 diffs; export twice identical; replay 0; import twice identical + check PASS.
+- SY6b reds fixed: test_raid_setup (40 goldens; generated layout floor 20, was 30, unverified reason), test_s8b_hq_flow (skip records without `after`), test_b_campaign_mouse (golden-mode session: city route stops differ from the page path; picks the move's operative before a `station:` press). test_sol_layout_sweep green (206 s).
+- v49 (merge d803b83bd, page `v49-2`): hq_raid_cap_pct 20; 22 golden raid files re-exported; same checks green; DECISIONS "port synced to prototype v48 / v49".
+
+## Next
+1. v50 (coordinator add-on): `D:/rc_tmp/port_b/briefs/SY6_v50_change_list.md`; merge export 0dfaafed6 (page 1f21ebefa; c52cc5f0b balance NOT port scope), new golden under the next number, supOverride rule with tests for 0 and 1, bot change, "replace support" hint in BWords. Scripts in D:/rc_tmp/port_b/sy6: export49.sh (record, export twice, hook proof with plain_v49.html: make plain_v50 via `git show <page sha>:tools/proto_web/campaign_auto.html`), import49.sh, fixtures47.sh, tests48.sh <test names>.
+2. ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/sy6/precommit_full.log, cap 3000 s).
+
+## Notes
+- Machine: one stray `python -` filler slipped once (own task stopped; no process left).
+- Foreground waits over 170 s move to the background: use loops of <= 160 s.
+
+---
+
 # STATE — rules (Campaign B port, slice SY6b: sync to prototype v47, then v48, v49) — 2026-11-16
 
 | | |
