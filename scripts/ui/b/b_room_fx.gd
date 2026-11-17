@@ -16,6 +16,19 @@ const K_LOSS := &"loss"
 const GLYPHS: Array[String] = ["0", "1"]
 ## The share of the wheel's break in which its bits set off (each then flies the rest of it).
 const STAGGER_SHARE := 0.5
+## The pages' eases (their transition is CityConfig zr_mo_page_trans): the board up, the given-up board out, the bloom, the page
+## back into the room, the loss page rising (v6 T3 / T4).
+const BOARD_EASE := Tween.EASE_OUT
+const WHEEL_EASE := Tween.EASE_IN
+const BLOOM_EASE := Tween.EASE_OUT
+const CLOSE_EASE := Tween.EASE_IN
+const LOSS_EASE := Tween.EASE_OUT
+## The bits' curves: pouring into the room (ease-in), flying to the purse and the deck (in-out), each T3 bit's flight to the rim.
+const BIT_TRANS := Tween.TRANS_QUAD
+const BIT_POUR_EASE := Tween.EASE_IN
+const BIT_FLY_EASE := Tween.EASE_IN_OUT
+const RING_TRANS := Tween.TRANS_SINE
+const RING_EASE := Tween.EASE_IN_OUT
 
 var cfg: CityConfig = null
 ## Captures: the clocks stand still (`seek` drives them).
@@ -180,19 +193,19 @@ func _apply(j: Dictionary) -> void:
 	var tr: Tween.TransitionType = cfg.zr_mo_page_trans
 	match j["kind"]:
 		K_T3:
-			n.modulate.a = CityZoomMotion.eased((t - cfg.zr_mo_t3_board_from_s) / maxf(cfg.zr_mo_t3_board_s, 0.001), tr, Tween.EASE_OUT)
+			n.modulate.a = CityZoomMotion.eased((t - cfg.zr_mo_t3_board_from_s) / maxf(cfg.zr_mo_t3_board_s, 0.001), tr, BOARD_EASE)
 		K_WHEEL:
-			n.modulate.a = 1.0 - CityZoomMotion.eased(t / maxf(float(j["dur"]) * 0.5, 0.001), tr, Tween.EASE_IN)
+			n.modulate.a = 1.0 - CityZoomMotion.eased(t / maxf(float(j["dur"]) * 0.5, 0.001), tr, WHEEL_EASE)
 		K_BLOOM:
-			var k: float = CityZoomMotion.eased((t - cfg.zr_mo_bloom_from_s) / maxf(cfg.zr_mo_bloom_s, 0.001), tr, Tween.EASE_OUT)
+			var k: float = CityZoomMotion.eased((t - cfg.zr_mo_bloom_from_s) / maxf(cfg.zr_mo_bloom_s, 0.001), tr, BLOOM_EASE)
 			_scale_about(n, d["from"], k)
 			n.modulate.a = k
 		K_CLOSE:
-			var k2: float = 1.0 - CityZoomMotion.eased(t / maxf(cfg.zr_mo_close_s, 0.001), tr, Tween.EASE_IN)
+			var k2: float = 1.0 - CityZoomMotion.eased(t / maxf(cfg.zr_mo_close_s, 0.001), tr, CLOSE_EASE)
 			_scale_about(n, d["to"], k2)
 			n.modulate.a = k2
 		K_LOSS:
-			var r: float = CityZoomMotion.eased((t - cfg.zr_mo_loss_from_s) / maxf(cfg.zr_mo_loss_rise_s, 0.001), tr, Tween.EASE_OUT)
+			var r: float = CityZoomMotion.eased((t - cfg.zr_mo_loss_from_s) / maxf(cfg.zr_mo_loss_rise_s, 0.001), tr, LOSS_EASE)
 			n.modulate.a = 1.0 if r > 0.0 else 0.0
 			n.position = Vector2(0.0, (1.0 - r) * size.y)
 			_type_on(n, (t - cfg.zr_mo_loss_from_s - cfg.zr_mo_loss_rise_s) / maxf(cfg.zr_mo_loss_type_s, 0.001))
@@ -232,7 +245,7 @@ func _draw() -> void:
 					var rr: float = lerpf(float(d["r0"]), float(d["r1"]), hash01(i, 2))
 					var p0: Vector2 = (d["c"] as Vector2) + Vector2.from_angle(a) * rr
 					var t0: float = hash01(i, 3) * dur * STAGGER_SHARE
-					var u: float = CityZoomMotion.eased((t - t0) / maxf(dur * (1.0 - STAGGER_SHARE), 0.001), Tween.TRANS_QUAD, Tween.EASE_IN)
+					var u: float = CityZoomMotion.eased((t - t0) / maxf(dur * (1.0 - STAGGER_SHARE), 0.001), BIT_TRANS, BIT_POUR_EASE)
 					if t >= t0 and u < 1.0:
 						_bit(font, px, p0.lerp(d["to"], u), i, Palette.TERMINAL_TEXT, 1.0 - u * 0.5)
 			K_BLOOM:
@@ -243,7 +256,7 @@ func _draw() -> void:
 						_bit(font, px, (d["from"] as Vector2) + dir * size.y * 0.4 * k * hash01(i, 5), i, Palette.CELL_ACID, 1.0 - k)
 			K_CLOSE:
 				var tg: Array = d["targets"]
-				var kb: float = CityZoomMotion.eased(t / maxf(cfg.zr_mo_reward_bits_s, 0.001), Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
+				var kb: float = CityZoomMotion.eased(t / maxf(cfg.zr_mo_reward_bits_s, 0.001), BIT_TRANS, BIT_FLY_EASE)
 				if kb < 1.0:
 					var src: Array = d.get("sources", [])
 					for ti in tg.size():
@@ -279,7 +292,7 @@ func _draw_t3(font: Font, px: int, d: Dictionary, t: float) -> void:
 		if u <= 0.0 or u >= 1.0:
 			continue
 		var to: Vector2 = c + Vector2.from_angle(-PI * 0.5 + TAU * float(i) / float(n)) * r
-		var k: float = CityZoomMotion.eased(u, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		var k: float = CityZoomMotion.eased(u, RING_TRANS, RING_EASE)
 		_bit(font, px, from.lerp(to, k), i, Palette.TERMINAL_TEXT, 1.0)
 
 
