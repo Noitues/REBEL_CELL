@@ -1937,10 +1937,14 @@ extends Resource
 @export var zr_net_win_top_keep: float = 0.2
 ## The netrun street's post exposure (the plate's value band: median about 0.17); 0 = the street route look's DECISION exposure.
 @export var zr_net_exposure: float = 1.12
-## Pass 2 (seed 11's green / teal cast on its left blocks; the plate has none): the city's 2D finish (city_finish green_tame)
-## takes back x of the green standing over the mean of red and blue, fading out by display luminance y (bright neon keeps its
-## green); held by CityNetrunPlate in the netrun look. Vector2.ZERO = off.
-@export var zr_net_green_tame: Vector2 = Vector2(0.9, 1.2)
+## Pass 3 (seed 11's green / teal cast: the Solace hotspots' neon haze, drawn after the post, over the ground behind the
+## frontage): the netrun look keeps `haze_k` of the neon haze (fewer lit veils, darker upper city) and takes `haze_green_pull`
+## of its green over red and blue back (city_neon_haze net_k / green_pull). 1, 0 = the city's own.
+@export var zr_net_haze_k: float = 0.7
+@export var zr_net_haze_green_pull: float = 0.9
+## Pass 3 (the plate's dark upper city, darks toward its 32%): faces more than x BU behind the frontage line keep z of their lit
+## light, reached over y BU (city_building deep_dim); w 0 = off. The frontage itself never dims (the ruling).
+@export var zr_net_deep_dim: Vector4 = Vector4(24.0, 36.0, 0.55, 1.0)
 ## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
 @export var zr_net_pool_bu: float = 4.0
 @export var zr_net_pool_gain: float = 0.6

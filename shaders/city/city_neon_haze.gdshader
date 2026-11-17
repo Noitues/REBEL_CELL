@@ -6,6 +6,10 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, 
 
 // Round 43: the raid-mode share of the haze kept (1 = off).
 uniform float raid_k = 1.0;
+// Art (netrun plate pass 3): the netrun street look's share of the haze kept (1 = off), and the share of its green standing over
+// the mean of red and blue taken back (0 = off: the Solace hotspots' green haze over the ground read as seed 11's green cast).
+uniform float net_k = 1.0;
+uniform float green_pull = 0.0;
 
 void fragment() {
 	vec3 c = COLOR.rgb;
@@ -21,5 +25,6 @@ void fragment() {
 		float flick = 0.9 + 0.1 * sin(rc_time(TIME) * 2.3 + UV2.x * 20.0);
 		c *= ex * ey * line * grad * flick * 0.8;
 	}
-	ALBEDO = c * raid_k;
+	c.g -= max(c.g - 0.5 * (c.r + c.b), 0.0) * green_pull;
+	ALBEDO = c * raid_k * net_k;
 }

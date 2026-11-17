@@ -116,7 +116,6 @@ func _ensure_city() -> void:
 	_city.add_child(rooms3d)
 	rooms3d.setup(_city)
 	plate = CityNetrunPlate.new(_city, rooms3d)
-	plate.finish = _tex.material as ShaderMaterial
 	plate.name = "NetrunPlate"
 	_city.add_child(plate)
 	_plate_key = ""

@@ -16,8 +16,6 @@ const BLOCK_MAX := 40
 
 var city: CityView3D = null
 var rooms3d: CityStreetRooms = null
-## The 2D finish on the city's picture (city_finish, the host's: BStreetView's), whose green_tame the street look holds.
-var finish: ShaderMaterial = null
 var shown: bool = false
 ## What the last show laid (for tests and captures): shops, roofs, slots, the fade's block depth (lots).
 var shop_count: int = 0
@@ -72,8 +70,7 @@ func _clear_dress() -> void:
 		rooms3d.show_roofs([])
 	if shown and city != null and is_instance_valid(city):
 		city.show_outer_ground(true)
-	if finish != null and is_instance_valid(finish):
-		finish.set_shader_parameter(&"green_tame", Vector2.ZERO)
+	_set_haze(1.0, 0.0)
 	_held.clear()
 	_look_on = false
 	if RenderingServer.frame_pre_draw.is_connected(_hold):
@@ -272,8 +269,6 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
 		post.merge(cfg.zr_net_post, true)
 		_held.append([city.post_material(), post])
-	if finish != null:
-		_held.append([finish, {"green_tame": cfg.zr_net_green_tame}])
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
@@ -291,6 +286,14 @@ static func building_uniforms(cfg: CityConfig, lk: Dictionary, pose: Dictionary,
 	for bk: String in cfg.zr_net_building:
 		bu[bk] = cfg.zr_net_building[bk]
 	bu["band_fade"] = Vector4.ZERO
+	bu["deep_dim"] = Vector4.ZERO
+	if pose.has("mid") and cfg.zr_net_deep_dim.w > 0.0:
+		# pass 3: the towers deep behind the frontage lose lit windows (the plate's dark upper city), never the frontage
+		var fw0: Vector3 = CityIsoCamera.lot_to_world(cfg, (pose["mid"] as Vector2) + (pose["look"] as Vector2) * 0.5)
+		var lw0: Vector3 = CityIsoCamera.lot_to_world(cfg, (pose["mid"] as Vector2) + (pose["look"] as Vector2) * 1.5) - fw0
+		var ln0 := Vector2(lw0.x, lw0.z).normalized()
+		bu["band_line"] = Vector4(fw0.x, fw0.z, ln0.x, ln0.y)
+		bu["deep_dim"] = cfg.zr_net_deep_dim
 	if cfg.zr_net_band_fade_depth_bu > 0.0 and pose.has("mid"):
 		var mid: Vector2 = pose["mid"]
 		var look: Vector2 = pose["look"]
@@ -316,6 +319,8 @@ func _base_look() -> void:
 func _hold() -> void:
 	if _look_on and city != null and is_instance_valid(city) and city.look_blend < 1.0:
 		_base_look()
+	if _look_on:
+		_set_haze(city.cfg.zr_net_haze_k, city.cfg.zr_net_haze_green_pull)
 	for pair: Array in _held:
 		var mat: ShaderMaterial = pair[0]
 		if mat == null or not is_instance_valid(mat):
@@ -324,6 +329,21 @@ func _hold() -> void:
 		for k: String in d:
 			if mat.get_shader_parameter(StringName(k)) != d[k]:
 				mat.set_shader_parameter(StringName(k), d[k])
+
+
+## The neon haze (the additive glow shapes round the neon hotspots, drawn after the post) in the netrun look: `k` of it kept,
+## `pull` of its green over red and blue taken back (the city rebuilds it, so it is found again each frame). 1, 0 = the city's own.
+func _set_haze(k: float, pull: float) -> void:
+	if city == null or not is_instance_valid(city) or city.neon == null or not is_instance_valid(city.neon):
+		return
+	var hz := city.neon.get_node_or_null(^"NeonHaze") as MeshInstance3D
+	var mat: ShaderMaterial = hz.material_override as ShaderMaterial if hz != null else null
+	if mat == null:
+		return
+	if mat.get_shader_parameter(&"net_k") != k:
+		mat.set_shader_parameter(&"net_k", k)
+	if mat.get_shader_parameter(&"green_pull") != pull:
+		mat.set_shader_parameter(&"green_pull", pull)
 
 
 ## Shader uniforms from a config dictionary (arrays of 2 / 3 / 4 numbers to vectors, numbers to floats, bools kept).
