@@ -38,7 +38,7 @@ static func to_mode(kind: StringName) -> Mode:
 
 
 ## The framings kind `kind` may start from.
-static func from_modes(kind: StringName) -> Array[Mode]:
+static func from_modes(kind: StringName) -> Array[int]:
 	match kind:
 		K_NODE_IN:
 			return [Mode.WIDE]

@@ -389,9 +389,10 @@ func _street_flow(sc: Script) -> bool:
 		var room_view: Control = view
 		room_view.visible = false
 		var mo: BStreetMotion = street_bg.get("motion")
-		mo.finished.connect(func(_k: StringName) -> void:
+		var show_room := func(_k: StringName) -> void:
 			if is_instance_valid(room_view):
-				room_view.visible = true, CONNECT_ONE_SHOT)
+				room_view.visible = true
+		mo.finished.connect(show_room, CONNECT_ONE_SHOT)
 		mo.play(CityZoomMotion.K_T2, c.street.cur)
 		return true
 	if ROOM_SCREENS.has(c.screen):
@@ -410,9 +411,10 @@ func _street_flow(sc: Script) -> bool:
 	# the street is left from a room: the move back (lost: the room's wall goes up), then the next screen
 	_view_script = null
 	var lost: bool = not c.last.is_empty() and int(c.last.get("node", -1)) == bmo.room and String(c.last.get("outcome", "")) == "lost"
-	bmo.finished.connect(func(_k: StringName) -> void:
+	var next_screen := func(_k: StringName) -> void:
 		if view == bg:
-			refresh(), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+			refresh()
+	bmo.finished.connect(next_screen, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	bmo.play(CityZoomMotion.K_T4_LOST if lost else CityZoomMotion.K_T4, bmo.room)
 	return true
 
