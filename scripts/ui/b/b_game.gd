@@ -260,6 +260,7 @@ func refresh() -> void:
 	var c: BCampaignState = gs.c
 	_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
 		c.hq_hp, c.hq_max, c.credits]
+	_status.self_modulate.a = 1.0
 	if mounts.has(c.screen):
 		_drop_street_bg()
 		_show_mounted(c.screen)
@@ -272,6 +273,9 @@ func refresh() -> void:
 	if sc != _view_script:
 		_set_view(sc)
 	(view as BView).refresh(gs)
+	# SC2b (A-159 item 5): the raid view's HQ tape / Heat / credits chips are the plate's single bar, so the host's
+	# status text is not drawn there (it stays in the tree: it anchors the credit flights).
+	_status.self_modulate.a = 0.0 if view is BRaidView else 1.0
 	_refresh_log()
 
 

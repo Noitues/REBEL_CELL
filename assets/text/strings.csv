@@ -54,6 +54,7 @@ keys,en
 %d lost,%d lost
 %d more choices change nothing,%d more choices change nothing
 %d netruns,%d netruns
+%d not placed,%d not placed
 %d of %d %s,%d of %d %s
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d powered,%d powered
@@ -1649,7 +1650,6 @@ HQ %d / %d"
 "DEFENSE
 RAID PENDING","DEFENSE
 RAID PENDING"
-DEFENSE SLOTS,DEFENSE SLOTS
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
 DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
@@ -1816,7 +1816,7 @@ ENTRY POINT,ENTRY POINT
 ENTRY SITES,ENTRY SITES
 EQUIPMENT LOST TO HOSTILES,EQUIPMENT LOST TO HOSTILES
 ESC,ESC
-EVACUATE %s,EVACUATE %s
+EVACUATE,EVACUATE
 EVENT,EVENT
 EVENT LOOT,EVENT LOOT
 "EXHAUST: once played, the card leaves your deck for this fight.","EXHAUST: once played, the card leaves your deck for this fight."
@@ -1996,7 +1996,7 @@ FLATLINED,FLATLINED
 "FLATLINED: the run ends here, the campaign goes on (CONTINUE).","FLATLINED: the run ends here, the campaign goes on (CONTINUE)."
 "FLIP: mirrors the wheel, so each slice swaps with the one opposite.","FLIP: mirrors the wheel, so each slice swaps with the one opposite."
 FORECAST,FORECAST
-FORTIFY  %dc,FORTIFY  %dc
+FORTIFY,FORTIFY
 FREE,FREE
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
@@ -4377,7 +4377,7 @@ TOWER,TOWER
 TOWER SHEET  //  %d SLICES,TOWER SHEET  //  %d SLICES
 TRACE BURNED,TRACE BURNED
 TRAFFIC CONTROL,TRAFFIC CONTROL
-TRAIN %s  %dc,TRAIN %s  %dc
+TRAIN %s,TRAIN %s
 TRAIT,TRAIT
 TRAITS (rolled),TRAITS (rolled)
 TRANSCRIPT // DISPATCH // VOICE LOG,TRANSCRIPT // DISPATCH // VOICE LOG
@@ -4880,7 +4880,6 @@ WEAPONS KEPT,WEAPONS KEPT
 WHEEL,WHEEL
 WHEEL TAKEN,WHEEL TAKEN
 "WHEEL: it turns, nudges or flips a wheel.","WHEEL: it turns, nudges or flips a wheel."
-WHO FIGHTS,WHO FIGHTS
 "WILD: named %s, it answers beams of that type only.","WILD: named %s, it answers beams of that type only."
 WILD: you name its type when you place it; it then answers beams of that type only.,WILD: you name its type when you place it; it then answers beams of that type only.
 WIN,WIN
@@ -5126,7 +5125,6 @@ not here; the run's end heals fully,not here; the run's end heals fully
 not in this fight,not in this fight
 not now,not now
 not over the max,not over the max
-not placed,not placed
 not yet,not yet
 nothing lands in 2 turns,nothing lands in 2 turns
 nothing yet,nothing yet

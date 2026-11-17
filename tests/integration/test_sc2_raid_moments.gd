@@ -12,6 +12,7 @@ const LOST_FILE := "01_seed2_won.json"
 const HELD_FILE := "02_seed3_won.json"
 ## The moves of the moments (the state before that move; tools probe, 2026-11-17 at port-campaign-b be3afe7fb).
 const AT_REVIEW := 2125
+const AT_PLAN := 2128
 const AT_SITE_FELL := 2133
 const AT_HQ_PLAN := 2144
 const AT_LOST := 2147
@@ -23,7 +24,7 @@ var game: BGame = null
 
 func before_all() -> void:
 	if _saves.is_empty():
-		_saves = _record(LOST_FILE, [AT_REVIEW, AT_SITE_FELL, AT_HQ_PLAN, AT_LOST])
+		_saves = _record(LOST_FILE, [AT_REVIEW, AT_PLAN, AT_SITE_FELL, AT_HQ_PLAN, AT_LOST])
 		_saves.merge(_record(HELD_FILE, [AT_HELD]))
 
 
@@ -214,3 +215,74 @@ func test_f_result_lost_and_held() -> void:
 	var b: Dictionary = game.gs.raid.route_banner()
 	if not b.is_empty():
 		assert_eq(_chip(String((b["stops"] as Array)[int(b["stop"]) - 1])), "held", "the held stop's chip is lime")
+
+
+## SC2b (A-159 item 1): the review's panels are compact cards; "not placed" is ONE amber chip per roster entry (its count),
+## the briefing's slots and operatives are cards / rows (EVACUATE on the operative's row), the step panel takes its
+## content's height, and the host's status line is not drawn twice beside the raid's own bar (item 5).
+func test_g_review_panels_are_compact() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
+	var crew: Node = _node("CrewPanel")
+	assert_not_null(crew, "the roster")
+	var off_entries: int = 0
+	var seen: Dictionary = {}
+	for pc in v.model.pieces():
+		var entry: int = -1 if String(pc["kind"]) == BRaidPlaceModel.DEVICE else int(pc["owner"])
+		if int(pc["at"]) < 0 and not seen.has(entry):
+			seen[entry] = true
+			off_entries += 1
+	var chips: Array = []
+	_collect(crew, "NotPlaced", chips)
+	assert_eq(chips.size(), off_entries, "one amber chip per roster entry with pieces off the board")
+	assert_gt(chips.size(), 0, "the review has pieces to place")
+	var slots: Array = game.gs.c.rctx["slots"]
+	assert_not_null(_node("SlotCard_%s" % String((slots[0] as Dictionary)["id"])), "a card per slot")
+	for o in game.gs.c.crew:
+		var row: Node = _node("Who_%d" % o.id)
+		assert_not_null(row, "a row per operative")
+		assert_not_null(row.find_child("Move_evac_%d" % o.id, true, false), "EVACUATE sits on the operative's row")
+	var panel: Control = _node("StepPanel") as Control
+	assert_lte(panel.size.y, v._side_rect().size.y + 0.5, "the panel never exceeds its column")
+	assert_eq(game.get("_status").self_modulate.a, 0.0, "the host's status line is not drawn over the raid's bar")
+
+
+## SC2b (A-159 item 3): the after-action report is a page that slides in after the map moment, its time from the motion
+## table (`raid_report_in`: about 1 s of delay), and the tilted stamp stays clear of its column.
+func test_h_report_follows_the_moment_and_clears_the_stamp() -> void:
+	var e: UiMotionEntryData = Motion.entry(&"raid_report_in")
+	assert_not_null(e, "the report's slide is a motion entry")
+	assert_gte(e.delay, 0.8, "the report waits for the map moment")
+	assert_lte(e.delay, 1.5, "about a second")
+	var v: BRaidView = _open(LOST_FILE, AT_LOST)
+	var stamp: Control = _node("TargetAcquired") as Control
+	assert_not_null(stamp)
+	assert_not_null(_node("FactsPanel"))
+	assert_lte(stamp.position.x + stamp.size.x, v._side_rect().position.x + 0.5, "the stamp ends before the report's column")
+
+
+## SC2b (A-159 item 4): the resupply's TRAIN / mods / merges are glyph cards like the supply tiles (they keep their moves).
+func test_i_plan_cards() -> void:
+	_open(LOST_FILE, AT_PLAN)
+	var cards: Node = _node("ShopCards")
+	assert_not_null(cards, "a card grid")
+	var trains: int = 0
+	for b in _buttons(cards):
+		if String((b as Button).get_meta("move", "")).begins_with("train:"):
+			trains += 1
+	assert_gt(trains, 0, "TRAIN is a card")
+
+
+func _collect(n: Node, nm: String, out: Array) -> void:
+	if String(n.name).begins_with(nm):
+		out.append(n)
+	for ch in n.get_children():
+		_collect(ch, nm, out)
+
+
+func _buttons(n: Node) -> Array:
+	var out: Array = []
+	if n is Button:
+		out.append(n)
+	for ch in n.get_children():
+		out.append_array(_buttons(ch))
+	return out

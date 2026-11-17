@@ -12,6 +12,7 @@ const LOST_AT: Array = [2125, 2128, 2133, 2135, 2137, 2144, 2147]
 const HELD_AT: Array = [888]
 const SETTLE := 8
 const CITY_WAIT_CAP := 1800
+const REPORT_MARGIN := 0.4
 
 var out_dir: String = "user://b_sc2_capture"
 var game: BGame = null
@@ -101,6 +102,13 @@ func _hold_some() -> bool:
 	return false
 
 
+## SC2b: the after-action report slides in after the map moment (`raid_report_in`): wait it out, then shoot.
+func _after_report(name: String) -> void:
+	var wait: float = Motion.seconds(&"raid_report_in") + Motion.delay_of(&"raid_report_in") + REPORT_MARGIN
+	await get_tree().create_timer(wait).timeout
+	await _shot(name)
+
+
 func _run() -> void:
 	_record(LOST_FILE, LOST_AT)
 	_record(HELD_FILE, HELD_AT)
@@ -134,6 +142,8 @@ func _run() -> void:
 	await _shot("e_hq_units_in")
 	await _open(LOST_FILE, 2147)
 	await _shot("f_result_lost")
+	await _after_report("f_result_lost_report")
 	await _open(HELD_FILE, 888)
 	await _shot("f_result_held")
+	await _after_report("f_result_held_report")
 	get_tree().quit()

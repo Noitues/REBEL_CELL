@@ -13969,3 +13969,6 @@ interiors with depth.
 - Open questions for the designer: (a) rooms not yet reachable keep their wall shut (the AHEAD state), so most frontage rooms
   read as plain building at the landing, unlike the plate where every room is lit; open them all at the landing? (b) the bio
   lab's light colour (it borrows the server rack's).
+
+### 2026-11-17 SC2b raid screens: art review corrections (A-159)
+The raid view folds its text lists into compact cards (slot cards, one row per operative with EVACUATE, one amber "N not placed" chip per roster entry, glyph cards for TRAIN / FORTIFY / RARE / mods / merges / inventory), hides the host status line in the raid view (the moments layer carries HQ / Heat / credits), and the after-action report slides in after the map moment (motion entry `raid_report_in`, delay about 1 s). The tilted TARGET ACQUIRED stamp stays inside the board. Art lane B owns the stop rings, route, HELD / FELL stickers and crew states; BRaidMoments.stop_anchor / crew_anchor are no-op hooks that read `stop_screen_pos(i)` / `crew_rect(id)` on the view when art adds them.

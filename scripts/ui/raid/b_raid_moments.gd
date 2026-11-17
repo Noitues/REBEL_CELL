@@ -294,6 +294,9 @@ func _build_result(board: Rect2) -> void:
 		var stp := _corp_stamp(tr("TARGET ACQUIRED"), "%s . %s" % [corp, tr("FIELD OPERATIONS . VERIFIED")] if corp != "" else tr("FIELD OPERATIONS . VERIFIED"), ink)
 		stp.name = "TargetAcquired"
 		stp.position = center - stp.size * 0.5
+		# SC2b (A-159 item 3): the stamp, tilted, stays inside the board, so the report in the right column never meets it.
+		var reach: float = stp.size.x * 0.5 * (1.0 + absf(sin(deg_to_rad(TILT_STAMP)))) + UiTheme.SP_M
+		stp.position.x = clampf(stp.position.x, board.position.x + reach - stp.size.x * 0.5, board.end.x - reach - stp.size.x * 0.5)
 		add_child(stp)
 		var x: float = board.end.x - UiTheme.SP_L
 		for id in _lost_sites(a):
@@ -301,11 +304,14 @@ func _build_result(board: Rect2) -> void:
 			ps.name = "Lost_%s" % String(id)
 			x -= ps.size.x + UiTheme.SP_M
 			ps.position = Vector2(x, board.position.y + board.size.y * 0.18)
+			var stops: Array = (data.get("banner", {}) as Dictionary).get("stops", [])
+			var at: Variant = stop_anchor(stops.find(String(id)))
+			if at is Vector2:
+				ps.position = (at as Vector2) - ps.size * 0.5  # art's seam: the sticker sits on its stop on the city
 			add_child(ps)
-	var row := HBoxContainer.new()
+	var row := Control.new()
 	row.name = "ResultChips"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", UiTheme.SP_M)
 	var hq_dmg: int = int(a.get("hqDmg", 0))
 	if hq_dmg > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("HQ -%d") % hq_dmg, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqMinus"))
@@ -318,11 +324,35 @@ func _build_result(board: Rect2) -> void:
 	if row.get_child_count() == 0:
 		row.free()
 		return
+	# laid out by hand: the stickers carry their own sizes and tilts (a container squeezed them onto each other)
+	var tall: float = 0.0
 	for ch in row.get_children():
-		(ch as Control).custom_minimum_size = (ch as Control).size
+		tall = maxf(tall, (ch as Control).size.y)
+	var rx: float = 0.0
+	for ch in row.get_children():
+		(ch as Control).position = Vector2(rx, (tall - (ch as Control).size.y) * 0.5)
+		rx += (ch as Control).size.x + UiTheme.SP_M
+	row.position = Vector2(board.position.x + UiTheme.SP_L, board.end.y - tall - UiTheme.SP_L * 2.0)
+	row.size = Vector2(rx, tall)
 	add_child(row)
-	row.reset_size()
-	row.position = Vector2(board.position.x + UiTheme.SP_L, board.end.y - row.size.y - UiTheme.SP_L)
+
+
+## SEAM (art lane B, A-159: the raid city's stop marks): where stop `i` of the route is on the screen, in this layer's
+## space, or null. A no-op until the view answers `stop_screen_pos(i) -> Vector2`; the stickers then anchor to it.
+func stop_anchor(i: int) -> Variant:
+	if i < 0 or view == null or not view.has_method("stop_screen_pos"):
+		return null
+	var p: Variant = view.call("stop_screen_pos", i)
+	return p if p is Vector2 else null
+
+
+## SEAM (art lane B): the crew badge's rect for crew id `id` (`crew_rect(id) -> Rect2` on the view), or null. Nothing here
+## anchors to it yet; the +XP / LEVEL UP chips and "salvage kept" are art's.
+func crew_anchor(id: int) -> Variant:
+	if view == null or not view.has_method("crew_rect"):
+		return null
+	var r: Variant = view.call("crew_rect", id)
+	return r if r is Rect2 else null
 
 
 ## The sites the corp took in this raid (the stops that fell, then the target taken / retaken), each once.
