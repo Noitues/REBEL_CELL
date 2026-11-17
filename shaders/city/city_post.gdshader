@@ -162,6 +162,9 @@ uniform float aaa_rain_on = 1.0;
 // only the highlights: soft colored discs, the foreground bokeh (rough reflections; no separate bokeh pass, MATERIAL_SPEC 7 / 10).
 uniform bool aaa_wr_on = false;
 uniform int aaa_wr_steps = 40;
+// Bisection steps that close in on the march's hit (0 = the march step's own, the look's default): more steps keep the
+// reflection from jumping in horizontal bands where the march step is long (the netrun plate view: CityConfig.zr_net_post).
+uniform int aaa_wr_refine = 0;
 // x: first step (screen fraction), y: growth per step, z: the farthest the march climbs (screen fraction), w: strength.
 uniform vec4 aaa_wr_march = vec4(0.004, 1.12, 0.7, 0.9);
 // x: ground height tolerance factor of the plane depth, y: tolerance in BU, z: fade per screen fraction below the contact, w: smear length per distance below the contact.
@@ -266,6 +269,7 @@ vec3 aaa_wet_reflection(vec2 uv, vec2 vps, mat4 ip, mat4 iv) {
 	float yb = -1.0;
 	float horizon = 1.0;
 	float st = aaa_wr_march.x;
+	float yo = uv.y;
 	for (int i = 0; i < 64; i++) {
 		if (i >= aaa_wr_steps || st > aaa_wr_march.z) {
 			break;
@@ -286,10 +290,26 @@ vec3 aaa_wet_reflection(vec2 uv, vec2 vps, mat4 ip, mat4 iv) {
 			yb = y;
 			break;
 		}
+		yo = y;
 		st *= aaa_wr_march.y;
 	}
 	if (yb < 0.0) {
 		return vec3(0.0);
+	}
+	// Refine (aaa_wr_refine > 0): bisect between the last free step `yo` and the hit `yb`.
+	for (int r = 0; r < 8; r++) {
+		if (r >= aaa_wr_refine) {
+			break;
+		}
+		float ym = 0.5 * (yo + yb);
+		vec2 um = vec2(uv.x, ym);
+		float zpm = aaa_plane_depth(um, ip, iv);
+		bool hit = zpm < 0.0 || min(-view_pos(um, ip).z, 100000.0) < zpm - max(aaa_wr_shape.y, aaa_wr_shape.x * zpm);
+		if (hit) {
+			yb = ym;
+		} else {
+			yo = ym;
+		}
 	}
 	float d = uv.y - yb;
 	float yr = yb - d;
