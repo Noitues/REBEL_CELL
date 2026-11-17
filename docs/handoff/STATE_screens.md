@@ -193,3 +193,33 @@ Design note and the before / after span table: `docs/design/campaign_b/REAL_CITY
   `cell`, `depth_bu`) or `BStreetView.is_underground(id)` / `room_footprint(id)`; the marker point is
   `BStreetStage._marker_world` (replace it with the room art's anchor); the shaft line in `BStreetView._draw_web` is
   placeholder. The cap `frame_span_max_bu` is data: art judges the empty area per frame and sets it.
+
+## RC3: the netrun's straight street run, the contract art's plate view builds on (port-b/rc3)
+Rules and table: `docs/design/campaign_b/REAL_CITY.md` RC3; code `scripts/core/b_street_run.gd` (BStreetRun) +
+`BCityMap.street_run` / `run_of`. Art's draft as built, with A-147's amendments. `gs.street_run()` (BCampaignSession;
+`{}` in golden mode or off the street) = `city.street_run(c.street.site_id, c.street)`:
+- `cells`: Array[Vector2i], the run's street lots, start -> end (the end nearer the site's door); `dir`: Vector2i unit
+  step along it; `frontage_side`: +1 / -1, the frontage lot of cell i is `cells[i] + frontage_side * Vector2i(-dir.y, dir.x)`.
+- `frontage`: one entry per run lot in order: {lot, x_along_bu (i x lot_bu), width_bu (lot_bu), ground_z_bu (the
+  building's ground, else the lot's), top_bu (drawn roof above that ground; 0 = no building), floors (roof / 1.8, at least
+  1; 0 = no building), drawn, open_kind ("" | park | plaza | lawn), bid ("i:j" of the building, "" = none; extra),
+  prism_key (the building's base prism key in CityModel.shared, -1 = none), base_y_bu (that prism's world y0, else
+  ground_z_bu)}.
+- `rooms`: one per node, by node id: {node, lot (frontage lot for a frontage room / basement / plaza; the run lot for a
+  subway / utility room or a street fallback), x_along_bu (frontage axis, run index x lot_bu, underground too), place
+  (frontage | underground | street = last resort, 0 on seeds 1-8 + 11), storey (frontage only, always < floors, 0 ..
+  min(floors - 1, 7) from the layer index), under_kind ("" | basement | subway | utility | plaza; art maps it to a room
+  kit), depth_bu, tier (-1 above grade; 0 under the road: subway / utility; 1 the lower drop: basement / plaza), cell
+  (the run lot it stands by), slot_x_bu (reserved for art's slots within a tier: null)}.
+- `links`: [[node, option], ...] by node id then option id. `near_side`: {lots (the non-street lots `near_side_lots` 2
+  deep between camera and street), cells (Rect2i building cells on them, never a frontage building)}. `section`:
+  {grade_bu (per run lot, the grade at the near curb: mean of the run lot's and its near neighbor's ground), near_lots
+  (= near_side.lots)}; the view derives the cut extents. `run_id`: "i:j/dx:dy/side" (first lot, dir, side), `center_lot`:
+  the run's middle lot (frame center).
+- `room_lot(node)` keeps its fields (lot, cell, pos = the frontage lot / slot center, street, along, bid, building,
+  underground, depth_bu, height_bu, anchor) plus place, storey, under_kind, tier, x_along_bu, run_cell, layer; the
+  current street view and camera run unchanged on it (`street_polyline` is the run). View work: none in RC3 (art builds
+  the plate view; the markers still sit at ROOM_LIFT_FLOORS, not at `storey`).
+- Config (`b_city_config.tres`, group "The straight street run (RC3)"): straight_run, run_door_reach_lots 6,
+  run_reach_steps 3, run_own_first false, run_underground_share 0.35, storey_bu 1.8, storey_max 7, under_street_depth_bu
+  3.6, near_side_lots 2; frame_span_max_bu 40 -> 44.

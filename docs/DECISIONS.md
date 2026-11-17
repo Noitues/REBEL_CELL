@@ -58,6 +58,32 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
   (fast) compares results, refusal sentences and the end state, plus unit cases for both lever settings.
 - **View (minimum, B-107 draws it later):** `b_map_view.gd` armory panel: a "+MERGE" buy button when legal and one MERGE
   button per weapon and star of the picked operative (refusal in words). Words in `b_words.gd` via tr().
+### 2026-11-16 — Campaign B port: the netrun on one straight street, the street contract (slice RC3)
+Build's calls on the rulings "Netruns should be a single straight street" and "underground rooms for normal buildings
+as well as for areas without buildings" (design note `docs/design/campaign_b/REAL_CITY.md` RC3; contract
+`docs/handoff/STATE_screens.md` RC3):
+- Every netrun stands on ONE straight run of main-network street (`BStreetRun.pick`): the street length (layers x 2 + 1
+  lots) in one row or column with a lot within 6 lots of the door (widening while none seats); the frontage side has the
+  more drawn buildings; the first run that seats a full web wins in the order most frontage buildings, the site's own
+  building on it, nearer the door, row before column, first lot. A park frontage only when nothing else seats (0 of 153
+  netruns on seeds 1-8 + 11).
+- Rooms (`BStreetRun.place_rooms`): within 2 lots of their layer's point (so every step fits the 6-lot step span by
+  construction); a frontage room at the storey of its layer (0 .. min(floors - 1, 7), always below the top floor), one
+  per building and storey, never on a building taller than frame_span_max_bu - 3.6 (the frame rule on a fixed frontage);
+  underground: basement / plaza under the frontage lot (tier 1, 9 BU, clamped by the frame rule), else subway (at a cross
+  street) / utility under the run's lot (tier 0, 3.6 BU) (art A-147's tiers: 0 under the road, 1 the lower drop).
+  `run_underground_share` 0.35 lays 40.8 % underground (0.4 lays 44.5 %: rooms with no building in reach go below too).
+- Schema (rule 8; `tools/schema_smoke_checks.gd` RC3): BCityConfigData gains straight_run, run_door_reach_lots,
+  run_reach_steps, run_own_first, run_underground_share, storey_bu, storey_max, under_street_depth_bu, near_side_lots;
+  **frame_span_max_bu 40 -> 44** (art, after RC2b). BCitySource's city data gains open_kind, ground, cell_ground,
+  prism_key, base_y. `straight_run` false keeps the RC2b placement (its tests pin it).
+- Contract `BCityMap.street_run` / `gs.street_run()`: art's draft plus A-147 (section, run_id, center_lot, prism_key,
+  base_y_bu, tier, x_along_bu on the frontage axis; slot_x_bu reserved as null).
+
+### Open questions for the designer (RC3)
+- The site's own building is on the picked frontage in only 11 of 153 netruns (the run with the most frontage buildings
+  usually lies a street over). `run_own_first` true puts it there in 54 of 153 (0.9 fewer frontage buildings a run). Should
+  the netrun end in the site's building on screen?
 
 ### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
 Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate

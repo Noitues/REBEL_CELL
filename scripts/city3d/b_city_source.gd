@@ -14,7 +14,12 @@ static var _cache: Dictionary = {}
 ## {"seed", "rect", "street" (1 = street lot), "cells" (building cells, Rect2i, by row then column), "tops"
 ## (PackedFloat32Array, each cell's roof height in BU: the highest extrusion top the 3D city draws, 0 = nothing drawn),
 ## "hqs" (territory id -> Rect2i), "open" (PackedByteArray, 1 = open land of OPEN_KINDS, row order over rect: RC2
-## underground rooms)}. `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
+## underground rooms), "open_kind" (PackedByteArray, RC3: BCityMap.OPEN_* per lot: park, plaza, lawn = plain or bare
+## ground, OPEN_NONE = not open land), "ground" (PackedFloat32Array, RC3: the ground under each lot's center, BU, row order
+## over rect), "cell_ground" (PackedFloat32Array, RC3: the ground each building cell stands on, BU, CityPlan.cell_ground),
+## "prism_key" / "base_y" (PackedInt32Array / PackedFloat32Array, RC3 art A-147: each cell's base prism key in the shared
+## CityModel and its world y0, BU; -1 / the cell's ground when the model has none, prism_bases)}.
+## `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
 static func city(city_seed: int) -> Dictionary:
 	if _cache.has(city_seed):
 		return _cache[city_seed]
@@ -25,9 +30,16 @@ static func city(city_seed: int) -> Dictionary:
 	street.resize(kind.size())
 	var open := PackedByteArray()
 	open.resize(kind.size())
+	var open_kind := PackedByteArray()
+	open_kind.resize(kind.size())
+	var ground := PackedFloat32Array()
+	ground.resize(kind.size())
+	var lr: Rect2i = lots["rect"]
 	for k in kind.size():
 		street[k] = 1 if kind[k] == CityA2Builder.K_STREET else 0
 		open[k] = 1 if OPEN_KINDS.has(int(kind[k])) else 0
+		open_kind[k] = _open_kind(int(kind[k]))
+		ground[k] = plan.ground_at(float(lr.position.x + k % lr.size.x) + 0.5, float(lr.position.y + k / lr.size.x) + 0.5)
 	var ruled: Dictionary = ruled_tops(city_seed)
 	var recs: Array = []
 	for c in lots["cells"]:
@@ -39,17 +51,53 @@ static func city(city_seed: int) -> Dictionary:
 		return a.position.y < b.position.y or (a.position.y == b.position.y and a.position.x < b.position.x))
 	var cells: Array[Rect2i] = []
 	var tops := PackedFloat32Array()
+	var cell_ground := PackedFloat32Array()
+	var base: Dictionary = prism_bases(city_seed)
+	var prism_key := PackedInt32Array()
+	var base_y := PackedFloat32Array()
 	for r in recs:
 		cells.append(r[0])
 		tops.append(r[1])
+		cell_ground.append(plan.cell_ground(r[0]))
+		var b: Array = base.get(r[0], [-1, plan.cell_ground(r[0])])
+		prism_key.append(int(b[0]))
+		base_y.append(float(b[1]))
 	var hqs: Dictionary = {}
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
 	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
-		"lot_bu": CityView3D.CONFIG.lot_bu}
+		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
+		"prism_key": prism_key, "base_y": base_y}
 	_cache[city_seed] = out
 	return out
+
+
+## RC3 (art A-147): each building cell's base prism in the shared CityModel (the same model as ruled_tops): cell ->
+## [key, y0] of its lowest prism (world BU, ground included; ties: the lower key).
+static func prism_bases(city_seed: int) -> Dictionary:
+	var m: CityModel = CityModel.shared(CityView3D.CONFIG, city_seed)
+	var out: Dictionary = {}
+	for pr in m.prisms:
+		if bool(pr.get("hq", false)):
+			continue
+		var cell: Rect2i = pr["cell"]
+		var y0: float = float(pr["y0"])
+		var key: int = int(pr["key"])
+		if not out.has(cell) or y0 < float(out[cell][1]) or (y0 == float(out[cell][1]) and key < int(out[cell][0])):
+			out[cell] = [key, y0]
+	return out
+
+
+## RC3: the BCityMap open-land kind of city lot kind `k` (OPEN_NONE = not open land).
+static func _open_kind(k: int) -> int:
+	if k == CityA2Builder.K_PARK:
+		return BCityMap.OPEN_PARK
+	if k == CityA2Builder.K_PLAZA:
+		return BCityMap.OPEN_PLAZA
+	if k == CityA2Builder.K_GROUND or k == CityA2Builder.K_BARE:
+		return BCityMap.OPEN_LAWN
+	return BCityMap.OPEN_NONE
 
 
 ## RC2b (DECISIONS 2026-11-16 "nothing faked"): each building cell's roof height (BU, above its own ground) as the city

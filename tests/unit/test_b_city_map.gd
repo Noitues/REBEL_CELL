@@ -153,9 +153,12 @@ func _street(depth: int, seed: int) -> StreetState:
 	return s
 
 
+## RC1 / RC2 placement along the real walk (RC3: straight_run off; the straight run is test_b_street_run).
 func test_netrun_rooms_are_real_buildings_on_the_street() -> void:
+	var walk_cfg := ccfg.duplicate() as BCityConfigData
+	walk_cfg.straight_run = false
 	for seed in SEEDS:
-		var m := _map(seed)
+		var m := BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, walk_cfg)
 		for s in _state(seed).sites:
 			var id: String = String(s["id"])
 			var depth: int = 10 if id == BCampaignState.HQ else 8

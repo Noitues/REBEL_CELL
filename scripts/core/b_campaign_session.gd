@@ -108,6 +108,14 @@ func room_lot(node: int) -> Dictionary:
 	return city.room_lot(c.street.site_id, c.street, node)
 
 
+## RC3: the current netrun's straight street run, the contract art's plate view builds on (BCityMap.street_run: cells,
+## dir, frontage_side, frontage, rooms, links, near_side); {} in golden mode or off the street.
+func street_run() -> Dictionary:
+	if city == null or c.street == null:
+		return {}
+	return city.street_run(c.street.site_id, c.street)
+
+
 ## RC1: the current netrun street's polyline (lot centers) for the street camera (empty in golden mode).
 func street_polyline() -> PackedVector2Array:
 	if city == null or c.street == null:

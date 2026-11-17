@@ -27,6 +27,12 @@ const NBRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0),
 const ROOM_ROWS := 4
 ## No lot (lots can be negative: the city rect starts west and north of lot 0).
 const NO_LOT := Vector2i(1 << 30, 1 << 30)
+## RC3: open-land kinds per lot (BCitySource "open_kind"): not open land, park (and the Solace lawn), plaza, lawn (plain
+## or bare ground).
+const OPEN_NONE := 0
+const OPEN_PARK := 1
+const OPEN_PLAZA := 2
+const OPEN_LAWN := 3
 
 var cfg: BCityConfigData = null
 var city_seed: int = 0
@@ -42,6 +48,18 @@ var lot_bu: float = 0.0
 var step_fallbacks: int = 0
 ## RC2: 1 = open land (BCitySource "open": park, lawn, plaza, bare or plain ground), row order over rect; empty = none.
 var open: PackedByteArray = PackedByteArray()
+## RC3: OPEN_* per lot, row order over rect (empty = not known).
+var open_kinds: PackedByteArray = PackedByteArray()
+## RC3: the ground (BU) under each lot's center, row order over rect, and the ground each building cell stands on (empty
+## = flat at 0).
+var ground: PackedFloat32Array = PackedFloat32Array()
+var cell_ground: PackedFloat32Array = PackedFloat32Array()
+## RC3 (art A-147): each building cell's base prism key in the city view's model and its base y (world BU); empty = not
+## known.
+var prism_keys: PackedInt32Array = PackedInt32Array()
+var base_ys: PackedFloat32Array = PackedFloat32Array()
+## RC3: rooms the straight run could seat only by widening the step reach; read by the tests.
+var run_widened: int = 0
 var home_rect: Rect2i = Rect2i()
 var corp_rect: Rect2i = Rect2i()
 var n_ch: int = 0
@@ -58,6 +76,8 @@ var _cell_at: Dictionary = {}  # lot -> cell index
 var _taken: Dictionary = {}  # cell index -> place key (station buildings)
 var _walks: Dictionary = {}
 var _rooms: Dictionary = {}
+var _runs: Dictionary = {}  # "id/layers" -> BStreetRun.pick
+var _street_runs: Dictionary = {}  # rooms cache key -> street_run
 
 
 ## The campaign street grid of `c` (BCampaignState): {"n_ch", "our_row", "tiers", "sites": [{id, col, row}]}.
@@ -78,6 +98,11 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 	m.tops = city.get("tops", PackedFloat32Array())
 	m.open = city.get("open", PackedByteArray())
 	m.lot_bu = float(city.get("lot_bu", 0.0))
+	m.open_kinds = city.get("open_kind", PackedByteArray())
+	m.ground = city.get("ground", PackedFloat32Array())
+	m.cell_ground = city.get("cell_ground", PackedFloat32Array())
+	m.prism_keys = city.get("prism_key", PackedInt32Array())
+	m.base_ys = city.get("base_y", PackedFloat32Array())
 	var hqs: Dictionary = city.get("hqs", {})
 	m.home_rect = hqs.get(String(p_cfg.home_territory), Rect2i())
 	m.corp_rect = hqs.get(String(p_cfg.corp_territory), Rect2i())
@@ -485,10 +510,14 @@ func _site_cells(rt: Dictionary, lay: Dictionary, stop_cells: Array) -> Array:
 ## from the station before it on its avenue (col - 1, the junction / our HQ at col 0), walked further back along the
 ## avenue while it is shorter than `layers` x `room_pitch_lots` + 1 lots, then cut to that length (ending at the site's
 ## door). The Solace HQ's street comes in from the last tier's middle station. [] when the site has no place.
+## RC3 (`straight_run`): the run's street lots instead (BStreetRun.pick, start to end).
 func netrun_street(id: String, layers: int) -> Array[Vector2i]:
 	var key: int = int(site_keys.get(id, -1))
 	var out: Array[Vector2i] = []
 	if key < 0:
+		return out
+	if cfg.straight_run:
+		out.assign(run_of(id, layers).get("cells", []))
 		return out
 	var need: int = ceili(float(layers) * cfg.room_pitch_lots) + 1
 	var row: int = key % 100
@@ -543,6 +572,8 @@ func rooms(id: String, s: StreetState) -> Dictionary:
 	var ck: String = "%s/%d/%d/%d" % [id, s.seed, s.st, s.layers.size()]
 	if _rooms.has(ck):
 		return _rooms[ck]
+	if cfg.straight_run:
+		return _run_rooms(id, s, ck)
 	var out: Dictionary = {}
 	var D: int = s.layers.size()
 	var st: Array[Vector2i] = netrun_street(id, D)
@@ -596,6 +627,112 @@ func rooms(id: String, s: StreetState) -> Dictionary:
 		(out[nid] as Dictionary).erase("cell_idx")
 		(out[nid] as Dictionary).erase("own")
 	_rooms[ck] = out
+	return out
+
+
+# ---------------------------------------------------------------- RC3: the straight street run
+
+## RC3: the straight run of netrun `id` for `layers` layers (BStreetRun.pick: the contract's cells, dir, frontage_side,
+## frontage, near_side, plus "seats", "park", "own_i", "door_d", "reach"); cached; {} when the site has no place.
+func run_of(id: String, layers: int) -> Dictionary:
+	var key: String = "%s/%d" % [id, layers]
+	if not _runs.has(key):
+		_runs[key] = BStreetRun.pick(self, id, layers)
+	return _runs[key]
+
+
+## RC3: the OPEN_* kind of lot `l` (OPEN_NONE when not known).
+func open_kind_at(l: Vector2i) -> int:
+	if open_kinds.size() != street.size() or not rect.has_point(l):
+		return OPEN_NONE
+	return open_kinds[(l.y - rect.position.y) * rect.size.x + (l.x - rect.position.x)]
+
+
+## RC3: the ground (BU) at lot `l`: building cell `k`'s ground when k >= 0 (what the building stands on), else the ground
+## under the lot's center; 0 when not known.
+func ground_z(l: Vector2i, k: int = -1) -> float:
+	if k >= 0 and k < cell_ground.size():
+		return cell_ground[k]
+	if ground.size() != street.size() or not rect.has_point(l):
+		return 0.0
+	return ground[(l.y - rect.position.y) * rect.size.x + (l.x - rect.position.x)]
+
+
+func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
+	var out: Dictionary = {}
+	var run: Dictionary = run_of(id, s.layers.size())
+	if run.is_empty() or s.layers.is_empty():
+		return out
+	var layers: Array = []
+	for nodes in s.layers:
+		var row: Array = []
+		for n in nodes:
+			row.append([(n as StreetNodeState).id, (n as StreetNodeState).row])
+		layers.append(row)
+	var got: Dictionary = BStreetRun.place_rooms(self, run, layers, true)
+	run_widened += int(got["widened"])
+	step_fallbacks += int(got["street"])
+	out = got["recs"]
+	for nid in out:
+		(out[nid] as Dictionary).erase("own")
+	_rooms[ck] = out
+	return out
+
+
+## RC3, the street contract art's plate view builds on (art's draft, docs/handoff/STATE_screens.md RC3) for street `s` of
+## netrun `id` ({} in RC2b mode or when the site has no place):
+## - "cells": Array[Vector2i], the run's street lots in order (start -> end, the end nearer the site's door);
+## - "dir": Vector2i, the unit step along the run; "frontage_side": +1 / -1, the frontage lies at cell + side x
+##   Vector2i(-dir.y, dir.x);
+## - "frontage": per run lot in order {lot, x_along_bu (run index x lot_bu), width_bu, ground_z_bu (the building's ground,
+##   else the lot's), top_bu (the drawn roof above that ground, 0 = no building), floors, drawn, open_kind ("" | park |
+##   plaza | lawn), bid (the building's "i:j", "" = none), prism_key (the building's base prism in the city view's model,
+##   -1 = none), base_y_bu (that prism's world y0; else ground_z_bu)};
+## - "rooms": per node in id order {node, lot (the frontage lot of a frontage room or basement / plaza; the street lot of a
+##   subway / utility room or a street fallback), x_along_bu (on the frontage axis: run index x lot_bu, underground rooms
+##   too), place (frontage | underground | street), storey (frontage rooms, always < the building's floors; 0 otherwise),
+##   under_kind ("" | basement | subway | utility | plaza; art maps it to a room kit), depth_bu (0 above grade), tier (-1
+##   above grade; 0 subway / utility under the road; 1 the lower drop: basements and plazas), cell (the run street lot it
+##   stands by), slot_x_bu (reserved for art's slots within a tier: null)};
+## - "links": [[node, option], ...] along the walk (by node id, then option id);
+## - "near_side": {"lots": the lots between the camera side and the street (`near_side_lots` deep, no street lots),
+##   "cells": the building cells on them (Rect2i, by cell index)};
+## - "section": {"grade_bu": per run lot the grade at the near curb (mean of the run lot's and its near-side neighbor's
+##   ground), "near_lots": the flattened near-side lots}; the view derives the cut extents;
+## - "run_id": "i:j/dx:dy/side" (first lot, dir, frontage side: stable while roofs change); "center_lot": the run's middle
+##   lot (the frame center).
+func street_run(id: String, s: StreetState) -> Dictionary:
+	if not cfg.straight_run or s == null:
+		return {}
+	var ck: String = "%s/%d/%d/%d" % [id, s.seed, s.st, s.layers.size()]
+	if _street_runs.has(ck):
+		return _street_runs[ck]
+	var run: Dictionary = run_of(id, s.layers.size())
+	if run.is_empty():
+		return {}
+	var recs: Dictionary = rooms(id, s)
+	var ids: Array = recs.keys()
+	IdSort.sort_ids(ids)
+	var rooms_out: Array = []
+	for nid in ids:
+		var r: Dictionary = recs[nid]
+		rooms_out.append({"node": int(nid), "lot": r.get("front_lot", r["lot"]) if String(r["place"]) == BStreetRun.PLACE_FRONTAGE else r["lot"],
+			"x_along_bu": r["x_along_bu"], "place": r["place"], "storey": r["storey"], "under_kind": r["under_kind"], "depth_bu": r["depth_bu"],
+			"tier": r["tier"], "cell": r["run_cell"], "slot_x_bu": null})
+	var links: Array = []
+	for n in s.nodes():
+		var opts: Array[int] = []
+		for l in n.links:
+			if s.node(l) != null:
+				opts.append(l)
+		IdSort.sort_ids(opts)
+		for o in opts:
+			links.append([n.id, o])
+	links.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
+	var out: Dictionary = {"cells": run["cells"], "dir": run["dir"], "frontage_side": run["frontage_side"], "frontage": run["frontage"],
+		"rooms": rooms_out, "links": links, "near_side": run["near_side"], "section": run["section"], "run_id": run["run_id"],
+		"center_lot": run["center_lot"]}
+	_street_runs[ck] = out
 	return out
 
 
