@@ -37,6 +37,8 @@ const ADVANCE_SCALE := 1.6
 const TAG_ABOVE := 0.55
 const TAG_INSIDE := 0.2
 const ADVANCE_PANEL_W := 400.0
+## A-157: the gap (px) between the STAY tag and its station's box (STAY stands beside the box, clear of the END ring).
+const STAY_GAP := 14.0
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -368,6 +370,11 @@ func _place_advance() -> void:
 			r = Rect2(Vector2(40, 40), Vector2.ZERO)
 		var sz: Vector2 = s.size * ADVANCE_SCALE
 		var at: Vector2 = _sites.position + Vector2(r.end.x - sz.x * (1.0 - TAG_INSIDE), r.position.y - sz.y * TAG_ABOVE)
+		if n == "Move_advance_no":
+			# A-157: STAY stands beside its station (left of the box, else right), never over the ring drawn at the END stop
+			at = _sites.position + Vector2(r.position.x - sz.x - STAY_GAP, r.get_center().y - sz.y * 0.5)
+			if at.x < 2.0:
+				at.x = _sites.position.x + r.end.x + STAY_GAP
 		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), maxf(at.y, 2.0))
 	var disp: Label = layer.get_node_or_null("Dispatch")
 	if disp != null:

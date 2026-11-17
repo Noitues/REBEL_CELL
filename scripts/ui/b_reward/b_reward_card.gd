@@ -18,6 +18,15 @@ var mini: bool = false
 var _hot: bool = false
 var _holder: Control = null
 
+## The program sticker in the art field: its width share of the field's height (the hand's stickers are wider than
+## tall), its height share, and its resting tilt (deg).
+const STICKER_W := 1.25
+const STICKER_H := 0.78
+const STICKER_TILT := -4.0
+## The art field under the sticker: the kind color darkened this much, its top half washed at this alpha.
+const FIELD_DARK := 0.6
+const FIELD_TOP_ALPHA := 0.3
+
 
 ## Builds the tile for card `key` at upgrade `p_up` of size `p_size` (content `data`).
 func setup(key: String, p_up: int, data: BCardData, p_size: Vector2, p_mini: bool = false) -> BRewardCard:
@@ -150,15 +159,17 @@ func _paint(ci: Control) -> void:
 	if power:
 		ci.draw_rect(r.grow(-BRewardLook.EDGE_PX - 2.0), BRewardLook.POWER_GOLD, false, 2.0)
 	var a: Rect2 = _art_rect()
-	ci.draw_rect(a, kc.darkened(0.25))
-	ci.draw_rect(Rect2(a.position, Vector2(a.size.x, a.size.y * 0.5)), Color(kc, 0.55))
-	var glyph: PackedVector2Array = DefaceDraw.silhouette(DefaceLook.shared().kind_shape(d.kind if d != null else ""),
-		Vector2(a.size.y, a.size.y) * 0.7)
-	var g2 := PackedVector2Array()
-	for p in glyph:
-		g2.append(p + a.get_center())
-	if g2.size() >= 3:
-		ci.draw_colored_polygon(g2, BRewardLook.DIE_CUT)
+	ci.draw_rect(a, kc.darkened(FIELD_DARK))
+	ci.draw_rect(Rect2(a.position, Vector2(a.size.x, a.size.y * 0.5)), Color(kc, FIELD_TOP_ALPHA))
+	# SC3b (A-155): the fight hand's program sticker (its kind's die-cut vinyl silhouette, DefaceDraw.die_cut), not a
+	# flat white blob; the cards have no per-card art yet (art's card-icon job)
+	var dl: DefaceLook = DefaceLook.shared()
+	var glyph: PackedVector2Array = DefaceDraw.silhouette(dl.kind_shape(d.kind if d != null else ""),
+		Vector2(a.size.y * STICKER_W, a.size.y) * STICKER_H)
+	if glyph.size() >= 3:
+		ci.draw_set_transform(a.get_center(), deg_to_rad(STICKER_TILT), Vector2.ONE)
+		DefaceDraw.die_cut(ci, glyph, kc, dl, dl.die_cut_for(a.size.y * STICKER_H * 0.25))
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var b: Rect2 = _band_rect()
 	ci.draw_rect(b, BRewardLook.POWER_GOLD if power else kc)
 	var font: Font = Palette.display()

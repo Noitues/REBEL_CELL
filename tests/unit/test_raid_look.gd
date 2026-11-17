@@ -43,6 +43,36 @@ func test_every_glyph_the_look_names_is_in_the_set() -> void:
 			assert_true((man["files"] as Dictionary).has(f), "%s's provenance is in the manifest" % f)
 
 
+## Every weapon and device in content has its own pictogram in the set (no role fallback, no abbreviation tag): the
+## missing list (BHqLook.missing_glyphs' rule) is empty, and no two of them share a glyph.
+func test_every_weapon_and_device_has_its_own_glyph() -> void:
+	var look: RaidLook = RaidLook.shared()
+	var k: RaidContent = RaidContent.shared()
+	assert_gt(k.weapons.size(), 0, "weapons load")
+	assert_gt(k.devices.size(), 0, "devices load")
+	var missing: Array[String] = []
+	var seen: Dictionary = {}
+	for w in k.weapons:
+		var g: String = RaidLookMarks.weapon_glyph(look, k, String(w))
+		if not look.weapon_glyphs.has(w) or not RaidGlyphs.has(look, g):
+			missing.append("weapon:" + String(w))
+		seen[g] = int(seen.get(g, 0)) + 1
+	for dv in k.devices:
+		var g: String = String(look.device_glyphs.get(dv, ""))
+		if not RaidGlyphs.has(look, g):
+			missing.append("device:" + String(dv))
+		seen[g] = int(seen.get(g, 0)) + 1
+	missing.sort()
+	assert_eq(missing, [] as Array[String], "every weapon and device has a pictogram")
+	var shared: Array = seen.keys().filter(func(g: String) -> bool: return int(seen[g]) > 1)
+	shared.sort()
+	assert_eq(shared, [], "no two weapons / devices share a glyph")
+	for w in look.weapon_glyphs:
+		assert_true(k.weapons.has(w), "weapon glyph %s names a weapon in content" % w)
+	for dv in look.device_glyphs:
+		assert_true(k.devices.has(dv), "device glyph %s names a device in content" % dv)
+
+
 func test_every_class_has_its_colour_glyph_shape_and_beacon() -> void:
 	var look: RaidLook = RaidLook.shared()
 	var rules: BCampaignRulesData = load("res://content/b/campaign_rules/b_campaign_rules.tres")
@@ -137,8 +167,10 @@ func test_roster_is_the_whole_crew() -> void:
 	var g: Array = r[0]["weapons"]
 	assert_eq(g.map(func(w: Dictionary) -> String: return String(w["key"])), ["SMG", "LONG"], "held weapons in id order; the armory's not")
 	assert_eq(String(g[0]["glyph"]), "raid_smg", "SMG has its glyph")
-	assert_eq(String(g[1]["glyph"]), "", "a weapon with no glyph in the set shows its abbreviation")
-	assert_eq(String(g[1]["abbr"]), "LNG")
+	assert_eq(String(g[1]["glyph"]), "raid_long", "LONG has its glyph")
+	assert_eq(String(g[1]["abbr"]), "LNG", "and keeps its abbreviation")
+	assert_eq(RaidLookMarks.weapon_glyph(look, k, "NOPE"), "", "a weapon with no glyph in the set shows its abbreviation")
+	assert_eq(RaidLookMarks.weapon_abbr(k, "NOPE"), "NOP")
 	assert_eq(int(g[1]["st"]), 2, "stars")
 	assert_eq(String(r[2]["site"]), "A1", "an away operative's site, for the red pencil")
 	assert_eq((r[3]["weapons"] as Array).size(), 1, "an away operative shows its starters")

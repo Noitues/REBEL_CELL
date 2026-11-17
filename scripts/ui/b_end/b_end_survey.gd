@@ -80,6 +80,14 @@ func marks() -> Array[Dictionary]:
 	return out
 
 
+## The part of the picture shown in print rect `p` (picture px): the centre, cropped to cover `p` (BEndCityPhoto crops
+## to the map's frame instead).
+func picture_src(p: Rect2) -> Rect2:
+	var tw := Vector2(_picture.get_width(), _picture.get_height())
+	var k := maxf(p.size.x / tw.x, p.size.y / tw.y)
+	return Rect2((tw - p.size / k) * 0.5, p.size / k)
+
+
 ## Lays the pencil over the print (once it has its size).
 func lay_pencil() -> void:
 	if look == null or size == Vector2.ZERO or not is_inside_tree():
@@ -114,10 +122,7 @@ func _draw() -> void:
 		draw_rect(r, Palette.END_REPORT)
 	var p := picture_rect()
 	if _picture != null:
-		var tw := Vector2(_picture.get_width(), _picture.get_height())
-		var k := maxf(p.size.x / tw.x, p.size.y / tw.y)
-		var src := Rect2((tw - p.size / k) * 0.5, p.size / k)
-		draw_texture_rect_region(_picture, p, src)
+		draw_texture_rect_region(_picture, p, picture_src(p))
 	draw_rect(p, look.wash_won if won else look.wash_lost)
 	var x := p.position.x + look.grid_step
 	while x < p.end.x:

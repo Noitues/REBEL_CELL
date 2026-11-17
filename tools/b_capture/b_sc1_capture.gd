@@ -101,6 +101,9 @@ func _run() -> void:
 	game.open_workshop(BWorkshopScreen.TAB_TALENTS)
 	await _shot("07_talents_map")
 	for rec in Golden.raids_of(FILE):
+		# SC3b: the golden's raid records changed shape in SY6 (v47 stops); skip a record without its aftermath index
+		if not (rec.get("after") is Dictionary) or not (rec["after"] as Dictionary).has("at"):
+			continue
 		var g2: BCampaignSession = Golden.replay(FILE, [], int(rec["after"]["at"]) + 1)["session"]
 		var who: BOperativeState = null
 		for o in g2.c.crew:

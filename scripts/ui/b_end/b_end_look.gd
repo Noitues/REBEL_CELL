@@ -80,6 +80,20 @@ const PATH := "res://content/config/b_end_look.tres"
 @export var corp_hues: Dictionary = {}
 @export var corp_hue_fallback: Color = Palette.NO_TINT
 
+@export_group("Dossier (T11)")
+## SC3b, the campaign-loss dossier (screens_b107 `loss_printout.png`, the folder; the survey print keeps survey_rect, the
+## memo memo_rect): the sample log's rect and tilt (it takes the slip's place too), the FILED stamp on the print's corner
+## and its tilt, the log's post-it and its tilt, the memo's TARGET ACQUIRED stamp and its tilt, the summary's row stripe.
+@export var dossier_log_rect: Rect2 = Rect2()
+@export var dossier_log_tilt: float = 0.0
+@export var dossier_filed_at: Vector2 = Vector2.ZERO
+@export var dossier_filed_tilt: float = 0.0
+@export var dossier_note_at: Vector2 = Vector2.ZERO
+@export var dossier_note_tilt: float = 0.0
+@export var dossier_stamp_at: Vector2 = Vector2.ZERO
+@export var dossier_stamp_tilt: float = 0.0
+@export var dossier_stripe: Color = Palette.NO_TINT
+
 @export_group("Arrival")
 ## T11 / T12: the drop (px above its rest), the tilt it starts at and rests at (degrees), the drop's seconds, when the
 ## stamp lands and the verbs arm (seconds from the drop's start), won / lost; the reduced-motion cross-fade.

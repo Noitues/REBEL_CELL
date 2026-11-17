@@ -40,6 +40,9 @@ const REF_W := 1280.0
 const TAPE := Rect2(12, 8, 500, 50)
 const CRUMB := Rect2(528, 14, 720, 34)
 const STICKER_AT := Vector2(32, 66)
+## A-155: one over-cap segment chip (px) and the most chips drawn before "+n".
+const OVER_CHIP := Vector2(22, 18)
+const OVER_CHIPS_MAX := 6
 const CARD_PANEL := Rect2(100, 156, 690, 350)
 const CARD_SIZE := Vector2(200, 270)
 const CARD_GAP := 22.0
@@ -642,11 +645,14 @@ func _build_over_cap(y: float) -> float:
 	var fast: int = int(rec.get("credFast", 0))
 	if over <= 0 and fast <= 0:
 		return y
-	var h: float = 132.0
+	var chips_h: float = OVER_CHIP.y + UiTheme.SP_S if over > 0 else 0.0
+	var h: float = 132.0 + chips_h
 	var p: Panel = BRewardLook.glass_panel(Rect2(RIGHT.position.x, y, RIGHT.size.x, h), tr("OVER CAP  >  CREDITS"), "",
 		BRewardLook.AMBER)
 	p.name = "OverCap"
 	_page.add_child(p)
+	if over > 0:
+		p.add_child(_over_chips(over, Vector2(UiTheme.SP_M, 44)))
 	var lines: PackedStringArray = []
 	if over > 0:
 		lines.append(tr("%d held segments over the raid-asset cap (the cap is per asset type)") % over)
@@ -654,7 +660,7 @@ func _build_over_cap(y: float) -> float:
 	if fast > 0:
 		lines.append(tr("+%d cr   fast win") % fast)
 	var t := BRewardLook.text("\n".join(lines), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI, true)
-	t.position = Vector2(UiTheme.SP_M, 44)
+	t.position = Vector2(UiTheme.SP_M, 44 + chips_h)
 	t.size = Vector2(RIGHT.size.x - UiTheme.SP_M * 2.0, 80)
 	p.add_child(t)
 	var tag := BRewardLook.text(tr("unbanked until a rack"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BRewardLook.AMBER)
@@ -668,6 +674,39 @@ func _build_over_cap(y: float) -> float:
 	p.add_child(tp)
 	items["credits_over"] = p
 	return y + h + UiTheme.SP_S
+
+
+## A-155 (plate netrun_reward_a): the over-cap row, one amber segment chip per segment over the cap (at most
+## OVER_CHIPS_MAX drawn, then "+n"), an arrow, the credit coin.
+func _over_chips(over: int, at: Vector2) -> Control:
+	var row := Control.new()
+	row.name = "OverChips"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.position = at
+	var n: int = mini(over, OVER_CHIPS_MAX)
+	row.size = Vector2((OVER_CHIP.x + UiTheme.SP_XS) * n + OVER_CHIP.y * 3.0, OVER_CHIP.y)
+	row.draw.connect(func() -> void:
+		var x: float = 0.0
+		for i in n:
+			var r := Rect2(Vector2(x, 0), OVER_CHIP)
+			row.draw_rect(r, BRewardLook.AMBER)
+			row.draw_rect(r.grow(-OVER_CHIP.y * 0.25), Color(Palette.INK, 0.45), false, 1.5)
+			x += OVER_CHIP.x + UiTheme.SP_XS
+		var font: Font = Palette.display()
+		var cy: float = OVER_CHIP.y * 0.5
+		if over > n:
+			var more: String = "+%d" % (over - n)
+			row.draw_string(font, Vector2(x, cy + OVER_CHIP.y * 0.3), more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y * 0.8), BRewardLook.AMBER)
+			x += font.get_string_size(more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y * 0.8)).x + UiTheme.SP_XS
+		var ax: float = x + OVER_CHIP.y * 1.2
+		row.draw_line(Vector2(x + 2.0, cy), Vector2(ax, cy), Palette.TEXT_HI, 2.0)
+		row.draw_colored_polygon(PackedVector2Array([Vector2(ax, cy - 5.0), Vector2(ax + 8.0, cy), Vector2(ax, cy + 5.0)]), Palette.TEXT_HI)
+		var cc := Vector2(ax + 10.0 + OVER_CHIP.y * 0.5, cy)
+		row.draw_circle(cc, OVER_CHIP.y * 0.5, BRewardLook.AMBER)
+		var cpx: int = int(OVER_CHIP.y * 0.7)
+		var cw: float = font.get_string_size("$", HORIZONTAL_ALIGNMENT_LEFT, -1, cpx).x
+		row.draw_string(font, cc + Vector2(-cw * 0.5, cpx * 0.36), "$", HORIZONTAL_ALIGNMENT_LEFT, -1, cpx, Palette.INK))
+	return row
 
 
 ## SERVER RACK: the bank (the unbanked credits become the cell's when the page closes; StreetSession.next_floor).

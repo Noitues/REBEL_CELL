@@ -6,6 +6,20 @@
 | Branch | port-b/sc3 from port-campaign-b 443f31e8 (not pushed) |
 | Plates | art A-150 (`docs/concepts/screens_b107/netrun_reward_a/b/c/d_mid/d_final.png`, `loss_printout.png`, NOTES "Plates added 2026-11-17") |
 
+## Done (SC3b, 2026-11-17, branch port-b/sc3b from port-campaign-b be3afe7fb)
+- Merged art `art/glyphs-hq` ea9337fbf (from the Godot art clone `D:/rc_art/godot_look`; not in `D:/rc_art/art-pass`).
+  `BHqLook.icon`: an ink fill on a paper tile draws the silhouette alone; a light fill keeps the ink outline; both from
+  a mipmapped copy (`glyph_mipmapped`; the `*.import` files are gitignored, so import flags cannot carry mipmaps).
+  `test_sc1_hq_screens` asserts `missing_glyphs()` is empty.
+- T11 campaign-loss dossier: `BEndScreen.is_dossier(c)` (result lost, end_kind hq) builds the folder as the plate's
+  dossier: `BEndCityPhoto` (BEndSurvey subclass: the map view rendered off screen in a SubViewport, frozen to a still,
+  lost sites crossed, HQ looped), FILED, sample log (ON SITE / DECEASED), memo CAMPAIGN SUMMARY (`dossier_facts`),
+  HeatTrace, TARGET ACQUIRED, post-its, MAIN MENU / NEW CAMPAIGN (seed + 1). Look values: `b_end_look.tres` group
+  "Dossier (T11)". Flow test `tests/unit/test_sc3b_end_dossier.gd`; capture `tools/b_capture/b_sc3b_capture.tscn`.
+- A-155: reward card art field draws the fight hand's die-cut program sticker (no per-card art exists); over-cap chip
+  row; the safety-net "clipping" was the SC3 capture shooting mid-typewriter (BRoomFx loss job): the capture now waits.
+- A-157: STAY stands beside its station's box (left, else right), never above it.
+
 ## Done (SC3)
 - `scripts/ui/b_reward/`: `BRewardScreen` (BView; BGame.VIEWS maps SCREEN_REWARD and SCREEN_EVENT to it), `BRewardCard`
   (the vinyl card tile, content text), `BLossPrintout` (the trace printout after a lost room), `BRewardLook` (tokens and

@@ -19,6 +19,8 @@ const MANILA := Palette.NOTE_PAPER
 const MANILA_INK := Palette.INK
 ## Die-cut edge, the selected ring and the card corner (px at text 1.0).
 const EDGE_PX := 3.0
+## A pictogram fill darker than this luminance is drawn without the ink outline (ink on a paper tile; A-155).
+const GLYPH_DARK_FILL := 0.5
 const RING_PX := 4.0
 const CORNER_PX := 8
 ## The dim over the map behind the workshop (alpha of the blur's tint).
@@ -106,13 +108,46 @@ static func icon(rk: RaidContent, key: String, is_device: bool, size: Vector2, f
 	if gid == "" or not RaidGlyphs.has(look, gid):
 		var res: Resource = rk.devices.get(key) if is_device else rk.weapons.get(key)
 		abbr = String(res.get("abbr")) if res != null and String(res.get("abbr")) != "" else key.left(3)
+	# SC3b (A-155): 256 px glyphs down to a 20 px tile read clean only when sampled through mipmaps; the PNG imports are
+	# not tracked (.gitignore *.import), so the HQ tiles draw a mipmapped copy (`glyph_mipmapped`)
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var dark: bool = fill.get_luminance() < GLYPH_DARK_FILL
 	c.draw.connect(func() -> void:
 		if abbr == "":
-			RaidGlyphs.draw(c, look, gid, size * 0.5, minf(size.x, size.y) * 0.84, fill)
+			var tex: Texture2D = glyph_mipmapped(look, gid)
+			var box: float = minf(size.x, size.y) * 0.84
+			var r := Rect2(size * 0.5 - Vector2(box, box) * 0.5, Vector2(box, box))
+			if not dark:
+				# a light fill on an ink card: the raid grammar's ink outline under it (RaidGlyphs.draw's)
+				var o: float = maxf(1.0, box * look.outline_share)
+				for k in RaidGlyphs.OUTLINE_STEPS:
+					c.draw_texture_rect(tex, Rect2(r.position + Vector2.from_angle(TAU * k / RaidGlyphs.OUTLINE_STEPS) * o, r.size), false,
+						look.glyph_ink)
+			# a dark fill on a paper tile: the silhouette alone (an ink outline under ink would close every cut-out)
+			c.draw_texture_rect(tex, r, false, fill)
 		else:
 			var px: int = maxi(8, int(minf(size.x, size.y) * 0.62))
 			c.draw_string(Palette.display(), Vector2(0, size.y * 0.5 + px * 0.35), abbr, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, fill))
 	return c
+
+
+## SC3b: the mipmapped glyph copies by glyph id.
+static var _mip: Dictionary = {}
+
+
+## SC3b: glyph `gid` of the raid look with mipmaps (made once per glyph from the imported texture's image).
+static func glyph_mipmapped(look: RaidLook, gid: String) -> Texture2D:
+	if _mip.has(gid):
+		return _mip[gid]
+	var src: Texture2D = RaidGlyphs.texture(look, gid)
+	var out: Texture2D = src
+	var img: Image = src.get_image() if src != null else null
+	if img != null and not img.is_empty():
+		img.decompress()
+		img.generate_mipmaps()
+		out = ImageTexture.create_from_image(img)
+	_mip[gid] = out
+	return out
 
 
 ## The glyph id of a weapon / device (its own, else its first role's; "" = none yet).
