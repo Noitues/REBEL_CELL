@@ -1851,6 +1851,20 @@ extends Resource
 @export var zr_room_prop: Color = Color(0.2, 0.14, 0.11)
 @export var zr_room_spill_bu: float = 4.5
 @export var zr_room_spill_gain: float = 0.0
+## Pass 5 (the room-label chips over the integrated street, BStreetView._draw_chip; the plate's labels are small, quiet signs):
+## a chip is the room's word (BWords.node_word) in the caption size times `tag_font_k` with a kind-colour bar `tag_bar_px` wide at
+## its left, `tag_pad_px` padding, on a panel at `tag_panel_a`; centred `tag_gap_px` over the room's open front (under it when
+## another chip is there). The next rooms and the hovered one at full alpha; the others at `tag_quiet_a`.
+@export var zr_net_tag_font_k: float = 0.85
+@export var zr_net_tag_bar_px: float = 3.0
+@export var zr_net_tag_pad_px: float = 4.0
+@export var zr_net_tag_panel_a: float = 0.55
+@export var zr_net_tag_gap_px: float = 3.0
+@export var zr_net_tag_quiet_a: float = 0.6
+## Pass 5 (designer, open: do all rooms show lit at the landing, as on the plate?): true opens every counted room not yet
+## reachable (the AHEAD state) with its interior lit; false (the default, the ruling for now) keeps their walls shut until
+## reachable. BStreetView.all_lit starts from it.
+@export var zr_room_all_lit: bool = false
 ## Pass 3 (rooms the hero): each lit room's glow pool on the floor in front of it (the street at its door, the gallery floor
 ## under a section slot): `pool_bu` out from the opening, the room's width plus `pool_bu` across, `pool_lift_bu` over the
 ## floor, centred on the opening (radial, fall `pool_fall`; the inner half lights the room's floor), at `pool_gain` of the room's colour (a slot's at `zr_net_section_slot_pool_k` of that).
@@ -1865,9 +1879,9 @@ extends Resource
 ## times `in_lit_k`; a dark frame `in_frame` `in_frame_bu` wide. Light values before the room's energy.
 @export var zr_room_in_on: bool = true
 @export var zr_room_in_base: Color = Color(1.0, 0.92, 0.82)
-@export var zr_room_in_tint_k: float = 0.3
+@export var zr_room_in_tint_k: float = 0.6
 @export var zr_room_in_back: Vector2 = Vector2(0.42, 0.14)
-@export var zr_room_in_wash: float = 0.6
+@export var zr_room_in_wash: float = 1.0
 @export var zr_room_in_side: Vector2 = Vector2(0.07, 0.16)
 @export var zr_room_in_ceil: float = 0.05
 @export var zr_room_in_floor: Vector2 = Vector2(0.5, 0.3)
@@ -1955,9 +1969,14 @@ extends Resource
 @export var zr_sb_awning_drop_bu: float = 0.3
 @export var zr_sb_awning_k: float = 0.45
 @export var zr_sb_spill_bu: float = 4.5
-@export var zr_sb_spill_gain: float = 1.3
-## Pass 4: the storefront's pool on the walk lerped this far toward the interior's white (zr_room_in_base).
-@export var zr_sb_spill_white: float = 0.5
+@export var zr_sb_spill_gain: float = 1.0
+## Pass 5 (the plate's sidewalk pools: soft warm-white light, tinted only slightly by each storefront): the pool's colour is
+## `pool_col` with `pool_tint` of the storefront's colour, faded in over `pool_soft` of its length at both ends (street_glow
+## edge_soft) and along its depth with `pool_fall` (street_glow fall). Replaces pass 4's zr_sb_spill_white.
+@export var zr_sb_pool_col: Color = Color(1.0, 0.86, 0.7)
+@export var zr_sb_pool_tint: float = 0.18
+@export var zr_sb_pool_soft: float = 0.35
+@export var zr_sb_pool_fall: float = 1.6
 ## Pass 3 (the shop row's light as one lit sidewalk band): each storefront's pool runs `spill_join_bu` past both its ends, over
 ## the gaps between bays and buildings.
 @export var zr_sb_spill_join_bu: float = 1.4
@@ -1969,7 +1988,7 @@ extends Resource
 @export var zr_net_win_top_fade: Vector2 = Vector2(6.0, 6.0)
 @export var zr_net_win_top_keep: float = 0.2
 ## The netrun street's post exposure (the plate's value band: median about 0.17); 0 = the street route look's DECISION exposure.
-@export var zr_net_exposure: float = 1.12
+@export var zr_net_exposure: float = 1.32
 ## Pass 3 (seed 11's green / teal cast: the Solace hotspots' neon haze, drawn after the post, over the ground behind the
 ## frontage): the netrun look keeps `haze_k` of the neon haze (fewer lit veils, darker upper city) and takes `haze_green_pull`
 ## of its green over red and blue back (city_neon_haze net_k / green_pull). 1, 0 = the city's own.
@@ -2015,7 +2034,7 @@ extends Resource
 ## walls read in perspective), the kit colour mixed `slot_warm_k` toward the warm interior `slot_warm` (not toward white).
 @export var zr_net_section_slot_depth_k: float = 1.8
 @export var zr_net_section_slot_warm: Color = Color(1.0, 0.72, 0.42)
-@export var zr_net_section_slot_warm_k: float = 0.22
+@export var zr_net_section_slot_warm_k: float = 0.1
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
@@ -2053,8 +2072,17 @@ extends Resource
 ## zr_net_band_fade_depth_bu.
 @export var zr_net_band_fade_block: bool = true
 ## The netrun plate view's post overrides (city_post uniforms held by the fixture; {} = the look's own): a gentler contrast curve
-## lifting the mids, a softer highlight knee (no clipped whites), a lighter bloom.
-@export var zr_net_post: Dictionary = {"aaa_contrast": Vector2(0.92, 0.18), "aaa_knee": Vector3(0.6, 0.88, 0.22), "aaa_bloom_w": Vector3(0.08, 0.07, 0.05)}
+## lifting the mids, a softer highlight knee (no clipped whites), a lighter bloom. Pass 5 (crispness: the plate is crisp): no
+## chromatic aberration (`aaa_ca`), no film grain (`aaa_grain`); the wet reflection without its column jitter (`aaa_wr_bokeh`.w),
+## less mip blur along its streaks (`aaa_wr_rough`.w) and its hit bisected (`aaa_wr_refine` steps), so it no longer jumps in
+## horizontal bands (the ghosting under the shop row).
+@export var zr_net_post: Dictionary = {"aaa_contrast": Vector2(0.92, 0.18), "aaa_knee": Vector3(0.6, 0.88, 0.22), "aaa_bloom_w": Vector3(0.08, 0.07, 0.05),
+	"aaa_ca": Vector3.ZERO, "aaa_grain": Vector2.ZERO, "aaa_wr_bokeh": Vector4(60.0, 0.8, 0.5, 0.0), "aaa_wr_rough": Vector4(0.03, 0.3, 0.5, 0.2),
+	"aaa_wr_refine": 6}
+## Pass 5 (crispness): the G1 2D finish on the netrun view's picture (city_finish, the tex's material): its tilt-shift blur px,
+## edge colour fringe px, grain and scanlines times x, y, z, w (1 = the finish's own; the vignette is kept). Held by
+## CityNetrunPlate while the plate shows and given back on clear.
+@export var zr_net_finish_k: Vector4 = Vector4.ZERO
 ## The lower tier: darker (`low_k` on top of drop_k), warm openings (`warm_open`, times open_k; a pool `open_pool_k` of it on the
 ## floor), stairs down from the platform edge at `stair_at` of the section (`stair_w` BU wide, a riser every `stair_rise` BU, a run
 ## `stair_run_k` of the drop, treads `stair_col`, risers `stair_riser_k` of it, lit rails `stair_rail`).
@@ -2101,7 +2129,7 @@ extends Resource
 ## cool), its floor `gal_floor_k` and side walls `gal_side_k` of the back's foot, a roof slab `gal_roof`, dark frame bars
 ## `gal_frame_bu` wide (gal_dark) round its open front.
 @export var zr_net_gal_depth_bu: float = 1.0
-@export var zr_net_gal_back: Vector2 = Vector2(0.4, 0.2)
+@export var zr_net_gal_back: Vector2 = Vector2(0.22, 0.1)
 @export var zr_net_gal_tint_k: float = 0.45
 @export var zr_net_gal_floor_k: float = 0.8
 @export var zr_net_gal_side_k: float = 0.35
@@ -2128,6 +2156,23 @@ extends Resource
 ## `park_kiosk_every`-th lot (the shop band's kiosk); over an underground plaza / subway room, an entrance at the street edge
 ## (`park_ent_w_bu` wide, `park_ent_d_bu` deep, `park_ent_h_bu` tall, a lit sign `park_ent_sign` and a lit stairwell).
 @export var zr_net_park_on: bool = true
+## Pass 5 (the park street, seed 5 C2, read half black: light the park itself, keep it a park): the park lots up to
+## `park_depth_lots` deep behind the frontage are dressed too (the deeper ones without hedge, rail, kiosk or entrance); every
+## park lot gets path lamps at `park_in_lamps` (x along, y into the lot, shares of a lot) with their pools, a lit cross path
+## along the lot `park_cross_at` of a lot in (0 = none); every `park_pav_every`-th lot (by key; 0 = none) a pavilion at the
+## lot's middle (`park_pav` x wide, y deep, z tall): dark posts and roof, a lit fascia round the roof in `park_pav_col` and a
+## pool `park_pav_pool_k` of the lot under it.
+@export var zr_net_park_depth_lots: int = 2
+## Pass 5: a park lamp's head `park_head_bu` across (a small warm light, not a sign-sized panel); a park entrance at least
+## `park_ent_gap_bu` along the curb from the last one kept (plaza / subway rows under a park put one over each room).
+@export var zr_net_park_head_bu: float = 0.25
+@export var zr_net_park_ent_gap_bu: float = 30.0
+@export var zr_net_park_in_lamps: PackedVector2Array = PackedVector2Array([Vector2(0.75, 0.6)])
+@export var zr_net_park_cross_at: float = 0.6
+@export var zr_net_park_pav_every: int = 4
+@export var zr_net_park_pav: Vector3 = Vector3(2.6, 2.0, 2.0)
+@export var zr_net_park_pav_col: Color = Color(1.0, 0.8, 0.55)
+@export var zr_net_park_pav_pool_k: float = 0.9
 ## Pass 4, a sloped street (the street's own road rising off the plate's flat section cut the frame as diagonal slabs): when the
 ## ground the section spans rises more than `slope_cut_bu` over the cut's usual top, the cut also takes the run's own street
 ## (from the curb to `slope_street_k` of a lot toward the frontage) and a flat deck `slope_deck` stands at the curb grade there.
