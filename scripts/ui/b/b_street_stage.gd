@@ -466,6 +466,16 @@ static func plate_room(cfg: CityConfig, m: CityModel, run: Dictionary, rp: Dicti
 	return BStreetRooms.storey_box(cfg, rec, gy, prs, int(rec.get("storey", 0)))
 
 
+## The plate level room record `rec` (plate_room's) stands on: "frontage" (cut at its storey in the frontage), "slot" (a
+## section slot), "" (a street fallback or no record: off the plate). Walkways join only rooms on one level.
+static func plate_level(rec: Dictionary) -> String:
+	if rec.is_empty():
+		return ""
+	if not (rec.get("slot", {}) as Dictionary).is_empty():
+		return "slot"
+	return "frontage" if String(rec.get("place", "")) == BStreetRun.PLACE_FRONTAGE else ""
+
+
 ## The prisms (indices into `prisms`, CityModel) standing on build's near-side building cells `cells` (RC3 near_side.cells):
 ## the lots between the camera and the street art flattens. Index -> true.
 static func near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:

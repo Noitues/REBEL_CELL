@@ -443,3 +443,32 @@ func test_the_plate_pose_sits_on_the_center_lot_facing_the_frontage() -> void:
 	var lw: Vector3 = CityIsoCamera.lot_to_world(_cfg, look) - CityIsoCamera.lot_to_world(_cfg, Vector2.ZERO)
 	assert_gt(Vector2(f.x, f.z).normalized().dot(Vector2(lw.x, lw.z).normalized()), 0.99, "square on to the frontage")
 	assert_eq(BStreetStage.run_pose(_cfg, {}, Vector2(1920, 1080)), {}, "no run, no pose")
+
+
+func test_walkways_only_between_rooms_on_one_plate_level() -> void:
+	var front := {"place": BStreetRun.PLACE_FRONTAGE}
+	var slot := {"place": BStreetRun.PLACE_UNDERGROUND, "slot": {"at": 0.5, "tier": 1, "w": 4.0}}
+	var off := {"place": "street"}
+	assert_eq(BStreetStage.plate_level(front), "frontage")
+	assert_eq(BStreetStage.plate_level(slot), "slot")
+	assert_eq(BStreetStage.plate_level(off), "", "a street fallback room is off the plate")
+	assert_eq(BStreetStage.plate_level({}), "")
+	# the seeded runs: every frontage room is on the frontage level, every underground room on the slot level
+	for s: int in SEEDS:
+		var got: Array = _run_session(s)
+		var gs: BCampaignSession = got[0]
+		var run: Dictionary = got[1]
+		if run.is_empty():
+			continue
+		var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
+		var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080), m.ground_at)
+		for node in gs.c.street.nodes():
+			var rec: Dictionary = gs.room_lot(node.id)
+			if rec.is_empty():
+				continue
+			var placed: Dictionary = BStreetStage.plate_room(_cfg, m, run, rp, rec, m.ground_at)
+			if int(rec.get("tier", -1)) >= 0:
+				assert_eq(BStreetStage.plate_level(placed), "slot", "room %d in its slot" % node.id)
+			elif String(rec.get("place", "")) == BStreetRun.PLACE_FRONTAGE:
+				assert_eq(BStreetStage.plate_level(placed), "frontage", "room %d in the frontage" % node.id)
+

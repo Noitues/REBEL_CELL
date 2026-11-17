@@ -486,8 +486,14 @@ func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 		var b: int = int(pair[1])
 		if not _rects.has(a) or not _rects.has(b):
 			continue
-		var ba: Dictionary = (_recs.get(a, {}) as Dictionary).get("box", {})
-		var bb: Dictionary = (_recs.get(b, {}) as Dictionary).get("box", {})
+		var ra: Dictionary = _recs.get(a, {})
+		var rb: Dictionary = _recs.get(b, {})
+		# a walkway only between two rooms on one level of the plate (both in the frontage, or both in the section's slots):
+		# a link between levels or off the run would cut diagonally across the street and the city behind
+		if BStreetStage.plate_level(ra) == "" or BStreetStage.plate_level(ra) != BStreetStage.plate_level(rb):
+			continue
+		var ba: Dictionary = ra.get("box", {})
+		var bb: Dictionary = rb.get("box", {})
 		var col: Color = Color(DIM * DIM_K * DIM_K, 1.0)
 		var dash: float = 0.0
 		if s.path.has(a) and s.path.has(b):
@@ -497,6 +503,8 @@ func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 		elif reach.has(a) and reach.has(b):
 			col = Color(INK * DIM_K, 1.0)
 			dash = cfg.zr_link_dash_bu
+		else:
+			continue  # cut off: the rooms' rings say it; no walkway (the plate's links stay quiet)
 		out.append({"pts": BStreetRooms.walk_path(cfg, ba, bb), "walk": true, "col": col, "dash": dash})
 	return out
 
