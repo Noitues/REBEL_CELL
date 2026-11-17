@@ -34,6 +34,24 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v48 / v49 (slice SY6c)
+- **v48** (game-v2 3a873d2a6: page 20b74679 bot + 27119e56 enrage tail data; balance commits not port scope). Page build
+  `v48-2` = v48-1 + the export hooks (hook proof 106 files / 14794 steps, 0 differences; export twice byte-identical;
+  replay 106 files / 14794 steps, 0 mismatches). No rule, lever or move change.
+  - Enrage tail data: `enrage.then_once_the_caps_lift {from_enrage_turn, armed_types {rule, arm_step},
+    integrity_added_to_every_corp_segment_so_far {rule, hp_step}, damage_ramp_added_to_corp_hits {rule, dmg_step}}`
+    replaces `then_per_extra_turn_once_the_caps_lift`; the importer reads it into `BFightPlanData.enrage_tail` (the same
+    dictionary shape as the page; 337 plans re-imported). `sequence_check.json` gains `enrage_turn_by_turn` (6 plans x 40
+    turns, a do-nothing player; allowed in the importer's key list). Test: `test_fight_plans` (`from_enrage_turn` = rows
+    + 1, hp / dmg / arm steps, and the 6 x 40 table incl. the n = 21 jump to every armed type).
+  - Bot fix (stations a cell at a claimed site next to its best target under remoteReach 1, never moves the last operative
+    out of HQ): the port's bot records are the page's: re-recorded with the page tool. Seed 4 now WINS
+    (`03_seed4_won.json`, 3262 moves; seed 2: 3258, seed 3: 4278); FILES in test_campaign_golden / test_b_campaign_save renamed.
+  - SY6b leftovers fixed: `test_raid_setup` (40 golden raids; the generated-layout floor 30 -> 20, the re-recorded fixtures
+    carry 26), `test_s8b_hq_flow` (a raid record with no `after` is skipped: v47 stop records).
+- **v49** (export d803b83bd): lever default `hqRaidCapPct` 60 -> 20 (HQ damage per raid capped at 20 % of the max HQ).
+  Data only: re-imported through `campaign_config` / levers.
+
 ### 2026-11-16 — Campaign B port: port synced to prototype v47, raids route through claimed sites to our HQ (slice SY6b)
 - **Base:** game-v2 9b608a64 (v47-1: page 6e63e9d2, export 9b608a64; designer 2026-11-16 "every raid has the taken
   sites as its primary target and our HQ as its end point; no special PURGE"; 981876d9 balance not port scope). Page

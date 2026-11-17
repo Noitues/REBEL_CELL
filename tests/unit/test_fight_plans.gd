@@ -10,6 +10,7 @@ extends GutTest
 
 const INPUTS := "res://tests/fixtures/b_golden_fights/inputs.json"
 const TURNS := 30
+const SEQ := "res://tools/proto_web/export/data/sequence_check.json"
 
 var K: TakeoverContent = null
 var _row0: Dictionary = {}
@@ -232,19 +233,66 @@ func test_the_enrage_rows_match_the_engine() -> void:
 			if got != want:
 				bad.append("%s enrage turn %d: engine %s, plan %s" % [k, i + 1, str(got), str(want)])
 				break
-		# the tail: integrity and ramp grow by the plan's tail per further turn. Arming does NOT: once the caps lift the
-		# engine arms n x escArm types at once (every type of the order); the plan's tail arm (escArm per turn) is the
-		# author's nominal value (plan_author.js), reported to the prototype session (SY5).
-		var tail: Array = [int(p.enrage_tail["hp"]), int(p.enrage_tail["dmg"])]
+		# the tail (v48 data record then_once_the_caps_lift): from enrage turn from_enrage_turn (= n + 1, the rows' end)
+		# integrity and ramp keep growing by hp_step / dmg_step per turn; armed = min(turn x arm_step, types of the
+		# order), so every type at once on the first lifted turn.
+		var tl: Dictionary = p.enrage_tail
+		if int(tl["from_enrage_turn"]) != n + 1:
+			bad.append("%s tail from_enrage_turn %d, rows end at %d" % [k, int(tl["from_enrage_turn"]), n])
+			continue
+		var tail: Array = [int(tl["integrity_added_to_every_corp_segment_so_far"]["hp_step"]), int(tl["damage_ramp_added_to_corp_hits"]["dmg_step"])]
+		var arm_step: int = int(tl["armed_types"]["arm_step"])
 		for i in range(n, n + 3):
 			var d: Array = [rows[i][1] - rows[i - 1][1], rows[i][2] - rows[i - 1][2]]
 			if d != tail:
 				bad.append("%s enrage turn %d: tail %s, plan %s" % [k, i + 1, str(d), str(tail)])
 				break
-			if rows[i][0] != mini((i + 1) * cfg.esc_arm, s.esc_order.size()):
+			if rows[i][0] != mini((i + 1) * arm_step, s.esc_order.size()):
 				bad.append("%s enrage turn %d: armed %d" % [k, i + 1, rows[i][0]])
 				break
 	assert_eq(bad, [], "\n".join(bad.slice(0, 20)))
+
+
+## v48 data: sequence_check.json `enrage_turn_by_turn` (the page's do-nothing player, 6 plans x 40 turns): the armed
+## types (by name), the integrity added so far and the damage ramp of every enrage turn equal the engine's, the
+## n = 21 jump (every type armed at once) included.
+func test_the_enrage_turn_by_turn_table_matches_the_engine() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SEQ)) as Dictionary
+	var table: Array = data["enrage_turn_by_turn"]
+	assert_eq(table.size(), 6, "six plans")
+	var bad: Array = []
+	var jumps: int = 0
+	for e in table:
+		var k: String = String(e["plan"])
+		var q := _req(k)
+		var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
+		var s: TakeoverState = TakeoverSetup.new_fight(cfg, q.seed, q.deck, K)
+		var turns: Array = e["turns"]
+		if turns.size() != 40:
+			bad.append("%s: %d turns" % [k, turns.size()])
+			continue
+		var steps: int = 0
+		for i in range(1, 41):
+			s.turn = cfg.esc_from + i - 1
+			var n: int = TakeoverResolver.esc_n(s)
+			var arms: Array = TakeoverResolver.esc_arms(s, n)
+			if n > 0 and cfg.esc_hp > 0 and (TakeoverResolver.cap_off(s) or steps * cfg.esc_hp < cfg.esc_hp_max):
+				steps += 1
+			var row: Dictionary = turns[i - 1]
+			var want_arm: Array = row["armed_types"]
+			var got := [i, arms.size(), steps * cfg.esc_hp, TakeoverResolver.ramp_dmg(s, TakeoverResolver.ramp_n(s))]
+			var want := [int(row["enrage_turn"]), want_arm.size(), int(row["integrity_added_to_every_corp_segment_so_far"]), int(row["damage_ramp_added_to_corp_hits"])]
+			if str(arms) != str(want_arm):
+				bad.append("%s n=%d armed %s, page %s" % [k, i, str(arms), str(want_arm)])
+				break
+			if got != want:
+				bad.append("%s n=%d engine %s, page %s" % [k, i, str(got), str(want)])
+				break
+			if i == 21 and arms.size() == s.esc_order.size() and (turns[19]["armed_types"] as Array).size() < arms.size():
+				jumps += 1
+	assert_eq(bad, [], "
+".join(bad.slice(0, 20)))
+	assert_gt(jumps, 0, "at least one plan shows the n = 21 jump to every type")
 
 
 ## [armed types, integrity added so far, ramp] for enrage turns 1..m (the engine's esc_n / esc_arms / ramp_dmg and

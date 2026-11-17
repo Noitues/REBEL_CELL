@@ -1,5 +1,5 @@
 {
- "build_id": "v47-2 (2026-11-16)",
+ "build_id": "v48-2 (2026-11-16)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
   "sequence_check.json": 337,
@@ -40,7 +40,7 @@
   "golden fights": 63,
   "golden raids": 40,
   "golden campaigns": 3,
-  "golden campaign checkpoints": 434,
+  "golden campaign checkpoints": 435,
   "code_only.json": 702
  },
  "warnings": [

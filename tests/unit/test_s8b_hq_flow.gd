@@ -118,6 +118,8 @@ func test_a_talent_is_picked_at_the_aftermath() -> void:
 	var raids: Array = Golden.raids_of(file)
 	var found: bool = false
 	for rec in raids:
+		if not rec.has("after"):
+			continue  # v47: a raid that ends without an aftermath record (the route fell, the run ended) has none
 		var at: int = int(rec["after"]["at"]) + 1
 		var rp: Dictionary = Golden.replay(file, [], at)
 		var g: BCampaignSession = rp["session"]

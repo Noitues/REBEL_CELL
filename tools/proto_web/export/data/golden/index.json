@@ -719,25 +719,25 @@
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 3098,
-   "checkpoints": 144,
+   "moves": 3258,
+   "checkpoints": 152,
    "won": true
   },
   {
    "file": "campaigns/02_seed3_won.json",
    "kind": "campaign",
    "id": "campaign_seed3",
-   "moves": 4803,
-   "checkpoints": 152,
+   "moves": 4278,
+   "checkpoints": 145,
    "won": true
   },
   {
-   "file": "campaigns/03_seed4_lost.json",
+   "file": "campaigns/03_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 2927,
+   "moves": 3262,
    "checkpoints": 138,
-   "won": false
+   "won": true
   }
  ]
 }

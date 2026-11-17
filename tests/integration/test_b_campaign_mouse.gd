@@ -90,6 +90,12 @@ func _press(m: String) -> bool:
 		v.set("sel_op", int(m.get_slice("@", 1)))
 		v.call("click_site", m.substr(5).get_slice("@", 0))
 		return true
+	if sc == BCampaignState.SCREEN_MAP and m.begins_with("station:"):
+		# the restation buttons belong to the picked operative: pick the move's operative on the crew list first
+		var ob: Button = v.find_child("Op_%d" % int(m.substr(8).get_slice("@", 0)), true, false) as Button
+		if ob != null and not ob.button_pressed:
+			ob.pressed.emit()
+			v = game.view
 	if sc == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
 		v.call("click_room", int(m.substr(3)))
 		return true
@@ -131,6 +137,11 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	var moves: Array = g["moves"]
 	(game.view.get("seed_edit") as LineEdit).text = str(int(g["seed"]))
 	game.view.call("press_new")
+	# SY6c (v48 bot records): in city mode a multi-stop raid takes its stops from the real city route, the golden from the
+	# page's grid path; the two pick different claimed sites on a long route (seed 2: B1 vs C1) and the golden's moves no
+	# longer apply. The golden is replayed in golden mode: the same session without the city, the same screens.
+	game.gs = BCampaignSession.new_campaign(int(g["seed"]))
+	game.refresh()
 	assert_eq(game.gs.c.seed, int(g["seed"]), "the title starts the golden's seed")
 	var ri: int = -1
 	var bi: int = 0

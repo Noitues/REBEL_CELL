@@ -5,7 +5,7 @@ extends GutTest
 ## refused with the reason; a save that no longer replays to its digest is refused.
 
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
-const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_lost.json"]
+const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
 const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
 
 
