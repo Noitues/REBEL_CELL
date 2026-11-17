@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-book_rect = Rect2(-40, 67, 1080, 686)
-gutter_x = 467.0
-gutter_gap = 9.3
+book_rect = Rect2(-12, 29, 1064, 675)
+gutter_x = 439.0
+gutter_gap = 7.0
 page_inset = Vector2(12, 11)
 corner_r = 8.0
 stack_layers = 5
@@ -30,11 +30,11 @@ grain_path = "res://assets/ui/notebook/paper_grain.png"
 grain_px = 256.0
 grain_k = 0.35
 rule_color = Color(0.471, 0.659, 0.863, 0.39)
-rule_first = 64.0
-rule_pitch = 21.333
+rule_first = 34.0
+rule_pitch = 24.0
 rule_px = 1.0
 margin_color = Color(0.886, 0.376, 0.408, 0.59)
-margin_x = 38.7
+margin_x = 40.0
 margin_gap = 2.7
 margin_px = 1.2
 gutter_shade = 0.3
@@ -42,12 +42,12 @@ gutter_reach = 31.0
 gutter_far = 113.0
 bulge_k = 0.045
 edge_k = 0.07
-lamp = Vector2(507, 27)
+lamp = Vector2(520, 20)
 lamp_radius = Vector2(733, 600)
 lamp_k = 0.06
 lamp_tint = Color(1.008, 1, 0.985, 1)
-vignette_center = Vector2(687, 317)
-vignette_radius = Vector2(547, 347)
+vignette_center = Vector2(540, 330)
+vignette_radius = Vector2(560, 360)
 vignette_k = 0.1
 pen = Color(0.086, 0.094, 0.173, 1)
 red_pen = Color(0.769, 0.133, 0.157, 1)
@@ -82,6 +82,8 @@ pool_k = 0.18
 stamp_inks = {
 "BANKED": "green",
 "ELITE DOWN": "red",
+"NO FIGHT": "red",
+"RACK TAKEN": "red",
 "ROUTER CLEARED": "red",
 "SITE CLAIMED": "red"
 }
@@ -95,11 +97,11 @@ kraft_path = "res://assets/ui/notebook/kraft.png"
 kraft_px = 170.0
 kraft_light = Color(0.769, 0.627, 0.439, 1)
 kraft_dark = Color(0.627, 0.486, 0.322, 1)
-pocket_size = Vector2(153, 113)
+pocket_size = Vector2(260, 160)
 pocket_shoulder = 9.0
 notch_shade = Color(0.471, 0.353, 0.22, 0.63)
 peek_count = 7
-peek_size = Vector2(45, 40)
+peek_size = Vector2(58, 50)
 peek_rise = Vector2(24, 17)
 peek_stock = Color(0.925, 0.91, 0.871, 1)
 peek_stock_alt = Color(0.886, 0.871, 0.824, 1)
@@ -121,3 +123,4 @@ chip_part = "chip_power_cell"
 chip_px = 62.0
 chip_tag_px = 10
 chip_tag_tilt = 8.0
+chip_shadow = Color(0.18, 0.14, 0.1, 0.22)

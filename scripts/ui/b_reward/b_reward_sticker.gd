@@ -12,13 +12,9 @@ var d: BCardData = null
 var selected: bool = false
 var _hot: bool = false
 var _paint: Control = null
-## The sticker body inside its box (share), its resting tilt (deg), the halo's rings (px each) and alpha.
+## The sticker body inside its box (share) and its resting tilt (deg).
 const BODY_SHARE := 0.8
 const TILT := -3.0
-const HALO_STEP := 5.0
-const HALO_RINGS := 3
-const HALO_ALPHA := 0.16
-const HALO_ALPHA_STEP := 0.12
 ## A box narrower than this drops the type plate.
 const COMPACT_W := 110.0
 
@@ -86,11 +82,7 @@ func _draw_sticker() -> void:
 	var ci: Control = _paint
 	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), deg_to_rad(TILT), Vector2.ONE)
 	var border: float = look.die_cut_for(look.name_px)
-	if selected:
-		for i in HALO_RINGS:
-			var g: float = border + HALO_STEP * (HALO_RINGS - i)
-			for p in Geometry2D.offset_polygon(shape, g, Geometry2D.JOIN_ROUND):
-				ci.draw_colored_polygon(p, Color(BRewardLook.LIME, HALO_ALPHA + HALO_ALPHA_STEP * i))
+	# A2 art: the selected sticker's halo is the page's one AcidHalo (BRewardScreen._dress_notebook), not rings here
 	var kc: Color = look.kind_color(d.kind if d != null else "")
 	DefaceDraw.die_cut(ci, shape, kc, look, border, false, lift)
 	var icons: CardIconLook = CardIconLook.shared()

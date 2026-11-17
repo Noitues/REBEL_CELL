@@ -169,6 +169,8 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var chip_px: float = 62.0
 @export var chip_tag_px: int = 10
 @export var chip_tag_tilt: float = 8.0
+## The soft paper shadow under a chip (NotebookChip.paint).
+@export var chip_shadow: Color = Palette.NO_TINT
 
 static var _shared: NotebookLook = null
 

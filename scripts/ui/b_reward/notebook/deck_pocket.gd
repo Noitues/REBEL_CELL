@@ -11,6 +11,9 @@ const PEEK_TOP := 0.55
 const NOTCH_SHARE := Vector2(0.6, 0.38)
 const FLAP_INSET := 5.0
 const TEXT_INSET := Vector2(17, 0)
+## The pocket's two written rows (baselines as shares of its height): DECK, then the sum (SC5b's +1 chip sits between).
+const HEAD_ROW := 0.36
+const SUM_ROW := 0.93
 
 var look: NotebookLook = NotebookLook.shared()
 var from_n: int = 0
@@ -101,12 +104,12 @@ func _draw() -> void:
 			1.4, roundi(x), L)
 	# the count, written on the pocket
 	var f: Font = Palette.hand()
-	var y: float = top + h * 0.42
+	var y: float = top + h * HEAD_ROW
 	var head: String = TranslationServer.translate("DECK")
 	draw_string(f, Vector2(TEXT_INSET.x, y), head, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_head_px, L.pen)
 	NotebookInk.underline(self, TEXT_INSET.x - 1.0, TEXT_INSET.x + f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_head_px).x + 3.0,
 		y + L.mark_px * 2.5, L.pen, L.mark_px, 6, L)
-	var y2: float = top + h * 0.82
+	var y2: float = top + h * SUM_ROW
 	if to_n != from_n:
 		var sum: String = "%d + %d = " % [from_n, to_n - from_n]
 		draw_string(f, Vector2(TEXT_INSET.x, y2), sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px, L.pen)
