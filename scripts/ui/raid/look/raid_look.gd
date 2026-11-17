@@ -229,6 +229,12 @@ const PATH := "res://content/config/raid_look.tres"
 @export var stop_label_top_clear: float = 140.0
 ## SC4c: a stop's chip keeps this far (px) over the free window's foot (the bottom strip under it).
 @export var stop_label_bottom_clear: float = 8.0
+## Critic r1 (raid_08 / raid_10): stop chips never overlap each other or an earlier stop's mark. The gap (px) kept
+## between chips and the sideways step unit, how many steps each way, and the half size (px) kept round a stop's anchor
+## (its ring and the site sticker the moments lay on it).
+@export var stop_chip_gap: float = 6.0
+@export var stop_chip_nudge_steps: int = 3
+@export var stop_mark_keep: Vector2 = Vector2(34.0, 44.0)
 @export var stop_land_motion: StringName = &"poster_stamp"
 ## The HQ stop's heart badge (pink hexagon, white heart): radius px.
 @export var hq_badge_px: float = 15.0

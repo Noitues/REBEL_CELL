@@ -84,8 +84,9 @@ func _draw() -> void:
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
-	for s in stops:
-		_label(s)
+	var at: Array[Vector2] = label_centres()
+	for i in stops.size():
+		_label(stops[i], at[i])
 
 
 func _ring(s: Dictionary) -> void:
@@ -190,14 +191,60 @@ func pencil_words() -> Array[Dictionary]:
 	return out
 
 
-func _label(s: Dictionary) -> void:
+## The size of stop `s`'s label chip (its word at the chip px plus padding).
+func label_size(s: Dictionary) -> Vector2:
+	var id: String = RaidStopMarks.label(s)
+	var word: String = tr(String(WORDS.get(id, id.to_upper())))
+	var f: Font = Palette.display()
+	return Vector2(f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.stop_chip_px).x, f.get_ascent(look.stop_chip_px)) + look.stop_chip_pad * 2.0
+
+
+## Critic r1 (raid_08 / raid_10): every stop's chip centre, laid in route order so no chip overlaps an earlier one or
+## an earlier stop's mark (its ring, and the site sticker the moments put on it: `stop_mark_keep` round its anchor).
+## A chip that would overlap moves to the first clear spot of a fixed list: sideways by `stop_chip_gap` steps (right,
+## then left, `stop_chip_nudge_steps` each), then under its ring; every spot kept inside the board (the free window).
+## No clear spot: it keeps its place.
+func label_centres() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var taken: Array[Rect2] = []
+	for s in stops:
+		var sz: Vector2 = label_size(s)
+		var base: Vector2 = label_centre(s, sz)
+		var pick: Vector2 = base
+		if bool(s["on"]):
+			var at: Vector2 = s["anchor"]
+			var cands: Array[Vector2] = [base]
+			for k in range(1, look.stop_chip_nudge_steps + 1):
+				var dx: float = (sz.x + look.stop_chip_gap) * 0.5 * float(k)
+				cands.append(base + Vector2(dx, 0.0))
+				cands.append(base - Vector2(dx, 0.0))
+			cands.append(at + Vector2(0.0, float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5))
+			var g: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+			for c in cands:
+				var q := Vector2(clampf(c.x, g.position.x, maxf(g.position.x, g.end.x)), clampf(c.y, g.position.y, maxf(g.position.y, g.end.y)))
+				if not _hits(Rect2(q - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5), taken):
+					pick = q
+					break
+			taken.append(Rect2(at - look.stop_mark_keep, look.stop_mark_keep * 2.0))
+		taken.append(Rect2(pick - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5))
+		out.append(pick)
+	return out
+
+
+static func _hits(r: Rect2, taken: Array[Rect2]) -> bool:
+	for t in taken:
+		if r.intersects(t):
+			return true
+	return false
+
+
+func _label(s: Dictionary, top: Vector2) -> void:
 	var id: String = RaidStopMarks.label(s)
 	var word: String = tr(String(WORDS.get(id, id.to_upper())))
 	var f: Font = Palette.display()
 	var px: int = look.stop_chip_px
 	var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var sz := Vector2(tw, f.get_ascent(px)) + look.stop_chip_pad * 2.0
-	var top: Vector2 = label_centre(s, sz)
+	var sz: Vector2 = label_size(s)
 	var on: bool = bool(s["on"])
 	var stamped: bool = id == RaidStopMarks.FELL or id == RaidStopMarks.HELD
 	var k: float = (1.0 + (1.0 - land) * 0.6) if stamped else 1.0
