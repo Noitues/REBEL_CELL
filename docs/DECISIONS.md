@@ -46,7 +46,8 @@ of the street; a lost netrun is the full 6.8 s jack-out).
    at the end of the file), each move's ease and transition named there.
 2. **Node zoom:** mouse wheel over the street (up = in, down = out) or NODE ZOOM in the top bar: the plate view to a close
    framing of the current node (before the first step: the first option, BStreetStage.zoom_room) and back, 0.5 s, cubic in-out.
-   Picks work in both framings (the room rects are laid on the framed camera).
+   Picks work in both framings (the room rects are laid on the framed camera). While a move plays the 2D web (tags, legend,
+   whole-street strip) is hidden and the 3D rooms stay as the wide street shows them; both are laid again when it lands.
 3. **T2:** the clicked room's screen (fight, terminal, shop) is built hidden over the street; the street's camera alone moves
    into the combat pose (1.2 s; the move 0.15-1.2 s, cubic in-out; 4.2x on the room, tilted 14 deg further down, the picture
    rolled -2.5 deg and scaled to cover); every other open room's wall comes down from the top 0.30-0.90 s (ease-in, 60 ms

@@ -266,9 +266,11 @@ func _place() -> void:
 				_feet[node.id] = BStreetStage.footprint(cfg, cam, rooms[node.id], ground)
 		_street_px = BStreetStage.pose_street_px(cfg, _poly, ground, px) if in_street else BStreetStage.street_px(cfg, cam, _poly, ground)
 		# Rooms framed out of the safe rect (far layers) are not drawn over the top bar or the legend.
+		# art lane B: off the street wide (a move, the node framing, the combat pose) the rooms stay as the wide street shows them
+		var wide_only: bool = motion == null or (not motion.playing() and motion.mode == CityZoomMotion.Mode.WIDE)
 		var keep: Array[int] = BStreetStage.counted(s)
 		for id in _rects.keys():
-			if not keep.has(int(id)) and not safe.grow(8.0).encloses(_rects[id]):
+			if wide_only and not keep.has(int(id)) and not safe.grow(8.0).encloses(_rects[id]):
 				_rects.erase(id)
 				_feet.erase(id)
 	else:
@@ -840,6 +842,8 @@ func set_chrome_alpha(a: float) -> void:
 			(ch as BaseButton).disabled = a < 0.5
 	if _web != null:
 		_web.mouse_filter = Control.MOUSE_FILTER_STOP if a >= 0.5 else Control.MOUSE_FILTER_IGNORE
+		# the tags and the whole-street strip are laid on the framing shown: hidden while the camera moves
+		_web.visible = not zooming() and (motion == null or not motion.playing())
 
 
 ## Art lane B: true when the street can stay under a room's screen and move its camera into the room (T2 / T4): the city is
