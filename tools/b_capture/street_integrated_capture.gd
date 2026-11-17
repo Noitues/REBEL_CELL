@@ -60,6 +60,12 @@ func _shot(file: String) -> void:
 
 
 func _street_view() -> Control:
+	# art lane B's flow (port-campaign-b SC3 / T1-T5): the jack-in holds the map view until its switch shows the street, and the
+	# room bits play over the screens: wait (capped) until none of it plays
+	for i in CITY_WAIT_CAP:
+		if not (game.jacking or (game.jack != null and game.jack.playing()) or (game.fx != null and game.fx.playing())):
+			break
+		await get_tree().process_frame
 	var v: Control = game.view if game.view != null and game.view.has_method("look_3d") else null
 	if v == null:
 		return null
@@ -70,6 +76,10 @@ func _street_view() -> Control:
 	var z: CityZoomToRun = v.get("zoom")
 	if z != null and is_instance_valid(z) and z.playing:
 		z.complete_motion()
+	# the street's own moves (lane B's K_ENTRY REVEAL / MARK / ZOOM; the chrome fades in with it): land them
+	var mo: BStreetMotion = v.get("motion")
+	if mo != null and is_instance_valid(mo) and mo.playing():
+		mo.complete_motion()
 	await _frames(SETTLE)
 	return v
 
