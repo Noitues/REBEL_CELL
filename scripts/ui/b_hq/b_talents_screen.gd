@@ -25,8 +25,11 @@ const TAB := Vector2(96, 26)
 const COLS := 4
 ## A dossier entry's clip box height (name + one effect line, px).
 const ENTRY_H := 43.0
-## A dossier effect wraps to this many lines in the small text (A-152).
-const ENTRY_LINES := 2
+## A dossier effect shows this many lines in the small text (A-152; critic UI r1: one line, so every row keeps a clear
+## gap under it; the full effect is the entry's tooltip).
+const ENTRY_LINES := 1
+## The effect line's top in its entry (px under the name).
+const ENTRY_EFFECT_Y := 18.0
 
 ## View selections: the operative shown, the picked offer (index in its first waiting offer) and the dossier's tab.
 var shown: int = -1
@@ -350,11 +353,16 @@ func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, of
 	cell.add_child(nm)
 	var ef := BHqLook.text(String(tw[1]), Palette.body(), maxi(9, int(UiTheme.font_px(UiTheme.CAPTION) * 0.85)), BHqLook.MANILA_INK, true)
 	ef.name = "Effect"
-	ef.position = Vector2(0, 16)
+	ef.position = Vector2(0, ENTRY_EFFECT_Y)
 	ef.size = Vector2(w, 0)
 	ef.max_lines_visible = ENTRY_LINES
+	ef.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ef.clip_text = true
 	ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ef.size = Vector2(w, 0)
 	cell.add_child(ef)
+	cell.tooltip_text = String(tw[1])
+	cell.mouse_filter = Control.MOUSE_FILTER_PASS
 	if has:
 		var tick := Control.new()
 		tick.name = "Tick"

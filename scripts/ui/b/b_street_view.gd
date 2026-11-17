@@ -39,13 +39,15 @@ const REF_SIZE := Vector2(1280, 680)
 const HEAD_H := 84.0
 const LEGEND_H := 34.0
 const SAFE_PAD := 16.0
-## The whole web, small, in the top bar's right end (px).
-const MINI := Vector2(240, 62)
 
 var hover_room: int = -1
 ## The street camera of the last layout (null in golden mode; art seam).
 var cam: CityIsoCamera = null
 var _web: Control = null
+## SC5a: the HUD over the street (header, column, controls, minimap) and whether its minimap is open (kept across rebuilds).
+var hud: BStreetHud = null
+var mini_open: bool = true
+var _hud_vs: Vector2 = Vector2.ZERO
 var _rects: Dictionary = {}
 var _feet: Dictionary = {}
 var _poly: PackedVector2Array = PackedVector2Array()
@@ -206,8 +208,6 @@ func _rebuild() -> void:
 	for ch in get_children():
 		if not _keep(ch):
 			bury(ch)
-	var s: StreetState = gs.c.street
-	var op: BOperativeState = gs.ss.runner()
 	_web = Control.new()
 	_web.name = "RoomWeb"
 	_web.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -215,30 +215,17 @@ func _rebuild() -> void:
 	_web.draw.connect(_draw_web)
 	_web.gui_input.connect(_web_input)
 	add_child(_web)
-	var head := ColorRect.new()
-	head.color = Color(PANEL, 0.8)
-	head.size = Vector2(_view_size().x, HEAD_H)
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(head)
-	move_child(head, _web.get_index())
-	var title := make_label(tr("NETRUN  %s") % s.name, UiTheme.font_px(UiTheme.HEADING), PUNK)
-	title.position = Vector2(12, 2)
-	add_child(title)
-	var hp := make_label(tr("%s   RUN HEALTH %d / %d   unbanked credits %d") % [op.cs if op != null else "?", s.hp,
-		s.max_hp, s.unb_credits], UiTheme.font_px(UiTheme.LABEL), INK)
-	hp.position = Vector2(12, 36)
-	add_child(hp)
-	var hint := make_label(tr("Click a lit room to go on. Health does not refill on the street."), UiTheme.font_px(UiTheme.CAPTION), DIM)
-	hint.position = Vector2(12, 62)
-	add_child(hint)
-	if motion != null:
-		# art lane B: the node zoom (also the mouse wheel over the street)
-		var zb := Button.new()
-		zb.name = "ZoomNode"
-		zb.text = tr("NODE ZOOM")
-		zb.position = Vector2(_view_size().x - MINI.x - 150.0, 8)
-		zb.pressed.connect(func() -> void: frame_node(motion.mode != CityZoomMotion.Mode.NODE))
-		add_child(zb)
+	# SC5a (B4 look): the HUD over the street: header strip, the glass column, the controls and the minimap
+	hud = BStreetHud.new()
+	hud.kind_color = _kind_col
+	hud.mini_open = mini_open
+	hud.go_pressed.connect(_on_go)
+	hud.grid_pressed.connect(_on_grid)
+	hud.mini_toggled.connect(func(open: bool) -> void: mini_open = open)
+	add_child(hud)
+	_hud_vs = _view_size()
+	hud.build(gs, _hud_vs)
+	_sync_hud()
 	_place()
 
 
@@ -249,6 +236,10 @@ func _place() -> void:
 	if gs == null or gs.c.street == null:
 		return
 	var s: StreetState = gs.c.street
+	if hud != null and _hud_vs != _view_size():
+		_hud_vs = _view_size()  # SC5a: the HUD is laid out for the view's size
+		hud.build(gs, _hud_vs)
+		_sync_hud()
 	var cfg: CityConfig = CityView3D.CONFIG
 	var depth: int = s.layers.size()
 	if _city != null and _city.layer(&"network") != null:
@@ -717,7 +708,8 @@ func safe_rect() -> Rect2:
 
 ## The safe rect (px) of a view `vs` px big: under the top bar, over the legend (the frame the netrun camera fits the rooms in).
 static func safe_rect_of(vs: Vector2) -> Rect2:
-	return Rect2(SAFE_PAD, HEAD_H + SAFE_PAD, vs.x - SAFE_PAD * 2.0, vs.y - HEAD_H - LEGEND_H - SAFE_PAD * 2.0)
+	var col: float = BStreetLook.column_w(vs) + BStreetLook.MARGIN  # SC5a: the HUD's right column
+	return Rect2(SAFE_PAD, HEAD_H + SAFE_PAD, vs.x - SAFE_PAD * 2.0 - col, vs.y - HEAD_H - LEGEND_H - SAFE_PAD * 2.0)
 
 
 ## The screen rect of room `id` (art seam).
@@ -791,9 +783,54 @@ func set_hover(id: int) -> void:
 	id = id if next_ids().has(id) else -1
 	if id != hover_room:
 		hover_room = id
+		_sync_hud()
 		if _web != null:
 			_web.queue_redraw()
 		_sync_rooms3d()
+
+
+## SC5a: the room the hover card shows (the hovered next room, else the only next room; -1 = none).
+func card_room() -> int:
+	if hover_room >= 0:
+		return hover_room
+	var nx: Array[int] = next_ids()
+	return nx[0] if nx.size() == 1 else -1
+
+
+## Hands the HUD the card room, the room GO takes and the hovered room.
+func _sync_hud() -> void:
+	if hud != null and gs != null and gs.c.street != null:
+		var c: int = card_room()
+		hud.set_focus(c, c, hover_room)
+
+
+## GO (the key or ENTER): enters the card room.
+func _on_go() -> void:
+	var id: int = card_room()
+	if id >= 0:
+		click_room(id)
+
+
+## GRID VIEW (the key or G): the street's own frame, in or out (the node zoom, art lane B; none without the city).
+func _on_grid() -> void:
+	if motion != null and look_3d() and not zooming() and not motion.playing():
+		frame_node(motion.mode != CityZoomMotion.Mode.NODE)
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or not k.pressed or k.echo or hud == null or not is_visible_in_tree():
+		return
+	if motion != null and motion.playing():
+		return
+	if hud.modulate.a < 0.5:
+		return  # a room's screen is over the street
+	if k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
+		_on_go()
+		get_viewport().set_input_as_handled()
+	elif k.keycode == KEY_G:
+		_on_grid()
+		get_viewport().set_input_as_handled()
 
 
 ## Enter room `id` (the session refuses a room that is not next).
@@ -828,8 +865,6 @@ func _draw_web() -> void:
 			if rt.has_area() and (full.has(node.id) or node.id == hover_room):
 				var loud: bool = node.id == hover_room or nxt.has(node.id)
 				placed.append(_draw_chip(font, rt, BWords.node_word(node.type), _kind_col(node), loud, placed))
-		_draw_legend(font)
-		_draw_whole_street(s, reach)
 		return
 	# The real street under the rooms (city mode): the netrun walks it to the site's door.
 	if _street_px.size() > 1:
@@ -901,8 +936,6 @@ func _draw_web() -> void:
 				HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 4, fs_px, word_col)
 		if node.id == s.pos:
 			_web.draw_circle(r.position + Vector2(r.size.x - 8, 8), 6.0, Palette.CELL_ACID)
-	_draw_legend(font)
-	_draw_whole_street(s, reach)
 
 
 ## True when the rooms are drawn in the city (art, the integrated street): the city is drawn and framed on the real street.
@@ -920,6 +953,8 @@ func set_chrome_alpha(a: float) -> void:
 			(ch as CanvasItem).modulate.a = a
 		if ch is BaseButton:
 			(ch as BaseButton).disabled = a < 0.5
+	if hud != null:
+		hud.set_enabled(a >= 0.5)  # SC5a: the HUD's keys take no picks under a room's screen
 	if _web != null:
 		_web.mouse_filter = Control.MOUSE_FILTER_STOP if a >= 0.5 else Control.MOUSE_FILTER_IGNORE
 		# the tags and the whole-street strip are laid on the framing shown: hidden while the camera moves
@@ -973,49 +1008,3 @@ func _draw_tag(font: Font, r: Rect2, word: String, k: float) -> void:
 	var tag := Rect2(Vector2(r.end.x + 4, r.get_center().y - (fs_px + 4) * 0.5), Vector2(tw, fs_px + 4))
 	_web.draw_rect(tag, Color(PANEL, 0.85 * k))
 	_web.draw_string(font, tag.position + Vector2(4, fs_px - 1), word, HORIZONTAL_ALIGNMENT_LEFT, tag.size.x - 6, fs_px, Color(INK, k))
-
-
-func _draw_legend(font: Font) -> void:
-	var fs_px: int = UiTheme.font_px(UiTheme.CAPTION)
-	var y: float = _view_size().y - 26.0
-	_web.draw_rect(Rect2(8, y - 4, 900, fs_px + 12), Color(PANEL, 0.85))
-	var x: float = 16.0
-	var items: Array = [[tr("you / walked"), Palette.CELL_ACID], [tr("next"), Palette.CRT_AMBER], [tr("ahead"), INK],
-		[tr("cut off"), DIM]]
-	for kind in ["fight", "elite", "event", "shop", "rack"]:
-		var n := StreetNodeState.new()
-		n.type = kind
-		items.append([BWords.node_word(kind), _kind_col(n)])
-	for it in items:
-		_web.draw_rect(Rect2(x, y + 2, 10, 10), it[1])
-		_web.draw_string(font, Vector2(x + 14, y + fs_px), String(it[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs_px, INK)
-		x += 22.0 + font.get_string_size(String(it[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs_px).x
-
-
-## The whole web small (layers left to right, stories bottom to top) with the frame's window (`WholeStreet`), in the top
-## bar's right end.
-func _draw_whole_street(s: StreetState, reach: Dictionary) -> void:
-	var depth: int = s.layers.size()
-	var box := Rect2(Vector2(_view_size().x - MINI.x - 16.0, (HEAD_H - MINI.y) * 0.5), MINI)
-	_web.draw_rect(box.grow(4.0), Color(PANEL, 0.85))
-	var sx: float = box.size.x / maxf(1.0, depth - 1)
-	var sy: float = box.size.y / 3.0
-	var at := func(li: int, row: int) -> Vector2: return box.position + Vector2(li * sx, box.size.y - row * sy)
-	var w: float = BStreetStage.window_layers()
-	var x0: float = clampf(_focus - w * 0.5, -0.5, depth - 0.5)
-	var x1: float = clampf(_focus + w * 0.5, -0.5, depth - 0.5)
-	_web.draw_rect(Rect2(box.position.x + x0 * sx, box.position.y - 4, (x1 - x0) * sx, box.size.y + 8), Color(INK, 0.6), false, 1.0)
-	for li in depth:
-		for n in s.layers[li]:
-			var node: StreetNodeState = n
-			for l in node.links:
-				var o: StreetNodeState = s.node(l)
-				if o != null:
-					var walked: bool = s.path.has(node.id) and s.path.has(l)
-					_web.draw_line(at.call(li, node.row), at.call(li + 1, o.row), Palette.CELL_ACID if walked else Color(DIM, 0.5),
-						2.0 if walked else 1.0)
-	for li in depth:
-		for n in s.layers[li]:
-			var node: StreetNodeState = n
-			var rg: int = BStreetStage.ring(s, node.id, reach)
-			_web.draw_circle(at.call(li, node.row), 3.5, RING_COL[rg] if rg != BStreetStage.Ring.AHEAD else _kind_col(node))

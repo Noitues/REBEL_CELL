@@ -21,6 +21,9 @@ const ROW_BUST := Vector2(70, 96)
 const BAR_STEPS := 6
 ## A sold offer stays on the board, faded to this alpha.
 const SOLD_ALPHA := 0.45
+## The SOLD slip in place of a sold offer's BUY: its tilt (rad) and its text width (px).
+const SLIP_TILT := -0.03
+const SLIP_W := 260.0
 const BAR_CELL := Vector2(12, 8)
 ## The family filter row shows when the shown station stocks more weapons than this (A-152); its row costs FILTER_ROW px.
 const FILTER_OVER := 6
@@ -283,7 +286,7 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 		stamp.rotation = -0.2
 		p.add_child(stamp)
 	elif gs.c.credits < price:
-		var strike := PencilNote.new(tr("needs %d cr") % price, Palette.PENCIL_THREAT, -0.08)
+		var strike := PencilNote.new(needs_words(price), Palette.PENCIL_THREAT, -0.08)
 		strike.position = at + Vector2(8, CARD.y - 30.0)
 		p.add_child(strike)
 
@@ -438,7 +441,8 @@ func _buy(p: Control, S: Dictionary) -> void:
 		line.position = at
 		line.size = Vector2(ROSTER.size.x - 24.0, 0)
 		p.add_child(line)
-		move_sticker(p, tr("BUY  %d cr") % int(of["dp"][index]), mv, gs.armory.why(kind, st, index, -1), at + Vector2(220, 30))
+		var sd := move_sticker(p, tr("BUY  %d cr") % int(of["dp"][index]), mv, gs.armory.why(kind, st, index, -1), at + Vector2(220, 30))
+		_sold_slip(p, sd, (of["sold"]["d"] as Array).has(index))
 		return
 	var o: BOperativeState = buyer_op(S)
 	var k: String = String(of["w"][index]) if of["w"][index] != null else ""
@@ -455,4 +459,35 @@ func _buy(p: Control, S: Dictionary) -> void:
 	if gs.merge.on() and mg.is_empty():
 		var s2 := move_sticker(p, tr("BUY + MERGE  %d cr") % int(of["wp"][index]), mv2 + ":m", mg, Vector2(x, at.y + 46.0))
 		x += s2.size.x + 12.0
-	move_sticker(p, tr("BUY  %d cr") % int(of["wp"][index]), mv2, gs.armory.why(kind, st, index, o.id), Vector2(x, at.y + 46.0))
+	var sw := move_sticker(p, tr("BUY  %d cr") % int(of["wp"][index]), mv2, gs.armory.why(kind, st, index, o.id), Vector2(x, at.y + 46.0))
+	_sold_slip(p, sw, (of["sold"]["w"] as Array).has(index))
+
+
+## Critic UI r1 (HQ): the picked offer is sold: its BUY sticker stays in the tree (greyed, with the rules' reason, for
+## the flow and the tests) but is not drawn; a paper slip with the SOLD stamp and the reason sits in its place.
+func _sold_slip(p: Control, s: StickerButton, sold: bool) -> void:
+	if not sold:
+		return
+	s.visible = false
+	var why: Control = p.get_node_or_null(NodePath("Why_" + s.name)) as Control
+	var words: String = ""
+	if why != null:
+		why.visible = false
+		words = (why as Label).text if why is Label else ""
+	var needs: Control = p.get_node_or_null(NodePath("Needs_" + s.name)) as Control
+	if needs != null:
+		needs.visible = false
+	var slip := PanelContainer.new()
+	slip.name = "SoldSlip"
+	slip.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER, Palette.INK, 1.0, 3))
+	slip.position = s.position
+	slip.rotation = SLIP_TILT
+	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slip.add_child(v)
+	v.add_child(BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.HARM))
+	var l := BHqLook.text(words, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
+	l.custom_minimum_size = Vector2(SLIP_W, 0)
+	v.add_child(l)
+	p.add_child(slip)
