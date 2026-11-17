@@ -253,6 +253,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_sc4e_card_text.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_sc3_reward_screens.gd": {
 			"seconds": 60.0,
 			"tier": "fast"

@@ -23,6 +23,7 @@ keys,en
 %d > %d NO CHANGE,%d > %d NO CHANGE
 %d Bug card(s),%d Bug card(s)
 %d Bug card(s) in every fight (INFECTED).,%d Bug card(s) in every fight (INFECTED).
+%d CR,%d CR
 %d CREDITS,%d CREDITS
 %d CYCLES,%d CYCLES
 %d DOWN,%d DOWN
@@ -35,6 +36,7 @@ keys,en
 %d SCHEM.,%d SCHEM.
 %d SCHEMATICS,%d SCHEMATICS
 %d SLICES,%d SLICES
+%d SLOTS,%d SLOTS
 %d Sites DOWN,%d Sites DOWN
 %d Sites TAKEN,%d Sites TAKEN
 %d Sites fall (no sentry),%d Sites fall (no sentry)
@@ -214,6 +216,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 +%d >,+%d >
 +%d RAM,+%d RAM
 "+%d Schematics banked, assets banked","+%d Schematics banked, assets banked"
++%d UNBANKED,+%d UNBANKED
 +%d cr,+%d cr
 "+%d cr   (%d cr per segment, max %d per fight)","+%d cr   (%d cr per segment, max %d per fight)"
 +%d cr   fast win,+%d cr   fast win
@@ -1343,17 +1346,16 @@ CORE RAID,CORE RAID
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 CORP DOWN,CORP DOWN
 CORP NEWS // %s. The story so far is in the Codex (pause menu).,CORP NEWS // %s. The story so far is in the Codex (pause menu).
+CORP ORDER,CORP ORDER
 CORP SPIN,CORP SPIN
 CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
 CR,CR
+CREDITS,CREDITS
 CREDITS %d,CREDITS %d
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
 CREW,CREW
-"CREW
-%d / %d","CREW
-%d / %d"
 CREW  %d / %d places,CREW  %d / %d places
 CREW  %s  holds %s,CREW  %s  holds %s
 CREW HERE  %s,CREW HERE  %s
@@ -1582,10 +1584,8 @@ Click,Click
 "Click a key, then press the new one. Cards stay on 1-9.","Click a key, then press the new one. Cards stay on 1-9."
 Click a lit room to go on. Health does not refill on the street.,Click a lit room to go on. Health does not refill on the street.
 "Click a numbered node to see its file, then confirm with the button or Enter. Keys 1-3 go straight there. The shape in each sticker's corner is its type: circle fight, star elite, square event, tag shop, tower rack. The red TARGET circle is the Site this run ends at; walked links are lime, the next choices orange.","Click a numbered node to see its file, then confirm with the button or Enter. Keys 1-3 go straight there. The shape in each sticker's corner is its type: circle fight, star elite, square event, tag shop, tower rack. The red TARGET circle is the Site this run ends at; walked links are lime, the next choices orange."
-Click a site to launch the picked operative; right-click to restation.,Click a site to launch the picked operative; right-click to restation.
 Click the lit row again to show every route.,Click the lit row again to show every route.
 Click the lit tile again to let go.,Click the lit tile again to let go.
-Click to launch.,Click to launch.
 Clinic Gate,Clinic Gate
 Close,Close
 Cobalt (deep blue terminal),Cobalt (deep blue terminal)
@@ -1645,12 +1645,6 @@ DECRYPTED,DECRYPTED
 DECRYPTED BY THE CELL  //  KEY %s,DECRYPTED BY THE CELL  //  KEY %s
 DEFEAT,DEFEAT
 DEFENSE,DEFENSE
-"DEFENSE
-HQ %d / %d","DEFENSE
-HQ %d / %d"
-"DEFENSE
-RAID PENDING","DEFENSE
-RAID PENDING"
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
 DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
@@ -1817,6 +1811,7 @@ ENTRY POINT,ENTRY POINT
 ENTRY SITES,ENTRY SITES
 EQUIPMENT LOST TO HOSTILES,EQUIPMENT LOST TO HOSTILES
 ESC,ESC
+EST. HEAT,EST. HEAT
 EVACUATE,EVACUATE
 EVENT,EVENT
 EVENT LOOT,EVENT LOOT
@@ -2099,7 +2094,6 @@ HEALTH FULL,HEALTH FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
 HEAT %d,HEAT %d
-HEAT %d   raids at %s,HEAT %d   raids at %s
 HEAT %d  >  %s,HEAT %d  >  %s
 HEAT %d / %d   HQ %d / %d   CREDITS %d,HEAT %d / %d   HQ %d / %d   CREDITS %d
 HEAT %d > %d,HEAT %d > %d
@@ -2112,6 +2106,7 @@ HEAT %s -> %d,HEAT %s -> %d
 HEAT & BANKING,HEAT & BANKING
 "HEAT (subject's exposure), at closure %d:","HEAT (subject's exposure), at closure %d:"
 "HEAT (subject's exposure), final %d:","HEAT (subject's exposure), final %d:"
+HEAT +%d,HEAT +%d
 HEAT // SUSPECT FILE,HEAT // SUSPECT FILE
 HEAT ADDED,HEAT ADDED
 "HEAT GLITCH PREVIEW (HUNTED, 82)","HEAT GLITCH PREVIEW (HUNTED, 82)"
@@ -2221,6 +2216,7 @@ Heat Gain,Heat Gain
 Heat Objective Sites,Heat Objective Sites
 Heat Sink,Heat Sink
 "Heat adds up: a card response %+d (HOLD has none), a clean defense %+d, the ghost %+d.","Heat adds up: a card response %+d (HOLD has none), a clean defense %+d, the ghost %+d."
+Heat after the run: %d,Heat after the run: %d
 Heat at the end,Heat at the end
 Heat by cause: %s,Heat by cause: %s
 "Heat glitch (screen-wide Heat distortion, pulsing harder as Heat rises. Off by default.)","Heat glitch (screen-wide Heat distortion, pulsing harder as Heat rises. Off by default.)"
@@ -2830,9 +2826,6 @@ MANIFEST MF-0041-C,MANIFEST MF-0041-C
 MAP KEY,MAP KEY
 MARK,MARK
 MARKET,MARKET
-"MARKET
-%d CR","MARKET
-%d CR"
 "MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics.","MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics."
 MEND,MEND
 MENU,MENU
@@ -2896,6 +2889,7 @@ NO CREW,NO CREW
 "NO CREW STATIONED: %d alive, %d stationed. Nobody will help your nodes.","NO CREW STATIONED: %d alive, %d stationed. Nobody will help your nodes."
 NO GAIN,NO GAIN
 NO HEAT,NO HEAT
+NO RAID,NO RAID
 "NO REFUNDS.
 NO NAMES.
 CYCLES ONLY.","NO REFUNDS.
@@ -3050,6 +3044,8 @@ ON AIR,ON AIR
 ON SITE (%s),ON SITE (%s)
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
+OPENED BY,OPENED BY
+OPENS,OPENS
 OPENS %d SITE,OPENS %d SITE
 OPENS %d SITES,OPENS %d SITES
 OPENS AT ICE %d EVERYWHERE,OPENS AT ICE %d EVERYWHERE
@@ -3125,7 +3121,7 @@ PARKED,PARKED
 PASSED,PASSED
 PATCH,PATCH
 PATCH  +%d HP -> %d/%d,PATCH  +%d HP -> %d/%d
-PATCH (heal),PATCH (heal)
+PATCH +%d run health,PATCH +%d run health
 PATCH HOME,PATCH HOME
 PATCH HOME +%d,PATCH HOME +%d
 PATCH HOME SERVER: +%d integrity (%d Schematics).,PATCH HOME SERVER: +%d integrity (%d Schematics).
@@ -3158,6 +3154,7 @@ PROCESSED,PROCESSED
 PROFILE // RECORDS,PROFILE // RECORDS
 PROFILE // THE CELL,PROFILE // THE CELL
 PROFILE UNLOCKS,PROFILE UNLOCKS
+PURGE,PURGE
 Pad button glyphs,Pad button glyphs
 Padlock: a locked link. An Intel Exploit or an objective opens it.,Padlock: a locked link. An Intel Exploit or an objective opens it.
 Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
@@ -3294,6 +3291,7 @@ RE:,RE:
 REACH,REACH
 "READOUTS (HP, RAM and the chips)","READOUTS (HP, RAM and the chips)"
 READY,READY
+READY . GOES,READY . GOES
 REBEL_CELL,REBEL_CELL
 REBEL_CELL  (cell %02d),REBEL_CELL  (cell %02d)
 REBEL_CELL // MERIT SHEET,REBEL_CELL // MERIT SHEET
@@ -3353,6 +3351,7 @@ ROUND %d / %d,ROUND %d / %d
 ROUND %d · %d,ROUND %d · %d
 ROUND %d/%d,ROUND %d/%d
 ROUTE,ROUTE
+ROUTE  %s,ROUTE  %s
 ROUTE // pick the next node,ROUTE // pick the next node
 ROUTE VIEW,ROUTE VIEW
 ROUTED,ROUTED
@@ -3607,6 +3606,7 @@ SOCKET IT,SOCKET IT
 SOLACE DENIES THE OUTBREAK,SOLACE DENIES THE OUTBREAK
 SOLD,SOLD
 SPACE,SPACE
+SPACE  launch,SPACE  launch
 SPIN %d+,SPIN %d+
 SPIN +1,SPIN +1
 SPIN -1,SPIN -1
@@ -4342,6 +4342,7 @@ TAKEN: the corporation took the Site back.,TAKEN: the corporation took the Site 
 TALENT,TALENT
 TALENTS,TALENTS
 TARGET,TARGET
+TARGET  our HQ,TARGET  our HQ
 TARGET ACQUIRED,TARGET ACQUIRED
 "TARGET: the Central Server, the boss fight. The chip counts your Exploits.","TARGET: the Central Server, the boss fight. The chip counts your Exploits."
 TERMINAL,TERMINAL
@@ -5128,6 +5129,7 @@ not here; the run's end heals fully,not here; the run's end heals fully
 not in this fight,not in this fight
 not now,not now
 not over the max,not over the max
+not placed,not placed
 not yet,not yet
 nothing lands in 2 turns,nothing lands in 2 turns
 nothing yet,nothing yet
@@ -5158,6 +5160,7 @@ raids,raids
 "raw move id, Enter applies (dev)","raw move id, Enter applies (dev)"
 recalled to HQ,recalled to HQ
 reclaim,reclaim
+recruit at HQ,recruit at HQ
 replace support,replace support
 rescue an operative,rescue an operative
 reset all,reset all
@@ -5197,7 +5200,6 @@ someone on the block saw you hold: hire them,someone on the block saw you hold: 
 "spend Cycles: cards, Firmware, slices","spend Cycles: cards, Firmware, slices"
 spinner,spinner
 stars,stars
-stationed: %s,stationed: %s
 stats,stats
 steady_hand_handler,steady_hand_handler
 stock full,stock full

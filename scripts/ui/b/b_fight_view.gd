@@ -320,7 +320,7 @@ func _card_face(hi: int, c: TakeoverCardState) -> Control:
 	b.toggle_mode = true
 	b.flat = true
 	b.button_pressed = hi == held
-	b.tooltip_text = TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)])
+	b.tooltip_text = BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)]), BCardText.glossary())
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var face := Control.new()
 	face.name = "Face"

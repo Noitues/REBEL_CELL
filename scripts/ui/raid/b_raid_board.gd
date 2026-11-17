@@ -13,6 +13,10 @@ signal cell_pressed(cell: int, button: int)
 ## The hovered cell changed (-1 = none).
 signal hover_changed(cell: int)
 
+## SC4c: a lit slot's amber fill and hatch (alpha of the wash and of each line, lines + 1 stripes).
+const LIT_FILL := 0.28
+const LIT_LINE := 0.7
+const LIT_HATCH := 5
 var gs: BCampaignSession = null
 var model: BRaidPlaceModel = null
 ## The raid state drawn (the raid, or the briefing's preview of it).
@@ -140,7 +144,12 @@ func _draw_slots(px: float) -> void:
 	for c in seen:
 		var on: bool = lit.has(c)
 		if on:
-			draw_colored_polygon(polys[c], Color(BRaidLook.GRID, 0.22))
+			# SC4c: the held piece's slots are lit amber with a hatch (the plates' orange hatch), not a faint wash
+			draw_colored_polygon(polys[c], Color(Palette.CRT_AMBER, LIT_FILL))
+			var pl: PackedVector2Array = polys[c]
+			for h in range(1, LIT_HATCH):
+				var t: float = float(h) / float(LIT_HATCH)
+				draw_line(pl[0].lerp(pl[1], t), pl[3].lerp(pl[2], t), Color(Palette.CRT_AMBER, LIT_LINE), 1.5)
 		_brackets(int(c), Color(BRaidLook.GRID, 0.95 if on else 0.45), 2.0 if on else 1.0)
 		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held and not model.replaces_support(held, int(c)):
 			draw_circle(centers[c] + Vector2(px * 0.4, -px * 0.4), px * 0.1, BRaidLook.BAD)

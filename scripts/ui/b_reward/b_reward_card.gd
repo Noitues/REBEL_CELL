@@ -17,6 +17,8 @@ var selected: bool = false
 var tag: String = ""
 var mini: bool = false
 var _hot: bool = false
+var _frac: float = -1.0
+var _px: int = 0
 var _holder: Control = null
 
 ## The program sticker in the art field: its width share of the field's height (the hand's stickers are wider than
@@ -27,6 +29,12 @@ const STICKER_TILT := -4.0
 ## The art field under the sticker: the kind color darkened this much, its top half washed at this alpha.
 const FIELD_DARK := 0.6
 const FIELD_TOP_ALPHA := 0.3
+## The art field's height share of the card (most), the least it shrinks to for long rules text, the line slack added
+## to the measured rules height (px), and the smallest rules font (px) a long text steps down to.
+const ART_FRAC := 0.30
+const ART_FRAC_MIN := 0.12
+const RULES_SLACK := 6.0
+const RULES_MIN_PX := 10
 
 
 ## Builds the tile for card `key` at upgrade `p_up` of size `p_size` (content `data`).
@@ -59,7 +67,7 @@ func _lifted() -> bool:
 func _effect() -> String:
 	if d == null:
 		return k
-	return TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)])
+	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
 
 
 func _name() -> String:
@@ -111,13 +119,13 @@ func _build() -> void:
 	_holder.add_child(nm)
 	if mini:
 		return
-	var txt := BRewardLook.text(_effect(), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, true)
+	var txt := BRewardLook.text(_effect(), Palette.body(), _rules_px(), Palette.TEXT_HI, true)
 	txt.name = "Effect"
 	var top: float = _band_rect().end.y + UiTheme.SP_XS
 	txt.position = Vector2(pad, top)
 	txt.size = Vector2(size.x - pad * 2.0, size.y - top - pad - UiTheme.SP_M)
 	txt.clip_text = true
-	txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	txt.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_holder.add_child(txt)
 
 
@@ -128,8 +136,45 @@ func _disc_r() -> float:
 func _art_rect() -> Rect2:
 	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
 	var top: float = pad + _disc_r() * 2.0 + UiTheme.SP_XS
-	var h: float = size.y * (0.30 if not mini else 0.42)
+	var h: float = size.y * (_art_frac() if not mini else 0.42)
 	return Rect2(pad, top, size.x - pad * 2.0, h)
+
+
+## The art field's height share: ART_FRAC, less when the rules text needs the room (never an ellipsis in card rules, SC4e),
+## never under ART_FRAC_MIN; the rules font steps down (never under RULES_MIN_PX) when even that is not enough.
+func _art_frac() -> float:
+	if _frac < 0.0:
+		_fit()
+	return _frac
+
+
+## The rules text's font size at which the whole text fits the card (see `_art_frac`).
+func _rules_px() -> int:
+	if _frac < 0.0:
+		_fit()
+	return _px
+
+
+func _fit() -> void:
+	var pad: float = BRewardLook.EDGE_PX + UiTheme.SP_S
+	var top: float = pad + _disc_r() * 2.0 + UiTheme.SP_XS
+	var band: float = UiTheme.font_px(UiTheme.BODY) + 6.0
+	var probe := Label.new()
+	var spacing: int = probe.get_theme_constant("line_spacing")
+	probe.free()
+	var font: Font = Palette.body()
+	var text: String = _effect()
+	var width: float = size.x - pad * 2.0
+	var avail: float = size.y - top - band - UiTheme.SP_XS - pad - UiTheme.SP_M
+	_px = UiTheme.font_px(UiTheme.CAPTION)
+	while true:
+		var lines: int = roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, _px, -1,
+			TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY).y / font.get_height(_px))
+		var need: float = lines * (font.get_height(_px) + spacing) + RULES_SLACK
+		_frac = clampf((avail - need) / size.y, ART_FRAC_MIN, ART_FRAC)
+		if (avail - need) / size.y >= ART_FRAC_MIN or _px <= RULES_MIN_PX:
+			break
+		_px -= 1
 
 
 func _band_rect() -> Rect2:
