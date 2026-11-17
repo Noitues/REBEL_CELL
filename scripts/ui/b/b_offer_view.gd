@@ -280,7 +280,7 @@ func _clerk(o: StreetOfferState) -> void:
 	patch.position = Vector2(UiTheme.SP_M, 290)
 	patch.custom_minimum_size = Vector2(CLERK.size.x - UiTheme.SP_M * 2.0, 56)
 	patch.size = patch.custom_minimum_size
-	patch.text = "%s  %s" % [tr("PATCH (heal)"), _price_word(PriceRules.patch_price(o.patches, gs.K), false)]
+	patch.text = "%s  %s" % [tr("PATCH +%d run health") % gs.K.lv("patchHeal"), _price_word(PriceRules.patch_price(o.patches, gs.K), false)]
 	BShopLook.plate_button(patch, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI, Palette.display())
 	_refuse(patch, gs.ss.shop_why("patch", ""))
 	patch.pressed.connect(func() -> void: intent.emit("patch"))

@@ -17,6 +17,9 @@ var selected: bool = false
 var tag: String = ""
 var mini: bool = false
 var _hot: bool = false
+var _frac: float = -1.0
+var _px: int = 0
+var _face: String = ""
 var _holder: Control = null
 
 ## The program sticker in the art field: its width share of the field's height (the hand's stickers are wider than
@@ -27,6 +30,20 @@ const STICKER_TILT := -4.0
 ## The art field under the sticker: the kind color darkened this much, its top half washed at this alpha.
 const FIELD_DARK := 0.6
 const FIELD_TOP_ALPHA := 0.3
+## The art field's height share of the card (most), the least it shrinks to for long rules text, the line slack added
+## to the measured rules height (px), and the smallest rules font (px) a long text steps down to.
+const ART_FRAC := 0.30
+const ART_FRAC_MIN := 0.12
+const RULES_SLACK := 6.0
+const RULES_MIN_PX := 10
+## Cards narrower than this (the shop's 150 px) drop the Partners sentence from the face.
+const SMALL_W := 180.0
+## The rules lines' spacing (px; the Label default is 3): tight lines let a long rules text fit a shop card.
+const RULES_LINE_SPACING := 1
+## The least art share on a small card (a thin colored strip above the type band).
+const ART_FRAC_MIN_SMALL := 0.05
+## The smallest rules font on a small card.
+const RULES_MIN_PX_SMALL := 9
 
 
 ## Builds the tile for card `key` at upgrade `p_up` of size `p_size` (content `data`).
@@ -59,7 +76,18 @@ func _lifted() -> bool:
 func _effect() -> String:
 	if d == null:
 		return k
-	return TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)])
+	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
+
+
+## The rules text drawn on the face: the full text, but on a small (shop) card without its "Partners: ..." sentence (SC4f;
+## the tooltip keeps it), so the rules fit before the font hits its floor.
+func _face_text() -> String:
+	var full: String = _effect()
+	if size.x >= SMALL_W or mini:
+		return full
+	var re := RegEx.new()
+	re.compile("\\s*Partners:[^.]*\\.")
+	return re.sub(full, "").strip_edges()
 
 
 func _name() -> String:
@@ -106,13 +134,15 @@ func _build() -> void:
 	_holder.add_child(nm)
 	if mini:
 		return
-	var txt := BRewardLook.text(_effect(), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, true)
+	var px: int = _rules_px()
+	var txt := BRewardLook.text(_face, Palette.body(), px, Palette.TEXT_HI, true)
 	txt.name = "Effect"
+	txt.add_theme_constant_override("line_spacing", RULES_LINE_SPACING)
 	var top: float = _band_rect().end.y + UiTheme.SP_XS
 	txt.position = Vector2(pad, top)
 	txt.size = Vector2(size.x - pad * 2.0, size.y - top - pad - UiTheme.SP_M)
 	txt.clip_text = true
-	txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	txt.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_holder.add_child(txt)
 
 
@@ -123,8 +153,96 @@ func _disc_r() -> float:
 func _art_rect() -> Rect2:
 	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
 	var top: float = pad + _disc_r() * 2.0 + UiTheme.SP_XS
-	var h: float = size.y * (0.30 if not mini else 0.42)
+	var h: float = size.y * (_art_frac() if not mini else 0.42)
 	return Rect2(pad, top, size.x - pad * 2.0, h)
+
+
+## The art field's height share: ART_FRAC, less when the rules text needs the room (never an ellipsis in card rules, SC4e),
+## never under ART_FRAC_MIN; the rules font steps down (never under RULES_MIN_PX) when even that is not enough.
+func _art_frac() -> float:
+	if _frac < 0.0:
+		_fit()
+	return _frac
+
+
+## The rules text's font size at which the whole text fits the card (see `_art_frac`).
+func _rules_px() -> int:
+	if _frac < 0.0:
+		_fit()
+	return _px
+
+
+func _fit() -> void:
+	var pad: float = BRewardLook.EDGE_PX + UiTheme.SP_S
+	var top: float = pad + _disc_r() * 2.0 + UiTheme.SP_XS
+	var band: float = UiTheme.font_px(UiTheme.BODY) + 6.0
+	var width: float = size.x - pad * 2.0
+	var avail: float = size.y - top - band - UiTheme.SP_XS - pad - UiTheme.SP_M
+	var small: bool = size.x < SMALL_W and not mini
+	var least: float = ART_FRAC_MIN_SMALL if small else ART_FRAC_MIN
+	var floor_px: int = RULES_MIN_PX_SMALL if small else RULES_MIN_PX
+	var parts: PackedStringArray = _sentences(_face_text())
+	while true:
+		_face = " ".join(parts)
+		if _fit_px(_face, width, avail, least, floor_px) or not small:
+			break
+		var drop: int = _droppable(parts)
+		if drop >= 0:
+			parts.remove_at(drop)
+			continue
+		# last resort: the parenthetical asides (example lists) go; the tooltip keeps them
+		var bare: String = _bare(_face)
+		_face = bare
+		_fit_px(bare, width, avail, least, floor_px)
+		break
+
+
+## Steps the font from CAPTION down to `floor_px` until `text` (wrapped to `width`) leaves `least` of the card for the art
+## above `avail`; sets `_px` / `_frac`. True when it fits.
+func _fit_px(text: String, width: float, avail: float, least: float, floor_px: int) -> bool:
+	var font: Font = Palette.body()
+	_px = UiTheme.font_px(UiTheme.CAPTION)
+	while true:
+		var para := TextParagraph.new()
+		para.width = width
+		para.add_string(text, font, _px)
+		var need: float = para.get_line_count() * (font.get_height(_px) + RULES_LINE_SPACING) + RULES_SLACK
+		_frac = clampf((avail - need) / size.y, least, ART_FRAC)
+		if (avail - need) / size.y >= least:
+			return true
+		if _px <= floor_px:
+			return false
+		_px -= 1
+	return false
+
+
+## `text` without its parenthetical asides.
+func _bare(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\s*\\([^)]*\\)")
+	return re.sub(text, "", true)
+
+
+## The sentences of `text` (split after ". "), kept whole.
+func _sentences(text: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var rest: String = text
+	while true:
+		var i: int = rest.find(". ")
+		if i < 0:
+			out.append(rest)
+			break
+		out.append(rest.substr(0, i + 1))
+		rest = rest.substr(i + 2)
+	return out
+
+
+## The last sentence a small card may drop from its face (never the first, never one that states a COST), -1 when none.
+func _droppable(parts: PackedStringArray) -> int:
+	for i in range(parts.size() - 1, 0, -1):
+		if not parts[i].contains("COST") and not parts[i].contains("Costs"):
+			return i
+	return -1
 
 
 func _band_rect() -> Rect2:

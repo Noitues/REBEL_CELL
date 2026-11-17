@@ -216,6 +216,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 +%d >,+%d >
 +%d RAM,+%d RAM
 "+%d Schematics banked, assets banked","+%d Schematics banked, assets banked"
++%d UNBANKED,+%d UNBANKED
 +%d cr,+%d cr
 "+%d cr   (%d cr per segment, max %d per fight)","+%d cr   (%d cr per segment, max %d per fight)"
 +%d cr   fast win,+%d cr   fast win
@@ -3120,7 +3121,7 @@ PARKED,PARKED
 PASSED,PASSED
 PATCH,PATCH
 PATCH  +%d HP -> %d/%d,PATCH  +%d HP -> %d/%d
-PATCH (heal),PATCH (heal)
+PATCH +%d run health,PATCH +%d run health
 PATCH HOME,PATCH HOME
 PATCH HOME +%d,PATCH HOME +%d
 PATCH HOME SERVER: +%d integrity (%d Schematics).,PATCH HOME SERVER: +%d integrity (%d Schematics).
