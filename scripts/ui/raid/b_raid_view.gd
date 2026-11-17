@@ -33,8 +33,21 @@ const PLAYBACK_MOTION := &"raid_move"
 ## SC2 round bar: the playback speed of its 2x button (a multiple of the motion entry's pace; view only).
 const PLAY_FAST := 2.0
 ## SC2 FIELD SUPPLY / RESUPPLY tiles (B-107 raid_b / raid_d): a tile's size and its pictogram's.
-const TILE_SIZE := Vector2(160, 52)
+const TILE_SIZE := Vector2(164, 44)
 const TILE_ICON := Vector2(56, 30)
+## SC4c: a supply tile's hero pictogram (square: the glyph fills its short side), the unplaced-items tray's tile and glyph.
+const TILE_HERO := Vector2(34, 34)
+const TRAY_TILE := Vector2(54, 54)
+const TRAY_ICON := Vector2(38, 38)
+## SC4c: the gap under the work order card and between floating panels; the inset from the screen edge for the corner buttons.
+const PANEL_GAP := 16.0
+## SC4c: the room kept under the right column for SEND IT and its key hint.
+const SIDE_FOOT := 92.0
+const EDGE_INSET := 24.0
+## SC4c: the floating panels are translucent glass over the full-bleed city (alpha of the panel fill).
+const GLASS_ALPHA := 0.72
+## SC4c: the held piece's sticker follows the cursor at this scale of its tray tile, and snaps to a hovered cell.
+const HELD_SCALE := 1.3
 ## SC2b: the after-action report's value column is at least this wide (a long value wraps inside it).
 const REPORT_VALUE_W := 170.0
 
@@ -70,6 +83,10 @@ var _seated: CityIsoCamera = null
 var _crew_ids: Dictionary = {}
 var _crew_key: String = ""
 ## SC2b: the aftermath whose report has slid in (it slides once per aftermath).
+## SC4c: the resupply's inventory tray is open (a view selection kept across rebuilds).
+var _inv_open: bool = false
+## SC4c: the held piece's sticker over the map (follows the cursor, snaps to a hovered cell).
+var _held_sticker: Control = null
 var _report_key: String = ""
 var _report_tw: Tween = null
 var _report_bg: Control = null
@@ -136,6 +153,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_follow_held()
 	look_skin().flush()  # many rebuilds / ticks within one frame lay the look's pencil once
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
@@ -312,11 +330,47 @@ func _rebuild() -> void:
 	look_skin().dress()
 	_build_moments()
 	_place()
+	_build_held_sticker()
+
+
+## SC4c: the held piece's sticker (its tray tile's glyph at HELD_SCALE) over the map; `_process` moves it.
+func _build_held_sticker() -> void:
+	_held_sticker = null
+	if held == "" or model == null:
+		return
+	var pc: Dictionary = model.piece(held)
+	if pc.is_empty():
+		return
+	var is_dev: bool = String(pc["kind"]) == BRaidPlaceModel.DEVICE
+	var key: String = String(pc["key"])
+	var col: Color = Palette.CRT_AMBER if is_dev else BRaidLook.weapon_color(gs.RK, key)
+	var sz: Vector2 = TRAY_TILE * HELD_SCALE
+	var pn := PanelContainer.new()
+	pn.name = "HeldSticker"
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pn.custom_minimum_size = sz
+	pn.size = sz
+	pn.add_theme_stylebox_override("panel", BRewardLook.box(BRewardLook.BODY, BRewardLook.DIE_CUT, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	var ic: Control = BHqLook.icon(gs.RK, key, is_dev, TRAY_ICON * HELD_SCALE, Color(col.lerp(Palette.PAPER, 0.6)))
+	pn.add_child(ic)
+	add_child(pn)
+	_held_sticker = pn
+	_follow_held()
+
+
+## Moves the held sticker: on the hovered cell's center when the board hovers one, else on the cursor.
+func _follow_held() -> void:
+	if _held_sticker == null or not is_instance_valid(_held_sticker):
+		return
+	var at: Vector2 = get_local_mouse_position()
+	if board != null and board.hover >= 0 and board.hover < board.centers.size():
+		at = board.position + board.centers[board.hover]
+	_held_sticker.position = at - _held_sticker.size * 0.5
 
 
 ## The right column under the work order (the step panel, the aftermath's report).
 func _side_rect() -> Rect2:
-	return Rect2(_vs().x - RIGHT_W, order.size.y + 8, RIGHT_W, _vs().y - order.size.y - 8 - STRIP_H - 8)
+	return Rect2(_vs().x - RIGHT_W, order.size.y + PANEL_GAP, RIGHT_W, _vs().y - order.size.y - PANEL_GAP - SIDE_FOOT)
 
 
 ## SC2: the facts the moments layer draws (BRaidMoments.data), all read from the session's rules (BCampaignRaid
@@ -337,7 +391,7 @@ func moments_data() -> Dictionary:
 	var out: Dictionary = {"step": sp, "banner": b, "banner_words": BWords.route_banner(b), "held": held_r, "after": a,
 		"hq": hq, "hq_max": gs.c.hq_max, "hq_minus": minus, "heat": gs.c.heat, "corp": String(raid_corp()),
 		"credits": int(st.d.get("credits", gs.c.credits)) if sp == STEP_PLAN or sp == STEP_PLAYBACK else gs.c.credits,
-		"board": _board_rect(), "side": _side_rect()}
+		"board": _free_rect(), "side": _side_rect()}
 	if sp == STEP_PLAYBACK:
 		var ev: Dictionary = gs.c.rev
 		var leaked: int = 0
@@ -388,7 +442,13 @@ func _vs() -> Vector2:
 	return size if size.x > 2.0 and size.y > 2.0 else REF_SIZE
 
 
+## SC4c: the city and the board run full-bleed under the HUD (the panels float over them).
 func _board_rect() -> Rect2:
+	return Rect2(Vector2.ZERO, _vs())
+
+
+## SC4c: the window the panels leave free (the raid is framed in it, the moments are laid in it).
+func _free_rect() -> Rect2:
 	var v: Vector2 = _vs()
 	return Rect2(LEFT_W, 0, v.x - LEFT_W - RIGHT_W, v.y - STRIP_H)
 
@@ -437,7 +497,12 @@ func _place() -> void:
 	var g: RaidGrid = board.rs.grid
 	var at: Vector2 = target_lot()
 	var route: PackedVector2Array = route_lots()
-	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at, route)
+	var free: Rect2 = _free_rect()
+	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, free.size, at, route)
+	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
+	cam.ortho *= r.size.x / free.size.x
+	cam.viewport = r.size
+	cam.pan_px(r.size * 0.5 - (free.position + free.size * 0.5))
 	_seated = cam
 	route_px = PackedVector2Array()
 	for lp in route:
@@ -525,12 +590,13 @@ func _panel(nm: String, r: Rect2) -> VBoxContainer:
 	bg.position = r.position
 	bg.size = r.size
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(PANEL, 0.88)
+	sb.bg_color = Color(PANEL, GLASS_ALPHA)
 	bg.add_theme_stylebox_override("panel", sb)
 	add_child(bg)
 	var sc := ScrollContainer.new()
 	sc.name = "S"
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # SC4c: the wheel still scrolls; no bar on the glass
 	bg.add_child(sc)
 	var v := VBoxContainer.new()
 	v.name = "V"
@@ -602,7 +668,10 @@ func _build_order(st: BRaidState) -> void:
 	order.heat = int(gs.c.rctx.get("thr", 0))
 	var sr: Variant = gs.c.rctx.get("sr")
 	order.target = String((sr as Dictionary).get("target", "")) if sr is Dictionary else tr("OUR HQ")
-	var h: float = minf(order.needed_height(), ORDER_MAX_H)
+	var lk: RaidLook = RaidLook.shared()
+	# SC4c: art's folded card and its unfold key hang below the control's own height: the column starts under them
+	var foot: float = lk.doc_pad + lk.corner_size.y + lk.glyph_px * 1.6
+	var h: float = maxf(minf(order.needed_height(), ORDER_MAX_H), foot)
 	order.position = Vector2(_vs().x - RIGHT_W, 0)
 	order.size = Vector2(RIGHT_W, h)
 	add_child(order)
@@ -610,21 +679,44 @@ func _build_order(st: BRaidState) -> void:
 
 func _build_crew(st: BRaidState) -> void:
 	var v := _panel("CrewPanel", Rect2(0, 0, LEFT_W, _vs().y - STRIP_H))
+	# SC4c: the roster's stickers float on the map (no slab behind them); the items are a tray of tiles under them
+	(v.get_parent().get_parent() as PanelContainer).add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_head(v, tr("CREW"))
 	var plan: bool = step() == STEP_PLAN
 	var pcs: Array[Dictionary] = model.pieces()
+	var tray := PanelContainer.new()
+	tray.name = "ItemTray"
+	tray.add_theme_stylebox_override("panel", BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6), 1.0, 3))
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", UiTheme.SP_XS)
+	tray.add_child(tv)
 	for po in model.posts():
 		var col: Color = BRaidLook.class_color(gs.cr.op_classes, String(po["cls"]))
-		var mine: Array = pcs.filter(func(p: Dictionary) -> bool: return int(p["owner"]) == int(po["oid"]))
-		_roster_head(v, "%s  %s" % [String(po["cs"]), String(po["cls"])], col, mine)
-		for pc in mine:
-			_piece_row(v, pc, plan, st)
-	var devs: Array = pcs.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == BRaidPlaceModel.DEVICE)
-	if not devs.is_empty():
-		_roster_head(v, tr("DEVICES"), TEAL, devs)
-		for pc in devs:
-			_piece_row(v, pc, plan, st)
+		_tray_entry(tv, String(po["cs"]), col, pcs.filter(func(p: Dictionary) -> bool: return int(p["owner"]) == int(po["oid"])), plan)
+	_tray_entry(tv, tr("DEVICES"), TEAL, pcs.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == BRaidPlaceModel.DEVICE), plan)
+	if tv.get_child_count() > 0:
+		v.add_child(tray)
+	else:
+		tray.free()
 	_fit_panel(v, _vs().y - STRIP_H)
+
+
+## SC4c: one roster entry of the item tray (a callsign or DEVICES): its head (the name, ONE amber chip with the count of its
+## pieces off the board) and a tile per piece; an entry with no pieces is left out.
+func _tray_entry(tv: VBoxContainer, word: String, col: Color, pieces: Array, plan: bool) -> void:
+	if pieces.is_empty():
+		return
+	var entry := VBoxContainer.new()
+	entry.name = "TrayEntry"
+	entry.add_theme_constant_override("separation", 0)
+	tv.add_child(entry)
+	_roster_head(entry, word, col, pieces)
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", UiTheme.SP_XS)
+	flow.add_theme_constant_override("v_separation", UiTheme.SP_XS)
+	entry.add_child(flow)
+	for pc in pieces:
+		_tray_tile(flow, pc, plan)
 
 
 ## A roster entry's head: its name and, when some of its pieces are off the board, ONE amber chip with the count
@@ -633,33 +725,59 @@ func _roster_head(v: VBoxContainer, word: String, col: Color, pieces: Array) -> 
 	var row := HBoxContainer.new()
 	row.name = "RosterHead"
 	v.add_child(row)
-	row.add_child(make_label(word, UiTheme.font_px(UiTheme.LABEL), col))
+	row.add_child(make_label(word, UiTheme.font_px(UiTheme.CAPTION), col))
 	var off: int = pieces.filter(func(p: Dictionary) -> bool: return int(p["at"]) < 0).size()
 	if off > 0:
 		row.add_child(_amber_chip(tr("%d not placed") % off))
 
 
-func _piece_row(v: VBoxContainer, pc: Dictionary, plan: bool, st: BRaidState) -> void:
-	var row := HBoxContainer.new()
-	v.add_child(row)
+## SC4c: a piece's tile in the tray (replaces the text row): its pictogram as the hero, its stars, the cell it stands on
+## when placed (a placed one is dimmed); the held one is lit lime. The tile is the hold button (`hold:<id>`); a placed
+## piece has its LIFT chip under it. Names on the tooltip.
+func _tray_tile(parent: Control, pc: Dictionary, plan: bool) -> void:
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override("separation", 0)
+	parent.add_child(cell)
 	var pid: String = String(pc["id"])
 	var key: String = String(pc["key"])
-	var nm: String = _wname(key) if String(pc["kind"]) == BRaidPlaceModel.WEAPON else key
+	var is_dev: bool = String(pc["kind"]) == BRaidPlaceModel.DEVICE
+	var col: Color = Palette.CRT_AMBER if is_dev else BRaidLook.weapon_color(gs.RK, key)
+	var at: int = int(pc["at"])
+	var dim: float = 1.0 if at < 0 else 0.5
 	var b := Button.new()
 	b.name = "Hold_" + pid.replace(":", "_")
-	b.text = ("> " if pid == held else "") + nm + "*".repeat(maxi(0, int(pc["st"]) - 1))
 	b.toggle_mode = true
 	b.button_pressed = pid == held
 	b.disabled = not plan
-	b.add_theme_color_override("font_color", BRaidLook.weapon_color(gs.RK, key) if String(pc["kind"]) == BRaidPlaceModel.WEAPON else Palette.CRT_AMBER)
+	b.custom_minimum_size = TRAY_TILE
+	var nm: String = key if is_dev else _wname(key)
+	var where: String = RaidLayout.cell_name(at, shown_state().grid.w) if at >= 0 else tr("not placed")
+	b.tooltip_text = "%s%s  .  %s" % [nm, "*".repeat(maxi(0, int(pc["st"]) - 1)), where]
+	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, Color(col, dim), BRewardLook.EDGE_PX * 0.5, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("hover", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX * 0.5, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(col, dim * 0.6), BRewardLook.EDGE_PX * 0.5, BRewardLook.CORNER_PX))
 	b.pressed.connect(func() -> void: hold("" if held == pid else pid))
-	buttons["hold:" + pid] = b
-	row.add_child(b)
-	var at: int = int(pc["at"])
+	var icon: Control = BHqLook.icon(gs.RK, key, is_dev, TRAY_ICON, Color(Palette.PAPER, dim))
+	icon.position = (TRAY_TILE - TRAY_ICON) * 0.5
+	b.add_child(icon)
+	var stars: int = maxi(0, int(pc["st"]) - 1)
+	if stars > 0:
+		var sl := BRewardLook.text(BHqLook.stars(int(pc["st"])), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Color(BRewardLook.POWER_GOLD, dim))
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sl.position = Vector2(UiTheme.SP_XS, 0)
+		b.add_child(sl)
 	if at >= 0:
-		row.add_child(make_label(RaidLayout.cell_name(at, st.grid.w), UiTheme.font_px(UiTheme.CAPTION), DIM))
+		var cl := BRewardLook.text(RaidLayout.cell_name(at, shown_state().grid.w), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+		cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cl.position = Vector2(TRAY_TILE.x - UiTheme.SP_XS - 20.0, TRAY_TILE.y - UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_XS)
+		b.add_child(cl)
+	buttons["hold:" + pid] = b
+	cell.add_child(b)
 	if plan and at >= 0:
-		_mv(v, tr("LIFT"), model.lift_move(pid))
+		var lb: Button = _mv(cell, tr("LIFT"), model.lift_move(pid), {}, true)
+		lb.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+		lb.custom_minimum_size.x = TRAY_TILE.x
 
 
 func _build_strip(st: BRaidState) -> void:
@@ -683,6 +801,11 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	add_child(box)
 	var text: String = ""
 	var move: String = ""
+	# SC4c: UNDO / RESTART RAID are small chips at the bottom left (the plates' undo chip), not beside SEND IT
+	var chips := HBoxContainer.new()
+	chips.name = "UndoChips"
+	chips.add_theme_constant_override("separation", UiTheme.SP_S)
+	add_child(chips)
 	if sp == STEP_BRIEF or sp == STEP_AFTER:
 		var hq := Button.new()
 		hq.name = "OpenHq"
@@ -712,13 +835,13 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 				u.tooltip_text = tr("Undo the last planning move (never past a round).")
 				u.pressed.connect(func() -> void: intent.emit("undo"))
 				buttons["undo"] = u
-				box.add_child(u)
+				chips.add_child(u)
 			var rs := Button.new()
 			rs.name = "RestartRaid"
 			rs.text = tr("RESTART RAID")
 			rs.pressed.connect(func() -> void: restart_requested.emit())
 			buttons["RestartRaid"] = rs
-			box.add_child(rs)
+			chips.add_child(rs)
 		STEP_PLAYBACK:
 			text = tr("DONE")
 		STEP_AFTER:
@@ -740,9 +863,36 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	buttons["Primary"] = b
 	if move != "":
 		buttons[move] = b
-	box.add_child(b)
+	var wrap := VBoxContainer.new()
+	wrap.name = "PrimaryWrap"
+	wrap.add_theme_constant_override("separation", 0)
+	wrap.add_child(b)
+	var hint := BRewardLook.text(tr("SPACE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	hint.name = "PrimaryHint"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wrap.add_child(hint)
+	box.add_child(wrap)
 	box.reset_size()
-	box.position = Vector2(_vs().x - box.size.x - 12, _vs().y - box.size.y - 6)
+	box.position = Vector2(_vs().x - box.size.x - EDGE_INSET, _vs().y - box.size.y - UiTheme.SP_S)
+	_small_chips(chips)
+	chips.reset_size()
+	chips.position = Vector2(UiTheme.SP_S, _vs().y - chips.size.y - UiTheme.SP_S)
+
+
+## SC4c: the buttons of `row` as small glass chips (caption size, the plates' undo chip).
+func _small_chips(row: Control) -> void:
+	for ch in row.get_children():
+		var bt := ch as Button
+		if bt == null:
+			continue
+		bt.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+		for sn in ["normal", "hover", "pressed", "disabled"]:
+			var sbx: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6) if sn != "hover" else BRewardLook.LIME, 1.0, 3)
+			sbx.content_margin_left = UiTheme.SP_S
+			sbx.content_margin_right = UiTheme.SP_S
+			sbx.content_margin_top = UiTheme.SP_XS
+			sbx.content_margin_bottom = UiTheme.SP_XS
+			bt.add_theme_stylebox_override(sn, sbx)
 
 
 ## The brief's primary word: round 1 of a raid with the Field Supply goes TO FIELD SUPPLY, a later stop goes TO THE STOP (the
@@ -772,7 +922,7 @@ func _sticker_button(b: Button, ink: Color) -> void:
 func _glass(v: VBoxContainer, edge: Color) -> void:
 	var bg: PanelContainer = v.get_parent().get_parent() as PanelContainer
 	if bg != null:
-		var sb: StyleBoxFlat = BRewardLook.box(BRewardLook.GLASS, edge, 2.0, 2)
+		var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, GLASS_ALPHA), edge, 2.0, 2)
 		sb.content_margin_left = UiTheme.SP_S
 		sb.content_margin_right = UiTheme.SP_S
 		sb.content_margin_top = UiTheme.SP_S
@@ -837,6 +987,10 @@ func _build_brief(v: VBoxContainer) -> void:
 				p.pressed.disconnect(cn["callable"])
 			p.pressed.connect(func() -> void: intent.emit(m)))
 	buttons["Bring"] = spin
+	var le: LineEdit = spin.get_line_edit()
+	le.add_theme_stylebox_override("normal", BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6), 1.0, 3))
+	le.add_theme_color_override("font_color", BRewardLook.LIME)
+	le.add_theme_font_override("font", Palette.display())
 	v.add_child(spin)
 
 
@@ -881,30 +1035,48 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 	for i in ms.size():
 		if ms[i] != null:
 			_card(cards, String(ms[i]), null, RaidPlan.mod_cost(s, k, String(ms[i])), "mbuy:%d" % i, RaidPlan.why_mbuy(s, k, i), TEAL)
-	_card(cards, tr("RARE"), null, -1, "rare", RaidPlan.why_rare(s), BRewardLook.AMBER)
-	_card(cards, tr("FORTIFY  %dc") % RaidPlan.fort_cost(s), null, -1, "fort", RaidPlan.why_fort(s), BRewardLook.AMBER)
+	_card(cards, tr("RARE"), null, s.lv.rare_cost, "rare", RaidPlan.why_rare(s), BRewardLook.AMBER)
+	_card(cards, tr("FORTIFY  %dc") % RaidPlan.fort_cost(s), null, RaidPlan.fort_cost(s), "fort", RaidPlan.why_fort(s), BRewardLook.AMBER)
 	for o in s.d["ops"]:
 		var badge: Control = BHqLook.class_badge(String(o.get("cls", "")), TILE_ICON.y)
 		_card(cards, tr("TRAIN %s") % String(o["cs"]), badge, RaidPlan.train_cost(s), "train:%d" % int(o["id"]), RaidPlan.why_train(s, int(o["id"])),
 			BRaidLook.class_color(gs.cr.op_classes, String(o.get("cls", ""))))
 	var arm: Array = RaidPlan.armory(s)
+	# SC4c: the inventory and SELL are their own collapsible tray (closed it is one chip with the count), never a long list
+	var inv := VBoxContainer.new()
+	inv.name = "InventoryTray"
 	if not arm.is_empty():
-		_head(v, tr("INVENTORY"), TEAL)
+		var tg := Button.new()
+		tg.name = "InventoryToggle"
+		tg.toggle_mode = true
+		tg.button_pressed = _inv_open
+		tg.text = "%s  %d  %s" % [tr("INVENTORY"), arm.size(), "v" if _inv_open else ">"]
+		tg.add_theme_font_override("font", Palette.display())
+		tg.add_theme_color_override("font_color", TEAL)
+		tg.pressed.connect(func() -> void:
+			_inv_open = not _inv_open
+			_rebuild())
+		buttons["InventoryToggle"] = tg
+		v.add_child(tg)
+	v.add_child(inv)
+	inv.visible = _inv_open
 	var merges: Dictionary = {}
 	for w in arm:
 		var key: String = String(w["k"])
 		var wc := PanelContainer.new()
 		wc.name = "InvCard_%d" % int(w["id"])
 		wc.add_theme_stylebox_override("panel", BRewardLook.box(BRewardLook.BODY, BRaidLook.weapon_color(k, key), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-		v.add_child(wc)
+		inv.add_child(wc)
 		var wv := VBoxContainer.new()
 		wv.add_theme_constant_override("separation", 0)
 		wc.add_child(wv)
 		var wh := HBoxContainer.new()
 		wv.add_child(wh)
-		wh.add_child(BHqLook.icon(k, key, false, TILE_ICON, Palette.PAPER))
-		wh.add_child(make_label("%s%s" % [_wname(key), "*".repeat(maxi(0, int(w.get("st", 1)) - 1))], UiTheme.font_px(UiTheme.CAPTION),
-			BRaidLook.weapon_color(k, key)))
+		wh.add_child(BHqLook.icon(k, key, false, TILE_HERO, Palette.PAPER))
+		var wl := make_label("%s%s" % [_wname(key), "*".repeat(maxi(0, int(w.get("st", 1)) - 1))], UiTheme.font_px(UiTheme.CAPTION),
+			BRaidLook.weapon_color(k, key))
+		wl.tooltip_text = wl.text
+		wh.add_child(wl)
 		var row := HFlowContainer.new()
 		wv.add_child(row)
 		for o in s.d["ops"]:
@@ -995,13 +1167,20 @@ func _tile(parent: Control, key: String, is_device: bool, cost: int, move: Strin
 	var res: Resource = gs.RK.devices.get(key) if is_device else gs.RK.weapons.get(key)
 	var nm: String = TextDb.t(res, "display_name") if res != null else key
 	var dim: float = 0.4 if not why.is_empty() else 1.0
-	return _card(parent, nm, BHqLook.icon(gs.RK, key, is_device, TILE_ICON, Color(Palette.PAPER, dim)), cost, move, why, col)
+	return _card(parent, nm, BHqLook.icon(gs.RK, key, is_device, TILE_HERO, Color(Palette.PAPER, dim)), cost, move, why, col)
 
 
-## SC2b (A-159 item 4): one glyph card of the shop: the vinyl plate (die-cut edge in `col`), `icon` (a pictogram, or null),
-## the name, the cost dot (none for `cost` < 0); refused = dimmed, its short word in red under it, the sentence on the
-## tooltip. The card is the move's button (meta "move").
-func _card(parent: Control, nm: String, icon: Control, cost: int, move: String, why: Dictionary, col: Color) -> Button:
+## SC2b (A-159 item 4), SC4c: one card of the shop as the plates' sticker tile: the vinyl plate (die-cut edge in `col`), the
+## pictogram as the hero (`icon`; without one the card's word is lettered as the hero), the cost coin top left (none for
+## `cost` < 0), the stars top right; no name on the tile (the name and price are on the tooltip); refused = dimmed, its short
+## word in red under it, the sentence on the tooltip. An offer slot with nothing in it (the rules' "no such thing") is left
+## out. The card is the move's button (meta "move"). Returns null when left out.
+func _card(parent: Control, nm: String, icon: Control, cost: int, move: String, why: Dictionary, col: Color, stars: int = 0) -> Button:
+	var word: String = nm.get_slice("  ", 0)  # a name that carries its price on the tooltip (FORTIFY  4c) is lettered without it
+	if String(why.get("why", "")) == RaidPlan.WHY_NO_SUCH:
+		if icon != null:
+			icon.free()
+		return null
 	var cell := VBoxContainer.new()
 	cell.add_theme_constant_override("separation", 0)
 	parent.add_child(cell)
@@ -1010,18 +1189,31 @@ func _card(parent: Control, nm: String, icon: Control, cost: int, move: String, 
 	b.set_meta("move", move)
 	b.custom_minimum_size = TILE_SIZE
 	b.disabled = not why.is_empty()
-	b.tooltip_text = BWords.why(why) if not why.is_empty() else ("%s  %dc" % [nm, cost] if cost >= 0 else nm)
+	var head: String = nm if nm.contains("  ") else ("%s  %dc" % [nm, cost] if cost >= 0 else nm)
+	b.tooltip_text = head + ("
+" + BWords.why(why) if not why.is_empty() else "")
 	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, col, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 	b.add_theme_stylebox_override("hover", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 	b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(col, 0.3), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 	b.pressed.connect(func() -> void: intent.emit(move))
 	var dim: float = 0.4 if b.disabled else 1.0
-	var x: float = UiTheme.SP_S
+	if icon != null:
+		icon.position = (TILE_SIZE - icon.size) * 0.5
+		b.add_child(icon)
+	else:
+		var hero := BRewardLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.HEADING), Color(col, dim))
+		hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hero.clip_text = true
+		hero.position = Vector2(UiTheme.SP_XL, 0)
+		hero.size = Vector2(TILE_SIZE.x - UiTheme.SP_XL * 2.0, TILE_SIZE.y)
+		b.add_child(hero)
 	if cost >= 0:
 		var dot := Control.new()
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dot.position = Vector2(x, (TILE_SIZE.y - 26.0) * 0.5)
+		dot.position = Vector2(UiTheme.SP_S, (TILE_SIZE.y - 26.0) * 0.5)
 		dot.size = Vector2(26, 26)
 		var dpx: int = UiTheme.font_px(UiTheme.LABEL)
 		dot.draw.connect(func() -> void:
@@ -1029,20 +1221,14 @@ func _card(parent: Control, nm: String, icon: Control, cost: int, move: String, 
 			dot.draw_circle(Vector2(13, 13), 11.0, Color(Palette.RESIST_GOLD, dim))
 			dot.draw_string(Palette.display(), Vector2(0, 13 + dpx * 0.36), str(cost), HORIZONTAL_ALIGNMENT_CENTER, 26, dpx, Color(Palette.INK, dim)))
 		b.add_child(dot)
-		x += 32.0
-	if icon != null:
-		icon.position = Vector2(x, (TILE_SIZE.y - maxf(icon.size.y, 1.0)) * 0.5)
-		b.add_child(icon)
-		x += maxf(icon.size.x, 1.0) + UiTheme.SP_XS
-	var lab := BRewardLook.text(nm, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Color(Palette.TEXT_HI, dim))
-	lab.clip_text = true
-	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lab.position = Vector2(x, UiTheme.SP_XS)
-	lab.size = Vector2(maxf(8.0, TILE_SIZE.x - x - UiTheme.SP_XS), TILE_SIZE.y - UiTheme.SP_XS * 2.0)
-	b.add_child(lab)
+	if stars > 1:
+		var sl := BRewardLook.text(BHqLook.stars(stars), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Color(BRewardLook.POWER_GOLD, dim))
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sl.position = Vector2(TILE_SIZE.x - UiTheme.SP_S - 40.0, UiTheme.SP_XS)
+		b.add_child(sl)
 	buttons[move] = b
 	cell.add_child(b)
-	if not why.is_empty():
+	if not why.is_empty() and String(why.get("why", "")) != RaidPlan.WHY_NO_SUCH:
 		cell.add_child(make_label(BWords.short(why), UiTheme.font_px(UiTheme.CAPTION), PENCIL_RED))
 	return b
 
