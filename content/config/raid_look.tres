@@ -29,16 +29,45 @@ glyph_leak = "raid_leak"
 glyph_tab = "raid_tab"
 glyph_holds = "placeholder_shield"
 weapon_glyphs = {
+"BARRIER": "raid_barrier",
+"BLADE": "raid_blade",
+"BOUNTYG": "raid_bountyg",
+"BULWARK": "raid_bulwark",
+"CHARGE": "raid_charge",
+"COIL": "raid_coil",
+"CROSS": "raid_cross",
+"DRONES": "raid_drones",
+"FLAK": "raid_flak",
+"FLAMER": "raid_flamer",
+"GL": "raid_gl",
 "JAMMER": "raid_jammer",
+"LANCE": "raid_lance",
+"LANEG": "raid_laneg",
+"LONG": "raid_long",
+"MARKS": "raid_marks",
+"MORTAR": "raid_mortar",
+"NAIL": "raid_nail",
+"PISTOL": "raid_pistol",
+"PULSE": "raid_pulse",
 "RAIL": "raid_rail",
 "SHOTGUN": "raid_shotgun",
-"SMG": "raid_smg"
+"SLICK": "raid_slick",
+"SMG": "raid_smg",
+"WIRE": "raid_wire"
 }
 role_glyphs = {}
 device_glyphs = {
 "BARRICADE": "picto_block",
+"BEACON": "raid_beacon",
+"DECOY": "raid_decoy",
+"DRONE": "raid_drone",
+"GATE": "raid_gate",
+"LURE": "raid_lure",
+"MAST": "raid_mast",
 "MINE": "placeholder_bomb",
-"SENTRY": "raid_sentry"
+"SENTRY": "raid_sentry",
+"SHOCK": "raid_shock",
+"TAR": "raid_tar"
 }
 class_glyphs = {
 "FIXER": "placeholder_vault",
