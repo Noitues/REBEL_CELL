@@ -4,7 +4,7 @@
 |---|---|
 | Session | SY6d fix-rules agent, Opus |
 | Branch / commit | port-b/sy6 (not pushed): "SY6d v50" commit on top of e7ca7612 |
-| Reason | v50 and the city-mode mouse test done; the one JOBS=2 precommit follows |
+| Reason | DONE: v50, the city-mode mouse test and the one precommit |
 
 ## Done
 - v50 (merge export 0dfaafed6, page `v50-2`): `RaidDock.is_sup_op / sup_over_cands / dock_disp`, why_dock + dock
@@ -14,8 +14,12 @@
   import twice identical; check_import PASS; campaigns unchanged (3258 / 4278 / 3262); fixtures re-run.
 - `test_b_city_campaign_mouse` (new, full, 186 s): seed 5, city mode, title to coverage by mouse.
 
+- The one `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (2704 s): parse / smoke / import_b / check_import /
+  validate / rules 0; tests = the fast tier (hub change), 3076 tests, 1 red: test_raid_setup's golden count 40 -> 41
+  (staleness, fixed; green alone 42 s; its page-equality assertion passed on all 41). Not re-run in full.
+
 ## Next
-1. ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/sy6/precommit_full.log, cap 3000 s).
+1. Merge port-b/sy6 into port-campaign-b (coordinator).
 
 ## Notes
 - Machine: one stray `python -` filler slipped once in SY6d (own task stopped; no PID killed).
