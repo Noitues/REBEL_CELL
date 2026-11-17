@@ -277,11 +277,27 @@ func _place_plate() -> void:
 	var k: float = BMapSiteBadge.HOVER_SCALE
 	var c: Vector2 = _sites.position + r.get_center()
 	var half: float = r.size.x * 0.5 * k
-	var at := Vector2(c.x + half + PLATE_GAP, c.y - sz.y * 0.5)
-	if at.x + sz.x > _vs().x - PLATE_GAP:
-		at.x = c.x - half - PLATE_GAP - sz.x
-	at.y = clampf(at.y, PLATE_GAP, _vs().y - sz.y - PLATE_GAP)
-	_plate.position = at
+	# Candidate sides in a fixed order (right, left, below, above); the first that covers the fewest other badges wins.
+	var cands: Array[Vector2] = [Vector2(c.x + half + PLATE_GAP, c.y - sz.y * 0.5), Vector2(c.x - half - PLATE_GAP - sz.x, c.y - sz.y * 0.5),
+		Vector2(c.x - sz.x * 0.5, c.y + half + PLATE_GAP), Vector2(c.x - sz.x * 0.5, c.y - half - PLATE_GAP - sz.y)]
+	var lo := Vector2(_sites.position.x + PLATE_GAP, PLATE_GAP)
+	var hi: Vector2 = _vs() - sz - Vector2(PLATE_GAP, PLATE_GAP)
+	var best := Vector2.INF
+	var best_n: int = -1
+	for at in cands:
+		var q := Vector2(clampf(at.x, lo.x, maxf(lo.x, hi.x)), clampf(at.y, lo.y, maxf(lo.y, hi.y)))
+		var box := Rect2(q, sz)
+		if box.intersects(Rect2(r.position + _sites.position, r.size)):
+			continue
+		var n: int = 0
+		for id in _rects:
+			var o: Rect2 = _rects[id]
+			if String(id) != hover_site and box.intersects(Rect2(o.position + _sites.position, o.size).grow(PLATE_GAP)):
+				n += 1
+		if best_n < 0 or n < best_n:
+			best = q
+			best_n = n
+	_plate.position = best if best_n >= 0 else cands[0]
 
 
 ## Critic r1 (city 1): one badge per site and our HQ on the site layer at the declutter's places (`_rects` = the discs,
@@ -753,12 +769,16 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 			p = m["c"]
 			parts = m["parts"]
 			r_px = float(m["r_px"])
-		# our HQ's heart is its own badge on the map (BMapSiteBadge), not drawn twice
-		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": p != Vector2.INF, "anchor": p, "hq": false})
+		var anchor: Vector2 = p
+		if bool(s["hq"]) and _rects.has(BMapSiteBadge.HOME):
+			# our HQ's heart is its own badge on the map (BMapSiteBadge), not drawn twice; END . HQ hangs over that badge
+			anchor = (_rects[BMapSiteBadge.HOME] as Rect2).get_center()
+			r_px = (_rects[BMapSiteBadge.HOME] as Rect2).size.y * 0.5
+		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": p != Vector2.INF, "anchor": anchor, "hq": false}, true)
 	var legs: Array[Dictionary] = []
 	var whole: PackedVector2Array = route_lots()
 	if whole.size() > 1:
-		legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, whole, ground, lift, off), "off": false})
+		legs.append({"pts": _clear_of_home(RaidStopMarks.project_lots(cfg, cam, whole, ground, lift, off)), "off": false})
 	else:
 		for lg in RaidStopMarks.legs(st):
 			var a: Array = RaidStopMarks.station(gs.c, String(st[int(lg["from"])]["id"]))
@@ -769,6 +789,21 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 	stop_marks.stops = st
 	stop_marks.legs = legs
 	stop_marks.queue_redraw()
+
+
+## The route's points with the ends that run under our HQ's badge (disc and chip) dropped, so the dots stop at its rim.
+func _clear_of_home(pts: PackedVector2Array) -> PackedVector2Array:
+	var b: BMapSiteBadge = _badges.get(BMapSiteBadge.HOME)
+	if b == null or not _rects.has(BMapSiteBadge.HOME):
+		return pts
+	var box: Rect2 = BMapSiteBadge.footprint(b.collapsed, b.chip)
+	box.position += (_rects[BMapSiteBadge.HOME] as Rect2).get_center()
+	var out := PackedVector2Array(pts)
+	while out.size() > 2 and box.has_point(out[out.size() - 1]):
+		out.remove_at(out.size() - 1)
+	while out.size() > 2 and box.has_point(out[0]):
+		out.remove_at(0)
+	return out
 
 
 ## The called raid's whole route on the city (lot centers, source first; empty when no road raid is called).
