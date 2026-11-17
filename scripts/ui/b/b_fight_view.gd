@@ -90,6 +90,7 @@ func _rebuild() -> void:
 	else:
 		move_child(_pencil, -1)
 	_fx = _layer("FxLayer", _draw_fx)
+	_fx.texture_filter = CardIcons.MIP_FILTER
 	if s.outcome != "" and replay == null:
 		_build_outcome(s)
 	_pencil_dirty = true
@@ -259,6 +260,7 @@ func _card_face(hi: int, c: TakeoverCardState) -> Control:
 	face.name = "Face"
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.texture_filter = CardIcons.MIP_FILTER
 	face.draw.connect(_draw_face.bind(face, hi))
 	b.add_child(face)
 	_faces.append(face)
@@ -321,6 +323,10 @@ func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, hi: int, tilt_
 	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(d.kind), body)
 	ci.draw_set_transform(at, deg_to_rad(tilt_deg), Vector2.ONE)
 	DefaceDraw.die_cut(ci, shape, look.kind_color(d.kind), look, look.die_cut_for(look.name_px), greyed, lift)
+	# the card's pictogram on the sticker's top edge (CardIconLook; none drawn when the card has no icon)
+	var icons: CardIconLook = CardIconLook.shared()
+	CardIcons.draw(ci, icons, c.k, body * icons.hand_at, body.y * icons.hand_share, icons.hand_keyline_share,
+		DefaceDraw.grey(Palette.NO_TINT, look.disabled_alpha) if greyed else Palette.NO_TINT)
 	var disp: Font = Palette.display()
 	var nm: String = card_name(c.k) + "+".repeat(c.up)
 	var npx: int = look.name_px
