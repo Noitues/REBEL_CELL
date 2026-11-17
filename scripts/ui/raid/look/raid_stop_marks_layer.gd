@@ -222,6 +222,8 @@ func label_centre(s: Dictionary, sz: Vector2) -> Vector2:
 	var lift: float = float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5
 	if bool(s["on"]):
 		var over: Vector2 = at - Vector2(0.0, lift)
+		# SC4c: never down into the bottom strip (the chip lifts to stay `stop_label_bottom_clear` over the window's foot)
+		over.y = minf(over.y, board.end.y - look.stop_label_bottom_clear - sz.y * 0.5)
 		if over.y - sz.y * 0.5 >= board.position.y + look.stop_label_top_clear:
 			return over
 		return at + Vector2(float(s["r_px"]) + look.stop_chip_lift + sz.x * 0.5, 0.0)  # beside the ring, clear of the banner

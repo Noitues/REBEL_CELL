@@ -225,6 +225,8 @@ const PATH := "res://content/config/raid_look.tres"
 ## A label that would reach into the board's top band (build's stop banner and verdict chips, px from the board's top)
 ## goes under its ring instead.
 @export var stop_label_top_clear: float = 140.0
+## SC4c: a stop's chip keeps this far (px) over the free window's foot (the bottom strip under it).
+@export var stop_label_bottom_clear: float = 8.0
 @export var stop_land_motion: StringName = &"poster_stamp"
 ## The HQ stop's heart badge (pink hexagon, white heart): radius px.
 @export var hq_badge_px: float = 15.0

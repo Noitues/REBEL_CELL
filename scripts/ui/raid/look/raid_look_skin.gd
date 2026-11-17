@@ -216,7 +216,8 @@ func _dress_stops() -> void:
 func layout_stops() -> void:
 	if stop_layer == null or not is_instance_valid(stop_layer) or view.board == null or not is_instance_valid(view.board):
 		return
-	var br := Rect2(view.board.position, view.board.size)
+	# SC4c: the board is full-bleed; the stop marks keep inside the panels' free window (clear of the bottom strip)
+	var br: Rect2 = view.free_rect() if view.has_method("free_rect") else Rect2(view.board.position, view.board.size)
 	stop_layer.position = Vector2.ZERO
 	stop_layer.size = view.size
 	stop_layer.board = br
