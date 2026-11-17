@@ -50,9 +50,13 @@ var _rects: Dictionary = {}
 var _feet: Dictionary = {}
 var _links: Array[PackedVector2Array] = []
 var _route_px: PackedVector2Array = PackedVector2Array()
+## Art lane B (B-106): the called raid's stop rings in screen space, [{role, parts: Array[PackedVector2Array]}].
+var _stop_px: Array[Dictionary] = []
 var _city: CityView3D = null
 var _tex: TextureRect = null
 var _grounded: bool = false
+## Art lane B (B-106): the marks as 3D light in the city (CityMapMarks; null in golden mode or with zr_mm_on off).
+var marks3d: CityMapMarks = null
 
 
 func _ready() -> void:
@@ -85,6 +89,10 @@ func _ensure_city() -> void:
 	if net != null:
 		net.visible = false
 	_city.add_child(CityViewMotion.make(_city))
+	marks3d = null
+	if CityView3D.CONFIG.zr_mm_on:
+		marks3d = CityMapMarks.new()  # art lane B (B-106)
+		_city.add_child(marks3d)
 	_tex = TextureRect.new()
 	_tex.name = "CityBackdropPicture"
 	_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -409,6 +417,7 @@ func _place() -> void:
 	_feet.clear()
 	_links.clear()
 	_route_px = PackedVector2Array()
+	_stop_px = []
 	if gs.city != null:
 		_layout_city()
 	else:
@@ -499,6 +508,25 @@ func _layout_city() -> void:
 			_links.append(_px(cfg, m.route_polyline(home_path), ground, off))
 	if not route.is_empty():
 		_route_px = _px(cfg, route, ground, off)
+	if marks3d != null:
+		marks3d.show_marks(CityMapMarks.marks_for(gs, places, route), ground, cam.ortho / maxf(vs.x, 1.0))  # art lane B (B-106)
+		if marks3d.cfg.zr_mm_route_screen:
+			_route_px = PackedVector2Array()  # art lane B (B-106): the route at the 3D stop rings' height, drawn in screen space
+			for p in marks3d.route_world:
+				var q: Vector2 = cam.project(p)
+				if q != Vector2.INF:
+					_route_px.append(q - off)
+		if marks3d.cfg.zr_mm_stops_screen:
+			for st: Dictionary in marks3d.stop_rings:  # art lane B (B-106): the stop rings over the roofs, in screen space
+				var parts: Array[PackedVector2Array] = []
+				for part: PackedVector3Array in st["parts"]:
+					var pp := PackedVector2Array()
+					for p in part:
+						var q: Vector2 = cam.project(p)
+						if q != Vector2.INF:
+							pp.append(q - off)
+					parts.append(pp)
+				_stop_px.append({"role": st["role"], "parts": parts})
 
 
 ## The called raid's whole route on the city (lot centers, source first; empty when no road raid is called).
@@ -642,6 +670,9 @@ func _draw_sites() -> void:
 
 ## City mode: the street links, the called raid's route, each station's real building outlined and tied to its box.
 func _draw_city_marks() -> void:
+	if marks3d != null:
+		_draw_route()  # art lane B (B-106): the links and buildings are 3D light in the city (CityMapMarks); the route stays 2D
+		return
 	for line in _links:
 		if line.size() > 1:
 			_sites.draw_polyline(line, Color(TEAL, 0.45), 2.0)
@@ -658,6 +689,11 @@ func _draw_city_marks() -> void:
 		var r: Rect2 = _rects.get(id, Rect2())
 		if r.has_area():
 			_sites.draw_line(Vector2(r.get_center().x, r.end.y), (fp[0] + fp[2]) * 0.5, Color(col, 0.7), 1.5)
+	_draw_route()
+
+
+## The called raid's route: the red line with its source dot and its head at our HQ.
+func _draw_route() -> void:
 	if _route_px.size() > 1:
 		_sites.draw_polyline(_route_px, Color(PENCIL_RED, 0.35), 9.0)
 		_sites.draw_polyline(_route_px, PENCIL_RED, 4.0)
@@ -666,6 +702,15 @@ func _draw_city_marks() -> void:
 		var d: Vector2 = (b - a).normalized() if a != b else Vector2.RIGHT
 		_sites.draw_colored_polygon(PackedVector2Array([b + d * 12.0, b - d * 6.0 + d.orthogonal() * 9.0, b - d * 6.0 - d.orthogonal() * 9.0]), PENCIL_RED)
 		_sites.draw_circle(_route_px[0], 7.0, PENCIL_RED)
+	if _stop_px.is_empty():
+		return
+	var mc: CityConfig = marks3d.cfg if marks3d != null else CityView3D.CONFIG
+	for st: Dictionary in _stop_px:
+		var col: Color = CityMapMarks.stop_colour(String(st["role"]))
+		for pp: PackedVector2Array in st["parts"]:
+			if pp.size() > 1:
+				_sites.draw_polyline(pp, Color(col, mc.zr_mm_stop_halo_alpha), mc.zr_mm_stop_halo_px)
+				_sites.draw_polyline(pp, col, mc.zr_mm_stop_line_px)
 
 
 func _draw_box(r: Rect2, title: String, sub: String, col: Color, font: Font, hot: bool) -> void:

@@ -18,8 +18,14 @@ signal finished(kind: StringName)
 signal settled
 ## The street chrome's alpha (top bar, tags, legend, the room web) changed.
 signal chrome_changed(alpha: float)
+## The jack's REVEAL (K_ENTRY) or its reverse (K_EXIT): room `id`'s wall passed half way (`closing`: going shut).
+signal front_turned(id: int, closing: bool)
+## The jack-out's street side (K_EXIT) began its dive back to the city pose.
+signal dive_back
 
 const SHUTTER := "LostShutter"
+## The metadata key a room lamp keeps its own energy under while the jack dims it.
+const LAMP_META := &"lane_b_lamp_energy"
 
 var cfg: CityConfig = null
 var city: CityView3D = null
@@ -50,6 +56,9 @@ var _rank: Dictionary = {}
 var _order: Dictionary = {}
 var _fade: TextureRect = null
 var _fade_t: float = 0.0
+## The jack's walls last laid (id -> open), to tell when each passes half way.
+var _jack_open: Dictionary = {}
+var _dove: bool = false
 
 
 func _init() -> void:
@@ -134,6 +143,8 @@ func play(p_kind: StringName, id: int = -1) -> void:
 		lost = true
 	kind = p_kind
 	t = 0.0
+	_jack_open = {}
+	_dove = false
 	_rank = CityZoomMotion.ranks(_centres, room)
 	_order = CityZoomMotion.order_lr(_wide, _centres)
 	if _wide == null:
@@ -248,6 +259,7 @@ func _lay() -> void:
 
 func _lay_state(s: Dictionary) -> void:
 	last = s
+	_jack_beats(s)
 	var roll: float = float(s["roll"])
 	if city != null and s["cam"] != null:
 		city.set_iso(s["cam"])
@@ -269,6 +281,10 @@ func _lay_walls(walls: Dictionary) -> void:
 func _lay_look(s: Dictionary) -> void:
 	if rooms == null:
 		return
+	# the jack (v6 T1 K9 / T5 K3): a room lights as its wall breaks open and goes dark as it shuts
+	var jack: bool = kind == CityZoomMotion.K_ENTRY or kind == CityZoomMotion.K_EXIT or (kind == &"" and (mode == CityZoomMotion.Mode.LANDED
+		or mode == CityZoomMotion.Mode.AWAY))
+	var walls: Dictionary = s.get("walls", {})
 	for ch in rooms.get_children():
 		var mi := ch as MeshInstance3D
 		if mi == null or not (String(mi.name).begins_with("Room_") or String(mi.name).begins_with("Shaft_")):
@@ -280,8 +296,12 @@ func _lay_look(s: Dictionary) -> void:
 		var rec: Dictionary = rooms.shown.get(id, {})
 		var base: float = float(rec.get("energy", 1.0)) if String(mi.name).begins_with("Room_") else 1.0
 		var on: bool = id == room
+		var lit: float = 1.0
+		if jack and walls.has(id):
+			lit = CityZoomMotion.jack_light(cfg, float((walls[id] as Dictionary).get("open", 0.0)), float(natural.get(id, 0.0)))
 		mat.set_shader_parameter(&"tint", s.get("tint", CityZoomMotion.NO_TINT) if on else CityZoomMotion.NO_TINT)
-		mat.set_shader_parameter(&"energy", base * (float(s.get("energy_k", 1.0)) if on else 1.0))
+		mat.set_shader_parameter(&"energy", base * lit * (float(s.get("energy_k", 1.0)) if on else 1.0))
+	_lay_lamps(jack, walls)
 	_lay_shutter(float(s.get("shutter", 0.0)))
 
 
@@ -366,3 +386,49 @@ func _end_fade() -> void:
 ## True while a reduce-motion cross-fade shows.
 func fading() -> bool:
 	return _fade != null
+
+
+## The jack's beats a view shows on top (Signal Up): each room's wall passing half way in the REVEAL or its reverse, and the
+## jack-out's dive back starting.
+func _jack_beats(s: Dictionary) -> void:
+	if kind != CityZoomMotion.K_ENTRY and kind != CityZoomMotion.K_EXIT:
+		return
+	var walls: Dictionary = s["walls"]
+	var ids: Array = walls.keys()
+	IdSort.sort_ids(ids)
+	for id: int in ids:
+		var o: float = float((walls[id] as Dictionary).get("open", 0.0))
+		if _jack_open.has(id):
+			var p: float = float(_jack_open[id])
+			if (p - CityZoomMotion.HALF) * (o - CityZoomMotion.HALF) < 0.0:
+				front_turned.emit(id, o < p)
+		_jack_open[id] = o
+	if kind == CityZoomMotion.K_EXIT and not _dove:
+		var x: PackedFloat32Array = CityZoomMotion.exit_beats(cfg)
+		if t >= x[0] + x[1] + x[2]:
+			_dove = true
+			dive_back.emit()
+
+
+## The rooms' lamps (CityStreetRooms Lamp_<id>) take each room's jack light while the jack's walls move (their own energy kept
+## as metadata and given back after), so the REVEAL and its reverse read in the street's light, not only on the boxes.
+func _lay_lamps(jack: bool, walls: Dictionary) -> void:
+	for n in _lamps():
+		var l := n as Light3D
+		if not l.has_meta(LAMP_META):
+			l.set_meta(LAMP_META, l.light_energy)
+		var e: float = float(l.get_meta(LAMP_META))
+		var id: int = int(String(l.name).get_slice("_", 1))
+		var lit: float = 1.0
+		if jack and walls.has(id):
+			lit = CityZoomMotion.jack_light(cfg, float((walls[id] as Dictionary).get("open", 0.0)), float(natural.get(id, 0.0)))
+		l.light_energy = e * lit
+
+
+func _lamps() -> Array[Node]:
+	var out: Array[Node] = []
+	if rooms == null:
+		return out
+	for n in rooms.find_children("Lamp_*", "Light3D", true, false):
+		out.append(n)
+	return out

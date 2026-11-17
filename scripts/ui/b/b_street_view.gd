@@ -75,6 +75,8 @@ var plate: CityNetrunPlate = null
 var _plate_key: String = ""
 ## Art lane B (transitions v6): the street camera's moves (node zoom, T2 into a room, T4 back; BStreetMotion, under the city).
 var motion: BStreetMotion = null
+## Art lane B: the jack's room fronts as bits over the street picture (BRoomFx; view only).
+var fronts_fx: BRoomFx = null
 
 
 func _ready() -> void:
@@ -126,6 +128,13 @@ func _ensure_city() -> void:
 	motion.setup(CityView3D.CONFIG, _city, _tex, rooms3d)
 	motion.settled.connect(_place)
 	motion.chrome_changed.connect(set_chrome_alpha)
+	if fronts_fx != null:
+		bury(fronts_fx)
+	fronts_fx = BRoomFx.new()
+	add_child(fronts_fx)
+	move_child(fronts_fx, 1)
+	motion.front_turned.connect(_on_front_turned)
+	motion.dive_back.connect(_on_dive_back)
 
 
 ## The seed of the city this street is drawn on: the campaign's own (`gs.c.city_seed`, the city the rules laid the rooms
@@ -161,7 +170,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex
+	return n == _city or n == _tex or n == fronts_fx  # art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:
@@ -359,7 +368,7 @@ func _sync_rooms3d() -> void:
 	if rooms3d == null:
 		return
 	var s: StreetState = gs.c.street if gs != null else null
-	if s == null or zooming() or not look_3d():
+	if s == null or (zooming() and not CityView3D.CONFIG.zr_mo_dive_street_look) or not look_3d():  # art lane B: the dive in the street look
 		rooms3d.clear()
 		if plate != null:
 			plate.clear()
@@ -605,6 +614,21 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 			_city.zoom_street.set_hosts(_host_keys(s, rooms))  # start() set the lot's own street walls: ours are the rooms
 	else:
 		_city.set_iso(cam)
+
+
+## Art lane B: a room's front turned to (or from) bits in the jack's REVEAL or its reverse: the bits over its place on screen.
+func _on_front_turned(id: int, closing: bool) -> void:
+	if fronts_fx != null and is_instance_valid(fronts_fx) and motion != null:
+		fronts_fx.front(motion.room_px(id, size), closing)
+
+
+## Art lane B: the jack-out's dive back leaves the street look (the plate dress) for the city's night grade, as the jack-in's dive.
+func _on_dive_back() -> void:
+	if _city != null and CityView3D.CONFIG.zr_mo_dive_band_free:
+		_city.band_lock = -1
+	if plate != null:
+		plate.clear()
+		_plate_key = ""
 
 
 func _on_zoom_landed() -> void:

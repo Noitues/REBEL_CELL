@@ -11,7 +11,8 @@ extends RefCounted
 ## - LOST: the node framing on a lost room (review fix a: the lost room held in view): its wall shut and shuttered in the loss
 ##   colour, its ring in the loss colour (designer ruling 2026-11-16: no redissolve); no chrome.
 ## - LANDED: the street wide as the jack-in's dive lands (v6 T1 K8): every wall shut, no chrome.
-## - AWAY: the jack-out's dive back has risen to the city pose (CityZoomTo.city_pose): every wall shut, no chrome.
+## - AWAY: the jack-out's dive back has risen zr_mo_exit_rise_k of the way to the city pose (CityZoomTo.city_pose), where the
+##   CRT opens: every wall shut, no chrome.
 ## Kinds (`K_*`) move between them; `from_modes` says where each may start. A move's state at t = 0 is its start framing's static
 ## state and at its duration its end framing's (tested). Durations and curves: CityConfig zr_mo_*, the jack beats from ui_motion's
 ## entry_* entries (art/jack-6s). State: {cam, roll, chrome, walls, tint, energy_k, shutter}: walls room id -> {open, drop, rise,
@@ -21,6 +22,8 @@ enum Mode { WIDE, NODE, COMBAT, COMBAT_WON, COMBAT_LOST, LOST, LANDED, AWAY }
 
 ## The room look's neutral tint (the street's own colours, unchanged).
 const NO_TINT := Color.WHITE
+## A wall half way open (the jack's fronts turn to bits as they pass it).
+const HALF := 0.5
 const K_NODE_IN := &"node_in"
 const K_NODE_OUT := &"node_out"
 const K_T2 := &"t2"
@@ -85,10 +88,13 @@ static func entry_beats() -> PackedFloat32Array:
 		beat(&"entry_zoom") + beat(&"entry_zoom_settle")])
 
 
-## The jack-out's street side (v6 T5, the entry backwards): [zoom out, mark back, reveal back, dive back] seconds.
-static func exit_beats() -> PackedFloat32Array:
+## The jack-out's street side (v6 T5, the entry backwards): [zoom out, mark back, reveal back, dive back] seconds. The mark
+## back keeps `zr_mo_exit_mark_k` of the entry's mark and hold; the rest goes to the walls closing (the total stays v6's).
+static func exit_beats(cfg: CityConfig = null) -> PackedFloat32Array:
+	var c: CityConfig = cfg if cfg != null else CityView3D.CONFIG
 	var e: PackedFloat32Array = entry_beats()
-	return PackedFloat32Array([e[2], e[1], e[0], beat(&"entry_dive")])
+	var mark: float = e[1] * c.zr_mo_exit_mark_k
+	return PackedFloat32Array([e[2], mark, e[0] + e[1] - mark, beat(&"entry_dive")])
 
 
 ## Seconds of kind `kind` at 1x.
@@ -109,7 +115,7 @@ static func duration(cfg: CityConfig, kind: StringName) -> float:
 		K_ENTRY:
 			return _sum(entry_beats())
 		K_EXIT:
-			return _sum(exit_beats())
+			return _sum(exit_beats(cfg))
 	return 0.0
 
 
@@ -157,7 +163,7 @@ static func static_cam(cfg: CityConfig, mode: int, wide: CityIsoCamera, centre: 
 		Mode.NODE, Mode.LOST:
 			return node_cam(cfg, wide, centre)
 		Mode.AWAY:
-			return CityZoomTo.city_pose(cfg, wide)
+			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 1.0 - cfg.zr_mo_exit_rise_k)
 	return wide.copy()
 
 
@@ -192,7 +198,7 @@ static func cam_share(cfg: CityConfig, kind: StringName, t: float) -> float:
 		K_T4, K_T4_LOST:
 			return eased(t / maxf(cfg.zr_mo_t4_s, 0.001), cfg.zr_mo_cam_trans, cfg.zr_mo_cam_ease)
 		K_EXIT:
-			return eased(t / maxf(exit_beats()[0], 0.001), cfg.zr_mo_exit_trans, cfg.zr_mo_exit_ease)
+			return eased(t / maxf(exit_beats(cfg)[0], 0.001), cfg.zr_mo_exit_trans, cfg.zr_mo_exit_ease)
 		K_WON, K_LOSE, K_ENTRY:
 			return 0.0
 	return 1.0
@@ -205,7 +211,7 @@ static func cam_at(cfg: CityConfig, kind: StringName, t: float, start: CityIsoCa
 		K_WON, K_LOSE, K_ENTRY:
 			return start.copy()
 		K_EXIT:
-			var b: PackedFloat32Array = exit_beats()
+			var b: PackedFloat32Array = exit_beats(cfg)
 			var dive_from: float = b[0] + b[1] + b[2]
 			if t < dive_from:
 				return cam_between(start, wide, cam_share(cfg, kind, t))
@@ -213,7 +219,8 @@ static func cam_at(cfg: CityConfig, kind: StringName, t: float, start: CityIsoCa
 			var u: float = clampf((t - dive_from) / maxf(b[3], 0.001), 0.0, 1.0)
 			if u >= 1.0:
 				return fin
-			return CityZoomTo.cam_at(cfg, fin, wide, 1.0 - eased(u, cfg.zr_mo_exit_trans, cfg.zr_mo_exit_ease))
+			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide,
+				1.0 - eased(u, cfg.zr_mo_exit_trans, cfg.zr_mo_exit_ease) * cfg.zr_mo_exit_rise_k)
 	return cam_between(start, fin, cam_share(cfg, kind, t))
 
 
@@ -257,7 +264,7 @@ static func chrome_at(cfg: CityConfig, kind: StringName, t: float, from_mode: in
 			var e: PackedFloat32Array = entry_beats()
 			return eased((t - e[0]) / maxf(beat(&"entry_mark"), 0.001), cfg.zr_mo_chrome_trans, cfg.zr_mo_chrome_ease)
 		K_EXIT:
-			var x: PackedFloat32Array = exit_beats()
+			var x: PackedFloat32Array = exit_beats(cfg)
 			var k2: float = eased((t - x[0]) / maxf(x[1], 0.001), cfg.zr_mo_chrome_trans, cfg.zr_mo_chrome_ease)
 			return lerpf(static_chrome(from_mode), 0.0, k2)
 		K_T4_LOST, K_WON, K_LOSE:
@@ -386,7 +393,7 @@ static func walls_at(cfg: CityConfig, kind: StringName, t: float, from_mode: int
 				out[id] = wall(float(natural[id]) * reveal_share(float(order.get(id, 0.0)), t, span))
 			return out
 		K_EXIT:
-			var x: PackedFloat32Array = exit_beats()
+			var x: PackedFloat32Array = exit_beats(cfg)
 			var t0: float = t - x[0] - x[1]
 			for id: int in _ids(natural):
 				if lost and id == room:
@@ -408,7 +415,7 @@ static func lost_rise(cfg: CityConfig, t: float) -> float:
 
 ## The warm recessed look of the room in the combat pose (review fix c: lane A's section slot warm, zr_net_section_slot_warm_k).
 static func warm_tint(cfg: CityConfig) -> Color:
-	return NO_TINT.lerp(cfg.zr_net_section_slot_warm, cfg.zr_net_section_slot_warm_k)
+	return NO_TINT.lerp(cfg.zr_net_section_slot_warm, cfg.zr_mo_room_warm_k)
 
 
 ## Our colour on a won room (v6 T4 W3).
@@ -502,3 +509,11 @@ static func _ids(d: Dictionary) -> Array:
 	var ids: Array = d.keys()
 	IdSort.sort_ids(ids)
 	return ids
+
+
+## The jack's light on a room (v6 T1 K9 / T5 K3): dark at `zr_mo_jack_dark_k` of its own while its wall is shut, its own light
+## as the wall reaches its own state (`natural`: how open the street keeps it); a room the street keeps shut stays as it is.
+static func jack_light(cfg: CityConfig, open: float, natural: float) -> float:
+	if natural <= 0.0:
+		return 1.0
+	return lerpf(cfg.zr_mo_jack_dark_k, 1.0, clampf(open / natural, 0.0, 1.0))

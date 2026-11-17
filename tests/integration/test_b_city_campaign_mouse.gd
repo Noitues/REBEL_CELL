@@ -92,6 +92,21 @@ func _press(m: String) -> bool:
 	if sc == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
 		v.call("click_room", int(m.substr(3)))
 		return true
+	if sc == BCampaignState.SCREEN_MAP and (m.begins_with("arm:") or m.begins_with("lmerge:")) and game.view.find_child("DoorMarket", true, false) != null:
+		# SC1: buying and merging live on the HQ Weapons screen (the map's MARKET door): open it, pick the offer, press
+		# its BUY / MERGE sticker
+		if not (game.overlay is BWeaponsScreen):
+			_close_overlay()
+			(game.view.find_child("DoorMarket", true, false) as Button).pressed.emit()
+		var ws := game.overlay as BWeaponsScreen
+		if ws == null or not ws.select_move(m):
+			return false
+		ws = game.overlay as BWeaponsScreen
+		var st: Variant = ws.buttons.get(m)
+		if not (st is Button) or not is_instance_valid(st) or (st as Button).disabled:
+			return false
+		(st as Button).pressed.emit()
+		return true
 	if sc == BCampaignState.SCREEN_MAP and (m.begins_with("arm:w:") or m.begins_with("lmerge:")):
 		# the armory and merge buttons belong to the picked operative: pick it on the crew list first
 		var oid: int = int(m.get_slice("@", 1).get_slice(":", 0)) if m.begins_with("arm:") else int(m.get_slice(":", 1))
@@ -100,6 +115,20 @@ func _press(m: String) -> bool:
 		if ob != null and not ob.button_pressed:
 			ob.pressed.emit()
 		v = game.view
+	if v is BRewardScreen and m != "reroll":
+		# SC3's reward page: press the offered thing (it selects), then its CONTINUE (it sends the move)
+		var rv := v as BRewardScreen
+		if m != "continue":
+			var item: Variant = rv.items.get(m)
+			if not (item is BaseButton) or not (item as BaseButton).is_visible_in_tree():
+				return false
+			(item as BaseButton).pressed.emit()
+			rv = game.view as BRewardScreen
+		var ok: Variant = rv.buttons.get(m)
+		if not (ok is Button) or (ok as Button).disabled:
+			return false
+		(ok as Button).pressed.emit()
+		return true
 	var b: Button = null
 	if game.overlay != null:
 		b = _find(game.overlay, m)

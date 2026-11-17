@@ -140,16 +140,16 @@ func test_static_framings() -> void:
 	assert_almost_eq(lc.project(_centres[ROOM]).x, VS.x * 0.5, 0.5, "review fix a: the lost room held in the middle")
 	assert_almost_eq(_wide.ortho / lc.ortho, _cfg.zr_mo_node_zoom, EPS, "held at the node framing")
 	var away: CityIsoCamera = CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.AWAY, _wide, _centres[ROOM])
-	_same_cam(away, CityZoomTo.city_pose(_cfg, _wide), "the jack-out ends on the jack-in's city pose")
+	_same_cam(away, CityZoomTo.cam_at(_cfg, CityZoomTo.city_pose(_cfg, _wide), _wide, 1.0 - _cfg.zr_mo_exit_rise_k), "the jack-out rises zr_mo_exit_rise_k of the way up the jack-in's path")
 	for mode: int in [CityZoomMotion.Mode.LANDED, CityZoomMotion.Mode.AWAY]:
 		for w: Dictionary in CityZoomMotion.static_walls(mode, ROOM, _natural).values():
 			assert_almost_eq(float(w["open"]), 0.0, EPS, "landed / away: every wall shut")
 
 
-## Review fix c: the combat room takes lane A's warm recessed slot look (zr_net_section_slot_warm, _k) at zr_mo_room_energy_k of
+## Review fix c: the combat room takes lane A's warm recessed slot look (zr_net_section_slot_warm, at zr_mo_room_warm_k) at zr_mo_room_energy_k of
 ## the street's light; won it turns our colour; the street's own rooms keep theirs.
 func test_the_combat_room_takes_the_warm_slot_look() -> void:
-	var warm: Color = Color.WHITE.lerp(_cfg.zr_net_section_slot_warm, _cfg.zr_net_section_slot_warm_k)
+	var warm: Color = Color.WHITE.lerp(_cfg.zr_net_section_slot_warm, _cfg.zr_mo_room_warm_k)
 	var c: Dictionary = CityZoomMotion.static_look(_cfg, CityZoomMotion.Mode.COMBAT)
 	assert_true((c["tint"] as Color).is_equal_approx(warm), "warm, from lane A's slot config")
 	assert_almost_eq(float(c["energy_k"]), _cfg.zr_mo_room_energy_k, EPS, "dimmed from the street's lit cutaway")
@@ -218,7 +218,7 @@ func test_the_jack_reveal_runs_left_to_right_and_back() -> void:
 	var mid: float = CityZoomMotion.entry_beats()[0] * 0.5
 	var w: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_ENTRY, mid, CityZoomMotion.Mode.LANDED, cx)
 	assert_gt(float(w[left]["open"]), float(w[right]["open"]), "the left room opens first")
-	var x: PackedFloat32Array = CityZoomMotion.exit_beats()
+	var x: PackedFloat32Array = CityZoomMotion.exit_beats(_cfg)
 	var cw: Dictionary = _ctx(CityZoomMotion.Mode.WIDE)
 	var w2: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_EXIT, x[0] + x[1] + x[2] * 0.5, CityZoomMotion.Mode.WIDE, cw)
 	assert_lt(float(w2[right]["open"]), float(w2[left]["open"]), "the right room closes first on the way out")
@@ -421,3 +421,143 @@ func test_reward_bits_from_the_items_land() -> void:
 	assert_false(fx.playing(), "landed")
 	assert_eq(done[0], 1, "done once")
 	assert_true(not is_instance_valid(page) or page.is_queued_for_deletion(), "the page is freed")
+
+
+## Batch 3 (v6 T1 K9 / T5 K3): the jack's REVEAL turns each room's front to bits left to right (opening) and the jack-out's
+## reverse right to left (closing), once per room; the jack-out tells the street when its dive back begins.
+func test_the_jack_turns_the_fronts_in_order() -> void:
+	var mo := BStreetMotion.new()
+	add_child_autofree(mo)
+	mo.setup(_cfg, null, null, null)
+	mo.natural = _natural.duplicate()
+	mo.framed(_wide, _recs())
+	if not BStreetMotion.animates():
+		pass_test("no animation here")
+		return
+	var seen: Array = []
+	mo.front_turned.connect(func(id: int, closing: bool) -> void: seen.append([id, closing]))
+	var dove: Array[int] = [0]
+	mo.dive_back.connect(func() -> void: dove[0] += 1)
+	mo.land()
+	mo.play(CityZoomMotion.K_ENTRY)
+	mo.hold = true
+	var dur: float = CityZoomMotion.duration(_cfg, CityZoomMotion.K_ENTRY)
+	for i in STEPS + 1:
+		mo.seek(dur * float(i) / float(STEPS))
+	var order: Dictionary = CityZoomMotion.order_lr(_wide, _centres)
+	var opened: Array = []
+	for e: Array in seen:
+		assert_false(bool(e[1]), "the REVEAL opens")
+		opened.append(int(e[0]))
+	var want: int = 0
+	for id: int in _natural:
+		if float(_natural[id]) > 0.0:
+			want += 1
+	assert_eq(opened.size(), want, "each open room's front once")
+	for i in range(1, opened.size()):
+		assert_true(float(order[opened[i]]) >= float(order[opened[i - 1]]), "left to right")
+	mo.hold = false
+	mo.complete_motion()
+	seen.clear()
+	mo.play(CityZoomMotion.K_EXIT)
+	mo.hold = true
+	var dx: float = CityZoomMotion.duration(_cfg, CityZoomMotion.K_EXIT)
+	for i in STEPS + 1:
+		mo.seek(dx * float(i) / float(STEPS))
+	assert_eq(seen.size(), want, "each front back to bits once")
+	for i in range(1, seen.size()):
+		assert_true(bool(seen[i][1]), "closing")
+		assert_true(float(order[int(seen[i][0])]) <= float(order[int(seen[i - 1][0])]), "right to left")
+	assert_eq(dove[0], 1, "the dive back is told once")
+
+
+## RC4b: a stacked underground room (tier 1 under a tier 0 room on one lot): T2 onto either frames that room in the middle with
+## only it open; the two rank and order deterministically (ties by id); T4 lost holds the lower room with its wall shut.
+func test_stacked_rooms_frame_and_cut_apart() -> void:
+	var centres: Dictionary = _centres.duplicate()
+	var top: Vector3 = centres[ROOM]
+	centres[7] = Vector3(top.x, -8.0, top.z)
+	var nat: Dictionary = _natural.duplicate()
+	nat[7] = 1.0
+	for room: int in [ROOM, 7]:
+		var rank: Dictionary = CityZoomMotion.ranks(centres, room)
+		var other: int = 7 if room == ROOM else ROOM
+		assert_eq(int(rank[other]), 1, "the room stacked on the same lot ranks first")
+		var cx: Dictionary = {"wide": _wide, "centre": centres[room], "room": room, "natural": nat, "lost": false,
+			"start": _wide, "rank": rank, "order": CityZoomMotion.order_lr(_wide, centres)}
+		var s: Dictionary = CityZoomMotion.state_at(_cfg, CityZoomMotion.K_T2, CityZoomMotion.duration(_cfg, CityZoomMotion.K_T2),
+			CityZoomMotion.Mode.WIDE, cx)
+		assert_almost_eq((s["cam"] as CityIsoCamera).project(centres[room]).x, VS.x * 0.5, 0.5, "room %d in the middle" % room)
+		assert_almost_eq(float((s["walls"] as Dictionary)[room]["open"]), 1.0, EPS, "room %d open" % room)
+		assert_almost_eq(float((s["walls"] as Dictionary)[other]["open"]), 0.0, EPS, "the stacked room %d shut" % other)
+		cx["lost"] = true
+		var l: Dictionary = CityZoomMotion.state_at(_cfg, CityZoomMotion.K_T4_LOST, CityZoomMotion.duration(_cfg, CityZoomMotion.K_T4_LOST),
+			CityZoomMotion.Mode.COMBAT_LOST, cx)
+		assert_almost_eq(float((l["walls"] as Dictionary)[room]["open"]), 0.0, EPS, "lost room %d shut" % room)
+		assert_almost_eq(float((l["walls"] as Dictionary)[other]["open"]), 1.0, EPS, "the stacked room %d back to its own" % other)
+	var o: Dictionary = CityZoomMotion.order_lr(_wide, centres)
+	assert_ne(float(o[ROOM]), float(o[7]), "stacked rooms still order apart (by id)")
+
+
+func test_the_jack_lights_rooms_with_their_walls() -> void:
+	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 0.0, 1.0), _cfg.zr_mo_jack_dark_k, EPS, "shut: dark")
+	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 1.0, 1.0), 1.0, EPS, "open: its own light")
+	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 0.5, 1.0), lerpf(_cfg.zr_mo_jack_dark_k, 1.0, 0.5), EPS, "between")
+	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 0.0, 0.0), 1.0, EPS, "a room the street keeps shut is left as it is")
+
+
+## SC3's seams (STATE_screens.md SC3): a reward screen's page under the frame blooms and rises (page_root), its alpha goes
+## through set_page_alpha, and the loss printout types in by set_reveal; the screen itself (scrim, frame) is left alone.
+func test_room_bits_use_sc3_page_seams() -> void:
+	var fx := BRoomFx.new()
+	add_child_autofree(fx)
+	if not BStreetMotion.animates():
+		pass_test("no animation here")
+		return
+	var won := SeamScreen.new()
+	add_child_autofree(won)
+	fx.bloom(Vector2(100, 100), won)
+	assert_almost_eq(won.alpha, 0.0, EPS, "the page starts hidden through set_page_alpha")
+	assert_almost_eq(won.modulate.a, 1.0, EPS, "the screen (scrim and frame) is not faded")
+	fx.seek(_cfg.zr_mo_bloom_from_s + _cfg.zr_mo_bloom_s * 0.5)
+	assert_true(won.page.scale.x < 1.0, "the page under the frame scales up from the room")
+	var lost := SeamScreen.new()
+	lost.paper = SeamPrintout.new()
+	add_child_autofree(lost)
+	add_child_autofree(lost.paper)
+	fx.loss_page(lost)
+	assert_almost_eq(lost.paper.k, 0.0, EPS, "the printout starts blank")
+	MotionSkip.complete_all(fx)
+	assert_almost_eq(won.alpha, 1.0, EPS, "the won page is in")
+	assert_eq(won.page.scale, Vector2.ONE, "the won page at its size")
+	assert_almost_eq(lost.paper.k, 1.0, EPS, "the printout typed in by set_reveal")
+	assert_eq(lost.page.position, Vector2.ZERO, "the loss page risen into place")
+
+
+## A reward screen as SC3 shows it to art (the page under its frame, the alpha seam, an optional printout).
+class SeamScreen:
+	extends Control
+	var page := Control.new()
+	var alpha: float = -1.0
+	var paper: SeamPrintout = null
+
+	func _init() -> void:
+		add_child(page)
+
+	func page_root() -> Control:
+		return page
+
+	func set_page_alpha(a: float) -> void:
+		alpha = a
+		page.modulate.a = a
+
+	func printout() -> SeamPrintout:
+		return paper
+
+
+class SeamPrintout:
+	extends Control
+	var k: float = -1.0
+
+	func set_reveal(p_k: float) -> void:
+		k = p_k

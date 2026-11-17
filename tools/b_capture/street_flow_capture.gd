@@ -23,10 +23,20 @@ const IDLE_FRAMES := 20
 const STEP_CAP := 900
 const SETTLE := 30
 const JPG_Q := 0.9
+## Frames to let the window resize land.
+const SIZE_SETTLE := 10
 
 var _out := "user://street_flow"
 var _seed := 7
 var _fps := 30.0
+## The window (and so the frames) size: Settings applies its own resolution to the quiet window over --resolution.
+var _size := Vector2i(1920, 1080)
+## Stop after this step (empty: the whole flow).
+var _only := ""
+## "clear": every fight won, the street played to its end (t5_cleared), T2 onto an underground tier-1 room when one is offered
+## (t2_tier1, RC4b stacked rooms).
+var _mode := ""
+var _tier1_done := false
 var game: BGame = null
 
 
@@ -38,10 +48,24 @@ func _ready() -> void:
 			_seed = int(a.trim_prefix("--seed="))
 		elif a.begins_with("--fps="):
 			_fps = float(a.trim_prefix("--fps="))
+		elif a.begins_with("--size="):
+			var wh: PackedStringArray = a.trim_prefix("--size=").split("x")
+			_size = Vector2i(int(wh[0]), int(wh[1]))
+		elif a.begins_with("--only="):
+			_only = a.trim_prefix("--only=")
+		elif a.begins_with("--mode="):
+			_mode = a.trim_prefix("--mode=")
+	_size_window()
 	DirAccess.make_dir_recursive_absolute(_out)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
 	_run.call_deferred()
+
+
+## The quiet window at `_size` (Settings.resolution, not saved).
+func _size_window() -> void:
+	Settings.resolution = _size
+	Settings.apply_display()
 
 
 func _frames(n: int) -> void:
@@ -54,6 +78,8 @@ func _shot(file: String) -> void:
 	var path: String = _out.path_join(file)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var img: Image = get_viewport().get_texture().get_image()
+	if img.get_size() != _size:
+		img.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)  # the display's scale can size the window in its own pixels
 	if path.ends_with(".png"):
 		img.save_png(path)
 	else:
@@ -90,16 +116,16 @@ func _busy() -> bool:
 
 ## Films every frame from now until nothing has played for IDLE_FRAMES frames; the camera's pitch logged per frame.
 func _film(step: String) -> void:
-	var rows: PackedStringArray = PackedStringArray(["frame,t,pitch,ortho,kind,mode,screen"])
+	var rows: PackedStringArray = PackedStringArray(["frame,t,pitch,ortho,kind,mode,screen,zooming,whole_look,plate"])
 	var idle: int = 0
 	var n: int = 0
 	while n < STEP_CAP and idle < IDLE_FRAMES:
 		await _shot("%s/f_%04d.jpg" % [step, n])
 		var mo: BStreetMotion = _motion()
 		var cam: CityIsoCamera = (mo.last.get("cam") as CityIsoCamera) if mo != null and not mo.last.is_empty() else null
-		rows.append("%d,%.4f,%s,%s,%s,%s,%s" % [n, float(n) / _fps, ("%.3f" % cam.pitch_deg) if cam != null else "",
+		rows.append("%d,%.4f,%s,%s,%s,%s,%s,%s" % [n, float(n) / _fps, ("%.3f" % cam.pitch_deg) if cam != null else "",
 			("%.3f" % cam.ortho) if cam != null else "", String(mo.kind) if mo != null else "", str(mo.mode) if mo != null else "",
-			game.gs.c.screen])
+			game.gs.c.screen, _look_flags()])
 		idle = 0 if _busy() else idle + 1
 		n += 1
 	var f := FileAccess.open(_out.path_join(step + ".csv"), FileAccess.WRITE)
@@ -112,6 +138,8 @@ func _film(step: String) -> void:
 		var v: Control = _street()
 		print("MOTIONCAP %s room=%d room_px=%s view_pos=%s" % [step, mo2.room, str(mo2.room_px(mo2.room, v.size)),
 			str(v.global_position)])
+	if step == _only:
+		get_tree().quit(0)
 
 
 ## The next room most central on screen (ties by id).
@@ -138,6 +166,11 @@ func _wait_idle() -> void:
 
 
 func _run() -> void:
+	await _frames(3)
+	_size_window()
+	await _frames(3)
+	await _frames(SIZE_SETTLE)
+	print("MOTIONCAP frame size %s" % str(get_viewport().get_texture().get_size()))
 	game.new_campaign(_seed)
 	print("MOTIONCAP seed=%d city_seed=%d fixed_fps=%d" % [_seed, game.gs.c.city_seed, Engine.physics_ticks_per_second])
 	var jacked := false
@@ -151,9 +184,17 @@ func _run() -> void:
 			await _wait_idle()
 			var v: Control = _street()
 			if v != null and bool(v.call("can_dock")):
+				if _mode == "clear":
+					var t1: int = -1 if _tier1_done else _tier1_option(v)
+					if t1 >= 0:
+						_tier1_done = true
+						game.apply_intent("go:%d" % t1)
+						print("MOTIONCAP go tier1 %d lot=%s" % [t1, str(game.gs.room_lot(t1))])
+						await _film("t2_tier1")
+						continue
 				var pick: int = _central_option(v)
 				var nd: StreetNodeState = c.street.node(pick) if pick >= 0 else null
-				if nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK) and (not won_done or not lose):
+				if _mode != "clear" and nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK) and (not won_done or not lose):
 					lose = won_done
 					var r: Dictionary = game.apply_intent("go:%d" % pick)
 					print("MOTIONCAP go %d type=%s ok=%s lose=%s" % [pick, nd.type, str(r["ok"]), str(lose)])
@@ -185,6 +226,10 @@ func _run() -> void:
 			won_done = true
 			await _film("t4_won")
 			await _shot("t4_won_end.png")
+		elif _mode == "clear" and jacked and screen0 != BCampaignState.SCREEN_MAP and screen1 == BCampaignState.SCREEN_MAP:
+			await _film("t5_cleared")
+			await _shot("t5_cleared_end.png")
+			break
 		elif screen0 == BCampaignState.SCREEN_REWARD and lose and not lost_done and screen1 == BCampaignState.SCREEN_MAP:
 			lost_done = true
 			await _film("t5_lost")
@@ -197,3 +242,23 @@ func _run() -> void:
 	print("MOTIONCAP done jack=%s won=%s lost=%s" % [str(jacked), str(won_done), str(lost_done)])
 	await _frames(5)
 	get_tree().quit(0)
+
+
+## The street's look state for the log: zooming (the dive), the city's whole-city look, the plate dress shown.
+func _look_flags() -> String:
+	var v: Control = _street()
+	if v == null:
+		return ",,"
+	var city: CityView3D = v.get("_city")
+	var pl: CityNetrunPlate = v.get("plate")
+	return "%s,%s,%s" % [str(v.call("zooming")), str(city.whole_look) if city != null else "", str(pl.shown) if pl != null else ""]
+
+
+## An offered room underground (tier 1 or deeper, RC4b), ties by id; -1 when none.
+func _tier1_option(v: Control) -> int:
+	var ids: Array = (v.call("next_ids") as Array).duplicate()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		if int(game.gs.room_lot(int(id)).get("tier", 0)) >= 1:
+			return int(id)
+	return -1
