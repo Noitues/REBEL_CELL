@@ -30,3 +30,11 @@ func _mount() -> void:
 		get_tree().quit(1)
 		return
 	add_child(ps.instantiate())
+
+
+## Harness only (build owns BGame's dev TopBar and will add a player-view toggle): the critic sees the player view, so
+## every BGame's TopBar is made invisible by alpha (it stays laid out: the reward flights aim at its credits label).
+func _process(_delta: float) -> void:
+	for n in find_children("TopBar", "HBoxContainer", true, false):
+		if n.get_parent() is BGame:
+			(n as CanvasItem).modulate.a = 0.0

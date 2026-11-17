@@ -142,10 +142,11 @@ func _busiest_wedge(fc: Dictionary) -> int:
 		n[t] = int(n.get(t, 0)) + 1
 	var best: int = -1
 	var best_n: int = 0
-	var keys: Array = n.keys()
-	keys.sort()
-	for k in keys:
-		if int(n[k]) > best_n:
+	var top: int = -1
+	for k in n.keys():
+		top = maxi(top, int(k))
+	for k in top + 1:  # ascending wedge index: the lowest wins a tie
+		if n.has(k) and int(n[k]) > best_n:
 			best_n = int(n[k])
 			best = int(k)
 	return best
