@@ -33,6 +33,10 @@ var _fps := 30.0
 var _size := Vector2i(1920, 1080)
 ## Stop after this step (empty: the whole flow).
 var _only := ""
+## "clear": every fight won, the street played to its end (t5_cleared), T2 onto an underground tier-1 room when one is offered
+## (t2_tier1, RC4b stacked rooms).
+var _mode := ""
+var _tier1_done := false
 var game: BGame = null
 
 
@@ -49,6 +53,8 @@ func _ready() -> void:
 			_size = Vector2i(int(wh[0]), int(wh[1]))
 		elif a.begins_with("--only="):
 			_only = a.trim_prefix("--only=")
+		elif a.begins_with("--mode="):
+			_mode = a.trim_prefix("--mode=")
 	_size_window()
 	DirAccess.make_dir_recursive_absolute(_out)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
@@ -178,9 +184,17 @@ func _run() -> void:
 			await _wait_idle()
 			var v: Control = _street()
 			if v != null and bool(v.call("can_dock")):
+				if _mode == "clear":
+					var t1: int = -1 if _tier1_done else _tier1_option(v)
+					if t1 >= 0:
+						_tier1_done = true
+						game.apply_intent("go:%d" % t1)
+						print("MOTIONCAP go tier1 %d lot=%s" % [t1, str(game.gs.room_lot(t1))])
+						await _film("t2_tier1")
+						continue
 				var pick: int = _central_option(v)
 				var nd: StreetNodeState = c.street.node(pick) if pick >= 0 else null
-				if nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK) and (not won_done or not lose):
+				if _mode != "clear" and nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK) and (not won_done or not lose):
 					lose = won_done
 					var r: Dictionary = game.apply_intent("go:%d" % pick)
 					print("MOTIONCAP go %d type=%s ok=%s lose=%s" % [pick, nd.type, str(r["ok"]), str(lose)])
@@ -212,6 +226,10 @@ func _run() -> void:
 			won_done = true
 			await _film("t4_won")
 			await _shot("t4_won_end.png")
+		elif _mode == "clear" and jacked and screen0 != BCampaignState.SCREEN_MAP and screen1 == BCampaignState.SCREEN_MAP:
+			await _film("t5_cleared")
+			await _shot("t5_cleared_end.png")
+			break
 		elif screen0 == BCampaignState.SCREEN_REWARD and lose and not lost_done and screen1 == BCampaignState.SCREEN_MAP:
 			lost_done = true
 			await _film("t5_lost")
@@ -234,3 +252,13 @@ func _look_flags() -> String:
 	var city: CityView3D = v.get("_city")
 	var pl: CityNetrunPlate = v.get("plate")
 	return "%s,%s,%s" % [str(v.call("zooming")), str(city.whole_look) if city != null else "", str(pl.shown) if pl != null else ""]
+
+
+## An offered room underground (tier 1 or deeper, RC4b), ties by id; -1 when none.
+func _tier1_option(v: Control) -> int:
+	var ids: Array = (v.call("next_ids") as Array).duplicate()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		if int(game.gs.room_lot(int(id)).get("tier", 0)) >= 1:
+			return int(id)
+	return -1
