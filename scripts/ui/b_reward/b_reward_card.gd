@@ -98,10 +98,15 @@ func _build() -> void:
 	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
 	var name_px: int = UiTheme.font_px(UiTheme.LABEL if not mini else UiTheme.CAPTION)
 	var disc: float = _disc_r() * 2.0 + UiTheme.SP_XS
+	# critic reward r1 (reward_16): a long name shrinks to its title row (CardIconLook.name_min_px at the least)
+	var room: float = size.x - pad * 2.0 - disc
+	var name_w: float = Palette.display().get_string_size(_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, name_px).x
+	if name_w > room:
+		name_px = maxi(CardIconLook.shared().name_min_px, floori(name_px * room / name_w))
 	var nm := BRewardLook.text(_name(), Palette.display(), name_px, Palette.TEXT_HI)
 	nm.name = "Name"
 	nm.position = Vector2(pad + disc, pad)
-	nm.size = Vector2(size.x - pad * 2.0 - disc, name_px + 6.0)
+	nm.size = Vector2(room, name_px + 6.0)
 	nm.clip_text = true
 	_holder.add_child(nm)
 	if mini:
