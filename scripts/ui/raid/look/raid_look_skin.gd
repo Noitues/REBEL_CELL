@@ -391,7 +391,7 @@ func lay_pencil() -> void:
 		_lay_roster()
 	if stop_layer != null and is_instance_valid(stop_layer) and stop_layer.is_inside_tree():
 		_lay_stops()
-	if facts_look != null and is_instance_valid(facts_look) and facts_look.is_inside_tree():
+	if facts_look != null and is_instance_valid(facts_look) and facts_look.is_visible_in_tree():  # critic r1: no page marks while the page is not shown
 		_lay_report()
 	pen.end()
 
