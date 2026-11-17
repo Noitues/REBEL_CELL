@@ -111,8 +111,8 @@ func refresh() -> void:
 	_build_head()
 	_build_doors()
 	_build_page(page)
-	if note != "":
-		# critic UI r1 (HQ): the answer is a grease-pencil note on the glass (red: refused), never a console line
+	if note != "" and note_refused:
+		# critic UI r1 (HQ): a refusal is a red grease-pencil note on the glass, never a console line; a done buy shows on the board itself
 		var n := PencilNote.new(note, Palette.PENCIL_THREAT if note_refused else Palette.PENCIL_PLAN, NOTE_TILT)
 		n.name = "Note"
 		n.position = Vector2(DOOR_W + 24.0, REF.y - NOTE_H - 8.0)

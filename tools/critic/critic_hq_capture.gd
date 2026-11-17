@@ -3,10 +3,10 @@ extends Node
 ## have no city (golden mode draws the 2D site grid), so the screens over the map are shot on a seeded city campaign
 ## (default seed 7) played through BGame by tests/helpers/b_flow_driver.gd to the map after its first netrun. The states
 ## play does not reach there are set on the shown session (a capture tool, never game code): a recruit pool, credits,
-## no offer, a full crew at 0 credits (a paid hire it cannot afford), HQ damage. The talent pick waiting is an aftermath
-## move, so that one shot replays golden seed 2 to its first aftermath with an offer (as b_sc1_capture). Shots:
+## no offer, HQ damage. The talent pick waiting is an aftermath move, so that one shot replays golden seed 2 to its first
+## aftermath with an offer (as b_sc1_capture). Shots:
 ##   recruit, recruit_no_offer, weapons, weapons_bought_sold, weapons_cant_afford, talents_dossier, defense,
-##   defense_stage3, recruit_cant_afford (paid), talents_pick_waiting
+##   defense_stage3, talents_pick_waiting
 ## Windowed only, through the critic_hires wrapper:
 ##   python tools/run_windowed.py --log <log> -- --resolution 1920x1080 res://tools/critic/critic_hires.tscn -- \
 ##       --tool=res://tools/critic/critic_hq_capture.tscn --out=<dir> [--seed=7]
@@ -164,18 +164,8 @@ func _run() -> void:
 	await _shot("defense_stage3")
 	c.hq_hp = hp0
 	game._close_overlay()
-	# Recruit, paid: hire (free while short) up to the crew places, a fresh pool, 0 credits
-	for i in gs.K.lv("crewPlaces"):
-		if c.crew.size() >= gs.K.lv("crewPlaces") or not c.rcand_on or c.rcand.is_empty():
-			break
-		game.apply_intent("recruit:" + c.rcand[0].cls)
-	gs.refresh_rcand()
-	c.credits = 0
-	game.refresh()
-	game.open_workshop(BWorkshopScreen.TAB_RECRUIT)
-	print("critic_hq_capture: crew %d pool %s cost %d" % [c.crew.size(), c.rcand_on, gs.recruit_cost()])
-	await _shot("recruit_cant_afford")
-	game._close_overlay()
+	# No paid-hire shot: a hire is free while the crew is short (recruitFreeShort) and the pool is empty once every class
+	# is in the cell (crewPlaces == the class count), so the rules never reach a recruit the cell cannot afford.
 	await _talents_pick()
 	print("critic_hq_capture: done")
 	get_tree().quit(0)

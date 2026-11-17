@@ -34,6 +34,7 @@ TOOLS: dict[str, str] = {
     "sc3": "res://tools/b_capture/b_sc3_capture.tscn",
     "sc2": "res://tools/b_capture/b_sc2_capture.tscn",
     "g3": "res://tools/b_capture/b_g3_capture.tscn",
+    "hq": "res://tools/critic/critic_hq_capture.tscn",
     "sc1": "res://tools/b_capture/b_sc1_capture.tscn",
     "look": "res://tools/b_capture/b_look_capture.tscn",
     "sc3b": "res://tools/b_capture/b_sc3b_capture.tscn",
@@ -79,16 +80,15 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
     ("reward", "field_supply_resupply", "sc2", ["d_resupply"],
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref(*B107, "raid", "raid_d_site_falls.png")]),
     ("reward", "mainframe_shop", "g3", ["00_shop"], [ref("round33_shop", "shop_v3_layout.png")]),
-    ("hq", "recruit", "sc1", ["01_recruit"], [ref(*B107, "hq_recruit.png")]),
-    ("hq", "recruit_cant_afford", "sc1", ["02_recruit_cant_afford"], [ref(*B107, "hq_recruit.png")]),
-    ("hq", "recruit_no_offer", "sc1", ["03_recruit_no_offer"], [ref(*B107, "hq_recruit.png")]),
-    ("hq", "weapons_stash", "sc1", ["04_weapons"], [ref(*B107, "hq_weapons.png"), ref("glyphs_hq", "glyph_sheet.png")]),
-    ("hq", "weapons_bought_sold", "sc1", ["05_weapons_bought_sold"], [ref(*B107, "hq_weapons.png"), ref("glyphs_hq", "b108_sheet.png")]),
-    ("hq", "weapons_cant_afford", "sc1", ["06_weapons_cant_afford"], [ref(*B107, "hq_weapons.png")]),
-    ("hq", "talents_dossier", "sc1", ["07_talents_map"], [ref(*B107, "hq_talents.png")]),
-    ("hq", "talents_pick_waiting", "sc1", ["08_talents_pick_waiting"], [ref(*B107, "hq_talents.png")]),
-    ("hq", "defense_over_map", "g3", ["02_hq_workshop"], [ref("round42_hq_room", "hq_actions.png"), ref("round42_hq_room", "hq_room.png")]),
-    ("hq", "defense_stage3", "look", ["hq_workshop_stage3"], [ref("round42_hq_room", "hq_actions.png"), ref("round42_hq_room", "hq_room.png")]),
+    ("hq", "recruit", "hq", ["recruit"], [ref(*B107, "hq_recruit.png")]),
+    ("hq", "recruit_no_offer", "hq", ["recruit_no_offer"], [ref(*B107, "hq_recruit.png")]),
+    ("hq", "weapons_stash", "hq", ["weapons"], [ref(*B107, "hq_weapons.png"), ref("glyphs_hq", "glyph_sheet.png")]),
+    ("hq", "weapons_bought_sold", "hq", ["weapons_bought_sold"], [ref(*B107, "hq_weapons.png"), ref("glyphs_hq", "b108_sheet.png")]),
+    ("hq", "weapons_cant_afford", "hq", ["weapons_cant_afford"], [ref(*B107, "hq_weapons.png")]),
+    ("hq", "talents_dossier", "hq", ["talents_dossier"], [ref(*B107, "hq_talents.png")]),
+    ("hq", "talents_pick_waiting", "hq", ["talents_pick_waiting"], [ref(*B107, "hq_talents.png")]),
+    ("hq", "defense_over_map", "hq", ["defense"], [ref("round42_hq_room", "hq_actions.png"), ref("round42_hq_room", "hq_room.png")]),
+    ("hq", "defense_stage3", "hq", ["defense_stage3"], [ref("round42_hq_room", "hq_actions.png"), ref("round42_hq_room", "hq_room.png")]),
     ("hq", "damage_stage_0", "look", ["hq_stage_0"], [ref("round42_hq_room", "hq_room.png")]),
     ("hq", "damage_stage_1", "look", ["hq_stage_1"], [ref("round42_hq_room", "hq_room.png")]),
     ("hq", "damage_stage_2", "look", ["hq_stage_2"], [ref("round42_hq_room", "hq_room.png")]),
@@ -159,7 +159,10 @@ def main() -> int:
     ap.add_argument("--out", required=True, help="round dir, e.g. D:/rc_tmp/critic/ui/r0")
     ap.add_argument("--tools", default=",".join(TOOLS), help="comma list of tool keys to run: " + ",".join(TOOLS))
     ap.add_argument("--no-capture", action="store_true", help="only copy from the stage, write manifest and sheets")
+    ap.add_argument("--groups", default=",".join(GROUPS),
+                    help="groups to (re)write; the round's manifest keeps the other groups' entries as they are")
     a = ap.parse_args()
+    groups = [g for g in a.groups.split(",") if g]
     out = Path(a.out)
     stage = out / "_stage"
     logs = out / "_logs"
@@ -171,9 +174,14 @@ def main() -> int:
             status[key] = run_tool(key, stage, logs)
             print(f"tool {key}: exit {status[key]}", flush=True)
     manifest: list[dict] = []
+    old = out / "manifest.json"
+    if old.exists():
+        manifest = [e for e in json.loads(old.read_text(encoding="utf-8")) if e["group"] not in groups]
     missing: list[str] = []
     n_of: dict[str, int] = {}
     for group, state, tool, stems, refs in SHOTS:
+        if group not in groups:
+            continue
         src = next((stage / tool / f"{s}.png" for s in stems if (stage / tool / f"{s}.png").exists()), None)
         if src is None:
             missing.append(f"{group}/{state} ({tool}: {', '.join(stems)})")
@@ -184,7 +192,7 @@ def main() -> int:
         manifest.append({"file": str(out / name).replace("\\", "/"), "group": group, "state": state, "refs": refs,
                          "source": f"{TOOLS[tool]} :: {src.name}"})
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    for g in GROUPS:
+    for g in groups:
         seen: list[str] = []
         for e in manifest:
             if e["group"] == g:
