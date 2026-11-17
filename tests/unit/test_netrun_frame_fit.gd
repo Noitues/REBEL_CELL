@@ -19,6 +19,8 @@ const PROJ_TOL := 0.75
 var _cfg: CityConfig = null
 ## Rooms checked on tall buildings (RC4: a room framed below its roof, frame_bu under height_bu).
 var _tall: int = 0
+## Stacked underground room pairs checked (RC4b: a tier-1 room under the tier-0 room on the same run lot).
+var _stacked: int = 0
 
 
 func before_all() -> void:
@@ -93,6 +95,8 @@ func _check(tag: String, gs: BCampaignSession, m: CityModel, vs: Vector2, c3: Ca
 	c3.global_transform = cam.transform()
 	var inner: Rect2 = BStreetStage.fit_inner(_cfg, SV.safe_rect_of(vs)).grow(0.5)
 	var n := 0
+	var slot_rects: Dictionary = {}
+	var slot_x: Dictionary = {}
 	var ids: Array = (fit["rooms"] as Dictionary).keys()
 	IdSort.sort_ids(ids)
 	for id in ids:
@@ -109,6 +113,22 @@ func _check(tag: String, gs: BCampaignSession, m: CityModel, vs: Vector2, c3: Ca
 			assert_true(inner.has_point(p), "%s: room %d corner %s in frame %s" % [tag, int(id), str(p), str(inner)])
 		var hr: Rect2 = BStreetStage.pose_room_rect(_cfg, cam, rec, m.ground_at, func(w: Vector3) -> Vector2: return c3.unproject_position(w))
 		assert_true(inner.encloses(hr), "%s: room %d hit rect %s in frame" % [tag, int(id), str(hr)])
+		if BStreetStage.plate_level(rec) == "slot":
+			slot_rects[int(id)] = hr
+			slot_x[int(id)] = Vector2(float(rec.get("x_along_bu", 0.0)), float(int(rec.get("tier", 0))))
+	# RC4b (the lower tier is the main stage; stacked tier 0 / tier 1 rooms on one lot): every two section-slot rooms are distinct
+	# selectable nodes, their hit rects never overlap
+	var sids: Array = slot_rects.keys()
+	IdSort.sort_ids(sids)
+	for i in sids.size():
+		for j in range(i + 1, sids.size()):
+			var xa: Vector2 = slot_x[sids[i]]
+			var xb: Vector2 = slot_x[sids[j]]
+			if absf(xa.x - xb.x) < 0.01 and xa.y != xb.y:
+				_stacked += 1  # stacked: tier 0 and tier 1 on one run lot
+			var a: Rect2 = slot_rects[sids[i]]
+			var b: Rect2 = slot_rects[sids[j]]
+			assert_false(a.intersects(b), "%s: slot rooms %d and %d overlap on screen (%s, %s)" % [tag, int(sids[i]), int(sids[j]), str(a), str(b)])
 	assert_true(BStreetStage.rooms_in_frame(_cfg, cam, (fit["rooms"] as Dictionary).values(), SV.safe_rect_of(vs), m.ground_at),
 		"%s: rooms_in_frame" % tag)
 	assert_eq(_fit(gs, m, vs)["pose"]["cam"].target, cam.target, "%s: pure (same inputs, same pose)" % tag)
@@ -168,6 +188,7 @@ func test_every_room_node_stays_in_frame_for_seeds_1_to_8() -> void:
 			if mv == "" or not bool(gs.move(mv)["ok"]):
 				break
 	seen["tall_rooms"] = _tall
+	seen["stacked_rooms"] = _stacked
 	gut.p("frame fit, seeds 1-8: %s" % str(seen))
 	assert_eq(int(seen["land"]), SEEDS.size(), "every campaign's landing checked")
 	assert_gt(int(seen["mid"]), 0, "mid steps checked")

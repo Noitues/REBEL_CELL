@@ -161,6 +161,24 @@ static func corners(box: Dictionary) -> Array[Vector3]:
 	return out
 
 
+## The 4 world corners of box `box`'s open front (the face toward the camera, -t): bottom left, bottom right, top left, top
+## right along s. [] for an empty box.
+static func front_face(box: Dictionary) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if box.is_empty():
+		return out
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - t * h.z
+	for sy in [-1.0, 1.0]:
+		for sx in [-1.0, 1.0]:
+			var q: Vector2 = f + s * (h.x * sx)
+			out.append(Vector3(q.x, c.y + h.y * sy, q.y))
+	return out
+
+
 ## True when world point `w` lies inside box `box` (grown `pad` BU).
 static func box_has(box: Dictionary, w: Vector3, pad: float = 0.0) -> bool:
 	if box.is_empty():

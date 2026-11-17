@@ -13665,6 +13665,10 @@ cut and no fade, the camera only keeps every room node in frame; RC4 rooms on th
   react to the post's exposure, spill, bloom, wet reflection, haze or fog, nor to hiding the neon mesh, the shop band, the
   roof props, the section, the lanes or the pocket / Solace parks (probes in the pass log). Open item for art: find the layer
   and fix it at the source, then drop the tame.
+- **Slot rooms as distinct nodes (RC4b: underground about half the rooms, rows on adjacent lots, tier 0 / tier 1 stacked on one
+  lot)**: a section slot's hit rect and anchor are its open front in the wall plane (mid-height left / right, top / bottom
+  middles: `BStreetStage._front_cross`), not its whole box, whose depth into the wall and leaning edges reached over the
+  neighbour's. The frame-fit test asserts no two slot rooms' hit rects overlap (seeds 1-8: 21 stacked pairs checked).
 - **Value band**: `zr_net_exposure` 1.35 -> 1.12 (the fade gone and the brighter band and gallery lifted the median).
 - Open questions for the designer: (a) the fit may widen the frame up to `zr_net_fit_dist_max_k` x the plate's when a run's
   rooms spread wide or high; past that the rooms are centred and may touch the margin. Is a wider-than-plate frame acceptable,

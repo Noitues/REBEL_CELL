@@ -153,8 +153,27 @@ static func fit_in_rect(cam: CityIsoCamera, pts: Array[Vector3], margin: float, 
 ## the view placed it on its drawn building, else from the record's cell): a street room on its building's ground-floor
 ## storefront facing the street, an underground room (RC2) below grade under its open lot. The room's anchor for the
 ## framing, the hit rect and the cutaway.
+## A section-slot room (pass 2, RC4b: rows of underground rooms on neighbouring lots, stacked tiers) anchors on its open front
+## in the wall plane, not its box's middle deep in the wall.
 static func _marker_world(cfg: CityConfig, rec: Dictionary, ground_y: float) -> Vector3:
-	return _box_of(cfg, rec, ground_y)["centre"]
+	var box: Dictionary = _box_of(cfg, rec, ground_y)
+	if _is_slot(rec):
+		var pts: Array[Vector3] = BStreetRooms.front_face(box)
+		return (pts[0] + pts[3]) * 0.5
+	return box["centre"]
+
+
+## The open front's mid-height left and right points and its top and bottom middles: a hit rect inside the face (the face's
+## vertical edges lean in perspective away from the frame's middle; their bounds would reach over the neighbour's).
+static func _front_cross(box: Dictionary) -> Array[Vector3]:
+	var f: Array[Vector3] = BStreetRooms.front_face(box)
+	if f.size() < 4:
+		return f
+	return [(f[0] + f[2]) * 0.5, (f[1] + f[3]) * 0.5, (f[0] + f[1]) * 0.5, (f[2] + f[3]) * 0.5]
+
+
+static func _is_slot(rec: Dictionary) -> bool:
+	return not (rec.get("slot", {}) as Dictionary).is_empty() and not (rec.get("box", {}) as Dictionary).is_empty()
 
 
 ## Room `rec`'s box: its "box" (placed by the view) or BStreetRooms.room_box on its cell.
@@ -163,12 +182,15 @@ static func _box_of(cfg: CityConfig, rec: Dictionary, ground_y: float) -> Dictio
 	return box if not box.is_empty() else BStreetRooms.room_box(cfg, rec, ground_y)
 
 
-## The screen size (px) of room `rec`'s box placed by `px(world) -> Vector2` (its corners' bounds); Vector2.ZERO when a corner
-## is behind the eye.
+## The screen size (px) of room `rec`'s box placed by `px(world) -> Vector2` (its corners' bounds; a section slot's open front
+## only); Vector2.ZERO when a corner is behind the eye.
 static func _box_px(cfg: CityConfig, rec: Dictionary, ground_y: float, px: Callable) -> Vector2:
 	var r := Rect2()
 	var first := true
-	for w: Vector3 in BStreetRooms.corners(_box_of(cfg, rec, ground_y)):
+	var box: Dictionary = _box_of(cfg, rec, ground_y)
+	# a section slot's hit rect is its open front (the box's depth runs into the wall and, in perspective, spreads over its
+	# neighbours': RC4b's rows of underground rooms on adjacent lots stay distinct nodes)
+	for w: Vector3 in (_front_cross(box) if _is_slot(rec) else BStreetRooms.corners(box)):
 		var p: Vector2 = px.call(w)
 		if p == Vector2.INF:
 			return Vector2.ZERO
