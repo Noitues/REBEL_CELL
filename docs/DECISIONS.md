@@ -13969,3 +13969,19 @@ interiors with depth.
 - Open questions for the designer: (a) rooms not yet reachable keep their wall shut (the AHEAD state), so most frontage rooms
   read as plain building at the landing, unlike the plate where every room is lit; open them all at the landing? (b) the bio
   lab's light colour (it borrows the server rack's).
+
+## Card pictograms (art-pass branch art/card-icons, 2026-11-17)
+
+- Every Campaign B card (`content/b/card`, 180 incl. the 6 junk cards and the 14 uniques) has its own pictogram:
+  `assets/cards/icons/card_<proto id lower>.png`, 256 px white on transparent on the 512 raid-glyph grid (strokes >= 40/512,
+  cut-outs >= 24/512), imported with mipmaps; `manifest.json` there names the generator (art-pass
+  `docs/concepts/card_icons/src/card_icons.py`) and each idea. No two are twins at 16 px (soft IoU < 0.68).
+- The card -> icon map is view-side content, `content/config/card_icon_look.tres` (CardIconLook, keyed by proto id), not a
+  field on the generated card .tres files: no schema change. `CardIcons.draw` draws one with the B-107 plates' soft dark
+  drop; a card the map does not name keeps its kind's die-cut silhouette.
+- Reward pages (BRewardCard): the pictogram replaces the kind glyph in the art field (box = min(0.5 w, 0.74 h), the plate's
+  net_card). Fight hand (BFightView program sticker): the kind die-cut stays the sticker; the pictogram rides its top edge
+  (box 0.46 of the body height, a dark keyline) above the name, greyed with the sticker.
+- The legacy wheel cards (`content/cards`, CardData, 71 files) are not drawn by the B screens and get no icons here.
+- Open question for the designer: the fight hand placement (on the sticker's top edge) is a proposal; a plate for the
+  hand with pictograms would settle it.
