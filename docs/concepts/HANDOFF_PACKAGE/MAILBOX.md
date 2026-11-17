@@ -1894,3 +1894,19 @@ action mapped to a physical object; (2) realism and polish (materials, light, sc
 (3) the judge's grafts (unaffordable states, capacity lines, HQ damage in the scene tied to REPAIR, dashed unbuilt
 VAULT, BUILD priority stack). Judged blind vs 8.5 with the layout reasoning shown. Structure / wiring goes to build once
 the layout settles. Concept: D:/rc_tmp/critic/alts/hq/ (alt_A2.png, den_plan.png, DEN_LAYOUT.md).
+
+### A-166 · 2026-11-17 · Designer ruling: fight alternatives (none fits the narrative) · LOG
+Relayed by build (2026-11-17). Blind judge had C Citadel 8.0, B Clinical Deface 7.5, A Workbench 6.5, current 3.5.
+- **C out** despite its 8.0: tower heights would block the slices behind them; the narrative doesn't read.
+- **A out:** half-reads as hacking in on the laptop, the rest loses immersion. **No physical buttons in any look**
+  (the tactile SEND IT is out everywhere).
+- **B** is the cleanest; the stolen badge fits a physical break-in coupled with our hack-in. But stark bright white
+  against our black stickers is wrong.
+Next, both:
+1. **B2:** Clinical Deface in OUR palettes (scripts/ui/kit/palette.gd / palette_skins.gd: dark grounds, sticker colors),
+   not Solace's white medical UI. Story kept: Solace's own fight software vandalized and hijacked by the cell (stolen
+   badge, spray, sticker over COMMIT). The exact fight forecast returns to its card slot (GDD 2.9).
+2. **New alternatives round (2-3)**, each driven by a stated story idea: the cell infiltrates a corp node (physical
+   break-in + hack-in), the guerrilla crawl to corp HQ, Solace. No physical buttons; no 3D geometry occluding slices.
+One fresh blind judge scores B2 and the new alternatives side by side vs 8.5; frames + scores to the designer.
+Concepts: D:/rc_tmp/critic/alts/fight/alt_B2.png, D:/rc_tmp/critic/alts/fight_n/.
