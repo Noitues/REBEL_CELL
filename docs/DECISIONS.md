@@ -34,6 +34,30 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B SC3: the netrun room reward pages and the lost room's printout (B-107 plates, A-150)
+View only; no rule, schema or content changes. `scripts/ui/b_reward/` (BRewardScreen for SCREEN_REWARD / SCREEN_EVENT,
+BRewardCard, BLossPrintout, BRewardLook); the MAINFRAME shop stays on `b_offer_view.gd` (not this slice).
+1. **Pick, then CONTINUE.** A press on a card / implant tile / TERMINAL panel / SKIP selects it (the plates' lifted, lime
+   state); CONTINUE (TAKE IT, GRID VIEW; Space) sends the selected picks as the rules' moves, one input each; picks left
+   unselected stay open. REROLL (a rules move the plates do not draw) is kept as a small chip beside SKIP.
+2. **Words:** the names pass forbids the old slice word HEAL in player text, so the plates' "HEAL 5" / "HEAL 6" read
+   "RESTORE HEALTH +5" (TERMINAL) and "RESTORE 6" (mid rack). Card bands show the card's archetype (content kinds are
+   ATTACK / BLOCK / ...; the plates' HACK / SYSTEM / GUARD are not content words); POWER cards are gold.
+3. **Safety net Heat:** the rules add Heat on every street death (StreetSession.street_death), the safety net too; the
+   printout shows the real Heat line on both variants (the plate's safety-net panel has none). Designer question.
+4. **Final rack Heat** is BCampaignSession.clear_heat of the site (preview = result); the plates' "+3 more on a tier 3 site"
+   note is not printed.
+5. **Art seams** (A-152 / A-153): `page_shown(kind)`, `page_root()`, `set_page_alpha`, `item_rects()`, `picks_sent`,
+   `reward_flights()` (implants fly to "deck": no implant slot target on the page), `BLossPrintout.set_reveal(k)`; the page
+   plays no entry animation of its own. Contract: `docs/handoff/STATE_screens.md`.
+- Tests: `tests/integration/test_sc3_reward_screens.gd` (fast); `test_b_campaign_mouse` / `test_b_screens_flow` select then
+  CONTINUE. Captures: `tools/b_capture/b_sc3_capture.tscn`.
+- Open questions for the designer: (a) the safety net's Heat line (3); (b) the plates' "reserved: SKIP" slot on the TERMINAL,
+  the pencil notes (ROUTER never pays ..., NONE OVER THE CAP ...) and the TERMINAL upgrade's before / after numbers (content
+  has the upgraded text, not numbers; the page shows the upgraded card and its text) are left out; (c) the rack's banked raid
+  assets count (the page says "credits and raid assets safe" with the credits amount only); (d) the campaign-loss dossier is
+  the existing D1 end screen (BEndScreen), not rebuilt in this slice.
+
 ### 2026-11-16 — Campaign B port: sites on straight runs + stacked floors, every non-HQ netrun ends at its site (slice RC4b)
 Designer: "make that change, and do the extra floors to reach the last few." and, on the HQ netrun, "ignore it till
 after this porting session" (design note `docs/design/campaign_b/REAL_CITY.md` RC4b, tables there):

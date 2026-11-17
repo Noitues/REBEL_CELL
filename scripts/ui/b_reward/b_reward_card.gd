@@ -1,0 +1,191 @@
+class_name BRewardCard
+extends Button
+## SC3: one netrun deck card on a reward page (B-107 reward plates' vinyl card): the RAM disc, the name, the kind-colored
+## art field with the kind's die-cut glyph, the type band (the card's archetype; POWER cards gold with a gold keyline),
+## the effect text from content, the rarity pips. Hover and selected lift it with the lime keyline. A press only selects
+## (the page's CONTINUE / TAKE IT sends the move). `mini` draws the small tile (the TERMINAL upgrade rows, the UNIQUE pick).
+## View only: everything drawn is read from content (BCardData through TextDb).
+
+## The card's content key, its upgrade level and its data (read only).
+var k: String = ""
+var up: int = 0
+var d: BCardData = null
+## Selected on the page (lime keyline, lifted).
+var selected: bool = false
+## A corner sticker word ("UNIQUE"; "" = none).
+var tag: String = ""
+var mini: bool = false
+var _hot: bool = false
+var _holder: Control = null
+
+
+## Builds the tile for card `key` at upgrade `p_up` of size `p_size` (content `data`).
+func setup(key: String, p_up: int, data: BCardData, p_size: Vector2, p_mini: bool = false) -> BRewardCard:
+	k = key
+	up = p_up
+	d = data
+	mini = p_mini
+	custom_minimum_size = p_size
+	size = p_size
+	flat = true
+	focus_mode = Control.FOCUS_ALL
+	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	tooltip_text = _effect()
+	mouse_entered.connect(func() -> void: _set_hot(true))
+	mouse_exited.connect(func() -> void: _set_hot(false))
+	_build()
+	return self
+
+
+func _set_hot(on: bool) -> void:
+	_hot = on
+	_lay()
+
+
+func _lifted() -> bool:
+	return (_hot or selected) and not disabled
+
+
+func _effect() -> String:
+	if d == null:
+		return k
+	return TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)])
+
+
+func _name() -> String:
+	return (TextDb.t(d, "display_name") if d != null else k) + "+".repeat(up)
+
+
+func _band() -> String:
+	if d == null:
+		return ""
+	if d.kind == "POWER":
+		return tr("POWER")
+	return (d.archetype_name if d.archetype_name != "" else d.kind).to_upper()
+
+
+func _cost() -> String:
+	if d == null:
+		return "?"
+	if (d.cost_x and up == 0) or (d.cost_x_up1 and up >= 1):
+		return "X"
+	return str(d.cost_up1 if up >= 1 and d.cost_up1 > 0 else d.cost)
+
+
+func _build() -> void:
+	_holder = Control.new()
+	_holder.name = "Face"
+	_holder.size = size
+	_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_holder)
+	var face := Control.new()
+	face.name = "Paint"
+	face.size = size
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.draw.connect(_paint.bind(face))
+	_holder.add_child(face)
+	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
+	var name_px: int = UiTheme.font_px(UiTheme.LABEL if not mini else UiTheme.CAPTION)
+	var disc: float = _disc_r() * 2.0 + UiTheme.SP_XS
+	var nm := BRewardLook.text(_name(), Palette.display(), name_px, Palette.TEXT_HI)
+	nm.name = "Name"
+	nm.position = Vector2(pad + disc, pad)
+	nm.size = Vector2(size.x - pad * 2.0 - disc, name_px + 6.0)
+	nm.clip_text = true
+	_holder.add_child(nm)
+	if mini:
+		return
+	var txt := BRewardLook.text(_effect(), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, true)
+	txt.name = "Effect"
+	var top: float = _band_rect().end.y + UiTheme.SP_XS
+	txt.position = Vector2(pad, top)
+	txt.size = Vector2(size.x - pad * 2.0, size.y - top - pad - UiTheme.SP_M)
+	txt.clip_text = true
+	txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_holder.add_child(txt)
+
+
+func _disc_r() -> float:
+	return (UiTheme.font_px(UiTheme.LABEL) if not mini else UiTheme.font_px(UiTheme.CAPTION)) * 0.75
+
+
+func _art_rect() -> Rect2:
+	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
+	var top: float = pad + _disc_r() * 2.0 + UiTheme.SP_XS
+	var h: float = size.y * (0.30 if not mini else 0.42)
+	return Rect2(pad, top, size.x - pad * 2.0, h)
+
+
+func _band_rect() -> Rect2:
+	var a: Rect2 = _art_rect()
+	var h: float = UiTheme.font_px(UiTheme.BODY if not mini else UiTheme.CAPTION) + 6.0
+	return Rect2(a.position.x, a.end.y, a.size.x, h)
+
+
+func _lay() -> void:
+	if _holder == null:
+		return
+	_holder.position.y = -BRewardLook.LIFT_PX if _lifted() and not mini else 0.0
+	for ch in _holder.get_children():
+		if ch is Control and ch.name == "Paint":
+			(ch as Control).queue_redraw()
+
+
+## Re-reads `selected` (the page set it) and redraws.
+func set_selected(on: bool) -> void:
+	selected = on
+	_lay()
+
+
+func _paint(ci: Control) -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	var kc: Color = BRewardLook.kind_color(d.kind if d != null else "")
+	var power: bool = d != null and d.kind == "POWER"
+	if _lifted():
+		BRewardLook.draw_glow(ci, r)
+	else:
+		ci.draw_rect(Rect2(r.position + BRewardLook.SHADOW_OFFSET, r.size), BRewardLook.SHADOW)
+	var edge: Color = BRewardLook.LIME if _lifted() else BRewardLook.DIE_CUT
+	ci.draw_style_box(BRewardLook.box(BRewardLook.BODY, edge, BRewardLook.EDGE_PX + (1.0 if _lifted() else 0.0)), r)
+	if power:
+		ci.draw_rect(r.grow(-BRewardLook.EDGE_PX - 2.0), BRewardLook.POWER_GOLD, false, 2.0)
+	var a: Rect2 = _art_rect()
+	ci.draw_rect(a, kc.darkened(0.25))
+	ci.draw_rect(Rect2(a.position, Vector2(a.size.x, a.size.y * 0.5)), Color(kc, 0.55))
+	var glyph: PackedVector2Array = DefaceDraw.silhouette(DefaceLook.shared().kind_shape(d.kind if d != null else ""),
+		Vector2(a.size.y, a.size.y) * 0.7)
+	var g2 := PackedVector2Array()
+	for p in glyph:
+		g2.append(p + a.get_center())
+	if g2.size() >= 3:
+		ci.draw_colored_polygon(g2, BRewardLook.DIE_CUT)
+	var b: Rect2 = _band_rect()
+	ci.draw_rect(b, BRewardLook.POWER_GOLD if power else kc)
+	var font: Font = Palette.display()
+	var bpx: int = UiTheme.font_px(UiTheme.BODY if not mini else UiTheme.CAPTION)
+	var word: String = _band()
+	var bw: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, bpx).x
+	ci.draw_string(font, Vector2(b.get_center().x - bw * 0.5, b.position.y + bpx * 0.95), word, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		bpx, Palette.INK)
+	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
+	var dr: float = _disc_r()
+	var dc := Vector2(pad + dr, pad + dr)
+	ci.draw_circle(dc, dr + 2.0, Palette.INK)
+	ci.draw_circle(dc, dr, Palette.NOTE_YELLOW)
+	var cost: String = _cost()
+	var cpx: int = UiTheme.font_px(UiTheme.BODY if not mini else UiTheme.CAPTION)
+	var cw: float = font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, cpx).x
+	ci.draw_string(font, dc + Vector2(-cw * 0.5, cpx * 0.36), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, cpx, Palette.INK)
+	if not mini and d != null:
+		var pips: int = int(BRewardLook.RARITY_PIPS.get(d.rarity, 1))
+		var pc: Color = BRewardLook.rarity_color(d.rarity)
+		for i in pips:
+			ci.draw_circle(Vector2(size.x - pad - 6.0 - i * 13.0, size.y - pad - 6.0), 5.0, pc)
+	if tag != "":
+		var tpx: int = UiTheme.font_px(UiTheme.CAPTION)
+		var tw: float = font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, tpx).x + 10.0
+		var tr_ := Rect2(Vector2(size.x - tw - 2.0, -tpx * 0.6), Vector2(tw, tpx + 6.0))
+		ci.draw_rect(tr_, BRewardLook.POWER_GOLD)
+		ci.draw_string(font, tr_.position + Vector2(5, tpx + 1.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, tpx, Palette.INK)
+	if disabled:
+		ci.draw_rect(r, Color(Palette.SHADOW, 0.5))

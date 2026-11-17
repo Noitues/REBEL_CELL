@@ -1,3 +1,47 @@
+# STATE — screens (Campaign B port, SC3: netrun room reward pages and the loss printout) — 2026-11-16
+
+| | |
+|---|---|
+| Session | SC3 fix-visual agent, Opus |
+| Branch | port-b/sc3 from port-campaign-b 443f31e8 (not pushed) |
+| Plates | art A-150 (`docs/concepts/screens_b107/netrun_reward_a/b/c/d_mid/d_final.png`, `loss_printout.png`, NOTES "Plates added 2026-11-17") |
+
+## Done (SC3)
+- `scripts/ui/b_reward/`: `BRewardScreen` (BView; BGame.VIEWS maps SCREEN_REWARD and SCREEN_EVENT to it), `BRewardCard`
+  (the vinyl card tile, content text), `BLossPrintout` (the trace printout after a lost room), `BRewardLook` (tokens and
+  painters art can replace). `b_offer_view.gd` keeps only the MAINFRAME shop (not this slice).
+- Page kinds (`BRewardScreen.kind()`): router, elite, rack_mid, rack_final, terminal, lost. Picks are view state: a press
+  selects (card lifts, lime keyline), CONTINUE / TAKE IT / GRID VIEW (Space) sends the selected picks as the session's
+  moves, one input each; REROLL sends at once. `select_move(m)` selects as a press does (tests, mouse flow).
+- Tests: `tests/integration/test_sc3_reward_screens.gd` (fast); `test_b_campaign_mouse` and `test_b_screens_flow` select
+  the pick, then press CONTINUE.
+- Captures: `tools/b_capture/b_sc3_capture.tscn` (windowed via `tools/run_windowed.py`), sheets `D:/rc_tmp/port_b/sc3/sheet_*.jpg`.
+
+## Art seams (lane B batch 2; coordinator A-152 / A-153)
+All on the shown `BRewardScreen` (`BGame.view` while the session screen is reward / event; under T2 it is built hidden
+and shown when the move lands).
+1. **The moment the page appears:** `signal page_shown(kind: StringName)`, once per offer, when the page is visible (built
+   visible, or made visible when T2 lands). Art drives the page with `page_root()` (the page Control under the scrim) and
+   `set_page_alpha(a)`. A-153: art scales the page up from the room at FIGHT -> REWARD (0.35-0.60 s); the page plays no
+   entry animation of its own. Lost: `printout().set_reveal(k)` types the lines in (0 blank .. 1 all, stamp at 1) for
+   T4's "bits rising from the bottom, typewritering into the page".
+2. **Each reward item's screen position:** `item_rects() -> Dictionary` (global Rect2): `card:K`, `card:skip`, `imp:ID`,
+   `imp:skip`, `uniq:K`, `uniq:skip`, `implant` / `upgrade2` / `heal` (TERMINAL panels), `credits_over`, `bank`, `heal`
+   (rack), `continue` (the printout); landing rects `deck`, `credits`, `health`, `heat`.
+   `reward_flights() -> Array[Dictionary]` (A-153): `{from: Vector2 global centre, to: "purse" | "deck"}` per reward
+   being added: picked cards / unique cards / the TERMINAL upgrade -> deck; **implants -> deck** (no implant slot target
+   exists on the page); over-cap / fast-win credits and a rack's bank -> purse; heals and skips get no entry.
+   `signal picks_sent(moves, rects)` fires on CONTINUE just before the moves go (the page closes after the last).
+   BGame's T4 (`_reward_flights`, merged A-153) asks after the last pick was applied: the page keeps what each CONTINUE
+   sent (rects as they were) and answers with that once its offer is gone.
+3. **Loss page typewriter:** art's `BRoomFx.loss_page` types every Label of the page on (visible_ratio), so the printout
+   needs no driver; `set_reveal(k)` stays for a line-by-line type-on (the stamp lands at 1).
+
+## Left / designer questions
+See the SC3 RESULT (plate items left out).
+
+---
+
 # STATE — screens (Campaign B port, slice S8a: screens part 1) — 2026-11-15
 
 | | |

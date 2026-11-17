@@ -17,9 +17,10 @@ const VIEWS: Dictionary = {
 	BCampaignState.SCREEN_MAP: preload("res://scripts/ui/b/b_map_view.gd"),
 	BCampaignState.SCREEN_NETRUN: preload("res://scripts/ui/b/b_street_view.gd"),
 	BCampaignState.SCREEN_FIGHT: preload("res://scripts/ui/b/b_fight_view.gd"),
-	BCampaignState.SCREEN_REWARD: preload("res://scripts/ui/b/b_offer_view.gd"),
+	# SC3: the room reward pages, the TERMINAL and the lost room's printout (B-107 plates)
+	BCampaignState.SCREEN_REWARD: preload("res://scripts/ui/b_reward/b_reward_screen.gd"),
 	BCampaignState.SCREEN_SAFE: preload("res://scripts/ui/b/b_offer_view.gd"),
-	BCampaignState.SCREEN_EVENT: preload("res://scripts/ui/b/b_offer_view.gd"),
+	BCampaignState.SCREEN_EVENT: preload("res://scripts/ui/b_reward/b_reward_screen.gd"),
 	BCampaignState.SCREEN_BRIEF: preload("res://scripts/ui/raid/b_raid_view.gd"),
 	BCampaignState.SCREEN_RAID: preload("res://scripts/ui/raid/b_raid_view.gd"),
 	BCampaignState.SCREEN_AFTER: preload("res://scripts/ui/raid/b_raid_view.gd"),
