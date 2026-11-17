@@ -34,6 +34,37 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Art lane B (motion and the city), batch 1: node zoom, T2 and T4 on the real netrun screen (art/motion-lane-b)
+View only; no rule, schema or content changes. Transitions v6 (`docs/concepts/transitions/v6/STORYBOARD.md`, B-107) and the
+designer's rulings of 2026-11-16 (a won room redissolves; a lost room's open wall closes, going up, just before the zoom out
+of the street; a lost netrun is the full 6.8 s jack-out).
+1. **Where it lives:** `CityZoomMotion` (pure maths: the framings WIDE / NODE / COMBAT / LOST and the moves between them),
+   `CityZoomWallCut` (moves walls on the cut CityStreetRooms keeps, without rebuilding the rooms), `BStreetMotion` (plays the
+   moves under the street's CityView3D; MotionSkip; Signal Up: `chrome_changed`, `settled`, `finished`). BStreetView only
+   gained hooks (the framed camera in `_place`, the walls after `show_street`, the chrome alpha, the wheel / NODE ZOOM button: frame_node);
+   BGame `_street_flow` keeps the street view under a room's screens (`street_bg`). Tuning: `CityConfig zr_mo_*` (a new block
+   at the end of the file), each move's ease and transition named there.
+2. **Node zoom:** mouse wheel over the street (up = in, down = out) or NODE ZOOM in the top bar: the plate view to a close
+   framing of the current node (before the first step: the first option, BStreetStage.zoom_room) and back, 0.5 s, cubic in-out.
+   Picks work in both framings (the room rects are laid on the framed camera).
+3. **T2:** the clicked room's screen (fight, terminal, shop) is built hidden over the street; the street's camera alone moves
+   into the combat pose (1.2 s; the move 0.15-1.2 s, cubic in-out; 4.2x on the room, tilted 14 deg further down, the picture
+   rolled -2.5 deg and scaled to cover); every other open room's wall comes down from the top 0.30-0.90 s (ease-in, 60 ms
+   stagger outward by world distance, ties by id); the chrome goes 0.15-0.35 s. The room's screen shows when the move lands.
+   Reward / loss pages keep the street under them.
+4. **T4 won** (back on the street, also after a terminal or a shop): the move reversed (0.8 s, cubic in-out) to the new street
+   pose; the other walls redissolve (ease-out); the chrome back over the last 0.22 s. **T4 lost** (the street left after a lost
+   fight): the move back while the others redissolve, then the lost room's wall rises from the bottom (0.45 s, cubic in-out)
+   with its ring in the loss colour, a 0.3 s beat, then the next screen. Also used when the street ends cleared (won, no wall).
+5. **Calls (not rulings):** the wall moves are the cut box shrinking from the top (down) or from the bottom (up), not a
+   painted wall: the facade is the real building's. The combat tilt (14 deg) and the node framing (2.4x, 6 deg) are art's
+   estimates from the v6 frames. Headless, reduce effects or reduce motion: every move lands at once (v6 asks a 0.25 s
+   cross-fade under reduce motion; not done in this batch). The 6.8 s jack-out after a lost netrun, T3's ring bits, T4's
+   wheel-to-bits and the reward bits are later batches: the street is left straight after the lost wall.
+- Tests: `tests/unit/test_street_motion.gd` (fast tier).
+- Open questions for the designer: (a) during a fight, should the street behind the wheel dim (v6 T3 says 55 %; the W1 frame
+  reads undimmed)? (b) The T4 return after a terminal or shop: the same 0.8 s as a won fight?
+
 ### 2026-11-16 — Campaign B: designer evening answers (netrun end, names, tall buildings, art's questions)
 1. **Netrun end:** "End at or adjacent to the site. Can we achieve 100%?" Every netrun's last room is the site's own
    building or one next to it (RC4 builds and measures it).
