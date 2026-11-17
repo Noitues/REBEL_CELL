@@ -16,7 +16,22 @@ signal intent(move: String)
 signal closed()
 
 const COL_W := 360
-const REFUSED := Palette.CORP_REBEL_CELL
+## A refused buy's lettering (the row stays pressable: the rules answer in words). Critic UI r1: greyed, not red.
+const REFUSED := Palette.TEXT_LO
+## Critic UI r1 (HQ, toward round42 `hq_actions.png`): the integrity art at 2x, the section sticker tilt (rad), the
+## closed stamp's tilt (deg) and the closed panels' alpha, the panel pad, the row height, ESC, the scroll rail width.
+const ART_SIZE := Vector2(320, 144)
+const SECTION_TILT := -0.03
+const CLOSED_TILT := -6.0
+const CLOSED_ALPHA := 0.35
+const PANEL_PAD := 12
+const ROW_H := 34.0
+const ROW_PAD := 10
+const ESC_SIZE := Vector2(64, 40)
+const SCROLL_W := 6
+const RAIL_ALPHA := 0.15
+const ROW_EDGE_ALPHA := 0.45
+const NEEDS_TILT := -0.05
 const ITEM_KEYS: Array[String] = ["repair", "inv", "depot", "vault"]
 
 var gs: BCampaignSession = null
@@ -63,10 +78,12 @@ func refresh() -> void:
 	deck_picks.clear()
 	if gs == null:
 		return
-	var bg := ColorRect.new()
-	bg.color = Palette.NIGHT_SKY
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	# critic UI r1: the map stays behind, dimmed and blurred, as under the other HQ screens
+	var scrim := GlassScrim.full_screen()
+	scrim.dim_alpha = BHqLook.BACKDROP_DIM
+	scrim.sync()
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(scrim)
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -76,17 +93,25 @@ func refresh() -> void:
 	v.add_theme_constant_override("separation", UiTheme.SP_S)
 	m.add_child(v)
 	_build_head(v)
-	_note = Label.new()
-	_note.text = note
-	_note.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_note.add_theme_color_override("font_color", REFUSED if note_refused else Palette.CELL_ACID)
+	_note = BHqLook.text(note, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.HEAT_FLAGGED if note_refused else Palette.CELL_ACID, true)
+	_note.name = "Note"
 	v.add_child(_note)
 	_body = HBoxContainer.new()
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", UiTheme.GUTTER)
 	v.add_child(_body)
-	_build_workshop(_column(tr("WORKSHOP")))
-	_build_crew(_column(tr("CREW")))
+	_build_workshop(_column(tr("WORKSHOP"), BHqLook.cyan()))
+	_build_crew(_column(tr("CREW"), Palette.GAIN))
+	if not BCampaignSession.WS_SCREENS.has(gs.c.screen):
+		# critic UI r1: closed between raids: the panels fade under a CLOSED stamp (the rows still answer in words)
+		_body.modulate.a = CLOSED_ALPHA
+		var cc := CenterContainer.new()
+		cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(cc)
+		var st := RubberStamp.new(tr("CLOSED  //  BETWEEN RAIDS"), Palette.END_STAMP_RED, UiTheme.DISPLAY, CLOSED_TILT)
+		st.name = "ClosedStamp"
+		cc.add_child(st)
 
 
 func _build_head(v: VBoxContainer) -> void:
@@ -94,78 +119,144 @@ func _build_head(v: VBoxContainer) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", UiTheme.GUTTER)
 	v.add_child(h)
+	var frame := PanelContainer.new()
+	frame.name = "IntegrityFrame"
+	frame.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), BHqLook.EDGE_PX, 2))
+	h.add_child(frame)
 	integrity_art = BHqIntegrityArt.new()
-	integrity_art.custom_minimum_size = Vector2(160, 72)
+	integrity_art.custom_minimum_size = ART_SIZE
 	integrity_art.set_integrity(c.hq_hp, c.hq_max)
-	h.add_child(integrity_art)
+	frame.add_child(integrity_art)
 	var t := VBoxContainer.new()
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
-	var title := Label.new()
-	title.text = tr("HQ WORKSHOP")
-	title.add_theme_font_size_override("font_size", UiTheme.HEADING)
+	t.add_child(BHqLook.text(tr("HQ  /  DEFENSE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID))
+	var title := BHqLook.text(tr("HQ WORKSHOP"), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), Palette.TEXT_HI)
+	title.name = "Title"
 	t.add_child(title)
-	_head = Label.new()
-	_head.text = BHqWhy.tr_fmt(TextDb.mark("HQ integrity %d / %d    Credits %d    Heat %d"), [c.hq_hp, c.hq_max, c.credits, c.heat])
+	_head = BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("HQ integrity %d / %d    Credits %d    Heat %d"), [c.hq_hp, c.hq_max, c.credits, c.heat]),
+		Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_MID)
 	t.add_child(_head)
 	if not BCampaignSession.WS_SCREENS.has(c.screen):
-		var shut := Label.new()
-		shut.text = tr("The workshop opens between raids, back in the city.")
-		shut.add_theme_color_override("font_color", REFUSED)
-		t.add_child(shut)
+		t.add_child(BHqLook.text(tr("The workshop opens between raids, back in the city."), Palette.body(), UiTheme.font_px(UiTheme.BODY),
+			Palette.TEXT_MID, true))
 	var back := Button.new()
-	back.text = tr("BACK")
+	back.name = "Esc"
+	back.text = tr("ESC")
+	back.custom_minimum_size = ESC_SIZE
+	back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	back.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
+	back.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.bg_hot(), BHqLook.ACTIVE, 2.0, 2))
+	back.add_theme_color_override("font_color", BHqLook.cyan())
+	back.add_theme_font_override("font", Palette.mono())
 	back.pressed.connect(func() -> void: closed.emit())
 	buttons["close"] = back
 	h.add_child(back)
 
 
-func _column(caption: String) -> VBoxContainer:
+## A terminal panel (glass, an accent frame, the caption as a sticker) holding a scrolling column (critic UI r1: the
+## scrollbar is a thin accent rail, not the stock bar).
+func _column(caption: String, accent: Color) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.name = "Panel_" + caption
+	panel.custom_minimum_size.x = COL_W
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pb: StyleBoxFlat = BHqLook.box(BHqLook.GLASS, accent, BHqLook.EDGE_PX, 2)
+	pb.set_content_margin_all(PANEL_PAD)
+	panel.add_theme_stylebox_override("panel", pb)
+	_body.add_child(panel)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", UiTheme.SP_S)
+	panel.add_child(pv)
+	pv.add_child(_sticker_caption(caption, accent))
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size.x = COL_W
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(sc)
+	var bar: VScrollBar = sc.get_v_scroll_bar()
+	var rail := StyleBoxFlat.new()
+	rail.bg_color = Color(accent, RAIL_ALPHA)
+	rail.content_margin_left = SCROLL_W
+	bar.add_theme_stylebox_override("scroll", rail)
+	for k in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		var g := StyleBoxFlat.new()
+		g.bg_color = accent
+		bar.add_theme_stylebox_override(k, g)
+	pv.add_child(sc)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", UiTheme.SP_XS)
 	sc.add_child(col)
-	var cap := Label.new()
-	cap.text = caption
-	cap.add_theme_font_size_override("font_size", UiTheme.TITLE)
-	cap.add_theme_color_override("font_color", PaletteSkins.chrome(Palette.NET_CYAN))
-	col.add_child(cap)
 	return col
 
 
-## One buy: a button that emits `move`, its price, and the rules' reason in red when the buy is refused now.
-func _item(col: Control, label: String, cost: int, move: String, why: Dictionary) -> Button:
+## A panel / section caption as a die-cut sticker (accent paper, ink display lettering).
+func _sticker_caption(word: String, accent: Color) -> Control:
+	var holder := Control.new()
+	var tag := PanelContainer.new()
+	var sb: StyleBoxFlat = BHqLook.box(accent, Palette.INK, 1.0, 3)
+	sb.content_margin_left = ROW_PAD
+	sb.content_margin_right = ROW_PAD
+	tag.add_theme_stylebox_override("panel", sb)
+	tag.rotation = SECTION_TILT
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(BHqLook.text(word.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
+	holder.add_child(tag)
+	holder.custom_minimum_size = tag.get_combined_minimum_size() + Vector2(0, 4)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return holder
+
+
+## The flat row look of a buy / pick control (critic UI r1: themed, never the stock widget).
+func _row_look(c: Control, accent: Color) -> void:
+	var n: StyleBoxFlat = BHqLook.box(BHqLook.CARD, Color(accent, ROW_EDGE_ALPHA), 1.0, 2)
+	n.content_margin_left = ROW_PAD
+	n.content_margin_right = ROW_PAD
+	var hv: StyleBoxFlat = BHqLook.box(BHqLook.bg_hot(), BHqLook.ACTIVE, 2.0, 2)
+	hv.content_margin_left = ROW_PAD
+	hv.content_margin_right = ROW_PAD
+	for k in ["normal", "focus", "disabled", "read_only"]:
+		c.add_theme_stylebox_override(k, n)
+	for k in ["hover", "pressed", "hover_pressed"]:
+		c.add_theme_stylebox_override(k, hv)
+	c.add_theme_font_override("font", Palette.display())
+	c.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+	c.custom_minimum_size.y = ROW_H
+
+
+## One buy: a row that emits `move`, its price, and the rules' reason when the buy is refused now (critic UI r1: the row
+## greys; short of credits the reason is the grease NEEDS, else a muted caption, never a red sentence).
+func _item(col: Control, label: String, cost: int, move: String, why: Dictionary, accent: Color = BHqLook.cyan()) -> Button:
 	var b := Button.new()
 	b.text = label if cost < 0 else BHqWhy.tr_fmt(TextDb.mark("%s  (%d cr)"), [label, cost])
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
+	_row_look(b, accent)
 	b.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = b
 	col.add_child(b)
 	if not why.is_empty():
 		b.add_theme_color_override("font_color", REFUSED)
-		var w := Label.new()
-		w.text = BHqWhy.text(why)
-		w.autowrap_mode = TextServer.AUTOWRAP_WORD
-		w.add_theme_color_override("font_color", REFUSED)
-		w.add_theme_font_size_override("font_size", UiTheme.CAPTION)
-		col.add_child(w)
+		_why(col, why)
 	return b
 
 
+## The reason under a refused row: the grease NEEDS when it is credits, else the rules' words, muted.
+func _why(col: Control, why: Dictionary) -> void:
+	if why.has("need"):
+		col.add_child(PencilNote.new(BWorkshopScreen.needs_words(int(why["need"])), Palette.PENCIL_THREAT, NEEDS_TILT))
+		return
+	col.add_child(BHqLook.text(BHqWhy.text(why), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true))
+
+
 func _line(col: Control, text: String, size: int = UiTheme.BODY, color: Color = PaletteSkins.chrome(Palette.TERMINAL_TEXT)) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
+	var l := BHqLook.text(text, Palette.mono(), UiTheme.font_px(size), color, true)
 	col.add_child(l)
 	return l
+
+
+## A section inside a panel: its sticker caption in the section's accent.
+func _section(col: Control, word: String, accent: Color) -> void:
+	col.add_child(_sticker_caption(word, accent))
 
 
 func _build_workshop(col: VBoxContainer) -> void:
@@ -175,17 +266,19 @@ func _build_workshop(col: VBoxContainer) -> void:
 	_item(col, BHqWhy.tr_fmt(TextDb.mark("INVENTORY +1  (now %d)"), [int(u["inv"])]), K.lv("buyInv"), "ws:inv", gs.ws_why("inv", ""))
 	_item(col, BHqWhy.tr_fmt(TextDb.mark("DEPOT +1  (now %d)"), [int(u["depot"])]), K.lv("buyDepot"), "ws:depot", gs.ws_why("depot", ""))
 	_item(col, tr("BUILD THE VAULT") if int(u["vault"]) == 0 else tr("VAULT BUILT"), K.lv("buyVault"), "ws:vault", gs.ws_why("vault", ""))
-	_line(col, tr("Device stars"), UiTheme.LABEL, PaletteSkins.chrome(Palette.NET_CYAN))
+	_section(col, tr("Device stars"), BHqLook.cyan())
 	for k in gs.cr.workshop_devices:
 		var d: BDeviceData = gs.RK.devices.get(k)
 		var nm: String = TextDb.t(d, "display_name") if d != null else k
 		_item(col, BHqWhy.tr_fmt(TextDb.mark("%s to 2 stars"), [nm]), K.lv("buyDevStar"), "ws:dev:" + k, gs.ws_why("dev", k))
-	_line(col, tr("Weapon order (delivered at the next raid)"), UiTheme.LABEL, PaletteSkins.chrome(Palette.NET_CYAN))
+	_section(col, tr("Weapon order (delivered at the next raid)"), Palette.HEAT_FLAGGED)
 	var od: Variant = u.get("order")
 	if od is Dictionary and not (od as Dictionary).is_empty():
 		_line(col, BHqWhy.tr_fmt(TextDb.mark("Waiting: %s, %d stars"), [_weapon_name(String(od["k"])), int(od["st"])]))
 	order_pick = OptionButton.new()
 	order_pick.clip_text = true
+	_row_look(order_pick, Palette.HEAT_FLAGGED)
+	_popup_look(order_pick)
 	for k in _orderable():
 		order_pick.add_item(_weapon_name(k))
 		order_pick.set_item_metadata(order_pick.item_count - 1, k)
@@ -194,19 +287,29 @@ func _build_workshop(col: VBoxContainer) -> void:
 	order_star.min_value = 1
 	order_star.max_value = maxi(1, K.lv("orderStarMax"))
 	order_star.prefix = tr("stars")
+	_row_look(order_star.get_line_edit(), Palette.HEAT_FLAGGED)
 	col.add_child(order_star)
 	var ob := Button.new()
 	ob.text = tr("ORDER")
+	_row_look(ob, Palette.HEAT_FLAGGED)
 	ob.pressed.connect(func() -> void: intent.emit(order_move()))
 	buttons["ws:order"] = ob
 	col.add_child(ob)
 	var ow: Dictionary = gs.ws_why("order", order_move().trim_prefix("ws:order:"))
 	if not ow.is_empty():
 		ob.add_theme_color_override("font_color", REFUSED)
-		_line(col, BHqWhy.text(ow), UiTheme.CAPTION, REFUSED)
-	_line(col, tr("City services"), UiTheme.LABEL, PaletteSkins.chrome(Palette.NET_CYAN))
-	_item(col, tr("DEFLECT HEAT (Heat down)"), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""))
-	_item(col, tr("RESTORE THE SAFETY NET"), K.lv("shopNet"), "shop:net", gs.shop_why("net", ""))
+		_why(col, ow)
+	_section(col, tr("City services"), Palette.HARM)
+	_item(col, tr("DEFLECT HEAT (Heat down)"), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""), Palette.HARM)
+	_item(col, tr("RESTORE THE SAFETY NET"), K.lv("shopNet"), "shop:net", gs.shop_why("net", ""), Palette.HARM)
+
+
+## The pick list's popup on the glass (critic UI r1: no stock popup).
+func _popup_look(ob: OptionButton) -> void:
+	var pm: PopupMenu = ob.get_popup()
+	pm.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 1.0, 2))
+	pm.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.bg_hot(), BHqLook.ACTIVE, 1.0, 2))
+	pm.add_theme_font_override("font", Palette.mono())
 
 
 ## The order move of the picked weapon and star ("ws:order:KEY:STAR").
@@ -254,7 +357,8 @@ func _build_crew(col: VBoxContainer) -> void:
 	if c.crew.is_empty():
 		_line(col, tr("No operatives yet."))
 	for o in c.crew:
-		_line(col, BHqWhy.tr_fmt(TextDb.mark("%s  %s  lv %d  (%d xp)"), [o.cs, _class_name(o.cls), o.lv, o.xp]), UiTheme.LABEL, Palette.CELL_PINK)
+		col.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("%s  %s  lv %d  (%d xp)"), [o.cs, _class_name(o.cls), o.lv, o.xp]).to_upper(),
+			Palette.display(), UiTheme.font_px(UiTheme.TITLE), BHqLook.class_color(o.cls)))
 		_line(col, BHqWhy.tr_fmt(TextDb.mark("Station: %s"), [c.station_of(o.id)]))
 		_line(col, BHqWhy.tr_fmt(TextDb.mark("Traits: %s"), [_names(o.traits, _talent_name)]))
 		_line(col, BHqWhy.tr_fmt(TextDb.mark("Talents: %s"), [_names(o.tal, _talent_name)]))
@@ -262,10 +366,10 @@ func _build_crew(col: VBoxContainer) -> void:
 		for k in o.starters:
 			ws.append(_weapon_name(k))
 		for kp in o.keep:
-			ws.append(BHqWhy.tr_fmt(TextDb.mark("%s %d stars (kept)"), [_weapon_name(String(kp["k"])), int(kp.get("st", 1))]))
+			ws.append(BHqWhy.tr_fmt(TextDb.mark("%s %s (kept)"), [_weapon_name(String(kp["k"])), BHqLook.stars(int(kp.get("st", 1)))]))
 		_line(col, BHqWhy.tr_fmt(TextDb.mark("Weapons: %s"), [", ".join(ws) if not ws.is_empty() else tr("none")]))
 		var slots: int = int((c.up["slots"] as Dictionary).get(o.id, 0))
-		_item(col, BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]), gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)))
+		_item(col, BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]), gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)), Palette.GAIN)
 		_build_talents(col, o)
 		_build_deck(col, o)
 
@@ -286,6 +390,8 @@ func _build_talents(col: VBoxContainer, o: BOperativeState) -> void:
 func _build_deck(col: VBoxContainer, o: BOperativeState) -> void:
 	var pick := OptionButton.new()
 	pick.clip_text = true
+	_row_look(pick, Palette.GAIN)
+	_popup_look(pick)
 	for cd in o.deck:
 		var d: Resource = gs.K.cards.get(cd.k)
 		var nm: String = TextDb.t(d, "display_name") if d != null else cd.k
@@ -298,6 +404,7 @@ func _build_deck(col: VBoxContainer, o: BOperativeState) -> void:
 	for w in ["remove", "upgrade"]:
 		var b := Button.new()
 		b.text = tr("REMOVE CARD") if w == "remove" else tr("UPGRADE CARD")
+		_row_look(b, Palette.GAIN)
 		var oid: int = o.id
 		var ww: String = w
 		b.pressed.connect(func() -> void: intent.emit(card_move(oid, ww)))
@@ -307,7 +414,7 @@ func _build_deck(col: VBoxContainer, o: BOperativeState) -> void:
 	for w in ["remove", "upgrade"]:
 		var why: Dictionary = gs.shop_why(w, cid)
 		if not why.is_empty():
-			_line(col, BHqWhy.text(why), UiTheme.CAPTION, REFUSED)
+			_why(col, why)
 		elif cid.is_valid_int():
 			var f: Dictionary = gs.c.find_card(int(cid))
 			var p: int = PriceRules.remove_price(o, gs.K) if w == "remove" else PriceRules.upgrade_price(f["c"], o, gs.K)
