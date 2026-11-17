@@ -354,11 +354,12 @@ func _draw_held() -> void:
 	var g: Dictionary = gear_of(model.piece(held))
 	var k: float = tag_k() * look.held_grow
 	var h: Vector2 = look.gear_size * 0.5 * k
-	draw_set_transform(at + look.held_shadow, deg_to_rad(look.held_piece_tilt_deg), Vector2.ONE)
-	draw_colored_polygon(PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)]), Palette.SHADOW)
-	draw_set_transform(at, deg_to_rad(look.held_piece_tilt_deg), Vector2.ONE)
-	RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), Vector2.ZERO, g, 1.0, k)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if look.board_held_sticker:  # SC4c's view draws the held sticker (HeldSticker); the board keeps the n/N counter
+		draw_set_transform(at + look.held_shadow, deg_to_rad(look.held_piece_tilt_deg), Vector2.ONE)
+		draw_colored_polygon(PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)]), Palette.SHADOW)
+		draw_set_transform(at, deg_to_rad(look.held_piece_tilt_deg), Vector2.ONE)
+		RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), Vector2.ZERO, g, 1.0, k)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var n: Vector2i = slot_count()
 	var f: Font = Palette.display()
 	var t: String = "%d/%d" % [n.x, n.y]

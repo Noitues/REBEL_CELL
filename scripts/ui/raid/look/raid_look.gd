@@ -155,6 +155,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var counter_px: int = 17
 @export var counter_pad: float = 6.0
 @export var held_grow: float = 1.15
+## SC4c: the view's HeldSticker is the held piece's sticker; the board draws its own only when this is on.
+@export var board_held_sticker: bool = false
 @export var reach_ink: Color = Palette.PENCIL_PLAN_NETRUN
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
