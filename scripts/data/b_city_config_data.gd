@@ -125,10 +125,10 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## The run may continue past the walk's end by up to this many straight street lots (the site is the end of the walk,
 ## not of the street); 0 = the run is exactly the walk.
 @export var run_end_extend_lots: int = 0
-## RC4 lever (designer decision): a site only takes a building that stands beside a straight street long enough for a
-## netrun of `site_run_layers` layers to end at it (BCityMap.fronts_run); moves the stations, so the raid cuts change.
-## false = RC1's nearest building.
-@export var site_on_straight_run: bool = false
+## RC4 lever, on since RC4b (designer 2026-11-16: "make that change, and do the extra floors to reach the last few."): a
+## site only takes a building that stands beside a straight street long enough for a netrun of `site_run_layers` layers
+## to end at it (BCityMap.fronts_run); moves the stations, so the raid cuts change. false = RC1's nearest building.
+@export var site_on_straight_run: bool = true
 ## The layers that test assumes (the street depth lever, streetDepth).
 @export var site_run_layers: int = 8
 ## RC4 (designer 2026-11-16: "I dont know why we have a rule to avoid putting rooms in tall buildings. Its ok to do it,
@@ -139,6 +139,19 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 @export var tall_rooms: bool = true
 ## The highest storey (0 = street level) a room on a tall building stands at.
 @export var tall_room_max_storey: int = 2
+## RC4b (designer 2026-11-16, "do the extra floors to reach the last few"): stacked floors. A room that finds no frontage
+## building storey and no underground slot inside its layer's step reach (it would widen) may take a second room on a
+## frontage building of its layer, up to this many storeys above the layer's storey (then below it), within the
+## building's floors and its storey cap (storey_max; tall_room_max_storey on a tall building). 0 = RC4 (one room per
+## building and storey).
+@export var run_stack_storeys: int = 1
+## RC4b stacked floors below grade: after the storeys (run_stack_storeys), a room may take the lower level under a
+## run street lot whose road-level room (subway / utility, tier 0) is taken: the lower drop (tier 1, underground_depth_bu,
+## clamped by the frame rule). It is what seats the runs whose frontage has no building (RC4b table). false = above only.
+@export var run_stack_under: bool = true
+## RC4b candidate, measured (REAL_CITY.md RC4b): the run pick checks the seat on the real web (BStreetRun.pick's `web`)
+## instead of the fullest web the generator can lay. Needs the web wherever a run is picked (run_of(id, layers, web)).
+@export var run_seat_real_web: bool = false
 
 
 ## The shipped config.
@@ -181,6 +194,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: storey_bu must be above 0 and storey_max at least 0.")
 	if tall_room_max_storey < 0 or site_run_layers < 1 or run_end_hq_lots < 0:
 		out.append("City config: tall_room_max_storey and run_end_hq_lots must be at least 0, site_run_layers at least 1.")
+	if run_stack_storeys < 0:
+		out.append("City config: run_stack_storeys must not be negative (0 = off).")
 	if run_end_adjacent_lots < 1 or run_end_across_lots < 1 or run_end_extend_lots < 0:
 		out.append("City config: run_end_adjacent_lots and run_end_across_lots must be at least 1, run_end_extend_lots at least 0.")
 	if under_street_depth_bu <= 0.0 or under_street_depth_bu > underground_depth_bu:

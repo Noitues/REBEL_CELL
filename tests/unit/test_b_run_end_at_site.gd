@@ -121,26 +121,33 @@ func _why(m: BCityMap, id: String, D: int) -> String:
 ## Tallies one config over the sample: classes, frontage buildings that take rooms, rooms on tall buildings, underground.
 func _tally(cfg: BCityConfigData, tag: String, lines: PackedStringArray) -> Dictionary:
 	var t := {"at": 0, "adjacent": 0, "across": 0, "fail": 0, "runs": 0, "room_bld": 0, "bld": 0, "rooms": 0, "under": 0, "tall_rooms": 0,
-		"widened": 0, "street": 0, "fails": []}
+		"widened": 0, "street": 0, "stacked": 0, "fails": [], "hq": {"at": 0, "adjacent": 0, "across": 0, "fail": 0}}
 	for seed in SEEDS:
 		var c := _state(seed)
 		var m := _map(seed, cfg, tag)
 		for id in _site_ids(c):
 			var st := _street(c, id)
 			var D: int = st.layers.size()
-			var run: Dictionary = m.run_of(id, D)
+			var run: Dictionary = m.run_of(id, D, BCityMap.web_of(st))
 			var w0: int = m.run_widened
 			var f0: int = m.step_fallbacks
+			var s0: int = m.run_stacked
 			var recs: Dictionary = m.rooms(id, st)
 			t["widened"] += m.run_widened - w0
 			t["street"] += m.step_fallbacks - f0
+			t["stacked"] += m.run_stacked - s0
 			if m.run_widened - w0 + m.step_fallbacks - f0 > 0:
 				(t["fails"] as Array).append("seed %d %s: WIDE %d rooms past the step reach, %d on the street (run %s)" % [seed, id, m.run_widened - w0, m.step_fallbacks - f0,
 					"seats" if bool(run["seats"]) else "does not seat"])
 			var cls: String = _judge(m, id, st)
-			t[cls] += 1
-			t["runs"] += 1
-			if cls == "fail":
+			if id == BCampaignState.HQ:
+				# RC4b (designer 2026-11-16: "We need to make a dedicated pass at the HQ netrun design ... ignore it till after
+				# this porting session."): the HQ netrun is out of the target, counted apart ("HQ: deferred")
+				t["hq"][cls] += 1
+			else:
+				t[cls] += 1
+				t["runs"] += 1
+			if cls == "fail" and id != BCampaignState.HQ:
 				(t["fails"] as Array).append("seed %d %s: %s" % [seed, id, _why(m, id, D)])
 			var seen: Dictionary = {}
 			var room_seen: Dictionary = {}
@@ -157,9 +164,11 @@ func _tally(cfg: BCityConfigData, tag: String, lines: PackedStringArray) -> Dict
 					t["under"] += 1
 				elif bool(recs[nid]["building"]) and not recs[nid].has("hq") and BStreetRun.is_tall(m, m.cell_index_at(recs[nid]["front_lot"])):
 					t["tall_rooms"] += 1
-	lines.append("%s: at %d, adjacent %d, across %d, fail %d of %d; frontage buildings %.2f a run, taking rooms %.2f; rooms %d, underground %d (%.1f %%), on tall buildings %d; widened %d, street %d" % [
-		tag, t["at"], t["adjacent"], t["across"], t["fail"], t["runs"], float(t["bld"]) / float(t["runs"]), float(t["room_bld"]) / float(t["runs"]),
-		t["rooms"], t["under"], 100.0 * float(t["under"]) / maxf(1.0, float(t["rooms"])), t["tall_rooms"], t["widened"], t["street"]])
+	var hq: Dictionary = t["hq"]
+	var all_runs: int = int(t["runs"]) + int(hq["at"]) + int(hq["adjacent"]) + int(hq["across"]) + int(hq["fail"])
+	lines.append("%s: non-HQ at %d, adjacent %d, across %d, fail %d of %d (HQ deferred: at %d, fail %d); frontage buildings %.2f a run, taking rooms %.2f; rooms %d, underground %d (%.1f %%), on tall buildings %d, stacked %d; widened %d, street %d" % [
+		tag, t["at"], t["adjacent"], t["across"], t["fail"], t["runs"], hq["at"], hq["fail"], float(t["bld"]) / float(all_runs), float(t["room_bld"]) / float(all_runs),
+		t["rooms"], t["under"], 100.0 * float(t["under"]) / maxf(1.0, float(t["rooms"])), t["tall_rooms"], t["stacked"], t["widened"], t["street"]])
 	for f in t["fails"]:
 		lines.append("    FAIL %s" % f)
 	return t
@@ -178,18 +187,20 @@ func test_config_is_sound() -> void:
 func test_every_netrun_ends_at_its_site() -> void:
 	var lines := PackedStringArray()
 	var t: Dictionary = _tally(ccfg, "shipped", lines)
-	var rs := ccfg.duplicate() as BCityConfigData
-	rs.site_on_straight_run = true
-	var t2: Dictionary = _tally(rs, "sites on a straight run", lines)
-	gut.p("RUN RC4 end at the site\n    " + "\n    ".join(lines))
-	if ccfg.site_on_straight_run:
-		assert_eq(int(t["fail"]), 0, "every netrun ends at or adjacent to its site: %s" % [t["fails"]])
-	else:
-		# the documented exceptions: only sites whose own street is shorter than the walk (no straight run passes them)
-		for f in t["fails"]:
-			assert_true(String(f).contains(": no run;") or String(f).contains(": no seat"), "the only exceptions: no straight run passes the site, or none that does seats the web: %s" % f)
-	assert_lte(int(t2["fail"]), int(t["fail"]), "sites on straight runs never end fewer netruns at the site")
-	assert_eq(int(t2["widened"]) + int(t2["street"]), 0, "and every room seats in the step reach")
+	var rc4 := ccfg.duplicate() as BCityConfigData
+	rc4.site_on_straight_run = false
+	rc4.run_stack_storeys = 0
+	rc4.run_stack_under = false
+	var t2: Dictionary = _tally(rc4, "RC4 (sites at the nearest building, no stacked floors)", lines)
+	gut.p("RUN RC4b end at the site\n    " + "\n    ".join(lines))
+	# RC4b (designer 2026-11-16: "make that change, and do the extra floors to reach the last few"): every non-HQ netrun
+	# ends at or next to its site; the HQ netrun is deferred (its own pass) and counted apart
+	assert_true(ccfg.site_on_straight_run, "sites on straight runs (RC4b)")
+	assert_true(ccfg.run_stack_under, "stacked floors below grade on (RC4b; what seats the last runs)")
+	assert_eq(int(t["fail"]), 0, "every non-HQ netrun ends at or adjacent to its site: %s" % [t["fails"]])
+	assert_eq(int(t["runs"]), int(t2["runs"]), "the same netruns counted")
+	assert_lt(int(t["fail"]), int(t2["fail"]), "RC4b ends more netruns at the site than RC4")
+	assert_gt(int(t["stacked"]), 0, "stacked floors are exercised on the sample")
 	assert_eq(int(t["widened"]), 0, "no room widened past the step reach")
 	assert_eq(int(t["street"]), 0, "no street fallback")
 	for seed in SEEDS:
@@ -218,10 +229,19 @@ func test_every_netrun_ends_at_its_site() -> void:
 ## tall rooms off, both off (RC3 as shipped before RC4).
 func test_variant_table() -> void:
 	var lines := PackedStringArray()
-	var variants: Array = [["across off", {"run_end_across": false}], ["end off", {"run_end_at_site": false}],
-		["tall off", {"tall_rooms": false}], ["RC3 (end off, tall off)", {"run_end_at_site": false, "tall_rooms": false}],
+	var variants: Array = [
+		["RC4b candidate: sites on, no stacked floors", {"run_stack_storeys": 0, "run_stack_under": false}],
+		["RC4b candidate: sites on, real web, no stacked floors", {"run_stack_storeys": 0, "run_stack_under": false, "run_seat_real_web": true}],
+		["RC4b: stacked floors below grade only", {"run_stack_storeys": 0}],
+		["RC4b candidate: sites on, real web + stacked floors", {"run_seat_real_web": true}],
+		["RC4b: stacked storeys only (none below grade)", {"run_stack_under": false}],
+		["RC4b: real web + stacked storeys only", {"run_seat_real_web": true, "run_stack_under": false}],
+		["RC4b: stacked floors 2", {"run_stack_storeys": 2}],
+		["RC4b: sites off, stacked floors", {"site_on_straight_run": false}],
+		["across off", {"run_end_across": false}], ["end off", {"run_end_at_site": false}],
+		["tall off", {"tall_rooms": false}], ["RC3 (end off, tall off, sites off, no stack)", {"run_end_at_site": false, "tall_rooms": false, "site_on_straight_run": false, "run_stack_storeys": 0, "run_stack_under": false}],
 		["extend 2", {"run_end_extend_lots": 2}], ["HQ 6", {"run_end_hq_lots": 6}],
-		["sites on a straight run, HQ 6", {"site_on_straight_run": true, "run_end_hq_lots": 6}]]
+		["RC4b: underground share 0.30", {"run_underground_share": 0.30}], ["RC4b: underground share 0.25", {"run_underground_share": 0.25}]]
 	for v in variants:
 		var cfg := ccfg.duplicate() as BCityConfigData
 		var d: Dictionary = v[1]
@@ -258,6 +278,114 @@ func test_tall_buildings_take_bottom_floor_rooms() -> void:
 					"seed %d %s: frame span within the cap" % [seed, id])
 	gut.p("RUN RC4 rooms on tall buildings: %d" % tall_n)
 	assert_gt(tall_n, 0, "the sample has rooms on tall buildings (the rule is exercised)")
+
+
+## RC4b stacked floors: a stacked room stands on a frontage building of its layer at the layer's storey +- its offset
+## (1 .. run_stack_storeys), inside the building's floors and its storey cap; no two rooms of a netrun share a building
+## storey; the HQ netrun never stacks (deferred).
+func test_stacked_floors_stay_in_the_building() -> void:
+	var n: int = 0
+	var n_under: int = 0
+	for seed in SEEDS:
+		var c := _state(seed)
+		var m := _map(seed, ccfg, "shipped")
+		for id in _site_ids(c):
+			var st := _street(c, id)
+			var recs: Dictionary = m.rooms(id, st)
+			var run: Dictionary = m.street_run(id, st)
+			var seen: Dictionary = {}
+			for nid in recs:
+				var r: Dictionary = recs[nid]
+				if r.has("stacked") and bool(r["underground"]):
+					# below grade: the lower level under a run street lot whose road-level room is taken
+					n_under += 1
+					assert_ne(id, BCampaignState.HQ, "the HQ netrun does not stack (deferred)")
+					assert_eq(int(r["stacked"]), -1)
+					assert_eq(int(r["tier"]), BStreetRun.TIER_LOWER, "the lower drop")
+					assert_eq(r["lot"], r["run_cell"], "under the run's street lot")
+					var road: int = 0
+					for nid2 in recs:
+						var r2: Dictionary = recs[nid2]
+						if bool(r2["underground"]) and int(r2["tier"]) == BStreetRun.TIER_STREET and r2["lot"] == r["lot"]:
+							road += 1
+					assert_eq(road, 1, "seed %d %s node %d: under a taken road-level room" % [seed, id, int(nid)])
+					continue
+				if not bool(r["building"]) or r.has("hq"):
+					continue
+				var key: String = "%s/%d" % [str(r["lot"]), int(r["storey"])]
+				assert_false(seen.has(key), "seed %d %s node %d: one room per building storey" % [seed, id, int(nid)])
+				seen[key] = true
+				if not r.has("stacked"):
+					continue
+				n += 1
+				assert_ne(id, BCampaignState.HQ, "the HQ netrun does not stack (deferred)")
+				var k: int = m.cell_index_at(r["front_lot"])
+				var f: Dictionary = run["frontage"][int(r["run_i"])]
+				var tall: bool = BStreetRun.is_tall(m, k)
+				var d: int = int(r["stacked"])
+				assert_between(absi(d), 1, ccfg.run_stack_storeys, "the offset within run_stack_storeys")
+				assert_eq(int(r["storey"]), BStreetRun.storey_of(m, int(r["layer"]), st.layers.size(), int(f["floors"]), tall) + d, "the layer's storey + the offset")
+				assert_between(int(r["storey"]), 0, mini(int(f["floors"]) - 1, ccfg.tall_room_max_storey if tall else ccfg.storey_max), "inside the floors and the cap")
+	gut.p("RUN RC4b stacked rooms: %d on a storey, %d below grade" % [n, n_under])
+	assert_gt(n + n_under, 0, "the sample has stacked rooms (the rule is exercised)")
+
+
+## RC4b stacked storeys (no seed of the sample needs one: its last blockers have no frontage building, so the lower level
+## below grade seats them): with the layer's storey taken on a frontage building, _take_above's `stack` gives the storey
+## above it (then below), never past the building's floors or its cap, and nothing when stacking is off.
+func test_stacked_storey_takes_the_next_floor() -> void:
+	var exercised: int = 0
+	for seed in [1, 2, 11]:
+		var c := _state(seed)
+		var m := _map(seed, ccfg, "shipped")
+		for id in _site_ids(c):
+			var D: int = _street(c, id).layers.size()
+			var run: Dictionary = m.run_of(id, D)
+			var fk: PackedInt32Array = run["front_k"]
+			for i in fk.size():
+				var k: int = fk[i]
+				if k < 0 or k == int(run["own_k"]) or not BStreetRun.room_ok(m, k):
+					continue
+				var fl: int = int(run["frontage"][i]["floors"])
+				var tall: bool = BStreetRun.is_tall(m, k)
+				var cap: int = mini(fl - 1, ccfg.tall_room_max_storey if tall else ccfg.storey_max)
+				var l: int = 0
+				var sto: int = BStreetRun.storey_of(m, l, D, fl, tall)
+				var order: Array[int] = [i]
+				var used: Dictionary = {"%d/%d" % [k, sto]: true}
+				assert_true(BStreetRun._take_above(m, run, order, l, D, used.duplicate(), {}).is_empty(), "the layer's storey is taken")
+				var got: Dictionary = BStreetRun._take_above(m, run, order, l, D, used, {}, 1)
+				if sto + 1 <= cap:
+					assert_eq(int(got["storey"]), sto + 1, "seed %d %s lot %d: the next storey up" % [seed, id, i])
+					assert_eq(int(got["stacked"]), 1)
+					exercised += 1
+				elif sto - 1 >= 0:
+					assert_eq(int(got["storey"]), sto - 1, "the storey below when the top is reached")
+				else:
+					assert_true(got.is_empty(), "a one-floor building has no other storey")
+	assert_gt(exercised, 0)
+
+
+## RC4b: the HQ netrun is RC4's (designer 2026-11-16: "ignore it till after this porting session"): its run and rooms are
+## the same with or without stacked floors, and (printed) the same as RC4's with the sites at their nearest buildings.
+func test_hq_netrun_unchanged() -> void:
+	var nostack := ccfg.duplicate() as BCityConfigData
+	nostack.run_stack_storeys = 0
+	nostack.run_stack_under = false
+	var rc4 := ccfg.duplicate() as BCityConfigData
+	rc4.run_stack_storeys = 0
+	rc4.run_stack_under = false
+	rc4.site_on_straight_run = false
+	var same_rc4: int = 0
+	for seed in SEEDS:
+		var c := _state(seed)
+		var st := _street(c, BCampaignState.HQ)
+		var a: Dictionary = _map(seed, ccfg, "shipped").street_run(BCampaignState.HQ, st)
+		var b: Dictionary = _map(seed, nostack, "nostack").street_run(BCampaignState.HQ, st)
+		assert_eq(var_to_str(a), var_to_str(b), "seed %d: the HQ netrun is the same with or without stacked floors" % seed)
+		if var_to_str(a) == var_to_str(_map(seed, rc4, "rc4").street_run(BCampaignState.HQ, st)):
+			same_rc4 += 1
+	gut.p("RUN RC4b HQ netrun identical to RC4 on %d of %d seeds" % [same_rc4, SEEDS.size()])
 
 
 ## Same seed, same end: a map built apart picks the same run and last room.

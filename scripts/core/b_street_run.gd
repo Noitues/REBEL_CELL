@@ -48,15 +48,20 @@ const WEB_EDGE_ROWS := 3
 ## way along the street (the end nearer the door) first. Extra: "end" (end_slot's record, {} = no end at the site),
 ## "end_cls", "walk_n" (lots of the walk; the run may extend run_end_extend_lots past it). No run in reach ends at the
 ## site: RC3's pick with "end" {} (the failure, counted by the tests).
-static func pick(m: BCityMap, id: String, layers: int) -> Dictionary:
+## RC4b: `web` (the real web, [node id, row] pairs a layer, `layers` of them) replaces the fullest web in the seat check
+## when `run_seat_real_web` is on (the measured candidate; off = synth_web). Stacked floors (`run_stack_storeys`) are
+## place_rooms' and count in the seat check either way.
+static func pick(m: BCityMap, id: String, layers: int, web: Array = []) -> Dictionary:
 	var place: Dictionary = m.site_place(id)
 	if place.is_empty() or layers <= 0:
 		return {}
 	var own_k: int = int(place.get("cell_idx", -1)) if String(place.get("kind", "")) == BCityMap.KIND_SITE else -1
 	var door: Vector2i = place["door"]
 	var need: int = ceili(float(layers) * m.cfg.room_pitch_lots) + 1
-	var synth: Array = synth_web(layers, m.cfg.run_end_at_site)
 	var own: Dictionary = own_of(m, place)
+	# RC4b: the HQ netrun keeps RC4's seat check (designer 2026-11-16: the HQ netrun gets its own pass later)
+	var real: bool = m.cfg.run_seat_real_web and web.size() == layers and not bool(own.get("hq", false))
+	var synth: Array = web if real else synth_web(layers, m.cfg.run_end_at_site)
 	var first: Dictionary = {}
 	var seated_free: Dictionary = {}  # RC4: the first run that seats without an end at the site (the failure's run)
 	for step in range(1, m.cfg.run_reach_steps + 1):
@@ -188,7 +193,10 @@ static func _candidates(m: BCityMap, door: Vector2i, need: int, reach: int, own_
 							best_side = side
 							best_end = end
 					out.append({"cells": cells, "dir": dir, "side": best_side, "bld": int(best[0]), "own": bool(best[2]), "door_d": near,
-						"h": h, "start": base + along * t0, "end": best_end, "end_cls": int(best[3]), "rev": dir != rc3_dir, "walk_n": need})
+						"h": h, "start": base + along * t0, "end": best_end, "end_cls": int(best[3]), "rev": dir != rc3_dir, "walk_n": need,
+							# RC4b: the HQ netrun stays RC4's (deferred): no stacked floors
+							"stack": 0 if bool(own.get("hq", false)) else m.cfg.run_stack_storeys,
+							"stack_under": m.cfg.run_stack_under and not bool(own.get("hq", false))})
 	return out
 
 
@@ -388,7 +396,8 @@ static func describe(m: BCityMap, c: Dictionary, own_k: int) -> Dictionary:
 		"section": {"grade_bu": grade, "near_lots": near_lots},
 		"run_id": "%d:%d/%d:%d/%+d" % [first.x, first.y, dir.x, dir.y, side], "center_lot": cells[(cells.size() - 1) >> 1],
 		"front_k": front_k, "base": base, "plaza": plaza, "junction": junction, "own_i": own_i, "own_k": own_k,
-		"park": int(c["bld"]) == 0, "end": c.get("end", {}), "end_cls": int(c.get("end_cls", END_NONE)), "walk_n": int(c.get("walk_n", cells.size()))}
+		"park": int(c["bld"]) == 0, "end": c.get("end", {}), "end_cls": int(c.get("end_cls", END_NONE)), "walk_n": int(c.get("walk_n", cells.size())),
+		"stack": int(c.get("stack", m.cfg.run_stack_storeys)), "stack_under": bool(c.get("stack_under", m.cfg.run_stack_under))}
 
 
 ## The step reach (lots either side of a layer's point on the run): every room of a layer within it keeps a node and its
@@ -455,7 +464,9 @@ static func _end_room(m: BCityMap, run: Dictionary, end: Dictionary, l: int, dep
 ## that has no room at its storey yet (nearest lot first, ties: the lower run index); an underground room the nearest free
 ## slot (the basement or plaza under the frontage lot before the subway / utility room under the street lot; ties: the
 ## lower index). No slot of the wanted kind: the other kind; none at all: the reach widens (x2 .. run_reach_steps, counted
-## in "widened"), last the street lot (PLACE_STREET, counted in "street"). `bound`: apply the frame rule (clamps tier 2
+## in "widened"), last the street lot (PLACE_STREET, counted in "street"). RC4b: before widening, stacked floors
+## (`run_stack_storeys`, _take_above's `stack`: a second room on a frontage building of the layer a storey up or down,
+## counted in "stacked"). `bound`: apply the frame rule (clamps tier 2
 ## depths so tallest frontage room + deepest underground room stays within `frame_span_max_bu` per street frame).
 ## Returns {"recs": node id -> room record (BCityMap.room_lot's fields + the contract's), "widened", "street", "under"}.
 static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool) -> Dictionary:
@@ -471,6 +482,9 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 	var recs: Dictionary = {}
 	var widened: int = 0
 	var street: int = 0
+	var stacked: int = 0
+	var stack: int = int(run.get("stack", m.cfg.run_stack_storeys))
+	var stack_under: bool = bool(run.get("stack_under", m.cfg.run_stack_under))
 	var under_n: int = 0
 	var seen_n: int = 0
 	var bu: float = m.lot_bu if m.lot_bu > 0.0 else 1.0
@@ -523,6 +537,14 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 						rec = _take_under(m, run, order, used_under) if kind else _take_above(m, run, order, l, depth, used_above, lot_rooms)
 						if not rec.is_empty():
 							break
+					if rec.is_empty() and stp == 1 and stack > 0:
+						# RC4b stacked floors: a second room on a frontage building of the layer, a storey up (then down)
+						rec = _take_above(m, run, order, l, depth, used_above, lot_rooms, stack)
+					if rec.is_empty() and stp == 1 and stack_under:
+						# RC4b stacked floors below grade: the lower level under a taken road-level room
+						rec = _take_under(m, run, order, used_under, true)
+					if not rec.is_empty() and rec.has("stacked"):
+						stacked += 1
 					if not rec.is_empty():
 						if stp > 1:
 							widened += 1
@@ -544,7 +566,7 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 			recs[id] = rec
 	if bound:
 		_bound_frames(m, layers, recs)
-	return {"recs": recs, "widened": widened, "street": street, "under": under_n}
+	return {"recs": recs, "widened": widened, "street": street, "under": under_n, "stacked": stacked}
 
 
 ## The run indices within `r` of point `t` (at least the nearest), nearest first, ties: the lower index.
@@ -583,8 +605,34 @@ static func room_top_max(m: BCityMap) -> float:
 	return m.cfg.frame_span_max_bu - maxf(m.cfg.underground_min_bu, m.cfg.under_street_depth_bu)
 
 
-static func _take_above(m: BCityMap, run: Dictionary, order: Array[int], l: int, depth: int, used: Dictionary, lot_rooms: Dictionary) -> Dictionary:
+## A frontage room for layer `l`: the nearest building in `order` with no room at the layer's storey (a lot without a room
+## first). RC4b `stack` > 0 (stacked floors): instead the layer's storey + 1 .. + stack, then - 1 .. - stack, on the
+## nearest building in `order` where that storey is free and inside 0 .. min(floors - 1, the storey cap) (nearest storey
+## offset first, up before down, then nearest lot); the record carries "stacked" (the offset).
+static func _take_above(m: BCityMap, run: Dictionary, order: Array[int], l: int, depth: int, used: Dictionary, lot_rooms: Dictionary, stack: int = 0) -> Dictionary:
 	var front_k: PackedInt32Array = run["front_k"]
+	if stack > 0:
+		var offs: Array[int] = []
+		for d in range(1, stack + 1):
+			offs.append(d)
+			offs.append(-d)
+		for d in offs:
+			for i in order:
+				var k: int = front_k[i]
+				if k < 0 or k == int(run["own_k"]) or not room_ok(m, k):
+					continue
+				var fl: int = int(run["frontage"][i]["floors"])
+				var tall: bool = is_tall(m, k)
+				var sto: int = storey_of(m, l, depth, fl, tall) + d
+				var cap: int = mini(maxi(fl - 1, 0), m.cfg.tall_room_max_storey if tall else m.cfg.storey_max)
+				if sto < 0 or sto > cap or used.has("%d/%d" % [k, sto]):
+					continue
+				used["%d/%d" % [k, sto]] = true
+				lot_rooms[i] = int(lot_rooms.get(i, 0)) + 1
+				var rec: Dictionary = _above(m, run, i, k, sto)
+				rec["stacked"] = d
+				return rec
+		return {}
 	var best: int = -1
 	for pass_i in 2:  # a frontage lot with no room yet first, then any
 		for i in order:
@@ -609,8 +657,22 @@ static func _take_above(m: BCityMap, run: Dictionary, order: Array[int], l: int,
 	return _above(m, run, best, bk, s)
 
 
-static func _take_under(m: BCityMap, run: Dictionary, order: Array[int], used: Dictionary) -> Dictionary:
+## An underground room: the nearest free basement / plaza under a frontage lot, else the room under the street lot.
+## RC4b `stack` (stacked floors below grade, `run_stack_under`): instead the lower level under a street lot whose road-level
+## room is taken (the lower drop, tier 1, `underground_depth_bu`, clamped by the frame rule; same subway / utility kind),
+## nearest first; the record carries "stacked" -1.
+static func _take_under(m: BCityMap, run: Dictionary, order: Array[int], used: Dictionary, stack: bool = false) -> Dictionary:
 	var cells: Array[Vector2i] = run["cells"]
+	if stack:
+		for i in order:
+			if used.has("s/%d" % i) and not used.has("s2/%d" % i):
+				used["s2/%d" % i] = true
+				var c2: Vector2i = cells[i]
+				return {"lot": c2, "cell": Rect2i(c2, Vector2i.ONE), "pos": Vector2(c2) + Vector2(0.5, 0.5), "bid": "s2:%d:%d" % [c2.x, c2.y],
+					"building": false, "underground": true, "depth_bu": m.cfg.underground_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
+					"storey": 0, "under_kind": UNDER_SUBWAY if int(run["junction"][i]) == 1 else UNDER_UTILITY, "tier": TIER_LOWER, "run_i": i,
+					"stacked": -1}
+		return {}
 	for i in order:
 		var f: Vector2i = run["frontage"][i]["lot"]
 		if not used.has("f/%d" % i) and (int(run["base"][i]) == 1 or int(run["plaza"][i]) == 1):

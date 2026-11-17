@@ -244,3 +244,16 @@ its shape (same fields, same value sets). What changed in the values, for art's 
 - Config (`b_city_config.tres`, group "The run ends at the site (RC4)"): run_end_at_site true, run_end_adjacent_lots 1,
   run_end_across true, run_end_hq_lots 10, run_end_across_lots 3, run_end_extend_lots 0, site_on_straight_run false,
   site_run_layers 8, tall_rooms true, tall_room_max_storey 2.
+
+## RC4b: sites on straight runs + stacked floors (port-b/rc4b)
+Rules and table: `docs/design/campaign_b/REAL_CITY.md` RC4b. Contract shape unchanged; values, for art's plate view:
+- **Stations moved** (`site_on_straight_run` true): every site building, door, netrun run and city raid cut differs from
+  RC4 on most seeds (the same seed still lays the same city; saves restore it).
+- **Every non-HQ netrun ends at its site** (135 / 135 on the sample, all "at"): the last room is the site's own building
+  (a park site: under its own lot). The RC4 "exception" netruns (no `end`) no longer occur outside the HQ netrun.
+- **Stacked floors:** a subway / utility room may be **tier 1** (`depth_bu` up to `underground_depth_bu` 9, clamped by the
+  frame rule): the lower level under a street lot that also holds a tier 0 room (two rooms on one run lot, one under the
+  other; 15 on the sample). A frontage building may hold two rooms of one layer on adjacent storeys (config allows it;
+  none on the sample). `room_lot` carries `stacked` (+-n storeys, -1 below grade) on those rooms.
+- **HQ netrun:** RC4's, unchanged (deferred to its own design pass).
+- Config: site_on_straight_run true, run_stack_storeys 1, run_stack_under true, run_seat_real_web false (measured only).

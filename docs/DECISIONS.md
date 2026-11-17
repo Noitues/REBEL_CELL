@@ -34,6 +34,27 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: sites on straight runs + stacked floors, every non-HQ netrun ends at its site (slice RC4b)
+Designer: "make that change, and do the extra floors to reach the last few." and, on the HQ netrun, "ignore it till
+after this porting session" (design note `docs/design/campaign_b/REAL_CITY.md` RC4b, tables there):
+- `site_on_straight_run` on (b_city_config.tres): a site takes the nearest building that fronts a straight street long
+  enough for its walk to end at it. The stations move, so every city raid cut changes; all still cut validator-legal
+  layouts on the RC sample (seeds 1-8 + 11, `test_b_city_map` RC4b).
+- Seat relaxation, both candidates measured: (a) stacked floors, (b) the seat check on the real web. Shipped (a):
+  `run_stack_storeys` 1 (a second room on a frontage building a storey up / down) and `run_stack_under` true (the lower
+  level, tier 1, under a run street lot whose road-level room is taken). The last 8 blockers had no frontage buildings,
+  so the below-grade level is what seats them (15 rooms; 0 stacked storeys on the sample). (b) alone leaves 2 and needs
+  the web wherever a run is picked (an API change); `run_seat_real_web` stays off (measured).
+- Result: 135 / 135 non-HQ netruns end at their site; cost against RC4: 8.49 -> 7.65 frontage buildings a run,
+  underground 48.4 % -> 53.7 %. The HQ netrun keeps RC4's pick exactly (no stacked floors), counted as "HQ: deferred".
+- Contract (STATE_screens.md RC4b): a subway / utility room may now be tier 1 (the lower level under a road-level room
+  on the same street lot). Schema (rule 8): BCityConfigData gains run_stack_storeys, run_stack_under, run_seat_real_web
+  (`tools/schema_smoke_checks.gd` RC4b).
+- City raid cuts with the moved sites: 675 / 675 legal on the sample (4 needed a retry, RC4: 10; none on the plain cut).
+- **Open question for the designer (RC4b):** underground is now 53.7 % of the rooms ("About 40 % underground is fine");
+  it is mostly forced by frontage without buildings where the walk ends at the site (`run_underground_share` 0.25 only
+  reaches 50.4 %). Accept, or trade some "at" ends for frontage? `test_b_street_run`'s band widened to 30-55 %.
+
 ### 2026-11-16 — Campaign B: late answers (sites on straight runs, HQ netrun deferred, art lanes, screens to build)
 1. **RC4 at 123 / 153:** "make that change, and do the extra floors to reach the last few." `site_on_straight_run` on
    (sites placed where a straight run passes them) plus a seat relaxation (stacked floors) for the rest (slice RC4b).
