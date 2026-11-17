@@ -120,7 +120,8 @@ func show_hqs() -> void:
 
 
 ## The shop band's inputs (BStreetRooms.shop_fronts): per building cell faced along the run and SHOP_EXT lots past each end,
-## its lowest prism (key, poly, base y), the street point in front of it, its cell.
+## its lowest prism (key, poly, base y), the street point in front of it, its cell; per frontage lot with no building (not a
+## street) a shop pavilion's (infill true, zr_sb_infill).
 static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if bm == null or run.is_empty():
@@ -131,20 +132,41 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 	var seen := {}
 	for i in range(-SHOP_EXT, cells.size() + SHOP_EXT):
 		var sl: Vector2i = (cells[0] as Vector2i) + dir * i
-		var k: int = bm.cell_index_at(sl + sd)
-		if k < 0 or seen.has(k):
-			continue
-		seen[k] = true
-		var ps: Array[int] = prisms_on(m, bm.cells[k])
-		var low: int = -1
-		for n in ps:
-			if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
-				low = n
-		if low < 0:
-			continue
+		var fl: Vector2i = sl + sd
+		var k: int = bm.cell_index_at(fl)
 		var sw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5))
-		out.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]),
-			"street": Vector2(sw.x, sw.z), "cell": bm.cells[k]})
+		var low: int = -1
+		if k >= 0:
+			if seen.has(k):
+				continue
+			seen[k] = true
+			for n in prisms_on(m, bm.cells[k]):
+				if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
+					low = n
+		if low >= 0:
+			out.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]),
+				"street": Vector2(sw.x, sw.z), "cell": bm.cells[k]})
+		elif cfg.zr_sb_infill and bm.rect.has_point(fl) and not _street(bm, fl):
+			# pass 2 (the plate's storefront band runs unbroken): a frontage lot with no building gets a low shop pavilion
+			# (CityStreetRooms.show_shops draws its box): the lot inset zr_sb_infill_inset_bu, on the ground
+			out.append({"key": infill_key(fl), "poly": infill_poly(cfg, fl), "base": m.ground_at(Vector2(fl) + Vector2(0.5, 0.5)),
+				"street": Vector2(sw.x, sw.z), "cell": Rect2i(fl, Vector2i.ONE), "infill": true})
+	return out
+
+
+## The shop pavilion's key on frontage lot `lot` (a building key's stand-in: its colour and signs; deterministic, never a
+## prism key: negative).
+static func infill_key(lot: Vector2i) -> int:
+	return -1 - posmod(lot.x * 73856093 + lot.y * 19349663, 1 << 28)
+
+
+## The shop pavilion's footprint on lot `lot` (world x/z): the lot inset zr_sb_infill_inset_bu on every side.
+static func infill_poly(cfg: CityConfig, lot: Vector2i) -> PackedVector2Array:
+	var i: float = cfg.zr_sb_infill_inset_bu / cfg.lot_bu
+	var out := PackedVector2Array()
+	for c in [Vector2(i, i), Vector2(1.0 - i, i), Vector2(1.0 - i, 1.0 - i), Vector2(i, 1.0 - i)]:
+		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(lot) + c)
+		out.append(Vector2(w.x, w.z))
 	return out
 
 
@@ -162,8 +184,12 @@ static func frontage_hosts(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dic
 ## its base prism (the widest; setback crowns are too small for props).
 static func roof_inputs(cfg: CityConfig, m: CityModel, shops: Array[Dictionary], shop_in: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var done: Dictionary = {}
 	for sh: Dictionary in shops:
 		var k2: int = int(sh["key"])
+		if done.has(k2):
+			continue  # one roof per building (its storefront bays share it)
+		done[k2] = true
 		var cell := Rect2i()
 		for si: Dictionary in shop_in:
 			if int(si["key"]) == k2:

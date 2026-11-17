@@ -491,3 +491,26 @@ func test_the_netrun_view_holds_no_band_fade() -> void:
 	if not rp.is_empty():
 		var bu2: Dictionary = CityNetrunPlate.building_uniforms(on, lk, rp, 6)
 		assert_gt((bu2["band_fade"] as Vector4).w, 0.0, "on when configured")
+
+
+func test_the_shop_band_splits_a_long_face_into_lit_bays() -> void:
+	# pass 2 (the plate's storefront band is dense): a long face gives several bays about zr_sb_bay_bu wide, zr_sb_bay_gap_bu
+	# apart, on the face's line, each with its own sign pick; a face under two bays stays one shop
+	var long_w: float = _cfg.zr_sb_bay_bu * 3.0 + _cfg.zr_sb_bay_gap_bu * 2.0 + _cfg.zr_sb_side_bu * 2.0 + 0.5
+	var poly := PackedVector2Array([Vector2(0, 0), Vector2(long_w, 0), Vector2(long_w, -8), Vector2(0, -8)])
+	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(_cfg, [{"key": 41, "poly": poly, "base": 0.0, "street": Vector2(long_w * 0.5, 6.0)}])
+	assert_eq(shops.size(), 3, "three bays on a face three bays long")
+	var signs := {}
+	for i in shops.size():
+		var sh: Dictionary = shops[i]
+		assert_eq(int(sh["key"]), 41, "the building's key kept (roofs, skip)")
+		assert_eq(int(sh["bay"]), i)
+		assert_eq(int(sh["bays"]), 3)
+		assert_true((sh["a"] as Vector2).distance_to(sh["b"]) >= _cfg.zr_sb_bay_bu - 0.001, "a bay at least zr_sb_bay_bu")
+		assert_almost_eq(absf((sh["a"] as Vector2).y), 0.0, 0.001, "on the street face")
+		signs[int(sh["sign_key"])] = true
+		if i > 0:
+			assert_almost_eq((shops[i - 1]["b"] as Vector2).distance_to(sh["a"]), _cfg.zr_sb_bay_gap_bu, 0.001, "bays zr_sb_bay_gap_bu apart")
+	assert_eq(signs.size(), 3, "each bay its own sign pick")
+	var short := PackedVector2Array([Vector2(0, 0), Vector2(_cfg.zr_sb_bay_bu * 1.5, 0), Vector2(_cfg.zr_sb_bay_bu * 1.5, -8), Vector2(0, -8)])
+	assert_eq(BStreetRooms.shop_fronts(_cfg, [{"key": 3, "poly": short, "base": 0.0, "street": Vector2(1.0, 6.0)}]).size(), 1, "a short face one shop")
