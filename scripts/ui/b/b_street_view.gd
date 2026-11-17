@@ -379,7 +379,7 @@ func b4_on() -> bool:
 ## layer, the road centre (the run's line through the frontage pose's mid, at the section's grade) level with the layer's rooms
 ## (their mean along the run), projected by the live camera. Ticks behind the eye or off the view are left out.
 func _b4_marks(s: StreetState) -> Dictionary:
-	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room)
+	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect())
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head"):
 		var cfg: CityConfig = CityView3D.CONFIG
@@ -733,6 +733,8 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 			var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + lk * 1.5) - fw
 			var ln := Vector2(lw.x, lw.z).normalized()
 			_city.zoom_street.set_flatten(fl, Vector4(fw.x, fw.z, ln.x, ln.y), cfg.lot_bu)
+			if plate != null and b4_on():
+				plate.hide_landmarks_in_front(Vector4(fw.x, fw.z, ln.x, ln.y))  # art lane A (B4): no HQ rim over the street
 		else:
 			_city.zoom_street.set_flatten(fl)
 	if _city.features != null:

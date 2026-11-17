@@ -111,7 +111,7 @@ func test_links_cut_off_omitted_and_loudest_last() -> void:
 	var hn: StreetNodeState = s.node(hover)
 	for l in hn.links:
 		assert_eq(NetrunB4Marks.link_state(s, hover, int(l), reach, hover), NetrunStreetInk.STATE_HOVERED, "hovered onward is pink")
-	assert_eq(NetrunB4Marks.link_state(s, s.pos, hover, reach, hover), NetrunStreetInk.STATE_HOVERED, "you to the hovered room")
+	assert_eq(NetrunB4Marks.link_state(s, s.pos, hover, reach, hover), NetrunStreetInk.STATE_NEXT, "you to the hovered room stays orange")
 	assert_true(m.has("you"), "YOU is labelled")
 	assert_true(m.has("jack_in"), "JACK IN is labelled")
 
@@ -147,3 +147,21 @@ func test_room_picture_is_the_kinds_still() -> void:
 	assert_eq(VIEW.picture_path(StreetNodeState.T_EVENT, &"nowhere"), VIEW.picture_path(StreetNodeState.T_EVENT, &"nowhere"), "deterministic")
 	for t: String in [StreetNodeState.T_FIGHT, StreetNodeState.T_ELITE, StreetNodeState.T_EVENT, StreetNodeState.T_SHOP, StreetNodeState.T_RACK]:
 		assert_ne(VIEW.picture_path(t, &""), "", "%s has a still" % t)
+
+
+func test_stickers_never_pile_up() -> void:
+	# a cluster: six rooms on one spot (the far layers bunched by perspective)
+	var rooms: Array = []
+	var r := Rect2(Vector2(900, 300), Vector2(20, 12))
+	for i in 6:
+		rooms.append({"id": 80 + i, "rect": r, "state": NetrunStreetInk.STATE_AHEAD, "layer": 6})
+	var at: Dictionary = NetrunB4Marks.place_stickers(cfg, rooms)
+	var px: float = NetrunB4Marks.sticker_px(cfg, r)
+	var ids: Array = at.keys()
+	IdSort.sort_ids(ids)
+	for a in ids:
+		for b in ids:
+			if int(a) < int(b):
+				assert_gt((at[a] as Vector2).distance_to(at[b]), px * 0.99, "stickers %d and %d do not overlap" % [a, b])
+	assert_eq(at[80], NetrunB4Marks.sticker_at(cfg, r), "the lowest id keeps its own spot")
+	assert_eq(str(at), str(NetrunB4Marks.place_stickers(cfg, rooms.duplicate())), "deterministic")
