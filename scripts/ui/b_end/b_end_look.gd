@@ -78,7 +78,9 @@ const PATH := "res://content/config/b_end_look.tres"
 @export var verbs_rect: Rect2 = Rect2()
 ## Critic end r1: the verbs' type step (plate-sized stickers), the seed field's width and the memo paper's speckle (a
 ## share of the corp paper's toner speckle).
-@export var verb_step: int = UiTheme.TITLE
+## verb_step is the UiTheme.TITLE step (22) as a plain int: a UiTheme reference here pulls in the Settings
+## autoload, which the content tools (-s: schema_smoke, validate_content) do not have.
+@export var verb_step: int = 22
 @export var seed_w: float = 120.0
 @export var memo_speckle: float = 1.0
 
