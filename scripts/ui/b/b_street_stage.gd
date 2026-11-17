@@ -525,7 +525,7 @@ static func run_grade(run: Dictionary, lot: Vector2i) -> float:
 
 ## The section slot (CityStreetRooms.show_section) of an underground room of `run` (its contract record `room`: tier 0 under the
 ## road, 1 the lower drop; x_along_bu from the run's first lot centre along `dir`) on section `sec`: {at: share of the section's
-## length, tier, w: BU}. {} for a room above grade.
+## length, tier, w: BU, under: the room's under_kind (art dresses the slot's surround by it)}. {} for a room above grade.
 static func under_slot(cfg: CityConfig, sec: Dictionary, run: Dictionary, room: Dictionary) -> Dictionary:
 	var tier: int = int(room.get("tier", -1))
 	if tier < 0 or sec.is_empty():
@@ -537,7 +537,8 @@ static func under_slot(cfg: CityConfig, sec: Dictionary, run: Dictionary, room: 
 	var a: Vector2 = sec["a"]
 	var b: Vector2 = sec["b"]
 	var length: float = maxf(a.distance_to(b), 0.001)
-	return {"at": (p - a).dot((b - a) / length) / length, "tier": mini(tier, 1), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0}
+	return {"at": (p - a).dot((b - a) / length) / length, "tier": mini(tier, 1), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0,
+		"under": String(room.get("under_kind", ""))}
 
 
 ## The box of section slot `slot` (under_slot) on section `sec`: a room `slot.w` wide let into its tier's wall (tier 0 the

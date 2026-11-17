@@ -10,9 +10,6 @@ uniform vec3 tilt = vec3(0.16, 0.14, 1.8);
 uniform vec4 finish_a = vec4(0.34, 0.5, 1.6, 1.6);
 uniform vec4 finish_b = vec4(0.72, 0.012, 0.04, 3.0);
 uniform float ref_height = 1080.0;
-// Art (netrun plate pass 2): x share of the green standing over the mean of red and blue taken back, fading out by display
-// luminance y (bright neon keeps its green); x 0 = off (every other view). Held by CityNetrunPlate (zr_net_green_tame).
-uniform vec2 green_tame = vec2(0.0, 0.5);
 
 float h12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -60,9 +57,5 @@ void fragment() {
 	c *= 1.0 - finish_b.z * (mod(row, finish_b.w) < 0.5 ? 1.0 : 0.0);
 	vec2 g = floor(uv * res);
 	c += (h12(g) + h12(g + 31.7) + h12(g + 77.3) - 1.5) * 2.0 * finish_b.y;
-	if (green_tame.x > 0.0) {
-		float gl = dot(c, vec3(0.2126, 0.7152, 0.0722));
-		c.g -= max(c.g - 0.5 * (c.r + c.b), 0.0) * green_tame.x * (1.0 - smoothstep(0.0, green_tame.y, gl));
-	}
 	COLOR = vec4(clamp(c, 0.0, 1.0), 1.0) * COLOR.a;
 }

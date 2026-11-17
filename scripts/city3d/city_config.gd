@@ -1843,14 +1843,21 @@ extends Resource
 @export var zr_stair_span_k: float = 0.8
 @export var zr_stair_tread_bu: float = 0.35
 ## The plate's rooms: the kit colour mixed `zr_room_white_k` toward white (lit white cutaways).
-@export var zr_room_white_k: float = 0.2
+@export var zr_room_white_k: float = 0.08
 ## The rooms' emission under the netrun look's exposure (the street post holds about a quarter stop of the city's): their energy times this.
-@export var zr_room_net_gain: float = 2.6
+@export var zr_room_net_gain: float = 4.4
 ## The plate's lit interiors: the kit's furniture in this colour (not near-black), the warm light under the room `spill` BU down the
 ## facade at `spill_gain` in `spill_col`.
-@export var zr_room_prop: Color = Color(0.78, 0.6, 0.44)
-@export var zr_room_spill_bu: float = 3.0
-@export var zr_room_spill_gain: float = 0.8
+@export var zr_room_prop: Color = Color(0.2, 0.14, 0.11)
+@export var zr_room_spill_bu: float = 4.5
+@export var zr_room_spill_gain: float = 1.4
+## Pass 3 (rooms the hero): each lit room's glow pool on the floor in front of it (the street at its door, the gallery floor
+## under a section slot): `pool_bu` out from the opening, the room's width plus `pool_bu` across, `pool_lift_bu` over the
+## floor, centred on the opening (radial, fall `pool_fall`; the inner half lights the room's floor), at `pool_gain` of the room's colour (a slot's at `zr_net_section_slot_pool_k` of that).
+@export var zr_room_pool_bu: float = 3.5
+@export var zr_room_pool_lift_bu: float = 0.3
+@export var zr_room_pool_gain: float = 0.9
+@export var zr_room_pool_fall: float = 1.6
 @export var zr_room_spill_col: Color = Color(1.0, 0.78, 0.5)
 ## The warm lamp each lit room carries (OmniLight3D just outside its opening): range and energy.
 @export var zr_room_light_range_bu: float = 7.0
@@ -1867,7 +1874,7 @@ extends Resource
 @export var zr_sb_bay_gap_bu: float = 0.25
 @export var zr_sb_bay_col_step: int = 3
 @export var zr_sb_bay_key_k: int = 16
-@export var zr_sb_window_white: float = 0.25
+@export var zr_sb_window_white: float = 0.15
 @export var zr_sb_pole_every: int = 2
 @export var zr_sb_row_every: int = 2
 ## Pass 2: frontage lots with no building (not streets) get a low shop pavilion (`infill`): the lot inset `infill_inset_bu`,
@@ -1877,6 +1884,10 @@ extends Resource
 @export var zr_sb_infill_h_bu: float = 4.4
 @export var zr_sb_infill_depth_bu: float = 4.0
 @export var zr_sb_infill_col: Color = Color(0.07, 0.055, 0.075)
+## Pass 3: a frontage building standing more than `setback_bu` back from the lot's street edge gets a shop strip in its
+## forecourt (the gap less `setback_gap_bu` deep, at most zr_sb_infill_depth_bu); 0 = off.
+@export var zr_sb_setback_bu: float = 3.0
+@export var zr_sb_setback_gap_bu: float = 0.8
 @export var zr_sb_side_bu: float = 0.25
 @export var zr_sb_min_bu: float = 1.5
 @export var zr_sb_sill_bu: float = 0.1
@@ -1926,8 +1937,11 @@ extends Resource
 @export var zr_sb_awning_bu: float = 0.7
 @export var zr_sb_awning_drop_bu: float = 0.3
 @export var zr_sb_awning_k: float = 0.45
-@export var zr_sb_spill_bu: float = 9.0
-@export var zr_sb_spill_gain: float = 4.0
+@export var zr_sb_spill_bu: float = 4.5
+@export var zr_sb_spill_gain: float = 3.4
+## Pass 3 (the shop row's light as one lit sidewalk band): each storefront's pool runs `spill_join_bu` past both its ends, over
+## the gaps between bays and buildings.
+@export var zr_sb_spill_join_bu: float = 1.4
 @export var zr_sb_gain: float = 4.5
 @export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.62, 0.25), Color(1.0, 0.22, 0.6), Color(0.2, 0.78, 1.0),
 	Color(1.0, 0.8, 0.3), Color(0.62, 0.42, 1.0), Color(0.35, 1.0, 0.55), Color(1.0, 0.35, 0.3)])
@@ -1937,10 +1951,14 @@ extends Resource
 @export var zr_net_win_top_keep: float = 0.2
 ## The netrun street's post exposure (the plate's value band: median about 0.17); 0 = the street route look's DECISION exposure.
 @export var zr_net_exposure: float = 1.12
-## Pass 2 (seed 11's green / teal cast on its left blocks; the plate has none): the city's 2D finish (city_finish green_tame)
-## takes back x of the green standing over the mean of red and blue, fading out by display luminance y (bright neon keeps its
-## green); held by CityNetrunPlate in the netrun look. Vector2.ZERO = off.
-@export var zr_net_green_tame: Vector2 = Vector2(0.9, 1.2)
+## Pass 3 (seed 11's green / teal cast: the Solace hotspots' neon haze, drawn after the post, over the ground behind the
+## frontage): the netrun look keeps `haze_k` of the neon haze (fewer lit veils, darker upper city) and takes `haze_green_pull`
+## of its green over red and blue back (city_neon_haze net_k / green_pull). 1, 0 = the city's own.
+@export var zr_net_haze_k: float = 0.7
+@export var zr_net_haze_green_pull: float = 0.9
+## Pass 3 (the plate's dark upper city, darks toward its 32%): faces more than x BU behind the frontage line keep z of their lit
+## light, reached over y BU (city_building deep_dim); w 0 = off. The frontage itself never dims (the ruling).
+@export var zr_net_deep_dim: Vector4 = Vector4(24.0, 36.0, 0.55, 1.0)
 ## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
 @export var zr_net_pool_bu: float = 4.0
 @export var zr_net_pool_gain: float = 0.6
@@ -1970,12 +1988,15 @@ extends Resource
 @export var zr_net_section_gain: float = 0.32
 @export var zr_net_section_lit_gain: float = 1.6
 ## The underground room slots' light against the street rooms' (zr_room_net_gain): the lower tiers read quieter than the street.
-@export var zr_net_section_slot_k: float = 0.16
+@export var zr_net_section_slot_k: float = 0.5
+## Pass 3: a slot room's glow pool on the gallery floor (zr_room_pool_gain times this) and whether its screens / lamps glow.
+@export var zr_net_section_slot_pool_k: float = 0.7
+@export var zr_net_section_slot_glow: bool = true
 ## The underground slots as recessed rooms (the plate's lit cutaways below grade): `slot_depth_k` of zr_room_depth_bu deep (side
 ## walls read in perspective), the kit colour mixed `slot_warm_k` toward the warm interior `slot_warm` (not toward white).
 @export var zr_net_section_slot_depth_k: float = 1.8
 @export var zr_net_section_slot_warm: Color = Color(1.0, 0.72, 0.42)
-@export var zr_net_section_slot_warm_k: float = 0.55
+@export var zr_net_section_slot_warm_k: float = 0.22
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
@@ -2029,6 +2050,45 @@ extends Resource
 @export var zr_net_section_low_lamp_pitch_bu: float = 6.0
 @export var zr_net_section_warm_open: Color = Color(1.0, 0.62, 0.3)
 @export var zr_net_section_open_pool_k: float = 0.25
+## Pass 3, the lower gallery as furnished bays, not a picket fence (CityStreetRooms.show_section; each bay hashed from its
+## index and the section's length, CityStreetRooms.gal_hash): `gal_gap_share` of the bays left dark; a lit bay `gal_w_k`
+## (min, max) of its width and `gal_h_k` of its height, its light `gal_warm_k` (min, max) of warm_open, `gal_cool_share` of them
+## in `gal_cool` instead; a dark counter `gal_counter_k` of its height, a shutter down `gal_shutter_k` (min, max) of it on
+## `gal_shutter_share` of them, a lit sign `gal_sign_h_bu` tall over `gal_sign_share` of them (the shop band's colours, at
+## `gal_sign_k`); dark piers `gal_pier_w_bu` wide between bays; a dark rail `gal_rail_bu` high along the walkway's edge;
+## one bright glass block per run near the section's middle, `gal_glass_w_bu` wide in `gal_glass` with mullions every
+## `gal_mullion_bu` (all dark-coloured parts in `gal_dark`).
+@export var zr_net_gal_gap_share: float = 0.18
+@export var zr_net_gal_w_k: Vector2 = Vector2(0.7, 1.3)
+@export var zr_net_gal_h_k: Vector2 = Vector2(0.6, 1.0)
+@export var zr_net_gal_warm_k: Vector2 = Vector2(0.6, 1.25)
+@export var zr_net_gal_cool_share: float = 0.25
+@export var zr_net_gal_cool: Color = Color(0.4, 0.62, 0.78)
+@export var zr_net_gal_counter_k: float = 0.3
+@export var zr_net_gal_shutter_share: float = 0.35
+@export var zr_net_gal_shutter_k: Vector2 = Vector2(0.25, 0.55)
+@export var zr_net_gal_shutter: Color = Color(0.1, 0.085, 0.09)
+@export var zr_net_gal_sign_share: float = 0.5
+@export var zr_net_gal_sign_h_bu: float = 0.35
+@export var zr_net_gal_sign_k: float = 0.7
+@export var zr_net_gal_pier_w_bu: float = 0.5
+@export var zr_net_gal_rail_bu: float = 1.0
+@export var zr_net_gal_glass_w_bu: float = 6.0
+@export var zr_net_gal_glass: Color = Color(0.24, 0.38, 0.44)
+@export var zr_net_gal_mullion_bu: float = 1.3
+@export var zr_net_gal_dark: Color = Color(0.02, 0.018, 0.022)
+## Pass 3, the underground slots dressed by build's under_kind (CityStreetRooms.show_section): a lintel `under_lintel_bu` tall
+## over the slot's opening in the kind's trim colour (`under_trim`, times `under_trim_k`): subway tiled jambs `under_jamb_bu`
+## wide either side; utility the lintel in hazard stripes `under_stripe_bu` long; basement a bulb `under_bulb_bu` across over the
+## middle; plaza a lit canopy `under_canopy_bu` out toward the camera. A kind not listed: no surround.
+@export var zr_net_under_trim: Dictionary = {"subway": Color(0.82, 0.8, 0.7), "utility": Color(1.0, 0.68, 0.12),
+	"basement": Color(0.5, 0.3, 0.2), "plaza": Color(0.5, 0.82, 1.0)}
+@export var zr_net_under_trim_k: float = 0.55
+@export var zr_net_under_lintel_bu: float = 0.45
+@export var zr_net_under_jamb_bu: float = 0.3
+@export var zr_net_under_stripe_bu: float = 0.5
+@export var zr_net_under_bulb_bu: float = 0.35
+@export var zr_net_under_canopy_bu: float = 1.4
 @export var zr_net_section_stair_at: float = 0.4
 @export var zr_net_section_stair_w_bu: float = 2.4
 @export var zr_net_section_stair_rise_bu: float = 0.6
@@ -2056,7 +2116,7 @@ extends Resource
 @export var zr_sb_refl_segs: int = 6
 @export var zr_sb_refl_fill: float = 0.7
 @export var zr_sb_refl_w_k: float = 0.22
-@export var zr_sb_refl_gain: float = 1.4
+@export var zr_sb_refl_gain: float = 0.5
 ## The post's wet reflection (city_post aaa_wr_march / aaa_wr_shape) held in the netrun plate view (0 = the look's own).
 @export var zr_net_wr_march: Vector4 = Vector4(0.004, 1.12, 0.85, 1.0)
 @export var zr_net_wr_shape: Vector4 = Vector4(0.03, 0.3, 1.2, 0.6)

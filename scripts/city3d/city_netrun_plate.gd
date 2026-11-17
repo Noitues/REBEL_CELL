@@ -16,8 +16,6 @@ const BLOCK_MAX := 40
 
 var city: CityView3D = null
 var rooms3d: CityStreetRooms = null
-## The 2D finish on the city's picture (city_finish, the host's: BStreetView's), whose green_tame the street look holds.
-var finish: ShaderMaterial = null
 var shown: bool = false
 ## What the last show laid (for tests and captures): shops, roofs, slots, the fade's block depth (lots).
 var shop_count: int = 0
@@ -72,8 +70,7 @@ func _clear_dress() -> void:
 		rooms3d.show_roofs([])
 	if shown and city != null and is_instance_valid(city):
 		city.show_outer_ground(true)
-	if finish != null and is_instance_valid(finish):
-		finish.set_shader_parameter(&"green_tame", Vector2.ZERO)
+	_set_haze(1.0, 0.0)
 	_held.clear()
 	_look_on = false
 	if RenderingServer.frame_pre_draw.is_connected(_hold):
@@ -134,6 +131,7 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 	var dir: Vector2i = run["dir"]
 	var sd: Vector2i = Vector2i(-dir.y, dir.x) * int(run["frontage_side"])
 	var seen := {}
+	var lows := {}
 	for i in range(-SHOP_EXT, cells.size() + SHOP_EXT):
 		var sl: Vector2i = (cells[0] as Vector2i) + dir * i
 		var fl: Vector2i = sl + sd
@@ -141,12 +139,24 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 		var sw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5))
 		var low: int = -1
 		if k >= 0:
+			if not lows.has(k):
+				lows[k] = -1
+				for n in prisms_on(m, bm.cells[k]):
+					if int(lows[k]) < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[int(lows[k])]["y0"]) - 0.001:
+						lows[k] = n
+			low = int(lows[k])
+			if low >= 0 and cfg.zr_sb_setback_bu > 0.0:
+				# pass 3 (seed 3's patchy frontage): a building standing back from the street more than zr_sb_setback_bu gets a
+				# shallow shop strip at the lot's street edge in its forecourt, so the band stays one lit wall
+				var sdw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5) + Vector2(sd)) - sw
+				var back: float = _setback(cfg, m.prisms[low]["poly"], Vector2(sw.x, sw.z), Vector2(sdw.x, sdw.z).normalized())
+				if back > cfg.zr_sb_setback_bu:
+					var dep: float = minf(back - cfg.zr_sb_setback_gap_bu, cfg.zr_sb_infill_depth_bu)
+					out.append({"key": infill_key(fl), "poly": strip_poly(cfg, fl, dir, sd, dep), "base": m.ground_at(Vector2(fl) + Vector2(0.5, 0.5)),
+						"street": Vector2(sw.x, sw.z), "cell": Rect2i(), "infill": true})
 			if seen.has(k):
 				continue
 			seen[k] = true
-			for n in prisms_on(m, bm.cells[k]):
-				if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
-					low = n
 		if low >= 0:
 			out.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]),
 				"street": Vector2(sw.x, sw.z), "cell": bm.cells[k]})
@@ -155,6 +165,32 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 			# (CityStreetRooms.show_shops draws its box): the lot inset zr_sb_infill_inset_bu, on the ground
 			out.append({"key": infill_key(fl), "poly": infill_poly(cfg, fl), "base": m.ground_at(Vector2(fl) + Vector2(0.5, 0.5)),
 				"street": Vector2(sw.x, sw.z), "cell": Rect2i(fl, Vector2i.ONE), "infill": true})
+	return out
+
+
+## How far (BU) footprint `poly` (world x/z) stands back from the frontage lot's street edge on the line from street lot centre
+## `street` across the frontage lot (`toward`, unit); a footprint off that line leaves the whole lot open (lot_bu).
+static func _setback(cfg: CityConfig, poly: PackedVector2Array, street: Vector2, toward: Vector2) -> float:
+	var far: Vector2 = street + toward * cfg.lot_bu * 1.5
+	var d: float = INF
+	for j in poly.size():
+		var hit: Variant = Geometry2D.segment_intersects_segment(street, far, poly[j], poly[(j + 1) % poly.size()])
+		if hit != null:
+			d = minf(d, (hit as Vector2).distance_to(street))
+	return minf(d - cfg.lot_bu * 0.5, cfg.lot_bu)
+
+
+## A shop strip on frontage lot `lot` (world x/z): the lot's street edge (the side toward -`sd`) inset zr_sb_infill_inset_bu
+## along `dir`, `depth` BU deep from the edge.
+static func strip_poly(cfg: CityConfig, lot: Vector2i, dir: Vector2i, sd: Vector2i, depth: float) -> PackedVector2Array:
+	var i: float = cfg.zr_sb_infill_inset_bu / cfg.lot_bu
+	var dv: float = clampf(depth / cfg.lot_bu, i + 0.05, 1.0)
+	var c0: Vector2 = Vector2(lot) + Vector2(0.5, 0.5)
+	var out := PackedVector2Array()
+	for uv in [Vector2(i, 0.02), Vector2(1.0 - i, 0.02), Vector2(1.0 - i, dv), Vector2(i, dv)]:
+		var lp: Vector2 = c0 + Vector2(dir) * (uv.x - 0.5) + Vector2(sd) * (uv.y - 0.5)
+		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, lp)
+		out.append(Vector2(w.x, w.z))
 	return out
 
 
@@ -272,8 +308,6 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
 		post.merge(cfg.zr_net_post, true)
 		_held.append([city.post_material(), post])
-	if finish != null:
-		_held.append([finish, {"green_tame": cfg.zr_net_green_tame}])
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
@@ -291,6 +325,14 @@ static func building_uniforms(cfg: CityConfig, lk: Dictionary, pose: Dictionary,
 	for bk: String in cfg.zr_net_building:
 		bu[bk] = cfg.zr_net_building[bk]
 	bu["band_fade"] = Vector4.ZERO
+	bu["deep_dim"] = Vector4.ZERO
+	if pose.has("mid") and cfg.zr_net_deep_dim.w > 0.0:
+		# pass 3: the towers deep behind the frontage lose lit windows (the plate's dark upper city), never the frontage
+		var fw0: Vector3 = CityIsoCamera.lot_to_world(cfg, (pose["mid"] as Vector2) + (pose["look"] as Vector2) * 0.5)
+		var lw0: Vector3 = CityIsoCamera.lot_to_world(cfg, (pose["mid"] as Vector2) + (pose["look"] as Vector2) * 1.5) - fw0
+		var ln0 := Vector2(lw0.x, lw0.z).normalized()
+		bu["band_line"] = Vector4(fw0.x, fw0.z, ln0.x, ln0.y)
+		bu["deep_dim"] = cfg.zr_net_deep_dim
 	if cfg.zr_net_band_fade_depth_bu > 0.0 and pose.has("mid"):
 		var mid: Vector2 = pose["mid"]
 		var look: Vector2 = pose["look"]
@@ -316,6 +358,8 @@ func _base_look() -> void:
 func _hold() -> void:
 	if _look_on and city != null and is_instance_valid(city) and city.look_blend < 1.0:
 		_base_look()
+	if _look_on:
+		_set_haze(city.cfg.zr_net_haze_k, city.cfg.zr_net_haze_green_pull)
 	for pair: Array in _held:
 		var mat: ShaderMaterial = pair[0]
 		if mat == null or not is_instance_valid(mat):
@@ -324,6 +368,21 @@ func _hold() -> void:
 		for k: String in d:
 			if mat.get_shader_parameter(StringName(k)) != d[k]:
 				mat.set_shader_parameter(StringName(k), d[k])
+
+
+## The neon haze (the additive glow shapes round the neon hotspots, drawn after the post) in the netrun look: `k` of it kept,
+## `pull` of its green over red and blue taken back (the city rebuilds it, so it is found again each frame). 1, 0 = the city's own.
+func _set_haze(k: float, pull: float) -> void:
+	if city == null or not is_instance_valid(city) or city.neon == null or not is_instance_valid(city.neon):
+		return
+	var hz := city.neon.get_node_or_null(^"NeonHaze") as MeshInstance3D
+	var mat: ShaderMaterial = hz.material_override as ShaderMaterial if hz != null else null
+	if mat == null:
+		return
+	if mat.get_shader_parameter(&"net_k") != k:
+		mat.set_shader_parameter(&"net_k", k)
+	if mat.get_shader_parameter(&"green_pull") != pull:
+		mat.set_shader_parameter(&"green_pull", pull)
 
 
 ## Shader uniforms from a config dictionary (arrays of 2 / 3 / 4 numbers to vectors, numbers to floats, bools kept).

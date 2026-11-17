@@ -159,6 +159,10 @@ uniform float win_top_keep = 1.0;
 // (albedo and emission); band_fade.w 0 = off (every other view).
 uniform vec4 band_fade = vec4(0.0);
 uniform vec4 band_line = vec4(0.0);
+// Art (netrun plate pass 3, the plate's dark upper city): the lit light (emission) of faces whose corner stands more than
+// deep_dim.x BU behind band_line falls to deep_dim.z over deep_dim.y BU; deep_dim.w 0 = off. Never the frontage (the ruling:
+// no fade on the frontage towers).
+uniform vec4 deep_dim = vec4(0.0);
 // LOOK-TOOLBOX module 19 (a): hot buildings (hash < win_hot_bldg; 0 = off, every view but the street look, which sets it through
 // street_route.tres look.building) carry hot floor bands (win_hot_floors floors, hash < win_hot_band): a hot band lights
 // win_hot_lit of its windows, mixed win_hot_white toward white, at win_hot_k times the emission. Clustered lit blocks with whole
@@ -840,6 +844,10 @@ void fragment() {
 			ALBEDO *= bk;
 			EMISSION *= bk;
 		}
+	}
+	if (deep_dim.w > 0.0) {
+		float dd = dot(v_corner.xz - band_line.xy, band_line.zw);
+		EMISSION *= mix(1.0, deep_dim.z, smoothstep(deep_dim.x, deep_dim.x + deep_dim.y, dd));
 	}
 	if (bl_strength > 0.0 && !bit_on && !id_mode) {
 		float blf = bl_apply_street_w(v_world, 1.0 - abs(nw.y), ALBEDO, EMISSION);

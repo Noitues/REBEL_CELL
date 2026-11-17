@@ -116,7 +116,6 @@ func _ensure_city() -> void:
 	_city.add_child(rooms3d)
 	rooms3d.setup(_city)
 	plate = CityNetrunPlate.new(_city, rooms3d)
-	plate.finish = _tex.material as ShaderMaterial
 	plate.name = "NetrunPlate"
 	_city.add_child(plate)
 	_plate_key = ""
@@ -416,6 +415,7 @@ func _sync_rooms3d() -> void:
 			e["prop"] = cfg.zr_room_prop
 			e["spill"] = cfg.zr_room_spill_gain
 			e["light"] = cfg.zr_room_light_energy
+			e["pool"] = cfg.zr_room_pool_gain * open  # a closed room (its wall shown) pools no light
 			if not (rec.get("slot", {}) as Dictionary).is_empty():
 				# a section slot room, as the fixture's slots: recessed, warm, its props lit, no glare frame, no street spill (the
 				# section's cut opens it, no face cut of its own); its state reads in its energy
@@ -424,7 +424,8 @@ func _sync_rooms3d() -> void:
 				e["energy"] = energy * cfg.zr_room_net_gain * cfg.zr_net_section_slot_k
 				e["frame_k"] = 0.0
 				e["spill"] = 0.0
-				e["glow"] = false
+				e["glow"] = cfg.zr_net_section_slot_glow
+				e["pool"] = cfg.zr_room_pool_gain * cfg.zr_net_section_slot_pool_k * open
 		list.append(e)
 	rooms3d.show_street(list, _links3d(s, reach))
 	_sync_plate(list)
