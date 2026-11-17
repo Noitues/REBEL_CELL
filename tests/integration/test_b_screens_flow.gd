@@ -54,6 +54,8 @@ func _through_view(m: String) -> Dictionary:
 		if screen == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
 			v.call("press_card", int(m.substr(5).get_slice("@", 0)))
 			v = game.view
+		if v is BRewardScreen:
+			(v as BRewardScreen).select_move(m)  # SC3: the pick selects, CONTINUE / TAKE IT sends it
 		var b: Button = _button_for(v, m)
 		if b != null and not b.disabled:
 			b.pressed.emit()
@@ -334,7 +336,7 @@ func test_offer_screens_word_refusals_in_red() -> void:
 		var leave: Button = _button_for(game.view, "leave")
 		assert_not_null(leave, "MAINFRAME has LEAVE")
 	elif game.gs.c.screen == BCampaignState.SCREEN_EVENT:
-		assert_not_null(_button_for(game.view, "upgrade2"), "TERMINAL offers the upgrade")
+		assert_true((game.view as BRewardScreen).items.has("upgrade2"), "TERMINAL offers the upgrade")
 	assert_true(shown.has(BCampaignState.SCREEN_REWARD), "the reward screen was shown on the way")
 
 

@@ -1,9 +1,8 @@
 extends BView
-## Street offers (S8a placeholders): REWARD after a fight (a program, an implant, a unique, reroll; a lost fight's
-## CONTINUE), the MAINFRAME shop (buy, upgrade, remove, transform, implant upgrade, patch, leave) and the TERMINAL
-## event (heal, implant, upgrade two). Anything the session would refuse is shown red with its reason (playtest
-## 11-09: unusable cards red + why). Intents: the street session's move ids (`card:K`, `imp:ID`, `uniq:K`, `reroll`,
-## `continue`, `buy:K`, `upgrade:ID`, `leave`, `heal`, ...).
+## Street offers (S8a placeholder): the MAINFRAME shop (buy, upgrade, remove, transform, implant upgrade, patch, leave).
+## The room rewards, the TERMINAL and the lost room are BRewardScreen (SC3). Anything the session would refuse is shown
+## red with its reason (playtest 11-09: unusable cards red + why). Intents: the street session's move ids (`buy:K`,
+## `upgrade:ID`, `leave`, ...).
 
 var _v: VBoxContainer = null
 
@@ -21,13 +20,8 @@ func _rebuild() -> void:
 	var op: BOperativeState = gs.ss.runner()
 	_v.add_child(make_label(tr("%s   RUN HEALTH %d / %d   CREDITS %d") % [op.cs if op != null else "?", s.hp, s.max_hp,
 		c.purse()], UiTheme.font_px(UiTheme.BASE_SIZE), INK))
-	match c.screen:
-		BCampaignState.SCREEN_REWARD:
-			_reward(c.offer)
-		BCampaignState.SCREEN_SAFE:
-			_shop(c.offer, op)
-		BCampaignState.SCREEN_EVENT:
-			_event(c.offer)
+	if c.screen == BCampaignState.SCREEN_SAFE:
+		_shop(c.offer, op)
 
 
 func _row() -> HFlowContainer:
@@ -35,34 +29,6 @@ func _row() -> HFlowContainer:
 	r.add_theme_constant_override("h_separation", 10)
 	_v.add_child(r)
 	return r
-
-
-func _reward(o: StreetOfferState) -> void:
-	if o.kind == StreetOfferState.K_LOST:
-		_v.add_child(make_label(tr("FIGHT LOST"), UiTheme.font_px(UiTheme.HEADING), PENCIL_RED))
-		_v.add_child(make_move_button(tr("CONTINUE"), "continue"))
-		return
-	_v.add_child(make_label(tr("REWARD"), UiTheme.font_px(UiTheme.HEADING), PUNK))
-	if not o.card_taken:
-		_v.add_child(make_label(tr("Take one program"), UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
-		var r := _row()
-		for k in o.cards:
-			r.add_child(make_move_button(_card_line(k), "card:" + k))
-		r.add_child(make_move_button(tr("SKIP"), "card:skip"))
-		if not o.power_pick:
-			r.add_child(make_move_button(tr("REROLL"), "reroll"))
-	if not o.imp_taken and not o.imps.is_empty():
-		_v.add_child(make_label(tr("Take one implant"), UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
-		var r2 := _row()
-		for k in o.imps:
-			r2.add_child(make_move_button(implant_name(k), "imp:" + k))
-		r2.add_child(make_move_button(tr("SKIP"), "imp:skip"))
-	if not o.uq.is_empty() and not bool(o.uq["done"]):
-		_v.add_child(make_label(tr("A unique program"), UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
-		var r3 := _row()
-		for k in o.uq["opts"]:
-			r3.add_child(make_move_button(_card_line(String(k)), "uniq:" + String(k)))
-		r3.add_child(make_move_button(tr("SKIP"), "uniq:skip"))
 
 
 func _shop(o: StreetOfferState, op: BOperativeState) -> void:
@@ -94,22 +60,6 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 func _shop_button(text: String, w: String, x: String) -> Control:
 	var why: Dictionary = gs.ss.shop_why(w, x)
 	return make_move_button(text, w if x == "" else "%s:%s" % [w, x], "" if why.is_empty() else BWords.why(why))
-
-
-func _event(o: StreetOfferState) -> void:
-	_v.add_child(make_label(BWords.node_word(StreetNodeState.T_EVENT), UiTheme.font_px(UiTheme.HEADING), PUNK))
-	var s: StreetState = gs.c.street
-	var r := _row()
-	r.add_child(make_move_button(tr("RESTORE %d HEALTH") % gs.K.lv("termHeal"), "heal",
-		BWords.code_word(StreetSession.WHY_FULL) if s.hp >= s.max_hp else ""))
-	r.add_child(make_move_button(tr("IMPLANT %s") % implant_name(o.imp) if o.imp != "" else tr("IMPLANT"), "implant",
-		BWords.code_word(StreetSession.WHY_NO_IMPLANT) if o.imp == "" else ""))
-	var ups: PackedStringArray = []
-	for id in o.ups:
-		var f: Dictionary = gs.c.find_card(id)
-		if not f.is_empty():
-			ups.append(card_name((f["c"] as TakeoverCardState).k))
-	r.add_child(make_move_button(tr("UPGRADE %s") % ", ".join(ups), "upgrade2"))
 
 
 func _card_line(k: String) -> String:

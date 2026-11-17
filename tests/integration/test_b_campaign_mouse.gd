@@ -104,6 +104,9 @@ func _press(m: String) -> bool:
 		if bring == null:
 			return false
 		bring.value = int(m.substr(7))
+	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
+	if v is BRewardScreen:
+		(v as BRewardScreen).select_move(m)
 	var b: Button = null
 	if game.overlay != null:
 		b = _find_in_overlay(m)
