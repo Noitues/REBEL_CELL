@@ -53,6 +53,9 @@ const UQ_COST_MAXHP := "maxhp"
 const DECK_MIN := 6
 ## The node type a rack fight is configured as.
 const RACK_FIGHT_TYPE := "elite"
+## Cards offered after a won fight, and implants offered after an elite or rack fight (page: pick 1 of each).
+const OFFER_CARDS := 3
+const IMP_CHOICES := 2
 
 var c: BCampaignState = null
 var K: TakeoverContent = null
@@ -365,8 +368,8 @@ func finish_fight() -> Dictionary:
 	o.for_cs = op.cs
 	o.for_cls = op.cls
 	o.rich = n.is_elite() or s.patrol
-	o.cards = RewardRules.roll_powers(c, 3, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, o.rich, K.lv("rewardClass"), K)
-	o.imps = RewardRules.roll_imps(c, 2, K) if n.is_elite() else PackedStringArray()
+	o.cards = RewardRules.roll_powers(c, OFFER_CARDS, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), OFFER_CARDS, o.rich, K.lv("rewardClass"), K)
+	o.imps = RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray()
 	o.uq = uq
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_REWARD
