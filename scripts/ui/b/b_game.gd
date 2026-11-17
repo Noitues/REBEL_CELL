@@ -50,6 +50,10 @@ var _view_script: Script = null
 var _body: Control = null
 var _top: HBoxContainer = null
 var _status: Label = null
+## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F3 toggles. Starts from
+## `CampaignConfigData.b_dev_strip` (the Resource is never written).
+var dev_strip: bool = true
+var _dev_nodes: Array[Control] = []
 var _msg: Label = null
 var _log_panel: PanelContainer = null
 var _log_text: Label = null
@@ -88,6 +92,8 @@ func _ready() -> void:
 	jack = BJackRun.new()
 	add_child(jack)
 	mounts[BCampaignState.SCREEN_END] = END_SCENE
+	var cc: CampaignConfigData = load("res://content/config/campaign_config.tres") as CampaignConfigData
+	dev_strip = cc == null or cc.b_dev_strip
 	_build_top()
 	_build_log()
 	show_title()
@@ -113,6 +119,8 @@ func _build_top() -> void:
 		var f: Callable = pair[1]
 		b.pressed.connect(func() -> void: f.call())
 		_top.add_child(b)
+		if pair[1] != open_menu:
+			_dev_nodes.append(b)
 	_msg = Label.new()
 	_msg.name = "Refusal"
 	_msg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -122,6 +130,17 @@ func _build_top() -> void:
 	_msg.add_theme_color_override("font_color", BView.PENCIL_RED)
 	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_msg)
+
+
+## SC4a: shows or hides the dev strip (F3, or a capture). The status label stays in the tree (it anchors the credit flights);
+## the player view only drops the SEED words from its text and the dev buttons / log panel from view.
+func set_dev_strip(on: bool) -> void:
+	dev_strip = on
+	for n in _dev_nodes:
+		n.visible = on
+	if not on and _log_panel != null:
+		_log_panel.visible = false
+	refresh()
 
 
 func _build_log() -> void:
@@ -159,8 +178,11 @@ func _exit_tree() -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2 and dev_strip:
 		toggle_log()
+		accept_event()
+	elif k != null and k.pressed and not k.echo and k.keycode == KEY_F3:
+		set_dev_strip(not dev_strip)
 		accept_event()
 
 
@@ -258,8 +280,11 @@ func refresh() -> void:
 		return
 	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
-	_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
-		c.hq_hp, c.hq_max, c.credits]
+	if dev_strip:
+		_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
+			c.hq_hp, c.hq_max, c.credits]
+	else:
+		_status.text = tr("HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.heat, gs.K.lv("heatMax"), c.hq_hp, c.hq_max, c.credits]
 	_status.self_modulate.a = 1.0
 	if mounts.has(c.screen):
 		_drop_street_bg()

@@ -1339,6 +1339,7 @@ COOL: Heat -%d,COOL: Heat -%d
 COPIED,COPIED
 CORE,CORE
 CORE %d / %d,CORE %d / %d
+"CORE %d / %d: this raid's pool, not HQ integrity","CORE %d / %d: this raid's pool, not HQ integrity"
 CORE RAID,CORE RAID
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
 CORP DOWN,CORP DOWN
@@ -2101,6 +2102,7 @@ HEAT,HEAT
 HEAT %d,HEAT %d
 HEAT %d   raids at %s,HEAT %d   raids at %s
 HEAT %d  >  %s,HEAT %d  >  %s
+HEAT %d / %d   HQ %d / %d   CREDITS %d,HEAT %d / %d   HQ %d / %d   CREDITS %d
 HEAT %d > %d,HEAT %d > %d
 HEAT %d CROSSED,HEAT %d CROSSED
 HEAT %d · %s,HEAT %d · %s
