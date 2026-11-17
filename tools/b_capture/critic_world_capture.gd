@@ -426,6 +426,9 @@ func _open(file: String, at: int) -> void:
 			await _frames(30)
 			break
 		await get_tree().process_frame
+	if _raid_view() != null:
+		var cam: Variant = _raid_view().get("_seated")
+		print("CRITICCAP frame %s@%d lots=%d ortho=%.0f" % [file.get_file(), at, _raid_view().frame_lots().size(), (cam as CityIsoCamera).ortho if cam != null else -1.0])
 	if _raid_view() != null and _raid_view().step() == BRaidView.STEP_PLAYBACK:
 		_press("Primary")
 
@@ -476,9 +479,11 @@ func _result_alone(state: String) -> void:
 	var page: Control = _raid_view().get_node_or_null("FactsPanel") as Control if _raid_view() != null else null
 	if page != null:
 		page.visible = false
+		_raid_view().look_skin().mark_dirty()
 	await _shot(state)
 	if page != null and is_instance_valid(page):
 		page.visible = true
+		_raid_view().look_skin().mark_dirty()
 
 
 func _after_report(state: String) -> void:
