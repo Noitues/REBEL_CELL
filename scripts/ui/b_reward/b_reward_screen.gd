@@ -73,6 +73,8 @@ var _printout: BLossPrintout = null
 var _offer: StreetOfferState = null
 var _announced: StreetOfferState = null
 var _confirm: Button = null
+## The reward flights CONTINUE has sent for this offer (`reward_flights`).
+var _flights: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -132,7 +134,16 @@ func item_rects() -> Dictionary:
 ## centre), to: "purse" | "deck"}`: each selected card / unique card and the TERMINAL upgrade fly to "deck"; an implant
 ## flies to "deck" too (the reward page has no implant slot target); the over-cap / fast-win credits and a rack's bank fly
 ## to "purse". A heal (rack, TERMINAL) has no target of the two and gets no entry; skips get none.
+## BGame asks after the last pick was applied (the offer is gone by then): the page answers with what its CONTINUE presses
+## sent (kept at each press, rects as they were); while the offer is still open, those plus the picks selected now.
 func reward_flights() -> Array[Dictionary]:
+	var out: Array[Dictionary] = _flights.duplicate()
+	if gs != null and gs.c.offer != null and gs.c.offer == _offer:
+		out.append_array(_live_flights())
+	return out
+
+
+func _live_flights() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var rects: Dictionary = item_rects()
 	for m in pending_moves():
@@ -140,7 +151,8 @@ func reward_flights() -> Array[Dictionary]:
 			continue
 		if rects.has(m):
 			out.append({"from": (rects[m] as Rect2).get_center(), "to": "deck"})
-	if kind() != K_LOST and kind() != K_TERMINAL:
+	var purse_sent: bool = _flights.any(func(f: Dictionary) -> bool: return f["to"] == "purse")
+	if kind() != K_LOST and kind() != K_TERMINAL and not purse_sent:
 		for id in ["credits_over", "bank"]:
 			if rects.has(id):
 				out.append({"from": (rects[id] as Rect2).get_center(), "to": "purse"})
@@ -193,6 +205,7 @@ func confirm() -> void:
 		refused.emit(tr("Pick one first, or SKIP."))
 		return
 	picks_sent.emit(moves, item_rects())
+	_flights.append_array(_live_flights())
 	var o: StreetOfferState = gs.c.offer
 	var sc: String = gs.c.screen
 	for m in moves:
@@ -219,6 +232,7 @@ func _rebuild() -> void:
 	var c: BCampaignState = gs.c
 	if c.offer != _offer:
 		_offer = c.offer
+		_flights.clear()
 		sel_card = ""
 		sel_imp = ""
 		sel_uq = ""

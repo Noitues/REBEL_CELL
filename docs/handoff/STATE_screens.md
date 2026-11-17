@@ -32,6 +32,10 @@ and shown when the move lands).
    being added: picked cards / unique cards / the TERMINAL upgrade -> deck; **implants -> deck** (no implant slot target
    exists on the page); over-cap / fast-win credits and a rack's bank -> purse; heals and skips get no entry.
    `signal picks_sent(moves, rects)` fires on CONTINUE just before the moves go (the page closes after the last).
+   BGame's T4 (`_reward_flights`, merged A-153) asks after the last pick was applied: the page keeps what each CONTINUE
+   sent (rects as they were) and answers with that once its offer is gone.
+3. **Loss page typewriter:** art's `BRoomFx.loss_page` types every Label of the page on (visible_ratio), so the printout
+   needs no driver; `set_reveal(k)` stays for a line-by-line type-on (the stamp lands at 1).
 
 ## Left / designer questions
 See the SC3 RESULT (plate items left out).

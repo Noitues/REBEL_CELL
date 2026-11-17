@@ -108,6 +108,11 @@ func _page_move(i: int, m: String, out: Dictionary) -> void:
 			v.confirm()
 		else:
 			confirm.pressed.emit()
+		# art's T4 asks the closed page for its flights after the last pick was applied
+		var gives: bool = (m.begins_with("card:") or m.begins_with("imp:") or m.begins_with("uniq:") or m in ["implant", "upgrade2"]) \
+			and not m.ends_with(":skip")
+		if gives and not v.reward_flights().any(func(f: Dictionary) -> bool: return f["to"] == "deck" and f["from"] is Vector2):
+			out["fails"].append("move %d %s: no deck flight after the pick was sent" % [i, m])
 	if gs.inputs.size() != n0 + 1:
 		out["fails"].append("move %d %s (%s): sent %d inputs; refusal: %s" % [i, m, kind, gs.inputs.size() - n0, game.refusal_text()])
 
