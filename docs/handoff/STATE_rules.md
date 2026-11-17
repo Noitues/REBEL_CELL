@@ -1,3 +1,29 @@
+# STATE — rules (Campaign B port, slice SY6d: v50 + city-mode mouse test, then the one precommit) — 2026-11-16
+
+| | |
+|---|---|
+| Session | SY6d fix-rules agent, Opus |
+| Branch / commit | port-b/sy6 (not pushed): "SY6d v50" commit on top of e7ca7612 |
+| Reason | v50 and the city-mode mouse test done; the one JOBS=2 precommit follows |
+
+## Done
+- v50 (merge export 0dfaafed6, page `v50-2`): `RaidDock.is_sup_op / sup_over_cands / dock_disp`, why_dock + dock
+  displacement, `supOverride` in `BCampaignRaid.DOCK_LEVERS`; golden `raids/41_dock_sup_override_50.json`; BWords
+  `replace_support` + raid board badge; NAME_MAP row; tests `test_raid_sup_override` (new, fast, 33 s); stale counts in
+  test_import_b (862 levers) and test_raid_golden (41 raids). Hook proof / replay 107 files 14811 steps 0; export twice /
+  import twice identical; check_import PASS; campaigns unchanged (3258 / 4278 / 3262); fixtures re-run.
+- `test_b_city_campaign_mouse` (new, full, 186 s): seed 5, city mode, title to coverage by mouse.
+
+## Next
+1. ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/sy6/precommit_full.log, cap 3000 s).
+
+## Notes
+- Machine: one stray `python -` filler slipped once in SY6d (own task stopped; no PID killed).
+- The city chooser gets stuck on the map on some seeds (3, 12: the flow driver finds no legal site late in a campaign);
+  seed 5 reaches coverage first. A driver gap, not a game dead end (unverified).
+
+---
+
 # STATE — rules (Campaign B port, slice SY6c: v48 + v49 done, v50 and the precommit next) — 2026-11-16
 
 | | |

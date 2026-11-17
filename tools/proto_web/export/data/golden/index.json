@@ -1,6 +1,6 @@
 {
  "fights": 63,
- "raids": 40,
+ "raids": 41,
  "campaigns": 3,
  "coverage": {
   "fights_candidates": 388,
@@ -714,6 +714,12 @@
    "kind": "raid",
    "id": "route-heat100",
    "moves": 25
+  },
+  {
+   "file": "raids/41_dock_sup_override_50.json",
+   "kind": "raid",
+   "id": "dock-sup-override-50",
+   "moves": 17
   },
   {
    "file": "campaigns/01_seed2_won.json",

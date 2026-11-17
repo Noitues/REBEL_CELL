@@ -136,6 +136,16 @@ func why(pid: String, c: int) -> Dictionary:
 	return {"why": "no_such_thing", "short": "", "text": ""}
 
 
+## v50 supOverride: true when the held weapon `pid` (a defender's) may go to cell `c` by sending back the supporter's
+## weapon docked there (page "replace support").
+func replaces_support(pid: String, c: int) -> bool:
+	var p: Dictionary = piece(pid)
+	if String(p.get("kind", "")) != WEAPON or not why(pid, c).is_empty():
+		return false
+	var w: Variant = RaidDock._w(s, int(p["ref"]))
+	return w is Dictionary and not RaidDock.dock_disp(s, w, c).is_empty()
+
+
 ## The move that puts `pid` on cell `c` (the session checks it again).
 func move_for(pid: String, c: int) -> String:
 	var p: Dictionary = piece(pid)

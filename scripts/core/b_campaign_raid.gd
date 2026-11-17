@@ -42,7 +42,7 @@ const WHY_TALENT := "talent_refused"
 const WHY_NOT_OVER := "raid_not_over"
 const WHY_UNDO := "nothing_to_undo"
 ## Page dockLv: the campaign dock levers a docking raid copies onto its own levers (lever ids, not numbers).
-const DOCK_LEVERS: Array[String] = ["dockRadius", "dockRadiusHq", "dockPerSocket", "dockMin", "dockMax", "dockMaxHq", "dockGap", "dockOverrun", "dockHit", "dockSupSide", "dockSupReach", "dockSupMax", "dockSupPct", "dockSupKeep", "slotRule", "slotShare"]
+const DOCK_LEVERS: Array[String] = ["dockRadius", "dockRadiusHq", "dockPerSocket", "dockMin", "dockMax", "dockMaxHq", "dockGap", "dockOverrun", "dockHit", "dockSupSide", "dockSupReach", "dockSupMax", "dockSupPct", "dockSupKeep", "supOverride", "slotRule", "slotShare"]
 ## Page rAct: the raid's undo stack keeps this many planning moves.
 const UNDO_MAX: int = 300
 

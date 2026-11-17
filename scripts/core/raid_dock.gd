@@ -206,7 +206,7 @@ static func why_dock(s: BRaidState, k: RaidContent, wid: int, c: int) -> Diction
 		var dn: String = (k.devices[String(pc["k"])] as BDeviceData).display_name
 		return _no(WHY_SLOT_PIECE, "%s here" % dn.to_lower(), "%s holds a %s: a street slot holds one piece, a weapon or a device (lever slotShare)." % [cn, dn])
 	var other: Array = (s.d["wpns"] as Array).filter(func(x: Dictionary) -> bool: return x != w and x.get("sock") != null and int(x["sock"]) == c)
-	if other.size() >= s.lv.dock_per_socket:
+	if other.size() >= s.lv.dock_per_socket and other.size() - s.lv.dock_per_socket + 1 > sup_over_cands(s, w, c).size():
 		return _no(WHY_TAKEN, "socket taken", "%s already holds %s (%d per socket)." % [cn, (k.weapons[String(other[0]["k"])] as BWeaponData).display_name, s.lv.dock_per_socket])
 	return {}
 
@@ -216,8 +216,38 @@ static func dock(s: BRaidState, k: RaidContent, wid: int, c: int) -> Dictionary:
 	var why: Dictionary = why_dock(s, k, wid, c)
 	if not why.is_empty():
 		return why
-	(_w(s, wid) as Dictionary)["sock"] = c
+	var w: Dictionary = _w(s, wid)
+	for x in dock_disp(s, w, c):
+		(x as Dictionary)["sock"] = null
+	w["sock"] = c
 	return {"ok": true}
+
+
+## v50 supOverride (page isSupOp): `o` is a supporter at this stop (stationed at a neighbor claimed site; never in the
+## PURGE / at the HQ stop, lever dockHq).
+static func is_sup_op(s: BRaidState, o: Variant) -> bool:
+	return o is Dictionary and _is_supporter(o) and s.lv.dock_hq == 0
+
+
+## v50 supOverride (page supOverCands): the supporter weapons docked on cell `c` that a weapon `w` held by the DEFENDER
+## may displace; [] when the lever is off, the dock rule is off, `w` is in the inventory or `w`'s holder is itself a
+## supporter (a supporter's weapon never displaces anything).
+static func sup_over_cands(s: BRaidState, w: Dictionary, c: int) -> Array:
+	if s.lv.sup_override == 0 or not on(s) or w.get("hold") == null or is_sup_op(s, _o(s, w["hold"])):
+		return []
+	return (s.d["wpns"] as Array).filter(func(x: Dictionary) -> bool: return x != w and x.get("sock") != null and int(x["sock"]) == c and x.get("hold") != null and is_sup_op(s, _o(s, x["hold"])))
+
+
+## v50 supOverride (page dockDisp): the weapons that docking `w` on cell `c` sends back undocked: supporter weapons
+## only, lowest weapon id first, as many as needed to leave dockPerSocket pieces; [] when the socket is simply free.
+static func dock_disp(s: BRaidState, w: Dictionary, c: int) -> Array:
+	var other: Array = (s.d["wpns"] as Array).filter(func(x: Dictionary) -> bool: return x != w and x.get("sock") != null and int(x["sock"]) == c)
+	var need: int = other.size() - s.lv.dock_per_socket + 1
+	if need <= 0:
+		return []
+	var cands: Array = sup_over_cands(s, w, c)
+	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	return cands.slice(0, need)
 
 
 ## Takes weapon `wid` off its socket (page undock): an undocked weapon does not fire.

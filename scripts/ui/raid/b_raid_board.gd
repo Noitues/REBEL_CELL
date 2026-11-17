@@ -141,7 +141,7 @@ func _draw_slots(px: float) -> void:
 		if on:
 			draw_colored_polygon(polys[c], Color(BRaidLook.GRID, 0.22))
 		_brackets(int(c), Color(BRaidLook.GRID, 0.95 if on else 0.45), 2.0 if on else 1.0)
-		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held:
+		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held and not model.replaces_support(held, int(c)):
 			draw_circle(centers[c] + Vector2(px * 0.4, -px * 0.4), px * 0.1, BRaidLook.BAD)
 
 
@@ -194,6 +194,8 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 		if why.is_empty():
 			_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
 			_brackets(hover, BRaidLook.PLAN, 3.0)
+			if model.replaces_support(held, hover):
+				_badge(font, centers[hover] + Vector2(0, -px * 0.75), BWords.replace_support(), fs, BRaidLook.PLAN)
 		else:
 			var c: Vector2 = centers[hover]
 			draw_arc(c, px * 0.4, 0.0, TAU, 24, BRaidLook.BAD, 3.0)

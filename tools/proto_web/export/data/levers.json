@@ -1946,6 +1946,14 @@
    "config": "campaign"
   },
   {
+   "id": "supOverride",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v50 dock (0/1)",
+   "description": "v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything",
+   "config": "campaign"
+  },
+  {
    "id": "termHeal",
    "domain": "campaign",
    "default": 5,
@@ -6607,6 +6615,14 @@
    "default": 1,
    "group": "STOIC trait",
    "description": "STOIC trait: armor against suppression",
+   "config": "raid"
+  },
+  {
+   "id": "supOverride",
+   "domain": "raid",
+   "default": 0,
+   "group": "v50 dock (0/1)",
+   "description": "v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything",
    "config": "raid"
   },
   {

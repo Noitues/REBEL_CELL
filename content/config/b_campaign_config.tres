@@ -268,3 +268,4 @@ route_fallback_fight = 0
 route_hq_per_unit = 1
 route_sup_once = 1
 route_rule = 1
+sup_override = 1

@@ -112,7 +112,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 func test_fixtures_cover_every_golden_raid() -> void:
 	var files: Array = Array(DirAccess.get_files_at(GOLD)).filter(func(f: String) -> bool: return f.ends_with(".json"))
 	assert_eq(fix.size(), files.size(), "one fixture per golden raid")
-	assert_eq(files.size(), 40, "40 golden raids (v40 selection; v43: + raid50-locker; v44: + raid50-armory; v47: + 4 route raids)")
+	assert_eq(files.size(), 41, "41 golden raids (v50: + dock-sup-override-50; v40 selection; v43: + raid50-locker; v44: + raid50-armory; v47: + 4 route raids)")
 
 
 func test_golden_raids_replay_exactly() -> void:

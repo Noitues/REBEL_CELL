@@ -268,6 +268,7 @@ const PROTO_IDS: Dictionary = {
 	"route_hq_per_unit": "routeHqPerUnit",
 	"route_sup_once": "routeSupOnce",
 	"route_rule": "routeRule",
+	"sup_override": "supOverride",
 }
 
 @export_group("(no group)")
@@ -941,6 +942,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v47 raid routes (0/1)")
 ## v47 raid routes (0/1): 1 = a raid has a ROUTE: its target site (as before), then the claimed sites on the shortest street path from it to our HQ (lowest site id breaks ties), then our HQ. The target is fought exactly as a v46 site raid; if it HOLDS the raid ends; if it FALLS the surviving corp units and the waves not yet played move on to the next stop (a normal fight there with that site's own operative, locker, stock and supporters, then the HQ stop with the operatives stationed at HQ). Heat 100 is the same raid at its strongest (no PURGE, no recall). 0 = v46 exactly
 @export var route_rule: int = 0
+
+@export_group("v50 dock (0/1)")
+## v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything
+@export var sup_override: int = 0
 
 
 func kind_name() -> String:

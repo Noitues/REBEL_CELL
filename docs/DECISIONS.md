@@ -34,6 +34,33 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v50, a defender's full weapon overrides a supporter's docked weapon (slice SY6d)
+- **Base:** game-v2 export 0dfaafed6 (page 1f21ebefa, build v50-1; designer 2026-11-16 "Supporter gun can be overridden by
+  full gun if the player has one"; balance c52cc5f0b not port scope). Page build `v50-2` = v50-1 + the export hooks.
+  Hook proof 107 files / 14811 steps, 0 differences; export twice byte-identical; replay 107 files / 14811 steps, 0
+  mismatches; import twice byte-identical, check_import PASS (862 levers: +supOverride in campaign and raid).
+- **Rule** (lever `supOverride`, campaign 1, a raid outside the campaign 0 = v49 exactly): `RaidDock.is_sup_op`,
+  `sup_over_cands`, `dock_disp`; `why_dock`'s "socket taken" does not apply when the supporter weapons on the slot
+  cover it; `dock` sends the displaced supporter weapons back undocked (lowest id first; they stay with their
+  supporter). A supporter's weapon never displaces anything; devices and defender weapons block as in v49; at the HQ
+  stop / the PURGE (`dockHq`) nobody is a supporter. No new move, no state field (save unchanged). The campaign copies
+  the lever onto the raid (`BCampaignRaid.DOCK_LEVERS`). Tests: `test_raid_sup_override` (both settings on every fixture
+  site raid with a supporter, dockHq, re-dock, preview == result) and the page golden `raids/41_dock_sup_override_50.json` (page 39: appended under the port's next free number; 15 moves, dock:2@D3 then
+  dock:1@D3) replayed by
+  `test_raid_golden`.
+- **Bot:** the page bot's change (defender docks first, supporters fill the rest, override when the exact forecast is
+  strictly better) lives in the page's CMA_BOT; the port has no raid-setup bot (AMR_BOT not ported: golden campaigns
+  inject `bot:raid_setup`). The bot campaigns were re-recorded by the page tool: the move lists are unchanged (3258 / 4278 / 3262, all
+  three win; only the build id moves).
+- **View:** a slot a supporter's weapon holds shows "replace support" (BWords.replace_support, a badge on the hovered
+  slot) while a defender's weapon is held, and no "taken" dot (NAME_MAP row added).
+- **City-mode mouse test:** `test_b_city_campaign_mouse` (new) plays a seeded city-mode campaign from the title by the
+  on-screen controls only (the flow driver's moves and the raid view's buttons) until a netrun on a real street, a
+  later stop of a city-route raid, a city merge and an armory buy are covered; no dead ends, 0 orphans. Seed 5: 1005
+  inputs (949 fight presses, 18 street rooms, 2 briefings incl. one later stop, 3 buys, 1 merge), 186 s, full tier.
+  The chooser's map policy (merge when legal, buy kinds the operative holds) is a test policy, not a rule.
+  `test_b_campaign_mouse` stays in golden mode.
+
 ### 2026-11-16 — Campaign B port: port synced to prototype v48 / v49 (slice SY6c)
 - **v48** (game-v2 3a873d2a6: page 20b74679 bot + 27119e56 enrage tail data; balance commits not port scope). Page build
   `v48-2` = v48-1 + the export hooks (hook proof 106 files / 14794 steps, 0 differences; export twice byte-identical;

@@ -128,6 +128,12 @@ static func route_banner(b: Dictionary) -> String:
 	return line
 
 
+## v50 supOverride: the hint on a slot a supporter's weapon holds while a defender's weapon is held (page "replace
+## support"): docking there sends the supporter's weapon back to its operative.
+static func replace_support() -> String:
+	return _t(TranslationServer.translate("replace support"))
+
+
 static func dock_word(code: String) -> String:
 	match code:
 		"not_a_socket", "too_far":
