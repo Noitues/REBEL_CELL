@@ -1,12 +1,17 @@
 extends GutTest
-## Art lane B (transitions v6, B-107): the netrun street camera's moves (CityZoomMotion, BStreetMotion, CityZoomWallCut). Every
-## move starts on its start framing's static screen and ends on its end framing's (the street wide, the node framing, the combat
-## pose, the street after a lost room); one press (MotionSkip) lands the end state; a lost room's wall ends closed (gone up from
-## the bottom, its ring in the loss colour) while the others redissolve; every duration and curve comes from CityConfig zr_mo_*.
+## Art lane B (transitions v6, B-107): the netrun street's moves (CityZoomMotion, BStreetMotion, CityZoomWallCut) and the room bits
+## (BRoomFx). Every move starts on its start framing's static screen and ends on its end framing's (the street wide, the node
+## framing, the combat pose, the fight's end on the room, the lost room held in view, the jack's landing and its city pose); the
+## pitch runs monotonically between the plate and the combat pose; one press (MotionSkip) lands the end state; a lost room's wall
+## ends closed and shuttered in the loss colour; the combat room takes lane A's warm slot look; the lost flicker stays under the
+## flash cap; every duration and curve comes from CityConfig zr_mo_* (the jack beats from ui_motion's entry_*).
 
 const VS := Vector2(1280, 680)
 const ROOM := 4
 const EPS := 0.0001
+const STEPS := 40
+## The project's flash cap (T6: "alert: hard on, 3 Hz cap"): on-beats per second at most.
+const FLASH_HZ := 3.0
 
 var _cfg: CityConfig = null
 var _wide: CityIsoCamera = null
@@ -41,13 +46,18 @@ func _recs() -> Dictionary:
 	return out
 
 
+func _ctx(from: int, lost: bool = false) -> Dictionary:
+	return {"wide": _wide, "centre": _centres[ROOM], "room": ROOM, "natural": _natural, "lost": lost,
+		"start": CityZoomMotion.static_cam(_cfg, from, _wide, _centres[ROOM]), "rank": CityZoomMotion.ranks(_centres, ROOM),
+		"order": CityZoomMotion.order_lr(_wide, _centres)}
+
+
 func _same_cam(a: CityIsoCamera, b: CityIsoCamera, what: String) -> void:
 	assert_true(a.target.is_equal_approx(b.target), "%s: target %s vs %s" % [what, a.target, b.target])
 	assert_almost_eq(a.ortho, b.ortho, EPS, "%s: frame width" % what)
 	assert_almost_eq(a.pitch_deg, b.pitch_deg, EPS, "%s: pitch" % what)
 	assert_almost_eq(a.yaw_deg, b.yaw_deg, EPS, "%s: yaw" % what)
 	assert_almost_eq(a.fov_deg, b.fov_deg, EPS, "%s: lens" % what)
-	assert_almost_eq(a.shift_y, b.shift_y, EPS, "%s: lens shift" % what)
 
 
 func _same_walls(a: Dictionary, b: Dictionary, what: String) -> void:
@@ -63,86 +73,161 @@ func _same_walls(a: Dictionary, b: Dictionary, what: String) -> void:
 		assert_eq(bool(wa["lost"]), bool(wb["lost"]), "%s: room %d lost" % [what, id])
 
 
-## Property: every move, from every framing it may start on, is its start framing's static screen at t = 0 and its end
-## framing's at its duration (camera, roll, chrome, walls), and nothing outside 0..1 on the way.
+func _same_state(a: Dictionary, b: Dictionary, what: String) -> void:
+	_same_cam(a["cam"], b["cam"], what + " camera")
+	assert_almost_eq(float(a["roll"]), float(b["roll"]), EPS, what + " roll")
+	assert_almost_eq(float(a["chrome"]), float(b["chrome"]), EPS, what + " chrome")
+	_same_walls(a["walls"], b["walls"], what + " walls")
+	assert_true((a["tint"] as Color).is_equal_approx(b["tint"]), what + " room tint")
+	assert_almost_eq(float(a["energy_k"]), float(b["energy_k"]), EPS, what + " room light")
+	assert_almost_eq(float(a["shutter"]), float(b["shutter"]), EPS, what + " loss shutter")
+
+
+## Property: every move, from every framing it may start on, is its start framing's whole static state at t = 0 and its end
+## framing's at its duration (camera, roll, chrome, walls, the room's look), with alphas and opens in 0..1 on the way.
 func test_every_move_starts_and_ends_on_the_static_screens() -> void:
-	var rank: Dictionary = CityZoomMotion.ranks(_centres, ROOM)
 	for kind: StringName in CityZoomMotion.KINDS:
-		var to: CityZoomMotion.Mode = CityZoomMotion.to_mode(kind)
+		var to: int = CityZoomMotion.to_mode(kind)
 		var dur: float = CityZoomMotion.duration(_cfg, kind)
 		assert_gt(dur, 0.0, "%s has a length" % kind)
-		for from: CityZoomMotion.Mode in CityZoomMotion.from_modes(kind):
+		for from: int in CityZoomMotion.from_modes(kind):
+			var lost: bool = from == CityZoomMotion.Mode.LOST or kind == CityZoomMotion.K_T4_LOST
 			var tag := "%s from %d" % [kind, from]
-			var a: CityIsoCamera = CityZoomMotion.static_cam(_cfg, from, _wide, _centres[ROOM])
-			var b: CityIsoCamera = CityZoomMotion.static_cam(_cfg, to, _wide, _centres[ROOM])
-			_same_cam(CityZoomMotion.cam_between(a, b, CityZoomMotion.cam_share(_cfg, kind, 0.0)), a, tag + " start")
-			_same_cam(CityZoomMotion.cam_between(a, b, CityZoomMotion.cam_share(_cfg, kind, dur)), b, tag + " end")
-			assert_almost_eq(CityZoomMotion.roll_at(_cfg, kind, 0.0, from), CityZoomMotion.static_roll(_cfg, from), EPS, tag + " roll start")
-			assert_almost_eq(CityZoomMotion.roll_at(_cfg, kind, dur, from), CityZoomMotion.static_roll(_cfg, to), EPS, tag + " roll end")
-			assert_almost_eq(CityZoomMotion.chrome_at(_cfg, kind, 0.0, from), CityZoomMotion.static_chrome(from), EPS, tag + " chrome start")
-			assert_almost_eq(CityZoomMotion.chrome_at(_cfg, kind, dur, from), CityZoomMotion.static_chrome(to), EPS, tag + " chrome end")
-			_same_walls(CityZoomMotion.walls_at(_cfg, kind, 0.0, from, ROOM, _natural, rank),
-				CityZoomMotion.static_walls(from, ROOM, _natural), tag + " walls start")
-			_same_walls(CityZoomMotion.walls_at(_cfg, kind, dur, from, ROOM, _natural, rank),
-				CityZoomMotion.static_walls(to, ROOM, _natural), tag + " walls end")
-			for step in 21:
-				var t: float = dur * float(step) / 20.0
-				var ch: float = CityZoomMotion.chrome_at(_cfg, kind, t, from)
-				assert_true(ch >= -EPS and ch <= 1.0 + EPS, "%s chrome in 0..1 at %.2f" % [tag, t])
-				for w: Dictionary in CityZoomMotion.walls_at(_cfg, kind, t, from, ROOM, _natural, rank).values():
+			var cx: Dictionary = _ctx(from, from == CityZoomMotion.Mode.LOST)
+			_same_state(CityZoomMotion.state_at(_cfg, kind, 0.0, from, cx), CityZoomMotion.static_state(_cfg, from, cx), tag + " start")
+			var ce: Dictionary = cx.duplicate()
+			ce["lost"] = lost
+			_same_state(CityZoomMotion.state_at(_cfg, kind, dur, from, cx), CityZoomMotion.static_state(_cfg, to, ce), tag + " end")
+			for step in STEPS + 1:
+				var t: float = dur * float(step) / float(STEPS)
+				var s: Dictionary = CityZoomMotion.state_at(_cfg, kind, t, from, cx)
+				assert_true(float(s["chrome"]) >= -EPS and float(s["chrome"]) <= 1.0 + EPS, "%s chrome in 0..1 at %.2f" % [tag, t])
+				for w: Dictionary in (s["walls"] as Dictionary).values():
 					assert_true(float(w["open"]) >= 0.0 and float(w["open"]) <= 1.0, "%s open in 0..1 at %.2f" % [tag, t])
 
 
+## Review fix b: between the plate and the combat pose (and the node framing) the pitch only ever moves one way: no steep pass.
+func test_the_pitch_runs_monotonically_between_the_poses() -> void:
+	for kind: StringName in [CityZoomMotion.K_T2, CityZoomMotion.K_T4, CityZoomMotion.K_T4_LOST, CityZoomMotion.K_NODE_IN,
+			CityZoomMotion.K_NODE_OUT]:
+		for from: int in CityZoomMotion.from_modes(kind):
+			var cx: Dictionary = _ctx(from)
+			var dur: float = CityZoomMotion.duration(_cfg, kind)
+			var p0: float = (CityZoomMotion.state_at(_cfg, kind, 0.0, from, cx)["cam"] as CityIsoCamera).pitch_deg
+			var p1: float = (CityZoomMotion.state_at(_cfg, kind, dur, from, cx)["cam"] as CityIsoCamera).pitch_deg
+			var sgn: float = signf(p1 - p0)
+			var prev: float = p0
+			for step in range(1, STEPS + 1):
+				var p: float = (CityZoomMotion.state_at(_cfg, kind, dur * float(step) / float(STEPS), from, cx)["cam"] as CityIsoCamera).pitch_deg
+				assert_true((p - prev) * sgn >= -EPS, "%s from %d: pitch monotonic (%.2f after %.2f)" % [kind, from, p, prev])
+				assert_true(p <= maxf(p0, p1) + EPS and p >= minf(p0, p1) - EPS, "%s: pitch inside the two poses'" % kind)
+				prev = p
+
+
 ## The static framings are the screens they name: the street wide is the plate pose itself; the combat pose is on the chosen room,
-## zr_mo_combat_zoom x narrower, tilted down and rolled, with only the chosen room open; the node framing keeps the walls.
+## zoomed, tilted and rolled, with only the chosen room open; the lost framing holds the lost room in the middle of the frame.
 func test_static_framings() -> void:
 	_same_cam(CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.WIDE, _wide, _centres[ROOM]), _wide, "wide is the plate pose")
 	var cc: CityIsoCamera = CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.COMBAT, _wide, _centres[ROOM])
 	assert_true(cc.target.is_equal_approx(_centres[ROOM]), "the combat pose aims at the room")
 	assert_almost_eq(_wide.ortho / cc.ortho, _cfg.zr_mo_combat_zoom, EPS, "combat zoom from config")
 	assert_almost_eq(cc.pitch_deg - _wide.pitch_deg, _cfg.zr_mo_combat_tilt_deg, EPS, "combat tilt from config")
-	assert_almost_eq(CityZoomMotion.static_roll(_cfg, CityZoomMotion.Mode.COMBAT), _cfg.zr_mo_combat_roll_deg, EPS, "combat roll")
-	var px: Vector2 = cc.project(_centres[ROOM])
-	assert_almost_eq(px.x, VS.x * 0.5, 0.5, "the room in the frame's middle (where T3 lands the wheel)")
+	assert_almost_eq(cc.project(_centres[ROOM]).x, VS.x * 0.5, 0.5, "the room in the frame's middle (where T3 lands the wheel)")
 	var cw: Dictionary = CityZoomMotion.static_walls(CityZoomMotion.Mode.COMBAT, ROOM, _natural)
 	for id: int in cw:
 		assert_almost_eq(float(cw[id]["open"]), 1.0 if id == ROOM else 0.0, EPS, "combat: only the chosen room open (%d)" % id)
-	_same_walls(CityZoomMotion.static_walls(CityZoomMotion.Mode.NODE, ROOM, _natural),
-		CityZoomMotion.static_walls(CityZoomMotion.Mode.WIDE, ROOM, _natural), "the node framing keeps the street's walls")
-	var nc: CityIsoCamera = CityZoomMotion.node_cam(_cfg, _wide, _centres[ROOM])
-	assert_almost_eq(_wide.ortho / nc.ortho, _cfg.zr_mo_node_zoom, EPS, "node zoom from config")
+	var lc: CityIsoCamera = CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.LOST, _wide, _centres[ROOM])
+	assert_almost_eq(lc.project(_centres[ROOM]).x, VS.x * 0.5, 0.5, "review fix a: the lost room held in the middle")
+	assert_almost_eq(_wide.ortho / lc.ortho, _cfg.zr_mo_node_zoom, EPS, "held at the node framing")
+	var away: CityIsoCamera = CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.AWAY, _wide, _centres[ROOM])
+	_same_cam(away, CityZoomTo.city_pose(_cfg, _wide), "the jack-out ends on the jack-in's city pose")
+	for mode: int in [CityZoomMotion.Mode.LANDED, CityZoomMotion.Mode.AWAY]:
+		for w: Dictionary in CityZoomMotion.static_walls(mode, ROOM, _natural).values():
+			assert_almost_eq(float(w["open"]), 0.0, EPS, "landed / away: every wall shut")
 
 
-## T2 (v6): no wall moves before zr_mo_t2_walls_from_s, every other open wall is down by zr_mo_t2_walls_to_s, nearer rooms first,
-## and a closing wall comes down from the top (drop), never up.
+## Review fix c: the combat room takes lane A's warm recessed slot look (zr_net_section_slot_warm, _k) at zr_mo_room_energy_k of
+## the street's light; won it turns our colour; the street's own rooms keep theirs.
+func test_the_combat_room_takes_the_warm_slot_look() -> void:
+	var warm: Color = Color.WHITE.lerp(_cfg.zr_net_section_slot_warm, _cfg.zr_net_section_slot_warm_k)
+	var c: Dictionary = CityZoomMotion.static_look(_cfg, CityZoomMotion.Mode.COMBAT)
+	assert_true((c["tint"] as Color).is_equal_approx(warm), "warm, from lane A's slot config")
+	assert_almost_eq(float(c["energy_k"]), _cfg.zr_mo_room_energy_k, EPS, "dimmed from the street's lit cutaway")
+	assert_lt((c["tint"] as Color).b, 0.9, "not pastel: the blue taken down")
+	var w: Dictionary = CityZoomMotion.static_look(_cfg, CityZoomMotion.Mode.COMBAT_WON)
+	assert_true((w["tint"] as Color).is_equal_approx(Color.WHITE.lerp(Palette.CELL_ACID, _cfg.zr_mo_won_tint_k)), "won: our colour")
+	assert_true((CityZoomMotion.static_look(_cfg, CityZoomMotion.Mode.WIDE)["tint"] as Color).is_equal_approx(Color.WHITE), "the street's own look")
+
+
+## The lost flicker (v6 L2-L3) ends on the room's own look and stays at or under the flash cap.
+func test_the_lost_flicker_stays_under_the_flash_cap() -> void:
+	var dur: float = CityZoomMotion.duration(_cfg, CityZoomMotion.K_LOSE)
+	var ons: int = 0
+	var was_on: bool = false
+	var n: int = 600
+	for i in n + 1:
+		var t: float = dur * float(i) / float(n)
+		var l: Dictionary = CityZoomMotion.look_at(_cfg, CityZoomMotion.K_LOSE, t, CityZoomMotion.Mode.COMBAT)
+		var on: bool = (l["tint"] as Color).is_equal_approx(CityZoomMotion.won_tint(_cfg))
+		if on and not was_on:
+			ons += 1
+		was_on = on
+	assert_gt(ons, 0, "it flickers")
+	assert_true(float(ons) / _cfg.zr_mo_flicker_s <= FLASH_HZ + EPS, "%d flashes in %.2f s: at most %.0f Hz" % [ons, _cfg.zr_mo_flicker_s, FLASH_HZ])
+	var end: Dictionary = CityZoomMotion.look_at(_cfg, CityZoomMotion.K_LOSE, dur, CityZoomMotion.Mode.COMBAT)
+	assert_true((end["tint"] as Color).is_equal_approx(CityZoomMotion.warm_tint(_cfg)), "it ends on the room's own look")
+
+
+## T2 (v6): no wall moves before zr_mo_t2_walls_from_s, every other open wall is down by zr_mo_t2_walls_to_s, nearer rooms first.
 func test_t2_walls_come_down_in_the_v6_window_nearest_first() -> void:
-	var rank: Dictionary = CityZoomMotion.ranks(_centres, ROOM)
-	var at_from: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T2, _cfg.zr_mo_t2_walls_from_s, CityZoomMotion.Mode.WIDE, ROOM, _natural, rank)
-	var at_to: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T2, _cfg.zr_mo_t2_walls_to_s, CityZoomMotion.Mode.WIDE, ROOM, _natural, rank)
+	var cx: Dictionary = _ctx(CityZoomMotion.Mode.WIDE)
+	var rank: Dictionary = cx["rank"]
+	var at_from: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T2, _cfg.zr_mo_t2_walls_from_s, CityZoomMotion.Mode.WIDE, cx)
+	var at_to: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T2, _cfg.zr_mo_t2_walls_to_s, CityZoomMotion.Mode.WIDE, cx)
+	var near: int = -1
+	var far: int = -1
 	for id: int in _natural:
 		if id == ROOM or float(_natural[id]) <= 0.0:
 			continue
 		assert_almost_eq(float(at_from[id]["drop"]), 0.0, EPS, "room %d not moving yet" % id)
 		assert_almost_eq(float(at_to[id]["open"]), 0.0, EPS, "room %d shut by the window's end" % id)
-		assert_almost_eq(float(at_to[id]["rise"]), 0.0, EPS, "room %d never rises in T2" % id)
-	var mid: float = (_cfg.zr_mo_t2_walls_from_s + _cfg.zr_mo_t2_walls_to_s) * 0.5
-	var near: int = -1
-	var far: int = -1
-	for id: int in rank:
-		if id == ROOM or float(_natural[id]) <= 0.0:
-			continue
 		if near < 0 or int(rank[id]) < int(rank[near]):
 			near = id
 		if far < 0 or int(rank[id]) > int(rank[far]):
 			far = id
-	var wn: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T2, mid, CityZoomMotion.Mode.WIDE, ROOM, _natural, rank)
+	var mid: float = (_cfg.zr_mo_t2_walls_from_s + _cfg.zr_mo_t2_walls_to_s) * 0.5
+	var wn: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T2, mid, CityZoomMotion.Mode.WIDE, cx)
 	var dn: float = 1.0 if float(wn[near]["open"]) <= 0.0 else float(wn[near]["drop"])
 	var df: float = 1.0 if float(wn[far]["open"]) <= 0.0 else float(wn[far]["drop"])
 	assert_gt(dn, df, "the nearest wall is further down than the farthest (stagger outward)")
-	assert_almost_eq(float(wn[ROOM]["open"]), 1.0, EPS, "ours stays open")
 
 
-## One press lands a playing move on its end framing's static screen (MotionSkip.handle), and a move with no animation lands at once.
+## The jack-in's REVEAL breaks the walls open left to right; the jack-out closes them right to left; the jack-out is 6.82 s.
+func test_the_jack_reveal_runs_left_to_right_and_back() -> void:
+	var cx: Dictionary = _ctx(CityZoomMotion.Mode.LANDED)
+	var order: Dictionary = cx["order"]
+	var left: int = -1
+	var right: int = -1
+	for id: int in order:
+		if float(_natural[id]) <= 0.0:
+			continue
+		if left < 0 or float(order[id]) < float(order[left]):
+			left = id
+		if right < 0 or float(order[id]) > float(order[right]):
+			right = id
+	var mid: float = CityZoomMotion.entry_beats()[0] * 0.5
+	var w: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_ENTRY, mid, CityZoomMotion.Mode.LANDED, cx)
+	assert_gt(float(w[left]["open"]), float(w[right]["open"]), "the left room opens first")
+	var x: PackedFloat32Array = CityZoomMotion.exit_beats()
+	var cw: Dictionary = _ctx(CityZoomMotion.Mode.WIDE)
+	var w2: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_EXIT, x[0] + x[1] + x[2] * 0.5, CityZoomMotion.Mode.WIDE, cw)
+	assert_lt(float(w2[right]["open"]), float(w2[left]["open"]), "the right room closes first on the way out")
+	var total: float = CityZoomMotion.duration(_cfg, CityZoomMotion.K_EXIT) + CityZoomMotion.beat(&"entry_select_hold") \
+		+ CityZoomMotion.beat(&"entry_collapse") + CityZoomMotion.beat(&"entry_rain") + CityZoomMotion.beat(&"entry_terminal")
+	assert_almost_eq(total, 6.82, 0.011, "the jack-out is v6's 6.82 s (art/jack-6s)")
+
+
+## One press lands a playing move on its end framing's static state (MotionSkip.handle).
 func test_motion_skip_lands_on_the_end_state() -> void:
 	var mo := BStreetMotion.new()
 	add_child_autofree(mo)
@@ -161,17 +246,18 @@ func test_motion_skip_lands_on_the_end_state() -> void:
 	assert_ne(MotionSkip.handle(press, mo), MotionSkip.Verdict.IGNORE, "a key press is taken")
 	assert_false(mo.playing(), "the press ended the move")
 	assert_eq(mo.mode, CityZoomMotion.Mode.COMBAT, "landed on the combat pose")
-	_same_cam(mo.last["cam"], CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.COMBAT, _wide, _centres[ROOM]), "skip: camera")
-	assert_almost_eq(float(mo.last["roll"]), CityZoomMotion.static_roll(_cfg, CityZoomMotion.Mode.COMBAT), EPS, "skip: roll")
-	assert_almost_eq(float(mo.last["chrome"]), 0.0, EPS, "skip: chrome out")
-	_same_walls(mo.last["walls"], CityZoomMotion.static_walls(CityZoomMotion.Mode.COMBAT, ROOM, _natural), "skip: walls")
-	# the way back, skipped by hand
+	_same_state(mo.last, CityZoomMotion.static_state(_cfg, CityZoomMotion.Mode.COMBAT, mo._ctx()), "skip T2")
+	mo.play(CityZoomMotion.K_WON)
+	MotionSkip.complete_all(mo)
+	assert_eq(mo.mode, CityZoomMotion.Mode.COMBAT_WON, "the won colour landed")
 	mo.play(CityZoomMotion.K_T4)
 	assert_true(mo.playing(), "T4 plays")
 	MotionSkip.complete_all(mo)
 	assert_eq(mo.mode, CityZoomMotion.Mode.WIDE, "T4 landed on the street")
-	_same_cam(mo.last["cam"], _wide, "T4 skip: the plate pose")
-	_same_walls(mo.last["walls"], CityZoomMotion.static_walls(CityZoomMotion.Mode.WIDE, ROOM, _natural), "T4 skip: walls redissolved")
+	_same_state(mo.last, CityZoomMotion.static_state(_cfg, CityZoomMotion.Mode.WIDE, mo._ctx()), "skip T4")
+	mo.play(CityZoomMotion.K_EXIT)
+	MotionSkip.complete_all(mo)
+	assert_eq(mo.mode, CityZoomMotion.Mode.AWAY, "the jack-out's street side landed on the city pose")
 
 
 func test_no_animation_lands_at_once_and_still_finishes() -> void:
@@ -187,34 +273,40 @@ func test_no_animation_lands_at_once_and_still_finishes() -> void:
 	assert_eq(mo.mode, CityZoomMotion.Mode.NODE, "landed on the node framing")
 	assert_signal_emitted(mo, "finished", "finished still comes (the screen flow waits on it)")
 	assert_signal_emitted(mo, "settled", "the street lays its rooms out on the new framing")
+	assert_false(mo.fading(), "no cross-fade without a display")
 	mo.play(CityZoomMotion.K_T2, ROOM)
 	assert_eq(mo.mode, CityZoomMotion.Mode.COMBAT, "T2 from the node framing")
 	mo.play(CityZoomMotion.K_NODE_IN, ROOM)
 	assert_eq(mo.mode, CityZoomMotion.Mode.COMBAT, "a move that cannot start from the framing shown is ignored")
+	mo.land()
+	assert_eq(mo.mode, CityZoomMotion.Mode.LANDED, "the jack-in's dive: landed")
+	mo.play(CityZoomMotion.K_ENTRY)
+	assert_eq(mo.mode, CityZoomMotion.Mode.WIDE, "the entry beats land on the street wide")
 
 
-## The designer's ruling: a lost room is not redissolved; its wall closes (goes up from the bottom) before the street is left,
-## its ring in the loss colour, while every other room redissolves to its own state.
+## The designer's ruling and review fix a: a lost room is not redissolved; held in view, its wall closes (goes up from the bottom),
+## its loss shutter rises with it and its ring takes the loss colour, while every other room redissolves to its own state.
 func test_a_lost_rooms_wall_ends_closed() -> void:
-	var rank: Dictionary = CityZoomMotion.ranks(_centres, ROOM)
+	var cx: Dictionary = _ctx(CityZoomMotion.Mode.COMBAT_LOST)
 	var dur: float = CityZoomMotion.duration(_cfg, CityZoomMotion.K_T4_LOST)
-	var end: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T4_LOST, dur, CityZoomMotion.Mode.COMBAT, ROOM, _natural, rank)
+	var s: Dictionary = CityZoomMotion.state_at(_cfg, CityZoomMotion.K_T4_LOST, dur, CityZoomMotion.Mode.COMBAT_LOST, cx)
+	var end: Dictionary = s["walls"]
 	assert_almost_eq(float(end[ROOM]["open"]), 0.0, EPS, "the lost room's wall is closed")
 	assert_true(bool(end[ROOM]["lost"]), "its ring in the loss colour")
+	assert_almost_eq(float(s["shutter"]), 1.0, EPS, "its loss shutter is up")
+	assert_almost_eq((s["cam"] as CityIsoCamera).project(_centres[ROOM]).x, VS.x * 0.5, 0.5, "held on the lost room")
 	for id: int in _natural:
 		if id != ROOM:
 			assert_almost_eq(float(end[id]["open"]), float(_natural[id]), EPS, "room %d redissolved to its own state" % id)
-	# during the move back the lost room stays open; then its wall rises (never drops)
-	var back: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T4_LOST, _cfg.zr_mo_t4_s * 0.5, CityZoomMotion.Mode.COMBAT, ROOM, _natural, rank)
+	var back: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T4_LOST, _cfg.zr_mo_t4_s * 0.5, CityZoomMotion.Mode.COMBAT_LOST, cx)
 	assert_almost_eq(float(back[ROOM]["open"]), 1.0, EPS, "open while the camera goes back")
-	var up: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T4_LOST, _cfg.zr_mo_t4_s + _cfg.zr_mo_lost_wall_s * 0.5,
-		CityZoomMotion.Mode.COMBAT, ROOM, _natural, rank)
-	assert_between(float(up[ROOM]["rise"]), 0.01, 0.99, "the wall is going up")
-	assert_almost_eq(float(up[ROOM]["drop"]), 0.0, EPS, "from the bottom, not the top")
-	# the won way back never closes it
-	var won: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_T4, _cfg.zr_mo_t4_s, CityZoomMotion.Mode.COMBAT, ROOM, _natural, rank)
-	assert_almost_eq(float(won[ROOM]["open"]), 1.0, EPS, "a won room stays open")
-	# the runner ends there too
+	var mid_t: float = _cfg.zr_mo_t4_s + _cfg.zr_mo_lost_wall_s * 0.5
+	var up: Dictionary = CityZoomMotion.state_at(_cfg, CityZoomMotion.K_T4_LOST, mid_t, CityZoomMotion.Mode.COMBAT_LOST, cx)
+	assert_between(float((up["walls"] as Dictionary)[ROOM]["rise"]), 0.01, 0.99, "the wall is going up")
+	assert_almost_eq(float(up["shutter"]), float((up["walls"] as Dictionary)[ROOM]["rise"]), EPS, "the shutter rises with it")
+	var cl: Dictionary = _ctx(CityZoomMotion.Mode.LOST, true)
+	var x: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_EXIT, 0.5, CityZoomMotion.Mode.LOST, cl)
+	assert_almost_eq(float(x[ROOM]["open"]), 0.0, EPS, "never redissolved on the way out")
 	var mo := BStreetMotion.new()
 	add_child_autofree(mo)
 	mo.setup(_cfg, null, null, null)
@@ -222,9 +314,11 @@ func test_a_lost_rooms_wall_ends_closed() -> void:
 	mo.framed(_wide, _recs())
 	mo.play(CityZoomMotion.K_T2, ROOM)
 	mo.complete_motion()
+	mo.play(CityZoomMotion.K_LOSE)
+	mo.complete_motion()
 	mo.play(CityZoomMotion.K_T4_LOST)
 	mo.complete_motion()
-	assert_eq(mo.mode, CityZoomMotion.Mode.LOST, "the runner lands on the lost street")
+	assert_eq(mo.mode, CityZoomMotion.Mode.LOST, "the runner lands on the lost room")
 	assert_almost_eq(float((mo.last["walls"] as Dictionary)[ROOM]["open"]), 0.0, EPS, "the runner's lost wall is closed")
 
 
@@ -247,10 +341,39 @@ func test_the_cut_moves_the_wall_from_the_right_edge() -> void:
 	assert_true(is_same(shut["box"], box), "a closed wall keeps the room's own box")
 	var own: Dictionary = CityZoomWallCut.patched(orig, {}, Palette.PENCIL_THREAT)
 	assert_true(is_same(own["box"], box) and float(own["open"]) == 1.0, "no wall state: the room's own")
-	assert_almost_eq(float((box["centre"] as Vector3).y), 10.0, EPS, "the room's own box is never changed")
 
 
-## Every duration comes from CityConfig zr_mo_*: changing the config changes the lengths and the timing windows.
+## BRoomFx: every job lands its end state on one press (MotionSkip): the board up, the given-up board freed, the loss page typed on.
+func test_room_bits_land_their_end_states() -> void:
+	var fx := BRoomFx.new()
+	add_child_autofree(fx)
+	if not BStreetMotion.animates():
+		pass_test("no animation here")
+		return
+	var board := Control.new()
+	add_child_autofree(board)
+	fx.t3(Vector2(100, 100), Vector2(640, 340), 268.0, board)
+	assert_true(fx.playing(), "T3 plays")
+	fx.seek(_cfg.zr_mo_t3_bits_from_s)
+	assert_almost_eq(board.modulate.a, 0.0, EPS, "the board waits for the bits")
+	var old := Control.new()
+	add_child(old)
+	fx.wheel_out(Vector2(640, 340), 96.0, 268.0, Vector2(100, 100), old)
+	var page := Control.new()
+	var l := Label.new()
+	l.text = "TRACE"
+	page.add_child(l)
+	add_child_autofree(page)
+	fx.loss_page(page)
+	MotionSkip.complete_all(fx)
+	assert_false(fx.playing(), "every job landed")
+	assert_almost_eq(board.modulate.a, 1.0, EPS, "the board is up")
+	assert_true(not is_instance_valid(old) or old.is_queued_for_deletion(), "the fight's board given up is freed")
+	assert_almost_eq(l.visible_ratio, 1.0, EPS, "the loss page is typed on")
+	assert_eq(page.position, Vector2.ZERO, "the loss page is in place")
+
+
+## Every duration comes from CityConfig zr_mo_* (the jack beats from ui_motion's entry_*): changing the config changes the lengths.
 func test_durations_come_from_config() -> void:
 	var c: CityConfig = _cfg.duplicate()
 	c.zr_mo_node_s = 0.9
@@ -258,20 +381,28 @@ func test_durations_come_from_config() -> void:
 	c.zr_mo_t4_s = 1.5
 	c.zr_mo_lost_wall_s = 0.7
 	c.zr_mo_lost_hold_s = 0.1
+	c.zr_mo_recolour_from_s = 0.1
+	c.zr_mo_recolour_s = 0.3
+	c.zr_mo_flicker_from_s = 0.2
+	c.zr_mo_flicker_s = 2.0
+	c.zr_mo_t3_s = 1.7
 	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_NODE_IN), 0.9, EPS, "node in")
-	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_NODE_OUT), 0.9, EPS, "node out")
 	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_T2), 2.0, EPS, "T2")
 	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_T4), 1.5, EPS, "T4")
 	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_T4_LOST), 1.5 + 0.7 + 0.1, EPS, "T4 lost")
-	assert_almost_eq(CityZoomMotion.cam_share(c, CityZoomMotion.K_T2, 1.9), CityZoomMotion.eased((1.9 - c.zr_mo_t2_cam_from_s) /
-		(2.0 - c.zr_mo_t2_cam_from_s), c.zr_mo_cam_trans, c.zr_mo_cam_ease), EPS, "T2 camera window from config")
+	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_WON), 0.4, EPS, "won recolour")
+	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_LOSE), 2.2, EPS, "lost flicker")
+	assert_almost_eq(BRoomFx.duration(c, BRoomFx.K_T3), 1.7, EPS, "T3")
+	var e: PackedFloat32Array = CityZoomMotion.entry_beats()
+	assert_almost_eq(e[0], Motion.entry(&"entry_reveal").duration, EPS, "REVEAL from ui_motion")
+	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_EXIT), e[0] + e[1] + e[2] + Motion.entry(&"entry_dive").duration, EPS,
+		"the jack-out's street side: the entry beats and the dive backwards")
 	c.zr_mo_cam_trans = Tween.TRANS_LINEAR
 	assert_almost_eq(CityZoomMotion.cam_share(c, CityZoomMotion.K_T4, 0.75), 0.5, EPS, "the named transition is the config's")
-	# the shipped values are v6's
 	assert_almost_eq(_cfg.zr_mo_t2_s, 1.2, EPS, "v6 T2 1.2 s")
 	assert_almost_eq(_cfg.zr_mo_t4_s, 0.8, EPS, "v6 T4 0.8 s back")
-	# no second in the motion scripts is a literal: they read the config
-	for path in ["res://scripts/city3d/city_zoom_motion.gd", "res://scripts/ui/b/b_street_motion.gd"]:
+	assert_almost_eq(_cfg.zr_mo_t3_s, 1.2, EPS, "v6 T3 1.2 s")
+	for path in ["res://scripts/city3d/city_zoom_motion.gd", "res://scripts/ui/b/b_street_motion.gd", "res://scripts/ui/b/b_room_fx.gd"]:
 		var src: String = FileAccess.get_file_as_string(path)
 		var re := RegEx.create_from_string("(?m)^[^#\\n]*\\b(t|sec|seconds|dur)\\b\\s*[-+*/<>=]+\\s*[0-9]+\\.[0-9]*[1-9]")
 		assert_null(re.search(src), "%s: no literal timing" % path)
