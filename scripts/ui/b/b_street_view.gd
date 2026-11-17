@@ -584,6 +584,8 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 		zoom.name = "CityZoomToRun"
 		_city.add_child(zoom)
 		zoom.finished.connect(_on_zoom_landed)
+		if motion != null:
+			motion.land()  # art lane B: the jack-in's dive: walls shut, no chrome until the entry beats (K_ENTRY on landing)
 		zoom.start(_city, zoom_lot, cam)
 		if _city.zoom_street != null:
 			_city.zoom_street.set_hosts(_host_keys(s, rooms))  # start() set the lot's own street walls: ours are the rooms
@@ -593,6 +595,8 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 
 func _on_zoom_landed() -> void:
 	_place()
+	if motion != null and motion.mode == CityZoomMotion.Mode.LANDED:
+		motion.play(CityZoomMotion.K_ENTRY)  # art lane B: REVEAL, MARK, ZOOM (v6 T1)
 
 
 ## True while the zoom from the city view to the street plays (the rooms show when it lands).
@@ -739,6 +743,8 @@ func _kind_col(node: StreetNodeState) -> Color:
 
 func _draw_web() -> void:
 	var s: StreetState = gs.c.street
+	if s == null:
+		return  # art lane B: the street over, still shown under the jack-out (T5)
 	var font: Font = get_theme_default_font()
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)

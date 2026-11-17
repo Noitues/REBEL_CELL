@@ -58,7 +58,13 @@ var overlay: Control = null
 ## Art lane B (transitions v6, T2 / T4): the netrun street kept under a room's screens (fight, reward, terminal, shop) while its
 ## camera stands in the room's combat pose (BStreetMotion); null = none. See `_street_flow`.
 var street_bg: Control = null
+## Art lane B: the room bits overlay (T3 / T4) and the jack's map side (T1 / T5); `jacking` while the jack-in holds the map.
+var fx: BRoomFx = null
+var jack: BJackRun = null
+var jacking: bool = false
 ## The screens a street room opens (the street stays under them).
+## Art lane B: the most frames the jack-in waits under its frozen frame for the street's city to be drawn.
+const JACK_WAIT_FRAMES := 900
 const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
 	BCampaignState.SCREEN_EVENT]
 
@@ -75,6 +81,11 @@ func _ready() -> void:
 	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_body.offset_top = 34
 	add_child(_body)
+	# art lane B: the bits between the netrun room and its screens (T3 / T4) over the body, and the jack's map side (T1 / T5)
+	fx = BRoomFx.new()
+	add_child(fx)
+	jack = BJackRun.new()
+	add_child(jack)
 	mounts[BCampaignState.SCREEN_END] = END_SCENE
 	_build_top()
 	_build_log()
@@ -402,17 +413,30 @@ func _set_view(sc: Script) -> void:
 			view.connect("restart_requested", restart)
 
 
-# ---------------------------------------------------------------- art lane B: the street under a room's screens (T2 / T4)
 
-## Art lane B (transitions v6, B-107): the screen flow between the netrun street and its rooms. Returns true when it has shown
-## the screen itself. A room's screen (fight, terminal, shop) opened from the street with its city drawn (T2): the street view
-## stays under it (`street_bg`) and its camera moves into the room's combat pose; the room's screen shows when the move lands.
-## Fight to reward keeps the street under. Back on the street (T4 won): the street view is the screen again, its camera moves
-## back to the street and the walls redissolve. The street left from a room (a lost room, or the street over): the move back
-## plays (a lost room: the others redissolve and its wall goes up), then the next screen. Headless (no city) none of this runs.
+
+# ---------------------------------------------------------------- art lane B: the street under a room's screens (T1 - T5)
+
+## Art lane B (transitions v6, B-107): the screen flow of a netrun on the real screens. Returns true when it has shown the screen
+## itself. Headless (no city drawn) none of this runs and the screens change at once.
+## - T1 (map to street): the jack's map side over the map (BJackRun), the street switched in under its frozen frame; the dive,
+##   REVEAL, MARK and ZOOM play on the street (CityZoomToRun, BStreetMotion K_ENTRY).
+## - T2 / T3 (street to a room's screen): the street view stays under it (`street_bg`); its camera moves into the room's combat
+##   pose; the room's screen shows when the move lands, a fight's board built by the bits out of the room (BRoomFx).
+## - Fight to reward: only the wheel breaks to bits into the room; the room turns our colour (won) or flickers (lost); the reward
+##   page blooms from the room, the loss page rises as bits and types on.
+## - T4 (back on the street): the page goes back into the room (each reward as bits to the purse and the deck), then the move back.
+## - T5 (the street left from a room: a lost room or the street over): the page goes, the move back (lost: held on the room while
+##   its wall goes up), the jack-out's street side backwards, the select hold, then the map under the jack's map side.
 func _street_flow(sc: Script) -> bool:
 	var c: BCampaignState = gs.c
+	if jacking:
+		return true  # the jack-in holds the map until its switch shows the street
 	if street_bg == null:
+		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and _view_script == VIEWS[BCampaignState.SCREEN_MAP] \
+				and view != null and CityView3D.can_render() and BStreetMotion.animates():
+			_jack_in(sc)
+			return true
 		if not ROOM_SCREENS.has(c.screen) or c.street == null or view == null or not view.has_method("can_dock") \
 				or not bool(view.call("can_dock")):
 			return false
@@ -425,37 +449,162 @@ func _street_flow(sc: Script) -> bool:
 		room_view.visible = false
 		var mo: BStreetMotion = street_bg.get("motion")
 		var show_room := func(_k: StringName) -> void:
-			if is_instance_valid(room_view):
-				room_view.visible = true
+			if not is_instance_valid(room_view):
+				return
+			room_view.visible = true
+			var wc: Dictionary = _wheel_of(room_view)
+			if not wc.is_empty():
+				room_view.modulate.a = 0.0
+				fx.t3(_room_px(), wc["c"], wc["r1"], room_view)
 		mo.finished.connect(show_room, CONNECT_ONE_SHOT)
 		mo.play(CityZoomMotion.K_T2, c.street.cur)
 		return true
+	var bmo: BStreetMotion = street_bg.get("motion")
 	if ROOM_SCREENS.has(c.screen):
-		return false  # fight -> reward and the like: the next room screen over the same street
+		if sc == _view_script or c.screen != BCampaignState.SCREEN_REWARD or _wheel_of(view).is_empty():
+			return false  # the next room screen over the same street (a shop's or a terminal's own pages)
+		# the fight's end: only the wheel to bits into the room, the room's colour, then the reward or the loss page
+		var board: Control = view
+		var wc2: Dictionary = _wheel_of(board)
+		view = null
+		_view_script = null
+		_set_view(sc)
+		(view as BView).refresh(gs)
+		var won: bool = c.offer == null or c.offer.kind != StreetOfferState.K_LOST
+		var at: Vector2 = _room_px()
+		fx.wheel_out(wc2["c"], wc2["r0"], wc2["r1"], at, board)
+		bmo.play(CityZoomMotion.K_WON if won else CityZoomMotion.K_LOSE)
+		if won:
+			fx.bloom(at, view)
+		else:
+			fx.loss_page(view)
+		return true
 	var bg: Control = street_bg
-	var bmo: BStreetMotion = bg.get("motion")
+	var at2: Vector2 = _room_px()
 	street_bg = null
-	if view != null and view != bg:
-		BView.bury(view)
+	var page: Control = view if view != bg else null
+	# the rewards fly only off a won fight's page (a shop's or a terminal's page just goes back into the room)
+	var targets: Array[Vector2] = []
+	var sources: Array[Vector2] = []
+	if page != null and bmo.mode == CityZoomMotion.Mode.COMBAT_WON:
+		_reward_flights(page, targets, sources)
 	view = bg
 	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
 		_view_script = sc
-		bmo.play(CityZoomMotion.K_T4, bmo.room)
 		(view as BView).refresh(gs)
+		var back := func() -> void: bmo.play(CityZoomMotion.K_T4, bmo.room)
+		if page != null:
+			fx.close_page(page, at2, targets, back, sources)
+		else:
+			back.call()
 		return true
-	# the street is left from a room: the move back (lost: the room's wall goes up), then the next screen
+	# T5: the street is left from a room
 	_view_script = null
 	var lost: bool = not c.last.is_empty() and int(c.last.get("node", -1)) == bmo.room and String(c.last.get("outcome", "")) == "lost"
-	var next_screen := func(_k: StringName) -> void:
-		if view == bg:
-			refresh()
-	bmo.finished.connect(next_screen, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	bmo.play(CityZoomMotion.K_T4_LOST if lost else CityZoomMotion.K_T4, bmo.room)
+	var link: Dictionary = BJackRun.link_for(c, "")
+	var leave := func() -> void: _leave_street(bg, bmo, lost, link)
+	if page != null:
+		fx.close_page(page, at2, targets, leave, sources)
+	else:
+		leave.call()
 	return true
+
+
+## T4 / T5 after the page has gone: the move back (lost: the lost room's wall goes up), the jack-out's street side, the select hold,
+## then the map under the jack's map side.
+func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary) -> void:
+	if view != bg:
+		return
+	var exit := func(_k: StringName) -> void:
+		if view != bg:
+			return
+		var to_map := func(_k2: StringName) -> void:
+			if view != bg:
+				return
+			var hold_s: float = Motion.seconds_live(&"entry_select_hold") if BStreetMotion.animates() else 0.0
+			if hold_s > 0.0:
+				await get_tree().create_timer(hold_s).timeout
+			if view != bg:
+				return
+			var sw := func() -> void:
+				if view == bg:
+					refresh()
+			jack.jack_out(self, link, sw)
+		bmo.finished.connect(to_map, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		bmo.play(CityZoomMotion.K_EXIT)
+		if bmo.kind != CityZoomMotion.K_EXIT and bmo.mode != CityZoomMotion.Mode.AWAY:
+			# the street could not play the exit (no framing yet): straight on
+			if bmo.finished.is_connected(to_map):
+				bmo.finished.disconnect(to_map)
+			to_map.call(&"")
+	bmo.finished.connect(exit, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	bmo.play(CityZoomMotion.K_T4_LOST if lost else CityZoomMotion.K_T4, bmo.room)
+
+
+## T1: the jack's map side over the map, the street shown under its frozen frame (the switch waits, capped, until the street's city
+## is drawn and its dive has begun).
+func _jack_in(sc: Script) -> void:
+	jacking = true
+	var op: BOperativeState = gs.ss.runner() if gs.ss != null else null
+	var link: Dictionary = BJackRun.link_for(gs.c, op.cs if op != null else "")
+	var sw := func() -> void:
+		jacking = false
+		_set_view(sc)
+		(view as BView).refresh(gs)
+		var v: Control = view
+		for i in JACK_WAIT_FRAMES:
+			if not is_instance_valid(v) or view != v or not v.has_method("city_built"):
+				break
+			if bool(v.call("zooming")) or bool(v.call("look_3d")):
+				break
+			await get_tree().process_frame
+	jack.jack_in(self, link, sw)
+
+
+## The fight screen `v`'s wheel in the overlay's px ({c, r0, r1}); {} for a screen with no wheel.
+func _wheel_of(v: Control) -> Dictionary:
+	if v == null or not is_instance_valid(v) or v.get_script() != VIEWS[BCampaignState.SCREEN_FIGHT]:
+		return {}
+	var k: Dictionary = (v.get_script() as Script).get_script_constant_map()
+	return {"c": v.global_position - fx.global_position + (k["CENTER"] as Vector2), "r0": float(k["R_IN"]), "r1": float(k["R_OUT"])}
+
+
+## The chosen room's centre in the overlay's px (the middle of the body when unknown).
+func _room_px() -> Vector2:
+	var bg: Control = street_bg if street_bg != null else view
+	var mo: BStreetMotion = bg.get("motion") if bg != null and is_instance_valid(bg) else null
+	if mo != null:
+		var p: Vector2 = mo.room_px(mo.room, bg.size)
+		if p.is_finite():
+			return p + bg.global_position - fx.global_position
+	return _body.global_position - fx.global_position + _body.size * 0.5
+
+
+## Where the rewards land (v6 W6): the purse in the top bar, the deck at the bottom of the screen (overlay px).
+func _reward_targets() -> Array[Vector2]:
+	var purse: Vector2 = _status.global_position - fx.global_position + Vector2(0.0, _status.size.y * 0.5)
+	var deck: Vector2 = Vector2(fx.size.x * 0.5, fx.size.y)
+	return [purse, deck]
+
+
+## The seam with the reward screens (build SC3): a reward page may answer `reward_flights() -> Array[Dictionary]`, one entry per
+## reward taken: {"from": Vector2 (global px of the item on the page), "to": "purse" or "deck"}; each streams its bits from there.
+## Without it: one stream from the page's middle to each of the purse and the deck. Fills `targets` and `sources` (overlay px).
+func _reward_flights(page: Control, targets: Array[Vector2], sources: Array[Vector2]) -> void:
+	var ends: Array[Vector2] = _reward_targets()
+	if not page.has_method("reward_flights"):
+		targets.append_array(ends)
+		return
+	for f: Dictionary in page.call("reward_flights"):
+		sources.append((f.get("from", Vector2.ZERO) as Vector2) - fx.global_position)
+		targets.append(ends[0] if String(f.get("to", "")) == "purse" else ends[1])
 
 
 ## Art lane B: lets go of the street kept under a room's screen (a new or loaded campaign, the title, a mounted screen).
 func _drop_street_bg() -> void:
+	jacking = false
+	if fx != null:
+		fx.complete_motion()
 	if street_bg != null:
 		BView.bury(street_bg)
 		street_bg = null

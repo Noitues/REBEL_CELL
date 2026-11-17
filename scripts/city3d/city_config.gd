@@ -2193,3 +2193,54 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mo_lost_trans: Tween.TransitionType = Tween.TRANS_CUBIC
 @export var zr_mo_lost_ease: Tween.EaseType = Tween.EASE_IN_OUT
 @export var zr_mo_lost_hold_s: float = 0.3
+## Lane B batch 2. The jack-out's zoom-out and dive back (v6 T5: ease-in cubic; the beats are ui_motion's entry_* times).
+@export var zr_mo_exit_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+@export var zr_mo_exit_ease: Tween.EaseType = Tween.EASE_IN
+## The chosen room's look (review fix c: the combat pose's room in lane A's warm recessed slot look, zr_net_section_slot_warm): its
+## light at `zr_mo_room_energy_k` of the street's in the combat pose; won (v6 T4 W3) it turns our colour (`zr_mo_won_tint_k` of
+## the way to it) from `zr_mo_recolour_from_s` over `zr_mo_recolour_s`; lost (L2-L3) it flickers our colour from
+## `zr_mo_flicker_from_s` over `zr_mo_flicker_s` in `zr_mo_flicker_beats` beats (v6 asks 10; 6 keeps it at 3 Hz, the
+## project's flash cap) and ends in its own look.
+@export var zr_mo_room_energy_k: float = 0.6
+@export var zr_mo_won_tint_k: float = 0.75
+@export var zr_mo_recolour_from_s: float = 0.2
+@export var zr_mo_recolour_s: float = 0.25
+@export var zr_mo_recolour_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+@export var zr_mo_recolour_ease: Tween.EaseType = Tween.EASE_IN_OUT
+@export var zr_mo_flicker_from_s: float = 0.15
+@export var zr_mo_flicker_s: float = 1.0
+@export var zr_mo_flicker_beats: int = 6
+## The lost wall (review fix a): its ring in the loss colour `zr_mo_lost_ring_gain` x bright; a shutter in the loss colour at
+## `zr_mo_lost_shutter_alpha` rises over the room's front with the wall, its top edge a `zr_mo_lost_edge_bu` band
+## `zr_mo_lost_edge_gain` x bright.
+@export var zr_mo_lost_ring_gain: float = 2.5
+@export var zr_mo_lost_shutter_alpha: float = 0.6
+@export var zr_mo_lost_edge_bu: float = 0.35
+@export var zr_mo_lost_edge_gain: float = 2.5
+## T3 (room to fight, v6: 1.2 s): bits stream out of the room `zr_mo_t3_bits_from_s`..`zr_mo_t3_bits_to_s` and draw the ring
+## clockwise from 12 as they land (each bit `zr_mo_bit_flight_s` in the air); the board comes up from `zr_mo_t3_board_from_s`
+## over `zr_mo_t3_board_s`; `zr_mo_bits_n` bits of `zr_mo_bit_px` px.
+@export var zr_mo_t3_s: float = 1.2
+@export var zr_mo_t3_bits_from_s: float = 0.1
+@export var zr_mo_t3_bits_to_s: float = 0.75
+@export var zr_mo_t3_board_from_s: float = 0.45
+@export var zr_mo_t3_board_s: float = 0.55
+@export var zr_mo_bit_flight_s: float = 0.3
+@export var zr_mo_bits_n: int = 72
+@export var zr_mo_bit_px: int = 15
+## T4's pages (v6): the wheel breaks to bits into the room over `zr_mo_wheel_bits_s` (ease-in); the reward page blooms from the
+## room from `zr_mo_bloom_from_s` over `zr_mo_bloom_s` (ease-out); on close it goes back over `zr_mo_close_s` (ease-in) while each
+## reward flies as bits to where it lands over `zr_mo_reward_bits_s`; the loss page rises from the bottom over `zr_mo_loss_rise_s`
+## and types on over `zr_mo_loss_type_s`.
+@export var zr_mo_wheel_bits_s: float = 0.35
+@export var zr_mo_bloom_from_s: float = 0.35
+@export var zr_mo_bloom_s: float = 0.25
+@export var zr_mo_close_s: float = 0.25
+@export var zr_mo_reward_bits_s: float = 0.35
+@export var zr_mo_loss_rise_s: float = 0.4
+@export var zr_mo_loss_type_s: float = 0.6
+@export var zr_mo_page_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+## Reduce motion (v6: "0.25 s cross-fade everywhere"): a street move becomes a cross-fade of `zr_mo_fade_s`.
+@export var zr_mo_fade_s: float = 0.25
+## T4 lost: the loss page starts rising `zr_mo_loss_from_s` after the wheel breaks (v6 L4: 0.20 s after the flicker ends).
+@export var zr_mo_loss_from_s: float = 1.35

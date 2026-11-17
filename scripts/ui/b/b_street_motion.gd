@@ -1,13 +1,16 @@
 class_name BStreetMotion
 extends Node
-## Art lane B (transitions v6, B-107): plays the netrun street camera's moves (CityZoomMotion) on the real netrun screen, view
-## only: the node zoom (the street wide <-> a close framing of the current node, and back), T2 (the camera alone moves into the
-## chosen room's combat pose while the other walls come down) and T4 (the move reversed back to the street; won: the walls
-## redissolve; lost: the others redissolve and the lost room's wall goes up). It lives under the street's CityView3D, points the
-## city's camera (`CityView3D.set_iso`), rolls the city's picture, moves the walls on the rooms' cut (CityZoomWallCut) and tells
-## the street view the chrome's alpha (`chrome_changed`) and when a move has landed (`settled`): Signal Up, it never touches game
-## state. One press (MotionSkip) lands the end state; with no animation (headless, reduce effects, reduce motion) a move lands
-## at once. Every duration and curve is CityConfig zr_mo_*.
+## Art lane B (transitions v6, B-107): plays the netrun street's moves (CityZoomMotion) on the real netrun screen, view only: the
+## node zoom (the street wide <-> a close framing of the current node, and back); T2 (the camera alone moves into the chosen
+## room's combat pose while the other walls come down and the room takes the warm recessed look); the fight's end on the room (won:
+## our colour; lost: the flicker); T4 (the move reversed back to the street; won: the walls redissolve; lost: the others redissolve
+## and, held on the lost room, its wall goes up in the loss colour); the jack-in's REVEAL / MARK / ZOOM after the dive lands
+## (K_ENTRY) and the jack-out's street side backwards up to the city pose (K_EXIT). It lives under the street's CityView3D, points
+## the city's camera (`CityView3D.set_iso`), rolls the city's picture, moves the walls on the rooms' cut (CityZoomWallCut), tints
+## the chosen room's kit, raises the lost room's shutter, and tells the street view the chrome's alpha (`chrome_changed`) and when
+## a move has landed (`settled`): Signal Up, it never touches game state. One press (MotionSkip) lands the end state. Reduce motion:
+## a move is a zr_mo_fade_s cross-fade to its end state; no animation at all (headless, reduce effects): it lands at once. Every
+## duration and curve is CityConfig zr_mo_* (the jack beats ui_motion's entry_*).
 
 ## A move ended (played, skipped or landed at once): its kind.
 signal finished(kind: StringName)
@@ -16,30 +19,37 @@ signal settled
 ## The street chrome's alpha (top bar, tags, legend, the room web) changed.
 signal chrome_changed(alpha: float)
 
+const SHUTTER := "LostShutter"
+
 var cfg: CityConfig = null
 var city: CityView3D = null
 ## The city's picture (rolled in the combat pose).
 var picture: Control = null
+var rooms: CityStreetRooms = null
 var cut: CityZoomWallCut = null
-## The framing shown (or being moved to's start) and the playing move (&"" = none).
+## The framing shown and the playing move (&"" = none).
 var mode: CityZoomMotion.Mode = CityZoomMotion.Mode.WIDE
 var kind: StringName = &""
 var from_mode: CityZoomMotion.Mode = CityZoomMotion.Mode.WIDE
-## The room the framing is on (the node, the chosen or the lost room; -1 = none).
+## The room the framing is on (the node, the chosen or the lost room; -1 = none) and whether it was lost.
 var room: int = -1
+var lost: bool = false
 ## Seconds into the playing move at 1x.
 var t: float = 0.0
 ## Captures: the clock stands still (`seek` drives it).
 var hold: bool = false
 ## The street's own state of each room (id -> open; CityZoomWallCut.natural, or set by a test).
 var natural: Dictionary = {}
-## The last state laid: {cam, roll, chrome, walls} (tests, captures).
+## The last state laid (CityZoomMotion.static_state's keys; tests, captures).
 var last: Dictionary = {}
 var _wide: CityIsoCamera = null
 var _start: CityIsoCamera = null
 var _shown: CityIsoCamera = null
 var _centres: Dictionary = {}
 var _rank: Dictionary = {}
+var _order: Dictionary = {}
+var _fade: TextureRect = null
+var _fade_t: float = 0.0
 
 
 func _init() -> void:
@@ -51,6 +61,7 @@ func setup(p_cfg: CityConfig, p_city: CityView3D, p_picture: Control, p_rooms: C
 	cfg = p_cfg
 	city = p_city
 	picture = p_picture
+	rooms = p_rooms
 	cut = CityZoomWallCut.new(p_rooms, p_city) if p_rooms != null else null
 
 
@@ -63,7 +74,8 @@ func framed(wide: CityIsoCamera, recs: Dictionary) -> CityIsoCamera:
 		var box: Dictionary = (recs[id] as Dictionary).get("box", {})
 		if not box.is_empty():
 			_centres[int(id)] = box["centre"]
-	var c: CityIsoCamera = _cam_now() if playing() else CityZoomMotion.static_cam(cfg, mode, _wide, centre(room))
+	var c: CityIsoCamera = CityZoomMotion.state_at(cfg, kind, t, from_mode, _ctx())["cam"] if playing() \
+		else CityZoomMotion.static_cam(cfg, mode, _wide, centre(room))
 	_shown = c
 	return c
 
@@ -75,13 +87,39 @@ func centre(id: int) -> Vector3:
 	return _wide.target if _wide != null else Vector3.ZERO
 
 
+## Room `id`'s centre in px of a view `view_size` big under the camera shown, the picture's roll included (Vector2.INF when
+## unknown or behind the eye).
+func room_px(id: int, view_size: Vector2) -> Vector2:
+	if _shown == null or not _centres.has(id):
+		return Vector2.INF
+	var c: CityIsoCamera = _shown.copy()
+	c.viewport = view_size
+	var p: Vector2 = c.project(centre(id))
+	if not p.is_finite():
+		return Vector2.INF
+	var roll: float = float(last.get("roll", 0.0))
+	return view_size * 0.5 + (p - view_size * 0.5).rotated(deg_to_rad(roll)) * CityZoomMotion.roll_cover(view_size, roll)
+
+
 ## True while a move plays.
 func playing() -> bool:
 	return kind != &""
 
 
+## The jack-in's dive has started on this street: the street stands LANDED (walls shut, no chrome) until K_ENTRY.
+func land() -> void:
+	if playing():
+		complete_motion()
+	mode = CityZoomMotion.Mode.LANDED
+	room = -1
+	lost = false
+	last = {}
+	chrome_changed.emit(0.0)
+
+
 ## Plays move `p_kind` (CityZoomMotion.K_*) on room `id` (-1: the room of the framing shown). A move that cannot start from the
-## framing shown is ignored; a playing move lands first. No animation: it lands at once (`finished` still comes).
+## framing shown is ignored; a playing move lands first. Reduce motion: a cross-fade to the end state; no animation: it lands at
+## once (`finished` still comes).
 func play(p_kind: StringName, id: int = -1) -> void:
 	if playing():
 		complete_motion()
@@ -90,14 +128,21 @@ func play(p_kind: StringName, id: int = -1) -> void:
 	from_mode = mode
 	if id >= 0:
 		room = id
+	if p_kind == CityZoomMotion.K_T2 or p_kind == CityZoomMotion.K_ENTRY:
+		lost = false
+	elif p_kind == CityZoomMotion.K_T4_LOST:
+		lost = true
 	kind = p_kind
 	t = 0.0
 	_rank = CityZoomMotion.ranks(_centres, room)
+	_order = CityZoomMotion.order_lr(_wide, _centres)
 	if _wide == null:
 		_finish()
 		return
 	_start = _shown.copy() if _shown != null else CityZoomMotion.static_cam(cfg, from_mode, _wide, centre(room))
 	if not animates():
+		if fades():
+			_cross_fade()
 		_finish()
 		return
 	_lay()
@@ -106,6 +151,11 @@ func play(p_kind: StringName, id: int = -1) -> void:
 ## True when moves animate now (effects on, a real display or Motion.force_live, camera moves allowed).
 static func animates() -> bool:
 	return Motion.animating() and Motion.camera_moves_allowed()
+
+
+## True when a move is a cross-fade (v6 reduce motion: "0.25 s cross-fade everywhere"): effects on, camera moves not allowed.
+static func fades() -> bool:
+	return Motion.animating() and not Motion.camera_moves_allowed()
 
 
 ## The playing move's length (1x seconds).
@@ -122,6 +172,11 @@ func seek(sec: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _fade != null:
+		_fade_t += delta * maxf(Motion.speed, Motion.SPEED_MIN)
+		_fade.modulate.a = 1.0 - clampf(_fade_t / maxf(cfg.zr_mo_fade_s, 0.001), 0.0, 1.0)
+		if _fade_t >= cfg.zr_mo_fade_s:
+			_end_fade()
 	if not playing() or hold:
 		return
 	t += delta * maxf(Motion.speed, Motion.SPEED_MIN)
@@ -147,14 +202,29 @@ func complete_motion() -> void:
 		_finish()
 
 
-## The street view showed its rooms again (CityStreetRooms.show_street): read the street's own state and lay the walls of the
-## framing (or the move) on it.
+## The street view showed its rooms again (CityStreetRooms.show_street): read the street's own state and lay the walls and the
+## chosen room's look of the framing (or the move) on it.
 func walls_shown() -> void:
 	if cut == null:
 		return
 	cut.capture()
 	natural = cut.natural()
-	_lay_walls(_walls_now())
+	var s: Dictionary = _state_now()
+	_lay_walls(s["walls"])
+	_lay_look(s)
+
+
+func _ctx() -> Dictionary:
+	return {"wide": _wide, "centre": centre(room), "room": room, "natural": natural, "lost": lost, "start": _start,
+		"rank": _rank, "order": _order}
+
+
+func _state_now() -> Dictionary:
+	if _wide == null:
+		return {"walls": CityZoomMotion.static_walls(mode, room, natural, lost), "tint": CityZoomMotion.NO_TINT, "energy_k": 1.0, "shutter": 0.0}
+	if playing():
+		return CityZoomMotion.state_at(cfg, kind, t, from_mode, _ctx())
+	return CityZoomMotion.static_state(cfg, mode, _ctx())
 
 
 func _finish() -> void:
@@ -163,40 +233,136 @@ func _finish() -> void:
 	kind = &""
 	t = 0.0
 	if _wide != null:
-		_shown = CityZoomMotion.static_cam(cfg, mode, _wide, centre(room))
-		_lay_state(_shown, CityZoomMotion.static_roll(cfg, mode), CityZoomMotion.static_chrome(mode), _walls_now())
+		var s: Dictionary = CityZoomMotion.static_state(cfg, mode, _ctx())
+		_shown = s["cam"]
+		_lay_state(s)
 	finished.emit(k)
 	settled.emit()
 
 
-func _cam_now() -> CityIsoCamera:
-	var fin: CityIsoCamera = CityZoomMotion.static_cam(cfg, CityZoomMotion.to_mode(kind), _wide, centre(room))
-	return CityZoomMotion.cam_between(_start if _start != null else fin, fin, CityZoomMotion.cam_share(cfg, kind, t))
-
-
-func _walls_now() -> Dictionary:
-	if playing():
-		return CityZoomMotion.walls_at(cfg, kind, t, from_mode, room, natural, _rank)
-	return CityZoomMotion.static_walls(mode, room, natural)
-
-
 func _lay() -> void:
-	_shown = _cam_now()
-	_lay_state(_shown, CityZoomMotion.roll_at(cfg, kind, t, from_mode), CityZoomMotion.chrome_at(cfg, kind, t, from_mode), _walls_now())
+	var s: Dictionary = CityZoomMotion.state_at(cfg, kind, t, from_mode, _ctx())
+	_shown = s["cam"]
+	_lay_state(s)
 
 
-func _lay_state(cam: CityIsoCamera, roll: float, chrome: float, walls: Dictionary) -> void:
-	last = {"cam": cam, "roll": roll, "chrome": chrome, "walls": walls}
-	if city != null and cam != null:
-		city.set_iso(cam)
+func _lay_state(s: Dictionary) -> void:
+	last = s
+	var roll: float = float(s["roll"])
+	if city != null and s["cam"] != null:
+		city.set_iso(s["cam"])
 	if picture != null:
 		picture.pivot_offset = picture.size * 0.5
 		picture.rotation = deg_to_rad(roll)
 		picture.scale = Vector2.ONE * CityZoomMotion.roll_cover(picture.size, roll)
-	chrome_changed.emit(chrome)
-	_lay_walls(walls)
+	chrome_changed.emit(float(s["chrome"]))
+	_lay_walls(s["walls"])
+	_lay_look(s)
 
 
 func _lay_walls(walls: Dictionary) -> void:
 	if cut != null:
-		cut.apply(walls, Palette.PENCIL_THREAT)
+		cut.apply(walls, Color(Palette.PENCIL_THREAT * cfg.zr_mo_lost_ring_gain, 1.0))
+
+
+## The chosen room's look on its kit (the room's material: energy and tint) and the loss shutter over its front.
+func _lay_look(s: Dictionary) -> void:
+	if rooms == null:
+		return
+	for ch in rooms.get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or not (String(mi.name).begins_with("Room_") or String(mi.name).begins_with("Shaft_")):
+			continue
+		var mat := mi.material_override as ShaderMaterial
+		if mat == null:
+			continue
+		var id: int = int(String(mi.name).get_slice("_", 1))
+		var rec: Dictionary = rooms.shown.get(id, {})
+		var base: float = float(rec.get("energy", 1.0)) if String(mi.name).begins_with("Room_") else 1.0
+		var on: bool = id == room
+		mat.set_shader_parameter(&"tint", s.get("tint", CityZoomMotion.NO_TINT) if on else CityZoomMotion.NO_TINT)
+		mat.set_shader_parameter(&"energy", base * (float(s.get("energy_k", 1.0)) if on else 1.0))
+	_lay_shutter(float(s.get("shutter", 0.0)))
+
+
+## The loss shutter (review fix a): a pane in the loss colour over the lost room's front, risen `share` from the bottom with a bright
+## top edge, so the closed wall reads as the loss at any size.
+func _lay_shutter(share: float) -> void:
+	var old: Node = rooms.get_node_or_null(SHUTTER) if rooms != null else null
+	if old != null:
+		rooms.remove_child(old)
+		old.queue_free()
+	if share <= 0.0 or rooms == null or not rooms.shown.has(room):
+		return
+	var box: Dictionary = (rooms.shown[room] as Dictionary).get("box", {})
+	if box.is_empty():
+		return
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var sd: Vector2 = box["s"]
+	var td: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - td * (h.z + cfg.zr_walk_off_bu * 0.25)
+	var y0: float = c.y - h.y
+	var y1: float = y0 + 2.0 * h.y * clampf(share, 0.0, 1.0)
+	var hw: Vector2 = sd * h.x
+	var node := Node3D.new()
+	node.name = SHUTTER
+	node.add_child(_quad(f - hw, f + hw, y0, y1, Color(Palette.PENCIL_THREAT, cfg.zr_mo_lost_shutter_alpha), 1.0))
+	node.add_child(_quad(f - hw, f + hw, maxf(y1 - cfg.zr_mo_lost_edge_bu, y0), y1, Color(Palette.PENCIL_THREAT, 1.0), cfg.zr_mo_lost_edge_gain))
+	rooms.add_child(node)
+
+
+static func _quad(a: Vector2, b: Vector2, y0: float, y1: float, col: Color, gain: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var p: Array[Vector3] = [Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y1, b.y), Vector3(a.x, y1, a.y)]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.add_vertex(p[i])
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if col.a < 1.0 else BaseMaterial3D.TRANSPARENCY_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = col
+	m.emission_enabled = gain > 1.0
+	m.emission = Color(col, 1.0)
+	m.emission_energy_multiplier = gain
+	mi.material_override = m
+	return mi
+
+
+## Reduce motion: the frame shown now over the screen, fading out over zr_mo_fade_s while the end state shows under it.
+func _cross_fade() -> void:
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	_end_fade()
+	var img: Image = get_viewport().get_texture().get_image()
+	if img == null:
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "StreetFade"
+	layer.layer = 100
+	add_child(layer)
+	_fade = TextureRect.new()
+	_fade.texture = ImageTexture.create_from_image(img)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fade.stretch_mode = TextureRect.STRETCH_SCALE
+	layer.add_child(_fade)
+	_fade_t = 0.0
+
+
+func _end_fade() -> void:
+	if _fade != null:
+		var layer: Node = _fade.get_parent()
+		if layer != null:
+			layer.queue_free()
+	_fade = null
+
+
+## True while a reduce-motion cross-fade shows.
+func fading() -> bool:
+	return _fade != null
