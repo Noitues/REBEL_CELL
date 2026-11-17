@@ -34,6 +34,28 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: designer evening answers (netrun end, names, tall buildings, art's questions)
+1. **Netrun end:** "End at or adjacent to the site. Can we achieve 100%?" Every netrun's last room is the site's own
+   building or one next to it (RC4 builds and measures it).
+2. **Names:** "Armory" may not cover three things: "Raid shop and HQ stock need new names". Accepted: the round-1 raid
+   shop is **FIELD SUPPLY**, the HQ station's stock is **STASH**; **Armory** stays the city armory at each station.
+   (Resupply, from round 2, unchanged.) A rename pass over player text and NAME_MAP follows.
+3. **test_no_bare_id_sort skipping the frozen prototype folders (SY4d):** "Sure". Downside, as explained: an
+   unordered sort in those frozen tool folders is no longer caught; low risk while that code stays frozen and out of
+   the game rules; reviving it means moving it out of the frozen folders first.
+4. **Lost netrun:** the full 6.82 s jack-out. On a loss the rooms do not redissolve: "the open room wall goes up instead,
+   just before we zoom out of the street".
+5. **Room rewards:** "Get that from vertical slice" (the vertical slice session answers from the rules).
+6. **Supporter share pill:** a pie without a number: "yes ok" (after seeing raid_b_setup_armory / raid_marks).
+7. **Rest (spare) slots** show only while a card is held: yes. **Docked reach on hover:** yes.
+8. **Mid-rise frontage:** option B: no mid-rise preference in the run pick; art handles towers visually. And: "I dont
+   know why we have a rule to avoid putting rooms in tall buildings. Its ok yo do it, just keep the room nodes to that
+   tall buildings bottom floors." RC3's exclusion of tall frontage buildings is removed (RC4); their rooms sit on the
+   bottom floors only (a config storey cap). Tall buildings: "just let it go off screen and we only keep its netrun room
+   nodes in frame" (the tower runs off the top of the frame; no cut / fade needed; only its room nodes must be framed).
+9. **Heat 100 supporter guns:** "Supporter gun can be overridden by full gun if the player has one." Prototype v50
+   (lever supOverride) by the vertical slice session; the port follows.
+
 ### 2026-11-16 — Campaign B port: the netrun on one straight street, the street contract (slice RC3)
 Build's calls on the rulings "Netruns should be a single straight street" and "underground rooms for normal buildings
 as well as for areas without buildings" (design note `docs/design/campaign_b/REAL_CITY.md` RC3; contract
