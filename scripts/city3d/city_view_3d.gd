@@ -1080,6 +1080,12 @@ func top_at(lot: Vector2i) -> float:
 	return model.top_at(lot) if model != null else 0.0
 
 
+## B-108 seam (art lane B; the city provides, the host draws): this city's stop positions for a host that draws its
+## picture at `picture` (host px): the camera it is shown with now and its ground (sea level before the model).
+func stop_seam(picture: Rect2) -> CityStopSeam:
+	return CityStopSeam.make(cfg, iso, model.ground_at if model != null else Callable(), picture)
+
+
 # --- Camera -----------------------------------------------------------------------------------
 
 ## Points the camera (`cam`'s target and ortho; its viewport is this viewport's size) and

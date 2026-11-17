@@ -179,3 +179,51 @@ func test_motion_skip_lands_the_fell_stamp() -> void:
 	assert_false(layer.motion_running())
 	assert_eq(layer.land, 1.0, "MotionSkip: FELL at rest")
 	Motion.force_live = false
+
+
+## B-108 (morning item 12.2's default: the city provides the stop positions, the raid view draws them): every ring
+## centre, ring part and route point the view draws is the raid city's own projection (`city_stops()`), and that
+## seam's camera is the one the board and the city picture are seated on.
+func test_b108_rings_and_route_are_the_citys_projected_stops() -> void:
+	for at: Array in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_HQ_PLAN], [HELD_FILE, AT_HELD]]:
+		var v: BRaidView = _open(String(at[0]), int(at[1]))
+		var seam: CityStopSeam = v.city_stops()
+		assert_not_null(seam, "the city gives its stop seam once the view is placed")
+		if seam == null:
+			continue
+		assert_eq(seam.picture, Rect2(v.board.position, v.board.size), "over the city picture's rect (the board)")
+		var cfg: CityConfig = CityView3D.CONFIG
+		var centers: PackedVector2Array = BRaidStage.centers(cfg, v.board.rs.grid, seam.cam, v.target_lot())
+		var same: bool = centers.size() == v.board.centers.size()
+		for k in centers.size():
+			same = same and (seam.to_host(centers[k]) - v.board.position).is_equal_approx(v.board.centers[k])
+		assert_true(same, "the seam's camera is the board's: the grid's cells fall on the board's own centres")
+		var b: Dictionary = v.gs.raid.route_banner()
+		var stops: Array[Dictionary] = _skin().stop_layer.stops
+		var cells: Array[Rect2i] = []
+		for s in stops:
+			var cell: Rect2i = _skin().stop_cell(String(s["id"]), int(s["i"]) == int(b.get("stop", 1)) - 1)
+			cells.append(cell)
+			assert_true(cell.has_area(), "stop %s has its building" % s["id"])
+			var p: Vector2 = seam.stop_pos(cell)
+			assert_true(Vector2(s["c"]).is_equal_approx(p), "stop %s's ring centre is the city's projected stop (%s vs %s)" % [s["id"], s["c"], p])
+			if bool(s["on"]):
+				assert_true(_skin().stop_screen_pos(int(s["i"])).is_equal_approx(p), "stop_screen_pos(%d) is the city's" % int(s["i"]))
+			var parts: Array[PackedVector2Array] = s["parts"]
+			assert_gt(parts.size(), 0, "stop %s has its ring" % s["id"])
+			var far: float = 0.0
+			for part in parts:
+				for q in part:
+					far = maxf(far, q.distance_to(p))
+			assert_gt(float(s["r_px"]), 0.0)
+			assert_true(far <= float(s["r_px"]) * cfg.zr_mm_hair_out_k + 1.0, "stop %s's ring parts are drawn round it (%.1f px out)" % [s["id"], far])
+		var legs: Array[Dictionary] = _skin().stop_layer.legs
+		assert_eq(legs.size(), stops.size() - 1, "the dotted route joins stop to stop")
+		for li in legs.size():
+			var lots: PackedVector2Array = _skin()._leg_lots(String(stops[li]["id"]), String(stops[li + 1]["id"]), cells[li], cells[li + 1])
+			var want: PackedVector2Array = seam.route(lots)
+			var got: PackedVector2Array = legs[li]["pts"]
+			var eq: bool = got.size() == want.size() and got.size() > 1
+			for k in mini(got.size(), want.size()):
+				eq = eq and got[k].is_equal_approx(want[k])
+			assert_true(eq, "leg %d's points are the city's projected route" % li)

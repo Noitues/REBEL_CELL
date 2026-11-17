@@ -34,6 +34,21 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-17 — Art lane B, B-108 item 1: the raid view's stop seam (art/b108-lane-b)
+View only; no rule, schema or content changes. Morning item 12.2's default: **the city provides the stop positions, the
+raid view draws them.** `CityStopSeam` (scripts/city3d, pure) carries the camera a city is shown with, its ground and
+the rect the host draws the city's picture at; it projects a stop (its building cell's centre at the B-106 rings'
+float, `stop_lift` = CityMapMarks' `zr_mm_lift_bu + zr_mm_stop_float_bu + zr_mm_over_lift_bu`) and a route into host
+px, with the picture's stretch. `CityView3D.stop_seam(picture)` gives it from the city's own `iso` and model ground;
+`BRaidView.city_stops()` asks the raid city for it over the board's rect (headless, with no rendering city, it is
+built on the camera `_place` seated, kept as `_seated`). `RaidLookSkin.layout_stops` no longer re-derives the raid
+camera (BRaidStage.camera) but takes every ring centre, ring part and route point from that seam, so the marks follow
+whatever camera build seats on the city (e.g. A-161 build ask 1, framing the whole route). `stop_screen_pos(i)` is
+unchanged (the ring centre, or its pin on the board's edge). Drawing stays RaidStopMarksLayer's (Palette tokens; its
+words and the falls-back arrow on the wax pencil). Tests: test_raid_marks (the seam's offset, stretch and float),
+test_raid_marks_flow (the view's ring centres, parts and route legs equal the city's projected stops, and the seam's
+camera puts the grid's cells on the board's own centres; review, HQ stop and held moments).
+
 ### 2026-11-17 — Raid marks' pencil on the wax material (art/raid-marks-pencil, test_b1b_wax_pencil)
 View only; no rule, schema or content changes. Fixes `test_b1b_wax_pencil :: test_no_view_draws_pencil_ink_or_the_pencil_face_outside_the_material`
 for the A-159 raid marks (entry below), which drew pencil as vector lines and plain text.

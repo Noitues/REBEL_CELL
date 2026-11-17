@@ -81,6 +81,26 @@ func _cam() -> CityIsoCamera:
 	return cam
 
 
+## B-108: the city's stop seam maps its camera's px onto the host's picture rect (offset and stretch), floats the stop
+## at the B-106 rings' height over the city's ground, and projects a route the same way.
+func test_the_city_stop_seam_projects_onto_its_picture() -> void:
+	var cam := _cam()
+	var ground := func(_lot: Vector2) -> float: return 3.0
+	var pic := Rect2(Vector2(250, 10), cam.viewport * 2.0)
+	var seam := CityStopSeam.make(_cfg, cam, ground, pic)
+	assert_eq(seam.px_scale(), Vector2(2, 2), "the picture is drawn at twice the city's viewport")
+	var cell := Rect2i(98, 98, 4, 4)
+	var lift: float = CityStopSeam.stop_lift(_cfg)
+	assert_eq(lift, _cfg.zr_mm_lift_bu + _cfg.zr_mm_stop_float_bu + _cfg.zr_mm_over_lift_bu, "the B-106 stop rings' float")
+	var raw: Vector2 = cam.project(CityIsoCamera.lot_to_world(_cfg, Vector2(100, 100), 3.0 + lift))
+	assert_almost_eq(seam.stop_pos(cell).distance_to(pic.position + raw * 2.0), 0.0, EPS, "the cell's centre, floated, projected, on the picture")
+	var r: PackedVector2Array = seam.route(PackedVector2Array([Vector2(100, 100), Vector2(104, 100)]))
+	assert_eq(r.size(), 2)
+	assert_almost_eq(r[0].distance_to(seam.stop_pos(cell)), 0.0, EPS, "the route floats as the stops do")
+	assert_eq(seam.to_host(Vector2.INF), Vector2.INF, "unseen stays unseen")
+	assert_almost_eq(seam.bpp(), cam.ortho / pic.size.x, EPS)
+
+
 func test_a_ring_sits_on_its_building_over_the_roofs() -> void:
 	var cam := _cam()
 	var cell := Rect2i(98, 98, 4, 4)
