@@ -2325,3 +2325,10 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mo_dive_band_free: bool = true
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 3.0
+## Lane B batch 3b. The jack-out's mark back keeps `zr_mo_exit_mark_k` of the entry's MARK and hold (0.9 s); the rest goes to
+## the walls closing, so the street side reads as moving all through (v6 T5's total unchanged). While the jack's walls move,
+## each room's lamp and the section's slot glow take the room's jack light (zr_mo_jack_dark_k).
+@export var zr_mo_exit_mark_k: float = 0.3
+## The jack-out's dive back rises `zr_mo_exit_rise_k` of the way to the city pose before the CRT opens over it (v6 T5 K6): the
+## top of the path, under the street's lights-out look, reads as broken outlines; the district height reads as the city.
+@export var zr_mo_exit_rise_k: float = 0.75

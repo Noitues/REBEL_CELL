@@ -24,6 +24,8 @@ signal front_turned(id: int, closing: bool)
 signal dive_back
 
 const SHUTTER := "LostShutter"
+## The metadata key a room lamp keeps its own energy under while the jack dims it.
+const LAMP_META := &"lane_b_lamp_energy"
 
 var cfg: CityConfig = null
 var city: CityView3D = null
@@ -299,6 +301,7 @@ func _lay_look(s: Dictionary) -> void:
 			lit = CityZoomMotion.jack_light(cfg, float((walls[id] as Dictionary).get("open", 0.0)), float(natural.get(id, 0.0)))
 		mat.set_shader_parameter(&"tint", s.get("tint", CityZoomMotion.NO_TINT) if on else CityZoomMotion.NO_TINT)
 		mat.set_shader_parameter(&"energy", base * lit * (float(s.get("energy_k", 1.0)) if on else 1.0))
+	_lay_lamps(jack, walls)
 	_lay_shutter(float(s.get("shutter", 0.0)))
 
 
@@ -401,7 +404,31 @@ func _jack_beats(s: Dictionary) -> void:
 				front_turned.emit(id, o < p)
 		_jack_open[id] = o
 	if kind == CityZoomMotion.K_EXIT and not _dove:
-		var x: PackedFloat32Array = CityZoomMotion.exit_beats()
+		var x: PackedFloat32Array = CityZoomMotion.exit_beats(cfg)
 		if t >= x[0] + x[1] + x[2]:
 			_dove = true
 			dive_back.emit()
+
+
+## The rooms' lamps (CityStreetRooms Lamp_<id>) take each room's jack light while the jack's walls move (their own energy kept
+## as metadata and given back after), so the REVEAL and its reverse read in the street's light, not only on the boxes.
+func _lay_lamps(jack: bool, walls: Dictionary) -> void:
+	for n in _lamps():
+		var l := n as Light3D
+		if not l.has_meta(LAMP_META):
+			l.set_meta(LAMP_META, l.light_energy)
+		var e: float = float(l.get_meta(LAMP_META))
+		var id: int = int(String(l.name).get_slice("_", 1))
+		var lit: float = 1.0
+		if jack and walls.has(id):
+			lit = CityZoomMotion.jack_light(cfg, float((walls[id] as Dictionary).get("open", 0.0)), float(natural.get(id, 0.0)))
+		l.light_energy = e * lit
+
+
+func _lamps() -> Array[Node]:
+	var out: Array[Node] = []
+	if rooms == null:
+		return out
+	for n in rooms.find_children("Lamp_*", "Light3D", true, false):
+		out.append(n)
+	return out

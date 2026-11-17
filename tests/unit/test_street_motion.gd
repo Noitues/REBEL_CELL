@@ -140,7 +140,7 @@ func test_static_framings() -> void:
 	assert_almost_eq(lc.project(_centres[ROOM]).x, VS.x * 0.5, 0.5, "review fix a: the lost room held in the middle")
 	assert_almost_eq(_wide.ortho / lc.ortho, _cfg.zr_mo_node_zoom, EPS, "held at the node framing")
 	var away: CityIsoCamera = CityZoomMotion.static_cam(_cfg, CityZoomMotion.Mode.AWAY, _wide, _centres[ROOM])
-	_same_cam(away, CityZoomTo.city_pose(_cfg, _wide), "the jack-out ends on the jack-in's city pose")
+	_same_cam(away, CityZoomTo.cam_at(_cfg, CityZoomTo.city_pose(_cfg, _wide), _wide, 1.0 - _cfg.zr_mo_exit_rise_k), "the jack-out rises zr_mo_exit_rise_k of the way up the jack-in's path")
 	for mode: int in [CityZoomMotion.Mode.LANDED, CityZoomMotion.Mode.AWAY]:
 		for w: Dictionary in CityZoomMotion.static_walls(mode, ROOM, _natural).values():
 			assert_almost_eq(float(w["open"]), 0.0, EPS, "landed / away: every wall shut")
@@ -218,7 +218,7 @@ func test_the_jack_reveal_runs_left_to_right_and_back() -> void:
 	var mid: float = CityZoomMotion.entry_beats()[0] * 0.5
 	var w: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_ENTRY, mid, CityZoomMotion.Mode.LANDED, cx)
 	assert_gt(float(w[left]["open"]), float(w[right]["open"]), "the left room opens first")
-	var x: PackedFloat32Array = CityZoomMotion.exit_beats()
+	var x: PackedFloat32Array = CityZoomMotion.exit_beats(_cfg)
 	var cw: Dictionary = _ctx(CityZoomMotion.Mode.WIDE)
 	var w2: Dictionary = CityZoomMotion.walls_at(_cfg, CityZoomMotion.K_EXIT, x[0] + x[1] + x[2] * 0.5, CityZoomMotion.Mode.WIDE, cw)
 	assert_lt(float(w2[right]["open"]), float(w2[left]["open"]), "the right room closes first on the way out")
