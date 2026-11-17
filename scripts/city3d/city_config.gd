@@ -2578,8 +2578,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_slot_spill_k: float = 0.5
 ## B4 overlay marks (NetrunB4Marks): stroke widths px (walked, next, hovered onward, ahead), the under-shadow's extra width, the
 ## ahead dash and gap px, the link curve's sag (share of its length, upward), the sticker's size px clamped to [min, max] by the
-## room's projected size (`sticker_k` of its height; the far layers keep `sticker_min_px`), the hatch spacing / width px, the
-## L1..Ln tick height px and label px, the pencil labels' px, the vault circle's margin px.
+## room's projected size (`sticker_k` of its height; the far layers keep `sticker_min_px`), the sticker's lift px over the lintel,
+## the L1..Ln tick height px and label px, the pencil labels' px, the vault ring's margin px.
 @export var zr_b4_stroke_px: Vector4 = Vector4(6.0, 5.0, 5.0, 2.5)
 @export var zr_b4_shadow_px: float = 3.0
 @export var zr_b4_dash_px: Vector2 = Vector2(10.0, 8.0)
@@ -2588,10 +2588,9 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_sticker_min_px: float = 34.0
 @export var zr_b4_sticker_max_px: float = 64.0
 @export var zr_b4_sticker_lift_px: float = 4.0
-@export var zr_b4_hatch_px: Vector2 = Vector2(9.0, 2.0)
 @export var zr_b4_tick_px: Vector2 = Vector2(16.0, 20.0)
 @export var zr_b4_label_px: float = 30.0
-@export var zr_b4_vault_ring_px: float = 26.0
+@export var zr_b4_vault_ring_px: float = 6.0
 ## The vault's searchlight (B4 + golden plate street_overview, NetrunB4Marks): a screen-space beam from the vault's sticker
 ## up into the sky, `beam_tilt_deg` off vertical, `beam_len_px` long, `beam_w_px`.x wide at its foot to .y at its end, colour
 ## index `beam_col` of zr_beam_colors, alpha `beam_alpha` (additive, under the marks).
@@ -2613,11 +2612,22 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_win_top_keep: float = 0.65
 @export var zr_b4_deep_dim: Vector4 = Vector4(40.0, 60.0, 0.85, 1.0)
 @export var zr_b4_neon_drop: PackedStringArray = PackedStringArray(["avenue_strip", "avenue_traffic"])
-## B4 round 2 marks: stickers closer than `sticker_sep_k` x their size are nudged apart (NetrunB4Marks.place_stickers) in steps of
-## `sticker_step_k` x their size, at most `sticker_tries` rings out, with a leader line back to the room; the cut-off rooms'
-## outline px and their grey sticker's alpha.
-@export var zr_b4_sticker_sep_k: float = 1.02
+## B4 round 2/3 marks: a sticker whose footprint (sticker, rings and shadow: NetrunB4Marks.footprint) comes within
+## `sticker_gap_px` of one already placed is nudged (NetrunB4Marks.place_stickers) in steps of `sticker_step_k` x its size, at
+## most `sticker_tries` rings out, then straight up or down the facade at most `sticker_climb` steps, with a leader line back to
+## the room; the cut-off rooms' grey sticker's alpha.
 @export var zr_b4_sticker_step_k: float = 0.7
 @export var zr_b4_sticker_tries: int = 4
-@export var zr_b4_cut_outline_px: float = 2.0
-@export var zr_b4_cut_sticker_a: float = 0.85
+@export var zr_b4_cut_sticker_a: float = 0.55
+## B4 round 3 (critic netrun_ig2: the far end piles up): the ahead and cut-off stickers' share of the full size (walked, next and
+## hovered keep it), the clear gap px between sticker footprints, the vertical steps when no ring fits.
+@export var zr_b4_small_k: float = 0.65
+@export var zr_b4_sticker_gap_px: float = 4.0
+@export var zr_b4_sticker_climb: int = 8
+## B4 round 3: the state rings' widths px (x: walked / next / hovered, y: ahead, z: cut off) and the vault ring's width px (its
+## margin outside the vault sticker's footprint is zr_b4_vault_ring_px).
+@export var zr_b4_ring_w_px: Vector3 = Vector3(4.0, 2.0, 1.5)
+@export var zr_b4_vault_ring_w_px: float = 3.5
+## B4 round 3: a road tick's L label over a sticker or the vault label steps down the road zr_b4_tick_px.y at a time, at most
+## `tick_clear_tries` times.
+@export var zr_b4_tick_clear_tries: int = 6

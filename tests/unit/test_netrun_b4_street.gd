@@ -1,7 +1,7 @@
 extends GutTest
 ## Art lane A (netrun street B4 "Down the wet street", designer pick A-169): the B4 street camera (a fixed slight high angle
 ## down the street that tracks the current layer), the scalable rain and haze, and the route marks' pure rules (room and link
-## states, cut-off links omitted, the minimum sticker size, the hatch, the labels' anchors). Headless.
+## states, cut-off links omitted, the sticker sizes by state, no sticker overlap, the labels clear). Headless.
 
 var C: TakeoverContent = null
 var cfg: CityConfig = null
@@ -124,15 +124,16 @@ func test_marks_are_deterministic() -> void:
 	assert_eq(str(a), str(b), "same street, same marks")
 
 
-func test_sticker_min_size_and_hatch() -> void:
+func test_sticker_sizes_by_state_and_curve() -> void:
 	assert_eq(NetrunB4Marks.sticker_px(cfg, Rect2(0, 0, 4, 4)), cfg.zr_b4_sticker_min_px, "a far room keeps the minimum sticker")
 	assert_eq(NetrunB4Marks.sticker_px(cfg, Rect2(0, 0, 900, 900)), cfg.zr_b4_sticker_max_px, "a near room is capped")
 	var r := Rect2(10, 20, 60, 40)
-	var hs: PackedVector2Array = NetrunB4Marks.hatch(r, 9.0)
-	assert_gt(hs.size(), 4, "the hatch has lines")
-	assert_eq(hs.size() % 2, 0, "segments come in pairs")
-	for p in hs:
-		assert_true(r.grow(0.01).has_point(p), "the hatch stays inside the room")
+	var full: float = NetrunB4Marks.sticker_px(cfg, r, NetrunStreetInk.STATE_NEXT)
+	for st: StringName in [NetrunStreetInk.STATE_WALKED, NetrunStreetInk.STATE_HOVERED]:
+		assert_eq(NetrunB4Marks.sticker_px(cfg, r, st), full, "%s keeps the full size" % st)
+	for st: StringName in [NetrunStreetInk.STATE_AHEAD, NetrunStreetInk.STATE_CUT]:
+		assert_almost_eq(NetrunB4Marks.sticker_px(cfg, r, st), full * cfg.zr_b4_small_k, 0.001, "%s is smaller" % st)
+	assert_lt(cfg.zr_b4_small_k, 0.75, "ahead and cut off clearly smaller")
 	var pts: PackedVector2Array = NetrunB4Marks.curve(cfg, Vector2(0, 100), Vector2(200, 100))
 	assert_eq(pts[0], Vector2(0, 100), "the curve starts at the room")
 	assert_eq(pts[pts.size() - 1], Vector2(200, 100), "and ends at the next")
@@ -156,12 +157,13 @@ func test_stickers_never_pile_up() -> void:
 	for i in 6:
 		rooms.append({"id": 80 + i, "rect": r, "state": NetrunStreetInk.STATE_AHEAD, "layer": 6})
 	var at: Dictionary = NetrunB4Marks.place_stickers(cfg, rooms)
-	var px: float = NetrunB4Marks.sticker_px(cfg, r)
+	var f: float = NetrunB4Marks.footprint(cfg, rooms[0])
 	var ids: Array = at.keys()
 	IdSort.sort_ids(ids)
 	for a in ids:
 		for b in ids:
 			if int(a) < int(b):
-				assert_gt((at[a] as Vector2).distance_to(at[b]), px * 0.99, "stickers %d and %d do not overlap" % [a, b])
-	assert_eq(at[80], NetrunB4Marks.sticker_at(cfg, r), "the lowest id keeps its own spot")
+				assert_false(NetrunB4Marks.foot_rect(at[a], f).intersects(NetrunB4Marks.foot_rect(at[b], f)),
+					"stickers %d and %d do not overlap" % [a, b])
+	assert_eq(at[80], NetrunB4Marks.sticker_at(cfg, r, NetrunStreetInk.STATE_AHEAD), "the lowest id keeps its own spot")
 	assert_eq(str(at), str(NetrunB4Marks.place_stickers(cfg, rooms.duplicate())), "deterministic")

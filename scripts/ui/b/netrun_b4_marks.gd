@@ -2,20 +2,37 @@ class_name NetrunB4Marks
 extends Control
 ## Art lane A (netrun street B4 "Down the wet street", designer pick A-169): the route marks over the real 3D street, drawn in
 ## screen space from points the street view projects (Camera3D.unproject_position): each room's sticker by state (walked lime
-## ring, next orange ring and frame, hovered pink ring and frame, ahead a thin white ring, cut off the grey `past` sticker under
-## a hatch), the links (walked lime solid, next orange, the hovered room's onward links pink, ahead white dashes; cut-off links
-## omitted), the L1..Ln ticks on the road, the neutral pencil labels (YOU, JACK IN, THE VAULT) and the vault's red loop.
-## Colours are NetrunStreetInk's (shared with build's ROUTE KEY); sizes are CityConfig zr_b4_*. Draw only: it never takes a
-## pick (mouse ignored) and never changes state. `marks_of` is the pure part (tests).
+## ring, next orange ring and frame, hovered pink ring and frame, ahead a thin white ring and smaller, cut off the grey `past`
+## sticker, small and dim in a thin grey ring), the links (walked lime solid, next orange, the hovered room's onward links pink,
+## ahead white dashes; cut-off links omitted), the L1..Ln ticks on the road, the neutral pencil labels (YOU, JACK IN, THE VAULT)
+## and the vault's red ring round its sticker. No two stickers' footprints overlap (place_stickers), and the vault label and
+## the L labels sit clear of them. Colours are NetrunStreetInk's (shared with build's ROUTE KEY); sizes are CityConfig zr_b4_*.
+## Draw only: it never takes a pick (mouse ignored) and never changes state. `marks_of` is the pure part (tests).
 
 const LABEL_YOU := "YOU" # TR
 const LABEL_JACK_IN := "JACK IN" # TR
 const LABEL_VAULT := "THE VAULT" # TR
 const TICK_WORD := "L%d" # TR
-## The vault loop's hand wobble seed (fixed: the same loop every frame).
-const VAULT_SEED := 4242
 ## Bezier steps per link.
 const CURVE_STEPS := 16
+## The vault ring's pencil overshoot (radians past a full turn: the hand-drawn loop's overlap) and its start angle.
+const VAULT_OVERSHOOT := 0.45
+const VAULT_START := -2.2
+## The hovered room's second (pink) ring: its centre radius, in ring widths past the sticker's edge.
+const HOVER_RING_AT := 2.0
+## Arc segments per ring.
+const RING_SEGS := 48
+## The label slots tried round the vault ring, in order (unit offsets: right, left, below, above, then the diagonals).
+const VAULT_LABEL_DIRS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1),
+	Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]
+## How many rings of label slots are tried round the vault (each one a label height further out).
+const VAULT_LABEL_RINGS := 4
+## The order stickers are placed in (pure): the loud states first (hovered, next, walked: they keep their own spot), the vault,
+## then ahead, then cut off; within a rank by layer, then by room id.
+const PLACE_RANK := {&"hovered": 0, &"next": 1, &"walked": 2, &"vault": 3, &"ahead": 4, &"cut": 5}
+## The ring directions a crowded sticker is nudged along, in order (up first: along the facade).
+const NUDGE_DIRS: Array[Vector2] = [Vector2(0, -1), Vector2(0.7, -0.7), Vector2(-0.7, -0.7), Vector2(1, 0), Vector2(-1, 0),
+	Vector2(0.7, 0.7), Vector2(-0.7, 0.7), Vector2(0, 1)]
 
 var data: Dictionary = {}
 ## The searchlight's own canvas item: additive, behind the marks.
@@ -38,7 +55,7 @@ func _init() -> void:
 	add_child(_beam_ci)
 
 
-## Shows marks `d` (marks_of's result plus `ticks`: [{p: Vector2, layer: int (1-based)}]); {} clears.
+## Shows marks `d` (marks_of's result plus `ticks`: clear_ticks' result); {} clears.
 func show_marks(d: Dictionary) -> void:
 	data = d
 	queue_redraw()
@@ -83,25 +100,35 @@ static func _is_next(s: StreetState, id: int) -> bool:
 	return false
 
 
-## The marks of street `s` on screen (pure): rooms [{id, rect, state, kind (node type), layer (0-based)}] in id order for
-## every room with a rect in `rects` (id -> Rect2), links [{a, b: Vector2 (the rooms' stickers, sticker_at), state}] in draw order (ahead,
-## next, walked, hovered: the loudest last), the vault (the last layer's room, its rect), and the label anchors (YOU: where
-## the run stands; JACK IN: the first walked room).
+## The marks of street `s` on screen (pure): rooms [{id, rect, state, kind (node type), layer (0-based), vault (bool), at (the
+## placed sticker centre), fp (its footprint radius, footprint)}] in id order for every room with a rect in `rects` (id ->
+## Rect2), links [{a, b: Vector2 (the placed stickers), state, ra, rb (their footprint radii: a link runs rim to rim)}] in draw
+## order (ahead, next, walked, hovered: the loudest last), the vault (the last layer's room: its rect; vault_at, vault_fp: its
+## sticker centre and footprint; vault_label: the label's rect), and the label anchors (YOU: where the run stands; JACK IN: the
+## first walked room). Stickers stay inside `bounds` when it has an area.
 static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: int, bounds: Rect2 = Rect2()) -> Dictionary:
 	var reach: Dictionary = BStreetStage.reach(s)
 	var rooms: Array[Dictionary] = []
 	var ids: Array = rects.keys()
 	IdSort.sort_ids(ids)
+	var vault_id := -1
+	if not s.layers.is_empty():
+		var last: Array = s.layers[s.layers.size() - 1]
+		if last.size() == 1:
+			vault_id = (last[0] as StreetNodeState).id
 	for id in ids:
 		var n: StreetNodeState = s.node(int(id))
 		var r: Rect2 = rects[id]
 		if n == null or not r.has_area():
 			continue
 		rooms.append({"id": int(id), "rect": r, "state": state_of(s, int(id), reach, hover), "kind": n.type,
-			"layer": BStreetStage.layer_of(s, int(id))})
+			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id})
 	var at: Dictionary = place_stickers(cfg, rooms, bounds)
+	var fp_of: Dictionary = {}
 	for rm: Dictionary in rooms:
 		rm["at"] = at[int(rm["id"])]
+		rm["fp"] = footprint(cfg, rm)
+		fp_of[int(rm["id"])] = float(rm["fp"])
 	var order: Array[StringName] = [NetrunStreetInk.STATE_AHEAD, NetrunStreetInk.STATE_NEXT, NetrunStreetInk.STATE_WALKED,
 		NetrunStreetInk.STATE_HOVERED]
 	var by: Dictionary = {}
@@ -109,29 +136,27 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 		by[st] = []
 	for id in ids:
 		var n: StreetNodeState = s.node(int(id))
-		if n == null:
+		if n == null or not at.has(int(id)):
 			continue
 		var outs: Array = n.links.duplicate()
 		IdSort.sort_ids(outs)
 		for l in outs:
-			if not rects.has(l):
+			if not at.has(int(l)):
 				continue
 			var st: StringName = link_state(s, int(id), int(l), reach, hover)
 			if st == &"":
 				continue
-			var pa: Vector2 = at.get(int(id), sticker_at(cfg, rects[id]))
-			var pb: Vector2 = at.get(int(l), sticker_at(cfg, rects[l]))
-			(by[st] as Array).append({"a": pa, "b": pb, "state": st, "ra": sticker_px(cfg, rects[id]) * 0.5,
-				"rb": sticker_px(cfg, rects[l]) * 0.5})
+			(by[st] as Array).append({"a": at[int(id)], "b": at[int(l)], "state": st, "ra": fp_of[int(id)], "rb": fp_of[int(l)]})
 	var links: Array[Dictionary] = []
 	for st in order:
 		for e: Dictionary in by[st]:
 			links.append(e)
 	var out: Dictionary = {"rooms": rooms, "links": links}
-	if not s.layers.is_empty():
-		var last: Array = s.layers[s.layers.size() - 1]
-		if last.size() == 1 and rects.has((last[0] as StreetNodeState).id):
-			out["vault"] = rects[(last[0] as StreetNodeState).id]
+	if vault_id >= 0 and at.has(vault_id):
+		out["vault"] = rects[vault_id]
+		out["vault_at"] = at[vault_id]
+		out["vault_fp"] = fp_of[vault_id]
+		out["vault_label"] = vault_label_rect(cfg, rooms, at[vault_id], fp_of[vault_id], bounds)
 	if s.pos >= 0 and rects.has(s.pos):
 		out["you"] = rects[s.pos]
 	if not s.path.is_empty() and rects.has(int(s.path[0])) and int(s.path[0]) != s.pos:
@@ -139,67 +164,159 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	return out
 
 
-## The sticker size (px) for a room rect `r`: zr_b4_sticker_k of its height, clamped to [zr_b4_sticker_min_px,
-## zr_b4_sticker_max_px] (the far layers never shrink under the minimum). Pure.
-static func sticker_px(cfg: CityConfig, r: Rect2) -> float:
-	return clampf(r.size.y * cfg.zr_b4_sticker_k, cfg.zr_b4_sticker_min_px, cfg.zr_b4_sticker_max_px)
+## The sticker size (px) for room rect `r` in state `st`: zr_b4_sticker_k of its height, clamped to [zr_b4_sticker_min_px,
+## zr_b4_sticker_max_px] (the far layers never shrink under the minimum); ahead and cut-off rooms zr_b4_small_k of that (round
+## 3: the loud states read first). Pure.
+static func sticker_px(cfg: CityConfig, r: Rect2, st: StringName = NetrunStreetInk.STATE_NEXT) -> float:
+	var px: float = clampf(r.size.y * cfg.zr_b4_sticker_k, cfg.zr_b4_sticker_min_px, cfg.zr_b4_sticker_max_px)
+	if st == NetrunStreetInk.STATE_AHEAD or st == NetrunStreetInk.STATE_CUT:
+		px *= cfg.zr_b4_small_k
+	return px
 
 
-## The order stickers are placed in (pure): the loud states first (hovered, next, walked: they keep their own spot), then ahead,
-## then cut off; within a state by layer, then by room id.
-const PLACE_RANK := {&"hovered": 0, &"next": 1, &"walked": 2, &"ahead": 3, &"cut": 4}
+## The state ring's width px (zr_b4_ring_w_px: loud, ahead, cut off). Pure.
+static func ring_w(cfg: CityConfig, st: StringName) -> float:
+	match st:
+		NetrunStreetInk.STATE_AHEAD:
+			return cfg.zr_b4_ring_w_px.y
+		NetrunStreetInk.STATE_CUT:
+			return cfg.zr_b4_ring_w_px.z
+	return cfg.zr_b4_ring_w_px.x
 
 
-## Where each room's sticker goes (pure, deterministic): id -> centre. Each starts on its lintel (sticker_at); one closer than
-## zr_b4_sticker_sep_k x the larger sticker to a sticker already placed (PLACE_RANK order) is nudged out in rings of
-## zr_b4_sticker_step_k x its size (up, up-right, up-left, right, left, down-right, down-left, down; at most zr_b4_sticker_tries
-## rings) to the first free spot inside `bounds` (the view's safe rect; no area = anywhere); none free: its own spot.
+## The radius px of room `rm`'s sticker footprint: the sticker, its state ring (the hovered room's pink ring outside it), the
+## dark under-shadow, and for the vault its red ring. Pure.
+static func footprint(cfg: CityConfig, rm: Dictionary) -> float:
+	var st: StringName = rm["state"]
+	var w: float = ring_w(cfg, st)
+	var f: float = sticker_px(cfg, rm["rect"], st) * 0.5 + w
+	if st == NetrunStreetInk.STATE_HOVERED:
+		f += w * (HOVER_RING_AT - 0.5)
+	f += cfg.zr_b4_shadow_px * 0.5
+	if bool(rm.get("vault", false)):
+		f += cfg.zr_b4_vault_ring_px + cfg.zr_b4_vault_ring_w_px
+	return f
+
+
+## The square a footprint of radius `f` centred on `c` covers. Pure.
+static func foot_rect(c: Vector2, f: float) -> Rect2:
+	return Rect2(c - Vector2(f, f), Vector2(f, f) * 2.0)
+
+
+static func _rank(rm: Dictionary) -> int:
+	if bool(rm.get("vault", false)) and int(PLACE_RANK.get(StringName(rm["state"]), 9)) > int(PLACE_RANK[&"vault"]):
+		return int(PLACE_RANK[&"vault"])
+	return int(PLACE_RANK.get(StringName(rm["state"]), 9))
+
+
+## Where each room's sticker goes (pure, deterministic): id -> centre. Each starts on its lintel (sticker_at); one whose
+## footprint comes within zr_b4_sticker_gap_px of a footprint already placed (PLACE_RANK order) is nudged out in rings of
+## zr_b4_sticker_step_k x its size along NUDGE_DIRS (at most zr_b4_sticker_tries rings), then straight up or down the facade
+## (at most zr_b4_sticker_climb steps), to the first free spot inside `bounds` (the view's safe rect; no area = anywhere);
+## none free: its own spot.
 static func place_stickers(cfg: CityConfig, rooms: Array, bounds: Rect2 = Rect2()) -> Dictionary:
 	var order: Array = rooms.duplicate()
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ra: int = int(PLACE_RANK.get(StringName(a["state"]), 9))
-		var rb: int = int(PLACE_RANK.get(StringName(b["state"]), 9))
+		var ra: int = _rank(a)
+		var rb: int = _rank(b)
 		if ra != rb:
 			return ra < rb
 		if int(a["layer"]) != int(b["layer"]):
 			return int(a["layer"]) < int(b["layer"])
 		return int(a["id"]) < int(b["id"]))
-	var dirs: Array[Vector2] = [Vector2(0, -1), Vector2(0.7, -0.7), Vector2(-0.7, -0.7), Vector2(1, 0), Vector2(-1, 0),
-		Vector2(0.7, 0.7), Vector2(-0.7, 0.7), Vector2(0, 1)]
-	var placed: Array = []  # [centre, size]
+	var placed: Array[Rect2] = []
 	var out: Dictionary = {}
 	for rm: Dictionary in order:
 		var r: Rect2 = rm["rect"]
-		var px: float = sticker_px(cfg, r)
-		var home: Vector2 = sticker_at(cfg, r)
+		var st: StringName = rm["state"]
+		var px: float = sticker_px(cfg, r, st)
+		var f: float = footprint(cfg, rm)
+		var home: Vector2 = sticker_at(cfg, r, st)
+		var tries: Array[Vector2] = [home]
+		var step: float = px * cfg.zr_b4_sticker_step_k
+		for ring in range(1, maxi(cfg.zr_b4_sticker_tries, 0) + 1):
+			for d: Vector2 in NUDGE_DIRS:
+				tries.append(home + d * step * float(ring))
+		for k in range(maxi(cfg.zr_b4_sticker_tries, 0) + 1, maxi(cfg.zr_b4_sticker_tries, 0) + maxi(cfg.zr_b4_sticker_climb, 0) + 1):
+			tries.append(home + Vector2.UP * step * float(k))
+			tries.append(home + Vector2.DOWN * step * float(k))
 		var pick: Vector2 = home
-		if not _free(cfg, home, px, placed):
-			var found := false
-			for ring in range(1, maxi(cfg.zr_b4_sticker_tries, 0) + 1):
-				for d: Vector2 in dirs:
-					var c: Vector2 = home + d * px * cfg.zr_b4_sticker_step_k * float(ring)
-					if _free(cfg, c, px, placed) and (not bounds.has_area() or bounds.grow(-px * 0.5).has_point(c)):
-						pick = c
-						found = true
-						break
-				if found:
-					break
-		placed.append([pick, px])
+		for c: Vector2 in tries:
+			if _free(cfg, foot_rect(c, f), placed) and (not bounds.has_area() or bounds.encloses(foot_rect(c, f))):
+				pick = c
+				break
+		placed.append(foot_rect(pick, f))
 		out[int(rm["id"])] = pick
 	return out
 
 
-static func _free(cfg: CityConfig, c: Vector2, px: float, placed: Array) -> bool:
-	for p: Array in placed:
-		if c.distance_to(p[0]) < maxf(px, float(p[1])) * cfg.zr_b4_sticker_sep_k:
+static func _free(cfg: CityConfig, fr: Rect2, placed: Array[Rect2]) -> bool:
+	var g: Rect2 = fr.grow(cfg.zr_b4_sticker_gap_px)
+	for p: Rect2 in placed:
+		if g.intersects(p):
 			return false
 	return true
 
 
-## Where room rect `r`'s sticker sits (its centre): over the room's lintel, zr_b4_sticker_lift_px above the rect, so the lit
-## room stays in sight under it (B4: stickers on the lintels). Pure.
-static func sticker_at(cfg: CityConfig, r: Rect2) -> Vector2:
-	return Vector2(r.get_center().x, r.position.y - sticker_px(cfg, r) * 0.5 - cfg.zr_b4_sticker_lift_px)
+## Where room rect `r`'s sticker sits (its centre) in state `st`: over the room's lintel, zr_b4_sticker_lift_px above the rect,
+## so the lit room stays in sight under it (B4: stickers on the lintels). Pure.
+static func sticker_at(cfg: CityConfig, r: Rect2, st: StringName = NetrunStreetInk.STATE_NEXT) -> Vector2:
+	return Vector2(r.get_center().x, r.position.y - sticker_px(cfg, r, st) * 0.5 - cfg.zr_b4_sticker_lift_px)
+
+
+## THE VAULT label's rect (pure): the first slot round the vault's footprint (centre `c`, radius `f`; VAULT_LABEL_DIRS, ring by
+## ring further out) that clears every sticker footprint in `rooms` by zr_b4_sticker_gap_px and fits inside `bounds`; none
+## free: the slot under the vault.
+static func vault_label_rect(cfg: CityConfig, rooms: Array, c: Vector2, f: float, bounds: Rect2 = Rect2()) -> Rect2:
+	var sz: Vector2 = label_size(cfg, LABEL_VAULT)
+	var gap: float = cfg.zr_b4_sticker_gap_px
+	var feet: Array[Rect2] = []
+	for rm: Dictionary in rooms:
+		feet.append(foot_rect(rm["at"], float(rm.get("fp", footprint(cfg, rm)))))
+	var first := Rect2()
+	for ring in VAULT_LABEL_RINGS:
+		for d: Vector2 in VAULT_LABEL_DIRS:
+			var off := Vector2(d.x * (f + gap + sz.x * 0.5 + ring * sz.y), d.y * (f + gap + sz.y * 0.5 + ring * sz.y))
+			var lr := Rect2(c + off - sz * 0.5, sz)
+			if not first.has_area():
+				first = lr
+			if bounds.has_area() and not bounds.encloses(lr):
+				continue
+			if _free(cfg, lr, feet):
+				return lr
+	return Rect2(c + Vector2(-sz.x * 0.5, f + gap), sz)
+
+
+## The size px of pencil word `word` (translated) at zr_b4_label_px. Pure (the font is a static resource).
+static func label_size(cfg: CityConfig, word: String) -> Vector2:
+	var fs: int = roundi(cfg.zr_b4_label_px)
+	return Vector2(Palette.pencil().get_string_size(TranslationServer.translate(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, float(fs))
+
+
+## The road ticks placed clear (pure): `ticks` [{p: Vector2 (the road point), layer: int (1-based)}] -> the same with `label`
+## (the L word's rect): under the tick, stepped down the road zr_b4_tick_px.y at a time (at most zr_b4_tick_clear_tries) while
+## it overlaps a sticker footprint of `marks` (marks_of's result), the vault label or an earlier tick's label.
+static func clear_ticks(cfg: CityConfig, ticks: Array, marks: Dictionary) -> Array[Dictionary]:
+	var keep: Array[Rect2] = []
+	for rm: Dictionary in marks.get("rooms", []):
+		keep.append(foot_rect(rm["at"], float(rm["fp"])))
+	if marks.has("vault_label"):
+		keep.append(marks["vault_label"])
+	var fs: int = roundi(cfg.zr_b4_tick_px.y)
+	var mono: Font = Palette.mono()
+	var out: Array[Dictionary] = []
+	for t: Dictionary in ticks:
+		var p: Vector2 = t["p"]
+		var word: String = TranslationServer.translate(TICK_WORD) % int(t["layer"])
+		var tw: float = mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var lr := Rect2(Vector2(p.x - tw * 0.5, p.y), Vector2(tw, float(fs)))
+		for i in maxi(cfg.zr_b4_tick_clear_tries, 0):
+			if _free(cfg, lr, keep):
+				break
+			lr.position.y += cfg.zr_b4_tick_px.y
+		keep.append(lr)
+		out.append({"p": p, "layer": int(t["layer"]), "label": lr})
+	return out
 
 
 ## The points of the link from `a` to `b`: a quadratic curve bowed up by zr_b4_curve_k of its length. Pure.
@@ -212,47 +329,24 @@ static func curve(cfg: CityConfig, a: Vector2, b: Vector2) -> PackedVector2Array
 	return out
 
 
-## The hatch's segments over `r` (pairs of points): 45-degree lines `gap` px apart, clipped to the rect. Pure.
-static func hatch(r: Rect2, gap: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	if not r.has_area() or gap <= 0.0:
-		return out
-	var k: float = -r.size.y
-	while k < r.size.x:
-		# the line x = k + y (rect-local), y over [0, h], x clipped to [0, w]
-		var y0: float = maxf(0.0, -k)
-		var y1: float = minf(r.size.y, r.size.x - k)
-		if y1 > y0:
-			out.append(r.position + Vector2(k + y0, y0))
-			out.append(r.position + Vector2(k + y1, y1))
-		k += gap
-	return out
-
-
 func _draw() -> void:
 	if data.is_empty():
 		return
 	var cfg: CityConfig = CityView3D.CONFIG
 	var shadow: Color = NetrunStreetInk.STROKE_SHADOW
-	# cut-off rooms: dark, outlined in the cut grey, hatched (readable, never loud)
-	for rm: Dictionary in data.get("rooms", []):
-		if StringName(rm["state"]) == NetrunStreetInk.STATE_CUT:
-			var r: Rect2 = rm["rect"]
-			draw_rect(r, Color(NetrunStreetInk.CUT_FILL, NetrunStreetInk.CUT_HATCH_ALPHA))
-			var hs: PackedVector2Array = hatch(r, cfg.zr_b4_hatch_px.x)
-			if not hs.is_empty():
-				draw_multiline(hs, Color(NetrunStreetInk.CUT_HATCH, NetrunStreetInk.CUT_HATCH_ALPHA), cfg.zr_b4_hatch_px.y)
-			draw_rect(r, NetrunStreetInk.CUT, false, cfg.zr_b4_cut_outline_px)
 	# leader lines from a nudged sticker back to its room
 	for rm: Dictionary in data.get("rooms", []):
 		var r: Rect2 = rm["rect"]
-		var home: Vector2 = sticker_at(cfg, r)
+		var st: StringName = rm["state"]
+		var home: Vector2 = sticker_at(cfg, r, st)
 		var at: Vector2 = rm.get("at", home)
 		if at.distance_to(home) > 1.0:
-			var col: Color = Color(NetrunStreetInk.color_of(StringName(rm["state"])), NetrunStreetInk.CUT_HATCH_ALPHA)
-			draw_line(at, Vector2(r.get_center().x, r.position.y), shadow, 3.0, true)
-			draw_line(at, Vector2(r.get_center().x, r.position.y), col, 1.5, true)
-	# links: under-shadow, then the stroke, from sticker rim to sticker rim
+			var col: Color = Color(NetrunStreetInk.color_of(st), NetrunStreetInk.CUT_HATCH_ALPHA)
+			var foot := Vector2(r.get_center().x, r.position.y)
+			var from: Vector2 = at + (foot - at).normalized() * float(rm.get("fp", 0.0))
+			draw_line(from, foot, shadow, cfg.zr_b4_shadow_px, true)
+			draw_line(from, foot, col, cfg.zr_b4_ring_w_px.z, true)
+	# links: under-shadow, then the stroke, from footprint rim to footprint rim
 	for e: Dictionary in data.get("links", []):
 		var st: StringName = e["state"]
 		var pts: PackedVector2Array = _trimmed(curve(cfg, e["a"], e["b"]), float(e.get("ra", 0.0)), float(e.get("rb", 0.0)))
@@ -266,30 +360,28 @@ func _draw() -> void:
 		else:
 			draw_polyline(pts, shadow, w + cfg.zr_b4_shadow_px, true)
 			draw_polyline(pts, col, w, true)
-	# frames: orange round a next room, a tight pink highlight round the hovered one
+	# frames: orange round a next room; the hovered one the key's swatch, a plain pink outline
 	for rm: Dictionary in data.get("rooms", []):
 		var st: StringName = rm["state"]
 		var r: Rect2 = rm["rect"]
-		if st == NetrunStreetInk.STATE_NEXT:
-			draw_rect(r, shadow, false, 6.0)
-			draw_rect(r, NetrunStreetInk.NEXT, false, 3.0)
-		elif st == NetrunStreetInk.STATE_HOVERED:
-			draw_rect(r, Color(NetrunStreetInk.HOVERED, 0.18))
-			draw_rect(r, shadow, false, 6.0)
-			draw_rect(r, NetrunStreetInk.HOVERED, false, 3.0)
+		if st == NetrunStreetInk.STATE_NEXT or st == NetrunStreetInk.STATE_HOVERED:
+			var w: float = cfg.zr_b4_ring_w_px.x * 0.75
+			draw_rect(r, shadow, false, w + cfg.zr_b4_shadow_px)
+			draw_rect(r, NetrunStreetInk.color_of(st), false, w)
 	for rm: Dictionary in data.get("rooms", []):
 		_sticker(cfg, rm)
-	# the neutral pencil labels and the vault's loop
+	# the vault's red ring round its sticker alone, its label in free space
 	var pen: Font = Palette.pencil()
 	var lp: int = roundi(cfg.zr_b4_label_px)
-	if data.has("vault"):
-		var vr: Rect2 = _with_sticker(cfg, data["vault"], _at_of(data, data["vault"], cfg))
-		var rr: float = maxf(vr.size.x, vr.size.y) * 0.5 + cfg.zr_b4_vault_ring_px
-		var loop: Array[PackedVector2Array] = RouteOverlay.target_loop(vr.get_center(), rr, VAULT_SEED)
-		for pl: PackedVector2Array in loop:
-			draw_polyline(pl, shadow, 6.0, true)
-			draw_polyline(pl, NetrunStreetInk.LABEL_TARGET, 3.5, true)
-		_label(pen, lp, tr(LABEL_VAULT), vr.get_center() + Vector2(0, rr * RouteOverlay.TARGET_SQUASH + lp), NetrunStreetInk.LABEL_TARGET)
+	if data.has("vault_at"):
+		var vc: Vector2 = data["vault_at"]
+		var vw: float = cfg.zr_b4_vault_ring_w_px
+		var rr: float = float(data["vault_fp"]) - vw * 0.5
+		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS, shadow, vw + cfg.zr_b4_shadow_px, true)
+		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS, NetrunStreetInk.LABEL_TARGET, vw, true)
+		if data.has("vault_label"):
+			var lr: Rect2 = data["vault_label"]
+			_label(pen, lp, tr(LABEL_VAULT), Vector2(lr.get_center().x, lr.end.y - pen.get_descent(lp)), NetrunStreetInk.LABEL_TARGET)
 	if data.has("you"):
 		var yr: Rect2 = data["you"]
 		var ys: Vector2 = _at_of(data, yr, cfg)
@@ -298,17 +390,18 @@ func _draw() -> void:
 		var jr: Rect2 = data["jack_in"]
 		var jw: float = pen.get_string_size(tr(LABEL_JACK_IN), HORIZONTAL_ALIGNMENT_LEFT, -1, lp).x
 		_label(pen, lp, tr(LABEL_JACK_IN), Vector2(jr.position.x - jw * 0.5 - cfg.zr_b4_sticker_lift_px * 2.0, jr.end.y), NetrunStreetInk.LABEL_WALKED)
-	# the road ticks L1..Ln last, over the nodes
+	# the road ticks L1..Ln last, over the nodes; a label stepped clear hangs on a longer stem
 	var mono: Font = Palette.mono()
+	var fs: int = roundi(cfg.zr_b4_tick_px.y)
 	for t: Dictionary in data.get("ticks", []):
 		var p: Vector2 = t["p"]
 		var h: float = cfg.zr_b4_tick_px.x
-		draw_line(p, p - Vector2(0, h), shadow, 4.0)
-		draw_line(p, p - Vector2(0, h), NetrunStreetInk.ROAD_TICK, 2.0)
+		var lr: Rect2 = t.get("label", Rect2(p, Vector2.ZERO))
+		var low := Vector2(p.x, maxf(p.y, lr.position.y))
+		draw_line(low, p - Vector2(0, h), shadow, cfg.zr_b4_ring_w_px.x)
+		draw_line(low, p - Vector2(0, h), NetrunStreetInk.ROAD_TICK, cfg.zr_b4_ring_w_px.y)
 		var word: String = tr(TICK_WORD) % int(t["layer"])
-		var fs: int = roundi(cfg.zr_b4_tick_px.y)
-		var tw: float = mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var wat := Vector2(p.x - tw * 0.5, p.y + fs)
+		var wat := Vector2(lr.position.x, lr.position.y + fs)
 		draw_string_outline(mono, wat, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, shadow)
 		draw_string(mono, wat, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, NetrunStreetInk.ROAD_TICK)
 
@@ -317,7 +410,7 @@ func _draw() -> void:
 func _at_of(d: Dictionary, r: Rect2, cfg: CityConfig) -> Vector2:
 	for rm: Dictionary in d.get("rooms", []):
 		if (rm["rect"] as Rect2) == r:
-			return rm.get("at", sticker_at(cfg, r))
+			return rm.get("at", sticker_at(cfg, r, rm["state"]))
 	return sticker_at(cfg, r)
 
 
@@ -335,18 +428,11 @@ static func _trimmed(pts: PackedVector2Array, ra: float, rb: float) -> PackedVec
 
 
 func _draw_beam() -> void:
-	if data.has("vault"):
+	if data.has("vault_at"):
 		var cfg: CityConfig = CityView3D.CONFIG
-		var vr: Rect2 = data["vault"]
-		var a: Vector2 = _at_of(data, vr, cfg)
+		var a: Vector2 = data["vault_at"]
 		var tl: float = deg_to_rad(cfg.zr_b4_beam_tilt_deg)
 		_beam(cfg, {"a": a, "b": a + Vector2(sin(tl), -cos(tl)) * cfg.zr_b4_beam_len_px})
-
-
-## Room rect `r` grown to hold its sticker (the vault loop goes round both).
-static func _with_sticker(cfg: CityConfig, r: Rect2, at: Vector2) -> Rect2:
-	var px: float = sticker_px(cfg, r)
-	return r.merge(Rect2(at - Vector2(px, px) * 0.5, Vector2(px, px)))
 
 
 func _beam(cfg: CityConfig, bm: Dictionary) -> void:
@@ -403,26 +489,26 @@ func _dashed(pts: PackedVector2Array, col: Color, w: float, dash: Vector2) -> vo
 				left = dash.x if on else dash.y
 
 
-## Room `rm`'s sticker by state: the kind's sticker (the grey `past` one when cut off) in a state ring.
+## Room `rm`'s sticker by state: the kind's sticker in a state ring over the dark under-shadow (the hovered option keeps its
+## orange next ring, the pink hover ring round it); cut off: the grey `past` sticker, dimmed, in a thin grey ring.
 func _sticker(cfg: CityConfig, rm: Dictionary) -> void:
 	var st: StringName = rm["state"]
 	var r: Rect2 = rm["rect"]
-	var px: float = sticker_px(cfg, r)
-	var c: Vector2 = rm.get("at", sticker_at(cfg, r))
+	var px: float = sticker_px(cfg, r, st)
+	var c: Vector2 = rm.get("at", sticker_at(cfg, r, st))
 	var kind: String = String(rm["kind"])
 	if kind == StreetNodeState.T_BOSS:
 		kind = StreetNodeState.T_RACK
 	var cut: bool = st == NetrunStreetInk.STATE_CUT
+	var hov: bool = st == NetrunStreetInk.STATE_HOVERED
 	var tex: Texture2D = RouteOverlay.sticker_art(kind, cut)
-	var ring_r: float = px * 0.5 + 2.0
-	if not cut:
-		var rw: float = 2.0 if st == NetrunStreetInk.STATE_AHEAD else 4.0
-		var hov: bool = st == NetrunStreetInk.STATE_HOVERED
-		draw_circle(c, ring_r + rw * (3.0 if hov else 1.0), NetrunStreetInk.STROKE_SHADOW)
-		# the hovered option is still a next room: its orange ring, the pink hover ring round it
-		draw_arc(c, ring_r, 0.0, TAU, 40, NetrunStreetInk.NEXT if hov else NetrunStreetInk.color_of(st), rw, true)
-		if hov:
-			draw_arc(c, ring_r + rw * 1.6, 0.0, TAU, 40, NetrunStreetInk.HOVERED, rw, true)
+	var w: float = ring_w(cfg, st)
+	var rr: float = px * 0.5 + w * 0.5
+	var shade: float = float(rm.get("fp", footprint(cfg, rm))) if not bool(rm.get("vault", false)) else footprint(cfg, {"state": st, "rect": r})
+	draw_circle(c, shade, Color(NetrunStreetInk.STROKE_SHADOW, cfg.zr_b4_cut_sticker_a if cut else 1.0))
+	draw_arc(c, rr, 0.0, TAU, RING_SEGS, NetrunStreetInk.NEXT if hov else NetrunStreetInk.color_of(st), w, true)
+	if hov:
+		draw_arc(c, px * 0.5 + w * HOVER_RING_AT, 0.0, TAU, RING_SEGS, NetrunStreetInk.HOVERED, w, true)
 	if tex != null:
 		var a: float = cfg.zr_b4_cut_sticker_a if cut else 1.0
 		draw_texture_rect(tex, Rect2(c - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(Palette.NO_TINT, a))

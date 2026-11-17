@@ -402,7 +402,7 @@ func _b4_marks(s: StreetState) -> Dictionary:
 			var p: Vector2 = px.call(CityIsoCamera.lot_to_world(cfg, lot, gy))
 			if p != Vector2.INF and view.has_point(p):
 				ticks.append({"p": p, "layer": li + 1})
-	d["ticks"] = ticks
+	d["ticks"] = NetrunB4Marks.clear_ticks(CityView3D.CONFIG, ticks, d)
 	return d
 
 
@@ -541,7 +541,7 @@ func _sync_rooms3d() -> void:
 					lk = cfg.zr_b4_ahead_k
 					ring = Palette.CLEAR
 			BStreetStage.Ring.CUT:
-				# B4: the cut-off rooms open but dark (the marks hatch them), no ring, no lamp
+				# B4: the cut-off rooms open but dark (the marks grey their sticker), no ring, no lamp
 				energy *= cfg.zr_b4_cut_k
 				lk = 0.0
 				ring = Palette.CLEAR
