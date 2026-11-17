@@ -416,20 +416,26 @@ func _build_memo(won: bool, house: CorpHouseStyle) -> void:
 	status_label.custom_minimum_size.x = L.memo_caption_w + L.memo_value_w
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", UiTheme.SP_XS)
+	grid.add_theme_constant_override("h_separation", 0)
 	grid.add_theme_constant_override("v_separation", 0)
 	v.add_child(grid)
-	# critic end r1: the plate's typewriter size, the values in a right-aligned column, top-aligned with their caption
+	# critic end r1: the plate's typewriter size, the values in a right-aligned column on their caption's line, every
+	# other row banded (as the dossier's summary) so a value reads with its caption across the tilted page
+	var i: int = 0
 	for row in facts:
 		var cap := _typed(grid, "%s %s" % [String(row[0]), ".".repeat(LEADERS)], UiTheme.BODY, L.ink, false)
 		cap.clip_text = true
 		cap.custom_minimum_size.x = L.memo_caption_w
-		cap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var val := _typed(grid, String(row[1]), UiTheme.BODY, L.ink, true)
 		val.custom_minimum_size.x = L.memo_value_w
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		val.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		if i % 2 == 0:
+			for l: Label in [cap, val]:
+				var sb := StyleBoxFlat.new()
+				sb.bg_color = L.dossier_stripe
+				l.add_theme_stylebox_override("normal", sb)
 		memo_values[String(row[0])] = val
+		i += 1
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spacer)
