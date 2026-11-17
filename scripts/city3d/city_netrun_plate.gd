@@ -16,6 +16,8 @@ const BLOCK_MAX := 40
 
 var city: CityView3D = null
 var rooms3d: CityStreetRooms = null
+## The 2D finish on the city's picture (city_finish, the host's: BStreetView's), whose green_tame the street look holds.
+var finish: ShaderMaterial = null
 var shown: bool = false
 ## What the last show laid (for tests and captures): shops, roofs, slots, the fade's block depth (lots).
 var shop_count: int = 0
@@ -70,6 +72,8 @@ func _clear_dress() -> void:
 		rooms3d.show_roofs([])
 	if shown and city != null and is_instance_valid(city):
 		city.show_outer_ground(true)
+	if finish != null and is_instance_valid(finish):
+		finish.set_shader_parameter(&"green_tame", Vector2.ZERO)
 	_held.clear()
 	_look_on = false
 	if RenderingServer.frame_pre_draw.is_connected(_hold):
@@ -268,6 +272,8 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
 		post.merge(cfg.zr_net_post, true)
 		_held.append([city.post_material(), post])
+	if finish != null:
+		_held.append([finish, {"green_tame": cfg.zr_net_green_tame}])
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
