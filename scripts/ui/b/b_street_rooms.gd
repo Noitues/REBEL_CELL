@@ -222,7 +222,7 @@ static func kit_room(box: Dictionary, kit_h: float = 0.0) -> Dictionary:
 
 
 ## The room kit kind of a street node type (StreetRoomKit.KINDS; the v5 T2 mapping: fight ROUTER, elite ELITE ROUTER, event
-## TERMINAL, shop MAINFRAME, rack and boss the server room).
+## TERMINAL, shop MAINFRAME, rack the server room; lane A pass 4: the boss, the BLOCK SERVER, its bio lab).
 static func kit_kind(node_type: String) -> String:
 	match node_type:
 		StreetNodeState.T_FIGHT, StreetNodeState.T_ELITE:
@@ -231,6 +231,8 @@ static func kit_kind(node_type: String) -> String:
 			return "terminal"
 		StreetNodeState.T_SHOP:
 			return "mainframe"
+		StreetNodeState.T_BOSS:
+			return "bio_lab"
 	return "server_rack"
 
 

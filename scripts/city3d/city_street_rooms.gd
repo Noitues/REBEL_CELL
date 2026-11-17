@@ -33,6 +33,8 @@ var _apron: Node3D = null
 var _shops: Node3D = null
 var _section: Node3D = null
 var _roofs: Node3D = null
+## Art (pass 4): the park frontage dress (show_park).
+var _park: Node3D = null
 ## The section's ground cut (whole-box face cuts, appended to the room boxes in the shader arrays).
 var _sec_boxes: Array[Dictionary] = []
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
@@ -68,7 +70,11 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		var ug: bool = bool(box["underground"])
 		var kit_h: float = _cfg.zr_room_floors * _cfg.zr_floor_bu if ug else 0.0
 		var room_cfg: Dictionary = kit_cfg
-		if r.has("prop"):
+		if r.has("prop") and _cfg.zr_room_in_on:
+			# pass 4: the plate's lit interior (the kit's interior look), not a flat fill
+			room_cfg = kit_cfg.duplicate()
+			room_cfg["interior"] = interior_cfg(_cfg)
+		elif r.has("prop"):
 			# art (the plate's lit interiors): the furniture lit, not near-black silhouettes
 			room_cfg = kit_cfg.duplicate()
 			var pc: Color = r["prop"]
@@ -93,6 +99,8 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			lamp.global_position = lc - Vector3(lt.x, 0.0, lt.y) * ((box["half"] as Vector3).z + _cfg.zr_walk_off_bu)
 		if mesh != null:
 			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
+		if r.has("prop") and float(r["open"]) > 0.0 and _cfg.zr_room_sheen_gain > 0.0:
+			_add_sheen(box)
 		if r.has("prop") and bool(r.get("glow", not ug)):
 			_room_glows(box)
 		if ug:
@@ -177,7 +185,8 @@ func _room_glows(box: Dictionary) -> void:
 ## The room kit colour of `kind` (content/config/street_route.tres rooms.colors; an elite router its "elite" colour).
 static func kit_color(kind: String, elite: bool) -> Color:
 	var rc: Dictionary = StreetRouteConfigData.shipped().rooms
-	var rgb: Array = rc["elite"] if elite and kind == "router" else (rc["colors"] as Dictionary).get(kind, rc["colors"]["router"])
+	var key: String = "server_rack" if kind == "bio_lab" and not (rc["colors"] as Dictionary).has(kind) else kind  # the bio lab: the rack's light
+	var rgb: Array = rc["elite"] if elite and kind == "router" else (rc["colors"] as Dictionary).get(key, rc["colors"]["router"])
 	return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 
 
@@ -254,6 +263,86 @@ func _add_pool(box: Dictionary, col: Color, gain: float) -> void:
 	mat.set_shader_parameter(&"fall", _cfg.zr_room_pool_fall)
 	mi.material_override = mat
 	add_child(mi)
+
+
+## Art (pass 4, the plate's glass): a faint diagonal sheen stripe across the open front of `box`, additive.
+func _add_sheen(box: Dictionary) -> void:
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - t * (h.z + _cfg.zr_link_lift_bu)
+	var y0: float = float(box["base"])
+	var y1: float = float(box["top"])
+	var sw: float = h.x * 2.0 * _cfg.zr_room_sheen_w_k
+	var lean: float = (y1 - y0) * 0.5
+	var p0: Vector2 = f - s * (h.x * 0.4)
+	var arr: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	_quad(arr, _w(p0, y0), _w(p0 + s * sw, y0), _w(p0 + s * (sw + lean), y1), _w(p0 + s * lean, y1), Color.WHITE)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = arr[0]
+	arrays[Mesh.ARRAY_COLOR] = arr[1]
+	arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "Sheen"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = GLOW_SHADER
+	mat.set_shader_parameter(&"gain", _cfg.zr_room_sheen_gain)
+	mat.set_shader_parameter(&"fall", 0.0)
+	mi.material_override = mat
+	add_child(mi)
+
+
+## Art (pass 4, a gallery bay as a lit interior with depth): a box `zr_net_gal_depth_bu` out from the wall at `c` (toward `to`),
+## `hw` BU half wide along `s_dir`, `oh` tall from `y0`: a gradient back wall (zr_room_in_base toward `hue`, times `wk`), a lit
+## floor, darker side walls, a roof slab and dark frame bars round the open front.
+func _bay_box(lit: Array, dark: Array, c: Vector2, s_dir: Vector2, to: Vector2, hw: float, y0: float, oh: float, hue: Color, wk: float) -> void:
+	var gd: Vector2 = to * _cfg.zr_net_gal_depth_bu
+	var ow: Vector2 = s_dir * hw
+	var base: Color = _cfg.zr_room_in_base.lerp(hue, _cfg.zr_net_gal_tint_k)
+	var foot := Color(base * _cfg.zr_net_gal_back.x * wk, 1.0)
+	var top := Color(base * _cfg.zr_net_gal_back.y * wk, 1.0)
+	var y1: float = y0 + oh
+	var yf: float = y0 + _cfg.zr_link_lift_bu
+	_quad_g(lit, _w(c - ow, y0), _w(c + ow, y0), _w(c + ow, y1), _w(c - ow, y1), foot, foot, top, top)
+	var fl := Color(foot * _cfg.zr_net_gal_floor_k, 1.0)
+	_quad_g(lit, _w(c - ow, yf), _w(c + ow, yf), _w(c + ow + gd, yf), _w(c - ow + gd, yf), foot, foot, fl, fl)
+	var sd := Color(foot * _cfg.zr_net_gal_side_k, 1.0)
+	var st := Color(top * _cfg.zr_net_gal_side_k, 1.0)
+	for e: Vector2 in [c - ow, c + ow]:
+		_quad_g(lit, _w(e, y0), _w(e + gd, y0), _w(e + gd, y1), _w(e, y1), sd, Color(sd * 0.6, 1.0), Color(st * 0.6, 1.0), st)
+	_quad(dark, _w(c - ow, y1), _w(c + ow, y1), _w(c + ow + gd, y1), _w(c - ow + gd, y1), _cfg.zr_net_gal_roof)
+	var fb: float = _cfg.zr_net_gal_frame_bu
+	var ff: Vector2 = c + gd + to * _cfg.zr_link_lift_bu
+	var fw: Vector2 = s_dir * fb
+	var dk: Color = _cfg.zr_net_gal_dark
+	_quad(dark, _w(ff - ow, y1 - fb), _w(ff + ow, y1 - fb), _w(ff + ow, y1), _w(ff - ow, y1), dk)
+	_quad(dark, _w(ff - ow, y0), _w(ff - ow + fw, y0), _w(ff - ow + fw, y1), _w(ff - ow, y1), dk)
+	_quad(dark, _w(ff + ow - fw, y0), _w(ff + ow, y0), _w(ff + ow, y1), _w(ff + ow - fw, y1), dk)
+
+
+## Appends quad p0..p3 to `arr` with a colour per corner (UV as _quad).
+static func _quad_g(arr: Array, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
+	var v: PackedVector3Array = arr[0]
+	var cs: PackedColorArray = arr[1]
+	var uv: PackedVector2Array = arr[2]
+	v.append_array(PackedVector3Array([p0, p1, p2, p0, p2, p3]))
+	uv.append_array(PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]))
+	cs.append_array(PackedColorArray([c0, c1, c2, c0, c2, c3]))
+	arr[0] = v
+	arr[1] = cs
+	arr[2] = uv
+
+
+## Art (pass 4): the kit's lit-interior look from config (StreetRoomKit.interior_cfg).
+static func interior_cfg(c: CityConfig) -> Dictionary:
+	return StreetRoomKit.interior_cfg(c.zr_room_in_base, c.zr_room_in_tint_k, c.zr_room_in_back, c.zr_room_in_wash, c.zr_room_in_side,
+		c.zr_room_in_ceil, c.zr_room_in_floor, c.zr_room_in_prop, c.zr_room_in_lit_k, c.zr_room_in_frame, c.zr_room_in_frame_bu)
 
 
 ## Art (pass 3, the lower gallery's bays): a hash in [0, 1) of bay `k` of a section salted by `salt` (its length), channel `ch`
@@ -604,7 +693,26 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		var dy: float = _cfg.zr_sb_awning_drop_bu
 		var sk: int = int(sh.get("sign_key", sh.get("key", 0)))
 		var bay: int = int(sh.get("bay", 0))
-		_quad(lit, _w(a + o, y0), _w(b + o, y0), _w(b + o, y1), _w(a + o, y1), Color((col * _cfg.zr_sb_window_k).lerp(Color.WHITE, _cfg.zr_sb_window_white), 1.0))
+		# pass 4 (the plate's shopfront: a bright interior behind glass in a dark frame): the window a gradient from a white-lit
+		# foot to its colour at the top, dark mullions at its ends and under the fascia, a dark counter, a sheen stripe
+		var wf := Color((col * _cfg.zr_sb_window_k).lerp(_cfg.zr_room_in_base, _cfg.zr_sb_in_white), 1.0)
+		var wt := Color(wf.lerp(col * _cfg.zr_sb_window_k, 0.5) * _cfg.zr_sb_in_top, 1.0)
+		_quad_g(lit, _w(a + o, y0), _w(b + o, y0), _w(b + o, y1), _w(a + o, y1), wf, wf, wt, wt)
+		var o3: Vector2 = n * (_cfg.zr_sb_out_bu + _cfg.zr_link_lift_bu)
+		var ud3: Vector2 = (b - a).normalized()
+		var fw3: float = a.distance_to(b)
+		var mb: Vector2 = ud3 * _cfg.zr_sb_mullion_bu
+		var mc: Color = _cfg.zr_net_gal_dark
+		_quad(dark, _w(a + o3, y0), _w(a + o3 + mb, y0), _w(a + o3 + mb, y1), _w(a + o3, y1), mc)
+		_quad(dark, _w(b + o3 - mb, y0), _w(b + o3, y0), _w(b + o3, y1), _w(b + o3 - mb, y1), mc)
+		_quad(dark, _w(a + o3, y1 - _cfg.zr_sb_mullion_bu), _w(b + o3, y1 - _cfg.zr_sb_mullion_bu), _w(b + o3, y1), _w(a + o3, y1), mc)
+		var ch: float = y0 + (y1 - y0) * _cfg.zr_sb_counter_k
+		_quad(dark, _w(a + o3 + mb, y0), _w(b + o3 - mb, y0), _w(b + o3 - mb, ch), _w(a + o3 + mb, ch), mc)
+		var shw: float = fw3 * _cfg.zr_sb_sheen_w_k
+		var sx0: Vector2 = a + o3 + ud3 * (fw3 * 0.3)
+		var shc := Color(wf.lerp(Color.WHITE, _cfg.zr_sb_sheen_k), 1.0)
+		_quad(lit, _w(sx0, ch), _w(sx0 + ud3 * shw, ch), _w(sx0 + ud3 * (shw + (y1 - ch) * 0.6), y1 - _cfg.zr_sb_mullion_bu),
+			_w(sx0 + ud3 * ((y1 - ch) * 0.6), y1 - _cfg.zr_sb_mullion_bu), shc)
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o, y2), _w(a + o, y2), Color(col * _cfg.zr_sb_board_k, 1.0))
 		# the fascia's word (the curated sign pool, CityStreetPlan.fit_text; none when no word fits), lit letters on the board
 		var cell: float = _cfg.zr_sb_fascia_bu * _cfg.zr_sb_letter_k / 5.0
@@ -623,7 +731,8 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o + aw, y1 - dy), _w(a + o + aw, y1 - dy), Color(col * _cfg.zr_sb_awning_k, 1.0))
 		var yg: float = float(sh["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
 		var jn: Vector2 = (b - a).normalized() * _cfg.zr_sb_spill_join_bu
-		_quad(glow, _w(a - jn + o, yg), _w(b + jn + o, yg), _w(b + jn + o + sp, yg), _w(a - jn + o + sp, yg), col)
+		_quad(glow, _w(a - jn + o, yg), _w(b + jn + o, yg), _w(b + jn + o + sp, yg), _w(a - jn + o + sp, yg),
+			col.lerp(_cfg.zr_room_in_base, _cfg.zr_sb_spill_white))  # pass 4: the interior's white light on the walk, not a colour slab
 		# the wet road's reflections of the band: broken streaks out across the road under the storefront, the fascia and the blade
 		var face: float = a.distance_to(b)
 		var ud: Vector2 = (b - a) / maxf(face, 0.001)
@@ -730,6 +839,128 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		mat.set_shader_parameter(&"gain", float(part[2]))
 		mi.material_override = mat
 		_shops.add_child(mi)
+
+
+## Art (pass 4, a park on the frontage, CityNetrunPlate.park_inputs): per park lot a hedge and a railing along its street edge
+## (a gap where a lit path runs in), a path lamp with its pool, now and then a kiosk; at each of `entrances` (world x/z) within a
+## park lot's edge, a plaza / subway entrance (a dark box with a lit sign and a lit stairwell). [] removes it.
+func show_park(parks: Array[Dictionary], entrances: Array[Vector2]) -> void:
+	if _park != null:
+		_park.queue_free()
+		_park = null
+	if parks.is_empty() or _view == null:
+		return
+	_park = Node3D.new()
+	_park.name = "Park"
+	add_child(_park)
+	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var path: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var pools: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var hc: Color = _cfg.zr_net_park_hedge
+	var dk: Color = _cfg.zr_net_gal_dark
+	for pk: Dictionary in parks:
+		var a: Vector2 = pk["a"]
+		var b: Vector2 = pk["b"]
+		var n: Vector2 = pk["n"]
+		var y: float = float(pk["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu
+		var key: int = int(pk["key"])
+		var ud: Vector2 = (b - a).normalized()
+		var lw: float = a.distance_to(b)
+		var mid: Vector2 = (a + b) * 0.5
+		var ent := false
+		for e: Vector2 in entrances:
+			var u: float = (e - a).dot(ud)
+			if u >= 0.0 and u < lw:
+				ent = true
+		var has_path: bool = not ent and posmod(key, maxi(_cfg.zr_net_park_path_every, 1)) == 0
+		var gap: float = _cfg.zr_net_park_path_w_bu * 0.5 if has_path else 0.0
+		gap = maxf(gap, _cfg.zr_net_park_ent_w_bu * 0.5 if ent else 0.0)
+		var hi: Vector2 = -n * _cfg.zr_net_park_hedge_in_bu
+		var hd: Vector2 = -n * _cfg.zr_net_park_hedge_d_bu
+		var yh: float = y + _cfg.zr_net_park_hedge_h_bu
+		for seg: Vector2 in [Vector2(0.0, lw * 0.5 - gap), Vector2(lw * 0.5 + gap, lw)]:
+			if seg.y - seg.x < 0.2:
+				continue
+			var p0: Vector2 = a + ud * seg.x + hi
+			var p1: Vector2 = a + ud * seg.y + hi
+			_quad(dark, _w(p0, y), _w(p1, y), _w(p1, yh), _w(p0, yh), hc)
+			_quad(dark, _w(p0, yh), _w(p1, yh), _w(p1 + hd, yh), _w(p0 + hd, yh), Color(hc * 1.4, 1.0))
+			# the railing in front of the hedge: a top rail and posts
+			var r0: Vector2 = p0 + n * (_cfg.zr_net_park_hedge_in_bu * 0.5)
+			var r1: Vector2 = p1 + n * (_cfg.zr_net_park_hedge_in_bu * 0.5)
+			var yr: float = y + _cfg.zr_net_park_rail_bu
+			_quad(dark, _w(r0, yr - _cfg.zr_walk_rail_w_bu * 2.0), _w(r1, yr - _cfg.zr_walk_rail_w_bu * 2.0), _w(r1, yr), _w(r0, yr), dk)
+			var np: int = maxi(1, int((seg.y - seg.x) / maxf(_cfg.zr_net_park_post_bu, 0.3)))
+			for j in np + 1:
+				var pp: Vector2 = r0.lerp(r1, float(j) / float(np))
+				_quad(dark, _w(pp - ud * _cfg.zr_walk_rail_w_bu, y), _w(pp + ud * _cfg.zr_walk_rail_w_bu, y), _w(pp + ud * _cfg.zr_walk_rail_w_bu, yr),
+					_w(pp - ud * _cfg.zr_walk_rail_w_bu, yr), dk)
+		if has_path:
+			var pw: Vector2 = ud * (_cfg.zr_net_park_path_w_bu * 0.5)
+			var pl: Vector2 = -n * _cfg.zr_net_park_path_bu
+			var yp: float = y + _cfg.zr_link_lift_bu
+			_quad(path, _w(mid - pw, yp), _w(mid + pw, yp), _w(mid + pw + pl, yp), _w(mid - pw + pl, yp), _cfg.zr_net_park_path)
+		# a path lamp by the lot's edge, a third along, and its pool
+		var lp: Vector2 = a + ud * (lw * 0.25) + hi * 0.5
+		var lh: float = y + _cfg.zr_net_park_lamp_h_bu
+		var pwd: Vector2 = ud * _cfg.zr_walk_rail_w_bu * 1.2
+		_quad(dark, _w(lp - pwd, y), _w(lp + pwd, y), _w(lp + pwd, lh), _w(lp - pwd, lh), dk)
+		var lz: float = _cfg.zr_net_section_lamp_sz_bu
+		_quad(lit, _w(lp - ud * lz, lh), _w(lp + ud * lz, lh), _w(lp + ud * lz, lh + lz * 1.4), _w(lp - ud * lz, lh + lz * 1.4), _cfg.zr_net_park_lamp)
+		var pr: float = _cfg.zr_net_park_pool_bu * 0.5
+		var yq: float = y + _cfg.zr_link_lift_bu * 2.0
+		_quad(pools, _w(lp - ud * pr - n * pr, yq), _w(lp + ud * pr - n * pr, yq), _w(lp + ud * pr + n * pr, yq), _w(lp - ud * pr + n * pr, yq),
+			_cfg.zr_net_park_lamp)
+		# now and then a kiosk on the walk in front (the shop band's kiosk)
+		if _cfg.zr_net_park_kiosk_every > 0 and posmod(key, _cfg.zr_net_park_kiosk_every) == 1 and not ent:
+			var kc: Vector2 = a + ud * (lw * 0.75) + n * _cfg.zr_sb_kiosk_out_bu
+			var kw: Vector2 = ud * _cfg.zr_sb_kiosk_w_bu * 0.5
+			var kd: Vector2 = n * _cfg.zr_sb_kiosk_d_bu
+			var kcol: Color = _cfg.zr_sb_cols[posmod(key, _cfg.zr_sb_cols.size())]
+			var kh: float = y + _cfg.zr_sb_kiosk_h_bu
+			_quad_g(lit, _w(kc - kw + kd, y), _w(kc + kw + kd, y), _w(kc + kw + kd, kh), _w(kc - kw + kd, kh),
+				Color(kcol.lerp(_cfg.zr_room_in_base, _cfg.zr_sb_in_white) * 0.5, 1.0), Color(kcol.lerp(_cfg.zr_room_in_base, _cfg.zr_sb_in_white) * 0.5, 1.0),
+				Color(kcol * 0.3, 1.0), Color(kcol * 0.3, 1.0))
+			_quad(dark, _w(kc - kw, kh), _w(kc + kw, kh), _w(kc + kw + kd, kh), _w(kc - kw + kd, kh), Color(kcol * _cfg.zr_sb_awning_k * 0.3, 1.0))
+		# an entrance to the plaza / subway room under the park
+		if ent:
+			var ew: Vector2 = ud * (_cfg.zr_net_park_ent_w_bu * 0.5)
+			var ed: Vector2 = -n * _cfg.zr_net_park_ent_d_bu
+			var eh: float = y + _cfg.zr_net_park_ent_h_bu
+			var ef: Vector2 = mid + n * 0.2
+			_quad(dark, _w(ef - ew, eh), _w(ef + ew, eh), _w(ef + ew + ed, eh), _w(ef - ew + ed, eh), Color(dk * 2.0, 1.0))
+			for sx: float in [-1.0, 1.0]:
+				var e0: Vector2 = ef + ew * sx
+				_quad(dark, _w(e0, y), _w(e0 + ed, y), _w(e0 + ed, eh), _w(e0, eh), dk)
+			var sy: float = eh - _cfg.zr_net_gal_sign_h_bu * 1.4
+			_quad(lit, _w(ef - ew, sy), _w(ef + ew, sy), _w(ef + ew, eh), _w(ef - ew, eh), _cfg.zr_net_park_ent_sign)
+			# the lit stairwell going down inside (its back wall a gradient to dark at the foot)
+			var sb: Color = Color(_cfg.zr_room_in_base * _cfg.zr_net_gal_back.x, 1.0)
+			_quad_g(lit, _w(ef - ew * 0.85 + ed, y - _cfg.zr_floor_bu), _w(ef + ew * 0.85 + ed, y - _cfg.zr_floor_bu), _w(ef + ew * 0.85 + ed, sy),
+				_w(ef - ew * 0.85 + ed, sy), Color(sb * 0.2, 1.0), Color(sb * 0.2, 1.0), sb, sb)
+	for part: Array in [[lit, FLAT_SHADER, _cfg.zr_net_section_lit_gain, false], [dark, FLAT_SHADER, 1.0, false],
+			[path, GLOW_SHADER, _cfg.zr_net_park_path_gain, false], [pools, GLOW_SHADER, _cfg.zr_net_park_pool_gain, true]]:
+		var arr: Array = part[0]
+		if (arr[0] as PackedVector3Array).is_empty():
+			continue
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = arr[0]
+		arrays[Mesh.ARRAY_COLOR] = arr[1]
+		arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = part[1]
+		mat.set_shader_parameter(&"gain", float(part[2]))
+		if bool(part[3]):
+			mat.set_shader_parameter(&"radial", true)
+		mi.material_override = mat
+		_park.add_child(mi)
 
 
 ## Art (netrun plate pass 10, the frontage band shows its roofs): roof props on the lower frontage buildings. `roofs`: per
@@ -888,6 +1119,14 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	var box := {"centre": Vector3(mid.x, (top + yl) * 0.5, mid.y), "half": Vector3(length * 0.5, (top - yl) * 0.5, w * 0.5),
 		"s": s_dir, "t": lk, "base": yl, "top": top, "underground": true}
 	_sec_boxes.append({"box": box, "ring": Color(0, 0, 0, 0), "open": 1.0, "reach": -_cfg.zr_net_section_eps_bu, "ring_on": false})
+	var sloped: bool = top > g + _cfg.zr_net_section_over_bu + _cfg.zr_net_slope_cut_bu
+	var sw_bu: float = _cfg.lot_bu * _cfg.zr_net_slope_street_k
+	if sloped:
+		# pass 4: the run's own street rises off the flat plate: cut it from the curb toward the frontage too
+		var smid: Vector2 = (a + b) * 0.5 + lk * (sw_bu * 0.5)
+		var sbox := {"centre": Vector3(smid.x, (top + yl) * 0.5, smid.y), "half": Vector3(length * 0.5, (top - yl) * 0.5, sw_bu * 0.5),
+			"s": s_dir, "t": lk, "base": yl, "top": top, "underground": true}
+		_sec_boxes.append({"box": sbox, "ring": Color(0, 0, 0, 0), "open": 1.0, "reach": -_cfg.zr_net_section_eps_bu, "ring_on": false})
 	var flat: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var pools: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
@@ -904,6 +1143,9 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		_quad(arr, _w(p0, y0), _w(p1, y0), _w(p1, y1), _w(p0, y1), c)
 	var hq := func(arr: Array, p0: Vector2, p1: Vector2, off0: float, off1: float, y: float, c: Color) -> void:
 		_quad(arr, _w(p0 + to * off0, y), _w(p1 + to * off0, y), _w(p1 + to * off1, y), _w(p0 + to * off1, y), c)
+	if sloped:
+		# the flat street deck at the curb grade where the cut took the sloped street
+		hq.call(flat, a, b, -sw_bu, 0.0, g + _cfg.zr_link_lift_bu, _cfg.zr_net_slope_deck)
 	# the road slab's cut face (at the curb) and the upper (tunnel) tier's back wall, recessed `recess` BU under the road: the
 	# slab's lip hides its top, the floor runs back under it (the plate's tunnel reads deep)
 	vq.call(flat, a, b, ys, g, _cfg.zr_net_section_poche)
@@ -1020,11 +1262,12 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	if g_t >= 0.0:
 		var gc: Vector2 = da + s_dir * g_t + to * _cfg.zr_net_section_proud_bu
 		var gh: float = (yu - yl) * _cfg.zr_net_gal_h_k.y
-		vq.call(lit, gc - s_dir * gw, gc + s_dir * gw, yl, yl + gh, _cfg.zr_net_gal_glass)
+		# pass 4: the glass block a lit interior too (a deep cool hall behind its mullions), not a flat panel
+		_bay_box(lit, dark, gc, s_dir, to, gw, yl, gh, _cfg.zr_net_gal_glass, 1.0)
 		src_l.append(Vector4(gc.x, gc.y, gw, 1.0))
 		var mn: int = maxi(1, int(gw * 2.0 / maxf(_cfg.zr_net_gal_mullion_bu, 0.2)))
 		for m in mn + 1:
-			var mc: Vector2 = gc - s_dir * gw + s_dir * (gw * 2.0 * float(m) / float(mn)) + to * _cfg.zr_link_lift_bu
+			var mc: Vector2 = gc - s_dir * gw + s_dir * (gw * 2.0 * float(m) / float(mn)) + to * (_cfg.zr_net_gal_depth_bu + _cfg.zr_link_lift_bu * 2.0)
 			vq.call(dark, mc - s_dir * _cfg.zr_walk_rail_w_bu, mc + s_dir * _cfg.zr_walk_rail_w_bu, yl, yl + gh, dk)
 		vq.call(pools, gc - s_dir * gw * 1.4 + to * 0.05, gc + s_dir * gw * 1.4 + to * 0.05, yl, yl + gh * 1.3, Color(_cfg.zr_net_gal_glass * _cfg.zr_net_section_open_pool_k, 1.0))
 	for k in n:
@@ -1048,9 +1291,13 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		var c: Vector2 = da + s_dir * ot + to * _cfg.zr_net_section_proud_bu
 		var ow: Vector2 = s_dir * ow_bu
 		var cf: Vector2 = c + to * _cfg.zr_link_lift_bu
-		# a lit bay (a shop's light and its pool on the lower floor), its counter, maybe a shutter half down and a sign over it
-		vq.call(lit, c - ow, c + ow, yl, yl + oh, oc)
+		# a lit bay (pass 4: a shallow lit interior out from the wall, as the plate's gallery rooms), its counter at the front, maybe
+		# a shutter half down and a sign over it, its pool on the lower floor
+		var hue: Color = _cfg.zr_net_gal_cool if gal_hash(k, salt, 3) < _cfg.zr_net_gal_cool_share else _cfg.zr_net_section_warm_open
+		var wk: float = lerpf(_cfg.zr_net_gal_warm_k.x, _cfg.zr_net_gal_warm_k.y, gal_hash(k, salt, 4))
+		_bay_box(lit, dark, c, s_dir, to, ow_bu, yl, oh, hue, wk)
 		src_l.append(Vector4(c.x, c.y, ow_bu * 1.3, 1.0))
+		cf = c + to * (_cfg.zr_net_gal_depth_bu + _cfg.zr_link_lift_bu)
 		vq.call(dark, cf - ow, cf + ow, yl, yl + oh * _cfg.zr_net_gal_counter_k, dk)
 		if gal_hash(k, salt, 5) < _cfg.zr_net_gal_shutter_share:
 			var sh_k: float = lerpf(_cfg.zr_net_gal_shutter_k.x, _cfg.zr_net_gal_shutter_k.y, gal_hash(k, salt, 6))
@@ -1110,7 +1357,7 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 				vq.call(pools, bc - s_dir * bz * 6.0, bc + s_dir * bz * 6.0, hy - bz * 4.0, hy + bz * 6.0, Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_pool_k, 1.0))
 			"plaza":
 				var cy: float = hy - lb * 0.5
-				_quad(lit, _w(l0, cy), _w(l1, cy), _w(l1 + to * _cfg.zr_net_under_canopy_bu, cy), _w(l0 + to * _cfg.zr_net_under_canopy_bu, cy), tc)
+				_quad(dark, _w(l0, cy), _w(l1, cy), _w(l1 + to * _cfg.zr_net_under_canopy_bu, cy), _w(l0 + to * _cfg.zr_net_under_canopy_bu, cy), _cfg.zr_net_gal_roof)
 				vq.call(lit, l0 + to * _cfg.zr_net_under_canopy_bu, l1 + to * _cfg.zr_net_under_canopy_bu, cy - lb * 0.5, cy, Color(tc * 1.4, 1.0))
 	# the underground room slots: a lit box let into its tier's wall (0 the upper tier's back wall under the road, 1 the drop
 	# wall), open toward the camera through the hole left in the wall
@@ -1121,6 +1368,8 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		var sbox: Dictionary = BStreetStage.slot_box(_cfg, sec, slot)
 		var kit_cfg: Dictionary = StreetRouteConfigData.shipped().rooms.duplicate()
 		kit_cfg["prop"] = [_cfg.zr_room_prop.r, _cfg.zr_room_prop.g, _cfg.zr_room_prop.b]
+		if _cfg.zr_room_in_on:
+			kit_cfg["interior"] = interior_cfg(_cfg)
 		var kind: String = String(slot.get("kind", "server_rack"))
 		var col: Color = kit_color(kind, false).lerp(_cfg.zr_net_section_slot_warm, _cfg.zr_net_section_slot_warm_k)
 		var mesh := StreetRoomKit.build_mesh(BStreetRooms.kit_room(sbox), kind, false, col, kit_cfg, true)
