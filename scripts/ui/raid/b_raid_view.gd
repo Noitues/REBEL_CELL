@@ -37,6 +37,10 @@ const TILE_SIZE := Vector2(160, 52)
 const TILE_ICON := Vector2(56, 30)
 ## SC2b: the after-action report's value column is at least this wide (a long value wraps inside it).
 const REPORT_VALUE_W := 170.0
+## Critic r1 (raid 3, r3_aftermath): the report is a sheet centred on the board, tilted this far (deg), sized to its
+## contents (no scrollbar while it fits the screen less this margin, px).
+const REPORT_TILT := -1.5
+const REPORT_MARGIN := 24.0
 
 ## View selections (never game state): the held piece, the playback frame, the last round whose playback closed.
 var held: String = ""
@@ -414,6 +418,15 @@ func route_lots() -> PackedVector2Array:
 	return gs.city.route_polyline((rt as Dictionary)["path"])
 
 
+## Critic r1 (raid 5): the lots the camera frames at every step: the raid route's whole path (target, THEN, END . HQ),
+## empty for a site raid or without a route.
+func frame_lots() -> PackedVector2Array:
+	var rt: Variant = gs.c.rctx.get("route")
+	if gs.city == null or not (rt is Dictionary) or not (rt as Dictionary).has("path") or gs.c.rctx.get("sr") != null:
+		return PackedVector2Array()
+	return gs.city.route_polyline((rt as Dictionary)["path"])
+
+
 func _draw_route() -> void:
 	if route_px.size() < 2:
 		return
@@ -437,7 +450,7 @@ func _place() -> void:
 	var g: RaidGrid = board.rs.grid
 	var at: Vector2 = target_lot()
 	var route: PackedVector2Array = route_lots()
-	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at, route)
+	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at, frame_lots() if cfg.raid_fit_route_always else route)
 	_seated = cam
 	route_px = PackedVector2Array()
 	for lp in route:
@@ -453,6 +466,9 @@ func _place() -> void:
 		_tex.size = r.size
 		_city.set_view_size(Vector2i(r.size.round()))
 		_city.set_iso(cam)
+		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
+		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
+			_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)
 	board.queue_redraw()
 	look_skin().mark_dirty()
 
@@ -1062,15 +1078,11 @@ func _build_after() -> void:
 	add_child(bg)
 	# SC2b (A-159 item 3): the report is a page that slides in after the map moment has played (`raid_report_in`: its delay
 	# is the moment's time), once per aftermath, not again on every rebuild (a relic pick, a talent).
-	var key: String = str((gs.c.after as Dictionary).hash())
-	if key != _report_key:
-		_report_key = key
-		_report_tw = Motion.slide_in(bg, Vector2(Motion.amplitude(&"raid_report_in"), 0.0), &"raid_report_in")
-		_report_bg = bg
-	# the page keeps its rect (it never runs under CONTINUE): a long report scrolls inside it
+	# the page fits its contents (critic r1: no scrollbar); only a report taller than the screen scrolls inside it
 	var sc := ScrollContainer.new()
 	sc.name = "S"
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bg.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1109,6 +1121,29 @@ func _build_after() -> void:
 			var tk: String = String((first[i] as Dictionary).get("k", ""))
 			var tres: Resource = gs.RK.talents.get(tk)
 			_mv(tr_row, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [o.id, i])
+	_place_report(bg, sc, r)
+
+
+## Critic r1 (raid 3): the report sheet centred on the board and tilted, as tall as its contents; a sheet taller than
+## the screen keeps `r`'s height and scrolls. Then it slides in once per aftermath (SC2b).
+func _place_report(bg: PanelContainer, sc: ScrollContainer, r: Rect2) -> void:
+	var want: Vector2 = bg.get_combined_minimum_size()
+	want.x = maxf(want.x, r.size.x)
+	var room: float = _vs().y - REPORT_MARGIN * 2.0
+	if want.y > room:
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		want.y = r.size.y
+	var br: Rect2 = _board_rect()
+	bg.size = want
+	bg.position = Vector2(clampf(br.get_center().x - want.x * 0.5, REPORT_MARGIN, _vs().x - want.x - REPORT_MARGIN),
+		clampf(_vs().y * 0.5 - want.y * 0.5, REPORT_MARGIN, maxf(REPORT_MARGIN, _vs().y - want.y - REPORT_MARGIN)))
+	bg.pivot_offset = want * 0.5
+	bg.rotation = deg_to_rad(REPORT_TILT)
+	var key: String = str((gs.c.after as Dictionary).hash())
+	if key != _report_key:
+		_report_key = key
+		_report_tw = Motion.slide_in(bg, Vector2(Motion.amplitude(&"raid_report_in"), 0.0), &"raid_report_in")
+		_report_bg = bg
 
 
 ## The round the strip names: the round played back during playback, else the round being planned.

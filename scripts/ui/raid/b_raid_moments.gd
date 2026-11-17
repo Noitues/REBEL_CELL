@@ -30,6 +30,19 @@ const END_HQ := Palette.CELL_PINK
 const HELD := Palette.CELL_ACID
 const FELL := Palette.TEXT_LO
 const AMBER := Palette.CRT_AMBER
+## Critic r1 (raid 2): at most this many "-1" tiles show, fanned (x step as a share of a tile, tilt degrees) beside
+## the HQ's stop; the rest roll into one "HQ -n" sticker. Wax notes sit on a dark backing plate (padding px) and keep
+## out of a box round each stop mark (half size, px; the stop's chip stands over its anchor, `STOP_KEEP_LIFT`).
+const HQ_IN_TILES := 3
+const HQ_IN_STEP := 0.55
+const HQ_IN_TILT := 8.0
+const HQ_IN_GAP := 44.0
+const NOTE_PAD := Vector2(10, 2)
+const STOP_KEEP := Vector2(80, 70)
+const STOP_KEEP_LIFT := 30.0
+## Critic r1 (raid 3): the corp's TARGET ACQUIRED stamp is printed in the corp paper's teal (RaidLook.classified),
+## never the player's lime, at this alpha.
+const STAMP_ALPHA := 0.75
 
 ## Facts to draw (BRaidView.moments_data): step, banner (BCampaignRaid.route_banner), banner_words, hq, hq_max,
 ## heat, credits, after (BCampaignState.after), corp, board (Rect2 of the board in the view), side (the right column the
@@ -185,7 +198,9 @@ func _stop_chip(id: String, state: String) -> Control:
 	c.set_meta("state", state)
 	if state == "fell":
 		c.draw.connect(func() -> void:
-			c.draw_line(Vector2(3, c.size.y - 3), Vector2(c.size.x - 3, 3), Palette.INK, 3.0))  # a struck stop: ink, not pencil (test_b1b_wax_pencil)
+			# critic r1 (raid 3, stop_banner spec "fell: grey, struck red"): a crisp red strike with an ink edge, not pencil
+			c.draw_line(Vector2(3, c.size.y - 3), Vector2(c.size.x - 3, 3), Palette.INK, 5.0)
+			c.draw_line(Vector2(3, c.size.y - 3), Vector2(c.size.x - 3, 3), Palette.HARM, 3.0))
 	return c
 
 
@@ -266,12 +281,24 @@ func _build_hq_in(board: Rect2) -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	var x: float = 0.0
-	for i in n:
-		var s: Control = BRewardLook.result_sticker(tr("-1"), CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING * (1.0 if i % 2 == 0 else -1.0))
+	var tall: float = 0.0
+	for i in mini(n, HQ_IN_TILES):
+		var s: Control = BRewardLook.result_sticker(tr("-1"), CUR, UiTheme.font_px(UiTheme.TITLE), HQ_IN_TILT * (-1.0 if i % 2 == 0 else 1.0))
 		s.position = Vector2(x, 0)
 		box.add_child(s)
-		x += s.size.x + 2.0
+		x += s.size.x * HQ_IN_STEP
+		tall = maxf(tall, s.size.y)
+	if n > HQ_IN_TILES:
+		var sum: Control = _named(BRewardLook.result_sticker(tr("HQ -%d") % n, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqInSum")
+		sum.position = Vector2(x + UiTheme.SP_M + (box.get_child(0) as Control).size.x * (1.0 - HQ_IN_STEP), 0)
+		box.add_child(sum)
+		tall = maxf(tall, sum.size.y)
 	box.position = Vector2(board.position.x + UiTheme.SP_M, board.position.y + board.size.y * 0.3)
+	var hq: Variant = stop_anchor(_hq_index())
+	if hq is Vector2:
+		# beside the HQ's mark, clear of it, kept on the board
+		var at: Vector2 = (hq as Vector2) + Vector2(HQ_IN_GAP, -tall * 0.5)
+		box.position = Vector2(clampf(at.x, board.position.x, board.end.x - x - UiTheme.SP_L * 4.0), clampf(at.y, board.position.y, board.end.y - tall))
 
 
 func _build_result(board: Rect2) -> void:
@@ -286,12 +313,16 @@ func _build_result(board: Rect2) -> void:
 		add_child(st)
 		var off := _pencil(tr("route called off"), Palette.TEXT_HI)
 		off.name = "RouteCalledOff"
-		off.position = st.position + Vector2(0, st.size.y + UiTheme.SP_M)
 		add_child(off)
+		off.reset_size()
+		off.position = _clear_spot(board, off.size, [st.position + Vector2(0, st.size.y + UiTheme.SP_M),
+			st.position + Vector2(0, -off.size.y - UiTheme.SP_M), st.position + Vector2(st.size.x + UiTheme.SP_M, (st.size.y - off.size.y) * 0.5),
+			st.position + Vector2(-off.size.x - UiTheme.SP_M, (st.size.y - off.size.y) * 0.5)])
 	else:
 		var corp: String = String(data.get("corp", "")).to_upper()
 		var ink: Color = Palette.corp_color(StringName(String(data.get("corp", "")).to_lower()))
-		var stp := _corp_stamp(tr("TARGET ACQUIRED"), "%s . %s" % [corp, tr("FIELD OPERATIONS . VERIFIED")] if corp != "" else tr("FIELD OPERATIONS . VERIFIED"), ink)
+		var stp := _corp_stamp(tr("TARGET ACQUIRED"), "%s . %s" % [corp, tr("FIELD OPERATIONS . VERIFIED")] if corp != "" else tr("FIELD OPERATIONS . VERIFIED"),
+			Color(RaidLook.shared().classified, STAMP_ALPHA))
 		stp.name = "TargetAcquired"
 		stp.position = center - stp.size * 0.5
 		# SC2b (A-159 item 3): the stamp, tilted, stays inside the board, so the report in the right column never meets it.
@@ -452,7 +483,44 @@ func _pencil(word: String, ink: Color) -> Label:
 	var l := BRewardLook.text(word, Palette.pencil(), UiTheme.font_px(UiTheme.TITLE), ink)
 	l.add_theme_color_override("font_outline_color", Palette.PENCIL_SHADOW)
 	l.add_theme_constant_override("outline_size", 6)
+	# critic r1 (raid 2): a wax note sits on a dark backing plate so it reads over the route's marks
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = GLASS
+	sb.content_margin_left = NOTE_PAD.x
+	sb.content_margin_right = NOTE_PAD.x
+	sb.content_margin_top = NOTE_PAD.y
+	sb.content_margin_bottom = NOTE_PAD.y
+	l.add_theme_stylebox_override("normal", sb)
 	return l
+
+
+## The route's HQ stop index in the banner's stops (-1 = none).
+func _hq_index() -> int:
+	var stops: Array = (data.get("banner", {}) as Dictionary).get("stops", [])
+	return stops.find(RaidRoute.HQ)
+
+
+## Critic r1 (raid 2): the first of `spots` (top-left points, in order) where a box of `sz` stays on `board` and keeps
+## out of every stop mark (its anchor and the chip over it); else the first spot.
+func _clear_spot(board: Rect2, sz: Vector2, spots: Array) -> Vector2:
+	var keep: Array[Rect2] = []
+	var stops: Array = (data.get("banner", {}) as Dictionary).get("stops", [])
+	for i in stops.size():
+		var a: Variant = stop_anchor(i)
+		if a is Vector2:
+			keep.append(Rect2((a as Vector2) - STOP_KEEP - Vector2(0, STOP_KEEP_LIFT), STOP_KEEP * 2.0))
+	for sp in spots:
+		var r := Rect2(sp as Vector2, sz)
+		if not board.encloses(r):
+			continue
+		var hit: bool = false
+		for k in keep:
+			if k.intersects(r):
+				hit = true
+				break
+		if not hit:
+			return r.position
+	return spots[0]
 
 
 ## The corp's TARGET ACQUIRED stamp: a double frame in corp ink with the word and the corp's verification line.

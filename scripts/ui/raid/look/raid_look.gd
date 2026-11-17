@@ -124,8 +124,42 @@ const PATH := "res://content/config/raid_look.tres"
 @export var unit_corp: String = "solace"
 @export var unit_r_share: float = 0.2
 @export var unit_stack_share: float = 0.18
+## Critic r1 (raid 1): a unit is never drawn smaller than this radius (px, the 720 p layout), however far the camera
+## pulls back to frame the route (plate scale: a ~40 px token at 1080 p); units sharing a cell fan this many radii apart.
+@export var unit_min_r_px: float = 13.0
+@export var unit_stack_r: float = 1.25
+## A shot's tracer: the ink under-stroke and the white-hot line (px).
+@export var tracer_ink_px: float = 4.5
+@export var tracer_px: float = 2.0
+## Chain pills sharing a cell stack upward this far apart (px) instead of overlapping.
+@export var pill_stack_gap: float = 4.0
 @export var status_rings: Dictionary = {}
 @export var pip_color: Color = Palette.NO_TINT
+
+@export_group("Placement")
+## Critic r1 (raid 1, r8_place): the planning marks at plate scale. A placed or held weapon is the crew roster's gear
+## tag at `piece_tag_k` times its size (never under `piece_tag_min_h` px tall); the held one rides the cursor tilted
+## `held_piece_tilt_deg` with a drop shadow. A free slot of the held piece is a lit cyan cell (fill alpha, edge px); the
+## reach of a legal snap is hatched orange (fill alpha, hatch alpha, hatch step px); the slot counter chip reads n/N.
+@export var piece_tag_k: float = 0.8
+@export var piece_tag_min_h: float = 22.0
+@export var held_piece_tilt_deg: float = -6.0
+@export var held_lift: Vector2 = Vector2(18.0, -22.0)
+@export var held_shadow: Vector2 = Vector2(3.0, 5.0)
+@export var slot_fill_alpha: float = 0.42
+@export var slot_edge_px: float = 2.5
+@export var reach_fill_alpha: float = 0.22
+@export var reach_hatch_alpha: float = 0.7
+@export var reach_hatch_step: float = 6.0
+@export var snap_ring_share: float = 0.9
+@export var counter_px: int = 17
+@export var counter_pad: float = 6.0
+@export var held_grow: float = 1.15
+@export var reach_ink: Color = Palette.PENCIL_PLAN_NETRUN
+## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
+@export var after_dim_alpha: float = 0.35
+## Critic r1 (raid 4): the 3D city takes the raid grade (lower value and contrast) under the marks at every raid step.
+@export var city_grade_under_marks: bool = true
 
 @export_group("Beacons")
 ## The R3 class beacon (RaidBeaconLayer's baked strips) standing on each post: the strip by class id and the socket
