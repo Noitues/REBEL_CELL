@@ -154,6 +154,11 @@ uniform float win_emit = 1.0;
 // Art (netrun street fixture): window rows over which the lit windows fade (start, length; length 0 = off) and what they keep.
 uniform vec2 win_top_fade = vec2(0.0);
 uniform float win_top_keep = 1.0;
+// Art (the netrun plate fixture, the frontage band read): faces whose corner stands within band_fade.w BU behind the line
+// band_line (x, z of a point, unit x, z away from the camera) fade toward band_fade.z from world y band_fade.x over band_fade.y BU
+// (albedo and emission); band_fade.w 0 = off (every other view).
+uniform vec4 band_fade = vec4(0.0);
+uniform vec4 band_line = vec4(0.0);
 // LOOK-TOOLBOX module 19 (a): hot buildings (hash < win_hot_bldg; 0 = off, every view but the street look, which sets it through
 // street_route.tres look.building) carry hot floor bands (win_hot_floors floors, hash < win_hot_band): a hot band lights
 // win_hot_lit of its windows, mixed win_hot_white toward white, at win_hot_k times the emission. Clustered lit blocks with whole
@@ -826,6 +831,14 @@ void fragment() {
 			ROUGHNESS = wr;
 			SPECULAR = wet_spec;
 			v_pbr = vec3(wr, 0.0, wet_spec);
+		}
+	}
+	if (band_fade.w > 0.0) {
+		float bd = dot(v_corner.xz - band_line.xy, band_line.zw);
+		if (bd > -1.0 && bd < band_fade.w) {
+			float bk = mix(1.0, band_fade.z, smoothstep(band_fade.x, band_fade.x + band_fade.y, v_world.y));
+			ALBEDO *= bk;
+			EMISSION *= bk;
 		}
 	}
 	if (bl_strength > 0.0 && !bit_on && !id_mode) {

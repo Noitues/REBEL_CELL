@@ -73,6 +73,18 @@ Defaults taken (open for the designer):
 - underground rooms sit in two section tiers (0: under the road, 1: the lower drop) at placeholder slots, a provisional
   kit per kind; build's contract should carry a tier index and slot position (see the art report);
 - the netrun facades drop the street wash and floor bands (`zr_net_building`), the shop band carries the light.
+Pass 10-11 (vs_plate_10 / 11) adds, all `CityConfig` exports, view-side only:
+- the section's lower third as two tiers: the tunnel tier recessed `zr_net_section_recess_bu` under the road with a ceiling
+  strip, lamps and pools; the lower tier dark (`zr_net_section_floor_low`), warm doorways, one stair; both floors tiled with
+  puddles reflecting their lights (`shaders/city/street_floor.gdshader`, `zr_net_floor_refl_*`);
+- road lamp posts (`zr_net_post_*`), wet streaks of the shop band (`zr_sb_refl_*`), furnished rooms (`zr_room_screen*`,
+  `zr_room_desk_*`), roof tanks and huts on frontage roofs of at most `zr_net_roof_max_floors` (`zr_net_tank_*`, `zr_net_hut*`);
+- the frontage band read: facades within the frontage block's depth fade toward black above `zr_net_band_fade_floors` over
+  grade (city_building `band_fade`, off in every other view); the plate view holds a softer post knee, lighter bloom and a
+  gentler contrast (`zr_net_post`) at exposure `zr_net_exposure` 1.35;
+- art owns build's RC3 `under_kind` -> room kit mapping: `zr_net_under_kits` (tested);
+- rooms never move or clamp on the game path (build guarantees storey < floors); the fixture's rooftop fallback for its
+  hand-listed pattern stays behind `--roof_fallback` and prints ROOF_FALLBACK whenever it fires.
 
 ### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
 Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate

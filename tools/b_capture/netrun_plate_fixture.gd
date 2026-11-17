@@ -8,6 +8,7 @@ extends Node
 ## buildings along the run, which floor, which kit), nothing placed by hand in the world.
 ##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1920x1080 \
 ##       res://tools/b_capture/netrun_plate_fixture.tscn -- --out=<dir> [--seed=7] [--pick=0] [--from=x,y,sx,sy] [--run=14]
+##       [--pitch=<deg added to the plate pitch>] [--fade=0] [--roofs=0] [--roof_fallback=0]
 ## Saves plate_view.png (the plate pose) and overview.png (a debug look from above); prints FIXTURE lines.
 
 const CITY_WAIT_CAP := 4000
@@ -16,7 +17,9 @@ const VIEW := Vector2i(1920, 1080)
 ## The fixture's rooms, along the frontage (share of the run's length), the floor (ground / mid / roof) and the node type
 ## (its kit): the plate's mix of storefront, mid-level and rooftop cutaways.
 ## `floor`: the storey (zr_floor_bu each) over the building's base the room's floor stands on; a building too low for it gets the
-## room on its roof (the plate's rooftop rooms).
+## room on its roof (the plate's rooftop rooms) -- a FIXTURE-ONLY fallback (`--roof_fallback`, on by default): the game path
+## never moves or clamps a room (build guarantees storey < floors, tested), and the fixture prints a ROOF_FALLBACK line whenever
+## it fires (the hand-listed pattern here, never rules data; if it ever fired on rules data that would be a rules bug).
 const ROOMS: Array[Dictionary] = [
 	{"at": 0.08, "floor": 3, "type": "fight"},
 	{"at": 0.28, "floor": 0, "type": "event"},
@@ -30,8 +33,8 @@ const RING_OF: Array[int] = [0, 0, 1, 2, 3, 3]
 ## How far past each end of the run (lots) the shop band goes on (the frontage fills the frame's width).
 const SHOP_EXT := 8
 ## The placeholder underground room slots (until RC2 rooms are placed there): (share of the section's length, tier 0 upper / 1 lower).
-## Their provisional dressing (designer: basement / subway / utility until build's under_kind): kit kinds.
-const UG_KINDS: Array[String] = ["server_rack", "terminal", "router", "mainframe", "terminal"]
+## Their provisional under_kind (build's RC3 street_run), dressed through the art-owned mapping CityConfig.zr_net_under_kits.
+const UG_KINDS: Array[String] = ["subway", "basement", "utility", "plaza", "basement"]
 const UG_SLOTS: Array[Vector2] = [Vector2(0.36, 0), Vector2(0.47, 0), Vector2(0.58, 0), Vector2(0.44, 1), Vector2(0.52, 1)]
 ## How deep behind the frontage (lots) the run's score counts the backdrop's buildings.
 const BEHIND := 12
@@ -47,6 +50,12 @@ var _run_len := 14
 var _look := 1.0
 ## Tools: a fixed post exposure (0 = zr_net_exposure, else the street look's).
 var _expo := 0.0
+## Tools: degrees added to the plate pose's pitch (the art lead's +-3 degree check).
+var _dpitch := 0.0
+## Tools: the frontage band fade (zr_net_band_fade_*), the frontage roof props, the fixture's rooftop room fallback.
+var _fade := true
+var _roof_props := true
+var _roof_fallback := true
 var city: CityView3D = null
 
 
@@ -64,6 +73,14 @@ func _ready() -> void:
 			_expo = float(a.trim_prefix("--expo="))
 		elif a.begins_with("--look="):
 			_look = float(a.trim_prefix("--look="))
+		elif a.begins_with("--pitch="):
+			_dpitch = float(a.trim_prefix("--pitch="))
+		elif a.begins_with("--fade="):
+			_fade = a.trim_prefix("--fade=") != "0"
+		elif a.begins_with("--roofs="):
+			_roof_props = a.trim_prefix("--roofs=") != "0"
+		elif a.begins_with("--roof_fallback="):
+			_roof_fallback = a.trim_prefix("--roof_fallback=") != "0"
 		elif a.begins_with("--run="):
 			_run_len = int(a.trim_prefix("--run="))
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -262,6 +279,8 @@ func _run() -> void:
 	var mid: Vector2 = (poly[0] + poly[poly.size() - 1]) * 0.5
 	var ground: Callable = m.ground_at
 	var cam: CityIsoCamera = BStreetStage.plate_cam(cfg, mid, look, Vector2(VIEW), ground)
+	if _dpitch != 0.0:
+		cam.pitch_deg = clampf(cam.pitch_deg + _dpitch, cam.pitch_deg - 3.0, cam.pitch_deg + 3.0)
 	print("FIXTURE run from=%s to=%s side=%s eye=%s target=%s yaw=%.1f pitch=%.1f fov=%.2f" % [str(lots[0]), str(lots[lots.size() - 1]),
 		str(sd), str(cam.eye()), str(cam.target), cam.yaw_deg, cam.pitch_deg, cam.fov_deg])
 	# the frontage buildings along the run, in order
@@ -294,9 +313,11 @@ func _run() -> void:
 			host[int(m.prisms[n]["key"])] = true
 		var h: float = cfg.zr_room_floors * cfg.zr_floor_bu
 		var y: float = base + float(int(want["floor"])) * cfg.zr_floor_bu
-		var on_roof: bool = y + h > top - cfg.zr_room_sill_bu * 2.0
+		var on_roof: bool = _roof_fallback and y + h > top - cfg.zr_room_sill_bu * 2.0
 		if on_roof:
-			y = top  # the plate's rooftop rooms: a lit box standing on the roof
+			y = top  # the plate's rooftop rooms: a lit box standing on the roof (fixture only)
+			print("FIXTURE ROOF_FALLBACK room %d floor=%d over a %.1f-floor building (fixture pattern, not rules data)" % [j + 1,
+				int(want["floor"]), (top - base) / cfg.zr_floor_bu])
 		# the prism that holds that floor (on the roof: the top one): its footprint is the wall the room opens in
 		var foot := PackedVector2Array()
 		for n in ps:
@@ -356,7 +377,8 @@ func _run() -> void:
 	# the ground's section in front of the street (the plate's lower third), one placeholder underground room slot
 	var ug: Array[Dictionary] = []
 	for slot: Vector2 in UG_SLOTS:
-		ug.append({"at": slot.x, "tier": int(slot.y), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0, "kind": UG_KINDS[ug.size() % UG_KINDS.size()]})
+		var uk: String = UG_KINDS[ug.size() % UG_KINDS.size()]
+		ug.append({"at": slot.x, "tier": int(slot.y), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0, "kind": String(cfg.zr_net_under_kits.get(uk, "terminal"))})
 	var sec: Dictionary = BStreetStage.section_of(cfg, cam, mid, head, look, ground)
 	rooms3d.show_section(sec, ug)
 	city.show_outer_ground(false)  # the plane round the city would lid the cut (B2: the street close-up hides it)
@@ -380,16 +402,67 @@ func _run() -> void:
 		if low < 0:
 			continue
 		var sw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5))
-		shop_in.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]), "street": Vector2(sw.x, sw.z)})
+		shop_in.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]), "street": Vector2(sw.x, sw.z),
+			"cell": bm.cells[k]})
 	var room_boxes: Array[Dictionary] = []
 	for r: Dictionary in recs:
 		room_boxes.append(r["box"])
 	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(cfg, shop_in)
 	rooms3d.show_shops(shops, room_boxes)
 	print("FIXTURE shops=%d of %d buildings" % [shops.size(), shop_in.size()])
+	# the roof props on the lower frontage buildings in frame (their top prism)
+	var roofs: Array[Dictionary] = []
+	if _roof_props:
+		for sh: Dictionary in shops:
+			var k2: int = int(sh["key"])
+			var cell: Rect2i = Rect2i()
+			for si: Dictionary in shop_in:
+				if int(si["key"]) == k2:
+					cell = si["cell"]
+			# the roof of the building's base prism (its widest; the setback crowns over it are too small for props)
+			var ps2: Array[int] = _prisms_on(m, cell)
+			var base2: float = INF
+			var hi_n: int = -1
+			for n2 in ps2:
+				if hi_n < 0 or float(m.prisms[n2]["y0"]) < float(m.prisms[hi_n]["y0"]) - 0.001:
+					hi_n = n2
+				base2 = minf(base2, float(m.prisms[n2]["y0"]))
+			if hi_n < 0:
+				continue
+			var top2: float = float(m.prisms[hi_n]["y0"]) + float(m.prisms[hi_n]["h"])
+			if top2 - base2 > cfg.zr_net_roof_max_floors * cfg.zr_floor_bu:
+				continue
+			roofs.append({"poly": m.prisms[hi_n]["poly"], "top": top2, "n": sh["n"], "key": k2})
+			print("FIXTURE   roof key=%d top=%.1f floors=%.1f at=%s" % [k2, top2, (top2 - base2) / cfg.zr_floor_bu, str((m.prisms[hi_n]["poly"] as PackedVector2Array)[0])])
+		rooms3d.show_roofs(roofs)
+	print("FIXTURE roofs=%d" % roofs.size())
 	city.set_iso(cam)
 	if _look > 0.0:
 		_street_look()
+		# the frontage band read: facades near the frontage line fade toward black above zr_net_band_fade_floors over the grade
+		if _fade and cfg.zr_net_band_fade_depth_bu > 0.0:
+			var fw2: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 0.5)
+			var lw2: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 1.5) - fw2
+			var ln2 := Vector2(lw2.x, lw2.z).normalized()
+			var g0: float = float(sec["grade"])
+			# the depth of the frontage block: lots from the frontage to the next street behind it (the deepest along the run)
+			var depth_bu: float = cfg.zr_net_band_fade_depth_bu
+			if cfg.zr_net_band_fade_block:
+				var deep: int = 1
+				for l: Vector2i in lots:
+					var k3: int = 1
+					while k3 < 40 and not _street(bm, l + sd * k3) and bm.rect.has_point(l + sd * k3):
+						k3 += 1
+					deep = maxi(deep, k3 - 1)
+				depth_bu = float(deep) * cfg.lot_bu
+				print("FIXTURE band fade block depth=%d lots (%.1f BU)" % [deep, depth_bu])
+			_held[0][1]["band_fade"] = Vector4(g0 + cfg.zr_net_band_fade_floors * cfg.zr_floor_bu, cfg.zr_net_band_fade_len * cfg.zr_floor_bu,
+				cfg.zr_net_band_fade_keep, depth_bu)
+			_held[0][1]["band_line"] = Vector4(fw2.x, fw2.z, ln2.x, ln2.y)
+		if city.post_material() != null and cfg.zr_net_wr_march != Vector4.ZERO:
+			var post: Dictionary = {"aaa_wr_march": cfg.zr_net_wr_march, "aaa_wr_shape": cfg.zr_net_wr_shape}
+			post.merge(cfg.zr_net_post, true)
+			_held.append([city.post_material(), post])
 	await _frames(SETTLE)
 	await _shot("plate_view.png")
 	var e: Vector3 = cam.eye()

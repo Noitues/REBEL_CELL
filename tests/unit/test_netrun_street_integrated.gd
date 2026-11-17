@@ -306,3 +306,10 @@ func test_the_plate_camera_and_the_section_follow_config() -> void:
 	assert_almost_eq((sec["a"] as Vector2).distance_to(sec["b"]), _cfg.zr_net_frame_w_bu * _cfg.zr_net_section_len_k, 0.01)
 	assert_true(float(sec["width"]) >= _cfg.lot_bu, "reaches at least a lot toward the camera")
 	assert_almost_eq(((sec["b"] as Vector2) - (sec["a"] as Vector2)).dot(sec["look"]), 0.0, 0.01, "the cut runs along the street")
+
+
+func test_under_kind_maps_to_a_room_kit_kind() -> void:
+	# art owns build's under_kind -> room kit mapping (RC3 street_run underground rooms): every kind build names has a kit
+	for uk: String in ["basement", "subway", "utility", "plaza"]:
+		assert_true(_cfg.zr_net_under_kits.has(uk), "under_kind %s mapped" % uk)
+		assert_true(StreetRoomKit.KINDS.has(String(_cfg.zr_net_under_kits.get(uk, ""))), "under_kind %s -> a StreetRoomKit kind" % uk)

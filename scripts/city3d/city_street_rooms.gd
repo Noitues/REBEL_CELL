@@ -14,6 +14,7 @@ const ROOM_SHADER := preload("res://shaders/city/route_room.gdshader")
 const LINK_SHADER := preload("res://shaders/city/street_link.gdshader")
 const GLOW_SHADER := preload("res://shaders/city/street_glow.gdshader")
 const FLAT_SHADER := preload("res://shaders/city/street_flat.gdshader")
+const FLOOR_SHADER := preload("res://shaders/city/street_floor.gdshader")
 ## The city shaders that carry the cut (street_room_cut.gdshaderinc).
 const CUT_SHADERS: Array[String] = ["res://shaders/city/city_building.gdshader", "res://shaders/city/city_ground.gdshader",
 	"res://shaders/city/wet_street.gdshader", "res://shaders/city/city_zr_road.gdshader", "res://shaders/city/city_zoom_layer.gdshader",
@@ -31,6 +32,7 @@ var _scan_in: int = 0
 var _apron: Node3D = null
 var _shops: Node3D = null
 var _section: Node3D = null
+var _roofs: Node3D = null
 ## The section's ground cut (whole-box face cuts, appended to the room boxes in the shader arrays).
 var _sec_boxes: Array[Dictionary] = []
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
@@ -87,6 +89,8 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			lamp.global_position = lc - Vector3(lt.x, 0.0, lt.y) * ((box["half"] as Vector3).z + _cfg.zr_walk_off_bu)
 		if mesh != null:
 			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
+		if r.has("prop") and not ug:
+			_room_glows(box)
 		if ug:
 			_add_mesh("Shaft_%d" % int(r["id"]), _shaft(box, kit_h, (r["col"] as Color) * _cfg.zr_room_shaft_k), 1.0)
 		if String(r.get("sign", "")) != "":
@@ -118,6 +122,52 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		link_count += 1
 	_scan_in = 0
 	_push()
+
+
+## Art (the plate's furnished rooms): a screen's glow on the back wall of `box` (a lit screen and its halo) and a desk lamp's
+## warm spot on the floor, so the room reads as furnished at frame size.
+func _room_glows(box: Dictionary) -> void:
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var y0: float = float(box["base"])
+	var cc := Vector2(c.x, c.z)
+	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var glow: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var bw: Vector2 = cc + t * (h.z - _cfg.zr_link_lift_bu) + s * (h.x * _cfg.zr_room_screen_at)
+	var sw: Vector2 = s * (_cfg.zr_room_screen_w_bu * 0.5)
+	var sy0: float = y0 + _cfg.zr_room_screen_y_bu
+	var sy1: float = sy0 + _cfg.zr_room_screen_h_bu
+	_quad(lit, _w(bw - sw, sy0), _w(bw + sw, sy0), _w(bw + sw, sy1), _w(bw - sw, sy1), _cfg.zr_room_screen)
+	var hw: Vector2 = sw * 2.2
+	var hy: float = (sy1 - sy0) * 1.6
+	var bg: Vector2 = bw - t * _cfg.zr_link_lift_bu
+	_quad(glow, _w(bg - hw, sy0 - hy), _w(bg + hw, sy0 - hy), _w(bg + hw, sy1 + hy), _w(bg - hw, sy1 + hy), _cfg.zr_room_screen)
+	var dr: float = _cfg.zr_room_desk_r_bu
+	var dp: Vector2 = cc - s * (h.x * _cfg.zr_room_screen_at) + t * (h.z * 0.3)
+	var yd: float = y0 + _cfg.zr_link_lift_bu
+	_quad(glow, _w(dp - s * dr - t * dr, yd), _w(dp + s * dr - t * dr, yd), _w(dp + s * dr + t * dr, yd), _w(dp - s * dr + t * dr, yd), _cfg.zr_room_desk_lamp)
+	for part: Array in [[lit, LINK_SHADER, _cfg.zr_room_screen_gain], [glow, GLOW_SHADER, _cfg.zr_room_glow_gain]]:
+		var arr: Array = part[0]
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = arr[0]
+		arrays[Mesh.ARRAY_COLOR] = arr[1]
+		arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.name = "RoomGlow"
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = part[1]
+		mat.set_shader_parameter(&"gain", float(part[2]))
+		if part[1] == GLOW_SHADER:
+			mat.set_shader_parameter(&"radial", true)
+		mi.material_override = mat
+		add_child(mi)
 
 
 ## The room kit colour of `kind` (content/config/street_route.tres rooms.colors; an elite router its "elite" colour).
@@ -188,7 +238,7 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
-		if ch == _apron or ch == _shops or ch == _section:
+		if ch == _apron or ch == _shops or ch == _section or ch == _roofs:
 			continue
 		remove_child(ch)
 		ch.queue_free()
@@ -472,6 +522,7 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var glow: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var refl: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var tops: Array[Vector3] = []
 	for sh: Dictionary in shops:
 		var a: Vector2 = sh["a"]
@@ -511,6 +562,21 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o + aw, y1 - dy), _w(a + o + aw, y1 - dy), Color(col * _cfg.zr_sb_awning_k, 1.0))
 		var yg: float = float(sh["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
 		_quad(glow, _w(a + o, yg), _w(b + o, yg), _w(b + o + sp, yg), _w(a + o + sp, yg), col)
+		# the wet road's reflections of the band: broken streaks out across the road under the storefront, the fascia and the blade
+		var face: float = a.distance_to(b)
+		var ud: Vector2 = (b - a) / maxf(face, 0.001)
+		var segs: int = maxi(1, _cfg.zr_sb_refl_segs)
+		var seg_l: float = _cfg.zr_sb_refl_bu / float(segs)
+		var yr: float = yg - _cfg.zr_net_walk_rise_bu
+		for st: Vector2 in [Vector2(0.3, 0.0), Vector2(0.7, 1.0), Vector2(0.9, 2.0)]:
+			var sc: Color = col if st.y < 1.5 else _cfg.zr_sb_cols[(int(sh["col"]) + 2) % _cfg.zr_sb_cols.size()]
+			var sx: Vector2 = a + ud * (face * st.x)
+			var hw: Vector2 = ud * (face * _cfg.zr_sb_refl_w_k * (0.5 if st.y < 0.5 else 0.25))
+			for j in segs:
+				var d0: float = _cfg.zr_sb_refl_from_bu + seg_l * float(j)
+				var d1: float = d0 + seg_l * _cfg.zr_sb_refl_fill
+				var fk: float = 1.0 - float(j) / float(segs)
+				_quad(refl, _w(sx - hw + n * d0, yr), _w(sx + hw + n * d0, yr), _w(sx + hw + n * d1, yr), _w(sx - hw + n * d1, yr), Color(sc * fk, 1.0))
 		# a blade sign standing out from the wall by the shop's right end, over the fascia, in the next colour along
 		var bc: Color = _cfg.zr_sb_cols[(int(sh["col"]) + 2) % _cfg.zr_sb_cols.size()]
 		var sdir: Vector2 = (b - a).normalized()
@@ -578,7 +644,8 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 			dark[0] = v
 			dark[1] = cs
 			dark[2] = uv
-	for part: Array in [[lit, LINK_SHADER, _cfg.zr_sb_gain], [glow, GLOW_SHADER, _cfg.zr_sb_spill_gain], [dark, FLAT_SHADER, 1.0]]:
+	for part: Array in [[lit, LINK_SHADER, _cfg.zr_sb_gain], [glow, GLOW_SHADER, _cfg.zr_sb_spill_gain], [dark, FLAT_SHADER, 1.0],
+			[refl, GLOW_SHADER, _cfg.zr_sb_refl_gain]]:
 		var arr: Array = part[0]
 		if (arr[0] as PackedVector3Array).is_empty():
 			continue
@@ -597,6 +664,104 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		mat.set_shader_parameter(&"gain", float(part[2]))
 		mi.material_override = mat
 		_shops.add_child(mi)
+
+
+## Art (netrun plate pass 10, the frontage band shows its roofs): roof props on the lower frontage buildings. `roofs`: per
+## building {poly: PackedVector2Array (world x/z, its top prism), top: float (roof y), n: Vector2 (unit, toward the street),
+## key: int}: a water tank on legs toward the back (zr_net_tank_*, a warm lit rim), a rooftop room toward the front (zr_net_hut)
+## with a lit window facing the street and its pool on the roof. [] removes them.
+func show_roofs(roofs: Array[Dictionary]) -> void:
+	if _roofs != null:
+		_roofs.queue_free()
+		_roofs = null
+	if roofs.is_empty() or _view == null:
+		return
+	_roofs = Node3D.new()
+	_roofs.name = "Roofs"
+	add_child(_roofs)
+	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var glow: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	for rf: Dictionary in roofs:
+		var poly: PackedVector2Array = rf["poly"]
+		if poly.size() < 3:
+			continue
+		var n: Vector2 = rf["n"]
+		var sd := Vector2(-n.y, n.x)
+		var top: float = float(rf["top"])
+		var key: int = int(rf["key"])
+		var c := Vector2.ZERO
+		for p in poly:
+			c += p
+		c /= float(poly.size())
+		# the footprint's half extents along the street (sd) and across it (n)
+		var ex := 0.0
+		var ey := 0.0
+		for p in poly:
+			ex = maxf(ex, absf((p - c).dot(sd)))
+			ey = maxf(ey, absf((p - c).dot(n)))
+		var side: float = 1.0 if posmod(key * 31 + 7, 2) == 0 else -1.0
+		# the water tank, toward the back and to one side
+		var tr: float = _cfg.zr_net_tank_r_bu
+		if ex > tr * 2.0 and ey > tr * 2.0:
+			var tc: Vector2 = c + sd * side * (ex - tr * 1.3) - n * (ey - tr * 1.3)
+			var y0: float = top + _cfg.zr_net_tank_leg_bu
+			var y1: float = y0 + _cfg.zr_net_tank_h_bu
+			for i in 8:
+				var a0: float = TAU * float(i) / 8.0
+				var a1: float = TAU * float(i + 1) / 8.0
+				var p0: Vector2 = tc + Vector2(cos(a0), sin(a0)) * tr
+				var p1: Vector2 = tc + Vector2(cos(a1), sin(a1)) * tr
+				# lighter on the street side (lit from the band below)
+				var fk: float = 0.7 + 0.5 * maxf(((p0 + p1) * 0.5 - tc).normalized().dot(n), 0.0)
+				_quad(dark, _w(p0, y0), _w(p1, y0), _w(p1, y1), _w(p0, y1), Color(_cfg.zr_net_tank_col * fk, 1.0))
+				_quad(dark, _w(p0, y1), _w(p1, y1), _w(tc, y1 + tr * 0.6), _w(tc, y1 + tr * 0.6), Color(_cfg.zr_net_tank_col * fk * 0.8, 1.0))
+				_quad(lit, _w(p0, y0), _w(p1, y0), _w(p1, y0 + 0.12), _w(p0, y0 + 0.12), _cfg.zr_net_tank_rim)
+			for lg: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+				var lp: Vector2 = tc + (sd * lg.x + n * lg.y) * tr * 0.7
+				var lw: Vector2 = sd * 0.08
+				_quad(dark, _w(lp - lw, top), _w(lp + lw, top), _w(lp + lw, y0), _w(lp - lw, y0), _cfg.zr_net_post_col)
+		# the rooftop room, toward the front on the other side
+		var hut: Vector3 = _cfg.zr_net_hut
+		if ex > hut.x * 0.9 and ey > hut.z * 0.9:
+			var hc: Vector2 = c - sd * side * (ex - hut.x * 0.6) + n * (ey - hut.z * 0.6)
+			var hx: Vector2 = sd * hut.x * 0.5
+			var hz: Vector2 = n * hut.z * 0.5
+			var yh: float = top + hut.y
+			var col: Color = _cfg.zr_net_hut_col
+			_quad(dark, _w(hc - hx + hz, top), _w(hc + hx + hz, top), _w(hc + hx + hz, yh), _w(hc - hx + hz, yh), col)
+			_quad(dark, _w(hc - hx - hz, top), _w(hc - hx + hz, top), _w(hc - hx + hz, yh), _w(hc - hx - hz, yh), Color(col * 0.7, 1.0))
+			_quad(dark, _w(hc + hx - hz, top), _w(hc + hx + hz, top), _w(hc + hx + hz, yh), _w(hc + hx - hz, yh), Color(col * 0.7, 1.0))
+			_quad(dark, _w(hc - hx - hz, yh), _w(hc + hx - hz, yh), _w(hc + hx + hz, yh), _w(hc - hx + hz, yh), Color(col * 1.3, 1.0))
+			var wo: Vector2 = hz + n * _cfg.zr_link_lift_bu
+			var ww: Vector2 = hx * 0.55
+			_quad(lit, _w(hc - ww + wo, top + hut.y * 0.3), _w(hc + ww + wo, top + hut.y * 0.3), _w(hc + ww + wo, top + hut.y * 0.75),
+				_w(hc - ww + wo, top + hut.y * 0.75), _cfg.zr_net_hut_win)
+			var pr: float = hut.x * 0.9
+			var pc: Vector2 = hc + hz + n * pr * 0.5
+			var yp: float = top + _cfg.zr_link_lift_bu
+			_quad(glow, _w(pc - sd * pr - n * pr, yp), _w(pc + sd * pr - n * pr, yp), _w(pc + sd * pr + n * pr, yp), _w(pc - sd * pr + n * pr, yp), _cfg.zr_net_hut_win)
+	for part: Array in [[dark, FLAT_SHADER, 1.0], [lit, LINK_SHADER, _cfg.zr_net_hut_gain], [glow, GLOW_SHADER, _cfg.zr_net_section_pool_gain]]:
+		var arr: Array = part[0]
+		if (arr[0] as PackedVector3Array).is_empty():
+			continue
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = arr[0]
+		arrays[Mesh.ARRAY_COLOR] = arr[1]
+		arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = part[1]
+		mat.set_shader_parameter(&"gain", float(part[2]))
+		if part[1] == GLOW_SHADER:
+			mat.set_shader_parameter(&"radial", true)
+		mi.material_override = mat
+		_roofs.add_child(mi)
 
 
 static func _w(p: Vector2, y: float) -> Vector3:
@@ -658,6 +823,12 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	_sec_boxes.append({"box": box, "ring": Color(0, 0, 0, 0), "open": 1.0, "reach": -_cfg.zr_net_section_eps_bu, "ring_on": false})
 	var flat: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var pools: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	# the tier floors (street_floor: tiles, puddles, the reflections of the tier's lights) and their light sources
+	var floor_u: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var floor_l: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var src_u: Array[Vector4] = []
+	var src_l: Array[Vector4] = []
 	var wall: Color = _cfg.zr_net_section_wall
 	var flo: Color = _cfg.zr_net_section_floor
 	var lamp: Color = _cfg.zr_net_section_lamp
@@ -665,16 +836,39 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		_quad(arr, _w(p0, y0), _w(p1, y0), _w(p1, y1), _w(p0, y1), c)
 	var hq := func(arr: Array, p0: Vector2, p1: Vector2, off0: float, off1: float, y: float, c: Color) -> void:
 		_quad(arr, _w(p0 + to * off0, y), _w(p1 + to * off0, y), _w(p1 + to * off1, y), _w(p0 + to * off1, y), c)
-	# the road slab's cut face and the upper tier's back wall (at the curb)
+	# the road slab's cut face (at the curb) and the upper (tunnel) tier's back wall, recessed `recess` BU under the road: the
+	# slab's lip hides its top, the floor runs back under it (the plate's tunnel reads deep)
 	vq.call(flat, a, b, ys, g, _cfg.zr_net_section_poche)
 	var rh: float = _cfg.zr_room_floors * _cfg.zr_floor_bu
+	var rc: float = _cfg.zr_net_section_recess_bu
+	var ar: Vector2 = a - to * rc
+	var br: Vector2 = b - to * rc
 	var holes: Array = [[], []]  # per tier: [t0, t1] along the section (BU from its start)
 	for slot: Dictionary in ug:
 		var tc: float = length * float(slot["at"])
 		(holes[clampi(int(slot.get("tier", 1)), 0, 1)] as Array).append([tc - float(slot["w"]) * 0.5, tc + float(slot["w"]) * 0.5])
-	_holed_wall(flat, a, s_dir, length, yu, minf(yu + rh, ys), ys, holes[0], wall)
-	# the upper floor, its rails and its dashed platform edge
-	hq.call(flat, a, b, 0.0, wu, yu, flo)
+	_holed_wall(flat, ar, s_dir, length, yu, minf(yu + rh, ys), ys, holes[0], wall)
+	# the slab's underside over the recess (the tunnel ceiling), dark
+	hq.call(flat, a, b, -rc, 0.0, ys, Color(wall * _cfg.zr_net_section_ceil_k, 1.0))
+	# the upper floor (back under the slab to the recessed wall), its rails and its dashed platform edge
+	hq.call(floor_u, a, b, -rc, wu, yu, flo)
+	# the ceiling strip hung under the slab's lip, its lamp sprites at an even pitch, each lamp's pool on the platform floor
+	var sp_y: float = ys - _cfg.zr_net_section_strip_bu
+	vq.call(lit, a + to * _cfg.zr_net_section_proud_bu, b + to * _cfg.zr_net_section_proud_bu, sp_y, ys, _cfg.zr_net_section_strip)
+	var lpitch: float = maxf(_cfg.zr_net_section_lamp_pitch_bu, 0.5)
+	var ln: int = maxi(1, int(length / lpitch))
+	var lz: float = _cfg.zr_net_section_lamp_sz_bu
+	var pr: float = _cfg.zr_net_section_tpool_bu * 0.5
+	for k in ln:
+		var lc: Vector2 = a + s_dir * ((float(k) + 0.5) * lpitch) + to * (_cfg.zr_net_section_proud_bu * 2.0)
+		vq.call(lit, lc - s_dir * lz, lc + s_dir * lz, sp_y - lz * 0.6, sp_y + lz * 0.2, lamp)
+		src_u.append(Vector4(lc.x, lc.y, lz * 2.0, 1.0))
+		var hl: float = lz * _cfg.zr_net_section_halo_k
+		vq.call(pools, lc - s_dir * hl + to * 0.05, lc + s_dir * hl + to * 0.05, sp_y - hl * 0.7, sp_y + hl * 0.5, lamp)
+		var pc: Vector2 = a + s_dir * ((float(k) + 0.5) * lpitch) + to * ((wu - rc) * 0.5)
+		var yp: float = yu + _cfg.zr_link_lift_bu
+		_quad(pools, _w(pc - s_dir * pr - to * pr, yp), _w(pc + s_dir * pr - to * pr, yp), _w(pc + s_dir * pr + to * pr, yp),
+			_w(pc - s_dir * pr + to * pr, yp), _cfg.zr_net_section_tpool)
 	for k: float in _cfg.zr_net_section_rails:
 		hq.call(lit, a, b, wu * k - _cfg.zr_walk_rail_w_bu, wu * k + _cfg.zr_walk_rail_w_bu, yu + _cfg.zr_link_lift_bu, Color(wall * _cfg.zr_net_section_rail_k, 1.0))
 	var pitch: float = maxf(_cfg.zr_net_section_lamp_bu, 0.1)
@@ -683,18 +877,39 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		var p0: Vector2 = a + s_dir * (float(k) * pitch)
 		var p1: Vector2 = p0 + s_dir * (pitch * 0.5)
 		hq.call(lit, p0, p1, wu - _cfg.zr_net_section_edge_bu * 2.0, wu - _cfg.zr_net_section_edge_bu, yu + _cfg.zr_link_lift_bu, _cfg.zr_net_section_stripe)
-		# the ceiling lights along the top of the back wall, the pipes under them
-		var c: Vector2 = a + s_dir * ((float(k) + 0.5) * pitch) + to * _cfg.zr_net_section_proud_bu
-		var lw: Vector2 = s_dir * _cfg.zr_net_lamp_bu
-		vq.call(lit, c - lw, c + lw, ys - _cfg.zr_net_lamp_bu * 1.5, ys - _cfg.zr_net_lamp_bu * 0.5, lamp)
+	# the pipes along the recessed back wall
 	for py: float in _cfg.zr_net_section_pipes:
 		var y: float = yu + (ys - yu) * py
-		vq.call(lit, a + to * _cfg.zr_net_section_proud_bu, b + to * _cfg.zr_net_section_proud_bu, y, y + _cfg.zr_net_section_pipe_bu, Color(wall * _cfg.zr_net_section_pipe_k, 1.0))
+		vq.call(lit, ar + to * _cfg.zr_net_section_proud_bu, br + to * _cfg.zr_net_section_proud_bu, y, y + _cfg.zr_net_section_pipe_bu, Color(wall * _cfg.zr_net_section_pipe_k, 1.0))
 	# the drop to the lower tier with its lit openings, the lower floor
 	var da: Vector2 = a + to * wu
 	var db: Vector2 = b + to * wu
-	_holed_wall(flat, da, s_dir, length, yl, minf(yl + rh, yu), yu, holes[1], Color(wall * _cfg.zr_net_section_drop_k, 1.0))
-	hq.call(flat, a, b, wu, w, yl, Color(flo * _cfg.zr_net_section_drop_k, 1.0))
+	var lowk: float = _cfg.zr_net_section_drop_k * _cfg.zr_net_section_low_k
+	_holed_wall(flat, da, s_dir, length, yl, minf(yl + rh, yu), yu, holes[1], Color(wall * lowk, 1.0))
+	hq.call(floor_l, a, b, wu, w, yl, _cfg.zr_net_section_floor_low)
+	# the stairs down from the platform edge to the lower tier at one point (the plate's), lit rails, a lamp pool at their foot
+	var st_t: float = length * _cfg.zr_net_section_stair_at
+	var rise: float = yu - yl
+	var nst: int = maxi(2, int(rise / maxf(_cfg.zr_net_section_stair_rise_bu, 0.05)))
+	var run_bu: float = rise * _cfg.zr_net_section_stair_run_k
+	var sw: Vector2 = s_dir * (_cfg.zr_net_section_stair_w_bu * 0.5)
+	var sc: Vector2 = da + s_dir * st_t
+	for i in nst:
+		var y_t: float = yu - rise * float(i + 1) / float(nst)
+		var o0: float = run_bu * float(i) / float(nst)
+		var o1: float = run_bu * float(i + 1) / float(nst)
+		vq.call(flat, sc - sw + to * o0, sc + sw + to * o0, y_t, y_t + rise / float(nst), Color(_cfg.zr_net_section_stair_col * _cfg.zr_net_section_stair_riser_k, 1.0))
+		hq.call(flat, sc - sw + to * 0.0, sc + sw, o0 + 0.0, o1, y_t, _cfg.zr_net_section_stair_col)
+	for sg: float in [-1.0, 1.0]:
+		var r0: Vector2 = sc + sw * sg * 1.05
+		var rail_h: float = _cfg.zr_walk_rail_bu
+		var rw: float = _cfg.zr_walk_rail_w_bu
+		_quad(lit, _w(r0, yu + rail_h), _w(r0, yu + rail_h - rw * 2.0), _w(r0 + to * run_bu, yl + rail_h - rw * 2.0), _w(r0 + to * run_bu, yl + rail_h),
+			_cfg.zr_net_section_stair_rail)
+	var fpc: Vector2 = sc + to * (run_bu + pr * 0.6)
+	src_l.append(Vector4(sc.x + to.x * run_bu, sc.y + to.y * run_bu, _cfg.zr_net_section_stair_w_bu * 0.5, 0.6))
+	_quad(pools, _w(fpc - s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc + s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu),
+		_w(fpc + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), Color(_cfg.zr_net_section_warm_open, 1.0))
 	var every: int = maxi(1, _cfg.zr_net_section_open_every)
 	var oh: float = (yu - yl) * _cfg.zr_net_section_open_h_k
 	for k in n:
@@ -706,16 +921,26 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		for h: Array in holes[1]:
 			if ot + ow_bu > float(h[0]) and ot - ow_bu < float(h[1]):
 				in_slot = true
+		if absf(ot - st_t) < ow_bu + _cfg.zr_net_section_stair_w_bu:
+			in_slot = true
 		if in_slot:
-			continue  # a room slot stands there
+			continue  # a room slot or the stairs stand there
 		var c: Vector2 = da + s_dir * ot + to * _cfg.zr_net_section_proud_bu
 		var ow: Vector2 = s_dir * ow_bu
-		vq.call(lit, c - ow, c + ow, yl, yl + oh, Color(lamp * _cfg.zr_net_section_open_k, 1.0))
+		# a few warm openings (a doorway's light and its pool on the lower floor)
+		vq.call(lit, c - ow, c + ow, yl, yl + oh, Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_k, 1.0))
+		src_l.append(Vector4(c.x, c.y, ow_bu * 1.3, 1.0))
+		vq.call(pools, c - ow * 2.2 + to * 0.05, c + ow * 2.2 + to * 0.05, yl, yl + oh * 1.5, Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_pool_k, 1.0))
+		var op: Vector2 = c + to * pr * 0.7
+		var opr: float = pr * 0.7
+		_quad(pools, _w(op - s_dir * opr - to * opr, yl + _cfg.zr_link_lift_bu), _w(op + s_dir * opr - to * opr, yl + _cfg.zr_link_lift_bu),
+			_w(op + s_dir * opr + to * opr, yl + _cfg.zr_link_lift_bu), _w(op - s_dir * opr + to * opr, yl + _cfg.zr_link_lift_bu),
+			Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_pool_k, 1.0))
 	# the underground room slots: a lit box let into its tier's wall (0 the upper tier's back wall under the road, 1 the drop
 	# wall), open toward the camera through the hole left in the wall
 	for slot: Dictionary in ug:
 		var up: bool = int(slot.get("tier", 1)) == 0
-		var c: Vector2 = (a if up else da) + s_dir * (length * float(slot["at"]))
+		var c: Vector2 = (ar if up else da) + s_dir * (length * float(slot["at"]))
 		var hw: Vector2 = s_dir * (float(slot["w"]) * 0.5)
 		var sdepth: float = _cfg.zr_room_depth_bu * _cfg.zr_net_section_slot_depth_k
 		var deep: Vector2 = -to * sdepth
@@ -741,7 +966,28 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 			mat.set_shader_parameter(&"frame_k", 0.0)
 			mi.material_override = mat
 			_section.add_child(mi)
-	for part: Array in [[flat, _cfg.zr_net_section_gain], [lit, _cfg.zr_net_section_lit_gain]]:
+	# the road's lamp posts at an even pitch along the near curb: a dark pole, an arm out over the road, a lit head, its pool
+	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var ppitch: float = maxf(_cfg.zr_net_post_pitch_bu, 1.0)
+	var pn: int = maxi(1, int(length / ppitch))
+	var pw: Vector2 = s_dir * (_cfg.zr_net_post_w_bu * 0.5)
+	var rpr: float = _cfg.zr_net_post_pool_bu * 0.5
+	for k in pn:
+		var p: Vector2 = a + s_dir * ((float(k) + 0.5) * ppitch) - to * _cfg.zr_net_post_in_bu
+		var yt: float = g + _cfg.zr_net_post_h_bu
+		vq.call(dark, p - pw, p + pw, g, yt, _cfg.zr_net_post_col)
+		var hp: Vector2 = p - to * _cfg.zr_net_post_arm_bu
+		_quad(dark, _w(p, yt), _w(hp, yt), _w(hp, yt - _cfg.zr_net_post_w_bu), _w(p, yt - _cfg.zr_net_post_w_bu), _cfg.zr_net_post_col)
+		var hz: float = _cfg.zr_net_post_head_bu
+		vq.call(lit, hp - s_dir * hz, hp + s_dir * hz, yt - _cfg.zr_net_post_w_bu - hz * 0.4, yt - _cfg.zr_net_post_w_bu, _cfg.zr_net_post_lamp)
+		var hh: float = hz * _cfg.zr_net_section_halo_k
+		vq.call(pools, hp - s_dir * hh - to * 0.05, hp + s_dir * hh - to * 0.05, yt - hh, yt + hh * 0.6, _cfg.zr_net_post_lamp)
+		var yr: float = g + _cfg.zr_link_lift_bu
+		_quad(pools, _w(hp - s_dir * rpr - to * rpr, yr), _w(hp + s_dir * rpr - to * rpr, yr), _w(hp + s_dir * rpr + to * rpr, yr),
+			_w(hp - s_dir * rpr + to * rpr, yr), Color(_cfg.zr_net_post_lamp * _cfg.zr_net_post_pool_k, 1.0))
+	for part: Array in [[flat, _cfg.zr_net_section_gain, FLAT_SHADER], [lit, _cfg.zr_net_section_lit_gain, FLAT_SHADER], [dark, 1.0, FLAT_SHADER],
+			[pools, _cfg.zr_net_section_pool_gain, GLOW_SHADER], [floor_u, _cfg.zr_net_section_gain, FLOOR_SHADER, src_u, lamp, _cfg.zr_net_floor_refl_u],
+			[floor_l, 1.0, FLOOR_SHADER, src_l, _cfg.zr_net_section_warm_open, _cfg.zr_net_floor_refl_l]]:
 		var arr: Array = part[0]
 		if (arr[0] as PackedVector3Array).is_empty():
 			continue
@@ -756,8 +1002,24 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		mi.mesh = mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := ShaderMaterial.new()
-		mat.shader = FLAT_SHADER
+		mat.shader = part[2]
 		mat.set_shader_parameter(&"gain", float(part[1]))
+		if part[2] == GLOW_SHADER:
+			mat.set_shader_parameter(&"radial", true)
+		if part[2] == FLOOR_SHADER:
+			var srcs: Array[Vector4] = part[3]
+			var packed: Array[Vector4] = srcs.slice(0, mini(srcs.size(), 24))
+			packed.resize(24)
+			mat.set_shader_parameter(&"axis_s", s_dir)
+			mat.set_shader_parameter(&"axis_t", to)
+			mat.set_shader_parameter(&"n_src", mini(srcs.size(), 24))
+			mat.set_shader_parameter(&"src", PackedVector4Array(packed))
+			mat.set_shader_parameter(&"refl_col", Vector3((part[4] as Color).r, (part[4] as Color).g, (part[4] as Color).b))
+			var fl: Vector4 = part[5]
+			mat.set_shader_parameter(&"refl_gain", fl.x)
+			mat.set_shader_parameter(&"refl_len", fl.y)
+			mat.set_shader_parameter(&"puddle_cov", fl.z)
+			mat.set_shader_parameter(&"tile", fl.w)
 		mi.material_override = mat
 		_section.add_child(mi)
 	_scan_in = 0
