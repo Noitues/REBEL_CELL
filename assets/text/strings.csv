@@ -54,6 +54,7 @@ keys,en
 %d lost,%d lost
 %d more choices change nothing,%d more choices change nothing
 %d netruns,%d netruns
+%d not placed,%d not placed
 %d of %d %s,%d of %d %s
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d powered,%d powered
@@ -143,6 +144,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s devices: %s (%d/%d),%s devices: %s (%d/%d)
 %s doesn't fit %s. It fits Slot %s: pick it on the spinner.,%s doesn't fit %s. It fits Slot %s: pick it on the spinner.
 %s enters at %s.,%s enters at %s.
+%s falls back,%s falls back
 %s falls: no sentry,%s falls: no sentry
 %s finds no locked route to open near %s.,%s finds no locked route to open near %s.
 "%s fits no slot. Pick another, or Skip.","%s fits no slot. Pick another, or Skip."
@@ -1649,7 +1651,6 @@ HQ %d / %d"
 "DEFENSE
 RAID PENDING","DEFENSE
 RAID PENDING"
-DEFENSE SLOTS,DEFENSE SLOTS
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
 DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
@@ -1816,7 +1817,7 @@ ENTRY POINT,ENTRY POINT
 ENTRY SITES,ENTRY SITES
 EQUIPMENT LOST TO HOSTILES,EQUIPMENT LOST TO HOSTILES
 ESC,ESC
-EVACUATE %s,EVACUATE %s
+EVACUATE,EVACUATE
 EVENT,EVENT
 EVENT LOOT,EVENT LOOT
 "EXHAUST: once played, the card leaves your deck for this fight.","EXHAUST: once played, the card leaves your deck for this fight."
@@ -2400,6 +2401,7 @@ LEGAL,LEGAL
 LEGEND // WHAT THE FIGHT'S MARKS MEAN,LEGEND // WHAT THE FIGHT'S MARKS MEAN
 LEVEL %d . %d pick waiting,LEVEL %d . %d pick waiting
 LEVEL %d . no pick waiting,LEVEL %d . no pick waiting
+LEVEL UP,LEVEL UP
 LEVEL UP: PICK 1,LEVEL UP: PICK 1
 LIEN RECOVERY,LIEN RECOVERY
 LIFT,LIFT
@@ -4377,7 +4379,7 @@ TOWER,TOWER
 TOWER SHEET  //  %d SLICES,TOWER SHEET  //  %d SLICES
 TRACE BURNED,TRACE BURNED
 TRAFFIC CONTROL,TRAFFIC CONTROL
-TRAIN %s  %dc,TRAIN %s  %dc
+TRAIN %s,TRAIN %s
 TRAIT,TRAIT
 TRAITS (rolled),TRAITS (rolled)
 TRANSCRIPT // DISPATCH // VOICE LOG,TRANSCRIPT // DISPATCH // VOICE LOG
@@ -4880,7 +4882,6 @@ WEAPONS KEPT,WEAPONS KEPT
 WHEEL,WHEEL
 WHEEL TAKEN,WHEEL TAKEN
 "WHEEL: it turns, nudges or flips a wheel.","WHEEL: it turns, nudges or flips a wheel."
-WHO FIGHTS,WHO FIGHTS
 "WILD: named %s, it answers beams of that type only.","WILD: named %s, it answers beams of that type only."
 WILD: you name its type when you place it; it then answers beams of that type only.,WILD: you name its type when you place it; it then answers beams of that type only.
 WIN,WIN
@@ -5126,7 +5127,6 @@ not here; the run's end heals fully,not here; the run's end heals fully
 not in this fight,not in this fight
 not now,not now
 not over the max,not over the max
-not placed,not placed
 not yet,not yet
 nothing lands in 2 turns,nothing lands in 2 turns
 nothing yet,nothing yet
@@ -5158,6 +5158,7 @@ reclaim,reclaim
 replace support,replace support
 rescue an operative,rescue an operative
 reset all,reset all
+retake: tier easier,retake: tier easier
 ring,ring
 ring_lock_handler,ring_lock_handler
 round %d . no reroll,round %d . no reroll
@@ -5169,6 +5170,7 @@ run HP,run HP
 run health,run health
 run health %d > %d / %d,run health %d > %d / %d
 run: %s,run: %s
+salvage kept,salvage kept
 saved to profile,saved to profile
 schematics,schematics
 sector,sector

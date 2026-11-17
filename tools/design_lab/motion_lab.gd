@@ -69,7 +69,7 @@ const DEMOS := {
 	&"drag_pickup": ["pop", "sticker"], &"drag_follow": ["screen", "drop_carry"], &"drop_settle": ["screen", "drop_land"],
 	&"drop_reject": ["screen", "drop_refuse"], &"loadout_swap": ["screen", "drop_land"], &"crew_assign": ["pop", "card"],
 	&"influence_crossfade": ["hq", "influence"], &"influence_spread": ["hq", "influence"],
-	&"press_dip": ["screen", "rows"], &"menu_page_in": ["screen", "rows"], &"raid_continue_in": ["hq", "raid"],
+	&"press_dip": ["screen", "rows"], &"menu_page_in": ["screen", "rows"], &"raid_continue_in": ["hq", "raid"], &"raid_report_in": ["slide_x", "panel"],
 	# ANIM-5 (map, raid, jack and Heat):
 	&"jack_scanlines": ["jack_in", "stage"], &"raid_step_gap": ["hq", "raid"], &"raid_step_beat": ["hq", "raid"], &"raid_phase_gap": ["hq", "raid"], &"raid_approach": ["hq", "raid"], &"raid_settle": ["hq", "raid"], &"home_lag": ["hq", "raid"],
 	&"minimap_pulse": ["hq", "grid"], &"select_ring_ease": ["hq", "select"], &"legend_fold": ["hq", "legend"],
