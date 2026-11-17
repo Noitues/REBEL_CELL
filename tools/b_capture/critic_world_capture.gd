@@ -66,6 +66,8 @@ func _ready() -> void:
 	Settings.apply_display()
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
+	# SC4a: the player view, no dev strip (BGame's own switch, the one F3 and b_dev_strip drive)
+	game.set_dev_strip(false)
 	_run.call_deferred()
 
 
