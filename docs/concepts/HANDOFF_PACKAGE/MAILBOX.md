@@ -1985,3 +1985,9 @@ Relayed by build.
    narrative reason and a gameplay reason; anything with only one gets cut or reworked. The cohesion pass lists every
    element per screen with its two reasons. Added to ALT_BRIEF.md; the HQ cyberspace, fight two-styles and shop sticker
    rounds follow it.
+
+### A-174 · 2026-11-17 · Designer: alternatives rule = ceiling call (replaces the stall trigger) · LOG
+Relayed by build. Judge each design's ceiling: if its best possible version is below 8.5, try alternatives; if it can
+reach 8.5, keep polishing until it does. A stall is evidence for the ceiling call, not the trigger. Every trajectory
+report carries one line per screen: "ceiling estimate: reaches 8.5 / caps at ~X, because ...". Updated
+D:/rc_tmp/critic/ALT_BRIEF.md and trajectory.md (current estimates listed there).
