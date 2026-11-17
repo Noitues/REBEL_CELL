@@ -22,7 +22,7 @@ static func next_move(gs: BCampaignSession) -> String:
 				for o in c.crew:
 					if gs.site_why(String(s["id"]), o.id).is_empty():
 						return "site:%s@%d" % [s["id"], o.id]
-			return ""
+			return _station_move(gs)
 		BCampaignState.SCREEN_NETRUN:
 			var nx: Array[StreetNodeState] = c.street.next_nodes()
 			for n in nx:
@@ -48,6 +48,28 @@ static func next_move(gs: BCampaignSession) -> String:
 			if c.street.hp < c.street.max_hp:
 				return "heal"
 			return "implant" if c.offer.imp != "" else "upgrade2"
+	return ""
+
+
+## DE1: no operative can launch where it stands (stationed cells deep in claimed territory reach only the sites next to
+## their own station): a re-station move. The free fall back to HQ first (from HQ the tier 1 sites are in reach), else a
+## move to a claimed site that borders an open one (Heat, credits or free: whichever the rules allow).
+static func _station_move(gs: BCampaignSession) -> String:
+	var c: BCampaignState = gs.c
+	for o in c.crew:
+		if c.station_of(o.id) != BCampaignState.HQ and gs.station_why(o, BCampaignState.HQ, "free").is_empty():
+			return "station:%d@%s:free" % [o.id, BCampaignState.HQ]
+	for o in c.crew:
+		for id in gs.claimed_ids():
+			var open_next: bool = false
+			for n in gs.nbr_ids(String(id)):
+				if gs.site_state(c.site(String(n))) == "open":
+					open_next = true
+			if not open_next:
+				continue
+			for pay in ["free", "heat", "cr"]:
+				if gs.station_why(o, String(id), pay).is_empty():
+					return "station:%d@%s:%s" % [o.id, id, pay]
 	return ""
 
 

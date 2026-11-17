@@ -22,9 +22,13 @@ var screens: Dictionary = {}
 ## "buy", plus counts.
 var cov: Dictionary = {}
 var buys: int = 0
+## Orphans that existed before this test built its game: GUT keeps the previous script's test instance (and its
+## awaiter node) until after the next script has started, so they are not this test's to count (DE1).
+var orphans0: int = 0
 
 
 func before_each() -> void:
+	orphans0 = Node.get_orphan_node_ids().size()
 	game = add_child_autofree(load(SCENE).instantiate())
 	game.save_path = SAVE
 	dead.clear()
@@ -323,7 +327,7 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 			buys += 1
 		_note_coverage(game.gs.c.screen)
 	BView.free_buried()
-	var orphans: int = Node.get_orphan_node_ids().size()
+	var orphans: int = Node.get_orphan_node_ids().size() - orphans0
 	gut.p("seed %d city mode: %d steps, %d inputs; screen %s; screens %s" % [SEED, steps, game.gs.inputs.size(),
 		game.gs.c.screen, str(screens)])
 	gut.p("coverage %s; raids %d" % [str(cov), game.gs.c.raids.size()])
