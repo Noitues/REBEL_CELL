@@ -49,6 +49,12 @@ var _log_text: Label = null
 var _dev_line: LineEdit = null
 ## The open overlay screen (HQ workshop or menu; null = none).
 var overlay: Control = null
+## Art lane B (transitions v6, T2 / T4): the netrun street kept under a room's screens (fight, reward, terminal, shop) while its
+## camera stands in the room's combat pose (BStreetMotion); null = none. See `_street_flow`.
+var street_bg: Control = null
+## The screens a street room opens (the street stays under them).
+const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
+	BCampaignState.SCREEN_EVENT]
 
 
 func _ready() -> void:
@@ -142,6 +148,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## The title screen (new campaign with a seed, continue from the save).
 func show_title() -> void:
+	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	view.call("setup", self)
 	_status.text = tr("REBEL_CELL: Campaign B")
@@ -149,6 +156,7 @@ func show_title() -> void:
 
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
 func new_campaign(p_seed: int) -> void:
+	_drop_street_bg()
 	BView.free_buried()
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
 	_msg.text = ""
@@ -201,6 +209,7 @@ func load_game() -> bool:
 	if not (g is BCampaignSession):
 		_msg.text = tr("This save cannot be loaded.")
 		return false
+	_drop_street_bg()
 	gs = g
 	_msg.text = ""
 	refresh()
@@ -234,10 +243,14 @@ func refresh() -> void:
 	_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
 		c.hq_hp, c.hq_max, c.credits]
 	if mounts.has(c.screen):
+		_drop_street_bg()
 		_show_mounted(c.screen)
 		_refresh_log()
 		return
 	var sc: Script = VIEWS.get(c.screen, PENDING_VIEW)
+	if _street_flow(sc):
+		_refresh_log()
+		return
 	if sc != _view_script:
 		_set_view(sc)
 	(view as BView).refresh(gs)
@@ -307,6 +320,7 @@ func open_menu() -> void:
 	menu.connect("loaded", func(g: BCampaignSession) -> void:
 		_close_overlay()
 		gs = g
+		_drop_street_bg()
 		_msg.text = ""
 		refresh())
 	menu.connect("quit_requested", func() -> void: get_tree().quit())
@@ -351,3 +365,60 @@ func _set_view(sc: Script) -> void:
 			view.connect("hq_requested", open_hq)
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
+
+
+# ---------------------------------------------------------------- art lane B: the street under a room's screens (T2 / T4)
+
+## Art lane B (transitions v6, B-107): the screen flow between the netrun street and its rooms. Returns true when it has shown
+## the screen itself. A room's screen (fight, terminal, shop) opened from the street with its city drawn (T2): the street view
+## stays under it (`street_bg`) and its camera moves into the room's combat pose; the room's screen shows when the move lands.
+## Fight to reward keeps the street under. Back on the street (T4 won): the street view is the screen again, its camera moves
+## back to the street and the walls redissolve. The street left from a room (a lost room, or the street over): the move back
+## plays (a lost room: the others redissolve and its wall goes up), then the next screen. Headless (no city) none of this runs.
+func _street_flow(sc: Script) -> bool:
+	var c: BCampaignState = gs.c
+	if street_bg == null:
+		if not ROOM_SCREENS.has(c.screen) or c.street == null or view == null or not view.has_method("can_dock") \
+				or not bool(view.call("can_dock")):
+			return false
+		street_bg = view
+		view = null
+		_view_script = null
+		_set_view(sc)
+		(view as BView).refresh(gs)
+		var room_view: Control = view
+		room_view.visible = false
+		var mo: BStreetMotion = street_bg.get("motion")
+		mo.finished.connect(func(_k: StringName) -> void:
+			if is_instance_valid(room_view):
+				room_view.visible = true, CONNECT_ONE_SHOT)
+		mo.play(CityZoomMotion.K_T2, c.street.cur)
+		return true
+	if ROOM_SCREENS.has(c.screen):
+		return false  # fight -> reward and the like: the next room screen over the same street
+	var bg: Control = street_bg
+	var bmo: BStreetMotion = bg.get("motion")
+	street_bg = null
+	if view != null and view != bg:
+		BView.bury(view)
+	view = bg
+	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
+		_view_script = sc
+		bmo.play(CityZoomMotion.K_T4, bmo.room)
+		(view as BView).refresh(gs)
+		return true
+	# the street is left from a room: the move back (lost: the room's wall goes up), then the next screen
+	_view_script = null
+	var lost: bool = not c.last.is_empty() and int(c.last.get("node", -1)) == bmo.room and String(c.last.get("outcome", "")) == "lost"
+	bmo.finished.connect(func(_k: StringName) -> void:
+		if view == bg:
+			refresh(), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	bmo.play(CityZoomMotion.K_T4_LOST if lost else CityZoomMotion.K_T4, bmo.room)
+	return true
+
+
+## Art lane B: lets go of the street kept under a room's screen (a new or loaded campaign, the title, a mounted screen).
+func _drop_street_bg() -> void:
+	if street_bg != null:
+		BView.bury(street_bg)
+		street_bg = null
