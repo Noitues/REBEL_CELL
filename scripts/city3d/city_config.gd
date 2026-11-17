@@ -2142,3 +2142,54 @@ func tier_for(city_quality: int) -> int:
 	if city_quality < 0:
 		return quality_default
 	return clampi(city_quality, 0, quality_render_scale.size() - 1)
+
+
+# ---------------------------------------------------------------- art lane B: the netrun street's motion (zr_mo_*)
+
+## Art lane B (transitions v6, B-107; CityZoomMotion / BStreetMotion): the netrun street camera's moves on the real netrun screen,
+## view only. Node zoom (the street wide <-> a close framing of the current node, and back): the frame `zr_mo_node_zoom` x narrower
+## on the node's room, tilted `zr_mo_node_tilt_deg` further down, over `zr_mo_node_s` seconds with `zr_mo_node_trans` / `_ease`.
+@export var zr_mo_node_zoom: float = 2.4
+@export var zr_mo_node_tilt_deg: float = 6.0
+@export var zr_mo_node_s: float = 0.5
+@export var zr_mo_node_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+@export var zr_mo_node_ease: Tween.EaseType = Tween.EASE_IN_OUT
+## T2 (street to room, v6: 1.2 s, the camera alone moves into the combat pose; the room stays as it is): the move takes
+## `zr_mo_t2_cam_from_s`..`zr_mo_t2_s` with `zr_mo_cam_trans` / `_ease` (ease-in-out cubic) to the combat pose: the frame
+## `zr_mo_combat_zoom` x narrower on the room (v6: about 4.2x), tilted `zr_mo_combat_tilt_deg` further down and rolled
+## `zr_mo_combat_roll_deg` (v6: about -2.5 deg; a roll of the picture, scaled to keep the frame covered). The street chrome (top
+## bar, tags, legend) goes from `zr_mo_chrome_out_from_s` over `zr_mo_chrome_s` (v6: 0.15-0.35 s).
+@export var zr_mo_t2_s: float = 1.2
+@export var zr_mo_t2_cam_from_s: float = 0.15
+@export var zr_mo_combat_zoom: float = 4.2
+@export var zr_mo_combat_tilt_deg: float = 14.0
+@export var zr_mo_combat_roll_deg: float = -2.5
+@export var zr_mo_cam_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+@export var zr_mo_cam_ease: Tween.EaseType = Tween.EASE_IN_OUT
+@export var zr_mo_chrome_out_from_s: float = 0.15
+@export var zr_mo_chrome_s: float = 0.2
+@export var zr_mo_chrome_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+@export var zr_mo_chrome_ease: Tween.EaseType = Tween.EASE_OUT
+## T2: every other open room's front wall comes back down (top first) inside `zr_mo_t2_walls_from_s`..`zr_mo_t2_walls_to_s`
+## (v6: ease-in 0.30-0.90 s, 60 ms stagger outward from ours): each wall `zr_mo_wall_s` long, starting `zr_mo_wall_stagger_s`
+## later per rank outward (world distance from our room, ties by id), the last ones squeezed so every wall is shut by the end.
+@export var zr_mo_t2_walls_from_s: float = 0.3
+@export var zr_mo_t2_walls_to_s: float = 0.9
+@export var zr_mo_wall_s: float = 0.3
+@export var zr_mo_wall_stagger_s: float = 0.06
+@export var zr_mo_wall_trans: Tween.TransitionType = Tween.TRANS_QUAD
+@export var zr_mo_wall_ease: Tween.EaseType = Tween.EASE_IN
+## T4 (fight end back to the street, v6: 0.8 s): the T2 move reversed over `zr_mo_t4_s` (zr_mo_cam_trans / _ease) to the street
+## wide pose while the other rooms' walls redissolve (`zr_mo_redissolve_trans` / `_ease`: ease-out); the street chrome comes back
+## over the last `zr_mo_chrome_in_s` (panel_in's 0.22 s).
+@export var zr_mo_t4_s: float = 0.8
+@export var zr_mo_redissolve_trans: Tween.TransitionType = Tween.TRANS_QUAD
+@export var zr_mo_redissolve_ease: Tween.EaseType = Tween.EASE_OUT
+@export var zr_mo_chrome_in_s: float = 0.22
+## T4 lost (designer ruling 2026-11-16: a lost room is not redissolved; its open wall closes, going up, just before the zoom out of
+## the street): after the move back the lost room's wall rises from the bottom over `zr_mo_lost_wall_s` (`zr_mo_lost_trans` /
+## `_ease`), its ring in the loss colour, then a `zr_mo_lost_hold_s` beat before the street is left.
+@export var zr_mo_lost_wall_s: float = 0.45
+@export var zr_mo_lost_trans: Tween.TransitionType = Tween.TRANS_CUBIC
+@export var zr_mo_lost_ease: Tween.EaseType = Tween.EASE_IN_OUT
+@export var zr_mo_lost_hold_s: float = 0.3
