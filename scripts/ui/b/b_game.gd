@@ -274,6 +274,14 @@ func toggle_log() -> void:
 	_refresh_log()
 
 
+## The top bar's note on a street's unbanked credits ("   +10 UNBANKED"; "" when none): the banked CREDITS plus these is the
+## runner's purse (the shop's WALLET, the runner plate), so the two numbers read as two quantities (SC4e).
+static func status_unbanked(c: BCampaignState) -> String:
+	if c.street == null or c.street.unb_credits <= 0:
+		return ""
+	return "   " + (TranslationServer.translate("+%d UNBANKED") % c.street.unb_credits)
+
+
 ## Redraws the top bar, the log and the screen's view.
 func refresh() -> void:
 	if gs == null:
@@ -285,6 +293,7 @@ func refresh() -> void:
 			c.hq_hp, c.hq_max, c.credits]
 	else:
 		_status.text = tr("HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.heat, gs.K.lv("heatMax"), c.hq_hp, c.hq_max, c.credits]
+	_status.text += status_unbanked(c)
 	_status.self_modulate.a = 1.0
 	if mounts.has(c.screen):
 		_drop_street_bg()
