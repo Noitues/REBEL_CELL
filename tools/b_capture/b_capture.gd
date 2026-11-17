@@ -69,10 +69,11 @@ func _run() -> void:
 			await _wait_city(_map_city_built)
 			await _shot("03_map", CITY_SETTLE)
 		elif sc == BCampaignState.SCREEN_NETRUN and not shots.has("04_street"):
+			await _wait_city(func() -> bool: return game.view != null and game.view.has_method("next_ids") and bool(game.view.call("city_built")))  # art T1: the map view can still be up while the jack-in plays
 			var v: Control = game.view
 			await _wait_city(func() -> bool: return bool(v.call("city_built")))
 			await _shot("04_street", CITY_SETTLE)
-			var nx: Array = v.call("next_ids")
+			var nx: Array = v.call("next_ids") if v.has_method("next_ids") else []
 			v.call("set_hover", nx[0] if not nx.is_empty() else -1)
 			await _shot("04b_street_hover")
 		elif sc == BCampaignState.SCREEN_NETRUN and c.street.path.size() >= 3 and not shots.has("04c_street_mid"):

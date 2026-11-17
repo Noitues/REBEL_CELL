@@ -110,15 +110,16 @@ func to_print(at: Vector2) -> Vector2:
 
 ## The ids struck on the print: every site the cell held (claimed, or taken back) and our HQ ("_home").
 func lost_ids() -> PackedStringArray:
-	var out := PackedStringArray()
+	var ids: Array = []
 	if gs == null:
-		return out
+		return PackedStringArray()
 	for s in gs.c.sites:
 		var id: String = String(s["id"])
 		var st: String = String(s["state"])
 		if id != BCampaignState.HQ and (st == "claimed" or st == "taken"):
-			out.append(id)
-	out.sort()
+			ids.append(id)
+	IdSort.sort_ids(ids)
+	var out := PackedStringArray(ids)
 	out.append("_home")
 	return out
 

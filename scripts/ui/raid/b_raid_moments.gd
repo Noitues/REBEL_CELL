@@ -185,7 +185,7 @@ func _stop_chip(id: String, state: String) -> Control:
 	c.set_meta("state", state)
 	if state == "fell":
 		c.draw.connect(func() -> void:
-			c.draw_line(Vector2(3, c.size.y - 3), Vector2(c.size.x - 3, 3), CUR, 3.0))
+			c.draw_line(Vector2(3, c.size.y - 3), Vector2(c.size.x - 3, 3), Palette.INK, 3.0))  # a struck stop: ink, not pencil (test_b1b_wax_pencil)
 	return c
 
 
