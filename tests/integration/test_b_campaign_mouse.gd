@@ -1,7 +1,8 @@
 extends GutTest
 ## S8d flow test (G3 playability; CP-001.1 flow test, raids PROVISIONAL): a whole golden campaign (seed 2, won, 4
 ## raids with the PURGE) played through BGame's on-screen controls, title to end screen: the class pick, the map
-## (site clicks, ADVANCE, the HQ workshop / recruit overlay opened from the map), the street (room clicks), the fights
+## (site clicks, the STAY / GO stickers, the HQ screens behind the map's CREW / MARKET / DEFENSE doors (SC1)), the
+## street (room clicks), the fights
 ## (program presses at the hovered wedge, COMMIT, CONTINUE), rewards / shops / events, every raid's briefing (the
 ## credits spin box, DEPLOY), planning (SEND IT), playback (DONE) and aftermath (relic picks, CONTINUE), the end screen.
 ## Each fight's first move, the first move of every kind and every move that leaves a fight go through the fight view;
@@ -23,12 +24,17 @@ var dead: PackedStringArray = []
 var screens: Dictionary = {}
 var hops: Dictionary = {}
 var _stale: bool = false
+## SC1: moves pressed on the HQ workshop screens (by move kind) and on the map's STAY / GO stickers.
+var workshop_hits: Dictionary = {}
+var sticker_hits: int = 0
 
 
 func before_each() -> void:
 	game = add_child_autofree(load(SCENE).instantiate())
 	game.save_path = SAVE
 	dead.clear()
+	workshop_hits.clear()
+	sticker_hits = 0
 	screens.clear()
 	hops.clear()
 
@@ -100,23 +106,57 @@ func _press(m: String) -> bool:
 		bring.value = int(m.substr(7))
 	var b: Button = null
 	if game.overlay != null:
-		b = _find(game.overlay, m)
+		b = _find_in_overlay(m)
 		if b == null:
 			_close_overlay()
 			v = game.view
 	if b == null:
 		b = _find(v, m)
 	if b == null and game.overlay == null:
-		# The workshop, recruit and HQ shop live on the HQ overlay, opened from the map, the briefing or the aftermath.
-		var open: Button = v.find_child("OpenHq", true, false)
-		if open != null:
-			open.pressed.emit()
-			if game.overlay != null:
-				b = _find(game.overlay, m)
+		b = _through_doors(v, m)
 	if b == null:
 		return false
+	if game.overlay is BWorkshopScreen and game.overlay.is_ancestor_of(b):
+		workshop_hits[m.get_slice(":", 0)] = int(workshop_hits.get(m.get_slice(":", 0), 0)) + 1
+	if b.get_parent() != null and b.get_parent().name == "AdvanceLayer":
+		sticker_hits += 1
 	b.pressed.emit()
 	return true
+
+
+## The control of `m` on the open overlay; a workshop screen first gets the click that picks what `m` needs (the
+## card, the operative), as the player clicks a card before HIRE / BUY / TAKE.
+func _find_in_overlay(m: String) -> Button:
+	if game.overlay is BWorkshopScreen:
+		(game.overlay as BWorkshopScreen).select_move(m)
+	return _find(game.overlay, m)
+
+
+## SC1: recruit, weapons (STASH / armories, +SLOT, merges) and talents live on the HQ screens behind the map's CREW /
+## MARKET doors (sibling tabs RECRUIT / WEAPONS / TALENTS); the HQ upgrades behind DEFENSE (`OpenHq`, also on the
+## briefing and the aftermath). Opens each through its on-screen control until one shows `m`.
+func _through_doors(v: Control, m: String) -> Button:
+	var door: Button = v.find_child("DoorCrew", true, false)
+	if door != null:
+		door.pressed.emit()
+		for t in ["Tab_RECRUIT", "Tab_WEAPONS", "Tab_TALENTS"]:
+			if not (game.overlay is BWorkshopScreen):
+				break
+			var tb: Button = game.overlay.find_child(t, true, false)
+			if tb == null:
+				break
+			tb.pressed.emit()
+			var b: Button = _find_in_overlay(m)
+			if b != null:
+				return b
+		_close_overlay()
+		v = game.view
+	var open: Button = v.find_child("OpenHq", true, false)
+	if open != null:
+		open.pressed.emit()
+		if game.overlay != null:
+			return _find(game.overlay, m)
+	return null
 
 
 ## Closes the HQ overlay as its BACK does.
@@ -194,6 +234,11 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	gut.p("%s: %d moves pressed on screen, %d fight moves direct; screens %s; transitions %s" % [FILE, pressed,
 		direct, str(screens), str(hops.keys())])
 	gut.p("dead ends: %s" % (", ".join(dead) if not dead.is_empty() else "none"))
+	gut.p("SC1: pressed on the HQ workshop screens %s, on the STAY / GO stickers %d" % [str(workshop_hits), sticker_hits])
+	assert_true(workshop_hits.has("recruit"), "the recruits are hired on the Recruit screen")
+	# (the golden buys its weapon slots at raid briefings, where the city armory is closed: those go through the DEFENSE
+	# door's HQ upgrades; test_sc1_hq_screens buys a slot on the Weapons screen)
+	assert_gt(sticker_hits, 0, "the advance is chosen with the STAY / GO stickers")
 	BView.free_buried()
 	gut.p("orphans after the campaign: %d" % Node.get_orphan_node_ids().size())
 	assert_eq(dead, PackedStringArray(), "every move had its control on screen")

@@ -88,6 +88,11 @@ static func why(r: Dictionary) -> String:
 			if String(r.get("rule", "")) == "remote_reach":
 				return _t(TranslationServer.translate("%s is at HQ and runs only the sites next to HQ: station an operative at a claimed site next to %s first.")) % [String(r.get("op", "")), String(r.get("site", ""))]
 			return code_word(code)
+		"talent_refused":
+			# SC1: the Talents screen's TAKE on the map (talent picks are an aftermath move)
+			if String(r.get("rule", "")) == "after_only":
+				return _t(TranslationServer.translate("Talent picks are taken at a raid's aftermath."))
+			return code_word(code)
 		"round_refused":
 			match String(r.get("rule", "")):
 				"pending": return _t(TranslationServer.translate("Pick the talent on offer first."))

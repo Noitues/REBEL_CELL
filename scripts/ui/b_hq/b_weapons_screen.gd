@@ -1,0 +1,395 @@
+class_name BWeaponsScreen
+extends BWorkshopScreen
+## SC1 Weapons + roster (B-107 `hq_weapons.png`; designer: "a shop, likely paired with a roster screen"): the station
+## chips (STASH = the HQ station's stock, ARMORY <site> = a claimed site's city armory; designer 2026-11-16 names), the
+## station's offers as weapon / device cards (family band, stars, DMG / SHOTS / REACH, keyword line, paper price tag;
+## sold, can't afford), the roster glass (a row per operative: bust, class, level, the weapons it carries, an EMPTY slot
+## when one is free, +SLOT n cr, the locker's spares, MERGE chips for the merges legal now), the merge line and BUY n cr
+## (BUY + MERGE when the bought copy merges at once). Moves: `arm:w:ST:I@OP[:m]`, `arm:d:ST:I`, `lmerge:OP:KEY:STAR`,
+## `ws:slot:OP`; every refusal in the rules' words. Not built (no rule): dragging a weapon between slots and the locker
+## (there is no equip / unequip move), family filter chips (a station has 3 weapons and 2 devices).
+
+const CHIP_Y := 82.0
+const CARDS := Rect2(160, 118, 630, 520)
+const CARD := Vector2(196, 250)
+const CARD_GAP := Vector2(14, 16)
+const ROSTER := Rect2(800, 70, 470, 616)
+const ROW_H := 112.0
+const ROW_BUST := Vector2(70, 96)
+const BAR_STEPS := 6
+## A sold offer stays on the board, faded to this alpha.
+const SOLD_ALPHA := 0.45
+const BAR_CELL := Vector2(12, 8)
+
+## View selections: the station, the picked offer (kind KIND_W / KIND_D and index; -1 = none) and the buyer.
+var station: String = ""
+var kind: String = BCampaignArmory.KIND_W
+var index: int = -1
+var buyer: int = -1
+
+
+func tab() -> String:
+	return TAB_WEAPONS
+
+
+func _door() -> String:
+	return "market"
+
+
+func _title() -> String:
+	return tr("WEAPONS")
+
+
+func _subtitle() -> String:
+	return tr("the armory, and who carries what")
+
+
+func select_move(m: String) -> bool:
+	if m.begins_with("arm:"):
+		var a: Dictionary = BCampaignArmory.parse(m.trim_prefix("arm:"))
+		if a.is_empty():
+			return false
+		station = String(a["st"])
+		kind = String(a["kind"])
+		index = int(a["i"])
+		if kind == BCampaignArmory.KIND_W:
+			buyer = int(a["op"])
+		refresh()
+		return true
+	return m.begins_with("lmerge:") or m.begins_with("ws:slot:")
+
+
+## The stations with an armory now (HQ first), and the one shown.
+func stations() -> Array:
+	return gs.armory.stations()
+
+
+func shown_station() -> Dictionary:
+	var ss: Array = stations()
+	for S in ss:
+		if String(S["id"]) == station:
+			return S
+	return ss[0] if not ss.is_empty() else {}
+
+
+## The player word of a station's shop: STASH at HQ, ARMORY <site> elsewhere.
+static func station_word(st: String) -> String:
+	return TranslationServer.translate("STASH") if st == BCampaignArmory.HQ else TranslationServer.translate("ARMORY %s") % st
+
+
+## The buyer: the picked operative when stationed at the shown station, else the station's first.
+func buyer_op(S: Dictionary) -> BOperativeState:
+	if S.is_empty():
+		return null
+	for o in S["ops"]:
+		if (o as BOperativeState).id == buyer:
+			return o
+	return S["ops"][0]
+
+
+func _build_page(p: Control) -> void:
+	var S: Dictionary = shown_station()
+	if S.is_empty():
+		var shut := BHqLook.text(_closed_words(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_MID, true)
+		shut.name = "Closed"
+		shut.position = CARDS.position + Vector2(0, 120)
+		shut.size = Vector2(CARDS.size.x, 0)
+		p.add_child(shut)
+	else:
+		station = String(S["id"])
+		_chips(p)
+		_cards(p, S)
+	_roster(p, S)
+	_buy(p, S)
+
+
+## Why no armory is shown (the rules' words: off, closed, or nobody stationed).
+func _closed_words() -> String:
+	if not gs.armory.on():
+		return BWords.why({"why": BCampaignArmory.WHY_ARMORY, "rule": "off"})
+	if gs.c.screen != BCampaignState.SCREEN_MAP or not gs.c.adv.is_empty():
+		return BWords.why({"why": BCampaignArmory.WHY_ARMORY, "rule": "closed"})
+	return BWords.why({"why": BCampaignArmory.WHY_ARMORY, "rule": "no_station"})
+
+
+func _chips(p: Control) -> void:
+	var x: float = CARDS.position.x
+	for S in stations():
+		var st: String = S["id"]
+		var b := Button.new()
+		b.name = "Station_" + st
+		b.text = station_word(st)
+		b.position = Vector2(x, CHIP_Y)
+		b.add_theme_font_override("font", Palette.display())
+		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+		var on: bool = st == station
+		b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.GLASS, BHqLook.cyan(), 1.0, 3))
+		b.add_theme_color_override("font_color", Palette.INK if on else BHqLook.cyan())
+		b.pressed.connect(func() -> void:
+			station = st
+			index = -1
+			refresh())
+		p.add_child(b)
+		x += b.get_minimum_size().x + 8.0
+	var note_l := BHqLook.text(tr("stock turns over after every raid"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+	note_l.position = Vector2(x + 10.0, CHIP_Y + 4.0)
+	p.add_child(note_l)
+
+
+func _cards(p: Control, S: Dictionary) -> void:
+	var st: String = S["id"]
+	var of: Dictionary = gs.armory.offers(st)
+	var items: Array = []
+	for i in (of["w"] as Array).size():
+		if of["w"][i] != null:
+			items.append([BCampaignArmory.KIND_W, i, String(of["w"][i]), int(of["wp"][i]), (of["sold"]["w"] as Array).has(i)])
+	for i in (of["d"] as Array).size():
+		if of["d"][i] != null:
+			items.append([BCampaignArmory.KIND_D, i, String(of["d"][i]), int(of["dp"][i]), (of["sold"]["d"] as Array).has(i)])
+	if index < 0:
+		for it in items:
+			if not bool(it[4]):
+				kind = String(it[0])
+				index = int(it[1])
+				break
+	var cols: int = 3
+	for n in items.size():
+		var at: Vector2 = CARDS.position + Vector2((n % cols) * (CARD.x + CARD_GAP.x), floori(n / float(cols)) * (CARD.y + CARD_GAP.y))
+		_card(p, items[n], at)
+
+
+func _card(p: Control, it: Array, at: Vector2) -> void:
+	var k: String = it[2]
+	var is_w: bool = String(it[0]) == BCampaignArmory.KIND_W
+	var on: bool = String(it[0]) == kind and int(it[1]) == index
+	var sold: bool = it[4]
+	var w: BWeaponData = gs.RK.weapons.get(k) if is_w else null
+	var family: String = (w.type_tags[0] if w != null and not w.type_tags.is_empty() else (tr("DEVICE") if not is_w else "")).to_upper()
+	var band_col: Color = _family_color(family)
+	var b := Button.new()
+	b.name = "Offer_%s_%d" % [it[0], it[1]]
+	b.position = at
+	b.size = CARD
+	var edge: Color = BHqLook.ACTIVE if on else BHqLook.CARD_EDGE
+	b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.CARD, edge, BHqLook.RING_PX if on else BHqLook.EDGE_PX))
+	b.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE, BHqLook.RING_PX))
+	b.add_theme_stylebox_override("pressed", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE, BHqLook.RING_PX))
+	var kk: String = it[0]
+	var ii: int = it[1]
+	b.pressed.connect(func() -> void:
+		kind = kk
+		index = ii
+		refresh())
+	if sold:
+		b.modulate = Color(Palette.NO_TINT, SOLD_ALPHA)
+	p.add_child(b)
+	var band := ColorRect.new()
+	band.color = band_col
+	band.position = Vector2(6, 6)
+	band.size = Vector2(CARD.x - 12.0, 74)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(band)
+	var fam := BHqLook.text(family, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	fam.position = Vector2(12, 10)
+	b.add_child(fam)
+	var stl := BHqLook.text(BHqLook.stars(1), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.RESIST_GOLD)
+	stl.position = Vector2(CARD.x - 34.0, 8)
+	b.add_child(stl)
+	var abbr := BHqLook.text(w.abbr if w != null and w.abbr != "" else k.left(3), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), Palette.PAPER)
+	abbr.position = Vector2(CARD.x * 0.5 - abbr.get_minimum_size().x * 0.5, 24)
+	b.add_child(abbr)
+	var nm := BHqLook.text((weapon_name(k) if is_w else device_name(k)).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
+	nm.position = Vector2(10, 84)
+	nm.size = Vector2(CARD.x - 20.0, 0)
+	nm.clip_text = true
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm.size = Vector2(CARD.x - 20.0, 0)
+	b.add_child(nm)
+	var y: float = 116.0
+	if w != null:
+		for row in [[tr("DMG"), w.damage], [tr("SHOTS"), w.shots], [tr("REACH"), w.reach]]:
+			_bar(b, Vector2(10, y), String(row[0]), int(row[1]), band_col)
+			y += 16.0
+	var d: Resource = (w as Resource) if w != null else gs.RK.devices.get(k)
+	var txt := BHqLook.text(TextDb.t(d, "text") if d != null else "", Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+	txt.position = Vector2(10, y + 2.0)
+	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - 46.0)
+	txt.clip_text = true
+	txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - 46.0)
+	txt.max_lines_visible = 3
+	b.add_child(txt)
+	var price: int = it[3]
+	var tag := PanelContainer.new()
+	tag.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER, Palette.INK, 1.0, 3))
+	tag.position = at + Vector2(CARD.x - 70.0, CARD.y - 28.0)
+	tag.rotation = -0.05
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.custom_minimum_size = TAG_MIN
+	tag.add_child(BHqLook.text(tr("%d cr") % price, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
+	p.add_child(tag)
+	if sold:
+		var stamp := BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.HARM)
+		stamp.position = at + Vector2(40, 120)
+		stamp.rotation = -0.2
+		p.add_child(stamp)
+	elif gs.c.credits < price:
+		var strike := PencilNote.new(tr("needs %d cr") % price, Palette.PENCIL_THREAT, -0.08)
+		strike.position = at + Vector2(8, CARD.y - 30.0)
+		p.add_child(strike)
+
+
+func _bar(parent: Control, at: Vector2, word: String, n: int, col: Color) -> void:
+	var l := BHqLook.text(word, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
+	l.position = at + Vector2(0, -3)
+	parent.add_child(l)
+	var cells := Control.new()
+	cells.position = at + Vector2(56, 0)
+	cells.size = Vector2(BAR_STEPS * (BAR_CELL.x + 2.0) + 24.0, BAR_CELL.y)
+	cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cells.draw.connect(func() -> void:
+		for i in BAR_STEPS:
+			cells.draw_rect(Rect2(i * (BAR_CELL.x + 2.0), 0, BAR_CELL.x, BAR_CELL.y), col if i < n else Palette.DESK_METAL)
+		cells.draw_string(Palette.mono(), Vector2(BAR_STEPS * (BAR_CELL.x + 2.0) + 6.0, BAR_CELL.y + 1.0), "-" if n < 0 else str(n),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI))
+	parent.add_child(cells)
+
+
+## A weapon family's band color (the raid look's role colors; unknown families: the net cyan).
+static func _family_color(f: String) -> Color:
+	match f:
+		"HEAVY": return Palette.ROUTE_ELITE
+		"TECH": return Palette.NEON_VIOLET
+		"BUILD": return Palette.RESIST_GOLD.darkened(0.25)
+		"BLAST": return Palette.CELL_PINK
+		"AUTO": return Palette.ROUTE_FIGHT.darkened(0.3)
+		"DEVICE": return Palette.CORP_SOLACE.darkened(0.35)
+	return BHqLook.cyan().darkened(0.3)
+
+
+func _roster(p: Control, S: Dictionary) -> void:
+	var glass := Panel.new()
+	glass.name = "Roster"
+	glass.position = ROSTER.position
+	glass.size = ROSTER.size
+	glass.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(glass)
+	var head := BHqLook.text(tr("ROSTER  .  the buyer gets the weapon  .  2 alike merge"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	head.position = Vector2(12, 8)
+	glass.add_child(head)
+	var by: BOperativeState = buyer_op(S)
+	var here: Array = S.get("ops", [])
+	var legal: Array[String] = gs.merge.moves()
+	var y: float = 30.0
+	for o in gs.c.crew:
+		_row(glass, o, Vector2(8, y), by != null and o.id == by.id, here.has(o), legal)
+		y += ROW_H
+
+
+func _row(glass: Control, o: BOperativeState, at: Vector2, on: bool, here: bool, legal: Array[String]) -> void:
+	var row := Button.new()
+	row.name = "Row_%d" % o.id
+	row.position = at
+	row.size = Vector2(ROSTER.size.x - 16.0, ROW_H - 6.0)
+	row.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE if on else Palette.TEXT_LO, 3.0 if on else 1.0, 4))
+	row.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE, 2.0, 4))
+	row.disabled = not here
+	row.tooltip_text = "" if here else BWords.why({"why": BCampaignArmory.WHY_ARMORY, "rule": "no_op"})
+	var oid: int = o.id
+	row.pressed.connect(func() -> void:
+		buyer = oid
+		refresh())
+	glass.add_child(row)
+	var face := BHqLook.bust(o.cls, o.cs, ROW_BUST)
+	face.position = Vector2(6, 5)
+	row.add_child(face)
+	var nm := BHqLook.text(o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI if here else Palette.TEXT_LO)
+	nm.position = Vector2(84, 2)
+	row.add_child(nm)
+	var sub := BHqLook.text(tr("%s . LV%d . at %s") % [class_word(o.cls).to_upper(), o.lv, gs.c.station_of(o.id)], Palette.mono(),
+		UiTheme.font_px(UiTheme.CAPTION), BHqLook.class_color(o.cls))
+	sub.position = Vector2(84, 32)
+	row.add_child(sub)
+	var h := HBoxContainer.new()
+	h.position = Vector2(84, 52)
+	h.add_theme_constant_override("separation", 4)
+	row.add_child(h)
+	var sst: Array = o.sst if o.sst is Array else []
+	for j in o.starters.size():
+		var st0: int = int(sst[j]) if j < sst.size() and sst[j] != null and int(sst[j]) != 0 else 1
+		h.add_child(_slot(weapon_name(o.starters[j]), st0, true))
+	var spares: Array = []
+	for e in o.keep:
+		if e.get(BCampaignRaid.F_LK) != null and int(e[BCampaignRaid.F_LK]) != 0:
+			if int(e.get("eq", 0)) != 0:
+				h.add_child(_slot(weapon_name(String(e["k"])), int(e.get("st", 1)), true))
+			else:
+				spares.append(e)
+		else:
+			h.add_child(_slot(weapon_name(String(e["k"])), int(e.get("st", 1)), true))
+	if gs.armory.equips(o):
+		h.add_child(_slot(tr("EMPTY"), 0, false))
+	var slot_move: String = "ws:slot:%d" % o.id
+	move_chip(h, tr("+SLOT %d cr") % gs.ws_slot_cost(), slot_move, gs.ws_why("slot", str(o.id)))
+	var lk := HBoxContainer.new()
+	lk.position = Vector2(84, 80)
+	lk.add_theme_constant_override("separation", 4)
+	row.add_child(lk)
+	lk.add_child(BHqLook.text(tr("LOCKER"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO))
+	for e in spares:
+		lk.add_child(BHqLook.text("%s %s" % [weapon_name(String(e["k"])), BHqLook.stars(int(e.get("st", 1)))], Palette.mono(),
+			UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI))
+	var pre: String = "lmerge:%d:" % o.id
+	for m in legal:
+		if m.begins_with(pre):
+			var k: String = m.get_slice(":", 2)
+			var st: int = int(m.get_slice(":", 3))
+			move_chip(lk, tr("MERGE %s %s > %s") % [weapon_name(k), BHqLook.stars(st), BHqLook.stars(st + 1)], m, {})
+
+
+func _slot(word: String, st: int, full: bool) -> Control:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER if full else BHqLook.CARD, BHqLook.ACTIVE if not full else Palette.PAPER, 1.0, 3))
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := BHqLook.text(word + (" " + BHqLook.stars(st) if full else ""), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
+		Palette.INK if full else BHqLook.ACTIVE)
+	box.add_child(t)
+	return box
+
+
+## The merge line and the BUY stickers for the picked offer and buyer (the rules' refusal under a greyed sticker).
+func _buy(p: Control, S: Dictionary) -> void:
+	if S.is_empty() or index < 0:
+		return
+	var st: String = S["id"]
+	var of: Dictionary = gs.armory.offers(st)
+	var at := Vector2(ROSTER.position.x + 12.0, ROSTER.end.y - 130.0)
+	if kind == BCampaignArmory.KIND_D:
+		var mv: String = "arm:d:%s:%d" % [st, index]
+		var stock: Array = []
+		for k in gs.armory.stock_of(st):
+			stock.append(device_name(String(k)))
+		var line := BHqLook.text(tr("%s devices: %s (%d/%d)") % [station_word(st), ", ".join(stock) if not stock.is_empty() else tr("none"),
+			stock.size(), gs.K.lv("siteStockMax")], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+		line.position = at
+		line.size = Vector2(ROSTER.size.x - 24.0, 0)
+		p.add_child(line)
+		move_sticker(p, tr("BUY  %d cr") % int(of["dp"][index]), mv, gs.armory.why(kind, st, index, -1), at + Vector2(220, 30))
+		return
+	var o: BOperativeState = buyer_op(S)
+	var k: String = String(of["w"][index]) if of["w"][index] != null else ""
+	var mv2: String = "arm:w:%s:%d@%d" % [st, index, o.id]
+	var cap := BHqLook.text(tr("MERGE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
+	cap.position = at
+	p.add_child(cap)
+	var mg: Dictionary = gs.armory.why(kind, st, index, o.id, true)
+	var line2 := BHqLook.text(tr("%s * + %s * > ** (%s)") % [weapon_name(k), weapon_name(k), o.cs.to_upper()] if mg.is_empty()
+		else tr("no merge: into %s's slots or locker") % o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	line2.position = at + Vector2(0, 16)
+	p.add_child(line2)
+	var x: float = at.x
+	if gs.merge.on() and mg.is_empty():
+		var s2 := move_sticker(p, tr("BUY + MERGE  %d cr") % int(of["wp"][index]), mv2 + ":m", mg, Vector2(x, at.y + 46.0))
+		x += s2.size.x + 12.0
+	move_sticker(p, tr("BUY  %d cr") % int(of["wp"][index]), mv2, gs.armory.why(kind, st, index, o.id), Vector2(x, at.y + 46.0))

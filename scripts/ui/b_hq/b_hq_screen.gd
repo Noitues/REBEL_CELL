@@ -1,6 +1,8 @@
 class_name BHqScreen
 extends Control
-## Campaign B HQ workshop + recruit (slice S8b; PORT_SPEC 4.3 "HQ", ART_CANDIDATES 3.6), placeholders for art.
+## Campaign B HQ workshop (slice S8b; PORT_SPEC 4.3 "HQ", ART_CANDIDATES 3.6), placeholders for art. SC1: the DEFENSE
+## door's HQ upgrades; recruit, weapons and talents have their own screens (BRecruitScreen, BWeaponsScreen,
+## BTalentsScreen), so the recruit column left this screen.
 ## Shows HQ integrity (as damage to the place), credits and Heat, the workshop (repair, inventory, depot, Vault, device
 ## stars, weapon slots, a weapon order), the map services (deflect heat, safety net, card removal / upgrade), the crew
 ## (class, level, station, traits, talents, weapons, talent offers) and the recruit offers. Every control emits a move
@@ -85,7 +87,6 @@ func refresh() -> void:
 	v.add_child(_body)
 	_build_workshop(_column(tr("WORKSHOP")))
 	_build_crew(_column(tr("CREW")))
-	_build_recruit(_column(tr("RECRUIT")))
 
 
 func _build_head(v: VBoxContainer) -> void:
@@ -319,22 +320,6 @@ func card_move(op_id: int, w: String) -> String:
 	if pick == null or pick.selected < 0:
 		return "shop:%s:" % w
 	return "shop:%s:%d" % [w, int(pick.get_item_metadata(pick.selected))]
-
-
-func _build_recruit(col: VBoxContainer) -> void:
-	var c: BCampaignState = gs.c
-	if not c.rcand_on or c.rcand.is_empty():
-		_line(col, tr("No recruits on offer: every class is in the cell."))
-	else:
-		if c.screen != BCampaignState.SCREEN_MAP:
-			_line(col, tr("Recruits join from the city map."), UiTheme.CAPTION, REFUSED)
-		for o in c.rcand:
-			_line(col, BHqWhy.tr_fmt(TextDb.mark("%s  %s"), [o.cs, _class_name(o.cls)]), UiTheme.LABEL, Palette.CELL_PINK)
-			_line(col, BHqWhy.tr_fmt(TextDb.mark("Traits: %s"), [_names(o.traits, _talent_name)]), UiTheme.CAPTION)
-			var lack: Dictionary = {} if c.credits >= gs.recruit_cost() else {"ok": false, "why": BCampaignSession.WHY_CREDITS, "need": gs.recruit_cost(), "have": c.credits}
-			_item(col, tr("RECRUIT"), gs.recruit_cost(), "recruit:" + o.cls, lack)
-	_line(col, tr("Weapon merges"), UiTheme.LABEL, PaletteSkins.chrome(Palette.NET_CYAN))
-	_line(col, tr("Weapons are merged while planning a raid; the HQ shows what each operative carries."), UiTheme.CAPTION)
 
 
 func _move_words(move: String) -> String:

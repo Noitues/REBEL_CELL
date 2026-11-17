@@ -244,3 +244,17 @@ its shape (same fields, same value sets). What changed in the values, for art's 
 - Config (`b_city_config.tres`, group "The run ends at the site (RC4)"): run_end_at_site true, run_end_adjacent_lots 1,
   run_end_across true, run_end_hq_lots 10, run_end_across_lots 3, run_end_extend_lots 0, site_on_straight_run false,
   site_run_layers 8, tall_rooms true, tall_room_max_storey 2.
+
+## SC1 (2026-11-16, branch port-b/sc1): the HQ workshop as three screens + STAY / GO (B-107 plates)
+- `scripts/ui/b_hq/`: `BWorkshopScreen` (frame: GlassScrim over the map, HUD tape, HQ / WORKSHOP title, tabs RECRUIT /
+  WEAPONS / TALENTS, ESC, door column CREW / MARKET / DEFENSE, the note line; `select_move(m)` = the click that picks what
+  `m` needs), `BRecruitScreen`, `BWeaponsScreen` (STASH = the HQ station's shop, ARMORY <site> elsewhere), `BTalentsScreen`
+  (HAS, LEVEL UP: PICK 1, DOSSIER per operative), `BHqLook` (placeholder tokens + class -> old-pass bust map: art seam).
+- `BGame.open_workshop(tab)`; the map's doors (`DoorCrew`, `DoorMarket`, `OpenHq` = DEFENSE) replace its HQ WORKSHOP button
+  and its recruit / armory / merge buttons; BHqScreen lost its recruit column. Map `AdvanceLayer`: STAY / GO stickers
+  (`Move_advance_no|yes`, meta `at`), `go_why()`, keys G / S, dispatch line.
+- Tests: `tests/integration/test_sc1_hq_screens.gd` (fast); test_b_campaign_mouse goes through the doors and tabs and
+  asserts hires / slot buys on the workshop screens and the advance on the stickers. Captures:
+  `tools/b_capture/b_sc1_capture.tscn`; sheets `D:/rc_tmp/port_b/sc1/sheet_*.jpg`.
+- Designer questions: drag between slots and locker (no equip move), family filter chips, the RARE lock badge, the
+  class busts (old-pass sets borrowed), what GO means beyond the station move (the rules: the operative's station).
